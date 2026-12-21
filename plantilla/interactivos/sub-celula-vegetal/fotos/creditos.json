@@ -1,0 +1,38 @@
+{
+  "nota": "Fotos abiertas que sirvieron de referencia para pintar el ocular (comun/ocular.js). No se usan dentro del simulador: el ocular se pinta con código. Datos de autor y licencia leídos de la API de Wikimedia Commons el 20 dic 2026.",
+  "fotos": [
+    {
+      "archivo": "cebolla-morada-plasmolisis-khai.webp",
+      "titulo": "Plasmolysis of red onion (Allium cepa) cells",
+      "autor": "Trương Minh Khải",
+      "licencia": "CC BY 4.0",
+      "url_licencia": "https://creativecommons.org/licenses/by/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Plasmolysis_of_red_onion_(Allium_cepa)_cells.jpg",
+      "fecha_de_la_foto": "2022-02-17",
+      "cambios": "Reducida a 900 px de ancho y pasada a WebP.",
+      "para_que": "Referencia principal: color distinto en cada célula (magenta a violeta, algunas sin color), pared de doble línea, puntas oblicuas, núcleo casi sin color, 400×."
+    },
+    {
+      "archivo": "cebolla-morada-epidermis-hunter.webp",
+      "titulo": "Cells from a red onion epidermal peel",
+      "autor": "Adrian J. Hunter",
+      "licencia": "CC BY-SA 3.0",
+      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Cells_from_a_red_onion_epidermal_peel.tif",
+      "fecha_de_la_foto": "2014-06-29",
+      "cambios": "Pasada de TIFF a WebP (miniatura de 960 px de Commons).",
+      "para_que": "Tamaños: trae barra de 200 µm (células de 150 a 330 µm de largo y 55 a 85 µm de alto en el dibujo)."
+    },
+    {
+      "archivo": "cebolla-morada-plasmolisis-classon.webp",
+      "titulo": "Plasmolysis.gif (cuadros de la animación)",
+      "autor": "Gabe Classon",
+      "licencia": "CC0",
+      "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Plasmolysis.gif",
+      "fecha_de_la_foto": "2017-10-24",
+      "cambios": "Tira con varios cuadros de la animación, reducida y pasada a WebP.",
+      "para_que": "Cómo se despega y se redondea el protoplasto en agua con sal (400×, 8× de rapidez) y cómo se oscurece el color."
+    }
+  ]
+}

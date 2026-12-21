@@ -15,6 +15,19 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
+- **Sub-simuladores con técnica C (decisión de Gato del 21 dic; célula final en `docs/sub-simuladores.md` §1).**
+  - **A A:** `kit/cuaderno.js` (sigue pendiente; la célula guarda en `localStorage`, `cv-cuaderno`). Lo que se pedía
+    en `kit/npr.js` para la versión B (tinta sepia, metal en bandas, vidrio con opacidad, `plano` transparente, sombra
+    de contacto) **ya no hace falta**: B salió de la página.
+  - **A C:**
+    1. El aviso «célula encontrada» de abajo (sigue pendiente).
+    2. La mesa de la célula trae la platina del deluxe desde su archivo de trabajo
+       (`codice-blender/laboratorio/pruebas/microscopio/microscopio-deluxe.blend`, fuera del repo), porque el `.glb`
+       va comprimido y Blender no lo abre. Si cambian nombres de nodos `micro_*` o de materiales, avisar: hay que
+       volver a rendir (`plantilla/modelos/sub-celula/fuentes/`, 1 min).
+    3. Pasar la cámara, la luz y los materiales ilustrados de `hoja-deluxe.py` al kit de Blender: hoy
+       `sub-celula/fuentes/render.py` los repite por su cuenta.
+
 - **Sub-simuladores (20 dic, detalle en `docs/sub-simuladores.md`).**
   - **A C:** en el microscopio, un aviso «encontrado» cuando el alumno deja una célula centrada, enfocada y en el
     objetivo en que se distingue (cebolla 40×, yogur 40×, paramecio 10× o 40×), con la posición y el aumento. Con eso
@@ -1073,3 +1086,42 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 - Diseño de los seis (`e4b0230`): `docs/sub-simuladores.md`, con pedidos a A y C arriba en «Pedidos».
 - Prototipo de la célula vegetal: `plantilla/interactivos/sub-celula-vegetal/` (estado en sub-simuladores.md §1).
 - `docs/vivirlo.md` todavía no existe. `pc-ocupada.txt` se revisó antes de cada tanda y nunca existió.
+
+### 20–21 dic · look-dev de la célula, C contra B
+
+- Antes: PR #84 fusionado; rama al parejo de main (`a22577a`), 0 atrás. `kit/` no se tocó.
+- Parte 1 (`bbe16c6`): modelos compartidos en Blender, `plantilla/modelos/sub-celula/fuentes/`. 11 189 triángulos,
+  GLB 283 KB.
+- Parte 2 (`f048479`): ocular compartido (`comun/ocular.js`) y fotos de referencia con créditos.
+- Partes 3 a 7: `c/`, `b/`, `comun/practica.js`, `comun/interfaz.css`, pruebas y `docs/look-dev-sub.md` (tabla de
+  decisión, lo que falta). Capturas en `docs/fidelidad/look-dev-sub/`.
+- Prueba completa con toques reales, 360 / 390 / 412, DPR 3: pasa en las dos versiones (22 comprobaciones por ancho
+  en C, 24 en B). Peor caso (ligera, CPU ×6): C 48 / 68 / 60, B 50 / 40 / 48 cuadros por segundo. Carga con 4G lenta:
+  C 3.9–4.2 s, B 9.9–10.5 s (B pasa del tope de 5 s entrando en frío).
+- Fallo encontrado y corregido: la pista y el renglón de lectura cambiaban de alto y movían la mesa bajo el dedo (el
+  primer papel fallaba en B a 390 px). Ahora apartan su alto y la prueba vigila que la mesa no se mueva.
+- Las corridas de la 01:20 a las 02:20 coincidieron con un juego abierto en la PC (no había `pc-ocupada.txt`): sus
+  cuadros por segundo no cuentan; se repitió a las 03:00 con la PC quieta.
+- Pedidos de este encargo: arriba, en «Pedidos».
+
+### 21 dic · célula final (técnica C)
+
+- Paso 0: main mezclado dos veces en la rama (`5a4b430`, `66f5b52`); prueba completa de C y B tras la mezcla, todo
+  pasa; push autorizado en el encargo.
+- Decisiones de Gato: técnica C para los tres del piloto; interfaz «propuesta» y fondo crema, a prueba.
+- Hecho (05a3d60, 9e1390f, bbe0635, 4919a70, e9e0fa5): B fuera de la página; platina mecánica del deluxe de C en la mesa (revólver en 40×, gotero
+  inclinado, papel en diagonal); ocular nuevo (puntas en cuña, escalonado, pared doble); lectura del protoplasto en
+  dos renglones; interfaz «propuesta» por omisión con contraste medido; giro del cristal diseñado y pesado
+  (`docs/sub-simuladores.md` §4).
+- Prueba completa con toques reales, 360 / 390 / 412, DPR 3: 25 comprobaciones por ancho, todas pasan. Peor caso:
+  57 / 52 / 59 cuadros por segundo. Carga con 4G lenta: 4.0 / 4.2 / 4.5 s. Capas: 125 / 174 / 229 KB.
+- Fallos encontrados por la prueba y corregidos: a 360 px el gotero no cambiaba de frasco (los dos quedan a menos de
+  40 px: ahora gana el más cercano) y la lectura del protoplasto se encimaba en la barra; al acercarse la vista, el
+  dedo quieto soltaba una gota donde no era (ahora el reloj del dedo quieto espera a que la vista termine).
+- Hoja para el coordinador: `docs/fidelidad/celula-final/hoja-cuadros-clave.webp`.
+- Pendientes que siguen: `kit/cuaderno.js` (A) y el aviso «célula encontrada» (C), arriba en «Pedidos». La ficha que
+  explica qué es simulado en el % no existe todavía. Guíame y sonidos, sin hacer. El prototipo café sigue en la
+  carpeta. `pc-ocupada.txt` se revisó antes de cada tanda y no existió.
+
+- Coordinador (21 dic): push autorizado de los 6 commits (`0c5faff` arriba); look-dev y célula final van en un solo
+  PR, «B · célula final · 22 dic 2026», que abre Gato; el prototipo café se queda por ahora.

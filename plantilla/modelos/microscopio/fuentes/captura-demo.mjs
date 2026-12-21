@@ -19,7 +19,11 @@ const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "in
 // carril A (docs/metodo-paralelo.md): puerto 8001 y su propia carpeta temporal; PUERTO cambia el servidor (y el de Chrome)
 const PUERTO = +(process.env.PUERTO || 8001);
 // CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
-const conCalidad = (c = "") => (process.env.CALIDAD ? `${c || "index.html"}${(c || "").includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
+// (la calidad va antes del «#»: pegada al final se volvía parte del tema «#b» y ni el tema ni la calidad llegaban)
+const conCalidad = (c = "") => { if (!process.env.CALIDAD) return c; const [ruta, ancla] = (c || "index.html").split("#");
+  return `${ruta}${ruta.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}${ancla === undefined ? "" : "#" + ancla}`; };
+// GPU=1 usa la tarjeta de la PC en vez del dibujo por software: así se prueba «alta» como la vería un aparato que sí la elige
+const GPU = process.env.GPU === "1";
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "microscopio-demo-capturas");
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json" };
@@ -31,7 +35,7 @@ const srv = createServer((q, r) => {
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 4500000);   // 75 min (con el grupo «blindaje»; antes 45): la suite completa (con «laminillas») pasa de 20
 
 const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
-  "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
+  "--hide-scrollbars", ...(GPU ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "about:blank"]);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 40 && !ws; i++) {

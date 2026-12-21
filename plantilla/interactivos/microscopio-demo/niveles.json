@@ -1,0 +1,75 @@
+{
+  "nota": "Tlahcuilo (docs/tlahcuilo.md): qué baja cada nivel del microscopio. El contrato es el esqueleto del deluxe: la página y el motor trabajan con estos nodos y pivotes. Cambiar un paquete por otro es cambiar su «archivo». Los paquetes son los de C (plantilla/modelos/microscopio/, copiados aquí): un nodo faltante hace fallar revisar-manifiesto.mjs y probar-tlahcuilo.mjs. El esqueleto lo escribe «node plantilla/modelos/kit-instrumentos/fuentes/revisar-manifiesto.mjs --escribir microscopio-demo».",
+  "niveles": {
+    "ligera": {
+      "archivo": "microscopio-ligera.glb",
+      "pintura": "ligera"
+    },
+    "alta": {
+      "archivo": "microscopio-alta.glb",
+      "pintura": "alta"
+    }
+  },
+  "topes": {
+    "ligera": {
+      "kb": 170,
+      "triangulos": 60000
+    },
+    "alta": {
+      "kb": 250,
+      "triangulos": 120000
+    }
+  },
+  "esqueleto": {
+    "de": "../../modelos/microscopio/microscopio-deluxe.glb",
+    "prefijo": "micro_",
+    "nodos": [
+      { "n": "microscopio", "p": null },
+      { "n": "micro_aceite", "p": "microscopio", "t": [ -0.13, 0, 0.13 ] },
+      { "n": "micro_aceite_gotero", "p": "micro_aceite", "t": [ 0, 0.055, 0 ] },
+      { "n": "micro_aceite_tapa", "p": "micro_aceite", "t": [ 0, 0.0435, 0 ] },
+      { "n": "micro_base", "p": "microscopio" },
+      { "n": "micro_brazo", "p": "microscopio" },
+      { "n": "micro_caja_laminillas", "p": "microscopio", "t": [ 0.12, 0, 0.17 ] },
+      { "n": "micro_funda", "p": "microscopio" },
+      { "n": "micro_guia_platina", "p": "microscopio" },
+      { "n": "micro_interruptor", "p": "microscopio", "t": [ 0.0672, 0.016, -0.045 ] },
+      { "n": "micro_luz_led", "p": "microscopio", "t": [ 0, 0.034, 0 ] },
+      { "n": "micro_ocular", "p": "microscopio", "t": [ 0, 0.295225, 0.072225 ] },
+      { "n": "micro_papel_seda", "p": "microscopio", "t": [ 0, 0, 0.22 ] },
+      { "n": "micro_perilla_luz", "p": "microscopio", "t": [ 0.0645, 0.016, 0.045 ] },
+      { "n": "micro_pinon", "p": "microscopio", "t": [ 0, 0.075, -0.076 ] },
+      { "n": "micro_platina", "p": "microscopio", "t": [ 0, 0.12, 0 ] },
+      { "n": "micro_carro", "p": "micro_platina" },
+      { "n": "micro_carro_perilla_x", "p": "micro_carro", "t": [ 0.0705, -0.037, -0.022 ] },
+      { "n": "micro_carro_perilla_y", "p": "micro_carro", "t": [ 0.0705, -0.026, -0.022 ] },
+      { "n": "micro_laminilla", "p": "micro_carro" },
+      { "n": "micro_laminilla_agua", "p": "micro_laminilla", "t": [ 0, 0.00121, 0 ] },
+      { "n": "micro_laminilla_cebolla", "p": "micro_laminilla", "t": [ 0, 0.00122, 0 ] },
+      { "n": "micro_laminilla_esmerilado", "p": "micro_laminilla", "t": [ 0, 0.001205, 0 ] },
+      { "n": "micro_laminilla_lapiz", "p": "micro_laminilla", "t": [ 0, 0.001215, 0 ] },
+      { "n": "micro_laminilla_mejilla", "p": "micro_laminilla", "t": [ 0, 0.00122, 0 ] },
+      { "n": "micro_laminilla_mejilla_puntos", "p": "micro_laminilla", "t": [ 0, 0.00123, 0 ] },
+      { "n": "micro_laminilla_vidrio", "p": "micro_laminilla", "t": [ 0, 0.0012, 0 ] },
+      { "n": "micro_pinza", "p": "micro_carro", "t": [ 0.047, 0.0022, -0.02 ] },
+      { "n": "micro_condensador", "p": "micro_platina", "t": [ 0, -0.0088, 0 ] },
+      { "n": "micro_condensador_tornillo", "p": "micro_condensador", "t": [ 0, -0.0085, 0 ], "r": [ 0.5, -0.5, 0.5, 0.5 ] },
+      { "n": "micro_diafragma_palanca", "p": "micro_condensador", "t": [ 0, -0.0197, 0 ] },
+      { "n": "micro_iris", "p": "micro_condensador" },
+      { "n": "micro_portafiltros", "p": "micro_condensador", "t": [ -0.01308, 0, -0.01308 ] },
+      { "n": "micro_cremallera", "p": "micro_platina", "t": [ 0, 0, -0.077592 ] },
+      { "n": "micro_revolver", "p": "microscopio", "t": [ 0, 0.171118, -0.018353 ], "r": [ 0.130526, 0, 0, 0.991445 ] },
+      { "n": "micro_objetivo_4x", "p": "micro_revolver", "t": [ 0, 0, 0.019 ], "r": [ -0.130526, 0, 0, 0.991445 ] },
+      { "n": "micro_objetivo_10x", "p": "micro_revolver", "t": [ 0.019, 0, 0 ], "r": [ -0.130526, 0, 0, 0.991445 ] },
+      { "n": "micro_objetivo_40x", "p": "micro_revolver", "t": [ 0, 0, -0.019 ], "r": [ -0.130526, 0, 0, 0.991445 ] },
+      { "n": "micro_objetivo_40x_punta", "p": "micro_objetivo_40x", "t": [ 0, -0.037717, -0.021771 ], "r": [ 0.258368, 0, 0, 0.966047 ] },
+      { "n": "micro_objetivo_40x_resorte", "p": "micro_objetivo_40x", "t": [ 0, -0.015188, -0.008792 ], "r": [ 0.258368, 0, 0, 0.966047 ] },
+      { "n": "micro_objetivo_100x", "p": "micro_revolver", "t": [ -0.019, 0, 0 ], "r": [ -0.130526, 0, 0, 0.991445 ] },
+      { "n": "micro_objetivo_100x_punta", "p": "micro_objetivo_100x", "t": [ -0.011479, -0.041376, -0.011085 ], "r": [ 0.168674, 0.384188, -0.071614, 0.904887 ] },
+      { "n": "micro_objetivo_100x_resorte", "p": "micro_objetivo_100x", "t": [ -0.004609, -0.016656, -0.004454 ], "r": [ 0.168674, 0.384188, -0.071614, 0.904887 ] },
+      { "n": "micro_tornillo_macro", "p": "microscopio", "t": [ 0, 0.075, -0.076 ] },
+      { "n": "micro_tornillo_micro", "p": "microscopio", "t": [ 0, 0.075, -0.076 ] },
+      { "n": "micro_tubo", "p": "microscopio", "t": [ 0, 0.233, 0.01 ] }
+    ]
+  }
+}

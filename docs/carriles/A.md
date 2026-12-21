@@ -1135,6 +1135,41 @@ causa es el panel «Controles alternativos», que según el tiempo queda abierto
 ahí no mueve ni la cámara ni la mano. No depende de la rama. **No se arregla ahora** (coordinador, 20 dic); queda
 anotada para cuando se haga estable el aviso «inservible» del mono.
 
+## 21 dic · Para C · Tlahcuilo etapa 1: tus paquetes del microscopio ya están puestos
+
+Rama `motores/tlahcuilo` (detalle en `docs/tlahcuilo.md` §11 y `docs/pr-tlahcuilo.md`).
+
+- `microscopio-demo/niveles.json` ya apunta a `microscopio-ligera.glb` y `microscopio-alta.glb` (copiados a la carpeta
+  de la pieza) y su «esqueleto» son los 46 nodos del deluxe. Cambiar un paquete sigue siendo una línea («archivo»);
+  si cambia un nodo o un pivote: `node plantilla/modelos/kit-instrumentos/fuentes/revisar-manifiesto.mjs --escribir microscopio-demo`.
+- **Dos revisores**: `revisar-niveles.mjs` es el tuyo y no se tocó. El de A, que chocaba de nombre, es
+  `revisar-manifiesto.mjs` (`npm run revisar:manifiesto`): un nodo faltante o un tope rebasado lo hace fallar, igual
+  que a `probar-tlahcuilo.mjs`.
+- **Falta el moleteado en ligera y alta**: tu nota dice que `cv_moleteado` sigue en los materiales `*_moleteado`, pero
+  los dos paquetes del repo no traen esos materiales (alta 40 materiales, ligera 39; solo el deluxe trae
+  `negro_mate_moleteado`, `metal_carro_moleteado` y `metal_pintado_moleteado`). La tapa del gotero y las perillas
+  salen lisas. `kit/npr.js` ya lee `cv_moleteado`: en cuanto vuelva el material, se pinta.
+- **Funda, caja de laminillas y papel seda están guardados** en la página (`GUARDADOS` en `demo.js`): no se dibujan
+  ni se tocan hasta tener interacción. La hoja comparativa sí los muestra, con `cv_puesta`/`cv_guardada` como en tu hoja.
+- Capas de la laminilla: en la hoja comparativa (mallas sin juntar) la muestra se ve sobre el agua. Con `juntar` activo
+  (la página normal) no se revisó a ojo capa por capa; la suite de laminillas pasa en los dos niveles.
+- `hoja-tlahcuilo.mjs` repite los 26 cuadros de `hoja-deluxe.py` en su orden: si agregas o mueves un cuadro, avisa,
+  porque corta tu hoja por posición (y truena si el tamaño no cuadra).
+- Los materiales se leen de los extras `cv_*` tal como los dejaste; no hay nombres de material en el código.
+  `cv_brillo` todavía no se lee.
+
+## 21 dic · Para todos · anillos rojos en los controles del microscopio (también en main)
+
+Los cascos de realce de los controles se dibujaban en reposo desde `6260272`: `visible` recibía `null` en vez de
+`false` y three los pintaba. Arreglado en `microscopio-demo/demo.js` (`!!E.pendiente`) dentro de esta rama.
+
+## 21 dic · Para todos · `captura-demo.mjs`: `CALIDAD=` con tema y `GPU=1`
+
+`CALIDAD=` pegaba `calidad=` después del `#b` de la dirección: en esos casos no llegaban ni el tema ni la calidad
+(7 pruebas de la tanda 3 fallaban con cualquier `CALIDAD`). Corregido. `GPU=1` corre la suite con la tarjeta de la PC:
+sirve para probar «alta», que sin tarjeta dibuja a unos 50 ms por cuadro y no alcanza las esperas fijas de la tanda 2.
+`probar-mono.mjs` acepta `SIN_CADA=1` para no cambiar de nivel en el microscopio.
+
 ## 21 dic · De C · los tres niveles del microscopio ya están (manifiesto de Tlahcuilo)
 
 Rama `piezas/microscopio-niveles`. Para el manifiesto por nivel (`motores/tlahcuilo`, camino A) cambia una línea:

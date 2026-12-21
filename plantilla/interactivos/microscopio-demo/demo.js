@@ -20,19 +20,18 @@ instalarAvisos("microscopio");
 // la bienvenida (primera visita) no hace falta para arrancar: se pide cuando el instrumento ya está (estándar §16)
 const bienvenida = (o) => import("../kit/bienvenida.js").then((m) => m.bienvenida(o)).catch((err) => reportar(err, "bienvenida"));
 import * as TEX from "./texturas.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo, juntar } from "../kit/npr.js";
+import { contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, materiales, halo } from "../kit/npr.js";
+import { crearTlahcuilo } from "../kit/tlahcuilo.js";
+import manifiesto from "./niveles.json" with { type: "json" };
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPrueba } from "../kit/prueba.js";
 import { crearGuiame, textoDe } from "../kit/guiame.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 
-// Qué modelo carga la página (para volver atrás en una línea):
-//   "microscopio-detalle.glb" — con detalle (5 dic): copa de hule, tornillos, patas, iris, aro del condensador, logo, cable
-//   "microscopio.glb"         — el aprobado del 3 dic
-const MODELO = "microscopio-detalle.glb";
-// arranque ligero: el modelo empieza a bajar en cuanto carga la página (mientras se lee la portada), no al tocar «Empezar»
-const modeloPrevio = fetch(MODELO).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
+// Qué modelo carga cada nivel lo dice niveles.json (Tlahcuilo, docs/tlahcuilo.md §4): aquí no hay nombres de archivo.
+// arranque ligero: el paquete ligera empieza a bajar en cuanto carga la página (mientras se lee la portada), no al tocar «Empezar»
+const modeloPrevio = fetch(manifiesto.niveles.ligera.archivo).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
 modeloPrevio.catch(() => {});
 import { alternarSonido, sonidoActivo, luzLED, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
@@ -181,10 +180,13 @@ function arrastrarControl(c, dx, dy, mano = true) {   // dx, dy: px desde el úl
 // ---------------------------------------------------------------- escena
 // calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo y de los oculares, las
 // texturas y el detalle lejano; los controles, la física, el Guíame y los sonidos son los mismos en las tres calidades
-const CAL = crearCalidad({ alCambiar: (p) => {
+const CAL = crearCalidad({ alCambiar: (p, Q) => {
   renderer.setPixelRatio(dprLienzo());
   if (escena.children.length) { contornosChicos(escena, p.contornoMin); ajustar(); for (const oc of OCULARES) oc.clave = null; cambio(); }
+  TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad");     // Tlahcuilo cambia de malla y de material, sin recargar
 } });
+/** @type {any} Tlahcuilo: el dueño de cómo se ve el modelo (se crea abajo, con el esqueleto) */
+let TLA = null;
 const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true });
 renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
@@ -311,46 +313,15 @@ function parteDe(o) {
 // Frasco gotero de aceite de inmersión (13 dic): no viene en el GLB; se arma aquí con los mismos materiales cv_* del
 // modelo (vidrio ámbar, etiqueta crema, tapa negra con su gotero de goma), junto a la base, del lado del interruptor.
 // Modelo real: frasco gotero de vidrio ámbar de 30 mL, como los de aceite de inmersión de laboratorio escolar.
-const ACEITE_POS = [0.14, 0, -0.07];
 let gotaAceite = null;
-function crearAceite(raiz) {
-  const mat = (nombre, hex, tipo = "toon") => { const m = new THREE.MeshStandardMaterial({ color: "#" + hex }); m.name = nombre; m.userData = { cv_tipo: tipo, cv_hex: hex }; return m; };
-  const g = new THREE.Group(); g.name = "micro_aceite";
-  const perfil = [[0, 0], [0.0145, 0], [0.016, 0.002], [0.016, 0.030], [0.0145, 0.0345], [0.0085, 0.038], [0.0075, 0.040], [0.0075, 0.045], [0, 0.045]].map(([x, y]) => new THREE.Vector2(x, y));
-  const cuerpo = new THREE.Mesh(new THREE.LatheGeometry(perfil, 28), mat("cv_vidrio_ambar", "9A5B1E"));
-  const etiqueta = new THREE.Mesh(new THREE.CylinderGeometry(0.0163, 0.0163, 0.017, 28, 1, true), mat("cv_etiqueta_aceite", "FFF4D6"));
-  etiqueta.position.y = 0.017;
-  const franja = new THREE.Mesh(new THREE.CylinderGeometry(0.0165, 0.0165, 0.004, 28, 1, true), mat("cv_coral_aceite", "E8613C", "coral"));
-  franja.position.y = 0.0225;
-  const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.0095, 0.011, 24), mat("cv_tapa_aceite", "2B2D33"));
-  tapa.position.y = 0.0495;
-  const goma = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.019], [0.004, 0.0185], [0.0062, 0.015], [0.0066, 0.009], [0.0058, 0.003], [0.0058, 0], [0, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 20), mat("cv_tapa_aceite", "2B2D33"));
-  goma.position.y = 0.055;
-  g.add(cuerpo, etiqueta, franja, tapa, goma);
-  g.position.set(...ACEITE_POS);
-  raiz.add(g);
+// El esqueleto (los nodos con nombre del manifiesto) existe desde el primer momento: de él cuelga todo lo que la página
+// usa para trabajar (zonas de toque, la gota, el brillo de la luz). Lo que se ve lo cuelga Tlahcuilo, nivel por nivel.
+function prepararEsqueleto() {
+  for (const [n, o] of Object.entries(TLA.nodos)) if (FICHAS[n] || ALIAS[n]) partes[n] = o;
+  for (const c of Object.keys(CONTROLES)) realces[c] = { material: materialRealce(), mallas: [] };
   // la gota sobre el cubreobjetos (no se toca; se ve al poner el aceite)
   gotaAceite = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe9c46a, transparent: true, opacity: 0.78, depthWrite: false }));
   gotaAceite.scale.y = 0.35; gotaAceite.visible = false; gotaAceite.name = "gota_aceite";
-}
-function prepararModelo(raiz) {
-  crearAceite(raiz);
-  raiz.traverse((o) => { if (FICHAS[o.name] || ALIAS[o.name]) partes[o.name] = o; });
-  const mallas = [];
-  raiz.traverse((o) => { if (o.isMesh) mallas.push(o); });
-  const nodoControl = Object.fromEntries(Object.entries(CONTROLES).map(([c, d]) => [d.nodo, c]));
-  for (const c of Object.keys(CONTROLES)) realces[c] = { material: materialRealce(), mallas: [] };
-  for (const o of mallas) {
-    const nombre = parteDe(o);
-    o.material = materialNPR(o.material);
-    tocables.push(o);
-    const tipo = o.material.userData.tipo;
-    if (nombre && nombre !== "micro_laminilla" && (tipo === "toon" || tipo === "metal" || tipo === "coral")) {
-      contorno(o, GROSOR[nombre] || 0.0008);
-      const c = nodoControl[nombre];                 // realce coral (guía), oculto hasta que se pida
-      if (c) { const r = contorno(o, 0.0018, realces[c].material); r.visible = false; r.renderOrder = 2; realces[c].mallas.push(r); }
-    }
-  }
   const invisible = new THREE.MeshBasicMaterial({ visible: false });
   for (const [control, c] of Object.entries(CONTROLES)) {
     for (const [x, y, z, r, h] of c.zonas) {
@@ -362,17 +333,58 @@ function prepararModelo(raiz) {
     }
   }
   partes.revolver0 = partes.micro_revolver.quaternion.clone();
-  // menos llamadas de dibujo (kit/npr.js juntar, estándar §16): las mallas de cada parte se funden en una, con el color
-  // en los vértices. El cuerpo de una malla es su parte más cercana (todo lo que se mueve o tiene ficha está en «partes»).
-  // «?juntar=0» lo apaga (para comparar).
-  if (new URLSearchParams(location.search).get("juntar") !== "0") {
-    const r = juntar(raiz, { cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; } });
-    window.__juntas = r;
-  }
-  partes.micro_laminilla.add(gotaAceite); gotaAceite.position.set(0, 0.0012, 0);   // después de juntar: se prende y apaga sola
+  partes.micro_laminilla.add(gotaAceite); gotaAceite.position.set(0, 0.0014, 0);   // sobre el cubreobjetos (1.37 mm en el deluxe)
+  for (const n of GUARDADOS) if (TLA.nodos[n]) TLA.nodos[n].visible = false;
   partes.micro_luz_led.add(brillo);
   brillo.position.set(0, 0.006, 0);
-  actualizarModelo();
+}
+const nodoControl = Object.fromEntries(Object.entries(CONTROLES).map(([c, d]) => [d.nodo, c]));
+const bajo = (o, nombre) => { for (; o; o = o.parent) if (o.name === nombre) return true; return false; };
+// Lo que el deluxe trae en la mesa y la página todavía no sabe usar (quitar la funda, sacar la laminilla de su caja,
+// limpiar con el papel): se queda guardado, sin dibujarse ni tocarse, hasta que tenga su interacción.
+const GUARDADOS = ["micro_funda", "micro_caja_laminillas", "micro_papel_seda"];
+const guardado = (o) => GUARDADOS.some((n) => bajo(o, n));
+function crearPintor() {
+  TLA = crearTlahcuilo({
+    manifiesto, renderer, escena, camara, calidad: CAL, previo: { ligera: modeloPrevio },
+    leer: (datos) => new Promise((ok, mal) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
+    ocupado: () => dedosAbajo > 0 || !!gesto || !!viaje,
+    // el grosor de la tinta lo dice la parte; la laminilla va sin contorno
+    grosor: (o) => { const n = parteDe(o); return !n || n === "micro_laminilla" ? 0 : GROSOR[n] || 0.0008; },
+    // el cuerpo de una malla es su parte más cercana (todo lo que se mueve o tiene ficha está en «partes»)
+    cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
+    sinJuntar: (o) => !!o.userData.cvMuestra || guardado(o),        // las muestras de la laminilla se prenden y apagan solas; lo guardado no se mezcla con lo que sí se ve
+    juntar: new URLSearchParams(location.search).get("juntar") !== "0",   // «?juntar=0» lo apaga (para comparar)
+    alVestir(V) {
+      V.datos.muestras = [];
+      for (const o of V.mallas) {
+        if (/^muestra_/.test(o.material.name || "")) { o.userData.cvMuestra = (o.material.name.match(/^muestra_([a-z]+)/) || [])[1]; V.datos.muestras.push(o); }
+        if (o.morphTargetInfluences?.length && bajo(o, "micro_iris")) V.datos.iris = o;      // laminillas del iris (morph «cerrado»)
+        const c = nodoControl[parteDe(o)], tipo = o.material.userData.tipo;      // realce coral (guía), oculto hasta que se pida
+        if (c && o.material.isShaderMaterial && (tipo === "toon" || tipo === "metal" || tipo === "coral")) { const r = contorno(o, 0.0018, realces[c].material); r.visible = false; r.renderOrder = 2; realces[c].mallas.push(r); }
+      }
+    },
+    alCambiar(nivel, V) {
+      tocables.length = 0; tocables.push(...V.mallas.filter((o) => !guardado(o)));
+      window.__juntas = V.juntas;
+      const sel = RES.actual()?.nombre; if (sel) { quitarSeleccion(); seleccionar(sel); }
+      marcarNivel();
+      cambio();
+    },
+  });
+  prepararEsqueleto();
+}
+let dedosAbajo = 0;
+addEventListener("pointerdown", () => { dedosAbajo++; }, true);
+for (const e of ["pointerup", "pointercancel"]) addEventListener(e, () => { dedosAbajo = Math.max(0, dedosAbajo - 1); }, true);
+// el selector visible de la pieza (Gato no usa parámetros en la dirección): Auto · Ligera · Alta
+function marcarNivel() {
+  for (const b of document.querySelectorAll("#nivel-sel button")) {
+    const el = /** @type {any} */ (b);
+    el.setAttribute("aria-pressed", String(el.dataset.nivel === TLA.eleccion));
+    el.classList.toggle("en-uso", el.dataset.nivel === TLA.nivel);
+  }
+  const s = $("nivel-estado"); if (s) s.textContent = TLA.nivel ? (TLA.cambiando ? "Preparando…" : TLA.nivel === "alta" ? "Alta" : "Ligera") : "";
 }
 
 const EJE_Y = new THREE.Vector3(0, 1, 0), qTmp = new THREE.Quaternion();
@@ -388,6 +400,12 @@ function actualizarModelo() {
   if (!partes.micro_platina) return;
   if (E.aceite && !E.laminilla) E.aceite = false;      // la gota se va con la laminilla (se limpia al guardarla)
   if (gotaAceite) gotaAceite.visible = E.aceite;
+  const D = TLA?.vestidos[TLA.nivel]?.datos;          // lo que solo trae el nivel que se ve: muestras e iris del modelo
+  if (D) {
+    const hay = D.muestras.some((o) => o.userData.cvMuestra === E.muestra);
+    for (const o of D.muestras) o.visible = hay ? o.userData.cvMuestra === E.muestra : o.userData.cvMuestra === "cebolla";
+    if (D.iris) D.iris.morphTargetInfluences[0] = 1 - E.diafragma;
+  }
   partes.micro_platina.position.y = PLATINA_Y + Math.min(E.platina + E.micro, topeGiro());
   partes.micro_tornillo_macro.rotation.x = (E.platina / 0.01) * Math.PI * 2;      // 10 mm por vuelta
   partes.micro_tornillo_micro.rotation.x = (E.micro / 0.0002) * Math.PI * 2;      // 0.2 mm por vuelta
@@ -1426,7 +1444,7 @@ function pintarOculares() {
   $("pista").textContent = (!E.laminilla || E.pendiente) && !GUIA.activa ? guiaActual.texto : PISTA.base;   // sin laminilla: la pista dice qué hacer
   $("mini").setAttribute("aria-label", "Ocular en vivo: " + guiaActual.texto + " Toca para verlo grande.");
   for (const [c, r] of Object.entries(realces)) {
-    const ver = (E.modo === "ocular" || (E.modo === "normal" && (GUIA.activa || !E.laminilla || E.pendiente))) && c === guiaActual.control;
+    const ver = (E.modo === "ocular" || (E.modo === "normal" && (GUIA.activa || !E.laminilla || !!E.pendiente))) && c === guiaActual.control;   // «!!»: con null, three sí dibuja la malla (anillos rojos en reposo)
     for (const m of r.mallas) m.visible = ver;
   }
   const pg = E.modo === "ocular" ? PERILLA_DE[guiaActual.control] : null;   // también en «Controles alternativos»
@@ -1840,6 +1858,12 @@ function estadoInicial() {
 function iniciar() {
   if (iniciado) return;
   iniciado = true;
+  crearPintor();
+  TLA.eleccion = CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+  $("nivel-sel")?.addEventListener("click", (e) => {
+    const b = /** @type {any} */ (e.target).closest?.("button[data-nivel]");
+    if (b) { TLA.elegir(b.dataset.nivel).then(marcarNivel, marcarNivel); marcarNivel(); }
+  });
   tInicio = performance.now();
   $("b-sonido").hidden = false;
   $("portada").hidden = true;
@@ -1869,11 +1893,7 @@ function iniciar() {
   conectarFranjaOjo();
 
   const sinModelo = (err) => { $("cargando").textContent = "No se pudo cargar el microscopio."; reportar(err || "no cargó el modelo", "modelo 3D"); };
-  modeloPrevio.then((datos) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(datos, "", (g) => {
-    limitarTexturas(g.scene, CAL.p.texturas);
-    escena.add(g.scene);
-    prepararModelo(g.scene);
-    contornosChicos(escena, CAL.p.contornoMin);       // calidad ligera: las piezas chicas sin contorno (menos llamadas)
+  TLA.empezar().then(() => {
     estadoInicial();
     $("cargando").hidden = true;
     cambio();
@@ -1881,7 +1901,7 @@ function iniciar() {
     bienvenida({ clave: "microscopio-bienvenida-v1", pieza: "un tornillo, el revólver o la laminilla" });
     // ya se puede usar: lo demás, en ratos libres (créditos, texturas de la laminilla puesta, baldosas del otro estilo)
     setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { TEX.permitirOcio(); pedirCreditos(); TEX.pedir(E.muestra); cargarLaminilla(E.muestra); }), 1500);
-  }, sinModelo)).catch(sinModelo);
+  }).catch(sinModelo);
 
   let tAnt = performance.now();
   // si el celular pierde el contexto WebGL (falta de memoria), three espera a que vuelva; si no vuelve solo, se pide
@@ -1889,10 +1909,12 @@ function iniciar() {
   lienzo3d.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     contextoPerdido = true;
+    TLA.contextoPerdido();
     registrarError(new Error("contexto WebGL perdido"));
     setTimeout(() => { if (contextoPerdido) try { renderer.forceContextRestore(); } catch (err) { registrarError(err); } }, 1200);
   });
-  lienzo3d.addEventListener("webglcontextrestored", () => { contextoPerdido = false; for (const oc of OCULARES) oc.clave = null; cambio(); });
+  // al volver el contexto, Tlahcuilo arma la escena en ligera con el estado intacto (docs/tlahcuilo.md §5)
+  lienzo3d.addEventListener("webglcontextrestored", () => { contextoPerdido = false; TLA.contextoDevuelto(); for (const oc of OCULARES) oc.clave = null; cambio(); });
   renderer.setAnimationLoop((t) => {
     if (contextoPerdido) return;
     try { cuadro(t); } catch (err) { registrarError(err); sucio = true; }   // un error en un cuadro no tumba el render
@@ -1943,6 +1965,7 @@ function iniciar() {
       actualizarModelo(); sucio3d = true;
     }
     if (viaje) sucio3d = true;
+    if (TLA.cuadro(t)) { sucio3d = true; if (!TLA.cambiando) marcarNivel(); }      // cambio de nivel: entra en un cuadro sin dedo
     if (E.modo === "ocular" && guiaActual.control && realces[guiaActual.control] && t - tPulso > 66) {   // el realce coral pulsa (≈ 15 cuadros/s)
       tPulso = t;
       realces[guiaActual.control].material.uniforms.uGrosor.value = 0.0016 + 0.0012 * (0.5 + 0.5 * Math.sin(t / 220));
@@ -2060,6 +2083,7 @@ if (captura) {
     },
     controlEn: (x, y) => controlEn({ clientX: x, clientY: y }),
     camara: () => camara.position.toArray().map((v) => +v.toFixed(4)),
+    tres: () => ({ THREE, renderer, escena, camara, partes, SOL, uSolVista }),      // la hoja comparativa de Tlahcuilo (hoja-tlahcuilo.mjs) dibuja con sus cámaras
     cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
     objetivo: () => controles.target.toArray(), viajando: () => !!viaje, vista: () => vistaNormal,
     guia: () => guiaActual.control,

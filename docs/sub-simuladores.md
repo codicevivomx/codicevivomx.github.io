@@ -56,6 +56,28 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 > Peor caso en ligera con CPU ×6: 55 a 100 cuadros por segundo. Alta y deluxe no llegan a 30 con CPU ×6; un equipo
 > débil arranca solo en ligera. Los lienzos se pintan en el procesador («blandos»): en la tarjeta de video por
 > software iban 3 a 10 veces más lento.
+> **Célula final (21 dic), técnica C por decisión de Gato:** `sub-celula-vegetal/c/` (página y piel de renders) y
+> `sub-celula-vegetal/comun/` (cerebro `osmosis.js`, ocular, manos e interfaz). Cómo se decidió:
+> `docs/look-dev-sub.md`. El prototipo café de arriba sigue en la carpeta; quitarlo es decisión de Gato.
+> - **La mesa es el microscopio del alumno:** la platina mecánica del deluxe de C (carro, vernier, pinza de laminilla,
+>   condensador, brazo, base y revólver en 40×), traída de su archivo de trabajo con sus nodos `micro_*` y sus
+>   materiales, y rendida con la misma luz y tinta. `plantilla/modelos/sub-celula/fuentes/modelos.py` y `render.py`.
+> - **El gotero se lleva inclinado** (32° hacia el frente y la izquierda) para entrar bajo el revólver, y **el papel
+>   llega en diagonal** desde el frente, porque a la derecha del cubreobjetos está la pinza de la laminilla.
+> - **Ocular:** células con puntas en cuña u oblicuas y esquinas matadas, 85–330 × 40–72 µm, acomodo escalonado,
+>   pared gruesa de doble línea; al 100 % el contenido llena la célula. Sin hilos de Hecht (no hay fuente abierta que
+>   los respalde aquí; si se quieren, primero la fuente). El agua que corre se ve en motitas redondas, no en rayas.
+>   Foto y pintura: `docs/fidelidad/celula-final/ocular-lado-a-lado.webp`.
+> - **Interfaz «propuesta»** (a prueba): ocular sobre negro, mesa y textos claros. Contraste menor medido 6.9:1. La
+>   lectura del protoplasto va en dos renglones; lo simulado del % queda para la ficha (pendiente).
+> - **Niveles:** ligera, alta y deluxe salen de los mismos renders (50 / 67 / 100 %): 125 / 174 / 229 KB en 14 capas.
+> - **Medido** (PC de Gato, GPU por software, cel emulado a DPR 3): prueba completa con toques reales a 360 / 390 /
+>   412, 25 comprobaciones por ancho, todas pasan; peor caso (ligera, CPU ×6): 57 / 52 / 59 cuadros por segundo; carga con
+>   4G lenta y sin caché: 4.0 / 4.2 / 4.5 s y 228 / 278 / 333 KB en total (ligera / alta / deluxe).
+> - **Hoja para el coordinador:** `docs/fidelidad/celula-final/hoja-cuadros-clave.webp` (cuadros clave a tamaño
+>   completo, cel de 412 y proyector 16:9); cada paso a los tres anchos en `docs/fidelidad/celula-final/pasos/`.
+> - **No probado en un celular de verdad.** Distancia de trabajo del 40× (0.6 mm) y tiempos de la plasmólisis:
+>   **verificar**.
 > Falta: Guíame, sonidos (Caquiztli), la entrada desde el microscopio (pedido a C) y `kit/cuaderno.js` (pedido a A).
 
 **Pregunta:** ¿por qué la célula de la cebolla no se arruga aunque pierda agua?
@@ -231,6 +253,34 @@ las cinco reglas.
   | Al disolver, los iones se separan y el agua los rodea (disociación); H hacia el anión, O hacia el catión | — | [Q] §11.2 (el ejemplo del libro es KCl; para NaCl se aplica la misma regla) |
   | Saturada, no saturada y sobresaturada; la semilla inicia la cristalización | — | [Q] §11.3 |
   | Que el cubo crece por capas en sus caras y que se forman tolvas («hopper») al evaporar rápido | — | **verificar** (no está en [Q]) |
+
+- **Técnica (decisión de Gato, 21 dic): C, renders de Blender, sin three.js.** Solo diseño; no hay nada hecho.
+  - **La mesa** (vaso, cuchara, varilla, cápsula, lupa) va como la de la célula: un ángulo fijo, capas que se mueven
+    y los tres niveles de los mismos renders.
+  - **El giro del cristal:** el cristal que creció se rinde solo, con fondo transparente, **desde 24 ángulos (uno cada
+    15°)** alrededor de su eje vertical, con la luz quieta (gira el cristal, no el sol). El dedo se arrastra a los
+    lados sobre el cristal y recorre los cuadros: 15° por cada 12 px, sin inercia; al soltar se queda donde lo
+    dejaste. No hay tornamesa libre ni inclinación: solo la vuelta. Con 36 cuadros (cada 10°) se ve más liso.
+  - **Cuánto cuesta**, medido con un cubo de prueba con tolva (no es el arte final), a 520 px de lado en deluxe, WebP
+    con la misma calidad que las capas de la célula (≈ 10.6 KB por cuadro en deluxe):
+
+    | Cuadros | Deluxe (100 %) | Alta (67 %) | Ligera (50 %) |
+    |---|---|---|---|
+    | 24 (cada 15°) | 251 KB | 189 KB | 136 KB |
+    | 36 (cada 10°) | 383 KB | 292 KB | 209 KB |
+    | 72 (cada 5°) | 775 KB | 587 KB | 422 KB |
+
+    Para comparar: todas las capas de la célula pesan 250 / 193 / 137 KB. El giro duplica el arte de la pieza.
+  - **Propuesta:** 24 cuadros en ligera y alta y 36 en deluxe (136 / 189 / 383 KB). El primer cuadro baja con la mesa;
+    los demás bajan después, mientras el alumno disuelve y evapora, así que no cuentan para el arranque (sí para los
+    datos del plan). Si no han llegado cuando el cristal aparece, se ve quieto y gira en cuanto llegan.
+  - **Lo que este camino no da:** girar mientras crece. El crecimiento se ve desde el ángulo fijo (cristales a
+    escala, capa por capa); la vuelta es para el cristal ya crecido que va al cuaderno. Rendir la vuelta en cada
+    tamaño multiplicaría el peso por el número de tamaños.
+  - **Nada se repite igual** sigue valiendo para dónde nacen y de qué tamaño salen; la forma del cristal que gira es
+    una sola (o dos o tres variantes rendidas, cada una con su vuelta y su peso).
+  - Un cubo perfecto se repite cada 90° y bastarían 6 cuadros, pero entonces no se nota que gira: el cristal lleva un
+    cubito pegado y la tolva, y por eso se rinde la vuelta entera.
 
 ### 5. La flama por dentro: zonas y temperaturas
 
