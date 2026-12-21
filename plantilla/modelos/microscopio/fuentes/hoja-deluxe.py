@@ -300,7 +300,7 @@ def cuadro(nombre, titulo, objs, direccion, margen=0.1, zoom=1.0, ocultar=()):
     pts = []
     dg = bpy.context.evaluated_depsgraph_get()
     for o in objs:
-        pts += [o.matrix_world @ Vector(c) for c in o.evaluated_get(dg).bound_box]
+        pts += [o] if isinstance(o, Vector) else [o.matrix_world @ Vector(c) for c in o.evaluated_get(dg).bound_box]
     centro = sum(pts, Vector()) / len(pts)
     cam.location = centro + d * 20
     bpy.context.view_layer.update()
@@ -397,6 +397,9 @@ PLATINA = [o for o in TODO if o.parent and o.parent.name == "micro_platina"]   #
 # en los detalles se quita lo que tapa (la platina bajo el revólver, el carro frente al macro)
 LAMINILLA = dict(margen=0.06, ocultar=menos("micro_platina"))
 TOPE = [bpy.data.objects["tope_platina"], bpy.data.objects["tope_brazo"]]
+# encuadre del extremo esmerilado: sus cuatro esquinas (m, del mundo); cuadro() acepta puntos además de objetos
+_lam = bpy.data.objects["micro_laminilla"].matrix_world
+ESMERILADO = [_lam @ Vector((x, y, 0.0012)) for x in (0.018, 0.0375) for y in (-0.0125, 0.0125)]
 CUADROS = {
     "frente": lambda: cuadro("frente", "Frente", TODO, (0, -1, 0.12)),
     "lado": lambda: cuadro("lado", "Lado", TODO, (1, 0, 0.12)),
@@ -420,6 +423,8 @@ CUADROS = {
     "caja": lambda: cuadro("caja", "Caja de laminillas (de aquí sale la de la práctica)", nodos("micro_caja_laminillas"),
                            (0.5, -0.8, 0.8), margen=0.15, ocultar=menos("micro_caja_laminillas")),
     "papel": lambda: cuadro("papel", "Papel seda para lentes", nodos("micro_papel_seda"), (0.2, -0.6, 1), margen=0.15),
+    "etiqueta": lambda: con_muestra("cebolla", "etiqueta", "Etiqueta a lápiz en el esmerilado", ESMERILADO,
+                                    (0.1, -0.25, 1), margen=0.35, ocultar=menos("micro_platina")),
     "ocular": lambda: de_cerca("micro_ocular", "Ocular de cerca"),
     "tope": lambda: cuadro("tope", "Tope de altura de la platina", TOPE, (1, 0.45, 0.25), margen=1.6),
     "luz": lambda: cuadro("luz", "Zona de la luz (sin platina)", nodos("micro_condensador", "micro_luz_led"),

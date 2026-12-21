@@ -204,7 +204,7 @@ def moletear(bm, perf, h0, h1, paso, c, u, v, a, mat, alto=0.42, holgura=0.015 *
     return caras
 
 
-def texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h_centro, r, mat):
+def texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h_centro, r, mat, fuente=None):
     """Texto plano de Blender envuelto en el cilindro de radio r (pintura de relleno sobre el grabado)."""
     cu = bpy.data.curves.new("t", "FONT")
     cu.body = cuerpo
@@ -213,8 +213,8 @@ def texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h_centro, r, mat):
     cu.align_y = "CENTER"
     cu.resolution_u = 2
     cu.fill_mode = "FRONT"
-    if FUENTE:
-        cu.font = FUENTE
+    if fuente or FUENTE:
+        cu.font = fuente or FUENTE
     ob = bpy.data.objects.new("t", cu)
     bpy.context.scene.collection.objects.link(ob)
     bpy.context.view_layer.update()
@@ -679,6 +679,12 @@ esmerilado = material("esmerilado", "toon", "F3F1EA")
 cebolla = material("muestra_cebolla", "vidrio", "C88F00", cv_opacidad=0.7)   # membrana translúcida
 mejilla = material("muestra_mejilla", "toon", "BCD3EE", cv_opacidad=0.3)
 puntos = material("muestra_mejilla_puntos", "toon", "1F4FA8")
+# etiqueta a lápiz en el extremo esmerilado: un material por muestra con su prefijo (muestra_cebolla_*,
+# muestra_mejilla_*), así se enseña solo la de la práctica igual que la muestra
+lapiz_cebolla = material("muestra_cebolla_etiqueta", "plano", "55565C")
+lapiz_mejilla = material("muestra_mejilla_etiqueta", "plano", "55565C")
+_lapiz = "C:/Windows/Fonts/Inkfree.ttf"
+LETRA_LAPIZ = bpy.data.fonts.load(_lapiz) if os.path.exists(_lapiz) else None
 
 
 def caja(bm, x0, x1, y0, y1, z0, z1, m_cara, m_canto):
@@ -738,9 +744,17 @@ def laminilla(bm):
         r = rnd.uniform(0.18, 0.38)
         abanico(bm, (cx, cy), [(cx + r * math.cos(2 * math.pi * k / 6), cy + r * math.sin(2 * math.pi * k / 6))
                                for k in range(6)], 1.2045, 5)
+    # etiquetas a lápiz sobre el esmerilado (x 18–37.5 mm), de izquierda a derecha y renglones hacia −y
+    r_ = 10.0
+    for mi, renglones in ((6, ("Cebolla", "lugol")), (7, ("Mejilla", "azul de", "metileno"))):
+        n = len(renglones)
+        for k, t in enumerate(renglones):
+            texto_en_cilindro(bm, t, 3.0 * MM, Vector((27.75 * MM, 0, 1.207 * MM - r_)), Vector((0, 0, 1)),
+                              Vector((1, 0, 0)), Vector((0, 1, 0)), ((n - 1) / 2 - k) * 4.2 * MM, r_, mi, LETRA_LAPIZ)
 
 
-rehacer("micro_laminilla", [M_["vidrio_laminilla"], canto, esmerilado, cebolla, mejilla, puntos], laminilla)
+rehacer("micro_laminilla", [M_["vidrio_laminilla"], canto, esmerilado, cebolla, mejilla, puntos, lapiz_cebolla,
+                            lapiz_mejilla], laminilla)
 
 # 4) foco LED blanco un poco frío (el amarillo es de halógeno); el material led es también la lente de arriba del
 # condensador. La página lo pinta con LED_ON / LED_OFF del kit (aviso a A).
