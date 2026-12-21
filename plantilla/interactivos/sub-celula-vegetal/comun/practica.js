@@ -47,7 +47,7 @@ const HTML = /* html */ `
       <div id="etiqueta" class="etiqueta" hidden></div>
     </div>
     <div class="al-lado">
-      <output id="porciento" class="medida" aria-live="off"></output>
+      <output id="porciento" class="medida" aria-live="off"><span>Protoplasto</span> <b id="pct"></b></output>
       <div id="perilla" class="perilla" role="slider" tabindex="0" aria-label="Micrométrico: enfoque fino" aria-valuemin="0" aria-valuemax="100"><i></i></div>
       <span class="rotulo">Micrométrico</span>
     </div>
@@ -90,8 +90,10 @@ export async function iniciar(piel, { version }) {
   document.body.insertAdjacentHTML("afterbegin", HTML);
   document.body.dataset.version = version;
   const q = new URLSearchParams(location.search);
-  // direcciones de interfaz del look-dev: ?tema=clara (la de hoy) · oscuro (laboratorio) · propuesta (ver interfaz.css)
-  if (["oscuro", "propuesta"].includes(q.get("tema") || "")) document.body.dataset.tema = q.get("tema");
+  // interfaz «propuesta» (decisión de Gato del 21 dic, a prueba): ocular sobre negro, mesa clara. Las otras dos
+  // direcciones del look-dev siguen a la mano para comparar: ?tema=clara · ?tema=oscuro (ver interfaz.css)
+  const tema = q.get("tema") || "propuesta";
+  if (["oscuro", "propuesta"].includes(tema)) document.body.dataset.tema = tema;
   const BLANDO = q.get("blando") !== "0";                 // lienzos pintados en el procesador (kit/lienzo-seguro.js)
   // sin elegir: alta, o ligera en un equipo débil (4 núcleos o menos, o 4 GB o menos): baja lo que se ve, no lo que se hace
   const debil = (navigator.hardwareConcurrency || 8) <= 4 || (/** @type {any} */ (navigator).deviceMemory || 8) <= 4;
@@ -117,16 +119,21 @@ export async function iniciar(piel, { version }) {
   const papel = { ...PILA, enPila: true, puesto: false };
 
   // ---------------------------------------------------------------- geometría de la práctica (mm)
-  const alturaEn = (x, y) => (Math.abs(x) <= 11 && Math.abs(y) <= 11 ? 1.2 : Math.abs(x) <= 37.5 && Math.abs(y) <= 12.5 ? 1 : Math.abs(x) <= 62 && Math.abs(y) <= 54 ? 0 : N.sub_mesa[2]);
+  const alturaEn = (x, y) => (Math.abs(x) <= 11 && Math.abs(y) <= 11 ? 1.2 : Math.abs(x) <= 37.5 && Math.abs(y) <= 12.5 ? 1 : x >= -65 && x <= 65 && y >= -72 && y <= 60 ? -0.2 : N.sub_mesa[2]);
   // la gota cuenta si cae pegada a la orilla izquierda del cubreobjetos: ahí el agua se mete sola por capilaridad
   const enOrilla = (x, y) => x > ORILLA_IZQ - 7 && x < ORILLA_IZQ + 3 && Math.abs(y) < 12;
   const papelToca = () => !papel.enPila && papel.x > ORILLA_DER - 4 && papel.x < ORILLA_DER + 8 && Math.abs(papel.y) < 12 && Math.abs(papel.z - Z_PAPEL) < 0.5;
   const enPlatina = (o, m) => Math.abs(o.x) < 58 + m && Math.abs(o.y) < 50 + m;
-  const bulbo = (o = gotero) => piel.aPantalla(o.x, o.y, o.z + BULBO_Z);
+  // el gotero descansa derecho en su frasco y se lleva inclinado (así entra bajo el revólver): dónde queda el bulbo
+  const LLEV = piel.datos?.goteroLlevado || [0, 0, BULBO_Z], DERECHO = [0, 0, BULBO_Z];
+  const PD = piel.datos?.papelDir || [1, 0];              // hacia dónde sale la tira desde su punta
+  const eje = (o) => (o !== gotero || gotero.enFrasco ? DERECHO : LLEV);
+  const bulbo = (o = gotero) => { const b = eje(o); return piel.aPantalla(o.x + b[0], o.y + b[1], o.z + b[2]); };
   const sobreFrasco = () => {                            // el bulbo, visto en la pantalla, donde queda cuando está en un frasco
-    const b = bulbo();
-    for (const k of ["sal", "llave"]) { const r = bulbo(reposo(k)); if (Math.hypot(b.x - r.x, b.y - r.y) < 34) return k; }
-    return null;
+    const b = bulbo();                                   // el más cercano de los dos (en un cel chico quedan a menos de 40 px)
+    const d = (k) => { const r = bulbo(reposo(k)); return Math.hypot(b.x - r.x, b.y - r.y); };
+    const k = d("sal") <= d("llave") ? "sal" : "llave";
+    return d(k) < 34 ? k : null;
   };
   function alFrasco(cual, animado = true) {
     const a = reposo(cual);
@@ -160,6 +167,7 @@ export async function iniciar(piel, { version }) {
     }
     // apretar: el dedo quieto sobre el bulbo, fuera de los frascos (tiempo real del dedo, no el simulado)
     if (arrastre?.que === "gotero" && !sobreFrasco()) {
+      if (acerca > 0 && acerca < 1) arrastre.movio = real;   // mientras la vista se acerca el gotero se corre bajo el dedo: eso no cuenta como dedo quieto
       const quieto = real - arrastre.movio > 0.35;
       if (quieto && !gotero.apretando) { gotero.apretando = true; gotero.ultima = real - 1; }
       if (!quieto) gotero.apretando = false;
@@ -234,12 +242,12 @@ export async function iniciar(piel, { version }) {
     octx.drawImage(capa, 0, 0, L, L);
     if (flujo > 0) {                                      // motas que arrastra el agua mientras el papel jala (imagen invertida)
       octx.translate(R, R); octx.scale(-s, -s);
-      octx.fillStyle = "rgba(60,48,78,.4)";
+      octx.fillStyle = "rgba(60,48,78,.34)";
       const v = flujo * PARAM.tiraMm * 1000;              // µm/s
-      for (let i = 0; i < 22; i++) {
+      for (let i = 0; i < 14; i++) {
         const base = ((i * 97.3) % 900) - 450, y = ((i * 61.7) % 440) - 220;
         const x = ((base + t * (v + 6 * Math.sin(i)) + 450) % 900 + 900) % 900 - 450;
-        octx.fillRect(x - Math.min(60, v * 0.03 + 2), y, Math.min(60, v * 0.03 + 2), 2.2);
+        octx.beginPath(); octx.arc(x, y + 3 * Math.sin(x / 40 + i), 1.3 + (i % 3) * 0.5, 0, 7); octx.fill();
       }
     }
     octx.restore();
@@ -274,17 +282,17 @@ export async function iniciar(piel, { version }) {
   // ---------------------------------------------------------------- tocar la mesa
   const escena = $("escena");
   const distTramo = (p, a, b) => { const vx = b.x - a.x, vy = b.y - a.y, u = entre(0, ((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy || 1), 1); return Math.hypot(p.x - a.x - u * vx, p.y - a.y - u * vy); };
-  const enGotero = (p) => distTramo(p, piel.aPantalla(gotero.x, gotero.y, gotero.z + 30), piel.aPantalla(gotero.x, gotero.y, gotero.z + LARGO_GOTERO)) < 26;
-  const enPapel = (p) => distTramo(p, piel.aPantalla(papel.x, papel.y, papel.z), piel.aPantalla(papel.x + LARGO_PAPEL, papel.y, papel.z)) < 24;
+  const enGotero = (p) => { const b = eje(gotero), u = 30 / BULBO_Z, w = LARGO_GOTERO / BULBO_Z; return distTramo(p, piel.aPantalla(gotero.x + b[0] * u, gotero.y + b[1] * u, gotero.z + b[2] * u), piel.aPantalla(gotero.x + b[0] * w, gotero.y + b[1] * w, gotero.z + b[2] * w)) < 26; };
+  const enPapel = (p) => distTramo(p, piel.aPantalla(papel.x, papel.y, papel.z), piel.aPantalla(papel.x + LARGO_PAPEL * PD[0], papel.y + LARGO_PAPEL * PD[1], papel.z)) < 24;
   function seguir(a) {                                   // la pieza queda bajo el dedo, en su plano
     if (a.que === "gotero") {
-      const w = piel.aPlano(a.ultimo.x, a.ultimo.y, Z_LLEVAR + BULBO_Z);
-      const nx = entre(-150, w.x + a.ox, 150), ny = entre(-130, w.y + a.oy, 90);
+      const w = piel.aPlano(a.ultimo.x, a.ultimo.y, Z_LLEVAR + LLEV[2]);    // el dedo lleva el bulbo; la punta va por delante
+      const nx = entre(-260, w.x + a.ox - LLEV[0], 260), ny = entre(-420, w.y + a.oy - LLEV[1], 160);
       if (a.pantalla && Math.hypot(a.ultimo.x - a.pantalla.x, a.ultimo.y - a.pantalla.y) > 2.5) { a.movio = reloj(); a.pantalla = { ...a.ultimo }; }   // un temblor del dedo no cuenta
       gotero.x = nx; gotero.y = ny; gotero.z = Z_LLEVAR;
     } else {
       const w = piel.aPlano(a.ultimo.x, a.ultimo.y, Z_PAPEL);
-      papel.x = entre(-150, w.x + a.ox, 150); papel.y = entre(-130, w.y + a.oy, 90); papel.z = Z_PAPEL;
+      papel.x = entre(-260, w.x + a.ox, 260); papel.y = entre(-420, w.y + a.oy, 160); papel.z = Z_PAPEL;
       if (papelToca() && porta.papel.mojado < 1) { papel.x = ORILLA_DER + 0.2; papel.y = entre(-6, papel.y, 4); }   // la punta se pega a la orilla mojada
     }
   }
@@ -294,9 +302,9 @@ export async function iniciar(piel, { version }) {
     let que = enGotero(p) ? "gotero" : enPapel(p) ? "papel" : "vacio";
     arrastre = { que, id: e.pointerId, ox: 0, oy: 0, movio: reloj(), ultimo: null, pantalla: { ...p } };
     if (que === "gotero") {
+      // el gotero pasa a la altura de llevar (y se inclina) sin que el bulbo se mueva en la pantalla; el desfase del dedo queda en mm
+      const b = bulbo(), c = piel.aPlano(b.x, b.y, Z_LLEVAR + LLEV[2]), d = piel.aPlano(p.x, p.y, Z_LLEVAR + LLEV[2]);
       gotero.vuelve = null; gotero.enFrasco = null;
-      // el gotero pasa a la altura de llevar sin moverse en la pantalla; el desfase del dedo queda en mm
-      const b = bulbo(), c = piel.aPlano(b.x, b.y, Z_LLEVAR + BULBO_Z), d = piel.aPlano(p.x, p.y, Z_LLEVAR + BULBO_Z);
       arrastre.ox = c.x - d.x; arrastre.oy = c.y - d.y; arrastre.ultimo = p; seguir(arrastre);
     } else if (que === "papel") {
       const o = piel.aPantalla(papel.x, papel.y, papel.z), c = piel.aPlano(o.x, o.y, Z_PAPEL), d = piel.aPlano(p.x, p.y, Z_PAPEL);
@@ -362,9 +370,9 @@ export async function iniciar(piel, { version }) {
     const p = pista();
     if (p !== ultimaPista) { $("pista").textContent = p; ultimaPista = p; }
     const cFuera = concentracionEn(porta, MIRA_MM), f = central.fis;
-    const pct = `Protoplasto ${porciento(f.V)} %` + (f.minV < 0.995 ? ` · mínimo ${porciento(f.minV)} %` : "");
-    if (pct !== ultimoPct) { $("porciento").textContent = pct; ultimoPct = pct; }
-    const l = `Junto a la célula: ${cFuera > 0.6 ? "agua con sal" : cFuera > 0.2 ? "agua con un poco de sal" : "agua de la llave"} · gotero: ${gotero.gotas} gotas de ${gotero.tipo === "sal" ? "agua con sal" : "agua de la llave"} · % simulado`;
+    const pct = `${porciento(f.V)} %`;
+    if (pct !== ultimoPct) { $("pct").textContent = pct; ultimoPct = pct; }
+    const l = `Junto a la célula: ${cFuera > 0.6 ? "agua con sal" : cFuera > 0.2 ? "agua con un poco de sal" : "agua de la llave"} · gotero: ${gotero.gotas} gotas de ${gotero.tipo === "sal" ? "agua con sal" : "agua de la llave"}` + (f.minV < 0.995 ? ` · mínimo ${porciento(f.minV)} %` : "");
     if (l !== ultimaLectura) { $("lectura").textContent = l; ultimaLectura = l; }
     if (etiqueta && reloj() > etiqueta.hasta) { $("etiqueta").hidden = true; etiqueta = null; }
   }
@@ -431,12 +439,12 @@ export async function iniciar(piel, { version }) {
     puntos: () => {
       const r = perilla.getBoundingClientRect(), e = escena.getBoundingClientRect();
       const nuc = puntoDe(central, "nucleo"), vac = puntoDe(central, "vacuola");
-      const dedoPapel = (x, y, z) => piel.aPantalla(x + 14, y, z);            // el papel se toma a 14 mm de la punta
+      const dedoPapel = (x, y, z) => piel.aPantalla(x + 14 * PD[0], y + 14 * PD[1], z);   // el papel se toma a 14 mm de la punta
       return {
         bulbo: bulbo(), frascoSal: bulbo(reposo("sal")), frascoLlave: bulbo(reposo("llave")),
-        platina: piel.aPantalla(-20, -6, Z_LLEVAR + BULBO_Z),                 // a medio camino: aquí la vista se acerca
-        orilla: piel.aPantalla(ORILLA_IZQ - 1.5, 0, Z_LLEVAR + BULBO_Z),      // el bulbo, con la punta sobre la orilla izquierda
-        papel: dedoPapel(papel.x, papel.y, papel.z), papelPlatina: dedoPapel(30, -4, Z_PAPEL), papelOrilla: dedoPapel(ORILLA_DER + 0.5, -1, Z_PAPEL),
+        platina: piel.aPantalla(-20 + LLEV[0], -6 + LLEV[1], Z_LLEVAR + LLEV[2]),            // a medio camino: aquí la vista se acerca
+        orilla: piel.aPantalla(ORILLA_IZQ - 1.5 + LLEV[0], LLEV[1], Z_LLEVAR + LLEV[2]),     // el bulbo, con la punta sobre la orilla izquierda
+        papel: dedoPapel(papel.x, papel.y, papel.z), papelPlatina: dedoPapel(30, -16, Z_PAPEL), papelOrilla: dedoPapel(ORILLA_DER + 0.5, -1, Z_PAPEL),
         papelFuera: dedoPapel(PILA.x, PILA.y, PILA.z),
         perilla: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
         nucleo: ocularAPagina(nuc.x, nuc.y), vacuola: ocularAPagina(vac.x, vac.y),
