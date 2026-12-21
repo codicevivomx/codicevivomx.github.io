@@ -179,7 +179,9 @@ function hacerCanicas() {                       // 5 canicas de 16 mm: en la pro
   const g = new THREE.Group(), r = 0.008;
   const colores = ["7FB6A5", "6A9BD1", "D9A35A", "7FB6A5", "C77A8A"];
   for (let k = 0; k < 5; k++) g.add(malla(new THREE.SphereGeometry(r, 20, 14), mat(`canica_${k}`, colores[k], "toon")));
-  g.userData.acomodar = (dentro) => g.children.forEach((c, k) => {
+  // solo las 5 canicas: la zona invisible para el dedo se agrega después como 6.º hijo y con k = 5 quedaba en NaN (x sin
+  // valor): el rayo «chocaba» con ella en cualquier punto y la cámara ya no giraba (mono, 20 dic)
+  g.userData.acomodar = (dentro) => g.children.slice(0, 5).forEach((c, k) => {
     if (dentro) c.position.set((k % 2 ? 1 : -1) * 0.0049, r + k * 0.0126, 0);
     else c.position.set([-0.012, 0.004, 0.02, -0.004, 0.012][k], r, [0.006, -0.008, 0.004, 0.014, 0.018][k]);
   });
