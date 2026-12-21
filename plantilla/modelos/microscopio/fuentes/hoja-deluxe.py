@@ -281,7 +281,7 @@ def nodos(*nombres):
 
 
 TODO = nodos("microscopio")
-ACEITE = nodos("micro_aceite")
+MESA = nodos("micro_aceite", "micro_caja_laminillas", "micro_papel_seda")   # lo que está en la mesa, aparte
 
 _limpio = {}
 for ob in nodos("micro_brazo", "micro_base"):
@@ -293,8 +293,8 @@ for ob in nodos("micro_brazo", "micro_base"):
 
 
 def cuadro(nombre, titulo, objs, direccion, margen=0.1, zoom=1.0, ocultar=()):
-    if not set(ACEITE) <= set(objs):                       # el frasco sale solo en las vistas completas y en su cuadro
-        ocultar = tuple(ocultar) + tuple(ACEITE)
+    # lo de la mesa sale solo en las vistas completas y en su propio cuadro
+    ocultar = tuple(ocultar) + tuple(o for o in MESA if o not in objs)
     d = Vector(direccion).normalized()
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     pts = []
@@ -417,6 +417,9 @@ CUADROS = {
                              margen=0.25),
     "aceite_abierto": lambda: con_aceite_abierto("aceite_abierto", "Frasco abierto (tapa y gotero afuera)",
                                                  nodos("micro_aceite"), (0.35, -1, 0.3), margen=0.25),
+    "caja": lambda: cuadro("caja", "Caja de laminillas (de aquí sale la de la práctica)", nodos("micro_caja_laminillas"),
+                           (0.5, -0.8, 0.8), margen=0.15, ocultar=menos("micro_caja_laminillas")),
+    "papel": lambda: cuadro("papel", "Papel seda para lentes", nodos("micro_papel_seda"), (0.2, -0.6, 1), margen=0.15),
     "ocular": lambda: de_cerca("micro_ocular", "Ocular de cerca"),
     "tope": lambda: cuadro("tope", "Tope de altura de la platina", TOPE, (1, 0.45, 0.25), margen=1.6),
     "luz": lambda: cuadro("luz", "Zona de la luz (sin platina)", nodos("micro_condensador", "micro_luz_led"),

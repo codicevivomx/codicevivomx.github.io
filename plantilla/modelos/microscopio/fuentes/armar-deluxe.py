@@ -937,6 +937,74 @@ def frasco_aceite():
 frasco_aceite()
 
 
+# 13) nada aparece de la nada: en la mesa, la caja de laminillas (estuche de 5: de ahí sale la laminilla de la
+# práctica, su ranura queda vacía) y el librito de papel seda para limpiar el 100×. Cada uno en su nodo micro_*, en el
+# suelo, fuera de lo que se ve del microscopio en frente, lado y 3/4 (coordenadas en mm del mundo).
+CAJA_POS, PAPEL_POS = (120.0, -170.0, 0.0), (0.0, -220.0, 0.0)   # buscados para no encimarse en ninguna vista
+
+
+def nodo_mesa(nombre, pos, giro=0.0):
+    n = bpy.data.objects.new(nombre, None)
+    bpy.context.scene.collection.objects.link(n)
+    n.parent = bpy.data.objects["microscopio"]
+    n.matrix_parent_inverse = Matrix.Identity(4)
+    n.location = Vector(pos) * MM
+    n.rotation_euler.z = giro
+    return n
+
+
+def caja_laminillas():
+    """Estuche de plástico de 5 ranuras (85 × 24 × 30 mm), abierto, con la tapa al lado; 4 laminillas paradas con el
+    esmerilado arriba y la ranura de en medio vacía."""
+    nodo = nodo_mesa("micro_caja_laminillas", CAJA_POS)
+    plastico = material("plastico_caja", "toon", "7FA9C4")
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    L, W, H, e = 85.0, 24.0, 30.0, 1.6
+    caja(bm, -L / 2, L / 2, -W / 2, W / 2, 0.0, e, 0, 0)                                   # fondo
+    caja(bm, -L / 2, L / 2, -W / 2, -W / 2 + e, e, H, 0, 0)                                # paredes
+    caja(bm, -L / 2, L / 2, W / 2 - e, W / 2, e, H, 0, 0)
+    caja(bm, -L / 2, -L / 2 + e, -W / 2 + e, W / 2 - e, e, H, 0, 0)
+    caja(bm, L / 2 - e, L / 2, -W / 2 + e, W / 2 - e, e, H, 0, 0)
+    paso = (W - 2 * e) / 5
+    for k in range(1, 5):                                                                  # separadores de ranura
+        y = -W / 2 + e + paso * k
+        caja(bm, -L / 2 + e, -L / 2 + 6, y - 0.4, y + 0.4, e, H - 4, 0, 0)
+        caja(bm, L / 2 - 6, L / 2 - e, y - 0.4, y + 0.4, e, H - 4, 0, 0)
+    for k in (0, 1, 3, 4):                                                                 # laminillas paradas
+        y = -W / 2 + e + paso * (k + 0.5)
+        caja(bm, -37.5, 37.5, y - 0.5, y + 0.5, e + 0.4, e + 0.4 + 25.0, 2, 1)     # caras grandes de vidrio
+        caja(bm, 18.0, 37.5, y - 0.52, y + 0.52, e + 0.4 + 18.6, e + 0.4 + 25.0, 3, 3)    # esmerilado arriba
+    # tapa al lado, boca abajo
+    caja(bm, -L / 2, L / 2, W / 2 + 6, W / 2 + 6 + W + 1, 0.0, 8.0, 0, 0)
+    ob = objeto("caja_laminillas", nodo, [plastico, M_["vidrio_laminilla"], canto, esmerilado], bm)
+    reporte.append(f"micro_caja_laminillas: estuche de 5 con 4 laminillas y la tapa, {tris(ob)} tri")
+
+
+def papel_seda():
+    """Librito de papel seda para lentes (100 × 60 mm, 4 mm): portada con rótulo y una hoja asomando."""
+    nodo = nodo_mesa("micro_papel_seda", PAPEL_POS)
+    portada = material("portada_papel_seda", "toon", "E9EEF2")
+    hoja = material("papel_seda", "toon", "FBFBF7")
+    franja_p = material("coral_papel_seda", "coral", "2E7DB8", cv_parejo=1)
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    caja(bm, -50.0, 50.0, -30.0, 30.0, 0.0, 4.0, 0, 0)
+    caja(bm, -46.0, 50.0, -27.0, 27.0, 4.0, 4.25, 1, 1)                                    # hoja que asoma
+    caja(bm, -50.0, -36.0, -30.0, 30.0, 4.0, 4.4, 2, 2)                                    # lomo con franja
+    caja(bm, -46.0, 50.0, -27.0, 27.0, 4.4, 4.6, 0, 0)                                     # portada encima
+    nt = 0
+    for t, alto, y in (("PAPEL SEDA", 6.0, 8.0), ("para lentes", 4.5, -2.0), ("50 hojas", 3.5, -12.0)):
+        nt += texto_en_cilindro(bm, t, alto * MM, Vector((7.0 * MM, 0, 4.61 * MM - 10.0)), Vector((0, 0, 1)),
+                                Vector((1, 0, 0)), Vector((0, 1, 0)), y * MM, 10.0, 3)
+    ob = objeto("papel_seda", nodo, [portada, hoja, franja_p, M_["grabado_negro"]], bm)
+    reporte.append(f"micro_papel_seda: librito de papel seda ({nt} tri de letras), {tris(ob)} tri")
+
+
+caja_laminillas()
+papel_seda()
+
+
 # ---------------------------------------------------------------- 4. revisar: mismos nodos, pivotes y materiales
 def revisar():
     malos = []
