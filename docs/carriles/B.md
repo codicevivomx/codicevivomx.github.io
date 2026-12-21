@@ -15,6 +15,21 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
+- **Look-dev de la célula, C contra B (20 dic, detalle y tabla en `docs/look-dev-sub.md`).** Lo que se pide
+  depende del camino que elija Gato; `kit/` no se tocó.
+  - **A A, en los dos caminos:** `kit/cuaderno.js` (sigue pendiente; las dos versiones guardan en `localStorage`,
+    `cv-cuaderno`).
+  - **A A, solo si se elige B** (escena 3D en la página). Hoy `kit/npr.js` no llega al look deluxe; faltaría:
+    1. Tinta sepia fija (#3A2716) como opción; hoy el contorno es el color de la pieza oscurecido.
+    2. Metal en bandas leído de los datos del material (`cv_bandas_*`).
+    3. Vidrio con opacidad propia (`cv_opacidad`) y canto de otro color; hoy la opacidad es fija (0.32) y
+       `b/piel.js` cambia el uniforme a mano.
+    4. Tipo `plano` con transparencia (charco, gota, brillos).
+    5. Sombra de contacto barata bajo las piezas que se mueven.
+  - **A C, en los dos caminos:** el aviso «encontrado» de abajo, y pasar la cámara y la luz de `hoja-deluxe.py` al
+    kit de Blender para que los renders de los sub-simuladores salgan con la misma luz que las hojas del microscopio
+    (hoy `plantilla/modelos/sub-celula/fuentes/render.py` las repite por su cuenta).
+
 - **Sub-simuladores (20 dic, detalle en `docs/sub-simuladores.md`).**
   - **A C:** en el microscopio, un aviso «encontrado» cuando el alumno deja una célula centrada, enfocada y en el
     objetivo en que se distingue (cebolla 40×, yogur 40×, paramecio 10× o 40×), con la posición y el aumento. Con eso
@@ -1073,3 +1088,20 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 - Diseño de los seis (`e4b0230`): `docs/sub-simuladores.md`, con pedidos a A y C arriba en «Pedidos».
 - Prototipo de la célula vegetal: `plantilla/interactivos/sub-celula-vegetal/` (estado en sub-simuladores.md §1).
 - `docs/vivirlo.md` todavía no existe. `pc-ocupada.txt` se revisó antes de cada tanda y nunca existió.
+
+### 20–21 dic · look-dev de la célula, C contra B
+
+- Antes: PR #84 fusionado; rama al parejo de main (`a22577a`), 0 atrás. `kit/` no se tocó.
+- Parte 1 (`bbe16c6`): modelos compartidos en Blender, `plantilla/modelos/sub-celula/fuentes/`. 11 189 triángulos,
+  GLB 283 KB.
+- Parte 2 (`f048479`): ocular compartido (`comun/ocular.js`) y fotos de referencia con créditos.
+- Partes 3 a 7: `c/`, `b/`, `comun/practica.js`, `comun/interfaz.css`, pruebas y `docs/look-dev-sub.md` (tabla de
+  decisión, lo que falta). Capturas en `docs/fidelidad/look-dev-sub/`.
+- Prueba completa con toques reales, 360 / 390 / 412, DPR 3: pasa en las dos versiones (22 comprobaciones por ancho
+  en C, 24 en B). Peor caso (ligera, CPU ×6): C 48 / 68 / 60, B 50 / 40 / 48 cuadros por segundo. Carga con 4G lenta:
+  C 3.9–4.2 s, B 9.9–10.5 s (B pasa del tope de 5 s entrando en frío).
+- Fallo encontrado y corregido: la pista y el renglón de lectura cambiaban de alto y movían la mesa bajo el dedo (el
+  primer papel fallaba en B a 390 px). Ahora apartan su alto y la prueba vigila que la mesa no se mueva.
+- Las corridas de la 01:20 a las 02:20 coincidieron con un juego abierto en la PC (no había `pc-ocupada.txt`): sus
+  cuadros por segundo no cuentan; se repitió a las 03:00 con la PC quieta.
+- Pedidos de este encargo: arriba, en «Pedidos».

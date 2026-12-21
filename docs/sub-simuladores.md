@@ -56,6 +56,10 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 > Peor caso en ligera con CPU ×6: 55 a 100 cuadros por segundo. Alta y deluxe no llegan a 30 con CPU ×6; un equipo
 > débil arranca solo en ligera. Los lienzos se pintan en el procesador («blandos»): en la tarjeta de video por
 > software iban 3 a 10 veces más lento.
+> **Look-dev (20–21 dic):** la misma célula con dos pieles para decidir el camino de los seis: `c/` (renders de
+> Blender en un lienzo 2D) y `b/` (three.js con `kit/npr.js`), con cerebro, manos e interfaz compartidos en
+> `comun/`. Tabla de decisión en `docs/look-dev-sub.md`. El prototipo café de arriba queda como estaba hasta que
+> Gato decida.
 > Falta: Guíame, sonidos (Caquiztli), la entrada desde el microscopio (pedido a C) y `kit/cuaderno.js` (pedido a A).
 
 **Pregunta:** ¿por qué la célula de la cebolla no se arruga aunque pierda agua?
