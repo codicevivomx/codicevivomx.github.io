@@ -1,8 +1,11 @@
 // Ocular del sub-simulador «Célula vegetal», compartido por las versiones C y B del look-dev (docs/look-dev-sub.md).
 // Epidermis de cebolla morada viva, sin teñir, pintada a partir de fotos abiertas (fotos/creditos.json):
-//   - células alargadas de puntas oblicuas, en hileras inclinadas, UNA sola capa;
+//   - células alargadas en hileras inclinadas, UNA sola capa, acomodadas como ladrillos: ninguna pared de punta queda
+//     frente a la de la hilera vecina; las puntas son en cuña u oblicuas y con las esquinas matadas (seis lados), y
+//     cada célula tiene su largo y su ancho;
 //   - la vacuola llena la célula y su color cambia de célula a célula (magenta a violeta; unas casi sin color);
-//   - pared: línea oscura fina con su halo claro (como se ve con luz transmitida); núcleo casi sin color;
+//   - pared gruesa de doble línea (dos líneas oscuras con luz en medio); núcleo casi sin color;
+//   - con el protoplasto al 100 % el contenido llena la célula hasta la pared, también en las esquinas;
 //   - plasmólisis: el protoplasto se despega, se redondea y se oscurece (el mismo pigmento en menos agua); queda
 //     un espacio claro entre la pared y la membrana.
 // Todo en micrómetros; la imagen sale invertida, como en el microscopio. Sin DOM propio: pinta en el contexto que le den.
@@ -20,37 +23,78 @@ function azar(semilla) {                            // mulberry32: mismo dibujo 
   return () => { a = (a + 0x6d2b79f5) >>> 0; let x = a; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 }
 
-// Hileras de alto variable separadas por líneas apenas onduladas; dentro de cada hilera, células de 150 a 330 µm
-// separadas por un tabique oblicuo. Cada célula guarda su polígono (en el marco de las hileras, sin el giro).
+// Hileras de alto distinto (40 a 72 µm) y células de 85 a 330 µm de largo (las más, de 130 a 240). Las paredes de punta de una hilera nunca quedan frente a las de la vecina
+// (acomodo escalonado). En cada unión de tres paredes la pared larga se jala hacia la pared de punta: eso mata las
+// esquinas de la célula y le deja la punta de seis lados; algunas puntas van además dobladas en cuña. Cada célula guarda
+// su polígono (en el marco de las hileras, sin el giro) y un anillo de 56 puntos parejos para encoger el protoplasto.
+const PARED = 3.3;                                  // µm: medio grosor de la pared dibujada
 export function crearCelulas(semilla = 20261222, n = 0.5) {
-  const r = azar(semilla), celulas = [], M = 1150;
+  const r = azar(semilla), celulas = [], M = 760;
   const filas = [];
-  for (let y = -M; y < M;) { const alto = 54 + r() * 30; filas.push({ y, alto, fase: r() * 6.28, amp: 2 + r() * 3 }); y += alto; }
-  const borde = (f, x) => f.y + f.amp * Math.sin(x / 70 + f.fase);
+  for (let y = -M; y < M;) { const alto = 40 + r() * 32; filas.push({ y, alto, fase: r() * 6.28, amp: 1.5 + r() * 2.5, cortes: [] }); y += alto; }
+  const onda = (f, x) => f.y + f.amp * Math.sin(x / 95 + f.fase);
   for (let k = 0; k < filas.length - 1; k++) {
-    const f = filas[k], g = filas[k + 1];
-    let x = -M - r() * 300, sesgo = (r() - 0.5) * 36;
-    while (x < M) {
-      const largo = 150 + r() * 180 * (r() < 0.15 ? 1.5 : 1), x1 = x + largo, sesgo1 = (r() - 0.5) * 44;
-      const pts = [];
-      const pasos = Math.max(3, Math.round(largo / 45));
-      for (let i = 0; i <= pasos; i++) { const xx = x + sesgo + (x1 + sesgo1 - x - sesgo) * i / pasos; pts.push([xx, borde(f, xx)]); }
-      for (let i = pasos; i >= 0; i--) { const xx = x - sesgo + (x1 - sesgo1 - x + sesgo) * i / pasos; pts.push([xx, borde(g, xx)]); }
-      const cx = (x + x1) / 2, cy = f.y + f.alto / 2;
-      const palido = r() < 0.13;
+    const f = filas[k], antes = k ? filas[k - 1].cortes : [];
+    let x = -M - r() * 260;
+    while (x < M + 300) {
+      for (let v = 0; v < 6 && antes.some((c) => Math.abs(c.x - x) < 34); v++) x += 20 + r() * 26;   // escalonado
+      const q = r();
+      f.cortes.push({ x, sesgo: (r() - 0.5) * 30, pico: r() < 0.6 ? (r() < 0.5 ? -1 : 1) * (5 + r() * 11) : 0, da: 3.5 + r() * 6, db: 3.5 + r() * 6, hombro: 9 + r() * 5 });
+      x += q < 0.14 ? 85 + r() * 40 : q > 0.86 ? 250 + r() * 80 : 130 + r() * 110;
+    }
+  }
+  // líneas largas: la k separa la hilera k − 1 (arriba) de la k; lleva un vértice por cada pared de punta que llega a ella
+  const lineas = filas.map((f, k) => {
+    const v = [];
+    const pon = (c, lado) => {                       // lado +1: la pared de punta baja (es de la hilera k); −1: sube
+      const x = c.x + lado * c.sesgo, d = lado > 0 ? c.da : c.db;
+      const p = [x, onda(f, x) + lado * d];
+      v.push([x - c.hombro, onda(f, x - c.hombro)], p, [x + c.hombro, onda(f, x + c.hombro)]);
+      if (lado > 0) c.arriba = p; else c.abajo = p;
+    };
+    for (const c of f.cortes) pon(c, 1);
+    if (k) for (const c of filas[k - 1].cortes) pon(c, -1);
+    return v.sort((a, b) => a[0] - b[0]);
+  });
+  for (let k = 0; k < filas.length - 2; k++) {
+    const f = filas[k], L0 = lineas[k], L1 = lineas[k + 1];
+    for (let i = 0; i < f.cortes.length - 1; i++) {
+      const a = f.cortes[i], b = f.cortes[i + 1];
+      const medio = (c) => [(c.arriba[0] + c.abajo[0]) / 2 + c.pico, (c.arriba[1] + c.abajo[1]) / 2];
+      const pts = [...L0.slice(L0.indexOf(a.arriba), L0.indexOf(b.arriba) + 1)];
+      if (b.pico) pts.push(medio(b));
+      pts.push(...L1.slice(L1.indexOf(a.abajo), L1.indexOf(b.abajo) + 1).reverse());
+      if (a.pico) pts.push(medio(a));
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const palido = r() < 0.16;
       celulas.push({
-        pts, cx, cy, largo, alto: f.alto,
-        tono: TONOS[Math.floor(r() * TONOS.length)], fuerza: palido ? 0.05 + r() * 0.06 : 0.38 + r() * 0.34,
+        pts, anillo: anillo(pts, 56), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, largo: x1 - x0, alto: y1 - y0,
+        tono: TONOS[Math.floor(r() * TONOS.length)], fuerza: palido ? 0.05 + r() * 0.07 : 0.36 + r() * 0.36,
         nx: (r() - 0.5) * 0.6, lado: r() < 0.5 ? -1 : 1, nr: 8 + r() * 3.5, hacia: (r() - 0.5) * 0.5,
         motas: Array.from({ length: 9 }, () => [r() * 2 - 1, r() * 2 - 1, r()]),
         fis: crearCelula(n * (0.88 + 0.24 * r())),
       });
-      x = x1; sesgo = sesgo1;
     }
   }
   // la del centro del campo (el punto 0,0 del mundo, ya con el giro quitado)
   const central = celulas.find((c) => dentro(c.pts, 0, 0)) || celulas[0];
+  if (central.fuerza < 0.4) central.fuerza = 0.52;   // la que se mide lleva color: en una pálida la plasmólisis casi no se ve
   return { celulas, central };
+}
+
+// n puntos parejos a lo largo de la orilla de un polígono
+function anillo(pts, n) {
+  const m = pts.length, largos = pts.map((p, i) => Math.hypot(pts[(i + 1) % m][0] - p[0], pts[(i + 1) % m][1] - p[1]));
+  const total = largos.reduce((a, b) => a + b, 0), out = [];
+  let i = 0, ac = 0;
+  for (let k = 0; k < n; k++) {
+    const d = (total * k) / n;
+    while (ac + largos[i] < d) { ac += largos[i]; i++; }
+    const u = (d - ac) / (largos[i] || 1), p = pts[i], q = pts[(i + 1) % m];
+    out.push([p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]);
+  }
+  return out;
 }
 
 function dentro(pts, x, y) {
@@ -62,23 +106,24 @@ function dentro(pts, x, y) {
   return d;
 }
 
-// Protoplasto (membrana, citoplasma y vacuola): el polígono de la célula encogido hacia su centro, más a lo largo que
-// a lo ancho, y cada vez más redondo. V = 1: pegado a la pared.
+// Protoplasto (membrana, citoplasma y vacuola). V = 1: es la célula entera, pegado a la pared por dentro (llena también
+// las esquinas). Al perder agua se encoge hacia su centro, más a lo largo que a lo ancho, y se va redondeando.
 export function protoplasto(c) {
   const V = c.fis.V, d = 1 - V;
   const sx = Math.pow(V, 0.62), sy = Math.pow(V, 0.3), k = Math.min(1, d * 1.7);
   const ox = c.cx + c.hacia * c.largo * (1 - sx) * 0.6, oy = c.cy;
   const a = (c.largo / 2) * sx * 0.96, b = (c.alto / 2) * sy * 0.94;
+  const mx = 1 - (PARED * 0.8) / (c.largo / 2), my = 1 - (PARED * 0.8) / (c.alto / 2);   // por dentro de la pared
   const out = [];
-  for (const [px, py] of c.pts) {
-    const dx = (px - c.cx) * sx * 0.985, dy = (py - c.cy) * sy * 0.96;
+  for (const [px, py] of c.anillo) {
+    const dx = (px - c.cx) * sx * mx, dy = (py - c.cy) * sy * my;
     const ang = Math.atan2(dy / b, dx / a);
     out.push([ox + dx * (1 - k) + Math.cos(ang) * a * k, oy + dy * (1 - k) + Math.sin(ang) * b * k]);
   }
   return { pts: out, ox, oy, a, b };
 }
 export function nucleo(c, P) {
-  return { x: P.ox + c.nx * P.a * 1.1, y: P.oy + c.lado * (P.b - c.nr - 2.5), r: c.nr };
+  return { x: P.ox + c.nx * P.a * 0.9, y: P.oy + c.lado * Math.max(0, P.b - c.nr - 7), r: c.nr };
 }
 
 function trazo(ctx, pts, suave) {                   // polígono; con «suave», esquinas redondeadas por los puntos medios
@@ -112,7 +157,7 @@ export function pintarCampo(ctx, { R, campo = CAMPO_40X, celulas, foco = 0.5, ni
   for (const c of lista) {
     const P = protoplasto(c), V = c.fis.V, [r, g, b] = c.tono;
     const a = Math.min(0.94, c.fuerza / Math.pow(V, 1.25));                 // el mismo pigmento en menos agua: más oscuro
-    trazo(ctx, P.pts, true);
+    trazo(ctx, P.pts, false);
     if (nivel === "ligera") ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
     else {
       const gr = ctx.createRadialGradient(P.ox, P.oy, 0, P.ox, P.oy, Math.max(P.a, 1));
@@ -127,19 +172,12 @@ export function pintarCampo(ctx, { R, campo = CAMPO_40X, celulas, foco = 0.5, ni
       ctx.stroke();
     }
   }
-  // 2) paredes: halo claro y línea oscura fina (una sola capa de células: no hay nada detrás)
-  if (nivel !== "ligera") {
-    ctx.strokeStyle = "rgba(255,255,255,.72)"; ctx.lineWidth = Math.max(4.2 * px, 3.6);
-    for (const c of lista) { trazo(ctx, c.pts, false); ctx.stroke(); }
-  }
-  // la pared se ve como DOS líneas oscuras con luz en medio (así sale en las fotos a 400×); en ligera, una sola
-  const doble = nivel !== "ligera";
-  ctx.strokeStyle = doble ? "rgba(52,44,70,.78)" : "rgba(58,46,74,.85)"; ctx.lineWidth = doble ? Math.max(3.1 * px, 2.6) : Math.max(1.25 * px, 1.1);
-  for (const c of lista) { trazo(ctx, c.pts, false); ctx.stroke(); }
-  if (doble) {
-    ctx.strokeStyle = "rgba(236,232,244,.95)"; ctx.lineWidth = Math.max(1.3 * px, 1.1);
-    for (const c of lista) { trazo(ctx, c.pts, false); ctx.stroke(); }
-  }
+  // 2) paredes (una sola capa de células: no hay nada detrás). Gruesas y de doble línea, como en las fotos a 400×:
+  // dos líneas oscuras con luz en medio. Las tres calidades las llevan; alta y deluxe suman un halo claro por fuera.
+  const todas = () => { ctx.beginPath(); for (const c of lista) { const p = c.pts; ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.closePath(); } ctx.stroke(); };
+  if (nivel !== "ligera") { ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = Math.max(2 * PARED + 3.4, 4.6 * px); todas(); }
+  ctx.strokeStyle = "rgb(66,58,84)"; ctx.lineWidth = Math.max(2 * PARED, 3 * px); todas();
+  ctx.strokeStyle = "rgb(226,222,236)"; ctx.lineWidth = Math.max(2 * PARED * 0.42, 1.15 * px); todas();
   // 3) núcleo casi sin color y granitos del citoplasma
   for (const c of lista) {
     const P = protoplasto(c), N = nucleo(c, P);
@@ -181,7 +219,7 @@ export function parteEn(celulas, x, y) {
   const dP = distBorde(P.pts, qx, qy), dW = distBorde(c.pts, qx, qy), enP = dentro(P.pts, qx, qy);
   let texto;
   if (Math.hypot(qx - N.x, qy - N.y) < N.r + 1.5) texto = "Núcleo";
-  else if (dW < 3.2) texto = V >= 0.985 ? "Pared celular, con la membrana pegada" : "Pared celular (de celulosa)";
+  else if (dW < PARED + 0.4) texto = V >= 0.985 ? "Pared celular, con la membrana pegada" : "Pared celular (de celulosa)";
   else if (!enP) texto = "Agua de fuera, entre la pared y la membrana";
   else if (dP < 2.2 && V < 0.985) texto = "Membrana";
   else if (dP < 4.5) texto = "Citoplasma";
@@ -200,6 +238,6 @@ function distBorde(pts, x, y) {
 // Punto de la imagen (µm, como lo pide parteEn) de una parte de una célula: para las pruebas y para Guíame.
 export function puntoDe(c, parte) {
   const P = protoplasto(c), N = nucleo(c, P);
-  const [qx, qy] = parte === "nucleo" ? [N.x, N.y] : parte === "pared" ? [c.pts[1][0], c.pts[1][1] + 0.5] : [P.ox - c.nx * P.a * 0.6, P.oy - c.lado * P.b * 0.25];
+  const [qx, qy] = parte === "nucleo" ? [N.x, N.y] : parte === "pared" ? [(c.pts[0][0] + c.pts[1][0]) / 2, (c.pts[0][1] + c.pts[1][1]) / 2] : [P.ox - c.nx * P.a * 0.6, P.oy - c.lado * P.b * 0.25];
   return { x: qx * COS - qy * SIN, y: qx * SIN + qy * COS };
 }
