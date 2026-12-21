@@ -1058,6 +1058,73 @@ caja_laminillas()
 papel_seda()
 
 
+# 14) funda de plástico (decisión de Gato): la práctica empieza con el microscopio enfundado. Nodo micro_funda con dos
+# mallas: funda_puesta (sobre el microscopio, lechosa, con pliegues que se abren hacia el dobladillo) y funda_doblada
+# (quitada: doblada en la mesa, sin tapar nada en frente, lado ni 3/4). Maitl enseña una u otra (cv_puesta, cv_quitada).
+FUNDA_POS, FUNDA_GIRO = (220.0, 10.0, 0.0), math.pi / 2   # buscado como la caja y el papel
+# (z, centro x, centro y, semieje x, semieje y) en mm: sigue al microscopio (base ancha, cabeza inclinada al frente)
+FUNDA_PERFIL = [(-2, 8, 12, 104, 124), (120, 8, 10, 98, 118), (185, 4, -8, 78, 116), (245, 0, -18, 64, 122),
+                (300, 0, -48, 50, 86), (340, 0, -54, 34, 64), (356, 0, -54, 14, 30), (360, 0, -54, 0.5, 0.5)]
+
+
+def funda():
+    nodo = nodo_mesa("micro_funda", (0.0, 0.0, 0.0))
+    nodo["cv_puesta"], nodo["cv_quitada"] = "funda_puesta", "funda_doblada"
+    lechosa = material("plastico_funda", "vidrio", "EEF1EE", cv_opacidad=0.55, cv_brillo=0)
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    N, anillos = 64, []
+    for k in range(len(FUNDA_PERFIL) - 1):
+        a, b = FUNDA_PERFIL[k], FUNDA_PERFIL[k + 1]
+        pasos = 6 if b[0] - a[0] > 30 else 3
+        for s in range(pasos):
+            t = s / pasos
+            anillos.append([a[i] + (b[i] - a[i]) * t for i in range(5)])
+    anillos.append(list(FUNDA_PERFIL[-1]))
+    filas = []
+    for z, cx, cy, rx, ry in anillos:
+        caida = max(0.0, 1 - z / 330)                                   # los pliegues se abren hacia abajo
+        fila = []
+        for j in range(N):
+            th = 2 * math.pi * j / N
+            pl = 1 + (0.02 + 0.10 * caida) * math.sin(9 * th + 1.7 * math.sin(3 * th) + 0.01 * z)
+            zz = z + (10 * caida * math.sin(5 * th + 0.8) if z < 10 else 0)   # dobladillo ondulado
+            fila.append(bm.verts.new((Vector((cx + rx * pl * math.cos(th), cy + ry * pl * math.sin(th), zz))) * MM))
+        filas.append(fila)
+    for f0, f1 in zip(filas, filas[1:]):
+        for j in range(N):
+            f = bm.faces.new((f0[j], f0[(j + 1) % N], f1[(j + 1) % N], f1[j]))
+            f.smooth = True
+    objeto("funda_puesta", nodo, [lechosa], bm)
+    # quitada: tres capas dobladas, cada una un poco corrida, con el borde redondeado
+    bm = bmesh.new()
+    bm.faces.layers.int.new("moleteado")
+    for k, (w, h, dx) in enumerate(((150, 105, 0), (144, 100, 3), (136, 96, -2))):
+        z0 = k * 3.2
+        anillo = []
+        for j in range(32):
+            th = 2 * math.pi * j / 32
+            ex = 6                                                      # esquina redonda (superelipse)
+            c, s = math.cos(th), math.sin(th)
+            x = w / 2 * math.copysign(abs(c) ** (2 / ex), c) + dx
+            y = h / 2 * math.copysign(abs(s) ** (2 / ex), s) + 0.8 * math.sin(4 * th)
+            anillo.append((x, y))
+        ab = [bm.verts.new(Vector((x, y, z0)) * MM) for x, y in anillo]
+        ar = [bm.verts.new(Vector((x, y, z0 + 2.6 + 0.4 * math.sin(3 * x / w))) * MM) for x, y in anillo]
+        bm.faces.new(ar)
+        bm.faces.new(list(reversed(ab)))
+        for j in range(32):
+            bm.faces.new((ab[j], ab[(j + 1) % 32], ar[(j + 1) % 32], ar[j]))
+    for f in bm.faces:
+        f.smooth = False
+    doblada = objeto("funda_doblada", nodo, [lechosa], bm)
+    doblada.location, doblada.rotation_euler.z = Vector(FUNDA_POS) * MM, FUNDA_GIRO
+    reporte.append(f"micro_funda: puesta {tris(bpy.data.objects['funda_puesta'])} tri, doblada {tris(doblada)} tri")
+
+
+funda()
+
+
 # ---------------------------------------------------------------- 4. revisar: mismos nodos, pivotes y materiales
 def revisar():
     malos = []

@@ -280,8 +280,9 @@ def nodos(*nombres):
     return [o for o in bpy.data.objects if o.type == "MESH" and any(bajo(o, n) for n in nombres)]
 
 
-TODO = nodos("microscopio")
-MESA = nodos("micro_aceite", "micro_caja_laminillas", "micro_papel_seda")   # lo que está en la mesa, aparte
+PUESTA = [o for o in nodos("micro_funda") if o.name.startswith("funda_puesta")]   # la funda puesta solo sale en su cuadro
+TODO = [o for o in nodos("microscopio") if o not in PUESTA]
+MESA = nodos("micro_aceite", "micro_caja_laminillas", "micro_papel_seda", "micro_funda")   # lo que está en la mesa, aparte
 
 _limpio = {}
 for ob in nodos("micro_brazo", "micro_base"):
@@ -436,6 +437,11 @@ CUADROS = {
                                 ocultar=ARRIBA),
     "vernier_y": lambda: cuadro("vernier_y", "Vernier Y (en el carro)", VERNIER[1], (-0.25, -0.2, 1), margen=1.4,
                                 ocultar=ARRIBA),
+    "funda": lambda: cuadro("funda", "Con la funda puesta (así empieza la práctica)", TODO + PUESTA, (1, -1, 0.5),
+                            ocultar=[o for o in nodos("micro_funda") if o not in PUESTA]),
+    "funda_doblada": lambda: cuadro("funda_doblada", "Funda quitada y doblada en la mesa",
+                                     [o for o in nodos("micro_funda") if o not in PUESTA], (0.4, -0.8, 0.9), margen=0.4,
+                                     ocultar=menos("micro_funda")),
     "ocular": lambda: de_cerca("micro_ocular", "Ocular de cerca"),
     "tope": lambda: cuadro("tope", "Tope de altura de la platina", TOPE, (1, 0.45, 0.25), margen=1.6),
     "luz": lambda: cuadro("luz", "Zona de la luz (sin platina)", nodos("micro_condensador", "micro_luz_led"),
