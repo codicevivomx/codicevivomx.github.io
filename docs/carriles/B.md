@@ -1107,7 +1107,7 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 ### 21 dic · célula final (técnica C)
 
 - Paso 0: main mezclado dos veces en la rama (`5a4b430`, `66f5b52`); prueba completa de C y B tras la mezcla, todo
-  pasa; push autorizado en el encargo. Para el PR 1.
+  pasa; push autorizado en el encargo.
 - Decisiones de Gato: técnica C para los tres del piloto; interfaz «propuesta» y fondo crema, a prueba.
 - Hecho (05a3d60, 9e1390f, bbe0635, 4919a70, e9e0fa5): B fuera de la página; platina mecánica del deluxe de C en la mesa (revólver en 40×, gotero
   inclinado, papel en diagonal); ocular nuevo (puntas en cuña, escalonado, pared doble); lectura del protoplasto en
@@ -1122,3 +1122,6 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 - Pendientes que siguen: `kit/cuaderno.js` (A) y el aviso «célula encontrada» (C), arriba en «Pedidos». La ficha que
   explica qué es simulado en el % no existe todavía. Guíame y sonidos, sin hacer. El prototipo café sigue en la
   carpeta. `pc-ocupada.txt` se revisó antes de cada tanda y no existió.
+
+- Coordinador (21 dic): push autorizado de los 6 commits (`0c5faff` arriba); look-dev y célula final van en un solo
+  PR, «B · célula final · 22 dic 2026», que abre Gato; el prototipo café se queda por ahora.

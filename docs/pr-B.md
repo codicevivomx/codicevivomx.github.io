@@ -1,8 +1,10 @@
 # PR de B · sub-simuladores · `unidades/sub-simuladores` → `main`
 
-- **PR 1, «B · look-dev célula C y B · 22 dic 2026»** (lo abre Gato): hasta `66f5b52`. La misma célula en versión C
-  (renders) y B (three.js) con la tabla de decisión (`docs/look-dev-sub.md`). 0 atrás de main al subir.
-- **PR 2, «B · célula final · 24 dic 2026»** (lo abre Gato después de revisar): la célula con técnica C.
+- **Un solo PR, «B · célula final · 22 dic 2026»** (lo abre Gato después de revisar; decisión del coordinador del
+  21 dic: look-dev y célula final van juntos).
+  - **Look-dev** (hasta `66f5b52`): la misma célula en versión C (renders) y B (three.js) con la tabla de decisión
+    (`docs/look-dev-sub.md`).
+  - **Célula final** (`05a3d60` … `0c5faff`): la célula con técnica C, por partes:
 
   | Parte | Qué |
   |---|---|
