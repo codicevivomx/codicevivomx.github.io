@@ -8,6 +8,7 @@
 // Carga: red «4G lenta» (1.6 Mbps de bajada, 150 ms), CPU ×4, sin caché: cuándo se puede tocar (ligera) y cuándo entra alta.
 // Los KB son los del archivo en la red (los .glb ya van comprimidos con meshopt; gzip casi no les quita).
 import { arrancar } from "../../kit-instrumentos/fuentes/probador.mjs";
+import { gzipSync } from "node:zlib";
 import { statSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -24,6 +25,7 @@ const LISTO = "!!window.__tlahcuilo && !!__tlahcuilo.nivel && !!window.__demo";
 const MEDIDOR = `(() => { window.__fps = { t: [], on: false, ir() { this.t = []; this.on = true; const f = (t) => { if (!this.on) return; this.t.push(t); requestAnimationFrame(f); }; requestAnimationFrame(f); },
   alto() { this.on = false; const a = this.t, d = a.slice(1).map((v, i) => v - a[i]).sort((x, y) => x - y); if (d.length < 3) return JSON.stringify({ fps: 0, p95: 0, max: 0, n: d.length });
     return JSON.stringify({ fps: +((a.length - 1) / (a.at(-1) - a[0]) * 1000).toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), max: +d.at(-1).toFixed(1), n: d.length }); } }; return true; })()`;
+const de0 = (h, que, nv) => h.find((x) => x.que === que && x.nivel === nv);
 const out = { cpu: CPU, gpu: "", niveles: {}, fps: [], carga: [] };
 try {
   // -------------------------------------------------------------- KB y triángulos por nivel
@@ -76,6 +78,21 @@ try {
     const tLigera = Date.now() - t0;
     if (caso === "alta") await hasta(`__tlahcuilo.nivel === "alta" && !__tlahcuilo.cambiando`, 120000);
     const h = await j("JSON.stringify(__tlahcuilo.historia)");
+    // qué pesa la carga de ligera (primera vuelta): cada archivo pedido, cuándo empezó y cuándo terminó de llegar
+    if (caso === "ligera" && v === 0) {
+      const p = await j(`JSON.stringify({ nav: (() => { const n = performance.getEntriesByType("navigation")[0]; return { html_ms: Math.round(n.responseEnd), dom_ms: Math.round(n.domContentLoadedEventEnd), load_ms: Math.round(n.loadEventEnd), kb: Math.round(n.encodedBodySize / 1024) }; })(),
+        pinta_ms: Math.round((performance.getEntriesByType("paint").find((x) => x.name === "first-contentful-paint") || {}).startTime || 0),
+        archivos: performance.getEntriesByType("resource").map((r) => ({ url: new URL(r.name).pathname, de: Math.round(r.startTime), a: Math.round(r.responseEnd), bytes: r.encodedBodySize, tipo: r.initiatorType })) })`);
+      for (const a of p.archivos) {                                     // GitHub Pages comprime el texto (gzip); este servidor no
+        let gz = null; try { const b = readFileSync(join(RAIZ, decodeURIComponent(a.url.replace(/^\//, "")))); gz = /\.(js|mjs|css|html|json|svg)$/.test(a.url) ? gzipSync(b).length : b.length; } catch { /* fuera de la raíz */ }
+        a.gzip = gz;
+      }
+      out.peso = { ...p, ligeraLista_ms: de0(h, "entra", "ligera")?.t };
+      console.log(`peso de la carga · html a los ${p.nav.html_ms} ms · primer dibujo ${p.pinta_ms} ms · DOM ${p.nav.dom_ms} ms · ligera lista ${out.peso.ligeraLista_ms} ms`);
+      for (const a of p.archivos.sort((x, y) => x.de - y.de)) console.log(`  ${String(a.de).padStart(5)} → ${String(a.a).padStart(5)} ms · ${String(Math.round(a.bytes / 1024)).padStart(5)} KB (gzip ${a.gzip == null ? "?" : Math.round(a.gzip / 1024)}) · ${a.url}`);
+      const suma = p.archivos.reduce((t, a) => t + a.bytes, 0), sumaGz = p.archivos.reduce((t, a) => t + (a.gzip ?? a.bytes), 0);
+      console.log(`  total ${p.archivos.length} archivos · ${Math.round(suma / 1024)} KB sin comprimir · ${Math.round(sumaGz / 1024)} KB con gzip`);
+    }
     await A.cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
     await A.cdp("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
     const de = (que, nv) => h.find((x) => x.que === que && x.nivel === nv);
