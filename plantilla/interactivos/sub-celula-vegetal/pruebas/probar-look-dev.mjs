@@ -67,8 +67,25 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
     let p = await pts(), e;
     const cabe = await A.evalua(`(() => { const W = innerWidth, H = innerHeight; return [...document.querySelectorAll("#ocular, #escena, #perilla, #pista, #b-cuaderno, #calidad")].every((x) => { const r = x.getBoundingClientRect(); return r.left >= -1 && r.right <= W + 1 && r.top >= -1 && r.bottom <= H + 1 && r.width > 20; }); })()`);
     ok(cabe, "ocular, mesa, micrométrico y pista caben en la pantalla");
+    const encima = await A.evalua(`(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); const b = r(".barra"), c = r(".ocular-caja"), h = document.querySelector(".barra h1"); return [r("#porciento").top < b.bottom - 0.5 ? "la lectura se monta en la barra" : "", r(".rotulo").bottom > c.bottom + 0.5 ? "el rótulo del micrométrico se sale" : "", h.scrollWidth > h.clientWidth + 1 ? "el título se corta" : ""].filter(Boolean).join("; "); })()`);
+    ok(!encima, `nada se encima ni se corta junto al ocular${encima ? " (" + encima + ")" : ""}`);
     const chicos = await A.evalua(`[...document.querySelectorAll("button, select, summary, #perilla")].filter((b) => b.offsetParent && (b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5)).map((b) => b.id || b.textContent.trim().slice(0, 20)).join(", ")`);
     ok(!chicos, `todos los botones miden 44 px o más${chicos ? " (chicos: " + chicos + ")" : ""}`);
+    // contraste de cada texto con su fondo (WCAG), también en lo oscuro, y la rueda del micrométrico contra el suyo
+    const contraste = JSON.parse(await A.evalua(`(() => {
+      const num = (c) => (c.match(/[\\d.]+/g) || []).map(Number);
+      const L = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const razon = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+      const fondo = (el) => { for (; el; el = el.parentElement) { const m = num(getComputedStyle(el).backgroundColor); if (m.length && (m.length < 4 || m[3] > 0.99)) return m.slice(0, 3); } return [255, 255, 255]; };
+      const out = ["#pista", "#lectura", ".rotulo", "#porciento span", "#pct", ".barra h1", ".barra h1 small", "#b-cuaderno", "#calidad", ".alternativos summary"].map((q) => { const el = document.querySelector(q); return [q, +razon(num(getComputedStyle(el).color).slice(0, 3), fondo(el)).toFixed(1)]; });
+      const pe = document.getElementById("perilla"), g = getComputedStyle(pe).backgroundImage.match(/rgba?\\([^)]*\\)/);
+      out.push(["#perilla (rueda)", +razon(num(g[0]).slice(0, 3), fondo(pe.parentElement)).toFixed(1)]);
+      return JSON.stringify(out);
+    })()`));
+    const bajos = contraste.filter(([, c]) => c < 4.5);
+    ok(!bajos.length, `contraste de 4.5:1 o más en los textos y en el micrométrico (el menor: ${Math.min(...contraste.map(([, c]) => c))}:1${bajos.length ? "; bajos: " + bajos.map((b) => b.join(" ")).join(", ") : ""})`);
+    const altoMedida = await A.evalua(`document.getElementById("porciento").getBoundingClientRect().height`);
+    ok(altoMedida < 62, `la lectura del protoplasto va en dos renglones (${Math.round(altoMedida)} px de alto)`);
     await A.toque(p.nucleo.x, p.nucleo.y); await A.w(120);
     await A.toque(p.vacuola.x, p.vacuola.y); await A.w(120);
     e = await est();
