@@ -1,13 +1,13 @@
-// Hoja comparativa de Tlahcuilo (docs/tlahcuilo.md §7): los 18 cuadros de la hoja de Blender aprobada
+// Hoja comparativa de Tlahcuilo (docs/tlahcuilo.md §7): los 26 cuadros de la hoja de Blender aprobada
 // (docs/fidelidad/microscopio-deluxe-hoja.webp, hoja-deluxe.py) junto a lo que pinta el navegador en ligera y en alta,
 // con las mismas cámaras, para revisar cuadro por cuadro.
 //
 //   node hoja-tlahcuilo.mjs [carpeta de salida] [cuadros: taller,luz,…]        (Node ≥ 22, Chrome; por el semáforo: turno.mjs)
 //
-// Salida (por omisión, Descargas\amoxtli-docs\tlahcuilo-etapa1-hoja, fuera del repo: son 18 imágenes a tamaño completo):
+// Salida (por omisión, Descargas\amoxtli-docs\tlahcuilo-etapa1-hoja, fuera del repo: son 26 imágenes a tamaño completo):
 //   NN-<cuadro>.webp   Blender · ligera · alta, cada columna a 1440 × 1728 (Blender y ligera, al doble de su tamaño)
-//   index.html         las 18, una debajo de otra
-//   y en el repo, docs/fidelidad/tlahcuilo-etapa1-hoja.webp: las 18 en chico, en una sola hoja
+//   index.html         las 26, una debajo de otra
+//   y en el repo, docs/fidelidad/tlahcuilo-etapa1-hoja.webp: las 26 en chico, en una sola hoja
 //
 // Cómo se dibuja cada nivel, igual que en un aparato:
 //   ligera  1 px por px de CSS, sin suavizado de bordes (kit/calidad.js)
@@ -29,6 +29,7 @@ mkdirSync(SALIDA, { recursive: true });
 // Los cuadros de hoja-deluxe.py (CUADROS), en su orden. dir: desde dónde mira la cámara, en ejes de Blender (Z arriba).
 // objs / ocultar: { todo } | { bajo: [nodos] } (todo lo que cuelga) | { propio: [nodos] } (solo lo suyo) | { menos: [nodos] } | { nombres: [...] }
 const SIN_PLATINA = { bajo: ["micro_platina"] };
+const ARRIBA = { bajo: ["micro_revolver", "micro_tubo", "micro_ocular", "micro_brazo"] };      // lo que tapa la platina desde arriba
 const cerca = (nodo, titulo, tapan = []) => ({ titulo, objs: { bajo: [nodo] }, grabado: nodo, margen: 0.12, ocultar: { bajo: ["micro_platina", ...tapan] } });
 const CUADROS = {
   frente: { titulo: "Frente", objs: { todo: 1 }, dir: [0, -1, 0.12] },
@@ -40,9 +41,17 @@ const CUADROS = {
   "4x": cerca("micro_objetivo_4x", "Objetivo 4× de cerca"),
   "10x": cerca("micro_objetivo_10x", "Objetivo 10× de cerca"),
   "40x": cerca("micro_objetivo_40x", "Objetivo 40× de cerca (sin brazo)", ["micro_brazo"]),
-  "100x": cerca("micro_objetivo_100x", "Objetivo 100× de cerca"),
+  "100x": cerca("micro_objetivo_100x", "Objetivo 100× de cerca (sin brazo)", ["micro_brazo", "micro_guia_platina"]),
   puntas: { titulo: "Puntas de los objetivos (desde abajo)", objs: { bajo: ["micro_revolver"] }, dir: [0.1, -0.2, -1], margen: 0.06, ocultar: { menos: ["micro_revolver"] } },
   aceite: { titulo: "Aceite de inmersión (frasco gotero)", objs: { bajo: ["micro_aceite"] }, dir: [0.35, -1, 0.3], margen: 0.25 },
+  aceite_abierto: { titulo: "Frasco abierto (tapa y gotero afuera)", objs: { bajo: ["micro_aceite"] }, dir: [0.35, -1, 0.3], margen: 0.25, aceiteAbierto: 1 },
+  caja: { titulo: "Caja de laminillas (de aquí sale la de la práctica)", objs: { nombres: ["caja_laminillas"] }, dir: [0.5, -0.8, 0.8], margen: 0.15, ocultar: { menos: ["micro_caja_laminillas"] } },
+  papel: { titulo: "Papel seda para lentes", objs: { bajo: ["micro_papel_seda"] }, dir: [0.2, -0.6, 1], margen: 0.15 },
+  etiqueta: { titulo: "Etiqueta a lápiz en el esmerilado", puntos: { nodo: "micro_laminilla", xs: [0.018, 0.0375], ys: [-0.0125, 0.0125], z: 0.0012 }, dir: [0.1, -0.25, 1], margen: 0.35, ocultar: { menos: ["micro_platina"] }, muestra: "cebolla" },
+  vernier_x: { titulo: "Vernier X (en la platina)", objs: { nombres: ["vernier_x"] }, dir: [0, -0.35, 1], margen: 2.2, ocultar: ARRIBA, muestra: "cebolla" },
+  vernier_y: { titulo: "Vernier Y (en el carro)", objs: { nombres: ["vernier_y"] }, dir: [-0.25, -0.2, 1], margen: 1.4, ocultar: ARRIBA },
+  funda: { titulo: "Funda puesta (así empieza; laminilla en su caja)", objs: { todo: 1, nombres: ["funda_puesta", "caja_laminilla_guardada"] }, dir: [1, -1, 0.5], ocultar: { nombres: ["funda_doblada"], bajo: ["micro_laminilla"] } },
+  funda_doblada: { titulo: "Funda quitada y doblada en la mesa", objs: { nombres: ["funda_doblada"] }, dir: [0.4, -0.8, 0.9], margen: 0.4, ocultar: { menos: ["micro_funda"] } },
   ocular: cerca("micro_ocular", "Ocular de cerca"),
   tope: { titulo: "Tope de altura de la platina", objs: { nombres: ["tope_platina", "tope_brazo"] }, dir: [1, 0.45, 0.25], margen: 1.6 },
   luz: { titulo: "Zona de la luz (sin platina)", objs: { bajo: ["micro_condensador", "micro_luz_led"] }, dir: [0.6, -1, 0.35], margen: 0.08, ocultar: { propio: ["micro_platina"], bajo: ["micro_carro"] } },
@@ -51,6 +60,8 @@ const CUADROS = {
   laminilla_azul: { titulo: "Laminilla · frotis de mejilla con azul de metileno", objs: { bajo: ["micro_laminilla"] }, dir: [-0.3, -0.6, 1], margen: 0.06, ocultar: { menos: ["micro_platina"] }, muestra: "mejilla" },
 };
 const ORDEN = Object.keys(CUADROS);
+const COLS = 4, FILAS = Math.ceil(ORDEN.length / COLS), SEP_HOJA = Math.floor(720 / 30);
+const HOJA_TAM = [720 * COLS + SEP_HOJA * (COLS + 1), 864 * FILAS + SEP_HOJA * (FILAS + 1)];
 
 // ---------------------------------------------------------------- lo que corre dentro de la página
 function enPagina() {
@@ -64,10 +75,14 @@ function enPagina() {
   const nodoDe = (o) => { for (let p = o; p; p = p.parent) if (esNodo(p)) return p.name; return null; };
   const bajo = (o, nombres) => { for (let p = o; p; p = p.parent) if (nombres.includes(p.name)) return true; return false; };
   const mallas = (nivel) => T.vestidos[nivel].mallas;
+  // lo de la mesa (frasco, caja, papel, funda): en la página la funda, la caja y el papel están guardados; aquí salen como en
+  // Blender, solo en las vistas completas y en su cuadro. La funda puesta y la laminilla guardada, solo si el cuadro las pide.
+  const MESA = ["micro_aceite", "micro_caja_laminillas", "micro_papel_seda", "micro_funda"], APARTE = ["funda_puesta", "caja_laminilla_guardada"];
+  for (const n of MESA) if (T.nodos[n]) T.nodos[n].visible = true;
   function elige(sel, nivel) {
     if (!sel) return [];
     const todas = mallas(nivel), out = new Set();
-    if (sel.todo) for (const o of todas) out.add(o);
+    if (sel.todo) for (const o of todas) if (!bajo(o, APARTE)) out.add(o);
     if (sel.bajo) for (const o of todas) if (bajo(o, sel.bajo)) out.add(o);
     if (sel.nombres) for (const o of todas) if (bajo(o, sel.nombres) || sel.nombres.some((n) => o.name.startsWith(n))) out.add(o);
     if (sel.propio) for (const o of todas) if (sel.propio.includes(nodoDe(o))) out.add(o);
@@ -78,6 +93,7 @@ function enPagina() {
   function posar(def, nivel) {
     for (const d of M.esqueleto.nodos) { const o = T.nodos[d.n]; o.position.fromArray(d.t || [0, 0, 0]); o.quaternion.fromArray(d.r || [0, 0, 0, 1]); o.scale.fromArray(d.s || [1, 1, 1]); }
     if (def.portafiltros) T.nodos.micro_portafiltros.rotation.y = def.portafiltros;
+    if (def.aceiteAbierto) { for (const n of ["micro_aceite_tapa", "micro_aceite_gotero"]) T.nodos[n].position.y += 0.045; T.nodos.micro_aceite_tapa.rotateY(2.5); }
     const D = T.vestidos[nivel].datos;
     if (D.iris) D.iris.morphTargetInfluences[0] = def.iris || 0;
     for (const o of D.muestras) o.userData.cvVerMuestra = o.userData.cvMuestra === (def.muestra || "cebolla");
@@ -98,6 +114,7 @@ function enPagina() {
       const b = o.geometry.boundingBox;
       for (let i = 0; i < 8; i++) pts.push(new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld));
     }
+    if (def.puntos) { const P = def.puntos, m = T.nodos[P.nodo].matrixWorld; for (const x of P.xs) for (const y of P.ys) pts.push(new THREE.Vector3(x, P.z, -y).applyMatrix4(m)); }
     if (!pts.length) throw new Error("el cuadro no encuadra nada");
     const centro = pts.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(pts.length);
     cam.position.copy(centro).addScaledVector(d, 20); cam.up.set(0, 1, 0); cam.lookAt(centro); cam.updateMatrixWorld(true);
@@ -110,8 +127,8 @@ function enPagina() {
   }
   async function dibuja(nivel, c, def) {
     posar(def, nivel);
-    const todas = mallas(nivel), fuera = new Set(elige(def.ocultar, nivel)), aceite = elige({ bajo: ["micro_aceite"] }, nivel), objs = new Set(elige(def.objs, nivel));
-    if (!aceite.every((o) => objs.has(o))) for (const o of aceite) fuera.add(o);     // el frasco, solo en las vistas completas y en su cuadro
+    const todas = mallas(nivel), fuera = new Set(elige(def.ocultar, nivel)), objs = new Set(elige(def.objs, nivel));
+    for (const o of elige({ bajo: MESA }, nivel)) if (!objs.has(o)) fuera.add(o);
     const antes = todas.map((o) => o.visible), perchas = [];
     for (const n in T.vestidos) for (const p of T.vestidos[n].perchas.values()) { perchas.push([p, p.visible]); p.visible = n === nivel; }     // solo este nivel
     todas.forEach((o, i) => { o.visible = !fuera.has(o) && (o.userData.cvMuestra ? o.userData.cvVerMuestra : antes[i]); });
@@ -179,7 +196,7 @@ try {
   await A.w(400);
   await A.evalua(`__demo.tres().renderer.setAnimationLoop(null); window.__hoja = (${enPagina.toString()})(); true`);
   const tam = JSON.parse(await A.evalua(`__hoja.cargarHoja(${JSON.stringify("data:image/webp;base64," + readFileSync(HOJA).toString("base64"))}).then(JSON.stringify)`));
-  if (tam[0] !== 3000 || tam[1] !== 4464) throw new Error(`la hoja de Blender mide ${tam.join(" × ")}; se esperaba 3000 × 4464 (18 cuadros de 720 × 864)`);
+  if (tam[0] !== HOJA_TAM[0] || tam[1] !== HOJA_TAM[1]) throw new Error(`la hoja de Blender mide ${tam.join(" × ")}; se esperaba ${HOJA_TAM.join(" × ")} (${ORDEN.length} cuadros de 720 × 864): revisa que CUADROS siga el orden de hoja-deluxe.py`);
   const hechos = [];
   for (const [k, clave] of ORDEN.entries()) {
     if (SOLO && !SOLO.includes(clave)) continue;
