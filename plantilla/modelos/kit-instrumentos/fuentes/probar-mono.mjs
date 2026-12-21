@@ -46,7 +46,13 @@ if (!(W >= 300 && H >= 300)) { console.error(`PANTALLA=${PANTALLA} no sirve: usa
 
 // lo propio de cada pieza (lo demás se descubre): carril dueño, dirección, controles vedados y revisión extra del estado
 const PROPIO = {
-  "microscopio-demo": { carril: "A", url: "?captura=frio&bienvenida=1" },   // su gancho solo existe con ?captura; «frio» deja la portada
+  // su gancho solo existe con ?captura; «frio» deja la portada. Tlahcuilo: cada 25 gestos el mono cambia de nivel (ligera ↔ alta)
+  // sin gastar azar (la secuencia de gestos de la semilla no cambia) y la revisión pide un solo nivel a la vista
+  "microscopio-demo": { carril: "A", url: "?captura=frio&bienvenida=1",
+    cada: { gestos: 25, js: `(() => { const T = window.__tlahcuilo; if (!T || !T.nivel) return ""; const a = T.nivel === "alta" ? "ligera" : "alta"; T.poner(a, "mono"); return a; })()` },
+    extra: `(() => { const T = window.__tlahcuilo, r = []; if (!T || !T.nivel) return r; const v = Object.keys(T.vestidos).filter((n) => [...T.vestidos[n].perchas.values()].some((p) => p.visible));
+      if (!T.cambiando && (v.length !== 1 || v[0] !== T.nivel)) r.push("Tlahcuilo: a la vista «" + v.join("+") + "» con el nivel en «" + T.nivel + "»");
+      for (const k in T.nodos) { const o = T.nodos[k]; if (![...o.position.toArray(), ...o.quaternion.toArray()].every(Number.isFinite)) r.push("Tlahcuilo: el nodo " + k + " tiene una pose no finita"); } return r; })()` },
   estereoscopio: { carril: "A" },
   ollin: { carril: "A" },                        // página de prueba del motor, como maitl
   maitl: { carril: "A",
@@ -462,6 +468,7 @@ async function probarPieza(nombre) {
         try { g = await gesto(seguidos >= 8 && seguidos % 4 === 0); } catch (e) { muerta = true; bitacora.push(`e${n0}: (gesto a medias)`); await falla("trabada", `el navegador dejó de aceptar toques (${e.message})`); break; }
         R.gestos++; bitacora.push(`e${n0}–${n}: ${g}`); if (TRAZA) console.log("   ", bitacora.at(-1));
         if (azar() < 0.15) await A.w(entero(0, 50));
+        if (P.cada && !process.env.SIN_CADA && R.gestos % P.cada.gestos === 0) { const c = await ev(P.cada.js).catch(() => ""); if (c) { R.cambios = (R.cambios || 0) + 1; bitacora.push(`(cambio de nivel → ${c})`); } }
         const r = await revisa(); if (!r) break;
         if (r.capa === capaAnt && r.capa !== "lienzo") seguidos++; else { seguidos = 0; capaAnt = r.capa; }
         if (r.vivo !== ficha) {                      // la página se recargó o se fue a otra: es cosa del mono, no de la pieza
@@ -477,6 +484,7 @@ async function probarPieza(nombre) {
         if (R.gestos % 20 === 0) await pausada();
       }
       R.eventos = n;
+      if (R.cambios) nota(`${R.cambios} cambios de nivel de Tlahcuilo durante el mono`);
       if (!muerta) {
         await pausada();
         const c1 = await ev("__mono.cuadros").catch(() => c0);

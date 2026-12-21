@@ -15,12 +15,21 @@
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
 </script>
+<style>
+/* selector de nivel de Tlahcuilo (propio de esta pieza mientras se revisa la etapa 1; la interfaz final sale de la hoja de look-dev) */
+.nivel-sel { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 9px; background: rgba(127,127,127,.14); pointer-events: auto; }
+.nivel-sel button { min-height: 40px; min-width: 44px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.nivel-sel button[aria-pressed="true"] { background: var(--papel, #fff); color: var(--tinta, #3A2716); box-shadow: 0 0 0 1px var(--linea, rgba(0,0,0,.2)); }
+.nivel-sel button.en-uso { text-decoration: underline; text-underline-offset: 3px; }
+.nivel-estado { font-size: 12px; padding: 0 6px 0 4px; opacity: .8; white-space: nowrap; }
+.nivel-estado:empty { display: none; }
+</style>
 <!-- armado:inicio entrada="demo.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/demo.js">
 <link rel="modulepreload" href="armado/parte-BEQKSZRD.js">
 <link rel="modulepreload" href="armado/parte-FGFWPUYC.js">
-<link rel="modulepreload" href="armado/parte-XLJHHN25.js">
-<link rel="modulepreload" href="armado/parte-23IWHAMO.js">
+<link rel="modulepreload" href="armado/parte-CRTUBL35.js">
+<link rel="modulepreload" href="armado/parte-S6NIMWNS.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./demo.js" : "./armado/demo.js");</script>
 <!-- armado:fin -->
 </head>
@@ -47,6 +56,10 @@
       <div class="barra-fila">
         <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
         <button id="b-laminilla" class="laminilla-btn" type="button" aria-haspopup="dialog">Laminilla: Cebolla</button>
+      </div>
+      <!-- Tlahcuilo (etapa 1): selector de nivel a la vista, en su propio renglón, para revisar ligera y alta sin parámetros en la dirección -->
+      <div class="barra-fila">
+        <div id="nivel-sel" class="nivel-sel" role="group" aria-label="Calidad del dibujo"><button type="button" data-nivel="auto" aria-pressed="true">Auto</button><button type="button" data-nivel="ligera" aria-pressed="false">Ligera</button><button type="button" data-nivel="alta" aria-pressed="false">Alta</button><span id="nivel-estado" class="nivel-estado" aria-live="polite"></span></div>
       </div>
     </header>
     <button id="mini" class="mini" type="button" aria-label="Ocular en vivo. Toca para verlo grande.">
