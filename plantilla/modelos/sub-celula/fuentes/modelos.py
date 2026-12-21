@@ -12,7 +12,7 @@ de armar-deluxe.py), frasco gotero cuadrado de 30 mL (34 × 34 × 62: verificar)
 papel filtro de 40 × 8 (verificar). Origen: centro del cubreobjetos, sobre la platina (z = 0); +x a la derecha, −y al
 frente (hacia la cámara).
 
-    blender -b -P modelos.py -- <salida.glb> [<salida.blend>]
+    blender -b -P modelos.py -- <salida.glb o «-»> [<salida.blend>] [<microscopio-deluxe.blend de C>]
 """
 import math
 import os
@@ -20,7 +20,7 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "..", "kit"))
@@ -29,6 +29,7 @@ import formas  # noqa: E402
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 SALIDA = ARGS[0]
 BLEND = ARGS[1] if len(ARGS) > 1 else None
+DELUXE = ARGS[2] if len(ARGS) > 2 else os.path.expanduser("~/Documents/codice-blender/laboratorio/pruebas/microscopio/microscopio-deluxe.blend")
 MM = 0.001
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -72,7 +73,7 @@ material("led", "plano", "EEF4FF")                                       # la lu
 material("vidrio_frasco", "vidrio", "EAF4F1", cv_opacidad=0.16)
 material("liquido_sal", "liquido", "C4DCE6", cv_opacidad=0.5)
 material("liquido_llave", "liquido", "9FD2EC", cv_opacidad=0.5)
-material("hule_coral", "coral", "E8604C", cv_grano=0.0, cv_temblor=0.015)   # el coral del kit (bulbo del gotero)
+material("hule_coral", "coral", "E8604C", cv_grano=0.0, cv_temblor=0.015, cv_parejo=1)   # el coral del kit (bulbo del gotero)
 material("tapa_negra", "toon", "2B2D33", cv_grano=0.25, cv_temblor=0.015)
 material("papel_filtro", "toon", "FBF8F0", cv_grano=0.25, cv_temblor=0.015)
 material("papel_mojado", "toon", "A9C0CF", cv_parejo=1, cv_grano=0.0, cv_temblor=0.015)
@@ -174,60 +175,54 @@ def texto(nombre, padre, cuerpo, alto_mm, en, rot):
 
 RAIZ = nodo("sub_celula")
 
-# ---------------------------------------------------------------- mesa y platina con pinzas
-MESA_Z = -34.0
+# ---------------------------------------------------------------- el microscopio del alumno (el deluxe de C) y la mesa
+# La platina mecánica es la del microscopio deluxe (carro, vernier, pinza de laminilla, condensador, brazo y base): se
+# traen sus objetos del .blend de trabajo de C (lo arma plantilla/modelos/microscopio/fuentes/exportar-deluxe.sh), con
+# sus nodos micro_* y sus materiales cv_*. No se copia el .glb porque va comprimido (meshopt) y Blender no lo abre.
+# Se quita lo que no va en esta práctica (su laminilla de muestra, el aceite, la caja, el papel seda y la funda), se
+# gira el revólver al 40× y se sube la platina lo que falte (0.6 mm) para dejarlo a 0.6 mm del cubreobjetos (distancia de
+# trabajo del 40×: verificar contra la ficha del objetivo).
+with bpy.data.libraries.load(DELUXE) as (src, dst):
+    dst.objects = list(src.objects)
+for o in dst.objects:
+    sc.collection.objects.link(o)
+
+
+def bajo(o, nombre):
+    while o:
+        if o.name == nombre:
+            return True
+        o = o.parent
+    return False
+
+
+for o in [o for o in bpy.data.objects if any(bajo(o, n) for n in ("micro_aceite", "micro_caja_laminillas", "micro_papel_seda",
+                                                                 "micro_funda", "micro_laminilla"))]:
+    bpy.data.objects.remove(o)
+for m in bpy.data.materials:                             # los del deluxe entran a la tabla con su nombre
+    M.setdefault(m.name, m)
+
+
+def caja_mundo(nombre):
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in bpy.data.objects if o.type == "MESH" and bajo(o, nombre) for c in o.bound_box]
+    return [min(p[i] for p in pts) / MM for i in range(3)], [max(p[i] for p in pts) / MM for i in range(3)]
+
+
+LAM_Z = 120.2                                            # cara de abajo de la laminilla en el deluxe (mm sobre la mesa)
+rev = bpy.data.objects["micro_revolver"]
+rev.matrix_basis = rev.matrix_basis @ Matrix.Rotation(math.pi, 4, "Z")   # el 40× al eje óptico (media vuelta del revólver)
+punta = caja_mundo("micro_objetivo_40x")[0][2]
+SUBE = (LAM_Z + 1.2 + 0.6) - punta                       # laminilla 1 + cubre 0.2 + 0.6 de distancia de trabajo
+bpy.data.objects["micro_platina"].location.z -= SUBE * MM
+print(f"   revólver en 40×: punta a {punta:.1f} mm; la platina sube {-SUBE:.1f} mm")
+LAM_Z -= SUBE
+MESA_Z = -LAM_Z - 4.8                                    # la mesa: bajo las patas de la base
+micro = nodo("sub_microscopio", RAIZ, (0, 0, -LAM_Z))
+bpy.data.objects["microscopio"].parent = micro
 mesa = nodo("sub_mesa", RAIZ)
-biselar(malla("mesa", mesa, lambda bm: placa(bm, -520, 520, -420, 420, MESA_Z - 6, MESA_Z, 10), ["mesa"]), 1.2)   # más grande que el cuadro: la mesa llena la vista
-
-platina = nodo("sub_platina", RAIZ)
-
-
-def _platina(bm):
-    placa(bm, -62, 62, -54, 54, -5, 0, 7, 0)                                  # la platina
-    torno(bm, [(26, MESA_Z), (26, -22), (22, -18), (22, -5)], 48, 0)          # la columna que la sostiene
-
-
-biselar(malla("platina", platina, _platina, ["negro_mate"]), 0.8)
-malla("platina_luz", platina, lambda bm: torno(bm, [(9.5, 0.02), (9.5, 0.06)], 40, 0), ["led"])   # por aquí sube la luz
-
-
-def _pinza(lado):
-    """Pinza de resorte: poste con tornillo y una hoja que baja a pisar la laminilla."""
-    n = nodo("sub_pinza_izq" if lado < 0 else "sub_pinza_der", platina, (lado * 44, 28, 0))
-
-    def armar(bm):
-        torno(bm, [(4.2, 0), (4.2, 5.2), (3.4, 6.0)], 28, 0)
-        torno(bm, [(2.4, 6.0), (2.4, 7.4), (1.8, 8.0)], 20, 0)
-    malla(n.name + "_poste", n, armar, ["metal_carro"], suave=True)
-
-    def hoja(bm):
-        # del poste hacia la laminilla (pisa la orilla de atrás, para dejar libre el centro: ahí van la gota y el papel): hoja de 3.2 de ancho que baja de z = 5 a 1.3
-        px, py = -lado * 14.0, -18.5
-        L = math.hypot(px, py)
-        ux, uy = px / L, py / L
-        nx, ny = -uy, ux
-        puntos = [(0.0, 5.2, 4.6), (0.18, 5.75, 4.5), (0.4, 5.5, 4.3), (0.6, 4.4, 3.9), (0.78, 2.9, 3.5), (0.92, 1.5, 3.1), (1.0, 2.1, 2.7)]
-        filas = []
-        for t, z, w in puntos:
-            c = (ux * L * t, uy * L * t)
-            arr = [bm.verts.new((c[0] + nx * w * k, c[1] + ny * w * k, z + 0.5 + 0.55 * (1 - k * k))) for k in (-1, -0.5, 0, 0.5, 1)]
-            aba = [bm.verts.new((c[0] + nx * w * k, c[1] + ny * w * k, z)) for k in (-1, 1)]
-            filas.append((arr, aba))
-        for (a, c), (b, d) in zip(filas, filas[1:]):
-            for i in range(4):
-                bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
-            bm.faces.new((c[1], c[0], d[0], d[1]))
-            bm.faces.new((a[0], b[0], d[0], c[0]))
-            bm.faces.new((b[4], a[4], c[1], d[1]))
-        for (arr, aba), inv in ((filas[0], False), (filas[-1], True)):
-            cara = arr + [aba[1], aba[0]]
-            bm.faces.new(cara[::-1] if inv else cara)
-    malla(n.name + "_hoja", n, hoja, ["metal_carro"], suave=True)
-    return n
-
-
-_pinza(-1)
-_pinza(1)
+biselar(malla("mesa", mesa, lambda bm: placa(bm, -720, 720, -620, 620, MESA_Z - 6, MESA_Z, 10), ["mesa"]), 1.2)   # más grande que el cuadro
+platina = nodo("sub_platina", RAIZ)                      # el centro del cubreobjetos sobre la platina (origen de la práctica)
 
 # ---------------------------------------------------------------- laminilla, cubreobjetos y piel de cebolla morada
 lam = nodo("sub_laminilla", RAIZ)
@@ -301,7 +296,7 @@ def frasco(nombre, x, y, liquido, rotulo):
     return n
 
 
-FR_SAL, FR_LLAVE = (-108, -100), (-64, -76)
+FR_SAL, FR_LLAVE = (-108, -98), (-64, -116)
 frasco("sub_frasco_sal", *FR_SAL, "liquido_sal", "AGUA\nCON SAL")
 frasco("sub_frasco_llave", *FR_LLAVE, "liquido_llave", "AGUA DE\nLA LLAVE")
 
@@ -332,7 +327,10 @@ APRETADO = [(r * (1.0 if z < 60 else 0.52 + 0.48 * abs(z - 72) / 13), z) for r, 
 malla("gotero_bulbo_apretado", ba, lambda bm: torno(bm, curva(APRETADO), 32, 0, tapas=(True, False), sy=1.25), ["hule_coral"], suave=True)
 
 # ---------------------------------------------------------------- papel filtro: la tira que se usa (origen en la punta) y la pila
-pap = nodo("sub_papel", RAIZ, (40, -82, MESA_Z + 0.3))
+# la tira llega en diagonal desde el frente: a la derecha del cubreobjetos está la pinza de la laminilla
+GIRO_PAPEL = math.radians(-38)
+pap = nodo("sub_papel", RAIZ, (72, -110, MESA_Z + 0.3))
+pap.rotation_euler.z = GIRO_PAPEL
 
 
 def tira(bm, largo=40.0, ancho=8.0, z=0.0, mi=0, comba=1.2, segs=8):
@@ -347,12 +345,13 @@ sol_ = lambda ob: (ob.modifiers.new("grosor", "SOLIDIFY"), setattr(ob.modifiers[
 sol_(malla("papel", pap, lambda bm: tira(bm), ["papel_filtro"], suave=True))
 pm = nodo("sub_papel_mojado", pap, (0, 0, 0.16))                              # la página escala x: 0 seco → 1 empapado
 malla("papel_mojado_malla", pm, lambda bm: tira(bm, z=0.0), ["papel_mojado"], suave=True)
-pila = nodo("sub_papel_pila", RAIZ, (40, -82, MESA_Z))
+pila = nodo("sub_papel_pila", RAIZ, (72, -110, MESA_Z))
+pila.rotation_euler.z = GIRO_PAPEL
 for k, (dx, dy, g) in enumerate(((0, 0, 0.0), (1.5, 1.0, 0.05), (-1.0, 2.2, -0.04))):
     o = malla(f"papel_pila_{k}", pila, lambda bm: tira(bm, comba=0.0), ["papel_filtro"])
     o.location, o.rotation_euler = Vector((dx, dy + 14, 0.1 + 0.3 * k)) * MM, (0, 0, g)
     sol_(o)
-usados = nodo("sub_papel_usados", RAIZ, (92, -70, MESA_Z))                   # aquí deja la página los empapados
+usados = nodo("sub_papel_usados", RAIZ, (122, -100, MESA_Z))                   # aquí deja la página los empapados
 
 # ---------------------------------------------------------------- cuenta, .blend y .glb
 bpy.context.view_layer.update()
@@ -373,6 +372,8 @@ print(f"   TOTAL: {total} triángulos")
 
 if BLEND:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND))
-bpy.ops.export_scene.gltf(filepath=os.path.abspath(SALIDA), export_format="GLB", export_extras=True, export_apply=True,
+if SALIDA != "-":
+  bpy.ops.export_scene.gltf(filepath=os.path.abspath(SALIDA), export_format="GLB", export_extras=True, export_apply=True,
                           export_yup=True, export_cameras=False, export_lights=False)
-print(f"   GLB: {os.path.getsize(SALIDA) / 1024:.0f} KB (sin gltfpack)")
+if SALIDA != "-":
+    print(f"   GLB: {os.path.getsize(SALIDA) / 1024:.0f} KB (sin gltfpack)")

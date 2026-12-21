@@ -6,7 +6,7 @@ import { contexto2d } from "../../kit/lienzo-seguro.js";
 import { alFallarCarga } from "../../kit/aviso-error.js";
 
 const AQUI = new URL(".", import.meta.url);
-const CAPAS = ["base", "base-accion", "gotero", "gotero-apretado", "gotero-liquido", "papel", "papel-mojado", "gota", "charco", "frasco-sal-frente", "frasco-llave-frente"];
+const CAPAS = ["base", "base-accion", "gotero", "gotero-apretado", "gotero-liquido", "gotero-llevado", "gotero-llevado-apretado", "gotero-llevado-liquido", "papel", "papel-mojado", "gota", "charco", "frasco-sal-frente", "frasco-llave-frente"];
 const DPR = { ligera: 1, alta: 2, deluxe: 3 };
 
 export function crearPiel() {
@@ -34,11 +34,12 @@ export function crearPiel() {
   const aRender = (x, y, z) => [E.origen[0] + x * E.ex[0] + y * E.ey[0] + z * E.ez[0], E.origen[1] + x * E.ex[1] + y * E.ey[1] + z * E.ez[1]];
 
   const piel = {
-    nodos: null,
+    nodos: null, datos: null,
     async montar(c, n) {
       caja = c; nivel = n;
       E = await (await fetch(new URL("escena.json", AQUI))).json();
       piel.nodos = E.nodos;
+      piel.datos = { goteroLlevado: E.gotero_llevado, papelDir: E.papel_dir };
       lienzo = document.createElement("canvas"); caja.append(lienzo);
       ctx = contexto2d(lienzo, BLANDO);
       await cargar(n);
@@ -121,8 +122,9 @@ export function crearPiel() {
       poner("papel", p.x, p.y, p.z);
       if (p.mojado > 0.01) poner("papel-mojado", p.x, p.y, p.z + 0.16, { ancho: Math.min(1, p.mojado) });
       for (const c of S.caidas) poner("gota", c.x, c.y, c.z);
-      if (g.lleno > 0) poner("gotero-liquido", g.x, g.y, g.z, { alto: g.lleno });
-      poner(g.apretando ? "gotero-apretado" : "gotero", g.x, g.y, g.z);
+      const ll = g.enFrasco ? "gotero" : "gotero-llevado";   // en su frasco, derecho; en la mano, inclinado
+      if (g.lleno > 0) poner(ll + "-liquido", g.x, g.y, g.z, { alto: g.lleno });
+      poner(ll + (g.apretando ? "-apretado" : ""), g.x, g.y, g.z);
       if (g.enFrasco) { const f = N[g.enFrasco === "sal" ? "sub_frasco_sal" : "sub_frasco_llave"]; poner(`frasco-${g.enFrasco}-frente`, f[0], f[1], f[2]); }
     },
   };
