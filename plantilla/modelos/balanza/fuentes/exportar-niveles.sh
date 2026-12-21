@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Balanza en sus tres niveles (docs/tlahcuilo.md §3), del MISMO esqueleto: balanza.py con NIVEL=ligera, alta y deluxe →
+# balanza-{ligera,alta,deluxe}.glb (mismos nodos balanza_*, pivotes y extras; cambian la malla y la mesa) + un .blend de
+# trabajo por nivel; revisar-niveles.mjs comprueba nodos y presupuestos. balanza.glb (el de la página) no se toca.
+#     bash plantilla/modelos/balanza/fuentes/exportar-niveles.sh
+# Posiciones en 14 bits en los tres niveles (el microscopio usa 12 en ligera y alta): con 12 el paso sería ≈0.12 mm y
+# las rayas de 0.22 mm del brazo de 10 g saldrían de ancho disparejo. La balanza cabe de sobra en 170 KB.
+set -e
+cd "$(dirname "$0")"
+BLENDER="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}"
+LAB="${LAB:-$HOME/Documents/codice-blender/laboratorio/pruebas/balanza}"
+mkdir -p "$LAB"
+w() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
+for NIVEL in ligera alta deluxe; do
+  GLB="$(cd .. && pwd)/balanza-$NIVEL.glb"
+  NIVEL=$NIVEL "$BLENDER" -b --factory-startup -P "$(w balanza.py)" -- "$(w "$GLB")" "$(w "$LAB/balanza-$NIVEL.blend")" 2>&1 \
+    | grep -E "Error|Traceback|CHOQUES|CUENTA_HEROE" | sed "s/^/$NIVEL · /" || true
+  npx --yes gltfpack@1.3.0 -i "$GLB" -o "$GLB" -cc -kn -km -ke
+done
+node ../../kit-instrumentos/fuentes/revisar-niveles.mjs plantilla/modelos/balanza balanza
