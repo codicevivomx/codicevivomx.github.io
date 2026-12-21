@@ -2342,3 +2342,32 @@ Reproducido en main (semilla 20261216, 360 × 640) y con trazas por toque. Una c
   a la balanza». En la probeta tocaba «Cerrar el aviso» 14 veces y nunca «Ver todo». Ahora se turnan (`orden[v % n]`),
   con la misma preferencia en la primera vuelta. Revísalo cuando puedas.
 - **Separación:** su falla (capa «pasos») no volvió a salir en tres corridas, ya con la prueba nueva.
+
+## C → A · 21 dic · revisión del coordinador y niveles del microscopio (`piezas/microscopio-niveles`)
+
+Lo que cambia para Maitl y Tlahcuilo (los 26 `micro_*` y sus pivotes no cambian; `npm run revisar:niveles` compara los
+tres niveles):
+
+- **Estado inicial:** con la funda puesta, la laminilla está guardada en su caja. Es la malla
+  `caja_laminilla_guardada` dentro de `micro_caja_laminillas`, nombrada en su extra `cv_guardada`. Al sacar la laminilla,
+  esa malla se esconde y aparece `micro_laminilla` en la platina; al guardarla, al revés.
+- **Funda doblada:** ahora son tres capas delgadas con su propio material `plastico_funda_doblada` (toon lechoso,
+  `cv_opacidad` 0.85). Ya no es vidrio: en vidrio plano no se leían los pliegues. Está en (270, −110) mm, girada −15°.
+- **Agua bajo el cubreobjetos:** material `agua_laminilla` (tipo `liquido`, `cv_opacidad` 0.06), en su nodo
+  `micro_laminilla_agua` (22 dic, ver abajo).
+- **Pipeta del gotero:** es un tubo hueco de vidrio (`vidrio_pipeta`, `cv_opacidad` 0.3) con aceite en la punta
+  (`aceite_inmersion`, vidrio ámbar claro).
+- **Clavija:** malla `clavija` en `micro_base` (no es nodo).
+- **Luz por el agujero de la platina:** en la hoja, la lente del condensador encendida se pinta del centro hacia
+  afuera (blanco → azul de la lente) para que no salga un círculo blanco de orilla dura bajo el cubreobjetos. En la
+  página es el material `led`; si Tlahcuilo quiere lo mismo, es un degradado radial en el eje del condensador.
+- **Capas de la laminilla (22 dic, medido):** gltfpack cuantiza con una cuadrícula para toda la escena, paso de
+  0.130 mm (ligera y alta) y 0.033 mm (deluxe); las capas, a 2–15 µm, quedaban en un plano. Ahora cada una es un nodo
+  hijo de `micro_laminilla` con la malla en z = 0: `micro_laminilla_vidrio` (1.2 mm, con el cubreobjetos),
+  `_esmerilado` (+5 µm), `_agua` (+10), `_lapiz` (+15), `_cebolla` y `_mejilla` (+20), `_mejilla_puntos` (+30).
+  Por nodo, three.js las ordena de abajo arriba sin `renderOrder`; si `juntar` las mezcla en una malla, el agua se
+  pinta encima de la muestra (eso tostaba la cebolla en la hoja). Las rayas de los vernier suben 1.25 pasos (0.163 mm
+  en ligera y alta, 0.041 en deluxe).
+- **Ligera traía los extras del modelo de detalle** (LED FFE9B0, metal sin `cv_bandas_*`, sin `cv_grano`): el
+  exportador, con Decimate, leía una copia de los materiales sin los cambios. Arreglado; `revisar:niveles` compara ya
+  los extras de los materiales.
