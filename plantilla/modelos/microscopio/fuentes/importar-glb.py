@@ -14,6 +14,12 @@ for o in [o for o in bpy.data.objects if o.type == "MESH"]:
         p = p.parent
     if p:
         o.name = p.name + "_malla"
+    # los extras de la malla (cv_grabado_dir, que apunta la cámara de los «de cerca») quedan en sus nodos vacíos
+    q = o.parent
+    while q and q is not p:
+        for k in [k for k in q.keys() if k.startswith("cv_") and k not in o]:
+            o[k] = q[k]
+        q = q.parent
 # el importador deja cada triángulo suelto (Freestyle de la hoja le dibujaba orilla a cada uno): se juntan los
 # vértices repetidos, a 1 µm
 import bmesh

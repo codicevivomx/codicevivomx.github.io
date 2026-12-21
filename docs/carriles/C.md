@@ -2371,3 +2371,11 @@ tres niveles):
 - **Ligera traía los extras del modelo de detalle** (LED FFE9B0, metal sin `cv_bandas_*`, sin `cv_grano`): el
   exportador, con Decimate, leía una copia de los materiales sin los cambios. Arreglado; `revisar:niveles` compara ya
   los extras de los materiales.
+
+## C → A · 22 dic · arreglo del microscopio (primer commit de `piezas/balanza-deluxe`)
+
+- Letras de uso en los tres niveles, pintura `grabado*` a ≥ 1.8 pasos de su superficie, mesa en z −3.5 mm con los
+  objetos de la mesa bajados (ver la ficha, «Letras de uso…», y el aviso en A.md).
+- `revisar:niveles` sin cambios; la hoja de niveles dibuja desde los `.glb` todos los cuadros con texto o escala.
+- La hoja pinta la mesa en las vistas completas (sombras de contacto). La página tiene la suya: si su suelo está en
+  z 0, la base y el cable quedan 3.5 mm hundidos.

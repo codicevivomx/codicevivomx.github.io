@@ -1157,3 +1157,21 @@ Rama `piezas/microscopio-niveles`. Para el manifiesto por nivel (`motores/tlahcu
   `_lapiz`, `_cebolla`, `_mejilla`, `_mejilla_puntos`): así gltfpack no las junta en un plano y se pintan de abajo
   arriba. `parteDe` de `demo.js` sube a `micro_laminilla`, así que el toque no cambia. Ojo con `juntar`: si mezcla
   esas mallas en una, el agua puede volver a pintarse encima de la muestra y deslavarla (la cebolla sale tostada).
+
+## 22 dic · De C · ligera del microscopio: no cambies el manifiesto todavía
+
+**No apuntes el manifiesto de Tlahcuilo a `microscopio-ligera.glb` hasta que entre el primer commit de
+`piezas/balanza-deluxe`** (arreglo del microscopio, revisión del coordinador del 21 dic). La ligera de main no trae las
+letras de los objetivos (4×/10×/40×/100×, 160/0.17, apertura, Oil) ni «Amoxtli», y en alta y ligera las letras y
+escalas pegadas a su superficie se hundían al cuantizar. Con ese commit:
+
+| Nivel | Triángulos | Tamaño |
+|---|---|---|
+| ligera | 26.3 k | 172 264 B (tope 170 KB) |
+| alta | 53.3 k | 249 468 B (tope 250 KB) |
+| deluxe | 135.8 k | 543 612 B (tope 600 KB) |
+
+- Mismos 46 nodos. Cambian de lugar `micro_aceite`, `micro_caja_laminillas` y `micro_papel_seda` (y `funda_doblada`
+  dentro de `micro_funda`): bajan 3.5 mm a la mesa (z −3.5 mm, donde se apoyan las patas de la base); estaban en el
+  aire. Si Maitl guarda su posición, tómala del `.glb`.
+- Toda pintura `grabado*` queda al menos a 1.8 pasos de cuantización de su superficie (0.24 mm en ligera y alta).

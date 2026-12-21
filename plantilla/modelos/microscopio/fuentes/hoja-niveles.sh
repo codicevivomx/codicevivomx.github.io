@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Hoja de niveles del microscopio (docs/tlahcuilo.md §7): los cuadros de la hoja deluxe con ligera, alta y deluxe
 # lado a lado, a tamaño completo (720 px cada uno), para que el coordinador los compare fila por fila. Usa los .blend
-# que deja exportar-niveles.sh. Al final, dos filas dibujadas desde los .glb comprimidos (no desde el .blend): la cebolla
-# y el vernier X, donde capas a micras (vidrio, agua, muestra, rayas) se juntaban con la cuantización. Sale en dos hojas (13 filas cada una: una sola pasaría el límite de 16 383 px del webp).
+# que deja exportar-niveles.sh. Al final, los cuadros con texto o escala (GLB_CUADROS) otra vez, dibujados desde los .glb
+# comprimidos (no desde el .blend): ahí se ve si la cuantización junta capas a micras o hunde letras y rayas. Sale en
+# dos hojas (hasta 18 filas cada una: más pasaría el límite de 16 383 px del webp).
 #     bash plantilla/modelos/microscopio/fuentes/hoja-niveles.sh [cuadros: frente,lado,…]
 set -e
 cd "$(dirname "$0")"
@@ -12,6 +13,7 @@ DOCS="$(cd ../../../.. && pwd)/docs/fidelidad"
 TMP="$(mktemp -d)"
 w() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
 SOLO="${1:-}"
+GLB_CUADROS=frente,4x,10x,40x,100x,ocular,etiqueta,vernier_x,vernier_y,laminilla
 declare -A TITULO=([ligera]=Ligera [alta]=Alta [deluxe]=Deluxe)
 for N in ligera alta deluxe; do
   mkdir -p "$TMP/$N"
@@ -24,7 +26,7 @@ for N in ligera alta deluxe; do
   npx --yes gltfpack@1.3.0 -i "../microscopio-$N.glb" -o "$TMP/glb-$N/crudo.glb" -noq -kn -km -ke > /dev/null
   "$BLENDER" -b -P "$(w importar-glb.py)" -- "$(w "$TMP/glb-$N/crudo.glb")" "$(w "$TMP/glb-$N/escena.blend")" > /dev/null
   HOJA_NIVEL="${TITULO[$N]} · .glb" HOJA_GUARDAR=1 "$BLENDER" -b "$(w "$TMP/glb-$N/escena.blend")" -P "$(w hoja-deluxe.py)" \
-    -- "$(w "$TMP/glb-$N/hoja.png")" 720 laminilla,vernier_x | grep "^HOJA" | sed "s/^/$N .glb · /"
+    -- "$(w "$TMP/glb-$N/hoja.png")" 720 $GLB_CUADROS | grep "^HOJA" | sed "s/^/$N .glb · /"
 done
 # el orden de los cuadros: el de la hoja deluxe, que es en el que se dibujaron (los «de cerca» se guardan con el
 # nombre del nodo, no con el de CUADROS)

@@ -25,6 +25,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
@@ -36,7 +37,17 @@ assert NIVEL in ("ligera", "alta", "deluxe"), NIVEL
 F_LADOS = {"ligera": 0.34, "alta": 0.5, "deluxe": 1.0}[NIVEL]   # lados al tornear (los de 16 o menos no cambian)
 # el moleteado y el grabado en relieve son del deluxe; en alta y ligera los pinta el material (cv_moleteado, atlas)
 F_ROMBO = {"ligera": 0.0, "alta": 0.0, "deluxe": 1.0}[NIVEL]    # paso del moleteado (0: sin moleteado)
-LETRAS = NIVEL != "ligera"                                       # en ligera solo la etiqueta de la laminilla (la usa la práctica)
+# letras de adorno (frasco, papel seda): fuera en ligera; las de uso (aumento y apertura de los objetivos, «10×» del
+# ocular, marca, etiqueta de la laminilla) van en los tres niveles con siempre=True: se baja lo que se ve, nunca lo
+# que se hace
+LETRAS = NIVEL != "ligera"
+# gltfpack cuantiza las posiciones en una cuadrícula para toda la escena (0.53 m): paso de 0.13 mm con 12 bits (ligera
+# y alta) y 0.033 mm con 14 (deluxe). Toda pintura sobre una superficie (letras, rayas, marcas) va al menos 1.8 pasos
+# arriba: cada vértice se corre hasta medio paso por eje, y a 1.8 pasos ni en una cara inclinada caen en el mismo
+# escalón (a 0.03–0.1 mm, en el .glb de alta y ligera las letras y las rayas se hundían). alzar_grabados() lo cumple.
+ALZA_PINTURA = {"ligera": 0.24, "alta": 0.24, "deluxe": 0.06}[NIVEL]   # mm
+# la mesa: donde se apoyan las patas de hule de la base (y el cable); lo que está en la mesa va a esta altura
+MESA = -3.5   # mm
 
 
 def lados_de(n):
@@ -232,7 +243,7 @@ def texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h_centro, r, mat, fuente=Non
     cu.size = alto
     cu.align_x = "CENTER"
     cu.align_y = "CENTER"
-    cu.resolution_u = 2
+    cu.resolution_u = 1 if NIVEL == "ligera" else 2        # ligera: curvas de las letras en un tramo (caben en 170 KB)
     cu.fill_mode = "FRONT"
     if fuente or FUENTE:
         cu.font = fuente or FUENTE
@@ -471,7 +482,7 @@ for nodo, (aumento, na, tubo) in OBJETIVOS.items():
     for cuerpo, alto in renglones:
         alto *= k * MM
         h += alto * 0.54
-        nt += texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h, r_txt + 0.05 * MM, negro)
+        nt += texto_en_cilindro(bm, cuerpo, alto, c, u, v, a, h, r_txt + 0.05 * MM, negro, siempre=True)
         h += alto * 0.54
     if hn:
         retractil(nodo, viejo, perf, hn, c, a, u, v)
@@ -885,7 +896,7 @@ bm = bmesh.new()
 bm.from_mesh(me)
 bm.faces.layers.int.get("moleteado") or bm.faces.layers.int.new("moleteado")
 blanco = len(me.materials)
-nt = texto_en_cilindro(bm, "10×", 4.2 * MM, c, u, v, a, -5.6 * MM, 14.27 * MM, blanco)
+nt = texto_en_cilindro(bm, "10×", 4.2 * MM, c, u, v, a, -5.6 * MM, 14.27 * MM, blanco, siempre=True)
 nombre_oc = oc.name
 ob = nuevo_objeto(nombre_oc + "_dlx", oc, bm)
 ob.data.materials.append(M_["grabado_blanco"])
@@ -907,7 +918,7 @@ bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index == vieja], co
 marca = material("grabado_marca", "plano", "4A3524")
 R_PLANO = 10.0                                   # radio enorme: el texto envuelto queda plano sobre el frente
 nt = texto_en_cilindro(bm, "Amoxtli", 10.0 * MM, Vector((0, -80.15 * MM + R_PLANO, 0)), Vector((0, -1, 0)),
-                       Vector((1, 0, 0)), Vector((0, 0, 1)), 13.5 * MM, R_PLANO, len(mats))
+                       Vector((1, 0, 0)), Vector((0, 0, 1)), 13.5 * MM, R_PLANO, len(mats), siempre=True)
 nombre_b = base.name
 ob = nuevo_objeto(nombre_b + "_dlx", base, bm)
 ob.data.materials.append(marca)
@@ -990,7 +1001,7 @@ def frasco_aceite():
     bpy.context.scene.collection.objects.link(nodo)
     nodo.parent = raiz
     nodo.matrix_parent_inverse = Matrix.Identity(4)
-    nodo.location = (-0.13, -0.13, 0.0)
+    nodo.location = (-0.13, -0.13, MESA * MM)
     ambar = material("vidrio_ambar", "vidrio", "9A5B1E", cv_opacidad=0.75)
     etiqueta = material("etiqueta_aceite", "toon", "FFF4D6")
     franja = material("coral_aceite", "coral", "E8613C", cv_parejo=1)   # rojo parejo, como el anillo del 4×
@@ -1043,10 +1054,6 @@ frasco_aceite()
 # la X en la barra del carro (se mueve con él) y la Y en el riel izquierdo de la platina (fijo). Cada vernier va en la
 # otra pieza: el de X grabado en la platina, al ras, frente a la barra; el de Y en una lengüeta del carro que corre
 # sobre el riel junto a su escala. 10 divisiones en 9 mm (lectura de 0.1 mm), con 0, 5 y 10 más largas.
-# gltfpack cuantiza las posiciones en una cuadrícula para toda la escena (0.53 m): paso de 0.13 mm con 12 bits (ligera
-# y alta) y 0.033 mm con 14 (deluxe). Una pintura sobre su superficie va al menos 1.25 pasos arriba: dos alturas que
-# difieren en un paso o más nunca caen en el mismo escalón (con 0.03 mm, en el .glb las rayas se hundían en la placa).
-ALZA_PINTURA = {"ligera": 0.163, "alta": 0.163, "deluxe": 0.041}[NIVEL]   # mm
 
 
 def vernier():
@@ -1089,7 +1096,7 @@ vernier()
 # 13) nada aparece de la nada: en la mesa, la caja de laminillas (estuche de 5: de ahí sale la laminilla de la
 # práctica, su ranura queda vacía) y el librito de papel seda para limpiar el 100×. Cada uno en su nodo micro_*, en el
 # suelo, fuera de lo que se ve del microscopio en frente, lado y 3/4 (coordenadas en mm del mundo).
-CAJA_POS, PAPEL_POS = (120.0, -170.0, 0.0), (0.0, -220.0, 0.0)   # buscados para no encimarse en ninguna vista
+CAJA_POS, PAPEL_POS = (120.0, -170.0, MESA), (0.0, -220.0, MESA)   # buscados para no encimarse en ninguna vista
 
 
 def nodo_mesa(nombre, pos, giro=0.0):
@@ -1168,7 +1175,7 @@ papel_seda()
 # mallas: funda_puesta (sobre el microscopio, lechosa, con pliegues que se abren hacia el dobladillo) y funda_doblada
 # (quitada: doblada en la mesa, sin tapar nada en frente, lado ni 3/4). Maitl enseña una u otra (cv_puesta, cv_quitada).
 # buscado como la caja y el papel, con 12 mm de holgura (21 dic: en (220, 10) se veía de lado como charola bajo la base)
-FUNDA_POS, FUNDA_GIRO = (270.0, -110.0, 0.0), math.radians(-15)
+FUNDA_POS, FUNDA_GIRO = (270.0, -110.0, MESA), math.radians(-15)
 # (z, centro x, centro y, semieje x, semieje y) en mm: sigue al microscopio (base ancha, cabeza inclinada al frente)
 FUNDA_PERFIL = [(-2, 8, 12, 104, 124), (120, 8, 10, 98, 118), (185, 4, -8, 78, 116), (245, 0, -18, 64, 122),
                 (300, 0, -48, 50, 86), (340, 0, -54, 34, 64), (356, 0, -54, 14, 30), (360, 0, -54, 0.5, 0.5)]
@@ -1328,6 +1335,36 @@ def clavija():
 
 
 clavija()
+
+
+def alzar_grabados():
+    """Pintura (materiales grabado*) sobre una superficie de su misma malla, a menos de ALZA_PINTURA: se corre por la
+    normal de la cara más cercana (en la forma base) hasta esa distancia (ver ALZA_PINTURA). La que va por dentro no
+    se toca."""
+    movidos = 0
+    for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+        me = o.data
+        gi = {i for i, m in enumerate(me.materials) if m and m.name.startswith("grabado")}
+        sup = [p for p in me.polygons if p.material_index not in gi]
+        if not gi or not sup:
+            continue
+        formas = me.shape_keys.key_blocks if me.shape_keys else []
+        esc = o.matrix_world.to_scale().x
+        vs = [v.co.copy() for v in me.vertices]
+        arbol = BVHTree.FromPolygons(vs, [list(p.vertices) for p in sup])
+        de_sup = {i for p in sup for i in p.vertices}
+        for i in {i for p in me.polygons if p.material_index in gi for i in p.vertices} - de_sup:
+            loc, nor, _, d = arbol.find_nearest(vs[i])
+            falta = ALZA_PINTURA * MM / esc - d
+            if loc is not None and falta > 0 and (vs[i] - loc).dot(nor) >= 0:
+                me.vertices[i].co = vs[i] + nor * falta
+                for kb in formas:                 # morph: la pintura se corre igual en cada forma
+                    kb.data[i].co += nor * falta
+                movidos += 1
+    reporte.append(f"grabados: {movidos} vértices alzados a {ALZA_PINTURA} mm de su superficie")
+
+
+alzar_grabados()
 
 
 # 16) ligera: las mallas grandes se simplifican (Decimate, que el .glb se lleva aplicado y la hoja también dibuja)
