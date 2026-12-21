@@ -9,6 +9,10 @@ import * as THREE from "three";
 // El ruido va en el espacio de la pieza (en metros): no «nada» cuando la pieza se mueve ni cuando gira la cámara.
 // Color por vértice (10 dic): con JUNTO el color, la sombra y los ajustes de cada pieza no vienen del material sino de
 // atributos del vértice, y así muchas piezas de materiales distintos se dibujan en una sola llamada (juntar(), abajo).
+// Tlahcuilo (21 dic, docs/tlahcuilo.md): con un perfil (materialNPR(m, perfil), contornoTinta) los materiales se compilan
+// con TLA y leen los extras nuevos del modelo: cv_bandas_pos / cv_bandas_gris (cromo en bandas duras según la altura del
+// reflejo, sin punto de sol), cv_moleteado (facetado), cv_parejo (anillo de color parejo), cv_grano y cv_temblor (papel
+// limpio) y cv_opacidad (vidrios). Sin perfil, todo se pinta como siempre: las piezas que no migran no cambian.
 const VS = /* glsl */ `
 varying vec3 vN; varying vec3 vV;
 #ifdef GRANO
@@ -18,16 +22,34 @@ varying vec3 vP;
 attribute vec3 aColor; attribute vec4 aSombra; attribute vec4 aPar;
 varying vec3 vColor; varying vec3 vSombra; varying vec4 vPar;
 #endif
+#ifdef TLA
+varying vec3 vMV;
+#ifdef JUNTO
+attribute vec4 aMas; varying vec4 vMas;
+#endif
+#include <morphtarget_pars_vertex>
+#endif
 void main() {
   #ifdef JUNTO
   vColor = aColor; vSombra = aSombra.xyz; vPar = vec4(aPar.x * 2.0, aSombra.w, aPar.y, aPar.z);   // luz, metal, gris, papel
+  #ifdef TLA
+  vMas = aMas;
+  #endif
   #endif
   #ifdef GRANO
   vP = position * vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));
   #endif
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  vN = normalize(normalMatrix * normal);
+  vec3 transformed = vec3(position), objectNormal = vec3(normal);
+  #ifdef TLA
+  #include <morphtarget_vertex>
+  #include <morphnormal_vertex>
+  #endif
+  vec4 mv = modelViewMatrix * vec4(transformed, 1.0);
+  vN = normalize(normalMatrix * objectNormal);
   vV = normalize(-mv.xyz);
+  #ifdef TLA
+  vMV = mv.xyz;                     // Tlahcuilo: las formas que cambian (el iris que se cierra) usan los morph del modelo
+  #endif
   gl_Position = projectionMatrix * mv;
 }`;
 const FS = /* glsl */ `
@@ -47,6 +69,18 @@ uniform vec3 uColor, uSol, uSombra; uniform float uLuz, uMetal, uGris, uOpacidad
 #define ATENUAR uAtenuar
 #endif
 varying vec3 vN; varying vec3 vV;
+#ifdef TLA
+// Tlahcuilo: bandas (juego + 1) / 8, moleteado, parejo y temblor / 0.25 de cada pieza; la tabla de bandas es de todos
+varying vec3 vMV;
+uniform float uBPos[32]; uniform float uBGris[32]; uniform float uBN[4]; uniform vec2 uVela;
+#ifdef JUNTO
+varying vec4 vMas;
+#define MAS vMas
+#else
+uniform vec4 uMas;
+#define MAS uMas
+#endif
+#endif
 #ifdef GRANO
 uniform float uPapel; varying vec3 vP;
 float azar(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -57,17 +91,50 @@ float ruido(vec3 x) {
 }
 #endif
 void main() {
+  #ifdef TLA
+  // cambio de nivel sin parpadeo: durante 300 ms el nivel que sale y el que entra se reparten los pixeles con una trama
+  float trama = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  if (uVela.y > 0.0 ? trama >= uVela.x : trama < uVela.x) discard;
+  #endif
   vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
   vec3 v = normalize(vV);
+  #ifdef TLA
+  #ifdef FACETADO
+  if (MAS.y > 0.5) {                // moleteado: cada cara con su normal (el modelo comparte vértices para no pesar)
+    n = normalize(cross(dFdx(vMV), dFdy(vMV))); if (dot(n, v) < 0.0) n = -n;
+  }
+  #endif
+  #endif
   float l = dot(n, uSol) * 0.5 + 0.5;
   #ifdef GRANO
   if (uMetal < 0.5) {               // orilla de pincel: la luz tiembla antes del escalón (dos tamaños de mancha)
     float tiembla = ruido(vP * 55.0) * 0.65 + ruido(vP * 140.0) * 0.35 - 0.5;
+    #ifdef TLA
+    l += tiembla * MAS.w * 0.25;    // cv_temblor del modelo (papel limpio: orilla casi quieta)
+    #else
     l += tiembla * (0.06 + 0.16 * PAPEL);
+    #endif
   }
   #endif
   vec3 c;
-  if (uMetal > 0.5) {               // metal pintado: casi sin medio tono, brillo blanco dibujado y banda oscura
+  #ifdef BANDAS
+  int juego = int(MAS.x * 8.0 + 0.5) - 1;
+  #else
+  const int juego = -1;
+  #endif
+  if (uMetal > 0.5 && juego >= 0) {
+    #ifdef BANDAS
+    // cromo ilustrado: escalones duros según la altura del reflejo en el mundo (t = 0 mira al piso, 1 al cielo), en el
+    // gris de cada parada y teñidos con el color de la pieza. Las bandas siguen solas el torneado. Sin punto de sol.
+    vec3 arriba = vec3(viewMatrix[0].y, viewMatrix[1].y, viewMatrix[2].y);
+    float tb = dot(reflect(-v, n), arriba) * 0.5 + 0.5, ancho = max(fwidth(tb) * 0.7, 1e-4);
+    float g = uBGris[juego * 8];
+    for (int i = 1; i < 8; i++) {
+      if (float(i) < uBN[juego]) g = mix(g, uBGris[juego * 8 + i], smoothstep(-ancho, ancho, tb - uBPos[juego * 8 + i]));
+    }
+    c = g * uColor / max(max(uColor.r, uColor.g), max(uColor.b, 1e-3));
+    #endif
+  } else if (uMetal > 0.5) {        // metal pintado: casi sin medio tono, brillo blanco dibujado y banda oscura
     float g = uGris;
     vec3 s = vec3(g * 0.30, g * 0.32, g * 0.44), m = vec3(g, g, g * 1.04), h = min(vec3(1.0), vec3(g * 1.6, g * 1.6, g * 1.58));
     c = mix(mix(s, m, smoothstep(0.36, 0.40, l)), h, smoothstep(0.74, 0.78, l));
@@ -78,6 +145,9 @@ void main() {
   } else {                          // toon: sombra de color (más azul), luz cálida
     vec3 s = uColor * uSombra;
     vec3 h = min(uColor * uLuz * vec3(1.03, 1.0, 0.93), vec3(1.0));
+    #ifdef TLA
+    if (MAS.z > 0.5) { s = uColor * 0.62; h = min(uColor * 1.05, vec3(1.0)); }   // cv_parejo: el mismo tono en luz y sombra
+    #endif
     #ifdef GRANO
     c = mix(mix(s, uColor, smoothstep(0.24, 0.33, l)), h, smoothstep(0.61, 0.70, l));     // escalón más suave: pincel, no regla
     #else
@@ -87,28 +157,53 @@ void main() {
   #ifdef GRANO
   if (PAPEL > 0.0) {               // papel: manchas grandes y suaves + grano fino (se apaga de lejos para que no chispee)
     float fino = clamp(1.6 - length(fwidth(vP)) * 1400.0, 0.0, 1.0);
+    #ifdef TLA
+    c *= 1.0 + (ruido(vP * 1400.0) - 0.5) * 0.2 * fino * PAPEL;      // papel limpio: solo grano fino, sin manchas grandes
+    #else
     float manchas = ruido(vP * 18.0) * 0.6 + ruido(vP * 45.0) * 0.4 - 0.5;
     c *= 1.0 + ((manchas - 0.08) * 0.5 + (ruido(vP * 1400.0) - 0.5) * 0.2 * fino) * PAPEL;   // un poco hacia abajo: en lo claro la luz ya topa en blanco
+    #endif
   }
   #endif
   float rasante = 1.0 - max(dot(n, v), 0.0);                       // luz de borde del lado del sol
-  c = mix(c, min(c * 1.25 + vec3(0.08, 0.05, 0.0), vec3(1.0)), smoothstep(0.62, 0.7, rasante) * smoothstep(0.55, 0.65, l) * 0.55);
+  float borde = smoothstep(0.62, 0.7, rasante) * smoothstep(0.55, 0.65, l) * 0.55;
+  #ifdef TLA
+  if (MAS.z > 0.5 || juego >= 0) borde = 0.0;                      // ni el anillo parejo ni el cromo en bandas llevan luz de borde
+  #endif
+  c = mix(c, min(c * 1.25 + vec3(0.08, 0.05, 0.0), vec3(1.0)), borde);
   // atenuado (modo «Conocer»: todo menos la parte elegida): menos saturación y contraste, sin transparencia
   float gris = dot(c, vec3(0.299, 0.587, 0.114));
   c = mix(c, mix(mix(c, vec3(gris), 0.7), vec3(0.42), 0.4), ATENUAR);
   gl_FragColor = vec4(c, uOpacidad);
   #include <colorspace_fragment>
 }`;
+// Tlahcuilo: la tinta tiene su grosor en metros, pero de cerca no pasa de una fracción del alto de la vista (la línea de la
+// hoja aprobada mide 2.6 px de 864): si no, al acercarse la línea engorda hasta tapar la pieza.
+export const TOPE_TINTA = 0.0034;
+const TOPE = /* glsl */ `
+  #ifdef TLA
+  grosor = min(grosor, ${TOPE_TINTA.toFixed(4)} * 2.0 * (projectionMatrix[2][3] < -0.5 ? -mv.z : 1.0) / projectionMatrix[1][1]);
+  #endif`;
 const VS_CONTORNO = /* glsl */ `
 uniform float uGrosor;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  mv.xyz += normalize(normalMatrix * normal) * uGrosor;
+  float grosor = uGrosor;${TOPE}
+  mv.xyz += normalize(normalMatrix * normal) * grosor;
   gl_Position = projectionMatrix * mv;
 }`;
+const VELA = /* glsl */ `
+  #ifdef TLA
+  float trama = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  if (uVela.y > 0.0 ? trama >= uVela.x : trama < uVela.x) discard;
+  #endif`;
 const FS_CONTORNO = /* glsl */ `
 uniform vec3 uColor;
-void main() { gl_FragColor = vec4(uColor, 1.0);
+#ifdef TLA
+uniform vec2 uVela;
+#endif
+void main() {${VELA}
+  gl_FragColor = vec4(uColor, 1.0);
   #include <colorspace_fragment>
 }`;
 // contorno de varias piezas en una llamada: color y grosor por vértice; las piezas más chicas que uMinRadio no se dibujan
@@ -120,12 +215,21 @@ varying vec3 vColor;
 void main() {
   vColor = aColor;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  mv.xyz += normalize(normalMatrix * normal) * aGrosor;
+  float grosor = aGrosor;${TOPE}
+  mv.xyz += normalize(normalMatrix * normal) * grosor;
   gl_Position = aRadio < uMinRadio ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * mv;
 }`;
 const FS_CONTORNO_J = /* glsl */ `
 varying vec3 vColor;
-void main() { gl_FragColor = vec4(vColor, 1.0);
+#ifdef TLA
+uniform vec2 uVela; uniform vec3 uTinta;
+#endif
+void main() {${VELA}
+  #ifdef TLA
+  gl_FragColor = vec4(uTinta, 1.0);      // Tlahcuilo: una sola tinta para todos los contornos (se cambia en vivo)
+  #else
+  gl_FragColor = vec4(vColor, 1.0);
+  #endif
   #include <colorspace_fragment>
 }`;
 
@@ -165,12 +269,34 @@ function oscuro(hex) {
 
 let GRANO = false;
 export function usarGrano(si = true) { GRANO = !!si; }       // antes de crear los materiales (hoy solo el estereoscópico, con ?grano=1)
+
+// Tabla de bandas de cromo (Tlahcuilo): hasta 4 juegos de 8 paradas, compartida por todos los materiales con perfil.
+// El juego de cada pieza viaja en uMas.x (o en el vértice, juntas): así las piezas de cromos distintos caben en una llamada.
+const BANDAS = { uBPos: { value: new Float32Array(32) }, uBGris: { value: new Float32Array(32) }, uBN: { value: new Float32Array(4) } };
+const juegosBandas = [];
+function juegoDeBandas(pos, gris) {
+  if (!Array.isArray(pos) || !Array.isArray(gris) || !pos.length || pos.length !== gris.length) return -1;
+  const clave = JSON.stringify([pos, gris]);
+  let i = juegosBandas.indexOf(clave);
+  if (i < 0) {
+    if (juegosBandas.length >= 4 || pos.length > 8) { console.warn("npr: caben 4 juegos de bandas de hasta 8 paradas; este se pinta como metal de siempre"); return -1; }
+    i = juegosBandas.push(clave) - 1;
+    pos.forEach((p, k) => { BANDAS.uBPos.value[i * 8 + k] = p; BANDAS.uBGris.value[i * 8 + k] = gris[k]; });
+    BANDAS.uBN.value[i] = pos.length;
+  }
+  return i;
+}
+/** Un perfil de Tlahcuilo: cómo pinta un nivel. tinta y vela son uniforms compartidos (los cambia Tlahcuilo en vivo).
+ * @typedef {{ id: string, bandas?: boolean, facetado?: boolean, grano?: boolean, tinta: { value: any }, vela: { value: any } }} Perfil */
+const definesDe = (/** @type {Perfil} */ p) => ({ TLA: 1, ...(p.bandas ? { BANDAS: 1 } : {}), ...(p.facetado ? { FACETADO: 1 } : {}), ...(p.grano ? { GRANO: 1 } : {}) });
 const PAPEL = { FFF4D6: 0.35, FFFAEE: 0.25, "2B2D33": 0.6, "4A4D55": 0.5, "1F2024": 0.5 };   // lo mate; lo demás, 0.2 (como material_toon sin ajuste sería 1: aquí va discreto)
 
-export function materialNPR(m) {
+/** @param {any} m el material del .glb (con sus extras cv_*) · @param {Perfil | null} [perfil] de Tlahcuilo; sin él, como siempre */
+export function materialNPR(m, perfil = null) {
   const x = m.userData || {};
   const tipo = x.cv_tipo || "toon", hex = x.cv_hex || "888888";
-  if (cache.has(m.name)) return cache.get(m.name);
+  const clave = perfil ? perfil.id + "|" + m.name : m.name;
+  if (cache.has(clave)) return cache.get(clave);
   let nuevo;
   if (tipo === "flama" || tipo === "luz") {
     nuevo = new THREE.ShaderMaterial({
@@ -183,6 +309,10 @@ export function materialNPR(m) {
     if (tipo === "led") { materiales.led = nuevo; nuevo.color.copy(LED_OFF); }
   } else {
     const negro = hex === "2B2D33", crema = hex === "FFF4D6";
+    const grano = perfil ? !!perfil.grano : GRANO;
+    // Tlahcuilo: el vidrio y lo translúcido leen cv_opacidad del modelo (antes, 0.32 fijo: la laminilla salía azulada)
+    const opacidad = tipo === "liquido" ? x.cv_opacidad ?? 0.55 : perfil && x.cv_opacidad != null ? x.cv_opacidad : tipo === "vidrio" ? 0.32 : 1;
+    const transl = tipo === "vidrio" || tipo === "liquido" || opacidad < 1;
     nuevo = new THREE.ShaderMaterial({
       vertexShader: VS, fragmentShader: FS,
       uniforms: {
@@ -190,18 +320,27 @@ export function materialNPR(m) {
         uSombra: { value: new THREE.Vector3(...(tipo === "coral" ? [0.78, 0.78, 0.78] : crema ? [0.7, 0.66, 0.74] : negro ? [0.62, 0.64, 0.82] : [0.5, 0.53, 0.72])) },
         uLuz: { value: negro ? 1.45 : crema ? 1.0 : 1.12 }, uMetal: { value: tipo === "metal" ? 1 : 0 }, uGris: { value: x.cv_gris || 0 },
         // liquido: translúcido mientras la página no lo pase a crearLiquido (liquido.js, que lo recorta al nivel)
-        uOpacidad: { value: tipo === "vidrio" ? 0.32 : tipo === "liquido" ? x.cv_opacidad ?? 0.55 : 1 }, uAtenuar,
-        ...(GRANO ? { uPapel: { value: tipo === "toon" ? PAPEL[hex] ?? 0.2 : 0 } } : {}),
+        uOpacidad: { value: opacidad }, uAtenuar,
+        ...(grano ? { uPapel: { value: perfil ? (tipo === "toon" || tipo === "coral" ? x.cv_grano ?? 0 : 0) : tipo === "toon" ? PAPEL[hex] ?? 0.2 : 0 } } : {}),
+        ...(perfil ? { ...BANDAS, uVela: perfil.vela, uMas: { value: new THREE.Vector4(
+          (perfil.bandas && tipo === "metal" ? juegoDeBandas(x.cv_bandas_pos, x.cv_bandas_gris) + 1 : 0) / 8, x.cv_moleteado ? 1 : 0, x.cv_parejo ? 1 : 0, Math.min(1, (x.cv_temblor ?? 0.09) / 0.25)) } } : {}),
       },
-      ...(GRANO ? { defines: { GRANO: 1 } } : {}),
-      transparent: tipo === "vidrio" || tipo === "liquido", depthWrite: tipo !== "vidrio" && tipo !== "liquido", side: THREE.DoubleSide,
+      ...(perfil ? { defines: definesDe(perfil) } : GRANO ? { defines: { GRANO: 1 } } : {}),
+      transparent: transl, depthWrite: !transl, side: THREE.DoubleSide,
     });
+    if (perfil) nuevo.userData.perfil = perfil;
   }
   if (tipo === "liquido") nuevo.userData.renderOrder = -1;
   nuevo.userData.tipo = tipo;
   nuevo.userData.hex = hex;
-  cache.set(m.name, nuevo);
+  if (perfil) nuevo.name = m.name;                    // Tlahcuilo: la pieza reconoce por nombre lo que prende y apaga (muestras)
+  if (x.cv_moleteado) nuevo.userData.moleteado = true;
+  cache.set(clave, nuevo);
   return nuevo;
+}
+/** Suelta los materiales de un perfil (Tlahcuilo, al soltar un nivel con poca memoria). @param {string} id */
+export function soltarPerfil(id) {
+  for (const [k, m] of cache) if (k.startsWith(id + "|")) { m.dispose(); cache.delete(k); if (materiales.led === m) materiales.led = null; }
 }
 
 // casco invertido con el color oscuro de la pieza (solo lo tocable); no participa en el raycast
@@ -214,6 +353,17 @@ export function contorno(malla, grosor, material = null) {
   hull.raycast = () => {};
   if (!material) hull.userData.cvContorno = true;      // kit/calidad.js: en calidad ligera las piezas chicas van sin contorno (los realces no)
   malla.add(hull);
+  return hull;
+}
+// Tlahcuilo: el contorno de todas las piezas va en la misma tinta (perfil.tinta, compartida: cambiarla es un valor)
+/** @param {any} malla · @param {number} grosor en metros · @param {Perfil} perfil */
+export function contornoTinta(malla, grosor, perfil) {
+  const hull = contorno(malla, grosor, new THREE.ShaderMaterial({
+    vertexShader: VS_CONTORNO, fragmentShader: FS_CONTORNO, side: THREE.BackSide, defines: { TLA: 1 },
+    uniforms: { uGrosor: { value: grosor }, uColor: perfil.tinta, uVela: perfil.vela },
+  }));
+  hull.material.userData.perfil = perfil;
+  hull.userData.cvContorno = true;
   return hull;
 }
 
@@ -311,7 +461,9 @@ export function juntar(raiz, { cuerpoDe = () => null, sinJuntar = () => false } 
       geo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
       geo.setAttribute("aGrosor", new THREE.BufferAttribute(gro, 1));
       geo.setAttribute("aRadio", new THREE.BufferAttribute(rad, 1));
-      const j = nueva(cuerpo, geo, new THREE.ShaderMaterial({ vertexShader: VS_CONTORNO_J, fragmentShader: FS_CONTORNO_J, side: THREE.BackSide, uniforms: { uMinRadio: { value: 0 } } }), "cv_junta_contorno");
+      const pc = cascos[0][1].material.userData.perfil;      // Tlahcuilo: la tinta y la vela del nivel
+      const j = nueva(cuerpo, geo, new THREE.ShaderMaterial({ vertexShader: VS_CONTORNO_J, fragmentShader: FS_CONTORNO_J, side: THREE.BackSide,
+        ...(pc ? { defines: { TLA: 1 } } : {}), uniforms: { uMinRadio: { value: 0 }, ...(pc ? { uTinta: pc.tinta, uVela: pc.vela } : {}) } }), "cv_junta_contorno");
       j.userData.cvContornoJunto = true;
       antes += cascos.length; despues += 1;
     }
@@ -319,17 +471,20 @@ export function juntar(raiz, { cuerpoDe = () => null, sinJuntar = () => false } 
     if (G.toon.length > 1) {
       const { geo, tramos, nv } = comun || fundir(cuerpo, G.toon);
       const col = new Float32Array(nv * 3), som = new Uint8Array(nv * 4), par = new Uint8Array(nv * 4), b8 = (x) => Math.max(0, Math.min(255, Math.round(x * 255)));
+      const pf = G.toon[0].material.userData.perfil, mas = pf ? new Uint8Array(nv * 4) : null, grano = pf ? !!pf.grano : GRANO;
       for (const { o, a, n } of tramos) {
         const u = o.material.uniforms, c = u.uColor.value, s = u.uSombra.value;
         const S = [b8(s.x), b8(s.y), b8(s.z), u.uMetal.value > 0.5 ? 255 : 0], Q = [b8(u.uLuz.value / 2), b8(u.uGris.value), b8(u.uPapel?.value ?? 0), 0];
-        for (let i = a; i < a + n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; som.set(S, i * 4); par.set(Q, i * 4); }
+        const M = mas && u.uMas ? [b8(u.uMas.value.x), b8(u.uMas.value.y), b8(u.uMas.value.z), b8(u.uMas.value.w)] : null;
+        for (let i = a; i < a + n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; som.set(S, i * 4); par.set(Q, i * 4); if (M) mas.set(M, i * 4); }
       }
       geo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
       geo.setAttribute("aSombra", new THREE.BufferAttribute(som, 4, true));
       geo.setAttribute("aPar", new THREE.BufferAttribute(par, 4, true));
+      if (mas) geo.setAttribute("aMas", new THREE.BufferAttribute(mas, 4, true));
       nueva(cuerpo, geo, new THREE.ShaderMaterial({
-        vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, defines: { JUNTO: 1, ...(GRANO ? { GRANO: 1 } : {}) },
-        uniforms: { uSol: uSolVista, uOpacidad: { value: 1 }, uAtenuar, uElegida: { value: 0 }, ...(GRANO ? { uPapel: { value: 1 } } : {}) },
+        vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, defines: { JUNTO: 1, ...(pf ? definesDe(pf) : GRANO ? { GRANO: 1 } : {}) },
+        uniforms: { uSol: uSolVista, uOpacidad: { value: 1 }, uAtenuar, uElegida: { value: 0 }, ...(grano ? { uPapel: { value: 1 } } : {}), ...(pf ? { ...BANDAS, uVela: pf.vela } : {}) },
       }), "cv_junta");
       for (const o of G.toon) o.material = materialOculto(o.material);
       antes += G.toon.length; despues += 1;
