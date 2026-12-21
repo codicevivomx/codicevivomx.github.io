@@ -281,7 +281,9 @@ def nodos(*nombres):
 
 
 PUESTA = [o for o in nodos("micro_funda") if o.name.startswith("funda_puesta")]   # la funda puesta solo sale en su cuadro
-TODO = [o for o in nodos("microscopio") if o not in PUESTA]
+# la laminilla guardada en su caja es el estado inicial: solo sale con la funda puesta (en la práctica, la de la platina)
+GUARDADA = [o for o in nodos("micro_caja_laminillas") if o.name.startswith("caja_laminilla_guardada")]
+TODO = [o for o in nodos("microscopio") if o not in PUESTA + GUARDADA]
 MESA = nodos("micro_aceite", "micro_caja_laminillas", "micro_papel_seda", "micro_funda")   # lo que está en la mesa, aparte
 
 _limpio = {}
@@ -385,6 +387,39 @@ def con_aceite_abierto(*a, **k):
     return r
 
 
+def luz_suave():
+    """La lente de arriba del condensador vista por el agujero de la platina: encendida pero del centro hacia afuera (de
+    blanco al azul oscuro de la lente), sin el círculo blanco de orilla dura bajo el cubreobjetos (revisión del 21 dic);
+    apagada, la muestra casi no se veía."""
+    m, nt = npr._nuevo("led_suave")
+    eje = bpy.data.objects.new("eje_condensador", None)
+    sc.collection.objects.link(eje)
+    eje.location = bpy.data.objects["micro_condensador"].matrix_world.translation
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    tc.object = eje
+    xy = nt.nodes.new("ShaderNodeVectorMath")
+    xy.operation = "MULTIPLY"
+    xy.inputs[1].default_value = (1.0, 1.0, 0.0)
+    nt.links.new(tc.outputs["Object"], xy.inputs[0])
+    r = nt.nodes.new("ShaderNodeVectorMath")
+    r.operation = "LENGTH"
+    nt.links.new(xy.outputs[0], r.inputs[0])
+    f = npr._escalon(nt, r.outputs["Value"], 0.0065, 0.004)
+    return npr._salida(m, npr._mix(nt, (*npr.lin("EEF4FF"), 1), (*npr.lin("16263D"), 1), f))
+
+
+def con_luz_suave(*a, **k):
+    nuevo = luz_suave()
+    slots = [s_ for o in nodos("micro_condensador") for s_ in o.material_slots
+             if s_.material and s_.material.name == "led_npr"]
+    for s_ in slots:
+        s_.material = nuevo
+    r = con_muestra(*a, **k)
+    for s_ in slots:
+        s_.material = hechos["led"]
+    return r
+
+
 def con_portafiltros_abierto(hacer, *a, **k):
     pf = bpy.data.objects["micro_portafiltros"]
     pf.rotation_euler.z = 1.6
@@ -428,7 +463,8 @@ CUADROS = {
                              margen=0.25),
     "aceite_abierto": lambda: con_aceite_abierto("aceite_abierto", "Frasco abierto (tapa y gotero afuera)",
                                                  nodos("micro_aceite"), (0.35, -1, 0.3), margen=0.25),
-    "caja": lambda: cuadro("caja", "Caja de laminillas (de aquí sale la de la práctica)", nodos("micro_caja_laminillas"),
+    "caja": lambda: cuadro("caja", "Caja de laminillas (de aquí sale la de la práctica)",
+                           [o for o in nodos("micro_caja_laminillas") if o not in GUARDADA],
                            (0.5, -0.8, 0.8), margen=0.15, ocultar=menos("micro_caja_laminillas")),
     "papel": lambda: cuadro("papel", "Papel seda para lentes", nodos("micro_papel_seda"), (0.2, -0.6, 1), margen=0.15),
     "etiqueta": lambda: con_muestra("cebolla", "etiqueta", "Etiqueta a lápiz en el esmerilado", ESMERILADO,
@@ -437,8 +473,9 @@ CUADROS = {
                                 ocultar=ARRIBA),
     "vernier_y": lambda: cuadro("vernier_y", "Vernier Y (en el carro)", VERNIER[1], (-0.25, -0.2, 1), margen=1.4,
                                 ocultar=ARRIBA),
-    "funda": lambda: cuadro("funda", "Con la funda puesta (así empieza la práctica)", TODO + PUESTA, (1, -1, 0.5),
-                            ocultar=[o for o in nodos("micro_funda") if o not in PUESTA]),
+    "funda": lambda: cuadro("funda", "Funda puesta (así empieza; laminilla en su caja)",
+                            TODO + PUESTA + GUARDADA, (1, -1, 0.5),
+                            ocultar=[o for o in nodos("micro_funda") if o not in PUESTA] + nodos("micro_laminilla")),
     "funda_doblada": lambda: cuadro("funda_doblada", "Funda quitada y doblada en la mesa",
                                      [o for o in nodos("micro_funda") if o not in PUESTA], (0.4, -0.8, 0.9), margen=0.4,
                                      ocultar=menos("micro_funda")),
@@ -449,9 +486,9 @@ CUADROS = {
     "iris": lambda: con_portafiltros_abierto(con_iris, 0.55, "iris", "Iris y portafiltros abierto (desde abajo)",
                                              nodos("micro_condensador"), (0.15, -0.25, -1), margen=0.25,
                                              ocultar=menos("micro_condensador")),
-    "laminilla": lambda: con_muestra("cebolla", "laminilla", "Laminilla · cebolla con lugol", nodos("micro_laminilla"),
+    "laminilla": lambda: con_luz_suave("cebolla", "laminilla", "Laminilla · cebolla con lugol", nodos("micro_laminilla"),
                                      (0.3, -0.6, 1), **LAMINILLA),
-    "laminilla_azul": lambda: con_muestra("mejilla", "laminilla_azul", "Laminilla · frotis de mejilla con azul de metileno",
+    "laminilla_azul": lambda: con_luz_suave("mejilla", "laminilla_azul", "Laminilla · frotis de mejilla con azul de metileno",
                                           nodos("micro_laminilla"), (-0.3, -0.6, 1), **LAMINILLA),
 }
 SOLO = ARGS[2].split(",") if len(ARGS) > 2 else list(CUADROS)
