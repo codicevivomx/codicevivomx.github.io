@@ -1210,3 +1210,14 @@ escalas pegadas a su superficie se hundían al cuantizar. Con ese commit:
   dentro de `micro_funda`): bajan 3.5 mm a la mesa (z −3.5 mm, donde se apoyan las patas de la base); estaban en el
   aire. Si Maitl guarda su posición, tómala del `.glb`.
 - Toda pintura `grabado*` queda al menos a 1.8 pasos de cuantización de su superficie (0.24 mm en ligera y alta).
+
+## 22 dic · Para C y Gato · Maitl etapa 2 (controles) en `motores/maitl-2`
+
+- El microscopio ya mueve siete controles con `kit/maitl-controles.js`. `crearGiro` sigue igual: balanza, mechero y
+  separación no cambian. La guía para migrarlas está en `carriles/C.md`.
+- **Gato:** hoja de tacto de 5 minutos en `docs/maitl-controles-hoja.md`. Hasta que la firmes, la fricción y las
+  muescas quedan «de prueba».
+- **C:** si una pieza tuya frena el valor por su cuenta (como el carro, que no deja salir la muestra), pásale ese límite
+  a Maitl con `limites()`; si no, el control nunca llega a su tope y no avisa. Así estaba el carro del microscopio.
+- Prueba nueva: `probar-maitl-intencion.mjs` (Chrome, por el semáforo). Cada control declarado debe llegar a sus dos
+  topes solo con el dedo.

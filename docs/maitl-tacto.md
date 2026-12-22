@@ -254,7 +254,16 @@ números, corre en node) y la pieza los declara en `tacto.json`.
 - **Cambios que se sienten**: el revólver hace clic por cada objetivo mientras se arrastra (antes solo al soltar); el
   carro, el diafragma y la intensidad vibran al llegar a su tope (antes no); forzar el macrométrico cuenta un error por
   llegada al tope (antes, uno cada 2.5 s mientras se seguía empujando); la vibración de tope pasa de 10 a 18 ms.
-- **Mono con intención** (`probar-maitl-intencion.mjs`): solo controles en esta etapa.
+- **El tope del carro es la orilla de la muestra** (22 dic). La página no deja salir la muestra del campo; ese límite
+  se le pasa a Maitl (`topeCarro` en `demo.js`), así que el carro avisa y vibra ahí. Antes de eso el carro nunca llegaba
+  al tope declarado y no avisaba nada: lo encontró el mono con intención.
+- **Mono con intención** (`probar-maitl-intencion.mjs`): solo controles en esta etapa. Corrió en Chrome el 22 dic: los
+  siete controles llegan a sus dos topes solo con el dedo, un aviso por llegada, un clic por muesca. Las perillas
+  coaxiales (macro y micro, las dos del carro) se toman buscando alrededor del centro de su zona.
+- **Pruebas en Chrome (22 dic)**: suite del microscopio en ligera, 321 ok y 0 fallas; `probar-maitl` y
+  `probar-maitl-gestos` TODO BIEN. El mono al azar del microscopio marcó un cuadro de 3.6 s dentro del ocular (evento
+  2390): es la «trabada» que ya se conocía (docs/tlahcuilo.md §11), no de los controles. Alta y deluxe no se corrieron
+  en esta rama.
 - No se hizo: unir los controles fijos del núcleo (`fijos`, el «alejado») con los declarados; `?tacto=1` no dibuja
   los controles.
 

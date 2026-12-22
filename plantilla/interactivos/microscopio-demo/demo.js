@@ -153,7 +153,21 @@ const TACTO = leerTacto(datosTacto);
 // La pinza y la laminilla siguen aquí: entran a Maitl con los agarres (etapa 4).
 const CEDE = 2 * Math.PI / 180;                        // lo que se dobla un control contra su tope duro
 const VALOR_DE = { macro: () => E.macroCrudo, micro: () => E.micro, revolver: () => E.rev, carroX: () => E.carroX, carroY: () => E.carroY, diafragma: () => E.diafragma, intensidad: () => E.intensidad };
-const TOPES_DE = { macro: () => [PLATINA_MIN, OBJ[objActual()].max - E.micro], micro: () => [-MICRO, Math.min(MICRO, OBJ[objActual()].max - E.platina)] };   // los que dependen del objetivo
+// El carro no deja salir la muestra del campo (limitarCarro: una elipse en el marco de la muestra). Su tope de verdad es
+// ese, no el recorrido de la platina: aquí se calcula para un eje con el otro quieto, y Maitl avisa y vibra ahí.
+function topeCarro(eje) {
+  const d = TACTO.controles[eje], m = muestra(E.muestra), cg = Math.cos(m.giro), sg = Math.sin(m.giro);
+  const L = m.limite || { rx: TEJIDO.rx * 0.7, ry: TEJIDO.ry * 0.7 };
+  const enX = eje === "carroX", otro = -(enX ? E.carroY : E.carroX) * 1e6;        // µm, como en limitarCarro
+  const a0 = enX ? cg : sg, a1 = enX ? -sg : cg, b0 = enX ? otro * sg : otro * cg, b1 = enX ? otro * cg : -otro * sg;
+  const A = (a0 / L.rx) ** 2 + (a1 / L.ry) ** 2, B = 2 * (a0 * b0 / L.rx ** 2 + a1 * b1 / L.ry ** 2), C = (b0 / L.rx) ** 2 + (b1 / L.ry) ** 2 - 1;
+  const disc = B * B - 4 * A * C;
+  if (!(A > 0) || !(disc > 0)) return null;                                       // el otro eje ya está en la orilla: se queda con lo que tenía
+  const r = Math.sqrt(disc), w1 = (-B - r) / (2 * A), w2 = (-B + r) / (2 * A);
+  return [Math.max(d.min, -Math.max(w1, w2) * 1e-6), Math.min(d.max, -Math.min(w1, w2) * 1e-6)];
+}
+const TOPES_DE = { macro: () => [PLATINA_MIN, OBJ[objActual()].max - E.micro], micro: () => [-MICRO, Math.min(MICRO, OBJ[objActual()].max - E.platina)],   // los que dependen del objetivo
+  carroX: () => topeCarro("carroX"), carroY: () => topeCarro("carroY") };                                                                             // y los de la muestra
 const AVANCE_DE = { macro: (dx, dy) => -dy * 0.00004,      // 100 px ≈ 4 mm; con 4× y 10× «agarra» el foco al pasar cerca
   micro: (dx, dy) => -dy * 0.000002,                       // fino: 100 px ≈ 0.2 mm (una vuelta)
   revolver: (dx) => dx / 110, carroX: (dx) => dx * 0.0001, carroY: (dx) => dx * 0.0001, diafragma: (dx) => dx / 160, intensidad: (dx, dy) => -dy / 160 };

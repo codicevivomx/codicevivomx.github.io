@@ -36,7 +36,11 @@ try {
   // un arrastre del dedo desde el control, `px` pixeles en la dirección que sube (o baja) su valor
   async function jalar(id, sentido, px = 120, pasos = 10) {
     const p = await j(`__demo.pantallaControl(${JSON.stringify(id)})`); if (!p) return "sin zona de toque";
-    const en = await A.evalua(`__demo.controlEn(${p.x}, ${p.y})`); if (en !== id) return `bajo el dedo está «${en}»`;
+    // el centro de la zona puede quedar tapado por la perilla de enfrente (macro y micro, y las dos del carro, son
+    // coaxiales): se busca alrededor el punto más cercano donde el dedo sí toma este control
+    const q = await j(`(() => { for (let r = 0; r <= 48; r += 6) for (let k = 0; k < (r ? 12 : 1); k++) { const x = ${p.x} + r * Math.cos(k * Math.PI / 6), y = ${p.y} + r * Math.sin(k * Math.PI / 6); if (__demo.controlEn(x, y) === ${JSON.stringify(id)}) return { x, y }; } return { en: __demo.controlEn(${p.x}, ${p.y}) }; })()`);
+    if (q.en !== undefined) return `bajo el dedo está «${q.en}» y a 48 px a la redonda no se alcanza`;
+    p.x = q.x; p.y = q.y;
     if (p.x < 8 || p.x > 352 || p.y < 8 || p.y > 632) return `queda fuera de la pantalla (${Math.round(p.x)}, ${Math.round(p.y)})`;
     const [ux, uy] = P.sube[id]; await A.arrastrar(p.x, p.y, ux * px * sentido, uy * px * sentido, pasos, 20); await A.w(120); return "";
   }
