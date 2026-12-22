@@ -116,3 +116,50 @@ E revisó `1b1fe567` leyendo, sin correr. Ocho hallazgos; no halló errores en l
 3. **No apliqué los hallazgos 1–4 y 6–7 de E**: cambian comportamiento o calibración y nadie los ha decidido. Solo el 5,
    que es una frase del documento.
 4. **La revisión de Amatl se hizo sobre el commit `708a0f40`**, no sobre la carpeta de E, que seguía cambiando.
+
+## Encargo del 22 dic 2026 (rama `motores/ollin-3`, desde `main` d41f0b32)
+
+### 1. Hallazgo 1 de E: corregido
+
+`en_cero_g` pasa de 0.03 a **0.055 g** (`calibracion.json`): la media raya que pide `balanza.json` (0.05 g) más 0.005 g
+de holgura para el redondeo. `probar-ollin-fuerzas.mjs` gana una revisión que lee las muestras de `balanza.json` y
+comprueba que cada una, y los peores casos a media raya (0.05, 3.95, 10.35, 99.95 y 609.95 g), da «en cero» en su décima
+más cercana y no a 0.2 g. Con el valor anterior esa revisión falla (comprobado). Rehace los armados de mechero,
+separación y termómetro (solo datos). Diseño: `ollin-fuerzas.md` §5 y decisión 9.
+
+### Los demás hallazgos de E: propuesta con ventaja y costo (sin aplicar)
+
+| # | Propuesta | Ventaja | Costo | Recomiendo |
+|---|---|---|---|---|
+| 2 | Si la platina está más arriba de lo que admite el objetivo nuevo, el revólver **no entra**: se queda el objetivo anterior y sale un evento (`no_entra`) | Es lo que pasa en uno real; el tornillo de la pieza nunca queda desfasado de `platina_um`; el alumno aprende a bajar la platina antes de girar | Cambia lo que hace `M.optico` (óptica 1.1.0, evento nuevo: la API crece, no se rompe); ~20 líneas y 2 casos de la suite; la página de prueba muestra el aviso | **Sí, antes de conectar el microscopio** |
+| 3 | No tocar el freno hoy. Al medir MEC1 y MEC2, medir también con carga alta y entonces poner un tope de tiempo en la suite | No se inventa un número: un tope puesto hoy sería un dato sin fuente | Cero ahora. El alumno espera hasta ≈ 8 s con 610 g mientras no se calibre (cuenta de E, sin medir) | **Esperar a la medición.** Si se quiere algo ya: avisar «el brazo todavía se mueve» en la pieza, sin tocar el motor |
+| 4 | Pasar la sección `mecanica` a `kit/ollin/datos/calibracion-mecanica.json`; quien use mecánica la suma al crear la mesa | Mechero, separación y termómetro dejan de cargar datos que no usan y sus armados ya no cambian cuando cambia la mecánica (hoy cambiaron otra vez) | ~10 líneas en las 2 páginas y 2 suites de D, y rehacer 3 armados una última vez. El archivo es de A: necesita su visto bueno | **Sí**, junto con el siguiente cambio de calibración |
+| 6 | El aceite solo cuenta si la gota toca el objetivo (distancia libre < `gota_um`) | Lejos del foco el 100× ya no presume apertura 1.25 | 3 líneas y 1 caso de suite; cambia números que casi no se ven (fuera de foco). Óptica 1.0.1 | **Sí**, barato |
+| 7 | El error de declarar dos veces dice «se declara completo en la primera llamada» y compara los datos por valor | La pieza que arme su ficha en dos partes entiende qué hizo mal | ~6 líneas en cada módulo y 2 casos de suite | **Sí**, junto con el 2 |
+| 8 | Nada | — | Si un cel lento lo resiente, una sola vista por paso (~10 líneas) | **No hacer** hasta medirlo |
+
+### 3. Plan de conexión (sin conectar nada)
+
+[ollin-plan-balanza-microscopio.md](../ollin-plan-balanza-microscopio.md): qué hace hoy cada pieza, decisiones que
+necesitan visto bueno (B1–B5 y M1–M7), pasos y riesgos. Enlazado desde `ollin-piezas.md`.
+
+### 2. Suites de mechero y separación: solo diagnóstico, sin cambios
+
+Las fallas son de tiempo real (esperas fijas y gestos con reloj) y aparecen tarde en corridas largas con un solo Chrome;
+en corridas cortas con Chrome nuevo no salen. Es hipótesis: no está comprobada. Plan pendiente de visto bueno porque
+toca suites de C y `suites-cambiadas.mjs` de A.
+
+### Revisiones corridas en `motores/ollin-3` (22 dic 2026)
+
+- Sin Chrome: `probar-ollin`, `probar-ollin-fuerzas`, `probar-ollin-optica`, `probar-referencias-calor`: TODO BIEN;
+  `armar:revisar`, `tipos`, `lint` y `revisar:duenos`: sin fallas.
+- Por turno: `probar-ollin-paginas-d` y `probar-ollin-pagina`: TODO BIEN (0.6 min).
+- **Sin correr tras el armado nuevo:** termómetro, mechero y separación (el cambio en sus armados es solo el dato
+  `en_cero_g`, que ninguna de las tres lee).
+
+### Decisiones que tomé
+
+- Holgura de 0.055 g y no 0.05 g: con 0.05 exacto el redondeo de coma flotante deja fuera casos a media raya.
+- El plan va en archivo aparte y no dentro de `ollin-piezas.md`, que ya es largo.
+- No apliqué ningún otro hallazgo de E: se pidió solo proponerlos.
+- No toqué las suites de C sin visto bueno.

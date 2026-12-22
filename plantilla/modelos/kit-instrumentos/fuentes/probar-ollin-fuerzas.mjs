@@ -115,6 +115,18 @@ console.log("3. Balanza de tres brazos (calibración de prueba: 0.65°/g, tope �
   M.balanza("b", { carga_g: 10, cero_g: 0.5, pesas_g: 10.5 }); M.darPasos(400);
   ok(M.ver("b").en_cero && M.estado().b_en_cero === true, "con el cero corrido +0.5 g, 10 g «pesan» 10.5 g: por eso se ajusta antes");
   ok(cerca(M.estado().b_desequilibrio_g, 0, 1e-12) && M.estado().b_tope === 0 && typeof M.estado().b_angulo === "number", "M.estado(): b_angulo, b_desequilibrio_g, b_tope, b_en_cero");
+  // hallazgo 1 de E (22 dic): la pieza mueve la pesa de 10 g en pasos de 0.1 g, así que la mejor posición puede quedar a 0.05 g
+  // (media raya, lo que pide balanza.json). Toda muestra de la ficha debe dar «en cero» en su décima más cercana, y no a 0.2 g.
+  const ficha = JSON.parse(readFileSync(new URL("../../../interactivos/balanza/balanza.json", import.meta.url), "utf8"));
+  const masas = []; JSON.stringify(ficha, (k, v) => { if (k === "masa_g" && typeof v === "number" && v <= 610) masas.push(v); return v; });
+  const malas = [];
+  for (const m of [...masas, 0.05, 3.95, 10.35, 99.95, 609.95]) {                       // y los peores casos: justo a media raya
+    const d = Math.round(m * 10) / 10, otro = d > m ? d - 0.1 : d + 0.1;               // la décima más cercana y la del otro lado
+    M.balanza("b", { carga_g: m, cero_g: 0, pesas_g: d }); M.darPasos(600); if (!M.ver("b").en_cero) malas.push(`${m} g con ${d.toFixed(1)}`);
+    if (Math.abs(m - otro) <= 0.05 + 1e-9) { M.balanza("b", { pesas_g: otro }); M.darPasos(600); if (!M.ver("b").en_cero) malas.push(`${m} g con ${otro.toFixed(1)}`); }
+    M.balanza("b", { pesas_g: d + 0.2 }); M.darPasos(600); if (M.ver("b").en_cero) malas.push(`${m} g con ${(d + 0.2).toFixed(1)} (no debía)`);
+  }
+  ok(masas.length >= 8 && !malas.length, `con pasos de 0.1 g las ${masas.length} muestras de balanza.json y los casos a media raya llegan a «en cero»; a 0.2 g no`, malas.join(" · "));
 
   // periodo sin freno, T = 2π √(I/κ) (OpenStax 15.22). κ = g r ÷ sensibilidad = 9.80665 × 0.05 ÷ 11.34464 rad/kg = 0.0432215 N·m/rad
   //   vacía: I = 7.0e-4 → T = 2π √(0.0161957) = 0.7996 s;  con 610 g: I = 7.0e-4 + 0.610 × 0.05² = 2.225e-3 → T = 1.4256 s

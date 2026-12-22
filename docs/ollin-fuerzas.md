@@ -88,7 +88,7 @@ La mano pone el émbolo chico (cuánta agua le queda, `chica_mL`); el motor resu
 | Balanza: sensibilidad y tope | 0.65°/g · ±1.3° | sugeridos por C en `balanza.json`; **calibrar** (motor.md §10, MEC2) |
 | Balanza: brazo del platillo | 0.05 m | supuesto; la ficha de OHAUS no lo da. **verificar** |
 | Balanza: inercia y freno | 7.0 × 10⁻⁴ kg·m² · 2.75 × 10⁻³ N·m·s | de prueba: periodo vacío de 0.8 s y 0.25 del freno crítico («2 o 3 oscilaciones cortas, ≈ 2 s», `balanza.json`). **calibrar** |
-| Balanza: quieto y en cero | 0.02 g · 0.03 g | de prueba |
+| Balanza: quieto y en cero | 0.02 g · 0.055 g | de prueba. «En cero» es la media raya de `balanza.json` (0.05 g) más 0.005 g de holgura para el redondeo (22 dic 2026) |
 | Dinamómetro: resorte | 50 N/m (20 mm por newton) | estimado de C en `dinamometro.json`; la ficha de Eisco (abierta el 21 dic) da capacidad y división, no medidas. **verificar** |
 | Dinamómetro: masa móvil y freno | 10 g · 0.6 kg/s | de prueba (se detiene en ≈ 1 s con el cilindro). **calibrar** (MEC1) |
 | Dinamómetro: topes | −4 mm y 108 mm | los del modelo de C |
@@ -142,7 +142,7 @@ Los números esperados se calcularon a mano o con la fórmula de libro, no con e
 
 - Moneda de $10 (10.329 g) sin pesas: 6.71° → tope de arriba (**1.3°**).
 - Pesas en 10.3 g: desequilibrio 0.029 g → 0.029 × 0.65 = **0.01885°**; torque = 9.80665 × 0.05 × 0.029 × 10⁻³ =
-  **0.01422 mN·m**. Está a menos de 0.03 g: en cero, se lee 10.3 g.
+  **0.01422 mN·m**. Está a menos de media raya (0.05 g): en cero, se lee 10.3 g.
 - Pesas en 10.2 g: 0.129 × 0.65 = **0.08385°**: quieto, fuera de la raya.
 - Vacía con el cero corrido 0.5 g: 0.5 × 0.65 = **0.325°**.
 - κ = g r ÷ sensibilidad = 9.80665 × 0.05 ÷ (0.65 × π/180 × 1000) = 0.0432215 N·m/rad.
@@ -190,5 +190,5 @@ pesas ya entran en gramos de carga, sin su distancia.
 7. **Caída libre, peso y masa, Arquímedes y Verlet** (lo demás de motor.md §8.2 y §8.3) no son de este encargo.
 8. **Los mecanismos se declaran como depósitos** (igual que la flama del térmico): así el térmico no les pide material
    cuando comparten mesa.
-9. **«En cero» tiene su propia tolerancia** (`en_cero_g`, 0.03 g), aparte de «quieto» (0.02 g), para que la moneda de
+9. **«En cero» tiene su propia tolerancia** (`en_cero_g`), aparte de «quieto» (0.02 g). **Corrección del 22 dic 2026 (hallazgo 1 de E):** valía 0.03 g y la pieza mueve la pesa de 10 g en pasos de 0.1 g, así que la mejor posición puede quedar a 0.05 g y había masas que nunca daban «en cero». Ahora vale 0.055 g: la media raya que pide `balanza.json` más 0.005 g de holgura. La suite prueba todas las muestras de la ficha con pasos de 0.1 g. Sigue sirviendo para que la moneda de
    $10 se lea 10.3 g como dice `balanza.json`.
