@@ -350,7 +350,9 @@ function crearPintor() {
     leer: (datos) => new Promise((ok, mal) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
     ocupado: () => dedosAbajo > 0 || !!gesto || !!viaje,
     // el grosor de la tinta lo dice la parte; la laminilla va sin contorno
-    grosor: (o) => { const n = parteDe(o); return !n || n === "micro_laminilla" ? 0 : GROSOR[n] || 0.0008; },
+    // lo guardado de la mesa (funda, caja de laminillas, papel seda) no tiene ficha, pero sí contorno, como en Blender
+    grosor: (o) => { const n = parteDe(o); if (n === "micro_laminilla") return 0; if (n) return GROSOR[n] || 0.0008;
+      for (let q = o; q; q = q.parent) if (GUARDADOS.includes(q.name)) return 0.0008; return 0; },
     calca: (o) => parteDe(o) === "micro_laminilla",                 // deluxe: la laminilla y sus muestras tampoco reciben tinta de pantalla
     // el cuerpo de una malla es su parte más cercana (todo lo que se mueve o tiene ficha está en «partes»)
     cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },

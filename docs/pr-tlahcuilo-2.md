@@ -1,7 +1,7 @@
 # PR de A · `motores/tlahcuilo-2` → `main` (Tlahcuilo etapa 2)
 
 Para Gato y el coordinador. **El PR no está abierto**: se abre cuando el coordinador lo apruebe. Título:
-«A · tlahcuilo etapa 2 · 23 dic 2026». La rama ya trae main hasta `5810644`. Estado, pruebas, pendientes y propuesta
+«A · tlahcuilo etapa 2 · 23 dic 2026». La rama ya trae main hasta `d41f0b3`. Estado, pruebas, pendientes y propuesta
 de carga: `docs/tlahcuilo.md` §12.
 
 ## Qué trae
@@ -20,7 +20,9 @@ de carga: `docs/tlahcuilo.md` §12.
 | `81739d3` | Documentos (borrador) |
 | `dd7d704` | Se trae main |
 | `0c7eb9a` | Arreglos de revisar la hoja nueva: alta sin facetado, «calcas» en deluxe, la hoja no dibuja el cono donde no va; `probar-camara` y el mono al día; hoja rehecha |
-| el último | Un nivel recién compilado ya no se queda a la vista (`conSolo`); documentos |
+| `65372de` | Un nivel recién compilado ya no se queda a la vista (`conSolo`); documentos |
+| `5c378d9` | Se trae main (microscopio, mechero, separación, balanza y Ollin 2) |
+| el último | Segunda revisión: las bandas del cromo ya no hacen anillos sobre «4×» y «0.10», la funda doblada y lo guardado de la mesa llevan contorno, la prueba del tubo ya no falla a ratos; hoja rehecha |
 
 ## Cómo probarlo
 
@@ -49,8 +51,9 @@ de carga: `docs/tlahcuilo.md` §12.
   `docs/tlahcuilo.md` §12 y se decide con el coordinador.
 - **Tres archivos son de C y vienen de su rama sin fusionar**: `microscopio-demo/encontrada.js`,
   `probar-encontrada.mjs` y `revisar-niveles.mjs`. Si `piezas/microscopio-moleteado` entra después, gana su versión.
-- **Cromo (punto 1b)**: con los paquetes a 14 y 8 bits los cuerpos de los objetivos salen en bandas limpias. El
-  revólver visto de tres cuartos todavía hace anillos tipo diana.
+- **Cromo**: los anillos tipo diana eran un error del sombreado (tomaba mal el «arriba» con la cámara inclinada). Ya
+  corregido: el revólver y los objetivos salen con las bandas de la hoja de Blender (cuadros 03, 04 y 07 a 10).
+- **Funda doblada**: lleva contorno completo en deluxe y alta; en ligera, solo en las orillas de abajo.
 - **Cambios que no estaban en el plan**: en automático, tres cuadros seguidos de más de 250 ms en deluxe bajan a
   alta; alta ya no pinta por cara; en deluxe los grabados planos y la laminilla no reciben tinta de pantalla
   («calcas»). Las calcas suman algunas llamadas de dibujo en deluxe: no se midió cuántas.

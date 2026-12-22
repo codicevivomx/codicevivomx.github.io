@@ -126,8 +126,12 @@ void main() {
     #ifdef BANDAS
     // cromo ilustrado: escalones duros según la altura del reflejo en el mundo (t = 0 mira al piso, 1 al cielo), en el
     // gris de cada parada y teñidos con el color de la pieza. Las bandas siguen solas el torneado. Sin punto de sol.
-    vec3 arriba = vec3(viewMatrix[0].y, viewMatrix[1].y, viewMatrix[2].y);
-    float tb = dot(reflect(-v, n), arriba) * 0.5 + 0.5, ancho = max(fwidth(tb) * 0.7, 1e-4);
+    // «arriba» del mundo visto desde la cámara: la COLUMNA de la matriz de vista. Antes se tomaba la fila, que solo
+    // coincide con la cámara horizontal: con la cámara inclinada las bandas se volvían anillos tipo diana que tapaban
+    // los grabados («4×», «0.10»). Con cámara ortográfica (la hoja) la vista es el eje de la cámara, como en Blender.
+    vec3 arriba = normalize(viewMatrix[1].xyz);
+    vec3 vb = isOrthographic ? vec3(0.0, 0.0, 1.0) : v;
+    float tb = dot(reflect(-vb, n), arriba) * 0.5 + 0.5, ancho = max(fwidth(tb) * 0.7, 1e-4);
     float g = uBGris[juego * 8];
     for (int i = 1; i < 8; i++) {
       if (float(i) < uBN[juego]) g = mix(g, uBGris[juego * 8 + i], smoothstep(-ancho, ancho, tb - uBPos[juego * 8 + i]));
@@ -319,6 +323,9 @@ export function materialNPR(m, perfil = null) {
     // Tlahcuilo: el vidrio y lo translúcido leen cv_opacidad del modelo (antes, 0.32 fijo: la laminilla salía azulada)
     const opacidad = tipo === "liquido" ? x.cv_opacidad ?? 0.55 : perfil && x.cv_opacidad != null ? x.cv_opacidad : tipo === "vidrio" ? 0.32 : 1;
     const transl = tipo === "vidrio" || tipo === "liquido" || opacidad < 1;
+    // Tlahcuilo: lo pintado casi opaco (la funda doblada, cv_opacidad 0.85) es un «velo»: se mezcla con lo de atrás pero
+    // escribe profundidad, para llevar contorno (casco o tinta de pantalla). Lo muy translúcido (frotis) sigue sin tinta.
+    const velo = !!perfil && (tipo === "toon" || tipo === "coral") && opacidad < 1 && opacidad >= 0.6;
     nuevo = new THREE.ShaderMaterial({
       vertexShader: VS, fragmentShader: FS,
       uniforms: {
@@ -332,9 +339,10 @@ export function materialNPR(m, perfil = null) {
           (perfil.bandas && tipo === "metal" ? juegoDeBandas(x.cv_bandas_pos, x.cv_bandas_gris) + 1 : 0) / 8, x.cv_moleteado ? 1 : 0, x.cv_parejo ? 1 : 0, Math.min(1, (x.cv_temblor ?? 0.09) / 0.25)) } } : {}),
       },
       ...(perfil ? { defines: definesDe(perfil) } : GRANO ? { defines: { GRANO: 1 } } : {}),
-      transparent: transl, depthWrite: !transl, side: THREE.DoubleSide,
+      transparent: transl, depthWrite: !transl || velo, side: THREE.DoubleSide,
     });
     if (perfil) nuevo.userData.perfil = perfil;
+    if (velo) nuevo.userData.velo = true;
   }
   if (tipo === "liquido") nuevo.userData.renderOrder = -1;
   nuevo.userData.tipo = tipo;

@@ -335,6 +335,14 @@ comprobarlo de otra forma.
 
 | Mono con tarjeta de video: «a la vista alta+deluxe con el nivel en alta» | `conSolo` (deja un solo nivel visible mientras se junta o se compila) apuntaba dos veces el nivel que se compila, porque ya estaba en `vestidos`, y al restaurar lo dejaba a la vista. Solo pasa donde el navegador compila en paralelo (con tarjeta): el nivel recién preparado se veía encimado antes de su transición, y si al final no entraba se quedaba así | `conSolo` recorre cada nivel una sola vez. Lo detecta el mono con `GPU=1` (pide un solo nivel a la vista) |
 
+**Arreglos de la segunda revisión del coordinador (22 dic, tarde)**
+
+| Qué se vio | Causa | Arreglo |
+|---|---|---|
+| Los anillos del cromo tapan «4×» y «0.10»; el revólver de tres cuartos hace dianas | El sombreado tomaba la fila de la matriz de vista en vez de la columna para saber dónde queda «arriba». Coincide con la cámara horizontal (por eso el 4× de cerca salía bien) y se tuerce al inclinarla. Además, con cámara ortográfica la vista se calculaba pixel por pixel | `kit/npr.js`: «arriba» es la columna de la matriz de vista; con cámara ortográfica la vista es el eje de la cámara, como en Blender |
+| La funda doblada sale como mancha sin contorno | Su material es pintado con `cv_opacidad` 0.85: se trataba como vidrio (sin profundidad y sin tinta). Además la página no daba contorno a lo que no tiene ficha | «Velo»: lo pintado con opacidad de 0.6 a 1 se mezcla con el fondo pero escribe profundidad y lleva contorno (casco en ligera y alta, tinta de pantalla en deluxe). La página da contorno a lo guardado de la mesa (funda, caja de laminillas, papel seda) |
+| «Conocer: tocar el tubo» fallaba a ratos | La prueba tocaba el primer punto del tubo que encontraba, pegado al ocular | La prueba toca el punto más céntrico del tubo |
+
 Cómo se revisó la hoja: en la ronda 1, los 104 recortes (26 cuadros × 4 columnas) a tamaño completo, por cuatro
 revisores que no hicieron el trabajo. En la ronda 2, solo los 9 recortes que cambiaron con los arreglos (alta 05 y 08;
 deluxe 01, 10, 11, 12, 17, 21 y 26): los arreglos se ven y no se rompió nada más. No hubo ronda 3, y la hoja no se
@@ -348,6 +356,8 @@ rehízo después del arreglo de `conSolo` (no cambia un cuadro fijo).
   vidrio) y un anillo en el hueco de la platina bajo la laminilla; carga de tinta el moleteado (casi negro en el revólver
   y las perillas, y el diseño lo pide sin tinta propia); deja contornos dobles en base, brazo y tubo, y puntos sueltos en
   los anillos del 40× y el 100×. La funda no recibe tinta.
+- La funda doblada: en ligera el contorno sale solo en las orillas de abajo (es una hoja delgada y abierta, y el casco
+  no la rodea); en los tres niveles le faltan las manchas suaves de los pliegues que pinta Blender.
 - El cono de luz se ve encima de la columna crema en las vistas de lado (cuadros 02 y 05).
 - En los tres niveles (pintor o modelo, no es de esta etapa): falta la escala principal del vernier Y (cuadro 18) y la
   escala de la cara de la perilla del carro (06, 22); el vidrio de la laminilla y del cubreobjetos sale gris opaco; el

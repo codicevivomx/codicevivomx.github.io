@@ -177,10 +177,15 @@ export function crearTlahcuilo(op) {
     const nodoDe = (o) => { for (let p = o; p; p = p.parent) if (p.name && nodos[p.name] === p) return p.name; return ""; };
     for (const o of V.mallas) {
       o.material = materialNPR(o.material, V.perfil);
-      const tipo = o.material.userData.tipo, opaco = o.material.isShaderMaterial && !o.material.transparent;
+      const tipo = o.material.userData.tipo, velo = !!o.material.userData.velo, opaco = o.material.isShaderMaterial && (!o.material.transparent || velo);
       // la tinta: silueta de lo pintado. El moleteado y los grabados van sin tinta (si no, se vuelven una mancha)
       const g = (tipo === "toon" || tipo === "metal" || tipo === "coral") && opaco && !o.material.userData.moleteado ? (op.grosor ? op.grosor(o, nodoDe(o)) : 0.0008) : 0;
-      if (g > 0 && !V.perfil.tintaPantalla) contornoTinta(o, g, V.perfil);       // en deluxe la tinta va en pantalla, sin casco
+      if (g > 0 && !V.perfil.tintaPantalla) {                                     // en deluxe la tinta va en pantalla, sin casco
+        // un velo es una hoja delgada y abierta: con el grosor de siempre su casco sale a pedazos en ligera
+        const casco = contornoTinta(o, velo ? g * 2 : g, V.perfil);
+        // el casco de un velo se dibuja después de él (si no, su negro se trasluce por toda la pieza)
+        if (velo && casco) { casco.material.transparent = true; casco.renderOrder = (o.renderOrder || 0) + 1; }
+      }
       // deluxe: la tinta sale de la profundidad. Lo que va sin tinta por diseño (grabados planos y lo que la pieza diga con
       // «calca», como la laminilla y sus muestras) se pinta como calca: no escribe profundidad (ver terminar)
       if (V.perfil.tintaPantalla && !o.material.transparent && (tipo === "plano" || !!op.calca?.(o, nodoDe(o)))) o.userData.cvCalca = true;
