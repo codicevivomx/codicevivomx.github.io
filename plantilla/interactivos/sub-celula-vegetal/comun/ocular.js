@@ -80,6 +80,14 @@ export function crearCelulas(semilla = 20261222, n = 0.5) {
   // la del centro del campo (el punto 0,0 del mundo, ya con el giro quitado)
   const central = celulas.find((c) => dentro(c.pts, 0, 0)) || celulas[0];
   if (central.fuerza < 0.4) central.fuerza = 0.52;   // la que se mide lleva color: en una pálida la plasmólisis casi no se ve
+  // Las células sin color son reales y se quedan, pero no pegadas a la que se mide (una mancha blanca junto al centro se
+  // roba la mirada): la pálida que toque a la central cambia su color con una de color de la orilla del campo.
+  const toca = (c) => c !== central && Math.abs(c.cy - central.cy) < (c.alto + central.alto) / 2 + 10 && Math.abs(c.cx - central.cx) < (c.largo + central.largo) / 2 + 10;
+  const lejos = celulas.filter((c) => c.fuerza >= 0.3 && !toca(c) && c !== central && Math.hypot(c.cx, c.cy) > 170 && Math.hypot(c.cx, c.cy) < 260);
+  for (const c of celulas.filter((k) => k.fuerza < 0.3 && toca(k))) {
+    const o = lejos.shift(); if (!o) break;
+    [c.tono, o.tono] = [o.tono, c.tono]; [c.fuerza, o.fuerza] = [o.fuerza, c.fuerza];
+  }
   return { celulas, central };
 }
 

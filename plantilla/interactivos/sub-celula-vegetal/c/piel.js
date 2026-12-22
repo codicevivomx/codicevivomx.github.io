@@ -1,4 +1,4 @@
-// Versión C del look-dev: la mesa es un render isométrico de Blender de un solo ángulo (plantilla/modelos/sub-celula/
+// La «piel» de renders (técnica C) de los sub-simuladores de microscopio: la mesa es un render isométrico de Blender de un solo ángulo (plantilla/modelos/sub-celula/
 // fuentes/render.py), en capas. Mover una pieza es mover su capa: la proyección ortográfica es lineal (escena.json).
 // Dos encuadres del mismo ángulo: «mesa» (base) y «acción» (base-accion, la laminilla de cerca); la vista pasa de uno a
 // otro acercándose. Los tres niveles son los mismos renders a distinta resolución (capas/ligera, alta, deluxe).
@@ -6,10 +6,11 @@ import { contexto2d } from "../../kit/lienzo-seguro.js";
 import { alFallarCarga } from "../../kit/aviso-error.js";
 
 const AQUI = new URL(".", import.meta.url);
-const CAPAS = ["base", "base-accion", "gotero", "gotero-apretado", "gotero-liquido", "gotero-llevado", "gotero-llevado-apretado", "gotero-llevado-liquido", "papel", "papel-mojado", "gota", "charco", "frasco-sal-frente", "frasco-llave-frente"];
+let CAPAS = [];                                           // las que diga escena.json (cada pieza trae las suyas)
 const DPR = { ligera: 1, alta: 2, deluxe: 3 };
 
-export function crearPiel() {
+// base: carpeta con escena.json y capas/ (por omisión, la de la célula; el paramecio pasa la suya)
+export function crearPiel({ base = AQUI } = {}) {
   const BLANDO = new URLSearchParams(location.search).get("blando") !== "0";
   let E = null, caja = null, lienzo = null, ctx = null, nivel = "alta", W = 1, H = 1, dpr = 1, firma = "", acerca = 0;
   const img = {}, cargadas = { n: 0, nivel: "" };
@@ -22,7 +23,7 @@ export function crearPiel() {
       i.decoding = "async";
       i.onload = () => { if (cargadas.nivel === n) { img[k] = i; cargadas.n++; firma = ""; } ok(null); };
       i.onerror = () => { alFallarCarga(`la capa ${k} (${n})`)(); ok(null); };
-      i.src = new URL(`capas/${n}/${k}.webp`, AQUI).href;
+      i.src = new URL(`capas/${n}/${k}.webp`, base).href;
     })));
   }
   // la vista: qué rectángulo del cuadro «mesa» (px del render) se ve; se interpola hacia el de «acción»
@@ -37,14 +38,15 @@ export function crearPiel() {
     nodos: null, datos: null,
     async montar(c, n) {
       caja = c; nivel = n;
-      E = await (await fetch(new URL("escena.json", AQUI))).json();
+      E = await (await fetch(new URL("escena.json", base))).json();
+      CAPAS = Object.keys(E.capas);
       piel.nodos = E.nodos;
-      piel.datos = { goteroLlevado: E.gotero_llevado, papelDir: E.papel_dir };
+      piel.datos = { goteroLlevado: E.gotero_llevado, papelDir: E.papel_dir, frascos: E.frascos };
       lienzo = document.createElement("canvas"); caja.append(lienzo);
       ctx = contexto2d(lienzo, BLANDO);
       await cargar(n);
     },
-    lista: () => cargadas.n === CAPAS.length,
+    lista: () => CAPAS.length > 0 && cargadas.n === CAPAS.length,
     estado: () => ({ capas: cargadas.n, nivel: cargadas.nivel, lienzo: [lienzo.width, lienzo.height] }),
     nivel(n) { nivel = n; piel.medir(); cargar(n); },
     medir() {
@@ -68,7 +70,7 @@ export function crearPiel() {
     pintar(S) {
       acerca = S.acerca;
       const g = S.gotero, p = S.papel;
-      const k = [W, H, dpr, cargadas.n, acerca.toFixed(4), g.x.toFixed(2), g.y.toFixed(2), g.z.toFixed(2), g.apretando, g.lleno, g.enFrasco, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(1),
+      const k = [W, H, dpr, cargadas.n, acerca.toFixed(4), g.x.toFixed(2), g.y.toFixed(2), g.z.toFixed(2), g.apretando, g.lleno, g.enFrasco, g.tipo, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(1),
         p.mojado.toFixed(3), S.charco.toFixed(3), S.caidas.length ? S.t : 0, S.manchas.length, S.usados].join("|");
       if (k === firma && !S.peorCaso) return;
       // ligera: la mesa se repinta a lo más 30 veces por segundo (lo caro es pasar el lienzo a la pantalla, no dibujarlo);
@@ -123,9 +125,9 @@ export function crearPiel() {
       if (p.mojado > 0.01) poner("papel-mojado", p.x, p.y, p.z + 0.16, { ancho: Math.min(1, p.mojado) });
       for (const c of S.caidas) poner("gota", c.x, c.y, c.z);
       const ll = g.enFrasco ? "gotero" : "gotero-llevado";   // en su frasco, derecho; en la mano, inclinado
-      if (g.lleno > 0) poner(ll + "-liquido", g.x, g.y, g.z, { alto: g.lleno });
+      if (g.lleno > 0) poner(`${ll}-liquido-${g.tipo}`, g.x, g.y, g.z, { alto: g.lleno });
       poner(ll + (g.apretando ? "-apretado" : ""), g.x, g.y, g.z);
-      if (g.enFrasco) { const f = N[g.enFrasco === "sal" ? "sub_frasco_sal" : "sub_frasco_llave"]; poner(`frasco-${g.enFrasco}-frente`, f[0], f[1], f[2]); }
+      if (g.enFrasco) { const f = N["sub_frasco_" + g.enFrasco]; poner(`frasco-${g.enFrasco}-frente`, f[0], f[1], f[2]); }
     },
   };
   return piel;
