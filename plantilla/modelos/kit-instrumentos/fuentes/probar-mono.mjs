@@ -46,10 +46,10 @@ if (!(W >= 300 && H >= 300)) { console.error(`PANTALLA=${PANTALLA} no sirve: usa
 
 // lo propio de cada pieza (lo demás se descubre): carril dueño, dirección, controles vedados y revisión extra del estado
 const PROPIO = {
-  // su gancho solo existe con ?captura; «frio» deja la portada. Tlahcuilo: cada 25 gestos el mono cambia de nivel (ligera ↔ alta)
+  // su gancho solo existe con ?captura; «frio» deja la portada. Tlahcuilo: cada 25 gestos el mono pasa al siguiente nivel del manifiesto (ligera → alta → deluxe → ligera)
   // sin gastar azar (la secuencia de gestos de la semilla no cambia) y la revisión pide un solo nivel a la vista
   "microscopio-demo": { carril: "A", url: "?captura=frio&bienvenida=1",
-    cada: { gestos: 25, js: `(() => { const T = window.__tlahcuilo; if (!T || !T.nivel) return ""; const a = T.nivel === "alta" ? "ligera" : "alta"; T.poner(a, "mono"); return a; })()` },
+    cada: { gestos: 25, js: `(() => { const T = window.__tlahcuilo; if (!T || !T.nivel) return ""; const N = Object.keys(T.manifiesto.niveles), a = N[(N.indexOf(T.nivel) + 1) % N.length]; T.poner(a, "mono"); return a; })()` },
     extra: `(() => { const T = window.__tlahcuilo, r = []; if (!T || !T.nivel) return r; const v = Object.keys(T.vestidos).filter((n) => [...T.vestidos[n].perchas.values()].some((p) => p.visible));
       if (!T.cambiando && (v.length !== 1 || v[0] !== T.nivel)) r.push("Tlahcuilo: a la vista «" + v.join("+") + "» con el nivel en «" + T.nivel + "»");
       for (const k in T.nodos) { const o = T.nodos[k]; if (![...o.position.toArray(), ...o.quaternion.toArray()].every(Number.isFinite)) r.push("Tlahcuilo: el nodo " + k + " tiene una pose no finita"); } return r; })()` },
