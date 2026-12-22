@@ -5,7 +5,7 @@
   "inventario": [],
   "objetos": {},
   "controles": [
-    { "id": "macro", "tipo": "giro", "min": -0.02, "max": 0.004, "topes": "duros", "friccion": 1 },
+    { "id": "macro", "tipo": "giro", "min": -0.02, "max": 0.004, "topes": "duros", "friccion": 1, "forzado": 0.0008 },
     { "id": "micro", "tipo": "giro", "min": -0.0003, "max": 0.0003, "topes": "duros", "friccion": 1 },
     { "id": "revolver", "tipo": "giro", "topes": "sin", "muescas": { "cada": 1 }, "friccion": 1 },
     { "id": "carroX", "tipo": "giro", "min": -0.025, "max": 0.025, "topes": "duros", "friccion": 1 },

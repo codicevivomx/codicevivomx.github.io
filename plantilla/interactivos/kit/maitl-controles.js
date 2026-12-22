@@ -10,7 +10,8 @@
 //   C.revisar() → lista de lo que esté mal (vacía si todo bien) · C.ids
 //
 // Declaración (kit/tacto.js la revisa): { id, tipo: "giro" | "desliza" | "palanca", min, max, topes: "duros" | "blandos"
-//   | "sin", muescas: { cada } | { en: [valores] }, friccion: 0…1, seguro: "otro_control", rosca: { paso_mm } }
+//   | "sin", muescas: { cada } | { en: [valores] }, friccion: 0…1, forzado: unidades, seguro: "otro_control",
+//   rosca: { paso_mm } }
 //
 //  · Fricción: con 1 el control se detiene en el instante en que se suelta. Con 0 sigue con la rapidez que llevaba y se
 //    frena solo en `libre_s` segundos (con fricción f, en libre_s × (1 − f)²). El frenado se resuelve exacto: da lo mismo a 30 que a 120 cuadros.
@@ -47,7 +48,7 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
     const cada = mu && fin(mu.cada) && mu.cada > 0 ? mu.cada : null;
     const inicio = fin(d.valor) ? d.valor : conLimites ? limitar(0, d.min, d.max) : 0;
     K.set(d.id, { id: d.id, tipo: d.tipo, min: conLimites ? d.min : -Infinity, max: conLimites ? d.max : Infinity, rango: conLimites ? d.max - d.min : cada ?? 1,
-      topes, cada, en: en && en.length ? en : null, friccion: fin(d.friccion) ? limitar(d.friccion, 0, 1) : 1, seguro: d.seguro ?? null, paso_mm: fin(d.rosca?.paso_mm) ? d.rosca.paso_mm : null,
+      topes, cada, en: en && en.length ? en : null, friccion: fin(d.friccion) ? limitar(d.friccion, 0, 1) : 1, seguro: d.seguro ?? null, paso_mm: fin(d.rosca?.paso_mm) ? d.rosca.paso_mm : null, forzar: fin(d.forzado) && d.forzado > 0 ? d.forzado : null,
       crudo: inicio, valor: inicio, rapidez: 0, tomado: false, tope: 0, cede: 0, empuje: 0, forzado: false, ultima: /** @type {number | null} */ (null), acum: 0, rapidezDedo: 0, suelto: 0, avisado: false, avisoTrabado: false });
   }
   for (const k of K.values()) {
@@ -109,7 +110,7 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
       const lado = a > k.max ? 1 : -1, lim = lado > 0 ? k.max + blando : k.min - blando;
       if (empuja && k.topes === "duros") {
         k.empuje += Math.abs(a - lim);
-        if (!k.forzado && k.empuje > S.forzado * k.rango) { k.forzado = true; if (!callado) llamar(alForzado, k.id, lado); }
+        if (!k.forzado && k.empuje > (k.forzar ?? S.forzado * k.rango)) { k.forzado = true; if (!callado) llamar(alForzado, k.id, lado); }
       }
       a = lim; k.rapidez = 0;
     } else if (empuja) k.empuje = 0;
@@ -182,7 +183,7 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
         }
       }
       // cuánto cede contra el tope duro: crece con el empuje y regresa solo
-      const meta = k.tomado && k.tope && k.topes === "duros" ? k.tope * Math.min(1, k.empuje / (S.forzado * k.rango)) : 0;
+      const meta = k.tomado && k.tope && k.topes === "duros" ? k.tope * Math.min(1, k.empuje / (k.forzar ?? S.forzado * k.rango)) : 0;
       k.cede += (meta - k.cede) * (1 - Math.exp(-dt / S.cede_s)); if (Math.abs(k.cede) < 1e-3 && meta === 0) k.cede = 0;
     }
   }
