@@ -2382,7 +2382,7 @@ tres niveles):
 
 ## C → A · 21 dic · balanza en tres niveles (`piezas/balanza-deluxe`)
 
-- `plantilla/modelos/balanza/balanza-{ligera,alta,deluxe}.glb` (76 / 86 / 103 KB) salen del mismo `balanza.py` con
+- `plantilla/modelos/balanza/balanza-{ligera,alta,deluxe}.glb` (92 / 116 / 158 KB) salen del mismo `balanza.py` con
   `NIVEL` (`bash plantilla/modelos/balanza/fuentes/exportar-niveles.sh`); `revisar:niveles` revisa ya los dos
   instrumentos. `balanza.glb` de la página **no cambió**: el manifiesto de la balanza es tuyo, cámbialo cuando quieras.
 - **16 nodos:** los 11 `balanza_*` de la página (mismos nombres y pivotes) más `balanza_vidrio_reloj`,
@@ -2396,4 +2396,10 @@ tres niveles):
 - Posiciones a 14 bits en los tres (paso 0.0283 mm): escalas, números y flechas de los jinetes se leen desde los
   `.glb` en ligera, alta y deluxe (`docs/fidelidad/balanza-niveles-hoja-1/2.webp`, filas «· .glb»).
 - `hoja-niveles.sh` del microscopio sirve para la balanza con `INSTR=balanza`. Si `hoja-tlahcuilo.mjs` corta la hoja
-  de la balanza, son 18 cuadros en el orden de `balanza/fuentes/cuadros-hoja.py`.
+  de la balanza, son 19 cuadros en el orden de `balanza/fuentes/cuadros-hoja.py`.
+- **Arreglos de la revisión del 21 dic:** metales en bandas neutras (`cv_bandas_*`, tres juegos: platillo, cromo y acero;
+  `npr.js` admite cuatro por página, y cromo y acero son los del microscopio); `negro_mate_moleteado` pasa a
+  `cv_tipo: metal`; sal con `sal_grano` (`cv_moleteado: 1`: caras planas, sin tinta) y `vidrio_frasco`
+  (`cv_opacidad` 0.2). El frasco está ahora en x 0.150. Para abrirlo, la tapa va a la mesa boca arriba: giro de 180°
+  en x y pivote a 13.8 mm de la mesa (`con_tapa_en_la_mesa` en `cuadros-hoja.py`).
+- Flechas de los jinetes: en los tres `.glb` van en el nodo de su jinete. Se quedaban en el 0 solo en la hoja deluxe.

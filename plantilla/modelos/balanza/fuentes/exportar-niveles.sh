@@ -10,11 +10,13 @@ cd "$(dirname "$0")"
 BLENDER="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}"
 LAB="${LAB:-$HOME/Documents/codice-blender/laboratorio/pruebas/balanza}"
 mkdir -p "$LAB"
+TMP="$(mktemp -d)"                                     # el crudo va aparte: si Blender truena, no hay archivo y el script se detiene
 w() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
 for NIVEL in ligera alta deluxe; do
   GLB="$(cd .. && pwd)/balanza-$NIVEL.glb"
-  NIVEL=$NIVEL "$BLENDER" -b --factory-startup -P "$(w balanza.py)" -- "$(w "$GLB")" "$(w "$LAB/balanza-$NIVEL.blend")" 2>&1 \
+  NIVEL=$NIVEL "$BLENDER" -b --factory-startup -P "$(w balanza.py)" -- "$(w "$TMP/$NIVEL.glb")" "$(w "$LAB/balanza-$NIVEL.blend")" 2>&1 \
     | grep -E "Error|Traceback|CHOQUES|CUENTA_HEROE" | sed "s/^/$NIVEL · /" || true
-  npx --yes gltfpack@1.3.0 -i "$GLB" -o "$GLB" -cc -kn -km -ke
+  npx --yes gltfpack@1.3.0 -i "$TMP/$NIVEL.glb" -o "$GLB" -cc -kn -km -ke
 done
+rm -rf "$TMP"
 node ../../kit-instrumentos/fuentes/revisar-niveles.mjs plantilla/modelos/balanza balanza

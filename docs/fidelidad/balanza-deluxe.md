@@ -32,9 +32,11 @@ que el alumno usa en el gesto de pesar:
 
 - **Vidrio de reloj** Ø 75 mm, vacío, a la derecha del platillo; se pone en el platillo y se tara con las pesas.
 - **Espátula** de acero con mango, acostada junto al vidrio.
-- **Frasco de sal** con tapa de rosca y etiqueta «Cloruro de sodio · NaCl».
+- **Frasco de sal** con etiqueta «Cloruro de sodio · NaCl»: sólido blanco en montón disparejo con cristales cúbicos
+  (`sal`, `sal_grano`), vidrio casi sin color (`vidrio_frasco`). La tapa y la boca llevan rosca de verdad; al abrirlo, la
+  tapa va a la mesa con la rosca hacia arriba (girada 180° en x, con su pivote a 13.8 mm de la mesa).
 
-Cada uno es un nodo propio sobre la mesa (z = −3.5 mm, como en el microscopio), para tomarlo y llevarlo.
+Cada uno es un nodo propio sobre la mesa (z = 0, donde apoya la base), para tomarlo y llevarlo.
 
 ## Lo que se lee (lección del microscopio)
 
@@ -52,9 +54,10 @@ Solo en los tres niveles (`NIVEL` puesto); `balanza.glb` de la página conserva 
 | Base, torre, poste del fiel, plato de la base | `gris_cuerpo` (cantos `gris_cuerpo_gastado`) | `C6C8C9` (cantos `E0E1E1`) |
 | Bastidor de los brazos (placas, brazo de carga, aleta) y fiel | `bastidor_oscuro` | `3F4249` |
 | Brazos | `aluminio_mate` con escala `grabado_negro` | `E9E7E0` / `1C1C21` |
-| Platillo | `acero_inox` | `DADCE0` |
-| Cuchillas, horquillas, mejillas, varilla | `metal_carro` | `95969C` |
-| Perilla de cero | `negro_mate` + `negro_mate_moleteado` (`cv_moleteado: 1`) | `8D919B` en las crestas |
+| Platillo | `acero_inox` | `DBDBD8`, bandas de gris medio (`cv_bandas_*`): neutro, sin lavanda |
+| Jinetes, espátula | `cromo_pulido` | `C3C4C8`, bandas del cromo del microscopio |
+| Cuchillas, horquillas, mejillas, varilla, eje de la perilla | `metal_carro` | `95969C`, bandas de acero (sin mancha de sol) |
+| Perilla de cero | `negro_mate` + `negro_mate_moleteado` (`cv_moleteado: 1`, metal en bandas) | `8D919B` en las crestas |
 | Punta del fiel | `coral_interruptor` | el único acento: ahí se mira |
 | Logo «amoxtli» | `grabado_gris_oscuro` | `55585F` (antes crema sobre arena: casi no se leía) |
 
@@ -62,9 +65,9 @@ Solo en los tres niveles (`NIVEL` puesto); `balanza.glb` de la página conserva 
 
 | Nivel | Triángulos | .glb | Qué cambia |
 |---|---|---|---|
-| ligera | 12 219 | 76 KB | torneados a 0.6 de sus lados; todas las letras y escalas de uso: escalas, números, flechas, cero, leyenda, marca y la etiqueta «Cloruro de sodio · NaCl» (el alumno lee qué pesa) |
-| alta | 15 152 | 86 KB | lados de siempre |
-| deluxe | 20 213 | 103 KB | torneados a 1.6; perilla de cero con moleteado de verdad (40 crestas, `negro_mate_moleteado`, `cv_moleteado: 1`) |
+| ligera | 14 031 | 92 KB | torneados a 0.6 de sus lados; todas las letras y escalas de uso: escalas, números, flechas, cero, leyenda, marca y la etiqueta «Cloruro de sodio · NaCl» (el alumno lee qué pesa) |
+| alta | 18 606 | 116 KB | lados de siempre |
+| deluxe | 26 547 | 158 KB | torneados a 1.6; perilla de cero con moleteado de verdad (40 crestas, `negro_mate_moleteado`, `cv_moleteado: 1`) |
 
 Mismos 16 nodos `balanza_*` (los 11 de la página, sin cambios de nombre ni pivote, más `balanza_vidrio_reloj`,
 `balanza_espatula`, `balanza_frasco_sal` y su `balanza_frasco_tapa`). Extras para el tacto: en cada jinete
@@ -76,9 +79,9 @@ los .glb es 0.0283 mm. Con 12 bits sería ≈0.11 mm y las rayas de 0.22 mm del 
 disparejo. La capa más delgada (flecha negra sobre la placa índice del jinete) va a 0.08 mm = 2.8 pasos; rayas y
 números a 0.12 mm = 4.2 pasos; la etiqueta del frasco a 0.3 mm del vidrio.
 
-Hoja deluxe: [balanza-deluxe-hoja.webp](balanza-deluxe-hoja.webp) (18 cuadros; las escalas en tramos de ~65 mm, que
+Hoja deluxe: [balanza-deluxe-hoja.webp](balanza-deluxe-hoja.webp) (19 cuadros; las escalas en tramos de ~65 mm, que
 dan ~20 px por división de 0.1 g).
 
 Hoja de niveles: [balanza-niveles-hoja-1.webp](balanza-niveles-hoja-1.webp) y [-2](balanza-niveles-hoja-2.webp)
-(`INSTR=balanza bash plantilla/modelos/microscopio/fuentes/hoja-niveles.sh`): los 18 cuadros en ligera, alta y deluxe,
+(`INSTR=balanza bash plantilla/modelos/microscopio/fuentes/hoja-niveles.sh`): los 19 cuadros en ligera, alta y deluxe,
 y luego lectura, los tres brazos, los tres jinetes, fiel, base y frasco otra vez, dibujados desde los .glb comprimidos.

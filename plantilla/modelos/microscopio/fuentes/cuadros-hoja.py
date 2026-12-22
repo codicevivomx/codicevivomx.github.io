@@ -48,7 +48,8 @@ def con_muestra(cual, *a, **k):
 
 def con_aceite_abierto(*a, **k):
     """Tapa desenroscada (media vuelta y más) y gotero afuera: los dos suben 45 mm, la pipeta sale de la boca."""
-    piezas = [o for o in bpy.data.objects if o.name.startswith(("micro_aceite_tapa", "micro_aceite_gotero"))]
+    piezas = [o for o in bpy.data.objects if o.name.startswith(("micro_aceite_tapa", "micro_aceite_gotero"))
+              and o.name not in sin_aristas.objects]             # las copias sin tinta van con su pieza
     viejas = [o.matrix_basis.copy() for o in piezas]
     for o in piezas:
         o.location.z += 0.045

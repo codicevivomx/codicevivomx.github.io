@@ -13,6 +13,7 @@ Partes `balanza_*` con el pivote en el eje de su movimiento (ver ../movimientos.
 """
 import math
 import os
+import random
 import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -56,6 +57,24 @@ if NIVEL:   # colores de la ficha (docs/fidelidad/balanza-deluxe.md, «Colores»
     M["arena_gastado"] = c.toon("gris_cuerpo_gastado", "E0E1E1", papel=0.25)
     M["metal"] = c.toon("bastidor_oscuro", "3F4249", papel=0.5, sombra=0.62, luz=1.45, borde=0.35)   # bastidor y fiel
     M["grabado_crema"] = c.plano("grabado_gris_oscuro", "55585F")            # «amoxtli» que se lea sobre el gris
+    # metal en bandas neutras (docs/tlahcuilo.md, «Para A»): sin bandas salía lavanda y con el brillo del sol como mancha
+    # blanca. Las del cromo y el acero son las del microscopio; las del platillo, gris medio en todos los ángulos
+    M["inox"] = c.metal("acero_inox", 0.8, "DBDBD8")
+    for clave, pos, gris in (("inox", [0.0, 0.42, 0.52, 0.62, 0.80], [0.40, 0.32, 0.74, 0.56, 0.66]),
+                             ("cromo", [0.0, 0.40, 0.50, 0.56, 0.66, 0.76, 0.88], [0.30, 0.10, 1.00, 0.22, 0.90, 0.35, 0.80]),
+                             ("acero", [0.0, 0.42, 0.51, 0.58, 0.70, 0.82], [0.32, 0.14, 0.95, 0.28, 0.80, 0.45])):
+        M[clave]["cv_bandas_pos"], M[clave]["cv_bandas_gris"] = pos, gris
+    # las crestas de la perilla, metal con las bandas del acero (como en el microscopio): así contrastan sin tinta
+    M["negro_moleteado"]["cv_tipo"] = "metal"
+    M["negro_moleteado"]["cv_bandas_pos"], M["negro_moleteado"]["cv_bandas_gris"] = pos, gris
+    # sal: sólido blanco, con cristales de caras planas (cv_moleteado: facetado y sin tinta); el vidrio del frasco, casi
+    # sin color (el azulado la hacía ver como agua)
+    M["sal"] = c.toon("sal", "FAF9F5", papel=0.3)
+    M["sal"]["cv_temblor"] = 0.015
+    M["sal_grano"] = c.toon("sal_grano", "D2D1CB", papel=0.0)
+    M["sal_grano"]["cv_moleteado"] = 1
+    M["vidrio_frasco"] = c.vidrio("vidrio_frasco", "F4F8F6", 0.2)
+    M["vidrio_frasco"]["cv_opacidad"] = 0.2
 
 # ---------------------------------------------------------------- medidas
 Z0 = 0.108                    # eje del brazo
@@ -322,6 +341,47 @@ def hacer_platillo():
 
 
 # ---------------------------------------------------------------- en la mesa (solo en los niveles): lo del gesto de pesar
+R_SAL, Z_SAL = 0.0216, 0.0495                        # radio de la sal y altura media de su superficie (arriba de la etiqueta)
+
+
+def alto_sal(x, y):
+    """Superficie de la sal: montón disparejo, no el espejo plano de un líquido."""
+    r = math.hypot(x, y) / R_SAL
+    return Z_SAL + 0.0030 * (1 - r * r) + 0.0011 * math.sin(310 * x + 1.0) * math.cos(270 * y) - 0.0016 * r * x / R_SAL
+
+
+def hacer_sal(m):
+    lados, anillos = round(40 * REDONDEO), 6
+    def anillo(r, z=None):
+        ps = [(r * math.cos(2 * math.pi * k / lados), r * math.sin(2 * math.pi * k / lados)) for k in range(lados)]
+        return [m @ Vector((x, y, alto_sal(x, y) if z is None else z)) for x, y in ps]
+    bm = bmesh.new()
+    c.loft(bm, [anillo(R_SAL, 0.0034)] + [anillo(R_SAL * (anillos - k) / anillos) for k in range(anillos)], tapa0=True, tapa1=True)
+    monton = c.malla("frasco_sal", bm, M["sal"])
+    # cristales cúbicos medio hundidos: en la superficie y en la pared, donde no la tapa la etiqueta
+    azar, bm = random.Random(7), bmesh.new()
+    n = {"ligera": 110, "alta": 220}.get(NIVEL, 420)
+    for k in range(n):
+        a, lado = azar.uniform(0, 2 * math.pi), azar.uniform(0.0006, 0.0011)
+        if k % 2:
+            r = (R_SAL - 0.0008) * math.sqrt(azar.random())
+            p = Vector((r * math.cos(a), r * math.sin(a), 0))
+            p.z = alto_sal(p.x, p.y) + lado * 0.15
+        else:
+            p = Vector((R_SAL * math.cos(a), R_SAL * math.sin(a), azar.choice((azar.uniform(0.004, 0.009), azar.uniform(0.0452, 0.0465)))))
+        giro = Matrix.Rotation(azar.uniform(0, 3), 4, "X") @ Matrix.Rotation(azar.uniform(0, 3), 4, "Z")
+        bmesh.ops.create_cube(bm, size=lado, matrix=m @ Matrix.Translation(p) @ giro)
+    return [monton, c.malla("frasco_granos", bm, M["sal_grano"], suave=False)]
+
+
+def rosca(nombre, r, z0, vueltas, m, mat, sale=1):
+    """Filete de rosca (paso 3 mm): sale = 1 hacia afuera (boca del frasco), −1 hacia adentro (tapa)."""
+    n = round(28 * REDONDEO * vueltas)
+    ruta = [m @ Vector((r * math.cos(a), r * math.sin(a), z0 + 0.003 * a / (2 * math.pi)))
+            for a in (2 * math.pi * vueltas * k / n for k in range(n + 1))]
+    return c.barrido(nombre, ruta, [(-0.0002 * sale, -0.0006), (0.0007 * sale, 0.0), (-0.0002 * sale, 0.0006)], mat)
+
+
 def hacer_mesa():
     """Vidrio de reloj, espátula y frasco de sal de «Separar mezclas» (docs/fidelidad/balanza-deluxe.md), al frente.
     Cada uno es una parte con su pivote en la mesa (z = 0, donde apoya la base); la tapa del frasco, hija del frasco."""
@@ -344,23 +404,22 @@ def hacer_mesa():
     c.parte(esp, "balanza_espatula", 0.0005, piv=marco @ Vector((0.085, 0, 0)))
 
     # frasco de sal de boca ancha (vidrio, Ø 50 × 74 mm) con la sal adentro, etiqueta y tapa de rosca
-    x, y = 0.190, -0.090
+    x, y = 0.150, -0.090                                  # a la izquierda de la torre: de frente no tapa el fiel
     m = Matrix.Translation((x, y, 0))
     vid = torneado("frasco_vidrio", [(0.0, 0.0), (0.0235, 0.0), (0.025, 0.0018), (0.025, 0.054), (0.021, 0.061), (0.019, 0.0625),
                                      (0.019, 0.069), (0.0175, 0.069), (0.0175, 0.0625), (0.0225, 0.056), (0.0225, 0.0032),
-                                     (0.0, 0.0032)], 48, M["vidrio"], abajo=False, arriba=False, marco=m)
-    sal = torneado("frasco_sal", [(0.0, 0.0034), (0.0222, 0.0034), (0.0222, 0.036), (0.014, 0.0385), (0.0, 0.0395)], 40, M["sal"],
-                   abajo=False, arriba=False, marco=m)
-    eti = torneado("frasco_etiqueta", [(0.0253, 0.017), (0.0253, 0.045)], 48, M["etiqueta"], abajo=False, arriba=False, marco=m)
-    obs = [vid, sal, eti]
+                                     (0.0, 0.0032)], 48, M["vidrio_frasco"], abajo=False, arriba=False, marco=m)
+    eti = torneado("frasco_etiqueta", [(0.0253, 0.009), (0.0253, 0.045)], 48, M["etiqueta"], abajo=False, arriba=False, marco=m)
+    obs = [vid, *hacer_sal(m), eti, rosca("frasco_rosca", 0.0190, 0.0633, 1.5, m, M["vidrio_frasco"])]
     # la etiqueta es de uso (el alumno lee qué sustancia pesa): en los tres niveles
     for txt, alto, zc in (("Cloruro de sodio", 0.0038, 0.0355), ("NaCl", 0.0068, 0.0255)):
         obs.append(c.grabado_cilindro("frasco_txt", txt, alto, 0.0253, -math.pi / 2, zc, m, M["grabado_negro"]))
     fr = c.unir(obs, "balanza_frasco_sal")
     c.parte(fr, "balanza_frasco_sal", 0.0007, piv=(x, y, 0))
-    tapa = torneado("frasco_tapa", [(0.0, 0.0738), (0.0196, 0.0738), (0.0208, 0.0726), (0.0208, 0.0604), (0.0200, 0.0600),
-                                    (0.0193, 0.0600), (0.0193, 0.0720), (0.0, 0.0720)], 48, M["tapa"], abajo=False, arriba=False, marco=m)
-    tapa = c.unir([tapa], "balanza_frasco_tapa")
+    tapa = torneado("frasco_tapa", [(0.0, 0.0738), (0.0201, 0.0738), (0.0213, 0.0726), (0.0213, 0.0622), (0.0207, 0.0618),
+                                    (0.0200, 0.0618), (0.0200, 0.0720), (0.0, 0.0720)], 48, M["tapa"], abajo=False, arriba=False, marco=m)
+    tapa = c.unir([tapa, rosca("tapa_rosca", 0.0200, 0.0633, 1.6, m @ Matrix.Rotation(math.pi, 4, "Z"), M["tapa"], -1)],
+                  "balanza_frasco_tapa")
     c.parte(tapa, "balanza_frasco_tapa", 0.0006, piv=(x, y, 0.0600))
     c.colgar_de(tapa, fr)
 

@@ -494,7 +494,8 @@ def exportar_glb(raiz, ruta):
             bsdf.inputs["Roughness"].default_value = 1.0
             if tipo == "vidrio":
                 bsdf.inputs["Alpha"].default_value = 0.3
-            cv = {k: m[k] for k in m.keys() if k.startswith("cv_")}      # cv_tipo, cv_hex, cv_gris y los demás (cv_moleteado)
+            # copia, no referencia: una lista (cv_bandas_*) apunta a la memoria que se borra abajo y tronaba Blender
+            cv = {k: v.to_list() if hasattr(v, "to_list") else v for k, v in m.items() if k.startswith("cv_")}
             for k in list(m.keys()):
                 del m[k]
             for k, v in cv.items():

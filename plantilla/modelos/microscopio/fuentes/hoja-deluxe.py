@@ -19,7 +19,7 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "..", "kit"))
@@ -161,6 +161,7 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
                 vidrio_hoja(n, hx, float(m.get("cv_opacidad", 0.45)), float(m.get("cv_brillo", 1)))
             elif "cv_opacidad" in m:
                 transparentar(n, float(m["cv_opacidad"]))
+            n["cv_moleteado"] = m.get("cv_moleteado", 0)
             hechos[m.name] = n
         s.material = hechos[m.name]
 
@@ -198,9 +199,9 @@ sin_aristas = bpy.data.collections.new("sin_aristas")
 sc.collection.children.link(sin_aristas)
 for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
     mol = ob.data.attributes.get("moleteado")
-    # (el moleteado de la balanza no trae el atributo: su material, *_moleteado, basta)
+    # (el moleteado de la balanza no trae el atributo: basta el extra cv_moleteado de su material)
     grabado = {i for i, s_ in enumerate(ob.material_slots) if s_.material
-               and (s_.material.name.startswith("grabado") or s_.material.name.endswith("_moleteado"))}
+               and (s_.material.name.startswith("grabado") or s_.material.get("cv_moleteado"))}
     # el grabado del modelo de detalle tampoco lleva tinta (sus letras se volvían café sobre negro)
     planas = [p.index for p in ob.data.polygons if (mol and mol.data[p.index].value) or p.material_index in grabado]
     if not planas:
@@ -223,6 +224,11 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
             for c in list(o.users_collection):
                 c.objects.unlink(o)
             sin_aristas.objects.link(o)
+            # hija de su pieza: si quedara hermana, al mover la pieza la copia se quedaba (las flechas de los jinetes
+            # de la balanza se veían en el 0)
+            o.parent = ob
+            o.matrix_parent_inverse.identity()
+            o.matrix_basis.identity()
 
 
 sc.render.use_freestyle = True
@@ -344,7 +350,7 @@ def hacer_piso():
     solo se ven las sombras de contacto. Sin ella, en el 3/4 el cable y la clavija se leían flotando (revisión del
     21 dic)."""
     me = bpy.data.meshes.new("piso")
-    z = -0.0035 if RAIZ == "microscopio" else 0.0          # la balanza apoya en z = 0
+    z = -0.0035 if RAIZ == "microscopio" else -0.0003      # la balanza apoya en z = 0 (0.3 mm: en el mismo plano se comía la tinta)
     L = 40.0                       # su orilla, fuera de cuadro aun en la vista de frente (casi rasante)
     me.from_pydata([(-L, -L, z), (L, -L, z), (L, L, z), (-L, L, z)], [], [(0, 1, 2, 3)])
     me.materials.append(npr.material_toon("piso_npr", hex_base=PAPEL, papel=0.0, temblor=0.0, borde=0.0, luz=1.0,
