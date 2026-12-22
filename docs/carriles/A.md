@@ -1221,3 +1221,15 @@ escalas pegadas a su superficie se hundían al cuantizar. Con ese commit:
   `cv_moleteado` vale 1.
 - Ligera recupera «ACEITE DE INMERSIÓN» y «PAPEL SEDA» (son de uso).
 - **Copia los dos paquetes** a `microscopio-demo/`: son tus archivos y no los toqué. Mismos 46 nodos.
+
+### 21 dic, segunda entrega · vuelve a copiar ligera y alta: 14 bits, topes de 190 y 280 KB
+
+- El coordinador vio el cromo de los objetivos roto, «150/0.17» en el 10× y el vernier disparejo en las filas `.glb`.
+  Eran dos cosas: el cromo hecho pedazos lo causaba mi importador de la hoja (en los paquetes nunca estuvo), y las
+  astillas del cono, el «6» y el vernier venían de cuantizar a 12 bits en posición y 6 en normales.
+- Ahora ligera y alta van como el deluxe: 14 y 8 bits. **Ligera 191 936 B (187 KB), alta 285 124 B (278 KB)**; deluxe
+  sin cambio. Mismos 46 nodos, pivotes, extras y materiales. Copia estos dos, no los de `a16bd18`.
+- **Topes autorizados por el coordinador (solo microscopio): 190 KB en ligera y 280 KB en alta.** `revisar:niveles` ya los
+  usa. Te toca `topes` de `microscopio-demo/niveles.json` (hoy 170 y 250; con los paquetes nuevos `probar-tlahcuilo`
+  marcará MAL) y, si quieres, la tabla de `docs/tlahcuilo.md` §3.
+- Módulo `microscopio-demo/encontrada.js` listo; las dos líneas para conectarlo están en `carriles/C.md` («célula encontrada»).

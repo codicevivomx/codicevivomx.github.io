@@ -34,15 +34,15 @@ BLEND = ARGS[2] if len(ARGS) > 2 else None
 MM = 0.001
 NIVEL = os.environ.get("NIVEL", "deluxe")
 assert NIVEL in ("ligera", "alta", "deluxe"), NIVEL
-F_LADOS = {"ligera": 0.34, "alta": 0.47, "deluxe": 1.0}[NIVEL]   # lados al tornear (los de 16 o menos no cambian)
+F_LADOS = {"ligera": 0.34, "alta": 0.42, "deluxe": 1.0}[NIVEL]   # lados al tornear (los de 16 o menos no cambian)
 # el moleteado y el grabado en relieve son del deluxe; en alta y ligera los pinta el material (cv_moleteado, atlas)
 F_ROMBO = {"ligera": 0.0, "alta": 0.0, "deluxe": 1.0}[NIVEL]    # paso del moleteado (0: sin moleteado)
 # letras de adorno (índice y mL del aceite, «para lentes · 50 hojas»): fuera en ligera; las de uso (aumento y apertura
 # de los objetivos, «10×» del ocular, marca, etiqueta de la laminilla, y qué son el frasco y el librito de la mesa) van
 # en los tres niveles con siempre=True: se baja lo que se ve, nunca lo que se hace
 LETRAS = NIVEL != "ligera"
-# gltfpack cuantiza las posiciones en una cuadrícula para toda la escena (0.53 m): paso de 0.13 mm con 12 bits (ligera
-# y alta) y 0.033 mm con 14 (deluxe). Toda pintura sobre una superficie (letras, rayas, marcas) va al menos 1.8 pasos
+# gltfpack cuantiza las posiciones en una cuadrícula para toda la escena (0.53 m): paso de 0.033 mm con 14 bits (con
+# 12, hasta el 21 dic en ligera y alta, era de 0.13 mm; ALZA_PINTURA sigue pensada para ese paso). Toda pintura sobre una superficie (letras, rayas, marcas) va al menos 1.8 pasos
 # arriba: cada vértice se corre hasta medio paso por eje, y a 1.8 pasos ni en una cara inclinada caen en el mismo
 # escalón (a 0.03–0.1 mm, en el .glb de alta y ligera las letras y las rayas se hundían). alzar_grabados() lo cumple.
 ALZA_PINTURA = {"ligera": 0.24, "alta": 0.24, "deluxe": 0.06}[NIVEL]   # mm

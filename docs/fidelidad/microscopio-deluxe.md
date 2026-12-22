@@ -66,15 +66,32 @@ en relieve, no la forma.
 
 | Nivel | Triángulos | Tamaño | Qué le falta respecto al deluxe |
 |---|---|---|---|
-| ligera | 24.1 k | 171 320 B | relieve del moleteado (queda su material, `*_moleteado`) y letras de adorno (índice y mL del aceite, «para lentes · 50 hojas»); torneado a ⅓; mallas grandes simplificadas (no la laminilla, el carro ni el cromo). Sí lleva las letras de uso: aumento, apertura, 160/0.17 y Oil de los objetivos, «10×» y WF10×/18 del ocular, «Amoxtli», la etiqueta a lápiz, «ACEITE DE INMERSIÓN» y «PAPEL SEDA» |
-| alta | 51.8 k | 253 784 B | relieve del moleteado (queda su material); torneado a 0.47 |
+| ligera | 24.1 k | 191 936 B | relieve del moleteado (queda su material, `*_moleteado`) y letras de adorno (índice y mL del aceite, «para lentes · 50 hojas»); torneado a ⅓; mallas grandes simplificadas (no la laminilla, el carro ni el cromo). Sí lleva las letras de uso: aumento, apertura, 160/0.17 y Oil de los objetivos, «10×» y WF10×/18 del ocular, «Amoxtli», la etiqueta a lápiz, «ACEITE DE INMERSIÓN» y «PAPEL SEDA» |
+| alta | 49.5 k | 285 124 B | relieve del moleteado (queda su material); torneado a 0.42 |
 | deluxe | 135.8 k | 543 612 B | — |
 
 Hoja de los tres lado a lado: `microscopio-niveles-hoja-1.webp` y `-2.webp`; sus dos últimas filas (cebolla y vernier X)
 están dibujadas desde los `.glb` comprimidos, no desde el `.blend`. Desde el 22 dic son todos los cuadros con texto o
 escala: frente (marca), los cuatro objetivos, ocular, etiqueta, vernier X y Y, y la cebolla.
 
+## De 12 a 14 bits en ligera y alta (21 dic)
+
+En las filas `.glb` de la hoja los cuatro objetivos salían con el cromo roto. Probado en el 10× de alta, un cambio a la vez:
+
+| Lo que se veía | Causa | Prueba |
+|---|---|---|
+| Cromo hecho pedazos | `importar-glb.py`: soldaba vértices y las normales de Blender, codificadas según las caras vecinas, salían otras. No estaba en el paquete | el mismo `.glb` sin soldar sale limpio |
+| Astillas en el cono, «150/0.17», rayas disparejas del vernier | posiciones a 12 bits | siguen con normales de 6, 8 y 10; con 13 aún hay rayas disparejas; con 14 desaparecen |
+| Bandas chuecas en los cilindros | normales a 6 bits | con 8 se enderezan; 10 se ve igual que 8 |
+| Laminilla sin su reflejo | la escala de cuantización cambiaba las coordenadas del objeto en la hoja | el importador la pasa a la malla |
+
+Ligera y alta van ya en 14 y 8 bits, como el deluxe. Topes del coordinador, solo para el microscopio: 190 KB en ligera y
+280 KB en alta. Alta se pasaba (287 KB) y el torneado baja de 0.47 a 0.42; lado a lado no se distingue. La balanza ya
+iba en 14 y 8: en sus paquetes no había nada que arreglar.
+
 ## Capas delgadas y cuantización (22 dic)
+
+(Medido con 12 bits en ligera y alta; desde el 21 dic, segunda entrega, los tres niveles tienen el paso del deluxe.)
 
 gltfpack cuantiza las posiciones en una sola cuadrícula para toda la escena (0.53 m de alto con cable y funda). Paso
 real (escala del nodo de cada malla en el `.glb`):
