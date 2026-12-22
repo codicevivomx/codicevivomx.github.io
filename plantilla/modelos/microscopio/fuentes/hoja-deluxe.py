@@ -1,4 +1,4 @@
-"""Hoja de render deluxe de un instrumento (microscopio o balanza), para que Gato apruebe el estilo (docs/tlahcuilo.md §2 y §7).
+"""Hoja de render deluxe de un instrumento (microscopio, balanza o mechero), para que Gato apruebe el estilo (docs/tlahcuilo.md §2 y §7).
 
 Estilo ilustrado de Tlahcuilo en Eevee: materiales de kit/npr.py (3 tonos pintados; metal en bandas con brillo
 dibujado) y tinta del códice (#3A2716) con Freestyle: silueta gruesa, aristas finas. El moleteado y el grabado no
@@ -35,7 +35,7 @@ TINTA, PAPEL = "3A2716", "EFE3C8"
 NIVEL_TITULO = os.environ.get("HOJA_NIVEL", "")
 GUARDAR = os.environ.get("HOJA_GUARDAR") == "1"
 sc = bpy.context.scene
-RAIZ = "microscopio" if "microscopio" in bpy.data.objects else "balanza"
+RAIZ = next(n for n in ("microscopio", "balanza", "mechero") if n in bpy.data.objects)
 
 # ---------------------------------------------------------------- materiales ilustrados (por cv_tipo)
 def plano(nombre, hx):
@@ -145,7 +145,7 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
                 n = metal_bandas(m.name + "_npr", hx, list(m["cv_bandas_pos"]), list(m["cv_bandas_gris"]))
             elif tipo == "metal":
                 n = npr.material_metal_pintado(m.name + "_npr", gris=max(0.3, gris))
-            elif tipo == "led":
+            elif tipo in ("led", "flama"):           # la flama: color parejo, y su cv_opacidad más abajo
                 n = plano(m.name + "_npr", hx)
             elif tipo == "vidrio":
                 n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=0.0, temblor=0.015, giro_sombra=0.0,
@@ -354,7 +354,7 @@ def hacer_piso():
     solo se ven las sombras de contacto. Sin ella, en el 3/4 el cable y la clavija se leían flotando (revisión del
     21 dic)."""
     me = bpy.data.meshes.new("piso")
-    z = -0.0035 if RAIZ == "microscopio" else -0.0003      # la balanza apoya en z = 0 (0.3 mm: en el mismo plano se comía la tinta)
+    z = -0.0035 if RAIZ == "microscopio" else -0.0003      # la balanza y el mechero apoyan en z = 0 (0.3 mm: en el mismo plano se comía la tinta)
     L = 40.0                       # su orilla, fuera de cuadro aun en la vista de frente (casi rasante)
     me.from_pydata([(-L, -L, z), (L, -L, z), (L, L, z), (-L, L, z)], [], [(0, 1, 2, 3)])
     me.materials.append(npr.material_toon("piso_npr", hex_base=PAPEL, papel=0.0, temblor=0.0, borde=0.0, luz=1.0,

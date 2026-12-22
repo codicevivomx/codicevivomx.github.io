@@ -6,7 +6,7 @@
     "fabricante": "Humboldt Mfg.",
     "modelo": "H-5835, mechero estándar de tubo recto con regulador de aire (collarín), sin válvula de aguja, para gas LP",
     "por_que": "Es el mechero sencillo (solo regulador de aire) que más se parece a los de las escuelas mexicanas y tiene medidas y consumo publicados. Una guía de laboratorio en español confirma que los mecheros simples de laboratorio no tienen regulación de gas propia.",
-    "advertencia": "Segunda consulta (7 dic): la página del fabricante y su catálogo PDF SÍ abrieron y confirman altura, tubo, entrada de gas y materiales (fuentes F0 y F0b, leídas). El diámetro de la base y el largo del tubo no están publicados en ninguna fuente abierta: Gato medirá un mechero real de su escuela. Thomas, Fisher y Eisco siguieron sin abrir (403, timeout, 429).",
+    "advertencia": "Segunda consulta (7 dic): la página del fabricante y su catálogo PDF SÍ abrieron y confirman altura, tubo, entrada de gas y materiales (fuentes F0 y F0b, leídas). El diámetro de la base y el largo del tubo no están publicados en ninguna fuente abierta: No hay un mechero real para medir (21 dic): la base sale de un equivalente (ver «diametro_de_la_base_mm»). Thomas, Fisher y Eisco siguieron sin abrir (403, timeout, 429).",
     "alternativas": "Labbox BUNS-B01-001 (ficha de fabricante leída completa, pero con llave de gas y estabilizador de llama); Eisco CH0087A (gas LP).",
     "nota_marca": "El modelo 3D no lleva marca ni logotipo (arte propio); solo los datos son del instrumento real."
   },
@@ -146,7 +146,7 @@
     },
     "diametro_de_la_base_mm": {
       "valor": "no publicado",
-      "nota": "Eisco CH0087A: 85 mm (D3, fragmento, con listados que no coinciden entre sí). Pendiente: medir un mechero real"
+      "nota": "Eisco CH0087A: 85 mm (D3, fragmento, con listados que no coinciden entre sí). 21 dic: 85 mm en el Eisco CH0088ELP, equivalente (gas LP, regulador giratorio, tubo de 11 mm, alto de 140 mm; fragmento: https://www.eiscolabs.com/products/ch0088elp respondió 429). Contraste leído: Labotronics LB-13BN, 87 mm con tubo de 13 y alto de 165 (https://www.labotronics.com/catalog/bunsen-burner/lb-13bn). Los niveles ligera, alta y deluxe usan 85; mechero.glb, 90"
     },
     "manguera": {
       "valor": "no encontrado para este modelo",

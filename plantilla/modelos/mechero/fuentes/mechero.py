@@ -9,7 +9,8 @@ Mundo: Z arriba, usuario en −Y, eje del tubo en x = y = 0, entrada de gas haci
 Partes `mechero_*`. Estado del .glb: collarín cerrado (0°), llave cerrada (palanca cruzada) y las tres flamas
 presentes (la página las oculta al arrancar y las escala): azul = cono externo + cono interno; amarilla = luminosa.
 
-    bash ../../balanza/fuentes/exportar.sh mechero
+    bash ../../balanza/fuentes/exportar.sh mechero             (mechero.glb, el de la página)
+    bash ../../balanza/fuentes/exportar-niveles.sh mechero     (ligera, alta y deluxe: docs/fidelidad/mechero-deluxe.md)
 """
 import math
 import os
@@ -26,6 +27,17 @@ from mathutils import Matrix, Vector  # noqa: E402
 formas, npr = c.formas, c.npr
 CARPETA = os.path.dirname(AQUI)
 CAPTURAS = os.path.join(CARPETA, "capturas")
+# niveles de Tlahcuilo, como en balanza.py: NIVEL=ligera|alta|deluxe → -- <salida.glb> <trabajo.blend>. Sin NIVEL: mechero.glb
+NIVEL = os.environ.get("NIVEL", "")
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+REDONDEO = {"ligera": 0.6, "deluxe": 1.6}.get(NIVEL, 1.0)
+
+
+def torneado(nombre, perfil, lados, *a, **k):
+    """c.torneado con los lados del nivel (las piezas de pocos lados no cambian)."""
+    return c.torneado(nombre, perfil, lados if lados < 16 else round(lados * REDONDEO), *a, **k)
+
+
 c.iniciar()
 M = c.M
 
@@ -58,12 +70,31 @@ M["flama_cono"] = flama("flama_cono", "B4FFF4", 0.95, fuerza=1.5)
 M["flama_cono_filo"] = flama("flama_cono_filo", "2E6BE6", 0.55)
 M["flama_amarilla"] = flama("flama_amarilla", "FFAE2B", 0.80, fuerza=1.25)
 M["flama_nucleo"] = flama("flama_nucleo", "FFF2A6", 0.95, fuerza=1.7)
+if NIVEL:   # colores de la ficha (docs/fidelidad/mechero-deluxe.md): base niquelada, tubo de aluminio. Bandas
+    # neutras en lo torneado; en los cilindros verticales (tubo y collarín) no: dependen de la altura del reflejo, que ahí
+    # es la misma en toda la pieza, y salían de un solo gris; van en tono pintado, gris parejo (sin virar a lavanda)
+    M["metal"] = c.metal("zinc_niquelado", 0.6, "D6D2C8")
+    M["acero"] = c.metal("acero_neutro", 0.30, "9B9B98")
+    M["cromo"] = c.toon("aluminio_tubo", "CBCCCA", papel=0.0)
+    M["collarin"] = c.toon("collarin_niquelado", "B9B8B3", papel=0.0)
+    M["moleteado"] = c.toon("collarin_moleteado", "B9B8B3", papel=0.0)
+    for clave in ("cromo", "collarin", "moleteado"):
+        M[clave]["cv_parejo"], M[clave]["cv_temblor"] = 1, 0.015
+    M["moleteado"]["cv_moleteado"] = 1
+    for clave, pos, gris in (("metal", [0.0, 0.42, 0.52, 0.60, 0.72, 0.86], [0.34, 0.20, 0.92, 0.40, 0.72, 0.58]),
+                             ("acero", [0.0, 0.42, 0.51, 0.58, 0.70, 0.82], [0.32, 0.14, 0.95, 0.28, 0.80, 0.45])):
+        M[clave]["cv_bandas_pos"], M[clave]["cv_bandas_gris"] = pos, gris
+    M["grabado_crema"] = c.plano("grabado_gris_oscuro", "55585F")            # «amoxtli» que se lea sobre el níquel
+    for clave, op in (("flama_azul", 0.34), ("flama_cono", 0.95), ("flama_cono_filo", 0.55), ("flama_amarilla", 0.80), ("flama_nucleo", 0.95)):
+        M[clave]["cv_opacidad"] = op
 
 # ---------------------------------------------------------------- medidas
 ALTO = 0.137                  # dato (fragmento)
 R_TUBO, RI_TUBO = 0.00625, 0.0051        # Ø 12.5 mm y Ø interior 10.2 mm, estimados (verificar): con el Ø 11 del dato (fragmento)
 #                                           el tubo se veía delgado contra las fotos (docs/fidelidad.md)
 R_BASE = 0.045                # estimado (Ø 90 mm): base ancha y pedestal alto, como los mecheros escolares
+if NIVEL:                     # medidas de la ficha: tubo Ø 11 (dato F0); base Ø 85 (Eisco CH0088ELP, equivalente; fragmento)
+    R_TUBO, RI_TUBO, R_BASE = 0.0055, 0.0045, 0.0425
 Z_CUBO = 0.034                # tapa del cubo de la base: ahí asientan el tubo y el collarín (antes 0.046: el tubo se veía corto;
 #                               ahora mide 103 mm y el alto total sigue en 137 mm, dato)
 Z_OLIVA = 0.0280
@@ -91,24 +122,45 @@ def oliva_estriada(nombre, largo, mat, dientes=4, d0=0.0):
     for k in range(dientes):
         perfil += [(0.0031, z + k * paso), (R_OLIVA, z + k * paso + 0.0006), (0.0031, z + (k + 1) * paso)]
     perfil += [(0.0031, largo - 0.0006), (0.0024, largo), (0.0, largo)]
-    return c.torneado(nombre, perfil, 28, mat, abajo=False, arriba=False)
+    return torneado(nombre, perfil, 28, mat, abajo=False, arriba=False)
+
+
+def en_domo(nombre, cuerpo, alto, r0, mat, sep=0.0002):
+    """Texto al frente del domo de la base, envuelto en su cono (de la orilla R_BASE − 3 mm a r = 28 mm), a `sep` de la cara."""
+    r1, z1 = R_BASE - 0.0030, 0.0072
+    m = (0.0118 - z1) / (r1 - 0.0280)
+    cosa = 1 / math.hypot(1, m)
+    me = c.texto_malla(cuerpo, alto, mat)
+    for v in me.vertices:
+        r_, a = r0 - v.co.y * cosa, math.radians(-90) + v.co.x / r0
+        z = z1 + (r1 - r_) * m
+        r_, z = r_ + sep * m * cosa, z + sep * cosa
+        v.co = (r_ * math.cos(a), r_ * math.sin(a), z)
+    ob = bpy.data.objects.new(nombre, me)
+    c.sc.collection.objects.link(ob)
+    return ob
 
 
 # ---------------------------------------------------------------- base, entrada de gas y boquilla
 def hacer_base():
     perfil = [(0.0, 0.0), (R_BASE - 0.0015, 0.0), (R_BASE, 0.0015), (R_BASE, 0.0042), (R_BASE - 0.0030, 0.0072), (0.0280, 0.0118), (0.0165, 0.0160),
               (0.0120, 0.0200), (0.0100, 0.0250), (0.0095, Z_CUBO - 0.0010), (0.0087, Z_CUBO), (0.0, Z_CUBO)]
-    b = c.torneado("base", perfil, 64, M["metal"], abajo=False, arriba=False)
+    b = torneado("base", perfil, 64, M["metal"], abajo=False, arriba=False)
     # tres nervios bajos en el domo (silueta y agarre): la base no es un plato liso
     nervios = []
     for k in range(3):
         a = math.radians(90 + 120 * k)
         d = Vector((math.cos(a), math.sin(a), 0))
-        nervios.append(c.tubo(f"nervio_{k}", [d * 0.0125 + Vector((0, 0, 0.0185)), d * 0.026 + Vector((0, 0, 0.0124)), d * 0.041 + Vector((0, 0, 0.0074))],
+        nervios.append(c.tubo(f"nervio_{k}", [d * 0.0125 + Vector((0, 0, 0.0185)), d * 0.026 + Vector((0, 0, 0.0124)), d * (R_BASE - 0.004) + Vector((0, 0, 0.0074))],
                               [0.0026, 0.0028, 0.0023], M["metal"], lados=10))
     gas = c.grabado("txt_gas", "GAS LP", 0.0044, Matrix.Translation((0, -0.0345, 0.0101)) @ Matrix.Rotation(math.radians(18), 4, "X"), M["grabado_negro"])
     # §14: logo de la familia, abajo de «GAS LP», en la misma pendiente del domo
     marca_logo = c.logo(None, 0.0034, Matrix.Translation((0, -0.0395, 0.0084)) @ Matrix.Rotation(math.radians(18), 4, "X"))
+    if NIVEL:                                             # pegados al domo: planos, sus puntas quedaban 0.3 mm en el aire
+        for o in (gas, marca_logo):
+            bpy.data.objects.remove(o)
+        gas = en_domo("txt_gas", "GAS LP", 0.0044, 0.0322, M["grabado_negro"])
+        marca_logo = en_domo("logo", "amoxtli", 0.0034, 0.0370, M["grabado_crema"])
     gas = c.unir([gas, marca_logo], "txt_gas")
     base = c.unir([b] + nervios + [gas], "mechero_base")
     c.parte(base, "mechero_base", 0.0011)
@@ -119,9 +171,9 @@ def hacer_base():
     c.parte(ol, "mechero_entrada_gas", 0.0006, piv=(0.0100, 0, Z_OLIVA))
 
     # boquilla (esprea): pieza de latón con su orificio, dentro del arranque del tubo
-    esp = c.torneado("esprea", [(0.0, Z_CUBO + 0.0001), (0.0030, Z_CUBO + 0.0001), (0.0030, Z_CUBO + 0.0040), (0.0019, Z_CUBO + 0.0056),
+    esp = torneado("esprea", [(0.0, Z_CUBO + 0.0001), (0.0030, Z_CUBO + 0.0001), (0.0030, Z_CUBO + 0.0040), (0.0019, Z_CUBO + 0.0056),
                                 (0.0019, Z_CUBO + 0.0078), (0.0008, Z_CUBO + 0.0084), (0.0, Z_CUBO + 0.0084)], 20, M["laton"], abajo=False, arriba=False)
-    hoyo = c.torneado("esprea_orificio", [(0.0, Z_CUBO + 0.00848), (0.0005, Z_CUBO + 0.00848)], 10, M["grabado_negro"], abajo=False, arriba=False)
+    hoyo = torneado("esprea_orificio", [(0.0, Z_CUBO + 0.00848), (0.0005, Z_CUBO + 0.00848)], 10, M["grabado_negro"], abajo=False, arriba=False)
     esp = c.unir([esp, hoyo], "mechero_esprea")
     c.parte(esp, "mechero_esprea", 0.0004, piv=(0, 0, Z_CUBO + 0.0084))
     for n in ("mechero_entrada_gas", "mechero_esprea"):
@@ -141,9 +193,16 @@ def parche(z0, z1, phi, medio, r):
 
 def hacer_canon():
     z0 = Z_CUBO + 0.0002
+    if NIVEL:                                             # orificios de aire de verdad: por ellos se ve la esprea
+        tubo = manga_ventanas("canon", RI_TUBO, R_TUBO, z0, ALTO - 0.0008, [(s * math.pi / 2, MEDIO, *VENT) for s in (-1, 1)], M["cromo"])
+        boca = torneado("canon_boca", [(R_TUBO, ALTO - 0.0008), (R_TUBO - 0.0003, ALTO), (RI_TUBO + 0.0002, ALTO), (RI_TUBO, ALTO - 0.0008)],
+                        72, M["cromo"], abajo=False, arriba=False)
+        cn = c.unir([tubo, boca], "mechero_canon")
+        c.parte(cn, "mechero_canon", 0.0008, piv=(0, 0, z0))
+        return
     perfil = [(R_TUBO, z0), (R_TUBO, ALTO - 0.0006), (R_TUBO - 0.0003, ALTO), (RI_TUBO + 0.0002, ALTO), (RI_TUBO, ALTO - 0.0006),
               (RI_TUBO, z0), (R_TUBO, z0)]
-    tubo = c.torneado("canon", perfil, 48, M["cromo"], abajo=False, arriba=False)
+    tubo = torneado("canon", perfil, 48, M["cromo"], abajo=False, arriba=False)
     suavizar_por_angulo(tubo)
     # orificios de aire: dos, opuestos, al frente y atrás (dibujados oscuros; se ven por las ventanas del collarín)
     quads = parche(VENT[0], VENT[1], math.radians(-90), MEDIO, R_TUBO + 0.00008) + parche(VENT[0], VENT[1], math.radians(90), MEDIO, R_TUBO + 0.00008)
@@ -155,6 +214,7 @@ def hacer_canon():
 # ---------------------------------------------------------------- collarín: manga con dos ventanas reales
 def manga_ventanas(nombre, ri, ro, z0, z1, ventanas, mat, na=72):
     """Manga (tubo de pared gruesa) con ventanas rectangulares recortadas: [(phi_centro, medio_angulo, za, zb)]."""
+    na = 4 * round(na * REDONDEO / 4)                     # múltiplo de 4: las ventanas quedan centradas en los ejes
     zs = sorted({z0, z1, *[v[2] for v in ventanas], *[v[3] for v in ventanas]})
     paso = 2 * math.pi / na
 
@@ -189,14 +249,35 @@ def manga_ventanas(nombre, ri, ro, z0, z1, ventanas, mat, na=72):
     return suavizar_por_angulo(c.malla(nombre, bm, mat))
 
 
+def anillo_moleteado(nombre, ri, ro, z0, z1, dientes):
+    """Anillo con crestas rectas de verdad para los dedos (caras planas, cv_moleteado), en los tres niveles."""
+    bm = bmesh.new()
+    n = 2 * dientes
+    ang = [2 * math.pi * k / n for k in range(n)]
+    aro = lambda r, z: [bm.verts.new((q * math.cos(a), q * math.sin(a), z)) for q, a in zip(r, ang)]
+    fuera = [ro if k % 2 else ro - 0.0005 for k in range(n)]
+    a, b, d, e = aro([ri] * n, z0), aro(fuera, z0), aro(fuera, z1), aro([ri] * n, z1)
+    for k in range(n):
+        j = (k + 1) % n
+        for p, q in ((a, b), (b, d), (d, e)):
+            bm.faces.new((p[k], p[j], q[j], q[k]))
+    return c.malla(nombre, bm, M["moleteado"], suave=False)
+
+
 def hacer_collarin():
     ri, ro = R_TUBO + 0.0004, R_TUBO + 0.0038
     # cerrado en el .glb: las ventanas quedan a los lados (±X), a 90° de los orificios del tubo (frente y atrás)
-    manga = manga_ventanas("collarin", ri, ro, COL[0], COL[1], [(0.0, MEDIO, *VENT), (math.pi, MEDIO, *VENT)], M["acero"])
+    manga = manga_ventanas("collarin", ri, ro, COL[0], COL[1], [(0.0, MEDIO, *VENT), (math.pi, MEDIO, *VENT)], M["collarin" if NIVEL else "acero"])
     # dos cordones moleteados (arriba y abajo) para agarrarlo
     cordones = []
     for z in (COL[0] + 0.0022, COL[1] - 0.0022):
         cordones.append(formas.toro("cordon", ro + 0.0002, 0.0011, (0, 0, z), M["acero"], n=48, m=10))
+    if NIVEL:
+        for o in cordones:
+            bpy.data.objects.remove(o)
+        d = {"ligera": 24, "alta": 32, "deluxe": 48}[NIVEL]
+        cordones = [anillo_moleteado(f"cordon_{k}", ro - 0.0002, ro + 0.0011, za, zb, d)
+                    for k, (za, zb) in enumerate(((COL[0] + 0.0004, COL[0] + 0.0044), (COL[1] - 0.0026, COL[1] - 0.0004)))]
     col = c.unir([manga] + cordones, "mechero_collarin")
     c.parte(col, "mechero_collarin", 0.0007, piv=(0, 0, COL[0]))
     c.colgar_de(col, c.PARTES["mechero_canon"])
@@ -206,7 +287,7 @@ def hacer_collarin():
 def gota(nombre, perfil, mat, lados=32):
     """Sólido de revolución con el perfil suavizado (silueta de gota, sin quiebres)."""
     pts = c.catmull([(r, h, 0) for r, h in perfil], 5)
-    return c.torneado(nombre, [(max(p.x, 0.0), p.y) for p in pts], lados, M[mat], abajo=False, arriba=False)
+    return torneado(nombre, [(max(p.x, 0.0), p.y) for p in pts], lados, M[mat], abajo=False, arriba=False)
 
 
 def ondular(ob, alto, ladeo, ondas, fase=0.0):
@@ -291,7 +372,10 @@ def hacer_manguera():
     ro, ri, estria, paso_e, lados = 0.0064, 0.0045, 0.00028, 0.0040, 16
     ctrl = [(0.0205, 0.0, Z_OLIVA), (0.054, 0.0, Z_OLIVA), (0.090, 0.004, 0.0170), (0.120, 0.030, 0.0070), (0.150, 0.075, 0.0066),
             (0.180, 0.118, 0.0120), (0.195, 0.148, 0.0320), (LLAVE.x, 0.166, 0.0480), (LLAVE.x, 0.186, Z_SALIDA), (LLAVE.x, 0.2105, Z_SALIDA)]
-    ruta, s = por_largo(hermite(ctrl, (1, 0, 0), (0, 1, 0)), paso_e / 4)
+    por_estria = 4
+    if NIVEL == "ligera":
+        lados, por_estria = 10, 2
+    ruta, s = por_largo(hermite(ctrl, (1, 0, 0), (0, 1, 0)), paso_e / por_estria)
     L = s[-1]
     # estrías: una cresta cada 4 mm (cuatro anillos por estría); lisa en los 3 mm de cada punta (el corte del hule)
     radios = [ro + (estria * (0.5 - 0.5 * math.cos(2 * math.pi * x / paso_e)) if 0.003 < x < L - 0.003 else 0.0) for x in s]
@@ -350,7 +434,7 @@ def hacer_manguera():
 # ---------------------------------------------------------------- llave del gas de la mesa (un cuarto de vuelta)
 def hacer_llave():
     x, y = LLAVE.x, LLAVE.y
-    cuerpo = c.torneado("llave_cuerpo", [(0.0, 0.0), (0.0225, 0.0), (0.0225, 0.0030), (0.0172, 0.0030), (0.0150, 0.0048), (0.0085, 0.0058), (0.0080, 0.0400),
+    cuerpo = torneado("llave_cuerpo", [(0.0, 0.0), (0.0225, 0.0), (0.0225, 0.0030), (0.0172, 0.0030), (0.0150, 0.0048), (0.0085, 0.0058), (0.0080, 0.0400),
                                          (0.0105, 0.0440), (0.0125, 0.0500), (0.0125, 0.0600), (0.0105, 0.0660), (0.0060, 0.0690),
                                          (0.0060, 0.0718), (0.0, 0.0718)], 40, M["metal"], abajo=False, arriba=False,
                         marco=Matrix.Translation((x, y, 0)))
@@ -364,7 +448,7 @@ def hacer_llave():
     ll = c.unir([cuerpo, sal, *tor], "mechero_llave_gas")
     c.parte(ll, "mechero_llave_gas", 0.0010, piv=(x, y, 0))
     # palanca coral: cruzada respecto a la salida = cerrada (así va en el .glb); gira 90° para abrir
-    eje = c.torneado("palanca_eje", [(0.0, 0.0720), (0.0072, 0.0720), (0.0078, 0.0735), (0.0078, 0.0790), (0.0066, 0.0802), (0.0, 0.0802)], 24,
+    eje = torneado("palanca_eje", [(0.0, 0.0720), (0.0072, 0.0720), (0.0078, 0.0735), (0.0078, 0.0790), (0.0066, 0.0802), (0.0, 0.0802)], 24,
                      M["coral"], abajo=False, arriba=False, marco=Matrix.Translation((x, y, 0)))
     mango = c.caja("palanca_mango", (0.046, 0.0105, 0.0062), (x + 0.0215, y, 0.0762), M["coral"], bisel=0.3)
     pal = c.unir([eje, mango], "mechero_llave_palanca")
@@ -381,6 +465,12 @@ CJ = (0.052, 0.036, 0.015)
 M["carton"] = c.toon("carton_cerillos", "F2E3B3", papel=0.45, giro_sombra=0.08, sat_sombra=1.1)
 M["madera"] = c.toon("madera_cerillo", "E3C48E", papel=0.3, giro_sombra=0.06, sat_sombra=1.05)
 M["cabeza"] = c.toon("cabeza_cerillo", "B5523B", papel=0.0, giro_sombra=0.0, sat_sombra=1.0, sombra=0.75)
+
+
+def extras_del_tacto():
+    """Lo que la página necesita para mover cada parte (radianes, giro en +z de Blender desde la pose del .glb: cerrado)."""
+    c.PARTES["mechero_collarin"]["cv_giro_max"] = math.pi / 2         # 0: aire cerrado; máximo: ventanas alineadas
+    c.PARTES["mechero_llave_palanca"]["cv_giro_max"] = math.pi / 2    # 0: gas cerrado; máximo: en línea con la salida
 
 
 def hacer_cerillos():
@@ -402,7 +492,7 @@ def hacer_cerillos():
     # el cerillo: palito de 2.2 mm × 50 mm con su cabeza, acostado sobre la caja (origen en su centro)
     zc = h + 0.0013
     palo = c.caja("cerillo_palo", (0.046, 0.0022, 0.0022), (x - 0.002, y + 0.006, zc), M["madera"], bisel=0.2, seg=1)
-    cab = c.torneado("cerillo_cabeza", [(0.0, 0.0), (0.0012, 0.0004), (0.0018, 0.0016), (0.0017, 0.0034), (0.0010, 0.0046), (0.0, 0.0050)], 12,
+    cab = torneado("cerillo_cabeza", [(0.0, 0.0), (0.0012, 0.0004), (0.0018, 0.0016), (0.0017, 0.0034), (0.0010, 0.0046), (0.0, 0.0050)], 12,
                      M["cabeza"], abajo=False, arriba=False, marco=c.hacia((1, 0, 0), (x + 0.0205, y + 0.006, zc)))
     ce = c.unir([palo, cab], "mechero_cerillo")
     c.parte(ce, "mechero_cerillo", 0.0005, piv=(x, y + 0.006, zc))
@@ -416,12 +506,19 @@ hacer_flamas()
 hacer_manguera()
 hacer_llave()
 hacer_cerillos()
+if NIVEL:
+    extras_del_tacto()
 
 P = c.PARTES
 c.choques(permitidos=[("mechero_flama_azul", "mechero_flama_amarilla"), ("mechero_flama_cono", "mechero_flama_amarilla"), ("mechero_flama_azul", "mechero_flama_cono"),
                       ("mechero_base", "mechero_esprea"), ("mechero_base", "mechero_entrada_gas"), ("mechero_caja_cerillos", "mechero_cerillo")])
 raiz, heroe, cuenta = c.armar("mechero")
 mesa = c.mesa()
+if NIVEL:                                            # un nivel: sin capturas ni portada; el .blend queda como el .glb
+    c.informe(cuenta, heroe)
+    c.exportar_glb(raiz, ARGS[0])
+    bpy.ops.wm.save_as_mainfile(filepath=ARGS[1])
+    sys.exit(0)
 FLAMAS = ("mechero_flama_azul", "mechero_flama_cono", "mechero_flama_amarilla")
 
 

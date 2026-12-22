@@ -5,7 +5,7 @@
 # comprimidos (no desde el .blend): ahí se ve si la cuantización junta capas a micras o hunde letras y rayas. Sale en
 # dos hojas (hasta 18 filas cada una: más pasaría el límite de 16 383 px del webp).
 #     bash plantilla/modelos/microscopio/fuentes/hoja-niveles.sh [cuadros: frente,lado,…]
-#     INSTR=balanza bash plantilla/modelos/microscopio/fuentes/hoja-niveles.sh   (la misma hoja para la balanza)
+#     INSTR=balanza bash plantilla/modelos/microscopio/fuentes/hoja-niveles.sh   (la misma hoja para la balanza o el mechero)
 set -e
 cd "$(dirname "$0")"
 BLENDER="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}"
@@ -16,7 +16,8 @@ TMP="$(mktemp -d)"
 w() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
 SOLO="${1:-}"
 declare -A GLB=([microscopio]=frente,4x,10x,40x,100x,ocular,etiqueta,vernier_x,vernier_y,laminilla
-  [balanza]=lectura,b500,b100,b10a,b10b,b10c,j500,j100,j10,fiel,base,frasco)
+  [balanza]=lectura,b500,b100,b10a,b10b,b10c,j500,j100,j10,fiel,base,frasco
+  [mechero]=frente,azul,amarilla,abierto,cerrado,boca,base,entrada,manguera,cerillos)
 GLB_CUADROS=${GLB[$INSTR]}
 declare -A TITULO=([ligera]=Ligera [alta]=Alta [deluxe]=Deluxe)
 for N in ligera alta deluxe; do
