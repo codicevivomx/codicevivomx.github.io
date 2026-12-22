@@ -275,8 +275,7 @@ def hacer_collarin():
     if NIVEL:
         for o in cordones:
             bpy.data.objects.remove(o)
-        d = {"ligera": 24, "alta": 32, "deluxe": 48}[NIVEL]
-        cordones = [anillo_moleteado(f"cordon_{k}", ro - 0.0002, ro + 0.0011, za, zb, d)
+        cordones = [anillo_moleteado(f"cordon_{k}", ro - 0.0002, ro + 0.0011, za, zb, 48)   # las mismas crestas en los tres: con menos se notaba el cambio
                     for k, (za, zb) in enumerate(((COL[0] + 0.0004, COL[0] + 0.0044), (COL[1] - 0.0026, COL[1] - 0.0004)))]
     col = c.unir([manga] + cordones, "mechero_collarin")
     c.parte(col, "mechero_collarin", 0.0007, piv=(0, 0, COL[0]))
@@ -374,7 +373,7 @@ def hacer_manguera():
             (0.180, 0.118, 0.0120), (0.195, 0.148, 0.0320), (LLAVE.x, 0.166, 0.0480), (LLAVE.x, 0.186, Z_SALIDA), (LLAVE.x, 0.2105, Z_SALIDA)]
     por_estria = 4
     if NIVEL == "ligera":
-        lados, por_estria = 10, 2
+        lados = 12                                        # con dos anillos por estría se veía lisa
     ruta, s = por_largo(hermite(ctrl, (1, 0, 0), (0, 1, 0)), paso_e / por_estria)
     L = s[-1]
     # estrías: una cresta cada 4 mm (cuatro anillos por estría); lisa en los 3 mm de cada punta (el corte del hule)

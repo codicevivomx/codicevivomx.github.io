@@ -2443,7 +2443,7 @@ Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instru
 
 ## C → A · 22 dic · mechero en tres niveles (`piezas/mechero-deluxe`)
 
-- `mechero-{ligera,alta,deluxe}.glb`: 93, 145 y 174 KB. Mismos nodos y pivotes que `mechero.glb`, que no cambia.
+- `mechero-{ligera,alta,deluxe}.glb`: 125, 159 y 191 KB (normales a 10 bits). Mismos nodos y pivotes que `mechero.glb`, que no cambia.
 - Extras nuevos: `cv_giro_max` (π/2) en `mechero_collarin` y `mechero_llave_palanca`. Collarín en 0° = aire cerrado
   (flama amarilla); en 90° = ventanas alineadas (flama azul). Palanca en 0° = gas cerrado; en 90° = abierto.
 - Las ventanas de aire son reales: al girar el collarín se ve la esprea.

@@ -59,11 +59,11 @@ toda la pieza, y quedaban de un solo gris.
 
 | Nivel | Triángulos | Peso (`.glb`) | Qué cambia |
 |---|---|---|---|
-| ligera | 18.4 k | 95 212 B | menos lados al tornear y 24 dientes en el moleteado |
-| alta | 33.1 k | 148 164 B | 32 dientes |
-| deluxe | 43.1 k | 177 872 B | 48 dientes |
+| ligera | 24.1 k | 128 272 B | menos lados al tornear |
+| alta | 33.5 k | 163 284 B | lados de siempre |
+| deluxe | 43.1 k | 195 204 B | más lados al tornear |
 
-Los tres en 14 bits de posición y 8 de normales, dentro de los topes generales (170, 250 y 600 KB).
+Los tres en 14 bits de posición y 10 de normales (con 8, los bordes de las bandas del níquel salían escalonados), dentro de los topes generales (170, 250 y 600 KB).
 
 Hojas: [deluxe, 18 cuadros](mechero-deluxe-hoja.webp) y los tres niveles lado a lado ([1](mechero-niveles-hoja-1.webp),
 [2](mechero-niveles-hoja-2.webp)). Los diez últimos renglones salen del `.glb`: a simple vista son iguales a los del
