@@ -89,6 +89,47 @@ Para preguntar antes de tocar: `M.peligroEn("capsula")`. Todo el detalle: [ollin
 4. El agua **no** hierve a 100 °C en todos lados: sale de la presión del lugar (92.4 °C a 2300 m). Lee `ebullicion_C`.
 5. Si sale `ollin_falla`, un objeto quedó aislado (`en_cuarentena`): muestra el aviso y pasa `M.reporte()` a A.
 
+## Fuerzas y óptica (21 dic 2026): cómo se conectarán
+
+Hay dos módulos más, del carril D: `mecanica.js` (balanza, dinamómetro, prensa de jeringas) y `optica.js`
+(microscopio y estereoscopio). **Ninguna pieza está conectada**: balanza, dinamómetro, prensa, microscopio y
+estereoscopio siguen con su código propio. Esto es el plan para su dueño (C), no algo hecho. La API de cada uno, con
+ejemplo, está en [ollin-fuerzas.md](ollin-fuerzas.md) §4 y [ollin-optica.md](ollin-optica.md) §4; se prueban a mano en
+`plantilla/interactivos/ollin/fuerzas.html` y `optica.html`.
+
+Lo mismo para las cinco, en este orden:
+
+1. **Mesa:** `crearMundo({ modulos: [mecanica] | [optica], calibracion, semilla })` y declarar el instrumento antes del
+   primer paso. Los datos salen de la ficha de la pieza (`datos-instrumentos/<pieza>.json`), nunca de un número puesto
+   en el código: si falta uno, la mesa no se arma y el error lo nombra.
+2. **Mano:** cada gesto que hoy cambia una variable de la pieza pasa a ser una llamada a la acción.
+3. **Dibujo:** en cada cuadro, `M.cuadro(ms)` y pintar con `M.ver(id)`. Se borran de la pieza las cuentas, los
+   cronómetros y las animaciones «de mentira» (el fiel que oscila con un seno, el desenfoque calculado aparte).
+4. **Guíame:** las condiciones leen `M.estado()` (`balanza_en_cero`, `dina_lectura_N`, `micro_en_foco`…).
+5. **Sonido y avisos:** `M.cuando("tope" | "se_aquieta" | "toca_laminilla" | "se_mancha", id, …)`.
+6. **Prueba:** la suite de la pieza compara lo que se ve con `M.ver`; los números ya están probados en
+   `probar-ollin-fuerzas.mjs` y `probar-ollin-optica.mjs`.
+
+| Pieza | Se declara con | La mano | Se dibuja con | Falta antes de conectar |
+|---|---|---|---|---|
+| Balanza | `M.balanza("balanza", {})` | `carga_g` (lo que hay en el platillo), `pesas_g` (suma de los tres jinetes), `cero_g` (perilla) | `angulo_grados` → el fiel y el brazo; `en_cero`, `quieto`, `tope` | calibrar sensibilidad, inercia y freno contra la balanza real (MEC2); el brazo del platillo |
+| Dinamómetro | `M.dinamometro("dina", {})` | `colgado_g`, `jalon_N` (la mano), `empuje_N` (dentro del agua), `cero_mm` | `alargamiento_mm` → resorte e indicador; `lectura_N` | medir el resorte (mm por newton) y el freno (MEC1) |
+| Prensa | `M.prensa("prensa", { d_chica_mm, d_grande_mm, capacidad_chica_mL, capacidad_grande_mL, agua_mL })` | `chica_mL` (el émbolo que empuja la mano), `carga_g` | `embolo_chico_mm`, `embolo_grande_mm`, `presion_kPa`, `fuerza_dedo_N` | cambiar de jeringa es otra mesa (se declara de nuevo); fricción del émbolo sin dato |
+| Microscopio | `M.optico("micro", { ocular, objetivos, condensador, foco_um, detector_um, gota_um })` | `objetivo` (revólver), `platina_um` (macro y micro suman al mismo número), `iris`, `lampara`, `aceite`, `aceite_condensador`, `limpiar` | `desenfoque_en_profundidades` → desenfoque; `luz` → brillo; `campo_mm` → escala de la muestra; `resolucion_um` → detalle | escribir en la ficha las aperturas y distancias de trabajo del modelo real («verificar»); decidir dónde está `foco_um` en la carrera del modelo 3D |
+| Estereoscopio | `M.optico("estereo", { ocular, objetivos, foco_um, detector_um })` (sin condensador) | `objetivo` (2× o 4×), `platina_um` (aquí es la altura del cabezal, con signo: subir el cabezal = bajar la platina), `lampara` | igual | aperturas del modelo real («verificar»): hoy `estereoscopio.json` no las trae |
+
+**Enlaces entre módulos que no se hicieron** (se escriben aquí para quien los haga):
+
+- **Balanza ← libro de masa.** Hoy `carga_g` la da la página. Cuando la balanza comparta mesa con el térmico (pesar la
+  cápsula con sal), la página hará en cada cuadro `M.balanza("balanza", { carga_g: M.masa_g("capsula") })`
+  (`M.masa_g` ya existe en el térmico). No hace falta tocar el núcleo. Si
+  algún día se quiere sin página de por medio, es un cambio de interfaz del módulo: avisar a A.
+- **Dinamómetro ← empuje.** `empuje_N` lo da la página (ρ g V de la ficha) hasta que exista `fluidos.js` con
+  Arquímedes; entonces la prensa se muda allá sin cambiar de nombres.
+- **Microscopio ← muestra.** El motor no sabe qué hay en la laminilla: la pieza decide qué dibujar con `resolucion_um`
+  y `campo_mm`. El aviso «célula encontrada» que B pidió a C se puede armar con `micro_en_foco` y `micro_objetivo`.
+- **Mecánica y óptica juntas con el térmico:** ya conviven en una mesa sin cambiar la huella del térmico (probado).
+
 ## Lo que todavía no hay
 
 Hollín, daño por temperatura, hervor violento, hielo (el gas, el gas suelto y la llamarada ya están: térmico 1.2.0 y 1.3.0); el inspector `?ollin=1`,

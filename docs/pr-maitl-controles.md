@@ -1,6 +1,6 @@
 # PR de A · `motores/maitl-2` → `main` (Maitl etapa 2: controles)
 
-Para Gato. **El PR no está abierto**: lo abre el coordinador. Título: «A · maitl controles · 28 dic 2026».
+Para Gato. **El PR no está abierto**: lo abre el coordinador. Título: «A · maitl controles · 23 dic 2026».
 Sale de main `5810644`. Diseño y estado: `docs/maitl-tacto.md` §3d y §4 («Cómo quedó la etapa 2»).
 
 ## Qué trae

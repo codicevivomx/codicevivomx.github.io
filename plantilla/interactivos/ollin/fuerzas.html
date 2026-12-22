@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Ollin · prueba de fuerzas · Códice Vivo</title>
+<meta name="description" content="Página de prueba del motor Ollin: balanza de tres brazos, dinamómetro y prensa de jeringas.">
+<link rel="stylesheet" href="../kit/tema.css">
+<link rel="stylesheet" href="ollin.css">
+<script src="../kit/tema.js"></script>
+<script type="module" src="fuerzas-prueba.js"></script>
+</head>
+<body class="ollin-prueba">
+<main id="app">
+  <h1>Prueba de Ollin · fuerzas</h1>
+  <p class="entrada">Mueve los controles: el motor calcula cómo oscila, se frena y se detiene cada instrumento.</p>
+  <p id="falla" class="mensaje aviso" role="alert" hidden></p>
+
+  <section class="tarjeta" aria-labelledby="t-balanza">
+    <h2 id="t-balanza">Balanza de tres brazos</h2>
+    <svg class="dibujo" viewBox="0 0 300 120" role="img" aria-labelledby="d-balanza">
+      <title id="d-balanza">Brazo de la balanza visto de frente. El giro se dibuja diez veces más grande que el real.</title>
+      <path class="trazo fino" d="M262 34v52M256 60h12M258 47h8M258 73h8"/>
+      <path class="trazo" d="M110 62 98 104h24z"/>
+      <g id="b-brazo"><path class="trazo grueso" d="M40 60h212"/><path class="trazo" d="M40 60v26M24 86h32"/><rect id="b-muestra" class="relleno" x="30" y="76" width="20" height="10" rx="2"/></g>
+      <circle class="relleno" cx="110" cy="60" r="4"/>
+    </svg>
+    <dl class="lecturas">
+      <div><dt>Ángulo del fiel</dt><dd id="b-angulo">—</dd></div>
+      <div><dt>Desequilibrio</dt><dd id="b-deseq">—</dd></div>
+      <div><dt>Torque</dt><dd id="b-torque">—</dd></div>
+      <div><dt>Pesas</dt><dd id="b-pesas">—</dd></div>
+    </dl>
+    <p id="b-mensaje" class="mensaje" aria-live="polite"></p>
+    <p class="de-prueba"><strong>Calibración de prueba, sin medir en la balanza real:</strong> sensibilidad (0.65° por gramo), tope, brazo del platillo, inercia y freno. Cuánto oscila y cuánto tarda en detenerse todavía no es dato.</p>
+    <div class="controles">
+      <label for="b-carga">En el platillo</label>
+      <select id="b-carga">
+        <option value="0">Nada</option>
+        <option value="10.329">Moneda de $10 (10.329 g)</option>
+        <option value="7.07">Moneda de $5 (7.07 g)</option>
+        <option value="86.4">Piedra de ejemplo (86.4 g)</option>
+        <option value="246.3">Muestra de 246.3 g</option>
+        <option value="1030">Botella de 1 L (1030 g): sobrecarga</option>
+      </select><span></span>
+      <label for="b-p500">Pesa de 500 g</label><input id="b-p500" type="range" min="0" max="500" step="100" value="0"><output for="b-p500"></output>
+      <label for="b-p100">Pesa de 100 g</label><input id="b-p100" type="range" min="0" max="100" step="10" value="0"><output for="b-p100"></output>
+      <label for="b-p10">Pesa de 10 g</label><input id="b-p10" type="range" min="0" max="10" step="0.05" value="0"><output for="b-p10"></output>
+      <label for="b-cero">Perilla de cero</label><input id="b-cero" type="range" min="-1.5" max="1.5" step="0.02" value="0"><output for="b-cero"></output>
+    </div>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="t-dina">
+    <h2 id="t-dina">Dinamómetro de 5 N</h2>
+    <svg class="dibujo alto" viewBox="0 0 300 190" role="img" aria-labelledby="d-dina">
+      <title id="d-dina">Dinamómetro colgado: el resorte se estira y el indicador baja por la escala de 0 a 5 newtons.</title>
+      <rect class="trazo" x="130" y="14" width="40" height="160" rx="6"/>
+      <g id="d-escala" class="trazo fino"></g>
+      <polyline id="d-resorte" class="trazo" points=""/>
+      <g id="d-indicador"><path class="trazo grueso" d="M130 0h40"/><path class="trazo" d="M150 0v18m0 0q8 4 0 9"/><rect id="d-pesa" class="relleno" x="140" y="27" width="20" height="14" rx="2"/></g>
+    </svg>
+    <dl class="lecturas">
+      <div><dt>Marca</dt><dd id="d-lectura">—</dd></div>
+      <div><dt>Escala de gramos</dt><dd id="d-gramos">—</dd></div>
+      <div><dt>Alargamiento</dt><dd id="d-largo">—</dd></div>
+      <div><dt>Fuerza neta</dt><dd id="d-fuerza">—</dd></div>
+    </dl>
+    <p id="d-mensaje" class="mensaje" aria-live="polite"></p>
+    <p class="de-prueba"><strong>Calibración de prueba, sin medir en el dinamómetro real:</strong> resorte (20 mm por newton), masa del indicador y freno. Cuánto se estira y cuánto oscila todavía no es dato; la fuerza (masa × g) sí.</p>
+    <div class="controles">
+      <label for="d-colgado">Cuelga del gancho</label>
+      <select id="d-colgado">
+        <option value="0">Nada</option>
+        <option value="66.3">Cilindro de aluminio (66.3 g)</option>
+        <option value="100">Pesa de 100 g</option>
+        <option value="300">Pesa de 300 g</option>
+        <option value="600">Pesa de 600 g: sobrecarga</option>
+      </select><span></span>
+      <label for="d-jalon">Jalón con el dedo</label><input id="d-jalon" type="range" min="0" max="6" step="0.05" value="0"><output for="d-jalon"></output>
+      <label for="d-empuje">Empuje del agua</label><input id="d-empuje" type="range" min="0" max="1" step="0.01" value="0"><output for="d-empuje"></output>
+      <label for="d-cero">Desajuste del cero</label><input id="d-cero" type="range" min="-3" max="3" step="0.5" value="0"><output for="d-cero"></output>
+    </div>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="t-prensa">
+    <h2 id="t-prensa">Prensa de jeringas (Pascal)</h2>
+    <svg class="dibujo alto" viewBox="0 0 300 190" role="img" aria-labelledby="d-prensa">
+      <title id="d-prensa">Dos jeringas unidas por una manguera: al bajar el émbolo chico, el grande sube menos.</title>
+      <path class="trazo" d="M85 170v10h130v-10"/>
+      <rect id="p-agua1" class="agua" x="70" y="170" width="30" height="0"/><rect id="p-agua2" class="agua" x="190" y="170" width="50" height="0"/>
+      <path class="trazo" d="M70 40v130h30V40M190 40v130h50V40"/>
+      <path id="p-emb1" class="trazo grueso" d="M70 0h30M85 0v-30M75-30h20"/>
+      <g id="p-emb2"><path class="trazo grueso" d="M190 0h50M215 0v-30M195-30h40"/><rect id="p-pesa" class="relleno" x="203" y="-46" width="24" height="16" rx="2"/></g>
+    </svg>
+    <dl class="lecturas">
+      <div><dt>Presión del agua</dt><dd id="p-presion">—</dd></div>
+      <div><dt>Fuerza del dedo</dt><dd id="p-dedo">—</dd></div>
+      <div><dt>Peso de la carga</dt><dd id="p-peso">—</dd></div>
+      <div><dt>Multiplica la fuerza</dt><dd id="p-ventaja">—</dd></div>
+      <div><dt>Émbolo chico</dt><dd id="p-chico">—</dd></div>
+      <div><dt>Émbolo grande</dt><dd id="p-grande">—</dd></div>
+    </dl>
+    <p id="p-mensaje" class="mensaje" aria-live="polite"></p>
+    <p class="de-prueba"><strong>Sin calibración:</strong> la prensa no usa valores de prueba; los diámetros son los de su ficha. No incluye la fricción de los émbolos ni la altura del agua.</p>
+    <div class="controles">
+      <label for="p-salida">Jeringa grande</label>
+      <select id="p-salida">
+        <option value="15.9,10">10 mL (Ø 15.9 mm)</option>
+        <option value="20.05,20" selected>20 mL (Ø 20.05 mm)</option>
+        <option value="29,50">50 mL (Ø 29 mm)</option>
+      </select><span></span>
+      <label for="p-chica">Agua en la chica (5 mL)</label><input id="p-chica" type="range" min="0" max="5" step="0.1" value="5"><output for="p-chica"></output>
+      <label for="p-carga">Carga sobre la grande</label><input id="p-carga" type="range" min="0" max="500" step="10" value="100"><output for="p-carga"></output>
+    </div>
+  </section>
+
+  <div class="botones"><button type="button" id="reiniciar">Volver a empezar</button></div>
+  <p class="pie">Página de prueba del carril D (no es una pieza). Sensibilidad, inercia y frenos son de prueba: todavía no se miden en la escuela. Diámetros de las jeringas: los de la ficha de la prensa. Diseño y fuentes: docs/ollin-fuerzas.md.</p>
+</main>
+</body>
+</html>
