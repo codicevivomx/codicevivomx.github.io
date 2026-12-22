@@ -301,7 +301,7 @@ function viajar(pose, dur, alTerminar) {
 // ---------------------------------------------------------------- modelo
 const partes = {}, zonas = [], tocables = [], realces = {};
 const GROSOR = { micro_base: 0.0011, micro_brazo: 0.0011, micro_platina: 0.001, micro_tubo: 0.0009, micro_tornillo_macro: 0.0009 };
-const brillo = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: 0xfff1c0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+const brillo = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: 0xeef4ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
 brillo.scale.set(0.07, 0.07, 1);
 
 const ALIAS = { micro_pinon: "micro_cremallera" };   // el piñón comparte ficha con la cremallera
@@ -350,7 +350,10 @@ function crearPintor() {
     leer: (datos) => new Promise((ok, mal) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
     ocupado: () => dedosAbajo > 0 || !!gesto || !!viaje,
     // el grosor de la tinta lo dice la parte; la laminilla va sin contorno
-    grosor: (o) => { const n = parteDe(o); return !n || n === "micro_laminilla" ? 0 : GROSOR[n] || 0.0008; },
+    // lo guardado de la mesa (funda, caja de laminillas, papel seda) no tiene ficha, pero sí contorno, como en Blender
+    grosor: (o) => { const n = parteDe(o); if (n === "micro_laminilla") return 0; if (n) return GROSOR[n] || 0.0008;
+      for (let q = o; q; q = q.parent) if (GUARDADOS.includes(q.name)) return 0.0008; return 0; },
+    calca: (o) => parteDe(o) === "micro_laminilla",                 // deluxe: la laminilla y sus muestras tampoco reciben tinta de pantalla
     // el cuerpo de una malla es su parte más cercana (todo lo que se mueve o tiene ficha está en «partes»)
     cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
     sinJuntar: (o) => !!o.userData.cvMuestra || guardado(o),        // las muestras de la laminilla se prenden y apagan solas; lo guardado no se mezcla con lo que sí se ve
@@ -384,7 +387,7 @@ function marcarNivel() {
     el.setAttribute("aria-pressed", String(el.dataset.nivel === TLA.eleccion));
     el.classList.toggle("en-uso", el.dataset.nivel === TLA.nivel);
   }
-  const s = $("nivel-estado"); if (s) s.textContent = TLA.nivel ? (TLA.cambiando ? "Preparando…" : TLA.nivel === "alta" ? "Alta" : "Ligera") : "";
+  const s = $("nivel-estado"); if (s) s.textContent = TLA.nivel ? (TLA.cambiando ? "Preparando…" : { ligera: "Ligera", alta: "Alta", deluxe: "Deluxe" }[TLA.nivel] || "") : "";
 }
 
 const EJE_Y = new THREE.Vector3(0, 1, 0), qTmp = new THREE.Quaternion();
@@ -421,8 +424,9 @@ function actualizarModelo() {
   partes.micro_diafragma_palanca.rotation.y = (E.diafragma - 0.5) * 1.1;
   partes.micro_perilla_luz.rotation.x = -E.intensidad * Math.PI * 1.6;
   partes.micro_interruptor.rotation.y = E.luz ? -0.28 : 0;
-  if (materiales.led) materiales.led.color.copy(LED_OFF).lerp(LED_ON, E.luz ? 0.35 + 0.65 * E.intensidad : 0);
+  if (materiales.led) materiales.led.color.copy(LED_OFF).lerp(materiales.led.userData.ledOn || LED_ON, E.luz ? 0.35 + 0.65 * E.intensidad : 0);
   brillo.visible = E.luz;
+  TLA?.luz(E.luz, E.intensidad, E.diafragma);
   brillo.material.opacity = 0.25 + 0.75 * E.intensidad;
   brillo.scale.setScalar(0.045 + 0.04 * E.intensidad);
 }
@@ -1391,6 +1395,15 @@ function actualizarSenales(s) {
   cont.setAttribute("aria-label", "Señales: " + (aviso || [...cont.querySelectorAll(".senal")].map((e) => e.textContent).join(", ")));
 }
 
+// «célula encontrada» (encontrada.js, de C): evento «celula-encontrada» en document para abrir el sub-simulador
+const ENC = { mod: null, p: null };
+function actualizarEncontrada(s) {
+  const toca = E.modo === "ocular" && E.laminilla && E.luz && s.desalineado === 0 && !CAMBIO.id && !animandoRev();
+  if (toca) ENC.p ||= import("./encontrada.js").then((mod) => { ENC.mod = mod; cambio(); }).catch((err) => reportar(err, "célula encontrada"));
+  const estilo = esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo";
+  ENC.mod?.avisarEncontrada(toca ? { m: muestra(E.muestra), datos: LAM_DATOS[E.muestra], aum: s.o.aum, fov: s.o.fov, dx: E.carroX * 1e6, dy: E.carroY * 1e6,
+    estilo, focoT: s.seco ? undefined : s.foco / s.o.tol, dof: s.dof, capas: s.o.fov <= 1800 && estilo !== "foto", b: s.b, manchado: s.manchado } : null);
+}
 let guiaActual = { control: null };
 function pintarOculares() {
   const s = estadoOptico();
@@ -1432,6 +1445,7 @@ function pintarOculares() {
   }
   if (lamPedida && lamPedida !== E.muestra) cargarLaminilla(E.muestra);   // también tras el cambio animado (no en el arranque)
   actualizarSenales(s);
+  actualizarEncontrada(s);
   actualizarBotonFoto();
   revisarReto(s, vistas);
   evaluarPasos(s);
@@ -1859,7 +1873,8 @@ function iniciar() {
   if (iniciado) return;
   iniciado = true;
   crearPintor();
-  TLA.eleccion = CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+  // «?calidad=deluxe» (pruebas y capturas): la calidad no lo conoce; Tlahcuilo sí
+  TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" && manifiesto.niveles.deluxe ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
   $("nivel-sel")?.addEventListener("click", (e) => {
     const b = /** @type {any} */ (e.target).closest?.("button[data-nivel]");
     if (b) { TLA.elegir(b.dataset.nivel).then(marcarNivel, marcarNivel); marcarNivel(); }
@@ -1982,7 +1997,7 @@ function iniciar() {
       sucio3d = false;
       uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
       if (CAL.p.lejos !== Infinity) detalleLejano(escena, camara, CAL.p.lejos);
-      renderer.render(escena, camara);
+      TLA.dibujar(escena, camara);                 // Tlahcuilo dibuja: en deluxe, con su pasada de tinta
       CAL.cuadro(t);
       vista3d(t);
     }

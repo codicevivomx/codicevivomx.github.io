@@ -898,7 +898,9 @@ if (va("recorrido")) {
   MOVIL = true;
   await abrir(412, 915, true, "index.html?captura=inicio");
   await toque(...Object.values(await centroEl("#b-conocer")));
-  const pb = JSON.parse(await evalua(`JSON.stringify((() => { for (let y = 200; y < 700; y += 6) for (let x = 20; x < 392; x += 6) if (__demo.parteEn(x, y) === "micro_tubo" && document.elementFromPoint(x, y)?.tagName === "CANVAS") return { x, y }; return null; })())`));
+  // el punto del tubo más cercano al centro de todos sus puntos (el primero que aparecía quedaba pegado al ocular y el dedo caía ahí)
+  const pb = JSON.parse(await evalua(`JSON.stringify((() => { const P = []; for (let y = 200; y < 700; y += 6) for (let x = 20; x < 392; x += 6) if (__demo.parteEn(x, y) === "micro_tubo" && document.elementFromPoint(x, y)?.tagName === "CANVAS") P.push({ x, y });
+    if (!P.length) return null; const cx = P.reduce((s, p) => s + p.x, 0) / P.length, cy = P.reduce((s, p) => s + p.y, 0) / P.length; return P.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0]; })())`));
   await toque(pb.x, pb.y); await w(300);
   const rt = await revisar();
   res.push({ prueba: "Conocer: tocar el tubo lo resalta con etiqueta", sel: rt.sel, etiqueta: rt.etiqueta, ok: rt.sel === "micro_tubo" && rt.etiqueta === "Tubo" && rt.etiquetaDentro });
