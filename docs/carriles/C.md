@@ -2419,15 +2419,15 @@ Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instru
 
 ## C → A · 21 dic · balanza en tres niveles (`piezas/balanza-deluxe`)
 
-- `plantilla/modelos/balanza/balanza-{ligera,alta,deluxe}.glb` (92 / 116 / 158 KB) salen del mismo `balanza.py` con
+- `plantilla/modelos/balanza/balanza-{ligera,alta,deluxe}.glb` (96 / 119 / 158 KB) salen del mismo `balanza.py` con
   `NIVEL` (`bash plantilla/modelos/balanza/fuentes/exportar-niveles.sh`); `revisar:niveles` revisa ya los dos
   instrumentos. `balanza.glb` de la página **no cambió**: el manifiesto de la balanza es tuyo, cámbialo cuando quieras.
 - **16 nodos:** los 11 `balanza_*` de la página (mismos nombres y pivotes) más `balanza_vidrio_reloj`,
   `balanza_espatula`, `balanza_frasco_sal` y su hija `balanza_frasco_tapa` (pivote en el borde de la boca).
 - **Extras del tacto:** jinetes `cv_recorrido` (0.18 m), `cv_max_g`, `cv_paso_g` (100, 10 y 0 = sin muescas); brazo
   `cv_giro_max` (1.3°); `balanza_tornillo_cero` `cv_avance_por_vuelta` (1 mm).
-- **Moleteado:** `negro_mate_moleteado` (`cv_moleteado: 1`) viene en los tres niveles (en deluxe con 40 crestas de
-  verdad; en ligera y alta, sobre las estrías dibujadas). El del microscopio va en otra rama.
+- **Moleteado:** `negro_mate_moleteado` (`cv_moleteado: 1`) viene en los tres niveles, con 40 crestas de
+  verdad (desde el 22 dic también en ligera y alta). El del microscopio va en otra rama.
 - **Colores de la ficha** (solo en los niveles): cuerpo `gris_cuerpo` C6C8C9, bastidor y fiel `bastidor_oscuro`,
   logo `grabado_gris_oscuro`. Tabla en `docs/fidelidad/balanza-deluxe.md`, «Colores».
 - Posiciones a 14 bits en los tres (paso 0.0283 mm): escalas, números y flechas de los jinetes se leen desde los
