@@ -14,7 +14,7 @@ cv_hex, cv_gris): el .glb deluxe entra en la página sin cambiarle nada. revisar
 
 Niveles (tlahcuilo.md §3): con NIVEL=ligera o NIVEL=alta este mismo script saca ese nivel del mismo esqueleto: los
 mismos nodos, nombres, pivotes y extras (revisar-niveles.mjs lo comprueba); solo cambia la malla: menos lados al
-tornear y el moleteado más grueso (alta) o fuera (ligera: lo pinta el material, cv_moleteado). exportar-niveles.sh
+tornear y el moleteado sin relieve (alta y ligera: lo pinta el material *_moleteado de la franja, cv_moleteado). exportar-niveles.sh
 saca los tres.
 """
 import math
@@ -34,12 +34,12 @@ BLEND = ARGS[2] if len(ARGS) > 2 else None
 MM = 0.001
 NIVEL = os.environ.get("NIVEL", "deluxe")
 assert NIVEL in ("ligera", "alta", "deluxe"), NIVEL
-F_LADOS = {"ligera": 0.34, "alta": 0.5, "deluxe": 1.0}[NIVEL]   # lados al tornear (los de 16 o menos no cambian)
+F_LADOS = {"ligera": 0.34, "alta": 0.47, "deluxe": 1.0}[NIVEL]   # lados al tornear (los de 16 o menos no cambian)
 # el moleteado y el grabado en relieve son del deluxe; en alta y ligera los pinta el material (cv_moleteado, atlas)
 F_ROMBO = {"ligera": 0.0, "alta": 0.0, "deluxe": 1.0}[NIVEL]    # paso del moleteado (0: sin moleteado)
-# letras de adorno (frasco, papel seda): fuera en ligera; las de uso (aumento y apertura de los objetivos, «10×» del
-# ocular, marca, etiqueta de la laminilla) van en los tres niveles con siempre=True: se baja lo que se ve, nunca lo
-# que se hace
+# letras de adorno (índice y mL del aceite, «para lentes · 50 hojas»): fuera en ligera; las de uso (aumento y apertura
+# de los objetivos, «10×» del ocular, marca, etiqueta de la laminilla, y qué son el frasco y el librito de la mesa) van
+# en los tres niveles con siempre=True: se baja lo que se ve, nunca lo que se hace
 LETRAS = NIVEL != "ligera"
 # gltfpack cuantiza las posiciones en una cuadrícula para toda la escena (0.53 m): paso de 0.13 mm con 12 bits (ligera
 # y alta) y 0.033 mm con 14 (deluxe). Toda pintura sobre una superficie (letras, rayas, marcas) va al menos 1.8 pasos
@@ -198,13 +198,32 @@ def tornear(bm, perf, lados, c, u, v, a):
     return caras
 
 
+def franja_moleteada(bm, perf, h0, h1, c, a, mat):
+    """Las caras de la pared exterior con el centro entre h0 y h1 pasan al material *_moleteado (cv_moleteado), sin cortar
+    ni agregar ninguna: cortarlas justo en la orilla pasaba del presupuesto (+9 KB en ligera, +18 en alta)."""
+    def alto_radio(p):
+        d = p - c
+        return d.dot(a), (d - a * d.dot(a)).length
+    bm.normal_update()
+    capa = bm.faces.layers.int.get("moleteado") or bm.faces.layers.int.new("moleteado")
+    caras = []
+    for f in bm.faces:
+        h, r = alto_radio(f.calc_center_median())
+        if h0 < h < h1 and r > 0.85 * r_en(perf, h) and abs(f.normal.dot(a)) < 0.5:
+            f.material_index = mat
+            f[capa] = 1
+            caras.append(f)
+    assert caras, "franja de moleteado vacía"
+    return caras
+
+
 def moletear(bm, perf, h0, h1, paso, c, u, v, a, mat, alto=0.42, holgura=0.015 * MM):
     """Rombos (moleteado en diamante) sobre el perfil entre h0 y h1: cuadrícula con alturas en ajedrez, cada cuadro
     partido por la diagonal de los dos bajos → pirámides de base rombo, con las aristas a 45° del eje."""
-    if not F_ROMBO:
-        return []
-    paso *= F_ROMBO
     c = Vector(c)
+    if not F_ROMBO:                               # alta y ligera: sin relieve; lo pinta el material de la franja
+        return franja_moleteada(bm, perf, h0, h1, c, a, mat)
+    paso *= F_ROMBO
     s = paso / 2
     rm = max(r_en(perf, h0), r_en(perf, h1), r_en(perf, (h0 + h1) / 2))
     n = max(8, 2 * round(math.pi * rm / s))
@@ -1021,9 +1040,10 @@ def frasco_aceite():
         (2, [(20.5, 16.3), (23.0, 16.3)]),                                                   # franja
     ], 48, Z0, X_, Y_, Z_)
     nt = 0
+    r_letras = (16.62 if NIVEL == "ligera" else 16.32) * MM   # en ligera, Decimate mueve la etiqueta y se comía la «I»
     for cuerpo, alto, h in (("ACEITE DE", 2.6, 16.2), ("INMERSIÓN", 2.6, 12.9), ("n = 1.515 · 30 mL", 1.5, 9.8)):
         nt += texto_en_cilindro(bm, cuerpo, alto * MM, Z0, Vector((0, -1, 0)), Vector((1, 0, 0)), Z_, h * MM,
-                                16.32 * MM, 3)
+                                r_letras, 3, siempre=not cuerpo.startswith("n ="))
     # arista dura en el hombro: con normales suaves el cilindro junto al hombro daba un segundo punto de brillo
     ob = objeto("frasco_aceite", nodo, [ambar, etiqueta, franja, M_["grabado_negro"]], bm, duras=18)
     bm = bmesh.new()
@@ -1162,7 +1182,7 @@ def papel_seda():
     nt = 0
     for t, alto, y in (("PAPEL SEDA", 6.0, 8.0), ("para lentes", 4.5, -2.0), ("50 hojas", 3.5, -12.0)):
         nt += texto_en_cilindro(bm, t, alto * MM, Vector((7.0 * MM, 0, 4.61 * MM - 10.0)), Vector((0, 0, 1)),
-                                Vector((1, 0, 0)), Vector((0, 1, 0)), y * MM, 10.0, 3)
+                                Vector((1, 0, 0)), Vector((0, 1, 0)), y * MM, 10.0, 3, siempre=t == "PAPEL SEDA")
     ob = objeto("papel_seda", nodo, [portada, hoja, franja_p, M_["grabado_negro"]], bm)
     reporte.append(f"micro_papel_seda: librito de papel seda ({nt} tri de letras), {tris(ob)} tri")
 
@@ -1371,7 +1391,7 @@ alzar_grabados()
 # para caber en 170 KB; se quedan como están la laminilla (etiquetas que usa la práctica), el carro (simplificado, el
 # bisel de la barra se doblaba sobre la escala X: rayas dobles en el cuadro Vernier X), las mallas con morph y las
 # de cromo (objetivos, revólver, puntas): simplificadas, sus bandas de brillo salían en zigzag
-DECIMAR = {"ligera": 0.4}.get(NIVEL)
+DECIMAR = {"ligera": 0.31}.get(NIVEL)
 if DECIMAR:
     for o in [o for o in bpy.data.objects if o.type == "MESH"]:
         if (len(o.data.polygons) > 400 and not o.data.shape_keys and o.parent.name not in ("micro_laminilla", "micro_carro")

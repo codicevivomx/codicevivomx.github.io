@@ -66,8 +66,8 @@ en relieve, no la forma.
 
 | Nivel | Triángulos | Tamaño | Qué le falta respecto al deluxe |
 |---|---|---|---|
-| ligera | 26.3 k | 172 264 B | moleteado y letras de adorno (frasco, papel seda); torneado a ⅓; mallas grandes simplificadas (no la laminilla, el carro ni el cromo). Sí lleva las letras de uso: aumento, apertura, 160/0.17 y Oil de los objetivos, «10×» y WF10×/18 del ocular, «Amoxtli» y la etiqueta a lápiz |
-| alta | 53.3 k | 249 468 B | moleteado en relieve; torneado a ½ |
+| ligera | 24.1 k | 171 320 B | relieve del moleteado (queda su material, `*_moleteado`) y letras de adorno (índice y mL del aceite, «para lentes · 50 hojas»); torneado a ⅓; mallas grandes simplificadas (no la laminilla, el carro ni el cromo). Sí lleva las letras de uso: aumento, apertura, 160/0.17 y Oil de los objetivos, «10×» y WF10×/18 del ocular, «Amoxtli», la etiqueta a lápiz, «ACEITE DE INMERSIÓN» y «PAPEL SEDA» |
+| alta | 51.8 k | 253 784 B | relieve del moleteado (queda su material); torneado a 0.47 |
 | deluxe | 135.8 k | 543 612 B | — |
 
 Hoja de los tres lado a lado: `microscopio-niveles-hoja-1.webp` y `-2.webp`; sus dos últimas filas (cebolla y vernier X)
