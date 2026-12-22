@@ -89,7 +89,7 @@ for nombre, hx, bandas in (("hierro_galvanizado", "B9BAB8", INOX), ("acero_nique
     m = bpy.data.materials[nombre]
     m["cv_hex"], m["cv_bandas_pos"], m["cv_bandas_gris"] = hx, *bandas
 for nombre, cv in (("vidrio_claro", dict(cv_hex="F1F7F6", cv_opacidad=0.2)), ("vidrio_macizo", dict(cv_hex="E3F0EF", cv_opacidad=0.35)),
-                   ("agua", dict(cv_hex="A9D3EC", cv_opacidad=0.45)), ("sal", dict(cv_hex="FAF9F5", cv_temblor=0.015)),
+                   ("agua", dict(cv_hex="E9F3F6", cv_opacidad=0.10)), ("sal", dict(cv_hex="FAF9F5", cv_temblor=0.015)),
                    ("porcelana", dict(cv_hex="FAF8F2", cv_temblor=0.015)), ("papel_filtro", dict(cv_hex="F7F4EC", cv_temblor=0.02)),
                    ("grabado_crema", dict(cv_hex="D8CDAE")), ("tela_alambre", dict(cv_moleteado=1))):
     for k, v in cv.items():
