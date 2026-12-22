@@ -288,18 +288,24 @@ los paquetes de C no se volvió a correr sin tarjeta.
   (2.4 s). Es la misma clase de «trabada» de arriba, vista desde otra pieza.
 - Las otras 14 piezas, bien (probeta, termómetro y separación, que antes terminaban «inservibles», pasaron).
 
-## 12. Estado de la etapa 2 (21 dic 2026)
+## 12. Estado de la etapa 2 (22 dic 2026)
 
-Rama `motores/tlahcuilo-2` (sale de main `54804bc`). Trae los arreglos de la revisión del coordinador y el nivel deluxe.
+Rama `motores/tlahcuilo-2` (sale de main `54804bc` y trae mezclado main `5810644`). Trae los arreglos de la revisión del
+coordinador, el nivel deluxe, los paquetes de C con moleteado y «célula encontrada» conectada.
+
+**Paquetes de C (22 dic, `piezas/microscopio-moleteado` `71f4165`)**: ligera 190 KB / 24 976 triángulos, alta 278 KB /
+49 534, deluxe 531 KB / 135 839; ligera y alta van a 14 y 8 bits. Topes del manifiesto: 190, 280 y 600 KB. Con ellos
+vienen `microscopio-demo/encontrada.js` y su prueba (son de C) y `revisar-niveles.mjs` con los topes propios del
+microscopio. La página llama a `encontrada.js` desde `pintarOculares()` con las líneas que C dejó en `carriles/C.md`.
 
 **Arreglos de la revisión** (hoja, filas 07, 10, 23 y 25)
 
 | Punto | Causa | Arreglo |
 |---|---|---|
 | Óvalos negros sobre el revólver y los objetivos, en ligera | El metal viejo dibuja un brillo (punto blanco con anillo oscuro). Ligera no leía las bandas del modelo y pintaba el cromo con ese metal viejo | El brillo dibujado ya no va con Tlahcuilo (`kit/npr.js`) y ligera lee las bandas. Prueba nueva: `probar-tlahcuilo.mjs` parte 11 |
-| Cromo en manchas, en ligera | `PINTURAS.ligera` tenía `bandas: false` | `bandas: true`. Las bandas todavía ondulan en los objetivos; el coordinador lo atribuye a las normales cuantizadas de los `.glb` (`gltfpack -vn 6`). **En pausa** hasta la versión corregida de C |
+| Cromo en manchas, en ligera | `PINTURAS.ligera` tenía `bandas: false` | `bandas: true`. Con los paquetes de C a 14 y 8 bits, los cuerpos de los objetivos salen en bandas limpias en los tres niveles (cuadros 07 a 10). El revólver visto de tres cuartos todavía hace anillos tipo diana (cuadros 03 y 04) |
 | La luz bajo la platina no se veía encendida | El disco LED del condensador mira hacia abajo en el modelo y el LED no prendía en blanco frío | El LED se dibuja por las dos caras y prende en el `cv_hex` del modelo (`EEF4FF`) |
-| Hoja a tamaño completo en el repo | — | `docs/fidelidad/tlahcuilo-hoja/` (26 cuadros, 5.3 MB, tope 6 MB; cada ronda reemplaza a la anterior con los mismos nombres) |
+| Hoja a tamaño completo en el repo | — | `docs/fidelidad/tlahcuilo-hoja/` (26 cuadros, 5.35 MB, tope 6 MB; cada ronda reemplaza a la anterior con los mismos nombres) |
 
 La prueba de tinta fantasma mira el revólver desde 16 lados en los tres niveles, sin contornos ni grabados, y cuenta
 los pixeles de metal casi negros. Cuenta solo el metal que cuelga del revólver y descarta la orilla de la máscara. Con
@@ -318,34 +324,87 @@ comprobarlo de otra forma.
 | Bajar sola | En automático, si la mediana de 2 s pasa de 20 ms por cuadro, o si hay tres cuadros seguidos de más de 250 ms, baja a alta y recuerda el techo «alta» 7 días | `kit/tlahcuilo.js` (`vigilar`) |
 | Selector | Auto · Ligera · Alta · Deluxe. `?calidad=deluxe` también lo elige | `microscopio-demo/index.html`, `demo.js` |
 
+**Arreglos que salieron de revisar la hoja nueva (22 dic)**
+
+| Qué se vio | Causa | Arreglo |
+|---|---|---|
+| Alta: parches de rayitas y puntitos donde va el moleteado (revólver, perillas, tapa del frasco) | Los paquetes nuevos traen el material moleteado también en alta, sin relieve, y alta lo pintaba con la normal de cada cara | `PINTURAS.alta.facetado = false`: el facetado queda solo en deluxe, que sí trae el relieve |
+| Deluxe: la tinta de pantalla emborronaba los grabados y volvía bolitas negras las células de la laminilla | La tinta sale de la profundidad y no distingue lo que va sin tinta | «Calcas»: los grabados planos y lo que la pieza pida con `calca` (la laminilla y sus muestras) no escriben profundidad y se pintan al final |
+| Hoja, deluxe: el cono de luz salía como velo sobre los objetivos («puntas») y el iris | Esos cuadros ocultan lo que tapa al cono | La hoja no dibuja el cono si el cuadro oculta el condensador o el foco |
+| `probar-camara`: «cámara pegada regresa sola» fallaba en el microscopio | La pose de prueba cae ahora sobre un accesorio de la mesa y el piso del punto que se mira la despega antes del rescate (queda a 4.8 cm, sin estar pegada) | La prueba exige que no se quede pegada ni dentro, con rescate o sin él, y toma captura |
+
+| Mono con tarjeta de video: «a la vista alta+deluxe con el nivel en alta» | `conSolo` (deja un solo nivel visible mientras se junta o se compila) apuntaba dos veces el nivel que se compila, porque ya estaba en `vestidos`, y al restaurar lo dejaba a la vista. Solo pasa donde el navegador compila en paralelo (con tarjeta): el nivel recién preparado se veía encimado antes de su transición, y si al final no entraba se quedaba así | `conSolo` recorre cada nivel una sola vez. Lo detecta el mono con `GPU=1` (pide un solo nivel a la vista) |
+
+Cómo se revisó la hoja: en la ronda 1, los 104 recortes (26 cuadros × 4 columnas) a tamaño completo, por cuatro
+revisores que no hicieron el trabajo. En la ronda 2, solo los 9 recortes que cambiaron con los arreglos (alta 05 y 08;
+deluxe 01, 10, 11, 12, 17, 21 y 26): los arreglos se ven y no se rompió nada más. No hubo ronda 3, y la hoja no se
+rehízo después del arreglo de `conSolo` (no cambia un cuadro fijo).
+
 **Lo que falta o no se hizo**
 
 - «Deluxe» no aparece en Ajustes «Calidad»: `kit/ajustes.js` no se tocó. Se elige en el selector de la página.
 - El rebote cálido y el resplandor de §2 no están.
-- La pasada de tinta deja algunos puntos sueltos en caras planas y dobla un poco el grabado «160/–».
-- La lente de la base sale oscura en deluxe en la vista de tres cuartos, y su vidrio no tiene el tinte de Blender.
+- Tinta de pantalla de deluxe: dibuja un óvalo sobre el frasco de aceite (el borde de la etiqueta visto a través del
+  vidrio) y un anillo en el hueco de la platina bajo la laminilla; carga de tinta el moleteado (casi negro en el revólver
+  y las perillas, y el diseño lo pide sin tinta propia); deja contornos dobles en base, brazo y tubo, y puntos sueltos en
+  los anillos del 40× y el 100×. La funda no recibe tinta.
+- El cono de luz se ve encima de la columna crema en las vistas de lado (cuadros 02 y 05).
+- En los tres niveles (pintor o modelo, no es de esta etapa): falta la escala principal del vernier Y (cuadro 18) y la
+  escala de la cara de la perilla del carro (06, 22); el vidrio de la laminilla y del cubreobjetos sale gris opaco; el
+  frasco abierto muestra la boca tapada y el gotero casi invisible (13); la abertura del iris sale blanca (24); la funda
+  es una mancha lisa sin pliegues; no hay sombras sobre la mesa; y varios colores se apartan de Blender (cuerpo más
+  pálido, interruptor naranja, cara de la platina café, regla con tonos invertidos).
+- Ligera: no se leen los textos más chicos («n = 1.515 · 30 mL», «para lentes», «50 hojas», «Amoxtli», «metileno»); los
+  tornillos chicos salen deformes y los accesorios no llevan contorno.
+- Alta: anillo beige ancho alrededor del cubreobjetos (16, 17) y pared translúcida sobre el hueco (25, 26). Alta no
+  dibuja moleteado: sus franjas son solo material.
 - La subida sola a deluxe no se ejercitó en un aparato real. No hay medida en cel.
-- El cuadro trabado del ocular (§11) sigue sin causa.
+- El cuadro trabado del ocular (§11) sigue sin causa: sale en el mono sin tarjeta de video (cuadros de 2.5 a
+  3.6 s dentro del ocular; también en la rama de Maitl, que no trae deluxe, y en main dentro de «vacunas»). Con tarjeta
+  (`GPU=1`) no salió en tres corridas de más de 3 000 eventos: dos de esta rama y una de la de Maitl.
 
-**Medidas**: pendientes. La corrida del 21 dic se tomó con otros carriles y la PC en uso, y no se da por buena.
+**Medidas** (`medir-tlahcuilo.mjs`, 22 dic 03:52, PC libre, RTX 3060 Ti, ya con los paquetes nuevos; el dato que decide
+sigue siendo el del cel real)
 
-**Pruebas**: `probar-tlahcuilo.mjs` (12 partes) TODO BIEN, 0 avisos. `lint`, `tipos`, `armar:revisar` y
-`revisar:manifiesto` en verde. La cadena completa (suite en ligera, alta y deluxe, Maitl, Ollin, estéreo y mono) está
-pendiente.
+| Pantalla | Ligera | Alta | Deluxe |
+|---|---|---|---|
+| 360 × 640 | 168 fps (peor cuadro 19.9 ms) | 118 fps (15.1 ms) | 142 fps (24.9 ms) |
+| 390 × 844 | 193 fps (10.1 ms) | 145 fps (55 ms) | 198 fps (10 ms) |
+| 412 × 915 | 197 fps (15.1 ms) | 147 fps (25.1 ms) | 195 fps (14.9 ms) |
+| PC 1920 × 1080 | 196 fps (19.9 ms) | 161 fps (15 ms) | 187 fps (15.1 ms) |
 
-Una vez en cuatro corridas falló «estado idéntico tras bajar»: la prueba leyó el estado con el revólver todavía
-asentándose, mientras otro carril usaba la PC. No se repitió.
+Peor cuadro al entrar un nivel: 15 a 25 ms en alta y 20 ms en deluxe. Llamadas de dibujo: 128 → 40 en ligera y alta,
+80 → 26 en deluxe (antes de las calcas; con ellas deluxe sube algunas).
+
+Carga con red 4G lenta (1.6 Mbps, 150 ms de retraso, CPU ×4, sin caché; dos vueltas por caso): ligera lista a los
+9.0 y 9.1 s; alta entra a los 11.2 y 11.4 s; deluxe entra a los 12.6 s (su paquete baja en 3.2 s).
+
+**Pruebas** (22 dic, por el semáforo, PC libre)
+
+| Prueba | Resultado |
+|---|---|
+| `probar-tlahcuilo` (12 partes, con tinta fantasma en tres niveles) | TODO BIEN · 0 avisos, sobre el último código |
+| Mono al azar del microscopio con tarjeta (`GPU=1`, 3 392 eventos, 23 cambios de nivel) | TODO BIEN, sobre el último código |
+| Mono al azar del microscopio sin tarjeta | 1 falla: la trabada del ocular (ver arriba) |
+| Mono al azar de las otras 15 piezas, sin tarjeta | 14 bien; «vacunas» falla por la misma trabada, en el microscopio que lleva dentro (también en main) |
+| Suite del microscopio, ligera (4 tandas) | 321 ok, 0 fallas (tanda 1 sobre el último código; 2 a 4 antes del arreglo de `conSolo`) |
+| Suite del microscopio, alta con tarjeta (4 tandas) | 319 ok, 2 fallas: «Conocer: tocar el tubo» y «planos diatomeas 10×». Corrida antes de las calcas y del arreglo de `conSolo` |
+| Suite del microscopio, deluxe con tarjeta (4 tandas) | 319 ok, 2 fallas, las mismas dos de alta (tandas 1 y 2 repetidas sobre las calcas; la 2, sobre el último código). «realista: hoja a 100×» falló una vez en la tanda 1 y pasó al repetirla |
+| `probar-camara`, `probar-maitl`, `probar-maitl-gestos`, `probar-ollin-pagina`, estereoscopio, sonido | TODO BIEN (antes de las calcas; esos cambios no tocan su código) |
+| lint, tipos, `armar:revisar`, `revisar:manifiesto`, `revisar:niveles`, `probar-encontrada` | Verdes |
+
+Las fallas de «Conocer» y «planos» solo salen con tarjeta y ya estaban en la etapa 1 (§11, también en main): no se buscó más su causa.
 
 ### Propuesta de carga (solo propuesta: no se cambió nada)
 
-Meta de §4: ligera lista en 3.5 s. Hoy, en 4G lenta (1.6 Mbps, 150 ms de retraso, CPU ×4, sin caché): **8.9 s**.
+Meta de §4: ligera lista en 3.5 s. Hoy, en 4G lenta (1.6 Mbps, 150 ms de retraso, CPU ×4, sin caché): **9.0 s**.
 
-Qué pesa (13 archivos, 1 571 KB sin comprimir, 721 KB con gzip):
+Qué pesa (13 archivos, 1 602 KB sin comprimir, 746 KB con gzip):
 
 | Archivo | KB | KB con gzip | Llega a los |
 |---|---|---|---|
-| `armado/demo.js` | 1 053 | 290 | 7.7 s |
-| `microscopio-ligera.glb` | 168 | 168 | 8.8 s (se pide hasta los 7.8 s) |
+| `armado/demo.js` | 1 062 | 294 | 7.7 s |
+| `microscopio-ligera.glb` | 190 | 190 | 8.9 s (se pide hasta los 7.8 s) |
 | `microscopio-detalle.glb` | 162 | 162 | 3.0 s (**ya no se usa**) |
 | `kit/demo.css` | 64 | 15 | 1.8 s |
 | Lo demás (portada, fuente, partes chicas) | 124 | 86 | antes de 2.5 s |
@@ -359,7 +418,7 @@ bajar y arrancar `demo.js`, y `demo.js` baja sin comprimir en el servidor de pru
 | # | Cambio | Qué ahorra | Riesgo |
 |---|---|---|---|
 | 1 | `index.html` línea 8: precargar `microscopio-ligera.glb` en vez de `microscopio-detalle.glb` | 162 KB que se bajan para nada, y el modelo llega mientras baja `demo.js` en vez de después. Estimado: 1 a 2 s | Una línea. Ninguno conocido |
-| 2 | Que el servidor del medidor comprima como GitHub Pages | No cambia la página: cambia la medida. `demo.js` pasa de 1 053 a 290 KB en el cable. Estimado: ligera lista cerca de 5 s | Solo toca el medidor |
+| 2 | Que el servidor del medidor comprima como GitHub Pages | No cambia la página: cambia la medida. `demo.js` pasa de 1 062 a 294 KB en el cable. Estimado: ligera lista cerca de 5 s | Solo toca el medidor |
 | 3 | Partir `demo.js`: lo que el primer dibujo no usa (células, campo del ocular, banco de preguntas, sonido) baja después | Unos 150 KB sin comprimir fuera del arranque | Medio: cambia el orden de carga de la página; hay que correr toda la suite |
 | 4 | three.js más chico: importar solo lo que se usa, o una versión recortada | Es el 70 % del paquete. No se sabe cuánto se puede quitar sin probar | Alto: toca todas las piezas del kit |
 

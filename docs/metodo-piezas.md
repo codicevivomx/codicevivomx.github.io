@@ -75,8 +75,10 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
     selector Auto · Ligera · Alta en la barra. Estado y pendientes en `docs/tlahcuilo.md` §11.
   - Hecho (21 dic, rama `motores/tlahcuilo-2`, sin fusionar): Tlahcuilo etapa 2. Nivel deluxe (`microscopio-deluxe.glb`) con
     la tinta dibujada en pantalla y el cono de luz (`kit/tinta.js`); selector Auto · Ligera · Alta · Deluxe. Arreglos de
-    la revisión del coordinador (óvalos de tinta, cromo de ligera, luz bajo la platina). Estado, pendientes y propuesta
-    de carga en `docs/tlahcuilo.md` §12.
+    la revisión del coordinador (óvalos de tinta, cromo de ligera, luz bajo la platina). El 22 dic: paquetes de C con
+    moleteado y 14 bits (`71f4165`), «célula encontrada» conectada, alta sin facetado, «calcas» en deluxe (grabados y
+    laminilla sin tinta de pantalla) y hoja rehecha en `docs/fidelidad/tlahcuilo-hoja/`. Estado, pruebas, pendientes
+    y propuesta de carga en `docs/tlahcuilo.md` §12; guía del PR en `docs/pr-tlahcuilo-2.md`.
   - Pendiente: celular real e iOS/Safari; elegir A o B; versión de doble clic sin servidor (necesita un empaquetador
     como esbuild, no se pudo instalar); fotos reales que faltan (cebolla 4×, mejilla 4× y 10×, hoja 4×: de la escuela); bajar
     dc con atlas si se integra al taller.

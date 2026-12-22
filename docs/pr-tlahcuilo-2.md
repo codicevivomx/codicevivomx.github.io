@@ -1,7 +1,8 @@
 # PR de A · `motores/tlahcuilo-2` → `main` (Tlahcuilo etapa 2)
 
-Para Gato. **El PR no está abierto**: lo abres tú. Título: «A · tlahcuilo etapa 2 · 23 dic 2026».
-Sale de main `54804bc`. Estado, pendientes y propuesta de carga: `docs/tlahcuilo.md` §12.
+Para Gato y el coordinador. **El PR no está abierto**: se abre cuando el coordinador lo apruebe. Título:
+«A · tlahcuilo etapa 2 · 23 dic 2026». La rama ya trae main hasta `5810644`. Estado, pruebas, pendientes y propuesta
+de carga: `docs/tlahcuilo.md` §12.
 
 ## Qué trae
 
@@ -15,26 +16,50 @@ Sale de main `54804bc`. Estado, pendientes y propuesta de carga: `docs/tlahcuilo
 | `f101d1f` | Deluxe en la página: paquete, manifiesto con la luz, botón Deluxe |
 | `de78247` | Pruebas: parte 12 (deluxe), tinta fantasma en los tres niveles, el mono recorre tres niveles |
 | `a74f735` | Hoja de cuatro columnas en `docs/fidelidad/tlahcuilo-hoja/` |
-| el último | Documentos |
+| `fa242a3` | Paquetes de C con moleteado y 14 bits (`piezas/microscopio-moleteado` `71f4165`), topes a 190 y 280 KB, «célula encontrada» conectada |
+| `81739d3` | Documentos (borrador) |
+| `dd7d704` | Se trae main |
+| `0c7eb9a` | Arreglos de revisar la hoja nueva: alta sin facetado, «calcas» en deluxe, la hoja no dibuja el cono donde no va; `probar-camara` y el mono al día; hoja rehecha |
+| el último | Un nivel recién compilado ya no se queda a la vista (`conSolo`); documentos |
 
 ## Cómo probarlo
 
 1. Abre `plantilla/interactivos/microscopio-demo/`. En la barra: **Auto · Ligera · Alta · Deluxe**.
 2. Elige Deluxe y prende la luz: bajo la platina se ve el cono rayado. Mueve la intensidad y el diafragma: el cono cambia.
 3. Cambia de nivel a media práctica: el paso, la laminilla y el enfoque no cambian.
-4. Hoja comparativa (26 cuadros, Blender · ligera · alta · deluxe): `docs/fidelidad/tlahcuilo-hoja/index.html`.
+4. En el ocular, encuentra una célula: aparece el aviso de «célula encontrada» de C.
+5. Hoja comparativa (26 cuadros, Blender · ligera · alta · deluxe): `docs/fidelidad/tlahcuilo-hoja/index.html`.
+
+## Pruebas (22 dic)
+
+- En verde sobre el último código: `probar-tlahcuilo` (0 avisos), mono al azar del microscopio con tarjeta de video
+  (3 392 eventos, 23 cambios de nivel), lint, tipos y `armar:revisar`.
+- Suite del microscopio: ligera 321 ok y 0 fallas; alta 319 ok y 2 fallas; deluxe 319 ok y 2 fallas.
+- **Fallas que quedan**:
+  - Mono al azar sin tarjeta de video: un cuadro de 2.5 a 3.6 s dentro del ocular (la «trabada» de §11). También sale
+    en main dentro de «vacunas» y en la rama de Maitl. Con tarjeta no salió en tres corridas.
+  - Con tarjeta, en alta y en deluxe: «Conocer: tocar el tubo» y «planos diatomeas 10×». Ya estaban en la etapa 1
+    (`docs/tlahcuilo.md` §11, también en main); no se buscó más su causa. «realista: hoja a 100×» falló una vez en
+    deluxe y pasó al repetir la tanda.
+- El detalle, prueba por prueba, está en la tabla «Pruebas» de `docs/tlahcuilo.md` §12.
 
 ## Lo que hay que saber antes de fusionar
 
-- **La carga no se cambió.** Ligera sigue lista a los 8.9 s en 4G lenta (meta 3.5 s). La propuesta está en
+- **La carga no se cambió.** Ligera queda lista a los 9.0 s en 4G lenta (meta 3.5 s). La propuesta con números está en
   `docs/tlahcuilo.md` §12 y se decide con el coordinador.
-- **El cromo en manchas (punto 1b) está en pausa**: ligera ya lee las bandas, pero ondulan en los objetivos. Se espera
-  la versión corregida de C (`piezas/microscopio-moleteado`).
-- **Medidas con deluxe y cadena completa de pruebas: pendientes.** La PC estuvo en uso; lo medido ese rato no cuenta.
+- **Tres archivos son de C y vienen de su rama sin fusionar**: `microscopio-demo/encontrada.js`,
+  `probar-encontrada.mjs` y `revisar-niveles.mjs`. Si `piezas/microscopio-moleteado` entra después, gana su versión.
+- **Cromo (punto 1b)**: con los paquetes a 14 y 8 bits los cuerpos de los objetivos salen en bandas limpias. El
+  revólver visto de tres cuartos todavía hace anillos tipo diana.
+- **Cambios que no estaban en el plan**: en automático, tres cuadros seguidos de más de 250 ms en deluxe bajan a
+  alta; alta ya no pinta por cara; en deluxe los grabados planos y la laminilla no reciben tinta de pantalla
+  («calcas»). Las calcas suman algunas llamadas de dibujo en deluxe: no se midió cuántas.
+- **La tinta de deluxe no quedó limpia**: óvalo sobre el frasco de aceite, anillo en el hueco de la platina,
+  moleteado casi negro, contornos dobles y puntos sueltos. Faltan el rebote cálido y el resplandor del diseño.
+- **Diferencias con Blender en los tres niveles** (pintor o modelo, no de esta etapa): lista en §12.
 - **«Deluxe» no está en Ajustes «Calidad»** (`kit/ajustes.js` no se tocó). Se elige en el selector de la página.
-- **La tinta de deluxe deja algunos puntos sueltos** en caras planas. Faltan el rebote cálido y el resplandor del diseño.
-- **Cambio que no estaba en el plan**: en automático, tres cuadros seguidos de más de 250 ms en deluxe bajan a alta.
-  Sin eso, un equipo muy lento nunca bajaba.
 - **No se midió en un cel real**, y la subida sola a deluxe no se probó en un aparato.
+- La rama de Maitl (`motores/maitl-2`) también toca `microscopio-demo/demo.js` y su `armado/`: la que entre segunda
+  necesita traer main y volver a armar.
 - Salió del repo `docs/fidelidad/tlahcuilo-etapa1-hoja.webp`: la reemplaza la carpeta de la hoja.
-- No se tocaron las piezas de C, `kit/ollin/`, `kit/cuaderno.js`, `kit/guiame.js` ni `kit/ajustes.js`.
+- No se tocaron las piezas de C, `kit/ollin/`, `kit/cuaderno.js`, `kit/guiame.js`, `kit/ajustes.js` ni `kit/gestos.js`.

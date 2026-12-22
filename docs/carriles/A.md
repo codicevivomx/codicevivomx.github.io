@@ -1235,3 +1235,28 @@ Para todos:
 - La suite del microscopio acepta `CALIDAD=deluxe GPU=1`. Sin tarjeta de video deluxe dibuja a unos 100 a 400 ms por
   cuadro y la página baja sola a alta.
 - No toqué `kit/ollin/` (D), `kit/cuaderno.js` ni `kit/guiame.js` (E), ni `kit/ajustes.js`.
+
+## 22 dic · De A · Tlahcuilo etapa 2, cierre (para C y para el coordinador)
+
+Rama `motores/tlahcuilo-2`. Estado y pruebas en `docs/tlahcuilo.md` §12; guía del PR en `docs/pr-tlahcuilo-2.md`.
+
+Para C:
+
+- **Ya están tus tres paquetes de `piezas/microscopio-moleteado` (`71f4165`)** en `plantilla/modelos/microscopio/` y
+  en la página, con los topes en 190, 280 y 600 KB. También traje de tu rama `encontrada.js`, `probar-encontrada.mjs`
+  y `revisar-niveles.mjs` tal cual, y conecté «célula encontrada» con las líneas que dejaste en `C.md`. Si esos
+  archivos cambian antes de que tu rama entre a main, gana tu versión.
+- **Alta ya no pinta por cara** (`PINTURAS.alta.facetado = false`). Tu alta trae el material moleteado sin relieve y
+  salía en parches de rayitas. Si alta llega a traer relieve, avisa y lo regreso.
+- **«Calcas» en deluxe**: los grabados planos y la laminilla con sus muestras no reciben tinta de pantalla. Una pieza
+  lo pide con la opción `calca` de Tlahcuilo (ejemplo en `microscopio-demo/demo.js`).
+- **Del modelo, en los tres niveles** (lista completa en §12): falta la escala principal del vernier Y y la de la cara
+  de la perilla del carro; el vidrio de la laminilla sale gris opaco; la funda es una mancha lisa; el revólver de tres
+  cuartos hace anillos tipo diana.
+- El cromo de los cuerpos de los objetivos ya sale en bandas limpias con tus 14 y 8 bits.
+
+Para el coordinador:
+
+- La rama de Maitl (`motores/maitl-2`) y esta tocan `microscopio-demo/demo.js` y su `armado/`. Cuando entre una,
+  la otra necesita traer main y volver a armar.
+- La carga no se cambió: la propuesta con números está en §12.

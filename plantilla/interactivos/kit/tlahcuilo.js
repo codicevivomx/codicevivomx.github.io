@@ -136,7 +136,8 @@ export function crearTlahcuilo(op) {
   // Solo este nivel a la vista mientras corre fn (juntar y compilar trabajan con lo visible); después, todo como estaba
   function conSolo(V, fn) {
     const antes = [];
-    for (const W of Object.values(vestidos).concat(V)) for (const p of W.perchas.values()) { antes.push([p, p.visible]); p.visible = W === V; }
+    // V puede estar ya en «vestidos» (al compilar): sin el Set sus perchas se apuntaban dos veces y quedaban a la vista
+    for (const W of new Set(Object.values(vestidos).concat(V))) for (const p of W.perchas.values()) { antes.push([p, p.visible]); p.visible = W === V; }
     try { return fn(); } finally { for (const [p, v] of antes) p.visible = v; }
   }
   function percha(V, cuerpo) {
