@@ -484,7 +484,7 @@ def exportar_glb(raiz, ruta):
         for m in me.materials:
             if m.name in hechos:
                 continue
-            tipo, hx, gris = m["cv_tipo"], m["cv_hex"], m["cv_gris"]
+            tipo, hx = m["cv_tipo"], m["cv_hex"]
             nt = m.node_tree
             nt.nodes.clear()
             bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
@@ -494,9 +494,12 @@ def exportar_glb(raiz, ruta):
             bsdf.inputs["Roughness"].default_value = 1.0
             if tipo == "vidrio":
                 bsdf.inputs["Alpha"].default_value = 0.3
+            # copia, no referencia: una lista (cv_bandas_*) apunta a la memoria que se borra abajo y tronaba Blender
+            cv = {k: v.to_list() if hasattr(v, "to_list") else v for k, v in m.items() if k.startswith("cv_")}
             for k in list(m.keys()):
                 del m[k]
-            m["cv_tipo"], m["cv_hex"], m["cv_gris"] = tipo, hx, gris
+            for k, v in cv.items():
+                m[k] = v
             hechos.add(m.name)
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=ruta, export_format="GLB", export_yup=True, export_apply=True,
