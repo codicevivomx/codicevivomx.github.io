@@ -148,7 +148,8 @@ for (const [ancho, alto] of ANCHOS) {
     const bajos = contraste.filter(([, c]) => c < 4.5);
     ok(!bajos.length, `contraste de 4.5:1 o más en los textos y en las tres ruedas (el menor: ${Math.min(...contraste.map(([, c]) => c))}:1${bajos.length ? "; bajos: " + bajos.map((b) => b.join(" ")).join(", ") : ""})`);
     // en agua sola nadan a su rapidez real (unos 949 µm/s): no se les puede seguir y la pista manda a frenarlos
-    const libre = await rapidez();
+    // (la mejor de tres medidas de medio segundo: si a varios les toca chocar y dar reversa en ese rato, el avance neto baja)
+    const libre = Math.max(await rapidez(), await rapidez(), await rapidez());
     ok(libre > 500 && !e.frenados && /Frénalos/.test(await A.evalua(`document.getElementById("pista").textContent`)), `en agua sola nadan a su rapidez real (${Math.round(libre)} µm/s) y la pista pide frenarlos con metilcelulosa`);
     ok(e.piel.capas === e.piel.de && e.gotero.tipo === "metil", `llegaron todas las capas (${e.piel.capas} de ${e.piel.de}) y el gotero empieza en la metilcelulosa`);
     const frenado = await practicar("metil", "__sub.estado().frenados", 200000, {
@@ -195,8 +196,9 @@ for (const [ancho, alto] of ANCHOS) {
     e = await est(); ok(Math.abs(e.foco - 0.5) < 0.08, `y regresa al foco (foco ${e.foco.toFixed(2)})`);
     ok(await seguirHasta("__sub.estado().medida.charco != null", 60000, "dos latidos en agua de charco"), "sin perderlo dos latidos, se cuentan los de la vacuola contráctil en agua de charco");
     e = await est(); const charco = e.medida.charco;
-    const enPantalla = await A.evalua(`document.getElementById("pct").textContent`);
-    ok(String(e.lpm) === enPantalla, `la lectura dice los latidos por minuto (${enPantalla})`);
+    // el número y lo que dice la pantalla se leen en el mismo instante (si se pierde entre una lectura y otra, la pantalla ya dice «—»)
+    const [lpm, enPantalla] = JSON.parse(await A.evalua(`JSON.stringify([__sub.estado().lpm, document.getElementById("pct").textContent])`));
+    ok((lpm == null ? "—" : String(lpm)) === enPantalla && charco != null, `la lectura dice los latidos por minuto (${enPantalla})`);
     // perderlo: no regresa solo (y la etiqueta de una parte que sale del campo se quita)
     await alcanzar(); p = await pts();
     if (p.macro) { await A.toque(p.macro.x, p.macro.y); await A.w(100); }
@@ -204,9 +206,13 @@ for (const [ancho, alto] of ANCHOS) {
     ok(!JSON.parse(await A.evalua(ETIQUETA + `("macro")`)).visible, "si la parte sale del campo, su etiqueta se quita");
     await girar("carroY", 0, 70);
     await hasta("!__sub.estado().visto", 4000, "perderlo");
-    e = await est();
-    const dice = JSON.parse(await A.evalua(`JSON.stringify([__sub.estado().asoma, document.getElementById("pista").textContent])`));
-    ok(!e.visto && e.lpm == null && (dice[0] ? /se está saliendo/ : /No hay ningún paramecio/).test(dice[1]), `si se sale del campo no regresa solo: la lectura se borra y hay que buscarlo («${dice[1].slice(0, 40)}…»)`);
+    // el estado y la pista se leen en el mismo cuadro, dentro de la página: entre dos lecturas desde fuera puede entrar otro al campo
+    const dice = JSON.parse(await A.evalua(`new Promise((r) => { const t0 = performance.now(); const f = () => {
+      const e = __sub.estado(), txt = document.getElementById("pista").textContent;
+      if (!e.visto && e.lpm == null && (e.asoma ? /se está saliendo/ : /No hay ningún paramecio/).test(txt)) return r(JSON.stringify([true, txt]));
+      if (performance.now() - t0 > 6000) return r(JSON.stringify([false, txt]));
+      requestAnimationFrame(f); }; f(); })`));
+    ok(dice[0], `si se sale del campo no regresa solo: la lectura se borra y hay que buscarlo («${dice[1].slice(0, 40)}…»)`);
     await foto("08-perdido");
     // con uno asomando en la orilla del campo, la pista no dice que no hay ninguno: dice que se está saliendo
     let orilla = false;
@@ -250,7 +256,7 @@ for (const [ancho, alto] of ANCHOS) {
       await A.w(300);
       p = await pts(); const antes = (await est()).tocadas.length; if (p.surco) await A.toque(p.surco.x, p.surco.y);
       e = await est(); ok(e.calidad === nivel && e.medida.sal != null && e.tocadas.length >= antes, `en ${nivel} sigue el mismo estado y se toca igual`);
-      await hasta("__sub.estado().acerca < 0.02", 5000, "la mesa completa");
+      await hasta("__sub.estado().acerca < 0.02", 5000, "la mesa completa"); await A.w(250);   // en ligera la mesa se repinta cada 32 ms: que alcance a poner los letreros
       const lt = JSON.parse(await A.evalua(LETREROS));
       ok(lt.n === 5 && !lt.mal.length, `en ${nivel} también se leen los letreros de los frascos${lt.mal.length ? " (" + lt.mal.join("; ") + ")" : ""}`);
       await foto(`14-${nivel}`);

@@ -398,7 +398,7 @@ export async function iniciar(piel) {
       if (papel.puesto && porta.papel.mojado >= 1) return "El papel ya está empapado y no jala: arrástralo fuera y toma otro.";
       if (flujo > 0) return "El papel jala: la metilcelulosa va entrando bajo el cubreobjetos. Espera a que llegue al centro.";
       if (porta.charco > 0 && !papel.puesto) return "El agua no pasa si no jalas del otro lado: arrastra la tira de papel filtro a la orilla derecha del cubreobjetos.";
-      return "En agua sola nadan casi 1 mm por segundo: cruzan el campo en medio segundo y no se les puede seguir. Frénalos: lleva el gotero de metilcelulosa a la orilla izquierda del cubreobjetos y deja el dedo quieto.";
+      return "Frénalos: lleva el gotero de metilcelulosa a la orilla izquierda del cubreobjetos y deja el dedo quieto.";
     }
     if (!visto) return asoma() ? "Hay uno en la orilla del campo y se está saliendo: alcánzalo con las perillas del carro, arrastrando hacia donde lo ves."
       : "No hay ningún paramecio en el campo: búscalo con las perillas del carro. No regresa solo.";
@@ -425,7 +425,7 @@ export async function iniciar(piel) {
     const pct = lpm == null ? "—" : String(redondo(lpm));
     if (pct !== ultimoPct) { $("pct").textContent = pct; ultimoPct = pct; }
     const c = salEn(porta, visto ? visto.x : o.x), a = aguaJunto(c);
-    const l = `Junto al paramecio: ${a === "sal" ? "agua con sal" : a === "diluida" ? "agua más diluida" : a === "charco" ? "agua de charco" : "agua mezclándose"} · gotero: ${gotero.gotas} gotas de ${NOMBRE[gotero.tipo]}` + (comidas() ? ` · vacuolas de alimento: ${comidas()}` : "") + (frenados() ? " · frenado con metilcelulosa" : " · nada libre, a su rapidez real");
+    const l = `Junto al paramecio: ${a === "sal" ? "agua con sal" : a === "diluida" ? "agua más diluida" : a === "charco" ? "agua de charco" : "agua mezclándose"} · gotero: ${gotero.gotas} gotas de ${NOMBRE[gotero.tipo]}` + (comidas() ? ` · vacuolas de alimento: ${comidas()}` : "") + (frenados() ? " · frenado" : comidas() ? "" : " · nada libre, a casi 1 mm por segundo");   // la lectura no pasa de dos renglones: si creciera, la mesa se movería bajo el dedo
     if (l !== ultimaLectura) { $("lectura").textContent = l; ultimaLectura = l; }
     etiqueta.seguir(reduccionPorFoco(foco) > 2.5);          // se quita sola a los 5 s, al desenfocar o si la parte sale del campo
   }
