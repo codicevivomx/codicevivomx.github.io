@@ -59,3 +59,40 @@ Orden: primero lo que puede dar un resultado equivocado al alumno o romper la fu
 
 `cuaderno.css` a fondo (solo las reglas de impresión y de tamaño), `amatl.css`, las capturas, el comportamiento real
 en navegador y el contenido pedagógico del misterio de ejemplo.
+
+## Segunda ronda · commit `708a0f40` (22 dic 2026)
+
+E hizo commit el 22 dic a las 03:29. Repetí la revisión **sobre ese commit** con `git show` (no sobre su carpeta, que
+ya trae más cambios sin guardar). Solo leí: no corrí `probar-amatl.mjs` ni nada en su carpeta.
+
+| # | Estado en `708a0f40` | Cómo lo sé |
+|---|---|---|
+| 1 | **Corregido.** Las comparaciones de un mismo paso comparten la lista `miran` y se resuelven todas la primera vez; la suite tiene el caso con el mundo cambiando (`x` pasa de 5 a 9 y las dos dicen «Pasó: 5») | leído en `guiame.js` y en la suite; no la corrí |
+| 2 | **Sigue abierto en este commit.** No trae ningún `armado/`, y `guiame.js` cambió: `armar:revisar` fallaría aquí. E avisa que van en un commit aparte al final; en su carpeta ya hay armados rehechos sin guardar | `git show --stat` (0 archivos de `armado/`) |
+| 3 | Igual: quien fusione segundo trae `main` y corre `npm run armar`. E y D lo dejamos escrito | los dos archivos de carril |
+| 4 | **Abierto.** Sin medir cuánto suma Tlamatini a cada pieza | `carriles/E.md` |
+| 5 | **Corregido.** El botón pasa a «Guardado» y no repite; si no se pudo guardar, vuelve a servir | leído |
+| 6 | **Corregido** con una revisión del nombre del navegador (en Firefox no se pide). Sigue sin probarse en Firefox | leído |
+| 7 | **Corregido.** Un reintento antes de quedarse en memoria | leído |
+| 8 | **Resuelto distinto y está bien:** borra primero de `cv-cuaderno`; si eso falla no se borró nada y el aviso es cierto | leído |
+| 9 | **Corregido.** `hallazgo` pide solo esa página | leído |
+| 10 | **Corregido.** La hoja de impresión también se quita al cerrar el cuaderno y antes de imprimir otra vez | leído |
+| 11 | **Corregido.** Ya no cuenta 12 a mano | leído |
+| 12 | **Corregido.** `probar-amatl-diag.mjs` no está en el commit | `git ls-tree` |
+| 13 | **Corregido.** Existen `docs/amatl-tlamatini.md` y `docs/carriles/E.md` | `git show --stat` |
+| 14 | **Corregido.** El grupo se llama «Tu predicción». Sin probar con lector de pantalla | leído |
+| 15 | **Corregido.** Anotado en el diseño §5 | leído |
+
+Dudas: contestadas (`guiame.js` es de E por su encargo; los pasos de Tlamatini cuentan en la evidencia por decisión;
+la suite usa el puerto 8005).
+
+**Lo que queda antes de fusionar Amatl** (lo dice el propio `carriles/E.md`, no lo comprobé corriendo nada):
+
+- La última corrida de la suite (21 dic, 19:24) dio 3 fallas: «Deshacer» no quita el último trazo con toques a 360,
+  390 y 412 px. Causa sin confirmar. Es el control principal del dibujo en cel.
+- Las correcciones de esta ronda solo pasaron `tipos` y `lint`: falta correr la suite sobre ellas.
+- Faltan `armar`, `armar:revisar`, `revisar:duenos`, `revisar:sonido`, `revisar:ajustes` y las suites de las 12 piezas
+  con Guíame (todas empaquetan `guiame.js`).
+- Sin probar en cel real, Safari ni Firefox.
+
+No encontré hallazgos nuevos en el código de este commit.

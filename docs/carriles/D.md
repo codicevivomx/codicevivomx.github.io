@@ -90,3 +90,29 @@ vale como medida.
   quedó resuelto y los otros dos en parte, con Evident/Olympus, Leica y el primer de Florida State
   (`ollin-optica.md` §2). Sigue sin fuente el «70–80 %» del iris: lo abierto dice «≈ 70 %» en un ejemplo y «60 a 90 %
   del disco de luz». No se le presenta al alumno como dato.
+
+## Revisión de E a esta rama (`docs/revision-ollin2-por-E.md`, en `motores/amatl`) · 22 dic 2026
+
+E revisó `1b1fe567` leyendo, sin correr. Ocho hallazgos; no halló errores en las fórmulas. Qué hice con cada uno:
+
+| # | Qué dice | Qué se hizo |
+|---|---|---|
+| 1 | «En cero» pide 0.03 g y la ficha de la balanza 0.05 g; con pasos de 0.1 g hay masas que nunca darían «en cero» | **Pendiente, tiene razón** (la cuenta es correcta: la mejor posición puede quedar a 0.05 g). No se cambió esta noche: mover `en_cero_g` rehace tres armados ajenos y hay que probar cada muestra con los pasos reales. Hacerlo antes de conectar la balanza |
+| 2 | Girar el revólver baja la platina de golpe | Pendiente de decisión de A/C: que el objetivo no entre, o declararlo en `limites` |
+| 3 | Con carga alta tardan 6–8 s en aquietarse | Pendiente de las mediciones MEC1 y MEC2 (medir también con carga alta) |
+| 4 | La calibración de mecánica viaja en mechero, separación y termómetro | Pendiente de A (ya estaba en mi pedido 1): pasarla a un archivo propio quita los tres armados de esta rama |
+| 5 | El documento decía «más aumento, más oscuro» y de 4× a 10× la luz es igual | **Corregido** en `ollin-optica.md` §1 |
+| 6 | El aceite cuenta aunque la gota no toque el objetivo | Pendiente (limpieza); fuera de foco casi no se nota |
+| 7 | El error «se declara antes del primer paso» sale al declarar dos veces la misma ficha | Pendiente (mejorar el mensaje) |
+| 8 | `M.estado()` recalcula la vista 8 veces | Sin cambio, como propone E |
+
+## Decisiones que tomé (noche del 22 dic 2026)
+
+1. **Mechero y separación se dieron por «verdes por partes»** para el push: no hubo una corrida completa sin fallas, pero
+   cada revisión que falló pasó después sin cambiar código. Si se prefiere una corrida completa en verde o contra `main`,
+   está pendiente.
+2. **Las 8 imágenes de `docs/pulido/` que reescribió la suite de mechero** entraron por error en el commit `590bbd8b`
+   (`git add -A`) y se devolvieron en `b33617dc`, sin forzar el push. El resultado neto en esos archivos es cero.
+3. **No apliqué los hallazgos 1–4 y 6–7 de E**: cambian comportamiento o calibración y nadie los ha decidido. Solo el 5,
+   que es una frase del documento.
+4. **La revisión de Amatl se hizo sobre el commit `708a0f40`**, no sobre la carpeta de E, que seguía cambiando.

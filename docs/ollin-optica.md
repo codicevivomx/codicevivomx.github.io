@@ -14,7 +14,7 @@ No toca el núcleo ni el térmico. La API 1.0 y la huella del térmico (`25d8ee2
 
 | Pregunta del alumno | Lo que responde el módulo |
 |---|---|
-| ¿Por qué con más aumento veo menos campo y más oscuro? | `campo_mm`, `luz` |
+| ¿Por qué con más aumento veo menos campo, y de 10× a 40× más oscuro? Manda apertura ÷ aumento: 4×/0.10 y 10×/0.25 dan la misma luz (corrección del 22 dic 2026, hallazgo 5 de E) | `campo_mm`, `luz` |
 | ¿Por qué con 40× el foco es tan delicado y con 4× no? | `profundidad_campo_um`, `en_foco` |
 | ¿Para qué sirve el iris? | `apertura_condensador`, `resolucion_um`, `luz`, `iris_sobre_objetivo` |
 | ¿Por qué el 100× lleva aceite? | `apertura` con y sin aceite, `medio` |
