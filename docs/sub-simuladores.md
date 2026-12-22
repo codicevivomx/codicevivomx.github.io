@@ -367,6 +367,175 @@ las cinco reglas.
   - Un cubo perfecto se repite cada 90° y bastarían 6 cuadros, pero entonces no se nota que gira: el cristal lleva un
     cubito pegado y la tolva, y por eso se rinde la vuelta entera.
 
+#### Diseño para construirlo (técnica C, escrito el 22 dic 2026; no hay nada construido)
+
+Lo pidió el coordinador la noche del 21 dic: solo el diseño. Lo que sigue baja a detalle lo de arriba con lo que ya
+se aprendió en la célula y el paramecio. Lo que es propuesta mía y no decisión tomada va marcado **«por decidir»**.
+
+**1. Lo que se reusa tal cual (no se escribe de nuevo)**
+
+| Pieza | De dónde | Para qué |
+|---|---|---|
+| `c/piel.js` (`crearPiel({ base, rotulos })`) | célula | la mesa: capas del render, proyección, acercamiento solo, letreros de los frascos |
+| `comun/interfaz.css` (interfaz «propuesta») | célula | pantalla: arriba lo que se mira (sobre negro), abajo la mesa y la pista |
+| `comun/etiqueta.js` | célula | el nombre de una parte, con línea, que no la tapa y se quita sola |
+| `modelos.py`, `render.py`, `hacer-niveles.mjs` | `plantilla/modelos/sub-celula/fuentes/` | modelos, capas con fondo transparente, `escena.json` y los tres niveles |
+| gotero y papel filtro (modelo, capas y gesto) | célula y paramecio | pasar gotas de la disolución al vidrio de reloj |
+| `turno.mjs`, `probador.mjs`, el patrón de `probar-paramecio.mjs` | kit de instrumentos | pruebas con toques reales a 360/390/412 px, DPR 3 |
+
+Carpeta: `plantilla/interactivos/sub-sal-cristal/` (index.html, practica.js, sal.js con el modelo, lupa.js con el
+dibujo, `capas/<nivel>/`, `giro/<nivel>/`, `pruebas/`). Modelos en `modelos.py` con un cuarto modo, `sal`.
+
+**2. La pantalla**
+
+- **Arriba, la lupa** (círculo sobre negro, como el ocular; lienzo 2D pintado por código). Tiene tres vistas y pasa
+  de una a otra sola, según dónde esté puesta la lupa en la mesa:
+  1. *Granos* (lupa sobre el vaso o la cuchara): granos de sal a escala de lupa, cubitos con esquinas gastadas, que se
+     achican mientras se disuelven.
+  2. *Partículas* (la lupa se queda 1.5 s sobre un grano que se disuelve y «baja»): la red de esferas, Na⁺ chicas y
+     Cl⁻ grandes a escala (102 y 181 pm, [Q] §10.6), y el agua que rodea a cada ion y se lo lleva. Lleva un letrero
+     fijo: **«modelo: las partículas no se ven con ninguna lupa»**. Sin ese letrero la vista miente sobre lo que una
+     lupa puede hacer.
+  3. *Cristal* (lupa sobre el vidrio de reloj): los cubos que nacen en la orilla de la gota y crecen cara por cara.
+- **A los lados de la lupa:** a la derecha la lectura (dos renglones: «Sal disuelta» y el número grande en gramos, con
+  «simulado» abajo); a la izquierda nada (no hay perillas: la lupa se mueve con el dedo en la mesa). El círculo
+  aprovecha ese espacio: a 390 px mide lo que deje el alto, con tope de `100vw − 110px`.
+- **Abajo, la mesa** (render isométrico, ángulo fijo, 4:3), la pista de tres renglones como máximo, la lectura gris
+  de dos y «Controles alternativos». Regla aprendida esta noche: **ningún texto bajo la mesa cambia de alto**, porque
+  la mesa se movería bajo el dedo (la suite lo mide: menos de 1 px en toda la práctica).
+
+**3. La mesa: objetos, capas y nodos**
+
+Objetos (todos modelos nuevos salvo el gotero y el papel): vaso de precipitados de 100 mL con 50 mL de agua, salero
+de vidrio con sal, cuchara, varilla de vidrio, vidrio de reloj sobre una hoja negra (para que los cristales blancos se
+vean), lupa de mano y el frasco gotero vacío. Sin marcas.
+
+| Capa | Qué es | Se mueve con |
+|---|---|---|
+| `base` | mesa, vaso, salero, hoja negra y vidrio de reloj | — |
+| `base-accion` | el vidrio de reloj de cerca, a su resolución | el acercamiento |
+| `agua` (4 cuadros: clara, 3 grados de turbia) | el agua del vaso; se cruza de un cuadro al otro | lo que falta por disolver |
+| `sal-fondo` (se recorta de abajo hacia arriba) | la sal que ya no se disuelve | sólido en el vaso |
+| `cuchara`, `cuchara-con-sal`, `cuchara-volcada` | la cuchara en la mano | el dedo; la inclinación |
+| `varilla`, `varilla-llevada` | la varilla, derecha en el vaso o en la mano | el dedo |
+| `vaso-frente` | el vidrio del vaso por delante de cuchara y varilla | — |
+| `gotero…` (las mismas 6 de la célula) | el gotero | el dedo |
+| `gota-reloj` (se escala) | la gota en el vidrio de reloj; se achica al evaporarse | agua que queda |
+| `costra` (se revela de la orilla al centro) | los cristales vistos desde la mesa | cristales en gramos |
+| `lupa`, `lupa-llevada` | la lupa de mano | el dedo |
+
+Son unas 22 capas. La célula tiene 15 y pesa 207 / 153 / 110 KB; el paramecio, 20 y 241 / 192 / 138 KB (medidos el
+22 dic). Con la misma calidad, la mesa de la sal queda cerca de **260 / 205 / 150 KB**: es una cuenta por regla de
+tres, **verificar** al rendir. Más el giro (383 / 189 / 136 KB, que baja después y no cuenta para el arranque).
+
+Nodos en `escena.json` (los lee la piel y la prueba; ninguna coordenada va escrita en el código de la página):
+`sub_vaso`, `sub_vaso_boca`, `sub_salero`, `sub_cuchara`, `sub_varilla`, `sub_reloj`, `sub_reloj_orilla`, `sub_lupa`,
+`sub_gotero`, `sub_frasco_gotero`.
+
+**4. Los gestos (lección 14: como en la vida real)**
+
+| # | Qué hace la mano | En el cel | Qué causa |
+|---|---|---|---|
+| 1 | Toma sal con la cuchara | arrastrar la cuchara al salero y sacarla: sale con sal | la cuchara lleva una cucharada |
+| 2 | Echa la sal al vaso | con la cuchara sobre la boca del vaso, seguir arrastrando hacia el centro: la cuchara se inclina con lo que avanza el dedo, y cae más mientras más se inclina | sal sólida en el vaso |
+| 3 | Agita | arrastrar la varilla en círculos dentro del vaso | la rapidez de la vuelta es la «agitación» de la fórmula; sin vueltas se disuelve lento |
+| 4 | Mira de cerca | arrastrar la lupa sobre el vaso o el vidrio de reloj y dejarla | cambia la vista de arriba; quieta 1.5 s sobre un grano, baja a partículas |
+| 5 | Pasa gotas al vidrio de reloj | el gotero de la célula: se llena en el vaso (dedo quieto) y gotea sobre el vidrio de reloj (dedo quieto) | una gota de disolución en el vidrio |
+| 6 | Espera a que se evapore | nada que tocar: un reloj visible corre acelerado y lo dice («1 s = 1 min») | el agua baja; al pasar de saturada nacen los cubos |
+| 7 | Gira el cristal | arrastrar a los lados sobre el cristal ya crecido | recorre los cuadros del giro (15° por cada 12 px) |
+
+- Nada se deshace con un toque. La sal que ya se echó no regresa a la cuchara.
+- **Por decidir: evaporar sin calentar.** Arriba el diseño decía «calentar con el mechero de C o dejar en la ventana».
+  Propongo que el sub-simulador use solo la gota en el vidrio de reloj con el tiempo acelerado: reusa el gotero, no
+  duplica el mechero (que es de C y tiene su propio riesgo y su propio sub-simulador, el 5) y el cristal crece lento,
+  que es cuando salen cubos. Calentar hasta secar queda en el instrumento de separación de C. Que una gota de
+  salmuera deje cubos visibles con lupa al secarse a temperatura ambiente, y en cuánto tiempo: **verificar** (no lo
+  he abierto en ninguna fuente).
+- Controles alternativos (§8 del estándar): un botón por gesto («Echar una cucharada», «Agitar 5 s», «Lupa al vaso»,
+  «Lupa al vidrio de reloj», «Pasar una gota», «Girar el cristal»), con los mismos efectos; al abrirlos la página se
+  desplaza, nada se encima.
+
+**5. El modelo (`sal.js`)**
+
+- Estado del vaso: agua (g), sal disuelta (g), sal sólida (g), temperatura (25 °C fija). Estado del vidrio de reloj:
+  agua, disuelta y cristales de la gota.
+- Disolver, con la fórmula de Ollin §2.5 (`docs/motor.md`):
+  `m_max = solubilidad × m_agua / 100` y `dm/dt = k_d · (1 + agitación) · (1 − m_disuelto / m_max) · m_sólido`.
+- Cristalizar: lo que pase de `m_max` sale como cristal (`cristalizar()` de `kit/mezcla.js`, que es de A: se **usa**,
+  no se toca; si no se puede importar sin tocar el kit, se copia la fórmula a `sal.js` con la referencia). La masa se
+  conserva y la prueba lo comprueba en cada cuadro: disuelta + sólida + cristales = lo que se echó.
+- Ejemplo trabajado (con la solubilidad de la tabla de arriba, 36.0 g por 100 g de agua a 25 °C):
+  - 50 g de agua disuelven hasta 36.0 × 50 / 100 = **18.0 g** de sal. Lo que se eche de más se queda en el fondo.
+  - Con 10.0 g disueltos en 50 g de agua, una gota lleva la misma proporción: 0.200 g de sal por cada gramo de agua.
+    Empieza a cristalizar cuando en la gota queda 0.200 × 100 / 36.0 = **0.556 g de agua por cada gramo que tenía**
+    (se evaporó el 44.4 %). Coincide con el ejemplo de `motor.md` (27.8 g de 50 g).
+- Lo que no tiene fuente y por eso **no se enseña como dato** (lección 9): `k_d`, los gramos de una cucharada, el
+  volumen de una gota, la rapidez de evaporación de la gota y el tamaño final del cristal. En pantalla van como
+  «simulado» o no van. El número que sí se enseña es la solubilidad, con su fuente.
+- La vista de partículas es una ilustración guiada por el modelo (cuántos iones se sueltan por segundo sale de
+  `dm/dt`), no dinámica molecular; el letrero lo dice.
+- Semilla nueva en cada corrida: dónde nacen los cubos en la orilla de la gota y cuánto crece cada uno. La suite fija
+  la semilla y la imprime, como en el paramecio.
+
+**6. Tres niveles (mismos gestos, mismos nodos, misma prueba)**
+
+- **Ligera:** renders al 50 %; lupa a 240 px de lienzo como máximo y 15 repintados por segundo; partículas como
+  discos de dos tonos, sin brillo; agua sin vaivén.
+- **Alta:** renders al 67 %; partículas de tres tonos, las moléculas de agua giran; el agua del vaso tiene vaivén al
+  agitar.
+- **Deluxe:** renders al 100 %; brillo en las caras del cristal, sombra de color, y el giro de 36 cuadros.
+- En los tres se lee todo texto de uso: los letreros de los frascos van con letra de la página.
+- Rendimiento (lección 4): cada lienzo en su propia capa (`will-change: transform`) desde el primer día; sin eso el
+  paramecio no llegaba a 30 cuadros por segundo a 412 px. Lo quieto (los frascos que nadie tocó) va en el fondo
+  guardado.
+
+**7. El cuaderno**
+
+La página guarda lo que él hizo: cuánta sal echó y cuánta se disolvió, si llegó a saturar, el cristal que creció (el
+cuadro del giro donde lo dejó) y su tamaño «simulado». Mismo formato de `localStorage` que la célula, hasta que exista
+`kit/cuaderno.js` (es del carril E: no se toca).
+
+**8. Pruebas que nacen con la pieza**
+
+- Toques reales a 360, 390 y 412 px, DPR 3, práctica completa con espera por condición (lecciones 1 y 2).
+- Nada encimado, con los controles alternativos cerrados y abiertos; la mesa no se mueve bajo el dedo.
+- Sin agitar se disuelve más lento que agitando (se miden los dos tiempos y se comparan).
+- Con más de 18.0 g en 50 g de agua queda sal en el fondo; con menos, no.
+- La masa se conserva en cada cuadro (tolerancia de redondeo).
+- La gota no cristaliza antes de saturarse y sí después; dos semillas dan cubos en lugares distintos.
+- El giro: arrastrar 12 px cambia un cuadro; al soltar se queda; si los cuadros no han llegado, el cristal se ve
+  quieto y no hay error.
+- Letreros de los frascos legibles en ligera; etiquetas que no tapan lo que nombran.
+- Peor caso: arranque en menos de 5 s con 4G lenta y 30 cuadros por segundo o más en ligera con CPU ×6.
+
+**9. Orden de trabajo y lo que cuesta**
+
+| Parte | Qué | Turnos pesados |
+|---|---|---|
+| 1 | Modelos (vaso, salero, cuchara, varilla, vidrio de reloj, lupa) y hoja de bloqueo para el coordinador | 1 de Blender |
+| 2 | Capas, `escena.json` y niveles; la mesa en la página con cuchara, varilla y lupa | 1 de Blender, 1 de pruebas |
+| 3 | `sal.js` y la vista de granos; echar, agitar, saturar | 1 de pruebas |
+| 4 | Vista de partículas, con su letrero | 1 de pruebas |
+| 5 | Gotero al vidrio de reloj, evaporación y cristales | 1 de Blender, 1 de pruebas |
+| 6 | El giro (24 y 36 cuadros) y el cuaderno | 1 de Blender, 1 de pruebas |
+| 7 | Suite completa, carga, cuadros por segundo (PC quieta), hojas | 2 de pruebas, 2 de medida |
+
+Un commit por parte. No se empieza hasta que A entregue `docs/vivirlo.md` (regla 5 de arriba) o el coordinador diga
+que se sigue con las cinco reglas como están.
+
+**10. Lo que falta decidir o verificar antes de construir**
+
+1. Evaporar sin calentar (propuesta del punto 4) o con el mechero de C.
+2. Que el cubo crece por capas y que salen tolvas al evaporar rápido: sigue en **verificar** (no está en [Q]).
+3. Tiempo real de secado de una gota y tamaño de los cubos: **verificar**; mientras, «simulado» y tiempo acelerado
+   dicho en pantalla.
+4. Solubilidad en agua hirviendo (40.1 g): **verificar**; no se usa si no se calienta.
+5. Radios iónicos 102 y 181 pm: la fuente es [Q] §10.6, abierta el 20 dic; no se volvió a abrir hoy.
+6. El sonido del raspado (Caquiztli) y los gestos de cuchara y varilla (Maitl) son de otros carriles: se piden; la
+   pieza funciona sin sonido.
+7. Cómo se abre desde el instrumento de separación de C (el gancho «encontrado»): pedido a C, igual que el del
+   microscopio.
+
 ### 5. La flama por dentro: zonas y temperaturas
 
 **Pregunta:** ¿dónde quema más la flama del mechero?
