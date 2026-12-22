@@ -16,14 +16,17 @@
 //   - metilcelulosa: en agua sola el paramecio nada a su rapidez real y no se le puede seguir; primero hay que
 //     frenarlo con gotas de metilcelulosa (mismo gesto de gotero y papel).
 //   - gotero y papel filtro: como en la célula (dedo quieto = apretar el bulbo; el papel jala desde la orilla derecha).
-//     Soltar el gotero sobre otro frasco lo cambia de frasco.
+//     Cada frasco tiene su gotero (uno solo para todos los contaminaría): se toma el del frasco que se quiere y al
+//     soltarlo regresa al suyo.
 //   - micrométrico: la rueda a la derecha del ocular.
-//   - tocar una parte del paramecio dice su nombre. Nada se deshace con un toque.
+//   - tocar una parte del paramecio dice su nombre, a un lado y con una línea que la sigue (comun/etiqueta.js). Nada
+//     se deshace con un toque.
 import { instalarAvisos, proteger, reportar } from "../kit/aviso-error.js";
 import { contexto2d } from "../kit/lienzo-seguro.js";
 import { PARAM as AGUA, frente } from "../sub-celula-vegetal/comun/osmosis.js";
 import { PARAM, azar, crearPorta, echarGota, pasoAgua, salEn, levaduraEn, metilEn, crearParamecio, pasoParamecio } from "./paramecio.js";
-import { CAMPO_40X, crearFondo, pintarCampo, reduccionPorFoco, parteEn, puntoDe } from "./ocular.js";
+import { CAMPO_40X, crearFondo, pintarCampo, reduccionPorFoco, parteEn, puntoDe, alCuerpo, delCuerpo } from "./ocular.js";
+import { crearEtiqueta } from "../sub-celula-vegetal/comun/etiqueta.js";
 
 export const NIVELES = ["ligera", "alta", "deluxe"];
 const Z_LLEVAR = 14, Z_PAPEL = 1.3, LARGO_GOTERO = 82, BULBO_Z = 70, LARGO_PAPEL = 40;
@@ -33,7 +36,7 @@ const NOMBRE = { metil: "metilcelulosa", levadura: "levadura teñida", sal: "agu
 
 const HTML = /* html */ `
 <header class="barra">
-  <h1>Paramecio <small>40×</small></h1>
+  <h1>Paramecio <small>objetivo 40×</small></h1>
   <label class="nivel"><span class="solo-lector">Calidad del dibujo</span>
     <select id="calidad"><option value="ligera">Ligera</option><option value="alta">Alta</option><option value="deluxe">Deluxe</option></select>
   </label>
@@ -48,10 +51,11 @@ const HTML = /* html */ `
     </div>
     <div class="ocular-marco">
       <canvas id="ocular" aria-label="Lo que se ve por el ocular: paramecios en agua de charco"></canvas>
+      <i id="etiqueta-linea" class="etiqueta-linea" hidden></i>
       <div id="etiqueta" class="etiqueta" hidden></div>
     </div>
     <div class="al-lado">
-      <output id="porciento" class="medida" aria-live="off"><span>Latidos/min</span> <b id="pct"></b> <small>simulado</small></output>
+      <output id="porciento" class="medida" aria-live="off"><span>Latidos<br>por min</span> <b id="pct"></b> <small>simulado</small></output>
       <div id="perilla" class="perilla" role="slider" tabindex="0" aria-label="Micrométrico: enfoque fino" aria-valuemin="0" aria-valuemax="100"><i></i></div>
       <span class="rotulo">Micrométrico</span>
     </div>
@@ -68,10 +72,10 @@ const HTML = /* html */ `
       <button type="button" data-hacer="carro-der">Laminilla a la derecha</button>
       <button type="button" data-hacer="carro-lejos">Alejar la laminilla</button>
       <button type="button" data-hacer="carro-cerca">Acercar la laminilla</button>
-      <button type="button" data-hacer="cargar-metil">Gotero a la metilcelulosa</button>
-      <button type="button" data-hacer="cargar-levadura">Gotero a la levadura teñida</button>
-      <button type="button" data-hacer="cargar-destilada">Gotero al agua destilada</button>
-      <button type="button" data-hacer="cargar-sal">Gotero al agua con sal</button>
+      <button type="button" data-hacer="cargar-metil">Gotero de metilcelulosa</button>
+      <button type="button" data-hacer="cargar-levadura">Gotero de levadura teñida</button>
+      <button type="button" data-hacer="cargar-destilada">Gotero del agua destilada</button>
+      <button type="button" data-hacer="cargar-sal">Gotero del agua con sal</button>
       <button type="button" data-hacer="gota">Echar una gota en la orilla</button>
       <button type="button" data-hacer="papel">Poner o quitar el papel filtro</button>
       <button type="button" data-hacer="foco-arriba">Enfocar más arriba</button>
@@ -121,7 +125,7 @@ export async function iniciar(piel) {
   let foco = 0.5, entrada = 0, flujo = 0, t = 0, listo = false, peorCaso = false;
   let acerca = 0, quiereCerca = false, carroHasta = 0;   // carroHasta: la mesa sigue de cerca hasta entonces (se giró el carro)
   const tocadas = new Set(), manchas = [], caidas = [];
-  let usados = 0, arrastre = null, etiqueta = null;
+  let usados = 0, arrastre = null;
   // lo que el alumno ha logrado y medido
   let visto = null, tVisto = 0, tPerdido = 0, ultimoLatido = null, lpm = null;
   const medida = { charco: null, diluida: null, sal: null }, logro = { seguido: false };
@@ -158,6 +162,10 @@ export async function iniciar(piel) {
     if (!animado) Object.assign(gotero, a, { enFrasco: cual });
     if (gotero.tipo !== cual || gotero.gotas < 10) decir(`Gotero lleno de ${NOMBRE[cual]}.`);
     gotero.tipo = cual; gotero.gotas = 10; gotero.apretando = false;
+  }
+  // tomar el gotero de un frasco: el que se traía se queda en el suyo (cada uno se llena al volver a su frasco)
+  function tomar(cual) {
+    if (gotero.tipo !== cual) Object.assign(gotero, reposo(cual), { tipo: cual, gotas: 10, enFrasco: cual, vuelve: null, apretando: false });
   }
   function papelALaPila() {
     if (porta.papel.mojado > 0) { usados++; porta.papel.mojado = 0; }
@@ -260,15 +268,24 @@ export async function iniciar(piel) {
     if (entrada < 1) return;
     const rc = ocular.getBoundingClientRect(), s = rc.width / CAMPO_40X, dx = e.clientX - rc.left - rc.width / 2, dy = e.clientY - rc.top - rc.height / 2;
     if (dx * dx + dy * dy > (rc.width / 2) ** 2) return;
-    const p = parteEn(paramecios, o.x - dx / s, o.y - dy / s);
+    const mx = o.x - dx / s, my = o.y - dy / s, p = parteEn(paramecios, mx, my);
     if (!p) return;
     tocadas.add(p.texto);
-    const el = $("etiqueta"); el.textContent = p.texto; el.hidden = false;
-    const marco = el.parentElement.getBoundingClientRect();
-    el.style.left = entre(4, e.clientX - marco.left, marco.width - 4) + "px"; el.style.top = e.clientY - marco.top + "px";
-    el.dataset.lado = e.clientX - marco.left > marco.width / 2 ? "izq" : "der";
-    etiqueta = { hasta: reloj() + 4 };
+    // la etiqueta sigue a la parte (el punto tocado, en el marco del cuerpo) y va a un lado del paramecio, fuera de
+    // sus cilios, del lado que da al centro del campo; si la parte sale del campo, se quita
+    const q = p.paramecio, [bx, by] = alCuerpo(q, mx, my), fuera = q.largo * PARAM.ancho / PARAM.largo / 2 + 26;
+    let lado = null;                                       // hacia dónde quedó, respecto al cuerpo (para no brincar de lado a cada rato)
+    etiqueta.poner(p.texto, () => {
+      const A = delCuerpo(q, bx, by);
+      if (Math.hypot(A.x - o.x, A.y - o.y) > CAMPO_40X / 2) return null;
+      const B = [fuera, -fuera].map((k) => delCuerpo(q, bx, k)), d = B.map((b) => Math.hypot(b.x - o.x, b.y - o.y));
+      let i = d[0] <= d[1] ? 0 : 1;
+      if (lado) { const j = Math.hypot(B[0].x - q.x - lado.x, B[0].y - q.y - lado.y) <= Math.hypot(B[1].x - q.x - lado.x, B[1].y - q.y - lado.y) ? 0 : 1; if (d[j] <= d[1 - j] + 30) i = j; }
+      lado = { x: B[i].x - q.x, y: B[i].y - q.y };
+      return { a: muestraAPagina(A.x, A.y), b: muestraAPagina(B[i].x, B[i].y) };
+    });
   }, "tocar el ocular"));
+  const etiqueta = crearEtiqueta($("etiqueta"), $("etiqueta-linea"));
 
   // ruedas: micrométrico y las dos perillas del carro
   function rueda(el, eje_, alMover, alTeclear) {
@@ -299,7 +316,16 @@ export async function iniciar(piel) {
   // ---------------------------------------------------------------- tocar la mesa (como en la célula)
   const escena = $("escena");
   const distTramo = (p, a, b) => { const vx = b.x - a.x, vy = b.y - a.y, u = entre(0, ((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy || 1), 1); return Math.hypot(p.x - a.x - u * vx, p.y - a.y - u * vy); };
-  const enGotero = (p) => { const b = eje(gotero), u = 30 / BULBO_Z, w = LARGO_GOTERO / BULBO_Z; return distTramo(p, piel.aPantalla(gotero.x + b[0] * u, gotero.y + b[1] * u, gotero.z + b[2] * u), piel.aPantalla(gotero.x + b[0] * w, gotero.y + b[1] * w, gotero.z + b[2] * w)) < 26; };
+  // un gotero por frasco: cuál se tocó (el que anda fuera de su frasco, donde esté; los demás, en el suyo)
+  const goteroEn = (p) => {
+    let cual = null, dMin = 26;
+    for (const k of TIPOS) {
+      const g = k === gotero.tipo ? gotero : reposo(k), b = eje(g), u = 30 / BULBO_Z, w = LARGO_GOTERO / BULBO_Z;
+      const d = distTramo(p, piel.aPantalla(g.x + b[0] * u, g.y + b[1] * u, g.z + b[2] * u), piel.aPantalla(g.x + b[0] * w, g.y + b[1] * w, g.z + b[2] * w));
+      if (d < dMin) { dMin = d; cual = k; }
+    }
+    return cual;
+  };
   const enPapel = (p) => distTramo(p, piel.aPantalla(papel.x, papel.y, papel.z), piel.aPantalla(papel.x + LARGO_PAPEL * PD[0], papel.y + LARGO_PAPEL * PD[1], papel.z)) < 24;
   function seguir(a) {
     if (a.que === "gotero") {
@@ -315,7 +341,8 @@ export async function iniciar(piel) {
   escena.addEventListener("pointerdown", proteger((e) => {
     if (arrastre) return;
     const p = { x: e.clientX, y: e.clientY };
-    const que = enGotero(p) ? "gotero" : enPapel(p) ? "papel" : "vacio";
+    const cual = goteroEn(p), que = cual ? "gotero" : enPapel(p) ? "papel" : "vacio";
+    if (cual) tomar(cual);
     arrastre = { que, id: e.pointerId, ox: 0, oy: 0, movio: reloj(), ultimo: null, pantalla: { ...p } };
     if (que === "gotero") {
       const b = bulbo(), c = piel.aPlano(b.x, b.y, Z_LLEVAR + LLEV[2]), d = piel.aPlano(p.x, p.y, Z_LLEVAR + LLEV[2]);
@@ -336,7 +363,7 @@ export async function iniciar(piel) {
   function soltar(e) {
     const a = arrastre; if (!a || e.pointerId !== a.id) return;
     arrastre = null;
-    if (a.que === "gotero") alFrasco(sobreFrasco() || gotero.tipo);
+    if (a.que === "gotero") alFrasco(gotero.tipo);          // cada gotero regresa a su frasco
     if (a.que === "papel" && !papelToca()) papelALaPila();
   }
   escena.addEventListener("pointerup", proteger(soltar, "soltar"));
@@ -345,7 +372,7 @@ export async function iniciar(piel) {
   // ---------------------------------------------------------------- controles alternativos (los mismos efectos)
   const ALT = {
     "carro-izq": () => moverCarro(-15, 0), "carro-der": () => moverCarro(15, 0), "carro-lejos": () => moverCarro(0, -15), "carro-cerca": () => moverCarro(0, 15),
-    "cargar-metil": () => alFrasco("metil"), "cargar-levadura": () => alFrasco("levadura"), "cargar-destilada": () => alFrasco("destilada"), "cargar-sal": () => alFrasco("sal"),
+    ...Object.fromEntries(TIPOS.map((k) => ["cargar-" + k, () => { tomar(k); decir(`Vas a usar el gotero de ${NOMBRE[k]}.`); }])),
     "gota": () => {
       gotero.vuelve = null; gotero.enFrasco = null; gotero.x = ORILLA_IZQ - 1 + lamX(); gotero.y = lamY(); gotero.z = Z_LLEVAR; soltarGota();
       const cual = gotero.tipo; setTimeout(proteger(() => { if (!arrastre && !gotero.enFrasco && !gotero.vuelve) { const g = gotero.gotas; alFrasco(cual); gotero.gotas = g; } }, "regresar el gotero"), 700);
@@ -366,25 +393,31 @@ export async function iniciar(piel) {
   function decir(txt) { dicho = txt; dichoHasta = reloj() + 4; }
   function pista() {
     if (dicho && reloj() < dichoHasta) return dicho;
-    if (entrada < 1) return "Acercándose de 10× a 40×…";
+    if (entrada < 1) return "Cambiando del objetivo 10× al objetivo 40×…";
     if (!frenados()) {                                     // primero hay que frenarlos
       if (papel.puesto && porta.papel.mojado >= 1) return "El papel ya está empapado y no jala: arrástralo fuera y toma otro.";
       if (flujo > 0) return "El papel jala: la metilcelulosa va entrando bajo el cubreobjetos. Espera a que llegue al centro.";
       if (porta.charco > 0 && !papel.puesto) return "El agua no pasa si no jalas del otro lado: arrastra la tira de papel filtro a la orilla derecha del cubreobjetos.";
       return "En agua sola nadan casi 1 mm por segundo: cruzan el campo en medio segundo y no se les puede seguir. Frénalos: lleva el gotero de metilcelulosa a la orilla izquierda del cubreobjetos y deja el dedo quieto.";
     }
-    if (!visto) return "No hay ningún paramecio en el campo: búscalo con las perillas del carro. No regresa solo.";
+    if (!visto) return asoma() ? "Hay uno en la orilla del campo y se está saliendo: alcánzalo con las perillas del carro, arrastrando hacia donde lo ves."
+      : "No hay ningún paramecio en el campo: búscalo con las perillas del carro. No regresa solo.";
     if (!logro.seguido) return "Síguelo con las dos perillas del carro. La imagen va al revés que la laminilla: arrastra hacia donde lo ves.";
     if (medida.charco == null) return "No lo pierdas y mira su vacuola contráctil de adelante: se llena y se vacía. Con dos latidos seguidos se cuenta.";
     if (papel.puesto && porta.papel.mojado >= 1) return "El papel ya está empapado y no jala: arrástralo fuera y toma otro.";
     if (flujo > 0) return "El papel jala: el agua corre bajo el cubreobjetos. Sigue al paramecio.";
     if (porta.charco > 0 && !papel.puesto) return "El agua no pasa si no jalas del otro lado: arrastra la tira de papel filtro a la orilla derecha del cubreobjetos.";
     if (comidas() < 3) return "Dale de comer: lleva el gotero de levadura teñida a la orilla izquierda del cubreobjetos y deja el dedo quieto para que caigan gotas.";
-    if (medida.diluida == null) return "Ya comió: mira las vacuolas de alimento dar la vuelta. Ahora cambia el gotero al agua destilada y repite gota y papel: ¿late más seguido?";
+    if (medida.diluida == null) return "Ya comió: mira las vacuolas de alimento dar la vuelta. Ahora toma el gotero del agua destilada y repite gota y papel: ¿late más seguido?";
     if (medida.sal == null) return `En agua más diluida le entra más agua y la vacuola late más seguido (en este simulador, ${medida.diluida} por minuto). Ahora prueba con el agua con sal.`;
     return `Con más sal afuera le entra menos agua: la vacuola late más despacio (en este simulador, ${medida.sal} por minuto). Guarda la página en tu cuaderno.`;
   }
   const frenados = () => metilEn(porta, 0) >= PARAM.metilFrena * 0.9;   // la metilcelulosa ya llegó al centro del cubreobjetos
+  // ¿se ve alguno, aunque sea una punta? El cuerpo, como un tramo de su largo con su medio ancho, contra el círculo del campo
+  const asoma = () => paramecios.some((p) => {
+    const a = p.largo / 2, c = Math.cos(p.ang), s = Math.sin(p.ang), dx = o.x - p.x, dy = o.y - p.y, u = entre(-a, dx * c + dy * s, a);
+    return Math.hypot(dx - u * c, dy - u * s) < CAMPO_40X / 2 + p.largo * PARAM.ancho / PARAM.largo / 2;
+  });
   let ultimaPista = "", ultimaLectura = "", ultimoPct = "";
   function textos() {
     const p = pista();
@@ -394,7 +427,7 @@ export async function iniciar(piel) {
     const c = salEn(porta, visto ? visto.x : o.x), a = aguaJunto(c);
     const l = `Junto al paramecio: ${a === "sal" ? "agua con sal" : a === "diluida" ? "agua más diluida" : a === "charco" ? "agua de charco" : "agua mezclándose"} · gotero: ${gotero.gotas} gotas de ${NOMBRE[gotero.tipo]}` + (comidas() ? ` · vacuolas de alimento: ${comidas()}` : "") + (frenados() ? " · frenado con metilcelulosa" : " · nada libre, a su rapidez real");
     if (l !== ultimaLectura) { $("lectura").textContent = l; ultimaLectura = l; }
-    if (etiqueta && reloj() > etiqueta.hasta) { $("etiqueta").hidden = true; etiqueta = null; }
+    etiqueta.seguir(reduccionPorFoco(foco) > 2.5);          // se quita sola a los 5 s, al desenfocar o si la parte sale del campo
   }
   const frase = (g) => [g.charco != null ? `en agua de charco ${g.charco}` : "", g.diluida != null ? `en agua más diluida ${g.diluida}` : "", g.sal != null ? `en agua con sal ${g.sal}` : ""].filter(Boolean).join(", ");
 
@@ -411,7 +444,8 @@ export async function iniciar(piel) {
       const cuerpo = g.pieza === "sub-paramecio"
         ? ` Latidos por minuto de la vacuola contráctil (simulados): ${frase(g.latidos) || "sin contar todavía"}. Vacuolas de alimento que formó: ${g.comidas}.`
         : g.ahora == null ? "" : ` Protoplasto ${g.ahora} %.`;
-      p.textContent = `${g.titulo} · ${new Date(g.fecha).toLocaleString("es-MX")}.${cuerpo} Partes que tocaste: ${g.partes.length ? g.partes.join(", ") : "ninguna"}.`;
+      const cuando = new Date(g.fecha).toLocaleString("es-MX");                 // termina en «p.m.»: no lleva otro punto
+      p.textContent = `${g.titulo} · ${cuando}${cuando.endsWith(".") ? "" : "."}${cuerpo} Partes que tocaste: ${g.partes.length ? g.partes.join(", ") : "ninguna"}.`;
       d.append(img, p); cont.append(d);
     }
     if (!$("cuaderno").open) $("cuaderno").showModal();
@@ -445,7 +479,16 @@ export async function iniciar(piel) {
     if (!completoEn && listoEn && piel.completa()) completoEn = performance.now();       // ya llegaron todas las capas
     requestAnimationFrame(cuadro);
   }, "cuadro");
-  new ResizeObserver(proteger(() => { medirOcular(); piel.medir(); }, "medir")).observe(document.body);
+  // con los controles alternativos abiertos la página crece y se desplaza; el ocular y la mesa conservan su alto (interfaz.css)
+  const alternativos = $("alternativos"), trabajo = /** @type {HTMLElement} */ (document.querySelector(".trabajo"));
+  alternativos.addEventListener("toggle", proteger(() => {
+    document.body.classList.toggle("con-alternativos", alternativos.open);
+    if (alternativos.open) alternativos.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, "controles alternativos"));
+  new ResizeObserver(proteger(() => {
+    if (!alternativos.open) document.body.style.setProperty("--alto-trabajo", trabajo.offsetHeight + "px");
+    medirOcular(); piel.medir();
+  }, "medir")).observe(document.body);
   medirOcular(); piel.medir();
   requestAnimationFrame(cuadro);
   listo = true;
@@ -460,7 +503,7 @@ export async function iniciar(piel) {
       const p = visto || paramecios.reduce((a, b) => (Math.hypot(b.x - o.x, b.y - o.y) < Math.hypot(a.x - o.x, a.y - o.y) ? b : a));
       return { semilla, t, todos: paramecios.map((q) => [q.x, q.y]), visto: !!visto, tVisto, seguido: logro.seguido, lpm: redondo(lpm), medida: { ...medida }, comidas: comidas(), alimento: visto ? visto.alimento.length : 0,
         falta: { x: -(p.x - o.x) / UM_POR_PX, y: -(p.y - o.y) / UM_POR_PX }, carro: { ...o }, gotas: porta.gotas, charco: porta.charco, papel: { ...porta.papel, enPila: papel.enPila },
-        frente: frente(porta), cFuera: salEn(porta, p.x), levadura: levaduraEn(porta, p.x), metil: metilEn(porta, p.x), frenados: frenados(), frenado: p.frenado,
+        frente: frente(porta), cFuera: salEn(porta, p.x), levadura: levaduraEn(porta, p.x), metil: metilEn(porta, p.x), frenados: frenados(), frenado: p.frenado, asoma: asoma(),
         laminilla: { mm: [lamX(), lamY()], px: piel.aPantalla(lamX(), lamY(), 1) }, ocular: muestraAPagina(0, 0),
         foco, calidad, acerca, cerca: quiereCerca, tocadas: [...tocadas], usados, gotero: { tipo: gotero.tipo, cargadas: gotero.gotas, enFrasco: gotero.enFrasco, apretando: gotero.apretando },
         listoEn, completoEn, piel: piel.estado?.() };

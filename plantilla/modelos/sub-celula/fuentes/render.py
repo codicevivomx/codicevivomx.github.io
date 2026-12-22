@@ -305,7 +305,8 @@ def a_px(p_mm):
     return [(u - MESA_U0) * PPM, (MESA_V1 - v) * PPM]
 
 
-FRENTES = {f"frasco-{t}-frente": "sub_frasco_" + t for t in TIPOS}
+# el vidrio de un frasco (todos son iguales), para pintarlo encima del gotero que descansa en cada uno
+FRENTES = {"frasco-frente": "sub_frasco_" + PRIMERO}
 # En el paramecio las perillas del carro mueven la laminilla (modelos.py la marca con cv_movil): sale de «base» y va en
 # su capa. Para que el objetivo, la pinza y lo demás la sigan tapando, la capa es un recorte del cuadro completo: se
 # rinde el recuadro de la laminilla con ella («laminilla-con») y sin ella («laminilla-sin») y hacer-niveles.mjs deja
@@ -330,7 +331,7 @@ for t in TIPOS:                                         # el líquido del gotero
     PIEZAS[f"gotero-llevado-liquido-{t}"] = (de("sub_gotero_liquido"), "sub_gotero")
 LIQ_GOTERO = bpy.data.objects["gotero_liquido_malla"]
 for capa, nodo_ in FRENTES.items():                      # el vidrio del frasco, para pintarlo encima del gotero guardado
-    PIEZAS[capa] = ([o for o in de(nodo_) if "_liquido" not in o.name], nodo_)
+    PIEZAS[capa] = ([o for o in de(nodo_) if o.name.endswith("_vidrio")], nodo_)
 
 escena = {"ancho": ANCHO, "alto": ALTO, "px_por_mm": round(PPM * MM, 4), "escala_accion": round(ESCALA, 4), "capas": {}}
 quiere = lambda n: not SOLO or n in SOLO

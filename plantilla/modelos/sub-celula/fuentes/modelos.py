@@ -77,9 +77,12 @@ material("muestra_cebolla_morada", "vidrio", "A6418F", cv_opacidad=0.7)   # epid
 material("led", "plano", "EEF4FF")                                       # la luz que sube por la platina
 material("vidrio_frasco", "vidrio", "EAF4F1", cv_opacidad=0.16)
 material("vidrio_gotero", "vidrio", "DDF1F6", cv_opacidad=0.24)                 # el tubo de la pipeta: se ve, casi transparente
-material("liquido_sal", "liquido", "C4DCE6", cv_opacidad=0.5)
-material("liquido_llave", "liquido", "9FD2EC", cv_opacidad=0.5)
-material("liquido_destilada", "liquido", "BFE3F2", cv_opacidad=0.4)
+# El agua con sal, la de la llave y la destilada son casi incoloras y se ven iguales: se distinguen por la etiqueta del
+# frasco, no por el color (revisión del coordinador, 21 dic). Un material por frasco, con los mismos valores.
+AGUA = ("E4EEF1", 0.3)
+material("liquido_sal", "liquido", AGUA[0], cv_opacidad=AGUA[1])
+material("liquido_llave", "liquido", AGUA[0], cv_opacidad=AGUA[1])
+material("liquido_destilada", "liquido", AGUA[0], cv_opacidad=AGUA[1])
 material("liquido_levadura", "liquido", "E58A9E", cv_opacidad=0.6)      # levadura teñida de rojo, en agua
 material("liquido_metil", "liquido", "EEF0E6", cv_opacidad=0.62)        # metilcelulosa: espesa, blancuzca, casi sin color
 material("liquido_charco", "liquido", "B5BD7C", cv_opacidad=0.55)       # agua de charco: verdosa
@@ -285,7 +288,14 @@ def _cebolla(bm):
 malla("cebolla", ceb, _cebolla, ["muestra_cebolla_morada" if PIEZA == "celula" else "muestra_charco"])   # en «paramecio» es la gota de agua de charco
 
 cub = nodo("sub_cubre", lam, (0, 0, 1.03))
-malla("cubre", cub, lambda bm: caja(bm, -11, 11, -11, 11, 0, 0.17, 0, 1), ["vidrio_laminilla", "vidrio_canto"])
+def _cubre(bm):
+    caja(bm, -11, 11, -11, 11, 0, 0.17, 0, 1)
+    c = 0.55                                                                 # su orilla, vista desde arriba: la práctica pide llevar ahí el gotero y el papel
+    for x0, x1, y0, y1 in ((-11, 11, -11, -11 + c), (-11, 11, 11 - c, 11), (-11, -11 + c, -11 + c, 11 - c), (11 - c, 11, -11 + c, 11 - c)):
+        bm.faces.new([bm.verts.new((x, y, 0.174)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]).material_index = 1
+
+
+malla("cubre", cub, _cubre, ["vidrio_laminilla", "vidrio_canto"])
 
 # el charquito de la orilla izquierda y la gota que cae: la página los escala y los mueve
 charco = nodo("sub_charco", lam, (-11.6, 0, 1.0))

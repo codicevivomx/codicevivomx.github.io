@@ -12,6 +12,7 @@
 <link rel="modulepreload" href="./ocular.js">
 <link rel="modulepreload" href="../sub-celula-vegetal/c/piel.js">
 <link rel="modulepreload" href="../sub-celula-vegetal/comun/osmosis.js">
+<link rel="modulepreload" href="../sub-celula-vegetal/comun/etiqueta.js">
 <link rel="modulepreload" href="../kit/aviso-error.js">
 <link rel="modulepreload" href="../kit/lienzo-seguro.js">
 <link rel="preload" href="./escena.json" as="fetch" crossorigin>
@@ -19,7 +20,9 @@
 <script type="module">
 import { iniciar } from "./practica.js";
 import { crearPiel } from "../sub-celula-vegetal/c/piel.js";
-iniciar(crearPiel({ base: new URL(".", import.meta.url) }));
+// lo que dice cada frasco, con letra de la página (la del render no se lee en un cel)
+const rotulos = { metil: "Metilcelulosa", levadura: "Levadura teñida", sal: "Agua con sal", destilada: "Agua destilada", tarro_charco: "Agua de charco" };
+iniciar(crearPiel({ base: new URL(".", import.meta.url), rotulos }));
 </script>
 </head>
 <body>

@@ -10,12 +10,16 @@ let CAPAS = [];                                           // las que diga escena
 const DPR = { ligera: 1, alta: 2, deluxe: 3 };
 
 // base: carpeta con escena.json y capas/ (por omisión, la de la célula; el paramecio pasa la suya)
-export function crearPiel({ base = AQUI } = {}) {
+// rotulos: lo que dice cada frasco (y el tarro), escrito con letra de la página a la izquierda de su frasco: la letra
+// del render no se lee en un cel (regla: en ligera también se lee todo texto de uso). Los frascos van en diagonal y
+// cada letrero queda al pie del suyo, del lado libre de la mesa: no se enciman ni tapan al frasco vecino.
+export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave: "Agua de la llave" } } = {}) {
   const BLANDO = new URLSearchParams(location.search).get("blando") !== "0";
   let E = null, caja = null, lienzo = null, ctx = null, nivel = "alta", W = 1, H = 1, dpr = 1, firma = "", acerca = 0;
   const img = {}, cargadas = { n: 0, nivel: "", primeras: 0 };
   let PRIMERAS = [];                                      // lo que se ve al abrir; lo demás (piezas en la mano, de cerca) llega enseguida
-  let fondo = null, firmaFondo = "", pintado = 0;
+  let fondo = null, firmaFondo = "", pintado = 0, firmaRotulos = "";
+  const chips = [];
 
   // Carga en dos tiempos (red lenta): primero lo que se ve al abrir (la mesa, la laminilla, el papel, el gotero en su
   // frasco); cuando ya está, lo demás (el gotero en la mano, el acercamiento, los otros líquidos). Si alguien toma el
@@ -48,11 +52,17 @@ export function crearPiel({ base = AQUI } = {}) {
       E = await (await fetch(new URL("escena.json", base))).json();
       CAPAS = Object.keys(E.capas);
       const f0 = (E.frascos || [])[0];
-      PRIMERAS = ["base", "laminilla", "papel", "gotero", `gotero-liquido-${f0}`, `frasco-${f0}-frente`].filter((k) => CAPAS.includes(k));
+      PRIMERAS = ["base", "laminilla", "papel", "gotero", "frasco-frente", ...(E.frascos || []).map((t) => `gotero-liquido-${t}`)].filter((k) => CAPAS.includes(k));
       if (!f0) PRIMERAS = CAPAS.slice();
       piel.nodos = E.nodos;
       piel.datos = { goteroLlevado: E.gotero_llevado, papelDir: E.papel_dir, frascos: E.frascos };
       lienzo = document.createElement("canvas"); caja.append(lienzo);
+      for (const [k, texto] of Object.entries(rotulos)) {   // un letrero por frasco, sobre su etiqueta
+        const f = E.nodos["sub_frasco_" + k], n = f || E.nodos["sub_" + k]; if (!n) continue;
+        const el = document.createElement("span"); el.className = "rotulo-frasco"; el.textContent = texto; el.setAttribute("aria-hidden", "true");
+        // la esquina de abajo a la derecha del letrero: la orilla izquierda del frasco (cuadrado, de 30 mm) junto a su base; en el tarro (redondo), a media altura
+        caja.append(el); chips.push({ el, en: f ? [n[0] - 15, n[1] - 15, n[2] - 5] : [n[0] - 24, n[1] - 24, n[2] + 45] });
+      }
       ctx = contexto2d(lienzo, BLANDO);
       await cargar(n);
     },
@@ -113,7 +123,7 @@ export function crearPiel({ base = AQUI } = {}) {
         ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fondo, 0, 0);
       } else pintarFondo(ctx);
       ctx.setTransform(dpr * v.s, 0, 0, dpr * v.s, -v.x * v.s * dpr, -v.y * v.s * dpr);
-      ctx.imageSmoothingEnabled = nivel !== "ligera"; ctx.imageSmoothingQuality = "high";   // en ligera las piezas van sin suavizar (más rápido)
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = nivel === "ligera" ? "low" : "high";   // en ligera, suavizado sencillo (sin suavizar, el papel salía dentado)
       const poner = (nombre, x, y, z, { ancho = 1, alto = 1, escala = 1 } = {}) => {
         const c = E.capas[nombre], i = img[nombre]; if (!i) return;
         const q = aRender(x, y, z), x0 = q[0] - c.ancla[0] * escala, y0 = q[1] - c.ancla[1] * escala;
@@ -136,10 +146,32 @@ export function crearPiel({ base = AQUI } = {}) {
       poner("papel", p.x, p.y, p.z);
       if (p.mojado > 0.01) poner("papel-mojado", p.x, p.y, p.z + 0.16, { ancho: Math.min(1, p.mojado) });
       for (const c of S.caidas) poner("gota", c.x, c.y, c.z);
-      const ll = g.enFrasco || !img["gotero-llevado"] ? "gotero" : "gotero-llevado";   // en su frasco, derecho; en la mano, inclinado
-      if (g.lleno > 0) poner(`${ll}-liquido-${g.tipo}`, g.x, g.y, g.z, { alto: g.lleno });
-      poner(ll + (g.apretando ? "-apretado" : ""), g.x, g.y, g.z);
-      if (g.enFrasco) { const f = N["sub_frasco_" + g.enFrasco]; poner(`frasco-${g.enFrasco}-frente`, f[0], f[1], f[2]); }
+      // un gotero por frasco (no se contaminan): los que descansan, derechos y llenos, con el vidrio de su frasco encima;
+      // el que se tomó, donde lo lleva la mano (inclinado) o de regreso a su frasco
+      const frente = (t) => { const f = N["sub_frasco_" + t]; poner(E.capas["frasco-frente"] ? "frasco-frente" : `frasco-${t}-frente`, f[0], f[1], f[2]); };
+      for (const t of E.frascos || []) {
+        if (t === g.tipo && !g.enFrasco) { frente(t); continue; }             // su gotero anda fuera: el frasco queda abierto
+        const f = N["sub_frasco_" + t], lleno = t === g.tipo ? g.lleno : 1, z = f[2] + (S.reposoZ ?? 6);
+        if (lleno > 0) poner(`gotero-liquido-${t}`, f[0], f[1], z, { alto: lleno });
+        poner("gotero", f[0], f[1], z); frente(t);
+      }
+      if (!g.enFrasco) {
+        const ll = img["gotero-llevado"] && S.llevando === "gotero" ? "gotero-llevado" : "gotero";
+        if (g.lleno > 0) poner(`${ll}-liquido-${g.tipo}`, g.x, g.y, g.z, { alto: g.lleno });
+        poner(ll + (g.apretando && img[ll + "-apretado"] ? "-apretado" : ""), g.x, g.y, g.z);
+      }
+      // los letreros de los frascos (texto de la página): solo con la mesa completa a la vista
+      const kr = [W, H, acerca === 0].join("|");
+      if (kr !== firmaRotulos) {
+        firmaRotulos = kr;
+        const r = caja.getBoundingClientRect();
+        for (const c of chips) {
+          c.el.hidden = acerca !== 0; if (c.el.hidden) continue;
+          const q = piel.aPantalla(c.en[0], c.en[1], c.en[2]), x = q.x - r.left;
+          c.el.style.maxWidth = Math.max(44, x - 2).toFixed(0) + "px";               // si no cabe en un renglón, se parte en dos
+          c.el.style.left = Math.max(x, c.el.offsetWidth + 2).toFixed(1) + "px"; c.el.style.top = (q.y - r.top).toFixed(1) + "px";
+        }
+      }
     },
   };
   return piel;

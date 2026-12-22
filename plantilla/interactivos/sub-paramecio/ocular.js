@@ -169,11 +169,11 @@ export function pintarCampo(ctx, { R, campo = CAMPO_40X, o, paramecios, fondo, l
 export function reduccionPorFoco(foco) { return 1 + Math.min(1, Math.abs(foco - 0.5) * 2.4) * 7; }
 
 // punto de la muestra (µm) → marco del cuerpo de p (ya con el volteo del giro)
-function alCuerpo(p, x, y) {
+export function alCuerpo(p, x, y) {
   const dx = x - p.x, dy = y - p.y, c = Math.cos(p.ang), s = Math.sin(p.ang);
   return [dx * c + dy * s, (-dx * s + dy * c) * (Math.sin(p.giro) >= 0 ? 1 : -1)];
 }
-function delCuerpo(p, bx, by) {
+export function delCuerpo(p, bx, by) {
   const y = by * (Math.sin(p.giro) >= 0 ? 1 : -1), c = Math.cos(p.ang), s = Math.sin(p.ang);
   return { x: p.x + bx * c - y * s, y: p.y + bx * s + y * c };
 }

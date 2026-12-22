@@ -1203,3 +1203,18 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
   latidos; carga en dos tiempos y precarga de módulos; prueba y capturas con el orden nuevo.
 - **La PC estuvo ocupada** (`pc-ocupada.txt`, desde las 19:32): detuve mi tanda de Blender en fila antes de que
   arrancara. El resultado de cada pendiente va abajo.
+- **Diez puntos más del coordinador (21 dic, noche), escritos SIN PROBAR ni rendir** (la PC seguía ocupada):
+  1. Controles alternativos: la página crece y se desplaza, el ocular y la mesa conservan su alto
+     (`interfaz.css`, `--alto-trabajo`). Prueba de encimado nueva en las dos suites (`ENCIMADO`).
+  2. «No hay ningún paramecio» solo si no se ve ninguno; si asoma uno, «se está saliendo» (`asoma()`).
+  3. Etiquetas con línea que siguen a la parte sin taparla (`comun/etiqueta.js`, célula y paramecio); se quitan a
+     los 5 s, al desenfocar o si la parte sale del campo.
+  4. Letreros de los frascos con letra de la página (`.rotulo-frasco`) y papel con suavizado en ligera.
+  5. Aguas casi incoloras (`modelos.py`, `AGUA`). **Falta rendir.**
+  6. Ocular del paramecio de 204 a 238 px a 390 px de ancho; perillas de 48 px o más.
+  7. Un gotero por frasco (lo más simple: no hay enjuague que animar). Capa única `frasco-frente`. **Falta rendir.**
+  8. Canto de vidrio en la orilla del cubreobjetos (`modelos.py`). **Falta rendir.**
+  9. «objetivo 40×» en el título y la pista; fuera el doble punto de «p.m..» en el cuaderno.
+  10. El movimiento de la laminilla se queda a escala real.
+  Mientras no se rinda, la página del paramecio del árbol de trabajo no abre bien (espera el frasco de
+  metilcelulosa y las capas nuevas). `lint` y `tipos` pasan.

@@ -18,6 +18,31 @@ const ANCHOS = process.argv[3] ? TODOS.filter(([a]) => process.argv[3].split(","
 let mal = 0;
 const resumen = [];
 const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; return c; };
+// Prueba de encimado (se evalúa en la página, con los controles alternativos abiertos o cerrados): ninguna caja pisa a
+// otra ni se sale, el ocular no se achica y, si no cabe todo, la página se desplaza hasta el último botón
+const ENCIMADO = `(async (abrir) => {
+  const d = document.getElementById("alternativos"), ancho0 = document.getElementById("ocular").getBoundingClientRect().width;
+  d.open = abrir; await new Promise((r) => setTimeout(r, 900));
+  scrollTo(0, 0); await new Promise((r) => setTimeout(r, 150));
+  const caja = (x) => { const r = x.getBoundingClientRect(); return { n: x.id || x.textContent.trim().slice(0, 22) || x.className, l: r.left + scrollX, t: r.top + scrollY, r: r.right + scrollX, b: r.bottom + scrollY }; };
+  const cosas = [...document.querySelectorAll(".barra, .ocular-marco, .perilla, #porciento, #escena, #pista, #lectura, .alternativos summary" + (abrir ? ", .mandos button" : ""))].filter((x) => x.offsetParent).map(caja);
+  const pisan = [];
+  for (let i = 0; i < cosas.length; i++) for (let j = i + 1; j < cosas.length; j++) { const a = cosas[i], b = cosas[j]; if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1) pisan.push(a.n + " con " + b.n); }
+  const W = document.documentElement.clientWidth, H = document.documentElement.scrollHeight;
+  const fuera = cosas.filter((c) => c.l < -1 || c.r > W + 1 || c.t < -1 || c.b > H + 1).map((c) => c.n);
+  scrollTo(0, H); await new Promise((r) => setTimeout(r, 150));
+  const bajo = scrollY, ultimo = Math.max(...cosas.map((c) => c.b)) - scrollY;
+  return JSON.stringify({ pisan, fuera, ancho0, ocular: document.getElementById("ocular").getBoundingClientRect().width, alto: H, ventana: innerHeight, bajo, ultimo });
+})`;
+// los letreros de los frascos: todos a la vista, dentro de la mesa, de 10 px o más y sin encimarse
+const LETREROS = `(() => { const e = document.getElementById("escena").getBoundingClientRect(), c = [...document.querySelectorAll(".rotulo-frasco")].filter((x) => !x.hidden).map((x) => { const r = x.getBoundingClientRect(); return { n: x.textContent, l: r.left, t: r.top, r: r.right, b: r.bottom, px: parseFloat(getComputedStyle(x).fontSize) }; });
+  const mal = [];
+  for (let i = 0; i < c.length; i++) { const a = c[i]; if (a.l < e.left - 0.5 || a.r > e.right + 0.5 || a.t < e.top - 0.5 || a.b > e.bottom + 0.5) mal.push(a.n + " se sale de la mesa"); if (a.px < 10) mal.push(a.n + " mide " + a.px + " px");
+    for (let j = i + 1; j < c.length; j++) { const b = c[j]; if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5) mal.push(a.n + " encima de " + b.n); } }
+  return JSON.stringify({ n: c.length, mal }); })()`;
+// la etiqueta de una parte: ¿se ve, con su línea?, ¿tapa el punto de la parte?
+const ETIQUETA = `((parte) => { const el = document.getElementById("etiqueta"), li = document.getElementById("etiqueta-linea"), r = el.getBoundingClientRect(), p = __sub.puntos()[parte];
+  return JSON.stringify({ visible: !el.hidden && !li.hidden, texto: el.textContent, tapa: !!p && p.x > r.left && p.x < r.right && p.y > r.top && p.y < r.bottom }); })`;
 
 for (const [ancho, alto] of ANCHOS) {
   console.log(`== paramecio · ${ancho} px`);
@@ -69,10 +94,11 @@ for (const [ancho, alto] of ANCHOS) {
     await A.puntero("arriba", d.x, d.y);
     await hasta("__sub.estado().acerca < 0.02", 4000, "la vista regresa");
   };
-  const gotas = (ms, antes) => llevar({ de: "bulbo", medio: "platina", destino: "orilla", quieto: ms, antes });
+  // cada frasco tiene su gotero: se toma el del frasco que toca (sin «tipo», el que ya se traía)
+  const gotas = (ms, antes, tipo) => llevar({ de: tipo ? "frasco_" + tipo : "bulbo", medio: "platina", destino: "orilla", quieto: ms, antes });
   const ponerPapel = (antes) => llevar({ de: "papel", medio: "papelPlatina", destino: "papelOrilla", antes });
   const quitarPapel = () => llevar({ de: "papel", destino: "papelFuera" });
-  const alFrasco = (tipo) => llevar({ de: "bulbo", destino: "frasco_" + tipo });
+
   // hasta que se cumpla «cond»: gotas del frasco que toca, papel nuevo si se empapa, y entre tanto no perder al paramecio
   // «ya»: el agua junto al paramecio ya es la que se quería; entonces no se toca la mesa: solo se le sigue y se cuentan los latidos
   const practicar = async (tipo, cond, ms, fotos = {}, ya = null, seguir = true) => {
@@ -81,9 +107,8 @@ for (const [ancho, alto] of ANCHOS) {
       if (await A.evalua(cond)) return true;
       if (ya && await A.evalua(ya)) { await seguirHasta(cond, 70000, "dos latidos seguidos"); continue; }
       let e = await est();
-      if (e.gotero.tipo !== tipo) await alFrasco(tipo);
       if (e.papel.mojado >= 1) await quitarPapel();
-      if (e.charco < 4) { await gotas(3400, fotos.gotas); fotos.gotas = null; }
+      if (e.charco < 4) { await gotas(3400, fotos.gotas, tipo); fotos.gotas = null; }
       e = await est();
       if (!e.papel.puesto) { await ponerPapel(fotos.papel); fotos.papel = null; }
       await (seguir ? seguirHasta : hasta)(`${cond} || __sub.estado().charco < 1 || __sub.estado().papel.mojado >= 1`, 30000, "charco o papel");
@@ -104,6 +129,11 @@ for (const [ancho, alto] of ANCHOS) {
       return [r("#porciento").top < b.bottom - 0.5 ? "la lectura se monta en la barra" : "", r("#carro-y").top < b.bottom - 0.5 ? "la perilla del carro se monta en la barra" : "", r("#carro-x").bottom > c.bottom + 0.5 ? "la perilla del carro se sale" : "",
         choca("#carro-x") || choca("#carro-y") || choca("#perilla") ? "una perilla se encima en el ocular" : "", h.scrollWidth > h.clientWidth + 1 ? "el título se corta" : "", o.width < 150 ? "el ocular quedó chico (" + Math.round(o.width) + " px)" : ""].filter(Boolean).join("; "); })()`);
     ok(!encima, `nada se encima ni se corta junto al ocular${encima ? " (" + encima + ")" : ""}`);
+    const cerrado = JSON.parse(await A.evalua(ENCIMADO + "(false)"));
+    ok(!cerrado.pisan.length && !cerrado.fuera.length, `nada encimado con los controles alternativos cerrados${cerrado.pisan.length ? " (" + cerrado.pisan.join("; ") + ")" : ""}${cerrado.fuera.length ? " (fuera: " + cerrado.fuera.join(", ") + ")" : ""}`);
+    if (ancho === 390) ok(cerrado.ocular >= 230, `a 390 px el ocular aprovecha el espacio negro (${Math.round(cerrado.ocular)} px; antes 204)`);
+    const letreros = JSON.parse(await A.evalua(LETREROS));
+    ok(letreros.n === 5 && !letreros.mal.length, `los cuatro frascos y el tarro llevan su letrero legible, sin encimarse${letreros.mal.length ? " (" + letreros.mal.join("; ") + ")" : ""}`);
     const chicos = await A.evalua(`[...document.querySelectorAll("button, select, summary, .perilla")].filter((b) => b.offsetParent && (b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5)).map((b) => b.id || b.textContent.trim().slice(0, 20)).join(", ")`);
     ok(!chicos, `todos los botones y perillas miden 44 px o más${chicos ? " (chicos: " + chicos + ")" : ""}`);
     const contraste = JSON.parse(await A.evalua(`(() => {
@@ -148,9 +178,18 @@ for (const [ancho, alto] of ANCHOS) {
     e = await est();
     ok(e.tocadas.includes("Vacuola contráctil") && e.tocadas.includes("Macronúcleo"), `tocar la vacuola contráctil y el macronúcleo dice su nombre (${e.tocadas.join(", ")})`);
     await foto("06-partes");
+    // la etiqueta: a un lado de la parte, con su línea, sin taparla; la sigue y se quita al desenfocar
+    await alcanzar(); p = await pts();
+    if (p.macro) { await A.toque(p.macro.x, p.macro.y); await A.w(150); }
+    let et = JSON.parse(await A.evalua(ETIQUETA + `("macro")`));
+    ok(et.visible && et.texto === "Macronúcleo" && !et.tapa, `la etiqueta del macronúcleo sale a un lado, con su línea, sin taparlo (${et.texto})`);
+    await foto("06b-etiqueta");
+    await A.w(700); et = JSON.parse(await A.evalua(ETIQUETA + `("macro")`));
+    ok(et.visible && !et.tapa, "y lo sigue mientras nada, sin taparlo");
     p = await pts();
     await A.puntero("abajo", p.perilla.x, p.perilla.y); await mover(p.perilla, { x: p.perilla.x, y: p.perilla.y - 90 }); await A.puntero("arriba", p.perilla.x, p.perilla.y - 90);
     e = await est(); ok(e.foco < 0.25, `el micrométrico sube al plano de arriba y la imagen se desenfoca (foco ${e.foco.toFixed(2)})`);
+    ok(!JSON.parse(await A.evalua(ETIQUETA + `("macro")`)).visible, "al desenfocar, la etiqueta se quita");
     await A.w(150); await foto("07-fuera-de-foco");
     await A.puntero("abajo", p.perilla.x, p.perilla.y); await mover(p.perilla, { x: p.perilla.x, y: p.perilla.y + 90 }); await A.puntero("arriba", p.perilla.x, p.perilla.y + 90);
     e = await est(); ok(Math.abs(e.foco - 0.5) < 0.08, `y regresa al foco (foco ${e.foco.toFixed(2)})`);
@@ -158,12 +197,27 @@ for (const [ancho, alto] of ANCHOS) {
     e = await est(); const charco = e.medida.charco;
     const enPantalla = await A.evalua(`document.getElementById("pct").textContent`);
     ok(String(e.lpm) === enPantalla, `la lectura dice los latidos por minuto (${enPantalla})`);
-    // perderlo: no regresa solo
-    await girar("carroX", 70, 0); await girar("carroX", 70, 0); await girar("carroY", 0, 70);
+    // perderlo: no regresa solo (y la etiqueta de una parte que sale del campo se quita)
+    await alcanzar(); p = await pts();
+    if (p.macro) { await A.toque(p.macro.x, p.macro.y); await A.w(100); }
+    await girar("carroX", 70, 0); await girar("carroX", 70, 0);
+    ok(!JSON.parse(await A.evalua(ETIQUETA + `("macro")`)).visible, "si la parte sale del campo, su etiqueta se quita");
+    await girar("carroY", 0, 70);
     await hasta("!__sub.estado().visto", 4000, "perderlo");
     e = await est();
-    ok(!e.visto && e.lpm == null && /No hay ningún paramecio/.test(await A.evalua(`document.getElementById("pista").textContent`)), "si se sale del campo no regresa solo: la lectura se borra y hay que buscarlo");
+    const dice = JSON.parse(await A.evalua(`JSON.stringify([__sub.estado().asoma, document.getElementById("pista").textContent])`));
+    ok(!e.visto && e.lpm == null && (dice[0] ? /se está saliendo/ : /No hay ningún paramecio/).test(dice[1]), `si se sale del campo no regresa solo: la lectura se borra y hay que buscarlo («${dice[1].slice(0, 40)}…»)`);
     await foto("08-perdido");
+    // con uno asomando en la orilla del campo, la pista no dice que no hay ninguno: dice que se está saliendo
+    let orilla = false;
+    for (let k = 0; k < 5 && !orilla; k++) {
+      e = await est(); const d = Math.hypot(e.falta.x, e.falta.y) || 1, f = 1 - 52 / d;      // dejarlo a 52 px de perilla (208 µm) del centro: se ve, pero ya no se le sigue
+      for (let x = e.falta.x * f; Math.abs(x) > 3;) { const paso = tope(x); await girar("carroX", paso, 0); x -= paso; }
+      for (let y = e.falta.y * f; Math.abs(y) > 3;) { const paso = tope(y); await girar("carroY", 0, paso); y -= paso; }
+      orilla = await hasta(`(() => { const s = __sub.estado(); return s.asoma && !s.visto && /se está saliendo/.test(document.getElementById("pista").textContent); })()`, 2500, "uno en la orilla del campo");
+    }
+    ok(orilla, "con uno asomando en la orilla, la pista dice «se está saliendo», no que no hay ninguno");
+    await foto("08b-en-la-orilla");
     ok(await seguirHasta("__sub.estado().visto && __sub.estado().tVisto > 2", 40000, "encontrarlo"), "con el carro se le vuelve a encontrar");
     // alimento: levadura teñida por la orilla y papel del otro lado
     const comio = await practicar("levadura", "__sub.estado().comidas >= 3", 200000, { gotas: async () => { await foto("09-levadura-gotas-de-cerca"); } });
@@ -196,6 +250,9 @@ for (const [ancho, alto] of ANCHOS) {
       await A.w(300);
       p = await pts(); const antes = (await est()).tocadas.length; if (p.surco) await A.toque(p.surco.x, p.surco.y);
       e = await est(); ok(e.calidad === nivel && e.medida.sal != null && e.tocadas.length >= antes, `en ${nivel} sigue el mismo estado y se toca igual`);
+      await hasta("__sub.estado().acerca < 0.02", 5000, "la mesa completa");
+      const lt = JSON.parse(await A.evalua(LETREROS));
+      ok(lt.n === 5 && !lt.mal.length, `en ${nivel} también se leen los letreros de los frascos${lt.mal.length ? " (" + lt.mal.join("; ") + ")" : ""}`);
       await foto(`14-${nivel}`);
     }
     await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "ligera"; s.dispatchEvent(new Event("change")); })()`);
@@ -206,9 +263,12 @@ for (const [ancho, alto] of ANCHOS) {
     await A.cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
     await A.evalua("__sub.peorCaso(false)");
     ok(fps >= 30, `ligera con CPU ×6, repintando todo: ${fps.toFixed(0)} cuadros por segundo`);
-    const fuera = await A.evalua(`(async () => { const d = document.getElementById("alternativos"); d.open = true; await new Promise(r => setTimeout(r, 300));
-      const W = document.documentElement.clientWidth; const f = [...d.querySelectorAll("button")].filter(b => { const r = b.getBoundingClientRect(); return r.left < -1 || r.right > W + 1; }).length; return f; })()`);
-    ok(fuera === 0, "el panel de controles alternativos cabe a lo ancho");
+    const abierto = JSON.parse(await A.evalua(ENCIMADO + "(true)"));
+    ok(!abierto.pisan.length && !abierto.fuera.length, `nada encimado con los controles alternativos abiertos${abierto.pisan.length ? " (" + abierto.pisan.join("; ") + ")" : ""}${abierto.fuera.length ? " (fuera: " + abierto.fuera.join(", ") + ")" : ""}`);
+    ok(abierto.ocular >= abierto.ancho0 - 1, `con los controles abiertos el ocular no se achica (${Math.round(abierto.ocular)} px; cerrado ${Math.round(abierto.ancho0)})`);
+    ok(abierto.alto <= abierto.ventana + 1 || (abierto.bajo > 0 && abierto.ultimo <= abierto.ventana + 1), `lo que no cabe se alcanza desplazando la página (alto ${abierto.alto} px en una pantalla de ${abierto.ventana})`);
+    await foto("15-alternativos-abajo");
+    await A.evalua("scrollTo(0, 0)"); await A.w(200);
     await foto("15-alternativos");
     const errs = await A.evalua("JSON.stringify(window.__avisosError || [])");
     ok(errs === "[]", `sin avisos de error (${errs})`);

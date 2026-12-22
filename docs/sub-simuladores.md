@@ -192,6 +192,19 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 >   seguidos sin perderlo y en la misma agua, y después de haberlo seguido 8 s. Lleva el rótulo **«simulado»** en la
 >   pantalla, en la pista y en el cuaderno: no hay fuente abierta con los latidos por minuto según la sal; solo el
 >   sentido del cambio tiene fuente ([CV]).
+> - **Detalles de la revisión del 21 dic, noche (célula y paramecio):**
+>   - **Un gotero por frasco** (uno solo los contaminaría): se toma el del frasco que se quiere y al soltarlo
+>     regresa al suyo; ya no se cambia de frasco soltándolo sobre otro. En «Controles alternativos», «Gotero de…».
+>   - **Aguas incoloras:** la destilada, la de la llave y la que lleva sal son casi transparentes; se distinguen por
+>     la etiqueta, no por el color.
+>   - **Letreros de los frascos** con letra de la página, a la izquierda de cada frasco (`.rotulo-frasco`, 10.5 px):
+>     la letra del render no se lee en un cel en ningún nivel. Solo con la mesa completa a la vista.
+>   - **Etiquetas de las partes** (`comun/etiqueta.js`): a un lado de la parte, unidas por una línea, sin taparla;
+>     siguen al paramecio y se quitan a los 5 s, al desenfocar o si la parte sale del campo.
+>   - **Pista:** «No hay ningún paramecio en el campo» solo si no se ve ninguno; si asoma uno, «se está saliendo».
+>   - **Controles alternativos abiertos:** la página crece y se desplaza; el ocular y la mesa no se achican.
+>   - **Ocular del paramecio a 390 px:** de 204 a 238 px (columnas de los lados más angostas; perillas de 48 px o más).
+>   - **Orilla del cubreobjetos** marcada con un canto de vidrio; «objetivo 40×» en el título y en la pista.
 > - **Carga en dos tiempos** (`c/piel.js`, también para la célula): primero las capas que se ven al abrir (mesa,
 >   laminilla, papel, gotero en su frasco); las de las piezas en la mano y el acercamiento se piden en cuanto esas
 >   llegan. `index.html` precarga los módulos y `escena.json`.
