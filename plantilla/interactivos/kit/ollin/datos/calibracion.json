@@ -25,6 +25,11 @@
     }
   },
   "peligro": { "aviso_C": 44, "rojo_C": 49, "histeresis_C": 2, "radio_m": 0.05 },
+  "mecanica": {
+    "quieto_s": 1,
+    "balanza": { "sensibilidad_grados_g": 0.65, "tope_grados": 1.3, "brazo_platillo_m": 0.05, "inercia_kg_m2": 0.0007, "freno_N_m_s": 0.00275, "quieto_g": 0.02, "en_cero_g": 0.03 },
+    "dinamometro": { "resorte_N_m": 50, "masa_movil_g": 10, "freno_kg_s": 0.6, "tope_arriba_mm": -4, "tope_abajo_mm": 108, "quieto_N": 0.01 }
+  },
   "notas": {
     "ambiente.altitud_m": "Tizapán, Álvaro Obregón, CDMX ≈ 2300 m (dato de Gato; INEGI da 2309 m a la localidad «Álvaro Obregón»). Con la atmósfera estándar: 76.7 kPa y el agua hierve a 92.4 °C.",
     "ambiente.temperatura_C": "de prueba; lo pone el alumno o la medición T9",
@@ -45,6 +50,9 @@
     "termico.flama.factor_calada": "0.15: la flama calada arde dentro del tubo, junto a la boquilla; a lo que está sobre la boca le llega poco calor (15 % de la azul con el mismo gas). Supuesto de prueba, «verificar»",
     "termico.flama.factor_sopla": "0.5: la flama que sopla está despegada de la boca y es inestable; mientras dura calienta la mitad que la azul. Supuesto de prueba, «verificar»",
     "termico.flama.sopla_apaga_s": "2.5 s: lo que tarda en apagarse la flama despegada (el valor de la pieza del mechero, quemador.js). Supuesto de prueba, «verificar»",
+    "mecanica.quieto_s": "1 s sin moverse para dar por quieto el fiel o el indicador (lo que piden balanza.json y dinamometro.json). De prueba",
+    "mecanica.balanza": "DE PRUEBA, «calibrar» (docs/motor.md §10, MEC2). sensibilidad 0.65°/g y tope ±1.3°: sugeridos por C en balanza.json. brazo_platillo_m 0.05: supuesto, la ficha de OHAUS no lo da («verificar»). inercia 7.0e-4 kg·m²: para que el brazo vacío oscile con periodo de 0.8 s. freno 2.75e-3 N·m·s: amortiguamiento de 0.25 del crítico, «2 o 3 oscilaciones cortas, ≈ 2 s» (balanza.json). quieto_g: a menos de 0.02 g del equilibrio se da por quieto. en_cero_g: quieto a menos de 0.03 g de la raya se da por «en cero» (media raya de 0.05 g; así la moneda de $10, 10.329 g, se lee 10.3 g como en balanza.json)",
+    "mecanica.dinamometro": "DE PRUEBA, «calibrar» (MEC1). resorte 50 N/m: 20 mm por newton, estimado de C en dinamometro.json («verificar»: la ficha de Eisco no da el largo de la escala). masa_movil_g 10: indicador, vástago y gancho, supuesto. freno 0.6 kg/s: para que con el cilindro de 66 g se detenga en ≈ 1 s. Topes: los del modelo de C (4 mm arriba, 108 mm abajo). quieto_N: a menos de 0.01 N del equilibrio",
     "peligro": "44 °C (aviso) y 49 °C (rojo): los dio Gato en el encargo del 16 dic; la fuente va en docs/referencias/calor.md. Histéresis y radio: de prueba."
   }
 }

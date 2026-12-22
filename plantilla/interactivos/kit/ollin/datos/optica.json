@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0",
+  "fecha": "2026-12-21",
+  "nota": "Tabla del módulo de óptica de Ollin (microscopio y estereoscopio). Cada valor trae su fuente; las fórmulas están en docs/ollin-optica.md. Los datos de cada instrumento (objetivos, ocular, condensador, distancias de trabajo) los da la ficha de la pieza al declararlo: aquí no hay valores por omisión.",
+  "fuentes": {
+    "MU-NA": "Nikon MicroscopyU, «Numerical Aperture», microscopyu.com/microscopy-basics/numerical-aperture (abierta el 21 dic 2026)",
+    "MU-R": "Nikon MicroscopyU, «Resolution», microscopyu.com/microscopy-basics/resolution (abierta el 21 dic 2026)",
+    "MU-P": "Nikon MicroscopyU, «Depth of Field and Depth of Focus», microscopyu.com/microscopy-basics/depth-of-field-and-depth-of-focus (abierta el 21 dic 2026)",
+    "MU-B": "Nikon MicroscopyU, «Image Brightness», microscopyu.com/microscopy-basics/image-brightness (abierta el 21 dic 2026)",
+    "O3": "OpenStax, University Physics Volume 3 (CC BY), tabla 1.1 (abierta el 21 dic 2026)"
+  },
+  "constantes": {
+    "longitud_de_onda_um": { "valor": 0.55, "fuente": "MU-R", "nota": "«The visible light spectrum is centered at about 550 nanometers»: verde, la que usa Nikon en su tabla de resolución" },
+    "brillo_escala": { "valor": 10000, "fuente": "MU-B", "nota": "F(trans) = 10⁴ × NA² / M²: con ella un 10×/0.25 da 6.25 y un 40×/0.65 da 2.64, como la tabla 1 de la página" }
+  },
+  "indices": {
+    "aire": { "valor": 1.000293, "fuente": "O3", "nota": "gases a 0 °C y 1 atm, 589 nm" },
+    "aceite": { "valor": 1.515, "fuente": "MU-P", "nota": "«immersion oil (1.515)». La página de apertura (MU-NA) y OpenStax College Physics fig. 26.19 redondean a 1.51" }
+  },
+  "referencia": {
+    "nota": "Informativo, para las fichas de las piezas: el módulo no lo lee.",
+    "aperturas_plan_acromatico": { "4x": 0.10, "10x": 0.25, "40x": 0.65, "100x_aceite": 1.25, "fuente": "MU-NA, tabla 1" },
+    "apertura_maxima_en_seco": { "valor": 0.95, "fuente": "MU-NA", "nota": "«it is difficult to achieve numerical aperture values above 0.95 with dry objectives»" },
+    "distancias_de_trabajo_acromaticos": { "valor": null, "verificar": true, "nota": "la tabla de MicroscopyU solo trae objetivos Plan Apo y Plan Fluor; las de los acromáticos escolares salen de la ficha de cada modelo" },
+    "iris_recomendado": { "valor": null, "verificar": true, "nota": "la regla de cerrar el iris al 70–80 % de la apertura del objetivo y su efecto en el contraste: las páginas de MicroscopyU sobre condensador y Köhler dieron error 500 el 21 dic; sin abrir no se cita" }
+  }
+}
