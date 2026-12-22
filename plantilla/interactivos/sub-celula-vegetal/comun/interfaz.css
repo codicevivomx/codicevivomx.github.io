@@ -114,3 +114,23 @@ body[data-tema="propuesta"] #pista { border-left: 4px solid var(--acento); paddi
   body[data-tema="propuesta"] .trabajo { padding: 0 22px 0 0; }
   body[data-tema="propuesta"] .ocular-caja { margin: 0; padding: 18px; border-radius: 0 28px 28px 0; height: 100%; }
 }
+
+/* Perillas del carro (sub-simulador del paramecio): columna a la izquierda del ocular. Arriba, la que aleja o acerca la
+   laminilla (se arrastra hacia arriba o abajo); abajo, la que la lleva de lado (se arrastra de lado). */
+.ocular-caja.con-carro .ocular-marco { height: min(100%, 100vw - 186px); }
+.al-lado.carro { width: 56px; }
+.al-lado.carro .perilla { width: 48px; height: 76px; flex: 0 1 76px; }
+.al-lado.carro .perilla-x { width: 56px; height: 48px; flex: 0 0 48px; cursor: ew-resize;
+  background: repeating-linear-gradient(90deg, #2A2C33 0 5px, #4B4E58 5px 7px, #2A2C33 7px 10px) var(--giro) 0 / 10px 100%;
+  box-shadow: inset 0 9px 10px -6px rgba(255, 255, 255, .28), inset 0 -10px 12px -6px rgba(0, 0, 0, .6), var(--sombra); }
+body[data-tema="propuesta"] .al-lado.carro .perilla-x, body[data-tema="oscuro"] .al-lado.carro .perilla-x {
+  background: repeating-linear-gradient(90deg, #C4C7D0 0 5px, #6F7380 5px 7px, #C4C7D0 7px 10px) var(--giro) 0 / 10px 100%;
+  box-shadow: inset 0 9px 10px -6px rgba(255, 255, 255, .7), inset 0 -10px 12px -6px rgba(0, 0, 0, .55), 0 0 0 1px #15161A; }
+@media (min-width: 820px) and (min-aspect-ratio: 5/4) {
+  .ocular-caja.con-carro .ocular-marco { height: auto; width: min(100% - 210px, 100dvh - 250px); }
+  .al-lado.carro { width: clamp(64px, 9vh, 104px); }
+  .al-lado.carro .perilla { width: clamp(48px, 7vh, 72px); height: clamp(100px, 17vh, 170px); flex-basis: clamp(100px, 17vh, 170px); }
+  .al-lado.carro .perilla-x { width: clamp(64px, 9vh, 104px); height: clamp(48px, 7vh, 72px); flex-basis: clamp(48px, 7vh, 72px); }
+}
+/* cel bajito (360 × 640): en el paramecio manda el ocular, que es donde se le sigue; la mesa se queda en su ancho mínimo */
+@media (max-height: 700px) and (max-width: 480px) { body[data-pieza="paramecio"] .escena { width: min(100%, 300px); } }
