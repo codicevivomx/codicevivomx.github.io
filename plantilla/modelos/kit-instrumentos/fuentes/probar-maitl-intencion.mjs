@@ -1,0 +1,88 @@
+// Maitl · mono con intención, controles (etapa 2, 21 dic; docs/maitl-tacto.md §6): lee el tacto.json de la pieza y prueba
+// que cada control declarado se puede llevar a sus dos topes y por todas sus muescas SOLO CON EL DEDO, a 360 × 640.
+// Si algo declarado no se alcanza, lo nombra. También revisa: un aviso de tope por llegada, un clic por muesca y que el
+// control no siga solo si su fricción es 1. Chrome: va por el semáforo.
+// uso: node turno.mjs "probar-maitl-intencion" "node probar-maitl-intencion.mjs"   ·   PIEZA=microscopio-demo
+import { arrancar } from "./probador.mjs";
+import { readFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
+const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "../../../interactivos");
+const PIEZA = process.env.PIEZA || "microscopio-demo", SALIDA = process.env.SALIDA || join(tmpdir(), "maitl-intencion"); mkdirSync(SALIDA, { recursive: true });
+// Lo que la prueba necesita saber de la pieza y no está en tacto.json: desde qué vista se ve cada control y hacia dónde
+// lo mueve el dedo (px). Los que la pieza todavía no pasa a Maitl se nombran con su porqué.
+const PIEZAS = {
+  "microscopio-demo": {
+    url: "microscopio-demo/index.html?captura=1", listo: "!!window.__demo && !!window.__tlahcuilo && !!__tlahcuilo.nivel",
+    vista: { macro: "tornillos", micro: "tornillos", revolver: "revolver", carroX: "platina", carroY: "platina", diafragma: "platina", intensidad: "luz" },
+    sube: { macro: [0, -1], micro: [0, -1], revolver: [1, 0], carroX: [1, 0], carroY: [1, 0], diafragma: [1, 0], intensidad: [0, -1] },
+    fuera: { pinza: "sigue en la página: entra a Maitl con los agarres (etapa 4)" },
+  },
+};
+const P = PIEZAS[PIEZA]; if (!P) { console.log(`no hay datos de prueba para «${PIEZA}»`); process.exit(1); }
+const T = JSON.parse(readFileSync(join(RAIZ, PIEZA, "tacto.json"), "utf8"));
+let mal = 0; const ok = (c, t) => { if (!c) { mal++; console.log("  MAL", t); } else console.log("  ok ", t); };
+const A = await arrancar({ raiz: RAIZ, puerto: +(process.env.PUERTO || 8049), salida: SALIDA, gpu: process.env.GPU === "1" });
+const j = async (e) => JSON.parse(await A.evalua(`JSON.stringify(${e})`));
+const maitl = () => j("__demo.maitl()");
+const quieto = async () => { for (let i = 0; i < 80 && (await A.evalua("__demo.viajando()")); i++) await A.w(50); await A.w(250); };
+try {
+  await A.abrir(P.url, { ancho: 360, alto: 640, movil: true, listo: P.listo });
+  await A.w(800);
+  const declarados = (await maitl()).declarados;
+  ok(Object.keys(declarados).length === T.controles.length, `la página leyó los ${T.controles.length} controles de tacto.json`);
+  let vistaAhora = "";
+  // un arrastre del dedo desde el control, `px` pixeles en la dirección que sube (o baja) su valor
+  async function jalar(id, sentido, px = 120, pasos = 10) {
+    const p = await j(`__demo.pantallaControl(${JSON.stringify(id)})`); if (!p) return "sin zona de toque";
+    const en = await A.evalua(`__demo.controlEn(${p.x}, ${p.y})`); if (en !== id) return `bajo el dedo está «${en}»`;
+    if (p.x < 8 || p.x > 352 || p.y < 8 || p.y > 632) return `queda fuera de la pantalla (${Math.round(p.x)}, ${Math.round(p.y)})`;
+    const [ux, uy] = P.sube[id]; await A.arrastrar(p.x, p.y, ux * px * sentido, uy * px * sentido, pasos, 20); await A.w(120); return "";
+  }
+  for (const c of T.controles) {
+    console.log(`== ${c.id} (${c.tipo}, topes ${c.topes ?? "duros"}${c.muescas ? ", con muescas" : ""}, fricción ${c.friccion})`);
+    if (P.fuera[c.id]) { console.log(`       fuera de esta prueba: ${P.fuera[c.id]}`); continue; }
+    if (!P.vista[c.id] || !P.sube[c.id]) { ok(false, `«${c.id}» está declarado y la prueba no sabe desde dónde alcanzarlo`); continue; }
+    if (P.vista[c.id] !== vistaAhora) { vistaAhora = P.vista[c.id]; await A.evalua(`__demo.irA(${JSON.stringify(vistaAhora)}, true); 0`); await quieto(); }
+    await A.evalua("__demo.borrarAvisosMaitl(); 0");
+    const topes = c.topes ?? "duros";
+    if (topes !== "sin") {
+      for (const [lado, nombre] of [[1, "máximo"], [-1, "mínimo"]]) {
+        let falla = "", llego = false, n = 0;
+        for (; n < 40 && !llego && !falla; n++) { falla = await jalar(c.id, lado); llego = (await maitl()).estados[c.id].tope === lado; }
+        ok(llego, `llega a su tope ${nombre} solo con el dedo${llego ? ` (${n} arrastres)` : falla ? ": " + falla : `: no llegó en ${n} arrastres`}`);
+        if (!llego) continue;
+        const antes = (await maitl()).avisos.filter((a) => a[0] === "tope" && a[1] === c.id && a[2] === lado).length;
+        await jalar(c.id, lado, 60);                                   // seguir empujando contra el tope
+        const m = await maitl(), despues = m.avisos.filter((a) => a[0] === "tope" && a[1] === c.id && a[2] === lado).length;
+        ok(antes >= 1 && despues === antes, `un aviso de tope por llegada; empujar más no lo repite (${antes} → ${despues})`);
+        const v0 = m.estados[c.id].valor; await A.w(500); const e = (await maitl()).estados[c.id];
+        if (c.friccion >= 1) ok(e.valor === v0 && e.rapidez === 0, "con fricción 1 se queda donde se soltó");
+        ok(Math.abs(e.cede) < 1e-6, `suelto, ya no cede contra el tope (${e.cede})`);
+      }
+      const av = (await maitl()).avisos.filter((a) => a[1] === c.id && (a[0] === "tope" || a[0] === "dejar")).map((a) => a[0]);
+      ok(av.every((a, i) => i === 0 || a !== av[i - 1]), `avisos de tope en pareja (${av.join(" ")})`);
+    }
+    if (c.muescas) {
+      // pasa por varias muescas, despacio y de un jalón: un clic por muesca y al soltar queda en una
+      await A.evalua("__demo.borrarAvisosMaitl(); 0");
+      const v0 = (await maitl()).estados[c.id].valor;
+      let falla = ""; for (let n = 0; n < 6 && !falla; n++) falla = await jalar(c.id, 1, 90, 14);
+      await A.w(1600);
+      const m = await maitl(), v1 = m.estados[c.id].valor, paso = c.muescas.cada, clics = m.avisos.filter((a) => a[0] === "muesca" && a[1] === c.id).map((a) => a[2]);
+      ok(!falla, `sus muescas se alcanzan con el dedo${falla ? ": " + falla : ""}`);
+      if (paso) {
+        ok(Math.abs(v1 / paso - Math.round(v1 / paso)) < 1e-6, `suelto, queda en una muesca (${v1})`);
+        ok(Math.abs(v1 - v0) >= paso * 2, `pasó por al menos dos muescas (de ${v0} a ${v1})`);
+        ok(new Set(clics).size === clics.length || clics.every((p, i) => i === 0 || p !== clics[i - 1]), `ninguna muesca sonó dos veces seguidas (${clics.join(", ")})`);
+        ok(clics.length >= Math.round(Math.abs(v1 - v0) / paso) - 1, `un clic por muesca recorrida (${clics.length} clics para ${Math.round(Math.abs(v1 - v0) / paso)} muescas)`);
+      }
+    }
+    ok((await maitl()).revisar.length === 0, "revisar() sin quejas");
+  }
+  const errores = A.consola.filter((x) => !/favicon/i.test(x));
+  ok(errores.length === 0, `consola sin errores${errores.length ? ": " + errores.slice(0, 3).join(" · ") : " (limpia)"}`);
+} finally { A.cerrar(); }
+console.log(mal ? `${mal} MAL` : "TODO BIEN");
+process.exit(mal ? 1 : 0);

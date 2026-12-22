@@ -166,10 +166,13 @@ const CT = crearControles(Object.values(TACTO.controles).filter((c) => VALOR_DE[
     else if (c === "carroX" || c === "carroY") { E[c] = v; limitarCarro(); }
     else E[c] = v;
   },
-  alTope() { vibrar(10); },                              // un solo dueño del aviso de tope: una vibración por llegada
-  alMuesca(c) { if (c === "revolver" && E.arrastrandoRev) { S.suena("revolver.encaja"); vibrar(10); } },   // un clic por objetivo al arrastrar
-  alForzado(c) { if (c === "macro") sesion.error("tope"); },   // forzar el tornillo en el tope (Resumen): un error por llegada
+  alTope(c, lado) { anotaAviso("tope", c, lado); vibrar(10); },   // un solo dueño del aviso de tope: una vibración por llegada
+  alDejarTope(c, lado) { anotaAviso("dejar", c, lado); },
+  alMuesca(c, p) { anotaAviso("muesca", c, p); if (c === "revolver" && E.arrastrandoRev) { S.suena("revolver.encaja"); vibrar(10); } },   // un clic por objetivo al arrastrar
+  alForzado(c, lado) { anotaAviso("forzado", c, lado); if (c === "macro") sesion.error("tope"); },   // forzar el tornillo en el tope (Resumen): un error por llegada
 });
+const AVISOS_CT = [];                                  // los últimos avisos de los controles, para las pruebas (__demo.maitl())
+function anotaAviso(que, c, dato) { AVISOS_CT.push([que, c, dato]); if (AVISOS_CT.length > 400) AVISOS_CT.shift(); }
 // el estado lo pudieron mover otros (reinicio, guía, el foco que agarra, el carro que no deja salir la muestra): antes de
 // empujar, el control toma el valor y los topes de ahora, sin avisos
 let poniendoAlDia = false;
@@ -2084,6 +2087,9 @@ if (captura) {
       return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
     },
     controlEn: (x, y) => controlEn({ clientX: x, clientY: y }),
+    // Maitl, controles: el estado de cada uno, sus avisos recientes y lo que declara tacto.json (mono con intención)
+    maitl: () => ({ estados: Object.fromEntries(CT.ids.map((c) => [c, CT.estado(c)])), avisos: AVISOS_CT.slice(), declarados: TACTO.controles, revisar: CT.revisar() }),
+    borrarAvisosMaitl() { AVISOS_CT.length = 0; },
     camara: () => camara.position.toArray().map((v) => +v.toFixed(4)),
     tres: () => ({ THREE, renderer, escena, camara, partes, SOL, uSolVista }),      // la hoja comparativa de Tlahcuilo (hoja-tlahcuilo.mjs) dibuja con sus cámaras
     cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
