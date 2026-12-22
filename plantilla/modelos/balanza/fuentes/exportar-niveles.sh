@@ -2,20 +2,21 @@
 # Balanza (o mechero) en sus tres niveles (docs/tlahcuilo.md §3), del MISMO esqueleto: balanza.py con NIVEL=ligera, alta y deluxe →
 # balanza-{ligera,alta,deluxe}.glb (mismos nodos balanza_*, pivotes y extras; cambian la malla y la mesa) + un .blend de
 # trabajo por nivel; revisar-niveles.mjs comprueba nodos y presupuestos. balanza.glb (el de la página) no se toca.
-#     bash plantilla/modelos/balanza/fuentes/exportar-niveles.sh [mechero|separacion]     (sin nada: la balanza)
+#     bash plantilla/modelos/balanza/fuentes/exportar-niveles.sh [mechero|separacion|estereoscopio]     (sin nada: la balanza)
+# NIVELES="ligera alta" exporta solo esos (el estereoscopio todavía no tiene deluxe).
 # Posiciones en 14 bits en los tres niveles (como el microscopio): con 12 el paso sería ≈0.12 mm y
 # las rayas de 0.22 mm del brazo de 10 g saldrían de ancho disparejo. La balanza cabe de sobra en 170 KB.
-# Normales: 10 bits en mechero y separación (con 8, los bordes de las bandas de níquel salían escalonados); balanza, en 8.
+# Normales: 10 bits en mechero y separación (con 8, los bordes de las bandas de níquel salían escalonados); balanza y estereoscopio, en 8 (como el microscopio).
 set -e
 INSTR="${1:-balanza}"
-VN=10; [ "$INSTR" = balanza ] && VN=8
+VN=10; case "$INSTR" in balanza|estereoscopio) VN=8;; esac
 cd "$(dirname "$0")/../../$INSTR/fuentes"
 BLENDER="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}"
 LAB="${LAB:-$HOME/Documents/codice-blender/laboratorio/pruebas/$INSTR}"
 mkdir -p "$LAB"
 TMP="$(mktemp -d)"                                     # el crudo va aparte: si Blender truena, no hay archivo y el script se detiene
 w() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
-for NIVEL in ligera alta deluxe; do
+for NIVEL in ${NIVELES:-ligera alta deluxe}; do
   GLB="$(cd .. && pwd)/$INSTR-$NIVEL.glb"
   NIVEL=$NIVEL "$BLENDER" -b --factory-startup -P "$(w $INSTR.py)" -- "$(w "$TMP/$NIVEL.glb")" "$(w "$LAB/$INSTR-$NIVEL.blend")" 2>&1 \
     | grep -E "Error|Traceback|CHOQUES|CUENTA_HEROE" | sed "s/^/$NIVEL · /" || true
