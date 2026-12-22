@@ -66,7 +66,7 @@ en relieve, no la forma.
 
 | Nivel | Triángulos | Tamaño | Qué le falta respecto al deluxe |
 |---|---|---|---|
-| ligera | 24.1 k | 191 936 B | relieve del moleteado (queda su material, `*_moleteado`) y letras de adorno (índice y mL del aceite, «para lentes · 50 hojas»); torneado a ⅓; mallas grandes simplificadas (no la laminilla, el carro ni el cromo). Sí lleva las letras de uso: aumento, apertura, 160/0.17 y Oil de los objetivos, «10×» y WF10×/18 del ocular, «Amoxtli», la etiqueta a lápiz, «ACEITE DE INMERSIÓN» y «PAPEL SEDA» |
+| ligera | 25.0 k | 194 372 B | relieve del moleteado (queda su material, `*_moleteado`) y letras de adorno (índice y mL del aceite, «para lentes · 50 hojas»); torneado a ⅓; mallas grandes simplificadas (no la laminilla, el carro, el cromo ni el revólver). Sí lleva las letras de uso: aumento, apertura, 160/0.17 y Oil de los objetivos, «10×» y WF10×/18 del ocular, «Amoxtli», la etiqueta a lápiz, «ACEITE DE INMERSIÓN» y «PAPEL SEDA» |
 | alta | 49.5 k | 285 124 B | relieve del moleteado (queda su material); torneado a 0.42 |
 | deluxe | 135.8 k | 543 612 B | — |
 
@@ -84,6 +84,13 @@ En las filas `.glb` de la hoja los cuatro objetivos salían con el cromo roto. P
 | Astillas en el cono, «150/0.17», rayas disparejas del vernier | posiciones a 12 bits | siguen con normales de 6, 8 y 10; con 13 aún hay rayas disparejas; con 14 desaparecen |
 | Bandas chuecas en los cilindros | normales a 6 bits | con 8 se enderezan; 10 se ve igual que 8 |
 | Laminilla sin su reflejo | la escala de cuantización cambiaba las coordenadas del objeto en la hoja | el importador la pasa a la malla |
+| Orilla del revólver en zigzag (ligera) | al reducir la malla se torcían las caras del moleteado | sin reducir el revólver ya no sale; +2.4 KB |
+| Marco verde sobre la etiqueta «Cebolla lugol» en deluxe `.glb` | la franja del canto iba 3 µm arriba del vidrio en la misma malla y al cuantizar subía 33 µm, encima del esmerilado (en ligera y alta redondeaba igual por suerte) | franja al ras del vidrio: desaparece; ligera y alta quedan byte a byte iguales |
+| Orilla verde en la etiqueta «Cebolla lugol», solo en las filas del `.blend` | dibujo de la hoja con capas a 5 µm; no está en el paquete | con 7 µm más, solo en la hoja, desaparece |
+
+Queda una diferencia: alguna cara suelta de la orilla moleteada del revólver cambia de gris a blanco entre `.blend` y
+`.glb`. Es plana y su reflejo cae justo en el límite de dos bandas; con 15 y 16 bits (+6 a 18 KB) también cambia.
+La página la pinta igual (saca la normal de la posición), y cambia sola al mover la cámara.
 
 Ligera y alta van ya en 14 y 8 bits, como el deluxe. Topes del coordinador, solo para el microscopio: 190 KB en ligera y
 280 KB en alta. Alta se pasaba (287 KB) y el torneado baja de 0.47 a 0.42; lado a lado no se distingue. La balanza ya

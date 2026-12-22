@@ -779,8 +779,8 @@ def laminilla(bm):
     caja(bm, -37.5, 37.5, -12.5, 12.5, 0.2, 1.2, 0, 1)
     caja(bm, -11.0, 11.0, -11.0, 11.0, 1.2, 1.37, 0, 1)                       # cubreobjetos
     for x0, x1, y0, y1 in ((-37.5, 37.5, -12.5, -11.9), (-37.5, 37.5, 11.9, 12.5), (-37.5, -36.9, -11.9, 11.9),
-                           (36.9, 37.5, -11.9, 11.9)):                         # el verde del canto, visto desde arriba
-        e = [bm.verts.new((x * MM, y * MM, 1.203 * MM)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+                           (36.9, 37.5, -11.9, 11.9)):                         # el verde del canto, visto desde arriba (al ras: a 3 µm, al cuantizar subía 33 y tapaba el esmerilado en deluxe)
+        e = [bm.verts.new((x * MM, y * MM, 1.2 * MM)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
         bm.faces.new(e).material_index = 1
 
 
@@ -1395,7 +1395,7 @@ DECIMAR = {"ligera": 0.31}.get(NIVEL)
 if DECIMAR:
     for o in [o for o in bpy.data.objects if o.type == "MESH"]:
         if (len(o.data.polygons) > 400 and not o.data.shape_keys and o.parent.name not in ("micro_laminilla", "micro_carro")
-                and "cromo_objetivos" not in o.data.materials):
+                and "cromo_objetivos" not in o.data.materials and "metal_pintado_moleteado" not in o.data.materials):
             md = o.modifiers.new("ligera", "DECIMATE")
             md.ratio = DECIMAR
             # las letras y rayas grabadas (WF10×/18, escalas, marca) no se tocan: se protegen con un grupo de vértices
