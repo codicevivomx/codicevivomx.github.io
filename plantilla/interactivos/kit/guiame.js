@@ -8,6 +8,8 @@
 // acepta (se muestra bajo el campo).
 // HTML que espera (ids): `pasos` (la caja), `paso-num`, `paso-texto`, `paso-acciones`, `pasos-lista` (un <li> por paso),
 // y en cel `pasos-barra-txt`, `pasos-relleno`, `pasos-pastilla`.
+// Tlamatini (misterio al abrir, predicción antes del experimento, comparación con lo que pasó): crearTlamatini, al final.
+import { compilar } from "./condicion.js";
 import { campoRespuesta } from "./respuesta.js";
 import "./paneles.js";                             // un panel a la vez en el cel (se instala solo)
 import "./rotulos-auto.js";                        // los rótulos de las piezas no se enciman (se instala solo)
@@ -25,6 +27,7 @@ export function crearGuiame({ pasos, sesion, listo, alListo, alCambiarPaso, resp
   function reiniciar(v) {
     G.activa = v; G.paso = 0; G.marcados = 0; G.usado = {};
     const caja = $("paso-acciones"); if (caja) caja.dataset.paso = "";            // vuelve a poner botones y campo
+    for (const p of pasos) p.reiniciar?.();                                       // los de Tlamatini olvidan lo predicho
     if (v && aplicar) aplicar({ ...(arranque || {}) });
   }
   // s: el estado que reciben las funciones hecho() del instrumento
@@ -39,7 +42,8 @@ export function crearGuiame({ pasos, sesion, listo, alListo, alCambiarPaso, resp
     if (caja.dataset.paso !== String(fin ? -1 : G.paso)) {          // botones y campo del paso: solo al cambiar de paso
       caja.dataset.paso = String(fin ? -1 : G.paso);
       const hijos = (acc || []).map(([t, f]) => { const b = document.createElement("button"); b.type = "button"; b.className = "boton"; b.textContent = t; b.addEventListener("click", f); return b; });
-      if (p?.pide && responder) hijos.push(campoRespuesta(p.pide, (v) => responder(p.pide.variable, v, p)));
+      const contesta = p?.responder || responder;                                 // los pasos de Tlamatini traen el suyo
+      if (p?.pide && contesta) hijos.push(campoRespuesta(p.pide, (v) => contesta(p.pide.variable, v, p)));
       caja.replaceChildren(...hijos);
       caja.hidden = !hijos.length;
     }
@@ -67,4 +71,106 @@ export function crearGuiame({ pasos, sesion, listo, alListo, alCambiarPaso, resp
     }));
   }
   return { G, reiniciar, evaluar, actual, llenarLista, pasos };
+}
+
+// ---------------------------------------------------------------- Tlamatini (docs/amatl-tlamatini.md)
+// La pieza lo declara en su archivo de datos y sus pasos entran a los de Guíame; sin esa clave, Guíame es el de siempre:
+//   "tlamatini": {
+//     "misterio": { "titulo": "…", "texto": "una pregunta que se contesta con el experimento" },
+//     "predicciones": [{
+//       "id": "altura", "antes_de": "<id del paso del experimento>", "compara_tras": "<id del paso donde ya se ve>" (sin él, antes_de),
+//       "pregunta": "¿Qué crees que pase?",
+//       "opciones": [{ "texto": "Sube", "si": "<condición que la hace cierta>" }, …]          una de varias, o
+//       "resultado": "<fórmula>", "unidad": "cm", "tolerancia": 0.5                             un número
+//       "porque": "la explicación, que solo sale al comparar" }] }
+//
+//   const T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, cambio, alGuardar });
+//   L.guiame = T.conPasos(L.guiame);        // antes de crearGuiame y de llenarLista: la página usa la lista nueva en todo
+//   T.misterio({ alInvestigar: () => abrirGuia(true) });
+//
+// cambio(): la página vuelve a evaluar · alGuardar(r): pone el botón «Guardar en mi cuaderno» al comparar,
+// con r = { id, pregunta, predijiste, paso, coincide, porque }; devuelve null si no se pudo (como C.guardar).
+// Sin puntos, rachas, premios ni reloj: fallar la predicción no cuesta nada y no se anota como error.
+// `sinEntender` y `faltan`: lo mal escrito en los datos (la predicción que lo trae no sale); lo revisan las pruebas.
+const num = (x) => String(+x.toFixed(2));
+export function crearTlamatini(d, { derivar = (s) => s, cambio = () => {}, alGuardar } = /** @type {Record<string, any>} */ ({})) {
+  const sinEntender = [], faltan = [];
+  const entender = (id, texto) => {
+    const f = compilar(texto);
+    if (f && !f.durante) return f;                     // «durante» no sirve aquí: el resultado se mira una sola vez
+    sinEntender.push(`predicción ${id}: ${texto}`); return null;
+  };
+
+  // la predicción y su comparación, como dos pasos de Guíame. tras: el paso donde ya se ve lo que pasó. miran: las
+  // comparaciones de ese mismo paso; se resuelven todas juntas, porque el mundo puede seguir cambiando mientras el alumno lee
+  function pasosDe(p, tras, miran) {
+    const opciones = p.opciones?.map((o) => ({ texto: o.texto, f: entender(p.id, o.si) }));
+    const formula = opciones ? null : entender(p.id, p.resultado);
+    if (opciones ? !opciones.length || opciones.some((o) => !o.f) : !formula) return null;
+    const con = (x) => `${num(x)}${p.unidad ? ` ${p.unidad}` : ""}`;
+    let dicho = null, r = null, visto = false;
+    miran.push((s) => {
+      if (dicho === null || r) return;
+      const e = derivar(s), v = opciones ? opciones.find((o) => o.f(e))?.texto ?? null : +formula(e);
+      const hay = opciones ? v !== null : Number.isFinite(v), dif = hay && !opciones ? dicho - v : 0;
+      const coincide = hay && (opciones ? v === dicho : Math.abs(dif) <= (p.tolerancia || 0) + 1e-9);
+      r = { id: p.id, pregunta: p.pregunta, predijiste: opciones ? dicho : con(dicho), paso: hay ? (opciones ? v : con(v)) : null, coincide, porque: p.porque || "",
+        cuanto: hay && !opciones && !coincide ? ` ${dif < 0 ? "Te faltaron" : "Te pasaste por"} ${con(Math.abs(dif))}.` : "" };
+    });
+    const texto = () => {
+      if (!r) return "";
+      const tuya = r.predijiste.replace(/[.]$/, "");
+      if (r.paso === null) return `Predijiste: ${tuya}. Esta vez no se alcanzó a ver qué pasa: puedes repetir el experimento.`;
+      return `Predijiste: ${tuya}. Pasó: ${r.paso.replace(/[.]$/, "")}.${r.cuanto} ${r.coincide ? "Tu idea se cumplió." : "No era lo que esperabas, y así se descubre."} ${r.porque}`.trim();
+    };
+    const guardar = async (ev) => {                      // una sola página por comparación; si no se pudo (null), se puede repetir
+      const b = ev.currentTarget, t = b.textContent;
+      if (b.getAttribute("aria-disabled")) return;
+      b.setAttribute("aria-disabled", "true"); b.textContent = "Guardado";
+      if (await alGuardar(r) === null) { b.removeAttribute("aria-disabled"); b.textContent = t; }
+    };
+    return [{
+      id: `predice_${p.id}`, titulo: "Predice", texto: p.pregunta, control: null,
+      pide: { variable: p.id, etiqueta: "Tu predicción", unidad: p.unidad || "", opciones: opciones?.map((o) => o.texto), boton: "Eso creo" },
+      responder: (_variable, v) => { dicho = v; cambio(); return true; },
+      hecho: (s) => dicho !== null || tras.hecho(s),   // si ya lo vio, no se le pide adivinar
+      reiniciar: () => { dicho = r = null; visto = false; },
+    }, {
+      id: `compara_${p.id}`, titulo: "Compara", texto, control: null,
+      acciones: [["Seguir", () => { visto = true; cambio(); }], ...(alGuardar ? [["Guardar en mi cuaderno", guardar]] : [])],
+      hecho: (s) => { for (const mirar of miran) mirar(s); return visto || dicho === null; },   // se mira en el momento en que termina el paso
+    }];
+  }
+
+  function conPasos(pasos) {
+    const antes = new Map(), despues = new Map(), miran = new Map();
+    const poner = (m, k, x) => m.set(k, [...(m.get(k) || []), x]);
+    for (const p of d?.predicciones || []) {
+      const k = p.compara_tras || p.antes_de, i = pasos.findIndex((x) => x.id === p.antes_de), j = pasos.findIndex((x) => x.id === k);
+      if (i < 0 || j < i) { faltan.push(`predicción ${p.id}: antes_de «${p.antes_de}», compara_tras «${k}»`); continue; }
+      if (!miran.has(k)) miran.set(k, []);
+      const par = pasosDe(p, pasos[j], miran.get(k));
+      if (par) { poner(antes, p.antes_de, par[0]); poner(despues, k, par[1]); }
+    }
+    return pasos.flatMap((x) => [...(antes.get(x.id) || []), x, ...(despues.get(x.id) || [])]);
+  }
+
+  // la tarjeta del misterio (usa el marco de bienvenida.js, en demo.css). Con ?captura= no sale, como la bienvenida
+  function misterio({ alInvestigar, alExplorar } = /** @type {Record<string, any>} */ ({})) {
+    if (!d?.misterio || new URLSearchParams(location.search).has("captura")) { alExplorar?.(); return null; }
+    const caja = document.createElement("dialog");
+    caja.className = "kit-bienvenida"; caja.id = "misterio"; caja.setAttribute("aria-labelledby", "misterio-titulo");
+    caja.style.cssText = "width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0";       // <dialog> trae los suyos
+    caja.innerHTML = `<div class="kit-bienvenida-panel"><p class="kit-bienvenida-num">Un misterio</p><h2 id="misterio-titulo"></h2>
+      <p class="kit-bienvenida-texto"></p><div class="kit-bienvenida-botones"><button type="button" class="boton" value="explorar">Explorar por mi cuenta</button>
+      <button type="button" class="boton principal" value="investigar" autofocus>Investigar</button></div></div>`;
+    caja.querySelector("h2").textContent = d.misterio.titulo;
+    caja.querySelector(".kit-bienvenida-texto").textContent = d.misterio.texto;
+    for (const b of caja.querySelectorAll("button")) b.addEventListener("click", () => caja.close(b.value));
+    caja.addEventListener("close", () => { caja.remove(); (caja.returnValue === "investigar" ? alInvestigar : alExplorar)?.(); });   // Esc = explorar
+    document.body.append(caja);
+    caja.showModal();
+    return caja;
+  }
+  return { conPasos, misterio, sinEntender, faltan };
 }
