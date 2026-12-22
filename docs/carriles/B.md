@@ -15,6 +15,16 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
+- **Paramecio (21 dic, `docs/sub-simuladores.md` §3).** Siguen los de abajo y se agregan:
+  - **A A:** el paramecio también guarda su página en `localStorage` (`cv-cuaderno`, `pieza: "sub-paramecio"`) hasta
+    que exista `kit/cuaderno.js`. Los gestos de la mesa (gotero, papel, perillas) están copiados entre la célula y
+    el paramecio: si Maitl los quiere en el kit, mejor antes del tercer sub-simulador.
+  - **A C:** el paramecio usa el mismo `microscopio-deluxe.blend` (fuera del repo) y la misma advertencia de nombres
+    `micro_*`. Si el deluxe llega a mover el carro en el render, la mesa del paramecio lo necesita (hoy las perillas
+    «Carro» mueven solo el ocular).
+  - **A Gato:** la licencia de OpenStax *Biology 2e* (la página dice CC BY-NC-SA 4.0 y aquí se cita como CC BY 4.0);
+    detalle en `docs/sub-simuladores.md`, «Claves de las fuentes».
+
 - **Sub-simuladores con técnica C (decisión de Gato del 21 dic; célula final en `docs/sub-simuladores.md` §1).**
   - **A A:** `kit/cuaderno.js` (sigue pendiente; la célula guarda en `localStorage`, `cv-cuaderno`). Lo que se pedía
     en `kit/npr.js` para la versión B (tinta sepia, metal en bandas, vidrio con opacidad, `plano` transparente, sombra
@@ -1125,3 +1135,37 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 
 - Coordinador (21 dic): push autorizado de los 6 commits (`0c5faff` arriba); look-dev y célula final van en un solo
   PR, «B · célula final · 22 dic 2026», que abre Gato; el prototipo café se queda por ahora.
+
+### 21 dic · detalles de la célula y paramecio (técnica C)
+
+- Antes: rama al parejo de main (`54804bc`, con el PR #90), 0 atrás. `kit/` no se tocó. `pc-ocupada.txt` no existió.
+- **La PC se apagó a media tarea** (tarde del 21): se perdió la carpeta temporal (renders, `.blend`, páginas de las
+  fuentes); el repo quedó entero y sin `.lock`. Se volvió a rendir y a probar todo.
+- **Célula, revisión del coordinador:** pipeta de vidrio casi transparente con canto y punta; bulbo redondo de 17 mm
+  que se aplasta; ninguna célula sin color queda pegada a la del centro. Prueba completa otra vez: 75 de 75. Alta,
+  ligera y deluxe a tamaño completo en `docs/fidelidad/celula-final/hoja-alta-ligera-deluxe.webp`; el resto de esa
+  carpeta se rehízo con el gotero nuevo.
+- **Tubería compartida:** `modelos.py` recibe la pieza (`celula` o `paramecio`); `render.py` saca una capa de líquido
+  por frasco y el vidrio del gotero en su propia línea fina; `hacer-niveles.mjs` recibe la carpeta destino; `piel.js`
+  lee las capas de `escena.json`.
+- **Paramecio:** `plantilla/interactivos/sub-paramecio/`. Lista de partes con fuentes y «verificar» en
+  `docs/sub-simuladores.md` §3; fotos de referencia y créditos en `sub-paramecio/fotos/`. Frasco del charco nuevo en
+  la mesa, con el mismo look.
+- **Medido** (PC de Gato, GPU por software, cel emulado a DPR 3; **la PC estaba en uso** —un juego y un chat abiertos,
+  sin `pc-ocupada.txt`—, así que los cuadros por segundo varían mucho entre corridas):
+  - paramecio, toques reales a 360 / 390 / 412: 27 comprobaciones por ancho, **81 de 81**; peor caso (ligera, CPU
+    ×6) 54 / 68 / 42 cuadros por segundo (la corrida anterior dio 55 / 55 / 36); latidos por minuto medidos por la
+    prueba: 7 en agua de charco, 11 en destilada, 3 con sal; contraste menor 6.9:1;
+  - carga con 4G lenta, 412 px: paramecio 4.7 / 4.9 / 5.2 s y 278 / 342 / 410 KB (ligera / alta / deluxe); célula
+    4.4 / 4.6 / 4.9 s y 240 / 293 / 353 KB. **El deluxe del paramecio pasa del tope de 5 s por 0.2 s**; ligera y
+    alta, no. Un equipo débil arranca en ligera;
+  - célula: 45 / 31 / 51 cuadros por segundo (una corrida anterior del mismo día, con la PC más cargada, dio
+    52 / 27 / 19 y falló el tope en dos anchos: hay que repetirla con la PC quieta).
+- Fallos que encontró la prueba y se corrigieron: la medida con sal salía mal porque el intervalo cruzaba dos aguas
+  (ahora los dos latidos deben ser en la misma agua); el contador de comida sumaba paramecios que nadie veía; a 360 px
+  en un cel corto el ocular medía 139 px (la mesa se limita a 300 px de ancho ahí).
+- Hoja para el coordinador: `docs/fidelidad/paramecio/hoja-cuadros-clave.webp`; pasos a los tres anchos en
+  `docs/fidelidad/paramecio/pasos/`.
+- **Lo que queda flojo:** no se probó en un celular de verdad; `tipos` no se corrió; la mesa no dibuja el movimiento
+  del carro ni la metilcelulosa; la rapidez simulada (42 µm/s) es de prueba; los cilios se ven poco a campo completo;
+  los gestos de la mesa están duplicados entre las dos piezas; Guíame y sonidos, sin hacer.

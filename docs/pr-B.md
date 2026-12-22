@@ -1,5 +1,32 @@
 # PR de B · sub-simuladores · `unidades/sub-simuladores` → `main`
 
+- **PR «B · paramecio · 31 dic 2026»** (lo abre Gato después de revisar; el anterior, #90, ya está fusionado).
+
+  | Parte | Qué |
+  |---|---|
+  | 1 | Célula, revisión del coordinador: pipeta de vidrio con canto y punta, bulbo redondo que se aplasta, ninguna célula sin color pegada a la del centro; alta, ligera y deluxe a tamaño completo |
+  | 2 | Tubería compartida: `modelos.py` por pieza, una capa de líquido por frasco, `piel.js` lee las capas de `escena.json` |
+  | 3 | Paramecio (`plantilla/interactivos/sub-paramecio/`): mesa con el deluxe de C, tres frascos y el frasco del charco; ocular pintado; perillas del carro para seguirlo; latidos por minuto de la vacuola contráctil |
+  | 4 | Lista de partes con fuentes abiertas y «verificar»; fotos de referencia con créditos |
+  | 5 | Prueba con toques reales, capturas y hoja de cuadros clave |
+  | 6 | Documentos |
+
+  - **Medidas:** paramecio, toques reales a 360 / 390 / 412 (DPR 3), 27 comprobaciones por ancho, todas pasan; peor
+    caso 54 / 68 / 42 cuadros por segundo; carga con 4G lenta 4.7 / 4.9 / 5.2 s (ligera / alta / deluxe); capas
+    197 / 272 / 332 KB en 19. Célula tras los cambios: 75 de 75; 45 / 31 / 51 cuadros por segundo; carga 4.4 / 4.6 /
+    4.9 s. **La PC estaba en uso durante las corridas**: los cuadros por segundo variaron mucho (ver la bitácora).
+  - **Peso que agrega al repo:** capas del paramecio 0.8 MB; `docs/fidelidad/paramecio/` 2.8 MB (la hoja de cuadros clave pesa 0.7 MB); fotos
+    de referencia 4 WebP.
+  - **Qué probar en el cel:** `plantilla/interactivos/sub-paramecio/`. Seguir al paramecio con las dos perillas
+    «Carro» (la imagen va al revés) hasta que cuente los latidos; echar levadura con el gotero y jalar con el papel;
+    repetir con agua destilada y con agua con sal y comparar los latidos; guardar en el cuaderno.
+  - **Riesgos:** no se probó en un celular de verdad. El deluxe del paramecio carga en 5.2 s con 4G lenta (tope 5).
+    Todos los tiempos del paramecio (latidos, comida, rapidez) son escala de prueba, **verificar**. La licencia de
+    OpenStax *Biology 2e* hay que revisarla (la página dice CC BY-NC-SA 4.0). La mesa no dibuja el movimiento del
+    carro. `tipos` no se corrió.
+
+---
+
 - **Un solo PR, «B · célula final · 22 dic 2026»** (lo abre Gato después de revisar; decisión del coordinador del
   21 dic: look-dev y célula final van juntos).
   - **Look-dev** (hasta `66f5b52`): la misma célula en versión C (renders) y B (three.js) con la tabla de decisión

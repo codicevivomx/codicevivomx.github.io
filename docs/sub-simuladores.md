@@ -78,6 +78,11 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 >   completo, cel de 412 y proyector 16:9); cada paso a los tres anchos en `docs/fidelidad/celula-final/pasos/`.
 > - **No probado en un celular de verdad.** Distancia de trabajo del 40× (0.6 mm) y tiempos de la plasmólisis:
 >   **verificar**.
+> - **Detalles de la revisión del coordinador (21 dic):** la pipeta del gotero es un tubo de vidrio casi
+>   transparente, con canto y punta pulida; el bulbo es redondo (17 mm) y se aplasta al apretar; las células sin
+>   color siguen, pero ninguna queda pegada a la del centro (cambian de lugar con una de color más lejos). Alta,
+>   ligera y deluxe a tamaño completo: `docs/fidelidad/celula-final/hoja-alta-ligera-deluxe.webp`. Capas ahora:
+>   128 / 180 / 239 KB en 16 (cada frasco trae su líquido en el gotero).
 > Falta: Guíame, sonidos (Caquiztli), la entrada desde el microscopio (pedido a C) y `kit/cuaderno.js` (pedido a A).
 
 **Pregunta:** ¿por qué la célula de la cebolla no se arruga aunque pierda agua?
@@ -162,12 +167,49 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 
 ### 3. Protozoario (paramecio del charco)
 
+> **Paramecio (21 dic), técnica C e interfaz «propuesta»:** `plantilla/interactivos/sub-paramecio/` (cerebro
+> `paramecio.js`, pintor `ocular.js`, manos `practica.js`, página `index.html`). Usa de la célula la piel de renders
+> (`sub-celula-vegetal/c/piel.js`), la interfaz (`comun/interfaz.css`) y el agua bajo el cubreobjetos
+> (`comun/osmosis.js`).
+> - **La mesa:** el mismo microscopio deluxe de C, con la laminilla rotulada «charco». Tres frascos con gotero
+>   (levadura, agua con sal, agua destilada), la tira de papel filtro y, a la izquierda, el **frasco del charco**
+>   (agua verdosa con hojas, etiqueta «AGUA DE CHARCO»): de ahí salió la gota («nada aparece de la nada»). Sale del
+>   mismo `modelos.py` con el argumento `paramecio`; 19 capas por nivel.
+> - **Seguirlo:** dos perillas «Carro» a la izquierda del ocular, como las de la platina mecánica: la de arriba se
+>   arrastra en vertical y la de abajo en horizontal; la imagen va al revés. Son 4 µm por píxel. Si se sale del campo
+>   hay que buscarlo. **La mesa no dibuja el movimiento del carro** (el render es fijo): pendiente.
+> - **Medir:** «Latidos/min» solo cuenta los de la vacuola del paramecio que está en el campo, con dos latidos
+>   seguidos sin perderlo y en la misma agua, y después de haberlo seguido 8 s.
+> - **Ocular:** cuerpo gris translúcido y granuloso con orilla clara, fleco de cilios, surco oral en canal con embudo,
+>   macronúcleo y micronúcleo, dos vacuolas contráctiles con canales, vacuolas de alimento que dan la vuelta. Cinco
+>   paramecios por gota; la semilla cambia en cada sesión (`?semilla=N` la fija). Foto y pintura:
+>   `docs/fidelidad/paramecio/ocular-lado-a-lado.webp`. Los cilios se ven poco a campo completo: pendiente de afinar.
+> - **Medido y hoja para el coordinador:** en `docs/carriles/B.md` («21 dic · paramecio») y
+>   `docs/fidelidad/paramecio/hoja-cuadros-clave.webp`.
+> - **No probado en un celular de verdad.** Faltan Guíame, sonidos, la entrada desde el microscopio (pedido a C) y
+>   `kit/cuaderno.js` (pedido a A). Los gestos de la mesa están copiados de los de la célula: hay que sacarlos a un
+>   módulo común antes del tercer sub-simulador.
+
+**Lista de partes** (fuentes abiertas el 21 dic; claves al final; fotos en `sub-paramecio/fotos/creditos.json`):
+
+| Parte | Cómo se pinta | Fuente |
+|---|---|---|
+| Forma | huso: redondo adelante, punta roma atrás | [PC] y foto de Deuterostome |
+| Tamaño | 240 × 64 µm | largo: [PC] «170–330 µm (usually 200–300)» y barra de 0.1 mm de la foto de Reischig; ancho: medido en las fotos, **verificar** |
+| Cilios | fleco de 11 µm, más largos atrás (19 µm) | que cubren el cuerpo: [B] §23.3; más largos atrás: solo es.wikipedia [PE]; largo y número: **verificar** |
+| Surco oral | canal desde adelante hasta la mitad, que acaba en embudo (citostoma) | [P] |
+| Vacuolas contráctiles | dos, en estrella, una adelante y otra atrás, de 13 µm | dos y en estrella con canales: [P]; 13 µm de diámetro en promedio: [CV]; lugar: diagrama de Deuterostome; número de canales: **verificar** |
+| Vacuolas de alimento | se forman en el citostoma, dan la vuelta (ciclosis) y salen por el poro anal | [P]; [B] §23.3 |
+| Núcleos | macronúcleo grande al centro y un micronúcleo pegado | uno y uno: [PC]; forma del macronúcleo: diagrama, **verificar** |
+| Película | la orilla clara del cuerpo | **verificar** (no se abrió fuente para el nombre) |
+| Nado | avanza girando; si topa, retrocede y cambia de rumbo | [P] (reacción de evitación) |
+
 **Pregunta:** si al paramecio le entra agua todo el tiempo, ¿por qué no revienta?
 
 - **Se abre:** en la laminilla de agua de charco (en vivo, sin tinción), a 10× o 40×, siguiendo un paramecio hasta
   dejarlo centrado y enfocado unos segundos. Es lo difícil de la práctica real: se mueve.
 - **Qué se ve:**
-  - el paramecio (180–260 µm) nadando y girando;
+  - el paramecio (240 µm) nadando y girando;
   - cilios que baten en ola;
   - el surco oral;
   - vacuolas de alimento;
@@ -178,8 +220,9 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
      oral y aparecen vacuolas de alimento coloreadas que circulan. Lo de la levadura teñida: **verificar**.
   2. **Agua:** el mismo gesto del gotero y el papel filtro de la célula vegetal, con agua de charco más diluida o
      más salada. La vacuola contráctil late más rápido o más lento, y un contador de latidos lo cuenta.
-  3. **Seguir:** un dedo arrastra la laminilla, con la imagen invertida, como en el microscopio, para no perderlo.
-     Si se sale del campo, hay que buscarlo; no reaparece solo.
+  3. **Seguir:** las dos perillas del carro mueven la laminilla, con la imagen invertida, como en el microscopio,
+     para no perderlo. Si se sale del campo, hay que buscarlo; no reaparece solo. (El diseño del 20 dic decía «un
+     dedo arrastra la laminilla»; en la platina mecánica del deluxe la laminilla se mueve con las perillas.)
 - **Qué se aprende:** el paramecio no tiene pared que lo detenga: le entra agua por ósmosis y la saca con sus vacuolas
   contráctiles; se mueve y come con sus cilios.
 - **Motor:**
@@ -191,12 +234,17 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
   | Dato | Valor | Fuente |
   |---|---|---|
   | Ciliados de 10 a 3000 µm, cubiertos de cilios; un paramecio de la figura mide ~50 × 150 µm | — | [B] §23.3 y fig. 23.24 |
-  | *Paramecium caudatum* 180–260 µm | — | `celulas2.js`, sin fuente abierta citada: **verificar** |
+  | *Paramecium caudatum* 170–330 µm, casi siempre 200–300 | 240 | [PC] |
   | Surco oral que atrapa bacterias; vacuola de alimento con enzimas | — | [B] §23.3: «a plate-like primitive mouth, called an oral groove»; «enters a food vacuole, where it combines with digestive enzymes» |
   | Vacuolas contráctiles: se llenan del agua que entra por ósmosis y la exprimen fuera | — | [B] §23.3: «osmoregulatory vesicles that fill with water as it enters the cell by osmosis and then contract to squeeze water from the cell» |
   | Macronúcleo y micronúcleo | — | [B] §23.3: «Paramecium has two nuclei, a macronucleus and a micronucleus» |
   | Poro anal | — | [B] §23.3 |
-  | Ritmo de la vacuola contráctil según el agua (latidos por minuto) | — | **verificar** (no se encontró fuente abierta) |
+  | En agua con más solutos el ciclo de la vacuola se alarga | — | [CV]: «In hyperosmotic environments, less water will be expelled and the contraction cycle will be longer» |
+  | Ritmo de la vacuola en segundos (8 s en agua de charco, ~5 s en destilada, ~20 s con sal) | escala de prueba | **verificar** (no se encontró fuente abierta con números) |
+  | Nada a unos 500 µm/s; la metilcelulosa lo frena para poder mirarlo | simulado: 42 µm/s | [PL], [MC]. La rapidez ya frenado: **verificar**. La mesa no muestra la metilcelulosa: pendiente |
+  | Come bacterias, algas y levadura | — | [P] |
+  | Levadura teñida (rojo Congo) y su cambio de color en la vacuola | no se pinta el cambio | **verificar** |
+  | Cada cuánto come y cuánto dura una vacuola de alimento | escala de prueba | **verificar** |
 
 ## Unidad «Separar mezclas» (Química 3.°)
 
@@ -379,6 +427,16 @@ las cinco reglas.
   - §4.3 `…/4-3-eukaryotic-cells`;
   - §5.2 `…/5-2-passive-transport`;
   - §23.3 `…/23-3-groups-of-protists`.
+  - **Ojo con la licencia (21 dic):** la página de *Biology 2e* que sirvió ese día dice **CC BY-NC-SA 4.0** y trae
+    una cláusula contra usarla para entrenar modelos; aquí está citada como CC BY 4.0. Hay que revisarlo antes de
+    vender: si es NC, las citas textuales de [B] se cambian por otra fuente. Decide Gato.
+- Wikipedia (CC BY-SA 4.0), abiertas el 21 dic para el paramecio:
+  - **[P]** `en.wikipedia.org/wiki/Paramecium`;
+  - **[PC]** `en.wikipedia.org/wiki/Paramecium_caudatum`;
+  - **[CV]** `en.wikipedia.org/wiki/Contractile_vacuole`;
+  - **[PL]** `en.wikipedia.org/wiki/Protist_locomotion`;
+  - **[MC]** `en.wikipedia.org/wiki/Methyl_cellulose`;
+  - **[PE]** `es.wikipedia.org/wiki/Paramecium`.
 - **[Q]** OpenStax, *Chemistry 2e* (CC BY 4.0):
   - §10.6 `openstax.org/books/chemistry-2e/pages/10-6-lattice-structures-in-crystalline-solids`;
   - §11.2 `…/11-2-electrolytes`;
