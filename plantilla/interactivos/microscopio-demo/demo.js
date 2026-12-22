@@ -37,7 +37,7 @@ import { alternarSonido, sonidoActivo, luzLED, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina } from "../kit/ajustes.js";
 import { leerTacto } from "../kit/tacto.js";
-import { crearControles } from "../kit/maitl-controles.js";
+import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
 import datosTacto from "./tacto.json" with { type: "json" };
 // 17 dic · Caquiztli (docs/sonido.md §0): la pieza dice qué pasó y el motor elige el sonido por material y acción
 // (los eventos y sus etiquetas están en kit/sonidos/eventos.js; aquí no se nombra ningún archivo). El volumen y los
@@ -157,6 +157,7 @@ const TOPES_DE = { macro: () => [PLATINA_MIN, OBJ[objActual()].max - E.micro], m
 const AVANCE_DE = { macro: (dx, dy) => -dy * 0.00004,      // 100 px ≈ 4 mm; con 4× y 10× «agarra» el foco al pasar cerca
   micro: (dx, dy) => -dy * 0.000002,                       // fino: 100 px ≈ 0.2 mm (una vuelta)
   revolver: (dx) => dx / 110, carroX: (dx) => dx * 0.0001, carroY: (dx) => dx * 0.0001, diafragma: (dx) => dx / 160, intensidad: (dx, dy) => -dy / 160 };
+const vibraControl = limitarVibracion(vibrar);         // catálogo de Maitl: tope 18 ms, muesca 6 ms, nunca más de 8 por segundo
 const CT = crearControles(Object.values(TACTO.controles).filter((c) => VALOR_DE[c.id]), {
   alCambiar(c, v) {
     if (poniendoAlDia) return;                           // la página ya tiene ese valor: solo se lo está diciendo al control
@@ -166,9 +167,9 @@ const CT = crearControles(Object.values(TACTO.controles).filter((c) => VALOR_DE[
     else if (c === "carroX" || c === "carroY") { E[c] = v; limitarCarro(); }
     else E[c] = v;
   },
-  alTope(c, lado) { anotaAviso("tope", c, lado); vibrar(10); },   // un solo dueño del aviso de tope: una vibración por llegada
+  alTope(c, lado) { anotaAviso("tope", c, lado); vibraControl(VIBRA.tope); },   // un solo dueño del aviso de tope: una vibración por llegada
   alDejarTope(c, lado) { anotaAviso("dejar", c, lado); },
-  alMuesca(c, p) { anotaAviso("muesca", c, p); if (c === "revolver" && E.arrastrandoRev) { S.suena("revolver.encaja"); vibrar(10); } },   // un clic por objetivo al arrastrar
+  alMuesca(c, p) { anotaAviso("muesca", c, p); if (c === "revolver" && E.arrastrandoRev) { S.suena("revolver.encaja"); vibraControl(VIBRA.muesca); } },   // un clic por objetivo al arrastrar
   alForzado(c, lado) { anotaAviso("forzado", c, lado); if (c === "macro") sesion.error("tope"); },   // forzar el tornillo en el tope (Resumen): un error por llegada
 });
 const AVISOS_CT = [];                                  // los últimos avisos de los controles, para las pruebas (__demo.maitl())

@@ -8,6 +8,7 @@
 //   C.limites(id, min, max)            // topes que cambian con el estado de la pieza (el rango de sensación no cambia)
 //   C.valor(id) · C.estado(id) → { valor, rapidez, tomado, tope: -1 | 0 | 1, cede: -1…1, trabado, muesca, avance_mm }
 //   C.revisar() → lista de lo que esté mal (vacía si todo bien) · C.ids
+//   VIBRA.tope, VIBRA.muesca (ms del catálogo) · limitarVibracion(vibrar) → vibra(ms): nunca más de 8 pulsos por segundo
 //
 // Declaración (kit/tacto.js la revisa): { id, tipo: "giro" | "desliza" | "palanca", min, max, topes: "duros" | "blandos"
 //   | "sin", muescas: { cada } | { en: [valores] }, friccion: 0…1, forzado: unidades, seguro: "otro_control",
@@ -204,4 +205,20 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
     return mal;
   }
   return { ids: [...K.keys()], tomar, empujar, soltar, poner, limites, paso, estado, revisar, valor: (/** @type {string} */ id) => K.get(id)?.valor ?? null };
+}
+
+/** Cuánto vibra cada aviso de un control (catálogo de docs/maitl-tacto.md §3f), en ms. */
+export const VIBRA = { tope: TABLA.controles.vibra_tope_ms, muesca: TABLA.controles.vibra_muesca_ms };
+/** Envuelve a vibrar() con el límite del catálogo: al menos vibra_pausa_ms entre pulsos y no más de vibra_por_s por
+ * segundo (un giro rápido por muchas muescas no zumba). Regresa si vibró.
+ * @param {(ms: number) => void} vibrar @param {() => number} [ahora] reloj en ms */
+export function limitarVibracion(vibrar, ahora = () => performance.now()) {
+  const pulsos = /** @type {number[]} */ ([]);
+  return (/** @type {number} */ ms) => {
+    const t = ahora();
+    while (pulsos.length && t - pulsos[0] >= 1000) pulsos.shift();
+    if (pulsos.length >= TABLA.controles.vibra_por_s || (pulsos.length && t - /** @type {number} */ (pulsos.at(-1)) < TABLA.controles.vibra_pausa_ms)) return false;
+    pulsos.push(t); try { vibrar(ms); } catch { /* sin vibración */ }
+    return true;
+  };
 }

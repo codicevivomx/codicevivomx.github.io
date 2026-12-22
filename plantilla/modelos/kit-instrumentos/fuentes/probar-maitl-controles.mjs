@@ -1,7 +1,7 @@
 // Maitl · controles (kit/maitl-controles.js): regresión de fricción, muescas, topes, seguro y rosca, y un «mono» de
 // miles de gestos al azar con números raros. En node, sin navegador ni semáforo: es solo la lógica.
 // uso: node probar-maitl-controles.mjs [gestos del mono = 60000] [semilla = 20261221]
-import { crearControles } from "../../../interactivos/kit/maitl-controles.js";
+import { crearControles, limitarVibracion, VIBRA } from "../../../interactivos/kit/maitl-controles.js";
 import { leerTacto } from "../../../interactivos/kit/tacto.js";
 import { readFileSync } from "node:fs";
 let mal = 0;
@@ -115,6 +115,15 @@ console.log("== 5 · poner (controles alternativos y reinicio)");
   C.tomar("micro"); C.empujar("micro", 1); ok(C.valor("micro") === 5 && cuenta(ev, "tope", "micro").length === 1, "y el tope nuevo avisa al empujarlo");
   C.limites("micro", -10, 10); ok(cuenta(ev, "dejar", "micro").length === 1, "si el tope se aleja, el control lo deja");
   ok(C.limites("micro", 3, 1) === false && C.limites("rueda", 0, 1) === false, "límites al revés o en un control sin topes no se aceptan");
+}
+
+console.log("== 5b · vibración");
+{ let t = 0; const v = []; const vib = limitarVibracion((ms) => v.push([t, ms]), () => t);
+  for (t = 0; t < 2000; t += 5) vib(VIBRA.muesca);                // 400 muescas en 2 s
+  const espacios = v.slice(1).map((p, i) => p[0] - v[i][0]);
+  ok(VIBRA.tope === 18 && VIBRA.muesca === 6, "el catálogo: tope 18 ms, muesca 6 ms");
+  ok(v.length <= 16 && v.length >= 14, `un giro rápido por muchas muescas no zumba: ${v.length} pulsos en 2 s (tope 8 por segundo)`);
+  ok(Math.min(...espacios) >= 40, `al menos 40 ms entre pulsos (${Math.min(...espacios)})`);
 }
 
 console.log("== 6 · datos");
