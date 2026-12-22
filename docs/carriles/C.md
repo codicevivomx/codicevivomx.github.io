@@ -2467,3 +2467,16 @@ Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instru
   `agua_con_arena`, `agua_con_sal` y `agua_con_arena_y_sal` (hoy `8CC4EC` y 0.55). No lo probé en la página: revisa que el nivel
   y el menisco se sigan leyendo. El agua de la tarja va aparte (`separacion.js`, `tarja_agua`).
 - Ficha: `docs/fidelidad/separacion-deluxe.md`.
+
+## C → A · 22 dic · estereoscopio en dos niveles (`piezas/estereoscopio-niveles`)
+
+- `estereoscopio-{ligera,alta}.glb`: 170 y 229 KB. El `estereoscopio.glb` de la página no cambia y no toqué ningún archivo de la página.
+- **Los 20 nodos de siempre** conservan nombre, padre, pivote y giro. El deluxe usará el mismo esqueleto.
+- **Nodos nuevos** (los que giran traen el eje en +Y local): `prisionero_izq/der`, `copa_izq/der`, `tornillo_columna`,
+  `tornillo_cabezal`; y sobre la mesa, `placa_cristal`, `tapa_objetivos` y `funda` (todos con prefijo `estereo_`).
+- **Al cargar, oculta `funda_puesta`**, como en el microscopio: trae las dos formas, puesta y doblada.
+- `estereo_platina` conserva el material `placa_blanca`; por abajo lleva `placa_negra`, lista para cuando se pueda voltear.
+- **Verificar:** la torreta lleva dos pares de lentes cruzados, a 90°. La página la gira 180° para pasar de 2× a 4×: la etiqueta cambia
+  bien, pero visto desde abajo regresa el mismo par. Dejé los 180° de la página (`cv_giro_4x`); si se corrige a 90°, el modelo y la
+  página cambian juntos.
+- Ficha y lista de partes: `docs/fidelidad/estereoscopio-deluxe.md`.

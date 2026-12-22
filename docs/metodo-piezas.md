@@ -250,3 +250,8 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   postura de la mano por objeto y la mano enseña el gesto en cada paso. Guíame de 45 pasos completo a 360/390/412.
   Página de prueba: `plantilla/interactivos/separacion/prueba-gato.html`.
 - Falta: prueba de Gato en celular. Detalle en `docs/carriles/C.md` (encargo del 16 dic, parte 3).
+
+## Estado al 22 dic (carril C: estereoscopio en ligera y alta)
+- `estereoscopio-{ligera,alta}.glb` (170 y 229 KB) desde un solo `estereoscopio.py`, que también arma el deluxe con el mismo esqueleto.
+  Falta detallar el deluxe y que A conecte los niveles en la página.
+- Ficha, lista de partes y puntos por verificar: `docs/fidelidad/estereoscopio-deluxe.md`.
