@@ -3,7 +3,7 @@
 # balanza-{ligera,alta,deluxe}.glb (mismos nodos balanza_*, pivotes y extras; cambian la malla y la mesa) + un .blend de
 # trabajo por nivel; revisar-niveles.mjs comprueba nodos y presupuestos. balanza.glb (el de la página) no se toca.
 #     bash plantilla/modelos/balanza/fuentes/exportar-niveles.sh
-# Posiciones en 14 bits en los tres niveles (el microscopio usa 12 en ligera y alta): con 12 el paso sería ≈0.12 mm y
+# Posiciones en 14 bits en los tres niveles (como el microscopio): con 12 el paso sería ≈0.12 mm y
 # las rayas de 0.22 mm del brazo de 10 g saldrían de ancho disparejo. La balanza cabe de sobra en 170 KB.
 set -e
 cd "$(dirname "$0")"

@@ -206,8 +206,12 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
     planas = [p.index for p in ob.data.polygons if (mol and mol.data[p.index].value) or p.material_index in grabado]
     if not planas:
         continue
+    propias = ob.data.attributes.get("custom_normal")   # normales del .glb (importar-glb.py): mandan sobre use_smooth
     for i in planas:                               # como las pintará Tlahcuilo (flatShading con cv_moleteado)
         ob.data.polygons[i].use_smooth = False
+        if propias and propias.data_type == "FLOAT_VECTOR":
+            for k in ob.data.polygons[i].loop_indices:
+                propias.data[k].vector = ob.data.polygons[i].normal
     bpy.ops.object.select_all(action="DESELECT")
     bpy.context.view_layer.objects.active = ob
     ob.select_set(True)

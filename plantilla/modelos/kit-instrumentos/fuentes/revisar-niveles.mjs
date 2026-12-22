@@ -12,8 +12,8 @@ import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
 const RAIZ = resolve(import.meta.dirname, "..", "..", "..", "..");
-// carpeta, prefijo de los .glb y prefijo de los nodos del esqueleto
-const INSTRUMENTOS = [["plantilla/modelos/microscopio", "microscopio", "micro"], ["plantilla/modelos/balanza", "balanza", "balanza"]];
+// carpeta, prefijo de los .glb, prefijo de los nodos del esqueleto y KB propios (21 dic: el microscopio necesita 14 bits)
+const INSTRUMENTOS = [["plantilla/modelos/microscopio", "microscopio", "micro", { ligera: 190, alta: 280 }], ["plantilla/modelos/balanza", "balanza", "balanza"]];
 const ARG = process.argv.slice(2);
 // tlahcuilo.md §3: KB del paquete y triángulos por cuadro
 const PRESUPUESTO = { ligera: [170, 60000], alta: [250, 120000], deluxe: [600, 250000] };
@@ -61,7 +61,7 @@ export function triangulos(g) {
   return (g.nodes || []).reduce((s, n) => s + (n.mesh !== undefined ? porMalla(n.mesh) : 0), 0);
 }
 
-function revisar(carpeta, prefijo, nodo) {
+function revisar(carpeta, prefijo, nodo, topes = {}) {
   console.log(`— ${prefijo}`);
   const malos = [], niveles = {}, mats = {};
   for (const nivel of Object.keys(PRESUPUESTO)) {
@@ -69,7 +69,7 @@ function revisar(carpeta, prefijo, nodo) {
     const g = leerGlb(ruta), kb = statSync(ruta).size / 1024, tri = triangulos(g);
     niveles[nivel] = esqueleto(g, nodo);
     mats[nivel] = materiales(g);
-    const [maxKb, maxTri] = PRESUPUESTO[nivel];
+    const maxKb = topes[nivel] ?? PRESUPUESTO[nivel][0], maxTri = PRESUPUESTO[nivel][1];
     console.log(`${nivel}: ${Object.keys(niveles[nivel]).length} nodos, ${Math.round(tri)} triángulos (≤ ${maxTri}), ` +
       `${kb.toFixed(0)} KB (≤ ${maxKb})`);
     if (kb > maxKb) malos.push(`${nivel}: ${kb.toFixed(0)} KB > ${maxKb}`);
@@ -103,5 +103,5 @@ function revisar(carpeta, prefijo, nodo) {
   const a = esqueleto(g(0.1)).micro_a, b = esqueleto(g(0.100002)).micro_a, c = esqueleto(g(0.1000002)).micro_a;
   if (a === b || a !== c) throw new Error("revisar-niveles: el comparador de pivotes no distingue 1 µm");
 }
-const lista = ARG.length ? [[ARG[0], ARG[1], INSTRUMENTOS.find((i) => i[1] === ARG[1])?.[2] ?? ARG[1]]] : INSTRUMENTOS;
+const lista = ARG.length ? [[ARG[0], ARG[1], ...(INSTRUMENTOS.find((i) => i[1] === ARG[1])?.slice(2) ?? [ARG[1]])]] : INSTRUMENTOS;
 if (!lista.map((i) => revisar(...i)).every(Boolean)) process.exit(1);

@@ -9,6 +9,11 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=glb)
 # gltfpack deja cada malla bajo un nodo vacío: la malla toma el nombre de su primer padre con nombre propio
 for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+    # la escala con que gltfpack cuantiza pasa a la malla: el reflejo del vidrio y el papel van en coordenadas del objeto
+    if o.data.users > 1:
+        o.data = o.data.copy()
+    o.data.transform(o.matrix_basis)
+    o.matrix_basis.identity()
     p = o.parent
     while p and p.name.startswith("Mesh_"):
         p = p.parent
@@ -21,12 +26,19 @@ for o in [o for o in bpy.data.objects if o.type == "MESH"]:
             o[k] = q[k]
         q = q.parent
 # el importador deja cada triángulo suelto (Freestyle de la hoja le dibujaba orilla a cada uno): se juntan los
-# vértices repetidos, a 1 µm
+# vértices repetidos, a 1 µm. Las normales del .glb se apartan y se devuelven como normales libres (FLOAT_VECTOR): las que
+# deja el importador van codificadas según las caras vecinas, y al soldar salían otras (cromo hecho pedazos, 21 dic)
 import bmesh
 for me in bpy.data.meshes:
+    n = [0.0] * (3 * len(me.loops))
+    me.corner_normals.foreach_get("vector", n)
+    me.attributes.new("cv_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", n)
+    if "custom_normal" in me.attributes:
+        me.attributes.remove(me.attributes["custom_normal"])
     bm = bmesh.new(); bm.from_mesh(me)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
     bm.to_mesh(me); bm.free()
+    me.attributes["cv_normal"].name = "custom_normal"
     # el atributo «moleteado» (caras sin arista fina en la hoja) no viaja en el .glb: se rehace por material
     planos = {i for i, m in enumerate(me.materials) if m and (m.name.endswith(("_moleteado", "_etiqueta")) or m.name.startswith("grabado"))}
     if planos:
