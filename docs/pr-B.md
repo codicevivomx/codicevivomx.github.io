@@ -24,6 +24,18 @@
     Todos los tiempos del paramecio (latidos, comida, rapidez) son escala de prueba, **verificar**. La licencia de
     OpenStax *Biology 2e* hay que revisarla (la página dice CC BY-NC-SA 4.0). La mesa no dibuja el movimiento del
     carro. `tipos` no se corrió.
+  - **Segunda vuelta (21 dic, noche; revisión del coordinador). ESCRITA, SIN PROBAR NI RENDIR: la PC estaba en uso.**
+    Las medidas de arriba son de la primera vuelta y se van a repetir.
+
+    | Parte | Qué |
+    |---|---|
+    | 7 | `main` mezclado (merge); OpenStax solo como fuente de datos, sin citas textuales; licencias con fecha de consulta |
+    | 8 | Frasco de metilcelulosa: sin ella el paramecio nada a su rapidez real (949 µm/s, con fuente) y no se le puede seguir; la laminilla se mueve en la mesa con el carro; cilios más visibles; «simulado» en los latidos; carga en dos tiempos |
+    | 9 | Célula y paramecio: un gotero por frasco, aguas incoloras, letreros de los frascos con letra de la página, etiquetas con línea que siguen a la parte, «se está saliendo», controles alternativos que desplazan la página, ocular más grande a 390 px, orilla del cubreobjetos marcada, «objetivo 40×»; prueba de encimado |
+
+    - **Falta:** rendir las dos piezas en Blender, las dos suites con toques, las capturas y hojas nuevas, la carga
+      con 4G lenta (tope 5 s en deluxe) y los cuadros por segundo con la PC quieta (3 corridas por ancho).
+    - **Mientras no se rinda,** la página del paramecio de la rama no abre bien: espera las capas nuevas.
 
 ---
 
