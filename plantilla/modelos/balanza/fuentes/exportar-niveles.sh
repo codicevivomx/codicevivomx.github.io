@@ -5,8 +5,10 @@
 #     bash plantilla/modelos/balanza/fuentes/exportar-niveles.sh [mechero]     (sin nada: la balanza)
 # Posiciones en 14 bits en los tres niveles (como el microscopio): con 12 el paso sería ≈0.12 mm y
 # las rayas de 0.22 mm del brazo de 10 g saldrían de ancho disparejo. La balanza cabe de sobra en 170 KB.
+# Normales: 10 bits en mechero y separación (con 8, los bordes de las bandas de níquel salían escalonados); balanza, en 8.
 set -e
 INSTR="${1:-balanza}"
+VN=10; [ "$INSTR" = balanza ] && VN=8
 cd "$(dirname "$0")/../../$INSTR/fuentes"
 BLENDER="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}"
 LAB="${LAB:-$HOME/Documents/codice-blender/laboratorio/pruebas/$INSTR}"
@@ -17,7 +19,7 @@ for NIVEL in ligera alta deluxe; do
   GLB="$(cd .. && pwd)/$INSTR-$NIVEL.glb"
   NIVEL=$NIVEL "$BLENDER" -b --factory-startup -P "$(w $INSTR.py)" -- "$(w "$TMP/$NIVEL.glb")" "$(w "$LAB/$INSTR-$NIVEL.blend")" 2>&1 \
     | grep -E "Error|Traceback|CHOQUES|CUENTA_HEROE" | sed "s/^/$NIVEL · /" || true
-  npx --yes gltfpack@1.3.0 -i "$TMP/$NIVEL.glb" -o "$GLB" -cc -kn -km -ke
+  npx --yes gltfpack@1.3.0 -i "$TMP/$NIVEL.glb" -o "$GLB" -cc -kn -km -ke -vn $VN
 done
 rm -rf "$TMP"
 node ../../kit-instrumentos/fuentes/revisar-niveles.mjs plantilla/modelos/$INSTR $INSTR
