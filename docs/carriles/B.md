@@ -15,6 +15,9 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
+- **22 dic.** **A C:** `revisar:manifiesto` falla por `micro_papel_seda`. **A quien corresponda:** hay citas
+  textuales de OpenStax *Biology 2e* (CC BY-NC-SA 4.0) en archivos fuera del carril B; en B quedó solo como fuente
+  de datos.
 - **Paramecio (21 dic, `docs/sub-simuladores.md` §3).** Siguen los de abajo y se agregan:
   - **A A:** el paramecio también guarda su página en `localStorage` (`cv-cuaderno`, `pieza: "sub-paramecio"`) hasta
     que exista `kit/cuaderno.js`. Los gestos de la mesa (gotero, papel, perillas) están copiados entre la célula y
@@ -1218,3 +1221,38 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
   10. El movimiento de la laminilla se queda a escala real.
   Mientras no se rinda, la página del paramecio del árbol de trabajo no abre bien (espera el frasco de
   metilcelulosa y las capas nuevas). `lint` y `tipos` pasan.
+
+### 22 dic · célula y paramecio, segunda vuelta rendida, probada y medida (modo noche)
+
+- **Hecho:** capas nuevas de las dos piezas rendidas en Blender (célula 15 capas, paramecio 20). Los diez puntos
+  del coordinador quedaron probados con toques reales a 360 / 390 / 412 (DPR 3): célula 105 de 105; paramecio 133
+  de 133. Capturas revisadas una por una a tamaño completo (42 de la célula, 57 del paramecio; segunda ronda solo
+  de las que cambiaron). Hojas nuevas en `docs/fidelidad/paramecio/` y `docs/fidelidad/celula-final/`.
+- **Cuadros por segundo con la PC quieta** (ligera, CPU ×6, GPU por software, 3 corridas por ancho; ningún otro
+  carril corrió durante la medida): célula 119, 120, 120 / 85, 83, 86 / 78, 75, 73; paramecio 172, 179, 177 /
+  172, 168, 168 / 170, 160, 138. Tope: 30. **Carga con 4G lenta** (ligera / alta / deluxe): célula 3.5 / 3.6 /
+  3.7 s; paramecio 3.8 / 4.0 / 4.1 s. Tope: 5 s.
+- **Fallos en el camino:** la pista «se está saliendo» salía sin ningún animal a la vista (el margen de
+  `asoma()` contaba los cilios): ahora la punta tiene que entrar 4 % del campo. La suite del paramecio falló una
+  vez a 390 px porque el toque al macronúcleo cayó junto (el animal se mueve): la prueba ahora vuelve a tocar,
+  hasta 3 veces, como haría el alumno. Dos capturas no corrieron a la primera porque la marca de `turno.mjs` no
+  coincidía con el nombre del guion.
+- **Diseño del sub-simulador sal/cristal** con técnica C en `docs/sub-simuladores.md`: solo diseño.
+
+**Decisiones que tomé** (Gato dormía; elegí lo más reversible):
+1. Texto visible: acorté la pista inicial del paramecio y agregué «· frenado» a la lectura. Cambié los letreros de
+   los botones alternativos («Laminilla a la izquierda», «Gotero del agua con sal»…).
+2. Letreros de los frascos como fichas HTML bajo la esquina del frasco, con punto y línea; el letrero impreso del
+   frasco se queda en el render (en ligera se ve borroso, la ficha lo nombra).
+3. Los frascos que nadie tocó van en el fondo en caché y los lienzos llevan `will-change`: de ahí sale la mejora
+   de cuadros por segundo.
+4. Un gotero por frasco en vez de animar un enjuague.
+5. Las pruebas esperan condiciones y reintentan toques sobre lo que se mueve; no bajé ningún tope.
+6. **No borré** las 39 capturas de la primera vuelta que quedaron con nombre viejo en
+   `docs/fidelidad/paramecio/pasos/` (2.6 MB): la regla es preguntar antes de borrar.
+7. Para sal/cristal propuse «evaporar sin calentar» (por decidir).
+
+**Sin verificar:** ningún celular de verdad. Los tiempos del paramecio salvo la rapidez libre. La pinza y la
+barra del carro no se mueven con la laminilla. A 360 × 640 falta el letrero «Micrométrico» y una etiqueta puede
+cruzar el borde del ocular. `revisar:manifiesto` falla por `micro_papel_seda` (carril C). Hay citas textuales
+de OpenStax en archivos de otros carriles (no los toqué; va en «Pedidos»).

@@ -74,6 +74,10 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 > - **Medido** (PC de Gato, GPU por software, cel emulado a DPR 3): prueba completa con toques reales a 360 / 390 /
 >   412, 25 comprobaciones por ancho, todas pasan; peor caso (ligera, CPU ×6): 57 / 52 / 59 cuadros por segundo; carga con
 >   4G lenta y sin caché: 4.0 / 4.2 / 4.5 s y 228 / 278 / 333 KB en total (ligera / alta / deluxe).
+> - **Medido otra vez el 22 dic, tras la segunda vuelta y con la PC quieta** (3 corridas por ancho, mediana): célula
+>   105 comprobaciones, todas pasan; 120 / 85 / 75 cuadros por segundo; carga 3.5 / 3.6 / 3.7 s y 230 / 273 / 327 KB en
+>   15 capas. Paramecio: 133 comprobaciones, todas pasan; 177 / 168 / 160 cuadros por segundo (la peor corrida, 138);
+>   carga 3.8 / 4.0 / 4.1 s y 275 / 329 / 378 KB en 20 capas. Estas son las que valen.
 > - **Hoja para el coordinador:** `docs/fidelidad/celula-final/hoja-cuadros-clave.webp` (cuadros clave a tamaño
 >   completo, cel de 412 y proyector 16:9); cada paso a los tres anchos en `docs/fidelidad/celula-final/pasos/`.
 > - **No probado en un celular de verdad.** Distancia de trabajo del 40× (0.6 mm) y tiempos de la plasmólisis:
@@ -487,7 +491,7 @@ Nodos en `escena.json` (los lee la piel y la prueba; ninguna coordenada va escri
 - En los tres se lee todo texto de uso: los letreros de los frascos van con letra de la página.
 - Rendimiento (lección 4): cada lienzo en su propia capa (`will-change: transform`) desde el primer día; sin eso el
   paramecio no llegaba a 30 cuadros por segundo a 412 px. Lo quieto (los frascos que nadie tocó) va en el fondo
-  guardado.
+  guardado. Con las dos cosas, el paramecio midió 160 a 412 px (22 dic, PC quieta).
 
 **7. El cuaderno**
 

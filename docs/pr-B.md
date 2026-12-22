@@ -11,31 +11,34 @@
   | 5 | Prueba con toques reales, capturas y hoja de cuadros clave |
   | 6 | Documentos |
 
-  - **Medidas:** paramecio, toques reales a 360 / 390 / 412 (DPR 3), 27 comprobaciones por ancho, todas pasan; peor
-    caso 54 / 68 / 42 cuadros por segundo; carga con 4G lenta 4.7 / 4.9 / 5.2 s (ligera / alta / deluxe); capas
-    197 / 272 / 332 KB en 19. Célula tras los cambios: 75 de 75; 45 / 31 / 51 cuadros por segundo; carga 4.4 / 4.6 /
-    4.9 s. **La PC estaba en uso durante las corridas**: los cuadros por segundo variaron mucho (ver la bitácora).
-  - **Peso que agrega al repo:** capas del paramecio 0.8 MB; `docs/fidelidad/paramecio/` 2.8 MB (la hoja de cuadros clave pesa 0.7 MB); fotos
-    de referencia 4 WebP.
+  - **Medidas (22 dic, segunda vuelta, PC quieta y sin otro carril corriendo):** toques reales a 360 / 390 / 412
+    (DPR 3). Paramecio: 133 comprobaciones, todas pasan. Célula: 105, todas pasan. Peor caso en ligera con CPU ×6,
+    3 corridas por ancho (mediana; la peor entre paréntesis): célula 120 (119) / 85 (83) / 75 (73) cuadros por
+    segundo; paramecio 177 (172) / 168 (168) / 160 (138). Carga con 4G lenta (ligera / alta / deluxe): célula
+    3.5 / 3.6 / 3.7 s con 230 / 273 / 327 KB; paramecio 3.8 / 4.0 / 4.1 s con 275 / 329 / 378 KB (tope 5 s).
+    Las medidas de la primera vuelta se tomaron con la PC en uso y ya no valen.
+  - **Peso que agrega al repo:** capas del paramecio 0.7 MB (20 capas) y de la célula 0.6 MB (15);
+    `docs/fidelidad/paramecio/` 5.6 MB, de los que 2.6 MB son 39 capturas de la primera vuelta con nombre viejo
+    (`pasos/p-<ancho>-02-seguido` … `13-alternativos`): **falta que Gato diga si se borran**;
+    `docs/fidelidad/celula-final/` 4.3 MB; fotos de referencia 4 WebP.
   - **Qué probar en el cel:** `plantilla/interactivos/sub-paramecio/`. Seguir al paramecio con las dos perillas
     «Carro» (la imagen va al revés) hasta que cuente los latidos; echar levadura con el gotero y jalar con el papel;
     repetir con agua destilada y con agua con sal y comparar los latidos; guardar en el cuaderno.
-  - **Riesgos:** no se probó en un celular de verdad. El deluxe del paramecio carga en 5.2 s con 4G lenta (tope 5).
-    Todos los tiempos del paramecio (latidos, comida, rapidez) son escala de prueba, **verificar**. La licencia de
-    OpenStax *Biology 2e* hay que revisarla (la página dice CC BY-NC-SA 4.0). La mesa no dibuja el movimiento del
-    carro. `tipos` no se corrió.
-  - **Segunda vuelta (21 dic, noche; revisión del coordinador). ESCRITA, SIN PROBAR NI RENDIR: la PC estaba en uso.**
-    Las medidas de arriba son de la primera vuelta y se van a repetir.
+  - **Riesgos:** no se probó en un celular de verdad. Todos los tiempos del paramecio (latidos, comida, frenado)
+    son escala de prueba, **verificar**; la rapidez libre sí tiene fuente. La licencia de OpenStax *Biology 2e*
+    (CC BY-NC-SA 4.0) solo permite usarla como fuente de datos: así quedó. En la mesa la laminilla se mueve con el
+    carro, pero la pinza y la barra del carro no. A 360 × 640 la perilla de enfoque no lleva su letrero
+    «Micrométrico» y una etiqueta puede cruzar el borde del ocular. `revisar:manifiesto` falla por una pieza del
+    carril C (`micro_papel_seda`), no por estas.
+  - **Segunda vuelta (21 y 22 dic; revisión del coordinador): rendida y probada.**
 
     | Parte | Qué |
     |---|---|
     | 7 | `main` mezclado (merge); OpenStax solo como fuente de datos, sin citas textuales; licencias con fecha de consulta |
     | 8 | Frasco de metilcelulosa: sin ella el paramecio nada a su rapidez real (949 µm/s, con fuente) y no se le puede seguir; la laminilla se mueve en la mesa con el carro; cilios más visibles; «simulado» en los latidos; carga en dos tiempos |
     | 9 | Célula y paramecio: un gotero por frasco, aguas incoloras, letreros de los frascos con letra de la página, etiquetas con línea que siguen a la parte, «se está saliendo», controles alternativos que desplazan la página, ocular más grande a 390 px, orilla del cubreobjetos marcada, «objetivo 40×»; prueba de encimado |
-
-    - **Falta:** rendir las dos piezas en Blender, las dos suites con toques, las capturas y hojas nuevas, la carga
-      con 4G lenta (tope 5 s en deluxe) y los cuadros por segundo con la PC quieta (3 corridas por ancho).
-    - **Mientras no se rinda,** la página del paramecio de la rama no abre bien: espera las capas nuevas.
+    | 10 | Capas nuevas rendidas en Blender, las dos suites en verde, capturas revisadas una por una, hojas nuevas en `docs/fidelidad/`, medidas con la PC quieta |
+    | 11 | Diseño del sub-simulador sal/cristal con técnica C (`docs/sub-simuladores.md`): solo diseño, nada construido |
 
 ---
 
