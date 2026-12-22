@@ -144,7 +144,11 @@ function enPagina() {
     r.setPixelRatio(1); r.setSize(ANCHO * k, ALTO * k, false);
     uSolVista.value.copy(SOL).transformDirection(cam.matrixWorldInverse);
     let info;
-    if (nivel === "deluxe" && pintor) { T.cono(); r.info.reset(); pintor.dibujar(escena, cam); info = { triangulos: r.info.render.triangles - 2, llamadas: r.info.render.calls - 1 }; }
+    if (nivel === "deluxe" && pintor) { T.cono();
+      // el cono solo se dibuja si el cuadro deja ver de dónde sale y a dónde llega: sin el condensador o sin el foco quedaba
+      // como un velo encima de los objetivos (cuadros «puntas» e «iris»)
+      const cono = T.vestidos.deluxe.cono, bajoDe = (o, n) => { for (let p = o; p; p = p.parent) if (p === T.nodos[n]) return true; return false; };
+      if (cono) cono.visible = ![...fuera].some((o) => bajoDe(o, "micro_condensador") || bajoDe(o, "micro_luz_led")); r.info.reset(); pintor.dibujar(escena, cam); info = { triangulos: r.info.render.triangles - 2, llamadas: r.info.render.calls - 1 }; }
     else { r.render(escena, cam); info = { triangulos: r.info.render.triangles, llamadas: r.info.render.calls }; }
     todas.forEach((o, i) => { o.visible = antes[i]; });
     for (const [p, v] of perchas) p.visible = v;

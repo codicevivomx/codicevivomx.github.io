@@ -30,7 +30,9 @@ export const TINTA = "#3A2716";
 // Cómo pinta cada nivel (docs/tlahcuilo.md §2 y §3). La geometría de cada uno la dice el manifiesto de la pieza.
 export const PINTURAS = {
   ligera: { bandas: true, facetado: false, grano: false },      // cromo en bandas del modelo (sin ellas salía en manchas), sin papel ni moleteado
-  alta: { bandas: true, facetado: true, grano: true },          // cromo en bandas del modelo, moleteado facetado, papel limpio
+  // 22 dic: alta sin facetado. Sus franjas moleteadas son solo material (sin relieve): con la normal por cara, el cromo
+  // salía en parches de rayitas justo donde va el moleteado. El facetado queda para deluxe, que sí trae el relieve.
+  alta: { bandas: true, facetado: false, grano: true },         // cromo en bandas del modelo, papel limpio
   // deluxe: lo de alta y además la tinta se dibuja en pantalla (kit/tinta.js: silueta gruesa, aristas finas, pulso) y la luz hace cono
   deluxe: { bandas: true, facetado: true, grano: true, tintaPantalla: true },
 };
@@ -67,7 +69,7 @@ export function armarEsqueleto(/** @type {Manifiesto} */ manifiesto) {
 
 /**
  * @param {{ manifiesto: Manifiesto, renderer: any, escena: any, camara: any, calidad: any, leer: (datos: ArrayBuffer) => Promise<any>,
- *   base?: string, previo?: Record<string, Promise<ArrayBuffer>>, ocupado?: () => boolean, grosor?: (malla: any, nodo: string) => number,
+ *   base?: string, previo?: Record<string, Promise<ArrayBuffer>>, ocupado?: () => boolean, grosor?: (malla: any, nodo: string) => number, calca?: (malla: any, nodo: string) => boolean,
  *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean,
  *   alArmar?: (V: any) => void, alVestir?: (V: any) => void, alCambiar?: (nivel: string, V: any, antes: string | null) => void,
  *   traer?: (url: string) => Promise<ArrayBuffer>, nav?: any, almacen?: any, ahora?: () => number }} op
@@ -178,6 +180,9 @@ export function crearTlahcuilo(op) {
       // la tinta: silueta de lo pintado. El moleteado y los grabados van sin tinta (si no, se vuelven una mancha)
       const g = (tipo === "toon" || tipo === "metal" || tipo === "coral") && opaco && !o.material.userData.moleteado ? (op.grosor ? op.grosor(o, nodoDe(o)) : 0.0008) : 0;
       if (g > 0 && !V.perfil.tintaPantalla) contornoTinta(o, g, V.perfil);       // en deluxe la tinta va en pantalla, sin casco
+      // deluxe: la tinta sale de la profundidad. Lo que va sin tinta por diseño (grabados planos y lo que la pieza diga con
+      // «calca», como la laminilla y sus muestras) se pinta como calca: no escribe profundidad (ver terminar)
+      if (V.perfil.tintaPantalla && !o.material.transparent && (tipo === "plano" || !!op.calca?.(o, nodoDe(o)))) o.userData.cvCalca = true;
     }
     op.alVestir?.(V);
     return V;
@@ -190,9 +195,11 @@ export function crearTlahcuilo(op) {
     raiz.traverse((o) => { if (o.userData?.cvJunta && !o.userData.cvNivel) sueltas.push(o); });
     for (const j of sueltas) { j.userData.cvNivel = V.nivel; percha(V, j.parent).add(j); }
   }
+  // las calcas pintadas (no planas) no se funden con lo demás de su cuerpo: su material deja de escribir profundidad
+  const calcaSuelta = (o) => !!o.userData.cvCalca && o.material?.userData?.tipo !== "plano";
   function juntarTodo(V) {
     if (op.juntar === false) return;
-    const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: op.sinJuntar }));
+    const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => calcaSuelta(o) || !!op.sinJuntar?.(o) }));
     recogerJuntas(V); V.juntas = r;
   }
   async function juntarPorPartes(V, vivo) {
@@ -201,7 +208,7 @@ export function crearTlahcuilo(op) {
     for (const c of cuerpos) {
       await cuadroLibre(vivo);
       if (!vivo()) return;
-      const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => (cuerpoDe(o) || raiz) !== c || !!op.sinJuntar?.(o) }));
+      const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => (cuerpoDe(o) || raiz) !== c || calcaSuelta(o) || !!op.sinJuntar?.(o) }));
       recogerJuntas(V);
       total.antes += r.antes; total.despues += r.despues; total.ms += r.ms;
     }
@@ -215,6 +222,11 @@ export function crearTlahcuilo(op) {
     // lo que no lleva vela (grabados planos, LED, sprites): entra y sale a media transición
     V.otros = [];
     for (const p of V.perchas.values()) p.traverse((o) => { if (o.isMesh && o.material.visible !== false && !o.material.uniforms?.uVela) V.otros.push(o); });
+    // calcas de deluxe (y las juntas de grabados planos): sin profundidad y al final, de atrás hacia adelante; así la
+    // pasada de tinta no las ve y no emborrona letras ni rodea cada célula de la muestra
+    if (V.perfil.tintaPantalla) for (const p of V.perchas.values()) p.traverse((o) => {
+      if (o.isMesh && (o.userData.cvCalca || (o.userData.cvJunta && o.material.isMeshBasicMaterial)) && !o.material.transparent) { o.material.transparent = true; o.material.depthWrite = false; o.material.needsUpdate = true; }
+    });
     V.led = null;
     for (const o of V.mallas) if (o.material.userData?.tipo === "led") V.led = o.material;
     contornosChicos(raiz, calidad?.p?.contornoMin ?? 0);

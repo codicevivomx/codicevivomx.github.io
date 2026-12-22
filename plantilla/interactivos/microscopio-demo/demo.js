@@ -351,6 +351,7 @@ function crearPintor() {
     ocupado: () => dedosAbajo > 0 || !!gesto || !!viaje,
     // el grosor de la tinta lo dice la parte; la laminilla va sin contorno
     grosor: (o) => { const n = parteDe(o); return !n || n === "micro_laminilla" ? 0 : GROSOR[n] || 0.0008; },
+    calca: (o) => parteDe(o) === "micro_laminilla",                 // deluxe: la laminilla y sus muestras tampoco reciben tinta de pantalla
     // el cuerpo de una malla es su parte más cercana (todo lo que se mueve o tiene ficha está en «partes»)
     cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
     sinJuntar: (o) => !!o.userData.cvMuestra || guardado(o),        // las muestras de la laminilla se prenden y apagan solas; lo guardado no se mezcla con lo que sí se ve
