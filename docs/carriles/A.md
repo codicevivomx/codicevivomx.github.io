@@ -1227,8 +1227,8 @@ escalas pegadas a su superficie se hundían al cuantizar. Con ese commit:
 - El coordinador vio el cromo de los objetivos roto, «150/0.17» en el 10× y el vernier disparejo en las filas `.glb`.
   Eran dos cosas: el cromo hecho pedazos lo causaba mi importador de la hoja (en los paquetes nunca estuvo), y las
   astillas del cono, el «6» y el vernier venían de cuantizar a 12 bits en posición y 6 en normales.
-- Ahora ligera y alta van como el deluxe: 14 y 8 bits. **Ligera 191 936 B (187 KB), alta 285 124 B (278 KB)**; deluxe
-  sin cambio. Mismos 46 nodos, pivotes, extras y materiales. Copia estos dos, no los de `a16bd18`.
+- Ahora ligera y alta van como el deluxe: 14 y 8 bits. **Ligera 194 372 B (190 KB), alta 285 124 B (278 KB)**. **Deluxe cambia
+  también** (543 612 B, mismo peso): traía un marco verde sobre la etiqueta de la laminilla. Mismos 46 nodos, pivotes, extras y materiales. Copia los tres, no los de `a16bd18`.
 - **Topes autorizados por el coordinador (solo microscopio): 190 KB en ligera y 280 KB en alta.** `revisar:niveles` ya los
   usa. Te toca `topes` de `microscopio-demo/niveles.json` (hoy 170 y 250; con los paquetes nuevos `probar-tlahcuilo`
   marcará MAL) y, si quieres, la tabla de `docs/tlahcuilo.md` §3.

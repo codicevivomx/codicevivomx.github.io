@@ -167,3 +167,8 @@ CUADROS = {
     "laminilla_azul": lambda: con_luz_suave("mejilla", "laminilla_azul", "Laminilla · frotis de mejilla con azul de metileno",
                                           nodos("micro_laminilla"), (-0.3, -0.6, 1), **LAMINILLA),
 }
+
+# las capas de la laminilla van a 5 µm del vidrio: dibujadas desde el .blend, el canto verde se colaba en la orilla de la
+# etiqueta (precisión del dibujo; en los .glb no pasa). 7 µm más, solo en la hoja
+for capa_ in ("esmerilado", "agua", "lapiz", "cebolla", "mejilla", "mejilla_puntos"):
+    bpy.data.objects["micro_laminilla_" + capa_].location.z += 7e-6
