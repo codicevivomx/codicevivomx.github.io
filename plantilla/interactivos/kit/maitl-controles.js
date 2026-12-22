@@ -1,0 +1,192 @@
+// Kit · Maitl · controles (etapa 2, 21 dic; docs/maitl-tacto.md §3d): lo que se agarra sin cargarlo. Solo números, sin
+// 3D ni DOM (corre igual en node). La pieza declara sus controles en `tacto.json` y aquí vive cómo se sienten:
+// fricción, muescas que se notan al arrastrar, topes con UN aviso por llegada, seguro y rosca.
+//
+//   const C = crearControles(T.controles, { alTope, alDejarTope, alMuesca, alForzado, alTrabado, alCambiar });
+//   C.tomar(id) · C.empujar(id, delta) · C.soltar(id) · C.paso(dt)        // delta en las unidades del control
+//   C.poner(id, valor, { motivo? })    // «Controles alternativos», teclado y reinicio: mueven el mismo valor
+//   C.valor(id) · C.estado(id) → { valor, rapidez, tomado, tope: -1 | 0 | 1, cede: -1…1, trabado, muesca, avance_mm }
+//   C.revisar() → lista de lo que esté mal (vacía si todo bien) · C.ids
+//
+// Declaración (kit/tacto.js la revisa): { id, tipo: "giro" | "desliza" | "palanca", min, max, topes: "duros" | "blandos"
+//   | "sin", muescas: { cada } | { en: [valores] }, friccion: 0…1, seguro: "otro_control", rosca: { paso_mm } }
+//
+//  · Fricción: con 1 el control se detiene en el instante en que se suelta. Con 0 sigue con la rapidez que llevaba y se
+//    frena solo en `libre_s` segundos (con fricción f, en libre_s × (1 − f)²). El frenado se resuelve exacto: da lo mismo a 30 que a 120 cuadros.
+//  · Muescas: cerca de cada muesca el valor se queda pegado a ella hasta que el dedo la vence (banda_muesca). Al llegar
+//    a una muesca distinta de la última hay UN aviso alMuesca, también si el dedo pasó varias de un jalón (una por
+//    muesca, en orden). Al soltarlo, la muesca más cercana lo jala.
+//  · Topes duros: el valor se frena en el tope y `cede` dice cuánto se dobla el control contra él (−1…1; la página lo
+//    pinta, p. ej. 2°). Hay un solo alTope por llegada; no se repite hasta alejarse (histeresis_tope) y entonces llega
+//    alDejarTope (siempre en pareja: nunca dos alTope seguidos ni un alDejarTope sin su alTope; el reinicio no avisa y
+//    la página que lo pide olvida sus topes). Empujar contra el tope más de `forzado` del recorrido da un alForzado por llegada.
+//  · Topes blandos: pasa un poco del tope con resistencia y regresa al soltarlo. «sin»: vuelta continua.
+//  · Seguro: `seguro: "tornillo"` traba el control mientras ese otro esté en su tope máximo (apretado). Empujarlo
+//    trabado da un alTrabado por agarre.
+//  · Rosca: avance_mm = valor (grados) / 360 × paso_mm.
+// Los números de sensación son DE PRUEBA y viven en kit/datos/materiales-tacto.json («controles»).
+import TABLA from "./datos/materiales-tacto.json" with { type: "json" };
+
+const fin = (/** @type {any} */ v) => typeof v === "number" && Number.isFinite(v);
+const limitar = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v));
+const FRENADO = Math.log(50);   // el control suelto se da por detenido al 2 % de la rapidez con que se soltó: eso tarda libre_s
+const MAX_CLICS = 64;        // tope de avisos de muesca por empujón (un número raro del mono no cuelga la página)
+
+/** @param {Record<string, any> | any[]} declarados @param {Record<string, any>} [avisos] */
+export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alForzado, alTrabado, alCambiar, sensacion = TABLA.controles } = {}) {
+  const S = /** @type {Record<string, number>} */ (/** @type {any} */ (sensacion));
+  const K = /** @type {Map<string, any>} */ (new Map());
+  const llamar = (/** @type {any} */ f, /** @type {any[]} */ ...a) => { try { return f?.(...a); } catch (err) { console.warn("maitl-controles:", err); return undefined; } };
+  for (const d of Array.isArray(declarados) ? declarados : Object.values(declarados || {})) {
+    if (!d || typeof d.id !== "string") throw new Error("Maitl: un control sin id");
+    if (K.has(d.id)) throw new Error(`Maitl: el control «${d.id}» está dos veces`);
+    const topes = d.topes ?? "duros", conLimites = topes !== "sin";
+    if (conLimites && !(fin(d.min) && fin(d.max) && d.min < d.max)) throw new Error(`Maitl: el control «${d.id}» tiene topes y le faltan min y max`);
+    const mu = d.muescas || null, en = mu && Array.isArray(mu.en) ? mu.en.filter(fin).slice().sort((/** @type {number} */ a, /** @type {number} */ b) => a - b) : null;
+    const cada = mu && fin(mu.cada) && mu.cada > 0 ? mu.cada : null;
+    const inicio = fin(d.valor) ? d.valor : conLimites ? limitar(0, d.min, d.max) : 0;
+    K.set(d.id, { id: d.id, tipo: d.tipo, min: conLimites ? d.min : -Infinity, max: conLimites ? d.max : Infinity, rango: conLimites ? d.max - d.min : cada ?? 1,
+      topes, cada, en: en && en.length ? en : null, friccion: fin(d.friccion) ? limitar(d.friccion, 0, 1) : 1, seguro: d.seguro ?? null, paso_mm: fin(d.rosca?.paso_mm) ? d.rosca.paso_mm : null,
+      crudo: inicio, valor: inicio, rapidez: 0, tomado: false, tope: 0, cede: 0, empuje: 0, forzado: false, ultima: /** @type {number | null} */ (null), acum: 0, rapidezDedo: 0, suelto: 0, avisado: false, avisoTrabado: false });
+  }
+  for (const k of K.values()) {
+    if (k.seguro !== null) { const s = K.get(k.seguro); if (!s || s === k || s.topes === "sin") throw new Error(`Maitl: el seguro «${k.seguro}» del control «${k.id}» no existe o no tiene topes`); }
+    k.valor = asentar(k, k.crudo); k.ultima = muescaEn(k, k.crudo);
+  }
+
+  // ---- muescas
+  /** la muesca más cercana a v y el espacio hacia cada lado: { p, izq, der } o null. @param {any} k @param {number} v */
+  function vecina(k, v) {
+    if (k.cada) { const p = Math.round(v / k.cada) * k.cada; return { p, izq: k.cada, der: k.cada }; }
+    if (!k.en) return null;
+    let i = 0; for (let j = 1; j < k.en.length; j++) if (Math.abs(k.en[j] - v) < Math.abs(k.en[i] - v)) i = j;
+    const p = k.en[i], a = i > 0 ? p - k.en[i - 1] : null, b = i < k.en.length - 1 ? k.en[i + 1] - p : null;
+    const sola = k.rango * 0.5;
+    return { p, izq: a ?? b ?? sola, der: b ?? a ?? sola };
+  }
+  /** el valor que se ve con el dedo en `crudo`: pegado a la muesca dentro de su banda. @param {any} k @param {number} crudo */
+  function asentar(k, crudo) {
+    const m = vecina(k, crudo); if (!m) return crudo;
+    const u = crudo - m.p, s = u >= 0 ? m.der : m.izq, media = s / 2, banda = S.banda_muesca * s, a = Math.abs(u);
+    if (a <= banda) return m.p;
+    if (a >= media) return crudo;                                    // más allá de la última muesca de una lista
+    return m.p + Math.sign(u) * (a - banda) / (media - banda) * media;
+  }
+  /** la muesca en cuya banda cae `crudo`, o null. @param {any} k @param {number} crudo */
+  function muescaEn(k, crudo) {
+    const m = vecina(k, crudo); if (!m) return null;
+    const u = crudo - m.p; return Math.abs(u) <= S.banda_muesca * (u >= 0 ? m.der : m.izq) ? m.p : null;
+  }
+  /** avisa cada muesca a la que se llegó al ir de `a` a `b`, en orden. @param {any} k @param {number} a @param {number} b @param {boolean} callado */
+  function clics(k, a, b, callado) {
+    if (!k.cada && !k.en) return;
+    const sube = b >= a, lista = [];
+    if (k.cada) {
+      const n0 = Math.round(a / k.cada), n1 = Math.round(b / k.cada), paso = sube ? 1 : -1;
+      if (Math.abs(n1 - n0) > MAX_CLICS) { const p = muescaEn(k, b); if (p !== null) lista.push(p); }
+      else for (let n = n0; sube ? n <= n1 : n >= n1; n += paso) lista.push(n * k.cada);
+    } else for (const p of sube ? k.en : k.en.slice().reverse()) if (sube ? p >= a - k.rango && p <= b + k.rango : p <= a + k.rango && p >= b - k.rango) lista.push(p);
+    for (const p of lista) {
+      const m = vecina(k, p); if (!m) continue;
+      const bi = S.banda_muesca * m.izq, bd = S.banda_muesca * m.der;
+      // se llegó a su banda en este tramo: entró por abajo (subiendo) o por arriba (bajando), o el tramo termina dentro
+      const llego = sube ? a < p - bi ? b >= p - bi : a <= p + bd && b >= p - bi && a !== b : a > p + bd ? b <= p + bd : a >= p - bi && b <= p + bd && a !== b;
+      if (!llego || k.ultima === p) continue;
+      k.ultima = p; if (!callado) llamar(alMuesca, k.id, p, { rapidez: Math.abs(k.tomado ? k.rapidezDedo : k.rapidez) });
+    }
+  }
+
+  // ---- mover: lo mismo para el dedo, la inercia y poner()
+  const trabado = (/** @type {any} */ k) => { if (k.seguro === null) return false; const s = K.get(k.seguro); return s.valor >= s.max - S.histeresis_tope * s.rango; };
+  /** @param {any} k @param {number} delta @param {{ empuja?: boolean, callado?: boolean }} [o] */
+  function mover(k, delta, { empuja = false, callado = false } = {}) {
+    if (!fin(delta) || delta === 0) return;
+    const antes = k.valor, de = k.crudo; let a = k.crudo + delta;
+    if (!fin(a) || Math.abs(a) > 1e12) return;                       // un número raro no saca al control de este mundo
+    const blando = k.topes === "blandos" ? S.blando * k.rango : 0, hist = S.histeresis_tope * k.rango;
+    if (a > k.max + blando || a < k.min - blando) {
+      const lado = a > k.max ? 1 : -1, lim = lado > 0 ? k.max + blando : k.min - blando;
+      if (empuja && k.topes === "duros") {
+        k.empuje += Math.abs(a - lim);
+        if (!k.forzado && k.empuje > S.forzado * k.rango) { k.forzado = true; if (!callado) llamar(alForzado, k.id, lado); }
+      }
+      a = lim; k.rapidez = 0;
+    } else if (empuja) k.empuje = 0;
+    k.crudo = a;
+    const lado = a >= k.max ? 1 : a <= k.min ? -1 : 0;
+    if (lado && k.tope !== lado) { if (k.tope) dejar(k, callado); k.tope = lado; k.avisado = !callado; if (!callado) llamar(alTope, k.id, lado, { rapidez: Math.abs(k.tomado ? k.rapidezDedo : k.rapidez) }); }
+    else if (!lado && k.tope && (k.tope > 0 ? a < k.max - hist : a > k.min + hist)) dejar(k, callado);
+    clics(k, de, a, callado);
+    // en el tope blando lo que pasa del límite se ve comprimido; en lo demás el valor es el del dedo (con sus muescas)
+    k.valor = a > k.max ? k.max + (a - k.max) * 0.5 : a < k.min ? k.min + (a - k.min) * 0.5 : limitar(asentar(k, a), k.min, k.max);
+    if (k.valor !== antes) llamar(alCambiar, k.id, k.valor);
+  }
+  /** @param {any} k @param {boolean} callado */
+  function dejar(k, callado) { const lado = k.tope; k.tope = 0; k.forzado = false; k.empuje = 0; const avisado = k.avisado; k.avisado = false; if (!callado && avisado) llamar(alDejarTope, k.id, lado); }
+
+  // ---- lo que usa la página
+  /** @param {string} id */
+  function tomar(id) { const k = K.get(id); if (!k) return false; k.tomado = true; k.rapidez = 0; k.acum = 0; k.rapidezDedo = 0; k.empuje = 0; k.avisoTrabado = false; return true; }
+  /** el dedo avanzó `delta` (unidades del control). @param {string} id @param {number} delta */
+  function empujar(id, delta) {
+    const k = K.get(id); if (!k || !fin(delta)) return false;
+    if (trabado(k)) { if (!k.avisoTrabado) { k.avisoTrabado = true; llamar(alTrabado, k.id, k.seguro); } return false; }
+    const de = k.crudo; mover(k, delta, { empuja: true }); k.acum += k.crudo - de; return true;      // cuenta lo que de verdad avanzó
+  }
+  /** @param {string} id */
+  function soltar(id) {
+    const k = K.get(id); if (!k || !k.tomado) return false;
+    k.tomado = false; k.empuje = 0; k.rapidez = k.friccion >= 1 || trabado(k) ? 0 : k.rapidezDedo; k.suelto = k.rapidez; k.rapidezDedo = 0; k.acum = 0; return true;
+  }
+  /** fija el valor (perilla de «Controles alternativos», teclado, reinicio). @param {string} id @param {number} v @param {{ motivo?: string }} [o] */
+  function poner(id, v, { motivo = "" } = {}) {
+    const k = K.get(id); if (!k || !fin(v)) return false;
+    const callado = motivo === "reinicio";
+    if (!callado && trabado(k)) { llamar(alTrabado, k.id, k.seguro); return false; }
+    k.rapidez = 0; mover(k, limitar(v, k.min, k.max) - k.crudo, { callado });
+    if (callado) { k.empuje = 0; k.cede = 0; k.forzado = false; k.avisado = false; k.ultima = muescaEn(k, k.crudo); }
+    return true;
+  }
+  /** @param {number} dt */
+  function paso(dt) {
+    if (!fin(dt) || dt <= 0) return;
+    dt = Math.min(dt, 0.25);
+    for (const k of K.values()) {
+      if (k.tomado) {
+        // la rapidez del dedo, suavizada 50 ms: es la que se lleva el control al soltarlo
+        const v = limitar(k.acum / dt, -1e9, 1e9); k.rapidezDedo += ((fin(v) ? v : 0) - k.rapidezDedo) * (1 - Math.exp(-dt / 0.05)); k.acum = 0;
+      } else {
+        if (k.rapidez !== 0) {
+          const tau = S.libre_s * (1 - k.friccion) ** 2 / FRENADO;
+          if (!(tau > 1e-4)) k.rapidez = 0;
+          else { const e = Math.exp(-dt / tau), v = k.rapidez; k.rapidez = v * e; mover(k, v * tau * (1 - e)); if (Math.abs(k.rapidez) < Math.abs(k.suelto) * 0.02) k.rapidez = 0; }
+        }
+        if (k.rapidez === 0) {
+          // en reposo: el tope blando regresa a su límite y la muesca más cercana jala
+          const m = vecina(k, k.crudo), meta = k.crudo > k.max ? k.max : k.crudo < k.min ? k.min : m ? limitar(m.p, k.min, k.max) : k.crudo;
+          if (meta !== k.crudo) { const falta = meta - k.crudo; mover(k, Math.abs(falta) < k.rango * 1e-5 ? falta : falta * (1 - Math.exp(-dt / S.atrapa_s))); }
+        }
+      }
+      // cuánto cede contra el tope duro: crece con el empuje y regresa solo
+      const meta = k.tomado && k.tope && k.topes === "duros" ? k.tope * Math.min(1, k.empuje / (S.forzado * k.rango)) : 0;
+      k.cede += (meta - k.cede) * (1 - Math.exp(-dt / S.cede_s)); if (Math.abs(k.cede) < 1e-3 && meta === 0) k.cede = 0;
+    }
+  }
+  /** @param {string} id */
+  function estado(id) {
+    const k = K.get(id); if (!k) return null;
+    return { id: k.id, valor: k.valor, rapidez: k.tomado ? k.rapidezDedo : k.rapidez, tomado: k.tomado, tope: k.tope, cede: k.cede, trabado: trabado(k), muesca: muescaEn(k, k.crudo),
+      avance_mm: k.paso_mm === null ? null : k.valor / 360 * k.paso_mm };
+  }
+  function revisar() {
+    const mal = [];
+    for (const k of K.values()) {
+      if (!fin(k.valor) || !fin(k.crudo) || !fin(k.rapidez) || !fin(k.cede)) mal.push(`el control «${k.id}» tiene un número que no sirve`);
+      const holgura = (k.topes === "blandos" ? S.blando * k.rango : 0) + 1e-9;
+      if (k.valor > k.max + holgura || k.valor < k.min - holgura) mal.push(`el control «${k.id}» se salió de sus topes (${k.valor})`);
+      if (Math.abs(k.cede) > 1 + 1e-9) mal.push(`el control «${k.id}» cede de más`);
+    }
+    return mal;
+  }
+  return { ids: [...K.keys()], tomar, empujar, soltar, poner, paso, estado, revisar, valor: (/** @type {string} */ id) => K.get(id)?.valor ?? null };
+}
