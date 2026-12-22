@@ -23,7 +23,8 @@ sus 13 cambios obligatorios y sus 12 recomendados, deja anotados los 6 opcionale
   página»** para quien hace piezas (§16).
 
 Decisión de Gato: las piezas que provocan fenómenos dejan de ser un guion de pasos y pasan a un motor que simula el
-mundo, y ese motor es **uno solo para todo Amoxtli**. El microscopio y el estereoscópico se quedan como están.
+mundo, y ese motor es **uno solo para todo Amoxtli**. El microscopio y el estereoscópico se quedan como están
+(corregido el 21 dic 2026: su óptica sí pasa a Ollin, §8.5).
 
 Idea en una línea: la pieza ya no dice «en el paso 6 el agua hierve»; dice «hay un vaso de vidrio con 10 mL de agua
 sobre una flama azul» y Ollin calcula qué pasa. El Guíame deja de esperar toques y pregunta al mundo.
@@ -866,7 +867,7 @@ lo que desbloquea:
 
 Después, el laboratorio libre (§7).
 
-**Se queda igual:** microscopio y estereoscópico; cámara, toques, gestos, sonido, paneles, etiquetas y calidad del kit;
+**Se queda igual:** microscopio y estereoscópico (hasta que se conecten a la óptica de Ollin, decisión del 21 dic 2026, §8.5); cámara, toques, gestos, sonido, paneles, etiquetas y calidad del kit;
 los GLB y materiales; los textos y la gramática del Guíame; el blindaje (lección 5); las láminas 2D (no usan el kit);
 vacunas y clasifica. Balanza, dinamómetro, prensa de jeringas, probeta y pH siguen como están hasta que entre su
 módulo (fase 5 en adelante).
@@ -1169,8 +1170,15 @@ interruptor, cable), corriente de cada rama, energía disipada.
 | Vidrio crown · vidrio flint · plexiglás · diamante | 1.52 · 1.66 · 1.51 · 2.419 | [O3] t. 1.1 |
 | Velocidad de la luz | 2.997 924 58 × 10⁸ m/s | [O3] ec. 1.1 |
 
-**Piezas que lo usan:** prisma, espectroscopio, refracción, reflexión y una futura banca óptica. **El microscopio y el
-estereoscópico no:** se quedan como están.
+**Piezas que lo usan:** prisma, espectroscopio, refracción, reflexión y una futura banca óptica.
+
+**Corrección (decisión del 21 dic 2026, encargo del carril D aprobado por el coordinador):** aquí decía «El microscopio
+y el estereoscópico no: se quedan como están». Ya no vale: su óptica **sí** pasa a Ollin, en el módulo `optica` 1.0.0
+(`kit/ollin/optica.js`), con cuentas de apertura numérica (aumento, campo, resolución, profundidad de campo, enfoque,
+luz según el iris y aceite de inmersión) y sin trazar rayos. Diseño, fórmulas y fuentes:
+[ollin-optica.md](ollin-optica.md). Las lentes delgadas de este esbozo siguen pendientes y son para las otras piezas.
+Ninguna pieza está conectada todavía: las dos siguen con su código propio hasta que su dueño las migre
+([ollin-piezas.md](ollin-piezas.md)).
 
 **Pruebas a mano**
 
@@ -1620,7 +1628,7 @@ Cada módulo lleva estos límites en su campo `limites`, para que la ficha de la
 
 | Simplificación | Deja de valer cuando | Qué hace |
 |---|---|---|
-| Rayos cercanos al eje y lentes delgadas | lentes gruesas, ángulos grandes, objetivos de microscopio | por eso el microscopio no pasa a Ollin |
+| Rayos cercanos al eje y lentes delgadas | lentes gruesas, ángulos grandes, objetivos de microscopio | el microscopio no usa lentes delgadas: desde el 21 dic 2026 va con cuentas de apertura ([ollin-optica.md](ollin-optica.md)) |
 | Un índice por medio (más la dispersión del prisma) | colores en los bordes de una lente | no se simula |
 | Sin difracción ni interferencia | rendijas, redes | el espectroscopio usa su propio modelo, ya citado en su ficha |
 

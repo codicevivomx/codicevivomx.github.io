@@ -12,3 +12,4 @@ Este índice solo cambia al abrir o cerrar un carril.
 | A | [carriles/A.md](carriles/A.md) | `demo/microscopio` | `C:\Users\Gato\Documents\biblioteca-infografias` | 8001 |
 | B | [carriles/B.md](carriles/B.md) | `biblioteca/catalogo` | `C:\Users\Gato\Documents\biblioteca-B` | 8002 |
 | C | [carriles/C.md](carriles/C.md) | `instrumentos/piezas` | `C:\Users\Gato\Documents\biblioteca-C` | 8003 |
+| D | [carriles/D.md](carriles/D.md) | `motores/ollin-2` | `C:\Users\Gato\Documents\biblioteca-d` | 8054 (solo suites) |

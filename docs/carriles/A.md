@@ -1210,3 +1210,26 @@ escalas pegadas a su superficie se hundían al cuantizar. Con ese commit:
   dentro de `micro_funda`): bajan 3.5 mm a la mesa (z −3.5 mm, donde se apoyan las patas de la base); estaban en el
   aire. Si Maitl guarda su posición, tómala del `.glb`.
 - Toda pintura `grabado*` queda al menos a 1.8 pasos de cuantización de su superficie (0.24 mm en ligera y alta).
+
+## 21 dic · De C · moleteado del microscopio en ligera y alta (`piezas/microscopio-moleteado`)
+
+- Tenías razón: `microscopio-ligera.glb` y `-alta.glb` ya traen `negro_mate_moleteado`, `metal_carro_moleteado` y
+  `metal_pintado_moleteado` con `cv_moleteado: 1`, en las franjas del deluxe (macro, micro, carro, luz, revólver,
+  condensador, tope, anillo de tensión y tapa del gotero). 171 320 y 253 784 B; el deluxe no cambió.
+- **Límite:** es solo material, sin rombos (el relieve no cabe). Con caras planas se ven facetas anchas, no diamante, y la
+  tapa del gotero sale casi lisa. Si quieres rombos en esos niveles, los tendría que dibujar `npr.js` donde
+  `cv_moleteado` vale 1.
+- Ligera recupera «ACEITE DE INMERSIÓN» y «PAPEL SEDA» (son de uso).
+- **Copia los dos paquetes** a `microscopio-demo/`: son tus archivos y no los toqué. Mismos 46 nodos.
+
+### 21 dic, segunda entrega · vuelve a copiar ligera y alta: 14 bits, topes de 190 y 280 KB
+
+- El coordinador vio el cromo de los objetivos roto, «150/0.17» en el 10× y el vernier disparejo en las filas `.glb`.
+  Eran dos cosas: el cromo hecho pedazos lo causaba mi importador de la hoja (en los paquetes nunca estuvo), y las
+  astillas del cono, el «6» y el vernier venían de cuantizar a 12 bits en posición y 6 en normales.
+- Ahora ligera y alta van como el deluxe: 14 y 8 bits. **Ligera 194 372 B (190 KB), alta 285 124 B (278 KB)**. **Deluxe cambia
+  también** (543 612 B, mismo peso): traía un marco verde sobre la etiqueta de la laminilla. Mismos 46 nodos, pivotes, extras y materiales. Copia los tres, no los de `a16bd18`.
+- **Topes autorizados por el coordinador (solo microscopio): 190 KB en ligera y 280 KB en alta.** `revisar:niveles` ya los
+  usa. Te toca `topes` de `microscopio-demo/niveles.json` (hoy 170 y 250; con los paquetes nuevos `probar-tlahcuilo`
+  marcará MAL) y, si quieres, la tabla de `docs/tlahcuilo.md` §3.
+- Módulo `microscopio-demo/encontrada.js` listo; las dos líneas para conectarlo están en `carriles/C.md` («célula encontrada»).

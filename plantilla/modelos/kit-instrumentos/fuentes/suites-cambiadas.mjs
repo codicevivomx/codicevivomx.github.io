@@ -25,12 +25,13 @@ const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.m
 
 const args = process.argv.slice(2), todas = args.includes("--todas"), correr = args.includes("--correr");
 const base = args[args.indexOf("--base") + 1];
+const OLLIN_D = [K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-paginas-d.mjs")];        // 21 dic, carril D: mecánica y óptica (node) y sus dos páginas de prueba (Chrome)
 function suitesDe(archivos) {
   const s = new Set();
   for (const a of archivos) {
     let m;
     if (/^plantilla\/interactivos\/(kit|microscopio-demo\/vendor)\//.test(a) || /^plantilla\/modelos\/kit-instrumentos\/fuentes\/(probador|probar-)/.test(a)) KIT.forEach((x) => s.add(x));
-    if (/^plantilla\/interactivos\/(kit\/)?ollin\//.test(a)) { s.add(OLLIN); s.add(CALOR); s.add(OLLIN_PAGINA); }
+    if (/^plantilla\/interactivos\/(kit\/)?ollin\//.test(a)) { s.add(OLLIN); s.add(CALOR); s.add(OLLIN_PAGINA); OLLIN_D.forEach((x) => s.add(x)); }
     if ((m = a.match(/^plantilla\/interactivos\/([^/]+)\//)) && SUITES[m[1]]) s.add(SUITES[m[1]]);
     if ((m = a.match(/^plantilla\/modelos\/([^/]+)\//)) && SUITES[MODELO[m[1]] || m[1]]) s.add(SUITES[MODELO[m[1]] || m[1]]);
     if ((m = a.match(/^plantilla\/modelos\/kit-instrumentos\/fuentes\/(probar-[\w-]+\.mjs)$/))) s.add(K(m[1]));
@@ -45,7 +46,7 @@ function suitesDe(archivos) {
 }
 
 let lista;
-if (todas) lista = [OLLIN, CALOR, OLLIN_PAGINA, ...KIT, ...Object.values(SUITES)];
+if (todas) lista = [OLLIN, CALOR, OLLIN_PAGINA, ...OLLIN_D, ...KIT, ...Object.values(SUITES)];
 else {
   if (!base) { console.error("falta --base <commit> o --todas"); process.exit(2); }
   const cambios = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`], { cwd: RAIZ, encoding: "utf8" }).split(/\r?\n/).filter(Boolean);

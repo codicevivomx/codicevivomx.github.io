@@ -2379,3 +2379,86 @@ tres niveles):
 - `revisar:niveles` sin cambios; la hoja de niveles dibuja desde los `.glb` todos los cuadros con texto o escala.
 - La hoja pinta la mesa en las vistas completas (sombras de contacto). La página tiene la suya: si su suelo está en
   z 0, la base y el cable quedan 3.5 mm hundidos.
+
+## C → A y B · 21 dic · «célula encontrada» en el microscopio (`piezas/microscopio-moleteado`)
+
+`microscopio-demo/encontrada.js` avisa cuando el alumno deja una célula centrada (a menos de ¼ del radio del campo),
+enfocada, con luz y quieta 0.6 s: cebolla 40×, yogur 40×, paramecio 10× y 40×. No toqué `demo.js`.
+
+**B:** escucha `celula-encontrada` en `document`. `detail = { muestra, celula, x, y, aumento }`: `muestra` es el id de la
+laminilla (`cebolla`, `yogur`, `charco`); `celula` es `cebolla`, `bacilo`, `coco` o `paramecio`; `x`, `y` son µm de la
+imagen (las de `senalar.js`). `detail = null` cuando deja de estar encontrada: ahí se quita el botón.
+
+**A, para conectarlo en `demo.js` (dos lugares):**
+
+1. Justo antes de `let guiaActual = { control: null };`:
+
+```js
+// «célula encontrada» (encontrada.js): evento «celula-encontrada» en document para abrir el sub-simulador
+const ENC = { mod: null, p: null };
+function actualizarEncontrada(s) {
+  const toca = E.modo === "ocular" && E.laminilla && E.luz && s.desalineado === 0 && !CAMBIO.id && !animandoRev();
+  if (toca) ENC.p ||= import("./encontrada.js").then((mod) => { ENC.mod = mod; cambio(); }).catch((err) => reportar(err, "célula encontrada"));
+  const estilo = esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo";
+  ENC.mod?.avisarEncontrada(toca ? { m: muestra(E.muestra), datos: LAM_DATOS[E.muestra], aum: s.o.aum, fov: s.o.fov, dx: E.carroX * 1e6, dy: E.carroY * 1e6,
+    estilo, focoT: s.seco ? undefined : s.foco / s.o.tol, dof: s.dof, capas: s.o.fov <= 1800 && estilo !== "foto", b: s.b, manchado: s.manchado } : null);
+}
+```
+
+2. En `pintarOculares()`, en la línea que sigue a `actualizarSenales(s);`:
+
+```js
+  actualizarEncontrada(s);
+```
+
+Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instrumentos/fuentes/probar-encontrada.mjs`.
+
+- **Foto real:** con «Foto» no avisa: la foto no tiene las células dibujadas y su lugar no se conoce.
+- **Yogur (B, decide):** quedó a 40×, como lo pediste, pero la ficha de la laminilla dice que ahí las bacterias están
+  «apenas visibles» y que se ven bien a 100× con aceite. Para sumar el 100× basta `yogur: [40, 100]` en `AUMENTOS`.
+
+## C → A · 21 dic · balanza en tres niveles (`piezas/balanza-deluxe`)
+
+- `plantilla/modelos/balanza/balanza-{ligera,alta,deluxe}.glb` (96 / 119 / 158 KB) salen del mismo `balanza.py` con
+  `NIVEL` (`bash plantilla/modelos/balanza/fuentes/exportar-niveles.sh`); `revisar:niveles` revisa ya los dos
+  instrumentos. `balanza.glb` de la página **no cambió**: el manifiesto de la balanza es tuyo, cámbialo cuando quieras.
+- **16 nodos:** los 11 `balanza_*` de la página (mismos nombres y pivotes) más `balanza_vidrio_reloj`,
+  `balanza_espatula`, `balanza_frasco_sal` y su hija `balanza_frasco_tapa` (pivote en el borde de la boca).
+- **Extras del tacto:** jinetes `cv_recorrido` (0.18 m), `cv_max_g`, `cv_paso_g` (100, 10 y 0 = sin muescas); brazo
+  `cv_giro_max` (1.3°); `balanza_tornillo_cero` `cv_avance_por_vuelta` (1 mm).
+- **Moleteado:** `negro_mate_moleteado` (`cv_moleteado: 1`) viene en los tres niveles, con 40 crestas de
+  verdad (desde el 22 dic también en ligera y alta). El del microscopio va en otra rama.
+- **Colores de la ficha** (solo en los niveles): cuerpo `gris_cuerpo` C6C8C9, bastidor y fiel `bastidor_oscuro`,
+  logo `grabado_gris_oscuro`. Tabla en `docs/fidelidad/balanza-deluxe.md`, «Colores».
+- Posiciones a 14 bits en los tres (paso 0.0283 mm): escalas, números y flechas de los jinetes se leen desde los
+  `.glb` en ligera, alta y deluxe (`docs/fidelidad/balanza-niveles-hoja-1/2.webp`, filas «· .glb»).
+- `hoja-niveles.sh` del microscopio sirve para la balanza con `INSTR=balanza`. Si `hoja-tlahcuilo.mjs` corta la hoja
+  de la balanza, son 19 cuadros en el orden de `balanza/fuentes/cuadros-hoja.py`.
+- **Arreglos de la revisión del 21 dic:** metales en bandas neutras (`cv_bandas_*`, tres juegos: platillo, cromo y acero;
+  `npr.js` admite cuatro por página, y cromo y acero son los del microscopio); `negro_mate_moleteado` pasa a
+  `cv_tipo: metal`; sal con `sal_grano` (`cv_moleteado: 1`: caras planas, sin tinta) y `vidrio_frasco`
+  (`cv_opacidad` 0.2). El frasco está ahora en x 0.150. Para abrirlo, la tapa va a la mesa boca arriba: giro de 180°
+  en x y pivote a 13.8 mm de la mesa (`con_tapa_en_la_mesa` en `cuadros-hoja.py`).
+- Flechas de los jinetes: en los tres `.glb` van en el nodo de su jinete. Se quedaban en el 0 solo en la hoja deluxe.
+
+## C → A · 22 dic · mechero en tres niveles (`piezas/mechero-deluxe`)
+
+- `mechero-{ligera,alta,deluxe}.glb`: 125, 159 y 191 KB (normales a 10 bits). Mismos nodos y pivotes que `mechero.glb`, que no cambia.
+- Extras nuevos: `cv_giro_max` (π/2) en `mechero_collarin` y `mechero_llave_palanca`. Collarín en 0° = aire cerrado
+  (flama amarilla); en 90° = ventanas alineadas (flama azul). Palanca en 0° = gas cerrado; en 90° = abierto.
+- Las ventanas de aire son reales: al girar el collarín se ve la esprea.
+- Medidas distintas a las de la página: tubo Ø 11 (antes 12.5) y base Ø 85 (antes 90). Revisa pinzas y manos si se apoyan ahí.
+- Las tres flamas y la grieta vienen en el `.glb`: la página decide cuál se ve. Ficha: `docs/fidelidad/mechero-deluxe.md`.
+
+## C → A · 22 dic · separación en tres niveles (`piezas/separacion-deluxe`)
+
+- `separacion-{ligera,alta,deluxe}.glb`: 169, 246 y 299 KB. Un solo paquete con las siete piezas (`embudo`, `soporte`, `vaso`,
+  `capsula`, `tripie`, `agitador`, `pinzas`). Los siete `.glb` sueltos de la página no cambian.
+- **Cada pieza está en su propio origen, así que en el paquete salen encimadas:** toma cada nodo por su nombre y ponlo en
+  su lugar, como hoy con los sueltos. Nombres, padres y pivotes son los mismos (`revisar-piezas.mjs` los compara).
+- Extra nuevo: `cv_giro_max` (37°) en `pinzas_brazo_a` y `pinzas_brazo_b`.
+- **Bandas de metal:** usa tres juegos (los de la balanza). `npr.js` admite cuatro por página: con balanza y mechero en la
+  misma escena, cuenta los juegos distintos; el quinto se pinta como metal de siempre y avisa en consola.
+- **Para revisar en la página (no lo toqué):** en `separacion.js`, el vaso del filtrado se pone a 0.033 m del tallo del
+  embudo. Con radio interior de 32.2 mm y tallo de Ø 8, la pared del vaso atraviesa el tallo. A 0.0282 lo toca sin cruzarlo.
+- Ficha: `docs/fidelidad/separacion-deluxe.md`.
