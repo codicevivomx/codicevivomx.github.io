@@ -81,6 +81,7 @@ material("liquido_sal", "liquido", "C4DCE6", cv_opacidad=0.5)
 material("liquido_llave", "liquido", "9FD2EC", cv_opacidad=0.5)
 material("liquido_destilada", "liquido", "BFE3F2", cv_opacidad=0.4)
 material("liquido_levadura", "liquido", "E58A9E", cv_opacidad=0.6)      # levadura teñida de rojo, en agua
+material("liquido_metil", "liquido", "EEF0E6", cv_opacidad=0.62)        # metilcelulosa: espesa, blancuzca, casi sin color
 material("liquido_charco", "liquido", "B5BD7C", cv_opacidad=0.55)       # agua de charco: verdosa
 material("muestra_charco", "vidrio", "A9BC6E", cv_opacidad=0.3)
 material("hoja_charco", "toon", "5E7F3A", cv_parejo=1, cv_grano=0.0, cv_temblor=0.015)
@@ -237,6 +238,8 @@ platina = nodo("sub_platina", RAIZ)                      # el centro del cubreob
 
 # ---------------------------------------------------------------- laminilla, cubreobjetos y piel de cebolla morada
 lam = nodo("sub_laminilla", RAIZ)
+if PIEZA == "paramecio":
+    lam["cv_movil"] = 1                                  # las perillas del carro la mueven: render.py la rinde en su propia capa
 
 
 def _laminilla(bm):
@@ -310,7 +313,7 @@ def frasco(nombre, x, y, liquido, rotulo):
 # el primero es donde descansa el gotero al empezar
 FRASCOS = {
     "celula": [("sal", (-108, -98), "liquido_sal", "AGUA\nCON SAL"), ("llave", (-64, -116), "liquido_llave", "AGUA DE\nLA LLAVE")],
-    "paramecio": [("levadura", (-64, -116), "liquido_levadura", "LEVADURA\nTEÑIDA"), ("sal", (-108, -98), "liquido_sal", "AGUA\nCON SAL"),
+    "paramecio": [("metil", (-20, -134), "liquido_metil", "METIL-\nCELULOSA"), ("levadura", (-64, -116), "liquido_levadura", "LEVADURA\nTEÑIDA"), ("sal", (-108, -98), "liquido_sal", "AGUA\nCON SAL"),
                   ("destilada", (-152, -80), "liquido_destilada", "AGUA\nDESTILADA")],
 }[PIEZA]
 for tipo, xy, liq, rot in FRASCOS:

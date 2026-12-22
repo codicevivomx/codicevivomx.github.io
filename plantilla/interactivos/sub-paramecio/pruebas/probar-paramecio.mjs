@@ -2,6 +2,8 @@
 // Espera condiciones, no tiempos fijos (lección 2). Los puntos donde va el dedo los da la página (__sub.puntos) en px.
 // El paramecio nada: la prueba lo sigue como el alumno, arrastrando las dos perillas del carro lo que diga
 // __sub.estado().falta, y entre maniobra y maniobra de la mesa lo vuelve a alcanzar.
+// Orden: en agua sola nadan a su rapidez real y no se les puede seguir → metilcelulosa (gotero y papel) → seguirlo con
+// el carro (la laminilla se mueve en la mesa y la imagen al revés) → partes → latidos → levadura → destilada → sal.
 //   desde la raíz del repo:
 //   CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-paramecio" "node plantilla/interactivos/sub-paramecio/pruebas/probar-paramecio.mjs <carpeta> 360,390,412"
 import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
@@ -46,7 +48,14 @@ for (const [ancho, alto] of ANCHOS) {
     }
     console.log("  (no llegó: " + que + ")"); return false;
   };
+  // rapidez con que nadan (µm/s): la mediana de lo que avanza cada uno en medio segundo del reloj de la página
+  const rapidez = async () => {
+    const a = await est(); await A.w(500); const b = await est(), dt = b.t - a.t;
+    const v = a.todos.map((q, i) => Math.hypot(b.todos[i][0] - q[0], b.todos[i][1] - q[1]) / dt).sort((x, y) => x - y);
+    return v[Math.floor(v.length / 2)];
+  };
   const llevar = async ({ de, medio, destino, quieto = 150, antes }) => {
+    await hasta("__sub.estado().acerca < 0.02", 5000, "la mesa completa (tras girar el carro se queda de cerca un momento)");
     let p = await pts();
     const a = p[de];
     await A.puntero("abajo", a.x, a.y);
@@ -66,7 +75,7 @@ for (const [ancho, alto] of ANCHOS) {
   const alFrasco = (tipo) => llevar({ de: "bulbo", destino: "frasco_" + tipo });
   // hasta que se cumpla «cond»: gotas del frasco que toca, papel nuevo si se empapa, y entre tanto no perder al paramecio
   // «ya»: el agua junto al paramecio ya es la que se quería; entonces no se toca la mesa: solo se le sigue y se cuentan los latidos
-  const practicar = async (tipo, cond, ms, fotos = {}, ya = null) => {
+  const practicar = async (tipo, cond, ms, fotos = {}, ya = null, seguir = true) => {
     const t0 = Date.now();
     while (Date.now() - t0 < ms) {
       if (await A.evalua(cond)) return true;
@@ -77,13 +86,13 @@ for (const [ancho, alto] of ANCHOS) {
       if (e.charco < 4) { await gotas(3400, fotos.gotas); fotos.gotas = null; }
       e = await est();
       if (!e.papel.puesto) { await ponerPapel(fotos.papel); fotos.papel = null; }
-      await seguirHasta(`${cond} || __sub.estado().charco < 1 || __sub.estado().papel.mojado >= 1`, 30000, "charco o papel");
+      await (seguir ? seguirHasta : hasta)(`${cond} || __sub.estado().charco < 1 || __sub.estado().papel.mojado >= 1`, 30000, "charco o papel");
     }
     return A.evalua(cond);
   };
   try {
     const t0 = Date.now();
-    await A.abrir("sub-paramecio/index.html?calidad=alta", { ancho, alto, dpr: 3, listo: "!!window.__sub && __sub.listo()" });
+    await A.abrir("sub-paramecio/index.html?calidad=alta", { ancho, alto, dpr: 3, listo: "!!window.__sub && __sub.completo()" });
     const carga = Date.now() - t0;
     await foto("01-inicio");
     let p = await pts(), e = await est();
@@ -108,24 +117,41 @@ for (const [ancho, alto] of ANCHOS) {
     })()`));
     const bajos = contraste.filter(([, c]) => c < 4.5);
     ok(!bajos.length, `contraste de 4.5:1 o más en los textos y en las tres ruedas (el menor: ${Math.min(...contraste.map(([, c]) => c))}:1${bajos.length ? "; bajos: " + bajos.map((b) => b.join(" ")).join(", ") : ""})`);
-    ok(e.visto, "al abrir hay un paramecio en el campo");
-    // la imagen va al revés: la laminilla a la derecha, el paramecio se va a la izquierda
-    const x0 = p.macro.x;
+    // en agua sola nadan a su rapidez real (unos 949 µm/s): no se les puede seguir y la pista manda a frenarlos
+    const libre = await rapidez();
+    ok(libre > 500 && !e.frenados && /Frénalos/.test(await A.evalua(`document.getElementById("pista").textContent`)), `en agua sola nadan a su rapidez real (${Math.round(libre)} µm/s) y la pista pide frenarlos con metilcelulosa`);
+    ok(e.piel.capas === e.piel.de && e.gotero.tipo === "metil", `llegaron todas las capas (${e.piel.capas} de ${e.piel.de}) y el gotero empieza en la metilcelulosa`);
+    const frenado = await practicar("metil", "__sub.estado().frenados", 200000, {
+      gotas: async () => { const s = await est(); ok(s.acerca === 1 && s.gotero.apretando, "con el gotero sobre la platina la vista se acerca sola y el dedo quieto aprieta el bulbo"); await foto("02-metil-gotas-de-cerca"); },
+      papel: async () => { await foto("03-metil-papel-de-cerca"); },
+    }, null, false);
+    const lenta = await rapidez();
+    ok(frenado && lenta < libre / 5, `con metilcelulosa nadan claramente más despacio (${Math.round(lenta)} contra ${Math.round(libre)} µm/s)`);
+    ok(await seguirHasta("__sub.estado().visto && __sub.estado().tVisto > 1", 60000, "encontrar uno ya frenado"), "ya frenado, con el carro se encuentra un paramecio");
+    // el carro: la laminilla se mueve en la mesa y la imagen del ocular va al revés, en los dos ejes
+    await alcanzar(); p = await pts(); e = await est();
+    let m0 = p.macro, l0 = e.laminilla.mm;
     await girar("carroX", 30, 0, p);
     p = await pts(); e = await est();
-    ok(p.macro && p.macro.x < x0 - 15, `la laminilla a la derecha y la imagen se va a la izquierda (${p.macro ? Math.round(p.macro.x - x0) : "?"} px)`);
+    ok(p.macro && p.macro.x < m0.x - 15 && e.laminilla.mm[0] > l0[0] + 0.05, `perilla a la derecha: la laminilla va a la derecha en la mesa (${(e.laminilla.mm[0] - l0[0]).toFixed(2)} mm) y la imagen a la izquierda (${p.macro ? Math.round(p.macro.x - m0.x) : "?"} px)`);
+    ok(await hasta("__sub.estado().acerca > 0.9", 4000, "la mesa de cerca"), "al girar el carro la mesa se acerca a la laminilla");
+    await foto("04-carro-de-cerca");
+    await alcanzar(); p = await pts(); e = await est(); m0 = p.macro; l0 = e.laminilla.mm;
+    await girar("carroY", 0, -30, p);
+    p = await pts(); e = await est();
+    ok(p.macro && p.macro.y > m0.y + 15 && e.laminilla.mm[1] > l0[1] + 0.05, `perilla hacia arriba: la laminilla se aleja en la mesa (${(e.laminilla.mm[1] - l0[1]).toFixed(2)} mm) y la imagen baja (${p.macro ? Math.round(p.macro.y - m0.y) : "?"} px)`);
     await A.evalua(`(() => { const m = document.getElementById("escena"), y0 = m.getBoundingClientRect().top; window.__salto = 0; window.__vigia = setInterval(() => { window.__salto = Math.max(window.__salto, Math.abs(m.getBoundingClientRect().top - y0)); }, 40); return true; })()`);
     ok(await seguirHasta("__sub.estado().seguido", 40000, "seguirlo 8 s"), "con las dos perillas del carro se le sigue 8 segundos sin perderlo");
-    await foto("02-seguido");
+    await foto("05-seguido");
     // tocar sus partes (se mueve: el punto se pide y se toca enseguida)
     for (const parte of ["vacuola", "macro", "surco"]) { await alcanzar(); p = await pts(); if (p[parte]) { await A.toque(p[parte].x, p[parte].y); await A.w(120); } }
     e = await est();
     ok(e.tocadas.includes("Vacuola contráctil") && e.tocadas.includes("Macronúcleo"), `tocar la vacuola contráctil y el macronúcleo dice su nombre (${e.tocadas.join(", ")})`);
-    await foto("03-partes");
+    await foto("06-partes");
     p = await pts();
     await A.puntero("abajo", p.perilla.x, p.perilla.y); await mover(p.perilla, { x: p.perilla.x, y: p.perilla.y - 90 }); await A.puntero("arriba", p.perilla.x, p.perilla.y - 90);
     e = await est(); ok(e.foco < 0.25, `el micrométrico sube al plano de arriba y la imagen se desenfoca (foco ${e.foco.toFixed(2)})`);
-    await A.w(150); await foto("04-fuera-de-foco");
+    await A.w(150); await foto("07-fuera-de-foco");
     await A.puntero("abajo", p.perilla.x, p.perilla.y); await mover(p.perilla, { x: p.perilla.x, y: p.perilla.y + 90 }); await A.puntero("arriba", p.perilla.x, p.perilla.y + 90);
     e = await est(); ok(Math.abs(e.foco - 0.5) < 0.08, `y regresa al foco (foco ${e.foco.toFixed(2)})`);
     ok(await seguirHasta("__sub.estado().medida.charco != null", 60000, "dos latidos en agua de charco"), "sin perderlo dos latidos, se cuentan los de la vacuola contráctil en agua de charco");
@@ -137,24 +163,22 @@ for (const [ancho, alto] of ANCHOS) {
     await hasta("!__sub.estado().visto", 4000, "perderlo");
     e = await est();
     ok(!e.visto && e.lpm == null && /No hay ningún paramecio/.test(await A.evalua(`document.getElementById("pista").textContent`)), "si se sale del campo no regresa solo: la lectura se borra y hay que buscarlo");
-    await foto("05-perdido");
+    await foto("08-perdido");
     ok(await seguirHasta("__sub.estado().visto && __sub.estado().tVisto > 2", 40000, "encontrarlo"), "con el carro se le vuelve a encontrar");
     // alimento: levadura teñida por la orilla y papel del otro lado
-    const comio = await practicar("levadura", "__sub.estado().comidas >= 3", 200000, {
-      gotas: async () => { const s = await est(); ok(s.acerca === 1 && s.gotero.apretando, "con el gotero sobre la platina la vista se acerca sola y el dedo quieto aprieta el bulbo"); await foto("06-gotas-de-cerca"); },
-      papel: async () => { await foto("07-papel-de-cerca"); },
-    });
+    const comio = await practicar("levadura", "__sub.estado().comidas >= 3", 200000, { gotas: async () => { await foto("09-levadura-gotas-de-cerca"); } });
     ok(comio, "con levadura teñida forma vacuolas de alimento");
-    await alcanzar(); await A.w(200); await foto("08-comiendo");
+    await alcanzar(); await A.w(200); await foto("10-comiendo");
     const rapido = await practicar("destilada", "__sub.estado().medida.diluida != null", 300000, {}, "__sub.estado().cFuera < 0.08");
     e = await est();
     ok(rapido && e.medida.diluida > charco, `en agua más diluida la vacuola late más seguido (${e.medida.diluida} contra ${charco} por minuto)`);
-    await alcanzar(); await A.w(200); await foto("09-destilada");
+    await alcanzar(); await A.w(200); await foto("11-destilada");
     const lento = await practicar("sal", "__sub.estado().medida.sal != null", 400000, {}, "__sub.estado().cFuera > 0.32");
     e = await est();
     ok(lento && e.medida.sal < charco, `en agua con sal late más despacio (${e.medida.sal} contra ${charco} por minuto)`);
     ok(e.usados >= 1, `los papeles empapados quedaron con los usados (${e.usados})`);
-    await alcanzar(); await A.w(200); await foto("10-sal");
+    await alcanzar(); await A.w(200); e = await est(); ok(e.frenados, "la metilcelulosa sigue frenándolo después de correr las otras aguas");
+    await foto("12-sal");
     const salto = Number(await A.evalua("clearInterval(window.__vigia), window.__salto"));
     ok(salto < 1, `la mesa no se movió bajo el dedo en toda la práctica (${salto.toFixed(1)} px)`);
     const boton = async (sel) => { const r = JSON.parse(await A.evalua(`JSON.stringify(document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect())`)); await A.toque(r.x + r.width / 2, r.y + r.height / 2); await A.w(200); };
@@ -163,19 +187,19 @@ for (const [ancho, alto] of ANCHOS) {
     const enCuaderno = await A.evalua(`document.querySelector("#paginas .pagina p").textContent`);
     ok(pag && pag.pieza === "sub-paramecio" && pag.comidas >= 3 && pag.partes.includes("Macronúcleo") && /^data:image\/jpeg/.test(pag.dibujo), "la página del cuaderno guarda el dibujo, las partes y lo que comió");
     ok(pag && enCuaderno.includes(`en agua de charco ${e.medida.charco}`) && enCuaderno.includes(`en agua con sal ${e.medida.sal}`), "los mismos latidos en la pantalla y en el cuaderno");
-    await foto("11-cuaderno");
+    await foto("13-cuaderno");
     await boton("#b-cerrar");
     for (const nivel of ["ligera", "deluxe"]) {
       await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "${nivel}"; s.dispatchEvent(new Event("change")); })()`);
-      await hasta("__sub.listo()", 8000, "el nivel " + nivel);
+      await hasta("__sub.completo()", 8000, "el nivel " + nivel);
       await seguirHasta("__sub.estado().visto && Math.hypot(__sub.estado().falta.x, __sub.estado().falta.y) < 14", 20000, "alcanzarlo en " + nivel);
       await A.w(300);
       p = await pts(); const antes = (await est()).tocadas.length; if (p.surco) await A.toque(p.surco.x, p.surco.y);
       e = await est(); ok(e.calidad === nivel && e.medida.sal != null && e.tocadas.length >= antes, `en ${nivel} sigue el mismo estado y se toca igual`);
-      await foto(`12-${nivel}`);
+      await foto(`14-${nivel}`);
     }
     await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "ligera"; s.dispatchEvent(new Event("change")); })()`);
-    await hasta("__sub.listo()", 8000, "ligera");
+    await hasta("__sub.completo()", 8000, "ligera");
     await A.evalua("__sub.peorCaso(true)");
     await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 });
     const fps = await A.evalua(`new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / ((performance.now() - t0) / 1000)); }; requestAnimationFrame(f); })`);
@@ -185,12 +209,12 @@ for (const [ancho, alto] of ANCHOS) {
     const fuera = await A.evalua(`(async () => { const d = document.getElementById("alternativos"); d.open = true; await new Promise(r => setTimeout(r, 300));
       const W = document.documentElement.clientWidth; const f = [...d.querySelectorAll("button")].filter(b => { const r = b.getBoundingClientRect(); return r.left < -1 || r.right > W + 1; }).length; return f; })()`);
     ok(fuera === 0, "el panel de controles alternativos cabe a lo ancho");
-    await foto("13-alternativos");
+    await foto("15-alternativos");
     const errs = await A.evalua("JSON.stringify(window.__avisosError || [])");
     ok(errs === "[]", `sin avisos de error (${errs})`);
     if (A.consola.length) console.log("  consola:", A.consola.slice(0, 5).join(" | "));
     e = await est();
-    resumen.push({ ancho, fps: Math.round(fps), carga_ms: carga, medida: e.medida, semilla: e.semilla, piel: e.piel });
+    resumen.push({ ancho, fps: Math.round(fps), carga_ms: carga, rapidez: { libre: Math.round(libre), frenado: Math.round(lenta) }, medida: e.medida, semilla: e.semilla, piel: e.piel });
   } catch (err) { ok(false, "la prueba tronó: " + err.message); await foto("error").catch(() => {}); }
   finally { A.cerrar(); await A.w(600); }
 }

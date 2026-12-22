@@ -125,12 +125,12 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 
   | Dato | Valor | Fuente |
   |---|---|---|
-  | La pared es rígida, protege, sostiene y da forma; es de celulosa | — | [B] §4.3: «a rigid covering that protects the cell, provides structural support, and gives shape to the cell»; «the major organic molecule in the plant … cell wall is cellulose» |
-  | Pared, cloroplastos y vacuola central son de la célula vegetal | — | [B] §4.3: «Plant cells have a cell wall, chloroplasts and other specialized plastids, and a large central vacuole» |
-  | La vacuola central regula el agua y empuja la pared | — | [B] §4.3: «plays a key role in regulating the cell's concentration of water»; fig. 4.8b: «maintains pressure against the cell wall» |
-  | Ósmosis: el agua cruza la membrana hacia donde hay más solutos | — | [B] §5.2: «water will move from the membrane's side with lower osmolarity (and more water) to the side with higher osmolarity» |
-  | En agua salada la membrana se despega y la pared no se encoge | — | [B] §5.2: «the cell does not shrink because the cell wall is not flexible»; «the cell membrane detaches from the wall… We call this plasmolysis» |
-  | En agua sola, presión de turgencia; la pared evita que reviente | — | [B] §5.2: «This water inflow produces turgor pressure»; «The plasma membrane can only expand to the cell wall's limit» |
+  | La célula vegetal tiene por fuera una pared dura, hecha sobre todo de celulosa, que la cubre y le da su forma | — | [B] §4.3 (dato; redacción propia) |
+  | Lo que distingue a la célula vegetal: pared, cloroplastos (y otros plástidos) y una vacuola central grande | — | [B] §4.3 (dato; redacción propia) |
+  | La vacuola central guarda el agua de la célula y, llena, aprieta el contenido contra la pared | — | [B] §4.3 y su fig. 4.8 (dato; redacción propia) |
+  | Ósmosis: el agua pasa por la membrana del lado con menos solutos al lado con más | — | [B] §5.2 (dato; redacción propia) |
+  | En agua salada sale agua: la membrana se separa de la pared (plasmólisis) y la pared, que no cede, conserva la forma | — | [B] §5.2 (dato; redacción propia) |
+  | En agua sola entra agua y la célula se pone firme (turgencia); la pared pone el tope y por eso no revienta | — | [B] §5.2 (dato; redacción propia) |
   | La cebolla (bulbo) no tiene cloroplastos | — | **verificar**. El sub-simulador no los dibuja y lo dice como pregunta: «¿dónde están los cloroplastos?» → «búscalos en la laminilla de hoja» |
   | Tamaño de la célula: 140–380 × 44–84 µm; núcleo de radio 8–11.5 µm | — | el dibujo de `celulas.js` (`crearCebolla`), que sale de `docs/microscopio-tutorial.md` y de las fotos de `fotos/creditos.json` (µm por píxel estimados: **verificar**) |
   | Rapidez de la plasmólisis (minutos) y concentración de la sal que la causa | — | **verificar**. El prototipo usa una escala de tiempo de prueba (k) marcada así |
@@ -158,10 +158,10 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 
   | Dato | Valor | Fuente |
   |---|---|---|
-  | Procariontes: 0.1 a 5.0 µm; eucariontes: 10 a 100 µm | — | [B] §4.2: «At 0.1 to 5.0 μm in diameter, prokaryotic cells are significantly smaller than eukaryotic cells», «which have diameters ranging from 10 to 100 μm» |
-  | Sin núcleo; ADN en el nucleoide | — | [B] §4.2: «lacks a nucleus, or any other membrane-bound organelle»; «Prokaryotic DNA is in the cell's central part: the nucleoid» |
+  | Procariontes: 0.1 a 5.0 µm; eucariontes: 10 a 100 µm | — | [B] §4.2 (dato) |
+  | La bacteria no tiene núcleo ni organelos con membrana; su ADN está en una zona del centro, el nucleoide | — | [B] §4.2 (dato; redacción propia) |
   | Todos tienen nucleoide, ribosomas, membrana y pared; lo demás solo algunos | — | [B] fig. 4.5 |
-  | Para qué sirve la pared | — | [B] §4.2: «acts as an extra layer of protection, helps the cell maintain its shape, and prevents dehydration» |
+  | La pared de la bacteria: una capa más que la cuida, le mantiene la forma y evita que se seque | — | [B] §4.2 (dato; redacción propia) |
   | *Lactobacillus bulgaricus* 0.6 × 2–7 µm; *Streptococcus thermophilus* 0.8 µm | — | `celulas2.js` (encabezado) y `docs/microscopio-tutorial.md`, sin fuente abierta citada: **verificar** |
   | Si el lactobacilo del yogur tiene flagelo o cápsula | — | **verificar**. Mientras, no se dibujan (fig. 4.5 dice que no todas las bacterias los tienen) |
 
@@ -171,24 +171,40 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 > `paramecio.js`, pintor `ocular.js`, manos `practica.js`, página `index.html`). Usa de la célula la piel de renders
 > (`sub-celula-vegetal/c/piel.js`), la interfaz (`comun/interfaz.css`) y el agua bajo el cubreobjetos
 > (`comun/osmosis.js`).
-> - **La mesa:** el mismo microscopio deluxe de C, con la laminilla rotulada «charco». Tres frascos con gotero
->   (levadura, agua con sal, agua destilada), la tira de papel filtro y, a la izquierda, el **frasco del charco**
->   (agua verdosa con hojas, etiqueta «AGUA DE CHARCO»): de ahí salió la gota («nada aparece de la nada»). Sale del
->   mismo `modelos.py` con el argumento `paramecio`; 19 capas por nivel.
+> - **La mesa:** el mismo microscopio deluxe de C, con la laminilla rotulada «charco». Cuatro frascos con gotero
+>   (metilcelulosa, levadura, agua con sal, agua destilada), la tira de papel filtro y, a la izquierda, el **frasco
+>   del charco** (agua verdosa con hojas, etiqueta «AGUA DE CHARCO»): de ahí salió la gota («nada aparece de la
+>   nada»). Sale del mismo `modelos.py` con el argumento `paramecio`.
+> - **Frenarlo (21 dic, segunda vuelta):** en agua sola el paramecio nada a su **rapidez real, unos 949 µm/s**
+>   ([N18]): cruza el campo de 40× en medio segundo y no se le puede seguir; no hay cámara lenta. La práctica empieza
+>   por frenarlo: gotas de **metilcelulosa** por la orilla y papel del otro lado, el mismo gesto de siempre. Donde
+>   ya llegó, nada a 42 µm/s: ese número es escala de prueba (**verificar**) y no se le dice al alumno; la pantalla
+>   solo dice «frenado con metilcelulosa». Simplificación (**verificar**): la metilcelulosa que ya llegó se queda
+>   aunque después corra otra agua.
 > - **Seguirlo:** dos perillas «Carro» a la izquierda del ocular, como las de la platina mecánica: la de arriba se
 >   arrastra en vertical y la de abajo en horizontal; la imagen va al revés. Son 4 µm por píxel. Si se sale del campo
->   hay que buscarlo. **La mesa no dibuja el movimiento del carro** (el render es fijo): pendiente.
+>   hay que buscarlo. **La laminilla también se mueve en la mesa**, a escala (el recorrido completo son 3.6 mm de
+>   lado a lado: unos 11 px de cel con la mesa de cerca), y mientras se giran las perillas la mesa se acerca sola a
+>   la laminilla. La laminilla va en su propia capa (`render.py`, «laminilla»), recortada para que el objetivo y la
+>   pinza la sigan tapando. Lo que no se mueve: la pinza y la barra del carro del dibujo (**pendiente**; son un solo
+>   nodo del deluxe).
 > - **Medir:** «Latidos/min» solo cuenta los de la vacuola del paramecio que está en el campo, con dos latidos
->   seguidos sin perderlo y en la misma agua, y después de haberlo seguido 8 s.
+>   seguidos sin perderlo y en la misma agua, y después de haberlo seguido 8 s. Lleva el rótulo **«simulado»** en la
+>   pantalla, en la pista y en el cuaderno: no hay fuente abierta con los latidos por minuto según la sal; solo el
+>   sentido del cambio tiene fuente ([CV]).
+> - **Carga en dos tiempos** (`c/piel.js`, también para la célula): primero las capas que se ven al abrir (mesa,
+>   laminilla, papel, gotero en su frasco); las de las piezas en la mano y el acercamiento se piden en cuanto esas
+>   llegan. `index.html` precarga los módulos y `escena.json`.
 > - **Ocular:** cuerpo gris translúcido y granuloso con orilla clara, fleco de cilios, surco oral en canal con embudo,
 >   macronúcleo y micronúcleo, dos vacuolas contráctiles con canales, vacuolas de alimento que dan la vuelta. Cinco
 >   paramecios por gota; la semilla cambia en cada sesión (`?semilla=N` la fija). Foto y pintura:
->   `docs/fidelidad/paramecio/ocular-lado-a-lado.webp`. Los cilios se ven poco a campo completo: pendiente de afinar.
+>   `docs/fidelidad/paramecio/ocular-lado-a-lado.webp`. Los cilios van un poco más gruesos y oscuros desde la
+>   segunda vuelta (1.35 px de pantalla; antes 1.05), sin cambiar su largo.
 > - **Medido y hoja para el coordinador:** en `docs/carriles/B.md` («21 dic · paramecio») y
 >   `docs/fidelidad/paramecio/hoja-cuadros-clave.webp`.
 > - **No probado en un celular de verdad.** Faltan Guíame, sonidos, la entrada desde el microscopio (pedido a C) y
->   `kit/cuaderno.js` (pedido a A). Los gestos de la mesa están copiados de los de la célula: hay que sacarlos a un
->   módulo común antes del tercer sub-simulador.
+>   `kit/cuaderno.js` (pedido a A). Los gestos de la mesa están copiados de los de la célula: anotado para Maitl en
+>   `docs/carriles/B.md`, «Pedidos»; no se unifican todavía (decisión del coordinador).
 
 **Lista de partes** (fuentes abiertas el 21 dic; claves al final; fotos en `sub-paramecio/fotos/creditos.json`):
 
@@ -203,6 +219,7 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 | Núcleos | macronúcleo grande al centro y un micronúcleo pegado | uno y uno: [PC]; forma del macronúcleo: diagrama, **verificar** |
 | Película | la orilla clara del cuerpo | **verificar** (no se abrió fuente para el nombre) |
 | Nado | avanza girando; si topa, retrocede y cambia de rumbo | [P] (reacción de evitación) |
+| Rapidez | 949 µm/s en agua sola; 42 µm/s con metilcelulosa | en agua: [N18], 948.9 ± 30.0 µm/s (*P. caudatum*, agua libre); frenado: **verificar** |
 
 **Pregunta:** si al paramecio le entra agua todo el tiempo, ¿por qué no revienta?
 
@@ -216,6 +233,8 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
   - macronúcleo y micronúcleo;
   - dos **vacuolas contráctiles en estrella**, que se llenan y se vacían.
 - **Qué se toca:**
+  0. **Frenarlo:** gotas de metilcelulosa por la orilla y papel del otro lado. Sin eso nada a su rapidez real y
+     cruza el campo en medio segundo.
   1. **Alimento:** el pulgar aprieta el gotero con levadura teñida en la orilla. El paramecio barre con el surco
      oral y aparecen vacuolas de alimento coloreadas que circulan. Lo de la levadura teñida: **verificar**.
   2. **Agua:** el mismo gesto del gotero y el papel filtro de la célula vegetal, con agua de charco más diluida o
@@ -235,15 +254,20 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
   |---|---|---|
   | Ciliados de 10 a 3000 µm, cubiertos de cilios; un paramecio de la figura mide ~50 × 150 µm | — | [B] §23.3 y fig. 23.24 |
   | *Paramecium caudatum* 170–330 µm, casi siempre 200–300 | 240 | [PC] |
-  | Surco oral que atrapa bacterias; vacuola de alimento con enzimas | — | [B] §23.3: «a plate-like primitive mouth, called an oral groove»; «enters a food vacuole, where it combines with digestive enzymes» |
-  | Vacuolas contráctiles: se llenan del agua que entra por ósmosis y la exprimen fuera | — | [B] §23.3: «osmoregulatory vesicles that fill with water as it enters the cell by osmosis and then contract to squeeze water from the cell» |
-  | Macronúcleo y micronúcleo | — | [B] §23.3: «Paramecium has two nuclei, a macronucleus and a micronucleus» |
+  | Come por el surco oral, su «boca»; lo que entra queda en una vacuola de alimento, donde lo digieren enzimas | — | [B] §23.3 (dato; redacción propia); [P] |
+  | Vacuolas contráctiles: juntan el agua que entra por ósmosis y se contraen para echarla fuera | — | [B] §23.3 (dato; redacción propia); [CV] |
+  | Dos núcleos: un macronúcleo y un micronúcleo | — | [B] §23.3 (dato); [PC] |
   | Poro anal | — | [B] §23.3 |
   | En agua con más solutos el ciclo de la vacuola se alarga | — | [CV]: «In hyperosmotic environments, less water will be expelled and the contraction cycle will be longer» |
-  | Ritmo de la vacuola en segundos (8 s en agua de charco, ~5 s en destilada, ~20 s con sal) | escala de prueba | **verificar** (no se encontró fuente abierta con números) |
-  | Nada a unos 500 µm/s; la metilcelulosa lo frena para poder mirarlo | simulado: 42 µm/s | [PL], [MC]. La rapidez ya frenado: **verificar**. La mesa no muestra la metilcelulosa: pendiente |
+  | Ritmo de la vacuola en segundos (8 s en agua de charco, ~5 s en destilada, ~20 s con sal) | escala de prueba; en pantalla va con el rótulo «simulado» | **verificar**: buscado otra vez el 21 dic y no hay fuente abierta con números ([CV] solo dice que el ciclo dura «several seconds»; los artículos con tablas no abrieron) |
+  | Rapidez en agua sola | 949 µm/s (la real, sin cámara lenta) | [N18]: «The traveling speed in bulk water was 948.9 ± 30.0 μms−1 (mean ± SEM, n = 73)», *P. caudatum*. El mismo artículo mide 81.9 µm/s cuando se desliza pegado al vidrio. [S21] mide 1.86 mm/s en *P. aurelia* |
+  | La metilcelulosa lo frena | sí; se dice en pantalla sin número | [MC] (se usa para frenar protozoarios); [S21]: en *P. aurelia* la rapidez baja al subir la viscosidad (ajuste s ≈ 1.95·v^−0.73, s en mm/s y v en cP, de 1 a 40 cP; metilcelulosa de 0.01 a 0.5 %) |
+  | Rapidez ya frenado | 42 µm/s, escala de prueba | **verificar**: [S21] es otra especie y llega a 0.5 %; la del salón es más espesa (un instructivo comercial dice 3 %, visto solo en un resultado de búsqueda, sin abrir). No se presenta al alumno |
+  | Que la metilcelulosa se queda donde llegó aunque corra otra agua | simplificación del modelo | **verificar** |
   | Come bacterias, algas y levadura | — | [P] |
-  | Levadura teñida (rojo Congo) y su cambio de color en la vacuola | no se pinta el cambio | **verificar** |
+  | La vacuola de alimento se vuelve ácida: de pH 7 a 3 en unos cinco minutos | no se pinta | [P]: «Within five minutes of a vacuole's formation, the pH of its contents drops from 7 to 3» |
+  | El rojo Congo es azul abajo de pH 3.0 y rojo arriba de 5.2 | no se pinta | [RC] |
+  | Levadura teñida con rojo Congo como práctica de salón, y que la vacuola pase de rojo a azul | la levadura va roja para verse; **el cambio de color no se pinta ni se dice** | **verificar**: no hay fuente abierta que lo muestre junto (solo una foto con derechos reservados, que además dice que no siempre cambia) |
   | Cada cuánto come y cuánto dura una vacuola de alimento | escala de prueba | **verificar** |
 
 ## Unidad «Separar mezclas» (Química 3.°)
@@ -402,8 +426,8 @@ las cinco reglas.
   | Dato | Valor | Fuente |
   |---|---|---|
   | g en la Tierra | 9.80 m/s² | [O1] §5.4 |
-  | g en la Luna | 1.62 m/s² | [O1] §5.4: «On the Moon, for example, acceleration due to gravity is only 1.62m/s2». La misma sección más abajo usa 1.67 en un ejemplo; aquí va 1.62 |
-  | La masa es la misma en la Tierra y en la Luna; el peso es w = mg | — | [O1] §5.4: «The mass of an object is the same on Earth, in orbit, or on the surface of the Moon»; «weight is the gravitational force acting on an object» |
+  | g en la Luna | 1.62 m/s² | [O1] §5.4 (dato). La misma sección usa 1.67 en un ejemplo; aquí va 1.62 |
+  | La masa de un objeto no cambia de la Tierra a la Luna; el peso es la fuerza de gravedad sobre él, w = mg | — | [O1] §5.4 (dato; redacción propia) |
   | El resorte marca el peso | — | [O1] §13.2 (la báscula de resorte da el peso aparente) |
   | La balanza de platillos compara masas y no cambia con g | — | razonamiento con w = mg ([O1] §5.4); [O1] no lo dice con esas palabras |
   | Que el fiel oscila más lento con g menor | — | se deduce del modelo (el par restaurador es proporcional a g); **verificar** en la balanza de C |
@@ -422,26 +446,41 @@ las cinco reglas.
 
 ## Claves de las fuentes (abiertas el 20 dic 2026)
 
-- **[B]** OpenStax, *Biology 2e* (CC BY 4.0):
+- **OpenStax se usa solo como fuente de datos** (decisión del coordinador, 21 dic 2026). Las tres páginas de abajo
+  muestran hoy la licencia **CC BY-NC-SA 4.0** («Creative Commons Attribution-NonCommercial-ShareAlike 4.0»; consulta
+  del 21 dic 2026) y una cláusula que prohíbe usar el libro para entrenar modelos de lenguaje o meterlo en productos
+  de IA generativa sin permiso escrito. Hasta ese día este archivo decía CC BY 4.0: estaba mal.
+  - De OpenStax no se copia ni se traduce texto, figura ni tabla: solo se toma el dato (un número, un nombre, qué
+    tiene cada célula) y se escribe con palabras propias. Este archivo traía 16 citas textuales en inglés en sus
+    tablas: se quitaron el 21 dic y los renglones se volvieron a redactar.
+  - Revisado el 21 dic en lo que es de B: `plantilla/interactivos/sub-celula-vegetal/`, `sub-paramecio/`,
+    `plantilla/modelos/sub-celula/` y `plantilla/biblioteca/` no traen texto, figura ni tabla de OpenStax (los
+    dibujos son código propio; las fotos de referencia son de Wikimedia Commons, con sus créditos).
+  - Fuera de lo de B hay citas textuales de OpenStax en archivos de otros carriles (por ejemplo los campos «cita» de
+    `plantilla/datos-instrumentos/circuito.json` y `espectroscopio.json`): está pedido en `docs/carriles/B.md`.
+- **[B]** OpenStax, *Biology 2e* (CC BY-NC-SA 4.0, consultada el 21 dic 2026; autores: Clark, Douglas y Choi):
   - §4.2 `openstax.org/books/biology-2e/pages/4-2-prokaryotic-cells`;
   - §4.3 `…/4-3-eukaryotic-cells`;
   - §5.2 `…/5-2-passive-transport`;
   - §23.3 `…/23-3-groups-of-protists`.
-  - **Ojo con la licencia (21 dic):** la página de *Biology 2e* que sirvió ese día dice **CC BY-NC-SA 4.0** y trae
-    una cláusula contra usarla para entrenar modelos; aquí está citada como CC BY 4.0. Hay que revisarlo antes de
-    vender: si es NC, las citas textuales de [B] se cambian por otra fuente. Decide Gato.
 - Wikipedia (CC BY-SA 4.0), abiertas el 21 dic para el paramecio:
   - **[P]** `en.wikipedia.org/wiki/Paramecium`;
   - **[PC]** `en.wikipedia.org/wiki/Paramecium_caudatum`;
   - **[CV]** `en.wikipedia.org/wiki/Contractile_vacuole`;
   - **[PL]** `en.wikipedia.org/wiki/Protist_locomotion`;
   - **[MC]** `en.wikipedia.org/wiki/Methyl_cellulose`;
-  - **[PE]** `es.wikipedia.org/wiki/Paramecium`.
-- **[Q]** OpenStax, *Chemistry 2e* (CC BY 4.0):
+  - **[PE]** `es.wikipedia.org/wiki/Paramecium`;
+  - **[RC]** `en.wikipedia.org/wiki/Congo_red`.
+- Artículos de acceso abierto (CC BY 4.0), abiertos el 21 dic:
+  - **[N18]** Nishigami y otros, 2018, *Communicative & Integrative Biology* 11(4), e1506666:
+    `pmc.ncbi.nlm.nih.gov/articles/PMC6284593`;
+  - **[S21]** Shunmugam, Subramanian y Fernandez, 2021, *Scientific Reports* 11, 11821:
+    `www.nature.com/articles/s41598-021-91134-1`.
+- **[Q]** OpenStax, *Chemistry 2e* (CC BY-NC-SA 4.0, consultada el 21 dic 2026; autores: Flowers, Theopold, Langley y Robinson):
   - §10.6 `openstax.org/books/chemistry-2e/pages/10-6-lattice-structures-in-crystalline-solids`;
   - §11.2 `…/11-2-electrolytes`;
   - §11.3 `…/11-3-solubility`.
-- **[O1]** OpenStax, *University Physics Volume 1* (CC BY 4.0):
+- **[O1]** OpenStax, *University Physics Volume 1* (CC BY-NC-SA 4.0, consultada el 21 dic 2026; autores: Moebs, Ling y Sanny):
   - §5.4 `openstax.org/books/university-physics-volume-1/pages/5-4-mass-and-weight`;
   - §13.2 `…/13-2-gravitation-near-earths-surface`.
 - **[P]**, **[F]**, **[A]**: como en `docs/motor.md` (no se volvieron a abrir hoy).

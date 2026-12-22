@@ -416,11 +416,12 @@ export async function iniciar(piel, { version }) {
     charco: Math.min(1, Math.sqrt(porta.charco / 28)), cCharco: porta.cCharco,
     caidas, manchas, usados, frente: frente(porta),
   });
-  let antes = performance.now(), listoEn = 0;
+  let antes = performance.now(), listoEn = 0, completoEn = 0;
   const cuadro = proteger((ahora) => {
     const dt = Math.min(0.05, Math.max(0, (ahora - antes) / 1000)); antes = ahora;
     paso(dt); pintarOcular(); piel.pintar(estadoEscena()); textos();
     if (!listoEn && entrada >= 1 && piel.lista()) listoEn = performance.now();
+    if (!completoEn && listoEn && (piel.completa ? piel.completa() : true)) completoEn = performance.now();   // ya llegaron todas las capas
     requestAnimationFrame(cuadro);
   }, "cuadro");
   new ResizeObserver(proteger(() => { medirOcular(); piel.medir(); }, "medir")).observe(document.body);
@@ -431,11 +432,12 @@ export async function iniciar(piel, { version }) {
   // gancho de las pruebas (pruebas/probar-look-dev.mjs): estado y dónde poner el dedo, en px de la página
   /** @type {any} */ (window).__sub = {
     listo: () => listo && entrada >= 1 && piel.lista(),
+    completo: () => listo && entrada >= 1 && (piel.completa ? piel.completa() : piel.lista()),
     peorCaso: (si) => { peorCaso = !!si; },
     estado: () => ({ V: central.fis.V, pct: porciento(central.fis.V), pctMin: porciento(central.fis.minV), despegada: central.fis.despegada, recuperada: central.fis.recuperada,
       minV: central.fis.minV, gotas: porta.gotas, charco: porta.charco, papel: { ...porta.papel, enPila: papel.enPila }, frente: frente(porta), cFuera: concentracionEn(porta, MIRA_MM),
       foco, calidad, acerca, cerca: quiereCerca, tocadas: [...tocadas], usados, gotero: { tipo: gotero.tipo, cargadas: gotero.gotas, enFrasco: gotero.enFrasco, apretando: gotero.apretando },
-      mm: { gotero: [gotero.x, gotero.y, gotero.z], papel: [papel.x, papel.y, papel.z] }, listoEn, piel: piel.estado?.() }),
+      mm: { gotero: [gotero.x, gotero.y, gotero.z], papel: [papel.x, papel.y, papel.z] }, listoEn, completoEn, piel: piel.estado?.() }),
     puntos: () => {
       const r = perilla.getBoundingClientRect(), e = escena.getBoundingClientRect();
       const nuc = puntoDe(central, "nucleo"), vac = puntoDe(central, "vacuola");

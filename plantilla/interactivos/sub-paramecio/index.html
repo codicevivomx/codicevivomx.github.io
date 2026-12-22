@@ -6,6 +6,15 @@
 <meta name="robots" content="noindex">
 <title>Paramecio del charco · sub-simulador</title>
 <link rel="stylesheet" href="../sub-celula-vegetal/comun/interfaz.css">
+<!-- red lenta: el navegador pide de una vez los módulos y los datos de la escena, sin esperar a leer cada import -->
+<link rel="modulepreload" href="./practica.js">
+<link rel="modulepreload" href="./paramecio.js">
+<link rel="modulepreload" href="./ocular.js">
+<link rel="modulepreload" href="../sub-celula-vegetal/c/piel.js">
+<link rel="modulepreload" href="../sub-celula-vegetal/comun/osmosis.js">
+<link rel="modulepreload" href="../kit/aviso-error.js">
+<link rel="modulepreload" href="../kit/lienzo-seguro.js">
+<link rel="preload" href="./escena.json" as="fetch" crossorigin>
 <script src="../kit/arranque.js"></script>
 <script type="module">
 import { iniciar } from "./practica.js";

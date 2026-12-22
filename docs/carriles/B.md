@@ -22,8 +22,24 @@ Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
   - **A C:** el paramecio usa el mismo `microscopio-deluxe.blend` (fuera del repo) y la misma advertencia de nombres
     `micro_*`. Si el deluxe llega a mover el carro en el render, la mesa del paramecio lo necesita (hoy las perillas
     «Carro» mueven solo el ocular).
-  - **A Gato:** la licencia de OpenStax *Biology 2e* (la página dice CC BY-NC-SA 4.0 y aquí se cita como CC BY 4.0);
-    detalle en `docs/sub-simuladores.md`, «Claves de las fuentes».
+  - **A Maitl (carril A), gestos repetidos (anotado el 21 dic; no se unifican ahora, decisión del coordinador):** la
+    célula (`sub-celula-vegetal/comun/practica.js`) y el paramecio (`sub-paramecio/practica.js`) traen copiados los
+    mismos gestos de mesa. Son candidatos a un módulo de Maitl:
+    1. **llevar una pieza sobre un plano** con el dedo (gotero a 14 mm, papel a 1.3 mm), con el punto de agarre
+       guardado y la proyección de la piel (`aPlano` / `aPantalla`);
+    2. **dedo quieto = apretar** (0.35 s sin moverse más de 2.5 px; una gota cada 0.6 s);
+    3. **soltar sobre un frasco** lo cambia de frasco (gana el más cercano a menos de 34 px) y el regreso animado;
+    4. **el papel que se pega** a la orilla del cubreobjetos y regresa a la pila si se suelta fuera;
+    5. **la vista que se acerca sola** cuando la pieza entra a la platina (y, en el paramecio, al girar el carro);
+    6. **la rueda** (micrométrico y las dos perillas del carro): arrastre en un eje, flechas del teclado.
+    Lo que cambia entre las dos piezas: cuántos frascos hay y que en el paramecio la laminilla se mueve.
+  - **A A y C, OpenStax (21 dic):** OpenStax queda solo como fuente de datos (coordinador). En lo de B ya no hay
+    citas textuales. Fuera de lo de B sí: `plantilla/datos-instrumentos/circuito.json` y `espectroscopio.json`
+    traen campos «cita» con frases en inglés de OpenStax, y hay más menciones en `datos-instrumentos/`,
+    `modelos/*/datos.json`, `docs/motor.md` y `kit/ollin/` (lista: `git grep -il openstax`). No los toqué (regla
+    11). Las tres páginas que abrí el 21 dic dicen CC BY-NC-SA 4.0, con cláusula contra el uso en modelos de IA.
+  - **A C, `revisar:manifiesto`:** después de mezclar main (`b3f3ac0d`) falla con 9 «MAL» en `micro_papel_seda`
+    (otro pivote u otro padre en alta). Son archivos del microscopio, no de B.
 
 - **Sub-simuladores con técnica C (decisión de Gato del 21 dic; célula final en `docs/sub-simuladores.md` §1).**
   - **A A:** `kit/cuaderno.js` (sigue pendiente; la célula guarda en `localStorage`, `cv-cuaderno`). Lo que se pedía
@@ -1169,3 +1185,21 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 - **Lo que queda flojo:** no se probó en un celular de verdad; `tipos` no se corrió; la mesa no dibuja el movimiento
   del carro ni la metilcelulosa; la rapidez simulada (42 µm/s) es de prueba; los cilios se ven poco a campo completo;
   los gestos de la mesa están duplicados entre las dos piezas; Guíame y sonidos, sin hacer.
+
+### 21 dic, noche · paramecio, segunda vuelta (revisión del coordinador)
+
+- Push autorizado de los 9 commits (`9b41837d`). Main mezclado con merge, sin choques (`b3f3ac0d`). `tipos`,
+  `lint`, `revisar:duenos` y `revisar:niveles` pasan; `revisar:manifiesto` falla en `micro_papel_seda` (de C;
+  arriba, en «Pedidos»).
+- **OpenStax:** las páginas de *Biology 2e*, *Chemistry 2e* y *University Physics 1* muestran hoy CC BY-NC-SA 4.0
+  (consulta del 21 dic). En `docs/sub-simuladores.md` se corrigió la licencia, se quitaron las 16 citas textuales y
+  los renglones se volvieron a escribir. En las piezas de B no había texto, figura ni tabla de ahí.
+- **Fuentes nuevas:** rapidez del paramecio en agua, 948.9 ± 30.0 µm/s ([N18], CC BY 4.0); la metilcelulosa lo
+  frena ([S21], en *P. aurelia*, hasta 0.5 %). Sin fuente y en «verificar»: los latidos por minuto según la sal, la
+  rapidez ya frenado y la práctica de la levadura con rojo Congo (cada mitad tiene fuente; juntas, no).
+- **Hecho en código:** frasco de metilcelulosa y laminilla en su capa (`modelos.py`, `render.py`,
+  `hacer-niveles.mjs`); el paramecio nada a su rapidez real hasta que llega la metilcelulosa; la laminilla se mueve
+  en la mesa con las perillas y la mesa se acerca al girarlas; cilios un poco más visibles; «simulado» junto a los
+  latidos; carga en dos tiempos y precarga de módulos; prueba y capturas con el orden nuevo.
+- **La PC estuvo ocupada** (`pc-ocupada.txt`, desde las 19:32): detuve mi tanda de Blender en fila antes de que
+  arrancara. El resultado de cada pendiente va abajo.

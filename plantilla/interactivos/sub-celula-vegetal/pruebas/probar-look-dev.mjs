@@ -61,7 +61,7 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
   };
   try {
     const t0 = Date.now();
-    await A.abrir(`sub-celula-vegetal/${v}/index.html?calidad=alta`, { ancho, alto, dpr: 3, listo: "!!window.__sub && __sub.listo()" });
+    await A.abrir(`sub-celula-vegetal/${v}/index.html?calidad=alta`, { ancho, alto, dpr: 3, listo: "!!window.__sub && (__sub.completo ? __sub.completo() : __sub.listo())" });
     const carga = Date.now() - t0;
     await foto("01-inicio");
     let p = await pts(), e;
@@ -133,7 +133,7 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
     // tres niveles: misma práctica, otro dibujo
     for (const nivel of ["ligera", "deluxe"]) {
       await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "${nivel}"; s.dispatchEvent(new Event("change")); })()`);
-      await hasta("__sub.listo()", 8000, "el nivel " + nivel);
+      await hasta("(__sub.completo ? __sub.completo() : __sub.listo())", 8000, "el nivel " + nivel);
       await A.w(300);
       p = await pts(); await A.toque(p.nucleo.x, p.nucleo.y);
       e = await est(); ok(e.calidad === nivel && e.recuperada, `en ${nivel} sigue el mismo estado y se toca igual`);
@@ -141,7 +141,7 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
     }
     // peor caso (lección 4): ligera con CPU ×6, repintando todo en cada cuadro, ≥ 30 cuadros por segundo
     await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "ligera"; s.dispatchEvent(new Event("change")); })()`);
-    await hasta("__sub.listo()", 8000, "ligera");
+    await hasta("(__sub.completo ? __sub.completo() : __sub.listo())", 8000, "ligera");
     await A.evalua("__sub.peorCaso(true)");
     await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 });
     const fps = await A.evalua(`new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / ((performance.now() - t0) / 1000)); }; requestAnimationFrame(f); })`);

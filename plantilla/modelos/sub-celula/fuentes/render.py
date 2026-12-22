@@ -306,7 +306,13 @@ def a_px(p_mm):
 
 
 FRENTES = {f"frasco-{t}-frente": "sub_frasco_" + t for t in TIPOS}
-SUELTOS = de("sub_gotero", "sub_papel", "sub_gota", "sub_charco")
+# En el paramecio las perillas del carro mueven la laminilla (modelos.py la marca con cv_movil): sale de «base» y va en
+# su capa. Para que el objetivo, la pinza y lo demás la sigan tapando, la capa es un recorte del cuadro completo: se
+# rinde el recuadro de la laminilla con ella («laminilla-con») y sin ella («laminilla-sin») y hacer-niveles.mjs deja
+# solo los pixeles que cambian (la laminilla donde sí se ve, con su sombra).
+LAM_MOVIL = bool(bpy.data.objects["sub_laminilla"].get("cv_movil"))
+LAMINILLA = [o for o in de("sub_laminilla") if not bajo(o, "sub_charco")] if LAM_MOVIL else []
+SUELTOS = de("sub_gotero", "sub_papel", "sub_gota", "sub_charco") + LAMINILLA
 FIJOS = [o for o in MALLAS if o not in SUELTOS]
 # capa: (objetos, nodo del ancla)
 PIEZAS = {
@@ -364,6 +370,20 @@ for nombre, (objs, nodo_) in PIEZAS.items():
 
 GOT.matrix_basis = GOT_DERECHO
 bpy.context.view_layer.update()
+if LAM_MOVIL:
+    dg = bpy.context.evaluated_depsgraph_get()
+    u0, u1, v0, v1 = caja_de(LAMINILLA)
+    m = 14 / PPA                                         # aire para la tinta y la sombra
+    u0, u1, v0, v1 = u0 - m, u1 + m, v0 - m, v1 + m
+    pw, ph = max(2, round((u1 - u0) * PPA)), max(2, round((v1 - v0) * PPA))
+    w, h = pw / PPA, ph / PPA
+    if quiere("laminilla"):
+        rendir(os.path.join(SALIDA, "laminilla-con.png"), FIJOS + LAMINILLA, u0 + w / 2, v1 - h / 2, w, h, pw, ph, GROSOR * TINTA_CERCA)
+        rendir(os.path.join(SALIDA, "laminilla-sin.png"), FIJOS, u0 + w / 2, v1 - h / 2, w, h, pw, ph, GROSOR * TINTA_CERCA)
+    un, vn = plano_de(bpy.data.objects["sub_laminilla"].matrix_world.translation)
+    escena["capas"]["laminilla"] = {"nodo": "sub_laminilla", "ancla": [round((un - u0) * PPM, 3), round((v1 - vn) * PPM, 3)],
+                                    "w": round(w * PPM, 3), "h": round(h * PPM, 3), "px": [pw, ph]}
+    print(f"capa laminilla: {pw} × {ph} px")
 bulbo = Matrix.Rotation(INCL, 3, EJE_INCL) @ Vector((0, 0, 70))      # dónde queda el bulbo (70 mm sobre la punta) al llevarlo
 escena["gotero_llevado"] = [round(c, 3) for c in bulbo]
 giro = bpy.data.objects["sub_papel"].rotation_euler.z

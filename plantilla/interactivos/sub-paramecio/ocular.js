@@ -82,7 +82,7 @@ function pintarParamecio(ctx, p, nivel, t, px) {
     const cx = nx * Math.cos(bate) - ny * Math.sin(bate) - 0.35, cy = nx * Math.sin(bate) + ny * Math.cos(bate);   // echados hacia atrás
     ctx.moveTo(x, y); ctx.lineTo(x + cx * largo, y + cy * largo);
   }
-  ctx.lineWidth = Math.max(0.9, 1.05 * px); ctx.strokeStyle = "rgba(58,62,56,.72)"; ctx.stroke();
+  ctx.lineWidth = Math.max(1.1, 1.35 * px); ctx.strokeStyle = "rgba(44,48,42,.86)"; ctx.stroke();   // un poco más gruesos que 1 px de pantalla: a campo completo se perdían
   // cuerpo
   const cuerpo = () => { ctx.beginPath(); const m = (i) => [(pts[i][0] + pts[(i + 1) % n][0]) / 2, (pts[i][1] + pts[(i + 1) % n][1]) / 2]; const p0 = m(n - 1); ctx.moveTo(p0[0], p0[1]); for (let i = 0; i < n; i++) { const q = m(i); ctx.quadraticCurveTo(pts[i][0], pts[i][1], q[0], q[1]); } ctx.closePath(); };
   cuerpo();

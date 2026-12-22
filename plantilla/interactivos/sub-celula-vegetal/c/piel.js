@@ -13,18 +13,25 @@ const DPR = { ligera: 1, alta: 2, deluxe: 3 };
 export function crearPiel({ base = AQUI } = {}) {
   const BLANDO = new URLSearchParams(location.search).get("blando") !== "0";
   let E = null, caja = null, lienzo = null, ctx = null, nivel = "alta", W = 1, H = 1, dpr = 1, firma = "", acerca = 0;
-  const img = {}, cargadas = { n: 0, nivel: "" };
+  const img = {}, cargadas = { n: 0, nivel: "", primeras: 0 };
+  let PRIMERAS = [];                                      // lo que se ve al abrir; lo demás (piezas en la mano, de cerca) llega enseguida
   let fondo = null, firmaFondo = "", pintado = 0;
 
+  // Carga en dos tiempos (red lenta): primero lo que se ve al abrir (la mesa, la laminilla, el papel, el gotero en su
+  // frasco); cuando ya está, lo demás (el gotero en la mano, el acercamiento, los otros líquidos). Si alguien toma el
+  // gotero antes de que llegue su capa inclinada, se pinta la derecha mientras tanto.
   function cargar(n) {
-    cargadas.n = 0; cargadas.nivel = n;
-    return Promise.all(CAPAS.map((k) => new Promise((ok) => {
+    cargadas.n = 0; cargadas.primeras = 0; cargadas.nivel = n;
+    const una = (k) => new Promise((ok) => {
       const i = new Image();
       i.decoding = "async";
-      i.onload = () => { if (cargadas.nivel === n) { img[k] = i; cargadas.n++; firma = ""; } ok(null); };
+      i.onload = () => { if (cargadas.nivel === n) { img[k] = i; cargadas.n++; if (PRIMERAS.includes(k)) cargadas.primeras++; firma = ""; firmaFondo = ""; } ok(null); };
       i.onerror = () => { alFallarCarga(`la capa ${k} (${n})`)(); ok(null); };
       i.src = new URL(`capas/${n}/${k}.webp`, base).href;
-    })));
+    });
+    const primero = Promise.all(PRIMERAS.map(una));
+    primero.then(() => { if (cargadas.nivel === n) CAPAS.filter((k) => !PRIMERAS.includes(k)).forEach(una); });
+    return primero;
   }
   // la vista: qué rectángulo del cuadro «mesa» (px del render) se ve; se interpola hacia el de «acción»
   function vista(a = acerca) {
@@ -40,14 +47,18 @@ export function crearPiel({ base = AQUI } = {}) {
       caja = c; nivel = n;
       E = await (await fetch(new URL("escena.json", base))).json();
       CAPAS = Object.keys(E.capas);
+      const f0 = (E.frascos || [])[0];
+      PRIMERAS = ["base", "laminilla", "papel", "gotero", `gotero-liquido-${f0}`, `frasco-${f0}-frente`].filter((k) => CAPAS.includes(k));
+      if (!f0) PRIMERAS = CAPAS.slice();
       piel.nodos = E.nodos;
       piel.datos = { goteroLlevado: E.gotero_llevado, papelDir: E.papel_dir, frascos: E.frascos };
       lienzo = document.createElement("canvas"); caja.append(lienzo);
       ctx = contexto2d(lienzo, BLANDO);
       await cargar(n);
     },
-    lista: () => CAPAS.length > 0 && cargadas.n === CAPAS.length,
-    estado: () => ({ capas: cargadas.n, nivel: cargadas.nivel, lienzo: [lienzo.width, lienzo.height] }),
+    lista: () => PRIMERAS.length > 0 && cargadas.primeras === PRIMERAS.length,     // ya se puede usar
+    completa: () => CAPAS.length > 0 && cargadas.n === CAPAS.length,               // ya llegaron todas las capas
+    estado: () => ({ capas: cargadas.n, de: CAPAS.length, primeras: cargadas.primeras, nivel: cargadas.nivel, lienzo: [lienzo.width, lienzo.height] }),
     nivel(n) { nivel = n; piel.medir(); cargar(n); },
     medir() {
       const r = caja.getBoundingClientRect();
@@ -69,9 +80,9 @@ export function crearPiel({ base = AQUI } = {}) {
     vacio: () => false,
     pintar(S) {
       acerca = S.acerca;
-      const g = S.gotero, p = S.papel;
+      const g = S.gotero, p = S.papel, lam = S.laminilla || [0, 0];   // laminilla: lo que la movió el carro (mm)
       const k = [W, H, dpr, cargadas.n, acerca.toFixed(4), g.x.toFixed(2), g.y.toFixed(2), g.z.toFixed(2), g.apretando, g.lleno, g.enFrasco, g.tipo, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(1),
-        p.mojado.toFixed(3), S.charco.toFixed(3), S.caidas.length ? S.t : 0, S.manchas.length, S.usados].join("|");
+        p.mojado.toFixed(3), S.charco.toFixed(3), lam[0].toFixed(3), lam[1].toFixed(3), S.caidas.length ? S.t : 0, S.manchas.length, S.usados].join("|");
       if (k === firma && !S.peorCaso) return;
       // ligera: la mesa se repinta a lo más 30 veces por segundo (lo caro es pasar el lienzo a la pantalla, no dibujarlo);
       // los gestos y la física siguen a la velocidad de la pantalla
@@ -116,7 +127,8 @@ export function crearPiel({ base = AQUI } = {}) {
         ctx.fillStyle = "rgba(150,196,220,.5)"; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(58,39,22,.55)"; ctx.stroke();
       }
       const N = E.nodos;
-      if (S.charco > 0.02) poner("charco", N.sub_charco[0], N.sub_charco[1], N.sub_charco[2], { escala: 0.45 + 0.75 * S.charco });
+      if (E.capas.laminilla) poner("laminilla", N.sub_laminilla[0] + lam[0], N.sub_laminilla[1] + lam[1], N.sub_laminilla[2]);   // va con el carro
+      if (S.charco > 0.02) poner("charco", N.sub_charco[0] + lam[0], N.sub_charco[1] + lam[1], N.sub_charco[2], { escala: 0.45 + 0.75 * S.charco });
       for (let i = 0; i < Math.min(4, S.usados); i++) {   // los papeles empapados que ya se quitaron
         const u = N.sub_papel_usados;
         poner("papel", u[0] + i * 2, u[1] - i * 5, u[2] + 0.3 + i * 0.3); poner("papel-mojado", u[0] + i * 2, u[1] - i * 5, u[2] + 0.45 + i * 0.3);
@@ -124,7 +136,7 @@ export function crearPiel({ base = AQUI } = {}) {
       poner("papel", p.x, p.y, p.z);
       if (p.mojado > 0.01) poner("papel-mojado", p.x, p.y, p.z + 0.16, { ancho: Math.min(1, p.mojado) });
       for (const c of S.caidas) poner("gota", c.x, c.y, c.z);
-      const ll = g.enFrasco ? "gotero" : "gotero-llevado";   // en su frasco, derecho; en la mano, inclinado
+      const ll = g.enFrasco || !img["gotero-llevado"] ? "gotero" : "gotero-llevado";   // en su frasco, derecho; en la mano, inclinado
       if (g.lleno > 0) poner(`${ll}-liquido-${g.tipo}`, g.x, g.y, g.z, { alto: g.lleno });
       poner(ll + (g.apretando ? "-apretado" : ""), g.x, g.y, g.z);
       if (g.enFrasco) { const f = N["sub_frasco_" + g.enFrasco]; poner(`frasco-${g.enFrasco}-frente`, f[0], f[1], f[2]); }
