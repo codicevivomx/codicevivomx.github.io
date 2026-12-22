@@ -413,10 +413,11 @@ export async function iniciar(piel) {
     return `Con más sal afuera le entra menos agua: la vacuola late más despacio (en este simulador, ${medida.sal} por minuto). Guarda la página en tu cuaderno.`;
   }
   const frenados = () => metilEn(porta, 0) >= PARAM.metilFrena * 0.9;   // la metilcelulosa ya llegó al centro del cubreobjetos
-  // ¿se ve alguno, aunque sea una punta? El cuerpo, como un tramo de su largo con su medio ancho, contra el círculo del campo
+  // ¿se ve alguno, aunque sea una punta? El cuerpo, como un tramo de su largo con su medio ancho, contra el círculo del campo.
+  // Tiene que entrar un poco (4 % del campo): en la mera orilla el campo está oscuro y una punta ahí no se distingue.
   const asoma = () => paramecios.some((p) => {
     const a = p.largo / 2, c = Math.cos(p.ang), s = Math.sin(p.ang), dx = o.x - p.x, dy = o.y - p.y, u = entre(-a, dx * c + dy * s, a);
-    return Math.hypot(dx - u * c, dy - u * s) < CAMPO_40X / 2 + p.largo * PARAM.ancho / PARAM.largo / 2;
+    return Math.hypot(dx - u * c, dy - u * s) < CAMPO_40X * 0.46 + p.largo * PARAM.ancho / PARAM.largo / 2;
   });
   let ultimaPista = "", ultimaLectura = "", ultimoPct = "";
   function textos() {

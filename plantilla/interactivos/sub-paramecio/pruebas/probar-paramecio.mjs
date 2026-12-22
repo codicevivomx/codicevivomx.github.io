@@ -175,7 +175,13 @@ for (const [ancho, alto] of ANCHOS) {
     ok(await seguirHasta("__sub.estado().seguido", 40000, "seguirlo 8 s"), "con las dos perillas del carro se le sigue 8 segundos sin perderlo");
     await foto("05-seguido");
     // tocar sus partes (se mueve: el punto se pide y se toca enseguida)
-    for (const parte of ["vacuola", "macro", "surco"]) { await alcanzar(); p = await pts(); if (p[parte]) { await A.toque(p[parte].x, p[parte].y); await A.w(120); } }
+    // Como se mueve, un toque puede caer junto a la parte: igual que el alumno, se vuelve a tocar (hasta 3 veces).
+    for (const [parte, nombre] of [["vacuola", "Vacuola contráctil"], ["macro", "Macronúcleo"], ["surco", "Surco oral"]]) {
+      for (let i = 0; i < 3; i++) {
+        await alcanzar(); p = await pts(); if (p[parte]) { await A.toque(p[parte].x, p[parte].y); await A.w(120); }
+        if ((await est()).tocadas.includes(nombre)) break;
+      }
+    }
     e = await est();
     ok(e.tocadas.includes("Vacuola contráctil") && e.tocadas.includes("Macronúcleo"), `tocar la vacuola contráctil y el macronúcleo dice su nombre (${e.tocadas.join(", ")})`);
     await foto("06-partes");
