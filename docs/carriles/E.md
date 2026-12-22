@@ -30,7 +30,10 @@ Solo el carril E edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **`probar-amatl.mjs` (22 dic, 03:56):** 136 revisiones, todo bien, a 360, 390, 412 y 16:9. «Deshacer» con el dedo ya pasa.
 - **Todo bien:** `tipos`, `lint`, `revisar:duenos`, `revisar:sonido`, `revisar:ajustes`, `armar:revisar`.
 - **Capturas:** las 24 y el PDF impreso, vistas una por una.
+- **Fallas previas, iguales en `main` (`54804bc`):** `probar-navegacion`, 1 (el pellizco no acerca); `probar-agarre`, 5
+  (raspar el cerillo y llevarlo a la boca, y el alambre: bajarlo, subirlo y que la cámara no se mueva). Son del dueño del kit.
 - **Suites del kit y de las 12 piezas:** corriendo por turnos.
+- `captura-mechero` reescribe 8 imágenes de `docs/pulido/` cada vez que corre: se regresaron, no van en ningún commit.
 - `revisar:manifiesto` da 9 fallas del microscopio que ya estaban en `main`: son de A y no se tocaron.
 
 ## Respuesta a la revisión de D
