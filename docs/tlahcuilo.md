@@ -432,6 +432,19 @@ bajar y arrancar `demo.js`, y `demo.js` baja sin comprimir en el servidor de pru
 | 3 | Partir `demo.js`: lo que el primer dibujo no usa (células, campo del ocular, banco de preguntas, sonido) baja después | Unos 150 KB sin comprimir fuera del arranque | Medio: cambia el orden de carga de la página; hay que correr toda la suite |
 | 4 | three.js más chico: importar solo lo que se usa, o una versión recortada | Es el 70 % del paquete. No se sabe cuánto se puede quitar sin probar | Alto: toca todas las piezas del kit |
 
+**Medido el 22 dic** (rama `motores/carga`; mismo medidor, `SOLO=carga`, 4G lenta, CPU ×4, sin caché, dos vueltas por caso):
+
+| Paso | Ligera lista | Alta entra | Deluxe entra | En el cable |
+|---|---|---|---|---|
+| Antes | 9.1 s | 11.4 a 11.5 s | 12.7 a 12.8 s | 13 archivos, 1 604 KB |
+| 1 · precargar `microscopio-ligera.glb` | 8.3 s | 10.5 a 10.8 s | 11.8 a 12.1 s | 12 archivos, 1 442 KB |
+| 1 + 2 · el medidor comprime el texto como GitHub Pages | **3.7 a 3.8 s** | 5.8 a 5.9 s | 7.2 a 7.3 s | 12 archivos, 585 KB |
+
+El paso 2 no cambia la página: corrige la medida (GitHub Pages ya comprime). El primer dibujo (la portada) pasa de
+1.9 s a 0.7 s. Faltan unos 0.2 a 0.3 s para la meta de 3.5 s: `demo.js` (294 KB comprimido) termina de llegar a los
+3.4 s y lo que queda es arrancar. El paso 3 no se hizo: cambia el orden de carga de la página y lleva plan aparte.
+`SIN_GZIP=1` mide como antes. Las suites no comprimen (la opción `comprimir` del probador solo la pide el medidor).
+
 Los estimados no están medidos. Orden sugerido: 1 y 2 juntos, medir, y solo si no alcanza la meta, 3. El 4 se decide
 aparte. La meta dice «3G» y la medida es de 4G lenta: conviene fijar con qué red se mide.
 
