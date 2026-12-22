@@ -1,4 +1,4 @@
-"""Renders isométricos de la escena del sub-simulador «Célula vegetal» (versión C del look-dev) y la hoja «B meta».
+"""Renders isométricos de la mesa de un sub-simulador de microscopio (técnica C): la célula vegetal o el paramecio.
 
 Mismo estilo que la hoja del microscopio deluxe de C (plantilla/modelos/microscopio/fuentes/hoja-deluxe.py, de donde
 salen metal_bandas y vidrio_hoja): materiales de kit/npr.py por cv_tipo, sol de tarde, cielo frío y tinta #3A2716 con
@@ -147,6 +147,13 @@ sc.render.image_settings.color_mode = "RGBA"
 
 sin_aristas = bpy.data.collections.new("sin_aristas")
 sc.collection.children.link(sin_aristas)
+# el vidrio de la pipeta lleva su propia tinta, fina y gris azulada (con la sepia gruesa el tubo eran dos hilos negros)
+tinta_vidrio = bpy.data.collections.new("tinta_vidrio")
+sc.collection.children.link(tinta_vidrio)
+for ob in [o for o in bpy.data.objects if o.type == "MESH" and o.name == "gotero_vidrio"]:
+    for c in list(ob.users_collection):
+        c.objects.unlink(ob)
+    tinta_vidrio.objects.link(ob)
 for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
     mats = [s.material.name for s in ob.material_slots if s.material]
     if any(n.startswith(("grabado", "etiqueta", "papel_mojado", "liquido", "muestra", "led", "brillo")) for n in mats) and "vidrio_frasco_npr" not in mats:
@@ -154,7 +161,7 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
             c.objects.unlink(ob)
         sin_aristas.objects.link(ob)
 
-for ob in [o for o in bpy.data.objects if o.type == "MESH" and o.name not in sin_aristas.objects]:
+for ob in [o for o in bpy.data.objects if o.type == "MESH" and o.name not in sin_aristas.objects and o.name not in tinta_vidrio.objects]:
     mol = ob.data.attributes.get("moleteado")
     grabado = {i for i, s_ in enumerate(ob.material_slots) if s_.material and s_.material.name.startswith("grabado")}
     planas = [p.index for p in ob.data.polygons if (mol and mol.data[p.index].value) or p.material_index in grabado]
@@ -190,18 +197,26 @@ for ls in list(fs.linesets):
     fs.linesets.remove(ls)
 
 
-def juego(nombre, grosor, tipos):
+sin_tinta_sepia = bpy.data.collections.new("sin_tinta_sepia")   # lo que no lleva la tinta sepia: sin aristas y el vidrio fino
+sc.collection.children.link(sin_tinta_sepia)
+for ob in list(sin_aristas.objects) + list(tinta_vidrio.objects):
+    sin_tinta_sepia.objects.link(ob)
+
+
+def juego(nombre, grosor, tipos, color=TINTA, solo=None):
     ls = fs.linesets.new(nombre)
     ls.select_by_visibility, ls.visibility, ls.select_by_edge_types = True, "VISIBLE", True
     for t in ("select_silhouette", "select_border", "select_crease", "select_external_contour"):
         setattr(ls, t, t in tipos)
-    ls.select_by_collection, ls.collection, ls.collection_negation = True, sin_aristas, "EXCLUSIVE"
+    ls.select_by_collection = True
+    ls.collection, ls.collection_negation = (solo, "INCLUSIVE") if solo else (sin_tinta_sepia, "EXCLUSIVE")
     st = ls.linestyle
-    st.color, st.thickness, st.caps = npr.lin(TINTA), grosor, "ROUND"
+    st.color, st.thickness, st.caps = npr.lin(color), grosor, "ROUND"
 
 
 juego("silueta", 2.6, ("select_silhouette", "select_border", "select_external_contour"))
 juego("aristas", 0.9, ("select_crease",))
+juego("vidrio", 1.1, ("select_silhouette", "select_border", "select_external_contour"), color="6F8E99", solo=tinta_vidrio)
 
 # ---------------------------------------------------------------- cámara fija (un solo ángulo, dos encuadres)
 # «mesa»: todo lo que se usa. «acción»: la laminilla de cerca (la página se acerca sola cuando llevas el gotero o el
@@ -247,9 +262,12 @@ def cuadro43(u0, u1, v0, v1, margen):
 
 # mesa: todo menos la mesa (se sale del cuadro), con aire arriba para el gotero levantado y a la derecha para los usados
 N_ = lambda n: bpy.data.objects[n].matrix_world.translation
-cu, cv, MW, MH = cuadro43(*caja_de(de("sub_laminilla", "sub_frasco_sal", "sub_frasco_llave", "sub_papel_pila", "micro_carro", "micro_condensador"),
+TIPOS = [o.name[len("sub_frasco_"):] for o in bpy.data.objects if o.type == "EMPTY" and o.name.startswith("sub_frasco_") and not o.name.endswith("_liquido")]
+TIPOS.sort(key=lambda t: bpy.data.objects["sub_frasco_" + t].matrix_world.translation.x, reverse=True)   # de derecha a izquierda
+PRIMERO = min(TIPOS, key=lambda t: (bpy.data.objects["sub_frasco_" + t].matrix_world.translation - bpy.data.objects["sub_gotero"].matrix_world.translation).length)
+cu, cv, MW, MH = cuadro43(*caja_de(de("sub_laminilla", *["sub_frasco_" + t for t in TIPOS], "sub_tarro_charco", "sub_papel_pila", "micro_carro", "micro_condensador"),
                                    [Vector((x * MM, 0, 92 * MM)) for x in (-50, 30)] + [N_("sub_papel_usados") + Vector((0.045, 0, 0))]
-                                   + [Vector((x * MM, -80 * MM, N_("sub_frasco_sal").z)) for x in (-66, 68)]), 1.05)
+                                   + [Vector((x * MM, -80 * MM, N_("sub_papel_pila").z)) for x in (-66, 68)]), 1.05)
 ALTO = round(ANCHO * 3 / 4)
 PPM = ANCHO / MW                                         # pixeles por metro en «mesa»
 MESA_U0, MESA_V1 = cu - MW / 2, cv + MH / 2              # esquina de arriba a la izquierda del cuadro «mesa»
@@ -287,22 +305,24 @@ def a_px(p_mm):
     return [(u - MESA_U0) * PPM, (MESA_V1 - v) * PPM]
 
 
-FRENTES = {"frasco-sal-frente": "sub_frasco_sal", "frasco-llave-frente": "sub_frasco_llave"}
+FRENTES = {f"frasco-{t}-frente": "sub_frasco_" + t for t in TIPOS}
 SUELTOS = de("sub_gotero", "sub_papel", "sub_gota", "sub_charco")
 FIJOS = [o for o in MALLAS if o not in SUELTOS]
 # capa: (objetos, nodo del ancla)
 PIEZAS = {
     "gotero": ([o for o in de("sub_gotero") if not bajo(o, "sub_gotero_bulbo_apretado") and not bajo(o, "sub_gotero_liquido")], "sub_gotero"),
     "gotero-apretado": ([o for o in de("sub_gotero") if not bajo(o, "sub_gotero_bulbo") and not bajo(o, "sub_gotero_liquido")], "sub_gotero"),
-    "gotero-liquido": (de("sub_gotero_liquido"), "sub_gotero"),
     "gotero-llevado": ([o for o in de("sub_gotero") if not bajo(o, "sub_gotero_bulbo_apretado") and not bajo(o, "sub_gotero_liquido")], "sub_gotero"),
     "gotero-llevado-apretado": ([o for o in de("sub_gotero") if not bajo(o, "sub_gotero_bulbo") and not bajo(o, "sub_gotero_liquido")], "sub_gotero"),
-    "gotero-llevado-liquido": (de("sub_gotero_liquido"), "sub_gotero"),
     "papel": ([o for o in de("sub_papel") if not bajo(o, "sub_papel_mojado")], "sub_papel"),
     "papel-mojado": (de("sub_papel_mojado"), "sub_papel"),
     "gota": (de("sub_gota"), "sub_gota"),
     "charco": (de("sub_charco"), "sub_charco"),
 }
+for t in TIPOS:                                         # el líquido del gotero, del color del frasco de donde se llenó
+    PIEZAS[f"gotero-liquido-{t}"] = (de("sub_gotero_liquido"), "sub_gotero")
+    PIEZAS[f"gotero-llevado-liquido-{t}"] = (de("sub_gotero_liquido"), "sub_gotero")
+LIQ_GOTERO = bpy.data.objects["gotero_liquido_malla"]
 for capa, nodo_ in FRENTES.items():                      # el vidrio del frasco, para pintarlo encima del gotero guardado
     PIEZAS[capa] = ([o for o in de(nodo_) if "_liquido" not in o.name], nodo_)
 
@@ -325,6 +345,8 @@ GOT = bpy.data.objects["sub_gotero"]
 GOT_DERECHO = GOT.matrix_basis.copy()
 for nombre, (objs, nodo_) in PIEZAS.items():
     GOT.matrix_basis = GOT_DERECHO @ Matrix.Rotation(INCL, 4, EJE_INCL) if "llevado" in nombre else GOT_DERECHO
+    if "-liquido-" in nombre:
+        LIQ_GOTERO.material_slots[0].material = bpy.data.objects[f"sub_frasco_{nombre.split('-liquido-')[1]}_liquido_malla"].material_slots[0].material
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     u0, u1, v0, v1 = caja_de(objs)
@@ -345,6 +367,7 @@ bpy.context.view_layer.update()
 bulbo = Matrix.Rotation(INCL, 3, EJE_INCL) @ Vector((0, 0, 70))      # dónde queda el bulbo (70 mm sobre la punta) al llevarlo
 escena["gotero_llevado"] = [round(c, 3) for c in bulbo]
 giro = bpy.data.objects["sub_papel"].rotation_euler.z
+escena["frascos"] = [PRIMERO] + [t for t in TIPOS if t != PRIMERO]   # el primero: donde descansa el gotero al empezar
 escena["papel_dir"] = [round(math.cos(giro), 5), round(math.sin(giro), 5)]
 # mm → pixeles de «mesa»: p = origen + x·ex + y·ey + z·ez
 o0 = a_px((0, 0, 0))
