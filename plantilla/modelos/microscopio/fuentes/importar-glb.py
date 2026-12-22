@@ -8,14 +8,21 @@ glb, salida = sys.argv[sys.argv.index("--")+1:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=glb)
 # gltfpack deja cada malla bajo un nodo vacío: la malla toma el nombre de su primer padre con nombre propio
-for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+# (gltfpack a veces cuelga una malla de otra: van primero los padres, y cada uno pasa su escala a sus hijos)
+def hondo(o):
+    return 1 + hondo(o.parent) if o.parent else 0
+
+
+for o in sorted((o for o in bpy.data.objects if o.type == "MESH"), key=hondo):
     # la escala con que gltfpack cuantiza pasa a la malla: el reflejo del vidrio y el papel van en coordenadas del objeto
     if o.data.users > 1:
         o.data = o.data.copy()
     o.data.transform(o.matrix_basis)
+    for h in o.children:
+        h.matrix_basis = o.matrix_basis @ h.matrix_basis
     o.matrix_basis.identity()
     p = o.parent
-    while p and p.name.startswith("Mesh_"):
+    while p and (p.type == "MESH" or p.name.startswith("Mesh_")):
         p = p.parent
     if p:
         o.name = p.name + "_malla"
@@ -45,4 +52,6 @@ for me in bpy.data.meshes:
         at = me.attributes.new("moleteado", "INT", "FACE")
         for p in me.polygons:
             at.data[p.index].value = int(p.material_index in planos)
+bpy.context.view_layer.update()
+assert all(max(o.dimensions) < 2 for o in bpy.data.objects if o.type == "MESH"), "una malla quedó sin su escala"
 bpy.ops.wm.save_as_mainfile(filepath=salida)

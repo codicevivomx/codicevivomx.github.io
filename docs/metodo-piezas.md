@@ -70,9 +70,15 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   - Hecho (7 dic): laminillas fase 1 (planos, «Señalar», guía) y fase 2: charco, sangre, yogur y nopal, con 7 fotos
     reales CC (9 laminillas en el cajón). Detalle en `docs/microscopio-tutorial.md` («Demo»).
   - Pruebas: `fuentes/captura-demo.mjs` (cel emulado 412×915 y 1280×720, toques y arrastres reales).
-  - Hecho (21 dic, rama `motores/tlahcuilo`, sin fusionar): Tlahcuilo etapa 1. El dibujo del modelo lo lleva
+  - Hecho (21 dic, fusionado en #89): Tlahcuilo etapa 1. El dibujo del modelo lo lleva
     `kit/tlahcuilo.js` en dos niveles (ligera con `microscopio-ligera.glb`, alta con `microscopio-alta.glb`, los paquetes de C), con
     selector Auto · Ligera · Alta en la barra. Estado y pendientes en `docs/tlahcuilo.md` §11.
+  - Hecho (21 dic, rama `motores/tlahcuilo-2`, sin fusionar): Tlahcuilo etapa 2. Nivel deluxe (`microscopio-deluxe.glb`) con
+    la tinta dibujada en pantalla y el cono de luz (`kit/tinta.js`); selector Auto · Ligera · Alta · Deluxe. Arreglos de
+    la revisión del coordinador (óvalos de tinta, cromo de ligera, luz bajo la platina). El 22 dic: paquetes de C con
+    moleteado y 14 bits (`71f4165`), «célula encontrada» conectada, alta sin facetado, «calcas» en deluxe (grabados y
+    laminilla sin tinta de pantalla) y hoja rehecha en `docs/fidelidad/tlahcuilo-hoja/`. Estado, pruebas, pendientes
+    y propuesta de carga en `docs/tlahcuilo.md` §12; guía del PR en `docs/pr-tlahcuilo-2.md`.
   - Pendiente: celular real e iOS/Safari; elegir A o B; versión de doble clic sin servidor (necesita un empaquetador
     como esbuild, no se pudo instalar); fotos reales que faltan (cebolla 4×, mejilla 4× y 10×, hoja 4×: de la escuela); bajar
     dc con atlas si se integra al taller.
@@ -250,3 +256,8 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   postura de la mano por objeto y la mano enseña el gesto en cada paso. Guíame de 45 pasos completo a 360/390/412.
   Página de prueba: `plantilla/interactivos/separacion/prueba-gato.html`.
 - Falta: prueba de Gato en celular. Detalle en `docs/carriles/C.md` (encargo del 16 dic, parte 3).
+
+## Estado al 22 dic (carril C: estereoscopio en ligera y alta)
+- `estereoscopio-{ligera,alta}.glb` (170 y 229 KB) desde un solo `estereoscopio.py`, que también arma el deluxe con el mismo esqueleto.
+  Falta detallar el deluxe y que A conecte los niveles en la página.
+- Ficha, lista de partes y puntos por verificar: `docs/fidelidad/estereoscopio-deluxe.md`.

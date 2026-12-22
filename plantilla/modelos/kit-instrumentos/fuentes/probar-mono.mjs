@@ -46,12 +46,12 @@ if (!(W >= 300 && H >= 300)) { console.error(`PANTALLA=${PANTALLA} no sirve: usa
 
 // lo propio de cada pieza (lo demás se descubre): carril dueño, dirección, controles vedados y revisión extra del estado
 const PROPIO = {
-  // su gancho solo existe con ?captura; «frio» deja la portada. Tlahcuilo: cada 25 gestos el mono cambia de nivel (ligera ↔ alta)
+  // su gancho solo existe con ?captura; «frio» deja la portada. Tlahcuilo: cada 25 gestos el mono pasa al siguiente nivel del manifiesto (ligera → alta → deluxe → ligera)
   // sin gastar azar (la secuencia de gestos de la semilla no cambia) y la revisión pide un solo nivel a la vista
   "microscopio-demo": { carril: "A", url: "?captura=frio&bienvenida=1",
-    cada: { gestos: 25, js: `(() => { const T = window.__tlahcuilo; if (!T || !T.nivel) return ""; const a = T.nivel === "alta" ? "ligera" : "alta"; T.poner(a, "mono"); return a; })()` },
+    cada: { gestos: 25, js: `(() => { const T = window.__tlahcuilo; if (!T || !T.nivel) return ""; const N = Object.keys(T.manifiesto.niveles), a = N[(N.indexOf(T.nivel) + 1) % N.length]; T.poner(a, "mono"); return a; })()` },
     extra: `(() => { const T = window.__tlahcuilo, r = []; if (!T || !T.nivel) return r; const v = Object.keys(T.vestidos).filter((n) => [...T.vestidos[n].perchas.values()].some((p) => p.visible));
-      if (!T.cambiando && (v.length !== 1 || v[0] !== T.nivel)) r.push("Tlahcuilo: a la vista «" + v.join("+") + "» con el nivel en «" + T.nivel + "»");
+      if (!T.cambiando && (v.length !== 1 || v[0] !== T.nivel)) r.push("Tlahcuilo: a la vista «" + v.join("+") + "» con el nivel en «" + T.nivel + "» · historia: " + T.historia.slice(-8).map((h) => h.t + " " + h.que + " " + (h.nivel || "") + (h.razon ? " (" + h.razon + ")" : "")).join(" | "));
       for (const k in T.nodos) { const o = T.nodos[k]; if (![...o.position.toArray(), ...o.quaternion.toArray()].every(Number.isFinite)) r.push("Tlahcuilo: el nodo " + k + " tiene una pose no finita"); } return r; })()` },
   estereoscopio: { carril: "A" },
   ollin: { carril: "A" },                        // página de prueba del motor, como maitl
@@ -282,7 +282,7 @@ async function probarPieza(nombre) {
   let sem = (SEMILLA ^ mezcla(nombre)) >>> 0;
   const azar = () => { sem = (sem + 0x6D2B79F5) >>> 0; let t = sem; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const entre = (a, b) => a + (b - a) * azar(), entero = (a, b) => Math.floor(entre(a, b + 1)), elige = (l) => l[Math.floor(azar() * l.length)];
-  const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: PUERTO });
+  const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: PUERTO, gpu: process.env.GPU === "1" });   // GPU=1: con tarjeta de video (22 dic: para separar lo lento del dibujo por software)
   const ev = (e, tope = 15000) => conTope(A.evalua(e), tope, e.slice(0, 60));
   const hasta = async (expr, tope = 8000) => { const t = Date.now(); while (Date.now() - t < tope) { if (await ev(expr).catch(() => false)) return true; await A.w(80); } return false; };
   const bitacora = [], veda = [...(P.veda || [])], ficha = `${Date.now().toString(36)}-${nombre}`;

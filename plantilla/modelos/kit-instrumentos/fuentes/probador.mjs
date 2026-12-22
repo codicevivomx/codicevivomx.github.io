@@ -1,14 +1,23 @@
 // probador rápido: servidor + Chrome sin ventana (CDP). uso: import { arrancar } from "./probador.mjs"
 import { createServer } from "node:http";
+import { gzipSync } from "node:zlib";
 import { mkdirSync, readFile, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { abrirChrome } from "./chrome-temporal.mjs";
-export async function arrancar({ raiz, puerto = 8011, salida, gpu = false }) {
+// comprimir: el texto (html, js, css, json, svg) sale con gzip si el navegador lo acepta, como en GitHub Pages. Solo lo
+// pide quien mide la carga; las suites siguen como siempre.
+export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, comprimir = false }) {
+  const TEXTO = /\.(html|js|mjs|css|json|svg)$/, gz = new Map();
   mkdirSync(salida, { recursive: true });
   const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4" };
   const srv = createServer((q, r) => {
     const f = join(raiz, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
-    readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
+    readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } const tipo = { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" };
+      if (comprimir && TEXTO.test(f) && /\bgzip\b/.test(String(q.headers["accept-encoding"] || ""))) {
+        if (!gz.has(f)) gz.set(f, gzipSync(d));
+        r.writeHead(200, { ...tipo, "Content-Encoding": "gzip", Vary: "Accept-Encoding" }); r.end(gz.get(f)); return;
+      }
+      r.writeHead(200, tipo); r.end(d); });
   }).listen(puerto);
   const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${puerto + 1336}`,
     "--hide-scrollbars", ...(gpu ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "--autoplay-policy=no-user-gesture-required", "about:blank"]);
