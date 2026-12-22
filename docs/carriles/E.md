@@ -27,11 +27,10 @@ Solo el carril E edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 ## Pruebas
 
-- **Última corrida de `probar-amatl.mjs` (21 dic, 19:24):** 127 revisiones, 3 fallas, las tres la misma: «Deshacer» no
-  quitó el último trazo con toques a 360, 390 y 412 px (con mouse, en 16:9, sí). Causa sin confirmar.
-- **Lo que cambió después** (respuesta a D, abajo) solo pasó `tipos` y `lint`; falta correr la suite.
-- **Pendiente:** `revisar:duenos`, `revisar:sonido`, `revisar:ajustes`, `npm run armar`, `armar:revisar`, las suites del
-  kit y las de las 12 piezas con Guíame.
+- **`probar-amatl.mjs` (22 dic, 03:56):** 136 revisiones, todo bien, a 360, 390, 412 y 16:9. «Deshacer» con el dedo ya pasa.
+- **Todo bien:** `tipos`, `lint`, `revisar:duenos`, `revisar:sonido`, `revisar:ajustes`, `armar:revisar`.
+- **Capturas:** las 24 y el PDF impreso, vistas una por una.
+- **Suites del kit y de las 12 piezas:** corriendo por turnos.
 - `revisar:manifiesto` da 9 fallas del microscopio que ya estaban en `main`: son de A y no se tocaron.
 
 ## Respuesta a la revisión de D
@@ -42,15 +41,15 @@ Números de `docs/revision-amatl-por-D.md` (rama `motores/ollin-2`).
 |---|---|
 | 1 | **Corregido:** las predicciones de un mismo paso se comparan juntas. Caso agregado a la suite |
 | 2, 3 | Los armados van al final, en su propio commit. Quien fusione segundo trae `main` y corre `npm run armar` |
-| 4 | Por medir al armar. El empaquetador debería quitar `crearTlamatini` de las piezas que no la usan |
+| 4 | **Medido:** cada pieza crece entre 23 y 195 bytes comprimidos. El empaquetador quita `crearTlamatini` de las que no la usan, así que se queda en `guiame.js` |
 | 5 | **Corregido:** el botón pasa a «Guardado». Caso agregado |
-| 6 | **Corregido:** en Firefox ya no se pide almacenamiento persistente |
-| 7 | **Corregido:** se reintenta una vez antes de quedarse en memoria |
-| 8 | **Resuelto distinto:** se borra primero de `cv-cuaderno`. Si eso falla no se borró nada y el aviso es cierto; callar el error habría hecho volver la página |
+| 6 | **Corregido,** con caso en la suite: en Firefox ya no se pide almacenamiento persistente. No se abrió Firefox de verdad |
+| 7 | **Corregido,** con caso en la suite: se reintenta una vez antes de quedarse en memoria |
+| 8 | **Resuelto distinto,** con caso en la suite: se borra primero de `cv-cuaderno`. Si eso falla no se borró nada y el aviso es cierto; callar el error habría hecho volver la página |
 | 9 | **Corregido:** se pide solo esa página |
-| 10 | **Corregido:** la hoja de impresión también se quita al cerrar el cuaderno |
+| 10 | **Corregido,** con caso en la suite: la hoja de impresión también se quita al cerrar el cuaderno |
 | 11 | **Corregido:** sin el 12 a mano |
-| 12 | `probar-amatl-diag.mjs` es temporal: se borra antes del commit |
+| 12 | **Hecho:** `probar-amatl-diag.mjs` ya se borró |
 | 13 | Hechos |
 | 14 | **Corregido:** el grupo se llama «Tu predicción» |
 | 15 | Anotado en el diseño §5 |
@@ -70,6 +69,9 @@ suite ya usa el puerto 8005 si no se le dice otro.
 8. **El misterio usa el marco de la bienvenida** que ya existe, en vez de uno nuevo.
 9. **«Predice» y «Compara» son pasos de Guíame:** cuentan en la evidencia y en «Paso 2 de 6».
 10. **El experimento de prueba es geometría** (volumen ÷ área): no necesita datos con fuente.
+11. **«Deshacer» se arregló en el cuaderno, no en la prueba.** Tras un trazo rápido Chrome se come el toque siguiente
+    por 0.6 a 1 s, porque toma el trazo por un deslizamiento. La hoja ahora lo evita y la prueba toca de inmediato.
+12. **El botón del misterio dice «Por mi cuenta».** «Explorar por mi cuenta» se partía en dos renglones a 360, 390 y en 16:9.
 
 ## Pedidos
 

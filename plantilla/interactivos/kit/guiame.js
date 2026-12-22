@@ -162,7 +162,7 @@ export function crearTlamatini(d, { derivar = (s) => s, cambio = () => {}, alGua
     caja.className = "kit-bienvenida"; caja.id = "misterio"; caja.setAttribute("aria-labelledby", "misterio-titulo");
     caja.style.cssText = "width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0";       // <dialog> trae los suyos
     caja.innerHTML = `<div class="kit-bienvenida-panel"><p class="kit-bienvenida-num">Un misterio</p><h2 id="misterio-titulo"></h2>
-      <p class="kit-bienvenida-texto"></p><div class="kit-bienvenida-botones"><button type="button" class="boton" value="explorar">Explorar por mi cuenta</button>
+      <p class="kit-bienvenida-texto"></p><div class="kit-bienvenida-botones"><button type="button" class="boton" value="explorar">Por mi cuenta</button>
       <button type="button" class="boton principal" value="investigar" autofocus>Investigar</button></div></div>`;
     caja.querySelector("h2").textContent = d.misterio.titulo;
     caja.querySelector(".kit-bienvenida-texto").textContent = d.misterio.texto;
