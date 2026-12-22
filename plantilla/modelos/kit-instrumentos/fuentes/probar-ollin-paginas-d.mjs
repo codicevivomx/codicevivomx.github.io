@@ -37,6 +37,7 @@ try {
   let a = await accesible();
   ok(a.sin.length === 0 && a.svg === 0 && a.vivos === 3 && a.lang === "es-MX" && a.h1 === 1, `cada control con su etiqueta (${a.sin.join(", ") || "todos"}), cada dibujo con su descripción y ${a.vivos} mensajes que se anuncian`);
   ok(/quieto en la raya/.test(await texto("b-mensaje")) && /Quieto: marca 0\.00 N/.test(await texto("d-mensaje")), "empieza en reposo: balanza en la raya y dinamómetro en 0");
+  ok(await ev(`[...document.querySelectorAll(".de-prueba")].filter((p) => p.getClientRects().length && /de prueba|Sin calibración/.test(p.textContent)).length`) === 3, "los valores de calibración de prueba están marcados a la vista en las tres tarjetas");
   await pon("b-carga", 10.329);
   ok(await hasta(`__ollin.mundo().ver("balanza").tope === 1`) && /tope de arriba/.test(await texto("b-mensaje")), `moneda de $10 sin pesas: «${await texto("b-mensaje")}»`);
   await pon("b-p100", 10); await pon("b-p10", 0.3);
@@ -63,6 +64,7 @@ try {
   a = await accesible();
   ok(a.sin.length === 0 && a.svg === 0 && a.vivos === 1 && a.h1 === 1, `cada control con su etiqueta (${a.sin.join(", ") || "todos"}) y el dibujo con su descripción`);
   ok(/Fuera de foco/.test(await texto("mensaje")) && /40×/.test(await texto("l-aumento")), `empieza con 4× y la platina 1 mm abajo: «${await texto("mensaje")}»`);
+  ok(await ev(`[...document.querySelectorAll(".de-prueba")].filter((p) => p.getClientRects().length && /de prueba|Sin calibración/.test(p.textContent)).length`) === 1, "los valores de prueba del instrumento están marcados a la vista");
   await tocar("enfocar");
   ok(await hasta(`__ollin.mundo().ver("inst").en_foco`) && /En foco/.test(await texto("mensaje")), `«Llevar la platina al foco»: «${await texto("mensaje")}»`);
   await pon("objetivo", 2);

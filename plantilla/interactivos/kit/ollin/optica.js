@@ -55,10 +55,10 @@ export const optica = {
   },
   limites: [
     { que: "Cuentas de libro con la apertura de cada objetivo (no se trazan rayos)", deja_de_valer: "aberraciones, lentes sucias, cubreobjetos de otro grosor", hace: "no se simula; la imagen es la ideal de esa apertura" },
-    { que: "Sin aceite, un objetivo de inmersión se queda en la apertura límite del aire (≈ 1.0)", deja_de_valer: "siempre: además pierde nitidez por aberración esférica y casi toda esa luz se refleja", hace: "se avisa en no_se_simula; la pieza lo dibuja «borroso y oscuro»" },
+    { que: "Sin aceite, un objetivo de inmersión se queda en la apertura límite del aire (≈ 1.0)", deja_de_valer: "siempre: los rayos que no entran se reflejan dentro del vidrio y degradan la resolución (primer de Molecular Expressions, «Immersion Media»), sin fórmula", hace: "se avisa en no_se_simula; cuánto más emborrona u oscurece no tiene fuente: la pieza no lo dibuja como dato" },
     { que: "El iris abre la apertura del condensador en proporción (iris × apertura)", deja_de_valer: "se quiere el iris real del modelo", hace: "supuesto, «verificar» con la ficha del condensador" },
     { que: "La luz sigue (NA ÷ M)² con la apertura que ilumina", deja_de_valer: "luz incidente del estereoscopio (depende de la lámpara y de la muestra); filtros", hace: "MicroscopyU da la fórmula para luz transmitida con el condensador igualado; el recorte por el iris y el caso incidente son extensión propia, «verificar»" },
-    { que: "El contraste y la ganancia de profundidad al cerrar el iris no se calculan", deja_de_valer: "siempre que se cierre el iris", hace: "se entrega iris_sobre_objetivo para que la pieza lo dibuje; MicroscopyU dice que la profundidad crece «hasta un factor de 2» sin dar fórmula" },
+    { que: "El contraste y la ganancia de profundidad al cerrar el iris no se calculan", deja_de_valer: "siempre que se cierre el iris", hace: "se entrega iris_sobre_objetivo. Cualitativo y con fuente (Evident, «Köhler Illumination»; Leica): abierto de más hay resplandor y se pierde contraste; cerrado de más se pierde resolución; el iris no es para regular el brillo. Sin fórmula: no se dibuja como dato. MicroscopyU dice que la profundidad crece «hasta un factor de 2»" },
     { que: "Objetivos parfocales: el plano de foco es el mismo para todos", deja_de_valer: "error de parfocalidad del modelo real", hace: "sin dato («verificar»); se afina con la ficha de cada modelo" },
     { que: "El objetivo manchado de aceite solo es una bandera", deja_de_valer: "se quiere cuánto emborrona", hace: "no hay dato: la pieza lo dibuja" },
     { que: "Una sola longitud de onda (550 nm, verde)", deja_de_valer: "filtros de color, luz azul o roja", hace: "no se simula" },
@@ -107,7 +107,7 @@ export const optica = {
     o.distancia_libre_um = ob.trabajo * 1e6 - des; o.choca = e[m.oChoca + i] === 1;
     o.iris = e[m.oE[IRIS] + i]; o.lampara = e[m.oE[LAMPARA] + i]; o.luz = e[m.oE[LAMPARA] + i] * BRILLO * r * r; o.iris_sobre_objetivo = d.cond ? nac / na : null;
     o.aceite = aceite; o.aceite_condensador = e[m.oE[ACEITE_COND] + i] === 1; o.manchado = e[m.oMancha + i] === 1;
-    o.no_se_simula = ob.inmersion && !aceite ? "objetivo de inmersión sin aceite: la apertura queda en el límite del aire; la aberración y la luz que se pierde por reflexión no se simulan"
+    o.no_se_simula = ob.inmersion && !aceite ? "objetivo de inmersión sin aceite: la apertura queda en el límite del aire; los reflejos dentro del vidrio, que degradan más la imagen, no se simulan"
       : o.manchado ? "objetivo seco manchado de aceite: cuánto emborrona no se simula" : null;
     return o;
   },

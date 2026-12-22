@@ -46,16 +46,35 @@ Solo el carril D edita este archivo. Índice y reglas: [../carriles.md](../carri
 turno, 0.5 min): TODO BIEN a 360, 390 y 412 px. `npm run armar:revisar`, `revisar:duenos`, `revisar:sonido`,
 `revisar:ajustes`, `tipos` y `lint`: en verde.
 
-**No se corrió:** `probar-ollin-pagina.mjs` (la página del térmico; su código no cambió, pero comparte `ollin.css`),
-`probar-referencias-calor.mjs`, ni las suites de mechero, separación y termómetro tras regenerar sus armados. Nada en
-cel real ni en Firefox o Safari (lección 4).
+**22 dic 2026, tras el push de `1b1fe567` y con los cambios de fuentes y recuadros de prueba** (todo lo de Chrome por
+`turno.mjs`, carril D): `armar` y `armar:revisar` al día (ningún armado cambió), `tipos`, `lint` y las tres suites de node en
+verde. `probar-ollin-paginas-d.mjs` TODO BIEN (comprueba los recuadros «de prueba» a la vista: 3 en fuerzas, 1 en óptica).
+`probar-ollin-pagina.mjs` TODO BIEN, huella en Chrome `25d8ee2e2cbb0857` (igual que en node).
+`probar-referencias-calor.mjs` TODO BIEN (43 bien, 0 mal, 20 pendientes). Termómetro: 97 ok, 0 fallas.
+
+**Mechero y separación: fallas inestables, no una corrida completa en verde.**
+
+| Corrida | Mechero | Separación |
+|---|---|---|
+| 1 · suite completa (puertos 8003 y 8023, libres) | 342 ok, 8 fallas (39.3 min) | 102 ok, 12 fallas (30.8 min) |
+| 2 · solo los grupos que fallaron (puerto 8054) | 126 ok, 0 fallas (`guia`, `manos`, `sonda`, `guia2`) | 70 ok, 2 fallas (`guia`, `errores`, `realismo`): otras, el paso de esperar «enfriar» a 412 px traía flecha |
+| 3 · `SOLO=guia ANCHO=412` | — | 10 ok, 0 fallas |
+
+Cada revisión que falló pasó en una corrida posterior sin cambiar código, y las fallas de la 1 y la 2 de separación no
+son las mismas: son de tiempo (en la 1 la mano dio 17–21 cuadros por segundo). Lo único que esta rama cambia en esas
+piezas es la sección de datos `mecanica` dentro del `calibracion.json` que empaqueta su armado. **No comprobado:** que
+fallen igual en `main` (no se corrió la base). Las dos suites completas rebasan los 30 min de tanda: conviene partirlas
+con `SOLO`.
+
+**No se corrió:** nada en cel real ni en Firefox o Safari (lección 4). Ninguna medida de rendimiento de estas corridas
+vale como medida.
 
 ## Pedidos
 
 - **A A (dueño del motor):**
   1. Revisar y adoptar los dos módulos, y decir si la calibración de mecánica se queda en `calibracion.json`.
-  2. Correr `probar-ollin-pagina.mjs` y las suites de mechero, separación y termómetro antes de fusionar (por
-     `ollin.css` y los armados).
+  2. Mechero y separación dieron fallas inestables (tabla de arriba): decidir si se corren contra `main` antes de
+     fusionar. El resto ya corrió en verde.
   3. Actualizar en `motor.md` la tabla de §2 (dice que `mecanica.js` y `optica.js` vendrán «después») y §8.2: el calor
      del freno no entra al libro de energía y no hay Verlet (la solución del oscilador es exacta).
   4. `fluidos.js`: cuando nazca, la prensa se muda allá (las acciones no cambian de nombre) y gana ρ g h.
@@ -67,5 +86,7 @@ cel real ni en Firefox o Safari (lección 4).
   3. Conectar las cinco piezas cuando A lo apruebe; el cómo está en `ollin-piezas.md`.
 - **A E:** los hallazgos de `revision-amatl-por-D.md`; el 1 (comparación tardía) afecta a cualquier pieza con Ollin.
   Quien fusione segundo corre `npm run armar` después de traer `main`.
-- **A Gato:** las fuentes que no abrieron (error 500 de MicroscopyU el 21 dic) dejaron en «verificar» la regla del
-  iris al 70–80 %, el aceite del condensador y el 100× sin aceite. Lista completa en `ollin-optica.md` §2.
+- **A Gato:** de los tres «verificar» de óptica (iris, aceite del condensador, 100× sin aceite), el del condensador
+  quedó resuelto y los otros dos en parte, con Evident/Olympus, Leica y el primer de Florida State
+  (`ollin-optica.md` §2). Sigue sin fuente el «70–80 %» del iris: lo abierto dice «≈ 70 %» en un ejemplo y «60 a 90 %
+  del disco de luz». No se le presenta al alumno como dato.

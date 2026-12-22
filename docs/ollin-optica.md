@@ -34,6 +34,14 @@ Fuentes abiertas el 21 dic 2026 (respondieron y se leyó la fórmula o la tabla)
 - **[MU-W]** MicroscopyU, «Working Distance and Parfocal Length».
 - **[O3]** OpenStax, *University Physics Volume 3*: tabla 1.1 (índices), §2.8 (microscopio), §4.5 (resolución).
 - **[CP]** OpenStax, *College Physics 2e*, §26.4 (apertura y aceite).
+- **[EV-K]** Evident (antes Olympus), «Köhler Illumination» (Abramowitz y Davidson). Mismo texto en el primer de
+  Molecular Expressions (Florida State University).
+- **[LE-K]** Leica Microsystems, «Koehler Illumination: A Brief History and a Practical Set Up in Five Easy Steps» (2017).
+- **[ME-C]** Molecular Expressions Microscopy Primer (FSU con Olympus America), «Substage Condensers». Mismo texto en Evident.
+- **[ME-I]** Molecular Expressions Microscopy Primer, «Immersion Media». Mismo texto en Evident.
+
+Las páginas de FSU y de Evident son el mismo artículo (mismos autores): cuentan como **una** fuente, no dos. ZEISS
+Campus ya no existe (redirige a un índice general) y no se citó.
 
 | Qué | Fórmula | Fuente |
 |---|---|---|
@@ -58,12 +66,12 @@ Las dos fórmulas de resolución dan lo mismo cuando el condensador iguala al ob
 | Qué | Cómo quedó | Por qué «verificar» |
 |---|---|---|
 | El iris abre la apertura del condensador en proporción | NA condensador = iris × apertura del condensador | supuesto; depende del iris de cada modelo |
-| El condensador en seco no pasa de ≈ 1.0 y su 1.25 solo cuenta con aceite debajo de la laminilla | NA condensador ≤ n (aire, o aceite con `aceite_condensador`) | sale de NA = n sen α y lo pidió el coordinador; las páginas de MicroscopyU sobre condensador dieron error 500 |
+| El condensador en seco no pasa de ≈ 1.0 y su 1.25 solo cuenta con aceite debajo de la laminilla | NA condensador ≤ n (aire, o aceite con `aceite_condensador`) | **resuelto, [ME-C]:** sin aceite la apertura del sistema queda en 1.0; 0.95 es lo más que da un condensador en seco; para pasar hace falta aceite «entre la lente superior del condensador y la cara de abajo del portaobjetos». El módulo corta en 1.000293 (el índice del aire), no en 0.95 |
 | Luz con el iris cerrado | la apertura que ilumina es la menor de condensador y objetivo | [MU-B] da la fórmula con el condensador igualado; el recorte es extensión propia |
 | Luz del estereoscopio (incidente) | la misma (NA ÷ M)² con la apertura del objetivo | [MU-B] es para luz transmitida |
-| Regla de cerrar el iris al 70–80 % y contraste | no se calcula; se entrega `iris_sobre_objetivo` | las páginas de Köhler y condensador no abrieron |
+| Regla del iris y contraste | no se calcula; se entrega `iris_sobre_objetivo` | **resuelto en parte, [EV-K] y [LE-K]:** no hay un número único. [EV-K] da un ejemplo con el condensador a «aproximadamente 70 %» de la apertura del objetivo y, en general, que el iris deje ver «60 a 90 %» del disco de luz. **El «70–80 %» no aparece en lo que se abrió: no se presenta como dato.** Cualitativo y con fuente: abierto de más hay resplandor y se pierde contraste; cerrado de más se pierde resolución; el brillo no se regula con el iris |
 | Cuánto gana la profundidad al cerrar el iris | no se calcula | [MU-P] dice «hasta un factor de 2», sin fórmula |
-| 100× sin aceite | apertura en el límite del aire y aviso en `no_se_simula` | las páginas de inmersión no abrieron; la aberración y la luz reflejada no se simulan |
+| 100× sin aceite | apertura en el límite del aire y aviso en `no_se_simula` | **resuelto en parte, [ME-I]:** un objetivo en seco no pasa de 0.95; los rayos que no entran se reflejan dentro del vidrio y «tienden a degradar la resolución». La página **no** da ángulo crítico, pérdida de luz ni aberración esférica en aire: eso no se presenta como dato y la página de prueba ya no lo dibuja |
 | Distancias de trabajo de acromáticos escolares | las da la ficha de cada pieza | [MU-W] solo tabula Plan Apo y Plan Fluor |
 | Aperturas del estereoscopio | las da la ficha de cada pieza | la página de Nikon sobre estereoscopía se leyó solo en resumen; Olympus no abrió |
 
@@ -140,7 +148,8 @@ del dato; guardar y cargar; misma huella en dos corridas.
 ## 6. Límites declarados (van en `optica.limites`)
 
 - Cuentas de libro con la apertura: sin aberraciones, lentes sucias ni cubreobjetos de otro grosor.
-- Un objetivo de inmersión sin aceite se queda en la apertura del aire; lo demás que pierde no se simula.
+- Un objetivo de inmersión sin aceite se queda en la apertura del aire; los reflejos internos que degradan más la
+  imagen ([ME-I]) no se simulan, y cuánto emborrona u oscurece no tiene fuente.
 - Iris lineal; luz (NA ÷ M)² también fuera de donde [MU-B] la da; contraste y ganancia de profundidad por el iris sin
   calcular (tabla de «verificar», §2).
 - Objetivos parfocales: un solo plano de foco para todos.
@@ -163,4 +172,9 @@ del dato; guardar y cargar; misma huella en dos corridas.
 7. **`gota_um` de la pieza, sin valor por omisión;** no hay tamaño de la mancha ni cuánto emborrona.
 8. **El objetivo solo choca hacia arriba:** no hay tope inferior de la platina ni carrera del macro: son del modelo 3D.
 9. **Valores iniciales** (primer objetivo, platina en 0, iris abierto, lámpara apagada) son convención, no dato.
-10. **No se calcula el contraste.** Se entrega `iris_sobre_objetivo` para que la pieza lo dibuje cuando haya fuente.
+10. **No se calcula el contraste.** Se entrega `iris_sobre_objetivo`. Las fuentes ([EV-K], [LE-K]) lo describen con
+    palabras, sin fórmula: la pieza puede decirlo en texto, no dibujarlo como medida.
+11. **El corte del condensador en seco es 1.000293, no 0.95** (21 dic 2026). [ME-C] da los dos números: 1.0 como límite
+    del sistema y 0.95 como lo que se logra en la práctica. Se dejó el del coordinador (≈ 1.0), que es el límite físico.
+12. **La página de prueba ya no emborrona de más** el 100× sin aceite ni el objetivo manchado: ese desenfoque no tenía
+    fuente.

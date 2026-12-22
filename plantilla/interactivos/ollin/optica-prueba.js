@@ -55,7 +55,7 @@ function pintar() {
   // medias profundidades de campo y se oscurece con la luz
   const zoom = v.aumento_objetivo / FICHAS[$("instrumento").value].objetivos[0].aumento, fuera = Math.max(0, v.desenfoque_en_profundidades - 1);
   $("c-reticula").setAttribute("transform", `scale(${zoom})`); $("c-reticula").setAttribute("stroke-width", String(0.6 / zoom));
-  $("c-imagen").style.filter = `blur(${Math.min(14, Math.sqrt(fuera) * 0.9 + (v.manchado || (v.no_se_simula && v.medio === "aire") ? 3 : 0)).toFixed(2)}px)`;
+  $("c-imagen").style.filter = `blur(${Math.min(14, Math.sqrt(fuera) * 0.9).toFixed(2)}px)`;
   $("c-imagen").style.opacity = String(Math.min(1, v.luz / 1.5));
   if (v.en_foco && !v.choca && /tocó/.test(aviso)) aviso = "";
   if (!v.manchado && /manchado/.test(aviso)) aviso = "";
