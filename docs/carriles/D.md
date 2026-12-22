@@ -1,0 +1,118 @@
+# Carril D
+
+Solo el carril D edita este archivo. Índice y reglas: [../carriles.md](../carriles.md).
+
+- **Rama:** `motores/ollin-2` (desde `origin/main` en `54804bc`, sin seguirla)
+- **Carpeta:** `C:\Users\Gato\Documents\biblioteca-d` (worktree del repo principal)
+- **Archivos que posee (temporal, por este encargo):** `plantilla/interactivos/kit/ollin/`. Dueño de siempre: A.
+  `npm run revisar:duenos` no pidió registrar nada (TODO BIEN): no se registró.
+- **Encargo actual:** «D · ollin fuerzas y óptica» (21 dic 2026): módulos de fuerzas y de óptica para Ollin, con
+  diseño, pruebas y página de prueba; revisión de Amatl (rama de E). Sin conectar piezas.
+- **Estado:** terminado en la rama, **sin push** (se pide permiso a Gato). PR previsto: «D · ollin fuerzas y óptica ·
+  24 dic 2026».
+
+## Lo que se hizo
+
+| Qué | Dónde |
+|---|---|
+| Módulo `mecanica` 1.0.0: balanza de tres brazos, dinamómetro, prensa de jeringas | `kit/ollin/mecanica.js`, `kit/ollin/datos/mecanica.json` |
+| Módulo `optica` 1.0.0: microscopio y estereoscopio | `kit/ollin/optica.js`, `kit/ollin/datos/optica.json` |
+| Diseño corto con fórmulas, fuentes, cuentas a mano y «Decisiones que tomé» | [../ollin-fuerzas.md](../ollin-fuerzas.md), [../ollin-optica.md](../ollin-optica.md) |
+| Pruebas en node contra casos calculados aparte | `kit-instrumentos/fuentes/probar-ollin-fuerzas.mjs`, `probar-ollin-optica.mjs` |
+| Páginas de prueba con controles a la vista y su suite en Chrome | `interactivos/ollin/fuerzas.html`, `optica.html`; `probar-ollin-paginas-d.mjs` |
+| Cómo se conectarán las cinco piezas (no se conectó ninguna) | [../ollin-piezas.md](../ollin-piezas.md), sección «Fuerzas y óptica» |
+| Corrección de motor.md §8.5 con fecha (el microscopio sí pasa a Ollin) | [../motor.md](../motor.md) |
+| Fila nueva del registro de cambios | [../ollin-cambios.md](../ollin-cambios.md) |
+| Revisión de Amatl | [../revision-amatl-por-D.md](../revision-amatl-por-D.md) |
+
+**Lo que no cambió:** `nucleo.js`, `termico.js`, la API 1.0 y la huella del térmico (`25d8ee2e2cbb0857`).
+
+## Archivos de otros dueños que toqué (avisos)
+
+- **`kit/ollin/datos/calibracion.json` (A):** sección nueva `mecanica` y tres notas. Todo de prueba, «calibrar». La
+  versión de la calibración no se movió. Como mechero, separación y termómetro empaquetan ese archivo, `npm run armar`
+  regeneró sus tres `armado/`: van en el commit. Su comportamiento no cambia (el térmico no lee esa sección).
+- **`kit-instrumentos/fuentes/suites-cambiadas.mjs` (A):** una constante `OLLIN_D` con las tres suites nuevas, que se
+  suman cuando cambia algo de Ollin y en `--todas`.
+- **`interactivos/ollin/ollin.css` (A):** reglas nuevas al final para los controles de las dos páginas; no se cambió
+  ninguna de las que había.
+- **`docs/motor.md` (A):** cuatro lugares que decían que el microscopio y el estereoscopio «se quedan como están»,
+  corregidos con fecha (lo pidió el coordinador).
+- **`docs/carriles.md`:** fila del carril D (se abre el carril).
+
+## Revisiones corridas (21 dic 2026)
+
+`probar-ollin.mjs`, `probar-ollin-fuerzas.mjs`, `probar-ollin-optica.mjs`: TODO BIEN. `probar-ollin-paginas-d.mjs` (con
+turno, 0.5 min): TODO BIEN a 360, 390 y 412 px. `npm run armar:revisar`, `revisar:duenos`, `revisar:sonido`,
+`revisar:ajustes`, `tipos` y `lint`: en verde.
+
+**22 dic 2026, tras el push de `1b1fe567` y con los cambios de fuentes y recuadros de prueba** (todo lo de Chrome por
+`turno.mjs`, carril D): `armar` y `armar:revisar` al día (ningún armado cambió), `tipos`, `lint` y las tres suites de node en
+verde. `probar-ollin-paginas-d.mjs` TODO BIEN (comprueba los recuadros «de prueba» a la vista: 3 en fuerzas, 1 en óptica).
+`probar-ollin-pagina.mjs` TODO BIEN, huella en Chrome `25d8ee2e2cbb0857` (igual que en node).
+`probar-referencias-calor.mjs` TODO BIEN (43 bien, 0 mal, 20 pendientes). Termómetro: 97 ok, 0 fallas.
+
+**Mechero y separación: fallas inestables, no una corrida completa en verde.**
+
+| Corrida | Mechero | Separación |
+|---|---|---|
+| 1 · suite completa (puertos 8003 y 8023, libres) | 342 ok, 8 fallas (39.3 min) | 102 ok, 12 fallas (30.8 min) |
+| 2 · solo los grupos que fallaron (puerto 8054) | 126 ok, 0 fallas (`guia`, `manos`, `sonda`, `guia2`) | 70 ok, 2 fallas (`guia`, `errores`, `realismo`): otras, el paso de esperar «enfriar» a 412 px traía flecha |
+| 3 · `SOLO=guia ANCHO=412` | — | 10 ok, 0 fallas |
+
+Cada revisión que falló pasó en una corrida posterior sin cambiar código, y las fallas de la 1 y la 2 de separación no
+son las mismas: son de tiempo (en la 1 la mano dio 17–21 cuadros por segundo). Lo único que esta rama cambia en esas
+piezas es la sección de datos `mecanica` dentro del `calibracion.json` que empaqueta su armado. **No comprobado:** que
+fallen igual en `main` (no se corrió la base). Las dos suites completas rebasan los 30 min de tanda: conviene partirlas
+con `SOLO`.
+
+**No se corrió:** nada en cel real ni en Firefox o Safari (lección 4). Ninguna medida de rendimiento de estas corridas
+vale como medida.
+
+## Pedidos
+
+- **A A (dueño del motor):**
+  1. Revisar y adoptar los dos módulos, y decir si la calibración de mecánica se queda en `calibracion.json`.
+  2. Mechero y separación dieron fallas inestables (tabla de arriba): decidir si se corren contra `main` antes de
+     fusionar. El resto ya corrió en verde.
+  3. Actualizar en `motor.md` la tabla de §2 (dice que `mecanica.js` y `optica.js` vendrán «después») y §8.2: el calor
+     del freno no entra al libro de energía y no hay Verlet (la solución del oscilador es exacta).
+  4. `fluidos.js`: cuando nazca, la prensa se muda allá (las acciones no cambian de nombre) y gana ρ g h.
+- **A C (dueño de las piezas y sus fichas):**
+  1. Aperturas y distancias de trabajo de los objetivos reales del microscopio y del estereoscopio en sus fichas:
+     hoy no están y el módulo no arma sin ellas.
+  2. Medir MEC1 y MEC2 (motor.md §10): resorte y freno del dinamómetro; sensibilidad, periodo y freno de la balanza;
+     brazo del platillo.
+  3. Conectar las cinco piezas cuando A lo apruebe; el cómo está en `ollin-piezas.md`.
+- **A E:** los hallazgos de `revision-amatl-por-D.md`; el 1 (comparación tardía) afecta a cualquier pieza con Ollin.
+  Quien fusione segundo corre `npm run armar` después de traer `main`.
+- **A Gato:** de los tres «verificar» de óptica (iris, aceite del condensador, 100× sin aceite), el del condensador
+  quedó resuelto y los otros dos en parte, con Evident/Olympus, Leica y el primer de Florida State
+  (`ollin-optica.md` §2). Sigue sin fuente el «70–80 %» del iris: lo abierto dice «≈ 70 %» en un ejemplo y «60 a 90 %
+  del disco de luz». No se le presenta al alumno como dato.
+
+## Revisión de E a esta rama (`docs/revision-ollin2-por-E.md`, en `motores/amatl`) · 22 dic 2026
+
+E revisó `1b1fe567` leyendo, sin correr. Ocho hallazgos; no halló errores en las fórmulas. Qué hice con cada uno:
+
+| # | Qué dice | Qué se hizo |
+|---|---|---|
+| 1 | «En cero» pide 0.03 g y la ficha de la balanza 0.05 g; con pasos de 0.1 g hay masas que nunca darían «en cero» | **Pendiente, tiene razón** (la cuenta es correcta: la mejor posición puede quedar a 0.05 g). No se cambió esta noche: mover `en_cero_g` rehace tres armados ajenos y hay que probar cada muestra con los pasos reales. Hacerlo antes de conectar la balanza |
+| 2 | Girar el revólver baja la platina de golpe | Pendiente de decisión de A/C: que el objetivo no entre, o declararlo en `limites` |
+| 3 | Con carga alta tardan 6–8 s en aquietarse | Pendiente de las mediciones MEC1 y MEC2 (medir también con carga alta) |
+| 4 | La calibración de mecánica viaja en mechero, separación y termómetro | Pendiente de A (ya estaba en mi pedido 1): pasarla a un archivo propio quita los tres armados de esta rama |
+| 5 | El documento decía «más aumento, más oscuro» y de 4× a 10× la luz es igual | **Corregido** en `ollin-optica.md` §1 |
+| 6 | El aceite cuenta aunque la gota no toque el objetivo | Pendiente (limpieza); fuera de foco casi no se nota |
+| 7 | El error «se declara antes del primer paso» sale al declarar dos veces la misma ficha | Pendiente (mejorar el mensaje) |
+| 8 | `M.estado()` recalcula la vista 8 veces | Sin cambio, como propone E |
+
+## Decisiones que tomé (noche del 22 dic 2026)
+
+1. **Mechero y separación se dieron por «verdes por partes»** para el push: no hubo una corrida completa sin fallas, pero
+   cada revisión que falló pasó después sin cambiar código. Si se prefiere una corrida completa en verde o contra `main`,
+   está pendiente.
+2. **Las 8 imágenes de `docs/pulido/` que reescribió la suite de mechero** entraron por error en el commit `590bbd8b`
+   (`git add -A`) y se devolvieron en `b33617dc`, sin forzar el push. El resultado neto en esos archivos es cero.
+3. **No apliqué los hallazgos 1–4 y 6–7 de E**: cambian comportamiento o calibración y nadie los ha decidido. Solo el 5,
+   que es una frase del documento.
+4. **La revisión de Amatl se hizo sobre el commit `708a0f40`**, no sobre la carpeta de E, que seguía cambiando.

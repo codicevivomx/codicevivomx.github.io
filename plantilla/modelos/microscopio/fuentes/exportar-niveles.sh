@@ -14,8 +14,8 @@ for NIVEL in ligera alta deluxe; do
   GLB="$(cd .. && pwd)/microscopio-$NIVEL.glb"
   NIVEL=$NIVEL "$BLENDER" -b -P "$(w armar-deluxe.py)" -- "$(w ../microscopio-detalle.glb)" "$(w "$GLB")" \
     "$(w "$LAB/microscopio-$NIVEL.blend")" | grep -E "^DLX (triangulos|revisar)" | sed "s/^/$NIVEL · /"
-  # ligera y alta con menos bits en posiciones y normales (12 y 6; deluxe 14 y 8): 15 % menos KB
-  Q=""; [ $NIVEL = deluxe ] || Q="-vp 12 -vn 6"
-  npx --yes gltfpack@1.3.0 -i "$GLB" -o "$GLB" -cc -kn -km -ke $Q
+  # 14 bits en posiciones y 8 en normales (lo de siempre de gltfpack) en los tres. Con 12 y 6 en ligera y alta el cono de
+  # los objetivos salía con astillas, «160/0.17» se leía «150/0.17», el vernier disparejo y las bandas del cromo chuecas
+  npx --yes gltfpack@1.3.0 -i "$GLB" -o "$GLB" -cc -kn -km -ke
 done
 node ../../kit-instrumentos/fuentes/revisar-niveles.mjs

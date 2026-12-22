@@ -17,7 +17,7 @@ Medidas del modelo leídas de `plantilla/modelos/balanza/balanza-deluxe.glb` (mm
 | Brazos escalonados | el trasero más alto (F1: «notched and tiered beams») | recostados 20° hacia atrás, escalonados 10 mm | Igual |
 | Pesas corredizas (jinetillos) | se corren con el dedo; en las vigas con muesca se asientan en ella | U invertida con cuña que entra en la muesca y placa índice con flecha | Igual |
 | Indicador (fiel) | aguja al extremo derecho que se lee contra la marca de cero de la torre | aguja con punta de color frente a la placa de cero (raya larga y 4 cortas) | Igual |
-| Ajuste de cero | perilla moleteada en el extremo izquierdo del brazo | perilla moleteada (moleteado de verdad en deluxe; dibujado en ligera y alta) que gira y avanza en su rosca | Igual |
+| Ajuste de cero | perilla moleteada en el extremo izquierdo del brazo | perilla moleteada (moleteado de verdad, 40 crestas, en los tres niveles) que gira y avanza en su rosca | Igual |
 | Amortiguación | magnética: aleta de aluminio entre imanes | aleta del brazo entre dos imanes en la ranura de la torre | Igual |
 | Tara | no la trae (solo 710-T0 y 760-00) | sin tara | Igual |
 | Pesas adicionales | se cuelgan de los pivotes del extremo derecho (accesorio aparte) | pivote a la vista, sin las pesas | Se queda: el guion no las usa |
@@ -65,16 +65,16 @@ Solo en los tres niveles (`NIVEL` puesto); `balanza.glb` de la página conserva 
 
 | Nivel | Triángulos | .glb | Qué cambia |
 |---|---|---|---|
-| ligera | 14 031 | 92 KB | torneados a 0.6 de sus lados; todas las letras y escalas de uso: escalas, números, flechas, cero, leyenda, marca y la etiqueta «Cloruro de sodio · NaCl» (el alumno lee qué pesa) |
-| alta | 18 606 | 116 KB | lados de siempre |
-| deluxe | 26 547 | 158 KB | torneados a 1.6; perilla de cero con moleteado de verdad (40 crestas, `negro_mate_moleteado`, `cv_moleteado: 1`) |
+| ligera | 15 091 | 96 KB | torneados a 0.6 de sus lados; todas las letras y escalas de uso: escalas, números, flechas, cero, leyenda, marca y la etiqueta «Cloruro de sodio · NaCl» (el alumno lee qué pesa) |
+| alta | 19 498 | 119 KB | lados de siempre |
+| deluxe | 26 547 | 158 KB | torneados a 1.6 |
 
 Mismos 16 nodos `balanza_*` (los 11 de la página, sin cambios de nombre ni pivote, más `balanza_vidrio_reloj`,
 `balanza_espatula`, `balanza_frasco_sal` y su `balanza_frasco_tapa`). Extras para el tacto: en cada jinete
 `cv_recorrido` (0.18 m en +x del brazo = el máximo), `cv_max_g` y `cv_paso_g` (100, 10 o 0 si corre libre); en el
 brazo `cv_giro_max` (1.3°, los topes del fiel); en la perilla de cero `cv_avance_por_vuelta` (1 mm).
 
-**Cuantización:** posiciones en 14 bits en los tres niveles (el microscopio usa 12 en ligera y alta): el paso medido en
+**Cuantización:** posiciones en 14 bits en los tres niveles (igual que el microscopio desde el 21 dic): el paso medido en
 los .glb es 0.0283 mm. Con 12 bits sería ≈0.11 mm y las rayas de 0.22 mm del brazo de 10 g saldrían de ancho
 disparejo. La capa más delgada (flecha negra sobre la placa índice del jinete) va a 0.08 mm = 2.8 pasos; rayas y
 números a 0.12 mm = 4.2 pasos; la etiqueta del frasco a 0.3 mm del vidrio.
