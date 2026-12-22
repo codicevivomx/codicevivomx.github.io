@@ -250,5 +250,23 @@ console.log("8. Blindaje y reglas del motor");
   ok(us < 2500, `costo de un paso con balanza y dinamómetro: ${us.toFixed(2)} µs (informativo; tope 2.5 ms)`);
 }
 
+console.log("9. Causas de la balanza: M.porque con los números de ese paso");
+{
+  // caben 1.3° ÷ 0.65°/g = 2 g de desequilibrio. Con 10 g en el platillo y sin pesas: al tope; se arregla con 10 g de pesas
+  const M = mundo(); M.balanza("b", {}); M.darPasos(2); M.balanza("b", { carga_g: 10 }); M.darPasos(100);
+  const t = M.porque("tope", "b");
+  ok(t && t.causa === "desequilibrio_mayor_que_el_tope" && cerca(t.datos.cabe_g, 2, 1e-9) && cerca(t.datos.desequilibrio_g, 10, 1e-9) && t.datos.tope === 1 && t.que_lo_cambiaria[0].que === "pesas_g" && t.que_lo_cambiaria[0].hacia === "mas" && cerca(t.que_lo_cambiaria[0].hasta, 10, 1e-9), `«tope»: ${t?.causa}, desequilibrio ${t?.datos.desequilibrio_g} g y caben ${t?.datos.cabe_g?.toFixed(2)} g (a mano 2.00); más pesas, hasta ${t?.que_lo_cambiaria[0].hasta} g`);
+  const q = M.porque("se_aquieta", "b");
+  ok(q && q.causa === "descansa_en_un_tope" && q.datos.en_cero === 0, `«se_aquieta» en el tope: ${q?.causa}`);
+  M.balanza("b", { pesas_g: 10 }); M.darPasos(600);
+  const z = M.porque("se_aquieta", "b");
+  ok(z && z.causa === "el_freno_lo_detuvo" && z.datos.en_cero === 1 && z.que_lo_cambiaria.length === 0 && z.paso > q.paso, `con 10 g de pesas: ${z?.causa}, en cero, nada que cambiar`);
+  // un golpe con la balanza equilibrada llega al tope sin desequilibrio
+  M.balanza("b", { golpe_grados_s: 60 }); M.darPasos(40);
+  const g = M.porque("tope", "b");
+  ok(g && g.causa === "la_oscilacion_llego_al_tope" && g.paso > z.paso && cerca(g.datos.desequilibrio_g, 0, 1e-9), `un golpe fuerte: ${g?.causa}`);
+  ok(M.porque("se_mueve", "b") === null, "«se_mueve» todavía no declara causa: null");
+}
+
 console.log(mal ? `\nMAL: ${mal} comprobaciones fallaron` : "\nTODO BIEN");
 process.exit(mal ? 1 : 0);

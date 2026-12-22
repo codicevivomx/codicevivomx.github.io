@@ -205,8 +205,9 @@ Diseño con riesgos y decisiones pedidas: `docs/ollin-materia.md`. Ninguna pieza
 
 ### Lo que hay
 
-- **Causas (D del encargo):** `M.porque(evento, id)` en el núcleo. Con causa: `se_satura`, `cristaliza`, `hierve`
-  (térmico), `derrame` (por `oleaje` o `mas_de_lo_que_cabe`), `turbio` y `se_aclara` (materia). Faltan mechero y balanza.
+- **Causas (D del encargo):** `M.porque(evento, id)` en el núcleo. Con causa: `se_satura`, `cristaliza`, `hierve`,
+  `se_apaga`, `llamarada` (térmico), `derrame`, `turbio`, `se_aclara` (materia), `tope` y `se_aquieta` de la balanza
+  (mecánica). Faltan: cambio de tipo de flama, `peligro_rojo`, `se_mueve`, `casi_seco` y `se_seca`.
 - **Materia (B):** `kit/ollin/materia.js` 0.1.0 con oleaje que se calma, remolino, derrame asentado en los libros del
   térmico, arena en suspensión por tamaño y pila con ángulo de reposo. Faltan chorro, goteo, salpicadura, espátula y
   charco con área.

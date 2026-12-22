@@ -103,8 +103,10 @@ export const mecanica = {
   subpasos: 1,
   datos,
   eventos: {
-    se_aquieta: { umbral: true, entra: "mecanica.quieto_s seguidos a menos de la tolerancia del equilibrio (o descansando en un tope)", sale: "se aleja más del doble de la tolerancia", evento_salida: "se_mueve" },
-    tope: { umbral: true, entra: "el brazo o el indicador llega a su tope (dato: +1 arriba o estirado, −1 abajo o encogido)", sale: "se separa del tope", evento_salida: "deja_el_tope" },
+    se_aquieta: { umbral: true, entra: "mecanica.quieto_s seguidos a menos de la tolerancia del equilibrio (o descansando en un tope)", sale: "se aleja más del doble de la tolerancia", evento_salida: "se_mueve",
+      causa: (ctx, e, i) => causaBalanza(ctx, e, i, false) },      // por ahora solo la balanza declara causas (docs/ollin-materia.md, parte D)
+    tope: { umbral: true, entra: "el brazo o el indicador llega a su tope (dato: +1 arriba o estirado, −1 abajo o encogido)", sale: "se separa del tope", evento_salida: "deja_el_tope",
+      causa: (ctx, e, i) => causaBalanza(ctx, e, i, true) },
   },
   limites: [
     { que: "Brazo e indicador con un grado de libertad y ángulos chicos (oscilador lineal)", deja_de_valer: "golpes, balanza desnivelada o cargada de lado, dinamómetro inclinado", hace: "no se simula: la pieza lo trata como error de uso" },
@@ -233,3 +235,22 @@ export const mecanica = {
 
   acciones: { balanza: accion(BALANZA), dinamometro: accion(DINAMOMETRO), prensa: accion(PRENSA) },
 };
+
+/**
+ * Causa de «tope» y «se_aquieta» en la balanza (22 dic 2026): solo datos, con los números de ese paso.
+ * cabe_g = tope_grados ÷ sensibilidad_grados_g: el desequilibrio más grande que el fiel marca sin llegar al tope.
+ * @param {any} ctx @param {Float64Array} e @param {number} i @param {boolean} esTope
+ */
+function causaBalanza(ctx, e, i, esTope) {
+  const m = ctx.mio, d = m.de[i]; if (!d || d.tipo !== BALANZA) return null;
+  const carga_g = e[m.oE[0] + i] * 1e3, pesas_g = e[m.oE[1] + i] * 1e3, cero_g = e[m.oE[2] + i] * 1e3, dm = carga_g - pesas_g + cero_g;
+  const cabe_g = d.hi * d.k / (G * d.r) * 1e3, x = e[m.oX + i], tope = e[m.oT + i], enCero = tope === 0 && (x < 0 ? -x : x) <= d.raya;
+  const datos = { carga_g, pesas_g, cero_g, desequilibrio_g: dm, cabe_g, angulo_grados: x / GRADO, tope, en_cero: enCero ? 1 : 0 };
+  // lo que la mano puede cambiar: las pesas, hasta igualar la carga (más el ajuste del cero)
+  const cambia = enCero ? [] : [{ que: "pesas_g", hacia: dm > 0 ? "mas" : "menos", hasta: carga_g + cero_g }];
+  const fuera = (dm < 0 ? -dm : dm) > cabe_g;
+  if (esTope) return fuera ? { causa: "desequilibrio_mayor_que_el_tope", datos, regla: "abs(desequilibrio_g) > cabe_g", que_lo_cambiaria: cambia }
+    : { causa: "la_oscilacion_llego_al_tope", datos, regla: "abs(angulo_grados) llega al tope con abs(desequilibrio_g) <= cabe_g", que_lo_cambiaria: cambia };
+  return tope !== 0 ? { causa: "descansa_en_un_tope", datos, regla: "tope != 0", que_lo_cambiaria: cambia }
+    : { causa: "el_freno_lo_detuvo", datos, regla: "quieto mecanica.quieto_s seguidos cerca del equilibrio", que_lo_cambiaria: cambia };
+}

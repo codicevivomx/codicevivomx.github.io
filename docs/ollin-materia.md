@@ -198,15 +198,15 @@ M.porque("se_satura", "vaso")        // o M.porque(e), con el objeto que entrega
 | separación | `derrame` | `mas_de_lo_que_cabe` · `oleaje` · `inclinado` | volumen, capacidad con esa inclinación, inclinación | **hecho** (`oleaje` y `mas_de_lo_que_cabe`, con cuenta a mano); `inclinado` llega con el chorro |
 | separación | `salpica` | `cae_de_alto` · `hervor_violento` | altura, velocidad al llegar, umbral | pendiente |
 | separación | `pasa_el_filtro` (nuevo) | `grano_mas_chico_que_el_poro` · `papel_roto` | tamaño del grano, poro del papel | pendiente |
-| mechero | `se_apaga` (sopla) | `flama_despegada` | aire, gas, segundos despegada | pendiente |
-| mechero | `llamarada` | `gas_suelto_en_rango` | gas suelto, % en volumen, límites | pendiente |
+| mechero | `se_apaga` | `flama_despegada` · `se_cerro_el_gas` · `se_apago_a_mano` | gas, aire primario, cortes, segundos que aguanta despegada | **hecho**. Límite: apagar a mano una flama que sopla también da `flama_despegada` (distinguirlo pide cambiar el dato del evento, que entra a la huella) |
+| mechero | `llamarada` | `gas_suelto_en_rango` | fracción de gas, límites inferior y superior, volumen | **hecho** |
 | mechero | tipo de flama cambia | `falta_aire` · `sobra_aire` | abertura del collarín, gas, cortes | pendiente |
 | mechero | `peligro_rojo` | `calor_cerca_de_la_mano` | temperatura, qué la calienta, distancia | pendiente |
-| balanza | `tope` | `desequilibrio_mayor_que_el_tope` | carga, pesas, desequilibrio, lo que cabe en la escala | pendiente |
+| balanza | `tope` | `desequilibrio_mayor_que_el_tope` · `la_oscilacion_llego_al_tope` | carga, pesas, cero, desequilibrio, lo que cabe en la escala | **hecho**, con cuenta a mano |
 | balanza | `se_mueve` | `cambio_la_carga` · `golpe` · `temblor` | qué entrada cambió y cuánto | pendiente |
-| balanza | `se_aquieta` | `freno` | tiempo que tardó, ángulo final, si quedó en cero | pendiente |
+| balanza | `se_aquieta` | `el_freno_lo_detuvo` · `descansa_en_un_tope` | los mismos, ángulo y si quedó en cero | **hecho**. El tiempo que tardó no va: pide guardar cuándo empezó a moverse |
 
-`salpica` y `pasa_el_filtro` llegan con B. Mechero y balanza siguen: sus datos ya existen en el térmico y la mecánica.
+`salpica` y `pasa_el_filtro` llegan con B. De mechero y balanza faltan el cambio de tipo de flama, `peligro_rojo` y `se_mueve`.
 
 ### Formato con E
 

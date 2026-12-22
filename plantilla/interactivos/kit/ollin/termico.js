@@ -87,8 +87,21 @@ export const termico = {
     se_satura: { umbral: true, entra: "lo disuelto llega al máximo", sale: "baja de 98 % del máximo",
       causa: (ctx, e, i) => causaSaturacion(ctx, e, i, "disuelto_llega_al_maximo", "disuelto_g >= maximo_g") },
     caliente: { umbral: true, entra: "sube de caliente_C.entra", sale: "baja de caliente_C.sale", evento_salida: "se_enfria" },
-    se_enciende: {}, se_apaga: {},
-    llamarada: { atencion: true },
+    se_enciende: {},
+    // causas del mechero (22 dic, carril D). Límite declarado: apagar a mano una flama que sopla también da «flama_despegada»
+    se_apaga: { causa(ctx, e, i, dato) {
+      const m = ctx.mio, f = m.fl, gas = Math.min(1, e[m.o_llave + i] / f.llave_max_grados), aire = f.aire_primario_max * Math.min(1, e[m.o_collarin + i] / f.collarin_max_grados);
+      const datos = { gas, aire_primario: aire, flama_anterior: dato, aire_max_sin_soplar: f.lambda_2, gas_min_para_soplar: f.gas_poco, sopla_apaga_s: f.sopla_apaga_s };
+      if (!(gas > 0)) return { causa: "se_cerro_el_gas", datos, regla: "gas == 0", que_lo_cambiaria: [{ que: "gas", hacia: "mas", hasta: null }] };
+      if (dato === 4) return { causa: "flama_despegada", datos, regla: "aire_primario > aire_max_sin_soplar y gas >= gas_min_para_soplar durante sopla_apaga_s",
+        que_lo_cambiaria: [{ que: "aire_primario", hacia: "menos", hasta: f.lambda_2 }, { que: "gas", hacia: "menos", hasta: f.gas_poco }] };
+      return { causa: "se_apago_a_mano", datos, regla: "encendida == 0", que_lo_cambiaria: [] };
+    } },
+    llamarada: { atencion: true, causa(ctx, e, i, dato) {
+      const g = ctx.mio.gas; if (!g) return null;
+      return { causa: "gas_suelto_en_rango", datos: { gas_fraccion: dato, limite_inferior: g.lie, limite_superior: g.lse, volumen_L: g.vol_m3 * 1e3 },
+        regla: "limite_inferior <= gas_fraccion <= limite_superior al prender", que_lo_cambiaria: [{ que: "gas_fraccion", hacia: "menos", hasta: g.lie }] };
+    } },
     peligro_aviso: { umbral: true, entra: "lo más caliente cerca de la mano llega a peligro.aviso_C (o baja de rojo a aviso)", sale: "baja de aviso_C − histeresis_C", evento_salida: "peligro_pasa" },
     peligro_rojo: { umbral: true, atencion: true, entra: "llega a peligro.rojo_C", sale: "baja de rojo_C − histeresis_C" },
     alambre_rojo: { umbral: true, entra: "el alambre llega a su rojo_C (tabla «alambres»: 800 °C, rojo cereza opaco)", sale: "baja de rojo_C − histeresis_rojo_C", evento_salida: "alambre_deja_el_rojo" },
