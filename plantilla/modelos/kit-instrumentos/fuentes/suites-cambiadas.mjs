@@ -27,7 +27,7 @@ const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.m
 const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2 };
 const args = process.argv.slice(2), todas = args.includes("--todas"), correr = args.includes("--correr");
 const base = args[args.indexOf("--base") + 1];
-const OLLIN_D = [K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-paginas-d.mjs")];        // 21 dic, carril D: mecánica y óptica (node) y sus dos páginas de prueba (Chrome)
+const OLLIN_D = [K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs"), K("probar-ollin-paginas-d.mjs")];        // 21 dic, carril D: mecánica y óptica (node) y sus dos páginas de prueba (Chrome)
 function suitesDe(archivos) {
   const s = new Set();
   for (const a of archivos) {

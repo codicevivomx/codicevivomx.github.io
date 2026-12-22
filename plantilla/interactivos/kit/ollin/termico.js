@@ -71,11 +71,21 @@ export const termico = {
   subpasos: 1,
   datos,
   eventos: {
-    hierve: { umbral: true, atencion: true, entra: "4 pasos seguidos hirviendo (0.2 s)", sale: "20 pasos seguidos sin hervir (1 s)", evento_salida: "deja_de_hervir" },
+    hierve: { umbral: true, atencion: true, entra: "4 pasos seguidos hirviendo (0.2 s)", sale: "20 pasos seguidos sin hervir (1 s)", evento_salida: "deja_de_hervir",
+      causa(ctx, e, i) {
+        const m = ctx.mio, c = m.cont[i]; if (!(c >= 0)) return null;
+        let dis = 0; for (let k = 0; k < NS; k++) dis += e[m.casM[k * 3 + 1] + c];
+        return { causa: "llega_a_ebullicion",
+          datos: { temperatura_C: e[m.o_temperatura_K + c] - T_REF, ebullicion_C: e[m.o_ebullicion_K + c] - T_REF, ebullicion_agua_del_lugar_C: ebullicionAgua_K(ctx, e[m.xAmb + 1]) - T_REF, presion_kPa: e[m.xAmb + 1] * 1e-3, disuelto_g: dis * 1e3, calor_de_flama_W: e[m.o_flama_W + i] },
+          regla: "temperatura_C >= ebullicion_C",
+          que_lo_cambiaria: [{ que: "calor_de_flama_W", hacia: "menos", hasta: null }, { que: "presion_kPa", hacia: "mas", hasta: null }] };
+      } },
     se_seca: { atencion: true },
     casi_seco: { umbral: true, atencion: true, entra: "menos de casi_seco_mL.entra de líquido", sale: "más de casi_seco_mL.sale" },
-    cristaliza: { umbral: true, entra: "aparece el primer cristal", sale: "ya no quedan cristales" },
-    se_satura: { umbral: true, entra: "lo disuelto llega al máximo", sale: "baja de 98 % del máximo" },
+    cristaliza: { umbral: true, entra: "aparece el primer cristal", sale: "ya no quedan cristales",
+      causa: (ctx, e, i) => causaSaturacion(ctx, e, i, "queda_solido_y_ya_casi_no_cabe", "sin_disolver_g > 0 y disuelto_g >= 0.98 * maximo_g") },
+    se_satura: { umbral: true, entra: "lo disuelto llega al máximo", sale: "baja de 98 % del máximo",
+      causa: (ctx, e, i) => causaSaturacion(ctx, e, i, "disuelto_llega_al_maximo", "disuelto_g >= maximo_g") },
     caliente: { umbral: true, entra: "sube de caliente_C.entra", sale: "baja de caliente_C.sale", evento_salida: "se_enfria" },
     se_enciende: {}, se_apaga: {},
     llamarada: { atencion: true },
@@ -803,3 +813,21 @@ function presionAmbiente(a) {
 function humedad(h) { if (h === undefined || h === null) throw new Error("Ollin: falta la humedad del ambiente (0 a 1): no hay valor por omisión"); if (noNeg(h, "ambiente.humedad") > 1) throw new Error("Ollin: la humedad va de 0 a 1"); return h; }
 /** Punto de ebullición del agua sola a la presión P (Pa), con el tramo de Antoine de 344 a 373 K. @param {any} ctx @param {number} P */
 function ebullicionAgua_K(ctx, P) { const m = ctx.mio, mat = ctx.mat; mat[0] = P * 1e-5; ctx.lnEn(mat, 0); return m.antE[1] / (m.antE[0] - mat[0] / LN10) - m.antE[2]; }
+
+/**
+ * Causa de «se_satura» y «cristaliza» (22 dic 2026, carril D; docs/ollin-materia.md, parte D): solo datos, con los números
+ * del paso. Habla del soluto más cerca de su máximo. maximo_g = solubilidad a esa temperatura × agua ÷ 100.
+ * @param {any} ctx @param {Float64Array} e @param {number} i @param {string} causa @param {string} regla
+ */
+function causaSaturacion(ctx, e, i, causa, regla) {
+  const m = ctx.mio, c = m.cont[i]; if (!(c >= 0)) return null;
+  const agua = e[m.casM[0] + c], tC = e[m.casE + c] / capacidad(m, e, c); let s = -1, lleno = -1;
+  for (let k = 0; k < NS; k++) { if (!m.soluto[k]) continue; const max = solubilidad(m.sol[k], tC) * agua / 100, r = max > 0 ? e[m.casM[k * 3 + 1] + c] / max : 0; if (r > lleno) { lleno = r; s = k; } }
+  if (s < 0) return null;
+  const sol100 = solubilidad(m.sol[s], tC), dis = e[m.casM[s * 3 + 1] + c], sol = e[m.casM[s * 3 + 2] + c];
+  return { causa, sustancia: SUST[s],
+    datos: { disuelto_g: dis * 1e3, maximo_g: sol100 * agua * 10, sin_disolver_g: sol * 1e3, agua_g: agua * 1e3, temperatura_C: tC, solubilidad_g_100g: sol100 },
+    regla,
+    // con cuánta agua cabría todo; cuánto ayudaría calentar no se calcula aquí: null
+    que_lo_cambiaria: [{ que: "agua_g", hacia: "mas", hasta: sol100 > 0 ? (dis + sol) * 1e5 / sol100 : null }, { que: "temperatura_C", hacia: "mas", hasta: null }] };
+}

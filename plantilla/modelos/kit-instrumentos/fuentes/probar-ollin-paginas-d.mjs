@@ -1,3 +1,4 @@
+// (22 dic: también materia.html, el prototipo de materia y causas, con su medición en ligera y CPU ×6.)
 // Ollin en el navegador: las páginas de prueba de fuerzas y de óptica (interactivos/ollin/fuerzas.html y optica.html) a
 // 360, 390 y 412 px con DPR 3. Comprueba que cargan sin errores, que cada control tiene su etiqueta, que mover un control
 // (con su evento de verdad) cambia lo que el motor calcula y lo que la página dice, que nada se sale del ancho y que
@@ -90,6 +91,42 @@ try {
   ok(await hasta(`__ollin.mundo().ver("inst").apertura_condensador === null`) && /20×/.test(await texto("l-aumento")) && /10\.00 mm/.test(await texto("l-campo")) && /no tiene/.test(await texto("l-condensador")) && (await ev(`document.getElementById("iris").hidden && document.getElementById("aceite").closest(".botones").hidden`)), `estereoscopio: ${await texto("l-aumento")}, campo ${await texto("l-campo")}, sin iris ni aceite a la vista`);
   ok((await ev(`__ollin.mundo().fallas`)) === 0, "ningún paso falló");
   await anchos("ollin/optica.html");
+
+  console.log("3. Materia y causas (22 dic)");
+  const LISTO = "!!window.__ollin?.mundo()", vaso = "__ollin.mundo().ver('vaso')";
+  await A.abrir("ollin/materia.html", { ancho: 360, alto: 800, dpr: 3, listo: LISTO });
+  a = await accesible();
+  ok(a.sin.length === 0 && a.svg === 0 && a.vivos === 2 && a.h1 === 1, `cada control con su etiqueta (${a.sin.join(", ") || "todos"}), el dibujo con su descripción y dos avisos en vivo (mensaje y causa)`);
+  ok(await ev(`[...document.querySelectorAll(".de-prueba")].filter((p) => p.getClientRects().length && /de prueba/.test(p.textContent)).length`) >= 1, "los valores de prueba están marcados a la vista");
+  ok(/100\.2 mL/.test(await texto("l-agua")) && /Todavía no pasa nada/.test(await texto("c-evento")), `empieza con 100 g de agua (${await texto("l-agua")}) y sin causa`);
+  // llenar de más: 100 + 3 × 25 = 175 g; caben 169.6 mL
+  for (let k = 0; k < 3; k++) await tocar("verter");
+  ok(await hasta(`__ollin.causa()?.causa === "mas_de_lo_que_cabe"`) && /mas_de_lo_que_cabe/.test(await texto("c-evento")) && /cabe_mL/.test(await texto("c-datos")) && /liquido_mL > cabe_mL/.test(await texto("c-regla")), `verter de más: el panel dice «${await texto("c-evento")}» con sus datos y su regla`);
+  ok(await hasta(`!${vaso}.derramando`) && Math.abs(await ev(`(() => { const M = __ollin.mundo(); let vapor = 0; for (const id of ["vaso:contenido", "mesa:contenido"]) for (const r of M.balance(id)) if (r.libro.startsWith("masa") && r.a === "ambiente") vapor += r.cantidad * 1e3; return M.masa_g("vaso") - 100 + M.masa_g("mesa") - 5000 + vapor - __ollin.puesto(); })()`)) < 1e-6, `la masa cuadra después de derramar: ${await texto("m-detalle")}`);
+  await A.foto("ollin-materia.png");
+  // un golpe con el vaso casi lleno: derrame por oleaje
+  await tocar("reiniciar"); await tocar("verter"); await tocar("verter"); await tocar("sacudir");
+  ok(await hasta(`__ollin.causa()?.evento === "derrame" && __ollin.causa().causa === "oleaje"`), `sacudir el vaso con 150 g: «${await texto("c-evento")}»`);
+  ok(await hasta(`${vaso}.en_calma`, 20000), "el oleaje se calma solo");
+  // revolver con arena: se enturbia y, al dejar de revolver, se aclara
+  await tocar("reiniciar"); await tocar("echar-arena"); await pon("revolver", 2);
+  ok(await hasta(`${vaso}.turbio && ${vaso}.hundimiento_mm > 1`) && /turbia/.test(await texto("mensaje")), `revolver con arena: «${await texto("mensaje")}»`);
+  await pon("revolver", 0);
+  ok(await hasta(`__ollin.causa()?.evento === "se_aclara"`, 30000), `dejar de revolver: «${await texto("c-evento")}»`);
+  ok((await ev(`__ollin.mundo().fallas`)) === 0 && (await ev(`document.getElementById("falla").hidden`)), "ningún paso falló");
+  await anchos("ollin/materia.html");
+  // «reducir movimiento»: la superficie se dibuja plana aunque el motor sí tenga oleaje
+  await A.abrir("ollin/materia.html?movimiento=reducido", { ancho: 360, alto: 800, dpr: 3, listo: LISTO });
+  await tocar("sacudir");
+  const plano = await ev(`(() => { const ys = document.getElementById("liquido").getAttribute("d").split("L").slice(1).map((p) => p.split(" ")[1].replace("Z", "")); return { plana: new Set(ys).size === 1, ola: ${vaso}.ola_mm }; })()`);
+  ok(plano.plana && plano.ola > 1 && await ev(`document.getElementById("agitador").hidden`), `reducir movimiento: superficie plana en el dibujo con ${plano.ola.toFixed(1)} mm de oleaje en el motor`);
+  // rendimiento: calidad ligera con la CPU frenada 6 veces, revolviendo y con oleaje. Mínimo 30 cuadros por segundo
+  await A.abrir("ollin/materia.html?calidad=ligera", { ancho: 360, alto: 800, dpr: 3, listo: LISTO });
+  await tocar("echar-arena"); await tocar("echar-sal"); await pon("revolver", 2);
+  await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 });
+  await A.w(1500); let peor = 1e9; for (let k = 0; k < 5; k++) { await ev("document.getElementById('sacudir').click()"); await A.w(1100); const c = await ev("__ollin.cps()"); if (c < peor) peor = c; }
+  await A.cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
+  ok(peor >= 30, `ligera con CPU ×6, revolviendo y sacudiendo: ${peor.toFixed(1)} cuadros por segundo en el peor segundo de 5 (mínimo 30; Chrome sin ventana de esta PC, no un cel)`);
 
   const cons = A.consola.filter((l) => !/favicon/.test(l));          // el servidor de prueba no tiene favicon: no es de la página
   ok(cons.length === 0, `consola limpia (${cons.slice(0, 3).join(" | ") || "sin avisos"})`);

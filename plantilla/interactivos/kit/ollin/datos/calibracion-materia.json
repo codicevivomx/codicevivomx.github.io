@@ -1,0 +1,28 @@
+{
+  "version": "prueba-1 (2026-12-22)",
+  "nota": "Calibración DE PRUEBA del módulo de materia de Ollin (prototipo; docs/ollin-materia.md). NADA está medido ni tiene todavía fuente abierta: todos los valores son supuestos para que el prototipo se mueva, «verificar». No se le presentan al alumno como dato. Los que consigan fuente pasan a datos/materia.json.",
+  "materia": {
+    "quieto_s": 1,
+    "oleaje": { "freno": 0.04, "calma_mm": 0.3, "inclinacion_max_grados": 35 },
+    "remolino": { "sube_s": 0.5, "frena_s": 4, "giro_pleno_rad_s": 12 },
+    "suspension": { "levanta_veces": 3, "levanta_s": 0.4, "turbio_entra": 0.2, "turbio_sale": 0.05 },
+    "arena": {
+      "clases": [
+        { "nombre": "fina", "grano_mm": 0.19, "fraccion": 0.3, "caida_m_s": 0.021 },
+        { "nombre": "media", "grano_mm": 0.375, "fraccion": 0.5, "caida_m_s": 0.053 },
+        { "nombre": "gruesa", "grano_mm": 0.75, "fraccion": 0.2, "caida_m_s": 0.1 }
+      ]
+    },
+    "granel": {
+      "arena": { "densidad_kg_m3": 1555, "reposo_grados": 34 },
+      "sal": { "densidad_kg_m3": 1200, "reposo_grados": 26.6 }
+    }
+  },
+  "notas": {
+    "materia.oleaje": "freno: fracción del freno crítico (0.04 = el oleaje se va en unos segundos). calma_mm: con la orilla a menos de 0.3 mm de su nivel se da por quieto. inclinacion_max_grados: recorte del modelo de plano. Supuestos, «verificar»",
+    "materia.remolino": "sube_s y frena_s: tiempos en que el líquido alcanza el giro del agitador y en que se frena solo. giro_pleno_rad_s: giro que cuenta como agitación completa (≈ 2 vueltas por segundo). Supuestos, «verificar»",
+    "materia.suspension": "levanta_veces: la orilla del remolino debe ir 3 veces más rápido que la caída del grano para levantarlo; levanta_s: tiempo en que lo levanta. turbio: fracción de la arena en suspensión con la que el agua se da por turbia o clara. Supuestos, «verificar»",
+    "materia.arena": "tres clases de grano (centro de las clases fina, media y gruesa de Wentworth: materia.json) con su parte de la masa (supuesto) y su velocidad de caída en agua a 20 °C, calculada a mano con la fórmula de Ferguson y Church (0.021, 0.053 y 0.10 m/s). La fórmula está en «verificar»: de prueba",
+    "materia.granel": "arena: 1555 kg/m³ y 34° (materia.json, fuentes de segunda opción). Sal: 1200 kg/m³ (centro del rango 1120–1280) y 26.6° (centro de los dos valores de una patente). De prueba, «verificar»"
+  }
+}

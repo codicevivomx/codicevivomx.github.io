@@ -13,7 +13,7 @@ tiempos y tamaños de abajo que no dicen «medido» son cuentas, no mediciones.
 | # | Decisión | Estado |
 |---|---|---|
 | B1 | Brazo de 0.075 m, como **supuesto** | hecho en `calibracion-mecanica.json` (inercia y freno escalados ×1.5 para conservar 0.8 s y 0.25 del crítico con el brazo vacío) |
-| B2 | No hay balanza real: el tiempo con carga se fija con un manual o video público, o queda «supuesto» | **pendiente**: no se ha buscado la fuente. Con la calibración de hoy, 610 g tardarían ≈ 10 s (cuenta) |
+| B2 | No hay balanza real: el tiempo con carga se fija con un manual o video público, o queda «supuesto» | **con fuente pública, sin aplicar (22 dic):** dos fichas de fabricante de balanzas de triple brazo de 610 g con amortiguación magnética declaran el tiempo de estabilización: **3 s** (Adam Equipment, TBB 610S/2610S/2610T, ficha EN/FR/SP-6062, 2016) y **2 s** (Velab VE-2610, ficha «MX»). D abrió los dos PDF. **Ninguna dice con qué carga ni desde qué oscilación**, así que sirven de referencia («2 a 3 s»), no de calibración. Con la calibración de hoy, 610 g tardarían ≈ 10 s (cuenta): queda fuera de eso y apunta a subir el freno, que es el hallazgo 3 de E (en espera). No cambié ningún número |
 | B3 | Golpe y temblor en el módulo | hecho: `golpe_grados_s` y `temblor_g` (mecánica 1.1.0), con sus casos de suite |
 | B4 | `en_cero` sale de Ollin | el módulo ya lo da; la pieza lo usará al conectar |
 | M2 | Brillo de Ollin ((apertura ÷ aumento)²) | el módulo ya lo da |
