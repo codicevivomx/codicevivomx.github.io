@@ -298,7 +298,7 @@ def hacer_perilla_cero():
     L, ri, ro, b = 0.008, 0.0020, 0.0078, 0.0012
     perfil = [(ri, 0.0), (ro - b, 0.0), (ro, b), (ro, L - b), (ro - b, L), (ri, L), (ri, 0.0)]
     marco = c.hacia((1, 0, 0), (-0.187, 0, Z0))
-    if NIVEL == "deluxe":                                 # moleteado de verdad: 40 crestas (cv_moleteado: caras planas)
+    if NIVEL:                                             # moleteado de verdad en los tres niveles: 40 crestas (cv_moleteado: caras planas)
         partes = c.perilla("perilla_cero", ro, L, 40, marco, M["negro"])
         partes[0].data.materials[0] = M["negro_moleteado"]
         p = c.unir(partes, "balanza_tornillo_cero")
@@ -311,7 +311,7 @@ def hacer_perilla_cero():
         a = 2 * math.pi * (k + 0.5) / 24
         d = Vector((math.cos(a), math.sin(a), 0))
         o = c.tubo(f"estria_{k}", [d * (ro + 0.00005) + Vector((0, 0, b + 0.0003)), d * (ro + 0.00005) + Vector((0, 0, L - b - 0.0003))],
-                   0.00022, M["negro_moleteado" if NIVEL else "surco"], lados=4, tapa=False)
+                   0.00022, M["surco"], lados=4, tapa=False)
         o.matrix_world = marco
         estrias.append(o)
     p = c.unir([an] + estrias, "balanza_tornillo_cero")
