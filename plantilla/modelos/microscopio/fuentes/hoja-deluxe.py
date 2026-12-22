@@ -1,4 +1,4 @@
-"""Hoja de render deluxe de un instrumento (microscopio, balanza o mechero), para que Gato apruebe el estilo (docs/tlahcuilo.md §2 y §7).
+"""Hoja de render deluxe de un instrumento (microscopio, balanza, mechero o separación), para que Gato apruebe el estilo (docs/tlahcuilo.md §2 y §7).
 
 Estilo ilustrado de Tlahcuilo en Eevee: materiales de kit/npr.py (3 tonos pintados; metal en bandas con brillo
 dibujado) y tinta del códice (#3A2716) con Freestyle: silueta gruesa, aristas finas. El moleteado y el grabado no
@@ -35,7 +35,7 @@ TINTA, PAPEL = "3A2716", "EFE3C8"
 NIVEL_TITULO = os.environ.get("HOJA_NIVEL", "")
 GUARDAR = os.environ.get("HOJA_GUARDAR") == "1"
 sc = bpy.context.scene
-RAIZ = next(n for n in ("microscopio", "balanza", "mechero") if n in bpy.data.objects)
+RAIZ = next(n for n in ("microscopio", "balanza", "mechero", "separacion") if n in bpy.data.objects)
 
 # ---------------------------------------------------------------- materiales ilustrados (por cv_tipo)
 def plano(nombre, hx):
@@ -145,7 +145,7 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
                 n = metal_bandas(m.name + "_npr", hx, list(m["cv_bandas_pos"]), list(m["cv_bandas_gris"]))
             elif tipo == "metal":
                 n = npr.material_metal_pintado(m.name + "_npr", gris=max(0.3, gris))
-            elif tipo in ("led", "flama"):           # la flama: color parejo, y su cv_opacidad más abajo
+            elif tipo in ("led", "flama", "plano"):  # sin luz, como en la página: la flama (su cv_opacidad, más abajo) y los grabados
                 n = plano(m.name + "_npr", hx)
             elif tipo == "vidrio":
                 n = npr.material_toon(m.name + "_npr", hex_base=hx, papel=0.0, temblor=0.015, giro_sombra=0.0,

@@ -17,7 +17,8 @@ w() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
 SOLO="${1:-}"
 declare -A GLB=([microscopio]=frente,4x,10x,40x,100x,ocular,etiqueta,vernier_x,vernier_y,laminilla
   [balanza]=lectura,b500,b100,b10a,b10b,b10c,j500,j100,j10,fiel,base,frasco
-  [mechero]=frente,azul,amarilla,abierto,cerrado,boca,base,entrada,manguera,cerillos)
+  [mechero]=frente,azul,amarilla,abierto,cerrado,boca,base,entrada,manguera,cerillos
+  [separacion]=filtrar_cerca,papel,gota,escala,arena,sal,asiento,base,tela,pinzas)
 GLB_CUADROS=${GLB[$INSTR]}
 declare -A TITULO=([ligera]=Ligera [alta]=Alta [deluxe]=Deluxe)
 for N in ligera alta deluxe; do

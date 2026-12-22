@@ -2449,3 +2449,16 @@ Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instru
 - Las ventanas de aire son reales: al girar el collarín se ve la esprea.
 - Medidas distintas a las de la página: tubo Ø 11 (antes 12.5) y base Ø 85 (antes 90). Revisa pinzas y manos si se apoyan ahí.
 - Las tres flamas y la grieta vienen en el `.glb`: la página decide cuál se ve. Ficha: `docs/fidelidad/mechero-deluxe.md`.
+
+## C → A · 22 dic · separación en tres niveles (`piezas/separacion-deluxe`)
+
+- `separacion-{ligera,alta,deluxe}.glb`: 169, 246 y 299 KB. Un solo paquete con las siete piezas (`embudo`, `soporte`, `vaso`,
+  `capsula`, `tripie`, `agitador`, `pinzas`). Los siete `.glb` sueltos de la página no cambian.
+- **Cada pieza está en su propio origen, así que en el paquete salen encimadas:** toma cada nodo por su nombre y ponlo en
+  su lugar, como hoy con los sueltos. Nombres, padres y pivotes son los mismos (`revisar-piezas.mjs` los compara).
+- Extra nuevo: `cv_giro_max` (37°) en `pinzas_brazo_a` y `pinzas_brazo_b`.
+- **Bandas de metal:** usa tres juegos (los de la balanza). `npr.js` admite cuatro por página: con balanza y mechero en la
+  misma escena, cuenta los juegos distintos; el quinto se pinta como metal de siempre y avisa en consola.
+- **Para revisar en la página (no lo toqué):** en `separacion.js`, el vaso del filtrado se pone a 0.033 m del tallo del
+  embudo. Con radio interior de 32.2 mm y tallo de Ø 8, la pared del vaso atraviesa el tallo. A 0.0282 lo toca sin cruzarlo.
+- Ficha: `docs/fidelidad/separacion-deluxe.md`.

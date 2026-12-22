@@ -4,16 +4,17 @@
 // Truena (código 1) si algo difiere.
 //
 //     node plantilla/modelos/kit-instrumentos/fuentes/revisar-niveles.mjs [<carpeta> <prefijo>]
-//     (por omisión todos los de INSTRUMENTOS: microscopio, balanza y mechero)
+//     (por omisión todos los de INSTRUMENTOS: microscopio, balanza, mechero y separación)
 //
 // Nodos del esqueleto: los que empiezan con el nombre del instrumento («micro…» en el microscopio); las mallas sueltas
 // pueden cambiar de nivel a nivel (es lo que cambia), los nodos no.
 import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const RAIZ = resolve(import.meta.dirname, "..", "..", "..", "..");
 // carpeta, prefijo de los .glb, prefijo de los nodos del esqueleto y KB propios (21 dic: el microscopio necesita 14 bits)
-const INSTRUMENTOS = [["plantilla/modelos/microscopio", "microscopio", "micro", { ligera: 190, alta: 280 }], ["plantilla/modelos/balanza", "balanza", "balanza"], ["plantilla/modelos/mechero", "mechero", "mechero"]];
+const INSTRUMENTOS = [["plantilla/modelos/microscopio", "microscopio", "micro", { ligera: 190, alta: 280 }], ["plantilla/modelos/balanza", "balanza", "balanza"], ["plantilla/modelos/mechero", "mechero", "mechero"], ["plantilla/modelos/separacion", "separacion", "separacion|embudo|soporte|vaso|capsula|tripie|agitador|pinzas"]];
 const ARG = process.argv.slice(2);
 // tlahcuilo.md §3: KB del paquete y triángulos por cuadro
 const PRESUPUESTO = { ligera: [170, 60000], alta: [250, 120000], deluxe: [600, 250000] };
@@ -33,7 +34,7 @@ export function esqueleto(g, nodo = "micro") {
   const r = (x) => (Math.abs(x) < 5e-7 ? 0 : Math.round(x * 1e6) / 1e6);
   const fuera = {};
   (g.nodes || []).forEach((n, i) => {
-    if (!(n.name || "").startsWith(nodo)) return;
+    if (!new RegExp(`^(${nodo})`).test(n.name || "")) return;
     const p = padre[i] === undefined ? "(raíz)" : g.nodes[padre[i]].name;
     const t = (n.translation || [0, 0, 0]).map(r), q = (n.rotation || [0, 0, 0, 1]).map((x) => r(x * 10) / 10),
       s = (n.scale || [1, 1, 1]).map(r);
@@ -103,5 +104,6 @@ function revisar(carpeta, prefijo, nodo, topes = {}) {
   const a = esqueleto(g(0.1)).micro_a, b = esqueleto(g(0.100002)).micro_a, c = esqueleto(g(0.1000002)).micro_a;
   if (a === b || a !== c) throw new Error("revisar-niveles: el comparador de pivotes no distingue 1 µm");
 }
+const DIRECTO = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);   // otras pruebas importan sus funciones
 const lista = ARG.length ? [[ARG[0], ARG[1], ...(INSTRUMENTOS.find((i) => i[1] === ARG[1])?.slice(2) ?? [ARG[1]])]] : INSTRUMENTOS;
-if (!lista.map((i) => revisar(...i)).every(Boolean)) process.exit(1);
+if (DIRECTO && !lista.map((i) => revisar(...i)).every(Boolean)) process.exit(1);
