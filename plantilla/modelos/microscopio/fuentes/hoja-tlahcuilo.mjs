@@ -1,29 +1,29 @@
 // Hoja comparativa de Tlahcuilo (docs/tlahcuilo.md §7): los 26 cuadros de la hoja de Blender aprobada
-// (docs/fidelidad/microscopio-deluxe-hoja.webp, hoja-deluxe.py) junto a lo que pinta el navegador en ligera y en alta,
+// (docs/fidelidad/microscopio-deluxe-hoja.webp, hoja-deluxe.py) junto a lo que pinta el navegador en ligera, en alta y en deluxe,
 // con las mismas cámaras, para revisar cuadro por cuadro.
 //
 //   node hoja-tlahcuilo.mjs [carpeta de salida] [cuadros: taller,luz,…]        (Node ≥ 22, Chrome; por el semáforo: turno.mjs)
 //
-// Salida (por omisión, Descargas\amoxtli-docs\tlahcuilo-etapa1-hoja, fuera del repo: son 26 imágenes a tamaño completo):
-//   NN-<cuadro>.webp   Blender · ligera · alta, cada columna a 1440 × 1728 (Blender y ligera, al doble de su tamaño)
+// Salida (por omisión, docs/fidelidad/tlahcuilo-hoja/ en el repo: siempre los mismos nombres, cada ronda reemplaza a la
+// anterior; tope de 6 MB en total, WebP calidad 80; solo capturas de la pieza, el repo es público):
+//   NN-<cuadro>.webp   Blender · ligera · alta · deluxe, cada columna a 1440 × 1728 (Blender y ligera, al doble de su tamaño)
 //   index.html         las 26, una debajo de otra
-//   y en el repo, docs/fidelidad/tlahcuilo-etapa1-hoja.webp: las 26 en chico, en una sola hoja
 //
 // Cómo se dibuja cada nivel, igual que en un aparato:
 //   ligera  1 px por px de CSS, sin suavizado de bordes (kit/calidad.js)
 //   alta    2 px por px de CSS, con suavizado
+//   deluxe  2 px por px de CSS, con la pasada de tinta en pantalla (kit/tinta.js) y la luz prendida con su cono
 // La cámara es la de hoja-deluxe.py (ortográfica; encuadra las mismas piezas con el mismo margen), calculada con el
 // modelo de alta. El modelo va en reposo (los pivotes del manifiesto), como en Blender. La luz es la de la página.
 import { arrancar } from "../../kit-instrumentos/fuentes/probador.mjs";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), REPO = join(AQUI, "..", "..", "..", "..");
-const SALIDA = process.argv[2] || join(homedir(), "Downloads", "amoxtli-docs", "tlahcuilo-etapa1-hoja");
+const SALIDA = process.argv[2] || join(REPO, "docs", "fidelidad", "tlahcuilo-hoja"), TOPE_MB = 6, CALIDAD = 0.8;
 const SOLO = process.argv[3] ? process.argv[3].split(",") : null;
-const HOJA = join(REPO, "docs", "fidelidad", "microscopio-deluxe-hoja.webp"), RESUMEN = join(REPO, "docs", "fidelidad", "tlahcuilo-etapa1-hoja.webp");
+const HOJA = join(REPO, "docs", "fidelidad", "microscopio-deluxe-hoja.webp");
 mkdirSync(SALIDA, { recursive: true });
 
 // Los cuadros de hoja-deluxe.py (CUADROS), en su orden. dir: desde dónde mira la cámara, en ejes de Blender (Z arriba).
@@ -68,7 +68,11 @@ function enPagina() {
   const { THREE, escena, SOL, uSolVista } = window.__demo.tres(), T = window.__tlahcuilo, M = T.manifiesto;
   const ANCHO = 720, ALTO = 864, PAPEL = 0xefe3c8;
   const hacer = (antialias) => { const r = new THREE.WebGLRenderer({ antialias, alpha: false, preserveDrawingBuffer: true }); r.setClearColor(PAPEL, 1); return r; };
-  const R = { ligera: hacer(false), alta: hacer(true) }, ESCALA = { ligera: 1, alta: 2 };
+  const R = { ligera: hacer(false), alta: hacer(true), deluxe: hacer(false) }, ESCALA = { ligera: 1, alta: 2, deluxe: 2 };
+  const NIVELES = ["ligera", "alta", "deluxe"].filter((n) => T.vestidos[n]);
+  const pintor = T.vestidos.deluxe ? T.pintorDe(R.deluxe) : null;      // la tinta de deluxe va en pantalla
+  R.deluxe.info.autoReset = false;
+  T.luz(true, 1, 1);
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
   const b2g = ([x, y, z]) => new THREE.Vector3(x, z, -y);                       // de ejes de Blender (Z arriba) a glTF (Y arriba)
   const esNodo = (o) => !!o.name && T.nodos[o.name] === o;
@@ -132,34 +136,35 @@ function enPagina() {
     const antes = todas.map((o) => o.visible), perchas = [];
     for (const n in T.vestidos) for (const p of T.vestidos[n].perchas.values()) { perchas.push([p, p.visible]); p.visible = n === nivel; }     // solo este nivel
     todas.forEach((o, i) => { o.visible = !fuera.has(o) && (o.userData.cvMuestra ? o.userData.cvVerMuestra : antes[i]); });
+    const led = T.vestidos[nivel].led; if (led?.userData.ledOn) led.color.copy(led.userData.ledOn);      // la luz prendida, como en la hoja de Blender
     cam.position.fromArray(c.pos); cam.quaternion.fromArray(c.quat);
     cam.top = c.esc / 2; cam.bottom = -c.esc / 2; cam.right = c.esc / 2 * ANCHO / ALTO; cam.left = -cam.right; cam.near = 0.01; cam.far = 100;
     cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
     const r = R[nivel], k = ESCALA[nivel];
     r.setPixelRatio(1); r.setSize(ANCHO * k, ALTO * k, false);
     uSolVista.value.copy(SOL).transformDirection(cam.matrixWorldInverse);
-    r.render(escena, cam);
-    const info = { triangulos: r.info.render.triangles, llamadas: r.info.render.calls };
+    let info;
+    if (nivel === "deluxe" && pintor) { T.cono(); r.info.reset(); pintor.dibujar(escena, cam); info = { triangulos: r.info.render.triangles - 2, llamadas: r.info.render.calls - 1 }; }
+    else { r.render(escena, cam); info = { triangulos: r.info.render.triangles, llamadas: r.info.render.calls }; }
     todas.forEach((o, i) => { o.visible = antes[i]; });
     for (const [p, v] of perchas) p.visible = v;
     return { lienzo: r.domElement, info };
   }
   const img = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error("no cargó la hoja de Blender")); i.src = src; });
-  const hechos = [];
   let hoja = null;
   return {
     async cargarHoja(src) { hoja = await img(src); return [hoja.naturalWidth, hoja.naturalHeight]; },
-    // un cuadro completo: Blender · ligera · alta, cada columna a 1440 × 1728
+    // un cuadro completo: Blender · ligera · alta · deluxe, cada columna a 1440 × 1728
     async cuadro(k, clave, def) {
       const c = camara(def), W = ANCHO * 2, H = ALTO * 2, SEP = 24, CAB = 96;
-      const cv = document.createElement("canvas"); cv.width = W * 3 + SEP * 4; cv.height = H + CAB + SEP;
+      const cv = document.createElement("canvas"); cv.width = W * (NIVELES.length + 1) + SEP * (NIVELES.length + 2); cv.height = H + CAB + SEP;
       const g = cv.getContext("2d");
       g.fillStyle = "#efe3c8"; g.fillRect(0, 0, cv.width, cv.height);
       const sep = Math.floor(ANCHO / 30), fila = Math.floor(k / 4), col = k % 4;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
       g.drawImage(hoja, sep + col * (ANCHO + sep), sep + fila * (ALTO + sep), ANCHO, ALTO, SEP, CAB, W, H);
       const info = {};
-      for (const [i, nivel] of ["ligera", "alta"].entries()) {
+      for (const [i, nivel] of NIVELES.entries()) {
         const d = await dibuja(nivel, c, def); info[nivel] = d.info;
         g.imageSmoothingEnabled = false;                       // ligera se ve con sus pixeles de verdad, al doble
         g.drawImage(d.lienzo, SEP * (i + 2) + W * (i + 1), CAB, W, H);
@@ -168,19 +173,11 @@ function enPagina() {
       g.font = "600 34px system-ui, sans-serif";
       g.fillText(`${String(k + 1).padStart(2, "0")} · ${def.titulo}`, SEP, 30);
       g.font = "26px system-ui, sans-serif";
-      const rot = ["Blender · hoja aprobada (720 px, al doble)", `Navegador · ligera · 1 px por px, sin suavizado · ${info.ligera.triangulos.toLocaleString("es-MX")} triángulos`, `Navegador · alta · 2 px por px · ${info.alta.triangulos.toLocaleString("es-MX")} triángulos`];
+      const tri = (n) => info[n].triangulos.toLocaleString("es-MX") + " triángulos";
+      const ROT = { ligera: () => `Navegador · ligera · 1 px por px, sin suavizado · ${tri("ligera")}`, alta: () => `Navegador · alta · 2 px por px · ${tri("alta")}`, deluxe: () => `Navegador · deluxe · 2 px por px, tinta en pantalla, luz prendida · ${tri("deluxe")}` };
+      const rot = ["Blender · hoja aprobada (720 px, al doble)", ...NIVELES.map((n) => ROT[n]())];
       rot.forEach((t, i) => g.fillText(t, SEP * (i + 1) + W * i, 72));
-      hechos.push({ clave, cv });
-      return { url: cv.toDataURL("image/webp", 0.9), info, ancho: cv.width, alto: cv.height };
-    },
-    // todas en chico, dos por renglón, para el repo
-    resumen() {
-      const n = hechos.length, a = 1200, e = a / hechos[0].cv.width, h = Math.round(hechos[0].cv.height * e), COLS = 2;
-      const cv = document.createElement("canvas"); cv.width = a * COLS; cv.height = h * Math.ceil(n / COLS);
-      const g = cv.getContext("2d"); g.fillStyle = "#efe3c8"; g.fillRect(0, 0, cv.width, cv.height);
-      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-      hechos.forEach(({ cv: c }, i) => g.drawImage(c, (i % COLS) * a, Math.floor(i / COLS) * h, a, h));
-      return cv.toDataURL("image/webp", 0.82);
+      return { url: cv.toDataURL("image/webp", CALIDAD), info, ancho: cv.width, alto: cv.height };
     },
   };
 }
@@ -193,8 +190,13 @@ try {
   await A.abrir("microscopio-demo/index.html?captura=1&fuente&calidad=alta&juntar=0", { ancho: 412, alto: 915, listo: "!!window.__tlahcuilo && !!__tlahcuilo.nivel" });
   // la página sube sola a alta (300 ms de transición): se espera a que termine antes de detener su dibujo
   for (let i = 0; i < 300 && !(await A.evalua(`__tlahcuilo.nivel === "alta" && !__tlahcuilo.cambiando && !!__tlahcuilo.vestidos.ligera`)); i++) await A.w(100);
+  // deluxe también se viste (si el manifiesto lo trae)
+  if (await A.evalua(`!!__tlahcuilo.manifiesto.niveles.deluxe`)) {
+    await A.evalua(`__tlahcuilo.poner("deluxe", "hoja").then(() => true)`);
+    for (let i = 0; i < 300 && !(await A.evalua(`__tlahcuilo.nivel === "deluxe" && !__tlahcuilo.cambiando`)); i++) await A.w(100);
+  }
   await A.w(400);
-  await A.evalua(`__demo.tres().renderer.setAnimationLoop(null); window.__hoja = (${enPagina.toString()})(); true`);
+  await A.evalua(`__demo.tres().renderer.setAnimationLoop(null); window.__hoja = (${enPagina.toString().replace("CALIDAD", String(CALIDAD))})(); true`);
   const tam = JSON.parse(await A.evalua(`__hoja.cargarHoja(${JSON.stringify("data:image/webp;base64," + readFileSync(HOJA).toString("base64"))}).then(JSON.stringify)`));
   if (tam[0] !== HOJA_TAM[0] || tam[1] !== HOJA_TAM[1]) throw new Error(`la hoja de Blender mide ${tam.join(" × ")}; se esperaba ${HOJA_TAM.join(" × ")} (${ORDEN.length} cuadros de 720 × 864): revisa que CUADROS siga el orden de hoja-deluxe.py`);
   const hechos = [];
@@ -206,18 +208,19 @@ try {
       const nombre = `${String(k + 1).padStart(2, "0")}-${clave}.webp`;
       writeFileSync(join(SALIDA, nombre), Buffer.from(r.url.split(",")[1], "base64"));
       hechos.push({ nombre, titulo: def.titulo, info: r.info });
-      console.log(`ok  ${nombre} · ${r.ancho} × ${r.alto} · ligera ${r.info.ligera.triangulos} triángulos / ${r.info.ligera.llamadas} llamadas · alta ${r.info.alta.triangulos} / ${r.info.alta.llamadas}`);
+      console.log(`ok  ${nombre} · ${r.ancho} × ${r.alto} · ` + Object.entries(r.info).map(([n, v]) => `${n} ${v.triangulos} triángulos / ${v.llamadas} llamadas`).join(" · "));
     } catch (err) { mal++; console.log(`MAL ${clave}: ${err.message}`); }
   }
   if (hechos.length) {
-    if (!SOLO) writeFileSync(RESUMEN, Buffer.from((await A.evalua(`__hoja.resumen()`)).split(",")[1], "base64"));
-    writeFileSync(join(SALIDA, "index.html"), `<!DOCTYPE html><html lang="es-MX"><meta charset="utf-8"><title>Tlahcuilo etapa 1 · hoja comparativa</title>
+    writeFileSync(join(SALIDA, "index.html"), `<!DOCTYPE html><html lang="es-MX"><meta charset="utf-8"><title>Tlahcuilo · hoja comparativa</title>
 <style>body{margin:0;background:#efe3c8;color:#3a2716;font:16px system-ui,sans-serif}h1{font-size:20px;margin:16px}p{margin:0 16px 16px}img{display:block;width:100%;height:auto;margin-bottom:24px}</style>
-<h1>Tlahcuilo · etapa 1 · hoja comparativa del microscopio</h1>
-<p>Cada cuadro: la hoja de Blender aprobada, el navegador en ligera y el navegador en alta, con la misma cámara. Abre la imagen sola para verla a tamaño completo (4416 px de ancho).</p>
-${hechos.map((h) => `<a href="${h.nombre}"><img src="${h.nombre}" alt="${h.titulo}: Blender, ligera y alta" loading="lazy"></a>`).join("\n")}
+<h1>Tlahcuilo · hoja comparativa del microscopio</h1>
+<p>Cada cuadro: la hoja de Blender aprobada y el navegador en ligera, alta y deluxe, con la misma cámara. Abre la imagen sola para verla a tamaño completo.</p>
+${hechos.map((h) => `<a href="${h.nombre}"><img src="${h.nombre}" alt="${h.titulo}: Blender, ligera, alta y deluxe" loading="lazy"></a>`).join("\n")}
 </html>\n`);
-    console.log(`hoja: ${SALIDA} (${hechos.length} cuadros)` + (SOLO ? "" : ` · resumen: ${RESUMEN}`));
+    const mb = readdirSync(SALIDA).filter((n) => /^\d\d-.*\.webp$/.test(n)).reduce((t, n) => t + statSync(join(SALIDA, n)).size, 0) / 1048576;
+    console.log(`hoja: ${SALIDA} (${hechos.length} cuadros) · ${mb.toFixed(2)} MB en total (tope ${TOPE_MB})`);
+    if (mb > TOPE_MB) { mal++; console.log(`MAL la hoja pesa ${mb.toFixed(2)} MB: pasa del tope de ${TOPE_MB} MB`); }
   }
 } finally {
   for (const l of A.consola.filter((x) => !/favicon/.test(x)).slice(0, 12)) console.log("consola:", l);
