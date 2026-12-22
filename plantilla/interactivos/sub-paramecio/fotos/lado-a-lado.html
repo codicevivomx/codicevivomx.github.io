@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ocular del paramecio: referencia y pintura, lado a lado</title>
+<style>
+  body { margin: 0; padding: 20px; background: #FAF8F4; color: #1F1D1A; font: 15px/1.4 Inter, "Segoe UI", Roboto, system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; } p { margin: 0 0 14px; color: #5C5852; max-width: 900px; }
+  .par { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 1240px; margin-bottom: 18px; align-items: start; }
+  figure { margin: 0; } figcaption { font-size: 13px; color: #5C5852; margin-top: 6px; }
+  img { width: 100%; display: block; border-radius: 10px; }
+  canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 50%; box-shadow: 0 0 0 6px #17181C; }
+  .tira { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 6px; }
+  .tira figcaption { text-align: center; }
+</style>
+</head>
+<body>
+<h1>Ocular del paramecio: referencia y pintura</h1>
+<p>A la izquierda, fotos y un diagrama abiertos de Wikimedia Commons (créditos en <a href="creditos.json">creditos.json</a>). A la derecha, lo que pinta
+  <code>ocular.js</code> con código: vivo, sin teñir, en campo claro, a 40× (campo de 450 µm).</p>
+<div class="par">
+  <figure><img src="paramecio-vivo-deuterostome.webp" alt="Foto de un Paramecium caudatum vivo">
+    <figcaption>Foto: Deuterostome, CC BY-SA 3.0.</figcaption>
+    <img src="paramecio-diagrama-deuterostome.webp" alt="Diagrama de las partes de un paramecio" style="margin-top:12px">
+    <figcaption>Diagrama: Deuterostome, CC BY-SA 3.0 (de aquí sale dónde va cada parte).</figcaption></figure>
+  <figure><canvas id="c1" width="1100" height="1100"></canvas><figcaption>Pintura (deluxe): después de comer levadura teñida; la vacuola de adelante llena y la de atrás vaciándose.</figcaption></figure>
+</div>
+<div class="par">
+  <figure><img src="paramecio-charco-reischig.webp" alt="Paramecio entre restos y algas, con barra de 0.1 mm">
+    <figcaption>Foto: Josef Reischig, CC BY-SA 3.0 (contraste de fases; barra de 0.1 mm).</figcaption>
+    <img src="paramecio-vacuolas-grosse.webp" alt="Paramecio con sus dos vacuolas contráctiles señaladas" style="margin-top:12px">
+    <figcaption>Foto: Josh Grosse; marcas de Hämbörger, CC BY-SA 3.0 (las dos vacuolas contráctiles).</figcaption></figure>
+  <figure><div class="tira">
+    <figure><canvas id="c2" width="540" height="540"></canvas><figcaption>alta</figcaption></figure>
+    <figure><canvas id="c3" width="540" height="540"></canvas><figcaption>ligera</figcaption></figure>
+    <figure><canvas id="c4" width="540" height="540"></canvas><figcaption>deluxe · de canto</figcaption></figure>
+    <figure><canvas id="c5" width="540" height="540"></canvas><figcaption>vacuola llenándose</figcaption></figure>
+    <figure><canvas id="c6" width="540" height="540"></canvas><figcaption>vacuola llena</figcaption></figure>
+    <figure><canvas id="c7" width="540" height="540"></canvas><figcaption>vaciándose</figcaption></figure>
+  </div><figcaption>Los tres niveles (arriba) y el latido de la vacuola contráctil de adelante, de cerca (abajo).</figcaption></figure>
+</div>
+<script type="module">
+import { azar, crearParamecio } from "../paramecio.js";
+import { crearFondo, pintarCampo } from "../ocular.js";
+const fondo = crearFondo();
+const pinta = (id, { nivel = "deluxe", giro = 1.2, lleno = [1, 0.5], sistole = [0, 0.6], campo = 450, o = { x: 0, y: 0 }, comida = true }) => {
+  const c = document.getElementById(id), g = c.getContext("2d"), r = azar(7), p = crearParamecio(r, 0, 0);
+  Object.assign(p, { ang: 0.42, giro, largo: 250 });
+  p.vac[0].lleno = lleno[0]; p.vac[1].lleno = lleno[1]; p.vac[0].sistole = sistole[0]; p.vac[1].sistole = sistole[1];
+  if (comida) p.alimento = [0.08, 0.3, 0.52, 0.7, 0.9].map((q, i) => ({ q, r: 5.5 + (i % 3) * 0.8, giro: i * 1.7 }));
+  pintarCampo(g, { R: c.width / 2, campo, o, paramecios: [p], fondo, levadura: comida ? 0.5 : 0, flujo: 0, nivel, t: 3 });
+};
+pinta("c1", {}); pinta("c2", { nivel: "alta" }); pinta("c3", { nivel: "ligera" }); pinta("c4", { giro: 3.05 });
+const cerca = { campo: 150, o: { x: 62, y: 28 }, comida: false };
+pinta("c5", { ...cerca, lleno: [0.3, 0.5], sistole: [0, 0] }); pinta("c6", { ...cerca, lleno: [1, 0.5], sistole: [0, 0] }); pinta("c7", { ...cerca, lleno: [1, 0.5], sistole: [0.45, 0] });
+window.__listo = true;
+</script>
+</body>
+</html>

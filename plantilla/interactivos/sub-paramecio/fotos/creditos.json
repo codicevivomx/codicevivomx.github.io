@@ -1,0 +1,49 @@
+{
+  "nota": "Fotos y diagrama abiertos que sirvieron de referencia para pintar el paramecio del ocular (ocular.js). No se usan dentro del simulador: el ocular se pinta con código. Autor y licencia leídos de la API de Wikimedia Commons el 21 dic 2026.",
+  "fotos": [
+    {
+      "archivo": "paramecio-vivo-deuterostome.webp",
+      "titulo": "Paramecium caudatum Ehrenberg, 1833",
+      "autor": "Deuterostome",
+      "licencia": "CC BY-SA 3.0",
+      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Paramecium_caudatum_Ehrenberg,_1833.jpg",
+      "fecha_de_la_foto": "2013-04-09",
+      "cambios": "Reducida a 900 px de ancho y pasada a WebP.",
+      "para_que": "Referencia principal: vivo, sin teñir, en campo claro. Forma de huso (redondo adelante, punta roma atrás), cuerpo gris translúcido y granuloso, fleco de cilios, surco oral y vacuolas."
+    },
+    {
+      "archivo": "paramecio-diagrama-deuterostome.webp",
+      "titulo": "Paramecium diagram",
+      "autor": "Deuterostome",
+      "licencia": "CC BY-SA 3.0",
+      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Paramecium_diagram.png",
+      "fecha_de_la_foto": "2017-07-19",
+      "cambios": "Reducido a 900 px de ancho y pasado a WebP.",
+      "para_que": "Dónde va cada parte: dos vacuolas contráctiles en estrella (una adelante y otra atrás), macronúcleo y micronúcleo al centro, surco oral hasta la mitad, citostoma, vacuolas de alimento y poro anal."
+    },
+    {
+      "archivo": "paramecio-charco-reischig.webp",
+      "titulo": "Paramecium caudatum (248 06) Native preparation",
+      "autor": "Doc. RNDr. Josef Reischig, CSc.",
+      "licencia": "CC BY-SA 3.0",
+      "url_licencia": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Paramecium_caudatum_(248_06)_Native_preparation.jpg",
+      "fecha_de_la_foto": "sin fecha (subida el 2014-03-11)",
+      "cambios": "Reducida a 900 px de ancho y pasada a WebP.",
+      "para_que": "Tamaño y vecinos: trae barra de 0.1 mm (el paramecio mide unos 0.2 mm) entre restos, algas chicas y un filamento de alga. Es contraste de fases: los colores no se copian."
+    },
+    {
+      "archivo": "paramecio-vacuolas-grosse.webp",
+      "titulo": "Paramecium contractile vacuoles",
+      "autor": "Josh Grosse (foto); Hämbörger (marcas)",
+      "licencia": "CC BY-SA 3.0",
+      "url_licencia": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Paramecium_contractile_vacuoles.jpg",
+      "fecha_de_la_foto": "2008-12-15",
+      "cambios": "Reducida y pasada a WebP.",
+      "para_que": "Cómo se ven las dos vacuolas contráctiles en una foto (una con sus canales). Según su descripción es Paramecium aurelia, no caudatum: sirve para el aspecto, no para las medidas."
+    }
+  ]
+}
