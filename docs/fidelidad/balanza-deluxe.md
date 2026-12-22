@@ -74,7 +74,7 @@ Mismos 16 nodos `balanza_*` (los 11 de la página, sin cambios de nombre ni pivo
 `cv_recorrido` (0.18 m en +x del brazo = el máximo), `cv_max_g` y `cv_paso_g` (100, 10 o 0 si corre libre); en el
 brazo `cv_giro_max` (1.3°, los topes del fiel); en la perilla de cero `cv_avance_por_vuelta` (1 mm).
 
-**Cuantización:** posiciones en 14 bits en los tres niveles (el microscopio usa 12 en ligera y alta): el paso medido en
+**Cuantización:** posiciones en 14 bits en los tres niveles (igual que el microscopio desde el 21 dic): el paso medido en
 los .glb es 0.0283 mm. Con 12 bits sería ≈0.11 mm y las rayas de 0.22 mm del brazo de 10 g saldrían de ancho
 disparejo. La capa más delgada (flecha negra sobre la placa índice del jinete) va a 0.08 mm = 2.8 pasos; rayas y
 números a 0.12 mm = 4.2 pasos; la etiqueta del frasco a 0.3 mm del vidrio.
