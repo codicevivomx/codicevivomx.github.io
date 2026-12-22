@@ -1,6 +1,6 @@
 // Medidas de Tlahcuilo (docs/tlahcuilo.md §6): fps del peor caso, carga en 4G lenta, KB y triángulos por nivel.
 //   node turno.mjs "medir-tlahcuilo" "node plantilla/modelos/microscopio/fuentes/medir-tlahcuilo.mjs"     (Node ≥ 22, Chrome; puerto 8045)
-//   env: CPU (por omisión 6: la CPU 6 veces más lenta) · SIN_GPU=1 (dibuja por software, SwiftShader) · SOLO=fps|carga
+//   env: CPU (por omisión 6: la CPU 6 veces más lenta) · SIN_GPU=1 (dibuja por software, SwiftShader) · SOLO=fps|carga · SIN_GZIP=1 (el servidor no comprime el texto; por omisión sí, como GitHub Pages)
 //
 // fps del peor caso: con la CPU ×6, en 360 × 640, 390 × 844, 412 × 915 (cel, 3 px por px) y PC 16:9 (1920 × 1080), en ligera
 // y en alta, girando la vista con el dedo sin parar (cada cuadro se dibuja entero) y, en alta, lo más lento que se mide
@@ -18,7 +18,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "in
 const CPU = +(process.env.CPU || 6), GPU = !process.env.SIN_GPU, SOLO = process.env.SOLO || "";
 const M = JSON.parse(readFileSync(join(RAIZ, PIEZA, "niveles.json"), "utf8"));
 const PANTALLAS = [["360 × 640", 360, 640, 3, true], ["390 × 844", 390, 844, 3, true], ["412 × 915", 412, 915, 2.625, true], ["PC 1920 × 1080", 1920, 1080, 1, false]];
-const A = await arrancar({ raiz: RAIZ, salida: join(tmpdir(), "carril-A", "tlahcuilo"), puerto: 8045, gpu: GPU });
+const A = await arrancar({ raiz: RAIZ, salida: join(tmpdir(), "carril-A", "tlahcuilo"), puerto: 8045, gpu: GPU, comprimir: !process.env.SIN_GZIP });
 const j = async (x) => JSON.parse(await A.evalua(x));
 async function hasta(expr, ms = 60000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await A.evalua(expr).catch(() => false)) return true; await A.w(100); } return false; }
 const LISTO = "!!window.__tlahcuilo && !!__tlahcuilo.nivel && !!window.__demo";
