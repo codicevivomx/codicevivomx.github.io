@@ -8,6 +8,10 @@
     "alta": {
       "archivo": "microscopio-alta.glb",
       "pintura": "alta"
+    },
+    "deluxe": {
+      "archivo": "microscopio-deluxe.glb",
+      "pintura": "deluxe"
     }
   },
   "topes": {
@@ -18,6 +22,10 @@
     "alta": {
       "kb": 250,
       "triangulos": 120000
+    },
+    "deluxe": {
+      "kb": 600,
+      "triangulos": 250000
     }
   },
   "esqueleto": {
@@ -71,5 +79,18 @@
       { "n": "micro_tornillo_micro", "p": "microscopio", "t": [ 0, 0.075, -0.076 ] },
       { "n": "micro_tubo", "p": "microscopio", "t": [ 0, 0.233, 0.01 ] }
     ]
+  },
+  "luz": {
+    "nota": "cono de luz de deluxe: del foco de la base al condensador (y: metros sobre el pivote del nodo; radio en metros)",
+    "de": {
+      "nodo": "micro_luz_led",
+      "y": 0.0046,
+      "radio": 0.0144
+    },
+    "a": {
+      "nodo": "micro_condensador",
+      "y": -0.029,
+      "radio": 0.0096
+    }
   }
 }

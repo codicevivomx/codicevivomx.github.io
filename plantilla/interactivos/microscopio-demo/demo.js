@@ -384,7 +384,7 @@ function marcarNivel() {
     el.setAttribute("aria-pressed", String(el.dataset.nivel === TLA.eleccion));
     el.classList.toggle("en-uso", el.dataset.nivel === TLA.nivel);
   }
-  const s = $("nivel-estado"); if (s) s.textContent = TLA.nivel ? (TLA.cambiando ? "Preparando…" : TLA.nivel === "alta" ? "Alta" : "Ligera") : "";
+  const s = $("nivel-estado"); if (s) s.textContent = TLA.nivel ? (TLA.cambiando ? "Preparando…" : { ligera: "Ligera", alta: "Alta", deluxe: "Deluxe" }[TLA.nivel] || "") : "";
 }
 
 const EJE_Y = new THREE.Vector3(0, 1, 0), qTmp = new THREE.Quaternion();
@@ -423,6 +423,7 @@ function actualizarModelo() {
   partes.micro_interruptor.rotation.y = E.luz ? -0.28 : 0;
   if (materiales.led) materiales.led.color.copy(LED_OFF).lerp(materiales.led.userData.ledOn || LED_ON, E.luz ? 0.35 + 0.65 * E.intensidad : 0);
   brillo.visible = E.luz;
+  TLA?.luz(E.luz, E.intensidad, E.diafragma);
   brillo.material.opacity = 0.25 + 0.75 * E.intensidad;
   brillo.scale.setScalar(0.045 + 0.04 * E.intensidad);
 }
@@ -1859,7 +1860,8 @@ function iniciar() {
   if (iniciado) return;
   iniciado = true;
   crearPintor();
-  TLA.eleccion = CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+  // «?calidad=deluxe» (pruebas y capturas): la calidad no lo conoce; Tlahcuilo sí
+  TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" && manifiesto.niveles.deluxe ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
   $("nivel-sel")?.addEventListener("click", (e) => {
     const b = /** @type {any} */ (e.target).closest?.("button[data-nivel]");
     if (b) { TLA.elegir(b.dataset.nivel).then(marcarNivel, marcarNivel); marcarNivel(); }
@@ -1982,7 +1984,7 @@ function iniciar() {
       sucio3d = false;
       uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
       if (CAL.p.lejos !== Infinity) detalleLejano(escena, camara, CAL.p.lejos);
-      renderer.render(escena, camara);
+      TLA.dibujar(escena, camara);                 // Tlahcuilo dibuja: en deluxe, con su pasada de tinta
       CAL.cuadro(t);
       vista3d(t);
     }
