@@ -35,6 +35,7 @@ function mesa() {
     M = crearMundo({ modulos: [optica], calibracion: {}, semilla: 1 });
     M.optico("inst", ficha);
     M.cuando("toca_laminilla", (/** @type {any} */ e) => { aviso = `¡Cuidado! El objetivo de ${e.dato}× tocó la laminilla: la platina ya no sube. Bájala.`; });
+    M.cuando("no_entra", (/** @type {any} */ e) => { aviso = `El objetivo de ${e.dato}× no entra: la platina está muy arriba y pegaría de lado. Bájala y vuelve a girar el revólver.`; });
     M.cuando("se_mancha", (/** @type {any} */ e) => { aviso = `El objetivo de ${e.dato}× es «seco» y entró a la gota de aceite: quedó manchado. Límpialo.`; });
     M.cuando("ollin_falla", () => decirFalla("el instrumento dejó de simularse"));
     mano();
@@ -57,6 +58,8 @@ function pintar() {
   $("c-reticula").setAttribute("transform", `scale(${zoom})`); $("c-reticula").setAttribute("stroke-width", String(0.6 / zoom));
   $("c-imagen").style.filter = `blur(${Math.min(14, Math.sqrt(fuera) * 0.9).toFixed(2)}px)`;
   $("c-imagen").style.opacity = String(Math.min(1, v.luz / 1.5));
+  if ($("objetivo").value !== String(v.objetivo)) $("objetivo").value = String(v.objetivo);      // el revólver se queda donde sí entró
+  else if (/no entra/.test(aviso)) aviso = "";
   if (v.en_foco && !v.choca && /tocó/.test(aviso)) aviso = "";
   if (!v.manchado && /manchado/.test(aviso)) aviso = "";
   const m = aviso || v.no_se_simula?.replace(/^./, (/** @type {string} */ c) => c.toUpperCase()) || (v.luz === 0 ? "Está oscuro: sube la lámpara o abre el iris."

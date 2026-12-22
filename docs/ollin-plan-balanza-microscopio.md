@@ -8,6 +8,22 @@ piezas, con lo que hay que decidir antes y el orden de trabajo.
 los datos que se citan con número de línea (rama `motores/ollin-3`, `main` d41f0b32). No corrí nada de las piezas. Los
 tiempos y tamaños de abajo que no dicen «medido» son cuentas, no mediciones.
 
+## 0. Decisiones del coordinador (22 dic 2026)
+
+| # | Decisión | Estado |
+|---|---|---|
+| B1 | Brazo de 0.075 m, como **supuesto** | hecho en `calibracion-mecanica.json` (inercia y freno escalados ×1.5 para conservar 0.8 s y 0.25 del crítico con el brazo vacío) |
+| B2 | No hay balanza real: el tiempo con carga se fija con un manual o video público, o queda «supuesto» | **pendiente**: no se ha buscado la fuente. Con la calibración de hoy, 610 g tardarían ≈ 10 s (cuenta) |
+| B3 | Golpe y temblor en el módulo | hecho: `golpe_grados_s` y `temblor_g` (mecánica 1.1.0), con sus casos de suite |
+| B4 | `en_cero` sale de Ollin | el módulo ya lo da; la pieza lo usará al conectar |
+| M2 | Brillo de Ollin ((apertura ÷ aumento)²) | el módulo ya lo da |
+| M4 | Afinar el paso del tornillo, no la física | para la pieza. Cuenta: «en foco» es ±0.65 µm a 40× y ±0.27 µm a 100× con aceite; el tornillo chico necesita pasos de **0.5 µm o menos** (hoy 2 µm por px). Sin probar en la pieza |
+| M5 | El revólver no entra si la platina está muy arriba | hecho: evento `no_entra` (óptica 1.1.0) |
+| M6 | Choque con cualquier objetivo | el módulo ya lo hace: sale de las distancias de trabajo de la ficha |
+
+Hallazgos de E aplicados al módulo: 2, 4, 6 y 7. El 3 (tiempo con carga) y el 8 esperan. **Sigue sin conectarse nada.**
+Lo de abajo es el plan tal como se escribió antes de estas decisiones.
+
 ## 1. Balanza
 
 ### Qué hay hoy

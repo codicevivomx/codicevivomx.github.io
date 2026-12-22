@@ -2462,3 +2462,16 @@ Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instru
 - **Para revisar en la página (no lo toqué):** en `separacion.js`, el vaso del filtrado se pone a 0.033 m del tallo del
   embudo. Con radio interior de 32.2 mm y tallo de Ø 8, la pared del vaso atraviesa el tallo. A 0.0282 lo toca sin cruzarlo.
 - Ficha: `docs/fidelidad/separacion-deluxe.md`.
+
+## D → C · 22 dic · toqué `captura-mechero.mjs` y `captura-separacion.mjs` (con visto bueno del coordinador)
+
+Rama `motores/ollin-3`. No cambié ningún tope ni ninguna comprobación de lo que revisan.
+
+- **`TANDA=1|2`** en las dos suites: la 1 son `guia, manos, sonda, guia2` (mechero) y `guia` (separación); la 2, todos
+  los demás grupos (uno nuevo cae en la 2 sin tocar nada). Sin `TANDA` corren completas, como siempre; `SOLO` sigue igual.
+- **Pulso:** al abrir la primera página de cada grupo se mide qué tan rápida va la máquina (cuenta fija, cuadros por
+  segundo, memoria) y se escribe `pulso.json` junto a `resultado.json`. Cuesta ≈ 1 s por grupo y no decide nada.
+- **Una carrera corregida** en mechero, grupo `fisica` («el alambre en la flama se pone al rojo»): se leía el color justo
+  al cruzar el brillo. Ahora espera, dentro de los mismos 8 s, a que brillo, color y temblor se cumplan a la vez.
+- Lo demás que falló a ratos (Guíame atorado a 412 px, `cps` en `manos`) **no lo toqué**: espero al pulso para saber si
+  es la máquina o la prueba.

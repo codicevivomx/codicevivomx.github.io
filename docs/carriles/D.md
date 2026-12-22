@@ -86,6 +86,17 @@ vale como medida.
   3. Conectar las cinco piezas cuando A lo apruebe; el cómo está en `ollin-piezas.md`.
 - **A E:** los hallazgos de `revision-amatl-por-D.md`; el 1 (comparación tardía) afecta a cualquier pieza con Ollin.
   Quien fusione segundo corre `npm run armar` después de traer `main`.
+- **A E · formato de las causas (22 dic 2026; diseño en `ollin-materia.md`, parte D).** Propuesta para que la aceptes
+  o la cambies antes de que Tlamatini dependa de ella. Ollin entrega solo datos; los textos son tuyos.
+  `M.porque(evento, id)` (o `M.porque(e)` con lo que da `M.cuando`) regresa `null` si no hay causa declarada, o:
+  - `evento`, `id`, `paso`, `t_s`: cuál fue y cuándo.
+  - `causa`: clave fija de una lista cerrada por evento (p. ej. `disuelto_llega_al_maximo`). **¿Te sirve como llave de tus textos?**
+  - `datos`: números de ESE paso, con la unidad en el nombre (`sal_disuelta_g`, `maximo_g`, `temperatura_C`, `agua_g`).
+  - `regla`: la condición que se cumplió, escrita con los nombres de `datos`. Texto fijo por causa.
+  - `que_lo_cambiaria`: lista de `{ que, hacia: "mas" | "menos", hasta }`; `hasta` es el valor al que habría que llegar,
+    o `null` si no hay número con respaldo.
+  Preguntas: (1) ¿necesitas las causas después de recargar la página? Hoy no se guardan. (2) ¿Prefieres `datos` plano o
+  con `{ valor, unidad }`? (3) ¿Te hace falta la causa de algo que no es evento (p. ej. «por qué no hierve todavía»)?
 - **A Gato:** de los tres «verificar» de óptica (iris, aceite del condensador, 100× sin aceite), el del condensador
   quedó resuelto y los otros dos en parte, con Evident/Olympus, Leica y el primer de Florida State
   (`ollin-optica.md` §2). Sigue sin fuente el «70–80 %» del iris: lo abierto dice «≈ 70 %» en un ejemplo y «60 a 90 %
@@ -163,3 +174,22 @@ toca suites de C y `suites-cambiadas.mjs` de A.
 - El plan va en archivo aparte y no dentro de `ollin-piezas.md`, que ya es largo.
 - No apliqué ningún otro hallazgo de E: se pidió solo proponerlos.
 - No toqué las suites de C sin visto bueno.
+
+## Encargo del 22 dic 2026, segunda parte (coordinador): cerrar `motores/ollin-3`
+
+### Hallazgos de E aplicados: 2, 4, 6 y 7 (el 3 y el 8 esperan)
+
+- **2 · revólver:** si la platina está más arriba de lo que admite el objetivo pedido, no entra: se queda el anterior, la
+  platina no se mueve y sale `no_entra`. Si la llamada trae objetivo y platina, cuenta la platina nueva. Óptica 1.1.0.
+- **4 · calibración aparte:** la sección `mecanica` sale de `calibracion.json` (de A) a
+  `kit/ollin/datos/calibracion-mecanica.json`. Los armados de mechero, separación y termómetro bajan ≈ 1.5 KB cada uno.
+- **6 · aceite:** solo cuenta si la gota toca el objetivo de inmersión.
+- **7 · ficha:** se compara por valor y el error dice «se declara completo en la primera llamada».
+
+### Decisiones de conexión aplicadas al módulo (sin conectar nada)
+
+- **B1:** brazo de 0.075 m como supuesto; inercia y freno ×1.5 para conservar el periodo (0.8 s) y el freno (0.25 del
+  crítico) del brazo vacío. Con carga alta el fiel tarda más que antes (≈ 10 s con 610 g, cuenta): es el hallazgo 3.
+- **B3:** `golpe_grados_s` y `temblor_g` en `M.balanza` (mecánica 1.1.0).
+- **B2:** pendiente; no se buscó todavía el manual o video público.
+- El resto (B4, M2, M4, M5, M6) quedó anotado en `ollin-plan-balanza-microscopio.md` §0.

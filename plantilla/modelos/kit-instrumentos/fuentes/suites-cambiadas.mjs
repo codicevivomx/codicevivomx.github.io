@@ -23,6 +23,8 @@ const MODELO = { microscopio: "microscopio-demo", "tiras-ph": "ph" };       // c
 const OLLIN = K("probar-ollin.mjs"), OLLIN_PAGINA = K("probar-ollin-pagina.mjs"), CALOR = K("probar-referencias-calor.mjs");                                         // el motor: en node, sin Chrome
 const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs")];
 
+// 22 dic 2026 (carril D): suites que pasan de 30 min se corren en tandas, cada una con su Chrome nuevo (env TANDA=1..n)
+const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2 };
 const args = process.argv.slice(2), todas = args.includes("--todas"), correr = args.includes("--correr");
 const base = args[args.indexOf("--base") + 1];
 const OLLIN_D = [K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-paginas-d.mjs")];        // 21 dic, carril D: mecánica y óptica (node) y sus dos páginas de prueba (Chrome)
@@ -56,10 +58,11 @@ else {
 console.log(lista.length ? `suites (${lista.length}):\n  ${lista.join("\n  ")}` : "ninguna suite que correr");
 if (correr) {
   const mal = [];
-  for (const s of lista) {
-    console.log(`\n=== ${s}`);
-    const r = spawnSync(process.execPath, [join(RAIZ, s)], { cwd: join(RAIZ, dirname(s)), stdio: "inherit", timeout: 40 * 60000 });
-    if (r.status !== 0) mal.push(`${s} (${r.status ?? r.signal})`);
+  for (const s of lista) for (let t = 1; t <= (TANDAS[s] || 1); t++) {
+    const tanda = TANDAS[s] ? ` · tanda ${t} de ${TANDAS[s]}` : "";
+    console.log(`\n=== ${s}${tanda}`);
+    const r = spawnSync(process.execPath, [join(RAIZ, s)], { cwd: join(RAIZ, dirname(s)), stdio: "inherit", timeout: 40 * 60000, env: TANDAS[s] ? { ...process.env, TANDA: String(t) } : process.env });
+    if (r.status !== 0) mal.push(`${s}${tanda} (${r.status ?? r.signal})`);
   }
   console.log(mal.length ? `\nFALLARON ${mal.length}:\n  ${mal.join("\n  ")}` : "\nTODAS BIEN");
   process.exit(mal.length ? 1 : 0);

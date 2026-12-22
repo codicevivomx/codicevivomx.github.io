@@ -1,7 +1,8 @@
 # Ollin · módulo de mecánica: fuerzas (diseño corto, 21 dic 2026)
 
-Carril D. Módulo `mecanica` 1.0.0 en `plantilla/interactivos/kit/ollin/mecanica.js`, con su tabla
-`datos/mecanica.json` y su calibración en `datos/calibracion.json` («mecanica»). Cubre tres instrumentos: **balanza de
+Carril D. Módulo `mecanica` 1.1.0 en `plantilla/interactivos/kit/ollin/mecanica.js`, con su tabla
+`datos/mecanica.json` y su calibración en `datos/calibracion-mecanica.json` (aparte desde el 22 dic 2026, para que las
+piezas de calor no la carguen). Cubre tres instrumentos: **balanza de
 tres brazos**, **dinamómetro** y **prensa de jeringas**. Diseño general: [motor.md](motor.md) §8.2 y §8.3. Ninguna pieza
 lo usa todavía: cómo se conectará está en [ollin-piezas.md](ollin-piezas.md).
 
@@ -86,8 +87,8 @@ La mano pone el émbolo chico (cuánta agua le queda, `chica_mL`); el motor resu
 |---|---|---|
 | g | 9.806 65 m/s² | [C] |
 | Balanza: sensibilidad y tope | 0.65°/g · ±1.3° | sugeridos por C en `balanza.json`; **calibrar** (motor.md §10, MEC2) |
-| Balanza: brazo del platillo | 0.05 m | supuesto; la ficha de OHAUS no lo da. **verificar** |
-| Balanza: inercia y freno | 7.0 × 10⁻⁴ kg·m² · 2.75 × 10⁻³ N·m·s | de prueba: periodo vacío de 0.8 s y 0.25 del freno crítico («2 o 3 oscilaciones cortas, ≈ 2 s», `balanza.json`). **calibrar** |
+| Balanza: brazo del platillo | 0.075 m | **supuesto**: el que usa la pieza de la balanza (`balanza.js`); la ficha de OHAUS no lo da y no hay balanza real a la mano. **verificar** |
+| Balanza: inercia y freno | 1.05 × 10⁻³ kg·m² · 4.125 × 10⁻³ N·m·s | de prueba (escalados ×1.5 con el brazo, el 22 dic): periodo vacío de 0.8 s y 0.25 del freno crítico («2 o 3 oscilaciones cortas, ≈ 2 s», `balanza.json`). **calibrar** |
 | Balanza: quieto y en cero | 0.02 g · 0.055 g | de prueba. «En cero» es la media raya de `balanza.json` (0.05 g) más 0.005 g de holgura para el redondeo (22 dic 2026) |
 | Dinamómetro: resorte | 50 N/m (20 mm por newton) | estimado de C en `dinamometro.json`; la ficha de Eisco (abierta el 21 dic) da capacidad y división, no medidas. **verificar** |
 | Dinamómetro: masa móvil y freno | 10 g · 0.6 kg/s | de prueba (se detiene en ≈ 1 s con el cilindro). **calibrar** (MEC1) |
@@ -98,19 +99,23 @@ La mano pone el émbolo chico (cuánta agua le queda, `chica_mL`); el motor resu
 
 ```js
 import { mecanica } from "../kit/ollin/mecanica.js";
+import calibracion from "../kit/ollin/datos/calibracion-mecanica.json" with { type: "json" };
+// con el térmico en la misma mesa: calibracion: { ...calibracionDeCalor, ...calibracion }
 const M = crearMundo({ modulos: [mecanica], calibracion, semilla: 1 });
-M.balanza("balanza", {});                       // se declaran antes del primer paso
+M.balanza("balanza", {});                       // se declaran completos en la primera llamada, antes del primer paso
 M.dinamometro("dina", {});
 M.prensa("prensa", { d_chica_mm: 12.45, d_grande_mm: 20.05, capacidad_chica_mL: 5, capacidad_grande_mL: 20, agua_mL: 5 });
 // lo que hace la mano (lo que no se da, se queda como estaba)
 M.balanza("balanza", { carga_g: 10.329, pesas_g: 10.3, cero_g: 0 });
+M.balanza("balanza", { golpe_grados_s: 2.5 });   // 1.1.0 · un golpe: se suma UNA vez a la velocidad del fiel (no se guarda)
+M.balanza("balanza", { temblor_g: 0.08 });       // 1.1.0 · temblor: desequilibrio extra mientras dure la causa; la página lo varía y lo regresa a 0
 M.dinamometro("dina", { colgado_g: 66.3, jalon_N: 0, empuje_N: 0, cero_mm: 0 });
 M.prensa("prensa", { chica_mL: 3, carga_g: 100 });
 ```
 
 | Se lee con `M.ver(id)` | Campos |
 |---|---|
-| balanza | `angulo_grados`, `velocidad_grados_s`, `desequilibrio_g`, `torque_mN_m`, `quieto`, `tope` (−1, 0, 1), `en_cero`, `carga_g`, `pesas_g`, `cero_g` |
+| balanza | `angulo_grados`, `velocidad_grados_s`, `desequilibrio_g`, `torque_mN_m`, `quieto`, `tope` (−1, 0, 1), `en_cero`, `carga_g`, `pesas_g`, `cero_g`, `temblor_g` (no cuenta en `desequilibrio_g`) |
 | dinamómetro | `lectura_N`, `lectura_g`, `alargamiento_mm`, `velocidad_mm_s`, `fuerza_N`, `quieto`, `tope`, `colgado_g`, `cero_mm` |
 | prensa | `chica_mL`, `grande_mL`, `embolo_chico_mm`, `embolo_grande_mm`, `presion_kPa`, `fuerza_dedo_N`, `fuerza_carga_N`, `ventaja`, `asentada`, `carga_g` |
 
@@ -138,16 +143,21 @@ Los números esperados se calcularon a mano o con la fórmula de libro, no con e
 - Cero corrido 1 mm: 50 × 0.001 = +0.05 N → **0.700181 N**.
 - 600 g: 5.884 N pedirían 117.7 mm; el tope está en 108 mm → marca 50 × 0.108 = **5.4 N**, en el tope.
 
-**Balanza** (0.65°/g, r = 0.05 m)
+**Balanza** (0.65°/g, r = 0.075 m)
 
 - Moneda de $10 (10.329 g) sin pesas: 6.71° → tope de arriba (**1.3°**).
-- Pesas en 10.3 g: desequilibrio 0.029 g → 0.029 × 0.65 = **0.01885°**; torque = 9.80665 × 0.05 × 0.029 × 10⁻³ =
-  **0.01422 mN·m**. Está a menos de media raya (0.05 g): en cero, se lee 10.3 g.
+- Pesas en 10.3 g: desequilibrio 0.029 g → 0.029 × 0.65 = **0.01885°**; torque = 9.80665 × 0.075 × 0.029 × 10⁻³ =
+  **0.02133 mN·m**. Está a menos de media raya (0.05 g): en cero, se lee 10.3 g.
 - Pesas en 10.2 g: 0.129 × 0.65 = **0.08385°**: quieto, fuera de la raya.
 - Vacía con el cero corrido 0.5 g: 0.5 × 0.65 = **0.325°**.
-- κ = g r ÷ sensibilidad = 9.80665 × 0.05 ÷ (0.65 × π/180 × 1000) = 0.0432215 N·m/rad.
-  Periodo sin freno, vacía: 2π √(7.0 × 10⁻⁴ ÷ 0.0432215) = **0.7996 s**. Con 610 g: I = 7.0 × 10⁻⁴ + 0.610 × 0.05² =
-  2.225 × 10⁻³ → **1.4256 s**.
+- κ = g r ÷ sensibilidad = 9.80665 × 0.075 ÷ (0.65 × π/180 × 1000) = 0.0648323 N·m/rad.
+  Periodo sin freno, vacía: 2π √(1.05 × 10⁻³ ÷ 0.0648323) = **0.7996 s**. Con 610 g: I = 1.05 × 10⁻³ + 0.610 × 0.075² =
+  4.48125 × 10⁻³ → **1.6519 s**.
+- Golpe de 2.5 °/s a la balanza vacía sin freno: amplitud = v ÷ ω = 2.5 ÷ (2π ÷ 0.7996) = **0.3182°**.
+- Temblor de 0.2 g: 0.2 × 0.65 = **0.13°** mientras dure.
+- **Aviso (hallazgo 3 de E, abierto):** con el brazo de 0.075 m la carga pesa más en la inercia. Con 610 g el freno
+  queda en γ = 4.125 × 10⁻³ ÷ (2 × 4.48125 × 10⁻³) = 0.46 s⁻¹: bajar de 1.3° a 0.013° tomaría ≈ 10 s (cuenta, no
+  medición). Se resuelve al fijar el freno con un manual o video público de la balanza con carga (B2 del plan).
 
 **Prensa**
 

@@ -25,7 +25,13 @@ const SITIO = join(AQUI, "..", "..", "..", "interactivos");
 const PUERTO = +(process.env.PUERTO || 8023);
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-C", "separacion-capturas");
 const SOLO = (process.env.SOLO || "").split(",").filter(Boolean);
-const va = (g) => !SOLO.length || SOLO.includes(g);
+// TANDA=1|2 (22 dic 2026, carril D, con visto bueno del coordinador): la suite completa pasa de 30 min, así que se corre
+// en dos tandas, cada una con su Chrome nuevo. La 1 son los grupos de TANDA_1; la 2, TODOS los demás (un grupo nuevo cae
+// en la 2 sin tocar nada). Sin TANDA corre todo, como siempre; SOLO sigue mandando si no hay TANDA.
+const TANDA = +(process.env.TANDA || 0), TANDA_1 = ["guia"];
+if (![0, 1, 2].includes(TANDA)) { console.error("TANDA debe ser 1 o 2"); process.exit(2); }
+let grupoPulso = "";
+const va = (g) => { const si = TANDA ? (TANDA === 1) === TANDA_1.includes(g) : !SOLO.length || SOLO.includes(g); if (si) grupoPulso = g; return si; };
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".mp3": "audio/mpeg" };
 const srv = createServer((q, r) => {
@@ -62,6 +68,21 @@ const evalua = async (expr) => {
 await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable");
 await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage.clear(); } catch {}" });
 
+// Pulso (22 dic 2026, carril D): al abrir la primera página de cada grupo mide qué tan rápida va la máquina (una cuenta fija
+// en node y en la página, cuadros por segundo de la página recién abierta y memoria). No decide nada ni cambia ningún
+// tope: es para ver en pulso.json si la lentitud se acumula dentro de una misma sesión de Chrome.
+const T0_SUITE = Date.now(), pulsos = [];
+async function pulso() {
+  if (!grupoPulso) return;
+  const g = grupoPulso; grupoPulso = "";
+  const t = Date.now(); let x = 0; for (let k = 0; k < 2e7; k++) x += k % 7;
+  const nodoMs = Date.now() - t + (x < 0 ? 1 : 0);
+  const p = await evalua("new Promise((ok) => { const t = performance.now(); let x = 0; for (let k = 0; k < 2e7; k++) x += k % 7; const cpu = performance.now() - t, t1 = performance.now(); let n = 0; const f = () => { n++; if (performance.now() - t1 < 1000) requestAnimationFrame(f); else ok({ cpuMs: Math.round(cpu), cps: Math.round(n * 1000 / (performance.now() - t1)), heapMB: Math.round((performance.memory ? performance.memory.usedJSHeapSize : 0) / 1048576) }); }; requestAnimationFrame(f); })").catch((e) => ({ error: String(e).slice(0, 120) }));
+  pulsos.push({ grupo: g, minuto: +((Date.now() - T0_SUITE) / 60000).toFixed(1), vista: VP.w + "x" + VP.h, nodoMs, ...p });
+  console.log("pulso", JSON.stringify(pulsos.at(-1)));
+  writeFileSync(join(SALIDA, "pulso.json"), JSON.stringify(pulsos, null, 2));
+}
+
 let MOVIL = true, VP = { w: 412, h: 915 };
 async function foto(archivo) {
   const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.5 } });
@@ -75,6 +96,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/separacion/index.html${conCalidad(consulta)}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__separacion && (__separacion.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
   await w(1500);
+  await pulso();
 }
 const cel = () => abrir(412, 915, true);
 async function puntero(tipo, x, y) {

@@ -2,7 +2,7 @@
 // es para ver en el cel que el motor oscila, se frena y se detiene solo. Ganchos para pruebas en window.__ollin.
 import { crearMundo } from "../kit/ollin/nucleo.js";
 import { mecanica } from "../kit/ollin/mecanica.js";
-import calibracion from "../kit/ollin/datos/calibracion.json" with { type: "json" };
+import calibracion from "../kit/ollin/datos/calibracion-mecanica.json" with { type: "json" };
 
 const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
 const n = (/** @type {string} */ id) => Number($(id).value);
