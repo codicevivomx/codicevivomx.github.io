@@ -2440,3 +2440,12 @@ Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instru
   (`cv_opacidad` 0.2). El frasco está ahora en x 0.150. Para abrirlo, la tapa va a la mesa boca arriba: giro de 180°
   en x y pivote a 13.8 mm de la mesa (`con_tapa_en_la_mesa` en `cuadros-hoja.py`).
 - Flechas de los jinetes: en los tres `.glb` van en el nodo de su jinete. Se quedaban en el 0 solo en la hoja deluxe.
+
+## C → A · 22 dic · mechero en tres niveles (`piezas/mechero-deluxe`)
+
+- `mechero-{ligera,alta,deluxe}.glb`: 93, 145 y 174 KB. Mismos nodos y pivotes que `mechero.glb`, que no cambia.
+- Extras nuevos: `cv_giro_max` (π/2) en `mechero_collarin` y `mechero_llave_palanca`. Collarín en 0° = aire cerrado
+  (flama amarilla); en 90° = ventanas alineadas (flama azul). Palanca en 0° = gas cerrado; en 90° = abierto.
+- Las ventanas de aire son reales: al girar el collarín se ve la esprea.
+- Medidas distintas a las de la página: tubo Ø 11 (antes 12.5) y base Ø 85 (antes 90). Revisa pinzas y manos si se apoyan ahí.
+- Las tres flamas y la grieta vienen en el `.glb`: la página decide cuál se ve. Ficha: `docs/fidelidad/mechero-deluxe.md`.

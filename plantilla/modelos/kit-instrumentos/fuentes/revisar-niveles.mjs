@@ -4,7 +4,7 @@
 // Truena (código 1) si algo difiere.
 //
 //     node plantilla/modelos/kit-instrumentos/fuentes/revisar-niveles.mjs [<carpeta> <prefijo>]
-//     (por omisión todos los de INSTRUMENTOS: el microscopio y la balanza)
+//     (por omisión todos los de INSTRUMENTOS: microscopio, balanza y mechero)
 //
 // Nodos del esqueleto: los que empiezan con el nombre del instrumento («micro…» en el microscopio); las mallas sueltas
 // pueden cambiar de nivel a nivel (es lo que cambia), los nodos no.
@@ -13,7 +13,7 @@ import { resolve } from "node:path";
 
 const RAIZ = resolve(import.meta.dirname, "..", "..", "..", "..");
 // carpeta, prefijo de los .glb, prefijo de los nodos del esqueleto y KB propios (21 dic: el microscopio necesita 14 bits)
-const INSTRUMENTOS = [["plantilla/modelos/microscopio", "microscopio", "micro", { ligera: 190, alta: 280 }], ["plantilla/modelos/balanza", "balanza", "balanza"]];
+const INSTRUMENTOS = [["plantilla/modelos/microscopio", "microscopio", "micro", { ligera: 190, alta: 280 }], ["plantilla/modelos/balanza", "balanza", "balanza"], ["plantilla/modelos/mechero", "mechero", "mechero"]];
 const ARG = process.argv.slice(2);
 // tlahcuilo.md §3: KB del paquete y triángulos por cuadro
 const PRESUPUESTO = { ligera: [170, 60000], alta: [250, 120000], deluxe: [600, 250000] };

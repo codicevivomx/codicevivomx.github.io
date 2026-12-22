@@ -54,3 +54,17 @@ Extras nuevos: `cv_giro_max` (π/2) en `mechero_collarin` y en `mechero_llave_pa
 
 Tubo y collarín no llevan bandas: las bandas salen de la altura del reflejo, que en un cilindro vertical es la misma en
 toda la pieza, y quedaban de un solo gris.
+
+## Niveles
+
+| Nivel | Triángulos | Peso (`.glb`) | Qué cambia |
+|---|---|---|---|
+| ligera | 18.4 k | 95 212 B | menos lados al tornear y 24 dientes en el moleteado |
+| alta | 33.1 k | 148 164 B | 32 dientes |
+| deluxe | 43.1 k | 177 872 B | 48 dientes |
+
+Los tres en 14 bits de posición y 8 de normales, dentro de los topes generales (170, 250 y 600 KB).
+
+Hojas: [deluxe, 18 cuadros](mechero-deluxe-hoja.webp) y los tres niveles lado a lado ([1](mechero-niveles-hoja-1.webp),
+[2](mechero-niveles-hoja-2.webp)). Los diez últimos renglones salen del `.glb`: a simple vista son iguales a los del
+`.blend`, y «GAS LP», «amoxtli» y «CERILLOS» se leen en los tres. Falta verlo en la página.
