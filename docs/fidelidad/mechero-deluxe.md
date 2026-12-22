@@ -11,7 +11,7 @@ página. «Estimado»: elegido para el modelo.
 | Alto total | 137 (dato F0) | 137 | Igual |
 | Tubo | aluminio, Ø 11 exterior (dato F0) | Ø 11, gris aluminio | Igual. El de la página mide 12.5 |
 | Interior del tubo | sin publicar | Ø 9 | Estimado |
-| Base | zinc fundido niquelado (dato F0); Ø sin publicar | niquelada, **Ø 85** | Del equivalente Eisco CH0088ELP: gas LP, regulador giratorio, tubo de 11 y alto de 140 (fragmento). El Labotronics LB-13BN, un poco mayor (alto de 165, tubo de 13), da 87 (leído). La página usa 90 |
+| Base | zinc fundido niquelado (dato F0); Ø sin publicar | niquelada, **Ø 85 · verificar** | Del equivalente Eisco CH0088ELP: gas LP, regulador giratorio, tubo de 11 y alto de 140 (fragmento). El Labotronics LB-13BN, un poco mayor (alto de 165, tubo de 13), da 87 (leído). La página usa 90 |
 | Entrada de gas | oliva estriada de 5/16" = 7.9 (dato F0) | Ø 7.9, 4 estrías | Igual |
 | Regulador de aire | collarín giratorio | manga de 20 con dos ventanas; gira 90° | Medidas estimadas (G1: «unos 2 cm», aberturas opuestas) |
 | Orificios de aire del tubo | dos o más, opuestos | dos ventanas reales; por ellas se ve la esprea | Igual. En la página están pintados |
@@ -19,7 +19,7 @@ página. «Estimado»: elegido para el modelo.
 | Válvula de aguja | no lleva | no lleva | Igual: el gas se abre en la llave de la mesa |
 | Marca | la del fabricante | «amoxtli» en el domo | Cambia: marca propia |
 
-**Pendiente:** el Ø 85 de la base sigue en «fragmento»: el sitio de Eisco rechazó la lectura tres veces (429). Se
+**Pendiente:** el Ø 85 de la base queda en **«verificar»**: solo se vio en el resumen del buscador; el sitio de Eisco rechazó la lectura tres veces (429). Se
 confirma abriendo a mano <https://www.eiscolabs.com/products/ch0088elp>.
 
 ## En la mesa
