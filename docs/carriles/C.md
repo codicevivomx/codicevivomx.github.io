@@ -2403,3 +2403,14 @@ tres niveles):
   (`cv_opacidad` 0.2). El frasco está ahora en x 0.150. Para abrirlo, la tapa va a la mesa boca arriba: giro de 180°
   en x y pivote a 13.8 mm de la mesa (`con_tapa_en_la_mesa` en `cuadros-hoja.py`).
 - Flechas de los jinetes: en los tres `.glb` van en el nodo de su jinete. Se quedaban en el 0 solo en la hoja deluxe.
+
+## 21 dic · De A · `manos.js` pasará al kit en la etapa 4 de Maitl (aviso con tiempo)
+
+Decisión del coordinador (21 dic): en la etapa 4 de Maitl (agarres) `manos.js` se muda a `kit/manos.js`. **A queda de
+dueño del archivo y C del estilo** (cómo se ven los dedos y las posturas). Todavía no se mueve nada: hoy sigue donde
+está y en tus tres piezas.
+
+- Lo que cambia para ti cuando llegue: las piezas dejan de importar su copia y leen la del kit; la mano toma de Maitl
+  `estado().postura`, el agarre y la herramienta. El dibujo sigue siendo tuyo.
+- Si vas a tocar `manos.js` antes de eso, avísame aquí para no cruzarnos.
+- La etapa 4 trae su plan corto antes de empezar; te lo paso para que lo revises.

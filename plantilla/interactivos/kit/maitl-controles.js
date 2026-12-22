@@ -5,6 +5,7 @@
 //   const C = crearControles(T.controles, { alTope, alDejarTope, alMuesca, alForzado, alTrabado, alCambiar });
 //   C.tomar(id) · C.empujar(id, delta) · C.soltar(id) · C.paso(dt)        // delta en las unidades del control
 //   C.poner(id, valor, { motivo? })    // «Controles alternativos», teclado y reinicio: mueven el mismo valor
+//   C.limites(id, min, max)            // topes que cambian con el estado de la pieza (el rango de sensación no cambia)
 //   C.valor(id) · C.estado(id) → { valor, rapidez, tomado, tope: -1 | 0 | 1, cede: -1…1, trabado, muesca, avance_mm }
 //   C.revisar() → lista de lo que esté mal (vacía si todo bien) · C.ids
 //
@@ -115,6 +116,7 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
     k.crudo = a;
     const lado = a >= k.max ? 1 : a <= k.min ? -1 : 0;
     if (lado && k.tope !== lado) { if (k.tope) dejar(k, callado); k.tope = lado; k.avisado = !callado; if (!callado) llamar(alTope, k.id, lado, { rapidez: Math.abs(k.tomado ? k.rapidezDedo : k.rapidez) }); }
+    else if (lado && empuja && !callado && !k.avisado && de === a) { k.avisado = true; llamar(alTope, k.id, lado, { rapidez: Math.abs(k.rapidezDedo) }); }   // llegó sin aviso (limites, reinicio) y ahora lo empujan
     else if (!lado && k.tope && (k.tope > 0 ? a < k.max - hist : a > k.min + hist)) dejar(k, callado);
     clics(k, de, a, callado);
     // en el tope blando lo que pasa del límite se ve comprimido; en lo demás el valor es el del dedo (con sus muescas)
@@ -145,6 +147,18 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
     if (!callado && trabado(k)) { llamar(alTrabado, k.id, k.seguro); return false; }
     k.rapidez = 0; mover(k, limitar(v, k.min, k.max) - k.crudo, { callado });
     if (callado) { k.empuje = 0; k.cede = 0; k.forzado = false; k.avisado = false; k.ultima = muescaEn(k, k.crudo); }
+    return true;
+  }
+  /** Los topes cambiaron (p. ej. el tope del macrométrico depende del objetivo). Si el control quedó fuera, se recorre
+   * al tope nuevo sin avisos: quien movió el tope decide qué decirle al alumno. @param {string} id @param {number} min @param {number} max */
+  function limites(id, min, max) {
+    const k = K.get(id); if (!k || k.topes === "sin" || !(fin(min) && fin(max) && min < max)) return false;
+    if (k.min === min && k.max === max) return true;
+    k.min = min; k.max = max;
+    if (k.crudo > max || k.crudo < min) { k.rapidez = 0; mover(k, limitar(k.crudo, min, max) - k.crudo, { callado: true }); }
+    else if (k.tope && k.crudo < max && k.crudo > min) dejar(k, false);
+    const v = k.crudo > max || k.crudo < min ? k.valor : limitar(asentar(k, k.crudo), min, max);      // una muesca pudo quedar fuera del tope nuevo
+    if (v !== k.valor) { k.valor = v; llamar(alCambiar, k.id, v); }
     return true;
   }
   /** @param {number} dt */
@@ -188,5 +202,5 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
     }
     return mal;
   }
-  return { ids: [...K.keys()], tomar, empujar, soltar, poner, paso, estado, revisar, valor: (/** @type {string} */ id) => K.get(id)?.valor ?? null };
+  return { ids: [...K.keys()], tomar, empujar, soltar, poner, limites, paso, estado, revisar, valor: (/** @type {string} */ id) => K.get(id)?.valor ?? null };
 }

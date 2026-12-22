@@ -109,6 +109,14 @@ console.log("== 5 · poner (controles alternativos y reinicio)");
   ok(C.poner("llave", NaN) === false && C.empujar("llave", Infinity) === false && C.tomar("no_existe") === false, "números que no sirven y controles que no existen se ignoran");
 }
 
+{ const { C, ev } = mesa();
+  arrastrar(C, "micro", 8, 0.2); C.soltar("micro"); const n = ev.length;
+  ok(C.limites("micro", -10, 5) && C.valor("micro") === 5 && ev.length === n, "limites(): si el tope nuevo deja fuera al control, lo recorre sin avisos");
+  C.tomar("micro"); C.empujar("micro", 1); ok(C.valor("micro") === 5 && cuenta(ev, "tope", "micro").length === 1, "y el tope nuevo avisa al empujarlo");
+  C.limites("micro", -10, 10); ok(cuenta(ev, "dejar", "micro").length === 1, "si el tope se aleja, el control lo deja");
+  ok(C.limites("micro", 3, 1) === false && C.limites("rueda", 0, 1) === false, "límites al revés o en un control sin topes no se aceptan");
+}
+
 console.log("== 6 · datos");
 { let e = ""; try { crearControles([{ id: "a", tipo: "giro", topes: "duros", friccion: 1 }]); } catch (x) { e = x.message; } ok(/min y max/.test(e), `un control con topes y sin límites detiene la carga (${e})`);
   e = ""; try { crearControles([{ id: "a", tipo: "giro", topes: "sin", friccion: 1, seguro: "b" }]); } catch (x) { e = x.message; } ok(/seguro/.test(e), "un seguro que no existe detiene la carga");
@@ -129,7 +137,8 @@ console.log("== 7 · el mono");
     for (let g = 0; g < GESTOS && fallas.length < 5; g++) {
       const id = C.ids[Math.floor(azar() * C.ids.length)], k = DECL.find((d) => d.id === id), r = azar(), rango = k.topes === "sin" ? 4 : k.max - k.min;
       const num = azar() < 0.03 ? RAROS[Math.floor(azar() * RAROS.length)] : (azar() - 0.5) * rango * (azar() < 0.1 ? 40 : 0.3);
-      if (r < 0.15) C.tomar(id); else if (r < 0.6) C.empujar(id, num); else if (r < 0.72) C.soltar(id); else if (r < 0.78) { const reinicio = azar() < 0.2; if (C.poner(id, num, reinicio ? { motivo: "reinicio" } : {}) && reinicio) enTope.set(id, false); }
+      if (r < 0.15) C.tomar(id); else if (r < 0.6) C.empujar(id, num); else if (r < 0.72) C.soltar(id); else if (r < 0.74 && k.topes !== "sin") C.limites(id, k.min - azar() * rango * 0.2, k.max + (azar() - 0.7) * rango * 0.3);
+      else if (r < 0.78) { const reinicio = azar() < 0.2; if (C.poner(id, num, reinicio ? { motivo: "reinicio" } : {}) && reinicio) enTope.set(id, false); }
       else C.paso(azar() < 0.02 ? RAROS[Math.floor(azar() * RAROS.length)] : dts[Math.floor(azar() * dts.length)]);
       for (const m of C.revisar()) fallas.push(`gesto ${g}: ${m}`);
       const e = C.estado(id); huella = (Math.imul(huella, 31) + Math.round(e.valor * 1e6) + (e.tope + 2) * 7) | 0;
