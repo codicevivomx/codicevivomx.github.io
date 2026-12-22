@@ -43,6 +43,7 @@ Sigue `docs/maitl-controles-hoja.md`: 11 renglones, 5 minutos. Lo que vas a nota
 - En Chrome, por el semáforo: mono con intención TODO BIEN; suite del microscopio en ligera, 321 ok y 0 fallas;
   `probar-maitl` y `probar-maitl-gestos` TODO BIEN.
 - **Mono al azar del microscopio: 1 falla**, un cuadro de 3.6 s dentro del ocular (evento 2390). Es la «trabada» ya
-  conocida (`docs/tlahcuilo.md` §11); con tarjeta de video no salió en una corrida de la rama de Tlahcuilo.
+  conocida (`docs/tlahcuilo.md` §11) y sale sin tarjeta de video. Con tarjeta (`GPU=1`, con el `probar-mono.mjs` de la
+  rama de Tlahcuilo, que es el que trae esa opción) la misma corrida de esta rama dio TODO BIEN: 3 163 eventos.
 - **No se corrió**: la suite en alta y deluxe, ni el mono de las demás piezas (no cambian en esta rama). Nadie lo ha
   sentido en un cel: falta la hoja de tacto de Gato.

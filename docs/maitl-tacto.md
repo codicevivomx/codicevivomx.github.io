@@ -262,7 +262,7 @@ números, corre en node) y la pieza los declara en `tacto.json`.
   coaxiales (macro y micro, las dos del carro) se toman buscando alrededor del centro de su zona.
 - **Pruebas en Chrome (22 dic)**: suite del microscopio en ligera, 321 ok y 0 fallas; `probar-maitl` y
   `probar-maitl-gestos` TODO BIEN. El mono al azar del microscopio marcó un cuadro de 3.6 s dentro del ocular (evento
-  2390): es la «trabada» que ya se conocía (docs/tlahcuilo.md §11), no de los controles. Alta y deluxe no se corrieron
+  2390): es la «trabada» que ya se conocía (docs/tlahcuilo.md §11), no de los controles; con tarjeta de video (`GPU=1`) la misma corrida dio TODO BIEN. Alta y deluxe no se corrieron
   en esta rama.
 - No se hizo: unir los controles fijos del núcleo (`fijos`, el «alejado») con los declarados; `?tacto=1` no dibuja
   los controles.
