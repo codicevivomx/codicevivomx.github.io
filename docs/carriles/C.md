@@ -2461,4 +2461,9 @@ Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instru
   misma escena, cuenta los juegos distintos; el quinto se pinta como metal de siempre y avisa en consola.
 - **Para revisar en la página (no lo toqué):** en `separacion.js`, el vaso del filtrado se pone a 0.033 m del tallo del
   embudo. Con radio interior de 32.2 mm y tallo de Ø 8, la pared del vaso atraviesa el tallo. A 0.0282 lo toca sin cruzarlo.
+- **Agua (retoque del 22 dic, `piezas/separacion-retoques`):** el material `agua` de los tres `.glb` pasa a `E9F3F6` con `cv_opacidad`
+  0.10, para que la arena se vea café. **En la página no se nota todavía**, porque `kit/liquido.js` cambia ese material por el suyo y toma el
+  color de la mezcla. Para que se note, en `separacion/sustancias.json` pon `"color": "E9F3F6", "opacidad": 0.10` en `agua`,
+  `agua_con_arena`, `agua_con_sal` y `agua_con_arena_y_sal` (hoy `8CC4EC` y 0.55). No lo probé en la página: revisa que el nivel
+  y el menisco se sigan leyendo. El agua de la tarja va aparte (`separacion.js`, `tarja_agua`).
 - Ficha: `docs/fidelidad/separacion-deluxe.md`.
