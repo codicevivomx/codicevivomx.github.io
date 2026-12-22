@@ -1392,6 +1392,15 @@ function actualizarSenales(s) {
   cont.setAttribute("aria-label", "Señales: " + (aviso || [...cont.querySelectorAll(".senal")].map((e) => e.textContent).join(", ")));
 }
 
+// «célula encontrada» (encontrada.js, de C): evento «celula-encontrada» en document para abrir el sub-simulador
+const ENC = { mod: null, p: null };
+function actualizarEncontrada(s) {
+  const toca = E.modo === "ocular" && E.laminilla && E.luz && s.desalineado === 0 && !CAMBIO.id && !animandoRev();
+  if (toca) ENC.p ||= import("./encontrada.js").then((mod) => { ENC.mod = mod; cambio(); }).catch((err) => reportar(err, "célula encontrada"));
+  const estilo = esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo";
+  ENC.mod?.avisarEncontrada(toca ? { m: muestra(E.muestra), datos: LAM_DATOS[E.muestra], aum: s.o.aum, fov: s.o.fov, dx: E.carroX * 1e6, dy: E.carroY * 1e6,
+    estilo, focoT: s.seco ? undefined : s.foco / s.o.tol, dof: s.dof, capas: s.o.fov <= 1800 && estilo !== "foto", b: s.b, manchado: s.manchado } : null);
+}
 let guiaActual = { control: null };
 function pintarOculares() {
   const s = estadoOptico();
@@ -1433,6 +1442,7 @@ function pintarOculares() {
   }
   if (lamPedida && lamPedida !== E.muestra) cargarLaminilla(E.muestra);   // también tras el cambio animado (no en el arranque)
   actualizarSenales(s);
+  actualizarEncontrada(s);
   actualizarBotonFoto();
   revisarReto(s, vistas);
   evaluarPasos(s);

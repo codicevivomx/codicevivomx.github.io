@@ -4,7 +4,7 @@
 // Truena (código 1) si algo difiere.
 //
 //     node plantilla/modelos/kit-instrumentos/fuentes/revisar-niveles.mjs [<carpeta> <prefijo>]
-//     (por omisión plantilla/modelos/microscopio y microscopio-{ligera,alta,deluxe}.glb)
+//     (por omisión todos los de INSTRUMENTOS: el microscopio y la balanza)
 //
 // Nodos del esqueleto: los que empiezan con el nombre del instrumento («micro…» en el microscopio); las mallas sueltas
 // pueden cambiar de nivel a nivel (es lo que cambia), los nodos no.
@@ -12,8 +12,9 @@ import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
 const RAIZ = resolve(import.meta.dirname, "..", "..", "..", "..");
-const [carpeta = "plantilla/modelos/microscopio", prefijo = "microscopio"] = process.argv.slice(2);
-const ESQUELETO = /^micro/;
+// carpeta, prefijo de los .glb, prefijo de los nodos del esqueleto y KB propios (21 dic: el microscopio necesita 14 bits)
+const INSTRUMENTOS = [["plantilla/modelos/microscopio", "microscopio", "micro", { ligera: 190, alta: 280 }], ["plantilla/modelos/balanza", "balanza", "balanza"]];
+const ARG = process.argv.slice(2);
 // tlahcuilo.md §3: KB del paquete y triángulos por cuadro
 const PRESUPUESTO = { ligera: [170, 60000], alta: [250, 120000], deluxe: [600, 250000] };
 
@@ -26,13 +27,13 @@ export function leerGlb(ruta) {
 }
 
 /** nombre → «padre | pivote | extras» de los nodos del esqueleto (pivote redondeado a 1 µm y 1e-5). */
-export function esqueleto(g) {
+export function esqueleto(g, nodo = "micro") {
   const padre = {};
   (g.nodes || []).forEach((n, i) => (n.children || []).forEach((h) => { padre[h] = i; }));
   const r = (x) => (Math.abs(x) < 5e-7 ? 0 : Math.round(x * 1e6) / 1e6);
   const fuera = {};
   (g.nodes || []).forEach((n, i) => {
-    if (!ESQUELETO.test(n.name || "")) return;
+    if (!(n.name || "").startsWith(nodo)) return;
     const p = padre[i] === undefined ? "(raíz)" : g.nodes[padre[i]].name;
     const t = (n.translation || [0, 0, 0]).map(r), q = (n.rotation || [0, 0, 0, 1]).map((x) => r(x * 10) / 10),
       s = (n.scale || [1, 1, 1]).map(r);
@@ -60,14 +61,15 @@ export function triangulos(g) {
   return (g.nodes || []).reduce((s, n) => s + (n.mesh !== undefined ? porMalla(n.mesh) : 0), 0);
 }
 
-function revisar() {
+function revisar(carpeta, prefijo, nodo, topes = {}) {
+  console.log(`— ${prefijo}`);
   const malos = [], niveles = {}, mats = {};
   for (const nivel of Object.keys(PRESUPUESTO)) {
     const ruta = resolve(RAIZ, carpeta, `${prefijo}-${nivel}.glb`);
     const g = leerGlb(ruta), kb = statSync(ruta).size / 1024, tri = triangulos(g);
-    niveles[nivel] = esqueleto(g);
+    niveles[nivel] = esqueleto(g, nodo);
     mats[nivel] = materiales(g);
-    const [maxKb, maxTri] = PRESUPUESTO[nivel];
+    const maxKb = topes[nivel] ?? PRESUPUESTO[nivel][0], maxTri = PRESUPUESTO[nivel][1];
     console.log(`${nivel}: ${Object.keys(niveles[nivel]).length} nodos, ${Math.round(tri)} triángulos (≤ ${maxTri}), ` +
       `${kb.toFixed(0)} KB (≤ ${maxKb})`);
     if (kb > maxKb) malos.push(`${nivel}: ${kb.toFixed(0)} KB > ${maxKb}`);
@@ -89,9 +91,10 @@ function revisar() {
   if (!Object.keys(ref).length) malos.push("deluxe sin nodos del esqueleto");
   if (malos.length) {
     console.log("MAL:\n  " + malos.join("\n  "));
-    process.exit(1);
+    return false;
   }
   console.log(`TODO BIEN: ${Object.keys(ref).length} nodos con el mismo padre, pivote y extras, y materiales con los mismos extras, en los tres niveles`);
+  return true;
 }
 
 // self-check del comparador: un pivote movido 2 µm se nota, 0.2 µm no
@@ -100,4 +103,5 @@ function revisar() {
   const a = esqueleto(g(0.1)).micro_a, b = esqueleto(g(0.100002)).micro_a, c = esqueleto(g(0.1000002)).micro_a;
   if (a === b || a !== c) throw new Error("revisar-niveles: el comparador de pivotes no distingue 1 µm");
 }
-revisar();
+const lista = ARG.length ? [[ARG[0], ARG[1], ...(INSTRUMENTOS.find((i) => i[1] === ARG[1])?.slice(2) ?? [ARG[1]])]] : INSTRUMENTOS;
+if (!lista.map((i) => revisar(...i)).every(Boolean)) process.exit(1);

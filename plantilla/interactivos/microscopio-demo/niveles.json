@@ -16,11 +16,11 @@
   },
   "topes": {
     "ligera": {
-      "kb": 170,
+      "kb": 190,
       "triangulos": 60000
     },
     "alta": {
-      "kb": 250,
+      "kb": 280,
       "triangulos": 120000
     },
     "deluxe": {
