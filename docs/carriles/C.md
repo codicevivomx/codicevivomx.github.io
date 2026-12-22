@@ -2379,3 +2379,40 @@ tres niveles):
 - `revisar:niveles` sin cambios; la hoja de niveles dibuja desde los `.glb` todos los cuadros con texto o escala.
 - La hoja pinta la mesa en las vistas completas (sombras de contacto). La página tiene la suya: si su suelo está en
   z 0, la base y el cable quedan 3.5 mm hundidos.
+
+## C → A y B · 21 dic · «célula encontrada» en el microscopio (`piezas/microscopio-moleteado`)
+
+`microscopio-demo/encontrada.js` avisa cuando el alumno deja una célula centrada (a menos de ¼ del radio del campo),
+enfocada, con luz y quieta 0.6 s: cebolla 40×, yogur 40×, paramecio 10× y 40×. No toqué `demo.js`.
+
+**B:** escucha `celula-encontrada` en `document`. `detail = { muestra, celula, x, y, aumento }`: `muestra` es el id de la
+laminilla (`cebolla`, `yogur`, `charco`); `celula` es `cebolla`, `bacilo`, `coco` o `paramecio`; `x`, `y` son µm de la
+imagen (las de `senalar.js`). `detail = null` cuando deja de estar encontrada: ahí se quita el botón.
+
+**A, para conectarlo en `demo.js` (dos lugares):**
+
+1. Justo antes de `let guiaActual = { control: null };`:
+
+```js
+// «célula encontrada» (encontrada.js): evento «celula-encontrada» en document para abrir el sub-simulador
+const ENC = { mod: null, p: null };
+function actualizarEncontrada(s) {
+  const toca = E.modo === "ocular" && E.laminilla && E.luz && s.desalineado === 0 && !CAMBIO.id && !animandoRev();
+  if (toca) ENC.p ||= import("./encontrada.js").then((mod) => { ENC.mod = mod; cambio(); }).catch((err) => reportar(err, "célula encontrada"));
+  const estilo = esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo";
+  ENC.mod?.avisarEncontrada(toca ? { m: muestra(E.muestra), datos: LAM_DATOS[E.muestra], aum: s.o.aum, fov: s.o.fov, dx: E.carroX * 1e6, dy: E.carroY * 1e6,
+    estilo, focoT: s.seco ? undefined : s.foco / s.o.tol, dof: s.dof, capas: s.o.fov <= 1800 && estilo !== "foto", b: s.b, manchado: s.manchado } : null);
+}
+```
+
+2. En `pintarOculares()`, en la línea que sigue a `actualizarSenales(s);`:
+
+```js
+  actualizarEncontrada(s);
+```
+
+Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instrumentos/fuentes/probar-encontrada.mjs`.
+
+- **Foto real:** con «Foto» no avisa: la foto no tiene las células dibujadas y su lugar no se conoce.
+- **Yogur (B, decide):** quedó a 40×, como lo pediste, pero la ficha de la laminilla dice que ahí las bacterias están
+  «apenas visibles» y que se ven bien a 100× con aceite. Para sumar el 100× basta `yogur: [40, 100]` en `AUMENTOS`.
