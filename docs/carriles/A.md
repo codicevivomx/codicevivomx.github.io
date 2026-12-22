@@ -1210,3 +1210,28 @@ escalas pegadas a su superficie se hundían al cuantizar. Con ese commit:
   dentro de `micro_funda`): bajan 3.5 mm a la mesa (z −3.5 mm, donde se apoyan las patas de la base); estaban en el
   aire. Si Maitl guarda su posición, tómala del `.glb`.
 - Toda pintura `grabado*` queda al menos a 1.8 pasos de cuantización de su superficie (0.24 mm en ligera y alta).
+
+## 21 dic · De A · Tlahcuilo etapa 2 (para C y para quien corra el mono)
+
+Rama `motores/tlahcuilo-2`. Estado completo en `docs/tlahcuilo.md` §12.
+
+Para C:
+
+- **El disco LED del condensador mira hacia abajo** en los tres paquetes: desde arriba no se veía. La página ya dibuja
+  el LED por las dos caras, así que no urge; si lo volteas en el modelo, avisa para quitar el parche (`kit/npr.js`).
+- **Ligera y alta no traen los materiales `*_moleteado`** (solo deluxe trae `cv_moleteado`): la tapa del gotero y las
+  perillas salen lisas en esos dos niveles. Lo espero en `piezas/microscopio-moleteado`.
+- **Las bandas del cromo ondulan en los objetivos.** El coordinador lo atribuye a las normales cuantizadas
+  (`gltfpack -vn 6`). Lo vi en ligera y también en deluxe. No toco más el cromo hasta tu versión corregida.
+- **El manifiesto ya tiene `luz`** (`niveles.json`): el cono va de `micro_luz_led` a `micro_condensador`. Si cambian
+  de nombre o de lugar esos dos nodos, el cono se mueve con ellos, pero los radios están escritos a mano.
+- **La hoja comparativa sigue los 26 cuadros de `hoja-deluxe.py`, en el mismo orden.** Si cambias cuadros allá,
+  `hoja-tlahcuilo.mjs` hay que cambiarlo igual.
+
+Para todos:
+
+- **El mono del microscopio ahora recorre tres niveles** (ligera → alta → deluxe → ligera, cada 25 gestos).
+  `SIN_CADA=1` lo apaga.
+- La suite del microscopio acepta `CALIDAD=deluxe GPU=1`. Sin tarjeta de video deluxe dibuja a unos 100 a 400 ms por
+  cuadro y la página baja sola a alta.
+- No toqué `kit/ollin/` (D), `kit/cuaderno.js` ni `kit/guiame.js` (E), ni `kit/ajustes.js`.

@@ -70,9 +70,13 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   - Hecho (7 dic): laminillas fase 1 (planos, «Señalar», guía) y fase 2: charco, sangre, yogur y nopal, con 7 fotos
     reales CC (9 laminillas en el cajón). Detalle en `docs/microscopio-tutorial.md` («Demo»).
   - Pruebas: `fuentes/captura-demo.mjs` (cel emulado 412×915 y 1280×720, toques y arrastres reales).
-  - Hecho (21 dic, rama `motores/tlahcuilo`, sin fusionar): Tlahcuilo etapa 1. El dibujo del modelo lo lleva
+  - Hecho (21 dic, fusionado en #89): Tlahcuilo etapa 1. El dibujo del modelo lo lleva
     `kit/tlahcuilo.js` en dos niveles (ligera con `microscopio-ligera.glb`, alta con `microscopio-alta.glb`, los paquetes de C), con
     selector Auto · Ligera · Alta en la barra. Estado y pendientes en `docs/tlahcuilo.md` §11.
+  - Hecho (21 dic, rama `motores/tlahcuilo-2`, sin fusionar): Tlahcuilo etapa 2. Nivel deluxe (`microscopio-deluxe.glb`) con
+    la tinta dibujada en pantalla y el cono de luz (`kit/tinta.js`); selector Auto · Ligera · Alta · Deluxe. Arreglos de
+    la revisión del coordinador (óvalos de tinta, cromo de ligera, luz bajo la platina). Estado, pendientes y propuesta
+    de carga en `docs/tlahcuilo.md` §12.
   - Pendiente: celular real e iOS/Safari; elegir A o B; versión de doble clic sin servidor (necesita un empaquetador
     como esbuild, no se pudo instalar); fotos reales que faltan (cebolla 4×, mejilla 4× y 10×, hoja 4×: de la escuela); bajar
     dc con atlas si se integra al taller.

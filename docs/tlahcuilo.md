@@ -247,7 +247,7 @@ de ligera (antes 3.3 s: el paquete de C pesa la mitad). La meta de §4 (3.5 s en
 no se cumple; queda abierta.
 
 **Diferencias con la hoja de Blender** (hoja comparativa, 26 cuadros, los mismos de `hoja-deluxe.py`:
-`docs/fidelidad/tlahcuilo-etapa1-hoja.webp`; a tamaño completo fuera del repo, ver `docs/pr-tlahcuilo.md`)
+la hoja resumen de la etapa 1 ya no está en el repo: la reemplaza `docs/fidelidad/tlahcuilo-hoja/`, ver §12)
 
 - El encuadre de los 26 cuadros coincide con el de Blender.
 - **El moleteado no sale en ligera ni en alta**: los paquetes de C no traen los materiales `*_moleteado` (solo el
@@ -287,6 +287,84 @@ los paquetes de C no se volvió a correr sin tarjeta.
 - **Vacunas (C) falla**: un cuadro de 4.0 s dentro del iframe del microscopio (evento 2330). En main ya fallaba igual
   (2.4 s). Es la misma clase de «trabada» de arriba, vista desde otra pieza.
 - Las otras 14 piezas, bien (probeta, termómetro y separación, que antes terminaban «inservibles», pasaron).
+
+## 12. Estado de la etapa 2 (21 dic 2026)
+
+Rama `motores/tlahcuilo-2` (sale de main `54804bc`). Trae los arreglos de la revisión del coordinador y el nivel deluxe.
+
+**Arreglos de la revisión** (hoja, filas 07, 10, 23 y 25)
+
+| Punto | Causa | Arreglo |
+|---|---|---|
+| Óvalos negros sobre el revólver y los objetivos, en ligera | El metal viejo dibuja un brillo (punto blanco con anillo oscuro). Ligera no leía las bandas del modelo y pintaba el cromo con ese metal viejo | El brillo dibujado ya no va con Tlahcuilo (`kit/npr.js`) y ligera lee las bandas. Prueba nueva: `probar-tlahcuilo.mjs` parte 11 |
+| Cromo en manchas, en ligera | `PINTURAS.ligera` tenía `bandas: false` | `bandas: true`. Las bandas todavía ondulan en los objetivos; el coordinador lo atribuye a las normales cuantizadas de los `.glb` (`gltfpack -vn 6`). **En pausa** hasta la versión corregida de C |
+| La luz bajo la platina no se veía encendida | El disco LED del condensador mira hacia abajo en el modelo y el LED no prendía en blanco frío | El LED se dibuja por las dos caras y prende en el `cv_hex` del modelo (`EEF4FF`) |
+| Hoja a tamaño completo en el repo | — | `docs/fidelidad/tlahcuilo-hoja/` (26 cuadros, 5.3 MB, tope 6 MB; cada ronda reemplaza a la anterior con los mismos nombres) |
+
+La prueba de tinta fantasma mira el revólver desde 16 lados en los tres niveles, sin contornos ni grabados, y cuenta
+los pixeles de metal casi negros. Cuenta solo el metal que cuelga del revólver y descarta la orilla de la máscara. Con
+el defecto puesto a propósito marca 2 970 pixeles en ligera; sin él, 0 en los tres niveles. Fuera del revólver sí hay
+cromo casi negro (una media luna en el condensador visto desde abajo): se tomó por sombra de la banda más oscura, sin
+comprobarlo de otra forma.
+
+**Deluxe**
+
+| De este documento | Cómo quedó | Dónde |
+|---|---|---|
+| §3 nivel deluxe | Baja `microscopio-deluxe.glb` (531 KB, 135 839 triángulos). Moleteado en relieve, grano, bandas | `niveles.json`, `kit/tlahcuilo.js` (`PINTURAS.deluxe`) |
+| Pasada de tinta | La tinta de deluxe se dibuja en pantalla, no con cascos: silueta gruesa y arista fina donde la profundidad se quiebra. El grosor se mide en metros (adelgaza al alejarse) y tiene tope. El pulso del trazo se apaga con «reducir movimiento» | `kit/tinta.js` (`crearTinta`) |
+| Cono de luz | Cono rayado del LED al condensador. Su fuerza sale del estado real: luz prendida, intensidad y diafragma | `kit/tinta.js` (`conoDeLuz`), `luz` en `niveles.json` |
+| Subir sola | De alta a deluxe solo si el equipo es de gama alta, no pide ahorro de datos y dibuja 2 s seguidos a 18.5 ms por cuadro o menos | `kit/tlahcuilo.js` (`equipoDeluxe`, `vigilar`) |
+| Bajar sola | En automático, si la mediana de 2 s pasa de 20 ms por cuadro, o si hay tres cuadros seguidos de más de 250 ms, baja a alta y recuerda el techo «alta» 7 días | `kit/tlahcuilo.js` (`vigilar`) |
+| Selector | Auto · Ligera · Alta · Deluxe. `?calidad=deluxe` también lo elige | `microscopio-demo/index.html`, `demo.js` |
+
+**Lo que falta o no se hizo**
+
+- «Deluxe» no aparece en Ajustes «Calidad»: `kit/ajustes.js` no se tocó. Se elige en el selector de la página.
+- El rebote cálido y el resplandor de §2 no están.
+- La pasada de tinta deja algunos puntos sueltos en caras planas y dobla un poco el grabado «160/–».
+- La lente de la base sale oscura en deluxe en la vista de tres cuartos, y su vidrio no tiene el tinte de Blender.
+- La subida sola a deluxe no se ejercitó en un aparato real. No hay medida en cel.
+- El cuadro trabado del ocular (§11) sigue sin causa.
+
+**Medidas**: pendientes. La corrida del 21 dic se tomó con otros carriles y la PC en uso, y no se da por buena.
+
+**Pruebas**: `probar-tlahcuilo.mjs` (12 partes) TODO BIEN, 0 avisos. `lint`, `tipos`, `armar:revisar` y
+`revisar:manifiesto` en verde. La cadena completa (suite en ligera, alta y deluxe, Maitl, Ollin, estéreo y mono) está
+pendiente.
+
+Una vez en cuatro corridas falló «estado idéntico tras bajar»: la prueba leyó el estado con el revólver todavía
+asentándose, mientras otro carril usaba la PC. No se repitió.
+
+### Propuesta de carga (solo propuesta: no se cambió nada)
+
+Meta de §4: ligera lista en 3.5 s. Hoy, en 4G lenta (1.6 Mbps, 150 ms de retraso, CPU ×4, sin caché): **8.9 s**.
+
+Qué pesa (13 archivos, 1 571 KB sin comprimir, 721 KB con gzip):
+
+| Archivo | KB | KB con gzip | Llega a los |
+|---|---|---|---|
+| `armado/demo.js` | 1 053 | 290 | 7.7 s |
+| `microscopio-ligera.glb` | 168 | 168 | 8.8 s (se pide hasta los 7.8 s) |
+| `microscopio-detalle.glb` | 162 | 162 | 3.0 s (**ya no se usa**) |
+| `kit/demo.css` | 64 | 15 | 1.8 s |
+| Lo demás (portada, fuente, partes chicas) | 124 | 86 | antes de 2.5 s |
+
+Dentro de `armado/demo.js`: three.js 730 KB (70 %), sus complementos 91, la página 77, las células y el campo 105, y
+el kit (npr, cámara, sonido, banco, Tlahcuilo) unos 80.
+
+El primer dibujo (la portada) sale a los 1.8 s. Lo que tarda es el modelo: el paquete ligera se pide cuando termina de
+bajar y arrancar `demo.js`, y `demo.js` baja sin comprimir en el servidor de pruebas.
+
+| # | Cambio | Qué ahorra | Riesgo |
+|---|---|---|---|
+| 1 | `index.html` línea 8: precargar `microscopio-ligera.glb` en vez de `microscopio-detalle.glb` | 162 KB que se bajan para nada, y el modelo llega mientras baja `demo.js` en vez de después. Estimado: 1 a 2 s | Una línea. Ninguno conocido |
+| 2 | Que el servidor del medidor comprima como GitHub Pages | No cambia la página: cambia la medida. `demo.js` pasa de 1 053 a 290 KB en el cable. Estimado: ligera lista cerca de 5 s | Solo toca el medidor |
+| 3 | Partir `demo.js`: lo que el primer dibujo no usa (células, campo del ocular, banco de preguntas, sonido) baja después | Unos 150 KB sin comprimir fuera del arranque | Medio: cambia el orden de carga de la página; hay que correr toda la suite |
+| 4 | three.js más chico: importar solo lo que se usa, o una versión recortada | Es el 70 % del paquete. No se sabe cuánto se puede quitar sin probar | Alto: toca todas las piezas del kit |
+
+Los estimados no están medidos. Orden sugerido: 1 y 2 juntos, medir, y solo si no alcanza la meta, 3. El 4 se decide
+aparte. La meta dice «3G» y la medida es de 4G lenta: conviene fijar con qué red se mide.
 
 ## Para A · valores de material del microscopio deluxe (C, 19 dic)
 
