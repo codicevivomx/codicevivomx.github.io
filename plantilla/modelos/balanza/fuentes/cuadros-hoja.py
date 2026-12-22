@@ -76,7 +76,7 @@ CUADROS = {
     "j100": lambda: con_lectura("j100", "Jinete de 100 g en la muesca de 40", nodos("balanza_jinete_100g"), (-0.25, -1, 0.9),
                                 margen=0.9),
     "j10": lambda: con_lectura("j10", "Jinete de 10 g en 6.3 g", nodos("balanza_jinete_10g"), (0, -1, 0.6), margen=1.1),
-    "fiel": lambda: cuadro("fiel", "Fiel en cero", nodos("balanza_fiel", "balanza_escala_cero"), (-0.35, -1, 0.35), margen=0.25),
+    "fiel": lambda: cuadro("fiel", "Fiel en cero", nodos("balanza_fiel", "balanza_escala_cero"), (-0.35, -1, 0), margen=0.25),
     "amortiguador": lambda: cuadro("amortiguador", "Amortiguador: la aleta entre dos imanes", IMANES, (-0.55, -0.12, 1), margen=0.05),
     "cero": lambda: cuadro("cero", "Perilla de ajuste a cero (moleteada)", nodos("balanza_tornillo_cero"), (-0.6, -1, 0.25),
                            margen=0.9),

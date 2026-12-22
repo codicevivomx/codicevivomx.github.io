@@ -71,7 +71,7 @@ if NIVEL:   # colores de la ficha (docs/fidelidad/balanza-deluxe.md, «Colores»
     # sin color (el azulado la hacía ver como agua)
     M["sal"] = c.toon("sal", "FAF9F5", papel=0.3)
     M["sal"]["cv_temblor"] = 0.015
-    M["sal_grano"] = c.toon("sal_grano", "D2D1CB", papel=0.0)
+    M["sal_grano"] = c.toon("sal_grano", "ECEBE7", papel=0.0)
     M["sal_grano"]["cv_moleteado"] = 1
     M["vidrio_frasco"] = c.vidrio("vidrio_frasco", "F4F8F6", 0.2)
     M["vidrio_frasco"]["cv_opacidad"] = 0.2
