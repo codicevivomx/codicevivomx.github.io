@@ -9,11 +9,11 @@
         "paso": "Objetivo 4×"
       },
       "titulo": "¿Por qué empezar con el 4×?",
-      "que_paso": "Con el 4× encontraste la muestra rápido: se ve un pedazo grande de la laminilla.",
-      "por_que": "Al subir de aumento ves más grande, pero un pedazo más chico. Con el 40×, el círculo que ves es diez veces más angosto.",
-      "regla": "Lo que mide el círculo se divide entre el aumento del objetivo. Por eso primero se busca con poco aumento y luego se acerca.",
+      "que_paso": "Con el 4× encontraste la muestra rápido, porque ves un pedazo grande de la laminilla, el vidrio con la muestra.",
+      "por_que": "Al subir el aumento todo se ve más grande, pero cabe menos. Con el 40× ves un círculo diez veces más angosto que con el 4×.",
+      "regla": "Primero se busca con poco aumento y luego se acerca. Es como ver el mapa completo antes de buscar tu calle.",
       "fuentes": [
-        "velab"
+        "nikon_campo"
       ]
     },
     {
@@ -22,14 +22,13 @@
         "error": "choque"
       },
       "titulo": "¿Por qué no usar el tornillo grande?",
-      "que_paso": "El objetivo tocó la laminilla: así se puede romper el vidrio o rayar la lente.",
-      "por_que": "Con mucho aumento, la lente trabaja casi pegada a la muestra. El tornillo grande sube la platina de más con un giro pequeño.",
-      "regla": "El tornillo grande es para movimientos grandes, con 4× y 10×. Con 40× o más solo se usa el chico.",
+      "que_paso": "El objetivo, la lente que queda sobre la muestra, chocó con la laminilla.",
+      "por_que": "Con mucho aumento, la lente queda casi pegada al vidrio. El tornillo grande mueve mucho con un giro pequeño, y es fácil chocar.",
+      "regla": "Un choque puede romper la laminilla y dañar la lente. Por eso, con 40× o más, solo se usa el tornillo chico.",
       "fuentes": [
-        "os_micro"
-      ],
-      "verificar": [
-        "Que el golpe raya la lente: es lo que se enseña, pero la fuente leída no lo dice."
+        "os_micro",
+        "pecos",
+        "dearborn"
       ]
     },
     {
@@ -39,10 +38,11 @@
       },
       "titulo": "¿Por qué se oscureció?",
       "que_paso": "Subiste el aumento y la imagen se ve más oscura.",
-      "por_que": "Ahora la luz de un pedacito de la muestra se reparte en una imagen más grande. A cada parte le toca menos.",
-      "regla": "Más aumento pide más luz: la misma luz repartida en más espacio se ve más débil.",
+      "por_que": "La luz de un pedacito de la muestra ahora llena una imagen más grande. A cada parte le toca menos luz.",
+      "regla": "Más aumento pide más luz. Súbele a la lámpara o abre un poco el diafragma, la pieza que regula la luz.",
       "fuentes": [
-        "os_micro"
+        "os_micro",
+        "pecos"
       ]
     },
     {
@@ -51,9 +51,9 @@
         "paso": "Diafragma"
       },
       "titulo": "¿Por qué mover el diafragma?",
-      "que_paso": "Al cerrarlo un poco se marcaron los bordes de las células.",
-      "por_que": "El diafragma cambia qué tan abierto es el cono de luz. Muy abierto, la luz de más deslumbra; muy cerrado, se pierden detalles finos.",
-      "regla": "Se busca un punto medio entre contraste y detalle. No hay una posición que sirva para todo: se ajusta al cambiar de objetivo.",
+      "que_paso": "Cerraste un poco el diafragma, la pieza que regula la luz, y se marcaron los bordes de las células.",
+      "por_que": "Muy abierto, sobra luz y todo se ve pálido. Muy cerrado, los bordes se marcan, pero se pierden los detalles pequeños.",
+      "regla": "Se busca un punto medio. Cada lente necesita el suyo, así que se ajusta al cambiarla.",
       "fuentes": [
         "fsu_condensador"
       ]
@@ -65,8 +65,8 @@
       },
       "titulo": "¿Por qué se mueve al revés?",
       "que_paso": "Moviste la laminilla a la derecha y la imagen se fue a la izquierda.",
-      "por_que": "La luz se cruza al pasar por el objetivo y forma una imagen volteada. El ocular solo la agranda: no la endereza.",
-      "regla": "Así trabaja una lente curva hacia afuera cuando el objeto está un poco más lejos que su foco: la imagen sale de cabeza.",
+      "por_que": "La luz se cruza al pasar por la lente de abajo y forma una imagen volteada. La lente por donde miras la agranda, pero no la endereza.",
+      "regla": "No está descompuesto: así funciona. Para centrar algo que ves a la izquierda, mueve la laminilla también a la izquierda.",
       "fuentes": [
         "os_lentes"
       ]
@@ -78,8 +78,8 @@
       },
       "titulo": "¿Por qué el 100× lleva aceite?",
       "que_paso": "Sin la gota de aceite, el 100× se ve borroso y oscuro.",
-      "por_que": "Al salir del vidrio al aire, la luz se desvía y una parte no entra a la lente. El aceite la desvía casi igual que el vidrio, así que pasa derecho.",
-      "regla": "La luz se dobla cuando cambia de un material a otro muy distinto. Se llama refracción.",
+      "por_que": "Al pasar del vidrio al aire, la luz se desvía y una parte no entra a la lente. Con aceite pasa casi derecha.",
+      "regla": "La luz puede cambiar de dirección al pasar de un material a otro. Se llama refracción. El aceite la desvía casi igual que el vidrio.",
       "fuentes": [
         "os_micro",
         "fsu_aceite"
@@ -92,10 +92,11 @@
       },
       "titulo": "¿Por qué el 40× no se moja?",
       "que_paso": "El 40× pasó por el aceite y ahora se ve borroso.",
-      "por_que": "Ese objetivo está hecho para trabajar con aire. El aceite se queda en su lente y desvía la luz a donde no debe.",
-      "regla": "El aceite es solo para el objetivo de inmersión, casi siempre el 100×. Si otro se mancha, se limpia.",
+      "por_que": "Esa lente está hecha para trabajar con aire. El aceite se queda pegado y la imagen sale borrosa.",
+      "regla": "El aceite es solo para la lente que lo pide, casi siempre el 100×. Si otra se mancha, se limpia con papel para lentes.",
       "fuentes": [
-        "os_micro"
+        "os_micro",
+        "pecos"
       ]
     },
     {
@@ -103,15 +104,13 @@
       "sale": {
         "error": "mancha"
       },
-      "titulo": "¿Por qué no limpiar con el dedo?",
+      "titulo": "¿Por qué no tocar la lente con el dedo?",
       "que_paso": "Quedó una mancha borrosa en todo lo que ves.",
-      "por_que": "El dedo deja grasa. Una lente apenas sucia o rayada ya desvía la luz, y la imagen pierde detalle.",
-      "regla": "Las lentes se limpian con papel para lentes, porque su forma es muy precisa y se raya con facilidad.",
+      "por_que": "El dedo deja grasa en la lente. Esa capa estorba el paso de la luz y la imagen se ve borrosa.",
+      "regla": "Una basurita, al tallar, puede rayar el vidrio. Por eso se limpia suave y con papel especial para lentes.",
       "fuentes": [
-        "os_micro"
-      ],
-      "verificar": [
-        "Que el dedo deja grasa y que la lente se raya con facilidad: la fuente habla de lentes sucias o rayadas, no del dedo."
+        "fsu_limpieza",
+        "duke_limpieza"
       ]
     }
   ]

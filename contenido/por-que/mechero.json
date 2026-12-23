@@ -10,16 +10,14 @@
         "error": "gas_antes"
       },
       "titulo": "¿Por qué primero el cerillo?",
-      "que_paso": "El gas salió antes que el cerillo, se juntó y prendió de golpe.",
-      "por_que": "Para arder hacen falta tres cosas: gas, oxígeno y algo que lo encienda. Si el gas espera, arde todo junto.",
-      "regla": "Con el cerillo ya en la boca, el gas se quema conforme sale. Por eso los laboratorios piden ese orden.",
+      "que_paso": "El gas salió antes de que llegara el cerillo y prendió de golpe.",
+      "por_que": "Mientras el cerillo no llega, el gas se junta. Al encenderlo, arde todo a la vez y hace una llamarada.",
+      "regla": "Primero el cerillo y luego el gas. Así el gas se quema conforme sale y no se junta.",
       "fuentes": [
         "uabc",
-        "uchile",
-        "flinn"
-      ],
-      "verificar": [
-        "«Se juntó y prendió de golpe»: los manuales dan el orden, no la explicación."
+        "harris",
+        "hkust",
+        "tsbc"
       ]
     },
     {
@@ -27,18 +25,15 @@
       "sale": {
         "error": "fuga"
       },
-      "titulo": "¿Por qué no prender nada?",
-      "que_paso": "Huele a gas: está saliendo sin quemarse.",
-      "por_que": "El gas LP casi no huele. Le agregan ese olor para que notes una fuga. Pesa más que el aire y se junta en lo bajo.",
-      "regla": "Una chispa puede encenderlo, hasta la de un apagador. Cierra la llave, abre puertas y ventanas y avisa.",
+      "titulo": "Huele a gas: ¿qué hago?",
+      "que_paso": "Avísale a tu maestro y no prendas ni apagues luces ni aparatos. Cierra la llave solo si es seguro, y sal del salón.",
+      "por_que": "Está saliendo gas sin quemarse. Una chispa puede encenderlo, hasta la de un apagador. Por eso no se toca ninguno.",
+      "regla": "El gas LP y el natural no huelen solos: les ponen ese olor para que notes una fuga. Con los dos se hace lo mismo.",
       "fuentes": [
-        "wiki_glp",
-        "uchile"
-      ],
-      "verificar": [
-        "Que «casi no huele»: la fuente dice que se le agrega olor para detectar fugas.",
-        "Si la escuela usa gas natural, no se junta en lo bajo: ese pesa menos que el aire.",
-        "Que un apagador da chispa: el manual pide no usarlos, sin decir por qué."
+        "unam_fuga",
+        "repsol",
+        "coyoacan",
+        "ct_gas"
       ]
     },
     {
@@ -47,9 +42,9 @@
         "paso": "aire"
       },
       "titulo": "¿Por qué encender sin aire?",
-      "que_paso": "Con el collarín cerrado salió una flama amarilla y tranquila.",
-      "por_que": "Con poco aire es más fácil que prenda, y la flama amarilla se ve bien.",
-      "regla": "Primero lo fácil de encender y de ver; ya prendido, se abre el aire para calentar.",
+      "que_paso": "Cerraste el collarín, el anillo que deja entrar aire, y salió una flama amarilla y tranquila.",
+      "por_que": "Con poco aire, el mechero prende con más facilidad. Además, la flama amarilla se ve mejor.",
+      "regla": "Primero se enciende con la flama que se ve bien. Ya prendido, se abre el aire para calentar.",
       "fuentes": [
         "flinn",
         "uchile"
@@ -62,9 +57,9 @@
         "error": "calentar_con_amarilla"
       },
       "titulo": "¿Por qué la azul no ensucia?",
-      "que_paso": "La flama amarilla dejó hollín negro. La azul no.",
-      "por_que": "A la amarilla le falta oxígeno: parte del carbono del gas no se quema, brilla y se pega. Con aire suficiente se quema completo.",
-      "regla": "Combustión completa: el gas se vuelve dióxido de carbono y agua, y da más calor. Incompleta: sobra carbono, que es el hollín.",
+      "que_paso": "La flama amarilla dejó hollín, un polvo negro. La azul no.",
+      "por_que": "A la amarilla le falta oxígeno. Parte del gas no se quema bien y deja carbón muy fino, que brilla y luego ensucia.",
+      "regla": "Con aire suficiente, el gas se quema completo y calienta más. Se llama combustión completa. Si falta aire, es incompleta.",
       "fuentes": [
         "flinn",
         "ebsco",
@@ -79,8 +74,8 @@
       },
       "titulo": "¿Por qué no en medio de la flama?",
       "que_paso": "Dentro del cono azul el alambre casi no se calentó. Arriba de la punta se puso al rojo.",
-      "por_que": "Adentro del cono hay gas que todavía no se quema. En la punta ya se mezcló con el aire y arde con fuerza.",
-      "regla": "El calor sale de la reacción, no del gas. Donde más se quema es donde más calienta.",
+      "por_que": "Dentro del cono hay gas que todavía no se quema. En la punta ya se mezcló con el aire y arde con fuerza.",
+      "regla": "El calor sale cuando el gas se quema. Donde más se quema es donde más calienta.",
       "fuentes": [
         "flinn",
         "ebsco"
@@ -93,8 +88,8 @@
       },
       "titulo": "¿Por qué la flama se metió?",
       "que_paso": "La flama desapareció de la boca y arde dentro del tubo.",
-      "por_que": "Había mucho aire y poco gas. La mezcla subía tan despacio que la flama le ganó y bajó por el tubo.",
-      "regla": "La flama se queda en la boca solo si la mezcla sube tan rápido como ella avanza. Cierra la llave y deja enfriar.",
+      "por_que": "Había mucho aire y poco gas. La mezcla subía despacio, la flama le ganó y bajó por el tubo.",
+      "regla": "La flama se queda en la boca si el gas sube tan rápido como ella avanza. Cierra la llave y no toques el tubo: quema.",
       "fuentes": [
         "ebsco",
         "wiki_mechero",
@@ -108,13 +103,11 @@
       },
       "titulo": "¿Por qué quema tan arriba?",
       "que_paso": "Tu mano no tocó la flama y aun así se quemó.",
-      "por_que": "El aire caliente pesa menos que el aire frío del mismo tamaño, así que sube en columna sobre la flama.",
-      "regla": "El calor que viaja con el aire se llama convección. Al lado llega mucho menos: por ahí se acercan las cosas.",
+      "por_que": "El aire caliente pesa menos que el frío del mismo tamaño. Por eso sube y se lleva el calor hacia arriba.",
+      "regla": "Cuando el aire lleva el calor, se llama convección. A los lados también llega calor: guarda distancia por todos lados.",
       "fuentes": [
-        "os_conveccion"
-      ],
-      "verificar": [
-        "Que al lado llega mucho menos calor: la fuente explica que el aire caliente sube, no compara los lados."
+        "os_conveccion",
+        "os_radiacion"
       ]
     },
     {
@@ -124,14 +117,11 @@
       },
       "titulo": "¿Por qué quema si no está rojo?",
       "que_paso": "Tocaste el tubo ya apagado y quemó.",
-      "por_que": "El metal guarda calor un buen rato y lo pasa muy rápido a tu piel. No tiene que verse rojo para quemar.",
-      "regla": "Los metales conducen bien el calor. Por eso se espera a que enfríe antes de tocarlo.",
+      "por_que": "El tubo sigue caliente un rato después de apagar la flama. Además, el metal pasa muy rápido su calor a tu piel.",
+      "regla": "Un metal puede quemar aunque no se vea rojo. Espera a que se enfríe antes de moverlo.",
       "fuentes": [
         "os_conduccion",
-        "asu"
-      ],
-      "verificar": [
-        "«Un buen rato»: falta medir cuánto tarda en enfriar."
+        "harris"
       ]
     },
     {
@@ -142,8 +132,8 @@
       },
       "titulo": "¿Por qué mover el tubo?",
       "que_paso": "Dejaste quieto el tubo y el agua brincó.",
-      "por_que": "El fondo se calentó de más y ahí se formó una burbuja de golpe, que empujó el agua hacia la boca.",
-      "regla": "Un líquido puede pasar su punto de ebullición sin hervir y luego soltarlo todo junto. Al moverlo, el calor se reparte.",
+      "por_que": "El fondo se calentó de más. Ahí se formó una burbuja de golpe, que empujó el agua hacia la boca.",
+      "regla": "A veces un líquido se calienta de más sin hervir y luego hierve de golpe. Al mover el tubo, el calor se reparte.",
       "fuentes": [
         "hervir"
       ]
@@ -156,8 +146,8 @@
       },
       "titulo": "¿Por qué apuntar a la pared?",
       "que_paso": "La boca del tubo apuntaba a una persona.",
-      "por_que": "Si el agua brinca, sale caliente por la boca y en esa dirección.",
-      "regla": "No puedes adivinar cuándo va a brincar. Por eso la boca nunca apunta a nadie: ni a ti ni a los demás.",
+      "por_que": "Si el agua brinca, sale muy caliente por la boca, hacia donde esté apuntando.",
+      "regla": "Nadie sabe cuándo va a brincar. Por eso la boca no apunta a nadie, ni a ti.",
       "fuentes": [
         "uabc",
         "hervir"

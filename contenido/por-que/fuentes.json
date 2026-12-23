@@ -1,9 +1,4 @@
 {
-  "velab": {
-    "que": "Ficha del microscopio Velab VE-M5",
-    "url": "https://cdn.shopify.com/s/files/1/0258/6866/4931/files/VE-M5_ENG.pdf",
-    "leida": "leída por el taller al hacer la pieza (datos-instrumentos)"
-  },
   "os_micro": {
     "que": "OpenStax, Microbiology, 2.3 Instruments of Microscopy",
     "url": "https://openstax.org/books/microbiology/pages/2-3-instruments-of-microscopy",
@@ -49,11 +44,6 @@
     "url": "https://www.flinnsci.com/api/library/Download/8da5921ef5fd46c890be345ff2c06292",
     "leida": "leída el 23 dic 2026"
   },
-  "asu": {
-    "que": "Arizona State University, Bunsen burner safety tips",
-    "url": "https://www.asu.edu/ehs/documents/bunsen-burner-safety-tips.pdf",
-    "leida": "leída el 23 dic 2026"
-  },
   "ebsco": {
     "que": "EBSCO Research Starters, Bunsen burner",
     "url": "https://ebsco.com/research-starters/science/bunsen-burner",
@@ -62,11 +52,6 @@
   "wiki_mechero": {
     "que": "Wikipedia (en), Bunsen burner",
     "url": "https://en.wikipedia.org/wiki/Bunsen_burner",
-    "leida": "leída el 23 dic 2026"
-  },
-  "wiki_glp": {
-    "que": "Wikipedia (en), Liquefied petroleum gas",
-    "url": "https://en.wikipedia.org/wiki/Liquefied_petroleum_gas",
     "leida": "leída el 23 dic 2026"
   },
   "os_conveccion": {
@@ -144,24 +129,149 @@
     "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5234",
     "leida": "leída el 23 dic 2026"
   },
-  "rsc": {
-    "que": "RSC Education, Separating sand and salt by filtering and evaporation",
-    "url": "https://edu.rsc.org/experiments/separating-sand-and-salt-by-filtering-and-evaporation/386.article",
-    "leida": "NO se abrió: solo se vio un fragmento en el buscador"
-  },
   "nikon_dioptria": {
     "que": "Nikon, guía en línea del Eclipse Ei: Diopter adjustments",
     "url": "https://www.microscope.healthcare.nikon.com/guides/ei/en/page/diopter1.html",
-    "leida": "leída el 23 dic 2026"
-  },
-  "wiki_decrepitacion": {
-    "que": "Wikipedia (en), Decrepitation (el artículo pide más referencias)",
-    "url": "https://en.wikipedia.org/wiki/Decrepitation",
     "leida": "leída el 23 dic 2026"
   },
   "tum_flama": {
     "que": "Universidad Técnica de Múnich, tesis sobre el retroceso de flama (Hoferichter, 2017)",
     "url": "https://www.epc.ed.tum.de/fileadmin/w00cgc/td/Forschung/Dissertationen/hoferichter2017.pdf",
     "leida": "leídos el 23 dic 2026 solo los pasajes sobre cuándo retrocede la flama"
+  },
+  "nikon_campo": {
+    "que": "Nikon MicroscopyU, Field of View",
+    "url": "https://www.microscopyu.com/microscopy-basics/field-of-view",
+    "leida": "leída el 23 dic 2026"
+  },
+  "pecos": {
+    "que": "Maricopa Open, Laboratory Exercises in Microbiology: The Microscope",
+    "url": "https://open.maricopa.edu/myfirstbook/chapter/the-microscope-pecos/",
+    "leida": "leída el 23 dic 2026"
+  },
+  "dearborn": {
+    "que": "University of Michigan-Dearborn, Use of the Binocular Microscope",
+    "url": "https://umdearborn.edu/sites/default/files/unmanaged/pdf/science-learning/use-of-binocular-microscope.pdf",
+    "leida": "leída el 23 dic 2026"
+  },
+  "fsu_limpieza": {
+    "que": "Florida State University, Microscopy Primer: Microscope Cleaning and Maintenance",
+    "url": "https://micro.magnet.fsu.edu/primer/anatomy/cleaning.html",
+    "leida": "leída el 23 dic 2026"
+  },
+  "duke_limpieza": {
+    "que": "Duke University, Clean an Objective",
+    "url": "https://microscopy.duke.edu/guides/clean-objective",
+    "leida": "leída el 23 dic 2026"
+  },
+  "olympus_placas": {
+    "que": "Alan Wood, placas de los estereoscopios Olympus: opaca y de cristal",
+    "url": "https://alanwood.net/olympus/stage-plates.html",
+    "leida": "leída el 23 dic 2026"
+  },
+  "os_vision": {
+    "que": "OpenStax, Psychology 2e, 5.3 Vision: pistas de profundidad con uno y dos ojos",
+    "url": "https://openstax.org/books/psychology-2e/pages/5-3-vision",
+    "leida": "leída el 23 dic 2026"
+  },
+  "carolina_error": {
+    "que": "Carolina, Measurement and Uncertainty (copia de la Universidad de Vermont): error sistemático",
+    "url": "https://www.uvm.edu/~ldonfort/P21S20/1_Measurements_and_Uncertainty.pdf",
+    "leida": "leída el 23 dic 2026"
+  },
+  "nist_menisco": {
+    "que": "NIST, GMP 3: lectura del menisco y paralaje",
+    "url": "https://www.nist.gov/document/gmp-3-reading-meniscus-20190507pdf",
+    "leida": "leída el 23 dic 2026"
+  },
+  "libre_masa": {
+    "que": "LibreTexts (Bethune-Cookman University), Mass Determination",
+    "url": "https://chem.libretexts.org/Courses/BethuneCookman_University/B-CU%3A_CHL-141_General_Chemistry_1_Lab/Labs/Laboratory_1%3A_Basic_Lab_Techniques/Mass_Determination",
+    "leida": "leída el 23 dic 2026"
+  },
+  "wiki_balanza": {
+    "que": "Wikipedia (en), Weighing scale: la balanza no depende de la gravedad del lugar",
+    "url": "https://en.wikipedia.org/wiki/Weighing_scale",
+    "leida": "leída el 23 dic 2026"
+  },
+  "nasa_masa": {
+    "que": "NASA, From Stargazers to Starships: Mass",
+    "url": "https://pwg.gsfc.nasa.gov/stargaze/Smass.htm",
+    "leida": "leída el 23 dic 2026"
+  },
+  "harris": {
+    "que": "Philip Harris, Bunsen burner hints and tips",
+    "url": "https://www.philipharris.co.uk/blog/secondary/bunsen-burner-hints-and-tips",
+    "leida": "leída el 23 dic 2026"
+  },
+  "hkust": {
+    "que": "Universidad de Ciencia y Tecnología de Hong Kong, Using Bunsen Burners: riesgo por gas acumulado",
+    "url": "https://hseo.hkust.edu.hk/sites/default/files/Standard%20Operating%20Procedure%20E012%20-%20Using%20Bunsen%20Burners.docx",
+    "leida": "leída el 23 dic 2026"
+  },
+  "tsbc": {
+    "que": "Technical Safety BC, encendido con retraso en una caldera: el gas se acumula y prende de golpe",
+    "url": "https://www.technicalsafetybc.ca/regulatory-resources/incident-investigations/hard-light-results-small-explosion-boiler",
+    "leida": "leída el 23 dic 2026"
+  },
+  "unam_fuga": {
+    "que": "UNAM (ICAyCC), Protocolo de emergencias por fuga de gas L.P.",
+    "url": "https://www.atmosfera.unam.mx/wp-content/uploads/2024/04/Protocolo_de_emergencias_por_fuga_de_gas_L.P.-ICAyCC.pdf",
+    "leida": "leída el 23 dic 2026"
+  },
+  "repsol": {
+    "que": "Repsol, Huele a gas en casa: pasos para butano, propano y gas natural",
+    "url": "https://www.repsol.es/particulares/asesoramiento-consumo/que-hacer-si-huele-a-gas-en-casa/",
+    "leida": "leída el 23 dic 2026"
+  },
+  "coyoacan": {
+    "que": "Alcaldía Coyoacán, Guía para el manejo seguro del gas LP",
+    "url": "https://www.coyoacan.cdmx.gob.mx/Vistas/modulos/que/fuga/guia%20gas.pdf",
+    "leida": "leída el 23 dic 2026"
+  },
+  "ct_gas": {
+    "que": "Gobierno de Connecticut, What is Natural Gas",
+    "url": "https://portal.ct.gov/PURA/Gas-Pipeline-Safety/What-is-Natural-Gas",
+    "leida": "leída el 23 dic 2026"
+  },
+  "os_radiacion": {
+    "que": "OpenStax, College Physics 2e, 14.7 Radiation",
+    "url": "https://openstax.org/books/college-physics-2e/pages/14-7-radiation",
+    "leida": "leída el 23 dic 2026"
+  },
+  "wiki_varilla": {
+    "que": "Wikipedia (en), Glass rod",
+    "url": "https://en.wikipedia.org/wiki/Glass_rod",
+    "leida": "leída el 23 dic 2026"
+  },
+  "wisc_filtrar": {
+    "que": "Universidad de Wisconsin, Gravity Filtration: Transferring a Mixture",
+    "url": "https://www2.chem.wisc.edu/deptfiles/genchem/lab/labdocs/modules/gravfilt/gravfilttransfer.htm",
+    "leida": "leída el 23 dic 2026"
+  },
+  "hawaii_sal": {
+    "que": "Universidad de Hawái, Recovering Salts From Seawater: si los cristales chisporrotean, bajar el calor",
+    "url": "https://manoa.hawaii.edu/exploringourfluidearth/chemical/chemistry-and-seawater/salty-sea-0",
+    "leida": "leída el 23 dic 2026"
+  },
+  "preproom": {
+    "que": "Preproom, Sand and Salt Separation: calentar con cuidado hasta que empiece a brincar",
+    "url": "https://www.preproom.org/practicals/pr.aspx?prID=1020",
+    "leida": "leída el 23 dic 2026"
+  },
+  "ami_capsula": {
+    "que": "AMI Scientific, Evaporating Dish: con flama fuerte y casi seca, los cristales saltan",
+    "url": "https://amiscientific.com/en/pages/fungsi-cawan-penguap",
+    "leida": "leída el 23 dic 2026"
+  },
+  "labster": {
+    "que": "Labster, Causes for deviating yields",
+    "url": "https://theory.labster.com/deviating-yields/",
+    "leida": "leída el 23 dic 2026"
+  },
+  "libre_rendimiento": {
+    "que": "LibreTexts (Georgian College), 5.10 Theoretical Yield and Percent Yield",
+    "url": "https://chem.libretexts.org/Courses/Georgian_College/Chemistry_-_Academic_and_Career_Preparation/05%3A_Chemical_Calculations_2/5.10%3A_Theoretical_Yield_and_Percent_Yield",
+    "leida": "leída el 23 dic 2026"
   }
 }
