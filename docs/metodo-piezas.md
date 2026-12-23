@@ -280,3 +280,10 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Guíame del tubo: al soltarlo recién sacado se regresaba solo a la gradilla y el paso «Inclínalo» no avanzaba. Ya se queda en la pinza.
 - Suites completas del 23 dic: mechero (todos los grupos; Guíame a 360, 390, 412 y PC), termómetro 98 y pH 159, sin fallas. Separación
   completa se corrió en `piezas/separacion-niveles`, que contiene esta rama. Nada se probó en un cel real.
+
+## Estado al 23 dic (carril C: separación en tres niveles)
+- Ligera, alta y deluxe con selector y las mismas interacciones, con la receta del mechero (`docs/plan-mechero-motores.md`, 8 a 11).
+  Los modelos llegan en dos paquetes: la mesa al abrir y el fuego después. Los arma `separacion/fuentes/armar-paquetes.mjs`.
+- La suite completa pasa, con el Guíame a 360, 390 y 412 px.
+- Falta: niveles de la probeta, bajar el arranque (5.8 s, tope 5) y los cuadros al girar en ligera (29, tope 30), y probar en un cel real.
+- Los `.glb` sueltos de `interactivos/separacion/` ya no se piden. Siguen ahí hasta que Gato autorice borrarlos.
