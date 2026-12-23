@@ -124,7 +124,7 @@ function correrSuite(suite, tanda) {
   });
 }
 // la misma falla en dos corridas: el nombre sin su evidencia (lo que va tras « {», « [» o « (» cambia de una corrida a otra)
-export const claveDe = (nombre) => nombre.split(/ [\[{(]/)[0].trim();
+export const claveDe = (nombre) => nombre.split(/ [[{(]/)[0].trim();
 // Regla del 23 dic (coordinador): si una suite falla con algo que no está en la lista, se repite UNA vez. Lo que falla igual las dos
 // veces queda en rojo; lo que solo falló en una, en amarillo como «inestable», con su nombre a la vista. Nunca se oculta.
 export function juntar(r1, r2) {
