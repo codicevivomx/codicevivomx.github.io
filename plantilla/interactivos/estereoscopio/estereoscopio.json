@@ -342,7 +342,7 @@
       "nodo": "estereo_selector",
       "tipo": "girar",
       "eje_three": "y",
-      "rango": "0° (2×) o 180° (4×)",
+      "rango": "0° (2×) o 90° (4×)",
       "encajes": "2"
     },
     {

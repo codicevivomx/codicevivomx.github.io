@@ -1,4 +1,4 @@
-"""Hoja de render deluxe de un instrumento (microscopio, balanza, mechero o separación), para que Gato apruebe el estilo (docs/tlahcuilo.md §2 y §7).
+"""Hoja de render deluxe de un instrumento (microscopio, balanza, mechero, separación o estereoscopio), para que Gato apruebe el estilo (docs/tlahcuilo.md §2 y §7).
 
 Estilo ilustrado de Tlahcuilo en Eevee: materiales de kit/npr.py (3 tonos pintados; metal en bandas con brillo
 dibujado) y tinta del códice (#3A2716) con Freestyle: silueta gruesa, aristas finas. El moleteado y el grabado no
@@ -35,7 +35,7 @@ TINTA, PAPEL = "3A2716", "EFE3C8"
 NIVEL_TITULO = os.environ.get("HOJA_NIVEL", "")
 GUARDAR = os.environ.get("HOJA_GUARDAR") == "1"
 sc = bpy.context.scene
-RAIZ = next(n for n in ("microscopio", "balanza", "mechero", "separacion") if n in bpy.data.objects)
+RAIZ = next(n for n in ("microscopio", "balanza", "mechero", "separacion", "estereoscopio") if n in bpy.data.objects)
 
 # ---------------------------------------------------------------- materiales ilustrados (por cv_tipo)
 def plano(nombre, hx):

@@ -27,6 +27,9 @@ La investigación con fuentes de cada uno está en `plantilla/modelos/<id>/datos
 | `evidencia` | qué se cuenta, sin datos personales | §10 |
 | `fuentes` | de dónde salen los datos y lo que falta confirmar | §9 |
 
+`microscopio.json` es distinta: solo trae datos ópticos y mecánicos para Ollin (`optica`, `tornillos`), y `origen` dice de
+dónde sale cada uno. Sus textos y pasos siguen en `microscopio-demo/demo.js`.
+
 Convenciones:
 
 - **Ejes y medidas en three.js**: metros, Y arriba, X a la derecha, Z hacia el usuario. Los pivotes son el origen

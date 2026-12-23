@@ -39,7 +39,10 @@ console.log("== 1 · manifiesto");
 }
 
 // ---------------------------------------------------------------- lo que corre dentro de la página
+// más oscuro que esto sobre el metal no es una banda de cromo (la más oscura del modelo es 0.09 lineal: 23 de 255)
+const UMBRAL_FANTASMA = 10;
 const EN_PAGINA = `(() => {
+  const UMBRAL = ${UMBRAL_FANTASMA};
   const T = () => window.__tlahcuilo, D = () => window.__demo, r5 = (v) => +v.toFixed(5);
   window.__tla = {
     // el estado de la práctica: lo que el alumno hizo (E), la pose de cada nodo del esqueleto, la cámara y la guía
@@ -54,6 +57,64 @@ const EN_PAGINA = `(() => {
       let tri = 0; for (const o of V.mallas) { const g = o.userData.cvGeoOriginal || o.geometry; tri += (g.index ? g.index.count : g.attributes.position.count) / 3; }
       const kb = (T().historia.find((h) => h.que === "bajó" && h.nivel === nivel) || {}).kb;
       return JSON.stringify({ faltan: V.faltan, sinDeclarar: V.faltanSinDeclarar, difieren: V.difieren, sobran: V.sobran, mallas: V.mallas.length, tri: Math.round(tri), kb, juntas: V.juntas });
+    },
+    // Tinta fantasma: pixeles casi negros sobre el metal que no son contorno ni grabado (los óvalos del 21 dic: el brillo
+    // dibujado del metal viejo, con su anillo oscuro). Mira el revólver y los objetivos desde 16 lados, sin contornos ni
+    // grabados, y cuenta los pixeles de metal (máscara aparte, con las mismas mallas) que salen más oscuros que la banda
+    // más oscura del cromo.
+    fantasma() {
+      const { THREE, renderer, escena, SOL, uSolVista } = D().tres(), t = T(), N = 256;
+      const rt = new THREE.WebGLRenderTarget(N, N), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 50);
+      const caja = new THREE.Box3().setFromObject(t.nodos.micro_revolver), c = caja.getCenter(new THREE.Vector3()), r = caja.getSize(new THREE.Vector3()).length() * 0.55;
+      cam.left = cam.bottom = -r; cam.right = cam.top = r; cam.updateProjectionMatrix();
+      const mallas = []; escena.traverseVisible((o) => { if (o.isMesh) mallas.push(o); });
+      const esMetal = (o) => !!o.geometry.attributes.aSombra || (o.material.uniforms?.uMetal?.value > 0.5);
+      // solo cuenta el metal que cuelga del revólver (él y los objetivos): el cromo de otras piezas, visto desde abajo y en
+      // sombra, sí llega a casi negro en su banda más oscura (una media luna en el condensador) y eso no es tinta fantasma
+      const delRevolver = (o) => { for (let p = o; p; p = p.parent) if (p === t.nodos.micro_revolver) return true; return false; };
+      const fuera = mallas.filter((o) => o.userData.cvContorno || o.userData.cvContornoJunto || (!o.geometry.attributes.aSombra && !o.material.uniforms?.uMetal));     // contornos, grabados, vidrios y luces (las juntas llevan el metal en aSombra.w: se quedan)
+      const negro = new THREE.MeshBasicMaterial({ color: 0 }), blanco = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const mezcla = new THREE.ShaderMaterial({ vertexShader: "attribute vec4 aSombra; varying float m; void main() { m = aSombra.w; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "varying float m; void main() { gl_FragColor = vec4(vec3(step(0.5, m)), 1.0); }" });
+      const lee = () => { const b = new Uint8Array(N * N * 4); renderer.readRenderTargetPixels(rt, 0, 0, N, N, b); return b; };
+      const antesRT = renderer.getRenderTarget(), fondo = renderer.getClearColor(new THREE.Color()).clone(), alfa = renderer.getClearAlpha(), sol = uSolVista.value.clone();
+      let metal = 0, oscuros = 0, peor = 0, peorVista = "";
+      for (const o of fuera) o.visible = false;
+      const pintan = mallas.filter((o) => !fuera.includes(o));
+      try {
+        for (let k = 0; k < 16; k++) {
+          const az = (k % 8) * Math.PI / 4, el = k < 8 ? 0.15 : -0.45, d = new THREE.Vector3(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));
+          cam.position.copy(c).addScaledVector(d, 5); cam.up.set(0, 1, 0); cam.lookAt(c); cam.updateMatrixWorld(true);
+          uSolVista.value.copy(SOL).transformDirection(cam.matrixWorldInverse);
+          renderer.setRenderTarget(rt); renderer.setClearColor(0x808080, 1); renderer.clear(); renderer.render(escena, cam);
+          const color = lee();
+          const mats = pintan.map((o) => o.material);
+          for (const o of pintan) o.material = !delRevolver(o) ? negro : o.geometry.attributes.aSombra ? mezcla : esMetal(o) ? blanco : negro;
+          renderer.setClearColor(0, 1); renderer.clear(); renderer.render(escena, cam);
+          pintan.forEach((o, i) => { o.material = mats[i]; });
+          const mask = lee(); let aqui = 0;
+          // la máscara se pinta con otro material y su orilla puede caer un pixel distinta de la del color (ahí asoma la platina
+          // negra): solo cuentan los pixeles de metal con sus cuatro vecinos también de metal
+          const dentro = (i) => { const x = (i >> 2) % N, y = ((i >> 2) / N) | 0; return x > 0 && x < N - 1 && y > 0 && y < N - 1 && mask[i - 4] > 200 && mask[i + 4] > 200 && mask[i - N * 4] > 200 && mask[i + N * 4] > 200; };
+          for (let i = 0; i < N * N * 4; i += 4) if (mask[i] > 200 && dentro(i)) { metal++; if (color[i] < UMBRAL && color[i + 1] < UMBRAL && color[i + 2] < UMBRAL) aqui++; }
+          oscuros += aqui; if (aqui > peor) { peor = aqui; peorVista = "giro " + (k % 8) * 45 + "°, " + (k < 8 ? "de frente" : "desde abajo"); }
+        }
+      } finally {
+        for (const o of fuera) o.visible = true;
+        renderer.setRenderTarget(antesRT); renderer.setClearColor(fondo, alfa); uSolVista.value.copy(sol);
+        rt.dispose(); negro.dispose(); blanco.dispose(); mezcla.dispose();
+      }
+      return JSON.stringify({ metal, oscuros, peor, peorVista });
+    },
+    // deluxe: cascos de contorno a la vista, pixeles en el color de la tinta tras dibujar, y fuerza del cono de luz
+    deluxe() {
+      const { renderer, escena, camara } = D().tres(), t = T();
+      let cascos = 0; escena.traverseVisible((o) => { if (o.isMesh && (o.userData.cvContornoJunto || (o.userData.cvContorno && o.material.uniforms?.uColor?.value === t.vestidos[t.nivel]?.perfil.tinta.value))) cascos++; });
+      t.dibujar(escena, camara);
+      const c = document.createElement("canvas"), el = renderer.domElement; c.width = el.width >> 1; c.height = el.height >> 1;
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(el, 0, 0, c.width, c.height);
+      const px = g.getImageData(0, 0, c.width, c.height).data, h = t.tinta(), R = parseInt(h.slice(1, 3), 16), G = parseInt(h.slice(3, 5), 16), B = parseInt(h.slice(5, 7), 16);
+      let tinta = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 200 && Math.abs(px[i] - R) < 14 && Math.abs(px[i + 1] - G) < 14 && Math.abs(px[i + 2] - B) < 14) tinta++;
+      return JSON.stringify({ cascos, tinta, total: px.length / 4, cono: +(t.vestidos.deluxe?.cono?.material.uniforms.uFuerza.value || 0).toFixed(2) });
     },
     // cuántos niveles tienen algo a la vista en este momento
     aLaVista() { const t = T(), out = []; for (const n in t.vestidos) if ([...t.vestidos[n].perchas.values()].some((p) => p.visible)) out.push(n); return JSON.stringify(out); },
@@ -225,7 +286,7 @@ try {
   console.log("== 9 · selector de nivel en pantalla");
   await abrir();
   const boton = (b) => j(`(() => { const e = document.querySelector('#nivel-sel [data-nivel="${b}"]'), r = e.getBoundingClientRect(); return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2, an: r.width, al: r.height, encima: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === e, pulsado: e.getAttribute("aria-pressed") }); })()`);
-  for (const b of ["auto", "ligera", "alta"]) { const r = await boton(b); ok(r.encima && r.an >= 44 && r.al >= 40 && r.x > 0 && r.x < ANCHO, `«${b}» visible y tocable en ${ANCHO} px (${Math.round(r.an)} × ${Math.round(r.al)})`); }
+  for (const b of ["auto", "ligera", "alta", ...(M.niveles.deluxe ? ["deluxe"] : [])]) { const r = await boton(b); ok(r.encima && r.an >= 44 && r.al >= 40 && r.x > 0 && r.x < ANCHO, `«${b}» visible y tocable en ${ANCHO} px (${Math.round(r.an)} × ${Math.round(r.al)})`); }
   ok((await boton("auto")).pulsado === "true", "empieza en Auto");
   let b = await boton("alta"); await A.toque(b.x, b.y, 300);
   await hasta(`__tlahcuilo.nivel === "alta" && !__tlahcuilo.cambiando`, 30000);
@@ -253,6 +314,51 @@ try {
   await A.evalua(`__tlahcuilo.tinta("#102a43")`); ts = await j("__tla.tintas()");
   ok(ts.length === 1 && ts[0] === "#102a43", `T.tinta() la cambia en vivo (${ts.join(", ")})`);
   await A.evalua(`__tlahcuilo.tinta("${TINTA}")`);
+
+  // -------------------------------------------------------------- 11 · sin tinta fantasma
+  console.log("== 11 · sin tinta fantasma sobre el metal (revólver y objetivos, 16 vistas)");
+  for (const n of Object.keys(M.niveles)) {
+    await A.evalua(`__tlahcuilo.eleccion = "${n}"; __tlahcuilo.poner("${n}", "prueba").then(() => true)`); await hasta(`__tlahcuilo.nivel === "${n}"`); await quieto(); await A.w(400);
+    const f = await j("__tla.fantasma()");
+    ok(f.metal > 20000, `${n}: la máscara encontró metal (${f.metal} pixeles en 16 vistas)`);
+    ok(f.oscuros === 0, `${n}: ningún pixel de metal casi negro (${f.oscuros}${f.oscuros ? "; la peor vista, " + f.peorVista + ", con " + f.peor : ""})`);
+  }
+
+  // -------------------------------------------------------------- 12 · deluxe
+  if (M.niveles.deluxe) {
+    console.log("== 12 · deluxe: tinta en pantalla, cono de luz y bajada sola");
+    await abrir();
+    await practicar();                                       // luz prendida, platina subida, revólver girado
+    await A.evalua(`__tlahcuilo.eleccion = "alta"; __tlahcuilo.poner("alta", "prueba", { inmediato: true }).then(() => true)`); await quieto();
+    const ea = await estado();
+    await A.evalua(`__tlahcuilo.eleccion = "deluxe"; __tlahcuilo.poner("deluxe", "prueba").then(() => true)`);
+    await hasta(`__tlahcuilo.nivel === "deluxe" && !__tlahcuilo.cambiando`, 60000); await quieto(); await A.w(300);
+    ok((await nivel()).nivel === "deluxe", "sube a deluxe sin recargar");
+    mismo(ea, await estado(), "el estado de la práctica es idéntico en deluxe");
+    ok((await j("__tla.aLaVista()")).join() === "deluxe", "un solo nivel a la vista");
+    await revisarPaquete("deluxe");
+    const d = await j("__tla.deluxe()");
+    ok(d.cascos === 0, `deluxe no lleva cascos de contorno (${d.cascos}): la tinta va en pantalla`);
+    ok(d.tinta > 400, `la pasada de tinta pinta en el color de la tinta (${d.tinta} pixeles de ${d.total})`);
+    ok(d.cono > 0, `con la luz prendida el cono de luz se ve (fuerza ${d.cono})`);
+    let p = await control("interruptor"); await A.toque(p.x, p.y, 500); await A.w(300);
+    ok((await j("__tla.deluxe()")).cono === 0, "con la luz apagada, el cono se apaga");
+    p = await control("interruptor"); await A.toque(p.x, p.y, 500);
+    const ed = await estado();
+    await A.evalua(`__tlahcuilo.eleccion = "alta"; __tlahcuilo.poner("alta", "prueba").then(() => true)`); await quieto(); await A.w(200);
+    mismo(ed, await estado(), "bajar de deluxe a alta no toca la práctica");
+    ok((await j("__tla.deluxe()")).cascos > 0, "alta vuelve a sus cascos de contorno");
+    // En automático, deluxe que no llega a 50 cuadros por segundo baja solo a alta y recuerda el techo
+    await A.evalua(`localStorage.removeItem("cv-tlahcuilo-techo"); __tlahcuilo.eleccion = "auto"; __tlahcuilo.poner("deluxe", "prueba", { inmediato: true }).then(() => true)`);
+    await A.w(600);
+    const ms = await A.evalua(`new Promise((ok) => { const t = []; const f = (x) => { t.push(x); t.length < 40 ? requestAnimationFrame(f) : ok((t.at(-1) - t[0]) / 39); }; requestAnimationFrame(f); })`);
+    if (ms > 24) {
+      const bajo = await hasta(`__tlahcuilo.nivel === "alta" && !__tlahcuilo.cambiando`, 15000);
+      ok(bajo, `deluxe lento (${ms.toFixed(0)} ms por cuadro) baja solo a alta`);
+      ok((await nivel()).techo === "alta", "y recuerda el techo «alta»");
+    } else aviso(`este equipo dibuja deluxe a ${ms.toFixed(0)} ms por cuadro: no se pudo probar la bajada sola (pasa sin tarjeta de video)`);
+    await A.evalua(`localStorage.removeItem("cv-tlahcuilo-techo"); 0`);
+  }
 
   const errores = A.consola.filter((x) => !/favicon|WebGL: CONTEXT_LOST|context lost|Context Lost|THREE.WebGLRenderer: Context/i.test(x));
   ok(!errores.length, `consola sin errores (${errores.slice(0, 3).join(" | ") || "limpia"})`);

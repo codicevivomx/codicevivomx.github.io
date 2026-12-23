@@ -1,0 +1,46 @@
+{
+  "id": "microscopio",
+  "nombre": "Microscopio óptico",
+  "uso": "Solo datos ópticos y mecánicos, para Ollin: M.optico(\"micro\", ficha.optica). Los textos, pasos y preguntas siguen en microscopio-demo/demo.js. Lo que en «origen» lleva verificar: true no se le muestra al alumno.",
+  "modelo": {
+    "referencia": "Velab VE-M5 (sin marca en el modelo)"
+  },
+  "optica": {
+    "ocular": { "aumento": 10, "campo_mm": 18 },
+    "objetivos": [
+      { "aumento": 4, "apertura": 0.1, "distancia_trabajo_mm": 25, "inmersion": false },
+      { "aumento": 10, "apertura": 0.25, "distancia_trabajo_mm": 6.7, "inmersion": false },
+      { "aumento": 40, "apertura": 0.65, "distancia_trabajo_mm": 0.6, "inmersion": false },
+      { "aumento": 100, "apertura": 1.25, "distancia_trabajo_mm": 0.14, "inmersion": true }
+    ],
+    "condensador": { "apertura": 1.25 },
+    "foco_um": 20000,
+    "detector_um": 0,
+    "gota_um": 1000
+  },
+  "tornillos": {
+    "macro_mm_por_vuelta": 37.7,
+    "micro_mm_por_vuelta": 0.2,
+    "recorrido_mm": 22
+  },
+  "origen": {
+    "optica.ocular.aumento": { "fuente": "velab" },
+    "optica.ocular.campo_mm": { "fuente": "velab", "nota": "WF 10X/18 mm" },
+    "optica.objetivos.aumento": { "fuente": "velab" },
+    "optica.objetivos.inmersion": { "fuente": "velab", "nota": "solo el 100× es de inmersión" },
+    "optica.condensador.apertura": { "fuente": "velab", "nota": "Abbe, N.A. 1.25" },
+    "optica.objetivos.apertura": { "fuente": "nikon_e100", "verificar": true, "nota": "Es de otro modelo: la ficha del VE-M5 no da este dato. No se le muestra al alumno." },
+    "optica.objetivos.distancia_trabajo_mm": { "fuente": "nikon_e100", "verificar": true, "nota": "Es de otro modelo: la ficha del VE-M5 no da este dato. No se le muestra al alumno. Cambia entre fabricantes y series: otra serie de Nikon (CFI Achromat) da 30, 7, 0.65 y 0.23 mm." },
+    "optica.foco_um": { "fuente": null, "verificar": true, "nota": "Medida de la pieza, no de un fabricante: la platina baja 20 mm desde el foco (PLATINA_MIN en demo.js). 0 = platina hasta abajo." },
+    "optica.detector_um": { "fuente": null, "verificar": true, "nota": "0 = la profundidad de campo solo cuenta el término de onda; para el ojo no hay valor con fuente." },
+    "optica.gota_um": { "fuente": null, "verificar": true, "nota": "Alto de la gota de aceite: supuesto." },
+    "tornillos.macro_mm_por_vuelta": { "fuente": "nikon_e100", "verificar": true, "nota": "Es de otro modelo: la ficha del VE-M5 no da este dato. No se le muestra al alumno. La pieza usa hoy 10 mm por vuelta (demo.js)." },
+    "tornillos.micro_mm_por_vuelta": { "fuente": "nikon_e100", "verificar": true, "nota": "Es de otro modelo: la ficha del VE-M5 no da este dato. No se le muestra al alumno. Es el mismo que usa hoy la pieza." },
+    "tornillos.recorrido_mm": { "fuente": "nikon_e100", "verificar": true, "nota": "Es de otro modelo: la ficha del VE-M5 no da este dato. No se le muestra al alumno." }
+  },
+  "fuentes": {
+    "velab": { "que": "Ficha del Velab VE-M5 (leída)", "url": "https://cdn.shopify.com/s/files/1/0258/6866/4931/files/VE-M5_ENG.pdf" },
+    "nikon_e100": { "que": "Especificaciones del Nikon Eclipse E100, objetivos CFI BE Plan Achromat (leídas)", "url": "https://www.microscope.healthcare.nikon.com/en_AOM/products/upright-microscopes/eclipse-e100/specifications" },
+    "nikon_cfi_achromat": { "que": "Tabla de la serie CFI Achromat, para comparar (leída)", "url": "https://www.microscope.healthcare.nikon.com/de_EU/products/optics/cfi-achromat-series" }
+  }
+}

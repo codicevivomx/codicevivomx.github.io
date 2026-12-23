@@ -109,7 +109,7 @@ M = {
     "grabado": material("grabado_negro", "1C1C21", "plano"),
     "grabado_b": material("grabado_blanco", "F1F0EA", "plano"),
     "lente": material("lente", "16263D", "plano"),
-    "led": material("led", "FFE9B0", "led"),
+    "led": material("led", "F6F9FF", "led"),
 }
 
 
@@ -382,16 +382,18 @@ cab_tornillos = (tornillo("cabeza_t_i", (-24, ey + 19, Z_ANILLO + 50), (0, 0, 1)
 cabeza = parte("cabeza", [cuello, caja_prismas, nombre_] + cab_tornillos, (ex, ey, Z_ANILLO), cabezal)
 gastar(cabeza, "crema_gastado", "crema", lambda c, n: c.z > 41 and filo(c, n))             # filo de la caja de prismas
 
-# selector de objetivos 2×/4×: tambor que gira 180° sobre el eje vertical (anillo antiderrapante de hule)
+# selector de objetivos 2×/4×: tambor con dos pares de lentes a 90°; la página lo gira +90° para poner el 4× sobre la muestra. Gira sobre el eje vertical (anillo antiderrapante de hule)
 Z_SEL = Z_ANILLO - 12
 tambor = cil("selector_tambor", 30.0, 16, (ex, ey, Z_SEL - 16), "crema", 0.2, 64)
 hule = [aplicar(o) for o in formas.corona_estriada("selector_hule", 28, 31.4, 30.4, 9, M["hule"])]
 for o in hule:
     o.data.transform(Matrix.Translation(Vector((ex, ey, Z_SEL - 13.5))))
-lentes = [cil(f"selector_lente{i}", 6.5, 0.8, (ex + sx * 11, ey + 0, Z_SEL - 16.4), "lente", 0.3) for i, sx in enumerate((-1, 1))]
-aros = [toro(f"selector_aro{i}", 7.4, 1.1, (ex + sx * 11, ey, Z_SEL - 16.2), "cromo") for i, sx in enumerate((-1, 1))]
-g2 = texto("selector_2x", "2X", 6.0, (ex, ey - 30.4, Z_SEL - 5), "grabado")
-g4 = texto("selector_4x", "4X", 6.0, (ex, ey + 30.4, Z_SEL - 5), "grabado", (math.radians(90), 0, math.radians(180)))
+PARES = [(sx * 11, 0, 6.5) for sx in (-1, 1)] + [(0, sy * 11, 5.0) for sy in (-1, 1)]     # 2× en X (sobre la muestra) y 4×, más chicas, en Y
+lentes = [cil(f"selector_lente{i}", r, 0.8, (ex + x, ey + y, Z_SEL - 16.4), "lente", 0.3) for i, (x, y, r) in enumerate(PARES)]
+aros = [toro(f"selector_aro{i}", r + 0.9, 1.1, (ex + x, ey + y, Z_SEL - 16.2), "cromo") for i, (x, y, r) in enumerate(PARES)]
+# blancas sobre el hule y a −52°, a la derecha de la lámpara (de frente quedaban hundidas y tapadas); la 4X llega ahí al girar +90°
+g2, g4 = (texto_cilindro(f"selector_{t.lower()}", t, 7.0, 31.5, (ex, ey, Z_SEL - 9), (0, 0, 1), (math.cos(math.radians(az)), math.sin(math.radians(az)), 0), "grabado_b")
+          for t, az in (("2X", -52), ("4X", -142)))
 selector = parte("selector", [tambor, *hule, *lentes, *aros, g2, g4], (ex, ey, Z_SEL), cabeza)
 
 # tubos binoculares a 45° (hacia el usuario) que giran sobre su eje vertical para la distancia interpupilar

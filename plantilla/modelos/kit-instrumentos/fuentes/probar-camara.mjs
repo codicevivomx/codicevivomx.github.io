@@ -60,7 +60,11 @@ for (const [pag, g] of INS) {
       const r0 = (await est()).rescates;
       await ev(`${g}.ponerCam(${JSON.stringify(P[c].p)}, ${JSON.stringify(P[c].t)})`);
       const dn = await est(); await A.w(2000); e = await est();
-      ok(dn[c] && e.rescates > r0 && !e.dentro && !e.pegada && cerca(e.d, d0), `cámara ${c} (${dn[c]}) regresa sola (rescates ${r0} → ${e.rescates}; ${e.d.toFixed(3)} m)`);
+      // 22 dic: si la pose cae sobre algo bajo (un accesorio de la mesa), el piso del punto que se mira la despega antes del
+      // rescate: no queda pegada ni dentro, y «Ver todo» sigue a la vista. Con rescate, además debe volver a la vista completa.
+      const rescatada = e.rescates > r0;
+      ok(dn[c] && !e.dentro && !e.pegada && e.vis && (rescatada ? cerca(e.d, d0) : c === "pegada"), `cámara ${c} (${dn[c]}) no se queda ahí (${rescatada ? "rescate" : "la despegó el piso"}: rescates ${r0} → ${e.rescates}; ${e.d.toFixed(3)} m)`);
+      await A.foto(`perder-${pag}-4b-${c}.png`);
     }
     // 6. bajo la mesa (16 dic, lo halló probar-mono.mjs): seis pellizcos de abrir cerca de la orilla de abajo del lienzo
     //    bajaban el punto que se mira por debajo de la mesa y la cámara se iba tras él, con la pantalla vacía y sin rescate
