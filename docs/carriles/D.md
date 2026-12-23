@@ -163,3 +163,16 @@ E revisó `1b1fe567` leyendo, sin correr. Ocho hallazgos; no halló errores en l
 Lectura mía: las fijas son de la prueba o del producto y se pueden atacar una por una; las intermitentes son la misma
 familia que ya salía a ratos en la PC (Guíame que se atora, gestos con tiempo justo). Mientras existan, GitHub no puede
 ser el juez: saldría rojo casi siempre.
+
+**23 dic · lista de conocidas y arranque de Chrome**
+- `fallas-conocidas.json`: 9 fijas y 53 intermitentes, con frecuencia, dueño y límite 10 ene 2027. Corrida #235: 42
+  conocidas en amarillo y 3 nuevas en rojo, que eran:
+  1. **pH, falla del producto que llegó con main** (dueño C): `11cbaec7` cambió `datos-instrumentos/sustancias.json` y
+     la copia de separación, pero no `interactivos/ph/sustancias.json`. Anotada como fija.
+  2. **Chrome tardó más de 10 s en abrir** y la suite se cayó sin decir qué falló (`probador.mjs:30`, «ws» sin
+     definir). Es la causa común de «la suite terminó con 1 sin decir qué falló», que en esa corrida salió en cuatro
+     trabajos. El probador y las suites de captura ahora esperan hasta 60 s y, si no abre, lo dicen. No cambia ningún
+     tope de ninguna prueba: es la espera del arranque.
+  3. **Intermitente nueva del mechero** («combustion: Guíame completa con toques reales», 360 px). Anotada, 1 de 5.
+- **La PC no puede correr suites ahora:** quedan 12.4 GB libres en C: y `chrome-temporal.mjs` pide 20. Mis carpetas
+  ocupan 0.7 GB; no borré nada. Lo que sigue lo verifico en GitHub.
