@@ -191,3 +191,22 @@ una pieza más del equipo, y la que se entiende como «esto se toca» sin explic
 - **Manta verde:** el pico salía de que la tela chocaba con un cuerpo que no seguía al cabezal. Ahora lo sigue y la tela cae redonda.
 - **Columnas:** la orilla azul era un borde parejo; ahora es un reflejo suave que solo aparece de un lado.
 - **Mechero:** ya usa el modelo ligero de C (`mechero-ligera.glb`). Para cambiarlo basta la ruta en `elenco.js`.
+
+## 13. El alumno
+
+Muñeco propio: cabeza y manos grandes, sudadera lisa y tenis, sin escudo ni uniforme. **Cambié Blender por un modelador en código**
+(`modelos/fuentes/alumno.mjs`): las formas se funden como plastilina, sale con esqueleto y volver a exportar tarda segundos, sin hacer
+fila en el semáforo. Los cuatro personajes, con sus peinados y accesorios, pesan 87 KB. La cara la dibuja el sombreador, no una textura:
+ojos, párpados, cejas y boca se mezclan sin saltos.
+
+La actuación va por **momentos** (mira, halla, cuenta, duda) que cada quien elige según lo que acaba de hacer. Cada parte del cuerpo
+sigue su meta con un resorte, y las manos llegan a su objeto calculando el codo.
+
+| Vuelta | Qué mostró la tira | Qué cambió |
+|---|---|---|
+| 1 | Cabeza en punta, mirada fija de muñeco, manos chicas, fleco de casco | Cachetes, iris más grande, manos 24 % más grandes, fleco por mechones |
+| 2 | Los dedos salían pegados y la manga jalaba el torso al levantar el brazo | Dedos y mangas como piezas aparte |
+| 3 | Ya usa el microscopio, pero el asombro era un solo gesto y los párpados cerraban cuadrados | Asombro en cuatro tiempos: se congela, entiende, se echa atrás y ríe. Párpados nuevos. Un ademán distinto por frase |
+| 4 (los cuatro juntos) | La mano tapaba la cara al levantar el matraz y al gotear; los lentes de los goggles parecían otros ojos; quien contaba daba la espalda | Agarre más abajo, gotero visible, lentes de color y casi siempre le cuenta a quien tiene enfrente |
+
+Tiras: [alumno-vueltas.webp](alumno-vueltas.webp).
