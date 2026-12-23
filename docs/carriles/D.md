@@ -176,3 +176,15 @@ ser el juez: saldría rojo casi siempre.
   3. **Intermitente nueva del mechero** («combustion: Guíame completa con toques reales», 360 px). Anotada, 1 de 5.
 - **La PC no puede correr suites ahora:** quedan 12.4 GB libres en C: y `chrome-temporal.mjs` pide 20. Mis carpetas
   ocupan 0.7 GB; no borré nada. Lo que sigue lo verifico en GitHub.
+
+**23 dic · disco lleno (urgente del coordinador)**
+- Borré de `%TEMP%` 126 carpetas `cdp-*` y `scoped_dir*` de más de 30 min que ningún proceso usaba: de 12.4 a 16.1 GB
+  libres. Nada más.
+- **Por qué quedaron** (lo que se ve en el código; las carpetas ya no están para comprobar cada caso):
+  `chrome-temporal.mjs` solo limpiaba `cdp-*` y solo de más de 2 h; los `scoped_dir*` (los deja Chrome cuando se le
+  mata de golpe, y aquí siempre se le mata con `taskkill /F`) no los limpiaba nadie; y si el borrado al salir fallaba,
+  no avisaba (en el guardián, en silencio; en la salida normal, una excepción dejaba sin borrar los demás perfiles).
+- **Corregido** (`chrome-temporal.mjs`, de A; autorizado en el mismo mensaje): al abrir Chrome borra los `cdp-*` de más
+  de 30 min que ningún Chrome vivo tenga abiertos y los `scoped_dir<pid>_*` de más de 30 min cuyo proceso ya no existe;
+  avisa con nombre lo que no pueda borrar; el borrado al salir ya no se interrumpe. El mínimo sigue en 20 GB.
+  Si no puede preguntar qué Chrome está vivo, se queda con la regla de 2 h.
