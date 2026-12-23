@@ -1357,3 +1357,14 @@ puede verse (su crédito nombra la muestra: en incógnita lo escondería hasta q
 **De D (integración ronda 1, 24 dic):** en `integracion/ronda-1` toqué `kit/camara.js` (el pellizco sobre una pieza reenvía los
 dos dedos con `pasando()`), y `probeta.js` (no toma piezas mientras `CAM.pasando()`; un gesto cancelado no es un toque).
 Detalle en `docs/carriles/D.md`.
+## 22 dic · De D · toqué `suites-cambiadas.mjs` y saqué `mecanica` de `calibracion.json` (con visto bueno del coordinador)
+
+Rama `motores/ollin-3`. Escribo aquí porque el coordinador pidió avisarte.
+
+- **`suites-cambiadas.mjs`:** `--correr` lanza mechero y separación en dos tandas (`TANDA=1` y `TANDA=2`), cada una con
+  su Chrome nuevo, porque completas pasan de 30 min. La lista que imprime no cambia. El tope de 40 min por tanda sigue igual.
+- **`calibracion.json`:** ya no trae la sección `mecanica` ni sus notas; viven en `kit/ollin/datos/calibracion-mecanica.json`
+  (hallazgo 4 de E). Quien use mecánica pasa ese archivo, solo o junto al otro. Los armados de mechero, separación y
+  termómetro bajaron ≈ 1.5 KB. La huella del térmico no se movió (`25d8ee2e2cbb0857`).
+- **Te voy a pedir** (diseño en `docs/ollin-materia.md`, parte D): `M.porque(evento)` en el núcleo, unas 15 líneas, fuera
+  del estado y de la huella. No lo he tocado.

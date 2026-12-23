@@ -1,4 +1,4 @@
-// Kit · Ollin · módulo de óptica 1.0.0: microscopio y estereoscopio (docs/ollin-optica.md). Sin three ni DOM; solo + − × ÷.
+// Kit · Ollin · módulo de óptica 1.1.0: microscopio y estereoscopio (docs/ollin-optica.md). Sin three ni DOM; solo + − × ÷.
 // No avanza por pasos (docs/motor.md §8.5): la mano mueve algo (revólver, platina, iris, lámpara, aceite) y lo que se
 // ve se calcula al leerlo con M.ver(id). Un instrumento es un ocular, una lista de objetivos y, si la luz llega por
 // debajo, un condensador con iris; sin condensador es de luz incidente (el estereoscopio).
@@ -12,6 +12,9 @@
 //   luz             lámpara × 10⁴ × (NA que ilumina ÷ M objetivo)², con NA que ilumina = la menor de condensador y objetivo
 //   enfoque         desenfoque = platina − foco; distancia libre = distancia de trabajo − desenfoque. Si llega a 0, el
 //                   objetivo toca la laminilla: la platina no sube más y sale el evento «toca_laminilla»
+//   revólver        si la platina está más arriba de lo que admite el objetivo nuevo, este pega de lado y no entra:
+//                   se queda el anterior, la platina no se mueve y sale el evento «no_entra» (1.1.0)
+//   aceite          solo cuenta si la gota toca el objetivo de inmersión (distancia libre menor que gota_um) (1.1.0)
 // La mesa empieza con el primer objetivo, la platina abajo (0), el iris abierto y la lámpara apagada.
 import datos from "./datos/optica.json" with { type: "json" };
 
@@ -42,7 +45,7 @@ function acomodar(ctx, e, i) {
 
 /** @type {import("./nucleo.js").Modulo} */
 export const optica = {
-  id: "optica", version: "1.0.0", interfaz: 1, requiere: [],
+  id: "optica", version: "1.1.0", interfaz: 1, requiere: [],
   campos: {
     opt_objetivo: { unidad: "índice", inicial: 0 }, opt_platina_m: { unidad: "m", inicial: 0 }, opt_iris: { unidad: "0–1", inicial: 1 }, opt_lampara: { unidad: "0–1", inicial: 0 },
     opt_aceite: { unidad: "0/1", inicial: 0 }, opt_aceite_cond: { unidad: "0/1", inicial: 0 }, opt_choca: { unidad: "0/1", inicial: 0 }, opt_manchado: { unidad: "0/1", inicial: 0 },
@@ -51,6 +54,7 @@ export const optica = {
   datos,
   eventos: {
     toca_laminilla: { umbral: true, atencion: true, entra: "la platina sube hasta que la distancia libre llega a 0 (dato: el aumento del objetivo)", sale: "la platina baja" },
+    no_entra: { atencion: true, entra: "se pide un objetivo y la platina está más arriba de lo que admite: no entra y se queda el anterior (dato: el aumento del que no entró). Hay que bajar la platina y volver a girar" },
     se_mancha: { entra: "un objetivo seco queda a menos de gota_um de la laminilla con aceite (dato: su aumento); se quita con { limpiar: true }" },
   },
   limites: [
@@ -69,7 +73,7 @@ export const optica = {
     /** @type {Record<string, any>} */
     const m = ctx.mio = { de: /** @type {any[]} */ (new Array(N).fill(null)), todos: /** @type {number[]} */ ([]) };
     m.cE = ["objetivo", "platina_m", "iris", "lampara", "aceite", "aceite_cond", "choca", "manchado"].map((k) => ctx.campo("opt_" + k));
-    m.evs = { toca_laminilla: ctx.evento("toca_laminilla"), se_mancha: ctx.evento("se_mancha") };
+    m.evs = { toca_laminilla: ctx.evento("toca_laminilla"), se_mancha: ctx.evento("se_mancha"), no_entra: ctx.evento("no_entra") };
     for (let i = 0; i < N; i++) {
       if (ents[i].clase !== "optico") continue;
       const p = ents[i].props, id = ents[i].id;
@@ -94,7 +98,8 @@ export const optica = {
 
   vista(ctx, e, i, o) {
     const m = ctx.mio, d = m.de[i]; if (!d) return o;
-    const k = e[m.oE[OBJ] + i], ob = d.objetivos[k], aceite = e[m.oE[ACEITE] + i] === 1, inmerso = ob.inmersion && aceite;
+    const k = e[m.oE[OBJ] + i], ob = d.objetivos[k], aceite = e[m.oE[ACEITE] + i] === 1;
+    const inmerso = ob.inmersion && aceite && d.foco + ob.trabajo - e[m.oE[PLATINA] + i] < d.gota;      // la gota tiene que tocar el objetivo
     const n = inmerso ? N_ACEITE : N_AIRE, na = menor(ob.apertura, n);
     const nac = d.cond ? menor(e[m.oE[IRIS] + i] * d.cond, e[m.oE[ACEITE_COND] + i] ? N_ACEITE : N_AIRE) : 0;
     const prof = LAMBDA_UM * n / (na * na) + n * d.detector_um / (ob.aumento * na);
@@ -107,7 +112,7 @@ export const optica = {
     o.distancia_libre_um = ob.trabajo * 1e6 - des; o.choca = e[m.oChoca + i] === 1;
     o.iris = e[m.oE[IRIS] + i]; o.lampara = e[m.oE[LAMPARA] + i]; o.luz = e[m.oE[LAMPARA] + i] * BRILLO * r * r; o.iris_sobre_objetivo = d.cond ? nac / na : null;
     o.aceite = aceite; o.aceite_condensador = e[m.oE[ACEITE_COND] + i] === 1; o.manchado = e[m.oMancha + i] === 1;
-    o.no_se_simula = ob.inmersion && !aceite ? "objetivo de inmersión sin aceite: la apertura queda en el límite del aire; los reflejos dentro del vidrio, que degradan más la imagen, no se simulan"
+    o.no_se_simula = ob.inmersion && !inmerso ? "objetivo de inmersión sin aceite que lo toque: la apertura queda en el límite del aire; los reflejos dentro del vidrio, que degradan más la imagen, no se simulan"
       : o.manchado ? "objetivo seco manchado de aceite: cuánto emborrona no se simula" : null;
     return o;
   },
@@ -141,14 +146,20 @@ export const optica = {
             v[1] |= 1 << j; v[2 + j] = num(val, k, ENTRADAS[j][2], j === OBJ ? d.objetivos.length - 1 : ENTRADAS[j][3]) * ENTRADAS[j][1];
             if ((j === OBJ || j === ACEITE || j === ACEITE_COND) && val !== (val | 0)) throw new Error(`Ollin: ${k} debe ser entero (llegó ${val})`);
           } else if (k === "limpiar") { if (q[k] === true) v[1] |= 1 << LIMPIAR; }
-          else if (FIJOS.includes(k)) { if (x.props[k] !== q[k]) throw new Error(`Ollin: ${k} de «${id}» se declara antes del primer paso`); }
+          else if (FIJOS.includes(k)) { if (JSON.stringify(x.props[k]) !== JSON.stringify(q[k])) throw new Error(`Ollin: ${k} de «${id}» se declara completo en la primera llamada y ya no cambia`); }
           else throw new Error(`Ollin: optico no entiende «${k}»`);
         }
         return v;
       },
       aplicar(ctx, e, v) {
         const m = ctx.mio, i = v[0];
-        for (let j = 0; j < ENTRADAS.length; j++) if (v[1] & (1 << j)) e[m.oE[j] + i] = v[2 + j];
+        // el revólver primero: el objetivo nuevo solo entra si cabe con la platina donde va a quedar (la que llega en
+        // esta llamada o, si no llega, la que hay)
+        if (v[1] & 1 && v[2] !== e[m.oE[OBJ] + i]) {
+          const d = m.de[i], o = d.objetivos[v[2]], platina = v[1] & (1 << PLATINA) ? v[2 + PLATINA] : e[m.oE[PLATINA] + i];
+          if (platina > d.foco + o.trabajo) ctx.emitir(m.evs.no_entra, i, o.aumento); else e[m.oE[OBJ] + i] = v[2];
+        }
+        for (let j = 1; j < ENTRADAS.length; j++) if (v[1] & (1 << j)) e[m.oE[j] + i] = v[2 + j];
         if (v[1] & (1 << LIMPIAR)) e[m.oMancha + i] = 0;
         acomodar(ctx, e, i);
       },

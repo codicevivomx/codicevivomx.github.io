@@ -1,0 +1,14 @@
+{
+  "version": "prueba-2 (2026-12-22)",
+  "nota": "Calibración DE PRUEBA del módulo de mecánica de Ollin (balanza y dinamómetro): nada está medido todavía (docs/motor.md §10, MEC1 y MEC2). Va aparte de calibracion.json para que las piezas de calor no la carguen: quien use mecánica la pasa al crear la mesa, sola o junto con la otra ({ ...calibracion, ...calibracionMecanica }).",
+  "mecanica": {
+    "quieto_s": 1,
+    "balanza": { "sensibilidad_grados_g": 0.65, "tope_grados": 1.3, "brazo_platillo_m": 0.075, "inercia_kg_m2": 0.00105, "freno_N_m_s": 0.004125, "quieto_g": 0.02, "en_cero_g": 0.055 },
+    "dinamometro": { "resorte_N_m": 50, "masa_movil_g": 10, "freno_kg_s": 0.6, "tope_arriba_mm": -4, "tope_abajo_mm": 108, "quieto_N": 0.01 }
+  },
+  "notas": {
+    "mecanica.quieto_s": "1 s sin moverse para dar por quieto el fiel o el indicador (lo que piden balanza.json y dinamometro.json). De prueba",
+    "mecanica.balanza": "DE PRUEBA, «calibrar» (docs/motor.md §10, MEC2). sensibilidad 0.65°/g y tope ±1.3°: sugeridos por C en balanza.json. brazo_platillo_m 0.075: SUPUESTO, el que usa la pieza de la balanza (balanza.js); la ficha de OHAUS no lo da y no hay balanza real a la mano («verificar»). inercia 1.05e-3 kg·m²: para que el brazo vacío oscile con periodo de 0.8 s. freno 4.125e-3 N·m·s: amortiguamiento de 0.25 del crítico, «2 o 3 oscilaciones cortas, ≈ 2 s» (balanza.json). Los dos se escalaron ×1.5 al pasar el brazo de 0.05 a 0.075 m (22 dic 2026) para conservar ese periodo y ese freno con el brazo vacío. quieto_g: a menos de 0.02 g del equilibrio se da por quieto. en_cero_g: quieto a menos de 0.055 g de la raya se da por «en cero»: la media raya de balanza.json (0.05 g) más 0.005 g de holgura para el redondeo, así toda masa se puede dejar en cero con pasos de 0.1 g",
+    "mecanica.dinamometro": "DE PRUEBA, «calibrar» (MEC1). resorte 50 N/m: 20 mm por newton, estimado de C en dinamometro.json («verificar»: la ficha de Eisco no da el largo de la escala). masa_movil_g 10: indicador, vástago y gancho, supuesto. freno 0.6 kg/s: para que con el cilindro de 66 g se detenga en ≈ 1 s. Topes: los del modelo de C (4 mm arriba, 108 mm abajo). quieto_N: a menos de 0.01 N del equilibrio"
+  }
+}

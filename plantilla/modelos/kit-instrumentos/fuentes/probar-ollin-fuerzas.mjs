@@ -10,7 +10,9 @@ import { crearMundo } from "../../../interactivos/kit/ollin/nucleo.js";
 import { mecanica, transicion } from "../../../interactivos/kit/ollin/mecanica.js";
 import { optica } from "../../../interactivos/kit/ollin/optica.js";
 import { termico } from "../../../interactivos/kit/ollin/termico.js";
-import CAL from "../../../interactivos/kit/ollin/datos/calibracion.json" with { type: "json" };
+import CAL_CALOR from "../../../interactivos/kit/ollin/datos/calibracion.json" with { type: "json" };
+import CAL_MEC from "../../../interactivos/kit/ollin/datos/calibracion-mecanica.json" with { type: "json" };
+const CAL = { ...CAL_CALOR, ...CAL_MEC };          // mecánica va en su archivo: las piezas de calor no la cargan
 import { huellaDePractica, mesaDePrueba } from "../../../interactivos/ollin/practica.js";
 
 const OLLIN = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "kit", "ollin");
@@ -101,7 +103,7 @@ console.log("3. Balanza de tres brazos (calibración de prueba: 0.65°/g, tope �
   const tQuieto = M.t_s - 3.05;
   ok(cruces >= 2 && cruces <= 8 && tQuieto > 1.5 && tQuieto < 5, `el fiel oscila (${cruces} cruces) y se aquieta solo en ${tQuieto.toFixed(2)} s («2 o 3 oscilaciones, ≈ 2 s» más 1 s quieto)`);
   M.darPasos(400); M.ver("b");
-  ok(cerca(b.angulo_grados, 0.01885, 1e-9) && cerca(b.desequilibrio_g, 0.029, 1e-12) && cerca(b.torque_mN_m, 0.0142196, 1e-7), `reposo en ${b.angulo_grados.toFixed(5)}° (a mano 0.01885) con torque ${b.torque_mN_m.toFixed(5)} mN·m (0.01422)`);
+  ok(cerca(b.angulo_grados, 0.01885, 1e-9) && cerca(b.desequilibrio_g, 0.029, 1e-12) && cerca(b.torque_mN_m, 0.0213295, 1e-7), `reposo en ${b.angulo_grados.toFixed(5)}° (a mano 0.01885) con torque ${b.torque_mN_m.toFixed(5)} mN·m (0.02133: 9.80665 × 0.075 m × 0.029 g)`);
   ok(b.en_cero, "a 0.029 g de la raya (menos de media raya de 0.05 g) el fiel se da por en cero: la moneda de $10 se lee 10.3 g, como en balanza.json");
   // pesas en 10.2 g: 0.129 g de más → 0.129 × 0.65 = 0.08385°: quieto, pero fuera de la raya
   M.balanza("b", { pesas_g: 10.2 }); M.darPasos(400); M.ver("b");
@@ -115,9 +117,21 @@ console.log("3. Balanza de tres brazos (calibración de prueba: 0.65°/g, tope �
   M.balanza("b", { carga_g: 10, cero_g: 0.5, pesas_g: 10.5 }); M.darPasos(400);
   ok(M.ver("b").en_cero && M.estado().b_en_cero === true, "con el cero corrido +0.5 g, 10 g «pesan» 10.5 g: por eso se ajusta antes");
   ok(cerca(M.estado().b_desequilibrio_g, 0, 1e-12) && M.estado().b_tope === 0 && typeof M.estado().b_angulo === "number", "M.estado(): b_angulo, b_desequilibrio_g, b_tope, b_en_cero");
+  // hallazgo 1 de E (22 dic): la pieza mueve la pesa de 10 g en pasos de 0.1 g, así que la mejor posición puede quedar a 0.05 g
+  // (media raya, lo que pide balanza.json). Toda muestra de la ficha debe dar «en cero» en su décima más cercana, y no a 0.2 g.
+  const ficha = JSON.parse(readFileSync(new URL("../../../interactivos/balanza/balanza.json", import.meta.url), "utf8"));
+  const masas = []; JSON.stringify(ficha, (k, v) => { if (k === "masa_g" && typeof v === "number" && v <= 610) masas.push(v); return v; });
+  const malas = [];
+  for (const m of [...masas, 0.05, 3.95, 10.35, 99.95, 609.95]) {                       // y los peores casos: justo a media raya
+    const d = Math.round(m * 10) / 10, otro = d > m ? d - 0.1 : d + 0.1;               // la décima más cercana y la del otro lado
+    M.balanza("b", { carga_g: m, cero_g: 0, pesas_g: d }); M.darPasos(600); if (!M.ver("b").en_cero) malas.push(`${m} g con ${d.toFixed(1)}`);
+    if (Math.abs(m - otro) <= 0.05 + 1e-9) { M.balanza("b", { pesas_g: otro }); M.darPasos(600); if (!M.ver("b").en_cero) malas.push(`${m} g con ${otro.toFixed(1)}`); }
+    M.balanza("b", { pesas_g: d + 0.2 }); M.darPasos(600); if (M.ver("b").en_cero) malas.push(`${m} g con ${(d + 0.2).toFixed(1)} (no debía)`);
+  }
+  ok(masas.length >= 8 && !malas.length, `con pasos de 0.1 g las ${masas.length} muestras de balanza.json y los casos a media raya llegan a «en cero»; a 0.2 g no`, malas.join(" · "));
 
-  // periodo sin freno, T = 2π √(I/κ) (OpenStax 15.22). κ = g r ÷ sensibilidad = 9.80665 × 0.05 ÷ 11.34464 rad/kg = 0.0432215 N·m/rad
-  //   vacía: I = 7.0e-4 → T = 2π √(0.0161957) = 0.7996 s;  con 610 g: I = 7.0e-4 + 0.610 × 0.05² = 2.225e-3 → T = 1.4256 s
+  // periodo sin freno, T = 2π √(I/κ) (OpenStax 15.22). κ = g r ÷ sensibilidad = 9.80665 × 0.075 ÷ 11.34464 rad/kg = 0.0648323 N·m/rad
+  //   vacía: I = 1.05e-3 → T = 2π √(0.0161957) = 0.7996 s;  con 610 g: I = 1.05e-3 + 0.610 × 0.075² = 4.48125e-3 → T = 2π √(0.0691207) = 1.6519 s
   const periodo = (carga_g) => {
     const W = mundo(calib({}, { freno_N_m_s: 0, tope_grados: 30 }));
     W.balanza("b", { carga_g, pesas_g: carga_g, cero_g: 1 }); W.darPasos(1); W.balanza("b", { cero_g: 0 });
@@ -127,7 +141,23 @@ console.log("3. Balanza de tres brazos (calibración de prueba: 0.65°/g, tope �
   };
   const T0 = periodo(0), T610 = periodo(610);
   ok(cerca(T0, 0.7996, 0.002), `periodo del brazo vacío sin freno: ${T0.toFixed(4)} s (a mano 0.7996)`);
-  ok(cerca(T610, 1.4256, 0.002), `con 610 g en el platillo oscila más lento: ${T610.toFixed(4)} s (a mano 1.4256)`);
+  ok(cerca(T610, 1.6519, 0.002), `con 610 g en el platillo oscila más lento: ${T610.toFixed(4)} s (a mano 1.6519)`);
+
+  // 1.1.0 · golpe: se suma una vez a la velocidad. Sin freno la amplitud es v ÷ ω = 2.5 ÷ (2π ÷ 0.7996) = 0.31815°
+  {
+    const W = mundo(calib({}, { freno_N_m_s: 0 })), ev = []; W.balanza("b", {}); W.cuando("se_mueve", "b", (e) => ev.push(e)); W.darPasos(5);
+    W.balanza("b", { golpe_grados_s: 2.5 }); let max = 0; for (let k = 0; k < 40; k++) { W.darPasos(1); const a = W.ver("b").angulo_grados; if (a > max) max = a; }
+    ok(cerca(max, 0.31815, 0.003) && ev.length === 1, `un golpe de 2.5 °/s a la balanza vacía sin freno: el fiel llega a ${max.toFixed(4)}° (a mano 0.3182) y sale «se_mueve»`);
+    const V = mundo(), X = mundo(); for (const Y of [V, X]) { Y.balanza("b", {}); Y.darPasos(5); }
+    V.balanza("b", { golpe_grados_s: 6 }); V.darPasos(1); X.balanza("b", { golpe_grados_s: 6 }); X.balanza("b", {}); X.darPasos(1);
+    ok(V.huella() === X.huella() && V.ver("b").velocidad_grados_s !== 0, "el golpe no se guarda: una llamada posterior sin golpe no lo repite ni lo borra");
+    V.darPasos(400); ok(V.ver("b").en_cero, "con freno, después del golpe el fiel vuelve solo a cero");
+    // temblor: 0.2 g de más mientras dure → 0.2 × 0.65 = 0.13°, sin tocar desequilibrio_g; al quitarlo regresa
+    V.balanza("b", { temblor_g: 0.2 }); V.darPasos(400); let b = V.ver("b");
+    ok(cerca(b.angulo_grados, 0.13, 1e-9) && b.desequilibrio_g === 0 && b.temblor_g === 0.2 && !b.en_cero, `temblor de 0.2 g: el fiel se va a ${b.angulo_grados.toFixed(3)}° (a mano 0.13) y no está en cero; desequilibrio_g sigue en 0`);
+    V.balanza("b", { temblor_g: 0 }); V.darPasos(400); ok(V.ver("b").en_cero, "sin temblor vuelve a cero");
+    ok(lanza(() => V.dinamometro("b", {}), /no es un dinamómetro/) && lanza(() => { const D = mundo(); D.dinamometro("d", {}); D.darPasos(1); D.dinamometro("d", { golpe_grados_s: 1 }); }, /no entiende «golpe_grados_s»/), "el golpe y el temblor son solo de la balanza");
+  }
 }
 
 console.log("4. Prensa de jeringas (Pascal)");
@@ -157,7 +187,7 @@ console.log("4. Prensa de jeringas (Pascal)");
   ok(p.chica_mL === 5, "el émbolo chico no pasa de su tope (5 mL)");
   M.prensa("p", { chica_mL: 0 }); M.darPasos(1); M.ver("p");
   ok(p.chica_mL === 0 && cerca(p.grande_mL, 5, 1e-12) && cerca(M.estado().p_chica_mL + M.estado().p_grande_mL, 5, 1e-12), "el volumen se conserva: lo que sale de una entra a la otra");
-  ok(lanza(() => M.prensa("p", { d_chica_mm: 20 }), /d_chica_mm.*antes del primer paso/), "cambiar la jeringa a media práctica lanza un error claro");
+  ok(lanza(() => M.prensa("p", { d_chica_mm: 20 }), /d_chica_mm.*se declara completo en la primera llamada/), "cambiar la jeringa a media práctica lanza un error claro");
 }
 
 console.log("5. Errores con nombre");
@@ -184,7 +214,7 @@ console.log("6. Determinismo, guardar y cargar");
   ok(D.huella() === A.huella(), "guardar a medias, cargar en otra mesa y seguir: misma huella");
   ok(A.fallas === 0 && A.descartes === 0, "ningún paso descartado");
   const v = A.version;
-  ok(v.api === "1.0" && v.modulos.mecanica === "1.0.0" && /^1\.0\.0 \(2026-12-21\)$/.test(v.datos.mecanica), `M.version: API ${v.api}, mecanica ${v.modulos.mecanica}, datos ${v.datos.mecanica}`);
+  ok(v.api === "1.0" && v.modulos.mecanica === "1.1.0" && /^1\.0\.0 \(2026-12-21\)$/.test(v.datos.mecanica), `M.version: API ${v.api}, mecanica ${v.modulos.mecanica}, datos ${v.datos.mecanica}`);
 }
 
 console.log("7. Convivencia con el térmico (su huella no se mueve)");
