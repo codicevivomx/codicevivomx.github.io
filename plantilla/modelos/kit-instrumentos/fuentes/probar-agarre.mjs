@@ -46,26 +46,33 @@ async function arrastre(A, x, y, dx, dy, pasos = 14) {
   for (let k = 1; k <= pasos; k++) { await A.puntero("mover", x + dx * k / pasos, y + dy * k / pasos); await A.w(30); }
   const c = await cam(A); await A.puntero("arriba", x + dx, y + dy); await A.w(600); return c;
 }
-// raspar: un jalón rápido con la hora del dedo (CDP tarda más que un dedo), alejándose de la caja
-async function raspar(A, p, { px = 70, ms = 70, pasos = 5 } = {}) {
-  const t0 = Date.now() / 1000, pt = (k) => ({ x: p.x + p.ux * px * k / pasos, y: p.y + p.uy * px * k / pasos });
-  const ir = (type, k) => A.cdp("Input.dispatchTouchEvent", { type, timestamp: t0 + ms / 1000 * k / pasos, touchPoints: type === "touchEnd" ? [] : [pt(k)] });
-  await ir("touchStart", 0); await A.w(30);
-  for (let k = 1; k <= pasos; k++) { await ir("touchMove", k); await A.w(ms / pasos); }
-  await ir("touchEnd", pasos); await A.w(500);
-}
-
 const A = await arrancar({ raiz: RAIZ, salida: SALIDA });
 try {
   console.log("== mechero (cel 360 × 640, DPR 3)");
   await A.abrir("mechero/index.html?captura=1", { ancho: 360, alto: 640, dpr: 3, listo: `!!window.${M} && ${M}.listo()` });
   await A.evalua(`(${M}.empezarDe({ listo_cabello: true, listo_bata: true, listo_lentes: true, listo_mesa: true, manguera_revisada: true }), ${M}.cambio(), true)`);
   await quieta(A);
-  // 1. raspar el cerillo empezando a 15 px de la caja
+  // 1. el cerillo, como quedó el 16 dic (mechero/cerillo.js, aprobado por Gato: «prende sin raspar»): primero se saca del
+  // cajón y luego se toma y se raspa sobre la lija. Antes (14 dic) un solo jalón desde la caja lo prendía, y eso probaba
+  // esto. Lo que sigue probando el kit: el dedo que baja a 15 px de la caja la agarra (aquí, para sacar el cerillo).
   let p = await A.evalua(A15("caja", "cerillo"));
   ok(!!p, `hay un punto a 15 px de la caja de cerillos (${p && [p.x, p.y].map(Math.round)})`);
-  if (p) await raspar(A, p);
-  ok((await E(A, "cerillo")) === "encendido_lejos", `raspar empezando a 15 px de la caja prende el cerillo (${await E(A, "cerillo")})`);
+  if (p) {
+    const s = await A.evalua(`${M}.pantalla("sacar")`), c0 = await cam(A), c1 = await arrastre(A, p.x, p.y, s.dx * 1.2, s.dy * 1.2, 10);
+    ok(c0 === c1 && (await A.evalua(`${M}.estado().cerillo_afuera`)) === true, `jalar empezando a 15 px de la caja saca el cerillo sin mover la cámara (afuera: ${await A.evalua(`${M}.estado().cerillo_afuera`)})`);
+  }
+  await quieta(A);
+  {
+    // raspar: se toma por la cabeza, se lleva despacio al inicio de la lija y se da el jalón rápido (con la hora del dedo)
+    const l = await A.evalua(`${M}.pantalla("lija")`), h = await A.evalua(`${M}.pantalla("cabeza")`), t0 = Date.now() / 1000;
+    const recta = (a, b, ta, tb, n) => Array.from({ length: n + 1 }, (_, k) => [a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, ta + (tb - ta) * k / n]);
+    const pts = [...recta(h, l.de, 0, 700, 8), ...recta(l.de, l.a, 730, 800, 6).slice(1)];
+    const ir = (type, [x, y, t]) => A.cdp("Input.dispatchTouchEvent", { type, timestamp: t0 + t / 1000, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    await ir("touchStart", pts[0]); await A.w(30);
+    for (let i = 1; i < pts.length; i++) { await ir("touchMove", pts[i]); await A.w(Math.max(8, pts[i][2] - pts[i - 1][2])); }
+    await ir("touchEnd", pts.at(-1)); await A.w(800);
+  }
+  ok((await E(A, "cerillo")) === "encendido_lejos", `ya afuera, raspar sobre la lija prende el cerillo (${await E(A, "cerillo")})`);
   await quieta(A);
   // 2. llevar el cerillo a la boca empezando a 15 px de la cabeza del cerillo
   p = await A.evalua(A15("cerillo", "cerillo"));
@@ -87,12 +94,14 @@ try {
   p = await A.evalua(A15("sonda", "sonda"));
   ok(!!p, `hay un punto a 15 px del alambre (${p && [p.x, p.y].map(Math.round)})`);
   let mm0 = await E(A, "sonda_mm");
+  const pista = async () => JSON.stringify(await A.evalua(`(() => { const m = ${M}, C = m.camaraKit(), s = m.pantalla("sonda"), en = (x, y) => ({ bajo: m.bajo(x, y)?.control ?? null, libre: C.libreEn(x, y), el: document.elementFromPoint(x, y)?.tagName }); return { en_el_alambre: en(s.x, s.y), en_el_punto: ${p ? `en(${p.x}, ${p.y})` : null}, agarres: C.agarres, pellizcos: C.pellizcos, selecciones: C.selecciones, cerillo: m.E.cerillo, encendido: m.E.encendido, conocer: m.E.conocer, gesto: m.gesto() && m.gesto().control, vista: m.vista() }; })()`).catch((e) => String(e)));
+  const pista0 = await pista();
   if (p) {
     const c0 = await cam(A), c1 = await arrastre(A, p.x, p.y, 0, 80);
     ok(c0 === c1, "la cámara no se mueve mientras se baja el alambre");
   }
   let mm1 = await E(A, "sonda_mm");
-  ok(mm1 < mm0 - 10, `arrastrar desde 15 px baja el alambre (${mm0} → ${mm1} mm)`);
+  ok(mm1 < mm0 - 10, `arrastrar desde 15 px baja el alambre (${mm0} → ${mm1} mm)${mm1 < mm0 - 10 ? "" : ` · antes ${pista0} · después ${await pista()}`}`);
   await A.foto("agarre-2-alambre.png");
   // 4. doble toque sobre el alambre: queda seleccionado y el siguiente arrastre lo mueve desde cualquier lado
   const s = await A.evalua(`${M}.pantalla("sonda")`), C = `${M}.camaraKit()`;

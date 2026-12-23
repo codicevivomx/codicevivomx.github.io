@@ -42,7 +42,7 @@ const TARJETA = ["#pasos"];                         // lo que puede estar arriba
 
 /** @param {Record<string, any>} opciones */
 export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, activo = () => true, libre = () => true, margen = 1.25, pegado = 0.028,
-  marco = false, cambio = () => {} }) {
+  marco = false, cambio = () => {}, dosDedosDePieza = () => false }) {
   // ---- encuadre en la franja libre: la cámara mira como si el lienzo midiera solo esa franja (setViewOffset)
   const M = { a: 0, b: 0, ta: 0, tb: 0, t: -1e9, puesto: false, aspecto: 0 };
   function medirMarco() {
@@ -92,7 +92,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   function sinMarco() { M.a = 0; M.b = 0; M.t = -1e9; if (M.puesto) { camara.clearViewOffset(); M.puesto = false; } }
 
   const rc = new THREE.Raycaster(), v = new THREE.Vector3(), w = new THREE.Vector3(), bajo = new THREE.Vector3(), caja = new THREE.Box3();
-  const C = { rescates: 0, sacadas: 0, cajasRotas: 0, dobles: 0, encuadres: 0, agarres: 0, selecciones: 0 };
+  const C = { rescates: 0, sacadas: 0, cajasRotas: 0, dobles: 0, encuadres: 0, agarres: 0, selecciones: 0, pellizcos: 0 };
   let enGesto = false, tRev = 0, malas = 0, tCaja = -1e9, viaje = null, mano = null, suelo = -Infinity, pisoVisto = Infinity, tGesto = -1e9;
   let solidosDe = null, pisoSolidos = -Infinity; const P3 = [0, 0, 0];
   controles.zoomToCursor = true;
@@ -220,6 +220,12 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   const enLienzo = (x, y) => document.elementFromPoint(x, y) === lienzo;
   const agarra = (x, y) => !enConocer() && !libreEn(x, y);
   let G = null, sel = null;                             // G: el gesto que el kit corre { ev0, dx, dy, espera }
+  // D0: el primer dedo cayó directo sobre algo que se agarra y la página lo tomó { ev0, movio }. Si llega un segundo dedo
+  // antes de que arrastre, es un pellizco: los dos dedos son de la cámara (23 dic: con los dos dedos sobre la balanza de
+  // la separación no acercaba; la página se quedaba con el primero y con la cámara apagada). La página lo suelta con el
+  // pointercancel y, mientras C.pasando() es true, no debe tomar los dos pointerdown que se le reenvían a OrbitControls.
+  // Excepción: donde el pellizco es de la pieza (dosDedosDePieza(ev) → true), no se toca nada.
+  let D0 = null, pasando = false;
   const abajoT = new Set();
   function cerca(x, y) {                                // el punto más cercano que se agarra, a RADIO px o menos
     for (let r = 5; r <= RADIO; r += 5) for (let a = 0; a < 12; a++) {
@@ -258,6 +264,18 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     abajoT.add(ev.pointerId);
     if (ev.target !== lienzo) return;
     if (mano?.atiende(ev)) return;                      // kit/maitl.js: ese dedo es de la mano
+    if (abajoT.size === 1) D0 = null;
+    if (abajoT.size > 1 && D0) {
+      const d = D0; D0 = null;
+      if (!d.movio && !dosDedosDePieza(ev)) {
+        corta(ev);
+        enviar("pointercancel", d.ev0, d.ev0.clientX, d.ev0.clientY);
+        pasando = true;
+        try { enviar("pointerdown", d.ev0, d.ev0.clientX, d.ev0.clientY); enviar("pointerdown", ev, ev.clientX, ev.clientY); } finally { pasando = false; }
+        C.pellizcos++;
+      }
+      return;
+    }
     if (abajoT.size > 1) {                              // segundo dedo: es de la cámara (dedos.js)
       // si el primero aún no arrastraba es un pellizco (bajan casi juntos): la pieza lo suelta y la cámara lo recibe donde está
       if (G && !G.espera && !G.movio) enviar("pointercancel", G.ev0, G.ev0.clientX + G.dx, G.ev0.clientY + G.dy);
@@ -265,13 +283,14 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
       return;
     }
     const x = ev.clientX, y = ev.clientY;
-    if (agarra(x, y)) return;                           // ya está encima: la página lo agarra
+    if (agarra(x, y)) { D0 = { ev0: ev, movio: false }; return; }   // ya está encima: la página lo agarra
     const p = cerca(x, y);
     if (p) { corta(ev); C.agarres++; G = { ev0: ev, dx: p[0] - x, dy: p[1] - y, espera: false }; enviar("pointerdown", ev, p[0], p[1]); return; }
     // con algo seleccionado, el dedo que baja en otro lado lo mueve si arrastra; si solo toca, lo suelta
     if (sel) { corta(ev); G = { ev0: ev, dx: 0, dy: 0, espera: true }; }
   }, true);
   addEventListener("pointermove", (ev) => {
+    if (D0 && ev.pointerId === D0.ev0.pointerId && deDedo(ev) && Math.hypot(ev.clientX - D0.ev0.clientX, ev.clientY - D0.ev0.clientY) > 6) D0.movio = true;
     if (!G || !deDedo(ev) || ev.pointerId !== G.ev0.pointerId) return;
     corta(ev);
     if (!G.movio && Math.hypot(ev.clientX - G.ev0.clientX, ev.clientY - G.ev0.clientY) > 6) G.movio = true;
@@ -286,6 +305,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   const arriba = (ev) => {
     if (!deDedo(ev)) return;
     abajoT.delete(ev.pointerId);
+    if (D0 && ev.pointerId === D0.ev0.pointerId) D0 = null;
     if (!G || ev.pointerId !== G.ev0.pointerId) return;
     corta(ev);
     const g = G; G = null;
@@ -410,7 +430,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   limites();
   return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, bajoLaMesa, suelo: () => suelo, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }), medirMarco, verTodo, cortadas,
     mallas, objetoDe, objetoEn, pantallaDe, ir, viajando: () => !!viaje, seleccion: () => sel?.o.name ?? null, soltarSeleccion: soltarSel,
-    conMano: (m) => { mano = m; }, conSolidos: (f, pisoY) => { solidosDe = typeof f === "function" ? f : null; pisoSolidos = typeof pisoY === "number" ? pisoY : -Infinity; } });
+    pasando: () => pasando, conMano: (m) => { mano = m; }, conSolidos: (f, pisoY) => { solidosDe = typeof f === "function" ? f : null; pisoSolidos = typeof pisoY === "number" ? pisoY : -Infinity; } });
 }
 
 const esfera = new THREE.Spherical(), brazo = new THREE.Vector3();
