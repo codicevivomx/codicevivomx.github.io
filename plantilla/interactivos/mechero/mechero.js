@@ -256,6 +256,7 @@ function prepararModelo(g) {
   MARCA_CONO = new THREE.Mesh(new THREE.TorusGeometry(0.0095, 0.00035, 6, 40), new THREE.MeshBasicMaterial({ color: "#bfe6ff", transparent: true, opacity: 0.5, depthWrite: false }));
   MARCA_CONO.rotation.x = Math.PI / 2; MARCA_CONO.visible = false; MARCA_CONO.raycast = () => {}; MARCA_CONO.renderOrder = 3; escena.add(MARCA_CONO);
   MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo,
+    obstaculo: () => PR?.sobreLaFlama() || null,
     rodear: (p) => { const d = rodear(p); if (d && performance.now() - tAvisoMano > 2500) { tAvisoMano = performance.now(); peligro(TEXTO_MANO); } return d; } });
   CERILLO.iniciar();
 }
@@ -330,7 +331,7 @@ function fisicaVisible(dt) {
   // la flama amarilla echa humo oscuro por la punta: poco sola, más con algo frío adentro (el hollín no alcanza a quemarse)
   if (prendida && t === "luminosa") {
     const frio = (PR?.Q.capsula_en_flama) || (sonda && calorEn(pA, 0.02) > 100);
-    HUMO_OSCURO.soltar(b.clone().add(new THREE.Vector3(0, 0.150 * alturaFlama() * 0.95, 0)), frio ? 12 : 2.5, dt, { v: [0, 0.09, 0], tam: frio ? 0.008 : 0.005, vidaS: 2, dispersa: 0.02 });
+    HUMO_OSCURO.soltar(b.clone().add(new THREE.Vector3(0, Math.min(0.150 * alturaFlama() * 0.95, MQ.techo() - b.y), 0)), frio ? 12 : 2.5, dt, { v: [0, 0.09, 0], tam: frio ? 0.008 : 0.005, vidaS: 2, dispersa: 0.02 });
   }
   let vivo = false;
   for (const h of [HUMO, HUMO_OSCURO, VAPOR]) if (h.paso(dt)) vivo = true;

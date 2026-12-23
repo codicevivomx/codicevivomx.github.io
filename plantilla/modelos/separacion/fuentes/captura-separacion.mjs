@@ -2,7 +2,7 @@
 // como captura-mechero.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/separacion/fuentes/captura-separacion.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\separacion-capturas)
-// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta · SOLO=grupo[,grupo]: arranque | errores | guia | realismo | ronda2 | conocer | prueba | manos | extras
+// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta · SOLO=grupo[,grupo]: arranque | errores | guia | flama | realismo | ronda2 | conocer | prueba | manos | extras
 //      ANCHO=360|390|412 (un solo ancho del Guíame) · FOTOS=1 (una captura por paso) · DESDE=tela (depurar: Guíame desde la evaporación)
 // Los gestos son los reales (kit/gestos.js, 12 dic): llevar e inclinar, apretar, raspar, girar en círculo y pellizcar con dos
 // dedos (dedos-separacion.mjs). El uso de cada gesto por separado, con video: captura-gestos.mjs.
@@ -384,6 +384,30 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
 const FILTRO = { mezcla_lista: true, dobleces: 3, papel_en_embudo: true, papel_filtro: "embudo", papel_mojado: true, altura_anillo: 0.185, agitador: "guia" };
 const ENCENDIDO = { llave: 90, collarin: 50, encendido: true, tela: "tripie", capsula: "tripie" };
 const avisa = async (re) => re.test(await aviso());
+// ---------------------------------------------------------------- la flama topa con la tela (22 dic: la punta salía por en medio del agua)
+if (va("flama")) {
+  await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()");
+  const F = () => S("mq().flamaMedidas()"), AZUL = 50, casi = 23;     // 23°: apenas pasado el límite entre amarilla y azul
+  for (const [nombre, llave, collarin] of [["amarilla, llave a la mitad", 49, 0], ["amarilla, llave al máximo", 90, 0], ["azul, llave a la mitad", 49, AZUL], ["azul, llave al máximo", 90, AZUL], ["azul con poco aire", 90, casi], ["amarilla con algo de aire", 90, 21]]) {
+    await reinicia({ ...ENCENDIDO, llave, collarin }); await C("c.C.agregar('agua', 40)"); await vista("capsula"); await w(900);
+    const l = []; for (let i = 0; i < 12; i++) { l.push(await F()); await w(90); }
+    const tipo = await E("tipo_de_flama"), azul = nombre.startsWith("azul"), u = l.at(-1);
+    anota(`flama ${nombre}: ningún punto pasa de la cara de abajo de la tela`, l.every((f) => f.visible && f.techo > f.boca && f.arriba <= f.techo + 1e-6), { mm_abajo: +((u.techo - Math.max(...l.map((f) => f.arriba))) * 1000).toFixed(2), abre_mm: +(u.abre * 1000).toFixed(1) });
+    if (u.alto > u.techo - u.boca + 0.002) anota(`flama ${nombre}: lo que no cabe se abre a los lados`, u.abre > 0.001, { abre: u.abre });
+    anota(`flama ${nombre}: lo que se ve es lo que se lee`, tipo === (azul ? "azul" : "luminosa") && (azul ? u.mezcla >= 0.85 : u.mezcla <= 0.5), { tipo, mezcla: u.mezcla });
+    await foto(`cel-flama-${azul ? "azul" : "amarilla"}-${llave}-${collarin}.png`);
+  }
+  await reinicia({ ...ENCENDIDO, llave: 90, collarin: 0 }); await C("c.C.agregar('agua', 40)"); await w(6000);
+  anota("con la flama amarilla la tela no llega al rojo", (await F()).tela_c < 525 && (await F()).rojo === 0, await F());
+  await reinicia(ENCENDIDO); await C("c.C.agregar('agua', 50)"); await vista("capsula");
+  anota("con la flama azul la tela se pone al rojo en el centro", await hastaQue(async () => (await F()).rojo > 0.3, 60000), await F());
+  await foto("cel-flama-tela-al-rojo.png");
+  const antes = await F();
+  await reinicia({ ...ENCENDIDO, collarin: 0, tela: "mesa", capsula: "azulejo" }); await w(900);
+  const libre = await F();
+  anota("sin la tela ni la cápsula, la flama vuelve a su altura completa", libre.techo === null && libre.abre === 0 && libre.arriba > antes.techo && libre.arriba - libre.boca >= libre.alto * 1.19, { libre, techo: antes.techo });
+  await vista("completa"); await foto("cel-flama-libre.png");
+}
 if (va("errores")) {
   await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()");
   // 1 · sal sin disolver al papel

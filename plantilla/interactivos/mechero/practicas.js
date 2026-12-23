@@ -316,6 +316,11 @@ export function crearPracticas(ctx) {
     if (P.id === "tubo" && raices["tubo-ensayo"]) { const t = limitar(vT.copy(p).sub(tuboFondo).dot(tuboEje), 0, 0.15); if (vT.copy(tuboFondo).addScaledVector(tuboEje, t).distanceTo(p) < 0.03) c = Math.max(c, Q.tubo_c); }
     return c;
   }
+  // (22 dic) lo que la flama tiene encima: el fondo de la cápsula. El tubo de ensayo no: es más angosto que la flama, que lo rodea
+  function sobreLaFlama() {
+    const b = MQ?.puntoBoca(); if (!b || P.id !== "combustion" || !raices.capsula || Math.hypot(capPos.x - b.x, capPos.z - b.z) > 0.035 || capPos.y <= b.y) return null;
+    return { y: capPos.y, abre: 0.03 };
+  }
   function herramienta() {
     if (P.id === "tubo" && raices["tubo-ensayo"] && (g?.lleva === "pinza" || P.Q.pinza === "en_tubo")) return { que: "pinza_madera", p: partes.tubo_pinza.position, texto: "¡La pinza de madera no va en la flama: se quema! En la flama solo va el fondo del tubo." };
     if (P.id === "combustion" && g?.lleva === "papel") return { que: "papel", p: papelPos, texto: "¡El papel se enciende! No lo acerques a la flama." };
@@ -719,7 +724,7 @@ export function crearPracticas(ctx) {
     return aPantalla(c.addScaledVector(der, Math.sin(a) * 0.12).add(V3(0, -Math.cos(a) * 0.12, 0)));
   }
 
-  Object.assign(P, { fisica, marco, calorCerca, herramienta, postura, aros3d: () => arosLoc.map((v) => raices.pinzas.localToWorld(v.clone()).toArray()), manoEn: () => mano()?.punto.toArray() ?? null,
+  Object.assign(P, { fisica, marco, calorCerca, sobreLaFlama, herramienta, postura, aros3d: () => arosLoc.map((v) => raices.pinzas.localToWorld(v.clone()).toArray()), manoEn: () => mano()?.punto.toArray() ?? null,
     pinza3d: () => ({ mango: pinzaMangoMundo().toArray(), quijada: partes.tubo_pinza.position.toArray() }), aBorde: () => raices.pinzas && +raices.pinzas.localToWorld(V3(pinzasPunta, 0, 0)).distanceTo(capBorde()).toFixed(4), flecha, enDemo: () => enDemo, aros: () => aroAcero && aPantalla(raices.pinzas.localToWorld(aroAcero.clone())), anclaPantalla: (k) => ancla[k] && aPantalla(ancla[k].getWorldPosition(V3())), abiertas: () => partes.pinzas_brazo_b?.rotation.y || 0, elegir, reiniciar, empezar, mover, soltar, cancelar, paso, mano, manoIzq, demo, centro, pantalla, puntoFondo, colocar,
     hollin: () => hollin && { visible: hollin.visible, op: hollin.material.opacity, n: hollin.geometry.attributes.position.count, padre: hollin.parent?.name, caja: new THREE.Box3().setFromObject(hollin), cap: new THREE.Box3().setFromObject(raices.capsula) },
     arrastrando: () => !!g, ultimo: () => g?.ultP?.toArray() || null, off: () => g?.off?.toArray() || null, gesto: () => g && { lleva: g.lleva, movio: g.movio }, frotar: () => ({ pasadas: frotar.pasadas, vel: frotar.vel, quieto: frotar.quieto }), sobre: () => sobre,

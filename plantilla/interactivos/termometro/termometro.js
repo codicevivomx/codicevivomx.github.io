@@ -268,7 +268,8 @@ function prepararModelos(gs) {
   const matH = materialNPR({ name: "hielo_t", userData: { cv_tipo: "vidrio", cv_hex: "EEF7FF" } });
   for (let i = 0; i < 4; i++) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.014, 0.016), matH); h.rotation.set(0.3 * i, 0.7 * i, 0.2); h.userData = { x: [-0.016, 0.014, -0.004, 0.019][i], z: [0.012, 0.01, -0.017, -0.01][i] }; h.visible = false; escena.add(h); hielos.push(h); }
   // el mechero como el de verdad (../mechero/quemador.js): llave, collarín, cerillo, flamas y sus errores
-  MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => E.modo === "normal" });
+  const cajaT = cajaPropia(partes.soporte_tela), obstaculo = { y: cajaT.min.y, tela: cajaT.max.y };   // la flama topa con la tela del anillo
+  MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => E.modo === "normal", obstaculo: () => obstaculo });
 }
 
 // el agua: burbujas en tres etapas, vapor, menisco y superficie; el hollín y las grietas del vaso

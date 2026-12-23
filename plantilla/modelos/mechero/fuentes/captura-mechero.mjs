@@ -1203,6 +1203,8 @@ if (va("combustion")) { pasoVisto = "grupo combustion";
   await hastaQueQuede("pinzas_punta", await P("borde"), 14);
   const tomo = (await Q("pinzas")) === "en_capsula";
   await hastaQueQuede("capsula_fondo", await sobreFlama(25), 14);
+  { const f = await M("mq().flamaMedidas()");
+    anota("combustión: la flama topa con el fondo de la cápsula y no la cruza", f.visible && f.techo !== null && f.arriba <= f.techo + 1e-6, f); }
   const v = await vigilar(5200);
   anota("combustión: tomar las pinzas, cerrarlas en el borde y llevarla a la flama azul es un solo arrastre", tomo && (await Q("capsula_en_flama")), { tomo, enFlama: await Q("capsula_en_flama"), Q: await M("pr().Q") });
   anota("combustión: en la flama azul la cápsula queda limpia (sin hollín) y la mano por los mangos, afuera del calor",

@@ -447,7 +447,13 @@ function prepararFuego(gs) {
   zonaToque(partes.pinzas_brazo_a, new THREE.BoxGeometry(0.2, 0.02, 0.05), "pinzas_brazo_a", [-0.04, 0.005, 0]);
   LC = conOrilla(crearLiquido(partes.capsula_liquido, { contenido: cC }));
   pz.matCostra = partes.capsula_sal.children[0]?.material || partes.capsula_sal.material;
-  MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo });
+  // lo que la flama tiene encima: la tela sobre el tripié (su caja, antes de los contornos) o, sin tela, la cápsula ladeada
+  const cajaT = new THREE.Box3().setFromObject(partes.tripie_tela), y0 = partes.tripie_tela.getWorldPosition(V3()).y, cajaC = new THREE.Box3();
+  const obstaculo = () => {
+    if (E.tela === "tripie") { const dy = partes.tripie_tela.getWorldPosition(V3()).y - y0; return { y: cajaT.min.y + dy, tela: cajaT.max.y + dy }; }
+    return E.capsula === "ladeada" ? { y: cajaC.setFromObject(partes.capsula_cuerpo).min.y, abre: 0.03 } : null;
+  };
+  MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo, obstaculo });
   for (const n of ["mechero_flama_azul", "mechero_flama_cono", "mechero_flama_amarilla"]) partes[n].visible = false;
   MQ.reiniciar(E); sincronizarMechero();
   CERILLO.iniciar();
