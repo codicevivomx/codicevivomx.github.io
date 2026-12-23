@@ -1,0 +1,52 @@
+{
+  "nota": "Tlahcuilo (docs/tlahcuilo.md): qué baja cada nivel del mechero. Los paquetes son los de plantilla/modelos/mechero/ (copiar-a-la-pagina.mjs). El esqueleto lo escribe «node plantilla/modelos/kit-instrumentos/fuentes/revisar-manifiesto.mjs --escribir mechero».",
+  "niveles": {
+    "ligera": {
+      "archivo": "mechero-ligera.glb",
+      "pintura": "ligera"
+    },
+    "alta": {
+      "archivo": "mechero-alta.glb",
+      "pintura": "alta"
+    },
+    "deluxe": {
+      "archivo": "mechero-deluxe.glb",
+      "pintura": "deluxe"
+    }
+  },
+  "topes": {
+    "ligera": {
+      "kb": 170,
+      "triangulos": 60000
+    },
+    "alta": {
+      "kb": 250,
+      "triangulos": 120000
+    },
+    "deluxe": {
+      "kb": 600,
+      "triangulos": 250000
+    }
+  },
+  "esqueleto": {
+    "de": "../../modelos/mechero/mechero-deluxe.glb",
+    "prefijo": "mechero",
+    "nodos": [
+      { "n": "mechero", "p": null },
+      { "n": "mechero_base", "p": "mechero" },
+      { "n": "mechero_entrada_gas", "p": "mechero_base", "t": [ 0.01, 0.028, 0 ] },
+      { "n": "mechero_esprea", "p": "mechero_base", "t": [ 0, 0.0424, 0 ] },
+      { "n": "mechero_caja_cerillos", "p": "mechero", "t": [ 0.115, 0, 0.075 ] },
+      { "n": "mechero_canon", "p": "mechero", "t": [ 0, 0.0342, 0 ] },
+      { "n": "mechero_collarin", "p": "mechero_canon", "t": [ 0, 0.0002, 0 ] },
+      { "n": "mechero_flama_amarilla", "p": "mechero_canon", "t": [ 0, 0.103, 0 ] },
+      { "n": "mechero_flama_azul", "p": "mechero_canon", "t": [ 0, 0.103, 0 ] },
+      { "n": "mechero_flama_cono", "p": "mechero_canon", "t": [ 0, 0.103, 0 ] },
+      { "n": "mechero_cerillo", "p": "mechero", "t": [ 0.115, 0.0163, 0.069 ] },
+      { "n": "mechero_llave_gas", "p": "mechero", "t": [ 0.2, 0, -0.23 ] },
+      { "n": "mechero_llave_palanca", "p": "mechero_llave_gas", "t": [ 0, 0.072, 0 ] },
+      { "n": "mechero_manguera", "p": "mechero", "t": [ 0.0205, 0.028, 0 ] },
+      { "n": "mechero_manguera_grieta", "p": "mechero_manguera", "t": [ 0.060677, -0.007721, -0.001224 ] }
+    ]
+  }
+}

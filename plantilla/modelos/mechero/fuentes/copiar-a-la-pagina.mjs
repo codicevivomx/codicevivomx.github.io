@@ -7,6 +7,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const P = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".."), pagina = join(P, "interactivos", "mechero");
 export const COPIAS = [[join(P, "datos-instrumentos", "mechero.json"), "mechero.json"], [join(P, "modelos", "mechero", "mechero.glb"), "mechero.glb"],
+  // los tres niveles de Tlahcuilo (niveles.json); mechero.glb ya no lo pide esta página
+  ...["ligera", "alta", "deluxe"].map((n) => [join(P, "modelos", "mechero", `mechero-${n}.glb`), `mechero-${n}.glb`]),
   [join(P, "modelos", "mechero", "portada.webp"), "portada.webp"],
   // prácticas 2 y 3 (16 dic): se piden solo al elegir la práctica
   [join(P, "modelos", "capsula", "capsula.glb"), "capsula.glb"], [join(P, "modelos", "pinzas", "pinzas.glb"), "pinzas.glb"],

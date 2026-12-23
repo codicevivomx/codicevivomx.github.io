@@ -1,8 +1,7 @@
 # Plan · pasar el mechero a los motores · C · 22 dic 2026
 
-**Es un plan: nada está construido.** Es la primera receta; las demás piezas de C la copian.
-**Arranca** cuando `motores/tlahcuilo-2` y `motores/maitl-2` estén en `main` (al 22 dic: el primero ya está, falta el
-segundo). No hace falta esperar a
+**Pasos 1 y 2 hechos** en `piezas/mechero-niveles` (22 dic); del 3 en adelante es plan. Es la primera receta; las demás piezas de C la
+copian. **El paso 3 arranca** cuando `motores/maitl-2` esté en `main`. No hace falta esperar a
 `motores/ollin-3`: el módulo térmico que se usa aquí (1.4.0) ya está en `main`.
 
 ## Qué hay hoy
@@ -33,6 +32,19 @@ Un commit por paso, cada uno con su suite en verde. El orden va de lo que menos 
 6. **Ollin, metal y porcelana.** Primero el alambre (el nicromo ya tiene dato). Pinzas y cápsula, solo cuando sus
    materiales lo tengan (ver riesgos).
 7. **Cierre.** Mono, las tres suites, medida en el cel de Gato y la receta escrita con lo que cambió en el camino.
+
+## Receta del paso 2 (lo que sirvió, para separación, balanza y estereoscopio)
+
+1. Copiar los tres `.glb` a la página y comprobar que sus nodos tienen el mismo padre, pivote y giro que el modelo de antes.
+2. `niveles.json` con `revisar-manifiesto.mjs --escribir`; la página lee de ahí los nombres de archivo.
+3. `crearPintor`: la página trabaja con `TLA.nodos`, que existen desde el arranque. Lo que depende de las mallas (qué se toca, los realces)
+   va en `alVestir` y se cambia en `alCambiar`.
+4. Lo que la página cuelga de un nodo (zonas de toque, madera quemada) va en `sinJuntar` y en su propia lista, `propios`.
+5. Lo que deforma mallas (la manguera bajo el dedo) se endereza al cambiar de nivel e ignora las mallas de los otros.
+6. En deluxe la tinta es de pantalla: los contornos propios de la página se esconden (`tintaPropia`).
+7. Prueba `SOLO=niveles`: las mismas interacciones con el dedo en los tres, y la misma pieza bajo el dedo.
+
+**Decidido el 22 dic:** el aire que tiembla va en ligera y alta; en deluxe queda apagado, pendiente de A.
 
 ## Qué código propio se borra
 
