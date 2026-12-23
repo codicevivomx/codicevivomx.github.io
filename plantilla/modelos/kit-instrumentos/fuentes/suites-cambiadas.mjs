@@ -29,7 +29,7 @@ const OLLIN = K("probar-ollin.mjs"), OLLIN_PAGINA = K("probar-ollin-pagina.mjs")
 const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs")];
 
 // 22 dic 2026 (carril D): suites que pasan de 30 min se corren en tandas, cada una con su Chrome nuevo (env TANDA=1..n)
-const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2 };
+const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2, [SUITES["microscopio-demo"]]: 4 };          // la del microscopio ya traía sus 4 tandas (16 dic)
 const args = process.argv.slice(2), todas = args.includes("--todas"), correr = args.includes("--correr");
 const base = args[args.indexOf("--base") + 1];
 const OLLIN_D = [K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-paginas-d.mjs")];        // 21 dic, carril D: mecánica y óptica (node) y sus dos páginas de prueba (Chrome)
@@ -91,24 +91,28 @@ if (args.includes("--matriz")) {
 
 // una falla conocida: misma suite, el texto aparece en el nombre de la falla y la fecha límite no ha pasado
 const CONOCIDAS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "fallas-conocidas.json"), "utf8")).fallas;
+const RENDIMIENTO = /cuadros por segundo|\bcps\b|\bfps\b/i;
 const HOY = new Date().toISOString().slice(0, 10);
 const conocida = (suite, falla, hoy = HOY) => CONOCIDAS.find((c) => basename(suite) === c.suite && falla.includes(c.falla) && hoy <= c.limite) || null;
 // corre una suite y cuenta: «ok …» y «MAL …» (probar-*) o «FALLA …» (captura-*), al principio del renglón
 function correrSuite(suite, tanda) {
   return new Promise((listo) => {
-    const t0 = Date.now(), fallas = []; let bien = 0, resto = "";
+    const t0 = Date.now(), fallas = [], largas = [], pulso = []; let bien = 0, resto = "";
     const h = spawn(process.execPath, [join(RAIZ, suite)], { cwd: join(RAIZ, dirname(suite)), env: tanda ? { ...process.env, TANDA: String(tanda) } : process.env });
     const tope = setTimeout(() => { fallas.push("pasó de 40 minutos y se detuvo"); h.kill(); }, 40 * 60000);
     const lee = (trozo) => {
       process.stdout.write(trozo); resto += trozo; const r = resto.split(/\r?\n/); resto = r.pop() || "";
-      for (const l of r) { const m = l.match(/^\s*(ok|MAL|FALLA)\s(.*)$/); if (!m) continue; if (m[1] === "ok") bien++; else fallas.push(m[2].trim().slice(0, 300)); }
+      for (const l of r) { if (/^(pulso|TIEMPO) /.test(l)) pulso.push(l.slice(0, 200)); const m = l.match(/^\s*(ok|MAL|FALLA)\s(.*)$/); if (!m) continue; if (m[1] === "ok") bien++; else { fallas.push(m[2].trim().slice(0, 300)); largas.push(m[2].trim().slice(0, 2500)); } }
     };
     h.stdout.setEncoding("utf8").on("data", lee); h.stderr.setEncoding("utf8").on("data", (x) => process.stderr.write(x));
     h.on("close", (sale, senal) => {
       clearTimeout(tope);
       if (sale !== 0 && !fallas.length) fallas.push(`la suite terminó con ${sale ?? senal} sin decir qué falló`);
+      // en GitHub: el detalle completo de cada falla y el pulso de la máquina, como anotación del trabajo («npm run github -- --detalle <trabajo>»)
+      if (process.env.GITHUB_ACTIONS && (largas.length || sale !== 0)) console.log(`::notice title=detalle · ${basename(suite)}${tanda ? ` · tanda ${tanda}` : ""}::${[...largas.map((x) => "MAL " + x), ...pulso].join("\n").slice(0, 30000).replace(/%/g, "%25").replace(/\r/g, "").replace(/\n/g, "%0A")}`);
       listo({ suite, tanda, bien, min: +((Date.now() - t0) / 60000).toFixed(1), sale: sale ?? String(senal),
-        fallas: fallas.map((nombre) => { const c = conocida(suite, nombre); return c ? { nombre, conocida: `${c.dueno}, límite ${c.limite}` } : { nombre }; }) });
+        // una medida de rendimiento no vale en la máquina de GitHub (sin tarjeta de video): se anota, a la vista, y no pone en rojo
+        fallas: fallas.map((nombre) => { const c = conocida(suite, nombre); return c ? { nombre, conocida: `${c.dueno}, límite ${c.limite}` } : process.env.GITHUB_ACTIONS && RENDIMIENTO.test(nombre) ? { nombre, conocida: "medida de rendimiento: solo vale en la PC" } : { nombre }; }) });
     });
   });
 }

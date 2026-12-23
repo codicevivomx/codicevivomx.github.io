@@ -1,11 +1,13 @@
 // «npm run github»: el resultado de la revisión de GitHub para tu último push, sin claves (el repo es público).
 //   npm run github             la rama en la que estás
 //   npm run github -- main     otra rama
+//   npm run github -- --detalle agarre      además, el detalle de las fallas de ese trabajo (y el pulso de la máquina, si la suite lo mide)
 // Lee la API pública de GitHub: da para unas 20 consultas por hora entre todos los carriles de la PC. No la pongas en un ciclo.
 import { execFileSync } from "node:child_process";
 const git = (...a) => execFileSync("git", a, { encoding: "utf8" }).trim();
 const repo = (git("remote", "get-url", "origin").match(/github\.com[:/]([^/]+\/[^/]+?)(\.git)?$/) || [])[1];
-const rama = process.argv[2] || git("rev-parse", "--abbrev-ref", "HEAD");
+const arg = process.argv.slice(2), iD = arg.indexOf("--detalle"), detalle = iD < 0 ? "" : arg.splice(iD, 2)[1] || "";
+const rama = arg[0] || git("rev-parse", "--abbrev-ref", "HEAD");
 if (!repo) { console.error("no encuentro el repo de GitHub en «origin»"); process.exit(2); }
 const api = async (ruta) => {
   const r = await fetch(`https://api.github.com/repos/${repo}/${ruta}`, { headers: { Accept: "application/vnd.github+json", "User-Agent": "revisar-resultado" } });
@@ -27,5 +29,6 @@ try {
   for (const t of trabajos) if (t.conclusion !== "success" && t.conclusion !== "skipped") console.log(`  ${t.status === "completed" ? ESTADO[t.conclusion] || t.conclusion : t.status === "in_progress" ? "corriendo" : "en espera"} · ${t.name}`);
   const res = trabajos.find((t) => t.name === "resumen");
   if (res && res.status === "completed") for (const a of await api(`check-runs/${res.id}/annotations?per_page=50`)) if (a.title) console.log(`  ${a.annotation_level === "failure" ? "MAL " : a.annotation_level === "warning" ? "OJO " : "    "}${a.title}: ${a.message}`);
+  if (detalle) { const t = trabajos.find((x) => x.name === detalle); if (!t) console.log(`no hay trabajo «${detalle}» en esta corrida`); else for (const a of await api(`check-runs/${t.id}/annotations?per_page=50`)) if (/^detalle/.test(a.title || "")) console.log(`\n${a.title}\n${a.message}`); }
   process.exit(c.status !== "completed" ? 3 : c.conclusion === "success" ? 0 : 1);
 } catch (e) { console.error(e.message); process.exit(2); }

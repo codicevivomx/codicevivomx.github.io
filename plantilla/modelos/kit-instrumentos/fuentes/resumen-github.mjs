@@ -14,14 +14,14 @@ const filas = [], avisos = [];
 for (const t of trabajos.sort((a, b) => a.trabajo.localeCompare(b.trabajo))) for (const r of t.res) {
   const suite = basename(r.suite) + (r.tanda ? ` · tanda ${r.tanda}` : ""), n = r.fallas.filter((f) => !f.conocida), c = r.fallas.filter((f) => f.conocida);
   bien += r.bien; nuevas += n.length; conocidas += c.length; largo = Math.max(largo, r.min);
-  filas.push(`| ${n.length ? "❌" : c.length ? "⚠️" : "✅"} | ${suite} | ${r.bien} | ${r.fallas.length} | ${r.min} | ${limpio(r.fallas.map((f) => f.nombre + (f.conocida ? ` (conocida: ${f.conocida})` : "")).join(" · ")) || "—"} |`);
+  filas.push(`| ${n.length ? "❌" : c.length ? "⚠️" : "✅"} | ${suite} | ${r.bien} | ${r.fallas.length} | ${r.min} | ${limpio(r.fallas.map((f) => f.nombre + (f.conocida ? ` (${f.conocida})` : "")).join(" · ")) || "—"} |`);
   if (n.length) avisos.push(`::error title=${suite}::${n.length} mal: ${limpio(n.map((f) => f.nombre).join(" · ")).slice(0, 3000)}`);
-  if (c.length) avisos.push(`::warning title=${suite} (conocidas)::${limpio(c.map((f) => `${f.nombre} (${f.conocida})`).join(" · ")).slice(0, 3000)}`);
+  if (c.length) avisos.push(`::warning title=${suite} (no ponen en rojo)::${limpio(c.map((f) => `${f.nombre} (${f.conocida})`).join(" · ")).slice(0, 3000)}`);
 }
 for (const n of faltan) { filas.push(`| ❌ | ${n} | — | — | — | el trabajo no dejó resultado (se cayó, se canceló o pasó de su tiempo) |`); avisos.push(`::error title=${n}::el trabajo no dejó resultado (se cayó, se canceló o pasó de su tiempo)`); }
 const rojo = nuevas > 0 || faltan.length > 0;
-const total = `${filas.length} suites · ${bien} bien · ${nuevas} mal · ${conocidas} conocidas · la más larga, ${largo} min`;
-const texto = [`## Suites: ${rojo ? "❌ hay fallas" : conocidas ? "⚠️ solo fallas conocidas" : "✅ todo bien"}`, "", total, "",
+const total = `${filas.length} suites · ${bien} bien · ${nuevas} mal · ${conocidas} conocidas o de rendimiento · la más larga, ${largo} min`;
+const texto = [`## Suites: ${rojo ? "❌ hay fallas" : conocidas ? "⚠️ solo fallas conocidas o medidas de rendimiento" : "✅ todo bien"}`, "", total, "",
   "| | suite | bien | mal | min | fallas |", "|---|---|---|---|---|---|", ...filas, "",
   "**Lo que GitHub no revisa y se queda en la PC:** la máquina de GitHub no tiene tarjeta de video (dibuja con SwiftShader) y es más lenta que un celular, así que aquí **no vale ninguna medida de rendimiento** (cuadros por segundo, tiempos de carga, CPU ×6) y tampoco corren las hojas de render, Blender, las capturas para revisar a ojo ni nada que pida `gpu: true`. Eso se corre en la PC, por turno, y solo lo que tocaste.",
   "", "Consultar desde la PC, sin claves: `npm run github`"].join("\n");
