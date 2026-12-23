@@ -1,4 +1,4 @@
-# E · amatl y tlamatini · 24 dic 2026
+# E · amatl y tlamatini · 22 dic 2026
 
 Rama `motores/amatl` → `main`. El PR lo abre Gato.
 
@@ -22,9 +22,18 @@ Rama `motores/amatl` → `main`. El PR lo abre Gato.
 4. Pon modo avión con la página abierta y guarda otra.
 5. «Mi cuaderno» → «Terminar clase» → «Dejar limpio»: pide confirmar y queda vacío.
 
-**Al fusionar:** D también cambió `suites-cambiadas.mjs` y algunos armados. Quien fusione segundo trae `main` y corre
-`npm run armar`.
+**Al fusionar:** ya trae `main` con C y D (`d41f0b3`) y sus armados. `main` siguió avanzando (va en `480c941a`; `78e33e6` cambia `kit/npr.js` y
+varios armados): al fusionar, traer `main` y correr `npm run armar`; no resolver `armado/` a mano.
 
-**Pruebas:** PENDIENTE, se llena al correrlas.
+**Pruebas**
+
+- Amatl y Tlamatini: 136 revisiones a 360, 390, 412 y 16:9, todo bien.
+- Kit y las 12 piezas: sin fallas nuevas atribuibles a este cambio.
+- Fallas que ya estaban en `main`: `probar-navegacion` (1), `probar-agarre` (5), `revisar:manifiesto` (9), y en la prensa la
+  tarjeta de Guíame a 360 px y la manguera. Intermitentes también en `main`: vacunas a 360 y 390 px y mechero a 16:9.
+- Salieron una vez en esta rama, no se repitieron y no se vieron en `main`: una de pH y una de separación. Causa sin encontrar.
+- Sin probar: celular real, Safari y Firefox.
+
+Detalle en `docs/carriles/E.md`.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
