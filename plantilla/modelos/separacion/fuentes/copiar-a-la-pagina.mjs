@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const P = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".."), pagina = join(P, "interactivos", "separacion");
 const m = (id) => [join(P, "modelos", id, `${id}.glb`), `${id}.glb`];
+// 23 dic: la página ya no pide estos .glb sueltos, sino los paquetes por nivel (armar-paquetes.mjs)
 export const COPIAS = [m("balanza"), m("probeta"), m("mechero"), m("vaso"), m("agitador"), m("embudo"), m("soporte"), m("capsula"), m("tripie"), m("pinzas"),
   [join(P, "datos-instrumentos", "sustancias.json"), "sustancias.json"], [join(P, "modelos", "separacion", "portada.webp"), "portada.webp"]]
   .map(([de, a]) => [de, a, join(pagina, a)]);

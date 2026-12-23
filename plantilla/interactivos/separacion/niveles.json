@@ -1,0 +1,87 @@
+{
+  "nota": "Tlahcuilo (docs/tlahcuilo.md): qué baja cada nivel de la mesa (el arranque). Los paquetes, el esqueleto y las huellas los escribe «node plantilla/modelos/separacion/fuentes/armar-paquetes.mjs».",
+  "niveles": {
+    "ligera": {
+      "archivo": "mesa-ligera.glb",
+      "pintura": "ligera"
+    },
+    "alta": {
+      "archivo": "mesa-alta.glb",
+      "pintura": "alta"
+    },
+    "deluxe": {
+      "archivo": "mesa-deluxe.glb",
+      "pintura": "deluxe"
+    }
+  },
+  "topes": {
+    "ligera": {
+      "kb": 300,
+      "triangulos": 60000
+    },
+    "alta": {
+      "kb": 400,
+      "triangulos": 120000
+    },
+    "deluxe": {
+      "kb": 600,
+      "triangulos": 250000
+    }
+  },
+  "huellas": {
+    "ligera": "784bcb58148d904f",
+    "alta": "06b8db1800443058",
+    "deluxe": "d710c971679c83d3"
+  },
+  "esqueleto": {
+    "de": "mesa-deluxe.glb",
+    "prefijo": "(balanza|probeta|vasoA|vasoB|embudo|soporte|agitador)",
+    "nodos": [
+      { "n": "balanza", "p": null },
+      { "n": "balanza_base", "p": "balanza" },
+      { "n": "balanza_amortiguador", "p": "balanza_base", "t": [ 0.2045, 0.108, 0 ] },
+      { "n": "balanza_escala_cero", "p": "balanza_base", "t": [ 0.2087, 0.108, 0.0249 ] },
+      { "n": "balanza_brazo", "p": "balanza", "t": [ -0.065, 0.098, 0 ] },
+      { "n": "balanza_fiel", "p": "balanza_brazo", "t": [ 0.2715, 0.01, 0.0275 ] },
+      { "n": "balanza_jinete_10g", "p": "balanza_brazo", "t": [ 0.035, 0.008578, 0.017606 ] },
+      { "n": "balanza_jinete_100g", "p": "balanza_brazo", "t": [ 0.035, 0.028578, -0.018394 ] },
+      { "n": "balanza_jinete_500g", "p": "balanza_brazo", "t": [ 0.035, 0.018578, -0.000394 ] },
+      { "n": "balanza_tornillo_cero", "p": "balanza_brazo", "t": [ -0.118, 0.01, 0 ] },
+      { "n": "balanza_soporte_platillo", "p": "balanza", "t": [ -0.14, 0.118, 0 ] },
+      { "n": "balanza_platillo", "p": "balanza_soporte_platillo", "t": [ 0, 0.0398, 0 ] },
+      { "n": "probeta", "p": null },
+      { "n": "probeta_base", "p": "probeta" },
+      { "n": "probeta_cuerpo", "p": "probeta", "t": [ 0, 0.012, 0 ] },
+      { "n": "probeta_escala", "p": "probeta_cuerpo", "t": [ 0, 0.09564, 0.0145 ] },
+      { "n": "probeta_protector", "p": "probeta_cuerpo", "t": [ 0, 0.22275, 0 ] },
+      { "n": "probeta_liquido", "p": "probeta", "t": [ 0, 0.0122, 0 ] },
+      { "n": "probeta_menisco", "p": "probeta", "t": [ 0, 0.203281, 0 ] },
+      { "n": "vasoA", "p": null },
+      { "n": "vasoA_arena", "p": "vasoA", "t": [ 0, 0.0026, 0 ] },
+      { "n": "vasoA_cuerpo", "p": "vasoA" },
+      { "n": "vasoA_liquido", "p": "vasoA", "t": [ 0, 0.0026, 0 ] },
+      { "n": "vasoA_sal", "p": "vasoA", "t": [ 0, 0.0026, 0 ] },
+      { "n": "vasoB", "p": null },
+      { "n": "vasoB_arena", "p": "vasoB", "t": [ 0, 0.0026, 0 ] },
+      { "n": "vasoB_cuerpo", "p": "vasoB" },
+      { "n": "vasoB_liquido", "p": "vasoB", "t": [ 0, 0.0026, 0 ] },
+      { "n": "vasoB_sal", "p": "vasoB", "t": [ 0, 0.0026, 0 ] },
+      { "n": "embudo", "p": null },
+      { "n": "embudo_cuerpo", "p": "embudo" },
+      { "n": "embudo_gota", "p": "embudo_cuerpo" },
+      { "n": "embudo_liquido", "p": "embudo_cuerpo", "t": [ 0, 0.074772, 0 ] },
+      { "n": "embudo_papel", "p": "embudo_cuerpo", "t": [ 0, 0.072372, 0 ] },
+      { "n": "embudo_residuo", "p": "embudo_papel", "t": [ 0, 0.0024, 0 ] },
+      { "n": "soporte", "p": null },
+      { "n": "soporte_anillo", "p": "soporte", "t": [ 0, 0.24, -0.11 ] },
+      { "n": "soporte_mariposa", "p": "soporte_anillo", "t": [ 0.0127, 0, 0 ] },
+      { "n": "soporte_tela", "p": "soporte_anillo", "t": [ 0, 0.0037, 0.11 ] },
+      { "n": "soporte_base", "p": "soporte" },
+      { "n": "soporte_varilla", "p": "soporte_base", "t": [ 0, 0.021, -0.11 ] },
+      { "n": "soporte_pinza", "p": "soporte", "t": [ 0, 0.46, -0.11 ] },
+      { "n": "soporte_pinza_mariposa", "p": "soporte_pinza", "t": [ 0.0127, 0, 0 ] },
+      { "n": "agitador", "p": null },
+      { "n": "agitador_varilla", "p": "agitador" }
+    ]
+  }
+}

@@ -2513,6 +2513,7 @@ Ya está cambiado en la página y en los modelos; no tienes que hacer nada en el
 3. **`kit/tinta.js`: lo traslúcido sale deslavado en deluxe.** La textura de la pasada es sRGB y mezcla en luz lineal, así que la flama azul
    se veía casi blanca. `crearTemblor` ya lo resuelve en su textura: `isXRRenderTarget = true` e `internalFormat = "RGBA8"`.
    Mientras, `flama.js` corrige solo su color (`uLineal`, se apaga sola si cambias la textura); humo, vapor y brillos siguen más claros.
+   En separación, la arena vista a través del vidrio sale rosada en deluxe (ocre en ligera y alta), por lo mismo.
 4. **`kit/tinta.js`: lo delgado y brillante.** La línea tapa un alambre al rojo. En la página lo saco de la profundidad mientras brilla.
 5. **`kit/ajustes.js`: `calidad` no acepta «deluxe».** Al elegirlo sale un aviso en la consola y no se recuerda al recargar. También le pasa al
    microscopio.

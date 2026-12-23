@@ -2,7 +2,7 @@
 // como captura-mechero.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/separacion/fuentes/captura-separacion.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\separacion-capturas)
-// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta · SOLO=grupo[,grupo]: arranque | errores | guia | flama | realismo | ronda2 | conocer | prueba | manos | extras
+// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta|deluxe · SOLO=grupo[,grupo]: arranque | niveles | errores | guia | flama | realismo | ronda2 | conocer | prueba | manos | extras
 //      ANCHO=360|390|412 (un solo ancho del Guíame) · FOTOS=1 (una captura por paso) · DESDE=tela (depurar: Guíame desde la evaporación)
 // Los gestos son los reales (kit/gestos.js, 12 dic): llevar e inclinar, apretar, raspar, girar en círculo y pellizcar con dos
 // dedos (dedos-separacion.mjs). El uso de cada gesto por separado, con video: captura-gestos.mjs.
@@ -16,6 +16,8 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { huella, NIVELES, PAQUETES } from "./armar-paquetes.mjs";
+import { revisar } from "../../kit-instrumentos/fuentes/revisar-manifiesto.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { crearDedos } from "./dedos-separacion.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
@@ -105,6 +107,12 @@ const PC = (c) => S(`pantallaControl("${c}")`);
   const igual = (a, b) => { try { return readFileSync(a).equals(readFileSync(b)); } catch { return false; } };
   const malas = COPIAS.filter(([de, , a]) => !igual(de, a)).map(([, a]) => a);
   anota("la página trae copias idénticas de los modelos, sustancias.json y la portada", malas.length === 0, { malas });
+}
+
+// los paquetes por nivel: hechos con los modelos de hoy, con el mismo esqueleto y dentro de su tope
+for (const [paq, { carpeta }] of Object.entries(PAQUETES)) {
+  const M = JSON.parse(readFileSync(join(carpeta, "niveles.json"), "utf8")), viejos = NIVELES.filter((n) => M.huellas[n] !== huella(paq, n)), r = revisar(carpeta);
+  anota(`paquetes de «${paq}»: al día y con el mismo esqueleto en los tres niveles (si falla: armar-paquetes.mjs)`, !viejos.length && !r.mal.length, { viejos, mal: r.mal, medidas: r.medidas });
 }
 
 // ---------------------------------------------------------------- portada y arranque
@@ -385,6 +393,46 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
 const FILTRO = { mezcla_lista: true, dobleces: 3, papel_en_embudo: true, papel_filtro: "embudo", papel_mojado: true, altura_anillo: 0.185, agitador: "guia" };
 const ENCENDIDO = { llave: 90, collarin: 50, encendido: true, tela: "tripie", capsula: "tripie" };
 const avisa = async (re) => re.test(await aviso());
+// ---------------------------------------------------------------- 23 dic: ligera, alta y deluxe (Tlahcuilo): baja lo que se ve, nunca lo que se hace
+if (va("niveles")) {
+  const elige = async (n) => {
+    await evalua(`(document.getElementById('alternativos').open = true, document.querySelector('#nivel-sel [data-nivel="${n}"]').click(), true)`);
+    const ok = await hastaQue(() => evalua(`__separacion.tla().nivel === "${n}" && __separacion.fuego()?.nivel === "${n}" && !__separacion.cambiandoNivel()`), 60000);
+    await evalua("(document.getElementById('alternativos').open = false, true)"); await w(500); return ok;
+  };
+  await abrir(360, 800, true); await hastaQue(() => evalua("!!__separacion.mq()"), 30000);
+  await evalua("(document.getElementById('aviso-cerrar')?.click(), document.getElementById('alternativos').open = true, document.getElementById('nivel-sel').scrollIntoView({ block: 'center' }), true)"); await w(400);
+  const bot = JSON.parse(await evalua("JSON.stringify([...document.querySelectorAll('#nivel-sel button')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.height)]; }))"));
+  anota("niveles: los cuatro botones caben a 360 px y miden al menos 44 px de alto", bot.length === 4 && bot.every(([a, b, h]) => a >= 0 && b <= 360 && h >= 44), { bot });
+  await foto("cel-360-selector.png");
+  await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()"); await hastaQue(() => evalua("!!__separacion.mq()"), 30000);
+  const toca = {}, CONTROLES = ["pesa_10", "pesa_100", "pesa_500", "frasco_sal", "piseta", "probeta", "agitador", "papel_filtro", "embudo", "anillo", "vaso_mezcla", "vaso_filtrado", "capsula", "tela", "pinzas", "cerillo", "gas", "aire"];
+  const lee = async () => JSON.stringify([await S("liquidos()"), await E("jinete_100"), await E("dobleces"), await E("altura_anillo"), await E("llave"), await E("tela"), await E("capsula")]);
+  for (const n of NIVELES) {
+    anota(`niveles · ${n}: el selector lo pone en la mesa y en el fuego`, await elige(n), await evalua("({ mesa: __separacion.tla().nivel, fuego: __separacion.fuego().nivel, faltan: [...__separacion.tla().faltan(__separacion.tla().nivel), ...__separacion.fuego().faltan(__separacion.fuego().nivel)] })"));
+    await reinicia(); await vista("completa"); await foto(`cel-nivel-${n}-completa.png`);
+    const puntos = {}; for (const c of CONTROLES) { const p = await PC(c); puntos[c] = p && (await S(`bajo(${p.x}, ${p.y})`))?.control; }
+    toca[n] = JSON.stringify(puntos);
+    // la práctica con el dedo: pesa, piseta, probeta, papel, anillo, tela, cápsula, llave y collarín
+    await vista("balanza"); const pesa = await pesaA("pesa_100", 50); await vista("probeta"); const llena = await llenar(), agua = await E("agua_probeta");
+    await vista("agua_vaso"); const vacia = await vaciarProbeta();
+    await vista("papel"); const dobla = await doblarPapel(); await vista("soporte"); const anillo = await anilloA();
+    await vista("completa"); await arrastrarA("tela", "tela_tripie", 18); const tela = (await E("tela")) === "tripie";
+    await reinicia({ tela: "tripie" }); await vista("completa"); await arrastrarA("capsula", "tela_tripie", 18); const capsula = (await E("capsula")) === "tripie";
+    await vista("llave"); const llave = await llaveA(60, 90);
+    anota(`niveles · ${n}: mismas interacciones con el dedo (pesa, piseta, probeta, papel, anillo, tela, cápsula, llave)`, pesa && llena && agua > 49 && vacia && dobla && anillo && tela && capsula && llave, { pesa, llena, agua, vacia, dobla, anillo, tela, capsula, llave });
+    // lo que se ve: agua y arena en el vaso, papel con arena, cápsula con agua sobre la flama y la costra
+    await reinicia(FILTRO); await vista("verter"); await w(600); await foto(`cel-nivel-${n}-verter.png`);
+    await vista("vaso"); await foto(`cel-nivel-${n}-vaso.png`); await vista("balanza"); await foto(`cel-nivel-${n}-balanza.png`);
+    await reinicia(ENCENDIDO); await C("c.C.agregar('agua', 40)"); await vista("capsula"); await w(900);
+    const f = await S("mq().flamaMedidas()"); anota(`niveles · ${n}: la flama azul topa con la tela`, f.visible && f.arriba <= f.techo + 1e-6 && f.mezcla >= 0.85, f);
+    await foto(`cel-nivel-${n}-capsula.png`);
+  }
+  anota("niveles: bajo el dedo queda la misma pieza en los tres", toca.ligera === toca.alta && toca.alta === toca.deluxe, toca);
+  await reinicia({ ...FILTRO, jinete_100: 40, llave: 0 }); await w(500); const antes = await lee();
+  const cambia = await elige("ligera") && await elige("alta");
+  anota("niveles: cambiar a media práctica no mueve nada ni cambia el agua", cambia && (await lee()) === antes, { antes, despues: await lee() });
+}
 // ---------------------------------------------------------------- la flama topa con la tela (22 dic: la punta salía por en medio del agua)
 if (va("flama")) {
   await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()");
@@ -730,6 +778,8 @@ if (va("extras")) {
   await foto("pc-guiame.png");
 }
 
+// kit/ajustes.js todavía no acepta «deluxe» (pedido a A en docs/carriles/C.md): el selector funciona, solo no se recuerda
+for (let i; (i = consola.findIndex((c) => /«calidad» no acepta "deluxe"/.test(c))) >= 0;) consola.splice(i, 1);
 anota("sin errores en la consola", !consola.length && !(await evalua("(window.__errores || []).length")), { consola: consola.slice(0, 8), pagina: await evalua("JSON.stringify(window.__errores || [])") });
 const malos = res.filter((r) => !r.ok);
 writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify({ fecha: new Date().toISOString(), calidad: process.env.CALIDAD || "auto", ok: res.length - malos.length, fallas: malos.length, res }, null, 2));

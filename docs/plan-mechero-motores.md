@@ -44,6 +44,15 @@ Un commit por paso, cada uno con su suite en verde. El orden va de lo que menos 
 6. En deluxe la tinta es de pantalla: los contornos propios de la página se esconden (`tintaPropia`).
 7. Prueba `SOLO=niveles`: las mismas interacciones con el dedo en los tres, y la misma pieza bajo el dedo.
 
+Lo que se agregó en separación (23 dic), para mesas con varios instrumentos:
+
+8. Un paquete por etapa y nivel, no uno por instrumento: `mesa-*.glb` (arranque) y `fuego/fuego-*.glb` (después). Los junta
+   `armar-paquetes.mjs` desde los modelos de cada pieza, sin remodelar; la suite avisa si quedaron viejos.
+9. Un `crearPintor` por paquete. El primero dibuja y decide el nivel; los demás lo siguen (`seguirMesa`). Los materiales de cada paquete
+   llevan otro nombre: el kit los guarda por nombre y, si se repiten, comparten la transición.
+10. El agua es una sola para los tres niveles (la malla de ligera): así ni el volumen ni el nivel dependen de la calidad.
+11. En deluxe, lo tejido y los granos van en `calca` (sin tinta): si no, quedan en una mancha café.
+
 **Decidido el 22 dic:** el aire que tiembla va en ligera y alta; en deluxe queda apagado, pendiente de A.
 
 ## Qué código propio se borra
