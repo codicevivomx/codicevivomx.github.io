@@ -207,3 +207,16 @@ ser el juez: saldría rojo casi siempre.
 - **Doble toque en la nuez (agarre, corridas #247 y #248):** no era el producto ni la altura del alambre (falló igual a 0 y a 57 mm). El kit pide el segundo toque a menos de 380 ms del primero y, en la máquina lenta de GitHub, las esperas de la prueba (50 y 120 ms más las órdenes) no cabían. La prueba toca ahora con 20 y 40 ms. Era también la intermitente «otro doble toque suelta la selección».
 - **pH y el tubo del mechero («t_inclinar») no los toqué:** no tengo evidencia de su causa; siguen en la lista o saldrán como inestables.
 - **Ficha del microscopio en Ollin:** la usa la prueba de node (`probar-ollin-optica`), que exige `verificar: true` en lo del Nikon E100. La página de prueba de óptica conserva sus valores de prueba.
+
+## Pellizco en las demás piezas (sonda en la PC, 23 dic 04:23)
+Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 200 px centrado en una pieza que se agarra.
+- **Bien (la cámara se acerca y el estado no cambia):** balanza, dinamómetro, estereoscopio, prensa, termómetro y microscopio.
+- **Mechero:** el kit reconoce el pellizco (`pellizcos` 0 → 1) pero la cámara no se mueve. Falta en su `pointerdown` la línea `if (CAM?.pasando()) return;` (la que ya tiene separación).
+- **pH:** la cámara se acerca, pero además sale el gotero del vinagre (`gotero_fuera: nada → vinagre`): el primer dedo actúa sobre la pieza.
+- **Probeta:** la cámara no se mueve y se prende «ver de cerca» (`de_cerca: false → true`).
+- **Separación:** bien; solo aparece el campo `revolviendo` en el estado.
+
+## Corrida #250 de `motores/fallas-fijas`: dos fallas que la repetición no absorbió
+- `captura-separacion` tanda 2 («11 · pesar la cápsula caliente») y `captura-termometro` («error orilla: rueda y cae») fallaron **las dos veces** en la #250 y habían pasado en la #245 y la #247 con el mismo producto. La repetición corre en la misma máquina: si esa máquina va lenta, falla igual las dos veces. **Queda para decidir:** repetir en otra máquina (otro trabajo) o anotarlas como intermitentes.
+- `probar-agarre`: el doble toque en la nuez salió «inestable» otra vez en la #250 (falló y pasó al repetir) aun con esperas de 20 y 40 ms. En la PC pasa 16 de 16. La causa de los 380 ms explica parte, no todo.
+- **Guíame después del arreglo (en lugar de las 10 corridas en la PC):** mechero y balanza, sin atorarse en #245, #247, #248 y #250 (antes 3 de 4 atoradas); separación, una vez inestable en «agua» (#245); pH, una vez inestable en la #250 con otra causa (`leer_tarde: 1`).

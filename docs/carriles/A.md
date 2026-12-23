@@ -1290,3 +1290,12 @@ Para el coordinador:
 - **Lo que una página debe hacer:** en su `pointerdown`, `if (CAM?.pasando()) return;`. Hoy solo lo hace separación.
 - **También toqué, en `motores/pruebas-en-github`:** `chrome-temporal.mjs` (borra perfiles `cdp-*` y `scoped_dir*` de más de 30 min sin Chrome vivo y avisa si no puede) y la espera de arranque de Chrome en `probador.mjs` y las `captura-*` (de 10 a 60 s).
 - **`probar-agarre.mjs` cambió lo que espera, por dos cambios aprobados del 16 dic:** el cerillo se saca y luego se raspa, y el alambre se baja desde la nuez de su pinza (técnica segura: `alambreSobreFlama`). El producto no cambió.
+
+## Aviso de D · 23 dic 2026 · el pellizco sobre una pieza, página por página
+Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 200 px centrado en una pieza que se agarra.
+- **Bien (la cámara se acerca y el estado no cambia):** balanza, dinamómetro, estereoscopio, prensa, termómetro y microscopio.
+- **Mechero:** el kit reconoce el pellizco (`pellizcos` 0 → 1) pero la cámara no se mueve. Falta en su `pointerdown` la línea `if (CAM?.pasando()) return;` (la que ya tiene separación).
+- **pH:** la cámara se acerca, pero además sale el gotero del vinagre (`gotero_fuera: nada → vinagre`): el primer dedo actúa sobre la pieza.
+- **Probeta:** la cámara no se mueve y se prende «ver de cerca» (`de_cerca: false → true`).
+- **Separación:** bien; solo aparece el campo `revolviendo` en el estado.
+- No toqué mechero, pH ni probeta: mi permiso era solo `kit/camara.js` y `separacion.js`. Si prefieres resolverlo en el kit sin tocar cada página, el punto es que la página no vuelva a tomar los dos `pointerdown` que la cámara reenvía.
