@@ -421,6 +421,9 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
   ];
   const sonidos = {};
   if (AN === 412) { await evalua("document.getElementById('b-sonido').click()"); await w(300); }
+  // 23 dic: al terminar, la tarjeta se cierra sola a los AVISO_MS (alListo) y guia() vuelve a paso 0. En una máquina lenta la
+  // prueba la leía ya cerrada y la daba por atorada. Vale también «cerrada y con el paso contado en la evidencia», que no caduca.
+  const acabo = async (s0) => { const p = await paso(); return p.paso === p.de || (!p.activa && (await M("sesion()")).pasos > s0); };
   let todo = true;
   for (const [de, a, f] of acciones) {
     const antes = await paso();
@@ -431,17 +434,18 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
     await quieta5(de);
     const mano0 = await errores("mano_sobre_flama");
     await evalua("window.__sonidos = []");
+    const s0 = (await M("sesion()")).pasos;
     await f();
     sonidos[de] = [...new Set(await evalua("window.__sonidos || []"))];
     if ((await errores("mano_sobre_flama")) > mano0) anotaG(`Guíame «${de}»: la mano no pasa por encima de la flama`, false, { aviso: await aviso(), agarre: await M("agarreMundo()"), boca: await M("boca()") });
     // «enfriar» se marca solo si el tubo ya está frío al apagar (nunca pedir lo ya hecho)
     if (a === "enfriar") { await esperar("cerrar", 1500); if ((await paso()).id === "cerrar") { acciones.splice(acciones.findIndex((x) => x[0] === "enfriar"), 1); continue; } }
-    const ok = a ? await esperar(a, 9000) : await hastaQue(async () => (await paso()).paso === (await paso()).de, 9000);
+    const ok = a ? await esperar(a, 9000) : await hastaQue(() => acabo(s0), 9000);
     await R.revisar(`paso «${de}»`);
     if (!ok) { todo = false; const c = await P("caja"); anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), caja: c, bajo: await M(`bajo(${c.x}, ${c.y})`), gesto: await M("gesto()"), aviso: await aviso() }); break; }
   }
   const n = await M("L.guiame.length");
-  anotaG(`Guíame completa con el archivo de datos (${n} de ${n})`, todo && (await paso()).paso === n, await paso());
+  anotaG(`Guíame completa con el archivo de datos (${n} de ${n})`, todo && ((await paso()).paso === n || (await M("sesion()")).pasos === n), await paso());
   anotaG("pasos contados en la evidencia, sin errores", (await M("sesion()")).pasos === n && Object.values((await M("sesion()")).errores).every((v) => !v), { s: await M("sesion()") });
   anotaG("Guíame: en cada paso se ve lo que hay que tocar y la flecha está encima", vistaOk.length >= 8 && vistaOk.every(Boolean), { revisados: vistaOk.length });
   await quieta5("fin");

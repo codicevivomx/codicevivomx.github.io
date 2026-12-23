@@ -1283,3 +1283,10 @@ Para el coordinador:
   usa. Te toca `topes` de `microscopio-demo/niveles.json` (hoy 170 y 250; con los paquetes nuevos `probar-tlahcuilo`
   marcará MAL) y, si quieres, la tabla de `docs/tlahcuilo.md` §3.
 - Módulo `microscopio-demo/encontrada.js` listo; las dos líneas para conectarlo están en `carriles/C.md` («célula encontrada»).
+
+## Aviso de D · 23 dic 2026 · toqué `kit/camara.js` (rama `motores/fallas-fijas`, con permiso del coordinador)
+- **Qué era:** en cel, dos dedos que bajan casi juntos sobre una pieza que se agarra (la balanza de separación) no acercaban la cámara: el primer dedo ya era de la pieza y el pellizco se perdía. Era la falla fija de `probar-navegacion.mjs`.
+- **Qué cambié:** si el primer dedo cayó directo sobre una pieza y aún no arrastra (menos de 6 px), el segundo dedo convierte el gesto en pellizco de la cámara: la página recibe `pointercancel` y OrbitControls recibe los dos `pointerdown`. Opción nueva `dosDedosDePieza(ev)` (por omisión `false`) para las piezas donde el pellizco es suyo; `C.pasando()` es `true` mientras se reenvían los dos dedos; contador `C.pellizcos`.
+- **Lo que una página debe hacer:** en su `pointerdown`, `if (CAM?.pasando()) return;`. Hoy solo lo hace separación.
+- **También toqué, en `motores/pruebas-en-github`:** `chrome-temporal.mjs` (borra perfiles `cdp-*` y `scoped_dir*` de más de 30 min sin Chrome vivo y avisa si no puede) y la espera de arranque de Chrome en `probador.mjs` y las `captura-*` (de 10 a 60 s).
+- **`probar-agarre.mjs` cambió lo que espera, por dos cambios aprobados del 16 dic:** el cerillo se saca y luego se raspa, y el alambre se baja desde la nuez de su pinza (técnica segura: `alambreSobreFlama`). El producto no cambió.

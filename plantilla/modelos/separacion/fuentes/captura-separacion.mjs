@@ -314,7 +314,8 @@ const ACCIONES = [
   ["pasar", () => verterTodo("vaso_filtrado", "filtrado_mL", (s) => s.capsula_mL > 53)],
   ["sacar", () => D.sacar()],                             // 16 dic: el cerillo del mechero (sacarlo y rasparlo en la lija)
   ["cerillo", () => D.raspar("cerillo")],
-  ["boca", async () => { await w(500); return arrastrarA("cerillo", "boca", 16); }],
+  // el cerillo dura 8 s: si se apagó antes de llegar (máquina lenta), la tarjeta pide otro y se saca otro, como el alumno (igual que en captura-mechero)
+  ["boca", async () => { await w(500); if ((await ST()).cerillo === "guardado") { await D.sacar(); await D.raspar("cerillo"); } return arrastrarA("cerillo", "boca", 16); }],
   ["gas", () => girarLlave(110)],                        // hasta el tope
   ["azul", async () => { for (let k = 0; k < 8 && (await ST()).tipo_de_flama !== "azul"; k++) await D.girarAlrededor("aire", "collarin", 24, { pasos: 6 }); }],   // de a poco, mirando la flama: pasarse de aire la apaga
   ["hervir", () => hastaQue(async () => (await ST()).capsula_mL < 15, 60000)],
@@ -365,12 +366,14 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   };
   // 12 dic (Gato: en el mechero la cámara hacía zoom y lo deshacía sin parar): sin tocar nada, la cámara se queda quieta
   // 5 s en cada paso (2.5 s con el cerillo prendido: dura 8 s). A 360 px, para no alargar la suite.
-  const inquietas = [];
+  const inquietas = [], avanzaron = [];
   const quieta5 = async (n) => {
     const ms = (await E("cerillo")) !== "guardado" ? 2500 : 5000;
     const c0 = await S("cam()"); let mx = 0, viajes = 0;
     for (let t = 0; t < ms; t += 250) { await w(250); const c = await S("cam()"); mx = Math.max(mx, Math.hypot(c[0] - c0[0], c[1] - c0[1], c[2] - c0[2])); if (await S("viajando()")) viajes++; }
-    if (mx >= 0.0005 || viajes) inquietas.push({ n, movio_m: +mx.toFixed(4), viajes });
+    // 23 dic: en un paso de esperar (hervir: el tiempo corre 30 veces más rápido) el paso puede cumplirse solo dentro de los 5 s; entonces la
+    // cámara viaja a la vista del paso siguiente (VISTA_PASO), que es un encuadre pedido y no «moverse sola». Se anota aparte, a la vista.
+    if (mx >= 0.0005 || viajes) { const g = await paso(); (g.id === n ? inquietas : avanzaron).push({ n, movio_m: +mx.toFixed(4), viajes, paso_al_final: g.id, mL: await E("capsula_mL") }); }
   };
   let todo = true, vistos = 0, quietos = 0; const conFlecha = [];
   for (let k = 0; k < ACCIONES.length; k++) {
@@ -385,16 +388,19 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (de === "apretar") { const c = await P("centro_capsula"), q = await P("borde"), r = Math.hypot(q.x - c.x, q.y - c.y); anotaG("paso «Apretar las pinzas»: la cámara se acerca a la cápsula", r >= 45, { radio_px: Math.round(r) }); }
     if (AN === 360) { await quieta5(de); quietos++; }
     if (process.env.FOTOS) await fotoG(`cel-g-${String(k + 1).padStart(2, "0")}-${de}.png`);
+    const s0 = (await S("sesion()")).pasos;
     await f();
-    const ok = await hastaQue(async () => { const p = await paso(); return sig ? pasado(p, sig) : p.paso >= p.de; }, 12000);
+  // 23 dic: al terminar, la tarjeta se cierra sola a los AVISO_MS (alListo) y guia() vuelve a paso 0. En una máquina lenta la
+  // prueba la leía ya cerrada y la daba por atorada. Vale también «cerrada y con el paso contado en la evidencia», que no caduca.
+    const ok = await hastaQue(async () => { const p = await paso(); return sig ? pasado(p, sig) : p.paso >= p.de || (!p.activa && (await S("sesion()")).pasos > s0); }, 12000);
     await R.revisar(`paso «${de}»`);
     if (!ok) { todo = false; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), toque: ultimoToque, e: await ST(), aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent") }); await fotoG(`cel-falla-${de}.png`); break; }
   }
   const n = await S("L.guiame.length");
-  anotaG(`Guíame completo con el archivo de datos (${n} de ${n})`, todo && (await paso()).paso === n, await paso());
+  anotaG(`Guíame completo con el archivo de datos (${n} de ${n})`, todo && ((await paso()).paso === n || (await S("sesion()")).pasos === n), await paso());
   anotaG(`en cada paso de tocar, la pieza se ve y la flecha cae en ella (${vistos} pasos)`, todo && !vistaMal.length, { vistaMal });
   anotaG("en los pasos de esperar no hay flecha", todo && !conFlecha.length, { conFlecha });
-  if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= 40 && !inquietas.length, { inquietas });
+  if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= 40 && !inquietas.length, { inquietas, avanzaron });
   anotaG("pasos contados en la evidencia, sin errores", (await S("sesion()")).pasos === n && Object.values((await S("sesion()")).errores).every((v) => !v), { s: await S("sesion()") });
   anotaG("recupera entre 90 y 100 % de la sal", (await ST()).recuperacion >= 90 && (await ST()).recuperacion <= 101, {   /* dos lecturas de ±0.05 g sobre 10 g pueden dar hasta +1 % (salió 100.1 a 412 px) */ rec: (await ST()).recuperacion });
   await fotoG("cel-guiame-listo.png");

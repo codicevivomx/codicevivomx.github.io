@@ -16,13 +16,14 @@ const quieta = (A) => hasta(A, `(() => { const a = JSON.stringify(${M}.cam()); r
 const E = (A, c) => A.evalua(`${M}.E.${c}`);
 const cam = (A) => A.evalua(`JSON.stringify(${M}.cam())`);
 // un punto a 15 px de la silueta de la pieza (`que`, control `control`): libre, y lo único que se agarra a 20 px es la pieza
-const A15 = (que, control) => `(() => { const m = ${M}, p = m.pantalla("${que}"), es = (x, y) => m.bajo(x, y)?.control === "${control}";
+const A15 = (que, control) => `(() => { const m = ${M}, p = ${que === "nuez" ? "m.nuez()" : `m.pantalla("${que}")`}, es = (x, y) => m.bajo(x, y)?.control === "${control}";
   const lienzo = (x, y) => document.elementFromPoint(x, y) === document.querySelector("canvas");
   for (let a = 0; a < 24; a++) {
     const ux = Math.cos(a * Math.PI / 12), uy = Math.sin(a * Math.PI / 12);
     let r = 0; while (r < 150 && es(p.x + ux * r, p.y + uy * r)) r++;
     const x = p.x + ux * (r + 14), y = p.y + uy * (r + 14);
     if (!lienzo(x, y) || m.bajo(x, y)) continue;
+    ${que === "nuez" ? "if (m.alambreSobreFlama(x, y)) continue;   // del lado de la flama la página no deja tomarlo (técnica segura, 16 dic)" : ""}
     let bien = true, cerca = false;
     for (let d = 2; d <= 20 && bien; d += 2) for (let b = 0; b < 16; b++) {
       const qx = x + d * Math.cos(b * Math.PI / 8), qy = y + d * Math.sin(b * Math.PI / 8), h = m.bajo(qx, qy);
@@ -32,7 +33,7 @@ const A15 = (que, control) => `(() => { const m = ${M}, p = m.pantalla("${que}")
   }
   return null; })()`;
 // un punto libre, sin nada que se agarre a 40 px, lejos (≥ 90 px) de la pieza
-const LIBRE = (que) => `(() => { const m = ${M}, p = m.pantalla("${que}"), r = document.querySelector("canvas").getBoundingClientRect();
+const LIBRE = (que) => `(() => { const m = ${M}, p = ${que === "nuez" ? "m.nuez()" : `m.pantalla("${que}")`}, r = document.querySelector("canvas").getBoundingClientRect();
   for (let y = r.top + r.height * 0.3; y < r.top + r.height * 0.75; y += 10) for (let x = r.left + 30; x < r.right - 30; x += 10) {
     if (Math.hypot(x - p.x, y - p.y) < 90) continue;
     let lz = true; for (let d = 0; d <= 16 && lz; d += 8) for (let b = 0; b < 8; b++) if (document.elementFromPoint(x + d * Math.cos(b * Math.PI / 4), y + d * Math.sin(b * Math.PI / 4)) !== document.querySelector("canvas")) { lz = false; break; }
@@ -89,12 +90,14 @@ try {
   }
   ok((await E(A, "cerillo")) === "encendido_en_la_boca", `el cerillo llega a la boca (${await E(A, "cerillo")})`);
   await A.foto("agarre-1-cerillo.png");
-  // 3. paso 8: bajar el alambre (vista «flama»), empezando a 15 px de las pinzas
+  // 3. paso 8: bajar el alambre (vista «flama»), empezando a 15 px de la nuez de su pinza. Desde el 16 dic («técnica
+  // segura», mechero.js: alambreSobreFlama) el alambre ya no se toma encima de la flama: ahí la página avisa y no lo mueve.
+  // Se baja desde la nuez del soporte, a un lado, igual que en captura-mechero.mjs. Antes esta prueba lo tomaba del alambre.
   await A.evalua(`(${M}.irA("flama", true), true)`); await quieta(A);
-  p = await A.evalua(A15("sonda", "sonda"));
-  ok(!!p, `hay un punto a 15 px del alambre (${p && [p.x, p.y].map(Math.round)})`);
+  p = await A.evalua(A15("nuez", "sonda"));
+  ok(!!p, `hay un punto a 15 px de la nuez del alambre (${p && [p.x, p.y].map(Math.round)})`);
   let mm0 = await E(A, "sonda_mm");
-  const pista = async () => JSON.stringify(await A.evalua(`(() => { const m = ${M}, C = m.camaraKit(), s = m.pantalla("sonda"), en = (x, y) => ({ bajo: m.bajo(x, y)?.control ?? null, libre: C.libreEn(x, y), el: document.elementFromPoint(x, y)?.tagName }); return { en_el_alambre: en(s.x, s.y), en_el_punto: ${p ? `en(${p.x}, ${p.y})` : null}, agarres: C.agarres, pellizcos: C.pellizcos, selecciones: C.selecciones, cerillo: m.E.cerillo, encendido: m.E.encendido, conocer: m.E.conocer, gesto: m.gesto() && m.gesto().control, vista: m.vista() }; })()`).catch((e) => String(e)));
+  const pista = async () => JSON.stringify(await A.evalua(`(() => { const m = ${M}, C = m.camaraKit(), s = m.nuez(), en = (x, y) => ({ bajo: m.bajo(x, y)?.control ?? null, libre: C.libreEn(x, y), el: document.elementFromPoint(x, y)?.tagName }); return { en_la_nuez: en(s.x, s.y), aviso: document.getElementById("aviso-texto")?.textContent || "", en_el_punto: ${p ? `en(${p.x}, ${p.y})` : null}, agarres: C.agarres, pellizcos: C.pellizcos, selecciones: C.selecciones, cerillo: m.E.cerillo, encendido: m.E.encendido, conocer: m.E.conocer, gesto: m.gesto() && m.gesto().control, vista: m.vista() }; })()`).catch((e) => String(e)));
   const pista0 = await pista();
   if (p) {
     const c0 = await cam(A), c1 = await arrastre(A, p.x, p.y, 0, 80);
@@ -104,12 +107,12 @@ try {
   ok(mm1 < mm0 - 10, `arrastrar desde 15 px baja el alambre (${mm0} → ${mm1} mm)${mm1 < mm0 - 10 ? "" : ` · antes ${pista0} · después ${await pista()}`}`);
   await A.foto("agarre-2-alambre.png");
   // 4. doble toque sobre el alambre: queda seleccionado y el siguiente arrastre lo mueve desde cualquier lado
-  const s = await A.evalua(`${M}.pantalla("sonda")`), C = `${M}.camaraKit()`;
+  const s = await A.evalua(`${M}.nuez()`), C = `${M}.camaraKit()`;
   for (let k = 0; k < 2; k++) { await A.puntero("abajo", s.x, s.y); await A.w(50); await A.puntero("arriba", s.x, s.y); await A.w(120); }
   await A.w(300);
-  ok(!!(await A.evalua(`${C}.seleccion?.()`)), `doble toque selecciona el alambre (${await A.evalua(`${C}.seleccion?.()`)})`);
+  ok(!!(await A.evalua(`${C}.seleccion?.()`)), `doble toque en la nuez selecciona el alambre (${await A.evalua(`${C}.seleccion?.()`)})`);
   await A.foto("agarre-3-seleccion.png");
-  const L = await A.evalua(LIBRE("sonda"));
+  const L = await A.evalua(LIBRE("nuez"));
   ok(!!L, `hay un lugar libre lejos del alambre (${L && [L.x, L.y].map(Math.round)})`);
   if (L) {
     mm0 = await E(A, "sonda_mm");
@@ -122,7 +125,7 @@ try {
     const c2 = await cam(A); await arrastre(A, L.x, L.y, 60, 0); await quieta(A);
     ok((await E(A, "sonda_mm")) === mm0 && (await cam(A)) !== c2, "suelto, el mismo arrastre vuelve a girar la vista");
     // otro doble toque también suelta
-    const s2 = await A.evalua(`${M}.pantalla("sonda")`);
+    const s2 = await A.evalua(`${M}.nuez()`);
     for (let k = 0; k < 2; k++) { await A.puntero("abajo", s2.x, s2.y); await A.w(50); await A.puntero("arriba", s2.x, s2.y); await A.w(120); }
     await A.w(300);
     const selec = !!(await A.evalua(`${C}.seleccion()`));
