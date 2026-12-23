@@ -1,9 +1,9 @@
 // probar-pagina.mjs — comprueba y mide el inicio, ya armado, en Chrome. Tarda alrededor de un minuto. Siempre con el semáforo:
 //   CARRIL=F node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-pagina" "node plantilla/pagina/pruebas/probar-pagina.mjs <carpeta>"
-//   GPU=0 dibuja por software (el peor caso); CPU=6 frena el procesador
+//   MEDIR=1 mide además la fluidez (sin eso, solo cuenta triángulos y llamadas); GPU=0 dibuja por software (el peor caso); CPU=6 frena el procesador
 import { fileURLToPath } from "node:url";
 import { arrancar } from "../../modelos/kit-instrumentos/fuentes/probador.mjs";
-const raiz = fileURLToPath(new URL("../../..", import.meta.url)), gpu = process.env.GPU !== "0", freno = +(process.env.CPU || 4);
+const raiz = fileURLToPath(new URL("../../..", import.meta.url)), gpu = process.env.GPU !== "0", medida = process.env.MEDIR === "1", freno = medida ? +(process.env.CPU || 4) : 1;
 const A = await arrancar({ raiz, puerto: 8056, salida: process.argv[2] || ".", gpu, comprimir: true });
 let mal = 0; const ver = (ok, que) => { console.log(ok ? "  bien" : "  MAL ", que); if (!ok) mal++; };
 const espera = async (e, tope = 20000) => { const t = Date.now(); while (Date.now() - t < tope) { if (await A.evalua(e).catch(() => false)) return true; await A.w(150); } return false; };
@@ -18,9 +18,9 @@ const antes = await A.evalua("document.fonts.ready.then(()=>" + cajas + ")");
 ver(await espera(listo), "carga completa");
 console.log("  " + await A.evalua("(()=>{const r=performance.getEntriesByType('resource'),n=performance.getEntriesByType('navigation')[0],s=x=>Math.round(x.reduce((a,e)=>a+e.transferSize,0)/1024);return `peso ${s([...r,n])} KB (modelos ${s(r.filter(e=>/glb/.test(e.name)))}, código ${s(r.filter(e=>/\\.js/.test(e.name)))}, fuente ${s(r.filter(e=>/woff/.test(e.name)))}) · primer texto a los ${Math.round(performance.getEntriesByType('paint').at(-1).startTime)} ms`})()"));
 
-console.log(`== fluidez (procesador ×${freno} más lento, ${gpu ? "tarjeta de video" : "dibujo por software"})`);
+console.log(medida ? `== fluidez (procesador ×${freno} más lento, ${gpu ? "tarjeta de video" : "dibujo por software"})` : "== cuentas (fluidez sin medir)");
 await A.cdp("Emulation.setCPUThrottlingRate", { rate: freno });
-const medir = (ms) => A.evalua(`new Promise(ok=>{const S=__pagina,d=[],js=[],a=S.avanzar;let u=performance.now(),i=u;S.avanzar=x=>{const t=performance.now();a(x);js.push(performance.now()-t)};(function f(t){d.push(t-u);u=t;if(t-i<${ms})requestAnimationFrame(f);else{S.avanzar=a;d.shift();const o=x=>x.sort((a,b)=>a-b),p=(x,q)=>o(x)[Math.floor(x.length*q)]||0;ok(\`\${Math.round(1000*d.length/(t-i))} cuadros por segundo · cuadro típico \${p(d,.5).toFixed(1)} ms, 95 % en menos de \${p(d,.95).toFixed(1)} · cuentas \${p(js,.5).toFixed(1)} ms · calidad \${S.Q.nivel} · \${S.R.info.render.calls} llamadas, \${S.R.info.render.triangles} triángulos\`)}})(u)})`);
+const medir = (ms) => A.evalua(!medida ? "(()=>{const i=__pagina.R.info;return `${i.render.calls} llamadas, ${i.render.triangles} triángulos, ${i.memory.textures} texturas`})()" : `new Promise(ok=>{const S=__pagina,d=[],js=[],a=S.avanzar;let u=performance.now(),i=u;S.avanzar=x=>{const t=performance.now();a(x);js.push(performance.now()-t)};(function f(t){d.push(t-u);u=t;if(t-i<${ms})requestAnimationFrame(f);else{S.avanzar=a;d.shift();const o=x=>x.sort((a,b)=>a-b),p=(x,q)=>o(x)[Math.floor(x.length*q)]||0;ok(\`\${Math.round(1000*d.length/(t-i))} cuadros por segundo · cuadro típico \${p(d,.5).toFixed(1)} ms, 95 % en menos de \${p(d,.95).toFixed(1)} · cuentas \${p(js,.5).toFixed(1)} ms · calidad \${S.Q.nivel} · \${S.R.info.render.calls} llamadas, \${S.R.info.render.triangles} triángulos\`)}})(u)})`);
 console.log("  entrada:", await medir(4000));
 await espera("__pagina.T>8.9", 40000); console.log("  reposo: ", await medir(4000));
 await A.cdp("Emulation.setCPUThrottlingRate", { rate: 1 });

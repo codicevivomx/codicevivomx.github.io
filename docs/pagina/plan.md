@@ -160,16 +160,20 @@ las primeras vueltas se vieron con un dibujante por software en node que corre e
 En el celular de gama alta de Gato la copia marcó 89 cuadros por segundo al inicio y después 119–120. **Es la frecuencia de esa
 pantalla, no lo que le sobra a la tarjeta.** No es permiso para gastar: la meta sigue siendo 30 o más en un celular sencillo, sin probar todavía.
 
-| | Entrada | Reposo |
-|---|---|---|
-| Tarjeta de video, procesador ×4 más lento | 74 a 83 cuadros por segundo | 70 a 76 |
-| Sin tarjeta (dibujo por software), procesador ×4 más lento | 35 | **23**: abajo de la meta de 30 |
+**Rendimiento sin medir.** La versión con botones nuevos y salón se mide en la ronda de D con la PC libre; está anotada en
+[medidas-pendientes.md](../medidas-pendientes.md), junto con triángulos, llamadas y pesos, que sí están bajo el tope.
 
-- **Peso:** 838 KB en total (modelos 581, código 202, fuente 48). Primer texto a 0.8–1.0 s, sirviendo desde esta PC, sin red.
-- **Por cuadro:** 80 llamadas y 102 554 triángulos con las mantas puestas; 92 y 119 763 con todo destapado (tope: 200 y 120 000).
-- Sin tarjeta, un cuadro típico en reposo tarda 35 ms y las cuentas (tela incluida) son 9.7: lo caro ahí es dibujar. Con
-  tarjeta, las mismas 9.6 de cuentas son la mayor parte del cuadro de 15. Si un celular real no llega a 30, hay que
-  medir primero cuál de los dos casos es: bajar resolución en uno, simular la tela con menos pasos en el otro.
+Lo que se alcanzó a ver antes de posponer las mediciones, **con la PC ocupada por otros programas**, solo orienta (cuadros por segundo, procesador ×4 más lento):
+
+| | Entrada | Reposo | Viaje | Salón |
+|---|---|---|---|---|
+| Primer encargo, tarjeta de video (PC libre) | 74 a 83 | 70 a 76 | | |
+| Primer encargo, sin tarjeta (PC libre) | 35 | 23 | | |
+| Versión actual, tarjeta de video (PC ocupada) | 23 | 43 | 30 | 34 |
+| Versión actual, sin tarjeta (PC ocupada) | | | 11 | 17 |
+
+- La tela era lo que más cuentas pedía. En calma se simula a media marcha y en el salón a un cuarto: las cuentas por cuadro bajaron de 20.6 a 7.4 ms.
+- Sin tarjeta lo caro es dibujar, no calcular. Si la ronda lo confirma, lo primero que quitaría en ese nivel es la tinta del estante y de los muebles.
 
 ## 11. Botones e interfaz
 

@@ -1,9 +1,9 @@
 // probar-salon.mjs — comprueba y mide el salón, ya armado, en Chrome. Alrededor de un minuto. Siempre con el semáforo:
 //   CARRIL=F node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-salon" "node plantilla/pagina/pruebas/probar-salon.mjs <carpeta>"
-//   GPU=0 dibuja por software (el peor caso) · CPU=6 frena el procesador · SOLO=fluidez mide nada más
+//   MEDIR=1 mide además la fluidez (sin eso, solo cuenta) · GPU=0 dibuja por software (el peor caso) · CPU=6 frena el procesador · SOLO=fluidez no revisa lo demás
 import { fileURLToPath } from "node:url";
 import { arrancar } from "../../modelos/kit-instrumentos/fuentes/probador.mjs";
-const raiz = fileURLToPath(new URL("../../..", import.meta.url)), gpu = process.env.GPU !== "0", freno = +(process.env.CPU || 4), solo = process.env.SOLO;
+const raiz = fileURLToPath(new URL("../../..", import.meta.url)), gpu = process.env.GPU !== "0", medida = process.env.MEDIR === "1", freno = medida ? +(process.env.CPU || 4) : 1, solo = process.env.SOLO;
 const A = await arrancar({ raiz, puerto: 8056, salida: process.argv[2] || ".", gpu, comprimir: true });
 let mal = 0; const ver = (ok, que) => { console.log(ok ? "  bien" : "  MAL ", que); if (!ok) mal++; };
 const espera = async (e, tope = 20000) => { const t = Date.now(); while (Date.now() - t < tope) { if (await A.evalua(e).catch(() => false)) return true; await A.w(150); } return false; };
@@ -11,16 +11,16 @@ const listo = "!!window.__pagina?.completa", CEL = { ancho: 390, alto: 844, dpr:
 const quieto = (si) => A.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: si ? "reduce" : "no-preference" }] });
 const tecla = async (key, vk) => { for (const type of ["keyDown", "keyUp"]) await A.cdp("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: vk, ...(type === "keyDown" && key === "Enter" ? { text: "\r" } : {}) }); await A.w(150); };
 const caja = "(()=>{const r=document.querySelector('.informacion').getBoundingClientRect(),i=document.getElementById('inicio').getBoundingClientRect();return [r.x,r.y-i.y,r.width,r.height].map(Math.round).join()})()", abajo = "scrollTo(0,1e5)", llego = "__pagina.salon&&__pagina.viaje.p===1";
-const medir = (ms) => A.evalua(`new Promise(ok=>{const S=__pagina,d=[],js=[],a=S.avanzar;let u=performance.now(),i=u,mt=0,ml=0;S.avanzar=x=>{const t=performance.now();a(x);js.push(performance.now()-t)};(function f(t){d.push(t-u);u=t;mt=Math.max(mt,S.R.info.render.triangles);ml=Math.max(ml,S.R.info.render.calls);if(t-i<${ms})requestAnimationFrame(f);else{S.avanzar=a;d.shift();const o=x=>x.sort((a,b)=>a-b),p=(x,q)=>o(x)[Math.floor(x.length*q)]||0;ok(\`\${Math.round(1000*d.length/(t-i))} cuadros por segundo · cuadro típico \${p(d,.5).toFixed(1)} ms, 95 % en menos de \${p(d,.95).toFixed(1)}, el peor \${p(d,1-1e-9).toFixed(0)} · cuentas \${p(js,.5).toFixed(1)} ms · calidad \${S.Q.nivel} ×\${(S.R.getPixelRatio()).toFixed(2)} · tope \${ml} llamadas, \${mt} triángulos\`)}})(u)})`);
+const medir = (ms) => A.evalua(!medida ? "(()=>{const i=__pagina.R.info;return `${i.render.calls} llamadas, ${i.render.triangles} triángulos, ${i.memory.textures} texturas`})()" : `new Promise(ok=>{const S=__pagina,d=[],js=[],a=S.avanzar;let u=performance.now(),i=u,mt=0,ml=0;S.avanzar=x=>{const t=performance.now();a(x);js.push(performance.now()-t)};(function f(t){d.push(t-u);u=t;mt=Math.max(mt,S.R.info.render.triangles);ml=Math.max(ml,S.R.info.render.calls);if(t-i<${ms})requestAnimationFrame(f);else{S.avanzar=a;d.shift();const o=x=>x.sort((a,b)=>a-b),p=(x,q)=>o(x)[Math.floor(x.length*q)]||0;ok(\`\${Math.round(1000*d.length/(t-i))} cuadros por segundo · cuadro típico \${p(d,.5).toFixed(1)} ms, 95 % en menos de \${p(d,.95).toFixed(1)}, el peor \${p(d,1-1e-9).toFixed(0)} · cuentas \${p(js,.5).toFixed(1)} ms · calidad \${S.Q.nivel} ×\${(S.R.getPixelRatio()).toFixed(2)} · tope \${ml} llamadas, \${mt} triángulos\`)}})(u)})`);
 
-console.log(`== fluidez (procesador ×${freno} más lento, ${gpu ? "tarjeta de video" : "dibujo por software"})`);
+console.log(medida ? `== fluidez (procesador ×${freno} más lento, ${gpu ? "tarjeta de video" : "dibujo por software"})` : "== cuentas (fluidez sin medir)");
 await A.abrir(PAG, { ...CEL, listo }); await espera("__pagina.T>8.9", 40000);
 const antes = await A.evalua(caja);
 ver(await A.evalua("!performance.getEntriesByType('resource').some(r=>/alumnos|parte-/.test(r.name)&&/glb/.test(r.name))"), "el salón no se baja mientras no se pide");
 await A.cdp("Emulation.setCPUThrottlingRate", { rate: freno });
 await A.evalua("document.getElementById('paso').click()"); console.log("  viaje: ", await medir(6000));
 ver(await espera(llego, 30000), "la cámara llega al salón"); console.log("  salón: ", await medir(5000));
-if (!gpu) { await A.w(6000); console.log("  ya ajustado:", await medir(5000)); }
+if (medida && !gpu) { await A.w(6000); console.log("  ya ajustado:", await medir(5000)); }
 await A.cdp("Emulation.setCPUThrottlingRate", { rate: 1 }); await A.foto("salon-celular.png");
 console.log("  " + await A.evalua("(()=>{const s=x=>Math.round(x.reduce((a,e)=>a+e.transferSize,0)/1024),r=performance.getEntriesByType('resource');return `peso del salón: ${s(r.filter(e=>/pagina\\/modelos/.test(e.name)))} KB de modelos y ${s(r.filter(e=>/parte-/.test(e.name)))} KB de código`})()"));
 if (solo !== "fluidez") {
