@@ -2622,3 +2622,5 @@ el temblor del aire queda apagado en ligera por orden del coordinador), `ph.js` 
 `captura-mechero.mjs` (espera temblor solo en alta). Detalle en `docs/carriles/D.md`.
 Además anoté como intermitentes (solo GitHub, 3 de 5, dueño C) tres fallas del Guíame de separación que se queda en un paso
 aunque la acción ocurrió («gas», «sal», «masa2»): evidencia en `fallas-conocidas.json` y en `docs/carriles/D.md`.
+También quedaron como intermitentes de máquina lenta (solo GitHub): «pesar la cápsula caliente: el fiel tiembla», «errores quedan
+contados en la evidencia» (separación) y «fuera de la flama el alambre se enfría poco a poco» (mechero). Evidencia en la lista.
