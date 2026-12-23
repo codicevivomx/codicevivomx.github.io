@@ -24,6 +24,8 @@
 .nivel-estado { font-size: 12px; padding: 0 6px 0 4px; opacity: .8; white-space: nowrap; }
 .nivel-estado:empty { display: none; }
 .barra-fila:has(.nivel-sel) { margin-top: 16px; }   /* libra el botón de sonido, que va fijo arriba a la derecha */
+/* ?incognita=1 (unidades): fuera lo que dice qué muestra es (Señalar nombra las partes; las preguntas y la foto real, la muestra) */
+body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto { display: none !important; }
 </style>
 <!-- armado:inicio entrada="demo.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/demo.js">
