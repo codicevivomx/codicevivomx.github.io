@@ -14,6 +14,14 @@
 //   c.calentar(dt, W) · c.enfriar(dt) · c.costra() → g de sólido que queda al secarse (sal, arena)
 //   alturaPorVolumen(tabla, mL) / volumenPorAltura(tabla, m) · tabla `nivel_por_volumen.tabla` de cada recipiente
 //   colorDePH(ph, carta) · phDeMezcla([[ph, mL], …]) · seguir(valor, objetivo, tau, dt) (lecturas con retardo)
+//
+// UNA SOLA CUENTA (docs/ollin-materia.md, parte A): con `mundo: { M, id, transito, densidad_g_mL }` el contenido es una
+// fachada del recipiente `id` de un mundo de Ollin (módulos termico y materia). No guarda nada: `partes`, `solidos`,
+// `disuelto`, `cristales`, `temperatura` y `suspendido` se leen del libro de masa del térmico, y `agregar` y `sacar`
+// son asientos de ese libro (M.poner y M.pasar). Lo que `sacar` entrega viaja por el recipiente `transito` hasta que otro
+// contenido lo recibe con `agregar`: lo que nadie recibe se queda ahí, a la vista, en vez de desaparecer.
+// `calentar`, `enfriar`, `evaporar`, `paso` y escribir `temperatura` o `suspendido` ya no hacen cuentas (el calor, el
+// vapor y el asentamiento son de Ollin): se cuentan en `ignoradas`. Sin `mundo`, todo sigue como antes.
 
 // ---------------------------------------------------------------- tabla volumen ↔ altura (interpolación lineal)
 export function alturaPorVolumen(tabla, mL) {
@@ -100,7 +108,17 @@ const AGUA_C = 4.18, VAPORIZAR = 2257;           // J/(g·°C) y J/g del agua (l
 // gramos cuando el archivo no los da (por 100 mL de mezcla): solo para que la mezcla se vea
 const POR_DEFECTO_G = { solido: 10, disuelto: 5 };
 
-export function crearContenido(S, { sustancia = null, mL = 0, gramos = {}, temperatura = 20, ambiente = 20, ebullicion = 100 } = {}) {
+const DE = Symbol("recipiente de Ollin donde está esta parte");
+const PENDIENTE = new WeakMap();                 // mundo → lo asentado en este paso, que M.ver todavía no enseña
+// las acciones de Ollin se aplican al empezar el paso siguiente: mientras, la fachada suma lo que ya pidió
+function pendienteDe(M, id) {
+  const t = M.estado().__t; let p = PENDIENTE.get(M);
+  if (!p || p.t !== t) { p = { t, de: new Map() }; PENDIENTE.set(M, p); }
+  let x = p.de.get(id); if (!x) { x = { liq: {}, dis: {}, sol: {} }; p.de.set(id, x); }
+  return x;
+}
+
+export function crearContenido(S, { sustancia = null, mL = 0, gramos = {}, temperatura = 20, ambiente = 20, ebullicion = 100, mundo = null } = {}) {
   const c = {
     partes: {}, solidos: {}, disuelto: {}, cristales: {}, suspendido: 0, temperatura, ambiente, ebullicion,
     get volumen() { let v = 0; for (const k in this.partes) v += this.partes[k]; return v; },
@@ -203,6 +221,7 @@ export function crearContenido(S, { sustancia = null, mL = 0, gramos = {}, tempe
     clonar() { const x = vacio(); mezclar(x, this, false); return x; },
   };
   function vacio() { return crearContenido(S, { ambiente: c.ambiente, ebullicion: c.ebullicion, temperatura: c.ambiente }); }
+  if (mundo) deMundo(mundo);
   if (sustancia) c.agregar(sustancia, mL, { gramos, temperatura });
   return c;
 
@@ -239,6 +258,74 @@ export function crearContenido(S, { sustancia = null, mL = 0, gramos = {}, tempe
     limpiar(x);
   }
   function secar(x) { cristalizar(x); }
+  // ------------------------------------------------ fachada: la cuenta la lleva Ollin (g en el libro; aquí mL y g)
+  function deMundo({ M, id, transito = null, densidad_g_mL = {} }) {
+    const rho = (k) => densidad_g_mL[k] ?? 1;
+    const solutos = new Set(); for (const s of Object.values(S)) for (const d of s.disuelto || []) solutos.add(d.id);
+    const lee = (quien = id) => {
+      const v = M.ver(quien), p = pendienteDe(M, quien), r = { liq: {}, dis: {}, sol: {} };
+      for (const [campo, vista] of [["liq", v.liquidos_g], ["dis", v.disuelto_g], ["sol", v.solido_g]]) {
+        for (const k in vista) r[campo][k] = vista[k];
+        for (const k in p[campo]) r[campo][k] = (r[campo][k] || 0) + p[campo][k];
+        for (const k in r[campo]) if (!(r[campo][k] > 1e-9)) delete r[campo][k];
+      }
+      return r;
+    };
+    const apunta = (quien, cant, signo) => { const p = pendienteDe(M, quien); for (const campo of ["liq", "dis", "sol"]) for (const k in cant[campo]) p[campo][k] = (p[campo][k] || 0) + signo * cant[campo][k]; };
+    const mover = (de, a, cant) => { M.pasar(de, a, { liquido_g: cant.liq, disuelto_g: cant.dis, solido_g: cant.sol }); apunta(de, cant, -1); apunta(a, cant, 1); };
+    // de un contenido suelto (mL y g) a gramos por parte del libro
+    const gramosDe = (x) => { const r = { liq: {}, dis: { ...x.disuelto }, sol: { ...x.solidos } }; for (const k in x.partes) r.liq[k] = x.partes[k] * rho(k); for (const k in x.cristales) r.sol[k] = (r.sol[k] || 0) + x.cristales[k]; return r; };
+    const vaciar = (x) => { for (const campo of ["partes", "solidos", "disuelto", "cristales"]) x[campo] = {}; x.suspendido = 0; };
+    const marcar = (p) => { p[DE] = transito; const sacar0 = p.sacar; p.sacar = (...a) => marcar(sacar0.apply(p, a)); return p; };   // lo que se le saque sigue en tránsito
+    const mapa = (o, fn) => { const r = {}; for (const k in o) { const v = fn(k, o[k]); if (v > 1e-9) r[k] = v; } return Object.freeze(r); };
+    const fijo = (nombre) => () => { throw new Error(`mezcla.js: «${nombre}» de «${id}» lo lleva Ollin: se cambia con agregar y sacar`); };
+    c.mundo = { M, id, transito }; c.ignoradas = { calentar: 0, enfriar: 0, evaporar: 0, agitar: 0, temperatura: 0, suspendido: 0 };
+    Object.defineProperties(c, {
+      volumen: { get() { const r = lee(); let v = 0; for (const k in r.liq) v += r.liq[k] / rho(k); return v; } },
+      partes: { get: () => mapa(lee().liq, (k, g) => g / rho(k)), set: fijo("partes") },
+      disuelto: { get: () => mapa(lee().dis, (k, g) => g), set: fijo("disuelto") },
+      solidos: { get: () => mapa(lee().sol, (k, g) => (solutos.has(k) ? 0 : g)), set: fijo("solidos") },
+      cristales: { get: () => mapa(lee().sol, (k, g) => (solutos.has(k) ? g : 0)), set: fijo("cristales") },
+      temperatura: { get: () => M.ver(id).temperatura_liquido_C ?? ambiente, set() { c.ignoradas.temperatura++; } },
+      suspendido: { get: () => M.ver(id).suspendido ?? 0, set() { c.ignoradas.suspendido++; } },
+    });
+    c.agregar = (x, ml, op = {}) => {
+      if (x && typeof x === "object") {
+        if (x.mundo) { if (x.mundo.M !== M) throw new Error("mezcla.js: los dos contenidos deben ser del mismo mundo"); mover(x.mundo.id, id, lee(x.mundo.id)); return c; }
+        const cant = gramosDe(x);
+        if (x[DE]) mover(x[DE], id, cant);                             // venía de otro recipiente del mundo: un asiento
+        else { M.poner(id, ponerDe(cant, x.temperatura)); apunta(id, cant, 1); }   // suelto de verdad: sale del estante
+        vaciar(x); return c;
+      }
+      const s = S[x]; if (!s || !(ml > 0)) return c;
+      const g = op.gramos || {}, base = s.base || ((s.solidos?.length || s.disuelto?.length) ? "agua" : s.id), cant = { liq: { [base]: ml * rho(base) }, dis: {}, sol: {} };
+      for (const so of s.solidos || []) cant.sol[so.id] = g[so.id] ?? (POR_DEFECTO_G.solido * ml) / 100;
+      for (const di of s.disuelto || []) cant.dis[di.id] = g[di.id] ?? (POR_DEFECTO_G.disuelto * ml) / 100;
+      M.poner(id, ponerDe(cant, op.temperatura)); apunta(id, cant, 1);
+      return c;
+    };
+    const ponerDe = (cant, t) => { const q = { disuelto_g: cant.dis, solido_g: cant.sol }; for (const k in cant.liq) q[k + "_g"] = cant.liq[k]; if (typeof t === "number") q.temperatura_C = t; return q; };
+    c.sacar = (ml, { solidos = "suspendido" } = {}) => {
+      if (!transito) throw new Error(`mezcla.js: para sacar de «${id}» hace falta mundo.transito (el recipiente por donde viaja lo que se saca)`);
+      const r = lee(), v = c.volumen, p = vacio();
+      if (!(v > 0) || !(ml > 0)) return marcar(p);
+      const f = Math.min(1, ml / v), todo = f > 0.97, susp = c.suspendido, cant = { liq: {}, dis: {}, sol: {} };
+      for (const k in r.liq) cant.liq[k] = r.liq[k] * f;
+      for (const k in r.dis) cant.dis[k] = r.dis[k] * f;
+      if (solidos !== "ninguno") { const fs = solidos === "todo" || todo ? 1 : susp * f; for (const k in r.sol) if (!solutos.has(k) && fs > 0) cant.sol[k] = r.sol[k] * fs; p.suspendido = solidos === "todo" || todo ? susp : 1; }
+      mover(id, transito, cant);
+      for (const k in cant.liq) p.partes[k] = cant.liq[k] / rho(k);
+      Object.assign(p.disuelto, cant.dis); Object.assign(p.solidos, cant.sol); p.temperatura = c.temperatura;
+      return marcar(p);
+    };
+    c.agitar = (fuerza = 1) => { try { M.levantar(id, { fraccion: Math.min(1, Math.max(0, fuerza)) }); } catch { c.ignoradas.agitar++; } };   // un recipiente sin forma (papel, mesa) no tiene qué levantar
+    c.paso = () => c;
+    c.calentar = () => { c.ignoradas.calentar++; return 0; };
+    c.enfriar = () => { c.ignoradas.enfriar++; };
+    c.evaporar = () => { c.ignoradas.evaporar++; return 0; };
+    c.hierve = () => !!M.ver(id).hierve;
+    c.clonar = () => { const x = vacio(), r = lee(); for (const k in r.liq) x.partes[k] = r.liq[k] / rho(k); Object.assign(x.disuelto, c.disuelto); Object.assign(x.solidos, c.solidos); Object.assign(x.cristales, c.cristales); x.temperatura = c.temperatura; x.suspendido = c.suspendido; return x; };   // una foto: no es materia del mundo
+  }
   function reposoDe(x) {
     for (const s of Object.values(S)) if (s.reposo_s && (s.solidos || []).some((so) => x.solidos[so.id] > 0)) return s.reposo_s;
     return 20;

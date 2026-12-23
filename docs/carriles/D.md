@@ -91,7 +91,11 @@ vale como medida.
   `M.porque(evento, id)` (o `M.porque(e)` con lo que da `M.cuando`) regresa `null` si no hay causa declarada, o:
   - `evento`, `id`, `paso`, `t_s`: cuál fue y cuándo.
   - `causa`: clave fija de una lista cerrada por evento (p. ej. `disuelto_llega_al_maximo`). **¿Te sirve como llave de tus textos?**
-  - `datos`: números de ESE paso, con la unidad en el nombre (`sal_disuelta_g`, `maximo_g`, `temperatura_C`, `agua_g`).
+  - `datos`: números de ESE paso, con la unidad en el nombre (`disuelto_g`, `maximo_g`, `temperatura_C`, `agua_g`).
+    Cuando hablan de una sustancia, viene aparte como `sustancia: "sal"` (así los nombres no cambian con el azúcar).
+  - **Ya existe en la rama `motores/ollin-materia`** para `se_satura`, `cristaliza`, `hierve`, `derrame`, `turbio` y
+    `se_aclara`; se ve en `plantilla/interactivos/ollin/materia.html`. Ojo: cuando la sal en grano «ya no se disuelve»,
+    el evento que sale del térmico es `cristaliza` (98 % del máximo con sólido de sobra), no `se_satura`.
   - `regla`: la condición que se cumplió, escrita con los nombres de `datos`. Texto fijo por causa.
   - `que_lo_cambiaria`: lista de `{ que, hacia: "mas" | "menos", hasta }`; `hasta` es el valor al que habría que llegar,
     o `null` si no hay número con respaldo.
@@ -317,5 +321,54 @@ toca suites de C y `suites-cambiadas.mjs` de A.
 - **B1:** brazo de 0.075 m como supuesto; inercia y freno ×1.5 para conservar el periodo (0.8 s) y el freno (0.25 del
   crítico) del brazo vacío. Con carga alta el fiel tarda más que antes (≈ 10 s con 610 g, cuenta): es el hallazgo 3.
 - **B3:** `golpe_grados_s` y `temblor_g` en `M.balanza` (mecánica 1.1.0).
-- **B2:** pendiente; no se buscó todavía el manual o video público.
+- **B2:** hay referencia pública: fichas de Adam Equipment TBB (3 s) y Velab VE-2610 (2 s), abiertas por D; no dicen la
+  carga. El módulo daría ≈ 10 s con 610 g: no cuadra. No cambié nada (el hallazgo 3 espera); detalle en el plan, §0.
 - El resto (B4, M2, M4, M5, M6) quedó anotado en `ollin-plan-balanza-microscopio.md` §0.
+
+## Encargo del 22 dic 2026, parte 2: materia y causas (rama `motores/ollin-materia`, desde `motores/ollin-3` a23471c1)
+
+Diseño con riesgos y decisiones pedidas: `docs/ollin-materia.md`. Ninguna pieza usa nada de esto.
+
+### Lo que hay
+
+- **Causas (D del encargo):** `M.porque(evento, id)` en el núcleo. Con causa: `se_satura`, `cristaliza`, `hierve`,
+  `se_apaga`, `llamarada` (térmico), `derrame`, `turbio`, `se_aclara` (materia), `tope` y `se_aquieta` de la balanza
+  (mecánica). Faltan: cambio de tipo de flama, `peligro_rojo`, `se_mueve`, `casi_seco` y `se_seca`.
+- **Materia (B):** `kit/ollin/materia.js` 0.1.0 con oleaje que se calma, remolino, derrame asentado en los libros del
+  térmico, arena en suspensión por tamaño y pila con ángulo de reposo. Faltan chorro, goteo, salpicadura, espátula y
+  charco con área.
+- **Materiales (C):** `kit/ollin/datos/materia.json`, 9 materiales; 19 datos con fuente y 6 en «verificar».
+- **Prototipo (E):** `interactivos/ollin/materia.html`.
+- **Una sola cuenta (A):** el derrame ya vive en el libro del térmico y la masa cuadra. La fachada de `mezcla.js`
+  **no está hecha**: espera a que el coordinador revise el diseño (toca un archivo del kit que usan tres piezas).
+
+### Revisiones corridas (22 dic 2026)
+
+| Revisión | Resultado |
+|---|---|
+| `probar-ollin-materia.mjs` (node; cuentas a mano, conservación, determinismo, causas) | TODO BIEN |
+| `probar-ollin`, `probar-ollin-fuerzas`, `probar-ollin-optica`, `probar-referencias-calor` | TODO BIEN; huella del térmico `25d8ee2e2cbb0857`, sin cambio |
+| `npm run tipos`, `lint`, `armar`, `armar:revisar`, `revisar:duenos` | sin fallas |
+| `probar-ollin-paginas-d.mjs` (Chrome; ahora con la página de materia, CPU ×6 y «reducir movimiento») | **pendiente: formada en turno** |
+| Suites de piezas en Chrome con el núcleo nuevo en sus armados | **sin correr** |
+
+### Decisiones que tomé
+
+- `materia` corre antes que el térmico (así ordena el núcleo a los módulos que no conoce) y no declara `requiere`.
+- Los datos de la causa no llevan la sustancia en el nombre (`disuelto_g` + `sustancia`), distinto del ejemplo del encargo.
+- «Ya no se disuelve» con sal en grano es el evento `cristaliza` del térmico, no `se_satura`: no cambié el térmico, le
+  puse causa a los dos.
+- Un campo de estado más en materia (`mat_derrame_cresta`) para que la causa del derrame tenga la altura real de la ola.
+- Las fuentes de `materia.json` las abrió un agente de búsqueda; yo no las reabrí. Las dos fichas de B2 sí las abrí.
+- La página agita el térmico desde el remolino con `M.agitar` (pegamento en la página, no en el módulo).
+- B2 quedó anotado en esta rama, no en `motores/ollin-3` (ya subida).
+- Para correr las tandas de mechero y separación sin estorbar esta rama usé una copia de trabajo aparte,
+  `C:\Users\Gato\Documents\biblioteca-d-ollin3` (fuera de mi carpeta). Se retira al terminar las tandas.
+- No hice la fachada de `mezcla.js`, ni chorro, goteo, salpicadura y espátula.
+
+## Modo noche del 23 dic 2026 · una sola contabilidad de líquidos (`motores/ollin-materia`)
+- **Hecho:** `M.pasar` y `M.levantar` en `materia.js`; fachada `mundo` en `kit/mezcla.js`; 16 comprobaciones nuevas en `probar-ollin-materia.mjs`. Detalle en `docs/ollin-materia.md`, parte A, «Hecho».
+- **Decidí:** lo que se saca viaja por un recipiente `transito` (lo no entregado queda visible ahí, no se borra); `calentar` y `evaporar` de la fachada no hacen nada y se cuentan; la densidad la da quien conecta (por omisión 1 g/mL, como la cuenta vieja).
+- **El mono encontró un error mío:** `pasar` tomaba la temperatura del campo, que va un paso atrás; con varias órdenes en un paso quedaba energía sin masa y el térmico mandaba todo a cuarentena. Ahora la saca de la energía del contenido, como `verter`.
+- **Toqué `kit/mezcla.js`** (lo usan pH y separación): sin `mundo` no cambia nada; el armado de separación se rehízo por regla. No toqué `separacion.js`.
+- **No comprobé:** la fachada dentro de una página (no hay ninguna conectada) ni las suites de Chrome de pH y separación con el `mezcla.js` nuevo; las corre GitHub al subir.

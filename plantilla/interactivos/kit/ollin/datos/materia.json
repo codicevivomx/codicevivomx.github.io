@@ -1,0 +1,99 @@
+{
+  "version": "0.1.0",
+  "fecha": "2026-12-22",
+  "nota": "Tabla de materiales del módulo de materia de Ollin (docs/ollin-materia.md, parte C). SOLO las columnas que termico.json no trae: densidad, calores y solubilidad siguen allá y no se repiten aquí. Cada valor trae su fuente. «valor: null» con «verificar» = sin fuente abierta: no se le presenta al alumno como dato y el fenómeno que lo necesite no se arma con él. PROTOTIPO: el módulo todavía lee sus números de calibracion-materia.json (de prueba); esta tabla es la que los irá sustituyendo.",
+  "como_se_abrieron": "Las páginas las abrió un agente de búsqueda del carril D el 22 dic 2026 y reportó valor, URL y cita. D NO volvió a abrir cada página: antes de publicar un valor a una pieza hay que abrirla otra vez. Las conversiones de unidades marcadas «cálculo» son de D o del agente.",
+  "fuentes": {
+    "NW": "NIST Chemistry WebBook, propiedades de fluidos del agua en saturación, webbook.nist.gov/cgi/fluid.cgi?ID=C7732185 (20 a 100 °C)",
+    "OC": "OpenStax, College Physics 2e (CC BY): tabla 11.3 (tensión superficial), tabla 11.4 (ángulos de contacto), tabla 12.1 (viscosidad), §12.3 (Torricelli), §12.6 (Stokes)",
+    "O1": "OpenStax, University Physics Volume 1 (CC BY): tabla 14.1 y 14.2 (densidades), §3.5 (caída libre)",
+    "PC": "PubChem (HSDB), cloruro de sodio, que cita CRC Handbook 94.ª ed. y Merck Index",
+    "WS": "Wikipedia, «Solubility table», fila Sodium chloride (g por 100 mL de agua). Sin fuente primaria abierta",
+    "WA": "Wikipedia, «Angle of repose» (cita Glover, Pocket Ref, 1995)",
+    "WG": "Wikipedia, «Sand» y «Grain size» (escala de Wentworth/Krumbein e ISO 14688-1:2017). La página de USGS no abrió",
+    "PT": "Patente US 8770500 B2 (sal cúbica), patents.google.com/patent/US8770500B2: una sola fuente",
+    "ET": "Engineering ToolBox (segunda opción, sin fuente primaria): densidades a granel, disoluciones de NaCl, evaporación de una superficie de agua",
+    "WM": "Webmineral, Quartz, webmineral.com/data/Quartz.shtml",
+    "FC": "Ferguson y Church (2004), J. Sedimentary Research 74(6): fórmula tomada de notas de curso (T. Salles), no del artículo",
+    "RE": "Reclari et al., «Surface wave dynamics in orbital shaken cylindrical containers», arXiv:1412.0919, ec. 3; raíz 1.8411 en arXiv:2107.09501",
+    "NA": "Stephens et al., NASA TN D-1367 (1962): amortiguamiento del oleaje en tanques cilíndricos. La ecuación completa no se pudo leer",
+    "WB": "Wikipedia, «Bucket argument» (superficie de un líquido que gira)",
+    "OR": "Oruba, Soward y Dormy, arXiv:1611.06511 (cita Greenspan y Howard 1963): escala de tiempo del frenado",
+    "WT": "Wikipedia, «Stalagmometric method» (ley de Tate) y «Plateau–Rayleigh instability»",
+    "GI": "Gielen et al., «Oblique drop impact onto a deep liquid pool», arXiv:1611.05670 (umbrales de salpicadura citados de Josserand y Thoroddsen)",
+    "SM": "Somlyai-Sipos y Baumli, «Wettability of Metals by Water», Metals 12(8), 1274 (2022)",
+    "CL": "Chen y Lindner, Langmuir (2007), vía PMC2631384 (silicón PDMS)",
+    "WH": "Folleto Whatman «Filter Papers and Membranes», tabla de grados cualitativos (copia en un distribuidor)",
+    "BM": "Bradt y Martens, «Shattering glass cookware», Am. Ceram. Soc. Bulletin 91(7)",
+    "SD": "Schott, DURAN Technical Data (01/2006)"
+  },
+  "formulas": {
+    "oleaje_frecuencia": { "expresion": "ω² = (2 g ε ÷ D) × tanh(2 ε h ÷ D), con ε = 1.8411 (primera raíz de la derivada de J₁)", "fuente": "RE", "nota": "cilindro de diámetro D y líquido de altura h, fluido ideal. Es la que usa materia.js (escrita con el radio)" },
+    "oleaje_freno": { "valor": null, "verificar": true, "fuente": "NA", "nota": "se sabe la forma (decremento ∝ ν^½ × R^−¾, constante 3.52 teórica y 5.23 medida) pero la ecuación completa quedó sin leer; además es de tanques grandes. Hoy: calibración de prueba" },
+    "remolino_superficie": { "expresion": "h(r) = Ω² r² ÷ (2 g) + h(0)", "fuente": "WB", "nota": "solo si gira como cuerpo rígido; el remolino de un agitador no lo es del todo" },
+    "remolino_freno": { "expresion": "t ~ H ÷ √(ν Ω)", "fuente": "OR", "verificar": true, "nota": "es una escala de tiempo, no un coeficiente; el álgebra es del agente. Hoy: calibración de prueba" },
+    "torricelli": { "expresion": "v = √(2 g h)", "fuente": "OC" },
+    "caida_libre": { "expresion": "v = √(2 g h)", "fuente": "O1" },
+    "stokes": { "expresion": "v = (2 ÷ 9) (ρ grano − ρ líquido) g R² ÷ μ", "fuente": "OC", "nota": "vale con número de Reynolds del grano menor que ≈ 1: ya falla desde la arena muy fina" },
+    "caida_de_grano": { "expresion": "w = Δ g D² ÷ (18 ν + √(0.75 C Δ g D³)), con Δ = (ρ grano − ρ líquido) ÷ ρ líquido y C = 1 para arena natural", "fuente": "FC", "verificar": true, "nota": "sirve para todos los tamaños; falta abrir el artículo original" },
+    "gota_que_cuelga": { "expresion": "m g = 2 π r σ", "fuente": "WT", "verificar": true, "nota": "ley de Tate, sin factor de corrección (la gota real pesa menos; ese factor quedó sin fuente)" },
+    "chorro_se_rompe": { "valor": 3.13, "unidad": "diámetros", "fuente": "WT", "verificar": true, "nota": "regla empírica de la página: más largo que ≈ 3.13 a 3.18 diámetros" },
+    "salpica": { "expresion": "K = We^½ × Re^¼; salpica si K pasa de ≈ 54 (superficie rígida), ≈ 90 (líquido profundo) o ≈ 160 (película delgada)", "fuente": "GI", "verificar": true, "nota": "los umbrales son citas dentro de un artículo sobre gotas de 0.1 mm: para gotas de 3 a 5 mm es orden de magnitud" },
+    "evapora_superficie": { "expresion": "kg/h = (25 + 19 v) × A × (x saturación − x aire)", "fuente": "ET", "verificar": true, "nota": "empírica, pensada para albercas. El térmico ya tiene su propia ley de superficie (k_e): esta es solo para comparar" },
+    "disolucion": { "expresion": "dm/dt = D A (C saturación − C) ÷ L (Noyes–Whitney); agitar adelgaza L", "fuente": "Wikipedia «Noyes–Whitney equation»", "verificar": true, "nota": "no hay constante con fuente para la sal: k_d del térmico sigue «de prueba»" }
+  },
+  "materiales": {
+    "agua": {
+      "sonido": "agua",
+      "tension_superficial_N_m": { "valor": [[20, 0.072736], [40, 0.069596], [60, 0.066238], [80, 0.062673], [100, 0.058912]], "unidad": "[°C, N/m]", "fuente": "NW", "nota": "OC tabla 11.3 da 0.0728 a 20 °C" },
+      "viscosidad_Pa_s": { "valor": [[20, 0.0010016], [40, 0.00065272], [60, 0.00046602], [80, 0.00035404], [100, 0.00028158]], "unidad": "[°C, Pa·s]", "fuente": "NW", "nota": "OC tabla 12.1 da 1.002 mPa·s a 20 °C" }
+    },
+    "agua_salada": {
+      "sonido": "agua",
+      "densidad_kg_m3": { "valor": [[1, 1005.3], [5, 1034], [10, 1070.7], [20, 1149.2]], "unidad": "[% en masa de NaCl, kg/m³] a 20 °C", "fuente": "ET", "verificar": true, "nota": "segunda opción; las filas de 10 % o más hay que mirarlas a ojo en la página. Falta el 26 % (saturada)" },
+      "viscosidad_Pa_s": { "valor": null, "verificar": true, "nota": "la fuente correcta es Kestin, Khalifa y Correia, J. Phys. Chem. Ref. Data 10, 71 (1981): se abrió, pero las tablas no se pudieron leer" },
+      "solubilidad_por_temperatura": { "valor": [[0, 35.65], [20, 35.89], [40, 36.37], [60, 37.04], [80, 37.93], [100, 38.99]], "unidad": "[°C, g por 100 mL de agua]", "fuente": "WS", "verificar": true, "nota": "NO sustituye al dato de termico.json (36 g por 100 g a 25 °C, CRC): es candidato para su segundo punto. PC da 36.0 a 25 °C, coherente" }
+    },
+    "sal": {
+      "sonido": "grano",
+      "densidad_a_granel_kg_m3": { "valor": [1120, 1280], "unidad": "kg/m³ (rango)", "fuente": "ET", "verificar": true, "nota": "70 a 80 lb/ft³, sal granulada; la conversión es cálculo" },
+      "angulo_de_reposo_grados": { "valor": [24.8, 28.4], "unidad": "grados (dos valores de la misma fuente)", "fuente": "PT", "verificar": true },
+      "grano_mm": { "valor": [0.2, 0.5], "unidad": "mm (rango)", "fuente": "PT", "verificar": true, "nota": "sal comercial evaporada al vacío" }
+    },
+    "arena": {
+      "sonido": "grano",
+      "densidad_del_grano_kg_m3": { "valor": 2650, "fuente": "WM", "nota": "cuarzo; medida 2600 a 2650" },
+      "densidad_a_granel_kg_m3": { "valor": 1555, "fuente": "ET", "verificar": true, "nota": "arena seca; otro renglón de la misma fuente da 1280 a 1600. Mojada: 1905" },
+      "angulo_de_reposo_grados": { "valor": 34, "fuente": "WA", "nota": "seca. Mojada 45°; llena de agua 15 a 30°. La página avisa que cada método da un valor algo distinto" },
+      "clases_mm": { "valor": { "fina": [0.125, 0.25], "media": [0.25, 0.5], "gruesa": [0.5, 1] }, "unidad": "mm", "fuente": "WG", "nota": "escala de Wentworth; ISO 14688 parte en 0.063–0.2, 0.2–0.63 y 0.63–2" },
+      "caida_m_s": { "valor": null, "verificar": true, "nota": "sale de la fórmula caida_de_grano cuando se confirme; hoy las tres velocidades son de calibración de prueba" }
+    },
+    "vidrio": {
+      "sonido": "vidrio",
+      "moja_grados": { "valor": 0, "fuente": "OC", "nota": "agua sobre vidrio limpio: lo moja del todo" },
+      "se_rompe_salto_C": { "valor": 183, "fuente": "BM", "verificar": true, "nota": "borosilicato, cálculo para un cambio rápido; sódico-cálcico ≈ 55 °C. Otras estimaciones de la misma tabla difieren hasta 5 veces: depende de la definición y del grosor" },
+      "densidad_borosilicato_kg_m3": { "valor": 2230, "fuente": "SD" },
+      "se_rompe_al_caer": { "valor": null, "verificar": true, "nota": "sin fuente" }
+    },
+    "porcelana": {
+      "sonido": "porcelana",
+      "moja_grados": { "valor": null, "verificar": true, "nota": "sin fuente para porcelana vidriada de laboratorio (gres porcelánico pulido: 50 a 60°, que no es lo mismo)" },
+      "se_rompe_salto_C": { "valor": null, "verificar": true, "nota": "sin fuente" }
+    },
+    "acero": {
+      "sonido": "metal",
+      "moja_grados": { "valor": 49.5, "fuente": "SM", "verificar": true, "nota": "acero inoxidable; va de 5 a 50° o más según qué tan limpio esté" }
+    },
+    "hule": {
+      "sonido": "hule",
+      "moja_grados": { "valor": 113, "fuente": "CL", "verificar": true, "nota": "es silicón (PDMS), no hule látex: para el látex no hay fuente abierta" }
+    },
+    "papel": {
+      "sonido": "papel",
+      "retiene_um": { "valor": 11, "fuente": "WH", "nota": "Whatman grado 1, en líquido, 98 % de eficiencia" },
+      "gramaje_g_m2": { "valor": 88, "fuente": "WH" },
+      "grosor_um": { "valor": 180, "fuente": "WH" },
+      "absorbe_g_por_g": { "valor": null, "verificar": true, "nota": "sin fuente: el folleto no lo da" }
+    }
+  }
+}

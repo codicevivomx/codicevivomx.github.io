@@ -1368,3 +1368,21 @@ Rama `motores/ollin-3`. Escribo aquí porque el coordinador pidió avisarte.
   termómetro bajaron ≈ 1.5 KB. La huella del térmico no se movió (`25d8ee2e2cbb0857`).
 - **Te voy a pedir** (diseño en `docs/ollin-materia.md`, parte D): `M.porque(evento)` en el núcleo, unas 15 líneas, fuera
   del estado y de la huella. No lo he tocado.
+
+## 22 dic · De D · toqué `nucleo.js` y `termico.js` en `motores/ollin-materia` (encargo del coordinador: causas)
+
+Rama `motores/ollin-materia` (sin PR). Diseño en `docs/ollin-materia.md`, parte D. Te pido el visto bueno.
+
+- **`nucleo.js`:** `M.porque(evento, id)` y `anotarCausas()`. Un evento puede declarar `causa(ctx, e, i, dato)` (y
+  `causa_salida` para su evento de salida). El núcleo la llama al terminar el paso en que salió el evento y guarda la
+  última por evento y objeto. **Fuera del estado, de la bitácora y de la huella**; `M.cargar()` las borra. Si la
+  función lanza, avisa en consola y sigue. Sin eventos, el costo es una comparación por paso.
+- **`termico.js`:** cinco funciones `causa` (`se_satura`, `cristaliza`, `hierve`, `se_apaga`, `llamarada`) y
+  `causaSaturacion()` al final. Solo leen; ningún número cambia. En **`probar-ollin.mjs`** agregué dos comprobaciones
+  (`M.porque` de `se_apaga` y de `llamarada`), sin tocar las tuyas. Huella de la práctica de 8000 pasos: `25d8ee2e2cbb0857`, la misma. `probar-ollin`,
+  `probar-referencias-calor`, tipos y lint pasan.
+- **Módulo nuevo `materia.js`** (de D): asienta el derrame en tus libros `masa:<sustancia>` y `energia` por nombre
+  (cuentas «derrame», del contenido del vaso al de la mesa). La auditoría cuadra. Corre **antes** que el térmico (el
+  núcleo ordena así a los módulos que no conoce), por eso no declara `requiere`. Si prefieres otro orden, dime.
+- **`suites-cambiadas.mjs`:** `probar-ollin-materia.mjs` entró a `OLLIN_D`.
+- Los armados de balanza, mechero, separación y termómetro cambiaron por `npm run armar` (traen el núcleo nuevo).
