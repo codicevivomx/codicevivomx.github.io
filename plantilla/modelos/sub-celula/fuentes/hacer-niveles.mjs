@@ -14,10 +14,10 @@ const PIEZA = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "i
 const NIVELES = { deluxe: 1, alta: 0.67, ligera: 0.5 };
 const escena = JSON.parse(readFileSync(join(RENDERS, "escena.json"), "utf8"));
 const capas = Object.keys(escena.capas);
-// la laminilla que se mueve (paramecio): del recuadro rendido con ella y sin ella quedan solo los pixeles que cambian
+// la laminilla que se mueve (paramecio): el color sale del recuadro rendido con ella y el alfa de su máscara
 if (capas.includes("laminilla")) {
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", join(RENDERS, "laminilla-con.png"), "-i", join(RENDERS, "laminilla-sin.png"), "-filter_complex",
-    "[0]format=rgb24,split[c][c2];[1]format=rgb24[s];[c2][s]blend=all_mode=difference,format=gray,lut=y='if(gt(val\,9)\,255\,0)'[m];[c][m]alphamerge", join(RENDERS, "laminilla.png")]);
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", join(RENDERS, "laminilla-con.png"), "-i", join(RENDERS, "laminilla-mascara.png"), "-i", join(RENDERS, "laminilla-tapa.png"), "-filter_complex",
+    "[0]format=rgb24[c];[1]format=rgba,alphaextract[m];[2]format=rgba,alphaextract[t];[m][t]blend=all_expr='A*(255-B)/255'[a];[c][a]alphamerge", join(RENDERS, "laminilla.png")]);
 }
 const kb = {};
 for (const [nivel, f] of Object.entries(NIVELES)) {
