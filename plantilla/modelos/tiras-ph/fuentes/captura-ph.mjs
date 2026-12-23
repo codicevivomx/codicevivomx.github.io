@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
-import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import { crearRevisor, leerPNG } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -114,8 +114,20 @@ if (va("arranque")) {
   anota("el kit entiende todo el archivo de datos", (await T("L.faltan")).length === 0 && (await T("L.sinEntender")).length === 0, { faltan: await T("L.faltan"), sinEntender: await T("L.sinEntender") });
   anota("pH de los frascos", true, { v: await T("ph('vinagre')"), l: await T("ph('limon')"), a: await T("ph('agua')"), j: await T("ph('agua_jabonosa')"), b: await T("ph('bicarbonato')") });
   anota("medidas", true, await T("medidas()"));
+  await evalua("document.getElementById('bienvenida-saltar')?.click()"); await w(400);      // la bienvenida oscurece la mesa
   await foto("cel-inicio.png");
+  { const o = await T("orilla()"); anota("la orilla del nivel se marca en los cinco frascos y el vaso (si falla, cambió kit/liquido.js)", o.faltan === 0 && o.marcados === 6, o); }
   for (const v of ["frascos", "tira"]) { await vista(v); await foto(`cel-vista-${v}.png`); }
+  await vista("frascos");
+  { const a = await T('nivelEn("vinagre")'), r = await cdp("Page.captureScreenshot", { format: "png", clip: { x: 0, y: a.y - 80, width: VP.w, height: 160, scale: 1 } }); writeFileSync(join(SALIDA, "cel-nivel-frascos.png"), Buffer.from(r.result.data, "base64")); }
+  for (const id of ["agua", "vinagre", "limon", "agua_jabonosa", "bicarbonato"]) {   // en una columna de 20 px sobre el nivel, la raya es más oscura que lo de arriba y lo de abajo
+    const p = await T(`nivelEn("${id}")`), r = await cdp("Page.captureScreenshot", { format: "png", clip: { x: p.x - 1, y: p.y - 10, width: 2, height: 20, scale: 1 } });
+    const { w: an, h: al, n, d } = leerPNG(Buffer.from(r.result.data, "base64")), fila = [];
+    for (let y = 0; y < al; y++) { let s = 0; for (let x = 0; x < an; x++) { const i = (y * an + x) * n; s += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; } fila.push(s / an); }
+    const media = (a, b) => { const t = fila.slice(Math.round(al * a), Math.round(al * b)); return t.reduce((x, y) => x + y, 0) / t.length; };
+    const raya = Math.min(...fila.slice(Math.round(al * 0.3), Math.round(al * 0.7))), arriba = media(0, 0.25), abajo = media(0.75, 1);
+    anota(`el nivel se distingue en el frasco: ${id}`, Math.min(arriba, abajo) - raya >= 20, { x: Math.round(p.x), y: Math.round(p.y), raya: Math.round(raya), arriba: Math.round(arriba), abajo: Math.round(abajo) });
+  }
   await abrir(1280, 720, false);
   await foto("pc-inicio.png");
 }

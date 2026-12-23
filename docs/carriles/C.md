@@ -2506,8 +2506,8 @@ Ya está cambiado en la página y en los modelos; no tienes que hacer nada en el
 
 ### Pedidos (a A)
 1. **`kit/liquido.js`: que la orilla del agua sea una opción de `crearLiquido`**, con su color. Hoy `conOrilla`
-   (`separacion.js`) cambia dos líneas del texto del sombreador. Si ese texto cambia, la página ya no se cae: avisa en la consola y dibuja
-   el agua sin orilla. La suite de separación lo detecta (`__separacion.orilla()` debe dar 0 faltantes).
+   (`separacion/orilla.js`, la usan separación y pH) cambia dos líneas del texto del sombreador. Si ese texto cambia, la página ya no se cae: avisa en la consola y dibuja
+   el agua sin orilla. Las suites de separación y de pH lo detectan (`orilla()` debe dar 0 faltantes).
 2. **Aire que tiembla en deluxe.** Tlahcuilo dibuja la tinta en una pasada propia y el temblor es otra. Hoy está encendido en ligera y alta
    y apagado en deluxe. Hace falta que Tlahcuilo lo reciba como una pasada más; no hice una segunda pasada mía.
 3. **`kit/tinta.js`: lo traslúcido sale deslavado en deluxe.** La textura de la pasada es sRGB y mezcla en luz lineal, así que la flama azul
@@ -2516,6 +2516,8 @@ Ya está cambiado en la página y en los modelos; no tienes que hacer nada en el
 4. **`kit/tinta.js`: lo delgado y brillante.** La línea tapa un alambre al rojo. En la página lo saco de la profundidad mientras brilla.
 5. **`kit/ajustes.js`: `calidad` no acepta «deluxe».** Al elegirlo sale un aviso en la consola y no se recuerda al recargar. También le pasa al
    microscopio.
+6. **`kit/tinta.js`: puntitos sueltos sobre la mesa en deluxe.** Se ven tenues en las capturas del mechero, hechas sin tarjeta de video;
+   falta ver si también salen en un celular.
 
 ### Para saber
 - **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y

@@ -27,6 +27,7 @@ import { crearGuiame } from "../kit/guiame.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { crearLiquido, crearChorro, crearGota, solidoVisible, sedimentoAlFrente } from "../kit/liquido.js";
+import { conOrilla, orillaDe } from "./orilla.js";
 import { indiceSustancias, crearContenido } from "../kit/mezcla.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
@@ -230,20 +231,6 @@ function ajustar() {
 // ---------------------------------------------------------------- la mesa: modelos y piezas hechas aquí
 const partes = {}, tocables = [], realces = {}, BASE = {}, raices = {};
 let FICHAS = [], fichaActual = null, MQ = null;
-// el agua casi no tiene color y la raya de nivel del kit es blanca: aquí la orilla se marca en gris azulado, al frente y atrás
-// shortcut: se inserta en el texto del shader del kit; quitar cuando crearLiquido traiga la orilla como opción (pedido a A en docs/carriles/C.md)
-const FRENTE_GRIS = "  float gris = dot(";
-let sinOrilla = 0;   // materiales del kit donde no se pudo marcar (la suite pide 0)
-function conOrilla(L) {
-  L.malla.traverse((o) => {
-    const m = o.material; if (m?.userData?.tipo !== "liquido") return;
-    if (!m.fragmentShader.includes(FRENTE_GRIS)) { if (!sinOrilla++) console.warn("kit/liquido.js cambió: el agua se dibuja sin la orilla marcada"); return; }
-    m.fragmentShader = m.fragmentShader.replace(FRENTE_GRIS, `  float ancho = max(0.0008, 2.0 * fwidth(vW.y)), orilla = 1.0 - smoothstep(ancho * 0.7, ancho, uNivel - vW.y);   // nunca menos de 2 px
-  c = mix(c, vec3(0.06, 0.14, 0.19), orilla * 0.9); a = max(a, orilla * 0.9);
-${FRENTE_GRIS}`);
-  });
-  return L;
-}
 let LA = null, LP = null, LB = null, LC = null, LPR = null, chorro = null, chorro2 = null, gota = null, mesaMalla = null;
 const pz = {};                                       // piezas de la página (frascos, papel, piseta…)
 function controlDeNombre(n) {
@@ -1963,7 +1950,7 @@ window.__separacion = {
   rayos: (x, y) => { rayo({ clientX: x, clientY: y }); return rc.intersectObjects(tocables, false).slice(0, 6).map((h) => [h.object.name || h.object.userData.nombre, nombreDe(h.object), tipoDe(h.object), +h.distance.toFixed(3), visibleArriba(h.object)]); },
   listo: () => !!GUIAME && !!MQ, cambio, sonido: sonidoActivo, mq: () => MQ,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, cortadas: () => CAM.cortadas({ evitar: EVITAR }), calidad: () => CAL.nivel,
-  orilla: () => ({ faltan: sinOrilla, marcados: [LPR, LA, LB, LP, LC].filter((q) => { let n = 0; q?.malla.traverse((o) => { if (o.material?.fragmentShader?.includes("orilla")) n++; }); return n; }).length }),
+  orilla: () => orillaDe([LPR, LA, LB, LP, LC]),
   info: () => renderer.info.render, cuadros: () => CUADROS,
 };
 if (CAPTURA && CAPTURA !== "frio") iniciar();
