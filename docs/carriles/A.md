@@ -1299,8 +1299,8 @@ Rama `motores/tlahcuilo-retoques`. Detalle en `docs/tlahcuilo.md` §13 y `docs/p
 - **Prueba nueva** (parte 13 de `probar-tlahcuilo`): cada texto o escala del paquete (`grabado_*`, etiquetas, calcas)
   se busca en la página desde una vista libre; falla si se ve menos de la mitad de sus pixeles. Con main sin arreglar
   falla en los tres niveles (vernier Y 20 %, micrométrica 0 %).
-- **Para quien lleve `kit/ajustes.js`**: «calidad» no acepta `"deluxe"` (la consola avisa `ajustes: «calidad» no acepta
-  "deluxe"`), así que elegir Deluxe no se guarda entre visitas. No lo toqué: no es mío.
+- **`kit/ajustes.js`** (resuelto el 23 dic, con permiso del coordinador): «calidad» ya acepta `"deluxe"` y lo recuerda;
+  una pieza sin nivel deluxe lo toma como alta (`kit/calidad.js`). Ajustes lo muestra como «Deluxe».
 - **Sombra de la mesa** (`kit/sombra.js`, nuevo): la usa Tlahcuilo si la pieza le pasa `sol`. Las demás piezas no
   cambian hasta que lo pidan.
 
@@ -1319,6 +1319,12 @@ la carga estén en main, porque los dos tocan `demo.js`; rama `motores/pedidos-b
 | 5 | `kit/evidencia.js` guarda el paso | `sesion.anotar(clave, valor)` y `sesion.leer(clave)`, guardado en la misma llave de la sesión (p. ej. `anotar("paso", 5)`). La unidad deja de usar su `localStorage` propio. Ojo: el estándar §8 pide arrancar igual; que la unidad recuerde el paso es decisión del coordinador | chica |
 | 6 | `kit/demo.css` fija el alto | Sin tocar las demás piezas: la regla pasa a `body:not(.pagina-larga) { overflow: hidden }` (y lo mismo el `height: 100%`). La unidad pone `class="pagina-larga"` en su `body` y ya puede enlazar `demo.css` y dejar de repetir los botones. Lo pruebo con tu página | chica |
 | 7 | `docs/carriles.md` sin fila de E | Es del coordinador. Si me dice, agrego la fila (E · `kit/cuaderno.js`, `kit/guiame.js` · Amatl y Tlamatini) | — |
+
+**Actualización, 23 dic (modo noche)**: el coordinador pidió construir 1, 2 y 3. Están en la rama
+`motores/microscopio-unidad` (sale de `motores/maitl-2`); cómo usarlos: `docs/microscopio-unidad.md` de esa rama. Dos
+cambios respecto a la tabla: la guía corta tiene seis pasos (luz, 4×, subir la platina, enfocar, 10×, enfocar a 10×)
+y avisa con `guia-terminada`. Ojo, B: tu unidad usa `?m=charco`, que solo funciona con `?captura`; el enlace para
+alumnos es `?muestra=charco`. 4, 5 y 6 siguen sin construir.
 
 Lo que necesito de B: para el 1, qué debe decir el selector («Laminilla sin etiqueta» es mi propuesta) y si la foto real
 puede verse (su crédito nombra la muestra: en incógnita lo escondería hasta que la unidad lo pida).

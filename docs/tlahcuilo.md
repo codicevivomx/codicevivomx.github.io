@@ -448,7 +448,7 @@ El paso 2 no cambia la página: corrige la medida (GitHub Pages ya comprime). El
 Los estimados no están medidos. Orden sugerido: 1 y 2 juntos, medir, y solo si no alcanza la meta, 3. El 4 se decide
 aparte. La meta dice «3G» y la medida es de 4G lenta: conviene fijar con qué red se mide.
 
-## 13. Retoques (22 dic 2026)
+## 13. Retoques (22 y 23 dic 2026)
 
 Rama `motores/tlahcuilo-retoques` (sale de main `78e33e6`). Lo que pidió el coordinador al ver los 26 cuadros, más
 tres puntos de la prueba de Gato en su cel. Pruebas y pendientes: `docs/pr-tlahcuilo-retoques.md`.
@@ -466,9 +466,14 @@ tres puntos de la prueba de Gato en su cel. Pruebas y pendientes: `docs/pr-tlahc
 **Lo que vio Gato en su cel**
 
 - *Tinta de deluxe*: `kit/tinta.js` acepta grosor de silueta, fuerza de las aristas interiores (y a qué distancia se
-  apagan), pulso (y a qué distancia se apaga) y «sin tinta en el moleteado». **Los valores de fábrica no cambiaron**:
-  la hoja `docs/fidelidad/tinta-variantes/` trae alta, deluxe de hoy y tres variantes (A 0.6 mm, B 0.45 mm, C 0.45 mm
-  sin pulso y aristas a un tercio) a 390 px, de lejos y de cerca, para que Gato elija. `T.tintaAjustes({...})` las pone.
+  apagan), pulso (y a qué distancia se apaga) y «sin tinta en el moleteado». La hoja `docs/fidelidad/tinta-variantes/`
+  trae alta, la deluxe de antes y tres variantes (A 0.6 mm, B 0.45 mm, C 0.45 mm sin pulso y aristas a un tercio) a
+  390 px, de lejos y de cerca. **La página usa la C** (recomendación del coordinador; Gato confirma). Es un solo valor:
+  `TINTA_DELUXE = "c"` en `kit/tinta.js` (`"antes"`, `"a"`, `"b"` o `"c"`; la tabla `TINTAS` está arriba de esa línea).
+  Después de cambiarlo: `npm run armar`. `T.tintaAjustes({...})` sigue sirviendo para probar al vuelo.
+- *Deluxe se recuerda* (23 dic, con permiso del coordinador): `kit/ajustes.js` acepta `"deluxe"` en «calidad» y la
+  pantalla de Ajustes lo nombra «Deluxe». Una pieza que no tiene nivel deluxe lo toma como alta (`kit/calidad.js`).
+  Prueba: `probar-ajustes` (node) y parte 5 de `probar-cambio-nivel` (elegir Deluxe, cerrar, abrir: sigue en Deluxe).
 - *Cambio lento de calidad*: un nivel listo solo entraba cuando la página dibujaba un cuadro, y con la escena quieta
   nadie lo pedía; además, la página podía creer que había un dedo abajo (un `pointerup` perdido) y no cambiar «a medio
   gesto». Ahora Tlahcuilo pide el cuadro al quedar listo un nivel (`pedirCuadro`), lo elegido en el selector entra
@@ -484,15 +489,22 @@ tres puntos de la prueba de Gato en su cel. Pruebas y pendientes: `docs/pr-tlahc
   (mancha del sol, orilla rasante y las dos franjas de «ventana» sobre las caras que miran arriba). Con eso la laminilla
   y el cubreobjetos son casi transparentes, la cebolla sale ámbar, la funda deja ver el microscopio con su color y no
   se ve la pared del hueco de la platina. En ligera y alta el vidrio guardado, el frasco y el gotero llevan contorno.
+- *Aceite pálido en ligera y alta* (23 dic, causa encontrada y arreglada): la segunda pasada del vidrio suma una capa
+  de tono (`capa = opacidad² · 0.6`) como si fuera luz. En ligera y alta el lienzo guarda el color ya codificado
+  (gamma), así que esa suma pesa mucho más que en deluxe (0.18 lineal es 0.46 codificado), y sobre el aceite caen dos:
+  la del tubo del gotero y la del propio aceite. Medido en el cuadro 13 (rgb en el aceite): alta 191,194,150; sin la
+  capa del aceite 180,177,137; sin la del tubo 150,150,75; sin las dos 132,122,52; Blender 166,151,63. Arreglo
+  (`uVeloLienzo` en `kit/npr.js`): la capa de tono se pesa sobre el color codificado y se toma el máximo con el reflejo,
+  en los tres niveles. Queda en 142,136,64 (ligera y alta) y 132,122,52 (deluxe). La hoja mide capa por capa con
+  `MEDIR=<material>`, `SIN_VELO`, `SIN_VIDRIO` y `VELO=0|1`.
 - *Negro de la platina*: la luz de contra se apaga en los colores oscuros (ya no tira a café verdoso).
 - *Sombra de la mesa* (`kit/sombra.js`): la silueta del instrumento vista desde el sol, en una textura de 256 px,
   desenfocada una vez y pegada en un plano a la altura de la mesa. Se vuelve a dibujar solo si algo se movió y no más
-  de 15 veces por segundo en ligera (30 en alta). Va en los tres niveles. **Su costo en el cel no está medido**: las
-  medidas de rendimiento van en modo noche (`T.sombras` cuenta los redibujos).
+  de 15 veces por segundo en ligera (30 en alta). Va en los tres niveles. Costo: `medir-sombra.mjs` (resultados en
+  `docs/pr-tlahcuilo-retoques.md`; en el cel real no está medido).
 
 **Queda** (no es de estos retoques): en ligera, la caja de laminillas y el papel seda casi no llevan contorno y la funda
-doblada lo lleva a medias; el paquete ligera no trae tres textos chicos (ver `carriles/A.md`, 22 dic); elegir Deluxe
-no se guarda entre visitas (`kit/ajustes.js`).
+doblada lo lleva a medias; el paquete ligera no trae tres textos chicos (ver `carriles/A.md`, 22 dic).
 
 ## Para A · valores de material del microscopio deluxe (C, 19 dic)
 
