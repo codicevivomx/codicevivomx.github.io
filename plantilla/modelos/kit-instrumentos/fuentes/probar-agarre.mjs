@@ -100,17 +100,17 @@ try {
   const pista = async () => JSON.stringify(await A.evalua(`(() => { const m = ${M}, C = m.camaraKit(), s = m.nuez(), en = (x, y) => ({ bajo: m.bajo(x, y)?.control ?? null, libre: C.libreEn(x, y), el: document.elementFromPoint(x, y)?.tagName }); return { en_la_nuez: en(s.x, s.y), aviso: document.getElementById("aviso-texto")?.textContent || "", en_el_punto: ${p ? `en(${p.x}, ${p.y})` : null}, agarres: C.agarres, pellizcos: C.pellizcos, selecciones: C.selecciones, cerillo: m.E.cerillo, encendido: m.E.encendido, conocer: m.E.conocer, gesto: m.gesto() && m.gesto().control, vista: m.vista() }; })()`).catch((e) => String(e)));
   const pista0 = await pista();
   if (p) {
-    // 40 px y no 80: en GitHub (corrida #247) 80 px lo bajaban hasta el tope (0 mm) y ahí el doble toque en la nuez no seleccionó.
-    // Pendiente de D, con Chrome en la PC: ver si con el alambre hasta abajo el doble toque en la nuez falla también para el alumno.
-    const c0 = await cam(A), c1 = await arrastre(A, p.x, p.y, 0, 40);
+    const c0 = await cam(A), c1 = await arrastre(A, p.x, p.y, 0, 80);
     ok(c0 === c1, "la cámara no se mueve mientras se baja el alambre");
   }
   let mm1 = await E(A, "sonda_mm");
   ok(mm1 < mm0 - 10, `arrastrar desde 15 px baja el alambre (${mm0} → ${mm1} mm)${mm1 < mm0 - 10 ? "" : ` · antes ${pista0} · después ${await pista()}`}`);
   await A.foto("agarre-2-alambre.png");
+  // El kit pide el segundo toque a menos de 380 ms del primero (camara.js). Con esperas de 50 y 120 ms, en la máquina lenta de GitHub
+  // (≈ 35 ms por orden) los dos toques no cabían y no contaba como doble: por eso van 20 y 40 ms. El producto no cambia.
   // 4. doble toque sobre el alambre: queda seleccionado y el siguiente arrastre lo mueve desde cualquier lado
   const s = await A.evalua(`${M}.nuez()`), C = `${M}.camaraKit()`;
-  for (let k = 0; k < 2; k++) { await A.puntero("abajo", s.x, s.y); await A.w(50); await A.puntero("arriba", s.x, s.y); await A.w(120); }
+  for (let k = 0; k < 2; k++) { await A.puntero("abajo", s.x, s.y); await A.w(20); await A.puntero("arriba", s.x, s.y); await A.w(40); }
   await A.w(300);
   ok(!!(await A.evalua(`${C}.seleccion?.()`)), `doble toque en la nuez selecciona el alambre (${await A.evalua(`${C}.seleccion?.()`)})`);
   await A.foto("agarre-3-seleccion.png");
@@ -128,10 +128,10 @@ try {
     ok((await E(A, "sonda_mm")) === mm0 && (await cam(A)) !== c2, "suelto, el mismo arrastre vuelve a girar la vista");
     // otro doble toque también suelta
     const s2 = await A.evalua(`${M}.nuez()`);
-    for (let k = 0; k < 2; k++) { await A.puntero("abajo", s2.x, s2.y); await A.w(50); await A.puntero("arriba", s2.x, s2.y); await A.w(120); }
+    for (let k = 0; k < 2; k++) { await A.puntero("abajo", s2.x, s2.y); await A.w(20); await A.puntero("arriba", s2.x, s2.y); await A.w(40); }
     await A.w(300);
     const selec = !!(await A.evalua(`${C}.seleccion()`));
-    for (let k = 0; k < 2; k++) { await A.puntero("abajo", s2.x, s2.y); await A.w(50); await A.puntero("arriba", s2.x, s2.y); await A.w(120); }
+    for (let k = 0; k < 2; k++) { await A.puntero("abajo", s2.x, s2.y); await A.w(20); await A.puntero("arriba", s2.x, s2.y); await A.w(40); }
     await A.w(300);
     ok(selec && (await A.evalua(`${C}.seleccion()`)) === null, "otro doble toque suelta la selección");
   }
