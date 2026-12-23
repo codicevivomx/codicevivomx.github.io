@@ -99,14 +99,14 @@ try {
   ok(a.sin.length === 0 && a.svg === 0 && a.vivos === 2 && a.h1 === 1, `cada control con su etiqueta (${a.sin.join(", ") || "todos"}), el dibujo con su descripción y dos avisos en vivo (mensaje y causa)`);
   ok(await ev(`[...document.querySelectorAll(".de-prueba")].filter((p) => p.getClientRects().length && /de prueba/.test(p.textContent)).length`) >= 1, "los valores de prueba están marcados a la vista");
   ok(/100\.2 mL/.test(await texto("l-agua")) && /Todavía no pasa nada/.test(await texto("c-evento")), `empieza con 100 g de agua (${await texto("l-agua")}) y sin causa`);
-  // llenar de más: 100 + 3 × 25 = 175 g; caben 169.6 mL
-  for (let k = 0; k < 3; k++) await tocar("verter");
+  // llenar de más: 100 + 8 × 25 = 300 g; al vaso de la página (64 × 90 mm) le caben 289.5 mL
+  for (let k = 0; k < 8; k++) await tocar("verter");
   ok(await hasta(`__ollin.causa()?.causa === "mas_de_lo_que_cabe"`) && /mas_de_lo_que_cabe/.test(await texto("c-evento")) && /cabe_mL/.test(await texto("c-datos")) && /liquido_mL > cabe_mL/.test(await texto("c-regla")), `verter de más: el panel dice «${await texto("c-evento")}» con sus datos y su regla`);
   ok(await hasta(`!${vaso}.derramando`) && Math.abs(await ev(`(() => { const M = __ollin.mundo(); let vapor = 0; for (const id of ["vaso:contenido", "mesa:contenido"]) for (const r of M.balance(id)) if (r.libro.startsWith("masa") && r.a === "ambiente") vapor += r.cantidad * 1e3; return M.masa_g("vaso") - 100 + M.masa_g("mesa") - 5000 + vapor - __ollin.puesto(); })()`)) < 1e-6, `la masa cuadra después de derramar: ${await texto("m-detalle")}`);
   await A.foto("ollin-materia.png");
   // un golpe con el vaso casi lleno: derrame por oleaje
-  await tocar("reiniciar"); await tocar("verter"); await tocar("verter"); await tocar("sacudir");
-  ok(await hasta(`__ollin.causa()?.evento === "derrame" && __ollin.causa().causa === "oleaje"`), `sacudir el vaso con 150 g: «${await texto("c-evento")}»`);
+  await tocar("reiniciar"); for (let k = 0; k < 7; k++) await tocar("verter"); await tocar("sacudir");
+  ok(await hasta(`__ollin.mundo().porque("derrame", "vaso")?.causa === "oleaje" && __ollin.mundo().masa_g("mesa") > 5000.5`), `sacudir el vaso con 275 g derrama por oleaje (en la mesa: ${await texto("l-mesa")}; el panel muestra el último evento: «${await texto("c-evento")}»)`);
   ok(await hasta(`${vaso}.en_calma`, 20000), "el oleaje se calma solo");
   // revolver con arena: se enturbia y, al dejar de revolver, se aclara
   await tocar("reiniciar"); await tocar("echar-arena"); await pon("revolver", 2);
