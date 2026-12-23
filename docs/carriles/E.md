@@ -7,7 +7,7 @@ Solo el carril E edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Archivos que posee (temporal, por este encargo):** `kit/cuaderno.js`, `kit/cuaderno.css`, `kit/guiame.js`,
   `interactivos/amatl/`, `kit-instrumentos/fuentes/probar-amatl.mjs`.
 - **Encargo:** Amatl y Tlamatini (21 dic 2026), y revisión de Ollin 2 (rama de D). Sin conectar piezas.
-- **Estado (23 dic):** terminado y probado sobre `main` en `d41f0b3`; armados rehechos. Falta que Gato lo pruebe en su cel y abra el PR.
+- **Estado (23 dic):** terminado, con `main` en `480c941a` y armados rehechos. Falta que Gato lo pruebe en su cel y abra el PR.
 
 ## Lo que se hizo
 
@@ -45,10 +45,15 @@ Solo el carril E edita este archivo. Índice y reglas: [../carriles.md](../carri
 | Mechero a 1552: Guíame del tubo se atora en «t_inclinar» | 2 de 3 | 1 de 2 | Previa: sale igual en `main`. De C |
 | Vacunas: la primera corrida sale con 80 % vacunados | 2 de 3 | 1 de 3 | Previa: sale igual en `main`. La mesa se desplaza unos 65 px justo al tocar «Casi todos» y el dedo cae en la barra de vacunados. A un alumno le puede pasar. De C |
 | pH: «agarrar la tira por la zona» | 1 de 4 | 0 de 3 | Causa sin encontrar; no se vio en `main` |
-| Separación a 360: la cámara se mueve 6 cm en «secar» | 1 de 2 | 0 de 2 | Causa sin encontrar; no se vio en `main` |
+| Separación a 360: la cámara se mueve 6 cm en «secar» | 1 de 2 | 0 de 2 | Previa: en GitHub sale 4 de 4 en `main`. De D |
 
 - `captura-mechero` reescribe 8 imágenes de `docs/pulido/` cada vez que corre: se regresaron, no van en ningún commit.
 - `revisar:manifiesto` da 9 fallas del microscopio que ya estaban en `main`: son de A y no se tocaron.
+- **Contra `fallas-conocidas.json`** (rama `motores/pruebas-en-github`, `1f9a050c`): ya están ahí navegación, agarre, la tarjeta y la
+  manguera de la prensa, el tubo del mechero y la cámara de separación. **Faltan** las de vacunas (primera corrida con 80 %
+  y paso 8 «vacunar»; de C, vista en `main`) y la de pH («agarrar la tira por la zona»; no vista en `main`).
+- **Sobre `480c941a`, solo lo afectado, sin fallas (23 dic):** Amatl 137, paramecio 45 y célula 16 (a 390 px), separación 15 (arranque
+  y Guíame a 412 px), Guíame del microscopio 27 y estereoscopio 73. No se repitió lo demás: de `main` solo les cambió el dibujo.
 
 ## Respuesta a la revisión de D
 
@@ -89,13 +94,16 @@ suite ya usa el puerto 8005 si no se le dice otro.
 11. **«Deshacer» se arregló en el cuaderno, no en la prueba.** Tras un trazo rápido Chrome se come el toque siguiente
     por 0.6 a 1 s, porque toma el trazo por un deslizamiento. La hoja ahora lo evita y la prueba toca de inmediato.
 12. **El botón del misterio dice «Por mi cuenta».** «Explorar por mi cuenta» se partía en dos renglones a 360, 390 y en 16:9.
-13. **No se trajo `main` otra vez** después de `d41f0b3`, aunque avanzó a `480c941a`: habría dejado viejas las pruebas ya
-    corridas. Se trae al fusionar.
+13. **Se trajo `main` otra vez (`480c941a`, 23 dic)** por orden del coordinador. Chocaron solo los armados: se rehicieron con
+    `npm run armar`.
 14. **El mechero no se repitió completo sobre el merge:** ya había pasado completo (348) con el cambio de `guiame.js`, y el
     merge solo le agrega datos. Se corre solo Guíame.
+15. **El paramecio llegó con ese `main` y también guarda en `cv-cuaderno`.** Al copiar su página se perdían los latidos contados
+    y las vacuolas de alimento: corregido en `cuaderno.js`, con su caso en la suite.
 
 ## Pedidos
 
+- **A quien lleva `fallas-conocidas.json`:** agregar la de vacunas. No se tocó: es de otra rama.
 - **A A:** revisar los cambios a `guiame.js`; sumar Amatl y Tlamatini a «Estado» de `metodo-piezas.md`.
 - **A B:** conectar la célula a `C.guardar` (diseño §4).
 - **A C:** en vacunas, que la mesa no se desplace mientras el dedo toca (tabla de «Pruebas»).

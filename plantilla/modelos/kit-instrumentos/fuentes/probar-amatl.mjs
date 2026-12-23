@@ -145,7 +145,7 @@ try {
     const b = document.querySelector(".cv-amatl-pagina button"); b.click(); b.click(); await new Promise((r) => setTimeout(r, 300)); Storage.prototype.setItem = p; const t = document.querySelector(".cv-amatl-aviso").textContent; document.querySelector(".cv-amatl").close(); return /No se pudo hacer/.test(t); })()`)
     && (await paginas()).length === 12, "si no se puede borrar una página vieja lo dice, y la página sigue completa");
   for (const x of ["{roto", "{}", "7", "null"]) { await js(`localStorage.setItem("cv-cuaderno", ${JSON.stringify(x)})`); ok((await paginas()).length === 12 && await js(`localStorage.getItem("cv-cuaderno")`) === x, `cv-cuaderno dañado (${x}) no truena ni se toca`); }
-  await limpio(); await js(`localStorage.setItem("cv-cuaderno", ${JSON.stringify(JSON.stringify([{ pieza: "sub-paramecio", titulo: "Paramecio", fecha: 1766300000200, dibujo: PX, partes: ["macronúcleo"], latidos: { charco: 6, diluida: null, sal: 3 }, comidas: 0, seguido: true, gotas: 2 }]))})`); await abrir("?captura=1");
+  await limpio(); await abrir("?captura=1"); await js(`localStorage.setItem("cv-cuaderno", ${JSON.stringify(JSON.stringify([{ pieza: "sub-paramecio", titulo: "Paramecio", fecha: 1766300000200, dibujo: PX, partes: ["macronúcleo"], latidos: { charco: 6, diluida: null, sal: 3 }, comidas: 0, seguido: true, gotas: 2 }]))})`); await abrir("?captura=1");
   ps = await paginas();
   { const dt = ps[0]?.datos || [], lat = dt.filter(([k]) => k.startsWith("Latidos"));
     ok(ps.length === 1 && lat.length === 2 && lat[0][1] === "6" && lat[1][0].includes("con sal") && lat[1][1] === "3" && dt.some(([k, v]) => k.startsWith("Vacuolas") && v === "0"), "la página del paramecio conserva sus latidos contados y sus vacuolas", dt); }
