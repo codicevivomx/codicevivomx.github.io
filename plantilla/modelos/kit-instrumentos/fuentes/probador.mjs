@@ -7,6 +7,7 @@ import { abrirChrome } from "./chrome-temporal.mjs";
 // comprimir: el texto (html, js, css, json, svg) sale con gzip si el navegador lo acepta, como en GitHub Pages. Solo lo
 // pide quien mide la carga; las suites siguen como siempre.
 export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, comprimir = false }) {
+  puerto += +(process.env.TURNO_DESFASE || 0);                 // turno.mjs: el segundo turno no comparte puerto con el primero
   const TEXTO = /\.(html|js|mjs|css|json|svg)$/, gz = new Map();
   mkdirSync(salida, { recursive: true });
   const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4" };
@@ -23,10 +24,11 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, compr
     "--hide-scrollbars", ...(gpu ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "--autoplay-policy=no-user-gesture-required", "about:blank"]);
   const w = (ms) => new Promise((r) => setTimeout(r, ms));
   let ws;
-  for (let i = 0; i < 40 && !ws; i++) {
+  for (let i = 0; i < 240 && !ws; i++) {            // hasta 60 s: en la máquina de GitHub Chrome a veces tarda más de 10 s en abrir (corrida #235)
     try { const l = await (await fetch(`http://127.0.0.1:${puerto + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
     await w(250);
   }
+  if (!ws) { ch.kill(); srv.close(); throw new Error("Chrome no abrió su puerto de control en 60 s"); }
   if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));
   let id = 0; const pend = new Map(); const consola = [];
   ws.addEventListener("message", (e) => {
