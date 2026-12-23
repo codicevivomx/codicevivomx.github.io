@@ -1007,7 +1007,11 @@ const GUIAME = crearGuiame({
   alCambiarPaso: (k) => { if (TARJETA.paso !== k) { TARJETA.paso = k; TARJETA.choques = 0; ponerTarjeta("arriba", false); } },   // paso nuevo: la tarjeta vuelve arriba
 });
 const GUIA = GUIAME.G;
-if (GUIA_CORTA) $("pasos-barra").setAttribute("aria-label", `Ver los ${PASOS.length} pasos`);
+if (GUIA_CORTA) {                                          // guía corta: la barra y la lista de pasos del HTML son las de la guía completa
+  $("pasos-barra").setAttribute("aria-label", `Ver los ${PASOS.length} pasos`);
+  const CORTOS = { "Prende la luz": "Luz", "Objetivo 4×": "4×", "Sube la platina": "Platina", "Objetivo 10×": "10×" };
+  $("pasos-lista").replaceChildren(...PASOS.map((p) => { const li = document.createElement("li"); li.textContent = p.corto || CORTOS[p.titulo] || p.titulo; return li; }));
+}
 const evaluarPasos = (s) => GUIAME.evaluar(s);
 function guiaDelPaso(s) {           // la guía coral sigue al paso actual
   const p = PASOS[GUIA.paso];
