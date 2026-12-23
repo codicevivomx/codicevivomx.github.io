@@ -21,12 +21,12 @@ Medidas en mm. «Dato»: leído en F1 o F2. «Verificar»: tomado de otra marca 
 | Oculares | WF 10×/20 con prisionero y goma protectora; dioptría en uno | igual; la dioptría, en el izquierdo | dato |
 | Dioptría | ± 5 (F3) | escala de cinco rayas | **verificar** |
 | Objetivos | 2× y 4× seleccionables, con anillo antiderrapante y tapa | torreta cónica negra con dos pares de lentes | dato |
-| Giro de la torreta | la ficha no lo dice | 180°, el de la página. Los pares están a 90°: la etiqueta cambia, pero abajo queda el mismo par | **verificar** |
+| Giro de la torreta | la ficha no lo dice | 90°, igual en la página y en los tres niveles: los pares están a 90° y la etiqueta coincide con el par que queda sobre la muestra | **verificar** |
 | Platina | dos placas de Ø 60: cristal opaco, y blanca por un lado y negra por el otro; par de pinzas | dos placas de Ø 60 × 2.6 | dato; grosor estimado |
 | Enfoque | macrométrico antiderrapante | dos perillas de Ø 36 con cremallera | dato; Ø estimado |
 | Altura por vuelta | la ficha no lo dice | 18 | **verificar** |
 | Distancia de trabajo | la ficha no lo dice; 55 en F3 | 55.4 | **verificar** |
-| Luz | LED de arriba y de abajo, con interruptores separados | igual; la de abajo, en un pozo bajo la platina | dato |
+| Luz | LED de arriba y de abajo, con interruptores separados | igual; la de abajo, en un pozo bajo la platina. Blanco neutro: la ficha dice LED, no el tono | dato; color **verificar** |
 | Corriente | 3 pilas AA y adaptador | tapa de pilas y entrada del adaptador, atrás | dato; lugar estimado |
 | Columna | la ficha no da medidas | Ø 22, 264 de alto | estimado |
 
@@ -59,7 +59,7 @@ Los 20 nodos de `estereoscopio.glb` (el de la página), con el mismo padre, pivo
 | `tornillo_cabezal` ★ | `cabezal` | gira; aprieta la cabeza en el anillo |
 | `luz_arriba` | `cabezal` | no; prende |
 | `cabeza` | `cabezal` | no |
-| `selector` | `cabeza` | gira de 2× a 4× (`cv_giro_4x`) |
+| `selector` | `cabeza` | gira +90° de 2× a 4× (`cv_giro_4x`) |
 | `tubo_izq`, `tubo_der` | `cabeza` | giran 8.5° (`cv_giro_max`) |
 | `prisionero_izq`, `prisionero_der` ★ | su tubo | giran; detienen el ocular |
 | `ocular_izq`, `ocular_der` | su tubo | se sacan |

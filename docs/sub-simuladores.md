@@ -74,10 +74,19 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 > - **Medido** (PC de Gato, GPU por software, cel emulado a DPR 3): prueba completa con toques reales a 360 / 390 /
 >   412, 25 comprobaciones por ancho, todas pasan; peor caso (ligera, CPU ×6): 57 / 52 / 59 cuadros por segundo; carga con
 >   4G lenta y sin caché: 4.0 / 4.2 / 4.5 s y 228 / 278 / 333 KB en total (ligera / alta / deluxe).
+> - **Medido otra vez el 22 dic, tras la segunda vuelta y con la PC quieta** (3 corridas por ancho, mediana): célula
+>   105 comprobaciones, todas pasan; 120 / 85 / 75 cuadros por segundo; carga 3.5 / 3.6 / 3.7 s y 230 / 273 / 327 KB en
+>   15 capas. Paramecio: 133 comprobaciones, todas pasan; 177 / 168 / 160 cuadros por segundo (la peor corrida, 138);
+>   carga 3.8 / 4.0 / 4.1 s y 275 / 329 / 378 KB en 20 capas. Estas son las que valen.
 > - **Hoja para el coordinador:** `docs/fidelidad/celula-final/hoja-cuadros-clave.webp` (cuadros clave a tamaño
 >   completo, cel de 412 y proyector 16:9); cada paso a los tres anchos en `docs/fidelidad/celula-final/pasos/`.
 > - **No probado en un celular de verdad.** Distancia de trabajo del 40× (0.6 mm) y tiempos de la plasmólisis:
 >   **verificar**.
+> - **Detalles de la revisión del coordinador (21 dic):** la pipeta del gotero es un tubo de vidrio casi
+>   transparente, con canto y punta pulida; el bulbo es redondo (17 mm) y se aplasta al apretar; las células sin
+>   color siguen, pero ninguna queda pegada a la del centro (cambian de lugar con una de color más lejos). Alta,
+>   ligera y deluxe a tamaño completo: `docs/fidelidad/celula-final/hoja-alta-ligera-deluxe.webp`. Capas ahora:
+>   128 / 180 / 239 KB en 16 (cada frasco trae su líquido en el gotero).
 > Falta: Guíame, sonidos (Caquiztli), la entrada desde el microscopio (pedido a C) y `kit/cuaderno.js` (pedido a A).
 
 **Pregunta:** ¿por qué la célula de la cebolla no se arruga aunque pierda agua?
@@ -120,12 +129,12 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 
   | Dato | Valor | Fuente |
   |---|---|---|
-  | La pared es rígida, protege, sostiene y da forma; es de celulosa | — | [B] §4.3: «a rigid covering that protects the cell, provides structural support, and gives shape to the cell»; «the major organic molecule in the plant … cell wall is cellulose» |
-  | Pared, cloroplastos y vacuola central son de la célula vegetal | — | [B] §4.3: «Plant cells have a cell wall, chloroplasts and other specialized plastids, and a large central vacuole» |
-  | La vacuola central regula el agua y empuja la pared | — | [B] §4.3: «plays a key role in regulating the cell's concentration of water»; fig. 4.8b: «maintains pressure against the cell wall» |
-  | Ósmosis: el agua cruza la membrana hacia donde hay más solutos | — | [B] §5.2: «water will move from the membrane's side with lower osmolarity (and more water) to the side with higher osmolarity» |
-  | En agua salada la membrana se despega y la pared no se encoge | — | [B] §5.2: «the cell does not shrink because the cell wall is not flexible»; «the cell membrane detaches from the wall… We call this plasmolysis» |
-  | En agua sola, presión de turgencia; la pared evita que reviente | — | [B] §5.2: «This water inflow produces turgor pressure»; «The plasma membrane can only expand to the cell wall's limit» |
+  | La célula vegetal tiene por fuera una pared dura, hecha sobre todo de celulosa, que la cubre y le da su forma | — | [B] §4.3 (dato; redacción propia) |
+  | Lo que distingue a la célula vegetal: pared, cloroplastos (y otros plástidos) y una vacuola central grande | — | [B] §4.3 (dato; redacción propia) |
+  | La vacuola central guarda el agua de la célula y, llena, aprieta el contenido contra la pared | — | [B] §4.3 y su fig. 4.8 (dato; redacción propia) |
+  | Ósmosis: el agua pasa por la membrana del lado con menos solutos al lado con más | — | [B] §5.2 (dato; redacción propia) |
+  | En agua salada sale agua: la membrana se separa de la pared (plasmólisis) y la pared, que no cede, conserva la forma | — | [B] §5.2 (dato; redacción propia) |
+  | En agua sola entra agua y la célula se pone firme (turgencia); la pared pone el tope y por eso no revienta | — | [B] §5.2 (dato; redacción propia) |
   | La cebolla (bulbo) no tiene cloroplastos | — | **verificar**. El sub-simulador no los dibuja y lo dice como pregunta: «¿dónde están los cloroplastos?» → «búscalos en la laminilla de hoja» |
   | Tamaño de la célula: 140–380 × 44–84 µm; núcleo de radio 8–11.5 µm | — | el dibujo de `celulas.js` (`crearCebolla`), que sale de `docs/microscopio-tutorial.md` y de las fotos de `fotos/creditos.json` (µm por píxel estimados: **verificar**) |
   | Rapidez de la plasmólisis (minutos) y concentración de la sal que la causa | — | **verificar**. El prototipo usa una escala de tiempo de prueba (k) marcada así |
@@ -153,33 +162,103 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
 
   | Dato | Valor | Fuente |
   |---|---|---|
-  | Procariontes: 0.1 a 5.0 µm; eucariontes: 10 a 100 µm | — | [B] §4.2: «At 0.1 to 5.0 μm in diameter, prokaryotic cells are significantly smaller than eukaryotic cells», «which have diameters ranging from 10 to 100 μm» |
-  | Sin núcleo; ADN en el nucleoide | — | [B] §4.2: «lacks a nucleus, or any other membrane-bound organelle»; «Prokaryotic DNA is in the cell's central part: the nucleoid» |
+  | Procariontes: 0.1 a 5.0 µm; eucariontes: 10 a 100 µm | — | [B] §4.2 (dato) |
+  | La bacteria no tiene núcleo ni organelos con membrana; su ADN está en una zona del centro, el nucleoide | — | [B] §4.2 (dato; redacción propia) |
   | Todos tienen nucleoide, ribosomas, membrana y pared; lo demás solo algunos | — | [B] fig. 4.5 |
-  | Para qué sirve la pared | — | [B] §4.2: «acts as an extra layer of protection, helps the cell maintain its shape, and prevents dehydration» |
+  | La pared de la bacteria: una capa más que la cuida, le mantiene la forma y evita que se seque | — | [B] §4.2 (dato; redacción propia) |
   | *Lactobacillus bulgaricus* 0.6 × 2–7 µm; *Streptococcus thermophilus* 0.8 µm | — | `celulas2.js` (encabezado) y `docs/microscopio-tutorial.md`, sin fuente abierta citada: **verificar** |
   | Si el lactobacilo del yogur tiene flagelo o cápsula | — | **verificar**. Mientras, no se dibujan (fig. 4.5 dice que no todas las bacterias los tienen) |
 
 ### 3. Protozoario (paramecio del charco)
+
+> **Paramecio (21 dic), técnica C e interfaz «propuesta»:** `plantilla/interactivos/sub-paramecio/` (cerebro
+> `paramecio.js`, pintor `ocular.js`, manos `practica.js`, página `index.html`). Usa de la célula la piel de renders
+> (`sub-celula-vegetal/c/piel.js`), la interfaz (`comun/interfaz.css`) y el agua bajo el cubreobjetos
+> (`comun/osmosis.js`).
+> - **La mesa:** el mismo microscopio deluxe de C, con la laminilla rotulada «charco». Cuatro frascos con gotero
+>   (metilcelulosa, levadura, agua con sal, agua destilada), la tira de papel filtro y, a la izquierda, el **frasco
+>   del charco** (agua verdosa con hojas, etiqueta «AGUA DE CHARCO»): de ahí salió la gota («nada aparece de la
+>   nada»). Sale del mismo `modelos.py` con el argumento `paramecio`.
+> - **Frenarlo (21 dic, segunda vuelta):** en agua sola el paramecio nada a su **rapidez real, unos 949 µm/s**
+>   ([N18]): cruza el campo de 40× en medio segundo y no se le puede seguir; no hay cámara lenta. La práctica empieza
+>   por frenarlo: gotas de **metilcelulosa** por la orilla y papel del otro lado, el mismo gesto de siempre. Donde
+>   ya llegó, nada a 42 µm/s: ese número es escala de prueba (**verificar**) y no se le dice al alumno; la pantalla
+>   solo dice «frenado con metilcelulosa». Simplificación (**verificar**): la metilcelulosa que ya llegó se queda
+>   aunque después corra otra agua.
+> - **Seguirlo:** dos perillas «Carro» a la izquierda del ocular, como las de la platina mecánica: la de arriba se
+>   arrastra en vertical y la de abajo en horizontal; la imagen va al revés. Son 4 µm por píxel. Si se sale del campo
+>   hay que buscarlo. **La laminilla también se mueve en la mesa**, a escala (el recorrido completo son 3.6 mm de
+>   lado a lado: unos 11 px de cel con la mesa de cerca), y mientras se giran las perillas la mesa se acerca sola a
+>   la laminilla. La laminilla va en su propia capa (`render.py`, «laminilla»), recortada para que el objetivo y la
+>   pinza la sigan tapando. Lo que no se mueve: la pinza y la barra del carro del dibujo (**pendiente**; son un solo
+>   nodo del deluxe).
+> - **Medir:** «Latidos/min» solo cuenta los de la vacuola del paramecio que está en el campo, con dos latidos
+>   seguidos sin perderlo y en la misma agua, y después de haberlo seguido 8 s. Lleva el rótulo **«simulado»** en la
+>   pantalla, en la pista y en el cuaderno: no hay fuente abierta con los latidos por minuto según la sal; solo el
+>   sentido del cambio tiene fuente ([CV]).
+> - **Detalles de la revisión del 21 dic, noche (célula y paramecio):**
+>   - **Un gotero por frasco** (uno solo los contaminaría): se toma el del frasco que se quiere y al soltarlo
+>     regresa al suyo; ya no se cambia de frasco soltándolo sobre otro. En «Controles alternativos», «Gotero de…».
+>   - **Aguas incoloras:** la destilada, la de la llave y la que lleva sal son casi transparentes; se distinguen por
+>     la etiqueta, no por el color.
+>   - **Letreros de los frascos** con letra de la página, a la izquierda de cada frasco (`.rotulo-frasco`, 10.5 px):
+>     la letra del render no se lee en un cel en ningún nivel. Solo con la mesa completa a la vista.
+>   - **Etiquetas de las partes** (`comun/etiqueta.js`): a un lado de la parte, unidas por una línea, sin taparla;
+>     siguen al paramecio y se quitan a los 5 s, al desenfocar o si la parte sale del campo.
+>   - **Pista:** «No hay ningún paramecio en el campo» solo si no se ve ninguno; si asoma uno, «se está saliendo».
+>   - **Controles alternativos abiertos:** la página crece y se desplaza; el ocular y la mesa no se achican.
+>   - **Ocular del paramecio a 390 px:** de 204 a 238 px (columnas de los lados más angostas; perillas de 48 px o más).
+>   - **Orilla del cubreobjetos** marcada con un canto de vidrio; «objetivo 40×» en el título y en la pista.
+> - **Carga en dos tiempos** (`c/piel.js`, también para la célula): primero las capas que se ven al abrir (mesa,
+>   laminilla, papel, gotero en su frasco); las de las piezas en la mano y el acercamiento se piden en cuanto esas
+>   llegan. `index.html` precarga los módulos y `escena.json`.
+> - **Ocular:** cuerpo gris translúcido y granuloso con orilla clara, fleco de cilios, surco oral en canal con embudo,
+>   macronúcleo y micronúcleo, dos vacuolas contráctiles con canales, vacuolas de alimento que dan la vuelta. Cinco
+>   paramecios por gota; la semilla cambia en cada sesión (`?semilla=N` la fija). Foto y pintura:
+>   `docs/fidelidad/paramecio/ocular-lado-a-lado.webp`. Los cilios van un poco más gruesos y oscuros desde la
+>   segunda vuelta (1.35 px de pantalla; antes 1.05), sin cambiar su largo.
+> - **Medido y hoja para el coordinador:** en `docs/carriles/B.md` («21 dic · paramecio») y
+>   `docs/fidelidad/paramecio/hoja-cuadros-clave.webp`.
+> - **No probado en un celular de verdad.** Faltan Guíame, sonidos, la entrada desde el microscopio (pedido a C) y
+>   `kit/cuaderno.js` (pedido a A). Los gestos de la mesa están copiados de los de la célula: anotado para Maitl en
+>   `docs/carriles/B.md`, «Pedidos»; no se unifican todavía (decisión del coordinador).
+
+**Lista de partes** (fuentes abiertas el 21 dic; claves al final; fotos en `sub-paramecio/fotos/creditos.json`):
+
+| Parte | Cómo se pinta | Fuente |
+|---|---|---|
+| Forma | huso: redondo adelante, punta roma atrás | [PC] y foto de Deuterostome |
+| Tamaño | 240 × 64 µm | largo: [PC] «170–330 µm (usually 200–300)» y barra de 0.1 mm de la foto de Reischig; ancho: medido en las fotos, **verificar** |
+| Cilios | fleco de 11 µm, más largos atrás (19 µm) | que cubren el cuerpo: [B] §23.3; más largos atrás: solo es.wikipedia [PE]; largo y número: **verificar** |
+| Surco oral | canal desde adelante hasta la mitad, que acaba en embudo (citostoma) | [P] |
+| Vacuolas contráctiles | dos, en estrella, una adelante y otra atrás, de 13 µm | dos y en estrella con canales: [P]; 13 µm de diámetro en promedio: [CV]; lugar: diagrama de Deuterostome; número de canales: **verificar** |
+| Vacuolas de alimento | se forman en el citostoma, dan la vuelta (ciclosis) y salen por el poro anal | [P]; [B] §23.3 |
+| Núcleos | macronúcleo grande al centro y un micronúcleo pegado | uno y uno: [PC]; forma del macronúcleo: diagrama, **verificar** |
+| Película | la orilla clara del cuerpo | **verificar** (no se abrió fuente para el nombre) |
+| Nado | avanza girando; si topa, retrocede y cambia de rumbo | [P] (reacción de evitación) |
+| Rapidez | 949 µm/s en agua sola; 42 µm/s con metilcelulosa | en agua: [N18], 948.9 ± 30.0 µm/s (*P. caudatum*, agua libre); frenado: **verificar** |
 
 **Pregunta:** si al paramecio le entra agua todo el tiempo, ¿por qué no revienta?
 
 - **Se abre:** en la laminilla de agua de charco (en vivo, sin tinción), a 10× o 40×, siguiendo un paramecio hasta
   dejarlo centrado y enfocado unos segundos. Es lo difícil de la práctica real: se mueve.
 - **Qué se ve:**
-  - el paramecio (180–260 µm) nadando y girando;
+  - el paramecio (240 µm) nadando y girando;
   - cilios que baten en ola;
   - el surco oral;
   - vacuolas de alimento;
   - macronúcleo y micronúcleo;
   - dos **vacuolas contráctiles en estrella**, que se llenan y se vacían.
 - **Qué se toca:**
+  0. **Frenarlo:** gotas de metilcelulosa por la orilla y papel del otro lado. Sin eso nada a su rapidez real y
+     cruza el campo en medio segundo.
   1. **Alimento:** el pulgar aprieta el gotero con levadura teñida en la orilla. El paramecio barre con el surco
      oral y aparecen vacuolas de alimento coloreadas que circulan. Lo de la levadura teñida: **verificar**.
   2. **Agua:** el mismo gesto del gotero y el papel filtro de la célula vegetal, con agua de charco más diluida o
      más salada. La vacuola contráctil late más rápido o más lento, y un contador de latidos lo cuenta.
-  3. **Seguir:** un dedo arrastra la laminilla, con la imagen invertida, como en el microscopio, para no perderlo.
-     Si se sale del campo, hay que buscarlo; no reaparece solo.
+  3. **Seguir:** las dos perillas del carro mueven la laminilla, con la imagen invertida, como en el microscopio,
+     para no perderlo. Si se sale del campo, hay que buscarlo; no reaparece solo. (El diseño del 20 dic decía «un
+     dedo arrastra la laminilla»; en la platina mecánica del deluxe la laminilla se mueve con las perillas.)
 - **Qué se aprende:** el paramecio no tiene pared que lo detenga: le entra agua por ósmosis y la saca con sus vacuolas
   contráctiles; se mueve y come con sus cilios.
 - **Motor:**
@@ -191,12 +270,22 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
   | Dato | Valor | Fuente |
   |---|---|---|
   | Ciliados de 10 a 3000 µm, cubiertos de cilios; un paramecio de la figura mide ~50 × 150 µm | — | [B] §23.3 y fig. 23.24 |
-  | *Paramecium caudatum* 180–260 µm | — | `celulas2.js`, sin fuente abierta citada: **verificar** |
-  | Surco oral que atrapa bacterias; vacuola de alimento con enzimas | — | [B] §23.3: «a plate-like primitive mouth, called an oral groove»; «enters a food vacuole, where it combines with digestive enzymes» |
-  | Vacuolas contráctiles: se llenan del agua que entra por ósmosis y la exprimen fuera | — | [B] §23.3: «osmoregulatory vesicles that fill with water as it enters the cell by osmosis and then contract to squeeze water from the cell» |
-  | Macronúcleo y micronúcleo | — | [B] §23.3: «Paramecium has two nuclei, a macronucleus and a micronucleus» |
+  | *Paramecium caudatum* 170–330 µm, casi siempre 200–300 | 240 | [PC] |
+  | Come por el surco oral, su «boca»; lo que entra queda en una vacuola de alimento, donde lo digieren enzimas | — | [B] §23.3 (dato; redacción propia); [P] |
+  | Vacuolas contráctiles: juntan el agua que entra por ósmosis y se contraen para echarla fuera | — | [B] §23.3 (dato; redacción propia); [CV] |
+  | Dos núcleos: un macronúcleo y un micronúcleo | — | [B] §23.3 (dato); [PC] |
   | Poro anal | — | [B] §23.3 |
-  | Ritmo de la vacuola contráctil según el agua (latidos por minuto) | — | **verificar** (no se encontró fuente abierta) |
+  | En agua con más solutos el ciclo de la vacuola se alarga | — | [CV]: «In hyperosmotic environments, less water will be expelled and the contraction cycle will be longer» |
+  | Ritmo de la vacuola en segundos (8 s en agua de charco, ~5 s en destilada, ~20 s con sal) | escala de prueba; en pantalla va con el rótulo «simulado» | **verificar**: buscado otra vez el 21 dic y no hay fuente abierta con números ([CV] solo dice que el ciclo dura «several seconds»; los artículos con tablas no abrieron) |
+  | Rapidez en agua sola | 949 µm/s (la real, sin cámara lenta) | [N18]: «The traveling speed in bulk water was 948.9 ± 30.0 μms−1 (mean ± SEM, n = 73)», *P. caudatum*. El mismo artículo mide 81.9 µm/s cuando se desliza pegado al vidrio. [S21] mide 1.86 mm/s en *P. aurelia* |
+  | La metilcelulosa lo frena | sí; se dice en pantalla sin número | [MC] (se usa para frenar protozoarios); [S21]: en *P. aurelia* la rapidez baja al subir la viscosidad (ajuste s ≈ 1.95·v^−0.73, s en mm/s y v en cP, de 1 a 40 cP; metilcelulosa de 0.01 a 0.5 %) |
+  | Rapidez ya frenado | 42 µm/s, escala de prueba | **verificar**: [S21] es otra especie y llega a 0.5 %; la del salón es más espesa (un instructivo comercial dice 3 %, visto solo en un resultado de búsqueda, sin abrir). No se presenta al alumno |
+  | Que la metilcelulosa se queda donde llegó aunque corra otra agua | simplificación del modelo | **verificar** |
+  | Come bacterias, algas y levadura | — | [P] |
+  | La vacuola de alimento se vuelve ácida: de pH 7 a 3 en unos cinco minutos | no se pinta | [P]: «Within five minutes of a vacuole's formation, the pH of its contents drops from 7 to 3» |
+  | El rojo Congo es azul abajo de pH 3.0 y rojo arriba de 5.2 | no se pinta | [RC] |
+  | Levadura teñida con rojo Congo como práctica de salón, y que la vacuola pase de rojo a azul | la levadura va roja para verse; **el cambio de color no se pinta ni se dice** | **verificar**: no hay fuente abierta que lo muestre junto (solo una foto con derechos reservados, que además dice que no siempre cambia) |
+  | Cada cuánto come y cuánto dura una vacuola de alimento | escala de prueba | **verificar** |
 
 ## Unidad «Separar mezclas» (Química 3.°)
 
@@ -282,6 +371,175 @@ las cinco reglas.
   - Un cubo perfecto se repite cada 90° y bastarían 6 cuadros, pero entonces no se nota que gira: el cristal lleva un
     cubito pegado y la tolva, y por eso se rinde la vuelta entera.
 
+#### Diseño para construirlo (técnica C, escrito el 22 dic 2026; no hay nada construido)
+
+Lo pidió el coordinador la noche del 21 dic: solo el diseño. Lo que sigue baja a detalle lo de arriba con lo que ya
+se aprendió en la célula y el paramecio. Lo que es propuesta mía y no decisión tomada va marcado **«por decidir»**.
+
+**1. Lo que se reusa tal cual (no se escribe de nuevo)**
+
+| Pieza | De dónde | Para qué |
+|---|---|---|
+| `c/piel.js` (`crearPiel({ base, rotulos })`) | célula | la mesa: capas del render, proyección, acercamiento solo, letreros de los frascos |
+| `comun/interfaz.css` (interfaz «propuesta») | célula | pantalla: arriba lo que se mira (sobre negro), abajo la mesa y la pista |
+| `comun/etiqueta.js` | célula | el nombre de una parte, con línea, que no la tapa y se quita sola |
+| `modelos.py`, `render.py`, `hacer-niveles.mjs` | `plantilla/modelos/sub-celula/fuentes/` | modelos, capas con fondo transparente, `escena.json` y los tres niveles |
+| gotero y papel filtro (modelo, capas y gesto) | célula y paramecio | pasar gotas de la disolución al vidrio de reloj |
+| `turno.mjs`, `probador.mjs`, el patrón de `probar-paramecio.mjs` | kit de instrumentos | pruebas con toques reales a 360/390/412 px, DPR 3 |
+
+Carpeta: `plantilla/interactivos/sub-sal-cristal/` (index.html, practica.js, sal.js con el modelo, lupa.js con el
+dibujo, `capas/<nivel>/`, `giro/<nivel>/`, `pruebas/`). Modelos en `modelos.py` con un cuarto modo, `sal`.
+
+**2. La pantalla**
+
+- **Arriba, la lupa** (círculo sobre negro, como el ocular; lienzo 2D pintado por código). Tiene tres vistas y pasa
+  de una a otra sola, según dónde esté puesta la lupa en la mesa:
+  1. *Granos* (lupa sobre el vaso o la cuchara): granos de sal a escala de lupa, cubitos con esquinas gastadas, que se
+     achican mientras se disuelven.
+  2. *Partículas* (la lupa se queda 1.5 s sobre un grano que se disuelve y «baja»): la red de esferas, Na⁺ chicas y
+     Cl⁻ grandes a escala (102 y 181 pm, [Q] §10.6), y el agua que rodea a cada ion y se lo lleva. Lleva un letrero
+     fijo: **«modelo: las partículas no se ven con ninguna lupa»**. Sin ese letrero la vista miente sobre lo que una
+     lupa puede hacer.
+  3. *Cristal* (lupa sobre el vidrio de reloj): los cubos que nacen en la orilla de la gota y crecen cara por cara.
+- **A los lados de la lupa:** a la derecha la lectura (dos renglones: «Sal disuelta» y el número grande en gramos, con
+  «simulado» abajo); a la izquierda nada (no hay perillas: la lupa se mueve con el dedo en la mesa). El círculo
+  aprovecha ese espacio: a 390 px mide lo que deje el alto, con tope de `100vw − 110px`.
+- **Abajo, la mesa** (render isométrico, ángulo fijo, 4:3), la pista de tres renglones como máximo, la lectura gris
+  de dos y «Controles alternativos». Regla aprendida esta noche: **ningún texto bajo la mesa cambia de alto**, porque
+  la mesa se movería bajo el dedo (la suite lo mide: menos de 1 px en toda la práctica).
+
+**3. La mesa: objetos, capas y nodos**
+
+Objetos (todos modelos nuevos salvo el gotero y el papel): vaso de precipitados de 100 mL con 50 mL de agua, salero
+de vidrio con sal, cuchara, varilla de vidrio, vidrio de reloj sobre una hoja negra (para que los cristales blancos se
+vean), lupa de mano y el frasco gotero vacío. Sin marcas.
+
+| Capa | Qué es | Se mueve con |
+|---|---|---|
+| `base` | mesa, vaso, salero, hoja negra y vidrio de reloj | — |
+| `base-accion` | el vidrio de reloj de cerca, a su resolución | el acercamiento |
+| `agua` (4 cuadros: clara, 3 grados de turbia) | el agua del vaso; se cruza de un cuadro al otro | lo que falta por disolver |
+| `sal-fondo` (se recorta de abajo hacia arriba) | la sal que ya no se disuelve | sólido en el vaso |
+| `cuchara`, `cuchara-con-sal`, `cuchara-volcada` | la cuchara en la mano | el dedo; la inclinación |
+| `varilla`, `varilla-llevada` | la varilla, derecha en el vaso o en la mano | el dedo |
+| `vaso-frente` | el vidrio del vaso por delante de cuchara y varilla | — |
+| `gotero…` (las mismas 6 de la célula) | el gotero | el dedo |
+| `gota-reloj` (se escala) | la gota en el vidrio de reloj; se achica al evaporarse | agua que queda |
+| `costra` (se revela de la orilla al centro) | los cristales vistos desde la mesa | cristales en gramos |
+| `lupa`, `lupa-llevada` | la lupa de mano | el dedo |
+
+Son unas 22 capas. La célula tiene 15 y pesa 207 / 153 / 110 KB; el paramecio, 20 y 241 / 192 / 138 KB (medidos el
+22 dic). Con la misma calidad, la mesa de la sal queda cerca de **260 / 205 / 150 KB**: es una cuenta por regla de
+tres, **verificar** al rendir. Más el giro (383 / 189 / 136 KB, que baja después y no cuenta para el arranque).
+
+Nodos en `escena.json` (los lee la piel y la prueba; ninguna coordenada va escrita en el código de la página):
+`sub_vaso`, `sub_vaso_boca`, `sub_salero`, `sub_cuchara`, `sub_varilla`, `sub_reloj`, `sub_reloj_orilla`, `sub_lupa`,
+`sub_gotero`, `sub_frasco_gotero`.
+
+**4. Los gestos (lección 14: como en la vida real)**
+
+| # | Qué hace la mano | En el cel | Qué causa |
+|---|---|---|---|
+| 1 | Toma sal con la cuchara | arrastrar la cuchara al salero y sacarla: sale con sal | la cuchara lleva una cucharada |
+| 2 | Echa la sal al vaso | con la cuchara sobre la boca del vaso, seguir arrastrando hacia el centro: la cuchara se inclina con lo que avanza el dedo, y cae más mientras más se inclina | sal sólida en el vaso |
+| 3 | Agita | arrastrar la varilla en círculos dentro del vaso | la rapidez de la vuelta es la «agitación» de la fórmula; sin vueltas se disuelve lento |
+| 4 | Mira de cerca | arrastrar la lupa sobre el vaso o el vidrio de reloj y dejarla | cambia la vista de arriba; quieta 1.5 s sobre un grano, baja a partículas |
+| 5 | Pasa gotas al vidrio de reloj | el gotero de la célula: se llena en el vaso (dedo quieto) y gotea sobre el vidrio de reloj (dedo quieto) | una gota de disolución en el vidrio |
+| 6 | Espera a que se evapore | nada que tocar: un reloj visible corre acelerado y lo dice («1 s = 1 min») | el agua baja; al pasar de saturada nacen los cubos |
+| 7 | Gira el cristal | arrastrar a los lados sobre el cristal ya crecido | recorre los cuadros del giro (15° por cada 12 px) |
+
+- Nada se deshace con un toque. La sal que ya se echó no regresa a la cuchara.
+- **Decidido (coordinador, 22 dic): evaporar sin calentar.** No se construye hasta el visto bueno de Gato. Arriba el diseño decía «calentar con el mechero de C o dejar en la ventana».
+  El sub-simulador usa solo la gota en el vidrio de reloj con el tiempo acelerado: reusa el gotero, no
+  duplica el mechero (que es de C y tiene su propio riesgo y su propio sub-simulador, el 5) y el cristal crece lento,
+  que es cuando salen cubos. Calentar hasta secar queda en el instrumento de separación de C. Que una gota de
+  salmuera deje cubos visibles con lupa al secarse a temperatura ambiente, y en cuánto tiempo: **verificar** (no lo
+  he abierto en ninguna fuente).
+- Controles alternativos (§8 del estándar): un botón por gesto («Echar una cucharada», «Agitar 5 s», «Lupa al vaso»,
+  «Lupa al vidrio de reloj», «Pasar una gota», «Girar el cristal»), con los mismos efectos; al abrirlos la página se
+  desplaza, nada se encima.
+
+**5. El modelo (`sal.js`)**
+
+- Estado del vaso: agua (g), sal disuelta (g), sal sólida (g), temperatura (25 °C fija). Estado del vidrio de reloj:
+  agua, disuelta y cristales de la gota.
+- Disolver, con la fórmula de Ollin §2.5 (`docs/motor.md`):
+  `m_max = solubilidad × m_agua / 100` y `dm/dt = k_d · (1 + agitación) · (1 − m_disuelto / m_max) · m_sólido`.
+- Cristalizar: lo que pase de `m_max` sale como cristal (`cristalizar()` de `kit/mezcla.js`, que es de A: se **usa**,
+  no se toca; si no se puede importar sin tocar el kit, se copia la fórmula a `sal.js` con la referencia). La masa se
+  conserva y la prueba lo comprueba en cada cuadro: disuelta + sólida + cristales = lo que se echó.
+- Ejemplo trabajado (con la solubilidad de la tabla de arriba, 36.0 g por 100 g de agua a 25 °C):
+  - 50 g de agua disuelven hasta 36.0 × 50 / 100 = **18.0 g** de sal. Lo que se eche de más se queda en el fondo.
+  - Con 10.0 g disueltos en 50 g de agua, una gota lleva la misma proporción: 0.200 g de sal por cada gramo de agua.
+    Empieza a cristalizar cuando en la gota queda 0.200 × 100 / 36.0 = **0.556 g de agua por cada gramo que tenía**
+    (se evaporó el 44.4 %). Coincide con el ejemplo de `motor.md` (27.8 g de 50 g).
+- Lo que no tiene fuente y por eso **no se enseña como dato** (lección 9): `k_d`, los gramos de una cucharada, el
+  volumen de una gota, la rapidez de evaporación de la gota y el tamaño final del cristal. En pantalla van como
+  «simulado» o no van. El número que sí se enseña es la solubilidad, con su fuente.
+- La vista de partículas es una ilustración guiada por el modelo (cuántos iones se sueltan por segundo sale de
+  `dm/dt`), no dinámica molecular; el letrero lo dice.
+- Semilla nueva en cada corrida: dónde nacen los cubos en la orilla de la gota y cuánto crece cada uno. La suite fija
+  la semilla y la imprime, como en el paramecio.
+
+**6. Tres niveles (mismos gestos, mismos nodos, misma prueba)**
+
+- **Ligera:** renders al 50 %; lupa a 240 px de lienzo como máximo y 15 repintados por segundo; partículas como
+  discos de dos tonos, sin brillo; agua sin vaivén.
+- **Alta:** renders al 67 %; partículas de tres tonos, las moléculas de agua giran; el agua del vaso tiene vaivén al
+  agitar.
+- **Deluxe:** renders al 100 %; brillo en las caras del cristal, sombra de color, y el giro de 36 cuadros.
+- En los tres se lee todo texto de uso: los letreros de los frascos van con letra de la página.
+- Rendimiento (lección 4): cada lienzo en su propia capa (`will-change: transform`) desde el primer día; sin eso el
+  paramecio no llegaba a 30 cuadros por segundo a 412 px. Lo quieto (los frascos que nadie tocó) va en el fondo
+  guardado. Con las dos cosas, el paramecio midió 160 a 412 px (22 dic, PC quieta).
+
+**7. El cuaderno**
+
+La página guarda lo que él hizo: cuánta sal echó y cuánta se disolvió, si llegó a saturar, el cristal que creció (el
+cuadro del giro donde lo dejó) y su tamaño «simulado». Mismo formato de `localStorage` que la célula, hasta que exista
+`kit/cuaderno.js` (es del carril E: no se toca).
+
+**8. Pruebas que nacen con la pieza**
+
+- Toques reales a 360, 390 y 412 px, DPR 3, práctica completa con espera por condición (lecciones 1 y 2).
+- Nada encimado, con los controles alternativos cerrados y abiertos; la mesa no se mueve bajo el dedo.
+- Sin agitar se disuelve más lento que agitando (se miden los dos tiempos y se comparan).
+- Con más de 18.0 g en 50 g de agua queda sal en el fondo; con menos, no.
+- La masa se conserva en cada cuadro (tolerancia de redondeo).
+- La gota no cristaliza antes de saturarse y sí después; dos semillas dan cubos en lugares distintos.
+- El giro: arrastrar 12 px cambia un cuadro; al soltar se queda; si los cuadros no han llegado, el cristal se ve
+  quieto y no hay error.
+- Letreros de los frascos legibles en ligera; etiquetas que no tapan lo que nombran.
+- Peor caso: arranque en menos de 5 s con 4G lenta y 30 cuadros por segundo o más en ligera con CPU ×6.
+
+**9. Orden de trabajo y lo que cuesta**
+
+| Parte | Qué | Turnos pesados |
+|---|---|---|
+| 1 | Modelos (vaso, salero, cuchara, varilla, vidrio de reloj, lupa) y hoja de bloqueo para el coordinador | 1 de Blender |
+| 2 | Capas, `escena.json` y niveles; la mesa en la página con cuchara, varilla y lupa | 1 de Blender, 1 de pruebas |
+| 3 | `sal.js` y la vista de granos; echar, agitar, saturar | 1 de pruebas |
+| 4 | Vista de partículas, con su letrero | 1 de pruebas |
+| 5 | Gotero al vidrio de reloj, evaporación y cristales | 1 de Blender, 1 de pruebas |
+| 6 | El giro (24 y 36 cuadros) y el cuaderno | 1 de Blender, 1 de pruebas |
+| 7 | Suite completa, carga, cuadros por segundo (PC quieta), hojas | 2 de pruebas, 2 de medida |
+
+Un commit por parte. No se empieza hasta que A entregue `docs/vivirlo.md` (regla 5 de arriba) o el coordinador diga
+que se sigue con las cinco reglas como están.
+
+**10. Lo que falta decidir o verificar antes de construir**
+
+1. Evaporar sin calentar (propuesta del punto 4) o con el mechero de C.
+2. Que el cubo crece por capas y que salen tolvas al evaporar rápido: sigue en **verificar** (no está en [Q]).
+3. Tiempo real de secado de una gota y tamaño de los cubos: **verificar**; mientras, «simulado» y tiempo acelerado
+   dicho en pantalla.
+4. Solubilidad en agua hirviendo (40.1 g): **verificar**; no se usa si no se calienta.
+5. Radios iónicos 102 y 181 pm: la fuente es [Q] §10.6, abierta el 20 dic; no se volvió a abrir hoy.
+6. El sonido del raspado (Caquiztli) y los gestos de cuchara y varilla (Maitl) son de otros carriles: se piden; la
+   pieza funciona sin sonido.
+7. Cómo se abre desde el instrumento de separación de C (el gancho «encontrado»): pedido a C, igual que el del
+   microscopio.
+
 ### 5. La flama por dentro: zonas y temperaturas
 
 **Pregunta:** ¿dónde quema más la flama del mechero?
@@ -354,8 +612,8 @@ las cinco reglas.
   | Dato | Valor | Fuente |
   |---|---|---|
   | g en la Tierra | 9.80 m/s² | [O1] §5.4 |
-  | g en la Luna | 1.62 m/s² | [O1] §5.4: «On the Moon, for example, acceleration due to gravity is only 1.62m/s2». La misma sección más abajo usa 1.67 en un ejemplo; aquí va 1.62 |
-  | La masa es la misma en la Tierra y en la Luna; el peso es w = mg | — | [O1] §5.4: «The mass of an object is the same on Earth, in orbit, or on the surface of the Moon»; «weight is the gravitational force acting on an object» |
+  | g en la Luna | 1.62 m/s² | [O1] §5.4 (dato). La misma sección usa 1.67 en un ejemplo; aquí va 1.62 |
+  | La masa de un objeto no cambia de la Tierra a la Luna; el peso es la fuerza de gravedad sobre él, w = mg | — | [O1] §5.4 (dato; redacción propia) |
   | El resorte marca el peso | — | [O1] §13.2 (la báscula de resorte da el peso aparente) |
   | La balanza de platillos compara masas y no cambia con g | — | razonamiento con w = mg ([O1] §5.4); [O1] no lo dice con esas palabras |
   | Que el fiel oscila más lento con g menor | — | se deduce del modelo (el par restaurador es proporcional a g); **verificar** en la balanza de C |
@@ -374,16 +632,41 @@ las cinco reglas.
 
 ## Claves de las fuentes (abiertas el 20 dic 2026)
 
-- **[B]** OpenStax, *Biology 2e* (CC BY 4.0):
+- **OpenStax se usa solo como fuente de datos** (decisión del coordinador, 21 dic 2026). Las tres páginas de abajo
+  muestran hoy la licencia **CC BY-NC-SA 4.0** («Creative Commons Attribution-NonCommercial-ShareAlike 4.0»; consulta
+  del 21 dic 2026) y una cláusula que prohíbe usar el libro para entrenar modelos de lenguaje o meterlo en productos
+  de IA generativa sin permiso escrito. Hasta ese día este archivo decía CC BY 4.0: estaba mal.
+  - De OpenStax no se copia ni se traduce texto, figura ni tabla: solo se toma el dato (un número, un nombre, qué
+    tiene cada célula) y se escribe con palabras propias. Este archivo traía 16 citas textuales en inglés en sus
+    tablas: se quitaron el 21 dic y los renglones se volvieron a redactar.
+  - Revisado el 21 dic en lo que es de B: `plantilla/interactivos/sub-celula-vegetal/`, `sub-paramecio/`,
+    `plantilla/modelos/sub-celula/` y `plantilla/biblioteca/` no traen texto, figura ni tabla de OpenStax (los
+    dibujos son código propio; las fotos de referencia son de Wikimedia Commons, con sus créditos).
+  - Fuera de lo de B hay citas textuales de OpenStax en archivos de otros carriles (por ejemplo los campos «cita» de
+    `plantilla/datos-instrumentos/circuito.json` y `espectroscopio.json`): está pedido en `docs/carriles/B.md`.
+- **[B]** OpenStax, *Biology 2e* (CC BY-NC-SA 4.0, consultada el 21 dic 2026; autores: Clark, Douglas y Choi):
   - §4.2 `openstax.org/books/biology-2e/pages/4-2-prokaryotic-cells`;
   - §4.3 `…/4-3-eukaryotic-cells`;
   - §5.2 `…/5-2-passive-transport`;
   - §23.3 `…/23-3-groups-of-protists`.
-- **[Q]** OpenStax, *Chemistry 2e* (CC BY 4.0):
+- Wikipedia (CC BY-SA 4.0), abiertas el 21 dic para el paramecio:
+  - **[P]** `en.wikipedia.org/wiki/Paramecium`;
+  - **[PC]** `en.wikipedia.org/wiki/Paramecium_caudatum`;
+  - **[CV]** `en.wikipedia.org/wiki/Contractile_vacuole`;
+  - **[PL]** `en.wikipedia.org/wiki/Protist_locomotion`;
+  - **[MC]** `en.wikipedia.org/wiki/Methyl_cellulose`;
+  - **[PE]** `es.wikipedia.org/wiki/Paramecium`;
+  - **[RC]** `en.wikipedia.org/wiki/Congo_red`.
+- Artículos de acceso abierto (CC BY 4.0), abiertos el 21 dic:
+  - **[N18]** Nishigami y otros, 2018, *Communicative & Integrative Biology* 11(4), e1506666:
+    `pmc.ncbi.nlm.nih.gov/articles/PMC6284593`;
+  - **[S21]** Shunmugam, Subramanian y Fernandez, 2021, *Scientific Reports* 11, 11821:
+    `www.nature.com/articles/s41598-021-91134-1`.
+- **[Q]** OpenStax, *Chemistry 2e* (CC BY-NC-SA 4.0, consultada el 21 dic 2026; autores: Flowers, Theopold, Langley y Robinson):
   - §10.6 `openstax.org/books/chemistry-2e/pages/10-6-lattice-structures-in-crystalline-solids`;
   - §11.2 `…/11-2-electrolytes`;
   - §11.3 `…/11-3-solubility`.
-- **[O1]** OpenStax, *University Physics Volume 1* (CC BY 4.0):
+- **[O1]** OpenStax, *University Physics Volume 1* (CC BY-NC-SA 4.0, consultada el 21 dic 2026; autores: Moebs, Ling y Sanny):
   - §5.4 `openstax.org/books/university-physics-volume-1/pages/5-4-mass-and-weight`;
   - §13.2 `…/13-2-gravitation-near-earths-surface`.
 - **[P]**, **[F]**, **[A]**: como en `docs/motor.md` (no se volvieron a abrir hoy).

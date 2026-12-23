@@ -13,17 +13,19 @@
 //
 // Gestos (lección 14: mano, dedos, dirección, rapidez y fuerza):
 //   - gotero: un dedo lo toma del bulbo de hule y lo lleva (queda 13 mm arriba del vidrio). Dejar el dedo QUIETO sin
-//     soltar es apretar el bulbo: cae una gota cada 0.6 s. Soltarlo lo regresa a su frasco (ahí se vuelve a llenar);
-//     soltarlo sobre el otro frasco lo cambia de frasco.
+//     soltar es apretar el bulbo: cae una gota cada 0.6 s. Soltarlo lo regresa a su frasco (ahí se vuelve a llenar).
+//     Cada frasco tiene su gotero (uno solo para los dos los contaminaría): se toma el del frasco que se quiere.
 //   - papel filtro: un dedo arrastra la tira hasta que su punta toca la orilla derecha del cubreobjetos; ahí se queda
 //     y jala. Empapado ya no jala: se arrastra fuera (va con los usados) y se toma otro.
 //   - micrométrico: un dedo gira la rueda a la derecha del ocular, hacia arriba = plano de arriba.
-//   - tocar una parte de una célula en el ocular dice su nombre. Nada se deshace con un toque.
+//   - tocar una parte de una célula en el ocular dice su nombre, a un lado y con una línea (comun/etiqueta.js). Nada
+//     se deshace con un toque.
 // La vista se acerca sola a la laminilla cuando llevas el gotero o el papel a la platina y regresa al soltar.
 import { instalarAvisos, proteger, reportar } from "../../kit/aviso-error.js";
 import { contexto2d } from "../../kit/lienzo-seguro.js";
 import { PARAM, pasoCelula, crearPorta, echarGota, pasoPorta, concentracionEn, frente } from "./osmosis.js";
-import { CAMPO_40X, crearCelulas, pintarCampo, reduccionPorFoco, parteEn, puntoDe } from "./ocular.js";
+import { CAMPO_40X, crearCelulas, pintarCampo, reduccionPorFoco, parteEn, puntoDe, fueraDe } from "./ocular.js";
+import { crearEtiqueta } from "./etiqueta.js";
 
 export const NIVELES = ["ligera", "alta", "deluxe"];
 export const Z_LLEVAR = 14;                  // altura de la punta del gotero mientras se lleva (el vidrio está en z = 1.2)
@@ -34,7 +36,7 @@ const ORILLA_IZQ = -PARAM.anchoMm / 2, ORILLA_DER = PARAM.anchoMm / 2;
 
 const HTML = /* html */ `
 <header class="barra">
-  <h1>Célula de cebolla <small>40×</small></h1>
+  <h1>Célula de cebolla <small>objetivo 40×</small></h1>
   <label class="nivel"><span class="solo-lector">Calidad del dibujo</span>
     <select id="calidad"><option value="ligera">Ligera</option><option value="alta">Alta</option><option value="deluxe">Deluxe</option></select>
   </label>
@@ -44,6 +46,7 @@ const HTML = /* html */ `
   <section class="ocular-caja">
     <div class="ocular-marco">
       <canvas id="ocular" aria-label="Lo que se ve por el ocular: células de la piel de una cebolla morada"></canvas>
+      <i id="etiqueta-linea" class="etiqueta-linea" hidden></i>
       <div id="etiqueta" class="etiqueta" hidden></div>
     </div>
     <div class="al-lado">
@@ -60,8 +63,8 @@ const HTML = /* html */ `
   <details class="alternativos" id="alternativos">
     <summary>Controles alternativos</summary>
     <div class="mandos">
-      <button type="button" data-hacer="cargar-sal">Gotero al agua con sal</button>
-      <button type="button" data-hacer="cargar-llave">Gotero al agua de la llave</button>
+      <button type="button" data-hacer="cargar-sal">Gotero del agua con sal</button>
+      <button type="button" data-hacer="cargar-llave">Gotero del agua de la llave</button>
       <button type="button" data-hacer="gota">Echar una gota en la orilla</button>
       <button type="button" data-hacer="papel">Poner o quitar el papel filtro</button>
       <button type="button" data-hacer="foco-arriba">Enfocar más arriba</button>
@@ -108,11 +111,11 @@ export async function iniciar(piel, { version }) {
   let foco = 0.5, entrada = 0, flujo = 0, t = 0, listo = false, peorCaso = false;
   let acerca = 0, quiereCerca = false;                    // 0 = la mesa completa · 1 = la laminilla de cerca
   const tocadas = new Set(), manchas = [], caidas = [];
-  let usados = 0, arrastre = null, etiqueta = null;
+  let usados = 0, arrastre = null;
 
   await piel.montar($("escena"), calidad);
   const N = piel.nodos;
-  const FRASCO = { sal: N.sub_frasco_sal, llave: N.sub_frasco_llave };
+  const FRASCO = { sal: N.sub_frasco_sal, llave: N.sub_frasco_llave }, TIPOS = Object.keys(FRASCO);
   const reposo = (cual) => ({ x: FRASCO[cual][0], y: FRASCO[cual][1], z: FRASCO[cual][2] + 6 });   // la punta, dentro del frasco
   const PILA = { x: N.sub_papel[0], y: N.sub_papel[1], z: N.sub_papel[2] };
   const gotero = { ...reposo("sal"), tipo: "sal", gotas: 10, enFrasco: "sal", apretando: false, ultima: 0, vuelve: null };
@@ -141,6 +144,10 @@ export async function iniciar(piel, { version }) {
     if (!animado) Object.assign(gotero, a, { enFrasco: cual });
     if (gotero.tipo !== cual || gotero.gotas < 10) decir(cual === "sal" ? "Gotero lleno de agua con sal." : "Gotero lleno de agua de la llave.");
     gotero.tipo = cual; gotero.gotas = 10; gotero.apretando = false;
+  }
+  // tomar el gotero de un frasco: el que se traía se queda en el suyo (cada uno se llena al volver a su frasco)
+  function tomar(cual) {
+    if (gotero.tipo !== cual) Object.assign(gotero, reposo(cual), { tipo: cual, gotas: 10, enFrasco: cual, vuelve: null, apretando: false });
   }
   function papelALaPila() {
     if (porta.papel.mojado > 0) { usados++; porta.papel.mojado = 0; }
@@ -261,12 +268,10 @@ export async function iniciar(piel, { version }) {
     const p = parteEn(celulas, -dx / s, -dy / s);
     if (!p) return;
     tocadas.add(p.texto);
-    const el = $("etiqueta"); el.textContent = p.texto; el.hidden = false;
-    const marco = el.parentElement.getBoundingClientRect();
-    el.style.left = entre(4, e.clientX - marco.left, marco.width - 4) + "px"; el.style.top = e.clientY - marco.top + "px";
-    el.dataset.lado = e.clientX - marco.left > marco.width / 2 ? "izq" : "der";
-    etiqueta = { hasta: reloj() + 4 };
+    const F = fueraDe(p.celula, p.x, p.y, 12 / s);         // la etiqueta, del otro lado de la pared: no tapa lo que nombra
+    etiqueta.poner(p.texto, () => ({ a: ocularAPagina(p.x, p.y), b: ocularAPagina(F.x, F.y) }));
   }, "tocar el ocular"));
+  const etiqueta = crearEtiqueta($("etiqueta"), $("etiqueta-linea"));
 
   // micrométrico: la rueda a la derecha del ocular
   const perilla = $("perilla");
@@ -282,7 +287,16 @@ export async function iniciar(piel, { version }) {
   // ---------------------------------------------------------------- tocar la mesa
   const escena = $("escena");
   const distTramo = (p, a, b) => { const vx = b.x - a.x, vy = b.y - a.y, u = entre(0, ((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy || 1), 1); return Math.hypot(p.x - a.x - u * vx, p.y - a.y - u * vy); };
-  const enGotero = (p) => { const b = eje(gotero), u = 30 / BULBO_Z, w = LARGO_GOTERO / BULBO_Z; return distTramo(p, piel.aPantalla(gotero.x + b[0] * u, gotero.y + b[1] * u, gotero.z + b[2] * u), piel.aPantalla(gotero.x + b[0] * w, gotero.y + b[1] * w, gotero.z + b[2] * w)) < 26; };
+  // un gotero por frasco: cuál se tocó (el que anda fuera de su frasco, donde esté; los demás, en el suyo)
+  const goteroEn = (p) => {
+    let cual = null, dMin = 26;
+    for (const k of TIPOS) {
+      const g = k === gotero.tipo ? gotero : reposo(k), b = eje(g), u = 30 / BULBO_Z, w = LARGO_GOTERO / BULBO_Z;
+      const d = distTramo(p, piel.aPantalla(g.x + b[0] * u, g.y + b[1] * u, g.z + b[2] * u), piel.aPantalla(g.x + b[0] * w, g.y + b[1] * w, g.z + b[2] * w));
+      if (d < dMin) { dMin = d; cual = k; }
+    }
+    return cual;
+  };
   const enPapel = (p) => distTramo(p, piel.aPantalla(papel.x, papel.y, papel.z), piel.aPantalla(papel.x + LARGO_PAPEL * PD[0], papel.y + LARGO_PAPEL * PD[1], papel.z)) < 24;
   function seguir(a) {                                   // la pieza queda bajo el dedo, en su plano
     if (a.que === "gotero") {
@@ -299,7 +313,8 @@ export async function iniciar(piel, { version }) {
   escena.addEventListener("pointerdown", proteger((e) => {
     if (arrastre) return;
     const p = { x: e.clientX, y: e.clientY };
-    let que = enGotero(p) ? "gotero" : enPapel(p) ? "papel" : "vacio";
+    const cual = goteroEn(p), que = cual ? "gotero" : enPapel(p) ? "papel" : "vacio";
+    if (cual) tomar(cual);
     arrastre = { que, id: e.pointerId, ox: 0, oy: 0, movio: reloj(), ultimo: null, pantalla: { ...p } };
     if (que === "gotero") {
       // el gotero pasa a la altura de llevar (y se inclina) sin que el bulbo se mueva en la pantalla; el desfase del dedo queda en mm
@@ -323,7 +338,7 @@ export async function iniciar(piel, { version }) {
     const a = arrastre; if (!a || e.pointerId !== a.id) return;
     arrastre = null;
     if (a.que === "vacio") { piel.vacio?.("arriba", e); return; }
-    if (a.que === "gotero") alFrasco(sobreFrasco() || gotero.tipo);
+    if (a.que === "gotero") alFrasco(gotero.tipo);          // cada gotero regresa a su frasco
     if (a.que === "papel" && !papelToca()) papelALaPila();
   }
   escena.addEventListener("pointerup", proteger(soltar, "soltar"));
@@ -331,8 +346,8 @@ export async function iniciar(piel, { version }) {
 
   // ---------------------------------------------------------------- controles alternativos (los mismos efectos)
   const ALT = {
-    "cargar-sal": () => alFrasco("sal"),
-    "cargar-llave": () => alFrasco("llave"),
+    "cargar-sal": () => { tomar("sal"); decir("Vas a usar el gotero del agua con sal."); },
+    "cargar-llave": () => { tomar("llave"); decir("Vas a usar el gotero del agua de la llave."); },
     "gota": () => {
       gotero.vuelve = null; gotero.enFrasco = null; gotero.x = ORILLA_IZQ - 1; gotero.y = 0; gotero.z = Z_LLEVAR; soltarGota();
       const cual = gotero.tipo; setTimeout(proteger(() => { if (!arrastre && !gotero.enFrasco && !gotero.vuelve) { const g = gotero.gotas; alFrasco(cual); gotero.gotas = g; } }, "regresar el gotero"), 700);
@@ -355,14 +370,14 @@ export async function iniciar(piel, { version }) {
   function pista() {
     if (dicho && reloj() < dichoHasta) return dicho;
     const cel = central.fis, cFuera = concentracionEn(porta, MIRA_MM);
-    if (entrada < 1) return "Acercándose de 10× a 40×…";
+    if (entrada < 1) return "Cambiando del objetivo 10× al objetivo 40×…";
     if (cel.recuperada) return "La vacuola volvió a llenar la célula y la empuja contra la pared. Guarda la página en tu cuaderno.";
     if (cel.despegada && cFuera > 0.6) return "Plasmólisis: la membrana se despegó de la pared, que no se encogió. Ahora pon agua de la llave por la misma orilla.";
     if (papel.puesto && porta.papel.mojado >= 1) return "El papel ya está empapado y no jala: arrástralo fuera y toma otro.";
     if (flujo > 0) return "El papel jala: el agua corre bajo el cubreobjetos. Mira el ocular.";
     if (porta.charco > 0 && !papel.puesto) return "El agua no pasa si no jalas del otro lado: arrastra la tira de papel filtro a la orilla derecha del cubreobjetos.";
     if (cel.despegada && porta.charco <= 0) return "Para regresarle el agua: lleva el gotero del agua de la llave a la misma orilla y repite gota y papel.";
-    if (gotero.tipo === "sal") return "Toma el gotero del bulbo, llévalo a la orilla izquierda del cubreobjetos y deja el dedo quieto: así cae una gota.";
+    if (gotero.tipo === "sal") return "Toma por el bulbo el gotero del agua con sal, llévalo a la orilla izquierda del cubreobjetos y deja el dedo quieto: así cae una gota.";
     return "Lleva el gotero a la orilla izquierda del cubreobjetos y deja el dedo quieto para que caiga una gota.";
   }
   let ultimaPista = "", ultimaLectura = "", ultimoPct = "";
@@ -374,7 +389,7 @@ export async function iniciar(piel, { version }) {
     if (pct !== ultimoPct) { $("pct").textContent = pct; ultimoPct = pct; }
     const l = `Junto a la célula: ${cFuera > 0.6 ? "agua con sal" : cFuera > 0.2 ? "agua con un poco de sal" : "agua de la llave"} · gotero: ${gotero.gotas} gotas de ${gotero.tipo === "sal" ? "agua con sal" : "agua de la llave"}` + (f.minV < 0.995 ? ` · mínimo ${porciento(f.minV)} %` : "");
     if (l !== ultimaLectura) { $("lectura").textContent = l; ultimaLectura = l; }
-    if (etiqueta && reloj() > etiqueta.hasta) { $("etiqueta").hidden = true; etiqueta = null; }
+    etiqueta.seguir(reduccionPorFoco(foco) > 2.5);          // se quita sola a los 5 s o al desenfocar
   }
 
   // ---------------------------------------------------------------- cuaderno (localStorage «cv-cuaderno», mientras A hace kit/cuaderno.js)
@@ -388,7 +403,8 @@ export async function iniciar(piel, { version }) {
       const img = document.createElement("img"); img.src = g.dibujo; img.alt = "Lo que veías por el ocular";
       const p = document.createElement("p");
       const medida = g.ahora == null ? "" : ` Protoplasto ${g.ahora} %${g.minimo < g.ahora || g.plasmolisis ? ` · mínimo ${g.minimo} %` : ""}.`;
-      p.textContent = `${g.titulo} · ${new Date(g.fecha).toLocaleString("es-MX")}.${medida} Partes que tocaste: ${g.partes.length ? g.partes.join(", ") : "ninguna"}. ${g.plasmolisis ? "Plasmólisis: sí." : "Plasmólisis: todavía no."} ${g.recuperada ? "Le regresaste el agua: sí." : ""}`;
+      const cuando = new Date(g.fecha).toLocaleString("es-MX");                 // termina en «p.m.»: no lleva otro punto
+      p.textContent = `${g.titulo} · ${cuando}${cuando.endsWith(".") ? "" : "."}${medida} Partes que tocaste: ${g.partes.length ? g.partes.join(", ") : "ninguna"}. ${g.plasmolisis ? "Plasmólisis: sí." : "Plasmólisis: todavía no."} ${g.recuperada ? "Le regresaste el agua: sí." : ""}`;
       d.append(img, p); cont.append(d);
     }
     if (!$("cuaderno").open) $("cuaderno").showModal();
@@ -416,14 +432,24 @@ export async function iniciar(piel, { version }) {
     charco: Math.min(1, Math.sqrt(porta.charco / 28)), cCharco: porta.cCharco,
     caidas, manchas, usados, frente: frente(porta),
   });
-  let antes = performance.now(), listoEn = 0;
+  let antes = performance.now(), listoEn = 0, completoEn = 0;
   const cuadro = proteger((ahora) => {
     const dt = Math.min(0.05, Math.max(0, (ahora - antes) / 1000)); antes = ahora;
     paso(dt); pintarOcular(); piel.pintar(estadoEscena()); textos();
     if (!listoEn && entrada >= 1 && piel.lista()) listoEn = performance.now();
+    if (!completoEn && listoEn && (piel.completa ? piel.completa() : true)) completoEn = performance.now();   // ya llegaron todas las capas
     requestAnimationFrame(cuadro);
   }, "cuadro");
-  new ResizeObserver(proteger(() => { medirOcular(); piel.medir(); }, "medir")).observe(document.body);
+  // con los controles alternativos abiertos la página crece y se desplaza; el ocular y la mesa conservan su alto (interfaz.css)
+  const alternativos = $("alternativos"), trabajo = /** @type {HTMLElement} */ (document.querySelector(".trabajo"));
+  alternativos.addEventListener("toggle", proteger(() => {
+    document.body.classList.toggle("con-alternativos", alternativos.open);
+    if (alternativos.open) alternativos.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, "controles alternativos"));
+  new ResizeObserver(proteger(() => {
+    if (!alternativos.open) document.body.style.setProperty("--alto-trabajo", trabajo.offsetHeight + "px");
+    medirOcular(); piel.medir();
+  }, "medir")).observe(document.body);
   medirOcular(); piel.medir();
   requestAnimationFrame(cuadro);
   listo = true;
@@ -431,11 +457,12 @@ export async function iniciar(piel, { version }) {
   // gancho de las pruebas (pruebas/probar-look-dev.mjs): estado y dónde poner el dedo, en px de la página
   /** @type {any} */ (window).__sub = {
     listo: () => listo && entrada >= 1 && piel.lista(),
+    completo: () => listo && entrada >= 1 && (piel.completa ? piel.completa() : piel.lista()),
     peorCaso: (si) => { peorCaso = !!si; },
     estado: () => ({ V: central.fis.V, pct: porciento(central.fis.V), pctMin: porciento(central.fis.minV), despegada: central.fis.despegada, recuperada: central.fis.recuperada,
       minV: central.fis.minV, gotas: porta.gotas, charco: porta.charco, papel: { ...porta.papel, enPila: papel.enPila }, frente: frente(porta), cFuera: concentracionEn(porta, MIRA_MM),
       foco, calidad, acerca, cerca: quiereCerca, tocadas: [...tocadas], usados, gotero: { tipo: gotero.tipo, cargadas: gotero.gotas, enFrasco: gotero.enFrasco, apretando: gotero.apretando },
-      mm: { gotero: [gotero.x, gotero.y, gotero.z], papel: [papel.x, papel.y, papel.z] }, listoEn, piel: piel.estado?.() }),
+      mm: { gotero: [gotero.x, gotero.y, gotero.z], papel: [papel.x, papel.y, papel.z] }, listoEn, completoEn, piel: piel.estado?.() }),
     puntos: () => {
       const r = perilla.getBoundingClientRect(), e = escena.getBoundingClientRect();
       const nuc = puntoDe(central, "nucleo"), vac = puntoDe(central, "vacuola");
