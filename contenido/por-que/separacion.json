@@ -1,0 +1,146 @@
+{
+  "pieza": "separacion",
+  "nombre": "Separación de mezclas",
+  "conectado": false,
+  "momentos": [
+    {
+      "id": "la_sal_no_desaparece",
+      "sale": {
+        "paso": "agitar",
+        "error": "no_disolvio"
+      },
+      "titulo": "¿A dónde se fue la sal?",
+      "que_paso": "Revolviste y la sal ya no se ve. No se perdió: sigue en el agua.",
+      "por_que": "El agua rodea cada pedacito cargado de la sal y lo separa de los demás. Son tan chicos que no se ven.",
+      "regla": "Disolver no es desaparecer: la materia se conserva. Por eso luego puedes recuperarla.",
+      "fuentes": [
+        "os_disolver",
+        "os_mezclas"
+      ]
+    },
+    {
+      "id": "homogenea_o_no",
+      "sale": {
+        "paso": "clasificar"
+      },
+      "titulo": "¿Por qué es heterogénea?",
+      "que_paso": "La sal ya no se distingue, pero la arena sí.",
+      "por_que": "El agua con sal es igual en todas partes. Con arena no: abajo hay más granos que arriba.",
+      "regla": "Homogénea: igual en cualquier parte. Heterogénea: cambia de un lugar a otro.",
+      "fuentes": [
+        "os_mezclas"
+      ]
+    },
+    {
+      "id": "mojar_el_papel",
+      "sale": {
+        "paso": "mojar"
+      },
+      "titulo": "¿Por qué mojar el papel?",
+      "que_paso": "Con unas gotas, el papel se pegó al embudo.",
+      "por_que": "Mojado, el papel sella la orilla contra el vidrio y la mezcla no se escapa por un lado.",
+      "regla": "Todo el líquido debe pasar por el papel, no junto a él. Si no, no se filtra.",
+      "fuentes": [
+        "hope"
+      ]
+    },
+    {
+      "id": "agitador_de_guia",
+      "sale": {
+        "paso": "guia",
+        "error": "salpicar"
+      },
+      "titulo": "¿Por qué verter por el agitador?",
+      "que_paso": "Sin la varilla, el chorro cayó de golpe y salpicó.",
+      "por_que": "El líquido se pega al vidrio y baja por la varilla. Sin ella también puede escurrir por fuera del vaso.",
+      "regla": "Lo que se derrama ya no se recupera, y tu resultado sale menor.",
+      "fuentes": [
+        "hope"
+      ],
+      "verificar": [
+        "Que «se pega al vidrio»: la fuente dice que la varilla dirige el líquido y evita que escurra por fuera, sin explicar por qué."
+      ]
+    },
+    {
+      "id": "no_llenar_el_papel",
+      "sale": {
+        "paso": "verter",
+        "error": "rebasar_el_papel"
+      },
+      "titulo": "¿Por qué no llenarlo?",
+      "que_paso": "La mezcla pasó por encima del papel y el filtrado salió turbio.",
+      "por_que": "Entre el papel y el embudo hay un hueco. Lo que rebasa la orilla baja por ahí sin filtrarse y lleva arena.",
+      "regla": "El papel solo separa lo que lo atraviesa. Por eso el nivel queda siempre abajo de su orilla.",
+      "fuentes": [
+        "hope"
+      ],
+      "verificar": [
+        "La fuente dice no llenar el cono porque el sólido puede perderse; lo del hueco es deducción."
+      ]
+    },
+    {
+      "id": "pasa_la_sal",
+      "sale": {
+        "paso": "explicar"
+      },
+      "titulo": "¿Por qué la sal pasó y la arena no?",
+      "que_paso": "La arena se quedó en el papel. La sal pasó con el agua.",
+      "por_que": "El papel tiene hoyitos llamados poros. Los granos de arena no caben; la sal disuelta está en partes diminutas y sí cabe.",
+      "regla": "Filtrar separa por tamaño: detiene lo que no se disolvió. Lo disuelto necesita otro método.",
+      "fuentes": [
+        "nichols_filtrar",
+        "os_disolver"
+      ]
+    },
+    {
+      "id": "se_va_el_agua",
+      "sale": {
+        "paso": "hervir"
+      },
+      "titulo": "¿Por qué se va el agua y la sal no?",
+      "que_paso": "El agua hirvió y se fue como vapor. En la cápsula quedó la sal.",
+      "por_que": "El agua hierve cerca de los 100 °C. La sal necesita más de 1 400 °C: tu flama no la hace hervir ahí.",
+      "regla": "Cada sustancia hierve a su propia temperatura. Evaporar aprovecha esa diferencia.",
+      "fuentes": [
+        "pubchem_sal",
+        "os_hervir"
+      ],
+      "verificar": [
+        "En ciudades altas el agua hierve a menos de 100 °C: ajustar si se conecta con la altitud."
+      ]
+    },
+    {
+      "id": "la_sal_brinca",
+      "sale": {
+        "paso": "bajar",
+        "error": "flama_alta_al_final"
+      },
+      "titulo": "¿Por qué bajar la flama?",
+      "que_paso": "Con poco líquido y mucha flama, la sal brincó fuera de la cápsula.",
+      "por_que": "Queda agua atrapada entre los granos. Si se calienta de golpe, se vuelve vapor y los avienta.",
+      "regla": "Al final se calienta poco a poco. La sal que brinca quema y además ya no la pesas.",
+      "fuentes": [
+        "rsc"
+      ],
+      "verificar": [
+        "La causa: la página de la RSC no abrió. Solo se alcanzó a leer que la sal caliente puede saltar al final."
+      ]
+    },
+    {
+      "id": "cuanto_recuperaste",
+      "sale": {
+        "paso": "calcular"
+      },
+      "titulo": "¿Por qué no salió 100 %?",
+      "que_paso": "Pusiste 10 g de sal y recuperaste un poco menos.",
+      "por_que": "La sal no se destruyó: algo quedó en el papel, en el vaso o en la varilla.",
+      "regla": "La materia se conserva, pero en el laboratorio casi nunca se junta toda. Si te da más de 100 %, algo sobra: arena o agua.",
+      "fuentes": [
+        "os_mezclas"
+      ],
+      "verificar": [
+        "Lo que sobra (arena o agua) es deducción; la fuente solo dice que rara vez se recupera todo."
+      ]
+    }
+  ]
+}

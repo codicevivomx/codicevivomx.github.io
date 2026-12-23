@@ -1,0 +1,95 @@
+{
+  "pieza": "estereoscopio",
+  "nombre": "Microscopio estereoscópico",
+  "conectado": false,
+  "momentos": [
+    {
+      "id": "luz_arriba",
+      "sale": {
+        "paso": "luz",
+        "error": "silueta"
+      },
+      "titulo": "¿Por qué la luz va arriba?",
+      "que_paso": "Con la luz de abajo, la hormiga parece una sombra negra. Con la de arriba se ven sus colores.",
+      "por_que": "La hormiga no deja pasar la luz. Para verla, la luz tiene que rebotar en ella y llegar a tus ojos.",
+      "regla": "Lo opaco se mira con luz reflejada. Lo transparente se mira con luz que lo atraviesa.",
+      "fuentes": [
+        "wiki_estereo",
+        "fsu_estereo"
+      ]
+    },
+    {
+      "id": "placa_opaca",
+      "sale": {
+        "error": "placa_opaca"
+      },
+      "titulo": "¿Por qué quedó todo oscuro?",
+      "que_paso": "Prendiste la luz de abajo y no se ve nada.",
+      "por_que": "La placa blanca o negra tapa el paso: la luz se queda debajo.",
+      "regla": "La luz de abajo solo sirve si todo el camino es transparente. Por eso se cambia a la placa de cristal.",
+      "fuentes": [
+        "fsu_estereo"
+      ],
+      "verificar": [
+        "La fuente explica las dos luces; que esta placa tape la de abajo sale del diseño del aparato."
+      ]
+    },
+    {
+      "id": "dos_ojos",
+      "sale": {
+        "paso": "tubos"
+      },
+      "titulo": "¿Por qué dos oculares?",
+      "que_paso": "Cuando juntaste los dos círculos en uno, la muestra se vio con relieve.",
+      "por_que": "Cada ojo la mira desde un ángulo un poco distinto. Tu cerebro une las dos imágenes y calcula qué está más cerca.",
+      "regla": "Es la misma razón por la que ves en 3D con tus dos ojos. Tapa uno y verás que el relieve baja.",
+      "fuentes": [
+        "wiki_estereo"
+      ],
+      "verificar": [
+        "Que al tapar un ojo «el relieve baja»: probarlo con el aparato real."
+      ]
+    },
+    {
+      "id": "dioptria",
+      "sale": {
+        "paso": "dioptria"
+      },
+      "titulo": "¿Por qué girar el anillo?",
+      "que_paso": "Un ojo ya veía nítido y el otro no. El anillo arregló solo ese lado.",
+      "por_que": "Tus dos ojos pueden enfocar un poco distinto. Las perillas mueven los dos lados a la vez; el anillo, solo uno.",
+      "regla": "Primero se enfoca un ojo con las perillas y luego el otro con el anillo. Así los dos quedan bien al mismo tiempo.",
+      "fuentes": [],
+      "verificar": [
+        "Todo el texto: es la forma usual de ajustarlo, pero falta abrir un manual que lo explique."
+      ]
+    },
+    {
+      "id": "aumento_total",
+      "sale": {
+        "paso": "aumento4"
+      },
+      "titulo": "¿Por qué son 40 aumentos?",
+      "que_paso": "Pusiste 4× en el selector y ves la muestra 40 veces más grande.",
+      "por_que": "La primera lente la agranda 4 veces y el ocular agranda esa imagen otras 10.",
+      "regla": "Los aumentos se multiplican, no se suman: 4 × 10 = 40.",
+      "fuentes": [
+        "os_lentes"
+      ]
+    },
+    {
+      "id": "poco_aumento",
+      "sale": {
+        "paso": "aumento2"
+      },
+      "titulo": "¿Por qué aumenta tan poco?",
+      "que_paso": "Este aparato aumenta menos que el otro microscopio, pero cabe el animal completo.",
+      "por_que": "Está hecho para ver cosas enteras: deja mucho espacio abajo de la lente y enfoca una parte más gruesa.",
+      "regla": "No se puede tener todo: cuanto más detalle fino separa una lente, menos espacio y menos grosor enfocado deja.",
+      "fuentes": [
+        "wiki_estereo",
+        "fsu_estereo"
+      ]
+    }
+  ]
+}

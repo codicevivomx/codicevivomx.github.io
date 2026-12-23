@@ -1,0 +1,152 @@
+{
+  "velab": {
+    "que": "Ficha del microscopio Velab VE-M5",
+    "url": "https://cdn.shopify.com/s/files/1/0258/6866/4931/files/VE-M5_ENG.pdf",
+    "leida": "leída por el taller al hacer la pieza (datos-instrumentos)"
+  },
+  "os_micro": {
+    "que": "OpenStax, Microbiology, 2.3 Instruments of Microscopy",
+    "url": "https://openstax.org/books/microbiology/pages/2-3-instruments-of-microscopy",
+    "leida": "leída el 23 dic 2026"
+  },
+  "fsu_aceite": {
+    "que": "Florida State University, Microscopy Primer: Immersion Media",
+    "url": "https://micro.magnet.fsu.edu/primer/anatomy/immersion.html",
+    "leida": "leída el 23 dic 2026"
+  },
+  "fsu_condensador": {
+    "que": "Florida State University, Microscopy Primer: Condensers",
+    "url": "https://micro.magnet.fsu.edu/primer/anatomy/condensers.html",
+    "leida": "leída el 23 dic 2026"
+  },
+  "fsu_estereo": {
+    "que": "Florida State University, Microscopy Primer: Stereomicroscopy",
+    "url": "https://micro.magnet.fsu.edu/primer/anatomy/stereohome.html",
+    "leida": "leída el 23 dic 2026"
+  },
+  "wiki_estereo": {
+    "que": "Wikipedia (en), Stereo microscope",
+    "url": "https://en.wikipedia.org/wiki/Stereo_microscope",
+    "leida": "leída el 23 dic 2026"
+  },
+  "os_lentes": {
+    "que": "OpenStax, College Physics 2e, 26.4 Microscopes",
+    "url": "https://openstax.org/books/college-physics-2e/pages/26-4-microscopes",
+    "leida": "leída el 23 dic 2026"
+  },
+  "uabc": {
+    "que": "UABC, Manual de Química, reglas 11 y 13 del laboratorio",
+    "url": "https://ciencias.ens.uabc.mx/documentos/manual/bio/ManualdeQuimica.pdf",
+    "leida": "leída el 23 dic 2026"
+  },
+  "uchile": {
+    "que": "Universidad de Chile, Protocolo de uso de mechero",
+    "url": "https://quimica.uchile.cl/dam/jcr:ea211d45-bc43-4ebf-9553-8fd842db90c1/Protocolo-Uso-de-Mechero.pdf",
+    "leida": "leída el 23 dic 2026"
+  },
+  "flinn": {
+    "que": "Flinn Scientific, Bunsen Burner",
+    "url": "https://www.flinnsci.com/api/library/Download/8da5921ef5fd46c890be345ff2c06292",
+    "leida": "leída el 23 dic 2026"
+  },
+  "asu": {
+    "que": "Arizona State University, Bunsen burner safety tips",
+    "url": "https://www.asu.edu/ehs/documents/bunsen-burner-safety-tips.pdf",
+    "leida": "leída el 23 dic 2026"
+  },
+  "ebsco": {
+    "que": "EBSCO Research Starters, Bunsen burner",
+    "url": "https://ebsco.com/research-starters/science/bunsen-burner",
+    "leida": "leída el 23 dic 2026"
+  },
+  "wiki_mechero": {
+    "que": "Wikipedia (en), Bunsen burner",
+    "url": "https://en.wikipedia.org/wiki/Bunsen_burner",
+    "leida": "leída el 23 dic 2026"
+  },
+  "wiki_glp": {
+    "que": "Wikipedia (en), Liquefied petroleum gas",
+    "url": "https://en.wikipedia.org/wiki/Liquefied_petroleum_gas",
+    "leida": "leída el 23 dic 2026"
+  },
+  "os_conveccion": {
+    "que": "OpenStax, College Physics 2e, 14.6 Convection",
+    "url": "https://openstax.org/books/college-physics-2e/pages/14-6-convection",
+    "leida": "leída el 23 dic 2026"
+  },
+  "os_conduccion": {
+    "que": "OpenStax, College Physics 2e, 14.5 Conduction",
+    "url": "https://openstax.org/books/college-physics-2e/pages/14-5-conduction",
+    "leida": "leída el 23 dic 2026"
+  },
+  "hervir": {
+    "que": "LibreTexts (Nichols), 1.4B Controlled Boiling",
+    "url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_Lab_Techniques_(Nichols)/01%3A_General_Techniques/1.04%3A_Heating_and_Cooling_Methods/1.4B%3A_Controlled_Boiling",
+    "leida": "leída el 23 dic 2026"
+  },
+  "smu": {
+    "que": "Southern Methodist University, Triple Beam Balance",
+    "url": "https://www.physics.smu.edu/scalise/apparatus/triplebeam/",
+    "leida": "leída el 23 dic 2026"
+  },
+  "ohaus": {
+    "que": "OHAUS, manual de la balanza de triple brazo",
+    "url": "https://assets.testequity.com/te1/Documents/pdf/Ohaus/Ohaus_750-S0_Scale_Manual_0826.pdf",
+    "leida": "leída el 23 dic 2026"
+  },
+  "os_palanca": {
+    "que": "OpenStax, College Physics 2e, 9.2 The Second Condition for Equilibrium",
+    "url": "https://openstax.org/books/college-physics-2e/pages/9-2-the-second-condition-for-equilibrium",
+    "leida": "leída el 23 dic 2026"
+  },
+  "os_masa": {
+    "que": "OpenStax, College Physics 2e, 4.3 Newton's Second Law",
+    "url": "https://openstax.org/books/college-physics-2e/pages/4-3-newtons-second-law-of-motion-concept-of-a-system",
+    "leida": "leída el 23 dic 2026"
+  },
+  "chemedx": {
+    "que": "ChemEd X, ChemPages Lab: Weighing Hot Objects",
+    "url": "https://www.chemedx.org/JCESoft/jcesoftSubscriber/ChemPagesLab/modules/balance/balhot.htm",
+    "leida": "leída el 23 dic 2026"
+  },
+  "wiki_paralaje": {
+    "que": "Wikipedia (en), Parallax, sección del error de paralaje",
+    "url": "https://en.wikipedia.org/wiki/Parallax",
+    "leida": "leída el 23 dic 2026"
+  },
+  "os_mezclas": {
+    "que": "OpenStax, Chemistry 2e, 1.2 Phases and Classification of Matter",
+    "url": "https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter",
+    "leida": "leída el 23 dic 2026"
+  },
+  "os_disolver": {
+    "que": "OpenStax, Chemistry 2e, 11.2 Electrolytes",
+    "url": "https://openstax.org/books/chemistry-2e/pages/11-2-electrolytes",
+    "leida": "leída el 23 dic 2026"
+  },
+  "os_hervir": {
+    "que": "OpenStax, Chemistry 2e, 10.3 Phase Transitions",
+    "url": "https://openstax.org/books/chemistry-2e/pages/10-3-phase-transitions",
+    "leida": "leída el 23 dic 2026"
+  },
+  "hope": {
+    "que": "LibreTexts (Hope College), Filtration Techniques",
+    "url": "https://chem.libretexts.org/Courses/Hope_College/General_Chemistry_Labs/How-To_Guides/Proper_Laboratory_Technique/Filtration_Techniques",
+    "leida": "leída el 23 dic 2026"
+  },
+  "nichols_filtrar": {
+    "que": "LibreTexts (Nichols), 1.5C Gravity Filtration",
+    "url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_Lab_Techniques_(Nichols)/01%3A_General_Techniques/1.05%3A_Filtering_Methods/1.5C%3A_Gravity_Filtration",
+    "leida": "leída el 23 dic 2026"
+  },
+  "pubchem_sal": {
+    "que": "PubChem, cloruro de sodio: punto de ebullición y solubilidad",
+    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5234",
+    "leida": "leída el 23 dic 2026"
+  },
+  "rsc": {
+    "que": "RSC Education, Separating sand and salt by filtering and evaporation",
+    "url": "https://edu.rsc.org/experiments/separating-sand-and-salt-by-filtering-and-evaporation/386.article",
+    "leida": "NO se abrió: solo se vio un fragmento en el buscador"
+  }
+}
