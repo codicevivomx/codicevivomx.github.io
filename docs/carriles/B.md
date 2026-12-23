@@ -1413,3 +1413,12 @@ de OpenStax en archivos de otros carriles (no los toqué; va en «Pedidos»).
 - **Cuarto turno del paramecio (04:48–04:57, 8.9 min, sin otro carril corriendo): 133 de 133.** Con eso las tres
   suites pasan completas con las capas nuevas. Del paramecio abrí yo el carro de cerca a 360, 390 y 412 y «en la
   orilla» a 390: cubreobjetos con sus cuatro orillas, carro entero con la laminilla, sin recortes.
+- **Capturas del paramecio (57), abiertas una por una por un ayudante; lo que marcó lo abrí yo.** Las capas nuevas
+  están bien en las tres medidas (cuatro orillas, carro entero y pegado a la laminilla, nada café suelto). Lo demás
+  es del paramecio de antes de esta ronda y **no lo cambié** (queda para su siguiente vuelta, con su suite):
+  la etiqueta «Surco oral» se sale del ocular por la izquierda o tapa a un segundo paramecio (360 y 412, en
+  deluxe y ligera); la tira de papel usada queda cortada por la orilla de la mesa; con el papel puesto la guía
+  sigue en «Gotero lleno de metilcelulosa.»; dice «vacuolas de alimento: 9» cuando ya no se dibuja ninguna; en
+  el cuaderno, a 390, la hora se parte en dos renglones; el tubo del gotero casi no se ve; en ligera no se leen
+  los letreros de los frascos. Tres capturas salen en otro momento que sus gemelas (412-05 a media vuelta de la
+  cámara, 390-11, y los latidos en 07 y 10): es de cuándo toma la foto la prueba, no de la página.
