@@ -1038,14 +1038,19 @@ if (va("laminillas")) {
     for (const p of d.planos) { await enfocarZ(p.z); imgs[p.id] = await leerCampo(); nit[p.id] = await nitidez(); }
     const ids = d.planos.map((p) => p.id), difs = ids.filter((x) => x !== "medio").map((x) => dif(imgs.medio, imgs[x]));   // cada plano contra el del medio
     // barrido medio → otro plano en 12 pasos: el salto más grande entre dos pasos, contra el cambio total (FOTOS=<carpeta> guarda cada paso)
-    const otro = d.planos.find((p) => p.z !== 0), pasos = [];
-    const NP = +(process.env.NP || 12);
-    for (let i = 0; i <= NP; i++) { await enfocarZ(otro.z * i / NP); pasos.push(await leerCampo()); await guardarCampo(i); if (process.env.FOTOS && !tema) await fotoCampo(`${process.env.FOTOS}/${m}-${[4, 10, 40][k]}x-${String(i).padStart(2, "0")}.png`); }
+    // Si la calidad automática cambia la resolución del campo a medio barrido (pasa en deluxe: de 2 a 1.5 px por px), los
+    // pasos de antes y de después no se pueden comparar pixel por pixel: el barrido se repite ya con la resolución nueva.
+    const otro = d.planos.find((p) => p.z !== 0), NP = +(process.env.NP || 12); let pasos = [], repetido = 0;
+    for (let vez = 0; vez < 3; vez++) {
+      pasos = []; const anchos = new Set();
+      for (let i = 0; i <= NP; i++) { await enfocarZ(otro.z * i / NP); pasos.push(await leerCampo()); anchos.add(await guardarCampo(i)); if (process.env.FOTOS && !tema) await fotoCampo(`${process.env.FOTOS}/${m}-${[4, 10, 40][k]}x-${String(i).padStart(2, "0")}.png`); }
+      if (anchos.size === 1) break; repetido++;
+    }
     const bruto = pasos.slice(1).map((a, i) => dif(a, pasos[i])), totalBruto = dif(pasos[0], pasos.at(-1));   // la medida de antes (64 × 64, con el ruido de un nivel): solo se anota
     const { saltos, total } = JSON.parse(await medirBarrido()), maxSalto = Math.max(...saltos);
     res.push({ prueba: `planos ${m} ${[4, 10, 40][k]}× ${tema || "#a"}: cada plano distinto y paso suave`, planos: ids.join("/"), difs, nitidez: nit, total, maxSalto, saltos, razon: +(maxSalto / total).toFixed(2),
-      razonAntes: +(Math.max(...bruto) / totalBruto).toFixed(2),
-      ok: d.planos.length >= 2 && difs.every((x) => x > 0.6) && total > 0 && maxSalto < total * 0.45 && (await evalua("(window.__errores || []).length")) === 0 });
+      razonAntes: +(Math.max(...bruto) / totalBruto).toFixed(2), ...(repetido ? { repetido } : {}),
+      ok: d.planos.length >= 2 && difs.every((x) => x > 0.6) && repetido < 3 && total > 0 && maxSalto < total * 0.45 && (await evalua("(window.__errores || []).length")) === 0 });
     if (m === "cebolla" && k === 2 && !tema) for (const p of d.planos) { await enfocarZ(p.z); await foto(`cel-plano-cebolla-40x-${p.id}.png`); }
   }
 

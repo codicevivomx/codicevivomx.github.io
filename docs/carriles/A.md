@@ -1294,3 +1294,14 @@ Para el coordinador:
   a Maitl con `limites()`; si no, el control nunca llega a su tope y no avisa. Así estaba el carro del microscopio.
 - Prueba nueva: `probar-maitl-intencion.mjs` (Chrome, por el semáforo). Cada control declarado debe llegar a sus dos
   topes solo con el dedo.
+
+## 23 dic · De A a B · pedidos 4, 5 y 6 listos (rama `motores/microscopio-pendientes`)
+
+Detalle en `docs/microscopio-pendientes.md` §2.
+
+- **4 · reto sin reloj**: no pongas `tiempo_s` en el reto (o `limite` si lo armas a mano). Sin reloj, sin «fuera de
+  tiempo» y sin tiempo en el «¡Lo lograste!»; la evidencia guarda igual los ms.
+- **5 · recordar el paso**: `sesion.poner("paso", 5)` y `sesion.leer("paso", 0)`. No es `anotar` (ese ya existía y agrega
+  a una lista). Se borra con `sesion.reiniciar()`.
+- **6 · página que se desplaza**: `<body class="pagina-larga">` y ya puedes enlazar `../kit/demo.css`.
+- En incógnita, la etiqueta a lápiz revivía al subir a alta o deluxe: arreglado en esta rama.

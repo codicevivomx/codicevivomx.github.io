@@ -57,3 +57,14 @@ prender las calcas del nivel que entra, y con ellas las etiquetas de las laminil
 prendían las dos etiquetas, la de cebolla y la de mejilla, hasta el siguiente movimiento). Arreglo en
 `microscopio-demo/demo.js`: la página vuelve a acomodar el modelo en cada cuadro de la transición. La prueba pide ahora
 una sola etiqueta sin incógnita y ninguna con incógnita, en los tres niveles.
+
+### La medida nueva en deluxe: el campo cambia de resolución a medio barrido
+
+Con la medida nueva, la primera corrida del grupo `laminillas` dio alta 106 ok, ligera 106 ok y **deluxe 3 fallas**
+(cebolla 40×, mejilla 10×, hoja 10×): un solo paso con un cambio de 10 a 13 niveles, mayor que todo el barrido. Causa:
+en deluxe, con la tarjeta, la calidad automática cambia la resolución del campo del ocular a medio barrido (de 676 a
+507 px de ancho, y a veces de regreso), y los pasos de antes y de después no se pueden comparar pixel por pixel. No es
+un corte entre planos (la medida de antes, a 64 × 64, da 0.22 a 0.31 en esos mismos barridos). La prueba repite el
+barrido cuando el campo cambió de tamaño (hasta dos veces; lo anota en `repetido`) y falla si no logra uno parejo.
+Que el campo cambie de resolución mientras se enfoca queda anotado en `docs/medidas-pendientes.md`: **rendimiento sin
+medir**.
