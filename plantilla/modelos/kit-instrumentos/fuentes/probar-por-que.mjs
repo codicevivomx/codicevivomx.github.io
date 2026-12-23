@@ -1,6 +1,6 @@
 // probar-por-que.mjs — «¿Por qué?» de Tlamatini (kit/por-que.js): los textos de contenido/por-que en su página de prueba, a
 // 360, 390 px y 16:9, con toques y teclado; y, sin conectarlo, puesto un momento en las cinco piezas reales para ver que no
-// tape nada (REAL=no lo salta). En la PC de Gato, con el semáforo:
+// tape nada (REAL=no lo salta; SOLO=mechero corre solo esa pieza). En la PC de Gato, con el semáforo:
 //   CARRIL=E PUERTO=8005 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-por-que" "node plantilla/modelos/kit-instrumentos/fuentes/probar-por-que.mjs [carpeta de capturas]"
 import { createServer } from "node:http";
 import { mkdirSync, readdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
@@ -29,7 +29,7 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 const srv = createServer((q, r) => readFile(join(RAIZ, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")), (e, d) => {
   if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": MIME[extname(q.url.split("?")[0]) || ".html"] || "application/octet-stream" }); r.end(d); })).listen(PUERTO);
 abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`, "--hide-scrollbars", "about:blank"]);
-setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 420000).unref();
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 600000).unref();
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 60 && !ws; i++) { try { const p = (await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json()).find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {} await w(250); }
@@ -52,7 +52,8 @@ const estado = () => js("__porque.PQ.estado()");
 const texto = () => js(`document.querySelector(".porque-texto").textContent`);
 const BOTON = ".porque-boton", PASO = (k) => `.porque-escalones button:nth-child(${k})`;
 // lo visible del componente: 44 px, dentro de la pantalla, sin cortes; y no pisa el lugar del instrumento
-const medir = () => js(`(() => { const malos = [], q = document.querySelector(".porque"), c = q.getBoundingClientRect(), i = document.getElementById("instrumento").getBoundingClientRect();
+const medir = () => js(`(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);   // la página acomoda el instrumento en el cuadro siguiente
+   const malos = [], q = document.querySelector(".porque"), c = q.getBoundingClientRect(), i = document.getElementById("instrumento").getBoundingClientRect();
   for (const b of q.querySelectorAll("button")) { const r = b.getBoundingClientRect(); if (!r.width) continue; if (r.height < 44) malos.push("chico " + b.textContent); if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) malos.push("fuera " + b.textContent); if (b.scrollWidth > b.clientWidth + 1) malos.push("cortado " + b.textContent); }
   const p = q.querySelector(".porque-panel"); if (p.scrollHeight > p.clientHeight + 1) malos.push("hay que deslizar para leer");
   if (c.height && c.left < i.right && c.right > i.left && c.top < i.bottom && c.bottom > i.top) malos.push("tapa el instrumento"); if (i.height < 120) malos.push("instrumento de " + Math.round(i.height) + " px");
@@ -67,9 +68,9 @@ async function recorrido(nombre, W, H, movil) {
     for (const [k, m] of textos[p].entries()) {
       const di = (t) => fallas.push(`${p}.${m.id}: ${t}`), urge = m.id === "huele_a_gas";
       for (const via of ["#b-paso", "#b-error"]) {
-        await js(`(() => { __porque.PQ.limpiar(); const s = document.getElementById("s-momento"); s.selectedIndex = ${k}; __porque.elegir(); })()`);
+        await js(`(() => { const s = document.getElementById("s-momento"); s.selectedIndex = ${k}; __porque.elegir(); })()`);
         if (await js(`document.querySelector("${via}").disabled`)) continue;
-        await js(`document.querySelector("${via}").click()`); await hasta(`__porque.PQ.estado().id !== null`, `${m.id} sale`);
+        await js(`__porque.PQ.limpiar(); document.querySelector("${via}").click()`); await hasta(`__porque.PQ.estado().id !== null`, `${m.id} sale`);
         const e = await estado(); if (e.id !== m.id) di(`salió ${e.id}`); if (e.abierto !== urge) di(urge ? "la seguridad no se abrió" : "se abrió solo");
       }
       if (await js(`document.querySelectorAll(".porque-boton").length`) !== 1) di("más de un botón");
@@ -94,11 +95,11 @@ async function manos(W, H) {
   await foto(`${W}-0-antes`); await tocar("#b-practica");
   await elige("cerillo_primero"); await tocar("#b-error"); await hasta(`__porque.PQ.estado().id === "cerillo_primero"`); await foto(`${W}-1-boton`);
   await tocar(BOTON); await tocar(PASO(2)); await foto(`${W}-2-abierto`);
-  ok(await js(`document.getElementById("pasos").classList.contains("minimizada")`), "al leer, la tarjeta de Guíame se encoge");
+  ok(await js(`!document.getElementById("pasos").getClientRects().length`), "al leer, la tarjeta de Guíame deja su lugar");
   await tocar("#b-practica"); ok(await js(`document.getElementById("b-practica").textContent`) === "Práctica: 2", "con el panel abierto la práctica sigue respondiendo");
   await manda("calada"); let e = await estado(); ok(e.id === "cerillo_primero" && e.abierto && e.espera === "flama_calada" && /arde todo a la vez/.test(await texto()), "otro error no cambia lo que se está leyendo");
   await tocar(BOTON); e = await estado(); ok(e.id === "flama_calada" && !e.abierto, "al cerrar sale el que esperaba, cerrado");
-  ok(!await js(`document.getElementById("pasos").classList.contains("minimizada")`), "al cerrar, Guíame regresa como estaba");
+  ok(await js(`!!document.getElementById("pasos").getClientRects().length`), "al cerrar, Guíame regresa como estaba");
   const p = await punto("#b-practica"); await dedo("touchStart", p); await manda("mano_sobre_flama"); ok((await estado()).id === "flama_calada", "con el dedo en la pantalla el botón no cambia");
   await dedo("touchEnd", p); await hasta(`__porque.PQ.estado().id === "mano_arriba"`); ok(true, "al soltar, sale el nuevo");
   // seguridad: completa, encima de lo que se lee, sin robar el foco
@@ -122,9 +123,10 @@ async function manos(W, H) {
 
 // ---- en las piezas de verdad, puesto solo por esta prueba: la cámara lo toma en cuenta y no queda encima de nada
 const REALES = { microscopio: ["microscopio-demo", "error", "choque"], estereoscopio: ["estereoscopio", "error", "placa_opaca"], balanza: ["balanza", "error", "sin_cero"], mechero: ["mechero", "error", "fuga"], separacion: ["separacion", "error", "no_disolvio"] };
-async function reales(W, H) {
-  console.log(`\nen las piezas · ${W} px`); await pantalla(W, H, true);
+async function reales(W, H, movil = true) {
+  console.log(`\nen las piezas · ${W} px`); await pantalla(W, H, movil);
   for (const [p, [ruta, campo, valor]] of Object.entries(REALES)) {
+    if (process.env.SOLO && process.env.SOLO !== p) continue;
     await abrir(`${ruta}/`, `!!document.getElementById("empezar")?.getClientRects().length`);
     await js(`localStorage.clear()`); await abrir(`${ruta}/?captura=1`, `document.readyState === "complete"`);
     await js(`document.getElementById("empezar").click()`); await hasta(`!document.getElementById("escena").hidden && document.getElementById("cargando").hidden`, `${p} arranca`, 900);
@@ -132,18 +134,29 @@ async function reales(W, H) {
     await js(`(async () => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../kit/por-que.css"; const c = new Promise((r) => { l.onload = r; }); document.head.append(l); await c;
       const m = await import("../kit/por-que.js"); window.__porque = { PQ: m.crearPorQue({ pieza: "${p}" }) }; await __porque.PQ.ocurrio("${campo}", "${valor}"); })()`);
     const encima = () => js(`(() => { const c = document.querySelector(".porque").getBoundingClientRect(), malos = [];
-      for (const s of ["#pasos", ".acciones", ".barra", "#vistas", "#b-sonido"]) { const e = document.querySelector(s); if (!e || e.closest("[hidden]") || getComputedStyle(e).visibility === "hidden") continue; const q = e.getBoundingClientRect(); if (q.height && q.width && c.left < q.right && c.right > q.left && c.top < q.bottom && c.bottom > q.top) malos.push(s); }
-      if (c.left < 0 || c.right > innerWidth || c.top < 0 || c.bottom > innerHeight) malos.push("fuera"); return malos; })()`);
-    if (!(await estado()).abierto) { await w(1500); const m = await encima(); ok(!m.length, `${p}: el botón no se encima`, m.join()); await foto(`real-${p}-${W}-1`); await tocar(BOTON); }
+      for (const s of ["#pasos", ".acciones", ".barra", "#vistas", "#b-sonido", "#pista", "#brazos", "#preparar > summary", "#preparar[open] > div", "#alternativos > summary", "#mini"]) { const e = document.querySelector(s); if (!e || e.closest("[hidden]") || getComputedStyle(e).visibility === "hidden") continue; const q = e.getBoundingClientRect(); if (q.height && q.width && c.left < q.right && c.right > q.left && c.top < q.bottom && c.bottom > q.top) malos.push(s); }
+      if (c.left < 0 || c.right > innerWidth || c.top < 0 || c.bottom > innerHeight) malos.push("fuera");
+      const b = document.querySelector(".porque-boton").getBoundingClientRect(); if (b.width && !document.querySelector(".porque").contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))) malos.push("algo tapa el botón"); return malos; })()`);
+    const toque = async (sel) => { if (movil) await tocar(sel); else await js(`document.querySelector(${JSON.stringify(sel)}).click()`); };
+    // «Prepárate» desplegado: el botón espera y sale al plegarlo
+    if (await js(`!!document.querySelector("#preparar[open]")`) && movil) { await js(`__porque.PQ.limpiar()`); await js(`__porque.PQ.ocurrio("error", "gas_antes")`);
+      ok(await js(`!document.querySelector(".porque-boton").getClientRects().length`), `${p}: con «Prepárate» desplegado el botón espera`);
+      await js(`document.querySelectorAll("#preparar [data-listo]").forEach((b) => b.click())`); await hasta(`!document.getElementById("preparar").open && !!document.querySelector(".porque-boton").getClientRects().length`, "se pliega y sale el botón"); await w(1500); const m = await encima(); ok(!m.length, `${p}: al plegarlo sale y no se encima`, m.join()); await foto(`real-${p}-${W}-1`);
+      await js(`document.getElementById("preparar").open = true`); await js(`__porque.PQ.ocurrio("${campo}", "${valor}")`); }
+    if (!(await estado()).abierto) { await w(1500); const m = await encima(); if (W === 360 && await js(`document.querySelector(".zona-conocer").getBoundingClientRect().right > innerWidth * 0.3`)) m.push("estorba al encuadre"); ok(!m.length, `${p}: el botón no se encima`, m.join()); await foto(`real-${p}-${W}-1`); await toque(BOTON); }
     await w(1500); const m = await encima(), alto = await js(`Math.round(document.querySelector(".porque").getBoundingClientRect().height)`);
     ok(!m.length, `${p}: abierto no se encima`, `${m.join()} ${alto} px de ${H}`); await foto(`real-${p}-${W}-2`);
+    // sin Guíame y cerrado: lo que se quitó regresa, y el botón no cae sobre el renglón de ayuda
+    await toque(BOTON); await js(`document.getElementById("pasos-cerrar").click()`); await w(1500); const m3 = await encima(); ok(!m3.length, `${p}: sin Guíame tampoco`, m3.join()); await foto(`real-${p}-${W}-3`);
   }
 }
 try {
+  if (!process.env.SOLO) {
   await recorrido("cel-360", 360, 640, true); await recorrido("cel-390", 390, 844, true); await recorrido("16:9", 1366, 768, false);
   await manos(360, 640); await manos(390, 844);
+  }
   ok(consola.length === 0, "sin errores en la consola", consola.slice(0, 3).join(" | "));
-  if (process.env.REAL !== "no") { await reales(360, 640); await reales(390, 844); }
+  if (process.env.REAL !== "no") { await reales(360, 640); await reales(390, 844); await reales(1366, 768, false); }
 } catch (e) { ok(false, `se detuvo: ${e.message}`); }
 srv.close();
 console.log(`\n${mal.length ? `FALLA (${mal.length} de ${n}):\n  ${mal.join("\n  ")}` : `TODO BIEN: ${n} comprobaciones`} · capturas en ${SALIDA}`);

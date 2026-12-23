@@ -15,11 +15,11 @@ const ESCALONES = [["que_paso", "Qué pasó"], ["por_que", "Por qué"], ["regla"
 export function crearPorQue({ pieza, en = document.querySelector(".zona-conocer") }) {
   const caja = document.createElement("section");
   caja.className = "porque"; caja.setAttribute("aria-label", "¿Por qué?");
-  caja.innerHTML = `<button type="button" class="porque-boton" aria-expanded="false" aria-controls="porque-panel" hidden><span></span></button>
+  caja.innerHTML = `<button type="button" class="porque-boton" aria-expanded="false" aria-controls="porque-panel" hidden><span class="porque-corto" aria-hidden="true">¿Por qué?</span><span class="porque-titulo"></span></button>
     <div id="porque-panel" class="porque-panel" hidden><p class="porque-texto"></p><div class="porque-escalones" role="group" aria-label="Escalones"></div></div>
     <p class="solo-lector" role="status"></p><p class="solo-lector" role="alert"></p>`;
   const [boton, panel, texto, fila, voz, alarma] = /** @type {any[]} */ ([".porque-boton", ".porque-panel", ".porque-texto", ".porque-escalones", "[role=status]", "[role=alert]"].map((s) => caja.querySelector(s)));
-  let momentos = [], actual = null, espera = null, abierto = false, visto = 0, encogida = null;
+  let momentos = [], actual = null, espera = null, abierto = false, visto = 0;
   const dedos = new Set();
   const listo = fetch(new URL(`../../../contenido/por-que/${pieza}.json`, location.href)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
     .then((d) => { momentos = d.momentos; return true; }).catch((e) => { console.warn(`por-que: sin textos de «${pieza}» (${e.message})`); return false; });
@@ -38,10 +38,8 @@ export function crearPorQue({ pieza, en = document.querySelector(".zona-conocer"
   }
   function abrir(v, decir = true) {
     abierto = v; panel.hidden = !v; caja.classList.toggle("abierto", v); boton.setAttribute("aria-expanded", String(v));
-    const guia = document.getElementById("pasos");       // cel: la tarjeta de Guíame se encoge mientras lee y regresa al cerrar
-    if (v && !encogida && innerWidth < 600 && guia && !guia.hidden && !guia.classList.contains("minimizada")) { encogida = guia; guia.classList.add("minimizada"); }
     if (v) escalon(0, decir);
-    else { voz.textContent = ""; alarma.textContent = ""; encogida?.classList.remove("minimizada"); encogida = null; soltar(); }
+    else { voz.textContent = ""; alarma.textContent = ""; soltar(); }
   }
   function soltar() { if (espera && !abierto && !dedos.size) { const m = espera; espera = null; poner(m); } }
   function mostrar(m) {
@@ -53,7 +51,7 @@ export function crearPorQue({ pieza, en = document.querySelector(".zona-conocer"
   function poner(m) {
     if (caja.contains(document.activeElement)) boton.focus();
     actual = m; visto = 0;
-    boton.querySelector("span").textContent = m.titulo; boton.hidden = false; caja.classList.toggle("urge", urge(m));
+    boton.querySelector(".porque-titulo").textContent = m.titulo; boton.hidden = false; caja.classList.toggle("urge", urge(m));
     if (!urge(m)) { voz.textContent = `Hay una explicación: ${m.titulo}`; return; }
     abrir(true, false); alarma.textContent = `${m.titulo} ${m.que_paso}`;
   }

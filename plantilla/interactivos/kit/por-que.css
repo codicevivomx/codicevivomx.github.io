@@ -14,11 +14,34 @@
 .porque-escalones { display: flex; gap: 6px; }
 .porque-escalones button { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 14px; }
 .porque-escalones button[aria-pressed="true"] { background: var(--anil); border-color: var(--anil); color: var(--papel); }
+.porque-corto { display: none; }
+.porque.urge:not(.abierto) { align-self: flex-start; max-width: 100%; }
 .porque.urge { border: 2px solid var(--coral); border-radius: 16px; }
 /* «Conocer» manda: con su banda o su ficha a la vista el botón espera (menos la seguridad) */
 .zona-conocer:has(> .conocer-banda:not([hidden]), > .ficha:not([hidden])) > .porque:not(.urge) { display: none; }
 @media (max-aspect-ratio: 1/1) {
   .zona-conocer:has(> .porque.abierto) { bottom: var(--abajo); }
   .escena:has(.porque.abierto) .acciones { visibility: hidden; }
+  .escena:has(.porque.abierto) #pasos { display: none; }   /* la tarjeta de Guíame deja su lugar mientras lee; regresa al cerrar */
+  /* mechero y separación tienen además una fila sobre los botones («Prepárate», «Controles alternativos», la lectura de los
+     brazos): abierto, esa fila se quita y regresa al cerrar; cerrado, el botón queda arriba de ella y espera si la despliegan */
+  .escena:has(.porque.abierto) #brazos, .escena:has(.porque.abierto):has(#pasos:not([hidden])) :is(#preparar, #alternativos) { visibility: hidden; }
+  .escena:has(#brazos:not([hidden])) .porque:not(.abierto) { margin-bottom: 20px; }
+  .escena:has(#pasos:not([hidden])):has(:is(#preparar, #alternativos)[open]) .porque:not(.urge) { display: none; }
+  .zona-conocer:has(> .porque.urge) { z-index: 5; }
 }
+.escena:has(.porque-boton:not([hidden])) #pista { visibility: hidden; }   /* el renglón de ayuda cae en el mismo lugar */
 @media (min-width: 1600px) { .porque-boton, .porque-escalones button { min-height: 56px; font-size: 20px; } .porque-texto { font-size: 22px; } .porque.abierto .porque-boton::after { font-size: 18px; } }
+/* cel angosto con la tarjeta de Guíame a la vista: no cabe el instrumento entre los dos. El botón dice solo «¿Por qué?», en la
+   orilla donde la cámara no cuenta (30 % del ancho); la pregunta la dice el lector y se ve al abrir */
+@media (max-width: 380px) and (max-aspect-ratio: 1/1) {
+  .escena:has(#pasos:not([hidden], .minimizada)) .zona-conocer:has(> .porque:not(.abierto, .urge)):not(:has(> .conocer-banda:not([hidden]), > .ficha:not([hidden]))) { right: auto; }
+  .escena:has(#pasos:not([hidden], .minimizada)) .porque:not(.abierto, .urge) .porque-boton { padding: 6px 9px; }
+  .escena:has(#pasos:not([hidden], .minimizada)) .porque:not(.abierto, .urge) .porque-corto { display: inline; }
+  .escena:has(#pasos:not([hidden], .minimizada)) .porque:not(.abierto, .urge) .porque-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* pantalla ancha, sin Guíame: «Controles alternativos» de mechero y separación cae al inicio de esta franja */
+@media (min-aspect-ratio: 1/1) {
+  .escena:has(#pasos[hidden]):has(#alternativos.m-alternativos) .porque { margin-top: 72px; }
+  .escena:has(#pasos[hidden]):has(#alternativos.m-alternativos[open]) .porque:not(.urge) { display: none; }
+}

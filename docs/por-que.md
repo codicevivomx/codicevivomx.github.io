@@ -10,8 +10,12 @@ qué pasó, por qué y la regla. **Ninguna pieza está conectada.**
 ## Cómo se comporta
 
 - Un solo botón a la vez; lo más nuevo reemplaza a lo anterior. Mientras se lee, o con un dedo en la pantalla, lo nuevo espera.
-- Se cierra con el mismo botón o con Escape. En el cel, la tarjeta de Guíame se encoge al leer y regresa al cerrar.
+- Se cierra con el mismo botón o con Escape. En el cel, la tarjeta de Guíame se quita al leer y regresa al cerrar.
+- A 360 px, con esa tarjeta abierta, el botón dice solo «¿Por qué?» para no tapar el instrumento; la pregunta sale al abrirlo.
 - Va dentro de `.zona-conocer`, que las cinco piezas ya tienen y la cámara del kit ya toma en cuenta al encuadrar.
+- En el cel, mechero y separación tienen otra fila sobre los botones («Prepárate», «Controles alternativos», la lectura de los
+  brazos). Al abrir el panel esa fila se quita y regresa al cerrar; con «Prepárate» o «Controles alternativos» desplegado, el
+  botón espera. El renglón de ayuda (`#pista`) se quita mientras el botón está a la vista.
 - **Excepción, seguridad:** `huele_a_gas` sale abierto, con la instrucción completa, y se anuncia como alerta sin mover el foco.
   La lista `SEGURIDAD` está en el componente, para que nadie la olvide al conectar.
 - Si el JSON no se puede leer, no sale nada y la práctica sigue.
