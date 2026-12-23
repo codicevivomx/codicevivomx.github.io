@@ -1251,6 +1251,7 @@ function conectarToques() {
   // dedo sostenido (echar sal, la piseta, verter): que el celular no abra su menú ni seleccione texto a medio gesto
   el.addEventListener("contextmenu", (ev) => ev.preventDefault());
   el.addEventListener("pointerdown", (ev) => {
+    if (CAM?.pasando()) return;                           // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara
     MANO.cortarDemo(); MANO.dedo(ev.clientX, ev.clientY);
     // un gesto que se quedó sin su «pointerup» (el navegador lo perdió) no debe bloquear los toques: se olvida tras 1.5 s quieto
     // el segundo dedo del pellizco: las pinzas ya están en el borde y el primer dedo cayó en la cápsula
@@ -1764,7 +1765,9 @@ function iniciar() {
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA("completa"),
     lejos: () => { const p = poseVista("completa"); return p.p.distanceTo(p.t); },
-    marco: true, cambio, activo: () => !viaje && !gesto, libre: (ev) => !bajoElDedo(ev) && !(E.conocer && parteEn(ev)) });
+    marco: true, cambio, activo: () => !viaje && !gesto, libre: (ev) => !bajoElDedo(ev) && !(E.conocer && parteEn(ev)),
+    // el pellizco es de la pieza solo en la cápsula con las pinzas en el borde y en el cono de papel que se abre con dos dedos
+    dosDedosDePieza: () => !!gesto && (!!gesto.pell || (gesto.dobla === "doblar" && E.dobleces === 2)) });
   irA("completa", true);
   conectarToques();
   const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);

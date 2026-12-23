@@ -109,3 +109,28 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
     Toda suite o medición abre Chrome con `abrirChrome` de `kit-instrumentos/fuentes/chrome-temporal.mjs`, nunca con
     `spawn(chrome.exe)` y su propio `--user-data-dir`. El ayudante borra el perfil siempre (fin normal, falla, Ctrl+C
     o taskkill), borra los `cdp-*` de más de 2 h y no corre con menos de 20 GB libres. `probar-perfiles.mjs` lo vigila.
+
+## Pruebas en GitHub
+
+16. **En la PC, solo el grupo que tocaste; la suite completa corre en GitHub al hacer push** (regla del coordinador,
+    23 dic 2026, todos los carriles). La fila de pruebas de la PC frenaba a los cinco carriles.
+    - **En la PC:** mientras programas, corre solo el grupo afectado (`SOLO=<grupo>`), por `turno.mjs`, y como máximo
+      una prueba formada por chat. No repitas una suite que no usa el código que cambiaste.
+    - **En GitHub:** cada push corre las suites de todo lo que tu rama cambió contra main, una por trabajo y todas a la
+      vez (`.github/workflows/revisar.yml`); un PR a main corre todas. El trabajo «resumen» deja la tabla: suite, bien,
+      mal, minutos y el nombre de cada falla.
+    - **Para ver tu resultado, sin claves:** `npm run github` (tu rama) o `npm run github -- <rama>`. No lo pongas en
+      un ciclo: la consulta sin clave da para unas 20 por hora entre todos.
+    - **Se queda en la PC** (GitHub no lo revisa): todo lo que mide rendimiento (cuadros por segundo, tiempos de carga,
+      CPU frenada), lo que pide tarjeta de video (`gpu: true`), las hojas de render, Blender y las capturas que se
+      revisan a ojo. Las rondas largas y las medidas, solo en modo noche.
+    - **Fallas conocidas:** `plantilla/modelos/kit-instrumentos/fuentes/fallas-conocidas.json`. Cada una lleva suite, un
+      trozo del nombre de la falla, **tipo** («fija»: sale siempre; «intermitente»: sale a ratos), **frecuencia** (en
+      cuántas corridas completas de GitHub salió, p. ej. «2 de 4»), **dueño** (el carril que la arregla) y **fecha
+      límite**. Una conocida sale en amarillo; una nueva, o una vencida, pone todo en rojo. La primera línea del resumen
+      dice si hay fallas NUEVAS respecto de main.
+    - **Una repetición, nunca más** (coordinador, 23 dic): si una suite falla con algo que no está en la lista, se
+      repite UNA vez solo esa suite. Falla igual las dos veces: rojo. Falló una de dos: amarillo, «inestable», con su
+      nombre a la vista en el resumen. Nunca se oculta, y no se persiguen las intermitentes una por una.
+    - No se agrega una falla a la lista para tapar un cambio propio, y al arreglar una se borra de ahí.
+    - **Una suite nueva** se registra en `suites-cambiadas.mjs`; si pasa de 30 min, se parte en tandas (`TANDAS`).

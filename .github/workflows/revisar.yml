@@ -1,6 +1,8 @@
 # Integración continua de Códice Vivo (docs/arquitectura.md, «Integración continua»).
 # En cada push: armado al día, un dueño por sistema, el motor de sonido (Caquiztli), los ajustes del aparato, tipos y linter del kit, y las suites de lo que cambió.
 # En cada PR a main: lo mismo y TODAS las suites. Si algo falla, el PR sale con ❌ (y con la regla de main no se puede unir).
+# Las suites corren en paralelo, una por trabajo (23 dic 2026, carril D), y el trabajo «resumen» escribe la tabla. Una falla que no esté en
+# fallas-conocidas.json pone todo en rojo. Lo que pide tarjeta de video o mide rendimiento NO se revisa aquí: se queda en la PC.
 # Windows, como la PC de Gato: las suites abren Chrome en C:/Program Files/Google/Chrome (ya viene en la máquina de GitHub)
 # y el armado se compara con los mismos finales de línea.
 name: revisar
@@ -10,6 +12,7 @@ on:
     branches-ignore: [gh-pages]
   pull_request:
     branches: [main]
+  workflow_dispatch:      # a mano, desde la pestaña Actions: corre todas
 
 concurrency:
   group: revisar-${{ github.ref }}
@@ -34,13 +37,15 @@ jobs:
       - run: npm run tipos
       - run: npm run lint
 
-  suites:
-    name: suites
-    needs: revisar
-    runs-on: windows-latest
-    timeout-minutes: 240
-    env:
-      MIN_LIBRE_GB: 5   # el runner de GitHub puede traer menos de 20 GB libres en C:; en la PC de Gato el mínimo es 20 (chrome-temporal.mjs)
+  # Qué suites tocan: en un PR a main, todas; en un push a main, las de lo que cambió desde el push anterior; en un push a
+  # otra rama, las de TODO lo que la rama cambió contra main (así un push posterior no «olvida» una falla anterior).
+  plan:
+    name: qué suites tocan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matriz: ${{ steps.plan.outputs.matriz }}
+      hay: ${{ steps.plan.outputs.hay }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,15 +53,60 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: suites de lo que cambió (push)
-        if: github.event_name == 'push'
+      - id: plan
         shell: bash
         run: |
-          BASE="${{ github.event.before }}"
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE=origin/main; fi
-          node plantilla/modelos/kit-instrumentos/fuentes/suites-cambiadas.mjs --base "$BASE" --correr
-      - name: todas las suites (PR a main)
-        if: github.event_name == 'pull_request'
-        run: node plantilla/modelos/kit-instrumentos/fuentes/suites-cambiadas.mjs --todas --correr
+          S=plantilla/modelos/kit-instrumentos/fuentes/suites-cambiadas.mjs
+          if [ "${{ github.event_name }}" != "push" ]; then node $S --todas --matriz; exit; fi
+          BASE=origin/main
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then BASE="${{ github.event.before }}"; fi
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then node $S --todas --matriz; else node $S --base "$BASE" --matriz; fi
+
+  # Un trabajo por suite (las largas, por tanda), todos a la vez. Si uno falla, los demás terminan: se ve todo lo que falló.
+  suites:
+    name: ${{ matrix.trabajo }}
+    needs: plan
+    if: needs.plan.outputs.hay == 'si'
+    runs-on: windows-latest
+    timeout-minutes: 90   # cabe una repetición (la suite que falla con algo fuera de la lista se repite una vez)
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    env:
+      MIN_LIBRE_GB: 5   # el runner de GitHub puede traer menos de 20 GB libres en C:; en la PC de Gato el mínimo es 20 (chrome-temporal.mjs)
+      RESULTADOS: ${{ github.workspace }}/resultados
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node plantilla/modelos/kit-instrumentos/fuentes/suites-cambiadas.mjs --trabajo ${{ matrix.trabajo }} --correr
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado-${{ matrix.trabajo }}
+          path: resultados/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # La tabla de la corrida: suite, bien, mal, duración y el nombre de cada falla. Es lo que lee «npm run github».
+  resumen:
+    name: resumen
+    needs: [plan, suites]
+    if: always() && needs.plan.outputs.hay == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          path: resultados
+          pattern: resultado-*
+          merge-multiple: true
+      - shell: bash
+        run: node plantilla/modelos/kit-instrumentos/fuentes/resumen-github.mjs resultados "$(echo '${{ needs.plan.outputs.matriz }}' | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).trabajo.join(',')))")"

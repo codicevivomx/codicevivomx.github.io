@@ -116,3 +116,108 @@ E revisó `1b1fe567` leyendo, sin correr. Ocho hallazgos; no halló errores en l
 3. **No apliqué los hallazgos 1–4 y 6–7 de E**: cambian comportamiento o calibración y nadie los ha decidido. Solo el 5,
    que es una frase del documento.
 4. **La revisión de Amatl se hizo sobre el commit `708a0f40`**, no sobre la carpeta de E, que seguía cambiando.
+
+## Encargo del 22 dic 2026 (noche) · pruebas en GitHub · rama `motores/pruebas-en-github`
+
+**Hecho**
+- `.github/workflows/revisar.yml`: las suites corren en matriz, un trabajo por suite (mechero y separación en 2 tandas,
+  microscopio en sus 4), con `fail-fast` apagado. Corrida completa medida: **25 min** (#227, 28 suites).
+- `suites-cambiadas.mjs` cuenta bien y mal de cada suite y deja el nombre de cada falla; `resumen-github.mjs` escribe la
+  tabla en la página de la corrida y dice qué se queda en la PC.
+- `fallas-conocidas.json` (vacía): una falla que no esté ahí, o vencida, pone todo en rojo.
+- `npm run github` (y `-- <rama>`, `-- --detalle <trabajo>`): resultado del último push, sin claves.
+- `docs/lecciones.md`, regla 16.
+
+**Lo que encontré** (corridas #225 y #227, las dos con el código de main)
+- **Fijas** (fallan igual en las dos y en la PC): `probar-navegacion.mjs` (1: el pellizco no acerca) y
+  `probar-agarre.mjs` (6: raspar a 15 px, cerillo a la boca, alambre, doble toque). Causa: pendiente, ver abajo.
+- **Cambian de una corrida a otra** (inestables): Guíame atorado en un paso en mechero y separación, «doble toque vuelve
+  a la vista completa» en `probar-camara`, «el mundo cambió con el lugar» en `probar-ollin-pagina`, y sueltas en
+  balanza, dinamómetro, prensa, probeta y pH. La #223 de main solo vio dos porque solo corrió las suites de lo que cambió.
+- La máquina de GitHub **no es mucho más lenta** que la PC en el pulso (27–38 ms contra 20 ms la cuenta fija); dibuja a
+  66 cuadros por segundo con la página vacía contra 202 en la PC.
+
+**Decisiones que tomé**
+1. Push a una rama que no es main: corre las suites de **todo lo que la rama cambió contra main**, no solo las del último
+   push. Así un push posterior no «olvida» una falla anterior. Un PR a main y un cambio al propio flujo corren todas.
+2. Una falla cuyo nombre dice «cuadros por segundo», «cps» o «fps» **no pone en rojo en GitHub**: sale en amarillo como
+   «medida de rendimiento: solo vale en la PC». No se oculta.
+3. Las suites que no estaban en `suites-cambiadas.mjs` (maitl, tlahcuilo, sonido, blindaje, perfiles, mono, cerca…)
+   siguen fuera: no las agregué.
+4. No puse reintentos: taparían la inestabilidad.
+
+**Censo de fallas en GitHub** (3 corridas completas del mismo código de main: #225, #227 y #231)
+
+| suite | corridas en rojo | fijas (3 de 3) | intermitentes |
+|---|---|---|---|
+| `probar-agarre` | 3 de 3 | las 6: raspar a 15 px, cerillo a la boca, alambre, doble toque | — |
+| `probar-navegacion` | 3 de 3 | el pellizco sobre la balanza no acerca (38 → 38 %) | — |
+| `captura-prensa` | 3 de 3 | 360 px: la tarjeta de Guíame pasa de la mitad del lienzo | manguera doblada (2), pesa que brinca (1) |
+| `captura-separacion` tanda 1 | 3 de 3 | la cámara se mueve sola en un paso («hervir»: 0.30 m, 1 viaje) | Guíame atorado en un paso (2), con todo lo que arrastra |
+| `captura-mechero` tandas 1 y 2 | 3 de 3 | — | Guíame atorado (2), tubo (2), mano que demuestra (1), cono azul (1) |
+| `captura-balanza` | 3 de 3 | — | cuatro distintas, una por corrida (una vez se cayó sin decir qué) |
+| `captura-probeta` | 2 de 3 | — | campo de escribir (1), retos «justo_37» y «piedra» (1) |
+| `probar-camara`, `probar-ollin-pagina`, `captura-ph`, `captura-dinamometro` | 1 de 3 cada una | — | doble toque; «el mundo cambió con el lugar»; Guíame a 360; disco moviéndose |
+| las otras 13 | 0 de 3 | — | — |
+
+Lectura mía: las fijas son de la prueba o del producto y se pueden atacar una por una; las intermitentes son la misma
+familia que ya salía a ratos en la PC (Guíame que se atora, gestos con tiempo justo). Mientras existan, GitHub no puede
+ser el juez: saldría rojo casi siempre.
+
+**23 dic · lista de conocidas y arranque de Chrome**
+- `fallas-conocidas.json`: 9 fijas y 53 intermitentes, con frecuencia, dueño y límite 10 ene 2027. Corrida #235: 42
+  conocidas en amarillo y 3 nuevas en rojo, que eran:
+  1. **pH, falla del producto que llegó con main** (dueño C): `11cbaec7` cambió `datos-instrumentos/sustancias.json` y
+     la copia de separación, pero no `interactivos/ph/sustancias.json`. Anotada como fija.
+  2. **Chrome tardó más de 10 s en abrir** y la suite se cayó sin decir qué falló (`probador.mjs:30`, «ws» sin
+     definir). Es la causa común de «la suite terminó con 1 sin decir qué falló», que en esa corrida salió en cuatro
+     trabajos. El probador y las suites de captura ahora esperan hasta 60 s y, si no abre, lo dicen. No cambia ningún
+     tope de ninguna prueba: es la espera del arranque.
+  3. **Intermitente nueva del mechero** («combustion: Guíame completa con toques reales», 360 px). Anotada, 1 de 5.
+- **La PC no puede correr suites ahora:** quedan 12.4 GB libres en C: y `chrome-temporal.mjs` pide 20. Mis carpetas
+  ocupan 0.7 GB; no borré nada. Lo que sigue lo verifico en GitHub.
+
+**23 dic · disco lleno (urgente del coordinador)**
+- Borré de `%TEMP%` 126 carpetas `cdp-*` y `scoped_dir*` de más de 30 min que ningún proceso usaba: de 12.4 a 16.1 GB
+  libres. Nada más.
+- **Por qué quedaron** (lo que se ve en el código; las carpetas ya no están para comprobar cada caso):
+  `chrome-temporal.mjs` solo limpiaba `cdp-*` y solo de más de 2 h; los `scoped_dir*` (los deja Chrome cuando se le
+  mata de golpe, y aquí siempre se le mata con `taskkill /F`) no los limpiaba nadie; y si el borrado al salir fallaba,
+  no avisaba (en el guardián, en silencio; en la salida normal, una excepción dejaba sin borrar los demás perfiles).
+- **Corregido** (`chrome-temporal.mjs`, de A; autorizado en el mismo mensaje): al abrir Chrome borra los `cdp-*` de más
+  de 30 min que ningún Chrome vivo tenga abiertos y los `scoped_dir<pid>_*` de más de 30 min cuyo proceso ya no existe;
+  avisa con nombre lo que no pueda borrar; el borrado al salir ya no se interrumpe. El mínimo sigue en 20 GB.
+  Si no puede preguntar qué Chrome está vivo, se queda con la regla de 2 h.
+
+## Encargo del 23 dic 2026 · fallas fijas · rama `motores/fallas-fijas`
+
+| Falla | De quién era | Qué hice | Evidencia |
+|---|---|---|---|
+| Pellizco sobre la balanza | producto (`kit/camara.js`) | dos dedos sobre una pieza que aún no arrastra son de la cámara; `dosDedosDePieza` para pinzas y cono de papel | PC: 38 → 143 %, `probar-navegacion` TODO BIEN |
+| Cerillo | prueba | sacar y luego raspar (cambio del 16 dic) | PC: los tres pasos del cerillo pasan |
+| Alambre desde 15 px | prueba | se baja desde la nuez, del lado contrario a la flama (técnica segura del 16 dic, `alambreSobreFlama`) | la página contesta «El alambre se baja desde la pinza del soporte…»; `captura-mechero` ya usaba `nuez()` |
+| Tarjeta de la prensa a 360 px | producto (CSS) | 13 px menos de aire en la tarjeta; la letra igual (el primer intento no cambió nada: en cel el kit ya daba esos valores) | sobraban 7 px (407 contra 400) |
+| «La cámara se mueve sola en hervir» | prueba | es el encuadre del paso siguiente: hervir se cumple solo (tiempo × 30) dentro de los 5 s | `VISTA_PASO`; la suite lo anota aparte en `avanzaron` |
+| Guíame atorado (mechero, balanza, pH) | prueba | causa común: la tarjeta terminada se cierra a los `AVISO_MS` y la prueba la leía tarde | #238: «completa» falla con `activa:false, paso:0` y «pasos contados» pasa |
+| Guíame atorado (separación, «boca») | prueba | el cerillo de 8 s se apagaba en la máquina lenta: se saca otro | #235: `cerillo: guardado` en el paso «boca» |
+
+## Decisiones que tomé (23 dic 2026)
+- **No medí «10 corridas antes y después» del Guíame:** la PC quedó ocupada (`pc-ocupada.txt`, 00:34) y diez corridas son una ronda larga. El «antes» son las corridas de GitHub #225–#238 (3 de 4); el «después» sale de las corridas de esta rama. Queda para modo noche.
+- **No revisé el pellizco en las demás piezas con Chrome:** dejé la sonda `sonda-pellizco-d.mjs` sin confirmar, lista para correr. Por lectura: solo separación pregunta `CAM.pasando()`; las demás páginas podrían volver a tomar la pieza con el primer dedo reenviado.
+- **Doble toque en la nuez (agarre, corridas #247 y #248):** no era el producto ni la altura del alambre (falló igual a 0 y a 57 mm). El kit pide el segundo toque a menos de 380 ms del primero y, en la máquina lenta de GitHub, las esperas de la prueba (50 y 120 ms más las órdenes) no cabían. La prueba toca ahora con 20 y 40 ms. Era también la intermitente «otro doble toque suelta la selección».
+- **pH y el tubo del mechero («t_inclinar») no los toqué:** no tengo evidencia de su causa; siguen en la lista o saldrán como inestables.
+- **Ficha del microscopio en Ollin:** la usa la prueba de node (`probar-ollin-optica`), que exige `verificar: true` en lo del Nikon E100. La página de prueba de óptica conserva sus valores de prueba.
+
+## Pellizco en las demás piezas (sonda en la PC, 23 dic 04:23)
+Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 200 px centrado en una pieza que se agarra.
+- **Bien (la cámara se acerca y el estado no cambia):** balanza, dinamómetro, estereoscopio, prensa, termómetro y microscopio.
+- **Mechero:** el kit reconoce el pellizco (`pellizcos` 0 → 1) pero la cámara no se mueve. Falta en su `pointerdown` la línea `if (CAM?.pasando()) return;` (la que ya tiene separación).
+- **pH:** la cámara se acerca, pero además sale el gotero del vinagre (`gotero_fuera: nada → vinagre`): el primer dedo actúa sobre la pieza.
+- **Probeta:** la cámara no se mueve y se prende «ver de cerca» (`de_cerca: false → true`).
+- **Separación:** bien; solo aparece el campo `revolviendo` en el estado.
+
+## Corrida #250 de `motores/fallas-fijas`: dos fallas que la repetición no absorbió
+- `captura-separacion` tanda 2 («11 · pesar la cápsula caliente») y `captura-termometro` («error orilla: rueda y cae») fallaron **las dos veces** en la #250 y habían pasado en la #245 y la #247 con el mismo producto. La repetición corre en la misma máquina: si esa máquina va lenta, falla igual las dos veces. **Queda para decidir:** repetir en otra máquina (otro trabajo) o anotarlas como intermitentes.
+- `probar-agarre`: el doble toque en la nuez salió «inestable» otra vez en la #250 (falló y pasó al repetir) aun con esperas de 20 y 40 ms. En la PC pasa 16 de 16. La causa de los 380 ms explica parte, no todo.
+- **Guíame después del arreglo (en lugar de las 10 corridas en la PC):** mechero y balanza, sin atorarse en #245, #247, #248 y #250 (antes 3 de 4 atoradas); separación, una vez inestable en «agua» (#245); pH, una vez inestable en la #250 con otra causa (`leer_tarde: 1`).
+- **Corrida #257:** separación tanda 2 y termómetro pasaron (lo de la #250 no se repitió), pero el doble toque de agarre falló otra vez las dos veces. Tercera falla: lo anoté en `fallas-conocidas.json` como intermitente de D (4 de 5 corridas), sin darlo por arreglado.

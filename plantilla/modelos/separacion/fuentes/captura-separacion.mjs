@@ -25,7 +25,13 @@ const SITIO = join(AQUI, "..", "..", "..", "interactivos");
 const PUERTO = +(process.env.PUERTO || 8023);
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-C", "separacion-capturas");
 const SOLO = (process.env.SOLO || "").split(",").filter(Boolean);
-const va = (g) => !SOLO.length || SOLO.includes(g);
+// TANDA=1|2 (22 dic 2026, carril D, con visto bueno del coordinador): la suite completa pasa de 30 min, así que se corre
+// en dos tandas, cada una con su Chrome nuevo. La 1 son los grupos de TANDA_1; la 2, TODOS los demás (un grupo nuevo cae
+// en la 2 sin tocar nada). Sin TANDA corre todo, como siempre; SOLO sigue mandando si no hay TANDA.
+const TANDA = +(process.env.TANDA || 0), TANDA_1 = ["guia"];
+if (![0, 1, 2].includes(TANDA)) { console.error("TANDA debe ser 1 o 2"); process.exit(2); }
+let grupoPulso = "";
+const va = (g) => { const si = TANDA ? (TANDA === 1) === TANDA_1.includes(g) : !SOLO.length || SOLO.includes(g); if (si) grupoPulso = g; return si; };
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".mp3": "audio/mpeg" };
 const srv = createServer((q, r) => {
@@ -40,7 +46,7 @@ const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 13
 const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
-for (let i = 0; i < 40 && !ws; i++) {
+for (let i = 0; i < 240 && !ws; i++) {   // hasta 60 s: en GitHub Chrome a veces tarda más de 10 s en abrir
   try { const l = await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
   await w(250);
 }
@@ -62,6 +68,21 @@ const evalua = async (expr) => {
 await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable");
 await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage.clear(); } catch {}" });
 
+// Pulso (22 dic 2026, carril D): al abrir la primera página de cada grupo mide qué tan rápida va la máquina (una cuenta fija
+// en node y en la página, cuadros por segundo de la página recién abierta y memoria). No decide nada ni cambia ningún
+// tope: es para ver en pulso.json si la lentitud se acumula dentro de una misma sesión de Chrome.
+const T0_SUITE = Date.now(), pulsos = [];
+async function pulso() {
+  if (!grupoPulso) return;
+  const g = grupoPulso; grupoPulso = "";
+  const t = Date.now(); let x = 0; for (let k = 0; k < 2e7; k++) x += k % 7;
+  const nodoMs = Date.now() - t + (x < 0 ? 1 : 0);
+  const p = await evalua("new Promise((ok) => { const t = performance.now(); let x = 0; for (let k = 0; k < 2e7; k++) x += k % 7; const cpu = performance.now() - t, t1 = performance.now(); let n = 0; const f = () => { n++; if (performance.now() - t1 < 1000) requestAnimationFrame(f); else ok({ cpuMs: Math.round(cpu), cps: Math.round(n * 1000 / (performance.now() - t1)), heapMB: Math.round((performance.memory ? performance.memory.usedJSHeapSize : 0) / 1048576) }); }; requestAnimationFrame(f); })").catch((e) => ({ error: String(e).slice(0, 120) }));
+  pulsos.push({ grupo: g, minuto: +((Date.now() - T0_SUITE) / 60000).toFixed(1), vista: VP.w + "x" + VP.h, nodoMs, ...p });
+  console.log("pulso", JSON.stringify(pulsos.at(-1)));
+  writeFileSync(join(SALIDA, "pulso.json"), JSON.stringify(pulsos, null, 2));
+}
+
 let MOVIL = true, VP = { w: 412, h: 915 };
 async function foto(archivo) {
   const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.5 } });
@@ -75,6 +96,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/separacion/index.html${conCalidad(consulta)}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__separacion && (__separacion.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
   await w(1500);
+  await pulso();
 }
 const cel = () => abrir(412, 915, true);
 async function puntero(tipo, x, y) {
@@ -292,7 +314,8 @@ const ACCIONES = [
   ["pasar", () => verterTodo("vaso_filtrado", "filtrado_mL", (s) => s.capsula_mL > 53)],
   ["sacar", () => D.sacar()],                             // 16 dic: el cerillo del mechero (sacarlo y rasparlo en la lija)
   ["cerillo", () => D.raspar("cerillo")],
-  ["boca", async () => { await w(500); return arrastrarA("cerillo", "boca", 16); }],
+  // el cerillo dura 8 s: si se apagó antes de llegar (máquina lenta), la tarjeta pide otro y se saca otro, como el alumno (igual que en captura-mechero)
+  ["boca", async () => { await w(500); if ((await ST()).cerillo === "guardado") { await D.sacar(); await D.raspar("cerillo"); } return arrastrarA("cerillo", "boca", 16); }],
   ["gas", () => girarLlave(110)],                        // hasta el tope
   ["azul", async () => { for (let k = 0; k < 8 && (await ST()).tipo_de_flama !== "azul"; k++) await D.girarAlrededor("aire", "collarin", 24, { pasos: 6 }); }],   // de a poco, mirando la flama: pasarse de aire la apaga
   ["hervir", () => hastaQue(async () => (await ST()).capsula_mL < 15, 60000)],
@@ -343,12 +366,14 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   };
   // 12 dic (Gato: en el mechero la cámara hacía zoom y lo deshacía sin parar): sin tocar nada, la cámara se queda quieta
   // 5 s en cada paso (2.5 s con el cerillo prendido: dura 8 s). A 360 px, para no alargar la suite.
-  const inquietas = [];
+  const inquietas = [], avanzaron = [];
   const quieta5 = async (n) => {
     const ms = (await E("cerillo")) !== "guardado" ? 2500 : 5000;
     const c0 = await S("cam()"); let mx = 0, viajes = 0;
     for (let t = 0; t < ms; t += 250) { await w(250); const c = await S("cam()"); mx = Math.max(mx, Math.hypot(c[0] - c0[0], c[1] - c0[1], c[2] - c0[2])); if (await S("viajando()")) viajes++; }
-    if (mx >= 0.0005 || viajes) inquietas.push({ n, movio_m: +mx.toFixed(4), viajes });
+    // 23 dic: en un paso de esperar (hervir: el tiempo corre 30 veces más rápido) el paso puede cumplirse solo dentro de los 5 s; entonces la
+    // cámara viaja a la vista del paso siguiente (VISTA_PASO), que es un encuadre pedido y no «moverse sola». Se anota aparte, a la vista.
+    if (mx >= 0.0005 || viajes) { const g = await paso(); (g.id === n ? inquietas : avanzaron).push({ n, movio_m: +mx.toFixed(4), viajes, paso_al_final: g.id, mL: await E("capsula_mL") }); }
   };
   let todo = true, vistos = 0, quietos = 0; const conFlecha = [];
   for (let k = 0; k < ACCIONES.length; k++) {
@@ -363,16 +388,19 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (de === "apretar") { const c = await P("centro_capsula"), q = await P("borde"), r = Math.hypot(q.x - c.x, q.y - c.y); anotaG("paso «Apretar las pinzas»: la cámara se acerca a la cápsula", r >= 45, { radio_px: Math.round(r) }); }
     if (AN === 360) { await quieta5(de); quietos++; }
     if (process.env.FOTOS) await fotoG(`cel-g-${String(k + 1).padStart(2, "0")}-${de}.png`);
+    const s0 = (await S("sesion()")).pasos;
     await f();
-    const ok = await hastaQue(async () => { const p = await paso(); return sig ? pasado(p, sig) : p.paso >= p.de; }, 12000);
+  // 23 dic: al terminar, la tarjeta se cierra sola a los AVISO_MS (alListo) y guia() vuelve a paso 0. En una máquina lenta la
+  // prueba la leía ya cerrada y la daba por atorada. Vale también «cerrada y con el paso contado en la evidencia», que no caduca.
+    const ok = await hastaQue(async () => { const p = await paso(); return sig ? pasado(p, sig) : p.paso >= p.de || (!p.activa && (await S("sesion()")).pasos > s0); }, 12000);
     await R.revisar(`paso «${de}»`);
     if (!ok) { todo = false; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), toque: ultimoToque, e: await ST(), aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent") }); await fotoG(`cel-falla-${de}.png`); break; }
   }
   const n = await S("L.guiame.length");
-  anotaG(`Guíame completo con el archivo de datos (${n} de ${n})`, todo && (await paso()).paso === n, await paso());
+  anotaG(`Guíame completo con el archivo de datos (${n} de ${n})`, todo && ((await paso()).paso === n || (await S("sesion()")).pasos === n), await paso());
   anotaG(`en cada paso de tocar, la pieza se ve y la flecha cae en ella (${vistos} pasos)`, todo && !vistaMal.length, { vistaMal });
   anotaG("en los pasos de esperar no hay flecha", todo && !conFlecha.length, { conFlecha });
-  if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= 40 && !inquietas.length, { inquietas });
+  if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= 40 && !inquietas.length, { inquietas, avanzaron });
   anotaG("pasos contados en la evidencia, sin errores", (await S("sesion()")).pasos === n && Object.values((await S("sesion()")).errores).every((v) => !v), { s: await S("sesion()") });
   anotaG("recupera entre 90 y 100 % de la sal", (await ST()).recuperacion >= 90 && (await ST()).recuperacion <= 101, {   /* dos lecturas de ±0.05 g sobre 10 g pueden dar hasta +1 % (salió 100.1 a 412 px) */ rec: (await ST()).recuperacion });
   await fotoG("cel-guiame-listo.png");

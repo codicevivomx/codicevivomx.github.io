@@ -41,7 +41,7 @@ const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 13
 const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
-for (let i = 0; i < 40 && !ws; i++) {
+for (let i = 0; i < 240 && !ws; i++) {   // hasta 60 s: en GitHub Chrome a veces tarda más de 10 s en abrir
   try { const l = await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
   await w(250);
 }
@@ -719,7 +719,9 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
   await sigue("quitar", async () => { await sinViaje(); await escribir("32.5"); });
   await sigue("guardar", () => sacar("crisol_caliente"));
   await sigue("limpiar", () => pesas(0, 0, 0));
-  if (bien) { await pon({ platillo_limpio: false }); await frotarPlatillo(); bien = await hastaQue(async () => { const p = await paso(); return p.paso === p.de; }, 6000); }
+  // 23 dic: al terminar, la tarjeta se cierra sola a los AVISO_MS (alListo) y guia() vuelve a paso 0. En una máquina lenta la
+  // prueba la leía ya cerrada y la daba por atorada. Vale también «cerrada y con el paso contado en la evidencia», que no caduca.
+  if (bien) { await pon({ platillo_limpio: false }); const s0 = (await B("sesion()")).pasos; await frotarPlatillo(); bien = await hastaQue(async () => { const p = await paso(); return p.paso === p.de || (!p.activa && (await B("sesion()")).pasos > s0); }, 6000); }
   anota("práctica «Pesar algo que estuvo al fuego» completa con Guíame (8 de 8), sin pesarlo caliente", bien && (await errores("caliente")) === 0, await paso());
   await foto("caliente-listo.png");
   // ---- sin manos: el interruptor las apaga y todo sigue igual

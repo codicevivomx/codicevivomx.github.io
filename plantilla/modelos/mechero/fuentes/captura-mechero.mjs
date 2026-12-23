@@ -23,7 +23,13 @@ const SITIO = join(AQUI, "..", "..", "..", "interactivos");
 const PUERTO = +(process.env.PUERTO || 8003);
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-C", "mechero-capturas");
 const SOLO = (process.env.SOLO || "").split(",").filter(Boolean);
-const va = (g) => !SOLO.length || SOLO.includes(g);
+// TANDA=1|2 (22 dic 2026, carril D, con visto bueno del coordinador): la suite completa pasa de 30 min, así que se corre
+// en dos tandas, cada una con su Chrome nuevo. La 1 son los grupos de TANDA_1; la 2, TODOS los demás (un grupo nuevo cae
+// en la 2 sin tocar nada). Sin TANDA corre todo, como siempre; SOLO sigue mandando si no hay TANDA.
+const TANDA = +(process.env.TANDA || 0), TANDA_1 = ["guia","manos","sonda","guia2"];
+if (![0, 1, 2].includes(TANDA)) { console.error("TANDA debe ser 1 o 2"); process.exit(2); }
+let grupoPulso = "";
+const va = (g) => { const si = TANDA ? (TANDA === 1) === TANDA_1.includes(g) : !SOLO.length || SOLO.includes(g); if (si) grupoPulso = g; return si; };
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".mp3": "audio/mpeg" };
 const srv = createServer((q, r) => {
@@ -38,7 +44,7 @@ const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 13
 const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
-for (let i = 0; i < 40 && !ws; i++) {
+for (let i = 0; i < 240 && !ws; i++) {   // hasta 60 s: en GitHub Chrome a veces tarda más de 10 s en abrir
   try { const l = await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
   await w(250);
 }
@@ -60,6 +66,21 @@ const evalua = async (expr) => {
 await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable");
 await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage.clear(); } catch {}" });
 
+// Pulso (22 dic 2026, carril D): al abrir la primera página de cada grupo mide qué tan rápida va la máquina (una cuenta fija
+// en node y en la página, cuadros por segundo de la página recién abierta y memoria). No decide nada ni cambia ningún
+// tope: es para ver en pulso.json si la lentitud se acumula dentro de una misma sesión de Chrome.
+const T0_SUITE = Date.now(), pulsos = [];
+async function pulso() {
+  if (!grupoPulso) return;
+  const g = grupoPulso; grupoPulso = "";
+  const t = Date.now(); let x = 0; for (let k = 0; k < 2e7; k++) x += k % 7;
+  const nodoMs = Date.now() - t + (x < 0 ? 1 : 0);
+  const p = await evalua("new Promise((ok) => { const t = performance.now(); let x = 0; for (let k = 0; k < 2e7; k++) x += k % 7; const cpu = performance.now() - t, t1 = performance.now(); let n = 0; const f = () => { n++; if (performance.now() - t1 < 1000) requestAnimationFrame(f); else ok({ cpuMs: Math.round(cpu), cps: Math.round(n * 1000 / (performance.now() - t1)), heapMB: Math.round((performance.memory ? performance.memory.usedJSHeapSize : 0) / 1048576) }); }; requestAnimationFrame(f); })").catch((e) => ({ error: String(e).slice(0, 120) }));
+  pulsos.push({ grupo: g, minuto: +((Date.now() - T0_SUITE) / 60000).toFixed(1), vista: VP.w + "x" + VP.h, nodoMs, ...p });
+  console.log("pulso", JSON.stringify(pulsos.at(-1)));
+  writeFileSync(join(SALIDA, "pulso.json"), JSON.stringify(pulsos, null, 2));
+}
+
 let MOVIL = true, VP = { w: 412, h: 915 };
 async function foto(archivo) {
   const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.5 } });
@@ -73,6 +94,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/mechero/index.html${conCalidad(consulta)}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__mechero && (__mechero.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
   await w(1500);
+  await pulso();
 }
 const cel = () => abrir(412, 915, true);
 async function puntero(tipo, x, y) {
@@ -399,6 +421,9 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
   ];
   const sonidos = {};
   if (AN === 412) { await evalua("document.getElementById('b-sonido').click()"); await w(300); }
+  // 23 dic: al terminar, la tarjeta se cierra sola a los AVISO_MS (alListo) y guia() vuelve a paso 0. En una máquina lenta la
+  // prueba la leía ya cerrada y la daba por atorada. Vale también «cerrada y con el paso contado en la evidencia», que no caduca.
+  const acabo = async (s0) => { const p = await paso(); return p.paso === p.de || (!p.activa && (await M("sesion()")).pasos > s0); };
   let todo = true;
   for (const [de, a, f] of acciones) {
     const antes = await paso();
@@ -409,17 +434,18 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
     await quieta5(de);
     const mano0 = await errores("mano_sobre_flama");
     await evalua("window.__sonidos = []");
+    const s0 = (await M("sesion()")).pasos;
     await f();
     sonidos[de] = [...new Set(await evalua("window.__sonidos || []"))];
     if ((await errores("mano_sobre_flama")) > mano0) anotaG(`Guíame «${de}»: la mano no pasa por encima de la flama`, false, { aviso: await aviso(), agarre: await M("agarreMundo()"), boca: await M("boca()") });
     // «enfriar» se marca solo si el tubo ya está frío al apagar (nunca pedir lo ya hecho)
     if (a === "enfriar") { await esperar("cerrar", 1500); if ((await paso()).id === "cerrar") { acciones.splice(acciones.findIndex((x) => x[0] === "enfriar"), 1); continue; } }
-    const ok = a ? await esperar(a, 9000) : await hastaQue(async () => (await paso()).paso === (await paso()).de, 9000);
+    const ok = a ? await esperar(a, 9000) : await hastaQue(() => acabo(s0), 9000);
     await R.revisar(`paso «${de}»`);
     if (!ok) { todo = false; const c = await P("caja"); anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), caja: c, bajo: await M(`bajo(${c.x}, ${c.y})`), gesto: await M("gesto()"), aviso: await aviso() }); break; }
   }
   const n = await M("L.guiame.length");
-  anotaG(`Guíame completa con el archivo de datos (${n} de ${n})`, todo && (await paso()).paso === n, await paso());
+  anotaG(`Guíame completa con el archivo de datos (${n} de ${n})`, todo && ((await paso()).paso === n || (await M("sesion()")).pasos === n), await paso());
   anotaG("pasos contados en la evidencia, sin errores", (await M("sesion()")).pasos === n && Object.values((await M("sesion()")).errores).every((v) => !v), { s: await M("sesion()") });
   anotaG("Guíame: en cada paso se ve lo que hay que tocar y la flecha está encima", vistaOk.length >= 8 && vistaOk.every(Boolean), { revisados: vistaOk.length });
   await quieta5("fin");
@@ -1081,7 +1107,7 @@ if (va("fisica")) {
   anota("física: la flama amarilla echa humo oscuro y la azul no", hy && (await F()).humoOscuro === 0, { azul: (await F()).humoOscuro });
   // el alambre al rojo: cereza en la flama azul; al sacarlo se enfría, el brillo y el temblor bajan solos
   await reinicia({ ...PRACT, sonda_mm: 30 }); await vista("flama");
-  const rojo = await hastaQue(async () => (await F()).brilloAlambre > 0.5, 8000); const fr = await F(); await fotoF("alambre-al-rojo");
+  const rojo = await hastaQue(async () => { const f = await F(); return f.brilloAlambre > 0.5 && /^#(c|d|e|f)/.test(f.colorAlambre) && f.alambre > 0.5; }, 8000); const fr = await F();   // 22 dic (D): las tres a la vez dentro de los mismos 8 s; antes se leía el color justo al cruzar el brillo await fotoF("alambre-al-rojo");
   await evalua("__mechero.sondaA(170)"); await w(100); const e1 = await F(); await w(350); const e2 = await F();   // un alambre delgado deja de brillar en ≈ 1 s
   const apaga = await hastaQue(async () => (await F()).brilloAlambre === 0, 12000); await hastaQue(async () => (await F()).alambre === 0, 20000); const e3 = await F();   // el aire deja de temblar ya frío (< 120 °C)
   anota("física: el alambre en la flama se pone al rojo (color de su temperatura) y el aire tiembla encima", rojo && /^#(c|d|e|f)/.test(fr.colorAlambre) && fr.alambre > 0.5, fr);

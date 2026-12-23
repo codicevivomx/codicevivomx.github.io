@@ -41,7 +41,7 @@ const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 13
 const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
-for (let i = 0; i < 40 && !ws; i++) {
+for (let i = 0; i < 240 && !ws; i++) {   // hasta 60 s: en GitHub Chrome a veces tarda más de 10 s en abrir
   try { const l = await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json(); const p = l.find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {}
   await w(250);
 }
@@ -357,11 +357,14 @@ async function guiaCompleta0(ancho, alto) {
   }
   anota(`${ancho}: neutralizar: la tira del vaso llega a 7`, (await E("lectura_vaso")) === 7, { lecturas, bic: await E("vaso_bicarbonato_gotas") });
   await revisarPaso(29, ancho, "limpiar");
+  // 23 dic: al terminar, la tarjeta se cierra sola a los AVISO_MS y guia() vuelve a paso 0; en una máquina lenta se leía ya cerrada.
+  // Vale también «cerrada y con el último paso contado en la evidencia», que no caduca (igual que en mechero, separación y balanza).
+  const s0 = (await T("sesion()")).pasos;
   await arrastrarDe("tira", "bote");
   { const p = await P("tapa"); await toque(p.x, p.y); await quieto(); }
   await w(800);
   const g = await T("guia()");
-  anota(`${ancho}: Guíame completa con toques reales (29 pasos, sin errores)`, g.paso === g.de && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
+  anota(`${ancho}: Guíame completa con toques reales (29 pasos, sin errores)`, (g.paso === g.de || (!g.activa && (await T("sesion()")).pasos > s0)) && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-lista.png`);
 }
 if (va("guia")) {

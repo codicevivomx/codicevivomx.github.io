@@ -2501,3 +2501,19 @@ Ya está cambiado en la página y en los modelos; no tienes que hacer nada en el
 - **Ojo con el 100×:** su distancia de trabajo es de 0.14 mm. En la pieza el tope está hoy a 0.2 mm del foco.
 - **`datos-instrumentos/balanza.json` → `constantes`:** sensibilidad 0.65 °/g, tope ±1.3° y brazo 0.075 m (supuesto). El manual y la
   ficha de OHAUS no traen ninguno de los tres: todos van con `verificar: true`.
+
+## Aviso de D · 23 dic 2026 · toqué `separacion/separacion.js` y tres suites tuyas (rama `motores/fallas-fijas`, con permiso del coordinador)
+- **`separacion.js`:** dos líneas. En el `pointerdown`, `if (CAM?.pasando()) return;`, y en `crearCamara`, `dosDedosDePieza` deja el pellizco a la pieza solo con las pinzas de la cápsula y al doblar el cono de papel. Con eso el pellizco sobre la balanza acerca la cámara. Detalle del cambio del kit en `carriles/A.md`.
+- **Tarjeta de Guíame de la prensa a 360 px:** en `prensa-jeringas.css`, dentro de `@media (max-width: 374px)`, le quité 13 px de aire a la tarjeta (relleno de 8 a 6 px arriba y abajo, sin margen bajo el texto ni bajo las opciones, y 2 px entre aparatos). La letra no cambió.
+- **«Guíame atorado» en mechero y balanza no era del producto:** al terminar, la tarjeta se cierra sola a los `AVISO_MS` y `guia()` vuelve a paso 0; en la máquina lenta de GitHub la prueba la leía ya cerrada. Prueba: en la corrida #238 «Guíame completa» falló con `{"activa":false,"paso":0}` y «pasos contados en la evidencia» pasó. `captura-mechero`, `captura-separacion`, `captura-balanza` y `captura-ph` (misma causa, corrida #245) aceptan ahora también «cerrada y con el paso contado en la evidencia».
+- **Separación, paso «boca»:** el cerillo dura 8 s y en GitHub se apagaba antes de llegar. La suite saca otro, como ya hacía `captura-mechero`.
+- **Te toca (no lo arreglé):** `interactivos/ph/sustancias.json` quedó distinto de `datos-instrumentos/sustancias.json` desde `11cbaec7`; y en la práctica del tubo del mechero el Guíame se queda en «t_inclinar» a 1552 × 762 (1 de 5 corridas de GitHub).
+
+## Aviso de D · 23 dic 2026 · el pellizco sobre una pieza falla en mechero, pH y probeta
+Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 200 px centrado en una pieza que se agarra.
+- **Bien (la cámara se acerca y el estado no cambia):** balanza, dinamómetro, estereoscopio, prensa, termómetro y microscopio.
+- **Mechero:** el kit reconoce el pellizco (`pellizcos` 0 → 1) pero la cámara no se mueve. Falta en su `pointerdown` la línea `if (CAM?.pasando()) return;` (la que ya tiene separación).
+- **pH:** la cámara se acerca, pero además sale el gotero del vinagre (`gotero_fuera: nada → vinagre`): el primer dedo actúa sobre la pieza.
+- **Probeta:** la cámara no se mueve y se prende «ver de cerca» (`de_cerca: false → true`).
+- **Separación:** bien; solo aparece el campo `revolviendo` en el estado.
+- No las toqué (sin permiso). Para repetir: `node sonda-pellizco-d.mjs` en `kit-instrumentos/fuentes` (con `SOLO=ph,probeta,mechero`).

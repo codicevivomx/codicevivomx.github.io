@@ -16,13 +16,14 @@ const quieta = (A) => hasta(A, `(() => { const a = JSON.stringify(${M}.cam()); r
 const E = (A, c) => A.evalua(`${M}.E.${c}`);
 const cam = (A) => A.evalua(`JSON.stringify(${M}.cam())`);
 // un punto a 15 px de la silueta de la pieza (`que`, control `control`): libre, y lo único que se agarra a 20 px es la pieza
-const A15 = (que, control) => `(() => { const m = ${M}, p = m.pantalla("${que}"), es = (x, y) => m.bajo(x, y)?.control === "${control}";
+const A15 = (que, control) => `(() => { const m = ${M}, p = ${que === "nuez" ? "m.nuez()" : `m.pantalla("${que}")`}, es = (x, y) => m.bajo(x, y)?.control === "${control}";
   const lienzo = (x, y) => document.elementFromPoint(x, y) === document.querySelector("canvas");
   for (let a = 0; a < 24; a++) {
     const ux = Math.cos(a * Math.PI / 12), uy = Math.sin(a * Math.PI / 12);
     let r = 0; while (r < 150 && es(p.x + ux * r, p.y + uy * r)) r++;
     const x = p.x + ux * (r + 14), y = p.y + uy * (r + 14);
     if (!lienzo(x, y) || m.bajo(x, y)) continue;
+    ${que === "nuez" ? "if (m.alambreSobreFlama(x, y)) continue;   // del lado de la flama la página no deja tomarlo (técnica segura, 16 dic)" : ""}
     let bien = true, cerca = false;
     for (let d = 2; d <= 20 && bien; d += 2) for (let b = 0; b < 16; b++) {
       const qx = x + d * Math.cos(b * Math.PI / 8), qy = y + d * Math.sin(b * Math.PI / 8), h = m.bajo(qx, qy);
@@ -32,7 +33,7 @@ const A15 = (que, control) => `(() => { const m = ${M}, p = m.pantalla("${que}")
   }
   return null; })()`;
 // un punto libre, sin nada que se agarre a 40 px, lejos (≥ 90 px) de la pieza
-const LIBRE = (que) => `(() => { const m = ${M}, p = m.pantalla("${que}"), r = document.querySelector("canvas").getBoundingClientRect();
+const LIBRE = (que) => `(() => { const m = ${M}, p = ${que === "nuez" ? "m.nuez()" : `m.pantalla("${que}")`}, r = document.querySelector("canvas").getBoundingClientRect();
   for (let y = r.top + r.height * 0.3; y < r.top + r.height * 0.75; y += 10) for (let x = r.left + 30; x < r.right - 30; x += 10) {
     if (Math.hypot(x - p.x, y - p.y) < 90) continue;
     let lz = true; for (let d = 0; d <= 16 && lz; d += 8) for (let b = 0; b < 8; b++) if (document.elementFromPoint(x + d * Math.cos(b * Math.PI / 4), y + d * Math.sin(b * Math.PI / 4)) !== document.querySelector("canvas")) { lz = false; break; }
@@ -46,26 +47,33 @@ async function arrastre(A, x, y, dx, dy, pasos = 14) {
   for (let k = 1; k <= pasos; k++) { await A.puntero("mover", x + dx * k / pasos, y + dy * k / pasos); await A.w(30); }
   const c = await cam(A); await A.puntero("arriba", x + dx, y + dy); await A.w(600); return c;
 }
-// raspar: un jalón rápido con la hora del dedo (CDP tarda más que un dedo), alejándose de la caja
-async function raspar(A, p, { px = 70, ms = 70, pasos = 5 } = {}) {
-  const t0 = Date.now() / 1000, pt = (k) => ({ x: p.x + p.ux * px * k / pasos, y: p.y + p.uy * px * k / pasos });
-  const ir = (type, k) => A.cdp("Input.dispatchTouchEvent", { type, timestamp: t0 + ms / 1000 * k / pasos, touchPoints: type === "touchEnd" ? [] : [pt(k)] });
-  await ir("touchStart", 0); await A.w(30);
-  for (let k = 1; k <= pasos; k++) { await ir("touchMove", k); await A.w(ms / pasos); }
-  await ir("touchEnd", pasos); await A.w(500);
-}
-
 const A = await arrancar({ raiz: RAIZ, salida: SALIDA });
 try {
   console.log("== mechero (cel 360 × 640, DPR 3)");
   await A.abrir("mechero/index.html?captura=1", { ancho: 360, alto: 640, dpr: 3, listo: `!!window.${M} && ${M}.listo()` });
   await A.evalua(`(${M}.empezarDe({ listo_cabello: true, listo_bata: true, listo_lentes: true, listo_mesa: true, manguera_revisada: true }), ${M}.cambio(), true)`);
   await quieta(A);
-  // 1. raspar el cerillo empezando a 15 px de la caja
+  // 1. el cerillo, como quedó el 16 dic (mechero/cerillo.js, aprobado por Gato: «prende sin raspar»): primero se saca del
+  // cajón y luego se toma y se raspa sobre la lija. Antes (14 dic) un solo jalón desde la caja lo prendía, y eso probaba
+  // esto. Lo que sigue probando el kit: el dedo que baja a 15 px de la caja la agarra (aquí, para sacar el cerillo).
   let p = await A.evalua(A15("caja", "cerillo"));
   ok(!!p, `hay un punto a 15 px de la caja de cerillos (${p && [p.x, p.y].map(Math.round)})`);
-  if (p) await raspar(A, p);
-  ok((await E(A, "cerillo")) === "encendido_lejos", `raspar empezando a 15 px de la caja prende el cerillo (${await E(A, "cerillo")})`);
+  if (p) {
+    const s = await A.evalua(`${M}.pantalla("sacar")`), c0 = await cam(A), c1 = await arrastre(A, p.x, p.y, s.dx * 1.2, s.dy * 1.2, 10);
+    ok(c0 === c1 && (await A.evalua(`${M}.estado().cerillo_afuera`)) === true, `jalar empezando a 15 px de la caja saca el cerillo sin mover la cámara (afuera: ${await A.evalua(`${M}.estado().cerillo_afuera`)})`);
+  }
+  await quieta(A);
+  {
+    // raspar: se toma por la cabeza, se lleva despacio al inicio de la lija y se da el jalón rápido (con la hora del dedo)
+    const l = await A.evalua(`${M}.pantalla("lija")`), h = await A.evalua(`${M}.pantalla("cabeza")`), t0 = Date.now() / 1000;
+    const recta = (a, b, ta, tb, n) => Array.from({ length: n + 1 }, (_, k) => [a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n, ta + (tb - ta) * k / n]);
+    const pts = [...recta(h, l.de, 0, 700, 8), ...recta(l.de, l.a, 730, 800, 6).slice(1)];
+    const ir = (type, [x, y, t]) => A.cdp("Input.dispatchTouchEvent", { type, timestamp: t0 + t / 1000, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    await ir("touchStart", pts[0]); await A.w(30);
+    for (let i = 1; i < pts.length; i++) { await ir("touchMove", pts[i]); await A.w(Math.max(8, pts[i][2] - pts[i - 1][2])); }
+    await ir("touchEnd", pts.at(-1)); await A.w(800);
+  }
+  ok((await E(A, "cerillo")) === "encendido_lejos", `ya afuera, raspar sobre la lija prende el cerillo (${await E(A, "cerillo")})`);
   await quieta(A);
   // 2. llevar el cerillo a la boca empezando a 15 px de la cabeza del cerillo
   p = await A.evalua(A15("cerillo", "cerillo"));
@@ -82,25 +90,31 @@ try {
   }
   ok((await E(A, "cerillo")) === "encendido_en_la_boca", `el cerillo llega a la boca (${await E(A, "cerillo")})`);
   await A.foto("agarre-1-cerillo.png");
-  // 3. paso 8: bajar el alambre (vista «flama»), empezando a 15 px de las pinzas
+  // 3. paso 8: bajar el alambre (vista «flama»), empezando a 15 px de la nuez de su pinza. Desde el 16 dic («técnica
+  // segura», mechero.js: alambreSobreFlama) el alambre ya no se toma encima de la flama: ahí la página avisa y no lo mueve.
+  // Se baja desde la nuez del soporte, a un lado, igual que en captura-mechero.mjs. Antes esta prueba lo tomaba del alambre.
   await A.evalua(`(${M}.irA("flama", true), true)`); await quieta(A);
-  p = await A.evalua(A15("sonda", "sonda"));
-  ok(!!p, `hay un punto a 15 px del alambre (${p && [p.x, p.y].map(Math.round)})`);
+  p = await A.evalua(A15("nuez", "sonda"));
+  ok(!!p, `hay un punto a 15 px de la nuez del alambre (${p && [p.x, p.y].map(Math.round)})`);
   let mm0 = await E(A, "sonda_mm");
+  const pista = async () => JSON.stringify(await A.evalua(`(() => { const m = ${M}, C = m.camaraKit(), s = m.nuez(), en = (x, y) => ({ bajo: m.bajo(x, y)?.control ?? null, libre: C.libreEn(x, y), el: document.elementFromPoint(x, y)?.tagName }); return { en_la_nuez: en(s.x, s.y), aviso: document.getElementById("aviso-texto")?.textContent || "", en_el_punto: ${p ? `en(${p.x}, ${p.y})` : null}, agarres: C.agarres, pellizcos: C.pellizcos, selecciones: C.selecciones, cerillo: m.E.cerillo, encendido: m.E.encendido, conocer: m.E.conocer, gesto: m.gesto() && m.gesto().control, vista: m.vista() }; })()`).catch((e) => String(e)));
+  const pista0 = await pista();
   if (p) {
     const c0 = await cam(A), c1 = await arrastre(A, p.x, p.y, 0, 80);
     ok(c0 === c1, "la cámara no se mueve mientras se baja el alambre");
   }
   let mm1 = await E(A, "sonda_mm");
-  ok(mm1 < mm0 - 10, `arrastrar desde 15 px baja el alambre (${mm0} → ${mm1} mm)`);
+  ok(mm1 < mm0 - 10, `arrastrar desde 15 px baja el alambre (${mm0} → ${mm1} mm)${mm1 < mm0 - 10 ? "" : ` · antes ${pista0} · después ${await pista()}`}`);
   await A.foto("agarre-2-alambre.png");
+  // El kit pide el segundo toque a menos de 380 ms del primero (camara.js). Con esperas de 50 y 120 ms, en la máquina lenta de GitHub
+  // (≈ 35 ms por orden) los dos toques no cabían y no contaba como doble: por eso van 20 y 40 ms. El producto no cambia.
   // 4. doble toque sobre el alambre: queda seleccionado y el siguiente arrastre lo mueve desde cualquier lado
-  const s = await A.evalua(`${M}.pantalla("sonda")`), C = `${M}.camaraKit()`;
-  for (let k = 0; k < 2; k++) { await A.puntero("abajo", s.x, s.y); await A.w(50); await A.puntero("arriba", s.x, s.y); await A.w(120); }
+  const s = await A.evalua(`${M}.nuez()`), C = `${M}.camaraKit()`;
+  for (let k = 0; k < 2; k++) { await A.puntero("abajo", s.x, s.y); await A.w(20); await A.puntero("arriba", s.x, s.y); await A.w(40); }
   await A.w(300);
-  ok(!!(await A.evalua(`${C}.seleccion?.()`)), `doble toque selecciona el alambre (${await A.evalua(`${C}.seleccion?.()`)})`);
+  ok(!!(await A.evalua(`${C}.seleccion?.()`)), `doble toque en la nuez selecciona el alambre (${await A.evalua(`${C}.seleccion?.()`)})`);
   await A.foto("agarre-3-seleccion.png");
-  const L = await A.evalua(LIBRE("sonda"));
+  const L = await A.evalua(LIBRE("nuez"));
   ok(!!L, `hay un lugar libre lejos del alambre (${L && [L.x, L.y].map(Math.round)})`);
   if (L) {
     mm0 = await E(A, "sonda_mm");
@@ -113,11 +127,11 @@ try {
     const c2 = await cam(A); await arrastre(A, L.x, L.y, 60, 0); await quieta(A);
     ok((await E(A, "sonda_mm")) === mm0 && (await cam(A)) !== c2, "suelto, el mismo arrastre vuelve a girar la vista");
     // otro doble toque también suelta
-    const s2 = await A.evalua(`${M}.pantalla("sonda")`);
-    for (let k = 0; k < 2; k++) { await A.puntero("abajo", s2.x, s2.y); await A.w(50); await A.puntero("arriba", s2.x, s2.y); await A.w(120); }
+    const s2 = await A.evalua(`${M}.nuez()`);
+    for (let k = 0; k < 2; k++) { await A.puntero("abajo", s2.x, s2.y); await A.w(20); await A.puntero("arriba", s2.x, s2.y); await A.w(40); }
     await A.w(300);
     const selec = !!(await A.evalua(`${C}.seleccion()`));
-    for (let k = 0; k < 2; k++) { await A.puntero("abajo", s2.x, s2.y); await A.w(50); await A.puntero("arriba", s2.x, s2.y); await A.w(120); }
+    for (let k = 0; k < 2; k++) { await A.puntero("abajo", s2.x, s2.y); await A.w(20); await A.puntero("arriba", s2.x, s2.y); await A.w(40); }
     await A.w(300);
     ok(selec && (await A.evalua(`${C}.seleccion()`)) === null, "otro doble toque suelta la selección");
   }
