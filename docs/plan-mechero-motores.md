@@ -1,7 +1,8 @@
 # Plan · pasar el mechero a los motores · C · 22 dic 2026
 
 **Es un plan: nada está construido.** Es la primera receta; las demás piezas de C la copian.
-**Arranca** cuando `motores/tlahcuilo-2` y `motores/maitl-2` estén en `main`. No hace falta esperar a
+**Arranca** cuando `motores/tlahcuilo-2` y `motores/maitl-2` estén en `main` (al 22 dic: el primero ya está, falta el
+segundo). No hace falta esperar a
 `motores/ollin-3`: el módulo térmico que se usa aquí (1.4.0) ya está en `main`.
 
 ## Qué hay hoy
