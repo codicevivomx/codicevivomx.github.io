@@ -128,8 +128,9 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
       trozo del nombre de la falla, **tipo** («fija»: sale siempre; «intermitente»: sale a ratos), **frecuencia** (en
       cuántas corridas completas de GitHub salió, p. ej. «2 de 4»), **dueño** (el carril que la arregla) y **fecha
       límite**. Una conocida sale en amarillo; una nueva, o una vencida, pone todo en rojo. La primera línea del resumen
-      dice si hay fallas NUEVAS respecto de main. Sin reintentos: una intermitente se anota, no se repite hasta que pase.
-    - Una intermitente que no estaba en la lista se anota con su evidencia (número de corrida y el detalle de
-      `npm run github -- --detalle <trabajo>`). No se agrega una falla a la lista para tapar un cambio propio, y al
-      arreglar una se borra de ahí.
+      dice si hay fallas NUEVAS respecto de main.
+    - **Una repetición, nunca más** (coordinador, 23 dic): si una suite falla con algo que no está en la lista, se
+      repite UNA vez solo esa suite. Falla igual las dos veces: rojo. Falló una de dos: amarillo, «inestable», con su
+      nombre a la vista en el resumen. Nunca se oculta, y no se persiguen las intermitentes una por una.
+    - No se agrega una falla a la lista para tapar un cambio propio, y al arreglar una se borra de ahí.
     - **Una suite nueva** se registra en `suites-cambiadas.mjs`; si pasa de 30 min, se parte en tandas (`TANDAS`).

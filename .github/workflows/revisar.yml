@@ -68,7 +68,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.hay == 'si'
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 90   # cabe una repetición (la suite que falla con algo fuera de la lista se repite una vez)
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matriz) }}

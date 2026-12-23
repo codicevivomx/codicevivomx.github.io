@@ -5,7 +5,8 @@
 //   … --matriz                                     escribe los trabajos para la matriz de GitHub (uno por suite o tanda)
 //   node suites-cambiadas.mjs --trabajo <nombre> --correr      corre un solo trabajo de la matriz
 // Al correr cuenta «ok» y «MAL/FALLA» de cada suite y deja resultado-<trabajo>.json (env RESULTADOS = carpeta) para el
-// resumen (resumen-github.mjs). Una falla que esté en fallas-conocidas.json y no haya vencido no pone en rojo; cualquier otra, sí.
+// resumen (resumen-github.mjs). Una falla que esté en fallas-conocidas.json y no haya vencido no pone en rojo. Con cualquier otra la suite se repite una vez:
+// si falla igual, rojo; si no, amarillo «inestable» con su nombre a la vista.
 // Una pieza cambió (su página o su modelo) → su suite. Cambió el kit, three o el probador → las suites del kit.
 // En la PC de Gato se corre con turno.mjs (semáforo); en GitHub no hace falta: la máquina es solo para esto.
 import { execFileSync, spawn } from "node:child_process";
@@ -122,19 +123,37 @@ function correrSuite(suite, tanda) {
     });
   });
 }
+// la misma falla en dos corridas: el nombre sin su evidencia (lo que va tras « {», « [» o « (» cambia de una corrida a otra)
+export const claveDe = (nombre) => nombre.split(/ [\[{(]/)[0].trim();
+// Regla del 23 dic (coordinador): si una suite falla con algo que no está en la lista, se repite UNA vez. Lo que falla igual las dos
+// veces queda en rojo; lo que solo falló en una, en amarillo como «inestable», con su nombre a la vista. Nunca se oculta.
+export function juntar(r1, r2) {
+  const en = (r, f) => r.fallas.some((g) => !g.conocida && claveDe(g.nombre) === claveDe(f.nombre));
+  const fallas = r1.fallas.map((f) => f.conocida || en(r2, f) ? f : { ...f, inestable: true, conocida: "inestable: falló a la primera y pasó al repetir" });
+  for (const f of r2.fallas) if (!f.conocida && !en(r1, f)) fallas.push({ ...f, inestable: true, conocida: "inestable: pasó a la primera y falló al repetir" });
+  return { ...r1, fallas, repetida: true, min: +(r1.min + r2.min).toFixed(1) };
+}
+if (process.argv.includes("--probar-juntar")) {          // autoprueba de la regla
+  const r = juntar({ min: 1, fallas: [{ nombre: "a {1}" }, { nombre: "b" }, { nombre: "c", conocida: "fija" }] }, { min: 2, fallas: [{ nombre: "a {2}" }, { nombre: "d" }] });
+  const s = r.fallas.map((f) => f.nombre[0] + (f.inestable ? "i" : f.conocida ? "c" : "R")).join(" ");
+  if (s !== "aR bi cc di" || r.min !== 3) { console.error("juntar MAL: " + s); process.exit(1); }
+  console.log("juntar bien: " + s); process.exit(0);
+}
 if (correr) {
   let rojo = 0;
   for (const t of trabajos) {
     const res = [];
     for (const p of t.pasos) {
       console.log(`\n=== ${p.suite}${p.tanda ? ` · tanda ${p.tanda} de ${TANDAS[p.suite]}` : ""}`);
-      const r = await correrSuite(p.suite, p.tanda); res.push(r);
+      let r = await correrSuite(p.suite, p.tanda);
+      if (r.fallas.some((f) => !f.conocida)) { console.log(`\n=== se repite una vez ${basename(p.suite)}: falló con algo que no está en la lista`); r = juntar(r, await correrSuite(p.suite, p.tanda)); }
+      res.push(r);
       const nuevas = r.fallas.filter((f) => !f.conocida);
       console.log(`--- ${basename(p.suite)}: ${r.bien} bien, ${r.fallas.length} mal (${r.fallas.length - nuevas.length} conocidas), ${r.min} min`);
       rojo += nuevas.length;
     }
     if (process.env.RESULTADOS) { mkdirSync(process.env.RESULTADOS, { recursive: true }); writeFileSync(join(process.env.RESULTADOS, `resultado-${t.nombre}.json`), JSON.stringify({ trabajo: t.nombre, res }, null, 1)); }
   }
-  console.log(rojo ? `\nFALLAS NUEVAS: ${rojo}` : "\nTODAS BIEN (o solo fallas conocidas)");
+  console.log(rojo ? `\nFALLAS NUEVAS (las dos veces): ${rojo}` : "\nTODAS BIEN (o solo fallas conocidas o inestables)");
   process.exit(rojo ? 1 : 0);
 }
