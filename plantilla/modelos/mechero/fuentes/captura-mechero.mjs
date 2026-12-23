@@ -1410,7 +1410,11 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
       await revisar("t_tomar", { demo: true });
       await bajar(await P("pinza")); await hastaQueQuede("pinza_quijada", await P("pinza_meta"), 14);
       await llega("t_sacar", 3000);
-      await hastaQueQuede("pinza_meta", await P("gradilla_hueco:110"), 12); await subir();
+      await hastaQueQuede("pinza_meta", await P("gradilla_hueco:110"), 12);
+      // la cámara viaja al salir el tubo: se espera y se suelta justo arriba del hueco (23 dic: ahí se regresaba solo a la gradilla)
+      for (let t = 0; t < 40 && (await M("viajando()")); t++) await w(100);
+      await hastaQueQuede("pinza_meta", await P("gradilla_hueco:110"), 12); const altoTubo = await M("pr().fondo()"); await subir(); await w(300);
+      anotaG("el tubo recién sacado se queda en la pinza al soltarlo", (await Q("tubo")) === "fuera" && (await Q("pinza")) === "en_tubo", { altoTubo, Q: await M("pr().Q") });
       if (await llega("t_inclinar")) {
         await revisar("t_inclinar", { demo: true });
         const tf = await P("tubo_fondo"), c = await P("pinza_meta"); await bajar(tf);

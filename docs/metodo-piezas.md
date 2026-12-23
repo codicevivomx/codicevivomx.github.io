@@ -268,3 +268,15 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Fichas nuevas para Ollin: `microscopio.json` y las constantes de `balanza.json`. Falta confirmar con los modelos reales lo que va
   como «verificar».
 - Plan sin construir: `docs/plan-mechero-motores.md`.
+
+## Estado al 23 dic (carril C: flama y mechero en tres niveles)
+- Flama: topa con lo que tiene encima (dato `obstaculo` en `flama.js` y `quemador.js`), se abre a los lados y calienta la tela. Sirve en
+  mechero, separación y termómetro. Antes y después de los pasos 30 a 34: `docs/fidelidad/flama-antes-despues.webp`.
+- Mechero: ligera, alta y deluxe con selector y las mismas interacciones. En deluxe el aire que tiembla está apagado, pendiente de A.
+- Orilla del agua: un solo archivo, `separacion/orilla.js`, para separación y pH. Si cambia el kit, avisa y dibuja el agua sin orilla.
+- Falta: pasos 3 en adelante de `docs/plan-mechero-motores.md` (esperan a Maitl 2 en main) y repetir la receta en separación, balanza y
+  estereoscopio. Mesa del laboratorio: Gato no ha elegido; muestras en `docs/fidelidad/`.
+- pH: su copia de `sustancias.json` es igual a la fuente y el nivel de los frascos lleva la misma orilla (4 px detrás del vidrio ámbar).
+- Guíame del tubo: al soltarlo recién sacado se regresaba solo a la gradilla y el paso «Inclínalo» no avanzaba. Ya se queda en la pinza.
+- Suites completas del 23 dic: mechero (todos los grupos; Guíame a 360, 390, 412 y PC), termómetro 98 y pH 159, sin fallas. Separación
+  completa se corrió en `piezas/separacion-niveles`, que contiene esta rama. Nada se probó en un cel real.
