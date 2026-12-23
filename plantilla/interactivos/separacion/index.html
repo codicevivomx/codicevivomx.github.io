@@ -5,12 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- arranque rápido (estándar §16): la portada, los modelos y los datos se piden primero, a la vez que el código -->
 <link rel="preload" as="image" href="portada.webp" fetchpriority="high">
-<link rel="preload" as="fetch" href="balanza.glb" crossorigin>
-<link rel="preload" as="fetch" href="probeta.glb" crossorigin>
-<link rel="preload" as="fetch" href="vaso.glb" crossorigin>
-<link rel="preload" as="fetch" href="agitador.glb" crossorigin>
-<link rel="preload" as="fetch" href="embudo.glb" crossorigin>
-<link rel="preload" as="fetch" href="soporte.glb" crossorigin>
+<link rel="preload" as="fetch" href="mesa-ligera.glb" crossorigin>
 <link rel="preload" as="fetch" href="separacion.json" crossorigin>
 <link rel="preload" as="fetch" href="sustancias.json" crossorigin>
 <title>Separación de mezclas · demo · Códice Vivo</title>
@@ -92,6 +87,8 @@
         <button id="a-pinzas" class="boton" type="button">Tomar con las pinzas</button>
         <button id="a-bote" class="boton" type="button">Papel al bote</button>
         <div class="m-calidad" role="group" aria-label="Calidad"><b>Calidad</b>
+          <div id="nivel-sel" class="nivel-sel" role="group" aria-label="Calidad del dibujo"><button type="button" data-nivel="auto" aria-pressed="true">Auto</button><button type="button" data-nivel="ligera" aria-pressed="false">Ligera</button><button type="button" data-nivel="alta" aria-pressed="false">Alta</button><button type="button" data-nivel="deluxe" aria-pressed="false">Deluxe</button></div>
+          <span id="nivel-estado" class="nivel-estado" aria-live="polite"></span>
           <label><input id="a-manos" type="checkbox" checked> Manos holograma</label>
           <label>Estilo de manos <select id="a-manos-estilo"><option value="suave">Suave</option><option value="cristal">Cristal</option><option value="holograma">Holograma</option></select></label>
         </div>

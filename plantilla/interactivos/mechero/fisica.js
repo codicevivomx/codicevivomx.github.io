@@ -3,7 +3,7 @@
 // guarda su temperatura (o lo que haga falta) como estado en su módulo, y esto lee ese número cada cuadro.
 //
 //   brilloCalor(T, color) → k (0 apagado … 1 pleno) y deja en `color` el color de incandescencia (escala Chapman/Stirling)
-//   crearTemblor(renderer) → { fuente(id), firme(objeto), pintar(escena, camara), activo, hay() }
+//   crearTemblor(renderer, dibujar) → { fuente(id), firme(objeto), pintar(escena, camara), activo, hay() }
 //       el aire que tiembla sobre lo caliente: pintar() reemplaza a renderer.render. Sin nada caliente pinta directo; con algo
 //       caliente pinta la escena en una textura, la pasa a la pantalla y vuelve a pintar SOLO dentro de unas columnas
 //       verticales (una por fuente) con un corrimiento ondulado. fuente(id).poner({ base, alto, ancho, fuerza })
@@ -53,7 +53,8 @@ void main() {
 const FRAG_COPIA = /* glsl */`
 uniform sampler2D uTex; varying vec2 vUv;
 void main() { gl_FragColor = texture2D(uTex, vUv); }`;
-export function crearTemblor(renderer) {
+// dibujar(escena, camara): quién pinta la escena (en el mechero, Tlahcuilo); si no se da, renderer.render
+export function crearTemblor(renderer, dibujar = (e, c) => renderer.render(e, c)) {
   const escenaT = new THREE.Scene(), fuentes = new Map(), tam = new THREE.Vector2(), vT = new THREE.Vector3();
   let rt = null, rtF = null, t0 = performance.now();
   // la silueta de lo que se sostiene (capa 1), a media resolución; sin nada firme, una textura negra
@@ -88,7 +89,7 @@ export function crearTemblor(renderer) {
     hay() { if (!T.activo) return false; for (const f of fuentes.values()) if (f.malla.visible) return true; return false; },
     // en lugar de renderer.render(escena, camara); devuelve true si pintó el temblor (hay que seguir pintando cuadros)
     pintar(escena, camara, forzar = false) {
-      if (!T.hay() && !forzar) { renderer.render(escena, camara); return false; }
+      if (!T.hay() && !forzar) { dibujar(escena, camara); return false; }
       renderer.getDrawingBufferSize(tam);
       if (!rt || rt.width !== tam.x || rt.height !== tam.y) {
         rt?.dispose();
@@ -98,7 +99,7 @@ export function crearTemblor(renderer) {
         // RGBA8 crudo para que la GPU no vuelva a codificar. Comparado píxel a píxel con renderer.render: docs/carriles/C.md
         rt.isXRRenderTarget = true; rt.texture.colorSpace = THREE.SRGBColorSpace; rt.texture.internalFormat = "RGBA8";
       }
-      renderer.setRenderTarget(rt); renderer.render(escena, camara); renderer.setRenderTarget(null);
+      renderer.setRenderTarget(rt); dibujar(escena, camara); renderer.setRenderTarget(null);
       const tex = rt.texture; copia.material.uniforms.uTex.value = tex;
       renderer.render(escenaC, camara);   // limpia y pasa la escena a la pantalla
       if (!T.hay()) return false;

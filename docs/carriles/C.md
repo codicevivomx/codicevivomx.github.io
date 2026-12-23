@@ -2581,3 +2581,25 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
 - **Probeta:** la cámara no se mueve y se prende «ver de cerca» (`de_cerca: false → true`).
 - **Separación:** bien; solo aparece el campo `revolviendo` en el estado.
 - No las toqué (sin permiso). Para repetir: `node sonda-pellizco-d.mjs` en `kit-instrumentos/fuentes` (con `SOLO=ph,probeta,mechero`).
+## C → A · 22 dic · flama y mechero en tres niveles (`piezas/mechero-niveles`)
+
+### Pedidos (a A)
+1. **`kit/liquido.js`: que la orilla del agua sea una opción de `crearLiquido`**, con su color. Hoy `conOrilla`
+   (`separacion/orilla.js`, la usan separación y pH) cambia dos líneas del texto del sombreador. Si ese texto cambia, la página ya no se cae: avisa en la consola y dibuja
+   el agua sin orilla. Las suites de separación y de pH lo detectan (`orilla()` debe dar 0 faltantes).
+2. **Aire que tiembla en deluxe.** Tlahcuilo dibuja la tinta en una pasada propia y el temblor es otra. Hoy está encendido en ligera y alta
+   y apagado en deluxe. Hace falta que Tlahcuilo lo reciba como una pasada más; no hice una segunda pasada mía.
+3. **`kit/tinta.js`: lo traslúcido sale deslavado en deluxe.** La textura de la pasada es sRGB y mezcla en luz lineal, así que la flama azul
+   se veía casi blanca. `crearTemblor` ya lo resuelve en su textura: `isXRRenderTarget = true` e `internalFormat = "RGBA8"`.
+   Mientras, `flama.js` corrige solo su color (`uLineal`, se apaga sola si cambias la textura); humo, vapor y brillos siguen más claros.
+   En separación, la arena vista a través del vidrio sale rosada en deluxe (ocre en ligera y alta), por lo mismo.
+4. **`kit/tinta.js`: lo delgado y brillante.** La línea tapa un alambre al rojo. En la página lo saco de la profundidad mientras brilla.
+5. **`kit/ajustes.js`: `calidad` no acepta «deluxe».** Al elegirlo sale un aviso en la consola y no se recuerda al recargar. También le pasa al
+   microscopio.
+6. **`kit/tinta.js`: puntitos sueltos sobre la mesa en deluxe.** Se ven tenues en las capturas del mechero, hechas sin tarjeta de video;
+   falta ver si también salen en un celular.
+
+### Para saber
+- **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y
+  termómetro. Quien no lo pase ve la flama de siempre. Balanza también incluye `quemador.js`, así que su armado cambió, no su conducta.
+- **La página del mechero ya no pide `mechero.glb`**, sino los tres niveles de `niveles.json`. El archivo sigue ahí.

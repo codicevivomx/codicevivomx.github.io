@@ -27,6 +27,8 @@ import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
+import { crearTlahcuilo } from "../kit/tlahcuilo.js";
+import manifiesto from "./niveles.json" with { type: "json" };
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave, LLAVE_0, CALOR } from "./quemador.js";
 import { crearCerillo } from "./cerillo.js";
 import { crearGiro } from "../kit/gestos.js";
@@ -41,7 +43,8 @@ const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const suave = (k) => k * k * (3 - 2 * k);
 const CAPTURA = new URLSearchParams(location.search).get("captura");
-const modeloPrevio = fetch("mechero.glb").then((r) => { if (!r.ok) throw new Error("modelo mechero"); return r.arrayBuffer(); });
+// qué modelo baja cada nivel lo dice niveles.json (Tlahcuilo): aquí no hay nombres de archivo
+const modeloPrevio = fetch(manifiesto.niveles.ligera.archivo).then((r) => { if (!r.ok) throw new Error("modelo mechero"); return r.arrayBuffer(); });
 const datosPrevios = cargarDatos("mechero.json");
 const AVISO_MS = 5200, PULSO_MS = 1500, SOLO_S = 60, SONDA_MAX = 180, ENFRIAR_RAPIDO = 12;   // SOLO_S: sin tocar nada con el mechero encendido (o al salir de la página)
 const LISTA = ["listo_cabello", "listo_bata", "listo_lentes", "listo_mesa"];
@@ -69,7 +72,10 @@ function pulso(v) { E[v] = true; clearTimeout(pulsos[v]); pulsos[v] = setTimeout
 // ---------------------------------------------------------------- escena
 // calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo 3D y de la lectura de cerca,
 // el suavizado, las texturas y el contorno de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
+/** @type {any} Tlahcuilo: el dueño de cómo se ve el mechero (22 dic) */
+let TLA = null;
 const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad");     // cambia de malla y de material, sin recargar
   renderer.setPixelRatio(Q.dpr());
   ajustarFisica();
   if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
@@ -80,14 +86,14 @@ renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 // ---------------------------------------------------------------- física visible (17 dic; fisica.js, docs/carriles/C.md)
-// el aire que tiembla (solo en media y alta: en ligera no se pinta) y el humo y el vapor (en ligera, la mitad de partículas)
-const TEMBLOR = crearTemblor(renderer);
+// el aire que tiembla (en ligera y alta; en deluxe apagado, pendiente de A: es otra pasada sobre la de la tinta) y el humo y el vapor (en ligera, la mitad de partículas)
+const TEMBLOR = crearTemblor(renderer, (e, c) => (TLA ? TLA.dibujar(e, c) : renderer.render(e, c)));
 const HUMO = crearHumo({ escena, renderer, n: 50, color: "#9a948c", opacidad: 0.45, crece: 4 });          // del cerillo
 const HUMO_OSCURO = crearHumo({ escena, renderer, n: 50, color: "#2b2824", opacidad: 0.4, crece: 5 });   // de la flama amarilla
 const VAPOR = crearHumo({ escena, renderer, n: 60, color: "#f4f7fa", opacidad: 0.55, crece: 5 });       // del agua que hierve
 function ajustarFisica() {
   const ligera = CAL.nivel === "ligera";
-  TEMBLOR.activo = !ligera;
+  TEMBLOR.activo = TLA?.nivel !== "deluxe";
   for (const h of [HUMO, HUMO_OSCURO, VAPOR]) h.max = ligera ? Math.floor(h.puntos.geometry.attributes.aEdad.count / 2) : h.puntos.geometry.attributes.aEdad.count;
 }
 ajustarFisica();
@@ -172,7 +178,7 @@ function ajustar() {
 }
 
 // ---------------------------------------------------------------- el mechero, la mesa y el alambre
-const partes = {}, tocables = [], realces = {};
+const partes = {}, tocables = [], propios = [], realces = {};   // propios: lo que se toca y no es del modelo (alambre, zonas)
 const CAJA_MOVER = [-0.065, 0.03], SOPORTE_X = 0.118, SOPORTE_ALTO = 0.345;   // m: la caja al frente; el soporte del alambre
 let soporteSonda = null;
 let FICHAS = [], fichaActual = null, MQ = null, sonda = null, alambre = null, brilloAlambre = null, grieta = null, matAlambre = null, matHollin = null;
@@ -193,13 +199,58 @@ function nombreDe(o) { while (o) { if (o.name && (partes[o.name] || o.name === "
 function parteDe(o) { while (o) { if (FICHAS.some((f) => f.nodo === o.name)) return o.name; o = o.parent; } return null; }
 const tipoDe = (o) => o.material?.userData?.tipo;
 
-function prepararModelo(g) {
-  escena.add(g);
-  g.traverse((o) => { if (/^mechero/.test(o.name)) partes[o.name] = o; });
+// Tlahcuilo (22 dic): los nodos del mechero (con sus pivotes) existen desde el principio y la página trabaja con ellos; las
+// mallas y los materiales los cuelga él, nivel por nivel. Aquí solo va lo que depende de las mallas de cada nivel.
+const bajoNodo = (o, n) => { for (; o; o = o.parent) if (o.name === n) return true; return false; };
+const delNivel = (o) => { for (; o; o = o.parent) if (o.userData.cvNivel) return o.userData.cvNivel; return null; };
+function crearPintor(cargador) {
+  TLA = crearTlahcuilo({
+    manifiesto, renderer, escena, camara, calidad: CAL, previo: { ligera: modeloPrevio },
+    leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
+    ocupado: () => !!gesto || !!viaje,
+    grosor: grosorDe,
+    cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
+    sinJuntar: (o) => !delNivel(o),                       // lo que la página cuelga de un nodo (la madera quemada, las zonas) no se funde
+    alVestir(V) {
+      V.datos.tocables = []; V.datos.realces = {};
+      for (const o of V.mallas) {
+        if (tipoDe(o) === "flama" || bajoNodo(o, "mechero_manguera_grieta")) { o.raycast = () => {}; continue; }
+        V.datos.tocables.push(o); ponerRealces(o, V.datos.realces);
+      }
+    },
+    alCambiar(nivel, V) {
+      enderezarManguera();
+      tocables.length = 0; tocables.push(...V.datos.tocables, ...propios);
+      for (const c of Object.keys(realces)) realces[c].mallas = [...(V.datos.realces[c] || []), ...realces[c].propias];
+      TEMBLOR.firme(partes.mechero_cerillo);              // el aire caliente no deforma lo que se sostiene (18 dic)
+      const sel = RES?.actual()?.nombre; if (sel) { RES.quitar(); RES.seleccionar(sel); }
+      ajustarFisica(); tintaPropia(); marcarNivel(); cambio();
+    },
+  });
+  TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+  Object.assign(partes, TLA.nodos);
+  for (const c of Object.keys(REALCE)) realces[c] = { material: materialRealce(), mallas: [], propias: [] };
+}
+function ponerRealces(o, en) {
+  for (const [c, ns] of Object.entries(REALCE)) {
+    const nodo = ns.find((n) => bajoNodo(o, n)); if (!nodo) continue;
+    const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; r.userData.malla = o; r.userData.nodo = nodo; (en[c] ||= []).push(r);
+  }
+}
+// en deluxe la tinta se dibuja en pantalla para toda la escena: lo que no es del modelo (alambre, cápsula, tubo) guarda su contorno
+function tintaPropia() {
+  if (TLA?.nivel !== "deluxe") { contornosChicos(escena, CAL.p.contornoMin); return; }
+  escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o)) o.visible = false; });
+}
+// el selector de «Controles alternativos»: Auto · Ligera · Alta · Deluxe
+function marcarNivel() {
+  for (const b of document.querySelectorAll("#nivel-sel button")) { b.setAttribute("aria-pressed", String(b.dataset.nivel === TLA.eleccion)); b.classList.toggle("en-uso", b.dataset.nivel === TLA.nivel); }
+  $("nivel-estado").textContent = !TLA.nivel ? "" : TLA.cambiando ? "Preparando…" : { ligera: "Ligera", alta: "Alta", deluxe: "Deluxe" }[TLA.nivel];
+}
+function prepararModelo() {
   // 11 dic (Gato, en su cel): la caja de cerillos quedaba encima de la manguera y no se podía agarrar. Va al frente del
   // mechero, en la mesa libre (la caja y su cerillo se mueven juntos, antes de que quemador.js anote el reposo)
   for (const n of ["mechero_caja_cerillos", "mechero_cerillo"]) { partes[n].position.x += CAJA_MOVER[0]; partes[n].position.z += CAJA_MOVER[1]; }
-  for (const c of Object.keys(REALCE)) realces[c] = { material: materialRealce(), mallas: [] };
   // el alambre de nicromo con sus pinzas de madera: horizontal, cruza la flama sobre la boca del tubo
   sonda = new THREE.Group(); sonda.name = "sonda";
   matAlambre = materialNPR({ name: "nicromo", userData: { cv_tipo: "metal", cv_hex: "8E9196" } });
@@ -228,34 +279,31 @@ function prepararModelo(g) {
   const mesa = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.002, 0.6), materialNPR({ name: "mesa_m", userData: { cv_tipo: "toon", cv_hex: "C9CFD8" } }));
   mesa.position.set(0.06, -0.0011, -0.06); escena.add(mesa);
   const mallas = [];
-  escena.traverse((o) => { if (o.isMesh && o !== mesa && o.material.visible !== false) mallas.push(o); });
+  for (const r of [sonda, soporteSonda]) r.traverse((o) => { if (o.isMesh && o.material.visible !== false) mallas.push(o); });
   for (const o of mallas) {
     if (o === brilloAlambre) continue;
     const m0 = o.material, nombre = nombreDe(o);
     if (!m0.isShaderMaterial) o.material = materialNPR(m0);
     const tipo = tipoDe(o);
-    if (tipo === "flama") { o.raycast = () => {}; continue; }
-    tocables.push(o);
+    propios.push(o);
     if (nombre && (tipo === "toon" || tipo === "metal" || tipo === "coral")) contorno(o, o.parent === sonda ? 0.0006 : grosorDe(o));
-    for (const [c, ns] of Object.entries(REALCE)) {
-      if (!ns.some((n) => { let p = o; while (p) { if (p.name === n) return true; p = p.parent; } return false; })) continue;
-      const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; r.userData.malla = o; r.userData.nodo = ns.find((n) => { let p = o; while (p) { if (p.name === n) return true; p = p.parent; } return false; }); realces[c].mallas.push(r);
-    }
+    const R = {}; ponerRealces(o, R); for (const c in R) { realces[c].propias.push(...R[c]); realces[c].mallas.push(...R[c]); }
   }
-  tocables.push(zona);
+  propios.push(zona);
   // zonas de toque grandes (invisibles) para la caja y para el cerillo en la mano: el dedo no atina a algo de 4 cm
   const zCaja = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.05, 0.075), new THREE.MeshBasicMaterial({ visible: false })); zCaja.position.set(0, 0.02, 0); zCaja.userData.nombre = "mechero_caja_cerillos";
   const zCerillo = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), new THREE.MeshBasicMaterial({ visible: false })); zCerillo.userData.nombre = "mechero_cerillo";
-  partes.mechero_caja_cerillos.add(zCaja); partes.mechero_cerillo.add(zCerillo); tocables.push(zCaja, zCerillo);
+  partes.mechero_caja_cerillos.add(zCaja); partes.mechero_cerillo.add(zCerillo); propios.push(zCaja, zCerillo); tocables.push(...propios);
   for (const n of ["mechero_flama_azul", "mechero_flama_cono", "mechero_flama_amarilla"]) partes[n].visible = false;
   // la grieta de la manguera (reto «algo anda mal»): nodo del modelo (15 dic: hendidura con los labios abiertos, no una
   // raya), oculta mientras la manguera está bien
-  grieta = partes.mechero_manguera_grieta; grieta.visible = false; grieta.traverse((o) => { o.raycast = () => {}; });
+  grieta = partes.mechero_manguera_grieta; grieta.visible = false;
   mangueraCasa = partes.mechero_manguera.position.clone();
   // 18:25 (Gato, paso 9): una marca tenue (un anillo azul claro) a la altura de la punta del cono azul de adentro
   MARCA_CONO = new THREE.Mesh(new THREE.TorusGeometry(0.0095, 0.00035, 6, 40), new THREE.MeshBasicMaterial({ color: "#bfe6ff", transparent: true, opacity: 0.5, depthWrite: false }));
   MARCA_CONO.rotation.x = Math.PI / 2; MARCA_CONO.visible = false; MARCA_CONO.raycast = () => {}; MARCA_CONO.renderOrder = 3; escena.add(MARCA_CONO);
   MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo,
+    obstaculo: () => PR?.sobreLaFlama() || null,
     rodear: (p) => { const d = rodear(p); if (d && performance.now() - tAvisoMano > 2500) { tAvisoMano = performance.now(); peligro(TEXTO_MANO); } return d; } });
   CERILLO.iniciar();
 }
@@ -305,6 +353,8 @@ function dibujarSonda() {
   brilloAlambre.material.opacity = 0.95 * k; brilloAlambre.visible = k > 0.005;
   brilloAlambre.scale.set(1, 0.6 + 0.6 * k, 1);
   alambre.material = E.hollin ? (matHollin ||= materialNPR({ name: "hollin", userData: { cv_tipo: "toon", cv_hex: "2A2A2A" } })) : matAlambre;
+  // en deluxe la línea de tinta es más gruesa que el alambre y tapaba el rojo: mientras brilla no deja profundidad, así que no se entinta
+  const sinTinta = brilloAlambre.visible && TLA.nivel === "deluxe"; alambre.material.depthWrite = !sinTinta; alambre.renderOrder = sinTinta ? 1 : 0;
 }
 
 // ---------------------------------------------------------------- física visible: todo sale del estado (temperaturas, el cerillo)
@@ -330,7 +380,7 @@ function fisicaVisible(dt) {
   // la flama amarilla echa humo oscuro por la punta: poco sola, más con algo frío adentro (el hollín no alcanza a quemarse)
   if (prendida && t === "luminosa") {
     const frio = (PR?.Q.capsula_en_flama) || (sonda && calorEn(pA, 0.02) > 100);
-    HUMO_OSCURO.soltar(b.clone().add(new THREE.Vector3(0, 0.150 * alturaFlama() * 0.95, 0)), frio ? 12 : 2.5, dt, { v: [0, 0.09, 0], tam: frio ? 0.008 : 0.005, vidaS: 2, dispersa: 0.02 });
+    HUMO_OSCURO.soltar(b.clone().add(new THREE.Vector3(0, Math.min(0.150 * alturaFlama() * 0.95, MQ.techo() - b.y), 0)), frio ? 12 : 2.5, dt, { v: [0, 0.09, 0], tam: frio ? 0.008 : 0.005, vidaS: 2, dispersa: 0.02 });
   }
   let vivo = false;
   for (const h of [HUMO, HUMO_OSCURO, VAPOR]) if (h.paso(dt)) vivo = true;
@@ -489,7 +539,7 @@ const enEje = (e, k) => { const n = e.length - 1, i = Math.min(n - 1, Math.floor
 function ejeManguera3d() {
   const m = partes.mechero_manguera, v = new THREE.Vector3(), pts = [];
   m.updateWorldMatrix(true, true);
-  (function ir(o) { if (o === grieta) return; const a = o.geometry?.attributes?.position; if (a) for (let i = 0; i < a.count; i += 3) pts.push(v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).clone()); o.children.forEach(ir); })(m);
+  (function ir(o) { if (o === grieta || otroNivel(o)) return; const a = o.geometry?.attributes?.position; if (a) for (let i = 0; i < a.count; i += 3) pts.push(v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).clone()); o.children.forEach(ir); })(m);
   const bb = new THREE.Box3().setFromPoints(pts), t = bb.getSize(new THREE.Vector3()), ej = t.x >= t.z ? "x" : "z", n = 9;
   const bins = Array.from({ length: n }, () => [new THREE.Vector3(), 0]);
   for (const q of pts) { const b = bins[Math.min(n - 1, Math.floor((q[ej] - bb.min[ej]) / (t[ej] || 1) * n))]; b[0].add(q); b[1]++; }
@@ -498,12 +548,18 @@ function ejeManguera3d() {
 // 15 dic: el hule se dobla un poco bajo el dedo al recorrerla (hasta 2.5 mm, campana de ~2 cm); nada se mueve en las
 // boquillas (la fuerza baja a cero cerca de las puntas) y la grieta baja con el hule
 const DOBLA = { mallas: null, punto: new THREE.Vector3(), fuerza: 0, meta: 0, k: 0.5 };
+const otroNivel = (o) => !!o.userData.cvNivel && o.userData.cvNivel !== TLA.nivel;   // las mallas de los niveles que no se ven
+function enderezarManguera() {                 // al cambiar de nivel: la de antes queda derecha y la nueva se mide otra vez
+  if (!DOBLA.mallas) return;
+  for (const { a, orig } of DOBLA.mallas) { a.array.set(orig); a.needsUpdate = true; }
+  grieta.position.copy(DOBLA.grieta0); DOBLA.mallas = null; DOBLA.fuerza = 0;
+}
 function doblarManguera(dt) {
   if (!DOBLA.mallas) {
     if (!DOBLA.meta) return false;
     DOBLA.mallas = []; const vistas = new Set();
     (function ir(o) {
-      if (o === grieta) return;
+      if (o === grieta || otroNivel(o)) return;
       let a = o.geometry?.attributes?.position;
       if (o.isMesh && a && !vistas.has(o.geometry)) {
         vistas.add(o.geometry);
@@ -636,6 +692,7 @@ async function elegirPractica(id) {
   sonda.visible = soporteSonda.visible = !p;
   $("cargando").hidden = false; $("cargando").textContent = "Cargando la práctica…";
   try { await PR.elegir(p ? id : null); } catch (e) { reportar(e, "mechero"); }
+  tintaPropia();
   $("cargando").hidden = true;
   empezarDe(p ? L.arranqueGuia : null);
   if (abierta) abrirGuia(true); else irA("completa");
@@ -1068,6 +1125,7 @@ function cuadro(t) {
     const p = verTodo();
     if (otraPose(p)) viajar(p, 380);
   }
+  if (TLA?.cuadro(t)) { sucio = true; if (!TLA.cambiando) marcarNivel(); }      // cambio de nivel: entra en un cuadro sin dedo
   if (!sucio) return;
   sucio = false;
   const s = estado();
@@ -1122,13 +1180,17 @@ function iniciar() {
     marco: true, cambio, activo: () => !viaje && !gesto, libre: (ev) => !bajoElDedo(ev) && !(E.conocer && parteEn(ev)) });
   irA("completa", true);
   conectarToques();
-  Promise.all([modeloPrevio, datosPrevios]).then(([buf, datos]) => {
+  const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  crearPintor(cargador);
+  $("nivel-sel").addEventListener("click", (e) => { const b = e.target.closest("button[data-nivel]"); if (b) { TLA.elegir(b.dataset.nivel).then(marcarNivel, marcarNivel); marcarNivel(); cambio(); } });
+  renderer.domElement.addEventListener("webglcontextlost", () => TLA.contextoPerdido());
+  renderer.domElement.addEventListener("webglcontextrestored", () => { TLA.contextoDevuelto(); cambio(); });
+  Promise.all([TLA.empezar(), datosPrevios]).then(([, datos]) => {
     L = datos; window.__mechero.L = L;
     FICHAS = L.datos.partes.map((p) => ({ nodo: p.nodo, f: [p.nombre, p.para_que, p.como, p.error] }));
-    const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    return new Promise((ok, mal) => cargador.parse(buf, "", (g) => ok(g.scene), mal)).then((g) => {
-      prepararModelo(g);
-      TEMBLOR.firme(sonda); TEMBLOR.firme(partes.mechero_cerillo);   // el aire caliente no deforma lo que se sostiene (18 dic)
+    prepararModelo();
+    TEMBLOR.firme(sonda);
+    {
       PR = crearPracticas({ escena, camara, cargador, MQ, aviso, cambio, peligro, foco, rodear, aPantalla, rayo, rc, materialNPR, contorno, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, HUMO_OSCURO, brilloCalor,
         contornoRealce: (o) => contorno(o, 0.0017, matRealcePr ||= materialRealce()) });
       prepararKit();
@@ -1141,7 +1203,7 @@ function iniciar() {
       document.dispatchEvent(new Event("mechero-listo"));
       bienvenida({ clave: "mechero-bienvenida-v1", pieza: "el mechero" });
       if (MANO.encendida) setTimeout(() => { MANO.cargar(); MANO_IZQ.cargar(); }, 800);   // después del arranque: no pesa en él
-    });
+    }
   }).catch((e) => { $("cargando").textContent = "No se pudo cargar el mechero."; reportar(e, "mechero"); });
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { reportar(err, "mechero"); sucio = true; } });
 }
@@ -1328,14 +1390,14 @@ window.__mechero = {
   },
   mirar: (p, t) => { orbitado = true; ponerCamara({ p: new THREE.Vector3(...p), t: new THREE.Vector3(...t) }); cambio(); },     // (pruebas) la cámara en p mirando a t
   tapaMano: (x, y, r = 12) => MANO.visible && MANO.puntos(6).some((p) => { const q = aPantalla(p); return Math.hypot(q.x - x, q.y - y) < r; }),
-  practica: (id) => elegirPractica(id), pr: () => PR, nuez: () => aPantalla(nuezMundo()), alambreSobreFlama: (x, y) => alambreSobreFlama({ clientX: x, clientY: y }),
+  practica: (id) => elegirPractica(id), pr: () => PR, nuez: () => aPantalla(nuezMundo()), sondaPantalla: () => aPantalla(brilloAlambre.getWorldPosition(new THREE.Vector3())), alambreSobreFlama: (x, y) => alambreSobreFlama({ clientX: x, clientY: y }),
   // a cuántos metros queda la piel de la mano del punto p (pruebas de las posturas por objeto)
   manoA: (p) => { const q = new THREE.Vector3(...p); return +Math.min(...MANO.puntos(2).map((v) => v.distanceTo(q))).toFixed(4); },
   manoHuesos: () => MANO.huesos(), postura: (q) => { const o = PR.postura(q); return { eje: o.eje.toArray(), desde: o.desde.toArray(), dorso: o.dorso.toArray() }; },
   cerillo3d: () => ({ cola: partes.mechero_cerillo.localToWorld(new THREE.Vector3(-0.0225, 0, 0)).toArray(), cabeza: MQ.cabezaMundo().toArray(), agarre: partes.mechero_cerillo.localToWorld(new THREE.Vector3(-0.015, 0, 0)).toArray() }),
   enCalor: (p) => enCalor(new THREE.Vector3(...p)), calorMano: () => Math.round(calorMano), cuadrosRojos: () => cuadrosRojos, aireEn: (p) => Math.round(aireEn(new THREE.Vector3(...p))), agarreMundo: () => MANO.puntoAgarre()?.toArray(), boca: () => MQ.puntoBoca().toArray(),
   pxPorMm, bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }), vista: () => vistaNormal,
-  listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
+  listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ, tla: () => TLA, temblorActivo: () => TEMBLOR.activo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, gesto: () => gesto && { ...gesto, mech: !!gesto.mech }, mano: () => MANO.estado(), manoIzq: () => MANO_IZQ.estado(), chispas: () => CERILLO.cuenta().chispas, cerilloFuera: () => +MQ.cabezaMundo().distanceTo(partes.mechero_caja_cerillos.getWorldPosition(new THREE.Vector3())).toFixed(4), cajaYBase: () => { const c = new THREE.Box3().setFromObject(partes.mechero_caja_cerillos), b = new THREE.Box3().setFromObject(partes.mechero_base), cc = c.getCenter(new THREE.Vector3()), bc = b.getCenter(new THREE.Vector3()); return { sep: +(Math.hypot(cc.x - bc.x, cc.z - bc.z) - (b.max.x - b.min.x) / 2 - Math.hypot(c.max.x - c.min.x, c.max.z - c.min.z) / 2).toFixed(4), y: +c.min.y.toFixed(4), toca: c.intersectsBox(b) }; }, cer: () => ({ fase: CER.fase, s: +CER.s.toFixed(4), k: +CER.k.toFixed(3), sobre: Math.round(CER.sobre) }),
   agarrePantalla: (izq) => { const p = (izq ? MANO_IZQ : MANO).puntoAgarre(); return p && aPantalla(p); }, estiloManos: (e) => { MANO.ponerEstilo(e); MANO_IZQ.ponerEstilo(e); cambio(); return MANO.estilo; },
   mechero: () => ({ alto: MQ.puntoBoca().y - new THREE.Box3().setFromObject(partes.mechero_base).min.y }),   /* de la mesa a la boca del tubo */
