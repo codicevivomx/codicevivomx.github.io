@@ -18,8 +18,8 @@
     3.5 / 3.6 / 3.7 s con 230 / 273 / 327 KB; paramecio 3.8 / 4.0 / 4.1 s con 275 / 329 / 378 KB (tope 5 s).
     Las medidas de la primera vuelta se tomaron con la PC en uso y ya no valen.
   - **Peso que agrega al repo:** capas del paramecio 0.7 MB (20 capas) y de la célula 0.6 MB (15);
-    `docs/fidelidad/paramecio/` 5.6 MB, de los que 2.6 MB son 39 capturas de la primera vuelta con nombre viejo
-    (`pasos/p-<ancho>-02-seguido` … `13-alternativos`): **falta que Gato diga si se borran**;
+    `docs/fidelidad/paramecio/` 4.3 MB (las 39 capturas de la primera vuelta con nombre viejo se borraron el
+    22 dic, autorizado por Gato);
     `docs/fidelidad/celula-final/` 4.3 MB; fotos de referencia 4 WebP.
   - **Qué probar en el cel:** `plantilla/interactivos/sub-paramecio/`. Seguir al paramecio con las dos perillas
     «Carro» (la imagen va al revés) hasta que cuente los latidos; echar levadura con el gotero y jalar con el papel;
@@ -39,10 +39,11 @@
     | 9 | Célula y paramecio: un gotero por frasco, aguas incoloras, letreros de los frascos con letra de la página, etiquetas con línea que siguen a la parte, «se está saliendo», controles alternativos que desplazan la página, ocular más grande a 390 px, orilla del cubreobjetos marcada, «objetivo 40×»; prueba de encimado |
     | 10 | Capas nuevas rendidas en Blender, las dos suites en verde, capturas revisadas una por una, hojas nuevas en `docs/fidelidad/`, medidas con la PC quieta |
     | 11 | Diseño del sub-simulador sal/cristal con técnica C (`docs/sub-simuladores.md`): solo diseño, nada construido |
+    | 12 | Bordes completos de la laminilla y del cubreobjetos (vidrio con canto verde, sin tinta café) en paramecio y célula, tres niveles; en el paramecio se mueven con el carro. Fuera las 39 capturas viejas |
 
 ---
 
-- **Un solo PR, «B · célula final · 22 dic 2026»** (lo abre Gato después de revisar; decisión del coordinador del
+- **Un solo PR, «B · célula y paramecio · 22 dic 2026»** (lo abre Gato después de revisar; decisión del coordinador del
   21 dic: look-dev y célula final van juntos).
   - **Look-dev** (hasta `66f5b52`): la misma célula en versión C (renders) y B (three.js) con la tabla de decisión
     (`docs/look-dev-sub.md`).

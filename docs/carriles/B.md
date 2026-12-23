@@ -1256,3 +1256,32 @@ Antes de pintar con Higgsfield. No cambia datos con fuente: solo evita que la IA
 barra del carro no se mueven con la laminilla. A 360 × 640 falta el letrero «Micrométrico» y una etiqueta puede
 cruzar el borde del ocular. `revisar:manifiesto` falla por `micro_papel_seda` (carril C). Hay citas textuales
 de OpenStax en archivos de otros carriles (no los toqué; va en «Pedidos»).
+
+### 22 dic (tarde) · bordes de la laminilla y del cubreobjetos
+
+- **Pedido del coordinador:** en la toma de cerca, al pasar la laminilla a su propia capa se perdieron su contorno
+  y el del cubreobjetos; quedaban pedazos cafés sueltos.
+- **Causa:** la capa se recortaba por diferencia de color entre el render con laminilla y sin ella. El vidrio claro
+  y su tinta café casi no cambian la platina oscura, así que la mayor parte del contorno se caía del recorte.
+- **Arreglo** (`render.py`, `hacer-niveles.mjs`): la laminilla y el cubreobjetos ya no llevan tinta café; llevan
+  una línea fina verde (`5FAE85`, silueta y contorno exterior), como el vidrio de las hojas de C. El recorte de la
+  capa móvil sale de una máscara rendida: lo opaco de la laminilla en blanco, el vidrio claro transparente, lo fijo
+  como recorte (material de recorte, que sí tapa la tinta; `is_holdout` no la tapa) y se le resta la tinta café de
+  lo fijo que pisa la laminilla (`laminilla-tapa.png`). Tres niveles, hechos de los mismos renders.
+- **Paramecio:** la capa `laminilla` trae los dos bordes completos y se mueve con el carro (`piel.js` ya la movía).
+- **Célula:** los mismos bordes verdes van en `base` y `base-accion`. Ahí la laminilla no se mueve porque la
+  célula no tiene control del carro.
+- **Borradas** las 39 capturas de la primera vuelta (`docs/fidelidad/paramecio/pasos/`), autorizado por Gato.
+- **Sal/cristal:** el coordinador aprobó «evaporar sin calentar». **No se construye** hasta el visto bueno de Gato.
+- **Fila de pruebas (orden del coordinador):** una sola tanda formada. Retiré la suite de la célula: no cambió
+  código de la página, solo dos imágenes de fondo; sus capturas sí se volvieron a tomar y revisar.
+- **Probado (19:00–19:17, una tanda por turno):** suite del paramecio con toques reales a 360 / 390 / 412 (DPR 3),
+  133 de 133; 20 capas de 20; carga 3.7 / 4.1 / 4.6 s (tope 5 s). Los cuadros por segundo de esta tanda (103 / 94 /
+  93) no cuentan como medida: no fue ronda de rendimiento. Capturas de las dos piezas tomadas de nuevo; revisé a
+  tamaño completo las tomas de cerca del paramecio a los tres anchos (bordes verdes completos, sin pedazos cafés,
+  la laminilla corrida con el carro) y la toma de cerca de la célula.
+- **Sin verificar:** la suite de la célula no se repitió (105 de 105 en la madrugada, con el fondo anterior). Por
+  eso las capturas de pasos y la hoja de cuadros clave de `docs/fidelidad/celula-final/` todavía muestran el borde
+  café; `mesa-y-accion.webp` ya trae el verde. Se rehacen con la suite completa en la próxima ronda de noche.
+  La muestra bajo el objetivo y el recorte de la pinza van horneados en la capa de la laminilla: al mover el carro
+  se desplazan con ella unos pixeles. Ningún celular de verdad.

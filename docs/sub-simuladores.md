@@ -449,8 +449,8 @@ Nodos en `escena.json` (los lee la piel y la prueba; ninguna coordenada va escri
 | 7 | Gira el cristal | arrastrar a los lados sobre el cristal ya crecido | recorre los cuadros del giro (15° por cada 12 px) |
 
 - Nada se deshace con un toque. La sal que ya se echó no regresa a la cuchara.
-- **Por decidir: evaporar sin calentar.** Arriba el diseño decía «calentar con el mechero de C o dejar en la ventana».
-  Propongo que el sub-simulador use solo la gota en el vidrio de reloj con el tiempo acelerado: reusa el gotero, no
+- **Decidido (coordinador, 22 dic): evaporar sin calentar.** No se construye hasta el visto bueno de Gato. Arriba el diseño decía «calentar con el mechero de C o dejar en la ventana».
+  El sub-simulador usa solo la gota en el vidrio de reloj con el tiempo acelerado: reusa el gotero, no
   duplica el mechero (que es de C y tiene su propio riesgo y su propio sub-simulador, el 5) y el cristal crece lento,
   que es cuando salen cubos. Calentar hasta secar queda en el instrumento de separación de C. Que una gota de
   salmuera deje cubos visibles con lupa al secarse a temperatura ambiente, y en cuánto tiempo: **verificar** (no lo
