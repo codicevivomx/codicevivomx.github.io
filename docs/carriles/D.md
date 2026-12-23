@@ -221,3 +221,25 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
 - `probar-agarre`: el doble toque en la nuez salió «inestable» otra vez en la #250 (falló y pasó al repetir) aun con esperas de 20 y 40 ms. En la PC pasa 16 de 16. La causa de los 380 ms explica parte, no todo.
 - **Guíame después del arreglo (en lugar de las 10 corridas en la PC):** mechero y balanza, sin atorarse en #245, #247, #248 y #250 (antes 3 de 4 atoradas); separación, una vez inestable en «agua» (#245); pH, una vez inestable en la #250 con otra causa (`leer_tarde: 1`).
 - **Corrida #257:** separación tanda 2 y termómetro pasaron (lo de la #250 no se repitió), pero el doble toque de agarre falló otra vez las dos veces. Tercera falla: lo anoté en `fallas-conocidas.json` como intermitente de D (4 de 5 corridas), sin darlo por arreglado.
+
+## Integración · ronda 1 · rama `integracion/ronda-1` (24 dic 2026)
+
+Desde `motores/fallas-fijas`, un commit de mezcla por rama: `motores/maitl-2`, `motores/amatl`, `motores/tlahcuilo-retoques`,
+`piezas/separacion-niveles` (trae mechero-niveles).
+
+- **Choques.** `docs/carriles/A.md`, `C.md` y `metodo-piezas.md`: se conserva lo de ambos lados. `armado/`: no se resolvió a mano,
+  se rehízo con `npm run armar`. `captura-mechero.mjs` (alambre al rojo): quedan las tres condiciones de ambos lados y la foto
+  `alambre-al-rojo`, que el choque dejaba comentada. `suites-cambiadas.mjs` mezcló limpio.
+- **Pellizco en mechero, pH y probeta** (permiso del coordinador). Causa: cuando el kit ya había tomado la pieza con el primer
+  dedo, le reenviaba ese dedo a la cámara sin la marca `pasando()` y dejaba pasar el segundo tal cual, así que la página volvía
+  a tomar la pieza y apagaba la cámara. Ahora `kit/camara.js` reenvía los dos dedos con la marca; mechero, pH y probeta no
+  toman piezas mientras `CAM.pasando()`, y en pH y probeta un gesto cancelado ya no cuenta como toque.
+  Sonda en la PC (`sonda-pellizco-d.mjs`, 14:41): bien en las diez páginas.
+- **Temblor del aire apagado en ligera** (orden del coordinador): `mechero.js`, `TEMBLOR.activo` solo en alta.
+  `captura-mechero.mjs` ahora espera temblor solo en alta; es el cambio aprobado que justifica tocar esa comprobación.
+- `capturas-niveles-d.mjs`: cada pieza con niveles (mechero, microscopio, separación) en ligera, alta y deluxe, lado a lado.
+- **Corrida #279 (1d3a19d): BIEN, sin fallas nuevas respecto de main.** 29 suites, 2632 bien, 0 mal, 45 min. Inestables (fallaron a
+  la primera y pasaron al repetir en la misma máquina; se anotan como intermitentes de máquina, una aparición cada una):
+  `captura-demo` tanda 1 «Guíame en el ocular: sale y avisa "Cambia la laminilla"» y «"Poner laminilla" saca del ocular con aviso y
+  regresa solo»; `probar-ollin-paginas-d` «se detiene solo en la raya»; `captura-separacion` tanda 2 «agua de más: inclinar la
+  probeta sobre la tarja la deja en 50 mL» (quedó en 48.4). No entran a `fallas-conocidas.json` con una sola aparición.

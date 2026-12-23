@@ -2603,3 +2603,7 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
 - **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y
   termómetro. Quien no lo pase ve la flama de siempre. Balanza también incluye `quemador.js`, así que su armado cambió, no su conducta.
 - **La página del mechero ya no pide `mechero.glb`**, sino los tres niveles de `niveles.json`. El archivo sigue ahí.
+
+**De D (integración ronda 1, 24 dic):** en `integracion/ronda-1` toqué `mechero.js` (no toma piezas mientras `CAM.pasando()`;
+el temblor del aire queda apagado en ligera por orden del coordinador), `ph.js` (lo mismo del pellizco) y
+`captura-mechero.mjs` (espera temblor solo en alta). Detalle en `docs/carriles/D.md`.

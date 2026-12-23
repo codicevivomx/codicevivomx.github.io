@@ -1353,3 +1353,7 @@ alumnos es `?muestra=charco`. 4, 5 y 6 siguen sin construir.
 
 Lo que necesito de B: para el 1, qué debe decir el selector («Laminilla sin etiqueta» es mi propuesta) y si la foto real
 puede verse (su crédito nombra la muestra: en incógnita lo escondería hasta que la unidad lo pida).
+
+**De D (integración ronda 1, 24 dic):** en `integracion/ronda-1` toqué `kit/camara.js` (el pellizco sobre una pieza reenvía los
+dos dedos con `pasando()`), y `probeta.js` (no toma piezas mientras `CAM.pasando()`; un gesto cancelado no es un toque).
+Detalle en `docs/carriles/D.md`.
