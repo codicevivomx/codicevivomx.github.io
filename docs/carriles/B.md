@@ -20,6 +20,18 @@ Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
     rótulo, en la guía ni en las fichas; sin eso la misión de la laminilla sin etiqueta no cabe dentro del
     microscopio. (2) Un aviso hacia fuera cuando el alumno termina de enfocar (un evento en `document`, como
     «celula-encontrada»). (3) Un Guíame corto, de «solo enfocar» (luz, 4×, enfocar, 10×), para que quepa en 12 min.
+    **23 dic, segunda vuelta: los tres ya llegaron (`docs/microscopio-unidad.md`) y la unidad los usa.** Al usarlos
+    dentro de la unidad salieron tres cosas más, de A: (a) con `?incognita=1` la **portada** sigue diciendo «mira
+    células de cebolla» y pide tocar «Empezar»: en una unidad convendría un texto que no nombre la muestra, o entrar
+    sin portada; (b) la guía corta da por hecho «Sube la platina» cuando faltan hasta 7 mm para el foco (8 veces la
+    tolerancia del 4×) y el paso siguiente pide girar **solo el tornillo chico**, que recorre 0.3 mm: siguiéndola al
+    pie de la letra no se llega a enfocar, hay que volver al tornillo grande; (c) el gancho de pruebas (`__demo`) solo
+    existe con `?captura=`: la suite de la unidad abre el microscopio con `captura=frio` para saber dónde poner el dedo;
+    (d) **el más importante:** en el paso 5 de la guía corta («Gira con el dedo el revólver…»), mirando por el
+    ocular en celular (360, 390 y 412), el revólver **no gira con el dedo**: cuatro arrastres de 130 px sobre él, a
+    los dos lados, y `E.rev` no se mueve ni queda gesto en `__registro`. Causa probable: en el encuadre chico el
+    revólver queda arriba del todo, pegado o debajo de la tarjeta del texto del paso, que se lleva el toque. Sí
+    funciona «Girar revólver» en Perillas (controles alternativos), pero la guía no lo menciona: un alumno se atora ahí.
   - **A A · kit:** (4) `kit/prueba.js`: poder usar las preguntas y el reto **sin reloj** (la unidad no lleva
     tiempo). (5) `kit/evidencia.js`: guardar en qué paso va el alumno; hoy lo guarda la página de la unidad.
     (6) `kit/demo.css` fija el alto de la página (`body { overflow: hidden }`): una página que se desplaza no la
@@ -1424,3 +1436,43 @@ de OpenStax en archivos de otros carriles (no los toqué; va en «Pedidos»).
   cámara, 390-11, y los latidos en 07 y 10): es de cuándo toma la foto la prueba, no de la página.
 - **Último turno (05:25–05:27, 2.1 min): unidad 184 de 184** con el letrero de la laminilla corregido en proyector
   (`unidad.css`); abrí la captura de proyector y la de 360: «cebolla» ya cabe y en el cel no cambió nada.
+
+### 23 dic (tarde) · unidad «Lo vivo de cerca», segunda vuelta · rama `unidades/lo-vivo-vuelta-2`
+
+Sale de `unidades/lo-vivo-de-cerca` (congelada: la integra D) y trae `motores/microscopio-unidad`. Detalle de cómo
+quedó cada cosa: `docs/unidad-lo-vivo-de-cerca.md`, §12.
+
+- **1 · Paso 2 conectado con lo de A.** Abre `microscopio-demo/?incognita=1&muestra=charco&guia=enfocar` (sin `?m=`).
+  Escucha `muestra-enfocada` (a 10× o más da el paso por hecho; a 4× lo dice y pide pasar a 10×) y `guia-terminada`.
+  Fuera el botón «Ya enfoqué».
+- **2 · Sin el atajo del color.** La misión reparte solo las dos laminillas rosas; la cebolla sin color queda para el
+  reto final. Sin mejilla azul ni la mejilla de una sola célula.
+- **Paso 3:** una pregunta a la vez, con la foto fija arriba (en pantalla ancha, foto a la izquierda).
+- **Huecos:** solo con `?maestro=1`. **Sin paso sin salida:** «No pude…: seguir de todos modos» aparece después de
+  abrir la pieza y queda anotado.
+- **Pantallas bajas:** con menos de 700 px de alto la célula abre en su página, con «Volver a la unidad».
+- **3 · Célula:** la mesa ya no tapa la guía; «Gotero lleno» ya no se queda pegado.
+- **4 · Paramecio:** la etiqueta del ocular («Surco oral») siempre queda dentro; las tiras usadas, completas.
+- **5 · Recorrido con toques, sin simular nada.** Suite completa (17.5 min, 360 / 390 / 412): 226 bien y 8 mal; las 8
+  eran el revólver (6) y la pregunta escondida tras la foto a 360 (2). Corregidas las dos cosas y vueltos a correr
+  los tres primeros pasos en los tres anchos (modo `corto`, 3.6 min): **93 de 93**. Los pasos 4 a 8 no cambiaron
+  después de la corrida completa, donde pasaron todos. La suite completa de nuevo: en GitHub al subir la rama.
+  - En los tres anchos el microscopio se enfoca **con el dedo** siguiendo su guía y el paso se cumple con el aviso
+    real («¡Enfocaste a 10×! Ya puedes volver.»). La plasmólisis se hace dentro de la célula en los tres (a 360, en
+    su página).
+  - **Lo que no salió como pide la guía:** el revólver no gira con el dedo mirando por el ocular; se usó «Girar
+    revólver» de Perillas (pedido (d) a A). Mientras, la barra de la unidad se lo dice al alumno.
+  - Capturas vistas a tamaño completo: paso 3 a 360 (foto y pregunta juntas), microscopio enfocado a 10×, célula a
+    360 en su página, proyector 1920 × 1080 del paso 3.
+- **Rendimiento sin medir** (regla de la construcción relámpago): `docs/medidas-pendientes.md`. Sin cambio en
+  triángulos, llamadas de dibujo ni texturas; la página pesa 48 KB más una foto de 127 KB. Las suites de célula y
+  paramecio aceptan `SIN_MEDIR=1`.
+
+**Decisiones que tomé**
+1. Vista del maestro = `?maestro=1`, no el modo clase: el proyector lo ven los alumnos.
+2. La cebolla sin color no se borra: sale solo en el reto final, donde el color ya no ayuda a resolver la misión.
+3. El paso 2 no nombra la muestra («laminilla de práctica»). La portada del microscopio sí dice «cebolla» (pedido (a)).
+4. «No pude…: seguir de todos modos» solo después de abrir la pieza, para que no sea un atajo.
+5. Pantalla baja = menos de 700 px de alto.
+6. Las tiras usadas se recorren al dibujarlas (`c/piel.js`), sin tocar el nodo del render.
+7. La suite abre el microscopio con `captura=frio` solo para leer dónde poner el dedo; nunca mueve nada por el gancho.
