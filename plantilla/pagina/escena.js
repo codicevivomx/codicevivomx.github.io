@@ -45,7 +45,7 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
   const actores = elenco.map((def, i) => {
     const k = def.columna, col = new THREE.Group(); col.position.set(k.x, k.y - 1, k.z);
     const f = [[0, 0], [k.r - 0.012, 0], [k.r - 0.004, -0.0025], [k.r, -0.011], [k.r, -0.022], [k.r - 0.006, -0.026], [k.r - 0.006, -1]].map(([x, y]) => new THREE.Vector2(x, y));
-    const m = new THREE.Mesh(new THREE.LatheGeometry(f.reverse(), 64), new THREE.ShaderMaterial({ vertexShader: COLUMNA_VS, fragmentShader: COLUMNA_FS, transparent: true, uniforms: {
+    const m = new THREE.Mesh(new THREE.LatheGeometry(f.reverse(), 44), new THREE.ShaderMaterial({ vertexShader: COLUMNA_VS, fragmentShader: COLUMNA_FS, transparent: true, uniforms: {
       uSol: uSolVista, uColor: { value: new THREE.Color("#3d4452") }, uFuego: { value: new THREE.Color("#ff8a2a") }, uFuerza: { value: 0 }, uPiso: { value: new THREE.Vector2(...piso(k.y)) }, uSombra: { value: new THREE.Vector4(0.02, -0.01, 0.95, 0) }, uRadio: { value: k.r } } }));
     m.renderOrder = -10 + k.z; col.add(m); E.add(col);
     const raiz = new THREE.Group(); raiz.rotation.y = def.giro; raiz.visible = false; col.add(raiz);

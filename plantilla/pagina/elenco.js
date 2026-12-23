@@ -68,7 +68,7 @@ export const ELENCO = [
   {
     id: "balanza", archivo: M + "balanza/balanza.glb", entra: 6.3,
     columna: { x: 0.255, y: -0.17, z: 0.17, r: 0.168 }, escala: 0.8, giro: -0.3,
-    quitar: ["balanza_espatula", "balanza_frasco_sal", "balanza_vidrio_reloj"],
+    quitar: ["balanza_espatula", "balanza_frasco_sal", "balanza_vidrio_reloj", "balanza_amortiguador"],
     piezas: [
       { n: "balanza_base", masa: 0.85, t: 0 },
       { n: "balanza_soporte_platillo", masa: 0.4, t: 0.32, de: [0, 0.04, 0] },

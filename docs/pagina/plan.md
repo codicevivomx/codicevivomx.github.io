@@ -146,7 +146,7 @@ las primeras vueltas se vieron con un dibujante por software en node que corre e
 | 2 | Las tiras de hule formaban una margarita. La pieza nacía muy chica y quedaba un hueco al tronar. Hasta tres globos a la vez. La base se hundía en la columna al pasarse de aire | Tiras acostadas sobre la piel del globo, desiguales. La pieza nace casi del tamaño del globo. Las piezas de apoyo (guía, piñón, luz) salen calladas, sin globo. Al engordar, la pieza sube |
 | 3 | Bajo la manta: la tela se resbalaba sola, parecía cartón y los oculares la atravesaban (un fantasma con ojos) | La tela se agarra de lo que toca, dobla más, tiene esquinas redondas y choca con bloques fieles a cada pieza. Lo de abajo no se dibuja hasta que la mano la levanta |
 | 4 (ya en Chrome) | El microscopio y las mantas salían planos y quemados. La flama de polígonos parecía un rayo. Orillas de la tela con picos. El líquido, deslavado por el vidrio | Luz de lado. Flama del mechero del repo (`mechero/flama.js`). La tela se dibuja con el doble de nudos de los que se simulan. El líquido se pinta después del vidrio. Los globos casi blancos bajan un tono para que se vea su brillo |
-| 5 (ya en Chrome) | La manguera colgaba cortada en el aire hasta que llegaba la columna de enfrente. Con todo destapado, 139 000 triángulos | La manguera rodea su columna y esconde la punta. Fuera tres piezas que no se ven y pesan |
+| 5 (ya en Chrome) | La manguera colgaba cortada en el aire hasta que llegaba la columna de enfrente. Con todo destapado, 139 000 triángulos | La manguera rodea su columna y esconde la punta. Fuera cuatro piezas que no se ven, o casi, y columnas con menos caras |
 
 ## 9. Crítica de la pantalla completa
 
@@ -158,10 +158,11 @@ las primeras vueltas se vieron con un dibujante por software en node que corre e
 
 | | Entrada | Reposo |
 |---|---|---|
-| Tarjeta de video, procesador ×4 más lento | 74 a 83 cuadros por segundo | 70 a 72 |
+| Tarjeta de video, procesador ×4 más lento | 74 a 83 cuadros por segundo | 70 a 76 |
 | Sin tarjeta (dibujo por software), procesador ×4 más lento | 35 | **23**: abajo de la meta de 30 |
 
 - **Peso:** 838 KB en total (modelos 581, código 202, fuente 48). Primer texto a 0.8–1.0 s, sirviendo desde esta PC, sin red.
-- **Por cuadro:** 80 llamadas y 104 506 triángulos con las mantas puestas (tope: 200 y 120 000).
-- En reposo lo que más cuesta es la tela, no el dibujo. Si un celular real no llega a 30, lo primero es simularla a la
-  mitad de pasos cuando nadie la toca.
+- **Por cuadro:** 80 llamadas y 102 554 triángulos con las mantas puestas; 92 y 119 763 con todo destapado (tope: 200 y 120 000).
+- Sin tarjeta, un cuadro típico en reposo tarda 35 ms y las cuentas (tela incluida) son 9.7: lo caro ahí es dibujar. Con
+  tarjeta, las mismas 9.6 de cuentas son la mayor parte del cuadro de 15. Si un celular real no llega a 30, hay que
+  medir primero cuál de los dos casos es: bajar resolución en uno, simular la tela con menos pasos en el otro.
