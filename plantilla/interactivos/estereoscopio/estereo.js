@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, LED_ON, LED_OFF, usarGrano, juntar } from "../kit/npr.js";
+import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, usarGrano, juntar } from "../kit/npr.js";
 import { alternarSonido, sonidoActivo, vibrar, luzLED } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina } from "../kit/ajustes.js";
@@ -49,6 +49,9 @@ const datosPrevios = cargarDatos("estereoscopio.json");
 const WD = 55.4;                 // mm: altura de los objetivos sobre lo que se enfoca (distancia de trabajo del modelo)
 const MM_VUELTA = 18;            // mm de subida por vuelta de las perillas
 const PROF = { 2: 2.0, 4: 0.8 }; // profundidad de foco (mm) a 20× y 40×
+const GIRO_4X = Math.PI / 2;     // los dos pares de lentes de la torreta están a 90°: 2× a 0°, 4× a +90°
+// focos LED (ficha VE-S1); el blanco neutro es suposición: la ficha no da el tono
+const LED_ON = new THREE.Color("#fbfdff"), LED_OFF = new THREE.Color("#c3c8cd"), LUZ_ABAJO = "#f6f9ff";
 const CAMPO = (aum) => 20 / aum; // mm: número de campo del ocular (20 mm) ÷ objetivo
 
 const E = {
@@ -176,7 +179,7 @@ function prepararModelo(raiz) {
   for (const o of mallas) {
     const nombre = parteDe(o), nodo = nodoDe(o);
     let m = materialNPR(o.material);
-    if (m.userData.tipo === "led") { m = m.clone(); m.color.copy(LED_OFF); m.userData = { tipo: "led", hex: "FFE9B0" }; let q = o; while (q && !q.name.startsWith("estereo_luz_")) q = q.parent; if (q) mats[q.name] = m; }
+    if (m.userData.tipo === "led") { m = m.clone(); m.color.copy(LED_OFF); m.userData = { tipo: "led", hex: "F6F9FF" }; let q = o; while (q && !q.name.startsWith("estereo_luz_")) q = q.parent; if (q) mats[q.name] = m; }
     if (o.material.name === "placa_blanca") { m = m.clone(); m.uniforms.uSol = uSolVista; m.uniforms.uAtenuar = uAtenuar; m.userData = { ...m.userData }; mats.placa = m; }
     o.material = m;
     tocables.push(o);
@@ -245,7 +248,7 @@ function actualizarModelo() {
   partes.estereo_anillo_dioptrias.quaternion.copy(BASE.estereo_anillo_dioptrias.q).multiply(new THREE.Quaternion().setFromAxisAngle(EJE_OCULAR, E.dioptria / 5 * 2.6));
   partes.estereo_platina.rotation.x = E.placaGiro;
   for (const [n, on] of [["estereo_luz_arriba", E.luz_arriba], ["estereo_luz_abajo", E.luz_abajo]]) mats[n]?.color.copy(on ? LED_ON : LED_OFF);
-  if (mats.placa) mats.placa.uniforms.uColor.value.set({ blanca: "#f4f1e8", negra: "#26272c", cristal: E.luz_abajo ? "#fff6dc" : "#c9d3d6" }[E.placa]);
+  if (mats.placa) mats.placa.uniforms.uColor.value.set({ blanca: "#f4f1e8", negra: "#26272c", cristal: E.luz_abajo ? LUZ_ABAJO : "#c9d3d6" }[E.placa]);
   for (const [n, on] of [["estereo_interruptor_arriba", E.luz_arriba], ["estereo_interruptor_abajo", E.luz_abajo]])
     partes[n].position.z = BASE[n].p.z - (on ? 0.0012 : 0);
   for (const n of ["estereo_pinza_der", "estereo_pinza_izq"]) partes[n].rotation.z = E.pinzas ? (n.endsWith("der") ? -0.18 : 0.18) : 0;
@@ -279,7 +282,7 @@ let selAnim = null;
 function cambiarAumento(a = E.aumento === 2 ? 4 : 2) {
   if (a === E.aumento) return;
   E.aumento = a; E.lupa = 1;
-  selAnim = { t0: performance.now(), de: E.selVis, a: a === 4 ? Math.PI : 0 };
+  selAnim = { t0: performance.now(), de: E.selVis, a: a === 4 ? GIRO_4X : 0 };
   setTimeout(() => { S.suena("selector.encaja"); vibrar(10); }, 260);
   cambio();
 }
@@ -394,7 +397,7 @@ function pintarOjo(c, m, esc, borroso, s) {
     const top = m.capas[m.capas.length - 1], abajo = E.luz_abajo && E.placa === "cristal";
     const base = { D, esc, sx: E.sx, sy: E.sy, blur: (dz) => borroso(top + dz), foco: s.foco_mm, borrosoZ: borroso };
     if (E.luz_arriba) pintarFoto(g, E.muestra, { ...base, luz: "arriba", fondo: FONDO[E.placa] });
-    else if (abajo) pintarFoto(g, E.muestra, { ...base, luz: m.opaca ? "silueta" : "trasluz", fondo: "#fff4dc" });
+    else if (abajo) pintarFoto(g, E.muestra, { ...base, luz: m.opaca ? "silueta" : "trasluz", fondo: LUZ_ABAJO });
     else pintarFoto(g, E.muestra, { ...base, luz: "arriba", fondo: FONDO[E.placa], brillo: 0.1 });
     return;
   }
@@ -408,7 +411,7 @@ function pintarOjo(c, m, esc, borroso, s) {
   if (E.luz_abajo && E.placa === "cristal") {                        // la luz de abajo pasa por el cristal y por lo delgado
     const t = capa.getContext("2d");
     t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = "source-over";
-    t.fillStyle = "#fff4dc"; t.fillRect(0, 0, D, D);
+    t.fillStyle = LUZ_ABAJO; t.fillRect(0, 0, D, D);
     t.globalCompositeOperation = "multiply";
     m.capas.forEach((z, k) => capaBorrosa(t, m, k, "trasluz", esc, borroso(z), 1));
     g.globalCompositeOperation = "lighter";
@@ -488,7 +491,7 @@ function prepararKit() {
       empezar() {
         if (GUIAME.G.activa) abrirGuia(false);
         Object.assign(E, { ...INICIAL, ...reto.arranque, modo: E.modo, conocer: false });
-        E.selVis = E.aumento === 4 ? Math.PI : 0;
+        E.selVis = E.aumento === 4 ? GIRO_4X : 0;
         luzLED(false); ponerMuestra(reto.arranque.muestra);
       },
       alEmpezar() { aviso("¡Reto! Enfoca la chía a 40× en menos de 90 segundos."); cambio(); },
@@ -996,6 +999,7 @@ window.__estereo = {
   sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
   campoDebe: () => vigia.debe(),
   pintadas: () => pintadas,
+  partes: () => partes,
   E, estado, abrirOcular, cerrarOcular, ponerMuestra, cambiarAumento, luz, cambiarPlaca, moverAltura, moverIpd, moverDioptria,
   abrirGuia, abrirCajon, abrirFoto, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, control: guiaActual?.control || null }),

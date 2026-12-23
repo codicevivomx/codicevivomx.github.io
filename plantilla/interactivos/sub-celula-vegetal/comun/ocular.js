@@ -80,6 +80,14 @@ export function crearCelulas(semilla = 20261222, n = 0.5) {
   // la del centro del campo (el punto 0,0 del mundo, ya con el giro quitado)
   const central = celulas.find((c) => dentro(c.pts, 0, 0)) || celulas[0];
   if (central.fuerza < 0.4) central.fuerza = 0.52;   // la que se mide lleva color: en una pálida la plasmólisis casi no se ve
+  // Las células sin color son reales y se quedan, pero no pegadas a la que se mide (una mancha blanca junto al centro se
+  // roba la mirada): la pálida que toque a la central cambia su color con una de color de la orilla del campo.
+  const toca = (c) => c !== central && Math.abs(c.cy - central.cy) < (c.alto + central.alto) / 2 + 10 && Math.abs(c.cx - central.cx) < (c.largo + central.largo) / 2 + 10;
+  const lejos = celulas.filter((c) => c.fuerza >= 0.3 && !toca(c) && c !== central && Math.hypot(c.cx, c.cy) > 170 && Math.hypot(c.cx, c.cy) < 260);
+  for (const c of celulas.filter((k) => k.fuerza < 0.3 && toca(k))) {
+    const o = lejos.shift(); if (!o) break;
+    [c.tono, o.tono] = [o.tono, c.tono]; [c.fuerza, o.fuerza] = [o.fuerza, c.fuerza];
+  }
   return { celulas, central };
 }
 
@@ -236,6 +244,12 @@ function distBorde(pts, x, y) {
   return d;
 }
 // Punto de la imagen (µm, como lo pide parteEn) de una parte de una célula: para las pruebas y para Guíame.
+// Un punto justo fuera de la célula c, cruzando su pared por el lado que da al centro del campo, a «margen» µm de la
+// pared: ahí va la etiqueta de la parte tocada en (x, y), para no taparla. Todo en µm de la imagen.
+export function fueraDe(c, x, y, margen) {
+  const qy = -x * SIN + y * COS, s = qy > 0 ? -1 : 1, d = Math.max(0, c.alto / 2 - s * (qy - c.cy)) + margen;
+  return { x: x - s * d * SIN, y: y + s * d * COS };
+}
 export function puntoDe(c, parte) {
   const P = protoplasto(c), N = nucleo(c, P);
   const [qx, qy] = parte === "nucleo" ? [N.x, N.y] : parte === "pared" ? [(c.pts[0][0] + c.pts[1][0]) / 2, (c.pts[0][1] + c.pts[1][1]) / 2] : [P.ox - c.nx * P.a * 0.6, P.oy - c.lado * P.b * 0.25];

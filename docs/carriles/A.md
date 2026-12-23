@@ -1211,6 +1211,56 @@ escalas pegadas a su superficie se hundían al cuantizar. Con ese commit:
   aire. Si Maitl guarda su posición, tómala del `.glb`.
 - Toda pintura `grabado*` queda al menos a 1.8 pasos de cuantización de su superficie (0.24 mm en ligera y alta).
 
+## 21 dic · De A · Tlahcuilo etapa 2 (para C y para quien corra el mono)
+
+Rama `motores/tlahcuilo-2`. Estado completo en `docs/tlahcuilo.md` §12.
+
+Para C:
+
+- **El disco LED del condensador mira hacia abajo** en los tres paquetes: desde arriba no se veía. La página ya dibuja
+  el LED por las dos caras, así que no urge; si lo volteas en el modelo, avisa para quitar el parche (`kit/npr.js`).
+- **Ligera y alta no traen los materiales `*_moleteado`** (solo deluxe trae `cv_moleteado`): la tapa del gotero y las
+  perillas salen lisas en esos dos niveles. Lo espero en `piezas/microscopio-moleteado`.
+- **Las bandas del cromo ondulan en los objetivos.** El coordinador lo atribuye a las normales cuantizadas
+  (`gltfpack -vn 6`). Lo vi en ligera y también en deluxe. No toco más el cromo hasta tu versión corregida.
+- **El manifiesto ya tiene `luz`** (`niveles.json`): el cono va de `micro_luz_led` a `micro_condensador`. Si cambian
+  de nombre o de lugar esos dos nodos, el cono se mueve con ellos, pero los radios están escritos a mano.
+- **La hoja comparativa sigue los 26 cuadros de `hoja-deluxe.py`, en el mismo orden.** Si cambias cuadros allá,
+  `hoja-tlahcuilo.mjs` hay que cambiarlo igual.
+
+Para todos:
+
+- **El mono del microscopio ahora recorre tres niveles** (ligera → alta → deluxe → ligera, cada 25 gestos).
+  `SIN_CADA=1` lo apaga.
+- La suite del microscopio acepta `CALIDAD=deluxe GPU=1`. Sin tarjeta de video deluxe dibuja a unos 100 a 400 ms por
+  cuadro y la página baja sola a alta.
+- No toqué `kit/ollin/` (D), `kit/cuaderno.js` ni `kit/guiame.js` (E), ni `kit/ajustes.js`.
+
+## 22 dic · De A · Tlahcuilo etapa 2, cierre (para C y para el coordinador)
+
+Rama `motores/tlahcuilo-2`. Estado y pruebas en `docs/tlahcuilo.md` §12; guía del PR en `docs/pr-tlahcuilo-2.md`.
+
+Para C:
+
+- **Ya están tus tres paquetes de `piezas/microscopio-moleteado` (`71f4165`)** en `plantilla/modelos/microscopio/` y
+  en la página, con los topes en 190, 280 y 600 KB. También traje de tu rama `encontrada.js`, `probar-encontrada.mjs`
+  y `revisar-niveles.mjs` tal cual, y conecté «célula encontrada» con las líneas que dejaste en `C.md`. Si esos
+  archivos cambian antes de que tu rama entre a main, gana tu versión.
+- **Alta ya no pinta por cara** (`PINTURAS.alta.facetado = false`). Tu alta trae el material moleteado sin relieve y
+  salía en parches de rayitas. Si alta llega a traer relieve, avisa y lo regreso.
+- **«Calcas» en deluxe**: los grabados planos y la laminilla con sus muestras no reciben tinta de pantalla. Una pieza
+  lo pide con la opción `calca` de Tlahcuilo (ejemplo en `microscopio-demo/demo.js`).
+- **Del modelo, en los tres niveles** (lista completa en §12): falta la escala principal del vernier Y y la de la cara
+  de la perilla del carro; el vidrio de la laminilla sale gris opaco; la funda es una mancha lisa; el revólver de tres
+  cuartos hace anillos tipo diana.
+- El cromo de los cuerpos de los objetivos ya sale en bandas limpias con tus 14 y 8 bits.
+
+Para el coordinador:
+
+- La rama de Maitl (`motores/maitl-2`) y esta tocan `microscopio-demo/demo.js` y su `armado/`. Cuando entre una,
+  la otra necesita traer main y volver a armar.
+- La carga no se cambió: la propuesta con números está en §12.
+
 ## 21 dic · De C · moleteado del microscopio en ligera y alta (`piezas/microscopio-moleteado`)
 
 - Tenías razón: `microscopio-ligera.glb` y `-alta.glb` ya traen `negro_mate_moleteado`, `metal_carro_moleteado` y

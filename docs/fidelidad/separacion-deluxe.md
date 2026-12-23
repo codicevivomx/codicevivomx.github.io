@@ -60,6 +60,7 @@ La doble escala del vaso, «250 mL», «vol. aprox.» y la marca en la base del 
 - Tornillos de mariposa con rosca, cubo y dos alas (hoy son una barra).
 - Asiento de la cápsula sin esmalte, como dice la ficha.
 - Varilla, patas y brazos de las pinzas en tono parejo; galvanizado, níquel y acero, en lo demás, con las bandas que ya usan la balanza y el mechero.
+- Agua casi incolora (`E9F3F6`, opacidad 0.10): con el azul de antes, la arena de abajo se veía gris.
 - Tela de alambre de verdad, que se ve a través, en los tres niveles. En alta y deluxe va tejida; en ligera, con alambres rectos.
 
 ## Niveles
@@ -75,4 +76,4 @@ al tope: cualquier detalle nuevo obliga a quitar otro.
 
 Hojas: [deluxe, 18 cuadros](separacion-deluxe-hoja.webp) y los tres niveles lado a lado ([1](separacion-niveles-hoja-1.webp),
 [2](separacion-niveles-hoja-2.webp)). Los diez últimos renglones salen del `.glb`: la doble escala, «250 mL», «vol. aprox.» y
-«amoxtli» se leen en los tres. Vista a través del agua, la arena se ve gris. Falta verlo en la página.
+«amoxtli» se leen en los tres. A través del agua, la arena se ve café. Falta verlo en la página.

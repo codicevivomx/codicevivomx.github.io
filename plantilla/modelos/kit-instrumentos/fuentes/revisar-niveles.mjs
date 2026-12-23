@@ -4,17 +4,18 @@
 // Truena (código 1) si algo difiere.
 //
 //     node plantilla/modelos/kit-instrumentos/fuentes/revisar-niveles.mjs [<carpeta> <prefijo>]
-//     (por omisión todos los de INSTRUMENTOS: microscopio, balanza, mechero y separación)
+//     (por omisión todos los de INSTRUMENTOS: microscopio, balanza, mechero, separación y estereoscopio)
+// Si todavía no hay deluxe, se compara contra alta y lo dice.
 //
 // Nodos del esqueleto: los que empiezan con el nombre del instrumento («micro…» en el microscopio); las mallas sueltas
 // pueden cambiar de nivel a nivel (es lo que cambia), los nodos no.
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = resolve(import.meta.dirname, "..", "..", "..", "..");
 // carpeta, prefijo de los .glb, prefijo de los nodos del esqueleto y KB propios (21 dic: el microscopio necesita 14 bits)
-const INSTRUMENTOS = [["plantilla/modelos/microscopio", "microscopio", "micro", { ligera: 190, alta: 280 }], ["plantilla/modelos/balanza", "balanza", "balanza"], ["plantilla/modelos/mechero", "mechero", "mechero"], ["plantilla/modelos/separacion", "separacion", "separacion|embudo|soporte|vaso|capsula|tripie|agitador|pinzas"]];
+const INSTRUMENTOS = [["plantilla/modelos/microscopio", "microscopio", "micro", { ligera: 190, alta: 280 }], ["plantilla/modelos/balanza", "balanza", "balanza"], ["plantilla/modelos/mechero", "mechero", "mechero"], ["plantilla/modelos/separacion", "separacion", "separacion|embudo|soporte|vaso|capsula|tripie|agitador|pinzas"], ["plantilla/modelos/estereoscopio", "estereoscopio", "estereo"]];
 const ARG = process.argv.slice(2);
 // tlahcuilo.md §3: KB del paquete y triángulos por cuadro
 const PRESUPUESTO = { ligera: [170, 60000], alta: [250, 120000], deluxe: [600, 250000] };
@@ -67,6 +68,7 @@ function revisar(carpeta, prefijo, nodo, topes = {}) {
   const malos = [], niveles = {}, mats = {};
   for (const nivel of Object.keys(PRESUPUESTO)) {
     const ruta = resolve(RAIZ, carpeta, `${prefijo}-${nivel}.glb`);
+    if (nivel === "deluxe" && !existsSync(ruta)) { console.log("deluxe: todavía no existe; se compara contra alta"); continue; }
     const g = leerGlb(ruta), kb = statSync(ruta).size / 1024, tri = triangulos(g);
     niveles[nivel] = esqueleto(g, nodo);
     mats[nivel] = materiales(g);
@@ -76,25 +78,25 @@ function revisar(carpeta, prefijo, nodo, topes = {}) {
     if (kb > maxKb) malos.push(`${nivel}: ${kb.toFixed(0)} KB > ${maxKb}`);
     if (tri > maxTri) malos.push(`${nivel}: ${tri} triángulos > ${maxTri}`);
   }
-  const ref = niveles.deluxe;
+  const tope = niveles.deluxe ? "deluxe" : "alta", ref = niveles[tope];
   for (const nivel of ["ligera", "alta"]) {
     const n = niveles[nivel];
     for (const k of Object.keys(ref)) {
       if (!(k in n)) malos.push(`${nivel}: falta el nodo ${k}`);
-      else if (n[k] !== ref[k]) malos.push(`${nivel}: ${k} difiere\n    deluxe ${ref[k]}\n    ${nivel} ${n[k]}`);
+      else if (n[k] !== ref[k]) malos.push(`${nivel}: ${k} difiere\n    ${tope} ${ref[k]}\n    ${nivel} ${n[k]}`);
     }
-    for (const k of Object.keys(n)) if (!(k in ref)) malos.push(`${nivel}: nodo ${k} que deluxe no tiene`);
+    for (const k of Object.keys(n)) if (!(k in ref)) malos.push(`${nivel}: nodo ${k} que ${tope} no tiene`);
     for (const [m, ex] of Object.entries(mats[nivel])) {
-      if (!(m in mats.deluxe)) malos.push(`${nivel}: material ${m} que deluxe no tiene`);
-      else if (ex !== mats.deluxe[m]) malos.push(`${nivel}: material ${m} con otros extras\n    deluxe ${mats.deluxe[m]}\n    ${nivel} ${ex}`);
+      if (!(m in mats[tope])) malos.push(`${nivel}: material ${m} que ${tope} no tiene`);
+      else if (ex !== mats[tope][m]) malos.push(`${nivel}: material ${m} con otros extras\n    ${tope} ${mats[tope][m]}\n    ${nivel} ${ex}`);
     }
   }
-  if (!Object.keys(ref).length) malos.push("deluxe sin nodos del esqueleto");
+  if (!Object.keys(ref).length) malos.push(`${tope} sin nodos del esqueleto`);
   if (malos.length) {
     console.log("MAL:\n  " + malos.join("\n  "));
     return false;
   }
-  console.log(`TODO BIEN: ${Object.keys(ref).length} nodos con el mismo padre, pivote y extras, y materiales con los mismos extras, en los tres niveles`);
+  console.log(`TODO BIEN: ${Object.keys(ref).length} nodos con el mismo padre, pivote y extras, y materiales con los mismos extras, en ${Object.keys(niveles).length} niveles`);
   return true;
 }
 

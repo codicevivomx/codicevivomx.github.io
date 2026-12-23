@@ -120,6 +120,29 @@ await probar3d("tubos", [60, 0], "ipd", "oculares");
 await probar3d("placa", "toque", "placa", "platina");
 await w(800);
 await foto("cel-luces-prendidas.png");
+
+// ---------------------------------------------------------------- la torreta: el par sobre la muestra es el que dice la etiqueta
+// Se mide en las mallas (sin juntar), no en E.aumento. La etiqueta 4X se reconoce porque son trazos rectos (menos vértices
+// que el 2X) y el par 4× porque sus lentes son más chicas. «Sobre la muestra» = a izquierda y derecha del eje, como los ojos.
+await abrir(412, 915, true, "?captura=1&juntar=0");
+const torreta = () => evalua(`(() => {
+  const sel = __estereo.partes().estereo_selector, V = sel.position.constructor, eje = sel.getWorldPosition(new V()), let_ = { frente: 0, fuera: 0 }, r = { x: 0, z: 0 };
+  sel.updateMatrixWorld(true);
+  sel.traverse((o) => { const hex = o.isMesh && !o.userData.cvContorno && o.material.userData?.hex; if (hex !== "F1F0EA" && hex !== "16263D") return;
+    const P = o.geometry.attributes.position, v = new V();
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).sub(eje); const x = v.x * 1000, z = v.z * 1000;
+      if (hex === "F1F0EA") let_[x * 0.616 + z * 0.788 > 28 ? "frente" : "fuera"]++;      // el lugar de lectura: 52° a la derecha del frente
+      else if (Math.abs(x) > Math.abs(z)) r.x = Math.max(r.x, Math.abs(z)); else r.z = Math.max(r.z, Math.abs(x)); } });
+  return { etiqueta: !let_.frente || !let_.fuera ? null : let_.frente < let_.fuera ? 4 : 2, par: !r.x || !r.z ? null : r.x < r.z ? 4 : 2, let_, radio_mm: { sobre: +r.x.toFixed(2), alLado: +r.z.toFixed(2) }, giro: Math.round(sel.rotation.y * 180 / Math.PI) };
+})()`);
+await evalua('__estereo.irA("completa", true)');
+for (const a of [2, 4, 2]) {
+  await evalua(`__estereo.cambiarAumento(${a})`); await w(1500);
+  const t = await torreta();
+  anota(`torreta a ${a}×: la etiqueta a la vista y el par sobre la muestra dicen ${a}×`, t?.etiqueta === a && t.par === a && t.giro === (a === 4 ? 90 : 0), t || {});
+  await evalua("__estereo.ponerCam([0.12, 0.14, 0.22], [0, 0.12, 0])"); await w(500); await foto(`cel-torreta-${a}x.png`);
+}
+if (process.env.SOLO === "torreta") { ch.kill(); srv.close(); process.exit(res.some((r) => !r.ok) ? 1 : 0); }   // mientras se programa
 // arrastrar fuera de un control sí gira la cámara
 {
   await evalua("__estereo.irA('completa', true)"); await w(900);
@@ -162,7 +185,7 @@ const lleno = () => evalua(`(() => { const c = document.getElementById("campo"),
     for (let k = 0; k < d.length; k += 4) { const v = (d[k] + d[k + 1] + d[k + 2]) / 3; mn = Math.min(mn, v); mx = Math.max(mx, v); } if (mx - mn > 6) n++; } return n; })()`);
 for (const [m, o, nombre] of escenas) {
   await evalua(`__estereo.ponerMuestra("${m}")`);
-  await pon({ ...o, ipd: 60, dioptria: 0, ojo: "ninguno", selVis: o.aumento === 4 ? Math.PI : 0 });
+  await pon({ ...o, ipd: 60, dioptria: 0, ojo: "ninguno", selVis: o.aumento === 4 ? Math.PI / 2 : 0 });
   for (let i = 0; i < 40 && !(await evalua("__estereo.fotoLista()")); i++) await w(250);   // la foto de cada muestra llega por red
   await enfocar(m); await w(900);
   await foto(`cel-ocular-${nombre}.png`);
@@ -184,7 +207,7 @@ anota("luz de abajo con la chía: silueta oscura", bSilueta < bArriba * 0.5, { a
 anota("error «silueta» en la evidencia", (await evalua("__estereo.sesion().errores?.silueta ?? 0")) >= 1, { sesion: await evalua("JSON.stringify(__estereo.sesion())") });
 await evalua("__estereo.luz('abajo', false)"); await evalua("__estereo.luz('arriba', true)");
 // zoom de verdad: la hoja a 40× se acerca con + hasta el detalle de la foto original; solo se bajan los cuadros que se ven
-await evalua(`__estereo.ponerMuestra("hoja")`); await pon({ luz_arriba: true, luz_abajo: false, placa: "cristal", aumento: 4, selVis: Math.PI, ipd: 60, dioptria: 0, ojo: "ninguno" }); await enfocar("hoja"); await w(600);
+await evalua(`__estereo.ponerMuestra("hoja")`); await pon({ luz_arriba: true, luz_abajo: false, placa: "cristal", aumento: 4, selVis: Math.PI / 2, ipd: 60, dioptria: 0, ojo: "ninguno" }); await enfocar("hoja"); await w(600);
 const kbMos = () => evalua(`Math.round(performance.getEntriesByType("resource").filter((e) => e.name.includes("/mosaicos/")).reduce((s, e) => s + (e.transferSize || e.encodedBodySize || 0), 0) / 1024)`);
 const nHoja = await nitidez(), kb0 = await kbMos(), lupaVis = await evalua('!document.getElementById("o-lupa").hidden');
 for (let i = 0; i < 6; i++) { await evalua('document.getElementById("o-lupa-mas").click()'); await w(150); }
