@@ -73,7 +73,7 @@
       { "texto": "Baja el anillo y guarda el soporte seco (el hierro se oxida).", "se_cumple": "altura_anillo < 0.15" }
     ],
     "seguridad": [
-      "El hierro caliente no cambia de color: no toques el anillo ni la tela después de calentar.",
+      "El metal caliente puede verse igual que el frío. Aunque no esté rojo, quema: no lo toques después de calentar.",
       "Lo que montes debe quedar sobre la base.",
       "No cargues el soporte de la varilla con algo montado."
     ]

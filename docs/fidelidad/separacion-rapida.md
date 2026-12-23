@@ -82,9 +82,9 @@ Los números viven en `mechero/quemador.js` (`TELA_*`). No se le muestran al alu
 | Tarda 9 s en subir y 6 s en bajar | `TELA_SUBE`, `TELA_BAJA` | **Sin fuente.** Nadie publica el tiempo. Se mide con cronómetro en el laboratorio |
 | Mancha roja de 3.4 cm de radio | `TELA_RADIO` | **Sin fuente.** Se mide con regla y una foto |
 
-**Para que Gato decida:** los datos del soporte y del tripié dicen «El hierro caliente no cambia de color» y «calientes se ven igual que
-fríos». Vale para el hierro que todavía quema pero ya no brilla. Junto a una tela al rojo puede leerse como contradicción. Propuesta:
-«Aunque ya no se vea roja, la tela sigue quemando». No se cambió ningún texto.
+**Texto cambiado (Gato, 23 dic):** los datos del soporte y del tripié ya no dicen que el hierro caliente «no cambia de color», porque junto a
+una tela al rojo se contradecía. Ahora: «El metal caliente puede verse igual que el frío. Aunque no esté rojo, quema: no lo toques después
+de calentar».
 
 ## Quién usa cada modelo suelto (23 dic)
 
