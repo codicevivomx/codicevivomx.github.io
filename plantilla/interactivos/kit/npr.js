@@ -24,6 +24,9 @@ varying vec3 vColor; varying vec3 vSombra; varying vec4 vPar;
 #endif
 #ifdef TLA
 varying vec3 vMV;
+#ifdef VIDRIO
+uniform vec3 uCentro; varying vec3 vObj;
+#endif
 #ifdef JUNTO
 attribute vec4 aMas; varying vec4 vMas;
 #endif
@@ -48,6 +51,9 @@ void main() {
   vN = normalize(normalMatrix * objectNormal);
   vV = normalize(-mv.xyz);
   #ifdef TLA
+  #ifdef VIDRIO
+  vObj = (modelMatrix * vec4(transformed, 1.0)).xyz - uCentro;
+  #endif
   vMV = mv.xyz;                     // Tlahcuilo: las formas que cambian (el iris que se cierra) usan los morph del modelo
   #endif
   gl_Position = projectionMatrix * mv;
@@ -73,6 +79,9 @@ varying vec3 vN; varying vec3 vV;
 // Tlahcuilo: bandas (juego + 1) / 8, moleteado, parejo y temblor / 0.25 de cada pieza; la tabla de bandas es de todos
 varying vec3 vMV;
 uniform float uBPos[32]; uniform float uBGris[32]; uniform float uBN[4]; uniform vec2 uVela;
+#ifdef VIDRIO
+uniform vec3 uVidrio; varying vec3 vObj;      // capa de su tono (opacidad² × 0.6), fuerza del reflejo del sol, pasada (0 tiñe, 1 brilla)
+#endif
 #ifdef JUNTO
 varying vec4 vMas;
 #define MAS vMas
@@ -178,11 +187,33 @@ void main() {
   #ifdef TLA
   if (MAS.z > 0.5 || juego >= 0) borde = 0.0;                      // ni el anillo parejo ni el cromo en bandas llevan luz de borde
   #endif
+  #ifdef TLA
+  // sobre lo oscuro la luz de borde cálida es casi toda la luz que hay: el negro de la platina salía café verdoso
+  c = mix(c, min(c * 1.25 + vec3(0.08, 0.05, 0.0) * clamp(dot(uColor, vec3(0.299, 0.587, 0.114)) * 5.0, 0.0, 1.0), vec3(1.0)), borde);
+  #else
   c = mix(c, min(c * 1.25 + vec3(0.08, 0.05, 0.0), vec3(1.0)), borde);
+  #endif
   // atenuado (modo «Conocer»: todo menos la parte elegida): menos saturación y contraste, sin transparencia
   float gris = dot(c, vec3(0.299, 0.587, 0.114));
   c = mix(c, mix(mix(c, vec3(gris), 0.7), vec3(0.42), 0.4), ATENUAR);
+  #ifdef VIDRIO
+  // vidrio como en la hoja de Blender (hoja-deluxe.py, vidrio_hoja): lo de atrás pasa teñido con el color del vidrio, una
+  // capa leve de su tono y encima solo sus brillos (reflejo del sol, orilla rasante y dos franjas de ventana en las caras
+  // de arriba). Son dos pasadas de la misma malla: la primera multiplica lo de atrás, la segunda suma.
+  float ev = max(dot(reflect(-uSol, n), v), 0.0);
+  float br = max(smoothstep(0.975, 0.99, ev) * uVidrio.y, smoothstep(0.77, 0.83, 1.0 - pow(abs(dot(n, v)), 0.6)) * 0.55);
+  float tv = vObj.x * 0.7 - vObj.z;
+  float franjas = smoothstep(-0.0043, -0.0037, tv) * (1.0 - smoothstep(0.0012, 0.0018, tv)) + smoothstep(0.0037, 0.0043, tv) * (1.0 - smoothstep(0.0052, 0.0058, tv));
+  br = max(br, franjas * smoothstep(0.55, 0.65, dot(n, normalize(viewMatrix[1].xyz))) * 0.45);
+  float fv = max(uVidrio.x, br);
+  vec3 tinte = mix(uColor, vec3(dot(uColor, vec3(0.299, 0.587, 0.114))), ATENUAR * 0.7);
+  gl_FragColor = vec4(uVidrio.z < 0.5 ? (1.0 - fv) * tinte : fv * mix(c, vec3(1.0), br), 1.0);
+  #else
   gl_FragColor = vec4(c, uOpacidad);
+  #ifdef FACETADO
+  if (MAS.y > 0.5 && uOpacidad >= 1.0) gl_FragColor.a = 0.98;      // marca para la tinta de pantalla (kit/tinta.js): el moleteado va sin tinta propia
+  #endif
+  #endif
   #include <colorspace_fragment>
 }`;
 // Tlahcuilo: la tinta tiene su grosor en metros, pero de cerca no pasa de una fracción del alto de la vista (la línea de la
@@ -315,7 +346,9 @@ export function materialNPR(m, perfil = null) {
   } else if (tipo === "plano" || tipo === "led") {
     // el LED de Tlahcuilo se ve por las dos caras (el disco de arriba del condensador mira hacia abajo en el modelo) y
     // prende en el color del modelo (cv_hex, blanco frío); sin perfil, como siempre
-    nuevo = new THREE.MeshBasicMaterial({ color: "#" + hex, ...(perfil && tipo === "led" ? { side: THREE.DoubleSide } : {}) });
+    // los grabados de Tlahcuilo también: dos escalas del microscopio (la principal del eje Y y la graduación del
+    // micrométrico) vienen con la cara hacia adentro; Blender pinta las dos caras y aquí se perdían
+    nuevo = new THREE.MeshBasicMaterial({ color: "#" + hex, ...(perfil ? { side: THREE.DoubleSide } : {}) });
     if (tipo === "led") { materiales.led = nuevo; if (perfil) nuevo.userData.ledOn = new THREE.Color("#" + hex); nuevo.color.copy(LED_OFF); }
   } else {
     const negro = hex === "2B2D33", crema = hex === "FFF4D6";
@@ -326,6 +359,7 @@ export function materialNPR(m, perfil = null) {
     // Tlahcuilo: lo pintado casi opaco (la funda doblada, cv_opacidad 0.85) es un «velo»: se mezcla con lo de atrás pero
     // escribe profundidad, para llevar contorno (casco o tinta de pantalla). Lo muy translúcido (frotis) sigue sin tinta.
     const velo = !!perfil && (tipo === "toon" || tipo === "coral") && opacidad < 1 && opacidad >= 0.6;
+    const vidrio = !!perfil && tipo === "vidrio";       // Tlahcuilo: vidrio como en la hoja (dos pasadas, solo caras de frente)
     nuevo = new THREE.ShaderMaterial({
       vertexShader: VS, fragmentShader: FS,
       uniforms: {
@@ -338,9 +372,22 @@ export function materialNPR(m, perfil = null) {
         ...(perfil ? { ...BANDAS, uVela: perfil.vela, uMas: { value: new THREE.Vector4(
           (perfil.bandas && tipo === "metal" ? juegoDeBandas(x.cv_bandas_pos, x.cv_bandas_gris) + 1 : 0) / 8, x.cv_moleteado ? 1 : 0, x.cv_parejo ? 1 : 0, Math.min(1, (x.cv_temblor ?? 0.09) / 0.25)) } } : {}),
       },
-      ...(perfil ? { defines: definesDe(perfil) } : GRANO ? { defines: { GRANO: 1 } } : {}),
-      transparent: transl, depthWrite: !transl || velo, side: THREE.DoubleSide,
+      ...(perfil ? { defines: { ...definesDe(perfil), ...(vidrio ? { VIDRIO: 1 } : {}) } } : GRANO ? { defines: { GRANO: 1 } } : {}),
+      transparent: transl, depthWrite: !transl || velo, side: vidrio ? THREE.FrontSide : THREE.DoubleSide,
     });
+    if (vidrio) {
+      const u = nuevo.uniforms, capa = opacidad * opacidad * 0.6;
+      u.uCentro = { value: new THREE.Vector3() };
+      u.uVidrio = { value: new THREE.Vector3(capa, x.cv_brillo ?? 1, 0) };
+      const mezcla = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+      Object.assign(nuevo, mezcla, { blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor });
+      const brillo = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, defines: nuevo.defines, transparent: true, depthWrite: false, side: THREE.FrontSide,
+        uniforms: { ...u, uVidrio: { value: new THREE.Vector3(capa, x.cv_brillo ?? 1, 1) } }, ...mezcla, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor });
+      // la segunda pasada no suma a secas: aclara sin pasarse de blanco («pantalla»). En ligera y alta la mezcla se hace
+      // con los colores ya codificados del lienzo y la suma directa dejaba la funda y el frasco lavados en blanco.
+      brillo.userData.perfil = perfil; brillo.userData.tipo = tipo; brillo.userData.hex = hex; brillo.name = m.name;
+      nuevo.userData.brillo = brillo;
+    }
     if (perfil) nuevo.userData.perfil = perfil;
     if (velo) nuevo.userData.velo = true;
   }
@@ -354,7 +401,7 @@ export function materialNPR(m, perfil = null) {
 }
 /** Suelta los materiales de un perfil (Tlahcuilo, al soltar un nivel con poca memoria). @param {string} id */
 export function soltarPerfil(id) {
-  for (const [k, m] of cache) if (k.startsWith(id + "|")) { m.dispose(); cache.delete(k); if (materiales.led === m) materiales.led = null; }
+  for (const [k, m] of cache) if (k.startsWith(id + "|")) { m.userData.brillo?.dispose(); m.dispose(); cache.delete(k); if (materiales.led === m) materiales.led = null; }
 }
 
 // casco invertido con el color oscuro de la pieza (solo lo tocable); no participa en el raycast

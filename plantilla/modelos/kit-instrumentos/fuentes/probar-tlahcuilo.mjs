@@ -116,6 +116,71 @@ const EN_PAGINA = `(() => {
       let tinta = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 200 && Math.abs(px[i] - R) < 14 && Math.abs(px[i + 1] - G) < 14 && Math.abs(px[i + 2] - B) < 14) tinta++;
       return JSON.stringify({ cascos, tinta, total: px.length / 4, cono: +(t.vestidos.deluxe?.cono?.material.uniforms.uFuerza.value || 0).toFixed(2) });
     },
+    // Rótulos: todo texto, escala o marca del paquete (materiales «plano») que la página tiene a la vista debe verse desde
+    // afuera. Por cada malla: se busca desde dónde se mira (su normal, o un eje, con 4 mm libres enfrente según un rayo
+    // contra lo pintado), se dibuja ahí su silueta (máscara, por las dos caras y sin profundidad) y luego la página tal
+    // cual; pasa si en la silueta aparece su color. Falla si el pintor la pierde: cara volteada, tapada o escondida.
+    rotulos() {
+      const { THREE, renderer, escena, SOL, uSolVista } = D().tres(), t = T(), V = t.vestidos[t.nivel], N = 384, LIBRE = 0.004;
+      const rt = new THREE.WebGLRenderTarget(N, N), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.0002, 1);
+      const lee = () => { const b = new Uint8Array(N * N * 4); renderer.readRenderTargetPixels(rt, 0, 0, N, N, b); return b; };
+      const aLaVista = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+      const planos = V.mallas.filter((o) => o.material.userData.tipo === "plano" && aLaVista(o));
+      const escondidos = V.mallas.filter((o) => o.material.userData.tipo === "plano" && !aLaVista(o)).length;
+      const solidos = V.mallas.filter((o) => o.material.userData.tipo !== "plano" && aLaVista(o) && !/vidrio|liquido|luz|flama/.test(o.material.userData.tipo || ""));
+      const rayo = new THREE.Raycaster(); rayo.far = LIBRE;
+      const blanco = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, depthTest: false });
+      const antesRT = renderer.getRenderTarget(), fondo = renderer.getClearColor(new THREE.Color()).clone(), alfa = renderer.getClearAlpha(), sol = uSolVista.value.clone();
+      const todas = []; escena.traverse((o) => { if (o.isMesh || o.isSprite || o.isLine || o.isPoints) todas.push(o); });
+      const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Vector3();
+      const res = [];
+      try {
+        for (const o of planos) {
+          const g = o.userData.cvGeoOriginal || o.geometry, pos = g.attributes.position, idx = g.index, tri = (idx ? idx.count : pos.count) / 3;
+          o.updateWorldMatrix(true, false);
+          const media = new THREE.Vector3(), centros = [], paso = Math.max(1, Math.floor(tri / 12));
+          for (let k = 0; k < tri; k++) {
+            const i = [0, 1, 2].map((m) => (idx ? idx.getX(k * 3 + m) : k * 3 + m));
+            a.fromBufferAttribute(pos, i[0]).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(pos, i[1]).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(pos, i[2]).applyMatrix4(o.matrixWorld);
+            n.subVectors(b, a).cross(q.subVectors(c, a)); media.add(n);
+            if (k % paso === 0) centros.push(a.clone().add(b).add(c).multiplyScalar(1 / 3));
+          }
+          const caja = new THREE.Box3().setFromObject(o), centro = caja.getCenter(new THREE.Vector3()), radio = Math.max(caja.getSize(new THREE.Vector3()).length() * 0.55, 0.001);
+          const dirs = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((d) => new THREE.Vector3(...d));
+          if (media.length() > 1e-12) { const m = media.clone().normalize(); dirs.unshift(m, m.clone().negate()); }
+          let mejor = null, libres = 0;
+          for (const d of dirs) {
+            let libre = 0;
+            for (const p of centros) { rayo.set(q.copy(p).addScaledVector(d, 1e-5), d); if (!rayo.intersectObjects(solidos, false).length) libre++; }
+            if (libre < centros.length * 0.6) continue;
+            libres++;
+            cam.left = cam.bottom = -radio; cam.right = cam.top = radio; cam.near = 0.0002; cam.far = radio * 2 + LIBRE * 2; cam.updateProjectionMatrix();
+            cam.position.copy(centro).addScaledVector(d, radio + LIBRE); cam.up.set(Math.abs(d.y) > 0.9 ? 1 : 0, Math.abs(d.y) > 0.9 ? 0 : 1, 0); cam.lookAt(centro); cam.updateMatrixWorld(true);
+            uSolVista.value.copy(SOL).transformDirection(cam.matrixWorldInverse);
+            // la silueta: solo esta malla, en blanco
+            const ver = todas.map((x) => x.visible), mat = o.material;
+            for (const x of todas) x.visible = x === o;
+            o.material = blanco;
+            renderer.setRenderTarget(rt); renderer.setClearColor(0, 1); renderer.clear(); renderer.render(escena, cam);
+            o.material = mat; todas.forEach((x, i) => { x.visible = ver[i]; });
+            const mask = lee();
+            renderer.setClearColor(0x808080, 1); renderer.clear(); renderer.render(escena, cam);
+            const color = lee(), col = new THREE.Color("#" + o.material.userData.hex), R = col.r * 255, G = col.g * 255, B = col.b * 255;
+            const es = (i) => Math.abs(color[i] - R) < 14 && Math.abs(color[i + 1] - G) < 14 && Math.abs(color[i + 2] - B) < 14;
+            let silueta = 0, pinta = 0;
+            for (let i = 0; i < N * N * 4; i += 4) if (mask[i] > 128) { silueta++; if (es(i) || (i >= 4 && es(i - 4)) || (i + 4 < N * N * 4 && es(i + 4)) || (i >= N * 4 && es(i - N * 4)) || (i + N * 4 < N * N * 4 && es(i + N * 4))) pinta++; }
+            if (silueta < 24) continue;                                // de canto: desde aquí no se lee
+            const parte = pinta / silueta;
+            if (!mejor || parte > mejor.parte) mejor = { parte: +parte.toFixed(2), silueta, dir: d.toArray().map((x) => +x.toFixed(2)) };
+          }
+          let p = o; const dueno = []; while (p && dueno.length < 2) { if (p.name && t.nodos[p.name] === p) dueno.push(p.name); p = p.parent; }
+          res.push({ malla: o.name || o.parent.name, de: dueno[0] || "", material: o.material.name, libres, ...(mejor || { parte: -1, silueta: 0 }) });
+        }
+      } finally {
+        renderer.setRenderTarget(antesRT); renderer.setClearColor(fondo, alfa); uSolVista.value.copy(sol); rt.dispose(); blanco.dispose();
+      }
+      return JSON.stringify({ escondidos, res });
+    },
     // cuántos niveles tienen algo a la vista en este momento
     aLaVista() { const t = T(), out = []; for (const n in t.vestidos) if ([...t.vestidos[n].perchas.values()].some((p) => p.visible)) out.push(n); return JSON.stringify(out); },
     tintas() { const s = new Set(); T().raiz.traverse((o) => { const u = o.userData && (o.userData.cvContorno || o.userData.cvContornoJunto) && o.material && o.material.uniforms; const c = u && (u.uTinta || u.uColor); if (c && c.value && c.value.isColor) s.add("#" + c.value.getHexString()); }); return JSON.stringify([...s]); },
@@ -291,12 +356,13 @@ try {
   let b = await boton("alta"); await A.toque(b.x, b.y, 300);
   await hasta(`__tlahcuilo.nivel === "alta" && !__tlahcuilo.cambiando`, 30000);
   ok((await nivel()).nivel === "alta" && (await boton("alta")).pulsado === "true", "tocar «Alta» sube a alta y queda marcado");
-  ok(/Alta/.test(await A.evalua(`document.getElementById("nivel-estado").textContent`)), "el letrero dice el nivel en uso");
+  ok((await A.evalua(`document.getElementById("nivel-estado").textContent`)) === "", "con un nivel elegido el nombre no se repite en el letrero");
   b = await boton("ligera"); await A.toque(b.x, b.y, 300); await quieto(); await A.w(300);
   ok((await nivel()).nivel === "ligera" && (await boton("ligera")).pulsado === "true", "tocar «Ligera» baja a ligera");
   b = await boton("auto"); await A.toque(b.x, b.y, 300); await quieto(); await A.w(600);
   n = await nivel();
   ok(n.eleccion === "auto" && n.nivel === n.meta && (await boton("auto")).pulsado === "true", `«Auto» vuelve a lo que diga el aparato (${n.nivel})`);
+  ok(/^(Ligera|Alta|Deluxe)$/.test(await A.evalua(`document.getElementById("nivel-estado").textContent`)), "en Auto el letrero dice el nivel en uso");
   await A.evalua(`localStorage.clear(); true`);
 
   // -------------------------------------------------------------- 10 · la tinta
@@ -323,6 +389,21 @@ try {
     ok(f.metal > 20000, `${n}: la máscara encontró metal (${f.metal} pixeles en 16 vistas)`);
     ok(f.oscuros === 0, `${n}: ningún pixel de metal casi negro (${f.oscuros}${f.oscuros ? "; la peor vista, " + f.peorVista + ", con " + f.peor : ""})`);
   }
+
+  // -------------------------------------------------------------- 13 · rótulos
+  // Todo texto, escala o marca que viene en el .glb y la página tiene a la vista se ve desde afuera (22 dic: la escala
+  // del vernier Y y la graduación de la perilla micrométrica venían con la cara volteada y el pintor las perdía).
+  console.log("== 13 · los textos y escalas del paquete se ven en la página");
+  const MIN_ROTULO = 0.5;
+  for (const n of Object.keys(M.niveles)) {
+    await A.evalua(`__tlahcuilo.eleccion = "${n}"; __tlahcuilo.poner("${n}", "prueba").then(() => true)`); await hasta(`__tlahcuilo.nivel === "${n}" && !__tlahcuilo.cambiando`, 60000); await quieto(); await A.w(400);
+    const r = await j("__tla.rotulos()");
+    const sinVista = r.res.filter((x) => x.parte < 0), perdidos = r.res.filter((x) => x.parte >= 0 && x.parte < MIN_ROTULO);
+    ok(r.res.length >= 10, `${n}: la prueba encontró los rótulos del paquete (${r.res.length} a la vista, ${r.escondidos} guardados)`);
+    ok(!perdidos.length, `${n}: ningún rótulo perdido (${perdidos.map((x) => `${x.de || x.malla} · ${x.material}: ${Math.round(x.parte * 100)} % de ${x.silueta} px desde ${x.dir}`).join("; ") || "ninguno"})`);
+    if (sinVista.length) aviso(`${n}: ${sinVista.length} rótulos sin una vista libre para comprobarlos (${sinVista.map((x) => (x.de || x.malla) + " · " + x.material).join(", ")})`);
+  }
+  await A.evalua(`__tlahcuilo.eleccion = "auto"; 0`);
 
   // -------------------------------------------------------------- 12 · deluxe
   if (M.niveles.deluxe) {

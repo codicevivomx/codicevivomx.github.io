@@ -1283,3 +1283,23 @@ Para el coordinador:
   usa. Te toca `topes` de `microscopio-demo/niveles.json` (hoy 170 y 250; con los paquetes nuevos `probar-tlahcuilo`
   marcará MAL) y, si quieres, la tabla de `docs/tlahcuilo.md` §3.
 - Módulo `microscopio-demo/encontrada.js` listo; las dos líneas para conectarlo están en `carriles/C.md` («célula encontrada»).
+
+## 22 dic · De A · Tlahcuilo, retoques (para C y para quien toque `kit/ajustes.js`)
+
+Rama `motores/tlahcuilo-retoques`. Detalle en `docs/tlahcuilo.md` §13 y `docs/pr-tlahcuilo-retoques.md`.
+
+- **Para C · dos mallas de grabado vienen volteadas** en los tres paquetes del microscopio: la escala principal del
+  vernier Y (`micro_platina`, `grabado_blanco`) y la graduación de la perilla micrométrica (`micro_tornillo_micro`,
+  `grabado_blanco`). Blender las pinta por las dos caras y por eso en tus filas `.glb` sí se ven; el pintor las
+  descartaba por la cara. Ya no se pierden (los grabados planos se pintan por las dos caras), así que **no hace falta
+  que cambies nada**; si un día rehaces esas mallas, voltéalas.
+- **Para C · textos que el paquete ligera no trae** (están en alta y deluxe): «para lentes» y «50 hojas» del papel
+  seda, y «n = 1.515 · 30 mL» del frasco de aceite. La prueba nueva no los marca porque compara cada paquete contra lo
+  que pinta la página, no un paquete contra otro. Tú decides si en ligera deben ir.
+- **Prueba nueva** (parte 13 de `probar-tlahcuilo`): cada texto o escala del paquete (`grabado_*`, etiquetas, calcas)
+  se busca en la página desde una vista libre; falla si se ve menos de la mitad de sus pixeles. Con main sin arreglar
+  falla en los tres niveles (vernier Y 20 %, micrométrica 0 %).
+- **Para quien lleve `kit/ajustes.js`**: «calidad» no acepta `"deluxe"` (la consola avisa `ajustes: «calidad» no acepta
+  "deluxe"`), así que elegir Deluxe no se guarda entre visitas. No lo toqué: no es mío.
+- **Sombra de la mesa** (`kit/sombra.js`, nuevo): la usa Tlahcuilo si la pieza le pasa `sol`. Las demás piezas no
+  cambian hasta que lo pidan.

@@ -448,6 +448,52 @@ El paso 2 no cambia la página: corrige la medida (GitHub Pages ya comprime). El
 Los estimados no están medidos. Orden sugerido: 1 y 2 juntos, medir, y solo si no alcanza la meta, 3. El 4 se decide
 aparte. La meta dice «3G» y la medida es de 4G lenta: conviene fijar con qué red se mide.
 
+## 13. Retoques (22 dic 2026)
+
+Rama `motores/tlahcuilo-retoques` (sale de main `78e33e6`). Lo que pidió el coordinador al ver los 26 cuadros, más
+tres puntos de la prueba de Gato en su cel. Pruebas y pendientes: `docs/pr-tlahcuilo-retoques.md`.
+
+**Lo que el alumno tiene que leer**
+
+- *Vernier Y y graduación de la perilla micrométrica* (cuadros 06, 18 y 22): las dos mallas vienen volteadas en el
+  paquete y el pintor las descartaba por la cara. Los grabados planos se pintan ahora por las dos caras.
+- *«Mejilla azul de metileno» en deluxe* (cuadro 26): la calca se dibujaba antes que el vidrio y quedaba debajo. Las
+  calcas y juntas planas van después de lo que tienen detrás, y el papel esmerilado (calca pintada) después del vidrio
+  que lo lleva: antes, según el ángulo, el vidrio se dibujaba encima y lo teñía de verde.
+- *Prueba*: parte 13 de `probar-tlahcuilo` («los textos y escalas del paquete se ven en la página»). Con main sin
+  arreglar falla en los tres niveles.
+
+**Lo que vio Gato en su cel**
+
+- *Tinta de deluxe*: `kit/tinta.js` acepta grosor de silueta, fuerza de las aristas interiores (y a qué distancia se
+  apagan), pulso (y a qué distancia se apaga) y «sin tinta en el moleteado». **Los valores de fábrica no cambiaron**:
+  la hoja `docs/fidelidad/tinta-variantes/` trae alta, deluxe de hoy y tres variantes (A 0.6 mm, B 0.45 mm, C 0.45 mm
+  sin pulso y aristas a un tercio) a 390 px, de lejos y de cerca, para que Gato elija. `T.tintaAjustes({...})` las pone.
+- *Cambio lento de calidad*: un nivel listo solo entraba cuando la página dibujaba un cuadro, y con la escena quieta
+  nadie lo pedía; además, la página podía creer que había un dedo abajo (un `pointerup` perdido) y no cambiar «a medio
+  gesto». Ahora Tlahcuilo pide el cuadro al quedar listo un nivel (`pedirCuadro`), lo elegido en el selector entra
+  aunque haya un gesto, y los dedos se cuentan por identificador y se limpian al salir de la página. Si un nivel tarda
+  más de 1 s, el letrero dice «Cargando deluxe…». No se encontró pérdida de contexto en el ciclo. Prueba:
+  `probar-cambio-nivel.mjs`.
+- *Selector*: el nombre del nivel va aparte y solo en Auto; la fila baja 8 px para no tocar el botón de sonido.
+
+**Lo visual**
+
+- *Vidrio* (`kit/npr.js`, `VIDRIO`): dos pasadas, como el vidrio de la hoja de Blender. La primera multiplica lo de
+  atrás por el color del vidrio (casi nada en una laminilla, ámbar en el frasco); la segunda aclara con el reflejo
+  (mancha del sol, orilla rasante y las dos franjas de «ventana» sobre las caras que miran arriba). Con eso la laminilla
+  y el cubreobjetos son casi transparentes, la cebolla sale ámbar, la funda deja ver el microscopio con su color y no
+  se ve la pared del hueco de la platina. En ligera y alta el vidrio guardado, el frasco y el gotero llevan contorno.
+- *Negro de la platina*: la luz de contra se apaga en los colores oscuros (ya no tira a café verdoso).
+- *Sombra de la mesa* (`kit/sombra.js`): la silueta del instrumento vista desde el sol, en una textura de 256 px,
+  desenfocada una vez y pegada en un plano a la altura de la mesa. Se vuelve a dibujar solo si algo se movió y no más
+  de 15 veces por segundo en ligera (30 en alta). Va en los tres niveles. **Su costo en el cel no está medido**: las
+  medidas de rendimiento van en modo noche (`T.sombras` cuenta los redibujos).
+
+**Queda** (no es de estos retoques): en ligera, la caja de laminillas y el papel seda casi no llevan contorno y la funda
+doblada lo lleva a medias; el paquete ligera no trae tres textos chicos (ver `carriles/A.md`, 22 dic); elegir Deluxe
+no se guarda entre visitas (`kit/ajustes.js`).
+
 ## Para A · valores de material del microscopio deluxe (C, 19 dic)
 
 El modelo deluxe (`plantilla/modelos/microscopio/microscopio-deluxe.glb`, lo arma `fuentes/exportar-deluxe.sh`) trae

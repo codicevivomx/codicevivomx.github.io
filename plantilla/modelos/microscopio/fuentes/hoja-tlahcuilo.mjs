@@ -143,6 +143,7 @@ function enPagina() {
     const r = R[nivel], k = ESCALA[nivel];
     r.setPixelRatio(1); r.setSize(ANCHO * k, ALTO * k, false);
     uSolVista.value.copy(SOL).transformDirection(cam.matrixWorldInverse);
+    T.sombra?.(r, escena, nivel);                  // la sombra de la mesa, con lo que este cuadro deja ver
     let info;
     if (nivel === "deluxe" && pintor) { T.cono();
       // el cono solo se dibuja si el cuadro deja ver de dónde sale y a dónde llega: sin el condensador o sin el foco quedaba
