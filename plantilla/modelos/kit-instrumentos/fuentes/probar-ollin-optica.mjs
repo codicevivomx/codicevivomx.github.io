@@ -3,6 +3,7 @@
 // profundidad de campo, enfoque y choque con la laminilla, luz según el iris, microscopio y estereoscopio.
 // En node, sin navegador ni semáforo. Los números esperados vienen del documento: no salen del código que se prueba.
 // uso: node probar-ollin-optica.mjs
+import { readFileSync } from "node:fs";
 import { crearMundo } from "../../../interactivos/kit/ollin/nucleo.js";
 import { optica } from "../../../interactivos/kit/ollin/optica.js";
 
@@ -168,5 +169,16 @@ console.log("8. Errores con nombre, estado y determinismo");
   ok(optica.limites.length >= 6 && optica.limites.every((l) => l.que && l.deja_de_valer && l.hace), `límites declarados: ${optica.limites.length}`);
 }
 
+// la ficha del microscopio (datos-instrumentos/microscopio.json, 23 dic): Ollin la usa tal cual. Aperturas, distancias de
+// trabajo y tornillos son de un Nikon E100, no del VE-M5: deben seguir marcados «verificar» (no se le muestran al alumno).
+{
+  const ficha = JSON.parse(readFileSync(new URL("../../../datos-instrumentos/microscopio.json", import.meta.url), "utf8"));
+  console.log("\nficha del microscopio");
+  const M = mundo(ficha.optica, "ficha"), v = pon(M, { objetivo: 3, platina_um: ficha.optica.foco_um }, "ficha");
+  ok(v.aumento_total === 1000 && v.en_foco === true, `Ollin acepta la ficha: 100× da ${v.aumento_total}× en foco`);
+  ok(cerca(v.distancia_libre_um, 140, 1e-6), `distancia libre del 100× en foco = la de la ficha (${v.distancia_libre_um} µm)`);
+  const prestados = Object.entries(ficha.origen).filter(([, o]) => /** @type {any} */ (o).fuente !== "velab");
+  ok(prestados.length >= 8 && prestados.every(([, o]) => /** @type {any} */ (o).verificar === true), `lo que no es del VE-M5 va con verificar: true (${prestados.length} datos)`);
+}
 console.log(mal ? `\nMAL: ${mal} comprobaciones fallaron` : "\nTODO BIEN");
 process.exit(mal ? 1 : 0);
