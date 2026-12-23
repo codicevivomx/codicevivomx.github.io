@@ -126,8 +126,12 @@ void main() {
     #ifdef BANDAS
     // cromo ilustrado: escalones duros según la altura del reflejo en el mundo (t = 0 mira al piso, 1 al cielo), en el
     // gris de cada parada y teñidos con el color de la pieza. Las bandas siguen solas el torneado. Sin punto de sol.
-    vec3 arriba = vec3(viewMatrix[0].y, viewMatrix[1].y, viewMatrix[2].y);
-    float tb = dot(reflect(-v, n), arriba) * 0.5 + 0.5, ancho = max(fwidth(tb) * 0.7, 1e-4);
+    // «arriba» del mundo visto desde la cámara: la COLUMNA de la matriz de vista. Antes se tomaba la fila, que solo
+    // coincide con la cámara horizontal: con la cámara inclinada las bandas se volvían anillos tipo diana que tapaban
+    // los grabados («4×», «0.10»). Con cámara ortográfica (la hoja) la vista es el eje de la cámara, como en Blender.
+    vec3 arriba = normalize(viewMatrix[1].xyz);
+    vec3 vb = isOrthographic ? vec3(0.0, 0.0, 1.0) : v;
+    float tb = dot(reflect(-vb, n), arriba) * 0.5 + 0.5, ancho = max(fwidth(tb) * 0.7, 1e-4);
     float g = uBGris[juego * 8];
     for (int i = 1; i < 8; i++) {
       if (float(i) < uBN[juego]) g = mix(g, uBGris[juego * 8 + i], smoothstep(-ancho, ancho, tb - uBPos[juego * 8 + i]));
@@ -138,10 +142,14 @@ void main() {
     float g = uGris;
     vec3 s = vec3(g * 0.30, g * 0.32, g * 0.44), m = vec3(g, g, g * 1.04), h = min(vec3(1.0), vec3(g * 1.6, g * 1.6, g * 1.58));
     c = mix(mix(s, m, smoothstep(0.36, 0.40, l)), h, smoothstep(0.74, 0.78, l));
+    #ifndef TLA
+    // brillo dibujado: punto blanco con anillo oscuro. Con Tlahcuilo no va: sobre el cromo grande del deluxe se leía como
+    // óvalos de tinta que no eran contorno ni grabado (revisión del 21 dic); ahí el cromo lo pintan las bandas del modelo.
     float e = max(dot(reflect(-uSol, n), v), 0.0);
     float alto = smoothstep(0.955, 0.965, e), cerca = smoothstep(0.86, 0.875, e);
     c = mix(c, vec3(0.008, 0.008, 0.014), cerca * (1.0 - alto));
     c = mix(c, vec3(1.0), alto);
+    #endif
   } else {                          // toon: sombra de color (más azul), luz cálida
     vec3 s = uColor * uSombra;
     vec3 h = min(uColor * uLuz * vec3(1.03, 1.0, 0.93), vec3(1.0));
@@ -305,14 +313,19 @@ export function materialNPR(m, perfil = null) {
         uTiempo, uOndula: { value: tipo === "flama" ? 1 : 0 } },
     });
   } else if (tipo === "plano" || tipo === "led") {
-    nuevo = new THREE.MeshBasicMaterial({ color: "#" + hex });
-    if (tipo === "led") { materiales.led = nuevo; nuevo.color.copy(LED_OFF); }
+    // el LED de Tlahcuilo se ve por las dos caras (el disco de arriba del condensador mira hacia abajo en el modelo) y
+    // prende en el color del modelo (cv_hex, blanco frío); sin perfil, como siempre
+    nuevo = new THREE.MeshBasicMaterial({ color: "#" + hex, ...(perfil && tipo === "led" ? { side: THREE.DoubleSide } : {}) });
+    if (tipo === "led") { materiales.led = nuevo; if (perfil) nuevo.userData.ledOn = new THREE.Color("#" + hex); nuevo.color.copy(LED_OFF); }
   } else {
     const negro = hex === "2B2D33", crema = hex === "FFF4D6";
     const grano = perfil ? !!perfil.grano : GRANO;
     // Tlahcuilo: el vidrio y lo translúcido leen cv_opacidad del modelo (antes, 0.32 fijo: la laminilla salía azulada)
     const opacidad = tipo === "liquido" ? x.cv_opacidad ?? 0.55 : perfil && x.cv_opacidad != null ? x.cv_opacidad : tipo === "vidrio" ? 0.32 : 1;
     const transl = tipo === "vidrio" || tipo === "liquido" || opacidad < 1;
+    // Tlahcuilo: lo pintado casi opaco (la funda doblada, cv_opacidad 0.85) es un «velo»: se mezcla con lo de atrás pero
+    // escribe profundidad, para llevar contorno (casco o tinta de pantalla). Lo muy translúcido (frotis) sigue sin tinta.
+    const velo = !!perfil && (tipo === "toon" || tipo === "coral") && opacidad < 1 && opacidad >= 0.6;
     nuevo = new THREE.ShaderMaterial({
       vertexShader: VS, fragmentShader: FS,
       uniforms: {
@@ -326,9 +339,10 @@ export function materialNPR(m, perfil = null) {
           (perfil.bandas && tipo === "metal" ? juegoDeBandas(x.cv_bandas_pos, x.cv_bandas_gris) + 1 : 0) / 8, x.cv_moleteado ? 1 : 0, x.cv_parejo ? 1 : 0, Math.min(1, (x.cv_temblor ?? 0.09) / 0.25)) } } : {}),
       },
       ...(perfil ? { defines: definesDe(perfil) } : GRANO ? { defines: { GRANO: 1 } } : {}),
-      transparent: transl, depthWrite: !transl, side: THREE.DoubleSide,
+      transparent: transl, depthWrite: !transl || velo, side: THREE.DoubleSide,
     });
     if (perfil) nuevo.userData.perfil = perfil;
+    if (velo) nuevo.userData.velo = true;
   }
   if (tipo === "liquido") nuevo.userData.renderOrder = -1;
   nuevo.userData.tipo = tipo;

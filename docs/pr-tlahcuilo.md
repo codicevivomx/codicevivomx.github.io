@@ -25,8 +25,8 @@ Ya trae mezclado `origin/main` `28a8680` (#86 y #87 de C). Estado, medidas y pru
    enfoque no cambian.
 3. La tinta: `export const TINTA = "#3A2716"` en `plantilla/interactivos/kit/tlahcuilo.js`. Tras cambiarla, `npm run armar`.
 4. Hoja comparativa (26 cuadros, Blender · ligera · alta, a tamaño completo):
-   `C:\Users\Gato\Downloads\amoxtli-docs\tlahcuilo-etapa1-hoja\index.html`. Resumen en el repo:
-   `docs/fidelidad/tlahcuilo-etapa1-hoja.webp`.
+   `C:\Users\Gato\Downloads\amoxtli-docs\tlahcuilo-etapa1-hoja\index.html`. La hoja resumen de la etapa 1 salió del repo en la
+   etapa 2: la reemplaza `docs/fidelidad/tlahcuilo-hoja/`.
 
 ## Lo que hay que saber antes de fusionar
 

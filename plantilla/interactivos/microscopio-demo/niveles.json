@@ -8,16 +8,24 @@
     "alta": {
       "archivo": "microscopio-alta.glb",
       "pintura": "alta"
+    },
+    "deluxe": {
+      "archivo": "microscopio-deluxe.glb",
+      "pintura": "deluxe"
     }
   },
   "topes": {
     "ligera": {
-      "kb": 170,
+      "kb": 190,
       "triangulos": 60000
     },
     "alta": {
-      "kb": 250,
+      "kb": 280,
       "triangulos": 120000
+    },
+    "deluxe": {
+      "kb": 600,
+      "triangulos": 250000
     }
   },
   "esqueleto": {
@@ -25,18 +33,18 @@
     "prefijo": "micro_",
     "nodos": [
       { "n": "microscopio", "p": null },
-      { "n": "micro_aceite", "p": "microscopio", "t": [ -0.13, 0, 0.13 ] },
+      { "n": "micro_aceite", "p": "microscopio", "t": [ -0.13, -0.0035, 0.13 ] },
       { "n": "micro_aceite_gotero", "p": "micro_aceite", "t": [ 0, 0.055, 0 ] },
       { "n": "micro_aceite_tapa", "p": "micro_aceite", "t": [ 0, 0.0435, 0 ] },
       { "n": "micro_base", "p": "microscopio" },
       { "n": "micro_brazo", "p": "microscopio" },
-      { "n": "micro_caja_laminillas", "p": "microscopio", "t": [ 0.12, 0, 0.17 ] },
+      { "n": "micro_caja_laminillas", "p": "microscopio", "t": [ 0.12, -0.0035, 0.17 ] },
       { "n": "micro_funda", "p": "microscopio" },
       { "n": "micro_guia_platina", "p": "microscopio" },
       { "n": "micro_interruptor", "p": "microscopio", "t": [ 0.0672, 0.016, -0.045 ] },
       { "n": "micro_luz_led", "p": "microscopio", "t": [ 0, 0.034, 0 ] },
       { "n": "micro_ocular", "p": "microscopio", "t": [ 0, 0.295225, 0.072225 ] },
-      { "n": "micro_papel_seda", "p": "microscopio", "t": [ 0, 0, 0.22 ] },
+      { "n": "micro_papel_seda", "p": "microscopio", "t": [ 0, -0.0035, 0.22 ] },
       { "n": "micro_perilla_luz", "p": "microscopio", "t": [ 0.0645, 0.016, 0.045 ] },
       { "n": "micro_pinon", "p": "microscopio", "t": [ 0, 0.075, -0.076 ] },
       { "n": "micro_platina", "p": "microscopio", "t": [ 0, 0.12, 0 ] },
@@ -71,5 +79,18 @@
       { "n": "micro_tornillo_micro", "p": "microscopio", "t": [ 0, 0.075, -0.076 ] },
       { "n": "micro_tubo", "p": "microscopio", "t": [ 0, 0.233, 0.01 ] }
     ]
+  },
+  "luz": {
+    "nota": "cono de luz de deluxe: del foco de la base al condensador (y: metros sobre el pivote del nodo; radio en metros)",
+    "de": {
+      "nodo": "micro_luz_led",
+      "y": 0.0046,
+      "radio": 0.0144
+    },
+    "a": {
+      "nodo": "micro_condensador",
+      "y": -0.029,
+      "radio": 0.0096
+    }
   }
 }
