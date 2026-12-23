@@ -50,5 +50,12 @@ Sigue `docs/maitl-controles-hoja.md`: 11 renglones, 5 minutos. Lo que vas a nota
   `revisar:duenos` en verde. En Chrome: mono con intención, `probar-maitl`, `probar-maitl-gestos` y `probar-tlahcuilo`
   (0 avisos) TODO BIEN; mono al azar del microscopio con tarjeta de video, 3 067 eventos, TODO BIEN; suite del
   microscopio en ligera, 118 + 90 + 106 + 7 = 321 ok y 0 fallas.
+- **Después de traer main otra vez (23 dic, `480c941a`: fichas, torreta del estereoscopio y sub-simuladores)**: solo
+  chocó `docs/carriles/C.md` y conserva las dos partes; armados rehechos. Lo que main trajo no toca el microscopio ni
+  los archivos de Maitl, así que se corrió solo lo afectado: en node, `probar-maitl-controles`, `probar-maitl-nucleo`,
+  `lint`, `tipos` y `revisar:duenos` en verde; en Chrome, `probar-maitl`, `probar-maitl-gestos` y
+  `probar-maitl-intencion` TODO BIEN, y los grupos de revólver y controles alternativos de la suite en ligera, 19 ok y
+  0 fallas. `revisar-condiciones` da 4 fallas (clasifica, mechero, peso-y-masa…) que salen idénticas en main: no son
+  de esta rama.
 - **No se corrió**: la suite en alta y deluxe, ni el mono de las demás piezas (no cambian en esta rama). Nadie lo ha
   sentido en un cel: falta la hoja de tacto de Gato.
