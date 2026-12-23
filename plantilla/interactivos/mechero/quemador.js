@@ -28,7 +28,7 @@ const S = crearSonido({ pieza: "mechero" });
 // (en valores.js, para que separación los lea sin bajar todo el quemador)
 import { CALOR, TIBIO, LLAVE_0, INICIAL } from "./valores.js";
 export { CALOR, TIBIO, LLAVE_0, INICIAL };
-const AIRE_AZUL = 0.25;             // con menos aire que esto la flama es amarilla (luminosa)
+const AIRE_AZUL = calibracion.termico.flama.lambda_1;   // con menos aire que esto la flama es amarilla (luminosa): el corte de Ollin
 const VIDA_CERILLO = 18;            // s que arde un cerillo de madera (verificar con los de la escuela)
 // la tela de alambre sobre la flama (°C y s: verificar): con la azul entera el centro llega al rojo cereza; con la amarilla, no
 const TELA_MAX = 800, TELA_SUBE = 9, TELA_BAJA = 6, TELA_RADIO = 0.034;
@@ -52,20 +52,21 @@ export { texturaSuave };
 // y se pone al rojo en el centro según su temperatura (telaC).
 export function crearQuemador({ partes, escena, camara, lienzo, contenedor, aviso = () => {}, cambio = () => {}, activo = () => true, rodear = null, obstaculo = () => null }) {
   const Q = { ...INICIAL };
-  // 19 dic · los continuos siguen a Ollin (recetas de docs/sonido.md §0): paso() le pasa la llave, el collarín y si arde,
-  // y el sonido lee el quemador de Ollin. Solo para el sonido: la flama que se ve sigue saliendo de tipo() de aquí.
+  // paso() le pasa a Ollin la llave, el collarín y si arde. De ahí salen el tipo de flama, cuándo se apaga la que sopla
+  // (23 dic) y los sonidos continuos (19 dic, recetas de docs/sonido.md §0). El olor a gas y la llamarada siguen aquí.
   // El gas que sale y el gas suelto son un mismo sonido (gas · sisear; dos continuos con el mismo archivo se pisan): suena
   // el mayor. La flama y su rugido, la potencia útil. Si paso() deja de correr, callan.
   const OL = crearMundo({ modulos: [termico], calibracion, semilla: 1 });
   OL.flama("mechero", { gas: "lp", llave_grados: 0, collarin_grados: 0, encendida: false });
-  let tOllin = 0;
+  let tOllin = 0, soplo = false, pasado = "";
+  OL.cuando("se_apaga", "mechero", (ev) => { if (ev.dato === 4) soplo = true; });   // 4: soplaba
   const vivo = () => performance.now() - tOllin < 300, VER = { ver: (id) => (vivo() ? OL.ver(id) : null) };
   const gasSale = deOllin(VER, "mechero", "gas_sale"), gasSuelto = deOllin(VER, "mechero", "gas_suelto_g");
   S.seguir("gas.sale", () => Math.max(gasSale(), Math.min(1, gasSuelto() / 0.09)));
   S.seguir("flama.arde", deOllin(VER, "mechero", "potencia_W"), { curva: [0, 0, 250, 1] });
   const marcas = {};                                    // bandera → segundos que le quedan
   const P = partes;
-  let vidaCerillo = 0, tFlama = 0, tFrio = 1e9, tSopla = 0, tEncendido = -1, anim = null, caida = null, animLlave = null, animAire = null, avisoGas = false;
+  let vidaCerillo = 0, tFlama = 0, tFrio = 1e9, tEncendido = -1, anim = null, caida = null, animLlave = null, animAire = null, avisoGas = false;
   const flamaAzul = [P.mechero_flama_azul, P.mechero_flama_cono], flamaAmarilla = P.mechero_flama_amarilla;
   const yAzul = P.mechero_flama_azul.position.y, yCono = P.mechero_flama_cono.position.y, yAmarilla = flamaAmarilla.position.y;
 
@@ -106,19 +107,18 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   // 18:25 (Gato: «con poco gas, flama chiquita; la palanca se ve cruzada solo en 0»): la palanca de cuarto de vuelta no deja
   // pasar gas en sus primeros LLAVE_0 grados (ahí todavía se ve cruzada) y al soltarla ahí cae a 0; con poco gas, flama chica
   const gas = () => Math.max(0, Q.llave - LLAVE_0) / (90 - LLAVE_0), aire = () => Q.collarin / 90;
+  // el tipo de flama según Ollin (su «amarilla» aquí se llama luminosa); si algo cambió, se lo dice y da un paso para leerlo ya
   function tipo() {
-    if (!Q.encendido) return "apagada";
-    const a = aire(), g = gas();
-    if (a < AIRE_AZUL) return "luminosa";
-    if (a <= 0.85) return "azul";
-    return g < 0.4 ? "calada" : "sopla";
+    const ahora = `${Q.llave}|${Q.collarin}|${Q.encendido}`;
+    if (ahora !== pasado) { pasado = ahora; OL.flama("mechero", { llave_grados: gas() * 90, collarin_grados: Q.collarin, encendida: Q.encendido }); OL.darPasos(1); }
+    const t = OL.ver("mechero").tipo_de_flama; return t === "amarilla" ? "luminosa" : t;
   }
   function marcar(n) { Q[n] = true; marcas[n] = MARCA; cambio(); }
   const alturaFlama = () => 0.12 + 0.88 * gas();
   const calor = () => (Q.tipo_de_flama === "azul" ? 1 : Q.tipo_de_flama === "luminosa" ? 0.35 : Q.tipo_de_flama === "sopla" ? 0.5 : Q.tipo_de_flama === "calada" ? 0.1 : 0);
   // qué tan azul se ve (0 amarilla … 1 azul): cambia parejo con el aire, pero se decide con el mismo límite que tipo() (22 dic:
   // con el collarín a 25° se leía «flama azul» y todavía se veía una punta naranja)
-  const mezclaDe = (a) => (a < AIRE_AZUL ? 0.45 * THREE.MathUtils.smoothstep(a, 0.05, AIRE_AZUL) : 0.88 + 0.12 * THREE.MathUtils.smoothstep(a, AIRE_AZUL, 0.6));
+  const mezclaDe = (a) => (Q.tipo_de_flama === "luminosa" ? 0.45 * THREE.MathUtils.smoothstep(a, 0.05, AIRE_AZUL) : 0.88 + 0.12 * THREE.MathUtils.smoothstep(a, AIRE_AZUL, 0.6));
   const altoLibre = (m) => THREE.MathUtils.lerp(0.150, 0.062, m) * alturaFlama();   // m: la flama sin nada encima
 
   // ---- el cerillo: en la caja, encendido en la mano, en la boca
@@ -281,7 +281,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (gs === 0) avisoGas = false;
     // prende: gas saliendo y el cerillo en la boca
     if (gs > 0 && !Q.encendido && Q.cerillo === "encendido_en_la_boca") {
-      Q.encendido = true; tEncendido = 0; tSopla = 0;
+      Q.encendido = true; tEncendido = 0;
       if (Q.gas_suelto_s > 3) {
         llamaradaT = 0; llamaradaTam = 0.05 + Math.min(0.12, Q.gas_suelto_s * 0.012);
         marcar("llamarada"); vibrar(60);
@@ -302,13 +302,13 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     }
     // tipo de flama y lo que pasa con cada una
     const antes = Q.tipo_de_flama;
+    soplo = false; tipo(); OL.cuadro(dt * 1000); tOllin = performance.now();
     Q.tipo_de_flama = tipo();
     if (Q.tipo_de_flama === "calada" && antes !== "calada") { marcar("flama_calada"); S.suena("flama.cala", { fuerza: 0.5 }); aviso("La flama se metió al tubo (se «caló»): arde abajo, junto a la boquilla, y el tubo se pone al rojo. Cierra el gas y vuelve a encender con menos aire."); }
-    if (Q.tipo_de_flama === "sopla") {
-      tSopla += dt;
-      // avisoGas: este aviso ya dice que el gas sigue saliendo; «Se oye el gas salir» lo tapaba 2 s después y parecía que se apagó sola
-      if (tSopla > 2.5) { Q.encendido = false; Q.tipo_de_flama = "apagada"; marcar("flama_sopla"); tFrio = 0; avisoGas = true; aviso("Demasiado aire: la flama se despegó de la boca y se apagó, pero el gas sigue saliendo. Cierra la llave."); }
-    } else tSopla = 0;
+    // avisoGas: este aviso ya dice que el gas sigue saliendo; «Se oye el gas salir» lo tapaba 2 s después y parecía que se apagó sola
+    if (soplo && Q.encendido && Q.tipo_de_flama === "apagada") {
+      Q.encendido = false; marcar("flama_sopla"); tFrio = 0; avisoGas = true; aviso("Demasiado aire: la flama se despegó de la boca y se apagó, pero el gas sigue saliendo. Cierra la llave.");
+    }
     if (antes !== Q.tipo_de_flama) mueve = true;
     // el tubo se calienta: desde 20 s de flama (3 s si está calada) y hasta 120 s después de apagar
     if (Q.encendido) { tFlama += dt * (Q.tipo_de_flama === "calada" ? 7 : 1); tFrio = 0; } else { tFrio += dt; if (tFrio > 120) tFlama = 0; }
@@ -320,9 +320,6 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
       telaC += (meta - telaC) * (1 - Math.exp(-dt / (meta > telaC ? TELA_SUBE : TELA_BAJA)));
       if (telaC > 500) mueve = true; }
     if (Q.encendido || Q.gas_suelto_s > 0 || llamaradaT >= 0 || anim || caida) mueve = true;
-    // sonidos: Ollin lleva el gas y la potencia de la flama (la llave ya sin los LLAVE_0 grados muertos)
-    OL.flama("mechero", { llave_grados: gs * 90, collarin_grados: Q.collarin, encendida: Q.encendido });
-    OL.cuadro(dt * 1000); tOllin = performance.now();
     return mueve;
   }
 
@@ -396,7 +393,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     anim = null; animLlave = null; animAire = null; g = null; llamaradaT = -1; bola.visible = false;
     for (const n of Object.keys(marcas)) delete marcas[n];
     Object.assign(Q, INICIAL, Object.fromEntries(Object.entries(arr).filter(([k]) => k in INICIAL)));
-    telaC = 20; tFlama = Q.tubo_caliente ? 25 : 0; tFrio = 1e9; tSopla = 0; tEncendido = -1; avisoGas = false;
+    telaC = 20; tFlama = Q.tubo_caliente ? 25 : 0; tFrio = 1e9; tEncendido = -1; avisoGas = false;
     if (Q.encendido && Q.llave === 0) Q.llave = 90;
     guardarCerillo();
     Q.tipo_de_flama = tipo();
@@ -411,7 +408,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (Q.cerillo === "guardado") { encenderCerillo(); anim = null; }
     acercarCerillo(); ponerLlave(90, false); ponerAire(60, false);
     // prende en el acto (sin esperar al siguiente cuadro): el cerillo ya está en la boca y el gas sale
-    Q.encendido = true; tEncendido = 0; tSopla = 0; Q.tipo_de_flama = tipo(); S.suena("flama.enciende", { fuerza: 0.4 }); cambio();
+    Q.encendido = true; tEncendido = 0; Q.tipo_de_flama = tipo(); S.suena("flama.enciende", { fuerza: 0.4 }); cambio();
   }
 
   return {

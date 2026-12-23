@@ -285,7 +285,8 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Orilla del agua: un solo archivo, `separacion/orilla.js`, para separación y pH. Si cambia el kit, avisa y dibuja el agua sin orilla.
 - Controles en Maitl (`piezas/quimica-completa`): llave, collarín y altura del alambre, con una sola copia para mechero y separación
   (`mechero/mandos.js`). Rendimiento sin medir.
-- Falta: pasos 4 en adelante de `docs/plan-mechero-motores.md` y repetir la receta en balanza y estereoscopio.
+- El tipo de flama y el apagado de la que sopla los decide Ollin (`quemador.js`); el gas suelto espera a Gato.
+- Falta: lo que queda del paso 4 en adelante de `docs/plan-mechero-motores.md` y repetir la receta en balanza y estereoscopio.
 - pH: su copia de `sustancias.json` es igual a la fuente y el nivel de los frascos lleva la misma orilla (4 px detrás del vidrio ámbar).
 - Guíame del tubo: al soltarlo recién sacado se regresaba solo a la gradilla y el paso «Inclínalo» no avanzaba. Ya se queda en la pinza.
 - Suites completas del 23 dic: mechero (todos los grupos; Guíame a 360, 390, 412 y PC), termómetro 98 y pH 159, sin fallas. Separación

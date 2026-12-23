@@ -1,6 +1,7 @@
 # Plan · pasar el mechero a los motores · C · 22 dic 2026
 
-**Pasos 1 y 2 hechos** en `piezas/mechero-niveles` (22 dic) y **paso 3** en `piezas/quimica-completa` (23 dic); del 4 en adelante es plan.
+**Pasos 1 y 2 hechos** en `piezas/mechero-niveles` (22 dic) y **paso 3** en `piezas/quimica-completa` (23 dic). Del 4 está
+hecha la mitad; el resto es plan.
 Es la primera receta; las demás piezas de C la copian. No hace falta esperar a
 `motores/ollin-3`: el módulo térmico que se usa aquí (1.4.0) ya está en `main`.
 
@@ -76,6 +77,23 @@ Lo que se agregó al hacerla más rápida (23 dic; causa y medidas en `docs/fide
 Cambia al tacto: una sola vibración al llegar a un tope (la llave vibraba dos veces), el control cede 2° y regresa, y ya no hay un
 pulso cada 15° de giro, porque una llave y un collarín reales no tienen muescas. Termómetro sigue con su arrastre de siempre.
 
+## Paso 4: qué ya sale de Ollin y qué falta decidir
+
+**Hecho.** El tipo de flama y el apagado de la que sopla. Se quitaron la regla propia y el reloj de 2.5 s. Los cortes de Ollin son los
+mismos: en 966 combinaciones de llave y collarín las dos reglas dieron el mismo tipo, y la que sopla se apaga a los 2.5 s en las dos.
+Cambia un detalle: entre amarilla y azul, Ollin espera medio grado más de collarín para regresar, y así el color no parpadea en el límite.
+
+**Falta: el gas suelto.** Aquí los tiempos sí cambian. Medido en node el 23 dic; los números de Ollin son de prueba.
+
+| Llave abierta y sin flama | Hoy | Con Ollin |
+|---|---|---|
+| Llamarada, llave al tope | desde 3 s | desde 1.7 s |
+| Llamarada, llave a 60° | desde 3 s | desde 3.0 s |
+| Llamarada, llave a 40° | desde 3 s | desde 7.9 s |
+| Llamarada, llave a 20° | desde 3 s | nunca: no se junta bastante |
+| Al cerrar la llave (tope) | depende de cuánto salió | deja de prenderse a los 4.4 s |
+| «Huele a gas» | a los 10 s | no lo dice: hay que elegir desde cuánto gas |
+
 **Decidido el 22 dic:** el aire que tiembla va en ligera y alta; en deluxe queda apagado, pendiente de A.
 
 ## Qué código propio se borra
@@ -106,5 +124,6 @@ hollín y el brinco del agua (Ollin no los simula todavía), los textos y las pr
 ## Qué necesito que decidan
 
 1. **A:** cómo entra el aire que tiembla en el dibujo de Tlahcuilo.
-2. **Gato:** si el agua del tubo espera su tiempo real o se adelanta, y si está bien que hierva a 92.4 °C (CDMX).
-3. **D:** si acepta los datos de porcelana y acero inoxidable cuando C los traiga con fuente.
+2. **Gato:** si el gas suelto se junta según cuánto se abrió la llave (tabla del paso 4) o sigue contando segundos.
+3. **Gato:** si el agua del tubo espera su tiempo real o se adelanta, y si está bien que hierva a 92.4 °C (CDMX).
+4. **D:** si acepta los datos de porcelana y acero inoxidable cuando C los traiga con fuente.
