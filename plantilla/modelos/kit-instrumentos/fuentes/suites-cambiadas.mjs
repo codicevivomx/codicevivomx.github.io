@@ -112,7 +112,7 @@ function correrSuite(suite, tanda) {
       if (process.env.GITHUB_ACTIONS && (largas.length || sale !== 0)) console.log(`::notice title=detalle · ${basename(suite)}${tanda ? ` · tanda ${tanda}` : ""}::${[...largas.map((x) => "MAL " + x), ...pulso].join("\n").slice(0, 30000).replace(/%/g, "%25").replace(/\r/g, "").replace(/\n/g, "%0A")}`);
       listo({ suite, tanda, bien, min: +((Date.now() - t0) / 60000).toFixed(1), sale: sale ?? String(senal),
         // una medida de rendimiento no vale en la máquina de GitHub (sin tarjeta de video): se anota, a la vista, y no pone en rojo
-        fallas: fallas.map((nombre) => { const c = conocida(suite, nombre); return c ? { nombre, conocida: `${c.dueno}, límite ${c.limite}` } : process.env.GITHUB_ACTIONS && RENDIMIENTO.test(nombre) ? { nombre, conocida: "medida de rendimiento: solo vale en la PC" } : { nombre }; }) });
+        fallas: fallas.map((nombre) => { const c = conocida(suite, nombre); return c ? { nombre, conocida: `${c.tipo || "conocida"}${c.frecuencia ? `, ${c.frecuencia}` : ""}, dueño ${c.dueno}, límite ${c.limite}` } : process.env.GITHUB_ACTIONS && RENDIMIENTO.test(nombre) ? { nombre, conocida: "medida de rendimiento: solo vale en la PC" } : { nombre }; }) });
     });
   });
 }

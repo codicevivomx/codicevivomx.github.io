@@ -124,7 +124,12 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
     - **Se queda en la PC** (GitHub no lo revisa): todo lo que mide rendimiento (cuadros por segundo, tiempos de carga,
       CPU frenada), lo que pide tarjeta de video (`gpu: true`), las hojas de render, Blender y las capturas que se
       revisan a ojo. Las rondas largas y las medidas, solo en modo noche.
-    - **Fallas conocidas:** `plantilla/modelos/kit-instrumentos/fuentes/fallas-conocidas.json`. Solo entra ahí una falla
-      del producto que es de otro carril, con dueño y fecha límite; mientras no venza sale en amarillo. Cualquier otra
-      falla, o una vencida, pone todo en rojo. No se agrega una falla a la lista para tapar la propia.
+    - **Fallas conocidas:** `plantilla/modelos/kit-instrumentos/fuentes/fallas-conocidas.json`. Cada una lleva suite, un
+      trozo del nombre de la falla, **tipo** («fija»: sale siempre; «intermitente»: sale a ratos), **frecuencia** (en
+      cuántas corridas completas de GitHub salió, p. ej. «2 de 4»), **dueño** (el carril que la arregla) y **fecha
+      límite**. Una conocida sale en amarillo; una nueva, o una vencida, pone todo en rojo. La primera línea del resumen
+      dice si hay fallas NUEVAS respecto de main. Sin reintentos: una intermitente se anota, no se repite hasta que pase.
+    - Una intermitente que no estaba en la lista se anota con su evidencia (número de corrida y el detalle de
+      `npm run github -- --detalle <trabajo>`). No se agrega una falla a la lista para tapar un cambio propio, y al
+      arreglar una se borra de ahí.
     - **Una suite nueva** se registra en `suites-cambiadas.mjs`; si pasa de 30 min, se parte en tandas (`TANDAS`).

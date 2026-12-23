@@ -1,4 +1,487 @@
 {
-  "_": "Fallas conocidas de las suites (docs/lecciones.md, «Pruebas en GitHub»). Una falla que NO esté aquí, o cuya fecha límite ya pasó, pone la revisión en rojo. «falla» es un trozo del nombre de la falla tal como lo imprime la suite; «suite» es el nombre del archivo. Cada una lleva dueño (carril) y fecha límite; al arreglarla se borra de aquí.",
-  "fallas": []
+ "_": "Fallas conocidas de las suites (docs/lecciones.md, regla 16). Una falla que NO esté aquí, o cuya fecha límite ya pasó, pone la revisión en rojo; una que sí está sale en amarillo. «suite» es el archivo; «falla», un trozo del nombre de la falla tal como lo imprime la suite; «tipo», fija (sale siempre) o intermitente (sale a ratos); «frecuencia», en cuántas corridas completas de GitHub salió (#225, #227, #231 y #234, 22 dic 2026, código de main); «dueno», el carril que la arregla. Al arreglarla se borra de aquí. No se agrega una falla para tapar un cambio propio.",
+ "fallas": [
+  {
+   "suite": "captura-balanza.mjs",
+   "falla": "a 46 °C el aire ya no tiembla ni se ve al rojo, pero pesarlo todavía mueve el fiel",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-balanza.mjs",
+   "falla": "perilla de cero: al seguir girando en el tope avisa que ya no da más (y no pasa de 1.5 g)",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-balanza.mjs",
+   "falla": "la suite terminó con",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10",
+   "nota": "La suite se cayó sin imprimir cuál prueba falló (#227)."
+  },
+  {
+   "suite": "captura-balanza.mjs",
+   "falla": "práctica «Pesar algo que estuvo al fuego» completa con Guíame (8 de 8), sin pesarlo caliente",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-balanza.mjs",
+   "falla": "error «tocar_caliente»: a 600 °C no se deja tomar, la mano se pone roja y se cuenta",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-demo.mjs",
+   "falla": "la suite terminó con",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10",
+   "nota": "Tanda del microscopio que terminó con 1 sin imprimir cuál prueba falló (#234)."
+  },
+  {
+   "suite": "captura-dinamometro.mjs",
+   "falla": "leer con el disco moviéndose: no se acepta y se cuenta",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-dinamometro.mjs",
+   "falla": "cada error contó una vez",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "Guíame: paso «",
+   "tipo": "intermitente",
+   "frecuencia": "3 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "Guíame completa con el archivo de datos",
+   "tipo": "intermitente",
+   "frecuencia": "3 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "pasos contados en la evidencia, sin errores",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "Guíame: en cada paso suena lo suyo (ningún sonido de otro objeto ni de otra pieza)",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "tubo: sin errores contados en la evidencia",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "tubo: debía llegar a",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "tubo: Guíame completa con toques reales",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "tubo: en cada paso se ve la pieza y la flecha está encima",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "tubo: la mano demuestra cada gesto nuevo con el dedo libre",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "Guíame: en cada paso se ve lo que hay que tocar y la flecha está encima",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "Guíame: la cámara se queda quieta 5 s sin tocar nada en cada paso",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "en todo el Guíame la vista 3D no queda vacía y no sale ningún aviso de error",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "paso 9: la mano demuestra el gesto una vez",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "dentro del cono azul: casi no se calienta y se cuenta",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "realismo «manguera»: la grieta sale cuando el dedo pasa sobre ella (antes de terminar)",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-ph.mjs",
+   "falla": "Guíame completa con toques reales",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-prensa.mjs",
+   "falla": "la tarjeta de Guíame no pasa de la mitad del lienzo en ningún paso",
+   "tipo": "fija",
+   "frecuencia": "4 de 4",
+   "dueno": "D",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-prensa.mjs",
+   "falla": "arrastrar la manguera de lado la dobla: el agua no pasa; se cuenta",
+   "tipo": "intermitente",
+   "frecuencia": "3 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-prensa.mjs",
+   "falla": "y otra vez de lado la endereza",
+   "tipo": "intermitente",
+   "frecuencia": "3 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-prensa.mjs",
+   "falla": "empujar de golpe: la pesa brinca y cae; se cuenta",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-prensa.mjs",
+   "falla": "cada error contó una vez",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-prensa.mjs",
+   "falla": "Conocer: tocar la pesa abre su ficha (no la mueve)",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-probeta.mjs",
+   "falla": "el campo para escribir sale en la escala de cerca",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-probeta.mjs",
+   "falla": "reto «justo_37»: vaso, gotero, ojos a nivel y escribir: logrado",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-probeta.mjs",
+   "falla": "al lograrlo, «Siguiente reto» lleva a «piedra»",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-probeta.mjs",
+   "falla": "reto «piedra»: arranca vacía, con la piedra en la mesa y pregunta el volumen",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-probeta.mjs",
+   "falla": "reto «piedra»: inclinada, resbala, de pie y escribe 9 mL: logrado",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-probeta.mjs",
+   "falla": "resumen con los errores de esta página y las lecturas escritas",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-separacion.mjs",
+   "falla": "la cámara se queda quieta sin tocar nada en cada paso",
+   "tipo": "fija",
+   "frecuencia": "4 de 4",
+   "dueno": "D",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-separacion.mjs",
+   "falla": "Guíame: paso «",
+   "tipo": "intermitente",
+   "frecuencia": "3 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-separacion.mjs",
+   "falla": "pasos contados en la evidencia, sin errores",
+   "tipo": "intermitente",
+   "frecuencia": "3 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-separacion.mjs",
+   "falla": "recupera entre 90 y 100 % de la sal",
+   "tipo": "intermitente",
+   "frecuencia": "3 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-separacion.mjs",
+   "falla": "Guíame completo con el archivo de datos",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-separacion.mjs",
+   "falla": "en cada paso de tocar, la pieza se ve y la flecha cae en ella",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-separacion.mjs",
+   "falla": "en los pasos de esperar no hay flecha",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-separacion.mjs",
+   "falla": "en todo el Guíame la vista 3D no queda vacía y no sale ningún aviso de error",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-termometro.mjs",
+   "falla": "reto «leer_tres»: tres lecturas a nivel (17, 46 y 83 °C), logrado",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-termometro.mjs",
+   "falla": "al lograrlo, el siguiente reto es",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-termometro.mjs",
+   "falla": "reto «hervir»: anota, lo lleva a hervir y escribe 92.x °C: logrado",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-termometro.mjs",
+   "falla": "reto «columna»: arranca con la columna cortada (marca 4 °C de más)",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-termometro.mjs",
+   "falla": "reto «columna»: medir con él lo pierde y dice qué faltó",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-termometro.mjs",
+   "falla": "reto «columna»: avisar sin medir lo logra",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-termometro.mjs",
+   "falla": "resumen con los errores de esta página y las lecturas escritas",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "C",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "probar-agarre.mjs",
+   "falla": "raspar empezando a 15 px de la caja prende el cerillo",
+   "tipo": "fija",
+   "frecuencia": "4 de 4",
+   "dueno": "D",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "probar-agarre.mjs",
+   "falla": "el cerillo llega a la boca",
+   "tipo": "fija",
+   "frecuencia": "4 de 4",
+   "dueno": "D",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "probar-agarre.mjs",
+   "falla": "la cámara no se mueve mientras se baja el alambre",
+   "tipo": "fija",
+   "frecuencia": "4 de 4",
+   "dueno": "D",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "probar-agarre.mjs",
+   "falla": "arrastrar desde 15 px baja el alambre",
+   "tipo": "fija",
+   "frecuencia": "4 de 4",
+   "dueno": "D",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "probar-agarre.mjs",
+   "falla": "doble toque selecciona el alambre",
+   "tipo": "fija",
+   "frecuencia": "4 de 4",
+   "dueno": "D",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "probar-agarre.mjs",
+   "falla": "seleccionado, un arrastre que empieza lejos sube el alambre sin mover la cámara",
+   "tipo": "fija",
+   "frecuencia": "4 de 4",
+   "dueno": "D",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "probar-camara.mjs",
+   "falla": "doble toque vuelve a la vista completa",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "A",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "probar-navegacion.mjs",
+   "falla": "el pellizco acerca hacia la balanza, entre los dedos",
+   "tipo": "fija",
+   "frecuencia": "4 de 4",
+   "dueno": "D",
+   "limite": "2027-01-10"
+  },
+  {
+   "suite": "probar-ollin-pagina.mjs",
+   "falla": "… y el mundo cambió con el lugar",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 4",
+   "dueno": "A",
+   "limite": "2027-01-10"
+  }
+ ]
 }

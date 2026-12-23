@@ -21,12 +21,13 @@ for (const t of trabajos.sort((a, b) => a.trabajo.localeCompare(b.trabajo))) for
 for (const n of faltan) { filas.push(`| ❌ | ${n} | — | — | — | el trabajo no dejó resultado (se cayó, se canceló o pasó de su tiempo) |`); avisos.push(`::error title=${n}::el trabajo no dejó resultado (se cayó, se canceló o pasó de su tiempo)`); }
 const rojo = nuevas > 0 || faltan.length > 0;
 const total = `${filas.length} suites · ${bien} bien · ${nuevas} mal · ${conocidas} conocidas o de rendimiento · la más larga, ${largo} min`;
-const texto = [`## Suites: ${rojo ? "❌ hay fallas" : conocidas ? "⚠️ solo fallas conocidas o medidas de rendimiento" : "✅ todo bien"}`, "", total, "",
+// la primera línea: ¿hay fallas NUEVAS respecto de main? (main = lo anotado en fallas-conocidas.json)
+const texto = [`## ${rojo ? `❌ ${nuevas + faltan.length} ${nuevas + faltan.length === 1 ? "falla NUEVA" : "fallas NUEVAS"} respecto de main` : conocidas ? `⚠️ Sin fallas nuevas respecto de main (${conocidas} ya conocidas)` : "✅ Todo bien: ninguna falla"}`, "", total, "",
   "| | suite | bien | mal | min | fallas |", "|---|---|---|---|---|---|", ...filas, "",
   "**Lo que GitHub no revisa y se queda en la PC:** la máquina de GitHub no tiene tarjeta de video (dibuja con SwiftShader) y es más lenta que un celular, así que aquí **no vale ninguna medida de rendimiento** (cuadros por segundo, tiempos de carga, CPU ×6) y tampoco corren las hojas de render, Blender, las capturas para revisar a ojo ni nada que pida `gpu: true`. Eso se corre en la PC, por turno, y solo lo que tocaste.",
   "", "Consultar desde la PC, sin claves: `npm run github`"].join("\n");
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, texto + "\n");
 console.log(texto);
-console.log(`::notice title=resumen::${total}`);
+console.log(`::notice title=resumen::${rojo ? `${nuevas + faltan.length} fallas NUEVAS respecto de main` : conocidas ? "sin fallas nuevas respecto de main" : "todo bien"} · ${total}`);
 for (const a of avisos) console.log(a);
 process.exit(rojo ? 1 : 0);
