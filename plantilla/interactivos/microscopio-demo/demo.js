@@ -35,7 +35,7 @@ const modeloPrevio = fetch(manifiesto.niveles.ligera.archivo).then((r) => (r.ok 
 modeloPrevio.catch(() => {});
 import { alternarSonido, sonidoActivo, luzLED, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
-import { reflejarEnPagina } from "../kit/ajustes.js";
+import { reflejarEnPagina, leer as leerAjuste } from "../kit/ajustes.js";
 import { leerTacto } from "../kit/tacto.js";
 import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
 import datosTacto from "./tacto.json" with { type: "json" };
@@ -384,12 +384,15 @@ const GUARDADOS = ["micro_funda", "micro_caja_laminillas", "micro_papel_seda"];
 const guardado = (o) => GUARDADOS.some((n) => bajo(o, n));
 function crearPintor() {
   TLA = crearTlahcuilo({
-    manifiesto, renderer, escena, camara, calidad: CAL, previo: { ligera: modeloPrevio },
+    manifiesto, renderer, escena, camara, calidad: CAL, previo: { ligera: modeloPrevio }, sol: SOL, pedirCuadro: () => cambio(),
     leer: (datos) => new Promise((ok, mal) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
     ocupado: () => dedosAbajo > 0 || !!gesto || !!viaje,
     // el grosor de la tinta lo dice la parte; la laminilla va sin contorno
     // lo guardado de la mesa (funda, caja de laminillas, papel seda) no tiene ficha, pero sí contorno, como en Blender
-    grosor: (o) => { const n = parteDe(o); if (n === "micro_laminilla") return 0; if (n) return GROSOR[n] || 0.0008;
+    grosor: (o) => { const n = parteDe(o); if (n === "micro_laminilla") return 0;
+      // del vidrio solo llevan contorno el frasco con su gotero y la funda (las lentes y el filtro van engastados)
+      if (o.material.userData?.tipo === "vidrio" && n !== "micro_aceite" && !guardado(o)) return 0;
+      if (n) return GROSOR[n] || 0.0008;
       for (let q = o; q; q = q.parent) if (GUARDADOS.includes(q.name)) return 0.0008; return 0; },
     calca: (o) => parteDe(o) === "micro_laminilla",                 // deluxe: la laminilla y sus muestras tampoco reciben tinta de pantalla
     // el cuerpo de una malla es su parte más cercana (todo lo que se mueve o tiene ficha está en «partes»)
@@ -415,9 +418,15 @@ function crearPintor() {
   });
   prepararEsqueleto();
 }
+// los dedos se cuentan por su identificador: un «pointerup» que no llega (el sistema se lleva el gesto, se cambia de
+// app con el dedo abajo) dejaba la cuenta arriba para siempre y los cambios de nivel esperando
+const dedos = new Set();
 let dedosAbajo = 0;
-addEventListener("pointerdown", () => { dedosAbajo++; }, true);
-for (const e of ["pointerup", "pointercancel"]) addEventListener(e, () => { dedosAbajo = Math.max(0, dedosAbajo - 1); }, true);
+const contarDedos = () => { dedosAbajo = dedos.size; };
+addEventListener("pointerdown", (e) => { dedos.add(e.pointerId); contarDedos(); }, true);
+for (const e of ["pointerup", "pointercancel"]) addEventListener(e, (ev) => { dedos.delete(/** @type {PointerEvent} */ (ev).pointerId); contarDedos(); }, true);
+for (const e of ["blur", "pagehide"]) addEventListener(e, () => { dedos.clear(); contarDedos(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { dedos.clear(); contarDedos(); } });
 // el selector visible de la pieza (Gato no usa parámetros en la dirección): Auto · Ligera · Alta
 function marcarNivel() {
   for (const b of document.querySelectorAll("#nivel-sel button")) {
@@ -425,8 +434,14 @@ function marcarNivel() {
     el.setAttribute("aria-pressed", String(el.dataset.nivel === TLA.eleccion));
     el.classList.toggle("en-uso", el.dataset.nivel === TLA.nivel);
   }
-  const s = $("nivel-estado"); if (s) s.textContent = TLA.nivel ? (TLA.cambiando ? "Preparando…" : { ligera: "Ligera", alta: "Alta", deluxe: "Deluxe" }[TLA.nivel] || "") : "";
+  // el nombre del nivel en uso solo hace falta en Auto (en los demás ya lo dice el botón marcado); si un nivel pedido
+  // tarda más de 1 s en llegar, se avisa «Cargando deluxe…»
+  const s = $("nivel-estado"), NOMBRES = { ligera: "Ligera", alta: "Alta", deluxe: "Deluxe" }, espera = TLA.esperando;
+  if (!espera) { clearTimeout(avisoCarga); avisoCarga = 0; cargando = ""; }
+  else if (cargando !== espera && !avisoCarga) avisoCarga = setTimeout(() => { avisoCarga = 0; if (TLA.esperando) { cargando = TLA.esperando; marcarNivel(); } }, 1000);
+  if (s) s.textContent = espera && cargando === espera ? `Cargando ${NOMBRES[espera].toLowerCase()}…` : TLA.nivel && TLA.eleccion === "auto" ? NOMBRES[TLA.nivel] || "" : "";
 }
+let avisoCarga = 0, cargando = "";
 
 const EJE_Y = new THREE.Vector3(0, 1, 0), qTmp = new THREE.Quaternion();
 // mientras el revólver gira, la platina que se ve no pasa del tope más bajo de los dos objetivos entre los que va
@@ -1896,8 +1911,10 @@ function iniciar() {
   if (iniciado) return;
   iniciado = true;
   crearPintor();
-  // «?calidad=deluxe» (pruebas y capturas): la calidad no lo conoce; Tlahcuilo sí
-  TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" && manifiesto.niveles.deluxe ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+  // «?calidad=deluxe» (pruebas y capturas) o «deluxe» guardado en Ajustes por el selector (23 dic): la calidad no lo
+  // conoce; Tlahcuilo sí. El enlace manda sobre lo guardado.
+  const enlaceCal = new URLSearchParams(location.search).get("calidad");
+  TLA.eleccion = (enlaceCal || leerAjuste("calidad")) === "deluxe" && manifiesto.niveles.deluxe ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
   $("nivel-sel")?.addEventListener("click", (e) => {
     const b = /** @type {any} */ (e.target).closest?.("button[data-nivel]");
     if (b) { TLA.elegir(b.dataset.nivel).then(marcarNivel, marcarNivel); marcarNivel(); }

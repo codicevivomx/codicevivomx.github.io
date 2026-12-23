@@ -21,6 +21,7 @@ revisa(oidos.length === 1 && oidos[0].clave === "volumen" && oidos[0].antes === 
 revisa(A.poner("volumen", 0.8) === false && oidos.length === 1, "lo mismo otra vez no avisa");
 revisa(A.poner("volumen", 3) === false && A.leer("volumen") === 0.8 && avisos === 1, "fuera de rango se ignora con aviso");
 revisa(A.poner("calidad", "ultra") === false, "valor fuera de la lista se ignora");
+revisa(A.poner("calidad", "deluxe") === true && A.leer("calidad") === "deluxe" && A.poner("calidad", "auto") === true, "«deluxe» se acepta y se recuerda (23 dic)");
 revisa(A.poner("altitud", 2240) && A.leer("altitud") === 2240, "altitud en metros");
 revisa(A.poner("altitud", 9000) === false, "altitud fuera de −100…5000 se ignora");
 revisa(A.poner("sonidosVetados", ["sala-sonidos/candidatos/microscopio-pinza-d"]) && A.leer("sonidosVetados").length === 1, "vetar un sonido");

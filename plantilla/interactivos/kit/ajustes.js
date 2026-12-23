@@ -34,7 +34,7 @@ export const ESQUEMA = {
     valida: (v) => Array.isArray(v) && v.length <= 200 && v.every((x) => typeof x === "string" && /^[a-z0-9~][a-z0-9/_.~-]{0,119}$/i.test(x)),
     texto: "lista (hasta 200) de archivos de sonido, desde interactivos/ y sin .mp3",
   },
-  calidad: { grupo: "vista", avanzado: true, omision: "auto", valida: lista("auto", "ligera", "media", "alta"), texto: "auto | ligera | media | alta · «Forzar calidad» (solo en Avanzadas, regla del 9 dic)" },
+  calidad: { grupo: "vista", avanzado: true, omision: "auto", valida: lista("auto", "ligera", "media", "alta", "deluxe"), texto: "auto | ligera | media | alta | deluxe · «Forzar calidad» (solo en Avanzadas, regla del 9 dic). deluxe (23 dic): lo guarda el selector de las piezas con Tlahcuilo; en las demás vale como alta" },
   ciudad: { grupo: "lugar", omision: null, valida: (v) => v === null || (typeof v === "string" && /^[a-z0-9-]{1,60}$/.test(v)), texto: "null o el id de un lugar de la tabla de lugares del motor de física (solo se recuerda en el aparato)" },
   altitud: { grupo: "lugar", omision: null, valida: (v) => v === null || (typeof v === "number" && v >= -100 && v <= 5000), texto: "null (la de la ciudad) o metros de −100 a 5000 escritos a mano" },
   letraGrande: { grupo: "vista", omision: false, valida: booleano, texto: "true | false" },

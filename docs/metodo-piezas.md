@@ -83,6 +83,11 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
     a `kit/maitl-controles.js` (fricción por dato, muescas, topes con un aviso por llegada, forzado). Los números de
     sensación son de prueba hasta la hoja de tacto de Gato (`docs/maitl-controles-hoja.md`). Estado en
     `docs/maitl-tacto.md` §4 y `docs/pr-maitl-controles.md`.
+  - Hecho (23 dic, rama `motores/tlahcuilo-retoques`, empujada, sin PR): retoques de Tlahcuilo. Vernier Y,
+    graduación de la micrométrica y etiqueta de mejilla visibles en los tres niveles, con prueba; vidrio en dos pasadas;
+    sombra de la mesa (`kit/sombra.js`); cambio de calidad sin esperas y `probar-cambio-nivel.mjs`; tinta de deluxe
+    en la variante C (un solo valor en `kit/tinta.js`); Deluxe se recuerda en Ajustes; aceite del gotero ya no sale pálido. Estado en `docs/tlahcuilo.md` §13 y
+    `docs/pr-tlahcuilo-retoques.md`.
   - Pendiente: celular real e iOS/Safari; elegir A o B; versión de doble clic sin servidor (necesita un empaquetador
     como esbuild, no se pudo instalar); fotos reales que faltan (cebolla 4×, mejilla 4× y 10×, hoja 4×: de la escuela); bajar
     dc con atlas si se integra al taller.

@@ -22,7 +22,8 @@ import * as THREE from "three";
 import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
-import { crearTinta, conoDeLuz } from "./tinta.js";
+import { crearTinta, conoDeLuz, TINTAS, TINTA_DELUXE } from "./tinta.js";
+import { crearSombra, CAPA_SOMBRA } from "./sombra.js";
 
 // La tinta del contorno (decisión de Gato, 20 dic): el sepia del códice, no negra. CAMBIARLA ES ESTA LÍNEA.
 export const TINTA = "#3A2716";
@@ -70,7 +71,7 @@ export function armarEsqueleto(/** @type {Manifiesto} */ manifiesto) {
 /**
  * @param {{ manifiesto: Manifiesto, renderer: any, escena: any, camara: any, calidad: any, leer: (datos: ArrayBuffer) => Promise<any>,
  *   base?: string, previo?: Record<string, Promise<ArrayBuffer>>, ocupado?: () => boolean, grosor?: (malla: any, nodo: string) => number, calca?: (malla: any, nodo: string) => boolean,
- *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean,
+ *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean, sol?: any, pedirCuadro?: () => void,
  *   alArmar?: (V: any) => void, alVestir?: (V: any) => void, alCambiar?: (nivel: string, V: any, antes: string | null) => void,
  *   traer?: (url: string) => Promise<ArrayBuffer>, nav?: any, almacen?: any, ahora?: () => number }} op
  */
@@ -85,7 +86,7 @@ export function crearTlahcuilo(op) {
   const vestidos = {};
   /** @type {Record<string, Promise<any>>} */
   const enCamino = {};
-  let transicion = null, pendiente = null, soltado = false, pedido = /** @type {string | null} */ (null);
+  let transicion = null, pendiente = null, soltado = false, pedido = /** @type {string | null} */ (null), enEspera = false;
   const idx = (/** @type {string | null} */ n) => NIVELES_T.indexOf(n || "ligera");
   const hayDeluxe = !!manifiesto.niveles.deluxe;
   // lo que dice el equipo: la detección lo puso en alta, tiene memoria y no pidió ahorrar datos
@@ -100,10 +101,19 @@ export function crearTlahcuilo(op) {
     empezar, poner, elegir, cuadro, faltan, techo, soltar, contextoPerdido, contextoDevuelto, dibujar, luz,
     /** coloca el cono de luz de deluxe según el estado de la luz (lo hace solo T.dibujar; la hoja dibuja con sus cámaras) */
     cono() { if (vestidos.deluxe?.cono) ponerCono(vestidos.deluxe); },
+    /** vuelve a dibujar la sombra de la mesa con otro renderer (la hoja comparativa, antes de cada cuadro) */
+    sombra(/** @type {any} */ r = renderer, /** @type {any} */ esc = escena, /** @type {string} */ nivel = T.nivel) { if (sombraMesa) { sombraMesa.material.uniforms.uFuerza.value = fuerzaSombra(nivel); sombraMesa.actualizar(r, esc); } },
+    /** cuántas veces se ha redibujado la silueta de la sombra (para medir su costo) */
+    sombras: 0,
+    get sombraMesa() { return sombraMesa; },
     /** la pasada de tinta para otro renderer (la hoja comparativa dibuja con los suyos) */
-    pintorDe: (/** @type {any} */ r, /** @type {any} */ mas = {}) => crearTinta(r, { tinta, pulso: !movimientoReducido(), ...mas }),
+    pintorDe: (/** @type {any} */ r, /** @type {any} */ mas = {}) => crearTinta(r, { tinta, ...ajustesTinta, pulso: movimientoReducido() ? false : ajustesTinta.pulso ?? true, ...mas }),      // con la variante elegida (kit/tinta.js)
     tinta(hex) { if (hex) tinta.value.set(hex); return "#" + tinta.value.getHexString(); },
+    /** cómo dibuja la tinta de pantalla de deluxe (kit/tinta.js: grosor, arista, aristaLejos, pulso, pulsoLejos, sinMoleteado); sin datos, lo dice */
+    tintaAjustes(/** @type {any} */ v) { if (v) { for (const k of Object.keys(ajustesTinta)) delete ajustesTinta[k]; Object.assign(ajustesTinta, v); pintor?.soltar(); pintor = null; avisar(); } return { ...ajustesTinta }; },
     get cambiando() { return !!transicion || !!pendiente; },
+    /** el nivel que se pidió y todavía no entra (se está bajando o preparando), o null */
+    get esperando() { return enEspera && pedido && pedido !== T.nivel && !soltado ? pedido : null; },
     /** el nivel al que la pieza quiere llegar: lo que diga la calidad (media = alta a menos resolución), hasta el techo */
     meta() {
       if (T.eleccion === "deluxe" && hayDeluxe) return "deluxe";                    // elegido a mano
@@ -186,12 +196,40 @@ export function crearTlahcuilo(op) {
         // el casco de un velo se dibuja después de él (si no, su negro se trasluce por toda la pieza)
         if (velo && casco) { casco.material.transparent = true; casco.renderOrder = (o.renderOrder || 0) + 1; }
       }
+      if (tipo === "vidrio" && o.material.userData.brillo) vestirVidrio(V, o, op.grosor ? op.grosor(o, nodoDe(o)) : 0, !!op.calca?.(o, nodoDe(o)), nodos[nodoDe(o)]);
       // deluxe: la tinta sale de la profundidad. Lo que va sin tinta por diseño (grabados planos y lo que la pieza diga con
       // «calca», como la laminilla y sus muestras) se pinta como calca: no escribe profundidad (ver terminar)
       if (V.perfil.tintaPantalla && !o.material.transparent && (tipo === "plano" || !!op.calca?.(o, nodoDe(o)))) o.userData.cvCalca = true;
     }
     op.alVestir?.(V);
     return V;
+  }
+  // El vidrio de Tlahcuilo (kit/npr.js) son dos pasadas de la misma malla: la malla tiñe lo de atrás y una hija suma los
+  // brillos. El vidrio no escribe profundidad al pintarse (lo de adentro se ve), así que su contorno necesita una tercera
+  // hija que solo escribe profundidad, al final: con ella la tinta de pantalla (deluxe) le dibuja la silueta y el casco
+  // (ligera y alta) solo asoma por fuera. Lleva contorno el vidrio al que la pieza le da grosor (frasco, gotero, funda).
+  const centroV = new THREE.Vector3();
+  // por las dos caras: por la boca del frasco se ve su pared de atrás, y sin su profundidad ahí asomaba el casco
+  const matFondoVidrio = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, depthWrite: true, side: THREE.DoubleSide });
+  matFondoVidrio.userData.tipo = "vidrio";
+  function vestirVidrio(V, o, grosor, calca, nodo) {
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    // el reflejo de ventana se mide desde el origen de la parte (el del objeto en Blender): así las franjas cruzan igual
+    // el vidrio de la laminilla, su cubreobjetos y la muestra; sin parte, desde el centro de la malla
+    const alCentro = (_r, _e, _c, _g, mat) => {
+      if (!mat.uniforms?.uCentro) return;                               // la silueta de la sombra usa otro material
+      if (nodo) mat.uniforms.uCentro.value.setFromMatrixPosition(nodo.matrixWorld);
+      else mat.uniforms.uCentro.value.copy(o.geometry.boundingBox.getCenter(centroV).applyMatrix4(o.matrixWorld));
+      mat.uniformsNeedUpdate = true;
+    };
+    const hija = (mat, orden) => { const h = new THREE.Mesh(o.geometry, mat); h.raycast = () => {}; h.renderOrder = orden; h.userData.cvVidrio = true; h.frustumCulled = o.frustumCulled; o.add(h); return h; };
+    o.onBeforeRender = alCentro;
+    hija(o.material.userData.brillo, o.renderOrder || 0).onBeforeRender = alCentro;
+    if (grosor > 0 || (calca && V.perfil.tintaPantalla)) hija(matFondoVidrio, 10);
+    if (grosor > 0 && !V.perfil.tintaPantalla) {
+      const casco = contornoTinta(o, grosor, V.perfil);
+      if (casco) { casco.material.transparent = true; casco.renderOrder = 11; }
+    }
   }
   // Menos llamadas de dibujo: las mallas de cada cuerpo se funden en una (kit/npr.js). De un jalón al arrancar; cuerpo por
   // cuerpo, en cuadros sin dedo, cuando el nivel se prepara mientras el alumno ya trabaja (no detiene el dibujo).
@@ -232,9 +270,27 @@ export function crearTlahcuilo(op) {
     // pasada de tinta no las ve y no emborrona letras ni rodea cada célula de la muestra
     if (V.perfil.tintaPantalla) for (const p of V.perchas.values()) p.traverse((o) => {
       if (o.isMesh && (o.userData.cvCalca || (o.userData.cvJunta && o.material.isMeshBasicMaterial)) && !o.material.transparent) { o.material.transparent = true; o.material.depthWrite = false; o.material.needsUpdate = true; }
+      // lo escrito va encima de la calca que lo lleva (el rótulo de la laminilla quedaba a veces debajo de su papel)
+      if (o.isMesh && o.material.isMeshBasicMaterial && (o.userData.cvCalca || o.userData.cvJunta) && !o.material.depthWrite) o.renderOrder = Math.max(o.renderOrder, 1);
+      // y la calca pintada (el papel esmerilado) va después del vidrio que la lleva: si no, según el ángulo el vidrio
+      // se dibujaba encima y la teñía (cuadro 26, «Mejilla azul de metileno» sobre papel verdoso)
+      else if (o.isMesh && calcaSuelta(o) && !o.material.depthWrite) o.renderOrder = Math.max(o.renderOrder, 0.5);
     });
     V.led = null;
     for (const o of V.mallas) if (o.material.userData?.tipo === "led") V.led = o.material;
+    // la sombra sobre la mesa (kit/sombra.js): la proyecta lo que se ve del instrumento, no sus contornos ni sus luces
+    if (op.sol) {
+      for (const p of V.perchas.values()) p.traverse((o) => {
+        const tipo = o.material?.userData?.tipo;
+        if (o.isMesh && !o.userData.cvContorno && !o.userData.cvVidrio && tipo !== "luz" && tipo !== "flama" && tipo !== "led") o.layers.enable(CAPA_SOMBRA);
+      });
+      if (!sombraMesa && V.mallas.length) {
+        raiz.updateMatrixWorld(true);
+        const caja = new THREE.Box3(); for (const o of V.mallas) caja.expandByObject(o);
+        sombraMesa = crearSombra({ sol: op.sol, caja }); escena.add(sombraMesa.malla);
+      }
+      sombraPendiente = true;
+    }
     contornosChicos(raiz, calidad?.p?.contornoMin ?? 0);
     // el cono de luz (deluxe): del foco de la base al condensador, según el manifiesto; entra con lo que no lleva vela
     const L = manifiesto.luz;
@@ -253,6 +309,8 @@ export function crearTlahcuilo(op) {
   // ------------------------------------------------------------ dibujar (la pieza llama a esto en vez de renderer.render)
   /** @type {any} */
   let pintor = null;
+  /** @type {Record<string, any>} */
+  const ajustesTinta = { ...TINTAS[TINTA_DELUXE] };      // la variante elegida: una letra en kit/tinta.js
   const estadoLuz = { prendida: false, intensidad: 1, abertura: 1 };
   const pA = new THREE.Vector3(), pB = new THREE.Vector3();
   /** El estado real de la luz de la pieza (interruptor, perilla, diafragma): lo usa el cono de deluxe. */
@@ -285,10 +343,36 @@ export function crearTlahcuilo(op) {
       }
     } else { rachaDesde = t; ventana = []; }
   }
+  // ------------------------------------------------------------ la sombra sobre la mesa
+  // La silueta se vuelve a dibujar solo si algo del esqueleto se movió, se escondió o cambió el nivel; y no más seguido
+  // que cada PAUSA_SOMBRA (en ligera, 15 veces por segundo mientras el alumno mueve algo).
+  /** @type {ReturnType<typeof crearSombra> | null} */
+  let sombraMesa = null;
+  let sombraPendiente = false, huellaVista = "", tSombra = -1e9;
+  const PAUSA_SOMBRA = { ligera: 66, alta: 33, deluxe: 0 }, listaNodos = Object.values(nodos);
+  function huella() {
+    let h = 0, i = 0;
+    for (const n of listaNodos) {
+      const p = n.position, q = n.quaternion; i++;
+      h += (p.x * 1.3 + p.y * 2.1 + p.z * 3.7 + q.x * 5.3 + q.y * 7.1 + q.z * 11.3 + q.w * 13.7 + n.scale.x * 17.9 + (n.visible ? 0 : 0.37)) * (1 + i % 13);
+    }
+    return T.nivel + (transicion ? "+" : "") + h;
+  }
+  const fuerzaSombra = (/** @type {string} */ n) => (n === "deluxe" && vestidos.deluxe?.perfil.tintaPantalla ? 0.17 : 0.085);
+  function sombraAlDia(esc) {
+    if (!sombraMesa) return;
+    // deluxe mezcla en lineal y ligera/alta en sRGB: la misma sombra a la vista pide otra fuerza
+    sombraMesa.material.uniforms.uFuerza.value = fuerzaSombra(T.nivel);
+    const h = huella(), t = ahora();
+    if (h !== huellaVista) { huellaVista = h; sombraPendiente = true; }
+    if (sombraPendiente && t - tSombra >= (PAUSA_SOMBRA[T.nivel] ?? 0)) { sombraMesa.actualizar(renderer, esc); tSombra = t; sombraPendiente = false; T.sombras++; }
+    else sombraMesa.usar(renderer);
+  }
   function dibujar(esc = escena, cam = camara) {
+    sombraAlDia(esc);
     const D = vestidos.deluxe, conTinta = !!D?.perfil.tintaPantalla && (T.nivel === "deluxe" || transicion?.sale === D);
     if (D?.cono) ponerCono(D);
-    if (conTinta) (pintor ||= crearTinta(renderer, { tinta, pulso: !movimientoReducido() })).dibujar(esc, cam);
+    if (conTinta) (pintor ||= crearTinta(renderer, { tinta, ...ajustesTinta, pulso: movimientoReducido() ? false : ajustesTinta.pulso ?? true })).dibujar(esc, cam);
     else renderer.render(esc, cam);
     vigilar(ahora());
   }
@@ -321,7 +405,7 @@ export function crearTlahcuilo(op) {
     mostrar(V, true);
     if (materiales) materiales.led = V.led || materiales.led;
     const nivelAntes = T.nivel;
-    T.nivel = V.nivel;
+    T.nivel = V.nivel; enEspera = false;
     anota("entra", { nivel: V.nivel, razon });
     if (dur > 0 && antes) {
       V.perfil.vela.value.set(0, 1); antes.perfil.vela.value.set(0, -1);
@@ -341,7 +425,9 @@ export function crearTlahcuilo(op) {
   /** En cada cuadro. Regresa true si hay que volver a dibujar (hay transición o un nivel acaba de entrar). */
   function cuadro(t = ahora()) {
     let dibujar = false;
-    if (pendiente && !transicion && !op.ocupado?.()) {                // el cambio entra en un cuadro sin dedo en la pantalla
+    // el cambio entra en un cuadro sin dedo en la pantalla; el que el alumno eligió en el selector entra ya (acaba de
+    // tocar el selector, no está arrastrando: si «ocupado» se queda pegado, el cambio no puede quedarse esperando)
+    if (pendiente && !transicion && (pendiente.razon === "selector" || !op.ocupado?.())) {
       const { V, razon } = pendiente; pendiente = null;
       entrar(V, razon, false); dibujar = true;
     }
@@ -372,20 +458,24 @@ export function crearTlahcuilo(op) {
     if (meta === T.nivel || idx(meta) <= idx(T.nivel)) return;
     // con ahorro de datos no se baja ningún paquete por su cuenta; si el alumno lo eligió a mano, sí
     if (nav.connection?.saveData && T.eleccion === "auto") { anota("no sube", { nivel: meta, razon: "ahorro de datos" }); return; }
-    preparar(meta).then((V) => { if (!soltado && T.meta() === meta && T.nivel !== meta) pendiente = { V, razon: "subida sola" }; },
+    preparar(meta).then((V) => { if (!soltado && T.meta() === meta && T.nivel !== meta) { pendiente = { V, razon: "subida sola" }; avisar(); } },
       (err) => { anota("no sube", { nivel: meta, razon: String(err?.message || err) }); });   // sin red: se queda en el nivel que tiene
   }
+  // Un nivel quedó listo o acaba de entrar: se le pide a la página un cuadro. Si la página solo dibuja cuando algo
+  // cambia, sin este aviso el nivel se queda esperando hasta que el alumno toca la pantalla.
+  function avisar() { try { op.pedirCuadro?.(); } catch (err) { console.warn("tlahcuilo:", err); } }
   /** Cambia de nivel sin recargar. Bajar es inmediato (el nivel de abajo ya está en memoria); subir espera a que esté listo. */
   function poner(nivel, razon = "", { inmediato = false } = {}) {
     if (!NIVELES_T.includes(nivel) || !manifiesto.niveles[nivel]) return Promise.resolve(false);
     if (nivel === T.nivel && !pendiente) return Promise.resolve(false);
-    pendiente = null; pedido = nivel;
+    pendiente = null; pedido = nivel; enEspera = true;
     return preparar(nivel, inmediato).then((V) => {
       if (soltado || pedido !== nivel) return false;                   // ya se pidió otro nivel mientras este se preparaba
       if (inmediato || idx(nivel) < idx(T.nivel)) entrar(V, razon, inmediato);   // bajar no espera
       else pendiente = { V, razon };
+      avisar();
       return true;
-    });
+    }, (err) => { if (pedido === nivel) enEspera = false; avisar(); throw err; });
   }
   /** La calidad automática bajó por lentitud: se recuerda el techo y no se vuelve a intentar en unos días. */
   function alBajarCalidad(nivelQ, razon) {
@@ -416,7 +506,7 @@ export function crearTlahcuilo(op) {
   // estado intacto, y suelta el nivel de arriba para no volver a quedarse sin memoria.
   function contextoPerdido() { anota("contexto perdido", { nivel: T.nivel || "" }); pendiente = null; if (transicion) cerrarTransicion(); }
   function contextoDevuelto() {
-    anota("contexto devuelto");
+    anota("contexto devuelto"); sombraPendiente = true;
     if (T.nivel && T.nivel !== "ligera" && vestidos.ligera) { guardarTecho("ligera"); entrar(vestidos.ligera, "contexto perdido", true); soltar("alta"); soltar("deluxe"); pintor?.soltar(); pintor = null; }
   }
   /** Suelta la geometría y los materiales de un nivel que ya no se usa (poca memoria). */
@@ -429,7 +519,7 @@ export function crearTlahcuilo(op) {
     anota("soltó", { nivel });
     return true;
   }
-  T.terminar = () => { soltado = true; pendiente = null; if (transicion) cerrarTransicion(); };
+  T.terminar = () => { soltado = true; pendiente = null; if (transicion) cerrarTransicion(); sombraMesa?.soltar(); sombraMesa = null; };
   globalThis.__tlahcuilo = T;                    // para las pruebas (probar-tlahcuilo.mjs)
   return T;
 }
