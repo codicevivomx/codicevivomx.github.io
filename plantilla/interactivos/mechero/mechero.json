@@ -617,6 +617,10 @@
       "texto": "Con el cerillo en la boca, abre la llave: gira la palanca roja hasta que quede en línea con la salida. Sale una flama amarilla.",
       "textos": [
         {
+          "si": "llave >= 8 y cerillo == guardado y no encendido",
+          "texto": "Se oye el gas salir y no hay flama: ciérralo. El cerillo encendido va primero, luego se abre el gas."
+        },
+        {
           "si": "cerillo == guardado y no encendido",
           "texto": "El cerillo se apagó antes de abrir el gas: raspa otro en la caja para prenderlo."
         },

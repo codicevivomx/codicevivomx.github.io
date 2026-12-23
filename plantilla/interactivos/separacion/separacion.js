@@ -1084,14 +1084,17 @@ function regresarCapsula() {
   E.capsula = capsulaDe;
   if (capsulaDe === "platillo") { E.en_platillo = "la_capsula"; E.fiel_quieto = false; }
 }
+// si el cerillo se consumió antes de abrir el gas, el paso pide otro (como en el mechero); con la llave ya abierta, primero se cierra
+const gasOCerillo = () => (!E.encendido && E.cerillo !== "encendido_en_la_boca" && !(E.cerillo === "guardado" && E.llave >= LLAVE_0) ? "cerillo" : "gas");
 let encuadreDe = "";
 function encuadrarPaso() {
-  const id = guiaActual?.id || "", clave = guiaActual ? `${GUIAME.G.paso}:${id}` : "";
+  const id = guiaActual?.id || "", vista = (id === "boca" || id === "gas") && guiaActual.control === "cerillo" ? (E.cerillo === "guardado" ? "raspar" : "mechero") : VISTA_PASO[id];
+  const clave = guiaActual ? `${GUIAME.G.paso}:${vista}` : "";
   if (clave === encuadreDe) return;
   if (gesto) return;      // con el dedo puesto la cámara no viaja (como en el mechero): encuadra al soltar
   encuadreDe = clave;
-  if (!id || REC.activo || !VISTA_PASO[id]) return;
-  irA(VISTA_PASO[id]);
+  if (REC.activo || !vista) return;
+  irA(vista);
 }
 function mallasFlecha(c) {
   const ms = realces[c]?.mallas || [];
@@ -1150,7 +1153,7 @@ function zonaLibre() {
 const rc = new THREE.Raycaster(), pt = new THREE.Vector2();
 function rayo(ev) { const r = renderer.domElement.getBoundingClientRect(); pt.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(pt, camara); }
 CERILLO = crearCerillo({ partes, escena, camara, E, MQ: () => MQ, MANO: () => MANO, aPantalla, rayo, rc, aviso, tocoAlgo,
-  quiereCaja: () => (guiaActual?.id === "sacar" || guiaActual?.id === "cerillo") && !REC.activo,
+  quiereCaja: () => guiaActual?.control === "cerillo" && !REC.activo,
   alQuedarAfuera: () => { if (vistaNormal !== "raspar" && !REC.activo) irA("raspar"); } });
 function parteEn(ev) { rayo(ev); const h = rc.intersectObjects(tocables, false).find((x) => x.object.visible !== false && visibleArriba(x.object)); return h ? parteDe(h.object) : null; }
 const visibleArriba = (o) => { for (let p = o; p; p = p.parent) if (p.visible === false) return false; return true; };
@@ -1805,7 +1808,7 @@ function cuadro(t) {
     ERRORES.revisar(s);
     GUIAME.evaluar(s);
     const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
-    guiaActual = a ? { control: a.control, id: a.paso.id } : null;
+    guiaActual = a ? { control: a.paso.id === "gas" ? gasOCerillo() : a.control, id: a.paso.id } : null;
     encuadrarPaso();
     demoDelPaso();
     if (PRUEBA?.reto.activo) PRUEBA.revisar(s);

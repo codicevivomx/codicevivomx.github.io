@@ -716,7 +716,8 @@ function encuadrarPaso() {
   if (v && !REC.activo && (v !== vistaNormal || orbitado)) irA(v);
 }
 // abrir el gas: si el cerillo se apagó o no está en la boca, la flecha va al cerillo (lo que dice el texto del paso)
-const gasOCerillo = () => (!E.encendido && E.cerillo !== "encendido_en_la_boca" ? "cerillo" : "gas");
+// sin flama y con la llave abierta, primero se cierra el gas
+const gasOCerillo = () => (!E.encendido && E.cerillo !== "encendido_en_la_boca" && !(E.cerillo === "guardado" && E.llave >= LLAVE_0) ? "cerillo" : "gas");
 function mallasFlecha(g) {
   const pr = PR?.id && PR.flecha(g.id); if (pr) return pr;    // prácticas: a lo que la mano agarra (aros, mango, fondo del tubo)
   const ms = realceDe(g.control)?.mallas;
