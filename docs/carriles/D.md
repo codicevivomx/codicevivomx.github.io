@@ -266,3 +266,8 @@ Desde `motores/fallas-fijas`, un commit de mezcla por rama: `motores/maitl-2`, `
   versión vieja). **Sin comprobar todavía:** una suite de Chrome sola contra dos a la vez (la fila real seguía con la versión vieja).
 - Decisiones: las suites con puerto escrito en el guion y sin `probador.mjs` ni `PUERTO` siguen con su puerto (no chocan salvo
   misma marca, que ya se impide); el dueño viejo con `--medida` se reconoce por cualquier `turno.mjs` viejo sin ficha.
+- **Prueba de carga (PC, 17:44):** `probar-agarre` corriendo como segundo turno junto a la captura de otro chat falló 3 de 16
+  (doble toque en la nuez; sola pasó 16 de 16 dos veces el mismo día); `probar-camara` pasó 55 de 55. Por la orden del
+  coordinador **queda un solo turno normal** (`TURNO_MAX=1` por defecto); el segundo está hecho y probado, y se enciende con
+  `TURNO_MAX=2`. La prueba halló además una carrera (el latido reescribía el registro a medias y un turno no veía al exclusivo):
+  el registro ahora se escribe de un golpe. `probar-turno.mjs` tres vueltas seguidas, 33 de 33.
