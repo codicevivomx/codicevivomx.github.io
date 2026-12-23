@@ -1422,3 +1422,5 @@ de OpenStax en archivos de otros carriles (no los toqué; va en «Pedidos»).
   el cuaderno, a 390, la hora se parte en dos renglones; el tubo del gotero casi no se ve; en ligera no se leen
   los letreros de los frascos. Tres capturas salen en otro momento que sus gemelas (412-05 a media vuelta de la
   cámara, 390-11, y los latidos en 07 y 10): es de cuándo toma la foto la prueba, no de la página.
+- **Último turno (05:25–05:27, 2.1 min): unidad 184 de 184** con el letrero de la laminilla corregido en proyector
+  (`unidad.css`); abrí la captura de proyector y la de 360: «cebolla» ya cabe y en el cel no cambió nada.
