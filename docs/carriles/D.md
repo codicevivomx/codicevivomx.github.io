@@ -145,3 +145,21 @@ E revisó `1b1fe567` leyendo, sin correr. Ocho hallazgos; no halló errores en l
 3. Las suites que no estaban en `suites-cambiadas.mjs` (maitl, tlahcuilo, sonido, blindaje, perfiles, mono, cerca…)
    siguen fuera: no las agregué.
 4. No puse reintentos: taparían la inestabilidad.
+
+**Censo de fallas en GitHub** (3 corridas completas del mismo código de main: #225, #227 y #231)
+
+| suite | corridas en rojo | fijas (3 de 3) | intermitentes |
+|---|---|---|---|
+| `probar-agarre` | 3 de 3 | las 6: raspar a 15 px, cerillo a la boca, alambre, doble toque | — |
+| `probar-navegacion` | 3 de 3 | el pellizco sobre la balanza no acerca (38 → 38 %) | — |
+| `captura-prensa` | 3 de 3 | 360 px: la tarjeta de Guíame pasa de la mitad del lienzo | manguera doblada (2), pesa que brinca (1) |
+| `captura-separacion` tanda 1 | 3 de 3 | la cámara se mueve sola en un paso («hervir»: 0.30 m, 1 viaje) | Guíame atorado en un paso (2), con todo lo que arrastra |
+| `captura-mechero` tandas 1 y 2 | 3 de 3 | — | Guíame atorado (2), tubo (2), mano que demuestra (1), cono azul (1) |
+| `captura-balanza` | 3 de 3 | — | cuatro distintas, una por corrida (una vez se cayó sin decir qué) |
+| `captura-probeta` | 2 de 3 | — | campo de escribir (1), retos «justo_37» y «piedra» (1) |
+| `probar-camara`, `probar-ollin-pagina`, `captura-ph`, `captura-dinamometro` | 1 de 3 cada una | — | doble toque; «el mundo cambió con el lugar»; Guíame a 360; disco moviéndose |
+| las otras 13 | 0 de 3 | — | — |
+
+Lectura mía: las fijas son de la prueba o del producto y se pueden atacar una por una; las intermitentes son la misma
+familia que ya salía a ratos en la PC (Guíame que se atora, gestos con tiempo justo). Mientras existan, GitHub no puede
+ser el juez: saldría rojo casi siempre.
