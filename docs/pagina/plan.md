@@ -101,7 +101,7 @@ En un celular sencillo: resolución 1×, tela con menos nudos, 30 cuadros por se
 la carga, el título, la información y el botón siguen completos. **No hay librerías nuevas**: three.js, el cargador y
 esbuild ya están en el repo.
 
-## 5. Después: el salón y los alumnos (no se construye en esta parte)
+## 5. El salón y los alumnos: la idea de partida (lo construido está en 13 y 14)
 
 1. **Un solo personaje hasta que convenza.** Propio: cabeza grande, manos grandes (Amoxtli se usa con las manos), cuerpo
    simple, como un muñeco de vinilo. Sin parecido con nadie, sin escudo y sin uniforme real: sudadera lisa y tenis.
@@ -210,3 +210,27 @@ sigue su meta con un resorte, y las manos llegan a su objeto calculando el codo.
 | 4 (los cuatro juntos) | La mano tapaba la cara al levantar el matraz y al gotear; los lentes de los goggles parecían otros ojos; quien contaba daba la espalda | Agarre más abajo, gotero visible, lentes de color y casi siempre le cuenta a quien tiene enfrente |
 
 Tiras: [alumno-vueltas.webp](alumno-vueltas.webp).
+
+## 14. El salón
+
+**Un solo lugar.** La cámara solo retrocede; no hay corte. Las columnas del inicio terminan en la repisa de un estante de metal, las luces
+se prenden de izquierda a derecha y debajo aparecen los alumnos. Lo mueve el desplazamiento; el botón «Ver el salón» solo desplaza por ti
+y se vuelve «Volver». Viaje: [salon-viaje.webp](salon-viaje.webp).
+
+- **Cuarto:** pared fría clara con azulejo, estructura metálica y mesa de resina oscura. Nada de madera café.
+- **Vida propia:** luz de ventana con sombra de hojas que se mecen, planta, y un reloj que da la hora de verdad.
+- **Cuatro alumnos, un esqueleto:** microscopio, matraz con gotero, balanza con un limón y cuaderno. Uno usa silla de ruedas y auxiliar auditivo;
+  otro, lentes. Cuando alguien descubre algo, los demás voltean cada quien a su tiempo, y no siempre todos. Nadie mira a la cámara.
+- **Sin ciclo:** cada quien elige su siguiente momento y su duración según lo que acaba de hacer. En 30 minutos simulados, menos del 2 % de las
+  secuencias de 12 cambios se repite, y casi nunca cambian dos a la vez.
+- **El recuadro no se mueve:** cambian el texto y las indicaciones a la mitad del camino. Se editan en `textos.js` (`indicaciones`: de 1 a 4 renglones).
+- **Celular:** el salón ocupa lo que se ve arriba del recuadro y el título se va. Si hay poco alto, se corta el estante y no a los alumnos.
+
+**Cómo cabe en el mismo tope.** El salón es un archivo aparte que se baja cuando se pide (o cuando el puntero ya va al botón). Al prenderse la luz, los
+instrumentos del estante se cambian por modelos ligeros en el mismo cuadro, a oscuras. La tela se dibuja con la cuarta parte de caras y se simula más despacio.
+
+| Vuelta | Qué se vio en Chrome | Qué cambió |
+|---|---|---|
+| 1 | 195 000 triángulos a medio viaje, título cortado en el celular, orillas negras donde acababan pared y piso | Modelos ligeros desde que aparece el cuarto, el salón usa el lugar del título, cuarto más grande |
+| 2 | El salón se asomaba un instante al cargar; en 360 px los botones se salían; el mechero seguía prendido con «reducir movimiento» | Se prepara sin dibujarse; fila más compacta; el cuadro quieto también apaga la flama |
+| 3 | La manguera del mechero desaparecía a medio viaje; con poco alto se cortaban las cabezas | Manguera también en el modelo ligero; encuadre más alto |

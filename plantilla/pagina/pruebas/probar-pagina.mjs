@@ -34,19 +34,20 @@ await A.w(3000); ver(await A.evalua("!__pagina.actores[3].manta.grupo.visible"),
 const t0 = await A.evalua("__pagina.T"); await toca("microscopio"); ver(await A.evalua(`__pagina.actores[0].toque>=${t0}`), "el microscopio responde al toque");
 await A.evalua("document.getElementById('pausa').click()"); await A.w(200); const p = await A.evalua("__pagina.T"); await A.w(400); ver(await A.evalua("__pagina.T") === p, "la pausa detiene todo");
 await A.evalua("document.getElementById('pausa').click()"); await A.w(300); ver(await A.evalua("__pagina.T") > p, "y sigue donde se quedó");
-await A.evalua("(()=>{const e=document.createElement('div');e.style.height='2000px';document.body.append(e);scrollTo(0,1500)})()"); await A.w(300); const f = await A.evalua("__pagina.T"); await A.w(400); ver(await A.evalua("__pagina.T") === f, "fuera de pantalla no trabaja");
+await A.evalua("(()=>{const e=document.createElement('div');e.style.height='3000px';document.body.append(e);scrollTo(0,1e5)})()"); await A.w(300); const f = await A.evalua("__pagina.T"); await A.w(400); ver(await A.evalua("__pagina.T") === f, "fuera de pantalla no trabaja");
 ver(await A.evalua("document.querySelector('.entrar').getAttribute('href')") === "../biblioteca/", "el botón lleva a la biblioteca");
 ver(await A.evalua("document.getElementById('sonido').getAttribute('aria-pressed')") === "false", "el sonido empieza apagado");
 
+await A.evalua("scrollTo(0,0)"); await espera("document.querySelector('[data-id=mechero]').offsetWidth>0", 9000);
 console.log("== contraste, 44 px y teclado");
 console.log("  " + await A.evalua(`(()=>{const L=c=>{const v=c.match(/[\\d.]+/g).slice(0,3).map(x=>(x/=255)<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},fondo=e=>{while(e&&/, 0\\)|transparent/.test(getComputedStyle(e).backgroundColor))e=e.parentElement;return getComputedStyle(e).backgroundColor},
-  C=['h2','.informacion > p','.detalle','.entrar .cara','.nombre'].map(q=>{const e=document.querySelector(q),a=L(getComputedStyle(e).color),b=L(fondo(e));return [q,+((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(1)]}),
-  P=['.entrar','#pausa','#sonido'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [q,Math.round(Math.min(r.width,r.height))]});window.__c=C.every(x=>x[1]>=4.5);window.__p=P.every(x=>x[1]>=44)&&[...document.querySelectorAll('.toque')].every(e=>e.offsetWidth>=44&&e.offsetHeight>=44);return JSON.stringify([...C,...P])})()`));
+  C=['h2','#hoja-inicio p','.detalle','.entrar .cara','.paso .cara','.nombre'].map(q=>{const e=document.querySelector(q),a=L(getComputedStyle(e).color),b=L(fondo(e));return [q,+((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(1)]}),
+  P=['.entrar','#paso','#pausa','#sonido'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [q,Math.round(Math.min(r.width,r.height))]});window.__c=C.every(x=>x[1]>=4.5);window.__p=P.every(x=>x[1]>=44)&&[...document.querySelectorAll('.toque')].every(e=>e.offsetWidth>=44&&e.offsetHeight>=44);return JSON.stringify([...C,...P])})()`));
 ver(await A.evalua("__c"), "contraste de 4.5 o más en todos los textos"); ver(await A.evalua("__p"), "todo lo que se toca mide 44 px o más");
 await A.abrir("plantilla/pagina/", { ...CEL, listo }); await espera("__pagina.T>8.8", 30000);
 const tecla = async (key, vk) => { for (const type of ["keyDown", "keyUp"]) await A.cdp("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: vk, ...(type === "keyDown" && key === "Enter" ? { text: "\r" } : {}) }); await A.w(120); };
-const orden = []; for (let i = 0; i < 8; i++) { await tecla("Tab", 9); orden.push(await A.evalua("(()=>{const e=document.activeElement,s=getComputedStyle(e);return (e.dataset.id||e.id||e.className)+(s.outlineStyle==='solid'&&parseFloat(s.outlineWidth)>=3?'':' SIN FOCO')})()")); }
-ver(orden.join() === "microscopio,mechero,probeta,estereoscopio,balanza,entrar,pausa,sonido", "con Tab se llega a todo y se ve dónde estás: " + orden.join(" → "));
+const orden = []; for (let i = 0; i < 9; i++) { await tecla("Tab", 9); orden.push(await A.evalua("(()=>{const e=document.activeElement,s=getComputedStyle(e);return (e.dataset.id||e.id||e.className)+(s.outlineStyle==='solid'&&parseFloat(s.outlineWidth)>=3?'':' SIN FOCO')})()")); }
+ver(orden.join() === "microscopio,mechero,probeta,estereoscopio,balanza,entrar,paso,pausa,sonido", "con Tab se llega a todo y se ve dónde estás: " + orden.join(" → "));
 await A.evalua("document.querySelector('[data-id=balanza]').focus()"); await tecla("Enter", 13); ver(await espera("!__pagina.actores[4].manta.puesta", 3000), "Enter destapa la balanza");
 
 console.log("== tamaños");
@@ -69,7 +70,7 @@ ver(await A.evalua("__30"), "después de 30 minutos todo sigue en su lugar y no 
 console.log("== sin 3D");
 const sin = await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: "HTMLCanvasElement.prototype.getContext=()=>null" }), antes3 = A.consola.length;
 await A.abrir("plantilla/pagina/", { ...CEL, listo: "document.getElementById('lienzo').hidden" });
-ver(await A.evalua("!!document.querySelector('h2').textContent && document.querySelector('.entrar').offsetHeight>44 && ![...document.querySelectorAll('.perilla,.toque')].some(e=>e.offsetHeight)"), "el título, la información y el botón siguen; pausa y sonido no estorban"); await A.foto("sin-3d.png");
+ver(await A.evalua("!!document.querySelector('h2').textContent && document.querySelector('.entrar').offsetHeight>44 && ![...document.querySelectorAll('.perilla,.toque,.paso')].some(e=>e.offsetHeight)"), "el título, la información y el botón siguen; pausa y sonido no estorban"); await A.foto("sin-3d.png");
 await A.cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: sin.result.identifier }); A.consola.length = antes3;
 if (A.consola.length) { mal++; console.log("CONSOLA\n" + [...new Set(A.consola)].slice(0, 12).join("\n")); }
 console.log(mal ? `\n${mal} MAL` : "\nTODO BIEN"); A.cerrar(); process.exit(mal ? 1 : 0);

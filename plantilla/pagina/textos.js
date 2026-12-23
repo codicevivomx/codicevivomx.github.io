@@ -8,6 +8,17 @@ window.TEXTOS = {
   detalle: "Amoxtli significa libro en náhuatl.",
   boton: "Entrar al laboratorio",
 
+  // EL SALÓN: lo que dice el recuadro cuando se ven los alumnos. En «indicaciones» puedes poner, quitar o cambiar renglones (de 1 a 4).
+  salonFrase: "Aquí se aprende haciendo",
+  salonInformacion: "Cada quien arma, ajusta y observa a su paso.",
+  indicaciones: [
+    "Elige una herramienta.",
+    "Sigue los pasos.",
+    "Repite las veces que quieras.",
+  ],
+  verSalon: "Ver el salón",
+  volver: "Volver",
+
   // botones chicos
   pausar: "Pausar",
   seguir: "Seguir",

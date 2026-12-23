@@ -53,10 +53,12 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
     const k = j * m + i; uv.set([i / (m - 1), j / (m - 1)], k * 2);
     if (i < m - 1 && j < m - 1) idx.push(k, k + m, k + 1, k + 1, k + m, k + m + 1);
   }
+  const gruesos = []; for (let j = 0; j < m - 1; j += 2) for (let i = 0; i < m - 1; i += 2) { const k = j * m + i, s = 2 * m; gruesos.push(k, k + s, k + 2, k + 2, k + s, k + s + 2); }      // de lejos bastan los nudos que se simulan
+  const fino = new THREE.BufferAttribute(new Uint16Array(idx), 1), grueso = new THREE.BufferAttribute(new Uint16Array(gruesos), 1);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(D, 3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
-  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(fino);
   const mat = (grosor, side) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side, transparent: true,
     uniforms: { uColor: { value: new THREE.Color(color) }, uSol: uSolVista, uTinta: { value: new THREE.Color(tinta) }, uGrosor: { value: grosor }, uPiso: { value: new THREE.Vector2(...piso) }, uLado: { value: new THREE.Vector2(lado, fondo) } } });
   const malla = new THREE.Mesh(geo, mat(0, THREE.DoubleSide)), filo = new THREE.Mesh(geo, mat(0.0016, THREE.BackSide));
@@ -65,7 +67,7 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
 
   const centro = Math.floor(n / 2), agarre = [];
   for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) agarre.push((centro + j) * n + centro + i);
-  let tiron = null, resto = 0, reloj = 0;
+  let tiron = null, resto = 0, reloj = 0, tope = -Infinity;
 
   function paso(viento) {
     reloj += PASO;
@@ -106,6 +108,7 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
         else if (Math.abs(A[x] - B.x) <= hx + r && Math.abs(A[z] - B.z) <= hz + r) P[y] += (alto + r - P[y]) * 0.6;     // estaba encima: el bloque lo levanta
         else if (hx - Math.abs(qx) < hz - Math.abs(qz)) P[x] = B.x + Math.sign(qx) * (hx + r); else P[z] = B.z + Math.sign(qz) * (hz + r);     // venía de lado
       }
+      if (P[y] < tope) { P[y] = tope; toca = true; }
       const ro = Math.hypot(P[x], P[z]);
       if (P[y] < HOLGURA && ro < radio + HOLGURA) {
         toca = true;
@@ -135,13 +138,15 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
   }
   return {
     grupo, cuerpos,
+    set lejos(si) { const i = si ? grueso : fino; if (geo.index !== i) geo.setIndex(i); },
+    set tope(y) { tope = y; },                                  // la repisa del salón: la tela descansa ahí
     get puesta() { return !tiron; },
     get asoma() { return !!tiron && tiron.t > 0.12; },          // ya se levantó: se puede ver lo de abajo
     get lista() { return !!tiron && tiron.t > 2; },             // ya cayó: se puede quitar
     jalar(ladoX) { if (!tiron) tiron = { t: 0, lado: ladoX, de: agarre.flatMap((k) => [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]]) }; },
     cuadro(dt, viento) {
       resto = Math.min(resto + dt, 0.05);
-      while (resto >= PASO) { resto -= PASO; paso(viento); }
+      if (resto < PASO) return; while (resto >= PASO) { resto -= PASO; paso(viento); }
       normales();
     },
   };

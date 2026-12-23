@@ -30,12 +30,12 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTronar }) {
+export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getBoundingClientRect(), solo = null, alCargar, alTronar }) {
   const elenco = ELENCO.filter((a) => !solo || a.id === solo);
   let R = null;
   const Q = crearCalidad({ alCambiar: () => medir() });
   R = new THREE.WebGLRenderer({ canvas: lienzo, alpha: true, antialias: Q.p.antialias, powerPreference: "low-power" });
-  const E = new THREE.Scene(), C = new THREE.PerspectiveCamera(20, 1, 0.2, 12);
+  const E = new THREE.Scene(), C = new THREE.PerspectiveCamera(20, 1, 0.2, 22);
   const perfil = { id: "pagina", bandas: true, facetado: false, grano: Q.nivel === "alta", tinta: { value: new THREE.Color(TINTA) }, vela: { value: new THREE.Vector2(1, 1) } };
   const cargador = new GLTFLoader(); cargador.setMeshoptDecoder(MeshoptDecoder);
   const estallidos = crearEstallidos(E), globos = crearGlobos(E, TINTA), chispas = crearPolvo(E), brillo = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: "#ff9a3c", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
@@ -99,9 +99,33 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
   let T = 0, vida = 0, ancho = 0, alto = 0; const puntero = { x: 0, y: 0, sx: 0, sy: 0 }, O = new THREE.Object3D(), v = new THREE.Vector3(), q = new THREE.Quaternion();
   const encuadre = solo ? { x: actores[0].col.position.x, y: elenco[0].columna.y + 0.24, ancho: 0.68, alto: 0.72 } : { x: 0.03, y: 0.105, ancho: 1.06, alto: 0.96 };
 
+  // ---- el viaje al salón. p: 0 inicio, 1 salón. La cámara va con un resorte detrás de lo que pide el desplazamiento
+  const viaje = { p: 0, v: 0, meta: 0, luz: 0, lejos: false }; let salon = null, bajando = null;
+  /** Baja el código y los modelos del salón (una sola vez). */
+  const cargarSalon = () => (bajando ||= import("./salon.js").then(async (m) => {
+    const s = await m.crearSalon({ E, perfil, cargador, R, C, actores, manguera }); salon = Object.assign(s, { REPISA: m.REPISA, ENCUADRE: m.ENCUADRE }); return s;
+  }).catch((e) => { bajando = null; throw e; }));
+  function viajar(dt) {
+    const meta = salon ? viaje.meta : Math.min(viaje.meta, 0.07), pasos = Math.ceil(dt * 120), h = dt / pasos;                  // mientras baja, la cámara apenas se asoma
+    for (let i = 0; i < pasos; i++) { viaje.v += (14 * (meta - viaje.p) - 7.5 * viaje.v) * h; viaje.p = limitar(viaje.p + viaje.v * h); }
+    if (Math.abs(meta - viaje.p) < 2e-4 && Math.abs(viaje.v) < 2e-3) { viaje.p = meta; viaje.v = 0; }
+    acomodar();
+  }
+  let puesto = -1;
+  function acomodar() {
+    const p = viaje.p; if (p === puesto) return; puesto = p; enfocar(); if (!salon) return;
+    const e = suave(p / 0.5); viaje.luz = suave((p - 0.27) / 0.55); viaje.lejos = p > 0.28; salon.prender(viaje.lejos ? Math.max(viaje.luz, 0.002) : 0);      // aparecen el cuarto y los modelos ligeros en el mismo cuadro, a oscuras
+    for (const A of actores) {
+      const y = A.def.columna.y, [a, b] = piso(y), P = A.piedra.material.uniforms.uPiso.value; P.set(mezcla(a, salon.REPISA - 0.03, e), mezcla(b, salon.REPISA - 0.028, e));      // las columnas terminan en la repisa
+      if (A.manta) { A.manta.tope = e > 0 ? mezcla(-0.6, salon.REPISA - y + 0.014, e) : -Infinity; A.manta.lejos = viaje.lejos; for (const m of A.manta.grupo.children) m.material.uniforms.uPiso.value.set(a - e, b - e); }
+    }
+  }
+
   /** avanza dt segundos. El guion se detiene si el siguiente instrumento no ha bajado; lo demás sigue vivo. */
-  function avanzar(dt) {
-    vida += dt; uTiempo.value = vida;
+  function avanzar(dt) { const t = performance.now(); mover(dt); cuentas += (performance.now() - t - cuentas) * 0.05; }
+  let cuentas = 0;      // ms por cuadro, promedio
+  function mover(dt) {
+    vida += dt; uTiempo.value = vida; viajar(dt); if (salon && viaje.p > 0.1) salon.avanzar(dt);
     const espera = actores.find((A) => !A.piezas && T + dt >= A.def.entra);
     if (!espera) T += dt;
     globos.empezar();
@@ -113,6 +137,7 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
       A.col.visible = sube > 0;
       if (!A.piezas) continue;
       A.raiz.visible = s > 0;
+      if (A.ligero) { const tapado = !!A.manta && !A.manta.asoma; A.ligero.visible = viaje.lejos && s > 3 && (!tapado || !!A.def.manta.asoman); A.caja.visible = !viaje.lejos || s <= 3; if (A.def.manta?.asoman) A.ligero.partes.balanza_soporte_platillo.visible = !tapado; }      // de lejos, el modelo ligero
       const st = T - A.toque, salto = brinco(st); let hunde = 0;
       for (const P of A.piezas) {
         const t = s - P.t, c = caracter(P.masa);
@@ -122,7 +147,7 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
       }
       const g = turno.quien === A.i && !(A.manta?.puesta) ? turno.s : -1;
       vivir(A, s, g, turno.turno, dt);
-      for (const P of A.piezas) {
+      if (A.caja.visible || !A.piezas.at(-1).trono) for (const P of A.piezas) {
         posar(P, P.t0, P.aire);
         if (P.p.globo && P.p.visible && !A.manta?.puesta) { v.copy(P.centro).applyQuaternion(P.giro).add(P.pos).addScaledVector(P.de, P.p.lejos); P.o.parent.updateWorldMatrix(true, false); v.applyMatrix4(P.o.parent.matrixWorld); globos.poner(v, globo(P, A), P.p, P.color); }
         if (A.manta && !A.manta.asoma && !(A.def.manta.asoman ? A.def.manta.asoman.includes(P.n) && P.trono : P === A.piezas[0] && s >= 1)) P.o.traverse((o) => { o.layers.set(1); }); else if (P.o.layers.mask !== 1) P.o.traverse((o) => { o.layers.set(0); });     // lo que tapa la manta no se dibuja
@@ -139,11 +164,13 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
       const llega = A.piezas[0].escala || 0; A.piedra.material.uniforms.uSombra.value.w = Math.min(1, llega) * (1 - salto.y * 9);
       if (A.manta) {
         for (const B of A.manta.cuerpos) { const P = A.nodos[B.pieza]; B.escala = (P.escala || 0) * asoma(A, T) * (1 + salto.estira * 0.4); }
-        if (!A.manta.lista) A.manta.cuadro(dt, { fuerza: 0.9 * ruido(vida * 0.45, A.i) + 1.1 + rafaga * 13 * (0.6 + 0.4 * ruido(vida * 6, A.i)), semilla: A.i });
+        // en calma la tela va a media marcha, y en el salón a un cuarto: no se nota y es lo que más cuentas pide
+        const calma = T > REPOSO && A.manta.puesta && !salto.estira ? (viaje.lejos ? 0.25 : 0.5) : 1;
+        if (!A.manta.lista) A.manta.cuadro(dt * calma, { fuerza: 0.9 * ruido(vida * 0.45, A.i) + 1.1 + rafaga * 13 * (0.6 + 0.4 * ruido(vida * 6, A.i)), semilla: A.i });
         else A.manta.grupo.visible = false;
       }
     }
-    globos.listo(); estallidos.cuadro(T, C); chispas(vida, rafaga);
+    globos.listo(); estallidos.cuadro(T, C); chispas(vida, rafaga, 1 - viaje.luz);
   }
   const globo = (P, A) => mezcla(0.022, P.radio * A.def.escala, 0.62);      // ni los tornillos son invisibles ni la base es un globo aerostático
   // de vez en cuando algo empuja desde abajo de la manta, como si quisiera salir
@@ -166,7 +193,7 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
       if (nuevo) A.viva.t = T;                                       // en reposo, amarilla (la que se ve); un rato azul cuando le toca o al tocarla
       const meta = +(T - (A.viva.t ?? -9) < 2.8) ^ +!!A.viva.azul;
       A.viva.mezcla = mezcla(A.viva.mezcla || 0, meta, 1 - Math.exp(-dt * 7));
-      const b = prende > 0 ? 1 - resorte(prende, 14, 0.3).x : 0, m = A.viva.mezcla, tiembla = 1 + 0.07 * ruido(vida * 9, 3) + 0.05 * ruido(vida * 17, 4);
+      const b = (prende > 0 ? 1 - resorte(prende, 14, 0.3).x : 0) * (1 - suave(viaje.luz * 2)), m = A.viva.mezcla, tiembla = 1 + 0.07 * ruido(vida * 9, 3) + 0.05 * ruido(vida * 17, 4);
       const viento = Math.exp(-(((T - RAFAGA - 0.4) / 0.3) ** 2));
       N.mechero_flama_amarilla.o.getWorldPosition(brillo.position);
       flama.malla.visible = b > 0.02;
@@ -199,18 +226,29 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
     }
   }
 
-  // ---- cámara y tamaño
+  // ---- cámara y tamaño. fino: menos de 1 si el equipo dibuja por software y no alcanza (si lo lento son las cuentas, bajar resolución no ayuda)
+  let marcos = null, fino = 1; const vista = { x: 0, y: 0, ancho: 1, alto: 1, el: 0.24 };
+  function afinar() { if (Q.nivel !== "ligera" || Q.forzada || !Q.cps || Q.cps >= 30 || cuentas * Q.cps > 400 || fino < 0.65 || vida - afinado < 4) return; afinado = vida; fino -= 0.2; medir(); }
+  let afinado = 0;
   function medir() {
     if (!R) return;
     const L = lienzo.getBoundingClientRect(), K = marco.getBoundingClientRect(); ancho = L.width; alto = L.height; if (!ancho || !alto) return;
-    R.setPixelRatio(Q.dpr()); R.setSize(ancho, alto, false);
-    C.aspect = K.width / K.height; C.setViewOffset(K.width, K.height, L.left - K.left, L.top - K.top, ancho, alto);
-    const f = Math.tan(THREE.MathUtils.degToRad(C.fov / 2)); C.userData.lejos = Math.max(encuadre.alto / 2 / f, encuadre.ancho / 2 / (f * C.aspect));
+    R.setPixelRatio(Q.dpr() * fino); R.setSize(ancho, alto, false);
+    const N = marcoSalon(), r = (k) => ({ x: L.left - k.left, y: L.top - k.top, w: k.width, h: k.height }); marcos = [r(K), r(N)]; enfocar();
+  }
+  // de un encuadre al otro: el tamaño cambia a ritmo parejo y el centro lo acompaña, así la cámara solo retrocede
+  function enfocar() {
+    if (!marcos) return; const u = suave(viaje.p), S = { ...(salon?.ENCUADRE || encuadre) };
+    if (salon) { const a = limitar(marcos[1].h / marcos[1].w * S.ancho, 1.95, S.alto); S.y -= (S.alto - a) / 2; S.alto = a; }      // si hay poco alto, se corta el estante y no a los alumnos
+    const m = (k) => encuadre[k] * (S[k] / encuadre[k]) ** u, [a, b] = marcos, w = mezcla(a.w, b.w, u), h = mezcla(a.h, b.h, u);
+    vista.ancho = m("ancho"); vista.alto = m("alto"); const t = !salon ? 0 : (vista.alto - encuadre.alto) / (S.alto - encuadre.alto); vista.x = mezcla(encuadre.x, S.x, t); vista.y = mezcla(encuadre.y, S.y, t); vista.el = mezcla(0.24, S.el ?? 0.24, u); vista.t = t;
+    C.aspect = w / h; C.setViewOffset(w, h, mezcla(a.x, b.x, u), mezcla(a.y, b.y, u), ancho, alto);
+    const f = Math.tan(THREE.MathUtils.degToRad(C.fov / 2)); C.userData.lejos = Math.max(vista.alto / 2 / f, vista.ancho / 2 / (f * C.aspect));
   }
   function camara(dt) {
     puntero.sx += (puntero.x - puntero.sx) * (1 - Math.exp(-dt * 3)); puntero.sy += (puntero.y - puntero.sy) * (1 - Math.exp(-dt * 3));
-    const az = 0.02 * ruido(vida * 0.09, 11) + puntero.sx * 0.07, el = 0.24 + 0.012 * ruido(vida * 0.07, 12) + puntero.sy * 0.03, d = C.userData.lejos;
-    C.position.set(encuadre.x + Math.sin(az) * Math.cos(el) * d, encuadre.y + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d); C.lookAt(encuadre.x, encuadre.y, 0); C.updateMatrixWorld();
+    const az = 0.02 * ruido(vida * 0.09, 11) + puntero.sx * 0.07, el = vista.el + 0.012 * ruido(vida * 0.07, 12) + puntero.sy * 0.03, d = C.userData.lejos;
+    C.position.set(vista.x + Math.sin(az) * Math.cos(el) * d, vista.y + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d); C.lookAt(vista.x, vista.y, 0); C.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(C.matrixWorldInverse);
   }
   const dibujar = (dt = 0) => { camara(dt); R.render(E, C); };
@@ -240,7 +278,10 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
   }
   medir();
   return {
-    cargar, avanzar, dibujar, medir, lugares, tocar, puntero, Q, R, E, actores,
+    cargar, avanzar, dibujar, medir, lugares, tocar, afinar, puntero, Q, R, E, C, actores, viaje, cargarSalon,
+    /** Va directo, sin animar: para «reducir movimiento» y para las pruebas. */
+    saltar(p) { viaje.meta = p; viaje.p = salon ? p : 0; viaje.v = 0; acomodar(); },
+    get salon() { return salon; },
     get T() { return T; },
     terminar() { while (T < REPOSO) avanzar(1 / 30); },             // con «reducir movimiento»: directo al final
   };
@@ -251,7 +292,8 @@ function crearPolvo(E) {
   const N = 26, p = new Float32Array(N * 3), g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3));
   const m = new THREE.Points(g, new THREE.PointsMaterial({ map: halo(), color: "#cfe0ff", size: 0.02, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending }));
   m.frustumCulled = false; E.add(m); let empuje = 0;
-  return (t, rafaga) => {
+  return (t, rafaga, cuanto) => {
+    m.visible = cuanto > 0.01; m.material.opacity = 0.32 * cuanto; if (!m.visible) return;
     empuje += rafaga * 0.004;
     for (let i = 0; i < N; i++) {
       const v = 0.008 + 0.012 * azar(i), y = (azar(i + 40) + t * v) % 1;
