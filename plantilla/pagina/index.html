@@ -24,18 +24,19 @@
   <canvas id="lienzo" aria-hidden="true"></canvas>
   <h1 data-texto="titulo"></h1>
   <div class="escenario" id="escenario"></div>
-  <div class="mandos">
-    <button type="button" id="pausa" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M8 5v14M16 5v14"/><path class="i-seguir" d="M8 5l11 7-11 7z"/></svg><span></span></button>
-    <button type="button" id="sonido" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/><path class="i-ondas" d="M16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11"/><path class="i-mudo" d="M17 10l4 4M21 10l-4 4"/></svg><span></span></button>
-  </div>
+  <p class="nombre" id="nombre" aria-hidden="true"></p>
   <section class="informacion" aria-labelledby="frase">
     <h2 id="frase" data-texto="frase"></h2>
     <p data-texto="informacion"></p>
-    <a class="entrar" href="../biblioteca/" data-texto="boton"></a>
-    <p class="detalle" data-texto="detalle"></p>
+    <a class="entrar" href="../biblioteca/"><span class="cara" data-texto="boton"></span></a>
+    <div class="pie">
+      <p class="detalle" data-texto="detalle"></p>
+      <button type="button" class="perilla" id="pausa" hidden><span class="cara"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M8.5 6v12M15.5 6v12"/><path class="i-seguir" d="M8 5.5l10.5 6.5L8 18.5z"/></svg></span></button>
+      <button type="button" class="perilla" id="sonido" aria-pressed="false" hidden><span class="cara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/><path class="i-ondas" d="M16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11"/><path class="i-mudo" d="M17 10l4 4M21 10l-4 4"/></svg></span></button>
+    </div>
   </section>
 </main>
-<noscript><p class="sin-js"><a class="entrar" href="../biblioteca/">Entrar al laboratorio</a></p></noscript>
+<noscript><p class="sin-js"><a class="entrar" href="../biblioteca/"><span class="cara">Entrar al laboratorio</span></a></p></noscript>
 <script>document.querySelectorAll("[data-texto]").forEach(function (e) { e.textContent = TEXTOS[e.dataset.texto]; });</script>
 </body>
 </html>

@@ -28,14 +28,26 @@ ver(await A.evalua(cajas) === antes, "el título, la información y el botón no
 
 console.log("== uso");
 ver(await A.evalua("document.querySelectorAll('.toque').length") === 5, "cinco herramientas con su botón");
-await toca("estereoscopio"); ver(await espera("!__pagina.actores[3].manta.puesta") && await A.evalua("document.querySelector('[data-id=estereoscopio] span').textContent==='Estereoscopio'"), "tocar la manta la quita y dice qué hay");
-await A.w(3000); ver(await A.evalua("!__pagina.actores[3].manta.grupo.visible"), "la manta que cayó deja de dibujarse");
+await toca("estereoscopio"); ver(await espera("!__pagina.actores[3].manta.puesta") && await A.evalua("document.querySelector('[data-id=estereoscopio]').getAttribute('aria-label')===TEXTOS.estereoscopio && document.getElementById('nombre').textContent===TEXTOS.estereoscopio"), "tocar la manta la quita y dice qué hay");
+const placa = "document.getElementById('nombre')"; ver(await A.evalua(`(()=>{const n=${placa}.getBoundingClientRect();return ['mechero','microscopio'].every(i=>{const r=document.querySelector('[data-id='+i+']').getBoundingClientRect();return n.top>=r.bottom||n.left>=r.right||n.right<=r.left})})()`), "en el celular, el nombre no tapa ni el mechero ni el microscopio");
+await A.w(3000); ver(await A.evalua("!__pagina.actores[3].manta.grupo.visible"), "la manta que cayó deja de dibujarse"); ver(await A.evalua("!" + placa + ".classList.contains('puesta')"), "el nombre se va solo");
 const t0 = await A.evalua("__pagina.T"); await toca("microscopio"); ver(await A.evalua(`__pagina.actores[0].toque>=${t0}`), "el microscopio responde al toque");
 await A.evalua("document.getElementById('pausa').click()"); await A.w(200); const p = await A.evalua("__pagina.T"); await A.w(400); ver(await A.evalua("__pagina.T") === p, "la pausa detiene todo");
 await A.evalua("document.getElementById('pausa').click()"); await A.w(300); ver(await A.evalua("__pagina.T") > p, "y sigue donde se quedó");
 await A.evalua("(()=>{const e=document.createElement('div');e.style.height='2000px';document.body.append(e);scrollTo(0,1500)})()"); await A.w(300); const f = await A.evalua("__pagina.T"); await A.w(400); ver(await A.evalua("__pagina.T") === f, "fuera de pantalla no trabaja");
 ver(await A.evalua("document.querySelector('.entrar').getAttribute('href')") === "../biblioteca/", "el botón lleva a la biblioteca");
 ver(await A.evalua("document.getElementById('sonido').getAttribute('aria-pressed')") === "false", "el sonido empieza apagado");
+
+console.log("== contraste, 44 px y teclado");
+console.log("  " + await A.evalua(`(()=>{const L=c=>{const v=c.match(/[\\d.]+/g).slice(0,3).map(x=>(x/=255)<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},fondo=e=>{while(e&&/, 0\\)|transparent/.test(getComputedStyle(e).backgroundColor))e=e.parentElement;return getComputedStyle(e).backgroundColor},
+  C=['h2','.informacion > p','.detalle','.entrar .cara','.nombre'].map(q=>{const e=document.querySelector(q),a=L(getComputedStyle(e).color),b=L(fondo(e));return [q,+((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(1)]}),
+  P=['.entrar','#pausa','#sonido'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [q,Math.round(Math.min(r.width,r.height))]});window.__c=C.every(x=>x[1]>=4.5);window.__p=P.every(x=>x[1]>=44)&&[...document.querySelectorAll('.toque')].every(e=>e.offsetWidth>=44&&e.offsetHeight>=44);return JSON.stringify([...C,...P])})()`));
+ver(await A.evalua("__c"), "contraste de 4.5 o más en todos los textos"); ver(await A.evalua("__p"), "todo lo que se toca mide 44 px o más");
+await A.abrir("plantilla/pagina/", { ...CEL, listo }); await espera("__pagina.T>8.8", 30000);
+const tecla = async (key, vk) => { for (const type of ["keyDown", "keyUp"]) await A.cdp("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: vk, ...(type === "keyDown" && key === "Enter" ? { text: "\r" } : {}) }); await A.w(120); };
+const orden = []; for (let i = 0; i < 8; i++) { await tecla("Tab", 9); orden.push(await A.evalua("(()=>{const e=document.activeElement,s=getComputedStyle(e);return (e.dataset.id||e.id||e.className)+(s.outlineStyle==='solid'&&parseFloat(s.outlineWidth)>=3?'':' SIN FOCO')})()")); }
+ver(orden.join() === "microscopio,mechero,probeta,estereoscopio,balanza,entrar,pausa,sonido", "con Tab se llega a todo y se ve dónde estás: " + orden.join(" → "));
+await A.evalua("document.querySelector('[data-id=balanza]').focus()"); await tecla("Enter", 13); ver(await espera("!__pagina.actores[4].manta.puesta", 3000), "Enter destapa la balanza");
 
 console.log("== tamaños");
 for (const [ancho, alto, movil] of [[360, 740, true], [390, 844, true], [412, 915, true], [820, 1180, true], [1024, 768, false], [1366, 768, false], [1920, 1080, false]]) {
@@ -49,5 +61,15 @@ await quieto(true); await A.abrir("plantilla/pagina/", { ...CEL, listo });
 const q = await A.evalua("__pagina.T"); await A.w(600);
 ver(q > 8 && await A.evalua("__pagina.T") === q, "abre con todo armado y quieto"); await A.foto("reducido.png");
 await toca("balanza"); ver(await A.evalua("!__pagina.actores[4].manta.puesta && !__pagina.actores[4].manta.grupo.visible"), "aun quieto, tocar destapa");
+await quieto(false);
+console.log("== 30 minutos en reposo, sin dibujar");
+await A.abrir("plantilla/pagina/?prueba", { ...CEL, listo });
+console.log("  " + await A.evalua("(()=>{const S=__pagina;while(S.T<9)S.avanzar(1/60);S.dibujar();const g=S.R.info.memory,a=[g.geometries,g.textures,S.E.children.length].join(),m=performance.memory?.usedJSHeapSize;let roto=0;const v=[];while(S.T<1809)S.avanzar(1/30);S.dibujar();S.E.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))roto++});const C=S.actores.filter(a=>a.manta).map(a=>{const p=a.manta.grupo.children[0].geometry.attributes.position.array;let y=1e9,x=-1e9,z=0;for(let i=0;i<p.length;i+=3){y=Math.min(y,p[i+1]);x=Math.max(x,p[i+1]);z=Math.max(z,Math.hypot(p[i],p[i+2]))}return [y,x,z].map(q=>+q.toFixed(3))});window.__30=!roto&&a===[g.geometries,g.textures,S.E.children.length].join()&&C.every(c=>c[2]<.6&&c[0]>-.6);return JSON.stringify({objetos:a,rotos:roto,mantas:C,memoria:Math.round((performance.memory?.usedJSHeapSize-m)/1024)+' KB más'})})()"));
+ver(await A.evalua("__30"), "después de 30 minutos todo sigue en su lugar y no se acumula nada");
+console.log("== sin 3D");
+const sin = await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: "HTMLCanvasElement.prototype.getContext=()=>null" }), antes3 = A.consola.length;
+await A.abrir("plantilla/pagina/", { ...CEL, listo: "document.getElementById('lienzo').hidden" });
+ver(await A.evalua("!!document.querySelector('h2').textContent && document.querySelector('.entrar').offsetHeight>44 && ![...document.querySelectorAll('.perilla,.toque')].some(e=>e.offsetHeight)"), "el título, la información y el botón siguen; pausa y sonido no estorban"); await A.foto("sin-3d.png");
+await A.cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: sin.result.identifier }); A.consola.length = antes3;
 if (A.consola.length) { mal++; console.log("CONSOLA\n" + [...new Set(A.consola)].slice(0, 12).join("\n")); }
 console.log(mal ? `\n${mal} MAL` : "\nTODO BIEN"); A.cerrar(); process.exit(mal ? 1 : 0);

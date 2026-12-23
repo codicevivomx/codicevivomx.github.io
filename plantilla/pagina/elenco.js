@@ -25,7 +25,7 @@ export const ELENCO = [
     ],
   },
   {
-    id: "mechero", archivo: M + "mechero/mechero.glb", entra: 3.0,
+    id: "mechero", archivo: "../modelos/mechero/mechero-ligera.glb", entra: 3.0,
     columna: { x: -0.29, y: 0.15, z: -0.2, r: 0.09 }, escala: 1.45, giro: 0.5,
     quitar: ["mechero_caja_cerillos", "mechero_cerillo", "mechero_llave_gas", "mechero_manguera"],
     sueltos: ["mechero_flama_amarilla", "mechero_flama_azul", "mechero_flama_cono"],
@@ -60,7 +60,7 @@ export const ELENCO = [
       color: "#19A394", lado: 0.66, giro: 0.5, jala: -1,
       cuerpos: [                                    // bloques sobre los que cae la tela, en metros del modelo
         { pieza: "estereo_base", x: 0, z: 0, ax: 0.074, az: 0.098, alto: 0.044 },
-        { pieza: "estereo_columna", x: 0, z: -0.072, ax: 0.014, az: 0.014, alto: 0.262 },
+        { pieza: "estereo_cabezal", x: 0, z: -0.055, ax: 0.036, az: 0.036, alto: 0.24 },     // la columna sube junto con el cabezal: sola picaba la tela como sombrero
         { pieza: "estereo_cabezal", x: 0, z: 0.045, ax: 0.05, az: 0.07, alto: 0.246 },
       ],
     },
@@ -76,7 +76,8 @@ export const ELENCO = [
       { n: "balanza_platillo", masa: 0.15, t: 0.74, de: [0, 0.05, 0] },
     ],
     manta: {
-      color: "#3D7DE0", lado: 0.55, fondo: 0.42, giro: 0.08, jala: 1,
+      color: "#3D7DE0", lado: 0.36, fondo: 0.42, x: -0.075, giro: 0.08, jala: 1,
+      asoman: ["balanza_base", "balanza_brazo"],      // la manta no alcanza: se ve la punta con su escala y se adivina que es una balanza
       cuerpos: [
         { pieza: "balanza_base", x: 0.02, z: 0, ax: 0.2, az: 0.04, alto: 0.05 },
         { pieza: "balanza_base", x: 0.205, z: 0, ax: 0.024, az: 0.034, alto: 0.142 },

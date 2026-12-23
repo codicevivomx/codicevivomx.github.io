@@ -34,12 +34,12 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-/** cuerpos: [{ x, z, ax, az, alto, escala }] en metros: bloques parados en la columna; ax y az son medio ancho y medio fondo. */
-export function crearManta({ n = 26, lado, fondo = lado, color, cuerpos, radio, giro = 0.35, piso, tinta }) {
+/** x: cuánto se corre a un lado, para que algo asome. cuerpos: [{ x, z, ax, az, alto, escala }] en metros: bloques parados en la columna; ax y az son medio ancho y medio fondo. */
+export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cuerpos, radio, giro = 0.35, piso, tinta }) {
   const N = n * n, P = new Float32Array(N * 3), A = new Float32Array(N * 3), dx = lado / (n - 1), dz = fondo / (n - 1), hilos = [];
   const cg = Math.cos(giro), sg = Math.sin(giro);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const k = j * n + i, x = (i / (n - 1) - 0.5) * lado, z = (j / (n - 1) - 0.5) * fondo;
+    const k = j * n + i, x = (i / (n - 1) - 0.5) * lado + corre, z = (j / (n - 1) - 0.5) * fondo;
     P.set([x * cg - z * sg, 0.02 + 0.004 * ruido(i * 0.9 + j * 1.7), x * sg + z * cg], k * 3);
     if (i < n - 1) hilos.push(k, k + 1, dx, 1); if (j < n - 1) hilos.push(k, k + n, dz, 1);
     if (i < n - 1 && j < n - 1) { hilos.push(k, k + n + 1, Math.hypot(dx, dz), 0.3, k + 1, k + n, Math.hypot(dx, dz), 0.3); }

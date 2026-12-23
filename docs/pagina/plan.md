@@ -130,9 +130,10 @@ esbuild ya están en el repo.
 
 ## 7. Textos
 
-Van en `plantilla/pagina/textos.js`. Empiezo con los de Gato. Propuestas, sin aplicar:
+Van en `plantilla/pagina/textos.js`. Elige Gato:
 
-- Frase: «El laboratorio que sí puedes tocar.» Más corta y más de secundaria. La actual es más descriptiva.
+- Frase: quedó puesta «El laboratorio que sí puedes tocar», más corta y más de secundaria. La anterior está lista como alternativa en el mismo archivo,
+  con la instrucción para cambiarla.
 - Botón: «Entrar al laboratorio» está bien; no lo cambiaría.
 
 ## 8. Prueba del pop: vueltas de mejora
@@ -154,7 +155,10 @@ las primeras vueltas se vieron con un dibujante por software en node que corre e
 - Pausa y sonido caían encima de una manta: ahora van arriba a la derecha, donde no pasa nada.
 - En 390×844 el botón quedaba cortado: herramientas e información más compactas; cabe todo en una pantalla.
 
-## 10. Medidas (Chrome en esta PC; falta un celular de verdad)
+## 10. Medidas (Chrome en esta PC; falta un celular sencillo)
+
+En el celular de gama alta de Gato la copia marcó 89 cuadros por segundo al inicio y después 119–120. **Es la frecuencia de esa
+pantalla, no lo que le sobra a la tarjeta.** No es permiso para gastar: la meta sigue siendo 30 o más en un celular sencillo, sin probar todavía.
 
 | | Entrada | Reposo |
 |---|---|---|
@@ -166,3 +170,24 @@ las primeras vueltas se vieron con un dibujante por software en node que corre e
 - Sin tarjeta, un cuadro típico en reposo tarda 35 ms y las cuentas (tela incluida) son 9.7: lo caro ahí es dibujar. Con
   tarjeta, las mismas 9.6 de cuentas son la mayor parte del cuadro de 15. Si un celular real no llega a 30, hay que
   medir primero cuál de los dos casos es: bajar resolución en uno, simular la tela con menos pasos en el otro.
+
+## 11. Botones e interfaz
+
+Crítica de Gato: junto a los instrumentos se veían demasiado simples. Probé tres direcciones **dentro de la pantalla real**, cada una en reposo,
+con el puntero encima y hundida: [botones-comparados.webp](botones-comparados.webp).
+
+**Elegí A, «cuerpo esmaltado».** El recuadro es una placa del mismo esmalte crema del microscopio; el botón principal, una tecla de hule grana
+que se hunde en su hueco; pausa y sonido, perillas con estrías como las del macrométrico. Es la única en que la interfaz parece
+una pieza más del equipo, y la que se entiende como «esto se toca» sin explicarlo.
+
+- Se hunden al tocar y regresan con un resorte. Al pasar el puntero se levantan un poco.
+- El principal invita con **un solo saltito** de vez en cuando, y nunca mientras alguien lo usa. No parpadea.
+- Nombres: una sola placa a la vez, en un lugar libre, que se va sola. Ya no hay etiquetas encima del mechero ni del microscopio.
+- El recuadro no se mueve. Texto a 4.5:1 o más, 44 px o más y foco visible: lo revisa `probar-pagina.mjs`.
+
+## 12. Retoques del inicio
+
+- **Manta azul:** más chica y corrida, para que asome la punta graduada del brazo de la balanza. Antes no había forma de adivinarla.
+- **Manta verde:** el pico salía de que la tela chocaba con un cuerpo que no seguía al cabezal. Ahora lo sigue y la tela cae redonda.
+- **Columnas:** la orilla azul era un borde parejo; ahora es un reflejo suave que solo aparece de un lado.
+- **Mechero:** ya usa el modelo ligero de C (`mechero-ligera.glb`). Para cambiarlo basta la ruta en `elenco.js`.

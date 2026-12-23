@@ -25,7 +25,7 @@ void main() {
     c *= 1.0 - 0.62 * uSombra.w * (1.0 - smoothstep(uSombra.z * 0.35, uSombra.z, s));
     c += uFuego * uFuerza * exp(-s * s * 2.2);
   }
-  c += vec3(0.05, 0.10, 0.20) * smoothstep(0.45, 0.95, vN.x);                 // filo frío del lado de la sombra: la despega del fondo
+  c += vec3(0.030, 0.045, 0.075) * smoothstep(0.1, 1.0, vN.x);                 // filo frío del lado de la sombra: la despega del fondo
   gl_FragColor = vec4(c, smoothstep(uPiso.x, uPiso.y, vAlto));
   #include <colorspace_fragment>
 }`;
@@ -125,7 +125,7 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
       for (const P of A.piezas) {
         posar(P, P.t0, P.aire);
         if (P.p.globo && P.p.visible && !A.manta?.puesta) { v.copy(P.centro).applyQuaternion(P.giro).add(P.pos).addScaledVector(P.de, P.p.lejos); P.o.parent.updateWorldMatrix(true, false); v.applyMatrix4(P.o.parent.matrixWorld); globos.poner(v, globo(P, A), P.p, P.color); }
-        if (A.manta && !A.manta.asoma && (P !== A.piezas[0] || s < 1)) P.o.traverse((o) => { o.layers.set(1); }); else if (P.o.layers.mask !== 1) P.o.traverse((o) => { o.layers.set(0); });     // lo que tapa la manta no se dibuja
+        if (A.manta && !A.manta.asoma && !(A.def.manta.asoman ? A.def.manta.asoman.includes(P.n) && P.trono : P === A.piezas[0] && s >= 1)) P.o.traverse((o) => { o.layers.set(1); }); else if (P.o.layers.mask !== 1) P.o.traverse((o) => { o.layers.set(0); });     // lo que tapa la manta no se dibuja
         if (P.t0 >= caracter(P.masa).anticipa && !P.trono) {
           P.trono = true; P.o.updateWorldMatrix(true, false);
           v.copy(P.centro).applyMatrix4(P.o.matrixWorld);
