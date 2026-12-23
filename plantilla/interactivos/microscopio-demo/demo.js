@@ -39,6 +39,15 @@ import { reflejarEnPagina } from "../kit/ajustes.js";
 import { leerTacto } from "../kit/tacto.js";
 import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
 import datosTacto from "./tacto.json" with { type: "json" };
+
+// Enlace para las unidades (pedido de B, 23 dic; docs/microscopio-unidad.md):
+//   ?incognita=1    no dice qué muestra es: ni el nombre ni la tinción en botones, guía, foto ni etiqueta de la laminilla
+//   ?muestra=<id>   arranca con esa laminilla puesta (cebolla, mejilla, charco…)
+//   ?guia=enfocar   Guíame corto: prender, 4×, subir, enfocar, 10× y afinar; se abre solo
+// Avisos en document: «muestra-enfocada» (detail = { muestra, aumento } o null) y «guia-terminada» (detail = { guia }).
+const ENLACE = new URLSearchParams(location.search);
+const INCOGNITA = ENLACE.get("incognita") === "1", GUIA_CORTA = ENLACE.get("guia") === "enfocar";
+if (INCOGNITA) document.body.classList.add("incognita");
 // 17 dic · Caquiztli (docs/sonido.md §0): la pieza dice qué pasó y el motor elige el sonido por material y acción
 // (los eventos y sus etiquetas están en kit/sonidos/eventos.js; aquí no se nombra ningún archivo). El volumen y los
 // sonidos vetados salen de kit/ajustes.js, igual que letra grande, alto contraste, movimiento y modo clase (en <html>).
@@ -444,7 +453,7 @@ function actualizarModelo() {
   const D = TLA?.vestidos[TLA.nivel]?.datos;          // lo que solo trae el nivel que se ve: muestras e iris del modelo
   if (D) {
     const hay = D.muestras.some((o) => o.userData.cvMuestra === E.muestra);
-    for (const o of D.muestras) o.visible = hay ? o.userData.cvMuestra === E.muestra : o.userData.cvMuestra === "cebolla";
+    for (const o of D.muestras) o.visible = (hay ? o.userData.cvMuestra === E.muestra : o.userData.cvMuestra === "cebolla") && !(INCOGNITA && /_etiqueta$/.test(o.material.name || ""));   // incógnita: sin lo escrito a lápiz
     if (D.iris) D.iris.morphTargetInfluences[0] = 1 - E.diafragma;
   }
   partes.micro_platina.position.y = PLATINA_Y + Math.min(E.platina + E.micro, topeGiro());
@@ -648,10 +657,10 @@ function sincronizarUI() {
   }
   $("ocular-info").textContent = `Objetivo ${o.aum}× · aumento total ${o.aum * 10}×`;
   $("o-revolver").textContent = `Girar revólver (ahora ${o.aum}×)`;
-  $("b-laminilla").textContent = E.laminilla ? `Laminilla: ${MUESTRAS[E.muestra].corto}` : "Sin laminilla";
-  $("o-laminilla-txt").textContent = E.laminilla ? MUESTRAS[E.muestra].corto : "Ninguna";
+  $("b-laminilla").textContent = E.laminilla ? `Laminilla: ${INCOGNITA ? "sin etiqueta" : MUESTRAS[E.muestra].corto}` : "Sin laminilla";
+  $("o-laminilla-txt").textContent = E.laminilla ? (INCOGNITA ? "Sin etiqueta" : MUESTRAS[E.muestra].corto) : "Ninguna";
   $("o-lam-mano").textContent = E.laminilla ? "Quitar la laminilla" : "Poner la laminilla";
-  for (const id of ["b-laminilla", "o-laminilla"]) $(id).setAttribute("aria-label", `Cambiar laminilla (ahora: ${MUESTRAS[E.muestra].nombre})`);
+  for (const id of ["b-laminilla", "o-laminilla"]) $(id).setAttribute("aria-label", INCOGNITA ? "Laminilla sin etiqueta" : `Cambiar laminilla (ahora: ${MUESTRAS[E.muestra].nombre})`);
   sincronizarOjo();
   sincronizarPerillas();
   actualizarTexturas();
@@ -721,6 +730,7 @@ function ponerMuestra(id) {
   cambio();
 }
 function abrirCajon(v = true) {
+  if (v && INCOGNITA) return;               // incógnita: el cajón dice el nombre de cada laminilla
   $("cajon").hidden = !v;
   if (v) { pedirCreditos().then(creditosFichas); cargarDibujo(); }   // créditos de las fotos reales para las fichas; el dibujo de la fase 2, por si eligen una
   if (v) $("cajon").querySelector("[aria-pressed=true]")?.focus();
@@ -819,7 +829,7 @@ function estadoOptico() {
 // guía: qué control conviene mover y hacia dónde (sentido: +1 arriba/derecha, −1 abajo/izquierda)
 function guia(celulasVistas = 1) {
   const s = estadoOptico();
-  if (CAMBIO.id) return { control: null, texto: `Cambiando la laminilla: ${MUESTRAS[CAMBIO.id].nombre.toLowerCase()}…` };
+  if (CAMBIO.id) return { control: null, texto: INCOGNITA ? "Cambiando la laminilla…" : `Cambiando la laminilla: ${MUESTRAS[CAMBIO.id].nombre.toLowerCase()}…` };
   if (!E.laminilla && E.modo === "ocular") return { control: null, texto: "No hay laminilla en la platina." };   // con su botón «Poner laminilla»
   if (!E.laminilla) return E.pinza < 0.5
     ? { control: "pinza", sentido: 1, texto: "No hay laminilla en la platina: abre con el dedo la pinza (el brazo curvo sobre la platina) hasta su tope." }
@@ -849,11 +859,12 @@ function guia(celulasVistas = 1) {
   if (celulasVistas === 0) return { control: null, texto: "Solo se ve vidrio: arrastra la imagen para mover la laminilla." };
   if (E.diafragma > 0.85) return { control: "diafragma", sentido: -1, texto: "Se ve lavado: mueve la palanquita del diafragma, bajo la platina, para cerrarlo un poco y ver los bordes." };
   const m = MUESTRAS[E.muestra];
+  if (INCOGNITA) return { control: null, texto: "¡Enfocado! Observa con calma lo que hay en la laminilla." };
   return { control: null, texto: `¡Enfocado! ${m.nombre}: ${m.ve[objActual()] || m.ve[2]}` };
 }
 
 // «Guíame»: 6 pasos; cada uno se marca solo al cumplirse y la guía coral apunta a su control
-const PASOS = [
+const PASOS_TODOS = [
   { titulo: "Prende la luz", texto: "Toca el interruptor rojo, en la base, a la derecha: se prende la luz. Déjala baja.", control: "interruptor", sentido: () => 0, hecho: () => E.luz },
   { titulo: "Objetivo 4×", texto: "Gira con el dedo el revólver (el disco que carga los objetivos) hasta que el más corto, el 4×, quede sobre la laminilla y encaje.", control: "revolver", sentido: () => 1,
     hecho: (s) => objActual() === 0 && s.desalineado < 0.05 },
@@ -883,6 +894,8 @@ const PASOS = [
     hecho: () => E.intensidad <= 0.12 },
   { titulo: "Apaga", corto: "Apagar", texto: "Apaga el microscopio: toca el interruptor rojo de la base.", control: "interruptor", sentido: () => 0, hecho: () => !E.luz },
 ];
+// ?guia=enfocar: solo llegar a ver nítido a 10× (sin el diafragma ni el cuidado del final), para una clase corta
+const PASOS = GUIA_CORTA ? PASOS_TODOS.filter((p) => ["Prende la luz", "Objetivo 4×", "Sube la platina", "Enfoca", "Objetivo 10×", "Enfoca a 10×"].includes(p.titulo)) : PASOS_TODOS;
 // cuidar: quitar la laminilla, limpiar la lente (papel para lentes) o el error de tocarla con el dedo
 function quitarLaminilla() {         // Controles alternativos: lo mismo que con la mano
   if (!E.laminilla && E.lam === 1) return;
@@ -951,6 +964,7 @@ function soltarPinza() {              // en su tope se queda abierta; antes del 
   cambio();
 }
 function elegirMuestra(id) {          // cajón: desde el ocular, animación; en la vista normal y en Guíame, con la mano
+  if (INCOGNITA) return;
   abrirCajon(false);
   cargarLaminilla(id, false);
   if (CAMBIO.id) { cambiarDesdeOcular(id); return; }
@@ -988,11 +1002,12 @@ function tocarLente() {
 const GUIAME = crearGuiame({
   pasos: PASOS,
   sesion: { pasos: (n) => window.__sesion?.pasos(n) },
-  listo: "Usaste el microscopio como en el laboratorio y lo dejaste limpio y apagado.",
-  alListo: () => { if (!GUIA.tListo) GUIA.tListo = setTimeout(cerrarGuiaLista, AVISO_MS); },   // aviso de logro: ~4 s y se va solo
+  listo: GUIA_CORTA ? "Enfocaste la muestra a 4× y a 10×." : "Usaste el microscopio como en el laboratorio y lo dejaste limpio y apagado.",
+  alListo: () => { if (!GUIA.tListo) { GUIA.tListo = setTimeout(cerrarGuiaLista, AVISO_MS); document.dispatchEvent(new CustomEvent("guia-terminada", { detail: { guia: GUIA_CORTA ? "enfocar" : "completa" } })); } },   // aviso de logro: ~4 s y se va solo
   alCambiarPaso: (k) => { if (TARJETA.paso !== k) { TARJETA.paso = k; TARJETA.choques = 0; ponerTarjeta("arriba", false); } },   // paso nuevo: la tarjeta vuelve arriba
 });
 const GUIA = GUIAME.G;
+if (GUIA_CORTA) $("pasos-barra").setAttribute("aria-label", `Ver los ${PASOS.length} pasos`);
 const evaluarPasos = (s) => GUIAME.evaluar(s);
 function guiaDelPaso(s) {           // la guía coral sigue al paso actual
   const p = PASOS[GUIA.paso];
@@ -1286,7 +1301,7 @@ function enlace(texto, url) {
   return a;
 }
 function actualizarBotonFoto() {
-  const f = conFoto() ? null : fotoActual(), b = $("o-verfoto"), texto = FOTO.prestada ? `Foto a ${FOTO.prestada}` : "Foto real";   // con foto en el campo no hay tarjeta aparte
+  const f = INCOGNITA || conFoto() ? null : fotoActual(), b = $("o-verfoto"), texto = FOTO.prestada ? `Foto a ${FOTO.prestada}` : "Foto real";   // con foto en el campo no hay tarjeta aparte
   if (b.hidden !== !f) b.hidden = !f;
   if (b.lastElementChild.textContent !== texto) { b.lastElementChild.textContent = texto; b.setAttribute("aria-label", FOTO.prestada ? `Ver foto real (es la foto a ${FOTO.prestada}: a este aumento todavía no hay)` : "Ver foto real"); }
   if (MUESTRAS[E.muestra]?.fichaFotos) actualizarTexturas();       // su crédito corto cambia con el aumento
@@ -1431,6 +1446,18 @@ function actualizarEncontrada(s) {
   const estilo = esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo";
   ENC.mod?.avisarEncontrada(toca ? { m: muestra(E.muestra), datos: LAM_DATOS[E.muestra], aum: s.o.aum, fov: s.o.fov, dx: E.carroX * 1e6, dy: E.carroY * 1e6,
     estilo, focoT: s.seco ? undefined : s.foco / s.o.tol, dof: s.dof, capas: s.o.fov <= 1800 && estilo !== "foto", b: s.b, manchado: s.manchado } : null);
+  avisarEnfocada(toca && s.blur < 0.6 && s.b >= 0.3 && s.b <= 1.55 && !s.seco && !s.manchado ? { muestra: E.muestra, aumento: s.o.aum } : null);
+}
+// «muestra-enfocada» en document: la imagen lleva ENFOCADA_MS nítida y con luz suficiente por el ocular (cualquier laminilla,
+// haya o no células al centro); detail = null cuando deja de estarlo. Los límites son los de guia().
+const ENFOCADA_MS = 600, ENF = { clave: "", reloj: 0, avisada: false };
+function avisarEnfocada(d) {
+  const clave = d ? d.muestra + "|" + d.aumento : "";
+  if (clave === ENF.clave) return;
+  ENF.clave = clave; clearTimeout(ENF.reloj);
+  const avisar = (detail) => document.dispatchEvent(new CustomEvent("muestra-enfocada", { detail }));
+  if (ENF.avisada) { ENF.avisada = false; avisar(null); }
+  if (d) ENF.reloj = setTimeout(() => { ENF.avisada = true; avisar(d); }, ENFOCADA_MS);
 }
 let guiaActual = { control: null };
 function pintarOculares() {
@@ -1936,7 +1963,9 @@ function iniciar() {
     $("cargando").hidden = true;
     cambio();
     document.dispatchEvent(new Event("microscopio-listo"));
+    if (MUESTRAS[ENLACE.get("muestra") || ""]) ponerMuestra(ENLACE.get("muestra"));
     bienvenida({ clave: "microscopio-bienvenida-v1", pieza: "un tornillo, el revólver o la laminilla" });
+    if (GUIA_CORTA) abrirGuia(true);
     // ya se puede usar: lo demás, en ratos libres (créditos, texturas de la laminilla puesta, baldosas del otro estilo)
     setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { TEX.permitirOcio(); pedirCreditos(); TEX.pedir(E.muestra); cargarLaminilla(E.muestra); }), 1500);
   }).catch(sinModelo);
