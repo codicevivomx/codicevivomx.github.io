@@ -500,8 +500,9 @@ tres puntos de la prueba de Gato en su cel. Pruebas y pendientes: `docs/pr-tlahc
 - *Negro de la platina*: la luz de contra se apaga en los colores oscuros (ya no tira a café verdoso).
 - *Sombra de la mesa* (`kit/sombra.js`): la silueta del instrumento vista desde el sol, en una textura de 256 px,
   desenfocada una vez y pegada en un plano a la altura de la mesa. Se vuelve a dibujar solo si algo se movió y no más
-  de 15 veces por segundo en ligera (30 en alta). Va en los tres niveles. Costo: `medir-sombra.mjs` (resultados en
-  `docs/pr-tlahcuilo-retoques.md`; en el cel real no está medido).
+  de 15 veces por segundo en ligera (30 en alta). Va en los tres niveles. Costo (`medir-sombra.mjs`, PC, CPU ×6): girar la vista
+  no cuesta (no se redibuja); mover la platina cuesta 0.7 ms por cuadro en ligera, 2.0 en alta y 3.7 en deluxe. Tabla en
+  `docs/pr-tlahcuilo-retoques.md`; en el cel real no está medido.
 
 **Queda** (no es de estos retoques): en ligera, la caja de laminillas y el papel seda casi no llevan contorno y la funda
 doblada lo lleva a medias; el paquete ligera no trae tres textos chicos (ver `carriles/A.md`, 22 dic).

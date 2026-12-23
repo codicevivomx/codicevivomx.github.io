@@ -57,7 +57,19 @@ La rama sale de main `78e33e6` y está empujada. Detalle técnico: `docs/tlahcui
   de contexto. Parte 5: Deluxe elegido, página cerrada y abierta, sigue en Deluxe; Auto vuelve a Auto.
 - `probar-ajustes` (node): TODO BIEN (34).
 - lint, tipos y `armar` al día.
-- Suite en alta y deluxe, y costo de la sombra: en fila (modo noche).
+- Suite en alta y en deluxe (con tarjeta de video, cuatro grupos cada una): 320 ok y 1 falla en cada nivel, la misma:
+  «planos diatomeas 10×: paso suave» (salto de 0.49). Es la que ya estaba en main desde la etapa 1 (`docs/tlahcuilo.md`
+  §11 y §12), con los mismos números; no viene de estos retoques. «Conocer: tocar el tubo» no falló esta vez.
+- **Costo de la sombra** (`medir-sombra.mjs`, PC con tarjeta, CPU frenada ×6, dos corridas por caso):
+
+  | Nivel | Un redibujo de la silueta | Girando la vista | Moviendo la platina |
+  |---|---|---|---|
+  | ligera | 0.31 ms (2.5 ms con CPU ×6) | 0.6 ms por cuadro (150 fps con, 164 sin); 0 redibujos | 0.7 ms por cuadro (64 fps con, 67 sin) |
+  | alta | 0.35 ms (2.4 ms) | dentro del ruido (95 fps con, 82 sin); 0 redibujos | 2.0 ms por cuadro (54 fps con, 60 sin) |
+  | deluxe | 0.30 ms (2.9 ms) | dentro del ruido (70 fps con, 62 sin); 0 redibujos | 3.7 ms por cuadro (41 fps con, 48 sin) |
+
+  Lectura: girar no cuesta (la sombra no se redibuja); mover una pieza cuesta poco en ligera y hasta 3.7 ms en deluxe.
+  El ruido entre corridas es de unos 2 ms. La tarjeta de la PC no se frena: **el costo gráfico en un cel real no está medido**.
 
 ## Revisión de la hoja (26 cuadros × 4 columnas, cada uno a tamaño completo en dos mitades)
 
