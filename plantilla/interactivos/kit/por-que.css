@@ -1,0 +1,24 @@
+/* Kit · Tlamatini, «¿Por qué?» (kit/por-que.js). Va en .zona-conocer, arriba de los botones; en el cel, al abrirse baja sobre
+   ellos como la ficha de «Conocer», y la cámara encuadra el instrumento en lo que queda libre. */
+.porque { display: grid; min-width: 0; font-family: var(--ui); color: var(--tinta); }
+.porque-boton, .porque-escalones button { min-height: 44px; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); color: var(--tinta);
+  font: 600 15px/1.2 var(--ui); cursor: pointer; touch-action: manipulation; }
+.porque-boton[hidden], .porque-escalones button[hidden] { display: none; }
+.porque-boton { justify-self: start; max-width: 100%; padding: 6px 16px; text-align: left; box-shadow: var(--sombra); }
+.porque-boton:focus-visible, .porque-escalones button:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+.porque.abierto { border: 1px solid var(--linea); border-radius: 16px; background: var(--papel); box-shadow: var(--sombra); }
+.porque.abierto .porque-boton { justify-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: none; box-shadow: none; }
+.porque.abierto .porque-boton::after { content: "Cerrar"; flex: none; font-size: 14px; color: var(--tinta-2); text-decoration: underline; }
+.porque-panel { padding: 0 12px 12px; max-height: 40dvh; overflow-y: auto; }
+.porque-texto { margin: 0 4px 10px; font-size: 16px; line-height: 1.4; overflow-wrap: break-word; }
+.porque-escalones { display: flex; gap: 6px; }
+.porque-escalones button { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 14px; }
+.porque-escalones button[aria-pressed="true"] { background: var(--anil); border-color: var(--anil); color: var(--papel); }
+.porque.urge { border: 2px solid var(--coral); border-radius: 16px; }
+/* «Conocer» manda: con su banda o su ficha a la vista el botón espera (menos la seguridad) */
+.zona-conocer:has(> .conocer-banda:not([hidden]), > .ficha:not([hidden])) > .porque:not(.urge) { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  .zona-conocer:has(> .porque.abierto) { bottom: var(--abajo); }
+  .escena:has(.porque.abierto) .acciones { visibility: hidden; }
+}
+@media (min-width: 1600px) { .porque-boton, .porque-escalones button { min-height: 56px; font-size: 20px; } .porque-texto { font-size: 22px; } .porque.abierto .porque-boton::after { font-size: 18px; } }

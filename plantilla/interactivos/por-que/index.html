@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>¿Por qué? · página de prueba · Códice Vivo</title>
+<meta name="description" content="Página de prueba del botón «¿Por qué?» con los textos de cinco piezas y eventos simulados. No es una pieza del catálogo.">
+<link rel="stylesheet" href="../kit/demo.css">
+<link rel="stylesheet" href="../kit/tema.css">
+<link rel="stylesheet" href="../kit/por-que.css">
+<link rel="stylesheet" href="por-que.css">
+<script src="../kit/tema.js"></script>
+<script type="module" src="por-que-prueba.js"></script>
+</head>
+<body>
+<main id="app">
+  <section class="escena">
+    <header class="barra pq-barra"><h1>Prueba de «¿Por qué?»</h1>
+      <label>Pieza <select id="s-pieza"></select></label>
+      <label>Texto <select id="s-momento"></select></label>
+      <p id="estado" class="pq-estado" role="status"></p>
+    </header>
+    <div id="instrumento" class="pq-instrumento" role="img" aria-label="Lugar del instrumento"><button type="button" id="b-practica" class="boton">Práctica: 0</button></div>
+    <section id="pasos" class="pasos" aria-label="Guíame"><p class="paso-num">Paso 3 de 9</p><p class="paso-texto">Tarjeta de Guíame, como en las piezas.</p>
+      <button id="pasos-pastilla" class="pasos-pastilla" type="button">Paso 3</button></section>
+    <div class="zona-conocer"></div>
+    <nav class="acciones" aria-label="Simular"><button type="button" class="boton" id="b-paso">Simular paso</button><button type="button" class="boton" id="b-error">Simular error</button></nav>
+  </section>
+</main>
+</body>
+</html>

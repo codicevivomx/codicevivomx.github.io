@@ -21,7 +21,7 @@ const SUITES = {
 };
 const MODELO = { microscopio: "microscopio-demo", "tiras-ph": "ph" };       // carpeta de modelos/ → pieza, cuando no se llaman igual
 const OLLIN = K("probar-ollin.mjs"), OLLIN_PAGINA = K("probar-ollin-pagina.mjs"), CALOR = K("probar-referencias-calor.mjs");                                         // el motor: en node, sin Chrome
-const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs"), K("probar-amatl.mjs")];
+const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs"), K("probar-amatl.mjs"), K("probar-por-que.mjs")];
 
 const args = process.argv.slice(2), todas = args.includes("--todas"), correr = args.includes("--correr");
 const base = args[args.indexOf("--base") + 1];
