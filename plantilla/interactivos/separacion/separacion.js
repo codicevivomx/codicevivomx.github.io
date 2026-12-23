@@ -13,7 +13,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { crearCamara, quitarInercia } from "../kit/camara.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
+import { materialNPR, contorno, juntar, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina } from "../kit/ajustes.js";
@@ -28,6 +28,7 @@ import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { crearLiquido, crearChorro, crearGota, solidoVisible, sedimentoAlFrente } from "../kit/liquido.js";
 import { conOrilla, orillaDe } from "./orilla.js";
+import { conTintaLimpia } from "./tinta-deluxe.js";
 import { indiceSustancias, crearContenido } from "../kit/mezcla.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
@@ -35,10 +36,10 @@ import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.j
 import { crearTlahcuilo } from "../kit/tlahcuilo.js";
 import nivelesMesa from "./niveles.json" with { type: "json" };
 import nivelesFuego from "./fuego/niveles.json" with { type: "json" };
-import { crearQuemador, INICIAL as MECHERO0, LLAVE_0, CALOR, TIBIO } from "../mechero/quemador.js";
+import { INICIAL as MECHERO0, LLAVE_0, CALOR, TIBIO } from "../mechero/valores.js";   // el quemador completo (con Ollin) llega con el fuego: aquí no estorba al arranque
 import { crearCerillo } from "../mechero/cerillo.js";   // el cerillo del mechero: sacarlo, rasparlo en la lija, las dos manos (16 dic)
 import { crearInclinar, crearGiro, crearPellizco, crearFino } from "../kit/gestos.js";
-import { elegirToque } from "../kit/toques.js";
+import { elegirToque, aPantalla as enPantalla, pxPorMetro, MIN_PX } from "../kit/toques.js";
 import { crearManos } from "../manos/manos.js";   // el gesto copia el movimiento real de la mano (12 dic)
 instalarAvisos("separacion");
 
@@ -281,11 +282,12 @@ function rotuloTextura(texto) {                      // la etiqueta escrita del 
   const x = c.getContext("2d");
   x.fillStyle = "#fff4d6"; x.fillRect(0, 0, 256, 128);
   x.strokeStyle = "#1d2433"; x.lineWidth = 5; x.strokeRect(10, 10, 236, 108);
-  x.fillStyle = "#1d2433"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "800 64px system-ui, sans-serif";
+  x.fillStyle = "#1d2433"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "800 64px system-ui, sans-serif";      // la primera vez que se usa esa letra tarda: por eso ROTULOS se escribe mientras baja el modelo
   x.fillText(texto, 128, 68, 216);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
+const ROTULOS = {};
 function hacerPiezas() {
   // frascos de vidrio con tapa y etiqueta, con la sal y la arena adentro; la cuchara
   const vidrio = mat("frasco_vidrio", "DCEFF8", "vidrio");
@@ -299,7 +301,7 @@ function hacerPiezas() {
     const cuello = malla(new THREE.CylinderGeometry(0.02, 0.026, 0.008, 24, 1, true), vidrio); cuello.position.y = 0.074;
     const t = malla(new THREE.CylinderGeometry(0.0215, 0.0215, 0.012, 24), tapa, `frasco_${id}_tapa`); t.position.set(0.006, 0.006, 0.054);   // destapado: la tapa al frente del frasco, sin tocarlo ni tocar al de junto
     const e = malla(new THREE.CylinderGeometry(0.0263, 0.0263, 0.024, 28, 1, true, -0.9, 1.8), etiqueta); e.position.y = 0.038;
-    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.0265, 0.0265, 0.024, 28, 1, true, -0.9, 1.8), new THREE.MeshBasicMaterial({ map: rotuloTextura(id === "sal" ? "Sal" : "Arena") })); r.position.y = 0.038; g.add(r);   // la etiqueta, escrita
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.0265, 0.0265, 0.024, 28, 1, true, -0.9, 1.8), new THREE.MeshBasicMaterial({ map: ROTULOS[id] })); r.position.y = 0.038; g.add(r);   // la etiqueta, escrita
     g.add(cuerpo, fondo, dentro, cuello, t, e);
     g.position.copy(LUGAR[`frasco_${id}`]); escena.add(g); pz[`frasco_${id}`] = g;
   }
@@ -387,9 +389,10 @@ const grosorDe = (nombre) => (/^(soporte_base|soporte_varilla|mechero_base|balan
 for (const c of Object.keys(REALCE)) realces[c] = { material: materialRealce(), mallas: [], propias: [] };
 // una copia del material para esta malla; lo que comparte con las demás (sol, atenuar, vela) se sigue compartiendo
 function copiaMaterial(o, uniforms) { const m0 = o.material, m = m0.clone(); m.uniforms = { ...m0.uniforms, ...uniforms }; m.userData = { ...m0.userData }; o.material = m; return m; }
+const PASADA = conTintaLimpia(renderer);
 function crearPintor(manifiesto, cargador, mas) {
   const T = crearTlahcuilo({
-    manifiesto, renderer, escena, camara, ...mas,
+    manifiesto, renderer: PASADA, escena, camara, ...mas,
     leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
     ocupado: () => !!gesto || !!arrastre || !!viaje,
     grosor: (o, n) => (AGUA.test(n) ? 0 : grosorDe(n)),
@@ -414,11 +417,18 @@ function crearPintor(manifiesto, cargador, mas) {
         if (n === "capsula_sal" && o.material.uniforms?.uColor) { const u = { value: o.material.uniforms.uColor.value.clone() }; copiaMaterial(o, { uColor: u }); V.datos.costra.push({ u, limpia: u.value.clone() }); }
         V.datos.tocables.push(o); ponerRealces(o, n, V.datos.realces);
       }
+      for (const o of V.mallas) { o.updateMatrix(); o.matrixAutoUpdate = false; }     // no se mueven dentro de su nodo: que no se recalculen en cada cuadro
     },
     alCambiar() { rearmar(); if (T === TLA) seguirMesa(); },
   });
   Object.assign(partes, T.nodos);
   return T;
+}
+// ligera sin la trama del cambio de nivel: la revisaba en cada pixel de cada cuadro. Al cambiar, ligera se queda entera y es el otro
+// nivel el que aparece o desaparece encima. (Pedido a A: que el material del kit la lleve solo mientras hay un cambio.)
+function soloLigera(T) {
+  const vistos = new Set();
+  for (const p of T.vestidos.ligera.perchas.values()) p.traverse((o) => { const m = o.material; if (!m?.defines?.TLA || vistos.has(m)) return; vistos.add(m); m.fragmentShader = m.fragmentShader.replace(/if \(uVela[^;]*discard;/, ""); m.needsUpdate = true; });
 }
 // el fuego va siempre en el nivel de la mesa; si su paquete no llega, se queda en el que tiene y funciona completo
 function seguirMesa() { if (FUEGO?.nivel && FUEGO.nivel !== TLA.nivel) FUEGO.poner(TLA.nivel, "sigue a la mesa").catch(() => {}); }
@@ -432,9 +442,10 @@ function rearmar() {
   tintaPropia(); marcarNivel(); cambio();
 }
 // en deluxe la tinta se dibuja en pantalla para toda la escena: lo que no es de los paquetes (frascos, piseta, papel) guarda su contorno
+const JUNTAS = [];     // los contornos juntos de las piezas de la página que no cambian por dentro
 function tintaPropia() {
-  if (TLA?.nivel !== "deluxe") { contornosChicos(escena, CAL.p.contornoMin); return; }
-  escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o)) o.visible = false; });
+  if (TLA?.nivel !== "deluxe") { for (const j of JUNTAS) j.visible = true; contornosChicos(escena, CAL.p.contornoMin); return; }
+  escena.traverse((o) => { if ((o.userData.cvContorno || o.userData.cvContornoJunto) && !delNivel(o)) o.visible = false; });
 }
 // el selector de «Controles alternativos»: Auto · Ligera · Alta · Deluxe
 const cambiandoNivel = () => !!TLA && (TLA.cambiando || (!!FUEGO?.nivel && (FUEGO.cambiando || FUEGO.nivel !== TLA.nivel)));
@@ -478,7 +489,7 @@ function prepararModelos() {
   prepararGestos();
 }
 // segunda etapa: el fuego (mechero, tripié, cápsula, pinzas), en cuanto la mesa ya se puede usar
-function prepararFuego() {
+function prepararFuego(crearQuemador) {
   for (const id of ["mechero", "capsula", "tripie", "pinzas"]) raices[id] = partes[id];
   raices.tripie.position.copy(LUGAR.tripie);
   raices.mechero.position.copy(LUGAR.tripie);
@@ -524,6 +535,8 @@ function materialesYRealces() {
     if (nombre && (tipo === "toon" || tipo === "metal" || tipo === "coral")) contorno(o, grosorDe(nombre));
     const R = {}; ponerRealces(o, nombre, R); for (const c in R) realces[c].propias.push(...R[c]);
   }
+  // menos llamadas de dibujo: lo que no cambia por dentro va en una sola malla (los papeles se doblan y el cuerpo de la piseta se aplasta: esos no)
+  for (const g of [pz.frasco_sal, pz.frasco_arena, pz.bote, pz.tarja, pz.piseta]) { juntar(g, { sinJuntar: (o) => o === pz.pisetaCuerpo }); g.traverse((o) => { if (o.userData.cvContornoJunto) JUNTAS.push(o); }); }
 }
 
 // ---------------------------------------------------------------- dónde va cada cosa (cada cuadro)
@@ -1153,10 +1166,28 @@ function bajoElDedo(ev) {
 }
 // donde el dedo no cayó en ninguna pieza, el kit (kit/toques.js) le da a cada pieza chica su zona de 40 px y prefiere la del
 // paso; lo que sí se toca sigue las reglas de arriba (el vidrio deja pasar el dedo, el papel gana al anillo)
-function cercaDelDedo(ev) {
+// las piezas que en pantalla miden menos que la yema (su zona es de 40 px), una vez por cuadro: el kit pregunta por 48 puntos en cada toque
+let CHICAS = [], cuadroChicas = -1;
+function piezasChicas() {
+  if (cuadroChicas === CUADROS) return CHICAS;
+  cuadroChicas = CUADROS; CHICAS = [];
   const por = {};
   for (const o of tocables) { const c = controlDeNombre(o.userData.nombre || nombreDe(o)); if (c) (por[c] ||= []).push(o); }
-  const c = elegirToque({ camara, lienzo: renderer.domElement, x: ev.clientX, y: ev.clientY, paso: guiaActual?.control, piezas: Object.entries(por).map(([id, nodos]) => ({ id, nodos })) });
+  const caja = new THREE.Box3(), esfera = new THREE.Sphere(), lienzo = renderer.domElement;
+  for (const [id, nodos] of Object.entries(por)) {
+    caja.makeEmpty(); for (const n of nodos) if (visibleArriba(n)) caja.expandByObject(n);
+    if (caja.isEmpty()) continue;
+    caja.getBoundingSphere(esfera);
+    const p = enPantalla(camara, lienzo, esfera.center);
+    if (p && esfera.radius * pxPorMetro(camara, lienzo, esfera.center) < MIN_PX / 2) CHICAS.push({ id, nodos, x: p.x, y: p.y });
+  }
+  return CHICAS;
+}
+// solo se llama cuando el dedo no cayó sobre ninguna malla: ahí las grandes no cuentan
+function cercaDelDedo(ev) {
+  const piezas = piezasChicas().filter((p) => Math.hypot(ev.clientX - p.x, ev.clientY - p.y) <= MIN_PX / 2 + 1);
+  if (!piezas.length) return null;
+  const c = elegirToque({ camara, lienzo: renderer.domElement, x: ev.clientX, y: ev.clientY, paso: guiaActual?.control, piezas });
   return c ? { control: c.id, nombre: c.id, punto: c.punto } : null;
 }
 function aPantalla(v) { const r = renderer.domElement.getBoundingClientRect(), q = v.clone().project(camara); return { x: r.left + (q.x + 1) / 2 * r.width, y: r.top + (1 - q.y) / 2 * r.height }; }
@@ -1709,6 +1740,8 @@ function verterDesde(cual, pose, c, Lq, dt) {
 }
 
 // ---------------------------------------------------------------- UI y ciclo
+// solo si cambió: escribir lo mismo en cada cuadro obligaba al navegador a rehacer el acomodo de la página
+const ponerTexto = (id, v) => { const o = $(id); if (o.textContent !== v) o.textContent = v; };
 function sincronizarUI(s) {
   let txt = "Mezcla por preparar";
   if (E.capsula === "rota") txt = "La cápsula se rompió: empieza otra vez con Guíame";
@@ -1717,23 +1750,25 @@ function sincronizarUI(s) {
   else if (E.agua_mL > 0) txt = E.sal_suelta_g > 0.05 ? "Mezcla: la sal todavía se ve" : "Mezcla lista: la sal se disolvió";
   else if (E.en_platillo.startsWith("papel")) txt = `Pesando ${E.en_platillo === "papel_sal" ? "sal" : "arena"}`;
   else if (E.agua_probeta > 0) txt = `Probeta con agua`;
-  $("estado").textContent = txt;
+  ponerTexto("estado", txt);
   // los tres brazos: con la balanza en pantalla
   const verBrazos = ["brazos", "balanza", "frascos"].includes(vistaNormal) || (guiaActual && /^pesa_/.test(guiaActual.control || ""));
   $("brazos").hidden = !verBrazos || E.conocer;
   if (verBrazos) {
-    $("brazo-500").textContent = String(E.jinete_500); $("brazo-100").textContent = String(E.jinete_100); $("brazo-10").textContent = E.jinete_10.toFixed(2);
+    ponerTexto("brazo-500", String(E.jinete_500)); ponerTexto("brazo-100", String(E.jinete_100)); ponerTexto("brazo-10", E.jinete_10.toFixed(2));
     const fiel = !s.fiel_quieto && Math.abs(s.desequilibrio) < 0.3 ? "el fiel se mueve…" : s.en_cero ? (s.fiel_quieto ? "fiel en la raya" : "fiel llegando a la raya") : s.desequilibrio > 0 ? "fiel arriba: falta en las pesas" : "fiel abajo: sobra en las pesas";
-    $("fiel-txt").textContent = E.en_platillo === "la_capsula" && s.capsula_c > 40 ? "el fiel tiembla: la cápsula está caliente" : fiel;
+    ponerTexto("fiel-txt", E.en_platillo === "la_capsula" && s.capsula_c > 40 ? "el fiel tiembla: la cápsula está caliente" : fiel);
     $("brazos").classList.toggle("tiembla", E.en_platillo === "la_capsula" && s.capsula_c > 40);
   }
-  $("a-gas").textContent = E.llave > 45 ? "Gas: cerrar" : "Gas: abrir";
-  $("a-aire").textContent = E.collarin > 30 ? "Aire: cerrar" : "Aire: abrir";
+  ponerTexto("a-gas", E.llave > 45 ? "Gas: cerrar" : "Gas: abrir");
+  ponerTexto("a-aire", E.collarin > 30 ? "Aire: cerrar" : "Aire: abrir");
 }
 const vista3d = vigilarVista3d({ nombre: "la vista 3D de la mesa", lienzo: () => renderer.domElement, debeVerse: () => $("cargando").hidden });
 let tAnt = 0;
 let CUADROS = 0;
+let LISTA = false;      // hasta que la mesa está acomodada no se dibuja: ese cuadro no servía y dejaba ocupada a la tarjeta gráfica
 function cuadro(t) {
+  if (!LISTA) return;
   CUADROS++;
   const dt = Math.min(100, t - (tAnt || t)) / 1000; tAnt = t;
   if (CAM) CAM.revisar(t);
@@ -1789,7 +1824,7 @@ function cuadro(t) {
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
   if (TLA) TLA.dibujar(escena, camara); else renderer.render(escena, camara);
   CAL.cuadro(t);
-  vista3d(t);
+  if (!DEDOS.size) vista3d(t);      // lee la pantalla y detiene un giro: espera a que se levante el dedo
   SENAL?.colocar(); RES?.colocar();
   if (FINO) {                                          // la lupa del modo fino: con la piseta en la probeta y el agua cerca de 50 mL
     const ver = posePiseta.k >= 1 && !E.conocer && !E.papel_en_embudo, m = ver ? aPantalla(V3(LUGAR.probeta.x, TABLA_PROBETA[0][1] + 50 * 0.001913, LUGAR.probeta.z)) : null;
@@ -1800,6 +1835,11 @@ function cuadro(t) {
 
 // ---------------------------------------------------------------- arranque
 let iniciado = false;
+// leer el paquete del mechero y crear sus materiales detenía el giro si llegaba a la mitad: se arma con el dedo levantado (tope, 5 s)
+const DEDOS = new Set();
+addEventListener("pointerdown", (e) => DEDOS.add(e.pointerId), true);
+for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (/** @type {any} */ e) => DEDOS.delete(e.pointerId), true);
+const sinDedo = () => new Promise((listo) => { const t0 = performance.now(), ver = () => { if (!DEDOS.size || performance.now() - t0 > 5000) listo(0); else setTimeout(ver, 80); }; ver(); });
 function iniciar() {
   if (iniciado) return;
   iniciado = true;
@@ -1814,6 +1854,7 @@ function iniciar() {
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA("completa"),
     lejos: () => { const p = poseVista("completa"); return p.p.distanceTo(p.t); },
     marco: true, cambio, activo: () => !viaje && !gesto, libre: (ev) => !bajoElDedo(ev) && !(E.conocer && parteEn(ev)) });
+  ROTULOS.sal = rotuloTextura("Sal"); ROTULOS.arena = rotuloTextura("Arena");
   irA("completa", true);
   conectarToques();
   const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -1833,12 +1874,14 @@ function iniciar() {
     irA("completa", true);
     cambio();
     limitarTexturas(escena, CAL.p.texturas);
-    rearmar();
+    soloLigera(TLA); rearmar();
+    LISTA = true;
     document.dispatchEvent(new Event("separacion-listo"));
     // segunda etapa: se pide hasta aquí para no quitarle red al arranque
     // su nivel no lo decide él: arranca en ligera y sigue a la mesa (seguirMesa)
-    FUEGO = crearPintor(nivelesFuego, cargador, { base: "fuego/", calidad: { nivel: "ligera", forzada: true, deteccion: null, get p() { return CAL.p; } } });
-    FUEGO.empezar().then(() => { prepararFuego(); rearmar(); seguirMesa(); }).catch((e) => { aviso("No se pudo cargar el mechero: recarga la página."); reportar(e, "separacion"); });
+    const baja = fetch("fuego/" + nivelesFuego.niveles.ligera.archivo).then((r) => { if (!r.ok) throw new Error("modelo del mechero"); return r.arrayBuffer(); }), codigo = import("../mechero/quemador.js");
+    FUEGO = crearPintor(nivelesFuego, cargador, { base: "fuego/", previo: { ligera: baja }, calidad: { nivel: "ligera", forzada: true, deteccion: null, get p() { return CAL.p; } } });
+    Promise.all([codigo, baja]).then(sinDedo).then(() => Promise.all([codigo, FUEGO.empezar()])).then(([q]) => { prepararFuego(q.crearQuemador); soloLigera(FUEGO); rearmar(); seguirMesa(); }).catch((e) => { aviso("No se pudo cargar el mechero: recarga la página."); reportar(e, "separacion"); });
     bienvenida({ clave: "separacion-bienvenida-v1", pieza: "un frasco, la piseta o el papel filtro" });
     if (MANO.encendida) setTimeout(() => { MANO.cargar(); MANO_IZQ.cargar(); }, 800);   // después del arranque: no pesa en él
   }).catch((e) => { $("cargando").textContent = "No se pudo cargar la mesa."; reportar(e, "separacion"); });

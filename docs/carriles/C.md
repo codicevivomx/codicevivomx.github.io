@@ -2520,6 +2520,21 @@ Ya está cambiado en la página y en los modelos; no tienes que hacer nada en el
 6. **`kit/tinta.js`: puntitos sueltos sobre la mesa en deluxe.** Se ven tenues en las capturas del mechero, hechas sin tarjeta de video;
    falta ver si también salen en un celular.
 
+7. **Los pedidos 3 y 6 ya tienen arreglo probado** (23 dic, `piezas/separacion-rapida`). Está en `separacion/tinta-deluxe.js` y lo usan
+   separación y mechero. Para pasarlo al kit son tres cambios en `kit/tinta.js`:
+   - en `textura()`: `rt.isXRRenderTarget = true; rt.texture.internalFormat = "RGBA8";`
+   - al leer el color en el sombreador: pasarlo de color de pantalla a luz lineal (la línea está en `CAMBIOS`);
+   - en `quiebre()`: `vec2 q = floor(dir * r + 0.5) * uPx;` y leer en `vUv + q` y `vUv - q`.
+   Al integrarlo, `tinta-deluxe.js` lo nota, avisa en la consola y deja de actuar: entonces se quita. `flama.js` (`uLineal`) ya se apaga sola.
+8. **`kit/npr.js`: la trama del cambio de nivel solo durante el cambio.** Cada pixel revisa `uVela` siempre, y en un celular eso impide
+   descartar lo que queda atrás. Separación la quita en ligera (`soloLigera`). Lo mejor sería encenderla solo mientras dura el cambio.
+9. **`kit/toques.js`: `elegirToque` mide todas las piezas en cada punto.** El kit pregunta por 48 puntos en cada toque. Separación ahora
+   le pasa solo las piezas chicas y cercanas al dedo, medidas una vez por cuadro.
+
+10. **`medir-arranque.mjs`: comprimir también los `.glb`.** GitHub Pages sí los manda comprimidos: `balanza.glb` del sitio publicado pesa 65 KB y
+    viajan 30 (revisado el 23 dic). El medidor los manda enteros y a separación le suma cerca de medio segundo que no existe. Es agregar
+    `glb` a la lista de extensiones de `atender`. Cambia los números de todas las piezas; por eso no lo toqué y reporto las dos medidas.
+
 ### Para saber
 - **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y
   termómetro. Quien no lo pase ve la flama de siempre. Balanza también incluye `quemador.js`, así que su armado cambió, no su conducta.

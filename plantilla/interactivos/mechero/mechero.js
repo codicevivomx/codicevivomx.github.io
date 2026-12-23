@@ -28,6 +28,7 @@ import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearTlahcuilo } from "../kit/tlahcuilo.js";
+import { conTintaLimpia } from "../separacion/tinta-deluxe.js";
 import manifiesto from "./niveles.json" with { type: "json" };
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave, LLAVE_0, CALOR } from "./quemador.js";
 import { crearCerillo } from "./cerillo.js";
@@ -205,7 +206,7 @@ const bajoNodo = (o, n) => { for (; o; o = o.parent) if (o.name === n) return tr
 const delNivel = (o) => { for (; o; o = o.parent) if (o.userData.cvNivel) return o.userData.cvNivel; return null; };
 function crearPintor(cargador) {
   TLA = crearTlahcuilo({
-    manifiesto, renderer, escena, camara, calidad: CAL, previo: { ligera: modeloPrevio },
+    manifiesto, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, previo: { ligera: modeloPrevio },
     leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
     ocupado: () => !!gesto || !!viaje,
     grosor: grosorDe,
