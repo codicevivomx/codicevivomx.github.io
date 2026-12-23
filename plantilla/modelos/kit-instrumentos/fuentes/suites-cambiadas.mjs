@@ -94,7 +94,7 @@ const CONOCIDAS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta
 const RENDIMIENTO = /cuadros por segundo|\bcps\b|\bfps\b/i;
 const HOY = new Date().toISOString().slice(0, 10);
 const conocida = (suite, falla, hoy = HOY) => CONOCIDAS.find((c) => basename(suite) === c.suite && falla.includes(c.falla) && hoy <= c.limite) || null;
-// corre una suite y cuenta: «ok …» y «MAL …» (probar-*) o «FALLA …» (captura-*), al principio del renglón
+// corre una suite y cuenta: «ok …» y «MAL …» (probar-*), «FALLA …» (captura-*) o «PRUEBA {…"ok":false}» (microscopio)
 function correrSuite(suite, tanda) {
   return new Promise((listo) => {
     const t0 = Date.now(), fallas = [], largas = [], pulso = []; let bien = 0, resto = "", cola = "";
@@ -102,7 +102,13 @@ function correrSuite(suite, tanda) {
     const tope = setTimeout(() => { fallas.push("pasó de 40 minutos y se detuvo"); h.kill(); }, 40 * 60000);
     const lee = (trozo) => {
       process.stdout.write(trozo); resto += trozo; cola = (cola + trozo).slice(-3000); const r = resto.split(/\r?\n/); resto = r.pop() || "";
-      for (const l of r) { if (/^(pulso|TIEMPO) /.test(l)) pulso.push(l.slice(0, 200)); const m = l.match(/^\s*(ok|MAL|FALLA)\s(.*)$/); if (!m) continue; if (m[1] === "ok") bien++; else { fallas.push(m[2].trim().slice(0, 300)); largas.push(m[2].trim().slice(0, 2500)); } }
+      for (const l of r) { if (/^(pulso|TIEMPO) /.test(l)) pulso.push(l.slice(0, 200));
+        if (l.startsWith("PRUEBA {")) {          // captura-demo.mjs: un JSON por prueba, con «prueba» y «ok»
+          let p = null; try { p = JSON.parse(l.slice(7)); } catch { /* renglón cortado */ }
+          if (p && p.ok === true) bien++; else if (p && p.ok === false) { fallas.push(String(p.prueba).slice(0, 300)); largas.push(l.slice(7, 2500)); }
+          continue;
+        }
+        const m = l.match(/^\s*(ok|MAL|FALLA)\s(.*)$/); if (!m) continue; if (m[1] === "ok") bien++; else { fallas.push(m[2].trim().slice(0, 300)); largas.push(m[2].trim().slice(0, 2500)); } }
     };
     h.stdout.setEncoding("utf8").on("data", lee); h.stderr.setEncoding("utf8").on("data", (x) => { process.stderr.write(x); cola = (cola + x).slice(-3000); });
     h.on("close", (sale, senal) => {
