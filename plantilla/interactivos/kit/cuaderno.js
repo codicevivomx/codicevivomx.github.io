@@ -12,7 +12,7 @@
 //
 // guardar() y hallazgo() devuelven la página, o null si no se pudo (y lo dicen por `aviso`): nunca truenan por falta de espacio.
 // imagen: lienzo, <img> o ImageBitmap. Un lienzo WebGL se fotografía justo después de pintar, en el mismo cuadro.
-// Páginas viejas: las que la célula dejó en localStorage («cv-cuaderno») se copian aquí y allá siguen; solo se quitan de
+// Páginas viejas: las que la célula y el paramecio dejaron en localStorage («cv-cuaderno») se copian aquí y allá siguen; solo se quitan de
 // los dos lados cuando el alumno las borra. No se escribe en esa lista: la célula la recorta a 12.
 import { contexto2d } from "./lienzo-seguro.js";
 
@@ -64,6 +64,9 @@ function deVieja(g) {
   if (Array.isArray(g.partes) && g.partes.length) d.push(["Partes que tocaste", g.partes.join(", ")]);
   if (g.plasmolisis != null) d.push(["Plasmólisis", g.plasmolisis ? "sí" : "todavía no"]);
   if (g.recuperada) d.push(["Le regresaste el agua", "sí"]);
+  for (const [k, agua] of [["charco", "agua de charco"], ["diluida", "agua más diluida"], ["sal", "agua con sal"]])      // paramecio
+    if (g.latidos?.[k] != null) d.push([`Latidos por minuto en ${agua} (simulados)`, String(g.latidos[k])]);
+  if (g.comidas != null) d.push(["Vacuolas de alimento que formó", String(g.comidas)]);
   if (g.gotas != null) d.push(["Gotas", String(g.gotas)]);
   return { id: idVieja(g), pieza: String(g.pieza || ""), nombre: "", tipo: "foto", titulo: String(g.titulo || "Página"), fecha: +g.fecha || 0,
     imagen: typeof g.dibujo === "string" && g.dibujo.startsWith("data:image/") ? g.dibujo : null, alt: "Lo que veías por el ocular", datos: d };
