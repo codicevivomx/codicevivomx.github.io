@@ -188,3 +188,21 @@ ser el juez: saldría rojo casi siempre.
   de 30 min que ningún Chrome vivo tenga abiertos y los `scoped_dir<pid>_*` de más de 30 min cuyo proceso ya no existe;
   avisa con nombre lo que no pueda borrar; el borrado al salir ya no se interrumpe. El mínimo sigue en 20 GB.
   Si no puede preguntar qué Chrome está vivo, se queda con la regla de 2 h.
+
+## Encargo del 23 dic 2026 · fallas fijas · rama `motores/fallas-fijas`
+
+| Falla | De quién era | Qué hice | Evidencia |
+|---|---|---|---|
+| Pellizco sobre la balanza | producto (`kit/camara.js`) | dos dedos sobre una pieza que aún no arrastra son de la cámara; `dosDedosDePieza` para pinzas y cono de papel | PC: 38 → 143 %, `probar-navegacion` TODO BIEN |
+| Cerillo | prueba | sacar y luego raspar (cambio del 16 dic) | PC: los tres pasos del cerillo pasan |
+| Alambre desde 15 px | prueba | se baja desde la nuez, del lado contrario a la flama (técnica segura del 16 dic, `alambreSobreFlama`) | la página contesta «El alambre se baja desde la pinza del soporte…»; `captura-mechero` ya usaba `nuez()` |
+| Tarjeta de la prensa a 360 px | producto (CSS) | 13 px menos de aire en la tarjeta; la letra igual (el primer intento no cambió nada: en cel el kit ya daba esos valores) | sobraban 7 px (407 contra 400) |
+| «La cámara se mueve sola en hervir» | prueba | es el encuadre del paso siguiente: hervir se cumple solo (tiempo × 30) dentro de los 5 s | `VISTA_PASO`; la suite lo anota aparte en `avanzaron` |
+| Guíame atorado (mechero, balanza, pH) | prueba | causa común: la tarjeta terminada se cierra a los `AVISO_MS` y la prueba la leía tarde | #238: «completa» falla con `activa:false, paso:0` y «pasos contados» pasa |
+| Guíame atorado (separación, «boca») | prueba | el cerillo de 8 s se apagaba en la máquina lenta: se saca otro | #235: `cerillo: guardado` en el paso «boca» |
+
+## Decisiones que tomé (23 dic 2026)
+- **No medí «10 corridas antes y después» del Guíame:** la PC quedó ocupada (`pc-ocupada.txt`, 00:34) y diez corridas son una ronda larga. El «antes» son las corridas de GitHub #225–#238 (3 de 4); el «después» sale de las corridas de esta rama. Queda para modo noche.
+- **No revisé el pellizco en las demás piezas con Chrome:** dejé la sonda `sonda-pellizco-d.mjs` sin confirmar, lista para correr. Por lectura: solo separación pregunta `CAM.pasando()`; las demás páginas podrían volver a tomar la pieza con el primer dedo reenviado.
+- **pH y el tubo del mechero («t_inclinar») no los toqué:** no tengo evidencia de su causa; siguen en la lista o saldrán como inestables.
+- **Ficha del microscopio en Ollin:** la usa la prueba de node (`probar-ollin-optica`), que exige `verificar: true` en lo del Nikon E100. La página de prueba de óptica conserva sus valores de prueba.

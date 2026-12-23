@@ -156,14 +156,6 @@
    "limite": "2027-01-10"
   },
   {
-   "suite": "captura-ph.mjs",
-   "falla": "Guíame completa con toques reales",
-   "tipo": "intermitente",
-   "frecuencia": "2 de 4",
-   "dueno": "C",
-   "limite": "2027-01-10"
-  },
-  {
    "suite": "captura-prensa.mjs",
    "falla": "arrastrar la manguera de lado la dobla: el agua no pasa; se cuenta",
    "tipo": "intermitente",

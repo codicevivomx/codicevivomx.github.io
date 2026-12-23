@@ -357,11 +357,14 @@ async function guiaCompleta0(ancho, alto) {
   }
   anota(`${ancho}: neutralizar: la tira del vaso llega a 7`, (await E("lectura_vaso")) === 7, { lecturas, bic: await E("vaso_bicarbonato_gotas") });
   await revisarPaso(29, ancho, "limpiar");
+  // 23 dic: al terminar, la tarjeta se cierra sola a los AVISO_MS y guia() vuelve a paso 0; en una máquina lenta se leía ya cerrada.
+  // Vale también «cerrada y con el último paso contado en la evidencia», que no caduca (igual que en mechero, separación y balanza).
+  const s0 = (await T("sesion()")).pasos;
   await arrastrarDe("tira", "bote");
   { const p = await P("tapa"); await toque(p.x, p.y); await quieto(); }
   await w(800);
   const g = await T("guia()");
-  anota(`${ancho}: Guíame completa con toques reales (29 pasos, sin errores)`, g.paso === g.de && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
+  anota(`${ancho}: Guíame completa con toques reales (29 pasos, sin errores)`, (g.paso === g.de || (!g.activa && (await T("sesion()")).pasos > s0)) && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-lista.png`);
 }
 if (va("guia")) {
