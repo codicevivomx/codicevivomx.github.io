@@ -15,6 +15,36 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
+- **Unidad «Lo vivo de cerca», etapa 1 (22 dic, `docs/unidad-lo-vivo-de-cerca.md` §3 y §5).**
+  - **A A · microscopio:** (1) un modo «sin nombre» (p. ej. `?incognita=1`): que la laminilla no diga qué es en el
+    rótulo, en la guía ni en las fichas; sin eso la misión de la laminilla sin etiqueta no cabe dentro del
+    microscopio. (2) Un aviso hacia fuera cuando el alumno termina de enfocar (un evento en `document`, como
+    «celula-encontrada»). (3) Un Guíame corto, de «solo enfocar» (luz, 4×, enfocar, 10×), para que quepa en 12 min.
+  - **A A · kit:** (4) `kit/prueba.js`: poder usar las preguntas y el reto **sin reloj** (la unidad no lleva
+    tiempo). (5) `kit/evidencia.js`: guardar en qué paso va el alumno; hoy lo guarda la página de la unidad.
+    (6) `kit/demo.css` fija el alto de la página (`body { overflow: hidden }`): una página que se desplaza no la
+    puede enlazar; la unidad usa solo `tema.css` y repite los botones. (7) `docs/carriles.md` no tiene fila de E.
+  - **A C:** (8) `encontrada.js` solo avisa en cebolla a 40×, yogur y charco: falta la **mejilla** y la cebolla a
+    10×. (9) Una **segunda foto de mejilla** y una foto con **burbuja de aire** (regla de muestras): con una sola
+    foto de mejilla la respuesta se pasa de un alumno a otro. **23 dic:** ya hay una segunda mejilla, rosa, en
+    la carpeta de la unidad (`unidad-lo-vivo-de-cerca/fotos/`, con su `creditos.json`); C decide si la pasa a las
+    fotos del microscopio. Siguen faltando: la **burbuja** (dos candidatas de cebolla en el diseño, §1.1; ninguna
+    de mejilla), una **mejilla sin teñir** (hoy «sin color = planta» todavía sirve de atajo) y una **mejilla azul más nítida**:
+    la actual, enfocada, se ve como manchas y la saqué de la misión (modo noche, 23 dic); la misión queda con tres
+    muestras. Candidata azul ya vista y nítida, pero de una sola célula: «Human cheek cells from science class.jpg»
+    (Kyreb, CC0). (10) La página de la foto de mejilla en Commons no
+    dice el colorante ni el aumento: «azul de metileno» y «≈ 400×» de `creditos.json` quedan por verificar.
+  - **A C · carro del microscopio (decisión de Gato, 23 dic):** (17) separar la malla del carro (`Mesh_12` bajo
+    `micro_carro`): hoy la barra con su regla y la pinza son una sola pieza y el carro se mueve entero en X y en Y.
+    En un microscopio de verdad la perilla X mueve solo la pinza sobre la barra. Con la pinza aparte, el paramecio
+    rinde dos capas móviles.
+  - **A D:** (11) los tres escalones del porqué (qué pasó, por qué, de dónde viene la regla): ¿los atiende
+    `M.porque` de `motores/ollin-materia`? Hoy van escritos a mano en `unidad-lo-vivo-de-cerca/datos.js`.
+  - **A E · Amatl y Tlamatini:** (12) que `kit/cuaderno.js` llegue a `main`. (13) Que `C.guardar` acepte a qué
+    unidad y a qué paso pertenece la página. (14) Un tipo de página para una **etiqueta** (qué es, reino,
+    evidencia), o decir cuál de los cuatro usar. (15) `C.paginas()` para saber al volver qué ya está guardado.
+    (16) El misterio y las predicciones de Tlamatini en `main`: la unidad cambiaría los suyos por esos.
+
 - **22 dic.** **A C:** `revisar:manifiesto` falla por `micro_papel_seda`. **A quien corresponda:** hay citas
   textuales de OpenStax *Biology 2e* (CC BY-NC-SA 4.0) en archivos fuera del carril B; en B quedó solo como fuente
   de datos.
@@ -1285,3 +1315,112 @@ de OpenStax en archivos de otros carriles (no los toqué; va en «Pedidos»).
   café; `mesa-y-accion.webp` ya trae el verde. Se rehacen con la suite completa en la próxima ronda de noche.
   La muestra bajo el objetivo y el recorte de la pinza van horneados en la capa de la laminilla: al mover el carro
   se desplazan con ella unos pixeles. Ningún celular de verdad.
+
+### 22 dic (noche) · unidad «Lo vivo de cerca», etapa 1 (rama `unidades/lo-vivo-de-cerca`)
+
+- `main` contiene `db3e499a` (PR #99 fusionado). Rama nueva desde `origin/main`.
+- **Parte 1 · correcciones visuales (rendidas; SIN PROBAR en la página, ver abajo).**
+  - Cubreobjetos: le faltaban la orilla izquierda y la de atrás. Causa: esas dos siluetas quedan 4 micras debajo de
+    la franja verde del canto y la tinta las daba por tapadas. Ahora sus cuatro orillas de arriba van marcadas
+    (`render.py`). Célula y paramecio, tres niveles. Solo falta lo que tapa el objetivo.
+  - Paramecio: el carro entero (barra con su regla, pinza y las dos perillas) va en la capa que se mueve con la
+    laminilla. Así es en el deluxe de C: `demo.js` mueve el nodo `micro_carro` completo en los dos ejes
+    (`micro_carro.position.set(carroX, 0, −carroY)`); la regla de la izquierda y el vernier de la platina se quedan
+    fijos. La pinza ya no deja recorte en la etiqueta. La muestra bajo el objetivo sigue yendo con la laminilla.
+  - `docs/pr-B.md`: fuera el título viejo.
+- **Parte 2 · diseño:** `docs/unidad-lo-vivo-de-cerca.md`. Fuentes abiertas el 22 dic: OpenStax *Biology 2e* 4.3 y
+  5.2, y las páginas de Commons de dos de las tres fotos.
+- **Parte 3 · recorrido que se toca:** `plantilla/interactivos/unidad-lo-vivo-de-cerca/` (`index.html`,
+  `unidad.js`, `datos.js`, `unidad.css`, `pruebas/probar-unidad.mjs`). Ocho pasos de corrido; el microscopio y la
+  célula se abren dentro de la página; guarda el paso en el aparato; huecos con letrero (microscopio sin modo «sin
+  nombre», cuaderno). Sin arte ni modelos nuevos: usa las fotos reales del microscopio y `tema.css`, `ajustes`,
+  `evidencia` y `aviso-error` del kit.
+- **NO SE PUDO PROBAR.** La tanda final corrió por turno (22:06–22:11): el render y los tres niveles salieron bien,
+  pero las tres suites y las capturas se detuvieron solas: «chrome-temporal: la suite no corre: quedan 13.8 GB
+  libres en el disco de %TEMP% (mínimo 20)». El disco C: está al 99 % (13 GB libres de 953). Lo mío ahí son
+  0.2 GB: no alcanza con borrar lo mío y no toqué lo de otros. **Hace falta que Gato libere espacio.**
+  - Lo que sí revisé, a tamaño completo y sin navegador: las capas nuevas de la laminilla y de los fondos en ligera
+    (y la prueba a 1648 px): cuatro orillas del cubreobjetos, carro completo en la capa móvil, sin pedazos sueltos.
+  - Lo que nadie ha visto todavía: la página de la unidad abierta en un navegador (ni una sola vez), el paramecio
+    con el carro moviéndose, las hojas de la célula con el borde verde. `eslint`, `node --check` y
+    `revisar:duenos` pasan; eso no prueba que la página funcione.
+  - Para correrlo cuando haya espacio (una sola tanda, unos 35 min):
+    `CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-unidad|paramecio|look-dev" "<las tres suites y las dos capturas>"`.
+- **No subí** los commits de las partes 1 y 3: están sin probar. Subí solo el diseño.
+
+**Decisiones que tomé**
+1. La misión va en un visor sencillo de la página (foto real, enfoque y recorrer), no dentro del microscopio: el
+   microscopio escribe el nombre de la muestra. Queda como hueco y pedido a A.
+2. La laminilla de práctica del microscopio es la de agua de charco.
+3. Tres laminillas (cebolla sin teñir, cebolla rosa, mejilla azul), una al azar por aparato.
+4. La etiqueta se arma con fichas, sin escribir.
+5. La unidad recuerda el paso (`localStorage`, `cv-unidad-lo-vivo-v1`), aunque el estándar §8 pide arrancar igual.
+6. No enlacé `kit/demo.css` (fija el alto de la página): la unidad repite el estilo de los botones.
+7. En la suite, la plasmólisis se hace de verdad solo a 412 px; a 360 y 390 el aviso se simula, y se dice.
+8. El carro se mueve completo en los dos ejes, como en el deluxe de C. En un microscopio de verdad la perilla X
+   mueve solo la pinza sobre la barra: si se quiere así, hay que separar la malla del carro (es de C).
+
+### 23 dic (madrugada, modo noche) · unidad «Lo vivo de cerca», probada; misión con tres muestras
+
+- **Disco:** 46 GB libres. Todo corrió por turno, una prueba formada a la vez, cada turno de menos de 30 min.
+- **Resultados.**
+  - Unidad (`probar-unidad.mjs`, toques reales a 360 / 390 / 412, DPR 3): **184 de 184**, tres veces (la última con
+    el código final y las tres muestras).
+  - Célula (`look-dev-sub`): **105 de 105**. Los cuadros por segundo y la carga de esa corrida no cuentan como
+    medida: no fue una ronda de rendimiento.
+  - Paramecio: 131, 132 y 132 de 133 en tres turnos. Cada vez falló una comprobación distinta, las tres por
+    tiempos de la prueba con un animal que nada, ninguna por las capas nuevas: (1) la rapidez con metilcelulosa se
+    leía antes de que frenara; (2) «la imagen baja al girar la perilla» se medía sobre el animal, que se mueve
+    solo; (3) el toque para la etiqueta del macronúcleo caía en la parte vecina. Los tres arreglos son solo de la
+    prueba (espera la condición, mide un punto fijo de la muestra, reintenta el toque hasta 3 veces); los umbrales
+    no cambiaron. Resultado del cuarto turno: ver al final de esta sección.
+- **Capturas revisadas a tamaño completo.** Yo abrí: unidad a 390 (14) y, de la primera corrida, 412, 360 y
+  proyector; célula a 412 (14). Dos ayudantes abrieron: célula a 360 y 390 (28) y unidad final a 360, 412 y
+  proyector (33). Lo que reportaron lo abrí yo antes de anotarlo.
+- **Lo que me atoró o aburrió al recorrerla como alumno a 390 (desde las capturas, no con el dedo), y qué hice.**
+  1. Paso 3 con la mejilla azul: manchas borrosas, no se distingue una orilla → **fuera de la misión**.
+  2. Paso 3 con la mejilla rosa: al enfocar se abría en una zona casi vacía → recorte nuevo, con las células al
+     centro.
+  3. Paso 1: la caja de laminillas ocupaba media pantalla → más chica (y en proyector su letrero ya no se sale).
+  4. Pasos 2 y 6, microscopio o célula abiertos: la barra de arriba llevaba cuatro renglones a 360 → avisos cortos.
+  5. Paso 3: decía «Está fuera de foco» ya enfocada; letreros de hueco que empezaban en minúscula → corregido.
+  6. **Sigue atorando, no es mío:** el paso 2 abre el microscopio con su portada («mira células de cebolla», botón
+     «Empezar» y guía larga) mientras la unidad dice «agua de charco». Es de A (modo «sin nombre», aviso de
+     «terminé de enfocar» y guía corta: está en «Pedidos», «A A · microscopio»).
+  7. **Sigue aburriendo un poco:** en el paso 3 las tres preguntas quedan debajo de la foto y hay que subir y bajar.
+     No lo cambié: es diseño (decisión de Gato, abajo).
+- **Misión con tres muestras, cada una con foto y licencia** (`datos.js`, `fotos/creditos.json`): cebolla sin teñir
+  (CC0), cebolla rosa (CC BY-SA 4.0) y mejilla rosa (CC BY 4.0, recorte de 1300 px del original, sin cambiar
+  tamaño). Dos de planta y una de animal: adivinar «planta» acierta 2 de 3, pero sin la razón correcta no se avanza.
+  Con esto ya no sirve «la azul es animal»; queda el atajo «sin color = planta» (falta una mejilla sin teñir).
+- **Fotos buscadas en Commons** (licencia leída en la página de cada archivo; tabla en
+  `docs/unidad-lo-vivo-de-cerca.md` §1.1): hay otra mejilla CC0 nítida, pero es una sola célula y no sirve para
+  «¿cómo están acomodadas?»; dos cebollas con burbuja (CC BY-SA); **ninguna mejilla con burbuja**.
+- **Vistos en las capturas y no cambiados** (son de la célula, de antes de esta ronda; para la siguiente, con su
+  suite): a 360 × 640 dentro de la unidad la mesa tapa medio renglón de la guía, el ocular sale chico y la perilla
+  no lleva su letrero «Micrométrico»; la guía se queda en «Gotero lleno de agua con sal.» cuando el renglón de
+  abajo ya dice «0 gotas»; «mínimo 80 %» no se entiende solo; brillo gris en diagonal sobre la laminilla; letreros
+  de los frascos muy juntos.
+- **Lo que no comprobé:** celular de verdad; el recorrido con el dedo (lo hice desde capturas); en la suite la
+  plasmólisis se hace de verdad solo a 412 (a 360 y 390 el aviso se simula) y el aviso del microscopio se simula a
+  360 y 412 (a 390 se usa el botón manual); los minutos por paso siguen siendo cálculo.
+
+**Decisiones que tomé esta noche**
+1. La mejilla azul sale de la misión (borrosa y delataba por el color). Su foto y su crédito siguen en el repo.
+2. No usé la mejilla CC0 de una sola célula: cambiaría la pregunta del acomodo.
+3. No toqué la maqueta de la célula a 360 ni sus textos: es otra pieza con su suite; quedó anotado.
+4. Tras tres fallas del paramecio (todas de la prueba), un solo turno más y, pase o no, sigo con lo demás.
+- **Cuarto turno del paramecio (04:48–04:57, 8.9 min, sin otro carril corriendo): 133 de 133.** Con eso las tres
+  suites pasan completas con las capas nuevas. Del paramecio abrí yo el carro de cerca a 360, 390 y 412 y «en la
+  orilla» a 390: cubreobjetos con sus cuatro orillas, carro entero con la laminilla, sin recortes.
+- **Capturas del paramecio (57), abiertas una por una por un ayudante; lo que marcó lo abrí yo.** Las capas nuevas
+  están bien en las tres medidas (cuatro orillas, carro entero y pegado a la laminilla, nada café suelto). Lo demás
+  es del paramecio de antes de esta ronda y **no lo cambié** (queda para su siguiente vuelta, con su suite):
+  la etiqueta «Surco oral» se sale del ocular por la izquierda o tapa a un segundo paramecio (360 y 412, en
+  deluxe y ligera); la tira de papel usada queda cortada por la orilla de la mesa; con el papel puesto la guía
+  sigue en «Gotero lleno de metilcelulosa.»; dice «vacuolas de alimento: 9» cuando ya no se dibuja ninguna; en
+  el cuaderno, a 390, la hora se parte en dos renglones; el tubo del gotero casi no se ve; en ligera no se leen
+  los letreros de los frascos. Tres capturas salen en otro momento que sus gemelas (412-05 a media vuelta de la
+  cámara, 390-11, y los latidos en 07 y 10): es de cuándo toma la foto la prueba, no de la página.
+- **Último turno (05:25–05:27, 2.1 min): unidad 184 de 184** con el letrero de la laminilla corregido en proyector
+  (`unidad.css`); abrí la captura de proyector y la de 360: «cebolla» ya cabe y en el cel no cambió nada.

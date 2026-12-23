@@ -206,6 +206,21 @@ for ls in list(fs.linesets):
     fs.linesets.remove(ls)
 
 
+# Las cuatro orillas de arriba del cubreobjetos van marcadas: su silueta de atrás y de la izquierda queda 4 micras
+# debajo de la franja verde del canto y la tinta la daba por tapada (solo salían la de abajo y la de la derecha).
+for ob in [o for o in tinta_canto.objects if o.name == "cubre"]:
+    me = ob.data
+    xs, ys, zs = ([v.co[i] for v in me.vertices] for i in range(3))
+    lados = ((0, min(xs)), (0, max(xs)), (1, min(ys)), (1, max(ys)))
+    marcas = []
+    for e in me.edges:
+        a, b = me.vertices[e.vertices[0]].co, me.vertices[e.vertices[1]].co
+        arriba = min(a[2], b[2]) > max(zs) - 1e-7
+        marcas.append(arriba and any(abs(a[i] - k) < 1e-7 and abs(b[i] - k) < 1e-7 for i, k in lados))
+    at = me.attributes.get("freestyle_edge") or me.attributes.new("freestyle_edge", "BOOLEAN", "EDGE")
+    at.data.foreach_set("value", marcas)
+    print(f"cubreobjetos: {sum(marcas)} aristas marcadas para la tinta")
+
 sin_tinta_sepia = bpy.data.collections.new("sin_tinta_sepia")   # lo que no lleva la tinta sepia: sin aristas y el vidrio fino
 sc.collection.children.link(sin_tinta_sepia)
 for ob in list(sin_aristas.objects) + list(tinta_vidrio.objects) + list(tinta_canto.objects):
@@ -215,7 +230,7 @@ for ob in list(sin_aristas.objects) + list(tinta_vidrio.objects) + list(tinta_ca
 def juego(nombre, grosor, tipos, color=TINTA, solo=None):
     ls = fs.linesets.new(nombre)
     ls.select_by_visibility, ls.visibility, ls.select_by_edge_types = True, "VISIBLE", True
-    for t in ("select_silhouette", "select_border", "select_crease", "select_external_contour"):
+    for t in ("select_silhouette", "select_border", "select_crease", "select_external_contour", "select_edge_mark"):
         setattr(ls, t, t in tipos)
     ls.select_by_collection = True
     ls.collection, ls.collection_negation = (solo, "INCLUSIVE") if solo else (sin_tinta_sepia, "EXCLUSIVE")
@@ -226,7 +241,7 @@ def juego(nombre, grosor, tipos, color=TINTA, solo=None):
 juego("silueta", 2.6, ("select_silhouette", "select_border", "select_external_contour"))
 juego("aristas", 0.9, ("select_crease",))
 juego("vidrio", 1.1, ("select_silhouette", "select_border", "select_external_contour"), color="6F8E99", solo=tinta_vidrio)
-juego("canto", 1.5, ("select_silhouette", "select_external_contour"), color=CANTO, solo=tinta_canto)
+juego("canto", 1.5, ("select_silhouette", "select_external_contour", "select_edge_mark"), color=CANTO, solo=tinta_canto)
 
 # ---------------------------------------------------------------- cámara fija (un solo ángulo, dos encuadres)
 # «mesa»: todo lo que se usa. «acción»: la laminilla de cerca (la página se acerca sola cuando llevas el gotero o el
@@ -323,7 +338,9 @@ FRENTES = {"frasco-frente": "sub_frasco_" + PRIMERO}
 # hueco, «holdout») y hacer-niveles.mjs se queda con el color de la primera donde la segunda tiene alfa. Antes se
 # recortaba por diferencia con el cuadro sin laminilla y se perdía casi todo el borde: vidrio claro sobre platina oscura.
 LAM_MOVIL = bool(bpy.data.objects["sub_laminilla"].get("cv_movil"))
-LAMINILLA = [o for o in de("sub_laminilla") if not bajo(o, "sub_charco")] if LAM_MOVIL else []
+# Con la laminilla va el carro entero (barra con su regla, pinza y las dos perillas): es el que la empuja. En el deluxe
+# de C el nodo «micro_carro» se mueve completo en los dos ejes (demo.js: micro_carro.position.set(carroX, 0, −carroY)).
+LAMINILLA = [o for o in de("sub_laminilla", "micro_carro") if not bajo(o, "sub_charco")] if LAM_MOVIL else []
 SUELTOS = de("sub_gotero", "sub_papel", "sub_gota", "sub_charco") + LAMINILLA
 FIJOS = [o for o in MALLAS if o not in SUELTOS]
 # capa: (objetos, nodo del ancla)
@@ -404,17 +421,29 @@ if LAM_MOVIL:
             for s_ in o.material_slots:
                 s_.material = tapa
         sepia = [ls for ls in fs.linesets if ls.name in ("silueta", "aristas")]
-        for ls in sepia:                                 # en la máscara solo cuenta la tinta de la laminilla
-            ls.show_render = False
+        solo_movil, sin_movil = bpy.data.collections.new("tinta_movil"), bpy.data.collections.new("sin_tinta_fija")
+        for o in LAMINILLA:                              # en la máscara solo cuenta la tinta de lo que se mueve
+            sin_movil.objects.link(o)
+            if o.name not in sin_tinta_sepia.objects:
+                solo_movil.objects.link(o)
+        for o in sin_tinta_sepia.objects:
+            if o.name not in sin_movil.objects:
+                sin_movil.objects.link(o)
+        for ls in sepia:
+            ls.collection, ls.collection_negation = solo_movil, "INCLUSIVE"
         rendir(os.path.join(SALIDA, "laminilla-mascara.png"), FIJOS + LAMINILLA, u0 + w / 2, v1 - h / 2, w, h, pw, ph, GROSOR * TINTA_CERCA)
         for ls in fs.linesets:                           # y la tinta de lo fijo que pisa la laminilla se le resta
             ls.show_render = ls.name != "canto"
+        for ls in sepia:
+            ls.collection, ls.collection_negation = sin_movil, "EXCLUSIVE"
         for o, _ in antes:
             for s_ in o.material_slots:
                 s_.material = tapa
         rendir(os.path.join(SALIDA, "laminilla-tapa.png"), FIJOS + LAMINILLA, u0 + w / 2, v1 - h / 2, w, h, pw, ph, GROSOR * TINTA_CERCA)
         for ls in fs.linesets:
             ls.show_render = True
+        for ls in sepia:
+            ls.collection, ls.collection_negation = sin_tinta_sepia, "EXCLUSIVE"
         for o, mats_ in antes + antes_f:
             for s_, m_ in zip(o.material_slots, mats_):
                 s_.material = m_
