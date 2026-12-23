@@ -2,11 +2,12 @@
 //   masa: de 0 (ligera) a 1 (pesada); de ahí salen todos sus tiempos (ritmo.js) · t: segundos después de «entra»
 //   de: desde dónde llega el globo, en metros · ancla: por dónde se une, de -1 a 1 en su caja ([0, -1, 0] = por abajo)
 const M = "../interactivos/";
+//   quitar: lo que aquí no se ve (o casi) y pesa: con todo destapado hay que caber en 120 000 triángulos (docs/lecciones.md, 4)
 export const ELENCO = [
   {
     id: "microscopio", archivo: M + "microscopio-demo/microscopio-ligera.glb", entra: 0.4,
     columna: { x: 0.03, y: 0, z: 0, r: 0.152 }, escala: 1.55, giro: -0.42,
-    quitar: ["micro_aceite", "micro_caja_laminillas", "micro_papel_seda", "micro_funda", "clavija", "micro_laminilla_mejilla", "micro_laminilla_mejilla_puntos", "micro_laminilla_lapiz"],
+    quitar: ["micro_aceite", "micro_caja_laminillas", "micro_papel_seda", "micro_funda", "clavija", "micro_laminilla_mejilla", "micro_laminilla_mejilla_puntos", "micro_laminilla_lapiz", "micro_cremallera"],
     piezas: [
       { n: "micro_base", masa: 1, t: 0, de: [0, 0.03, 0] },
       { n: "micro_brazo", masa: 0.8, t: 0.4, de: [0, 0.05, -0.03] },
@@ -48,7 +49,7 @@ export const ELENCO = [
   {
     id: "estereoscopio", archivo: M + "estereoscopio/estereoscopio.glb", entra: 5.4,
     columna: { x: -0.275, y: -0.17, z: 0.16, r: 0.142 }, escala: 1.15, giro: 0.35,
-    quitar: ["estereo_placa_cristal", "estereo_tapa_objetivos", "funda_doblada", "funda_puesta"],
+    quitar: ["estereo_placa_cristal", "estereo_tapa_objetivos", "funda_doblada", "funda_puesta", "estereo_selector", "estereo_perilla_der"],
     piezas: [
       { n: "estereo_base", masa: 0.95, t: 0 },
       { n: "estereo_columna", masa: 0.5, t: 0.34, de: [0, 0.03, 0] },
@@ -66,7 +67,7 @@ export const ELENCO = [
   },
   {
     id: "balanza", archivo: M + "balanza/balanza.glb", entra: 6.3,
-    columna: { x: 0.31, y: -0.17, z: 0.17, r: 0.168 }, escala: 0.8, giro: -0.3,
+    columna: { x: 0.255, y: -0.17, z: 0.17, r: 0.168 }, escala: 0.8, giro: -0.3,
     quitar: ["balanza_espatula", "balanza_frasco_sal", "balanza_vidrio_reloj"],
     piezas: [
       { n: "balanza_base", masa: 0.85, t: 0 },
@@ -75,7 +76,7 @@ export const ELENCO = [
       { n: "balanza_platillo", masa: 0.15, t: 0.74, de: [0, 0.05, 0] },
     ],
     manta: {
-      color: "#3D7DE0", lado: 0.6, fondo: 0.44, giro: 0.08, jala: 1,
+      color: "#3D7DE0", lado: 0.55, fondo: 0.42, giro: 0.08, jala: 1,
       cuerpos: [
         { pieza: "balanza_base", x: 0.02, z: 0, ax: 0.2, az: 0.04, alto: 0.05 },
         { pieza: "balanza_base", x: 0.205, z: 0, ax: 0.024, az: 0.034, alto: 0.142 },

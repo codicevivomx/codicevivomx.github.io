@@ -1,0 +1,22 @@
+// LOS TEXTOS DE LA PÁGINA. Cambia lo que está entre comillas y guarda; no hay que hacer nada más.
+window.TEXTOS = {
+  titulo: "Amoxtli",
+  frase: "Un laboratorio de ciencias que se usa con las manos",
+  informacion: "Microscopio, balanza, mechero y más. Gira, enfoca, mide y mezcla, paso a paso, como en el laboratorio. Sin instalar nada y sin registro.",
+  detalle: "Amoxtli significa libro en náhuatl.",
+  boton: "Entrar al laboratorio",
+
+  // botones chicos
+  pausar: "Pausar",
+  seguir: "Seguir",
+  sonidoNo: "Sonido apagado",
+  sonidoSi: "Sonido prendido",
+
+  // nombre de cada herramienta (sale al pasar el ratón, con el teclado y en los lectores de pantalla)
+  tapada: "Quitar la manta",
+  microscopio: "Microscopio",
+  mechero: "Mechero de Bunsen",
+  probeta: "Probeta",
+  estereoscopio: "Estereoscopio",
+  balanza: "Balanza granataria",
+};

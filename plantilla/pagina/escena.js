@@ -3,13 +3,14 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { uSolVista, uTiempo, materiales, halo } from "../interactivos/kit/npr.js";
+import { crearFlama } from "../interactivos/mechero/flama.js";
 import { crearCalidad } from "../interactivos/kit/calidad.js";
 import { ELENCO, RAFAGA, REPOSO } from "./elenco.js";
 import { prepararModelo, posar, crearEstallidos, crearGlobos } from "./globo.js";
 import { crearManta } from "./manta.js";
 import { caracter, golpe, brinco, solista, encaje, resorte, ruido, suave, limitar, mezcla, azar } from "./ritmo.js";
 
-const SOL = new THREE.Vector3(-0.42, 0.78, 0.6).normalize(), Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0);
+const SOL = new THREE.Vector3(-0.72, 0.66, 0.2).normalize(), Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0);
 const TINTA = "#1d1712", SUBE = 0.62, piso = (y) => [y - 0.36, y - 0.07];      // piso: entre qué alturas se pierde cada columna en lo oscuro
 
 const COLUMNA_VS = /* glsl */ `varying vec3 vN, vP; varying float vAlto;
@@ -24,6 +25,7 @@ void main() {
     c *= 1.0 - 0.62 * uSombra.w * (1.0 - smoothstep(uSombra.z * 0.35, uSombra.z, s));
     c += uFuego * uFuerza * exp(-s * s * 2.2);
   }
+  c += vec3(0.05, 0.10, 0.20) * smoothstep(0.45, 0.95, vN.x);                 // filo frío del lado de la sombra: la despega del fondo
   gl_FragColor = vec4(c, smoothstep(uPiso.x, uPiso.y, vAlto));
   #include <colorspace_fragment>
 }`;
@@ -37,7 +39,7 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
   const perfil = { id: "pagina", bandas: true, facetado: false, grano: Q.nivel === "alta", tinta: { value: new THREE.Color(TINTA) }, vela: { value: new THREE.Vector2(1, 1) } };
   const cargador = new GLTFLoader(); cargador.setMeshoptDecoder(MeshoptDecoder);
   const estallidos = crearEstallidos(E), globos = crearGlobos(E, TINTA), chispas = crearPolvo(E), brillo = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: "#ff9a3c", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
-  E.add(brillo);
+  const flama = crearFlama({ base: 0.0095 }); E.add(brillo, flama.malla);
 
   // ---- columnas (existen desde el principio; suben cuando le toca a su instrumento)
   const actores = elenco.map((def, i) => {
@@ -78,24 +80,24 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
     g.getObjectByName("micro_base").traverse((m) => { if (m.isMesh && new THREE.Box3().setFromObject(m).min.z < -0.2) fuera.push(m); });
     fuera.forEach((m) => m.removeFromParent());
   }
-  // la manguera del gas: sale del mechero, baja por la orilla de la columna y se pierde en lo oscuro
+  // la manguera del gas: sale del mechero, cuelga y rodea la columna por detrás, donde se esconde su punta
   function manguera() {
-    const curva = new THREE.CatmullRomCurve3([[0.03, 0.028, 0], [0.05, 0.027, 0.004], [0.068, 0.012, 0.012], [0.086, -0.03, 0.02], [0.088, -0.12, 0.024], [0.084, -0.28, 0.02], [0.086, -0.46, 0.02]].map((p) => new THREE.Vector3(...p)));
+    const curva = new THREE.CatmullRomCurve3([[0.03, 0.028, 0], [0.05, 0.027, 0.004], [0.072, 0.01, 0.002], [0.083, -0.028, -0.012], [0.08, -0.064, -0.036], [0.066, -0.074, -0.056]].map((p) => new THREE.Vector3(...p)));
     const m = new THREE.Mesh(new THREE.TubeGeometry(curva, 40, 0.0052, 10), new THREE.MeshBasicMaterial({ name: "manguera_coral" }));
     m.material.userData = { cv_tipo: "coral", cv_hex: "E8613C" };
     const g = new THREE.Group(); g.name = "manguera"; g.add(m); return g;
   }
   function prepararProbeta(A) {
     const liq = A.nodos.probeta_liquido.o, men = A.nodos.probeta_menisco.o;
-    for (const o of [liq, men]) o.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.uniforms = { ...m.material.uniforms, uSol: uSolVista, uColor: { value: new THREE.Color(o === liq ? "#e0489a" : "#f27ab8") }, uOpacidad: { value: 0.78 } }; } });
+    for (const o of [liq, men]) o.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.uniforms = { ...m.material.uniforms, uSol: uSolVista, uColor: { value: new THREE.Color(o === liq ? "#e8308f" : "#ff86c2") }, uOpacidad: { value: 0.82 } }; m.renderOrder = 3; } });     // después del vidrio, que lo deslavaba
     liq.visible = men.visible = false;
     const b = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffd3ea", transparent: true, opacity: 0.85 }), 9);
-    b.frustumCulled = false; b.renderOrder = 3; liq.parent.add(b); A.burbujas = b;
+    b.frustumCulled = false; b.renderOrder = 4; liq.parent.add(b); A.burbujas = b;
   }
 
   // ---- tiempo
   let T = 0, vida = 0, ancho = 0, alto = 0; const puntero = { x: 0, y: 0, sx: 0, sy: 0 }, O = new THREE.Object3D(), v = new THREE.Vector3(), q = new THREE.Quaternion();
-  const encuadre = solo ? { x: actores[0].col.position.x, y: elenco[0].columna.y + 0.24, ancho: 0.68, alto: 0.72 } : { x: 0.02, y: 0.105, ancho: 1.0, alto: 0.96 };
+  const encuadre = solo ? { x: actores[0].col.position.x, y: elenco[0].columna.y + 0.24, ancho: 0.68, alto: 0.72 } : { x: 0.03, y: 0.105, ancho: 1.06, alto: 0.96 };
 
   /** avanza dt segundos. El guion se detiene si el siguiente instrumento no ha bajado; lo demás sigue vivo. */
   function avanzar(dt) {
@@ -160,19 +162,19 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
       N.micro_tornillo_micro.extra.giro.setFromAxisAngle(X, -f * 5);
     }
     if (A.def.id === "mechero") {
-      const prende = s - 1.35, flamas = ["mechero_flama_amarilla", "mechero_flama_azul", "mechero_flama_cono"].map((n) => N[n].o);
-      if (nuevo) A.viva.azul = azar(turno + 2) > 0.4 ? !A.viva.azul : !!A.viva.azul;
-      const meta = prende > 1.1 && A.viva.azul !== false ? (A.viva.azul = true, 1) : 0;
+      const prende = s - 1.35;
+      if (nuevo) A.viva.t = T;                                       // en reposo, amarilla (la que se ve); un rato azul cuando le toca o al tocarla
+      const meta = +(T - (A.viva.t ?? -9) < 2.8) ^ +!!A.viva.azul;
       A.viva.mezcla = mezcla(A.viva.mezcla || 0, meta, 1 - Math.exp(-dt * 7));
       const b = prende > 0 ? 1 - resorte(prende, 14, 0.3).x : 0, m = A.viva.mezcla, tiembla = 1 + 0.07 * ruido(vida * 9, 3) + 0.05 * ruido(vida * 17, 4);
       const viento = Math.exp(-(((T - RAFAGA - 0.4) / 0.3) ** 2));
-      [1 - m, m, m].forEach((p, i) => {
-        const o = flamas[i], e = b * suave(p * 1.6); o.visible = e > 0.02;
-        o.scale.set(e * (0.8 + 0.2 * p), e * (tiembla + (i ? 0 : 0.12 * ruido(vida * 5, 8))), e * (0.8 + 0.2 * p)); o.rotation.z = -0.5 * viento - 0.05 * ruido(vida * 1.3, 6);
-      });
+      N.mechero_flama_amarilla.o.getWorldPosition(brillo.position);
+      flama.malla.visible = b > 0.02;
+      flama.poner({ base: brillo.position, alto: b * mezcla(0.17, 0.115, m) * (1 - 0.25 * viento), ancho: b * mezcla(0.024, 0.021, m), mezcla: m, cono: m, conoAlto: 0.05 * b * tiembla, tms: vida * 1000, camara: C });
+      flama.malla.rotation.z = -0.55 * viento - 0.04 * ruido(vida * 1.3, 6);
       N.mechero_collarin.extra.giro.setFromAxisAngle(Y, m * 1.5);
-      A.nodos.mechero_flama_amarilla.o.getWorldPosition(brillo.position); brillo.position.y += 0.04;
-      brillo.scale.setScalar(0.5 * (0.95 + 0.05 * tiembla)); brillo.material.color.set("#ff9a3c").lerp(new THREE.Color("#4f8dff"), m); brillo.material.opacity = b * tiembla * mezcla(0.34, 0.2, m);
+      brillo.position.y += 0.05;
+      brillo.scale.setScalar(0.5 * (0.95 + 0.05 * tiembla)); brillo.material.color.set("#ff9a3c").lerp(new THREE.Color("#4f8dff"), m); brillo.material.opacity = b * tiembla * mezcla(0.34, 0.32, m);
       A.piedra.material.uniforms.uFuerza.value = b * tiembla * mezcla(0.3, 0.1, m); A.piedra.material.uniforms.uFuego.value.copy(brillo.material.color);
     }
     if (A.def.id === "probeta") {
@@ -215,7 +217,7 @@ export async function crearEscena({ lienzo, marco, solo = null, alCargar, alTron
 
   /** Dónde queda cada instrumento en la pantalla, para poner su botón: { id: { x, y, w, h } } en px del marco. */
   function lugares() {
-    const K = marco.getBoundingClientRect(), L = lienzo.getBoundingClientRect(), r = {}; vida += 0; camara(0);
+    const K = marco.getBoundingClientRect(), L = lienzo.getBoundingClientRect(), r = {}; camara(0);
     for (const A of actores) if (A.piezas) {
       const k = A.def.columna, w = Math.max(A.def.manta ? k.r * 1.9 : 0, Math.min(A.ancho, k.r * 2.1)) / 2, h = A.def.manta ? A.alto + 0.02 : A.alto;
       const p = [[-w, 0], [w, 0], [0, h]].map(([x, y]) => { v.set(k.x + x, k.y + y, k.z).project(C); return [(v.x + 1) / 2 * L.width + L.left - K.left, (1 - v.y) / 2 * L.height + L.top - K.top]; });

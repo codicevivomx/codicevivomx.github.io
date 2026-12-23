@@ -57,7 +57,9 @@ La ráfaga termina a la derecha a propósito: **entrega la mirada a la informaci
 - Los instrumentos conservan su color. El color nuevo entra por las **mantas**: verde azulado y azul, parientes del
   verde de Biología y el azul de Física. Nada café ni sepia. El único rojo de la interfaz es el grana del botón.
 - Columnas en gris azulado, dos tonos arriba del fondo: están para dar altura, no para verse.
-- Un sol cálido de arriba a la izquierda, sombra fría (la de Tlahcuilo) y sombra de contacto. La flama da un halo tenue.
+- Un sol cálido muy de lado, desde la izquierda (de frente todo salía plano), sombra fría (la de Tlahcuilo) y sombra de contacto. La flama da un halo tenue.
+- La flama descansa en amarillo y se pone azul por momentos o al tocarla. La azul casi no se ve en lo oscuro, y en el
+  laboratorio la amarilla es justo la que se deja en espera por visible.
 
 ### 3.3 Composición
 
@@ -77,7 +79,7 @@ La ráfaga termina a la derecha a propósito: **entrega la mirada a la informaci
 
 ### 3.5 Sonido
 
-- Apagado hasta que se active. Pop sintetizado (0 KB): grave y corto en lo pesado, agudo en lo ligero. El microscopio
+- Apagado hasta que se active. Pop sintetizado (0 KB): grave y largo en lo pesado, agudo y corto en lo ligero. El microscopio
   suena de grave a agudo, como una escalita: **el armado es una melodía**.
 - Bajo la manta el mismo pop suena apagado, con un filtro.
 
@@ -143,3 +145,23 @@ las primeras vueltas se vieron con un dibujante por software en node que corre e
 | 1 | El «globo» parecía la misma pieza en chico: los modelos tienen pocos vértices y al volverlos bola se juntaban en los polos. El aro del estallido parecía mira de videojuego. Instrumentos chicos sobre columnas enormes: otra vez vacío | Un globo de hule de verdad, con nudo y brillo, del color de la pieza; al tronar nace la pieza, todavía redonda. Fuera el aro. Instrumentos 40 % más grandes, columnas más delgadas |
 | 2 | Las tiras de hule formaban una margarita. La pieza nacía muy chica y quedaba un hueco al tronar. Hasta tres globos a la vez. La base se hundía en la columna al pasarse de aire | Tiras acostadas sobre la piel del globo, desiguales. La pieza nace casi del tamaño del globo. Las piezas de apoyo (guía, piñón, luz) salen calladas, sin globo. Al engordar, la pieza sube |
 | 3 | Bajo la manta: la tela se resbalaba sola, parecía cartón y los oculares la atravesaban (un fantasma con ojos) | La tela se agarra de lo que toca, dobla más, tiene esquinas redondas y choca con bloques fieles a cada pieza. Lo de abajo no se dibuja hasta que la mano la levanta |
+| 4 (ya en Chrome) | El microscopio y las mantas salían planos y quemados. La flama de polígonos parecía un rayo. Orillas de la tela con picos. El líquido, deslavado por el vidrio | Luz de lado. Flama del mechero del repo (`mechero/flama.js`). La tela se dibuja con el doble de nudos de los que se simulan. El líquido se pinta después del vidrio. Los globos casi blancos bajan un tono para que se vea su brillo |
+| 5 (ya en Chrome) | La manguera colgaba cortada en el aire hasta que llegaba la columna de enfrente. Con todo destapado, 139 000 triángulos | La manguera rodea su columna y esconde la punta. Fuera tres piezas que no se ven y pesan |
+
+## 9. Crítica de la pantalla completa
+
+- La manta azul se metía bajo el recuadro y se salía del celular: más chica y más al centro.
+- Pausa y sonido caían encima de una manta: ahora van arriba a la derecha, donde no pasa nada.
+- En 390×844 el botón quedaba cortado: herramientas e información más compactas; cabe todo en una pantalla.
+
+## 10. Medidas (Chrome en esta PC; falta un celular de verdad)
+
+| | Entrada | Reposo |
+|---|---|---|
+| Tarjeta de video, procesador ×4 más lento | 74 a 83 cuadros por segundo | 70 a 72 |
+| Sin tarjeta (dibujo por software), procesador ×4 más lento | 35 | **23**: abajo de la meta de 30 |
+
+- **Peso:** 838 KB en total (modelos 581, código 202, fuente 48). Primer texto a 0.8–1.0 s, sirviendo desde esta PC, sin red.
+- **Por cuadro:** 80 llamadas y 104 506 triángulos con las mantas puestas (tope: 200 y 120 000).
+- En reposo lo que más cuesta es la tela, no el dibujo. Si un celular real no llega a 30, lo primero es simularla a la
+  mitad de pasos cuando nadie la toca.

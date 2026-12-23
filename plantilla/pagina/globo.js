@@ -156,7 +156,7 @@ export function crearGlobos(escena, tinta, max = 6) {
   };
 }
 const hsl = {};
-function tenir(color, hex) { color.set("#" + hex).getHSL(hsl); if (hsl.l < 0.12) color.setHSL(0.62, 0.16, 0.16); return color; }     // el hule negro no se vería sobre el fondo oscuro
+function tenir(color, hex) { color.set("#" + hex).getHSL(hsl); if (hsl.l < 0.12) color.setHSL(0.62, 0.16, 0.16); if (hsl.l > 0.72) color.setHSL(hsl.h, hsl.s, 0.72); return color; }     // el hule negro no se vería sobre el fondo; en el casi blanco no se vería el brillo
 
 // ---------------------------------------------------------------- el estallido
 // Tiras de hule del color de la pieza. Chico y corto: acompaña al inflado, no compite con él.

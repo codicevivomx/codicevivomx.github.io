@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1216">
+<title>Amoxtli · Laboratorio de ciencias</title>
+<meta name="description" content="Un laboratorio de ciencias para secundaria que se usa con las manos, sin instalar nada y sin registro.">
+<link rel="icon" href="../biblioteca/icono-amoxtli.png" type="image/png">
+<link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pagina.css">
+<script src="textos.js"></script>
+<script type="importmap">
+{ "imports": { "three": "../interactivos/microscopio-demo/vendor/three.module.min.js", "three/addons/": "../interactivos/microscopio-demo/vendor/addons/" } }
+</script>
+<!-- armado:inicio entrada="pagina.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
+<link rel="modulepreload" href="armado/pagina.js">
+<script type="module">import(/[?&]fuente\b/.test(location.search) ? "./pagina.js" : "./armado/pagina.js");</script>
+<!-- armado:fin -->
+</head>
+<body>
+<main class="inicio">
+  <canvas id="lienzo" aria-hidden="true"></canvas>
+  <h1 data-texto="titulo"></h1>
+  <div class="escenario" id="escenario"></div>
+  <div class="mandos">
+    <button type="button" id="pausa" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M8 5v14M16 5v14"/><path class="i-seguir" d="M8 5l11 7-11 7z"/></svg><span></span></button>
+    <button type="button" id="sonido" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/><path class="i-ondas" d="M16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11"/><path class="i-mudo" d="M17 10l4 4M21 10l-4 4"/></svg><span></span></button>
+  </div>
+  <section class="informacion" aria-labelledby="frase">
+    <h2 id="frase" data-texto="frase"></h2>
+    <p data-texto="informacion"></p>
+    <a class="entrar" href="../biblioteca/" data-texto="boton"></a>
+    <p class="detalle" data-texto="detalle"></p>
+  </section>
+</main>
+<noscript><p class="sin-js"><a class="entrar" href="../biblioteca/">Entrar al laboratorio</a></p></noscript>
+<script>document.querySelectorAll("[data-texto]").forEach(function (e) { e.textContent = TEXTOS[e.dataset.texto]; });</script>
+</body>
+</html>

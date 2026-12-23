@@ -1,0 +1,52 @@
+/* Inicio de Amoxtli. El fondo es el de la presentación; el texto nunca se mueve. */
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url(fuentes/inter-latin.woff2) format("woff2"); }
+:root { --fondo: #0f1216; --tinta: #fff; --gris: #c3c8d1; --grana: #b5303f; --aire: clamp(20px, 5vw, 96px); --luz: 50% 330px; }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--fondo); -webkit-text-size-adjust: 100%; }
+body { color: var(--tinta); font: 400 18px/1.55 Inter, system-ui, sans-serif; overflow-x: hidden; }
+
+.inicio { position: relative; min-height: 100svh; overflow: hidden; border-top: 4px solid var(--grana);
+  display: grid; grid-template-rows: auto auto 1fr; padding: 0 var(--aire) 40px;
+  background: radial-gradient(90vmax 80vmax at var(--luz), #35373d 0, #1b1e23 48%, #0f1216 100%); }
+#lienzo { position: absolute; inset: 0 0 auto; width: 100%; height: 620px; pointer-events: none; }
+h1 { position: relative; font-weight: 800; font-size: clamp(60px, 19vw, 88px); line-height: 1; letter-spacing: -0.055em; padding-top: 16px; text-align: center; }
+.escenario { position: relative; height: clamp(320px, 43svh, 440px); margin: 0 calc(var(--aire) * -1); }
+
+/* cada herramienta es un botón de verdad encima de su dibujo */
+.toque { position: absolute; border: 0; background: none; border-radius: 18px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.toque span { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px); padding: 5px 12px; border-radius: 9px; background: #fff; color: #14171c; font: 600 15px/1.35 Inter, sans-serif; white-space: nowrap; opacity: 0; transition: opacity .15s, transform .15s; pointer-events: none; }
+.toque:focus-visible span, .toque.dicho span { opacity: 1; transform: translate(-50%, -4px); }
+@media (hover: hover) { .toque:hover { z-index: 2; } .toque:hover span { opacity: 1; transform: translate(-50%, -4px); } }
+:focus-visible { outline: 3px solid #8fbcff; outline-offset: 3px; }
+
+.mandos { position: absolute; z-index: 3; right: 10px; top: 100px; display: grid; gap: 8px; }
+.mandos button { min-width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 14px; background: #ffffff14; color: #dfe3ea; cursor: pointer; }
+.mandos [hidden] { display: none; }
+.mandos button:hover { background: #ffffff26; }
+.mandos svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mandos span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.i-seguir, .i-ondas, .quieta .i-pausa, [aria-pressed="true"] .i-mudo { display: none; }
+.quieta .i-seguir, [aria-pressed="true"] .i-ondas { display: inline; }
+
+.informacion { position: relative; margin-top: 4px; padding: 22px 22px 24px; border-radius: 24px; background: #1d2127e6; box-shadow: inset 0 0 0 1px #ffffff17, 0 24px 60px #0006; align-self: start; }
+h2 { font-weight: 700; font-size: clamp(24px, 6.3vw, 32px); line-height: 1.18; letter-spacing: -0.025em; text-wrap: balance; }
+.informacion p { margin-top: 14px; color: var(--gris); text-wrap: pretty; }
+.entrar { display: flex; align-items: center; justify-content: center; min-height: 58px; margin-top: 22px; padding: 12px 28px; border-radius: 16px; background: var(--grana); color: #fff; font-weight: 700; font-size: 19px; text-decoration: none; }
+.entrar:hover { background: #c93b4b; }
+.informacion .detalle { margin-top: 18px; font-weight: 500; color: #a9afba; }
+.sin-js { padding: 0 20px 40px; }
+
+/* PC y proyector: herramientas a la izquierda; a la derecha el título y, debajo, el recuadro */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  :root { --luz: 32% 48%; }
+  body { font-size: clamp(18px, 1.12vw, 26px); }
+  .inicio { height: 100svh; min-height: 600px; grid-template: "arma titulo" 1fr "arma info" 1.35fr / 1.28fr 1fr; column-gap: 3vw; padding-block: 3vh; }
+  #lienzo { height: 100%; }
+  .escenario { grid-area: arma; height: auto; margin: 0 0 0 calc(var(--aire) * -0.6); }
+  h1 { grid-area: titulo; align-self: end; text-align: left; font-size: clamp(88px, 10.2vw, 230px); padding: 0; margin-left: -0.05em; }
+  .informacion { grid-area: info; margin-top: 3.4vh; padding: clamp(26px, 2.2vw, 52px); border-radius: clamp(24px, 1.8vw, 36px); }
+  h2 { font-size: clamp(28px, 2.25vw, 50px); }
+  .entrar { display: inline-flex; font-size: 1.08em; min-height: 3.2em; }
+  .mandos { top: 3vh; right: var(--aire); grid-auto-flow: column; }
+}
+@media (prefers-reduced-motion: reduce) { .toque span { transition: none; } }

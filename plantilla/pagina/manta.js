@@ -37,18 +37,24 @@ void main() {
 /** cuerpos: [{ x, z, ax, az, alto, escala }] en metros: bloques parados en la columna; ax y az son medio ancho y medio fondo. */
 export function crearManta({ n = 26, lado, fondo = lado, color, cuerpos, radio, giro = 0.35, piso, tinta }) {
   const N = n * n, P = new Float32Array(N * 3), A = new Float32Array(N * 3), dx = lado / (n - 1), dz = fondo / (n - 1), hilos = [];
-  const cg = Math.cos(giro), sg = Math.sin(giro), uv = new Float32Array(N * 2), idx = [];
+  const cg = Math.cos(giro), sg = Math.sin(giro);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const k = j * n + i, x = (i / (n - 1) - 0.5) * lado, z = (j / (n - 1) - 0.5) * fondo;
-    P.set([x * cg - z * sg, 0.02 + 0.004 * ruido(i * 0.9 + j * 1.7), x * sg + z * cg], k * 3); uv.set([i / (n - 1), j / (n - 1)], k * 2);
+    P.set([x * cg - z * sg, 0.02 + 0.004 * ruido(i * 0.9 + j * 1.7), x * sg + z * cg], k * 3);
     if (i < n - 1) hilos.push(k, k + 1, dx, 1); if (j < n - 1) hilos.push(k, k + n, dz, 1);
-    if (i < n - 1 && j < n - 1) { hilos.push(k, k + n + 1, Math.hypot(dx, dz), 0.3, k + 1, k + n, Math.hypot(dx, dz), 0.3); idx.push(k, k + n, k + 1, k + 1, k + n, k + n + 1); }
+    if (i < n - 1 && j < n - 1) { hilos.push(k, k + n + 1, Math.hypot(dx, dz), 0.3, k + 1, k + n, Math.hypot(dx, dz), 0.3); }
     if (i < n - 2) hilos.push(k, k + 2, dx * 2, 0.06); if (j < n - 2) hilos.push(k, k + 2 * n, dz * 2, 0.06);
   }
   A.set(P);
   const H = new Float32Array(hilos), nh = H.length / 4;
-  const geo = new THREE.BufferGeometry(), nor = new Float32Array(N * 3);
-  geo.setAttribute("position", new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage));
+  // se simula con pocos nudos y se dibuja con el doble, sobre una curva que pasa por todos: orillas y pliegues redondos
+  const m = 2 * n - 1, D = new Float32Array(m * m * 3), nor = new Float32Array(m * m * 3), uv = new Float32Array(m * m * 2), idx = [];
+  for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
+    const k = j * m + i; uv.set([i / (m - 1), j / (m - 1)], k * 2);
+    if (i < m - 1 && j < m - 1) idx.push(k, k + m, k + 1, k + 1, k + m, k + m + 1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(D, 3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
   const mat = (grosor, side) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side, transparent: true,
@@ -110,10 +116,18 @@ export function crearManta({ n = 26, lado, fondo = lado, color, cuerpos, radio, 
     }
   }
   const P0 = P.slice();
+  // el punto de en medio de cuatro, a lo largo de una fila (de: dónde empieza, s: salto entre nudos, i: impar)
+  function medio(de, s, i) {
+    const a = de + (i - 1) * s, b = de + (i + 1) * s, z = de + Math.max(i - 3, 0) * s, c = de + Math.min(i + 3, m - 1) * s, k = de + i * s;
+    for (let e = 0; e < 3; e++) D[k + e] = 0.5625 * (D[a + e] + D[b + e]) - 0.0625 * (D[z + e] + D[c + e]);
+  }
   function normales() {
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const k = (j * n + i) * 3, a = (j * n + Math.min(i + 1, n - 1)) * 3, b = (j * n + Math.max(i - 1, 0)) * 3, c = (Math.min(j + 1, n - 1) * n + i) * 3, e = (Math.max(j - 1, 0) * n + i) * 3;
-      const ux = P[a] - P[b], uy = P[a + 1] - P[b + 1], uz = P[a + 2] - P[b + 2], wx = P[c] - P[e], wy = P[c + 1] - P[e + 1], wz = P[c + 2] - P[e + 2];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 3, d = (j * m + i) * 6; D[d] = P[k]; D[d + 1] = P[k + 1]; D[d + 2] = P[k + 2]; }
+    for (let j = 0; j < m; j += 2) for (let i = 1; i < m; i += 2) medio(j * m * 3, 3, i);
+    for (let i = 0; i < m; i++) for (let j = 1; j < m; j += 2) medio(i * 3, m * 3, j);
+    for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
+      const k = (j * m + i) * 3, a = (j * m + Math.min(i + 1, m - 1)) * 3, b = (j * m + Math.max(i - 1, 0)) * 3, c = (Math.min(j + 1, m - 1) * m + i) * 3, e = (Math.max(j - 1, 0) * m + i) * 3;
+      const ux = D[a] - D[b], uy = D[a + 1] - D[b + 1], uz = D[a + 2] - D[b + 2], wx = D[c] - D[e], wy = D[c + 1] - D[e + 1], wz = D[c + 2] - D[e + 2];
       const x = wy * uz - wz * uy, y = wz * ux - wx * uz, z = wx * uy - wy * ux, l = Math.hypot(x, y, z) || 1;
       nor[k] = x / l; nor[k + 1] = y / l; nor[k + 2] = z / l;
     }
