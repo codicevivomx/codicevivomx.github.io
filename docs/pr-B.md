@@ -1,6 +1,6 @@
 # PR de B · sub-simuladores · `unidades/sub-simuladores` → `main`
 
-- **PR «B · paramecio · 31 dic 2026»** (lo abre Gato después de revisar; el anterior, #90, ya está fusionado).
+- **Paramecio** (ya fusionado: entró en el PR #99, «B · célula y paramecio · 22 dic 2026»).
 
   | Parte | Qué |
   |---|---|
@@ -43,8 +43,8 @@
 
 ---
 
-- **Un solo PR, «B · célula y paramecio · 22 dic 2026»** (lo abre Gato después de revisar; decisión del coordinador del
-  21 dic: look-dev y célula final van juntos).
+- **PR #99, «B · célula y paramecio · 22 dic 2026»: fusionado** (look-dev y célula final fueron juntos, por
+  decisión del coordinador del 21 dic).
   - **Look-dev** (hasta `66f5b52`): la misma célula en versión C (renders) y B (three.js) con la tabla de decisión
     (`docs/look-dev-sub.md`).
   - **Célula final** (`05a3d60` … `0c5faff`): la célula con técnica C, por partes:

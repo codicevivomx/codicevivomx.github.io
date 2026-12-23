@@ -15,6 +15,26 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
+- **Unidad «Lo vivo de cerca», etapa 1 (22 dic, `docs/unidad-lo-vivo-de-cerca.md` §3 y §5).**
+  - **A A · microscopio:** (1) un modo «sin nombre» (p. ej. `?incognita=1`): que la laminilla no diga qué es en el
+    rótulo, en la guía ni en las fichas; sin eso la misión de la laminilla sin etiqueta no cabe dentro del
+    microscopio. (2) Un aviso hacia fuera cuando el alumno termina de enfocar (un evento en `document`, como
+    «celula-encontrada»). (3) Un Guíame corto, de «solo enfocar» (luz, 4×, enfocar, 10×), para que quepa en 12 min.
+  - **A A · kit:** (4) `kit/prueba.js`: poder usar las preguntas y el reto **sin reloj** (la unidad no lleva
+    tiempo). (5) `kit/evidencia.js`: guardar en qué paso va el alumno; hoy lo guarda la página de la unidad.
+    (6) `kit/demo.css` fija el alto de la página (`body { overflow: hidden }`): una página que se desplaza no la
+    puede enlazar; la unidad usa solo `tema.css` y repite los botones. (7) `docs/carriles.md` no tiene fila de E.
+  - **A C:** (8) `encontrada.js` solo avisa en cebolla a 40×, yogur y charco: falta la **mejilla** y la cebolla a
+    10×. (9) Una **segunda foto de mejilla** y una foto con **burbuja de aire** (regla de muestras): con una sola
+    foto de mejilla la respuesta se pasa de un alumno a otro. (10) La página de la foto de mejilla en Commons no
+    dice el colorante ni el aumento: «azul de metileno» y «≈ 400×» de `creditos.json` quedan por verificar.
+  - **A D:** (11) los tres escalones del porqué (qué pasó, por qué, de dónde viene la regla): ¿los atiende
+    `M.porque` de `motores/ollin-materia`? Hoy van escritos a mano en `unidad-lo-vivo-de-cerca/datos.js`.
+  - **A E · Amatl y Tlamatini:** (12) que `kit/cuaderno.js` llegue a `main`. (13) Que `C.guardar` acepte a qué
+    unidad y a qué paso pertenece la página. (14) Un tipo de página para una **etiqueta** (qué es, reino,
+    evidencia), o decir cuál de los cuatro usar. (15) `C.paginas()` para saber al volver qué ya está guardado.
+    (16) El misterio y las predicciones de Tlamatini en `main`: la unidad cambiaría los suyos por esos.
+
 - **22 dic.** **A C:** `revisar:manifiesto` falla por `micro_papel_seda`. **A quien corresponda:** hay citas
   textuales de OpenStax *Biology 2e* (CC BY-NC-SA 4.0) en archivos fuera del carril B; en B quedó solo como fuente
   de datos.
