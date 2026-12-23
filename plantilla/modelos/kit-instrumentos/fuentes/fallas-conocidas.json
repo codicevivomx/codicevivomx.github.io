@@ -500,6 +500,15 @@
    "dueno": "C",
    "limite": "2027-01-10",
    "nota": "Vista por primera vez en la corrida #235 (tanda 1, 360 × 800 @3); en las cuatro anteriores pasó."
+  },
+  {
+   "suite": "probar-agarre.mjs",
+   "falla": "otro doble toque suelta la selección",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 6",
+   "dueno": "D",
+   "limite": "2027-01-10",
+   "nota": "Arrastre de la falla fija del doble toque sobre el alambre; vista por primera vez en la corrida #237."
   }
  ]
 }
