@@ -28,14 +28,6 @@
   },
   {
    "suite": "captura-balanza.mjs",
-   "falla": "práctica «Pesar algo que estuvo al fuego» completa con Guíame (8 de 8), sin pesarlo caliente",
-   "tipo": "intermitente",
-   "frecuencia": "1 de 4",
-   "dueno": "C",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "captura-balanza.mjs",
    "falla": "error «tocar_caliente»: a 600 °C no se deja tomar, la mano se pone roja y se cuenta",
    "tipo": "intermitente",
    "frecuencia": "1 de 4",
@@ -69,31 +61,7 @@
   },
   {
    "suite": "captura-mechero.mjs",
-   "falla": "Guíame: paso «",
-   "tipo": "intermitente",
-   "frecuencia": "3 de 4",
-   "dueno": "C",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "captura-mechero.mjs",
-   "falla": "Guíame completa con el archivo de datos",
-   "tipo": "intermitente",
-   "frecuencia": "3 de 4",
-   "dueno": "C",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "captura-mechero.mjs",
    "falla": "pasos contados en la evidencia, sin errores",
-   "tipo": "intermitente",
-   "frecuencia": "2 de 4",
-   "dueno": "C",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "captura-mechero.mjs",
-   "falla": "Guíame: en cada paso suena lo suyo (ningún sonido de otro objeto ni de otra pieza)",
    "tipo": "intermitente",
    "frecuencia": "2 de 4",
    "dueno": "C",
@@ -197,14 +165,6 @@
   },
   {
    "suite": "captura-prensa.mjs",
-   "falla": "la tarjeta de Guíame no pasa de la mitad del lienzo en ningún paso",
-   "tipo": "fija",
-   "frecuencia": "4 de 4",
-   "dueno": "D",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "captura-prensa.mjs",
    "falla": "arrastrar la manguera de lado la dobla: el agua no pasa; se cuenta",
    "tipo": "intermitente",
    "frecuencia": "3 de 4",
@@ -293,22 +253,6 @@
   },
   {
    "suite": "captura-separacion.mjs",
-   "falla": "la cámara se queda quieta sin tocar nada en cada paso",
-   "tipo": "fija",
-   "frecuencia": "4 de 4",
-   "dueno": "D",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "captura-separacion.mjs",
-   "falla": "Guíame: paso «",
-   "tipo": "intermitente",
-   "frecuencia": "3 de 4",
-   "dueno": "C",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "captura-separacion.mjs",
    "falla": "pasos contados en la evidencia, sin errores",
    "tipo": "intermitente",
    "frecuencia": "3 de 4",
@@ -320,14 +264,6 @@
    "falla": "recupera entre 90 y 100 % de la sal",
    "tipo": "intermitente",
    "frecuencia": "3 de 4",
-   "dueno": "C",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "captura-separacion.mjs",
-   "falla": "Guíame completo con el archivo de datos",
-   "tipo": "intermitente",
-   "frecuencia": "2 de 4",
    "dueno": "C",
    "limite": "2027-01-10"
   },
@@ -412,67 +348,11 @@
    "limite": "2027-01-10"
   },
   {
-   "suite": "probar-agarre.mjs",
-   "falla": "raspar empezando a 15 px de la caja prende el cerillo",
-   "tipo": "fija",
-   "frecuencia": "4 de 4",
-   "dueno": "D",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "probar-agarre.mjs",
-   "falla": "el cerillo llega a la boca",
-   "tipo": "fija",
-   "frecuencia": "4 de 4",
-   "dueno": "D",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "probar-agarre.mjs",
-   "falla": "la cámara no se mueve mientras se baja el alambre",
-   "tipo": "fija",
-   "frecuencia": "4 de 4",
-   "dueno": "D",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "probar-agarre.mjs",
-   "falla": "arrastrar desde 15 px baja el alambre",
-   "tipo": "fija",
-   "frecuencia": "4 de 4",
-   "dueno": "D",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "probar-agarre.mjs",
-   "falla": "doble toque selecciona el alambre",
-   "tipo": "fija",
-   "frecuencia": "4 de 4",
-   "dueno": "D",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "probar-agarre.mjs",
-   "falla": "seleccionado, un arrastre que empieza lejos sube el alambre sin mover la cámara",
-   "tipo": "fija",
-   "frecuencia": "4 de 4",
-   "dueno": "D",
-   "limite": "2027-01-10"
-  },
-  {
    "suite": "probar-camara.mjs",
    "falla": "doble toque vuelve a la vista completa",
    "tipo": "intermitente",
    "frecuencia": "1 de 4",
    "dueno": "A",
-   "limite": "2027-01-10"
-  },
-  {
-   "suite": "probar-navegacion.mjs",
-   "falla": "el pellizco acerca hacia la balanza, entre los dedos",
-   "tipo": "fija",
-   "frecuencia": "4 de 4",
-   "dueno": "D",
    "limite": "2027-01-10"
   },
   {
@@ -500,15 +380,6 @@
    "dueno": "C",
    "limite": "2027-01-10",
    "nota": "Vista por primera vez en la corrida #235 (tanda 1, 360 × 800 @3); en las cuatro anteriores pasó."
-  },
-  {
-   "suite": "probar-agarre.mjs",
-   "falla": "otro doble toque suelta la selección",
-   "tipo": "intermitente",
-   "frecuencia": "1 de 6",
-   "dueno": "D",
-   "limite": "2027-01-10",
-   "nota": "Arrastre de la falla fija del doble toque sobre el alambre; vista por primera vez en la corrida #237."
   },
   {
    "suite": "captura-mechero.mjs",
