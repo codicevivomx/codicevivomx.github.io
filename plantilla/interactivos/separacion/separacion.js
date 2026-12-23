@@ -38,7 +38,7 @@ import nivelesMesa from "./niveles.json" with { type: "json" };
 import nivelesFuego from "./fuego/niveles.json" with { type: "json" };
 import { INICIAL as MECHERO0, LLAVE_0, CALOR, TIBIO } from "../mechero/valores.js";   // el quemador completo (con Ollin) llega con el fuego: aquí no estorba al arranque
 import { crearCerillo } from "../mechero/cerillo.js";   // el cerillo del mechero: sacarlo, rasparlo en la lija, las dos manos (16 dic)
-import { crearInclinar, crearGiro, crearPellizco, crearFino } from "../kit/gestos.js";
+import { crearInclinar, crearPellizco, crearFino } from "../kit/gestos.js";
 import { elegirToque, aPantalla as enPantalla, pxPorMetro, MIN_PX } from "../kit/toques.js";
 import { crearManos } from "../manos/manos.js";   // el gesto copia el movimiento real de la mano (12 dic)
 instalarAvisos("separacion");
@@ -489,7 +489,7 @@ function prepararModelos() {
   prepararGestos();
 }
 // segunda etapa: el fuego (mechero, tripié, cápsula, pinzas), en cuanto la mesa ya se puede usar
-function prepararFuego(crearQuemador) {
+function prepararFuego(crearQuemador, crearMandos) {
   for (const id of ["mechero", "capsula", "tripie", "pinzas"]) raices[id] = partes[id];
   raices.tripie.position.copy(LUGAR.tripie);
   raices.mechero.position.copy(LUGAR.tripie);
@@ -508,6 +508,13 @@ function prepararFuego(crearQuemador) {
     return E.capsula === "ladeada" ? { y: cajaC.setFromObject(partes.capsula_cuerpo).min.y, abre: 0.03 } : null;
   };
   MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo, obstaculo });
+  // la llave del gas: el dedo da vuelta alrededor de su eje, medido en el plano de la mesa (vale desde cualquier vista)
+  const angLlave = (ev) => {
+    const piv = partes.mechero_llave_palanca.getWorldPosition(V3()), c = aPantalla(piv);
+    if (Math.hypot(ev.clientX - c.x, ev.clientY - c.y) < 12) return null;
+    const p = puntoEnPlano(ev, piv.y); return p ? Math.atan2(p.z - piv.z, p.x - piv.x) * 180 / Math.PI : null;
+  };
+  GIROS = crearMandos({ MQ: () => MQ, anguloLlave: angLlave, centroCollarin: () => aPantalla(partes.mechero_collarin.getWorldPosition(V3())) });
   for (const n of ["mechero_flama_azul", "mechero_flama_cono", "mechero_flama_amarilla"]) partes[n].visible = false;
   MQ.reiniciar(E); sincronizarMechero();
   CERILLO.iniciar();
@@ -1211,7 +1218,7 @@ function bordeCapsula() {           // el punto del borde de la cápsula más ce
 let gesto = null, ULTIMO = null;          // ULTIMO: el último gesto soltado (para las pruebas)
 // ---- gestos reales (kit/gestos.js): cada acción con el movimiento de la mano
 //  inclinar: la cuchara (del frasco al papel), la piseta (a la probeta; se aprieta hacia abajo), la probeta y los dos vasos
-//  giro: la llave del gas (en el plano de la mesa) y el collarín · raspar: el cerillo · pellizcar: las pinzas · fino: la probeta
+//  giro: la llave del gas (en el plano de la mesa) y el collarín (mechero/mandos.js, en Maitl) · raspar: el cerillo · pellizcar: las pinzas · fino: la probeta
 let GI = null, GIROS = null, PELL = null, FINO = null, CAMINOS = {}, SENTIDOS = {}, agarre0 = null, llevaPell = false;
 const QUIERE = { papel_pesar: "papel", frasco_sal: "cuchara", frasco_arena: "cuchara", piseta: "piseta", probeta: "probeta", vaso_mezcla: "A", vaso_filtrado: "B" };
 const centroCapsula = () => raices.capsula.position.clone().setY(raices.capsula.position.y + 0.02);
@@ -1242,18 +1249,6 @@ function prepararGestos() {
     B: crearInclinar({ camino: CAMINOS.B, recorrido: 120, sentido: SENTIDOS.B, umbral: 0.3, golpe: 4.5,
       alLlegar: () => { poseB.a0 = anguloDeVertido("B"); SON.suena("vaso.asienta"); }, alGolpe: () => { poseB.golpe = 0.5; } }),
   };
-  // la llave del gas: el dedo da vuelta alrededor de su eje, medido en el plano de la mesa (vale desde cualquier vista)
-  const angLlave = (ev) => {
-    const piv = partes.mechero_llave_palanca.getWorldPosition(V3()), c = aPantalla(piv);
-    if (Math.hypot(ev.clientX - c.x, ev.clientY - c.y) < 12) return null;
-    const p = puntoEnPlano(ev, piv.y); return p ? Math.atan2(p.z - piv.z, p.x - piv.x) * 180 / Math.PI : null;
-  };
-  GIROS = {
-    gas: crearGiro({ angulo: angLlave, min: 0, max: 90, valor: () => MQ.Q.llave, poner: (v) => MQ.ponerLlave(v), muesca: 15 }),
-    // el collarín: media vuelta del dedo alrededor del tubo lo abre del todo (visto de frente, hacia la derecha abre)
-    aire: crearGiro({ centro: () => aPantalla(partes.mechero_collarin.getWorldPosition(V3())), min: 0, max: 90, ganancia: 1, sentido: -1, zonaMuerta: 22,
-      valor: () => MQ.Q.collarin, poner: (v) => MQ.ponerAire(v), muesca: 15 }),
-  };
   PELL = crearPellizco({ flojo: 0.25, firme: 0.7, resbala: 70,
     alAgarrar: (nivel) => {
       E.pinzas = "en_capsula"; E.agarre_flojo = nivel === "flojo"; agarre0 = { ...PELL.centro }; llevaPell = false; SON.suena("pinzas.cierra");
@@ -1276,7 +1271,7 @@ function prepararGestos() {
 }
 function soltarGestos() {
   for (const I of Object.values(GI || {})) I.soltar();
-  for (const G of Object.values(GIROS || {})) G.soltar();
+  GIROS?.gas.soltar(); GIROS?.aire.soltar();
   CERILLO.cancelar();
   PELL?.cancelar();
 }
@@ -1775,7 +1770,7 @@ function cuadro(t) {
   if (CAM) CAM.revisar(t);
   if (TLA?.cuadro(t)) { sucio = true; if (!TLA.cambiando) marcarNivel(); }      // cambio de nivel: entra en un cuadro sin dedo
   if (FUEGO?.cuadro(t)) sucio = true;
-  if (MQ) { if (MQ.paso(dt)) sucio = true; sincronizarMechero(); }
+  if (MQ) { if (MQ.paso(dt)) sucio = true; if (GIROS.paso(dt)) sucio = true; sincronizarMechero(); }
   if (L && fisica(dt, t)) sucio = true;      // la balanza, la piseta y el filtro no esperan a que cargue el mechero (antes iba dentro de «if (MQ)»)
   if (MQ) {
     if (E.encendido) { tQuieto += dt; if (tQuieto > SOLO_S) { tQuieto = 0; pulso("e_solo"); } } else tQuieto = 0;
@@ -1816,7 +1811,7 @@ function cuadro(t) {
     if (PRUEBA?.reto.activo) PRUEBA.revisar(s);
   }
   sincronizarUI(s);
-  MQ?.dibujar(t);
+  if (MQ) { MQ.dibujar(t); GIROS.pintar(partes); }
   for (const [c, r] of Object.entries(realces)) { const ms = guiaActual?.control === c ? new Set(mallasFlecha(c)) : null; for (const m of r.mallas) m.visible = !!ms?.has(m); }
   SENAL?.apuntar(guiaActual && realces[guiaActual.control] && !REC.activo && !PASOS_ESPERA.has(guiaActual.id) ? mallasFlecha(guiaActual.control) : null);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
@@ -1882,9 +1877,9 @@ function iniciar() {
     document.dispatchEvent(new Event("separacion-listo"));
     // segunda etapa: se pide hasta aquí para no quitarle red al arranque
     // su nivel no lo decide él: arranca en ligera y sigue a la mesa (seguirMesa)
-    const baja = fetch("fuego/" + nivelesFuego.niveles.ligera.archivo).then((r) => { if (!r.ok) throw new Error("modelo del mechero"); return r.arrayBuffer(); }), codigo = import("../mechero/quemador.js");
+    const baja = fetch("fuego/" + nivelesFuego.niveles.ligera.archivo).then((r) => { if (!r.ok) throw new Error("modelo del mechero"); return r.arrayBuffer(); }), codigo = Promise.all([import("../mechero/quemador.js"), import("../mechero/mandos.js")]);
     FUEGO = crearPintor(nivelesFuego, cargador, { base: "fuego/", previo: { ligera: baja }, calidad: { nivel: "ligera", forzada: true, deteccion: null, get p() { return CAL.p; } } });
-    Promise.all([codigo, baja]).then(sinDedo).then(() => Promise.all([codigo, FUEGO.empezar()])).then(([q]) => { prepararFuego(q.crearQuemador); soloLigera(FUEGO); rearmar(); seguirMesa(); }).catch((e) => { aviso("No se pudo cargar el mechero: recarga la página."); reportar(e, "separacion"); });
+    Promise.all([codigo, baja]).then(sinDedo).then(() => Promise.all([codigo, FUEGO.empezar()])).then(([[q, m]]) => { prepararFuego(q.crearQuemador, m.crearMandos); soloLigera(FUEGO); rearmar(); seguirMesa(); }).catch((e) => { aviso("No se pudo cargar el mechero: recarga la página."); reportar(e, "separacion"); });
     bienvenida({ clave: "separacion-bienvenida-v1", pieza: "un frasco, la piseta o el papel filtro" });
     if (MANO.encendida) setTimeout(() => { MANO.cargar(); MANO_IZQ.cargar(); }, 800);   // después del arranque: no pesa en él
   }).catch((e) => { $("cargando").textContent = "No se pudo cargar la mesa."; reportar(e, "separacion"); });

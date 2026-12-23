@@ -171,21 +171,21 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   }
 
   // ---- la llave y el collarín (con un toque se animan; con arrastre siguen al dedo)
-  function ponerLlave(v, sonido = true) {
+  function ponerLlave(v, sonido = true, vibra = true) {
     const a = Q.llave; v = limitar(v, 0, 90);
     if (Math.abs(v - a) < 1e-3) return;
     Q.llave = v;
     if (sonido) S.mueve("llave.gira", v - a, 120);
-    if ((v === 0 || v === 90) && a !== v) { S.suena("llave.tope", { fuerza: 0.5 }); vibrar(10); }
+    if ((v === 0 || v === 90) && a !== v) { S.suena("llave.tope", { fuerza: 0.5 }); if (vibra) vibrar(10); }
     cambio();
   }
   // el collarín se gira siempre, también con la flama prendida (es el paso normal); solo el cañón quema (13 dic)
-  function ponerAire(v, sonido = true) {
+  function ponerAire(v, sonido = true, vibra = true) {
     const a = Q.collarin; v = limitar(v, 0, 90);
     if (Math.abs(v - a) < 1e-3) return;
     Q.collarin = v;
     if (sonido) S.mueve("collarin.gira", v - a, 120);
-    if ((v === 0 || v === 90) && a !== v) { S.suena("collarin.tope", { fuerza: 0.4 }); vibrar(8); }
+    if ((v === 0 || v === 90) && a !== v) { S.suena("collarin.tope", { fuerza: 0.4 }); if (vibra) vibrar(8); }
     cambio();
   }
   function quemarse() {
@@ -417,8 +417,8 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   return {
     Q, paso, dibujar, reiniciar, flama: () => (FL.malla.visible ? FL.malla : null), cayendo: () => !!caida, empezar, mover, soltar, arrastrando: () => !!g, tocarPieza,
     encenderCerillo, acercarCerillo, ponerCerillo, guardarCerillo, gas: gasA, aire: aireA, mechero, puntoBoca, cabezaMundo,
-    // girar con el dedo desde la página (kit/gestos.js): llevan la llave o el collarín a un ángulo y cortan la animación del toque
-    ponerLlave: (v) => { animLlave = null; ponerLlave(v); }, ponerAire: (v) => { animAire = null; ponerAire(v); },
+    // girar con el dedo (mandos.js): llevan la llave o el collarín a un ángulo y cortan la animación del toque; el tope lo vibra Maitl
+    ponerLlave: (v) => { animLlave = null; ponerLlave(v, true, false); }, ponerAire: (v) => { animAire = null; ponerAire(v, true, false); },
     asentarLlave: () => { if (Q.llave > 0 && Q.llave < LLAVE_0) ponerLlave(0); else if (Q.llave > 87 && Q.llave < 90) ponerLlave(90); },   // al soltar la palanca casi cerrada cae a 0; casi abierta, a su tope
     // (física visible, 17 dic) el cerillo: si arde, cuánto se ha quemado (0…1, de su vida) y dónde está la cabeza
     cerilloEstado: () => ({ prendido: Q.cerillo !== "guardado" && flamaCerillo.visible, quemado: Q.cerillo === "guardado" ? 0 : Math.min(1, Math.max(0, 1 - vidaCerillo / VIDA_CERILLO)), cabeza: cabezaMundo() }),

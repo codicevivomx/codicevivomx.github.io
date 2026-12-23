@@ -1,15 +1,15 @@
 # Plan · pasar el mechero a los motores · C · 22 dic 2026
 
-**Pasos 1 y 2 hechos** en `piezas/mechero-niveles` (22 dic); del 3 en adelante es plan. Es la primera receta; las demás piezas de C la
-copian. **El paso 3 arranca** cuando `motores/maitl-2` esté en `main`. No hace falta esperar a
+**Pasos 1 y 2 hechos** en `piezas/mechero-niveles` (22 dic) y **paso 3** en `piezas/quimica-completa` (23 dic); del 4 en adelante es plan.
+Es la primera receta; las demás piezas de C la copian. No hace falta esperar a
 `motores/ollin-3`: el módulo térmico que se usa aquí (1.4.0) ya está en `main`.
 
 ## Qué hay hoy
 
 | Motor | En el mechero hoy |
 |---|---|
-| Tlahcuilo | nada: carga `mechero.glb` de un jalón y crea sus materiales. Ligera, alta y deluxe ya existen en `plantilla/modelos/mechero/` con los mismos nodos que la página |
-| Maitl | nada: la llave y el collarín van con `crearGiro` |
+| Tlahcuilo | ligera, alta y deluxe con selector (paso 2) |
+| Maitl | la llave, el collarín y la altura del alambre, en `mechero/mandos.js`. Lo usa también separación (paso 3) |
 | Ollin | una mesa térmica en `quemador.js`, solo para el sonido. La flama y las temperaturas que se ven salen de cuentas propias |
 
 `quemador.js` también lo usan separación y termómetro (la flama completa) y balanza (solo los °C que queman).
@@ -62,6 +62,19 @@ Lo que se agregó al hacerla más rápida (23 dic; causa y medidas en `docs/fide
 15. Las piezas de la página que no cambian por dentro se juntan con `juntar()` del kit. En deluxe también se esconde su contorno junto.
 16. En ligera, en una mesa con muchas piezas, cada una lleva menos triángulos que en su propia página. El agua se copia entera (de su forma
     sale el volumen) y las orillas se dejan fijas (`-slb`): si no, las cifras del vaso y «GAS LP» se deforman.
+
+## Receta del paso 3 (controles en Maitl)
+
+1. `tacto.json` declara cada control: topes, fricción y muescas. Un dato que solo vive ahí no se repite en la página (la altura máxima del
+   alambre ya sale de ese archivo).
+2. Si dos páginas usan los mismos controles, van en un módulo (`mandos.js`), no copiados. Separación lo pide junto con el mechero, después
+   de abrir.
+3. `crearGiro` se queda solo para medir cuánto giró el dedo, porque ya filtra los brincos junto al eje. Los topes y la vibración son de Maitl.
+4. Si la página redondea su valor (el alambre va en mm enteros), no se vuelve a tomar en cada movimiento: un arrastre despacio se trabaría.
+5. Pruebas: `probar-mandos.mjs` (node) y `PIEZA=mechero node probar-maitl-intencion.mjs` (Chrome).
+
+Cambia al tacto: una sola vibración al llegar a un tope (la llave vibraba dos veces), el control cede 2° y regresa, y ya no hay un
+pulso cada 15° de giro, porque una llave y un collarín reales no tienen muescas. Termómetro sigue con su arrastre de siempre.
 
 **Decidido el 22 dic:** el aire que tiembla va en ligera y alta; en deluxe queda apagado, pendiente de A.
 

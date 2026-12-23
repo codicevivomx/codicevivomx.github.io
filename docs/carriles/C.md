@@ -2627,6 +2627,9 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
     viajan 30 (revisado el 23 dic). El medidor los manda enteros y a separación le suma cerca de medio segundo que no existe. Es agregar
     `glb` a la lista de extensiones de `atender`. Cambia los números de todas las piezas; por eso no lo toqué y reporto las dos medidas.
 
+11. **A D, `suites-cambiadas.mjs`:** `probar-maitl-intencion.mjs` ya prueba también el mechero. Falta que corra cuando cambien
+    `mechero/tacto.json` o `mechero/mandos.js`; hoy solo corre si cambia la prueba. No lo toqué porque ese cambio dispara todas las suites.
+
 ### Para saber
 - **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y
   termómetro. Quien no lo pase ve la flama de siempre. Balanza también incluye `quemador.js`, así que su armado cambió, no su conducta.

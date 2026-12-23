@@ -7,9 +7,12 @@ significa **rendimiento sin medir**: no se da por bueno.
 |---|---|---|---|
 | `plantilla/interactivos/separacion/` | ligera | cuadros al girar otra vez, con la PC libre: medidos el 23 dic, quedaron justos (mediana 30, de 23 a 35) | 30 cps o más |
 | `plantilla/interactivos/separacion/` | alta y deluxe | cuadros al girar y tiempo en prepararse, con tarjeta gráfica (solo hay una corrida sin ella) | sin tope fijado |
-| `plantilla/interactivos/mechero/` | ligera | abrir y girar: cambió su código armado | menos de 5 s · 30 cps o más |
+| `plantilla/interactivos/mechero/` | ligera | abrir y girar: cambió su código armado y sus controles pasaron a Maitl | menos de 5 s · 30 cps o más |
 | `plantilla/interactivos/mechero/` | deluxe | cuadros al girar: cambió su pasada de tinta | sin tope fijado |
 | `plantilla/interactivos/termometro/` | ligera | abrir y girar: cambió su código armado (`quemador.js`) | menos de 5 s · 30 cps o más |
+
+Paso 3 del mechero (controles en Maitl, 23 dic): no agrega triángulos, llamadas ni modelos. El código pesa 7 KB más, comprimido, en el
+mechero y en separación; en separación esa parte baja después de abrir.
 
 ## Revisado sin turno (23 dic)
 
