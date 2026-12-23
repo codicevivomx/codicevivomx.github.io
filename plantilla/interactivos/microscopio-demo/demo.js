@@ -35,7 +35,7 @@ const modeloPrevio = fetch(manifiesto.niveles.ligera.archivo).then((r) => (r.ok 
 modeloPrevio.catch(() => {});
 import { alternarSonido, sonidoActivo, luzLED, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
-import { reflejarEnPagina } from "../kit/ajustes.js";
+import { reflejarEnPagina, leer as leerAjuste } from "../kit/ajustes.js";
 import { leerTacto } from "../kit/tacto.js";
 import datosTacto from "./tacto.json" with { type: "json" };
 // 17 dic · Caquiztli (docs/sonido.md §0): la pieza dice qué pasó y el motor elige el sonido por material y acción
@@ -1888,8 +1888,10 @@ function iniciar() {
   if (iniciado) return;
   iniciado = true;
   crearPintor();
-  // «?calidad=deluxe» (pruebas y capturas): la calidad no lo conoce; Tlahcuilo sí
-  TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" && manifiesto.niveles.deluxe ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+  // «?calidad=deluxe» (pruebas y capturas) o «deluxe» guardado en Ajustes por el selector (23 dic): la calidad no lo
+  // conoce; Tlahcuilo sí. El enlace manda sobre lo guardado.
+  const enlaceCal = new URLSearchParams(location.search).get("calidad");
+  TLA.eleccion = (enlaceCal || leerAjuste("calidad")) === "deluxe" && manifiesto.niveles.deluxe ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
   $("nivel-sel")?.addEventListener("click", (e) => {
     const b = /** @type {any} */ (e.target).closest?.("button[data-nivel]");
     if (b) { TLA.elegir(b.dataset.nivel).then(marcarNivel, marcarNivel); marcarNivel(); }

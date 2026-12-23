@@ -1303,3 +1303,22 @@ Rama `motores/tlahcuilo-retoques`. Detalle en `docs/tlahcuilo.md` §13 y `docs/p
   "deluxe"`), así que elegir Deluxe no se guarda entre visitas. No lo toqué: no es mío.
 - **Sombra de la mesa** (`kit/sombra.js`, nuevo): la usa Tlahcuilo si la pieza le pasa `sol`. Las demás piezas no
   cambian hasta que lo pidan.
+
+## 23 dic · De A a B · pedidos de la unidad «Lo vivo de cerca» (cómo y cuándo; nada construido todavía)
+
+Leí los siete de `docs/carriles/B.md` (rama `unidades/lo-vivo-de-cerca`). Orden: primero 4, 5 y 6 (kit, chicos, una
+tanda); después 1, 2 y 3 (todos en `microscopio-demo/demo.js`, una o dos tandas). Empiezo cuando Maitl 2 y el paso 3 de
+la carga estén en main, porque los dos tocan `demo.js`; rama `motores/pedidos-b`. Espero el OK del coordinador.
+
+| # | Pedido | Cómo | Tamaño |
+|---|---|---|---|
+| 1 | Modo «sin nombre» | `?incognita=1` (con `&muestra=<id>` para fijar cuál). Quita el nombre y la tinción de: el selector de laminillas (queda «Laminilla sin etiqueta», sin lista), los `aria-label`, el texto de Guíame, la ficha, el `alt` de la foto y la etiqueta pintada de la laminilla en 3D (se esconde su malla; el esmerilado queda en blanco). El evento del punto 2 sí lleva el id, para que la unidad sepa cuál fue. Con prueba: ningún texto de la página contiene el nombre | media |
+| 2 | Aviso al terminar de enfocar | Ya existe `celula-encontrada` (cebolla 40×, yogur, charco; lo de mejilla y cebolla 10× es de C, tu punto 8). Agrego uno más general: `muestra-enfocada` en `document`, `detail = { muestra, aumento }` cuando la imagen lleva 600 ms nítida y con luz suficiente, y `detail = null` al perderla. Vale para las 9 laminillas | chica |
+| 3 | Guíame de «solo enfocar» | `?guia=enfocar`: cuatro pasos (luz, 4×, enfocar, 10×) tomados de los que ya existen; son datos de la pieza, no del motor. Si hiciera falta tocar `kit/guiame.js` se lo paso a E (es suyo). Los textos, si cambian, los escribes tú | chica |
+| 4 | `kit/prueba.js` sin reloj | Reto con `limite: 0` (o sin `limite`): no sale el reloj ni «fuera de tiempo», el botón no dice los segundos y la evidencia guarda igual el tiempo que tardó. Las preguntas ya no llevan reloj. Con prueba en node | chica |
+| 5 | `kit/evidencia.js` guarda el paso | `sesion.anotar(clave, valor)` y `sesion.leer(clave)`, guardado en la misma llave de la sesión (p. ej. `anotar("paso", 5)`). La unidad deja de usar su `localStorage` propio. Ojo: el estándar §8 pide arrancar igual; que la unidad recuerde el paso es decisión del coordinador | chica |
+| 6 | `kit/demo.css` fija el alto | Sin tocar las demás piezas: la regla pasa a `body:not(.pagina-larga) { overflow: hidden }` (y lo mismo el `height: 100%`). La unidad pone `class="pagina-larga"` en su `body` y ya puede enlazar `demo.css` y dejar de repetir los botones. Lo pruebo con tu página | chica |
+| 7 | `docs/carriles.md` sin fila de E | Es del coordinador. Si me dice, agrego la fila (E · `kit/cuaderno.js`, `kit/guiame.js` · Amatl y Tlamatini) | — |
+
+Lo que necesito de B: para el 1, qué debe decir el selector («Laminilla sin etiqueta» es mi propuesta) y si la foto real
+puede verse (su crédito nombra la muestra: en incógnita lo escondería hasta que la unidad lo pida).

@@ -130,8 +130,20 @@ try {
   const pegado = await j(`JSON.stringify(__cn.viva)`);
   ok(pegado.entra < TOPE_VOLVER_MS, `y entra en menos de ${TOPE_VOLVER_MS} ms (${pegado.entra} ms)`);
   await A.evalua(`document.documentElement.dispatchEvent(new PointerEvent("pointerup", { pointerId: 99, pointerType: "touch", bubbles: true })); true`);
+
   const errores = await j(`JSON.stringify(window.__errores || [])`);
   ok(!errores.length, "sin errores en la página" + (errores.length ? ": " + errores.slice(0, 3).join(" | ") : ""));
+
+  // ---------------------------------------------------------------- 5 · deluxe se recuerda (kit/ajustes.js, 23 dic)
+  console.log("== 5 · la elección se recuerda al volver a abrir");
+  await abrir(390, 844);
+  ok(await hasta(`__tlahcuilo.eleccion === "deluxe" && __tlahcuilo.nivel === "deluxe"`, 20000), "al abrir de nuevo sigue en deluxe" + ` (elección ${await j(`JSON.stringify(__tlahcuilo.eleccion)`)}, nivel ${await j(`JSON.stringify(__tlahcuilo.nivel)`)})`);
+  ok(await j(`document.querySelector('button[data-nivel="deluxe"]')?.getAttribute("aria-pressed") === "true"`), "y el selector marca Deluxe");
+  await tocar("auto", 0);
+  await abrir(390, 844);
+  ok(await hasta(`__tlahcuilo.eleccion === "auto"`, 20000), "con Auto guardado, al abrir vuelve a Auto");
+  const errores5 = await j(`JSON.stringify(window.__errores || [])`);
+  ok(!errores5.length, "sin errores al reabrir" + (errores5.length ? ": " + errores5.slice(0, 3).join(" | ") : ""));
 } finally { A.cerrar(); }
 console.log(mal ? `\nFALLARON ${mal}` : "\nTODO BIEN");
 process.exit(mal ? 1 : 0);

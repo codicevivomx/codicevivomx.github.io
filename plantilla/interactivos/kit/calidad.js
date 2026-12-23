@@ -63,8 +63,11 @@ export function detectar({ gl, nav = globalThis.navigator || {} } = /** @type {R
 export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location?.search || "" } = /** @type {Record<string, any>} */ ({})) {
   // el enlace manda; si no trae ?calidad=, la que se eligió en los ajustes del aparato (kit/ajustes.js; «auto» = detectar).
   // Se lee al abrir la práctica: cambiarla a media sesión aplica la próxima vez (el antialias se decide al crear el renderer).
-  const pedida = new URLSearchParams(buscar).get("calidad") || leerAjuste("calidad");
-  const forzada = NIVELES.includes(pedida) ? pedida : null;
+  // «deluxe» (23 dic) lo guarda el selector de Tlahcuilo: la calidad no lo conoce y su base es alta. En el enlace sigue
+  // como antes (lo atiende la pieza): aquí solo cuenta el guardado.
+  const delEnlace = new URLSearchParams(buscar).get("calidad");
+  const pedida = delEnlace || leerAjuste("calidad");
+  const forzada = NIVELES.includes(pedida) ? pedida : !delEnlace && pedida === "deluxe" ? "alta" : null;
   const det = detectar({ gl: renderer?.getContext?.() || contextoDePrueba() });
   const Q = {
     nivel: forzada || det.nivel, forzada: !!forzada, deteccion: det,

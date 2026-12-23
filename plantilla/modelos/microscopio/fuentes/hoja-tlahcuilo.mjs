@@ -23,6 +23,10 @@ import { fileURLToPath } from "node:url";
 const AQUI = dirname(fileURLToPath(import.meta.url)), REPO = join(AQUI, "..", "..", "..", "..");
 const SALIDA = process.argv[2] || join(REPO, "docs", "fidelidad", "tlahcuilo-hoja"), TOPE_MB = 6, CALIDAD = 0.8;
 const SOLO = process.argv[3] ? process.argv[3].split(",") : null;
+// diagnóstico, solo por variable de entorno (no cambia la hoja normal): MEDIR=<regex del material> escribe el color que
+// quedó en el centro de cada malla de ese material; VELO=0|1 fuerza uVeloLienzo (kit/npr.js); SIN_VELO=<regex> quita la pasada de brillo de esos vidrios y
+// SIN_VIDRIO=<regex> los quita enteros. Sirvió el 23 dic para ver qué capa aclaraba el aceite del gotero.
+const DIAG = { ...(process.env.MEDIR ? { medir: process.env.MEDIR } : {}), ...(process.env.SIN_VELO ? { sinVelo: process.env.SIN_VELO } : {}), ...(process.env.SIN_VIDRIO ? { sinVidrio: process.env.SIN_VIDRIO } : {}) };
 const HOJA = join(REPO, "docs", "fidelidad", "microscopio-deluxe-hoja.webp");
 mkdirSync(SALIDA, { recursive: true });
 
@@ -136,6 +140,10 @@ function enPagina() {
     const antes = todas.map((o) => o.visible), perchas = [];
     for (const n in T.vestidos) for (const p of T.vestidos[n].perchas.values()) { perchas.push([p, p.visible]); p.visible = n === nivel; }     // solo este nivel
     todas.forEach((o, i) => { o.visible = !fuera.has(o) && (o.userData.cvMuestra ? o.userData.cvVerMuestra : antes[i]); });
+    // diagnóstico (MEDIR, SIN_VELO, SIN_VIDRIO): quitar la pasada de brillo, o el vidrio entero, de los materiales que digan
+    if (def.sinVidrio) { const re = new RegExp(def.sinVidrio); for (const o of todas) if (re.test(o.material?.name || "")) o.visible = false; }
+    const sinVelo = [];
+    if (def.sinVelo) { const re = new RegExp(def.sinVelo); for (const o of todas) if (o.material?.userData?.brillo && re.test(o.material.name || "")) for (const h of o.children) if (h.userData.cvVidrio && h.material === o.material.userData.brillo && h.visible) { h.visible = false; sinVelo.push(h); } }
     const led = T.vestidos[nivel].led; if (led?.userData.ledOn) led.color.copy(led.userData.ledOn);      // la luz prendida, como en la hoja de Blender
     cam.position.fromArray(c.pos); cam.quaternion.fromArray(c.quat);
     cam.top = c.esc / 2; cam.bottom = -c.esc / 2; cam.right = c.esc / 2 * ANCHO / ALTO; cam.left = -cam.right; cam.near = 0.01; cam.far = 100;
@@ -151,9 +159,21 @@ function enPagina() {
       const cono = T.vestidos.deluxe.cono, bajoDe = (o, n) => { for (let p = o; p; p = p.parent) if (p === T.nodos[n]) return true; return false; };
       if (cono) cono.visible = ![...fuera].some((o) => bajoDe(o, "micro_condensador") || bajoDe(o, "micro_luz_led")); r.info.reset(); pintor.dibujar(escena, cam); info = { triangulos: r.info.render.triangles - 2, llamadas: r.info.render.calls - 1 }; }
     else { r.render(escena, cam); info = { triangulos: r.info.render.triangles, llamadas: r.info.render.calls }; }
+    let medida = null;
+    if (def.medir) {                                // el color que quedó en el centro de cada malla de ese material (5 × 5 px)
+      const re = new RegExp(def.medir), c2 = document.createElement("canvas"); c2.width = r.domElement.width; c2.height = r.domElement.height;
+      const g2 = c2.getContext("2d", { willReadFrequently: true }); g2.drawImage(r.domElement, 0, 0); medida = [];
+      for (const o of todas) if (o.visible && re.test(o.material?.name || "")) {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        const p = o.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.matrixWorld).project(cam), x = Math.round((p.x + 1) / 2 * c2.width), y = Math.round((1 - p.y) / 2 * c2.height);
+        const d = g2.getImageData(x - 2, y - 2, 5, 5).data, s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) { s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; }
+        medida.push({ parte: nodoDe(o), malla: o.name, orden: o.renderOrder, x, y, rgb: s.map((v) => Math.round(v / 25)) });
+      }
+    }
+    for (const h of sinVelo) h.visible = true;
     todas.forEach((o, i) => { o.visible = antes[i]; });
     for (const [p, v] of perchas) p.visible = v;
-    return { lienzo: r.domElement, info };
+    return { lienzo: r.domElement, info, medida };
   }
   const img = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error("no cargó la hoja de Blender")); i.src = src; });
   let hoja = null;
@@ -168,9 +188,9 @@ function enPagina() {
       const sep = Math.floor(ANCHO / 30), fila = Math.floor(k / 4), col = k % 4;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
       g.drawImage(hoja, sep + col * (ANCHO + sep), sep + fila * (ALTO + sep), ANCHO, ALTO, SEP, CAB, W, H);
-      const info = {};
+      const info = {}; let medidas = null;
       for (const [i, nivel] of NIVELES.entries()) {
-        const d = await dibuja(nivel, c, def); info[nivel] = d.info;
+        const d = await dibuja(nivel, c, def); info[nivel] = d.info; if (d.medida) (medidas ||= {})[nivel] = d.medida;
         g.imageSmoothingEnabled = false;                       // ligera se ve con sus pixeles de verdad, al doble
         g.drawImage(d.lienzo, SEP * (i + 2) + W * (i + 1), CAB, W, H);
       }
@@ -182,7 +202,7 @@ function enPagina() {
       const ROT = { ligera: () => `Navegador · ligera · 1 px por px, sin suavizado · ${tri("ligera")}`, alta: () => `Navegador · alta · 2 px por px · ${tri("alta")}`, deluxe: () => `Navegador · deluxe · 2 px por px, tinta en pantalla, luz prendida · ${tri("deluxe")}` };
       const rot = ["Blender · hoja aprobada (720 px, al doble)", ...NIVELES.map((n) => ROT[n]())];
       rot.forEach((t, i) => g.fillText(t, SEP * (i + 1) + W * i, 72));
-      return { url: cv.toDataURL("image/webp", CALIDAD), info, ancho: cv.width, alto: cv.height };
+      return { url: cv.toDataURL("image/webp", CALIDAD), info, medidas, ancho: cv.width, alto: cv.height };
     },
   };
 }
@@ -202,16 +222,18 @@ try {
   }
   await A.w(400);
   await A.evalua(`__demo.tres().renderer.setAnimationLoop(null); window.__hoja = (${enPagina.toString().replace("CALIDAD", String(CALIDAD))})(); true`);
+  if (process.env.VELO) console.log("VELO=" + process.env.VELO + " · vidrios con ese valor: " + await A.evalua(`(() => { let n = 0; for (const n in __tlahcuilo.vestidos) for (const o of __tlahcuilo.vestidos[n].mallas) { const u = o.material?.uniforms?.uVeloLienzo; if (u) { u.value = ${Number(process.env.VELO)}; n++; } } return n; })()`));
   const tam = JSON.parse(await A.evalua(`__hoja.cargarHoja(${JSON.stringify("data:image/webp;base64," + readFileSync(HOJA).toString("base64"))}).then(JSON.stringify)`));
   if (tam[0] !== HOJA_TAM[0] || tam[1] !== HOJA_TAM[1]) throw new Error(`la hoja de Blender mide ${tam.join(" × ")}; se esperaba ${HOJA_TAM.join(" × ")} (${ORDEN.length} cuadros de 720 × 864): revisa que CUADROS siga el orden de hoja-deluxe.py`);
   const hechos = [];
   for (const [k, clave] of ORDEN.entries()) {
     if (SOLO && !SOLO.includes(clave)) continue;
-    const def = CUADROS[clave];
+    const def = { ...CUADROS[clave], ...DIAG };
     try {
       const r = JSON.parse(await A.evalua(`__hoja.cuadro(${k}, ${JSON.stringify(clave)}, ${JSON.stringify(def)}).then(JSON.stringify)`));
       const nombre = `${String(k + 1).padStart(2, "0")}-${clave}.webp`;
       writeFileSync(join(SALIDA, nombre), Buffer.from(r.url.split(",")[1], "base64"));
+      if (r.medidas) for (const [n, ms] of Object.entries(r.medidas)) for (const m of ms) console.log(`     medida · ${n} · ${m.parte} / ${m.malla} (orden ${m.orden}) en ${m.x},${m.y}: rgb ${m.rgb.join(" ")}`);
       hechos.push({ nombre, titulo: def.titulo, info: r.info });
       console.log(`ok  ${nombre} · ${r.ancho} × ${r.alto} · ` + Object.entries(r.info).map(([n, v]) => `${n} ${v.triangulos} triángulos / ${v.llamadas} llamadas`).join(" · "));
     } catch (err) { mal++; console.log(`MAL ${clave}: ${err.message}`); }

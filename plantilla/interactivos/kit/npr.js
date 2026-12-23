@@ -80,7 +80,7 @@ varying vec3 vN; varying vec3 vV;
 varying vec3 vMV;
 uniform float uBPos[32]; uniform float uBGris[32]; uniform float uBN[4]; uniform vec2 uVela;
 #ifdef VIDRIO
-uniform vec3 uVidrio; varying vec3 vObj;      // capa de su tono (opacidad² × 0.6), fuerza del reflejo del sol, pasada (0 tiñe, 1 brilla)
+uniform vec3 uVidrio; uniform float uVeloLienzo; varying vec3 vObj;      // capa de su tono (opacidad² × 0.6), fuerza del reflejo del sol, pasada (0 tiñe, 1 brilla)
 #endif
 #ifdef JUNTO
 varying vec4 vMas;
@@ -207,7 +207,12 @@ void main() {
   br = max(br, franjas * smoothstep(0.55, 0.65, dot(n, normalize(viewMatrix[1].xyz))) * 0.45);
   float fv = max(uVidrio.x, br);
   vec3 tinte = mix(uColor, vec3(dot(uColor, vec3(0.299, 0.587, 0.114))), ATENUAR * 0.7);
-  gl_FragColor = vec4(uVidrio.z < 0.5 ? (1.0 - fv) * tinte : fv * mix(c, vec3(1.0), br), 1.0);
+  vec3 suma = fv * mix(c, vec3(1.0), br);
+  // La capa del tono (0.05–0.2) se sumaba como luz: 0.18 de luz sobre algo oscuro se ve como 0.46, y con dos vidrios
+  // encima lo que tiene color detrás salía lavado (el aceite del gotero pálido, lo negro bajo la funda gris; 23 dic).
+  // Con uVeloLienzo la capa se pesa sobre el color codificado, como una veladura; los brillos quedan como estaban.
+  if (uVeloLienzo > 0.5) suma = max(pow(uVidrio.x * pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)), vec3(2.2)), br * mix(c, vec3(1.0), br));
+  gl_FragColor = vec4(uVidrio.z < 0.5 ? (1.0 - fv) * tinte : suma, 1.0);
   #else
   gl_FragColor = vec4(c, uOpacidad);
   #ifdef FACETADO
@@ -295,6 +300,9 @@ void main() {
 }`;
 export const uTiempo = { value: 0 };
 export const uSolVista = { value: new THREE.Vector3() };     // dirección del sol en espacio de vista (cada cuadro)
+// la capa del tono del vidrio pesada sobre el color codificado (23 dic): 1 corregida, 0 como hasta el 22 dic (para comparar:
+// VELO=0 en hoja-tlahcuilo.mjs). Medido en el gotero: el aceite pasó de (191, 194, 150) a (142, 136, 64); Blender, (166, 151, 63).
+export const uVeloLienzo = { value: 1 };
 export const uAtenuar = { value: 0 };                         // 0: normal · 1: atenuado (compartido por todos los materiales)
 const cache = new Map();
 export const LED_ON = new THREE.Color("#fff3c4"), LED_OFF = new THREE.Color("#c9c2ae");
@@ -326,7 +334,7 @@ function juegoDeBandas(pos, gris) {
   return i;
 }
 /** Un perfil de Tlahcuilo: cómo pinta un nivel. tinta y vela son uniforms compartidos (los cambia Tlahcuilo en vivo).
- * @typedef {{ id: string, bandas?: boolean, facetado?: boolean, grano?: boolean, tinta: { value: any }, vela: { value: any } }} Perfil */
+ * @typedef {{ id: string, bandas?: boolean, facetado?: boolean, grano?: boolean, tintaPantalla?: boolean, tinta: { value: any }, vela: { value: any } }} Perfil */
 const definesDe = (/** @type {Perfil} */ p) => ({ TLA: 1, ...(p.bandas ? { BANDAS: 1 } : {}), ...(p.facetado ? { FACETADO: 1 } : {}), ...(p.grano ? { GRANO: 1 } : {}) });
 const PAPEL = { FFF4D6: 0.35, FFFAEE: 0.25, "2B2D33": 0.6, "4A4D55": 0.5, "1F2024": 0.5 };   // lo mate; lo demás, 0.2 (como material_toon sin ajuste sería 1: aquí va discreto)
 
@@ -379,6 +387,7 @@ export function materialNPR(m, perfil = null) {
       const u = nuevo.uniforms, capa = opacidad * opacidad * 0.6;
       u.uCentro = { value: new THREE.Vector3() };
       u.uVidrio = { value: new THREE.Vector3(capa, x.cv_brillo ?? 1, 0) };
+      u.uVeloLienzo = uVeloLienzo;
       const mezcla = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
       Object.assign(nuevo, mezcla, { blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor });
       const brillo = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, defines: nuevo.defines, transparent: true, depthWrite: false, side: THREE.FrontSide,

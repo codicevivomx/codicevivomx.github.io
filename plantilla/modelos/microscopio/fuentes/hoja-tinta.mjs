@@ -16,7 +16,7 @@ mkdirSync(SALIDA, { recursive: true }); mkdirSync(TMP, { recursive: true });
 const COMUN = { sinMoleteado: true, aristaLejos: [0.0001, 0.00025], pulsoLejos: [0.00008, 0.0002] };
 export const VARIANTES = [
   { id: "alta", nombre: "Alta (referencia)", nivel: "alta" },
-  { id: "hoy", nombre: "Deluxe de hoy · silueta 0.9 mm", nivel: "deluxe", tinta: {} },
+  { id: "hoy", nombre: "Deluxe de antes (22 dic) · silueta 0.9 mm", nivel: "deluxe", tinta: {} },
   { id: "a", nombre: "A · silueta 0.6 mm, aristas a la mitad, pulso leve", nivel: "deluxe", tinta: { ...COMUN, grosor: 0.0006, arista: 0.375, pulso: 0.4 } },
   { id: "b", nombre: "B · silueta 0.45 mm, aristas a la mitad, pulso leve", nivel: "deluxe", tinta: { ...COMUN, grosor: 0.00045, arista: 0.375, pulso: 0.4 } },
   { id: "c", nombre: "C · silueta 0.45 mm, aristas a un tercio, sin pulso", nivel: "deluxe", tinta: { ...COMUN, grosor: 0.00045, arista: 0.25, pulso: 0 } },

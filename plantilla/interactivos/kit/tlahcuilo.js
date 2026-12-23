@@ -22,7 +22,7 @@ import * as THREE from "three";
 import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
-import { crearTinta, conoDeLuz } from "./tinta.js";
+import { crearTinta, conoDeLuz, TINTAS, TINTA_DELUXE } from "./tinta.js";
 import { crearSombra, CAPA_SOMBRA } from "./sombra.js";
 
 // La tinta del contorno (decisión de Gato, 20 dic): el sepia del códice, no negra. CAMBIARLA ES ESTA LÍNEA.
@@ -107,7 +107,7 @@ export function crearTlahcuilo(op) {
     sombras: 0,
     get sombraMesa() { return sombraMesa; },
     /** la pasada de tinta para otro renderer (la hoja comparativa dibuja con los suyos) */
-    pintorDe: (/** @type {any} */ r, /** @type {any} */ mas = {}) => crearTinta(r, { tinta, pulso: !movimientoReducido(), ...mas }),
+    pintorDe: (/** @type {any} */ r, /** @type {any} */ mas = {}) => crearTinta(r, { tinta, ...ajustesTinta, pulso: movimientoReducido() ? false : ajustesTinta.pulso ?? true, ...mas }),      // con la variante elegida (kit/tinta.js)
     tinta(hex) { if (hex) tinta.value.set(hex); return "#" + tinta.value.getHexString(); },
     /** cómo dibuja la tinta de pantalla de deluxe (kit/tinta.js: grosor, arista, aristaLejos, pulso, pulsoLejos, sinMoleteado); sin datos, lo dice */
     tintaAjustes(/** @type {any} */ v) { if (v) { for (const k of Object.keys(ajustesTinta)) delete ajustesTinta[k]; Object.assign(ajustesTinta, v); pintor?.soltar(); pintor = null; avisar(); } return { ...ajustesTinta }; },
@@ -310,7 +310,7 @@ export function crearTlahcuilo(op) {
   /** @type {any} */
   let pintor = null;
   /** @type {Record<string, any>} */
-  const ajustesTinta = {};
+  const ajustesTinta = { ...TINTAS[TINTA_DELUXE] };      // la variante elegida: una letra en kit/tinta.js
   const estadoLuz = { prendida: false, intensidad: 1, abertura: 1 };
   const pA = new THREE.Vector3(), pB = new THREE.Vector3();
   /** El estado real de la luz de la pieza (interruptor, perilla, diafragma): lo usa el cono de deluxe. */

@@ -57,6 +57,19 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+// ---- La tinta de deluxe se elige AQUÍ, en una sola línea (23 dic). Las variantes son las de la hoja que vio Gato
+// (docs/fidelidad/tinta-variantes/): grosor de la silueta en metros, fuerza de las aristas interiores (0–1), pulso de
+// mano (0–1), y entre qué metros por pixel se apagan las aristas y el pulso al alejarse. «antes» es la del 22 dic.
+const LEJOS = { sinMoleteado: true, aristaLejos: [0.0001, 0.00025], pulsoLejos: [0.00008, 0.0002] };
+/** @type {Record<string, Record<string, any>>} */
+export const TINTAS = {
+  antes: {},
+  a: { ...LEJOS, grosor: 0.0006, arista: 0.375, pulso: 0.4 },
+  b: { ...LEJOS, grosor: 0.00045, arista: 0.375, pulso: 0.4 },
+  c: { ...LEJOS, grosor: 0.00045, arista: 0.25, pulso: 0 },
+};
+export const TINTA_DELUXE = "c";      // ← cambia esta letra (antes | a | b | c) y corre «npm run armar»
+
 /**
  * @param {any} renderer · @param {{ tinta: { value: any }, grosor?: number, tope?: number, pulso?: boolean | number, muestras?: number,
  *   arista?: number, aristaLejos?: number[], pulsoLejos?: number[], sinMoleteado?: boolean }} op
