@@ -59,9 +59,11 @@
       "que_paso": "Un ojo ya veía nítido y el otro no. El anillo arregló solo ese lado.",
       "por_que": "Tus dos ojos pueden enfocar un poco distinto. Las perillas mueven los dos lados a la vez; el anillo, solo uno.",
       "regla": "Primero se enfoca un ojo con las perillas y luego el otro con el anillo. Así los dos quedan bien al mismo tiempo.",
-      "fuentes": [],
+      "fuentes": [
+        "nikon_dioptria"
+      ],
       "verificar": [
-        "Todo el texto: es la forma usual de ajustarlo, pero falta abrir un manual que lo explique."
+        "El orden (primero un ojo con las perillas y luego el otro con el anillo) cambia según el aparato: confirmar con el manual del de la escuela."
       ]
     },
     {

@@ -148,5 +148,20 @@
     "que": "RSC Education, Separating sand and salt by filtering and evaporation",
     "url": "https://edu.rsc.org/experiments/separating-sand-and-salt-by-filtering-and-evaporation/386.article",
     "leida": "NO se abrió: solo se vio un fragmento en el buscador"
+  },
+  "nikon_dioptria": {
+    "que": "Nikon, guía en línea del Eclipse Ei: Diopter adjustments",
+    "url": "https://www.microscope.healthcare.nikon.com/guides/ei/en/page/diopter1.html",
+    "leida": "leída el 23 dic 2026"
+  },
+  "wiki_decrepitacion": {
+    "que": "Wikipedia (en), Decrepitation (el artículo pide más referencias)",
+    "url": "https://en.wikipedia.org/wiki/Decrepitation",
+    "leida": "leída el 23 dic 2026"
+  },
+  "tum_flama": {
+    "que": "Universidad Técnica de Múnich, tesis sobre el retroceso de flama (Hoferichter, 2017)",
+    "url": "https://www.epc.ed.tum.de/fileadmin/w00cgc/td/Forschung/Dissertationen/hoferichter2017.pdf",
+    "leida": "leídos el 23 dic 2026 solo los pasajes sobre cuándo retrocede la flama"
   }
 }

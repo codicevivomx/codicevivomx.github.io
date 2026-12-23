@@ -97,10 +97,8 @@
       "regla": "La flama se queda en la boca solo si la mezcla sube tan rápido como ella avanza. Cierra la llave y deja enfriar.",
       "fuentes": [
         "ebsco",
-        "wiki_mechero"
-      ],
-      "verificar": [
-        "La comparación de velocidades: las fuentes leídas solo dicen que con aire de más puede arder dentro del tubo. Falta una fuente que la explique."
+        "wiki_mechero",
+        "tum_flama"
       ]
     },
     {

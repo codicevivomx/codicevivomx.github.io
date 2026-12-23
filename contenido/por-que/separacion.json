@@ -120,10 +120,11 @@
       "por_que": "Queda agua atrapada entre los granos. Si se calienta de golpe, se vuelve vapor y los avienta.",
       "regla": "Al final se calienta poco a poco. La sal que brinca quema y además ya no la pesas.",
       "fuentes": [
-        "rsc"
+        "rsc",
+        "wiki_decrepitacion"
       ],
       "verificar": [
-        "La causa: la página de la RSC no abrió. Solo se alcanzó a leer que la sal caliente puede saltar al final."
+        "La página de la RSC no abrió: solo se leyó un fragmento (la sal caliente puede saltar al final). La causa sale de Wikipedia, que habla de líquido atrapado dentro del cristal, no entre los granos."
       ]
     },
     {
