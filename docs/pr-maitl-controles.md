@@ -1,7 +1,7 @@
 # PR de A · `motores/maitl-2` → `main` (Maitl etapa 2: controles)
 
 Para Gato. **El PR no está abierto**: lo abre el coordinador. Título: «A · maitl controles · 23 dic 2026».
-Sale de main `5810644`. Diseño y estado: `docs/maitl-tacto.md` §3d y §4 («Cómo quedó la etapa 2»).
+Sale de main `5810644` y ya trae main hasta `78e33e6` (Tlahcuilo 2 y carga), con merge `ef14ae6`. Diseño y estado: `docs/maitl-tacto.md` §3d y §4 («Cómo quedó la etapa 2»).
 
 ## Qué trae
 
@@ -45,5 +45,10 @@ Sigue `docs/maitl-controles-hoja.md`: 11 renglones, 5 minutos. Lo que vas a nota
 - **Mono al azar del microscopio: 1 falla**, un cuadro de 3.6 s dentro del ocular (evento 2390). Es la «trabada» ya
   conocida (`docs/tlahcuilo.md` §11) y sale sin tarjeta de video. Con tarjeta (`GPU=1`, con el `probar-mono.mjs` de la
   rama de Tlahcuilo, que es el que trae esa opción) la misma corrida de esta rama dio TODO BIEN: 3 163 eventos.
+- **Después de traer main (22 dic, tarde)**, todo otra vez sobre el merge: en node, `probar-maitl-controles` y
+  `probar-maitl-nucleo`, `lint`, `tipos`, `armar:revisar` (11 al día), `revisar:manifiesto`, `revisar:niveles` y
+  `revisar:duenos` en verde. En Chrome: mono con intención, `probar-maitl`, `probar-maitl-gestos` y `probar-tlahcuilo`
+  (0 avisos) TODO BIEN; mono al azar del microscopio con tarjeta de video, 3 067 eventos, TODO BIEN; suite del
+  microscopio en ligera, 118 + 90 + 106 + 7 = 321 ok y 0 fallas.
 - **No se corrió**: la suite en alta y deluxe, ni el mono de las demás piezas (no cambian en esta rama). Nadie lo ha
   sentido en un cel: falta la hoja de tacto de Gato.
