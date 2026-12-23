@@ -7,6 +7,7 @@ import { abrirChrome } from "./chrome-temporal.mjs";
 // comprimir: el texto (html, js, css, json, svg) sale con gzip si el navegador lo acepta, como en GitHub Pages. Solo lo
 // pide quien mide la carga; las suites siguen como siempre.
 export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, comprimir = false }) {
+  puerto += +(process.env.TURNO_DESFASE || 0);                 // turno.mjs: el segundo turno no comparte puerto con el primero
   const TEXTO = /\.(html|js|mjs|css|json|svg)$/, gz = new Map();
   mkdirSync(salida, { recursive: true });
   const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4" };

@@ -1,0 +1,53 @@
+/* Templo Mayor en tres estilos. Primero celular (390 px); luego PC y proyector. La interfaz vive abajo y no tapa el templo. */
+@font-face { font-family: Inter; src: url("letra/inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --tinta: #FFFDF8; --tenue: rgba(255, 253, 248, .74); --vidrio: rgba(20, 24, 38, .56); --raya: rgba(255, 253, 248, .20); --fuego: #FFB25C; --m: max(14px, env(safe-area-inset-left)); }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; background: #1B2233; color: var(--tinta); font: 400 15px/1.45 Inter, system-ui, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+body { overflow: hidden; }
+#marco { position: fixed; inset: 0; overflow: hidden; }
+#lienzo, #fija { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#lienzo { opacity: 0; transition: opacity .9s ease; outline-offset: -3px; }
+#fija { object-fit: cover; }
+[data-fase="lista"] #lienzo { opacity: 1; }
+[data-mira="si"] #lienzo { touch-action: none; cursor: grab; } [data-mira="si"] #lienzo:active { cursor: grabbing; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#carga { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 18px; background: linear-gradient(#24304C, #6A5A72 62%, #C98F6E); transition: opacity .8s ease, visibility 0s .8s; }
+[data-fase="lista"] #carga { opacity: 0; visibility: hidden; }
+.lugar { font-size: clamp(26px, 6.4vw, 44px); font-weight: 650; letter-spacing: -.022em; line-height: 1.05; text-align: center; } .lugar span { display: block; margin-top: 8px; font-size: 15px; font-weight: 500; letter-spacing: .02em; color: var(--tenue); }
+.barra { width: min(240px, 60vw); height: 3px; border-radius: 3px; background: var(--raya); overflow: hidden; } .barra i { display: block; height: 100%; width: 100%; background: var(--tinta); transform-origin: left; transform: scaleX(var(--v, 0)); transition: transform .2s linear; }
+#carga-texto { font-size: 14px; color: var(--tenue); font-variant-numeric: tabular-nums; min-height: 1.45em; padding: 0 24px; text-align: center; max-width: 34em; }
+
+#mandos { position: absolute; inset: auto 0 0; display: grid; gap: 10px; padding: 44px var(--m) calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(14, 17, 28, .58)); transition: opacity .6s ease; pointer-events: none; }
+#mandos > * { pointer-events: auto; }
+.quieto #mandos .fila { opacity: .45; } #mandos .fila { transition: opacity .6s ease; } #mandos .fila:focus-within, #mandos .fila:hover { opacity: 1; }
+.fila { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, a:focus-visible, #lienzo:focus-visible { outline: 2px solid var(--fuego); outline-offset: 2px; border-radius: 10px; }
+.estilos { display: flex; padding: 3px; border-radius: 14px; background: var(--vidrio); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.estilos button { position: relative; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 11px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 550; color: var(--tenue); transition: background .25s, color .25s; overflow: hidden; }
+.estilos b { font-weight: 700; } .estilos span { display: none; } .estilos [aria-checked="true"] { background: var(--tinta); color: #1B2233; } .estilos [aria-checked="true"] span { display: inline; }
+.estilos button::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--fuego); transform-origin: left; transform: scaleX(var(--v, 0)); opacity: 0; } .estilos [aria-busy="true"]::after { opacity: 1; }
+.saber { min-height: 44px; padding: 0 12px; border-radius: 14px; font-size: 13.5px; font-weight: 550; background: var(--vidrio); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); white-space: nowrap; }
+.icono { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; } .icono svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .icono .s { fill: currentColor; display: none; } .pausado .icono .s { display: inline; } .pausado .icono .p { display: none; }
+@media (hover: hover) { .icono:hover, .saber:hover { background: rgba(255, 253, 248, .16); } .estilos button:not([aria-checked="true"]):hover { color: var(--tinta); } }
+.tiempo { gap: 4px; } #reloj { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--tenue); min-width: 34px; text-align: right; }
+#linea { flex: 1; min-width: 0; height: 44px; appearance: none; -webkit-appearance: none; background: none; cursor: pointer; --v: 0; }
+#linea::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--tinta) calc(var(--v) * 100%), var(--raya) 0); } #linea::-moz-range-track { height: 4px; border-radius: 4px; background: var(--raya); } #linea::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--tinta); }
+#linea::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--tinta); box-shadow: 0 1px 5px rgba(0, 0, 0, .35); } #linea::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--tinta); }
+.vistas { justify-content: center; gap: 14px; } .vistas p { font-size: 14px; font-variant-numeric: tabular-nums; min-width: 96px; text-align: center; }
+.nota { font-size: 12.5px; line-height: 1.4; color: rgba(255, 253, 248, .88); text-wrap: balance; }
+#aviso { position: absolute; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: 10px 16px; border-radius: 12px; background: var(--vidrio); font-size: 14px; text-align: center; }
+#mira { position: absolute; left: 50%; top: calc(18px + env(safe-area-inset-top)); transform: translateX(-50%); padding: 8px 14px; border-radius: 20px; background: var(--vidrio); font-size: 13.5px; white-space: nowrap; animation: asoma 5s ease both; pointer-events: none; }
+@keyframes asoma { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } }
+#medir { position: absolute; left: 10px; top: calc(10px + env(safe-area-inset-top)); padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, .6); font: 500 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre; }
+.sin { position: fixed; inset: auto 0 40%; text-align: center; padding: 0 24px; }
+
+dialog { width: min(640px, 100%); max-width: none; max-height: min(82dvh, 760px); margin: auto auto 0; padding: 0; border: 0; border-radius: 20px 20px 0 0; background: #FFFDF8; color: #23283A; overscroll-behavior: contain; } dialog::backdrop { background: rgba(14, 17, 28, .5); }
+dialog form { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 10px 20px; background: #FFFDF8; } dialog h2 { font-size: 20px; font-weight: 650; letter-spacing: -.015em; }
+#fuentes-cuerpo { padding: 0 20px calc(26px + env(safe-area-inset-bottom)); } #fuentes-cuerpo h3 { margin: 20px 0 6px; font-size: 15px; font-weight: 650; } #fuentes-cuerpo ul { padding: 0; list-style: none; } #fuentes-cuerpo li { padding: 9px 0; border-top: 1px solid #E6E0D4; font-size: 14.5px; } #fuentes-cuerpo li small { display: block; color: #646A7C; font-size: 13px; } #fuentes-cuerpo a { color: #8A3A12; } #fuentes-cuerpo > p { font-size: 14.5px; }
+@media (min-width: 720px) { #mandos { padding: 60px 28px 20px; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 22px; } #mandos > .fila:first-child { display: contents; } .estilos span { display: inline; } .estilos button { padding: 0 16px; } .tiempo, .vistas { grid-column: 2; grid-row: 1; } .saber { grid-column: 3; justify-self: end; } .nota { grid-column: 1 / -1; font-size: 13px; } .quieto .saber, .quieto .estilos { opacity: .55; } .saber, .estilos { transition: opacity .6s ease; } .saber:hover, .estilos:hover, .estilos:focus-within, .saber:focus-visible { opacity: 1; } dialog { margin: auto; border-radius: 20px; } }
+@media (min-width: 1800px) { html, body { font-size: 18px; } .estilos button, .saber { font-size: 17px; min-height: 52px; } .nota { font-size: 16px; } }
+@media (max-height: 460px) { #mandos { padding-top: 24px; gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } #mira { animation: none; } }

@@ -53,22 +53,46 @@ No se pudieron abrir: el artículo del color de López Luján y otros (journals.
 | Edificios cercanos | los de `datos.json`, con talud y cornisa | sus formas ya iban en gris | **supuesto** |
 | Ciudad, chinampas y orillas | simplificadas, con las zonas de `datos.json` | fondo | **supuesto** |
 | Sierra | relieve real (INEGI/SRTM); nieve en los dos volcanes | `../relieve/`. Nieve y vegetación de 1519, no | forma alta; nieve **supuesta** |
+| Escala de las cabezas grandes | 1.25 veces la de INAH681 | que se lean junto a una escalinata de 45 m; sigue dentro del orden de las halladas | **supuesto** |
+| Casa de las Águilas | planta en L con cuartos y pórtico simplificado | `datos.json` da lugar y tamaño; los cuartos, no | **supuesto** |
+| Templos Rojos y ocho adoratorios | talud, cornisa y almenas lisas; rojo los dos primeros | nombre y lugar en `datos.json`; el alzado, no | color media; forma **supuesta** |
+| Techo de Ehécatl | cono de paja | lo usual en las láminas; `datos.json` da la planta redonda | media |
+| Humo y fuego a esa hora | diez braseros encendidos, suben de fuerza al bajar el sol | los braseros se sabe que estaban; que ardieran a las 16:40, no | **supuesto** |
+| Nubes y bruma | cúmulos al oriente, cirros, neblina baja del lago | noviembre es seco: cielo limpio con nube de tarde | **supuesto** |
 | Hora | 16:37 a 16:50, hora solar, 18 nov (gregoriano) de 1519 | `fuentes/sol.mjs`: el sol entra 30° de lado, a 12° y luego 9° de alto | alta |
 
 ## Cómo se arma
 
 1. `fuentes/modelo.py` (numpy y OpenVDB, sin abrir Blender): una sola geometría maestra, con dos juegos de coordenadas (luz y
-   metros sobre la superficie). Las serpientes se esculpen por volúmenes y se hornean a una pieza ligera.
-2. `fuentes/hornear.py` (Blender, Cycles): sombra del sol en dos posiciones, oclusión, y cielo con rebote de color.
-3. `fuentes/texturas.py`: texturas propias por procedimiento. Ninguna imagen ajena ni de IA.
-4. `fuentes/armar.mjs`: malla con meshopt y texturas WebP en `datos/`.
-5. `escena/*.js`: tres.js del repo. Lo común (malla, luz, cámara) se carga una vez; cada estilo trae sus texturas, cielo y sombreador.
+   metros sobre la superficie). Las cabezas se esculpen por volúmenes (`esculturas.py`) y se aligeran con gltfpack.
+2. `fuentes/hornear.py` (Blender, Cycles): sol en dos posiciones, oclusión, fuego, y cielo con rebote de color.
+3. `fuentes/texturas.py`, `cielo.py` y `pinta.py`: texturas y cielos propios por procedimiento. Ninguna imagen ajena ni de IA.
+4. `fuentes/empaca.py`: malla cuantizada en `datos/malla.bin` (la abre el navegador, sin librerías). Quita las caras que la cámara
+   nunca mira de frente; la maestra queda completa en `modelo.npz`, fuera del repo.
+5. `escena.js` dibuja con WebGL2 directo: no hace falta three (se ahorra más de 1 MB). Lo común se carga una vez; cada estilo trae
+   sus sombreadores (`sombras/estilo-*.frag`), su cielo y sus texturas.
+6. `fuentes/vista.py` dibuja los **mismos** sombreadores y datos sin abrir Chrome, para corregir en segundos. No usa el semáforo
+   (no es Chrome ni Blender, tarda de 2 a 5 s). La revisión que cuenta sale de Chrome con `captura-estilos.mjs`.
 
 **Por qué son tres direcciones y no tres filtros**
 - **A · Pintura en movimiento:** cada pincelada vive en la superficie y toma **un solo color**, el de la luz en su centro. Los bordes
   de sombra salen a brochazos. Las orillas llevan pinceladas propias que se salen del canto.
 - **B · Película animada:** planos limpios, sombra de color, cantos encendidos, cielo compuesto.
 - **C · Realista:** cal, basalto y laja con relieve fino, escurrimientos, exposición de cámara y aire.
+
+## Prueba de arcilla (entrega 2)
+
+Un solo gris, luz final, en `vueltas/arcilla/`. Lo que vi y lo que corregí:
+
+| Cuadro | Nota | Defecto más grave | Arreglo |
+|---|---|---|---|
+| 9 s | 8 | la plaza se ve muy lisa | variación de laja y humedad en cada estilo |
+| 17 s | 9 | ninguno grave: el talud y la sombra de la alfarda dan el volumen | — |
+| 24 s | 8 | el cuerpo de la serpiente ondulante parece tubo | escamas dibujadas en el material |
+| 30 s | 9 | de frente, los peldaños se funden (el sol pega parejo en los peraltes) y la cabeza quedaba donde van los mandos | rincón oscuro y tono por peldaño en el material; cámara 1.8 m más atrás |
+| 30 s, celular | 9 | ninguno grave | — |
+
+Triángulos en pantalla: 138 mil al llegar y 121 mil al pie (tope 150 mil).
 
 ## Riesgos
 
@@ -77,5 +101,5 @@ No se pudieron abrir: el artículo del color de López Luján y otros (journals.
 | Desde el pie, el borde de la cima tapa las capillas | capillas cerca del borde, cámara final a unos 8 m del primer peldaño |
 | Peldaños vistos desde abajo = rampa rayada | canto redondeado y gastado, juntas y tonos por bloque |
 | Peso | luz común a los tres; lo lejano lleva la luz por vértice |
-| Celular real sin medir | se mide con CPU ×4 y sin tarjeta de video, y se dice |
+| Celular real sin medir | por orden de Gato las medidas se posponen: queda en `docs/medidas-pendientes.md` como «rendimiento sin medir» |
 | Fila larga del semáforo | geometría y texturas se calculan sin Blender; cada turno trae todo listo |
