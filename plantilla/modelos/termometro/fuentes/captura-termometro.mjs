@@ -245,7 +245,7 @@ if (va("fisica")) {
   anota("se detiene sola en la temperatura del bulbo, un poco abajo de la del agua (inmersión parcial; el agua tibia se enfría)", ok && Math.abs(l2 - bul) < 0.2 && bul < agua && agua > 37, { l2, bul, agua, s: Math.round((Date.now() - t0) / 1000) });
   await evalua("__termometro.llenar('llave')"); await asentar();
   await evalua("__termometro.mechero(true)");
-  await w(600); const fl = await S("mq().flamaMedidas()");
+  await w(600); const fl = await T("mq().flamaMedidas()");
   anota("la flama no pasa de la tela del anillo", fl.visible && fl.arriba <= fl.techo + 1e-6 && fl.techo > fl.boca, fl);
   await minutos(3);
   const t3 = await E("temperatura_del_agua");
