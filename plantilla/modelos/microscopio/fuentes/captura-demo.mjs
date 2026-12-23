@@ -995,6 +995,18 @@ if (va("laminillas")) {
   const leerCampo = () => evalua(`(() => { const c = document.getElementById("campo"), t = document.createElement("canvas"); t.width = t.height = 64;
     const g = t.getContext("2d"); g.drawImage(c, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data, a = [];
     for (let i = 0; i < d.length; i += 4) a.push(Math.round((d[i] + d[i + 1] + d[i + 2]) / 3)); return a; })()`);
+  // «paso suave» se mide con el campo completo, pixel por pixel, y sin contar los cambios de un solo nivel de gris (de 255).
+  // Con la tarjeta de video el fondo liso del campo sube o baja un nivel entre un paso de enfoque y otro (redondeo: en la
+  // media, 0.27 niveles por paso, parejo en toda la imagen, invisible); en diatomeas a 10× todo el barrido cambia 0.9
+  // niveles, así que ese ruido hacía de «salto» (0.49 de 0.91) aunque la imagen se desenfoca pareja. Medido el 23 dic
+  // (docs/microscopio-pendientes.md): sin los cambios de un nivel, tarjeta y dibujo por software dan lo mismo (0.14), y
+  // un corte de verdad (la mitad de los pasos en un plano y la otra mitad en el otro) sigue dando 1.00.
+  const guardarCampo = (i) => evalua(`(() => { const c0 = document.getElementById("campo"), D = c0.width, c = document.createElement("canvas"); c.width = c.height = D; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(c0, 0, 0);
+    const d = g.getImageData(0, 0, D, D).data, a = new Float32Array(D * D); for (let k = 0; k < a.length; k++) a[k] = (d[k * 4] + d[k * 4 + 1] + d[k * 4 + 2]) / 3;
+    if (${i} === 0) window.__barrido = []; window.__barrido[${i}] = a; return D; })()`);
+  const medirBarrido = () => evalua(`(() => { const B = window.__barrido, dif = (a, b) => { let s = 0; for (let k = 0; k < a.length; k++) { const d = Math.abs(a[k] - b[k]); if (d > 1) s += d; } return +(s / a.length).toFixed(3); };
+    const r = { saltos: B.slice(1).map((a, i) => dif(a, B[i])), total: dif(B[0], B[B.length - 1]) }; window.__barrido = null; return JSON.stringify(r); })()`);
+  const fotoCampo = async (archivo) => { const u = await evalua(`(() => { const c0 = document.getElementById("campo"), c = document.createElement("canvas"); c.width = c0.width; c.height = c0.height; c.getContext("2d").drawImage(c0, 0, 0); return c.toDataURL("image/png"); })()`); (await import("node:fs")).writeFileSync(archivo, Buffer.from(u.split(",")[1], "base64")); };
   // (se lee de una copia: leer el lienzo del campo lo pasaría a la CPU y cambiaría cómo se pinta y se reduce después)
   const nitidez = () => evalua(`(() => { const c0 = document.getElementById("campo"), D = c0.width, c = document.createElement("canvas"); c.width = c.height = D; const g = c.getContext("2d"); g.drawImage(c0, 0, 0);
     const q = Math.round(D * 0.3), d = g.getImageData(q, q, D - 2 * q, D - 2 * q);
@@ -1025,13 +1037,15 @@ if (va("laminillas")) {
     const imgs = {}, nit = {};
     for (const p of d.planos) { await enfocarZ(p.z); imgs[p.id] = await leerCampo(); nit[p.id] = await nitidez(); }
     const ids = d.planos.map((p) => p.id), difs = ids.filter((x) => x !== "medio").map((x) => dif(imgs.medio, imgs[x]));   // cada plano contra el del medio
-    // barrido medio → otro plano en 12 pasos: el salto más grande entre dos pasos, contra el cambio total
+    // barrido medio → otro plano en 12 pasos: el salto más grande entre dos pasos, contra el cambio total (FOTOS=<carpeta> guarda cada paso)
     const otro = d.planos.find((p) => p.z !== 0), pasos = [];
-    const NP = +(process.env.NP || 12); for (let i = 0; i <= NP; i++) { await enfocarZ(otro.z * i / NP); pasos.push(await leerCampo()); }
-    const saltos = pasos.slice(1).map((a, i) => dif(a, pasos[i])), total = dif(pasos[0], pasos.at(-1));
-    const maxSalto = Math.max(...saltos);
-    res.push({ prueba: `planos ${m} ${[4, 10, 40][k]}× ${tema || "#a"}: cada plano distinto y paso suave`, planos: ids.join("/"), difs, nitidez: nit, total, maxSalto, saltos,
-      ok: d.planos.length >= 2 && difs.every((x) => x > 0.6) && maxSalto < total * 0.45 && (await evalua("(window.__errores || []).length")) === 0 });
+    const NP = +(process.env.NP || 12);
+    for (let i = 0; i <= NP; i++) { await enfocarZ(otro.z * i / NP); pasos.push(await leerCampo()); await guardarCampo(i); if (process.env.FOTOS && !tema) await fotoCampo(`${process.env.FOTOS}/${m}-${[4, 10, 40][k]}x-${String(i).padStart(2, "0")}.png`); }
+    const bruto = pasos.slice(1).map((a, i) => dif(a, pasos[i])), totalBruto = dif(pasos[0], pasos.at(-1));   // la medida de antes (64 × 64, con el ruido de un nivel): solo se anota
+    const { saltos, total } = JSON.parse(await medirBarrido()), maxSalto = Math.max(...saltos);
+    res.push({ prueba: `planos ${m} ${[4, 10, 40][k]}× ${tema || "#a"}: cada plano distinto y paso suave`, planos: ids.join("/"), difs, nitidez: nit, total, maxSalto, saltos, razon: +(maxSalto / total).toFixed(2),
+      razonAntes: +(Math.max(...bruto) / totalBruto).toFixed(2),
+      ok: d.planos.length >= 2 && difs.every((x) => x > 0.6) && total > 0 && maxSalto < total * 0.45 && (await evalua("(window.__errores || []).length")) === 0 });
     if (m === "cebolla" && k === 2 && !tema) for (const p of d.planos) { await enfocarZ(p.z); await foto(`cel-plano-cebolla-40x-${p.id}.png`); }
   }
 

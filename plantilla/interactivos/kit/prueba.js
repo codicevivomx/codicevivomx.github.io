@@ -26,6 +26,8 @@ export function botonP(texto, f, principal = false) {
 // preguntas: [[pregunta, opciones, índice de la correcta, explicación], …] (o el formato del archivo de datos: aPreguntas)
 // reto: { titulo, texto, boton, limite (ms), aviso, empezar(reto), alEmpezar(reto), bien (texto o función(ms)), fueraDeTiempo,
 //   arranque?, condiciones?: [{ texto, f }] } · retos: varios de esos (en lugar de reto)
+//   Sin reloj: un reto sin `limite` (o con 0) no muestra el reloj, nunca termina «fuera de tiempo» y al lograrlo no dice
+//   cuánto tardó; la evidencia guarda igual los ms. Las preguntas nunca llevan reloj.
 // sesion: la de evidencia.js · abrirResumen(): abre el resumen de la sesión · perfecto: texto con todo bien
 /** @param {Record<string, any>} opciones */
 export function crearPrueba({ preguntas, reto: uno, retos: varios, sesion, abrirResumen, perfecto, repaso, vibrar = () => {}, aplicar, barajar = false, campo = null }) {
@@ -116,9 +118,10 @@ export function crearPrueba({ preguntas, reto: uno, retos: varios, sesion, abrir
     if (aplicar && actual().arranque) aplicar({ ...actual().arranque });
     actual().empezar?.(actual());
     Object.assign(R, { activo: true, t0: performance.now() });
-    $("reto-reloj").hidden = false;
     clearInterval(R.reloj);
-    R.reloj = setInterval(() => {                      // el reloj corre aunque no se mueva nada
+    const conReloj = reto.limite > 0;
+    $("reto-reloj").hidden = !conReloj;
+    if (conReloj) R.reloj = setInterval(() => {                      // el reloj corre aunque no se mueva nada
       const quedan = reto.limite - (performance.now() - R.t0);
       $("reto-reloj").textContent = `Reto · ${mmss(Math.max(0, quedan))}`;
       $("reto-reloj").classList.toggle("poco", quedan < 20000);
@@ -146,7 +149,7 @@ export function crearPrueba({ preguntas, reto: uno, retos: varios, sesion, abrir
     quitarCampo();
     const r0 = actual();
     sesion?.reto({ ok, ms: Math.round(ms), motivo: clave, ...(r0.id ? { reto: r0.id } : {}) });
-    const r = document.createElement("p"); r.className = "prueba-resultado"; r.textContent = ok ? `¡Lo lograste en ${mmss(ms)}!` : "Esta vez no";
+    const r = document.createElement("p"); r.className = "prueba-resultado"; r.textContent = ok ? (r0.limite > 0 ? `¡Lo lograste en ${mmss(ms)}!` : "¡Lo lograste!") : "Esta vez no";
     const t = document.createElement("p"); t.className = "prueba-explica";
     t.textContent = ok ? (typeof r0.bien === "function" ? r0.bien(ms) : r0.bien) : motivo;
     const b = document.createElement("div"); b.className = "prueba-botones";
@@ -168,7 +171,7 @@ export function retoDeDatos(r, extras = {}) {
   const lista = (r.condiciones || []).map((c) => c.texto.charAt(0).toLowerCase() + c.texto.slice(1)).join("; ");
   return {
     id: r.id, titulo: r.titulo || "Reto", texto: lista ? `${r.texto} Debes cumplir: ${lista}.` : r.texto,
-    boton: `Empezar reto (${r.tiempo_s} s)`, limite: r.tiempo_s * 1000, arranque: r.arranque || {}, condiciones: r.condiciones || [], pide: r.pide || null,
+    boton: r.tiempo_s > 0 ? `Empezar reto (${r.tiempo_s} s)` : "Empezar reto", limite: (r.tiempo_s || 0) * 1000, arranque: r.arranque || {}, condiciones: r.condiciones || [], pide: r.pide || null,
     bien: "¡Reto logrado!", fueraDeTiempo: "Se acabó el tiempo.", datos: r, ...extras,
   };
 }
