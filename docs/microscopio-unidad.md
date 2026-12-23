@@ -46,8 +46,8 @@ enfocada por el ocular; la etiqueta a lápiz no se ve en 3D; la guía corta tien
 avisos; sin parámetros todo sigue igual (12 pasos, nombre a la vista).
 
 Corrida del 23 dic: TODO BIEN (20 revisiones). La primera corrida encontró que la lista de pasos seguía con los doce
-del HTML y la guía tronaba al evaluar; arreglado. La suite del microscopio (tandas 1 a 4) sobre esta rama: ver el
-reporte de la noche. Sin ver en un cel real ni dentro de la página de la unidad.
+del HTML y la guía tronaba al evaluar; arreglado. La suite del microscopio en ligera (tandas 1 a 4) sobre esta rama: 321 ok, 0 fallas; alta y deluxe no se corrieron aquí (ver el
+reporte de la noche). Sin ver en un cel real ni dentro de la página de la unidad.
 
 ## Decisiones tomadas sin preguntar (modo noche, 23 dic)
 
