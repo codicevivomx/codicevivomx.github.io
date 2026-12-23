@@ -1,19 +1,21 @@
 # PR de B · sub-simuladores · `unidades/sub-simuladores` → `main`
 
 - **PR «B · unidad lo vivo de cerca, etapa 1 · 28 dic 2026»** · `unidades/lo-vivo-de-cerca` → `main` (lo abre Gato).
-  **Todavía no está para abrirse: las partes 1 y 3 no se han probado** (el disco de la PC está lleno y las suites
-  no corren; detalle en `docs/carriles/B.md`, «22 dic (noche)»).
+  Probado el 23 dic con toques reales a 360 / 390 / 412 (detalle en `docs/carriles/B.md`, «23 dic»).
 
   | Parte | Qué | Estado |
   |---|---|---|
-  | 1 | Cubreobjetos con sus cuatro orillas (célula y paramecio, tres niveles). En el paramecio el carro entero (barra, pinza y perillas) se mueve con la laminilla. Título viejo del PR fuera | Rendido; capas revisadas; **sin probar en la página** |
-  | 2 | Diseño de la unidad: `docs/unidad-lo-vivo-de-cerca.md` | Hecho y subido |
-  | 3 | Recorrido que se toca: `plantilla/interactivos/unidad-lo-vivo-de-cerca/` y su suite | Escrito; **nunca abierto en un navegador** |
+  | 1 | Cubreobjetos con sus cuatro orillas (célula y paramecio, tres niveles). En el paramecio el carro entero (barra, pinza y perillas) se mueve con la laminilla. Título viejo del PR fuera | Célula: 105 de 105. Paramecio: ver «23 dic» (las fallas fueron de la prueba, no de las capas) |
+  | 2 | Diseño de la unidad: `docs/unidad-lo-vivo-de-cerca.md` | Hecho |
+  | 3 | Recorrido que se toca: `plantilla/interactivos/unidad-lo-vivo-de-cerca/` y su suite. Misión con tres muestras con foto y licencia (dos de cebolla, una de mejilla) | 184 de 184; capturas revisadas a tamaño completo |
 
-  - **Qué probar en el cel (cuando pasen las suites):** `plantilla/interactivos/unidad-lo-vivo-de-cerca/`: seguir los
-    ocho pasos, salir a la mitad y volver, y fallar a propósito la razón («tiene núcleo», «por el color»).
-  - **Riesgos:** sin celular de verdad. Los minutos de cada paso son cálculo, no medida. Solo hay una foto de
-    mejilla. El colorante y el aumento de esa foto no vienen en su página de origen.
+  - **Qué probar en el cel:** `plantilla/interactivos/unidad-lo-vivo-de-cerca/`: seguir los ocho pasos, salir a la
+    mitad y volver, y fallar a propósito la razón («tiene núcleo», «por el color»). Para ver una muestra en
+    particular: `?nuevo&muestra=mejilla-rosa` (o `cebolla-clara`, `cebolla-rosa`).
+  - **Riesgos:** sin celular de verdad. Los minutos de cada paso son cálculo, no medida. Solo hay una muestra de
+    animal en la misión, y teñida: queda el atajo «sin color = planta». El aumento de la foto de mejilla no viene
+    en su página de origen. El paso 2 abre el microscopio con su portada de cebolla (hueco de A). A 360 × 640 la
+    célula dentro de la unidad queda apretada (la mesa tapa medio renglón de la guía).
 
 - **Paramecio** (ya fusionado: entró en el PR #99, «B · célula y paramecio · 22 dic 2026»).
 

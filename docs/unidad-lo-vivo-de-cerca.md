@@ -29,25 +29,42 @@ El alumno la enfoca, busca evidencia, responde con una razón y escribe la etiqu
 
 ### 1.1 Las muestras
 
-En `main` hay dos muestras reales, con tres fotos que sirven:
+Hay dos muestras reales y cuatro fotos (tres ya estaban en `main`; la cuarta se agregó el 23 dic). **La misión usa tres:** `cebolla-10x`, `cebolla-4x` y `mejilla-rosa`.
 
 | Clave | Qué es | Foto (Wikimedia Commons) | Licencia | Notas |
 |---|---|---|---|---|
 | `cebolla-10x` | Epidermis de cebolla, sin teñir | «Living cells of onion epidermis (33605021164).jpg», Berkshire Community College Bioscience Image Library | CC0 1.0 | Abierta el 22 dic 2026: autor, licencia, «magnification: 120x» y 3264 × 1840 px coinciden con `creditos.json` |
 | `cebolla-4x` | Epidermis de cebolla, teñida de rosa | «Onion epidermis (microscopic image) 007533277M.jpg», Juan Carlos Fonseca Mata | CC BY-SA 4.0 | No la abrí hoy: los datos son los de `creditos.json` (verificados el 5 dic). El aumento no viene en la página: **verificar** |
-| `mejilla-40x` | Células de la mejilla, teñidas de azul | «Microscopic Image of Human Cheek Cells.jpg», Aholderfield | CC BY 4.0 | Abierta el 22 dic 2026: autor, licencia y 3024 × 4032 px coinciden. La página **no dice** el colorante ni el aumento: «azul de metileno» y «≈ 400×» son de `creditos.json`, **verificar** |
+| `mejilla-40x` | Células de la mejilla, teñidas de azul | «Microscopic Image of Human Cheek Cells.jpg», Aholderfield | CC BY 4.0 | Abierta el 22 dic 2026: autor, licencia y 3024 × 4032 px coinciden. La página **no dice** el colorante ni el aumento: «azul de metileno» y «≈ 400×» son de `creditos.json`, **verificar**. **Fuera de la misión desde el 23 dic:** ya enfocada se ve como manchas y no deja decidir si las células están sueltas |
+| `mejilla-rosa` | Células de la mejilla, teñidas de rosa | «Buccal Epithelium Cells.jpg», Bondarev.gal | CC BY 4.0 | Abierta el 23 dic 2026: autor, licencia y 2888 × 2888 px. Su página dice que el colorante es rojo de fenol; **no dice** el aumento: **verificar**. En la unidad va un recorte de 1300 × 1300 px, sin cambiar de tamaño, con células en el centro |
 
-Créditos completos: `plantilla/interactivos/microscopio-demo/fotos/creditos.json`. Las tres cumplen la regla de
-muestras del estándar (§5): original de 2500 px o más y licencia CC0, CC BY o CC BY-SA.
+Créditos completos: `plantilla/interactivos/microscopio-demo/fotos/creditos.json` (las tres primeras) y
+`plantilla/interactivos/unidad-lo-vivo-de-cerca/fotos/creditos.json` (la cuarta, que vive en la carpeta de la unidad
+porque la carpeta del microscopio es de otro carril). Las cuatro cumplen la regla de muestras del estándar (§5):
+original de 2500 px o más y licencia CC0, CC BY o CC BY-SA.
 
-Solo hay **una** foto de mejilla. Hace falta otra (va en «Pedidos»): con una sola, el alumno que la vio ya la reconoce.
+La misión queda con **tres muestras con foto y licencia**: cebolla sin color (CC0), cebolla rosa (CC BY-SA 4.0) y mejilla rosa (CC BY 4.0).
+
+**Fotos que encontré y no metí** (búsqueda en Wikimedia Commons, 23 dic 2026; licencia y tamaño leídos con la API de
+Commons, **sin abrir la imagen**, salvo donde se dice: hay que mirarlas antes de usarlas):
+
+| Para qué | Archivo en Commons | Autor | Licencia | Tamaño |
+|---|---|---|---|---|
+| Otra mejilla (una sola célula) | «Buccal epithelial cell (Human).jpg» | verificar | CC BY-SA 4.0 | 3072 × 2304 |
+| Otra mejilla (azul claro) | «Human cheek cells from science class.jpg» | Kyreb | CC0 | 4608 × 3456. **Esta sí la abrí (23 dic):** nítida, con núcleo y orilla delgada, pero es **una sola célula** y así no se puede contestar «¿qué forma tienen?». Sirve si se cambia esa pregunta |
+| Otra mejilla (violeta) | «Cèl·lules de la mucosa bucal 20180407 114212.jpg» | verificar | CC BY-SA 3.0 | 4128 × 3096 |
+| Cebolla con burbuja | «Onion cells.jpg» | Berik Bekzhan | CC BY-SA 4.0 | 2448 × 3264 |
+| Cebolla con burbuja | «Hagymanyúzat.jpg» | BanKris | CC BY-SA 3.0 | 3096 × 4128 |
+
+No encontré ninguna foto de **mejilla con burbuja**. La burbuja todavía no está en la unidad.
 
 ### 1.2 Que la respuesta no se pase de un alumno a otro
 
-- Cada aparato recibe **una de las tres laminillas al azar**. Dos son de planta y una de animal, así que «di que es
-  planta» no sirve.
-- Los colores no ayudan a copiar: hay una planta sin color, una planta rosa y un animal azul. El color es del
-  colorante, no de la célula.
+- Cada aparato recibe **una de las tres laminillas al azar**: dos de planta y una de animal. «Di que es planta»
+  acierta dos de cada tres veces, pero no pasa: hay que dar la razón.
+- El color casi no delata: hay una planta sin color, una planta rosa y un animal rosa. «La rosa es de planta»
+  falla la mitad de las veces. Queda un atajo: la sin color siempre es planta. Se cierra con una mejilla sin teñir
+  o con una segunda mejilla (va en «Pedidos»).
 - No basta con decir «planta» o «animal»: hay que marcar **lo que se ve** en esa foto y dar **una razón**. La razón
   correcta es distinta para cada muestra.
 - En «Ponte a prueba» sale **otra** de las tres laminillas, ya sin ayuda.
@@ -170,8 +187,8 @@ otros dos se abren tocando.
 - Si el alumno sale y vuelve, cae en el mismo paso. «Empezar de nuevo» borra el avance (pide confirmar).
 - Del microscopio a la unidad: el evento «célula encontrada» que ya existe. De la célula a la unidad: la página lee
   `__sub.estado()` (despegada y recuperada). En los dos hay además un botón, por si el aviso no llega.
-- **Por decidir:** el estándar (§8) pide que una pieza arranque siempre igual, y la unidad necesita volver al mismo
-  paso. Propongo: las piezas siguen arrancando igual; quien recuerda el paso es la unidad.
+- **Decidido (Gato, 23 dic):** las piezas arrancan siempre igual, como pide el estándar (§8); quien recuerda el paso es
+  la unidad.
 
 ### Lo que le voy a pedir a Amatl (E)
 
@@ -245,11 +262,12 @@ Sin arte nuevo ni modelos nuevos.
 4. **Con una sola foto de mejilla la respuesta se pasa.** Lo evita: otra foto (C) antes del piloto.
 5. **No se prueba en un celular de verdad.** Todo lo medido es en PC con cel emulado.
 
-## 11. Decisiones que le tocan a Gato
+## 11. Decisiones de Gato (23 dic 2026)
 
-1. ¿La laminilla de práctica del paso 2 es la de agua de charco? (La elegí porque ya avisa «célula encontrada» y no
-   da pistas de la misión.)
-2. ¿Vale que la etiqueta se arme con fichas, sin escribir? (Así no se guarda texto libre.)
-3. ¿La unidad recuerda el paso aunque el estándar pida arrancar siempre igual? (§5.)
-4. ¿Se buscan una segunda foto de mejilla y una con burbuja antes del piloto?
-5. ¿La versión de 20 minutos se salta el paso del microscopio, como propongo?
+1. La laminilla de práctica del paso 2 es la de agua de charco.
+2. La etiqueta se arma con fichas, sin escribir.
+3. La unidad recuerda el paso; las piezas siguen arrancando siempre igual.
+4. Se buscan otra foto de mejilla y una con burbuja (CC0, CC BY o CC BY-SA). Prioridad: una muestra animal que
+   **no sea azul**: hoy «la azul es animal» se pasa de un alumno a otro.
+5. La versión de 20 minutos lleva al maestro en el proyector para el paso del microscopio.
+6. En el paramecio el carro se mueve completo por ahora; se pide a C separar la malla.

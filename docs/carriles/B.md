@@ -26,8 +26,18 @@ Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
     puede enlazar; la unidad usa solo `tema.css` y repite los botones. (7) `docs/carriles.md` no tiene fila de E.
   - **A C:** (8) `encontrada.js` solo avisa en cebolla a 40×, yogur y charco: falta la **mejilla** y la cebolla a
     10×. (9) Una **segunda foto de mejilla** y una foto con **burbuja de aire** (regla de muestras): con una sola
-    foto de mejilla la respuesta se pasa de un alumno a otro. (10) La página de la foto de mejilla en Commons no
+    foto de mejilla la respuesta se pasa de un alumno a otro. **23 dic:** ya hay una segunda mejilla, rosa, en
+    la carpeta de la unidad (`unidad-lo-vivo-de-cerca/fotos/`, con su `creditos.json`); C decide si la pasa a las
+    fotos del microscopio. Siguen faltando: la **burbuja** (dos candidatas de cebolla en el diseño, §1.1; ninguna
+    de mejilla), una **mejilla sin teñir** (hoy «sin color = planta» todavía sirve de atajo) y una **mejilla azul más nítida**:
+    la actual, enfocada, se ve como manchas y la saqué de la misión (modo noche, 23 dic); la misión queda con tres
+    muestras. Candidata azul ya vista y nítida, pero de una sola célula: «Human cheek cells from science class.jpg»
+    (Kyreb, CC0). (10) La página de la foto de mejilla en Commons no
     dice el colorante ni el aumento: «azul de metileno» y «≈ 400×» de `creditos.json` quedan por verificar.
+  - **A C · carro del microscopio (decisión de Gato, 23 dic):** (17) separar la malla del carro (`Mesh_12` bajo
+    `micro_carro`): hoy la barra con su regla y la pinza son una sola pieza y el carro se mueve entero en X y en Y.
+    En un microscopio de verdad la perilla X mueve solo la pinza sobre la barra. Con la pinza aparte, el paramecio
+    rinde dos capas móviles.
   - **A D:** (11) los tres escalones del porqué (qué pasó, por qué, de dónde viene la regla): ¿los atiende
     `M.porque` de `motores/ollin-materia`? Hoy van escritos a mano en `unidad-lo-vivo-de-cerca/datos.js`.
   - **A E · Amatl y Tlamatini:** (12) que `kit/cuaderno.js` llegue a `main`. (13) Que `C.guardar` acepte a qué
@@ -1349,3 +1359,54 @@ de OpenStax en archivos de otros carriles (no los toqué; va en «Pedidos»).
 7. En la suite, la plasmólisis se hace de verdad solo a 412 px; a 360 y 390 el aviso se simula, y se dice.
 8. El carro se mueve completo en los dos ejes, como en el deluxe de C. En un microscopio de verdad la perilla X
    mueve solo la pinza sobre la barra: si se quiere así, hay que separar la malla del carro (es de C).
+
+### 23 dic (madrugada, modo noche) · unidad «Lo vivo de cerca», probada; misión con tres muestras
+
+- **Disco:** 46 GB libres. Todo corrió por turno, una prueba formada a la vez, cada turno de menos de 30 min.
+- **Resultados.**
+  - Unidad (`probar-unidad.mjs`, toques reales a 360 / 390 / 412, DPR 3): **184 de 184**, tres veces (la última con
+    el código final y las tres muestras).
+  - Célula (`look-dev-sub`): **105 de 105**. Los cuadros por segundo y la carga de esa corrida no cuentan como
+    medida: no fue una ronda de rendimiento.
+  - Paramecio: 131, 132 y 132 de 133 en tres turnos. Cada vez falló una comprobación distinta, las tres por
+    tiempos de la prueba con un animal que nada, ninguna por las capas nuevas: (1) la rapidez con metilcelulosa se
+    leía antes de que frenara; (2) «la imagen baja al girar la perilla» se medía sobre el animal, que se mueve
+    solo; (3) el toque para la etiqueta del macronúcleo caía en la parte vecina. Los tres arreglos son solo de la
+    prueba (espera la condición, mide un punto fijo de la muestra, reintenta el toque hasta 3 veces); los umbrales
+    no cambiaron. Resultado del cuarto turno: ver al final de esta sección.
+- **Capturas revisadas a tamaño completo.** Yo abrí: unidad a 390 (14) y, de la primera corrida, 412, 360 y
+  proyector; célula a 412 (14). Dos ayudantes abrieron: célula a 360 y 390 (28) y unidad final a 360, 412 y
+  proyector (33). Lo que reportaron lo abrí yo antes de anotarlo.
+- **Lo que me atoró o aburrió al recorrerla como alumno a 390 (desde las capturas, no con el dedo), y qué hice.**
+  1. Paso 3 con la mejilla azul: manchas borrosas, no se distingue una orilla → **fuera de la misión**.
+  2. Paso 3 con la mejilla rosa: al enfocar se abría en una zona casi vacía → recorte nuevo, con las células al
+     centro.
+  3. Paso 1: la caja de laminillas ocupaba media pantalla → más chica (y en proyector su letrero ya no se sale).
+  4. Pasos 2 y 6, microscopio o célula abiertos: la barra de arriba llevaba cuatro renglones a 360 → avisos cortos.
+  5. Paso 3: decía «Está fuera de foco» ya enfocada; letreros de hueco que empezaban en minúscula → corregido.
+  6. **Sigue atorando, no es mío:** el paso 2 abre el microscopio con su portada («mira células de cebolla», botón
+     «Empezar» y guía larga) mientras la unidad dice «agua de charco». Es de A (modo «sin nombre», aviso de
+     «terminé de enfocar» y guía corta: está en «Pedidos», «A A · microscopio»).
+  7. **Sigue aburriendo un poco:** en el paso 3 las tres preguntas quedan debajo de la foto y hay que subir y bajar.
+     No lo cambié: es diseño (decisión de Gato, abajo).
+- **Misión con tres muestras, cada una con foto y licencia** (`datos.js`, `fotos/creditos.json`): cebolla sin teñir
+  (CC0), cebolla rosa (CC BY-SA 4.0) y mejilla rosa (CC BY 4.0, recorte de 1300 px del original, sin cambiar
+  tamaño). Dos de planta y una de animal: adivinar «planta» acierta 2 de 3, pero sin la razón correcta no se avanza.
+  Con esto ya no sirve «la azul es animal»; queda el atajo «sin color = planta» (falta una mejilla sin teñir).
+- **Fotos buscadas en Commons** (licencia leída en la página de cada archivo; tabla en
+  `docs/unidad-lo-vivo-de-cerca.md` §1.1): hay otra mejilla CC0 nítida, pero es una sola célula y no sirve para
+  «¿cómo están acomodadas?»; dos cebollas con burbuja (CC BY-SA); **ninguna mejilla con burbuja**.
+- **Vistos en las capturas y no cambiados** (son de la célula, de antes de esta ronda; para la siguiente, con su
+  suite): a 360 × 640 dentro de la unidad la mesa tapa medio renglón de la guía, el ocular sale chico y la perilla
+  no lleva su letrero «Micrométrico»; la guía se queda en «Gotero lleno de agua con sal.» cuando el renglón de
+  abajo ya dice «0 gotas»; «mínimo 80 %» no se entiende solo; brillo gris en diagonal sobre la laminilla; letreros
+  de los frascos muy juntos.
+- **Lo que no comprobé:** celular de verdad; el recorrido con el dedo (lo hice desde capturas); en la suite la
+  plasmólisis se hace de verdad solo a 412 (a 360 y 390 el aviso se simula) y el aviso del microscopio se simula a
+  360 y 412 (a 390 se usa el botón manual); los minutos por paso siguen siendo cálculo.
+
+**Decisiones que tomé esta noche**
+1. La mejilla azul sale de la misión (borrosa y delataba por el color). Su foto y su crédito siguen en el repo.
+2. No usé la mejilla CC0 de una sola célula: cambiaría la pregunta del acomodo.
+3. No toqué la maqueta de la célula a 360 ni sus textos: es otra pieza con su suite; quedó anotado.
+4. Tras tres fallas del paramecio (todas de la prueba), un solo turno más y, pase o no, sigo con lo demás.
