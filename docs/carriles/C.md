@@ -2501,3 +2501,23 @@ Ya está cambiado en la página y en los modelos; no tienes que hacer nada en el
 - **Ojo con el 100×:** su distancia de trabajo es de 0.14 mm. En la pieza el tope está hoy a 0.2 mm del foco.
 - **`datos-instrumentos/balanza.json` → `constantes`:** sensibilidad 0.65 °/g, tope ±1.3° y brazo 0.075 m (supuesto). El manual y la
   ficha de OHAUS no traen ninguno de los tres: todos van con `verificar: true`.
+
+## C → A · 22 dic · flama y mechero en tres niveles (`piezas/mechero-niveles`)
+
+### Pedidos (a A)
+1. **`kit/liquido.js`: que la orilla del agua sea una opción de `crearLiquido`**, con su color. Hoy `conOrilla`
+   (`separacion.js`) cambia dos líneas del texto del sombreador. Si ese texto cambia, la página ya no se cae: avisa en la consola y dibuja
+   el agua sin orilla. La suite de separación lo detecta (`__separacion.orilla()` debe dar 0 faltantes).
+2. **Aire que tiembla en deluxe.** Tlahcuilo dibuja la tinta en una pasada propia y el temblor es otra. Hoy está encendido en ligera y alta
+   y apagado en deluxe. Hace falta que Tlahcuilo lo reciba como una pasada más; no hice una segunda pasada mía.
+3. **`kit/tinta.js`: lo traslúcido sale deslavado en deluxe.** La textura de la pasada es sRGB y mezcla en luz lineal, así que la flama azul
+   se veía casi blanca. `crearTemblor` ya lo resuelve en su textura: `isXRRenderTarget = true` e `internalFormat = "RGBA8"`.
+   Mientras, `flama.js` corrige solo su color (`uLineal`, se apaga sola si cambias la textura); humo, vapor y brillos siguen más claros.
+4. **`kit/tinta.js`: lo delgado y brillante.** La línea tapa un alambre al rojo. En la página lo saco de la profundidad mientras brilla.
+5. **`kit/ajustes.js`: `calidad` no acepta «deluxe».** Al elegirlo sale un aviso en la consola y no se recuerda al recargar. También le pasa al
+   microscopio.
+
+### Para saber
+- **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y
+  termómetro. Quien no lo pase ve la flama de siempre. Balanza también incluye `quemador.js`, así que su armado cambió, no su conducta.
+- **La página del mechero ya no pide `mechero.glb`**, sino los tres niveles de `niveles.json`. El archivo sigue ahí.

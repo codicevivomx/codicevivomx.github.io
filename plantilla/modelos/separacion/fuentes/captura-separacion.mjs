@@ -119,6 +119,7 @@ if (va("arranque")) {
   anota("«Ver todo»: toda la mesa cabe, sin piezas cortadas ni tapadas (CAM.verTodo)", (await S("cortadas()")).length === 0, { cortadas: await S("cortadas()") });
   anota("el kit entiende todo el archivo de datos", (await S("L.faltan")).length === 0 && (await S("L.sinEntender")).length === 0, { faltan: await S("L.faltan"), sinEntender: await S("L.sinEntender") });
   anota("la vista 3D no está vacía", !(await S("sonda3d()"))?.plano);
+  { const o = await S("orilla()"); anota("la orilla del agua se marca en los cinco líquidos (si falla, cambió kit/liquido.js)", o.faltan === 0 && o.marcados === 5, o); }
   await foto("cel-inicio.png");
 }
 
