@@ -12,6 +12,29 @@
     "investigacion": "../modelos/balanza/datos.json",
     "referencia": "OHAUS Triple Beam 750-S0 (sin marca en el modelo)"
   },
+  "constantes": {
+    "nota": "Lo que Ollin necesita para mover el brazo. Son los mismos números que usa balanza.js.",
+    "sensibilidad_grados_g": {
+      "valor": 0.65,
+      "verificar": true,
+      "nota": "Sugerido: 0.1 g mueve la punta ≈ 0.3 mm. El manual y la ficha del OHAUS 750-S0 (leídos) no lo dan. No se le muestra al alumno."
+    },
+    "tope_grados": {
+      "valor": 1.3,
+      "verificar": true,
+      "nota": "Sugerido: con 2 g ya toca el tope. El manual y la ficha del OHAUS 750-S0 (leídos) no lo dan. No se le muestra al alumno."
+    },
+    "brazo_platillo_m": {
+      "valor": 0.075,
+      "supuesto": true,
+      "verificar": true,
+      "nota": "Supuesto: del filo central al del platillo, medido en el modelo 3D. El manual y la ficha del OHAUS 750-S0 (leídos) no lo dan. No se le muestra al alumno."
+    },
+    "fuentes": [
+      "https://assets.testequity.com/te1/Documents/pdf/Ohaus/Ohaus_750-S0_Scale_Manual_0826.pdf",
+      "https://assets.testequity.com/te1/Documents/pdf/Ohaus/Ohaus_750-S0_Scale_DataSheet_0826_v2.pdf"
+    ]
+  },
   "variables": [
     {
       "id": "jinete_500",
