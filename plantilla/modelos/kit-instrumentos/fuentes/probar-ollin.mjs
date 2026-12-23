@@ -37,7 +37,6 @@ console.log("0. Funciones propias (exp, ln, potencia)");
 {
   ok(cerca(expPropia(1), Math.E, 5e-16) && expPropia(0) === 1, `exp(1) = ${expPropia(1)}`);
   ok(lnPropia(1) === 0 && cerca(lnPropia(Math.E), 1, 2e-16), "ln(1) = 0 y ln(e) = 1");
-  ok(false, "FALLA INVENTADA para comprobar que GitHub queda en rojo (se quita en el commit siguiente)");
   let p = 0; for (let x = -20; x <= 20; x += 0.37) p = Math.max(p, Math.abs(lnPropia(expPropia(x)) - x));
   ok(p < 1e-14, `ln(exp(x)) = x de −20 a 20 (peor ${p.toExponential(1)})`);
   ok(potenciaPropia(2, 10) === 1024 && cerca(potenciaPropia(0.9, 5.256), 0.9 ** 5.256, 1e-15), "potencia(2, 10) = 1024 y potencia(0.9, 5.256)");
