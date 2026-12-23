@@ -97,17 +97,17 @@ const conocida = (suite, falla, hoy = HOY) => CONOCIDAS.find((c) => basename(sui
 // corre una suite y cuenta: «ok …» y «MAL …» (probar-*) o «FALLA …» (captura-*), al principio del renglón
 function correrSuite(suite, tanda) {
   return new Promise((listo) => {
-    const t0 = Date.now(), fallas = [], largas = [], pulso = []; let bien = 0, resto = "";
+    const t0 = Date.now(), fallas = [], largas = [], pulso = []; let bien = 0, resto = "", cola = "";
     const h = spawn(process.execPath, [join(RAIZ, suite)], { cwd: join(RAIZ, dirname(suite)), env: tanda ? { ...process.env, TANDA: String(tanda) } : process.env });
     const tope = setTimeout(() => { fallas.push("pasó de 40 minutos y se detuvo"); h.kill(); }, 40 * 60000);
     const lee = (trozo) => {
-      process.stdout.write(trozo); resto += trozo; const r = resto.split(/\r?\n/); resto = r.pop() || "";
+      process.stdout.write(trozo); resto += trozo; cola = (cola + trozo).slice(-3000); const r = resto.split(/\r?\n/); resto = r.pop() || "";
       for (const l of r) { if (/^(pulso|TIEMPO) /.test(l)) pulso.push(l.slice(0, 200)); const m = l.match(/^\s*(ok|MAL|FALLA)\s(.*)$/); if (!m) continue; if (m[1] === "ok") bien++; else { fallas.push(m[2].trim().slice(0, 300)); largas.push(m[2].trim().slice(0, 2500)); } }
     };
-    h.stdout.setEncoding("utf8").on("data", lee); h.stderr.setEncoding("utf8").on("data", (x) => process.stderr.write(x));
+    h.stdout.setEncoding("utf8").on("data", lee); h.stderr.setEncoding("utf8").on("data", (x) => { process.stderr.write(x); cola = (cola + x).slice(-3000); });
     h.on("close", (sale, senal) => {
       clearTimeout(tope);
-      if (sale !== 0 && !fallas.length) fallas.push(`la suite terminó con ${sale ?? senal} sin decir qué falló`);
+      if (sale !== 0 && !fallas.length) { fallas.push(`la suite terminó con ${sale ?? senal} sin decir qué falló`); largas.push(`la suite terminó con ${sale ?? senal} sin decir qué falló. Lo último que imprimió:\n${cola}`); }
       // en GitHub: el detalle completo de cada falla y el pulso de la máquina, como anotación del trabajo («npm run github -- --detalle <trabajo>»)
       if (process.env.GITHUB_ACTIONS && (largas.length || sale !== 0)) console.log(`::notice title=detalle · ${basename(suite)}${tanda ? ` · tanda ${tanda}` : ""}::${[...largas.map((x) => "MAL " + x), ...pulso].join("\n").slice(0, 30000).replace(/%/g, "%25").replace(/\r/g, "").replace(/\n/g, "%0A")}`);
       listo({ suite, tanda, bien, min: +((Date.now() - t0) / 60000).toFixed(1), sale: sale ?? String(senal),

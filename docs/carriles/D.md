@@ -116,3 +116,32 @@ E revisó `1b1fe567` leyendo, sin correr. Ocho hallazgos; no halló errores en l
 3. **No apliqué los hallazgos 1–4 y 6–7 de E**: cambian comportamiento o calibración y nadie los ha decidido. Solo el 5,
    que es una frase del documento.
 4. **La revisión de Amatl se hizo sobre el commit `708a0f40`**, no sobre la carpeta de E, que seguía cambiando.
+
+## Encargo del 22 dic 2026 (noche) · pruebas en GitHub · rama `motores/pruebas-en-github`
+
+**Hecho**
+- `.github/workflows/revisar.yml`: las suites corren en matriz, un trabajo por suite (mechero y separación en 2 tandas,
+  microscopio en sus 4), con `fail-fast` apagado. Corrida completa medida: **25 min** (#227, 28 suites).
+- `suites-cambiadas.mjs` cuenta bien y mal de cada suite y deja el nombre de cada falla; `resumen-github.mjs` escribe la
+  tabla en la página de la corrida y dice qué se queda en la PC.
+- `fallas-conocidas.json` (vacía): una falla que no esté ahí, o vencida, pone todo en rojo.
+- `npm run github` (y `-- <rama>`, `-- --detalle <trabajo>`): resultado del último push, sin claves.
+- `docs/lecciones.md`, regla 16.
+
+**Lo que encontré** (corridas #225 y #227, las dos con el código de main)
+- **Fijas** (fallan igual en las dos y en la PC): `probar-navegacion.mjs` (1: el pellizco no acerca) y
+  `probar-agarre.mjs` (6: raspar a 15 px, cerillo a la boca, alambre, doble toque). Causa: pendiente, ver abajo.
+- **Cambian de una corrida a otra** (inestables): Guíame atorado en un paso en mechero y separación, «doble toque vuelve
+  a la vista completa» en `probar-camara`, «el mundo cambió con el lugar» en `probar-ollin-pagina`, y sueltas en
+  balanza, dinamómetro, prensa, probeta y pH. La #223 de main solo vio dos porque solo corrió las suites de lo que cambió.
+- La máquina de GitHub **no es mucho más lenta** que la PC en el pulso (27–38 ms contra 20 ms la cuenta fija); dibuja a
+  66 cuadros por segundo con la página vacía contra 202 en la PC.
+
+**Decisiones que tomé**
+1. Push a una rama que no es main: corre las suites de **todo lo que la rama cambió contra main**, no solo las del último
+   push. Así un push posterior no «olvida» una falla anterior. Un PR a main y un cambio al propio flujo corren todas.
+2. Una falla cuyo nombre dice «cuadros por segundo», «cps» o «fps» **no pone en rojo en GitHub**: sale en amarillo como
+   «medida de rendimiento: solo vale en la PC». No se oculta.
+3. Las suites que no estaban en `suites-cambiadas.mjs` (maitl, tlahcuilo, sonido, blindaje, perfiles, mono, cerca…)
+   siguen fuera: no las agregué.
+4. No puse reintentos: taparían la inestabilidad.
