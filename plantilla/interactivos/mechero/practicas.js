@@ -402,7 +402,7 @@ export function crearPracticas(ctx) {
       if (Q.tubo === "gradilla") {   // en la gradilla solo sube (sale por arriba)
         const sube = Math.max(0, p.y - P.tuboCasa.y);
         tuboFondo.copy(P.tuboCasa).setY(P.tuboCasa.y + sube);
-        if (sube > 0.085) { Q.tubo = "fuera"; S.suena("tubo.sale", { fuerza: 0.5 }); }
+        if (sube > SALE) { Q.tubo = "fuera"; g.saco = true; S.suena("tubo.sale", { fuerza: 0.5 }); }
       } else {
         const b = MQ.puntoBoca(), fondo = p;
         if (Math.hypot(fondo.x - b.x, fondo.z - b.z) < 0.03) fondo.y = Math.max(fondo.y, b.y + 0.006);   // no entra en el tubo del mechero
@@ -428,6 +428,7 @@ export function crearPracticas(ctx) {
   // en un cel angosto 2 cm hacia el fondo son 3 px: si en la pantalla las puntas ya están en el borde, cierran (18 dic)
   function enPantallaCerca(a, b, px) { const p = aPantalla(a), q = aPantalla(b); return Math.hypot(p.x - q.x, p.y - q.y) < px; }
   function rodearPunto(p, mango) { ponerPinzas(p); const m = mango(), d = rodear(m); if (d) { p.add(d); avisoPeligro(TEXTO.mano_sobre_flama, m); } return p; }
+  const SALE = 0.085;   // m: a esta altura el tubo ya salió de la gradilla; si lo sueltas en ese mismo gesto, no se regresa (23 dic)
   function soltar() {
     if (!g) return; const Q = P.Q, c = g; g = null; frotar.soltar();
     if (c.lleva === "capsula") {
@@ -443,7 +444,7 @@ export function crearPracticas(ctx) {
     if (c.lleva === "pinza") { /* regresa a la mesa (colocar) */ }
     if (c.lleva === "tubo" && Q.tubo === "fuera") {
       const casa = P.tuboCasa, ang = Math.acos(limitar(tuboEje.y, -1, 1)) * 180 / Math.PI;
-      if (Math.hypot(tuboFondo.x - casa.x, tuboFondo.z - casa.z) < 0.03 && tuboFondo.y < casa.y + 0.13 && ang < 25) {
+      if (Math.hypot(tuboFondo.x - casa.x, tuboFondo.z - casa.z) < 0.03 && tuboFondo.y < casa.y + (c.saco ? SALE : 0.13) && ang < 25) {
         Q.tubo = "gradilla"; Q.pinza = "mesa"; S.suena("tubo.asienta", { fuerza: 0.6 }); S.suena("pinza-madera.suelta", { fuerza: 0.5 });
       }
     }
