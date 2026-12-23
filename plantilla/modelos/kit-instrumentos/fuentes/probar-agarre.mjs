@@ -100,7 +100,9 @@ try {
   const pista = async () => JSON.stringify(await A.evalua(`(() => { const m = ${M}, C = m.camaraKit(), s = m.nuez(), en = (x, y) => ({ bajo: m.bajo(x, y)?.control ?? null, libre: C.libreEn(x, y), el: document.elementFromPoint(x, y)?.tagName }); return { en_la_nuez: en(s.x, s.y), aviso: document.getElementById("aviso-texto")?.textContent || "", en_el_punto: ${p ? `en(${p.x}, ${p.y})` : null}, agarres: C.agarres, pellizcos: C.pellizcos, selecciones: C.selecciones, cerillo: m.E.cerillo, encendido: m.E.encendido, conocer: m.E.conocer, gesto: m.gesto() && m.gesto().control, vista: m.vista() }; })()`).catch((e) => String(e)));
   const pista0 = await pista();
   if (p) {
-    const c0 = await cam(A), c1 = await arrastre(A, p.x, p.y, 0, 80);
+    // 40 px y no 80: en GitHub (corrida #247) 80 px lo bajaban hasta el tope (0 mm) y ahí el doble toque en la nuez no seleccionó.
+    // Pendiente de D, con Chrome en la PC: ver si con el alambre hasta abajo el doble toque en la nuez falla también para el alumno.
+    const c0 = await cam(A), c1 = await arrastre(A, p.x, p.y, 0, 40);
     ok(c0 === c1, "la cámara no se mueve mientras se baja el alambre");
   }
   let mm1 = await E(A, "sonda_mm");

@@ -204,5 +204,6 @@ ser el juez: saldría rojo casi siempre.
 ## Decisiones que tomé (23 dic 2026)
 - **No medí «10 corridas antes y después» del Guíame:** la PC quedó ocupada (`pc-ocupada.txt`, 00:34) y diez corridas son una ronda larga. El «antes» son las corridas de GitHub #225–#238 (3 de 4); el «después» sale de las corridas de esta rama. Queda para modo noche.
 - **No revisé el pellizco en las demás piezas con Chrome:** dejé la sonda `sonda-pellizco-d.mjs` sin confirmar, lista para correr. Por lectura: solo separación pregunta `CAM.pasando()`; las demás páginas podrían volver a tomar la pieza con el primer dedo reenviado.
+- **Alambre hasta abajo (0 mm): el doble toque en la nuez no lo seleccionó** en la corrida #247 de GitHub (dos veces; en la #245 pasó porque el arrastre no llegó al tope). La prueba ahora lo baja 40 px y no 80, para probar la selección a media altura. **No sé si es error del producto**: falta verlo con Chrome en la PC.
 - **pH y el tubo del mechero («t_inclinar») no los toqué:** no tengo evidencia de su causa; siguen en la lista o saldrán como inestables.
 - **Ficha del microscopio en Ollin:** la usa la prueba de node (`probar-ollin-optica`), que exige `verificar: true` en lo del Nikon E100. La página de prueba de óptica conserva sus valores de prueba.
