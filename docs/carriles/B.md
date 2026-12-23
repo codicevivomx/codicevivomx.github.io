@@ -1305,3 +1305,47 @@ de OpenStax en archivos de otros carriles (no los toqué; va en «Pedidos»).
   café; `mesa-y-accion.webp` ya trae el verde. Se rehacen con la suite completa en la próxima ronda de noche.
   La muestra bajo el objetivo y el recorte de la pinza van horneados en la capa de la laminilla: al mover el carro
   se desplazan con ella unos pixeles. Ningún celular de verdad.
+
+### 22 dic (noche) · unidad «Lo vivo de cerca», etapa 1 (rama `unidades/lo-vivo-de-cerca`)
+
+- `main` contiene `db3e499a` (PR #99 fusionado). Rama nueva desde `origin/main`.
+- **Parte 1 · correcciones visuales (rendidas; SIN PROBAR en la página, ver abajo).**
+  - Cubreobjetos: le faltaban la orilla izquierda y la de atrás. Causa: esas dos siluetas quedan 4 micras debajo de
+    la franja verde del canto y la tinta las daba por tapadas. Ahora sus cuatro orillas de arriba van marcadas
+    (`render.py`). Célula y paramecio, tres niveles. Solo falta lo que tapa el objetivo.
+  - Paramecio: el carro entero (barra con su regla, pinza y las dos perillas) va en la capa que se mueve con la
+    laminilla. Así es en el deluxe de C: `demo.js` mueve el nodo `micro_carro` completo en los dos ejes
+    (`micro_carro.position.set(carroX, 0, −carroY)`); la regla de la izquierda y el vernier de la platina se quedan
+    fijos. La pinza ya no deja recorte en la etiqueta. La muestra bajo el objetivo sigue yendo con la laminilla.
+  - `docs/pr-B.md`: fuera el título viejo.
+- **Parte 2 · diseño:** `docs/unidad-lo-vivo-de-cerca.md`. Fuentes abiertas el 22 dic: OpenStax *Biology 2e* 4.3 y
+  5.2, y las páginas de Commons de dos de las tres fotos.
+- **Parte 3 · recorrido que se toca:** `plantilla/interactivos/unidad-lo-vivo-de-cerca/` (`index.html`,
+  `unidad.js`, `datos.js`, `unidad.css`, `pruebas/probar-unidad.mjs`). Ocho pasos de corrido; el microscopio y la
+  célula se abren dentro de la página; guarda el paso en el aparato; huecos con letrero (microscopio sin modo «sin
+  nombre», cuaderno). Sin arte ni modelos nuevos: usa las fotos reales del microscopio y `tema.css`, `ajustes`,
+  `evidencia` y `aviso-error` del kit.
+- **NO SE PUDO PROBAR.** La tanda final corrió por turno (22:06–22:11): el render y los tres niveles salieron bien,
+  pero las tres suites y las capturas se detuvieron solas: «chrome-temporal: la suite no corre: quedan 13.8 GB
+  libres en el disco de %TEMP% (mínimo 20)». El disco C: está al 99 % (13 GB libres de 953). Lo mío ahí son
+  0.2 GB: no alcanza con borrar lo mío y no toqué lo de otros. **Hace falta que Gato libere espacio.**
+  - Lo que sí revisé, a tamaño completo y sin navegador: las capas nuevas de la laminilla y de los fondos en ligera
+    (y la prueba a 1648 px): cuatro orillas del cubreobjetos, carro completo en la capa móvil, sin pedazos sueltos.
+  - Lo que nadie ha visto todavía: la página de la unidad abierta en un navegador (ni una sola vez), el paramecio
+    con el carro moviéndose, las hojas de la célula con el borde verde. `eslint`, `node --check` y
+    `revisar:duenos` pasan; eso no prueba que la página funcione.
+  - Para correrlo cuando haya espacio (una sola tanda, unos 35 min):
+    `CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-unidad|paramecio|look-dev" "<las tres suites y las dos capturas>"`.
+- **No subí** los commits de las partes 1 y 3: están sin probar. Subí solo el diseño.
+
+**Decisiones que tomé**
+1. La misión va en un visor sencillo de la página (foto real, enfoque y recorrer), no dentro del microscopio: el
+   microscopio escribe el nombre de la muestra. Queda como hueco y pedido a A.
+2. La laminilla de práctica del microscopio es la de agua de charco.
+3. Tres laminillas (cebolla sin teñir, cebolla rosa, mejilla azul), una al azar por aparato.
+4. La etiqueta se arma con fichas, sin escribir.
+5. La unidad recuerda el paso (`localStorage`, `cv-unidad-lo-vivo-v1`), aunque el estándar §8 pide arrancar igual.
+6. No enlacé `kit/demo.css` (fija el alto de la página): la unidad repite el estilo de los botones.
+7. En la suite, la plasmólisis se hace de verdad solo a 412 px; a 360 y 390 el aviso se simula, y se dice.
+8. El carro se mueve completo en los dos ejes, como en el deluxe de C. En un microscopio de verdad la perilla X
+   mueve solo la pinza sobre la barra: si se quiere así, hay que separar la malla del carro (es de C).

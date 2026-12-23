@@ -1,5 +1,20 @@
 # PR de B · sub-simuladores · `unidades/sub-simuladores` → `main`
 
+- **PR «B · unidad lo vivo de cerca, etapa 1 · 28 dic 2026»** · `unidades/lo-vivo-de-cerca` → `main` (lo abre Gato).
+  **Todavía no está para abrirse: las partes 1 y 3 no se han probado** (el disco de la PC está lleno y las suites
+  no corren; detalle en `docs/carriles/B.md`, «22 dic (noche)»).
+
+  | Parte | Qué | Estado |
+  |---|---|---|
+  | 1 | Cubreobjetos con sus cuatro orillas (célula y paramecio, tres niveles). En el paramecio el carro entero (barra, pinza y perillas) se mueve con la laminilla. Título viejo del PR fuera | Rendido; capas revisadas; **sin probar en la página** |
+  | 2 | Diseño de la unidad: `docs/unidad-lo-vivo-de-cerca.md` | Hecho y subido |
+  | 3 | Recorrido que se toca: `plantilla/interactivos/unidad-lo-vivo-de-cerca/` y su suite | Escrito; **nunca abierto en un navegador** |
+
+  - **Qué probar en el cel (cuando pasen las suites):** `plantilla/interactivos/unidad-lo-vivo-de-cerca/`: seguir los
+    ocho pasos, salir a la mitad y volver, y fallar a propósito la razón («tiene núcleo», «por el color»).
+  - **Riesgos:** sin celular de verdad. Los minutos de cada paso son cálculo, no medida. Solo hay una foto de
+    mejilla. El colorante y el aumento de esa foto no vienen en su página de origen.
+
 - **Paramecio** (ya fusionado: entró en el PR #99, «B · célula y paramecio · 22 dic 2026»).
 
   | Parte | Qué |
@@ -27,7 +42,7 @@
   - **Riesgos:** no se probó en un celular de verdad. Todos los tiempos del paramecio (latidos, comida, frenado)
     son escala de prueba, **verificar**; la rapidez libre sí tiene fuente. La licencia de OpenStax *Biology 2e*
     (CC BY-NC-SA 4.0) solo permite usarla como fuente de datos: así quedó. En la mesa la laminilla se mueve con el
-    carro, pero la pinza y la barra del carro no. A 360 × 640 la perilla de enfoque no lleva su letrero
+    carro (desde el 22 dic, también la pinza y la barra: ver arriba). A 360 × 640 la perilla de enfoque no lleva su letrero
     «Micrométrico» y una etiqueta puede cruzar el borde del ocular. `revisar:manifiesto` falla por una pieza del
     carril C (`micro_papel_seda`), no por estas.
   - **Segunda vuelta (21 y 22 dic; revisión del coordinador): rendida y probada.**
