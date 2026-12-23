@@ -265,3 +265,10 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - `estereoscopio-{ligera,alta}.glb` (170 y 229 KB) desde un solo `estereoscopio.py`, que también arma el deluxe con el mismo esqueleto.
   Falta detallar el deluxe y que A conecte los niveles en la página.
 - Ficha, lista de partes y puntos por verificar: `docs/fidelidad/estereoscopio-deluxe.md`.
+
+## Estado al 22 dic (carril C: fichas para Ollin, torreta y agua)
+- Estereoscopio: la torreta gira 90° y el par que queda sobre la muestra es el de la etiqueta, con prueba. Focos en blanco neutro.
+- Separación: el agua es casi incolora también en la página, con la orilla del nivel marcada.
+- Fichas nuevas para Ollin: `microscopio.json` y las constantes de `balanza.json`. Falta confirmar con los modelos reales lo que va
+  como «verificar».
+- Plan sin construir: `docs/plan-mechero-motores.md`.

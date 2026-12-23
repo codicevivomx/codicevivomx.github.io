@@ -18,7 +18,7 @@ const recorte = async (sel, archivo) => {
   const c = await A.cdp("Page.captureScreenshot", { format: "png", clip: { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 } });
   writeFileSync(join(SALIDA, archivo), Buffer.from(c.result.data, "base64")); console.log("captura", join(SALIDA, archivo));
 };
-const LISTO = "!!window.__sub && __sub.listo()";
+const LISTO = "!!window.__sub && (__sub.completo ? __sub.completo() : __sub.listo())";
 try {
   if (QUE.includes("ocular")) {
     await A.abrir("sub-celula-vegetal/fotos/lado-a-lado.html", { ancho: 1280, alto: 1560, movil: false, dpr: 1, listo: "window.__listo && [...document.images].every((i) => i.complete && i.naturalWidth)" });

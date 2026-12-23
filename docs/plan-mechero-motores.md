@@ -1,0 +1,66 @@
+# Plan · pasar el mechero a los motores · C · 22 dic 2026
+
+**Es un plan: nada está construido.** Es la primera receta; las demás piezas de C la copian.
+**Arranca** cuando `motores/tlahcuilo-2` y `motores/maitl-2` estén en `main` (al 22 dic: el primero ya está, falta el
+segundo). No hace falta esperar a
+`motores/ollin-3`: el módulo térmico que se usa aquí (1.4.0) ya está en `main`.
+
+## Qué hay hoy
+
+| Motor | En el mechero hoy |
+|---|---|
+| Tlahcuilo | nada: carga `mechero.glb` de un jalón y crea sus materiales. Ligera, alta y deluxe ya existen en `plantilla/modelos/mechero/` con los mismos nodos que la página |
+| Maitl | nada: la llave y el collarín van con `crearGiro` |
+| Ollin | una mesa térmica en `quemador.js`, solo para el sonido. La flama y las temperaturas que se ven salen de cuentas propias |
+
+`quemador.js` también lo usan separación y termómetro (la flama completa) y balanza (solo los °C que queman).
+
+## Pasos
+
+Un commit por paso, cada uno con su suite en verde. El orden va de lo que menos cambia a lo que más.
+
+1. **Foto de partida.** Suite del mechero, separación y termómetro; medidas de arranque y capturas. Es la vara para todo
+   lo demás.
+2. **Tlahcuilo, tres niveles.** Copiar los tres `.glb`, escribir `niveles.json` (`revisar-manifiesto.mjs --escribir`),
+   crear el pintor como en el microscopio y agregar el selector. Cápsula, pinzas y tubo se quedan con un solo archivo.
+3. **Maitl, controles.** `tacto.json` con llave (0 a 90°, topes duros), collarín (0 a 90°, topes duros) y altura del
+   alambre (desliza). Agregar el mechero a `probar-maitl-intencion.mjs`. El cerillo, las pinzas, el tubo y la manguera
+   esperan a los agarres (etapa 4).
+4. **Ollin, la flama.** Una sola regla: el tipo de flama, el gas suelto, la llamarada y el apagado se leen de
+   `M.ver("mechero")` y `M.cuando(…)`. Se hace en `quemador.js`, así que llega a separación y termómetro a la vez.
+5. **Ollin, el agua del tubo.** Tubo de borosilicato con su agua: calentar, hervir y enfriar salen de la mesa. Hierve a
+   92.4 °C en la CDMX, no a 100.
+6. **Ollin, metal y porcelana.** Primero el alambre (el nicromo ya tiene dato). Pinzas y cápsula, solo cuando sus
+   materiales lo tengan (ver riesgos).
+7. **Cierre.** Mono, las tres suites, medida en el cel de Gato y la receta escrita con lo que cambió en el camino.
+
+## Qué código propio se borra
+
+| Archivo | Se borra | Lo sustituye | Paso |
+|---|---|---|---|
+| `mechero.js` | carga del `.glb`, materiales, contornos y resolución del lienzo | Tlahcuilo | 2 |
+| `mechero.js` | `GIROS`; las vibraciones de tope de la llave (hoy vibra doble) | Maitl | 3 |
+| `quemador.js` | `tipo()`, los contadores de gas suelto, el reloj de 2.5 s de la flama que sopla | Ollin | 4 |
+| `practicas.js` | las cuentas de `tubo_c` y el hervor a 98 °C | Ollin | 5 |
+| `mechero.js` | `pasoSonda` y el calentamiento de `temperaturaZona` | Ollin | 6 |
+| `practicas.js` | las cuentas de `capsula_c` y `pinzas_c` | Ollin | 6 |
+
+**Se queda en la pieza:** el dibujo de la flama (`flama.js`), humo, vapor y metal al rojo (`fisica.js`), el cerillo, el
+hollín y el brinco del agua (Ollin no los simula todavía), los textos y las prácticas.
+
+## Riesgos
+
+| Riesgo | Qué hacer |
+|---|---|
+| **Faltan datos de materiales.** Ollin no arma porcelana ni acero inoxidable (cápsula y pinzas): su calor específico está vacío, «sin fuente abierta» | paso 6 aparte. C busca las fuentes y D las agrega; mientras, esas dos cuentas se quedan |
+| **Dos dueños de la pantalla.** El aire que tiembla (`crearTemblor`) reemplaza el dibujo del cuadro, y la tinta de deluxe también | que Tlahcuilo reciba el temblor como una pasada más. Lo decide A antes del paso 2; si no, deluxe sale sin temblor |
+| **Tres piezas comparten `quemador.js`** | los pasos 4 y 5 no se cierran sin las suites de separación y termómetro |
+| **Cambian los tiempos.** Hoy el agua del tubo hierve en ≈ 12 s, más rápido que en la realidad, y Guíame cuenta con eso (también con el tubo caliente a los 20 s y el olor a gas a los 10 s). Ollin da los suyos | medirlos en el paso 1 y presentar la tabla a Gato: o el alumno espera, o la mesa se adelanta sola (`M.adelantar`) |
+| **Los números de Ollin y Maitl son de prueba** | Gato aprueba el tacto y la flama en el cel, no solo la suite |
+| **Peso.** El alumno baja primero ligera (128 KB; hoy, 146 KB) y luego alta (163 KB) | medir el arranque en el paso 2 |
+
+## Qué necesito que decidan
+
+1. **A:** cómo entra el aire que tiembla en el dibujo de Tlahcuilo.
+2. **Gato:** si el agua del tubo espera su tiempo real o se adelanta, y si está bien que hierva a 92.4 °C (CDMX).
+3. **D:** si acepta los datos de porcelana y acero inoxidable cuando C los traiga con fuente.

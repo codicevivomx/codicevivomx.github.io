@@ -230,6 +230,18 @@ function ajustar() {
 // ---------------------------------------------------------------- la mesa: modelos y piezas hechas aquí
 const partes = {}, tocables = [], realces = {}, BASE = {}, raices = {};
 let FICHAS = [], fichaActual = null, MQ = null;
+// el agua casi no tiene color y la raya de nivel del kit es blanca: aquí la orilla se marca en gris azulado, al frente y atrás
+const FRENTE_GRIS = "  float gris = dot(";
+function conOrilla(L) {
+  L.malla.traverse((o) => {
+    const m = o.material; if (m?.userData?.tipo !== "liquido") return;
+    if (!m.fragmentShader.includes(FRENTE_GRIS)) throw new Error("kit/liquido.js cambió: la orilla del agua ya no se marca");
+    m.fragmentShader = m.fragmentShader.replace(FRENTE_GRIS, `  float ancho = max(0.0008, 2.0 * fwidth(vW.y)), orilla = 1.0 - smoothstep(ancho * 0.7, ancho, uNivel - vW.y);   // nunca menos de 2 px
+  c = mix(c, vec3(0.06, 0.14, 0.19), orilla * 0.9); a = max(a, orilla * 0.9);
+${FRENTE_GRIS}`);
+  });
+  return L;
+}
 let LA = null, LP = null, LB = null, LC = null, LPR = null, chorro = null, chorro2 = null, gota = null, mesaMalla = null;
 const pz = {};                                       // piezas de la página (frascos, papel, piseta…)
 function controlDeNombre(n) {
@@ -408,11 +420,11 @@ function prepararModelos(gs) {
   zonaToque(pz.papel_pesar, new THREE.BoxGeometry(0.075, 0.02, 0.075), "papel_pesar", [0, 0.01, 0]);
   // los líquidos (kit/liquido.js) y lo sólido que se ve
   partes.probeta_liquido.scale.y = 1.12;          // el interior del .glb mide 100 mL (como en la página de la probeta)
-  LPR = crearLiquido(partes.probeta_liquido, { tabla: TABLA_PROBETA });
+  LPR = conOrilla(crearLiquido(partes.probeta_liquido, { tabla: TABLA_PROBETA })); LPR.pintar(S.agua);
   if (partes.probeta_menisco) partes.probeta_menisco.visible = false;
-  LA = crearLiquido(partes.vasoA_liquido, { contenido: cA, tabla: TABLA_VASO });
-  LB = crearLiquido(partes.vasoB_liquido, { contenido: cB, tabla: TABLA_VASO });
-  LP = crearLiquido(partes.embudo_liquido, { contenido: cP });
+  LA = conOrilla(crearLiquido(partes.vasoA_liquido, { contenido: cA, tabla: TABLA_VASO }));
+  LB = conOrilla(crearLiquido(partes.vasoB_liquido, { contenido: cB, tabla: TABLA_VASO }));
+  LP = conOrilla(crearLiquido(partes.embudo_liquido, { contenido: cP }));
   for (const n of ["vasoA_arena", "vasoB_arena"]) sedimentoAlFrente(partes[n]);
   PROB = { alto: LPR.bocaY, r: Math.max(0.008, LPR.radio) };     // la boca de la probeta (para llevar la piseta y para inclinarla)
   chorro = crearChorro(escena); chorro2 = crearChorro(escena);
@@ -433,7 +445,7 @@ function prepararFuego(gs) {
   zonaToque(partes.mechero_collarin, new THREE.CylinderGeometry(0.016, 0.016, 0.03, 12), "mechero_collarin", [0, 0.01, 0]);
   zonaToque(partes.mechero_cerillo, new THREE.SphereGeometry(0.016, 10, 8), "mechero_cerillo", [0.018, 0, 0]);
   zonaToque(partes.pinzas_brazo_a, new THREE.BoxGeometry(0.2, 0.02, 0.05), "pinzas_brazo_a", [-0.04, 0.005, 0]);
-  LC = crearLiquido(partes.capsula_liquido, { contenido: cC });
+  LC = conOrilla(crearLiquido(partes.capsula_liquido, { contenido: cC }));
   pz.matCostra = partes.capsula_sal.children[0]?.material || partes.capsula_sal.material;
   MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo });
   for (const n of ["mechero_flama_azul", "mechero_flama_cono", "mechero_flama_amarilla"]) partes[n].visible = false;
