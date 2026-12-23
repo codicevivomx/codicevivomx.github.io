@@ -243,3 +243,9 @@ Desde `motores/fallas-fijas`, un commit de mezcla por rama: `motores/maitl-2`, `
   `captura-demo` tanda 1 «Guíame en el ocular: sale y avisa "Cambia la laminilla"» y «"Poner laminilla" saca del ocular con aviso y
   regresa solo»; `probar-ollin-paginas-d` «se detiene solo en la raya»; `captura-separacion` tanda 2 «agua de más: inclinar la
   probeta sobre la tarja la deja en 50 mL» (quedó en 48.4). No entran a `fallas-conocidas.json` con una sola aparición.
+- **Corrida #282 (112ada8, con el arreglo del pellizco): ROJA solo por `separacion-1`.** El Guíame de separación se quedó en un
+  paso las dos veces (en «gas» con la llave ya a 90° y 22 s de gas suelto; al repetir, en «sal» y «masa2»). No es la mezcla:
+  la #279 pasó y la #283 de `integracion/ronda-2` (mismo código y más) falló igual a la primera y pasó al repetir. Queda en
+  `fallas-conocidas.json` como intermitente (3 de 5, dueño C): «Guíame completo con el archivo de datos», «Guíame: paso «» y
+  «la cámara se queda quieta sin tocar nada en cada paso». En `motores/fallas-fijas` las di por arregladas: no lo están en GitHub.
+  En la PC: `probar-agarre` TODO BIEN (16 de 16, 15:25) con el arreglo del kit.
