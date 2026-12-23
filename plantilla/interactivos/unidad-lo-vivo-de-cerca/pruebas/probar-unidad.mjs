@@ -14,9 +14,9 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "unidad-lo-vivo");
-const TODOS = [[360, 640, "cebolla-clara"], [390, 844, "mejilla-azul"], [412, 915, "cebolla-rosa"]];
+const TODOS = [[360, 640, "cebolla-clara"], [390, 844, "mejilla-rosa"], [412, 915, "cebolla-rosa"]];
 const ANCHOS = process.argv[3] ? TODOS.filter(([a]) => process.argv[3].split(",").map(Number).includes(a)) : TODOS;
-const BIEN = { "cebolla-clara": ["planta", "pared", "cebolla"], "cebolla-rosa": ["planta", "pared", "cebolla"], "mejilla-azul": ["animal", "membrana", "mejilla"] };
+const BIEN = { "cebolla-clara": ["planta", "pared", "cebolla"], "cebolla-rosa": ["planta", "pared", "cebolla"], "mejilla-rosa": ["animal", "membrana", "mejilla"] };
 const OBS = { planta: { acomodo: "hileras", orilla: "gruesa", forma: "pareja" }, animal: { acomodo: "sueltas", orilla: "delgada", forma: "distinta" } };
 let mal = 0;
 const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; return c; };
@@ -173,7 +173,7 @@ for (const [ancho, alto, muestra] of ANCHOS) {
   ok(e.pasoId === "misterio" && !e.resuelta, "al confirmar vuelve al misterio, sin avance");
 
   if (ancho === 412) {       // proyector: 1920 × 1080 con mouse, en modo clase (solo capturas y que nada se salga)
-    await A.abrir(`${URL_}?nuevo&muestra=mejilla-azul`, { ancho: 1920, alto: 1080, movil: false, dpr: 1, listo: "!!window.__unidad" });
+    await A.abrir(`${URL_}?nuevo&muestra=mejilla-rosa`, { ancho: 1920, alto: 1080, movil: false, dpr: 1, listo: "!!window.__unidad" });
     await A.evalua(`document.documentElement.dataset.modoClase = "si", true`);
     await cabe("proyector, misterio"); await A.foto("proyector-01-misterio.png");
     await A.evalua(`(() => { const s = JSON.parse(localStorage.getItem("cv-unidad-lo-vivo-v1")); s.paso = 2; s.llego = 2; s.micro = true; s.foco = s.focoBueno; localStorage.setItem("cv-unidad-lo-vivo-v1", JSON.stringify(s)); return true; })()`);

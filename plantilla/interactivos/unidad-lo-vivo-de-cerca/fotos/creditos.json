@@ -1,0 +1,18 @@
+{
+  "nota": "Foto real por microscopio óptico de Wikimedia Commons, licencia comprobada en los datos del archivo el 23 dic 2026. Las otras dos fotos de la misión (cebolla sin teñir y cebolla rosa) son las del microscopio (plantilla/interactivos/microscopio-demo/fotos/creditos.json).",
+  "fotos": {
+    "mejilla-rosa": {
+      "archivo": "mejilla-rosa.webp",
+      "titulo": "Buccal Epithelium Cells.jpg",
+      "autor": "Bondarev.gal",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Buccal_Epithelium_Cells.jpg",
+      "original_px": "2888×2888",
+      "descripcion_original": "Buccal epithelium cells covered with bacteria, smear from the mouth. Phenolsulfonphthalein stain, 50x lens",
+      "tincion": "rojo de fenol (fenolsulfonftaleína), según la descripción del archivo",
+      "aumento_original": "objetivo de 50× (el aumento total no viene)",
+      "cambios": "recorte de 1300×1300 px dentro del círculo del ocular (desde x 1054, y 1169), sin cambiar de tamaño, webp, sin metadatos"
+    }
+  }
+}

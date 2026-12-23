@@ -15,10 +15,15 @@ export const MUESTRAS = {
     obs: { acomodo: "hileras", orilla: "gruesa", forma: "pareja" },
     credito: { titulo: "Onion epidermis (microscopic image) 007533277M.jpg", autor: "Juan Carlos Fonseca Mata", licencia: "CC BY-SA 4.0",
       enlace: "https://commons.wikimedia.org/wiki/File:Onion_epidermis_(microscopic_image)_007533277M.jpg" } },
-  "mejilla-azul": { foto: FOTOS + "mejilla-40x.webp", reino: "animal", que: "mejilla", zona: [0.3, 0.3],
+  // 23 dic (modo noche): la mejilla azul del microscopio (mejilla-40x.webp) salió de la misión. Ya enfocada se ve como
+  // manchas y no deja decidir si las células están sueltas ni cómo es su orilla. Además «la azul es animal» se pasaba
+  // de un alumno a otro. Quedan tres muestras: dos de planta y una de animal.
+  // 23 dic (decisión de Gato): una muestra animal que no es azul. Original de 2888 × 2888 px; aquí, un recorte de
+  // 1300 px (sin agrandar ni reducir) con células en el centro, que es lo que el visor enseña al abrir. Sin metadatos.
+  "mejilla-rosa": { foto: "fotos/mejilla-rosa.webp", reino: "animal", que: "mejilla", zona: [0.45, 0.62],
     obs: { acomodo: "sueltas", orilla: "delgada", forma: "distinta" },
-    credito: { titulo: "Microscopic Image of Human Cheek Cells.jpg", autor: "Aholderfield", licencia: "CC BY 4.0",
-      enlace: "https://commons.wikimedia.org/wiki/File:Microscopic_Image_of_Human_Cheek_Cells.jpg" } },
+    credito: { titulo: "Buccal Epithelium Cells.jpg", autor: "Bondarev.gal", licencia: "CC BY 4.0",
+      enlace: "https://commons.wikimedia.org/wiki/File:Buccal_Epithelium_Cells.jpg" } },
 };
 
 export const QUE_ES = { cebolla: "Epidermis de cebolla", mejilla: "Células de la mejilla" };

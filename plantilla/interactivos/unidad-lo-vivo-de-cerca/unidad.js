@@ -3,7 +3,8 @@
 // - Una sola página. El microscopio (carriles A y C) y la célula (B) se abren en un marco al tocar su botón.
 // - El avance se guarda en este aparato (localStorage «cv-unidad-lo-vivo-v1»): al salir y volver se cae en el mismo
 //   paso. Sin nombre ni texto libre: la etiqueta se arma con fichas.
-// - A cada aparato le toca al azar una de tres laminillas (dos de planta, una de animal): la respuesta no se copia.
+// - A cada aparato le toca al azar una de cuatro laminillas (dos de planta y dos de animal; de cada reino, una rosa):
+//   la respuesta no se copia y el color no la delata.
 // - Sin puntos, vidas ni reloj. El error regresa a mirar y se puede repetir.
 // - Los huecos (lo que todavía no existe) se muestran como huecos, con su letrero.
 // - Flechas, Re Pág y Av Pág cambian de paso (para el maestro con el proyector).
@@ -148,7 +149,7 @@ const PINTA = {
         d.addEventListener("celula-encontrada", (e) => { if (/** @type {CustomEvent} */ (e).detail) { S.micro = true; guardar(); $("marco-estado").textContent = "¡Enfocaste algo vivo! Ya puedes volver a la unidad."; } });
       }, () => {}), "principal grande"),
     S.micro ? p("Ya enfocaste: puedes seguir.", "bien") : boton("Ya enfoqué con el microscopio", () => { S.micro = true; guardar(); pintar(); }, "chico"),
-    hueco("el microscopio todavía escribe el nombre de cada muestra, así que la laminilla sin etiqueta no se puede ver ahí. Falta un modo «sin nombre», un aviso de que terminaste de enfocar y una guía corta. Por eso la laminilla del misterio va en el paso que sigue."),
+    hueco("El microscopio todavía escribe el nombre de cada muestra, así que la laminilla sin etiqueta no se puede ver ahí. Falta un modo «sin nombre», un aviso de que terminaste de enfocar y una guía corta. Por eso la laminilla del misterio va en el paso que sigue."),
   ],
   muestra: () => {
     const v = visor(S.muestra), caja = h("div", { class: "observa" });
@@ -167,7 +168,7 @@ const PINTA = {
     const aviso = p("", "aviso"); aviso.setAttribute("role", "status");
     v.alCambiar(() => { preguntas(); actualizar(); });
     preguntas();
-    return [p("Esta es la laminilla sin etiqueta. Está fuera de foco."), v.el, aviso, caja];
+    return [p("Esta es la laminilla sin etiqueta. Primero enfócala."), v.el, aviso, caja];
   },
   respuesta: () => {
     const cont = h("div", {}), r = M().reino;
@@ -224,8 +225,8 @@ const PINTA = {
           if (!e) { $("marco-estado").textContent = "Cargando la célula…"; return; }
           if (e.despegada && !c.despegada) { c.despegada = true; guardar(); }
           if (e.recuperada && !c.recuperada) { c.recuperada = true; guardar(); }
-          $("marco-estado").textContent = !c.despegada ? "Falta: agua con sal y jalar con el papel, hasta que lo de adentro se despegue."
-            : !c.recuperada ? "Se despegó. Ahora pon agua de la llave para ver si regresa, o vuelve a la unidad." : "Listo: regresó a su lugar. Vuelve a la unidad.";
+          $("marco-estado").textContent = !c.despegada ? "Falta: agua con sal, y jalar con el papel."
+            : !c.recuperada ? "Se despegó. Prueba con agua de la llave, o vuelve." : "Listo: regresó a su lugar.";
         }, () => {}), "principal grande"),
       h("ul", { class: "lista-hecho" }, h("li", { "data-hecho": String(c.despegada) }, "Lo de adentro se despegó de la orilla"), h("li", { "data-hecho": String(c.recuperada) }, "Con agua, regresó a su lugar")),
       c.despegada ? h("div", {}, p(`Dijiste: «${dicho}». Pasó esto: lo de adentro se encogió y se despegó de la orilla.`, "fuerte"), porque("plasmolisis")) : null,
@@ -239,7 +240,7 @@ const PINTA = {
         h("dt", {}, "Etiqueta"), h("dd", {}, `${QUE_ES[e.que] || "—"} · ${M().reino} · ${e.evidencia === "planta" ? "tiene pared celular" : "solo tiene membrana"}`),
         h("dt", {}, "Mi predicción"), h("dd", {}, dicho),
         h("dt", {}, "Lo que pasó"), h("dd", {}, S.celula.despegada ? `Con agua con sal lo de adentro se despegó de la orilla${S.celula.recuperada ? "; con agua regresó" : ""}.` : "—")),
-      hueco("el cuaderno. Lo está haciendo otro equipo y todavía no llega a esta página, así que por ahora esto solo se queda en este aparato y no se puede imprimir."),
+      hueco("El cuaderno. Lo está haciendo otro equipo y todavía no llega a esta página, así que por ahora esto solo se queda en este aparato y no se puede imprimir."),
     ];
   },
   prueba: () => {
