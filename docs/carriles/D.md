@@ -372,3 +372,23 @@ Diseño con riesgos y decisiones pedidas: `docs/ollin-materia.md`. Ninguna pieza
 - **El mono encontró un error mío:** `pasar` tomaba la temperatura del campo, que va un paso atrás; con varias órdenes en un paso quedaba energía sin masa y el térmico mandaba todo a cuarentena. Ahora la saca de la energía del contenido, como `verter`.
 - **Toqué `kit/mezcla.js`** (lo usan pH y separación): sin `mundo` no cambia nada; el armado de separación se rehízo por regla. No toqué `separacion.js`.
 - **No comprobé:** la fachada dentro de una página (no hay ninguna conectada) ni las suites de Chrome de pH y separación con el `mezcla.js` nuevo; las corre GitHub al subir.
+- **Corrida #282 (112ada8, con el arreglo del pellizco): ROJA solo por `separacion-1`.** El Guíame de separación se quedó en un
+  paso las dos veces (en «gas» con la llave ya a 90° y 22 s de gas suelto; al repetir, en «sal» y «masa2»). No es la mezcla:
+  la #279 pasó y la #283 de `integracion/ronda-2` (mismo código y más) falló igual a la primera y pasó al repetir. Queda en
+  `fallas-conocidas.json` como intermitente (3 de 5, dueño C): «Guíame completo con el archivo de datos», «Guíame: paso «» y
+  «la cámara se queda quieta sin tocar nada en cada paso». En `motores/fallas-fijas` las di por arregladas: no lo están en GitHub.
+  En la PC: `probar-agarre` TODO BIEN (16 de 16, 15:25) con el arreglo del kit.
+
+## Integración · ronda 2 · rama `integracion/ronda-2` (25 dic 2026)
+
+Desde `integracion/ronda-1`, un commit de mezcla por rama: `motores/microscopio-unidad`, `unidades/lo-vivo-de-cerca`,
+`motores/ollin-3`, `motores/ollin-materia`.
+
+- **Choques.** `microscopio-demo/index.html`: quedan las dos reglas de estilo (el margen del selector de nivel y `body.incognita`).
+  `suites-cambiadas.mjs`: queda el flujo nuevo (trabajos, tandas del microscopio, repetición) y `probar-ollin-materia.mjs` entra
+  a las suites de D y al trabajo `ollin-node`. `captura-mechero.mjs`: queda el lado de la ronda 1 (ya contenía al de Ollin, con la
+  foto `alambre-al-rojo` fuera del comentario). `docs/carriles/A.md`, `C.md`, `D.md`: ambos lados. `armado/`: `npm run armar`.
+  `unidades/lo-vivo-de-cerca` mezcló limpio.
+- **Corrida #283 (0de10bc): BIEN, sin fallas nuevas respecto de main.** 30 suites, 2758 bien, 0 mal, 54 min. Inestables (pasaron al
+  repetir): `captura-demo` (selector en el ocular, foto real mejilla 40×, clic del interruptor, señalar hoja 40×), `captura-mechero`
+  tanda 1 (cámara quieta en «gas»), `captura-ph` (chorro; Guíame 360), `captura-probeta` (Guíame 390) y `captura-separacion` tanda 1.

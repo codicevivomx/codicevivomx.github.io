@@ -2620,3 +2620,5 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
 **De D (integración ronda 1, 24 dic):** en `integracion/ronda-1` toqué `mechero.js` (no toma piezas mientras `CAM.pasando()`;
 el temblor del aire queda apagado en ligera por orden del coordinador), `ph.js` (lo mismo del pellizco) y
 `captura-mechero.mjs` (espera temblor solo en alta). Detalle en `docs/carriles/D.md`.
+Además anoté como intermitentes (solo GitHub, 3 de 5, dueño C) tres fallas del Guíame de separación que se queda en un paso
+aunque la acción ocurrió («gas», «sal», «masa2»): evidencia en `fallas-conocidas.json` y en `docs/carriles/D.md`.
