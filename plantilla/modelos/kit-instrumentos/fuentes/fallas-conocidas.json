@@ -482,6 +482,24 @@
    "frecuencia": "1 de 4",
    "dueno": "A",
    "limite": "2027-01-10"
+  },
+  {
+   "suite": "captura-ph.mjs",
+   "falla": "la página trae copias idénticas de los datos",
+   "tipo": "fija",
+   "frecuencia": "1 de 1 desde el commit 11cbaec7 (corrida #235)",
+   "dueno": "C",
+   "limite": "2027-01-10",
+   "nota": "Falla del producto que llegó a main el 22 dic: 11cbaec7 («Separación: agua casi incolora») cambió plantilla/datos-instrumentos/sustancias.json y la copia de separación, pero no la de plantilla/interactivos/ph/sustancias.json."
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "combustion: Guíame completa con toques reales",
+   "tipo": "intermitente",
+   "frecuencia": "1 de 5",
+   "dueno": "C",
+   "limite": "2027-01-10",
+   "nota": "Vista por primera vez en la corrida #235 (tanda 1, 360 × 800 @3); en las cuatro anteriores pasó."
   }
  ]
 }
