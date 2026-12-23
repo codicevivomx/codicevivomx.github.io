@@ -65,6 +65,26 @@ llamadas; no la leí entera).
 5. **Separación no se toca ahora.** La fachada se prueba en node repitiendo la secuencia de llamadas que hace
    `separacion.js` (las que leí) contra las dos cuentas, y comparando gramos. Conectar la pieza es trabajo de C, después.
 
+### Hecho (noche del 23 dic 2026)
+
+- **Motor:** `M.pasar(de, a, { liquido_g, disuelto_g, solido_g })` en `materia.js`: cantidades exactas por sustancia entre dos
+  contenidos cualesquiera, con su energía; nunca saca más de lo que hay. `M.levantar(id, { fraccion })` para el meneo.
+- **Fachada:** `crearContenido(S, { mundo: { M, id, transito, densidad_g_mL } })` en `kit/mezcla.js`. No guarda nada: lee el libro
+  y asienta en él. Lo que `sacar` entrega viaja por el recipiente `transito`; lo que nadie recibe **se queda ahí, a la vista**.
+  Las órdenes de Ollin se aplican al paso siguiente: mientras, la fachada suma lo que ya pidió, así que se puede sacar y
+  agregar varias veces en un mismo cuadro.
+- **Ya no hacen cuentas** (se cuentan en `ignoradas`): `calentar`, `enfriar`, `evaporar`, `paso` y escribir `temperatura` o
+  `suspendido`. Escribir a mano en `partes`, `disuelto`, `solidos` o `cristales` da error.
+- **Pruebas** (`probar-ollin-materia.mjs`, sección 9): la secuencia de `separacion.js` en las dos cuentas (líquido y disuelto
+  iguales a 5 × 10⁻⁵ g, que es lo que Ollin evapora en 5 pasos; la arena difiere 0.85 g por el modelo de suspensión por tamaño
+  de grano), conservación exacta y un mono de 2000 acciones.
+- **Para conectar la pieza (trabajo de C, después):** declarar en el mundo `papel`, `fuera`, `transito` y la mesa como
+  recipientes; cambiar `cA.disuelto.sal = 10` por `agregar`; entregar a `fuera` lo que hoy solo se resta
+  (`E.sal_perdida_g`); y quitar `calentar` y `evaporar`, que pasan a ser de la flama y del térmico. `nuevo(c)` (reinicio copiando
+  campos) no sirve con la fachada: se reinicia creando otro mundo.
+- **Límites:** al pasar arena, la fracción en suspensión del recipiente que recibe no se mezcla (se queda la suya); los cristales
+  no viajan con `sacar` (igual que antes); vinagre, bicarbonato y demás no están en la tabla del térmico: pH y probeta siguen sin mundo.
+
 ### Lo que hay que decidir
 
 | # | Decisión | Recomiendo |

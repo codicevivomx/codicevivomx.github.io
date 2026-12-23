@@ -10,10 +10,13 @@ import CAL_CALOR from "../../../interactivos/kit/ollin/datos/calibracion.json" w
 import CAL_MAT from "../../../interactivos/kit/ollin/datos/calibracion-materia.json" with { type: "json" };
 import TABLA from "../../../interactivos/kit/ollin/datos/materia.json" with { type: "json" };
 import TERMO from "../../../interactivos/kit/ollin/datos/termico.json" with { type: "json" };
+import { crearContenido, indiceSustancias } from "../../../interactivos/kit/mezcla.js";
+import SUSTANCIAS from "../../../datos-instrumentos/sustancias.json" with { type: "json" };
 
 let mal = 0;
 const ok = (c, t, extra = "") => { if (!c) { mal++; console.log("  MAL", t, extra); } else console.log("  ok ", t); };
 const cerca = (a, b, tol) => Math.abs(a - b) <= tol;
+const peor = (M) => Math.max(...M.auditar().map((a) => a.relativo));
 const lanza = (fn, re) => { try { fn(); } catch (e) { return re.test(e.message); } return false; };
 const CAL = { ...CAL_CALOR, ...CAL_MAT };
 const calib = (cambios = {}) => { const c = structuredClone(CAL); for (const [ruta, v] of Object.entries(cambios)) { const p = ruta.split("."); let o = c.materia; for (const k of p.slice(0, -1)) o = o[k]; o[p.at(-1)] = v; } return c; };
@@ -170,6 +173,72 @@ else {
   // las causas no entran al estado: la huella es la misma se pregunte o no
   const X = mundo(), Y = mundo(); for (const Z of [X, Y]) { Z.poner("vaso", { agua_g: 200 }); Z.darPasos(5); } X.porque("derrame", "vaso");
   ok(X.huella() === Y.huella(), "preguntar la causa no mueve la huella (las causas van fuera del estado)");
+}
+
+console.log("9. Una sola cuenta: kit/mezcla.js como fachada del libro de masa (parte A)");
+{
+  // La mesa de la separación: vaso de la mezcla, papel, vaso de abajo, cápsula, la mesa (charco), lo que va en el aire
+  // («transito») y lo que se perdió («fuera»). Densidad 1 g/mL en la fachada para comparar con la cuenta vieja, que la supone.
+  const S = indiceSustancias(SUSTANCIAS), CAJA = { material: "borosilicato", masa_g: 100, area_aire_cm2: 200, capacidad_mL: 5000, area_superficie_cm2: 28.3, area_mojada_cm2: 85 };
+  const IDS = ["vaso", "papel", "abajo", "capsula", "fuera", "transito"];
+  const mesa = () => { const M = mundo(CAL, { ...VASO, capacidad_mL: 2200, radio_interior_mm: 60, alto_mm: 200 }); for (const id of IDS.slice(1)) M.objeto(id, CAJA); M.darPasos(1); return M; };
+  const fachadas = (M) => Object.fromEntries(IDS.map((id) => [id, crearContenido(S, { mundo: { M, id, transito: "transito" } })]));
+  const gramos = (x) => { let g = 0; for (const campo of ["partes", "disuelto", "solidos", "cristales"]) for (const k in x[campo]) g += x[campo][k]; return g; };
+  // todo lo que hay en la mesa más el vapor que se fue, en gramos (lo que debe ser igual a lo que salió del estante)
+  const enTotal = (M) => { let g = 0; for (const id of [...IDS, "mesa"]) { const v = M.ver(id); for (const o of [v.liquidos_g, v.disuelto_g, v.solido_g]) for (const k in o) g += o[k]; for (const r of M.balance(id + ":contenido")) if (r.libro.startsWith("masa") && r.a === "ambiente") g += r.cantidad * 1e3; } return g; };
+  // la misma secuencia que hace separacion.js (verter con 30 % que cae fuera, filtrar, pasar a la cápsula), en las dos cuentas
+  const practica = (c, alPerder, paso = () => {}) => {
+    c.vaso.agregar("agua", 50); c.vaso.agregar("agua_con_sal", 20, { gramos: { sal: 10 } }); c.vaso.agregar("agua_con_arena", 30, { gramos: { arena: 10 } }); paso();
+    c.vaso.agitar(1); paso();
+    const parte = c.vaso.sacar(40), cae = parte.sacar(parte.volumen * 0.3, { solidos: "suspendido" }); alPerder(cae); c.papel.agregar(parte); paso();
+    c.abajo.agregar(c.papel.sacar(20, { solidos: "ninguno" })); paso();
+    c.capsula.agregar(c.abajo.sacar(15)); paso();
+  };
+  const V = Object.fromEntries(IDS.map((id) => [id, crearContenido(S)])); practica(V, (cae) => V.fuera.agregar(cae), () => { for (const id of IDS) V[id].paso(0.05); });
+  const M = mesa(), F = fachadas(M); practica(F, (cae) => F.fuera.agregar(cae), () => M.darPasos(1));
+  // Diferencias esperadas (decisión A3: manda Ollin): en 5 pasos se evaporan ≈ 5 × 10⁻⁵ g de agua, y la arena en suspensión la lleva
+  // materia.js por tamaño de grano (la cuenta vieja usa una sola exponencial): por eso la arena se compara con 1.5 g de holgura.
+  const dif = []; let peorG = 0, peorArena = 0;
+  for (const id of IDS) for (const [campo, tol] of [["partes", 1e-3], ["disuelto", 1e-4], ["solidos", 1.5], ["cristales", 1e-4]]) for (const k of new Set([...Object.keys(V[id][campo]), ...Object.keys(F[id][campo])])) {
+    const d = Math.abs((V[id][campo][k] || 0) - (F[id][campo][k] || 0)); if (campo !== "solidos") peorG = Math.max(peorG, d); else peorArena = Math.max(peorArena, d); if (d > tol) dif.push(`${id}.${campo}.${k}: vieja ${V[id][campo][k]} · Ollin ${F[id][campo][k]}`);
+  }
+  ok(!dif.length, `la práctica de separación da los mismos gramos en la cuenta vieja y en la de Ollin (líquido y disuelto: peor diferencia ${peorG.toExponential(1)} g; arena, por el modelo de suspensión: ${peorArena.toFixed(2)} g)`, dif.join(" | "));
+  ok(cerca(F.capsula.disuelto.sal, V.capsula.disuelto.sal, 1e-4) && F.capsula.disuelto.sal > 0.5 && cerca(IDS.reduce((a, id) => a + (F[id].solidos.arena || 0), 0), 10, 1e-9), `la sal que llega a la cápsula: ${F.capsula.disuelto.sal.toFixed(6)} g en Ollin, ${V.capsula.disuelto.sal.toFixed(6)} g en la vieja; la arena suma 10 g exactos`);
+  ok(cerca(enTotal(M), 120, 1e-9) && peor(M) < 1e-9 && M.fallas === 0, `nada se pierde: en la mesa hay ${enTotal(M).toFixed(9)} g de los 120 que salieron del estante, y los libros cuadran`);
+  ok(gramos(F.transito) < 1e-9 && gramos(F.fuera) > 1, `lo que cayó fuera está en «fuera» (${gramos(F.fuera).toFixed(3)} g) y no queda nada en el aire`);
+  // la cuenta vieja deja desaparecer lo que nadie recibe; la de Ollin lo deja a la vista en «transito»
+  const M2 = mesa(), F2 = fachadas(M2); practica(F2, () => {}, () => M2.darPasos(1));
+  ok(gramos(F2.transito) > 1 && cerca(enTotal(M2), 120, 1e-9), `si la página olvida lo que cayó, no desaparece: quedan ${gramos(F2.transito).toFixed(3)} g en «transito» y el total sigue en 120 g`);
+  // varias órdenes dentro del mismo paso: la fachada ya cuenta lo que pidió aunque Ollin lo asiente al paso siguiente
+  const M3 = mesa(), F3 = fachadas(M3); F3.vaso.agregar("agua", 100); const antes = F3.vaso.volumen; F3.abajo.agregar(F3.vaso.sacar(30));
+  ok(antes === 100 && cerca(F3.vaso.volumen, 70, 1e-9) && cerca(F3.abajo.volumen, 30, 1e-9) && M3.ver("vaso").liquido_g === 0, "en el mismo paso la fachada ya lee 70 y 30 mL (Ollin todavía no asienta)");
+  M3.darPasos(1);
+  ok(cerca(F3.vaso.volumen, 70, 1e-3) && cerca(M3.ver("abajo").liquido_g, 30, 1e-3), `al paso siguiente Ollin dice lo mismo (${M3.ver("vaso").liquido_g.toFixed(4)} y ${M3.ver("abajo").liquido_g.toFixed(4)} g)`);
+  // lo que ya no hace la fachada, y los errores con nombre
+  F3.vaso.calentar(1, 100); F3.vaso.evaporar(5); F3.vaso.temperatura = 80;
+  ok(F3.vaso.ignoradas.calentar === 1 && F3.vaso.ignoradas.evaporar === 1 && F3.vaso.ignoradas.temperatura === 1 && cerca(F3.vaso.volumen, 70, 1e-3), "calentar, evaporar y escribir la temperatura no hacen cuentas: se cuentan en «ignoradas»");
+  ok(lanza(() => { F3.vaso.partes = {}; }, /lo lleva Ollin/) && lanza(() => { F3.vaso.disuelto.sal = 10; }, /./), "escribirle a mano a partes o a disuelto da error (antes así se colaba masa sin cuenta)");
+  ok(lanza(() => crearContenido(S, { mundo: { M: M3, id: "vaso" } }).sacar(5), /mundo\.transito/), "sacar sin «transito» da error con nombre");
+  ok(lanza(() => F3.vaso.agregar("vinagre", 10), /no está en la tabla de sustancias/), "una sustancia que Ollin no tiene (vinagre) no entra a escondidas: error con nombre");
+  ok(lanza(() => M3.pasar("vaso", "vaso", {}), /dos recipientes distintos/) && lanza(() => M3.pasar("vaso", "abajo", { liquido_g: { agua: -1 } }), /no puede ser negativo/) && lanza(() => M3.pasar("vaso", "abajo", { gas_g: {} }), /no entiende/), "M.pasar revisa lo que le dan");
+  M3.pasar("vaso", "abajo", { liquido_g: { agua: 1e6 } }); M3.darPasos(1);
+  ok(M3.ver("vaso").liquido_g === 0 && cerca(M3.ver("abajo").liquido_g, 100, 1e-2) && peor(M3) < 1e-9, "pedir más de lo que hay pasa solo lo que hay");
+  const suelto = crearContenido(S, { sustancia: "agua", mL: 10 });
+  ok(suelto.volumen === 10 && suelto.mundo === undefined && suelto.calentar(1, 4.18 * 10) === 0 && cerca(suelto.temperatura, 21, 1e-9), "sin «mundo», mezcla.js sigue como antes (pH y probeta no cambian)");
+  // mono: 2000 acciones al azar (agregar, verter, filtrar, perder, olvidar, agitar) con pasos en medio
+  const Z = mesa(), C = fachadas(Z), donde = IDS.slice(0, 5); let sem = 12345, puesto = 0, malas = 0;
+  const azar = () => { sem = (sem * 1103515245 + 12345) & 0x7fffffff; return sem / 0x7fffffff; }, uno = (l) => l[Math.floor(azar() * l.length) % l.length];
+  for (let n = 0; n < 2000; n++) {
+    const r = azar(), a = uno(donde);
+    if (r < 0.2 && puesto < 1500) { const s = uno(["agua", "agua_con_sal", "agua_con_arena", "agua_con_arena_y_sal"]), ml = 1 + azar() * 9, g = { sal: azar() * 2, arena: azar() * 2 }; C[a].agregar(s, ml, { gramos: g }); puesto += ml + (S[s].disuelto?.length ? g.sal : 0) + (S[s].solidos?.length ? g.arena : 0); }
+    else if (r < 0.8) { const p = C[a].sacar(azar() * 20, { solidos: uno(["suspendido", "ninguno", "todo"]) }), b = uno(donde.filter((x) => x !== a)); if (azar() < 0.3) C.fuera.agregar(p.sacar(p.volumen * azar())); if (azar() > 0.05) C[b].agregar(p); }
+    else if (r < 0.9) C[a].agitar(azar());
+    if (azar() < 0.7) Z.darPasos(1 + Math.floor(azar() * 3));
+    if (n % 100 === 99) { Z.darPasos(1); if (!(Math.abs(enTotal(Z) - puesto) < 1e-6) || !(peor(Z) < 1e-9) || Z.fallas !== 0) malas++; }
+  }
+  if (malas) console.log("      diagnóstico:", Z.fallas, JSON.stringify(Z.reporte().fallas).slice(0, 900), IDS.map((id) => id + " " + gramos(C[id]).toFixed(2) + (Z.ver(id).en_cuarentena ? " CUARENTENA" : "")).join(" · "));
+  ok(malas === 0, `mono de 2000 acciones: en 20 revisiones la mesa siempre suma lo que salió del estante (${puesto.toFixed(3)} g; al final ${enTotal(Z).toFixed(6)}) y los libros cuadran`, `${malas} revisiones malas`);
+  ok(gramos(C.transito) > 0, `lo que el mono olvidó entregar quedó a la vista en «transito»: ${gramos(C.transito).toFixed(3)} g`);
 }
 
 console.log(mal ? `\nMAL: ${mal} comprobaciones fallaron` : "\nTODO BIEN");

@@ -20,6 +20,7 @@ import mec from "./datos/mecanica.json" with { type: "json" };
 const G = mec.constantes.g_m_s2.valor, T_REF = 273.15, PI = 3.141592653589793, GRADO = PI / 180;
 const K1 = 1.8412;                         // primera raíz de la derivada de J₁ (1.8411…): datos/materia.json, fórmula oleaje_frecuencia
 const SUST = Object.keys(termo.sustancias), NS = SUST.length, LIQ = 0, SOL = 2, NK = 3;       // NK: clases de arena
+const PARTES_G = ["liquido_g", "disuelto_g", "solido_g"];
 const fin = (/** @type {number} */ v) => v - v === 0;
 const num = (/** @type {any} */ v, /** @type {string} */ que) => { if (typeof v !== "number" || !fin(v)) throw new Error(`Ollin: ${que} debe ser un número (llegó ${v})`); return v; };
 const pos = (/** @type {any} */ v, /** @type {string} */ que) => { if (!(num(v, que) > 0)) throw new Error(`Ollin: ${que} debe ser mayor que cero (llegó ${v})`); return v; };
@@ -124,6 +125,16 @@ export const materia = {
       for (let s = 0; s < NS; s++) for (let q = 0; q < 2; q++) cu[s * 2 + q] = ctx.cuenta(`masa:${SUST[s]}`, c0, q, c1, q, "derrame");
       m.de[i] = { R, H, area: PI * R * R, c: c0, cu, cuE: ctx.cuenta("energia", c0, 0, c1, 0, "derrame"), a: ctx.indice(p.derrama_en) };
       m.todos.push(i);
+    }
+    // «pasar» (la cuenta única de kit/mezcla.js): entre dos contenidos cualesquiera, por sustancia y parte, con su energía
+    m.conts = []; for (let i = 0; i < N; i++) if (ents[i].id.endsWith(":contenido")) m.conts.push(i);
+    m.cuPas = new Map();
+    for (const a of m.conts) for (const b of m.conts) {
+      if (a === b) continue;
+      const cu = new Int32Array(NS * 3 + 1);
+      for (let s = 0; s < NS; s++) for (let p = 0; p < 3; p++) cu[s * 3 + p] = ctx.cuenta(`masa:${SUST[s]}`, a, p, b, p, "pasar");
+      cu[NS * 3] = ctx.cuenta("energia", a, 0, b, 0, "pasar");
+      m.cuPas.set(a * N + b, cu);
     }
   },
   iniciar(ctx) { const m = ctx.mio; m.o = m.cE.map((/** @type {number} */ c) => ctx.oCam + c * ctx.N); m.oT = ctx.oCam + m.cT * ctx.N; },
@@ -253,6 +264,42 @@ export const materia = {
         return [i, g];
       },
       aplicar(ctx, e, v) { e[ctx.mio.o[7] + v[0]] = v[1]; },
+    },
+    /** M.pasar("vaso", "papel", { liquido_g: { agua }, disuelto_g: { sal }, solido_g: { arena, sal } }) — cantidades exactas de un contenido a otro (verter, filtrar, perder); la energía viaja con la masa. Nunca saca más de lo que hay. La usa kit/mezcla.js */
+    pasar: {
+      preparar(ctx, deId, aId, q = {}) {
+        const m = ctx.mio, cont = (/** @type {string} */ id) => { try { return ctx.indice(`${id}:contenido`); } catch { throw new Error(`Ollin: «${id}» no es un recipiente (le falta capacidad_mL)`); } };
+        const a = cont(deId), b = cont(aId); if (a === b) throw new Error(`Ollin: pasar necesita dos recipientes distintos («${deId}» → «${aId}»)`);
+        const v = new Array(2 + NS * 3).fill(0); v[0] = a; v[1] = b;
+        for (const k of Object.keys(q)) {
+          const p = PARTES_G.indexOf(k); if (p < 0) throw new Error(`Ollin: pasar no entiende «${k}»`);
+          for (const [sust, g] of Object.entries(q[k] || {})) {
+            const s = SUST.indexOf(sust); if (s < 0) throw new Error(`Ollin: «${sust}» no está en la tabla de sustancias: esta mezcla no se simula`);
+            if (num(g, `${k}.${sust}`) < 0) throw new Error(`Ollin: ${k}.${sust} no puede ser negativo (llegó ${g})`);
+            if (g > 0 && !fin(p === LIQ ? m.cl[s] : m.cs[s])) throw new Error(`Ollin: falta un dato: ${sust}.${p === LIQ ? "c_liquido" : "c_solido"} (no se puede pasar como ${k})`);
+            v[2 + s * 3 + p] += g * 1e-3;
+          }
+        }
+        return v;
+      },
+      aplicar(ctx, e, v) {
+        // la temperatura sale de la energía que el contenido tiene AHORA (como en verter): con varias órdenes en un paso, el campo de
+        // temperatura va atrasado y dejaba energía sin masa (el mono de la prueba lo encontró)
+        const m = ctx.mio, a = v[0], cu = m.cuPas.get(a * ctx.N + v[1]); let cap = 0, q = 0;
+        for (let s = 0; s < NS; s++) { const ml = e[m.casM[s * 3] + a]; if (ml !== 0) cap += ml * m.cl[s]; const ms = e[m.casM[s * 3 + 1] + a] + e[m.casM[s * 3 + 2] + a]; if (ms !== 0) cap += ms * m.cs[s]; }
+        const dT = cap > 0 ? e[m.casE + a] / cap : 0;
+        for (let k = 0; k < NS * 3; k++) { const kg = v[2 + k]; if (kg > 0) { ctx.mover(cu[k], kg); q += ctx.movido[0] * (k % 3 === LIQ ? m.cl[(k / 3) | 0] : m.cs[(k / 3) | 0]) * dT; } }
+        ctx.mover(cu[NS * 3], q);
+      },
+    },
+    /** M.levantar("vaso", { fraccion }) — un meneo deja al menos esa fracción de la arena en suspensión (kit/mezcla.js: agitar) */
+    levantar: {
+      preparar(ctx, id, q = {}) {
+        const i = ctx.indice(id); if (!ctx.mio.de[i]) throw new Error(`Ollin: «${id}» no es un recipiente de materia (le falta radio_interior_mm)`);
+        const f = num(q.fraccion, "fraccion"); if (f < 0 || f > 1) throw new Error(`Ollin: fraccion debe estar entre 0 y 1 (llegó ${f})`);
+        return [i, f];
+      },
+      aplicar(ctx, e, v) { const m = ctx.mio; for (let k = 0; k < NK; k++) { const o = m.o[8] + k * ctx.N + v[0]; if (e[o] < v[1]) e[o] = v[1]; } },
     },
   },
 };

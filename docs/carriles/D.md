@@ -239,3 +239,10 @@ Diseño con riesgos y decisiones pedidas: `docs/ollin-materia.md`. Ninguna pieza
 - Para correr las tandas de mechero y separación sin estorbar esta rama usé una copia de trabajo aparte,
   `C:\Users\Gato\Documents\biblioteca-d-ollin3` (fuera de mi carpeta). Se retira al terminar las tandas.
 - No hice la fachada de `mezcla.js`, ni chorro, goteo, salpicadura y espátula.
+
+## Modo noche del 23 dic 2026 · una sola contabilidad de líquidos (`motores/ollin-materia`)
+- **Hecho:** `M.pasar` y `M.levantar` en `materia.js`; fachada `mundo` en `kit/mezcla.js`; 16 comprobaciones nuevas en `probar-ollin-materia.mjs`. Detalle en `docs/ollin-materia.md`, parte A, «Hecho».
+- **Decidí:** lo que se saca viaja por un recipiente `transito` (lo no entregado queda visible ahí, no se borra); `calentar` y `evaporar` de la fachada no hacen nada y se cuentan; la densidad la da quien conecta (por omisión 1 g/mL, como la cuenta vieja).
+- **El mono encontró un error mío:** `pasar` tomaba la temperatura del campo, que va un paso atrás; con varias órdenes en un paso quedaba energía sin masa y el térmico mandaba todo a cuarentena. Ahora la saca de la energía del contenido, como `verter`.
+- **Toqué `kit/mezcla.js`** (lo usan pH y separación): sin `mundo` no cambia nada; el armado de separación se rehízo por regla. No toqué `separacion.js`.
+- **No comprobé:** la fachada dentro de una página (no hay ninguna conectada) ni las suites de Chrome de pH y separación con el `mezcla.js` nuevo; las corre GitHub al subir.
