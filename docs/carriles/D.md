@@ -392,3 +392,19 @@ Desde `integracion/ronda-1`, un commit de mezcla por rama: `motores/microscopio-
 - **Corrida #283 (0de10bc): BIEN, sin fallas nuevas respecto de main.** 30 suites, 2758 bien, 0 mal, 54 min. Inestables (pasaron al
   repetir): `captura-demo` (selector en el ocular, foto real mejilla 40×, clic del interruptor, señalar hoja 40×), `captura-mechero`
   tanda 1 (cámara quieta en «gas»), `captura-ph` (chorro; Guíame 360), `captura-probeta` (Guíame 390) y `captura-separacion` tanda 1.
+## Semáforo de dos carriles · `turno.mjs` (24 dic 2026, urgente del coordinador)
+
+- Hasta **dos turnos normales** a la vez (pruebas funcionales y capturas); **exclusivo** para `--medida`, `--exclusivo` y lo que
+  nombre blender, `medir-` o cuadros por segundo. Un exclusivo formado cierra la entrada y pasa cuando acaban los que corren.
+- Registro en `semaforo-pruebas-turnos/` (carril, PID, hora, latido). PID muerto: se libera en la siguiente vuelta (5 s). A un
+  proceso vivo no se le quita por edad. Tope de 15 min (normal) y 30 (exclusivo): termina solo sus hijos, sale 4 y lo anota en
+  `semaforo-pruebas-registro.txt`.
+- Una ficha por chat; integración (`--integracion`) y exclusivos primero, sin rebasar a nadie más de dos veces.
+- El segundo turno entra con 4 GB libres y procesador ≤ 65 % (PC de 32 GB y 16 hilos: una suite ocupa cerca de 60 %); lleva
+  `PUERTO=8600` y `TURNO_DESFASE=400` (lo suma `probador.mjs`) y no entra si otro turno corre la misma marca.
+- Convive con la versión vieja: respeta sus fichas (pasan solas) y su semáforo; mientras corre uno nuevo el semáforo dice «v2 · …».
+- `node turno.mjs --estado`. Las pruebas de node sin Chrome ni Blender no piden turno.
+- `probar-turno.mjs`: TODO BIEN, 33 comprobaciones (marca, cola, prioridad, dos turnos, memoria, exclusivo, dueño muerto, tope,
+  versión vieja). **Sin comprobar todavía:** una suite de Chrome sola contra dos a la vez (la fila real seguía con la versión vieja).
+- Decisiones: las suites con puerto escrito en el guion y sin `probador.mjs` ni `PUERTO` siguen con su puerto (no chocan salvo
+  misma marca, que ya se impide); el dueño viejo con `--medida` se reconoce por cualquier `turno.mjs` viejo sin ficha.
