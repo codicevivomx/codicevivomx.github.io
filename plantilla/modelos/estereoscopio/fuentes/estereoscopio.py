@@ -57,7 +57,7 @@ for clave, nombre, gris, hx, bandas in (("cromo", "cromo_objetivos", 0.55, "C3C4
     M[clave] = c.metal(nombre, gris, hx)
     M[clave]["cv_bandas_pos"], M[clave]["cv_bandas_gris"] = bandas
 for clave, nombre, hx, tipo in (("grabado_negro", "grabado_negro", "1C1C21", "plano"), ("grabado_blanco", "grabado_blanco", "F1F0EA", "plano"),
-                                ("marca", "grabado_marca", "4A3524", "plano"), ("lente", "lente", "16263D", "plano"), ("led", "led", "FFE9B0", "led")):
+                                ("marca", "grabado_marca", "4A3524", "plano"), ("lente", "lente", "16263D", "plano"), ("led", "led", "F6F9FF", "led")):
     M[clave] = c.plano(nombre, hx, tipo)
 # costillas antiderrapantes: cv_moleteado (cada cara con su normal, sin partir vértices: pesan la mitad)
 for clave, de in (("hule_m", "hule"), ("negro_m", "negro"), ("cresta_m", "negro_gastado")):
@@ -386,14 +386,14 @@ c.gastar(cabeza, regla=lambda p, n: p.z > 0.046 and 0.15 < n.z < 0.97 or 0.022 <
 CONO = (29.4, 105.0, 4.4 / 8.6)                           # radio y altura a media etiqueta, y pendiente
 sel = [torno("tambor", [(30.8, 116.8), (30.8, 116), (30.8, 109.6), (31.6, 109.4), (27.2, 100.8), (26, 100), (0, 100)], 80, "negro", m),
        crestas("antiderrapante", 36, 33, 0.9, 110, 116.8, None, m, "hule_m")]
-for cuerpo, giro in (("2X", 0), ("4X", 180)):             # la página gira 180° entre los dos
+for cuerpo, giro in (("2X", 0), ("4X", -90)):             # la página gira +90° entre los dos
     sel.append(texto_torno(cuerpo, 6.4, *(CONO[0], CONO[2]), AZ + giro, CONO[1], m, "grabado_blanco"))
 for k in range(4):                                        # dos pares: 2× en X, 4× en Y
     a = rad(90 * k)
     ml = marco((CX + 11 * math.cos(a), CY + 11 * math.sin(a), 100), -Z)
     r = 5.6 if k % 2 == 0 else 4.4
     sel += [torno("aro_lente", [(r + 1.2, 0), (r + 1.2, 0.5), (r + 0.8, 0.9), (r, 0.9), (r, 0.1)], 20, "cromo", ml), torno("lente", [(r, 0.2), (r * 0.6, 0.6), (0, 0.75)], 20, "lente", ml)]
-selector = parte("selector", sel, (CX, CY, 116), cabeza, giro_4x=math.pi)
+selector = parte("selector", sel, (CX, CY, 116), cabeza, giro_4x=math.pi / 2)
 
 # ---------------------------------------------------------------- tubos a 45°, oculares, gomas y prisioneros
 DIR, ALTO = Vector((0, -1, 1)).normalized(), Vector((0, 1, 1)).normalized()     # hacia los ojos; lado de arriba del tubo
