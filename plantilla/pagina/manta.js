@@ -1,0 +1,134 @@
+// Manta: una tela de verdad (nudos unidos por hilos) que cae sobre volúmenes simples, ondea y se deja jalar.
+import * as THREE from "three";
+import { uSolVista } from "../interactivos/kit/npr.js";
+import { ruido, suave } from "./ritmo.js";
+
+const PASO = 1 / 120, G = -9.8, HOLGURA = 0.012, JALON = 0.72;
+const VS = /* glsl */ `
+varying vec3 vN, vV; varying vec2 vUv; varying float vAlto;
+uniform float uGrosor;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vUv = uv; vAlto = (modelMatrix * vec4(position, 1.0)).y;
+  mv.xyz += vN * uGrosor;
+  gl_Position = projectionMatrix * mv;
+}`;
+const FS = /* glsl */ `
+varying vec3 vN, vV; varying vec2 vUv; varying float vAlto;
+uniform vec3 uColor, uSol, uTinta; uniform float uGrosor; uniform vec2 uPiso, uLado;
+void main() {
+  float a = smoothstep(uPiso.x, uPiso.y, vAlto);
+  vec2 o = (vUv - 0.5) * uLado, k = abs(o) - uLado * 0.5 + 0.09;                // tela de esquinas redondas
+  float orilla = 0.09 - length(max(k, 0.0)) - min(max(k.x, k.y), 0.0); if (orilla < 0.0) discard;
+  if (uGrosor > 0.0) { gl_FragColor = vec4(uTinta, a); return; }
+  vec3 n = normalize(vN); bool dentro = !gl_FrontFacing; if (dentro) n = -n;
+  float l = dot(n, uSol) * 0.5 + 0.5;
+  vec3 sombra = uColor * vec3(0.40, 0.46, 0.66), luz = min(uColor * 1.28 + 0.035, vec3(1.0));
+  vec3 c = mix(mix(sombra, uColor, smoothstep(0.30, 0.44, l)), luz, smoothstep(0.66, 0.80, l));
+  float pespunte = smoothstep(0.0022, 0.001, abs(orilla - 0.018)) * step(0.42, fract((abs(o.x) > abs(o.y) ? vUv.y : vUv.x) * 46.0));
+  c = mix(c, c * 0.8, smoothstep(0.019, 0.017, orilla)); c = mix(c, luz * 1.15, pespunte * 0.7);
+  float r = 1.0 - abs(dot(n, normalize(vV)));
+  c += uColor * smoothstep(0.62, 0.85, r) * smoothstep(0.45, 0.7, l) * 0.3;
+  if (dentro) c *= 0.5;
+  gl_FragColor = vec4(c, a);
+  #include <colorspace_fragment>
+}`;
+
+/** cuerpos: [{ x, z, ax, az, alto, escala }] en metros: bloques parados en la columna; ax y az son medio ancho y medio fondo. */
+export function crearManta({ n = 26, lado, fondo = lado, color, cuerpos, radio, giro = 0.35, piso, tinta }) {
+  const N = n * n, P = new Float32Array(N * 3), A = new Float32Array(N * 3), dx = lado / (n - 1), dz = fondo / (n - 1), hilos = [];
+  const cg = Math.cos(giro), sg = Math.sin(giro), uv = new Float32Array(N * 2), idx = [];
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const k = j * n + i, x = (i / (n - 1) - 0.5) * lado, z = (j / (n - 1) - 0.5) * fondo;
+    P.set([x * cg - z * sg, 0.02 + 0.004 * ruido(i * 0.9 + j * 1.7), x * sg + z * cg], k * 3); uv.set([i / (n - 1), j / (n - 1)], k * 2);
+    if (i < n - 1) hilos.push(k, k + 1, dx, 1); if (j < n - 1) hilos.push(k, k + n, dz, 1);
+    if (i < n - 1 && j < n - 1) { hilos.push(k, k + n + 1, Math.hypot(dx, dz), 0.3, k + 1, k + n, Math.hypot(dx, dz), 0.3); idx.push(k, k + n, k + 1, k + 1, k + n, k + n + 1); }
+    if (i < n - 2) hilos.push(k, k + 2, dx * 2, 0.06); if (j < n - 2) hilos.push(k, k + 2 * n, dz * 2, 0.06);
+  }
+  A.set(P);
+  const H = new Float32Array(hilos), nh = H.length / 4;
+  const geo = new THREE.BufferGeometry(), nor = new Float32Array(N * 3);
+  geo.setAttribute("position", new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
+  const mat = (grosor, side) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side, transparent: true,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uSol: uSolVista, uTinta: { value: new THREE.Color(tinta) }, uGrosor: { value: grosor }, uPiso: { value: new THREE.Vector2(...piso) }, uLado: { value: new THREE.Vector2(lado, fondo) } } });
+  const malla = new THREE.Mesh(geo, mat(0, THREE.DoubleSide)), filo = new THREE.Mesh(geo, mat(0.0016, THREE.BackSide));
+  malla.frustumCulled = filo.frustumCulled = false; malla.renderOrder = 2; filo.renderOrder = 1;
+  const grupo = new THREE.Group(); grupo.add(filo, malla);
+
+  const centro = Math.floor(n / 2), agarre = [];
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) agarre.push((centro + j) * n + centro + i);
+  let tiron = null, resto = 0, reloj = 0;
+
+  function paso(viento) {
+    reloj += PASO;
+    const roce = tiron ? 0.06 : 0.55;
+    for (let k = 0; k < N; k++) {
+      const x = k * 3, y = x + 1, z = x + 2;
+      const f = viento.fuerza * (0.55 + 0.45 * ruido(P[x] * 5 - reloj * 1.7 + P[z] * 3, viento.semilla)) * suave((0.12 - P[y]) / 0.3 + 0.55);
+      const vx = (P[x] - A[x]) * 0.986, vy = (P[y] - A[y]) * 0.986, vz = (P[z] - A[z]) * 0.986;
+      A[x] = P[x]; A[y] = P[y]; A[z] = P[z];
+      P[x] += vx + f * PASO * PASO; P[y] += vy + G * PASO * PASO; P[z] += vz + f * 0.35 * PASO * PASO;
+    }
+    if (tiron) {
+      tiron.t += PASO;
+      if (tiron.t < JALON) {                                    // la mano: jala tantito hacia abajo, luego arriba y a un lado
+        const u = tiron.t / JALON, s = suave((u - 0.12) / 0.88);
+        agarre.forEach((k, i) => {
+          const o = tiron.de, x = k * 3;
+          P[x] = o[i * 3] + tiron.lado * (0.1 * s + 0.3 * s * s); P[x + 1] = o[i * 3 + 1] - 0.02 * Math.sin(Math.min(u / 0.12, 1) * Math.PI) + 0.4 * s; P[x + 2] = o[i * 3 + 2] - 0.1 * s;
+        });
+      }
+    } else for (const k of agarre) { const x = k * 3; P[x] += (P0[x] - P[x]) * 0.3; P[x + 2] += (P0[x + 2] - P[x + 2]) * 0.3; }     // costura: no se resbala con las horas
+    for (let it = 0; it < 4; it++) for (let h = 0; h < nh; h++) {
+      const a = H[h * 4] * 3, b = H[h * 4 + 1] * 3, L = H[h * 4 + 2];
+      const dx = P[b] - P[a], dy = P[b + 1] - P[a + 1], dz = P[b + 2] - P[a + 2], l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
+      const e = (l - L) / l * 0.5 * H[h * 4 + 3];
+      P[a] += dx * e; P[a + 1] += dy * e; P[a + 2] += dz * e; P[b] -= dx * e; P[b + 1] -= dy * e; P[b + 2] -= dz * e;
+    }
+    for (let k = 0; k < N; k++) {
+      const x = k * 3, y = x + 1, z = x + 2; let toca = false;
+      for (const B of cuerpos) {
+        const s = B.escala; if (s < 0.05) continue;
+        const r = 0.014 * s + HOLGURA, hx = B.ax * s, hz = B.az * s, alto = B.alto * s, qx = P[x] - B.x, qz = P[z] - B.z;
+        if (P[y] < -0.02 || P[y] > alto + r) continue;
+        const nx = Math.max(-hx, Math.min(hx, qx)), nz = Math.max(-hz, Math.min(hz, qz)), ex = qx - nx, ez = qz - nz, ey = Math.max(0, P[y] - alto), l2 = ex * ex + ey * ey + ez * ez;
+        if (l2 >= r * r) continue;
+        toca = true;
+        if (ex * ex + ez * ez > 1e-12) { const m = r / Math.sqrt(l2); P[x] += ex * (m - 1); P[y] += ey * (m - 1); P[z] += ez * (m - 1); }
+        else if (Math.abs(A[x] - B.x) <= hx + r && Math.abs(A[z] - B.z) <= hz + r) P[y] += (alto + r - P[y]) * 0.6;     // estaba encima: el bloque lo levanta
+        else if (hx - Math.abs(qx) < hz - Math.abs(qz)) P[x] = B.x + Math.sign(qx) * (hx + r); else P[z] = B.z + Math.sign(qz) * (hz + r);     // venía de lado
+      }
+      const ro = Math.hypot(P[x], P[z]);
+      if (P[y] < HOLGURA && ro < radio + HOLGURA) {
+        toca = true;
+        if (P[y] > -0.03 || ro < radio * 0.8) P[y] = HOLGURA; else { const m = (radio + HOLGURA) / ro; P[x] *= m; P[z] *= m; }
+      }
+      if (toca && !tiron) { P[x] += (A[x] - P[x]) * 0.75; P[z] += (A[z] - P[z]) * 0.75; }     // la tela se agarra de lo que toca
+      if (toca) { A[x] += (P[x] - A[x]) * roce; A[y] += (P[y] - A[y]) * roce; A[z] += (P[z] - A[z]) * roce; }
+    }
+  }
+  const P0 = P.slice();
+  function normales() {
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const k = (j * n + i) * 3, a = (j * n + Math.min(i + 1, n - 1)) * 3, b = (j * n + Math.max(i - 1, 0)) * 3, c = (Math.min(j + 1, n - 1) * n + i) * 3, e = (Math.max(j - 1, 0) * n + i) * 3;
+      const ux = P[a] - P[b], uy = P[a + 1] - P[b + 1], uz = P[a + 2] - P[b + 2], wx = P[c] - P[e], wy = P[c + 1] - P[e + 1], wz = P[c + 2] - P[e + 2];
+      const x = wy * uz - wz * uy, y = wz * ux - wx * uz, z = wx * uy - wy * ux, l = Math.hypot(x, y, z) || 1;
+      nor[k] = x / l; nor[k + 1] = y / l; nor[k + 2] = z / l;
+    }
+    geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true;
+  }
+  return {
+    grupo, cuerpos,
+    get puesta() { return !tiron; },
+    get asoma() { return !!tiron && tiron.t > 0.12; },          // ya se levantó: se puede ver lo de abajo
+    get lista() { return !!tiron && tiron.t > 2; },             // ya cayó: se puede quitar
+    jalar(ladoX) { if (!tiron) tiron = { t: 0, lado: ladoX, de: agarre.flatMap((k) => [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]]) }; },
+    cuadro(dt, viento) {
+      resto = Math.min(resto + dt, 0.05);
+      while (resto >= PASO) { resto -= PASO; paso(viento); }
+      normales();
+    },
+  };
+}

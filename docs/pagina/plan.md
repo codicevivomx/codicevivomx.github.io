@@ -38,8 +38,9 @@ La ráfaga termina a la derecha a propósito: **entrega la mirada a la informaci
 ### 3.1 Animación
 
 1. **El pop tiene cinco tiempos**: globo tenso (se encoge y tiembla), estallido, inflado, pasada y reposo.
-2. **Se infla de verdad, no se escala.** Escalar una pieza de 0 a 1 se ve como un PowerPoint. Aquí la malla nace como
-   globo redondo y se acomoda en su forma: el sombreador mezcla cada vértice entre una bola y su lugar real. Es la idea
+2. **Se infla de verdad, no se escala.** Escalar una pieza de 0 a 1 se ve como un PowerPoint. Aquí primero hay
+   un globo de hule con su nudo; al tronar, la malla nace redonda y se acomoda en su forma: el sombreador mezcla cada
+   vértice entre una bola y su lugar real. Es la idea
    central del estilo, y sale casi gratis.
 3. **El peso manda.** Cada pieza declara un solo número, su masa (0 a 1). De ahí salen todos los tiempos: lo pesado
    anticipa más, se infla lento, casi no se pasa y **hunde a las demás al caer**; lo ligero es rápido, se pasa mucho y
@@ -70,10 +71,9 @@ La ráfaga termina a la derecha a propósito: **entrega la mirada a la informaci
 ### 3.4 Movimiento infinito
 
 - **Capa continua**, apenas visible: la flama, la tela, el polvo de luz y un vaivén mínimo de cámara.
-- **Capa de solistas**: gestos cortos con pausa larga (el revólver gira y encaja, suben burbujas en la probeta). Cada
-  uno tiene un periodo que no es múltiplo de los otros (11.3, 7.9, 13.7 s…) y su fuerza cambia en cada vuelta. La
-  combinación completa no se repite en horas.
-- Nunca hay más de dos solistas a la vez.
+- **Capa de solistas**: gestos cortos con pausa larga (el revólver gira y encaja, suben burbujas en la probeta). El
+  orden y el momento salen del número de turno, revueltos: no hay un ciclo que se note.
+- Un solista a la vez. Primero pensé en un periodo distinto para cada uno, pero a veces coincidían tres.
 
 ### 3.5 Sonido
 
@@ -88,7 +88,7 @@ La ráfaga termina a la derecha a propósito: **entrega la mirada a la informaci
 | Calidad del pop | muy buena; la tela es ligera | la mejor posible, con tela de cine |
 | Tocar, destapar, reaccionar | natural | cada reacción es otro video |
 | Movimiento infinito sin repetición | sí | no: un video siempre se repite |
-| Peso estimado | 130 KB de código comprimido + 576 KB de modelos | 2 a 6 MB con transparencia, y dos formatos |
+| Peso estimado | 200 KB de código comprimido + 576 KB de modelos | 2 a 6 MB con transparencia, y dos formatos |
 | Nitidez en proyector | la que dé el equipo | fija |
 | Celular sencillo | trabaja la tarjeta: menos resolución y sin suavizado | fácil de reproducir, caro de bajar |
 | Cambiar un detalle | una línea | volver a renderizar |
@@ -119,7 +119,7 @@ esbuild ya están en el repo.
 | Riesgo | Cómo lo evito |
 |---|---|
 | Se ve como plantilla de presentación | inflado real de la malla, masas distintas, reacción en cadena |
-| Mareo o distracción al leer | el texto no se mueve; máximo dos solistas; botón de pausa; «reducir movimiento» |
+| Mareo o distracción al leer | el texto no se mueve; un solista a la vez; botón de pausa; «reducir movimiento» |
 | Celular lento | calidad automática del kit, piezas juntadas por cuerpo, pausa fuera de pantalla |
 | La tela atraviesa el instrumento | choca con volúmenes simples más grandes que la pieza |
 | La introducción cansa a la segunda visita | el botón sirve desde el primer instante y nada bloquea la lectura |
@@ -135,4 +135,11 @@ Van en `plantilla/pagina/textos.js`. Empiezo con los de Gato. Propuestas, sin ap
 
 ## 8. Prueba del pop: vueltas de mejora
 
-Pendiente: se llena con lo que muestre cada tira de cuadros.
+Instrumento de prueba: el microscopio, con 13 piezas. Tiras de un cuadro cada 40 ms. Mientras el semáforo estuvo ocupado,
+las primeras vueltas se vieron con un dibujante por software en node que corre el mismo código de la escena.
+
+| Vuelta | Qué mostró la tira | Qué cambió |
+|---|---|---|
+| 1 | El «globo» parecía la misma pieza en chico: los modelos tienen pocos vértices y al volverlos bola se juntaban en los polos. El aro del estallido parecía mira de videojuego. Instrumentos chicos sobre columnas enormes: otra vez vacío | Un globo de hule de verdad, con nudo y brillo, del color de la pieza; al tronar nace la pieza, todavía redonda. Fuera el aro. Instrumentos 40 % más grandes, columnas más delgadas |
+| 2 | Las tiras de hule formaban una margarita. La pieza nacía muy chica y quedaba un hueco al tronar. Hasta tres globos a la vez. La base se hundía en la columna al pasarse de aire | Tiras acostadas sobre la piel del globo, desiguales. La pieza nace casi del tamaño del globo. Las piezas de apoyo (guía, piñón, luz) salen calladas, sin globo. Al engordar, la pieza sube |
+| 3 | Bajo la manta: la tela se resbalaba sola, parecía cartón y los oculares la atravesaban (un fantasma con ojos) | La tela se agarra de lo que toca, dobla más, tiene esquinas redondas y choca con bloques fieles a cada pieza. Lo de abajo no se dibuja hasta que la mano la levanta |
