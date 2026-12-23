@@ -311,7 +311,7 @@ if (va("niveles")) {
   await cel();
   for (const n of ["ligera", "alta", "deluxe"]) {
     anota(`niveles · ${n}: el selector lo pone`, (await elige(n)) && await evalua(`document.querySelector('#nivel-sel [data-nivel="${n}"]').getAttribute('aria-pressed') === 'true'`), await evalua("({ nivel: __mechero.tla().nivel, historia: (__mechero.tla().historia || []).slice(-3) })"));
-    anota(`niveles · ${n}: el aire tiembla ${n === "deluxe" ? "apagado (pendiente de A)" : "encendido"}`, (await M("temblorActivo()")) === (n !== "deluxe"));
+    anota(`niveles · ${n}: el aire tiembla ${n === "deluxe" ? "apagado (pendiente de A)" : n === "ligera" ? "apagado (24 dic, coordinador: en ligera no)" : "encendido"}`, (await M("temblorActivo()")) === (n === "alta"));
     await reinicia({ ...LISTO, manguera_revisada: false }); await vista("completa"); await foto(`cel-nivel-${n}-completa.png`);
     const puntos = {}; for (const q of ["caja", "palanca", "collarin", "manguera"]) { const p = await P(q); puntos[q] = await M(`bajo(${p.x}, ${p.y})`); }
     toca[n] = JSON.stringify(puntos);
@@ -1129,7 +1129,7 @@ if (va("fisica")) {
   const fotoF = async (n) => { const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 85, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.75 } }); writeFileSync(join(DOCS, n + ".webp"), Buffer.from(r.result.data, "base64")); };
   // en ligera: la mitad de partículas (lo demás igual)
   await abrir(412, 915, true, "?captura=1&calidad=ligera", 3); await reinicia({ ...PRACT }); await w(600);
-  { const f = await F(), mx = await M("humoMax()"); anota("física, calidad ligera: el aire tiembla (22 dic) y baja las partículas a la mitad", f.temblor && mx[0] === 25 && mx[1] === 30, { f, mx }); }
+  { const f = await F(), mx = await M("humoMax()"); anota("física, calidad ligera: el aire no tiembla (24 dic, coordinador) y baja las partículas a la mitad", !f.temblor && mx[0] === 25 && mx[1] === 30, { f, mx }); }
   await abrir(412, 915, true, "?captura=1&calidad=media", 3);
   // la flama: el aire tiembla encima (más en la azul que en la amarilla) y nada si está apagada
   await reinicia({ ...PRACT }); await w(600);

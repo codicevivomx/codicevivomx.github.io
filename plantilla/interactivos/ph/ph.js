@@ -980,6 +980,7 @@ const plano = new THREE.Plane(), pArr = new THREE.Vector3();
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
+    if (CAM?.pasando()) return;                           // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara (24 dic)
     if (E.modo !== "normal" || gesto) return;
     const h = E.conocer ? null : bajoElDedo(ev);
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, pid: ev.pointerId }; return; }
@@ -1032,7 +1033,7 @@ function conectarToques() {
     tocar(g);
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.pid) soltar(ev); });
+  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.pid) { gesto.movio = true; soltar(ev); } });   // un gesto cancelado (pellizco) no es un toque
 }
 function tocar(g) {                                   // un toque (sin arrastrar) sobre una pieza
   if (g.control === "frasco") { if (E.gotero_fuera === g.id) regresarGotero(g.id); else if (G.de && G.id && G.pose === "otro") return; else sacarGotero(g.id); }

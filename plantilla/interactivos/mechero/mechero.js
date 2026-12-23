@@ -93,7 +93,7 @@ const HUMO_OSCURO = crearHumo({ escena, renderer, n: 50, color: "#2b2824", opaci
 const VAPOR = crearHumo({ escena, renderer, n: 60, color: "#f4f7fa", opacidad: 0.55, crece: 5 });       // del agua que hierve
 function ajustarFisica() {
   const ligera = CAL.nivel === "ligera";
-  TEMBLOR.activo = TLA?.nivel !== "deluxe";
+  TEMBLOR.activo = !ligera && TLA?.nivel !== "deluxe" && TLA?.nivel !== "ligera";   // 24 dic (coordinador): en ligera no hay temblor del aire
   for (const h of [HUMO, HUMO_OSCURO, VAPOR]) h.max = ligera ? Math.floor(h.puntos.geometry.attributes.aEdad.count / 2) : h.puntos.geometry.attributes.aEdad.count;
 }
 ajustarFisica();
@@ -914,6 +914,7 @@ const PISTA_GIRO = { gas: "Gira la palanca con el dedo, dando la vuelta alrededo
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
+    if (CAM?.pasando()) return;                           // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara (24 dic)
     if (gesto) return;
     tocoAlgo(); MANO.cortarDemo(); MANO_IZQ.cortarDemo(); MANO.dedo(ev.clientX, ev.clientY);
     // con el cerillo afuera, el dedo sobre la caja o la lija (sin tomar el cerillo) no raspa: solo gira la vista

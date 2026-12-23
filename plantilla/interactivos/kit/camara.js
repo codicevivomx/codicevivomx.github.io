@@ -279,7 +279,8 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     if (abajoT.size > 1) {                              // segundo dedo: es de la cámara (dedos.js)
       // si el primero aún no arrastraba es un pellizco (bajan casi juntos): la pieza lo suelta y la cámara lo recibe donde está
       if (G && !G.espera && !G.movio) enviar("pointercancel", G.ev0, G.ev0.clientX + G.dx, G.ev0.clientY + G.dy);
-      if (G && (G.espera || !G.movio)) { const g = G; G = null; enviar("pointerdown", g.ev0, g.ev0.clientX, g.ev0.clientY); }
+      // 24 dic: este reenvío también va con «pasando», para que la página no vuelva a tomar la pieza con el primer dedo
+      if (G && (G.espera || !G.movio)) { const g = G; G = null; pasando = true; try { enviar("pointerdown", g.ev0, g.ev0.clientX, g.ev0.clientY); } finally { pasando = false; } }
       return;
     }
     const x = ev.clientX, y = ev.clientY;
