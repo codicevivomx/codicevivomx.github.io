@@ -2,10 +2,15 @@
 //   node suites-cambiadas.mjs --base <commit>      lista las suites de los archivos cambiados desde <commit>
 //   node suites-cambiadas.mjs --todas              todas (los PR a main)
 //   … --correr                                     además las corre una tras otra y falla si alguna falla
+//   … --matriz                                     escribe los trabajos para la matriz de GitHub (uno por suite o tanda)
+//   node suites-cambiadas.mjs --trabajo <nombre> --correr      corre un solo trabajo de la matriz
+// Al correr cuenta «ok» y «MAL/FALLA» de cada suite y deja resultado-<trabajo>.json (env RESULTADOS = carpeta) para el
+// resumen (resumen-github.mjs). Una falla que esté en fallas-conocidas.json y no haya vencido no pone en rojo; cualquier otra, sí.
 // Una pieza cambió (su página o su modelo) → su suite. Cambió el kit, three o el probador → las suites del kit.
 // En la PC de Gato se corre con turno.mjs (semáforo); en GitHub no hace falta: la máquina es solo para esto.
-import { execFileSync, spawnSync } from "node:child_process";
-import { dirname, join } from "node:path";
+import { execFileSync, spawn } from "node:child_process";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
@@ -23,13 +28,18 @@ const MODELO = { microscopio: "microscopio-demo", "tiras-ph": "ph" };       // c
 const OLLIN = K("probar-ollin.mjs"), OLLIN_PAGINA = K("probar-ollin-pagina.mjs"), CALOR = K("probar-referencias-calor.mjs");                                         // el motor: en node, sin Chrome
 const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs")];
 
+// 22 dic 2026 (carril D): suites que pasan de 30 min se corren en tandas, cada una con su Chrome nuevo (env TANDA=1..n)
+const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2 };
 const args = process.argv.slice(2), todas = args.includes("--todas"), correr = args.includes("--correr");
 const base = args[args.indexOf("--base") + 1];
 const OLLIN_D = [K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-paginas-d.mjs")];        // 21 dic, carril D: mecánica y óptica (node) y sus dos páginas de prueba (Chrome)
+const TODAS = () => [OLLIN, CALOR, OLLIN_PAGINA, ...OLLIN_D, ...KIT, ...Object.values(SUITES)];
+const NODE = [OLLIN, CALOR, K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs")];      // sin Chrome y de segundos: van juntas en un trabajo
 function suitesDe(archivos) {
   const s = new Set();
   for (const a of archivos) {
     let m;
+    if (/^\.github\/workflows\/revisar\.yml$|\/fuentes\/(suites-cambiadas|resumen-github|chrome-temporal)\.mjs$|\/fuentes\/fallas-conocidas\.json$|^package(-lock)?\.json$/.test(a)) return TODAS();   // cambió cómo se prueba: todo
     if (/^plantilla\/interactivos\/(kit|microscopio-demo\/vendor)\//.test(a) || /^plantilla\/modelos\/kit-instrumentos\/fuentes\/(probador|probar-)/.test(a)) KIT.forEach((x) => s.add(x));
     if (/^plantilla\/interactivos\/(kit\/)?ollin\//.test(a)) { s.add(OLLIN); s.add(CALOR); s.add(OLLIN_PAGINA); OLLIN_D.forEach((x) => s.add(x)); }
     if ((m = a.match(/^plantilla\/interactivos\/([^/]+)\//)) && SUITES[m[1]]) s.add(SUITES[m[1]]);
@@ -46,21 +56,75 @@ function suitesDe(archivos) {
 }
 
 let lista;
-if (todas) lista = [OLLIN, CALOR, OLLIN_PAGINA, ...OLLIN_D, ...KIT, ...Object.values(SUITES)];
+const uno = args.includes("--trabajo") ? args[args.indexOf("--trabajo") + 1] : "";
+if (todas || uno) lista = TODAS();
 else {
   if (!base) { console.error("falta --base <commit> o --todas"); process.exit(2); }
   const cambios = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`], { cwd: RAIZ, encoding: "utf8" }).split(/\r?\n/).filter(Boolean);
   lista = suitesDe(cambios);
   console.log(`${cambios.length} archivos cambiados desde ${base.slice(0, 8)}`);
 }
-console.log(lista.length ? `suites (${lista.length}):\n  ${lista.join("\n  ")}` : "ninguna suite que correr");
-if (correr) {
-  const mal = [];
-  for (const s of lista) {
-    console.log(`\n=== ${s}`);
-    const r = spawnSync(process.execPath, [join(RAIZ, s)], { cwd: join(RAIZ, dirname(s)), stdio: "inherit", timeout: 40 * 60000 });
-    if (r.status !== 0) mal.push(`${s} (${r.status ?? r.signal})`);
+// los trabajos de la matriz: las de node juntas, cada suite de Chrome sola y las largas por tanda
+const nombreDe = (x) => basename(x, ".mjs").replace(/^(captura|probar)-/, "");
+function trabajosDe(suites) {
+  const t = [], node = suites.filter((x) => NODE.includes(x));
+  if (node.length) t.push({ nombre: "ollin-node", pasos: node.map((suite) => ({ suite, tanda: 0 })) });
+  for (const suite of suites) if (!NODE.includes(suite)) {
+    if (TANDAS[suite]) for (let k = 1; k <= TANDAS[suite]; k++) t.push({ nombre: `${nombreDe(suite)}-${k}`, pasos: [{ suite, tanda: k }] });
+    else t.push({ nombre: nombreDe(suite), pasos: [{ suite, tanda: 0 }] });
   }
-  console.log(mal.length ? `\nFALLARON ${mal.length}:\n  ${mal.join("\n  ")}` : "\nTODAS BIEN");
-  process.exit(mal.length ? 1 : 0);
+  return t;
+}
+{ // autoprueba: nombres únicos, tandas, y un cambio al flujo corre todo
+  const tr = trabajosDe(TODAS()).map((x) => x.nombre);
+  if (!["ollin-node", "mechero-1", "mechero-2", "separacion-2", "navegacion"].every((n) => tr.includes(n)) || new Set(tr).size !== tr.length) throw new Error("trabajosDe: " + tr);
+  if (suitesDe([".github/workflows/revisar.yml"]).length !== TODAS().length) throw new Error("suitesDe: el flujo");
+}
+let trabajos = trabajosDe(lista);
+if (uno) { trabajos = trabajosDe(TODAS()).filter((t) => t.nombre === uno); if (!trabajos.length) { console.error("no hay trabajo «" + uno + "»"); process.exit(2); } }
+else console.log(lista.length ? `suites (${lista.length}):\n  ${lista.join("\n  ")}` : "ninguna suite que correr");
+if (args.includes("--matriz")) {
+  const m = JSON.stringify({ trabajo: trabajos.map((t) => t.nombre) });
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `matriz=${m}\nhay=${trabajos.length ? "si" : "no"}\n`);
+  console.log("matriz: " + m);
+}
+
+// una falla conocida: misma suite, el texto aparece en el nombre de la falla y la fecha límite no ha pasado
+const CONOCIDAS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "fallas-conocidas.json"), "utf8")).fallas;
+const HOY = new Date().toISOString().slice(0, 10);
+const conocida = (suite, falla, hoy = HOY) => CONOCIDAS.find((c) => basename(suite) === c.suite && falla.includes(c.falla) && hoy <= c.limite) || null;
+// corre una suite y cuenta: «ok …» y «MAL …» (probar-*) o «FALLA …» (captura-*), al principio del renglón
+function correrSuite(suite, tanda) {
+  return new Promise((listo) => {
+    const t0 = Date.now(), fallas = []; let bien = 0, resto = "";
+    const h = spawn(process.execPath, [join(RAIZ, suite)], { cwd: join(RAIZ, dirname(suite)), env: tanda ? { ...process.env, TANDA: String(tanda) } : process.env });
+    const tope = setTimeout(() => { fallas.push("pasó de 40 minutos y se detuvo"); h.kill(); }, 40 * 60000);
+    const lee = (trozo) => {
+      process.stdout.write(trozo); resto += trozo; const r = resto.split(/\r?\n/); resto = r.pop() || "";
+      for (const l of r) { const m = l.match(/^\s*(ok|MAL|FALLA)\s(.*)$/); if (!m) continue; if (m[1] === "ok") bien++; else fallas.push(m[2].trim().slice(0, 300)); }
+    };
+    h.stdout.setEncoding("utf8").on("data", lee); h.stderr.setEncoding("utf8").on("data", (x) => process.stderr.write(x));
+    h.on("close", (sale, senal) => {
+      clearTimeout(tope);
+      if (sale !== 0 && !fallas.length) fallas.push(`la suite terminó con ${sale ?? senal} sin decir qué falló`);
+      listo({ suite, tanda, bien, min: +((Date.now() - t0) / 60000).toFixed(1), sale: sale ?? String(senal),
+        fallas: fallas.map((nombre) => { const c = conocida(suite, nombre); return c ? { nombre, conocida: `${c.dueno}, límite ${c.limite}` } : { nombre }; }) });
+    });
+  });
+}
+if (correr) {
+  let rojo = 0;
+  for (const t of trabajos) {
+    const res = [];
+    for (const p of t.pasos) {
+      console.log(`\n=== ${p.suite}${p.tanda ? ` · tanda ${p.tanda} de ${TANDAS[p.suite]}` : ""}`);
+      const r = await correrSuite(p.suite, p.tanda); res.push(r);
+      const nuevas = r.fallas.filter((f) => !f.conocida);
+      console.log(`--- ${basename(p.suite)}: ${r.bien} bien, ${r.fallas.length} mal (${r.fallas.length - nuevas.length} conocidas), ${r.min} min`);
+      rojo += nuevas.length;
+    }
+    if (process.env.RESULTADOS) { mkdirSync(process.env.RESULTADOS, { recursive: true }); writeFileSync(join(process.env.RESULTADOS, `resultado-${t.nombre}.json`), JSON.stringify({ trabajo: t.nombre, res }, null, 1)); }
+  }
+  console.log(rojo ? `\nFALLAS NUEVAS: ${rojo}` : "\nTODAS BIEN (o solo fallas conocidas)");
+  process.exit(rojo ? 1 : 0);
 }

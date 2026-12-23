@@ -1,0 +1,4 @@
+{
+  "_": "Fallas conocidas de las suites (docs/lecciones.md, «Pruebas en GitHub»). Una falla que NO esté aquí, o cuya fecha límite ya pasó, pone la revisión en rojo. «falla» es un trozo del nombre de la falla tal como lo imprime la suite; «suite» es el nombre del archivo. Cada una lleva dueño (carril) y fecha límite; al arreglarla se borra de aquí.",
+  "fallas": []
+}
