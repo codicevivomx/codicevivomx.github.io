@@ -3,7 +3,9 @@
 //   marca: expresión regular que distingue MIS procesos de node (p. ej. "medir-arranque|captura-estereo").
 //
 // Qué pide turno: lo que abre Chrome o Blender. Las pruebas de node sin Chrome ni Blender NO piden turno ni bloquean a nadie.
-// Turno normal (pruebas funcionales y capturas): hasta DOS a la vez, si alcanzan memoria y procesador (TURNO_MEM_GB libres,
+// HOY CORRE UN SOLO TURNO NORMAL (TURNO_MAX=1 por defecto): con dos a la vez, probar-agarre falló 3 de 16 en la prueba de carga del
+//   24 dic (sola pasa 16 de 16). El segundo turno está hecho y probado: se enciende con TURNO_MAX=2 cuando la carga lo permita.
+// Turno normal (pruebas funcionales y capturas): hasta TURNO_MAX a la vez, si alcanzan memoria y procesador (TURNO_MEM_GB libres,
 //   4 por defecto; procesador por debajo de TURNO_CPU %, 65 por defecto; medido en esta PC de 32 GB y 16 hilos). Tope: 15 min.
 // Turno exclusivo (--medida, --exclusivo, o un comando con blender / medir- / cuadros por segundo): corre solo. Tope: 30 min.
 //   Al formarse ya no entran pruebas nuevas: espera a que acaben las que corren y pasa.
@@ -19,7 +21,7 @@
 //   entra; mientras corre un turno nuevo, «semaforo-pruebas.txt» dice «v2 · …» y la versión vieja espera.
 // Al terminar anota un renglón en «semaforo-pruebas-registro.txt»: carril, marca, duración y cómo salió.
 import { spawn, execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, statSync, statfsSync, unlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, statSync, statfsSync, unlinkSync, writeFileSync } from "node:fs";
 import { cpus, freemem, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 const args = process.argv.slice(2), tiene = (f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
@@ -30,7 +32,7 @@ const SUITE = "captura|medir-arranque|probar-|auditar|foto\\.mjs";   // los guio
 const SEMAFORO = process.env.SEMAFORO || "C:/Users/Gato/Documents/semaforo-pruebas.txt", CARRIL = process.env.CARRIL || "A";
 const BASE = SEMAFORO.replace(/\.txt$/i, ""), COLA = process.env.COLA || BASE + "-cola", TURNOS = BASE + "-turnos", REGISTRO = BASE + "-registro.txt";
 const PC_OCUPADA = process.env.PC_OCUPADA || join(dirname(SEMAFORO), "pc-ocupada.txt");
-const PAUSA = +(process.env.TURNO_PAUSA_MS || 5000), MAX = +(process.env.TURNO_MAX || 2);
+const PAUSA = +(process.env.TURNO_PAUSA_MS || 5000), MAX = +(process.env.TURNO_MAX || 1);
 const MEM_GB = +(process.env.TURNO_MEM_GB ?? 4), CPU_MAX = +(process.env.TURNO_CPU ?? 65), DISCO_GB = +(process.env.TURNO_DISCO_GB ?? 20);
 const w = (ms) => new Promise((r) => setTimeout(r, ms)), hora = (t = Date.now()) => new Date(t).toLocaleTimeString("es-MX", { hour12: false });
 const hace = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 90 ? s + " s" : Math.round(s / 60) + " min"; };
@@ -45,7 +47,7 @@ async function cpuPct() { const m = () => cpus().reduce((a, c) => { const t = Ob
 function leerTurnos() {
   const r = [];
   try { for (const n of readdirSync(TURNOS)) { if (!n.endsWith(".json")) continue;
-    let t = null; try { t = JSON.parse(lee(join(TURNOS, n))); } catch { /* a medio escribir */ }
+    let t = null; for (let i = 0; i < 5 && !t; i++) { try { t = JSON.parse(lee(join(TURNOS, n))); } catch { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40); } }   // a medio escribir: se vuelve a leer
     if (!t) { try { if (Date.now() - statSync(join(TURNOS, n)).mtimeMs > 10000) unlinkSync(join(TURNOS, n)); } catch {} continue; }
     if (!vivo(t.pid)) { try { unlinkSync(join(TURNOS, n)); } catch {} anotar(`${t.carril} · ${t.marca} · su proceso (${t.pid}) ya no existe: turno liberado`); continue; }
     r.push(t); } } catch { /* sin carpeta: nadie corre */ }
@@ -128,6 +130,8 @@ const TOPE_MIN = +(process.env.TURNO_TOPE_MIN || (exclusivo ? 30 : 15));
 const llegada = Date.now(), mio = join(TURNOS, `${CARRIL}-${process.pid}.json`);
 let ficha = null, saltos = 0, hijo = null, registro = null; const vistos = new Set(), prole = new Set();
 const escribirFicha = () => { if (ficha) try { writeFileSync(ficha, `${CARRIL} · llegó ${hora(llegada)} · ${marca}\n${JSON.stringify({ exclusivo, integracion, saltos, marca })}\n`); } catch {} };
+// el registro se cambia de un golpe (archivo aparte y renombrar): quien lo lea nunca lo ve a medias
+const guardar = () => { writeFileSync(mio + ".tmp", JSON.stringify(registro)); renameSync(mio + ".tmp", mio); };
 const dejarCola = () => { if (ficha) { try { unlinkSync(ficha); } catch {} ficha = null; } };
 const dejarTurno = () => { if (registro) { registro = null; try { unlinkSync(mio); } catch {} pintarSemaforo(); } };
 // los procesos que cuelgan de mi comando (se van juntando: el sh de MSYS no siempre cae con el árbol)
@@ -178,7 +182,7 @@ for (;;) {
     const r = await motivo(turnos, cola); if (r) return r;
     ranura = turnos.some((t) => t.ranura === 0) ? 1 : 0;
     registro = { carril: CARRIL, pid: process.pid, hora: Date.now(), latido: Date.now(), llegada, exclusivo, prio: exclusivo || integracion, marca, ranura, tope_min: TOPE_MIN };
-    writeFileSync(mio, JSON.stringify(registro)); dejarCola(); pintarSemaforo(); return "";
+    guardar(); dejarCola(); pintarSemaforo(); return "";
   });
   if (!m) break;
   if (m !== dicho) { dicho = m; console.log(`[${hora()}] ${m}`); }
@@ -192,7 +196,7 @@ hijo = spawn("sh", ["-c", comando], { stdio: "inherit", env }); hijo.on("exit", 
 for (let n = 0; fin === null; n++) {
   await w(Math.min(2000, PAUSA));
   if (fin !== null) break;
-  try { registro.latido = Date.now(); writeFileSync(mio, JSON.stringify(registro)); } catch {}
+  try { registro.latido = Date.now(); guardar(); } catch {}
   if (n % 10 === 5) juntarProle();
   if (Date.now() - t0 > TOPE_MIN * 60000) {
     cortado = true; console.log(`[${hora()}] TOPE: pasó de ${TOPE_MIN} min. Termino mis procesos y suelto el turno. Parte la corrida en tandas más cortas.`);

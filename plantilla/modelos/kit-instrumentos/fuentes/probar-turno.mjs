@@ -17,7 +17,7 @@ const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch { retur
 /** un semáforo nuevo para cada caso */
 function mesa() {
   const DIR = mkdtempSync(join(tmpdir(), "probar-turno-")), SEM = join(DIR, "semaforo.txt"), B = join(DIR, "orden.txt").replace(/\\/g, "/");
-  const env = (carril, mas = {}) => ({ ...process.env, SEMAFORO: SEM, CARRIL: carril, TURNO_PAUSA_MS: "400", TURNO_MEM_GB: "0", TURNO_CPU: "101", TURNO_DISCO_GB: "0", PRIORIDAD: "", ...mas });
+  const env = (carril, mas = {}) => ({ ...process.env, SEMAFORO: SEM, CARRIL: carril, TURNO_PAUSA_MS: "400", TURNO_MEM_GB: "0", TURNO_CPU: "101", TURNO_DISCO_GB: "0", TURNO_MAX: "2", PRIORIDAD: "", ...mas });
   // el comando anota «X+» al empezar y «X-» al acabar
   const dura = (letra, ms) => `node -e "const f=require('fs'),p=process.argv[1];f.appendFileSync(p,'${letra}+');setTimeout(()=>f.appendFileSync(p,'${letra}-'),${ms})" "${B}"`;
   /** @type {Record<string, string>} */ const sal = {};
