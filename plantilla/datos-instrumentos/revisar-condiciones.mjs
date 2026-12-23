@@ -24,6 +24,7 @@ const ids = args.length ? args : fs.readdirSync(aqui).filter((f) => f.endsWith("
 let fallas = 0, tPasos = 0, tErr = 0, tErrLibres = 0, tRet = 0, tRetLibres = 0, tDer = 0, tDerLibres = 0;
 for (const id of ids) {
   const d = JSON.parse(fs.readFileSync(path.join(aqui, `${id}.json`), "utf8"));
+  if (!d.guia) { console.log(`ok    ${id}: solo datos, sin pasos`); continue; }
   const L = leerDatos(d);
   const conocidas = new Set(["respuesta", ...GRAMATICA]);
   for (const v of d.variables || []) {

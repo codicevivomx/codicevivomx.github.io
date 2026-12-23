@@ -1,4 +1,7 @@
-"""Modelos compartidos del sub-simulador «Célula vegetal» (look-dev C contra B, carril B, 20-22 dic 2026).
+"""Modelos de la mesa de los sub-simuladores de microscopio (carril B): «celula» (cebolla) y «paramecio» (agua de charco).
+
+Nació como la escena compartida del look-dev C contra B de la célula (20-22 dic 2026); desde el 21 dic solo se usa para
+los renders (técnica C) y arma la mesa de la pieza que se le pida.
 
 Una sola escena de Blender para las dos versiones (docs/look-dev-sub.md): la versión C la usa como renders isométricos
 (fuentes/render.py) y la versión B como GLB en la página (kit/npr.js). Mismos nodos «sub_*» y mismos nombres.
@@ -12,7 +15,7 @@ de armar-deluxe.py), frasco gotero cuadrado de 30 mL (34 × 34 × 62: verificar)
 papel filtro de 40 × 8 (verificar). Origen: centro del cubreobjetos, sobre la platina (z = 0); +x a la derecha, −y al
 frente (hacia la cámara).
 
-    blender -b -P modelos.py -- <salida.glb o «-»> [<salida.blend>] [<microscopio-deluxe.blend de C>]
+    blender -b -P modelos.py -- <salida.glb o «-»> [<salida.blend>] [<microscopio-deluxe.blend de C> o «-»] [celula | paramecio]
 """
 import math
 import os
@@ -29,7 +32,8 @@ import formas  # noqa: E402
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 SALIDA = ARGS[0]
 BLEND = ARGS[1] if len(ARGS) > 1 else None
-DELUXE = ARGS[2] if len(ARGS) > 2 else os.path.expanduser("~/Documents/codice-blender/laboratorio/pruebas/microscopio/microscopio-deluxe.blend")
+PIEZA = ARGS[3] if len(ARGS) > 3 else "celula"
+DELUXE = ARGS[2] if len(ARGS) > 2 and ARGS[2] != "-" else os.path.expanduser("~/Documents/codice-blender/laboratorio/pruebas/microscopio/microscopio-deluxe.blend")
 MM = 0.001
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -67,12 +71,23 @@ material("metal_carro", "metal", "C9CDD3", cv_gris=0.5, cv_bandas_pos=BANDAS_CAR
 material("vidrio_laminilla", "vidrio", "F3F7F5", cv_opacidad=0.12)
 material("vidrio_canto", "vidrio", "4E9C74", cv_opacidad=0.75)
 material("brillo_vidrio", "vidrio", "FFFFFF", cv_opacidad=0.5)
+material("brillo_pipeta", "plano", "FFFFFF")
 material("esmerilado", "toon", "F3F1EA", cv_grano=0.25, cv_temblor=0.015)
 material("muestra_cebolla_morada", "vidrio", "A6418F", cv_opacidad=0.7)   # epidermis de cebolla morada, sin teñir
 material("led", "plano", "EEF4FF")                                       # la luz que sube por la platina
 material("vidrio_frasco", "vidrio", "EAF4F1", cv_opacidad=0.16)
-material("liquido_sal", "liquido", "C4DCE6", cv_opacidad=0.5)
-material("liquido_llave", "liquido", "9FD2EC", cv_opacidad=0.5)
+material("vidrio_gotero", "vidrio", "DDF1F6", cv_opacidad=0.24)                 # el tubo de la pipeta: se ve, casi transparente
+# El agua con sal, la de la llave y la destilada son casi incoloras y se ven iguales: se distinguen por la etiqueta del
+# frasco, no por el color (revisión del coordinador, 21 dic). Un material por frasco, con los mismos valores.
+AGUA = ("E4EEF1", 0.3)
+material("liquido_sal", "liquido", AGUA[0], cv_opacidad=AGUA[1])
+material("liquido_llave", "liquido", AGUA[0], cv_opacidad=AGUA[1])
+material("liquido_destilada", "liquido", AGUA[0], cv_opacidad=AGUA[1])
+material("liquido_levadura", "liquido", "E58A9E", cv_opacidad=0.6)      # levadura teñida de rojo, en agua
+material("liquido_metil", "liquido", "EEF0E6", cv_opacidad=0.62)        # metilcelulosa: espesa, blancuzca, casi sin color
+material("liquido_charco", "liquido", "B5BD7C", cv_opacidad=0.55)       # agua de charco: verdosa
+material("muestra_charco", "vidrio", "A9BC6E", cv_opacidad=0.3)
+material("hoja_charco", "toon", "5E7F3A", cv_parejo=1, cv_grano=0.0, cv_temblor=0.015)
 material("hule_coral", "coral", "E8604C", cv_grano=0.0, cv_temblor=0.015, cv_parejo=1)   # el coral del kit (bulbo del gotero)
 material("tapa_negra", "toon", "2B2D33", cv_grano=0.25, cv_temblor=0.015)
 material("papel_filtro", "toon", "FBF8F0", cv_grano=0.25, cv_temblor=0.015)
@@ -226,6 +241,8 @@ platina = nodo("sub_platina", RAIZ)                      # el centro del cubreob
 
 # ---------------------------------------------------------------- laminilla, cubreobjetos y piel de cebolla morada
 lam = nodo("sub_laminilla", RAIZ)
+if PIEZA == "paramecio":
+    lam["cv_movil"] = 1                                  # las perillas del carro la mueven: render.py la rinde en su propia capa
 
 
 def _laminilla(bm):
@@ -246,7 +263,7 @@ def _brillos(bm):                                                            # b
 
 
 malla("laminilla_brillo", lam, _brillos, ["brillo_vidrio"])
-texto("laminilla_rotulo", lam, "cebolla", 3.4, (27.7, 0, 1.02), (0, 0, math.radians(8)))   # escrito a lápiz en el esmerilado
+texto("laminilla_rotulo", lam, "cebolla" if PIEZA == "celula" else "charco", 3.4, (27.7, 0, 1.02), (0, 0, math.radians(8)))   # escrito a lápiz en el esmerilado
 
 ceb = nodo("sub_cebolla", lam, (0, 0, 1.01))
 
@@ -268,10 +285,17 @@ def _cebolla(bm):
         bm.faces.new((c0, p, q))
 
 
-malla("cebolla", ceb, _cebolla, ["muestra_cebolla_morada"])
+malla("cebolla", ceb, _cebolla, ["muestra_cebolla_morada" if PIEZA == "celula" else "muestra_charco"])   # en «paramecio» es la gota de agua de charco
 
 cub = nodo("sub_cubre", lam, (0, 0, 1.03))
-malla("cubre", cub, lambda bm: caja(bm, -11, 11, -11, 11, 0, 0.17, 0, 1), ["vidrio_laminilla", "vidrio_canto"])
+def _cubre(bm):
+    caja(bm, -11, 11, -11, 11, 0, 0.17, 0, 1)
+    c = 0.55                                                                 # su orilla, vista desde arriba: la práctica pide llevar ahí el gotero y el papel
+    for x0, x1, y0, y1 in ((-11, 11, -11, -11 + c), (-11, 11, 11 - c, 11), (-11, -11 + c, -11 + c, 11 - c), (11 - c, 11, -11 + c, 11 - c)):
+        bm.faces.new([bm.verts.new((x, y, 0.174)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]).material_index = 1
+
+
+malla("cubre", cub, _cubre, ["vidrio_laminilla", "vidrio_canto"])
 
 # el charquito de la orilla izquierda y la gota que cae: la página los escala y los mueve
 charco = nodo("sub_charco", lam, (-11.6, 0, 1.0))
@@ -296,16 +320,60 @@ def frasco(nombre, x, y, liquido, rotulo):
     return n
 
 
-FR_SAL, FR_LLAVE = (-108, -98), (-64, -116)
-frasco("sub_frasco_sal", *FR_SAL, "liquido_sal", "AGUA\nCON SAL")
-frasco("sub_frasco_llave", *FR_LLAVE, "liquido_llave", "AGUA DE\nLA LLAVE")
+# el primero es donde descansa el gotero al empezar
+FRASCOS = {
+    "celula": [("sal", (-108, -98), "liquido_sal", "AGUA\nCON SAL"), ("llave", (-64, -116), "liquido_llave", "AGUA DE\nLA LLAVE")],
+    "paramecio": [("metil", (-20, -134), "liquido_metil", "METIL-\nCELULOSA"), ("levadura", (-64, -116), "liquido_levadura", "LEVADURA\nTEÑIDA"), ("sal", (-108, -98), "liquido_sal", "AGUA\nCON SAL"),
+                  ("destilada", (-152, -80), "liquido_destilada", "AGUA\nDESTILADA")],
+}[PIEZA]
+for tipo, xy, liq, rot in FRASCOS:
+    frasco("sub_frasco_" + tipo, *xy, liq, rot)
+FR_SAL = FRASCOS[0][1]
+
+if PIEZA == "paramecio":
+    # El tarro con el agua del charco, de donde salió la gota de la laminilla («nada aparece de la nada»): tarro de
+    # vidrio de boca ancha de 64 × 78 mm (verificar), con agua verdosa, hojas en el fondo y su etiqueta.
+    tarro = nodo("sub_tarro_charco", RAIZ, (-150, 6, MESA_Z))
+    biselar(malla("tarro_vidrio", tarro, lambda bm: torno(bm, [(30, 0), (32, 3), (32, 60), (27, 68), (27, 75), (29, 76), (29, 78), (27, 78.5)], 40, 0, tapas=(True, False)),
+                  ["vidrio_frasco"], suave=True), 0.8)
+    malla("tarro_agua", tarro, lambda bm: torno(bm, [(29.5, 2.5), (30.5, 5), (30.5, 52)], 40, 0), ["liquido_charco"], suave=True)
+
+    def _hojas(bm):
+        for k, (x, y, g, l) in enumerate(((-9, 4, 0.4, 17), (8, -3, 2.1, 14), (2, 10, 3.6, 12), (-3, -11, 5.2, 15), (12, 9, 1.2, 10))):
+            pts = [(l * 0.5 * math.cos(a) * (1 - 0.35 * math.cos(a)), l * 0.2 * math.sin(a)) for a in [2 * math.pi * i / 10 for i in range(10)]]
+            bm.faces.new([bm.verts.new((x + px * math.cos(g) - py * math.sin(g), y + px * math.sin(g) + py * math.cos(g), 3.2 + 0.5 * k)) for px, py in pts])
+    malla("tarro_hojas", tarro, _hojas, ["hoja_charco"])
+
+    def _etiqueta_tarro(bm):                               # etiqueta curva, del lado de la cámara
+        a0 = math.atan2(-1, 0.55)
+        fil = [[bm.verts.new((32.25 * math.cos(a0 + da), 32.25 * math.sin(a0 + da), z)) for z in (22, 42)] for da in [math.radians(d) for d in range(-26, 27, 4)]]
+        for p, q in zip(fil, fil[1:]):
+            bm.faces.new((p[0], q[0], q[1], p[1]))
+    malla("tarro_etiqueta", tarro, _etiqueta_tarro, ["etiqueta"])
+    _a = math.atan2(-1, 0.55)
+    texto("tarro_rotulo", tarro, "AGUA DE\nCHARCO", 5.2, (32.9 * math.cos(_a), 32.9 * math.sin(_a), 32), (math.radians(90), 0, _a + math.pi / 2))
 
 # ---------------------------------------------------------------- gotero (origen en la punta), bulbo suelto y apretado
+# Pipeta de vidrio de 7 mm (verificar): tubo casi transparente con un tinte frío, punta estirada con la boca pulida al
+# fuego, canto engrosado donde entra el hule y un brillo largo. Su tinta va fina y gris (render.py, «tinta_vidrio»): con
+# la tinta sepia gruesa el tubo se veía como dos hilos negros. Bulbo de hule redondo; apretado, se aplasta entre los dedos.
 got = nodo("sub_gotero", RAIZ, (FR_SAL[0], FR_SAL[1], MESA_Z + 6))
-VIDRIO_GOT = [(1.0, 0), (1.25, 6), (3.0, 16), (3.2, 52), (3.9, 53), (3.9, 55)]
-malla("gotero_vidrio", got, lambda bm: torno(bm, VIDRIO_GOT, 24, 0, tapas=(False, False)), ["vidrio_frasco"], suave=True)
+VIDRIO_GOT = [(0.95, 0), (1.2, 0.5), (1.05, 1.3), (1.3, 7), (3.3, 17), (3.5, 50.2), (4.5, 51.2), (4.8, 52.4), (4.5, 53.6), (3.6, 54), (3.6, 56)]
+malla("gotero_vidrio", got, lambda bm: torno(bm, VIDRIO_GOT, 24, 0, tapas=(False, False)), ["vidrio_gotero"], suave=True)
+
+
+def _brillo_gotero(bm):                                                      # brillo largo del lado de la luz, pegado al tubo
+    a0, a1 = math.radians(212), math.radians(238)
+    fil = []
+    for r, z in ((3.32, 19), (3.52, 26), (3.52, 47)):
+        fil.append([bm.verts.new(((r + 0.04) * math.cos(a), (r + 0.04) * math.sin(a), z)) for a in (a0, a1)])
+    for p, q in zip(fil, fil[1:]):
+        bm.faces.new((p[0], p[1], q[1], q[0]))
+
+
+malla("gotero_brillo", got, _brillo_gotero, ["brillo_pipeta"])
 gl = nodo("sub_gotero_liquido", got, (0, 0, 1.0))                             # la página escala z: 1 = 10 gotas (36 mm)
-malla("gotero_liquido_malla", gl, lambda bm: torno(bm, [(0.6, 0), (0.9, 5), (2.5, 15), (2.5, 36)], 16, 0), ["liquido_llave"], suave=True)
+malla("gotero_liquido_malla", gl, lambda bm: torno(bm, [(0.6, 0), (0.9, 5), (2.7, 15), (2.7, 36)], 16, 0), ["liquido_llave"], suave=True)
 def curva(perfil, n=2):
     """Perfil más fino: Catmull-Rom entre los puntos (para que el hule no salga de aristas)."""
     out = []
@@ -319,12 +387,20 @@ def curva(perfil, n=2):
     return [(max(0.05, r), z) for r, z in out] + [perfil[-1]]
 
 
-BULBO = [(4.6, 53), (4.9, 54.5), (4.6, 58), (5.6, 61), (7.4, 66), (7.9, 71), (7.2, 77), (5.2, 82), (2.4, 84.6), (0.05, 85)]
+# cuello corto arriba del canto del vidrio (que se queda a la vista) y una bola de 17 mm (verificar): redondo, no de cacahuate
+BULBO = [(4.4, 54), (4.7, 55), (4.7, 58), (5.0, 60), (6.8, 62.4), (8.1, 66), (8.5, 70), (8.2, 74), (7.0, 77.6), (5.0, 80), (2.5, 81.3), (0.05, 81.7)]
 bs = nodo("sub_gotero_bulbo", got)
-malla("gotero_bulbo", bs, lambda bm: torno(bm, curva(BULBO), 32, 0, tapas=(True, False)), ["hule_coral"], suave=True)
+malla("gotero_bulbo", bs, lambda bm: torno(bm, curva(BULBO), 32, 0, tapas=(True, True)), ["hule_coral"], suave=True)
 ba = nodo("sub_gotero_bulbo_apretado", got)
-APRETADO = [(r * (1.0 if z < 60 else 0.52 + 0.48 * abs(z - 72) / 13), z) for r, z in BULBO]
-malla("gotero_bulbo_apretado", ba, lambda bm: torno(bm, curva(APRETADO), 32, 0, tapas=(True, False), sy=1.25), ["hule_coral"], suave=True)
+# apretado entre el pulgar y el índice: la bola se aplasta (más angosta de frente, más ancha de canto) y baja un poco
+APRETADO = [(r, z if z < 60 else 60 + (z - 60) * 0.93) for r, z in BULBO]
+_aplasta = lambda z: 1.0 if z < 60 else 1.0 - 0.42 * math.sin(math.pi * min(1.0, (z - 60) / 20.2)) ** 0.8
+malla("gotero_bulbo_apretado", ba, lambda bm: torno(bm, [(r * _aplasta(z), z) for r, z in curva(APRETADO)], 32, 0, tapas=(True, True), sy=1.0), ["hule_coral"], suave=True)
+bm_ap = bpy.data.objects["gotero_bulbo_apretado"].data
+for v in bm_ap.vertices:                                                      # de canto se ensancha lo que de frente se angosta
+    z = v.co.z / MM
+    if z > 60:
+        v.co.y *= 1.0 + 0.28 * math.sin(math.pi * min(1.0, (z - 60) / 20.2))
 
 # ---------------------------------------------------------------- papel filtro: la tira que se usa (origen en la punta) y la pila
 # la tira llega en diagonal desde el frente: a la derecha del cubreobjetos está la pinza de la laminilla

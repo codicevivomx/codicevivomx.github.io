@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Paramecio del charco · sub-simulador</title>
+<link rel="stylesheet" href="../sub-celula-vegetal/comun/interfaz.css">
+<!-- red lenta: el navegador pide de una vez los módulos y los datos de la escena, sin esperar a leer cada import -->
+<link rel="modulepreload" href="./practica.js">
+<link rel="modulepreload" href="./paramecio.js">
+<link rel="modulepreload" href="./ocular.js">
+<link rel="modulepreload" href="../sub-celula-vegetal/c/piel.js">
+<link rel="modulepreload" href="../sub-celula-vegetal/comun/osmosis.js">
+<link rel="modulepreload" href="../sub-celula-vegetal/comun/etiqueta.js">
+<link rel="modulepreload" href="../kit/aviso-error.js">
+<link rel="modulepreload" href="../kit/lienzo-seguro.js">
+<link rel="preload" href="./escena.json" as="fetch" crossorigin>
+<script src="../kit/arranque.js"></script>
+<script type="module">
+import { iniciar } from "./practica.js";
+import { crearPiel } from "../sub-celula-vegetal/c/piel.js";
+// lo que dice cada frasco, con letra de la página (la del render no se lee en un cel)
+const rotulos = { metil: "Metilcelulosa", levadura: "Levadura teñida", sal: "Agua con sal", destilada: "Agua destilada", tarro_charco: "Agua de charco" };
+iniciar(crearPiel({ base: new URL(".", import.meta.url), rotulos }));
+</script>
+</head>
+<body>
+</body>
+</html>

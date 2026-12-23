@@ -41,7 +41,7 @@ await ev("__estereo.abrirOcular()"); await w(1000);
 const c = await ev(`(() => { const r = document.getElementById("campo").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
 for (const [m, a, luz] of casos) {
   await cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
-  await ev(`(() => { __estereo.ponerMuestra("${m}"); Object.assign(__estereo.E, { luz_arriba: false, luz_abajo: false }, ${JSON.stringify(luz)}, { aumento: ${a}, selVis: ${a === 4 ? Math.PI : 0}, ipd: 60, dioptria: 0, altura: 55.4 + ${Z[m]}, sx: 0, sy: 0 }); __estereo.cambio(); })()`);
+  await ev(`(() => { __estereo.ponerMuestra("${m}"); Object.assign(__estereo.E, { luz_arriba: false, luz_abajo: false }, ${JSON.stringify(luz)}, { aumento: ${a}, selVis: ${a === 4 ? Math.PI / 2 : 0}, ipd: 60, dioptria: 0, altura: 55.4 + ${Z[m]}, sx: 0, sy: 0 }); __estereo.cambio(); })()`);
   await w(800);
   await cdp("Emulation.setCPUThrottlingRate", { rate: CPU }); await w(400);
   await empezarConteo(); await gesto(c.x, c.y, 50, 30); const arrastre = await leerConteo();

@@ -1,6 +1,49 @@
 # PR de B · sub-simuladores · `unidades/sub-simuladores` → `main`
 
-- **Un solo PR, «B · célula final · 22 dic 2026»** (lo abre Gato después de revisar; decisión del coordinador del
+- **PR «B · paramecio · 31 dic 2026»** (lo abre Gato después de revisar; el anterior, #90, ya está fusionado).
+
+  | Parte | Qué |
+  |---|---|
+  | 1 | Célula, revisión del coordinador: pipeta de vidrio con canto y punta, bulbo redondo que se aplasta, ninguna célula sin color pegada a la del centro; alta, ligera y deluxe a tamaño completo |
+  | 2 | Tubería compartida: `modelos.py` por pieza, una capa de líquido por frasco, `piel.js` lee las capas de `escena.json` |
+  | 3 | Paramecio (`plantilla/interactivos/sub-paramecio/`): mesa con el deluxe de C, tres frascos y el frasco del charco; ocular pintado; perillas del carro para seguirlo; latidos por minuto de la vacuola contráctil |
+  | 4 | Lista de partes con fuentes abiertas y «verificar»; fotos de referencia con créditos |
+  | 5 | Prueba con toques reales, capturas y hoja de cuadros clave |
+  | 6 | Documentos |
+
+  - **Medidas (22 dic, segunda vuelta, PC quieta y sin otro carril corriendo):** toques reales a 360 / 390 / 412
+    (DPR 3). Paramecio: 133 comprobaciones, todas pasan. Célula: 105, todas pasan. Peor caso en ligera con CPU ×6,
+    3 corridas por ancho (mediana; la peor entre paréntesis): célula 120 (119) / 85 (83) / 75 (73) cuadros por
+    segundo; paramecio 177 (172) / 168 (168) / 160 (138). Carga con 4G lenta (ligera / alta / deluxe): célula
+    3.5 / 3.6 / 3.7 s con 230 / 273 / 327 KB; paramecio 3.8 / 4.0 / 4.1 s con 275 / 329 / 378 KB (tope 5 s).
+    Las medidas de la primera vuelta se tomaron con la PC en uso y ya no valen.
+  - **Peso que agrega al repo:** capas del paramecio 0.7 MB (20 capas) y de la célula 0.6 MB (15);
+    `docs/fidelidad/paramecio/` 4.3 MB (las 39 capturas de la primera vuelta con nombre viejo se borraron el
+    22 dic, autorizado por Gato);
+    `docs/fidelidad/celula-final/` 4.3 MB; fotos de referencia 4 WebP.
+  - **Qué probar en el cel:** `plantilla/interactivos/sub-paramecio/`. Seguir al paramecio con las dos perillas
+    «Carro» (la imagen va al revés) hasta que cuente los latidos; echar levadura con el gotero y jalar con el papel;
+    repetir con agua destilada y con agua con sal y comparar los latidos; guardar en el cuaderno.
+  - **Riesgos:** no se probó en un celular de verdad. Todos los tiempos del paramecio (latidos, comida, frenado)
+    son escala de prueba, **verificar**; la rapidez libre sí tiene fuente. La licencia de OpenStax *Biology 2e*
+    (CC BY-NC-SA 4.0) solo permite usarla como fuente de datos: así quedó. En la mesa la laminilla se mueve con el
+    carro, pero la pinza y la barra del carro no. A 360 × 640 la perilla de enfoque no lleva su letrero
+    «Micrométrico» y una etiqueta puede cruzar el borde del ocular. `revisar:manifiesto` falla por una pieza del
+    carril C (`micro_papel_seda`), no por estas.
+  - **Segunda vuelta (21 y 22 dic; revisión del coordinador): rendida y probada.**
+
+    | Parte | Qué |
+    |---|---|
+    | 7 | `main` mezclado (merge); OpenStax solo como fuente de datos, sin citas textuales; licencias con fecha de consulta |
+    | 8 | Frasco de metilcelulosa: sin ella el paramecio nada a su rapidez real (949 µm/s, con fuente) y no se le puede seguir; la laminilla se mueve en la mesa con el carro; cilios más visibles; «simulado» en los latidos; carga en dos tiempos |
+    | 9 | Célula y paramecio: un gotero por frasco, aguas incoloras, letreros de los frascos con letra de la página, etiquetas con línea que siguen a la parte, «se está saliendo», controles alternativos que desplazan la página, ocular más grande a 390 px, orilla del cubreobjetos marcada, «objetivo 40×»; prueba de encimado |
+    | 10 | Capas nuevas rendidas en Blender, las dos suites en verde, capturas revisadas una por una, hojas nuevas en `docs/fidelidad/`, medidas con la PC quieta |
+    | 11 | Diseño del sub-simulador sal/cristal con técnica C (`docs/sub-simuladores.md`): solo diseño, nada construido |
+    | 12 | Bordes completos de la laminilla y del cubreobjetos (vidrio con canto verde, sin tinta café) en paramecio y célula, tres niveles; en el paramecio se mueven con el carro. Fuera las 39 capturas viejas |
+
+---
+
+- **Un solo PR, «B · célula y paramecio · 22 dic 2026»** (lo abre Gato después de revisar; decisión del coordinador del
   21 dic: look-dev y célula final van juntos).
   - **Look-dev** (hasta `66f5b52`): la misma célula en versión C (renders) y B (three.js) con la tabla de decisión
     (`docs/look-dev-sub.md`).

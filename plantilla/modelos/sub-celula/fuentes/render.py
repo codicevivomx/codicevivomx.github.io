@@ -1,4 +1,4 @@
-"""Renders isométricos de la escena del sub-simulador «Célula vegetal» (versión C del look-dev) y la hoja «B meta».
+"""Renders isométricos de la mesa de un sub-simulador de microscopio (técnica C): la célula vegetal o el paramecio.
 
 Mismo estilo que la hoja del microscopio deluxe de C (plantilla/modelos/microscopio/fuentes/hoja-deluxe.py, de donde
 salen metal_bandas y vidrio_hoja): materiales de kit/npr.py por cv_tipo, sol de tarde, cielo frío y tinta #3A2716 con
@@ -28,6 +28,7 @@ SALIDA = ARGS[0]
 ANCHO = int(ARGS[1]) if len(ARGS) > 1 else 1648
 SOLO = ARGS[2].split(",") if len(ARGS) > 2 else None
 TINTA = "3A2716"
+CANTO = "5FAE85"                                         # el canto del vidrio (vidrio_canto, 4E9C74) un punto más claro: es una línea fina sobre la platina oscura
 MM = 0.001
 os.makedirs(SALIDA, exist_ok=True)
 sc = bpy.context.scene
@@ -147,14 +148,29 @@ sc.render.image_settings.color_mode = "RGBA"
 
 sin_aristas = bpy.data.collections.new("sin_aristas")
 sc.collection.children.link(sin_aristas)
-for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
+# el vidrio de la pipeta lleva su propia tinta, fina y gris azulada (con la sepia gruesa el tubo eran dos hilos negros)
+tinta_vidrio = bpy.data.collections.new("tinta_vidrio")
+sc.collection.children.link(tinta_vidrio)
+for ob in [o for o in bpy.data.objects if o.type == "MESH" and o.name == "gotero_vidrio"]:
+    for c in list(ob.users_collection):
+        c.objects.unlink(ob)
+    tinta_vidrio.objects.link(ob)
+# La laminilla y el cubreobjetos no llevan tinta sepia: su borde es el canto verdoso del vidrio, completo y fino, como
+# en las hojas del microscopio deluxe de C (con la sepia gruesa eran un marco café, y sobre la platina oscura se perdía).
+tinta_canto = bpy.data.collections.new("tinta_canto")
+sc.collection.children.link(tinta_canto)
+for ob in [o for o in bpy.data.objects if o.type == "MESH" and o.name in ("laminilla", "cubre")]:
+    for c in list(ob.users_collection):
+        c.objects.unlink(ob)
+    tinta_canto.objects.link(ob)
+for ob in [o for o in bpy.data.objects if o.type == "MESH" and o.name not in tinta_canto.objects]:
     mats = [s.material.name for s in ob.material_slots if s.material]
     if any(n.startswith(("grabado", "etiqueta", "papel_mojado", "liquido", "muestra", "led", "brillo")) for n in mats) and "vidrio_frasco_npr" not in mats:
         for c in list(ob.users_collection):
             c.objects.unlink(ob)
         sin_aristas.objects.link(ob)
 
-for ob in [o for o in bpy.data.objects if o.type == "MESH" and o.name not in sin_aristas.objects]:
+for ob in [o for o in bpy.data.objects if o.type == "MESH" and o.name not in sin_aristas.objects and o.name not in tinta_vidrio.objects and o.name not in tinta_canto.objects]:
     mol = ob.data.attributes.get("moleteado")
     grabado = {i for i, s_ in enumerate(ob.material_slots) if s_.material and s_.material.name.startswith("grabado")}
     planas = [p.index for p in ob.data.polygons if (mol and mol.data[p.index].value) or p.material_index in grabado]
@@ -190,18 +206,27 @@ for ls in list(fs.linesets):
     fs.linesets.remove(ls)
 
 
-def juego(nombre, grosor, tipos):
+sin_tinta_sepia = bpy.data.collections.new("sin_tinta_sepia")   # lo que no lleva la tinta sepia: sin aristas y el vidrio fino
+sc.collection.children.link(sin_tinta_sepia)
+for ob in list(sin_aristas.objects) + list(tinta_vidrio.objects) + list(tinta_canto.objects):
+    sin_tinta_sepia.objects.link(ob)
+
+
+def juego(nombre, grosor, tipos, color=TINTA, solo=None):
     ls = fs.linesets.new(nombre)
     ls.select_by_visibility, ls.visibility, ls.select_by_edge_types = True, "VISIBLE", True
     for t in ("select_silhouette", "select_border", "select_crease", "select_external_contour"):
         setattr(ls, t, t in tipos)
-    ls.select_by_collection, ls.collection, ls.collection_negation = True, sin_aristas, "EXCLUSIVE"
+    ls.select_by_collection = True
+    ls.collection, ls.collection_negation = (solo, "INCLUSIVE") if solo else (sin_tinta_sepia, "EXCLUSIVE")
     st = ls.linestyle
-    st.color, st.thickness, st.caps = npr.lin(TINTA), grosor, "ROUND"
+    st.color, st.thickness, st.caps = npr.lin(color), grosor, "ROUND"
 
 
 juego("silueta", 2.6, ("select_silhouette", "select_border", "select_external_contour"))
 juego("aristas", 0.9, ("select_crease",))
+juego("vidrio", 1.1, ("select_silhouette", "select_border", "select_external_contour"), color="6F8E99", solo=tinta_vidrio)
+juego("canto", 1.5, ("select_silhouette", "select_external_contour"), color=CANTO, solo=tinta_canto)
 
 # ---------------------------------------------------------------- cámara fija (un solo ángulo, dos encuadres)
 # «mesa»: todo lo que se usa. «acción»: la laminilla de cerca (la página se acerca sola cuando llevas el gotero o el
@@ -247,9 +272,12 @@ def cuadro43(u0, u1, v0, v1, margen):
 
 # mesa: todo menos la mesa (se sale del cuadro), con aire arriba para el gotero levantado y a la derecha para los usados
 N_ = lambda n: bpy.data.objects[n].matrix_world.translation
-cu, cv, MW, MH = cuadro43(*caja_de(de("sub_laminilla", "sub_frasco_sal", "sub_frasco_llave", "sub_papel_pila", "micro_carro", "micro_condensador"),
+TIPOS = [o.name[len("sub_frasco_"):] for o in bpy.data.objects if o.type == "EMPTY" and o.name.startswith("sub_frasco_") and not o.name.endswith("_liquido")]
+TIPOS.sort(key=lambda t: bpy.data.objects["sub_frasco_" + t].matrix_world.translation.x, reverse=True)   # de derecha a izquierda
+PRIMERO = min(TIPOS, key=lambda t: (bpy.data.objects["sub_frasco_" + t].matrix_world.translation - bpy.data.objects["sub_gotero"].matrix_world.translation).length)
+cu, cv, MW, MH = cuadro43(*caja_de(de("sub_laminilla", *["sub_frasco_" + t for t in TIPOS], "sub_tarro_charco", "sub_papel_pila", "micro_carro", "micro_condensador"),
                                    [Vector((x * MM, 0, 92 * MM)) for x in (-50, 30)] + [N_("sub_papel_usados") + Vector((0.045, 0, 0))]
-                                   + [Vector((x * MM, -80 * MM, N_("sub_frasco_sal").z)) for x in (-66, 68)]), 1.05)
+                                   + [Vector((x * MM, -80 * MM, N_("sub_papel_pila").z)) for x in (-66, 68)]), 1.05)
 ALTO = round(ANCHO * 3 / 4)
 PPM = ANCHO / MW                                         # pixeles por metro en «mesa»
 MESA_U0, MESA_V1 = cu - MW / 2, cv + MH / 2              # esquina de arriba a la izquierda del cuadro «mesa»
@@ -287,24 +315,34 @@ def a_px(p_mm):
     return [(u - MESA_U0) * PPM, (MESA_V1 - v) * PPM]
 
 
-FRENTES = {"frasco-sal-frente": "sub_frasco_sal", "frasco-llave-frente": "sub_frasco_llave"}
-SUELTOS = de("sub_gotero", "sub_papel", "sub_gota", "sub_charco")
+# el vidrio de un frasco (todos son iguales), para pintarlo encima del gotero que descansa en cada uno
+FRENTES = {"frasco-frente": "sub_frasco_" + PRIMERO}
+# En el paramecio las perillas del carro mueven la laminilla (modelos.py la marca con cv_movil): sale de «base» y va en
+# su capa. Para que el objetivo, la pinza y lo demás la sigan tapando, la capa es un recorte del cuadro completo: se
+# rinde el recuadro con ella («laminilla-con») y su máscara («laminilla-mascara»: la laminilla opaca y lo fijo como
+# hueco, «holdout») y hacer-niveles.mjs se queda con el color de la primera donde la segunda tiene alfa. Antes se
+# recortaba por diferencia con el cuadro sin laminilla y se perdía casi todo el borde: vidrio claro sobre platina oscura.
+LAM_MOVIL = bool(bpy.data.objects["sub_laminilla"].get("cv_movil"))
+LAMINILLA = [o for o in de("sub_laminilla") if not bajo(o, "sub_charco")] if LAM_MOVIL else []
+SUELTOS = de("sub_gotero", "sub_papel", "sub_gota", "sub_charco") + LAMINILLA
 FIJOS = [o for o in MALLAS if o not in SUELTOS]
 # capa: (objetos, nodo del ancla)
 PIEZAS = {
     "gotero": ([o for o in de("sub_gotero") if not bajo(o, "sub_gotero_bulbo_apretado") and not bajo(o, "sub_gotero_liquido")], "sub_gotero"),
     "gotero-apretado": ([o for o in de("sub_gotero") if not bajo(o, "sub_gotero_bulbo") and not bajo(o, "sub_gotero_liquido")], "sub_gotero"),
-    "gotero-liquido": (de("sub_gotero_liquido"), "sub_gotero"),
     "gotero-llevado": ([o for o in de("sub_gotero") if not bajo(o, "sub_gotero_bulbo_apretado") and not bajo(o, "sub_gotero_liquido")], "sub_gotero"),
     "gotero-llevado-apretado": ([o for o in de("sub_gotero") if not bajo(o, "sub_gotero_bulbo") and not bajo(o, "sub_gotero_liquido")], "sub_gotero"),
-    "gotero-llevado-liquido": (de("sub_gotero_liquido"), "sub_gotero"),
     "papel": ([o for o in de("sub_papel") if not bajo(o, "sub_papel_mojado")], "sub_papel"),
     "papel-mojado": (de("sub_papel_mojado"), "sub_papel"),
     "gota": (de("sub_gota"), "sub_gota"),
     "charco": (de("sub_charco"), "sub_charco"),
 }
+for t in TIPOS:                                         # el líquido del gotero, del color del frasco de donde se llenó
+    PIEZAS[f"gotero-liquido-{t}"] = (de("sub_gotero_liquido"), "sub_gotero")
+    PIEZAS[f"gotero-llevado-liquido-{t}"] = (de("sub_gotero_liquido"), "sub_gotero")
+LIQ_GOTERO = bpy.data.objects["gotero_liquido_malla"]
 for capa, nodo_ in FRENTES.items():                      # el vidrio del frasco, para pintarlo encima del gotero guardado
-    PIEZAS[capa] = ([o for o in de(nodo_) if "_liquido" not in o.name], nodo_)
+    PIEZAS[capa] = ([o for o in de(nodo_) if o.name.endswith("_vidrio")], nodo_)
 
 escena = {"ancho": ANCHO, "alto": ALTO, "px_por_mm": round(PPM * MM, 4), "escala_accion": round(ESCALA, 4), "capas": {}}
 quiere = lambda n: not SOLO or n in SOLO
@@ -325,6 +363,8 @@ GOT = bpy.data.objects["sub_gotero"]
 GOT_DERECHO = GOT.matrix_basis.copy()
 for nombre, (objs, nodo_) in PIEZAS.items():
     GOT.matrix_basis = GOT_DERECHO @ Matrix.Rotation(INCL, 4, EJE_INCL) if "llevado" in nombre else GOT_DERECHO
+    if "-liquido-" in nombre:
+        LIQ_GOTERO.material_slots[0].material = bpy.data.objects[f"sub_frasco_{nombre.split('-liquido-')[1]}_liquido_malla"].material_slots[0].material
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     u0, u1, v0, v1 = caja_de(objs)
@@ -342,9 +382,50 @@ for nombre, (objs, nodo_) in PIEZAS.items():
 
 GOT.matrix_basis = GOT_DERECHO
 bpy.context.view_layer.update()
+if LAM_MOVIL:
+    dg = bpy.context.evaluated_depsgraph_get()
+    u0, u1, v0, v1 = caja_de(LAMINILLA)
+    m = 14 / PPA                                         # aire para la tinta y la sombra
+    u0, u1, v0, v1 = u0 - m, u1 + m, v0 - m, v1 + m
+    pw, ph = max(2, round((u1 - u0) * PPA)), max(2, round((v1 - v0) * PPA))
+    w, h = pw / PPA, ph / PPA
+    if quiere("laminilla"):
+        rendir(os.path.join(SALIDA, "laminilla-con.png"), FIJOS + LAMINILLA, u0 + w / 2, v1 - h / 2, w, h, pw, ph, GROSOR * TINTA_CERCA)
+        opaco = plano("mascara_laminilla", "FFFFFF")
+        hueco = transparentar(plano("mascara_hueco", "FFFFFF"), 0.0)   # el vidrio claro no tapa: debajo se ve la platina fija
+        antes = [(o, [s_.material for s_ in o.material_slots]) for o in LAMINILLA]
+        for o, _ in antes:
+            for s_ in o.material_slots:
+                s_.material = hueco if s_.material and s_.material.name.startswith("vidrio_laminilla") else opaco
+        tapa, nt_ = npr._nuevo("mascara_tapa")           # lo fijo recorta la máscara y sigue tapando la tinta (is_holdout no la tapa)
+        nt_.links.new(nt_.nodes.new("ShaderNodeHoldout").outputs[0], next(n for n in nt_.nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"])
+        antes_f = [(o, [s_.material for s_ in o.material_slots]) for o in FIJOS]
+        for o, _ in antes_f:
+            for s_ in o.material_slots:
+                s_.material = tapa
+        sepia = [ls for ls in fs.linesets if ls.name in ("silueta", "aristas")]
+        for ls in sepia:                                 # en la máscara solo cuenta la tinta de la laminilla
+            ls.show_render = False
+        rendir(os.path.join(SALIDA, "laminilla-mascara.png"), FIJOS + LAMINILLA, u0 + w / 2, v1 - h / 2, w, h, pw, ph, GROSOR * TINTA_CERCA)
+        for ls in fs.linesets:                           # y la tinta de lo fijo que pisa la laminilla se le resta
+            ls.show_render = ls.name != "canto"
+        for o, _ in antes:
+            for s_ in o.material_slots:
+                s_.material = tapa
+        rendir(os.path.join(SALIDA, "laminilla-tapa.png"), FIJOS + LAMINILLA, u0 + w / 2, v1 - h / 2, w, h, pw, ph, GROSOR * TINTA_CERCA)
+        for ls in fs.linesets:
+            ls.show_render = True
+        for o, mats_ in antes + antes_f:
+            for s_, m_ in zip(o.material_slots, mats_):
+                s_.material = m_
+    un, vn = plano_de(bpy.data.objects["sub_laminilla"].matrix_world.translation)
+    escena["capas"]["laminilla"] = {"nodo": "sub_laminilla", "ancla": [round((un - u0) * PPM, 3), round((v1 - vn) * PPM, 3)],
+                                    "w": round(w * PPM, 3), "h": round(h * PPM, 3), "px": [pw, ph]}
+    print(f"capa laminilla: {pw} × {ph} px")
 bulbo = Matrix.Rotation(INCL, 3, EJE_INCL) @ Vector((0, 0, 70))      # dónde queda el bulbo (70 mm sobre la punta) al llevarlo
 escena["gotero_llevado"] = [round(c, 3) for c in bulbo]
 giro = bpy.data.objects["sub_papel"].rotation_euler.z
+escena["frascos"] = [PRIMERO] + [t for t in TIPOS if t != PRIMERO]   # el primero: donde descansa el gotero al empezar
 escena["papel_dir"] = [round(math.cos(giro), 5), round(math.sin(giro), 5)]
 # mm → pixeles de «mesa»: p = origen + x·ex + y·ey + z·ez
 o0 = a_px((0, 0, 0))
