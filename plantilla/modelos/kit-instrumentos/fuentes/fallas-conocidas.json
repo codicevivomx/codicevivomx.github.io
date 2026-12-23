@@ -435,6 +435,33 @@
    "dueno": "C",
    "limite": "2027-01-10",
    "nota": "Solo en GitHub (anotó D, integración del 24 dic): el Guíame de separación se queda en un paso aunque la acción sí ocurrió (en «gas» la llave ya está a 90° y el gas lleva 22–24 s suelto; también en «sal» y «masa2»). 3 de 5 intentos: pasó en la corrida #279 de integracion/ronda-1; falló dos veces seguidas en la #282 (rojo, en pasos distintos) y una de dos en la #283 de integracion/ronda-2, que lleva el mismo código y más. Las otras cuatro consecuencias de la misma falla ya estaban en esta lista."
+  },
+  {
+   "suite": "captura-separacion.mjs",
+   "falla": "pesar la cápsula caliente: el fiel tiembla",
+   "tipo": "intermitente",
+   "frecuencia": "4 de 7",
+   "dueno": "C",
+   "limite": "2027-01-10",
+   "nota": "Solo en GitHub, en máquinas lentas (anotó D, integración del 24 dic). Falló las dos veces en las corridas #286 (integracion/ronda-1) y #287 (integracion/ronda-2), que empezaron a la misma hora; pasó en las #279, #282 y #283 con el mismo código de pieza (entre unas y otras solo cambió esta lista y docs/). También falló dos veces en la #250 de motores/fallas-fijas y en la #296."
+  },
+  {
+   "suite": "captura-separacion.mjs",
+   "falla": "errores quedan contados en la evidencia",
+   "tipo": "intermitente",
+   "frecuencia": "4 de 7",
+   "dueno": "C",
+   "limite": "2027-01-10",
+   "nota": "Solo en GitHub, en máquinas lentas (anotó D, integración del 24 dic). Falló las dos veces en las corridas #286 (integracion/ronda-1) y #287 (integracion/ronda-2), que empezaron a la misma hora; pasó en las #279, #282 y #283 con el mismo código de pieza (entre unas y otras solo cambió esta lista y docs/). Es consecuencia de la anterior: «pesar_caliente» queda en 0."
+  },
+  {
+   "suite": "captura-mechero.mjs",
+   "falla": "fuera de la flama el alambre se enfría poco a poco",
+   "tipo": "intermitente",
+   "frecuencia": "2 de 5",
+   "dueno": "C",
+   "limite": "2027-01-10",
+   "nota": "Solo en GitHub, en máquinas lentas (anotó D, integración del 24 dic). Falló las dos veces en las corridas #286 (integracion/ronda-1) y #287 (integracion/ronda-2), que empezaron a la misma hora; pasó en las #279, #282 y #283 con el mismo código de pieza (entre unas y otras solo cambió esta lista y docs/). Evidencia: e1 y e2 iguales ([0.95, 0.8]) con 350 ms entre lecturas: en ese lapso la máquina no dibujó ni un cuadro."
   }
  ]
 }

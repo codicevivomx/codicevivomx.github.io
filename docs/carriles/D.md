@@ -271,3 +271,8 @@ Desde `motores/fallas-fijas`, un commit de mezcla por rama: `motores/maitl-2`, `
   coordinador **queda un solo turno normal** (`TURNO_MAX=1` por defecto); el segundo está hecho y probado, y se enciende con
   `TURNO_MAX=2`. La prueba halló además una carrera (el latido reescribía el registro a medias y un turno no veía al exclusivo):
   el registro ahora se escribe de un golpe. `probar-turno.mjs` tres vueltas seguidas, 33 de 33.
+- **Corridas #286 (ronda 1) y #287 (ronda 2): ROJAS por lo mismo**, `separacion-2` («pesar la cápsula caliente: el fiel tiembla» y
+  su consecuencia «los 13 errores quedan contados») y `mechero-2` («fuera de la flama el alambre se enfría poco a poco», con dos
+  lecturas iguales a 350 ms: la máquina no dibujó un cuadro en ese lapso). Empezaron a la misma hora; el mismo código de pieza
+  pasó en #279, #282 y #283. Quedan en `fallas-conocidas.json` como intermitentes de máquina lenta (dueño C). Las corridas #295 y
+  #296 las canceló mi siguiente push (la #296 alcanzó a repetir la de separación).
