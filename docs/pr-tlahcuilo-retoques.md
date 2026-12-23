@@ -51,7 +51,7 @@ La rama sale de main `78e33e6` y está empujada. Detalle técnico: `docs/tlahcui
 - `probar-tlahcuilo`: TODO BIEN · 3 avisos (uno por nivel: el grabado del brazo no tiene una vista libre para
   comprobarlo). La parte 13 encontró todos los rótulos en los tres niveles; con main sin arreglar falla en los tres
   (vernier Y 20 %, micrométrica 0 %).
-- Suite del microscopio en ligera: grupo 1 sobre el código final: 118 ok, 0 fallas. Grupos 2 y 4 (antes del arreglo del aceite): 90 ok y 7 ok, 0 fallas. Grupo 3 y la repetición de 2 y 4: en fila al escribir esto.
+- Suite del microscopio en ligera: los cuatro grupos sobre el código final: 118 + 90 + 106 + 7 = 321 ok, 0 fallas.
 - `probar-cambio-nivel` (con tarjeta de video; corrida antes del arreglo del aceite, que no toca el cambio de nivel):
   TODO BIEN. 30 ciclos alta ↔ deluxe: el nivel entra en 67 a 88 ms y el cambio completo en 364 a 388 ms. Sin pérdida
   de contexto. Parte 5: Deluxe elegido, página cerrada y abierta, sigue en Deluxe; Auto vuelve a Auto.
