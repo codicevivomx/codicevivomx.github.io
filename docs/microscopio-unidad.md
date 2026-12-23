@@ -45,6 +45,10 @@ la vista ni `aria-label` contiene el nombre, el nombre corto o la tinción de ni
 enfocada por el ocular; la etiqueta a lápiz no se ve en 3D; la guía corta tiene 6 pasos y se abre sola; salen los dos
 avisos; sin parámetros todo sigue igual (12 pasos, nombre a la vista).
 
+Corrida del 23 dic: TODO BIEN (20 revisiones). La primera corrida encontró que la lista de pasos seguía con los doce
+del HTML y la guía tronaba al evaluar; arreglado. La suite del microscopio (tandas 1 a 4) sobre esta rama: ver el
+reporte de la noche. Sin ver en un cel real ni dentro de la página de la unidad.
+
 ## Decisiones tomadas sin preguntar (modo noche, 23 dic)
 
 1. La guía corta lleva 6 pasos y no los 4 que pidió B (luz, 4×, enfocar, 10×): sin «subir la platina» no se puede
@@ -52,4 +56,5 @@ avisos; sin parámetros todo sigue igual (12 pasos, nombre a la vista).
 2. Textos nuevos a la vista: «Laminilla: sin etiqueta», «Sin etiqueta», «¡Enfocado! Observa con calma lo que hay en la
    laminilla.», «Enfocaste la muestra a 4× y a 10×.» B o Gato pueden cambiarlos.
 3. En incógnita no se puede cambiar de laminilla (la unidad la fija con `?muestra=`).
-4. El modelo 3D solo trae cebolla y mejilla: con otra muestra la laminilla 3D se ve como la de cebolla (ya era así).
+4. El selector «Laminilla: sin etiqueta» conserva su flechita aunque no abre nada.
+5. El modelo 3D solo trae cebolla y mejilla: con otra muestra la laminilla 3D se ve como la de cebolla (ya era así).
