@@ -79,6 +79,10 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
     moleteado y 14 bits (`71f4165`), «célula encontrada» conectada, alta sin facetado, «calcas» en deluxe (grabados y
     laminilla sin tinta de pantalla) y hoja rehecha en `docs/fidelidad/tlahcuilo-hoja/`. Estado, pruebas, pendientes
     y propuesta de carga en `docs/tlahcuilo.md` §12; guía del PR en `docs/pr-tlahcuilo-2.md`.
+  - Hecho (22 dic, rama `motores/maitl-2`, sin fusionar): Maitl etapa 2, controles. Siete controles del microscopio pasan
+    a `kit/maitl-controles.js` (fricción por dato, muescas, topes con un aviso por llegada, forzado). Los números de
+    sensación son de prueba hasta la hoja de tacto de Gato (`docs/maitl-controles-hoja.md`). Estado en
+    `docs/maitl-tacto.md` §4 y `docs/pr-maitl-controles.md`.
   - Pendiente: celular real e iOS/Safari; elegir A o B; versión de doble clic sin servidor (necesita un empaquetador
     como esbuild, no se pudo instalar); fotos reales que faltan (cebolla 4×, mejilla 4× y 10×, hoja 4×: de la escuela); bajar
     dc con atlas si se integra al taller.
@@ -261,3 +265,10 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - `estereoscopio-{ligera,alta}.glb` (170 y 229 KB) desde un solo `estereoscopio.py`, que también arma el deluxe con el mismo esqueleto.
   Falta detallar el deluxe y que A conecte los niveles en la página.
 - Ficha, lista de partes y puntos por verificar: `docs/fidelidad/estereoscopio-deluxe.md`.
+
+## Estado al 22 dic (carril C: fichas para Ollin, torreta y agua)
+- Estereoscopio: la torreta gira 90° y el par que queda sobre la muestra es el de la etiqueta, con prueba. Focos en blanco neutro.
+- Separación: el agua es casi incolora también en la página, con la orilla del nivel marcada.
+- Fichas nuevas para Ollin: `microscopio.json` y las constantes de `balanza.json`. Falta confirmar con los modelos reales lo que va
+  como «verificar».
+- Plan sin construir: `docs/plan-mechero-motores.md`.

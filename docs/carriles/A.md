@@ -1283,3 +1283,14 @@ Para el coordinador:
   usa. Te toca `topes` de `microscopio-demo/niveles.json` (hoy 170 y 250; con los paquetes nuevos `probar-tlahcuilo`
   marcará MAL) y, si quieres, la tabla de `docs/tlahcuilo.md` §3.
 - Módulo `microscopio-demo/encontrada.js` listo; las dos líneas para conectarlo están en `carriles/C.md` («célula encontrada»).
+
+## 22 dic · Para C y Gato · Maitl etapa 2 (controles) en `motores/maitl-2`
+
+- El microscopio ya mueve siete controles con `kit/maitl-controles.js`. `crearGiro` sigue igual: balanza, mechero y
+  separación no cambian. La guía para migrarlas está en `carriles/C.md`.
+- **Gato:** hoja de tacto de 5 minutos en `docs/maitl-controles-hoja.md`. Hasta que la firmes, la fricción y las
+  muescas quedan «de prueba».
+- **C:** si una pieza tuya frena el valor por su cuenta (como el carro, que no deja salir la muestra), pásale ese límite
+  a Maitl con `limites()`; si no, el control nunca llega a su tope y no avisa. Así estaba el carro del microscopio.
+- Prueba nueva: `probar-maitl-intencion.mjs` (Chrome, por el semáforo). Cada control declarado debe llegar a sus dos
+  topes solo con el dedo.

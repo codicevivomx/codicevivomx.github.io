@@ -2462,10 +2462,10 @@ Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instru
 - **Para revisar en la página (no lo toqué):** en `separacion.js`, el vaso del filtrado se pone a 0.033 m del tallo del
   embudo. Con radio interior de 32.2 mm y tallo de Ø 8, la pared del vaso atraviesa el tallo. A 0.0282 lo toca sin cruzarlo.
 - **Agua (retoque del 22 dic, `piezas/separacion-retoques`):** el material `agua` de los tres `.glb` pasa a `E9F3F6` con `cv_opacidad`
-  0.10, para que la arena se vea café. **En la página no se nota todavía**, porque `kit/liquido.js` cambia ese material por el suyo y toma el
-  color de la mezcla. Para que se note, en `separacion/sustancias.json` pon `"color": "E9F3F6", "opacidad": 0.10` en `agua`,
-  `agua_con_arena`, `agua_con_sal` y `agua_con_arena_y_sal` (hoy `8CC4EC` y 0.55). No lo probé en la página: revisa que el nivel
-  y el menisco se sigan leyendo. El agua de la tarja va aparte (`separacion.js`, `tarja_agua`).
+  0.10, para que la arena se vea café. En la página ya se
+  nota: C cambió los cuatro renglones de agua en `sustancias.json` (`piezas/fichas-y-torreta`). El nivel se
+  perdía, porque la raya del menisco de `kit/liquido.js` es blanca: `conOrilla` (`separacion.js`) la marca en gris azulado. Si prefieres
+  tenerla en el kit, son las dos líneas que agrega esa función. La página de pH sigue con el azul de antes, a propósito.
 - Ficha: `docs/fidelidad/separacion-deluxe.md`.
 
 ## C → A · 22 dic · estereoscopio en dos niveles (`piezas/estereoscopio-niveles`)
@@ -2476,7 +2476,92 @@ Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instru
   `tornillo_cabezal`; y sobre la mesa, `placa_cristal`, `tapa_objetivos` y `funda` (todos con prefijo `estereo_`).
 - **Al cargar, oculta `funda_puesta`**, como en el microscopio: trae las dos formas, puesta y doblada.
 - `estereo_platina` conserva el material `placa_blanca`; por abajo lleva `placa_negra`, lista para cuando se pueda voltear.
-- **Verificar:** la torreta lleva dos pares de lentes cruzados, a 90°. La página la gira 180° para pasar de 2× a 4×: la etiqueta cambia
-  bien, pero visto desde abajo regresa el mismo par. Dejé los 180° de la página (`cv_giro_4x`); si se corrige a 90°, el modelo y la
-  página cambian juntos.
+- La torreta gira 90° entre 2× y 4× (corregido el 22 dic, aviso de abajo).
 - Ficha y lista de partes: `docs/fidelidad/estereoscopio-deluxe.md`.
+
+## 21 dic · De A · `manos.js` pasará al kit en la etapa 4 de Maitl (aviso con tiempo)
+
+Decisión del coordinador (21 dic): en la etapa 4 de Maitl (agarres) `manos.js` se muda a `kit/manos.js`. **A queda de
+dueño del archivo y C del estilo** (cómo se ven los dedos y las posturas). Todavía no se mueve nada: hoy sigue donde
+está y en tus tres piezas.
+
+- Lo que cambia para ti cuando llegue: las piezas dejan de importar su copia y leen la del kit; la mano toma de Maitl
+  `estado().postura`, el agarre y la herramienta. El dibujo sigue siendo tuyo.
+- Si vas a tocar `manos.js` antes de eso, avísame aquí para no cruzarnos.
+- La etapa 4 trae su plan corto antes de empezar; te lo paso para que lo revises.
+
+## 21 dic · De A · Guía corta: pasar los controles de una pieza a Maitl (balanza, mechero, separación)
+
+Maitl etapa 2 (rama `motores/maitl-2`) trae `kit/maitl-controles.js`. **`crearGiro` no se tocó**: tus piezas siguen
+funcionando igual. Cuando quieras migrarlas, el modelo es el microscopio (`microscopio-demo/demo.js`, busca «Controles
+(Maitl etapa 2»). Una pieza por commit.
+
+**1. Declara los controles en el `tacto.json` de la pieza**
+
+```json
+{ "id": "llave", "tipo": "giro", "min": 0, "max": 90, "topes": "duros", "muescas": { "cada": 15 }, "friccion": 0.8 }
+```
+
+- `tipo`: `giro`, `desliza` o `palanca`. `topes`: `duros`, `blandos` o `sin` (vuelta continua).
+- `friccion`: 1 se detiene al soltarlo, 0 sigue girando. Sustituye a las listas tipo `CON_INERCIA`.
+- `muescas`: `{ "cada": n }` o `{ "en": [valores] }`. Solo si el control real las tiene.
+- Opcionales: `forzado` (cuánto empujar contra el tope para avisar, en unidades del control), `seguro` (id de otro
+  control: traba este mientras el otro esté apretado en su máximo) y `rosca: { "paso_mm": 1 }`.
+
+**2. Crea los controles y di qué pasa cuando cambian**
+
+```js
+const CT = crearControles(TACTO.controles, {
+  alCambiar(id, valor) { E[id] = valor; cambio(); },   // lo único que mueve tu estado
+  alTope(id, lado) { vibrar(10); },                    // UN aviso por llegada: quita los tuyos
+  alMuesca(id, posicion) { S.suena("llave.clic"); vibrar(8); },
+  alForzado(id, lado) { /* la consecuencia la decide la pieza */ },
+});
+```
+
+**3. El dedo solo dice cuánto avanzó**
+
+- Al tomar: `CT.tomar(id)`. Al mover: `CT.empujar(id, delta)`, con `delta` en unidades del control (tú conviertes los
+  px o el ángulo del dedo). Al soltar: `CT.soltar(id)`. En cada cuadro: `CT.paso(segundos)`.
+- Con `crearGiro`: en su `poner(v)` llama `CT.empujar(id, v - CT.valor(id))` y quítale `min`, `max`, `muesca` y
+  `alTope`: los topes y las muescas ya son de Maitl.
+- «Controles alternativos», teclado y reinicio: `CT.poner(id, valor)`. Con `{ motivo: "reinicio" }` no avisa nada.
+- Topes que cambian con el estado de la pieza: `CT.limites(id, min, max)`.
+- Para pintar el control cediendo contra su tope: suma `CT.estado(id).cede × 2°` a su giro.
+
+**4. Borra lo viejo** en el mismo commit: la inercia propia, las vibraciones de tope de la pieza (la doble vibración de
+la llave del mechero sale de ahí) y los trinquetes que el control real no tiene.
+
+**5. Prueba**
+
+- `node plantilla/modelos/kit-instrumentos/fuentes/probar-maitl-controles.mjs` (el núcleo; sin semáforo).
+- `probar-maitl-intencion.mjs` con `PIEZA=<tu pieza>` (por el semáforo): lleva cada control declarado a sus topes y por
+  sus muescas solo con el dedo, a 360 × 640. Agrega tu pieza a su tabla `PIEZAS`: desde qué vista se ve cada control y
+  hacia dónde lo mueve el dedo.
+- La suite y el mono de la pieza, como siempre.
+
+**Ojo:** los números de sensación (`kit/datos/materiales-tacto.json`, «controles») son **de prueba** hasta que Gato
+firme la hoja de tacto (`docs/maitl-controles-hoja.md`). No los copies a la pieza: se leen del kit.
+
+## C → A · 22 dic · la torreta del estereoscopio gira 90° (`piezas/fichas-y-torreta`)
+
+Ya está cambiado en la página y en los modelos; no tienes que hacer nada en el estereoscopio de hoy.
+
+- **Giro:** 2× en 0° y 4× en +90° (`GIRO_4X` en `estereo.js`). Antes eran 180° y abajo quedaba el mismo par.
+- **`estereoscopio.glb` (el de la página) cambió:** ahora trae los dos pares de lentes. Las etiquetas 2X y 4X van en blanco sobre el
+  hule, a la derecha de la lámpara; antes quedaban tapadas. Los 20 nodos y sus pivotes son los mismos.
+- **Ligera y alta:** `cv_giro_4x` vale 90°. Al conectar los niveles, lee ese dato en vez de escribir el ángulo.
+- **Luz:** la ficha del VE-S1 dice LED, no halógeno. Los focos pasan a blanco neutro. Los colores viven en `estereo.js`; no toqué
+  `LED_ON` de `kit/npr.js`, que también usa el microscopio.
+- **Prueba nueva** en `captura-estereo.mjs`: mide en las mallas que el par sobre la muestra es el que dice la etiqueta.
+
+## C → D · 22 dic · fichas para Ollin (misma rama)
+
+- **`datos-instrumentos/microscopio.json`:** `M.optico("micro", ficha.optica)` la acepta tal cual (probado en seco con
+  `motores/ollin-3`: 40, 100, 400 y 1000 aumentos; el 100× con aceite resuelve 0.298 µm). Los tornillos van en `tornillos`.
+- **De dónde sale cada dato:** está en `origen`. Con la ficha del VE-M5: ocular, aumentos, inmersión y condensador. **Lo demás es del
+  Nikon E100**, porque la ficha del VE-M5 no lo da: va con `verificar: true` y no se le muestra al alumno.
+- **Ojo con el tornillo grande:** el Nikon avanza 37.7 mm por vuelta y la pieza usa 10. El chico coincide: 0.2 mm.
+- **Ojo con el 100×:** su distancia de trabajo es de 0.14 mm. En la pieza el tope está hoy a 0.2 mm del foco.
+- **`datos-instrumentos/balanza.json` → `constantes`:** sensibilidad 0.65 °/g, tope ±1.3° y brazo 0.075 m (supuesto). El manual y la
+  ficha de OHAUS no traen ninguno de los tres: todos van con `verificar: true`.

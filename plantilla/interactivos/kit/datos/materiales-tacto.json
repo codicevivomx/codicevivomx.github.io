@@ -14,5 +14,10 @@
   "peso": {
     "nota": "Retraso con que el objeto sigue a la mano (s en llegar al 90 %), por masa en gramos; entre puntos se interpola con el logaritmo de la masa. docs/maitl-tacto.md §3a.",
     "tabla": [[10, 0], [100, 0.06], [300, 0.11], [1000, 0.18], [3000, 0.25]]
+  },
+  "controles": {
+    "nota": "DE PRUEBA hasta que Gato los sienta en su cel (docs/maitl-controles-hoja.md). docs/maitl-tacto.md §3d. libre_s: segundos de frenado de un control con fricción 0 (con fricción f: libre_s × (1 − f)²). banda_muesca: fracción del espacio entre muescas en que el valor se queda pegado. atrapa_s: segundos en que una muesca jala al control al soltarlo. cede_s: segundos en que el control regresa de ceder en el tope. forzado: fracción del recorrido que hay que empujar contra un tope duro para avisar «forzado». histeresis_tope: fracción del recorrido que hay que alejarse para dejar el tope. blando: fracción del recorrido que cede un tope blando. vibra_*: catálogo de §3f (tope 18 ms, muesca 6 ms; mínimo 40 ms entre pulsos y no más de 8 por segundo).",
+    "libre_s": 1.2, "banda_muesca": 0.22, "atrapa_s": 0.07, "cede_s": 0.12, "forzado": 0.25, "histeresis_tope": 0.01, "blando": 0.06,
+    "vibra_tope_ms": 18, "vibra_muesca_ms": 6, "vibra_pausa_ms": 40, "vibra_por_s": 8
   }
 }
