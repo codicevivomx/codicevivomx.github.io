@@ -37,6 +37,7 @@ import { alternarSonido, sonidoActivo, luzLED, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina } from "../kit/ajustes.js";
 import { leerTacto } from "../kit/tacto.js";
+import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
 import datosTacto from "./tacto.json" with { type: "json" };
 // 17 dic · Caquiztli (docs/sonido.md §0): la pieza dice qué pasó y el motor elige el sonido por material y acción
 // (los eventos y sus etiquetas están en kit/sonidos/eventos.js; aquí no se nombra ningún archivo). El volumen y los
@@ -147,24 +148,61 @@ let avisoPinza = 0;
 // Tacto real (19 dic; docs/maitl-tacto.md): la fricción de cada control es un dato de tacto.json. Con fricción 1 se
 // detiene en cuanto se suelta (un tornillo real no sigue girando solo: auditoría de C); con menos, sigue y frena.
 const TACTO = leerTacto(datosTacto);
-const libreDe = (c) => 1 - (TACTO.controles[c]?.friccion ?? 1);          // 0: se detiene al soltarlo · 1: gira libre
-const CON_INERCIA = new Set(["macro", "micro", "carroX", "carroY", "diafragma", "intensidad"].filter((c) => libreDe(c) > 0));
+// Controles (Maitl etapa 2, 21 dic · kit/maitl-controles.js): la fricción, las muescas del revólver y los topes salen de
+// tacto.json. La página solo dice cuánto avanza el dedo (px → unidades del control) y qué pasa cuando el valor cambia.
+// La pinza y la laminilla siguen aquí: entran a Maitl con los agarres (etapa 4).
+const CEDE = 2 * Math.PI / 180;                        // lo que se dobla un control contra su tope duro
+const VALOR_DE = { macro: () => E.macroCrudo, micro: () => E.micro, revolver: () => E.rev, carroX: () => E.carroX, carroY: () => E.carroY, diafragma: () => E.diafragma, intensidad: () => E.intensidad };
+// El carro no deja salir la muestra del campo (limitarCarro: una elipse en el marco de la muestra). Su tope de verdad es
+// ese, no el recorrido de la platina: aquí se calcula para un eje con el otro quieto, y Maitl avisa y vibra ahí.
+function topeCarro(eje) {
+  const d = TACTO.controles[eje], m = muestra(E.muestra), cg = Math.cos(m.giro), sg = Math.sin(m.giro);
+  const L = m.limite || { rx: TEJIDO.rx * 0.7, ry: TEJIDO.ry * 0.7 };
+  const enX = eje === "carroX", otro = -(enX ? E.carroY : E.carroX) * 1e6;        // µm, como en limitarCarro
+  const a0 = enX ? cg : sg, a1 = enX ? -sg : cg, b0 = enX ? otro * sg : otro * cg, b1 = enX ? otro * cg : -otro * sg;
+  const A = (a0 / L.rx) ** 2 + (a1 / L.ry) ** 2, B = 2 * (a0 * b0 / L.rx ** 2 + a1 * b1 / L.ry ** 2), C = (b0 / L.rx) ** 2 + (b1 / L.ry) ** 2 - 1;
+  const disc = B * B - 4 * A * C;
+  if (!(A > 0) || !(disc > 0)) return null;                                       // el otro eje ya está en la orilla: se queda con lo que tenía
+  const r = Math.sqrt(disc), w1 = (-B - r) / (2 * A), w2 = (-B + r) / (2 * A);
+  return [Math.max(d.min, -Math.max(w1, w2) * 1e-6), Math.min(d.max, -Math.min(w1, w2) * 1e-6)];
+}
+const TOPES_DE = { macro: () => [PLATINA_MIN, OBJ[objActual()].max - E.micro], micro: () => [-MICRO, Math.min(MICRO, OBJ[objActual()].max - E.platina)],   // los que dependen del objetivo
+  carroX: () => topeCarro("carroX"), carroY: () => topeCarro("carroY") };                                                                             // y los de la muestra
+const AVANCE_DE = { macro: (dx, dy) => -dy * 0.00004,      // 100 px ≈ 4 mm; con 4× y 10× «agarra» el foco al pasar cerca
+  micro: (dx, dy) => -dy * 0.000002,                       // fino: 100 px ≈ 0.2 mm (una vuelta)
+  revolver: (dx) => dx / 110, carroX: (dx) => dx * 0.0001, carroY: (dx) => dx * 0.0001, diafragma: (dx) => dx / 160, intensidad: (dx, dy) => -dy / 160 };
+const vibraControl = limitarVibracion(vibrar);         // catálogo de Maitl: tope 18 ms, muesca 6 ms, nunca más de 8 por segundo
+const CT = crearControles(Object.values(TACTO.controles).filter((c) => VALOR_DE[c.id]), {
+  alCambiar(c, v) {
+    if (poniendoAlDia) return;                           // la página ya tiene ese valor: solo se lo está diciendo al control
+    if (c === "macro") { E.macroCrudo = v; const z = AGARRE[objActual()]; moverPlatina(z && Math.abs(v + E.micro) < z ? 0 - E.micro : v); }
+    else if (c === "micro") moverMicro(v);
+    else if (c === "revolver") { E.rev = v; E.revVis = v; E.revVel = 0; }
+    else if (c === "carroX" || c === "carroY") { E[c] = v; limitarCarro(); }
+    else E[c] = v;
+  },
+  alTope(c, lado) { anotaAviso("tope", c, lado); vibraControl(VIBRA.tope); },   // un solo dueño del aviso de tope: una vibración por llegada
+  alDejarTope(c, lado) { anotaAviso("dejar", c, lado); },
+  alMuesca(c, p) { anotaAviso("muesca", c, p); if (c === "revolver" && E.arrastrandoRev) { S.suena("revolver.encaja"); vibraControl(VIBRA.muesca); } },   // un clic por objetivo al arrastrar
+  alForzado(c, lado) { anotaAviso("forzado", c, lado); if (c === "macro") sesion.error("tope"); },   // forzar el tornillo en el tope (Resumen): un error por llegada
+});
+const AVISOS_CT = [];                                  // los últimos avisos de los controles, para las pruebas (__demo.maitl())
+function anotaAviso(que, c, dato) { AVISOS_CT.push([que, c, dato]); if (AVISOS_CT.length > 400) AVISOS_CT.shift(); }
+// el estado lo pudieron mover otros (reinicio, guía, el foco que agarra, el carro que no deja salir la muestra): antes de
+// empujar, el control toma el valor y los topes de ahora, sin avisos
+let poniendoAlDia = false;
+function alDia(c) {
+  poniendoAlDia = true;
+  const t = TOPES_DE[c]?.(); if (t && t[0] < t[1]) CT.limites(c, t[0], t[1]);
+  const v = VALOR_DE[c](); if (v !== CT.valor(c)) CT.poner(c, v, { motivo: "reinicio" });
+  poniendoAlDia = false;
+}
+const tomarControl = (c) => { if (VALOR_DE[c]) { alDia(c); CT.tomar(c); } };
+const soltarControl = (c) => { if (VALOR_DE[c]) CT.soltar(c); };
 
-function arrastrarControl(c, dx, dy, mano = true) {   // dx, dy: px desde el último movimiento; mano = false: inercia
+function arrastrarControl(c, dx, dy) {   // dx, dy: px desde el último movimiento
   if (GUIA.activa) GUIA.usado[c] = true;
-  if (c === "macro") {                     // 100 px ≈ 4 mm; con 4× y 10× «agarra» el foco al pasar cerca
-    const lo = PLATINA_MIN, hi = OBJ[objActual()].max - E.micro, crudo = E.macroCrudo - dy * 0.00004;
-    if (mano) empujarTope(crudo > hi ? crudo - hi : crudo < lo ? lo - crudo : 0);
-    E.macroCrudo = limitar(crudo, lo, hi);
-    const z = AGARRE[objActual()];
-    moverPlatina(z && Math.abs(E.macroCrudo + E.micro) < z ? 0 - E.micro : E.macroCrudo);
-  }
-  else if (c === "micro") moverMicro(E.micro - dy * 0.000002);        // fino: 100 px ≈ 0.2 mm (una vuelta)
-  else if (c === "revolver") { E.rev += dx / 110; E.revVis = E.rev; E.revVel = 0; }
-  else if (c === "carroX") { E.carroX = limitar(E.carroX + dx * 0.0001, -CARRO_X, CARRO_X); limitarCarro(); }
-  else if (c === "carroY") { E.carroY = limitar(E.carroY + dx * 0.0001, -CARRO_Y, CARRO_Y); limitarCarro(); }
-  else if (c === "diafragma") E.diafragma = limitar(E.diafragma + dx / 160, 0, 1);
-  else if (c === "intensidad") E.intensidad = limitar(E.intensidad - dy / 160, 0, 1);
+  if (VALOR_DE[c]) { alDia(c); CT.empujar(c, AVANCE_DE[c](dx, dy)); }
   else if (c === "pinza") { E.pinzaVuelve = false; E.pinza = limitar(E.pinza + avance("pinza", dx, dy), 0, 1); }
   else if (c === "laminilla") {
     if (E.pinza < 0.5) {               // con la pinza cerrada la laminilla no se mueve
@@ -410,8 +448,9 @@ function actualizarModelo() {
     if (D.iris) D.iris.morphTargetInfluences[0] = 1 - E.diafragma;
   }
   partes.micro_platina.position.y = PLATINA_Y + Math.min(E.platina + E.micro, topeGiro());
-  partes.micro_tornillo_macro.rotation.x = (E.platina / 0.01) * Math.PI * 2;      // 10 mm por vuelta
-  partes.micro_tornillo_micro.rotation.x = (E.micro / 0.0002) * Math.PI * 2;      // 0.2 mm por vuelta
+  const cede = (c) => (CT.estado(c)?.cede || 0) * CEDE;                            // contra el tope duro el control se dobla un poco y regresa
+  partes.micro_tornillo_macro.rotation.x = (E.platina / 0.01) * Math.PI * 2 + cede("macro");      // 10 mm por vuelta
+  partes.micro_tornillo_micro.rotation.x = (E.micro / 0.0002) * Math.PI * 2 + cede("micro");      // 0.2 mm por vuelta
   if (partes.micro_pinon) partes.micro_pinon.rotation.x = ((E.platina + E.micro) / 0.01) * Math.PI * 2;   // piñón: 10 mm de cremallera por vuelta
   partes.micro_revolver.quaternion.copy(partes.revolver0).multiply(qTmp.setFromAxisAngle(EJE_Y, -E.revVis * Math.PI / 2));
   partes.micro_carro.position.set(E.carroX, 0, -E.carroY);
@@ -419,10 +458,10 @@ function actualizarModelo() {
   lm.userData.p0 ||= lm.position.clone(); pz.userData.q0 ||= pz.quaternion.clone();
   lm.position.z = lm.userData.p0.z + E.lam * LAM_Z;                               // afuera: en la orilla del frente de la platina
   pz.quaternion.copy(pz.userData.q0).multiply(qTmp.setFromAxisAngle(EJE_Y, E.pinza * PINZA_ANG));
-  partes.micro_carro_perilla_x.rotation.y = (E.carroX / 0.004) * Math.PI * 2;
-  partes.micro_carro_perilla_y.rotation.y = (E.carroY / 0.004) * Math.PI * 2;
-  partes.micro_diafragma_palanca.rotation.y = (E.diafragma - 0.5) * 1.1;
-  partes.micro_perilla_luz.rotation.x = -E.intensidad * Math.PI * 1.6;
+  partes.micro_carro_perilla_x.rotation.y = (E.carroX / 0.004) * Math.PI * 2 + cede("carroX");
+  partes.micro_carro_perilla_y.rotation.y = (E.carroY / 0.004) * Math.PI * 2 + cede("carroY");
+  partes.micro_diafragma_palanca.rotation.y = (E.diafragma - 0.5) * 1.1 + cede("diafragma");
+  partes.micro_perilla_luz.rotation.x = -E.intensidad * Math.PI * 1.6 - cede("intensidad");
   partes.micro_interruptor.rotation.y = E.luz ? -0.28 : 0;
   if (materiales.led) materiales.led.color.copy(LED_OFF).lerp(materiales.led.userData.ledOn || LED_ON, E.luz ? 0.35 + 0.65 * E.intensidad : 0);
   brillo.visible = E.luz;
@@ -450,21 +489,11 @@ function limpiarAvisos() {
   $("o-pista-nota").hidden = true; $("o-pista-nota").textContent = "";
 }
 let ultimoCrujido = 0;
-// forzar el tornillo en el tope (Resumen): lo que la mano sigue girando más allá del tope se acumula (macroCrudo ya llega
-// recortado, así que se mide antes de recortarlo); pasado ~0.8 mm de giro de más cuenta un error, uno cada 2.5 s como mucho.
-// La inercia no cuenta (al soltar, el tornillo no se fuerza solo).
-let ultimoForzar = 0, empuje = 0;
-function empujarTope(exceso) {
-  if (exceso <= 0) { empuje = 0; return; }
-  empuje += exceso;
-  if (empuje > 0.0008 && performance.now() - ultimoForzar > 2500) { ultimoForzar = performance.now(); empuje = 0; sesion.error("tope"); }
-}
 function moverPlatina(y) {
   const max = OBJ[objActual()].max - E.micro, antes = E.platina;
   E.platina = limitar(y, PLATINA_MIN, max);
   const tope = y >= max - 1e-9 ? max : y <= PLATINA_MIN + 1e-9 ? PLATINA_MIN : null;
-  if (tope !== null && Math.abs(antes - tope) > 1e-9) {           // llega al tope del tornillo
-    vibrar(10);
+  if (tope !== null && Math.abs(antes - tope) > 1e-9) {           // llega al tope del tornillo (la vibración la da el kit: alTope)
     if (tope === max && objActual() >= 2) {                        // con 40× el objetivo toca la laminilla
       if (RETO.activo) RETO.roto = true;
       window.__sesion?.error("choque");
@@ -475,17 +504,16 @@ function moverPlatina(y) {
   cambio();
 }
 function moverMicro(m) {
-  const lo = -MICRO, hi = Math.min(MICRO, OBJ[objActual()].max - E.platina), antes = E.micro;
+  const lo = -MICRO, hi = Math.min(MICRO, OBJ[objActual()].max - E.platina);
   E.micro = limitar(m, lo, hi);
-  const tope = m >= hi - 1e-12 ? hi : m <= lo + 1e-12 ? lo : null;
-  if (tope !== null && Math.abs(antes - tope) > 1e-12) vibrar(10);
   cambio();
 }
 function clicRevolver() { E.revClic = true; S.suena("revolver.encaja"); vibrar(10); }
 function encajarRevolver() {        // al soltar: encaja en el objetivo más cercano (el resorte da un rebotito)
+  const yaSono = CT.estado("revolver").muesca === Math.round(E.rev) && CT.valor("revolver") === E.rev;   // el dedo ya lo dejó en su muesca: el clic ya sonó
   E.rev = Math.round(E.rev);
-  E.revClic = false;                 // el clic suena cuando el objetivo llega a su lugar
-  if (!animandoRev()) clicRevolver();
+  E.revClic = yaSono;                // si no, el clic suena cuando el objetivo llega a su lugar
+  if (!yaSono && !animandoRev()) clicRevolver();
   const o = OBJ[objActual()];
   if (E.platina + E.micro > o.max) {
     E.platina = o.max - E.micro;
@@ -661,7 +689,6 @@ function centrarMuestra() {                // al centro del tejido (en la mejill
   }
   E.carroX = x ? -x * 1e-6 : 0;            // sin «−0»
   E.carroY = y ? -y * 1e-6 : 0;
-  inercia = null;
   cambio();
 }
 
@@ -1203,8 +1230,8 @@ function conectarFranjaOjo() {
       if (g) return;
       ev.preventDefault();
       g = { id: ev.pointerId, x0: ev.clientX, x: ev.clientX, t: performance.now(), movio: false };
-      inercia = null;
       if (c === "macro") E.macroCrudo = E.platina;
+      tomarControl(c);
       try { el.setPointerCapture(ev.pointerId); } catch { /* prueba */ }
     });
     el.addEventListener("pointermove", (ev) => {
@@ -1216,6 +1243,7 @@ function conectarFranjaOjo() {
     const fin = (ev) => {
       if (!g || ev.pointerId !== g.id) return;
       const q = g; g = null;
+      soltarControl(c);
       if (!q.movio && c === "intensidad" && performance.now() - q.t < 700) luz();
     };
     el.addEventListener("pointerup", fin);
@@ -1515,13 +1543,13 @@ function colocarFlecha() {
 
 // ---------------------------------------------------------------- toques en el 3D (vista normal y encuadre del ocular)
 const ray = new THREE.Raycaster(), puntero = new THREE.Vector2();
-let gesto = null, inercia = null, DEDOS = null;
+let gesto = null, DEDOS = null;
 const orbitaLibre = () => E.modo === "normal" || E.modo === "ocular";   // un dedo en vacío gira la vista (también bajo el ocular)
 // lo que un gesto en un control puede mover: si un segundo dedo llega antes de 0.4 s, se regresa (era un pellizco)
 const MOVIBLES = ["platina", "macroCrudo", "micro", "rev", "revVis", "revVel", "carroX", "carroY", "diafragma", "intensidad", "pinza", "pinzaVuelve", "lam", "laminilla"];
 function soltarPorDosDedos(el) {
   const g = gesto;
-  gesto = null; inercia = null;
+  gesto = null; soltarControl(g.control);
   if (g.antes && performance.now() - g.t < 400) Object.assign(E, g.antes);
   if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); }
   try { el.releasePointerCapture(g.id); } catch { /* ya no la tenía */ }
@@ -1590,8 +1618,7 @@ function conectarToques() {
       aviso("Tómala por las orillas para no dejar huellas en la muestra.");
       window.__sesion?.error("huella");
     }
-    inercia = null;
-    if (control) controles.enabled = false;  // en vacío (también bajo el ocular): OrbitControls gira la vista
+    if (control) { controles.enabled = false; tomarControl(control); }  // en vacío (también bajo el ocular): OrbitControls gira la vista
     if (control) {
       viaje = null;
       try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos de prueba */ }
@@ -1605,7 +1632,7 @@ function conectarToques() {
     if (Math.hypot(ev.clientX - gesto.x, ev.clientY - gesto.y) > 8) gesto.movio = true;
     if (gesto.control && gesto.movio) {
       arrastrarControl(gesto.control, dx, dy);
-      gesto.vx = gesto.vx * 0.6 + (dx / dt) * 0.4;            // velocidad suavizada (px/ms) para la inercia
+      gesto.vx = gesto.vx * 0.6 + (dx / dt) * 0.4;            // velocidad suavizada (px/ms), para el registro
       gesto.vy = gesto.vy * 0.6 + (dy / dt) * 0.4;
     }
     gesto.ux = ev.clientX; gesto.uy = ev.clientY; gesto.tu = ahora;
@@ -1615,16 +1642,12 @@ function conectarToques() {
     const g = gesto;
     gesto = null;
     controles.enabled = orbitaLibre();
+    soltarControl(g.control);                          // si sigue girando o se detiene lo dice su fricción (tacto.json)
     if (g.control === "revolver") { E.arrastrandoRev = false; if (g.movio) encajarRevolver(); }
     if (g.control === "pinza") { if (g.movio) soltarPinza(); else if (E.pinza > 0) { E.pinzaVuelve = true; cambio(); } }   // tocarla abierta: se suelta
     if (g.control === "laminilla" && g.movio && E.pinza >= 0.5) soltarLaminilla();
     window.__registro?.push({ control: g.control, ms: Math.round(performance.now() - g.t), desde_ultimo: Math.round(performance.now() - g.tu), v: +Math.hypot(g.vx, g.vy).toFixed(3), movio: g.movio });
-    if (g.movio) {
-      if (g.control && CON_INERCIA.has(g.control) && performance.now() - g.tu < 80 && Math.hypot(g.vx, g.vy) > 0.05) {
-        const k = 0.6 * libreDe(g.control); inercia = { control: g.control, vx: g.vx * k, vy: g.vy * k };   // sigue girando y frena suave
-      }
-      return;                                          // «Usar»: mover nunca abre fichas
-    }
+    if (g.movio) return;                               // «Usar»: mover nunca abre fichas
     // lo que duró el dedo, por la hora de los eventos: si la página se atora un momento (carga de fotos), un toque
     // corto no se toma por toque largo ni se pierde
     if (ev.timeStamp - g.ts > 700) return;
@@ -1642,7 +1665,7 @@ function conectarToques() {
   };
   el.addEventListener("pointerup", soltar);
   el.addEventListener("lostpointercapture", (ev) => { if (gesto && ev.pointerId === gesto.id) setTimeout(() => { if (gesto && gesto.id === ev.pointerId) cerrarGesto(); }, 0); });
-  el.addEventListener("pointercancel", (ev) => { if (!gesto || ev.pointerId !== gesto.id) return; gesto = null; controles.enabled = orbitaLibre(); if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); } });
+  el.addEventListener("pointercancel", (ev) => { if (!gesto || ev.pointerId !== gesto.id) return; soltarControl(gesto.control); gesto = null; controles.enabled = orbitaLibre(); if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); } });
 }
 
 // ---------------------------------------------------------------- consola de perillas (vista por el ocular)
@@ -1663,9 +1686,9 @@ function crearConsola() {                 // perillas del kit (../kit/perillas.j
   for (const p of PERILLAS) perillas[p.id] = crearPerilla($("consola"), p, {
     activo: () => E.modo === "ocular",
     mover: moverPerilla,
-    empezar(c, tipo) { if (tipo === "mano") inercia = null; if (c === "macro") E.macroCrudo = E.platina; },
+    empezar(c) { if (c === "macro") E.macroCrudo = E.platina; tomarControl(c); },
     tocar(c) { if (c === "intensidad") luz(); },
-    soltar(c, v) { inercia = CON_INERCIA.has(c) ? { control: c, ...vectorPerilla(c, v * 0.6 * libreDe(c)) } : null; },   // la perilla de pantalla mueve el mismo control: misma fricción
+    soltar(c) { soltarControl(c); },                  // la perilla de pantalla mueve el mismo control: misma fricción
   });
 }
 function sincronizarPerillas() {
@@ -1737,8 +1760,8 @@ function moverLienzo(destino) {
 }
 
 function cerrarGesto() {          // gesto a medias (cambio de vista, captura perdida): suelta y encaja
+  if (gesto) soltarControl(gesto.control);
   gesto = null;
-  inercia = null;
   if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); }
   if (controles) controles.enabled = orbitaLibre();
 }
@@ -1863,8 +1886,8 @@ function estadoInicial() {
   Object.assign(E, INICIAL);
   luzLED(false);
   mandosAnt = null;
-  inercia = null;
   gesto = null;
+  for (const c of CT.ids) { CT.soltar(c); alDia(c); }
   if (E.modo === "normal") irA("completa", true);
   cambio();
 }
@@ -1946,12 +1969,9 @@ function iniciar() {
       if (k >= 1) { const f = viaje.alTerminar; viaje = null; if (controles) quitarInercia(controles); f?.(); }
     } else if (E.modo === "normal") { controles.update(); CAM?.revisar(t); }
     else if (E.modo === "ocular" && controles.update()) sucio3d = true;   // girar o acercar bajo el ocular (con su inercia)
-    if (inercia) {                                   // perillas: siguen girando al soltar y frenan suave
-      arrastrarControl(inercia.control, inercia.vx * dt, inercia.vy * dt, false);
-      const f = Math.exp(-dt / 90);
-      inercia.vx *= f; inercia.vy *= f;
-      if (Math.hypot(inercia.vx, inercia.vy) < 0.01) inercia = null;
-    }
+    // Maitl: lo que sigue girando al soltarlo, la muesca que jala y el control que regresa de ceder contra su tope
+    CT.paso(dt / 1000);
+    for (const c of CT.ids) { const e = CT.estado(c); if (e.cede !== 0 || e.rapidez !== 0) { sucio = true; break; } }
     if (!E.arrastrandoRev && animandoRev()) {        // encaje con rebotito, por tiempo (igual en un cel lento)
       E.revT = (E.revT || 0) + dt;
       for (let n = 0; n < 8 && E.revT >= 16.7; n++, E.revT -= 16.7) {
@@ -2097,6 +2117,9 @@ if (captura) {
       return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
     },
     controlEn: (x, y) => controlEn({ clientX: x, clientY: y }),
+    // Maitl, controles: el estado de cada uno, sus avisos recientes y lo que declara tacto.json (mono con intención)
+    maitl: () => ({ estados: Object.fromEntries(CT.ids.map((c) => [c, CT.estado(c)])), avisos: AVISOS_CT.slice(), declarados: TACTO.controles, revisar: CT.revisar() }),
+    borrarAvisosMaitl() { AVISOS_CT.length = 0; },
     camara: () => camara.position.toArray().map((v) => +v.toFixed(4)),
     tres: () => ({ THREE, renderer, escena, camara, partes, SOL, uSolVista }),      // la hoja comparativa de Tlahcuilo (hoja-tlahcuilo.mjs) dibuja con sus cámaras
     cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
