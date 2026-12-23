@@ -1410,3 +1410,6 @@ de OpenStax en archivos de otros carriles (no los toqué; va en «Pedidos»).
 2. No usé la mejilla CC0 de una sola célula: cambiaría la pregunta del acomodo.
 3. No toqué la maqueta de la célula a 360 ni sus textos: es otra pieza con su suite; quedó anotado.
 4. Tras tres fallas del paramecio (todas de la prueba), un solo turno más y, pase o no, sigo con lo demás.
+- **Cuarto turno del paramecio (04:48–04:57, 8.9 min, sin otro carril corriendo): 133 de 133.** Con eso las tres
+  suites pasan completas con las capas nuevas. Del paramecio abrí yo el carro de cerca a 360, 390 y 412 y «en la
+  orilla» a 390: cubreobjetos con sus cuatro orillas, carro entero con la laminilla, sin recortes.

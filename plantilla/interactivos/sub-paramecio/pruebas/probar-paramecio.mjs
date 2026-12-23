@@ -156,21 +156,25 @@ for (const [ancho, alto] of ANCHOS) {
       gotas: async () => { const s = await est(); ok(s.acerca === 1 && s.gotero.apretando, "con el gotero sobre la platina la vista se acerca sola y el dedo quieto aprieta el bulbo"); await foto("02-metil-gotas-de-cerca"); },
       papel: async () => { await foto("03-metil-papel-de-cerca"); },
     }, null, false);
-    const lenta = await rapidez();
+    // «frenados» avisa cuando la metilcelulosa llega al centro; a los de la orilla les llega un poco después: se espera
+    // la condición (hasta 20 s), no un tiempo fijo. El tope (la quinta parte de la rapidez libre) no cambia.
+    let lenta = await rapidez();
+    for (let k = 0; k < 40 && lenta >= libre / 5; k++) lenta = await rapidez();
     ok(frenado && lenta < libre / 5, `con metilcelulosa nadan claramente más despacio (${Math.round(lenta)} contra ${Math.round(libre)} µm/s)`);
     ok(await seguirHasta("__sub.estado().visto && __sub.estado().tVisto > 1", 60000, "encontrar uno ya frenado"), "ya frenado, con el carro se encuentra un paramecio");
-    // el carro: la laminilla se mueve en la mesa y la imagen del ocular va al revés, en los dos ejes
+    // el carro: la laminilla se mueve en la mesa y la imagen del ocular va al revés, en los dos ejes.
+    // La imagen se mide con un punto fijo de la muestra (estado().ocular), no con el paramecio: él además nada.
     await alcanzar(); p = await pts(); e = await est();
-    let m0 = p.macro, l0 = e.laminilla.mm;
+    let m0 = e.ocular, l0 = e.laminilla.mm;
     await girar("carroX", 30, 0, p);
     p = await pts(); e = await est();
-    ok(p.macro && p.macro.x < m0.x - 15 && e.laminilla.mm[0] > l0[0] + 0.05, `perilla a la derecha: la laminilla va a la derecha en la mesa (${(e.laminilla.mm[0] - l0[0]).toFixed(2)} mm) y la imagen a la izquierda (${p.macro ? Math.round(p.macro.x - m0.x) : "?"} px)`);
+    ok(e.ocular.x < m0.x - 15 && e.laminilla.mm[0] > l0[0] + 0.05, `perilla a la derecha: la laminilla va a la derecha en la mesa (${(e.laminilla.mm[0] - l0[0]).toFixed(2)} mm) y la imagen a la izquierda (${Math.round(e.ocular.x - m0.x)} px)`);
     ok(await hasta("__sub.estado().acerca > 0.9", 4000, "la mesa de cerca"), "al girar el carro la mesa se acerca a la laminilla");
     await foto("04-carro-de-cerca");
-    await alcanzar(); p = await pts(); e = await est(); m0 = p.macro; l0 = e.laminilla.mm;
+    await alcanzar(); p = await pts(); e = await est(); m0 = e.ocular; l0 = e.laminilla.mm;
     await girar("carroY", 0, -30, p);
     p = await pts(); e = await est();
-    ok(p.macro && p.macro.y > m0.y + 15 && e.laminilla.mm[1] > l0[1] + 0.05, `perilla hacia arriba: la laminilla se aleja en la mesa (${(e.laminilla.mm[1] - l0[1]).toFixed(2)} mm) y la imagen baja (${p.macro ? Math.round(p.macro.y - m0.y) : "?"} px)`);
+    ok(e.ocular.y > m0.y + 15 && e.laminilla.mm[1] > l0[1] + 0.05, `perilla hacia arriba: la laminilla se aleja en la mesa (${(e.laminilla.mm[1] - l0[1]).toFixed(2)} mm) y la imagen baja (${Math.round(e.ocular.y - m0.y)} px)`);
     await A.evalua(`(() => { const m = document.getElementById("escena"), y0 = m.getBoundingClientRect().top; window.__salto = 0; window.__vigia = setInterval(() => { window.__salto = Math.max(window.__salto, Math.abs(m.getBoundingClientRect().top - y0)); }, 40); return true; })()`);
     ok(await seguirHasta("__sub.estado().seguido", 40000, "seguirlo 8 s"), "con las dos perillas del carro se le sigue 8 segundos sin perderlo");
     await foto("05-seguido");
@@ -186,9 +190,13 @@ for (const [ancho, alto] of ANCHOS) {
     ok(e.tocadas.includes("Vacuola contráctil") && e.tocadas.includes("Macronúcleo"), `tocar la vacuola contráctil y el macronúcleo dice su nombre (${e.tocadas.join(", ")})`);
     await foto("06-partes");
     // la etiqueta: a un lado de la parte, con su línea, sin taparla; la sigue y se quita al desenfocar
-    await alcanzar(); p = await pts();
-    if (p.macro) { await A.toque(p.macro.x, p.macro.y); await A.w(150); }
-    let et = JSON.parse(await A.evalua(ETIQUETA + `("macro")`));
+    // el paramecio nada mientras baja el dedo: si el toque cae en la parte de junto, se vuelve a tocar (hasta 3 veces)
+    let et = { visible: false, texto: "", tapa: false };
+    for (let i = 0; i < 3 && et.texto !== "Macronúcleo"; i++) {
+      await alcanzar(); p = await pts();
+      if (p.macro) { await A.toque(p.macro.x, p.macro.y); await A.w(150); }
+      et = JSON.parse(await A.evalua(ETIQUETA + `("macro")`));
+    }
     ok(et.visible && et.texto === "Macronúcleo" && !et.tapa, `la etiqueta del macronúcleo sale a un lado, con su línea, sin taparlo (${et.texto})`);
     await foto("06b-etiqueta");
     await A.w(700); et = JSON.parse(await A.evalua(ETIQUETA + `("macro")`));
