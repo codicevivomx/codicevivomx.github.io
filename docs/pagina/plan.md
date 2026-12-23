@@ -1,6 +1,6 @@
 # Página de Amoxtli · plan de arte y animación
 
-Carril F, 23 dic 2026. Cubre el inicio (esta parte) y deja planeado el salón (la siguiente).
+Carril F, 23 dic 2026. Cubre el inicio, los botones, los alumnos y el salón, ya construidos.
 
 ## 1. Qué entendí
 

@@ -18,5 +18,6 @@ después alta y deluxe. **Nada de esta lista está medido: no se da por bueno.**
 
 - **Descarga:** inicio, 828 KB (modelos 564, código comprimido 207, fuente 48). El salón se baja aparte, solo si se pide: 367 KB de modelos y
   17 KB de código comprimido. No hay un tope de descarga fijado para esta página.
-- **Texturas:** 3 en memoria en el inicio y 8 en el salón. La cara de los alumnos no usa ninguna.
+- **Texturas:** 3 en memoria en el inicio y 8 en el salón. Las dos que están en materiales miden 64×64; las demás las crea three por dentro y no se
+  midió su tamaño. La cara de los alumnos no usa ninguna. No hay un tope fijado.
 - Triángulos, llamadas y texturas: de `probar-pagina` y `probar-salon` del 23 dic.
