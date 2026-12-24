@@ -29,7 +29,7 @@
 /* los tres brazos de la balanza: lo que marca cada pesa (abajo a la izquierda, en la fila de «Controles alternativos») */
 .brazos { position: absolute; left: 10px; bottom: calc(var(--abajo) + 86px); z-index: 4; margin: 0; padding: 6px 12px; border-radius: var(--r-chico);
   background: var(--hoja); border: 1px solid var(--raya); color: var(--tinta); font: 600 var(--t-chica) var(--ui);
-  font-variant-numeric: tabular-nums; pointer-events: none; max-width: calc(100% - 196px); }
+  font-variant-numeric: tabular-nums; pointer-events: none; max-width: calc(100% - 210px); }
 .brazos span { color: var(--tinta-2); }
 .brazos i { display: block; font: 500 var(--t-chica) var(--ui); color: var(--tinta-2); }
 .brazos.tiembla i { color: var(--otra); }
@@ -88,6 +88,8 @@
    siguiente trazo. El aviso deja pasar los toques a la escena; solo su botón de cerrar los recibe. */
 .escena .aviso { pointer-events: none; }
 .escena .aviso button { pointer-events: auto; }
+/* con Guíame en el celular, el aviso tapaba la instrucción: va abajo, arriba de «¿Por qué?» y de los brazos */
+@media (max-width: 599px) { .escena:has(#pasos:not([hidden])) .aviso { top: auto; bottom: calc(var(--abajo) + 210px); } }
 .raspando .escena .aviso button { pointer-events: none; }   /* raspando, el aviso deja pasar el trazo (como en el mechero) */
 
 /* 24 dic (Gato): las cuatro etapas y solo los pasos de una (prepararEtapas). El número sale de data-n: los pasos escondidos no

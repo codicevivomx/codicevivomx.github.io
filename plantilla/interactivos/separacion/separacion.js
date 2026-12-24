@@ -804,8 +804,11 @@ function alEntrarError(e) {
 // (docs/carriles/C.md, pedido 14): «no_disolvio», y al terminar «guia», «verter», «hervir» y «bajar»
 const PORQUE_ERROR = new Set(["salpicar", "rebasar_el_papel", "flama_alta_al_final"]), PORQUE_PASO = new Set(["agitar", "clasificar", "mojar", "calcular", "explicar"]);
 /** @type {any} */ let PQ = null, C = null, T = null, hallar = null, pasoAntes = 0;
+const PASOS_MIRAR = new Set(["clasificar", "revisar"]);      // hay que ver el contenido del vaso: el resalte rojo lo teñía; se queda la flecha
 function porquePaso(s) {
   const n = GUIAME.G.activa ? GUIAME.G.paso : 0;
+  // al empezar otra etapa se quita la pregunta de la anterior: «¿Por qué mojar el papel?» seguía ahí al evaporar y al pesar
+  if (n > pasoAntes && L.datos.etapas.some((/** @type {any} */ e) => L.guiame.slice(pasoAntes + 1, n + 1).some((p) => p.id === e.desde)) && !PQ.estado().abierto) PQ.limpiar();
   for (const p of L.guiame.slice(pasoAntes, n)) if (PORQUE_PASO.has(p.id) && !(p.id === "calcular" && s.recuperacion >= 100)) PQ.ocurrio("paso", p.id);
   pasoAntes = n;
 }
@@ -1662,8 +1665,9 @@ function manos(dt) {
   if (tp) { pi.k = Ip.fase === "llevar" ? Ip.k : 1; pi.u = Ip.u; pi.quieto = 0; pi.espera = Ip.fase === "inclinar" && Ip.u < 0.05 ? (pi.espera || 0) + dt : 0; mueve = true;
     if (pi.espera > 0.7 && !pi.pista) { pi.pista = true; aviso("Ahora apriétala: desliza el dedo hacia abajo, poco a poco.", 3000); } }
   else if (pi.k > 0) { pi.u = Math.max(0, pi.u - dt * 6); pi.quieto = (pi.quieto || 0) + dt; pi.espera = 0;
-    if (pi.k >= 1 && !pi.demo && pi.quieto > 0.3 && !REC.activo) { pi.demo = true; MANO.demo(demoApretar()); }
-    if (pi.k < 1 || pi.quieto > 6) pi.k = Math.max(0, pi.k - dt / 0.5); if (pi.k <= 0) { pi.demo = false; pi.pista = false; } mueve = true; }
+    const listo = E.papel_en_embudo ? E.papel_mojado : Math.abs(E.agua_probeta - 50) <= 0.5;      // ya cumplió: no hace falta esperar ni enseñar
+    if (!listo && pi.k >= 1 && !pi.demo && pi.quieto > 0.3 && !REC.activo) { pi.demo = true; MANO.demo(demoApretar()); }
+    if (pi.k < 1 || pi.quieto > (listo ? 1.2 : 6)) pi.k = Math.max(0, pi.k - dt / 0.5); if (pi.k <= 0) { pi.demo = false; pi.pista = false; } mueve = true; }
   if (tp && pi.k >= 1 && E.papel_en_embudo) {          // sobre el papel del embudo: unas gotas lo pegan; de golpe, el chorro lo rompe
     if (pi.golpe && !E.papel_roto) { E.papel_roto = true; pulso("e_roto"); aviso("La apretaste de golpe: el chorro rompió el papel.", 3000); }
     else if (Ip.flujo > 0) {
@@ -1866,7 +1870,7 @@ function cuadro(t) {
   }
   sincronizarUI(s);
   if (MQ) { MQ.dibujar(t); GIROS.pintar(partes); }
-  for (const [c, r] of Object.entries(realces)) { const ms = guiaActual?.control === c ? new Set(mallasFlecha(c)) : null; for (const m of r.mallas) m.visible = !!ms?.has(m); }
+  for (const [c, r] of Object.entries(realces)) { const ms = guiaActual?.control === c && !PASOS_MIRAR.has(guiaActual.id) ? new Set(mallasFlecha(c)) : null; for (const m of r.mallas) m.visible = !!ms?.has(m); }
   SENAL?.apuntar(guiaActual && realces[guiaActual.control] && !REC.activo && !PASOS_ESPERA.has(guiaActual.id) ? mallasFlecha(guiaActual.control) : null);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() ? 1 : 0;
