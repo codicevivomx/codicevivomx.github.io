@@ -1047,13 +1047,16 @@ function prepararKit() {
   sesion = crearSesion("separacion-sesion-v1", contados);
   ERRORES = vigilarErrores(L.errores, { sesion, alEntrar: alEntrarError });
   prepararMotores();
+  let verEtapa = null;
   const pasos = conGas(L.guiame.map((p) => ({ ...p, acciones: p.id === "revisar" ? [["Filtrar otra vez", refiltrar]] : p.acciones })));
   GUIAME = crearGuiame({
     pasos, sesion, responder: (variable, v) => responder(variable, v),
     listo: "Separaste la mezcla como en el laboratorio: la arena se quedó en el papel (no se disuelve) y la sal, en la cápsula (no se evapora).",
     alListo: () => { if (!tListo) { GUIAS_LISTAS++; tListo = setTimeout(() => { tListo = 0; if (GUIAME.G.paso >= L.guiame.length) abrirGuia(false); }, AVISO_MS); } },
+    alCambiarPaso: (paso) => verEtapa(paso),
   });
   GUIAME.llenarLista();
+  verEtapa = prepararEtapas(pasos);
   RES = crearResaltado({ partes, parteDe, parteEn, camara, lienzo: renderer.domElement, escena: $("escena"), zonaLibre,
     titulo: () => fichaActual?.f[0] || "", activo: () => true, cambio, grosor: 0.0009 });
   const retos = L.retos.map((r) => retoDeDatos(r, {
@@ -1066,6 +1069,29 @@ function prepararKit() {
     preguntas: L.preguntas, retos, sesion, abrirResumen, vibrar, barajar: true, aplicar: (a) => empezarDe(a),
     perfecto: "¡Perfecto! Ahora demuéstralo en la mesa.", repaso: "Repasa con «Conocer las partes» o sigue con el reto.",
   });
+}
+// 24 dic (Gato): 49 números juntos no se leían. Se ven las etapas y solo los pasos de una: la del paso de ahora, o la que el
+// alumno toca para mirarla; al avanzar regresa a la suya. Los pasos y su número no cambian
+function prepararEtapas(pasos) {
+  const E4 = L.datos.etapas, lista = $("pasos-lista"), lis = /** @type {HTMLElement[]} */ ([...lista.children]);
+  const desde = E4.map((e) => pasos.findIndex((p) => p.id === e.desde)), de = (k) => desde.filter((d) => k >= d).length - 1;
+  let ultimo = -1;
+  const ver = (n) => {
+    lis.forEach((li, k) => { li.hidden = de(k) !== n; });
+    botones.forEach((b, i) => b.setAttribute("aria-pressed", String(i === n)));
+  };
+  const botones = E4.map((e, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = e.nombre; b.addEventListener("click", () => ver(i)); return b; });
+  $("pasos-etapas").replaceChildren(...botones);
+  lis.forEach((li, k) => { li.dataset.n = String(k + 1); });
+  return (paso) => {
+    if (paso === ultimo) return;
+    ultimo = paso;
+    const k = Math.min(paso, lis.length - 1), n = de(k);
+    $("paso-num").dataset.etapa = E4[n].nombre;
+    botones.forEach((b, i) => b.classList.toggle("en-uso", i === n));
+    ver(n);
+    lista.scrollTop = lis[k].offsetTop - lista.offsetTop - 48;      // cel bajito: la lista se desliza; el paso de ahora queda a la vista
+  };
 }
 function abrirGuia(v = true) {
   clearTimeout(tListo); tListo = 0;

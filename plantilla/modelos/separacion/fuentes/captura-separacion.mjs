@@ -846,9 +846,11 @@ if (va("extras")) {
   await abrir(360, 640, true); await reinicia({}); await evalua("__separacion.abrirGuia(true)"); await w(600);
   await evalua("document.getElementById('pasos-barra').click()"); await w(600);
   const tapados = JSON.parse(await evalua(`JSON.stringify((() => { const ac = document.querySelector('.acciones').getBoundingClientRect(), c = document.getElementById('pasos').getBoundingClientRect();
-    const t = [...document.querySelectorAll('#pasos-lista li')].filter((li) => { const r = li.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !e || !li.contains(e); }).length;
-    return { n: document.querySelectorAll('#pasos-lista li').length, tapados: t, tarjeta: Math.round(c.bottom), botones: Math.round(ac.top) }; })())`));
-  anota("360 × 640: la lista de pasos abierta se ve completa (nada encima) y no baja hasta los botones", tapados.n === 45 && tapados.tapados === 0 && tapados.tarjeta <= tapados.botones, tapados);
+    const t = [...document.querySelectorAll('#pasos-lista li:not([hidden]), #pasos-etapas button')].filter((li) => { const r = li.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !e || !li.contains(e); }).length;
+    return { etapas: [...document.querySelectorAll('#pasos-etapas button')].map((b) => (b.click(), [b.textContent, document.querySelectorAll('#pasos-lista li:not([hidden])').length])), n: document.querySelectorAll('#pasos-lista li').length, chicos: [...document.querySelectorAll('#pasos-lista li, #pasos-etapas button')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && (r.height < 44 || r.width < 44); }).length, tapados: t, tarjeta: Math.round(c.bottom), botones: Math.round(ac.top) }; })())`));
+  anota("360 × 640: las cuatro etapas y los pasos de una se ven completos (nada encima), miden 44 px y no bajan hasta los botones", tapados.etapas.length === 4 && tapados.etapas.reduce((s, [, n]) => s + n, 0) === tapados.n && !tapados.chicos && tapados.tapados === 0 && tapados.tarjeta <= tapados.botones, tapados);
+  await evalua("document.querySelectorAll('#pasos-etapas button')[2].click()"); await w(200);
+  anota("360 × 640: la etapa más larga (Evaporar) tampoco baja hasta los botones", await evalua("document.getElementById('pasos').getBoundingClientRect().bottom <= document.querySelector('.acciones').getBoundingClientRect().top"));
   await foto("cel360-lista-pasos.webp");
   await evalua("__separacion.abrirGuia(false)");
 

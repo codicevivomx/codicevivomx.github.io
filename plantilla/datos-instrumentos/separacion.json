@@ -278,5 +278,11 @@
     { "id": "sal", "nombre": "La sal recuperada", "pista": "Evapora el agua y pesa lo que queda." }
   ],
   "orden_guiame": null,
+  "etapas": [
+    { "nombre": "Preparar", "desde": "pesa10" },
+    { "nombre": "Filtrar", "desde": "doblar" },
+    { "nombre": "Evaporar", "desde": "pesa_cero" },
+    { "nombre": "Pesar", "desde": "capsula_platillo2" }
+  ],
   "arranque_guia": { "nota": "Guíame empieza con todo en su lugar: pesas en cero, frascos tapados, probeta vacía, papel filtro plano, anillo arriba, tela en la mesa y el mechero apagado" }
 }

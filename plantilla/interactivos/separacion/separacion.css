@@ -88,16 +88,20 @@
 .escena .aviso button { pointer-events: auto; }
 .raspando .escena .aviso button { pointer-events: none; }   /* raspando, el aviso deja pasar el trazo (como en el mechero) */
 
-/* 16 dic (mono de A, 360 px): con la lista de los 45 pasos abierta, la lectura de los brazos y «Controles alternativos»
-   quedaban encima y la tarjeta bajaba hasta los botones. Nueve por fila (5 filas, no 8) y la tarjeta por encima. */
+/* 24 dic (Gato): las cuatro etapas y solo los pasos de una (prepararEtapas). El número sale de data-n: los pasos escondidos no
+   cuentan en counter(). Mismo dibujo que «Calidad» (.nivel-sel): lo elegido en tinta, la etapa de ahora subrayada */
+.separacion .paso-num[data-etapa]::before { content: attr(data-etapa) " · "; }
+.etapas { display: flex; width: 100%; margin: 0 0 6px; box-sizing: border-box; }
+.etapas button { flex: 1 1 auto; }
+.separacion .pasos-lista li { flex: 0 0 44px; box-sizing: border-box; height: 44px; padding: 0; line-height: 44px; font-size: 0; }
+.separacion .pasos-lista li::before { font-size: var(--t-chica); content: attr(data-n); }
+.separacion .pasos-lista li[data-estado="hecho"]::before { content: "✓"; }
+
+/* 16 dic (mono de A, 360 px): con la lista de pasos abierta, la lectura de los brazos y «Controles alternativos»
+   quedaban encima. La tarjeta va por encima y, en un cel bajito, la lista se desliza en vez de bajar hasta los botones. */
 @media (max-aspect-ratio: 1/1) {
   .separacion .pasos.desplegada { z-index: 5; }
-  .separacion .pasos-lista li { flex-basis: calc(100% / 9 - 4px); }
-}
-/* 23 dic: en PC y proyector también van solo los números. Con sus nombres (que ya salían cortados) la tarjeta medía 723 px
-   en el proyector y tapaba la balanza */
-@media (min-aspect-ratio: 1/1) {
-  .separacion .pasos-lista li { flex: 1 0 calc(10% - 6px); font-size: 0; }
-  .separacion .pasos-lista li::before { font-size: 15px; content: counter(paso); }
-  .separacion .pasos-lista li[data-estado="hecho"]::before { content: "✓"; }
+  .separacion .pasos .etapas { display: none; width: calc(100% + 76px); }
+  .separacion .pasos.desplegada .etapas { display: flex; }
+  .separacion .pasos-lista { max-height: calc(100dvh - 470px); overflow-y: auto; }
 }
