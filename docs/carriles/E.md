@@ -46,6 +46,9 @@ Qué quedó hecho y qué falta: [../relevo/E.md](../relevo/E.md).
 
 ### A C · conectar mechero, separación, balanza y estereoscopio
 
+**24 dic: confirma con Gato antes de empezar.** No aprobó las cuatro piezas que ya tienen esto conectado: faltan motores, hay números que no
+se leen y aburren. El aviso de gas (punto 5) no depende de eso: sus palabras sí están aprobadas.
+
 **0. Trae `motores/por-que`.** Al unir termómetro choca una línea, `pasosGuia = …`: va primero tu `conGas(...)` y después
 `pasosGuia = T.conPasos(pasosGuia)`. Tu `lugar()` del tubo y mi `aqui()` del termómetro usan la misma regla de Ollin.
 
