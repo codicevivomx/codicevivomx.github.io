@@ -1,0 +1,64 @@
+// La mano en esta pieza: pone las zonas que se agarran donde está cada cosa y le pasa el dedo a Maitl (tacto.json), que decide topes, muescas
+// y cuánto cede. Las flechas del teclado mueven lo mismo. Y lo demás que se ve también responde: el vidrio suena, el agua se mece, la liga
+// ya puesta brinca y dice por qué no se mueve.
+import { CM_POR_ML, R_FUERA } from "./agua.js";
+
+export const conMano = () => (/** @type {any} */ P) => {
+  const CT = () => P.motores.Maitl.CT, V = () => P.motores.Tlahcuilo, v = () => P.motores.Tlamatini.v, hilos = [P.$("cuelga0"), P.$("cuelga1")], liga = P.$("liga"), ojo = P.$("ojo"), app = P.$("app");
+  const nombre = { t1: "la piedra", t2: "el tornillo", t3: "la primera", t4: "la segunda" };
+  let toco = false, enOjo = false, aviso = 0, ya = 0;
+  const nota = P.$("aviso"), decir = (t) => { nota.textContent = t; };       // lo escribe esta pieza o el cuaderno: se ve un rato y se va
+  new MutationObserver(() => { if (!nota.textContent) return; nota.dataset.ver = "si"; clearTimeout(aviso); aviso = window.setTimeout(() => { delete nota.dataset.ver; window.setTimeout(() => { if (!nota.dataset.ver) nota.textContent = ""; }, 300); }, 2600); }).observe(nota, { childList: true });
+  const coloca = (el, x, y, w, h) => { el.style.transform = `translate(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px)`; el.style.width = w.toFixed(1) + "px"; el.style.height = h.toFixed(1) + "px"; };
+
+  /** un dedo sobre una zona. mueve(dx, dy) en píxeles desde el último aviso; un toque que casi no se mueve también se avisa */
+  function arrastra(el, { toma, mueve, suelta, toca }) {
+    let d = null;
+    el.addEventListener("pointerdown", (e) => { if (d) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp }; try { el.setPointerCapture(e.pointerId); } catch { /* sin captura: igual sirve */ } toma?.(e); V().despierta(); });
+    el.addEventListener("pointermove", (e) => { if (!d || d.id !== e.pointerId) return; mueve?.(e.clientX - d.x, e.clientY - d.y); d.x = e.clientX; d.y = e.clientY; V().despierta(); });
+    const fin = (e) => { if (!d || (e.pointerId !== undefined && d.id !== e.pointerId)) return; const q = d; d = null; const corto = Math.hypot(q.x - q.x0, q.y - q.y0) < 7 && e.timeStamp - q.t < 450; if (corto && e.type === "pointerup") toca?.(q.x, q.y); suelta?.(corto); };
+    for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(t, fin); addEventListener("blur", fin);
+  }
+  /** un toque sobre la probeta: qué hay ahí */
+  function tocar(x, y) {
+    const t = V().tubos().map((q) => ({ q, d: Math.abs(V().px(q.x, 10)[0] - x) })).sort((a, b) => a.d - b.d)[0]; if (!t || t.d > (R_FUERA + 0.35) * V().k) return;
+    const id = t.q.id; if (v().elige) { P.motores.Caquiztli.S.suena("vidrio.toca", { fuerza: 0.6 }); P.poner("eleccion", id); return; }
+    const mL = V().mLen(y), lado = x < V().px(t.q.x, 10)[0] ? 1 : -1, l = P.E["liga_" + id];
+    if (l !== undefined && v().marca !== "liga_" + id && Math.abs(mL - l) * CM_POR_ML * V().k < 16) { V().tiembla("liga_" + id); P.motores.Caquiztli.S.suena("liga.brinca", { fuerza: 0.5 }); decir("Tu liga se queda ahí: es lo que creíste."); return; }
+    P.momento({ que: Math.abs(mL - t.q.c.mL) < 2.5 ? "toca_agua" : "toca_vidrio", donde: id, fuerza: 0.35, lado });
+  }
+
+  hilos.forEach((el, i) => {
+    const id = () => V().tubos()[i]?.id, c = () => "hilo_" + id();
+    arrastra(el, { toma() { CT().tomar(c()); }, toca(x, y) { P.motores.Ollin.ladear(id(), 0.5); tocar(x, y); },
+      mueve(dx, dy) {
+        CT().empujar(c(), -dy / V().k * 1.25); P.motores.Ollin.ladear(id(), dx / V().k * 0.5);
+        if (dy > 1 && v().marca && v().marca === "liga_" + id() && performance.now() - ya > 1500) { ya = performance.now(); V().tiembla(v().marca); P.$("texto").textContent = "Primero la liga: toca el tubo a la altura donde creas que llegará el agua."; V().medir(); }
+        if (dy < -4 && P.estado()["cubierto_" + id()] && CT().estado(c()).tope > 0 && performance.now() - ya > 4000) { ya = performance.now(); decir("Déjala dentro: si la sacas, el agua vuelve a bajar."); }
+      },
+      suelta() { CT().soltar(c()); } });
+    el.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 4, PageDown: -4 }[e.key]; if (s) { e.preventDefault(); CT().poner(c(), P.E[c()] + s * 0.8); } else if ((e.key === "Enter" || e.key === " ") && v().elige) { e.preventDefault(); P.poner("eleccion", id()); } });
+  });
+  const ligaA = (py) => { const m = V().mLen(py); if (Math.abs(m - P.E[v().marca]) * CM_POR_ML * V().k > 26) CT().poner(v().marca, m); };
+  arrastra(liga, { toma(e) { toco = true; CT().tomar(v().marca); ligaA(e.clientY); }, mueve(_x, dy) { if (v().marca) CT().empujar(v().marca, -dy / V().k / CM_POR_ML); },
+    suelta() { const m = v().marca; if (!m) return; CT().soltar(m); CT().poner(m, Math.min(80, Math.max(45, Math.round(P.E[m])))); toco = false; P.motores.Tlamatini.marcar(P.E[m]); } });
+  liga.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key], m = v().marca; if (s && m) { e.preventDefault(); toco = true; CT().poner(m, Math.round(P.E[m]) + s); } else if (m && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toco = false; P.motores.Tlamatini.marcar(P.E[m]); hilos[V().tubos().length - 1].focus(); } });
+  arrastra(ojo, { toma() { enOjo = true; CT().tomar("ojos"); }, mueve(_x, dy) { CT().empujar("ojos", -dy / V().pxOjo()); }, suelta() { enOjo = false; CT().soltar("ojos"); } });
+  ojo.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (s) { e.preventDefault(); CT().poner("ojos", Math.abs(P.E.ojos + 2 * s) < 1.5 ? 0 : P.E.ojos + 2 * s); } });
+  arrastra(P.$("agua"), { toca: tocar });
+
+  return {
+    nombre: "mano", get toco() { return toco; }, get enOjo() { return enOjo; },
+    dibujar() {
+      const D = V(); if (!D.cam) return; const T = D.tubos(), p = v(), e = parseFloat(getComputedStyle(app).getPropertyValue("--e")) || 1;
+      hilos.forEach((el, i) => {
+        const t = T[i], ver = !!t && !!p.jala?.includes(t.id) || !!t && p.marca === "liga_" + t.id; if (el.hidden === ver) el.hidden = !ver; if (!ver) return;
+        const [x, y] = D.px(t.x, t.c.y); coloca(el, x, y, Math.max(p.marca ? 90 : 110, Math.min(3.4, T.length > 1 ? 3.7 : 9) * D.k), (t.c.arriba_cm - t.c.abajo_cm) * D.k + 50); el.setAttribute("aria-valuenow", String(Math.round((t.c.y - 6.6) / 18.15 * 100))); const n = `Altura de ${nombre[t.id]}`; if (el.getAttribute("aria-label") !== n) el.setAttribute("aria-label", n);
+      });
+      const m = p.marca, tl = T.find((t) => m === "liga_" + t.id); if (liga.hidden === !!tl) liga.hidden = !tl;
+      if (tl) { const a = D.px(tl.x, 80 * CM_POR_ML)[1], b = D.px(tl.x, 45 * CM_POR_ML)[1], [x] = D.px(tl.x, 60 * CM_POR_ML); coloca(liga, x + 36 * e, (a + b) / 2, 2 * R_FUERA * D.k + 90 * e, b - a + 58 * e); liga.setAttribute("aria-valuenow", String(Math.round(P.E[m]))); }      // todo el tubo sirve: basta tocar a la altura que se cree
+      if (ojo.hidden === !!p.ojo) ojo.hidden = !p.ojo;
+      if (p.ojo) { const o = D.ojoEn(T[0]), h = D.hueco; coloca(ojo, (o.x + D.px(T[0].x, 10)[0]) / 2 + 12 * e, (h.arriba + h.abajo) / 2, o.x - D.px(T[0].x - R_FUERA, 10)[0] + 60 * e, h.abajo - h.arriba); ojo.setAttribute("aria-valuenow", String(Math.round(P.E.ojos))); ojo.setAttribute("aria-valuetext", Math.abs(P.E.ojos) < 0.6 ? "A la altura del agua" : P.E.ojos > 0 ? "Más arriba que el agua" : "Más abajo que el agua"); }
+    },
+  };
+};

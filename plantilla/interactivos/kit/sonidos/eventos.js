@@ -147,6 +147,13 @@ export const EVENTOS = {
   "probeta/solido.sale": "vidrio · golpe suave",
   "probeta/protector.cambia": "plastico · golpe suave",
   "probeta/error.avisa": "pantalla · aviso",
+  // la probeta modelo (24 dic)
+  "probeta-modelo/liga.brinca": "hule · golpe suave",
+  "probeta-modelo/ojos.encajan": "pantalla · tocar",
+  "probeta-modelo/solido.entra": "agua · chapotear",
+  "probeta-modelo/solido.resbala": "vidrio · golpe suave",
+  "probeta-modelo/vidrio.toca": "vidrio · golpe suave",
+  "probeta-modelo/gota.cae": "agua · gotear",
   // pH (C)
   "ph/gotero.asienta": "vidrio · golpe suave",
   "ph/gota.cae": "agua · gotear",
