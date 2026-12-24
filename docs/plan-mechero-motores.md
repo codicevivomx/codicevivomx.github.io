@@ -28,7 +28,7 @@ Un commit por paso, cada uno con su suite en verde. El orden va de lo que menos 
 4. **Ollin, la flama.** Una sola regla: el tipo de flama, el gas suelto, la llamarada y el apagado se leen de
    `M.ver("mechero")` y `M.cuando(…)`. Se hace en `quemador.js`, así que llega a separación y termómetro a la vez.
 5. **Ollin, el agua del tubo.** Tubo de borosilicato con su agua: calentar, hervir y enfriar salen de la mesa. Hierve a
-   92.4 °C en la CDMX, no a 100.
+   92.6 °C en la CDMX, no a 100.
 6. **Ollin, metal y porcelana.** Primero el alambre (el nicromo ya tiene dato). Pinzas y cápsula, solo cuando sus
    materiales lo tengan (ver riesgos).
 7. **Cierre.** Mono, las tres suites, medida en el cel de Gato y la receta escrita con lo que cambió en el camino.
@@ -83,5 +83,5 @@ hollín y el brinco del agua (Ollin no los simula todavía), los textos y las pr
 ## Qué necesito que decidan
 
 1. **A:** cómo entra el aire que tiembla en el dibujo de Tlahcuilo.
-2. **Gato:** si el agua del tubo espera su tiempo real o se adelanta, y si está bien que hierva a 92.4 °C (CDMX).
+2. **Gato:** si el agua del tubo espera su tiempo real o se adelanta, y si está bien que hierva a 92.6 °C (CDMX).
 3. **D:** si acepta los datos de porcelana y acero inoxidable cuando C los traiga con fuente.
