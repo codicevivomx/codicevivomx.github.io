@@ -8,10 +8,12 @@
 // el cerillo encendido se arrastra a la boca del tubo (o se toca el tubo). Los botones equivalentes (encenderCerillo,
 // acercarCerillo, gas, aire, mechero) son para «Controles alternativos».
 //
-// Errores con consecuencia (las banderas duran 1.5 s para que la página los cuente una vez): llamarada (gas suelto > 3 s
-// y llega el cerillo), huele_a_gas (gas suelto > 10 s: bloquea el cerillo), cerillo_consumido (se apaga en los dedos),
+// Errores con consecuencia (las banderas duran 1.5 s para que la página los cuente una vez): llamarada (llega el cerillo y el
+// gas que se juntó prende de golpe, según Ollin), cerillo_consumido (se apaga en los dedos),
 // flama_calada (demasiado aire con poco gas: arde dentro del tubo), flama_sopla (demasiado aire con mucho gas: se
 // despega y se apaga, el gas sigue), quemadura (tocar el tubo caliente).
+// huele_a_gas (23 dic) no dura 1.5 s: CUALQUIER gas sin flama lo prende, con la llave poco o muy abierta, y bloquea el cerillo
+// hasta que la llave está cerrada y Ollin dice que el gas se dispersó. La apertura solo cambia cuánto se junta y la llamarada.
 import * as THREE from "three";
 import { vibrar } from "../kit/sonido.js";
 import { crearSonido, deOllin } from "../kit/caquiztli.js";
@@ -26,10 +28,12 @@ const S = crearSonido({ pieza: "mechero" });
 
 // °C · un solo lugar para mechero y separación (Gato, 16 dic: docs/referencias/calor.md, que sube A; con Ollin saldrá de ahí)
 // (en valores.js, para que separación los lea sin bajar todo el quemador)
-import { CALOR, TIBIO, LLAVE_0, INICIAL } from "./valores.js";
+import { CALOR, TIBIO, LLAVE_0, INICIAL, VIDA_CERILLO, GAS } from "./valores.js";
 export { CALOR, TIBIO, LLAVE_0, INICIAL };
 const AIRE_AZUL = calibracion.termico.flama.lambda_1;   // con menos aire que esto la flama es amarilla (luminosa): el corte de Ollin
-const VIDA_CERILLO = 18;            // s que arde un cerillo de madera (verificar con los de la escuela)
+const LIE = calibracion.termico.flama.llamarada.limite_inferior, LSE = calibracion.termico.flama.llamarada.limite_superior;
+const DISPERSO = 0.1 * LIE;         // ya no hay atmósfera peligrosa: menos del 10 % del límite inferior (OSHA, 29 CFR 1910.146)
+const DENSA = 3 * LIE;              // fracción de gas con que la nube y la llamarada se ven más grandes (dibujo)
 // la tela de alambre sobre la flama (°C y s: verificar): con la azul entera el centro llega al rojo cereza; con la amarilla, no
 const TELA_MAX = 800, TELA_SUBE = 9, TELA_BAJA = 6, TELA_RADIO = 0.034;
 const MARCA = 1.5;                  // s que dura una bandera de evento
@@ -53,12 +57,13 @@ export { texturaSuave };
 export function crearQuemador({ partes, escena, camara, lienzo, contenedor, aviso = () => {}, cambio = () => {}, activo = () => true, rodear = null, obstaculo = () => null }) {
   const Q = { ...INICIAL };
   // paso() le pasa a Ollin la llave, el collarín y si arde. De ahí salen el tipo de flama, cuándo se apaga la que sopla
-  // (23 dic) y los sonidos continuos (19 dic, recetas de docs/sonido.md §0). El olor a gas y la llamarada siguen aquí.
+  // (23 dic), el gas que se junta y se dispersa, y los sonidos continuos (19 dic, recetas de docs/sonido.md §0).
   // El gas que sale y el gas suelto son un mismo sonido (gas · sisear; dos continuos con el mismo archivo se pisan): suena
   // el mayor. La flama y su rugido, la potencia útil. Si paso() deja de correr, callan.
   const OL = crearMundo({ modulos: [termico], calibracion, semilla: 1 });
   OL.flama("mechero", { gas: "lp", llave_grados: 0, collarin_grados: 0, encendida: false });
-  let tOllin = 0, soplo = false, pasado = "";
+  const OL0 = OL.guardar();                             // recién armado, sin gas: a esto vuelve reiniciar()
+  let tOllin = 0, soplo = false, pasado = "", fr = 0;   // fr: fracción de gas suelto junto a la boca (Ollin)
   OL.cuando("se_apaga", "mechero", (ev) => { if (ev.dato === 4) soplo = true; });   // 4: soplaba
   const vivo = () => performance.now() - tOllin < 300, VER = { ver: (id) => (vivo() ? OL.ver(id) : null) };
   const gasSale = deOllin(VER, "mechero", "gas_sale"), gasSuelto = deOllin(VER, "mechero", "gas_suelto_g");
@@ -66,7 +71,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   S.seguir("flama.arde", deOllin(VER, "mechero", "potencia_W"), { curva: [0, 0, 250, 1] });
   const marcas = {};                                    // bandera → segundos que le quedan
   const P = partes;
-  let vidaCerillo = 0, tFlama = 0, tFrio = 1e9, tEncendido = -1, anim = null, caida = null, animLlave = null, animAire = null, avisoGas = false;
+  let vidaCerillo = 0, tFlama = 0, tFrio = 1e9, tEncendido = -1, anim = null, caida = null, animLlave = null, animAire = null;
   const flamaAzul = [P.mechero_flama_azul, P.mechero_flama_cono], flamaAmarilla = P.mechero_flama_amarilla;
   const yAzul = P.mechero_flama_azul.position.y, yCono = P.mechero_flama_cono.position.y, yAmarilla = flamaAmarilla.position.y;
 
@@ -88,7 +93,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   const matRojo = new THREE.MeshBasicMaterial({ map: texturaSuave(), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
   const rojoTela = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CircleGeometry(TELA_RADIO, 32).rotateX(-Math.PI / 2), matRojo); m.name = "tela_al_rojo"; m.visible = false; m.raycast = () => {}; escena.add(m); return m; });
   let telaC = 20, mezcla = 1, tDibujo = 0;
-  const texGas = texturaSuave("214,224,236"), texFuego = texturaSuave("255,170,60");
+  const texGas = texturaSuave("120,142,176"), texFuego = texturaSuave("255,170,60");
   const nube = [];
   for (let i = 0; i < 7; i++) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texGas, transparent: true, opacity: 0, depthWrite: false }));
@@ -145,7 +150,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   }
   // enMano (ronda 2 de manos, mechero): el alumno ya lo sacó y lo raspó con el dedo en la lija; prende donde está
   function encenderCerillo({ enMano = false } = {}) {
-    if (Q.huele_a_gas) { aviso("Con olor a gas no se enciende nada: cierra la llave (palanca cruzada) y espera a que se ventile."); vibrar(30); return false; }
+    if (Q.huele_a_gas) { aviso(gas() > 0 ? GAS.huele : GAS.ventila); vibrar(30); return false; }
     if (Q.cerillo !== "guardado") return false;
     if (Q.encendido) { aviso("El mechero ya está encendido."); return false; }
     if (caida) guardarCerillo();
@@ -264,6 +269,14 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     return false;
   }
 
+  // el gas que se juntó prende de golpe: la bola es más grande cuanto más gas había
+  function flamazo() {
+    llamaradaT = 0; llamaradaTam = 0.05 + 0.12 * Math.min(1, fr / DENSA);
+    marcar("llamarada"); vibrar(60);
+    S.suena("flama.llamarada");
+    destello.style.transition = "none"; destello.style.opacity = "1"; requestAnimationFrame(() => { destello.style.transition = "opacity .6s ease-out"; destello.style.opacity = "0"; });
+    aviso("¡Llamarada! Se juntó gas antes de acercar el cerillo. Cierra la llave y espera a que se ventile; luego, primero el cerillo encendido en la boca y después el gas.");
+  }
   // ---- cada cuadro
   function paso(dt) {                                   // dt en s; devuelve si hay que dibujar
     let mueve = false;
@@ -271,24 +284,25 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     if (animLlave) { const d = animLlave.meta - Q.llave, s = 220 * dt; ponerLlave(Math.abs(d) <= s ? animLlave.meta : Q.llave + Math.sign(d) * s); if (Q.llave === animLlave.meta) animLlave = null; mueve = true; }
     if (animAire) { const d = animAire.meta - Q.collarin, s = 160 * dt; ponerAire(Math.abs(d) <= s ? animAire.meta : Q.collarin + Math.sign(d) * s); if (Q.collarin === animAire.meta) animAire = null; mueve = true; }
     const gs = gas();
-    // el gas: si sale y no arde, se junta; con la llave cerrada se ventila (1 s por cada 2 s)
+    // el gas: si sale y no arde, Ollin lo junta (más mientras más abierta la llave) y lo dispersa; gas_suelto_s cuenta los segundos
+    const v = OL.ver("mechero"), enBoca = Q.cerillo === "encendido_en_la_boca"; fr = v.gas_fraccion;
     if (gs > 0 && !Q.encendido) Q.gas_suelto_s += dt;
     else if (gs === 0) Q.gas_suelto_s = Math.max(0, Q.gas_suelto_s - dt / 2);
     else Q.gas_suelto_s = 0;
-    if (Q.gas_suelto_s > 10 && !Q.huele_a_gas) { Q.huele_a_gas = true; aviso("Huele a gas: la llave está abierta y no hay flama. Ciérrala (palanca cruzada) y espera a que se ventile."); vibrar(30); mueve = true; }
-    if (Q.huele_a_gas && Q.gas_suelto_s < 4) { Q.huele_a_gas = false; mueve = true; }
-    if (gs > 0 && !Q.encendido && Q.gas_suelto_s > 2 && !avisoGas && Q.cerillo === "guardado") { avisoGas = true; aviso("Se oye el gas salir y no hay flama: ciérralo. El cerillo encendido va primero, luego se abre el gas."); }
-    if (gs === 0) avisoGas = false;
+    if (gs > 0 && !Q.encendido && !enBoca && !Q.huele_a_gas) { Q.huele_a_gas = true; aviso(GAS.huele); vibrar(30); mueve = true; }
+    if (Q.huele_a_gas && gs === 0 && fr < DISPERSO) { Q.huele_a_gas = false; aviso(GAS.listo); mueve = true; }
+    // cerrar la llave no quita el gas que ya salió: si el cerillo llega antes de que se disperse, también prende
+    if (gs === 0 && enBoca && v.gas_inflamable && llamaradaT < 0) { flamazo(); guardarCerillo(); mueve = true; }
     // prende: gas saliendo y el cerillo en la boca
-    if (gs > 0 && !Q.encendido && Q.cerillo === "encendido_en_la_boca") {
+    if (gs > 0 && !Q.encendido && enBoca) {
       Q.encendido = true; tEncendido = 0;
-      if (Q.gas_suelto_s > 3) {
-        llamaradaT = 0; llamaradaTam = 0.05 + Math.min(0.12, Q.gas_suelto_s * 0.012);
-        marcar("llamarada"); vibrar(60);
-        S.suena("flama.llamarada");
-        destello.style.transition = "none"; destello.style.opacity = "1"; requestAnimationFrame(() => { destello.style.transition = "opacity .6s ease-out"; destello.style.opacity = "0"; });
-        aviso("¡Llamarada! Se juntó gas antes de acercar el cerillo. Primero el cerillo encendido en la boca y luego se abre el gas, despacio.");
-      } else S.suena("flama.enciende", { fuerza: 0.4 });
+      // shortcut: por arriba del límite superior Ollin todavía no da llamarada (pedido 12 a D); ahí sigue la regla de antes (más de 3 s
+      // de gas). Cuando D lo cambie, basta el evento «llamarada»
+      if (v.gas_inflamable || (fr > LSE && Q.gas_suelto_s > 3)) flamazo();
+      else {
+        S.suena("flama.enciende", { fuerza: 0.4 });
+        if (Q.huele_a_gas) aviso("Prendió, pero antes salió gas sin flama, y eso siempre es peligroso. Cierra la llave, espera a que se ventile y empieza por el cerillo.");
+      }
       Q.gas_suelto_s = 0;
       mueve = true;
     }
@@ -305,9 +319,9 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     soplo = false; tipo(); OL.cuadro(dt * 1000); tOllin = performance.now();
     Q.tipo_de_flama = tipo();
     if (Q.tipo_de_flama === "calada" && antes !== "calada") { marcar("flama_calada"); S.suena("flama.cala", { fuerza: 0.5 }); aviso("La flama se metió al tubo (se «caló»): arde abajo, junto a la boquilla, y el tubo se pone al rojo. Cierra el gas y vuelve a encender con menos aire."); }
-    // avisoGas: este aviso ya dice que el gas sigue saliendo; «Se oye el gas salir» lo tapaba 2 s después y parecía que se apagó sola
+    // la bandera se pone aquí y no en el cuadro siguiente: «Huele a gas» tapaba este aviso y parecía que se apagó sola
     if (soplo && Q.encendido && Q.tipo_de_flama === "apagada") {
-      Q.encendido = false; marcar("flama_sopla"); tFrio = 0; avisoGas = true; aviso("Demasiado aire: la flama se despegó de la boca y se apagó, pero el gas sigue saliendo. Cierra la llave.");
+      Q.encendido = false; marcar("flama_sopla"); tFrio = 0; Q.huele_a_gas = true; aviso("Demasiado aire: la flama se despegó de la boca y se apagó, pero el gas sigue saliendo. Cierra la llave y espera a que se ventile.");
     }
     if (antes !== Q.tipo_de_flama) mueve = true;
     // el tubo se calienta: desde 20 s de flama (3 s si está calada) y hasta 120 s después de apagar
@@ -319,7 +333,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
       const meta = 20 + (TELA_MAX - 20) * calor() * llega ** 3;   // llega: el gas de arriba de la punta sigue caliente un 25 % más allá
       telaC += (meta - telaC) * (1 - Math.exp(-dt / (meta > telaC ? TELA_SUBE : TELA_BAJA)));
       if (telaC > 500) mueve = true; }
-    if (Q.encendido || Q.gas_suelto_s > 0 || llamaradaT >= 0 || anim || caida) mueve = true;
+    if (Q.encendido || Q.huele_a_gas || fr > 1e-4 || llamaradaT >= 0 || anim || caida) mueve = true;
     return mueve;
   }
 
@@ -367,8 +381,8 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     flamaCerillo.visible = Q.cerillo !== "guardado" && (!anim || (tms - anim.t0) > anim.dur * 0.55);
     if (flamaCerillo.visible) { const k = Math.max(0.35, vidaCerillo / VIDA_CERILLO), p = cabezaMundo(); p.y -= 0.002;
       FLc.poner({ base: p, tms, camara, mezcla: 0.12, alto: 0.024 * k, ancho: 0.0042 * (0.7 + 0.3 * k), cono: 0, conoAlto: 0 }); }
-    // gas que sale sin arder: nube tenue que crece desde la boca
-    const n = Math.min(1, Q.gas_suelto_s / 10);
+    // gas que sale sin arder: nube tenue que crece desde la boca y, al cerrar, se va haciendo chica hasta que se dispersa
+    const n = Q.encendido ? 0 : Math.min(1, Math.sqrt(fr / DENSA));
     const b = puntoBoca();
     nube.forEach((s, i) => {
       s.visible = n > 0.02;
@@ -377,7 +391,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
       s.position.set(b.x + Math.sin(i * 2.1 + tms / 1800) * 0.012 * f, b.y + 0.004 + 0.06 * f, b.z + Math.cos(i * 1.7) * 0.01 * f);
       const tam = 0.02 + 0.07 * f * (0.5 + n);
       s.scale.set(tam, tam, 1);
-      s.material.opacity = 0.32 * n * Math.sin(f * Math.PI);
+      s.material.opacity = 0.5 * n * Math.sin(f * Math.PI);
     });
     // la llamarada: una bola de fuego breve
     if (llamaradaT >= 0) {
@@ -393,7 +407,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     anim = null; animLlave = null; animAire = null; g = null; llamaradaT = -1; bola.visible = false;
     for (const n of Object.keys(marcas)) delete marcas[n];
     Object.assign(Q, INICIAL, Object.fromEntries(Object.entries(arr).filter(([k]) => k in INICIAL)));
-    telaC = 20; tFlama = Q.tubo_caliente ? 25 : 0; tFrio = 1e9; tEncendido = -1; avisoGas = false;
+    telaC = 20; tFlama = Q.tubo_caliente ? 25 : 0; tFrio = 1e9; tEncendido = -1; OL.cargar(OL0); pasado = ""; fr = 0;
     if (Q.encendido && Q.llave === 0) Q.llave = 90;
     guardarCerillo();
     Q.tipo_de_flama = tipo();

@@ -14,6 +14,9 @@ significa **rendimiento sin medir**: no se da por bueno.
 Paso 3 del mechero (controles en Maitl, 23 dic): no agrega triángulos, llamadas ni modelos. El código pesa 7 KB más, comprimido, en el
 mechero y en separación; en separación esa parte baja después de abrir.
 
+Paso 4 (gas suelto con Ollin, 23 dic): tampoco agrega triángulos, llamadas ni modelos. El código pesa 0.4 KB más, comprimido, en
+mechero, separación y termómetro.
+
 ## Revisado sin turno (23 dic)
 
 | Separación, ligera | Hoy | Tope |

@@ -36,7 +36,7 @@ import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.j
 import { crearTlahcuilo } from "../kit/tlahcuilo.js";
 import nivelesMesa from "./niveles.json" with { type: "json" };
 import nivelesFuego from "./fuego/niveles.json" with { type: "json" };
-import { INICIAL as MECHERO0, LLAVE_0, CALOR, TIBIO } from "../mechero/valores.js";   // el quemador completo (con Ollin) llega con el fuego: aquí no estorba al arranque
+import { INICIAL as MECHERO0, LLAVE_0, CALOR, TIBIO, conGas } from "../mechero/valores.js";   // el quemador completo (con Ollin) llega con el fuego: aquí no estorba al arranque
 import { crearCerillo } from "../mechero/cerillo.js";   // el cerillo del mechero: sacarlo, rasparlo en la lija, las dos manos (16 dic)
 import { crearInclinar, crearPellizco, crearFino } from "../kit/gestos.js";
 import { elegirToque, aPantalla as enPantalla, pxPorMetro, MIN_PX } from "../kit/toques.js";
@@ -789,7 +789,7 @@ function colocarTodo(dt = 0) {
 let tAviso = 0;
 function aviso(t, ms = AVISO_MS) { $("aviso-texto").textContent = t; $("aviso").hidden = false; clearTimeout(tAviso); tAviso = setTimeout(limpiarAvisos, ms); cambio(); }
 function limpiarAvisos() { $("aviso").hidden = true; cambio(); }
-const YA_AVISA = new Set(["gas_antes", "tocar_caliente"]);   // quemador.js ya los avisa
+const YA_AVISA = new Set(["gas_antes", "fuga", "tocar_caliente"]);   // quemador.js ya los avisa
 function alEntrarError(e) {
   if (!YA_AVISA.has(e.id)) aviso(e.consecuencia, 7500);
   if (e.id === "con_la_mano" || e.id === "agarre_flojo") { $("escena").classList.add("rota"); setTimeout(() => $("escena").classList.remove("rota"), 1300); }
@@ -1020,7 +1020,7 @@ function prepararKit() {
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
   sesion = crearSesion("separacion-sesion-v1", contados);
   ERRORES = vigilarErrores(L.errores, { sesion, alEntrar: alEntrarError });
-  const pasos = L.guiame.map((p) => ({ ...p, acciones: p.id === "revisar" ? [["Filtrar otra vez", refiltrar]] : null }));
+  const pasos = conGas(L.guiame.map((p) => ({ ...p, acciones: p.id === "revisar" ? [["Filtrar otra vez", refiltrar]] : null })));
   GUIAME = crearGuiame({
     pasos, sesion, responder: (variable, v) => responder(variable, v),
     listo: "Separaste la mezcla como en el laboratorio: la arena se quedó en el papel (no se disuelve) y la sal, en la cápsula (no se evapora).",
@@ -1084,11 +1084,10 @@ function regresarCapsula() {
   E.capsula = capsulaDe;
   if (capsulaDe === "platillo") { E.en_platillo = "la_capsula"; E.fiel_quieto = false; }
 }
-// si el cerillo se consumió antes de abrir el gas, el paso pide otro (como en el mechero); con la llave ya abierta, primero se cierra
-const gasOCerillo = () => (!E.encendido && E.cerillo !== "encendido_en_la_boca" && !(E.cerillo === "guardado" && E.llave >= LLAVE_0) ? "cerillo" : "gas");
 let encuadreDe = "";
 function encuadrarPaso() {
-  const id = guiaActual?.id || "", vista = (id === "boca" || id === "gas") && guiaActual.control === "cerillo" ? (E.cerillo === "guardado" ? "raspar" : "mechero") : VISTA_PASO[id];
+  // con gas suelto, a la llave; si el paso pide otro cerillo (conGas), a la caja o a la boca
+  const id = guiaActual?.id || "", vista = id && E.huele_a_gas ? "llave" : guiaActual?.control === "cerillo" && id !== "sacar" && id !== "cerillo" ? (E.cerillo === "guardado" ? "raspar" : "mechero") : VISTA_PASO[id];
   const clave = guiaActual ? `${GUIAME.G.paso}:${vista}` : "";
   if (clave === encuadreDe) return;
   if (gesto) return;      // con el dedo puesto la cámara no viaja (como en el mechero): encuadra al soltar
@@ -1808,7 +1807,7 @@ function cuadro(t) {
     ERRORES.revisar(s);
     GUIAME.evaluar(s);
     const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
-    guiaActual = a ? { control: a.paso.id === "gas" ? gasOCerillo() : a.control, id: a.paso.id } : null;
+    guiaActual = a ? { control: a.control, id: a.paso.id } : null;
     encuadrarPaso();
     demoDelPaso();
     if (PRUEBA?.reto.activo) PRUEBA.revisar(s);

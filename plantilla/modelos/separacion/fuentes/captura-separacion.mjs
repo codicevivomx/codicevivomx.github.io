@@ -117,6 +117,11 @@ const errores = async (e) => (await S("sesion()")).errores[e] || 0;
 async function hastaQue(f, ms = 8000) { for (let t = 0; t < ms; t += 100) { if (await f()) return true; await w(100); } return false; }
 const res = [];
 const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extra }); console.log(ok ? "ok " : "FALLA", prueba, Object.keys(extra).length ? JSON.stringify(extra) : ""); };
+// 23 dic: «sal» y «masa2» se atoran solo en GitHub. Lo que hace falta para saber si la acción no ocurrió o si la rechazaron:
+// la pesada, la cuchara y lo que contestó la tarjeta, con la hora y los cuadros pintados (qué tan lenta iba la máquina)
+const CAMPOS_ATORO = ["en_platillo", "papel_g", "cuchara", "cuchara_g", "sal_inicial_g", "echando", "jinete_500", "jinete_100", "jinete_10", "lectura", "carga", "desequilibrio", "en_cero", "fiel_quieto", "masa_vacia", "masa_final", "capsula", "capsula_c", "huele_a_gas"];
+const instante = async () => { const s = await ST(); return { ms: Date.now(), cuadros: await S("cuadros()"), ...Object.fromEntries(CAMPOS_ATORO.map((k) => [k, s[k]])),
+  tarjeta: await evalua("(() => { const c = document.getElementById('paso-acciones'), i = c?.querySelector('.kit-respuesta-valor'), n = c?.querySelector('.kit-respuesta-nota'); return { campo: i ? i.value : null, nota: n && !n.hidden ? n.textContent : '' }; })()") }; };
 const vista = async (n) => { await evalua(`__separacion.irA("${n}", true)`); await w(900); };
 const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent");
 const reinicia = async (o = {}) => { await evalua(`(__separacion.empezarDe(${JSON.stringify(o)}), __separacion.cambio(), true)`); await w(300); };
@@ -328,7 +333,7 @@ const ACCIONES = [
   ["pasar", () => verterTodo("vaso_filtrado", "filtrado_mL", (s) => s.capsula_mL > 53)],
   ["sacar", () => D.sacar()],                             // 16 dic: el cerillo del mechero (sacarlo y rasparlo en la lija)
   ["cerillo", () => D.raspar("cerillo")],
-  // el cerillo dura 8 s: si se apagó antes de llegar (máquina lenta), la tarjeta pide otro y se saca otro, como el alumno (igual que en captura-mechero)
+  // el cerillo se consume: si se apagó antes de llegar (máquina lenta), la tarjeta pide otro y se saca otro, como el alumno (igual que en captura-mechero)
   ["boca", async () => { await w(500); if ((await ST()).cerillo === "guardado") { await D.sacar(); await D.raspar("cerillo"); } return arrastrarA("cerillo", "boca", 16); }],
   // si se consumió antes de abrir (la prueba mira la cámara 2.5 s y en GitHub todo va más lento), la tarjeta pide otro
   ["gas", async () => {
@@ -385,7 +390,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (!ok) { vistaMal.push(n); anotaG(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v); }
   };
   // 12 dic (Gato: en el mechero la cámara hacía zoom y lo deshacía sin parar): sin tocar nada, la cámara se queda quieta
-  // 5 s en cada paso (2.5 s con el cerillo prendido: dura 8 s). A 360 px, para no alargar la suite.
+  // 5 s en cada paso (2.5 s con el cerillo prendido: se consume). A 360 px, para no alargar la suite.
   const inquietas = [], avanzaron = [];
   const quieta5 = async (n) => {
     const ms = (await E("cerillo")) !== "guardado" ? 2500 : 5000;
@@ -409,12 +414,12 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (AN === 360) { await quieta5(de); quietos++; }
     if (process.env.FOTOS) await fotoG(`cel-g-${String(k + 1).padStart(2, "0")}-${de}.png`);
     const s0 = (await S("sesion()")).pasos;
-    await f();
+    const antesDe = await instante(), hizo = await f(), alAcabar = await instante();
   // 23 dic: al terminar, la tarjeta se cierra sola a los AVISO_MS (alListo) y guia() vuelve a paso 0. En una máquina lenta la
   // prueba la leía ya cerrada y la daba por atorada. Vale también «cerrada y con el paso contado en la evidencia», que no caduca.
     const ok = await hastaQue(async () => { const p = await paso(); return sig ? pasado(p, sig) : p.paso >= p.de || (!p.activa && (await S("sesion()")).pasos > s0); }, 12000);
     await R.revisar(`paso «${de}»`);
-    if (!ok) { todo = false; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), toque: ultimoToque, e: await ST(), aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent") }); await fotoG(`cel-falla-${de}.png`); break; }
+    if (!ok) { todo = false; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), toque: ultimoToque, hizo, antesDe, alAcabar, a_los_12_s: await instante(), e: await ST(), aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent") }); await fotoG(`cel-falla-${de}.png`); break; }
   }
   const n = await S("L.guiame.length");
   anotaG(`Guíame completo con el archivo de datos (${n} de ${n})`, todo && ((await paso()).paso === n || (await S("sesion()")).pasos === n), await paso());
@@ -481,7 +486,9 @@ if (va("flama")) {
     await evalua(`__separacion.irPaso(${k})`); await reinicia({ ...base }); const sin = await lee();
     anota("Guíame «gas» sin cerillo: la tarjeta pide otro, la flecha va al cerillo y la cámara a la caja", sin.id === "gas" && sin.control === "cerillo" && /raspa otro/.test(sin.texto) && sin.vista === "raspar", sin);
     await reinicia({ ...base, llave: 90 }); const abierta = await lee();
-    anota("Guíame «gas» con la llave abierta y sin flama: primero pide cerrar la llave", abierta.id === "gas" && abierta.control === "gas" && /ciérralo/.test(abierta.texto), abierta);
+    anota("Guíame «gas» con la llave abierta y sin flama: primero pide cerrar la llave", abierta.id === "gas" && abierta.control === "gas" && abierta.vista === "llave" && /ierra la llave/.test(abierta.texto), abierta);
+    await evalua("(__separacion.mq().ponerLlave(0), __separacion.cambio(), true)"); await w(300); const cierra = await lee(), libre = await hastaQue(async () => !(await E("huele_a_gas")), 40000); await w(300); const otra = await lee();
+    anota("Guíame «gas»: ya cerrada, espera a que se ventile y luego pide otro cerillo", /ventile/.test(cierra.texto) && cierra.control === null && libre && otra.control === "cerillo" && /raspa otro/.test(otra.texto), { cierra, otra });
     await evalua("__separacion.abrirGuia(false)"); await w(300); }
   await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()");
   const F = () => S("mq().flamaMedidas()"), AZUL = 50, casi = 23;     // 23°: apenas pasado el límite entre amarilla y azul

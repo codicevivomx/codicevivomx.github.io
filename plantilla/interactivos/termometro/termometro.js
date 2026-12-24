@@ -33,6 +33,7 @@ import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave } from "../mechero/quemador.js";
+import { conGas } from "../mechero/valores.js";
 // estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
 const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
 function grosorDe(o, propios) {
@@ -647,9 +648,7 @@ function prepararKit() {
     concluir: (crudo.concluir.opciones || []).map((o, k) => [crudo.concluir.textos_opciones?.[k] || o, () => elegir(o)]),
     guardado: [["En su estuche", guardarEnEstuche], ["Acostado en la orilla", dejarEnOrilla]],
   };
-  // abrir el gas: si el cerillo se apagó o no está en la boca, la flecha va al cerillo (lo que dice el texto del paso)
-  const gasOCerillo = () => (!E.encendido && E.cerillo !== "encendido_en_la_boca" ? "cerillo" : "gas");
-  pasosGuia = (L.datos.orden_guiame || L.pasos.map((p) => p.id)).map((id) => ({ ...todos[id], acciones: ACCIONES[id] || null, ...(id === "gas" ? { control: gasOCerillo } : {}) }));
+  pasosGuia = conGas((L.datos.orden_guiame || L.pasos.map((p) => p.id)).map((id) => ({ ...todos[id], acciones: ACCIONES[id] || null })));
   GUIAME = crearGuiame({
     pasos: pasosGuia, sesion,
     listo: "Mediste como en el laboratorio: bulbo dentro sin tocar el vaso, ojos a nivel, la curva hasta hervir y el termómetro frío en su estuche.",
@@ -749,12 +748,13 @@ const VISTA_PASO = { revisar: "estuche", sujetar: "estuche", agua: "completa", b
   cerillo: "mechero", boca: "mechero", gas: "mechero", azul: "mechero", apagar: "mechero", sacar: "completa", enfriar: "completa", guardado: "completa" };
 let encuadreDe = "";
 function encuadrarPaso() {
-  const clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}` : "";
+  const fuego = E.huele_a_gas || guiaActual?.control === "cerillo";      // cerrar la llave o traer otro cerillo: al mechero, en cualquier paso
+  const clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}:${fuego}` : "";
   if (clave === encuadreDe) return;
   encuadreDe = clave;
   // la ficha que abrió «revisar» se cierra al pasar al siguiente: en 360 px tapaba la llave del gas (10 dic)
   if (guiaActual && !REC.activo && !$("ficha").hidden) { $("ficha").hidden = true; RES?.quitar(); }
-  const v = guiaActual && VISTA_PASO[guiaActual.id];
+  const v = guiaActual && (fuego ? "mechero" : VISTA_PASO[guiaActual.id]);
   if (v && E.modo === "normal" && !REC.activo && (v !== vistaNormal || orbitado)) irA(v);
 }
 function mallasFlecha(g) {

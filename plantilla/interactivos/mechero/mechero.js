@@ -31,6 +31,7 @@ import { crearTlahcuilo } from "../kit/tlahcuilo.js";
 import { conTintaLimpia } from "../separacion/tinta-deluxe.js";
 import manifiesto from "./niveles.json" with { type: "json" };
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave, LLAVE_0, CALOR } from "./quemador.js";
+import { conGas } from "./valores.js";
 import { crearCerillo } from "./cerillo.js";
 import { crearMandos, TACTO } from "./mandos.js";
 import { candidatosDe, ordenarToques } from "../kit/toques.js";
@@ -708,16 +709,15 @@ const VISTA_PASO = { manguera: "manguera", aire: "collarin", sacar: "raspar", ce
   c_amarilla: "collarin", c_apagar: "llave", t_apagar: "llave" };
 let encuadreDe = "";
 function encuadrarPaso() {
-  const clave = guiaActual ? String(GUIAME.G.paso) : "";
+  // con gas suelto, a la llave; si un paso de flama pide otro cerillo (conGas), a la caja
+  const otra = guiaActual && E.huele_a_gas ? "llave" : guiaActual?.control === "cerillo" && guiaActual.id !== "boca" && E.cerillo === "guardado" ? "raspar" : "";
+  const clave = guiaActual ? `${GUIAME.G.paso}:${otra}` : "";
   if (clave === encuadreDe) return;
   if (gesto) return;      // 16 dic: con algo en la mano la cámara no se mueve (el tubo se salía de la flama); encuadra al soltar
   encuadreDe = clave;
-  const v = guiaActual && (VISTA_PASO[guiaActual.id] || (PR?.id ? "completa" : null));
+  const v = guiaActual && (otra || VISTA_PASO[guiaActual.id] || (PR?.id ? "completa" : null));
   if (v && !REC.activo && (v !== vistaNormal || orbitado)) irA(v);
 }
-// abrir el gas: si el cerillo se apagó o no está en la boca, la flecha va al cerillo (lo que dice el texto del paso)
-// sin flama y con la llave abierta, primero se cierra el gas
-const gasOCerillo = () => (!E.encendido && E.cerillo !== "encendido_en_la_boca" && !(E.cerillo === "guardado" && E.llave >= LLAVE_0) ? "cerillo" : "gas");
 function mallasFlecha(g) {
   const pr = PR?.id && PR.flecha(g.id); if (pr) return pr;    // prácticas: a lo que la mano agarra (aros, mango, fondo del tubo)
   const ms = realceDe(g.control)?.mallas;
@@ -766,7 +766,7 @@ function prepararKit() {
 // el Guíame de la práctica elegida (se vuelve a crear al cambiar de práctica)
 function crearGuia() {
   GUIAME = crearGuiame({
-    pasos: L.guiame, sesion, arranque: L.arranqueGuia, aplicar: () => {}, responder,
+    pasos: conGas(L.guiame), sesion, arranque: L.arranqueGuia, aplicar: () => {}, responder,
     listo: L.listoGuia,
     alListo: () => { if (!tListo) { GUIAS_LISTAS++; tListo = setTimeout(() => { tListo = 0; if (GUIAME.G.paso >= L.guiame.length) abrirGuia(false); }, AVISO_MS); } },
   });
@@ -1077,7 +1077,7 @@ function sincronizarUI() {
 let encendidoAntes = false, gasMax = 0;
 function anotarEncendido() {
   gasMax = Math.max(gasMax, E.gas_suelto_s);
-  if (E.encendido && !encendidoAntes) { sesion.anotar("encendidos", { cerillo_primero: gasMax <= 3, gas_s: +gasMax.toFixed(1) }); gasMax = 0; }
+  if (E.encendido && !encendidoAntes) { sesion.anotar("encendidos", { cerillo_primero: !E.huele_a_gas, gas_s: +gasMax.toFixed(1) }); gasMax = 0; }
   if (!E.encendido && E.llave === 0) gasMax = 0;
   encendidoAntes = E.encendido;
 }
@@ -1134,7 +1134,7 @@ function cuadro(t) {
     ERRORES.revisar(s);
     GUIAME.evaluar(s);
     const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
-    guiaActual = a ? { control: a.paso.id === "gas" ? gasOCerillo() : a.control, id: a.paso.id } : null;
+    guiaActual = a ? { control: a.control, id: a.paso.id } : null;
     encuadrarPaso();
     demoDelPaso();
     if (PRUEBA?.reto.activo) PRUEBA.revisar(s);

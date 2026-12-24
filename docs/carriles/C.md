@@ -2629,6 +2629,12 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
 
 11. **A D, `suites-cambiadas.mjs`:** `probar-maitl-intencion.mjs` ya prueba también el mechero. Falta que corra cuando cambien
     `mechero/tacto.json` o `mechero/mandos.js`; hoy solo corre si cambia la prueba. No lo toqué porque ese cambio dispara todas las suites.
+    Lo mismo para `mechero/probar-gas.mjs` (node) cuando cambien `quemador.js`, `valores.js` o la calibración del gas.
+
+12. **A D, Ollin (`termico.js`): llamarada también por arriba de 9.5 %.** Hoy el evento sale solo entre 2.1 % y 9.5 %. Con más gas no pasa
+    nada, y eso enseña mal: la orilla de la nube se mezcla con aire y sí puede prender. Pedido del coordinador: que por arriba del límite
+    inferior siempre haya llamarada, y que `gas_inflamable` (o un campo nuevo) lo diga igual. Mientras, `quemador.js` conserva ahí la
+    regla de antes; está marcado con `shortcut:` y se quita cuando esto llegue.
 
 ### Para saber
 - **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y

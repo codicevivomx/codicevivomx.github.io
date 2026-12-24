@@ -357,12 +357,30 @@ if (va("errores")) {
   await cel(); await reinicia({});
   await sacarYRaspar();
   anota("raspar sin prepararse: se chamusca, no prende el cerillo y se cuenta", (await errores("sin_proteccion")) === 1 && (await E("cerillo")) === "guardado" && /Prepárate/.test(await aviso()), { aviso: await aviso() });
-  await reinicia(LISTO);
-  await evalua("__mechero.mq().gas(90)");
-  await hastaQue(async () => (await E("gas_suelto_s")) > 3.4, 8000);
-  anota("gas abierto sin flama: se oye y se avisa", /gas/.test(await aviso()));
-  await evalua("__mechero.rasparCerillo()"); await w(300); await evalua("__mechero.mq().acercarCerillo()");
+  // 24 dic: cualquier gas sin flama es un error, también con la llave apenas abierta; hay que cerrar y ventilar para otro cerillo
+  for (const g of [20, 40, 90]) {
+    await reinicia(LISTO); const antes = await errores("fuga");
+    await evalua(`(__mechero.mq().ponerLlave(${g}), __mechero.cambio(), true)`);
+    anota(`gas a ${g}° sin flama: avisa como en «por qué» y se cuenta`, await hastaQue(async () => (await errores("fuga")) === antes + 1, 3000) && /^Huele a gas: avisa a tu maestro/.test(await aviso()), { aviso: await aviso() });
+    await w(2500); await evalua("__mechero.rasparCerillo()"); await w(200); const conGas = await E("cerillo");
+    await evalua("(__mechero.mq().ponerLlave(0), __mechero.cambio(), true)"); await w(150); await evalua("__mechero.rasparCerillo()"); await w(200);
+    anota(`gas a ${g}°: no hay otro cerillo, ni con la llave recién cerrada`, conGas === "guardado" && (await E("cerillo")) === "guardado" && (await E("huele_a_gas")), { conGas, despues: await E("cerillo"), aviso: await aviso() });
+    if (g !== 40) await foto(`cel-ventilando-${g}.png`);
+    const listo = await hastaQue(async () => !(await E("huele_a_gas")), 40000); await evalua("(__mechero.rasparCerillo(), __mechero.mq().acercarCerillo(), __mechero.mq().gas(90))");
+    anota(`gas a ${g}°: ya ventilado, el segundo intento prende sin llamarada`, listo && await hastaQue(() => E("encendido"), 3000) && !(await E("huele_a_gas")) && (await errores("gas_antes")) === 0);
+  }
+  // el Guíame se queda en su paso hasta cerrar y ventilar, aunque la flama ya haya prendido
+  await evalua("__mechero.abrirGuia(true)"); await reinicia(LISTO); await evalua("__mechero.pasoGuia('gas')");
+  await evalua("(__mechero.rasparCerillo(), __mechero.mq().ponerLlave(90), __mechero.cambio(), true)"); await w(3000);
+  await evalua("__mechero.mq().acercarCerillo()");
   anota("cerillo después del gas: llamarada y se cuenta", await hastaQue(async () => (await errores("gas_antes")) === 1, 3000));
+  { await w(1500); const texto = () => evalua("document.getElementById('paso-texto').textContent"), a = await M("guia()"), ta = await texto();
+    anota("Guíame con gas sin flama: no avanza aunque ya prendió, y manda a la llave", (await E("encendido")) && a.id === "gas" && a.control === "gas" && /ierra la llave/.test(ta), { a, ta });
+    await foto("cel-guiame-gas-suelto.png");
+    await evalua("(__mechero.mq().ponerLlave(0), __mechero.cambio(), true)"); await hastaQue(async () => !(await E("huele_a_gas")), 40000); await w(400); const b = await M("guia()");
+    anota("Guíame ya ventilado: el mismo paso pide otro cerillo", b.id === "gas" && b.control === "cerillo" && /raspa otro/.test(await texto()), { b, t: await texto() });
+    await evalua("__mechero.abrirGuia(false)"); }
+  await reinicia(LISTO); await evalua("(__mechero.rasparCerillo(), __mechero.mq().ponerLlave(90), true)"); await w(5000); await evalua("__mechero.mq().acercarCerillo()"); await w(120);
   await foto("cel-llamarada.png");
   await reinicia(LISTO);
   await evalua("__mechero.rasparCerillo()");
@@ -423,7 +441,7 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
   const quietas = [];
   const quieta5 = async (n) => {
     for (let t = 0; t < 40 && (await M("viajando()")); t++) await w(100);
-    const vueltas = (await E("cerillo")) !== "guardado" ? 10 : 20;          // con el cerillo prendido, 2.5 s (dura 8 s)
+    const vueltas = (await E("cerillo")) !== "guardado" ? 10 : 20;          // con el cerillo prendido, 2.5 s (se consume)
     const c0 = await M("cam()"); let mx = 0, viajes = 0;
     // «enfriar» acaba solo (el tiempo corre 12×): si el Guíame ya pasó al siguiente paso, su viaje es de ese paso
     for (let t = 0; t < vueltas; t++) { await w(250); if ((await paso()).id !== n) break; const c = await M("cam()"); mx = Math.max(mx, Math.hypot(c[0] - c0[0], c[1] - c0[1], c[2] - c0[2])); if (await M("viajando()")) viajes++; }
@@ -437,7 +455,7 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
     ["manguera", "sacar", async () => { await recorrer(0, 1); await w(600); await fotoG("cel-guiame-manguera.png"); }],
     ["sacar", "cerillo", async () => { await w(900); await fotoG("cel-guiame-sacar.png"); await sacar(); }],
     ["cerillo", "boca", async () => { await fotoG("cel-guiame-raspar.png"); await rasparLija(); await w(400); }],
-    // el cerillo dura 8 s: si se apaga antes de llegar, la tarjeta pide otro (como el alumno)
+    // el cerillo se consume: si se apaga antes de llegar, la tarjeta pide otro (como el alumno)
     ["boca", "gas", async () => { if ((await E("cerillo")) === "guardado") { await sacarYRaspar(); await w(400); } const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); await fotoG("cel-guiame-cerillo.png"); }],
     ["gas", "azul", async () => {
       if ((await E("cerillo")) !== "encendido_en_la_boca" && !(await E("encendido"))) {
@@ -805,7 +823,7 @@ if (va("flama")) {
   await w(4000);
   anota("collarín: tras ese movimiento la flama sigue prendida 4 s después", (await E("encendido")) && (await E("tipo_de_flama")) !== "sopla", { tipo: await E("tipo_de_flama"), aire: Math.round(await E("collarin")) });
   await evalua("__mechero.mq().ponerAire(90)"); await hastaQue(async () => !(await E("encendido")), 5000); await w(2600);
-  anota("flama que sopla: se apaga con su aviso (demasiado aire) y no lo tapa «Se oye el gas salir»", /Demasiado aire/.test(await aviso()), { aviso: await aviso() });
+  anota("flama que sopla: se apaga con su aviso (demasiado aire) y no lo tapa «Huele a gas»", /Demasiado aire/.test(await aviso()), { aviso: await aviso() });
   // el paso 8 del Guíame, sin tocar nada: la flama sigue
   await reinicia(LISTO); await evalua("__mechero.abrirGuia(true)"); await w(1200); await prepararse(); await recorrer(0, 1); await w(800);
   await sacarYRaspar(); await w(900); { const k = await P("cerillo"), b = await P("boca"); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); }
@@ -1149,10 +1167,10 @@ if (va("fisica")) {
   // el alambre al rojo: cereza en la flama azul; al sacarlo se enfría, el brillo y el temblor bajan solos
   await reinicia({ ...PRACT, sonda_mm: 30 }); await vista("flama");
   const rojo = await hastaQue(async () => { const f = await F(); return f.brilloAlambre > 0.5 && /^#(c|d|e|f)/.test(f.colorAlambre) && f.alambre > 0.5; }, 8000); const fr = await F(); await fotoF("alambre-al-rojo");   // 22 dic (D): las tres a la vez dentro de los mismos 8 s; antes se leía el color justo al cruzar el brillo
-  await evalua("__mechero.sondaA(170)"); await w(100); const e1 = await F(); await w(350); const e2 = await F();   // un alambre delgado deja de brillar en ≈ 1 s
-  const apaga = await hastaQue(async () => (await F()).brilloAlambre === 0, 12000); await hastaQue(async () => (await F()).alambre === 0, 20000); const e3 = await F();   // el aire deja de temblar ya frío (< 120 °C)
+  await evalua("__mechero.sondaA(170)"); const baja = [];   // 23 dic: toda la bajada; dos lecturas fijas caían las dos en el brillo máximo cuando GitHub iba lento (#293)
+  const apaga = await hastaQue(async () => { const f = await F(); baja.push([f.brilloAlambre, f.alambre]); return f.brilloAlambre === 0; }, 12000); await hastaQue(async () => (await F()).alambre === 0, 20000); const e3 = await F();   // el aire deja de temblar ya frío (< 120 °C)
   anota("física: el alambre en la flama se pone al rojo (color de su temperatura) y el aire tiembla encima", rojo && /^#(c|d|e|f)/.test(fr.colorAlambre) && fr.alambre > 0.5, fr);
-  anota("física: fuera de la flama el alambre se enfría poco a poco: brillo y temblor bajan hasta apagarse", e1.brilloAlambre > e2.brilloAlambre && e2.brilloAlambre > 0 && e1.alambre >= e2.alambre && apaga && e3.alambre === 0, { e1: [e1.brilloAlambre, e1.alambre], e2: [e2.brilloAlambre, e2.alambre], e3: [e3.brilloAlambre, e3.alambre] });
+  anota("física: fuera de la flama el alambre se enfría poco a poco: brillo y temblor bajan hasta apagarse", apaga && e3.alambre === 0 && baja.every((x, i) => !i || x[0] <= baja[i - 1][0] + 0.001) && baja.some((x) => x[0] > 0 && x[0] < fr.brilloAlambre - 0.02), { antes: fr.brilloAlambre, baja, al_final: e3.alambre });
   // el cerillo: chispa al prender, humo mientras arde, la madera se ennegrece desde la cabeza; al apagarlo, un hilo de humo
   await reinicia(LISTO); await vista("completa");
   await evalua("__mechero.rasparCerillo()"); await w(700);

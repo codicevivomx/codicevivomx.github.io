@@ -77,22 +77,36 @@ Lo que se agregó al hacerla más rápida (23 dic; causa y medidas en `docs/fide
 Cambia al tacto: una sola vibración al llegar a un tope (la llave vibraba dos veces), el control cede 2° y regresa, y ya no hay un
 pulso cada 15° de giro, porque una llave y un collarín reales no tienen muescas. Termómetro sigue con su arrastre de siempre.
 
-## Paso 4: qué ya sale de Ollin y qué falta decidir
+## Paso 4: la flama y el gas salen de Ollin
 
 **Hecho.** El tipo de flama y el apagado de la que sopla. Se quitaron la regla propia y el reloj de 2.5 s. Los cortes de Ollin son los
 mismos: en 966 combinaciones de llave y collarín las dos reglas dieron el mismo tipo, y la que sopla se apaga a los 2.5 s en las dos.
 Cambia un detalle: entre amarilla y azul, Ollin espera medio grado más de collarín para regresar, y así el color no parpadea en el límite.
 
-**Falta: el gas suelto.** Aquí los tiempos sí cambian. Medido en node el 23 dic; los números de Ollin son de prueba.
+**El gas suelto (decidido el 23 dic).** Se junta según cuánto se abrió la llave. Reglas:
 
-| Llave abierta y sin flama | Hoy | Con Ollin |
+- Cualquier gas sin flama es un error, también con la llave a 20°. Avisa en cuanto sale y el Guíame no avanza, aunque la flama prenda
+  después, hasta cerrar y ventilar (`conGas`, en `mechero/valores.js`, para mechero, separación y termómetro).
+- La apertura solo cambia cuánto se junta, cuánto tarda en irse y qué tan grande es la llamarada.
+- Se da por ventilado con la llave cerrada y menos del 10 % del límite inferior de inflamabilidad, el umbral de «atmósfera peligrosa» de
+  OSHA ([29 CFR 1910.146](https://www.law.cornell.edu/cfr/text/29/1910.146)). Hasta entonces no hay otro cerillo.
+- Si el cerillo llega a la boca con la llave ya cerrada y todavía hay mezcla, también hay llamarada.
+- **Por arriba del límite superior (9.5 %) sigue la regla de antes** (más de 3 s de gas), porque Ollin ahí no emite «llamarada» (pedido 12
+  a D). Con la calibración de hoy no se llega: al tope se junta 6.2 %.
+
+Los tiempos salen de números de **calibración** (gasto, volumen y ventilación). No se muestran al alumno ni son dato real. Node:
+
+| Llave abierta y sin flama | Antes | Con Ollin (calibración) |
 |---|---|---|
 | Llamarada, llave al tope | desde 3 s | desde 1.7 s |
-| Llamarada, llave a 60° | desde 3 s | desde 3.0 s |
 | Llamarada, llave a 40° | desde 3 s | desde 7.9 s |
-| Llamarada, llave a 20° | desde 3 s | nunca: no se junta bastante |
-| Al cerrar la llave (tope) | depende de cuánto salió | deja de prenderse a los 4.4 s |
-| «Huele a gas» | a los 10 s | no lo dice: hay que elegir desde cuánto gas |
+| Llamarada, llave a 20° | desde 3 s | no se junta bastante; el error es el mismo |
+| Ventilar después de 12 s, a 20°, 40° y tope | depende del tiempo | 6, 10 y 13 s |
+
+Pruebas: `probar-gas.mjs` (node: 20°, 40° y tope; pronto, tarde y muy tarde; cerrar, ventilar y volver) y `SOLO=errores` en Chrome.
+
+**El cerillo** arde 18 s en las tres piezas (`VIDA_CERILLO`). Es calibración: la norma de cerillos de EE. UU. (16 CFR 1202) no fija un
+tiempo y lo demás que hay son páginas generales que dicen de 10 a 15 s. La tarjeta solo dice «unos segundos».
 
 **Decidido el 22 dic:** el aire que tiembla va en ligera y alta; en deluxe queda apagado, pendiente de A.
 
