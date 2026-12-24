@@ -574,6 +574,26 @@ export function juntar(raiz, { cuerpoDe = () => null, sinJuntar = () => false } 
   return { antes, despues, ms: Math.round(performance.now() - t0) };
 }
 
+// Rayas que no se pierden (pedido de G, 24 dic): en ligera (un punto por pixel, sin suavizado) una raya de escala más delgada que un pixel solo
+// se pinta si cae en el centro de uno, y en la regla faltaban justo las rayas que había que leer. Cada triángulo muy alargado de un grabado
+// lleva además una línea por su lado más largo: una línea mide al menos un pixel a cualquier distancia, y va por dentro de la raya (de cerca no se nota).
+/** @param {any} malla un grabado plano o su junta · @returns {any} las líneas, ya colgadas de la malla, o null si no tiene rayas delgadas */
+export function rayasFinas(malla, proporcion = 6) {
+  const g = malla.geometry, p = g?.attributes?.position; if (!p || malla.children.some((/** @type {any} */ c) => c.userData.cvRayas)) return null;
+  const ix = g.index, col = g.attributes.color, n = ix ? ix.count : p.count, pos = [], cs = [], v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], ab = new THREE.Vector3(), ac = new THREE.Vector3();
+  for (let t = 0; t + 2 < n; t += 3) {
+    const i = [0, 1, 2].map((k) => (ix ? ix.getX(t + k) : t + k)); for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(p, i[k]);
+    let L = 0, k0 = 0; for (let k = 0; k < 3; k++) { const d = v[k].distanceTo(v[(k + 1) % 3]); if (d > L) { L = d; k0 = k; } }
+    const area2 = ab.subVectors(v[1], v[0]).cross(ac.subVectors(v[2], v[0])).length(); if (!(L > 0) || !(area2 > 0) || L * L < proporcion * area2) continue;      // alto = area2 / L
+    for (const k of [k0, (k0 + 1) % 3]) { pos.push(v[k].x, v[k].y, v[k].z); if (col) cs.push(col.getX(i[k]), col.getY(i[k]), col.getZ(i[k])); }
+  }
+  if (!pos.length) return null;
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); if (col) geo.setAttribute("color", new THREE.Float32BufferAttribute(cs, 3));
+  const mat = new THREE.LineBasicMaterial({ color: col ? 0xffffff : malla.material.color, vertexColors: !!col, depthWrite: false }), l = new THREE.LineSegments(geo, mat);
+  l.name = "cv_rayas"; l.userData.cvRayas = true; l.renderOrder = malla.renderOrder; l.onBeforeRender = () => { mat.colorWrite = malla.material?.visible !== false; };      // si la pieza esconde el grabado por su material, las líneas también
+  malla.add(l); return l;
+}
+
 export function materialRealce(color = "#a8323e") {   // contorno grueso de color para resaltar un control
   return new THREE.ShaderMaterial({
     vertexShader: VS_CONTORNO, fragmentShader: FS_CONTORNO, side: THREE.BackSide, depthWrite: false,

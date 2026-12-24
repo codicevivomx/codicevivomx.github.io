@@ -19,7 +19,7 @@
 //
 // El manifiesto (un solo archivo por pieza) dice qué baja cada nivel: cambiar un paquete por otro es cambiar su renglón.
 import * as THREE from "three";
-import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil } from "./npr.js";
+import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil, rayasFinas } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
 import { crearTinta, conoDeLuz, TINTAS, TINTA_DELUXE } from "./tinta.js";
@@ -277,6 +277,8 @@ export function crearTlahcuilo(op) {
       // se dibujaba encima y la teñía (cuadro 26, «Mejilla azul de metileno» sobre papel verdoso)
       else if (o.isMesh && calcaSuelta(o) && !o.material.depthWrite) o.renderOrder = Math.max(o.renderOrder, 0.5);
     });
+    // ligera: las rayas delgadas de las escalas llevan una línea para no perderse entre pixeles (kit/npr.js, rayasFinas)
+    if (V.nivel === "ligera") { const planos = []; for (const p of V.perchas.values()) p.traverse((o) => { if (o.isMesh && o.material.isMeshBasicMaterial && o.material.visible !== false && (o.userData.cvJunta || o.material.userData?.tipo === "plano")) planos.push(o); }); for (const o of planos) rayasFinas(o); }
     V.led = null;
     for (const o of V.mallas) if (o.material.userData?.tipo === "led") V.led = o.material;
     // la sombra sobre la mesa (kit/sombra.js): la proyecta lo que se ve del instrumento, no sus contornos ni sus luces
@@ -514,7 +516,7 @@ export function crearTlahcuilo(op) {
   function soltar(nivel) {
     const V = vestidos[nivel];
     if (!V || T.nivel === nivel) return false;
-    for (const p of V.perchas.values()) { p.traverse((o) => { if (o.isMesh && o.userData.cvJunta) { o.geometry.dispose(); o.material.dispose?.(); } else if (o.isMesh) o.geometry?.dispose(); }); p.parent?.remove(p); }
+    for (const p of V.perchas.values()) { p.traverse((o) => { if (o.isMesh && o.userData.cvJunta) { o.geometry.dispose(); o.material.dispose?.(); } else if (o.isMesh) o.geometry?.dispose(); else if (o.userData.cvRayas) { o.geometry.dispose(); o.material.dispose(); } }); p.parent?.remove(p); }
     soltarPerfil(V.perfil.id);
     delete vestidos[nivel];
     anota("soltó", { nivel });
