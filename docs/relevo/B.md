@@ -8,7 +8,7 @@
 Está en `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`; las reglas, en `C:\Users\Gato\Documents\CLAUDE.md`. Gato duerme: no esperar respuestas.
 Subir con `[skip ci]`; no mirar corridas ni arreglar rojos de GitHub. Sin subagentes. Una marca aquí por paso:
 1. [ ] Etapa 1 de «Entrar a la célula» vista y subida. No empezar la etapa 2.
-2. [ ] Propuestas en `docs/propuestas/`: paramecio, Clasifica, Vacunas y El canal (una página cada una).
+2. [x] Propuestas en `docs/propuestas/`: paramecio, Clasifica, Vacunas y El canal (una página cada una).
 3. [ ] Prototipo de El canal, rama nueva `prototipos/b-el-canal`, carpeta `plantilla/interactivos/el-canal/`: de la orilla a entrar al agua, 20 segundos, y la sorpresa.
 4. [ ] Reunión: `amoxtli-reunion\B.md`, y `RESUMEN.md` si ya están los otros seis.
 
