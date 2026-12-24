@@ -139,6 +139,32 @@ bombea fuera y la bacteria es tan chica que cabe entera en el núcleo de la cebo
   | Tamaño de la célula: 140–380 × 44–84 µm; núcleo de radio 8–11.5 µm | — | el dibujo de `celulas.js` (`crearCebolla`), que sale de `docs/microscopio-tutorial.md` y de las fotos de `fotos/creditos.json` (µm por píxel estimados: **verificar**) |
   | Rapidez de la plasmólisis (minutos) y concentración de la sal que la causa | — | **verificar**. El prototipo usa una escala de tiempo de prueba (k) marcada así |
 
+#### Los motores en la célula (23 dic 2026, `sub-celula-vegetal/c/`)
+
+- **Conectados:** Tlamatini (misterio y dos predicciones: la sal y el agua de la llave), Amatl (página, dos descubrimientos;
+  las páginas viejas siguen) y Caquiztli (gota, gotero, papel y guardar, prestados de `ph`). Lo declarado: `comun/datos.js`.
+- **Desde la unidad** (`?unidad=…`): sin misterio, sin predicción y sin cuaderno, porque los pone la unidad.
+- **Tlahcuilo, no aplica:** la célula son renders en capas; no hay un `.glb` con niveles que elegir.
+- **Maitl, pendiente:** los gestos (gotero, papel, perillas) son propios; pasan cuando Maitl tenga gestos de una mesa 2D.
+- **Ollin, pendiente:** ver abajo.
+
+**Ollin en la célula: ¿debe llevar el agua y la sal? Sí.** Hoy las lleva `comun/osmosis.js` con números de prueba (**verificar**),
+y es la misma sal que ya disuelve el módulo térmico: una sola cuenta de masa evita dos verdades. No se hizo. A
+`kit/ollin/materia` (0.1.0, prototipo) le falta:
+
+1. **Una membrana entre dos recipientes:** que pase el agua y no la sal, según la diferencia de solutos. Hoy todo lo que pasa
+   de un recipiente a otro pasa junto.
+2. **Un tope elástico:** la pared celular, que no deja crecer más y hace que la célula empuje (turgencia). El aviso de
+   «se despegó» y «se recuperó» saldría de ahí como evento, con su causa.
+3. **Una película delgada con zonas:** el agua bajo el cubreobjetos no es pareja; la sal entra por una orilla y avanza. Sus
+   recipientes son de un solo valor, y cada célula necesita la concentración de su lugar.
+4. **Papel que jala agua:** `absorbe_g_por_g` está sin dato y no hay capilaridad.
+5. **Gotas:** están en el diseño (goteo), sin programar; aquí además son de microlitros.
+6. **Datos con fuente:** concentración del agua con sal, solutos de la vacuola de la cebolla y rapidez con que pasa el agua por
+   la membrana. Sin ellos Ollin daría la misma animación con más código.
+
+El orden que conviene: primero 6 (los datos), luego 1 y 2 (se puede probar con una sola célula), y al final 3 a 5.
+
 ### 2. Bacteria (yogur)
 
 **Pregunta:** ¿qué tiene por dentro algo que a 40× es solo una rayita?

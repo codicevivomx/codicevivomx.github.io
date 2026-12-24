@@ -72,9 +72,10 @@ arranque ni procesador frenado). D las corre en una sola ronda, con la PC libre:
 | B | `plantilla/interactivos/unidad-lo-vivo-de-cerca/` (segunda vuelta, 23 dic) | no tiene niveles: es una página sin 3D | Arranque hasta poder tocar «Seguir»; al abrir el paso 2, arranque del microscopio dentro del marco (`microscopio-demo/?incognita=1&muestra=charco&guia=enfocar`) a 360 × 640 | Página: **verificar** (no encontré tope escrito para una página sin 3D). Microscopio en el marco: el mismo tope que tenga suelto (es de A) |
 | B | `plantilla/interactivos/unidad-lo-vivo-de-cerca/` con los tres motores (23 dic, noche) | no tiene niveles: es una página sin 3D | Arranque hasta poder tocar «Investigar». Suma 165 KB del kit sin comprimir (unos 53 KB comprimidos: `guiame.js`, `cuaderno.js`, `caquiztli.js`, `sonido.js` y lo que traen) y, al primer toque, los sonidos | Página: **verificar** (no hay tope escrito para una página sin 3D) |
 | B | `plantilla/interactivos/sub-celula-vegetal/c/?unidad=lo-vivo-de-cerca` | ligera | Cuadros por segundo en el peor caso (`__sub.peorCaso(true)`, procesador ×6). Cambió el alto de la escena en pantallas de menos de 640 px de alto y el orden de capas de la guía | 30 cuadros por segundo o más |
+| B | `plantilla/interactivos/sub-celula-vegetal/c/`, abierta sola, con tres motores (23 dic, noche) | ligera | Arranque hasta poder tocar «Investigar». Suma unos 165 KB del kit sin comprimir; triángulos 0 (son renders), capas y texturas sin cambio | Arranque de 5 s |
 | B | `plantilla/interactivos/sub-paramecio/` | ligera | Lo mismo. Cambió dónde se dibuja la etiqueta del ocular y las tiras de papel usadas | 30 cuadros por segundo o más |
 
-Para medir célula y paramecio basta correr sus suites **sin** `SIN_MEDIR=1` (`sub-celula-vegetal/pruebas/probar-sub-celula.mjs`,
+Para medir célula y paramecio basta correr sus suites **sin** `SIN_MEDIR=1` (`sub-celula-vegetal/pruebas/probar-look-dev.mjs <carpeta> c <ancho>`,
 `sub-paramecio/pruebas/probar-paramecio.mjs`): el bloque de «ligera con CPU ×6» es la medición.
 
 ## Lo que sí se revisó sin medir (23 dic, segunda vuelta de la unidad)

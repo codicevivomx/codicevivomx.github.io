@@ -15,6 +15,16 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
+- **Los motores en célula, Clasifica y Vacunas (23 dic, rama `unidades/lo-vivo-motores`).** Nada se parchó en las piezas.
+  - **A A · Caquiztli:** (12) eventos propios de la célula en `kit/sonidos/eventos.js`: `sub-celula-vegetal/gota.cae`,
+    `…/gotero.asienta`, `…/papel.sale`, `…/pagina.guarda`, `…/micrometrico.gira` y `…/revolver.cae`. Hoy usa prestados
+    cuatro de `ph`; el micrométrico y el revólver no suenan.
+  - **A D:** (13) `revisar-motores.mjs` lee `<pieza>/index.html`; en la célula eso es el **prototipo viejo**, no la página
+    que se usa (`c/index.html`). Por eso el tablero la sigue marcando 0 de 6 aunque tenga tres motores. Que lea `c/`, o que
+    Gato autorice que `index.html` abra la versión final. (14) Registrar en `SUITES` las de la célula:
+    `probar-look-dev.mjs <carpeta> c <ancho>` (con `SIN_MEDIR=1`) y `probar-motores.mjs`.
+  - **A D · Ollin:** (15) lo que le falta a `kit/ollin/materia` para llevar el agua y la sal de la célula:
+    `docs/sub-simuladores.md` §1, «Ollin en la célula». Es para planearlo; no urge.
 - **La unidad estrena los motores (23 dic, rama `unidades/lo-vivo-motores`).** Lo que faltó en cada motor; nada se
   parchó en la unidad.
   - **A A · Caquiztli:** (1) eventos propios en `kit/sonidos/eventos.js`: `unidad-lo-vivo-de-cerca/foto.enfoca` y
@@ -34,8 +44,8 @@ Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
   - **A E · Amatl:** (9) `cuaderno.css` trae colores crema y café: chocan con la regla nueva. Van con la base de F.
   - **A D:** (10) **GitHub no corre la suite de la unidad**, ni la de la célula ni la del paramecio: no están en `SUITES` de
     `suites-cambiadas.mjs`. Mi reporte anterior decía que sí, y era un error. Registrar `probar-motores.mjs` (menos de 1 min por
-    ancho), `probar-unidad.mjs` (17.5 min los tres anchos con la PC cargada; hoy, un ancho completo en unos 2 min), y las de célula y
-    paramecio con `SIN_MEDIR=1`.
+    ancho), `probar-unidad.mjs` (17.5 min los tres anchos con la PC cargada; hoy, un ancho completo en unos 2 min), y las de célula
+    (`probar-look-dev.mjs`; la que yo nombraba, `probar-sub-celula.mjs`, es la del prototipo viejo) y paramecio con `SIN_MEDIR=1`.
 
 - **Unidad «Lo vivo de cerca», etapa 1 (22 dic, `docs/unidad-lo-vivo-de-cerca.md` §3 y §5).**
   - **A A · microscopio:** (1) un modo «sin nombre» (p. ej. `?incognita=1`): que la laminilla no diga qué es en el
@@ -1490,8 +1500,8 @@ quedó cada cosa: `docs/unidad-lo-vivo-de-cerca.md`, §12.
   de papel completa. La etiqueta que vi en captura fue «Macronúcleo»; «Surco oral» en particular no la vi en pantalla
   (la regla que la mete al círculo es la misma para todas). A 360 y 412 no se corrió: queda para GitHub.
 - **Rendimiento sin medir** (regla de la construcción relámpago): `docs/medidas-pendientes.md`. Sin cambio en
-  triángulos, llamadas de dibujo ni texturas; la página pesa 48 KB más una foto de 127 KB. Las suites de célula y
-  paramecio aceptan `SIN_MEDIR=1`.
+  triángulos, llamadas de dibujo ni texturas; la página pesa 48 KB más una foto de 127 KB. La suite del
+  paramecio acepta `SIN_MEDIR=1`; la de la célula final (`probar-look-dev.mjs`), desde la noche del 23 dic (antes no: fue un error mío).
 
 **Decisiones que tomé**
 1. Vista del maestro = `?maestro=1`, no el modo clase: el proyector lo ven los alumnos.
@@ -1528,3 +1538,18 @@ Sale de `origin/integracion/ronda-3` y trae `6c1cda86`. Detalle: `docs/unidad-lo
 2. La unidad prende el sonido al primer toque si el volumen de Ajustes es mayor que 0: no tiene botón propio.
 3. Los dos descubrimientos se guardan solos; la página del paso 7, solo si el alumno toca «Guardar en mi cuaderno».
 4. Una vez vista la célula, la predicción ya no se puede cambiar (regla de Tlamatini).
+
+### 23 dic (noche) · los motores en célula, Clasifica y Vacunas · rama `unidades/lo-vivo-motores`
+
+**Célula vegetal** (`sub-celula-vegetal/c/` y `comun/`; detalle en `docs/sub-simuladores.md` §1)
+- **Conectados:** Tlamatini, Amatl y Caquiztli. Abierta sola trae su misterio, dos predicciones y cuaderno; desde la unidad, nada de eso.
+- **No aplica o queda pendiente:** Tlahcuilo no aplica (renders, sin `.glb`); Maitl, pendiente (gestos propios de una mesa 2D); Ollin, pendiente (pedido 15).
+- **Código propio que se fue:** la ventana del cuaderno y su guardado en `cv-cuaderno`. Las páginas viejas siguen: las copia Amatl.
+- **Colores:** todos en un bloque al inicio de `comun/interfaz.css` (lo comparte el paramecio), con los mismos valores.
+- **Pruebas:** `probar-motores.mjs` (nueva) limpia a 390 y a 360; `probar-look-dev.mjs` completa a 360, limpia; unidad en modo corto a
+  390, limpia. Paramecio: solo capturas, sin cambio a la vista.
+- **Falló:** nada en la corrida final. Sigue: el revólver del microscopio no gira con el dedo por el ocular (pedido (d) a A).
+- **Sin probar:** celular de verdad, sonido con el oído, 412, proyector, y la plasmólisis dentro de la unidad después de este cambio
+  (el modo corto no llega a ese paso; la práctica con `?unidad=` sí se probó sola).
+- **El tablero la marca 0 de 6** porque lee el prototipo viejo (pedido 13). **Decide Gato:** ¿`index.html` puede abrir la versión final?
+- **Rendimiento sin medir.**
