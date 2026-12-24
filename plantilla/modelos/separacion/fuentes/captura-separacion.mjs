@@ -37,7 +37,7 @@ const va = (g) => { const si = TANDA ? (TANDA === 1) === TANDA_1.includes(g) : !
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".mp3": "audio/mpeg" };
 const srv = createServer((q, r) => {
-  const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"), f = join(...(u.startsWith("/contenido/") ? [SITIO, "..", ".."] : [SITIO]), u);   // los textos de «¿Por qué?» viven en contenido/
+  const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"), f = join(...(u.startsWith("/contenido/") ? [SITIO, "..", ".."] : /^\/(interfaz|pagina)\//.test(u) ? [SITIO, ".."] : [SITIO]), u);   // los textos de «¿Por qué?» viven en contenido/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 3600000);   // tres Guíame completos de 44 pasos

@@ -2651,6 +2651,13 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
     dice que basta llamarlo en el mismo cuadro. `mechero/hallazgos.js` copia el lienzo antes; lo mejor sería que `hallazgo()` lo copie al entrar.
 16. **A E, Tlamatini: una predicción se salta sola** si la condición del paso `compara_tras` ya se cumplía desde antes (algo que pasó en un paso
     anterior). En mis dos piezas lo arreglé en la condición del paso; conviene que la receta lo avise.
+17. **A D, urgente: que las pruebas del kit vean la interfaz 1.0.** Mechero, separación y balanza ya enlazan `../../interfaz/fundamentos.css`, que está
+    fuera de `plantilla/interactivos`. Las pruebas que sirven esa carpeta responden 404 y revisan la página sin sus colores ni medidas. En
+    `probador.mjs` (`arrancar`): si la ruta empieza con `/interfaz/` o `/pagina/`, buscarla en `join(raiz, "..")`. Lo mismo en las que tienen
+    servidor propio y abren mis páginas: `medir-arranque`, `revision-uso`, `probar-kit`, `probar-por-que`. En mis cuatro capturas ya está.
+18. **A A, al pasar el kit a la interfaz 1.0:** en mis tres páginas ya están `fundamentos.css`, `puente.css` y `<body class="ax" data-tema="claro">`. Si el
+    kit los enlaza, avísame y los quito. `piezas.css` no se puede enlazar todavía: el HTML del kit usa `.sobre`, `.aviso`, `.boton`, `.principal` y `.estado`
+    con otro sentido.
 
 ### Para saber
 - **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y

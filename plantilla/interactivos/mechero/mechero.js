@@ -115,18 +115,20 @@ function distPara(tam) {
 }
 // «Ver todo» del kit (CAM.verTodo): todo cabe en la franja libre, sin la tarjeta ni los chips «Prepárate» y
 // «Controles alternativos» (12 dic, Gato: la caja de cerillos quedaba medio tapada)
-const DIR_TODO = [0.42, 0.42, 1], EVITAR = ["#preparar > summary", "#alternativos > summary"];
+const DIR_TODO = [0.42, 0.42, 1];
+// en PC «Controles alternativos» va en el panel de la derecha, fuera del lienzo: contarlo alejaba la cámara de más
+const evitar = () => ["#preparar > summary", ...(innerWidth < innerHeight ? ["#alternativos > summary"] : [])];
 // shortcut: con marco, CAM.verTodo mide la mesa para la franja sin los chips de `evitar` pero la centra en el marco del kit,
 // que no los cuenta (solo ve lo del centro): lo de abajo quedaba bajo el chip «Prepárate» a 360 px (13 dic). Aquí se corre la
 // mira la mitad de la diferencia; quitar cuando el kit lo haga (pedido a A en docs/carriles/C.md).
 function verTodo() {
-  const o = { dir: DIR_TODO, evitar: EVITAR, margen: 0.85 }; if (PR?.id) o.objetos = [...todosTocables().filter((m) => !PR.tocables.includes(m)), ...PR.marco()];
+  const o = { dir: DIR_TODO, evitar: evitar(), margen: 0.85 }; if (PR?.id) o.objetos = [...todosTocables().filter((m) => !PR.tocables.includes(m)), ...PR.marco()];
   // prácticas: lo que se mueve (pinzas, cápsula, tubo) no decide el encuadre —al moverlo (o en la demo) la cámara viajaba bajo el
   // dedo, 17 dic—; deciden las marcas fijas: dónde reposa cada cosa y dónde quedan aros y mango al usarlos
   const p = alcanzable(CAM?.verTodo(o));   // 0.85: ≥ 30 px de orilla, donde la flecha del kit ya no se recorre
   const M = CAM?.marco?.(); if (!p || !M || !(M.b > M.a)) return p;
   const r = renderer.domElement.getBoundingClientRect(); let a = M.a, b = M.b;
-  for (const sel of EVITAR) for (const el of document.querySelectorAll(sel)) {
+  for (const sel of evitar()) for (const el of document.querySelectorAll(sel)) {
     if (el.closest("[hidden]")) continue;
     const q = el.getBoundingClientRect(); if (!q.height || q.bottom <= r.top || q.top >= r.bottom) continue;
     if ((q.top + q.bottom) / 2 < r.top + r.height / 2) a = Math.max(a, q.bottom - r.top + 6); else b = Math.min(b, q.top - r.top - 6);
@@ -1455,6 +1457,6 @@ window.__mechero = {
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, gesto: () => gesto && { ...gesto, mech: !!gesto.mech }, mano: () => MANO.estado(), manoIzq: () => MANO_IZQ.estado(), chispas: () => CERILLO.cuenta().chispas, cerilloFuera: () => +MQ.cabezaMundo().distanceTo(partes.mechero_caja_cerillos.getWorldPosition(new THREE.Vector3())).toFixed(4), cajaYBase: () => { const c = new THREE.Box3().setFromObject(partes.mechero_caja_cerillos), b = new THREE.Box3().setFromObject(partes.mechero_base), cc = c.getCenter(new THREE.Vector3()), bc = b.getCenter(new THREE.Vector3()); return { sep: +(Math.hypot(cc.x - bc.x, cc.z - bc.z) - (b.max.x - b.min.x) / 2 - Math.hypot(c.max.x - c.min.x, c.max.z - c.min.z) / 2).toFixed(4), y: +c.min.y.toFixed(4), toca: c.intersectsBox(b) }; }, cer: () => ({ fase: CER.fase, s: +CER.s.toFixed(4), k: +CER.k.toFixed(3), sobre: Math.round(CER.sobre) }),
   agarrePantalla: (izq) => { const p = (izq ? MANO_IZQ : MANO).puntoAgarre(); return p && aPantalla(p); }, estiloManos: (e) => { MANO.ponerEstilo(e); MANO_IZQ.ponerEstilo(e); cambio(); return MANO.estilo; },
   mechero: () => ({ alto: MQ.puntoBoca().y - new THREE.Box3().setFromObject(partes.mechero_base).min.y }),   /* de la mesa a la boca del tubo */
-  demoMano: (c) => MANO.demo(DEMOS[c]()), doblez: () => ({ fuerza: DOBLA.fuerza, grietaY: grieta.getWorldPosition(new THREE.Vector3()).y }), raspa: () => ({ hecho: RASPA.hecho, vMax: RASPA.vMax, vLija: RASPA.vLija, dLija: RASPA.dLija, activo: RASPA.activo }), cortadas: () => CAM.cortadas({ evitar: EVITAR }),
+  demoMano: (c) => MANO.demo(DEMOS[c]()), doblez: () => ({ fuerza: DOBLA.fuerza, grietaY: grieta.getWorldPosition(new THREE.Vector3()).y }), raspa: () => ({ hecho: RASPA.hecho, vMax: RASPA.vMax, vLija: RASPA.vLija, dLija: RASPA.dLija, activo: RASPA.activo }), cortadas: () => CAM.cortadas({ evitar: evitar() }),
 };
 if (CAPTURA && CAPTURA !== "frio") iniciar();

@@ -191,15 +191,15 @@ const VISTAS = {
 };
 // «Ver todo» del kit (CAM.verTodo, 11 dic, Gato: la balanza salía cortada en su cel): toda la mesa cabe en la franja
 // libre del lienzo, sin la tarjeta ni el chip «Controles alternativos»
-const EVITAR = ["#alternativos > summary"];
+const evitar = () => (innerWidth < innerHeight ? ["#alternativos > summary"] : []);   // en PC va en el panel de la derecha, fuera del lienzo
 // shortcut: con marco, CAM.verTodo mide la mesa para la franja sin los chips de `evitar` pero la centra en el marco del kit,
 // que no los cuenta (solo ve lo del centro): lo de abajo quedaba bajo el chip «Prepárate» a 360 px (13 dic). Aquí se corre la
 // mira la mitad de la diferencia; quitar cuando el kit lo haga (pedido a A en docs/carriles/C.md).
 function verTodo() {
-  const o = { dir: VISTAS.completa[1], evitar: EVITAR }, p = CAM?.verTodo(o);
+  const o = { dir: VISTAS.completa[1], evitar: evitar() }, p = CAM?.verTodo(o);
   const M = CAM?.marco?.(); if (!p || !M || !(M.b > M.a)) return p;
   const r = renderer.domElement.getBoundingClientRect(); let a = M.a, b = M.b;
-  for (const sel of EVITAR) for (const el of document.querySelectorAll(sel)) {
+  for (const sel of evitar()) for (const el of document.querySelectorAll(sel)) {
     if (el.closest("[hidden]")) continue;
     const q = el.getBoundingClientRect(); if (!q.height || q.bottom <= r.top || q.top >= r.bottom) continue;
     if ((q.top + q.bottom) / 2 < r.top + r.height / 2) a = Math.max(a, q.bottom - r.top + 6); else b = Math.min(b, q.top - r.top - 6);
@@ -2074,7 +2074,7 @@ window.__separacion = {
   liquidos: () => Object.fromEntries(Object.entries({ A: LA, B: LB, P: LP, C: LC }).map(([k, q]) => [k, { v: +q.volumen.toFixed(2), cap: +q.cap.toFixed(2), total: +q.total.toFixed(1), inc: +q.inclinacion.toFixed(2) }])),
   rayos: (x, y) => { rayo({ clientX: x, clientY: y }); return rc.intersectObjects(tocables, false).slice(0, 6).map((h) => [h.object.name || h.object.userData.nombre, nombreDe(h.object), tipoDe(h.object), +h.distance.toFixed(3), visibleArriba(h.object)]); },
   listo: () => !!GUIAME && !!MQ, cambio, sonido: sonidoActivo, mq: () => MQ,
-  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, cortadas: () => CAM.cortadas({ evitar: EVITAR }), calidad: () => CAL.nivel,
+  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, cortadas: () => CAM.cortadas({ evitar: evitar() }), calidad: () => CAL.nivel,
   orilla: () => orillaDe([LPR, LA, LB, LP, LC]),
   info: () => renderer.info.render, cuadros: () => CUADROS,
 };

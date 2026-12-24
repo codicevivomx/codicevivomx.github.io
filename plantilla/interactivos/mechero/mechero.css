@@ -6,37 +6,37 @@
 .preparar, .m-alternativos { position: absolute; top: calc(var(--arriba) + 178px); z-index: 4; color: var(--tinta); }
 .preparar { left: 10px; max-width: calc(50vw - 16px); }
 .m-alternativos { right: 10px; }
-.preparar summary, .m-alternativos summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 36px;
-  padding: 6px 14px; border-radius: 999px; font: 600 13px var(--ui); background: var(--papel); border: 1px solid var(--linea);
-  color: var(--tinta-2); box-shadow: var(--sombra); }
+.preparar summary, .m-alternativos summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px;
+  padding: 0 12px; border-radius: var(--r-control); font: 600 var(--t-chica) var(--ui); background: var(--v-denso); border: 0;
+  color: var(--v-tinta); box-shadow: var(--v-sombra); }
 .preparar summary::-webkit-details-marker { display: none; }
-.preparar summary b { font-variant-numeric: tabular-nums; color: var(--coral); }
-.preparar.completo summary b { color: var(--anil); }
+.preparar summary b { font-variant-numeric: tabular-nums; color: var(--tinta); }
+.preparar.completo summary b { color: var(--bien); }
 .preparar.completo summary b::after { content: " ✓"; }
-.preparar.guiada summary { box-shadow: 0 0 0 3px var(--coral); }
-.preparar-lista { display: grid; gap: 6px; margin-top: 6px; width: min(64vw, 240px); padding: 8px; border-radius: 16px;
-  background: var(--papel); border: 1px solid var(--linea); box-shadow: var(--sombra); }
-.preparar-lista button { min-height: 44px; padding: 6px 12px 6px 36px; border-radius: 12px; border: 1px solid var(--linea); text-align: left;
-  position: relative; background: transparent; color: var(--tinta); font: 600 14px var(--ui); cursor: pointer; }
+.preparar.guiada summary { box-shadow: 0 0 0 3px var(--acento); }
+.preparar-lista { display: grid; gap: 6px; margin-top: 6px; width: min(64vw, 240px); padding: 8px; border-radius: var(--r-tarjeta);
+  background: var(--hoja); border: 1px solid var(--raya); }
+.preparar-lista button { min-height: 44px; padding: 6px 12px 6px 36px; border-radius: var(--r-chico); border: 0; text-align: left;
+  position: relative; background: var(--hoja-2); color: var(--tinta); font: 600 var(--t-chica) var(--ui); cursor: pointer; }
 .preparar-lista button::before { content: ""; position: absolute; left: 10px; top: 50%; width: 16px; height: 16px; margin-top: -9px;
-  border-radius: 5px; border: 2px solid var(--tinta-3); }
-.preparar-lista button[aria-pressed="true"] { background: var(--anil-suave); border-color: transparent; color: var(--anil); }
-.preparar-lista button[aria-pressed="true"]::before { border-color: var(--anil); background: var(--anil); box-shadow: inset 0 0 0 2px var(--papel); }
+  border-radius: 5px; border: 2px solid var(--borde); }
+.preparar-lista button[aria-pressed="true"] { background: var(--hoja-3); }
+.preparar-lista button[aria-pressed="true"]::before { border-color: var(--tinta); background: var(--tinta); box-shadow: inset 0 0 0 2px var(--hoja); }
 
 .m-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; left: auto; bottom: auto; transform: none;
-  width: min(78vw, 300px); background: var(--papel); border-color: var(--linea); box-shadow: var(--sombra); }
+  width: min(78vw, 300px); background: var(--hoja); border-color: var(--raya); border-radius: var(--r-tarjeta); box-shadow: none; }
 .m-alternativos .boton { width: 100%; }
 .m-alternativos .boton:disabled { opacity: .45; }
 .escena.enfoque .m-alternativos, .escena.enfoque .preparar { display: none; }
 /* subir y bajar el alambre (control alternativo del arrastre) */
-.m-altura { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px; border-radius: 14px;
-  background: var(--papel); border: 1px solid var(--linea); color: var(--tinta); }
-.m-altura button { width: 44px; height: 40px; border: 0; border-radius: 10px; background: var(--anil-suave); color: var(--anil); font: 700 16px var(--ui); cursor: pointer; }
-.m-altura span { text-align: center; font: 700 12px/1.2 var(--ui); font-variant-numeric: tabular-nums; }
+.m-altura { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px; border-radius: var(--r-control);
+  background: var(--hoja-2); color: var(--tinta); }
+.m-altura button { width: 44px; height: 44px; border: 0; border-radius: var(--r-chico); background: var(--hoja-3); color: var(--tinta); font: 700 16px var(--ui); cursor: pointer; }
+.m-altura span { text-align: center; font: 700 var(--t-chica)/1.2 var(--ui); font-variant-numeric: tabular-nums; }
 
 /* sin prepararse: el borde se chamusca un momento */
 .escena.chamusca::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-  box-shadow: inset 0 0 60px 18px rgba(196, 96, 30, .55); animation: chamusca .9s ease-out forwards; }
+  box-shadow: inset 0 0 60px 18px color-mix(in srgb, var(--ojo) 55%, transparent); animation: chamusca .9s ease-out forwards; }
 @keyframes chamusca { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .escena.chamusca::after { animation-duration: .01s; } }
 
@@ -45,16 +45,32 @@
 .escena:has(#pasos:not([hidden])) .preparar-lista { position: absolute; left: 0; bottom: calc(100% + 6px); margin: 0; }
 .escena:has(#pasos:not([hidden])) .m-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
 .escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) :is(.preparar, .m-alternativos) { display: none; }   /* no encima de la ficha */
+/* 23 dic: en PC, con Guíame, quedaba encima de «Resumen». Va arriba de las dos filas de botones del panel */
+@media (min-aspect-ratio: 1/1) {
+  .escena:has(#pasos:not([hidden])) .m-alternativos { bottom: 200px; }
+  .escena:has(#pasos:not([hidden])):has(.cv-porque.abierto) .m-alternativos { visibility: hidden; }
+  .m-alternativos[open] .mandos { max-height: calc(100vh - 410px); overflow: auto; }   /* abierto, tampoco tapa esos botones */
+}
+/* proyector: lo propio de la página crece como lo del kit, y el botón baja porque ahí las vistas ocupan más */
+@media (min-width: 1600px) {
+  body.mechero { --t-chica: 20px; }
+  .m-alternativos { top: 222px; }
+  .preparar-lista { width: 300px; }
+  .preparar summary, .m-alternativos summary { min-height: 56px; padding: 0 18px; }
+  .m-alternativos[open] .mandos { width: 400px; max-height: calc(100vh - 490px); }
+}
+/* 360 px: que quepan los dos de la fila */
+@media (max-width: 380px) { .preparar summary, .m-alternativos summary { padding: 0 8px; } }
 /* «Calidad» (15 dic): el interruptor de las manos holograma */
-.m-calidad { display: flex; flex-direction: column; gap: 4px; padding: 4px; font: 12px/1.3 var(--ui); }
-.m-calidad label { display: flex; align-items: center; gap: 8px; min-height: 40px; font: 600 14px var(--ui); cursor: pointer; }
-.m-calidad input { width: 20px; height: 20px; accent-color: var(--anil); }
-.nivel-sel { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: rgba(127,127,127,.14); }
-.nivel-sel button { min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: 600 13px var(--ui); cursor: pointer; }
-.nivel-sel button[aria-pressed="true"] { background: #fff; color: #3A2716; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+.m-calidad { display: flex; flex-direction: column; gap: 4px; padding: 4px; font: var(--t-chica)/1.3 var(--ui); }
+.m-calidad label { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 600 var(--t-chica) var(--ui); cursor: pointer; }
+.m-calidad input { width: 20px; height: 20px; accent-color: var(--tinta); }
+.nivel-sel { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--r-control); background: var(--hoja-2); }
+.nivel-sel button { min-height: 44px; min-width: 44px; padding: 0 6px; border: 0; border-radius: var(--r-chico); background: transparent; color: inherit; font: 600 var(--t-chica) var(--ui); cursor: pointer; }
+.nivel-sel button[aria-pressed="true"] { background: var(--tinta); color: var(--tinta-reves); }
 .nivel-sel button.en-uso { text-decoration: underline; text-underline-offset: 3px; }
 .nivel-estado:empty { display: none; }
-.m-calidad select { min-height: 40px; padding: 0 8px; font: 600 14px var(--ui); border: 1px solid #c9c2b4; border-radius: 8px; background: #fff; }
+.m-calidad select { min-height: 44px; padding: 0 8px; font: 600 var(--t-chica) var(--ui); border: 1px solid var(--borde); border-radius: var(--r-chico); background: var(--hoja); color: var(--tinta); }
 
 /* 12:40 (Gato, en su cel): cerrado, el panel seguía maquetado y salía ~150 px por la derecha: la página quedaba más ancha
    que la pantalla y se desplazaba de lado. Cerrado no existe. */
@@ -77,12 +93,12 @@
 /* 18 dic (Gato, en su cel): el texto de ayuda quedaba encima del mechero. La escena ya no se mete bajo él (franjaLibre en
    mechero.js) y lleva fondo de papel para leerse sobre la mesa. */
 @media (max-aspect-ratio: 1/1) {
-  .mechero .pista { left: 12px; right: 12px; padding: 6px 10px; border-radius: 12px; background: color-mix(in srgb, var(--papel) 88%, transparent); }
+  .mechero .pista { left: 12px; right: 12px; padding: 6px 10px; border-radius: var(--r-chico); background: var(--v-denso); }
 }
 
 /* 16 dic: elegir la práctica (encender, combustión, tubo de ensayo); es de la lección, no del instrumento */
-.practica-sel { display: inline-flex; align-items: center; gap: .35em; font-size: .8rem; }
-.practica-sel select { font: inherit; max-width: 12.5em; padding: .2em .3em; border-radius: .5em; border: 1px solid currentColor; background: transparent; color: inherit; }
+.practica-sel { display: inline-flex; align-items: center; gap: .35em; font-size: var(--t-chica); }
+.practica-sel select { font: inherit; max-width: 12.5em; min-height: 44px; padding: 0 .5em; border-radius: var(--r-chico); border: 1px solid var(--borde); background: var(--hoja); color: inherit; }
 
 /* 23 dic: «Adelantar el tiempo» y el reloj que dice cuánto avanzó. Flota encima de .zona-conocer sin ocupar
    lugar: si ocupara, la cámara se reacomodaría al salir o quitarse el botón, a medio gesto */
@@ -94,5 +110,5 @@
 .tiempo[hidden], .tiempo [hidden] { display: none; }
 .tiempo .boton { min-height: 44px; white-space: nowrap; }
 #resumen-cuaderno { margin-bottom: 8px; }
-.tiempo-reloj { padding: 6px 14px; border-radius: 999px; background: var(--papel); border: 1px solid var(--linea); box-shadow: var(--sombra);
-  color: var(--tinta); font: 700 14px var(--ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tiempo-reloj { padding: 6px 12px; border-radius: var(--r-chico); background: var(--hoja); border: 1px solid var(--raya);
+  color: var(--tinta); font: 700 var(--t-chica) var(--ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
