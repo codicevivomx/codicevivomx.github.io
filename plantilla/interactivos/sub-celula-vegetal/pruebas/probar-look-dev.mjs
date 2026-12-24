@@ -77,10 +77,10 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
       if (await A.evalua(cond)) return true;
       let e = await est();
       if (e.papel.mojado >= 1) await quitarPapel();
-      if (e.charco < 4) await gotas(3400, null, tipo);
+      if (e.charco < 1) await gotas(900, null, tipo);
       e = await est();
       if (!e.papel.puesto) await ponerPapel();
-      await hasta(`${cond} || __sub.estado().charco < 1 || __sub.estado().papel.mojado >= 1`, 25000, "charco o papel");
+      await hasta(`${cond} || __sub.estado().charco < 1 || __sub.estado().papel.mojado >= 1`, 30000, "charco o papel");
     }
     return A.evalua(cond);
   };
@@ -140,7 +140,7 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
       e = await est(); ok(e.acerca === 1 && e.gotero.apretando, "con el gotero sobre la platina la vista se acerca sola y el dedo quieto aprieta el bulbo");
       await foto("04-gotas-de-cerca");
     });
-    e = await est(); ok(e.gotas >= 3 && e.charco > 0, `quieto en la orilla, caen gotas (${e.gotas}) y se juntan`);
+    e = await est(); ok(e.gotas >= 1 && e.gotas <= 2 && e.charco > 0, `quieto en la orilla, caen gotas (${e.gotas}) y se juntan`);
     ok(e.gotero.enFrasco === "sal" && e.gotero.cargadas === 10 && e.acerca < 0.02, "al soltarlo, el gotero regresa a su frasco, se llena y la vista vuelve a la mesa");
     await hasta(`/Jala el agua/.test(document.getElementById("pista").textContent)`, 6000, "la pista de jalar el agua");
     e = await est(); ok(e.cFuera < 0.2, "sin papel el agua con sal no llega a la célula, y lo dice");
