@@ -42,10 +42,11 @@ vec3 escama(vec2 m) {           // x: borde, y: número al azar, z: qué tan ade
   return vec3(smoothstep(.80, .93, r), h2(id + 7.), 1. - r);
 }
 // losas de laja con juntas, cal bruñida que se gastó por donde se pisa y manchas
-vec3 losas(vec2 q, float cerca, float medio, out vec3 nt, out float lisa) {
+vec3 losas(vec2 q, float px, float cerca, float medio, out vec3 nt, out float lisa) {
   vec3 l = texture(uLaja, q / 6.).rgb, l2 = texture(uLaja, q.yx / 23. + .3).rgb, e1 = texture(uCal, q / 2.3).rgb; float r2 = texture(uRuido, q / 5.3).r, r3 = texture(uRuido, q / 1.7).g, zo = texture(uRuido, q / 83.).r, z2 = texture(uRuido, q / 29. + .4).r, j = 1. - smoothstep(.10, .40, l.r);
   vec3 a = vec3(.565, .515, .440) * (.78 + .40 * l.g) * mix(vec3(1.02, .99, .94), vec3(.95, .98, 1.04), l.b); a *= .92 + .16 * l2.g; float cal2 = smoothstep(.40, .72, texture(uRuido, q / 13.).r + .30 * (r3 - .5)); a = mix(a, vec3(.70, .655, .575), cal2 * .55 * (1. - j * .55));
   a = mix(a, a * vec3(1.05, .97, .84), smoothstep(.42, .72, zo) * .6); a *= 1. - .16 * smoothstep(.50, .84, z2); a = mancha(a, vec3(.34, .29, .23), j * .80 * clamp(medio * 1.2, 0., 1.)); a *= 1. - .10 * smoothstep(.55, .8, r3) * cerca;
+  if (px > .04) { vec2 t = q / vec2(11.3, 7.7); t.x += .37 * floor(t.y); vec2 o = min(fract(t), 1. - fract(t)) * vec2(11.3, 7.7); float ve = smoothstep(.04, .12, px) * (1. - smoothstep(.5, 1.6, px)), ju = 1. - smoothstep(px * .35, px * 1.1, min(o.x, o.y)); a *= mix(1., (.93 + .13 * h2(floor(t) + 5.)) * (1. - .20 * ju), ve); }      // de lejos ya no se ven las losas, pero sí los tendidos en que se coló el piso (supuesto)
   vec2 g = vec2(dFdx(l.r), dFdy(l.r)); nt = vec3(vec2(l.b - .5, l.g - .5) * .07 * medio + (e1.xy - .5) * .34 * cerca, 0.); lisa = cal2 * (1. - j); return a;
 }
 void main() {
@@ -61,7 +62,7 @@ void main() {
   lu = vL;
 #endif
   vec3 indir = lu.rgb * lu.rgb * 2.;
-  if (m == 0 || m == 16 || m == 17 || m == 37 || m == 21 || m == 44) { a = cal(px, cerca, medio, nt, roca); if (m == 16) { roca *= .6; nt *= .35; } if (m == 44) { float z = mod(vP.z - uFranja.x, uFranja.y); a = mix(a, rojo(a, r2, r3, medio), step(uFranja.y - uFranja.z, z) * step(z, uFranja.y - .05) * step(abs(N.z), .6)); } if (m == 17 && N.z > .7) { float li; a = losas(vP.xy + 3., cerca, medio, nt, li); rug = mix(.9, .55, li); esp = .03; roca *= .5; } if (m == 17 && N.z <= .7) { // canto de la plataforma: sillares largos, juntas de cal y golpes en la arista
+  if (m == 0 || m == 16 || m == 17 || m == 37 || m == 21 || m == 44) { a = cal(px, cerca, medio, nt, roca); if (m == 16) { roca *= .6; nt *= .35; } if (m == 44) { float z = mod(vP.z - uFranja.x, uFranja.y); a = mix(a, rojo(a, r2, r3, medio), step(uFranja.y - uFranja.z, z) * step(z, uFranja.y - .05) * step(abs(N.z), .6)); } if (m == 17 && N.z > .7) { float li; a = losas(vP.xy + 3., px, cerca, medio, nt, li); rug = mix(.9, .55, li); esp = .03; roca *= .5; } if (m == 17 && N.z <= .7) { // canto de la plataforma: sillares largos, juntas de cal y golpes en la arista
       float bl = vM.x / 1.13, jx = abs(fract(bl) - .5) * 1.13, pz = h2(vec2(floor(bl), 3.)), gol = smoothstep(.60, .66, lomas(1.9, .4) + ga * .06) * smoothstep(.5, .9, ga); a = mix(a, vec3(.60, .55, .475) * (.86 + .26 * pz) * (.88 + .24 * r3), .62); a = mix(a, a * .62, (1. - smoothstep(.004, .012 + px, .565 - jx)) * medio); a = mix(a, vec3(.44, .395, .335) * (.85 + .3 * r3), gol * .55); nt *= .55; roca = 0.; } if (m == 37) { a = mix(a, vec3(.46, .36, .255) * (.85 + .3 * r3), roca * .55 + .45 * medio * smoothstep(.66, .70, texture(uRuido, vM / 17. + se * 5.).r + (r2 - .5) * .2)); roca = 0.; } }
   else if (m == 1) { // escalinata: sillares de basalto con lechada de cal; donde se pisa la cal se fue y asoma la piedra
     float lj = smoothstep(.16, .50, fwidth(vM.y) / .557), huella = smoothstep(.45, .75, N.z), i = floor(vM.y / .557), sil = (vM.x + 50. + mod(i, 2.) * .35) / .70, bl = floor(sil), jx = abs(fract(sil) - .5) * .70, q = R(1.9, .2), y = abs(abs(vM.x) - 9.);
@@ -82,11 +83,17 @@ void main() {
     a = k == 4 ? pi : mix(mix(pi, c0 * (.76 + .48 * t3), pg.y), pi, des * .22); a *= 1. - .45 * b * cerca; N = normalize(N - (g3 - N * dot(g3, N)) * .75 * cerca); nt = vec3(0.); rug = .60; esp = .035; }
 #endif
   else if (m == 4 || m == 13 || m == 14) roca = 1.;
-  else if (m == 7) { float li; a = losas(vP.xy, cerca, medio, nt, li); rug = mix(.9, .55, li); esp = .03; }
+  else if (m == 7) { float li; a = losas(vP.xy, px, cerca, medio, nt, li); rug = mix(.9, .55, li); esp = .03; }
   else if (m == 8 || m == 38) { float v = texture(uGrietas, vec2(vM.y / .9, vM.x / 5.) + se).g; a = vec3(.30, .215, .135) * (.55 + .9 * v) * (.8 + .4 * se); }
-  else if (m == 9) { float p = texture(uGrietas, vec2(vM.x / 1.6, vM.y / 9.)).g * .6 + texture(uRuido, vM / vec2(.7, 3.)).g * .5; a = vec3(.47, .355, .185) * (.45 + 1.0 * p) * (.85 + .3 * se); nt.x = (p - .5) * .7 * medio; a *= .72 + .28 * gr; }
+  else if (m == 9) { float p = texture(uGrietas, vec2(vM.x / 1.6, vM.y / 9.)).g * .6 + texture(uRuido, vM / vec2(.7, 3.)).g * .5; a = mix(vec3(.52, .405, .225), vec3(.395, .350, .285), smoothstep(.25, .85, se * .8 + (texture(uRuido, vP.xy / 5.1).r - .5) * .9)) * (.50 + .95 * p) * (.88 + .24 * se); nt.x = (p - .5) * .7 * medio; a *= .74 + .26 * gr; indir *= 1.15; }
   else if (m == 10) { a = mix(vec3(.46, .34, .22), CAL * .8, step(.5, se)) * (.85 + .3 * r2); }
   else if (m == 11) { a = vec3(.36, .285, .195) * (.75 + .5 * texture(uRuido, vP.xy / 17.).r); a = mix(a, vec3(.13, .17, .055), smoothstep(.52, .66, texture(uRuido, vP.xy / 29. + .3).r) * .7); }
+  else if (m == 45) { // azotea: terrado con cal bruñida, más gris y manchado que el muro; el agua corre hacia el caño
+    float z = texture(uRuido, vP.xy / 6.1 + se * 9.).r, y = texture(uRuido, vP.yx / 1.9 + se).g; a = mix(vec3(.66, .605, .52), vec3(.50, .435, .345), smoothstep(.40, .66, z * .7 + y * .3)) * (.90 + .16 * se); a = mix(a, CAL * .97, smoothstep(.56, .66, texture(uRuido, vP.xy / 9.7 + se * 4.).g) * .5); nt = vec3((texture(uCal, vP.xy / 2.3).xy - .5) * .5 * cerca, 0.); }
+  else if (m == 46) { // patio: tierra apisonada, más clara por donde se camina
+    float z = texture(uRuido, vP.xy / 7.3 + se).r, y = texture(uRuido, vP.yx / 1.3).g; a = mix(vec3(.47, .385, .275), vec3(.345, .27, .185), smoothstep(.36, .64, z * .75 + y * .25)) * (.92 + .16 * se); nt = vec3((texture(uCal, vP.xy / 1.7).xy - .5) * .7 * cerca, 0.); }
+  else if (m == 47) { // barda: adobe con una mano de cal que ya se fue por partes
+    a = cal(px, cerca, medio, nt, roca); roca = 0.; float z = texture(uRuido, vM / 5.1 + se * 5.).r * .6 + texture(uRuido, vM / 1.3 + se).g * .4, hi = abs(fract(vM.y / .13) - .5) * 2.; vec3 ad = vec3(.56, .455, .335) * (.84 + .30 * r3) * mix(1., .80 + .20 * smoothstep(.05, .30, hi), cerca); float cae = smoothstep(.70 - .16 * se, .80 - .16 * se, z + (1. - smoothstep(0., .4, gr)) * .10); a = mix(a * .98, a * vec3(.86, .82, .76), smoothstep(.42, .62, z) * .6); a = mix(a, ad, cae * .75); }
   else if (m == 12) { a = vec3(.10, .17, .05) * (.6 + .8 * r3); }
   else if (m == 15) { a = vec3(.035, .027, .020); indir *= .45; }
   else if (m == 30 || m == 41) { float v = texture(uRuido, vec2(vM.x * 3., vM.y / 1.3) + se).g; vec3 v0 = mix(vec3(.085, .130, .034), vec3(.205, .240, .082), smoothstep(.15, .95, gr)); a = m == 41 ? vec3(.47, .365, .185) : mix(v0, vec3(.36, .30, .12), smoothstep(.70, .95, se) * .7); a = mix(a, vec3(.17, .115, .06), smoothstep(.30, .12, gr) * .75); a *= .72 + .56 * v; a *= .85 + .3 * fract(se * 7.7); tras = .42; esp = .035; rug = .45; }

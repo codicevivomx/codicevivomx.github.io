@@ -38,7 +38,20 @@ def evalua(claves, n=None, pierna=.50):
     W = np.concatenate([np.repeat(V[:1], r, 0), V, np.repeat(V[-1:], r, 0)]); V = np.stack([np.convolve(W[:, k], g, "valid") for k in range(V.shape[1])], -1); T = np.linspace(0, fin, n); return T, V[np.round(T * 100).astype(int)]
 def ruta(alto=False, n=None):
     c = [(*k[:1], CEL[k[0]][0], tuple(np.array(CEL[k[0]][0]) + CEL[k[0]][1]), *k[3:]) if alto and k[0] in CEL else k for k in CLAVES]; T, V = evalua(c, n); u = np.clip(T / 3.4, 0, 1); return T, np.c_[V, (-.125 if alto else 0) * (1 - u * u * (3 - 2 * u))]      # el primer cuadro en celular va corrido a un lado; se endereza mientras avanza
+# Zonas de sombra: (segundo, cuatro parejas «metros adelante, radio»; un punto fijo se escribe (x, y, z, radio))
+TEM, PIE_ = (-60, 0, 20, 112), ((-57, 27, 1.5, 7), (-48, 18, 4, 26), (-20, 5, 15, 75), (60, 0, 5, 620))
+ZONAS = [(0, (40, 14), (930, 262), TEM, (1500, 1250)), (2, (31, 14), (921, 262), TEM, (1500, 1250)), (4, (12, 14), (899, 262), TEM, (1500, 1250)), (5.4, (22, 26), (860, 262), TEM, (1500, 1250)), (7, (30, 36), (700, 262), TEM, (1300, 1250)), (8.8, (45, 46), (470, 240), TEM, (900, 1100)),
+    (10.2, (20, 24), (85, 90), (330, 330), (900, 1000)), (11.6, (9, 13), (50, 56), (240, 250), (800, 900)), (15.2, (10, 14), (55, 60), (240, 250), (800, 900)), (16.6, (22, 27), (100, 105), (330, 340), (900, 1000)), (18, (48, 52), (170, 175), (480, 470), (1000, 1100)), (19.6, (90, 90), (270, 260), (620, 560), (900, 1100)),
+    (21.2, (120, 115), (330, 270), (580, 520), (700, 1000)), (22.7, (110, 105), (300, 240), (420, 400), (500, 800)), (24, (62, 62), (-20, 5, 15, 105), (200, 260), (300, 700)), (25.2, (26, 32), (-20, 5, 15, 85), (110, 200), (200, 640)), (26.2, *PIE_), (27.2, *PIE_)]
+def zonas(T, V):
+    """Centro y radio de cada zona en cada muestra: lo cercano lleva más detalle. Entre claves se pasa despacio de una a otra."""
+    f = unit((V[:, 3:6] - V[:, :3]) * [1, 1, 0]); o = []
+    for i in range(4):
+        P = []
+        for k in ZONAS: q = k[i + 1]; e = np.array([np.interp(k[0], T, V[:, c]) for c in range(3)]); a = np.array([np.interp(k[0], T, f[:, c]) for c in range(3)]); P.append([*(q[:3] if len(q) == 4 else (*(e + a * q[0])[:2], 1.5)), np.log(q[-1])])
+        P = np.array(P); q = np.stack([np.interp(T, [k[0] for k in ZONAS], P[:, c]) for c in range(4)], -1); q[:, 3] = np.exp(q[:, 3]); o.append(q)
+    return np.stack(o, 1)
 if __name__ == "__main__":
-    T, V = ruta(); _, C = ruta(True); (DIA / "ruta.json").write_text(json.dumps(dict(nota="Generado por fuentes/ruta.py. Cada muestra: ojo (3), punto que mira (3), campo vertical en horizontal, campo a lo ancho en vertical, horizonte en horizontal y en vertical, y corrimiento del cuadro a lo ancho.", paso=.1, ancho=[[round(float(q), 3) for q in v] for v in V], alto=[[round(float(q), 3) for q in v] for v in C]), ensure_ascii=False, separators=(",", ":")) + "\n", "utf8")
+    T, V = ruta(); _, C = ruta(True); (DIA / "ruta.json").write_text(json.dumps(dict(nota="Generado por fuentes/ruta.py. Cada muestra: ojo (3), punto que mira (3), campo vertical en horizontal, campo a lo ancho en vertical, horizonte en horizontal y en vertical, y corrimiento del cuadro a lo ancho. zonas: centro (3) y radio de las cuatro zonas de sombra.", paso=.1, ancho=[[round(float(q), 3) for q in v] for v in V], alto=[[round(float(q), 3) for q in v] for v in C], zonas=[[[round(float(x), 2) for x in q] for q in z] for z in zonas(T, V)]), ensure_ascii=False, separators=(",", ":")) + "\n", "utf8")
     v = np.linalg.norm(np.gradient(V[:, :3], axis=0), axis=1) * 10; m = unit(V[:, 3:6] - V[:, :3]); w = np.r_[0, np.degrees(np.arccos(np.clip((m[1:] * m[:-1]).sum(1), -1, 1))) * 10]; ac = np.gradient(v) * 10; print("dura", T[-1], "s · largo", round(v.sum() / 10), "m · rapidez máx", v.max().round(1), "· giro máx", w.max().round(1), "°/s en", T[w.argmax()].round(1), "s · acel. máx", np.abs(ac).max().round(1))
     for i in range(0, len(T), 10): print(f"{T[i]:5.1f} s  ojo {V[i, 0]:8.1f} {V[i, 1]:7.1f} {V[i, 2]:6.2f}  {v[i]:6.1f} m/s  giro {w[i]:5.1f} °/s  campo {V[i, 6]:4.1f}")

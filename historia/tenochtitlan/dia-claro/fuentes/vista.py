@@ -12,13 +12,14 @@ def u_(v): return v / np.linalg.norm(v)
 def octa(N): n = N / np.maximum(np.abs(N).sum(1, keepdims=True), 1e-9); o = n[:, :2].copy(); m = n[:, 2] < 0; o[m] = (1 - np.abs(n[m][:, 1::-1])) * np.where(n[m, :2] >= 0, 1, -1); return np.c_[o, np.zeros((len(o), 2))]
 FIEL = {}      # @ss=1 @muestras=7: como lo dibuja la página en Alta con pantalla de celular (sin esto se dibuja al doble y el grano no se nota)
 class Vista:
+    nueva_sombra = False
     def __init__(s, obra, esc, cambios=(), ancho=True):
         s.c = c = gl.create_standalone_context(require=330); s.j = json.loads((DIA / "escenas.json").read_text("utf8")); s.e = e = s.j[esc]; s.esc = esc; s.obra = obra
         for q in cambios:
             k, v = q.split("=", 1); o = e; *r, u = k.split("."); 
             for x in r: o = o[x]
             o[u] = json.loads(v)
-        s.sol = dir_sol(*e.get("sol", s.j["sol"])); s.za = s.j["agua_z"]; f = e["ancho" if ancho else "alto"]; s.ojo = np.array(f.get("ojo", e["ojo"]), float); s.ade = u_(np.array(f.get("mira", e["mira"]), float)); s.qi = u_(np.array([s.ade[0], s.ade[1], 0])); s.de = np.array([s.qi[1], -s.qi[0], 0]); s.az = math.atan2(e["mira"][1], e["mira"][0]); s.ojo0 = np.array(e["ojo"], float)
+        s.sol = dir_sol(*e.get("sol", s.j["sol"])); s.za = s.j["agua_z"]; f = e.get("ancho" if ancho else "alto", {}); s.ojo = np.array(f.get("ojo", e["ojo"]), float); s.ade = u_(np.array(f.get("mira", e["mira"]), float)); s.qi = u_(np.array([s.ade[0], s.ade[1], 0])); s.de = np.array([s.qi[1], -s.qi[0], 0]); s.az = math.atan2(e["mira"][1], e["mira"][0]); s.ojo0 = np.array(e["ojo"], float)
         s.tri = c.buffer(np.array([-1, -1, 3, -1, -1, 3], "f4")); s.tex = {}
         for k, f in TEX.items():
             im = Image.open(f); im = im.convert("RGBA" if im.mode == "RGBA" else "RGB"); n = len(im.getbands()); t = c.texture(im.size, n, im.tobytes(), alignment=1); t.build_mipmaps(); t.filter = gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR; t.anisotropy = 8; s.tex[k] = t
@@ -40,7 +41,7 @@ class Vista:
     def cielo(s):
         c, e = s.c, s.e; n = e["nubes"]; s.base = c.texture((256, 128), 4, dtype="f2"); s.base.repeat_y = False; s.base.repeat_x = True; f = c.framebuffer([s.base]); s.pant("base", f, uSol=s.sol, uPolvo=e["polvo"], uRebotes=e["rebotes"])
         b = np.frombuffer(f.read(components=4, dtype="f4"), "f4").reshape(128, 256, 4)[..., :3]; el = ((np.arange(128) + .5) / 128) ** 2 * math.pi / 2; de = np.gradient(el); s.cieloE = (b.mean(1) * (np.sin(el) * np.cos(el) * de)[:, None]).sum(0) * 2; print("cielo ÷ π", s.cieloE.round(3), "cenit", b[-1].mean(0).round(3), "horizonte", b[3].min(0).round(3), b[3].max(0).round(3))
-        w = e["ventana"]; s.com = dict(uOjo=s.ojo, uSol=s.sol, uZA=s.za, uBruma=[*e["bruma"], 0], uVentana=[s.az + w[0] * G, w[1] * G, 62 * G, 0], uBase=s.base, uRuido=s.tex["uRuido"]); s.nub = c.texture((2048, 1024), 4); s.nub.repeat_x = s.nub.repeat_y = False
+        w = e["ventana"]; s.com = dict(uOjo=s.ojo, uSol=s.sol, uZA=s.za, uBruma=[*e["bruma"], 0], uVentana=[s.az + w[0] * G, w[1] * G, 62 * G, 0], uBase=s.base, uRuido=s.tex["uRuido"], uVentanaB=[-99, 1, 1, 0], uVentanaH=[-99, 1, 1, 1], uOjo0=s.ojo0); s.nub = c.texture((2048, 1024), 4); s.nub.repeat_x = s.nub.repeat_y = False
         s.p("nubes", "pantalla.vert", "nubes.frag", "PROF 0.", antes=("comun.glsl",)); fc = pathlib.Path(s.obra) / f"nubes-{huella(lee('nubes.frag'), lee('base.frag'), lee('comun.glsl')[:3600], n, w, e['bruma'], e['polvo'], e['rebotes'], e.get('humo'), s.sol, s.ojo0, s.az)}.npy"
         if fc.exists(): s.nubes_img = np.load(fc); s.nub.write(s.nubes_img.tobytes())
         else:
@@ -90,9 +91,10 @@ class Vista:
         if "sombra" not in s.pr:
             s.p("sombra", "malla.vert", "sombra.frag"); mat = ("CON_SOMBRA", "SOMBRA_B 10", "SOMBRA_N 16"); s.p("mat", "malla.vert", "material.frag", *mat, antes=("comun.glsl",)); s.p("espejo", "malla.vert", "material.frag", "ESPEJO", "CON_SOMBRA", "SOMBRA_B 4", "SOMBRA_N 6", antes=("comun.glsl",)); s.p("cielo", "pantalla.vert", "cielo.frag", "PROF 1.", antes=("comun.glsl",)); s.p("sombra+t", "malla.vert", "sombra.frag", "TALLA"); s.p("mat+t", "malla.vert", "material.frag", "TALLA", *mat, antes=("comun.glsl",))
             s.p("agua", "agua.vert", "lago.frag", f"AGUA_MUESTRAS {int(FIEL.get('muestras', 9))}", *mat, antes=("comun.glsl", "agua.glsl")) if "agua" in e else 0; s.p("efectos", "efectos.vert", "efectos.frag", antes=("comun.glsl",)) if "fuegos" in e else 0; s.p("brillo", "pantalla.vert", "brillo.frag", "PROF 0."); s.p("final", "pantalla.vert", "final.frag", "PROF 0."); s.p("olas", "pantalla.vert", "olas.frag", "PROF 0.")
+        if s.nueva_sombra or not hasattr(s, "som"):
             zs = e["zonas"]; L = 2048; dt = c.depth_texture((L * len(zs), L)); dt.compare_func = ""; fb = c.framebuffer(depth_attachment=dt); fb.use(); fb.clear(depth=1); c.enable(gl.DEPTH_TEST); c.disable(gl.CULL_FACE); ms = [s.orto(z, s.sol)[0] for z in zs]
             for i, m in enumerate(ms): fb.viewport = (L * i, 0, L, L); s.escena("sombra", dict(uVP=m), nada=("sierra", "fondo", "agua"))
-            s.som = dict(uSombra=(dt, c.sampler(compare_func="<=", filter=(gl.LINEAR, gl.LINEAR), repeat_x=False, repeat_y=False)), uSombraZ=(dt, c.sampler(filter=(gl.NEAREST, gl.NEAREST), repeat_x=False, repeat_y=False)), uSM=np.stack(ms + [np.eye(4)] * (3 - len(ms))), uSMi=np.array([[2 * z["r"], .02 * z["r"] / 14 / (2 * z["f"]) + 1e-5, z["tapa"], 2 * z["f"]] for z in zs] + [[1, 0, 0, 1]] * (3 - len(zs))), uNS=len(zs))
+            s.som = dict(uSombra=(dt, c.sampler(compare_func="<=", filter=(gl.LINEAR, gl.LINEAR), repeat_x=False, repeat_y=False)), uSombraZ=(dt, c.sampler(filter=(gl.NEAREST, gl.NEAREST), repeat_x=False, repeat_y=False)), uSM=np.stack(ms + [np.eye(4)] * (4 - len(ms))), uSMi=np.array([[2 * z["r"], .02 * z["r"] / 14 / (2 * z["f"]) + 1e-5, z["tapa"], 2 * z["f"]] for z in zs] + [[1, 0, 0, 1]] * (4 - len(zs))), uNS=len(zs))
         com["uDetalle"] = 1.0; com["uFranja"] = [1.1, 8.3, .73]
         com["uAgua1"] = 0
         esc_ = lambda pr, fb, vp, **x: (fb.use(), c.enable(gl.DEPTH_TEST), s.escena(pr, dict(com, **s.som, **dict(x, uVP=vp))))

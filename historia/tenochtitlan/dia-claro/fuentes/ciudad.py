@@ -73,9 +73,23 @@ def arbol(M, H, x, y, h, s, px, col=True, z=ZI):
     i = np.arange(n); f = (i + a.random(n)) / n; an = i * 2.399 + a.random(n); q = f ** (.86 if col else .75); zf = pie + (.98 - pie) * q; co, se = np.cos(an), np.sin(an)
     w = r * np.minimum(q * 6, 1) ** .6 * np.sqrt(np.clip(1 - np.maximum((q - .24) / .80, 0) ** 2.4, .02, 1)) * (1 + .20 * np.sin(zf * 19 + s * 40 + an)) if col else r * np.sqrt(np.clip(1 - (2 * q - .95) ** 2 / 1.2, .04, 1)) * (1 + .16 * np.sin(an * 3 + s * 20)); rr = w * np.sqrt(a.uniform(.35, 1, n)); k_ = .35 if col else .9
     c = np.stack([x + rr * co + inc[0] * zf, y + rr * se + inc[1] * zf, z + h * zf], -1); L_ = tam * a.uniform(.85, 1.2, n) * ((1.12 - .42 * zf) if col else 1); W_ = L_ * (.62 if col else .85); nn = unit(np.stack([co, se, np.full(n, .30)], -1) + a.normal(0, .35, (n, 3))); up = unit(np.stack([co * k_, se * k_, np.ones(n)], -1) + a.normal(0, .18, (n, 3))); u = unit(np.cross(up, nn)); v = np.cross(nn, u); u, v = u * W_[:, None], v * L_[:, None]
-    Nn = unit(np.stack([co, se, .25 + (.6 if col else 1.6) * (q - .4)], -1)); k = a.integers(0, 4, n); u0, v0 = (k % 2) * .5, (k // 2) * .5; V = np.stack([c - u - v, c + u - v, c - u + v, c + u + v], 1).reshape(-1, 3); uv = np.stack([np.stack([u0 + d, v0 + e], -1) for e in (0, .5) for d in (0, .5)], 1).reshape(-1, 2); F = (np.array([[0, 1, 3], [0, 3, 2]])[None] + 4 * i[:, None, None]).reshape(-1, 3); e4 = lambda q: np.repeat(q, 4)
+    Nn = unit(np.stack([co, se, .25 + (.6 if col else 1.6) * (q - .4)], -1))
+    if px > 20: ramilletes(H, c, u / np.maximum(W_, 1e-6)[:, None], v / np.maximum(L_, 1e-6)[:, None], nn, Nn, W_, L_, zf, rr / max(r, .01), s, a, px); return
+    k = a.integers(2, 4, n); u0, v0 = (k % 2) * .5, (k // 2) * .5; V = np.stack([c - u - v, c + u - v, c - u + v, c + u + v], 1).reshape(-1, 3); uv = np.stack([np.stack([u0 + d, v0 + e], -1) for e in (0, .5) for d in (0, .5)], 1).reshape(-1, 2); F = (np.array([[0, 1, 3], [0, 3, 2]])[None] + 4 * i[:, None, None]).reshape(-1, 3); e4 = lambda q: np.repeat(q, 4)
     H.suelta(V, F, "hoja", N=np.repeat(Nn, 4, 0), uvm=uv, gasto=e4(zf), grado=e4(.25 + .6 * rr / max(r, .01)), semilla=e4(np.clip(s * .5 + a.random(n) * .5, 0, 1)))
 
+def ramilletes(H, c, u, v, nn, Nn, W_, L_, zf, rr, s, a, px):
+    """Follaje de cerca: cada ramillete es una rama curva, doblada a lo largo como una teja y vencida en la punta; así tiene lomo, orillas y sombra propia."""
+    n = len(c); W_ = W_ * 1.18; L_ = L_ * 1.10; nx, ny = (4, 4) if px > 45 else (3, 3); x = np.linspace(-1, 1, nx); y = np.linspace(-1, 1, ny); X, Y = np.meshgrid(x, y); X, Y = X.ravel(), Y.ravel(); teja, cae = a.uniform(.30, .62, n) * np.where(a.random(n) < .8, 1, -1), a.uniform(.10, .45, n); m = len(X)
+    P = c[:, None] + u[:, None] * (W_[:, None] * X * (1 - .12 * np.abs(teja)[:, None] * X ** 2))[..., None] + v[:, None] * (L_[:, None] * Y)[..., None] + nn[:, None] * (-teja[:, None] * W_[:, None] * X ** 2 + cae[:, None] * L_[:, None] * ((Y + 1) / 2) ** 2 * .8)[..., None] - np.array([0, 0, 1.]) * (cae[:, None] * L_[:, None] * ((Y + 1) / 2) ** 2 * .7)[..., None]
+    lo = nn[:, None] + u[:, None] * (2 * teja[:, None] * X)[..., None]; lo /= np.linalg.norm(lo, axis=-1, keepdims=True); lo *= np.sign((lo * Nn[:, None]).sum(-1, keepdims=True) + 1e-6); N = unit(Nn[:, None] * .75 + lo * .8); k = a.integers(0, 2, n); U = np.stack([k[:, None] * .5 + .25 + X * .245, .25 + Y * .245 + 0 * k[:, None]], -1); q = np.array([(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]); F = (np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])[None] + m * np.arange(n)[:, None, None]).reshape(-1, 3); e = lambda z: np.repeat(z, m)
+    H.suelta(P.reshape(-1, 3), F, "hoja", N=N.reshape(-1, 3), uvm=U.reshape(-1, 2), gasto=e(zf), grado=np.clip((.22 + .62 * rr)[:, None] + .16 * (Y + 1) / 2 - .10 * X ** 2, 0, 1).ravel(), semilla=e(np.clip(s * .5 + a.random(n) * .5, 0, 1)))
+def pasto(M, xs, lado):
+    """Zacate y plantas de orilla en matas, junto a las estacas y al pie de las bardas."""
+    for x in xs:
+        k = g.integers(5, 10); al = g.uniform(.16, .46); p = W(x, YC + lado * (ANCHO / 2 + abs(g.normal(0, .55)) + .12)); an = g.uniform(0, 6.283, k); r = g.uniform(0, .13, k); b = np.c_[p[0] + r * np.cos(an), p[1] + r * np.sin(an), np.full(k, ZI - .02)]; o = np.c_[np.cos(an), np.sin(an)] * g.uniform(.12, .5, k)[:, None] * al; h = al * g.uniform(.6, 1.1, k); w = np.c_[-np.sin(an), np.cos(an)] * .011; t = [0, .55, 1]
+        V = np.stack([np.stack([np.c_[b[:, :2] + o * f ** 1.6 + sg * w * (1 - f * .85), b[:, 2] + h * (f - .12 * f * f)] for sg in (-1, 1)], 1) for f in t], 1).reshape(k, 6, 3); N = np.repeat(unit(np.c_[o * .6, np.full(k, .5)])[:, None], 6, 1); F = (np.array([[0, 1, 3], [0, 3, 2], [2, 3, 5], [2, 5, 4]])[None] + 6 * np.arange(k)[:, None, None]).reshape(-1, 3); gr = np.tile([.34, .34, .62, .62, 1, 1], k)
+        M.suelta(V.reshape(-1, 3), F, "tule", N=N.reshape(-1, 3), uvm=np.tile([[0, 0], [.01, 0], [0, .2], [.01, .2], [0, .4], [.01, .4]], (k, 1)), gasto=0, grado=gr, semilla=np.repeat(np.clip(g.random(k) * .75, 0, 1), 6))
 # ---------- traza ----------
 def solar(m, x, y, orilla, borde=False, esq=None):
     """Un solar cercado: de una a cuatro casas alrededor de un patio de tierra apisonada."""
@@ -158,7 +172,7 @@ def nobles(m):
     x0, x1, y0, y1 = NOB; rec = (REC - CR) * 1.10 + CR; paso, calle = 40.0, 7.0; px_ = lambda p: cerca(p, 4); S = m["suelo"]
     for i in range(9):
         for j in range(8):
-            xa, ya = x0 + i * (2 * paso + calle), y0 + j * (2 * paso + calle); xb, yb = xa + 2 * paso + 5, ya + 2 * paso + 5
+            xa, ya = x0 + i * (2 * paso + calle), y0 + j * (2 * paso + calle); xb, yb = xa + 2 * paso + 3.8, ya + 2 * paso + 3.8
             c = np.array([(xa + xb) / 2, (ya + yb) / 2])
             if xa > x1 or ya > y1 or cerca(c) < .4: continue
             u = np.array([[xa, ya, ZI], [xb, ya, ZI], [xb, yb, ZI], [xa, yb, ZI]], float); quad(S, *u, "tierra", .5, grado=.8)
@@ -212,6 +226,7 @@ def ribera(m):
     for i in range(26): y = g.uniform(560, 860); p = np.array([float(orilla_x(y)) - g.uniform(4, 22), y]); [tule_(m["tules_orilla"], p, 34) if abs(y - YC) > 9 else None]
     for sg in (-1, 1):
         for d, l in ((-6, 5.6), (-16, 7.5), (-29, 8.5)): tule_(m["tules_orilla"], np.array([BOCA + d, YC + sg * l]), 90)
+    for sg in (-1, 1): pasto(m["tules_orilla"], g.uniform(BOCA + 7, PUENTE + 45, 620), sg)
     puente(B, PUENTE)
 def tule_(M, p, n): v = p - La.CAM; La.tules(M, (v @ La.ADE, v @ La.DER), g.uniform(1.8, 3.6), g.uniform(1.4, 3.0), n, 2.0, 1 if n > 60 else 2)
 def embarcadero(M, x, y, gi, fino):

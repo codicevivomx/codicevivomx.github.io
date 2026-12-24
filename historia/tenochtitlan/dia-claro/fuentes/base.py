@@ -17,7 +17,7 @@ def guarda(ruta, M):
     o = {}; tot = 0
     for k, m in M.items():
         q = m.cerrar() if isinstance(m, Malla) else m
-        for c in ("V", "N", "M", "D", "F", "uvl", "carta", "k"):
+        for c in ("V", "N", "M", "D", "F", "P", "uvl", "carta", "k"):
             if c in q: o[f"{k}/{c}"] = q[c].astype("u4" if c == "F" else "f8" if c == "V" else "f4")
         tot += len(q["F"]); print(f"{k:16} {len(q['F']):7} triángulos")
     np.savez(ruta, **o); print("total", tot)
