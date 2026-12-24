@@ -118,14 +118,16 @@ const conPesa = () => E.carga_en === "platillo" && E.plato_en === S() && E.salid
 // Ollin (fuerzas.js): lo que pasa con el agua de las jeringas y con el resorte del dinamómetro
 const F = crearFuerzas({
   jeringas: Object.fromEntries(Object.entries(JER).map(([k, j]) => [k, { d_mm: j.d, cabe_mL: cabe(k) }])),
-  cilindro: { masa_g: MASA_AL_G, empuje_N: EMPUJE_AL_N }, patm_kPa: PATM, friccion_N: FRICCION_N,
+  cilindro: { masa_g: MASA_AL_G, alto_cm: 5, volumen_mL: VOL_CIL * 1e6 }, vaso: { radio_cm: Math.sqrt(AREA_VASO / Math.PI) * 100, agua_mL: 200 }, patm_kPa: PATM, friccion_N: FRICCION_N,
+  alMojar: (v) => SON.suena("cilindro.agua", { fuerza: limitar(0.35 + v / 30, 0, 0.9) }),
+  alFondo: (v) => { SON.suena("cilindro.fondo", { fuerza: limitar(0.35 + v / 30, 0, 0.9) }); vibraControl(VIBRA.tope); },
   alTope(lado, rapidez) { if (lado > 0) { SON.suena("resorte.tope", { fuerza: limitar(0.35 + rapidez / 600, 0, 1) }); vibrar(25); } },
   alFallar: (err) => reportar(err, "ollin"),
 });
 /** a Ollin: qué hay en las dos jeringas y en el platillo (si nada cambió, no hace nada) */
 function alAgua() { F.prensa({ jeringa: S(), chica_mL: E.agua_chica_mL + E.aire_mL, salida_mL: E.agua_salida_mL + E.aire_salida_mL, carga_g: E.carga_en === "platillo" ? MASA_CARGA * 1000 : 0 }); return F.ver(); }
-/** a Ollin: si cuelga el cilindro, cuánto está dentro del agua y cuánto le falta para tocar el fondo */
-const alResorte = () => ({ colgado: E.colgado, sumergido: E.fraccion_sumergida, baja_m: DIN.tubo ? pinzaY() + DIN.TUBO_DY + DIN.IND0 + GANCHO0 - (DIN.alto - DIN.SOLAPE) - (DIN.vasoY + 0.0026) : 1 });
+/** a Ollin: si cuelga el cilindro y cuánto podría bajar hasta tocar el fondo */
+const alResorte = () => ({ colgado: E.colgado, baja_m: DIN.tubo ? pinzaY() + DIN.TUBO_DY + DIN.IND0 + GANCHO0 - (DIN.alto - DIN.SOLAPE) - (DIN.vasoY + 0.0026) : 1 });
 const lecturaN = () => F.dina().lectura_N;
 function estado() {
   const s = {};
@@ -144,7 +146,7 @@ const FORMULAS = {
   bajo_chico_mm: () => (P.h_conectar ? (P.h_conectar.chico - E.embolo_chico_mL * JER[5].mm) : 0),
   subio_grande_mm: () => (P.h_conectar ? ((E.agua_salida_mL + E.aire_salida_mL) * JER[S()].mm - P.h_conectar.salida) : 0),
   lectura_N: () => lecturaN(),
-  empuje_N: (s) => EMPUJE_AL_N * s.fraccion_sumergida,
+  empuje_N: () => (E.colgado ? F.vaso().empuje_N : 0),
 };
 
 // ---------------------------------------------------------------- escena
@@ -159,7 +161,13 @@ const CAL = crearCalidad({ alCambiar: (p, Q) => {
 } });
 const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
 renderer.setPixelRatio(CAL.dpr());
-renderer.setClearColor(0x000000, 0);
+// el lienzo lleva el color de la página: el vidrio de Tlahcuilo tiñe lo que ya está pintado detrás, y sobre un lienzo transparente salía blanco
+function ponerFondo() {
+  if (CAPTURA === "portada") { renderer.setClearColor(0x000000, 0); return; }
+  const c = [$("escena"), document.body].map((o) => getComputedStyle(o).backgroundColor).find((x) => x && x !== "transparent" && !/, 0\)$/.test(x));
+  renderer.setClearColor(new THREE.Color(c || "#fafafa"), 1); cambio();
+}
+new MutationObserver(ponerFondo).observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
 const SOL = V3(-0.5, 0.78, 0.55).normalize();
@@ -305,7 +313,7 @@ function hacerPiezas() {
   const mB = mat("burbuja_aire", "FFFFFF", "vidrio");
   for (let i = 0; i < 10; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.0017, 8, 6), mB); b.visible = false; escena.add(b); pz.burbujas.push({ m: b, v: 0 }); }
   // mesa
-  const mesa = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.002, 0.5), mat("mesa_prensa", "C9CFD8"));
+  const mesa = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.002, 0.5), mat("mesa_prensa", "C9CFD8")); mesa.renderOrder = -10; mesa.material.depthWrite = false;      // es el piso: se pinta primero y deluxe no le dibuja contorno
   mesa.position.set(0.03, -0.0011, -0.02); escena.add(mesa);
 }
 function gancho() {                                   // gancho de alambre: de la pinza a la argolla del dinamómetro
@@ -347,7 +355,7 @@ function pinzaY() { return E.altura_pinza_m + cede("pinza") * 0.0004; }
 function puntoGancho() {                              // punto más bajo del gancho del dinamómetro
   return V3(SOPORTE.x, pinzaY() + DIN.TUBO_DY + DIN.IND0 + GANCHO0 - M_POR_N * lecturaN(), SOPORTE.z);
 }
-function nivelArq() { return DIN.vasoY + nivelVaso(200) + VOL_CIL * E.fraccion_sumergida / AREA_VASO; }
+function nivelArq() { return DIN.vasoY + nivelVaso(200) + (E.colgado ? F.vaso().desplazado_mL * 1e-6 / AREA_VASO : 0); }
 
 // Tlahcuilo: los nodos existen desde el principio y la página trabaja con ellos (los mueve, los cambia de lugar, les pone zonas de toque y
 // marcas); las mallas y los materiales los cuelga él, nivel por nivel. Aquí va solo lo que depende de las mallas de cada nivel.
@@ -374,6 +382,8 @@ function crearPintor(cargador) {
       });
     },
     alVestir(V) {
+      // a la resolución de ligera, una raya de 0.6 mm mide menos de un pixel y sale cortada: ahí lleva el doble
+      if (V.nivel === "ligera") for (const o of V.mallas) for (const h of o.children) if (h.userData.cvContorno) h.material.uniforms.uGrosor.value *= 2;
       V.datos.realces = {};
       for (const o of V.mallas) {
         const n = nodoDe(o)?.name, tipo = o.material.userData?.tipo;
@@ -1511,17 +1521,10 @@ function fisica(t, dt) {
   N.soporte_pinza.position.y = pinzaY();
   DIN.gancho.position.set(SOPORTE.x, pinzaY(), SOPORTE.z);
   DIN.tubo.position.y = pinzaY() + DIN.TUBO_DY;
-  // cuánto del cilindro está dentro del agua, según dónde lo tiene el resorte
+  // el agua y el resorte, según Ollin: cuánto está adentro, cuánto carga el fondo
   const fondo = DIN.vasoY + 0.0026, base = () => Math.max(fondo, puntoGancho().y - (DIN.alto - DIN.SOLAPE));
-  if (E.colgado) {
-    const antes = E.fraccion_sumergida, b = base();
-    for (let i = 0; i < 2; i++) E.fraccion_sumergida = limitar((nivelArq() - b) / DIN.alto, 0, 1);
-    E.fraccion_sumergida = Math.round(E.fraccion_sumergida * 1000) / 1000;
-    if (!antes && E.fraccion_sumergida) SON.suena("cilindro.agua", { fuerza: 0.6 });
-  }
-  const sostiene = F.colgar(alResorte()), toca = sostiene > 0.01;     // N que carga el fondo del vaso
-  if (toca && !E.toca_fondo) { SON.suena("cilindro.fondo", { fuerza: 0.5 }); vibraControl(VIBRA.tope); }
-  E.toca_fondo = toca;
+  E.toca_fondo = F.colgar(alResorte()) > 0.01;
+  E.fraccion_sumergida = E.colgado ? Math.round(F.vaso().sumergido * 1000) / 1000 : 0;
   F.cuadro(dt);
   DIN.indicador.position.y = DIN.IND0 - M_POR_N * lecturaN();
   DIN.resorte.scale.y = Math.max(0.3, (0.0456 + M_POR_N * lecturaN()) / 0.0456);
@@ -1593,7 +1596,7 @@ let iniciado = false;
 function iniciar() {
   if (iniciado) return;
   iniciado = true;
-  $("b-sonido").hidden = false; $("portada").hidden = true; $("escena").hidden = false;
+  $("b-sonido").hidden = false; $("portada").hidden = true; $("escena").hidden = false; ponerFondo();
   $("lienzo").appendChild(renderer.domElement);
   ajustar();
   new ResizeObserver(() => { ajustar(); CAM?.limites(); if (!orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); }).observe($("lienzo"));

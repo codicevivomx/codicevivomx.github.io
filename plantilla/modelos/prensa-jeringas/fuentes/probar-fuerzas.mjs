@@ -14,8 +14,8 @@ const cerca = (a, b, t) => Math.abs(a - b) <= t;
 
 // las mismas medidas que la página
 const d = { 5: 12.45, 10: 15.9, 20: 20.05, 50: 29 }, cabe = { 5: 8.13, 10: 15.5, 20: 30.1, 50: 64.73 }, area = (k) => Math.PI * d[k] ** 2 / 400, mm = (k, mL) => mL * 10 / area(k);
-const golpes = [], F = crearFuerzas({ jeringas: Object.fromEntries([5, 10, 20, 50].map((k) => [k, { d_mm: d[k], cabe_mL: cabe[k] }])),
-  cilindro: { masa_g: 66.3, empuje_N: 0.2405 }, patm_kPa: 101.3, friccion_N: 5.5, alTope: (l, r) => golpes.push([l, r]) });
+const golpes = [], mojadas = [], fondos = [], F = crearFuerzas({ jeringas: Object.fromEntries([5, 10, 20, 50].map((k) => [k, { d_mm: d[k], cabe_mL: cabe[k] }])),
+  cilindro: { masa_g: 66.3, alto_cm: 5, volumen_mL: 24.54 }, vaso: { radio_cm: 3.2213, agua_mL: 200 }, patm_kPa: 101.3, friccion_N: 5.5, alTope: (l, r) => golpes.push([l, r]), alMojar: (v) => mojadas.push(v), alFondo: (v) => fondos.push(v) });
 
 // --- Pascal, con cada jeringa
 for (const k of [10, 20, 50]) {
@@ -39,24 +39,29 @@ anota("el aire se aplasta más con la pesa encima, y nunca del todo", con > F.ap
 let suma = 0; F.prensa({ jeringa: 20, chica_mL: 5, salida_mL: 5, carga_g: 110 }); for (let i = 0; i < 500; i++) suma += F.empujar(-0.01);
 anota("500 empujoncitos suman lo mismo que uno", cerca(suma, -5, 1e-4) && cerca(F.ver().chica_mL + F.ver().grande_mL, 10, 1e-4), [suma, F.ver().chica_mL, F.ver().grande_mL]);
 
-// --- Arquímedes
-const libre = { colgado: true, sumergido: 0, baja_m: 0.2 };
-const corre = (q, s = 6, ms = 1000 / 60) => { let quieto = null, brinco = 0, antes = F.dina().lectura_N; for (let t = 0; t < s * 1000; t += ms) { F.colgar(q); F.cuadro(ms); const x = F.dina().lectura_N; brinco = Math.max(brinco, Math.abs(x - antes)); antes = x; if (F.dina().quieto) quieto ??= t / 1000; else quieto = null; } return { quieto, brinco }; };
-F.arquimedes({ colgado: false, sumergido: 0, baja_m: 1 });
-anota("sin nada, marca 0 y está quieto", F.dina().lectura_N === 0 && F.dina().quieto);
-let r = corre(libre);
-anota("en el aire marca 0.65 N", cerca(F.dina().lectura_N, 0.65, 0.003), F.dina().lectura_N);
-anota("y se queda quieto antes de 6 s", r.quieto !== null, r.quieto);
-let salto = 0;                                       // se hunde bajando la pinza, en 1 s
-for (let i = 1, antes = F.dina().lectura_N; i <= 60; i++) { F.colgar({ ...libre, sumergido: i / 60 }); F.cuadro(1000 / 60); salto = Math.max(salto, Math.abs(F.dina().lectura_N - antes)); antes = F.dina().lectura_N; }
-r = corre({ ...libre, sumergido: 1 });
-anota("dentro del agua marca 0.41 N", cerca(F.dina().lectura_N, 0.41, 0.004) && r.quieto !== null, F.dina().lectura_N);
-anota("al hundirlo en 1 s el disco no brinca (menos de una raya por cuadro)", salto < 0.02, salto);
-// el hueco que falta para el fondo es menor que lo que el resorte quiere estirarse: el fondo carga el resto
+// --- Arquímedes: la pinza sube y baja; lo demás lo calcula Ollin. baja: del resorte sin estirar al fondo del vaso (m)
 const NM = JSON.parse(readFileSync(join(PAGINA, "..", "kit", "ollin", "datos", "calibracion-mecanica.json"), "utf8")).mecanica.dinamometro.resorte_N_m;
-const s = F.colgar({ colgado: true, sumergido: 1, baja_m: 0.2 / NM }); corre({ colgado: true, sumergido: 1, baja_m: 0.2 / NM });
-anota("tocando el fondo marca de menos (0.20 N) y el fondo carga el resto", cerca(F.dina().lectura_N, 0.2, 0.003) && cerca(s, 0.21, 0.005), [F.dina().lectura_N, s]);
-corre({ colgado: false, sumergido: 0, baja_m: 1 });
+const corre = (de, a = de, baja_en = 0, s = 6, ms = 1000 / 60) => {
+  let quieto = null, brinco = 0, antes = F.dina().lectura_N;
+  for (let t = 0; t < s * 1000; t += ms) { const k = baja_en ? Math.min(1, t / 1000 / baja_en) : 1; F.colgar({ colgado: true, baja_m: de + (a - de) * k }); F.cuadro(ms); const x = F.dina().lectura_N; brinco = Math.max(brinco, Math.abs(x - antes)); antes = x; if (F.dina().quieto && k === 1) quieto ??= t / 1000; else quieto = null; }
+  return { quieto, brinco };
+};
+F.arquimedes({ colgado: false, baja_m: 1 });
+anota("sin nada, marca 0 y está quieto", F.dina().lectura_N === 0 && F.dina().quieto);
+let r = corre(0.2);
+anota("en el aire marca 0.65 N", cerca(F.dina().lectura_N, 0.65, 0.003) && F.vaso().sumergido === 0, F.dina().lectura_N);
+anota("y se queda quieto antes de 6 s", r.quieto !== null, r.quieto);
+const hondo = 0.41 / NM + 0.006;                    // queda 6 mm arriba del fondo
+r = corre(0.2, hondo, 2, 8);
+anota("dentro del agua marca 0.41 N, todo sumergido y sin tocar el fondo", cerca(F.dina().lectura_N, 0.41, 0.004) && r.quieto !== null && F.vaso().sumergido === 1 && !F.vaso().en_el_fondo, [F.dina().lectura_N, F.vaso().base_cm]);
+anota("el agua empuja 0.24 N y sube lo que ocupa el cilindro (24.5 mL)", cerca(F.vaso().empuje_N, 0.2402, 0.001) && cerca(F.vaso().nivel_mL, 224.54, 0.01), [F.vaso().empuje_N, F.vaso().nivel_mL]);
+anota("al hundirlo en 2 s el disco no brinca (menos de una raya por cuadro)", r.brinco < 0.02, r.brinco);
+anota("avisa una vez que tocó el agua, con su rapidez", mojadas.length === 1 && mojadas[0] > 0, mojadas);
+r = corre(hondo, 0.2 / NM, 1);                      // la pinza baja de más: el fondo carga el resto
+const s = F.colgar({ colgado: true, baja_m: 0.2 / NM });
+anota("tocando el fondo marca de menos (0.20 N) y el fondo carga el resto", cerca(F.dina().lectura_N, 0.2, 0.003) && cerca(s, 0.21, 0.005) && F.vaso().en_el_fondo, [F.dina().lectura_N, s]);
+anota("avisa una vez que tocó el fondo, sin rebotar", fondos.length === 1 && r.quieto !== null, [fondos, r.quieto]);
+for (let i = 0; i < 360; i++) { F.colgar({ colgado: false, baja_m: 1 }); F.cuadro(1000 / 60); }
 anota("al descolgarlo regresa a 0", cerca(F.dina().lectura_N, 0, 0.003), F.dina().lectura_N);
 
 // --- Maitl
