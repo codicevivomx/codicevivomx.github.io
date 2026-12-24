@@ -25,7 +25,7 @@ const ALTO0 = 24.75, TEXTOS = {
   fin: ["Pesa más y subió menos", "El agua no sabe cuánto pesa lo que metes. Solo se hace a un lado para dejarle lugar, y el tornillo ocupa menos."],
 };
 const nuevo = (x, tipo) => ({ x, tipo, y: ALTO0, vy: 0, meta: ALTO0, giro: 0, vg: 0, ml: INICIO, nivel: INICIO * CM_POR_ML, ola: [0, 0, 0], vola: [0, 0, 0], liga: INICIO + 2, tocada: false, dentro: false, listo: false });
-let tubos = [nuevo(0, 1)], fase = "liga", burbujas = [], cam = null, k = 40, vista = { ox: 0, oy: 0, arriba: 0, abajo: 0 }, t0 = 0, ocupado = 0, desde = 0, llama = -1e9, W = 0, H = 0, pendiente = false;
+let tubos = [nuevo(0, 1)], fase = "liga", burbujas = [], cam = null, k = 40, vista = { ox: 0, oy: 0, arriba: 0, abajo: 0 }, ultimo = null, t0 = 0, ocupado = 0, desde = 0, llama = -1e9, W = 0, H = 0, pendiente = false;
 
 const Q = crearCalidad({ alCambiar: () => ajustar() }), agua = crearAgua(lienzo), S = crearSonido({ pieza: "probeta" }), S2 = crearSonido({ pieza: "termometro" });
 if (!agua) $("sin3d").hidden = false;
@@ -46,8 +46,9 @@ function meta() {
   return { x: (dos ? 1.95 : 0) + (W >= 900 || lee ? 0 : 1.7), k: kk, y: Math.min(lejos.y + (va.y - lejos.y) * s, INICIO * CM_POR_ML - 2.2 + alto / 2 / kk) };
 }
 function ajustar() {
-  W = innerWidth; H = innerHeight; const r = devicePixelRatio || 1, d = (Q.nivel === "alta" ? Math.max(1.6, Math.min(r, Q.dpr())) : Math.min(r, Q.dpr())) * (Q.nivel === "ligera" ? 0.75 : 1); lienzo.width = Math.round(W * d); lienzo.height = Math.round(H * d);
-  agua?.pasos(Q.nivel === "ligera" ? 30 : Q.nivel === "media" ? 48 : 90); marcas.setAttribute("viewBox", `0 0 ${W} ${H}`); zona(); cam = null; despierta();
+  if (W !== innerWidth) cam = null; W = innerWidth; H = innerHeight; const r = devicePixelRatio || 1, d = (Q.nivel === "alta" ? Math.max(1.6, Math.min(r, Q.dpr())) : Math.min(r, Q.dpr())) * (Q.nivel === "ligera" ? 0.75 : 1); const w = Math.round(W * d), h = Math.round(H * d), cambia = lienzo.width !== w || lienzo.height !== h; if (cambia) { lienzo.width = w; lienzo.height = h; }
+  agua?.pasos(Q.nivel === "ligera" ? 30 : Q.nivel === "media" ? 48 : 90); marcas.setAttribute("viewBox", `0 0 ${W} ${H}`); zona();
+  if (cambia && ultimo) agua?.dibuja({ ...ultimo, centro: [vista.ox, vista.oy] }); despierta();      // cambiar el tamaño borra el lienzo: se pinta ahí mismo, sin un cuadro vacío
 }
 
 // ---- física: el sólido cuelga de un hilo y sigue al dedo con su peso; el agua sube justo lo que él ocupa, y se mece
@@ -105,7 +106,7 @@ function cuadro(ahora) {
   const m = meta(); if (!cam || quieto) { cam = { x: m.x, y: m.y }; k = m.k; } else { const a = 1 - Math.exp(-dt * 5); cam.x += (m.x - cam.x) * a; cam.y += (m.y - cam.y) * a; k += (m.k - k) * a; }
   const T = tubos.at(-1), s = SOLIDOS[T.tipo]; if (!T.listo && T.dentro && T.y + s.medio < T.nivel + 0.04) { T.listo = true; T.meta = Math.min(T.meta, T.nivel - s.medio - 0.6); ocupado = ahora; setTimeout(() => pasa(fase === "baja" ? "mira" : "fin"), quieto ? 200 : 1100); }
   const mano = Math.max(T.y + s.medio + 3.2, 22.4 + 1.1); alCuadro({ fase, cam, k, vista, T, mano, dedo, W, H, medio: s.medio });
-  agua?.dibuja({ tope: mano - T.y, centro: [vista.ox, vista.oy], k, dist: 70, t: quieto ? 0 : ahora / 1000, ojo: [cam.x, cam.y], tubos, burbujas: burbujas.filter((b) => b.espera <= 0) }); pinta(); Q.cuadro?.(ahora);
+  agua?.dibuja(ultimo = { tope: mano - T.y, centro: [vista.ox, vista.oy], k, dist: 70, t: quieto ? 0 : ahora / 1000, ojo: [cam.x, cam.y], tubos, burbujas: burbujas.filter((b) => b.espera <= 0) }); pinta(); Q.cuadro?.(ahora);
   const vivo = Math.abs(m.k - k) > 0.05 || Math.abs(m.y - cam.y) > 0.003 || Math.abs(m.x - cam.x) > 0.003 || burbujas.length || tubos.some((q) => Math.abs(q.vy) > 0.01 || Math.abs(q.meta - q.y) > 0.004 || Math.max(...q.ola.map(Math.abs)) > 0.0015 || Math.abs(q.giro) > 0.002) || ahora - ocupado < 1500 || (!quieto && (!T.tocada || (!T.listo && fase.startsWith("baja"))));
   if (vivo) despierta();
 }
