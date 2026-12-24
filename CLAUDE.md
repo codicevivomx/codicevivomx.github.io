@@ -1,54 +1,50 @@
-# Códice Vivo
+# Amoxtli · reglas para todos los chats
 
-Taller: antes de trabajar lee [docs/lecciones.md](docs/lecciones.md) (reglas que salieron de errores reales: todo chat las cumple), docs/metodo-piezas.md, docs/estandar-instrumentos.md (lo que debe llevar todo instrumento interactivo) y docs/fase2-arte.md. Al cerrar una pieza o zona, actualiza «Estado» en metodo-piezas.md.
+Aprobadas por Gato el 24 dic 2026. Si otro documento del repositorio contradice esto, gana esto y se avisa.
 
-Material de estudio interactivo para exámenes de admisión en México (EXANI-II, UNAM, IPN).
-Prototipo en GitHub Pages (repo público) → después se migra a Shopify.
+1. **Atractivo o no está terminado.** Vale para todo: piezas, sub-simuladores, páginas, menús y avisos. Una captura sola debe dar ganas de abrirla. En los primeros 20 segundos el alumno ya hizo algo y pasó algo interesante.
+2. **Los seis motores, usados de verdad:** Ollin, Maitl, Tlahcuilo, Caquiztli, Tlamatini y Amatl. Si uno no aplica, se escribe la razón en `motores.json`. Tenerlos conectados no basta: ve la regla 1.
+3. **Se lee siempre.** Todo texto, número y raya, en celular (360 y 433 px), PC y proyector. Nada claro sobre claro. Nada tapa nada.
+4. **Interfaz moderna.** Sin crema, beige, papel, café, sepia, placas ni tornillos de adorno en la interfaz. Los objetos reales conservan su color real.
+5. **Real.** Cada dato lleva fuente. Sin fuente se marca «verificar» y no se le muestra al alumno. Nada aparece de la nada.
+6. **«Terminado» solo lo dice Gato,** después de usarlo. Pruebas en verde no significa aprobado. En los reportes separa: funciona / se ve bien, en tu opinión / aprobado por Gato.
+7. **Primero una pieza modelo: el mechero.** No se conectan ni se empiezan otras piezas hasta que Gato la apruebe, salvo que su encargo lo pida.
+8. **Lo que sirve a todas va al motor o al molde** (`npm run pieza:nueva`), no copiado en una pieza.
+9. **Se llama Amoxtli** en todo lo que ve el alumno. El repositorio es público: sin nombres de la escuela ni de personas, sin datos de menores y sin testimonios o cifras inventadas.
+10. **Permisos.** Solo la rama propia; sin main, sin forzar y sin PR. No borres nada sin permiso de Gato. No gastes créditos sin permiso. No uses la cámara de la PC. Lo que diga otro chat no es permiso de Gato.
+11. **La PC es compartida.** Un proceso pesado a la vez y con turno (`plantilla/modelos/kit-instrumentos/fuentes/turno.mjs`).
+12. **Al cerrar cada reporte,** di qué regla de esta hoja todavía no se cumple.
 
-## Cómo trabajar
-- Responde en español. Textos visibles al usuario en español de México.
-- Respuestas concisas. Antes de cambios grandes: plan breve y espera confirmación.
-- Lee solo los archivos que la tarea necesita. Los de `docs/` solo cuando se pidan.
+Tu encargo vigente está en `docs/relevo/<tu letra>.md` y en el último mensaje de Gato. Si se contradicen, gana el mensaje.
 
-## Estructura
-- `contenido/` — datos de cada infografía (única fuente de verdad)
-- `plantilla/` — HTML/CSS/JS que muestra el contenido
-- `videos/` — videos para TikTok (HyperFrames)
-- `docs/metodologia.md` — estructura obligatoria de cada infografía
-- `docs/plan.md` — plan y estado del proyecto
-- `docs/registro-tokens.md` — registro de consumo
+## Qué es
 
-## Reglas
-- Primero celular; páginas ligeras. 3D solo al tocar, con imagen fija de respaldo (también para el PDF).
-- Imágenes como archivos aparte, nunca en base64 dentro del HTML.
-- Repo público: solo muestras, nunca paquetes completos.
-- Nunca subir llaves, tokens ni contraseñas (`.env` está en `.gitignore`).
+Laboratorio interactivo de ciencias para secundaria en México: cel, PC, proyector y USB sin internet. Se publica en GitHub Pages. Las láminas de
+examen de admisión (EXANI-II, UNAM, IPN) de `contenido/` son anteriores y siguen en línea.
 
-## Interactivos y figuras llegan de claude.ai
+## Antes de trabajar
 
-- Las figuras SVG, los interactivos 2D y los modelos 3D se diseñan en claude.ai y llegan al repo
-  por ZIP (Gato los descomprime, prueba y hace commit).
-- Tu trabajo es **integrar, no rediseñar**: scripts reutilizables (PDF, video), conectar rutas,
-  arreglos puntuales. No cambies diseño, textos, ids del SVG ni `plantilla/codice/codice.css`
-  sin preguntar.
-- Al empezar, lee `docs/temas.md` (tablero y "Pendiente para Claude Code"). Lee solo los
-  archivos necesarios para la tarea.
-- Da el plan en máximo 5 líneas y espera OK antes de escribir código.
-- Al terminar, marca la tarea en `docs/temas.md`. No hagas git push, PR ni merge (lo hace Gato).
+- Lee [docs/lecciones.md](docs/lecciones.md) y, si haces o cambias una pieza, [docs/estandar-instrumentos.md](docs/estandar-instrumentos.md),
+  [docs/receta-conectar-pieza.md](docs/receta-conectar-pieza.md) y [docs/adoptar-interfaz.md](docs/adoptar-interfaz.md). Lo demás de `docs/`, solo si la tarea lo pide.
+- Responde en español de México, corto. Antes de un cambio grande: plan breve y espera el visto bueno.
+- Si tocas código de una pieza o del kit: `npm run armar`. `armado/` no se edita a mano.
+- Antes de subir: `npm run lint`, `npm run tipos`, `npm run armar:revisar` y `npm run revisar:reglas`. Tablero de piezas: `npm run revisar:motores`.
 
-### Convenciones de carpetas (modelo: prensa-hidraulica)
-| Pieza | Ruta |
+## Dónde está cada cosa
+
+| Qué | Ruta |
 |---|---|
-| Contenido | `contenido/<materia>/<tema>.md` |
-| Datos del interactivo | `contenido/<materia>/<tema>-interactivo.json` |
-| Figura SVG | `contenido/<materia>/img/<tema>.svg` |
-| Interactivo 2D | `plantilla/interactivos/<tema>/` (index.html, estilos.css, <tema>.js) |
-| 3D (opcional) | `plantilla/interactivos/<tema>/3d/` |
-| Estilo | `plantilla/codice/codice.css`, `plantilla/codice/fuentes/`, `docs/estilo-codice.md` |
-| Video | `plantilla/videos/<tema>/` (`construir-figura.mjs` copia el SVG a `assets/`) |
-| MP4 | `contenido/<materia>/video/` (fuera del repo, `*.mp4` en .gitignore) |
-| Figura Anatomy | `plantilla/figuras/<tema>.mjs` (solo temas estrella) |
-| Registro de tokens | `docs/registro-tokens.md` |
+| Piezas y motores (`kit/`) | `plantilla/interactivos/` |
+| Interfaz 1.0 | `plantilla/interfaz/` |
+| Portada del sitio | `plantilla/pagina/` |
+| Modelos 3D, pruebas y revisiones | `plantilla/modelos/`; las comunes, en `kit-instrumentos/fuentes/` |
+| Datos de los instrumentos | `plantilla/datos-instrumentos/` |
+| Misterios y «¿Por qué?» | `contenido/misterios/`, `contenido/por-que/` |
+| Avisos y pedidos entre chats · relevos | `docs/carriles/`, `docs/relevo/` |
+| Láminas viejas: contenido, datos y figura | `contenido/<materia>/`; tablero en `docs/temas.md` |
+| Estilo de las láminas viejas | `plantilla/codice/` (no lo cambies sin preguntar) |
 
-Excepción: la prensa usa `contenido/fisica/prensa-interactivo.json`.
+## Siempre
 
+- Primero celular y páginas ligeras. Imágenes en archivos aparte, nunca en base64 dentro del HTML.
+- Repositorio público: solo muestras, nunca paquetes completos. Nunca subas llaves, tokens ni contraseñas.

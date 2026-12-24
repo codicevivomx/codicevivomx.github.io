@@ -2,11 +2,13 @@
 
 Reglas que salieron de errores reales. **Todo chat las lee antes de trabajar** y las cumple sin que se le recuerden.
 Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Gato decide.
+Primero van las [reglas de Gato](../CLAUDE.md); si algo de aquí las contradice, ganan ellas.
 
 ## Al probar
 
 1. **El Guíame se prueba completo y con toques.** Todos los pasos, de principio a fin, con toques reales (no llamando
-   funciones), a **360, 390 y 412 px de ancho con DPR 3**. En cada paso: la flecha se ve, la tarjeta no la tapa y el
+   funciones), a **360, 390, 412 y 433 px de ancho con DPR 3**, y además se
+   mira en PC y proyector. En cada paso: la flecha se ve, la tarjeta no la tapa y el
    texto no se corta. Y se lee como alumno nuevo: **un paso pide una sola acción**, nunca algo ya hecho
    (si ya está en 4×, no pide girar el selector), y la cámara muestra la pieza que hay que tocar (estándar §3; 10 dic,
    Gato no entendió «gira el selector a 4× y afina con las perillas negras»).
@@ -34,8 +36,8 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
 5. **Toda pieza nueva nace con el blindaje**: `aviso-error.js` (avisa en pantalla si algo falla), `arranque.js`
    (carga por etapas, con respaldo) y `lienzo-seguro.js` (lienzos 2D que se pintan igual en todos los celulares).
    No se agrega después. Detalle: `docs/estandar-instrumentos.md` §13.
-6. **Toda pieza cumple el §14 «Acabado común»** del estándar: materiales `cv_*`, cantos gastados, grosor de contorno,
-   nivel de detalle y portada pintada de Blender (nunca una captura de la página).
+6. **Toda pieza cumple el §14 «Acabado común»** del estándar: materiales `cv_*`, los colores y las partes del objeto real, grosor de
+   contorno, nivel de detalle y portada pintada de Blender (nunca una captura de la página). Sin cantos gastados, tornillos ni papel de adorno.
 7. **Cada pieza parte de una pregunta de ciencia y dice qué proceso SEP atiende.** Primero la pregunta que el alumno
    va a contestar con ella y el proceso de desarrollo de aprendizaje que cubre (contenido y página del programa);
    después el modelo. Una pieza sin pregunta es un adorno.

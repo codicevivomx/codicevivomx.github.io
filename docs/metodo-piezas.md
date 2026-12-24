@@ -2,6 +2,9 @@
 
 > Desde el 3 dic 2026 este archivo vive en el repo (`docs/`) y es la fuente de verdad. Claude Code lo actualiza al
 > cerrar cada pieza o zona. En claude.ai (proyecto) queda solo una copia de resumen.
+>
+> Primero van las [reglas de Gato](../CLAUDE.md): si algo de aquí las contradice, ganan ellas. **Hoy solo se trabaja la pieza modelo, el mechero**, salvo encargo de
+> Gato. Lo que sigue por fechas es historia: que diga «aprobado» un modelo no quiere decir que la pieza esté aprobada.
 
 ## Por qué
 El fin de semana del 28-29 nov se gastó casi todo el uso semanal de Pro: se trabajó sin rumbo fijo
@@ -10,7 +13,7 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 
 ## Estilo decidido (no se vuelve a discutir salvo que Gato lo pida)
 - Look Ghibli en 3D = **render ilustrado (NPR) pintado**: 3 tonos con orilla de pincel, sombras de color
-  saturadas, luz de borde cálida, grano de papel en lo mate, metal pintado (matcap), contorno de color solo en
+  saturadas, luz de borde, colores reales del objeto, metal pintado (matcap), contorno de color solo en
   lo tocable, lo impreso siempre nítido. Ni fotorrealista (PBR) ni plano tipo vector.
 - Formas «gorditas»: exagerar la forma, nunca los datos (regla de realismo).
 - Follaje con tarjetas pintadas, masas de color, translucidez, ninguna hoja negra.

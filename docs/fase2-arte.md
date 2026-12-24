@@ -2,6 +2,9 @@
 
 > Copiado al repo el 3 dic 2026 desde el proyecto de claude.ai; desde ahora la fuente de verdad es este archivo.
 > El método de trabajo vigente (pieza por pieza) está en `docs/metodo-piezas.md`.
+>
+> Este documento es del taller en 3D de noviembre. Las [reglas de Gato](../CLAUDE.md) ganan: la interfaz no copia el garaje (ni papel, ni café, ni sepia, ni placas, ni
+> tornillos), y los objetos llevan su color real.
 
 Base: claude/diseno-taller.md (decisiones, mapa, catálogo, presupuesto; está en el proyecto de claude.ai).
 Greybox de referencia: https://claude.ai/artifact/MDDPwMjqWqYdxBvVeyNiv3 · Vista previa de la página real:
@@ -9,8 +12,8 @@ https://claude.ai/artifact/3aCjSdn2wi6oKmGnnYJxLB (Gato revisa todo en la app de
 así que las vistas previas llevan los controles visibles, nunca dependen de `?param`).
 
 ## Dirección visual (decisiones de Gato, 27-28 nov)
-- **Vibra:** garaje mexicano con alma de artesano (*shokunin*), que **no se vea japonés**: pátina y desgaste honesto,
-  orden 5S, espacio que respira (*ma*), luz de tarde; nada de kanji ni «Japón de catálogo». Telas de añil si acaso.
+- **Vibra:** garaje mexicano con alma de artesano (*shokunin*), que **no se vea japonés**: desgaste solo donde el
+  objeto real lo tiene, orden 5S, espacio que respira (*ma*), luz de tarde; nada de kanji ni «Japón de catálogo». Telas de añil si acaso.
 - **Más divertido y vivo, no serio:** lo vivo sale del movimiento y la reacción (*juice*), no solo del color.
 - **Escala de juguete:** cuarto de 10 × 5 m y objetos al ~130 %, gorditos y redondeados.
 - **Detallar cada cosa del taller** (28 nov): plantas reales, notas a mano, libros con títulos, etc., en paquetes por zona.
