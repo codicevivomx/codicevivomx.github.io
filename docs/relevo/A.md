@@ -20,13 +20,23 @@
 7. **Interfaz 1.0 «Tinta y vidrio»** en el kit completo y en el microscopio (`3356464c` en adelante). **No se fusiona hasta que
    Gato apruebe las capturas.** La hoja de F vive en `plantilla/interfaz/` (no se edita); `npm run interfaz` rehace la copia
    `kit/interfaz/`, que es la que cargan las piezas. Pedidos a C, E, F y B en `docs/carriles/A.md`.
+8. **Maitl, etapas 3, 4 y 5** (24 dic, 1.5.0 a 1.7.0): huecos y objetos acostados; agarres, herramientas, `kit/manos.js` y la mano que
+   rodea el aire caliente; encajes. Ejemplos: `interactivos/maitl/mesas/?mesa=huecos|agarres|encajes`. Receta, plan (`docs/maitl-tacto.md`)
+   y registro al día. De Maitl solo falta la etapa 6, la mesa común.
+9. **Correcciones de la interfaz** tras ver 124 pantallas: Ajustes tapaba el fiel en cel; el aviso se quedaba con el dedo (la pesa de
+   100 g a 360 px); lo que vive en la hoja derecha ya no cuenta como estorbo al encuadrar (`kit/camara.js`).
+## Encargo vigente (24 dic, mañana)
+`C:/Users/Gato/Documents/CLAUDE.md` y `amoxtli-reunion/ENCARGO.md`. Para A: 1, terminar Maitl; 2, `docs/propuestas/microscopio.md`;
+3, sin prototipo; 4, `amoxtli-reunion/A.md`. GitHub solo como respaldo: `[skip ci]`, sin mirar corridas.
 ## Probado
-- `probar-objetos-microscopio` a 360, 412 y 1280, `probar-microscopio-seis` (40 de 40) y `probar-revolver-ocular` a 360, 390 y
-  412: bien, **antes** de la interfaz.
-- Con la interfaz: las siete revisiones sin navegador, y capturas de las piezas a 390, 1280 y 1920.
+- Lógica de Maitl 1.7.0 en node: núcleo, huecos, agarres y encajes, bien.
+- Encajes con dedos en Chrome a 360, 390, 412, 1280 y 1920: 64 de 65; la que falló era la espera de la prueba (corregida, por repetir).
+- La pesa de 100 g de la balanza se mueve a 360, 390 y 412 con el aviso puesto.
 ## Falta
-- Repetir con la interfaz puesta las pruebas de navegador de `docs/carriles/A.md` y revisar GitHub.
-- Alta y deluxe con un objeto en la mano. Rendimiento: sin medir (`docs/medidas-pendientes.md`).
+- Con dedos: huecos, agarres, mano por `?mano=`, `probar-maitl` y `probar-maitl-gestos`. Están en la fila: `scratchpad/fila.txt`.
+- Medir el mechero en PC (`_sonda2.mjs`): si los aros quedan bajo la franja de Guíame, C cambia una condición en su `verTodo`.
+- Hojas de antes y después con las capturas nuevas (`carril-A/nueva`).
+- Sin correr en GitHub todo lo posterior a `d3e94a22`. Alta y deluxe con un objeto en la mano. Rendimiento sin medir.
 ## Por aprobar (Gato)
 - Interfaz 1.0: hojas de antes y después en `C:/Users/Gato/AppData/Local/Temp/carril-A/hojas/`. Guíame cambió de lugar.
 - Objetos en la mesa: la caja y el papel ya se ven; textos nuevos de la guía y avisos; botones «Gota de aceite» y «Limpiar la lente» en
@@ -61,5 +71,6 @@
   `node $T "captura-demo" "SOLO=base,guia,revolver node $M/captura-demo.mjs <carpeta>"`.
 - GitHub: `npm run -s github`. Capturas: `C:/Users/Gato/AppData/Local/Temp/carril-A/`.
 ## Siguiente paso
-Con el visto bueno de Gato, avisar a D que integre la rama; si pide cambios, casi todo está en `kit/demo.css`.
-Capturas: `capturas-interfaz.mjs` (con `ESTUDIO` deja Chrome abierto para corregir) y `hoja-antes-despues.mjs`.
+Terminar las pruebas con dedos de Maitl (Falta, primer punto), corregir lo que salga y mandar a Gato las hojas de antes y después.
+Con su visto bueno, avisar a D que integre la rama; si pide cambios, casi todo está en `kit/demo.css`.
+Capturas: `capturas-interfaz.mjs` y `hoja-antes-despues.mjs`.
