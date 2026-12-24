@@ -94,6 +94,29 @@ const M = crearMano({ …, tacto: T,
 - Las ramas de la herramienta las mueve tu página con `M.nucleo.objeto("pinzas").cierre` (0 abierta, 1 apretada).
 - La mano que se ve: `seguirMaitl(MANO, M, camara, { desvios })` de `kit/manos.js` (`docs/manos.md`).
 
+**Encajes** (Maitl 1.7.0; `maitl/mesas/encajes.json` y `maitl/mesas/encajes.js`):
+
+```json
+"encajes": [
+  { "id": "hoyo_uno", "tipo": "meter", "recibe": ["tubo"], "en": [-0.2, 0.063, -0.03], "tol_mm": 5, "fondo_mm": 55, "holgura_mm": 1 },
+  { "id": "gancho", "tipo": "colgar", "recibe": { "pesa": [0, 0.048, 0] }, "en": [0.075, 0.165, -0.08], "eje": [1, 0, 0], "tol_mm": 8, "tol_grados": 45, "de": "soporte" },
+  { "id": "rosca", "tipo": "enroscar", "recibe": ["tapa"], "en": [0.17, 0.075, 0.08], "tol_mm": 5, "vueltas": 1.5, "paso_mm": 3, "de": "frasco" } ]
+```
+
+```js
+alEncajar: (o, e, d) => { if (!d.inicio) S.suena("…"); },          // d.rapidez, d.descuadre_m; inicio: ya estaba ahí al abrir
+alSalirEncaje: (o, e) => …,
+alRosca: (o, d) => { if (d.tope === "apretado") …; },              // d.grados, d.vueltas, d.tope: "apretado" | "suelto" | null
+alNegar: (o, motivo) => aviso(TEXTO[motivo]),                      // desalineado, chueco, ocupado, enroscado
+```
+
+- `en`: la boca del hoyo, el fondo del gancho o el lugar de la tapa ya apretada. `recibe` con `{ id: [x, y, z] }` dice qué punto del
+  objeto llega ahí, medido desde su base (la argolla); con una lista, es su base.
+- `eje`: hacia dónde sale lo encajado. Sin él, hacia arriba. En un gancho, hacia su punta: la argolla entra en sentido contrario.
+- `de`: el fijo que lo sostiene, si sus figuras se cruzan con lo encajado (el cuello del frasco dentro de la tapa).
+- Teclado o botones para la rosca: `M.enroscar(id, grados)`; positivo aprieta. `M.nucleo.enEncaje(id)` dice quién está puesto.
+- Encaje o hueco: si cae dentro como quiera (canica en un vaso), `hueco`; si tiene un lugar exacto, encaje.
+
 **No programes:** topes con `Math.min/max` a mano, clics de muesca, inercia, vibraciones sueltas, «imanes» que jalen
 el objeto a su lugar, ni otro camino para teclado o controles alternativos.
 
@@ -103,7 +126,8 @@ y el control se queda con el valor viejo · olvidar `CT.revisar()` en la prueba 
 sin `recibe`: niega lo que le pongas · nodo con el origen en el centro: la forma se mide desde la base (usa `base`) · acostar tú
 el modelo: lo pinta Maitl con el nodo de pie · `casa` de dos cosas en el mismo lugar · preguntar
 `M.sostiene() === "pinzas"` cuando ya llevan algo (usa `M.herramienta()`) · un agarre dentro del aire caliente: la mano nunca llega ·
-`forma` de la herramienta más gruesa que la real: choca con la mesa antes de llegar al borde.
+`forma` de la herramienta más gruesa que la real: choca con la mesa antes de llegar al borde · dos encajes a menos
+de dos tolerancias uno del otro: entra en el primero de la lista · la `casa` de algo que empieza puesto debe coincidir con su encaje.
 
 ## 2. Ollin · lo que pasa
 

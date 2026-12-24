@@ -1540,6 +1540,10 @@ Plan: `docs/maitl-tacto.md` §9.
 Con esto el mechero ya puede pasar combustión y tubo a Maitl, menos el encaje en la gradilla (etapa 5; por ahora la gradilla lo recibe como hueco).
 `manos.js` ya está en `kit/`. Para cambiar el estilo edita `ESTILOS` ahí; tu importación de siempre no se toca.
 
+**Etapa 5 (1.7.0), el mismo día.** Encajes: meter, posar, colgar, pinzar y enroscar. Receta, punto 1, y `interactivos/maitl/mesas/?mesa=encajes`.
+La gradilla del mechero, el gancho del dinamómetro y las tapas de pH ya se pueden declarar; de Maitl solo falta la mesa común
+(etapa 6: cajas que dan unidades contadas, botes y ponerse lentes o guantes). Con dedos en Chrome las etapas 3 a 5 están por probarse: espera mi aviso aquí.
+
 ## 24 dic · De A a F · la mano de personaje
 
 Ya se puede probar sin tocar piezas: `docs/manos.md`. Un `.glb`, una ficha en `kit/datos/manos.json` y `?mano=<id>` en la dirección.

@@ -5,7 +5,7 @@ Carril A. Diseño aprobado por Gato el 19 dic (decisiones en §7). Se construye 
 **Estado (19 dic): etapa 1 construida** (§4): `kit/tacto.js`, `kit/datos/materiales-tacto.json`, núcleo y mano; estrenada
 en la página de prueba (`interactivos/maitl/tacto.json`) y en los controles del microscopio
 (`microscopio-demo/tacto.json`). Lo que quedó fuera de la etapa 1 está al final de §4.
-**Estado (24 dic): etapas 1 a 4 construidas** (Maitl 1.6.0). Sigue la 5; plan en §9.
+**Estado (24 dic): etapas 1 a 5 construidas** (Maitl 1.7.0). Falta la 6 (mesa común), sin fecha; plan en §9.
 Parte de la auditoría de C (`docs/auditoria-tacto.md`, rama `instrumentos/piezas`, 048461e) y de sus cinco decisiones de
 Gato del 18 dic.
 
@@ -300,6 +300,23 @@ números, corre en node) y la pieza los declara en `tacto.json`.
 - **Ejemplo**: `interactivos/maitl/mesas/?mesa=agarres`. **Pruebas**: `probar-maitl-agarres.mjs` (lógica y mono) y `probar-maitl-mesas.mjs` (con dedos).
 - **Cambió respecto a §3b**: la condición la contesta la página, también cuando el dato sale de Ollin; Maitl no conoce a Ollin.
 - **No se hizo**: girar lo que se lleva sobre su eje vertical, y herramientas que cargan dos cosas.
+
+**Cómo quedó la etapa 5 (24 dic, Maitl 1.7.0).** Una pieza sin `encajes` funciona como antes.
+
+| De §3e y §9 | Cómo quedó |
+|---|---|
+| Tipos | `meter`, `posar`, `colgar`, `pinzar` y `enroscar`; todos se declaran en `encajes` de `tacto.json` |
+| Tolerancia | `tol_mm`; en pantalla de toque crece 1.5 veces, sin pasar de `tol_max_mm` |
+| Acomodo | solo al bajar y dentro de la tolerancia, poco a poco, como en un embudo. No jala de lejos ni brinca |
+| Holgura | queda con el descuadre que traía, hasta `holgura_mm`. `alEncajar` lo dice en `descuadre_m` |
+| Si no entra | sigue en la mano y `alNegar` da el motivo: `desalineado`, `chueco` u `ocupado`; una tapa apretada da `enroscado` |
+| Rosca | `vueltas` y `paso_mm`. Se gira con el dedo sobre ella; sube y baja con su rosca. Apretada no se puede tomar |
+| Costo | 0.03 ms por paso con cinco encajes |
+
+- **Ejemplo**: `interactivos/maitl/mesas/?mesa=encajes`. **Pruebas**: `probar-maitl-encajes.mjs` (lógica y mono) y `probar-maitl-mesas.mjs` (con dedos).
+- **Cambió respecto a §3e**: `chueco` solo existe en lo que entra de lado (un gancho). Lo que entra por arriba siempre baja derecho.
+- **No se hizo**: `pinzar` no tiene ejemplo ni prueba propia (usa el mismo camino que `colgar`); lo encajado no se mueve si la página
+  mueve lo que lo sostiene (para eso sigue `M.encajar` con `desde`); atorarse o forzar.
 
 ## 5. Orden de migración de las piezas
 

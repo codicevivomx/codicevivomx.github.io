@@ -18,12 +18,15 @@
 // cruza la mano; `desde`: de dónde llega la muñeca. `herramienta: { punta: [x, y, z], tol_mm? }`: sirve para tomar otras cosas.
 // `no_tocar: [{ id, en, radio }]`: donde no se debe tocar (avisa, no lo impide).
 // Etapa 1 (19 dic): inventario, objetos (material, masa, forma, reposo), fijos y controles (fricción, topes, muescas).
-// `encajes` se acepta y se guarda tal cual: lo usa la etapa 5.
+// Etapa 5 (24 dic): `encajes: [{ id, tipo, recibe, en: [x, y, z], eje?, tol_mm, tol_max_mm?, tol_grados?, holgura_mm?, fondo_mm?, vueltas?, paso_mm?, de? }]`:
+// dónde entra cada cosa. `en` es la boca (en «enroscar», su lugar ya apretada) y `eje`, hacia dónde sale. `recibe`: lista de ids, o
+// { id: [x, y, z] } con el punto del objeto que encaja (la argolla de una pesa). `de`: lo fijo donde está, para que no le estorbe.
 import TABLA from "./datos/materiales-tacto.json" with { type: "json" };
 import { solido } from "./formas.js";
 
 export const MATERIALES = TABLA.materiales;
 export const ZONAS = ["limpieza", "consumibles", "proteccion", "desecho", "trabajo"];
+export const TIPOS_ENCAJE = ["meter", "posar", "colgar", "pinzar", "enroscar"];
 const TIPOS_CONTROL = ["giro", "desliza", "palanca"], TOPES = ["duros", "blandos", "sin"], REPOSOS = ["de_pie", "acostado", "cualquiera"];
 /** Las posturas de la mano. Qué pose del modelo las dibuja lo dice kit/datos/manos.json */
 export const POSTURAS = ["pellizco", "puño", "palma", "aros", "mango", "dos_dedos", "punta", "lapiz", "girar"];
@@ -94,6 +97,26 @@ function noTocar(l, que) {
   if (!Array.isArray(l)) mal(`${que} debe ser una lista`);
   return l.map((/** @type {any} */ n, /** @type {number} */ i) => { if (!esObjeto(n) || typeof n.id !== "string" || !(fin(n.radio) && n.radio > 0)) mal(`${que}[${i}] debe ser { id, en: [x, y, z], radio }`); return { id: n.id, en: punto(n.en, `${que}[${i}].en`), radio: n.radio }; });
 }
+/** Un encaje revisado y listo para Maitl (la página puede dar los suyos así: `encajes: () => [leerEncaje({ … })]`).
+ * @param {any} e @param {string} [que] */
+export function leerEncaje(e, que = `encajes.${e?.id}`) {
+  if (!esObjeto(e)) mal(`${que} debe ser un objeto`);
+  soloClaves(e, ["id", "tipo", "recibe", "en", "eje", "tol_mm", "tol_max_mm", "tol_grados", "holgura_mm", "fondo_mm", "vueltas", "paso_mm", "de", "nota"], que);
+  if (typeof e.id !== "string" || !ID.test(e.id)) mal(`${que}: id «${e.id}» no sirve`);
+  if (!TIPOS_ENCAJE.includes(e.tipo)) mal(`${que}.tipo debe ser ${TIPOS_ENCAJE.join(" | ")} (llegó ${JSON.stringify(e.tipo)})`);
+  const lista = Array.isArray(e.recibe) ? e.recibe : esObjeto(e.recibe) ? Object.keys(e.recibe) : [];
+  if (!lista.length || !lista.every((/** @type {any} */ i) => typeof i === "string")) mal(`${que}.recibe debe ser una lista de ids o { id: [x, y, z] }`);
+  const puntos = /** @type {Record<string, number[]>} */ ({}); if (!Array.isArray(e.recibe)) for (const i of lista) puntos[i] = punto(e.recibe[i], `${que}.recibe.${i}`);
+  const en = punto(e.en, `${que}.en`), v = e.eje === undefined ? [0, 1, 0] : punto(e.eje, `${que}.eje`), l = Math.hypot(v[0], v[1], v[2]); if (!(l > 1e-6)) mal(`${que}.eje no puede ser cero`);
+  const mm = (/** @type {string} */ k, /** @type {any} */ om, /** @type {number} */ min) => { const x = e[k] ?? om; if (x === undefined) mal(`${que}: falta ${k}`); if (!(fin(x) && x >= min && x <= 200)) mal(`${que}.${k} debe ir de ${min} a 200 mm (llegó ${JSON.stringify(e[k])})`); return x / 1000; };
+  const tol = mm("tol_mm", undefined, 0.1), holgura = mm("holgura_mm", Math.min(1, tol * 500), 0); if (holgura > tol) mal(`${que}: la holgura no puede ser mayor que la tolerancia`);
+  if (e.tol_grados !== undefined && !(fin(e.tol_grados) && e.tol_grados > 0 && e.tol_grados <= 180)) mal(`${que}.tol_grados debe ir de 0 a 180`);
+  const vertical = v[1] / l > 0.7; if (!vertical && (e.tipo === "meter" || e.tipo === "posar" || e.tipo === "enroscar")) mal(`${que}: «${e.tipo}» entra por arriba; su eje debe apuntar hacia arriba`);
+  const rosca = e.tipo === "enroscar"; if (rosca && !(fin(e.vueltas) && e.vueltas > 0 && e.vueltas <= 20)) mal(`${que}: «enroscar» pide vueltas (0 a 20)`);
+  const avance = rosca ? e.vueltas * mm("paso_mm", undefined, 0.1) : 0;
+  return { id: e.id, tipo: e.tipo, recibe: lista, puntos, x: en[0], y: en[1], z: en[2], ex: v[0] / l, ey: v[1] / l, ez: v[2] / l, vertical, tol_m: tol, tol_max_m: e.tol_max_mm === undefined ? Infinity : mm("tol_max_mm", undefined, 0.1), holgura_m: holgura,
+    cos_tol: Math.cos((e.tol_grados ?? (e.tipo === "colgar" ? 45 : 180)) * Math.PI / 180), fondo_m: e.tipo === "meter" ? mm("fondo_mm", undefined, 0.1) : -avance, vueltas: rosca ? e.vueltas : 0, avance_m: avance, de: e.de ?? null };
+}
 /** @param {any} o @param {string[]} validas @param {string} que */
 function soloClaves(o, validas, que) { for (const k of Object.keys(o)) if (!validas.includes(k)) mal(`${que}: no se conoce «${k}» (se aceptan: ${validas.join(", ")})`); }
 
@@ -103,7 +126,7 @@ export function leerTacto(d) {
   soloClaves(d, ["version", "pieza", "nota", "mesa", "inventario", "objetos", "fijos", "controles", "encajes"], "tacto.json");
   if (d.version !== 1) mal(`version debe ser 1 (llegó ${JSON.stringify(d.version)})`);
   const T = { version: 1, pieza: String(d.pieza ?? ""), mesa: /** @type {any} */ (null), objetos: /** @type {Record<string, any>} */ ({}), fijos: /** @type {any[]} */ ([]), controles: /** @type {Record<string, any>} */ ({}),
-    inventario: /** @type {any[]} */ ([]), encajes: Array.isArray(d.encajes) ? d.encajes : d.encajes === undefined ? [] : mal("encajes debe ser una lista") };
+    inventario: /** @type {any[]} */ ([]), encajes: /** @type {any[]} */ ([]) };
   if (d.mesa !== undefined) {
     const par = (/** @type {any} */ v) => Array.isArray(v) && v.length === 2 && v.every(fin) && v[0] < v[1];
     if (!esObjeto(d.mesa) || !par(d.mesa.x) || !par(d.mesa.z)) mal("mesa debe ser { x: [de, a], z: [de, a] } en metros: el tablero");
@@ -156,6 +179,13 @@ export function leerTacto(d) {
   for (const id of Object.keys(T.objetos)) if (!vistos.has(id)) mal(`«${id}» está en objetos y no en el inventario: todo lo que se carga tiene su lugar en la mesa`);
   for (const [id, r] of [...Object.entries(T.objetos).map(([k, o]) => [k, o.recibe]), ...T.fijos.map((f) => [f.id, f.recibe])]) if (Array.isArray(r)) for (const q of r) if (!T.objetos[q]) mal(`${id}.recibe: «${q}» no está en objetos`);
   if (T.mesa) for (const r of T.inventario) if (r.casa[0] < T.mesa.x[0] || r.casa[0] > T.mesa.x[1] || r.casa[2] < T.mesa.z[0] || r.casa[2] > T.mesa.z[1]) mal(`inventario.${r.id}.casa está fuera de la mesa`);
+  // encajes: dónde entra cada cosa
+  if (d.encajes !== undefined && !Array.isArray(d.encajes)) mal("encajes debe ser una lista");
+  for (const e of d.encajes ?? []) {
+    const r = leerEncaje(e); nuevo(r.id, "encajes"); for (const i of r.recibe) if (!T.objetos[i]) mal(`encajes.${r.id}.recibe: «${i}» no está en objetos`);
+    if (r.de !== null && !T.objetos[r.de] && !T.fijos.some((f) => f.id === r.de)) mal(`encajes.${r.id}.de: «${r.de}» no está en la mesa`);
+    T.encajes.push(r);
+  }
   // controles: lo que se agarra sin cargarlo
   if (d.controles !== undefined && !Array.isArray(d.controles)) mal("controles debe ser una lista");
   for (const c of d.controles ?? []) {
@@ -188,5 +218,5 @@ export function paraAgarre(T, { masa } = {}) {
       ...(o.masa === "pieza" ? { masa: () => /** @type {(id: string) => number} */ (masa)(o.id) } : { masa_g: o.masa_g }) };
   });
   const obstaculos = T.fijos.map((f) => ({ id: f.id, x: f.en[0], y: f.en[1], z: f.en[2], forma: f.forma, material: f.material, ...aceptaDe(f.recibe) }));
-  return { objetos, obstaculos, mesa: T.mesa, inventario: T.inventario.map((r) => r.id) };
+  return { objetos, obstaculos, encajes: T.encajes, mesa: T.mesa, inventario: T.inventario.map((r) => r.id) };
 }

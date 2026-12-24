@@ -1,5 +1,5 @@
-// Mesas de ejemplo de Maitl (interactivos/maitl/mesas/) con dedos de verdad: etapa 3 (huecos y objetos acostados) y
-// etapa 4 (agarres, herramientas y la mano que rodea el aire caliente). La lógica sola: probar-maitl-huecos.mjs y probar-maitl-agarres.mjs. Las ayudas (llevar, bajar…) son las de probar-maitl.mjs.
+// Mesas de ejemplo de Maitl (interactivos/maitl/mesas/) con dedos de verdad: etapa 3 (huecos y objetos acostados),
+// etapa 4 (agarres, herramientas y la mano que rodea el aire caliente) y etapa 5 (encajes). La lógica sola: probar-maitl-huecos, -agarres y -encajes.mjs. Las ayudas (llevar, bajar…) son las de probar-maitl.mjs.
 // uso: node probar-maitl-mesas.mjs [raiz plantilla/interactivos] [carpeta de capturas]   (Node ≥ 22, Chrome, con turno)
 //      ANCHO=360 MESA=agarres node probar-maitl-mesas.mjs      (un solo tamaño, una sola mesa)
 import { arrancar } from "./probador.mjs";
@@ -181,6 +181,31 @@ try {
     const h = await ev(`${P}.hechas()`); ok(h.length === 4, `las cuatro tareas quedan marcadas (${h})`); await ev(`${P}.M.soltar()`); await quieto(); await A.w(800);
     ok((await ev(`${P}.revisar()`)).length === 0 && !(await ev(`${P}.MANO.visible`)), "nada quedó encimado y la mano se fue");
     await reiniciar(); await tomar("tubo"); await A.foto(`agarres-${ancho}-4-tubo.png`);
+  }
+  if (HAY("encajes")) for (const [ancho, alto] of TAM) {
+    console.log(`== encajes · ${ancho} × ${alto}`);
+    await A.abrir("maitl/mesas/index.html?mesa=encajes", { ancho, alto, dpr: ancho < 500 ? 3 : 1, listo: `!!window.${P} && ${P}.listo()` });
+    await quieto(); await A.foto(`encajes-${ancho}-0-inicio.png`);
+    ok((await ev(`${P}.revisar()`)).length === 0 && (await nuc('n.enEncaje("hoyo_uno") + n.enEncaje("rosca")')) === "tubotapa", "la mesa empieza sin nada encimado, con los tubos y la tapa en su lugar");
+    const en = (id) => nuc(`n.enEncaje("${id}")`), paso = (q) => ev(`${P}.EV.some((e) => e.join() === "${q}")`);
+    // meter: sale, se acuesta en la mesa y vuelve a su hoyo
+    await tomar("tubo"); await llevar(0.05, 0.03, 0.01); await quieto(); ok((await nuc("n.mano?.id")) === "tubo" && !(await en("hoyo_uno")), "el tubo sale de su hoyo");
+    await llevar(-0.2, -0.03, 0.003); await bajar(); ok((await en("hoyo_uno")) === "tubo", "y vuelve a entrar"); await A.foto(`encajes-${ancho}-1-tubo.png`);
+    // ocupado
+    await tomar("tubo"); await llevar(-0.15, -0.03, 0.003); await bajar(); ok((await paso("negar,tubo,ocupado")) && (await nuc("n.mano?.id")) === "tubo", "en el hoyo del otro no entra: ocupado"); await altura(0.2); await llevar(-0.2, -0.03, 0.003); await ev(`${P}.M.soltar()`); await A.w(900); await quieto(); ok((await en("hoyo_uno")) === "tubo", "soltado arriba de su hoyo, cae adentro");
+    // colgar: de lado y a la altura del gancho
+    await tomar("pesa"); await llevar(0.13, -0.05, 0.006); await altura(0.12); await llevar(0.13, -0.08, 0.004); await llevar(0.077, -0.08, 0.004); await bajar(); await quieto();
+    ok((await en("gancho")) === "pesa" && !(await nuc("n.mano")), "la pesa queda colgada de su gancho"); await A.foto(`encajes-${ancho}-2-pesa.png`);
+    await tomar("capsula"); await llevar(-0.04, 0.01, 0.005); await bajar(); ok((await en("aro")) === "capsula", "la cápsula queda en su aro");
+    // enroscar: apretada no sale; arrastrar sobre ella la afloja, sin mover la cámara
+    await toque(await pantalla("tapa")); await A.w(300); ok((await paso("negar,tapa,enroscado")) && !(await nuc("n.mano")), "apretada, la tapa no se toma");
+    await quieto(); const cam0 = JSON.stringify(await ev(`${P}.cam()`));
+    for (let k = 0; k < 14 && !(await paso("rosca,tapa,suelto")); k++) { const p = await pantalla("tapa"); await arrastre({ x: p.x - 5, y: p.y }, { x: Math.min(p.x + 90, ancho - 6), y: p.y }, 12); await A.w(60); }
+    await quieto(); ok((await paso("rosca,tapa,suelto")) && JSON.stringify(await ev(`${P}.cam()`)) === cam0, "el dedo sobre la tapa la afloja y la cámara no se mueve"); await A.foto(`encajes-${ancho}-3-tapa.png`);
+    await tomar("tapa"); ok((await nuc("n.mano?.id")) === "tapa", "ya suelta, se toma"); await llevar(0.1, 0.1, 0.006); await llevar(0.17, 0.08, 0.003); await bajar(); ok((await en("rosca")) === "tapa", "y vuelve a quedar en el frasco");
+    await ev('(document.getElementById("alternativos").open = true, true)'); await A.w(200); for (let k = 0; k < 6; k++) await ev('(document.getElementById("b-apretar").click(), true)'); await quieto(); ok((await nuc('n.objeto("tapa").rosca')) === 540, "el botón «Apretar la tapa» hace lo mismo");
+    await A.foto(`encajes-${ancho}-4-final.png`); await ev('(document.getElementById("alternativos").open = false, true)');
+    const h = await ev(`${P}.hechas()`); ok(h.length === 4 && (await ev(`${P}.revisar()`)).length === 0, `las cuatro tareas quedan marcadas y nada encimado (${h})`);
   }
   if (HAY("mano")) {
     console.log("== otra mano, sin tocar la página");

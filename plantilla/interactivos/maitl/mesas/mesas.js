@@ -1,4 +1,4 @@
-// Mesas de ejemplo de Maitl: una por etapa (docs/maitl-tacto.md §9). ?mesa=huecos | agarres. Aquí no hay modelos: cada cosa se
+// Mesas de ejemplo de Maitl: una por etapa (docs/maitl-tacto.md §9). ?mesa=huecos | agarres | encajes. Aquí no hay modelos: cada cosa se
 // dibuja con la forma que declara en su .json, así lo que se ve es exactamente lo que choca. Cópiala para empezar una pieza.
 // Ganchos de prueba en window.__mesas (los usa kit-instrumentos/fuentes/probar-maitl-mesas.mjs).
 import * as THREE from "three";
@@ -11,7 +11,9 @@ import { leerTacto } from "../../kit/tacto.js";
 import { mallasDe } from "./figuras.js";
 import huecos from "./huecos.json" with { type: "json" };
 import agarres from "./agarres.json" with { type: "json" };
+import encajes from "./encajes.json" with { type: "json" };
 import { crear as crearAgarres } from "./agarres.js";
+import { crear as crearEncajes } from "./encajes.js";
 
 instalarAvisos("maitl-mesas");
 const $ = (id) => document.getElementById(id);
@@ -22,6 +24,9 @@ const MESAS = {
   agarres: { datos: agarres, extra: crearAgarres, titulo: "Agarres y herramientas",
     nombres: { pinzas: "las pinzas de crisol", pinza_tubo: "la pinza de madera", capsula: "la cápsula", tubo: "el tubo" },
     tareas: [["pinzas", "Toma las pinzas y toca la cápsula caliente"], ["flama", "Llévala a la flama"], ["azulejo", "Déjala en el azulejo a enfriar"], ["rodear", "Pasa la mano por arriba de la flama"]] },
+  encajes: { datos: encajes, extra: crearEncajes, titulo: "Encajes",
+    nombres: { tubo: "el tubo", tubo_dos: "el otro tubo", pesa: "la pesa", capsula: "la cápsula", tapa: "la tapa" },
+    tareas: [["tubo", "Saca un tubo y regrésalo a su hoyo"], ["pesa", "Cuelga la pesa del gancho"], ["capsula", "Pon la cápsula en el aro"], ["tapa", "Afloja la tapa girándola con el dedo"]] },
 };
 const pedida = new URLSearchParams(location.search).get("mesa"), cual = pedida in MESAS ? pedida : "huecos", MESA = MESAS[cual];
 const T = leerTacto(MESA.datos), NOMBRE = MESA.nombres;
@@ -87,6 +92,7 @@ const M = crearMano({
   alNegar: (o, m) => { anota("negar", o.id, m); if (m === "aqui_no") pista(`Aquí no se deja ${NOMBRE[o.id]}.`, true); X?.evento("negar", o, m); },
   alRodear: (o, d) => { anota("rodear", o.id, d.id); X?.evento("rodear", o, d.id); }, alTocarMal: (o, z) => { anota("mal", o.id, z); X?.evento("mal", o, z); },
   alEntrar: (o, z) => { anota("entrar", o.id, z.id); X?.evento("entrar", o, z.id); }, alSalir: (o, z) => anota("salir", o.id, z), alApretar: (h, o) => anota("apretar", h.id, o?.id ?? null),
+  alEncajar: (o, e, d) => { anota("encajar", o.id, e.id); if (!d.inicio) X?.evento("encajar", o, e); }, alSalirEncaje: (o, e) => anota("desencajar", o.id, e.id), alRosca: (o, d) => { if (d.tope) anota("rosca", o.id, d.tope); X?.evento("rosca", o, d); },
   alSalirse: (o) => { anota("salirse", o.id); hecha("fuera"); pista(`Se cayó ${NOMBRE[o.id]} de la mesa. Regresa a su lugar.`, true); },
 });
 const MANO = X?.conectar(M) || null;
@@ -94,6 +100,7 @@ function quedo(o, s) {
   if (o.id === "canica" && s?.id === "vaso") hecha("meter");
   if (o.id === "termometro" && s?.id === "vaso") hecha("parado");
   if (o.id === "tubo" && !s) hecha("gradilla");
+  if (o.encaje) return;                                       // de eso ya avisa su encaje
   pista(s ? `Quedó en ${NOMBRE[s.id] || `la ${s.id}`}.` : `Dejaste ${NOMBRE[o.id]} en la mesa.`, false, 1500);
   X?.evento("quedo", o, s?.id ?? "mesa");
 }

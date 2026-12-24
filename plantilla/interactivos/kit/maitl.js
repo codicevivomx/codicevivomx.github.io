@@ -62,6 +62,10 @@
 //   `desvios: () => [{ id, x, y, z, radio, alto }]`: columnas (el aire caliente) que la mano rodea; alRodear(obj, desvio) avisa.
 //   M.puntoMano() → { x, y, z, postura, eje, desde, con, cierre, rodea } o null: con eso se dibuja la mano (kit/manos.js,
 //   seguirMaitl). alTocarMal(obj, id) · alApretar(herramienta, obj | null)
+//   Encajes (24 dic, etapa 5): lo que declara `encajes` en tacto.json; o `encajes: () => [leerEncaje({ … })]` si se mueven.
+//   alEncajar(obj, encaje, { rapidez, descuadre_m }) y alSalirEncaje(obj, encaje), en pareja; alNegar dice por qué no entró
+//   («chueco», «desalineado», «ocupado»). En una pantalla de toque la tolerancia crece 1.5 veces (`ayuda`). Lo de rosca se gira
+//   arrastrando el dedo sobre ella (a la izquierda, o como reloj si se ve desde arriba, aprieta); M.enroscar(id, grados); alRosca avisa.
 //   M.cancelar(donde?): vacía la mano sin soltar ni caer (reinicio, cambio de modo) y cierra el gesto abierto; el objeto
 //   queda en `donde` ({ x, y, z, sobre }) o apoyado en lo que tiene abajo · M.cerrarGesto()
 import * as THREE from "three";
@@ -100,9 +104,9 @@ const CSS = `
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit = null, cambio = () => {}, objetos = [], mesa = { y: 0, valida: true },
-  limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], desvios = () => [], fijos = () => [], condiciones = {}, plano, puede, condicion,
+  limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], desvios = () => [], encajes = null, ayuda = null, fijos = () => [], condiciones = {}, plano, puede, condicion,
   pasa = () => false, queToca = null, activo = () => true, boton = null, alternativos = null, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
-  alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
+  alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alEncajar, alSalirEncaje, alRosca, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
   const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   // ---- los objetos: su base (el punto que lleva la mano) y su huella salen de la caja del nodo
   const OBJ = new Map();
@@ -117,7 +121,8 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   // con tacto.json: forma, peso y material salen de los datos; lo fijo declarado estorba; todo es inventario
   const TA = tacto ? paraAgarre(tacto, { masa: masa || undefined }) : null, deTacto = /** @type {Map<string, any>} */ (new Map((TA?.objetos || []).map((o) => [o.id, o])));
   if (TA) for (const o of objetos) if (!deTacto.has(o.id)) throw new Error(`Maitl: «${o.id}» no está en el tacto.json de la pieza`);
-  for (const o of objetos) { const m = medir(o), t = deTacto.get(o.id); OBJ.set(o.id, { ...o, ...m, forma: t ? t.forma : formaDe(o.forma, m), giro0: o.nodo.rotation.z, giroX0: o.nodo.rotation.x, q0: o.nodo.quaternion.clone(), tumbado: false }); }
+  for (const o of objetos) { const m = medir(o), t = deTacto.get(o.id); OBJ.set(o.id, { ...o, ...m, forma: t ? t.forma : formaDe(o.forma, m), giro0: o.nodo.rotation.z, giroX0: o.nodo.rotation.x, giroY0: o.nodo.rotation.y, q0: o.nodo.quaternion.clone(), tumbado: false }); }
+  const losEncajes = typeof encajes === "function" ? () => { let l; try { l = encajes(); } catch { l = []; } return TA ? [...TA.encajes, ...(l || [])] : l; } : () => (TA ? TA.encajes : []);
   const estorban = TA && TA.obstaculos.length ? () => { let l; try { l = obstaculos(); } catch { l = []; } return [...(Array.isArray(l) ? l : []), ...TA.obstaculos]; } : obstaculos;
   // vibración de un contacto: más larga cuanto más rápido toca (8 a 30 ms; docs/maitl-tacto.md §3f)
   const golpe = (rapidez) => Math.round(8 + 22 * Math.min(1, Math.max(0, rapidez || 0) / 1.5));
@@ -125,7 +130,9 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   const sacudir = (fuerza = 1, patron = [25, 45, 25]) => { temblor.t = N.t; temblor.fuerza = fuerza; vibrar(patron); cambio(); };
   const N = crearAgarre({
     objetos: [...OBJ.values()].map((o) => { const t = deTacto.get(o.id); return { id: o.id, x: o.x, y: o.y, z: o.z, radio: o.radio, forma: o.forma, desde: o.desde, agarres: o.agarres, herramienta: o.herramienta, no_tocar: o.no_tocar, ...(t ? { material: t.material, masa_g: t.masa_g, masa: t.masa, sobre: null, reposo: t.reposo, rumbo: t.rumbo, casa: t.casa, acepta: t.acepta, agarres: t.agarres, herramienta: t.herramienta, no_tocar: t.no_tocar } : null) }; }),
-    inventario: TA ? [...OBJ.keys()] : null, mesa: TA?.mesa ? { ...mesa, ...TA.mesa } : mesa, limites, superficies, zonas, obstaculos: estorban, desvios, condiciones, fijos,
+    inventario: TA ? [...OBJ.keys()] : null, mesa: TA?.mesa ? { ...mesa, ...TA.mesa } : mesa, limites, superficies, zonas, obstaculos: estorban, desvios, condiciones, fijos, encajes: losEncajes,
+    ayuda: ayuda ?? (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches ? 1.5 : 1),
+    alEncajar: (o, e, d) => { OBJ.get(o.id).sucio = true; if (!d.inicio) vibrar(12); alEncajar?.(o, e, d); }, alSalirEncaje: (o, e) => { OBJ.get(o.id).sucio = true; alSalirEncaje?.(o, e); }, alRosca: (o, d) => { OBJ.get(o.id).sucio = true; if (d.tope) vibrar(18); alRosca?.(o, d); },
     alRodear: (o, d) => { vibrar([10, 30, 10]); alRodear?.(o, d); }, alTocarMal, alApretar: (h, o) => { vibrar(8); alApretar?.(h, o); },
     plano: plano || (() => mesa.y + 0.12), puede, condicion,
     alTomarControl: (c) => { vibrar(10); alTomarControl?.(c); }, alSoltarControl: (c, m) => { if (m === "alejado") vibrar(8); alSoltarControl?.(c, m); },
@@ -242,9 +249,11 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     }
     if (m) {
       const lista = (() => { try { return zonas() || []; } catch { return []; } })();
-      for (const z of lista) {
+      // los encajes libres donde cabe lo que se lleva: un aro chico en su boca
+      const libres = N.libres(m.id).map((e) => ({ id: e.id, x: e.x, y: e.y, z: e.z, radio: Math.max(0.012, e.tol_m * 2), encaje: true }));
+      for (const z of [...lista, ...libres]) {
         if (typeof z.acepta === "function" && z.acepta(n) === false) continue;
-        const a = aroDe(z), est = m.zona === z.id ? "dentro" : m.alineada === z.id ? "alineada" : "tenue";
+        const a = aroDe(z), est = m.zona === z.id ? "dentro" : m.alineada === z.id || (z.encaje && n.guia?.id === z.id) ? "alineada" : "tenue";
         vivos.add(z.id); a.estado = est;
         const late = est === "dentro" ? 1 + 0.07 * Math.sin(tAyudas * 9) : 1;
         a.aro.visible = true; a.aro.position.set(z.x, z.y, z.z); a.aro.scale.setScalar(z.radio * late);
@@ -344,6 +353,13 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   // lo que hay en la mano: el objeto y, si la hay, su herramienta
   const enManoEn = (x, y) => [N.mano.id, N.mano.con].some((id) => id && objetoEn(x, y, id) === id);
   const deHerramienta = () => !!N.mano && (!!N.mano.con || !!N.objeto(N.mano.id).herramienta);
+  // lo que tiene rosca gira con el dedo: visto de arriba, alrededor de su centro; de lado, como rodarlo
+  function girarRosca(id, a, b) {
+    const n = N.objeto(id), c = pantallaDe(centro(id)), e = pantallaDe([n.x + OBJ.get(id).radio, n.y, n.z]); if (!c || !e) return;
+    camara.getWorldDirection(w);
+    if (w.y < -0.75 && Math.hypot(a.x - c.x, a.y - c.y) > 14) { let d = Math.atan2(b.y - c.y, b.x - c.x) - Math.atan2(a.y - c.y, a.x - c.x); d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; N.enroscar(id, d * 180 / Math.PI); return; }
+    const r = Math.max(16, OBJ.get(id).radio / metrosPorPx([n.x, n.y, n.z])); N.enroscar(id, (a.x - b.x) / r * 180 / Math.PI);
+  }
   // cerrar el gesto abierto sin que cuente como toque ni suelte nada. Lo tomado sigue en la mano
   function cerrarGesto() {
     pidAltura = null;
@@ -451,6 +467,8 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
       cambio(); return;
     }
     const lejos = Math.hypot(x - g.x0, y - g.y0);
+    if (g.tipo === "rosca") { girarRosca(g.obj, antes, { x, y }); cambio(); return; }
+    if (g.tipo === "pend" && lejos >= umbral && N.objeto(g.obj).encaje?.avance_m) { g.movio = true; g.tipo = "rosca"; girarRosca(g.obj, { x: g.x0, y: g.y0 }, { x, y }); cambio(); return; }
     if (g.tipo === "pend" && lejos >= umbral) {
       g.movio = g.anda = true;
       if (N.tomar(g.obj, { punto: g.en })) { g.tipo = "lleva"; g.sobre = true; N.apuntar(rayo(g.x0, g.y0)); } else g.tipo = "nada";
@@ -475,6 +493,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     const x0 = g; g = null; P.clear();
     const toque = !x0.movio && !x0.anda && ev.type === "pointerup" && t - x0.t0 < 350;   // un gesto que movió el objeto (corrección fina) no es un toque
     if (x0.tipo === "pend") { if (ev.type === "pointerup") { N.tomar(x0.obj, { punto: x0.en }); cambio(); } return; }
+    if (x0.tipo === "rosca") { cambio(); return; }
     if (x0.tipo === "control") { N.soltarControl(ev.type === "pointerup" ? "dedo" : "cancelado"); cambio(); return; }
     N.desapuntar();
     // con una herramienta en la mano, tocar otra cosa es ir a tomarla
@@ -510,6 +529,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     const fase = tiembla ? (N.mano.aviso ? dt % 1.5 : dt) : 9;
     // inclinación de carga (el peso se ve): contra el arranque y el frenado; con «reducir movimiento» no se pinta
     const lad = enMano && !movimientoReducido() ? n.ladeo : null;
+    if (n.rosca || o.girado) { o.nodo.rotation.y = o.giroY0 - n.rosca * Math.PI / 180; o.girado = !!n.rosca; }      // apretar: como reloj, visto desde arriba
     o.nodo.rotation.x = o.giroX0 + (lad ? lad.x : 0);
     o.nodo.rotation.z = o.giro0 + (lad ? lad.z : 0) + (fase < 0.5 ? Math.sin(fase * 70) * 0.07 * temblor.fuerza * (1 - fase / 0.5) : 0);
   }
@@ -544,7 +564,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     altura: (h) => { const r = N.altura(h); cambio(); return r; },
     soltar: () => { const r = N.soltar(); cambio(); return r; },
     cancelar(donde, por) { cerrarGesto(); ultimo = null; temblor.t = -9; const con = N.mano?.con, id = N.cancelar(donde, por); if (id) OBJ.get(id).sucio = true; if (con) OBJ.get(con).sucio = true; cambio(); return id; },
-    cerrarGesto,
+    cerrarGesto, enroscar: (id, grados) => { const r = N.enroscar(id, grados); cambio(); return r; },
     encajar(id) { if (N.mano?.id === id) { cerrarGesto(); ultimo = null; temblor.t = -9; } const r = N.encajar(id); cambio(); return r; },
     // la página movió el nodo por su cuenta (una animación, un reinicio): la mano lo vuelve a medir donde quedó
     // Con tacto.json hay que decir por qué: { motivo: "reinicio" | "rescate" }; sin motivo queda como teletransporte

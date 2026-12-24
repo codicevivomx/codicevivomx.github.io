@@ -7,6 +7,7 @@ historial. **Mayor:** una pieza que ya lo usa tiene que revisarse. **Menor:** cr
 
 | Fecha | Versión | Cambio | Qué hace una pieza que ya lo usaba |
 |---|---|---|---|
+| 24 dic 2026 | 1.7.0 | Encajes (`encajes` en `tacto.json`, o la opción `encajes`): meter, posar, colgar, pinzar y enroscar, con tolerancia y con el motivo si no entra; avisos `alEncajar`, `alSalirEncaje` y `alRosca`; `M.enroscar`; lo que tiene rosca se gira arrastrando el dedo sobre ello | Nada. Para usarlos, declararlos: receta, punto 1 |
 | 24 dic 2026 | 1.6.0 | Agarres con postura, condición y herramienta (`agarres`, `herramienta`, `no_tocar` en `tacto.json`; `condiciones`); dos dedos sobre la herramienta la aprietan; `desvios` y `alRodear` para el aire caliente; `M.puntoMano`, `M.herramienta`, `M.apretar`, `M.abrir`. `manos/manos.js` pasa a `kit/manos.js`, con catálogo de modelos | Nada: la ruta vieja de `manos.js` sigue sirviendo. `agarres` ya se revisa al cargar: si lo declaraste, sigue la receta |
 | 24 dic 2026 | 1.5.0 | Huecos y objetos acostados (`tacto.json`): `hueco`, formas en lista, `giro`, `recibe`, `reposo`, `rumbo` y `mesa`; aviso `alSalirse`. Estados nuevos en `M.nucleo`: `dentro`, `tumba`, `resbala`, `fuera` | Nada. Para usarlo, declararlo: receta, punto 1 |
 | 23 dic 2026 | 1.4.1 | La flecha de altura, los aros y la línea de apoyo toman la tinta y el acento de la interfaz 1.0; antes, crema y mostaza | Nada |
