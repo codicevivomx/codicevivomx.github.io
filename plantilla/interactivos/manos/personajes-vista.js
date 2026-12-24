@@ -3,16 +3,17 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { uSolVista } from "../kit/npr.js";
+import { crearCalidad } from "../kit/calidad.js";
 import { crearManos, registrarMano } from "../kit/manos.js";
 import { crearPersonaje, vestirMano, MANO_PERSONAJE, PERSONAS, ESTILOS } from "./personaje.js";
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id)), q = new URLSearchParams(location.search), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), limitar = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches || q.has("quieta"), lienzo = /** @type {HTMLCanvasElement} */ ($("lienzo")), FONDO = 0x101b2e, SOL = V3(-0.55, 0.9, 0.75).normalize();
-let renderer = null; try { renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: "high-performance" }); } catch { $("sin3d").hidden = false; }
+let renderer = null; const CAL = crearCalidad({ alCambiar: () => ajustar() }); try { renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: CAL.p.antialias, powerPreference: "high-performance" }); } catch { $("sin3d").hidden = false; }
 const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(34, 1, 0.02, 6);
 escena.background = new THREE.Color(FONDO);
 registrarMano("personaje", MANO_PERSONAJE);
-function ajustar() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix(); }
+function ajustar() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(CAL.dpr()); renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix(); }
 
 if (renderer) { if (q.has("hoja")) hoja(q.get("hoja")); else vista(); }
 
@@ -53,21 +54,20 @@ function vista() {
     for (let m = 5; m <= 100; m += 2.5) { const y = 1024 * (1 - m / 104), g = m % 10 === 0, k = m % 5 === 0; x.lineWidth = g ? 9 : 5; x.beginPath(); x.moveTo(12, y); x.lineTo(g ? 104 : k ? 74 : 52, y); x.stroke(); if (g) x.fillText(String(m), 124, y + 3); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const e = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.012, R * 1.012, CM * 104, 40, 1, true, -0.62, 1.5), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); e.position.y = 0.006 + CM * 52; e.renderOrder = 6; escena.add(e); }
   const piedra = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), new THREE.ShaderMaterial({ uniforms: { s: uSolVista }, vertexShader: "varying vec3 n, p; void main() { p = position; n = normalMatrix * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform vec3 s; varying vec3 n, p; void main() { float l = dot(normalize(n), s) * 0.5 + 0.5; vec3 b = vec3(0.30, 0.33, 0.38) * (1.0 + 0.10 * sin(p.y * 9.0 + sin(p.x * 5.0) * 1.4)); vec3 c = mix(b * 0.42, b, smoothstep(0.30, 0.36, l)); c = mix(c, b * 1.5, smoothstep(0.72, 0.76, l)); gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}` })); piedra.scale.set(0.0111, 0.0184, 0.0105);      // 9 mL escena.add(piedra);
-  const hilo = new THREE.Mesh(new THREE.CylinderGeometry(0.00055, 0.00055, 1, 8), new THREE.MeshBasicMaterial({ color: "#ffd27a" })); escena.add(hilo);
+    fragmentShader: `uniform vec3 s; varying vec3 n, p; void main() { float l = dot(normalize(n), s) * 0.5 + 0.5; vec3 b = vec3(0.30, 0.33, 0.38) * (1.0 + 0.10 * sin(p.y * 9.0 + sin(p.x * 5.0) * 1.4)); vec3 c = mix(b * 0.42, b, smoothstep(0.30, 0.36, l)); c = mix(c, b * 1.5, smoothstep(0.72, 0.76, l)); gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}` })); piedra.scale.set(0.0111, 0.0184, 0.0105); escena.add(piedra);      // 9 mL
+  const gH = CAL.nivel === "ligera" ? 0.0010 : 0.00055, hilo = new THREE.Mesh(new THREE.CylinderGeometry(gH, gH, 1, 8), new THREE.MeshBasicMaterial({ color: "#ffd27a" })); escena.add(hilo);
 
   let postura = "hilo", elige = { persona: "chongo", prenda: "bata", estilo: "suave" };
   try { elige = { ...elige, ...JSON.parse(localStorage.getItem("cv-mano-personaje") || "{}") }; } catch { /* sin almacenamiento */ }      // solo en este aparato
-  const YO = crearPersonaje({ renderer, ...elige }), MANO = crearManos({ escena, renderer, cargador, modelo: "personaje", particulas: 0, vestir: YO.vestir });
+  const YO = crearPersonaje({ renderer, ...elige }), MANO = crearManos({ escena, renderer, cargador, modelo: "personaje", calidad: CAL.nivel, particulas: 0, vestir: YO.vestir });
   const toma = V3(0, ARRIBA, 0), meta = V3(), vel = V3(), ABAJO = V3(0, -1, 0), giroP = { x: 0, v: 0 }, pM = V3(); let vBaja = 0, t0 = 0, nivel = AGUA;
-  const LUGAR = { base: [0.075, 0.17, 0.12], recorrer: [0.03, 0.12, 0.03] }, DESDE = { base: [0.42, -0.62, 0.66, -0.35], recorrer: [0.42, -0.62, 0.66, 0] };      // las demás, de lado: que se vean los dedos
+  const LUGAR = { base: [0.075, 0.17, 0.12], recorrer: [0.045, 0.10, 0.04] }, DESDE = { base: [0.42, -0.62, 0.66, -0.35], recorrer: [0.9, -0.35, 0.45, 0.8] };      // las demás, de lado: que se vean los dedos
   const ancha = () => innerWidth >= 900, hombro = V3(), mira = V3();
   function encuadre() {
-    ajustar(); const a = ancha(), arriba = a ? 0 : $("dice").getBoundingClientRect().bottom - 30, abajo = a ? innerHeight : $("mando").getBoundingClientRect().top + 26, libre = (abajo - arriba) / innerHeight;
-    const lejos = (a ? 0.41 : 0.375) / libre / 2 / Math.tan(17 * Math.PI / 180); mira.set(a ? 0.02 : 0.03, a ? 0.186 : 0.176, 0); camara.position.set(0, 0.32, Math.sqrt(Math.max(0.1, lejos * lejos - (0.32 - mira.y) ** 2))); camara.lookAt(mira); hombro.set(0.66, 0.16, 0.20);
-    camara.setViewOffset(innerWidth, innerHeight, a ? -innerWidth * 0.045 : 0, a ? 0 : innerHeight / 2 - (arriba + abajo) / 2, innerWidth, innerHeight); camara.updateMatrixWorld();
+    ajustar(); const a = ancha(), arriba = a ? 0 : $("dice").getBoundingClientRect().bottom - 10, abajo = a ? innerHeight : $("mando").getBoundingClientRect().top + 26, libre = (abajo - arriba) / innerHeight;
+    const lejos = (a ? 0.41 : 0.405) / libre / 2 / Math.tan(17 * Math.PI / 180); mira.set(a ? 0.02 : 0.03, a ? 0.186 : 0.192, 0); camara.position.set(0, 0.32, Math.sqrt(Math.max(0.1, lejos * lejos - (0.32 - mira.y) ** 2))); camara.lookAt(mira); hombro.set(0.66, 0.16, 0.20);
+    camara.setViewOffset(innerWidth, innerHeight, a ? -innerWidth * 0.09 : 0, a ? 0 : innerHeight / 2 - (arriba + abajo) / 2, innerWidth, innerHeight); camara.updateMatrixWorld();
   }
-  encuadre(); addEventListener("resize", encuadre);
 
   let paso = 0; const dice = (n, t) => { paso = n; $("texto").textContent = t; };
   function cuadro(ahora) {
@@ -88,14 +88,15 @@ function vista() {
     const h = limitar((0.006 + nivel * CM - (piedra.position.y - 0.0184)) / 0.0368), sube = dentro ? 9 * (3 * h * h - 2 * h ** 3) : 0; vBaja += ((AGUA + sube - nivel) * 160 - vBaja * 13) * dt; nivel += vBaja * dt;
     agua.scale.y = nivel * CM; agua.position.y = 0.006 + nivel * CM / 2; cara.position.y = 0.006 + nivel * CM;
     if (paso === 0 && sube > 8.9 && nivel > 58.6) dice(1, "Subió de 50 a 59 mL: la piedra ocupa 9 mL. Ahora toca «Señalar» y tapa los números.");
-    if (paso === 1 && MANO.estado().clara > 0.9) dice(2, "Se hizo transparente para dejarte leer. ¿Cuál se ve mejor: suave, cristal u holograma?");
+    if (paso < 2 && MANO.estado().clara > 0.9) dice(2, "Se hizo transparente para dejarte leer. ¿Cuál se ve mejor: suave, cristal u holograma?");
+    CAL.cuadro(ahora);      // antes de pintar: si cambia el tamaño del lienzo, lo borra
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse); renderer.render(escena, camara);
   }
   const MANO_P = V3(0.05, 0.05, 0.3);      // entra desde abajo
   // lo que se lee: la escala alrededor del nivel. Con esto el kit decide cuándo se hace transparente
   MANO.hayQueVer(() => { const y = 0.006 + nivel * CM, x = R * 0.55, z = R * 0.85; return [{ de: [x, y - 10 * CM, z], a: [x, y + 10 * CM, z], radio: 0.01, lee: true }]; }, camara);
   MANO.mostrar("hilo"); MANO.cargar().then(() => {
-    (/** @type {any} */ (window)).__mano = { YO, MANO, toma, ver: () => ({ ...MANO.estado(), nivel: +nivel.toFixed(2), elige }) }; document.title = "Tus manos en el laboratorio · Amoxtli (prototipo)"; document.documentElement.dataset.lista = "si";
+    (/** @type {any} */ (window)).__mano = { YO, MANO, toma, ver: () => ({ ...MANO.estado(), calidad: CAL.nivel, nivel: +nivel.toFixed(2), elige }) }; document.title = "Tus manos en el laboratorio · Amoxtli (prototipo)"; document.documentElement.dataset.lista = "si";
   });
   requestAnimationFrame(cuadro);
 
@@ -111,7 +112,8 @@ function vista() {
   grupo("personas", Object.entries(PERSONAS).map(([id, p]) => [id, COMO[id] || id, (b) => { b.className = "quien"; b.style.setProperty("--piel", p.colores[0]); b.style.setProperty("--ropa", p.colores[2]); }]), elige.persona, (v) => { elige.persona = v; YO.persona(v); guarda(); });
   grupo("prendas", [["bata", "Bata"], ["ropa", "Suéter"]], elige.prenda, (v) => { elige.prenda = v; YO.prenda(v); guarda(); });
   grupo("estilos", Object.entries(ESTILOS).map(([id, e]) => [id, e.nombre]), elige.estilo, (v) => { elige.estilo = v; YO.estilo(v); guarda(); });
-  grupo("posturas", [["hilo", "Hilo"], ["base", "Suelta"], ["recorrer", "Señalar"], ["pellizcar", "Pinzar"], ["girar", "Girar"], ["apretar", "Puño"], ["cerillo", "Cerillo"], ["mango", "Mango"], ["aros", "Tijera"]], "hilo", (v) => { postura = v; MANO.pose(v); });
+  grupo("posturas", [["hilo", "Hilo"], ["base", "Suelta"], ["recorrer", "Señalar"], ["pellizcar", "Pinzar"], ["girar", "Girar"], ["apretar", "Puño"], ["cerillo", "Cerillo"], ["mango", "Mango"], ["aros", "Tijera"]], "hilo", (v) => { postura = v; toma.set(0, ARRIBA, 0); MANO.pose(v); });      // cada postura empieza en su lugar
+  encuadre(); addEventListener("resize", encuadre); document.fonts.ready.then(encuadre);      // con los botones ya puestos: el lugar libre depende de ellos
   $("peligro").onclick = () => MANO.peligro(1800);
   const A = $("arrastra"); let p0 = null; const porPx = () => 0.62 / innerHeight;
   const BORDE = ALTO + 0.006 + HILO + 0.0214;      // más abajo, la piedra ya va dentro (o choca con el vidrio)

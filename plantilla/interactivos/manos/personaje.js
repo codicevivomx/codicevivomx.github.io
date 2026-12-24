@@ -5,7 +5,7 @@
 //   import { MANO_PERSONAJE, crearPersonaje } from "../manos/personaje.js";
 //   registrarMano("personaje", MANO_PERSONAJE);
 //   const YO = crearPersonaje({ renderer, persona: "chongo", prenda: "bata", estilo: "suave" });
-//   const MANO = crearManos({ escena, renderer, cargador, modelo: "personaje", particulas: 0, vestir: YO.vestir });
+//   const MANO = crearManos({ escena, renderer, cargador, modelo: "personaje", calidad: CAL.nivel, particulas: 0, vestir: YO.vestir });
 //   MANO.hayQueVer([...], camara); MANO.mostrar("hilo");
 //   en cada cuadro, después de MANO.colocar(punto, giro):  MANO.paso(dt); YO.paso(dt, MANO);
 //   YO.persona(id) · YO.prenda("bata" | "ropa") · YO.estilo("suave" | "cristal" | "holograma")
@@ -16,7 +16,7 @@ import { uSolVista } from "../kit/npr.js";
 import { PERSONAS } from "../../pagina/personas.js";
 
 export { PERSONAS };
-export const MANO_PERSONAJE = { url: "manos/personaje.glb", aspecto: "propio", posturas: { pellizco: "pellizcar", "puño": "apretar", palma: "recorrer", dos_dedos: "pellizcar", punta: "pellizcar", lapiz: "cerillo" } };
+export const MANO_PERSONAJE = { url: { alta: "manos/personaje.glb", ligera: "manos/personaje-ligera.glb" }, aspecto: "propio", posturas: { pellizco: "pellizcar", "puño": "apretar", palma: "recorrer", dos_dedos: "pellizcar", punta: "pellizcar", lapiz: "cerillo" } };
 /** Cómo queda la mano cuando se hace transparente. cuerpo: lo que se ve de la piel de frente · orilla: lo que se ve en el borde ·
  *  linea: el contorno [en la palma, en la yema] · tinte: hacia qué color y cuánto · brillo · rayas del escáner */
 export const ESTILOS = {
@@ -53,7 +53,7 @@ void main() {
   float vuelta = atan(vP.x, vP.z * 1.22);
   if (uParte == 2) { float s = cos(vuelta * 26.0), w = fwidth(vuelta) < 1.0 ? fwidth(vuelta) * 26.0 : 0.2; base *= mix(1.0, mix(0.74, 1.0, smoothstep(-0.55 - w, -0.55 + w, s)), (1.0 - smoothstep(-0.040, -0.037, vP.y)) * (1.0 - smoothstep(0.8, 1.8, w))); }      // el resorte
   if (uParte == 4) { float y = vP.y + 0.0765, w = fwidth(vP.y), d = abs(fract(vuelta * 7.6) - 0.5); base *= mix(1.0, 0.66, (1.0 - smoothstep(0.0006, 0.0006 + w, abs(y))) * (1.0 - smoothstep(0.30, 0.34, d))); }      // la costura del dobladillo
-  base = mix(base, vec3(0.90, 0.13, 0.11), uPeligro * 0.82);
+  base = mix(base, vec3(0.64, 0.035, 0.03), uPeligro * 0.86);
   // la misma pintura de los alumnos: tres tonos con orilla limpia, y los rincones en sombra
   float l = dot(n, uSol) * 0.5 + 0.5 - (1.0 - vC.x) * 0.36, aa = max(fwidth(l), 0.004);
   vec3 sombra = base * (uParte < 2 ? vec3(0.68, 0.47, 0.50) : uParte == 4 ? vec3(0.60, 0.69, 0.88) : vec3(0.50, 0.53, 0.72)), luz = min(base * (uParte == 4 ? vec3(1.17, 1.13, 1.07) : vec3(1.16, 1.12, 1.04)) + 0.012, vec3(1.0));
@@ -66,7 +66,7 @@ void main() {
   if (uParte == 1) c += 0.16 * smoothstep(0.90, 0.94, dot(n, normalize(uSol + v)));                 // la uña brilla tantito
   float t = visible(), a = 1.0;
   if (t > 0.0) {
-    float borde = pow(r, 2.2), esp = uBrillo * smoothstep(0.955, 0.975, dot(n, normalize(uSol + v)));
+    float borde = pow(r, 2.2), esp = uBrillo * smoothstep(0.93, 0.97, dot(n, normalize(uSol + v))) * smoothstep(0.42, 0.66, r);      // solo en lo que da la vuelta: de frente taparía lo que hay que leer
     float yl = vP.y * 170.0 + uT * 1.4, ph = fract(yl), lw = max(fwidth(yl), 1e-4), raya = uRayas * (1.0 - smoothstep(0.0, lw * 1.4, min(ph, 1.0 - ph))) * (1.0 - smoothstep(0.2, 0.5, lw));
     vec3 k = mix(c, uTinte * (0.72 + 0.28 * smoothstep(0.2, 0.8, l)), uMezcla) + esp;
     float lejos = 0.45 + 0.55 * smoothstep(-0.14, 0.02, vP.y);                                       // la manga se va más que los dedos
