@@ -11,7 +11,7 @@ GitHub es solo respaldo: subir con `[skip ci]`, sin esperar corridas ni arreglar
 | Unir C hasta `8b31032d` | Hecho. En la PC pasan mechero (28) y Clasifica (26). Separación traía el misterio dos veces por mi mezcla: corregido, falta repetir su prueba (tanda 10) |
 | Unir F `2978b5e8` | Hecho (`ad5e70ba`). Pasan `probar-pagina` y `probar-salon`; `probar-interfaz` falla en la portada del muestrario en celular (avisado a F) |
 | Molde por dentro (`docs/molde.md`) | Hecho y probado sin Chrome (`1eba3e56`); en Chrome, las cuatro piezas completan su práctica; se corrigieron 6 detalles y falta repetir (tanda 10) |
-| Reunión: `amoxtli-reunion/D.md` | Mis tres ideas, escritas. Falta opinar de los demás y decir qué pieza está más cerca |
+| Reunión: `amoxtli-reunion/D.md` | Hecho: tres ideas, opinión de A, C y E (B, F y G no estaban) y la pieza más cerca. `RESUMEN.md` solo si al terminar ya están los otros seis archivos |
 | Reporte final | Falta |
 
 **Para Gato:** `plantilla-pieza/pieza.js` y `plantilla-pieza/pieza.json` ya no se usan (los reemplazó el molde). No los borré; falta su permiso.
