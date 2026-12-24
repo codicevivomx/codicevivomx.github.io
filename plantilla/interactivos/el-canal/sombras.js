@@ -31,7 +31,7 @@ const vec3 QUITA = vec3(.0118, .0062, .0098);                 // cuánta luz qui
 // lo que brilla el agua turbia al mirar hacia un lado, a cierta profundidad: más hacia el sol y hacia arriba, y en haces
 vec3 turbio(vec3 dir, float z) {
   float s = max(0., dot(dir, normalize(vec3(uSol.xy * .55, .72)))), a = atan(dir.x + .16, dir.z + .35), r = ruido(vec2(a * 9. + uT * .10, uT * .07)) * .6 + ruido(vec2(a * 23. - uT * .16, 4.)) * .4;
-  vec3 c = mix(vec3(.095, .175, .115), vec3(.46, .62, .38), pow(s, 1.7)); return c * exp(z * .0045) * (1. + .95 * smoothstep(.45, .85, r) * smoothstep(-.15, .7, dir.z)) + vec3(.20, .27, .14) * smoothstep(.1, 1., dir.z) * exp(z * .012); }
+  vec3 c = mix(vec3(.12, .215, .14), vec3(.52, .69, .42), pow(s, 1.7)); return c * exp(z * .0045) * (1. + .95 * smoothstep(.45, .85, r) * smoothstep(-.15, .7, dir.z)) + vec3(.20, .27, .14) * smoothstep(.1, 1., dir.z) * exp(z * .012); }
 vec3 conAgua(vec3 col, vec3 P) {
   vec3 O = cameraPosition, d = P - O; float D = length(d), L = 0.; vec3 dir = d / max(D, 1e-4);
   if (O.z < 0.) L = P.z < 0. ? D : D * O.z / (O.z - P.z); else if (P.z < 0.) L = D * P.z / (P.z - O.z);
@@ -43,7 +43,7 @@ vec3 alumbra(vec3 col, vec3 P, vec3 N, float humedo) {
   vec3 V = normalize(P - cameraPosition); float D = distance(P, cameraPosition);
   if (P.z > 0.) { float s = max(0., dot(N, uSol)); return col * (mix(vec3(.30, .34, .44), vec3(.62, .60, .66), N.z * .5 + .5) + vec3(1.15, .74, .42) * s); }
   vec2 q = P.xy * .035 + N.xy * .3; float c = 1. - abs(ruido(q + uT * .22) + ruido(q * 1.7 - uT * .17) - 1.) * 2.2; c = pow(max(0., c), 5.);
-  vec3 l = vec3(1.06, 1.14, .84) * exp(P.z * .0036) * (.42 + .58 * max(0., N.z)) + vec3(.75, .85, .5) * c * .55 * exp(P.z * .009) * max(0., N.z);
+  vec3 l = vec3(1.36, 1.44, 1.06) * exp(P.z * .0036) * (.42 + .58 * max(0., N.z)) + vec3(.75, .85, .5) * c * .55 * exp(P.z * .009) * max(0., N.z);
   float f = smoothstep(.74, .975, dot(V, uMira)) * uFaro / (1. + D * D * .00012), k = max(0., -dot(N, V)); l += vec3(1.75, 1.56, 1.22) * f * (.25 + .85 * k);
   return col * l + vec3(1., .96, .85) * f * pow(max(0., dot(reflect(V, N), -V)), 26.) * humedo; }
 // el lodo del fondo, con hojas deshechas: el mismo color para el suelo, los troncos y quien se esconde en él
@@ -78,7 +78,7 @@ export const FS = {
     if (cameraPosition.z > 0.) { vec2 g = onda(vP.xy, 1.); vec3 N = normalize(vec3(g * .28, 1.)); float F = .02 + .98 * pow(1. - max(0., -dot(V, N)), 5.); F = clamp(F * 1.35 + .06, 0., 1.); vec2 u = gl_FragCoord.xy * uPx + g * vec2(.05, .11) * smoothstep(0., 160., D); vec3 c = texture2D(tEspejo, clamp(u, .002, .998)).rgb;
       vec3 R = reflect(V, normalize(vec3(g * .5, 1.))); c = mix(c * vec3(.90, .93, .95), c, F) + vec3(1., .80, .52) * pow(max(0., dot(R, uSol)), 320.) * 1.2; gl_FragColor = vec4(conAgua(c, vec3(vP.xy, .01)), F); return; }
     vec2 g = onda(vP.xy, 1.); vec3 N = normalize(vec3(g * .9, -1.)); float co = max(0., -dot(V, N)), k = 1. - 1.769 * (1. - co * co), pasa = smoothstep(0., .16, k); vec3 T = normalize(1.33 * V + (1.33 * co - sqrt(max(0., k))) * N), c = turbio(reflect(V, vec3(0., 0., -1.)), vP.z) * 1.05 + vec3(.05, .07, .04);
-    if (pasa > 0.) { float F = pow(1. - co, 3.), a = atan(T.x, T.y), copa = smoothstep(.02, -.02, T.z - .30 - .28 * nube(vec2(a * 7., 2.))); vec3 luz = mix(cielo(T), vec3(1., .88, .66), .35) * 1.75 + .1; c = mix(c, mix(mix(luz, vec3(.12, .17, .08), copa * .85), c, F), pasa); }
+    if (pasa > 0.) { float F = pow(1. - co, 3.), a = atan(T.x, T.y), copa = smoothstep(.02, -.02, T.z - mix(.05, .34, smoothstep(.10, .42, abs(T.x))) - .26 * nube(vec2(a * 7., 2.))); vec3 luz = mix(cielo(T), vec3(1., .88, .66), .35) * 1.75 + .1; c = mix(c, mix(mix(luz, vec3(.12, .17, .08), copa * .85), c, F), pasa); }
     gl_FragColor = vec4(conAgua(c, vec3(vP.xy, -.01)), 1.); }`,
   // lo que flota: polvo del agua y bichitos; se encienden en la luz
   motaV: "attribute vec4 aM; uniform float uT, uAlto; varying float vA; varying vec3 vP; void main() { vec3 p = position + vec3(sin(uT * .23 * aM.y + aM.x) * 9., cos(uT * .19 * aM.y + aM.x * 1.7) * 9., sin(uT * .31 * aM.y + aM.x * 2.3) * 5.); if (aM.w > .5) p.z += abs(fract(uT * .7 * aM.y + aM.x) - .5) * 5.; vP = p; vec4 q = viewMatrix * vec4(p, 1.); float s = aM.z * uAlto / -q.z; vA = min(1., s) * smoothstep(3., 14., -q.z); gl_PointSize = clamp(s, 1.5, 26.); gl_Position = projectionMatrix * q; }",
@@ -87,5 +87,5 @@ export const FS = {
   burbujaV: "attribute vec4 aM; uniform float uT, uAlto, uSalta; uniform vec3 uDonde; varying float vA; varying vec3 vP; void main() { float t = uSalta * (.6 + aM.y * .9); vec3 p = uDonde + position * (1. + t * 1.4) + vec3(sin(t * 5. + aM.x) * 2., 0., t * (16. + 26. * aM.w)); p.z = min(p.z, -.3); vP = p; vec4 q = viewMatrix * vec4(p, 1.); vA = step(.001, uSalta) * smoothstep(1.9, .7, t) * smoothstep(1., 5., -q.z); gl_PointSize = clamp(aM.z * uAlto / max(1., -q.z), 1., 90.); gl_Position = projectionMatrix * q; }",
   // el lodo que se levanta
   polvoV: "attribute vec4 aM; uniform float uAlto, uSalta; uniform vec3 uDonde; varying float vA; varying vec3 vP; void main() { float t = uSalta * (.5 + aM.y * .7), k = 1. - exp(-t * 1.3); vec3 p = uDonde + position * (.6 + 1.7 * k) + vec3(aM.x - 3.14, aM.w - .5, 0.) * k * vec3(1.2, 9., 0.) + vec3(0., 0., 7. * aM.y * k - t * .5); vP = p; vec4 q = viewMatrix * vec4(p, 1.); vA = smoothstep(0., .2, uSalta) * smoothstep(5.5, 1.2, t) * smoothstep(4., 14., -q.z); gl_PointSize = clamp((3. + 9. * k) * uAlto / max(1., -q.z), 1., 260.); gl_Position = projectionMatrix * q; }",
-  polvo: "varying float vA; varying vec3 vP; void main() { vec2 q = gl_PointCoord * 2. - 1.; float r = length(q) + (nube(gl_PointCoord * 5. + vP.xy) - .5) * .9; if (r > 1.) discard; gl_FragColor = vec4(conAgua(alumbra(vec3(.44, .37, .24), vP, vec3(0., 0., 1.), 0.), vP), vA * smoothstep(1., .1, r) * .34); }",
+  polvo: "varying float vA; varying vec3 vP; void main() { vec2 q = gl_PointCoord * 2. - 1.; float r = length(q) + (nube(gl_PointCoord * 5. + vP.xy) - .5) * .9; if (r > 1.) discard; gl_FragColor = vec4(conAgua(alumbra(vec3(.44, .37, .24), vP, vec3(0., 0., 1.), 0.), vP), vA * smoothstep(1., .1, r) * .21); }",
 };

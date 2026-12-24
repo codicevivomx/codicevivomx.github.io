@@ -20,7 +20,7 @@ const cam = new THREE.PerspectiveCamera(60, 1, 0.5, 9000), ojo = new THREE.Vecto
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), dir = (v, yaw, pitch) => v.set(-Math.sin(yaw) * Math.cos(pitch), Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch));
 
 // el camino de la orilla al fondo: avance, x, y, z, giro, inclinación. z = 0 es la superficie
-const CAMINO = [[0, -62, -150, 88, 0.13, -0.12], [0.2, -52, -112, 60, 0.09, -0.09], [0.4, -36, -64, 21, 0.04, -0.03], [0.52, -24, -34, 0, 0.02, 0.02], [0.63, -14, -6, -23, 0, 0.30], [0.78, -5, 32, -58, -0.01, 0.36], [0.9, -1, 64, -92, 0, 0.12], [1, 0, 84, -110, 0, -0.06]];
+const CAMINO = [[0, -62, -150, 88, 0.13, -0.12], [0.2, -52, -112, 60, 0.09, -0.09], [0.4, -36, -64, 21, 0.04, -0.03], [0.52, -24, -34, 0, 0.02, 0.02], [0.62, -14, -8, -22, 0, 0.50], [0.77, -5, 30, -56, -0.01, 0.52], [0.9, -1, 64, -92, 0, 0.13], [1, 0, 84, -110, 0, -0.06]];
 const LLEGA = CAMINO[CAMINO.length - 1], SUPERFICIE = 0.52;
 /** curva suave por los puntos del camino (Hermite) */
 function camino(q, k) { let i = 1; while (i < CAMINO.length - 1 && q > CAMINO[i][0]) i++; const a = CAMINO[i - 1], b = CAMINO[i], z = CAMINO[i - 2] || a, y = CAMINO[i + 1] || b, h = b[0] - a[0], t = limita((q - a[0]) / h), m0 = i > 1 ? ((b[k] - z[k]) / (b[0] - z[0])) * h : 0, m1 = i < CAMINO.length - 1 ? ((y[k] - a[k]) / (y[0] - a[0])) * h : 0, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * b[k] + (t3 - t2) * m1; }
@@ -46,8 +46,8 @@ nivel = ["ligera", "alta", "deluxe"].includes(Q_URL.get("calidad") || "") ? /** 
 const dpr = () => Math.min(devicePixelRatio || 1, { ligera: 1, alta: Q.nivel === "media" ? 1.5 : 2, deluxe: 2.5 }[nivel]);
 export async function empezar() {
   R = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: nivel !== "ligera", powerPreference: "high-performance" }); levantar();
-  const g = new THREE.Vector3(Math.cos(AJOLOTE.rumbo), Math.sin(AJOLOTE.rumbo), 0); CARA.set(AJOLOTE.x, AJOLOTE.y, E.donde.ajolote.z).addScaledVector(g, 3); CARA.z += 0.7;
-  FINAL.copy(CARA).addScaledVector(g.applyAxisAngle(v1.set(0, 0, 1), 0.36), 15.5); FINAL.z += 5.6;
+  const g = new THREE.Vector3(Math.cos(AJOLOTE.rumbo), Math.sin(AJOLOTE.rumbo), 0); CARA.set(AJOLOTE.x, AJOLOTE.y, E.donde.ajolote.z).addScaledVector(g, 1.9); CARA.z += 0.7;
+  FINAL.copy(CARA).addScaledVector(g.applyAxisAngle(v1.set(0, 0, 1), 0.36), W > H ? 14.5 : 18); FINAL.z += 5.6;
   poner("orilla"); requestAnimationFrame(ciclo); $("lienzo").classList.add("listo"); $("fija").classList.add("se-va"); setTimeout(() => { $("fija").hidden = true; }, 600);
 }
 /** arma el lugar y lo pinta una vez arriba y una abajo, para que nada se compile a medio camino */
@@ -81,10 +81,10 @@ function paso(dt, mudo = false) {
     if (buscando > 5 && Math.floor(buscando / 4.5) !== Math.floor(b0 / 4.5)) tic = 1; tic = Math.max(0, tic - dt * 1.1); u.uTic.value = Math.sin(tic * Math.PI) * 0.8;
     const d = v2.copy(E.donde.ajolote).sub(ojo).normalize().angleTo(dir(v1, mira.yaw, mira.pitch)); quieto = d < 0.085 && soltado && buscando > 1 ? quieto + dt : 0; if (quieto > 1.1) hallar();
   } else if (etapa === "halla" || etapa === "visto") {
-    const t = (hallado += dt), k = suave(0, 3.1, t); if (etapa === "halla") { ojo.copy(de.ojo).lerp(FINAL, k); ojo.z += Math.sin(k * Math.PI) * 7; v1.copy(CARA).sub(ojo).normalize(); const y = Math.atan2(-v1.x, v1.y), q = Math.asin(v1.z), j = suave(0, 1.6, t); mira.yaw = mezcla(de.yaw, y, j); mira.pitch = mezcla(de.pitch, q, j); }
+    const t = (hallado += dt), k = suave(0, 2.3, t); if (etapa === "halla") { ojo.copy(de.ojo).lerp(FINAL, k); ojo.z += Math.sin(k * Math.PI) * 7; v1.copy(CARA).sub(ojo).normalize(); const y = Math.atan2(-v1.x, v1.y), q = Math.asin(v1.z), j = suave(0, 1.6, t); mira.yaw = mezcla(de.yaw, y, j); mira.pitch = mezcla(de.pitch, q, j); }
     else if (soltado) { v1.copy(CARA).sub(ojo).normalize(); const j = 1 - Math.exp(-dt * 1.4); mira.yaw += (Math.atan2(-v1.x, v1.y) - mira.yaw) * j; mira.pitch += (Math.asin(v1.z) - mira.pitch) * j; }
-    u.uTic.value = 0; u.uAbre.value = suave(1.5, 3, t) * (1 + 0.1 * Math.sin(Math.max(0, t - 1.5) * 3.2) * Math.exp(-Math.max(0, t - 1.5))); u.uAlza.value = suave(1.2, 2.9, t); u.uLodo.value = mezcla(1, 0.16, suave(1.3, 4, t)); u.uCola.value = suave(1, 2, t) * suave(5, 3, t) * 1.4;
-    if (t >= 1.2 && E.uPol.uSalta.value === 0) { E.uPol.uSalta.value = 1e-3; GOTEO.suena("gota.cae"); } if (etapa === "halla" && t > 3.3) poner("visto");
+    u.uTic.value = 0; u.uAbre.value = suave(2.7, 3.7, t) * (1 + 0.1 * Math.sin(Math.max(0, t - 2.7) * 3.2) * Math.exp(-Math.max(0, t - 2.7))); u.uAlza.value = suave(2.5, 3.6, t); u.uLodo.value = mezcla(1, 0.16, suave(2.6, 5, t)); u.uCola.value = suave(2.4, 3, t) * suave(6, 4, t) * 1.4;
+    if (t >= 2.5 && E.uPol.uSalta.value === 0) { E.uPol.uSalta.value = 1e-3; GOTEO.suena("gota.cae"); } if (etapa === "halla" && t > 4) poner("visto");
   }
   for (const x of [E.uBur, E.uPol]) if (x.uSalta.value > 0) x.uSalta.value += dt; E.U.uOnda.value.z += dt;
   E.U.uFaro.value = etapa === "orilla" ? suave(0.8, 1, p) : 1;
@@ -102,7 +102,7 @@ function fundido(f) { $("velo").classList.add("puesto"); setTimeout(() => { f();
 function entrar() { if (etapa !== "orilla") return; if (reducido()) fundido(() => { p = pMeta = 1; salpico = true; }); else { soltado = true; pMeta = 1; } }
 function hallar() {
   if (etapa !== "busca") return; de.ojo.copy(ojo); mira.yaw = Math.atan2(Math.sin(mira.yaw), Math.cos(mira.yaw)); de.yaw = mira.yaw; de.pitch = mira.pitch; mira.vy = mira.vp = 0; hallado = 0; E.uPol.uSalta.value = 0; poner("halla");
-  if (reducido()) fundido(() => { hallado = 3.2; ojo.copy(FINAL); de.ojo.copy(FINAL); });
+  if (reducido()) fundido(() => { hallado = 3.9; ojo.copy(FINAL); de.ojo.copy(FINAL); });
 }
 function dormir() { hallado = -1; const u = E.ajolote; u.uAbre.value = u.uAlza.value = u.uCola.value = u.uTic.value = 0; u.uLodo.value = 1; E.uPol.uSalta.value = 0; E.uBur.uSalta.value = 0; salpico = false; aviso = ""; mira.vy = mira.vp = 0; }
 function salir() { if (etapa !== "busca" && etapa !== "visto") return; fundido(() => { dormir(); p = pMeta = 0; poner("orilla"); }); }
