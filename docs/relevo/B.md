@@ -1,18 +1,28 @@
-# Relevo · carril B · «Entrar a la célula», etapa 1 (24 dic 2026)
+# Relevo · carril B · la fábrica (24 dic 2026)
 
 **Quién soy:** chat B. **Carpeta:** `C:\Users\Gato\Documents\biblioteca-B`. Todo desde la raíz de esa carpeta. Sin main, sin force, sin PR.
-- **Interfaz:** rama `unidades/lo-vivo-motores`.
-- **Prototipo:** rama `unidades/entrar-celula`, que sale de la anterior.
 
-## Encargo grande de la mañana (24 dic): manda este
-Está en `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`; las reglas, en `C:\Users\Gato\Documents\CLAUDE.md`. Gato duerme: no esperar respuestas.
-Subir con `[skip ci]`; no mirar corridas ni arreglar rojos de GitHub. Sin subagentes. Una marca aquí por paso:
-1. [ ] Etapa 1 de «Entrar a la célula» vista y subida. No empezar la etapa 2.
-2. [x] Propuestas en `docs/propuestas/`: paramecio, Clasifica, Vacunas y El canal (una página cada una).
-3. [ ] Prototipo de El canal, rama nueva `prototipos/b-el-canal`, carpeta `plantilla/interactivos/el-canal/`: de la orilla a entrar al agua, 20 segundos, y la sorpresa.
-4. [ ] Reunión: `amoxtli-reunion\B.md`, y `RESUMEN.md` si ya están los otros seis.
+## Encargo vigente: `amoxtli-reunion\FABRICA.md` manda en el orden
+Detalle en `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (punto 5: la luz). Una marca por paso; cada pieza en su rama.
 
-## Encargo anterior, que sigue valiendo (Gato, 24 dic)
+| # | Paso | Rama | Estado |
+|---|---|---|---|
+| 1 | Efecto de la sal: hilos y remolinos, dos versiones, clip y ocho cuadros | `unidades/entrar-celula` | Versión final hecha; falta verla grabada y subirla. La etapa 2 espera a Gato |
+| 2 | Conectar la célula vegetal | `conectar/sub-celula-vegetal` | Maitl y Ollin conectados. Pasa sin Chrome; falta la prueba corta a 433 |
+| 3 | Conectar el paramecio | `conectar/sub-paramecio` | En curso |
+| 4 | Conectar el estereoscopio | `conectar/estereoscopio` | Pendiente |
+| 5 | Tres estilos del canal, misma vista | `prototipos/b-el-canal` | Plantas y estilos escritos, sin dibujar |
+
+**Base:** `integracion/ronda-4` (`1e67b3c6`). D todavía no avisa «base lista»: cuando avise, se une aquí.
+**Tlacuache y brasa:** en ninguna pieza de B.
+
+## Qué hace cada motor en la célula vegetal
+- **Maitl:** lleva los goteros y el papel de su lugar a la laminilla y de regreso; cada gotero solo cabe en su frasco, y el micrométrico cede un poco en su tope.
+- **Ollin:** calcula el agua que entra y sale de cada célula (`comun/ollin-osmosis.js`). D lo revisa y lo pasa a `kit/ollin/`; entonces solo cambia la ruta.
+- **Tlamatini:** el misterio y las dos predicciones. **Amatl:** el cuaderno. **Caquiztli:** gota, gotero, papel y guardar.
+- **Tlahcuilo:** no aplica: la escena son imágenes ya calculadas, no un modelo 3D (`motores.json`).
+
+## «Entrar a la célula»: lo que sigue valiendo (Gato, 24 dic)
 A Gato le encantó «Entrar a la célula»: es la referencia de atractivo para todo Amoxtli. **No es la aprobación final.** Antes de seguir, leer
 `C:\Users\Gato\Documents\CLAUDE.md` (reglas para todos). Permiso: solo `unidades/entrar-celula`; sin PR, sin main, sin forzar.
 - **Etapa 1** (movimiento, la sal que se ve caer afuera, textos propuestos y fluidez): hecha y subida. **Detenido: Gato la prueba.**

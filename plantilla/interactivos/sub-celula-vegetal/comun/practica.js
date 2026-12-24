@@ -26,7 +26,7 @@
 // La vista se acerca sola a la laminilla cuando llevas el gotero o el papel a la platina y regresa al soltar.
 import { instalarAvisos, proteger } from "../../kit/aviso-error.js";
 import { contexto2d } from "../../kit/lienzo-seguro.js";
-import { PARAM, pasoCelula, crearPorta, echarGota, pasoPorta, concentracionEn, frente } from "./osmosis.js";
+import { PARAM, crearPorta, echarGota, pasoPorta, concentracionEn, frente } from "./osmosis.js";
 import { CAMPO_40X, crearCelulas, pintarCampo, reduccionPorFoco, parteEn, puntoDe, fueraDe } from "./ocular.js";
 import { crearEtiqueta } from "./etiqueta.js";
 import { barra, pie, lado, conectar } from "./pantalla.js";
@@ -35,7 +35,13 @@ import * as ajustes from "../../kit/ajustes.js";
 import { crearGuiame, crearTlamatini } from "../../kit/guiame.js";
 import { crearCuaderno } from "../../kit/cuaderno.js";
 import { crearSonido } from "../../kit/caquiztli.js";
-import { alternarSonido, sonidoActivo } from "../../kit/sonido.js";
+import { alternarSonido, sonidoActivo, vibrar } from "../../kit/sonido.js";
+import { crearMundo, DT_MS } from "../../kit/ollin/nucleo.js";
+import { osmosis } from "./ollin-osmosis.js";
+import { leerTacto } from "../../kit/tacto.js";
+import { crearControles, limitarVibracion, VIBRA } from "../../kit/maitl-controles.js";
+import { crearMesaMano } from "./mesa-maitl.js";
+import TACTO from "../c/tacto.json" with { type: "json" };
 
 // Caquiztli: la célula todavía no tiene eventos propios en kit/sonidos/eventos.js (pedido a A); usa los de las tiras de pH,
 // que son los mismos objetos: la gota que cae, el gotero que se asienta y una tira de papel.
@@ -119,14 +125,37 @@ export async function iniciar(piel, { version }) {
   let acerca = 0, quiereCerca = false;                    // 0 = la mesa completa · 1 = la laminilla de cerca
   const tocadas = new Set(), manchas = [], caidas = [];
   let usados = 0, arrastre = null;
+  // Ollin: cada célula que se puede ver es una membrana. La práctica solo le dice qué agua tiene afuera.
+  const vivas = celulas.filter((c) => Math.abs(c.cx) <= 700 && Math.abs(c.cy) <= 500), MUNDO = crearMundo({ modulos: [osmosis], calibracion: {}, semilla: 1 });
+  const DT_S = DT_MS / 1000; let falta = 0;
+  vivas.forEach((c, i) => { c.mem = "cel_" + i; MUNDO.membrana(c.mem, { tipo: "cebolla", solutos: c.fis.n, c_fuera: PARAM.cLlave }); });
+  function osmosisDe(dt) {
+    falta += dt; if (falta < DT_S) return;
+    for (const c of vivas) MUNDO.membrana(c.mem, { c_fuera: concentracionEn(porta, MIRA_MM + c.cx / 1000) });
+    const n = Math.floor(falta / DT_S + 1e-9); falta -= n * DT_S; MUNDO.darPasos(n);
+    for (const c of vivas) { const v = MUNDO.ver(c.mem), f = c.fis; f.V = v.volumen; f.minV = v.volumen_min; f.despegada = v.despegada; f.recuperada = f.recuperada || v.recuperada; }
+  }
 
   await piel.montar($("escena"), calidad);
   const N = piel.nodos;
   const FRASCO = { sal: N.sub_frasco_sal, llave: N.sub_frasco_llave }, TIPOS = Object.keys(FRASCO);
   const reposo = (cual) => ({ x: FRASCO[cual][0], y: FRASCO[cual][1], z: FRASCO[cual][2] + 6 });   // la punta, dentro del frasco
-  const PILA = { x: N.sub_papel[0], y: N.sub_papel[1], z: N.sub_papel[2] };
-  const gotero = { ...reposo("sal"), tipo: "sal", gotas: 10, enFrasco: "sal", apretando: false, ultima: 0, vuelve: null };
+  const PILA = { x: N.sub_papel[0], y: N.sub_papel[1], z: N.sub_papel[2] }, USADOS = N.sub_papel_usados;
+  const gotero = { ...reposo("sal"), tipo: "sal", gotas: 10, enFrasco: "sal", apretando: false, ultima: 0 };
   const papel = { ...PILA, enPila: true, puesto: false };
+  // Maitl: la mano que lleva los goteros y el papel (mesa-maitl.js) y la rueda del micrométrico
+  const TAC = leerTacto(TACTO), vibra = limitarVibracion(vibrar), idGotero = (k = gotero.tipo) => "gotero_" + k;
+  let otraTira = false;
+  const MANO = crearMesaMano({ T: TAC, tipos: TIPOS, usados: [USADOS[0] - 6, USADOS[1] + 34, USADOS[2] + 0.3], orilla: () => ({ x: ORILLA_DER, y: -1 }), zLlevar: Z_LLEVAR, zPapel: Z_PAPEL, avisos: {
+    alAsentar: (id) => { SO.suena("gotero.asienta"); vibra(VIBRA.muesca); if (id === idGotero()) { if (gotero.gotas < 10 && !boton) decir(gotero.tipo === "sal" ? "Gotero lleno de agua con sal." : "Gotero lleno de agua de la llave.", 2.2); gotero.gotas = 10; } },
+    alPoner: (_, lugar) => { if (lugar === "usados") otraTira = true; },
+  } });
+  // dónde está cada pieza lo dice Maitl
+  function ubicar() {
+    if (otraTira && !MANO.enMano) { otraTira = false; usados++; porta.papel.mojado = 0; MANO.otraTira(); }
+    Object.assign(gotero, MANO.ver(idGotero())); gotero.enFrasco = MANO.enFrasco(idGotero()) ? gotero.tipo : null;
+    Object.assign(papel, MANO.ver("papel")); papel.enPila = MANO.enPila();
+  }
 
   // ---------------------------------------------------------------- geometría de la práctica (mm)
   const alturaEn = (x, y) => (Math.abs(x) <= 11 && Math.abs(y) <= 11 ? 1.2 : Math.abs(x) <= 37.5 && Math.abs(y) <= 12.5 ? 1 : x >= -65 && x <= 65 && y >= -72 && y <= 60 ? -0.2 : N.sub_mesa[2]);
@@ -145,20 +174,11 @@ export async function iniciar(piel, { version }) {
     const k = d("sal") <= d("llave") ? "sal" : "llave";
     return d(k) < 34 ? k : null;
   };
-  function alFrasco(cual, animado = true, avisar = true) {
-    const a = reposo(cual);
-    gotero.vuelve = animado ? { de: { x: gotero.x, y: gotero.y, z: gotero.z }, a, t0: reloj(), cual } : null;
-    if (!animado) Object.assign(gotero, a, { enFrasco: cual });
-    if (avisar && (gotero.tipo !== cual || gotero.gotas < 10)) decir(cual === "sal" ? "Gotero lleno de agua con sal." : "Gotero lleno de agua de la llave.", 2.2);
-    gotero.tipo = cual; gotero.gotas = 10; gotero.apretando = false;
-  }
-  // tomar el gotero de un frasco: el que se traía se queda en el suyo (cada uno se llena al volver a su frasco)
-  function tomar(cual) {
-    if (gotero.tipo !== cual) Object.assign(gotero, reposo(cual), { tipo: cual, gotas: 10, enFrasco: cual, vuelve: null, apretando: false });
-  }
-  function papelALaPila() {
-    if (porta.papel.mojado > 0) { usados++; porta.papel.mojado = 0; }
-    Object.assign(papel, PILA, { enPila: true, puesto: false });
+  // el gotero con el que se trabaja: el que se traía termina en su frasco (cada uno se llena al volver al suyo)
+  function elegir(cual) {
+    if (gotero.tipo === cual) return;
+    if (MANO.enMano === idGotero()) MANO.terminar();
+    Object.assign(gotero, { tipo: cual, gotas: 10, apretando: false }); ubicar();
   }
 
   // ---------------------------------------------------------------- física (cada cuadro)
@@ -167,20 +187,13 @@ export async function iniciar(piel, { version }) {
     if (!document.getElementById("misterio")) entrada = Math.min(1, entrada + dt / 1.6);   // el cambio de objetivo se ve al cerrar el misterio
     const tocaba = papel.puesto;
     papel.puesto = papelToca();
-    if (papel.puesto && !tocaba) SO.suena("tira.sale");
+    if (papel.puesto && !tocaba) { SO.suena("tira.sale"); vibra(VIBRA.muesca); }   // el agua lo pega a la orilla: se siente
     porta.papel.puesto = papel.puesto;
     flujo = pasoPorta(porta, dt);
-    for (const c of celulas) {
-      if (Math.abs(c.cx) > 700 || Math.abs(c.cy) > 500) continue;            // solo las que se pueden ver
-      pasoCelula(c.fis, concentracionEn(porta, MIRA_MM + c.cx / 1000), dt);
-    }
+    if (porta.papel.mojado > 0) MANO.mojar();
+    osmosisDe(dt);
+    MANO.paso(dt); RUEDA.paso(dt); pintarRueda(); ubicar(); botones(dt);
     const real = reloj();
-    if (gotero.vuelve) {                                  // regresa a su frasco: sube, cruza y baja
-      const v = gotero.vuelve, u = Math.min(1, (real - v.t0) / 0.45), e = suave(u);
-      gotero.x = v.de.x + (v.a.x - v.de.x) * e; gotero.y = v.de.y + (v.a.y - v.de.y) * e;
-      gotero.z = v.de.z + (v.a.z - v.de.z) * e + Math.sin(u * Math.PI) * 18;
-      if (u >= 1) { gotero.enFrasco = v.cual; gotero.vuelve = null; SO.suena("gotero.asienta"); }
-    }
     // apretar: el dedo quieto sobre el bulbo, fuera de los frascos (tiempo real del dedo, no el simulado)
     if (arrastre?.que === "gotero" && !sobreFrasco()) {
       if (acerca > 0 && acerca < 1) arrastre.movio = real;   // mientras la vista se acerca el gotero se corre bajo el dedo: eso no cuenta como dedo quieto
@@ -188,7 +201,7 @@ export async function iniciar(piel, { version }) {
       if (quieto && !gotero.apretando) { gotero.apretando = true; gotero.ultima = real - 1; }
       if (!quieto) gotero.apretando = false;
       if (gotero.apretando && real - gotero.ultima >= 0.6) { gotero.ultima = real; soltarGota(); }
-    } else gotero.apretando = false;
+    } else if (!boton) gotero.apretando = false;
     for (let i = caidas.length - 1; i >= 0; i--) {
       const g = caidas[i]; g.vz += 2400 * dt; g.z -= g.vz * dt;               // mm/s²: cae 13 mm en ~0.1 s
       if (g.z <= g.hasta) {
@@ -283,12 +296,14 @@ export async function iniciar(piel, { version }) {
   const etiqueta = crearEtiqueta($("etiqueta"), $("etiqueta-linea"));
 
   // micrométrico: la rueda a la derecha del ocular
-  const perilla = $("perilla");
-  let giro = null;
-  const ponerFoco = (f) => { foco = entre(0, f, 1); perilla.style.setProperty("--giro", `${(foco * 220).toFixed(1)}px`); perilla.setAttribute("aria-valuenow", String(Math.round(foco * 100))); };
-  perilla.addEventListener("pointerdown", proteger((e) => { giro = { id: e.pointerId, y0: e.clientY, f0: foco }; try { perilla.setPointerCapture(e.pointerId); } catch { /* sin captura */ } e.preventDefault(); }, "micrométrico"));
-  perilla.addEventListener("pointermove", proteger((e) => { if (giro && e.pointerId === giro.id) ponerFoco(giro.f0 + (e.clientY - giro.y0) / 260); }, "micrométrico"));
-  const sueltaGiro = (e) => { if (giro && e.pointerId === giro.id) giro = null; };
+  const perilla = $("perilla"), RUEDA = crearControles(TAC.controles, { alCambiar: (_, v) => { foco = v; }, alTope: () => vibra(VIBRA.tope) });
+  let giro = null, giroPintado = "";
+  // en su tope la rueda cede un poco contra el dedo y regresa
+  const pintarRueda = () => { const g = (foco * 220 + RUEDA.estado("enfoque").cede * 7).toFixed(1); if (g === giroPintado) return; giroPintado = g; perilla.style.setProperty("--giro", g + "px"); perilla.setAttribute("aria-valuenow", String(Math.round(foco * 100))); };
+  const ponerFoco = (f) => { RUEDA.poner("enfoque", entre(0, f, 1)); pintarRueda(); };
+  perilla.addEventListener("pointerdown", proteger((e) => { if (giro) return; giro = { id: e.pointerId, y: e.clientY }; RUEDA.tomar("enfoque"); try { perilla.setPointerCapture(e.pointerId); } catch { /* sin captura */ } e.preventDefault(); }, "micrométrico"));
+  perilla.addEventListener("pointermove", proteger((e) => { if (giro && e.pointerId === giro.id) { RUEDA.empujar("enfoque", (e.clientY - giro.y) / 260); giro.y = e.clientY; } }, "micrométrico"));
+  const sueltaGiro = (e) => { if (giro && e.pointerId === giro.id) { giro = null; RUEDA.soltar("enfoque"); } };
   perilla.addEventListener("pointerup", sueltaGiro); perilla.addEventListener("pointercancel", sueltaGiro);
   perilla.addEventListener("keydown", proteger((e) => { if (e.key === "ArrowUp") ponerFoco(foco - 0.05); else if (e.key === "ArrowDown") ponerFoco(foco + 0.05); else return; e.preventDefault(); }, "micrométrico"));
   ponerFoco(0.5);
@@ -312,28 +327,31 @@ export async function iniciar(piel, { version }) {
       const w = piel.aPlano(a.ultimo.x, a.ultimo.y, Z_LLEVAR + LLEV[2]);    // el dedo lleva el bulbo; la punta va por delante
       const nx = entre(-260, w.x + a.ox - LLEV[0], 260), ny = entre(-420, w.y + a.oy - LLEV[1], 160);
       if (a.pantalla && Math.hypot(a.ultimo.x - a.pantalla.x, a.ultimo.y - a.pantalla.y) > 2.5) { a.movio = reloj(); a.pantalla = { ...a.ultimo }; }   // un temblor del dedo no cuenta
-      gotero.x = nx; gotero.y = ny; gotero.z = Z_LLEVAR;
+      MANO.llevar(nx, ny);
     } else {
       const w = piel.aPlano(a.ultimo.x, a.ultimo.y, Z_PAPEL);
-      papel.x = entre(-260, w.x + a.ox, 260); papel.y = entre(-420, w.y + a.oy, 160); papel.z = Z_PAPEL;
-      if (papelToca() && porta.papel.mojado < 1) { papel.x = ORILLA_DER + 0.2; papel.y = entre(-6, papel.y, 4); }   // la punta se pega a la orilla mojada
+      let nx = entre(-260, w.x + a.ox, 260), ny = entre(-420, w.y + a.oy, 160);
+      a.orilla = porta.papel.mojado < 1 && nx > ORILLA_DER - 4 && nx < ORILLA_DER + 8 && Math.abs(ny) < 12;
+      if (a.orilla) { nx = ORILLA_DER + 0.2; ny = entre(-6, ny, 4); a.enY = ny; }   // la punta se pega a la orilla mojada
+      MANO.llevar(nx, ny);
     }
   }
   escena.addEventListener("pointerdown", proteger((e) => {
     if (arrastre) return;
     const p = { x: e.clientX, y: e.clientY };
     const cual = goteroEn(p), que = cual ? "gotero" : enPapel(p) ? "papel" : "vacio";
-    if (cual) tomar(cual);
+    if (que !== "vacio") soltarBotones();
+    if (cual) elegir(cual);
     arrastre = { que, id: e.pointerId, ox: 0, oy: 0, movio: reloj(), ultimo: null, pantalla: { ...p } };
     if (que === "gotero") {
       // el gotero pasa a la altura de llevar (y se inclina) sin que el bulbo se mueva en la pantalla; el desfase del dedo queda en mm
       const b = bulbo(), c = piel.aPlano(b.x, b.y, Z_LLEVAR + LLEV[2]), d = piel.aPlano(p.x, p.y, Z_LLEVAR + LLEV[2]);
-      gotero.vuelve = null; gotero.enFrasco = null;
+      MANO.tomar(idGotero()); ubicar();
       arrastre.ox = c.x - d.x; arrastre.oy = c.y - d.y; arrastre.ultimo = p; seguir(arrastre);
     } else if (que === "papel") {
       const o = piel.aPantalla(papel.x, papel.y, papel.z), c = piel.aPlano(o.x, o.y, Z_PAPEL), d = piel.aPlano(p.x, p.y, Z_PAPEL);
       arrastre.ox = c.x - d.x; arrastre.oy = c.y - d.y;
-      papel.enPila = false; arrastre.ultimo = p; seguir(arrastre);
+      MANO.tomar("papel"); ubicar(); arrastre.ultimo = p; seguir(arrastre);
     } else piel.vacio?.("abajo", e);
     try { escena.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
     e.preventDefault();
@@ -347,23 +365,40 @@ export async function iniciar(piel, { version }) {
     const a = arrastre; if (!a || e.pointerId !== a.id) return;
     arrastre = null;
     if (a.que === "vacio") { piel.vacio?.("arriba", e); return; }
-    if (a.que === "gotero") alFrasco(gotero.tipo);          // cada gotero regresa a su frasco
-    if (a.que === "papel" && !papelToca()) papelALaPila();
+    if (a.que === "gotero") { gotero.apretando = false; MANO.regresar(); }   // cada gotero regresa a su frasco
+    if (a.que === "papel" && !(papelToca() && MANO.dejar())) { if (a.orilla) alaOrilla(a.enY); else MANO.regresar(); }   // en la orilla se queda; empapado, va con los usados
   }
+  const alaOrilla = (y) => MANO.ir(ORILLA_DER + 0.2, y, Z_PAPEL, () => { if (!MANO.dejar()) MANO.regresar(); }, 6);
   escena.addEventListener("pointerup", proteger(soltar, "soltar"));
   escena.addEventListener("pointercancel", proteger(soltar, "soltar"));
 
   // ---------------------------------------------------------------- controles alternativos (los mismos efectos)
+  // Los botones usan la misma mano: toma la pieza, la lleva, la deja y regresa. Lo que se pide mientras tanto espera su turno.
+  const cola = /** @type {(() => void)[]} */ ([]);
+  let boton = /** @type {any} */ (null);                  // el gotero llevado por botón: { gotas por echar, ahi, t }
+  function soltarBotones() { cola.length = 0; boton = null; }
+  function botones(dt) {
+    if (arrastre) return;
+    if (!MANO.enMano) { boton = null; cola.shift()?.(); return; }
+    if (!boton?.ahi) return;
+    boton.t += dt; gotero.apretando = boton.t < 0.18 && boton.echo > 0;
+    if (boton.t < 0.32) return;
+    if (boton.gotas > 0 && gotero.gotas > 0) { boton.gotas--; boton.echo++; boton.t = 0; soltarGota(); return; }
+    for (let i = 0; i < boton.gotas; i++) cola.push(gotaConBoton);   // se vació: regresa, se llena y sigue
+    boton.ahi = false; gotero.apretando = false; MANO.regresar();
+  }
+  function gotaConBoton() {
+    if (boton && !MANO.enFrasco(idGotero()) && (boton.ahi || !boton.echo)) { boton.gotas++; return; }
+    if (MANO.enMano) { cola.push(gotaConBoton); return; }
+    boton = { gotas: 1, echo: 0, ahi: false, t: 1 }; MANO.tomar(idGotero());
+    MANO.ir(ORILLA_IZQ - 1, 0, Z_LLEVAR, () => { if (boton) boton.ahi = true; });
+  }
+  function papelConBoton() { const fuera = !papel.enPila; MANO.tomar("papel"); if (fuera) MANO.regresar(); else alaOrilla(-1); }
   const ALT = {
-    "cargar-sal": () => { tomar("sal"); decir("Tomaste el agua con sal. Echa gotas."); },
-    "cargar-llave": () => { tomar("llave"); decir("Tomaste el agua de la llave. Echa gotas."); },
-    "gota": () => {
-      // con los botones no hay cómo «soltar» el gotero: vacío, regresa solo a su frasco y se llena
-      if (gotero.gotas <= 0) { gotero.gotas = 10; decir("El gotero se llenó. Toca otra vez."); return; }
-      gotero.vuelve = null; gotero.enFrasco = null; gotero.x = ORILLA_IZQ - 1; gotero.y = 0; gotero.z = Z_LLEVAR; soltarGota();
-      const cual = gotero.tipo; setTimeout(proteger(() => { if (!arrastre && !gotero.enFrasco && !gotero.vuelve) { const g = gotero.gotas; alFrasco(cual, true, false); gotero.gotas = g; /* regresa sin llenarse y sin decir «lleno» */ } }, "regresar el gotero"), 700);
-    },
-    "papel": () => { if (!papel.enPila) papelALaPila(); else Object.assign(papel, { x: ORILLA_DER + 0.2, y: -1, z: Z_PAPEL, enPila: false }); },
+    "cargar-sal": () => { elegir("sal"); decir("Tomaste el agua con sal. Echa gotas."); },
+    "cargar-llave": () => { elegir("llave"); decir("Tomaste el agua de la llave. Echa gotas."); },
+    "gota": gotaConBoton,
+    "papel": () => { if (MANO.enMano) cola.push(papelConBoton); else papelConBoton(); },
     "foco-arriba": () => ponerFoco(foco - 0.1),
     "foco-abajo": () => ponerFoco(foco + 0.1),
   };
@@ -472,7 +507,7 @@ export async function iniciar(piel, { version }) {
 
   // gancho de las pruebas (pruebas/probar-look-dev.mjs): estado y dónde poner el dedo, en px de la página
   /** @type {any} */ (window).__sub = {
-    C, T, GUIA,
+    C, T, GUIA, MANO, MUNDO, RUEDA,
     listo: () => listo && entrada >= 1 && piel.lista(),
     completo: () => listo && entrada >= 1 && (piel.completa ? piel.completa() : piel.lista()),
     peorCaso: (si) => { peorCaso = !!si; },

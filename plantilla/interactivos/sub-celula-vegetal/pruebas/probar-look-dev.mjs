@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");   // plantilla/: las piezas usan ../../interfaz/
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "look-dev-sub");
 const VERSIONES = (process.argv[3] || "c").split(",");
-const TODOS = [[360, 640], [390, 844], [412, 915]];
+const TODOS = [[360, 640], [390, 844], [412, 915], [433, 961]];
 const ANCHOS = process.argv[4] ? TODOS.filter(([a]) => process.argv[4].split(",").map(Number).includes(a)) : TODOS;
 let mal = 0;
 const resumen = [];
