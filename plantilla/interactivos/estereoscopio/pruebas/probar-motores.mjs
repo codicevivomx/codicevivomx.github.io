@@ -45,7 +45,11 @@ for (const [ancho, alto] of ANCHOS) {
     for (let v = 0; v < 60; v++) {
       const g = await j(`(() => { const G = document.getElementById("pasos").hidden ? null : __estereo.paso(); return G; })()`);
       if (!g) break;
-      if (g.id === antes) { if (++iguales > 6) { ok(false, `se atoró en el paso «${g.id}»`); await foto("atorado"); break; } } else { iguales = 0; antes = g.id; vistos.push(g.id); await A.w(500); await foto(g.id); }
+      if (g.id === antes) { if (++iguales > 6) { ok(false, `se atoró en el paso «${g.id}»`); await foto("atorado"); break; } } else { iguales = 0; antes = g.id; vistos.push(g.id); await A.w(500); await foto(g.id); 
+        // que se lea: la letra de cada botón de la tarjeta contra su fondo (si es transparente, el blanco de la tarjeta)
+        const flojos = await j(`(() => { const lin = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }, num = (c) => (c.match(/[\\d.]+/g) || []).map(Number), L = (c) => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+          return [...document.querySelectorAll("#pasos button")].filter((b) => b.getClientRects().length && b.textContent.trim()).map((b) => { const e = getComputedStyle(b), t = num(e.color), q = num(e.backgroundColor), k = q[3] ?? 1, f = [0, 1, 2].map((i) => q[i] * k + 255 * (1 - k)), x = L(t), y = L(f); return { n: b.textContent.trim(), c: (Math.max(x, y) + .05) / (Math.min(x, y) + .05) }; }).filter((b) => b.c < 4.5).map((b) => b.n + " " + b.c.toFixed(1)); })()`);
+        if (flojos.length) ok(false, "«" + g.id + "»: botones que no se leen: " + flojos.join(", ")); }
       if (g.id.startsWith("compara_") || g.id.startsWith("predice_") || g.tlamatini) {
         const t = await A.evalua(`document.getElementById("paso-texto").textContent`); if (!textos.includes(t)) textos.push(t);
         const m = await j(`(() => { const c = document.getElementById("pasos").getBoundingClientRect(), o = document.getElementById("campo").getBoundingClientRect(), bs = [...document.querySelectorAll("#pasos .paso-acciones button")].filter((b) => b.getClientRects().length).map((b) => b.getBoundingClientRect()); return { bs: bs.length, chico: bs.some((r) => r.height < 43.5), tapa: __estereo.E.modo === "ocular" && c.top < o.bottom - 24 }; })()`);

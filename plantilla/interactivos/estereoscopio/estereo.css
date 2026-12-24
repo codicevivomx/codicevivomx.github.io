@@ -58,3 +58,5 @@
 /* la tarjeta de un paso que se contesta, vista por los oculares: bajo el campo, sin taparlo */
 .e-mandos > .pasos.en-ocular { inset: 8px 8px auto; width: auto; max-height: calc(100% - 16px); overflow-y: auto; z-index: 6; }
 #ocular-pista[hidden] { display: none; }   /* cuando la tarjeta ya trae el texto */
+/* la tarjeta es clara aunque esté dentro de los oculares: sus botones llevan letra oscura */
+.ocular .pasos.en-ocular:not([data-tlamatini]) .paso-acciones .boton { background: #fff; color: var(--tinta); border-color: var(--linea); }
