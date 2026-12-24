@@ -103,3 +103,22 @@ La horneada queda casi tan cerca de la verdad como la de antes; a cambio, la ori
 - **Prueba del dibujante:** todo bien; peor cuadro 148,228 triángulos y 74 llamadas, como antes.
 - **No se midió otra vez el costo** con `tras`: la sombra se hornea con los mismos topes por cuadro. Falta el celular.
 - **Pares a ciegas para Gato:** 12, alta y deluxe (s 0, 9, 14, 18, 22 y 27), en `D:\respaldo-amoxtli-G\pares-a-ciegas-fluidez\pares`. Son de la cuarta vuelta: la línea clara todavía sale en uno de los de deluxe, s 14.
+
+## Sexta vuelta (24 dic, 09:03 a 09:24) · subida
+
+- **Voltear ya pasa en los tres niveles.** Peor cuadro (tope 0.3 %): ligera 0.28, alta 0.28 y deluxe 0.25; antes 0.33, 0.35 y 0.36. De ida y de regreso quedó igual que en la quinta vuelta.
+- **Hipótesis que se cumplió:** el recorrido se contó a unos cuantos ángulos y entre ellos se escapan triángulos. Ahora, al voltear, lo sólido dura un segundo más de cada lado; las hojas también, hasta el s 14. Desde el s 15, lo que se ve de frente solo dura más al irse.
+- **Lo que falló en el camino:**
+
+| Intento | Volteando (ligera / alta / deluxe) | Escena y reflejo (tope 140,000) |
+|---|---|---|
+| Todo dura más, también las hojas | 0.28 / 0.28 / 0.24 | 148,494: no cabe |
+| Solo lo sólido | 0.32 / 0.26 / 0.25 | 144,000: no cabe |
+| Lo sólido, y las hojas hasta el s 14 | 0.28 / 0.28 / 0.25 | 141,484: no cabe |
+| Lo mismo, solo en lo que se ve de lado | 0.32 / 0.38 / 0.35 | 130,874 |
+| Igual, y desde el s 15 solo al irse | 0.33 / 0.35 / 0.36 | 130,874 |
+| **El que quedó** | **0.28 / 0.28 / 0.25** | **135,111** |
+
+- **Lo que cuesta:** al voltear se dibujan más triángulos (en alta, volteando a brincos, de 119,778 a 129,551). De frente no cambia nada. Falta medirlo en el celular.
+- **No se midió** el salto volteando de regreso: la prueba solo voltea de ida.
+- **Defectos viejos que salieron al mirar los cuadros (s 0.5, volteando 14°, pantalla angosta):** una franja de unos 2° sin cerros ni casas, porque el conteo se hizo a 0, 28 y 55 grados y ahí no llegó ninguno; y una nube con un corte recto, porque el espejo del panorama está al revés en `comun.glsl`. No los trajeron los trucos: ya estaban.
