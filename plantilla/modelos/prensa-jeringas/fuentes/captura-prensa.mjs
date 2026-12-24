@@ -288,8 +288,9 @@ async function revisarPaso(n, ancho, idp) {
   for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100);
   const vis = conFlecha ? await T("aLaVista()") : null;
   const aLaVista = !vis || (vis.dentro && vis.tocable && vis.libre && vis.flecha === true);
-  const ok = ok0 && g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false && aLaVista;
-  anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis });
+  const mal = await encimados();
+  const ok = mal.length === 0 && ok0 && g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false && aLaVista;
+  anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis, mal });
   await foto(`cel${ancho}-guia-${String(n).padStart(2, "0")}-${idp}.png`);
   if (REV) await REV.revisar(`paso ${n}`);
 }
@@ -398,6 +399,14 @@ if (va("conocer")) {
 }
 
 // ---------------------------------------------------------------- Ponte a prueba y retos
+// nada tapa nada: el aviso, el reloj del reto, los nombres, la lupa y las tarjetas
+function encimados() { return evalua(`(() => { const r = (e) => e && !e.closest("[hidden]") && getComputedStyle(e).display !== "none" ? e.getBoundingClientRect() : null;
+  const c = [["aviso", "#aviso"], ["reloj", "#reto-reloj"], ["campo", "#reto-campo"], ["paso", "#pasos"], ["lupa", "#lupa"]].flatMap(([n, s]) => { const q = r(document.querySelector(s)); return q && q.width ? [[n, q]] : []; });
+  document.querySelectorAll(".rotulo").forEach((e) => { const q = r(e); if (q && q.width) c.push(["«" + e.textContent + "»", q]); });
+  const mal = [];
+  for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) { const [a, p] = c[i], [b, q] = c[j]; if (a === "aviso" && b[0] === "«") continue;   // el aviso se va solo y no estorba al dedo
+    if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1) mal.push(a + " y " + b); }
+  return mal; })()`); }
 if (va("prueba")) {
   await abrir(390, 844, true, "?captura=1&nivel=prepa");   // con prepa: los tres retos
   await evalua("__prensa.prueba().abrir(true)"); await w(400);
@@ -416,6 +425,8 @@ if (va("prueba")) {
   for (let i = 0; i < 3; i++) {
     const id = await T("reto()");
     await empezar();
+    { const mal = await encimados(); anota(`reto «${id}»: al empezar nada se encima (reloj, campo, nombres, aviso)`, mal.length === 0, { mal }); }
+    await foto(`cel-reto-${id}-inicio.png`);
     if (id === "menor_fuerza") {
       await vista("platillo"); await arrastrarDe("carga", "mesa_carga");
       await vista("punta"); await arrastrarDe("punta", "vaso");

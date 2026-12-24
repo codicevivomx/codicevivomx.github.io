@@ -1040,7 +1040,7 @@ function prepararKit() {
   };
   const retos = L.retos.filter((r) => r.condiciones.length && r.condiciones.every((c) => c.f)).map((r) => retoDeDatos(r, {
     empezar: () => { if (GUIAME.G.activa) abrirGuia(false); irA("completa"); },
-    alEmpezar: (x) => { aviso(`¡Reto! ${x.datos.texto}`); mostrarCampoReto(); cambio(); },
+    alEmpezar: (x) => { if (!x.datos.pide) aviso(`¡Reto! ${x.datos.texto}`); mostrarCampoReto(); cambio(); },
     bien: BIEN[r.id] || "¡Reto logrado!",
     fueraDeTiempo: "Se acabó el tiempo. Recuerda: sin aire, la manguera al tope y empujar despacio.",
   }));
@@ -1483,11 +1483,11 @@ function abrirTabla(v = true) {
 // ---------------------------------------------------------------- rótulos
 const ROTULOS = [];
 function prepararRotulos() {
-  const r = (texto, f) => { const el = document.createElement("span"); el.className = "rotulo"; el.textContent = texto; $("rotulos").append(el); ROTULOS.push({ el, f }); };
+  const r = (texto, f, der = false) => { const el = document.createElement("span"); el.className = "rotulo"; el.textContent = texto; $("rotulos").append(el); ROTULOS.push({ el, f, der }); };
   r("Agua azul", () => V3(VASO.x, 0, VASO.z + 0.042));
   r("Trapo", () => (E.trapo_en === "mesa" ? N[PRE + "trapo"].position.clone().add(V3(0, 0, 0.046)) : null));
   r("Pesa 100 g", () => (E.carga_en === "mesa" ? N[PRE + "carga"].position.clone().add(V3(0, 0, 0.018)) : null));
-  for (const k of [10, 20, 50]) r(`${k} mL`, () => (k !== S() && !OBJ_ANIM.has(B[k]) ? B[k].position.clone().add(V3(0.05, -B[k].position.y, 0.02)) : null));
+  for (const k of [10, 20, 50]) r(`${k} mL`, () => (k !== S() && !OBJ_ANIM.has(B[k]) ? B[k].localToWorld(V3(0, EM[k].parent === B[k] ? EM[k].position.y + JER[k].apoyo : JER[k].cil, 0)) : null), true);   // junto a su émbolo: al frente, «10 mL» caía sobre la de 50
   r("Aluminio", () => (!E.colgado && !DIN.anim ? DIN.cil.position.clone().add(V3(0, 0, 0.02)) : null));
 }
 function colocarRotulos() {
@@ -1501,13 +1501,14 @@ function colocarRotulos() {
   }
   // 11 dic (Gato): los rótulos se encimaban («Pesa 100 g» bajo «10 mL») y se cortaban en la orilla. Se acomodan de arriba
   // abajo: cada uno se queda dentro del lienzo y baja lo necesario para no tapar a los ya puestos
-  const puestos = [];
+  const puestos = [], bajo = ($("reto-campo").hidden || innerWidth >= 600 ? $("b-guia") : $("reto-campo")).getBoundingClientRect(), tope = innerWidth < 600 && bajo.height ? bajo.top - b.top - 4 : b.height;
   for (const x of ROTULOS.filter((k) => !k.el.hidden).sort((p, q) => p.y - q.y)) {
     const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 18;
-    let cx = limitar(x.x, w / 2 + 4, b.width - w / 2 - 4), y = x.y;
+    let cx = limitar(x.der ? x.x + w / 2 + 6 : x.x, w / 2 + 4, b.width - w / 2 - 4), y = x.der ? x.y - h / 2 - 2 : x.y;
     for (let k = 0; k < 6; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = choca.y + choca.h + 3; }
     puestos.push({ cx, y, w, h });
     x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
+    if (y + h > tope) x.el.hidden = true;            // nunca sobre los botones ni sobre la tarjeta del reto
   }
 }
 
