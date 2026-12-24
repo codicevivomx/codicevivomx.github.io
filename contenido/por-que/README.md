@@ -1,6 +1,6 @@
 # «¿Por qué?»: textos para cinco piezas
 
-Contenido solamente: **ninguna pieza lo usa todavía** (`"conectado": false`). Para alumnos de 12 a 15 años.
+Solo contenido. Ya lo usan las piezas con `"conectado": true`; las demás, todavía no. Para alumnos de 12 a 15 años.
 
 | Archivo | Momentos |
 |---|---|
