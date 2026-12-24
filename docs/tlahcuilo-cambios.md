@@ -7,6 +7,36 @@ lo usa tiene que revisarse. **Menor:** crece y nada se rompe. Ejemplo mínimo: `
 
 | Fecha | Versión | Cambio | Qué hace una pieza que ya lo usaba |
 |---|---|---|---|
+| 24 dic 2026 | 1.3.0 | **Agua que dobla** (`kit/agua.js`): lo de adentro se ve más ancho y lo de atrás volteado; se mece con el aviso de contacto de Maitl. **Volúmenes que la cámara atraviesa** (`kit/volumen.js`): flama, vapor y humo. Los dos usan una sola captura del fondo (`kit/fondo.js`) | Nada: se agregan aparte. Ejemplos abajo |
 | 23 dic 2026 | 1.2.0 | Opciones `sol` (sombra en la mesa) y `calca` (lo que no lleva tinta de pantalla); `T.pintorDe`, `T.tintaAjustes`; la tinta de deluxe se elige con una letra (`TINTA_DELUXE` en `kit/tinta.js`); «deluxe» se recuerda en Ajustes; el cambio de nivel ya no espera a que la página dibuje | Nada. Sin `sol` no hay sombra |
 | 21 dic 2026 | 1.1.0 | Nivel `deluxe` con tinta en pantalla y cono de luz (`luz` en el manifiesto, `T.luz`); subida y bajada solas; la página dibuja con `T.dibujar(escena, camara)` | Cambiar `renderer.render` por `T.dibujar`. Sin `deluxe` en el manifiesto, igual que antes |
 | 21 dic 2026 | 1.0.0 | Primera versión: esqueleto desde el manifiesto, niveles ligera y alta, `T.empezar`, `T.cuadro`, `T.poner`, `T.elegir` | — |
+
+## Agua que dobla (1.3.0)
+
+```js
+const F = crearFondo({ renderer, escena, camara });                       // kit/fondo.js: una para toda la pieza
+const A = crearAgua({ fondo: F, radio: 0.0129, nivel: nivel_m });          // kit/agua.js, en metros
+nodoDelVaso.add(A.nodo);  F.sin(vidrio);                                   // el vidrio lo pone la pieza (renderOrder 5) y no sale en la captura
+alContacto: (c) => A.golpe(c),                                             // el aviso de Maitl, tal cual
+A.nivel(nivel_m);  A.paso(dt);  F.capturar();  renderer.render(escena, camara);        // cada cuadro, en este orden
+```
+
+Sirve para recipientes redondos y derechos. Para inclinar o verter sigue `kit/liquido.js`. Ejemplo:
+`interactivos/tlahcuilo/ejemplos/agua.html`.
+
+## Volúmenes que se atraviesan (1.3.0)
+
+```js
+const V = crearVolumen({ fondo: F, ...FLAMA, escala: 0.0065 });            // kit/volumen.js. FLAMA o VAPOR; escala: metros del radio del tubo
+V.nodo.position.set(0, 0.15, 0);  escena.add(V.nodo);
+V.paso(dt);  F.capturar();  renderer.render(escena, camara);               // cada cuadro
+V.u.uAlto.value = 3;  V.fuerza(0);  V.adentro();                           // cambia el cono · se va suave · 0–1, qué tan adentro está la cámara
+```
+
+Una receta propia es un objeto con `caja`, `u` y `glsl` (arriba de `kit/volumen.js`). Ejemplo:
+`interactivos/tlahcuilo/ejemplos/volumen.html` (con `?que=vapor`, el vapor).
+
+**De dónde sale:** el agua, del dibujo de E para la probeta; la flama, de «Dentro de la flama», de C. **Es un modelo:** la luz del agua y los
+colores de la flama están dibujados para que se entiendan; la forma en que el agua dobla la luz (índice 1.333) sí es la ley de Snell.
+**Verificar:** la cita del índice. No se le muestra al alumno.

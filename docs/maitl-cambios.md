@@ -7,6 +7,7 @@ historial. **Mayor:** una pieza que ya lo usa tiene que revisarse. **Menor:** cr
 
 | Fecha | Versión | Cambio | Qué hace una pieza que ya lo usaba |
 |---|---|---|---|
+| 24 dic 2026 | 1.10.0 | Mantener para soplar (`kit/maitl-soplar.js`): `crearSoplo` y `conSoplo`. El aire crece, se acaba y llega menos de lejos o de lado; `S.en(punto)` dice cuánto llega y hacia dónde empuja. No usa el micrófono | Nada. Ejemplo abajo |
 | 24 dic 2026 | 1.9.0 | La mano que se ve se hace transparente sola cuando tapa lo que hay que ver: `MANO.hayQueVer(lista, camara)` (`kit/mano-clara.js`). `crearManos({ vestir })` deja que otro pinte el material, con `U.uClara` (0 sólida, 1 transparente) | Nada: viene apagada. Para usarla, decir qué hay que ver en cada paso |
 | 24 dic 2026 | 1.8.0 | **Agua:** `aguas` en `crearMano` frena lo que entra, en la mano y al caer. **Hilo:** `kit/maitl-hilo.js` (`crearHilo`, `conDedo`) y el control `tipo: "cuelga"` en `tacto.json`, con `C.medio`, `C.ladear` y `C.cortar`. **Contacto:** `alContacto(c)` en `crearMano`, `crearControles` y `crearHilo`: qué tocó qué, dónde, cuándo y con qué fuerza (0–1), siempre con la misma forma (`kit/maitl-contacto.js`) | Nada. Quien quiera imagen y sonido según la fuerza, que use `alContacto` en lugar de un efecto fijo. Ejemplos abajo |
 | 24 dic 2026 | 1.7.0 | Encajes (`encajes` en `tacto.json`, o la opción `encajes`): meter, posar, colgar, pinzar y enroscar, con tolerancia y con el motivo si no entra; avisos `alEncajar`, `alSalirEncaje` y `alRosca`; `M.enroscar`; lo que tiene rosca se gira arrastrando el dedo sobre ello | Nada. Para usarlos, declararlos: receta, punto 1 |
@@ -18,6 +19,18 @@ historial. **Mayor:** una pieza que ya lo usa tiene que revisarse. **Menor:** cr
 | 19 dic 2026 | 1.2.0 | Tacto real: opción `tacto: leerTacto(datos)`. Con ella lo cargado pesa, lo soltado se queda donde cae y nada se atraviesa. `M.sincronizar(id, { motivo })` y `M.cancelar(donde, { motivo })` piden el motivo | Nada si no pasa `tacto`. Al pasarlo, dar el motivo cuando la página mueve algo sin la mano |
 | 16 dic 2026 | 1.1.0 | Formas y obstáculos (`forma`, `obstaculos`), flecha de altura, `M.cancelar`, `M.cerrarGesto` y controles fijos (`fijos`, `alTomarControl`, `alMoverControl`, `alSoltarControl`) | Nada. La perilla «Altura» vive solo en `alternativos` |
 | 15 dic 2026 | 1.0.0 | Primera versión: `crearMano` con un dedo que lleva, dos que mueven la cámara, zonas, condición y «Soltar» | — |
+
+## Mantener para soplar (1.10.0)
+
+```js
+const S = crearSoplo({ de: { x: 0, y: 0.1, z: 0.3 }, hacia: { x: 0, y: 0.1, z: 0 }, alSoplar: (c) => suena(c) });   // metros; "empieza", "sin_aire", "termina"
+conSoplo(lienzo, S, { toca: (e) => tocaFlama(e), mueve: (e) => S.apuntar({ hacia: puntoEn(e) }), boton: $("soplar"), cambio: despierta });
+S.paso(dt);  const a = S.en(flama);          // cada cuadro: a.fuerza 0–1, a.rapidez m/s, a.dir
+```
+
+Si la flama se apaga o el rehilete gira lo decide la pieza con Ollin; aquí solo sale el aire. Ejemplo que se puede abrir:
+`interactivos/maitl/ejemplos/soplar.html`. **Verificar:** las cifras del chorro (llega entero hasta 6 anchos de boca y se abre 0.1) y la
+rapidez en los labios (8 m/s, de prueba). No se le muestran al alumno.
 
 ## La mano transparente (1.9.0)
 
