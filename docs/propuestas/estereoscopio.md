@@ -18,7 +18,7 @@
 - **En la sorpresa.** La penca del nopal: a la izquierda plana, a la derecha con las espinas saliendo hacia quien mira.
 
 ## Sellos
-- **Fuego.** Brasa con la pregunta, flama al acertar la espina con los dos ojos.
+- **Curiosidad.** Todo empieza con la pregunta. La brasa no entra: es solo del panel de la página que explica la metodología (Gato, 24 dic, 12:40).
 - **El porqué.** Las dos frases del punto 6.
 - **Por dentro.** No aplica: aquí todo se puede ver.
 - **Tlacuache.** No entra.

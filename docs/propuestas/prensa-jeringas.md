@@ -18,7 +18,7 @@
 - **En la sorpresa.** Las dos manos empujando a la vez y la grande, vencida, subiendo. El agua tiene el mismo color en todas partes.
 
 ## Sellos
-- **Fuego.** Brasa con la pregunta, flama cuando gana el dedo.
+- **Curiosidad.** Todo empieza con la pregunta. La brasa no entra: es solo del panel de la página que explica la metodología (Gato, 24 dic, 12:40).
 - **El porqué.** Las dos frases del punto 6.
 - **Por dentro.** Solo el color del agua según su presión, con su aviso. No hace falta bajar a las moléculas.
 - **Tlacuache.** No entra.

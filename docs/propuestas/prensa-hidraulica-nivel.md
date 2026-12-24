@@ -20,7 +20,7 @@ Se llama así porque `prensa-hidraulica.md` ya existe: es la ficha de diseño de
 - **En la sorpresa.** El pistón visto desde arriba: dieciséis círculos brillantes que se funden y tapan todo el círculo grande.
 
 ## Sellos
-- **Fuego.** Brasa con la pregunta, flama al llenar el círculo.
+- **Curiosidad.** Todo empieza con la pregunta. La brasa no entra: es solo del panel de la página que explica la metodología (Gato, 24 dic, 12:40).
 - **El porqué.** Las dos frases del punto 6.
 - **Por dentro.** Un corte del tubo con el líquido; basta con eso.
 - **Tlacuache.** No entra.

@@ -1,7 +1,7 @@
 # Relevo del carril C (24 dic 2026, tarde)
 
 ## Encargo vigente: la fábrica lista, de una (24 dic, 12:30)
-Textos: `C:\Users\Gato\Documents\amoxtli-reunion\FABRICA.md` (manda en el orden), `ENCARGO-TARDE.md` y `PERSONAJES.md`. Reglas: `C:\Users\Gato\Documents\CLAUDE.md` (cambiaron la 7 y la 15).
+Textos: `C:\Users\Gato\Documents\amoxtli-reunion\FABRICA.md` (manda en el orden), `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (sin tareas para C). Reglas: `C:\Users\Gato\Documents\CLAUDE.md` (cambiaron la 7, la 14 y la 15: el tlacuache y la brasa no van en ninguna pieza).
 A Gato se le avisa solo: «ya puedes probar X» o «necesito que decidas Y». Sin subagentes, una prueba pesada a la vez y con turno, commits con `[skip ci]`.
 
 | Paso | Qué | Rama | Estado |

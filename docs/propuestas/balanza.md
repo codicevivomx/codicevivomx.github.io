@@ -18,7 +18,7 @@
 - **En la sorpresa.** El frasco ya tiene agua. Los dos números, el de antes y el de ahora, son iguales.
 
 ## Sellos
-- **Fuego.** Brasa con la pregunta, flama con las dos lecturas iguales.
+- **Curiosidad.** Todo empieza con la pregunta. La brasa no entra: es solo del panel de la página que explica la metodología (Gato, 24 dic, 12:40).
 - **El porqué.** Las dos frases del punto 6.
 - **Por dentro.** No: meter partículas aquí le quita claridad. Eso le toca a una pieza de estados de la materia.
 - **Tlacuache.** No entra.

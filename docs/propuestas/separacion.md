@@ -18,7 +18,7 @@
 - **En la sorpresa.** Desde dentro del papel: troncos blancos de fibra, dos granos de arena enormes atorados y, entre ellos, cientos de puntos que siguen de largo con el agua.
 
 ## Sellos
-- **Fuego.** La brasa nace con la pregunta y se vuelve flama cuando salen los cristales.
+- **Curiosidad.** Todo empieza con la pregunta. La brasa no entra: es solo del panel de la página que explica la metodología (Gato, 24 dic, 12:40).
 - **El porqué.** Las dos frases del punto 6, después de cruzar el papel.
 - **Por dentro.** Sí: es la sorpresa. Un letrero dice dónde empieza el modelo («las fibras y la arena van a escala; la sal se dibuja mucho más grande de lo que es»).
 - **Tlacuache.** No entra en la práctica.
