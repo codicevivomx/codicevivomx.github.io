@@ -4,7 +4,7 @@
  "agua_z": -1.3,
  "lago": {
   "ojo": [-1803.28, 975.03, 0.6], "mira": [0.87965, -0.47562, 0],
-  "ancho": {"alto_grados": 9.0, "horizonte": 0.42, "max_aspecto": 2.25}, "alto": {"ancho_grados": 14.0, "horizonte": 0.47, "corre": -0.045},
+  "ancho": {"alto_grados": 9.0, "horizonte": 0.42, "max_aspecto": 2.25}, "alto": {"ancho_grados": 10.4, "horizonte": 0.42, "corre": -0.125},
   "cerca": 2.5, "lejos": 90000, "exposicion": 0.50, "tono": [1, 1, 1], "brillo": 0.05, "polvo": 9, "rebotes": 0.32,
   "bruma": [0.00004, 360, 0.94], "ventana": [40, 70],
   "nubes": {"cubre": 0.50, "celda": 1.3, "semilla": 3.7, "capa": [1900, 2800], "claro": [0, 6, 0.25], "pasos": 260}, "humo": [57130, -40280, 2877, 2600],

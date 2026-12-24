@@ -9,7 +9,7 @@ def lee(n): return ((AGUA if n in ("agua.glsl", "olas.frag") else DIA / "sombras
 def dir_sol(az, alto): a, h = (95.6 - az) * G, alto * G; return np.array([math.cos(h) * math.cos(a), math.cos(h) * math.sin(a), math.sin(h)])
 def huella(*x): return hashlib.md5("|".join(str(q) for q in x).encode()).hexdigest()[:12]
 def u_(v): return v / np.linalg.norm(v)
-def octa(N): n = N / np.abs(N).sum(1, keepdims=True); o = n[:, :2].copy(); m = n[:, 2] < 0; o[m] = (1 - np.abs(n[m][:, 1::-1])) * np.where(n[m, :2] >= 0, 1, -1); return np.c_[o, np.zeros((len(o), 2))]
+def octa(N): n = N / np.maximum(np.abs(N).sum(1, keepdims=True), 1e-9); o = n[:, :2].copy(); m = n[:, 2] < 0; o[m] = (1 - np.abs(n[m][:, 1::-1])) * np.where(n[m, :2] >= 0, 1, -1); return np.c_[o, np.zeros((len(o), 2))]
 class Vista:
     def __init__(s, obra, esc, cambios=(), ancho=True):
         s.c = c = gl.create_standalone_context(require=330); s.j = json.loads((DIA / "escenas.json").read_text("utf8")); s.e = e = s.j[esc]; s.esc = esc; s.obra = obra
