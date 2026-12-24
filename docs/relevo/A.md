@@ -25,18 +25,23 @@
    y registro al día. De Maitl solo falta la etapa 6, la mesa común.
 9. **Correcciones de la interfaz** tras ver 124 pantallas: Ajustes tapaba el fiel en cel; el aviso se quedaba con el dedo (la pesa de
    100 g a 360 px); lo que vive en la hoja derecha ya no cuenta como estorbo al encuadrar (`kit/camara.js`).
+## EN PAUSA lo pesado (24 dic, 14:26, orden de Gato)
+La PC la usa alguien más y quedan 13 GB. **No arrancar Chrome, Blender ni pruebas pesadas hasta que Gato avise**; tampoco armar, lint ni tipos. No bajar el
+mínimo de 20 GB, no borrar archivos y no cerrar nada. La prueba que estaba en la fila se quitó. La PC se va a reiniciar: volver a formarse no es automático.
 ## Encargo vigente: la fábrica (24 dic, tarde)
 Manda `amoxtli-reunion/FABRICA.md`; el detalle, en `ENCARGO-TARDE.md` y `JUGABILIDAD.md`. GitHub solo como respaldo: `[skip ci]`.
-1. Freno del agua, hilo y aviso de contacto (Maitl 1.8.0): **hecho**, `ddf50200`.
-2. La mano se hace transparente sola (Maitl 1.9.0): **hecho**, `5c92ecb1`.
-3. Agua que dobla y volúmenes que se atraviesan (Tlahcuilo 1.3.0): **escrito, falta verlo en Chrome**. `kit/fondo.js`, `kit/agua.js`,
-   `kit/volumen.js`; ejemplos en `interactivos/tlahcuilo/ejemplos/`; prueba `probar-agua-volumen.mjs` (`--gpu` mide el tiempo).
-4. Mantener para soplar (Maitl 1.10.0): **escrito y probado en node, falta verlo en Chrome**. `kit/maitl-soplar.js`.
-5. Ayudar a quien se atore al conectar Maitl: abierto. E avisará cuando su `agua.js` tenga la altura de los ojos.
-**Visto en Chrome a las 13:28** (antes de `57440433`): hilo sin dedo en celular, piedra embarrada, flama pareja por dentro. Corregido; falta repetir.
-**Idea de C para `kit/volumen.js`** (`prototipos/C-flama`, `e46ea1d7`), si un equipo sin tarjeta de video va lento: la luz suave a la mitad de los puntos y encima
-lo nítido, mezclando solo vecinos a la misma distancia (a C le bajó de 71 a 27 ms); y quitar el desenfoque de los paneles. Sin hacer: primero medir el mío.
-**Siguiente:** mirar las capturas de 1 a 4, corregir, subir los armados, avisar a D que ya se puede unir, y el reporte a Gato.
+1. Freno del agua, hilo y contacto (Maitl 1.8.0; `tubo` en 1.10.1; dedo en SVG en 1.10.2): visto en Chrome a 360, 433 y PC (solo la página del hilo).
+   **Sin ver:** `aguas` en una pieza 3D, el control `cuelga` con `tubo`, y el hilo del ejemplo dibujado hasta arriba.
+2. Mano transparente (1.9.0): visto a 433 y PC. **Sin ver:** a 360 y dentro de una pieza.
+3. Agua y volúmenes (Tlahcuilo 1.3.0). **Sin ver, como están hoy** (`9c13312c`): las orillas de la piedra, el hilo frente a la superficie, la piedra gris y la flama
+   por fuera y por dentro (la versión que se vio a las 14:17 no compilaba; el arreglo no se ha abierto). El vapor sí se vio. **Ninguna pieza lo debe usar todavía.**
+4. Mantener para soplar (1.10.0): visto a 360, 433 y PC. **Sin ver:** el botón aparte (`boton`) y dentro de una pieza.
+5. Ayudar a quien se atore: abierto. D unió Maitl 1.10.2 en `integracion/ronda-4` (`22b02822`). E avisará cuando su `agua.js` esté lista.
+**Prueba que falta, con turno y cuando Gato avise:** `node plantilla/modelos/kit-instrumentos/fuentes/probar-agua-volumen.mjs --gpu` (tarda cerca de 1 min), con la marca
+`probar-agua-volumen`. Luego mirar cada captura de `AppData/Local/Temp/carril-A/agua-volumen/`. Después `probar-maitl-hilo-pagina` y, antes de cerrar, armar y las siete revisiones.
+**Después:** partes del viaje de B para el kit (`unidades/entrar-celula`, `db324bd4`): empezar por acercar parejo, el aviso «Desde aquí es un modelo» y compilar detrás
+de la portada. Va después de esta lista. Y la idea de C (`prototipos/C-flama`, `e46ea1d7`): la luz suave a la mitad de los puntos; primero medir sin tarjeta.
+**Copias temporales** (no borrar sin permiso de Gato): `wt-prueba`, `wt-nueva`, `wt-obj` y `wt-e3`, en `AppData/Local/Temp/claude/s/244424731381/scratchpad/`.
 ## Probado
 - Lógica de Maitl 1.7.0 en node: núcleo, huecos, agarres y encajes, bien.
 - Encajes con dedos en Chrome a 360, 390, 412, 1280 y 1920: 64 de 65; la que falló era la espera de la prueba (corregida, por repetir).
