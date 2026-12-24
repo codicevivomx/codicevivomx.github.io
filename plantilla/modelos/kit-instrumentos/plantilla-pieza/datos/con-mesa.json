@@ -1,0 +1,48 @@
+{
+  "molde": 1,
+  "id": "__ID__",
+  "nombre": "__NOMBRE__",
+  "tipo": "__TIPO__",
+  "impresion": "__IMPRESION__",
+  "ejemplo": ["variables", "cuerpo", "gestos", "mesa", "lecturas", "acciones", "sonidos", "guia", "tlamatini", "coleccion", "receta", "fuentes"],
+  "nota": "Datos de la pieza (docs/molde.md). Todo lo que nombra «ejemplo» es de muestra: al cambiar una parte por la tuya, quita su nombre de esa lista. Las condiciones se escriben contra el estado, nunca contra un toque.",
+  "variables": [{ "id": "perilla_N", "inicial": 0, "min": 0, "max": 4 }],
+  "cuerpo": {
+    "camara": { "desde": [0.26, 0.3, 0.42], "mira": [0, 0.02, 0], "angulo": 30 },
+    "mueve": [{ "nodo": "__ID___perilla", "con": "perilla_N", "gira": "y", "grados": -270 }]
+  },
+  "gestos": [{ "control": "perilla_N", "eje": "x" }],
+  "mesa": {
+    "cosas": [{ "id": "resorte", "tipo": "dinamometro", "con": {} }],
+    "mano": [{ "cosa": "resorte", "pon": { "jalon_N": "perilla_N" } }],
+    "lee": { "lectura_N": "resorte.lectura_N", "quieto": "resorte.quieto" }
+  },
+  "lecturas": [{ "id": "principal", "texto": "El resorte jala {lectura_N:2} N · todavía se mueve", "textos": [{ "si": "quieto", "texto": "El resorte jala {lectura_N:2} N" }] }],
+  "acciones": [
+    { "id": "menos", "cambia": "perilla_N", "suma": -0.5 },
+    { "id": "mas", "cambia": "perilla_N", "suma": 0.5 },
+    { "id": "anotar", "anota": { "titulo": "Lo que marca el resorte", "datos": [["Marca", "{lectura_N:2} N"]] } }
+  ],
+  "sonidos": { "mueve": { "perilla_N": "perilla.gira" }, "tope": { "perilla_N": "perilla.tope" } },
+  "guia": [
+    { "id": "tensar", "titulo": "Tensa", "texto": "Gira la perilla y espera a que el resorte se quede quieto.", "se_cumple": "lectura_N > 0 y quieto" },
+    { "id": "tope", "titulo": "Al tope", "texto": "Ahora llévala hasta el tope y espera otra vez.", "se_cumple": "perilla_N == 4 y quieto" }
+  ],
+  "guia_lista": "Resolviste el misterio: quieto, el resorte jala igual que tú.",
+  "tlamatini": {
+    "misterio": { "titulo": "¿Quién jala más: tú o el resorte?", "texto": "Giras la perilla y el resorte se estira. Cuando se queda quieto, ¿cuál de las dos fuerzas es mayor?" },
+    "predicciones": [
+      { "id": "fuerza", "antes_de": "tope", "pregunta": "Vas a llevar la perilla hasta el tope. Cuando el resorte se quede quieto, ¿cuánto jalará?",
+        "opciones": [
+          { "texto": "Lo mismo que tú", "si": "lectura_N == perilla_N (± 0.05 N)" },
+          { "texto": "Menos que tú", "si": "lectura_N < perilla_N" },
+          { "texto": "Más que tú", "si": "lectura_N > perilla_N" }
+        ],
+        "porque": "Quieto, el resorte jala igual que la perilla: las dos fuerzas se equilibran." }
+    ]
+  },
+  "coleccion": [{ "id": "equilibrio", "nombre": "Las fuerzas se emparejan", "pista": "Llega al tope y espera a que todo se quede quieto", "cuando": "perilla_N == 4 y quieto", "datos": [["Marcó", "{lectura_N:2} N"]] }],
+  "receta": { "gancho": "El resorte responde y oscila en cuanto se toca la perilla.", "sorpresa": "Quieto, nadie gana: las dos fuerzas son iguales.", "vida_real": "Una báscula de resorte marca cuando deja de moverse." },
+  "recorrido": [{ "toca": "mas" }, { "predice": "Lo mismo que tú" }, { "lleva": { "perilla_N": 4 } }],
+  "fuentes": [{ "dato": "En reposo, la fuerza del resorte iguala a la que lo jala (primera ley de Newton)", "fuente": "Se cumple por definición de equilibrio de fuerzas; no usa ningún número medido" }]
+}

@@ -1,0 +1,24 @@
+// Molde · Caquiztli: el sonido. La pieza dice qué suena con qué; el archivo, el volumen y si cabe los decide el motor.
+//   "sonidos": { "mueve": { "perilla_N": "perilla.gira" }, "tope": { "perilla_N": "perilla.tope" }, "muesca": {}, "accion": { "elegir": "tarjeta.elige" },
+//                "hechos": [{ "cuando": "quieto y lectura_N > 0", "suena": "resorte.para" }] }          los hechos suenan una vez, al empezar a cumplirse
+import { compilar } from "../condicion.js";
+import { crearSonido } from "../caquiztli.js";
+
+export const conCaquiztli = () => (/** @type {any} */ P) => {
+  const { mueve = {}, tope = {}, muesca = {}, accion = {}, hechos = [] } = P.datos.sonidos || {};
+  const S = crearSonido({ pieza: P.id, paso: () => P.motores.Tlamatini?.pasoActual() ?? null });
+  const HECHOS = hechos.map((/** @type {any} */ h) => { const f = compilar(h.cuando); if (!f) P.problemas.push(`sonidos: no se entiende «${h.cuando}»`); return { f, suena: h.suena, ya: true }; });      // «ya»: lo que se cumple al abrir no suena
+  const rangoDe = (/** @type {string} */ id) => { const v = (P.datos.variables || []).find((/** @type {any} */ x) => x.id === id); return P.motores.Maitl?.tacto.controles[id] ? P.motores.Maitl.rango(id) : (v?.max ?? 1) - (v?.min ?? 0) || 1; };
+  return {
+    nombre: "Caquiztli", S,
+    control(/** @type {any} */ c) { if (mueve[c.id] && typeof c.v === "number") S.mueve(mueve[c.id], c.v - c.antes, rangoDe(c.id)); },
+    tope(/** @type {string} */ id) { if (tope[id]) S.suena(tope[id]); },
+    muesca(/** @type {string} */ id) { if (muesca[id]) S.suena(muesca[id]); },
+    accion(/** @type {string} */ id) { if (accion[id]) S.suena(accion[id]); },
+    evaluar(/** @type {any} */ s) { for (const h of HECHOS) { const v = !!h.f?.(s); if (v && !h.ya) S.suena(h.suena); h.ya = v; } },
+    revisar() {
+      const hay = S.eventos(), pide = [mueve, tope, muesca, accion].flatMap((x) => Object.values(x)).concat(hechos.map((/** @type {any} */ h) => h.suena));
+      return pide.filter((e) => !hay.includes(e)).map((e) => `sonidos: «${e}» no está en kit/sonidos/eventos.js`);
+    },
+  };
+};

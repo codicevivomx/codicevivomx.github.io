@@ -1,0 +1,112 @@
+// Molde · lo que se puede saber de una pieza sin abrirla: llenar textos y revisar sus datos. Sin DOM ni three: lo usan la
+// página, «npm run revisar:piezas» y la prueba de cada pieza.
+import { compilar } from "../condicion.js";
+
+export const MOTORES = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Tlamatini", "Amatl"];
+export const IMPRESIONES = ["woow", "detalle", "impecable"];           // regla 13 de CLAUDE.md
+/** lo que lleva cada tipo; lo que no lleva se explica en motores.json */
+export const TIPOS = /** @type {Record<string, { motores: string[], razones: Record<string, string> }>} */ ({
+  instrumento: { motores: MOTORES, razones: {} },
+  simulador: { motores: MOTORES.filter((m) => m !== "Maitl"), razones: { Maitl: "Se observa y se cambia con botones y deslizadores: no hay un instrumento que tomar con la mano." } },
+  actividad: { motores: ["Caquiztli", "Tlamatini", "Amatl"], razones: {
+    Tlahcuilo: "Se decide con tarjetas y botones: no hay un modelo 3D con niveles de calidad.",
+    Maitl: "Se decide con tarjetas y botones: no hay un instrumento que tomar con la mano.",
+    Ollin: "Se compara y se decide: no hay un fenómeno físico que simular." } },
+});
+
+/** «Marca {lectura_N:2} N» + estado → «Marca 1.50 N». El número tras «:» son decimales. Lo que no existe sale como «—». */
+export const llenar = (/** @type {string} */ t, /** @type {Record<string, any>} */ s) => String(t).replace(/\{([^{}:]+)(?::(\d))?\}/g, (_, k, d) => {
+  const v = s[k]; if (v === undefined || v === null || (typeof v === "number" && !Number.isFinite(v))) return "—";
+  if (typeof v !== "number") return String(v);
+  const n = 10 ** Number(d || 0); return (Math.round(v * n) / n + 0).toFixed(Number(d || 0));      // «+ 0»: nunca «-0.00»
+});
+
+const PALABRA = /[A-Za-z_áéíóúñÁÉÍÓÚÑ][\wáéíóúñÁÉÍÓÚÑ]*/g, NO_SON = new Set("y o no entre durante s abs min max piso limitar verdadero falso true false null nulo respuesta".split(" "));
+const palabras = (/** @type {string} */ t) => (String(t).replace(/\d+(?:\.\d+)?\s*(?:°C|mL|mm|cm|mg|kg|g|L|N)?(?![\w])/g, " ").match(PALABRA) || []).filter((p) => !NO_SON.has(p));
+
+/**
+ * Todo lo que está mal o falta, en palabras. Vacío: la pieza se entiende.
+ * @param {{ id: string, datos: any, tacto?: any, niveles?: any, eventos: Record<string, string>, noAplica?: Record<string, string> }} o
+ */
+export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica = {} }) {
+  const r = /** @type {string[]} */ ([]), mal = (/** @type {string} */ t) => { r.push(t); };
+  const lista = (/** @type {any} */ x) => (Array.isArray(x) ? x : []), hayTexto = (/** @type {any} */ x) => typeof x === "string" && x.trim().length > 0;
+  const T = TIPOS[d.tipo]; if (!T) mal(`"tipo" debe ser ${Object.keys(TIPOS).join(", ")}`);
+  if (!IMPRESIONES.includes(d.impresion)) mal(`"impresion" debe ser ${IMPRESIONES.join(", ")} (regla 13)`);
+
+  // los motores: el que no está trae su razón, y el que está trae sus datos
+  const trae = /** @type {Record<string, boolean>} */ ({ Tlahcuilo: !!d.cuerpo && !!niveles, Maitl: !!tacto, Ollin: !!d.mesa, Caquiztli: !!d.sonidos, Tlamatini: !!d.tlamatini, Amatl: !!d.coleccion });
+  for (const m of MOTORES) {
+    const razon = String(noAplica[m] || "").trim();
+    if (!trae[m] && razon.length < 20) mal(`falta ${m}: conéctalo o escribe en motores.json por qué no aplica`);
+    if (trae[m] && razon) mal(`${m}: motores.json dice que no aplica, pero la pieza trae sus datos`);
+  }
+
+  // los nombres que existen: variables, derivadas, lo que se lee de Ollin y lo que agrega Maitl
+  const variables = lista(d.variables), controles = lista(tacto?.controles), nombres = new Set([...variables, ...lista(d.derivadas)].map((v) => v.id).concat(Object.keys(d.mesa?.lee || {})));
+  if (controles.length) { nombres.add("en_tope"); for (const c of controles) nombres.add(`${c.id}_tope`); }
+  const valores = new Set([...variables.map((v) => v.inicial), ...lista(d.acciones).flatMap((a) => Object.values(a.pone || {}))].filter((v) => typeof v === "string"));
+  const conoce = (/** @type {any} */ t, /** @type {string} */ donde) => {
+    if (!hayTexto(t) || !compilar(t)) { mal(`${donde}: no se entiende «${t}»`); return; }
+    for (const p of palabras(t)) if (!nombres.has(p) && !valores.has(p)) mal(`${donde}: «${p}» no existe (en «${t}»)`);
+  };
+  const texto = (/** @type {any} */ t, /** @type {string} */ donde) => {
+    if (!hayTexto(t)) { mal(`${donde}: falta el texto`); return; }
+    for (const m of String(t).matchAll(/\{([^{}:]+)(?::\d)?\}/g)) if (!nombres.has(m[1])) mal(`${donde}: «{${m[1]}}» no existe`);
+    if (/verificar/i.test(t)) mal(`${donde}: dice «verificar» y lo leería el alumno (regla 5)`);
+  };
+  for (const v of variables) if (!hayTexto(v.id) || v.inicial === undefined) mal(`variables: «${v.id}» necesita id e inicial`);
+  for (const c of controles) if (!variables.some((v) => v.id === c.id)) mal(`tacto.json: el control «${c.id}» no está en "variables"`);
+  for (const x of lista(d.derivadas)) conoce(x.formula, `derivada ${x.id}`);
+
+  // lo que se mueve, se lee y se toca
+  const nodos = new Set(lista(niveles?.esqueleto?.nodos).map((n) => n.n)), nodo = (/** @type {any} */ n, /** @type {string} */ donde) => { if (niveles?.esqueleto && !nodos.has(n)) mal(`${donde}: el modelo no tiene «${n}»`); };
+  for (const m of lista(d.cuerpo?.mueve)) { nodo(m.nodo, "cuerpo.mueve"); if (!nombres.has(m.con)) mal(`cuerpo.mueve: «${m.con}» no existe`); if (!m.gira === !m.va || !Number.isFinite(m.gira ? m.grados : m.metros)) mal(`cuerpo.mueve ${m.nodo}: usa «gira» con «grados» o «va» con «metros»`); }
+  for (const g of lista(d.gestos)) { if (g.nodo) nodo(g.nodo, "gestos"); if (!controles.some((c) => c.id === g.control)) mal(`gestos: «${g.control}» no está en tacto.json`); }
+  if (lista(d.gestos).length > 1 && lista(d.gestos).some((g) => !g.nodo)) mal("gestos: con dos o más, cada uno necesita su «nodo»");
+  const cosas = new Set(lista(d.mesa?.cosas).map((c) => c.id));
+  for (const m of lista(d.mesa?.mano)) { if (!cosas.has(m.cosa)) mal(`mesa.mano: no hay «${m.cosa}» en la mesa`); for (const [k, f] of Object.entries(m.pon || {})) if (typeof f !== "number") conoce(f, `mesa.mano ${m.cosa}.${k}`); }
+  for (const [k, x] of Object.entries(d.mesa?.lee || {})) if (!cosas.has(String(x).split(".")[0])) mal(`mesa.lee ${k}: no hay «${String(x).split(".")[0]}» en la mesa`);
+  for (const l of lista(d.lecturas)) { texto(l.texto, `lectura ${l.id}`); for (const x of lista(l.textos)) { conoce(x.si, `lectura ${l.id}`); texto(x.texto, `lectura ${l.id}`); } }
+  for (const a of lista(d.acciones)) {
+    if (a.suma !== undefined && !variables.some((v) => v.id === a.cambia)) mal(`acción ${a.id}: «${a.cambia}» no está en "variables"`);
+    for (const k of Object.keys(a.pone || {})) if (!variables.some((v) => v.id === k)) mal(`acción ${a.id}: «${k}» no está en "variables"`);
+    if (a.dice) texto(a.dice, `acción ${a.id}`);
+    for (const [, v] of lista(a.anota?.datos)) texto(v, `acción ${a.id}`);
+    if (a.suma === undefined && !a.pone && !a.anota && !a.dice) mal(`acción ${a.id}: no hace nada`);
+  }
+  const mueveAlgo = lista(d.gestos).length + lista(d.acciones).filter((a) => a.suma || a.pone).length;
+  if (!mueveAlgo) mal("no hay nada que mover: el alumno solo leería (regla 1)");
+
+  // el sonido
+  const s = d.sonidos || {}, pide = [s.mueve, s.tope, s.muesca, s.accion].flatMap((x) => Object.values(x || {})).concat(lista(s.hechos).map((h) => h.suena));
+  for (const e of new Set(pide)) if (!eventos[`${id}/${e}`]) mal(`sonidos: «${id}/${e}» no está en kit/sonidos/eventos.js`);
+  if (d.sonidos && !pide.length) mal("sonidos: no suena nada");
+  for (const h of lista(s.hechos)) conoce(h.cuando, "sonidos.hechos");
+
+  // la receta: pregunta, predicción, qué se hace, por qué, vida real y cuaderno
+  if (trae.Tlamatini) {
+    const m = d.tlamatini.misterio, pasos = lista(d.guia), pr = lista(d.tlamatini.predicciones);
+    if (!m) mal("tlamatini: falta el misterio"); else { texto(m.titulo, "misterio"); texto(m.texto, "misterio"); }
+    if (!pasos.length) mal("guia: faltan los pasos");
+    for (const g of pasos) { texto(g.texto, `paso ${g.id}`); conoce(g.se_cumple, `paso ${g.id}`); }
+    if (!pr.length) mal("tlamatini: falta al menos una predicción");
+    for (const p of pr) {
+      texto(p.pregunta, `predicción ${p.id}`); if (!hayTexto(p.porque)) mal(`predicción ${p.id}: falta el porqué (regla 14)`); else texto(p.porque, `predicción ${p.id}`);
+      if (p.antes_de && !pasos.some((g) => g.id === p.antes_de)) mal(`predicción ${p.id}: no hay paso «${p.antes_de}»`);
+      for (const o of lista(p.opciones)) { texto(o.texto, `predicción ${p.id}`); conoce(o.si, `predicción ${p.id}`); }
+    }
+  }
+  if (trae.Amatl && !lista(d.coleccion).length) mal("coleccion: falta al menos un descubrimiento");
+  for (const h of lista(d.coleccion)) { conoce(h.cuando, `descubrimiento ${h.id}`); texto(h.nombre, `descubrimiento ${h.id}`); texto(h.pista, `descubrimiento ${h.id}`); for (const [, v] of lista(h.datos)) texto(v, `descubrimiento ${h.id}`); }
+  for (const k of ["gancho", "sorpresa", "vida_real"]) if (!hayTexto(d.receta?.[k])) mal(`receta: falta «${k}»`);
+  if (!lista(d.recorrido).length) mal("recorrido: la prueba no sabe cómo se hace la práctica");
+  else { const n = d.recorrido.filter((/** @type {any} */ x) => x.toca || x.lleva).length; if (n > 6) mal(`recorrido: pide ${n} acciones con las manos; el tope es 6`); }
+
+  // de dónde salen los datos (regla 5)
+  if (!lista(d.fuentes).length) mal("fuentes: di de dónde sale lo que se afirma");
+  for (const f of lista(d.fuentes)) if (!hayTexto(f.dato) || !hayTexto(f.fuente) || /^verificar/i.test(f.fuente || "")) mal(`fuentes: «${f.dato}» no tiene fuente`);
+  return r;
+}
+/** lo que sigue siendo del ejemplo con el que nació la pieza; mientras haya algo, no se publica */
+export const deEjemplo = (/** @type {any} */ d) => (Array.isArray(d.ejemplo) ? d.ejemplo : []);

@@ -14,6 +14,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { delMolde } from "./revisar-piezas.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const M = (m, f) => `plantilla/modelos/${m}/fuentes/${f}`, K = (f) => M("kit-instrumentos", f);
@@ -62,6 +63,10 @@ const FUERA = [
   { suite: "plantilla/pagina/pruebas/probar-ritmo.mjs", node: true, cuando: /^plantilla\/pagina\// },
   { suite: "plantilla/interfaz/pruebas/probar-interfaz.mjs", nombre: "f-interfaz", cuando: /^plantilla\/interfaz\// },
   { suite: "plantilla/interfaz/pruebas/probar-contraste.mjs", node: true, cuando: /^plantilla\/interfaz\// },
+  // las piezas hechas con el molde (docs/molde.md): cada una trae su prueba y aquí entra sola
+  ...delMolde(join(RAIZ, "plantilla", "interactivos")).map((id) => ({ suite: K(`probar-${id}.mjs`), nombre: `pieza-${id}`, cuando: new RegExp(`^plantilla/interactivos/(${id}/|kit/pieza[./])`) })),
+  { suite: K("probar-pieza-nueva.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|revisar-piezas|probar-pieza-nueva)\.mjs$)|interactivos\/kit\/pieza[./])/ },
+  { suite: K("probar-molde.mjs"), nombre: "molde", cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|probar-molde)\.mjs$)|interactivos\/kit\/pieza[./])/ },
 ].filter((x) => existsSync(join(RAIZ, x.suite)));
 // 22 dic 2026 (carril D): suites que pasan de 30 min se corren en tandas, cada una con su Chrome nuevo (env TANDA=1..n)
 const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2, [SUITES["microscopio-demo"]]: 4, ...Object.fromEntries(FUERA.filter((x) => x.anchos).map((x) => [x.suite, ANCHOS.length])) };          // la del microscopio ya traía sus 4 tandas (16 dic)

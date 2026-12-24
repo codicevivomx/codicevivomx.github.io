@@ -1,22 +1,26 @@
-// pieza-nueva.mjs — «npm run pieza:nueva -- <id>»: escribe una PIEZA MÍNIMA que ya abre conectada a los seis motores del kit
-// (Tlahcuilo, Maitl, Ollin, Caquiztli, Tlamatini y Amatl), con interfaz por variables, tres niveles de dibujo, Guíame de
-// dos pasos, cuaderno y su prueba. Sigue docs/receta-conectar-pieza.md; la plantilla está en ../plantilla-pieza/.
+// pieza-nueva.mjs — «npm run pieza:nueva -- <id>»: el molde (docs/molde.md). Escribe una pieza que ya abre, hecha de DATOS: el código
+// vive en kit/pieza.js y en un conector por motor, así que un arreglo llega a todas. La plantilla está en ../plantilla-pieza/.
 //
-//   npm run pieza:nueva -- <id> [--nombre "Nombre visible"] [--raiz <carpeta interactivos>] [--pruebas <carpeta>]
+//   npm run pieza:nueva -- <id> [--nombre "Nombre visible"] [--tipo instrumento|simulador|actividad] [--impresion woow|detalle|impecable]
+//                               [--sin motor:"por qué no aplica"]… [--raiz <carpeta interactivos>] [--pruebas <carpeta>]
 //
-//   <id>       minúsculas, números y guiones (p. ej. «plano-inclinado»). Se niega si no es válido o si la carpeta ya existe.
-//   --raiz     dónde va la pieza (por omisión plantilla/interactivos/). Con otra raíz se edita el kit/sonidos/eventos.js de
-//              ESA raíz: así se prueba en una carpeta temporal sin tocar el repo (la raíz debe traer su copia del kit).
-//   --pruebas  dónde va probar-<id>.mjs (por omisión esta carpeta; con --raiz, «pruebas» junto a la raíz).
+//   <id>         minúsculas, números y guiones (p. ej. «plano-inclinado»). Se niega si no es válido o si la carpeta ya existe.
+//   --tipo       qué motores lleva (por omisión, instrumento: los seis). simulador: sin Maitl. actividad: Tlamatini, Caquiztli y Amatl.
+//   --impresion  el nivel de la regla 13 (por omisión, impecable).
+//   --sin        quita un motor. La razón es obligatoria y queda en motores.json. Se puede repetir.
+//   --raiz       dónde va la pieza (por omisión plantilla/interactivos/). Con otra raíz se edita el kit/sonidos/eventos.js de
+//                ESA raíz: así se prueba en una carpeta temporal sin tocar el repo (la raíz debe traer su copia del kit).
+//   --pruebas    dónde va probar-<id>.mjs (por omisión esta carpeta; con --raiz, «pruebas» junto a la raíz).
 //
-// Qué escribe en <raiz>/<id>/: index.html, <id>.css, <id>.js, <id>.json (guía, misterio, predicción y colección), tacto.json,
-// niveles.json (con el esqueleto sacado del .glb por revisar-manifiesto.mjs) y tres .glb de ejemplo (ligera, alta, deluxe:
-// una base y una perilla de 8, 24 y 48 lados), hechos aquí mismo, sin Blender. Además agrega los eventos de sonido de la
-// pieza a kit/sonidos/eventos.js: es lo ÚNICO que toca del kit.
+// Qué escribe en <raiz>/<id>/: index.html y <id>.css (provisionales), <id>.js (solo qué motores lleva), <id>.json (los datos),
+// motores.json, tacto.json si lleva Maitl, y si lleva Tlahcuilo niveles.json y tres .glb de ejemplo hechos aquí mismo, sin Blender.
+// Además agrega los eventos de sonido de la pieza a kit/sonidos/eventos.js: es lo ÚNICO que toca del kit. En el repo, también arma.
 // Antes de escribir revisa todo; si algo falla a medias, borra lo que alcanzó a escribir.
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { IMPRESIONES, MOTORES, TIPOS } from "../../../interactivos/kit/pieza/datos.js";
 import { revisar } from "./revisar-manifiesto.mjs";
 
 const FUENTES = dirname(fileURLToPath(import.meta.url));
@@ -78,7 +82,7 @@ export function hacerGlb(id, lados) {
     return { attributes: { POSITION: n, NORMAL: n + 1 }, indices: n + 2, material: mat, mode: 4 };
   };
   const json = {
-    asset: { version: "2.0", generator: "Códice Vivo · pieza-nueva.mjs" }, scene: 0, scenes: [{ nodes: [0] }],
+    asset: { version: "2.0", generator: "Amoxtli · pieza-nueva.mjs" }, scene: 0, scenes: [{ nodes: [0] }],
     nodes: [{ name: id, children: [1, 2] }, { name: `${id}_base`, mesh: 0 }, { name: `${id}_perilla`, mesh: 1, translation: [0, ALTO_BASE, 0] }],
     // ni la escena ni las mallas llevan nombre: GLTFLoader no repite nombres y le pondría «_1» al nodo del esqueleto
     meshes: [
@@ -101,15 +105,54 @@ export function hacerGlb(id, lados) {
 const posix = (r) => r.replace(/\\/g, "/");
 const nombreDe = (id) => { const t = id.replace(/-/g, " "); return t[0].toUpperCase() + t.slice(1); };
 
+/** los motores que lleva y la razón de cada uno que no; se niega si se quita uno sin decir por qué */
+export function elegirMotores(tipo, sin = {}) {
+  const T = TIPOS[tipo]; if (!T) throw new Error(`el tipo «${tipo}» no existe: ${Object.keys(TIPOS).join(", ")}`);
+  const razones = { ...T.razones };
+  for (const [k, r] of Object.entries(sin)) {
+    const m = MOTORES.find((x) => x.toLowerCase() === k.toLowerCase()); if (!m) throw new Error(`«${k}» no es un motor: ${MOTORES.join(", ")}`);
+    if (String(r || "").trim().length < 20) throw new Error(`para quitar ${m} di por qué no aplica (20 letras o más): --sin ${m.toLowerCase()}:"…"`);
+    razones[m] = String(r).trim();
+  }
+  const lleva = MOTORES.filter((m) => !razones[m]);
+  if (lleva.includes("Maitl") && !lleva.includes("Tlahcuilo")) throw new Error("Maitl necesita a Tlahcuilo: la mano toma algo dibujado. Quita los dos o deja los dos");
+  return { lleva, razones };
+}
+/** el .js de la pieza: solo nombra sus motores y sus datos */
+function entrada(id, lleva) {
+  const ARG = { Tlahcuilo: "niveles", Maitl: "tacto", Ollin: "{ modulos: [mecanica], calibracion }" }, json = (n, f) => `import ${n} from "${f}" with { type: "json" };`;
+  return [`// ${id} · hecha con el molde (docs/molde.md): esta pieza son datos (${id}.json); el código vive en kit/pieza.js. Si algo no cabe en datos,`,
+    "// va en propio.js, un conector más: export default (P) => ({ nombre: \"propio\", … }), y se agrega al final de «motores».",
+    `import { crearPieza } from "../kit/pieza.js";`, ...lleva.map((m) => `import { con${m} } from "../kit/pieza/${m.toLowerCase()}.js";`),
+    ...(lleva.includes("Ollin") ? [`import { mecanica } from "../kit/ollin/mecanica.js";`, json("calibracion", "../kit/ollin/datos/calibracion-mecanica.json")] : []),
+    json("datos", `./${id}.json`), ...(lleva.includes("Tlahcuilo") ? [json("niveles", "./niveles.json")] : []), ...(lleva.includes("Maitl") ? [json("tacto", "./tacto.json")] : []),
+    "", `crearPieza({ id: "${id}", datos, motores: [${lleva.map((m) => `con${m}(${ARG[m] || ""})`).join(", ")}] });`, ""].join("\n");
+}
+const DUENO = { Tlahcuilo: ["cuerpo"], Maitl: ["gestos"], Caquiztli: ["sonidos"], Tlamatini: ["guia", "guia_lista", "tlamatini"], Amatl: ["coleccion"] };      // qué claves de los datos son de cada motor
+function datosDe(texto, lleva) {
+  const d = JSON.parse(texto);
+  for (const [m, claves] of Object.entries(DUENO)) if (!lleva.includes(m)) for (const k of claves) delete d[k];
+  if (!lleva.includes("Amatl")) d.acciones = d.acciones.filter((a) => !a.anota);
+  if (!lleva.includes("Maitl") && d.sonidos) { d.sonidos.tope = {}; if (!lleva.includes("Amatl")) d.sonidos.accion = {}; }
+  if (!lleva.includes("Tlamatini")) d.recorrido = d.recorrido.filter((x) => !x.predice);
+  if (d.sonidos?.accion && !lleva.includes("Amatl")) delete d.sonidos.accion.anotar;
+  d.ejemplo = d.ejemplo.filter((k) => k in d);
+  return JSON.stringify(d, null, 2) + "\n";
+}
+/** los trozos de la página que son de un motor: <!--si:Motor--> … <!--fin:Motor--> y <!--no:Motor--> … <!--fin:Motor--> */
+const recortar = (html, lleva) => html.replace(/<!--(si|no):(\w+)-->\n([^]*?)<!--fin:\2-->\n/g, (_, q, m, x) => (lleva.includes(m) === (q === "si") ? x : ""));
+
 /**
  * Escribe la pieza. Lanza un Error (sin haber escrito nada) si el id no sirve, si algo ya existe o si la raíz no trae el kit.
- * @param {{ id: string, nombre?: string, raiz?: string, pruebas?: string }} o
- * @returns {{ dir: string, prueba: string, eventos: string, archivos: string[] }}
+ * @param {{ id: string, nombre?: string, tipo?: string, impresion?: string, sin?: Record<string, string>, raiz?: string, pruebas?: string }} o
+ * @returns {{ dir: string, prueba: string, eventos: string, archivos: string[], lleva: string[] }}
  */
-export function generar({ id, nombre, raiz, pruebas }) {
+export function generar({ id, nombre, tipo = "instrumento", impresion = "impecable", sin = {}, raiz, pruebas }) {
   if (typeof id !== "string" || !ID.test(id) || id.length > 40 || id === "kit") throw new Error(`el id «${id}» no sirve: minúsculas, números y guiones, empezando con letra (p. ej. «plano-inclinado»)`);
   nombre = (nombre ?? nombreDe(id)).trim();
   if (!nombre || /[<>&"\\\n]/.test(nombre) || nombre.length > 60) throw new Error(`el nombre «${nombre}» no sirve: hasta 60 letras, sin < > & " ni \\`);
+  if (!IMPRESIONES.includes(impresion)) throw new Error(`la impresión «${impresion}» no existe: ${IMPRESIONES.join(", ")}`);
+  const { lleva, razones } = elegirMotores(tipo, sin);
   const propia = !raiz;
   raiz = resolve(raiz || INTER);
   pruebas = resolve(pruebas || (propia ? FUENTES : join(raiz, "..", "pruebas")));
@@ -121,43 +164,55 @@ export function generar({ id, nombre, raiz, pruebas }) {
   if (!/export const EVENTOS\s*=\s*\{/.test(ev) || fin < 0) throw new Error(`${eventos} no tiene la forma esperada (export const EVENTOS = { … };)`);
   if (ev.includes(`"${id}/`)) throw new Error(`${eventos} ya trae eventos de «${id}»`);
 
-  const poner = (t) => t.split("__ID__").join(id).split("__NOMBRE__").join(nombre);
+  const control = lleva.includes("Ollin") ? { CONTROL: "perilla_N", MIN: "0", MAX: "4" } : { CONTROL: "lado", MIN: "1", MAX: "4" };
+  const marcas = { ID: id, NOMBRE: nombre, TIPO: tipo, IMPRESION: impresion, ...control };
+  const poner = (t) => Object.entries(marcas).reduce((s, [k, v]) => s.split(`__${k}__`).join(v), t);
   const plantilla = (n) => poner(readFileSync(join(PLANTILLA, n), "utf8"));
   const archivos = [];
   const escribir = (ruta, datos) => { mkdirSync(dirname(ruta), { recursive: true }); writeFileSync(ruta, datos); archivos.push(ruta); };
   try {
-    for (const [de, a] of [["index.html", "index.html"], ["pieza.css", `${id}.css`], ["pieza.js", `${id}.js`], ["pieza.json", `${id}.json`], ["tacto.json", "tacto.json"], ["niveles.json", "niveles.json"]]) escribir(join(dir, a), plantilla(de));
-    for (const [nivel, lados] of Object.entries(LADOS)) escribir(join(dir, `${id}-${nivel}.glb`), hacerGlb(id, lados));
-    // el esqueleto sale del .glb, como en cualquier pieza (y de paso se revisa que los tres niveles lo compartan)
-    const r = revisar(dir, { escribir: true, registro: () => {} });
-    if (r.mal.length) throw new Error("el modelo de ejemplo no pasa revisar-manifiesto: " + r.mal.join("; "));
-    const relProbador = pruebas === FUENTES ? "./probador.mjs" : pathToFileURL(join(FUENTES, "probador.mjs")).href;
-    escribir(prueba, plantilla("probar-pieza.mjs").split("__PROBADOR__").join(relProbador).split("__INTER__").join(posix(relative(pruebas, raiz))));
+    escribir(join(dir, "index.html"), recortar(plantilla("index.html"), lleva));
+    escribir(join(dir, `${id}.css`), plantilla("pieza.css"));
+    escribir(join(dir, `${id}.js`), entrada(id, lleva));
+    escribir(join(dir, `${id}.json`), datosDe(plantilla(lleva.includes("Ollin") ? "datos/con-mesa.json" : "datos/sin-mesa.json"), lleva));
+    escribir(join(dir, "motores.json"), JSON.stringify({ no_aplica: razones }, null, 2) + "\n");
+    if (lleva.includes("Maitl")) escribir(join(dir, "tacto.json"), plantilla("tacto.json"));
+    if (lleva.includes("Tlahcuilo")) {
+      escribir(join(dir, "niveles.json"), plantilla("niveles.json"));
+      for (const [nivel, lados] of Object.entries(LADOS)) escribir(join(dir, `${id}-${nivel}.glb`), hacerGlb(id, lados));
+      const r = revisar(dir, { escribir: true, registro: () => {} });            // el esqueleto sale del .glb, y se revisa que los tres niveles lo compartan
+      if (r.mal.length) throw new Error("el modelo de ejemplo no pasa revisar-manifiesto: " + r.mal.join("; "));
+    }
+    const molde = pruebas === FUENTES ? "./molde-pruebas.mjs" : pathToFileURL(join(FUENTES, "molde-pruebas.mjs")).href;
+    escribir(prueba, plantilla("probar-pieza.mjs").split("__MOLDE__").join(molde).split("__INTER__").join(posix(relative(pruebas, raiz))));
     // lo único que se toca del kit: los eventos de sonido de la pieza, al final de la lista y con el mismo fin de renglón
     const nl = ev.includes("\r\n") ? "\r\n" : "\n";
-    writeFileSync(eventos, ev.slice(0, fin) + `  // ${id} (pieza nueva: «npm run pieza:nueva»)${nl}` + Object.entries(EVENTOS).map(([k, v]) => `  "${id}/${k}": "${v}",${nl}`).join("") + ev.slice(fin));
+    if (lleva.includes("Caquiztli")) writeFileSync(eventos, ev.slice(0, fin) + `  // ${id} (pieza nueva: «npm run pieza:nueva»)${nl}` + Object.entries(EVENTOS).map(([k, v]) => `  "${id}/${k}": "${v}",${nl}`).join("") + ev.slice(fin));
   } catch (err) {
     rmSync(dir, { recursive: true, force: true }); rmSync(prueba, { force: true });      // nada a medias (eventos.js es lo último que se escribe)
     throw err;
   }
-  return { dir, prueba, eventos, archivos };
+  return { dir, prueba, eventos, archivos, lleva };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2), op = {};
-  for (const k of ["nombre", "raiz", "pruebas"]) { const i = args.indexOf("--" + k); if (i >= 0) { op[k] = args[i + 1]; args.splice(i, 2); } }
-  if (args.length !== 1 || args[0].startsWith("--")) { console.error('uso: npm run pieza:nueva -- <id> [--nombre "Nombre visible"] [--raiz <carpeta interactivos>] [--pruebas <carpeta>]'); process.exit(2); }
+  const args = process.argv.slice(2), op = /** @type {any} */ ({ sin: {} });
+  for (let i; (i = args.indexOf("--sin")) >= 0;) { const x = String(args[i + 1] || ""), k = x.indexOf(":"); op.sin[k < 0 ? x : x.slice(0, k)] = k < 0 ? "" : x.slice(k + 1); args.splice(i, 2); }
+  for (const k of ["nombre", "tipo", "impresion", "raiz", "pruebas"]) { const i = args.indexOf("--" + k); if (i >= 0) { op[k] = args[i + 1]; args.splice(i, 2); } }
+  if (args.length !== 1 || args[0].startsWith("--")) { console.error('uso: npm run pieza:nueva -- <id> [--nombre "Nombre visible"] [--tipo instrumento|simulador|actividad] [--impresion woow|detalle|impecable] [--sin motor:"razón"] [--raiz <carpeta>] [--pruebas <carpeta>]'); process.exit(2); }
   try {
     const r = generar({ id: args[0], ...op }), id = args[0], rel = (f) => posix(relative(process.cwd(), f)) || ".";
-    console.log(`Pieza «${id}» creada en ${rel(r.dir)} (${r.archivos.length} archivos) y sus eventos de sonido en ${rel(r.eventos)}.\n\nPasos siguientes:
-  1. Ábrela: sirve la carpeta plantilla/ y entra a interactivos/${id}/ (carga su código fuente directo, sin armado).
-  2. npm run armar: eventos.js es del kit, así que las piezas ya armadas que traen sonido quedaron viejas (armar:revisar falla).
-  3. Corre su prueba con el semáforo (abre Chrome), desde plantilla/modelos/kit-instrumentos/fuentes:
+    console.log(`Pieza «${id}» creada en ${rel(r.dir)} (${r.archivos.length} archivos). Motores: ${r.lleva.join(", ")}.`);
+    if (!op.raiz) { console.log("Armando…"); const a = spawnSync(process.execPath, [join(FUENTES, "armar.mjs")], { encoding: "utf8" }); if (a.status) console.error(a.stderr || "npm run armar falló: córrelo a mano"); }
+    console.log(`
+Pasos siguientes:
+  1. Ábrela: sirve la carpeta plantilla/ y entra a interactivos/${id}/.
+  2. Cambia el ejemplo por tu pieza en ${id}.json. Al cambiar una parte, quita su nombre de la lista «ejemplo».
+     Al cambiar un .glb: node plantilla/modelos/kit-instrumentos/fuentes/revisar-manifiesto.mjs --escribir ${id}
+  3. npm run revisar:piezas dice qué falta, sin abrir Chrome. Mientras quede ejemplo, falla.
+  4. npm run armar, y su prueba con el semáforo (abre Chrome), desde plantilla/modelos/kit-instrumentos/fuentes:
        CARRIL=<tu carril> node turno.mjs "probar-${id}" "node ${posix(relative(FUENTES, r.prueba))}"
-     y revisa: npm run revisar:manifiesto · npm run revisar:sonido · npm run revisar:motores · npm run revisar:duenos
-  4. Cambia el ejemplo por tu pieza: la pregunta, la mesa de Ollin, los controles de tacto.json y los modelos reales
-     (al cambiar un .glb: node plantilla/modelos/kit-instrumentos/fuentes/revisar-manifiesto.mjs --escribir ${id}).
-  5. Agrégala a docs/medidas-pendientes.md (página, nivel, qué medir y tope) y a «Estado» de docs/metodo-piezas.md.
-  6. Antes de publicarla: portada con imagen de Blender y «Empezar» (el 3D solo al tocar) y el bloque de armado (npm run armar).`);
+     GitHub la corre sola: no hay que anotarla.
+  5. Agrégala a docs/medidas-pendientes.md y a «Estado» de docs/metodo-piezas.md.`);
   } catch (err) { console.error("pieza:nueva: " + (err instanceof Error ? err.message : err)); process.exit(1); }
 }

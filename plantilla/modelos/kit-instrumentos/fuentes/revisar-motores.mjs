@@ -33,7 +33,7 @@ function leerPagina(dir) {
     codigo += "\n" + s;
     for (const m of s.matchAll(/import\s+(?:([^"']*?)\s+from\s+)?["'](\.[^"']+)["']/g)) {
       const dest = resolve(desde, m[2]);
-      if (dest.startsWith(KIT)) kit.push({ archivo: relative(KIT, dest).replace(/\\/g, "/"), nombres: m[1] || "" });
+      if (dest.startsWith(KIT)) { const archivo = relative(KIT, dest).replace(/\\/g, "/"); kit.push({ archivo, nombres: m[1] || "" }); if (/^pieza\/|^pieza\.js$/.test(archivo)) cola.push(dest); }      // el molde: sus conectores se siguen por dentro
       else if (/\.js$/.test(dest)) cola.push(dest);
     }
   };
@@ -47,7 +47,7 @@ function leerPagina(dir) {
 }
 function motoresDe(dir, pieza) {          // dir: la carpeta de la página; pieza: donde vive motores.json
   const P = leerPagina(dir), usaKit = (re, nombre) => P.kit.some((k) => re.test(k.archivo) && (!nombre || nombre.test(k.nombres)));
-  const sonido = P.codigo.match(/crearSonido\(\{\s*pieza:\s*"([^"]+)"/)?.[1];
+  const sonido = P.codigo.match(/crearSonido\(\{\s*pieza:\s*"([^"]+)"/)?.[1] ?? P.codigo.match(/crearPieza\(\{\s*id:\s*"([^"]+)"/)?.[1];
   const r = {
     Maitl: [usaKit(/^maitl(-controles)?\.js$/, /crearControles|crearMano/), existsSync(join(dir, "tacto.json"))],
     Ollin: [usaKit(/^ollin\//), /crearMundo\(/.test(P.codigo)],
