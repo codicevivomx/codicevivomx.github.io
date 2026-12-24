@@ -8,14 +8,14 @@ import { uSolVista } from "../kit/npr.js";
 registrarMano("personaje", MANO_PERSONAJE);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), OJO = 0.7, SOL = V(-0.55, 0.9, 0.75).normalize(), CM = 1 / (Math.PI * 1.29 * 1.29), TAMANO = 0.62;
 
-export async function crearMisManos({ renderer, cargador, quieto = false }) {
+export async function crearMisManos({ renderer, cargador, calidad, quieto = false }) {
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(20, 1, 0.05, 3); let P = null, manos = [], persona = undefined, listas = null, t = 0, desde = 0, estilo = "suave", E = null;
   escena.add(new THREE.HemisphereLight(0xffffff, 0x35507a, 2.2)); const sol = new THREE.DirectionalLight(0xffffff, 2.4); sol.position.copy(SOL); escena.add(sol);
   /** persona: uno de los cuatro, o null para las manos de siempre */
   function viste(id) {
     if (persona !== undefined && !persona === !id) { persona = id; for (const m of manos) m.YO?.persona(id); return listas; }
     for (const m of manos) m.M.raiz.removeFromParent(); persona = id;
-    manos = ["der", "izq"].map((lado) => { const YO = id ? crearPersonaje({ renderer, persona: id, prenda: "bata", estilo }) : null, M = crearManos({ escena, renderer, cargador, lado, particulas: 0, escala: TAMANO, ...(YO ? { modelo: "personaje", vestir: YO.vestir } : {}) }); M.hayQueVer(loQueSeVe, camara); return { M, YO, s: lado === "der" ? 1 : -1, p: V(0, -0.3, 0), v: V(), postura: "", q: new THREE.Quaternion() }; });
+    manos = ["der", "izq"].map((lado) => { const YO = id ? crearPersonaje({ renderer, persona: id, prenda: "bata", estilo }) : null, M = crearManos({ escena, renderer, cargador, lado, particulas: 0, escala: TAMANO, ...(YO ? { modelo: "personaje", calidad, vestir: YO.vestir } : {}) }); M.hayQueVer(loQueSeVe, camara); return { M, YO, s: lado === "der" ? 1 : -1, p: V(0, -0.3, 0), v: V(), postura: "", q: new THREE.Quaternion() }; });
     return listas = Promise.all(manos.map((m) => m.M.cargar()));
   }
   const postura = (m, n) => { if (m.postura === n) return; m.postura = n; m.M.pose(m.YO ? n : { hilo: "pellizcar", base: "recorrer" }[n] || n); };

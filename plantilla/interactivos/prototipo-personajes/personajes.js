@@ -18,7 +18,7 @@ const proto = crearProbeta({ alCuadro: (p) => { manos?.pon(p); }, alFinal: () =>
 const renderer = new THREE.WebGLRenderer({ canvas: $("tres"), antialias: Q.p.antialias, alpha: true, powerPreference: "high-performance" }); renderer.setClearColor(0, 0); renderer.autoClear = true;
 const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), C = new THREE.PerspectiveCamera(26, 1, 0.05, 12);
 let manos = null, etapa = "carga", quien = null, turno = 0;
-const vest = await crearVestidor({ renderer, cargador, quieto }); manos = await crearMisManos({ renderer, cargador, quieto });
+const vest = await crearVestidor({ renderer, cargador, quieto }); manos = await crearMisManos({ renderer, cargador, calidad: Q.nivel, quieto });
 
 // ---------------------------------------------------------------- la cámara de afuera: a dónde mira, qué tan lejos y qué hueco de la pantalla usa
 const cam = { mira: V(0, 1, 0), dist: 6, el: 0.06, ox: 0, oy: 0 }; let vuelo = null;
