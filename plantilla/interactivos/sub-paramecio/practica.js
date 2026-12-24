@@ -413,7 +413,7 @@ export async function iniciar(piel) {
     "carro-izq": () => moverCarro(-15, 0), "carro-der": () => moverCarro(15, 0), "carro-lejos": () => moverCarro(0, -15), "carro-cerca": () => moverCarro(0, 15),
     ...Object.fromEntries(TIPOS.map((k) => ["cargar-" + k, () => { elegir(k); decir(`Tomaste ${NOMBRE[k]}. Echa gotas.`); }])),
     "gota": gotaConBoton,
-    "papel": () => { if (MANO.enMano) cola.push(papelConBoton); else papelConBoton(); },
+    "papel": () => { if (!MANO.enMano) papelConBoton(); else if (!cola.includes(papelConBoton)) cola.push(papelConBoton); },   // dos toques seguidos mientras espera no lo ponen y lo quitan
     "foco-arriba": () => ponerFoco(foco - 0.1), "foco-abajo": () => ponerFoco(foco + 0.1),
   };
   for (const b of document.querySelectorAll("[data-hacer]")) b.addEventListener("click", proteger(() => ALT[/** @type {HTMLElement} */ (b).dataset.hacer]?.(), "control alternativo"));

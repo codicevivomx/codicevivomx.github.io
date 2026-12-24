@@ -111,7 +111,8 @@ for (const [ancho, alto] of ANCHOS) {
   // cada frasco tiene su gotero: se toma el del frasco que toca (sin «tipo», el que ya se traía)
   const gotas = (ms, antes, tipo) => llevar({ de: tipo ? "frasco_" + tipo : "bulbo", medio: "platina", destino: "orilla", quieto: ms, antes });
   const ponerPapel = (antes) => llevar({ de: "papel", medio: "papelPlatina", destino: "papelOrilla", antes });
-  const quitarPapel = () => llevar({ de: "papel", destino: "papelFuera" });
+  // la tira empapada va por un camino hasta las usadas: antes de tomar otra se espera a que llegue
+  const quitarPapel = async () => { await llevar({ de: "papel", destino: "papelFuera" }); await hasta("__sub.estado().papel.mojado < 1", 5000, "la tira empapada con las usadas"); };
 
   // hasta que se cumpla «cond»: gotas del frasco que toca, papel nuevo si se empapa, y entre tanto no perder al paramecio
   // «ya»: el agua junto al paramecio ya es la que se quería; entonces no se toca la mesa: solo se le sigue y se cuentan los latidos
