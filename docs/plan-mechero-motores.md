@@ -125,11 +125,11 @@ de burbujas, vaho y vapor, que ahora dependen del punto de ebullición.
 
 | | Antes | Ciudad de México | Veracruz |
 |---|---|---|---|
-| Temperatura del hervor | 98 a 100 °C, fija | 92.4 °C | 100.0 °C |
-| Hierve, llave a la mitad | ≈ 12 s | 35.4 s | 38.7 s |
+| Temperatura del hervor | 98 a 100 °C, fija | 92.6 °C | 100.0 °C |
+| Hierve, llave a la mitad | ≈ 12 s | 35.5 s | 38.7 s |
 | Hierve, llave al tope | ≈ 12 s | 20.8 s | sin tabla |
 | Se seca, llave al tope | nunca | 111 s | 113 s |
-| El vidrio baja a 44 °C | ≈ 60 s de constante | 385 s | 416 s |
+| El vidrio baja a 44 °C | ≈ 60 s de constante | 386 s | 416 s |
 | El tubo del mechero se enfría | 10 s (a escondidas, 12×) | 120 s, o 4 s adelantando | igual |
 
 **Con cuenta propia todavía** (paso 6, faltan datos de material): el tubo de latón del mechero, la cápsula y las pinzas. La masa y las
