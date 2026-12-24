@@ -26,7 +26,7 @@ try {
   }
   if (QUE.includes("interfaz")) {
     for (const tema of ["clara", "oscuro", "propuesta"]) for (const [nombre, ancho, alto, movil, dpr] of [["cel", 412, 915, true, 3], ["proyector", 1280, 720, false, 1.5]]) {
-      await A.abrir(`sub-celula-vegetal/c/index.html?calidad=deluxe&tema=${tema}`, { ancho, alto, movil, dpr, listo: LISTO });
+      await A.abrir(`sub-celula-vegetal/c/index.html?captura=1&calidad=deluxe&tema=${tema}`, { ancho, alto, movil, dpr, listo: LISTO });
       // a media práctica, con los controles alternativos (los mismos efectos que los gestos): 4 gotas de agua con sal y el papel
       await A.evalua(`(async () => { const b = (h) => document.querySelector('[data-hacer="' + h + '"]').click(); for (let i = 0; i < 4; i++) { b("gota"); await new Promise((r) => setTimeout(r, 900)); } b("papel"); })()`);
       await hasta("__sub.estado().pct <= 62", 40000);
@@ -36,7 +36,7 @@ try {
   }
   if (QUE.includes("mesa")) {
     for (const v of ["c"]) {
-      await A.abrir(`sub-celula-vegetal/${v}/index.html?calidad=deluxe`, { ancho: 1280, alto: 720, movil: false, dpr: 2, listo: LISTO });
+      await A.abrir(`sub-celula-vegetal/${v}/index.html?captura=1&calidad=deluxe`, { ancho: 1280, alto: 720, movil: false, dpr: 2, listo: LISTO });
       await recorte("#escena", `mesa-${v}.png`);
       const p = JSON.parse(await A.evalua("JSON.stringify(__sub.puntos())"));
       await A.puntero("abajo", p.bulbo.x, p.bulbo.y);
@@ -47,7 +47,7 @@ try {
       await A.w(1500);
       await recorte("#escena", `mesa-${v}-accion.png`);
       await A.puntero("arriba", q.orilla.x, q.orilla.y);
-      await A.abrir(`sub-celula-vegetal/${v}/index.html?calidad=deluxe`, { ancho: 412, alto: 915, movil: true, dpr: 3, listo: LISTO });
+      await A.abrir(`sub-celula-vegetal/${v}/index.html?captura=1&calidad=deluxe`, { ancho: 412, alto: 915, movil: true, dpr: 3, listo: LISTO });
       await A.foto(`cel-${v}.png`);
     }
   }

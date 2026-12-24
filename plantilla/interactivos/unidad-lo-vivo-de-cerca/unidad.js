@@ -49,7 +49,7 @@ const q = new URLSearchParams(location.search);
 const MAESTRO = q.get("maestro") === "1";                 // vista del maestro: enseña los huecos
 // ?captura=frio (solo la suite): el microscopio abre igual, con su portada, y además deja su gancho de pruebas para saber dónde poner el dedo
 const URL_MICRO = "../microscopio-demo/index.html?incognita=1&muestra=charco&guia=enfocar" + (["1", "frio"].includes(q.get("captura") || "") ? "&captura=" + q.get("captura") : "");
-const URL_CELULA = "../sub-celula-vegetal/c/index.html";
+const URL_CELULA = "../sub-celula-vegetal/c/index.html?unidad=lo-vivo-de-cerca";   // con ?unidad= la célula no repite el misterio, la predicción ni el cuaderno
 const pantallaBaja = () => innerHeight < 700;
 const sesion = crearSesion("unidad-lo-vivo-sesion-v1");
 
@@ -328,7 +328,7 @@ const PINTA = {
       baja ? p("En esta pantalla la célula abre en su propia página. Al terminar, toca «Volver a la unidad», arriba.", "tenue") : null,
       boton(c.despegada ? "Abrir otra vez la célula" : "Abrir la célula", () => {
         c.abierta = true; guardar();
-        if (pantallaBaja()) { location.href = URL_CELULA + "?unidad=lo-vivo-de-cerca"; return; }
+        if (pantallaBaja()) { location.href = URL_CELULA; return; }
         abrirMarco(URL_CELULA, "Célula de cebolla", (w) => {
           const e = w && w.__sub && w.__sub.listo() ? w.__sub.estado() : null;
           if (!e) { $("marco-estado").textContent = "Cargando la célula…"; return; }

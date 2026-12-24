@@ -156,6 +156,12 @@ if (va("arranque")) {
   await abrir(390, 844, true, "");
   await foto("cel-portada.png");
   anota("la portada carga sin la actividad (página ligera)", await evalua("!document.getElementById('portada').hidden && document.getElementById('escena').hidden"));
+  await tocar("#empezar"); await hastaQue(() => evalua("__vacunas.listo()"), 20000); await w(900);
+  anota("abre con su misterio, y el recorrido no se encima", await evalua("!!document.querySelector('dialog#misterio[open]') && !document.getElementById('bienvenida')"));
+  anota("Tlamatini entiende todo lo declarado", (await T("tlamatini()")).sinEntender.length + (await T("tlamatini()")).faltan.length === 0);
+  await foto("cel-misterio.png");
+  await tocar("#misterio button[value=explorar]"); await w(400);
+  anota("por su cuenta: sale el recorrido de la primera visita", await evalua("!!document.getElementById('bienvenida') && !document.getElementById('misterio')"));
   await cel();
   await foto("cel-agentes.png");
   anota("arranca en «Agentes» con las dos tarjetas", (await E("vista")) === "agentes" && (await evalua("document.querySelectorAll('.agente').length")) === 2);
@@ -207,7 +213,7 @@ if (va("brote")) {
   await tocar("#b-antibiotico"); await w(400);
   anota("error «antibiotico_virus»: no cambia nada, con su consecuencia", (await errores("antibiotico_virus")) === 1 && /No cambia nada/.test(await aviso()));
   await vacunar(90);
-  anota("la barra de vacunados se mueve con el dedo (de 10 en 10)", (await E("vacunados_pct")) === 90, { v: await E("vacunados_pct") });
+  anota("la barra de vacunados se mueve con el dedo (de 10 en 10) y su número la sigue", (await E("vacunados_pct")) === 90 && (await evalua("document.getElementById('vac-txt').textContent")) === "90 %", { v: await E("vacunados_pct") });
   await brote("pocos");
   const c2 = (await T("corridas()"))[1], r90 = real(90);
   anota("con 90 % el brote se apaga (≤ 10 %) y queda en la tabla", c2.pct === r90.pct && (await E("detuvo")) && (await evalua("document.querySelectorAll('#corridas tbody tr').length")) === 2, { c2, r90 });
@@ -318,6 +324,12 @@ async function pasoBrote(meta) {
     await seguirFlecha(b.id);
   }
 }
+async function botonDelPaso(texto) {
+  const p = JSON.parse(await evalua(`JSON.stringify((() => { const b = [...document.querySelectorAll("#paso-acciones button")].find((x) => x.textContent.trim() === ${JSON.stringify(texto)}); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })())`));
+  if (!p) { anota(`botón «${texto}» en la tarjeta de Guíame`, false); return; }
+  await toque(p.x, p.y);
+}
+const paginas = async () => JSON.parse(await evalua("__vacunas.paginas().then((ps) => JSON.stringify(ps.map((p) => ({ tipo: p.tipo, d: Object.fromEntries(p.datos), foto: !!p.imagen, h: p.hallazgo || '' }))))"));
 async function guiaCompleta(ancho, alto) {
   REV = crearRevisor({ cdp, evalua, gancho: "__vacunas", campos: ["#micro-lienzo", "#patio"] });
   await abrir(ancho, alto, true);
@@ -332,18 +344,27 @@ async function guiaCompleta(ancho, alto) {
   await usarMicro(2); await tocar("#micro-volver"); await w(500);
   await revisarPaso(5, ancho, "electronico"); await seguirFlecha("electronico");
   await revisarPaso(6, ancho, "hipotesis"); await opcionDelPaso("Cada enfermo contagia a varios");
-  await revisarPaso(7, ancho, "soltar");
+  await revisarPaso(7, ancho, "predice_nadie"); await opcionDelPaso("Como la mitad");
+  anota(`${ancho}: la predicción de Tlamatini es la de la corrida (no se pregunta dos veces)`, (await E("prediccion")) === "mitad" && await evalua("[...document.querySelectorAll('#predecir .boton')].every((b) => b.disabled) && !document.getElementById('b-soltar').disabled"));
+  await revisarPaso(8, ancho, "soltar");
   await evalua("window.__vlog = []; document.getElementById('vac').addEventListener('input', (e) => __vlog.push(e.target.value + ' ' + __vacunas.guia().id + ' ' + Math.round(performance.now())), true); window.__vlog2 = []; document.addEventListener('pointerdown', (e) => __vlog2.push(Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + (e.target.id || e.target.className) + ' ' + Math.round(performance.now())), true); 1");
   await pasoBrote(async () => (await E("corridas")) >= 1);
   anota(`${ancho}: la primera corrida sale con nadie vacunado (la mesa no se mueve bajo el dedo)`, (await E("vacunados_pct")) === 0, { v: await E("vacunados_pct"), log: await evalua("__vlog"), toques: await evalua("__vlog2") });          // primera corrida, con nadie vacunado
-  await revisarPaso(8, ancho, "vacunar");
+  await revisarPaso(9, ancho, "compara_nadie");
+  anota(`${ancho}: compara lo que predijo con lo que pasó en el patio`, /Predijiste: Como la mitad\. Pasó: Casi todos\. No era lo que esperabas/.test(await evalua("document.getElementById('paso-texto').textContent")) && !/Predijiste/.test(await aviso()));
+  { const antes = (await paginas()).filter((x) => !x.h).length;
+    await botonDelPaso("Guardar en mi cuaderno"); await w(700);
+    const ps = await paginas(), p = ps.filter((x) => !x.h);
+    anota(`${ancho}: el cuaderno guarda la predicción, lo que pasó y la corrida, con el patio`, p.length === antes + 1 && p[0].foto && p[0].d["Mi predicción"] === "Como la mitad" && p[0].d["Lo que pasó"] === "Casi todos" && /^se enfermó \d+ %/.test(p[0].d["Corrida 1: 0 % vacunados"]), { p: p[0] }); }
+  await botonDelPaso("Seguir");
+  await revisarPaso(10, ancho, "vacunar");
   await pasoBrote(async () => (await E("max_vac_corrida")) >= 50);
-  await revisarPaso(9, ancho, "detener");
+  await revisarPaso(11, ancho, "detener");
   await pasoBrote(async () => E("detuvo"));
-  await revisarPaso(10, ancho, "contrastar"); await opcionDelPaso("El virus no encontró a quién pasar");
-  await revisarPaso(11, ancho, "balanza");
+  await revisarPaso(12, ancho, "contrastar"); await opcionDelPaso("El virus no encontró a quién pasar");
+  await revisarPaso(13, ancho, "balanza");
   for (let k = 0; k < 20 && (await E("tarjetas_bien")) < 8; k++) await seguirFlecha("balanza");
-  await revisarPaso(12, ancho, "concluir");
+  await revisarPaso(14, ancho, "concluir");
   await seguirFlecha("concluir"); await cdp("Input.insertText", { text: "Vacunarse protege a los demás y los riesgos son leves." }); await w(300);
   await seguirFlecha("concluir");
   await hastaQue(async () => (await T("guiasListas()")) > listas0, 5000);
@@ -351,10 +372,25 @@ async function guiaCompleta(ancho, alto) {
   anota(`${ancho}: Guíame: en cada acción el texto pide justo lo que señala la flecha`, textoPide.length >= 15 && textoPide.every(Boolean), { revisados: textoPide.length });
   textoPide.length = 0;
   const s = await T("sesion()");
-  anota(`${ancho}: Guíame completa con toques reales (12 pasos, brote detenido, 8 tarjetas, sin errores contados)`, (await T("guiasListas()")) === listas0 + 1 && (await E("detuvo")) && (await E("tarjetas_bien")) === 8 && Object.values(s.errores || {}).every((x) => x === 0), { g: await T("guia()"), err: s.errores, corridas: await T("corridas()") });
+  anota(`${ancho}: Guíame completa con toques reales (14 pasos, brote detenido, 8 tarjetas, sin errores contados)`, (await T("guiasListas()")) === listas0 + 1 && (await E("detuvo")) && (await E("tarjetas_bien")) === 8 && Object.values(s.errores || {}).every((x) => x === 0), { g: await T("guia()"), err: s.errores, corridas: await T("corridas()") });
+  {
+    const ps = await paginas();
+    anota(`${ancho}: los tres descubrimientos, una vez cada uno; ni la hipótesis ni la conclusión se guardan`, ps.filter((x) => x.h).map((x) => x.h).sort().join() === "bebes,detenido,virus" && !/contagia a varios|Vacunarse protege/.test(JSON.stringify(ps)), { h: ps.filter((x) => x.h).map((x) => x.h) });
+    await tocar("#vistas button[data-vista=brote]"); await tocar("#b-guardar"); await w(700);
+    anota(`${ancho}: «Guardar en mi cuaderno» guarda todas las corridas`, Object.keys((await paginas())[0].d).filter((k) => /^Corrida/.test(k)).length === (await E("corridas")));
+    { const alto = await evalua("document.getElementById('aviso').offsetHeight"), dice = await evalua("document.getElementById('aviso-texto').textContent");
+      anota(`${ancho}: el aviso de «Guardado» se ve y no se estira`, alto > 20 && alto < 200 && dice === "Guardado en tu cuaderno.", { alto, dice }); }
+    await foto(`cel${ancho}-brote-guardar.png`);
+    await tocar("#b-cuaderno"); await w(600);
+    anota(`${ancho}: «Mi cuaderno» abre el cuaderno`, await evalua("document.querySelectorAll('dialog.cv-amatl[open] article').length >= 2"));
+    await foto(`cel${ancho}-cuaderno.png`);
+    await evalua("document.querySelector('dialog.cv-amatl').close()");
+  }
   const r = REV.resumen(); anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame la foto y el patio no quedan en negro y no sale ningún aviso de error`, r.fallas.length === 0 && r.campos >= 1, r); REV = null;
 }
-if (va("guia")) for (const [a, h] of [[360, 800], [390, 844], [412, 915]]) await guiaCompleta(a, h);
+// ANCHOS=390 o ANCHOS=360,390: solo esos anchos (corta en la PC; en GitHub, los tres)
+const SOLO_ANCHOS = (process.env.ANCHOS || "").split(",").filter(Boolean).map(Number);
+if (va("guia")) for (const [a, h] of [[360, 800], [390, 844], [412, 915]].filter(([x]) => !SOLO_ANCHOS.length || SOLO_ANCHOS.includes(x))) await guiaCompleta(a, h);
 
 // ---------------------------------------------------------------- Ponte a prueba, el reto y la evidencia
 if (va("prueba")) {

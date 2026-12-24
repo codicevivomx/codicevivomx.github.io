@@ -22,7 +22,7 @@ const ENCIMADO = `(async (abrir) => {
   d.open = abrir; await new Promise((r) => setTimeout(r, 900));
   scrollTo(0, 0); await new Promise((r) => setTimeout(r, 150));
   const caja = (x) => { const r = x.getBoundingClientRect(); return { n: x.id || x.textContent.trim().slice(0, 22) || x.className, l: r.left + scrollX, t: r.top + scrollY, r: r.right + scrollX, b: r.bottom + scrollY }; };
-  const cosas = [...document.querySelectorAll(".barra, .ocular-marco, .perilla, #porciento, #escena, #pista, #lectura, .alternativos summary" + (abrir ? ", .mandos button" : ""))].filter((x) => x.offsetParent).map(caja);
+  const cosas = [...document.querySelectorAll(".barra, .ocular-marco, .perilla, #porciento, #escena, #pista, #lectura, #b-guardar, .alternativos summary" + (abrir ? ", .mandos button" : ""))].filter((x) => x.offsetParent).map(caja);
   const pisan = [];
   for (let i = 0; i < cosas.length; i++) for (let j = i + 1; j < cosas.length; j++) { const a = cosas[i], b = cosas[j]; if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1) pisan.push(a.n + " con " + b.n); }
   const W = document.documentElement.clientWidth, H = document.documentElement.scrollHeight;
@@ -86,7 +86,10 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
   };
   try {
     const t0 = Date.now();
-    await A.abrir(`sub-celula-vegetal/${v}/index.html?calidad=alta`, { ancho, alto, dpr: 3, listo: "!!window.__sub && (__sub.completo ? __sub.completo() : __sub.listo())" });
+    await A.abrir(`sub-celula-vegetal/${v}/index.html?calidad=alta`, { ancho, alto, dpr: 3, listo: "!!window.__sub" });
+    // sale el misterio de Tlamatini; esta suite hace la práctica «por mi cuenta» (la predicción la revisa probar-motores.mjs)
+    { const r = JSON.parse(await A.evalua(`JSON.stringify(document.querySelector("#misterio button[value=explorar]").getBoundingClientRect())`)); await A.toque(r.x + r.width / 2, r.y + r.height / 2); }
+    await hasta("__sub.completo()", 60000, "todas las capas");
     const carga = Date.now() - t0;
     await foto("01-inicio");
     let p = await pts(), e;
@@ -159,14 +162,14 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
     ok(salto < 1, `la mesa no se movió bajo el dedo en toda la práctica (${salto.toFixed(1)} px)`);
     // cuaderno, con toques en los botones: el mismo % que en la pantalla
     const boton = async (sel) => { const r = JSON.parse(await A.evalua(`JSON.stringify(document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect())`)); await A.toque(r.x + r.width / 2, r.y + r.height / 2); await A.w(200); };
-    const enPantalla = await A.evalua(`document.getElementById("porciento").textContent`);
-    await boton("#b-cuaderno"); await boton("#b-guardar");
-    const pag = JSON.parse(await A.evalua(`localStorage.getItem("cv-cuaderno")`) || "[]").pop();
-    const enCuaderno = await A.evalua(`document.querySelector("#paginas .pagina p").textContent`);
-    ok(pag && pag.plasmolisis && pag.recuperada && pag.partes.includes("Núcleo") && /^data:image\/jpeg/.test(pag.dibujo), "la página del cuaderno guarda el dibujo, las partes y la plasmólisis");
-    ok(pag && enCuaderno.includes(enPantalla), `el mismo % en la pantalla y en el cuaderno («${enPantalla}»)`);
+    const enPantalla = await A.evalua(`document.getElementById("pct").textContent`);
+    await boton("#b-guardar"); await A.w(500);
+    const pag = JSON.parse(await A.evalua(`__sub.C.paginas().then((ps) => JSON.stringify(ps.filter((x) => x.tipo === "foto").map((x) => ({ d: Object.fromEntries(x.datos), foto: !!x.imagen }))[0] || null))`));
+    ok(pag && pag.foto && pag.d["Plasmólisis"] === "sí" && pag.d["Le regresaste el agua"] === "sí" && /Núcleo/.test(pag.d["Partes que tocaste"]), "la página del cuaderno guarda la foto, las partes y la plasmólisis");
+    ok(pag && pag.d.Protoplasto === enPantalla, `el mismo % en la pantalla y en el cuaderno («${enPantalla}»)`);
+    await boton("#b-cuaderno"); await A.w(300);
     await foto("09-cuaderno");
-    await boton("#b-cerrar");
+    await boton("dialog.cv-amatl [data-a=cerrar]");
     // tres niveles: misma práctica, otro dibujo
     for (const nivel of ["ligera", "deluxe"]) {
       await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "${nivel}"; s.dispatchEvent(new Event("change")); })()`);
@@ -181,12 +184,15 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
     // peor caso (lección 4): ligera con CPU ×6, repintando todo en cada cuadro, ≥ 30 cuadros por segundo
     await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "ligera"; s.dispatchEvent(new Event("change")); })()`);
     await hasta("(__sub.completo ? __sub.completo() : __sub.listo())", 8000, "ligera");
-    await A.evalua("__sub.peorCaso(true)");
-    await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 });
-    const fps = await A.evalua(`new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / ((performance.now() - t0) / 1000)); }; requestAnimationFrame(f); })`);
+    // SIN_MEDIR=1: durante la construcción relámpago no se miden cuadros por segundo (queda en docs/medidas-pendientes.md)
+    const medir = process.env.SIN_MEDIR !== "1";
+    if (!medir) console.log("  --  rendimiento sin medir (SIN_MEDIR=1)");
+    if (medir) { await A.evalua("__sub.peorCaso(true)");
+    await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 }); }
+    const fps = !medir ? NaN : await A.evalua(`new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / ((performance.now() - t0) / 1000)); }; requestAnimationFrame(f); })`);
     await A.cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
     await A.evalua("__sub.peorCaso(false)");
-    ok(fps >= 30, `ligera con CPU ×6, repintando todo: ${fps.toFixed(0)} cuadros por segundo`);
+    if (medir) ok(fps >= 30, `ligera con CPU ×6, repintando todo: ${fps.toFixed(0)} cuadros por segundo`);
     const abierto = JSON.parse(await A.evalua(ENCIMADO + "(true)"));
     ok(!abierto.pisan.length && !abierto.fuera.length, `nada encimado con los controles alternativos abiertos${abierto.pisan.length ? " (" + abierto.pisan.join("; ") + ")" : ""}${abierto.fuera.length ? " (fuera: " + abierto.fuera.join(", ") + ")" : ""}`);
     ok(abierto.ocular >= abierto.ancho0 - 1, `con los controles abiertos el ocular no se achica (${Math.round(abierto.ocular)} px; cerrado ${Math.round(abierto.ancho0)})`);

@@ -1,8 +1,18 @@
 /* Las vacunas (bio-9): actividad 2D sobre papel, con la carcasa del kit (barra, vistas, pasos, acciones, cajones).
    Aquí solo la mesa: tarjetas de bacteria y virus, el microscopio, el patio del brote y la balanza de decisión. */
-.vacunas .escena { background: radial-gradient(110% 80% at 50% 40%, #fbf8f0 0%, var(--crema) 78%); }
+/* los colores propios de la pieza, en un solo lugar (los demás son variables del kit): aquí entra la base de plantilla/interfaz/.
+   Los del patio los lee también vacunas.js para pintar el lienzo: la leyenda y el patio no se separan */
+.vacunas {
+  --va-fondo-claro: #fbf8f0; --va-fondo: var(--crema); --va-trama: rgba(120, 100, 70, .07);
+  --va-piso: #efe6d0; --va-cancha: rgba(255, 255, 255, .85); --va-persona: #1c2333; --va-enfermo: #d9573b; --va-enfermo-halo: rgba(217, 87, 59, .22);
+  --va-curado: #9a968c; --va-vacunado: #2b4a8a; --va-bebe: #fffdf8;
+  --va-pared: #f3dfa8; --va-membrana: #fbeecb; --va-membrana-borde: #b08a3a; --va-ribosoma: #6b5a3a; --va-envoltura: #e3e9f6; --va-capside: #c9d4ee;
+  --va-aviso: var(--coral-suave, #fbe3dc); --va-ley-halo: rgba(217, 87, 59, .25); --va-borde: rgba(28, 35, 51, .28); --va-elegida-txt: #fff;
+  --va-platillo: rgba(255, 253, 248, .7); --va-platillo-borde: rgba(28, 35, 51, .3); --va-riesgo-borde: rgba(217, 87, 59, .45); --va-foto-fondo: #111;
+}
+.vacunas .escena { background: radial-gradient(110% 80% at 50% 40%, var(--va-fondo-claro) 0%, var(--va-fondo) 78%); }
 .vacunas .escena::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35;
-  background-image: radial-gradient(rgba(120, 100, 70, .07) 1px, transparent 1.2px); background-size: 5px 5px; }
+  background-image: radial-gradient(var(--va-trama) 1px, transparent 1.2px); background-size: 5px 5px; }
 .vacunas .barra { right: 64px; }
 
 .mesa { position: absolute; left: 0; right: 0; top: 200px; bottom: 120px; overflow-y: auto; overscroll-behavior: contain;
@@ -21,12 +31,12 @@
 .agente b { font-size: 16px; }
 .agente-mas { font-size: 12px; color: var(--tinta-3); }
 .agente.vista .agente-mas { color: var(--anil); font-weight: 600; }
-.ag-pared { fill: #f3dfa8; stroke: var(--tinta); stroke-width: 2.5; }
-.ag-memb { fill: #fbeecb; stroke: #b08a3a; stroke-width: 1.5; }
+.ag-pared { fill: var(--va-pared); stroke: var(--tinta); stroke-width: 2.5; }
+.ag-memb { fill: var(--va-membrana); stroke: var(--va-membrana-borde); stroke-width: 1.5; }
 .ag-adn { fill: none; stroke: var(--coral); stroke-width: 2.2; stroke-linecap: round; }
-.ag-ribo circle { fill: #6b5a3a; }
-.ag-env { fill: #e3e9f6; stroke: var(--tinta); stroke-width: 2.5; }
-.ag-caps { fill: #c9d4ee; stroke: var(--anil); stroke-width: 2; }
+.ag-ribo circle { fill: var(--va-ribosoma); }
+.ag-env { fill: var(--va-envoltura); stroke: var(--tinta); stroke-width: 2.5; }
+.ag-caps { fill: var(--va-capside); stroke: var(--anil); stroke-width: 2; }
 .ag-espinas path { stroke: var(--tinta); stroke-width: 2.5; stroke-linecap: round; }
 .ficha-agente { margin-top: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--linea); background: var(--papel); }
 .ficha-agente h3 { margin: 0 0 8px; font-size: 16px; }
@@ -43,7 +53,7 @@
 .micro .foto-credito { justify-self: stretch; }
 
 /* 2 · brote */
-.modelo-aviso { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: var(--coral-suave, #fbe3dc); color: var(--tinta);
+.modelo-aviso { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: var(--va-aviso); color: var(--tinta);
   font: 700 13px/1.3 var(--ui); text-align: center; }
 .patio-marco { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--linea); box-shadow: var(--sombra); }
 .patio { display: block; width: 100%; height: auto; aspect-ratio: 1 / .72; }
@@ -52,17 +62,17 @@
 .leyenda li { display: flex; align-items: center; gap: 5px; }
 .ley { display: inline-block; width: 11px; height: 11px; }
 .ley-s { border: 1.6px solid var(--tinta); border-radius: 50%; }
-.ley-e { background: #d9573b; border-radius: 50%; box-shadow: 0 0 0 3px rgba(217, 87, 59, .25); }
-.ley-r { width: 8px; height: 8px; background: #9a968c; border-radius: 50%; }
-.ley-v { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 11px solid #2b4a8a; }
-.ley-b { border: 1.6px solid var(--tinta); background: #fffdf8; }
+.ley-e { background: var(--va-enfermo); border-radius: 50%; box-shadow: 0 0 0 3px var(--va-ley-halo); }
+.ley-r { width: 8px; height: 8px; background: var(--va-curado); border-radius: 50%; }
+.ley-v { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 11px solid var(--va-vacunado); }
+.ley-b { border: 1.6px solid var(--tinta); background: var(--va-bebe); }
 .vac-control { display: grid; gap: 4px; margin: 6px 0 10px; font: 600 14px var(--ui); }
 .vac-control input { width: 100%; height: 36px; accent-color: var(--anil); }
-.predecir { margin: 0 0 10px; padding: 8px 10px 10px; border: 1px dashed rgba(28, 35, 51, .28); border-radius: 12px; }
+.predecir { margin: 0 0 10px; padding: 8px 10px 10px; border: 1px dashed var(--va-borde); border-radius: 12px; }
 .predecir legend { padding: 0 4px; font-size: 13.5px; font-weight: 600; }
 .predecir-ops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .predecir-ops .boton { min-height: 46px; padding: 4px 6px; font-size: 13.5px; line-height: 1.15; box-shadow: none; }
-.predecir-ops .boton[aria-pressed="true"] { background: var(--anil); color: #fff; }
+.predecir-ops .boton[aria-pressed="true"] { background: var(--anil); color: var(--va-elegida-txt); }
 .brote-botones { display: grid; gap: 8px; }
 .brote-botones .boton { min-height: 48px; }
 .brote-botones .boton:disabled { opacity: .5; }
@@ -82,8 +92,8 @@
 .bz-eje { fill: var(--coral); }
 #bz-brazo { transition: transform .4s ease-out; }
 .platillos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
-.platillo { display: grid; justify-items: center; gap: 2px; min-height: 58px; padding: 6px; border-radius: 14px; border: 2px dashed rgba(28, 35, 51, .3);
-  background: rgba(255, 253, 248, .7); color: var(--tinta); font: inherit; cursor: pointer; touch-action: manipulation; }
+.platillo { display: grid; justify-items: center; gap: 2px; min-height: 58px; padding: 6px; border-radius: 14px; border: 2px dashed var(--va-platillo-borde);
+  background: var(--va-platillo); color: var(--tinta); font: inherit; cursor: pointer; touch-action: manipulation; }
 .platillo.destino { border-color: var(--anil); background: var(--anil-suave); }
 .platillo-n { font: 700 18px var(--ui); font-variant-numeric: tabular-nums; }
 .tarjetas { display: grid; gap: 8px; margin: 12px 0; }
@@ -98,7 +108,7 @@
 .puestas-col { padding: 8px 10px; border-radius: 12px; background: var(--papel); border: 1px solid var(--linea); }
 .puestas-col h4 { margin: 0 0 4px; font-size: 13px; }
 .puestas-col ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.35; color: var(--tinta-2); }
-.puestas-col.riesgo { border-color: rgba(217, 87, 59, .45); }
+.puestas-col.riesgo { border-color: var(--va-riesgo-borde); }
 .conclusion { display: grid; gap: 4px; font: 600 13.5px var(--ui); }
 .conclusion textarea { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta);
   font: 15px/1.4 var(--ui); resize: vertical; }
@@ -134,7 +144,11 @@
 .electronico { width: 100%; display: grid; gap: 8px; }
 .electronico .boton { min-height: 44px; font-size: 14px; }
 .electronico-fotos { display: grid; gap: 10px; }
-.em { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--linea); background: #111; }
+.em { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--linea); background: var(--va-foto-fondo); }
 .em img { display: block; width: 100%; height: auto; filter: grayscale(1); }
 .em figcaption { padding: 8px 10px; background: var(--papel); font-size: 12.5px; line-height: 1.35; color: var(--tinta-2); }
 .em figcaption b { color: var(--tinta); }
+/* el cuaderno (Amatl): debajo de «Tus corridas» */
+.cuaderno-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.cuaderno-fila .boton { min-height: 46px; box-shadow: none; }
+.cuaderno-fila .boton:disabled { opacity: .45; cursor: default; }

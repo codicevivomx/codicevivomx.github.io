@@ -74,9 +74,12 @@ arranque ni procesador frenado). D las corre en una sola ronda, con la PC libre:
 | B | `plantilla/interactivos/unidad-lo-vivo-de-cerca/` (segunda vuelta, 23 dic) | no tiene niveles: es una página sin 3D | Arranque hasta poder tocar «Seguir»; al abrir el paso 2, arranque del microscopio dentro del marco (`microscopio-demo/?incognita=1&muestra=charco&guia=enfocar`) a 360 × 640 | Página: **verificar** (no encontré tope escrito para una página sin 3D). Microscopio en el marco: el mismo tope que tenga suelto (es de A) |
 | B | `plantilla/interactivos/unidad-lo-vivo-de-cerca/` con los tres motores (23 dic, noche) | no tiene niveles: es una página sin 3D | Arranque hasta poder tocar «Investigar». Suma 165 KB del kit sin comprimir (unos 53 KB comprimidos: `guiame.js`, `cuaderno.js`, `caquiztli.js`, `sonido.js` y lo que traen) y, al primer toque, los sonidos | Página: **verificar** (no hay tope escrito para una página sin 3D) |
 | B | `plantilla/interactivos/sub-celula-vegetal/c/?unidad=lo-vivo-de-cerca` | ligera | Cuadros por segundo en el peor caso (`__sub.peorCaso(true)`, procesador ×6). Cambió el alto de la escena en pantallas de menos de 640 px de alto y el orden de capas de la guía | 30 cuadros por segundo o más |
+| B | `plantilla/interactivos/sub-celula-vegetal/c/`, abierta sola, con tres motores (23 dic, noche) | ligera | Arranque hasta poder tocar «Investigar». Suma unos 165 KB del kit sin comprimir; triángulos 0 (son renders), capas y texturas sin cambio | Arranque de 5 s |
+| B | `plantilla/interactivos/clasifica/` con Tlamatini y Amatl (23 dic, noche) | no tiene niveles: actividad 2D | Arranque hasta poder tocar «Investigar». `armado/clasifica.js` queda en 143 KB sin comprimir (antes 125); triángulos 0, imágenes sin cambio | Arranque de 5 s |
+| B | `plantilla/interactivos/vacunas/` con Tlamatini y Amatl (23 dic, noche) | no tiene niveles: actividad 2D | Arranque hasta poder tocar «Investigar», y cuadros por segundo mientras corre el brote. `armado/vacunas.js`: 143 KB sin comprimir (antes 126); triángulos 0, imágenes sin cambio | Arranque de 5 s · 30 cuadros por segundo |
 | B | `plantilla/interactivos/sub-paramecio/` | ligera | Lo mismo. Cambió dónde se dibuja la etiqueta del ocular y las tiras de papel usadas | 30 cuadros por segundo o más |
 
-Para medir célula y paramecio basta correr sus suites **sin** `SIN_MEDIR=1` (`sub-celula-vegetal/pruebas/probar-sub-celula.mjs`,
+Para medir célula y paramecio basta correr sus suites **sin** `SIN_MEDIR=1` (`sub-celula-vegetal/pruebas/probar-look-dev.mjs <carpeta> c <ancho>`,
 `sub-paramecio/pruebas/probar-paramecio.mjs`): el bloque de «ligera con CPU ×6» es la medición.
 
 ## Lo que sí se revisó sin medir (23 dic, segunda vuelta de la unidad)
@@ -85,3 +88,24 @@ Para medir célula y paramecio basta correr sus suites **sin** `SIN_MEDIR=1` (`s
 - Peso propio de la página de la unidad: 48 KB de HTML, CSS y JS sin comprimir (`unidad.js` 27 KB, `unidad.css` 10 KB,
   `datos.js` 8 KB, `index.html` 3 KB) más una foto propia de 127 KB (`fotos/mejilla-rosa.webp`). Las otras fotos y el
   microscopio se descargan solo al abrir su paso.
+
+## Página, salón y muestrario (F)
+
+| Carril · rama | Página | Nivel | Qué medir | Tope |
+|---|---|---|---|---|
+| F · `diseno/pagina` | `plantilla/pagina/` (inicio, viaje y salón), 390×844: `MEDIR=1 node plantilla/pagina/pruebas/probar-pagina.mjs <carpeta>` y `MEDIR=1 … probar-salon.mjs <carpeta>` | ligera; después alta (la página no tiene deluxe) | Cuadros por segundo en la entrada, en reposo, durante el viaje y en el salón; el cuadro más largo del viaje, que es cuando se arma el salón | 30 cuadros por segundo o más |
+| F · `diseno/pagina` | la misma, con `GPU=0 SOLO=fluidez` en `probar-salon.mjs` | ligera, dibujo por software | Lo mismo. **Es la que más probablemente no pase**: con la PC ocupada dio 11 en el viaje y 17 en el salón. Las cuentas son 8 de 55 ms, así que lo caro es dibujar: 119,000 triángulos, el contorno de tinta y el lienzo a toda la pantalla | 30 cuadros por segundo o más |
+| F · `diseno/pagina` | `plantilla/interfaz/` (muestrario), direcciones A y B sobre el microscopio en uso, 390×844 | ligera | Cuadros por segundo con vidrio y sin él (`data-nitido`). A desenfoca 41 % de la pantalla y B 6 % | 30 cuadros por segundo o más |
+
+## Cuentas sin turno (23 dic, rama `diseno/pagina`, con maqueta y salón vivo)
+
+| Celular, 390×844 | Inicio, con mantas | Inicio, destapado | Salón, con mantas | Salón, al atardecer | Peor punto del viaje, destapado | Tope |
+|---|---|---|---|---|---|---|
+| Triángulos | 105,254 | 116,452 | 119,469 | 119,909 | 119,162 | 120,000 |
+| Llamadas de dibujo | 86 | 95 | 144 | sin contar | 147 | 200 |
+
+- **Queda menos de 1 % de margen en el salón.** Cualquier objeto nuevo obliga a quitar otro o a aligerar a los alumnos.
+- **Descarga:** inicio, 843 KB (modelos 564, código comprimido 214, fuente 48). El salón se baja aparte, solo si se pide: 369 KB de modelos y
+  192 KB de código que ya viene, en parte, con el inicio. No hay un tope de descarga fijado para esta página.
+- **Texturas:** 3 en memoria en el inicio y 9 en el salón. No hay un tope fijado.
+- De `probar-pagina` y `probar-salon` del 23 dic; «destapado» y «atardecer», de capturas sueltas del mismo día.

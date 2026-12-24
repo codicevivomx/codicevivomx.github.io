@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1216">
+<title>Amoxtli · Laboratorio de ciencias</title>
+<meta name="description" content="Un laboratorio de ciencias para secundaria que se usa con las manos, sin instalar nada y sin registro.">
+<link rel="icon" href="../biblioteca/icono-amoxtli.png" type="image/png">
+<link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../interfaz/piezas.css">
+<link rel="stylesheet" href="pagina.css">
+<script src="textos.js"></script>
+<script type="importmap">
+{ "imports": { "three": "../interactivos/microscopio-demo/vendor/three.module.min.js", "three/addons/": "../interactivos/microscopio-demo/vendor/addons/" } }
+</script>
+<!-- armado:inicio entrada="pagina.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
+<link rel="modulepreload" href="armado/pagina.js">
+<link rel="modulepreload" href="armado/parte-GT6ENLZ3.js">
+<script type="module">import(/[?&]fuente\b/.test(location.search) ? "./pagina.js" : "./armado/pagina.js");</script>
+<!-- armado:fin -->
+</head>
+<body>
+<main class="viaje ax" id="viaje" data-direccion="b" data-tema="oscuro">
+<div class="inicio" id="inicio">
+  <canvas id="lienzo" aria-hidden="true"></canvas>
+  <span class="marca sobre" aria-hidden="true"></span>
+  <div class="capa" id="capa">
+    <h1 data-texto="titulo"></h1>
+    <div class="mandos sobre" id="mandos" hidden>
+      <button type="button" id="pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M8.5 6v12M15.5 6v12"/><path class="i-seguir" d="M8 5.5l10.5 6.5L8 18.5z"/></svg></button>
+      <button type="button" id="sonido" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/><path class="i-ondas" d="M16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11"/><path class="i-mudo" d="M17 10l4 4M21 10l-4 4"/></svg></button>
+    </div>
+    <div class="escenario" id="escenario"><p class="nombre sobre" id="nombre" aria-hidden="true"></p><a class="nombre sobre historia" id="historia" href="../../historia/tenochtitlan/pagina/" data-mundo="templo" data-texto="historia"></a></div>
+    <div class="hojas">
+      <section class="hoja" id="hoja-inicio"><h2 data-texto="frase"></h2><p data-texto="informacion"></p>
+        <nav class="entradas" id="entradas"><a class="boton sobre" href="../interactivos/microscopio-demo/" data-mundo="microscopio" data-texto="celula"></a><a class="boton sobre" href="../interactivos/mechero/" data-mundo="mechero" data-texto="flama"></a><a class="boton sobre" href="../../historia/tenochtitlan/pagina/" data-mundo="templo" data-texto="tenochtitlan"></a></nav></section>
+      <section class="hoja ax" id="hoja-salon" data-direccion="b" data-tema="claro" inert><div class="superficie"><div><h2 data-texto="salonFrase"></h2><p data-texto="salonInformacion"></p></div><ol id="indicaciones"></ol></div></section>
+    </div>
+    <div class="acciones">
+      <a class="boton principal entrar" href="../biblioteca/" data-texto="boton">Entrar al laboratorio</a>
+      <button type="button" class="boton sobre paso" id="paso" hidden><span class="rotulo" aria-hidden="true"><span class="ida" data-texto="verSalon"></span><span class="vuelta" data-texto="volver"></span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13.5M6 13l6 6 6-6"/></svg></button>
+    </div>
+  </div>
+</div>
+</main>
+<div class="mundo" id="mundo" aria-hidden="true"></div>
+<script>document.querySelectorAll("[data-texto]").forEach(function (e) { e.textContent = TEXTOS[e.dataset.texto]; });
+document.getElementById("entradas").setAttribute("aria-label", TEXTOS.entradas);
+var dir = /[?&]direccion=(a|b)/.exec(location.search); if (dir) document.querySelectorAll(".ax").forEach(function (e) { e.dataset.direccion = dir[1]; });
+TEXTOS.indicaciones.forEach(function (t) { document.getElementById("indicaciones").appendChild(document.createElement("li")).textContent = t; });</script>
+</body>
+</html>

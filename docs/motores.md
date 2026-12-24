@@ -54,4 +54,18 @@ propia cuenta de líquidos (`docs/ollin-materia.md` dice cómo pasarla a la cuen
 - **D · Ollin:** materia sigue en 0.1.0 y sin fusionar a main; la mesa todavía se declara con llamadas.
 - **Todos:** nadie tiene los seis conectados. La primera será el microscopio (plan en la receta de A, «Estado»).
 
+- **Plantilla:** `npm run pieza:nueva -- <id>` ya genera una pieza con los seis conectados (6 de 6 en `revisar:motores`), comprobada
+  en una carpeta temporal; es el ejemplo de «conectar declarando datos».
+
 Pedidos anotados en `docs/carriles/A.md` y `docs/carriles/E.md` (24 dic).
+
+## «No aplica» (23 dic, pedido de B)
+
+Un motor que una pieza no necesita no cuenta como «falta» si la pieza lo declara con su razón en `<pieza>/motores.json`:
+
+```json
+{ "no_aplica": { "Ollin": "Es una página de lectura: nada cae ni se calienta." } }
+```
+
+`npm run revisar:motores` lo muestra como «no aplica», lista la razón y cuenta «conectados de los que le aplican». Sin razón sigue
+siendo «falta». La razón la escribe el dueño de la pieza.
