@@ -67,6 +67,9 @@ def arbol(M, H, x, y, h, s, px, col=True, z=ZI):
     """Ahuejote (columna) o árbol de huerto (copa redonda). Hojas en ramilletes recortados, con la luz de una copa con cuerpo."""
     d = np.hypot(OJO[:, 0] - x, OJO[:, 1] - y); libre = 2.4 + h * (.12 if col else .42)
     if ((d < libre) & (OJO[:, 2] < z + h + 3)).any() or (h > 4 and abs(La.angulo([x, y])) < 1.75 and La.lejos([x, y]) < 1100): return      # nada en el camino de la cámara ni delante del templo en el primer cuadro
+    if px < 3.2 and hasattr(H, "copas"):      # árbol que nunca se ve de cerca: una copa dispareja y nada más
+        b_ = np.random.default_rng(int(s * 1e9) + 7); an_ = np.linspace(0, 2 * np.pi, 6) + s * 6; ql = np.array([.08, .52, 1.0]); r = h * (.16 if col else .46); wl = r * (np.array([.80, 1, .10]) if col else np.array([.62, 1, .22])); bo = b_.uniform(.72, 1.12, (3, 6)); bo[:, -1] = bo[:, 0]; wl = wl[:, None] * bo
+        H.copas_lejos.rejilla(np.stack([x + wl * np.cos(an_), y + wl * np.sin(an_), np.repeat(z + h * ql[:, None], 6, 1)], -1), "verde", semilla=s); return
     a = np.random.default_rng(int(s * 1e9)); n = int(np.clip(px ** 1.1 * h * (.75 if col else .62), 4, 420)); r = h * ((.10 + .045 * s) if col else (.36 + .10 * s)); pie = .10 if col else .20; inc = a.normal(0, .012, 2) * h
     if px > 2.5 and h > 3: t = np.linspace(0, 1, 5 if px > 9 else 2); La.tubo(M, np.c_[x + inc[0] * t, y + inc[1] * t, z - .1 + h * (.7 if col else .5) * t], np.linspace(.026, .008, len(t)) * h, "corteza", 6 if px > 12 else 3, s)
     tam = h * (.62 if col else .95) * n ** (-.40 if col else -.36)
@@ -245,6 +248,6 @@ def puente(M, x):
     for sg in (-1, 1): p = W(x + 1.5, YC + sg * (ANCHO / 2 + .35)); M.caja((p[0], p[1], ZL - .4), (3.8, 1.0, ZI - ZL + .5), "piedra", giro=giro(x, YC), semilla=.4)
 PARTES = dict(**{f"traza{r}": (lambda m, r=r: traza(m, r),) for r in range(4)}, orilla=(ribera,), centro=(nobles, palacios, suelo_centro, lejos_piso), **{f"oriente{r}": (lambda m, r=r: oriente(m, r),) for r in range(2)})      # se arman por separado, cada una con su propio azar
 def arma(parte):
-    global g; g = np.random.default_rng([1521, *parte.encode()]); m = {k: Malla(k) for k in ("suelo", "casas", "bardas", "arboles", "hojas", "ribera", "canoas", "tules_orilla", "copas")}; m["hojas"].copas = m["copas"]; [f(m) for f in PARTES[parte]]; return {k: v for k, v in m.items() if v.n}
+    global g; g = np.random.default_rng([1521, *parte.encode()]); m = {k: Malla(k) for k in ("suelo", "casas", "bardas", "arboles", "hojas", "ribera", "canoas", "tules_orilla", "copas", "copas_lejos")}; m["hojas"].copas = m["copas"]; m["hojas"].copas_lejos = m["copas_lejos"]; [f(m) for f in PARTES[parte]]; return {k: v for k, v in m.items() if v.n}
 MAT.update(azotea=45, patio=46, barda=47)
 if __name__ == "__main__": import time; t = time.time(); guarda(f"{sys.argv[1]}/ciudad-{sys.argv[2]}.npz", arma(sys.argv[2])); print(round(time.time() - t, 1), "s")

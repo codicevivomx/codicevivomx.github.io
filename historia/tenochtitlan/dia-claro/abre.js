@@ -1,7 +1,7 @@
 // abre.js — abre una parte del vuelo (datos/vuelo-N.bin): deshace lo que hizo fuentes/empaca_vuelo.py y entrega vértices e índices listos para la tarjeta.
 // Corre en segundo plano (Worker) para que la cámara no brinque mientras llega lo que sigue; si el navegador no puede, dibuja.js llama a «abre» directo.
 export const PASO = 32;      // bytes por vértice: pos 3 × f32 · normal 2 × i16 · textura 2 × f32 · dato 4 × u8 · luz 4 × u8
-const CIFRA = [64, 512, 1024], LLANO = new Set([15, 37, 45, 46, 47]), SOLC = [3, 2.805, 2.505], REBOTE = [.40, .35, .28], SOMBRA = [.50, .45, .37];
+const CIFRA = [64, 512, 1024], LLANO = new Set([12, 15, 37, 45, 46, 47]), SOLC = [3, 2.805, 2.505], REBOTE = [.40, .35, .28], SOMBRA = [.50, .45, .37];
 /** Lector de una columna de números guardados en zigzag con sus bytes separados. */
 function columnas(b, r) { const [o, n, c, w] = r; return Array.from({ length: c }, (_, k) => { const a = new Int32Array(n), p = o + k * w * n; for (let i = 0; i < n; i++) { let u = b[p + i]; if (w > 1) u |= b[p + n + i] << 8; if (w > 2) u = (u | (b[p + 2 * n + i] << 16) | (b[p + 3 * n + i] << 24)) >>> 0; a[i] = u & 1 ? -((u >>> 1) + 1) : u >>> 1; } return a; }); }
 function octa(x, y, z, o) { const s = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1; x /= s; y /= s; if (z < 0) { const a = (1 - Math.abs(y)) * (x >= 0 ? 1 : -1), c = (1 - Math.abs(x)) * (y >= 0 ? 1 : -1); x = a; y = c; } o[0] = Math.round(x * 32767); o[1] = Math.round(y * 32767); }
