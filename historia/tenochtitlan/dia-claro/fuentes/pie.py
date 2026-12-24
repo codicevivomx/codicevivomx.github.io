@@ -18,13 +18,15 @@ def pigmento(q):
     c = q["D"][:, 0].round().astype(int); q["P"] = np.stack([c == 18, c == 19, c == 20, c == 21], -1).astype(float); q["D"] = q["D"].copy(); q["D"][:, 1] = c == 22; q["D"][:, 0] = np.where((c >= 18) & (c <= 22), 4, c); return q
 def visto(M):
     """Quita lo que ninguna de las dos cámaras (horizontal y vertical) mira y tampoco le hace sombra a lo que sí se mira."""
-    e = json.loads((DIA / "escenas.json").read_text("utf8"))["pie"]; ojo = np.array(e["ojo"]); f = unit(np.array(e["mira"], float)); r = unit(np.cross(f, [0, 0, 1.0])); u = np.cross(r, f); S = dir_sol(); med = []
-    for k, w, h in (("ancho", 16, 9), ("alto", 390, 844)):
-        q = e[k]; ty = np.tan(np.radians(q["alto_grados"] / 2)) if "alto_grados" in q else np.tan(np.radians(q["ancho_grados"] / 2)) * h / w; med.append((ty * w / h, ty, 2 * q["horizonte"] - 1 if "horizonte" in q else 0, q.get("corre", 0)))
+    e = json.loads((DIA / "escenas.json").read_text("utf8"))["pie"]; S = dir_sol(); med = []; g0 = 1.0
+    for k, w, h in (("ancho", 2.4, 1), ("alto", 390, 844)):
+        q = e[k]; ojo = np.array(q.get("ojo", e["ojo"]), float); f = unit(np.array(q.get("mira", e["mira"]), float)); r = unit(np.cross(f, [0, 0, 1.0])); u = np.cross(r, f); ty = np.tan(np.radians(q["alto_grados"] / 2)) if "alto_grados" in q else np.tan(np.radians(q["ancho_grados"] / 2)) * h / w; med.append((ojo, f, r, u, ty * w / h * g0, ty * g0))
     def dentro(P, g=1.06):
-        d = P - ojo; z = d @ f; x, y = d @ r, d @ u; return np.any([(z > .1) & (np.abs(x + 0 * z) < tx * (1 + abs(co) * 2) * z * g + .6) & (y < ty * (1 + pi) * z * g + .6 + ty * z * max(0, -2 * pi)) & (y > -ty * (1 + pi) * z * g - .6 - ty * z * max(0, -2 * pi)) for tx, ty, pi, co in med], 0)
+        o = []
+        for ojo, f, r, u, tx, ty in med: d = P - ojo; z = d @ f; o.append((z > .1) & (np.abs(d @ r) < tx * z * g + .6) & (np.abs(d @ u) < ty * z * g + .6))
+        return np.any(o, 0)
     for k, q in M.items():
-        F = q["F"].astype(int); P = q["V"][F]; ok = np.any([dentro(P[:, i]) for i in range(3)] + [dentro(P.mean(1))], 0); n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); c = P.mean(1); fr = ((ojo - c) * n).sum(1) > 0
+        F = q["F"].astype(int); P = q["V"][F]; ok = np.any([dentro(P[:, i]) for i in range(3)] + [dentro(P.mean(1))], 0); n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); c = P.mean(1); fr = np.any([((o_[0] - c) * n).sum(1) > 0 for o_ in med], 0)
         som = np.zeros(len(F), bool)
         if k in ("templo", "piezas", "cabezas", "serpientes", "saledizas"):                    # hace sombra dentro del cuadro: desde la cara se camina en contra del sol
             for s in (.5, 1, 2, 4, 7, 11, 16, 24, 34, 46): som |= dentro(c - S * s, 1.0) & ((c - S * s)[:, 2] > -.5)

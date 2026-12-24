@@ -1,0 +1,33 @@
+{
+  "entrada": "Las medidas y los colores salen de lo publicado. Donde no hay dato, elegimos lo más parecido a lo que sí se conoce y lo decimos aquí.",
+  "bloques": [
+    { "titulo": "Comprobado", "puntos": [
+      ["Tamaño: 83.6 por 78 metros en la base, unos 45 metros de alto y cuatro cuerpos.", "López Luján, 2019, p. 206"],
+      ["Arriba había dos capillas: al norte la de Tláloc, en azul, y al sur la de Huitzilopochtli, en rojo.", "López Luján, 2019, p. 220"],
+      ["Muros, pisos y escalinatas iban blanqueados con cal. Por eso el templo se veía blanco.", "López Luján, Torres y Montúfar, 2003, p. 155"],
+      ["Las cabezas de serpiente estaban pintadas: hay una con restos de rojo, ocre, azul, blanco y negro.", "INAH, boletín 681, 2023"],
+      ["Las montañas son el relieve real: al oriente, el Iztaccíhuatl y el Popocatépetl, que entonces echaba humo.", "INEGI, modelo de elevación; Cortés, segunda carta"],
+      ["La canoa mide 5.20 metros de largo, como la que guarda el Museo Nacional de Antropología.", "Museo Nacional de Antropología"]
+    ] },
+    { "titulo": "Calculado", "puntos": [
+      ["El sol está donde estaba el 18 de noviembre de 1519 a las 14:30, hora solar.", "Posición del sol por fecha y lugar"],
+      ["El agua refleja más mientras más de lado la miras. Su color sale del fondo, del lodo y del cielo.", "Óptica del agua; no se pintó a mano"]
+    ] },
+    { "titulo": "Supuesto", "puntos": [
+      ["Las franjas rojas de cada cuerpo.", "No hallamos fuente que las describa por fuera"],
+      ["Qué color iba en cada parte de las cabezas de serpiente.", "Se conocen los colores, no todo su reparto"],
+      ["El tamaño y el lugar de los braseros, y que estuvieran encendidos a esa hora.", "Se sabe que flanqueaban las cabezas"],
+      ["Lo hondo del lago, el viento y qué tan turbia estaba el agua.", "No hay medidas de 1519 junto a la isla"],
+      ["La forma y el lugar de casas, huertos, templos de barrio y árboles.", "Van simplificados"],
+      ["Las nubes de ese día.", "Son las comunes en temporada seca"]
+    ] },
+    { "titulo": "Lo que no mostramos", "puntos": [
+      ["No hay personas, y no inventamos esculturas, símbolos ni murales.", ""]
+    ] }
+  ],
+  "fuentes": [
+    ["Los materiales constructivos del Templo Mayor (2003)", "https://nahuatl.historicas.unam.mx/index.php/ecn/article/download/78657/69598/231830"],
+    ["Tierra, agua y fuego al pie del Templo Mayor (2014)", "https://nahuatl.historicas.unam.mx/index.php/ecn/article/download/77738/68784/228670"],
+    ["INAH, boletín 681 (2023)", "https://www.inah.gob.mx/images/boletines/2023/681/Boletin%20681.pdf"]
+  ]
+}

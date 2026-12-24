@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tenochtitlan, 1519 · Día claro · Códice Vivo</title>
+  <meta name="description" content="Dos vistas en 3D de Tenochtitlan a pleno día: la ciudad blanca desde el lago y el pie del Templo Mayor, junto a la serpiente azul.">
+  <meta name="theme-color" content="#7DB4E0">
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="font" type="font/woff2" href="letra/inter-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <main id="marco" data-fase="carga">
+    <h1 class="oculto">Tenochtitlan, 1519, a pleno día</h1>
+    <canvas id="lienzo" role="img" aria-label=""></canvas>
+    <img id="fija" alt="" hidden>
+    <section id="carga" aria-live="polite">
+      <p class="lugar">Tenochtitlan<span>18 de noviembre de 1519, 14:30</span></p>
+      <div class="barra" role="progressbar" aria-label="Cargando la vista" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barra"><i></i></div>
+      <p id="carga-texto">Cargando la vista…</p>
+    </section>
+    <p id="aviso" role="status" hidden></p>
+    <p id="medir" hidden></p>
+    <div id="mandos">
+      <div class="grupo cuadros" role="radiogroup" aria-label="Vista"><button role="radio" data-cuadro="lago" aria-checked="false">Desde el lago</button><button role="radio" data-cuadro="pie" aria-checked="false">Junto a la serpiente</button></div>
+      <div class="grupo niveles" role="radiogroup" aria-label="Calidad"><button role="radio" data-nivel="ligera" aria-checked="false">Ligero</button><button role="radio" data-nivel="alta" aria-checked="false">Alta</button><button role="radio" data-nivel="deluxe" aria-checked="false">Deluxe</button></div>
+      <button id="saber" class="saber" aria-haspopup="dialog">¿Cómo lo sabemos?</button>
+      <p class="nota">Reconstrucción del Templo Mayor hacia 1519. Algunas partes son hipótesis.</p>
+    </div>
+    <dialog id="fuentes" aria-labelledby="fuentes-t"><form method="dialog"><h2 id="fuentes-t">¿Cómo lo sabemos?</h2><button class="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form><div id="fuentes-cuerpo"></div></dialog>
+    <noscript><p class="sin">Esta vista necesita JavaScript para dibujarse.</p></noscript>
+  </main>
+  <script type="module" src="pagina.js"></script>
+</body>
+</html>

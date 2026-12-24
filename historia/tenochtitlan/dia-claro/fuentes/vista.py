@@ -11,13 +11,13 @@ def huella(*x): return hashlib.md5("|".join(str(q) for q in x).encode()).hexdige
 def u_(v): return v / np.linalg.norm(v)
 def octa(N): n = N / np.abs(N).sum(1, keepdims=True); o = n[:, :2].copy(); m = n[:, 2] < 0; o[m] = (1 - np.abs(n[m][:, 1::-1])) * np.where(n[m, :2] >= 0, 1, -1); return np.c_[o, np.zeros((len(o), 2))]
 class Vista:
-    def __init__(s, obra, esc, cambios=()):
+    def __init__(s, obra, esc, cambios=(), ancho=True):
         s.c = c = gl.create_standalone_context(require=330); s.j = json.loads((DIA / "escenas.json").read_text("utf8")); s.e = e = s.j[esc]; s.esc = esc; s.obra = obra
         for q in cambios:
             k, v = q.split("=", 1); o = e; *r, u = k.split("."); 
             for x in r: o = o[x]
             o[u] = json.loads(v)
-        s.sol = dir_sol(*e.get("sol", s.j["sol"])); s.za = s.j["agua_z"]; s.ojo = np.array(e["ojo"], float); s.ade = u_(np.array(e["mira"], float)); s.qi = u_(np.array([s.ade[0], s.ade[1], 0])); s.de = np.array([s.qi[1], -s.qi[0], 0]); s.az = math.atan2(s.qi[1], s.qi[0])
+        s.sol = dir_sol(*e.get("sol", s.j["sol"])); s.za = s.j["agua_z"]; f = e["ancho" if ancho else "alto"]; s.ojo = np.array(f.get("ojo", e["ojo"]), float); s.ade = u_(np.array(f.get("mira", e["mira"]), float)); s.qi = u_(np.array([s.ade[0], s.ade[1], 0])); s.de = np.array([s.qi[1], -s.qi[0], 0]); s.az = math.atan2(e["mira"][1], e["mira"][0]); s.ojo0 = np.array(e["ojo"], float)
         s.tri = c.buffer(np.array([-1, -1, 3, -1, -1, 3], "f4")); s.tex = {}
         for k, f in TEX.items():
             im = Image.open(f); im = im.convert("RGBA" if im.mode == "RGBA" else "RGB"); n = len(im.getbands()); t = c.texture(im.size, n, im.tobytes(), alignment=1); t.build_mipmaps(); t.filter = gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR; t.anisotropy = 8; s.tex[k] = t
@@ -40,11 +40,11 @@ class Vista:
         c, e = s.c, s.e; n = e["nubes"]; s.base = c.texture((256, 128), 4, dtype="f2"); s.base.repeat_y = False; s.base.repeat_x = True; f = c.framebuffer([s.base]); s.pant("base", f, uSol=s.sol, uPolvo=e["polvo"], uRebotes=e["rebotes"])
         b = np.frombuffer(f.read(components=4, dtype="f4"), "f4").reshape(128, 256, 4)[..., :3]; el = ((np.arange(128) + .5) / 128) ** 2 * math.pi / 2; de = np.gradient(el); s.cieloE = (b.mean(1) * (np.sin(el) * np.cos(el) * de)[:, None]).sum(0) * 2; print("cielo ÷ π", s.cieloE.round(3), "cenit", b[-1].mean(0).round(3), "horizonte", b[3].min(0).round(3), b[3].max(0).round(3))
         w = e["ventana"]; s.com = dict(uOjo=s.ojo, uSol=s.sol, uZA=s.za, uBruma=[*e["bruma"], 0], uVentana=[s.az + w[0] * G, w[1] * G, 62 * G, 0], uBase=s.base, uRuido=s.tex["uRuido"]); s.nub = c.texture((2048, 1024), 4); s.nub.repeat_x = s.nub.repeat_y = False
-        s.p("nubes", "pantalla.vert", "nubes.frag", "PROF 0.", antes=("comun.glsl",)); fc = pathlib.Path(s.obra) / f"nubes-{huella(lee('nubes.frag'), lee('base.frag'), lee('comun.glsl')[:3600], n, w, e['bruma'], e['polvo'], e['rebotes'], e.get('humo'), s.sol, s.ojo, s.ade)}.npy"
+        s.p("nubes", "pantalla.vert", "nubes.frag", "PROF 0.", antes=("comun.glsl",)); fc = pathlib.Path(s.obra) / f"nubes-{huella(lee('nubes.frag'), lee('base.frag'), lee('comun.glsl')[:3600], n, w, e['bruma'], e['polvo'], e['rebotes'], e.get('humo'), s.sol, s.ojo0, s.az)}.npy"
         if fc.exists(): s.nubes_img = np.load(fc); s.nub.write(s.nubes_img.tobytes())
         else:
             t = time.time(); cl = n["claro"]; gr = c.texture((4096, 2048), 4); f = c.framebuffer([gr]); f.use(); f.clear()
-            for i in range(8): c.scissor = None; f.scissor = (0, 256 * i, 4096, 256); s.pant("nubes", f, uCubre=n["cubre"], uCelda=n["celda"], uSemillaN=n["semilla"], uPasos=n["pasos"], uCapa=n["capa"], uClaro=[s.az + cl[0] * G, cl[1] * G, cl[2], 0], uHumo=e.get("humo", [0, 0, 0, 0]), **s.com); c.finish()
+            for i in range(8): c.scissor = None; f.scissor = (0, 256 * i, 4096, 256); s.pant("nubes", f, uCubre=n["cubre"], uCelda=n["celda"], uSemillaN=n["semilla"], uPasos=n["pasos"], uCapa=n["capa"], uClaro=[s.az + cl[0] * G, cl[1] * G, cl[2], 0], uHumo=e.get("humo", [0, 0, 0, 0]), **dict(s.com, uOjo=s.ojo0)); c.finish()
             f.scissor = None; im = Image.frombytes("RGBA", (4096, 2048), f.read(components=4, alignment=1)); q = np.asarray(im).astype("f4").reshape(1024, 2, 2048, 2, 4).mean((1, 3)); s.nubes_img = np.round(q).astype("u1"); s.nub.write(s.nubes_img.tobytes()); gr.release(); f.release(); np.save(fc, s.nubes_img); print("nubes nuevas", round(time.time() - t, 2), "s")
         s.nub.build_mipmaps(); s.nub.filter = gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR; s.com["uNubes"] = s.nub
     def orto(s, z, d):
@@ -88,7 +88,7 @@ class Vista:
         # --- sombras
         if "sombra" not in s.pr:
             s.p("sombra", "malla.vert", "sombra.frag"); mat = ("CON_SOMBRA", "SOMBRA_B 10", "SOMBRA_N 16"); s.p("mat", "malla.vert", "material.frag", *mat, antes=("comun.glsl",)); s.p("espejo", "malla.vert", "material.frag", "ESPEJO", "CON_SOMBRA", "SOMBRA_B 4", "SOMBRA_N 6", antes=("comun.glsl",)); s.p("cielo", "pantalla.vert", "cielo.frag", "PROF 1.", antes=("comun.glsl",)); s.p("sombra+t", "malla.vert", "sombra.frag", "TALLA"); s.p("mat+t", "malla.vert", "material.frag", "TALLA", *mat, antes=("comun.glsl",))
-            s.p("agua", "agua.vert", "lago.frag", "AGUA_MUESTRAS 9", *mat, antes=("comun.glsl", "agua.glsl")) if "agua" in e else 0; s.p("brillo", "pantalla.vert", "brillo.frag", "PROF 0."); s.p("final", "pantalla.vert", "final.frag", "PROF 0."); s.p("olas", "pantalla.vert", "olas.frag", "PROF 0.")
+            s.p("agua", "agua.vert", "lago.frag", "AGUA_MUESTRAS 9", *mat, antes=("comun.glsl", "agua.glsl")) if "agua" in e else 0; s.p("efectos", "efectos.vert", "efectos.frag", antes=("comun.glsl",)) if "fuegos" in e else 0; s.p("brillo", "pantalla.vert", "brillo.frag", "PROF 0."); s.p("final", "pantalla.vert", "final.frag", "PROF 0."); s.p("olas", "pantalla.vert", "olas.frag", "PROF 0.")
             zs = e["zonas"]; L = 2048; dt = c.depth_texture((L * len(zs), L)); dt.compare_func = ""; fb = c.framebuffer(depth_attachment=dt); fb.use(); fb.clear(depth=1); c.enable(gl.DEPTH_TEST); c.disable(gl.CULL_FACE); ms = [s.orto(z, s.sol)[0] for z in zs]
             for i, m in enumerate(ms): fb.viewport = (L * i, 0, L, L); s.escena("sombra", dict(uVP=m), nada=("sierra", "fondo", "agua"))
             s.som = dict(uSombra=(dt, c.sampler(compare_func="<=", filter=(gl.LINEAR, gl.LINEAR), repeat_x=False, repeat_y=False)), uSombraZ=(dt, c.sampler(filter=(gl.NEAREST, gl.NEAREST), repeat_x=False, repeat_y=False)), uSM=np.stack(ms + [np.eye(4)] * (3 - len(ms))), uSMi=np.array([[2 * z["r"], .02 * z["r"] / 14 / (2 * z["f"]) + 1e-5, z["tapa"], 2 * z["f"]] for z in zs] + [[1, 0, 0, 1]] * (3 - len(zs))), uNS=len(zs))
@@ -97,6 +97,9 @@ class Vista:
         esc_ = lambda pr, fb, vp, **x: (fb.use(), c.enable(gl.DEPTH_TEST), s.escena(pr, dict(com, **s.som, **dict(x, uVP=vp))))
         rb = lambda m: c.framebuffer([c.renderbuffer((W, H), 4, samples=m)], c.depth_renderbuffer((W, H), samples=m)); tx = lambda q, a, b: c.texture((q[0], q[1]), 4); fm = rb(4); col, dep = c.texture((W, H), 4), c.depth_texture((W, H)); dep.compare_func = ""; dep.filter = gl.NEAREST, gl.NEAREST; col.repeat_x = col.repeat_y = False; fr_ = c.framebuffer([col], dep)
         fm.use(); fm.clear(0, 0, 0, 0, depth=1); c.front_face = "ccw"; c.enable(gl.CULL_FACE); c.enable_direct(0x809E); esc_("mat", fm, VP); c.disable_direct(0x809E); s.cie(fm, "cielo", com); c.copy_framebuffer(fr_, fm)
+        if "fuegos" in e:
+            s.uni = 0; pr = s.pr["efectos"]; s.pon(pr, **com); I = np.array([[*f[:3], tp, *b_] for f in e["fuegos"] for tp, b_ in [(1, (0, 0, k * .131 + f[1] * .077, f[3])) for k in range(16)] + [(0, (an * f[3], al * f[3], f[1] * .37 + f[0] * .11 + z, f[3])) for an, al, z in ((1.05, 1.30, 0), (.85, 1.0, .37), (.70, .72, .71))]], "f4"); fm.use(); c.enable(gl.DEPTH_TEST | gl.BLEND); c.disable(gl.CULL_FACE); c.blend_func = gl.ONE, gl.ONE_MINUS_SRC_ALPHA; fm.depth_mask = False
+            c.vertex_array(pr, [(c.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], "f4")), "2f", "q"), (c.buffer(I.tobytes()), "4f 4f/i", "a", "b")]).render(gl.TRIANGLE_STRIP, instances=len(I)); c.disable(gl.BLEND); fm.depth_mask = True; c.copy_framebuffer(fr_, fm)
         if "agua" in e:
             q = s.agua(); Es = (W // 2, H // 2); et = c.texture(Es, 4); ez = c.depth_texture(Es); ez.compare_func = ""; ez.filter = gl.NEAREST, gl.NEAREST; ez.repeat_x = ez.repeat_y = False; em = c.framebuffer([c.renderbuffer(Es, 4, samples=4)], c.depth_renderbuffer(Es, samples=4)); em.use(); em.clear(0, 0, 0, 0, depth=1); c.front_face = "cw"; c.enable(gl.CULL_FACE); esc_("espejo", em, VPE, uPx=2 / ge / Es[1]); c.front_face = "ccw"; e2 = c.framebuffer([et], ez); c.copy_framebuffer(e2, em); et.build_mipmaps(); et.filter = gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR; et.repeat_x = et.repeat_y = False
             a = e["agua"]; ot = []
@@ -117,4 +120,4 @@ class Vista:
         a = s.e["agua"]["lugar"]; js = f"""import {{readFileSync}} from 'node:fs'; const m = await import({json.dumps((AGUA / 'agua.js').as_uri())}); const l = n => JSON.parse(readFileSync(new URL(n, {json.dumps(AGUA.as_uri() + '/')}))); const d = l('lugares.json'); const vi = {json.dumps(s.e['agua'].get('viento'))}; if (vi) d.lugares[{json.dumps(a)}].viento.m_s = vi; const q = m.prepara(d, l('constantes.json'), {json.dumps(a)}, {95.6 * G}); console.log(JSON.stringify({{losas: m.LOSAS, fases: q.olas.map(o => [...m.fases(o, 40)]), u: m.uniformes(q)}}))"""
         return json.loads(subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True, check=True).stdout)
 if __name__ == "__main__":
-    obra, esc, sal, *r = sys.argv[1:]; ca = [x for x in r if "=" in x]; n = [int(x) for x in r if "=" not in x] or [1280, 720]; t = time.time(); v = Vista(obra, esc, ca); im = v.pinta(*n); im.save(sal); print(sal, im.size, v.ntri, "triángulos", round(time.time() - t, 1), "s")
+    obra, esc, sal, *r = sys.argv[1:]; ca = [x for x in r if "=" in x]; n = [int(x) for x in r if "=" not in x] or [1280, 720]; t = time.time(); v = Vista(obra, esc, ca, n[0] > n[1]); im = v.pinta(*n); im.save(sal); print(sal, im.size, v.ntri, "triángulos", round(time.time() - t, 1), "s")
