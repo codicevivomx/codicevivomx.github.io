@@ -13,6 +13,7 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, compr
   mkdirSync(salida, { recursive: true });
   const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg" };
   const srv = createServer((q, r) => {
+    if (q.url === "/favicon.ico") { r.writeHead(204); r.end(); return; }      // lo pide Chrome solo: no es de la página
     const f = rutaServida(raiz, q.url);
     readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } const tipo = { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" };
       if (comprimir && TEXTO.test(f) && /\bgzip\b/.test(String(q.headers["accept-encoding"] || ""))) {

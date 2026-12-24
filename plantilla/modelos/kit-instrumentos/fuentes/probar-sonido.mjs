@@ -1,12 +1,12 @@
 // Sonidos (8 dic, pensado para audífonos a volumen alto): el volumen empieza en 60 % y se recuerda; el sonido obedece solo
 // a él (23 dic, Gato: sin otro botón; con 0, silencio; con más, suena desde el primer toque), sin ráfagas, todos los sonidos reales a volumen parecido y nada pasa del
 // límite. Usa la balanza (carga rápido) y el microscopio. Abre las páginas con «?fuente» (código sin armar) para que el `import("../kit/sonido.js")` de la prueba sea el mismo módulo que usa la página.
-//   SITIO=<carpeta plantilla/interactivos> node probar-sonido.mjs
+//   node probar-sonido.mjs · SITIO=<carpeta interactivos> para otra copia · SALIDA=<carpeta>
 import { arrancar } from "./probador.mjs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const A = await arrancar({ raiz: process.env.SITIO, salida: process.env.SALIDA || "capturas-sonido" });
+const A = await arrancar({ raiz: process.env.SITIO || join(import.meta.dirname, "..", "..", "..", "interactivos"), salida: process.env.SALIDA || "capturas-sonido" });
 const res = [];
 const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok }); console.log(ok ? "ok " : "FALLA", prueba, JSON.stringify(extra)); };
 try {
