@@ -129,6 +129,7 @@ html.entrando .escena { pointer-events: none; }
 .pasos[data-lado="arriba"], .escena:has(> .mesa) > .pasos { left: 12px; right: 12px; top: max(calc(var(--arriba) + 186px), calc(var(--barra-abajo, 0px) + 64px)); bottom: auto; padding-bottom: 12px; border-radius: var(--r-tarjeta); box-shadow: var(--v-sombra), 0 0 0 1px var(--raya); }
 .paso-num, .paso-cifra { margin: 0; min-height: calc(40px * var(--e)); display: flex; align-items: baseline; gap: .3em; font-size: var(--t-chica); font-weight: 600; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
 .paso-cifra b { color: var(--tinta); font-size: var(--t-grande); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; }     /* el número grande lo pone kit/paneles.js; #paso-num queda para el lector de pantalla */
+.pasos:not(:has(> .pasos-min)) .paso-cifra { min-height: 0; } .pasos:not(:has(> .pasos-min)) .paso-cifra b { font-size: var(--t-texto); letter-spacing: 0; }   /* la guía puesta dentro de la página (amatl): sin botones a su lado, un renglón */
 .paso-texto { margin: 2px 0 6px; font-size: calc(16px * var(--e)); font-weight: 550; line-height: 1.35; text-wrap: pretty; }
 .paso-nota { margin: 0 0 4px; font-size: var(--t-chica); font-weight: 650; line-height: 1.3; color: var(--otra); }
 .paso-nota:empty { margin: 0; }
@@ -339,7 +340,7 @@ html.entrando .escena { pointer-events: none; }
   /* microscopio (con el mini ocular a la derecha): una fila más abajo, junto a «Laminilla», para no tocar el título */
   #app:has(.mini):not(:has(#ocular:not([hidden]))) .sonido-btn { top: calc(var(--arriba) + 80px); } }
 /* sobre el ocular, vidrio oscuro */
-#app:has(#ocular:not([hidden])) .sonido-btn { right: 12px; background: rgb(255 255 255 / .12); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
+#app:has(#ocular:not([hidden])) .sonido-btn { right: 12px; background: rgb(34 40 51 / .86); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
 
 /* ------------------------------------------------ vista por el ocular: oscura (kit/tema.js le pone el tema). El campo es el
    protagonista; abajo una fila compacta y el 3D de los controles, que se manipula con el dedo */
