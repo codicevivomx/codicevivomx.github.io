@@ -39,6 +39,8 @@
   .escena:has(#brazos:not([hidden])) .cv-porque:not(.abierto) { margin-bottom: 20px; }
   .escena:has(#pasos:not([hidden])):has(:is(#preparar, #alternativos)[open]) .cv-porque:not(.urge) { display: none; }
   .zona-conocer:has(> .cv-porque.urge) { z-index: 5; }
+  /* el de peligro no espera: sin Guíame, «Prepárate» se despliega desde arriba y el botón baja a la fila que quedó libre */
+  .escena:has(#pasos[hidden]):has(#preparar[open]) .cv-porque.urge:not(.abierto) { margin-bottom: -24px; }
 }
 .escena:has(.porque-boton:not([hidden])) #pista { visibility: hidden; }   /* el renglón de ayuda cae en el mismo lugar */
 @media (max-width: 599px) { .porque-texto, .cv-porque.abierto .porque-boton { font-size: calc(16px * var(--e)); } }

@@ -58,6 +58,7 @@ const MM = 0.001;
 const ALTO_MAX = 105;             // mm: la punta del bulbo sobre el fondo del vaso, con la pinza hasta arriba (fuera del agua)
 const AGARRE = 0.282;             // m desde la punta: la pinza lo toma arriba de la escala (que llega a 0.275)
 const ANILLO_Y = 0.211;           // m: el anillo se baja para que la flama azul toque la tela
+const leyendo = () => !!GUIAME?.G.activa && !!pasosGuia[GUIAME.G.paso]?.tlamatini;   // la predicción o su comparación: con el tiempo acelerado, el vaso se secaba mientras el alumno lee
 const SEG_POR_MIN = 8;            // tiempo acelerado: un minuto de la práctica = 8 s
 const MEDIA_VIDA = 3;             // s: la columna recorre la mitad de lo que le falta cada 3 s (ilustrativo)
 const DEDO_C = 34, CORTADA_C = 4;
@@ -450,8 +451,9 @@ function fisica(dt, t) {
   if (pausa) return false;
   const h = dt / 1000, antes = E.real, aguaAntes = E.temperatura_del_agua;
   pasoVaso(h);
-  if (calentando() || E.minuto > 0) E.minuto += calentando() ? h / SEG_POR_MIN : 0;
-  pasoAgua(calentando() ? h / SEG_POR_MIN : h / 60);   // el tiempo solo se acelera con la flama
+  const segPorMin = calentando() && !leyendo() ? SEG_POR_MIN : 60;   // el tiempo solo se acelera con la flama
+  if (calentando()) E.minuto += h / segPorMin;
+  pasoAgua(h / segPorMin);
   const obj = objetivoBulbo();
   tBulbo = obj; E.temperatura_del_bulbo = obj;
   E.real += (obj - E.real) * (1 - Math.pow(0.5, h / MEDIA_VIDA));

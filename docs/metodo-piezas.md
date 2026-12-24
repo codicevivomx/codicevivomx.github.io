@@ -300,3 +300,8 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Mesa aprobada por Gato: resina oscura mate, estructura metálica, pared blanca fría y piso gris claro. Todavía no está en las piezas.
 - Falta: niveles de la probeta y probar en un cel real.
 - Los `.glb` sueltos de `interactivos/separacion/` ya no se piden. Siguen ahí hasta que Gato autorice borrarlos.
+
+## Estado al 24 dic (carril E: Tlamatini, Amatl y «¿Por qué?» con la Interfaz 1.0)
+- Misterio, predicción, comparación, cuaderno y «¿Por qué?» con la Interfaz 1.0. Antes y después: `docs/interfaz-e/`.
+- Ocho misterios aprobados por Gato. Conectados: tiras de pH, probeta, dinamómetro y termómetro.
+- Falta: que C conecte mechero, separación, balanza y estereoscopio (pedido en `docs/carriles/E.md`), y probar en un cel real.

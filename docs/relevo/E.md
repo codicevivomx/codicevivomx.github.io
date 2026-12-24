@@ -1,88 +1,71 @@
 # Relevo · carril E
 
-Rama `motores/por-que` (carpeta `biblioteca-e`, puerto 8005). `motores/amatl` queda congelada. 23 dic 2026.
-Lo mío: `kit/guiame.js` (Tlamatini), `kit/cuaderno.js` (Amatl), `contenido/por-que/`, `contenido/misterios/`,
-`interactivos/amatl/`, `probar-amatl.mjs`, `probar-por-que.mjs`. Historial largo: [../carriles/E.md](../carriles/E.md).
+Rama `motores/por-que` (carpeta `biblioteca-e`, puerto 8005). `motores/amatl` queda congelada. 24 dic 2026.
+Lo mío: `kit/guiame.js` (Tlamatini), `kit/cuaderno.js` y `kit/cuaderno-red.js` (Amatl), `kit/interfaz.css` y `.js`,
+`kit/tlamatini.css`, `kit/por-que.js`, `contenido/por-que/`, `contenido/misterios/`, `interactivos/amatl/`, `probar-amatl.mjs`,
+`probar-por-que.mjs`, `tlamatini-pieza.mjs`. Historial y pedidos: [../carriles/E.md](../carriles/E.md).
 
-## Encargo del 23 dic (noche)
+## Encargo del 23 dic (tercero)
 
 | Punto | Estado |
 |---|---|
-| 1. Trece cambios de «sale» | Hecho. Los textos no cambiaron |
-| 2. Aviso de gas: «avisa y sal» | **Detenido: decide Gato** (abajo) |
-| 3. Amatl: página «Clasificación» | Hecho en Amatl 1.2.0. Falta una palabra de B en Clasifica |
-| 4. Tlamatini: predicción que se repite | Hecho en Tlamatini 1.2.0. Vacunas todavía no la usa |
-| 5. Misterios de ocho piezas | Borradores para aprobar: [../../contenido/misterios/LEER.md](../../contenido/misterios/LEER.md) |
+| 1. Aviso de gas | Hecho en «¿Por qué?», en los datos del termómetro y en la ficha del maestro. En la pieza del mechero lo cambia C |
+| 2. Interfaz 1.0 | Hecho en cuaderno, misterio, predicción y «¿Por qué?». Capturas: [../interfaz-e/](../interfaz-e/) |
+| 3. Cambios a los misterios | Hechos los ocho |
+| 4. Conectar | pH, probeta, dinamómetro y termómetro: conectados. Mechero, separación, balanza y estereoscopio: datos listos, los conecta C |
+| 5. «El canal» (B) | Hecho: respuesta «no se sabe» y hoja para dibujar una red |
 
-**Nada de esto está conectado a una pieza.** La unidad de B sigue igual: todo lo nuevo es opcional.
+## Cómo quedó
 
-## Punto 2: lo que dicen las fuentes del gas
-
-Ninguna contradice «no enciendas nada, no toques apagadores, avisa». En dos cosas sí dicen algo distinto a la orden:
-
-| Fuente | Abrir puertas y ventanas | Salir |
-|---|---|---|
-| UABC, manual de química | Sí | No lo menciona |
-| Alcaldía Coyoacán | Sí | No lo menciona |
-| Repsol | Sí, antes de cerrar la llave | Solo si el olor es muy fuerte |
-| UNAM (ICAyCC) | Si es pertinente | Si la fuga es grande o de cilindro; pone la llave primero |
-
-- La orden quitaría «abre ventanas», que hoy sí dice la pieza, y saldría siempre.
-- Propuesta: «No enciendas nada ni toques apagadores. Si puedes sin riesgo, cierra la llave y abre las ventanas. Avisa a tu
-  maestro y sal.» Salir siempre es más prudente que las fuentes, no contrario.
-- Al decidir, el aviso se cambia en `mechero/quemador.js` (dos lugares), `datos-instrumentos/mechero.json` (tres) y
-  `huele_a_gas` en `contenido/por-que/mechero.json`. Las piezas son de C.
+- **Una sola fuente:** los misterios se editan en `contenido/misterios/misterios.json`; `revisar.mjs --piezas` los copia a cada pieza.
+- **Hervor:** sale de Ollin y del lugar elegido en Ajustes. Sin elegir, 92.4 °C (Ciudad de México), igual que el mechero. En la playa, «cerca de 100».
+- **Toda página con Tlamatini enlaza `kit/tlamatini.css`.** Sin él, el misterio sale con el estilo viejo.
+- **La unidad de B no necesita cambios:** lo nuevo es opcional.
+- **Termómetro:** mientras se lee una predicción o su comparación, el reloj ya no corre acelerado. Antes el vaso se secaba y se estrellaba.
+- **Avisos en cel:** al predecir o comparar, el aviso se quita de encima de la tarjeta (`kit/paneles.js`).
+- **Termómetro a 360 px:** en «Guardarlo» la tarjeta tapaba el termómetro. Venía de antes; ya queda libre.
 
 ## Pedidos a otros carriles
 
-- **B, Clasifica** (ya conectada en `integracion/ronda-3`): al guardar, cambiar `tipo: "dibujo"` por `tipo: "clasificacion"`.
-- **B, Vacunas:** `T.repetir("brote", { en })` sustituye sus tres botones y `predTla`. Ejemplo en
-  [../receta-conectar-pieza.md](../receta-conectar-pieza.md) §4.
-- **C:** el aviso de gas, cuando Gato decida.
-- **C y D, al aprobar los misterios:** copiar `misterio` y `predicciones` a `"tlamatini"` del .json de la pieza. Balanza y
-  estereoscopio necesitan pasos nuevos (están en `pasos_nuevos` y `nota`).
-- **Dueño de separación:** a 1366 px, «Controles alternativos» tapa el botón «Resumen» (se ve en mis capturas; no lo toqué).
-- **A:** toqué §4 de `docs/receta-conectar-pieza.md`, que es suya.
+Completos, con el JSON para pegar, en [../carriles/E.md](../carriles/E.md), «23 dic (noche, tercer encargo)».
 
-## Dos cosas que conviene saber
-
-- **Separación:** la pieza recupera de 98.6 a 99.7 % de la sal, y una vez dio 100.1 %. Por eso no hay predicción de
-  «¿cuánta recuperarás?», y el texto 41 de «¿Por qué?» (`cuanto_recuperaste`) puede salir cuando casi no faltó nada.
-- **Estereoscopio:** ningún proceso de la SEP en su contenido (bio-8) pide ver animales completos. Ver
-  [../siguientes-piezas.md](../siguientes-piezas.md) §4.
+- **C:** conectar cuatro piezas, con pasos nuevos de Guíame en balanza (`practicas.monedas`) y estereoscopio (`luz_abajo`, `apaga_abajo`); cambiar el aviso de gas del mechero.
+- **F:** cinco piezas de la interfaz que faltan para el kit.
+- **B:** cómo usar lo de «El canal»; al unir, que se quede con sus `index.html` de clasifica y vacunas; su ficha de la balanza trae mal
+  el número de preguntas (viene así desde `main`).
+- **A:** el empaquetador USB no copia `plantilla/interfaz/`; el botón «Ajustes» sale café; toqué tres archivos suyos.
+- **D:** anoté el termómetro en `probar-ollin.mjs`.
 
 ## Cómo se prueba
 
 ```
-node contenido/por-que/revisar.mjs        # 41 textos; falla si uno que cuenta un error sale al hacer bien un paso
-node contenido/misterios/revisar.mjs      # 8 misterios; con --pagina rehace LEER.md
-CARRIL=E PUERTO=8005 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-amatl" "node plantilla/modelos/kit-instrumentos/fuentes/probar-amatl.mjs"
+node contenido/por-que/revisar.mjs
+node contenido/misterios/revisar.mjs      # 8 misterios; falla si una pieza no tiene la copia al día
+CARRIL=E PUERTO=8005 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "captura-ph" "SOLO=arranque,tlamatini,guia node plantilla/modelos/tiras-ph/fuentes/captura-ph.mjs"
 ```
 
-Igual con `probar-por-que.mjs` (`SOLO=separacion` hace una pieza; `REAL=no` se salta las piezas reales).
+Una ficha a la vez por chat: si formas otra, sale sin correr.
 
-Resultados del 23 dic, todo bien, con las capturas vistas:
+## Resultados
 
-| Suite | Revisiones |
-|---|---|
-| `probar-amatl` a 360, 390, 412 y 1366 | 192 |
-| `probar-por-que` con piezas de mentira | 52 |
-| `probar-por-que` en separación, la pieza real | 13 |
-| `probar-motores` de la unidad de B, sin cambiarle nada | todo bien |
-| `lint`, `tipos`, `armar:revisar`, `revisar:duenos`, `revisar:motores`, `revisar:sonido` | todo bien |
+| Prueba | Dónde | Resultado |
+|---|---|---|
+| Amatl y Tlamatini | PC, 24 dic | Todo bien |
+| pH, probeta y dinamómetro (misterio y Guíame) | PC, 24 dic | Todo bien |
+| Termómetro | PC, 24 dic | Todo bien: Guíame completo a 360, 390 y 412 px con el último cambio (47 de 47); misterio y física, en la corrida anterior |
+| «¿Por qué?» completo | GitHub, `4eb2d88e` | 98 de 99. La falla (el botón del gas tocaba «Prepárate» a 360 px) ya está corregida y el mechero pasó 14 de 14 en la PC |
+| Unidad y célula de B con mi kit | PC, 24 dic | Todo bien |
+| Fichas del maestro | PC, 24 dic | 1 falla de antes: el número de preguntas de la balanza. Cada ficha cabe en una hoja carta |
+| `probar-interfaz` (de F) | GitHub, `4eb2d88e` | 4 fallas en sus pantallas. Cambian entre corridas; no toqué ese archivo |
 
-**GitHub, corrida 336 (`05b170e7`):** en rojo por una sola falla, en `separacion-2`; «¿Por qué?» completo y lo demás, bien.
-
-- La falla: «vaciar_sal: llevarlo al vaso y ladearlo despacio lo vacía», dos veces seguidas en la misma corrida.
-- No viene de este cambio: la página carga `armado/separacion.js`, idéntico al de la corrida 325, donde pasó. También falló en la
-  332 (`unidades/lo-vivo-motores`, sin Tlamatini 1.2.0). Pasó en la 317, 325, 329 (`main`), 330 y 333.
-- Causa sin encontrar. No la agregué a `fallas-conocidas.json`: le toca a su dueño.
 
 ## Sin comprobar
 
-Celular real, Safari, Firefox, lector de pantalla y letra grande. Rendimiento sin medir
-([../medidas-pendientes.md](../medidas-pendientes.md)).
+Celular real, Safari, Firefox y lector de pantalla. El último commit, en GitHub: revisar su corrida. Rendimiento sin medir ([../medidas-pendientes.md](../medidas-pendientes.md)).
 
 ## Lo que sigue
 
-1. Gato: punto 2 y aprobar los misterios. 2. Corregir lo que pida. 3. Conectar: lo hace el dueño de cada pieza.
+1. Gato prueba en su cel las cuatro piezas conectadas.
+2. C conecta mechero, separación, balanza y estereoscopio.
+3. `diseno/pagina` avanzó después de `9fef2aab`, que es la versión unida aquí. Al traer la nueva choca `probar-salon.mjs`, de F.
+4. En el termómetro, con Guíame abierto, «Controles alternativos» tapa parte de «Conocer» y «Ponte a prueba» en el cel. Viene de antes; no lo toqué.
