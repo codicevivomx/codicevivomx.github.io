@@ -1,7 +1,7 @@
-// Mesas de ejemplo de Maitl (interactivos/maitl/mesas/) con dedos de verdad: la etapa 3 (huecos y objetos acostados).
-// La lógica sola: probar-maitl-huecos.mjs. Las ayudas (llevar, bajar…) son las de probar-maitl.mjs.
+// Mesas de ejemplo de Maitl (interactivos/maitl/mesas/) con dedos de verdad: etapa 3 (huecos y objetos acostados) y
+// etapa 4 (agarres, herramientas y la mano que rodea el aire caliente). La lógica sola: probar-maitl-huecos.mjs y probar-maitl-agarres.mjs. Las ayudas (llevar, bajar…) son las de probar-maitl.mjs.
 // uso: node probar-maitl-mesas.mjs [raiz plantilla/interactivos] [carpeta de capturas]   (Node ≥ 22, Chrome, con turno)
-//      ANCHO=360 node probar-maitl-mesas.mjs      (un solo tamaño)
+//      ANCHO=360 MESA=agarres node probar-maitl-mesas.mjs      (un solo tamaño, una sola mesa)
 import { arrancar } from "./probador.mjs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -58,6 +58,16 @@ async function llevar(x, z, tol = 0.004, vueltas = 4) {
 // la flecha pegada al objeto: dónde está y si el dedo la alcanza (ningún control de la página cae encima: el dedo llega al lienzo)
 const flecha = () => ev(`(() => { const q = ${P}.M.elementos.flecha, r = q.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   return { ver: !q.hidden && getComputedStyle(q).visibility !== "hidden", x, y, w: r.width, h: r.height, izq: r.left, der: r.right, arr: r.top, aba: r.bottom, libre: document.elementFromPoint(x, y) === document.querySelector("canvas") }; })()`);
+async function altura(h, tol = 0.002, vueltas = 4) {
+  for (let k = 0; k < vueltas; k++) {
+    const d = await ev(`(() => { const m = ${P}.M, n = m.nucleo; if (!n.mano) return null; const o = n.objeto(n.mano.id), a = m.pantallaDe([o.x, o.y, o.z]), b = m.pantallaDe([o.x, ${h}, o.z]); return { y: o.y, dy: b.y - a.y }; })()`);
+    if (!d || Math.abs(d.y - h) <= tol) return true;
+    const fl = await flecha(); if (!fl.ver) return false;
+    const dy = Math.max(6 - fl.y, Math.min(634 - fl.y, d.dy));
+    await arrastre({ x: fl.x, y: fl.y }, { x: fl.x, y: fl.y + dy }, 10); await quieto();
+  }
+  return Math.abs((await ev(`(() => { const n = ${P}.M.nucleo; return n.mano ? n.objeto(n.mano.id).y : ${h}; })()`)) - h) <= tol * 2.5;
+}
 // bajar con la flecha hasta tocar lo que hay debajo (y un poco más, como quien lo asienta)
 async function bajar(vueltas = 4) {
   for (let k = 0; k < vueltas; k++) {
@@ -76,8 +86,10 @@ const donde = (id) => nuc(`(({ x, y, z, tumbo }) => ({ x, y, z, tumbo }))(n.obje
 const cerca = (a, b, tol = 0.003) => Math.hypot(a.x - b.x, a.z - b.z) < tol;
 const TAM = [[360, 640], [390, 844], [412, 915], [1280, 720], [1920, 1080]].filter(([w]) => !process.env.ANCHO || +process.env.ANCHO === w);
 
+const HAY = (m) => !process.env.MESA || process.env.MESA === m;
+
 try {
-  for (const [ancho, alto] of TAM) {
+  if (HAY("huecos")) for (const [ancho, alto] of TAM) {
     console.log(`== huecos · ${ancho} × ${alto}`);
     await A.abrir("maitl/mesas/index.html?mesa=huecos", { ancho, alto, dpr: ancho < 500 ? 3 : 1, listo: `!!window.${P} && ${P}.listo()` });
     await quieto(); await A.foto(`huecos-${ancho}-0-inicio.png`);
@@ -130,6 +142,50 @@ try {
     await toca("touchEnd", []); await quieto();
     ok((await nuc("n.mano?.id")) === "botella" && cam0 !== JSON.stringify(await ev(`${P}.cam()`)) && cerca(o0, await donde("botella"), 0.002), "dos dedos giran la cámara; no la sueltan ni la mueven");
     await reiniciar(); ok((await ev(`${P}.hechas()`)).length === 0 && cerca(await donde("vaso"), { x: -0.1, z: 0.05 }, 0.001), "«Empezar de nuevo» deja todo en su lugar");
+  }
+  if (HAY("agarres")) for (const [ancho, alto] of TAM) {
+    console.log(`== agarres · ${ancho} × ${alto}`);
+    await A.abrir("maitl/mesas/index.html?mesa=agarres", { ancho, alto, dpr: ancho < 500 ? 3 : 1, listo: `!!window.${P} && ${P}.listo() && ${P}.MANO?.lista` });
+    await quieto(); await A.foto(`agarres-${ancho}-0-inicio.png`);
+    ok((await ev(`${P}.revisar()`)).length === 0, "la mesa empieza sin nada encimado");
+    const paso = (q) => ev(`${P}.EV.some((e) => e.join() === "${q}")`);
+    // la columna: cuánto se ha metido la mano en ella desde aquí (se mira en cada cuadro)
+    await ev(`(() => { window.__peor = -1; const n = ${P}.M.nucleo, ver = () => { const p = n.puntoMano(); if (p && ${P}.X.E.prendida && p.y > 0.11501 && p.y < 0.31499) window.__peor = Math.max(window.__peor, 0.035 - Math.hypot(p.x, p.z + 0.04)); requestAnimationFrame(ver); }; ver(); return true; })()`);
+    await toque(await pantalla("capsula")); await A.w(300);
+    ok(!(await nuc("n.mano")) && (await paso("negar,capsula,caliente")), "caliente, con la mano no se toma");
+    await tomar("pinzas"); ok((await ev(`${P}.MANO.estado().pose`)) === "aros" && (await ev(`${P}.MANO.visible`)), "la mano aparece con los dedos en los aros");
+    await A.foto(`agarres-${ancho}-1-pinzas.png`);
+    await toque(await pantalla("capsula")); ok(await hasta(`${P}.M.sostiene() === "capsula" && ${P}.M.herramienta() === "pinzas"`, 4000), "tocar la cápsula con las pinzas en la mano la prende"); await quieto();
+    await llevar(0, -0.04, 0.003); await altura(0.15); await quieto();
+    ok(await paso("entrar,capsula,flama"), "con las pinzas la cápsula llega a la flama"); await A.foto(`agarres-${ancho}-2-flama.png`);
+    ok((await ev("window.__peor")) < 1e-5, "y la mano queda fuera del aire caliente");
+    await altura(0.2); await llevar(-0.015, 0.11, 0.003); await bajar(); await hasta(`${P}.M.sostiene() === "pinzas"`, 3000);
+    ok(await paso("poner,capsula,azulejo") && (await nuc("n.mano?.id")) === "pinzas", "al dejarla en el azulejo, las pinzas siguen en la mano");
+    // dos dedos sobre la herramienta: abren y aprietan; la cámara no se mueve
+    await quieto(); await A.w(5200); const cam0 = JSON.stringify(await ev(`${P}.cam()`));
+    const pt = await ev(`(() => { const o = ${P}.M.nucleo.objeto("pinzas"); return [-0.05, 0.03].map((d) => ${P}.M.pantallaDe([o.x + d, o.y + 0.006, o.z])); })()`), apr = await ev(`${P}.EV.filter((e) => e[0] === "apretar").length`);
+    const m = { x: (pt[0].x + pt[1].x) / 2, y: (pt[0].y + pt[1].y) / 2 };
+    await toca("touchStart", [pt[0]]); await A.w(30); await toca("touchStart", pt);
+    for (let k = 1; k <= 10; k++) { await toca("touchMove", pt.map((q) => ({ x: q.x + (m.x - q.x) * k * 0.07, y: q.y + (m.y - q.y) * k * 0.07 }))); await A.w(16); }
+    await toca("touchEnd", []); await quieto();
+    ok((await ev(`${P}.EV.filter((e) => e[0] === "apretar").length`)) === apr + 1 && JSON.stringify(await ev(`${P}.cam()`)) === cam0, "dos dedos sobre las pinzas las aprietan y la cámara no se mueve");
+    const s = await libre(40, 0) || { x: ancho / 2, y: alto * 0.6 };
+    await toca("touchStart", [s, { x: s.x + 60, y: s.y }]); for (let k = 1; k <= 10; k++) { await toca("touchMove", [{ x: s.x + 6 * k, y: s.y }, { x: s.x + 60 + 6 * k, y: s.y }]); await A.w(16); } await toca("touchEnd", []); await quieto();
+    ok(JSON.stringify(await ev(`${P}.cam()`)) !== cam0 && (await ev(`${P}.M.herramienta()`)) === "pinzas", "dos dedos fuera de ellas sí giran la cámara, sin soltarlas");
+    await ev(`${P}.ponerCam("completa")`); await llevar(0.137, 0.12, 0.01); await bajar(); await quieto(); ok(!(await nuc("n.mano")), "las pinzas se dejan en la mesa");
+    // ya fría, con la mano; y al cruzar sobre la flama, la mano la rodea
+    await tomar("capsula"); ok((await nuc("n.puntoMano()?.agarre")) === "borde" && (await ev(`${P}.MANO.estado().pose`)) === "pellizcar", "ya fría se toma del borde, con pellizco");
+    await altura(0.18); await llevar(-0.12, -0.074); await llevar(0.12, -0.074); await quieto();
+    ok((await paso("rodear,capsula,aire")) && (await ev("window.__peor")) < 1e-5 && (await donde("capsula")).x > 0.1, `la mano rodea el aire caliente y sigue (se metió ${((await ev("window.__peor")) * 1000).toFixed(2)} mm)`);
+    await llevar(0, -0.074, 0.05); await A.foto(`agarres-${ancho}-3-rodea.png`);
+    const h = await ev(`${P}.hechas()`); ok(h.length === 4, `las cuatro tareas quedan marcadas (${h})`); await ev(`${P}.M.soltar()`); await quieto(); await A.w(800);
+    ok((await ev(`${P}.revisar()`)).length === 0 && !(await ev(`${P}.MANO.visible`)), "nada quedó encimado y la mano se fue");
+    await reiniciar(); await tomar("tubo"); await A.foto(`agarres-${ancho}-4-tubo.png`);
+  }
+  if (HAY("mano")) {
+    console.log("== otra mano, sin tocar la página");
+    await A.abrir("maitl/mesas/index.html?mesa=agarres&mano=solida", { ancho: 390, alto: 844, dpr: 3, listo: `!!window.${P} && ${P}.listo() && ${P}.MANO?.lista` }); await quieto();
+    await tomar("pinzas"); await A.w(500); ok((await ev(`${P}.MANO.modelo()`)) === "solida" && (await ev(`${P}.MANO.estado().pose`)) === "aros", "?mano=solida cambia modelo y aspecto, con la misma postura"); await A.foto("mano-solida.png");
   }
 } catch (e) { console.log("  MAL se cortó:", e.message); mal++; }
 const errs = await ev("JSON.stringify(window.__errores||[])").catch(() => "[]"); ok(errs === "[]", `sin errores (${errs})`);

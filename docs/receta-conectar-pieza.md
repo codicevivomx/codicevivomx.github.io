@@ -70,6 +70,30 @@ Lo que descansa en algo que la página mueve (la laminilla en la platina, el got
 - `mesa`: el tablero. Da `limites` un poco más grandes que él; lo que se suelte fuera cae y regresa a su `casa`.
   `alSalirse(obj)` es para dar el aviso; si regresa `false`, tu página lo acomoda.
 
+**Agarres, herramientas y aire caliente** (Maitl 1.6.0; `maitl/mesas/agarres.json` y `maitl/mesas/agarres.js`):
+
+```json
+"pinzas":  { "material": "metal", "masa_g": 90, "herramienta": { "punta": [-0.1, 0.006, 0], "tol_mm": 15 }, "forma": …,
+             "agarres": [ { "id": "aros", "en": [0.09, 0.006, 0], "postura": "aros", "eje": [0, 0, 1], "desde": [1, -0.25, 0.5] } ] },
+"capsula": { "material": "porcelana", "masa_g": 45, "forma": …,
+             "agarres": [ { "id": "borde", "en": [0, 0.026, 0.034], "postura": "pellizco", "si": "fria" },
+                          { "id": "borde_pinzas", "en": [0.034, 0.024, 0], "postura": "aros", "con": "pinzas" } ] }
+```
+
+```js
+const M = crearMano({ …, tacto: T,
+  condiciones: { fria: (o) => temperatura(o.id) < 50 || "caliente" },          // true, o el motivo que llega a alNegar (en una pieza, de Ollin)
+  desvios: () => (prendida ? [{ id: "aire", x, y, z, radio: 0.035, alto: 0.2 }] : []),   // y = donde empieza la columna
+  alRodear: () => aviso("Arriba de la flama sube aire caliente."),
+  alTomar: (o, d) => { if (d?.con) …; } });                                     // d.con: la herramienta con que se tomó
+```
+
+- `en` y `punta` se miden desde la base del objeto, de pie. Al tomar, la `punta` queda en el `en` de ese agarre.
+- Posturas: `pellizco`, `puño`, `palma`, `aros`, `mango`, `dos_dedos`, `punta`, `lapiz`, `girar`. `eje` es la dirección de la pieza que cruza la mano y
+  `desde`, de dónde llega la muñeca.
+- Las ramas de la herramienta las mueve tu página con `M.nucleo.objeto("pinzas").cierre` (0 abierta, 1 apretada).
+- La mano que se ve: `seguirMaitl(MANO, M, camara, { desvios })` de `kit/manos.js` (`docs/manos.md`).
+
 **No programes:** topes con `Math.min/max` a mano, clics de muesca, inercia, vibraciones sueltas, «imanes» que jalen
 el objeto a su lugar, ni otro camino para teclado o controles alternativos.
 
@@ -77,7 +101,9 @@ el objeto a su lugar, ni otro camino para teclado o controles alternativos.
 doble) · topes que dependen del estado escritos fijos (usa `CT.limites(id, min, max)`) · reiniciar sin `CT.poner`,
 y el control se queda con el valor viejo · olvidar `CT.revisar()` en la prueba (devuelve lo mal declarado) · vaso
 sin `recibe`: niega lo que le pongas · nodo con el origen en el centro: la forma se mide desde la base (usa `base`) · acostar tú
-el modelo: lo pinta Maitl con el nodo de pie · `casa` de dos cosas en el mismo lugar.
+el modelo: lo pinta Maitl con el nodo de pie · `casa` de dos cosas en el mismo lugar · preguntar
+`M.sostiene() === "pinzas"` cuando ya llevan algo (usa `M.herramienta()`) · un agarre dentro del aire caliente: la mano nunca llega ·
+`forma` de la herramienta más gruesa que la real: choca con la mesa antes de llegar al borde.
 
 ## 2. Ollin · lo que pasa
 

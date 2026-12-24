@@ -1,4 +1,4 @@
-// Mesas de ejemplo de Maitl: una por etapa (docs/maitl-tacto.md §9). ?mesa=huecos. Aquí no hay modelos: cada cosa se
+// Mesas de ejemplo de Maitl: una por etapa (docs/maitl-tacto.md §9). ?mesa=huecos | agarres. Aquí no hay modelos: cada cosa se
 // dibuja con la forma que declara en su .json, así lo que se ve es exactamente lo que choca. Cópiala para empezar una pieza.
 // Ganchos de prueba en window.__mesas (los usa kit-instrumentos/fuentes/probar-maitl-mesas.mjs).
 import * as THREE from "three";
@@ -10,6 +10,8 @@ import { instalarAvisos } from "../../kit/aviso-error.js";
 import { leerTacto } from "../../kit/tacto.js";
 import { mallasDe } from "./figuras.js";
 import huecos from "./huecos.json" with { type: "json" };
+import agarres from "./agarres.json" with { type: "json" };
+import { crear as crearAgarres } from "./agarres.js";
 
 instalarAvisos("maitl-mesas");
 const $ = (id) => document.getElementById(id);
@@ -17,8 +19,11 @@ const MESAS = {
   huecos: { datos: huecos, titulo: "Huecos y objetos acostados",
     nombres: { vaso: "el vaso", canica: "la canica", cubo: "el cubo", termometro: "el termómetro", tubo: "el tubo", botella: "la botella" },
     tareas: [["meter", "Mete la canica en el vaso y mueve el vaso"], ["parado", "Para el termómetro dentro del vaso"], ["gradilla", "Saca el tubo de su gradilla y déjalo en la mesa"], ["fuera", "Suelta algo fuera de la mesa: regresa a su lugar"]] },
+  agarres: { datos: agarres, extra: crearAgarres, titulo: "Agarres y herramientas",
+    nombres: { pinzas: "las pinzas de crisol", pinza_tubo: "la pinza de madera", capsula: "la cápsula", tubo: "el tubo" },
+    tareas: [["pinzas", "Toma las pinzas y toca la cápsula caliente"], ["flama", "Llévala a la flama"], ["azulejo", "Déjala en el azulejo a enfriar"], ["rodear", "Pasa la mano por arriba de la flama"]] },
 };
-const cual = new URLSearchParams(location.search).get("mesa"), MESA = MESAS[cual in MESAS ? cual : "huecos"];
+const pedida = new URLSearchParams(location.search).get("mesa"), cual = pedida in MESAS ? pedida : "huecos", MESA = MESAS[cual];
 const T = leerTacto(MESA.datos), NOMBRE = MESA.nombres;
 $("titulo").textContent = MESA.titulo;
 for (const [id, texto] of MESA.tareas) { const li = document.createElement("li"); li.id = `t-${id}`; li.textContent = texto; $("tareas").appendChild(li); }
@@ -45,6 +50,7 @@ function figura(id, forma, mat) {
   for (const o of Object.values(T.objetos)) { const g = figura(o.id, o.forma, o.material); g.position.set(...o.casa); escena.add(g); NODOS[o.id] = g; }
 }
 escena.updateMatrixWorld(true);
+for (const id of Object.keys(MESAS)) if (id !== cual) { const a = document.createElement("a"); a.href = `?mesa=${id}`; a.textContent = MESAS[id].titulo; $("otras").appendChild(a); }
 
 // ---------------------------------------------------------------- cámara
 const VISTAS = { completa: { p: [0, 0.62, 0.86], t: [0, 0.05, 0.01] }, lado: { p: [0, 0.2, 1.0], t: [0, 0.08, 0] }, arriba: { p: [0, 1.1, 0.12], t: [0, 0, 0.01] } };
@@ -68,26 +74,31 @@ $("vistas").addEventListener("click", (ev) => { const b = ev.target.closest("but
 // ---------------------------------------------------------------- la mano: todo lo demás sale de los datos
 let hastaCuando = 0;
 function pista(texto, aviso = false, ms = 2500) { $("pista").textContent = texto; $("pista").classList.toggle("aviso", aviso); hastaCuando = performance.now() + ms; }
+const X = MESA.extra?.({ escena, renderer, camara, NODOS, pista, hecha }) || null;          // lo propio de esta mesa
 const EV = [], anota = (...e) => { EV.push(e); if (EV.length > 200) EV.shift(); };
 const M = crearMano({
-  camara, lienzo: renderer.domElement, controles, escena, contenedor: $("escena"), camaraKit: CAM, alternativos: $("mandos"), tacto: T,
+  camara, lienzo: renderer.domElement, controles, escena, contenedor: $("escena"), camaraKit: CAM, alternativos: $("mandos"), tacto: T, ...X?.opciones,
   objetos: Object.entries(NODOS).map(([id, nodo]) => ({ id, nodo })),
   // la mano pasa un poco de la orilla de la mesa: lo que se suelta ahí se cae y regresa a su lugar
   limites: { x: [T.mesa.x[0] - 0.05, T.mesa.x[1] + 0.05], z: [T.mesa.z[0] - 0.05, T.mesa.z[1] + 0.05], yMax: 0.32 }, plano: () => 0.2,
-  alTomar: (o) => { anota("tomar", o.id); pista("Un dedo lo mueve y dos mueven la cámara. La flecha lo sube y lo baja."); },
+  alTomar: (o, d) => { anota("tomar", o.id, d?.con ?? "mano"); pista(T.objetos[o.id].herramienta ? "Ahora toca lo que quieres tomar con ella." : "Un dedo lo mueve y dos mueven la cámara. La flecha lo sube y lo baja."); X?.evento("tomar", o, d?.con); },
   alPoner: (o, s) => { anota("poner", o.id, s?.id ?? "mesa"); quedo(o, s); },
   alCaer: (o, d) => { anota("caer", o.id, d.sup?.id ?? "mesa"); quedo(o, d.sup); },
-  alNegar: (o, m) => { anota("negar", o.id, m); if (m === "aqui_no") pista(`Aquí no se deja ${NOMBRE[o.id]}.`, true); },
+  alNegar: (o, m) => { anota("negar", o.id, m); if (m === "aqui_no") pista(`Aquí no se deja ${NOMBRE[o.id]}.`, true); X?.evento("negar", o, m); },
+  alRodear: (o, d) => { anota("rodear", o.id, d.id); X?.evento("rodear", o, d.id); }, alTocarMal: (o, z) => { anota("mal", o.id, z); X?.evento("mal", o, z); },
+  alEntrar: (o, z) => { anota("entrar", o.id, z.id); X?.evento("entrar", o, z.id); }, alSalir: (o, z) => anota("salir", o.id, z), alApretar: (h, o) => anota("apretar", h.id, o?.id ?? null),
   alSalirse: (o) => { anota("salirse", o.id); hecha("fuera"); pista(`Se cayó ${NOMBRE[o.id]} de la mesa. Regresa a su lugar.`, true); },
 });
+const MANO = X?.conectar(M) || null;
 function quedo(o, s) {
   if (o.id === "canica" && s?.id === "vaso") hecha("meter");
   if (o.id === "termometro" && s?.id === "vaso") hecha("parado");
   if (o.id === "tubo" && !s) hecha("gradilla");
   pista(s ? `Quedó en ${NOMBRE[s.id] || `la ${s.id}`}.` : `Dejaste ${NOMBRE[o.id]} en la mesa.`, false, 1500);
+  X?.evento("quedo", o, s?.id ?? "mesa");
 }
 function reponer() {
-  M.cancelar();
+  M.cancelar(); X?.reiniciar();
   for (const r of T.inventario) { NODOS[r.id].position.set(...r.casa); NODOS[r.id].updateMatrixWorld(true); M.sincronizar(r.id, { motivo: "reinicio" }); }
   for (const li of $("tareas").children) li.classList.remove("hecha");
   return true;
@@ -99,13 +110,13 @@ let tAnt = 0, cuadros = 0;
 function cuadro(t) {
   requestAnimationFrame(cuadro);
   const dt = Math.min(100, t - (tAnt || t)) / 1000; tAnt = t;
-  CAM.revisar(t); controles.update(); M.cuadro(dt);
-  const m = M.nucleo.mano, est = m ? `En la mano: ${NOMBRE[m.id]}` : "Mano libre"; if ($("estado").textContent !== est) $("estado").textContent = est;
+  CAM.revisar(t); controles.update(); M.cuadro(dt); X?.cuadro(dt);
+  const m = M.nucleo.mano, est = m ? `En la mano: ${NOMBRE[m.id]}${m.con ? `, con ${NOMBRE[m.con]}` : ""}` : "Mano libre"; if ($("estado").textContent !== est) $("estado").textContent = est;
   if (hastaCuando && t > hastaCuando) { hastaCuando = 0; $("pista").classList.remove("aviso"); $("pista").textContent = m ? "Bájalo con la flecha para dejarlo, o usa «Soltar»." : "Toca un objeto para tomarlo."; }
   uTiempo.value = t / 1000; camara.updateMatrixWorld(); uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
   renderer.render(escena, camara); cuadros++;
 }
 requestAnimationFrame(cuadro);
 
-window.__mesas = { M, T, EV, CAM, NODOS, listo: () => cuadros > 3, reiniciar: reponer, ponerCam: (v) => { movida = false; ponerCamara(v); return true; }, revisar: () => M.nucleo.revisar(),
+window.__mesas = { M, T, EV, MANO, X, cual, CAM, NODOS, listo: () => cuadros > 3, reiniciar: reponer, ponerCam: (v) => { movida = false; ponerCamara(v); return true; }, revisar: () => M.nucleo.revisar(),
   cam: () => [...camara.position.toArray(), ...controles.target.toArray()].map((v) => +v.toFixed(5)), pantallaDe: (p) => M.pantallaDe(p), hechas: () => [...document.querySelectorAll("#tareas .hecha")].map((l) => l.id.slice(2)) };

@@ -93,8 +93,19 @@
 //  · Mal apoyado: si el centro queda fuera de lo único que lo sostiene, resbala hacia ese lado (estado «resbala») y cae.
 //  · Fuera de la mesa: cae (estado «fuera» al llegar al piso) y a los 0.6 s está en su casa, o junto a ella si está
 //    ocupada. alSalirse(obj) avisa; si la página regresa false, ella lo acomoda.
+// Agarres, herramientas y aire caliente (24 dic, etapa 4; docs/maitl-tacto.md §9):
+//     objetos: [{ id, …, agarres: [{ id, en: [x, y, z], postura, con?: "mano" | herramienta, si?, eje?, desde? }], herramienta?: { punta: [x, y, z], tol_m? }, no_tocar? }]
+//     condiciones: { fria: (obj) => true | "motivo" }     // contesta el «si» de los agarres
+//     desvios: () => [{ id, x, y, z, radio, alto }]       // columnas que la mano rodea (el aire caliente); lo que lleva sí puede entrar
+//  · N.tomar(id, { punto }) toma por el agarre permitido más cercano al dedo. Un objeto sin `agarres` se toma como siempre.
+//  · Con una herramienta en la mano, N.tomar(otro) la lleva hasta su agarre y lo prende (N.mano.va mientras llega). Desde
+//    ahí N.mano.id es lo que carga y N.mano.con la herramienta (estado «herramienta»): zonas, superficies y condiciones
+//    ven el objeto. Al ponerlo o soltarlo, la herramienta sigue en la mano. N.apretar() prende lo que la punta tenga a
+//    `tol_m`; N.abrir() lo suelta. objeto.cierre = 0 (abierta) … 1 (apretada), para pintarla.
+//  · N.puntoMano() dice dónde va la mano y con qué postura. Ese punto nunca entra en un desvío: va por su orilla y sigue.
+//    alRodear(obj, desvio) avisa al empezar; estado().mano.rodea dice cuál.
 //   rayo: { o: [x, y, z], d: [x, y, z] } (el dedo visto desde la cámara) · N.mano · N.objeto(id) · N.estado() · N.revisar()
-import { solido, tocan, cadaParte, acostada, girarAcostada, cabe, apoyoEn, bajoDe, masCerca } from "./formas.js";
+import { solido, tocan, cadaParte, juntas, acostada, girarAcostada, cabe, apoyoEn, bajoDe, masCerca } from "./formas.js";
 import { retraso_s } from "./tacto.js";
 const fin = (v) => typeof v === "number" && Number.isFinite(v);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -102,25 +113,30 @@ const G = 9.81;
 const LADEO_MAX = 4 * Math.PI / 180, LADEO_A = 3, LADEO_TAU = 0.08;   // inclinación de carga: 4° a 3 m/s² o más, suavizada 80 ms
 const MOTIVOS = ["reinicio", "rescate"];
 const CAIDA = 0.5, T_TUMBA = 0.25, V_VUELCA = 1, V_RESBALA = 0.25, T_FUERA = 0.6;   // m al piso · s en acostarse · m/s que tumban · m/s al resbalar · s para regresar
+const V_ACOMODA = 0.3, TOL_PUNTA = 0.015, T_ATORADA = 0.4, HOLGURA = 0.002;   // m/s en que la herramienta se acomoda a lo que prendió · m · s sin avanzar · m entre la mano y el aire caliente
 
 export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 },
-  superficies = () => [], zonas = () => [], obstaculos = () => [], fijos = () => [], plano = () => 0.12, puede = () => true, condicion = () => null,
+  superficies = () => [], zonas = () => [], obstaculos = () => [], desvios = () => [], fijos = () => [], condiciones = {}, plano = () => 0.12, puede = () => true, condicion = () => null,
   velocidad = 1.2, velocidadY = 0.5, cerca = 0.012, rasante = 0.02, inventario = null,
-  alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alTomarControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
+  alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alTomarControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
   const O = new Map(), TABLERO = Array.isArray(mesa.x) && Array.isArray(mesa.z) ? mesa : null;
   for (const o of objetos) {
     if (O.has(o.id)) throw new Error(`Maitl: el objeto «${o.id}» está dos veces`);
     const pie = o.forma ? solido({ id: o.id, forma: o.forma }) : null, rumbo = (fin(o.rumbo) ? o.rumbo : 0) * Math.PI / 180;
     if (pie) pie.de = o;                                // su tapa y su hueco reciben lo que diga o.acepta
-    O.set(o.id, { id: o.id, pie, reposo: o.reposo || "de_pie", rumbo, tumbo: { k: 0, rumbo }, casa: Array.isArray(o.casa) ? o.casa : [o.x || 0, o.y ?? mesa.y, o.z || 0], acomoda: true, dentro: null, desde_: typeof o.desde === "function" ? o.desde : null, x: o.x || 0, y: o.y ?? mesa.y, z: o.z || 0, radio: o.radio ?? 0.02, estado: "quieto", vy: 0, sobre: o.sobre ?? null, desde: 0,
+    O.set(o.id, { id: o.id, pie, reposo: o.reposo || "de_pie", rumbo, tumbo: { k: 0, rumbo }, casa: Array.isArray(o.casa) ? o.casa : [o.x || 0, o.y ?? mesa.y, o.z || 0], acomoda: true, dentro: null, agarres: Array.isArray(o.agarres) ? o.agarres : [], herramienta: o.herramienta || null, noTocar: Array.isArray(o.no_tocar) ? o.no_tocar : [], cierre: 0, desde_: typeof o.desde === "function" ? o.desde : null, x: o.x || 0, y: o.y ?? mesa.y, z: o.z || 0, radio: o.radio ?? 0.02, estado: "quieto", vy: 0, sobre: o.sobre ?? null, desde: 0,
       f: pie, material: o.material ?? null,
       masa: typeof o.masa === "function" ? o.masa : fin(o.masa_g) ? o.masa_g : null, vx: 0, vz: 0, ladeo: { x: 0, z: 0 }, px: o.x || 0, py: o.y ?? mesa.y, pz: o.z || 0 });
+  }
+  for (const o of O.values()) for (const a of o.agarres) {
+    if (a.si && typeof condiciones[a.si] !== "function") throw new Error(`Maitl: el agarre «${a.id}» de «${o.id}» pide «${a.si}» y la página no dio condiciones.${a.si}`);
+    if (a.con && a.con !== "mano" && !O.get(a.con)?.herramienta) throw new Error(`Maitl: el agarre «${a.id}» de «${o.id}» pide «${a.con}», que no está en la mesa como herramienta`);
   }
   // inventario (tacto.json): lo que está en la mesa desde el inicio; de esos objetos se vigilan los teletransportes
   const INV = Array.isArray(inventario) ? new Set(inventario) : null;
   if (INV) for (const id of INV) if (!O.has(id)) throw new Error(`Maitl: «${id}» está en el inventario y no en los objetos`);
   const NADA = /** @type {any[]} */ ([]);
-  const N = { mano: null, control: null, alejados: 0, teletransportes: /** @type {any[]} */ ([]), reinicios: 0, rescates: 0, masaDe, tomarControl, dedoEnControl, soltarControl, distanciaAlRayo, t: 0, sueltas: 0, puestas: 0, encajados: 0, fuera: 0, encajar, tomar, apuntar, mover, desapuntar, llevar, altura, soltar, cancelar, paso, apoyo, colocar, estado, revisar,
+  const N = { mano: null, control: null, alejados: 0, teletransportes: /** @type {any[]} */ ([]), reinicios: 0, rescates: 0, masaDe, tomarControl, dedoEnControl, soltarControl, distanciaAlRayo, t: 0, sueltas: 0, puestas: 0, encajados: 0, fuera: 0, encajar, tomar, apretar, abrir, puntoMano: () => (N.mano ? puntoMano(N.mano) : null), apuntar, mover, desapuntar, llevar, altura, soltar, cancelar, paso, apoyo, colocar, estado, revisar,
     soporte: (id) => { const o = O.get(id); if (!o) return null; const a = soporte(o, o.x, o.z, o.y, lista(superficies), solidos(o)); return { y: a.y, sup: a.sup }; }, solidos: (sin) => solidos(sin ? O.get(sin) : null).slice(),
     objeto: (id) => O.get(id) || null, objetos: () => [...O.values()], zonaDe, valida };
   // lo que da la página puede fallar: nunca debe tumbar a la mano
@@ -147,7 +163,8 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   }
   const enTablero = (x, z) => !TABLERO || (x >= mesa.x[0] && x <= mesa.x[1] && z >= mesa.z[0] && z <= mesa.z[1]);
   // el centro de la figura visto desde arriba: el de su base, o el de su cuerpo si está acostado
-  const cx = (o) => (o.f && o.f !== o.pie ? o.f.partes[0].dx : 0), cz = (o) => (o.f && o.f !== o.pie ? o.f.partes[0].dz : 0);
+  const tirado = (o) => !!o.f && o.f === o.tirado;
+  const cx = (o) => (tirado(o) ? o.f.partes[0].dx : 0), cz = (o) => (tirado(o) ? o.f.partes[0].dz : 0);
   // lo más alto que hay debajo de (x, z): una superficie o la mesa
   function apoyo(x, z, sups = lista(superficies)) {
     let y = enTablero(x, z) ? mesa.y : mesa.y - CAIDA, sup = null;
@@ -179,6 +196,8 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   // los que `o` puede tocar sin alejarse más de `margen` m de donde está: con la mesa llena, casi todos quedan fuera
   function cercanos(o, margen = 0) {
     solidos(o); let n = 0;
+    const va = N.mano && N.mano.va && N.mano.id === o.id ? N.mano.va.id : null;      // la herramienta entra a donde va a prender
+    if (va) { for (let i = 0; i < SOLS.length; i++) if (SOLS[i].id !== va && O.get(SOLS[i].id)?.sobre !== va) SOLS[n++] = SOLS[i]; SOLS.length = n; n = 0; }
     if (o.f) for (let i = 0; i < SOLS.length; i++) { const s = SOLS[i], dx = s.x - o.x, dz = s.z - o.z, R = s.r + o.f.r + margen; if (dx * dx + dz * dz <= R * R) SOLS[n++] = s; }
     SOLS.length = n; return SOLS;
   }
@@ -238,7 +257,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   function contener() {
     for (const o of O.values()) {
       if (!o.pie || (o.estado !== "mano" && o.estado !== "cae" && o.estado !== "resbala" && o.estado !== "encajado")) continue;
-      if (o.f !== o.pie) continue;
+      if (tirado(o)) continue;
       cadaParte(o.pie, o.x, o.y, o.z, (h) => {
         if (!h.hueco) return;
         for (let hubo = true; hubo;) {
@@ -273,7 +292,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   // ---- reposo: lo que no se para solo se acuesta
   const espigado = (o) => { if (!o.pie) return false; const p = o.pie, g = p.partes ? p.r : p.tipo === 0 ? Math.min(p.hx, p.hz) : p.r; return p.alto > 2.4 * g; };
   function seTumba(o, sup, rapidez) {
-    if (o.f !== o.pie || o.reposo === "de_pie" || !espigado(o) || (sup && sup.sostiene === true) || enHueco(o)) return false;
+    if (tirado(o) || o.reposo === "de_pie" || !espigado(o) || (sup && sup.sostiene === true) || enHueco(o)) return false;
     return o.reposo === "acostado" || rapidez >= V_VUELCA;
   }
   // un hueco lo rodea y no lo deja caer de lado (el vaso, la gradilla)
@@ -385,6 +404,9 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   }
   const enX = (v) => limitar(v, limites.x[0], limites.x[1]), enZ = (v) => limitar(v, limites.z[0], limites.z[1]);
 
+  // lo mismo para lo que ya está más allá (una herramienta que llegó hasta ahí con lo que llevaba): no sale más, y regresa sin brinco
+  const desdeX = (v, v0) => limitar(v, Math.min(limites.x[0], v0), Math.max(limites.x[1], v0)), desdeZ = (v, v0) => limitar(v, Math.min(limites.z[0], v0), Math.max(limites.z[1], v0));
+
   // ---- controles fijos: se agarran sin cargarlos y se sueltan solos si el dedo se aleja
   // la distancia (m) del centro de un control al rayo del dedo; Infinity si el rayo no sirve
   function distanciaAlRayo(c, r) {
@@ -420,25 +442,119 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     return true;
   }
 
-  function tomar(id) {
+  // ---- agarres: por dónde se toma y con qué. Sin declarar: por en medio, con la mano y en pellizco
+  const POR_OMISION = { id: "medio", postura: "pellizco", en: null };
+  // un punto del objeto (medido desde su base, de pie) en el mundo; acostado, a lo largo de su cuerpo
+  function enMundo(o, en) {
+    if (!tirado(o)) return { x: o.x + en[0], y: o.y + en[1], z: o.z + en[2] };
+    const u = o.tumbo.rumbo; return { x: o.x + Math.cos(u) * en[1], y: o.y + o.f.alto / 2, z: o.z - Math.sin(u) * en[1] };
+  }
+  const medio = (o) => [0, o.pie ? o.pie.alto / 2 : 0, 0];
+  // el agarre permitido más cercano a `p`; si no hay, `motivo` dice por qué
+  function elegir(o, con, p) {
+    if (!o.agarres.length) return con === "mano" ? { a: { ...POR_OMISION, en: medio(o) } } : { motivo: "no_con_esto" };
+    let a = null, d0 = Infinity, motivo = con === "mano" ? "con_herramienta" : "no_con_esto", dm = Infinity;
+    for (const g of o.agarres) {
+      if ((g.con || "mano") !== con) continue;
+      const q = enMundo(o, g.en), d = p ? Math.hypot(q.x - p[0], q.y - p[1], q.z - p[2]) : 0;
+      const c = g.si ? llamar(condiciones[g.si], o) : true;
+      if (c !== true) { if (d < dm) { dm = d; motivo = typeof c === "string" ? c : `no_${g.si}`; } continue; }
+      if (d < d0) { d0 = d; a = g; }
+    }
+    return a ? { a } : { motivo };
+  }
+  function permiso(o, con) { const p = llamar(puede, o, { con: con === "mano" ? null : con }); return p === true || p === undefined ? null : typeof p === "string" ? p : "no_se_puede"; }
+  // dónde va la mano: en su agarre de lo que carga o, si lo lleva con una herramienta, en el de la herramienta
+  function puntoMano(m) {
+    const o = O.get(m.con || m.id), a = m.agarre, q = enMundo(o, a.en);
+    return { x: q.x, y: q.y, z: q.z, agarre: a.id, postura: a.postura, eje: a.eje || null, desde: a.desde || null, objeto: m.id, con: m.con, cierre: o.cierre };
+  }
+  function tocarMal(o, p) { if (p) for (const n of o.noTocar) { const q = enMundo(o, n.en); if (Math.hypot(q.x - p[0], q.y - p[1], q.z - p[2]) <= n.radio) { llamar(alTocarMal, o, n.id); return; } } }
+  // con una herramienta en la mano: va hasta el agarre de `o` y lo prende
+  function irPor(m, o, p) {
+    const h = O.get(m.id);
+    if (!h.herramienta || m.con || h === o) { llamar(alNegar, o, "mano_ocupada"); return false; }
+    const e = elegir(o, h.id, p), no = e.motivo || permiso(o, h.id); if (no) { llamar(alNegar, o, no); return false; }
+    m.va = { id: o.id, a: e.a, quieta: 0, t: 0 }; m.ancla = null; m.rayo = null; m.pone = false;
+    return true;
+  }
+  // la punta ya está en su agarre: desde aquí la mano lleva la herramienta y la herramienta lleva el objeto
+  function prender(m, o, a) {
+    const h = O.get(m.id), t = h.herramienta.punta, r = { x: a.en[0] - t[0], y: a.en[1] - t[1], z: a.en[2] - t[2] };
+    if (m.zona) llamar(alSalir, h, m.zona, "movido");
+    if (m.aviso) { const v = m.aviso; m.aviso = null; llamar(alCorregir, h, v, "cambio"); }
+    if (o.estado === "encajado") sacar(o);
+    const tumbado = tirado(o); if (tumbado) o.f = o.pie;
+    o.estado = "mano"; o.sobre = null; o.vy = 0; o.vx = 0; o.vz = 0; o.asienta = null; o.acomoda = false;
+    h.estado = "herramienta"; h.vx = h.vz = 0; h.ladeo.x = h.ladeo.z = 0;
+    if (o.pie) { if (h.pie) o.f = juntas(o.pie, h.pie, r.x, r.y, r.z); sinApoyo(); }
+    m.id = o.id; m.con = h.id; m.va = null; m.rel = r; m.sobra = { x: h.x - o.x - r.x, y: h.y - o.y - r.y, z: h.z - o.z - r.z };
+    m.tx = enX(h.x - r.x); m.tz = enZ(h.z - r.z); m.zona = null; m.negado = null; m.ancla = null; m.rayo = null; m.pone = false; m.alineada = zonaDe(o).alineada;
+    const y = llamar(plano, o); m.meta = limitar(fin(y) ? y : o.y, o.y, Math.max(limites.yMax, o.y));
+    llamar(alTomar, o, { con: h.id, agarre: a.id });
+  }
+  // la herramienta va con lo que lleva; lo que faltaba para casar se cierra poco a poco
+  function llevarHerramienta(m, o, dt, sups, S) {
+    const h = O.get(m.con), s = m.sobra, l = Math.hypot(s.x, s.y, s.z), k = l > V_ACOMODA * dt ? 1 - V_ACOMODA * dt / l : 0;
+    const ax = s.x, az = s.z, ay = s.y; s.x *= k; s.y *= k; s.z *= k;
+    if (DES.n && k < 1) {                              // si al casar la mano entraría al aire caliente, se acerca el objeto y no la mano
+      DES.hx += s.x - ax; DES.hy += s.y - ay; DES.hz += s.z - az;
+      if (adentro(o.x, o.z)) {
+        const x = o.x + ax - s.x, z = o.z + az - s.z;
+        if (estorbo(o, x, o.y, z, sups, S) === -Infinity && !adentro(x, z)) { o.x = x; o.z = z; } else { s.x = ax; s.y = ay; s.z = az; }
+      }
+    }
+    h.x = o.x + m.rel.x + s.x; h.y = Math.max(mesa.y, o.y + m.rel.y + s.y); h.z = o.z + m.rel.z + s.z;
+    h.vcae = Math.max(h.vcae || 0, V_ACOMODA);
+  }
+  // soltó lo que llevaba: la herramienta sigue en la mano, donde está
+  function quedaHerramienta(m) {
+    if (!m.con) return;
+    const h = O.get(m.con); h.estado = "mano"; h.vx = h.vz = 0;
+    N.mano = nuevaMano(h, h.x, h.z, h.y, m.agarre);
+  }
+  const nuevaMano = (o, x, z, meta, agarre) => ({ id: o.id, tx: enX(x), tz: enZ(z), meta, ancla: null, rayo: null, pone: false, aviso: null, negado: null, zona: null, alineada: zonaDe(o).alineada, acomodos: 0, desde: N.t, baja: 0,
+    agarre, con: /** @type {any} */ (null), va: /** @type {any} */ (null), rodea: /** @type {any} */ (null), lado: 0, parada: 0, sube: 0, subeHasta: -1 });
+  // cerrar la herramienta donde está: prende lo que tenga en la punta (un gesto de dos dedos en kit/maitl.js)
+  function apretar() {
+    const m = N.mano, h = m && O.get(m.id); if (!h || !h.herramienta || m.con) return false;
+    const t = enMundo(h, h.herramienta.punta), p = [t.x, t.y, t.z], tol = fin(h.herramienta.tol_m) ? h.herramienta.tol_m : TOL_PUNTA;
+    let q = null, a = null, d0 = tol, no = null;
+    for (const o of O.values()) if (o !== h && (o.estado === "quieto" || o.estado === "encajado")) for (const g of o.agarres) if (g.con === h.id) {
+      const w = enMundo(o, g.en), d = Math.hypot(w.x - p[0], w.y - p[1], w.z - p[2]); if (d > d0) continue;
+      const c = g.si ? llamar(condiciones[g.si], o) : true, mo = c !== true ? (typeof c === "string" ? c : `no_${g.si}`) : permiso(o, h.id);
+      d0 = d; if (mo) { no = [o, mo]; q = null; } else { q = o; a = g; no = null; }
+    }
+    m.va = null; h.cierre = Math.max(h.cierre, 0.6); llamar(alApretar, h, q);
+    if (no) { llamar(alNegar, no[0], no[1]); return false; }
+    if (!q) return false;
+    prender(m, q, a); return true;
+  }
+  function abrir() { return N.mano && N.mano.con ? soltar() : false; }
+  // sale de donde la página lo tenga ahora
+  function sacar(o) {
+    const q = o.desde_ && llamar(o.desde_, o);
+    if (q && fin(q.x) && fin(q.y) && fin(q.z)) { o.x = enX(q.x); o.y = Math.max(q.y, mesa.y); o.z = enZ(q.z); }
+    o.px = o.x; o.py = o.y; o.pz = o.z;
+  }
+
+  function tomar(id, { punto = null } = /** @type {Record<string, any>} */ ({})) {
     const o = O.get(id);
     if (!o || (o.estado !== "quieto" && o.estado !== "encajado")) return false;
     if (N.control) soltarControl("dedo");             // una mano: tomar algo suelta el control
-    if (N.mano) { llamar(alNegar, o, "mano_ocupada"); return false; }
-    const p = llamar(puede, o);
-    if (p !== true && p !== undefined) { llamar(alNegar, o, typeof p === "string" ? p : "no_se_puede"); return false; }
-    if (o.estado === "encajado") {                    // sale de donde la página lo tenga ahora
-      const q = o.desde_ && llamar(o.desde_, o);
-      if (q && fin(q.x) && fin(q.y) && fin(q.z)) { o.x = enX(q.x); o.y = Math.max(q.y, mesa.y); o.z = enZ(q.z); }
-      o.px = o.x; o.py = o.y; o.pz = o.z;
+    if (N.mano) return irPor(N.mano, o, punto);
+    const p = permiso(o, "mano"), e = p ? null : elegir(o, "mano", punto), no = p || e.motivo;
+    if (no) { llamar(alNegar, o, no); return false; }
+    tocarMal(o, punto);
+    if (o.estado === "encajado") {
+      sacar(o);
     }
     o.estado = "mano"; o.sobre = null; o.vy = 0; o.asienta = null; o.vx = 0; o.vz = 0; o.acomoda = false;
     // estaba acostado: se levanta en la mano, y la mano lo toma por en medio
-    const medX = cx(o), medZ = cz(o); if (o.f !== o.pie) o.f = o.pie;
+    const medX = cx(o), medZ = cz(o); o.f = o.pie;
     if (o.f) sinApoyo();                              // lo que estaba apoyado en él cae desde ya (no espera al siguiente cuadro)
     const ap = apoyo(o.x, o.z), h = llamar(plano, o);
-    N.mano = { id, tx: enX(o.x + medX), tz: enZ(o.z + medZ), meta: limitar(fin(h) ? h : o.y, Math.max(ap.y, o.y), Math.max(limites.yMax, o.y)), ancla: null, rayo: null,
-      pone: false, aviso: null, negado: null, zona: null, alineada: zonaDe(o).alineada, acomodos: 0, desde: N.t, baja: 0 };
+    N.mano = nuevaMano(o, o.x + medX, o.z + medZ, limitar(fin(h) ? h : o.y, Math.max(ap.y, o.y), Math.max(limites.yMax, o.y)), e.a);
     llamar(alTomar, o);
     return true;
   }
@@ -446,7 +562,8 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   function encajar(id) {
     const o = O.get(id); if (!o || o.estado === "encajado") return !!o;
     const m = N.mano;
-    if (m && m.id === id) { N.mano = null; if (m.zona) llamar(alSalir, o, m.zona, "cancelado"); }
+    if (o.estado === "herramienta") return false;     // primero se suelta lo que lleva
+    if (m && m.id === id) { N.mano = null; o.f = o.pie; if (m.zona) llamar(alSalir, o, m.zona, "cancelado"); quedaHerramienta(m); }
     o.estado = "encajado"; o.sobre = null; o.vy = 0; o.vx = 0; o.vz = 0; o.asienta = null; o.silencio = false; o.ladeo.x = 0; o.ladeo.z = 0;
     N.encajados++;
     return true;
@@ -455,6 +572,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   function apuntar(r) {
     const m = N.mano; if (!m) return false;
     const c = corte(r, m.meta); if (!c) return false;
+    m.va = null;                                      // el dedo manda: ya no va por aquello
     m.ancla = { dx: m.tx - c.x, dz: m.tz - c.z }; m.rayo = r;
     return true;
   }
@@ -468,12 +586,13 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   // sin dedo (controles alternativos, teclado): llevar la mano a un punto de la mesa
   function llevar(x, z) {
     const m = N.mano; if (!m || !fin(x) || !fin(z)) return false;
-    m.tx = enX(x); m.tz = enZ(z); m.pone = false;
+    m.va = null; m.tx = enX(x); m.tz = enZ(z); m.pone = false;
     return true;
   }
   // subir o bajar la mano. Bajar hasta tocar lo que hay debajo es «ponerlo»: se deja si la superficie es válida
   function altura(h) {
     const m = N.mano; if (!m || !fin(h)) return false;
+    m.va = null;
     // se mide contra lo que hay bajo el punto al que va la mano (puede ir en camino); paso() no la deja bajar de lo que tenga debajo
     const o = O.get(m.id);
     m.pone = h <= soporte(o, m.tx, m.tz, o.y, lista(superficies), solidos(o)).y + 1e-6;
@@ -496,20 +615,21 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     // al centro de la superficie se va deslizando (paso), no de un brinco
     o.asienta = sup && sup.centra !== false && (o.x !== sup.x || o.z !== sup.z) ? { x: sup.x, z: sup.z } : null;
     o.y = sup ? sup.y : mesa.y; o.estado = "quieto"; o.vy = 0; o.sobre = sup ? sup.id : "mesa"; o.vx = 0; o.vz = 0; o.ladeo.x = 0; o.ladeo.z = 0;
-    const rapidez = N.mano ? N.mano.baja : 0, s_ = sup ? { sostiene: sup.sostiene, solido: sup.solido } : null;
+    const m = N.mano, rapidez = m ? m.baja : 0, s_ = sup ? { sostiene: sup.sostiene, solido: sup.solido } : null;
     o.px = o.x; o.py = o.y; o.pz = o.z;                 // lo puso la mano: el último tramo (hasta 12 mm) no es un salto
-    N.mano = null; N.puestas++; o.tumbo.k = 0;
+    N.mano = null; N.puestas++; o.tumbo.k = 0; o.f = o.pie; if (m) quedaHerramienta(m);
     asentar(o, s_, rapidez);
     llamar(alPoner, o, sup || null, { rapidez });
   }
   // el gesto de soltar: pegado a una superficie válida, se deja ahí; si no, cae (y la página decide qué le pasa)
   function soltar() {
     const m = N.mano; if (!m) return false;
-    const o = O.get(m.id), ap = reposo(o, o.y, lista(superficies), solidos(o)), h = o.y - ap.y;
+    const o = O.get(m.id); o.f = o.pie;                // lo que cae es el objeto: su herramienta se queda en la mano
+    const ap = reposo(o, o.y, lista(superficies), solidos(o)), h = o.y - ap.y;
     if (m.aviso) { const a = m.aviso; m.aviso = null; llamar(alCorregir, o, a, "soltado"); }
     if (m.zona) llamar(alSalir, o, m.zona, "soltado");
     if (h >= -1e-9 && h <= cerca && valida(o, ap.sup)) { poner(o, ap.sup); return true; }   // metido en algo (h < 0) no se «pone»: primero sale
-    o.estado = "cae"; o.vy = 0; o.vx = 0; o.vz = 0; o.ladeo.x = 0; o.ladeo.z = 0; o.desde = Math.max(0, h); N.mano = null; N.sueltas++;
+    o.estado = "cae"; o.vy = 0; o.vx = 0; o.vz = 0; o.ladeo.x = 0; o.ladeo.z = 0; o.desde = Math.max(0, h); N.mano = null; N.sueltas++; quedaHerramienta(m);
     llamar(alSoltar, o, { altura: h });
     return true;
   }
@@ -518,7 +638,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   function cancelar(donde, { motivo = "" } = /** @type {Record<string, any>} */ ({})) {
     soltarControl("cancelado");
     const m = N.mano; if (!m) return null;
-    const o = O.get(m.id), de = [o.x, o.y, o.z]; N.mano = null;
+    const o = O.get(m.id), de = [o.x, o.y, o.z]; N.mano = null; o.f = o.pie;
     if (m.zona) llamar(alSalir, o, m.zona, "cancelado");
     o.estado = "quieto"; o.vy = 0; o.asienta = null; o.tumbo.k = 0; o.acomoda = true;
     if (donde && typeof donde === "object") {
@@ -534,6 +654,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       else { o.y = ap.y; o.sobre = ap.sup ? ap.sup.id : "mesa"; }
       o.vx = 0; o.vz = 0; o.ladeo.x = 0; o.ladeo.z = 0;
     }
+    if (m.con) { quedaHerramienta(m); cancelar(); }    // la mano queda vacía de las dos cosas
     return o.id;
   }
   function negar(m, o, motivo) {
@@ -608,7 +729,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       const yAntes = o.y;
       if (TABLERO && !enTablero(o.x + cx(o), o.z + cz(o))) {      // cae por la orilla: se aparta de ella mientras baja
         const x = o.x + cx(o), z = o.z + cz(o), ux = x - limitar(x, mesa.x[0], mesa.x[1]), uz = z - limitar(z, mesa.z[0], mesa.z[1]), l = Math.hypot(ux, uz);
-        if (l > 0) { o.x = enX(o.x + ux / l * V_RESBALA * dt); o.z = enZ(o.z + uz / l * V_RESBALA * dt); }
+        if (l > 0) { o.x = desdeX(o.x + ux / l * V_RESBALA * dt, o.x); o.z = desdeZ(o.z + uz / l * V_RESBALA * dt, o.z); }
       }
       o.vy -= G * dt; o.y += o.vy * dt; o.vcae = -o.vy;      // con qué rapidez cae en este paso (para vigilar saltos)
       let ap;
@@ -629,14 +750,19 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
         else llamar(alCaer, o, { altura: o.desde, sup: ap.sup || null, valida: valida(o, ap.sup), rapidez });
       }
     }
-    const m = N.mano; if (!m) return movio;
+    const m = N.mano;
+    // la herramienta se ve apretada mientras lleva algo y se abre sola al soltarlo
+    for (const h of O.values()) if (h.herramienta) { const k = m && m.con === h.id ? 1 : 0; if (h.cierre !== k) { h.cierre = limitar(h.cierre + Math.sign(k - h.cierre) * dt / 0.12, 0, 1); movio = true; } }
+    if (!m) return movio;
     const o = O.get(m.id);
     if (o.tumbo.k > 0) { o.tumbo.k = Math.max(0, o.tumbo.k - dt / 0.15); movio = true; }     // se endereza en la mano
-    // en planta: hacia donde apunta el dedo, a la velocidad de una mano
-    const dx = m.tx - o.x, dz = m.tz - o.z, d = Math.hypot(dx, dz), av = velocidad * dt;
+    if (m.va && !llegando(m, o, dt)) return true;
+    // en planta: hacia donde apunta el dedo, a la velocidad de una mano; si en medio hay aire caliente, por su orilla
+    desviar(m, o);
+    const tx = DES.x, tz = DES.z, dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz), av = velocidad * dt, xAntes = o.x, zAntes = o.z;
     // peso: con masa, el objeto no va pegado a la mano; la alcanza con un retraso (resorte de amortiguamiento crítico,
     // resuelto exacto para este dt: w = 3.89 / retraso da 90 % del camino en ese tiempo, sin pasarse)
-    const g_ = masaDe(o), ret = g_ === null ? 0 : retraso_s(g_), vx0 = o.vx, vz0 = o.vz;
+    const gO = masaDe(o), g_ = gO !== null && m.con ? gO + (masaDe(O.get(m.con)) || 0) : gO, ret = g_ === null ? 0 : retraso_s(g_), vx0 = o.vx, vz0 = o.vz;
     const S = o.f ? cercanos(o, av + 0.01) : NADA, alto = o.f ? o.f.alto : 0;
     // si algo quedó metido en el objeto (la página lo movió ahí, o cayó donde iba la mano), eso no lo atora: se le deja
     // salir, y la mano lo saca por arriba a su velocidad (no puede dejarlo ahí dentro)
@@ -655,10 +781,11 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
         if (sl > av) { sx *= av / sl; sz *= av / sl; o.vx = sx / dt; o.vz = sz / dt; }       // nunca más rápido que la mano
         x1 = x0 + sx; z1 = z0 + sz;
         // lo pesado que venía con vuelo se pasa un poco de la mano al frenar de golpe; de la mesa no se sale
-        if (x1 !== enX(x1)) { x1 = enX(x1); o.vx = 0; } if (z1 !== enZ(z1)) { z1 = enZ(z1); o.vz = 0; }
+        if (x1 !== desdeX(x1, x0)) { x1 = desdeX(x1, x0); o.vx = 0; } if (z1 !== desdeZ(z1, z0)) { z1 = desdeZ(z1, z0); o.vz = 0; }
       } else {
-        const f = d <= av ? 1 : av / d; x1 = d <= av ? m.tx : x0 + dx * f; z1 = d <= av ? m.tz : z0 + dz * f; o.vx = 0; o.vz = 0;
+        const f = d <= av ? 1 : av / d; x1 = d <= av ? tx : x0 + dx * f; z1 = d <= av ? tz : z0 + dz * f; o.vx = 0; o.vz = 0;
       }
+      if (DES.n) { PTO[0] = x1; PTO[1] = z1; orillar(PTO); x1 = PTO[0]; z1 = PTO[1]; }
       // sin brincos ni atravesar: el tramo se revisa cada 4 mm; si algo estorba (una superficie más alta que la mano,
       // un sólido), el objeto llega hasta su orilla
       const libre = avance(o, x0, z0, x1, z1, o.y, sups, S);
@@ -676,6 +803,11 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       }
     }
     else { o.vx = 0; o.vz = 0; }
+    if (DES.n) {
+      if (adentro(o.x, o.z) && !adentro(xAntes, zAntes)) { o.x = xAntes; o.z = zAntes; o.vx = 0; o.vz = 0; }      // un choque lo metía al aire caliente: no pasa
+      // algo le estorba por ese lado del aire caliente: prueba por el otro
+      if (m.rodea && m.lado && Math.hypot(o.x - xAntes, o.z - zAntes) < 1e-5) { m.parada += dt; if (m.parada > T_ATORADA) { m.lado = -m.lado; m.parada = 0; } } else m.parada = 0;
+    }
     // inclinación de carga (solo para pintar): contra la aceleración, hasta 4°, suavizada. Sin masa no hay
     {
       const kL = 1 - Math.exp(-dt / LADEO_TAU), ax = ret > 0 ? (o.vx - vx0) / dt : 0, az = ret > 0 ? (o.vz - vz0) / dt : 0;
@@ -687,15 +819,18 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     const ap = soporte(o, o.x, o.z, yRef > o.y ? porEncima(o, o.y, S) : o.y, sups, S), hasta = techo(o, o.x, o.z, o.y, S) - alto;
     let meta = limitar(Math.max(m.meta, ap.y, sube), ap.y, Math.max(limites.yMax, ap.y, sube)), topo = false;
     if (meta > hasta) meta = hasta < o.y ? o.y : hasta;
+    if (DES.n && meta > m.meta + 1e-6 && meta > o.y) { m.sube = meta; m.subeHasta = N.t + 1; }
     if (o.y < ap.y && !(ap.sup && ap.sup.solido)) { o.y = ap.y; movio = true; }     // solo si la página movió una superficie hasta quedar bajo el objeto
     const dy = meta - o.y, avY = velocidadY * dt;
     if (Math.abs(dy) > 1e-7) {
       let ny = Math.abs(dy) <= avY ? meta : o.y + Math.sign(dy) * avY;
       // la parte ancha de una cápsula puede topar con algo que su punta libró: ahí ya no baja (ni sube) más
       if (o.f && !(ny > o.y && yRef > o.y)) for (let i = 0; i < S.length; i++) if (!S[i].pasa && tocan(o.f, o.x, ny, o.z, S[i])) { ny = o.y; topo = true; break; }
+      if (DES.n) ny = frenar(o, ny);                  // ni baja ni sube a meter la mano en él
       m.baja = ny < o.y ? (o.y - ny) / dt : 0;         // a cuánto baja (m/s): la rapidez con que toca al ponerlo
       if (ny !== o.y) { movio = true; o.y = ny; }
     }
+    if (m.con) llevarHerramienta(m, o, dt, sups, S);
     // lo bajó hasta tocar: se deja si aquí se puede; si no, la mano avisa y lo sigue teniendo
     if (m.pone && d <= 1e-7 && (o.y - ap.y <= 1e-7 || topo)) {
       m.pone = false;
@@ -703,6 +838,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       else if (!topo && valida(o, ap.sup)) { if (m.aviso) llamar(alCorregir, o, m.aviso, "puesto"); if (m.zona) llamar(alSalir, o, m.zona, "puesto"); poner(o, ap.sup); return true; }
       else negar(m, o, !topo && ocupada(o, ap.sup) ? "ocupado" : "aqui_no");
     }
+    if (m.va) return true;
     if (m.negado && N.t - m.negado.t > 1.2) m.negado = null;
     const z = zonaDe(o);
     if (z.alineada !== m.alineada || z.zona !== m.zona) {
@@ -712,7 +848,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       if (z.alineada && z.alineada !== antesA) acomodar(m, o, z.z);
       if (z.zona && z.zona !== antes) llamar(alEntrar, o, z.z);
     }
-    const c = llamar(condicion, o, { zona: m.zona, alineada: m.alineada, altura: o.y - ap.y, apoyo: ap.sup ? ap.sup.id : "mesa" });
+    const c = llamar(condicion, o, { zona: m.zona, alineada: m.alineada, altura: o.y - ap.y, apoyo: ap.sup ? ap.sup.id : "mesa", con: m.con });
     const motivo = typeof c === "string" && c ? c : null;
     if (motivo !== m.aviso) {
       const antes = m.aviso; m.aviso = motivo;
@@ -720,10 +856,77 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     }
     return movio || !!m.aviso || !!m.negado;
   }
+  // la herramienta va por algo: primero en planta y luego baja; al llegar lo prende. Si algo no la deja, lo dice.
+  // Regresa false si ya no hay más que mover en este paso
+  function llegando(m, h, dt) {
+    const v = m.va, o = O.get(v.id), t = h.herramienta.punta;
+    if (!o || (o.estado !== "quieto" && o.estado !== "encajado")) { m.va = null; return true; }
+    const w = enMundo(o, v.a.en), x = enX(w.x - t[0]), z = enZ(w.z - t[2]), y = Math.max(mesa.y, w.y - t[1]);
+    const falta = Math.hypot(h.x + t[0] - w.x, h.y + t[1] - w.y, h.z + t[2] - w.z), cerca_ = Math.hypot(h.x - x, h.z - z) < 1e-3;
+    m.tx = x; m.tz = z; m.meta = cerca_ ? y : Math.max(m.meta, Math.min(y, limites.yMax));
+    const quieta = v.falta !== undefined && Math.abs(v.falta - falta) < 1e-6; v.falta = falta; v.quieta = quieta ? v.quieta + dt : 0; v.t += dt;
+    if (falta < 1e-3 || (v.quieta > 0.1 && falta <= (fin(h.herramienta.tol_m) ? h.herramienta.tol_m : TOL_PUNTA))) { prender(m, o, v.a); return false; }
+    if (v.quieta > T_ATORADA || v.t > 4) { m.va = null; m.tx = h.x; m.tz = h.z; negar(m, o, "no_alcanza"); }
+    return true;
+  }
+  // ---- el aire caliente: la mano (no lo que lleva) va por la orilla de la columna y sigue hacia donde iba
+  const DES = { x: 0, z: 0, n: 0, hx: 0, hy: 0, hz: 0, y0: 0, y1: 0 }, COL = /** @type {any[]} */ ([]);
+  function desviar(m, o) {
+    DES.x = m.tx; DES.z = m.tz; DES.n = 0; COL.length = 0;
+    const l = lista(desvios); let toca = null;
+    if (l.length) {
+      const h = puntoMano(m); DES.hx = h.x - o.x; DES.hy = h.y - o.y; DES.hz = h.z - o.z;
+      const quiere = m.meta + DES.hy, bajo = Math.min(h.y, quiere), alto = Math.max(h.y, quiere, N.t < m.subeHasta ? m.sube + DES.hy : -Infinity);     // también lo que tuvo que subir para librar algo
+      for (const c of l) {
+        if (!c || ![c.x, c.y, c.z].every(fin) || !(c.radio > 0) || !(c.alto > 0)) continue;
+        COL.push(c); DES.n++;
+        if (alto <= c.y + 1e-6 || bajo >= c.y + c.alto - 1e-6) continue;                    // pasa por arriba o por abajo de ella
+        const R = c.radio + HOLGURA, px = h.x - c.x, pz = h.z - c.z, dp = Math.hypot(px, pz);
+        let qx = DES.x + DES.hx - c.x, qz = DES.z + DES.hz - c.z, dq = Math.hypot(qx, qz), dentro = false;
+        if (dp < c.radio - 1e-9) {                                            // se prendió con la mano ahí: sale por lo más corto
+          const k = dp > 1e-4; qx = (k ? px / dp : 0.55) * R; qz = (k ? pz / dp : 0.835) * R; toca = c; m.lado = 0;
+          DES.x = c.x + qx - DES.hx; DES.z = c.z + qz - DES.hz; break;
+        }
+        if (dq < R) { const k = dq > 1e-4; qx = (k ? qx / dq : px / dp) * R; qz = (k ? qz / dq : pz / dp) * R; dq = R; dentro = true; }   // quiere meterla: se queda en la orilla
+        const ex = qx - px, ez = qz - pz, e2 = ex * ex + ez * ez, k = e2 > 1e-12 ? limitar(-(px * ex + pz * ez) / e2, 0, 1) : 0;
+        if (Math.hypot(px + ex * k, pz + ez * k) >= c.radio - 1e-9) {         // el camino derecho está libre
+          if (dentro) { toca = c; DES.x = c.x + qx - DES.hx; DES.z = c.z + qz - DES.hz; } else if (m.rodea === c.id) m.lado = 0;
+          continue;
+        }
+        const cruz = px * qz - pz * qx;
+        if (!m.lado || m.rodea !== c.id) m.lado = Math.abs(cruz) > 0.05 * dp * dq ? Math.sign(cruz) : px >= 0 ? 1 : -1;   // el lado corto; si da igual, el del alumno
+        const a = Math.atan2(pz, px) + m.lado * ((dp > R ? Math.acos(R / dp) : 0) + 0.6);
+        toca = c; DES.x = c.x + Math.cos(a) * R - DES.hx; DES.z = c.z + Math.sin(a) * R - DES.hz;
+        break;
+      }
+    }
+    if (toca && m.rodea !== toca.id) { m.rodea = toca.id; llamar(alRodear, o, toca); }
+    if (!toca) { m.rodea = null; m.lado = 0; }
+  }
+  const enAltura = (c, y) => y > c.y + 1e-6 && y < c.y + c.alto - 1e-6;
+  function adentro(x, z) { const o = O.get(N.mano.id); for (const c of COL) if (enAltura(c, o.y + DES.hy) && Math.hypot(x + DES.hx - c.x, z + DES.hz - c.z) < c.radio - 1e-9) return true; return false; }
+  // el paso de la mano, por fuera de cada columna (p = [x, z] del objeto)
+  function orillar(p) {
+    const o = O.get(N.mano.id);
+    for (const c of COL) {
+      if (!enAltura(c, o.y + DES.hy) || Math.hypot(o.x + DES.hx - c.x, o.z + DES.hz - c.z) < c.radio - 1e-9) continue;       // saliendo de ella: no se le ayuda
+      const x = p[0] + DES.hx - c.x, z = p[1] + DES.hz - c.z, d = Math.hypot(x, z), r = c.radio + 1e-4;
+      if (d < r && d > 1e-9) { p[0] = c.x + x / d * r - DES.hx; p[1] = c.z + z / d * r - DES.hz; }
+    }
+  }
+  // en altura: si la mano está arriba (o abajo) de la columna, no entra; desviar() la está sacando hacia un lado
+  function frenar(o, ny) {
+    for (const c of COL) {
+      if (Math.hypot(o.x + DES.hx - c.x, o.z + DES.hz - c.z) >= c.radio - 1e-9) continue;
+      const y = o.y + DES.hy, n = ny + DES.hy;
+      if (y >= c.y + c.alto - 1e-6 && n < c.y + c.alto) ny = c.y + c.alto - DES.hy; else if (y <= c.y + 1e-6 && n > c.y) ny = c.y - DES.hy;
+    }
+    return ny;
+  }
   // la página acomoda un objeto que no está en la mano (reinicio, animaciones propias)
   // Con inventario, hay que decir por qué: { motivo: "reinicio" | "rescate" }. Sin motivo queda anotado como teletransporte
   function colocar(id, { x, y, z, sobre = null } = /** @type {Record<string, any>} */ ({}), { motivo = "" } = /** @type {Record<string, any>} */ ({})) {
-    const o = O.get(id); if (!o || o.estado === "mano" || o.estado === "encajado") return false;
+    const o = O.get(id); if (!o || o.estado === "mano" || o.estado === "herramienta" || o.estado === "encajado") return false;
     const de = [o.x, o.y, o.z]; o.dentro = null; depie(o); o.tumbo.rumbo = o.rumbo; o.acomoda = true;
     if (fin(x)) o.x = x; if (fin(y)) o.y = y; if (fin(z)) o.z = z;
     o.estado = "quieto"; o.vy = 0; o.sobre = sobre; o.asienta = null; o.silencio = false;
@@ -732,8 +935,8 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   }
   function estado() {
     const m = N.mano;
-    return { mano: m ? { id: m.id, tx: m.tx, tz: m.tz, meta: m.meta, apuntando: !!m.ancla, aviso: m.aviso, negado: m.negado?.motivo ?? null, zona: m.zona, alineada: m.alineada, acomodos: m.acomodos } : null,
-      objetos: [...O.values()].map((o) => ({ id: o.id, x: o.x, y: o.y, z: o.z, estado: o.estado, sobre: o.sobre, acostado: o.f !== o.pie, dentro: o.dentro ? o.dentro.id : null })), sueltas: N.sueltas, puestas: N.puestas,
+    return { mano: m ? { id: m.id, tx: m.tx, tz: m.tz, meta: m.meta, apuntando: !!m.ancla, aviso: m.aviso, negado: m.negado?.motivo ?? null, zona: m.zona, alineada: m.alineada, acomodos: m.acomodos, con: m.con, va: m.va ? m.va.id : null, agarre: m.agarre.id, postura: m.agarre.postura, rodea: m.rodea } : null,
+      objetos: [...O.values()].map((o) => ({ id: o.id, x: o.x, y: o.y, z: o.z, estado: o.estado, sobre: o.sobre, acostado: tirado(o), dentro: o.dentro ? o.dentro.id : null })), sueltas: N.sueltas, puestas: N.puestas,
       control: N.control ? N.control.id : null, postura: m ? "carga" : N.control ? "control" : "neutra" };
   }
   // lo que nunca debe pasar (la prueba del «mono» lo revisa después de cada gesto): regresa la lista de lo que está mal
@@ -743,10 +946,11 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     for (const o of O.values()) {
       if (![o.x, o.y, o.z].every(fin)) mal.push(`${o.id}: posición que no es número`);
       const va = !!o.dentro || O.has(o.sobre);          // va en su recipiente, o encima de otro objeto: cuenta el de abajo
-      if (!va && (o.x < limites.x[0] - 1e-9 || o.x > limites.x[1] + 1e-9 || o.z < limites.z[0] - 1e-9 || o.z > limites.z[1] + 1e-9)) mal.push(`${o.id}: fuera de la mesa`);
+      if (!va && !(o.herramienta && o.estado !== "quieto") && (o.x < limites.x[0] - 1e-9 || o.x > limites.x[1] + 1e-9 || o.z < limites.z[0] - 1e-9 || o.z > limites.z[1] + 1e-9)) mal.push(`${o.id}: fuera de la mesa`);
       if (o.y < mesa.y - 1e-9 && !o.dentro && !(TABLERO && (o.estado === "cae" || o.estado === "fuera"))) mal.push(`${o.id}: debajo de la mesa`);
       if (o.estado === "mano") { enMano++; if (!N.mano || N.mano.id !== o.id) mal.push(`${o.id}: dice «mano» y la mano no lo tiene`); }
-      if (!["quieto", "mano", "cae", "encajado", "dentro", "tumba", "resbala", "fuera"].includes(o.estado)) mal.push(`${o.id}: estado «${o.estado}»`);
+      if (o.estado === "herramienta" && N.mano?.con !== o.id) mal.push(`${o.id}: dice «herramienta» y la mano no la usa`);
+      if (!["quieto", "mano", "herramienta", "cae", "encajado", "dentro", "tumba", "resbala", "fuera"].includes(o.estado)) mal.push(`${o.id}: estado «${o.estado}»`);
     }
     // choques: nada con forma queda metido en otra cosa ni flotando (lo que la página acomoda con sobre: null es suyo)
     const sups = lista(superficies);
@@ -768,6 +972,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       for (const s of N.teletransportes) mal.push(`teletransporte: «${s.id}» (${s.motivo}) de [${s.de.map((v) => v.toFixed(3))}] a [${s.a.map((v) => v.toFixed(3))}]`);
     }
     if (N.control && N.mano) mal.push(`agarra el control «${N.control.id}» y carga «${N.mano.id}» a la vez`);
+    if (N.mano?.con && O.get(N.mano.con)?.estado !== "herramienta") mal.push("la mano usa una herramienta que no trae");
     if (N.mano && O.get(N.mano.id)?.estado !== "mano") mal.push("la mano tiene algo que no está «en mano»");
     if (N.mano && ![N.mano.tx, N.mano.tz, N.mano.meta].every(fin)) mal.push("la mano apunta a algo que no es número");
     return mal;

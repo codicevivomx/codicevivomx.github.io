@@ -13,14 +13,20 @@
 // Etapa 3 (24 dic): formas con hueco, giradas y compuestas (kit/formas.js); `reposo` y `rumbo` (grados: hacia dónde queda
 // tirado); `recibe: true | [ids]` en objetos y fijos: qué se puede dejar dentro o encima; `mesa: { x: [a, b], z: [a, b] }`:
 // el tablero. Lo que se suelta fuera de él regresa a su casa. La casa es el punto de la base del objeto.
+// Etapa 4 (24 dic): `agarres: [{ id, en: [x, y, z] desde la base, postura, con?: "mano" | id de una herramienta, si?: "fria", eje?, desde? }]`:
+// por dónde se toma, cómo va la mano y con qué; `si` lo contesta la página (condiciones). `eje`: la dirección de la pieza que
+// cruza la mano; `desde`: de dónde llega la muñeca. `herramienta: { punta: [x, y, z], tol_mm? }`: sirve para tomar otras cosas.
+// `no_tocar: [{ id, en, radio }]`: donde no se debe tocar (avisa, no lo impide).
 // Etapa 1 (19 dic): inventario, objetos (material, masa, forma, reposo), fijos y controles (fricción, topes, muescas).
-// `agarres` y `encajes` se aceptan y se guardan tal cual: los usan las etapas 4 y 5.
+// `encajes` se acepta y se guarda tal cual: lo usa la etapa 5.
 import TABLA from "./datos/materiales-tacto.json" with { type: "json" };
 import { solido } from "./formas.js";
 
 export const MATERIALES = TABLA.materiales;
 export const ZONAS = ["limpieza", "consumibles", "proteccion", "desecho", "trabajo"];
 const TIPOS_CONTROL = ["giro", "desliza", "palanca"], TOPES = ["duros", "blandos", "sin"], REPOSOS = ["de_pie", "acostado", "cualquiera"];
+/** Las posturas de la mano. Qué pose del modelo las dibuja lo dice kit/datos/manos.json */
+export const POSTURAS = ["pellizco", "puño", "palma", "aros", "mango", "dos_dedos", "punta", "lapiz", "girar"];
 const fin = (/** @type {any} */ v) => typeof v === "number" && Number.isFinite(v);
 const mal = (/** @type {string} */ t) => { throw new Error(`Tacto: ${t}`); };
 const esObjeto = (/** @type {any} */ v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -59,6 +65,35 @@ function figura(f, que) {
 }
 /** @param {any} r @param {string} que */
 function recibe(r, que) { if (r === undefined) return null; if (r === true || (Array.isArray(r) && r.every((/** @type {any} */ x) => typeof x === "string"))) return r; return mal(`${que}.recibe debe ser true o una lista de ids`); }
+/** @param {any} l @param {string} que @returns {any[]} */
+function agarres(l, que) {
+  if (l === undefined) return [];
+  if (!Array.isArray(l) || !l.length) mal(`${que} debe ser una lista con al menos un agarre`);
+  const vistos = new Set();
+  return l.map((/** @type {any} */ a, /** @type {number} */ i) => {
+    const q = `${que}[${i}]`; if (!esObjeto(a)) mal(`${q} debe ser un objeto`);
+    soloClaves(a, ["id", "en", "postura", "con", "si", "eje", "desde", "nota"], q);
+    if (typeof a.id !== "string" || !ID.test(a.id) || vistos.has(a.id)) mal(`${q}.id «${a.id}» no sirve o está dos veces`); vistos.add(a.id);
+    if (!POSTURAS.includes(a.postura)) mal(`${q}.postura debe ser ${POSTURAS.join(" | ")} (llegó ${JSON.stringify(a.postura)})`);
+    if (a.si !== undefined && (typeof a.si !== "string" || !ID.test(a.si))) mal(`${q}.si debe ser el nombre de una condición`);
+    if (a.con !== undefined && typeof a.con !== "string") mal(`${q}.con debe ser "mano" o el id de una herramienta`);
+    return { id: a.id, en: punto(a.en, `${q}.en`), postura: a.postura, con: a.con ?? "mano", si: a.si ?? null, eje: a.eje === undefined ? null : punto(a.eje, `${q}.eje`), desde: a.desde === undefined ? null : punto(a.desde, `${q}.desde`) };
+  });
+}
+/** @param {any} h @param {string} que */
+function herramienta(h, que) {
+  if (h === undefined) return null;
+  if (!esObjeto(h)) mal(`${que} debe ser { punta: [x, y, z] }`);
+  soloClaves(h, ["punta", "tol_mm", "nota"], que);
+  if (h.tol_mm !== undefined && !(fin(h.tol_mm) && h.tol_mm > 0 && h.tol_mm <= 50)) mal(`${que}.tol_mm debe ir de 0 a 50 mm (llegó ${h.tol_mm})`);
+  return { punta: punto(h.punta, `${que}.punta`), tol_m: (h.tol_mm ?? 15) / 1000 };
+}
+/** @param {any} l @param {string} que @returns {any[]} */
+function noTocar(l, que) {
+  if (l === undefined) return [];
+  if (!Array.isArray(l)) mal(`${que} debe ser una lista`);
+  return l.map((/** @type {any} */ n, /** @type {number} */ i) => { if (!esObjeto(n) || typeof n.id !== "string" || !(fin(n.radio) && n.radio > 0)) mal(`${que}[${i}] debe ser { id, en: [x, y, z], radio }`); return { id: n.id, en: punto(n.en, `${que}[${i}].en`), radio: n.radio }; });
+}
 /** @param {any} o @param {string[]} validas @param {string} que */
 function soloClaves(o, validas, que) { for (const k of Object.keys(o)) if (!validas.includes(k)) mal(`${que}: no se conoce «${k}» (se aceptan: ${validas.join(", ")})`); }
 
@@ -83,7 +118,7 @@ export function leerTacto(d) {
   for (const [id, o] of Object.entries(objs)) {
     nuevo(id, "objetos");
     if (!esObjeto(o)) mal(`objetos.${id} debe ser un objeto`);
-    soloClaves(o, ["material", "masa_g", "masa", "forma", "reposo", "rumbo", "recibe", "agarres", "nota"], `objetos.${id}`);
+    soloClaves(o, ["material", "masa_g", "masa", "forma", "reposo", "rumbo", "recibe", "agarres", "herramienta", "no_tocar", "nota"], `objetos.${id}`);
     if (!MATERIALES[/** @type {keyof typeof MATERIALES} */ (o.material)]) mal(`objetos.${id}.material «${o.material}» no está en la tabla (${Object.keys(MATERIALES).join(", ")})`);
     const conMasa = o.masa_g !== undefined, deFuera = o.masa !== undefined;
     if (conMasa === deFuera) mal(`objetos.${id}: falta el peso. Se da masa_g (gramos) o masa: "pieza" (la pieza la dice cada vez, p. ej. de Ollin); una de las dos`);
@@ -92,9 +127,9 @@ export function leerTacto(d) {
     const reposo = o.reposo ?? "de_pie";
     if (!REPOSOS.includes(reposo)) mal(`objetos.${id}.reposo debe ser ${REPOSOS.join(" | ")}`);
     if (o.rumbo !== undefined && !fin(o.rumbo)) mal(`objetos.${id}.rumbo debe ir en grados (llegó ${JSON.stringify(o.rumbo)})`);
-    if (o.agarres !== undefined && !Array.isArray(o.agarres)) mal(`objetos.${id}.agarres debe ser una lista`);
-    T.objetos[id] = { id, material: o.material, ...(conMasa ? { masa_g: o.masa_g } : { masa: "pieza" }), forma: forma(o.forma, `objetos.${id}.forma`), reposo, rumbo: o.rumbo ?? 0, recibe: recibe(o.recibe, `objetos.${id}`), agarres: o.agarres ?? [], casa: null, zona: null };
+    T.objetos[id] = { id, material: o.material, ...(conMasa ? { masa_g: o.masa_g } : { masa: "pieza" }), forma: forma(o.forma, `objetos.${id}.forma`), reposo, rumbo: o.rumbo ?? 0, recibe: recibe(o.recibe, `objetos.${id}`), agarres: agarres(o.agarres, `objetos.${id}.agarres`), herramienta: herramienta(o.herramienta, `objetos.${id}.herramienta`), no_tocar: noTocar(o.no_tocar, `objetos.${id}.no_tocar`), casa: null, zona: null };
   }
+  for (const o of Object.values(T.objetos)) for (const a of o.agarres) if (a.con !== "mano" && (a.con === o.id || !T.objetos[a.con]?.herramienta)) mal(`objetos.${o.id}.agarres: «${a.con}» no es una herramienta de la mesa`);
   // fijos: lo que no se mueve y estorba
   if (d.fijos !== undefined && !Array.isArray(d.fijos)) mal("fijos debe ser una lista");
   for (const f of d.fijos ?? []) {
@@ -149,7 +184,7 @@ export function paraAgarre(T, { masa } = {}) {
   const objetos = Object.values(T.objetos).map((o) => {
     if (o.masa === "pieza" && typeof masa !== "function") mal(`«${o.id}» dice masa: "pieza" y la pieza no dio masa(id)`);
     const r = o.forma.tipo === "caja" ? Math.max(o.forma.ancho, o.forma.fondo) / 2 : solido({ id: o.id, forma: o.forma })?.r;
-    return { id: o.id, x: o.casa[0], y: o.casa[1], z: o.casa[2], radio: r, forma: o.forma, material: o.material, sobre: "mesa", reposo: o.reposo, rumbo: o.rumbo, casa: o.casa, ...aceptaDe(o.recibe),
+    return { id: o.id, x: o.casa[0], y: o.casa[1], z: o.casa[2], radio: r, forma: o.forma, material: o.material, sobre: "mesa", reposo: o.reposo, rumbo: o.rumbo, casa: o.casa, agarres: o.agarres, herramienta: o.herramienta, no_tocar: o.no_tocar, ...aceptaDe(o.recibe),
       ...(o.masa === "pieza" ? { masa: () => /** @type {(id: string) => number} */ (masa)(o.id) } : { masa_g: o.masa_g }) };
   });
   const obstaculos = T.fijos.map((f) => ({ id: f.id, x: f.en[0], y: f.en[1], z: f.en[2], forma: f.forma, material: f.material, ...aceptaDe(f.recibe) }));

@@ -100,6 +100,14 @@ export function girarAcostada(a, rumbo) {
   p.dx = p.c * p.hx; p.dz = -p.s * p.hx; medirPartes(a);
   return a;
 }
+/** `a` y `b` como un solo cuerpo, con la base de `b` en (dx, dy, dz) desde la de `a` (lo que carga una herramienta). La base sigue
+ * siendo la de `a`: lo que `b` tenga más abajo no cuenta */
+export function juntas(a, b, dx, dy, dz) {
+  const s = vacio(), de = (q, x, y, z) => (q.partes || [q]).map((p) => ({ ...p, partes: null, dx: x + (q.partes ? p.dx : 0), dy: y + (q.partes ? p.dy : 0), dz: z + (q.partes ? p.dz : 0) }));
+  const P = de(b, dx, dy, dz).filter((p) => p.dy + p.alto > 1e-3).map((p) => (p.dy < 0 ? { ...p, alto: p.alto + p.dy, dy: 0 } : p));
+  Object.assign(s, { id: a.id, tipo: -1, de: a.de, partes: [...de(a, 0, 0, 0), ...P].map((p) => ({ ...p, id: a.id, de: a.de })) });
+  medirPartes(s); return s;
+}
 /** Cada figura simple de `s` puesta en el mundo con la base de `s` en (x, y, z) */
 export function cadaParte(s, x, y, z, fn) {
   if (!s.partes) { s.x = x; s.y = y; s.z = z; fn(s); return; }

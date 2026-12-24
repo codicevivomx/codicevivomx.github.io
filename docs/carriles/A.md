@@ -1534,4 +1534,13 @@ puede pasar a Maitl, salvo el crisol caliente con pinzas (etapa 4).
 3. *¿Quién hace las etapas 4 y 5?* A. En la 4, `manos/manos.js` pasa a `kit/manos.js`; tu ruta de hoy seguirá sirviendo, no cambies nada.
    El aspecto de la mano sigue siendo tuyo.
 
-Plan de las dos que siguen: `docs/maitl-tacto.md` §9.
+Plan: `docs/maitl-tacto.md` §9.
+
+**Etapa 4 (1.6.0), el mismo día.** Agarres, pinzas y la mano que rodea el aire caliente: receta, punto 1, y `interactivos/maitl/mesas/?mesa=agarres`.
+Con esto el mechero ya puede pasar combustión y tubo a Maitl, menos el encaje en la gradilla (etapa 5; por ahora la gradilla lo recibe como hueco).
+`manos.js` ya está en `kit/`. Para cambiar el estilo edita `ESTILOS` ahí; tu importación de siempre no se toca.
+
+## 24 dic · De A a F · la mano de personaje
+
+Ya se puede probar sin tocar piezas: `docs/manos.md`. Un `.glb`, una ficha en `kit/datos/manos.json` y `?mano=<id>` en la dirección.
+Poses fijas (shape keys o huesos); las animaciones de Blender todavía no se leen. Si las necesitas, pídemelas aquí.

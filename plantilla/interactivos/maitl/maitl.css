@@ -10,6 +10,8 @@ html, body, #app { height: 100%; margin: 0; overflow: hidden; overscroll-behavio
 .maitl .tareas li.medio::before { background: linear-gradient(90deg, var(--acento) 50%, transparent 50%); border-color: var(--acento); }
 .maitl .tareas li.hecha { color: var(--tinta); font-weight: 600; }
 .maitl .tareas li.hecha::before { background: var(--anil); border-color: var(--anil); }
+.maitl .otras { position: absolute; right: 12px; top: calc(var(--arriba) + 22px); margin: 0; font-size: 13px; z-index: 3; text-align: right; }
+.maitl .otras a { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; max-width: 120px; line-height: 1.2; color: var(--acento); }
 .maitl .pista { bottom: calc(var(--abajo) + 84px); font-size: 15px; line-height: 1.35; color: var(--tinta); font-weight: 600;
   background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 12px; left: 12px; right: 12px; }
 .maitl .pista.aviso { background: var(--coral-suave); border-color: var(--coral); color: var(--coral-osc, var(--coral)); }

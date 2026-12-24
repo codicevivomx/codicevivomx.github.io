@@ -5,7 +5,7 @@ Carril A. Diseño aprobado por Gato el 19 dic (decisiones en §7). Se construye 
 **Estado (19 dic): etapa 1 construida** (§4): `kit/tacto.js`, `kit/datos/materiales-tacto.json`, núcleo y mano; estrenada
 en la página de prueba (`interactivos/maitl/tacto.json`) y en los controles del microscopio
 (`microscopio-demo/tacto.json`). Lo que quedó fuera de la etapa 1 está al final de §4.
-**Estado (24 dic): etapas 1, 2 y 3 construidas** (Maitl 1.5.0). Siguen la 4 y la 5; plan en §9.
+**Estado (24 dic): etapas 1 a 4 construidas** (Maitl 1.6.0). Sigue la 5; plan en §9.
 Parte de la auditoría de C (`docs/auditoria-tacto.md`, rama `instrumentos/piezas`, 048461e) y de sus cinco decisiones de
 Gato del 18 dic.
 
@@ -283,7 +283,23 @@ números, corre en node) y la pieza los declara en `tacto.json`.
 
 - **Ejemplo**: `interactivos/maitl/mesas/?mesa=huecos`. Se dibuja con las formas declaradas, así que lo que se ve es lo que choca.
 - **Pruebas**: `probar-maitl-huecos.mjs` (lógica, con mono de 30 000 gestos) y `probar-maitl-mesas.mjs` (con dedos, cinco pantallas).
-- **No se hizo**: rodar, que un recipiente se vuelque con lo que lleva dentro, ni inclinar para vaciar (es un gesto de la pieza).
+- **No se hizo en la 3**: rodar, que un recipiente se vuelque con lo que lleva dentro, ni inclinar para vaciar (es un gesto de la pieza).
+
+**Cómo quedó la etapa 4 (24 dic, Maitl 1.6.0).** Una pieza sin `agarres`, `herramienta` ni `desvios` funciona como antes.
+
+| De §3b y §9 | Cómo quedó |
+|---|---|
+| Agarres | se toma por el agarre permitido más cercano al dedo; `M.puntoMano()` dice dónde va la mano y con qué postura |
+| Condición | `"si": "fria"` lo contesta la página en `condiciones`. Si no la da, falla al abrir y dice cuál falta |
+| Herramienta | con ella en la mano, tocar otra cosa la lleva a prenderla. `M.sostiene()` es lo que carga y `M.herramienta()`, con qué. Al dejar o soltar el objeto, la herramienta sigue en la mano |
+| Dos dedos | si los dos caen sobre la herramienta: juntarlos la aprieta y separarlos la abre. En otro lugar, mueven la cámara |
+| Aire caliente | `desvios: () => [{ id, x, y, z, radio, alto }]`. La mano va por la orilla y sigue al otro lado; lo que lleva sí puede entrar. `alRodear` avisa una vez |
+| La mano que se ve | `kit/manos.js` con su catálogo `kit/datos/manos.json`: otro modelo u otro aspecto sin tocar piezas (`docs/manos.md`) |
+| Costo | 0.04 ms por paso llevando con pinzas |
+
+- **Ejemplo**: `interactivos/maitl/mesas/?mesa=agarres`. **Pruebas**: `probar-maitl-agarres.mjs` (lógica y mono) y `probar-maitl-mesas.mjs` (con dedos).
+- **Cambió respecto a §3b**: la condición la contesta la página, también cuando el dato sale de Ollin; Maitl no conoce a Ollin.
+- **No se hizo**: girar lo que se lleva sobre su eje vertical, y herramientas que cargan dos cosas.
 
 ## 5. Orden de migración de las piezas
 

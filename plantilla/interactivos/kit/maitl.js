@@ -56,6 +56,12 @@
 //   Huecos y acostados (24 dic, etapa 3; docs/maitl-tacto.md §9): con tacto.json, lo que está dentro de un recipiente viaja
 //   con él; lo que no se para solo (`reposo: "acostado"`) se tumba al dejarlo; lo mal apoyado resbala; y lo que se suelta
 //   fuera del tablero (`mesa`) regresa a su casa: alSalirse(obj) avisa (si regresa false, lo acomoda la página).
+//   Agarres y herramientas (24 dic, etapa 4): con tacto.json, cada cosa se toma por su agarre y con su postura. Con una
+//   herramienta en la mano, tocar otra cosa la lleva a prenderla; DOS dedos sobre la herramienta la aprietan (juntarlos) o la
+//   abren (separarlos), y ahí la cámara no se mueve. `condiciones: { fria: (obj) => true | "motivo" }` contesta los «si».
+//   `desvios: () => [{ id, x, y, z, radio, alto }]`: columnas (el aire caliente) que la mano rodea; alRodear(obj, desvio) avisa.
+//   M.puntoMano() → { x, y, z, postura, eje, desde, con, cierre, rodea } o null: con eso se dibuja la mano (kit/manos.js,
+//   seguirMaitl). alTocarMal(obj, id) · alApretar(herramienta, obj | null)
 //   M.cancelar(donde?): vacía la mano sin soltar ni caer (reinicio, cambio de modo) y cierra el gesto abierto; el objeto
 //   queda en `donde` ({ x, y, z, sobre }) o apoyado en lo que tiene abajo · M.cerrarGesto()
 import * as THREE from "three";
@@ -94,9 +100,9 @@ const CSS = `
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit = null, cambio = () => {}, objetos = [], mesa = { y: 0, valida: true },
-  limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], fijos = () => [], plano, puede, condicion,
+  limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], desvios = () => [], fijos = () => [], condiciones = {}, plano, puede, condicion,
   pasa = () => false, queToca = null, activo = () => true, boton = null, alternativos = null, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
-  alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
+  alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
   const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   // ---- los objetos: su base (el punto que lleva la mano) y su huella salen de la caja del nodo
   const OBJ = new Map();
@@ -118,11 +124,12 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   const temblor = { t: -9, fuerza: 0 };
   const sacudir = (fuerza = 1, patron = [25, 45, 25]) => { temblor.t = N.t; temblor.fuerza = fuerza; vibrar(patron); cambio(); };
   const N = crearAgarre({
-    objetos: [...OBJ.values()].map((o) => { const t = deTacto.get(o.id); return { id: o.id, x: o.x, y: o.y, z: o.z, radio: o.radio, forma: o.forma, desde: o.desde, ...(t ? { material: t.material, masa_g: t.masa_g, masa: t.masa, sobre: null, reposo: t.reposo, rumbo: t.rumbo, casa: t.casa, acepta: t.acepta } : null) }; }),
-    inventario: TA ? [...OBJ.keys()] : null, mesa: TA?.mesa ? { ...mesa, ...TA.mesa } : mesa, limites, superficies, zonas, obstaculos: estorban, fijos,
+    objetos: [...OBJ.values()].map((o) => { const t = deTacto.get(o.id); return { id: o.id, x: o.x, y: o.y, z: o.z, radio: o.radio, forma: o.forma, desde: o.desde, agarres: o.agarres, herramienta: o.herramienta, no_tocar: o.no_tocar, ...(t ? { material: t.material, masa_g: t.masa_g, masa: t.masa, sobre: null, reposo: t.reposo, rumbo: t.rumbo, casa: t.casa, acepta: t.acepta, agarres: t.agarres, herramienta: t.herramienta, no_tocar: t.no_tocar } : null) }; }),
+    inventario: TA ? [...OBJ.keys()] : null, mesa: TA?.mesa ? { ...mesa, ...TA.mesa } : mesa, limites, superficies, zonas, obstaculos: estorban, desvios, condiciones, fijos,
+    alRodear: (o, d) => { vibrar([10, 30, 10]); alRodear?.(o, d); }, alTocarMal, alApretar: (h, o) => { vibrar(8); alApretar?.(h, o); },
     plano: plano || (() => mesa.y + 0.12), puede, condicion,
     alTomarControl: (c) => { vibrar(10); alTomarControl?.(c); }, alSoltarControl: (c, m) => { if (m === "alejado") vibrar(8); alSoltarControl?.(c, m); },
-    alTomar: (o) => { vibrar(12); ultimo = null; alTomar?.(o); },
+    alTomar: (o, d) => { vibrar(12); ultimo = null; const c = d?.con; if (c) OBJ.get(c).sucio = true; alTomar?.(o, d); },
     alPoner: (o, s, d) => { vibrar(TA ? golpe(d?.rapidez) : 15); alPoner?.(o, s, d); },
     alSoltar, alSalirse: (o) => { vibrar([20, 40, 20]); return alSalirse?.(o); }, alCaer: (o, d) => { vibrar(TA ? golpe(d.rapidez) : d.altura > 0.03 ? [30, 30, 60] : 10); alCaer?.(o, d); },
     alAvisar: (o, m) => { sacudir(1); alAvisar?.(o, m); }, alCorregir,
@@ -172,10 +179,12 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     for (const c of l) { const k = c && c.radio > 0 ? N.distanciaAlRayo(c, r) / c.radio : Infinity; if (k <= k0) { k0 = k; mejor = c.id; } }
     return mejor;
   }
+  let tocoEn = /** @type {number[] | null} */ (null);   // el punto del objeto que tocó el dedo: de ahí sale por dónde se toma
   function objetoEn(x, y, solo = null) {
     rayo(x, y);
     const lista = [...OBJ.values()].filter((o) => (solo ? o.id === solo : N.objeto(o.id).estado !== "cae") && visible(o.nodo));
     const h = rc.intersectObjects(lista.map((o) => o.nodo), true).find((q) => visible(q.object));
+    tocoEn = h ? h.point.toArray() : null;
     if (h) { const o = lista.find((q) => { for (let n = h.object; n; n = n.parent) if (n === q.nodo) return true; return false; }); if (o) return o.id; }
     let mejor = null, d0 = Infinity;
     for (const o of lista) {
@@ -187,6 +196,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   }
   // con la mano vacía: qué objeto toca este dedo
   function tocado(ev) {
+    tocoEn = null;
     if (!queToca) return objetoEn(ev.clientX, ev.clientY);
     try { const id = queToca(ev); return OBJ.has(id) && N.objeto(id).estado !== "cae" ? id : null; } catch (err) { console.warn("maitl:", err); return null; }
   }
@@ -331,6 +341,9 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   let g = null, ultimo = null;                        // g: el gesto abierto · ultimo: el toque anterior sobre el objeto (doble toque)
   const corta = (ev) => { ev.stopImmediatePropagation(); if (ev.cancelable) ev.preventDefault(); };
   const medio = () => { const [a, b] = [...P.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
+  // lo que hay en la mano: el objeto y, si la hay, su herramienta
+  const enManoEn = (x, y) => [N.mano.id, N.mano.con].some((id) => id && objetoEn(x, y, id) === id);
+  const deHerramienta = () => !!N.mano && (!!N.mano.con || !!N.objeto(N.mano.id).herramienta);
   // cerrar el gesto abierto sin que cuente como toque ni suelte nada. Lo tomado sigue en la mano
   function cerrarGesto() {
     pidAltura = null;
@@ -363,7 +376,9 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
       // otro dedo con un gesto mío abierto: los dos son de la cámara (y lo tomado sigue en la mano)
       if (P.size && !P.has(ev.pointerId) && ev.pointerType !== "mouse") {
         corta(ev); P.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-        if (g.tipo !== "camara" && g.tipo !== "nada") aCamara(); else if (g.tipo === "camara") g.m = P.size >= 2 ? medio() : null;
+        // los dos dedos cayeron sobre la herramienta: es apretarla, no la cámara
+        if (P.size === 2 && g.tipo === "lleva" && g.sobre && deHerramienta() && enManoEn(ev.clientX, ev.clientY)) { N.desapuntar(); g = { tipo: "pinza", d0: Math.max(24, medio().d) }; }
+        else if (g.tipo !== "camara" && g.tipo !== "nada") aCamara(); else if (g.tipo === "camara") g.m = P.size >= 2 ? medio() : null;
       }
       return;
     }
@@ -382,12 +397,12 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
       let suyo = false; try { suyo = !!pasa(ev); } catch { /* la página falló: el dedo es de la mano */ }
       if (suyo) return;
       corta(ev); P.set(ev.pointerId, { x, y });
-      g = { tipo: "lleva", pid: ev.pointerId, x0: x, y0: y, t0: t, movio: false, sobre: objetoEn(x, y, N.mano.id) === N.mano.id };
+      g = { tipo: "lleva", pid: ev.pointerId, x0: x, y0: y, t0: t, movio: false, sobre: enManoEn(x, y) };
       N.apuntar(rayo(x, y));
       return;
     }
     if (ev.pointerType === "mouse" && ev.button !== 0) return;
-    const id = tocado(ev);
+    const id = tocado(ev), en = tocoEn;
     if (!id) {
       // un control fijo (palanca, collarín, perilla): se agarra sin cargarlo y se suelta solo si el dedo se aleja
       const f = fijoEn(x, y);
@@ -395,7 +410,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
       return;
     }
     corta(ev); P.set(ev.pointerId, { x, y });
-    g = { tipo: "pend", pid: ev.pointerId, obj: id, x0: x, y0: y, t0: t, movio: false };
+    g = { tipo: "pend", pid: ev.pointerId, obj: id, en, x0: x, y0: y, t0: t, movio: false };
   }
   function mover(ev) {
     if (!g || !P.has(ev.pointerId)) return;
@@ -412,6 +427,14 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
       return;
     }
     P.set(ev.pointerId, { x, y });
+    if (g.tipo === "pinza") {
+      // juntar los dedos la aprieta y separarlos la abre: una vez por ida
+      if (P.size < 2 || !N.mano) return;
+      const d = medio().d;
+      if (!N.mano.con && d < g.d0 * 0.75 && d < g.d0 - 12) { N.apretar(); g.d0 = Math.max(24, d); } else if (N.mano.con && d > g.d0 * 1.3 && d > g.d0 + 12) { N.abrir(); g.d0 = d; }
+      else if (N.mano.con ? d < g.d0 : d > g.d0) g.d0 = Math.max(24, d);
+      cambio(); return;
+    }
     if (ev.pointerId !== g.pid) return;
     if (g.tipo === "altura") {
       if (!N.mano) return;                            // ya lo dejó en su lugar: el resto del gesto no hace nada
@@ -430,7 +453,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     const lejos = Math.hypot(x - g.x0, y - g.y0);
     if (g.tipo === "pend" && lejos >= umbral) {
       g.movio = g.anda = true;
-      if (N.tomar(g.obj)) { g.tipo = "lleva"; g.sobre = true; N.apuntar(rayo(g.x0, g.y0)); } else g.tipo = "nada";
+      if (N.tomar(g.obj, { punto: g.en })) { g.tipo = "lleva"; g.sobre = true; N.apuntar(rayo(g.x0, g.y0)); } else g.tipo = "nada";
     }
     // con algo en la mano el dedo manda desde los `fino` px (para corregir de a poquito); se ancla ahí: sin brinco.
     // Un toque (para el doble toque) aguanta hasta `umbral` px de temblor.
@@ -442,7 +465,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     if (!g || !P.has(ev.pointerId)) return;
     corta(ev); P.delete(ev.pointerId);
     const x = ev.clientX, y = ev.clientY, t = ev.timeStamp || performance.now();
-    if (g.tipo === "camara" || g.tipo === "nada") {
+    if (g.tipo === "camara" || g.tipo === "nada" || g.tipo === "pinza") {
       // al levantar un dedo de los dos, el que queda no mueve nada (así el objeto no brinca): el gesto acaba con el último
       if (g.tipo === "camara" && P.size < 2 && !g.mouse) g.m = null;
       if (!P.size) { if (g.tipo === "camara") controles?.dispatchEvent({ type: "end" }); g = null; }
@@ -451,9 +474,11 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     if (ev.pointerId !== g.pid) return;
     const x0 = g; g = null; P.clear();
     const toque = !x0.movio && !x0.anda && ev.type === "pointerup" && t - x0.t0 < 350;   // un gesto que movió el objeto (corrección fina) no es un toque
-    if (x0.tipo === "pend") { if (ev.type === "pointerup") { N.tomar(x0.obj); cambio(); } return; }
+    if (x0.tipo === "pend") { if (ev.type === "pointerup") { N.tomar(x0.obj, { punto: x0.en }); cambio(); } return; }
     if (x0.tipo === "control") { N.soltarControl(ev.type === "pointerup" ? "dedo" : "cancelado"); cambio(); return; }
     N.desapuntar();
+    // con una herramienta en la mano, tocar otra cosa es ir a tomarla
+    if (toque && !x0.sobre && N.mano && !N.mano.con && N.objeto(N.mano.id).herramienta) { const otro = tocado(ev); if (otro && otro !== N.mano.id) { N.tomar(otro, { punto: tocoEn }); cambio(); } }
     if (!toque || !x0.sobre) { ultimo = null; return; }
     // doble toque sobre lo que se tiene en la mano: soltar
     if (ultimo && t - ultimo.t < 420 && Math.hypot(x - ultimo.x, y - ultimo.y) < 40) { ultimo = null; N.soltar(); cambio(); }
@@ -479,7 +504,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     w.set(n.x, n.y, n.z).add(o.desfase);
     if (o.nodo.parent) { o.nodo.parent.updateWorldMatrix(true, false); o.nodo.parent.worldToLocal(w); }
     o.nodo.position.copy(w);
-    const enMano = N.mano?.id === o.id, dt = N.t - temblor.t;
+    const enMano = N.mano?.id === o.id || N.mano?.con === o.id, dt = N.t - temblor.t;
     const tiembla = enMano && (N.mano.aviso || N.mano.negado || dt < 0.5);
     // tiembla en ráfagas mientras siga rota la condición: medio segundo sí, uno no
     const fase = tiembla ? (N.mano.aviso ? dt % 1.5 : dt) : 9;
@@ -507,23 +532,24 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     nucleo: N, cuadro, objetoEn, pantallaDe, rayo,
     // el punto del plano de trabajo (a la altura de la mano) que queda bajo ese punto de la ventana: [x, z] o null
     enPlano(x, y) { const q = rayo(x, y), h = N.mano ? N.mano.meta : mesa.y, t = (h - q.o[1]) / q.d[1]; return q.d[1] < -0.02 && t > 0 ? [q.o[0] + q.d[0] * t, q.o[2] + q.d[2] * t] : null; },
-    sostiene: () => N.mano?.id ?? null,
+    sostiene: () => N.mano?.id ?? null, herramienta: () => (N.mano ? N.mano.con || (N.objeto(N.mano.id).herramienta ? N.mano.id : null) : null),
+    puntoMano: () => { const p = N.puntoMano(); return p ? { ...p, rodea: N.mano.rodea, aviso: N.mano.aviso } : null; }, apretar: () => { const r = N.apretar(); cambio(); return r; }, abrir: () => { const r = N.abrir(); cambio(); return r; },
     // para kit/camara.js: este dedo es de la mano (hay algo en ella o cayó sobre uno de sus objetos)
     atiende: (ev) => !!g || (activo() && (!!N.mano || !!tocado(ev) || !!fijoEn(ev.clientX, ev.clientY))),
     fijoEn, control: () => N.control?.id ?? null, soltarControl: (motivo) => { const r = N.soltarControl(motivo); if (g?.tipo === "control") g.tipo = "nada"; cambio(); return r; },
     ocupada: () => !!N.mano || !!g,
     gesto: () => g?.tipo ?? null,
-    tomar: (id) => { const r = N.tomar(id); cambio(); return r; },
+    tomar: (id, por) => { const r = N.tomar(id, por); cambio(); return r; },
     llevar: (x, z) => { const r = N.llevar(x, z); cambio(); return r; },
     altura: (h) => { const r = N.altura(h); cambio(); return r; },
     soltar: () => { const r = N.soltar(); cambio(); return r; },
-    cancelar(donde, por) { cerrarGesto(); ultimo = null; temblor.t = -9; const id = N.cancelar(donde, por); if (id) OBJ.get(id).sucio = true; cambio(); return id; },
+    cancelar(donde, por) { cerrarGesto(); ultimo = null; temblor.t = -9; const con = N.mano?.con, id = N.cancelar(donde, por); if (id) OBJ.get(id).sucio = true; if (con) OBJ.get(con).sucio = true; cambio(); return id; },
     cerrarGesto,
     encajar(id) { if (N.mano?.id === id) { cerrarGesto(); ultimo = null; temblor.t = -9; } const r = N.encajar(id); cambio(); return r; },
     // la página movió el nodo por su cuenta (una animación, un reinicio): la mano lo vuelve a medir donde quedó
     // Con tacto.json hay que decir por qué: { motivo: "reinicio" | "rescate" }; sin motivo queda como teletransporte
     sincronizar(id, por) {
-      const o = OBJ.get(id); if (!o || N.mano?.id === id) return false;
+      const o = OBJ.get(id); if (!o || N.mano?.id === id || N.mano?.con === id) return false;
       if (o.tumbado) {                                 // estaba acostado: se mide de pie. Si la página no lo movió, donde estaba su base
         const n = N.objeto(id), p = o.nodo.position.clone(); tumbarNodo(o, n); const igual = p.distanceTo(o.nodo.position) < 1e-6;
         o.tumbado = false; o.nodo.quaternion.copy(o.q0);
