@@ -21,10 +21,10 @@ const D = await cargarTemas(), T = Object.keys(SUYO).map((id) => ({ ...D.todos.f
 let capa = null;
 function poner(c) { const antes = capa; capa = c; $("escena").append(c); void c.offsetWidth; c.classList.add("puesta"); if (antes) { setTimeout(() => { antes.querySelectorAll("video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); }); antes.remove(); }, quieto ? 0 : 520); } }
 /** Un clip que se repite de «desde» a «hasta» sin que se note el salto: dos copias que se relevan. empieza: dónde arranca la primera vez. */
-function toma(nombre, { fija = nombre, empieza = 0, desde = 0, hasta = 0 } = {}) {
+function toma(nombre, { fija = nombre, portada = nombre, empieza = 0, desde = 0, hasta = 0 } = {}) {
   const c = el("div", "capa"); if (quieto) { const i = el("img"); i.src = clip(fija) + ".webp"; i.alt = ""; c.append(i); return c; }
   const uno = () => { const v = el("video"); v.muted = v.playsInline = true; v.preload = "auto"; v.src = clip(nombre) + ".mp4"; v.setAttribute("aria-hidden", "true"); c.append(v); return v; };
-  let v = uno(), w = null; v.poster = clip(nombre) + ".webp"; v.className = "va"; v.currentTime = empieza; v.play().catch(() => {});
+  let v = uno(), w = null; v.poster = clip(portada) + ".webp"; v.className = "va"; v.currentTime = empieza; v.play().catch(() => {});
   c.tramo = (d, h, desdeYa) => { desde = d; hasta = h; if (desdeYa != null) { v.currentTime = desdeYa; v.play().catch(() => {}); } };
   const vigila = () => { if (!c.isConnected) return; const fin = hasta || v.duration || 1e9; if (v.currentTime > fin - 1.4 && !w) { w = uno(); w.currentTime = desde; } if (w && v.currentTime > fin - 0.55 && !w.className) { w.className = "va"; v.className = "no"; w.play().catch(() => {}); const viejo = v; v = w; setTimeout(() => { viejo.removeAttribute("src"); viejo.load(); viejo.remove(); w = null; }, 520); } requestAnimationFrame(vigila); };
   setTimeout(vigila); return c;

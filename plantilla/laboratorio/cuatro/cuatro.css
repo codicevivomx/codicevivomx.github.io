@@ -28,7 +28,7 @@ html, body { height: 100%; background: #0d1015; overflow: hidden; -webkit-text-s
 
 /* cartelera: la tira */
 .tira { display: flex; gap: var(--s2); padding: 4px var(--aire); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: var(--aire); }
-.cuadrito { position: relative; flex: 1 0 calc(104px * var(--e)); max-width: calc(210px * var(--e)); height: calc(76px * var(--e)); padding: 0; border: 0; border-radius: var(--r-chico); overflow: hidden; scroll-snap-align: start; cursor: pointer; background: #1e2530; } .cuadrito img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cuadrito { position: relative; flex: 1 0 calc(104px * var(--e)); max-width: calc(210px * var(--e)); height: calc(76px * var(--e)); padding: 0; border: 0; border-radius: var(--r-chico); overflow: hidden; scroll-snap-align: start; cursor: pointer; background: #1e2530; } .cuadrito img { width: 100%; height: 100%; object-fit: cover; display: block; } .cuadrito img { object-position: 50% 68%; }
 .cuadrito span { position: absolute; inset: auto 0 0; padding: 16px 8px 6px; text-align: left; font-size: var(--t-chica); font-weight: 680; line-height: 1.1; color: #fff; background: linear-gradient(#0d101500, #0d1015e6 60%); } .cuadrito[aria-current="true"] { box-shadow: 0 0 0 3px #0d1015, 0 0 0 6px #fff; }
 .mando > .fila { padding: 0 var(--aire); }
 
