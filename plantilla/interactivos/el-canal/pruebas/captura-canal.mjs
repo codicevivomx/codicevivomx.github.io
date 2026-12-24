@@ -13,7 +13,7 @@ for (const n of CUALES) {
     if (SOLO && !SOLO.some((s) => k.startsWith(s))) continue;
     if (typeof o === "number") await A.evalua(`(()=>{const c=__canal;c.dormir();c.poner({etapa:"busca"});c.hallar();for(let i=0;i<${Math.round(o * 30)};i++)c.paso(1/30,true);c.paso(1/30);return true})()`);
     else await A.evalua(`(()=>{const c=__canal,o=${JSON.stringify(o)};c.dormir();c.poner(o);if(o.p>.52&&o.p<.9){c.poner({p:.515});while(c.estado().p<o.p&&c.estado().etapa==="orilla"){c.poner;c.paso(1/30,true)}}for(let i=0;i<8;i++)c.paso(1/60,true);c.paso(0);return true})()`);
-    await A.evalua(`(()=>{for(const q of [".arriba",".abajo","#senal"])document.querySelector(q).style.display=${k.startsWith("00")}?"none":"";document.getElementById("fija").hidden=true;document.getElementById("lienzo").style.transition="none";document.getElementById("lienzo").style.opacity=1;for(const a of document.getAnimations())a.finish();return true})()`);
+    await A.evalua(`(()=>{for(const q of [".arriba",".abajo","#senal"])document.querySelector(q).style.display=${k.startsWith("00")}?"none":"";document.getElementById("fija").hidden=true;document.getElementById("lienzo").style.transition="none";document.getElementById("lienzo").style.opacity=1;for(const a of document.getAnimations())try{a.finish()}catch{};return true})()`);
     await A.w(120); await A.foto(`${n}-${k}.png`); console.log(n, k, await A.evalua("JSON.stringify(__canal.estado().dibuja)"));
   }
   console.log(n, "triángulos", await A.evalua("__canal.estado().tri"));

@@ -35,7 +35,7 @@ export function crearEscena(nivel) {
   // cielo, suelo y agua
   const domo = pon(new THREE.SphereGeometry(5200, 24, 16), mat(FS.simpleV, FS.domo, {}, { side: THREE.BackSide, depthWrite: false })); domo.renderOrder = -5;
   { const xs = [], ys = [], n = poco ? 54 : 76; for (let i = 0; i <= n; i++) { const k = (i / n) * 2 - 1; xs.push(Math.sign(k) * (Math.abs(k) * 210 + Math.pow(Math.abs(k), 5) * 2400)); } for (let i = 0; i <= n; i++) { const k = i / n; ys.push(-330 + k * 700 + Math.pow(k, 5) * 3600); }
-    const P = [], T = [], I = []; for (const y of ys) for (const x of xs) { P.push(x, y, suelo(x, y)); T.push(0, 0); } for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const q = i * (n + 1) + j, w = q + n + 1; I.push(q, q + 1, w, q + 1, w + 1, w); } pon(armar({ P, T, I }), mat(FS.simpleV, FS.suelo)); }
+    const P = [], T = [], I = []; for (const y of ys) for (const x of xs) { P.push(x, y, suelo(x, y)); T.push(0, 0); } for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const q = i * (n + 1) + j, w = q + n + 1; I.push(q, q + 1, w, q + 1, w + 1, w); } pon(armar({ P, T, I }), mat(FS.simpleV, FS.suelo, { uAcostado: { value: new THREE.Vector4(AJOLOTE.x, AJOLOTE.y, Math.cos(AJOLOTE.rumbo), Math.sin(AJOLOTE.rumbo)) } })); }
   const agua = pon(new THREE.PlaneGeometry(11000, 11000), mat(FS.aguaV, FS.agua, {}, { ...DOS, transparent: true, depthWrite: false }), S); agua.renderOrder = 5;
 
   // palos: estacas de la orilla, troncos de los ahuejotes y los hundidos

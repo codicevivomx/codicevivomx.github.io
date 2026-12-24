@@ -59,9 +59,9 @@ void main() { vec3 P = vP, N = normalize(vN), V = normalize(P - cameraPosition);
   if (vD.y < .5) { col *= 1. - .75 * smoothstep(.10, .02, abs(vL.z - (.98 + .10 * smoothstep(.5, 3.2, s)))) * smoothstep(3.5, 2.9, s) * smoothstep(.1, .5, s); col *= mix(1., .72, smoothstep(12., 16., s) * smoothstep(.4, .9, abs(vD.w)));      // la boca, ancha
     col *= 1. - .85 * smoothstep(.12, .07, distance(vec3(vL.x, abs(vL.y), vL.z), vec3(4.72, .52, 1.27)));                                               // las narinas
     vec2 q = mix(qb, qa, lomo); N = normalize(N + (vec3(ruido(q * 7.), ruido(q * 7. + 4.), ruido(q * 7. + 8.)) - .5) * .16); }
-  else if (vD.y < 1.5) { col = vD.y < 1.2 ? mix(vec3(.17, .13, .08), vec3(.26, .09, .07), vD.z) : mix(vec3(.17, .07, .06), vec3(.42, .13, .11), vD.z); brillo = .12; col += vec3(.24, .05, .035) * uAbre * smoothstep(.3, 1.2, vD.z) * .5; }
+  else if (vD.y < 1.5) { col = vD.y < 1.2 ? mix(vec3(.17, .13, .08), vec3(.26, .09, .07), vD.z) : mix(vec3(.16, .06, .055), vec3(.37, .11, .10), vD.z); brillo = .12; col += vec3(.17, .035, .03) * uAbre * smoothstep(.3, 1.2, vD.z) * .5; }
   else if (vD.y > 2.5) { float r = vD.z; col = mix(vec3(.012), vec3(.50, .40, .20), smoothstep(.235, .25, r) * smoothstep(.32, .29, r)); if (r > .32) col = vec3(.13, .11, .075); brillo = 2.4; }
-  float t = uLodo * (vD.y > 2.5 ? .55 : 1.), sucio = smoothstep(1. - t * 1.25, 1.12 - t * 1.05, nube(P.xy * .5) * .55 + .45 * smoothstep(-.3, .9, N.z)); col = mix(col, lodo(P), sucio * .93); brillo *= 1. - sucio * .85;
+  float t = uLodo, sucio = smoothstep(1. - t * 1.25, 1.12 - t * 1.05, nube(P.xy * .5) * .55 + .45 * smoothstep(-.3, .9, N.z)); col = mix(col, lodo(vec3(P.xy + vec2(P.z, -P.z) * .9, P.z)) * .74, sucio * .95); brillo *= 1. - sucio * .85;
   col = alumbra(col, P, N, brillo); if (vD.y > .5 && vD.y < 1.5) col += vec3(.20, .04, .025) * uAbre * .2; gl_FragColor = vec4(conAgua(col, P), 1.); }` });
   const malla = new THREE.Mesh(g, m); malla.frustumCulled = false; return { malla, u, triangulos: idx.length / 3 };
 }
