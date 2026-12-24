@@ -1589,3 +1589,5 @@ revisé; ya no la tengo apartada.
   apagarse. Se vio en el microscopio a 360 × 640: el revólver quedaba debajo de las vistas y no se podía girar. Si tu pieza tiene
   la pista en tres renglones a 360, revísala: ahora se encuadra más arriba y la pista puede quedar encima de la parte baja.
 - `capturas-interfaz.mjs` ya acepta `TAM=chico` (360 × 640).
+- Balanza: la mesa gris solo se ve detrás del instrumento; la balanza, las monedas y el vaso quedan como flotando sobre blanco.
+  Ya era así antes de la interfaz nueva. La mesa y las piezas son de C.

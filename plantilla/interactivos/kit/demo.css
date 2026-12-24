@@ -473,6 +473,8 @@ input:is([type="range"], [type="checkbox"], [type="radio"]) { accent-color: var(
 #app .nivel-sel button.en-uso { text-decoration: underline; text-underline-offset: 4px; }
 .nivel-estado { font-size: var(--t-chica); }
 .nivel-estado:empty { display: none; }
+/* sin mini ocular la barra solo le deja lugar a Ajustes: «Muestra: ninguna» y la práctica se leen completas */
+@media (max-width: 599px) { :where(#app:not(:has(.mini))) .barra { right: 64px; } }
 /* el renglón de la calidad va debajo del mini ocular: usa todo el ancho en vez de encimar «Deluxe» con el cuaderno */
 @media (max-width: 599px) { .barra-fila:has(.nivel-sel) { margin-right: -120px; } #app .nivel-sel { flex: none; } }
 @media (max-width: 400px) { .nivel-estado { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
