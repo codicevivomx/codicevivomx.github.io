@@ -789,6 +789,13 @@
     {
       "id": "criterio_1",
       "tipo": "estado",
+      "valores": [
+        "ninguno",
+        "luz",
+        "come",
+        "absorbe",
+        "ambas"
+      ],
       "inicial": "ninguno",
       "lo_cambia": "el criterio de nutrición del grupo 1"
     },
@@ -817,12 +824,18 @@
       "id": "prediccion",
       "tipo": "estado",
       "inicial": null,
-      "lo_cambia": "el paso de predecir"
+      "lo_cambia": "la predicción de Tlamatini, antes del árbol"
     },
     {
-      "id": "predijo",
-      "tipo": "bool",
-      "inicial": false
+      "id": "hongos_con",
+      "tipo": "estado",
+      "valores": [
+        "animales",
+        "plantas"
+      ],
+      "inicial": null,
+      "la_calcula": "pagina",
+      "lo_cambia": "«Comparar»: con quién quedan los hongos en el árbol de consulta"
     },
     {
       "id": "n_uniones",
@@ -945,21 +958,6 @@
       "se_cumple": "n_en_grupo == 12 y n_fuera == 0"
     },
     {
-      "id": "predecir",
-      "titulo": "Predecir",
-      "texto": "Antes del árbol: ¿los hongos (levadura y moho) son parientes más cercanos de las plantas o de los animales?",
-      "control": null,
-      "se_cumple": "predijo",
-      "pide_respuesta": {
-        "variable": "prediccion",
-        "etiqueta": "Los hongos son más parientes de…",
-        "opciones": [
-          "Las plantas",
-          "Los animales"
-        ]
-      }
-    },
-    {
       "id": "unir",
       "titulo": "Primera rama",
       "texto": "Toca la pestaña «Árbol». Toca la hormiga, luego el ser humano y luego «Unir»: es tu primera rama.",
@@ -1011,7 +1009,6 @@
     "marcar_hormiga",
     "criterio",
     "agrupar",
-    "predecir",
     "unir",
     "completar",
     "comparar",
@@ -1024,6 +1021,51 @@
   "arranque_usar": {
     "nota": "igual que Guíame"
   },
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿De quién es pariente el moho?",
+      "texto": "El moho del pan no se mueve, como el nopal, pero no tiene clorofila. ¿Es más pariente del nopal o de la hormiga? Obsérvalos de cerca, clasifícalos y arma su árbol."
+    },
+    "predicciones": [
+      {
+        "id": "hongos",
+        "antes_de": "unir",
+        "compara_tras": "comparar",
+        "pregunta": "Antes del árbol: ¿los hongos (levadura y moho) son parientes más cercanos de las plantas o de los animales?",
+        "opciones": [
+          {
+            "texto": "Las plantas",
+            "si": "hongos_con == plantas"
+          },
+          {
+            "texto": "Los animales",
+            "si": "hongos_con == animales"
+          }
+        ],
+        "porque": "Aunque parezcan plantas (no se mueven), los hongos y los animales comparten un antepasado más reciente."
+      }
+    ]
+  },
+  "coleccion": [
+    {
+      "id": "vitales",
+      "nombre": "Los tres procesos vitales",
+      "pista": "Contesta las fichas de la levadura, el nopal y la hormiga",
+      "cuando": "marco_levadura y marco_nopal y marco_hormiga"
+    },
+    {
+      "id": "hongos",
+      "nombre": "Los hongos son más parientes de los animales",
+      "pista": "Compara tu árbol con el de consulta",
+      "cuando": "comparado"
+    },
+    {
+      "id": "euglena",
+      "nombre": "Toda clasificación tiene límites",
+      "pista": "Encuentra dónde cabe la euglena",
+      "cuando": "euglena_ok"
+    }
+  ],
   "errores": [
     {
       "id": "por_aspecto",

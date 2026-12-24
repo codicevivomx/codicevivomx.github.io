@@ -9,7 +9,9 @@ import { alternarSonido, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
 const SON = crearSonido({ pieza: "vacunas" });
 import { cargarDatos } from "../kit/datos.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
+import { compilar } from "../kit/condicion.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { campoRespuesta } from "../kit/respuesta.js";
@@ -23,8 +25,13 @@ const $ = (id) => document.getElementById(id);
 const CAPTURA = new URLSearchParams(location.search).get("captura");
 const datosPrevios = cargarDatos("vacunas.json");
 const AVISO_MS = 5200, SEMILLA = 1, PASOS_CUADRO = 4, DETENIDO_PCT = 10, PULSO_MS = 1500;
-const PRED = { pocos: "Pocos", mitad: "Como la mitad", casi_todos: "Casi todos" };
-const predDe = (pct) => (pct <= 20 ? "pocos" : pct <= 65 ? "mitad" : "casi_todos");
+// las tres predicciones: su texto y sus límites están una sola vez, en «tlamatini» de vacunas.json (en este orden)
+const CLAVES_PRED = ["pocos", "mitad", "casi_todos"], PRED = {};
+let LIMITES = [];
+const predDe = (pct) => CLAVES_PRED[LIMITES.findIndex((f) => f({ ultimo_pct: pct }))];
+let TLA = null, C = null, HALLAZGOS = [];                       // Tlamatini (misterio y predicción) y Amatl (el cuaderno)
+let predTla = false;                                            // la predicción de esta corrida la hizo Tlamatini, y ella la compara: se suelta como lo preguntó, con nadie vacunado
+let ultimoPatio = null;                                         // el patio al terminar el último brote, para el cuaderno
 
 let L = null, AG = {}, TARJ = [], sesion = null, GUIAME = null, PRUEBA = null, ERRORES = null, VISOR = null;
 let GUIAS_LISTAS = 0, tListo = 0, tAviso = 0, guiaActual = null, ultimoBlanco = null, posBlanco = { scroll: 0, top: 0 };
@@ -37,6 +44,7 @@ function empezarDe(a) {
   cancelAnimationFrame(rafBrote); rafBrote = 0;
   Object.assign(E, Object.fromEntries(L.datos.variables.map((v) => [v.id, v.inicial])));
   if (a?.vista) E.vista = a.vista;
+  predTla = false; ultimoPatio = null;
   corridas = []; puestas = {}; selTarjeta = null; hipotesis = null; agenteAbierto = null; micro = null;
   $("conclusion").value = ""; $("vac").value = "0";
   nuevoBrote();
@@ -182,7 +190,7 @@ function verElectronico() {
 }
 
 // ---------------------------------------------------------------- 2 · el brote
-function nuevoBrote() { brote = crearBrote({ vacunados_pct: E.vacunados_pct, semilla: SEMILLA }); pintarPatio(); }
+function nuevoBrote() { COL = null; brote = crearBrote({ vacunados_pct: E.vacunados_pct, semilla: SEMILLA }); pintarPatio(); }
 function ponerVacunados(v) {
   if (E.corriendo) return;
   v = Math.max(0, Math.min(100, Math.round(v / 10) * 10));
@@ -220,9 +228,10 @@ function terminar() {
     aciertos_prediccion: E.aciertos_prediccion + (acerto ? 1 : 0), prediccion: "ninguna" });
   sesion.anotar("corridas", { vac: E.vacunados_pct, pct: c.pct, bebes: c.bebes_enfermos, acerto });
   SON.suena("brote.termina"); vibrar(10);
-  pintarCorridas(); pintarPatio();
+  pintarCorridas(); pintarPatio(); ultimoPatio = copiaPatio();
   const que = c.pct <= DETENIDO_PCT ? "El brote se apagó solo" : `Se enfermó ${c.pct} % del patio`;
-  aviso(`${que}${c.bebes_enfermos ? `, ${c.bebes_enfermos} de ${MODELO.bebes} bebés` : ", ningún bebé"}. Predijiste «${PRED[pred]}»: ${acerto ? "¡acertaste!" : "no fue así"}.`, 4500);
+  aviso(`${que}${c.bebes_enfermos ? `, ${c.bebes_enfermos} de ${MODELO.bebes} bebés` : ", ningún bebé"}.${predTla ? "" : ` Predijiste «${PRED[pred]}»: ${acerto ? "¡acertaste!" : "no fue así"}.`}`, 4500);
+  predTla = false;
   cambio();
 }
 function darAntibiotico() {
@@ -235,27 +244,33 @@ function tamPatio() {
   const w = Math.max(200, Math.round(r.width * dpr)), h = Math.round(w * MODELO.alto / MODELO.ancho);
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
 }
+let COL = null;
+function colores() {
+  const s = getComputedStyle(document.body), v = (n) => s.getPropertyValue(`--va-${n}`).trim();
+  return { piso: v("piso"), cancha: v("cancha"), tinta: v("persona"), coral: v("enfermo"), halo: v("enfermo-halo"), anil: v("vacunado"), gris: v("curado"), bebe: v("bebe") };
+}
 function pintarPatio() {
   const c = $("patio"); if (!brote || c.getBoundingClientRect().width === 0) return;
+  COL ||= colores();
   tamPatio();
   const g = contexto2d(c), W = c.width, H = c.height, k = W / MODELO.ancho, u = W / 360;
-  g.fillStyle = "#efe6d0"; g.fillRect(0, 0, W, H);
-  g.strokeStyle = "rgba(255, 255, 255, .85)"; g.lineWidth = 2.5 * u;           // la cancha del patio
+  g.fillStyle = COL.piso; g.fillRect(0, 0, W, H);
+  g.strokeStyle = COL.cancha; g.lineWidth = 2.5 * u;           // la cancha del patio
   g.strokeRect(W * 0.08, H * 0.12, W * 0.84, H * 0.76); g.beginPath(); g.moveTo(W / 2, H * 0.12); g.lineTo(W / 2, H * 0.88); g.stroke();
   g.beginPath(); g.arc(W / 2, H / 2, H * 0.14, 0, Math.PI * 2); g.stroke();
-  const tinta = "#1c2333", coral = "#d9573b", anil = "#2b4a8a", gris = "#9a968c", r0 = 4.2 * u;
+  const { tinta, coral, anil, gris } = COL, r0 = 4.2 * u;
   for (const p of brote.gente) {
     const x = p.x * k, y = p.y * k;
     const enf = p.estado === "e", rec = p.estado === "r", prot = p.estado === "v";
     if (p.bebe) {                                                // bebé: cuadrito
       const s = r0 * 1.5;
-      g.fillStyle = enf ? coral : rec ? gris : "#fffdf8"; g.strokeStyle = tinta; g.lineWidth = 1.4 * u;
+      g.fillStyle = enf ? coral : rec ? gris : COL.bebe; g.strokeStyle = tinta; g.lineWidth = 1.4 * u;
       g.fillRect(x - s / 2, y - s / 2, s, s); g.strokeRect(x - s / 2, y - s / 2, s, s);
       if ((enf || rec) && !E.corriendo && E.corridas) { g.strokeStyle = coral; g.lineWidth = 2 * u; g.beginPath(); g.arc(x, y, s * 1.4, 0, Math.PI * 2); g.stroke(); }
       continue;
     }
     if (enf) {                                                   // enfermo: círculo lleno con halo
-      g.fillStyle = "rgba(217, 87, 59, .22)"; g.beginPath(); g.arc(x, y, r0 * 2.1, 0, Math.PI * 2); g.fill();
+      g.fillStyle = COL.halo; g.beginPath(); g.arc(x, y, r0 * 2.1, 0, Math.PI * 2); g.fill();
       g.fillStyle = coral; g.beginPath(); g.arc(x, y, r0, 0, Math.PI * 2); g.fill();
     } else if (rec) {                                            // ya se curó: punto gris chico
       g.fillStyle = gris; g.beginPath(); g.arc(x, y, r0 * 0.7, 0, Math.PI * 2); g.fill();
@@ -290,6 +305,26 @@ function pintarPorQue() {
   }
   if (!ver) caja.replaceChildren();
 }
+
+// ---------------------------------------------------------------- Amatl: las corridas con su predicción (la hipótesis y la conclusión no se guardan)
+function copiaPatio() {
+  const p = $("patio"); if (!p.getBoundingClientRect().width) return null;      // terminó con otra pestaña abierta
+  const c = document.createElement("canvas"); c.width = p.width; c.height = p.height; contexto2d(c).drawImage(p, 0, 0);
+  return c;
+}
+function guardarPagina(r = null) {
+  const datos = [];
+  if (r) datos.push(["Mi predicción", r.predijiste], ["Lo que pasó", r.paso ?? "no se alcanzó a ver"]);
+  for (const x of corridas) datos.push([`Corrida ${x.n}: ${x.vac} % vacunados`, `se enfermó ${x.pct} % (${x.bebes} de ${MODELO.bebes} bebés); predije: ${PRED[x.pred].toLowerCase()}`]);
+  datos.push(["Ojo", "modelo simplificado: no es una predicción real"]);
+  return C.guardar({ tipo: "medicion", titulo: "Mis brotes en el patio", imagen: ultimoPatio, alt: `El patio al terminar el último brote: se enfermó ${E.ultimo_pct} %`, datos });
+}
+// el cuaderno avisa sin borrar lo que ya se está leyendo (el resultado del brote, una explicación): se agrega al final
+function avisoCuaderno(t) {
+  const antes = $("aviso").hidden ? "" : $("aviso-texto").textContent;
+  aviso(antes.includes(t) ? antes : `${antes} ${t}`.trim(), antes ? AVISO_MS : 3500);      // si ya lo decía, vuelve a contar el tiempo
+}
+function hallar(s) { for (const h of HALLAZGOS) if (!h.ya && h.f(s)) { h.ya = true; C.hallazgo(h.id); } }
 
 // ---------------------------------------------------------------- 3 · balanza de riesgos y beneficios
 function pintarBalanza() {
@@ -423,13 +458,14 @@ function evaluar() {
   const s = estado();
   ERRORES.revisar(s);
   GUIAME.evaluar(s);
+  hallar(s); $("b-guardar").disabled = !corridas.length || E.corriendo;
   const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
   guiaActual = a ? { control: typeof a.control === "function" ? a.control(s) : a.control, id: a.paso.id } : null;
   if (PRUEBA?.reto.activo) PRUEBA.revisar(s);
   $("estado").textContent = textoEstado();
-  $("vac").disabled = E.corriendo; $("vac-txt").textContent = `${E.vacunados_pct} %`;
+  $("vac").disabled = E.corriendo || predTla; $("vac-txt").textContent = `${E.vacunados_pct} %`;
   $("vac").setAttribute("aria-valuetext", `${E.vacunados_pct} por ciento vacunados`);
-  document.querySelectorAll("#predecir .boton").forEach((b) => { b.setAttribute("aria-pressed", String(E.prediccion === b.dataset.pred)); b.disabled = E.corriendo; });
+  document.querySelectorAll("#predecir .boton").forEach((b) => { b.setAttribute("aria-pressed", String(E.prediccion === b.dataset.pred)); b.disabled = E.corriendo || predTla; });
   $("b-soltar").disabled = E.corriendo || E.prediccion === "ninguna";
   $("b-soltar").textContent = E.corriendo ? "El brote avanza…" : "Soltar el brote";
   pintarPorQue();
@@ -457,7 +493,7 @@ function responder(variable, v) {
 function abrirGuia(v = true) {
   clearTimeout(tListo); tListo = 0;
   limpiarAvisos();
-  if (v) empezarDe(L.arranqueGuia);
+  if (v) empezarDe(L.arranqueGuia); else predTla = false;
   GUIAME.reiniciar(v);
   $("pasos").hidden = !v;
   $("b-guia").setAttribute("aria-pressed", String(v));
@@ -501,17 +537,32 @@ function textoPaso(id, base) {
   if (id === "concluir") return $("conclusion").value.trim().length < 20 ? "Escribe tu conclusión abajo de la balanza (no se guarda ni se envía)." : "Toca «Anotar mi conclusión».";
   return base;
 }
+// la primera predicción la pregunta y la compara Tlamatini; la página la usa para soltar el brote y para su tabla
+function usarPrediccion() {
+  const p = L.guiame.find((x) => x.id === "predice_nadie"), responde = p.responder;
+  p.responder = (variable, v) => {
+    ponerVacunados(0); predecir(CLAVES_PRED.find((k) => PRED[k] === v)); predTla = true;
+    return responde(variable, v);
+  };
+}
 function prepararKit() {
+  const ops = L.datos.tlamatini.predicciones[0].opciones;
+  LIMITES = ops.map((o) => compilar(o.si)); ops.forEach((o, i) => { PRED[CLAVES_PRED[i]] = o.texto; });
+  C = crearCuaderno({ pieza: "vacunas", nombre: "Las vacunas", coleccion: L.datos.coleccion, aviso: avisoCuaderno });
+  HALLAZGOS = L.datos.coleccion.map((c) => ({ id: c.id, f: compilar(c.cuando), ya: false }));
+  TLA = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, cambio, alGuardar: guardarPagina });
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
   sesion = crearSesion("vacunas-sesion-v1", contados);
   ERRORES = vigilarErrores(L.errores, { sesion, alEntrar: alEntrarError });
   for (const p of L.guiame) { const base = p.texto; p.texto = () => textoPaso(p.id, typeof base === "function" ? base(estado()) : base); }
+  L.guiame = TLA.conPasos(L.guiame);
+  usarPrediccion();
   GUIAME = crearGuiame({
     pasos: L.guiame, sesion, arranque: L.arranqueGuia, aplicar: () => {},
     responder: (variable, v) => responder(variable, v),
     listo: "Comparaste bacteria y virus, propusiste una hipótesis, la pusiste a prueba con el brote y pesaste riesgos y beneficios con datos oficiales.",
     alListo: () => { if (!tListo) { GUIAS_LISTAS++; tListo = setTimeout(() => { tListo = 0; if (GUIAME.G.paso >= L.guiame.length) abrirGuia(false); }, AVISO_MS); } },
-    alCambiarPaso: (k) => { const id = L.guiame[k]?.id; if (id === "hipotesis" || id === "contrastar") SENAL.hidden = true; },
+    alCambiarPaso: (k) => { const id = L.guiame[k]?.id; if (/^(predice|compara)_/.test(id) || id === "hipotesis" || id === "contrastar") SENAL.hidden = true; },
   });
   GUIAME.llenarLista();
   const retos = L.retos.map((r) => retoDeDatos(r, {
@@ -544,11 +595,12 @@ function iniciar() {
     for (const x of ["pasos", "aviso", "v-agentes", "v-brote", "v-balanza"]) ro.observe($(x));
     $("mesa").addEventListener("scroll", () => colocarSenal(), { passive: true });
     document.dispatchEvent(new Event("vacunas-listo"));
-    bienvenida({ clave: "vacunas-bienvenida-v1", tarjetas: [
+    // primero el misterio; el recorrido de la primera visita, solo si entra por su cuenta (nunca los dos a la vez)
+    TLA.misterio({ alInvestigar: () => abrirGuia(true), alExplorar: () => bienvenida({ clave: "vacunas-bienvenida-v1", tarjetas: [
       { dibujo: "mover", titulo: "Compara y mira", texto: "En «Agentes», toca la bacteria y el virus, y trata de verlos con el microscopio." },
       { dibujo: "girar", titulo: "Suelta el brote", texto: "En «Brote», cambia cuántos están vacunados, predice y suéltalo. Es un modelo simplificado, no una predicción real." },
       { dibujo: "guia", titulo: "¿Primera vez? Toca «Guíame»", texto: "Te dice qué tocar, paso a paso, y una flecha te lo señala." },
-    ] });
+    ] }) });
   }).catch((e) => { reportar(e, "datos"); });
 }
 
@@ -570,6 +622,8 @@ $("p-riesgo").addEventListener("click", () => ponerEn("riesgo"));
 $("conclusion").addEventListener("input", () => { $("b-concluir").disabled = $("conclusion").value.trim().length < 20 || E.concluyo; cambio(); });
 $("b-concluir").addEventListener("click", concluir);
 $("b-principal").addEventListener("click", () => { if (E.vista === "agentes") irA("brote"); else if (E.vista === "brote") irA("balanza"); else abrirResumen(true); });
+$("b-guardar").addEventListener("click", async () => { const b = $("b-guardar"); if (b.getAttribute("aria-busy")) return; b.setAttribute("aria-busy", "true"); $("aviso").hidden = true; try { await guardarPagina(); } finally { b.removeAttribute("aria-busy"); } });
+$("b-cuaderno").addEventListener("click", () => C?.abrir());
 $("b-guia").addEventListener("click", () => abrirGuia(!GUIAME?.G.activa));
 $("pasos-cerrar").addEventListener("click", () => abrirGuia(false));
 $("pasos-barra").addEventListener("click", () => { const v = !$("pasos").classList.contains("desplegada"); $("pasos").classList.toggle("desplegada", v); $("pasos-barra").setAttribute("aria-expanded", String(v)); cambio(); });
@@ -596,5 +650,6 @@ window.__vacunas = {
   visor: () => VISOR?.estado?.() || null, listo: () => !!L,
   micro: () => ({ que: MICRO.que, logrado: MICRO.logrado, abierto: !$("micro-capa").hidden, estado: leerMicro(), pista: $("micro-pista").textContent }),
   campoDebe: (i) => (i === 1 ? vigiaPatio.debe() : vigiaFoto.debe()),
+  tlamatini: () => ({ sinEntender: TLA.sinEntender, faltan: TLA.faltan }), paginas: () => C.paginas(),
   sonda3d: () => null,
 };

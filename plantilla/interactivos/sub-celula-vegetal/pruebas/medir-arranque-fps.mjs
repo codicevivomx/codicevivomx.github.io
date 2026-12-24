@@ -19,7 +19,7 @@ for (const [ancho, alto] of [[360, 640], [390, 844], [412, 915]]) {
   for (let i = 0; i < CORRIDAS; i++) {
     const A = await arrancar({ raiz: RAIZ, salida: join(tmpdir(), "carril-B", "fps"), puerto: 8062 });
     try {
-      await A.abrir(`${PAGINA}/index.html?calidad=ligera`, { ancho, alto, dpr: 3, listo: "!!window.__sub && (__sub.completo ? __sub.completo() : __sub.listo())" });
+      await A.abrir(`${PAGINA}/index.html?captura=1&calidad=ligera`, { ancho, alto, dpr: 3, listo: "!!window.__sub && (__sub.completo ? __sub.completo() : __sub.listo())" });
       await A.w(800);                                       // que termine de acomodarse
       await A.evalua("__sub.peorCaso(true)");
       await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 });

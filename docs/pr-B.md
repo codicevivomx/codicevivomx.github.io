@@ -6,6 +6,8 @@
   - **Qué probar en el cel:** abrir con `?nuevo`, leer el misterio, enfocar con sonido, guardar en el paso 7 y abrir el
     cuaderno. Luego Ajustes, volumen en 0: no debe sonar nada.
   - **Riesgos:** el sonido no se ha oído en un cel; la tarjeta del misterio sale sin su marco (pedido a E).
+  - **También en esta rama:** los motores en la célula, Clasifica y Vacunas. Probar la célula abierta sola
+    (`sub-celula-vegetal/c/`): misterio, predecir, poner sal, comparar y guardar.
 
 - **Rama `unidades/lo-vivo-vuelta-2` (23 dic, segunda vuelta de la unidad; sin PR por ahora).** Sale de
   `unidades/lo-vivo-de-cerca` y trae `motores/microscopio-unidad`. Paso 2 con el microscopio de A y su aviso real,
