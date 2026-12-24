@@ -46,7 +46,10 @@ Con más detalle, cada conector (`kit/pieza/<motor>.js`) explica sus datos en su
   que mover, si falta un porqué, si un dato no tiene fuente o si queda ejemplo.
 - `probar-<id>.mjs`, en Chrome y con turno. Es la misma prueba para todas (`molde-pruebas.mjs`) y sale de los datos: lectura en 360, 433, PC y
   proyector, la mano en los tres niveles de dibujo, y la práctica completa. GitHub la corre sola; no hay que anotarla.
-- `probar-molde.mjs` prueba el molde: crea una pieza de cada tipo fuera del repo y corre la prueba de cada una.
+- `npm run revisar:lectura -- <id>`, con turno. Mide en la imagen final si se lee cada texto, número y raya, en los cuatro tamaños. Cada pieza nace
+  con `contenido/lectura/<id>.json`; si el modelo trae números, rayas o letreros, ahí se declaran (cómo: `contenido/lectura/LEER.md`). La hizo E.
+  Sin tarjeta gráfica, el 3D sale «sin confirmar».
+- `probar-molde.mjs` prueba el molde: crea una pieza de cada tipo fuera del repo y corre la prueba de cada una. `LECTURA=si` agrega la de lectura.
 
 **Lo que no revisa nadie más que una persona:** si la pieza da ganas de abrirla (regla 1). Una pieza en verde puede ser aburrida.
 

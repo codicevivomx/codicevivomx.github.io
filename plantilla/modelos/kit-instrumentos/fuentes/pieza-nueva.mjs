@@ -14,6 +14,7 @@
 //
 // Qué escribe en <raiz>/<id>/: index.html y <id>.css (provisionales), <id>.js (solo qué motores lleva), <id>.json (los datos),
 // motores.json, tacto.json si lleva Maitl, y si lleva Tlahcuilo niveles.json y tres .glb de ejemplo hechos aquí mismo, sin Blender.
+// Fuera de su carpeta: probar-<id>.mjs y contenido/lectura/<id>.json, qué debe leerse y en qué vista (lo mide revisar-lectura.mjs).
 // Además agrega los eventos de sonido de la pieza a kit/sonidos/eventos.js: es lo ÚNICO que toca del kit. En el repo, también arma.
 // Antes de escribir revisa todo; si algo falla a medias, borra lo que alcanzó a escribir.
 import { spawnSync } from "node:child_process";
@@ -22,6 +23,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { IMPRESIONES, MOTORES, TIPOS } from "../../../interactivos/kit/pieza/datos.js";
 import { revisar } from "./revisar-manifiesto.mjs";
+import { carpetaLectura } from "./revisar-piezas.mjs";
 
 const FUENTES = dirname(fileURLToPath(import.meta.url));
 const PLANTILLA = join(FUENTES, "..", "plantilla-pieza"), INTER = resolve(FUENTES, "..", "..", "..", "interactivos");
@@ -142,10 +144,18 @@ function datosDe(texto, lleva) {
 /** los trozos de la página que son de un motor: <!--si:Motor--> … <!--fin:Motor--> y <!--no:Motor--> … <!--fin:Motor--> */
 const recortar = (html, lleva) => html.replace(/<!--(si|no):(\w+)-->\n([^]*?)<!--fin:\2-->\n/g, (_, q, m, x) => (lleva.includes(m) === (q === "si") ? x : ""));
 
+/** qué debe leerse al nacer: la página como abre, y con Guíame a la vista. Los textos se miden solos; las marcas del modelo se declaran @param {string[]} lleva */
+function lecturaDe(lleva) {
+  const vistas = /** @type {Record<string, any>} */ ({ al_abrir: {} });
+  if (lleva.includes("Tlamatini")) { vistas.misterio = { toca: "[data-accion=misterio]" }; vistas.guiame = { toca: "#misterio button[value=investigar]" }; }
+  return { ...(lleva.includes("Tlahcuilo") ? { ejemplo: "Si tu modelo trae números, rayas o letreros, decláralos en «debe» de su vista (LEER.md). Luego borra este renglón." } : {}),
+    listo: "window.__pieza?.abierta === true", vistas };
+}
+
 /**
  * Escribe la pieza. Lanza un Error (sin haber escrito nada) si el id no sirve, si algo ya existe o si la raíz no trae el kit.
  * @param {{ id: string, nombre?: string, tipo?: string, impresion?: string, sin?: Record<string, string>, raiz?: string, pruebas?: string }} o
- * @returns {{ dir: string, prueba: string, eventos: string, archivos: string[], lleva: string[] }}
+ * @returns {{ dir: string, prueba: string, lectura: string, eventos: string, archivos: string[], lleva: string[] }}
  */
 export function generar({ id, nombre, tipo = "instrumento", impresion = "impecable", sin = {}, raiz, pruebas }) {
   if (typeof id !== "string" || !ID.test(id) || id.length > 40 || id === "kit") throw new Error(`el id «${id}» no sirve: minúsculas, números y guiones, empezando con letra (p. ej. «plano-inclinado»)`);
@@ -156,9 +166,9 @@ export function generar({ id, nombre, tipo = "instrumento", impresion = "impecab
   const propia = !raiz;
   raiz = resolve(raiz || INTER);
   pruebas = resolve(pruebas || (propia ? FUENTES : join(raiz, "..", "pruebas")));
-  const dir = join(raiz, id), prueba = join(pruebas, `probar-${id}.mjs`), eventos = join(raiz, "kit", "sonidos", "eventos.js");
+  const dir = join(raiz, id), prueba = join(pruebas, `probar-${id}.mjs`), eventos = join(raiz, "kit", "sonidos", "eventos.js"), lectura = join(carpetaLectura(raiz), `${id}.json`);
   if (existsSync(dir)) throw new Error(`ya existe ${dir}: elige otro id o borra esa carpeta`);
-  if (existsSync(prueba)) throw new Error(`ya existe ${prueba}`);
+  for (const f of [prueba, lectura]) if (existsSync(f)) throw new Error(`ya existe ${f}`);
   if (!existsSync(eventos)) throw new Error(`no encuentro ${eventos}: la raíz debe traer el kit (copia plantilla/interactivos/kit)`);
   const ev = readFileSync(eventos, "utf8"), fin = ev.lastIndexOf("};");
   if (!/export const EVENTOS\s*=\s*\{/.test(ev) || fin < 0) throw new Error(`${eventos} no tiene la forma esperada (export const EVENTOS = { … };)`);
@@ -185,14 +195,15 @@ export function generar({ id, nombre, tipo = "instrumento", impresion = "impecab
     }
     const molde = pruebas === FUENTES ? "./molde-pruebas.mjs" : pathToFileURL(join(FUENTES, "molde-pruebas.mjs")).href;
     escribir(prueba, plantilla("probar-pieza.mjs").split("__MOLDE__").join(molde).split("__INTER__").join(posix(relative(pruebas, raiz))));
+    escribir(lectura, JSON.stringify(lecturaDe(lleva), null, 2) + "\n");
     // lo único que se toca del kit: los eventos de sonido de la pieza, al final de la lista y con el mismo fin de renglón
     const nl = ev.includes("\r\n") ? "\r\n" : "\n";
     if (lleva.includes("Caquiztli")) writeFileSync(eventos, ev.slice(0, fin) + `  // ${id} (pieza nueva: «npm run pieza:nueva»)${nl}` + Object.entries(EVENTOS).map(([k, v]) => `  "${id}/${k}": "${v}",${nl}`).join("") + ev.slice(fin));
   } catch (err) {
-    rmSync(dir, { recursive: true, force: true }); rmSync(prueba, { force: true });      // nada a medias (eventos.js es lo último que se escribe)
+    rmSync(dir, { recursive: true, force: true }); for (const f of [prueba, lectura]) rmSync(f, { force: true });      // nada a medias (eventos.js es lo último que se escribe)
     throw err;
   }
-  return { dir, prueba, eventos, archivos, lleva };
+  return { dir, prueba, lectura, eventos, archivos, lleva };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -213,6 +224,8 @@ Pasos siguientes:
   4. npm run armar, y su prueba con el semáforo (abre Chrome), desde plantilla/modelos/kit-instrumentos/fuentes:
        CARRIL=<tu carril> node turno.mjs "probar-${id}" "node ${posix(relative(FUENTES, r.prueba))}"
      GitHub la corre sola: no hay que anotarla.
-  5. Agrégala a docs/medidas-pendientes.md y a «Estado» de docs/metodo-piezas.md.`);
+  5. ¿Se lee? Si el modelo trae números, rayas o letreros, decláralos en contenido/lectura/${id}.json (cómo: LEER.md, ahí mismo). Con turno:
+       node revisar-lectura.mjs ${id}
+  6. Agrégala a docs/medidas-pendientes.md y a «Estado» de docs/metodo-piezas.md.`);
   } catch (err) { console.error("pieza:nueva: " + (err instanceof Error ? err.message : err)); process.exit(1); }
 }

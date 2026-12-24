@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { generar } from "./pieza-nueva.mjs";
-import { delMolde, revisarPieza } from "./revisar-piezas.mjs";
+import { delMolde, revisarLectura, revisarPieza } from "./revisar-piezas.mjs";
 import { revisar } from "./revisar-manifiesto.mjs";
 import { leerTacto } from "../../../interactivos/kit/tacto.js";
 import { llenar, MOTORES, revisarDatos } from "../../../interactivos/kit/pieza/datos.js";
@@ -51,6 +51,9 @@ try {
   const { EVENTOS: SUYOS } = await import(pathToFileURL(EV).href), R = revisarPieza(raiz, ID, SUYOS), D = json(join(dir, `${ID}.json`)), T = json(join(dir, "tacto.json"));
   ok(!R.mal.length && R.ejemplo.length > 5 && delMolde(raiz).join() === ID, "los datos de ejemplo pasan la revisión y se sabe qué es ejemplo", R.mal.join(" | ") || R.ejemplo.length);
   ok(Object.keys(leerTacto(T).controles).join() === D.variables[0].id, "tacto.json: el control tiene el id de su variable");
+  const L = json(r.lectura), leer = (x) => revisarLectura(x, D);
+  ok(existsSync(join(tmp, "contenido", "lectura", `${ID}.json`)) && Object.keys(L.vistas).join() === "al_abrir,misterio,guiame" && R.ejemplo.includes("lectura"), "nace diciendo qué debe leerse, y mientras no se revise cuenta como ejemplo");
+  ok(!leer(L).length && leer(undefined).length === 1 && leer({ vistas: {} }).length === 1 && leer({ vistas: { a: { toca: "[data-accion=nada]" } } }).length === 1 && leer({ vistas: { a: { debe: [{ que: "Números" }] } } }).length === 1, "lectura: se nota si falta, si no trae vistas, si toca un botón que no existe o si una marca está incompleta");
   const con = (cambia) => { const d = structuredClone(D), o = { id: ID, datos: d, tacto: structuredClone(T), niveles: structuredClone(N), eventos: SUYOS, noAplica: {} }; cambia(d, o); return revisarDatos(/** @type {any} */ (o)); };
   for (const [que, cambia, espera] of /** @type {[string, (d: any, o: any) => void, RegExp][]} */ ([
     ["un motor sin conectar y sin razón", (d) => { delete d.coleccion; }, /falta Amatl/], ["una razón de más", (_d, o) => { o.noAplica = { Ollin: "no hace falta en esta pieza de prueba" }; }, /Ollin: motores\.json/],
@@ -93,8 +96,8 @@ try {
   ok(/pieza/.test(du.stdout + du.stderr) && !(du.stdout + du.stderr).includes(`${ID}/`), "revisar-duenos: la pieza no hace por su cuenta lo que le toca al kit", (du.stdout + du.stderr).split("\n").filter((l) => l.includes(`${ID}/`)).join(" | ").slice(0, 200));
   const ev2 = lee(EV); niega({ id: ID, raiz }, "un segundo intento con el mismo id se niega");
   ok(lee(EV) === ev2, "y no vuelve a tocar eventos.js");
-  rmSync(dir, { recursive: true }); rmSync(r.prueba);
-  niega({ id: ID, raiz }, "se niega si eventos.js ya trae eventos de ese id"); ok(lee(EV) === ev2 && !existsSync(dir), "y no deja la carpeta a medias");
+  rmSync(dir, { recursive: true }); rmSync(r.prueba); rmSync(r.lectura);
+  niega({ id: ID, raiz }, "se niega si eventos.js ya trae eventos de ese id"); ok(lee(EV) === ev2 && !existsSync(dir) && !existsSync(r.lectura), "y no deja la carpeta a medias");
 } catch (e) { ok(false, "la prueba llegó al final", e.stack); }
 rmSync(tmp, { recursive: true, force: true });
 console.log(`\n${n} revisiones\n${mal.length ? `FALLARON ${mal.length}:\n  ${mal.join("\n  ")}` : "TODO BIEN"}`);

@@ -5,12 +5,27 @@
 //   node revisar-piezas.mjs [carpeta interactivos] [--con-ejemplo]      con --con-ejemplo, lo que falta por cambiar se lista y no bloquea
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { deEjemplo, revisarDatos } from "../../../interactivos/kit/pieza/datos.js";
 
 const INTER = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos");
 const json = (/** @type {string} */ f) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : undefined);
+
+/** dónde dice cada pieza qué debe leerse (contenido/lectura/LEER.md): en el repo, contenido/lectura/ @param {string} raiz carpeta interactivos */
+export const carpetaLectura = (raiz) => join(raiz, "..", ...(basename(dirname(resolve(raiz))) === "plantilla" ? [".."] : []), "contenido", "lectura");
+
+/** lo que le falta a la declaración de lectura @param {any} L @param {any} datos @returns {string[]} */
+export function revisarLectura(L, datos) {
+  if (!L) return ["lectura: falta contenido/lectura/<pieza>.json, qué debe leerse y en qué vista (contenido/lectura/LEER.md)"];
+  const mal = /** @type {string[]} */ ([]), vistas = Object.entries(L.vistas || {}), hay = new Set(["misterio", "guia", "anotar", ...Object.keys(datos?.acciones || {})]);
+  if (!vistas.length) mal.push("lectura: no declara ninguna vista");
+  for (const [v, V] of vistas) {
+    for (const s of [V.toca ?? []].flat()) { const a = /^\[data-accion=["']?([\w-]+)/.exec(s)?.[1]; if (a && !hay.has(a)) mal.push(`lectura, vista «${v}»: toca la acción «${a}», que la pieza no tiene`); }
+    for (const d of V.debe || []) if (!d.que || !d.nodo || !["texto", "rayas"].includes(d.tipo)) mal.push(`lectura, vista «${v}»: a cada marca le toca «que», «nodo» y «tipo» (texto o rayas)`);
+  }
+  return mal;
+}
 
 /** las claves que un JSON trae dos veces en el mismo objeto @param {string} t */
 export function repetidas(t) {
@@ -27,8 +42,8 @@ export const delMolde = (raiz) => readdirSync(raiz, { withFileTypes: true }).fil
 
 /** @param {string} raiz @param {string} id @param {Record<string, string>} eventos */
 export function revisarPieza(raiz, id, eventos) {
-  const dir = join(raiz, id), datos = json(join(dir, `${id}.json`));
-  return { mal: revisarDatos({ id, datos, tacto: json(join(dir, "tacto.json")), niveles: json(join(dir, "niveles.json")), noAplica: json(join(dir, "motores.json"))?.no_aplica, eventos }), ejemplo: deEjemplo(datos) };
+  const dir = join(raiz, id), datos = json(join(dir, `${id}.json`)), L = json(join(carpetaLectura(raiz), `${id}.json`));
+  return { mal: [...revisarDatos({ id, datos, tacto: json(join(dir, "tacto.json")), niveles: json(join(dir, "niveles.json")), noAplica: json(join(dir, "motores.json"))?.no_aplica, eventos }), ...revisarLectura(L, datos)], ejemplo: [...deEjemplo(datos), ...(L?.ejemplo ? ["lectura"] : [])] };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

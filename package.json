@@ -15,6 +15,7 @@
     "revisar:ajustes": "node plantilla/modelos/kit-instrumentos/fuentes/probar-ajustes.mjs",
     "revisar:motores": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-motores.mjs",
     "revisar:reglas": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-reglas.mjs",
+    "revisar:lectura": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-lectura.mjs",
     "revisar:piezas": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-piezas.mjs",
     "pieza:nueva": "node plantilla/modelos/kit-instrumentos/fuentes/pieza-nueva.mjs",
     "revisar:versiones": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-versiones.mjs",
