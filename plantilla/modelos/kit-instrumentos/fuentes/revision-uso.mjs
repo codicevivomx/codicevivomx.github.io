@@ -143,6 +143,7 @@ try {
   await hasta(`(() => { const c = document.getElementById("cargando"); return (!c || c.hidden) && !!window.${H}; })()`, 40000);
   await w(1500);
   if (await ev(`!!document.getElementById("bienvenida-saltar")?.offsetParent`)) { await momento("bienvenida"); await tocar("#bienvenida-saltar", 700); }
+  if (await ev(`!!document.getElementById("misterio")`)) { await momento("misterio"); await tocar("#misterio button[value=explorar]", 700); }
 
   if (M) {
     // ================================================================ microscopio, uso libre

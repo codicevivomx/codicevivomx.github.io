@@ -1,13 +1,15 @@
 # La interfaz de Amoxtli
 
-Base para todo: instrumentos, unidades, cuaderno, vista del maestro y Tenochtitlan. **Es una propuesta: Gato todavía no elige dirección.**
-El muestrario se toca en `plantilla/interfaz/index.html` (abre con doble clic). `kit/tema.css` y los instrumentos no se han cambiado; eso le toca a A cuando Gato apruebe.
+Base para todo: instrumentos, unidades, cuaderno, vista del maestro y Tenochtitlan. **Versión 1.0.0, «Tinta y vidrio», elegida por Gato el 23 dic 2026.**
+El muestrario se toca en `plantilla/interfaz/index.html` (abre con doble clic). Para pasar una pieza a esta interfaz: [adoptar-interfaz.md](adoptar-interfaz.md). Qué puede cambiar y qué no: `plantilla/interfaz/CAMBIOS.md`. `kit/tema.css` y los instrumentos no se han cambiado: B la usa primero y A, después.
 
 | Archivo | Qué tiene |
 |---|---|
 | `fundamentos.css` | todas las variables: color, letra, espacios, radios, vidrio, movimiento |
 | `piezas.css` · `piezas.js` | las piezas: su HTML, cómo se ven y cómo responden |
 | `iconos.js` | la familia de íconos |
+| `puente.css` | los nombres viejos de `kit/tema.css` con los colores nuevos, mientras se cambia una pieza |
+| `CAMBIOS.md` | versión y registro de cambios |
 | `muestrario.*` | solo la vitrina. No se copia |
 | `pruebas/` | contraste (sin Chrome) y tamaños, encimes, acento y teclado (con Chrome) |
 
@@ -17,25 +19,18 @@ El muestrario se toca en `plantilla/interfaz/index.html` (abre con doble clic). 
 2. **Un acento, una vez por pantalla, y marca lo que toca hacer ahora.** En la portada es «Entrar al laboratorio». Con Guíame es la señal sobre el instrumento, así que ningún botón lo lleva.
 3. **Lo elegido va en tinta**, no en el acento: pestaña, interruptor y opción.
 4. **Vidrio solo en lo que se toca sobre la escena.** Dentro de una tarjeta los controles son huecos, no vidrio. Nunca vidrio sobre vidrio.
-5. **Misma pieza, mismo lugar.** Regresar y nombre, arriba a la izquierda. Sonido y Ajustes, arriba a la derecha. Lo que toca hacer, abajo (en PC, a la derecha en A y al pie en B).
+5. **Misma pieza, mismo lugar.** Regresar y nombre, arriba a la izquierda. Sonido y Ajustes, arriba a la derecha. Lo que toca hacer, abajo.
 6. **Nada depende solo del color.** Cada estado lleva figura y palabra.
 
-## Las dos direcciones
+## Tinta y vidrio
 
-El HTML y el comportamiento son los mismos. Cambia `data-direccion`.
+Lo que se lee va en una hoja lisa; lo que se toca sobre la escena es vidrio. Así el texto no depende de lo que pase atrás y casi no se usa desenfoque.
 
-| | A · Vidrio líquido | B · Tinta y vidrio |
-|---|---|---|
-| Idea | todo flota sobre la escena | lo que se lee va en una hoja lisa; lo que se toca es vidrio |
-| Guíame | tarjeta de vidrio | hoja pegada a la orilla de abajo, con el número del paso grande |
-| Forma | cápsulas y radios amplios | radios cortos y hojas a ras |
-| En PC | la tarjeta flota y tapa parte de la escena | una franja al pie, como el subtítulo de una película; la escena se acomoda arriba |
-| Área con desenfoque, con Guíame abierto | 41 % en celular (390 × 664), 13 % en PC | 6 % en celular, 3 % en PC |
-| Espacio que ocupa en esa pantalla | 41 % en celular, 13 % en PC | 43 % en celular, 20 % en PC |
+- **Guíame** es una hoja apoyada en la orilla de abajo, con el número del paso grande para que se vea desde el fondo del salón. En PC es una franja al pie, como el subtítulo de una película, y la escena se acomoda arriba.
+- **Esquinas.** Todo botón lleva las cuatro redondas (`--r-control`, 15 px) y queda separado de la orilla. **Ningún botón va a ras.** Una hoja sí se apoya en la orilla y redondea las esquinas que quedan libres (`--r-tarjeta`, 20 px).
+- **Portada.** Directo sobre el fondo, sin recuadro: título, frase, tres entradas del mismo nivel en vidrio y, abajo, el botón con acento y «El salón». El muestrario y `plantilla/pagina` usan las mismas piezas.
 
-Las cifras salen de `pruebas/probar-interfaz.mjs` en la pantalla del microscopio. Son área, no velocidad: **rendimiento sin medir**.
-
-**Recomendada: B.** El texto largo no depende de lo que pase atrás, casi no usa desenfoque y el número del paso se ve desde el fondo del salón. A cambio, en PC ocupa más alto que A.
+Con Guíame abierto en la pantalla del microscopio, la interfaz ocupa 43 % del área en el celular (20 % en PC), y solo 6 % lleva desenfoque (3 % en PC). Es área, no velocidad: **rendimiento sin medir**.
 
 ## La receta
 
@@ -77,7 +72,7 @@ Las cifras salen de `pruebas/probar-interfaz.mjs` en la pantalla del microscopio
 ## Para usarla
 
 ```html
-<body class="ax" data-direccion="b" data-tema="claro">
+<body class="ax" data-tema="claro">
   <button type="button" class="boton sobre icono" aria-label="Ajustes">…</button>
 </body>
 ```

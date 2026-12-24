@@ -17,6 +17,7 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -30,7 +31,7 @@ mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
 const srv = createServer((q, r) => {
   const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = u.startsWith("/dinamometro/") ? join(PAGINA, u.slice(13)) : join(SITIO, u);
+  const f = u.startsWith("/dinamometro/") ? join(PAGINA, u.slice(13)) : join(SITIO, /^\/(interfaz|pagina)\//.test(u) ? ".." : "", u);      // la interfaz 1.0 y su letra viven junto a interactivos/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
@@ -293,6 +294,7 @@ async function revisarPaso0(n, ancho, idp) {
   anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis });
   await foto(`cel${ancho}-guia-${String(n).padStart(2, "0")}-${idp}.png`);
 }
+const TLA = pruebaTlamatini({ evalua, gancho: "__dinamometro", anota, foto: (n) => foto(`${n}.png`) });
 async function guiaCompleta(ancho, alto) {
   REV = crearRevisor({ cdp, evalua, gancho: "__dinamometro", campos: [".lupa"] });   // 10 dic: el revisor en los tres anchos, con DPR 3
   await guiaCompleta0(ancho, alto);
@@ -331,30 +333,35 @@ async function guiaCompleta0(ancho, alto) {
   await revisarPaso(10, ancho, "razon");
   r = await escribir((0.65 / 0.0663).toFixed(1));
   await revisarPaso(11, ancho, "regresar"); await tocarEn("obj:aluminio");
+  await TLA.predice("peso_laton", 1, `${ancho}: `);
   await revisarPaso(12, ancho, "colgar_laton"); await arrastrarDe("obj:laton", "punto_gancho");
   await revisarPaso(13, ancho, "ver_cerca2"); await tocarEn("tubo");
   await revisarPaso(14, ancho, "peso_laton");
   r = await escribir(Math.round((await T("estado()")).lectura_N * 20) / 20);
+  await TLA.compara("peso_laton", 2, { nombre: `${ancho}: `, guardar: true });
+  await TLA.predice("masa_laton", 2, `${ancho}: `);
   await revisarPaso(15, ancho, "al_platillo2"); await arrastrarDe("obj:laton", "platillo");
   await revisarPaso(16, ancho, "equilibrar2"); await equilibrar();
   await siAparece(17, ancho, "cerca_balanza2", () => tocarEn("brazo"));
   await revisarPaso(18, ancho, "masa_laton");
   await hastaQue(async () => !!(await E("fiel_quieto")), 8000);
   r = await escribir((await T("estado()")).lectura_balanza);
+  await TLA.compara("masa_laton", 0, { nombre: `${ancho}: ` });
   await revisarPaso(19, ancho, "quitar"); await tocarEn("obj:laton");
   await revisarPaso(20, ancho, "guardar");
   for (const c of ["jinete_500", "jinete_100"]) if ((await E(c)) > 0) await pesaA(c, 0);
   if ((await E("jinete_10")) > 0) await finaA(0);
   await quieto(); await hastaQue(async () => (await T("guiasListas()")) > listas0, 3000);
   const g = await T("guia()");
-  anota(`${ancho}: Guíame completa con toques reales y respuestas escritas (20 pasos, sin errores)`, (await T("guiasListas()")) === listas0 + 1 && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores, tabla: await E("tabla"), ultimo: r });
+  anota(`${ancho}: Guíame completa con toques reales y respuestas escritas (24 pasos, sin errores)`, (await T("guiasListas()")) === listas0 + 1 && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores, tabla: await E("tabla"), ultimo: r });
   await foto(`cel${ancho}-guia-lista.png`);
 }
 // la tarjeta de cada paso no pasa de la mitad del lienzo: si la pasa, el marco del kit no encuadra (usa el lienzo entero)
 if (va("tarjetas")) for (const [a, h] of [[360, 800], [390, 844], [412, 915]]) {
   await abrir(a, h, true); await evalua("__dinamometro.abrirGuia(true)"); await w(600);
   const malas = [];
-  for (let k = 0; k < 20; k++) {
+  for (let k = 0; k < (await T("guia()")).de; k++) {
+    if (await evalua(`!__dinamometro.L.guiame[${k}].control(__dinamometro.estado())`).catch(() => true)) continue;      // sin pieza que señalar no hay nada que encuadrar
     await evalua(`__dinamometro.irPaso(${k})`); await w(350);
     const m = await evalua(`(() => { const l = document.querySelector('#lienzo canvas').getBoundingClientRect(), c = document.getElementById('pasos').getBoundingClientRect(); return { id: __dinamometro.guia().id, abajo: Math.round(c.bottom - l.top), mitad: Math.round(l.height / 2) }; })()`);
     if (m.abajo >= m.mitad) malas.push(m);
@@ -363,13 +370,19 @@ if (va("tarjetas")) for (const [a, h] of [[360, 800], [390, 844], [412, 915]]) {
 }
 if (va("guia")) {
   await guiaCompleta(390, 844);
-  anota("Guíame cuenta los 20 pasos en la evidencia", (await T("sesion()")).pasos >= 18, { pasos: (await T("sesion()")).pasos });
+  anota("Guíame cuenta los 24 pasos en la evidencia", (await T("sesion()")).pasos >= 22, { pasos: (await T("sesion()")).pasos });
   await evalua("__dinamometro.abrirTabla(true)"); await w(500);
   const filas = await evalua("[...document.querySelectorAll('#tabla-filas tr')].map((t) => t.textContent).join(' | ')");
   anota("la tabla anota peso, masa y 9.8 N/kg del aluminio y del latón", /Aluminio0\.65 N66\.3 g9\.8 N\/kg/.test(filas) && /Latón2(\.0?5?)? N207\.1 g9\.\d N\/kg/.test(filas.replace("2.05", "2.05")), { filas });
   await foto("cel390-tabla.png");
 }
 if (va("anchos")) for (const [a, h] of (process.env.ANCHOS ? JSON.parse(process.env.ANCHOS) : [[360, 800], [412, 915]])) await guiaCompleta(a, h);   // y 390 en «guia»
+// ---------------------------------------------------------------- el misterio (Tlamatini) y el cuaderno (Amatl)
+if (va("tlamatini")) {
+  await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio
+  await evalua("document.getElementById('empezar').click()");
+  await TLA.misterio("cel-misterio");
+}
 
 // ---------------------------------------------------------------- Conocer: fichas y recorrido
 if (va("conocer")) {

@@ -1325,5 +1325,56 @@
         }
       ]
     }
+  },
+
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿Dónde quema más una flama?",
+      "texto": "Una flama azul esconde otra más chica adentro, con forma de cono. Si metes un alambre con unas pinzas, en un punto se pone rojo de tan caliente. ¿Dónde está ese punto?"
+    },
+    "predicciones": [
+      {
+        "id": "aire",
+        "antes_de": "azul",
+        "compara_tras": "azul",
+        "pregunta": "La flama está amarilla. Vas a girar el collarín, el anillo que deja entrar aire. ¿Qué le pasará a la flama?",
+        "opciones": [
+          {
+            "texto": "Se volverá azul",
+            "si": "tipo_de_flama == azul"
+          },
+          {
+            "texto": "Crecerá y será más amarilla",
+            "si": "tipo_de_flama == luminosa"
+          },
+          {
+            "texto": "Se apagará, como una vela al soplarle",
+            "si": "tipo_de_flama == apagada"
+          }
+        ],
+        "porque": "Con más aire, el gas se quema mejor. Lo amarillo es hollín: un polvo negro que brilla al calentarse. La flama azul casi no tiene."
+      },
+      {
+        "id": "punto",
+        "antes_de": "caliente",
+        "compara_tras": "caliente",
+        "pregunta": "Vas a mover el alambre por la flama azul. ¿Dónde se pondrá rojo?",
+        "opciones": [
+          {
+            "texto": "En medio del cono de adentro",
+            "si": "no en_punto_caliente y sonda_mm < 20"
+          },
+          {
+            "texto": "Hasta arriba, en la punta de la flama",
+            "si": "no en_punto_caliente y sonda_mm >= 20"
+          },
+          {
+            "texto": "Justo arriba del cono de adentro",
+            "si": "en_punto_caliente"
+          }
+        ],
+        "porque": "Dentro del cono hay gas que todavía no se quema: ahí está menos caliente. Justo arriba, el gas ya se está quemando bien."
+      }
+    ]
   }
 }

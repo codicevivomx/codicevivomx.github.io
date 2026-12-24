@@ -147,9 +147,39 @@ L.guiame = T.conPasos(L.guiame);                      // la lista con prediccion
 T.misterio({ alInvestigar: () => abrirGuia(true) });
 ```
 
+En el `index.html` de **toda** página con Tlamatini o Amatl, después de `demo.css` y `tema.css` (la interfaz 1.0; sin ellas se ve sin estilo):
+
+```html
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">   <!-- opcional: así el celular la pide en el primer viaje -->
+<link rel="stylesheet" href="../kit/cuaderno.css">
+<link rel="stylesheet" href="../kit/tlamatini.css">
+```
+
+El servidor de pruebas de la pieza debe dar también `/interfaz/` y `/pagina/` (viven en `plantilla/`). La prueba ya está hecha:
+`pruebaTlamatini` de `kit-instrumentos/fuentes/tlamatini-pieza.mjs` (`predice`, `compara` y `misterio`); ejemplo, `captura-ph.mjs`.
+
+**Los misterios aprobados** viven en `contenido/misterios/misterios.json` y se copian a la pieza con `node contenido/misterios/revisar.mjs --piezas`:
+no se editan en la pieza. Ya conectadas: pH, probeta, dinamómetro y termómetro.
+
+**Nadie lo sabe todavía** (desde 1.3.0): `"no_se_sabe": true` en la predicción (las opciones no llevan `si`), o una condición si solo a veces
+no se sabe. La comparación dice «todavía no se sabe» y no marca acierto ni error: `coincide` queda en `null`.
+
 **Opcional** (desde 1.1.0): `recordar: "<id de la pieza>"` en `crearTlamatini` guarda la predicción y su resultado al recargar o al volver
 de otra página · `T.resultado(id)` da `{ predijiste, paso, coincide, porque, texto }` sin guardarlo (`null`: todavía no se compara) ·
 `T.prediccion(id)` · `T.olvidar()` en «empezar de nuevo». Cambios: `docs/tlamatini-cambios.md`.
+
+**Una predicción que se repite, fuera de Guíame** (desde 1.2.0; pensada para Vacunas: un brote tras otro). En los datos, sin `antes_de`;
+`como` toma las opciones de otra, para escribir los límites una sola vez. El porqué no se hereda: puede no ser cierto en el otro caso.
+
+```js
+{ id: "brote", repetible: true, como: "nadie", pregunta: "Con esta vacunación, ¿cuántos se enfermarán?" }      // en predicciones
+const V = T.repetir("brote", { en: $("predecir") });   // pone la pregunta y, al comparar, «Predecir otra vez» y «Guardar en mi cuaderno»
+if (!V.prediccion()) return aviso("Primero predice");  // null: en esta vuelta no ha predicho
+$("predecir").disabled = true;                         // mientras corre, si es un <fieldset>, no se puede cambiar; al terminar, false
+V.mirar(E);                                            // al terminar el experimento: compara una vez y devuelve { predijiste, paso, coincide… }
+```
+
+Usa los estilos de `demo.css`. `T.resultado("brote")` da la última vuelta; las anteriores se conservan solo si se guardan en el cuaderno.
 
 **En una página con pasos propios, sin Guíame** (una unidad): dale una lista con un solo paso, el experimento, y usa los dos que le pone.
 
@@ -178,7 +208,8 @@ sirve desde la raíz del repo, para que alcance `contenido/`.
 **No programes:** quién acertó (lo compara el motor con `si` o con `resultado` ± `tolerancia`), diálogos de
 pregunta propios, ni premios o castigos por predecir mal: la predicción no cuenta como error en el Resumen.
 
-**Errores comunes:** pasos sin `id` (el microscopio los tiene en `PASOS` dentro de `demo.js`: hay que ponérselos) ·
+**Errores comunes:** una predicción se salta sola si lo que pide el paso de `compara_tras` ya se cumplía antes (el alumno ya lo vio): si es
+una práctica que se repite, su arranque debe dejar esa condición sin cumplir · pasos sin `id` (el microscopio los tiene en `PASOS` dentro de `demo.js`: hay que ponérselos) ·
 índices de paso escritos a mano (`L.guiame[3]`): con predicciones los pasos cambian de número, usa `id` · mostrar
 misterio y bienvenida juntos (primero uno y, al cerrarlo, el otro) · `derivar` que no incluye la casilla de
 `resultado` · piezas con varias listas (mechero): `conPasos` a cada una.
@@ -227,8 +258,10 @@ import DATOS from "./balanza.json" with { type: "json" };
 const C = crearCuaderno({ datos: DATOS, boton: barra, aviso });       // pieza: "…" en la llamada, si el id del cuaderno es otro
 await C.guardar({ tipo: "foto", titulo: "Cebolla a 40×", imagen: lienzo, alt: "Lo que se ve por el ocular", datos: [["Aumento", "400×"]] });
 await C.guardar({ tipo: "medicion", titulo: "Masa de la piedra", datos: [["Masa", "43.4 g"]] });
-await C.hallazgo("nucleo", { imagen: lienzo });       // una sola vez; repetirlo no cambia nada
+await C.hallazgo("nucleo", { imagen: lienzo });       // una sola vez; repetirlo no cambia nada. Con un lienzo 3D, en el mismo cuadro en que se pintó
 C.dibujar({ titulo: "Mi célula" });  C.abrir();
+C.red({ titulo: "¿Quién se come a quién?", seres: [{ id: "alga", nombre: "Alga" }, { id: "pulga", nombre: "Pulga de agua" }] });   // desde 1.3.0
+C.flechas();                                           // [{ de: "alga", a: "pulga", trazo: "aqui" }]: «aqui», «otro» o «duda»
 ```
 
 **No programes:** `localStorage` o IndexedDB propios para páginas, tu propio `<dialog>` de cuaderno, campos de texto

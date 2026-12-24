@@ -1,0 +1,297 @@
+{
+  "misterios": [
+    {
+      "pieza": "mechero", "conectado": false, "nombre": "Mechero de Bunsen", "archivo": "plantilla/datos-instrumentos/mechero.json",
+      "misterio": {
+        "titulo": "¿Dónde quema más una flama?",
+        "texto": "Una flama azul esconde otra más chica adentro, con forma de cono. Si metes un alambre con unas pinzas, en un punto se pone rojo de tan caliente. ¿Dónde está ese punto?"
+      },
+      "predicciones": [
+        {
+          "id": "aire", "antes_de": "azul", "compara_tras": "azul",
+          "pregunta": "La flama está amarilla. Vas a girar el collarín, el anillo que deja entrar aire. ¿Qué le pasará a la flama?",
+          "opciones": [
+            { "texto": "Se volverá azul", "si": "tipo_de_flama == azul" },
+            { "texto": "Crecerá y será más amarilla", "si": "tipo_de_flama == luminosa" },
+            { "texto": "Se apagará, como una vela al soplarle", "si": "tipo_de_flama == apagada" }
+          ],
+          "porque": "Con más aire, el gas se quema mejor. Lo amarillo es hollín: un polvo negro que brilla al calentarse. La flama azul casi no tiene.",
+          "en_la_pieza": "Al abrir el collarín con la misma llave, la flama pasa de amarilla a azul.",
+          "al_comparar": { "tipo_de_flama": "azul" }
+        },
+        {
+          "id": "punto", "antes_de": "caliente", "compara_tras": "caliente",
+          "pregunta": "Vas a mover el alambre por la flama azul. ¿Dónde se pondrá rojo?",
+          "opciones": [
+            { "texto": "En medio del cono de adentro", "si": "no en_punto_caliente y sonda_mm < 20" },
+            { "texto": "Hasta arriba, en la punta de la flama", "si": "no en_punto_caliente y sonda_mm >= 20" },
+            { "texto": "Justo arriba del cono de adentro", "si": "en_punto_caliente" }
+          ],
+          "porque": "Dentro del cono hay gas que todavía no se quema: ahí está menos caliente. Justo arriba, el gas ya se está quemando bien.",
+          "en_la_pieza": "Dentro del cono el alambre llega a unos 300 °C. Justo arriba, la flama está a unos 1300 °C y el alambre se pone rojo.",
+          "al_comparar": { "en_punto_caliente": true, "sonda_mm": 30 }
+        }
+      ],
+      "sep": { "id": "qui-10", "procesos": [1, 3] },
+      "datos": [
+        ["Con más aire la flama pasa de amarilla a azul; el amarillo es hollín encendido", ["wiki_mechero", "ebsco"]],
+        ["Lo más caliente está justo arriba del cono de adentro", ["flinn", "wiki_mechero"]]
+      ]
+    },
+    {
+      "pieza": "separacion", "conectado": false, "nombre": "Separación de mezclas", "archivo": "plantilla/datos-instrumentos/separacion.json",
+      "misterio": {
+        "titulo": "¿Cómo sacas la sal del agua?",
+        "texto": "Revuelves sal en agua y deja de verse, pero sigue ahí. En Guerrero Negro, Baja California Sur, la sacan del agua de mar con el sol y el viento. ¿Cómo la sacarías tú?"
+      },
+      "predicciones": [
+        {
+          "id": "capsula", "antes_de": "pasar", "compara_tras": "secar",
+          "pregunta": "El agua que pasó por el papel se ve limpia. La vas a calentar hasta que se acabe. ¿Qué quedará en el platito de porcelana?",
+          "opciones": [
+            { "texto": "Nada: la sal se quedó en el papel, con la arena", "si": "costra_g < 0.1" },
+            { "texto": "Sal revuelta con un poco de arena", "si": "costra_g >= 0.1 y filtrado_turbio" },
+            { "texto": "Solo sal", "si": "costra_g >= 0.1 y no filtrado_turbio" }
+          ],
+          "porque": "La sal disuelta está en pedacitos tan chicos que pasan por el papel. La arena no pasa. Luego el agua se va como vapor y la sal se queda.",
+          "en_la_pieza": "Queda una costra blanca de casi 10 g de sal, sin arena.",
+          "al_comparar": { "costra_g": 9.9, "filtrado_turbio": false }
+        }
+      ],
+      "sep": { "id": "qui-3", "procesos": [3] },
+      "datos": [
+        ["En Guerrero Negro se saca sal del agua de mar con sol y viento", ["economia_sal", "essa"]],
+        ["La sal se disuelve y pasa por el papel; la arena se queda", ["os_disolver", "nichols_filtrar"]],
+        ["El agua hierve y se va; la sal no, porque hierve a 1465 °C", ["os_hervir", "pubchem_sal"]]
+      ]
+    },
+    {
+      "pieza": "balanza", "conectado": false, "nombre": "Balanza de triple brazo", "archivo": "plantilla/datos-instrumentos/balanza.json",
+      "misterio": {
+        "titulo": "¿Cuánto pesan diez pesos?",
+        "texto": "Traes diez pesos en la bolsa. Puede ser una moneda de diez o diez monedas de un peso. Con las dos compras lo mismo. ¿También pesan lo mismo?"
+      },
+      "predicciones": [
+        {
+          "id": "diez_pesos", "antes_de": "moneda_10", "compara_tras": "moneda_1",
+          "pregunta": "Vas a pesar una moneda de diez pesos y luego una de un peso. ¿Qué crees que pese más?",
+          "opciones": [
+            { "texto": "La moneda de diez pesos", "si": "masa_muestra * 10 < 10.3" },
+            { "texto": "Diez monedas de un peso juntas", "si": "masa_muestra * 10 > 10.4" },
+            { "texto": "Las dos cosas pesan igual", "si": "masa_muestra * 10 entre 10.3 y 10.4" }
+          ],
+          "porque": "La masa de una moneda de un peso es de casi 4 gramos: diez juntas, casi 40. La de diez pesos, poco más de 10. Valer más no es tener más masa.",
+          "en_la_pieza": "La masa de la de diez es 10.3 g. La de un peso, casi 4 g (3.95); por diez son 39.5 g.",
+          "al_comparar": { "masa_muestra": 3.95 }
+        }
+      ],
+      "donde": "practicas.monedas.guia",
+      "pasos_nuevos": [
+        { "id": "moneda_10", "titulo": "Moneda de $10", "texto": "Lleva la moneda de diez pesos con el dedo hasta el centro del platillo.", "textos": [{ "si": "muestra == moneda_10", "texto": "Desliza las pesas, de la grande a la chica, hasta que el fiel quede en la raya del cero. Lo que suman es la masa de la moneda." }], "apunta": "balanza_platillo", "se_cumple": "muestra == moneda_10 y en_cero durante 1 s" },
+        { "id": "moneda_1", "titulo": "Moneda de $1", "texto": "Regresa la moneda de diez a la mesa y lleva una de un peso al platillo.", "textos": [{ "si": "muestra == moneda_1", "texto": "Desliza la pesa más chica hasta que el fiel quede en la raya del cero. Lee la masa de esta moneda." }], "apunta": "balanza_platillo", "se_cumple": "muestra == moneda_1 y en_cero durante 1 s" }
+      ],
+      "nota": "La guía de hoy deja pesar cualquier cosa. Hace falta una práctica corta, «Pesar dos monedas»: estos dos pasos y al final los de siempre, «quitar» y «guardar».",
+      "sep": { "id": "qui-2", "procesos": [2] },
+      "datos": [
+        ["La moneda de $10 tiene 10.329 g", ["banxico_10"]],
+        ["La moneda de $1 tiene 3.95 g", ["banxico_1"]]
+      ]
+    },
+    {
+      "pieza": "estereoscopio", "conectado": false, "nombre": "Microscopio estereoscópico", "archivo": "plantilla/interactivos/estereoscopio/estereoscopio.json",
+      "misterio": {
+        "titulo": "¿De qué color es una hormiga?",
+        "texto": "En el piso, una hormiga parece un puntito negro. Este aparato la hace ver 20 veces más grande. Tiene una luz arriba y otra abajo. ¿Con cuál verás sus colores?"
+      },
+      "predicciones": [
+        {
+          "id": "luz", "antes_de": "luz_abajo", "compara_tras": "luz_abajo",
+          "pregunta": "Vas a prender solo la luz de abajo. ¿Cómo se verá la hormiga?",
+          "opciones": [
+            { "texto": "Negra, como una sombra", "si": "luz_abajo y no luz_arriba y muestra == hormiga" },
+            { "texto": "Con todos sus colores", "si": "luz_arriba" },
+            { "texto": "Transparente, como en una radiografía", "si": "luz_abajo y no luz_arriba y muestra == hoja" }
+          ],
+          "porque": "Su cuerpo tapa la luz que viene de abajo. Para ver sus colores, la luz debe llegar de arriba y rebotar hasta tus ojos.",
+          "en_la_pieza": "Con la luz de abajo se ve una sombra negra. Con la de arriba, cabeza anaranjada, cuerpo amarillo y la parte de atrás gris.",
+          "al_comparar": { "luz_abajo": true, "luz_arriba": false, "muestra": "hormiga" }
+        },
+        {
+          "id": "aumento", "antes_de": "aumento4", "compara_tras": "afina",
+          "pregunta": "A 20 aumentos, la hormiga cabe completa en el círculo. Si la pones a 40, ¿qué verás?",
+          "opciones": [
+            { "texto": "La hormiga completa, más grande", "si": "aumento == 4 y campo_mm >= 8" },
+            { "texto": "Lo mismo que antes", "si": "aumento == 2" },
+            { "texto": "Solo una parte, más grande", "si": "aumento == 4 y campo_mm < 8" }
+          ],
+          "porque": "Al doble de aumento, en el círculo cabe la mitad de ancho. Ves más detalle, pero menos hormiga.",
+          "en_la_pieza": "A 20 aumentos caben 10 mm; a 40, solo 5 mm. La hormiga mide unos 8 mm.",
+          "al_comparar": { "aumento": 4, "campo_mm": 5 }
+        }
+      ],
+      "donde": "guia, antes de «placa»",
+      "pasos_nuevos": [
+        { "id": "luz_abajo", "titulo": "Luz de abajo", "corto": "Abajo", "texto": "Toca la placa (el disco de la base donde va la muestra) hasta dejar la de cristal.", "textos": [{ "si": "placa == cristal", "texto": "Toca el botón «LUZ ABAJO», al frente de la base: la luz sube por el cristal." }], "apunta": "estereo_interruptor_abajo", "se_cumple": "placa == cristal y luz_abajo y no luz_arriba" },
+        { "id": "apaga_abajo", "titulo": "Apaga la de abajo", "corto": "Apagar", "texto": "Apaga la luz de abajo con el mismo botón, al frente de la base.", "apunta": "estereo_interruptor_abajo", "se_cumple": "no luz_abajo" }
+      ],
+      "nota": "Con solo la luz de abajo, hoy cuenta el error «silueta». En «luz_abajo», en su comparación y en «apaga_abajo» no debe contar. «apaga_abajo» va para que la placa blanca no cause el error «placa_opaca».",
+      "sep": { "id": "bio-8", "procesos": [], "nota": "Ningún proceso de este contenido pide ver animales completos con poco aumento. Ya lo teníamos anotado en docs/siguientes-piezas.md." },
+      "datos": [
+        ["La luz de abajo atraviesa lo delgado; la de arriba rebota en lo que no deja pasar luz", ["wiki_estereo", "fsu_estereo"]],
+        ["Con más aumento se ve un pedazo más chico", ["nikon_campo"]],
+        ["Los colores son los de la foto que ya usa la pieza (dominio público, USGS)", ["usgs_hormiga"]]
+      ],
+      "duda": "El largo de la hormiga (8 mm) es estimado: la foto no trae escala. Al alumno no se le dice."
+    },
+    {
+      "pieza": "ph", "conectado": true, "nombre": "Indicador de pH", "archivo": "plantilla/datos-instrumentos/ph.json",
+      "misterio": {
+        "titulo": "¿Quién gana: el vinagre o el bicarbonato?",
+        "texto": "Al juntarlos sale espuma, como en los volcanes de la feria de ciencias. El vinagre es un ácido. El bicarbonato es lo contrario: una base. Cuando se acaba la espuma, ¿quién ganó?"
+      },
+      "predicciones": [
+        {
+          "id": "mezcla", "antes_de": "sacar4", "compara_tras": "leer_vaso",
+          "pregunta": "Hay 10 gotas de vinagre, que marca 3. Vas a echar 20 de bicarbonato, que marca 8. ¿Qué marcará la mezcla?",
+          "opciones": [
+            { "texto": "3: gana el vinagre", "si": "lectura_vaso <= 3" },
+            { "texto": "Entre 3 y 8: no gana ninguno", "si": "lectura_vaso > 3 y lectura_vaso < 8" },
+            { "texto": "8: gana el bicarbonato", "si": "lectura_vaso >= 8" }
+          ],
+          "porque": "El ácido y la base se van gastando uno al otro. Eso se llama neutralizar. Las burbujas son un gas que se forma y se va.",
+          "en_la_pieza": "Con 10 gotas de vinagre y 20 de bicarbonato, la tira marca 6 (cálculo de la pieza).",
+          "al_comparar": { "lectura_vaso": 6 }
+        }
+      ],
+      "sep": { "id": "qui-11", "procesos": [1, 2] },
+      "datos": [
+        ["El vinagre tiene un pH de 2.9", ["libre_ph"]],
+        ["El bicarbonato en agua tiene un pH cercano a 8.3", ["pubchem_bicarbonato"]],
+        ["Un ácido con bicarbonato da agua, una sal y un gas (dióxido de carbono)", ["os_neutralizar"]]
+      ],
+      "duda": "El 6 de la mezcla es un cálculo de la pieza, no una medida. La pregunta solo dice «entre 3 y 8»."
+    },
+    {
+      "pieza": "probeta", "conectado": true, "nombre": "Probeta", "archivo": "plantilla/datos-instrumentos/probeta.json",
+      "misterio": {
+        "titulo": "¿Cómo mides una piedra?",
+        "texto": "Una caja se mide con una regla. Pero una piedra está chueca por todos lados. Solo tienes agua y una probeta, que es un tubo con rayas. ¿Cómo sabrías cuánto espacio ocupa?"
+      },
+      "predicciones": [
+        {
+          "id": "nivel", "antes_de": "piedra", "compara_tras": "leer2",
+          "pregunta": "El agua llega a la raya de 50. Vas a meter una piedra que pesa 24 gramos. ¿Hasta dónde llegará el agua?",
+          "opciones": [
+            { "texto": "Se quedará en 50", "si": "nivel < 54" },
+            { "texto": "Subirá a 59", "si": "nivel entre 54 y 66" },
+            { "texto": "Subirá a 74", "si": "nivel > 66" }
+          ],
+          "porque": "La piedra ocupa un lugar y empuja el agua hacia arriba. El agua sube según lo que ocupa la piedra, no según su masa.",
+          "en_la_pieza": "El agua sube de 50 a 59 mL: la piedra ocupa 9 mL.",
+          "al_comparar": { "nivel": 59 }
+        }
+      ],
+      "sep": { "id": "qui-2", "procesos": [2] },
+      "datos": [
+        ["Lo que se hunde desplaza un volumen de agua igual al suyo", ["os_arquimedes", "os_arquimedes_en"]],
+        ["Una piedra de 24 g que ocupa 9 mL es creíble: es la densidad de una roca común", ["os_densidad"]]
+      ],
+      "duda": "La piedra (24 g y 9 mL) es un ejemplo de la pieza, no una piedra que hayamos medido."
+    },
+    {
+      "pieza": "dinamometro", "conectado": true, "nombre": "Dinamómetro", "archivo": "plantilla/datos-instrumentos/peso-y-masa.json",
+      "misterio": {
+        "titulo": "Mismo tamaño, ¿mismo peso?",
+        "texto": "Dos cilindros de metal son del mismo tamaño. Uno es de aluminio. El otro es de latón, un metal dorado. Si los cargas con los ojos cerrados, ¿sabrías cuál es cuál?"
+      },
+      "predicciones": [
+        {
+          "id": "peso_laton", "antes_de": "colgar_laton", "compara_tras": "peso_laton",
+          "pregunta": "El cilindro de aluminio pesó 0.65 newtons. El de latón es del mismo tamaño. ¿Cuánto pesará?",
+          "opciones": [
+            { "texto": "Casi lo mismo", "si": "lectura_N < 1" },
+            { "texto": "Como el doble", "si": "lectura_N entre 1 y 1.6" },
+            { "texto": "Como el triple", "si": "lectura_N > 1.6" }
+          ],
+          "porque": "Ocupan el mismo espacio, pero el latón tiene más masa. Se dice que es más denso.",
+          "en_la_pieza": "El aluminio pesa 0.65 N y el latón, 2.03 N.",
+          "al_comparar": { "lectura_N": 2.03 }
+        },
+        {
+          "id": "masa_laton", "antes_de": "al_platillo2", "compara_tras": "masa_laton",
+          "pregunta": "El latón pesó como el triple que el aluminio. Ahora vas a medir su masa en la balanza. ¿Cuánta tendrá?",
+          "opciones": [
+            { "texto": "También como el triple", "si": "masa_platillo_g > 160" },
+            { "texto": "La misma: son del mismo tamaño", "si": "masa_platillo_g < 100" },
+            { "texto": "Como el doble", "si": "masa_platillo_g entre 100 y 160" }
+          ],
+          "porque": "Con el triple de masa, el triple de peso. La Tierra jala cada kilogramo con la misma fuerza: casi 10 newtons.",
+          "en_la_pieza": "El aluminio tiene 66.3 g y el latón, 207.1 g. En los dos, el peso entre la masa da 9.8.",
+          "al_comparar": { "masa_platillo_g": 207.1 }
+        }
+      ],
+      "sep": { "id": "fis-2", "procesos": [2, 3] },
+      "datos": [
+        ["Cada kilogramo pesa 9.8 newtons en la Tierra", ["os_peso"]],
+        ["El latón es unas 3 veces más denso que el aluminio", ["os_densidad"]]
+      ],
+      "duda": "El tamaño de los cilindros es un ejemplo de la pieza; sus masas salen de ese tamaño y de la densidad."
+    },
+    {
+      "pieza": "termometro", "conectado": true, "nombre": "Termómetro", "archivo": "plantilla/datos-instrumentos/termometro.json",
+      "misterio": {
+        "titulo": "¿Hasta dónde se calienta el agua?",
+        "texto": "Dejas una olla destapada en la lumbre. El agua hierve y hierve. Si la dejas más y más tiempo, ¿llegará a 200 grados?"
+      },
+      "predicciones": [
+        {
+          "id": "altura", "antes_de": "cerillo", "compara_tras": "hervir",
+          "pregunta": "La Ciudad de México está muy arriba del nivel del mar. Ahí, ¿a cuántos grados hierve el agua?",
+          "opciones": [
+            { "texto": "Antes de llegar a 100", "si": "ebullicion < 99" },
+            { "texto": "A 100 exactos", "si": "ebullicion entre 99 y 101" },
+            { "texto": "Después de pasar de 100", "si": "ebullicion > 101" }
+          ],
+          "porque": "En un lugar alto, el aire aprieta menos el agua. Por eso hierve a menos grados. En la playa hierve cerca de 100.",
+          "en_la_pieza": "El agua hierve a unos 92 °C, igual que en el mechero. El número sale de la altura del lugar elegido en Ajustes; sin elegir, la Ciudad de México. Si el lugar está cerca del nivel del mar, esta pregunta no sale.",
+          "al_comparar": { "ebullicion": 92.4 }
+        },
+        {
+          "id": "sigue", "antes_de": "anotar", "compara_tras": "concluir",
+          "pregunta": "Cuando el agua ya esté hirviendo, vas a dejar la flama igual. ¿Qué hará el termómetro?",
+          "opciones": [
+            { "texto": "Seguirá subiendo", "si": "temperatura_del_agua > ebullicion + 0.5" },
+            { "texto": "Se quedará en el mismo número", "si": "abs(temperatura_del_agua - ebullicion) <= 0.5" },
+            { "texto": "Empezará a bajar", "si": "temperatura_del_agua < ebullicion - 0.5" }
+          ],
+          "porque": "Al hervir, el calor ya no sube la temperatura: convierte el agua en vapor. Por eso el agua de esa olla nunca llega a 200 grados.",
+          "en_la_pieza": "El agua sube hasta unos 92 °C y ahí se queda mientras hierve. Cerca del mar, hasta cerca de 100.",
+          "al_comparar": { "temperatura_del_agua": 92.4, "ebullicion": 92.4 }
+        }
+      ],
+      "sep": { "id": "fis-4", "procesos": [1, 2] },
+      "datos": [
+        ["Mientras el agua hierve, su temperatura no cambia", ["os_hervir"]],
+        ["En lugares altos hierve a menos de 100 °C: a unos 3000 m, cerca de 90 °C", ["os_hervir", "vinas"]],
+        ["La Ciudad de México está a 2,240 m sobre el nivel del mar", ["wiki_cdmx"]]
+      ],
+      "duda": "Los 92.4 °C son un cálculo con la altura del lugar (atmósfera estándar y tabla de vapor), no una medida. La pregunta solo dice «antes de 100», y eso sí tiene fuente."
+    }
+  ],
+  "fuentes": {
+    "economia_sal": { "que": "Secretaría de Economía, Perfil de mercado de la sal (2013)", "url": "https://www.economia.gob.mx/files/comunidad_negocios/industria_comercio/informacionSectorial/minero/pm_sal_1013.pdf" },
+    "essa": { "que": "Hacienda, Cuenta Pública 2023: Exportadora de Sal", "url": "https://www.cuentapublica.hacienda.gob.mx/work/models/CP/2023/tomo/VII/MAT_Print.10K2N.01.INTRO.pdf" },
+    "banxico_10": { "que": "Banco de México, moneda de 10 pesos", "url": "https://www.banxico.org.mx/billetes-y-monedas/moneda-10-pesos-familia-c-cir.html" },
+    "banxico_1": { "que": "Banco de México, moneda de 1 peso", "url": "https://www.banxico.org.mx/billetes-y-monedas/moneda-1-peso-familia-c-circu.html" },
+    "usgs_hormiga": { "que": "USGS, foto de la hormiga obrera en Wikimedia Commons", "url": "https://commons.wikimedia.org/wiki/File:Ant,-back_2012-07-26-16.01.47-ZS-PMax_(7678829942).jpg" },
+    "libre_ph": { "que": "LibreTexts (Barstow College), The pH Scale", "url": "https://chem.libretexts.org/Courses/Barstow_Community_College/Survey_of_Chemistry_and_Physics/02%3A_Structure_of_Matter/2.06%3A_Solutions/2.6.02%3A_Acids_and_Bases/2.6.2.01%3A_The_pH_Scale" },
+    "pubchem_bicarbonato": { "que": "PubChem, bicarbonato de sodio: pH", "url": "https://pubchem.ncbi.nlm.nih.gov/compound/516892" },
+    "os_neutralizar": { "que": "OpenStax, Chemistry 2e, 4.2 Classifying Chemical Reactions", "url": "https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions" },
+    "os_arquimedes": { "que": "OpenStax, Física universitaria vol. 1, 14.4 Principio de Arquímedes", "url": "https://openstax.org/books/f%C3%ADsica-universitaria-volumen-1/pages/14-4-principio-de-arquimedes-y-flotabilidad" },
+    "os_arquimedes_en": { "que": "OpenStax, College Physics 2e, 11.7 Archimedes' Principle", "url": "https://openstax.org/books/college-physics-2e/pages/11-7-archimedes-principle" },
+    "os_densidad": { "que": "OpenStax, Física universitaria vol. 1, 14.1 (tabla de densidades)", "url": "https://openstax.org/books/f%C3%ADsica-universitaria-volumen-1/pages/14-1-fluidos-densidad-y-presion" },
+    "os_peso": { "que": "OpenStax, Física universitaria vol. 1, 5.4 Masa y peso", "url": "https://openstax.org/books/f%C3%ADsica-universitaria-volumen-1/pages/5-4-masa-y-peso" },
+    "vinas": { "que": "J. M. Viñas, Punto de ebullición y altitud (Divulgameteo)", "url": "https://www.divulgameteo.es/archivos/articulos/misarticulos/Punto-ebulllicion-altitud-134.pdf" },
+    "wiki_cdmx": { "que": "Wikipedia (en), Mexico City: altitud", "url": "https://en.wikipedia.org/wiki/Mexico_City" }
+  }
+}
