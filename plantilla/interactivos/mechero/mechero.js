@@ -215,8 +215,10 @@ function irA(n, inmediato = false) {
   document.querySelectorAll("#vistas button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === n)));
   viajar(poseVista(n), inmediato ? 0 : 850);
 }
+let medido = "", remedir = false;
 function ajustar() {
   const el = $("lienzo"), w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight;
+  if (medido === `${w}x${h}`) { cambio(); return; } medido = `${w}x${h}`;      // setSize borra el lienzo aunque mida lo mismo
   renderer.setSize(w, h, false); renderer.domElement.style.width = `${w}px`; renderer.domElement.style.height = `${h}px`;
   camara.aspect = w / h; camara.updateProjectionMatrix(); cambio();
 }
@@ -1249,6 +1251,7 @@ function cuadro(t) {
   if (guiaActual?.control === "preparar" && !$("preparar").open && $("mas").hidden) $("preparar").open = true;
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() ? 1 : 0;
+  if (remedir) { remedir = false; ajustar(); CAM?.limites(); if (!orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); }
   CAL.cuadro(t);      // antes de pintar: si baja la calidad, el lienzo cambia de tamaño y se borra; después de pintar, ese cuadro salía vacío (el salto que vio Gato al girar)
   camara.updateMatrixWorld();
   if (LUZ.cuadro({ boca: MQ ? MQ.puntoBoca() : vF.set(0, 0.137, 0), brillo: MQ ? MQ.brillo() : { amarilla: 0, azul: 0, alto: 0.02 }, cerillo: MQ?.cerilloEstado(), camara, alto: renderer.domElement.clientHeight || 1, dt, t: t / 1000 })) sucio = true;
@@ -1269,7 +1272,7 @@ function iniciar() {
   if (!CAPTURA && quiereSonido() && !sonidoActivo()) sonido();      // «Empezar» fue un toque: aquí el navegador ya deja sonar
   $("lienzo").appendChild(renderer.domElement);
   ajustar();
-  new ResizeObserver(() => { ajustar(); CAM?.limites(); if (!orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); }).observe($("lienzo"));
+  new ResizeObserver(() => { remedir = true; cambio(); }).observe($("lienzo"));      // avisa ya pintado el cuadro: se ajusta en el siguiente, antes de pintar
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.08, maxDistance: 2.4, maxPolarAngle: 1.52, rotateSpeed: 0.8 });
   controles.addEventListener("start", () => { orbitado = true; tocoAlgo(); });
