@@ -14,6 +14,7 @@ BOCA = 0.1372                                          # m: la boca del tubo sob
 TOMAS = {"portada": dict(px=(1080, 1920), alto=0.52, mesa=0.70, lado=0.0, a=0.0775, b=0.9125),
          "portada-ancha": dict(px=(2112, 960), alto=0.44, mesa=0.83, lado=0.105, a=0.092, b=0.898)}
 AZIMUT, ELEVACION, FOV = 55, 11, 30
+HOLLIN, LUZ, HALO = 230.0, 2.6, 1.5                    # brillo de la flama, watts que alumbran y resplandor en el aire
 bl = lambda v: Vector((v[0], -v[2], v[1]))             # de la página (y arriba) a Blender (z arriba)
 
 
@@ -90,7 +91,7 @@ def piezas(archivo):
             k = (tuple(np.round(c[t[0]], 4)), tuple(np.round(s[t[0]], 3)))
             if k not in ve:
                 if k not in mats:
-                    met, rug, pasa, mol = k[1]
+                    met, rug, pasa, mol = map(float, k[1])
                     veta = 1.0 if (met < 0.5 and rug > 0.7) else 0.0
                     mats[k] = material_pieza([float(v) for v in k[0]], (met, max(0.12, rug), pasa, veta), mol)
                 ve[k] = len(me.materials); me.materials.append(mats[k])
@@ -126,9 +127,9 @@ def laboratorio(imagen):                               # la misma pared, en el m
     im = q.nodo("ShaderNodeTexImage", extension="MIRROR"); im.image = bpy.data.images.load(imagen)
     e = q.nodo("ShaderNodeEmission"); o = q.nodo("ShaderNodeOutputMaterial")
     g = q.nodo("ShaderNodeNewGeometry"); z = q.nodo("ShaderNodeSeparateXYZ"); nt.links.new(g.outputs["Position"], z.inputs[0])
-    q.une(q.m("MULTIPLY", 0.42, q.m("ADD", 0.3, q.m("MULTIPLY", 0.7, q.suave(z.outputs[2], -0.1, 0.9)))), e.inputs[1])       # más oscura abajo, como FS_FONDO
+    q.une(q.m("MULTIPLY", 0.62, q.m("ADD", 0.3, q.m("MULTIPLY", 0.7, q.suave(z.outputs[2], -0.1, 0.9)))), e.inputs[1])       # más oscura abajo, como FS_FONDO
     gris = q.nodo("ShaderNodeHueSaturation"); gris.inputs["Saturation"].default_value = 0.4; nt.links.new(im.outputs[0], gris.inputs["Color"])
-    t = q.nodo("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); t.inputs[0].default_value = 1; t.inputs[7].default_value = (0.75, 0.9, 1.15, 1)
+    t = q.nodo("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); t.inputs[0].default_value = 1; t.inputs[7].default_value = (0.62, 0.82, 1.35, 1)
     nt.links.new(gris.outputs[0], t.inputs[6]); nt.links.new(t.outputs[2], e.inputs[0]); nt.links.new(e.outputs[0], o.inputs[0])
     me.materials.append(m)
     ob = bpy.data.objects.new("laboratorio", me); bpy.context.collection.objects.link(ob)
@@ -169,11 +170,22 @@ def flama():                                           # un volumen que brilla: 
     q = n.m("DIVIDE", r, n.m("MAXIMUM", n.m("MULTIPLY", cu.outputs[0], R), 1e-5))
     hollin = n.m("MULTIPLY", n.suave(q, 1.0, 0.35), n.m("MULTIPLY", n.suave(h, 0.05, 0.2), n.suave(h, 1.01, 0.8)))
     co = n.nodo("ShaderNodeValToRGB"); nt.links.new(hollin, co.inputs[0]); e = co.color_ramp.elements
-    e[0].color = (1, 0.17, 0.015, 1); e[1].color = (1, 0.62, 0.22, 1); e.new(0.35).color = (1, 0.36, 0.06, 1)
-    e1 = n.nodo("ShaderNodeEmission"); nt.links.new(co.outputs[0], e1.inputs[0]); n.une(n.m("MULTIPLY", hollin, 2600.0), e1.inputs[1])
+    e[0].color = (1, 0.13, 0.006, 1); e[1].color = (1, 0.74, 0.07, 1); e.new(0.35).color = (1, 0.36, 0.008, 1)
+    e1 = n.nodo("ShaderNodeEmission"); nt.links.new(co.outputs[0], e1.inputs[0]); n.une(n.m("MULTIPLY", hollin, HOLLIN), e1.inputs[1])
     azul = n.m("MULTIPLY", n.m("MULTIPLY", n.suave(q, 1.1, 0.95), n.suave(q, 0.55, 0.95)), n.m("MULTIPLY", n.suave(h, 0.0, 0.015), n.suave(h, 0.24, 0.04)))
-    e2 = n.nodo("ShaderNodeEmission"); e2.inputs[0].default_value = (0.05, 0.16, 1, 1); n.une(n.m("MULTIPLY", azul, 260.0), e2.inputs[1])
+    e2 = n.nodo("ShaderNodeEmission"); e2.inputs[0].default_value = (0.05, 0.16, 1, 1); n.une(n.m("MULTIPLY", azul, 150.0), e2.inputs[1])
     su = n.nodo("ShaderNodeAddShader"); o = n.nodo("ShaderNodeOutputMaterial"); nt.links.new(e1.outputs[0], su.inputs[0]); nt.links.new(e2.outputs[0], su.inputs[1]); nt.links.new(su.outputs[0], o.inputs["Volume"])
+
+
+def luz_de_la_flama():                                 # lo que alumbra va aparte de lo que se ve: con una sola cosa, o la flama sale blanca o el cuarto sale negro
+    for h, w in ((0.03, 0.5), (0.07, 0.8), (0.11, 0.4)):
+        l = bpy.data.lights.new("flama", "POINT"); l.color = (1, 0.50, 0.17); l.energy = w * LUZ; l.shadow_soft_size = 0.011
+        ob = bpy.data.objects.new("luz", l); ob.location = (0, 0, BOCA + h); bpy.context.collection.objects.link(ob); ob.visible_camera = False
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.17, location=(0, 0, BOCA + 0.065)); ob = bpy.context.object; ob.visible_glossy = ob.visible_diffuse = False
+    m = bpy.data.materials.new("halo"); nt = nodos(m); n = N(nt); ob.data.materials.append(m)
+    c = n.nodo("ShaderNodeTexCoord"); r = n.nodo("ShaderNodeVectorMath", operation="LENGTH"); nt.links.new(c.outputs["Object"], r.inputs[0])
+    e = n.nodo("ShaderNodeEmission"); e.inputs[0].default_value = (1, 0.42, 0.10, 1); o = n.nodo("ShaderNodeOutputMaterial")
+    n.une(n.m("MULTIPLY", HALO, n.m("POWER", n.suave(r.outputs[1], 0.17, 0.0), 3.0)), e.inputs[1]); nt.links.new(e.outputs[0], o.inputs["Volume"])
 
 
 def camara(T):
@@ -201,10 +213,10 @@ def armar(escena, pared):
     s.view_settings.view_transform = "AgX"; s.view_settings.look = "AgX - Medium High Contrast"; s.view_settings.exposure = 0
     w = bpy.data.worlds.new("penumbra"); s.world = w; w.use_nodes = True
     w.node_tree.nodes["Background"].inputs[0].default_value = (0.035, 0.05, 0.085, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 1
-    piezas(escena); mesa(); laboratorio(pared); ventana(); flama()
+    piezas(escena); mesa(); laboratorio(pared); ventana(); flama(); luz_de_la_flama()
 
 
-def hacer(nombre, salida, escala=1.0, muestras=384):
+def hacer(nombre, salida, escala=1.0, muestras=192):
     T = TOMAS[nombre]; s = bpy.context.scene
     s.camera = camara(T); s.render.resolution_x, s.render.resolution_y = T["px"]; s.render.resolution_percentage = int(100 * escala); s.cycles.samples = muestras
     s.render.image_settings.file_format = "WEBP"; s.render.image_settings.quality = 82; s.render.image_settings.color_mode = "RGB"; s.render.filepath = salida; bpy.ops.render.render(write_still=True)
