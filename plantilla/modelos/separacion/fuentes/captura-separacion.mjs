@@ -191,8 +191,9 @@ async function llenar() {
 // cono con dos dedos; la piseta se aprieta poco sobre el papel; lo demás se lleva arrastrando
 async function vaciarPapel(campo) {
   const pos = await D.llevar("papel", "papel_pesar"); if (!pos) { await D.sube(); return false; }
-  await D.inclinar("papel", pos, 0.6); await D.sube(500);
-  return hastaQue(async () => (await E(campo)) > 0, 3000);
+  await D.inclinar("papel", pos, 0.6);
+  const cayo = await hastaQue(async () => (await E(campo)) > 0, 8000);      // con el dedo abajo, mirando el papel: se suelta cuando ya cayó
+  await D.sube(500); return cayo;
 }
 async function doblarPapel() {
   for (let i = 0; i < 2 && (await E("dobleces")) < 2; i++) { const p = await PC("papel_filtro"); await arrastrar(p.x - 30, p.y, 70, 0, 8); }
@@ -583,6 +584,7 @@ if (va("realismo")) {
   anota("realismo «vaciar_sal»: un toque al papel no lo vacía (avisa que se lleva y se ladea)", /ládealo/.test(await toca("papel_pesar")) && (await E("sal_inicial_g")) === 0);
   { const pos = await D.llevar("papel", "papel_pesar"); const g = pos && await D.golpe("papel", pos); await w(300); const s1 = await E("sal_inicial_g"), a = await aviso(); await D.sube(500);
     anota("realismo «vaciar_sal»: ladearlo de golpe tira fuera (no cuenta) y avisa", !!g && s1 === 0 && /De golpe/.test(a), { s1, a }); }
+  await hastaQue(async () => (await S("manos().papel.k")) === 0, 15000);      // el papel regresa solo al platillo: tomarlo a medio regreso falla (el dedo cae donde ya no está)
   anota("realismo «vaciar_sal»: llevarlo al vaso y ladearlo despacio lo vacía", await vaciarPapel("sal_inicial_g"), { sal: await E("sal_inicial_g") });
   await reinicia({ sal_inicial_g: 10, sal_suelta_g: 10, en_platillo: "papel_arena", papel_g: 10 }); await vista("agua_vaso");
   anota("realismo «vaciar_arena»: llevar y ladear el papel de la arena la vacía en el vaso", await vaciarPapel("arena_inicial_g"));

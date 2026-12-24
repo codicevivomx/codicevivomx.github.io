@@ -147,12 +147,15 @@ const vista = async (n) => { await evalua(`__mechero.irA("${n}", true)`); await 
 const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent");
 // 14 dic (lista de realismo): la manguera se revisa recorriéndola con el dedo (de = 0…1 y a = 0…1: qué tramo) y, agrietada,
 // se cambia jalándola fuera de las boquillas y llevando la nueva hasta el tope
-async function recorrer(de = 0, a = 1) {
+// mirar: lo que el alumno ve mientras pasa el dedo; devuelve si lo vio en algún momento (el aviso dura 3 s: leerlo al soltar llega tarde en una máquina lenta)
+async function recorrer(de = 0, a = 1, mirar = null) {
+  let vio = false;
   const eje = await P("manguera_eje"), n = eje.length - 1, en = (k) => { const i = Math.min(n - 1, Math.floor(k * n)), u = k * n - i; return { x: eje[i].x + (eje[i + 1].x - eje[i].x) * u, y: eje[i].y + (eje[i + 1].y - eje[i].y) * u }; };
   de = Math.max(0.14, de);            // en la punta de la llave el dedo agarraría la palanca
   const p0 = en(de); await puntero("abajo", p0.x, p0.y); await w(40);
-  for (let k = 1; k <= 20; k++) { const q = en(de + (a - de) * k / 20); await puntero("mover", q.x, q.y); await w(30); }
+  for (let k = 1; k <= 20; k++) { const q = en(de + (a - de) * k / 20); await puntero("mover", q.x, q.y); await w(30); if (mirar && !vio) vio = await mirar(); }
   const q = en(a); await puntero("arriba", q.x, q.y); await w(600);
+  return vio;
 }
 async function cambiarManguera() {
   const m = await P("manguera"); await arrastrar(m.x, m.y, 0, 90, 12);
@@ -385,8 +388,8 @@ if (va("errores")) {
   anota("salir de la página con el mechero encendido: «nunca solo» y se cuenta", await hastaQue(async () => (await errores("solo")) === 1, 2000) && /solo/.test(await aviso()));
   // manguera agrietada (reto «algo anda mal»)
   await reinicia({ ...LISTO, manguera_revisada: false, manguera_agrietada: true }); await vista("completa");
-  await recorrer(1, 0.5);            // la grieta está junto al mechero
-  anota("realismo «manguera»: la grieta sale cuando el dedo pasa sobre ella (antes de terminar)", !(await E("manguera_revisada")) && /Aquí está agrietada/.test(await aviso()), { aviso: await aviso() });
+  const vioGrieta = await recorrer(1, 0.5, async () => /Aquí está agrietada/.test(await aviso()));            // la grieta está junto al mechero
+  anota("realismo «manguera»: la grieta sale cuando el dedo pasa sobre ella (antes de terminar)", !(await E("manguera_revisada")) && vioGrieta, { aviso: await aviso() });
   await recorrer(0, 1);
   anota("revisar la manguera agrietada: se ve la grieta y se avisa", (await E("manguera_revisada")) && (await E("manguera_agrietada")) && /agrietada/.test(await aviso()));
   { const m2 = await P("manguera"); await toque(m2.x, m2.y); }

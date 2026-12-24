@@ -69,6 +69,10 @@ async function abrir(ancho, alto, movil, consulta, dpr = movil ? 2.625 : 1, tact
     if (await evalua("!!document.getElementById('cargando') && (document.getElementById('cargando').hidden || !document.getElementById('portada').hidden)")) break;
     await w(500);
   }
+  // con ?captura=… la página quita «Cargando», pide las texturas y hasta entonces abre el ocular o la ficha. En una máquina lenta eso pasa de los 2 s:
+  // la prueba medía «Perillas» todavía oculto (0, 0) y tocaba la esquina (demo-2, corrida #352). Se espera a la vista que se pidió
+  const pide = /captura=(ocular|ficha)/.exec(consulta)?.[1];
+  for (let i = 0; pide && i < 240 && (await evalua(`document.getElementById("${pide}").hidden`)); i++) await w(250);
   await w(2000);
 }
 async function vista(ancho, alto, movil, consulta, archivo) { await abrir(ancho, alto, movil, consulta); await foto(archivo); }
