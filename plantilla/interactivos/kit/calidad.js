@@ -82,6 +82,9 @@ export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location
   function aplicar(inicial = false) {
     const p = PARAMETROS[Q.nivel];
     ajustarMosaico({ holgura: p.holgura, cuadros: p.cuadros });
+    // en ligera los botones van sin vidrio (data-nitido de la interfaz 1.0): desenfocar lo de atrás cuesta en cada cuadro del 3D
+    const raiz = globalThis.document?.documentElement;
+    if (raiz) { raiz.toggleAttribute("data-ligera", Q.nivel === "ligera"); raiz.dispatchEvent(new CustomEvent("nitidez")); }
     if (!inicial) try { alCambiar?.(p, Q); } catch (err) { console.warn("calidad:", err); }
   }
   function poner(nivel, razon = "") {

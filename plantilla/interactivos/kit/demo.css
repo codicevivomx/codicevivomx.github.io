@@ -22,6 +22,7 @@ button { font-family: var(--ui); }
 .acciones > .boton, .acciones .alt-mesa > summary, .sonido-btn, .laminilla-btn, .cuaderno-btn, .o-vertodo, .pasos-pastilla, .reto-reloj, .vistas {
   color: var(--v-tinta); background: var(--v-brillo), var(--v-cuerpo); border: 0; border-radius: var(--r-control); box-shadow: var(--v-sombra), inset 0 0 0 1px rgb(255 255 255 / .55);
   -webkit-backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); }
+.ax[data-nitido] :is(.boton, summary, .sonido-btn, .laminilla-btn, .cuaderno-btn, .o-vertodo, .pasos-pastilla, .reto-reloj, .vistas) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .ax[data-tema="oscuro"] .acciones > .boton, .ax[data-tema="oscuro"] .acciones .alt-mesa > summary, .ax[data-tema="oscuro"] .sonido-btn, .ax[data-tema="oscuro"] .laminilla-btn, .ax[data-tema="oscuro"] .cuaderno-btn, .ax[data-tema="oscuro"] .o-vertodo, .ax[data-tema="oscuro"] .pasos-pastilla, .ax[data-tema="oscuro"] .reto-reloj, .ax[data-tema="oscuro"] .vistas { box-shadow: var(--v-sombra), inset 0 0 0 1px rgb(255 255 255 / .16); }
 @media (hover: hover) { :is(.acciones > .boton, .acciones .alt-mesa > summary, .sonido-btn, .laminilla-btn, .cuaderno-btn, .o-vertodo):hover { background: var(--v-brillo), var(--v-denso); } }
 
@@ -495,15 +496,16 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 }
 /* pantallas bajitas (360 × 640: el cel con la barra del navegador): el campo cede alto para que el 3D no quede de estampilla */
 @media (max-width: 599px) and (max-height: 700px) and (orientation: portrait) { .ocular .campo { width: min(82vw, 40vh); } }
-/* con Guíame abajo, «Prepárate», «Controles alternativos» y la lectura de los brazos regresan a su lugar bajo las vistas:
-   las piezas los bajaban porque la tarjeta iba arriba */
+/* con Guíame abierto, «Prepárate» y «Controles alternativos» van justo encima de la tarjeta, igual que la lectura de los
+   brazos: bajo las vistas quedaban sobre la parte alta del instrumento y se llevaban el gesto (la varilla de separación) */
 @media (max-aspect-ratio: 1/1) {
-  #app .escena:has(> #pasos:not([hidden])) > :is(.preparar, .m-alternativos, .t-alternativos) { top: calc(var(--vistas-abajo, 190px) + 6px); bottom: auto; }
-  #app .escena:has(> #pasos:not([hidden])) > :is(.m-alternativos, .t-alternativos)[open] .mandos { top: calc(100% + 6px); bottom: auto; }
-  #app .escena:has(> #pasos:not([hidden])) > .preparar .preparar-lista { position: static; margin-top: 6px; }
+  #app .escena:has(> #pasos:not([hidden], .minimizada)) > :is(.preparar, .m-alternativos, .t-alternativos) { top: auto; bottom: calc(var(--acciones-alto, 138px) + var(--pasos-alto, 120px) + 6px); }
+  #app .escena:has(> #pasos:not([hidden], .minimizada)) > :is(.m-alternativos, .t-alternativos)[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 40vh; overflow-y: auto; }
+  #app .escena:has(> #pasos.minimizada) > :is(.preparar, .m-alternativos, .t-alternativos) { top: calc(var(--vistas-abajo, 190px) + 6px); bottom: auto; }
+  #app .escena:has(> #pasos.minimizada) > :is(.m-alternativos, .t-alternativos)[open] .mandos { top: calc(100% + 6px); bottom: auto; }
   #app .escena > :is(.lupa, .kit-lupa) { bottom: calc(var(--acciones-alto, 138px) + 6px); }
   #app .escena:has(> #pasos:not([hidden], .minimizada)) > :is(.brazos, .lupa, .kit-lupa) { bottom: calc(var(--acciones-alto, 138px) + var(--pasos-alto, 120px) + 6px); }     /* lo que va al pie de la escena sube con la guía: la lupa del dinamómetro tapaba el campo de la respuesta */
-  .prensa #app .escena:has(> #pasos:not([hidden], .minimizada)) > .aviso { bottom: calc(var(--acciones-alto, 138px) + var(--pasos-alto, 120px) + 6px); }
+  .prensa #app .escena:has(> #pasos:not([hidden], .minimizada)) > .aviso { bottom: calc(var(--acciones-alto, 138px) + var(--pasos-alto, 120px) + 56px); }
 }
 #app .escena > :is(.preparar, .m-alternativos, .t-alternativos) { top: calc(var(--vistas-abajo, 190px) + 6px); }
 

@@ -17,13 +17,14 @@
     for (const [sel, tema] of VISTE) document.querySelectorAll(sel).forEach((/** @type {any} */ e) => {
       if (!e.classList.contains("ax")) e.classList.add("ax");
       if (e.dataset.tema !== tema()) e.dataset.tema = tema();
+      e.toggleAttribute("data-nitido", raiz.hasAttribute("data-ligera"));     // calidad ligera: sin vidrio (kit/calidad.js)
       if (grande.matches) e.dataset.tamano = "proyector"; else delete e.dataset.tamano;
     });
   };
   const alArmar = new MutationObserver(vestir);
   alArmar.observe(raiz, { childList: true, subtree: true });
   document.addEventListener("DOMContentLoaded", () => { alArmar.disconnect(); vestir(); });
-  grande.addEventListener("change", vestir);
+  grande.addEventListener("change", vestir); raiz.addEventListener("nitidez", vestir);
   if (conSelector) {
     raiz.dataset.selectorTema = "";
     document.addEventListener("click", (e) => {
