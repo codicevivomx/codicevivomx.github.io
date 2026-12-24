@@ -35,24 +35,20 @@ export const QUE_ES = { cebolla: "Epidermis de cebolla", mejilla: "Células de l
 
 // lo que se ve (no lo que se cree). «mira»: lo que se le dice si marca algo que no está en su laminilla
 export const OBSERVAR = [
-  { id: "acomodo", pregunta: "¿Cómo están acomodadas las células?", opciones: [["hileras", "Pegadas unas con otras, en hileras"], ["sueltas", "Sueltas o encimadas, sin orden"]],
-    mira: "Mira otra vez aquí: ¿todas se tocan por sus lados, o hay huecos entre ellas?" },
-  { id: "orilla", pregunta: "¿Cómo es la orilla de cada célula?", opciones: [["gruesa", "Gruesa y bien marcada"], ["delgada", "Delgada, apenas se ve"]],
-    mira: "Mira otra vez aquí: sigue con el dedo la orilla de una sola célula. ¿Es una raya gruesa o una línea fina?" },
-  { id: "forma", pregunta: "¿Qué forma tienen?", opciones: [["pareja", "Parecida en todas, con esquinas"], ["distinta", "Distinta en cada una, redondeada"]],
-    mira: "Mira otra vez aquí: compara tres células vecinas. ¿Se parecen entre sí?" },
+  { id: "acomodo", pregunta: "¿Cómo están acomodadas las células?", opciones: [["hileras", "Pegadas, en hileras"], ["sueltas", "Sueltas, sin orden"]],
+    mira: "¿Todas se tocan por sus lados, o hay huecos?" },
+  { id: "orilla", pregunta: "¿Cómo es la orilla de cada célula?", opciones: [["gruesa", "Gruesa, bien marcada"], ["delgada", "Delgada, apenas se ve"]],
+    mira: "Sigue la orilla de una sola célula: ¿raya gruesa o línea fina?" },
+  { id: "forma", pregunta: "¿Qué forma tienen?", opciones: [["pareja", "Parecida, con esquinas"], ["distinta", "Cada una distinta"]],
+    mira: "Compara tres células vecinas: ¿se parecen?" },
 ];
 
 // de: a qué reino apunta la razón («ninguno»: no distingue). si: lo que se contesta a la razón que no distingue
 export const RAZONES = [
-  { id: "pared", de: "planta", texto: "Sus células están pegadas en hileras y tienen una orilla gruesa" },
-  { id: "membrana", de: "animal", texto: "Sus células están sueltas y su orilla es delgada" },
-  { id: "nucleo", de: "ninguno", texto: "Sus células tienen núcleo",
-    si: "Las células de planta y las de animal tienen núcleo: eso no las distingue. Busca algo que solo tenga una de las dos." },
-  { id: "color", de: "ninguno", texto: "Por el color que tiene",
-    si: "El color lo puso el colorante, no la célula: la misma cebolla se ve rosa, café o sin color según con qué se tiña. Mira la orilla de las células." },
-  { id: "verde", de: "ninguno", texto: "No se ve nada verde",
-    si: "No todas las partes de una planta son verdes: una cebolla es blanca o morada. Que no haya verde no te dice el reino. Mira la orilla de las células." },
+  { id: "pared", de: "planta", texto: "Están en hileras y su orilla es gruesa" },
+  { id: "membrana", de: "animal", texto: "Están sueltas y su orilla es delgada" },
+  { id: "nucleo", de: "ninguno", texto: "Tienen núcleo", si: "Plantas y animales tienen núcleo. Busca algo que solo tenga una de las dos." },
+  { id: "color", de: "ninguno", texto: "Por su color", si: "El color lo puso el colorante, no la célula. Mira la orilla." },
 ];
 
 // el porqué en tres escalones: qué pasó, por qué, de dónde viene la regla
@@ -73,11 +69,11 @@ export const PORQUE = {
 export const TLAMATINI = {
   tlamatini: {
     misterio: { titulo: "La laminilla sin etiqueta",
-      texto: "Alguien guardó una laminilla sin etiqueta. En la caja solo había dos tipos: epidermis de cebolla, que es de planta, y células de la mejilla, que son de animal. ¿De cuál es?" },
-    predicciones: [{ id: "sal", antes_de: "celula", pregunta: "Si a una célula de cebolla le pones agua con sal, ¿qué crees que pase?",
-      opciones: [{ id: "hincha", texto: "Se hincha hasta llenarse", si: "lo_de_adentro == hinchado" },
-        { id: "encoge", texto: "Lo de adentro se encoge y se despega de la orilla", si: "lo_de_adentro == encogido" },
-        { id: "nada", texto: "No le pasa nada", si: "lo_de_adentro == igual" }],
+      texto: "Puede ser de cebolla, que es planta, o de mejilla, que es animal. ¿De cuál es?" },
+    predicciones: [{ id: "sal", antes_de: "celula", pregunta: "Si a la cebolla le pones agua con sal, ¿qué pasa con sus células?",
+      opciones: [{ id: "hincha", texto: "Se hinchan", si: "lo_de_adentro == hinchado" },
+        { id: "encoge", texto: "Lo de adentro se encoge", si: "lo_de_adentro == encogido" },
+        { id: "nada", texto: "No les pasa nada", si: "lo_de_adentro == igual" }],
       porque: PORQUE.plasmolisis[1] }],
   },
 };
@@ -90,15 +86,19 @@ export const CUADERNO = {
   ],
 };
 
+// mira: lo que se ve arriba mientras se contesta (una foto, dos fotos o la célula pintada con ese volumen de lo de adentro)
+// pista: lo que se dice en «Todavía no»; no da la respuesta
+export const AZUL = { foto: FOTOS + "mejilla-40x.webp", credito: { titulo: "Microscopic Image of Human Cheek Cells.jpg", autor: "Aholderfield", licencia: "CC BY 4.0",
+  enlace: "https://commons.wikimedia.org/wiki/File:Microscopic_Image_of_Human_Cheek_Cells.jpg" } };
 export const PREGUNTAS = [
-  { pregunta: "¿Qué tienen las células de planta que no tienen las de animal?", opciones: ["Núcleo", "Pared celular", "Membrana"], correcta: 1,
-    porque: "Las de planta tienen pared celular por fuera de la membrana. Núcleo y membrana tienen las dos." },
-  { pregunta: "Ves una célula con núcleo. ¿Es de planta o de animal?", opciones: ["De planta", "De animal", "Con eso no se puede saber"], correcta: 2,
-    porque: "Las dos tienen núcleo. Hace falta otra evidencia, como la pared celular." },
-  { pregunta: "Una muestra se ve azul en el microscopio. ¿Qué te dice el color?", opciones: ["Que es de animal", "Con qué colorante se tiñó", "Que está viva"], correcta: 1,
-    porque: "El color es del colorante: se usa para que las partes, como el núcleo, se vean mejor." },
-  { pregunta: "Con agua con sal, lo de adentro de la célula de cebolla se encoge. ¿Por qué?", opciones: ["Porque el agua sale de la célula", "Porque la sal se come a la célula", "Porque la célula se enfría"], correcta: 0,
-    porque: "Afuera hay más sal que adentro, y el agua sale hacia allá." },
-  { pregunta: "Cuando lo de adentro se encogió, ¿qué parte se quedó en su lugar?", opciones: ["La membrana", "El núcleo", "La pared celular"], correcta: 2,
-    porque: "La pared es dura y no se mueve. La que se despega es la membrana." },
+  { pregunta: "¿Qué tiene la célula de planta que no tiene la de animal?", opciones: ["Núcleo", "Pared celular", "Membrana"], correcta: 1, mira: ["cebolla-rosa", "mejilla-rosa"],
+    porque: "La pared va por fuera de la membrana.", pista: "Eso lo tienen las dos. Compara sus orillas." },
+  { pregunta: "Ves una célula con núcleo. ¿De qué es?", opciones: ["De planta", "De animal", "Con eso no se sabe"], correcta: 2, mira: ["cebolla-rosa", "mejilla-rosa"],
+    porque: "Las dos tienen núcleo: hace falta otra evidencia.", pista: "Busca el núcleo en las dos fotos." },
+  { pregunta: "Esta muestra se ve azul. ¿Qué te dice el color?", opciones: ["Que es de animal", "Con qué se tiñó", "Que está viva"], correcta: 1, mira: "azul",
+    porque: "El colorante ayuda a ver mejor las partes, como el núcleo.", pista: "La tuya era rosa. ¿Quién le puso el color?" },
+  { pregunta: "Con agua con sal, lo de adentro se encoge. ¿Por qué?", opciones: ["Sale agua de la célula", "La sal se la come", "La célula se enfría"], correcta: 0, mira: 0.55,
+    porque: "Afuera hay más sal, y el agua sale hacia allá.", pista: "Con agua de la llave volvió a llenarse. ¿Qué fue lo que regresó?" },
+  { pregunta: "Cuando se encogió, ¿qué se quedó en su lugar?", opciones: ["La membrana", "El núcleo", "La pared celular"], correcta: 2, mira: 0.55,
+    porque: "La pared es dura. La que se despega es la membrana.", pista: "Mira la raya de afuera: no se movió." },
 ];
