@@ -248,7 +248,7 @@ function actualizarModelo() {
   partes.estereo_anillo_dioptrias.quaternion.copy(BASE.estereo_anillo_dioptrias.q).multiply(new THREE.Quaternion().setFromAxisAngle(EJE_OCULAR, E.dioptria / 5 * 2.6));
   partes.estereo_platina.rotation.x = E.placaGiro;
   for (const [n, on] of [["estereo_luz_arriba", E.luz_arriba], ["estereo_luz_abajo", E.luz_abajo]]) mats[n]?.color.copy(on ? LED_ON : LED_OFF);
-  if (mats.placa) mats.placa.uniforms.uColor.value.set({ blanca: "#f4f1e8", negra: "#26272c", cristal: E.luz_abajo ? LUZ_ABAJO : "#c9d3d6" }[E.placa]);
+  if (mats.placa) mats.placa.uniforms.uColor.value.set({ blanca: "#f3f5f8", negra: "#26272c", cristal: E.luz_abajo ? LUZ_ABAJO : "#c9d3d6" }[E.placa]);
   for (const [n, on] of [["estereo_interruptor_arriba", E.luz_arriba], ["estereo_interruptor_abajo", E.luz_abajo]])
     partes[n].position.z = BASE[n].p.z - (on ? 0.0012 : 0);
   for (const n of ["estereo_pinza_der", "estereo_pinza_izq"]) partes[n].rotation.z = E.pinzas ? (n.endsWith("der") ? -0.18 : 0.18) : 0;
@@ -330,7 +330,7 @@ const CAMPO_EL = $("campo"), cg = contexto2d(CAMPO_EL, true);
 const ojoIzq = lienzoBlando(8), ojoDer = lienzoBlando(8);
 const capa = lienzoBlando(8);
 let ladoOjo = 0, pintadas = 0;                                     // pintadas: campos completos (las pruebas esperan uno nuevo)
-const FONDO = { blanca: "#efece3", negra: "#141418", cristal: "#5d6366" };
+const FONDO = { blanca: "#eceff3", negra: "#141418", cristal: "#5d6366" };
 function pintarCampo() {
   const r = CAMPO_EL.getBoundingClientRect(), dpr = CAL.dprCampo();   // máximo 2 px por px de CSS (1 en calidad ligera)
   const W = Math.round((r.width || 640) * dpr), H = Math.round((r.height || 440) * dpr);

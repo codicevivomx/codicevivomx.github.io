@@ -17,13 +17,8 @@
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
 </script>
 <style>
-/* selector de nivel de Tlahcuilo (propio de esta pieza mientras se revisa la etapa 1; la interfaz final sale de la hoja de look-dev) */
-.nivel-sel { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 9px; background: rgba(127,127,127,.14); pointer-events: auto; }
-.nivel-sel button { min-height: 40px; min-width: 44px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
-.nivel-sel button[aria-pressed="true"] { background: var(--papel, #fff); color: var(--tinta, #3A2716); box-shadow: 0 0 0 1px var(--linea, rgba(0,0,0,.2)); }
-.nivel-sel button.en-uso { text-decoration: underline; text-underline-offset: 3px; }
-.nivel-estado { font-size: 12px; padding: 0 6px 0 4px; opacity: .8; white-space: nowrap; }
-.nivel-estado:empty { display: none; }
+/* selector de nivel de Tlahcuilo (propio de esta pieza mientras se revisa la etapa 1): cómo se ve está en kit/demo.css */
+.nivel-estado { padding: 0 6px 0 4px; color: var(--tinta-2); white-space: nowrap; }
 /* ?incognita=1 (unidades): la portada tampoco dice qué muestra es. La clase se pone antes de pintar (guion junto a la portada) */
 .sin-nombre { display: none; }
 body.incognita .con-nombre { display: none; }
@@ -32,8 +27,8 @@ body.incognita .sin-nombre { display: inline; }
 .acciones #b-soltar { grid-column: 1 / -1; }
 .acciones #b-soltar[hidden], .acciones:has(#b-soltar:not([hidden])) #b-ocular, .vistas button[hidden] { display: none; }
 /* Amatl: «Mi cuaderno» junto al selector (ubicación por aprobar). En el primer renglón no cabe en cel: ahí va, fijo, el botón de Ajustes */
-.cuaderno-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px; background: rgba(127,127,127,.14); color: inherit; cursor: pointer; }
-.cuaderno-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cuaderno-btn { flex: none; display: grid; place-items: center; width: calc(44px * var(--e)); height: calc(44px * var(--e)); padding: 0; cursor: pointer; }
+.cuaderno-btn svg { width: var(--ic); height: var(--ic); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .barra-fila:has(.nivel-sel) { margin-top: 16px; }   /* libra el botón de Ajustes, que va fijo arriba a la derecha */
 /* ?incognita=1 (unidades): fuera lo que dice qué muestra es (Señalar nombra las partes; las preguntas y la foto real, la muestra) */
 body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto { display: none !important; }
@@ -42,9 +37,9 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
 <link rel="modulepreload" href="armado/demo.js">
 <link rel="modulepreload" href="armado/parte-5MLTWOY7.js">
 <link rel="modulepreload" href="armado/parte-IUMBPBR6.js">
-<link rel="modulepreload" href="armado/parte-BEQKSZRD.js">
-<link rel="modulepreload" href="armado/parte-FGFWPUYC.js">
-<link rel="modulepreload" href="armado/parte-CRTUBL35.js">
+<link rel="modulepreload" href="armado/parte-5C5CCJ65.js">
+<link rel="modulepreload" href="armado/parte-D4LHFTQV.js">
+<link rel="modulepreload" href="armado/parte-TWUKZKDM.js">
 <link rel="modulepreload" href="armado/parte-S6NIMWNS.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./demo.js" : "./armado/demo.js");</script>
 <!-- armado:fin -->

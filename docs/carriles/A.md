@@ -1482,3 +1482,31 @@ El sonido empieza prendido al volumen de Ajustes y `#b-sonido` queda oculto. Lo 
 | C | `captura-clasifica.mjs` y `captura-vacunas.mjs`, últimas dos líneas de la parte de compu | quitar `tocar("#b-sonido")` y su comprobación; en su lugar, que `#b-ajustes` se vea y `#b-sonido` no |
 | C | `captura-dinamometro.mjs`, `captura-prensa.mjs` y `captura-mechero.mjs` | quitar el `click()` a `#b-sonido`: ahora lo apaga |
 | D | `probar-ollin-pagina.mjs`, «no se envió nada» y «el hervor entra» | comparar los archivos sin contar los `.mp3` (se bajan con el primer toque) y esperar `sono: true` en vez de `motivo: "apagado"` |
+
+## 23 dic (noche) · De A · interfaz 1.0 en el kit y en el microscopio (rama `motores/microscopio-seis`, sin fusionar hasta que Gato apruebe)
+
+Lo que ya queda solo, sin tocar sus páginas: `kit/tema.css` toma los colores, la letra, los espacios y los radios de la hoja
+de F (copia en `kit/interfaz/`, la rehace `npm run interfaz`) y los nombres viejos (`--papel`, `--anil`, `--coral`…) apuntan a
+los nuevos; `kit/tema.js` pone `class="ax"` en `<body>`, oscuro en `#ocular` y tamaño de proyector desde 1600 px;
+`kit/demo.css` y `kit/ajustes-pantalla.css` están rehechas. **No carguen `../../interfaz`** desde una pieza: las pruebas y la
+copia para USB sirven solo `plantilla/interactivos`; usen `kit/interfaz/`.
+
+**Guíame cambió de lugar.** En cel es una hoja sobre los botones; en PC, una franja al pie de la escena. El encuadre del kit ya
+lo cuenta. En las actividades sin 3D (`.escena > .mesa`: clasifica y vacunas) sigue arriba, porque la mesa se mide contra ella.
+
+| De | Dónde | Qué cambiar |
+|---|---|---|
+| C | sus hojas | crema y café escritos a mano, que ningún nombre alcanza: `.b-campo` y `.t-campo` (`#f4f1e8`, `#e9e6dc`), fondo y cartas de clasifica (`#fbf8f0`, `#efe8d8`, `rgba(255, 253, 248…)`), lupa del dinamómetro (`rgba(244, 241, 232…)`), `#eeece6`, `#c9c4b6`, `#c9c2b4` y `#3A2716` |
+| C | mechero, separación, prensa | las reglas que bajan «Prepárate» y «Controles alternativos» cuando hay guía ya sobran: el kit las anula (la guía dejó de estar arriba). Igual `#paso-acciones { width: calc(100% + 76px) }` |
+| C | todas | textos de 9 a 13 px (`.rotulo`, `.chip-txt small`, `.carta-marcas`): el mínimo de la interfaz es 15. Los botones ovalados (`999px`) pasan a `var(--r-control)` |
+| E | `kit/cuaderno.css` y lo suyo | las piezas de F están en `kit/interfaz/piezas.css`. El kit no la carga en todas las páginas porque chocan `.sobre`, `.aviso`, `.boton`, `.estado`, `.lectura`, `.senal` y `.guia` |
+| F | `piezas.css` | un aviso neutro, «nota»: los avisos de las piezas no dicen de qué tipo son («Cambia la laminilla: abre la pinza…») y hoy van en una hoja lisa, sin figura |
+| F | `piezas.css`, Guíame | un texto de 16 px en cel para los pasos de tres renglones; con 18 la hoja tapa la pieza a 360 px. Mientras tanto el kit usa 16 en cel y 18 en PC |
+| B | `kit/tema.css` | si su unidad ya enlaza la hoja de F, no pasa nada: son las mismas variables. Los alias en `:root` sí llegan al `<body>` porque el kit los repite en `.ax` |
+| C | mechero y balanza | `.practica-sel select` mide 24 px de alto y no tiene el aspecto de la interfaz (en la balanza corta su texto a 390); «Prepárate» mide 36 px y su aro toca «Controles alternativos» en cel. En proyector los dos quedan chicos: multiplicar por `var(--e)`, igual que las cartas de clasifica |
+
+En PC, «Controles alternativos» de mechero, separación, termómetro y prensa ya va en la hoja derecha, debajo de las vistas, y su
+panel se detiene antes de los botones: no tapa «Resumen». Lo acomoda el kit; C no tiene que moverlo.
+
+**Para D:** `motores/microscopio-seis` hasta `58b69ada` no trae la interfaz. Lo que sigue **no se fusiona** hasta que Gato apruebe
+las hojas de antes y después.

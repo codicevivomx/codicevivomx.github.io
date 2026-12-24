@@ -667,7 +667,7 @@ if (va("usabilidad")) {
   MOVIL = true;
   const centro = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
   const tocarSel = async (sel) => { await evalua(`document.querySelector(${JSON.stringify(sel)})?.scrollIntoView({ block: "nearest" })`); const c = await centro(sel); await toque(c.x, c.y); };   // el cajón es largo: se trae a la vista lo que se toca
-  // §12 Guíame en cel (412 px): tarjeta compacta (2 renglones, barra «n/12» que despliega la cuadrícula), pastilla al
+  // §12 Guíame en cel (412 px): hoja compacta sobre los botones (hasta 3 renglones, «Pasos» despliega la cuadrícula), pastilla al
   // minimizar, y en los 13 pasos la tarjeta no tapa el control guiado ni su flecha
   {
     await abrir(412, 915, true, "index.html?captura=inicio"); await camaraQuieta();
@@ -680,8 +680,8 @@ if (va("usabilidad")) {
     const desp = await evalua("document.getElementById(\"pasos-lista\").getBoundingClientRect().height");
     await foto("cel-guia-desplegada.png");
     await tocarSel("#pasos-barra"); await w(300);
-    res.push({ prueba: "Guíame cel: tarjeta compacta (≤ 2 renglones, barra «1/13» que despliega los 13 pasos)", ...comp, desplegada: desp,
-      ok: comp.renglones <= 2 && comp.lista === 0 && comp.barra === "1/13" && desp > 20 && comp.alto < 150 });
+    res.push({ prueba: "Guíame cel: hoja compacta (≤ 3 renglones, «Pasos» despliega los 13 pasos)", ...comp, desplegada: desp,
+      ok: comp.renglones <= 3 && comp.lista === 0 && comp.barra === "1/13" && desp > 20 && comp.alto < 190 });
     await tocarSel("#pasos-min"); await w(300);
     const mini = JSON.parse(await evalua(`JSON.stringify({ pastilla: document.getElementById("pasos-pastilla").textContent, alto: Math.round(document.getElementById("pasos").getBoundingClientRect().height), mini: __demo.tarjeta().mini })`));
     await foto("cel-guia-pastilla.png");
@@ -715,11 +715,11 @@ if (va("usabilidad")) {
         return { paso: __demo.tarjeta().paso, ctl, flecha: !f.hidden, lado: __demo.tarjeta().lado, mini: __demo.tarjeta().mini, choca,
           enPantalla: !g || (g.top > 0 && g.bottom < innerHeight) }; })())`));
       pasos.push(r);
-      if (r.choca || r.lado !== "arriba" || r.mini) await foto(`cel-guia-paso-${k + 1}.png`);
+      if (r.choca || r.lado !== "abajo" || r.mini) await foto(`cel-guia-paso-${k + 1}.png`);
     }
     res.push({ prueba: "Guíame cel 412 px: en los 13 pasos la tarjeta no tapa el control guiado ni su flecha", pasos: pasos.map((r, k) => `${k + 1}:${r.ctl || "-"}${r.flecha ? "↗" : ""}/${r.lado}${r.mini ? "·mini" : ""}${r.choca ? "·TAPA" : ""}`).join(" "),
       ok: pasos.every((r, k) => r.paso === k && !r.choca && r.enPantalla) });
-    // si la tarjeta le cae encima al control guiado, se va al borde de abajo; si ahí también, pastilla. El encuadre (§12)
+    // si la tarjeta le cae encima al control guiado, se va arriba; si ahí también, pastilla. El encuadre (§12)
     // casi siempre lo evita solo, así que aquí el choque se simula: la flecha dice estar donde está la tarjeta.
     const choque = async (fija) => {
       await evalua(`(() => { const E = __demo.E; E.luz = true; __demo.cambio(); })()`); await w(300);
@@ -731,18 +731,19 @@ if (va("usabilidad")) {
       return { lado: r.lado, mini: r.mini };
     };
     const c1 = await choque(true);
-    await foto("cel-guia-choque-abajo.png");
+    await foto("cel-guia-choque-arriba.png");
     const c2 = await choque(false);
     await foto("cel-guia-choque-pastilla.png");
     await evalua("delete document.getElementById(\"flecha-n\").getBoundingClientRect");
-    res.push({ prueba: "Guíame cel: si tapa el control se va abajo; si abajo también, se vuelve pastilla", abajo: c1, ambos: c2,
-      ok: c1.lado === "abajo" && !c1.mini && c2.mini });
-    // PC sin cambios: sin barra, sin minimizar, con la cuadrícula de pasos a la vista
+    res.push({ prueba: "Guíame cel: si tapa el control se va arriba; si arriba también, se vuelve pastilla", arriba: c1, ambos: c2,
+      ok: c1.lado === "arriba" && !c1.mini && c2.mini });
+    // PC (interfaz 1.0): una franja al pie de la escena, sin tapar la hoja de la derecha; «Pasos» despliega la cuadrícula
     await abrir(1280, 720, false, "index.html?captura=inicio"); await w(500);
     await evalua("document.getElementById(\"b-guia\").click()"); await w(500);
-    const pc = JSON.parse(await evalua(`JSON.stringify({ barra: getComputedStyle(document.getElementById("pasos-barra")).display, min: getComputedStyle(document.getElementById("pasos-min")).display,
-      lista: document.getElementById("pasos-lista").getBoundingClientRect().height, ancho: Math.round(document.getElementById("pasos").getBoundingClientRect().width) })`));
-    res.push({ prueba: "Guíame en PC sin cambios (cuadrícula visible, sin barra ni minimizar)", ...pc, ok: pc.barra === "none" && pc.min === "none" && pc.lista > 20 });
+    await evalua("document.getElementById(\"pasos-barra\").click()"); await w(300);
+    const pc = JSON.parse(await evalua(`JSON.stringify((() => { const q = document.getElementById("pasos").getBoundingClientRect(), a = document.querySelector(".acciones").getBoundingClientRect();
+      return { pie: Math.round(innerHeight - q.bottom), hueco: Math.round(a.left - q.right), lista: document.getElementById("pasos-lista").getBoundingClientRect().height, ancho: Math.round(q.width) }; })())`));
+    res.push({ prueba: "Guíame en PC: franja al pie, junto a la hoja de la derecha, y «Pasos» despliega la cuadrícula", ...pc, ok: pc.pie === 0 && pc.hueco >= 0 && pc.lista > 20 && pc.ancho > 600 });
     await evalua("document.getElementById(\"b-guia\").click()"); await w(300);
   }
   const inicio = async () => JSON.parse(await evalua(`JSON.stringify({ rev: __demo.E.rev, revVis: __demo.E.revVis, luz: __demo.E.luz, platina: __demo.E.platina, estado: document.getElementById("estado").textContent,

@@ -290,6 +290,7 @@ let controles;
 
 const VISTAS = {     // acercamientos: hacia dónde mira, desde qué dirección y cuánto debe caber (m)
   completa: { t: [0, 0.13, 0], d: [1, 0.95, 1], tam: 0.2 },
+  completaMesa: { t: [0.01, 0.105, 0.04], d: [1, 0.95, 1], tam: 0.235 },     // en pantallas anchas la caja y el papel siempre se ven: caben enteros
   tornillos: { t: [0.03, 0.085, -0.05], d: [1, 0.3, 0.55], tam: 0.14 },
   revolver: { t: [0, 0.155, 0.005], d: [0.35, 0.3, 1], tam: 0.1 },
   platina: { t: [0.015, 0.115, 0], d: [0.5, 1.1, 1], tam: 0.12 },
@@ -303,14 +304,15 @@ let viaje = null, vistaNormal = "completa", orbitado = false, tInicio = 0, CAM =
 function distPara(tam) {
   const vfov = THREE.MathUtils.degToRad(camara.fov);
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camara.aspect);
-  return tam / Math.sin(Math.min(vfov, hfov) / 2) * (camara.aspect < 1 ? 0.72 : 1.04);
+  // en vertical manda el ancho, sin que lo alto se salga de la franja libre: a 390 × 844 el ocular quedaba bajo las vistas
+  return camara.aspect < 1 ? Math.max(0.72 / Math.sin(Math.min(vfov, hfov) / 2), 0.9 / Math.sin(vfov / 2)) * tam : 1.04 / Math.sin(vfov / 2) * tam;
 }
 function distCaja(w, h) {
   const t = Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2);
   return Math.max(h / 2 / t, w / 2 / (t * camara.aspect)) * 1.05;
 }
 function poseVista(nombre) {
-  const v = VISTAS[nombre], t = new THREE.Vector3(...v.t);
+  const v = VISTAS[nombre === "completa" && CON_OBJETOS && camara.aspect >= 1 ? "completaMesa" : nombre], t = new THREE.Vector3(...v.t);
   return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(v.tam)), t };
 }
 // el microscopio de lado bajo el ocular: caben completos todos sus controles (del revólver al interruptor), mida lo que
@@ -1116,7 +1118,7 @@ const GUIAME = crearGuiame({
   sesion: { pasos: (n) => window.__sesion?.pasos(n) },
   listo: GUIA_CORTA ? "Enfocaste la muestra a 4× y a 10×." : "Usaste el microscopio como en el laboratorio y lo dejaste limpio y apagado.",
   alListo: () => { if (!GUIA.tListo) { GUIA.tListo = setTimeout(cerrarGuiaLista, AVISO_MS); document.dispatchEvent(new CustomEvent("guia-terminada", { detail: { guia: GUIA_CORTA ? "enfocar" : "completa" } })); } },   // aviso de logro: ~4 s y se va solo
-  alCambiarPaso: (k) => { if (TARJETA.paso !== k) { TARJETA.paso = k; TARJETA.choques = 0; ponerTarjeta("arriba", false); } },   // paso nuevo: la tarjeta vuelve arriba
+  alCambiarPaso: (k) => { if (TARJETA.paso !== k) { TARJETA.paso = k; TARJETA.choques = 0; ponerTarjeta("abajo", false); } },   // paso nuevo: la tarjeta vuelve a su lugar, abajo
 });
 const GUIA = GUIAME.G;
 if (GUIA_CORTA || CON_MISTERIO) {                          // guía corta o con predicciones: la barra y la lista de pasos del HTML son las de la guía de 13
@@ -1134,19 +1136,19 @@ function guiaDelPaso(s) {           // la guía coral sigue al paso actual
   return { control, sentido: p.sentido?.(s) ?? 0, texto: enOcular ? `Paso ${GUIA.paso + 1} de ${PASOS.length} · ${textoDe(p, s)}` : textoDe(p, s) };
 }
 // §12 Guíame en cel (< 600 px): la tarjeta es compacta, se minimiza a una pastilla y nunca tapa el control guiado ni su
-// flecha: si le cae encima, se va al borde de abajo (el encuadre del 3D la sigue: marcoMeta) y, si ahí también estorba,
+// flecha. Desde la interfaz 1.0 va abajo, sobre los botones; si le cae encima al control, se va arriba (el encuadre del 3D la sigue: marcoMeta) y, si ahí también estorba,
 // se minimiza sola. Se revisa junto con el encuadre (cada 150 ms) y solo si choca dos veces seguidas (la cámara se mueve).
-const TARJETA = { paso: -1, choques: 0, lado: "arriba", min: false, auto: false };
+const TARJETA = { paso: -1, choques: 0, lado: "abajo", min: false, auto: false };
 const angosta = () => innerWidth < 600;
 function ponerTarjeta(lado, auto) {
   const t = $("pasos");
   TARJETA.lado = lado; TARJETA.auto = auto;
-  if (lado === "abajo") t.dataset.lado = "abajo"; else delete t.dataset.lado;
+  if (lado === "arriba") t.dataset.lado = "arriba"; else delete t.dataset.lado;
   t.classList.toggle("minimizada", TARJETA.min || auto);
 }
 function minimizarTarjeta(v) {
   TARJETA.min = v; TARJETA.auto = false; TARJETA.choques = 0;
-  if (!v) ponerTarjeta("arriba", false); else $("pasos").classList.add("minimizada");
+  if (!v) ponerTarjeta("abajo", false); else $("pasos").classList.add("minimizada");
   (v ? $("pasos-pastilla") : $("pasos-min")).focus({ preventScroll: true });
   cambio();
 }
@@ -1167,8 +1169,8 @@ function cuidarTarjeta() {
   if (TARJETA.choques < 2) return;
   TARJETA.choques = 0;
   if (TARJETA.auto) return;
-  if (TARJETA.lado === "arriba") ponerTarjeta("abajo", false);     // al otro borde (y el 3D se reencuadra)
-  else ponerTarjeta("arriba", true);                                // tampoco abajo: pastilla arriba
+  if (TARJETA.lado === "abajo") ponerTarjeta("arriba", false);     // al otro borde (y el 3D se reencuadra)
+  else ponerTarjeta("abajo", true);                                 // tampoco arriba: pastilla abajo
   cambio();
 }
 function cerrarGuiaLista() {          // «¡Listo!» ya se leyó: la caja se va y el microscopio queda libre
@@ -1187,7 +1189,7 @@ function abrirGuia(v = true) {
   if (v && !E.laminilla) { E.laminilla = true; E.lam = 0; E.pinza = 0; E.pendiente = null; S.suena("laminilla.toca"); }     // empezar otra vez: la laminilla regresa a la platina
   $("pasos").hidden = !v;
   $("pasos").classList.remove("desplegada"); $("pasos-barra").setAttribute("aria-expanded", "false");
-  TARJETA.paso = -1; TARJETA.min = false; ponerTarjeta("arriba", false);
+  TARJETA.paso = -1; TARJETA.min = false; ponerTarjeta("abajo", false);
   $("b-guia").setAttribute("aria-pressed", String(v));
   if (v) { $("ficha").hidden = true; $("pista").hidden = true; }
   cambio();

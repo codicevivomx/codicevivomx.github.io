@@ -10,7 +10,7 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, compr
   puerto += +(process.env.TURNO_DESFASE || 0);                 // turno.mjs: el segundo turno no comparte puerto con el primero
   const TEXTO = /\.(html|js|mjs|css|json|svg)$/, gz = new Map();
   mkdirSync(salida, { recursive: true });
-  const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4" };
+  const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg" };
   const srv = createServer((q, r) => {
     const f = join(raiz, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
     readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } const tipo = { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" };

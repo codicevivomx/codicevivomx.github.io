@@ -71,6 +71,23 @@ export function instalarPaneles() {
       antes = { guia: guiaAbierta(), conocer: enConocer(), ficha: visible(ficha) };
     };
     const mo = new MutationObserver(revisar);
+    // interfaz 1.0: el número del paso, grande («Paso 3 de 17»). El texto de #paso-num lo sigue escribiendo guiame.js y
+    // queda para el lector de pantalla; lo que se ve es esta copia, que solo cambia cuando cambia el texto
+    const num = $("paso-num");
+    if (num && pasos?.contains(num)) {
+      const cifra = document.createElement("p"); cifra.className = "paso-cifra"; cifra.setAttribute("aria-hidden", "true");
+      num.classList.add("solo-lector"); num.after(cifra);
+      let puestoYa = null;
+      const pintar = () => {
+        const t = num.textContent.trim(); if (t === puestoYa) return;
+        puestoYa = t;
+        const m = t.match(/^(\D*)(\d+)\D+(\d+)/), b = document.createElement("b"); b.textContent = m ? m[2] : t;
+        cifra.replaceChildren(...(m ? [m[1], b, t.slice(m[1].length + m[2].length)] : [b]));
+        pasos.style.setProperty("--avance", String(m ? (+m[2] - 1) / +m[3] : 1));
+      };
+      new MutationObserver(pintar).observe(num, { childList: true, characterData: true, subtree: true });
+      pintar();
+    }
     for (const e of [pasos, banda, ficha, $("b-conocer")]) if (e) mo.observe(e, { attributes: true, attributeFilter: ["hidden", "class", "aria-pressed"] });
     // avisos: los que ya existen y los que la pieza agregue después
     const vigilar = (a) => { if (a.__paneles) return; a.__paneles = true; new MutationObserver(() => acomodarAviso(a)).observe(a, { attributes: true, attributeFilter: ["hidden"], childList: true, characterData: true, subtree: true }); acomodarAviso(a); };

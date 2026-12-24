@@ -7,6 +7,7 @@ historial. **Mayor:** una pieza que ya lo usa tiene que revisarse. **Menor:** cr
 
 | Fecha | Versión | Cambio | Qué hace una pieza que ya lo usaba |
 |---|---|---|---|
+| 23 dic 2026 | 1.4.1 | La flecha de altura, los aros y la línea de apoyo toman la tinta y el acento de la interfaz 1.0; antes, crema y mostaza | Nada |
 | 23 dic 2026 | 1.4.0 | Encajado: `M.encajar(id)` y `desde` en cada objeto, para lo que queda puesto en algo que la página mueve (la laminilla en la platina, el gotero en su frasco). `queToca(ev)`: la página dice qué objeto toca el dedo | Nada |
 | 21 dic 2026 | 1.3.0 | Controles (`kit/maitl-controles.js`): `crearControles` con fricción, muescas, topes, forzado, seguro y rosca declarados en `tacto.json`; `C.limites` para topes que cambian; `VIBRA` y `limitarVibracion` | Nada |
 | 19 dic 2026 | 1.2.0 | Tacto real: opción `tacto: leerTacto(datos)`. Con ella lo cargado pesa, lo soltado se queda donde cae y nada se atraviesa. `M.sincronizar(id, { motivo })` y `M.cancelar(donde, { motivo })` piden el motivo | Nada si no pasa `tacto`. Al pasarlo, dar el motivo cuando la página mueve algo sin la mano |

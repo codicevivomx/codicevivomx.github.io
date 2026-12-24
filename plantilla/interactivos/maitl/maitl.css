@@ -7,7 +7,7 @@ html, body, #app { height: 100%; margin: 0; overflow: hidden; overscroll-behavio
   background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; font-size: 13px; line-height: 1.3; color: var(--tinta-2); pointer-events: none; }
 .maitl .tareas li { padding-left: 22px; position: relative; margin: 2px 0; }
 .maitl .tareas li::before { content: ""; position: absolute; left: 0; top: 2px; width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid var(--tinta-3); }
-.maitl .tareas li.medio::before { background: linear-gradient(90deg, #e0a23a 50%, transparent 50%); border-color: #e0a23a; }
+.maitl .tareas li.medio::before { background: linear-gradient(90deg, var(--acento) 50%, transparent 50%); border-color: var(--acento); }
 .maitl .tareas li.hecha { color: var(--tinta); font-weight: 600; }
 .maitl .tareas li.hecha::before { background: var(--anil); border-color: var(--anil); }
 .maitl .pista { bottom: calc(var(--abajo) + 84px); font-size: 15px; line-height: 1.35; color: var(--tinta); font-weight: 600;
@@ -21,3 +21,11 @@ html, body, #app { height: 100%; margin: 0; overflow: hidden; overscroll-behavio
 .maitl .alternativos:not([open]) .mandos { display: none; }
 .maitl .maitl-soltar { left: auto; right: 12px; transform: none; }
 .maitl .maitl-soltar:active { transform: scale(.98); }
+/* PC: las vistas en la hoja derecha, como en las demás piezas, y la lista y la pista en lo que queda libre */
+@media (min-aspect-ratio: 1/1) {
+  .maitl .barra { right: calc(var(--hoja-der) + 200px * var(--e)); }
+  .maitl .vistas { top: 16px; }
+  .maitl .tareas { left: 24px; right: auto; top: 96px; }
+  .maitl .pista { left: 16px; right: calc(var(--hoja-der) + 16px); }
+  .maitl .maitl-soltar { right: calc(var(--hoja-der) + 16px); }
+}

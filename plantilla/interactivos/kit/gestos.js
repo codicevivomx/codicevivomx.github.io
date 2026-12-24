@@ -302,7 +302,7 @@ export function crearPellizco({ flojo = 0.25, firme = 0.7, resbala = 60, alAgarr
 //   F.cerca · F.visible() · F.quitar()
 export function crearFino({ contenedor, marcas = [], radio = 5, factor = 0.2, menor = 1, mayor = 10, unidad = "", vertical = true, valor,
   etiqueta = "Lupa de la escala", tam = 108, ventana = radio * 2.2,
-  colores = { papel: "#fbf8f1", tinta: "#1c2333", marca: "#d9694f", liquido: "rgba(110, 178, 232, .55)", menisco: "#3f7fb8" } } = /** @type {Record<string, any>} */ ({})) {
+  colores = { papel: "#ffffff", tinta: "#0d1015", marca: "#2f4bff", liquido: "rgba(110, 178, 232, .55)", menisco: "#3f7fb8" } } = /** @type {Record<string, any>} */ ({})) {
   const el = document.createElement("canvas");
   el.className = "kit-fino"; el.hidden = true;
   el.setAttribute("role", "img"); el.setAttribute("aria-label", etiqueta);
