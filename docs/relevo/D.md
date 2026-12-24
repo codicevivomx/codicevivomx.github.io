@@ -6,7 +6,7 @@
 
 | Paso | Estado |
 |---|---|
-| 1 · Base: Maitl 1.10.2 y las manos (sin la interfaz 1.0), «Entrar a la célula» y lo de B | **Lista: `dc9964d8`** (24 dic, 17:50). Avisada a A, B, C, E, F y G |
+| 1 · Base: Maitl 1.10.2 y las manos (sin la interfaz 1.0), «Entrar a la célula» y lo de B | **Lista: `dc9964d8`** (24 dic, 17:44). Avisada a A, B, C, E, F y G |
 | 2 · Ollin, volumen que desplaza un objeto (para E) | Hecho: fluidos 1.0.0 (`98c6f8da`) |
 | 3 · Un solo momento, `P.pausar` y `P.seguir` | Hecho y probado sin Chrome (`2cc0114f`, `probar-momento.mjs`). Falta oírlo y verlo en la probeta (E) |
 | 4 · `kit/minijuego.js` | Hecho: pasa completo en Chrome (24 dic, 16:15). E ya puede conectarlo |
@@ -17,7 +17,7 @@
 
 **Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. Falta correr `probar-toques-navegar.mjs`: diez caminos para ver cuándo pasa (del 8 al 10, los dos cambios del probador que señaló A). Si solo pasa en la prueba, se corre un Chrome por mesa (`MESA=`); un celular real lo confirma.
 
-**BASE LISTA (24 dic, 17:50):** `dc9964d8`. Funciona en pruebas; Gato no la ha aprobado.
+**BASE LISTA (24 dic, 17:44):** `dc9964d8`. Funciona en pruebas; Gato no la ha aprobado.
 
 **Toque perdido, causa aislada (17:42):** no es de los motores. Tras un gesto de dos dedos y un cambio de página en el mismo Chrome, los dedos simulados ya solo llegan como clic de ratón. Pasa igual en páginas vacías sin nada de Amoxtli (0 de 2), en lo publicado en `main` (0 de 2), con tarjeta gráfica real y con página en blanco en medio. Llega siempre con un solo dedo, sin gesto o sin cambiar de página. `probar-toque-repetido.mjs`, tandas 1 a 3.
 
@@ -47,11 +47,11 @@
 
 - C: `conectar/separacion` (**todavía no**: va en `758cbe94` y falta verla en Chrome; C manda el commit final. Balanza va después. Solo chocan los armados: se resuelven con `npm run armar`. Antes era `89d4786b`; trae su arreglo de cuadros vacíos y de botones encimados: contarlo con `vacioSep`) y `conectar/balanza` (`4757558b`). Al unir: agregar sus `mesa.js` a `CONECTADAS` en `probar-ollin.mjs`; si choca `contenido/misterios/LEER.md`, rehacerlo con `revisar.mjs --pagina`.
 - G: `conectar/dinamometro` (`30bba82a`) y `conectar/prensa-jeringas` (`b92f3ef1`): falta verlas en Chrome, G está formado. La prensa agrega sonidos a `eventos.js`: hay que volver a armar todas las piezas. Después pasan a Ollin el aire que se aplasta y la fricción del émbolo. `freno_kg_s` 0.6 está sin fuente: verificar.
-- B: `conectar/sub-celula-vegetal` y «Entrar a la célula». Las gotas bajo el cubreobjetos ya son otro módulo de Ollin (`laminilla.js`, de B), probado en node. **Decidido por Gato (24 dic):** en «Entrar a la célula» basta una gota; en célula vegetal y paramecio se pone una y se puede agregar otra; el grosor de 0.1 mm sigue en «verificar». En el centro (11 mm: la célula vegetal) basta si el agua mide hasta 0.15 mm de grosor; con 0.2 mm la encoge a medias. A 4 mm de la orilla («Entrar a la célula») basta hasta con 0.3 mm.
+- B: `conectar/sub-celula-vegetal` y «Entrar a la célula». **Ninguna rama de B todavía** (24 dic, 17:47): ya unió la base en `unidades/entrar-celula`; al estereoscopio le falta unirla y las demás esperan verse en Chrome. B cambia los imports a `kit/ollin`, pero conserva sus copias de `comun/` hasta que Gato autorice borrarlas; que no quede ninguna página usándolas. Las gotas bajo el cubreobjetos ya son otro módulo de Ollin (`laminilla.js`, de B), probado en node. **Decidido por Gato (24 dic):** en «Entrar a la célula» basta una gota; en célula vegetal y paramecio se pone una y se puede agregar otra; el grosor de 0.1 mm sigue en «verificar». En el centro (11 mm: la célula vegetal) basta si el agua mide hasta 0.15 mm de grosor; con 0.2 mm la encoge a medias. A 4 mm de la orilla («Entrar a la célula») basta hasta con 0.3 mm.
 
 **Interfaz común, `kit/demo.css` (pedido 30 de C y aviso de G, 24 dic). Nada de esto se toca antes del hash de la base:**
 
-- **En curso (24 dic, 18 h), sin subir hasta verlo en Chrome:** los tres defectos de abajo, en `kit/demo.css` y `kit/paneles.js`, con `bateria-base.mjs paneles` en la fila.
+- **En curso (24 dic, 17:46), sin subir hasta verlo en Chrome:** los tres defectos de abajo, en `kit/demo.css` y `kit/paneles.js`, con `bateria-base.mjs paneles` en la fila.
 - Tlahcuilo 1.3.0 a 1.4.1: A lo vio en Chrome (`motores/microscopio-seis`, `b6a9a1fe`) y pide no unirlo: orilla de la piedra a escalones y azul parejo dentro de la flama.
 - Defectos, justo después de «base lista»: la × de los paneles tapa texto (visto a 390 px en Material y Resumen), y `.kit-lupa` en PC cae sobre el panel derecho (G lo vio en su propia lupa, con la misma regla; en `.kit-lupa` está sin ver).
 - Defecto, también después de «base lista» (G, visto a 390 px en el dinamómetro, pasos 6, 10 y 11): el aviso tapa el texto del paso de Guíame. `ESTORBA`, en `kit/paneles.js`, solo cuenta `[data-tlamatini] .paso-texto`; G propone agregar `.paso-texto`. Al cambiarlo, probar que al aviso le quede lugar a 360 px.
