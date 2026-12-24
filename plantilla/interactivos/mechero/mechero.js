@@ -678,9 +678,9 @@ function alEntrarError(e) {
   S.suena("error.avisa", { fuerza: 0.35 }); vibrar(25);
   if (!SIN_PORQUE.has(e.id) && !(e.id === "tocar_caliente" && E.encendido)) PQ.ocurrio("error", e.id);   // su texto habla del tubo ya apagado
 }
-// «¿Por qué?» (kit/por-que.js) sale solo cuando lo que cuenta ya pasó. Faltan dos textos de E (docs/carriles/C.md, pedido 14): el del gas
-// debe decir «avisa y sal», y el del cono cuenta también lo que se ve arriba de la punta, que aquí todavía no se ha visto.
-const SIN_PORQUE = new Set(["fuga", "dentro_del_cono"]);
+// «¿Por qué?» (kit/por-que.js) sale solo cuando lo que cuenta ya pasó. El del gas se abre solo, completo (24 dic, su texto ya dice
+// «Avisa a tu maestro y sal»). Falta uno de E (docs/carriles/C.md, pedido 14): el del cono cuenta también lo que se ve arriba de la punta, que aquí todavía no se ha visto.
+const SIN_PORQUE = new Set(["dentro_del_cono"]);
 /** @type {any} */ let PQ = null, C = null, hallar = null;
 // ---------------------------------------------------------------- Tlamatini (misterio y predicción de cada práctica) y Amatl (cuaderno)
 const TLAMATINI = {}, LISTAS = {};         // por práctica

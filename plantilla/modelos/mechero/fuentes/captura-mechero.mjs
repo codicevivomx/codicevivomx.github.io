@@ -1433,11 +1433,14 @@ if (va("motores")) {
   const T2 = JSON.parse(await evalua("JSON.stringify(Object.entries(__mechero.tlamatini()).map(([k, t]) => [k, t.faltan, t.sinEntender]))"));
   anota("Tlamatini: todas las predicciones se entienden y encuentran su paso", T.length === 3 && T2.every(([, a, b]) => !a.length && !b.length), T2);
   anota("Amatl: la colección está completa", !(await evalua("__mechero.cuaderno().faltan.length")));
-  // «¿Por qué?»: sale con el error que ya pasó y nunca con el del gas (su texto espera a E)
+  // «¿Por qué?»: sale con el error que ya pasó; el del gas se abre solo y dice qué hacer
   await abrir(360, 800, true, "?captura=1", 3); await reinicia(LISTO);
   const pq = () => evalua("__mechero.porque().estado().id");
-  await evalua("(__mechero.mq().ponerLlave(60), 1)"); await hastaQue(() => E("huele_a_gas"), 6000); await w(500);
-  anota("«¿Por qué?»: con olor a gas no sale (falta «avisa y sal»)", (await E("huele_a_gas")) && (await pq()) === null, { pq: await pq(), aviso: await aviso() });
+  await evalua("(__mechero.mq().ponerLlave(60), 1)"); await hastaQue(async () => (await pq()) === "huele_a_gas", 6000); await w(500); await foto("cel360-gas.png");
+  const gas = JSON.parse(await evalua("JSON.stringify([__mechero.porque().estado().abierto, document.querySelector('.porque-texto').textContent, document.querySelector('#lienzo canvas').getBoundingClientRect().height - document.querySelector('.cv-porque').getBoundingClientRect().height])"));
+  anota("«¿Por qué?»: con olor a gas se abre solo y dice «Avisa a tu maestro y sal»", (await E("huele_a_gas")) && gas[0] && gas[1].includes("Avisa a tu maestro y sal"), { gas, aviso: await aviso() });
+  await evalua("(__mechero.mq().ponerLlave(0), 1)"); await botonPaso("document.querySelector('.porque-boton')");
+  anota("«¿Por qué?»: el del gas se puede cerrar", !(await M("porque().estado()")).abierto);
   await reinicia(LISTO); await evalua("(__mechero.mq().mechero(true), 1)"); await w(600);
   await evalua("(__mechero.mq().ponerAire(55), 1)"); await hastaQue(async () => (await E("tipo_de_flama")) === "azul", 4000); await w(1500);
   // el descubrimiento se guarda con su foto, y la foto no está en blanco

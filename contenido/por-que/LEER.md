@@ -196,7 +196,7 @@ El gas salió antes de que llegara el cerillo y prendió de golpe.
 
 ### 24. Huele a gas: ¿qué hago?
 
-Avísale a tu maestro y no prendas ni apagues luces ni aparatos. Cierra la llave solo si es seguro, y sal del salón.
+No enciendas nada ni toques apagadores. Si puedes sin riesgo, cierra la llave. Avisa a tu maestro y sal. Él se encarga de ventilar.
 
 **¿Por qué?** Está saliendo gas sin quemarse. Una chispa puede encenderlo, hasta la de un apagador. Por eso no se toca ninguno.
 

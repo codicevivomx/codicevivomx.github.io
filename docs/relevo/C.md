@@ -7,14 +7,20 @@
 - Puertos: separación 8023, gestos 8025, Maitl del mechero 8033 (variable PUERTO); mechero y termómetro, sin confirmar (están en su captura). turno.mjs suma un desfase en el segundo turno.
 - Congeladas: `piezas/mechero-niveles` y `piezas/separacion-niveles`.
 
-## Encargo vigente (23 dic, noche; sustituye a los anteriores)
-1. Revisar una vez la corrida de GitHub y arreglar lo rojo mío. 2. Paso 5, agua del tubo en Ollin. 3. Mechero: Tlamatini, Amatl y «¿Por qué?» con
-los archivos de E (rama `motores/por-que`); el aviso de gas solo cuando su texto diga «avisa y sal». 4. Separación: lo mismo; la cuenta única de
-líquidos, después. 5. Plan corto para pasar la mano del mechero y la balanza a Maitl, sin hacerlo. Declarar en `motores.json` lo que no aplique.
-6. (Añadido el 23 dic) Interfaz 1.0 (`docs/adoptar-interfaz.md`) en mechero, separación y balanza, solo lo propio de mis páginas; lo del kit lo hace A.
-No cambia cómo funciona nada; si falta una pieza, se pide a F. Se revisa a 390, PC y proyector.
-Un commit por paso, solo a `piezas/quimica-completa`. Sin main, sin force, sin PR. Reporte corto: tiempos antes y después, textos para aprobar,
-qué falló y qué no se probó.
+## Encargo vigente (24 dic, 01:20; sustituye a los anteriores)
+Un commit por paso, en este orden, solo a `piezas/quimica-completa`; sin main, sin force, sin PR; un solo proceso pesado a la vez y con turno.
+1. Ver la corrida de GitHub y arreglar lo rojo mío. Lo que falle solo porque falta /interfaz/ se anota para D; no se tapa.
+2. Aviso de gas: traer `contenido/por-que/mechero.json` de `motores/por-que` (4eb2d88e) sin cambiarlo y conectar «fuga».
+3. Velocidad del mechero: comparar 08655af3 y 1ca58664 en la PC, alternados, 3 veces cada uno, en el mismo turno. Si la interfaz cuesta cuadros, buscar
+   primero en sombras, transparencias y desenfoques. La meta sigue en 30: no bajar la prueba ni quitar funciones.
+4. Mechero en PC: la guía tapa «Práctica» y la parte alta del soporte, y corta los nombres de los pasos. Que no tape nada; números como en separación.
+5. Separación: los 49 pasos en etapas con nombre (Preparar, Filtrar, Evaporar, Pesar). Se ven las etapas y solo los pasos de la actual, botones de
+   44 px. No cambiar los pasos.
+6. Balanza en PC: «Controles alternativos» tapa el aviso «La balanza está guardada». En el cel, que se note que el panel sigue hacia abajo.
+7. Correr en la PC lo que faltó: Guíame completo de separación, «Encender» y termómetro.
+8. Balanza a Maitl con `docs/plan-mano-maitl.md`: declarar, controles y llevar muestras. Borrar el arrastre viejo cuando pasen las pruebas. El mechero
+   espera las etapas 4 y 5 de Maitl.
+La cuenta única de líquidos va después. Reporte corto, con capturas.
 
 ## Hecho
 1. Corrida #310: 2 fallas mías, arregladas (la prueba del collarín del mechero reinicia la mesa; en separación la mano enseña «sacar» si el paso pide
@@ -30,6 +36,9 @@ qué falló y qué no se probó.
    `evitar()`), el panel de la balanza se ve completo, y la lista de pasos de separación lleva solo números en PC.
 
 ## Decisiones vigentes de Gato
+- 24 dic: aprobados los textos de hervor, esperas, tubo vacío, misterios y predicciones, con sus opciones y respuestas.
+- 24 dic, Maitl: la muestra que se suelta se queda donde cae; si se sale de la mesa, regresa a su lugar. Con algo en la mano, un dedo lo mueve y dos dedos
+  mueven la cámara sin soltarlo; si el gesto usa dos dedos (pinzas), la cámara no se mueve.
 - Gas: CUALQUIER gas sin flama es un error, también a 20°; ningún texto dice que poca apertura es segura; ventilar toma tiempo y se ve; 1.7 s y 7.9 s son calibración y no se muestran; cerillo 18 s, un solo dato, calibración.
 - Límites: «No toques kit/, Maitl, Ollin ni las páginas de B. Lo que necesites de otros va en «Pedidos».» «Baja lo que se ve, nunca lo que se hace.»
 - Lo marcado «verificar» no se le muestra al alumno (incluye la tela de alambre). No borrar mechero.glb: lo usa F.

@@ -55,6 +55,7 @@ Cada paso es un commit con su prueba.
 
 ## Qué hay que decidir
 
-1. **Gato:** si la muestra soltada fuera del platillo se queda donde cae (tu regla del 19 dic para Maitl; lo recomiendo) o regresa a su lugar, como hoy.
-2. **Gato:** con algo en la mano, si dos dedos mueven la cámara o la cámara se queda quieta.
+1. **Decidido por Gato (24 dic):** la muestra soltada se queda donde cae. Si se sale de la mesa, regresa a su lugar.
+2. **Decidido por Gato (24 dic):** con algo en la mano, un dedo lo mueve y dos dedos mueven la cámara sin soltarlo. Si el gesto usa dos dedos (pinzas),
+   la cámara no se mueve.
 3. **A:** quién construye las etapas 4 y 5 y cuándo, y si `manos.js` pasa entonces al kit.
