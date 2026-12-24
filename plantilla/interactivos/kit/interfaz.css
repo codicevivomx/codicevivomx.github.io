@@ -1,0 +1,11 @@
+/* Kit · la interfaz 1.0 («Tinta y vidrio», plantilla/interfaz/) para lo que el kit pone sobre cualquier página: el cuaderno, el
+   misterio, la predicción y «¿Por qué?». Solo trae los fundamentos; piezas.css no, porque sus clases sueltas (.boton, .opcion…)
+   chocan con demo.css. Lo demás hace que los ajustes del alumno, que viven en <html> (kit/ajustes.js), muevan la escala.
+   La página puede enlazar también fundamentos.css: así el celular lo pide en el primer viaje. */
+@import url("../../interfaz/fundamentos.css");
+
+html[data-letra-grande="si"] .ax { --e: 1.18; }
+@media (min-width: 900px) { html[data-modo-clase="si"] .ax { --e: 1.65; --trazo: 2; } }
+@media (min-width: 1600px) { .ax { --e: 1.65; --trazo: 2; } }                     /* el proyector del salón */
+html[data-alto-contraste="si"] .ax { --v-cuerpo: var(--v-lleno); --v-denso: var(--v-lleno); --raya: var(--tinta); --borde: var(--tinta); --tinta-2: var(--tinta); }
+html[data-movimiento-reducido="si"] .ax { --rapido: 0s; --normal: 0s; --largo: 0s; }

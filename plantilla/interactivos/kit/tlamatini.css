@@ -1,20 +1,56 @@
-/* Kit · Tlamatini: la tarjeta del misterio (T.misterio, kit/guiame.js) para páginas que NO enlazan demo.css, por ejemplo las que se
-   desplazan. No toca html, body ni nada fuera de #misterio. Con demo.css no hace falta. Los botones usan :where(): si la página ya
-   tiene su .boton, gana el suyo. TODOS los colores están en este bloque; la paleta final la da F. */
-#misterio { --tl-velo: rgba(17, 24, 39, .5); --tl-fondo: #fff; --tl-texto: #1c2333; --tl-suave: #4b5565; --tl-borde: #c9ced8; --tl-acento: #24365e; --tl-sobre: #fff; --tl-foco: #2563eb;
-  --tl-sombra: 0 8px 24px rgba(17, 24, 39, .18); }
-html[data-alto-contraste="si"] #misterio { --tl-texto: #000; --tl-suave: #1d1d1d; --tl-borde: #000; --tl-acento: #000; }
-#misterio { box-sizing: border-box; position: fixed; inset: 0; display: grid; place-items: end center; padding: 16px 16px calc(max(12px, env(safe-area-inset-bottom)) + 16px); overflow: auto; background: var(--tl-velo);
-  font-family: var(--ui, system-ui, sans-serif); font-size: 16px; }
+/* Kit · Tlamatini (kit/guiame.js): la tarjeta del misterio, y la predicción y su comparación, dentro de Guíame o sueltas (T.repetir).
+   Toda página con Tlamatini la enlaza, después de demo.css si la tiene. Interfaz 1.0: los colores, la letra y las medidas salen de
+   plantilla/interfaz/. Abajo no se escribe ningún color; la página puede cambiar los --tl-*. */
+@import url("interfaz.css");
+
+#misterio { --tl-velo: #0a0d12b8; --tl-fondo: var(--hoja); --tl-texto: var(--tinta); --tl-suave: var(--tinta-2); --tl-borde: var(--borde); --tl-acento: var(--tinta-2); --tl-foco: var(--foco); --tl-boton: var(--hoja-2); --tl-principal: var(--acento); --tl-sobre: var(--acento-tinta);
+  box-sizing: border-box; position: fixed; inset: 0; display: grid; place-items: end center; padding: 16px 16px calc(max(12px, env(safe-area-inset-bottom)) + 16px); overflow: auto; background: var(--tl-velo); }
 #misterio::backdrop { background: none; }
-#misterio .kit-bienvenida-panel { box-sizing: border-box; width: min(100%, 440px); padding: 18px 16px 14px; border-radius: 18px; background: var(--tl-fondo); color: var(--tl-texto); box-shadow: var(--tl-sombra); }
-#misterio .kit-bienvenida-num { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--tl-acento); }
-#misterio h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.2; }
-#misterio .kit-bienvenida-texto { margin: 0 0 14px; font-size: 1em; line-height: 1.4; color: var(--tl-suave); }
-#misterio .kit-bienvenida-botones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
-:where(#misterio .boton) { min-height: 46px; padding: 0 18px; border: 1px solid var(--tl-borde); border-radius: 12px; background: var(--tl-fondo); color: var(--tl-texto); font: 600 1em var(--ui, system-ui, sans-serif); cursor: pointer; }
-:where(#misterio .boton.principal) { background: var(--tl-acento); border-color: transparent; color: var(--tl-sobre); }
-#misterio .boton:focus-visible { outline: 3px solid var(--tl-foco); outline-offset: 2px; }
-html[data-letra-grande="si"] #misterio { font-size: 20px; }
-@media (min-aspect-ratio: 1/1) { #misterio { place-items: center; } }
-@media (min-width: 1600px) { #misterio { font-size: 22px; } #misterio .kit-bienvenida-panel { width: min(100%, 640px); } #misterio h2 { font-size: 30px; } #misterio .kit-bienvenida-num { font-size: 18px; } }
+#misterio .kit-bienvenida-panel { box-sizing: border-box; width: min(100%, calc(440px * var(--e))); padding: var(--s5) var(--s4) var(--s4); border: 0; border-radius: var(--r-tarjeta); background: var(--tl-fondo); color: var(--tl-texto); box-shadow: none; animation: cv-brota var(--normal) var(--suave); }
+#misterio .kit-bienvenida-num { margin: 0 0 var(--s2); font-size: var(--t-chica); font-weight: 600; color: var(--tl-acento); }
+#misterio h2 { margin: 0 0 var(--s2); font: 750 var(--t-titulo)/1.18 Inter, system-ui, sans-serif; letter-spacing: -.018em; text-wrap: balance; }
+#misterio .kit-bienvenida-texto { margin: 0 0 var(--s5); font-size: var(--t-texto); line-height: 1.4; color: var(--tl-texto); text-wrap: pretty; }
+#misterio .kit-bienvenida-botones { display: flex; flex-wrap: wrap; gap: var(--s2); }
+#misterio .boton { flex: 1 1 auto; min-height: calc(52px * var(--e)); padding: var(--s2) var(--s4); border: 0; border-radius: var(--r-control); background: var(--tl-boton); color: var(--tl-texto); box-shadow: none; font: var(--peso) var(--t-texto)/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+#misterio .boton.principal { background: var(--tl-principal); color: var(--tl-sobre); font-weight: 700; }
+#misterio .boton:focus-visible { outline: 3px solid var(--tl-foco); outline-offset: 3px; }
+@media (min-aspect-ratio: 1/1) { #misterio { place-items: center; } #misterio .kit-bienvenida-panel { padding: var(--s5); } }
+@keyframes cv-brota { from { opacity: 0; translate: 0 12px; } }
+
+/* ---- la tarjeta de Guíame mientras predice o compara (guiame.js le pone data-tlamatini solo si la página no usa ya la interfaz) */
+[data-tlamatini] { --anil: var(--tinta); --coral: var(--acento); --linea: var(--raya); --papel: var(--hoja); --ui: Inter, system-ui, sans-serif; }
+[data-tlamatini]:not(.minimizada) { border: 0; border-radius: var(--r-tarjeta); background: var(--hoja); color: var(--tinta); box-shadow: var(--v-sombra); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-tlamatini] .paso-num { font-weight: 600; color: var(--tinta-2); }
+
+/* ---- la predicción suelta: una hoja de la página */
+.cv-predice { padding: var(--s4); border-radius: var(--r-tarjeta); background: var(--hoja); color: var(--tinta); }
+
+/* ---- lo que comparten: la pregunta, sus opciones y la comparación */
+:is([data-tlamatini], .cv-predice) .paso-texto { margin: var(--s1) 0 var(--s3); font: var(--peso) var(--t-texto)/1.3 Inter, system-ui, sans-serif; text-wrap: pretty; }
+:is([data-tlamatini], .cv-predice) .paso-acciones:not([hidden]) { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0 0 var(--s1); }
+:is([data-tlamatini], .cv-predice) .kit-respuesta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); width: 100%; }
+:is([data-tlamatini], .cv-predice) .kit-respuesta-ops { display: flex; flex-wrap: wrap; gap: var(--s2); width: 100%; }
+:is([data-tlamatini], .cv-predice) .paso-acciones .boton { flex: 0 1 auto; min-height: var(--toque); padding: var(--s2) var(--s4); border: 0; border-radius: var(--r-control); background: var(--hoja-2); color: var(--tinta); box-shadow: none; font: var(--peso) var(--t-chica)/1.2 Inter, system-ui, sans-serif; text-align: center; white-space: normal; cursor: pointer; }
+:is([data-tlamatini], .cv-predice) .kit-respuesta-ops .boton { flex: 1 1 auto; display: flex; align-items: center; gap: var(--s3); border-radius: var(--r-chico); font-weight: 600; text-align: left; }
+:is([data-tlamatini], .cv-predice) .kit-respuesta-ops .boton::before { content: ""; box-sizing: border-box; flex: none; width: calc(20px * var(--e)); height: calc(20px * var(--e)); border: 2px solid currentColor; border-radius: 50%; }
+:is([data-tlamatini], .cv-predice) .kit-respuesta-ops .boton[aria-pressed="true"] { background: var(--hoja-2); color: var(--tinta); box-shadow: inset 0 0 0 2.5px var(--tinta); }
+:is([data-tlamatini], .cv-predice) .kit-respuesta-ops .boton[aria-pressed="true"]::before { border-width: calc(6.5px * var(--e)); }
+:is([data-tlamatini], .cv-predice) .paso-acciones .boton:is(:hover, :active):not(.principal) { background: var(--hoja-3); transform: none; }
+/* un solo acento: contestar con número, o seguir después de comparar */
+:is([data-tlamatini], .cv-predice) .kit-respuesta .boton.principal, [data-tlamatini="compara"] .paso-acciones > .boton:first-child { background: var(--acento); color: var(--acento-tinta); font-weight: 700; }
+:is([data-tlamatini], .cv-predice) .kit-respuesta-campo { display: flex; flex: 1 1 calc(170px * var(--e)); align-items: center; gap: var(--s2); font: 600 var(--t-chica)/1.2 Inter, system-ui, sans-serif; color: var(--tinta-2); }
+:is([data-tlamatini], .cv-predice) .kit-respuesta-valor { box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--toque); padding: 0 var(--s3); border: 2px solid var(--borde); border-radius: var(--r-chico); background: var(--hoja); color: var(--tinta); font: 650 var(--t-texto) Inter, system-ui, sans-serif; }
+:is([data-tlamatini], .cv-predice) .kit-respuesta-unidad { color: var(--tinta); }
+:is([data-tlamatini], .cv-predice) .kit-respuesta-nota { flex-basis: 100%; margin: 0; font-size: var(--t-chica); font-weight: 600; color: var(--otra); }
+:is([data-tlamatini], .cv-predice) :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+/* lo que dijo, lo que pasó y por qué, en ese orden. Se cumplió: línea verde completa. No se cumplió: a rayas, nunca rojo. No se sabe: de puntos.
+   La palabra siempre lo dice; el trazo y el color solo acompañan */
+[data-tlamatini="compara"] .paso-texto, .cv-predice-dicho { font: 450 var(--t-texto)/1.35 Inter, system-ui, sans-serif; }
+.cv-predice-dicho { margin: 0; } .cv-predice-dicho:not(:empty) { margin-top: var(--s2); }
+:is([data-tlamatini], .cv-predice) .cv-renglon { display: block; }
+:is([data-tlamatini], .cv-predice) .cv-renglon:first-child { color: var(--tinta-2); }
+:is([data-tlamatini], .cv-predice) .cv-renglon:nth-child(2) { margin: var(--s1) 0 var(--s2); padding-left: var(--s3); border-left: calc(5px * var(--e)) var(--trazo-resultado, solid) var(--color-resultado, var(--borde)); font-weight: 750; }
+[data-resultado="si"] { --color-resultado: var(--bien); } [data-resultado="no"] { --color-resultado: var(--otra); --trazo-resultado: dashed; } [data-resultado="nose"] { --color-resultado: var(--tinta-2); --trazo-resultado: dotted; }
+@media (max-width: 599px) { :is([data-tlamatini], .cv-predice) :is(.paso-texto, .cv-predice-dicho) { font-size: calc(16px * var(--e)); } }
+@media (prefers-reduced-motion: reduce) { #misterio .kit-bienvenida-panel { animation: none; } }
+html[data-movimiento-reducido="si"] #misterio .kit-bienvenida-panel { animation: none; }

@@ -1,5 +1,8 @@
 /* Página de prueba de Amatl y Tlamatini: todos los controles a la vista, sin deslizar, en 360, 390, 412 y 16:9. */
 html, body { height: 100%; margin: 0; }
+/* sin el crema de demo.css ni el café de Ajustes: aquí se ve la interfaz 1.0 */
+:root { --cv-aj-fondo: #fff; --cv-aj-texto: #0d1015; --cv-aj-suave: #465160; --cv-aj-borde: #6c7889; --cv-aj-renglon: #edf0f5; --cv-aj-acento: #2f4bff; }
+body { background: #edf0f5; }
 .am-pagina { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; height: 100dvh; padding: var(--arriba) 12px var(--abajo); }
 .am-barra { display: flex; align-items: center; gap: 6px; }
 .am-barra h1 { flex: 1; margin: 0; font-size: 14px; line-height: 1.15; }

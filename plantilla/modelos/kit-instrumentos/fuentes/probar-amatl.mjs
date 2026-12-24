@@ -19,11 +19,11 @@ const ok = (c, que, detalle = "") => { n++; if (!c) mal.push(que); console.log(`
   const src = readFileSync(join(INTER, "kit", "cuaderno.js"), "utf8").replace(/^\s*\/\/.*$/gm, "");
   ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|https?:/.test(src), "cuaderno.js no usa red");
   ok(!/<input|<textarea|contenteditable|prompt\(/i.test(src), "cuaderno.js no tiene campos para escribir");
-  for (const f of ["cuaderno.css", "tlamatini.css"]) {
+  for (const f of ["cuaderno.css", "tlamatini.css", "por-que.css"]) {
     const css = readFileSync(join(INTER, "kit", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), color = /#[0-9a-f]{3,8}\b(?![^{;]*\{)|rgba?\([^)]*\)/gi, vars = css.match(/--[\w-]+:\s*[^;}]+/g) || [];
     ok(!color.test(css.replace(/--[\w-]+:\s*[^;}]+/g, "").replace(/#misterio/g, "")), `${f}: todos los colores están en variables`);
     const calidos = vars.filter((v) => !/peligro/.test(v)).filter((v) => { const h = v.match(/#([0-9a-f]{3,6})\b/i)?.[1]; if (!h) return false; const c = (h.length === 3 ? [...h].map((x) => x + x) : h.match(/../g)).map((x) => parseInt(x, 16)); return c[0] - c[2] > 6; });
-    ok(vars.length > 8 && calidos.length === 0, `${f}: sin crema ni café`, calidos.join());
+    ok(calidos.length === 0, `${f}: sin crema ni café`, calidos.join());
   }
   for (const [f, doc] of [["guiame.js", "tlamatini-cambios.md"], ["cuaderno.js", "amatl-cambios.md"]]) {
     const v = readFileSync(join(INTER, "kit", f), "utf8").match(/export const VERSION = "([\d.]+)"/)?.[1];
@@ -36,7 +36,7 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 const srv = createServer((q, r) => readFile(join(PLANTILLA, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")), (e, d) => {
   if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": MIME[extname(q.url.split("?")[0]) || ".html"] || "application/octet-stream" }); r.end(d); })).listen(PUERTO);
 abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`, "--hide-scrollbars", "about:blank"]);
-setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 300000).unref();
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 420000).unref();
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 60 && !ws; i++) { try { const p = (await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json()).find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {} await w(250); }
@@ -78,8 +78,7 @@ const revisar = (raiz) => js(`(() => { const R = document.querySelector(${JSON.s
   if (innerWidth !== ${ancho} || document.documentElement.scrollWidth > ${ancho}) malos.push("la página se desliza de lado"); return malos; })()`);
 
 async function recorrido(nombre, W, H, dpr, movil, tono) {
-  console.log(`\n${nombre} · ${tono === "dark" ? "oscuro" : "claro"}`);
-  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: tono }] });      // que no dependa de cómo esté la PC
+  console.log(`\n${nombre} · ${tono}`);
   await pantalla(W, H, dpr, movil); await limpio(); await abrir();
   ok(await js(`document.getElementById("misterio")?.open && document.activeElement.value === "investigar"`), "el misterio sale al abrir, con el foco en «Investigar»");
   ok((await revisar("#misterio")).length === 0, "misterio: botones completos", (await revisar("#misterio")).join()); await foto(`${nombre}-1-misterio`);
@@ -104,7 +103,8 @@ async function recorrido(nombre, W, H, dpr, movil, tono) {
   await tocar("#paso-acciones button", "Seguir");
   const t2 = await paso(); ok(/Predijiste: 9\.8 cm\. Pasó: 10 cm\. Tu idea se cumplió/.test(t2), "compara un número dentro de la tolerancia", t2);
   await tocar("#paso-acciones button", "Seguir"); ok(await js(`document.getElementById("paso-num").textContent === "¡Listo!"`), "Guíame termina");
-  // Amatl
+  // Amatl. El tono lo dice la página, no el reloj del aparato (interfaz 1.0)
+  if (tono === "oscuro") await js(`document.body.classList.add("ax"); document.body.dataset.tema = "oscuro"`);
   await tocar("#b-foto"); await espera(3); await tocar("#b-medir"); await espera(4);
   await tocar("#b-dibujar"); ok(/No escribas tu nombre/.test(await js(`document.querySelector(".cv-amatl-dibujo").innerText`)), "dibujo: avisa «No escribas tu nombre»");
   await tocar(".cv-amatl button", "Guardar"); ok(/en blanco/.test(await js(`document.querySelector(".cv-amatl-aviso").textContent`)), "una hoja en blanco no se guarda");
@@ -138,7 +138,7 @@ async function recorrido(nombre, W, H, dpr, movil, tono) {
 }
 
 try {
-  await recorrido("360", 360, 640, 3, true, "light"); await recorrido("390", 390, 844, 3, true, "dark"); await recorrido("412", 412, 915, 3, true, "dark"); await recorrido("16x9", 1920, 1080, 1, false, "light");
+  await recorrido("360", 360, 640, 3, true, "claro"); await recorrido("390", 390, 844, 3, true, "oscuro"); await recorrido("412", 412, 915, 3, true, "oscuro"); await recorrido("pc", 1366, 768, 1, false, "claro"); await recorrido("16x9", 1920, 1080, 1, false, "claro");
 
   console.log("\nlo guardado en cv-cuaderno");
   await pantalla(390, 844, 3, true); await limpio(); await abrir("?captura=1");
@@ -168,6 +168,10 @@ try {
   await js(`Promise.all([1, 2].map(() => __amatl.C.hallazgo("vaso_vacio"))).then(() => __amatl.C.hallazgo("vaso_vacio"))`);
   const f1 = (await paginas()); await w(20); await js(`__amatl.C.hallazgo("vaso_vacio")`); const f2 = await paginas();
   ok(f1.length === 1 && f2[0].fecha === f1[0].fecha, "un hallazgo repetido no se duplica ni cambia su fecha");
+  // un lienzo 3D se borra en cuanto el navegador lo pinta: se pide el hallazgo en el mismo cuadro y la foto trae su color
+  const rojo = await js(`new Promise((ok) => requestAnimationFrame(async () => { const c = document.createElement("canvas"); c.width = c.height = 64; document.body.append(c); const g = c.getContext("webgl"); g.clearColor(1, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT);
+    const p = await __amatl.C.hallazgo("misma_agua", { imagen: c }), b = await createImageBitmap(p.imagen), d = document.createElement("canvas").getContext("2d"); d.drawImage(b, 0, 0); c.remove(); ok([...d.getImageData(20, 20, 1, 1).data]); }))`);
+  ok(rojo[0] > 200 && rojo[1] < 60, "el hallazgo de un lienzo 3D guarda lo que se veía, no una hoja en blanco", rojo);
   await js(`__amatl.C.guardar({ tipo: "medicion", titulo: "<img src=x onerror=window.__xss=1>", datos: [["<b>a</b>", "<i>b</i>"]] }).then(() => __amatl.C.abrir())`); await w(200);
   ok(!(await js(`window.__xss || document.querySelector(".cv-amatl-pagina b, .cv-amatl-pagina i")`)), "los textos entran como texto, no como HTML");
   ok(await js(`__amatl.C.guardar({ tipo: "foto", titulo: "x", imagen: Object.assign(document.createElement("canvas"), { width: 0 }) }).then((r) => r === null && /No se pudo guardar/.test(document.getElementById("estado").textContent))`), "una imagen vacía avisa y no truena");
@@ -273,9 +277,47 @@ try {
     const alto = await js("document.documentElement.scrollHeight");
     await js(`new Promise((ok) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../kit/tlamatini.css"; l.onload = () => ok(1); document.head.append(l); })`);
     const marco = await js(`(() => { const p = document.querySelector("#misterio .kit-bienvenida-panel"), r = p.getBoundingClientRect(), s = getComputedStyle(p); return { dentro: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, fondo: s.backgroundColor, borde: s.borderRadius }; })()`);
-    ok(marco.dentro && marco.fondo === "rgb(255, 255, 255)" && marco.borde === "18px" && (await revisar("#misterio")).length === 0, `${W}: el misterio trae su marco sin demo.css`, JSON.stringify(marco)); await foto(`unidad-${W}-misterio`);
+    ok(marco.dentro && marco.fondo === "rgb(255, 255, 255)" && parseFloat(marco.borde) >= 20 && (await revisar("#misterio")).length === 0, `${W}: el misterio trae su marco sin demo.css`, JSON.stringify(marco)); await foto(`unidad-${W}-misterio`);
     await tocar("#misterio button", "Por mi cuenta"); ok(await js("document.documentElement.scrollHeight") === alto && await js(`getComputedStyle(document.body).overflowY !== "hidden"`), `${W}: la página se sigue desplazando`);
   }
+
+  // la red dibujada: se une con toques, el trazo dice qué tan segura es y se imprime en negro sobre blanco
+  const SERES = `[["alga", "Algas microscópicas"], ["planta", "Plantas y sus restos"], ["para", "Paramecio"], ["zoo", "Zooplancton"], ["insecto", "Insectos del agua"], ["acocil", "Acocil"], ["mex", "Mexclapique"], ["charal", "Charal"], ["ajolote", "Ajolote"], ["garza", "Garza"], ["carpa", "Carpa"], ["tilapia", "Tilapia"]].map(([id, nombre]) => ({ id, nombre }))`;
+  for (const [W, H, movil] of [[360, 640, true], [390, 844, true], [1366, 768, false], [1920, 1080, false]]) {
+    console.log(`\nAmatl: la red · ${W}`); await pantalla(W, H, movil ? 3 : 1, movil); await limpio(); await abrir("?captura=1"); await js(`__amatl.C.red({ titulo: "Mi red", seres: ${SERES} })`);
+    const caben = () => js(`(() => { const R = document.querySelector(".cv-amatl-red-hoja"), h = R.getBoundingClientRect(), bs = [...R.querySelectorAll("button")], rs = bs.map((b) => b.getBoundingClientRect()), malos = [];
+      bs.forEach((b, i) => { const r = rs[i]; if (r.height < 44 || r.width < 44) malos.push("chico " + b.textContent + " " + Math.round(r.height)); if (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) malos.push("cortado " + b.textContent); if (r.left < h.left || r.right > h.right || r.top < h.top || r.bottom > h.bottom) malos.push("fuera " + b.textContent);
+        for (let j = 0; j < i; j++) if (r.left < rs[j].right && r.right > rs[j].left && r.top < rs[j].bottom && r.bottom > rs[j].top) malos.push(b.textContent + " sobre " + bs[j].textContent); }); return malos; })()`);
+    const m = await caben(), m2 = await revisar(".cv-amatl"); ok(!m.length && !m2.length, "doce seres: cajas de 44 px o más, sin encimarse ni cortarse", [...m, ...m2].join());
+    await tocar(".cv-amatl button", "Guardar"); ok(/no tiene flechas/.test(await js(`document.querySelector(".cv-amatl-aviso").textContent`)), "una red sin flechas no se guarda");
+    await tocar("[data-ser=acocil]"); ok(await js(`/Quién se come a «Acocil»/.test(document.querySelector(".cv-amatl-red-pide").textContent) && document.querySelector("[data-ser=acocil]").getAttribute("aria-pressed") === "true"`), "el primer toque escoge y pregunta quién se lo come"); ok(await js(`document.querySelector(".cv-amatl-aviso").textContent !== "No se pudo hacer. Inténtalo otra vez."`), "tocar un ser no saca un aviso de error");
+    await tocar("[data-trazo=otro]"); await tocar("[data-ser=ajolote]"); await tocar("[data-trazo=aqui]"); await tocar("[data-ser=ajolote]"); await tocar("[data-ser=garza]");
+    ok(JSON.stringify(await js("__amatl.C.flechas()")) === JSON.stringify([{ de: "acocil", a: "ajolote", trazo: "otro" }, { de: "ajolote", a: "garza", trazo: "aqui" }]), "dos flechas, de quien es comido a quien se lo come, cada una con su trazo");
+    await tocar("[data-ser=ajolote]"); await tocar("[data-ser=garza]"); ok((await js("__amatl.C.flechas()")).length === 1, "la misma pareja otra vez la quita"); await tocar(".cv-amatl footer button", "Deshacer"); ok((await js("__amatl.C.flechas()")).length === 2, "«Deshacer» la regresa"); await foto(`red-${W}`);
+    await tocar(".cv-amatl footer button", "Guardar"); await espera(1); const [p] = await paginas(); ok(p.tipo === "red" && p.imagen > 5000 && JSON.stringify(p.datos) === JSON.stringify([["Visto aquí", "Ajolote → Garza"], ["Visto en otro lado", "Acocil → Ajolote"]]), "la página trae el dibujo y sus flechas escritas", JSON.stringify(p.datos)); await hasta(`!!document.querySelector(".cv-amatl-pagina[data-tipo=red] img")`); await foto(`red-${W}-guardada`);
+    if (W !== 390) continue;
+    const gris = await js(`(async () => { const [p] = await __amatl.C.paginas(), i = await createImageBitmap(p.imagen), c = new OffscreenCanvas(i.width, i.height), g = c.getContext("2d"); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let color = 0, negro = 0; for (let k = 0; k < d.length; k += 4) { if (Math.max(d[k], d[k + 1], d[k + 2]) - Math.min(d[k], d[k + 1], d[k + 2]) > 8) color++; if (d[k] < 80) negro++; } return { color, negro, w: i.width, tipo: p.imagen.type }; })()`);
+    ok(gris.color === 0 && gris.negro > 5000 && gris.tipo === "image/png", "la imagen es de negro sobre blanco: se imprime igual sin color", JSON.stringify(gris));
+    await js(`__amatl.C.red({ seres: ${SERES} })`); ok((await js("__amatl.C.flechas()")).length === 2, "al volver a abrirla sigue lo que ya había unido"); await js(`__amatl.C.red({ seres: ${SERES}, flechas: [{ de: "alga", a: "zoo", trazo: "duda" }] })`); ok((await js("__amatl.C.flechas()")).length === 1, "la pieza puede traer sus flechas");
+    ok(await js(`(async () => { let n = 0; for (const x of [{ seres: [] }, { seres: [{ id: "a", nombre: "A" }, { id: "a", nombre: "B" }] }, { seres: ${SERES}, flechas: [{ de: "alga", a: "nadie" }] }]) await __amatl.C.red(x).catch(() => n++); return n; })()`) === 3, "unos datos mal escritos se dicen, no salen a medias");
+    ok(await js(`import("../kit/cuaderno-red.js").then(({ lugares }) => Array.from({ length: 13 }, (_, k) => lugares(k + 2)).every((l, k) => l.length === k + 2 && l.every((a, i) => a[0] >= 0.15 && a[0] <= 0.85 && l.slice(0, i).every((b) => Math.abs(a[0] - b[0]) >= 0.3 || Math.abs(a[1] - b[1]) >= 0.145))))`), "de 2 a 14 seres, ninguna caja se encima");
+    const tapadas = await js(`import("../kit/cuaderno-red.js").then(({ lugares, camino }) => [10, 12].map((n) => { const s = lugares(n); let k = 0; for (const a of s) for (const b of s) if (a !== b && camino(a, b, s).some((p) => s.some((q) => q !== a && q !== b && Math.abs(p[0] - q[0]) < 0.15 && Math.abs(p[1] - q[1]) < 0.0725))) k++; return k; }))`);
+    ok(tapadas[0] === 0 && tapadas[1] <= 4, "las flechas no pasan detrás de otra caja (con doce, solo las dos diagonales)", tapadas.join());
+    await tecla("Escape");
+  }
+
+  console.log("\nTlamatini: «no se sabe»");
+  await pantalla(390, 844, 3, true); await limpio(); await abrir("?captura=1");
+  const nose = await js(`(async () => { const { crearTlamatini, crearGuiame } = await import("../kit/guiame.js"), ops = [{ texto: "Sube", si: "x == 1" }, { texto: "Baja", si: "x == 2" }], d = { predicciones: [
+      { id: "nunca", antes_de: "a", pregunta: "?", no_se_sabe: true, opciones: [{ texto: "Sube" }, { texto: "Baja" }], porque: "Nadie lo ha medido." }, { id: "aveces", antes_de: "a", pregunta: "?", no_se_sabe: "quita == 9", opciones: ops }, { id: "numero", antes_de: "a", pregunta: "?", no_se_sabe: true, unidad: "g" }, { id: "rota", antes_de: "a", pregunta: "?", no_se_sabe: "cosa rara y", opciones: ops }] };
+    const base = [{ id: "a", titulo: "A", texto: "a", hecho: (s) => s.a }], uno = (T, s, dichos) => { const P = T.conPasos(base); for (const [id, v] of dichos) P.find((p) => p.id === "predice_" + id).responder(null, v); for (const p of P) if (p.id.startsWith("compara")) p.hecho(s); return P; };
+    const T = crearTlamatini(d, { recordar: "nose" }), P = uno(T, { a: true, quita: 9, x: 1 }, [["nunca", "Sube"], ["aveces", "Baja"], ["numero", 4]]), U = crearTlamatini(d); uno(U, { a: true, quita: 3, x: 1 }, [["aveces", "Sube"]]);
+    const G = crearGuiame({ pasos: P, sesion: null, listo: "" }); G.llenarLista(); G.G.activa = true; document.getElementById("pasos").hidden = false; G.evaluar({ a: true, quita: 9, x: 1 }); const c = document.getElementById("pasos");
+    return { nunca: T.resultado("nunca"), aveces: T.resultado("aveces").coincide, numero: T.resultado("numero").texto, medido: U.resultado("aveces").coincide, recuerda: (() => { const R = crearTlamatini(d, { recordar: "nose" }); R.conPasos(base); return R.resultado("nunca")?.texto === T.resultado("nunca").texto; })(), sin: T.sinEntender.length, marca: c.dataset.resultado, renglones: c.querySelectorAll(".cv-renglon").length, igual: document.getElementById("paso-texto").textContent === T.resultado("nunca").texto }; })()`);
+  ok(nose.nunca.coincide === null && nose.nunca.paso === "Todavía no se sabe" && nose.nunca.texto === "Predijiste: Sube. Lo que pasaría: todavía no se sabe. Tu idea queda como pregunta para investigar. Nadie lo ha medido.", "dice que no se sabe, sin marcar acierto ni error", nose.nunca.texto);
+  ok(nose.aveces === null && nose.medido === true && /^Predijiste: 4 g\. Lo que pasaría/.test(nose.numero) && nose.sin === 1, "puede depender del caso, sirve con un número y dice lo mal escrito", JSON.stringify([nose.aveces, nose.medido, nose.sin]));
+  ok(nose.recuerda, "al recargar sigue diciendo que no se sabe"); ok(nose.marca === "nose" && nose.renglones === 3 && nose.igual, "se ve en tres renglones y se lee igual de corrido", JSON.stringify([nose.marca, nose.renglones, nose.igual])); await foto("no-se-sabe-390");
+
   ok(consola.length === 0, "sin errores en la consola", consola.join(" | ").slice(0, 300));
 } catch (e) { ok(false, "la prueba llegó al final", e.stack); await foto("falla").catch(() => {}); }
 console.log(`\n${n} revisiones · capturas en ${SALIDA}\n${mal.length ? `FALLARON ${mal.length}:\n  ${mal.join("\n  ")}` : "TODO BIEN"}`);

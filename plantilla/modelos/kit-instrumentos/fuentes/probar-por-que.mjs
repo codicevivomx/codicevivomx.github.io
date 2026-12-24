@@ -125,6 +125,13 @@ async function manos(W, H) {
   ok(g[0] === null && g[1] === "palanca" && g[2] === null, "Guíame: lo que ya estaba hecho no saca botón, varios a la vez sacan uno", g.join());
 }
 
+// ---- un momento con «casos» dice lo que de verdad pasó: si casi no faltó sal, no dice que faltó
+async function segunLoQuePaso() {
+  console.log("\nsegún lo que pasó"); await abrir("por-que/?pieza=separacion", "!!window.__porque");
+  const r = await js(`(async () => { const { crearPorQue } = await import("../kit/por-que.js"), r = []; for (const x of [99.2, 100.1, 91, 104, null]) { const en = document.createElement("div"); document.body.append(en); const P = crearPorQue({ pieza: "separacion", en, ...(x === null ? {} : { estado: () => ({ recuperacion: x }) }) }); await P.listo; const ps = [{ id: "calcular" }]; P.guia(ps, 0); P.guia(ps, 1); await P.listo; await 0; en.querySelector(".porque-boton").click(); r.push(en.querySelector(".porque-texto").textContent); en.remove(); } return r; })()`);
+  ok(/casi toda/.test(r[0]) && /casi toda/.test(r[1]) && /menos/.test(r[2]) && /más de 10/.test(r[3]) && /Compáralos/.test(r[4]) && !/menos/.test(r[0] + r[1] + r[4]), "la sal recuperada: casi toda, menos o de más, según lo que marcó", r.join(" | "));
+}
+
 // ---- quien hace bien todos los pasos de una pieza nunca lee un texto que salga por un error suyo
 async function bienHecho() {
   console.log("\ntodos los pasos bien hechos"); await pantalla(390, 844, true);
@@ -183,7 +190,7 @@ try {
   if (!process.env.SOLO || process.env.SOLO === "unidad") { await enUnaPagina(360, 640); await enUnaPagina(390, 844); }
   if (!process.env.SOLO) {
   await recorrido("cel-360", 360, 640, true); await recorrido("cel-390", 390, 844, true); await recorrido("16:9", 1366, 768, false);
-  await manos(360, 640); await manos(390, 844); await bienHecho();
+  await manos(360, 640); await manos(390, 844); await segunLoQuePaso(); await bienHecho();
   }
   ok(consola.length === 0, "sin errores en la consola", consola.slice(0, 3).join(" | "));
   if (process.env.REAL !== "no") { await reales(360, 640); await reales(390, 844); await reales(1366, 768, false); }
