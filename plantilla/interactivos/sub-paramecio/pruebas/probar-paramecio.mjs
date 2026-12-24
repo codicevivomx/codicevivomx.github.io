@@ -192,10 +192,11 @@ for (const [ancho, alto] of ANCHOS) {
     // la etiqueta: a un lado de la parte, con su línea, sin taparla; la sigue y se quita al desenfocar
     // el paramecio nada mientras baja el dedo: si el toque cae en la parte de junto, se vuelve a tocar (hasta 3 veces)
     let et = { visible: false, texto: "", tapa: false };
-    for (let i = 0; i < 3 && et.texto !== "Macronúcleo"; i++) {
+    for (let i = 0; i < 3 && !(et.texto === "Macronúcleo" && et.visible && !et.tapa); i++) {
       await alcanzar(); p = await pts();
       if (p.macro) { await A.toque(p.macro.x, p.macro.y); await A.w(150); }
-      et = JSON.parse(await A.evalua(ETIQUETA + `("macro")`));
+      // el paramecio nada y la etiqueta se acomoda en cada cuadro: en una máquina lenta se espera a que lo alcance (tope 3 s)
+      for (let k = 0; k < 15; k++) { et = JSON.parse(await A.evalua(ETIQUETA + `("macro")`)); if (et.visible && !et.tapa) break; await A.w(200); }
     }
     ok(et.visible && et.texto === "Macronúcleo" && !et.tapa, `la etiqueta del macronúcleo sale a un lado, con su línea, sin taparlo (${et.texto})`);
     await foto("06b-etiqueta");
