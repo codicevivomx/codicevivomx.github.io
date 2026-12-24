@@ -20,9 +20,9 @@ Detalle en `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (punto 5: la l
 | 3 | Conectar el paramecio | `conectar/sub-paramecio` (`4e4ff79f`, sale de la 2) | Cinco motores conectados. En Chrome pasó hasta volver a encontrar al paramecio perdido. Se atoró por la prueba (tomaba la tira empapada en el aire), ya corregida | Levadura, destilada, sal y cuaderno: **sin ver** |
 | 4 | Conectar el estereoscopio | `conectar/estereoscopio` | Cinco de seis motores. Prueba a 433: todo bien. Se corrigieron botones blancos sobre blanco y un texto repetido en el último paso | El título se encima con los oculares en «Luces»: aspecto viejo, espera a la probeta |
 | 5 | Tres estilos del canal, misma vista | `prototipos/b-el-canal` | **Las 12 imágenes ya las tiene Gato** (orilla y fondo, 433 y 1920), vistas a tamaño completo. Recomendación de B: «vivo». **Gato elige** | Las tres pestañas de Ajustes. Cuadros por segundo: sin medir |
-| 6 | Conectar «Entrar a la célula» sin cambiar el viaje | `unidades/entrar-celula` | Solo estudiado (abajo) | Antes y después, en la misma vista |
+| 6 | Conectar «Entrar a la célula» sin cambiar el viaje | `unidades/entrar-celula` (`f603c292`) | Conectada sobre la base lista: Ollin (`agua-ollin.js`), Maitl (`mano-gota.js`), Tlamatini y Amatl (`aprende.js`). El agua va igual que antes (diferencia máxima de 0.002) con una sola gota. Pasa en node | Todo lo nuevo, y comparar las mismas vistas antes y después: **sin ver** |
 
-**Base:** `integracion/ronda-4` (`1e67b3c6`). D todavía no avisa «base lista»: cuando avise, se une aquí. Si chocan los `armado/`, se corre `npm run armar`.
+**Base:** D avisó «base lista»: `integracion/ronda-4` en `dc9964d8`. Ya está unida en `unidades/entrar-celula` y `conectar/estereoscopio` (`ac57f75b`, falta repetir su prueba). Faltan célula vegetal y paramecio: primero se ven en Chrome, luego se une la base y sus imports pasan a `kit/ollin`. D no une nada hasta recibir el commit visto en Chrome.
 **Tlacuache y brasa:** en ninguna pieza de B.
 
 ### Las pruebas que faltan (con turno, cuando Gato avise)
@@ -54,7 +54,7 @@ Ya pasaron la 1, la 2 y la 5. Faltan la 3 y la 4 completas. Con 3 en verde, D es
 
 ## Paso 6: «Entrar a la célula», lo ya averiguado
 - **Hoy no hay animación fija:** el tamaño sale de `comun/osmosis.js`, el cálculo viejo. Con Ollin da lo mismo (diferencia máxima de 0.0006 en node), así que el viaje no cambia.
-  D ya lo puso en `kit/ollin/osmosis.js` (`integracion/ronda-4`, `a53d9d60`). Con la «base lista» se importa de ahí en las tres piezas y se quita la copia de `comun/`.
+  Ya importa `kit/ollin/`. Las copias de `comun/` no se borran sin permiso de Gato; solo hay que dejar de usarlas.
 - **La cantidad:** módulo nuevo de Ollin, `sub-celula-vegetal/comun/ollin-laminilla.js` (rama `conectar/sub-celula-vegetal`), para las tres piezas: gotas en µL, papel, sal, levadura y metilcelulosa.
   Pasa en node; D lo revisa y lo pasa al kit. **Ya lo usan la célula vegetal y el paramecio;** falta «Entrar a la célula». Con las gotas de antes da lo mismo que `osmosis.js` (diferencia de 0.000002).
   Bajo el vidrio caben unos 48 µL y una gota de gotero ronda 50: jalada con papel, **una sola basta**; hoy hacen falta varias. A 4 mm de la orilla: 8 µL casi no encoge, 10 a 15 a medias, 20 o más por completo.
