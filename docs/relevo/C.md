@@ -21,6 +21,7 @@ qué falló y qué no se probó.
    `docs/plan-mechero-motores.md`. Prueba sin Chrome: `node plantilla/modelos/mechero/fuentes/probar-tubo.mjs`.
 3. **Mechero con los seis motores.** Datos en `mechero.json` (`tlamatini`, `coleccion`, y `tlamatini` en cada práctica). `prepararMotores()` en
    `mechero.js`; `mechero/hallazgos.js` lo comparte separación. Sin conectar: los textos `fuga` y `dentro_del_cono` (pedido 14 a E).
+4. **Separación, lo mismo.** `prepararMotores()` y `porquePaso()` en `separacion.js`. Falta la cuenta única de líquidos en Ollin.
 5. Plan de la mano: `docs/plan-mano-maitl.md`. `motores.json` en clasifica y vacunas (Maitl, Ollin y Tlahcuilo no aplican).
 
 ## Decisiones vigentes de Gato

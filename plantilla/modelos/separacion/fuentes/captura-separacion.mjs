@@ -2,7 +2,7 @@
 // como captura-mechero.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/separacion/fuentes/captura-separacion.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\separacion-capturas)
-// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta|deluxe · SOLO=grupo[,grupo]: arranque | niveles | errores | guia | flama | realismo | ronda2 | conocer | prueba | manos | extras
+// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta|deluxe · SOLO=grupo[,grupo]: arranque | niveles | errores | guia | flama | realismo | ronda2 | conocer | prueba | manos | motores | extras
 //      ANCHO=360|390|412 (un solo ancho del Guíame) · FOTOS=1 (una captura por paso) · DESDE=tela (depurar: Guíame desde la evaporación)
 // Los gestos son los reales (kit/gestos.js, 12 dic): llevar e inclinar, apretar, raspar, girar en círculo y pellizcar con dos
 // dedos (dedos-separacion.mjs). El uso de cada gesto por separado, con video: captura-gestos.mjs.
@@ -37,7 +37,7 @@ const va = (g) => { const si = TANDA ? (TANDA === 1) === TANDA_1.includes(g) : !
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".mp3": "audio/mpeg" };
 const srv = createServer((q, r) => {
-  const f = join(SITIO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+  const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"), f = join(...(u.startsWith("/contenido/") ? [SITIO, "..", ".."] : [SITIO]), u);   // los textos de «¿Por qué?» viven en contenido/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 3600000);   // tres Guíame completos de 44 pasos
@@ -295,6 +295,8 @@ async function tocarBoton(sel) {
   if (!r) return false; await toque(r[0], r[1]); return true;
 }
 const opcion = (t) => tocarBoton(`[...document.querySelectorAll("#paso-acciones .kit-respuesta-ops button")].find((b) => b.dataset.valor.startsWith(${JSON.stringify(t)}))`);
+const seguir = () => tocarBoton(`[...document.querySelectorAll("#paso-acciones button")].find((b) => b.textContent === "Seguir")`);
+const textoPaso = () => evalua("document.getElementById('paso-texto').textContent"), leido = {};      // lo que dijo cada «Compara»
 async function escribir(v) {
   await evalua(`(() => { const i = document.querySelector("#paso-acciones .kit-respuesta-valor"); i.value = ${JSON.stringify(String(v))}; })()`);
   return tocarBoton(`document.querySelector("#paso-acciones .kit-respuesta button[type=submit], #paso-acciones .kit-respuesta button")`);
@@ -323,6 +325,7 @@ const ACCIONES = [
   ["verter", () => verterTodo("vaso_mezcla", "mezcla_mL", (s, bajando) => s.papel_nivel_mL > (bajando ? 12 : PAPEL_LLENO))],
   ["esperar", () => hastaQue(async () => (await ST()).goteo_mL <= 0.2, 30000)],
   ["revisar", async () => { await aContraluz(); return opcion("Transparente"); }],
+  ["predice_gramos", () => escribir("10")],                 // Tlamatini (23 dic)
   ["pesa_cero", () => pesaA("pesa_10", 0)],
   ["capsula_platillo", () => arrastrarA("capsula", "platillo", 18)],
   ["pesa100", async () => { const s = await ST(); await pesaA("pesa_100", Math.floor(s.carga / 10) * 10); }],
@@ -330,6 +333,7 @@ const ACCIONES = [
   ["masa1", async () => escribir((await ST()).lectura.toFixed(2))],
   ["tela", () => arrastrarA("tela", "tela_tripie", 18)],
   ["capsula_tripie", () => arrastrarA("capsula", "tela_tripie", 20)],
+  ["predice_queda", () => opcion("Sal")],
   ["pasar", () => verterTodo("vaso_filtrado", "filtrado_mL", (s) => s.capsula_mL > 53)],
   ["sacar", () => D.sacar()],                             // 16 dic: el cerillo del mechero (sacarlo y rasparlo en la lija)
   ["cerillo", () => D.raspar("cerillo")],
@@ -347,6 +351,7 @@ const ACCIONES = [
   ["bajar", () => llaveA(15, 45)],
   ["apagar", async () => { await hastaQue(async () => (await ST()).capsula_mL <= 5, 60000); await llaveA(0, 0); }],
   ["secar", () => hastaQue(async () => (await ST()).capsula_mL < 0.05, 30000)],
+  ["compara_queda", async () => { leido.queda = await textoPaso(); await foto("cel-guiame-compara.png"); return seguir(); }],
   ["pinzas", async () => { await w(600); return arrastrarA("pinzas", "borde", 18); }],
   ["apretar", async () => { AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); }],          // los dos dedos se quedan cerrados
   ["azulejo", async () => { if (!AG) AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); AG = await D.llevarPellizco(AG, await P("azulejo"), { pasos: 18 }); await D.abrir(AG, 120); AG = null; }],
@@ -356,12 +361,13 @@ const ACCIONES = [
   ["pesa10c", () => equilibrar()],
   ["masa2", async () => escribir((await ST()).lectura.toFixed(2))],
   ["calcular", async () => escribir((await ST()).recuperacion.toFixed(1))],
+  ["compara_gramos", async () => { leido.gramos = await textoPaso(); return seguir(); }],
   ["explicar", () => opcion("La sal está disuelta")],
   // el papel se levanta cuando ya escurrió: si aún gotea (la máquina lenta), el alumno espera y vuelve a intentar
   ["tirar", async () => { for (let k = 0; k < 4; k++) { await w(k ? 2000 : 400); if (!(await arrastrarA("papel_filtro", "bote", 20))) return false; if (await hastaQue(async () => (await E("papel_filtro")) === "bote", 1500)) return true; } return false; }],
 ];
 let AG = null;                 // el pellizco en curso (pasos «apretar» y «azulejo»: un solo gesto)
-const SIN_FLECHA = new Set(["esperar", "hervir", "secar", "enfriar", "calcular", "explicar"]);   // pasos de esperar o de escribir
+const SIN_FLECHA = new Set(["esperar", "hervir", "secar", "enfriar", "calcular", "explicar", "predice_gramos", "predice_queda", "compara_queda", "compara_gramos"]);   // pasos de esperar, de escribir o de leer
 
 // ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3, aLaVista en cada paso y el revisor
 if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a)) {
@@ -427,6 +433,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   anotaG("en los pasos de esperar no hay flecha", todo && !conFlecha.length, { conFlecha });
   if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= 40 && !inquietas.length, { inquietas, avanzaron });
   anotaG("pasos contados en la evidencia, sin errores", (await S("sesion()")).pasos === n && Object.values((await S("sesion()")).errores).every((v) => !v), { s: await S("sesion()") });
+  anotaG("Compara: quedó sal, como predijo, y dice cuántos gramos salieron", /Pasó: Sal\. Tu idea se cumplió/.test(leido.queda) && /Predijiste: 10 g\. Pasó: \d+(\.\d+)? g\./.test(leido.gramos), { ...leido });
   anotaG("recupera entre 90 y 100 % de la sal", (await ST()).recuperacion >= 90 && (await ST()).recuperacion <= 101, {   /* dos lecturas de ±0.05 g sobre 10 g pueden dar hasta +1 % (salió 100.1 a 412 px) */ rec: (await ST()).recuperacion });
   await fotoG("cel-guiame-listo.png");
   const r = R.resumen();
@@ -701,6 +708,34 @@ if (va("ronda2")) {
   { const pos = await D.llevar("piseta", "piseta"); await w(1300); const a = await aviso(), m = await S("mano?.() ?? null").catch(() => null); await D.sube(500);
     anota("paso 6: con la piseta quieta sobre la boca, el aviso dice cómo apretarla", !!pos && /apriétala/i.test(a), { a, m }); }
 }
+// ---------------------------------------------------------------- Tlamatini, Amatl y «¿Por qué?» (23 dic)
+if (va("motores")) {
+  await abrir(360, 800, true, "?bienvenida=0", 3);        // sin «captura»: sale el misterio
+  anota("misterio: sale al abrir, con su pregunta", (await evalua("document.getElementById('misterio-titulo')?.textContent || ''")).includes("recuperar la sal"));
+  await foto("cel360-misterio.png");
+  await tocarBoton("document.querySelector('#misterio button[value=investigar]')"); await w(600);
+  anota("misterio: «Investigar» abre Guíame", (await S("guia()")).activa && !(await evalua("!!document.getElementById('misterio')")));
+  anota("Tlamatini y Amatl: los datos se entienden completos", !(await evalua("__separacion.tlamatini().faltan.length + __separacion.tlamatini().sinEntender.length + __separacion.cuaderno().faltan.length")));
+  await abrir(360, 800, true, "?captura=1", 3);
+  const pq = () => evalua("__separacion.porque().estado().id"), k = (id) => evalua(`__separacion.L.guiame.findIndex((p) => p.id === "${id}")`);
+  await evalua("__separacion.abrirGuia(true)"); await w(800);
+  // «mojar» se cumple con el papel mojado: su pregunta sale después, no antes
+  await evalua(`__separacion.irPaso(${await k("mojar")})`); await reinicia({ jinete_10: 1, sal_inicial_g: 10, arena_inicial_g: 10, agua_mL: 50, mezcla_ok: true, dobleces: 3, papel_en_embudo: true, papel_filtro: "embudo" }); await w(500);
+  anota("«¿Por qué?»: antes de mojar el papel no sale su pregunta", (await pq()) !== "mojar_el_papel", { pq: await pq() });
+  await evalua("(__separacion.E.papel_mojado = true, __separacion.cambio(), 1)");
+  anota("«¿Por qué?»: con el papel mojado sale su pregunta", await hastaQue(async () => (await pq()) === "mojar_el_papel", 3000), { pq: await pq(), guia: await S("guia()") });
+  await w(900); await foto("cel360-porque.png"); await tocarBoton("document.querySelector('.porque-boton')"); await foto("cel360-porque-abierto.png");
+  anota("«¿Por qué?»: al tocarlo se lee qué pasó", (await evalua("document.querySelector('.porque-texto').textContent")).startsWith("Con unas gotas"));
+  await reinicia({}); anota("«¿Por qué?»: al empezar de nuevo se quita", (await pq()) === null);
+  await evalua("(__separacion.abrirGuia(false), __separacion.E.e_salpico = true, __separacion.cambio(), 1)");
+  anota("«¿Por qué?»: al salpicar sale la del agitador", await hastaQue(async () => (await pq()) === "agitador_de_guia", 3000), { pq: await pq() });
+  await reinicia({ sal_inicial_g: 10, arena_inicial_g: 10, agua_mL: 50 }); await w(500);
+  const pag = JSON.parse(await evalua(`(async () => { for (let i = 0; i < 40; i++) { const p = (await __separacion.cuaderno().paginas()).find((x) => x.hallazgo === "heterogenea"); if (p) { const b = await createImageBitmap(p.imagen), c = document.createElement("canvas"); c.width = b.width; c.height = b.height; const g = c.getContext("2d"); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, b.width, b.height).data, col = new Set(); for (let n = 0; n < d.length; n += 400) col.add((d[n] >> 4) + "," + (d[n + 1] >> 4) + "," + (d[n + 2] >> 4)); return JSON.stringify({ titulo: p.titulo, colores: col.size }); } await new Promise((r) => setTimeout(r, 100)); } return "null"; })()`));
+  anota("Amatl: la mezcla queda en el cuaderno con su foto (no en blanco)", pag?.titulo === "Una mezcla heterogénea" && pag.colores > 20, pag);
+  await evalua("__separacion.abrirResumen(true)"); await w(300); await foto("cel360-resumen.png");
+  anota("«Mi cuaderno» se alcanza desde Resumen y abre", await tocarBoton("document.querySelector('.cv-amatl-boton')") && await hastaQue(() => evalua("!!document.querySelector('dialog.cv-amatl[open]')"), 3000));
+}
+
 if (va("conocer")) {
   await cel();
   await evalua("document.getElementById('b-conocer').click()"); await w(400);

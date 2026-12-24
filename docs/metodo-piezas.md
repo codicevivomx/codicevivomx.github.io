@@ -305,4 +305,5 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   `docs/fidelidad/separacion-rapida.md`.
 - Mesa aprobada por Gato: resina oscura mate, estructura metálica, pared blanca fría y piso gris claro. Todavía no está en las piezas.
 - Falta: niveles de la probeta y probar en un cel real.
+- Tlamatini (un misterio y dos predicciones), Amatl (tres descubrimientos) y «¿Por qué?» conectados. Los textos esperan el visto bueno de Gato.
 - Los `.glb` sueltos de `interactivos/separacion/` ya no se piden. Siguen ahí hasta que Gato autorice borrarlos.

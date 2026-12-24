@@ -261,6 +261,22 @@
       "Que la escuela tenga cápsula, tripié, pinzas y azulejo; si no, la variante sin cápsula de la práctica."
     ]
   },
+  "tlamatini": {
+    "misterio": { "titulo": "¿Se puede recuperar la sal del agua?", "texto": "Vas a revolver sal y arena en agua. Después de un rato, la sal ya no se ve. Averigua si sigue ahí y cómo sacarla." },
+    "predicciones": [
+      { "id": "gramos", "antes_de": "pesa_cero", "compara_tras": "calcular", "pregunta": "Pusiste 10 g de sal. ¿Cuántos gramos crees que vas a recuperar?",
+        "resultado": "sal_recuperada", "unidad": "g", "tolerancia": 0.5,
+        "porque": "Casi siempre es un poco menos: algo se queda en el papel, en los vasos y en el agitador." },
+      { "id": "queda", "antes_de": "pasar", "compara_tras": "secar", "pregunta": "El líquido filtrado parece agua sola. ¿Qué quedará en la cápsula cuando el agua se vaya?",
+        "opciones": [{ "texto": "Nada: es agua", "si": "costra_g <= 0.1" }, { "texto": "Sal", "si": "costra_g > 0.1" }],
+        "porque": "La sal estaba disuelta: no se veía, pero seguía en el agua. El agua se evaporó y la sal no." }
+    ]
+  },
+  "coleccion": [
+    { "id": "heterogenea", "nombre": "Una mezcla heterogénea", "pista": "Revuelve la sal y la arena en el agua." },
+    { "id": "filtrado", "nombre": "El filtrado transparente", "pista": "Filtra sin pasarte de la orilla del papel." },
+    { "id": "sal", "nombre": "La sal recuperada", "pista": "Evapora el agua y pesa lo que queda." }
+  ],
   "orden_guiame": null,
   "arranque_guia": { "nota": "Guíame empieza con todo en su lugar: pesas en cero, frascos tapados, probeta vacía, papel filtro plano, anillo arriba, tela en la mesa y el mechero apagado" }
 }

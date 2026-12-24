@@ -23,7 +23,10 @@ const SON = crearSonido({ pieza: "separacion" });
 reflejarEnPagina();
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
+import { crearPorQue } from "../kit/por-que.js";
+import { crearHallazgos } from "../mechero/hallazgos.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { crearLiquido, crearChorro, crearGota, solidoVisible, sedimentoAlFrente } from "../kit/liquido.js";
@@ -794,7 +797,30 @@ function alEntrarError(e) {
   if (!YA_AVISA.has(e.id)) aviso(e.consecuencia, 7500);
   if (e.id === "con_la_mano" || e.id === "agarre_flojo") { $("escena").classList.add("rota"); setTimeout(() => $("escena").classList.remove("rota"), 1300); }
   SON.suena("error.avisa", { fuerza: 0.4 }); vibrar(30);
+  if (PORQUE_ERROR.has(e.id)) PQ.ocurrio("error", e.id);
 }
+// «¿Por qué?» (kit/por-que.js), solo cuando lo que cuenta ya pasó. Fuera quedan los textos de E que aquí todavía no son ciertos
+// (docs/carriles/C.md, pedido 14): «no_disolvio», y al terminar «guia», «verter», «hervir» y «bajar»
+const PORQUE_ERROR = new Set(["salpicar", "rebasar_el_papel", "flama_alta_al_final"]), PORQUE_PASO = new Set(["agitar", "clasificar", "mojar", "calcular", "explicar"]);
+/** @type {any} */ let PQ = null, C = null, T = null, hallar = null, pasoAntes = 0;
+function porquePaso(s) {
+  const n = GUIAME.G.activa ? GUIAME.G.paso : 0;
+  for (const p of L.guiame.slice(pasoAntes, n)) if (PORQUE_PASO.has(p.id) && !(p.id === "calcular" && s.recuperacion >= 100)) PQ.ocurrio("paso", p.id);
+  pasoAntes = n;
+}
+// ---------------------------------------------------------------- Tlamatini (misterio y predicciones) y Amatl (cuaderno)
+function prepararMotores() {
+  PQ = crearPorQue({ pieza: "separacion" });
+  C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
+  hallar = crearHallazgos({ C, lienzo: renderer.domElement, alt: "La mesa de separación en ese momento", reglas: REGLAS_HALLAZGO });
+  T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "separacion", cambio: () => { tocoAlgo(); },
+    alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
+  L.guiame = T.conPasos(L.guiame);
+}
+const REGLAS_HALLAZGO = {                        // id de la colección (separacion.json) → cuándo se encontró y qué se anota
+  heterogenea: [(s) => s.agua_mL > 0 && s.sal_inicial_g > 0 && s.arena_inicial_g > 0 && s.sal_suelta_g <= 0.05], filtrado: [(s) => s.filtrado_ok && !s.filtrado_turbio],
+  sal: [(s) => s.masa_final > 0 && s.recuperacion <= 100, (s) => [["Sal recuperada", `${s.sal_recuperada.toFixed(1)} g`]]] };
+
 // tocar la cápsula con la mano: desde CALOR.quema quema (true); desde CALOR.aviso solo avisa
 function capsulaQuema() { const c = cC?.temperatura ?? 20; if (c >= CALOR.aviso && c < CALOR.quema) aviso(TIBIO, 3200); return c >= CALOR.quema; }
 function romperCapsula(por) {
@@ -1013,14 +1039,15 @@ function empezarDe(arr) {
   }
   pz.charco.visible = false;
   CERILLO?.reiniciar(); MQ?.reiniciar(E); sincronizarMechero();
-  ERRORES?.reiniciar();
+  ERRORES?.reiniciar(); PQ?.limpiar();
 }
 function sincronizarMechero() { if (MQ) for (const k of Object.keys(MECHERO0)) E[k] = MQ.Q[k]; }
 function prepararKit() {
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
   sesion = crearSesion("separacion-sesion-v1", contados);
   ERRORES = vigilarErrores(L.errores, { sesion, alEntrar: alEntrarError });
-  const pasos = conGas(L.guiame.map((p) => ({ ...p, acciones: p.id === "revisar" ? [["Filtrar otra vez", refiltrar]] : null })));
+  prepararMotores();
+  const pasos = conGas(L.guiame.map((p) => ({ ...p, acciones: p.id === "revisar" ? [["Filtrar otra vez", refiltrar]] : p.acciones })));
   GUIAME = crearGuiame({
     pasos, sesion, responder: (variable, v) => responder(variable, v),
     listo: "Separaste la mezcla como en el laboratorio: la arena se quedó en el papel (no se disuelve) y la sal, en la cápsula (no se evapora).",
@@ -1805,7 +1832,7 @@ function cuadro(t) {
   const s = estado();
   if (GUIAME) {
     ERRORES.revisar(s);
-    GUIAME.evaluar(s);
+    GUIAME.evaluar(s); porquePaso(s);
     const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
     guiaActual = a ? { control: a.control, id: a.paso.id } : null;
     encuadrarPaso();
@@ -1821,6 +1848,7 @@ function cuadro(t) {
   camara.updateMatrixWorld();
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
   if (TLA) TLA.dibujar(escena, camara); else renderer.render(escena, camara);
+  hallar?.(s);
   CAL.cuadro(t);
   if (!DEDOS.size) vista3d(t);      // lee la pantalla y detiene un giro: espera a que se levante el dedo
   SENAL?.colocar(); RES?.colocar();
@@ -1882,7 +1910,7 @@ function iniciar() {
     const baja = fetch("fuego/" + nivelesFuego.niveles.ligera.archivo).then((r) => { if (!r.ok) throw new Error("modelo del mechero"); return r.arrayBuffer(); }), codigo = Promise.all([import("../mechero/quemador.js"), import("../mechero/mandos.js")]);
     FUEGO = crearPintor(nivelesFuego, cargador, { base: "fuego/", previo: { ligera: baja }, calidad: { nivel: "ligera", forzada: true, deteccion: null, get p() { return CAL.p; } } });
     Promise.all([codigo, baja]).then(sinDedo).then(() => Promise.all([codigo, FUEGO.empezar()])).then(([[q, m]]) => { prepararFuego(q.crearQuemador, m.crearMandos); soloLigera(FUEGO); rearmar(); seguirMesa(); }).catch((e) => { aviso("No se pudo cargar el mechero: recarga la página."); reportar(e, "separacion"); });
-    bienvenida({ clave: "separacion-bienvenida-v1", pieza: "un frasco, la piseta o el papel filtro" });
+    bienvenida({ clave: "separacion-bienvenida-v1", pieza: "un frasco, la piseta o el papel filtro", alCerrar: () => T.misterio({ alInvestigar: () => abrirGuia(true) }) });
     if (MANO.encendida) setTimeout(() => { MANO.cargar(); MANO_IZQ.cargar(); }, 800);   // después del arranque: no pesa en él
   }).catch((e) => { $("cargando").textContent = "No se pudo cargar la mesa."; reportar(e, "separacion"); });
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { reportar(err, "separacion"); sucio = true; } });
@@ -1943,7 +1971,7 @@ $("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
 $("b-resumen").addEventListener("click", () => abrirResumen(true));
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
-$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); T.olvidar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
 
@@ -1966,6 +1994,7 @@ window.__separacion = {
   campoDebe: () => false,
   E, estado, empezarDe, abrirGuia, abrirResumen, modoConocer, ficha, abrirRecorrido, irA, irParte, aviso, refiltrar, responder,
   contenidos: () => ({ A: cA, P: cP, B: cB, C: cC }),
+  tlamatini: () => T, cuaderno: () => C, porque: () => PQ,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), guiasListas: () => GUIAS_LISTAS,
