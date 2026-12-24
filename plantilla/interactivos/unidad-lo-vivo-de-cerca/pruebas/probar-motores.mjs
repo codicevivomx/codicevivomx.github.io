@@ -8,10 +8,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");   // plantilla/: la unidad enlaza plantilla/interfaz/
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "unidad-motores");
 const ANCHOS = [[360, 640], [390, 844], [412, 915]].filter(([a]) => !process.argv[3] || process.argv[3].split(",").map(Number).includes(a));
-const URL_ = "unidad-lo-vivo-de-cerca/index.html";
+const URL_ = "interactivos/unidad-lo-vivo-de-cerca/index.html";
 let mal = 0;
 const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; return c; };
 // un avance como lo guardaba la unidad antes de los motores (guardado: false, predicción por su id)
@@ -45,14 +45,14 @@ for (const [ancho, alto] of ANCHOS) {
   ok(cab.every((r) => r.l >= 0 && r.r <= ancho && r.t >= 0 && r.f <= alto && (!r.b || r.h >= 43.5)), "el misterio cabe entero en la pantalla y sus botones miden 44 px o más");
   await tocar("#misterio button", "Por mi cuenta");
   ok(!(await A.evalua(`!!document.getElementById("misterio")`)) && (await est()).pasoId === "misterio", "«Por mi cuenta» lo cierra y se queda en el primer paso");
-  await tocar("#paso button", "Leer el misterio"); await tocar("#misterio button", "Investigar");
-  ok((await est()).pasoId === "microscopio", "se puede volver a leer, y «Investigar» lleva al microscopio");
+  await abrir("?nuevo&muestra=mejilla-rosa"); await tocar("#misterio button", "Investigar");
+  ok((await est()).pasoId === "microscopio", "«Investigar» lleva al microscopio");
   await abrir();
   ok(!(await A.evalua(`!!document.getElementById("misterio")`)) && (await est()).pasoId === "microscopio", "con avance guardado no vuelve a salir: cae en su paso");
 
   // ---- Caquiztli: enfocar y acertar
   await poner({ paso: 2, llego: 2, foco: 46, focoBueno: 53, obs: {} }); await abrir();
-  for (let k = 0; k < 4; k++) await tocar(`button[aria-label="Enfocar un poco hacia arriba"]`);
+  for (let k = 0; k < 6 && (await A.evalua(`!!document.querySelector("[data-enfoque]")`)); k++) await tocar(`button[aria-label="Enfocar un poco hacia arriba"]`);
   let s = await sonidos("foto.observa");
   ok(s.length === 1 && s[0].sono, `al quedar nítida suena una sola vez (${JSON.stringify(s.map((x) => [x.sono, x.motivo]))})`);
   await tocar(`[data-op="acomodo:hileras"]`); ok(!(await sonidos("respuesta.bien")).length, "al fallar no suena nada");
@@ -67,35 +67,35 @@ for (const [ancho, alto] of ANCHOS) {
   await poner({}); await abrir();
   let e = await est();
   ok(e.pasoId === "cuaderno" && e.prediccion === "hincha" && e.etiqueta.que === "mejilla" && e.celula.despegada, "un avance guardado antes de los motores no se pierde: mismo paso, misma etiqueta y predicción");
-  const res = await texto("#paso .resumen");
-  ok(/Mejilla|mejilla/.test(res) && /membrana/.test(res) && /Predijiste: .*Pasó: /.test(res), `el paso 7 enseña etiqueta, evidencia y la comparación de Tlamatini («${res.slice(0, 170)}…»)`);
+  const res = await texto(".resumen");
+  ok(/Mejilla|mejilla/.test(res) && /membrana/.test(res) && /Predijiste.*Pasó/.test(res), `el paso 7 enseña etiqueta, evidencia y la comparación de Tlamatini («${res.slice(0, 170)}…»)`);
   ok(!(await A.evalua(`!!document.querySelector("#paso input, #paso textarea, #paso [contenteditable], #paso .hueco")`)), "sin nombre, sin texto libre y sin letrero de hueco"); await foto("03-cuaderno");
   await A.w(500);
   ok((await paginas()).filter((p) => p.hallazgo).length === 2, "lo que ya había encontrado (la etiqueta y la célula despegada) queda anotado como descubrimiento");
-  await tocar("#guardar button", "Guardar en mi cuaderno");
+  await tocar("#seguir", "Guardar en mi cuaderno");
   await hasta(`typeof __unidad.estado().guardado === "string"`, 8000, "página guardada");
   const pags = await paginas(), mia = pags.filter((p) => p.tipo === "foto"), claves = mia[0]?.datos.map((d) => d[0]) || [];
   ok(mia.length === 1 && mia[0].foto && ["Etiqueta", "Evidencia", "Mi predicción", "Lo que pasó"].every((k) => claves.includes(k)) && mia[0].datos.every((d) => d[1] && d[1] !== "—"), `queda una página con foto, etiqueta, evidencia, predicción y lo que pasó (${JSON.stringify(mia[0]?.datos)})`);
   s = await sonidos("tarjeta.pone"); ok(s.length === 1 && s[0].sono, "al guardar suena");
   await foto("04-guardado");
   await abrir();
-  ok(await hasta(`/Ya está en tu cuaderno/.test(document.getElementById("guardar")?.textContent || "")`, 5000, "ya está"), "al volver dice que ya está en tu cuaderno, sin guardarla dos veces");
+  ok(await hasta(`/Ya está en tu cuaderno/.test(document.getElementById("titulo").textContent)`, 5000, "ya está"), "al volver dice que ya está en tu cuaderno, sin guardarla dos veces");
   await tocar("#paso button", "Abrir mi cuaderno");
   ok(await hasta(`!!document.querySelector("dialog.cv-amatl[open] article")`, 5000, "cuaderno abierto"), "«Abrir mi cuaderno» lo abre con su página"); await A.w(300); await foto("05-cuaderno-abierto");
   await tocar("dialog.cv-amatl button", "Terminar clase"); await tocar("dialog.cv-amatl button", "Dejar limpio"); await tocar("dialog.cv-amatl button", "Sí, borrar todo el cuaderno"); await A.w(500);
   await tocar("dialog.cv-amatl button", "Listo"); await A.w(500);
-  ok(!(await paginas()).length && await hasta(`!!document.querySelector("#guardar button")`, 3000, "botón"), "si «Terminar clase» lo vació, se puede guardar otra vez");
+  ok(!(await paginas()).length && await hasta(`document.getElementById("seguir").textContent === "Guardar en mi cuaderno"`, 3000, "botón"), "si «Terminar clase» lo vació, se puede guardar otra vez");
   await abrir(); await A.w(500); ok(!(await paginas()).length, "y al recargar lo borrado no regresa solo");
 
   // ---- Ajustes en silencio
   await A.evalua(`(() => { const a = JSON.parse(localStorage.getItem("codice-ajustes") || "{}"); a.volumen = 0; localStorage.setItem("codice-ajustes", JSON.stringify(a)); return true; })()`);
   await poner({}); await abrir();
-  await tocar("#guardar button", "Guardar en mi cuaderno"); await hasta(`typeof __unidad.estado().guardado === "string"`, 8000, "página guardada");
+  await tocar("#seguir", "Guardar en mi cuaderno"); await hasta(`typeof __unidad.estado().guardado === "string"`, 8000, "página guardada");
   s = await sonidos("tarjeta.pone"); ok(s.length > 0 && s.every((x) => !x.sono), `con el volumen de Ajustes en 0 no suena nada (${s.map((x) => x.motivo).join(", ")})`);
 
   // ---- no se alcanzó a ver
   await poner({ paso: 5, llego: 5, celula: { despegada: false, recuperada: false, abierta: true, saltada: true } }); await abrir();
-  ok(/no se alcanzó a ver/.test(await texto("#compara")), "si no pudo despegarla, la comparación dice que no se alcanzó a ver, sin inventar un resultado"); await foto("06-sin-ver");
+  ok(/No se alcanzó a ver/.test(await texto("#titulo")), "si no pudo despegarla, la comparación dice que no se alcanzó a ver, sin inventar un resultado"); await foto("06-sin-ver");
   await A.cerrar();
 }
 console.log(mal ? `\n${mal} MAL` : "\ntodo bien");

@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");   // plantilla/: las piezas usan ../../interfaz/
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "sub-paramecio");
 const TODOS = [[360, 640], [390, 844], [412, 915]];
 const ANCHOS = process.argv[3] ? TODOS.filter(([a]) => process.argv[3].split(",").map(Number).includes(a)) : TODOS;
@@ -25,7 +25,7 @@ const ENCIMADO = `(async (abrir) => {
   d.open = abrir; await new Promise((r) => setTimeout(r, 900));
   scrollTo(0, 0); await new Promise((r) => setTimeout(r, 150));
   const caja = (x) => { const r = x.getBoundingClientRect(); return { n: x.id || x.textContent.trim().slice(0, 22) || x.className, l: r.left + scrollX, t: r.top + scrollY, r: r.right + scrollX, b: r.bottom + scrollY }; };
-  const cosas = [...document.querySelectorAll(".barra, .ocular-marco, .perilla, #porciento, #escena, #pista, #lectura, .alternativos summary" + (abrir ? ", .mandos button" : ""))].filter((x) => x.offsetParent).map(caja);
+  const cosas = [...document.querySelectorAll(".barra, .ocular-marco, .perilla, #porciento, #escena, #pista, .alternativos summary" + (abrir ? ", .mandos button" : ""))].filter((x) => x.offsetParent).map(caja);
   const pisan = [];
   for (let i = 0; i < cosas.length; i++) for (let j = i + 1; j < cosas.length; j++) { const a = cosas[i], b = cosas[j]; if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1) pisan.push(a.n + " con " + b.n); }
   const W = document.documentElement.clientWidth, H = document.documentElement.scrollHeight;
@@ -119,12 +119,12 @@ for (const [ancho, alto] of ANCHOS) {
   };
   try {
     const t0 = Date.now();
-    await A.abrir("sub-paramecio/index.html?calidad=alta", { ancho, alto, dpr: 3, listo: "!!window.__sub && __sub.completo()" });
+    await A.abrir("interactivos/sub-paramecio/index.html?calidad=alta", { ancho, alto, dpr: 3, listo: "!!window.__sub && __sub.completo()" });
     const carga = Date.now() - t0;
     await foto("01-inicio");
     let p = await pts(), e = await est();
     console.log(`  semilla ${e.semilla}`);
-    const cabe = await A.evalua(`(() => { const W = innerWidth, H = innerHeight; return [...document.querySelectorAll("#ocular, #escena, #perilla, #carro-x, #carro-y, #pista, #b-cuaderno, #calidad")].every((x) => { const r = x.getBoundingClientRect(); return r.left >= -1 && r.right <= W + 1 && r.top >= -1 && r.bottom <= H + 1 && r.width > 20; }); })()`);
+    const cabe = await A.evalua(`(() => { const W = innerWidth, H = innerHeight; return [...document.querySelectorAll("#ocular, #escena, #perilla, #carro-x, #carro-y, #pista, #b-cuaderno, #b-ajustes")].every((x) => { const r = x.getBoundingClientRect(); return r.left >= -1 && r.right <= W + 1 && r.top >= -1 && r.bottom <= H + 1 && r.width > 20; }); })()`);
     ok(cabe, "ocular, mesa, micrométrico, perillas del carro y pista caben en la pantalla");
     const encima = await A.evalua(`(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); const b = r(".barra"), c = r(".ocular-caja"), h = document.querySelector(".barra h1"), o = r("#ocular");
       const choca = (q) => { const x = r(q); return x.right > o.left - 1 && x.left < o.right + 1; };
@@ -143,7 +143,7 @@ for (const [ancho, alto] of ANCHOS) {
       const L = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
       const razon = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
       const fondo = (el) => { for (; el; el = el.parentElement) { const m = num(getComputedStyle(el).backgroundColor); if (m.length && (m.length < 4 || m[3] > 0.99)) return m.slice(0, 3); } return [255, 255, 255]; };
-      const out = ["#pista", "#lectura", ".carro .rotulo", ".al-lado:not(.carro) .rotulo", "#porciento span", "#pct", ".barra h1", ".barra h1 small", "#b-cuaderno", "#calidad", ".alternativos summary"].map((q) => { const el = document.querySelector(q); return [q, +razon(num(getComputedStyle(el).color).slice(0, 3), fondo(el)).toFixed(1)]; });
+      const out = ["#pista", ".carro .rotulo", ".al-lado:not(.carro) .rotulo", "#porciento span", "#pct", ".barra h1", ".barra h1 small", ".alternativos summary"].map((q) => { const el = document.querySelector(q); return [q, +razon(num(getComputedStyle(el).color).slice(0, 3), fondo(el)).toFixed(1)]; });
       for (const id of ["perilla", "carro-x", "carro-y"]) { const pe = document.getElementById(id), g = getComputedStyle(pe).backgroundImage.match(/rgba?\\([^)]*\\)/); out.push(["#" + id + " (rueda)", +razon(num(g[0]).slice(0, 3), fondo(pe.parentElement)).toFixed(1)]); }
       return JSON.stringify(out);
     })()`));
@@ -194,10 +194,11 @@ for (const [ancho, alto] of ANCHOS) {
     // la etiqueta: a un lado de la parte, con su línea, sin taparla; la sigue y se quita al desenfocar
     // el paramecio nada mientras baja el dedo: si el toque cae en la parte de junto, se vuelve a tocar (hasta 3 veces)
     let et = { visible: false, texto: "", tapa: false };
-    for (let i = 0; i < 3 && et.texto !== "Macronúcleo"; i++) {
+    for (let i = 0; i < 3 && !(et.texto === "Macronúcleo" && et.visible && !et.tapa); i++) {
       await alcanzar(); p = await pts();
       if (p.macro) { await A.toque(p.macro.x, p.macro.y); await A.w(150); }
-      et = JSON.parse(await A.evalua(ETIQUETA + `("macro")`));
+      // el paramecio nada y la etiqueta se acomoda en cada cuadro: en una máquina lenta se espera a que lo alcance (tope 3 s)
+      for (let k = 0; k < 15; k++) { et = JSON.parse(await A.evalua(ETIQUETA + `("macro")`)); if (et.visible && !et.tapa) break; await A.w(200); }
     }
     ok(et.visible && et.texto === "Macronúcleo" && !et.tapa, `la etiqueta del macronúcleo sale a un lado, con su línea, sin taparlo (${et.texto})`);
     await foto("06b-etiqueta");
@@ -233,7 +234,7 @@ for (const [ancho, alto] of ANCHOS) {
     // el estado y la pista se leen en el mismo cuadro, dentro de la página: entre dos lecturas desde fuera puede entrar otro al campo
     const dice = JSON.parse(await A.evalua(`new Promise((r) => { const t0 = performance.now(); const f = () => {
       const e = __sub.estado(), txt = document.getElementById("pista").textContent;
-      if (!e.visto && e.lpm == null && (e.asoma ? /se está saliendo/ : /No hay ningún paramecio/).test(txt)) return r(JSON.stringify([true, txt]));
+      if (!e.visto && e.lpm == null && (e.asoma ? /se está saliendo/ : /Búscalo/).test(txt)) return r(JSON.stringify([true, txt]));
       if (performance.now() - t0 > 6000) return r(JSON.stringify([false, txt]));
       requestAnimationFrame(f); }; f(); })`));
     ok(dice[0], `si se sale del campo no regresa solo: la lectura se borra y hay que buscarlo («${dice[1].slice(0, 40)}…»)`);
@@ -266,7 +267,7 @@ for (const [ancho, alto] of ANCHOS) {
     const salto = Number(await A.evalua("clearInterval(window.__vigia), window.__salto"));
     ok(salto < 1, `la mesa no se movió bajo el dedo en toda la práctica (${salto.toFixed(1)} px)`);
     const boton = async (sel) => { const r = JSON.parse(await A.evalua(`JSON.stringify(document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect())`)); await A.toque(r.x + r.width / 2, r.y + r.height / 2); await A.w(200); };
-    await boton("#b-cuaderno"); await boton("#b-guardar");
+    await boton("#b-guardar");   // con la interfaz 1.0 «Guardar» está al pie y abre el cuaderno con la página nueva
     const pag = JSON.parse(await A.evalua(`localStorage.getItem("cv-cuaderno")`) || "[]").pop();
     const enCuaderno = await A.evalua(`document.querySelector("#paginas .pagina p").textContent`);
     ok(pag && pag.pieza === "sub-paramecio" && pag.comidas >= 3 && pag.partes.includes("Macronúcleo") && /^data:image\/jpeg/.test(pag.dibujo), "la página del cuaderno guarda el dibujo, las partes y lo que comió");
@@ -274,7 +275,7 @@ for (const [ancho, alto] of ANCHOS) {
     await foto("13-cuaderno");
     await boton("#b-cerrar");
     for (const nivel of ["ligera", "deluxe"]) {
-      await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "${nivel}"; s.dispatchEvent(new Event("change")); })()`);
+      await A.evalua(`document.querySelector('[data-calidad="${nivel}"]').click()`);
       await hasta("__sub.completo()", 8000, "el nivel " + nivel);
       await seguirHasta("__sub.estado().visto && Math.hypot(__sub.estado().falta.x, __sub.estado().falta.y) < 14", 20000, "alcanzarlo en " + nivel);
       await A.w(300);
@@ -285,7 +286,7 @@ for (const [ancho, alto] of ANCHOS) {
       ok(lt.n === 5 && !lt.mal.length, `en ${nivel} también se leen los letreros de los frascos${lt.mal.length ? " (" + lt.mal.join("; ") + ")" : ""}`);
       await foto(`14-${nivel}`);
     }
-    await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "ligera"; s.dispatchEvent(new Event("change")); })()`);
+    await A.evalua(`document.querySelector('[data-calidad="ligera"]').click()`);
     await hasta("__sub.completo()", 8000, "ligera");
     // SIN_MEDIR=1: durante la construcción relámpago no se miden cuadros por segundo ni procesador frenado (queda en docs/medidas-pendientes.md)
     let fps = NaN;

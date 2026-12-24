@@ -1,3 +1,4 @@
+/* global P */
 // Las «manos» del sub-simulador «Paramecio» (técnica C, interfaz «propuesta»): gestos, práctica, cuaderno, controles
 // alternativos, textos y el gancho de las pruebas. El cerebro es paramecio.js, el ocular lo pinta ocular.js y la mesa
 // es la piel de renders de la célula (../sub-celula-vegetal/c/piel.js) con las capas de aquí (capas/, escena.json).
@@ -27,6 +28,7 @@ import { PARAM as AGUA, frente } from "../sub-celula-vegetal/comun/osmosis.js";
 import { PARAM, azar, crearPorta, echarGota, pasoAgua, salEn, levaduraEn, metilEn, crearParamecio, pasoParamecio } from "./paramecio.js";
 import { CAMPO_40X, crearFondo, pintarCampo, reduccionPorFoco, parteEn, puntoDe, alCuerpo, delCuerpo } from "./ocular.js";
 import { crearEtiqueta } from "../sub-celula-vegetal/comun/etiqueta.js";
+import { barra, pie, lado, conectar } from "../sub-celula-vegetal/comun/pantalla.js";
 
 export const NIVELES = ["ligera", "alta", "deluxe"];
 const Z_LLEVAR = 14, Z_PAPEL = 1.3, LARGO_GOTERO = 82, BULBO_Z = 70, LARGO_PAPEL = 40;
@@ -34,63 +36,30 @@ const ORILLA_IZQ = -AGUA.anchoMm / 2, ORILLA_DER = AGUA.anchoMm / 2;
 const UM_POR_PX = 4;                                       // lo que avanza el carro por pixel de perilla
 const NOMBRE = { metil: "metilcelulosa", levadura: "levadura teñida", sal: "agua con sal", destilada: "agua destilada" };
 
-const HTML = /* html */ `
-<header class="barra">
-  <h1>Paramecio <small>objetivo 40×</small></h1>
-  <label class="nivel"><span class="solo-lector">Calidad del dibujo</span>
-    <select id="calidad"><option value="ligera">Ligera</option><option value="alta">Alta</option><option value="deluxe">Deluxe</option></select>
-  </label>
-  <button id="b-cuaderno" type="button">Cuaderno</button>
-</header>
+const HTML = `${barra("Paramecio")}
 <main class="trabajo">
-  <section class="ocular-caja con-carro">
+  <section class="ocular-caja con-carro ax" data-tema="oscuro">
     <div class="al-lado carro">
       <div id="carro-y" class="perilla" role="slider" tabindex="0" aria-label="Perilla del carro: aleja o acerca la laminilla" aria-valuemin="-100" aria-valuemax="100"><i></i></div>
       <div id="carro-x" class="perilla perilla-x" role="slider" tabindex="0" aria-label="Perilla del carro: lleva la laminilla a la izquierda o a la derecha" aria-valuemin="-100" aria-valuemax="100"><i></i></div>
-      <span class="rotulo">Carro</span>
+      <span class="rotulo">Mover</span>
     </div>
     <div class="ocular-marco">
       <canvas id="ocular" aria-label="Lo que se ve por el ocular: paramecios en agua de charco"></canvas>
       <i id="etiqueta-linea" class="etiqueta-linea" hidden></i>
       <div id="etiqueta" class="etiqueta" hidden></div>
     </div>
-    <div class="al-lado">
-      <output id="porciento" class="medida" aria-live="off"><span>Latidos<br>por min</span> <b id="pct"></b> <small>simulado</small></output>
-      <div id="perilla" class="perilla" role="slider" tabindex="0" aria-label="Micrométrico: enfoque fino" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-      <span class="rotulo">Micrométrico</span>
-    </div>
+    ${lado("Enfoque", '<span>Latidos</span> <b id="pct"></b> <small>por min,<br>simulado</small>')}
   </section>
   <section id="escena" class="escena" aria-label="La mesa: el microscopio con la laminilla de agua de charco, el gotero, los cuatro frascos, el tarro del charco y el papel filtro"></section>
 </main>
-<footer class="abajo">
-  <p id="pista" aria-live="polite">Cargando…</p>
-  <p id="lectura" class="lectura"></p>
-  <details class="alternativos" id="alternativos">
-    <summary>Controles alternativos</summary>
-    <div class="mandos">
-      <button type="button" data-hacer="carro-izq">Laminilla a la izquierda</button>
-      <button type="button" data-hacer="carro-der">Laminilla a la derecha</button>
-      <button type="button" data-hacer="carro-lejos">Alejar la laminilla</button>
-      <button type="button" data-hacer="carro-cerca">Acercar la laminilla</button>
-      <button type="button" data-hacer="cargar-metil">Gotero de metilcelulosa</button>
-      <button type="button" data-hacer="cargar-levadura">Gotero de levadura teñida</button>
-      <button type="button" data-hacer="cargar-destilada">Gotero del agua destilada</button>
-      <button type="button" data-hacer="cargar-sal">Gotero del agua con sal</button>
-      <button type="button" data-hacer="gota">Echar una gota en la orilla</button>
-      <button type="button" data-hacer="papel">Poner o quitar el papel filtro</button>
-      <button type="button" data-hacer="foco-arriba">Enfocar más arriba</button>
-      <button type="button" data-hacer="foco-abajo">Enfocar más abajo</button>
-    </div>
-  </details>
-</footer>
-<dialog id="cuaderno">
-  <h2>Mi cuaderno</h2>
-  <p class="suave">Lo que guardas aquí se queda en este aparato.</p>
+${pie([["carro-izq", "Mover a la izquierda"], ["carro-der", "Mover a la derecha"], ["carro-lejos", "Alejar"], ["carro-cerca", "Acercar"], ["cargar-metil", "Metilcelulosa"], ["cargar-levadura", "Levadura teñida"],
+  ["cargar-destilada", "Agua destilada"], ["cargar-sal", "Agua con sal"], ["gota", "Echar una gota"], ["papel", "Papel: poner o quitar"], ["foco-arriba", "Enfocar arriba"], ["foco-abajo", "Enfocar abajo"]])}
+<dialog id="cuaderno" class="dialogo superficie">
+  <h2 class="tit">Mi cuaderno</h2>
+  <p class="suave">Se queda solo en este aparato.</p>
   <div id="paginas"></div>
-  <div class="botones">
-    <button id="b-guardar" type="button" class="principal">Guardar esta página</button>
-    <button id="b-cerrar" type="button">Cerrar</button>
-  </div>
+  <div class="barra-pie">${P.boton("Cerrar", { id: "b-cerrar" })}</div>
 </dialog>`;
 
 const $ = (id) => /** @type {any} */ (document.getElementById(id));
@@ -103,14 +72,16 @@ export async function iniciar(piel) {
   instalarAvisos("sub-paramecio");
   document.body.insertAdjacentHTML("afterbegin", HTML);
   const q = new URLSearchParams(location.search);
-  const tema = q.get("tema") || "propuesta";               // interfaz «propuesta» (decisión de Gato del 21 dic, a prueba)
-  if (["oscuro", "propuesta"].includes(tema)) document.body.dataset.tema = tema;
   document.body.dataset.pieza = "paramecio";
   const BLANDO = q.get("blando") !== "0";
   const debil = (navigator.hardwareConcurrency || 8) <= 4 || (/** @type {any} */ (navigator).deviceMemory || 8) <= 4;
   let calidad = q.get("calidad") || (() => { try { return localStorage.getItem("cv-sub-calidad"); } catch { return null; } })() || (debil ? "ligera" : "alta");
   if (!NIVELES.includes(calidad)) calidad = "alta";
-  $("calidad").value = calidad;
+  const PAN = conectar({ nivel: calidad, alNivel: proteger((n) => {
+    calidad = n;
+    try { localStorage.setItem("cv-sub-calidad", calidad); } catch { /* sin almacenamiento */ }
+    medirOcular(); piel.nivel(calidad);
+  }, "calidad") });
 
   // ---------------------------------------------------------------- estado
   // «nada se repite igual»: cada vez nadan distinto (?semilla=N lo fija, para comparar capturas)
@@ -231,7 +202,7 @@ export async function iniciar(piel) {
     if (a && (a.que === "gotero" || a.que === "papel") && a.ultimo) seguir(a);
   }
   function soltarGota() {
-    if (gotero.gotas <= 0) { decir("El gotero está vacío: suéltalo para que regrese a su frasco y se llene."); return; }
+    if (gotero.gotas <= 0) { decir("Gotero vacío: suéltalo y se llena solo."); return; }
     gotero.gotas--;
     const orilla = enOrilla(gotero.x, gotero.y);
     caidas.push({ x: orilla ? ORILLA_IZQ - 0.6 + lamX() : gotero.x, y: orilla ? entre(-8, gotero.y - lamY(), 8) + lamY() : gotero.y, z: gotero.z, vz: 0, hasta: alturaEn(gotero.x, gotero.y), orilla, tipo: gotero.tipo });
@@ -372,10 +343,10 @@ export async function iniciar(piel) {
   // ---------------------------------------------------------------- controles alternativos (los mismos efectos)
   const ALT = {
     "carro-izq": () => moverCarro(-15, 0), "carro-der": () => moverCarro(15, 0), "carro-lejos": () => moverCarro(0, -15), "carro-cerca": () => moverCarro(0, 15),
-    ...Object.fromEntries(TIPOS.map((k) => ["cargar-" + k, () => { tomar(k); decir(`Vas a usar el gotero de ${NOMBRE[k]}.`); }])),
+    ...Object.fromEntries(TIPOS.map((k) => ["cargar-" + k, () => { tomar(k); decir(`Tomaste ${NOMBRE[k]}. Echa gotas.`); }])),
     "gota": () => {
       // con los botones no hay cómo «soltar» el gotero: vacío, regresa solo a su frasco y se llena
-      if (gotero.gotas <= 0) { gotero.gotas = 10; decir("El gotero regresó a su frasco y se llenó. Toca otra vez para echar la gota."); return; }
+      if (gotero.gotas <= 0) { gotero.gotas = 10; decir("El gotero se llenó. Toca otra vez."); return; }
       gotero.vuelve = null; gotero.enFrasco = null; gotero.x = ORILLA_IZQ - 1 + lamX(); gotero.y = lamY(); gotero.z = Z_LLEVAR; soltarGota();
       const cual = gotero.tipo; setTimeout(proteger(() => { if (!arrastre && !gotero.enFrasco && !gotero.vuelve) { const g = gotero.gotas; alFrasco(cual, true, false); gotero.gotas = g; /* regresa sin llenarse y sin decir «lleno» */ } }, "regresar el gotero"), 700);
     },
@@ -384,35 +355,31 @@ export async function iniciar(piel) {
   };
   for (const b of document.querySelectorAll("[data-hacer]")) b.addEventListener("click", proteger(() => ALT[/** @type {HTMLElement} */ (b).dataset.hacer]?.(), "control alternativo"));
 
-  $("calidad").addEventListener("change", proteger(() => {
-    calidad = $("calidad").value;
-    try { localStorage.setItem("cv-sub-calidad", calidad); } catch { /* sin almacenamiento */ }
-    medirOcular(); piel.nivel(calidad);
-  }, "calidad"));
-
   // ---------------------------------------------------------------- textos
   let dicho = null, dichoHasta = 0;
   function decir(txt, seg = 4) { dicho = txt; dichoHasta = reloj() + seg; }   // lo que se acaba de hacer; luego vuelve la guía
-  function pista() {
-    if (dicho && reloj() < dichoHasta) return dicho;
-    if (entrada < 1) return "Cambiando del objetivo 10× al objetivo 40×…";
-    if (!frenados()) {                                     // primero hay que frenarlos
-      if (papel.puesto && porta.papel.mojado >= 1) return "El papel ya está empapado y no jala: arrástralo fuera y toma otro.";
-      if (flujo > 0) return "El papel jala: la metilcelulosa va entrando bajo el cubreobjetos. Espera a que llegue al centro.";
-      if (porta.charco > 0 && !papel.puesto) return "El agua no pasa si no jalas del otro lado: arrastra la tira de papel filtro a la orilla derecha del cubreobjetos.";
-      return "Frénalos: lleva el gotero de metilcelulosa a la orilla izquierda del cubreobjetos y deja el dedo quieto.";
-    }
-    if (!visto) return asoma() ? "Hay uno en la orilla del campo y se está saliendo: alcánzalo con las perillas del carro, arrastrando hacia donde lo ves."
-      : "No hay ningún paramecio en el campo: búscalo con las perillas del carro. No regresa solo.";
-    if (!logro.seguido) return "Síguelo con las dos perillas del carro. La imagen va al revés que la laminilla: arrastra hacia donde lo ves.";
-    if (medida.charco == null) return "No lo pierdas y mira su vacuola contráctil de adelante: se llena y se vacía. Con dos latidos seguidos se cuenta.";
-    if (papel.puesto && porta.papel.mojado >= 1) return "El papel ya está empapado y no jala: arrástralo fuera y toma otro.";
-    if (flujo > 0) return "El papel jala: el agua corre bajo el cubreobjetos. Sigue al paramecio.";
-    if (porta.charco > 0 && !papel.puesto) return "El agua no pasa si no jalas del otro lado: arrastra la tira de papel filtro a la orilla derecha del cubreobjetos.";
-    if (comidas() < 3) return "Dale de comer: lleva el gotero de levadura teñida a la orilla izquierda del cubreobjetos y deja el dedo quieto para que caigan gotas.";
-    if (medida.diluida == null) return "Ya comió: mira las vacuolas de alimento dar la vuelta. Ahora toma el gotero del agua destilada y repite gota y papel: ¿late más seguido?";
-    if (medida.sal == null) return `En agua más diluida le entra más agua y la vacuola late más seguido (en este simulador, ${medida.diluida} por minuto). Ahora prueba con el agua con sal.`;
-    return `Con más sal afuera le entra menos agua: la vacuola late más despacio (en este simulador, ${medida.sal} por minuto). Guarda la página en tu cuaderno.`;
+  // qué hacer ahora, en un renglón, y dónde (para la señal en la mesa)
+  const bulboDe = (k) => bulbo(k === gotero.tipo ? gotero : reposo(k)), dedoPapel = (x, y, z) => piel.aPantalla(x + 14 * PD[0], y + 14 * PD[1], z);
+  // echar algo bajo el cubreobjetos: gotero, gota y papel. La misma maniobra para los cuatro frascos
+  function echar(k, orden) {
+    const que = arrastre?.que;
+    if (papel.puesto && porta.papel.mojado >= 1) return ["El papel ya no jala: quítalo y toma otro.", que ? null : dedoPapel(papel.x, papel.y, papel.z)];
+    if (que === "papel") return ["Llévalo a la orilla derecha del vidrio.", papel.puesto ? null : piel.aPantalla(ORILLA_DER + lamX(), -1 + lamY(), Z_PAPEL)];
+    if (que === "gotero") return ["Punta en la orilla izquierda. Deja el dedo quieto y cae una gota.", piel.aPantalla(ORILLA_IZQ - 1.5 + lamX(), lamY(), 1)];
+    if (flujo > 0) return ["El papel jala el agua. Mira por el ocular.", null];
+    if (porta.charco > 0 && !papel.puesto) return ["Jala el agua: arrastra el papel a la orilla derecha.", dedoPapel(papel.x, papel.y, papel.z)];
+    return [orden, bulboDe(k)];
+  }
+  function ahora() {
+    if (entrada < 1) return ["Acercando a 40×…", null];
+    if (!frenados()) return echar("metil", "Nadan muy rápido. Frénalos: lleva la metilcelulosa a la orilla izquierda.");
+    if (!visto) return [asoma() ? "Uno se está saliendo: alcánzalo con las perillas de la izquierda." : "Búscalo con las perillas de la izquierda.", null];
+    if (!logro.seguido) return ["Síguelo: arrastra las perillas hacia donde lo ves.", null];
+    if (medida.charco == null) return ["No lo pierdas: cuenta cómo late su vacuola de adelante.", null];
+    if (comidas() < 3) return echar("levadura", "Dale de comer: levadura teñida en la orilla izquierda.");
+    if (medida.diluida == null) return echar("destilada", "¡Ya comió! Ahora agua destilada: ¿late más seguido?");
+    if (medida.sal == null) return echar("sal", `Con agua más diluida late ${medida.diluida} veces por minuto. Prueba con sal.`);
+    return [`Con sal le entra menos agua y late más despacio: ${medida.sal}. Guárdalo en tu cuaderno.`, null];
   }
   const frenados = () => metilEn(porta, 0) >= PARAM.metilFrena * 0.9;   // la metilcelulosa ya llegó al centro del cubreobjetos
   // ¿se ve alguno, aunque sea una punta? El cuerpo, como un tramo de su largo con su medio ancho, contra el círculo del campo.
@@ -421,15 +388,13 @@ export async function iniciar(piel) {
     const a = p.largo / 2, c = Math.cos(p.ang), s = Math.sin(p.ang), dx = o.x - p.x, dy = o.y - p.y, u = entre(-a, dx * c + dy * s, a);
     return Math.hypot(dx - u * c, dy - u * s) < CAMPO_40X * 0.46 + p.largo * PARAM.ancho / PARAM.largo / 2;
   });
-  let ultimaPista = "", ultimaLectura = "", ultimoPct = "";
+  let ultimoPct = "";
   function textos() {
-    const p = pista();
-    if (p !== ultimaPista) { $("pista").textContent = p; ultimaPista = p; }
+    const [que, donde] = ahora();
+    PAN.di(dicho && reloj() < dichoHasta ? dicho : que); PAN.senala(donde);
+    const b = $("b-guardar"); b.hidden = medida.charco == null; b.classList.toggle("principal", medida.sal != null);
     const pct = lpm == null ? "—" : String(redondo(lpm));
     if (pct !== ultimoPct) { $("pct").textContent = pct; ultimoPct = pct; }
-    const c = salEn(porta, visto ? visto.x : o.x), a = aguaJunto(c);
-    const l = `Junto al paramecio: ${a === "sal" ? "agua con sal" : a === "diluida" ? "agua más diluida" : a === "charco" ? "agua de charco" : "agua mezclándose"} · gotero: ${gotero.gotas} gotas de ${NOMBRE[gotero.tipo]}` + (comidas() ? ` · vacuolas de alimento: ${comidas()}` : "") + (frenados() ? " · frenado" : comidas() ? "" : " · nada libre, a casi 1 mm por segundo");   // la lectura no pasa de dos renglones: si creciera, la mesa se movería bajo el dedo
-    if (l !== ultimaLectura) { $("lectura").textContent = l; ultimaLectura = l; }
     etiqueta.seguir(reduccionPorFoco(foco) > 2.5);          // se quita sola a los 5 s, al desenfocar o si la parte sale del campo
   }
   const frase = (g) => [g.charco != null ? `en agua de charco ${g.charco}` : "", g.diluida != null ? `en agua más diluida ${g.diluida}` : "", g.sal != null ? `en agua con sal ${g.sal}` : ""].filter(Boolean).join(", ");

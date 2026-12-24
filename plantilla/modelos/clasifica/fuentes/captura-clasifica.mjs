@@ -17,10 +17,11 @@ import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
+import { rutaServida } from "../../kit-instrumentos/fuentes/ruta-servida.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const PAGINA = join(AQUI, "..", "..", "..", "interactivos", "clasifica");
-const SITIO = join(PAGINA, "..");
+const SITIO = join(PAGINA, "..", "..");      // plantilla/: la página usa ../../interfaz/
 const PUERTO = +(process.env.PUERTO || 8003);
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-C", "clasifica-capturas");
 const SOLO = (process.env.SOLO || "").split(",").filter(Boolean);
@@ -28,8 +29,7 @@ const va = (g) => !SOLO.length || SOLO.includes(g);
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
 const srv = createServer((q, r) => {
-  const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = join(SITIO, /^\/(interfaz|pagina)\//.test(u) ? ".." : "", u);      // la interfaz 1.0 y su letra viven junto a interactivos/
+  const f = rutaServida(SITIO, q.url);
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
@@ -74,7 +74,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = ancho ==
   MOVIL = movil; VP = { w: ancho, h: alto };
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? dpr : 1, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
-  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/clasifica/index.html${consulta}` });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/interactivos/clasifica/index.html${consulta}` });
   await hastaQue(() => evalua("!!window.__clasifica && !!document.getElementById('empezar')").catch(() => false), 20000);
   if (consulta.includes("captura")) {
     await evalua("document.getElementById('empezar').click()");
@@ -108,7 +108,9 @@ async function centro(sel) {
     const enMesa = document.getElementById("mesa").contains(e), arriba = enMesa ? Math.max(r.top, m.top) : r.top, abajo = enMesa ? Math.min(r.bottom, m.bottom) : r.bottom;
     return { x: r.left + r.width / 2, y: arriba + Math.min((abajo - arriba) / 2, 22) }; })())`));
 }
-async function tocar(sel, nombre = sel) { const p = await centro(sel); if (!p) { anota(`${nombre}: se encuentra en pantalla`, false); return false; } await w(150); await toque(p.x, p.y); await w(200); return true; }
+async function tocar(sel, nombre = sel) {
+  if (sel !== "#mas > summary" && await evalua(`!!document.querySelector(${JSON.stringify(sel)})?.closest("#mas:not([open])")`)) await tocar("#mas > summary", "Más");      // lo de menos uso vive en «Más»
+  const p = await centro(sel); if (!p) { anota(`${nombre}: se encuentra en pantalla`, false); return false; } await w(150); await toque(p.x, p.y); await w(200); return true; }
 // el texto de la opción correcta de una ficha (la primera del archivo; en pantalla van revueltas)
 const correcta = (idOrg, f) => evalua(`(() => { const o = [...__clasifica.L.datos.organismos, ...__clasifica.L.datos.casos_dificiles].find((x) => x.id === ${JSON.stringify(idOrg)}); return o[${JSON.stringify(f)}].opciones[0]; })()`);
 async function contestarFicha(idOrg, { equivocarse = false } = {}) {
@@ -152,6 +154,16 @@ async function unirPar(a, b) {
 }
 async function arbolCompleto() { for (const [a, b] of UNIONES) { const bs = await T("bosque()"); if (bs.some((h) => h.includes(a) && h.includes(b))) continue; await unirPar(a, b); } }
 
+// interfaz 1.0: una instrucción por pantalla, un solo acento y todo lo que se toca mide 44 px o más
+const unaCosa = async (nombre) => {
+  const v = JSON.parse(await evalua(`JSON.stringify((() => {
+    const ve = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden"; };
+    return { dice: document.getElementById("haz").textContent, acentos: [...document.querySelectorAll("#escena .principal")].filter(ve).length,
+      chicos: [...document.querySelectorAll("#escena button, #escena summary, #escena select")].filter(ve).filter((e) => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map((e) => e.id || e.className),
+      ancho: document.documentElement.scrollWidth <= innerWidth && document.getElementById("mesa").scrollWidth <= document.getElementById("mesa").clientWidth }; })())`));
+  anota(`${nombre}: una instrucción corta, a lo más un acento, botones de 44 px y nada de lado`, v.dice.length > 5 && v.dice.length <= 50 && v.acentos <= 1 && !v.chicos.length && v.ancho, v);
+};
+
 // ---------------------------------------------------------------- copias, arranque y lo que se ve
 {
   const igual = (a, b) => { try { return readFileSync(a).equals(readFileSync(b)); } catch { return false; } };
@@ -168,15 +180,14 @@ if (va("arranque")) {
   anota("abre con su misterio, y el recorrido no se encima", await evalua("!!document.querySelector('dialog#misterio[open]') && !document.getElementById('bienvenida')"));
   await foto("cel-misterio.png");
   await tocar("#misterio button[value=explorar]"); await w(400);
-  anota("bienvenida de 3 tarjetas", await evalua("!!document.getElementById('bienvenida') && !document.getElementById('misterio')"));
-  await foto("cel-bienvenida.png");
+  anota("por su cuenta entra directo, sin recorrido", await evalua("!document.getElementById('bienvenida') && !document.getElementById('misterio')"));
   await cel();
   await hastaQue(() => evalua("[...document.querySelectorAll('#rejilla img')].every((i) => i.complete && i.naturalWidth === 360)"), 8000);
   anota("las 12 tarjetas pintadas cargan (360 px) en 3 columnas", await evalua("(() => { const c = [...document.querySelectorAll('#rejilla .carta')]; return c.length === 12 && c.every((x) => x.querySelector('img').naturalWidth === 360) && new Set(c.slice(0, 3).map((x) => Math.round(x.getBoundingClientRect().top))).size === 1 && c[3].getBoundingClientRect().top > c[0].getBoundingClientRect().bottom; })()"));
   anota("la tarjeta de la euglena existe (llega con el caso difícil)", await evalua("fetch('tarjetas/euglena.webp').then((r) => r.ok)"));
-  await foto("cel-tarjetas.png");
-  for (const v of ["grupos", "arbol"]) { await tocar(`#vistas button[data-vista=${v}]`); await w(400); await foto(`cel-vista-${v}.png`); }
-  anota("las pestañas cambian de vista y el botón principal también", (await E("vista")) === "arbol" && /^Comparar$/.test(await evalua("document.getElementById('b-principal').textContent")) && await evalua("document.getElementById('b-principal').disabled"));
+  await foto("cel-tarjetas.png"); await unaCosa("Seres vivos");
+  for (const v of ["grupos", "arbol"]) { await tocar(`#vistas button[data-vista=${v}]`); await w(400); await foto(`cel-vista-${v}.png`); await unaCosa(v); }
+  anota("las pestañas cambian de vista y el botón principal también", (await E("vista")) === "arbol" && /^Comparar$/.test(await evalua("document.getElementById('b-principal').textContent")) && await evalua("document.getElementById('b-principal').hidden"));
   anota("nada se sale de lado a 390", await evalua("document.documentElement.scrollWidth <= innerWidth && document.getElementById('mesa').scrollWidth <= document.getElementById('mesa').clientWidth"));
 }
 
@@ -185,12 +196,13 @@ if (va("fichas")) {
   await cel();
   await tocar('.carta[data-id="moho"]');
   anota("tocar una tarjeta abre su ficha con la tarjeta pintada", await evalua("!document.getElementById('ficha-org').hidden && document.getElementById('fo-nombre').textContent === 'Moho negro del pan' || /Moho/.test(document.getElementById('fo-nombre').textContent)"));
-  await foto("cel-ficha-moho.png");
+  await foto("cel-ficha-moho.png"); await unaCosa("la ficha");
+  anota("la ficha pregunta una cosa a la vez", await evalua("document.querySelectorAll('#fo-preguntas .fo-opciones').length === 1"));
   await tocar("#fo-observar");
   await hastaQue(async () => (await T("visor()"))?.listo, 10000); await w(900);
   const v = await T("visor()");
   const marco = await evalua("(() => { const c = document.getElementById('fo-lienzo').getBoundingClientRect(); return { w: Math.round(c.width), h: Math.round(c.height) }; })()");
-  anota("«Observar con zoom» abre la foto real en el visor de mosaicos (dentro de la página)", v?.listo && /moho$/.test(v.dir) && marco.w > 300 && marco.h > 150, { v, marco });
+  anota("«Ver la foto real» abre la foto real en el visor de mosaicos (dentro de la página)", v?.listo && /moho$/.test(v.dir) && marco.w > 300 && marco.h > 150, { v, marco });
   const rev = crearRevisor({ cdp, evalua, gancho: "__clasifica", campos: ["#fo-lienzo"] });
   await rev.revisar("ficha moho");
   anota("la foto real no queda en negro", rev.resumen().campos === 1 && rev.resumen().fallas.length === 0, rev.resumen());
@@ -280,7 +292,7 @@ if (va("arbol")) {
   // un árbol con errores: plantas con los hongos
   await evalua("__clasifica.empezarDe({ vista: 'arbol' })"); await w(300);
   for (const [x, y] of [["hormiga", "humano"], ["levadura", "nopal"], ["moho", "chia"], ["cebolla", "maguey"], ["diatomea", "paramecio"], ["levadura", "moho"], ["levadura", "cebolla"], ["levadura", "spirogyra"], ["hormiga", "levadura"], ["hormiga", "diatomea"], ["hormiga", "lactobacilo"]]) await unirPar(x, y);
-  anota("árbol completo: «Comparar» se habilita", (await E("arbol_completo")) && !(await evalua("document.getElementById('b-principal').disabled")));
+  anota("árbol completo: «Comparar» se habilita", (await E("arbol_completo")) && await evalua("(() => { const b = document.getElementById('b-principal'); return !b.disabled && !b.hidden && b.classList.contains('principal'); })()"));
   await foto("cel-arbol-propio.png");
   await tocar("#b-principal");
   const ac = await T("aciertos()");
@@ -381,8 +393,9 @@ async function guiaCompleta0(ancho, alto) {
   await revisarPaso(11, ancho, "compara_hongos");
   anota(`${ancho}: compara lo que predijo con el árbol de consulta`, /Predijiste: Los animales\. Pasó: Los animales\. Tu idea se cumplió/.test(await evalua("document.getElementById('paso-texto').textContent")));
   await botonDelPaso("Guardar en mi cuaderno"); await w(700); await botonDelPaso("Seguir");
+  anota(`${ancho}: llega la euglena con aviso`, (await hastaQue(async () => /euglena/i.test(await aviso()), 4000)) && (await E("euglena_llego")));
+  await hastaQue(async () => !(await aviso()), 8000);      // el aviso ocupa el lugar de la instrucción mientras se lee
   await revisarPaso(12, ancho, "caso");
-  anota(`${ancho}: llega la euglena con aviso`, (await E("euglena_llego")) && /euglena/i.test(await aviso()));
   for (let k = 0; k < 4 && !(await E("euglena_ok")); k++) await seguirFlecha("euglena");
   await revisarPaso(13, ancho, "limites");
   await opcionDelPaso("La euglena está mal estudiada");
@@ -470,8 +483,9 @@ if (va("extras")) {
   anota("compu: la tarjeta de Guíame no tapa la mesa", await evalua("(() => { const t = document.getElementById('pasos').getBoundingClientRect(), m = document.getElementById('mesa').getBoundingClientRect(); return t.left >= m.right || t.right <= m.left || t.top >= m.bottom || t.bottom <= m.top; })()"));
   await evalua("__clasifica.abrirGuia(false)"); await tocar('#vistas button[data-vista=arbol]'); await arbolCompleto(); await tocar("#b-principal"); await w(500);
   await foto("pc-arbol.png");
-  await tocar("#b-sonido"); await w(300);
-  anota("el botón de sonido lo prende", (await evalua("document.getElementById('b-sonido').dataset.activo")) === "true");
+  await tocar("#b-ajustes"); await w(300);
+  anota("«Ajustes» abre los del kit (letra, contraste, movimiento y sonido)", await evalua("!!document.querySelector('dialog[open]')"));
+  await foto("pc-ajustes.png");
 }
 
 console.log("\n" + res.filter((r) => r.ok).length + " de " + res.length + " pruebas bien");

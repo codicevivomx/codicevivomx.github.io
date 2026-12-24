@@ -1,0 +1,25 @@
+/* La interfaz 1.0 («Tinta y vidrio», plantilla/interfaz/) puesta sobre lo que trae el kit. La enlazan las cinco piezas del carril B,
+   después de fundamentos.css, piezas.css y las hojas del kit. No cambia ni la interfaz ni el kit: solo los conecta.
+   1. Los ajustes del alumno viven en <html data-…> (kit/ajustes.js) y la interfaz en <body class="ax">.
+   2. Los diálogos del kit (Ajustes, el cuaderno, el misterio) toman los colores y la letra de la interfaz.
+   Cuando F o A lo pongan en su lugar, este archivo se retira (docs/carriles/B.md, «Pedidos»). */
+
+/* 1. ajustes del alumno */
+html[data-letra-grande="si"] .ax { --e: 1.18; }
+html[data-modo-clase="si"] .ax { --e: 1.65; --trazo: 2; }
+@media (min-width: 1600px) { .ax { --e: 1.65; --trazo: 2; } }                     /* el proyector del salón */
+html[data-alto-contraste="si"] .ax { --v-cuerpo: var(--v-lleno); --v-denso: var(--v-lleno); --raya: var(--tinta); --borde: var(--tinta); --tinta-2: var(--tinta); }
+html[data-movimiento-reducido="si"] .ax { --rapido: 0s; --normal: 0s; --largo: 0s; }
+html[data-movimiento-reducido="si"] :is(.ax, .ax *, .ax *::before, .ax *::after) { animation: none !important; transition: none !important; }
+
+/* 2. los diálogos del kit */
+.ax { --cv-aj-fondo: var(--hoja); --cv-aj-texto: var(--tinta); --cv-aj-suave: var(--tinta-2); --cv-aj-borde: var(--borde); --cv-aj-renglon: var(--hoja-2); --cv-aj-acento: var(--tinta); --cv-aj-sobre-acento: var(--tinta-reves); }
+.ax .cv-amatl { --am-fondo: var(--hoja); --am-hoja: var(--hoja-2); --am-texto: var(--tinta); --am-suave: var(--tinta-2); --am-borde: var(--borde); --am-acento: var(--tinta); --am-sobre: var(--tinta-reves); --am-peligro: var(--peligro); --am-velo: #0a0d12b8; }
+.ax #misterio { --tl-velo: #0a0d12b8; --tl-fondo: var(--hoja); --tl-texto: var(--tinta); --tl-suave: var(--tinta); --tl-borde: var(--borde); --tl-acento: var(--tinta-2); --tl-foco: var(--foco); font-size: var(--t-texto); }
+.ax :is(.cv-aj, .cv-amatl, #misterio, .cv-aj small, .cv-aj h3, .cv-amatl small, .cv-amatl button) { font-family: Inter, system-ui, sans-serif; }
+.ax :is(.cv-aj-cabeza h2, .cv-amatl h2) { font-family: Inter, system-ui, sans-serif; font-weight: 750; letter-spacing: -.02em; }
+.ax :is(.cv-aj-listo, .cv-aj-preparar, .cv-aj-chico, .cv-aj-restablecer, .cv-amatl button) { border-radius: var(--r-control); }
+.ax .cv-aj-seg button { border-radius: var(--r-chico); }
+.ax #misterio h2 { font-size: var(--t-titulo); font-weight: 750; letter-spacing: -.018em; }
+.ax #misterio .kit-bienvenida-num { font-size: var(--t-chica); }
+.ax #misterio .kit-bienvenida-panel { width: min(100%, calc(440px * var(--e))); }

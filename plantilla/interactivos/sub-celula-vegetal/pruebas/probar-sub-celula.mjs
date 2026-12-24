@@ -48,7 +48,7 @@ for (const [ancho, alto] of ANCHOS) {
     return A.evalua(cond);
   };
   try {
-    await A.abrir("sub-celula-vegetal/index.html?calidad=alta", { ancho, alto, dpr: 3, listo: "!!window.__sub && __sub.listo()" });
+    await A.abrir("sub-celula-vegetal/archivo/index.html?calidad=alta", { ancho, alto, dpr: 3, listo: "!!window.__sub && __sub.listo()" });
     let p = await pts();
     await A.toque(p.nucleo.x, p.nucleo.y);
     await A.toque(p.vacuola.x, p.vacuola.y);

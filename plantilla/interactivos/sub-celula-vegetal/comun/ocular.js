@@ -151,11 +151,11 @@ export function pintarCampo(ctx, { R, campo = CAMPO_40X, celulas, foco = 0.5, ni
   const s = (2 * R) / campo, m = campo / 2 * 1.5;
   ctx.save();
   ctx.beginPath(); ctx.arc(R, R, R, 0, 7); ctx.clip();
-  // luz transmitida: blanco apenas lila, más clara al centro
-  if (nivel === "ligera") { ctx.fillStyle = "#F3F0F6"; ctx.fillRect(0, 0, 2 * R, 2 * R); }
+  // luz transmitida: blanca, más clara al centro. El morado de las células es de la cebolla (antocianinas), no de la interfaz
+  if (nivel === "ligera") { ctx.fillStyle = "#F3F5F8"; ctx.fillRect(0, 0, 2 * R, 2 * R); }
   else {
     const g = ctx.createRadialGradient(R, R, 0, R, R, R);
-    g.addColorStop(0, "#FBFAFD"); g.addColorStop(0.75, "#F0ECF5"); g.addColorStop(1, "#DAD3E3");
+    g.addColorStop(0, "#FCFDFE"); g.addColorStop(0.75, "#EEF1F5"); g.addColorStop(1, "#D3D9E1");
     ctx.fillStyle = g; ctx.fillRect(0, 0, 2 * R, 2 * R);
   }
   ctx.translate(R, R); ctx.scale(-s, -s); ctx.rotate(GIRO);                 // invertida y con las hileras inclinadas
@@ -208,7 +208,7 @@ export function pintarCampo(ctx, { R, campo = CAMPO_40X, celulas, foco = 0.5, ni
   ctx.beginPath(); ctx.arc(R, R, R, 0, 7); ctx.clip();
   if (nivel !== "ligera") {
     const g = ctx.createRadialGradient(R, R, R * 0.62, R, R, R);
-    g.addColorStop(0, "rgba(30,20,50,0)"); g.addColorStop(1, "rgba(30,20,50,.3)");
+    g.addColorStop(0, "rgba(16,22,34,0)"); g.addColorStop(1, "rgba(16,22,34,.3)");
     ctx.fillStyle = g; ctx.fillRect(0, 0, 2 * R, 2 * R);
   }
   ctx.restore();

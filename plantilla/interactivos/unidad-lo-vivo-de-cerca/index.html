@@ -5,52 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lo vivo de cerca · unidad · Códice Vivo</title>
 <meta name="description" content="Una laminilla se quedó sin etiqueta: enfócala, busca evidencia y decide si es de planta o de animal.">
-<!-- Unidad «Lo vivo de cerca», etapa 1 (docs/unidad-lo-vivo-de-cerca.md): un recorrido sencillo que conecta lo que ya
-     existe. El microscopio y la célula se abren en un marco solo al tocar su botón. Los huecos se ven como huecos. -->
-<link rel="stylesheet" href="../kit/tema.css">
+<!-- Unidad «Lo vivo de cerca» (docs/unidad-lo-vivo-de-cerca.md). Interfaz 1.0 completa (docs/adoptar-interfaz.md): arriba, lo que se
+     mira; abajo, una sola cosa que hacer. El microscopio y la célula se abren en un marco solo al tocar su botón. -->
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../../interfaz/piezas.css">
 <link rel="stylesheet" href="../kit/ajustes-pantalla.css">
 <link rel="stylesheet" href="../kit/cuaderno.css">
+<link rel="stylesheet" href="../kit/tlamatini.css">
+<link rel="stylesheet" href="../sub-celula-vegetal/comun/kit-interfaz.css">
 <link rel="stylesheet" href="unidad.css">
+<script defer src="../../interfaz/iconos.js"></script>
+<script defer src="../../interfaz/piezas.js"></script>
 <script type="module" src="unidad.js"></script>
 </head>
-<body>
-<header class="cabeza">
-  <div class="cabeza-fila">
-    <p class="sobre">Biología 1.° · Lo vivo de cerca</p>
-    <div id="ajustes" class="cabeza-ajustes"></div>
-  </div>
-  <h1 id="titulo" tabindex="-1">La laminilla sin etiqueta</h1>
-  <ol id="camino" class="camino" aria-label="Pasos de la unidad"></ol>
+<body class="ax" data-tema="claro">
+<header class="tope">
+  <span id="tope-atras"></span>
+  <p class="nombre">Lo vivo de cerca</p>
+  <span id="tope-ajustes"></span>
 </header>
+<ol id="camino" class="camino" aria-label="Pasos de la unidad"></ol>
 
-<main id="paso" class="paso" aria-live="polite"></main>
+<main class="lamina">
+  <div id="vista" class="vista"></div>
+  <section class="panel" aria-labelledby="titulo">
+    <h1 id="titulo" tabindex="-1">La laminilla sin etiqueta</h1>
+    <p id="haz" class="haz" role="status"></p>
+    <div id="paso" class="paso"></div>
+    <div id="mando" class="mando" hidden><button id="seguir" class="boton principal" type="button">Seguir</button></div>
+  </section>
+</main>
 
-<footer class="pie">
-  <div class="pie-fila">
-    <button id="atras" class="boton" type="button">Atrás</button>
-    <button id="seguir" class="boton principal" type="button">Seguir</button>
-  </div>
-  <p id="falta" class="falta" role="status"></p>
-  <p id="aviso-cuaderno" class="falta" role="status"></p>
-  <details class="creditos">
-    <summary>Créditos de las fotos y fuentes</summary>
+<footer class="pie-unidad pie">
+  <details class="mas">
+    <summary>Créditos y empezar de nuevo</summary>
+    <p id="aviso-cuaderno" role="status"></p>
+    <button id="de-nuevo" class="boton" type="button">Empezar de nuevo</button>
+    <span id="de-nuevo-seguro" hidden>
+      Se borra tu avance en este aparato.
+      <button id="de-nuevo-si" class="boton" type="button">Sí, borrar</button>
+      <button id="de-nuevo-no" class="boton" type="button">No</button>
+    </span>
     <ul id="creditos-lista"></ul>
     <p>Datos de la célula: OpenStax, <cite>Biology 2e</cite>, secciones 4.3 y 5.2 (solo como fuente de datos).</p>
   </details>
-  <div class="reinicio">
-    <button id="de-nuevo" class="boton chico" type="button">Empezar de nuevo</button>
-    <span id="de-nuevo-seguro" hidden>
-      Se borra tu avance en este aparato.
-      <button id="de-nuevo-si" class="boton chico" type="button">Sí, borrar</button>
-      <button id="de-nuevo-no" class="boton chico" type="button">No</button>
-    </span>
-  </div>
 </footer>
+
+<dialog id="porque" class="dialogo"></dialog>
 
 <!-- el microscopio o la célula, dentro de la unidad -->
 <section id="marco" class="marco" hidden aria-label="Pieza abierta">
   <div class="marco-barra">
-    <button id="marco-volver" class="boton principal" type="button">Volver a la unidad</button>
+    <span id="marco-atras"></span>
     <p id="marco-estado" class="marco-estado" role="status"></p>
   </div>
   <iframe id="marco-pieza" title="Pieza de la unidad" allow="fullscreen"></iframe>

@@ -1,184 +1,102 @@
-/* Unidad «Lo vivo de cerca». Letra: kit/tema.css. Primero celular; el proyector al final. */
-/* TODOS los colores de la unidad están aquí y solo aquí; abajo no se escribe ninguno. Por ahora son los de kit/tema.css, sin
-   paleta nueva. Cuando F entregue la base de plantilla/interfaz/ se cambian estas líneas: el fondo y la etiqueta son hoy
-   crema y tienen que dejar de serlo (nada de crema, beige, amarillo pálido, papel, café ni sepia). */
-:root {
-  --u-fondo: var(--crema);
-  --u-superficie: var(--papel);
-  --u-texto-2: var(--tinta-2);
-  --u-borde-fuerte: var(--tinta-3);
-  --u-texto: var(--tinta);
-  --u-linea: var(--linea);
-  --u-accion-suave: var(--anil-suave);
-  --u-accion: var(--anil);
-  --u-sobre-accion: #fff;
-  --u-alerta: var(--coral-osc);
-  --u-foco: var(--coral);
-  --u-bien: #1d6b43;
-  --u-vidrio: rgba(220, 238, 232, .5);
-  --u-vidrio-borde: #9db8a8;
-  --u-etiqueta: #f3f1ea;
-  --u-etiqueta-texto: #1c2333;
-  --u-etiqueta-texto-2: #525a6b;
-  --u-ocular: #111;
-  --u-ocular-aro: #15161a;
-  --u-sombra: var(--sombra);
+/* Unidad «Lo vivo de cerca» sobre la interfaz 1.0 (plantilla/interfaz/). Aquí solo va lo propio: la lámina (arriba lo que se mira,
+   abajo lo que se hace), las laminillas y el ocular. Los colores son los de la interfaz; los propios están en este bloque. */
+.ax {
+  --u-fondo: var(--hoja-2);
+  --u-vidrio: linear-gradient(115deg, #ffffffd9, #ffffff66 34%, #dfe9f580 60%, #ffffffb3);
+  --u-canto: #8fa3bb;
+  --u-tinte: #d9528f;                                /* el colorante rosa de las dos laminillas de la misión */
+  --u-aro: #1b2029; --u-aro-luz: #55617480;
 }
-html { font-size: 17px; }
-html[data-letra-grande="si"] { font-size: 20px; }
-html, body { background: var(--u-fondo); color: var(--u-texto); }
-body { margin: 0; min-height: 100vh; font: 1rem/1.5 var(--ui); display: flex; flex-direction: column; }
+.ax[data-tema="oscuro"] { --u-fondo: #0b0e13; --u-canto: #a9bbd1; }
+
+html { height: 100%; background: #edf0f5; }
+body { margin: 0; min-height: 100%; display: flex; flex-direction: column; background: var(--u-fondo); color: var(--tinta); transition: background-color var(--largo); }
 body.con-marco { overflow: hidden; }
-.cabeza, .paso, .pie { width: 100%; max-width: 40rem; margin: 0 auto; padding: 0 16px; }
-.cabeza { padding-top: var(--arriba); }
-.cabeza-fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
-.sobre { margin: 0; font-size: .82rem; font-weight: 600; letter-spacing: .02em; color: var(--u-texto-2); }
-h1 { margin: 4px 0 10px; font-size: 1.7rem; line-height: 1.1; outline: none; }
-h3 { margin: 18px 0 8px; font-size: 1.02rem; }
-p { margin: 0 0 12px; }
-.fuerte { font-weight: 600; }
-.tenue { color: var(--u-texto-2); }
-.bien { color: var(--u-bien); font-weight: 600; }
-.bien::before { content: "✓ "; }
-.aviso { color: var(--u-alerta); font-weight: 600; min-height: 1.5em; }
-.aviso:empty { min-height: 0; margin: 0; }
+.boton.principal { width: 100%; }
 
-/* el camino: ocho pasos, solo se puede volver a los ya vistos */
-.camino { list-style: none; display: flex; gap: 4px; margin: 0 0 14px; padding: 0; }
+/* ------------------------------------------------ arriba: regresar, nombre y ajustes, siempre en el mismo lugar */
+.tope { position: relative; z-index: 2; display: grid; grid-template-columns: var(--toque) 1fr var(--toque); align-items: center; gap: var(--s2); padding: max(var(--s2), env(safe-area-inset-top)) var(--s3) 0; }
+.tope .boton { background: none; } .tope .boton:hover { background: var(--hoja-3); }
+.tope #atras:disabled { visibility: hidden; }
+.nombre { font-weight: var(--peso); text-align: center; }
+/* el camino: ocho tramos; se toca una franja de 44 px aunque se vea una raya */
+.camino { display: flex; gap: calc(5px * var(--e)); margin: calc(-10px * var(--e)) var(--s4); }
 .camino li { flex: 1; }
-.camino button { width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: var(--u-linea); color: var(--u-texto-2);
-  font: 600 .82rem var(--ui); cursor: pointer; display: grid; place-items: center; }
-.camino li[data-visto="true"] button { background: var(--u-accion-suave); color: var(--u-accion); }
-.camino li[aria-current] button { background: var(--u-accion); color: var(--u-sobre-accion); }
+.camino button { display: grid; align-items: center; width: 100%; height: calc(44px * var(--e)); padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r-chico); }
+.camino button::before { content: ""; height: calc(5px * var(--e)); border-radius: 9px; background: var(--raya); transition: background-color var(--normal); }
+.camino li[data-visto="true"] button::before { background: var(--tinta-2); }
+.camino li[aria-current] button::before { background: var(--tinta); height: calc(9px * var(--e)); }
 .camino button:disabled { cursor: default; }
-.camino em { display: none; font-style: normal; }
 
-.paso { flex: 1; padding-bottom: 8px; }
+/* ------------------------------------------------ la lámina */
+.lamina { flex: 1 0 auto; display: grid; grid-template-rows: minmax(calc(210px * var(--e)), 1fr) auto; min-height: calc(100dvh - 78px * var(--e)); }
+.vista { position: relative; container-type: size; display: grid; place-items: center; min-width: 0; overflow: hidden; }
+.panel { position: relative; padding: var(--s4) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); background: var(--hoja); border-radius: calc(26px * var(--e)) calc(26px * var(--e)) 0 0; }
+h1 { margin: 0 0 var(--s1); font-size: calc(25px * var(--e)); font-weight: 750; line-height: 1.14; letter-spacing: -.022em; text-wrap: balance; outline: none; }
+.haz { color: var(--tinta-2); text-wrap: pretty; }
+.haz[data-ojo="si"] { color: var(--tinta); font-weight: 600; }
+.paso { display: grid; gap: var(--s2); } .paso:not(:empty) { margin-top: var(--s3); }
+.mando { position: sticky; bottom: 0; z-index: 2; margin-top: var(--s3); padding-bottom: max(var(--s2), env(safe-area-inset-bottom)); }
+.mando:not([hidden]) { animation: sube var(--normal) var(--resorte); } @keyframes sube { from { translate: 0 14px; opacity: 0; } }
+.fila { display: flex; flex-wrap: wrap; gap: var(--s2); } .fila .boton { flex: 1 1 auto; }
 
-/* botones (como los del kit, sin su hoja: aquella fija el alto de la página y esta se desplaza) */
-.boton { min-height: 48px; padding: 0 18px; border: 1px solid var(--u-linea); border-radius: 12px; background: var(--u-superficie); color: var(--u-texto);
-  font: 600 1rem var(--ui); cursor: pointer; }
-.boton:active { transform: scale(.98); }
-.boton.principal { background: var(--u-accion); border-color: transparent; color: var(--u-sobre-accion); }
-.boton:disabled { opacity: .45; cursor: default; }
-.boton.grande { display: block; width: 100%; min-height: 56px; margin: 6px 0 12px; font-size: 1.05rem; }
-.boton.chico { min-height: 44px; padding: 0 14px; font-size: .92rem; }
-.boton.redondo { min-width: 48px; min-height: 48px; padding: 0; font-size: 1.3rem; }
-:focus-visible { outline: 3px solid var(--u-foco); outline-offset: 2px; }
+/* ------------------------------------------------ las laminillas (25 × 75 mm, como las de verdad) */
+.caja { display: flex; align-items: center; justify-content: center; gap: 5cqw; }
+.laminilla { position: relative; width: min(25cqw, 27cqh); aspect-ratio: 1 / 3; border-radius: calc(4px * var(--e)); background: var(--u-vidrio); box-shadow: inset 0 0 0 1px var(--u-canto), inset 2px 0 0 #fff, 0 22px 28px -20px #0b162680; }
+.laminilla::before { content: ""; position: absolute; left: 9%; right: 9%; top: 34%; aspect-ratio: 1; border-radius: 2px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--u-canto) 70%, transparent); background: radial-gradient(closest-side, color-mix(in srgb, var(--u-tinte) 62%, transparent) 30%, color-mix(in srgb, var(--u-tinte) 26%, transparent) 62%, transparent 78%), #ffffff59; }
+.laminilla i { position: absolute; inset: 0 0 auto; height: 25%; display: grid; place-items: center; background: #fff; color: #0d1015; border-radius: calc(4px * var(--e)) calc(4px * var(--e)) 0 0; font-style: normal; font-weight: 650; font-size: min(var(--t-chica), 6.2cqw); }
+.laminilla.sin { rotate: 4deg; translate: 0 -5%; } .laminilla.sin i { font-size: min(var(--t-grande), 9cqw); font-weight: 800; box-shadow: inset 0 0 0 calc(2.5px * var(--e)) #0d1015; }
+.laminilla.echada { width: min(92cqw, 190cqh, calc(560px * var(--e))); aspect-ratio: 3 / 1.12; }
+.laminilla.echada::before { left: auto; right: 13%; top: 16%; width: 25%; }
+.laminilla.echada i { inset: 0 auto 0 0; width: 50%; height: auto; padding: 0 4%; place-content: center start; justify-items: start; gap: .15em; text-align: left; border-radius: calc(4px * var(--e)) 0 0 calc(4px * var(--e)); line-height: 1.22; font-size: min(var(--t-chica), 4cqw); font-weight: 500; }
+.laminilla.echada b { font-size: 1.16em; font-weight: 750; }
 
-.opciones { display: grid; gap: 8px; margin-bottom: 10px; }
-.opcion { min-height: 52px; padding: 8px 14px; text-align: left; border: 1.5px solid var(--u-linea); border-radius: 12px; background: var(--u-superficie);
-  color: var(--u-texto); font: 500 1rem/1.3 var(--ui); cursor: pointer; }
-.opcion[aria-pressed="true"] { border-color: var(--u-accion); background: var(--u-accion-suave); font-weight: 600; }
-.opcion[aria-pressed="true"]::before { content: "● "; color: var(--u-accion); }
+/* ------------------------------------------------ el microscopio del paso 2 (fotos/microscopio.webp: la portada de la pieza, con enfriar-capas.py) */
+.aparato { height: min(94cqh, 130cqw); width: auto; }
 
-/* un hueco: lo que todavía no existe, dicho claro */
-.hueco { margin: 14px 0; padding: 12px 14px; border: 2px dashed var(--u-borde-fuerte); border-radius: 12px; background: transparent; color: var(--u-texto-2); font-size: .95rem; }
-.hueco strong { color: var(--u-texto); }
+/* ------------------------------------------------ el ocular: la foto real, o la célula pintada */
+.ocular { position: relative; width: min(94cqw, 94cqh); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #000; box-shadow: 0 0 0 calc(7px * var(--e)) var(--u-aro), 0 0 0 calc(8px * var(--e)) var(--u-aro-luz), 0 0 90px -10px #8fb4ff40; }
+.ocular[data-mueve] { touch-action: none; cursor: grab; } .ocular[data-mueve]:active { cursor: grabbing; }
+.ocular::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 4cqh 1cqh #000000a6; }
+.lente { position: absolute; inset: 0; transition: transform var(--largo) var(--suave); } .lente.sigue { transition: none; }
+.lente img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; transition: filter var(--rapido); }
+.ocular canvas { width: 100%; height: 100%; display: block; }
+.vista .acerca { position: absolute; right: var(--s4); bottom: var(--s4); }
+.vista .acerca.sobre { position: absolute; }
+.par { display: flex; gap: 5cqw; } .par figure { display: grid; gap: var(--s2); justify-items: center; font-weight: 600; font-size: var(--t-chica); } .par .ocular { width: min(43cqw, 78cqh); }
 
-/* misterio: la caja de laminillas, dibujada con cajas */
-.caja-laminillas { display: flex; gap: 10px; justify-content: center; padding: 18px 12px; margin: 4px 0 16px; border-radius: 14px; background: var(--u-superficie);
-  box-shadow: var(--u-sombra); }
-.laminilla { width: 22%; max-width: 4.5rem; aspect-ratio: 1 / 3; border: 1.5px solid var(--u-vidrio-borde); border-radius: 4px; background: var(--u-vidrio);
-  display: flex; align-items: flex-end; }
-.laminilla i { width: 100%; padding: 10px 2px; background: var(--u-etiqueta); border-top: 1px solid var(--u-linea); font: 600 .82rem var(--ui); text-align: center;
-  color: var(--u-texto-2); font-style: normal; }
-.laminilla.sin { border-color: var(--u-foco); }
-.laminilla.sin i { color: var(--u-foco); font-size: 1.3rem; }
+/* el enfoque: deslizar, o de a poquito con los botones */
+.enfoque { display: grid; grid-template-columns: var(--toque) 1fr var(--toque); align-items: end; gap: var(--s1); }
+.enfoque .desliza { padding-inline: var(--s1); min-width: 0; } .enfoque .desliza output { display: none; }
 
-/* el visor: la foto real dentro de un ocular */
-.visor { margin: 0 0 12px; }
-.ocular { position: relative; width: min(100%, 22rem); aspect-ratio: 1; margin: 0 auto 10px; border-radius: 50%; overflow: hidden; background: var(--u-ocular);
-  border: 6px solid var(--u-ocular-aro); touch-action: none; cursor: grab; }
-.lente { position: absolute; inset: 0; will-change: transform; }
-.lente img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.visor-estado { text-align: center; font-size: .95rem; color: var(--u-texto-2); margin-bottom: 8px; }
-.visor-controles { display: flex; align-items: center; gap: 8px; }
-.visor-controles label { font-weight: 600; font-size: .92rem; }
-.visor-controles input[type="range"] { flex: 1; min-width: 0; height: 48px; accent-color: var(--u-accion); }
+.resumen { display: grid; gap: var(--s3); width: min(90cqw, calc(430px * var(--e))); max-height: 96cqh; overflow: auto; grid-template-columns: auto 1fr; align-items: center; }
+.resumen .ocular { width: calc(84px * var(--e)); box-shadow: 0 0 0 3px var(--u-aro); } .resumen dl { display: grid; gap: var(--s1); } .resumen dt { font-size: var(--t-chica); font-weight: 600; color: var(--tinta-2); } .resumen dd { font-weight: 600; line-height: 1.25; }
+.resumen .ancho { grid-column: 1 / -1; }
 
-/* paso 3: la foto se queda arriba mientras se contesta, y la pregunta (una a la vez) queda junto a ella */
-.paso[data-paso="muestra"] .visor { display: contents; }
-.paso[data-paso="muestra"] .ocular-fijo { position: sticky; top: 0; z-index: 3; margin: 0 -16px 8px; padding: 6px 16px; background: var(--u-fondo); }
-.paso[data-paso="muestra"] .ocular { width: min(100%, 22rem, 46vh); margin-bottom: 0; }
-.paso[data-paso="muestra"] .visor-controles { margin-bottom: 12px; }
-.observa { scroll-margin-top: calc(min(22rem, 46vh) + 16px); }      /* al llevarla a la vista queda bajo la foto fija, no detrás */
-.observa .cuenta { margin: 0; font-size: .85rem; font-weight: 600; color: var(--u-texto-2); }
-.observa h3 { margin-top: 2px; }
-.hechas { list-style: none; margin: 0 0 8px; padding: 0; font-size: .92rem; color: var(--u-bien); }
-.hechas li::before { content: "✓ "; }
+.hueco { padding: var(--s3); border: 2px dashed var(--borde); border-radius: var(--r-chico); color: var(--tinta-2); font-size: var(--t-chica); }
 
-.lo-visto { margin: 0 0 6px; padding-left: 1.2em; color: var(--u-texto-2); }
-.etiqueta-caja { margin-top: 8px; }
-.etiqueta { display: grid; gap: 2px; padding: 12px 14px; margin-bottom: 10px; background: var(--u-etiqueta); border: 1px solid var(--u-linea); border-radius: 6px;
-  box-shadow: var(--u-sombra); color: var(--u-etiqueta-texto); }
-.etiqueta b { font-size: 1.1rem; }
-.etiqueta small { color: var(--u-etiqueta-texto-2); font-size: .9rem; }
+/* ------------------------------------------------ al final: créditos y empezar de nuevo */
+.pie-unidad { padding: 0 var(--s4) env(safe-area-inset-bottom); background: var(--hoja); font-size: var(--t-chica); color: var(--tinta-2); }
+.mas summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; } .mas ul { margin: var(--s3) 0; display: grid; gap: var(--s1); } .mas a { color: inherit; overflow-wrap: anywhere; } .mas p { padding-bottom: var(--s3); } .mas p:empty { display: none; }
+#porque { padding: 0; background: none; overflow: visible; } #porque .porque { max-height: calc(100dvh - 32px); overflow: auto; }
 
-.porque { margin: 10px 0 14px; padding: 12px 14px; border-left: 4px solid var(--u-accion); background: var(--u-superficie); border-radius: 0 10px 10px 0; }
-.porque p { margin: 0 0 6px; }
-.porque summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--u-accion); cursor: pointer; }
-.porque details details { margin-left: 10px; }
-
-.lista-hecho { list-style: none; margin: 0 0 12px; padding: 0; }
-.lista-hecho li { padding: 4px 0; color: var(--u-texto-2); }
-.lista-hecho li::before { content: "○ "; }
-.lista-hecho li[data-hecho="true"] { color: var(--u-bien); font-weight: 600; }
-.lista-hecho li[data-hecho="true"]::before { content: "✓ "; }
-.resumen { margin: 0 0 12px; padding: 12px 14px; background: var(--u-superficie); border-radius: 12px; box-shadow: var(--u-sombra); }
-.resumen dt { font-size: .82rem; font-weight: 600; color: var(--u-texto-2); }
-.resumen dd { margin: 0 0 10px; }
-
-.pie { padding-bottom: var(--abajo); border-top: 1px solid var(--u-linea); padding-top: 12px; }
-.pie-fila { display: flex; gap: 10px; }
-.pie-fila .boton { flex: 1; }
-.pie-fila .principal { flex: 2; }
-.falta { min-height: 1.5em; margin: 8px 0; font-size: .95rem; color: var(--u-texto-2); }
-.falta:empty + .falta:empty { min-height: 0; margin: 0; }
-.creditos { font-size: .82rem; color: var(--u-texto-2); }
-.creditos summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
-.creditos ul { margin: 0 0 8px; padding-left: 1.2em; }
-.creditos a { color: var(--u-accion); overflow-wrap: anywhere; }
-.reinicio { margin: 8px 0 4px; font-size: .9rem; color: var(--u-texto-2); }
-
-/* el marco: el microscopio o la célula, a pantalla completa, con su barra para volver */
+/* ------------------------------------------------ el marco: el microscopio o la célula a pantalla completa */
 .marco { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--u-fondo); }
-.marco[hidden] { display: none; }
-.marco-barra { display: flex; align-items: center; gap: 10px; padding: max(6px, env(safe-area-inset-top)) 10px 6px; background: var(--u-superficie);
-  border-bottom: 1px solid var(--u-linea); }
-.marco-barra .boton { min-height: 44px; flex: none; padding: 8px 14px; font-size: .95rem; }
-.marco-estado { margin: 0; font-size: .88rem; line-height: 1.25; color: var(--u-texto-2); }
+.marco-barra { display: flex; align-items: center; gap: var(--s3); padding: max(6px, env(safe-area-inset-top)) var(--s3) 6px; background: var(--hoja); }
+.marco-barra .boton { width: auto; min-height: 44px; } .marco-barra .boton.principal { padding-inline: var(--s3) var(--s4); }
+.marco-estado { font-size: var(--t-chica); line-height: 1.25; font-weight: 600; }
 .marco iframe { flex: 1; width: 100%; border: 0; }
 
-html[data-alto-contraste="si"] .opcion, html[data-alto-contraste="si"] .boton { border-color: var(--u-texto); }
-html[data-movimiento-reducido="si"] .boton:active { transform: none; }
-
-/* pantallas anchas: los nombres de los pasos caben */
-@media (min-width: 700px) {
-  .camino em { display: inline; margin-left: 6px; }
-  .camino button { display: flex; justify-content: center; align-items: center; }
-  .opciones { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-}
-/* proyector, a 3 m: letra grande, un mensaje y la muestra casi a toda la pantalla */
-@media (min-width: 1600px) { html { font-size: 26px; } }
-html[data-modo-clase="si"] { font-size: 26px; }
-@media (min-width: 1100px) {
-  html[data-modo-clase="si"] .cabeza, html[data-modo-clase="si"] .paso, html[data-modo-clase="si"] .pie { max-width: 62rem; }
-  html[data-modo-clase="si"] .ocular { width: min(100%, 56vh); }
-  html[data-modo-clase="si"] .creditos, html[data-modo-clase="si"] .reinicio { display: none; }
-}
-/* pantalla ancha, paso 3: la foto a la izquierda y la pregunta a su lado */
+/* ------------------------------------------------ ancho: lo que se mira a la izquierda, lo que se hace a la derecha */
 @media (min-width: 900px) {
-  .paso[data-paso="muestra"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; align-content: start; }
-  .paso[data-paso="muestra"] > p:first-child { grid-column: 1 / -1; }
-  .paso[data-paso="muestra"] .ocular-fijo { grid-column: 1; grid-row: 2 / span 3; position: static; margin: 0 0 8px; padding: 0; }
-  .paso[data-paso="muestra"] .ocular { width: min(100%, 62vh); }
-  .paso[data-paso="muestra"] .visor-estado { grid-column: 1; grid-row: 5; }
-  .paso[data-paso="muestra"] .visor-controles { grid-column: 1; grid-row: 6; }
-  .paso[data-paso="muestra"] .observa { grid-column: 2; grid-row: 2; }
-  .paso[data-paso="muestra"] .aviso { grid-column: 2; grid-row: 3; }
+  .lamina { grid-template: minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr); padding: 0 var(--s5) var(--s4) 0; min-height: calc(100dvh - 78px * var(--e) - 44px); }
+  .panel { align-self: center; border-radius: var(--r-tarjeta); padding: var(--s5); } .camino { margin-inline: var(--s5); } .tope { padding-inline: var(--s4); }
+  h1 { font-size: calc(32px * var(--e)); margin-bottom: var(--s2); } .paso:not(:empty) { margin-top: var(--s4); } .mando { padding-bottom: 0; margin-top: var(--s4); }
+  .pie-unidad { background: none; }
 }
-@media (min-width: 1600px) {
-  .cabeza, .paso, .pie { max-width: 62rem; }
-  .ocular { width: min(100%, 56vh); }
-}
+html[data-modo-clase="si"] .pie-unidad { display: none; }
+/* acostado en el celular: dos columnas sin aire de más */
+@media (max-height: 480px) and (min-width: 600px) { .lamina { grid-template: minmax(0, 1fr) / 1fr 1fr; min-height: calc(100dvh - 70px); } .panel { border-radius: var(--r-tarjeta) 0 0 0; } }
+
+/* el círculo de la opción elegida engordaba hacia afuera y empujaba el texto (pedido a F) */
+.opcion::before { box-sizing: border-box; width: calc(26px * var(--e)); height: calc(26px * var(--e)); }

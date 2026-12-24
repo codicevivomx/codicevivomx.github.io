@@ -1551,6 +1551,7 @@ Sale de `origin/integracion/ronda-3` y trae `6c1cda86`. Detalle: `docs/unidad-lo
 Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dentro; GitHub corre `motores`, `unidad-1..3`,
 `sub-celula-1..3` y `paramecio-1..3` (un ancho por tanda, `SIN_MEDIR=1`); y `revisar:motores` acepta «no aplica» con razón en
 `<pieza>/motores.json` (ver `docs/motores.md`). Te toca declarar lo que no aplique a la unidad, la célula y el paramecio.
+
 ### 23 dic (noche) · los motores en célula, Clasifica y Vacunas · rama `unidades/lo-vivo-motores`
 
 **Célula vegetal** (`sub-celula-vegetal/c/` y `comun/`; detalle en `docs/sub-simuladores.md` §1)
@@ -1593,6 +1594,41 @@ Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dent
   juntaba con «Tu texto no se guarda»; ahora sale solo, también con prueba.
 - **Sin probar:** celular de verdad, sonido con el oído y proyector.
 - **Rendimiento sin medir.** Sin triángulos; `armado/vacunas.js` pasa de 126 a 143 KB.
+
+### 23 dic (noche) · cierre de las cuatro piezas y diseño de «El canal» · rama `unidades/lo-vivo-motores`
+
+- **`motores.json` en las cuatro.** Maitl, Ollin y Tlahcuilo no aplican en la unidad, Clasifica ni Vacunas: quedan 3 de 3. En la célula solo
+  Tlahcuilo no aplica: queda 3 de 5, con Maitl y Ollin pendientes. El paramecio sigue en 0 de 6: no entró en este encargo.
+- **Al día con `integracion/ronda-3`** (Tlamatini y Amatl 1.1.0). La unidad y la célula cargan ahora `kit/tlamatini.css`: sin ella, la tarjeta
+  del misterio salía sin marco. `probar-motores` de las dos, limpias a 360 y a 390.
+- **Interfaz:** F no ha entregado `docs/adoptar-interfaz.md`. No se tocó ningún color.
+- **«El canal»:** investigación y diseño en `docs/el-canal.md`. Solo texto.
+
+**Pedidos que salen de «El canal»** (ninguno urge: la pieza espera a Gato)
+- (19) **D · Ollin:** ¿cabe un módulo chico de redes (nodos, flechas, qué se queda sin comida), sin poblaciones?
+- (20) **E · Tlamatini:** una comparación cuyo resultado sea «no se sabe», sin marcar acierto ni error. **Amatl:** una página para una red dibujada.
+- (21) **A · Maitl:** el gesto «unir A con B», con teclado. **Tlahcuilo:** ¿ya dibuja animales con huesos y muchas plantas en una sola llamada?
+- (22) **G · agua:** los canales de hoy tienen 1.5 m de hondo en promedio y de 4 a 6 m de ancho (FAO). Haría falta la vista desde abajo del agua.
+
+### 23 dic (noche) · interfaz 1.0 en las cinco piezas · rama `unidades/lo-vivo-motores`
+
+- **Unidad, célula, paramecio, Clasifica y Vacunas** usan la interfaz 1.0 completa: HTML, piezas e íconos de `plantilla/interfaz/`, no solo los
+  colores. Sin crema, café ni morado en la interfaz. El morado que queda es el de las células: es el color de la muestra.
+- **Una instrucción por pantalla** y un solo botón con acento. Lo demás está en «Más», en «Con botones» o en Ajustes.
+- **Imágenes:** se enfriaron las capas de la célula y del paramecio, y las 13 tarjetas de Clasifica (`enfriar-capas.py`, `enfriar-tarjetas.py`).
+  Portadas nuevas de Clasifica y Vacunas. No se tocó ningún organismo.
+- **Célula:** `sub-celula-vegetal/index.html` abre la versión final. El prototipo café está en `archivo/`.
+- **Rendimiento sin medir.**
+
+**Pedidos que salen de la interfaz**
+- (23) **F · interfaz:** `.opcion[aria-checked]::before` engorda hacia afuera y empuja el texto 10 px. Falta `box-sizing: border-box`. Está
+  corregido en `unidad.css` y `clasifica.css`; se quita al arreglarse en `piezas.css`.
+- (24) **F y A · puente del kit:** lo que el kit pinta por su cuenta (Ajustes, cuaderno, misterio, avisos) toma los colores 1.0 con
+  `sub-celula-vegetal/comun/kit-interfaz.css`. Conviene que viva en `plantilla/interfaz/` o en el kit: hoy lo cargan cinco piezas desde una carpeta mía.
+  Lo mismo `comun/carcasa.css` y `comun/carcasa.js`, para otras actividades de mesa.
+- (25) **A · estándar y auditoría:** las piezas ya no traen botón de sonido suelto ni recorrido de bienvenida: el volumen está en Ajustes y la práctica empieza
+  directo. El estándar todavía pide los dos.
+- (26) **C · sonido:** `vacunas/tarjeta.elige` sigue declarado y ya no suena.
 
 ## 23 dic · De D · Panel de motores (rama `motores/panel`)
 

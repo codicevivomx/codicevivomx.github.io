@@ -78,6 +78,7 @@ arranque ni procesador frenado). D las corre en una sola ronda, con la PC libre:
 | B | `plantilla/interactivos/clasifica/` con Tlamatini y Amatl (23 dic, noche) | no tiene niveles: actividad 2D | Arranque hasta poder tocar «Investigar». `armado/clasifica.js` queda en 143 KB sin comprimir (antes 125); triángulos 0, imágenes sin cambio | Arranque de 5 s |
 | B | `plantilla/interactivos/vacunas/` con Tlamatini y Amatl (23 dic, noche) | no tiene niveles: actividad 2D | Arranque hasta poder tocar «Investigar», y cuadros por segundo mientras corre el brote. `armado/vacunas.js`: 143 KB sin comprimir (antes 126); triángulos 0, imágenes sin cambio | Arranque de 5 s · 30 cuadros por segundo |
 | B | `plantilla/interactivos/sub-paramecio/` | ligera | Lo mismo. Cambió dónde se dibuja la etiqueta del ocular y las tiras de papel usadas | 30 cuadros por segundo o más |
+| B | Las cinco piezas con la interfaz 1.0 (23 dic, noche): unidad, célula, paramecio, Clasifica y Vacunas | ligera, donde hay niveles | Repetir las filas de arriba: cambiaron el HTML, los estilos y las capas. El vidrio (`backdrop-filter`) va encima del ocular en la unidad. Sin triángulos. `armado/clasifica.js`, 150 KB, y `armado/vacunas.js`, 149 KB, sin comprimir | Los mismos de cada fila |
 
 Para medir célula y paramecio basta correr sus suites **sin** `SIN_MEDIR=1` (`sub-celula-vegetal/pruebas/probar-look-dev.mjs <carpeta> c <ancho>`,
 `sub-paramecio/pruebas/probar-paramecio.mjs`): el bloque de «ligera con CPU ×6» es la medición.

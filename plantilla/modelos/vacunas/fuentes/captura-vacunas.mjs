@@ -18,10 +18,11 @@ import { COPIAS } from "./copiar-a-la-pagina.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { correr } from "../../../interactivos/vacunas/brote.js";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
+import { rutaServida } from "../../kit-instrumentos/fuentes/ruta-servida.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const PAGINA = join(AQUI, "..", "..", "..", "interactivos", "vacunas");
-const SITIO = join(PAGINA, "..");
+const SITIO = join(PAGINA, "..", "..");      // plantilla/: la página usa ../../interfaz/
 const PUERTO = +(process.env.PUERTO || 8003);
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-C", "vacunas-capturas");
 const SOLO = (process.env.SOLO || "").split(",").filter(Boolean);
@@ -29,8 +30,7 @@ const va = (g) => !SOLO.length || SOLO.includes(g);
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".svg": "image/svg+xml", ".glb": "model/gltf-binary", ".png": "image/png", ".jpg": "image/jpeg", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
 const srv = createServer((q, r) => {
-  const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = join(SITIO, /^\/(interfaz|pagina)\//.test(u) ? ".." : "", u);      // la interfaz 1.0 y su letra viven junto a interactivos/
+  const f = rutaServida(SITIO, q.url);
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
@@ -75,7 +75,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = 3) {
   MOVIL = movil; VP = { w: ancho, h: alto };
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: movil ? dpr : 1, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
-  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/vacunas/index.html${consulta}` });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/interactivos/vacunas/index.html${consulta}` });
   await hastaQue(() => evalua("!!window.__vacunas && !!document.getElementById('empezar')").catch(() => false), 20000);
   if (consulta.includes("captura")) {
     await evalua("document.getElementById('empezar').click()");
@@ -112,6 +112,7 @@ async function centro(sel) {
 // antes de tocar, que bajo el dedo esté de verdad lo que se busca (la mesa puede desplazarse sola para mostrar lo que señala
 // la flecha; un toque a destiempo caía en la barra de vacunados, que está justo arriba de las predicciones)
 async function tocar(sel, nombre = sel) {
+  if (sel !== "#mas > summary" && await evalua(`!!document.querySelector(${JSON.stringify(sel)})?.closest("#mas:not([open])")`)) await tocar("#mas > summary", "Más");      // lo de menos uso vive en «Más»
   for (let k = 0; k < 4; k++) {
     const p = await centro(sel); if (!p) { anota(`${nombre}: se encuentra en pantalla`, false); return false; }
     await w(150);
@@ -136,21 +137,19 @@ async function brote(pred) {
 }
 const real = (v) => correr(v, 1);
 const predDe = (pct) => (pct <= 20 ? "pocos" : pct <= 65 ? "mitad" : "casi_todos");
-// SOLO=portada: rehace modelos/vacunas/portada.webp (720 × 900) con el patio a media epidemia (30 % vacunados) y sale
-if (SOLO.includes("portada")) {
-  await abrir(412, 915, true, "?captura=1", 2);
-  await tocar('#vistas button[data-vista=brote]'); await w(500);
-  await vacunar(30); await tocar('#predecir .boton[data-pred=mitad]'); await tocar("#b-soltar");
-  await hastaQue(async () => (await evalua("+((/Enfermos ahora: ([0-9]+)/.exec(document.getElementById('patio-cuenta').textContent) || [0, 0])[1])")) >= 25, 20000);
-  const b64 = await evalua(`(() => { const p = document.getElementById('patio'), c = document.createElement('canvas'); c.width = 720; c.height = 900;
-    const g = c.getContext('2d'); g.fillStyle = getComputedStyle(document.body).getPropertyValue('--papel').trim() || '#f6f1e6'; g.fillRect(0, 0, 720, 900);
-    const k = Math.min(680 / p.width, 860 / p.height), w = p.width * k, h = p.height * k; g.drawImage(p, (720 - w) / 2, (900 - h) / 2, w, h);
-    return c.toDataURL('image/webp', 0.88).split(',')[1]; })()`);
-  writeFileSync(join(AQUI, "..", "portada.webp"), Buffer.from(b64, "base64"));
-  console.log("portada lista"); ws.close(); ch.kill(); srv.close(); process.exit(0);
-}
+// (la portada se rehace con fuentes/portada.py)
 // la copia de los datos en la página tiene que ser idéntica (el servidor no ve datos-instrumentos)
 for (const [de, a] of COPIAS) anota(`copia idéntica: ${a}`, readFileSync(de).equals(readFileSync(join(PAGINA, a))));
+
+// interfaz 1.0: una instrucción por pantalla, un solo acento y todo lo que se toca mide 44 px o más
+const unaCosa = async (nombre) => {
+  const v = JSON.parse(await evalua(`JSON.stringify((() => {
+    const ve = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden"; };
+    return { dice: document.getElementById("haz").textContent, acentos: [...document.querySelectorAll("#escena .principal")].filter(ve).length,
+      chicos: [...document.querySelectorAll("#escena button, #escena summary, #escena select")].filter(ve).filter((e) => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map((e) => e.id || e.className),
+      ancho: document.documentElement.scrollWidth <= innerWidth && document.getElementById("mesa").scrollWidth <= document.getElementById("mesa").clientWidth }; })())`));
+  anota(`${nombre}: una instrucción corta, a lo más un acento, botones de 44 px y nada de lado`, v.dice.length > 5 && v.dice.length <= 50 && v.acentos <= 1 && !v.chicos.length && v.ancho, v);
+};
 
 // ---------------------------------------------------------------- arranque
 if (va("arranque")) {
@@ -162,9 +161,11 @@ if (va("arranque")) {
   anota("Tlamatini entiende todo lo declarado", (await T("tlamatini()")).sinEntender.length + (await T("tlamatini()")).faltan.length === 0);
   await foto("cel-misterio.png");
   await tocar("#misterio button[value=explorar]"); await w(400);
-  anota("por su cuenta: sale el recorrido de la primera visita", await evalua("!!document.getElementById('bienvenida') && !document.getElementById('misterio')"));
+  anota("por su cuenta entra directo, sin recorrido", await evalua("!document.getElementById('bienvenida') && !document.getElementById('misterio')"));
   await cel();
-  await foto("cel-agentes.png");
+  await foto("cel-agentes.png"); await unaCosa("¿Quién?");
+  for (const v of ["brote", "balanza"]) { await tocar(`#vistas button[data-vista=${v}]`); await w(400); await unaCosa(v); }
+  await tocar("#vistas button[data-vista=agentes]");
   anota("arranca en «Agentes» con las dos tarjetas", (await E("vista")) === "agentes" && (await evalua("document.querySelectorAll('.agente').length")) === 2);
 }
 
@@ -218,7 +219,7 @@ if (va("brote")) {
   await brote("pocos");
   const c2 = (await T("corridas()"))[1], r90 = real(90);
   anota("con 90 % el brote se apaga (≤ 10 %) y queda en la tabla", c2.pct === r90.pct && (await E("detuvo")) && (await evalua("document.querySelectorAll('#corridas tbody tr').length")) === 2, { c2, r90 });
-  await foto("cel-brote-90.png");
+  await foto("cel-brote-90.png"); await unaCosa("el brote detenido");
   anota("fuera de Guíame aparece la pregunta del contraste", await evalua("!document.getElementById('por-que').hidden"));
   await tocar("#por-que .kit-respuesta-ops button:nth-child(2)");
   anota("respuesta equivocada (los bebés son más fuertes): pista y no avanza", !(await E("contraste_ok")) && /más frágiles/.test(await evalua("document.querySelector('#por-que .kit-respuesta-nota').textContent")));
@@ -235,16 +236,16 @@ if (va("balanza")) {
   await cel();
   await tocar('#vistas button[data-vista=balanza]'); await w(400);
   await foto("cel-balanza.png");
-  anota("8 tarjetas, cada una con su fuente", (await evalua("document.querySelectorAll('.tarjeta').length")) === 8 && (await evalua("[...document.querySelectorAll('.tarjeta small')].every((s) => /Fuente: (Secretaría de Salud|OMS)/.test(s.textContent))")));
+  anota("8 tarjetas, cada una con su fuente, y en pantalla una a la vez", (await evalua("__vacunas.L.datos.tarjetas_balanza.filter((x) => /^(Secretaría de Salud|OMS)/.test(x.fuente)).length")) === 8 && (await evalua("document.querySelectorAll('.tarjeta').length === 1 && /Fuente: /.test(document.querySelector('.tarjeta small').textContent)")));
   const id1 = await evalua("document.querySelector('.tarjeta').dataset.id"), lado1 = await T(`ladoDe(${JSON.stringify(id1)})`);
-  await tocar(`.tarjeta[data-id="${id1}"]`); await tocar(lado1 === "beneficio" ? "#p-riesgo" : "#p-beneficio");
-  anota("error «tarjeta_lado»: la tarjeta regresa a la fila, con su consecuencia", (await errores("tarjeta_lado")) === 1 && (await evalua(`!!document.querySelector('.tarjeta[data-id="${id1}"]')`)));
+  await tocar(lado1 === "beneficio" ? "#p-riesgo" : "#p-beneficio");
+  anota("error «tarjeta_lado»: la tarjeta se queda para leerla otra vez, con su consecuencia", (await errores("tarjeta_lado")) === 1 && (await evalua(`!!document.querySelector('.tarjeta[data-id="${id1}"]')`)));
   for (let k = 0; k < 8; k++) {
-    const t = await evalua("document.querySelector('.tarjeta')?.dataset.id"); if (!t) break;
-    await tocar(`.tarjeta[data-id="${t}"]`); await tocar(`#p-${await T(`ladoDe(${JSON.stringify(t)})`)}`);
+    const t = await evalua("document.querySelector('.tarjeta')?.dataset.id"); if (!t || t === "fin") break;
+    await tocar(`#p-${await T(`ladoDe(${JSON.stringify(t)})`)}`);
   }
   anota("las 8 tarjetas en su platillo; la balanza se inclina al lado más cargado", (await E("tarjetas_bien")) === 8 && /rotate\(-/.test(await evalua("document.getElementById('bz-brazo').getAttribute('transform')")));
-  await foto("cel-balanza-llena.png");
+  await foto("cel-balanza-llena.png"); await unaCosa("la balanza llena");
   await escribirEn("#conclusion", "Vale la pena: protege a muchos y los riesgos son leves y raros.");
   await tocar("#b-concluir");
   const s = await T("sesion()");
@@ -282,8 +283,8 @@ async function revisarPaso(n, ancho, idp) {
 const textoPide = [];
 async function revisarTexto(b) {
   const t = (await evalua("document.getElementById('paso-texto').textContent")) || "";
-  const pide = b.tipo === "pestana" ? /pestaña/ : b.tipo === "tarjeta" ? /Toca una tarjeta/ : b.id === "vac" ? /Vacunados/ : ["pocos", "mitad", "casi_todos"].includes(b.id) ? /predicción/ : b.id === "b-soltar" ? /Soltar el brote/
-    : /^p-/.test(b.id) ? /platillo/ : b.id === "conclusion" ? /Escribe/ : b.id === "b-concluir" ? /Anotar mi conclusión/ : null;
+  const pide = b.tipo === "pestana" ? /pestaña/ : b.tipo === "platillos" ? /beneficio o un riesgo/ : b.id === "vac" ? /Vacunados/ : ["pocos", "mitad", "casi_todos"].includes(b.id) ? /predicción/ : b.id === "b-soltar" ? /Soltar el brote/
+    : b.id === "conclusion" ? /Escribe/ : b.id === "b-concluir" ? /Anotar mi conclusión/ : null;
   if (!pide) return;
   const ok = pide.test(t) && (t.match(/ y (toca|suelta|predice|sube)/g) || []).length === 0;
   textoPide.push(ok);
@@ -364,7 +365,11 @@ async function guiaCompleta(ancho, alto) {
   await pasoBrote(async () => E("detuvo"));
   await revisarPaso(12, ancho, "contrastar"); await opcionDelPaso("El virus no encontró a quién pasar");
   await revisarPaso(13, ancho, "balanza");
-  for (let k = 0; k < 20 && (await E("tarjetas_bien")) < 8; k++) await seguirFlecha("balanza");
+  if ((await E("vista")) !== "balanza") await seguirFlecha("balanza");
+  for (let k = 0; k < 10 && (await E("tarjetas_bien")) < 8; k++) {      // la flecha señala los dos platillos: el alumno decide cuál
+    await revisarTexto(await T("blanco()"));
+    await tocar(`#p-${await T(`ladoDe(${JSON.stringify(await evalua("document.querySelector('.tarjeta').dataset.id"))})`)}`);
+  }
   await revisarPaso(14, ancho, "concluir");
   await seguirFlecha("concluir"); await cdp("Input.insertText", { text: "Vacunarse protege a los demás y los riesgos son leves." }); await w(300);
   await seguirFlecha("concluir");
@@ -434,8 +439,9 @@ if (va("extras")) {
   await evalua("__vacunas.abrirGuia(true)"); await w(900);
   await foto("pc-guiame.png");
   anota("compu: la tarjeta de Guíame no tapa la mesa", await evalua("(() => { const t = document.getElementById('pasos').getBoundingClientRect(), m = document.getElementById('mesa').getBoundingClientRect(); return t.left >= m.right || t.right <= m.left || t.top >= m.bottom || t.bottom <= m.top; })()"));
-  await tocar("#b-sonido"); await w(300);
-  anota("el botón de sonido lo prende", (await evalua("document.getElementById('b-sonido').dataset.activo")) === "true");
+  await tocar("#b-ajustes"); await w(300);
+  anota("«Ajustes» abre los del kit (letra, contraste, movimiento y sonido)", await evalua("!!document.querySelector('dialog[open]')"));
+  await foto("pc-ajustes.png");
 }
 
 console.log("\n" + res.filter((r) => r.ok).length + " de " + res.length + " pruebas bien");
