@@ -779,12 +779,27 @@ function textoHasta7(s) {
   if (s.lectura_vaso === 7) return "¡Marca 7! La mezcla quedó neutra.";
   if (fuera !== "nada" && fuera !== "bicarbonato") return "Toca el frasco del gotero que quedó fuera para regresarlo.";
   if (fuera === "bicarbonato") return E.gotas_desde_lectura < 3 ? "Aún no marca 7: mantén el dedo en la perilla del gotero para echar unas gotas más de bicarbonato al vaso." : "Toca el frasco del bicarbonato para regresar su gotero.";
+  if (s.tira === "mojada" && s.tira_de === "mezcla" && !s.lectura_valida) return repetirMedida("mezcla", s)[0];
   if (s.tira === "anotada" || (s.tira === "mojada" && s.tira_de !== "mezcla")) return "Aún no marca 7: arrastra la tira usada al bote.";
   if (s.tira === "ninguna") return E.gotas_desde_lectura === 0 ? "Toca el frasco del bicarbonato: su gotero queda sobre el vaso chico." : "Toca el envase de tiras: sale una tira nueva para medir otra vez.";
   if (s.tira === "seca") return "Toca el gotero de plástico, junto al vaso chico: una gota de la mezcla en la tira.";
   if (!s.de_cerca) return "Toca la tira para verla de cerca, junto a la carta.";
   if (s.posicion_en_la_carta !== s.ph_de_la_tira) return "Arrastra la tira junto al color de la carta que más se le parece.";
   return "Toca tu respuesta abajo de la carta para anotarla.";
+}
+// Si pasan los 30 s mientras compara o anota, esa tira ya no sirve y el paso no se podía cumplir: la guía seguía pidiendo
+// arrastrarla. Se repite la medida, una acción a la vez → [texto, control], o null si el paso va como siempre
+const MIDE = { comparar: "vinagre", anotar: "vinagre", comparar2: "agua_jabonosa", jabon_anotar: "agua_jabonosa", comparar3: "mezcla", leer_vaso: "mezcla" };
+function repetirMedida(de, s) {
+  const fuera = s.gotero_fuera, frasco = { vinagre: "del vinagre", agua_jabonosa: "del agua con jabón" }[de];
+  if (s.tira === "mojada" && s.tira_de === de && s.lectura_valida) {
+    if (s.de_cerca) return null;
+    return fuera !== "nada" ? ["Toca el frasco del gotero que quedó fuera para regresarlo.", `frasco_${fuera}`] : ["Toca la tira para verla de cerca, junto a la carta.", "tira"];
+  }
+  if (s.tira === "ninguna") return ["Toca el envase de tiras: sale una tira nueva.", "envase"];
+  if (s.tira !== "seca") return [s.de_cerca ? "Pasaron más de 30 segundos y el color se corrió. Toca «Volver a la mesa» para usar una tira nueva." : "El color de esta tira ya se corrió: arrástrala al bote.", "tira"];
+  if (de === "mezcla") return ["Toca el gotero de plástico, junto al vaso chico: una gota de la mezcla en la tira.", "pipeta"];
+  return fuera === de ? ["Toca una vez la perilla negra del gotero: cae una sola gota en la tira.", "gotero"] : [`Toca el frasco ${frasco}: su gotero queda sobre la tira.`, `frasco_${de}`];
 }
 const resolver = (c, s) => (c === "gotero" ? (s.gotero_fuera !== "nada" ? `gotero_${s.gotero_fuera}` : null) : c);
 // Tlamatini (misterio y predicciones) y Amatl (cuaderno): docs/amatl-tlamatini.md
@@ -806,6 +821,8 @@ function prepararKit() {
     if (["hasta_7", "limpiar", "anotar", "jabon_anotar", "leer_vaso"].includes(p.id)) p.control = (s) => controlDinamico(p.id, s);
     else p.control = () => fijo;
     if (p.id === "hasta_7") p.texto = textoHasta7;
+    const de = MIDE[p.id];
+    if (de) { const texto = p.texto, control = p.control; p.texto = (s) => repetirMedida(de, s)?.[0] ?? texto; p.control = (s) => repetirMedida(de, s)?.[1] ?? control(s); }
   }
   prepararMotores();
   L.guiame = TL.conPasos(L.guiame);

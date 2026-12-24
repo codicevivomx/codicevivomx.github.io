@@ -141,6 +141,16 @@ async function sacarConGotero(p, ms) {               // dedo en el gotero y arra
   for (let k = 1; k <= 8; k++) { await puntero("mover", p.x, p.y + k * 8); await w(30); }
   await w(ms); await puntero("arriba", p.x, p.y + 64); await w(600);
 }
+// como el alumno que mira y corrige: gota a gota hacia arriba, el gotero hacia abajo. En una máquina lenta el dedo se levanta tarde y se
+// pasa de 37.3 (corrida #344): con una sola corrección no siempre alcanzaba
+async function ajustarA37() {
+  for (let k = 0; k < 20; k++) {
+    const n = await S("nivel"); if (n >= 36.8 && n <= 37.2) return;
+    const g = await T("pantallaGoteroCampo()");
+    if (n > 37.2) await sacarConGotero(g, 150); else await toque(g.x, g.y);
+    await w(1200);
+  }
+}
 if (va("toques")) {
   await cel();
   await vista("completa");
@@ -320,7 +330,7 @@ async function guiaCompleta0(ancho, alto) {
   { const g = await T("pantallaGoteroCampo()"); await puntero("abajo", g.x, g.y); await hastaQue(async () => (await S("nivel")) >= 49.85, 30000); await puntero("arriba", g.x, g.y); await w(1500); }
   if ((await S("nivel")) > 50.2) { const g = await T("pantallaGoteroCampo()"); await sacarConGotero(g, 400); await w(1600); }
   await revisarPaso(6, ancho);
-  anota(`${ancho}: el campo para escribir sale en la escala de cerca`, await evalua("!document.getElementById('o-campo').hidden"));
+  anota(`${ancho}: el campo para escribir sale en la escala de cerca`, await hastaQue(() => evalua("!document.getElementById('o-campo').hidden"), 6000));
   await escribirGuia(r1(await S("nivel")), "#o-campo");
   await hastaQue(async () => (await E("modo")) === "normal", 4000);
   await revisarPaso(7, ancho);
@@ -458,7 +468,7 @@ if (va("prueba")) {
   { const p = await T('pantalla("vaso")'); await puntero("abajo", p.x, p.y); await hastaQue(async () => (await E("agua")) >= 33); await puntero("arriba", p.x, p.y); await w(1200); }
   { const p = await T('pantalla("probeta")'); await toque(p.x, p.y); await w(600); }
   { const g = await T("pantallaGoteroCampo()"); await puntero("abajo", g.x, g.y); await hastaQue(async () => (await S("nivel")) >= 36.85, 40000); await puntero("arriba", g.x, g.y); await w(1500); }
-  if ((await S("nivel")) > 37.3) { const g = await T("pantallaGoteroCampo()"); await sacarConGotero(g, 300); await w(1500); }
+  await ajustarA37();
   await foto("cel-reto-37-cerca.png");
   let r = await escribir(r1(await S("nivel")));
   const r1d = (await T("sesion()")).retos;
@@ -469,7 +479,7 @@ if (va("prueba")) {
   { const p = await T('pantalla("vaso")'); await puntero("abajo", p.x, p.y); await hastaQue(async () => (await E("agua")) >= 33); await puntero("arriba", p.x, p.y); await w(1200); }
   { const p = await T('pantalla("probeta")'); await toque(p.x, p.y); await w(600); }
   { const g = await T("pantallaGoteroCampo()"); await puntero("abajo", g.x, g.y); await hastaQue(async () => (await S("nivel")) >= 36.85, 40000); await puntero("arriba", g.x, g.y); await w(1500); }
-  if ((await S("nivel")) > 37.3) { const g = await T("pantallaGoteroCampo()"); await sacarConGotero(g, 300); await w(1500); }
+  await ajustarA37();
   await evalua("document.getElementById('o-nivel').click()"); await w(300);
   r = await escribir(r1(await S("nivel")));
   const r2 = (await T("sesion()")).retos;
