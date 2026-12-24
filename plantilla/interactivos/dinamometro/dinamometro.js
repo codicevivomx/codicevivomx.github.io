@@ -18,7 +18,7 @@ import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
-import { reflejarEnPagina } from "../kit/ajustes.js";
+import { reflejarEnPagina, leer as leerAjuste } from "../kit/ajustes.js";
 // 17 dic · Caquiztli: la pieza dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js)
 const S = crearSonido({ pieza: "dinamometro" });
 reflejarEnPagina();
@@ -236,7 +236,8 @@ function crearPintor(cargador) {
     },
     alCambiar: rearmar,
   });
-  TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+  // el enlace manda; si no trae calidad, la guardada en Ajustes (la calidad no conoce «deluxe»: su base es alta)
+  TLA.eleccion = (new URLSearchParams(location.search).get("calidad") || leerAjuste("calidad")) === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
   renderer.domElement.addEventListener("webglcontextlost", () => TLA.contextoPerdido());
   renderer.domElement.addEventListener("webglcontextrestored", () => { TLA.contextoDevuelto(); cambio(); });
 }
