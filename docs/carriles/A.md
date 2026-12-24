@@ -1398,3 +1398,35 @@ Detalle en `docs/microscopio-pendientes.md` §2.
   a una lista). Se borra con `sesion.reiniciar()`.
 - **6 · página que se desplaza**: `<body class="pagina-larga">` y ya puedes enlazar `../kit/demo.css`.
 - En incógnita, la etiqueta a lápiz revivía al subir a alta o deluxe: arreglado en esta rama.
+
+
+## 23 dic · De A · receta y microscopio con los seis (rama `motores/microscopio-seis`, sobre `integracion/ronda-2`)
+
+**Receta:** `docs/receta-conectar-pieza.md`. La primera versión está también en `motores/microscopio-pendientes`; la de
+esta rama ya trae los ejemplos del microscopio.
+
+**Hecho en el microscopio** (prueba: `probar-microscopio-seis.mjs`, 40 comprobaciones en ligera, todas bien):
+- **Ollin:** la mesa es `datos-instrumentos/microscopio.json`. Salen del motor el aumento total, el campo que se ve y
+  el contacto del objetivo con la laminilla (40× y 100×; el choque lo avisa `toca_laminilla`). La mano escribe en un
+  solo lugar (`aOllin`).
+- **Tlamatini:** misterio al abrir y dos predicciones antes de «Objetivo 10×», comparadas contra lo que calculó Ollin.
+  El Guíame pasa de 13 a 17 pasos. En `?captura=`, `?incognita=1` y `?guia=enfocar` sigue la guía de siempre.
+- **Amatl:** «Al cuaderno» (foto del ocular con sus datos), medición desde la predicción, tres descubrimientos y botón
+  «Mi cuaderno» junto al selector de calidad.
+
+**Cambios que se notan:** con 100× la platina se detiene a 0.14 mm sobre el foco (antes 0.2 mm): es la distancia de
+trabajo de la ficha. Lo demás se comporta igual.
+
+**No hecho (cambia lo que el alumno ve; lo aprueba Gato viéndolo):** desenfoque y brillo de Ollin, 40× manchado con
+«limpiar», revólver que no entra con la platina arriba, Guíame sobre `OL.estado()` (pasos 6 a 10 de
+`docs/ollin-plan-balanza-microscopio.md`). La laminilla, el aceite y el papel como objetos de Maitl tampoco.
+
+**Por aprobar (Gato):** textos de `microscopio-demo/tlamatini.json` (misterio, dos predicciones, tres
+descubrimientos), el texto «Al cuaderno» y el lugar del botón «Mi cuaderno».
+
+**Para D:** `probar-microscopio-seis.mjs` y `probar-enlace-unidad.mjs` no están en `suites-cambiadas.mjs`: GitHub no
+las corre. No toqué ese archivo. `#pasos-lista` del `index.html` trae 12 renglones para 13 pasos desde antes (falta
+«Afina»); con predicciones la lista se llena desde los pasos y sale completa.
+
+**Sin comprobar:** en un cel de verdad; alta y deluxe; modo oscuro y alto contraste del cuaderno dentro de esta página;
+la suite completa del microscopio sobre esta rama (corre en GitHub). Rendimiento sin medir.
