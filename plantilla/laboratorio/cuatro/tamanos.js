@@ -6,8 +6,8 @@ const TEMPLO = { h: { ancho: 505, x: 0.46, y: 0.47 }, v: { ancho: 245, x: 0.41, 
 const PARADAS = [
   { id: "bio-9", corto: "Virus", foto: "virus", campo: true, ancho: 1.96e-7, vista: 2.1e-7, que: "Un virus del sarampión: de 100 a 200 nanómetros." },
   { id: "bio-8", corto: "Célula", foto: "cebolla", campo: true, ancho: 3.38e-4, vista: 3.5e-4, que: "Células de cebolla: unos 0.25 milímetros de largo (estimado)." },
-  { id: "qui-10", corto: "Mechero", recorte: "mechero", ancho: 0.3, vista: 0.32, que: "" },
-  { id: "qui-3", corto: "Mezclas", recorte: "separacion", ancho: 0.6, vista: 0.62, que: "" },
+  { id: "qui-10", corto: "Mechero", recorte: "mechero", ancho: 0.305, vista: 0.32, que: "" },
+  { id: "qui-3", corto: "Mezclas", recorte: "separacion", ancho: 0.685, vista: 0.7, que: "" },
   { id: "historia", corto: "Templo", lleno: true, que: "El Templo Mayor: 83.6 metros de base y unos 45 de alto." },
 ];
 const NOMBRES = [[1e-9, "nanómetros"], [1e-6, "micrómetros"], [1e-3, "milímetros"], [1e-2, "centímetros"], [1, "metros"]], UNO = { "nanómetros": "nanómetro", "micrómetros": "micrómetro", "milímetros": "milímetro", "centímetros": "centímetro", metros: "metro" };
@@ -17,7 +17,7 @@ export function crear({ $, el, boton, de, FOTO, poner, fotos, clip, letrero, qui
   let s = 0, capa = null, imgs = [], regla = null, rango = null, corre = 0, parada = -1; const N = PARADAS.length - 1, L = PARADAS.map((p) => Math.log(p.vista || 1));
   const vista = (x) => { const i = Math.min(N - 1, Math.floor(x)); return Math.exp(L[i] + (L[i + 1] - L[i]) * (x - i)); };
   function pinta() {
-    const E = $("escena"), lado = Math.min(E.clientWidth * 0.9, E.clientHeight * (innerWidth > innerHeight ? 0.54 : 0.32)), ancha = E.clientWidth, Q = TEMPLO[vertical.matches ? "v" : "h"], cx = vertical.matches ? 0.5 : 0.7, cy = vertical.matches ? 0.39 : 0.47; L[N] = Math.log(Q.ancho * lado / ancha); const W = vista(s); capa.style.setProperty("--lado", lado + "px");
+    const E = $("escena"), lado = Math.min(E.clientWidth * 0.9, E.clientHeight * (innerWidth > innerHeight ? 0.54 : 0.23)), ancha = E.clientWidth, Q = TEMPLO[vertical.matches ? "v" : "h"], cx = vertical.matches ? 0.5 : 0.7, cy = vertical.matches ? 0.335 : 0.47; L[N] = Math.log(Q.ancho * lado / ancha); const W = vista(s); capa.style.setProperty("--lado", lado + "px");
     PARADAS.forEach((p, i) => { const r = p.lleno ? Q.ancho * lado / ancha / W : p.ancho / W, o = Math.min(1, Math.max(0, (Math.log(p.lleno ? 6 : 9) - Math.log(r)) / 1.1)) * Math.min(1, Math.max(0, (r - 0.012) / 0.03)); imgs[i].style.opacity = o.toFixed(3); imgs[i].style.visibility = o ? "visible" : "hidden"; if (p.lleno) imgs[i].style.transformOrigin = `${Q.x * 100}% ${Q.y * 100}%`; const k = p.lleno ? Math.max(0, 1 - 1 / r) : 0; imgs[i].style.transform = `translate(${((cx - Q.x) * k * 100).toFixed(2)}%, ${((cy - Q.y) * k * 100).toFixed(2)}%) scale(${r.toFixed(4)})`; });
     const [m, texto] = redondo(W * 0.45); regla.firstChild.style.width = (m / W * lado).toFixed(1) + "px"; regla.lastChild.textContent = texto; rango.value = s; rango.setAttribute("aria-valuetext", texto);
     const cerca = Math.round(s); if (cerca !== parada) { parada = cerca; const p = PARADAS[cerca], t = de(p.id); tema(t); letrero(t, { que: p.que, credito: t.fotos && t.credito }); marca(p.id); }
