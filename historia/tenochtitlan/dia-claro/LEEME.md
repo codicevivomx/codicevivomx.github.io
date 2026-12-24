@@ -24,6 +24,8 @@ Volar, pausar, volar hacia atrás, ir a cualquier segundo con la barra y mirar a
 Con el Python de Blender, desde `fuentes/`; `<obra>` es una carpeta temporal fuera del repo.
 
 ```
+python ../../estilos-3d/fuentes/esculturas.py <obra>   las cabezas finas y ondulante.npz
+python tallas.py <obra>                          las tallas ligeras de las serpientes; pide GLTFPACK (gltfpack 1.3.0)
 python ruta.py                                   la cámara: ruta.json
 python choques.py <obra>                         nada a menos de 0.8 m de la cámara (1 min)
 python vuelo.py <obra> lago|recinto              el lago y el templo

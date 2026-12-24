@@ -107,7 +107,8 @@ Siguen de antes: tres niveles, sin nombre de la escuela y lo de «Decisiones vig
 - Sin turno: `node prueba-abre.mjs` 2 s, `node ../../agua/prueba.mjs` 0.2 s, `python probar-pesado.py` 12 s.
 - Con turno y `pesado.py`: `node prueba-sombras.mjs` 20 s y `node prueba-dibujo.mjs 0`, `1`, `2` y `3`, una tras otra. También todo lo de Python del renglón anterior.
 - Con turno, desde la raíz: `CARRIL=G node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs captura-dia-claro "<comando>"` (`--estado` muestra la fila). Los cuadros, las pruebas de mandos y el peso, menos de 2 min: `node captura.mjs <carpeta> foto:0:1600:900 prueba:390:844 cuenta:390:844:alta red:390:844`. Luego `fijas.py <carpeta>` hace `img/` y `cuadros/`.
-- `<obra>` = `~/AppData/Local/Temp/claude/s/949373840823/scratchpad/obra` (temporal; si se borró, se rehace con esos mismos comandos). Las cabezas finas y `ondulante.npz` salen de `esculturas.py <obra>` (Python de Blender). Las tallas ligeras (`e-*.npz`, 3.5 MB) se hicieron con `simplifica.py` y gltfpack 1.3.0, pero ningún programa de la rama las escribe: la receta solo quedó en una conversación.
+- `<obra>` = `~/AppData/Local/Temp/claude/s/949373840823/scratchpad/obra` (temporal; si se borró, se rehace con esos mismos comandos). Las cabezas finas y `ondulante.npz` salen de `esculturas.py <obra>` (Python de Blender). Las ligeras (`e-*.npz`) salen de `T/dia-claro/fuentes/tallas.py <obra>` con gltfpack 1.3.0. SIN PROBAR que salgan iguales: con turno y más de 20 GB libres, correrlo hacia una carpeta vacía con `--compara D:/respaldo-amoxtli-G/tallas`.
+- **Respaldo (24 dic, con OK de Gato):** `D:\respaldo-amoxtli-G`: `ajustes/` (copia de trabajo de los ajustes empezados), `guiones/` y `tallas/`, 35 MB, 202 archivos; huellas en los tres `.sha256` (comprobar con `sha256sum -c` desde cada carpeta). Repetir la copia al cerrar cada zona.
 
 ## Pedidos con otros chats
 Ninguno abierto. D integra los cambios de `turno.mjs` y pasa primero si necesita la PC.
@@ -117,4 +118,5 @@ Ninguno abierto. D integra los cambios de `turno.mjs` y pasa primero si necesita
 - No leer enteros: `datos.json` (328 KB), `maqueta.py`, `construir-datos.mjs`, `estilos-3d/datos/`, `plan.md` (149 líneas; buscar con grep) ni la conversación anterior.
 
 ## Siguiente paso exacto
-Esperar el OK de Gato al respaldo de la carpeta temporal y hacerlo. Luego, zona 1 (plaza): cuadros del «antes», defecto más grande contra las referencias 4 y 5, corregir y comparar en horizontal y a 390 px. No pasar a la zona 2 sin su aprobación.
+**Esperar el plan de rendimiento de Gato (24 dic): «No empieces la zona 1: antes viene un plan de rendimiento.»** El respaldo ya está hecho. Después, zona 1 (plaza): los cuadros del «antes» están en `<temporal>/z1/antes` y salen de la versión subida; defectos, del más grande al más chico: piso (de lejos, mancha; de cerca, ladrillo en hileras), edificios chicos (cajas lisas, vanos negros, sin sombra al pie), orilla en corte recto con verde borroso, y vacío entre el templo y los edificios. No pasar a la zona 2 sin su aprobación.
+- El 24 dic, a las 02:23, C bajó de 31 a 19 GB: creció el archivo de paginación de Windows (19.7 GB) con la memoria casi llena. Nada pesado hasta que haya más de 20 GB libres.
