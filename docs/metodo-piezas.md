@@ -303,5 +303,5 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 
 ## Estado al 24 dic (carril E: Tlamatini, Amatl y «¿Por qué?» con la Interfaz 1.0)
 - Misterio, predicción, comparación, cuaderno y «¿Por qué?» con la Interfaz 1.0. Antes y después: `docs/interfaz-e/`.
-- Ocho misterios aprobados por Gato. Conectados: tiras de pH, probeta, dinamómetro y termómetro.
-- Falta: que C conecte mechero, separación, balanza y estereoscopio (pedido en `docs/carriles/E.md`), y probar en un cel real.
+- Textos de los ocho misterios aprobados por Gato. Conectados: tiras de pH, probeta, dinamómetro y termómetro.
+- **Gato probó esas cuatro piezas y no las aprobó:** faltan motores, hay números que no se leen y aburren. No se conectan más hasta su nuevo encargo.

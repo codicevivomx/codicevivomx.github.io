@@ -5,6 +5,14 @@ Lo mío: `kit/guiame.js` (Tlamatini), `kit/cuaderno.js` y `kit/cuaderno-red.js` 
 `kit/tlamatini.css`, `kit/por-que.js`, `contenido/por-que/`, `contenido/misterios/`, `interactivos/amatl/`, `probar-amatl.mjs`,
 `probar-por-que.mjs`, `tlamatini-pieza.mjs`. Historial y pedidos: [../carriles/E.md](../carriles/E.md).
 
+## Alto (24 dic): Gato no aprobó las cuatro piezas conectadas
+
+Probó pH, probeta, peso y masa (dinamómetro) y termómetro. Sus razones: **faltan motores, hay números que no se leen y aburren.**
+
+- E no conecta más piezas ni pule estas. Espera el nuevo encargo.
+- El trabajo en Tlamatini y Amatl se conserva.
+- Las pruebas de abajo dicen que funcionan; no dicen que estén aprobadas.
+
 ## Encargo del 23 dic (tercero)
 
 | Punto | Estado |
@@ -12,7 +20,7 @@ Lo mío: `kit/guiame.js` (Tlamatini), `kit/cuaderno.js` y `kit/cuaderno-red.js` 
 | 1. Aviso de gas | Hecho en «¿Por qué?», en los datos del termómetro y en la ficha del maestro. En la pieza del mechero lo cambia C |
 | 2. Interfaz 1.0 | Hecho en cuaderno, misterio, predicción y «¿Por qué?». Capturas: [../interfaz-e/](../interfaz-e/) |
 | 3. Cambios a los misterios | Hechos los ocho |
-| 4. Conectar | pH, probeta, dinamómetro y termómetro: conectados. Mechero, separación, balanza y estereoscopio: datos listos, los conecta C |
+| 4. Conectar | pH, probeta, dinamómetro y termómetro: conectados, **no aprobados**. Mechero, separación, balanza y estereoscopio: datos listos, los conecta C |
 | 5. «El canal» (B) | Hecho: respuesta «no se sabe» y hoja para dibujar una red |
 
 ## Cómo quedó
@@ -29,7 +37,7 @@ Lo mío: `kit/guiame.js` (Tlamatini), `kit/cuaderno.js` y `kit/cuaderno-red.js` 
 
 Completos, con el JSON para pegar, en [../carriles/E.md](../carriles/E.md), «23 dic (noche, tercer encargo)».
 
-- **C:** conectar cuatro piezas, con pasos nuevos de Guíame en balanza (`practicas.monedas`) y estereoscopio (`luz_abajo`, `apaga_abajo`); cambiar el aviso de gas del mechero.
+- **C (antes de empezar, confirmar con Gato):** conectar cuatro piezas, con pasos nuevos de Guíame en balanza (`practicas.monedas`) y estereoscopio (`luz_abajo`, `apaga_abajo`); cambiar el aviso de gas del mechero.
 - **F:** cinco piezas de la interfaz que faltan para el kit.
 - **B:** cómo usar lo de «El canal»; al unir, que se quede con sus `index.html` de clasifica y vacunas; su ficha de la balanza trae mal
   el número de preguntas (viene así desde `main`).
@@ -65,7 +73,7 @@ Celular real, Safari, Firefox y lector de pantalla. El último commit, en GitHub
 
 ## Lo que sigue
 
-1. Gato prueba en su cel las cuatro piezas conectadas.
-2. C conecta mechero, separación, balanza y estereoscopio.
+1. Esperar el nuevo encargo de Gato.
+2. Mechero, separación, balanza y estereoscopio: sin conectar hasta que Gato lo diga.
 3. `diseno/pagina` avanzó después de `9fef2aab`, que es la versión unida aquí. Al traer la nueva choca `probar-salon.mjs`, de F.
 4. En el termómetro, con Guíame abierto, «Controles alternativos» tapa parte de «Conocer» y «Ponte a prueba» en el cel. Viene de antes; no lo toqué.
