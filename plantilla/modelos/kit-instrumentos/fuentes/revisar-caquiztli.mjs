@@ -73,7 +73,10 @@ const tocados = new Set();
 // los otros módulos de la misma carpeta (microscopio-demo/objetos.js) reciben el sonido de su pieza: se revisan con ella
 const RE_PIEZA = /crearSonido\(\{\s*pieza:\s*"([^"]+)"/g, deCarpeta = {};
 for (const f of archivos(INTER)) { const t = readFileSync(f, "utf8"); if (t.includes("caquiztli.js")) for (const m of t.matchAll(RE_PIEZA)) (deCarpeta[dirname(f)] ||= new Set()).add(m[1]); }
+// el conector del molde (kit/pieza/caquiztli.js) no es una pieza: toma el nombre de los datos de cada una y él mismo revisa sus sonidos
+const CONECTOR = join(INTER, "kit", "pieza", "caquiztli.js");
 for (const f of archivos(INTER)) {
+  if (f === CONECTOR) continue;
   const t = readFileSync(f, "utf8");
   const suyas = [...(deCarpeta[dirname(f)] || [])], ajeno = !/(from|import\()\s*["'][^"']*caquiztli\.js/.test(t);      // lo importa (el panel de motores solo lo nombra)
   if (ajeno && (suyas.length !== 1 || !/\bS\.(suena|mueve|seguir)\(/.test(t))) continue;

@@ -415,7 +415,8 @@ console.log("Peligro: la temperatura cerca de la mano (interfaz para Tlamatini)"
   // 24 dic: C conectó el agua del tubo (mechero/tubo.js: masa, calor y hervor salen de Ollin); aviso a A en docs/carriles/C.md, pedido 20.
   // 23 dic: el microscopio (A): su mesa es datos-instrumentos/microscopio.json y la óptica sale de ese archivo, sin números propios.
   // 24 dic: el panel de motores (modo técnico) envuelve crearMundo para medirlo y oír sus eventos; no simula nada.
-  const CONECTADAS = ["kit/panel/panel.js", "mechero/quemador.js", "mechero/tubo.js", "microscopio-demo/demo.js", "termometro/termometro.js", "kit/ajustes-pantalla.js", "ajustes/pruebas/probar-ajustes-pantalla.mjs"], norm = (p) => p.replace(/\\/g, "/");
+  // 24 dic: el conector del molde (kit/pieza/ollin.js, D) arma la mesa con los datos y la calibración que le da cada pieza; sin números propios.
+  const CONECTADAS = ["kit/pieza/ollin.js", "kit/panel/panel.js", "mechero/quemador.js", "mechero/tubo.js", "microscopio-demo/demo.js", "termometro/termometro.js", "kit/ajustes-pantalla.js", "ajustes/pruebas/probar-ajustes-pantalla.mjs"], norm = (p) => p.replace(/\\/g, "/");
   const nuevas = usan.map(norm).filter((p) => !CONECTADAS.includes(p));
   ok(nuevas.length === 0, `piezas conectadas a Ollin: ${usan.map(norm).join(", ") || "ninguna"}; sin anotar aquí: ${nuevas.join(", ") || "ninguna"}`);
 }
