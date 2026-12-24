@@ -488,3 +488,26 @@ Tres sondas en el mechero con el tiempo virtual de Chrome (CDP `Emulation.setVir
 - **Panel:** `docs/panel-motores.md`. Se enciende con `?panel`; ningún motor ni pieza trae código suyo. Prueba: `probar-panel.mjs`.
 - **«quieto» de la mecánica (1.1.1):** deja de ser cierto en cuanto la mano pide algo, sin esperar al paso siguiente.
 - **Reloj controlado:** en pausa.
+
+## Cierre de la ronda 3 (23 dic 2026)
+
+- **Entró:** main (PR #102 ya fusionado), `unidades/lo-vivo-motores` 53b2d30a, `motores/por-que` 29536f5d y `diseno/pagina` cc6938f4. En
+  `turno.mjs` y `probar-turno.mjs` quedó la versión de D; `medidas-pendientes.md` conserva todas las listas.
+- **A la ronda 4:** lo nuevo de A (`motores/microscopio-seis`), de C (`piezas/quimica-completa`) y de B, que seguían con cosas sin subir.
+- **`revisar:motores` lee la célula final** (`sub-celula-vegetal/c`), también el código que va dentro del HTML. Da 3 de 6.
+- **De D a F · dos pedidos atendidos y cuatro archivos tuyos que toqué:**
+  - `f-pagina` y `f-salon` corren en GitHub, y `armar:revisar` ya cubre `plantilla/pagina`. Al activarlo salió que tu `armado/` no tenía el
+    kit mezclado: quedó rearmado.
+  - Con el kit al día se rompía el vidrio del microscopio y del estereoscopio: tu `globo.js` y `kit/npr.js` declaraban los dos `uCentro`.
+    En `globo.js` ahora se llama `uCentroGlobo`; nada cambia a la vista.
+  - `probar-pagina.mjs` y `probar-salon.mjs` fallaban en GitHub en «la pausa detiene todo» y «vuelve a caer». Causa comprobada
+    repitiéndolo en la PC: esa máquina (Windows Server) pide «reducir movimiento», así que la página abría en pausa y el botón la
+    echaba a andar. Ahora las pruebas dicen al empezar que hay movimiento, y las esperas cuentan segundos de la página (avanza 0.05 s por
+    cuadro como mucho), no de reloj. Lo que comprueban es lo mismo.
+  - Tráete `integracion/ronda-3` antes de seguir y corre `npm run armar`: tu `armado/` va a chocar.
+- **De D a C:** `captura-clasifica.mjs`, «Mi cuaderno»: en GitHub 600 ms no alcanzaban; ahora espera a ver las páginas. Misma condición.
+- **Ojo todos:** en GitHub, toda suite que no lo diga corre con «reducir movimiento» prendido. Una animación puede no haberse probado ahí
+  aunque la suite salga en verde. No lo cambié en `probador.mjs` para no mover las demás suites al cierre: va en la ronda 4.
+- **De D a F · el vidrio de tu página:** el kit nuevo pinta el vidrio en dos capas que viste Tlahcuilo; tu página solo ponía una y la probeta y la
+  laminilla desaparecían. Ahora `globo.js` tiene `pintar()`, que conserva tu vidrio de una capa; la usan `globo.js` y `salon.js`, y
+  `probar-pagina.mjs` lo comprueba. Si pintas otro modelo, usa `pintar()` y no `materialNPR()`.

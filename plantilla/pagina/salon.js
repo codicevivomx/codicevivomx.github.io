@@ -1,10 +1,11 @@
 // El salón: lo que aparece cuando la cámara retrocede. Se baja aparte (import() en pagina.js) y no existe hasta que hace falta.
 // Medidas en el mundo del inicio; dentro de cada alumno, en su propio espacio (mide 1 de alto).
 import * as THREE from "three";
-import { uSolVista, materialNPR, contornoTinta, juntar } from "../interactivos/kit/npr.js";
+import { uSolVista, contornoTinta, juntar } from "../interactivos/kit/npr.js";
 import { crearAlumno } from "./alumno.js";
 import { crearActor, actoMicroscopio, actoMatraz, actoBalanza, actoCuaderno } from "./actuacion.js";
 import { PERSONAS } from "./personas.js";
+import { pintar } from "./globo.js";
 import { graduar } from "./graduacion.js";
 import { caja, palo, torno, pinta, V } from "./formas.js";
 import { crearCuarto, S, PISO, MESA, REPISA, CERCA } from "./cuarto.js";
@@ -38,7 +39,7 @@ export async function crearSalon({ E, perfil, cargador, R, C, actores: estante =
   function herramienta(g, moviles, quitar = [], luz) {
     for (const n of quitar) g.getObjectByName(n)?.removeFromParent();
     const M = new Map(moviles.map((n) => [g.getObjectByName(n), n])), cuerpo = (o) => { for (; o; o = o.parent) if (M.has(o)) return o; return null; }, L = []; g.traverse((o) => o.isMesh && L.push(o));
-    for (const m of L) { m.material = materialNPR(m.material, perfil); if (["toon", "metal", "coral"].includes(m.material.userData.tipo) && !m.material.transparent) { m.geometry.computeBoundingSphere(); if (m.geometry.boundingSphere.radius > 0.022) contornoTinta(m, 0.0013, perfil); } }      // en lo chico la tinta no llega a medio píxel
+    for (const m of L) { m.material = pintar(m.material, perfil); if (["toon", "metal", "coral"].includes(m.material.userData.tipo) && !m.material.transparent) { m.geometry.computeBoundingSphere(); if (m.geometry.boundingSphere.radius > 0.022) contornoTinta(m, 0.0013, perfil); } }      // en lo chico la tinta no llega a medio píxel
     juntar(g, { cuerpoDe: cuerpo }); if (luz) g.traverse((o) => { if (o.isMesh) aLaLuz(o, luz); }); return Object.fromEntries([...M].map(([o, n]) => [n, o]));
   }
 
