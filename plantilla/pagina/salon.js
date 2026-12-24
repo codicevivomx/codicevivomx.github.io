@@ -7,17 +7,22 @@ import { crearActor, actoMicroscopio, actoMatraz, actoBalanza, actoCuaderno } fr
 import { PERSONAS } from "./personas.js";
 import { graduar } from "./graduacion.js";
 import { caja, palo, torno, pinta, V } from "./formas.js";
-import { crearCuarto, S, PISO, MESA, REPISA, CERCA } from "./cuarto.js";
+import { crearCuarto, S, PISO, MESA, REPISA } from "./cuarto.js";
 import { crearSecretos } from "./secretos.js";
 import { suave, limitar, azar } from "./ritmo.js";
 
-export { REPISA, CERCA };
+export { REPISA };
 const metal = "#b9c6d3";
-export const ENCUADRE = { x: 0.03, y: -0.5, ancho: 3.3, alto: 3.2, el: 0.2 };
+export const ENCUADRE = { x: 0.03, y: -0.47, ancho: 3.3, alto: 3.3, el: 0.2 };
 //                 quién, dónde está parado, hacia dónde ve y qué lámpara le toca
 const LUGARES = { chongo: { x: -1.0, z: 1.38, giro: 1.12, semilla: 2, zona: "izq" }, trenza: { x: -0.36, z: 0.68, giro: 0.18, semilla: 5, zona: "izq" }, rizos: { x: 0.36, z: 0.68, giro: -0.12, semilla: 9, zona: "der" }, corto: { x: 1.03, z: 1.42, giro: -1.08, semilla: 14, zona: "der" } };
 /** El viaje prende una lámpara tras otra: estante, izquierda, derecha y al final el cuarto entero. */
 export const LAMPARAS = [[0.10, 0.1], [0.25, 0.06], [0.33, 0.07], [0.56, 0.16]];
+
+/** Lo que se horneó en Blender para el cuarto (horno/laboratorio.py). */
+const MAPAS = ["frente", "luz", "sol", "cielo", "arboles", "patio"];
+/** El atardecer de la maqueta: cuánto tarda en llegar, cuánto se queda y cuánto tarda en volver el día. */
+const OCASO = { llega: 2.6, dura: 9, vuelve: 4 };
 
 const sinCable = (g) => { const f = []; g.updateMatrixWorld(true); g.getObjectByName("micro_base").traverse((o) => { if (o.isMesh && new THREE.Box3().setFromObject(o).min.z < -0.2) f.push(o); }); f.forEach((o) => o.removeFromParent()); };
 
@@ -27,9 +32,10 @@ const respira = () => new Promise((r) => setTimeout(r));      // entre pieza y p
 
 export async function crearSalon({ E, perfil, cargador, R, C, actores: estante = [], manguera }) {
   const grupo = new THREE.Group(); grupo.visible = false; E.add(grupo);
-  const tinta = perfil.tinta, cuarto = crearCuarto({ tinta, pies: Object.values(LUGARES).map((p) => [p.x, p.z, 0.3, 0.42]) }), { zonas, arma } = cuarto; grupo.add(cuarto.grupo);
-  const base = new URL("./modelos/", import.meta.url).href;
+  const tinta = perfil.tinta, base = new URL("./modelos/", import.meta.url).href, imagenes = new THREE.TextureLoader(), bajanMapas = Promise.all(MAPAS.map((n) => imagenes.loadAsync(`${new URL("./horneado/", import.meta.url).href}${n}.webp`)));
   const [alumnos, micro, balanza, matraz, estereoscopio, mechero, probeta] = await Promise.all(["alumnos", "microscopio", "balanza", "matraz", "estereoscopio", "mechero", "probeta"].map((n) => cargador.loadAsync(`${base}${n}.glb`)));
+  const mapas = Object.fromEntries((await bajanMapas).map((t, i) => { t.flipY = false; t.anisotropy = 4; if (MAPAS[i] !== "sol") t.colorSpace = THREE.SRGBColorSpace; return [MAPAS[i], t]; }));
+  const cuarto = crearCuarto({ tinta, mapas }), { zonas, arma } = cuarto; grupo.add(cuarto.grupo);
 
   await respira(); const secretos = crearSecretos({ zonas, arma, tinta: tinta.value }); for (const k of secretos) { await respira(); for (let i = 0; i < 60; i++) k.manta.cuadro(1 / 24, { fuerza: 0, semilla: 0 }); }
 
@@ -103,9 +109,9 @@ export async function crearSalon({ E, perfil, cargador, R, C, actores: estante =
 
   // ---- tiempo
   const cabeza = (id, y = 0.13) => { const a = actores[id]; return a.g.localToWorld(a.alumno.donde.cabeza.clone().add(V(0, y, 0))); };
-  let t = 0, antes = "", oye = "corto", z = [0, 0, 0, 0], tarde = 0, atardece = false; const saludo = {};
+  let t = 0, antes = "", oye = "corto", z = [0, 0, 0, 0], tarde = 0, ocaso = -1; const saludo = {};
   function avanzar(dt) {
-    t += dt; cuarto.avanzar(dt, t); for (const k of secretos) k.avanzar(dt); if (atardece && tarde < 1) { tarde = Math.min(1, tarde + dt / 2.6); cuarto.prender(z, suave(tarde)); }
+    t += dt; cuarto.avanzar(dt, t); for (const k of secretos) k.avanzar(dt); if (ocaso >= 0) { ocaso += dt; const { llega, dura, vuelve } = OCASO; tarde = limitar(Math.min(ocaso / llega, (llega + dura + vuelve - ocaso) / vuelve)); if (ocaso > llega + dura + vuelve) ocaso = -1; cuarto.prender(z, suave(tarde)); }
     const c = actores.chongo; c.foco = null;
     if (c.momento === "cuenta" && antes !== "cuenta") oye = c.r(8) > 0.35 ? "corto" : "trenza";                       // casi siempre a quien tiene enfrente: así se le ve la cara
     const foco = c.momento === "cuenta" || c.momento === "hallazgo" ? c.g.worldToLocal(cabeza(oye)) : null;
@@ -124,13 +130,13 @@ export async function crearSalon({ E, perfil, cargador, R, C, actores: estante =
     if (z[2] > 0.4 && antesZ[2] <= 0.4) saluda("rizos", V(0.9, 0.9, 1.6), 0.2);                                         // voltea a la lámpara que se acaba de prender
     return Math.max(z[3], 0.55 * Math.max(z[1], z[2]));
   }
-  /** Se toca una manta. «asoma»: todavía no está lista · «destapa»: la maqueta, y atardece. */
+  /** Se toca una manta. «asoma»: todavía no está lista · «destapa»: la maqueta; atardece un rato y luego vuelve la mañana. */
   function tocar(id) {
     const k = secretos.find((q) => q.id === id); if (!k) return null;
-    if (k.especial) { if (atardece) return null; if (k.manta?.puesta) k.manta.jalar(1); atardece = true; return "destapa"; }
+    if (k.especial) { if (ocaso >= 0) return null; if (k.manta?.puesta) k.manta.jalar(1); ocaso = 0; return "destapa"; }
     if (!k.manta.puesta) return null;
     if (k.manta.alzada) return null; k.manta.asomar(id === "telescopio" ? 0.3 : 0.12); return "asoma";
   }
   avanzar(1 / 60); prender(0); if (R) await R.compileAsync(grupo, C, E);      // que no se trabe al aparecer
-  return { grupo, avanzar, prender, actores, cabeza, secretos, tocar, enmarcar: cuarto.enmarcar };
+  return { grupo, get tarde() { return tarde; }, avanzar, prender, actores, cabeza, secretos, tocar };
 }

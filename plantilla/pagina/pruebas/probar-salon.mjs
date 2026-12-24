@@ -23,7 +23,7 @@ await A.evalua("document.getElementById('paso').click()"); console.log("  viaje:
 ver(await espera(llego, 30000), "la cámara llega al salón"); console.log("  salón: ", await medir(5000));
 if (medida && !gpu) { await A.w(6000); console.log("  ya ajustado:", await medir(5000)); }
 await A.cdp("Emulation.setCPUThrottlingRate", { rate: 1 }); await A.foto("salon-celular.png");
-console.log("  " + await A.evalua("(()=>{const s=x=>Math.round(x.reduce((a,e)=>a+e.transferSize,0)/1024),r=performance.getEntriesByType('resource');return `peso del salón: ${s(r.filter(e=>/pagina\\/modelos/.test(e.name)))} KB de modelos y ${s(r.filter(e=>/parte-/.test(e.name)))} KB de código`})()"));
+console.log("  " + await A.evalua("(()=>{const s=x=>Math.round(x.reduce((a,e)=>a+e.transferSize,0)/1024),r=performance.getEntriesByType('resource');return `peso del salón: ${s(r.filter(e=>/pagina\\/modelos/.test(e.name)))} KB de modelos, ${s(r.filter(e=>/horneado/.test(e.name)))} KB de luz y ventana (tope 600) y ${s(r.filter(e=>/parte-/.test(e.name)))} KB de código`})()"));
 if (solo !== "fluidez") {
   console.log("== uso");
   ver(await A.evalua(caja) === antes, "los botones no se movieron");
@@ -31,7 +31,7 @@ if (solo !== "fluidez") {
   const C = await contraste(A, ["h1", "#hoja-salon h2", "#hoja-salon p", "#hoja-salon li", ".entrar", ".paso .vuelta"]); console.log("  " + JSON.stringify(C)); ver(Object.keys(C).length === 6 && Object.values(C).every((x) => x >= 4.5), "contraste de 4.5 o más contra lo que de verdad hay detrás");
   console.log("== las mantas del salón"); ver(await A.evalua("document.querySelectorAll('.secreto').length") === 3, "tres mantas con su botón");
   await A.evalua("document.querySelector('[data-id=telescopio]').click()"); ver(await A.evalua("document.getElementById('nombre').textContent===TEXTOS.enConstruccion&&__pagina.salon.secretos[0].manta.alzada"), "se levanta un poco y dice que está en construcción"); ver(await espera("!__pagina.salon.secretos[0].manta.alzada&&__pagina.salon.secretos[0].manta.puesta", 9000), "y vuelve a caer");
-  await A.evalua("document.querySelector('[data-id=tenochtitlan]').click()"); await A.w(3500); const hist = await contraste(A, ["#historia"]); ver(hist["#historia"] >= 4.5, "la maqueta se destapa y ofrece ir a Historia, contraste " + hist["#historia"]); ver(await A.evalua("fetch(document.getElementById('historia').href).then(r=>r.ok)"), "la página de Historia existe"); await A.foto("salon-atardecer.png");
+  await A.evalua("document.querySelector('[data-id=tenochtitlan]').click()"); await A.w(3500); const hist = await contraste(A, ["#historia"]); ver(hist["#historia"] >= 4.5, "la maqueta se destapa y ofrece ir a Historia, contraste " + hist["#historia"]); ver(await A.evalua("fetch(document.getElementById('historia').href).then(r=>r.ok)"), "la página de Historia existe"); await A.foto("salon-atardecer.png"); ver(await A.evalua("__pagina.salon.tarde") > 0.9, "al destapar la maqueta, atardece"); ver(await espera("__pagina.salon.tarde===0", 20000), "y luego vuelve la mañana");
   await A.evalua("document.getElementById('pausa').click()"); await A.w(200); const p = await A.evalua("__pagina.T"); await A.w(400); ver(await A.evalua("__pagina.T") === p, "la pausa también detiene el salón"); await A.evalua("document.getElementById('pausa').click()");
   await A.evalua("document.getElementById('paso').focus()"); await tecla("Enter", 13); ver(await espera("scrollY<2&&__pagina.viaje.p===0", 9000), "«Volver», con teclado, regresa al inicio");
   ver(await A.evalua("!__pagina.salon.grupo.visible&&!document.getElementById('hoja-inicio').inert&&document.querySelector('[data-id=balanza]').offsetHeight>44"), "de regreso, el salón ya no se dibuja y las herramientas se tocan");
@@ -40,6 +40,7 @@ if (solo !== "fluidez") {
   for (const id of ["estereoscopio", "balanza"]) await A.evalua(`document.querySelector('[data-id=${id}]').click()`); await A.w(2500);
   const tope = await A.evalua("(()=>{const S=__pagina,r=[0,0];for(let p=0;p<=1.001;p+=.01){S.saltar(Math.min(1,p));S.avanzar(1/60);S.dibujar();const i=S.R.info.render;if(i.triangles>r[1])r[2]=p.toFixed(2);r[0]=Math.max(r[0],i.calls);r[1]=Math.max(r[1],i.triangles)}S.saltar(0);return r})()");
   ver(tope[0] <= 200 && tope[1] <= 120000, `tope del viaje: ${tope[0]} llamadas y ${tope[1]} triángulos (en ${tope[2]})`);
+  const lugar = 3000 - await A.evalua("__pagina.actores.find(a=>a.maqueta).maqueta.triangulos"); ver(tope[1] + lugar <= 120000, `con la maqueta de G al tope serían ${tope[1] + lugar} triángulos`);
   console.log("== reducir movimiento"); await quieto(true); await A.abrir(PAG, { ...CEL, listo }); await A.evalua(abajo);
   ver(await espera(llego), "llega de un salto, sin animar"); const q = await A.evalua("__pagina.T"); await A.w(500); ver(await A.evalua("__pagina.T") === q, "y se queda quieto"); await A.foto("salon-reducido.png"); await quieto(false);
   console.log("== 30 minutos en el salón, un dibujo cada 2 s"); await A.abrir(PAG + "?prueba", { ...CEL, listo }); await A.evalua(abajo); await espera("!!__pagina.salon"); 

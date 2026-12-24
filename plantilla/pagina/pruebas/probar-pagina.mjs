@@ -44,13 +44,13 @@ await A.evalua("scrollTo(0,0)"); await espera("document.querySelector('[data-id=
 console.log("== contraste, 44 px y teclado");
 const C = await contraste(A, ["h1", "h2", "#hoja-inicio p", ".entradas a", ".entrar", ".paso .ida"]); console.log("  " + JSON.stringify(C)); ver(Object.keys(C).length === 6 && Object.values(C).every((c) => c >= 4.5), "contraste de 4.5 o más en todos los textos, contra lo que de verdad hay detrás");
 await A.evalua("window.__p=['.entrar','#paso','#pausa','#sonido'].every(q=>{const r=document.querySelector(q).getBoundingClientRect();return Math.min(r.width,r.height)>=44})&&[...document.querySelectorAll('.toque')].every(e=>e.offsetWidth>=44&&e.offsetHeight>=44)&&[...document.querySelectorAll('.entradas a')].every(e=>e.offsetWidth>=44&&e.offsetHeight>=44)"); ver(await A.evalua("__p"), "todo lo que se toca mide 44 px o más");
-await A.abrir("plantilla/pagina/", { ...CEL, listo }); await espera("__pagina.T>11", 30000);
+await A.evalua("localStorage.clear()"); await A.abrir("plantilla/pagina/", { ...CEL, listo }); await espera("__pagina.T>11", 30000);
 const tecla = async (key, vk) => { for (const type of ["keyDown", "keyUp"]) await A.cdp("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: vk, ...(type === "keyDown" && key === "Enter" ? { text: "\r" } : {}) }); await A.w(120); };
 const orden = []; for (let i = 0; i < 13; i++) { await tecla("Tab", 9); orden.push(await A.evalua("(()=>{const e=document.activeElement,s=getComputedStyle(e);return (e.dataset.id||e.dataset.mundo||e.id||(e.matches('.entrar')?'entrar':e.className))+(s.outlineStyle==='solid'&&parseFloat(s.outlineWidth)>=3?'':' SIN FOCO')})()")); }
 ver(orden.join() === "pausa,sonido,microscopio,mechero,probeta,estereoscopio,balanza,templo,microscopio,mechero,templo,entrar,paso", "con Tab se llega a todo y se ve dónde estás: " + orden.join(" → "));
 await A.evalua("document.querySelector('[data-id=balanza]').focus()"); await tecla("Enter", 13); ver(await espera("!__pagina.actores[4].manta.puesta", 3000), "Enter destapa la balanza");
 
-await A.abrir("plantilla/pagina/", { ...CEL, listo }); await espera("__pagina.T>11", 30000);
+await A.evalua("localStorage.clear()"); await A.abrir("plantilla/pagina/", { ...CEL, listo }); await espera("__pagina.T>11", 30000);
 await A.evalua("document.querySelector('.entradas a:last-child').click()"); await A.w(700); ver(await A.evalua("document.getElementById('inicio').classList.contains('cruzando')&&getComputedStyle(document.querySelector('.entrar').closest('.capa > *')).opacity<.05"), "al cruzar, los textos se apartan");
 await tecla("Escape", 27); await A.w(500); ver(await A.evalua("!document.getElementById('inicio').classList.contains('cruzando')&&/plantilla.pagina/.test(location.pathname)"), "Escape cancela el cruce");
 await A.evalua("document.querySelector('.entradas a:last-child').click()"); ver(await espera("/tenochtitlan/.test(location.pathname)", 9000), "la cámara cruza y abre Tenochtitlan");

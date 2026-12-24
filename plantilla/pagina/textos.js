@@ -22,9 +22,17 @@ window.TEXTOS = {
   verSalon: "El salón",
   volver: "Volver",
 
+  // cuando una entrada tarda o no hay internet
+  abriendo: "Abriendo…",
+  sinInternet: "No hay internet",
+  noAbre: "No se pudo abrir",
+  noAbreAyuda: "Revisa la conexión y vuelve a intentar.",
+  intentar: "Intentar de nuevo",
+
   // botones chicos
   pausar: "Pausar",
   seguir: "Seguir",
+  completa: "Ver cómo se arma",   // sale solo si ya la viste hoy
   sonidoNo: "Sonido apagado",
   sonidoSi: "Sonido prendido",
 
