@@ -2,7 +2,7 @@
 import sys, pathlib, shutil, subprocess, numpy as np
 from PIL import Image
 a, b = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]); b.mkdir(parents=True, exist_ok=True); crf = sys.argv[3] if len(sys.argv) > 3 else "37"
-if "solovideo" not in sys.argv: Image.open(a / "aire.png").convert("RGB").save(b / "aire.webp", quality=84, method=6); Image.open(a / "aire-h.png").convert("RGB").save(b / "aire-h.webp", quality=92, method=6)
+if "solovideo" not in sys.argv: Image.open(a / "aire.png").convert("RGB").save(b / "aire.webp", quality=84, method=6); Image.open(a / "aire-h.png").convert("RGB").save(b / "aire-h.webp", lossless=True, quality=90, method=6)      # sin pérdida: con pérdida, la hondura y el agua se manchan una a otra en las orillas
 def franja(k):      # cada cuadro de la bajada lleva abajo, en chico y en grises, su hondura y su agua: así el humo y el video nunca se desfasan
     f = Image.new("RGB", (1080, 1350)); f.paste(Image.open(a / f"b-{k:03d}.png").convert("RGB"), (0, 0)); h = Image.open(a / f"h-{k:03d}.png").convert("RGB").split(); [f.paste(Image.merge("RGB", (c,) * 3), (270 * i, 1080)) for i, c in enumerate(h[:2])]; f.save(a / f"v-{k:03d}.png", compress_level=1)
 def suave(c, d=.55):      # lo muy brillante se comprime sin cambiarle el color: por canal se iba a amarillo verdoso

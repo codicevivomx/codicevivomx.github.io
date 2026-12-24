@@ -2,7 +2,7 @@
 
 Solo los primeros 20 segundos y su sorpresa. No está aprobado por Gato y no toca la pieza vieja ni el kit.
 
-> **SIN VER (24 dic 2026).** Las tres mejoras (amanecer, vida y final) están escritas, pero faltan sus imágenes de Blender y nadie las ha visto en un navegador. **Esta versión no se abre bien todavía:** la página espera `img/aire-h.webp` y un `bajada.webm` nuevos. La última que sí funciona es el commit `917bd21c`.
+> **SIN VER (24 dic 2026).** Las tres mejoras (amanecer, vida y final) están escritas, pero faltan sus imágenes de Blender y nadie las ha visto en un navegador (tampoco se ha oído el viento de afuera). **Esta versión no se abre bien todavía:** la página espera `img/aire-h.webp` y un `bajada.webm` nuevos. La última que sí funciona es el commit `917bd21c`.
 
 **Qué hace el alumno:** amanece. De todos los techos sale humo, menos del suyo. Dice cuántos cuartos cree que tiene esa casa (1, 3 o 5), baja y entra. Adentro casi no se ve: quedan unas brasas. Les sopla con el dedo, prende la flama y descubre que toda la casa es ese cuarto. Al final sale por la luz de la puerta y ve la ciudad: de su techo empieza a subir humo, como de los demás. Cada humo sale de un cuarto con su fogón, y varios cuartos compartían un patio.
 

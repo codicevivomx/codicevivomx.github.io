@@ -66,7 +66,7 @@ async function prepara() {
 }
 let AF = null; crearAfuera($("afuera"), L, video, foto).then((a) => { AF = a; marco.dataset.vivo = ""; }).catch((e) => console.warn("casa: afuera se queda la foto,", e.message));
 const lista = prepara().catch((e) => { E.error = String(e); console.warn("casa: sin dibujo vivo,", e); });
-// ---------- sonido hecho aquí: soplido (aire filtrado) y leña que truena. Pedido a Caquiztli: grabaciones reales de los dos
+// ---------- sonido hecho aquí: soplido y viento (aire filtrado) y leña que truena. Pedido a Caquiztli: grabaciones reales de los tres
 let au = null, mudo = false; try { mudo = localStorage.getItem("proto-casa-mudo") === "1"; } catch {}
 const boton = () => { $("sonido").innerHTML = ic(mudo ? "mudo" : "sonido"); $("sonido").setAttribute("aria-label", mudo ? "Prender el sonido" : "Quitar el sonido"); $("sonido").setAttribute("aria-pressed", String(!mudo)); }; boton();
 $("sonido").onclick = () => { mudo = !mudo; try { localStorage.setItem("proto-casa-mudo", mudo ? "1" : "0"); } catch {} boton(); au?.sale.gain.setTargetAtTime(mudo ? 0 : .8, au.c.currentTime, .05); };
@@ -74,7 +74,7 @@ function suena() {
   if (au) return void au.c.resume?.(); try {
     const c = new AudioContext(), b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const sale = c.createGain(); sale.gain.value = mudo ? 0 : .8; sale.connect(c.destination); const tira = (tipo, f, q) => { const s = c.createBufferSource(), fi = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; fi.type = tipo; fi.frequency.value = f; fi.Q.value = q; g.gain.value = 0; s.connect(fi).connect(g).connect(sale); s.start(); return { fi, g }; };
-    au = { c, b, sale, soplo: tira("bandpass", 900, .7), arde: tira("lowpass", 240, .4) };
+    au = { c, b, sale, soplo: tira("bandpass", 900, .7), arde: tira("lowpass", 240, .4), aire: tira("lowpass", 380, .3) };
   } catch {}
 }
 function truena(f = 1) { if (!au || mudo) return; const { c, b, sale } = au, s = c.createBufferSource(), p = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = b; p.type = "bandpass"; p.frequency.value = 1200 + Math.random() * 3200; p.Q.value = 2.5; g.gain.setValueAtTime(.5 * f * (.3 + Math.random()), t); g.gain.exponentialRampToValueAtTime(.001, t + .012 + Math.random() * .05); s.connect(p).connect(g).connect(sale); s.start(t, Math.random() * 1.8, .09); }
@@ -103,10 +103,10 @@ function casa() {
 // el final: sale por la luz de la puerta y ve la ciudad; de su techo empieza a salir humo, igual que de los demás
 const enTecho = () => libre([L.casa1[0], L.casa1[1] - .05]);
 function porque() {
-  marcas.innerHTML = ""; pinta(""); fase("sale"); E.quiere = null; marco.dataset.alba = ""; const sigue = (ms, f) => setTimeout(() => { if (E.fase === "sale") f(); }, quieto ? Math.min(ms, 60) : ms);
+  marcas.innerHTML = ""; pinta(""); fase("sale"); E.quiere = null; E.salio = 0; marco.dataset.alba = ""; const sigue = (ms, f) => setTimeout(() => { if (E.fase === "sale") f(); }, quieto ? Math.min(ms, 60) : ms);
   sigue(800, () => { AF?.foto(); delete marco.dataset.dentro; if (!aire.src.endsWith("aire.webp")) aire.src = "img/aire.webp"; Object.assign(E, { mez: 0, sol: quieto ? 1 : .15, tuyo: quieto ? 1 : 0, zoom: quieto ? 1 : 1.3, salio: E.t }); [E.px, E.py] = enTecho(); encuadra(aire); delete marco.dataset.alba; });
-  sigue(4200, () => pinta(`<p class="grande">${AF ? "Ese humo es tu fuego" : "No estaba sola"}</p>`));
-  sigue(8200, () => { pinta(`<h2>Y tu casa no está sola</h2><p>Cada humo sale de un cuarto con su fogón. Varios cuartos compartían un patio, casi todos con la puerta hacia él. También había casas más grandes.</p><div class="fila">${B("Empezar otra vez", "otra")}${B("¿Cómo lo sabemos?", "como")}</div>`); $("otra").onclick = empieza; $("como").onclick = () => $("fuentes").showModal(); });
+  sigue(4200, () => pinta(`<p class="grande">${AF ? "Ese humo es tu fuego" : "Afuera hay más casas"}</p>`));
+  sigue(8200, () => { pinta(`<h2>Y tu casa no está sola</h2><p>${AF ? "Cada humo sale de un cuarto con su fogón. " : ""}Varios cuartos compartían un patio, casi todos con la puerta hacia él. También había casas más grandes.</p><div class="fila">${B("Empezar otra vez", "otra")}${B("¿Cómo lo sabemos?", "como")}</div>`); $("otra").onclick = empieza; $("como").onclick = () => $("fuentes").showModal(); });
 }
 function sinDibujo() { aire.src = "img/fuego-fija.webp"; delete video.dataset.va; fase("prende"); casa(); [E.px, E.py] = libre(FUEGO); encuadra(aire); }
 // ---------- dedo y ratón: sobre las brasas sopla; en lo demás, mira alrededor
@@ -125,11 +125,11 @@ function paso(dt) {
     if (E.junta >= 1) prende(); else if (en > 14 && !panel.querySelector("#ya")) { panel.querySelector("p").textContent = "No levantes el dedo hasta que salga la flama."; panel.insertAdjacentHTML("beforeend", `<div class="fila">${B("Prender el fuego", "ya")}</div>`); $("ya").onclick = prende; }
   } else if (E.fase === "prende" || E.fase === "casa") { va("soplo", 0, 6); va("dia", .35, 1.2); va("brasa", 1.4, 2); E.fuego += (1 - E.fuego) * (1 - Math.exp(-dt * (en > .25 || E.fase === "casa" ? 1.9 : .4))); va("flama", 1, 2.4); if (Math.random() < dt * 5) truena(.55); if (Math.random() < dt * 2.2) chispas(1); }
   if (E.fase === "baja") { if (AF?.hayCine) E.mez = Math.min(1, E.mez + dt * 3.2); va("sol", .75, .5); }
-  if (E.fase === "sale" && !("dentro" in marco.dataset) && !quieto) { const k = E.t - E.salio; E.tuyo = suave((k - .8) / 9) * .98; E.sol = .15 + .85 * suave(k / 7); E.zoom = 1.3 - .3 * suave(k / 9.5); const d = enTecho(), a = 1 - Math.exp(-dt * 2.5); E.px += (d[0] - E.px) * a; E.py += (d[1] - E.py) * a; centra(); encuadra(aire); }
+  if (E.fase === "sale" && E.salio && !quieto) { const k = E.t - E.salio; E.tuyo = suave((k - .8) / 9) * .98; E.sol = .15 + .85 * suave(k / 7); E.zoom = 1.3 - .3 * suave(k / 9.5); const d = enTecho(), a = 1 - Math.exp(-dt * 2.5); E.px += (d[0] - E.px) * a; E.py += (d[1] - E.py) * a; centra(); encuadra(aire); }
   for (const s of CH) if (s.v > 0) { s.v -= dt; s.vx += (Math.random() - .5) * dt * .5; s.x += s.vx * dt; s.y += s.vy * dt; s.vy *= 1 - dt * .5; }
   if (E.quiere) { const c = cuadro(); E.quiere = [lim(E.quiere[0], c.mx, 1 - c.mx), lim(E.quiere[1], c.my, 1 - c.my)]; va("px", E.quiere[0], 4); va("py", E.quiere[1], 4); if (Math.hypot(E.px - E.quiere[0], E.py - E.quiere[1]) < .001) E.quiere = null; } else if (!dedo && Math.abs(E.vx) > .002) { E.px += E.vx * dt; E.vx *= Math.exp(-dt * 5); centra(); }
   const m = E.mira || [0, 0], r = quieto ? 0 : 1, a = 1 - Math.exp(-dt * 3); E.par[0] += (r * (-m[0] * .03 + .004 * Math.sin(E.t * .5)) - E.par[0]) * a; E.par[1] += (r * (-m[1] * .02 + .003 * Math.sin(E.t * .37)) - E.par[1]) * a;
-  if (au) { const t = au.c.currentTime, f = ("dentro" in marco.dataset) ? E.fuego : 0; au.soplo.g.gain.setTargetAtTime(E.soplo * .32, t, .05); au.soplo.fi.frequency.setTargetAtTime(700 + 500 * E.soplo, t, .1); au.arde.g.gain.setTargetAtTime(f * .16, t, .2); }
+  if (au) { const t = au.c.currentTime, f = ("dentro" in marco.dataset) ? E.fuego : 0; au.soplo.g.gain.setTargetAtTime(E.soplo * .32, t, .05); au.soplo.fi.frequency.setTargetAtTime(700 + 500 * E.soplo, t, .1); au.arde.g.gain.setTargetAtTime(f * .16, t, .2); au.aire.g.gain.setTargetAtTime("dentro" in marco.dataset ? .008 : .05 * (.75 + .25 * Math.sin(E.t * .5)), t, .5); }      // afuera, viento suave; adentro casi no se oye
 }
 function acomoda() { if (!marcas.children.length) return; const c = cuadro(), b = barra(), r = panel.getBoundingClientRect(); for (const e of marcas.children) { const [x, y] = lugar(e.p), alto = e.firstElementChild?.offsetHeight || 30; e.style.left = x + "px"; e.style.top = y + "px"; const w2 = (e.w2 ??= (e.firstElementChild || e).offsetWidth / 2), der = r.left > c.w * .4 && panel.textContent && y > r.top - 40 ? r.left - 8 : c.w - 8, dx = Math.min(Math.max(x, 8 + w2), der - w2) - x; e.style.setProperty("--dx", (Math.abs(dx) < w2 - 14 ? dx : 0) + "px"); if (e.classList.contains("vista")) e.classList.toggle("abajo", y < b + alto + 34); e.style.visibility = e.id !== "soplar" && (x < 8 || x > c.w - 8 || y < b + 10 || y > c.h - 10 || (x > r.left - 14 && x < r.right + 14 && y > r.top - 14)) ? "hidden" : ""; } }
 function cuadroNuevo(ya) { const dt = Math.min(.05, (ya - antes) / 1000); antes = ya; if (!document.hidden) { paso(dt); if ("dentro" in marco.dataset && E.listo) dibuja(E.t); else AF?.dibuja(quieto ? 9 : E.t, cuadro(), E); acomoda(); } requestAnimationFrame(cuadroNuevo); }

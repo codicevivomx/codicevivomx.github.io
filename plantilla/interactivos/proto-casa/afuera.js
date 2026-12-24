@@ -35,20 +35,21 @@ void main() {
   o = vec4(c + (h(gl_FragCoord.xy + t) - .5) / 255., 1.);
 }`];
 const HUMO = [`#version 300 es
-in vec2 p; in vec4 b; in vec2 e; out vec3 q; out vec2 u; out float l; uniform vec4 v; uniform vec3 cp, cx, cy, cz; uniform float ca, t;
+in vec2 p; in vec4 b; in vec2 e; out vec4 q; out vec2 u; out float l, lejos; uniform vec4 v; uniform vec3 cp, cx, cy, cz; uniform float ca, t;
 void main() {
   float s = p.y, a = b.w, w = (.30 + 2.5 * pow(s, .85)) * (.75 + .35 * a), f = e.x;
   vec3 P = b.xyz + vec3(0., 0., 13.5 * a * pow(s, .92) - .15); P += vec3(-.88, .30, 0.) * (pow(s, 1.7) * 7. * a + .55 * s * sin(t * .33 + f * 6. + s * 3.2)) + cx * p.x * w;
-  vec3 r = P - cp; float z = dot(r, cz); u = vec2((dot(r, cx) / z / ca + 1.) * .5, (1. - dot(r, cy) / z / ca) * .5); l = log(max(z, .5)) / 6.8024; q = vec3(p.x, s, f);
-  gl_Position = z < 1. ? vec4(2., 2., 2., 1.) : vec4((u.x - v.x) / v.z * 2., -(u.y - v.y) / v.w * 2., 0., 1.); if (e.y < .02) gl_Position = vec4(2., 2., 2., 1.); q.z = f * 37. + floor(e.y * 100.) * 1000.;
+  vec3 r = P - cp; float z = dot(r, cz); u = vec2((dot(r, cx) / z / ca + 1.) * .5, (1. - dot(r, cy) / z / ca) * .5); l = log(max(z, .5)) / 6.8024; q = vec4(p.x, s, f * 37., e.y);
+  float z0 = dot(b.xyz - cp, cz), z1 = z0 + 13.5 * a * cz.z; lejos = smoothstep(4., 12., min(z0, z1));      // el humo que queda muy cerca de la cámara se desvanece antes de deformarse
+  gl_Position = z < 1. ? vec4(2., 2., 2., 1.) : vec4((u.x - v.x) / v.z * 2., -(u.y - v.y) / v.w * 2., 0., 1.); if (e.y < .01 || lejos <= 0.) gl_Position = vec4(2., 2., 2., 1.);
 }`, `#version 300 es
-precision highp float; in vec3 q; in vec2 u; in float l; out vec4 o; uniform float fuerza;
+precision highp float; in vec4 q; in vec2 u; in float l, lejos; out vec4 o; uniform float fuerza;
 ${RUIDO}
 void main() {
-  float s = q.y, edad = floor(q.z / 1000.) / 100., f = mod(q.z, 1000.); vec2 m = vec2(q.x * (.7 + 1.3 * s) + f, s * 5.4 - t * .42); float r = fb(m + .7 * vec2(fb(m * .8 + 4.), fb(m * .8 + 9.))), r2 = fb(m * 2.2 + vec2(0., -t * .3));
+  float s = q.y, edad = q.w, f = q.z; vec2 m = vec2(q.x * (.7 + 1.3 * s) + f, s * 5.4 - t * .42); float r = fb(m + .7 * vec2(fb(m * .8 + 4.), fb(m * .8 + 9.))), r2 = fb(m * 2.2 + vec2(0., -t * .3));
   float x = abs(q.x + (r - .5) * 1.1), den = (1. - smoothstep(.18, .92, x)) * smoothstep(.22, .62, r * .72 + r2 * .38) * smoothstep(0., .045, s) * pow(1. - s, 1.15); den *= 1. - smoothstep(edad * 1.2 - .22, edad * 1.2, s);
   float tapa = smoothstep(-.004, .010, hon(u).x - l), luz = clamp(.30 + .55 * s + (q.x * sign(lado.x)) * .38 + (r2 - .5) * .9, 0., 1.);      // el sol le pega de un lado y más arriba; abajo sigue en sombra
-  vec3 c = bruma(mix(vec3(.50, .50, .60), vec3(1., .82, .62), luz), min(l, .98), u); float a = clamp(den * 1.25 * fuerza, 0., .80) * tapa; o = vec4(c * a, a);
+  vec3 c = bruma(mix(vec3(.50, .50, .60), vec3(1., .82, .62), luz), min(l, .98), u); float a = clamp(den * 1.25 * fuerza, 0., .80) * tapa * lejos; o = vec4(c * a, a);
 }`];
 const AVE = [`#version 300 es
 in vec3 p; in vec4 b; out float k; uniform vec4 v; uniform vec3 cp, cx, cy, cz; uniform float ca, t;
@@ -56,7 +57,7 @@ void main() {      // garza: dos alas que suben y bajan, planea a ratos
   float g = sin(t * 5.2 + b.w * 7.) * smoothstep(-.2, .5, sin(t * .45 + b.w * 3.)); vec3 P = b.xyz + vec3(-.94, .34, 0.) * p.y * .55 + vec3(.34, .94, 0.) * p.x * .8 + vec3(0., 0., abs(p.x) * (.10 + .48 * g)); k = p.z;
   vec3 r = P - cp; float z = dot(r, cz); vec2 u = vec2((dot(r, cx) / z / ca + 1.) * .5, (1. - dot(r, cy) / z / ca) * .5); gl_Position = z < 1. ? vec4(2., 2., 2., 1.) : vec4((u.x - v.x) / v.z * 2., -(u.y - v.y) / v.w * 2., 0., 1.);
 }`, `#version 300 es
-precision mediump float; in float k; out vec4 o; void main() { o = vec4(mix(vec3(.62, .60, .66), vec3(1., .93, .82), k), 1.); }`];
+precision mediump float; in float k; out vec4 o; uniform float mez; void main() { o = vec4(mix(vec3(.62, .60, .66), vec3(1., .93, .82), k), 1.) * (1. - mez); }      // al empezar a bajar se desvanecen con la foto`];
 
 /** @param {HTMLCanvasElement} cv @param {any} L lugares.json @param {HTMLVideoElement} video */
 export async function crearAfuera(cv, L, video, traer) {
@@ -72,10 +73,10 @@ export async function crearAfuera(cv, L, video, traer) {
   // de lejos a cerca, para que el humo de adelante tape al de atrás
   const c0 = camara(L.ruta, 0), hon = (h) => (h[0] - c0.p[0]) * c0.z[0] + (h[1] - c0.p[1]) * c0.z[1] + (h[2] - c0.p[2]) * c0.z[2], H = L.humos.map((h, i) => ({ h, i })).sort((a, b) => hon(b.h) - hon(a.h)), dh = new Float32Array(H.length * 6), bh = buf(dh, gl.DYNAMIC_DRAW), hu = malla([buf(tira), bh], [[2, 2, 0, 0], [4, 6, 0, 1], [2, 6, 4, 1]]);
   const NA = 5, da = new Float32Array(NA * 4), ba = buf(da, gl.DYNAMIC_DRAW), av = malla([buf([0, .5, .6, -.5, .1, 1, 0, -.5, .6, 0, .5, .6, .5, .1, 1, 0, -.5, .6, -.5, .1, 1, -1, -.25, .8, -.35, -.25, .8, .5, .1, 1, 1, -.25, .8, .35, -.25, .8]), ba], [[3, 3, 0, 0], [4, 4, 0, 1]]);
-  let T = 0, hay = false;                            // T: en qué parte de la bajada va el cuadro que se ve
-  const cuadroDeCine = (_, m) => { if (video.readyState < 2) return; T = lim((m?.mediaTime ?? video.currentTime) * 24 / 143); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cine); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); hay = true; if (!video.ended) video.requestVideoFrameCallback?.(cuadroDeCine); };
+  let T = 0, hay = false, pide = 0;                            // T: en qué parte de la bajada va el cuadro que se ve
+  const cuadroDeCine = (_, m) => { if (video.readyState < 2) return; T = lim((m?.mediaTime ?? video.currentTime) * 24 / 143); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cine); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); hay = true; if (!video.ended) otro(); }, otro = () => { suelta(); pide = video.requestVideoFrameCallback?.(cuadroDeCine) ?? 0; }, suelta = () => { if (pide) video.cancelVideoFrameCallback?.(pide); pide = 0; };      // una sola lectura del video a la vez, aunque se repita
   return {
-    empiezaCine() { hay = false; T = 0; video.requestVideoFrameCallback?.(cuadroDeCine); }, get hayCine() { return hay; }, foto() { T = 0; hay = false; },
+    empiezaCine() { hay = false; T = 0; otro(); }, get hayCine() { return hay; }, foto() { T = 0; hay = false; suelta(); },
     /** c: encuadre · E: { px, py, mez (0 foto, 1 video), sol (0 a 1), tuyo (edad de tu humo, 0 a 1) } */
     dibuja(t, c, E) {
       if (E.mez > 0 && !video.requestVideoFrameCallback) cuadroDeCine(0, null);
@@ -84,7 +85,7 @@ export async function crearAfuera(cv, L, video, traer) {
       gl.disable(gl.BLEND); pon(A); gl.bindVertexArray(pan); gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       H.forEach(({ h, i }, j) => dh.set([h[0], h[1], h[2], i ? .8 + .35 * ((i * .618) % 1) : 1.25, (i * .377) % 1, i ? 1 : E.tuyo], j * 6)); pon(B); gl.bindVertexArray(hu); gl.bindBuffer(gl.ARRAY_BUFFER, bh); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dh); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, tira.length / 2, H.length);
-      if (E.mez === 0) { for (let i = 0; i < NA; i++) { const a = ((t * 3.4 + 26) % 150) - 60; da.set([46 - a + i * 2.1 * (i % 2 ? 1 : .6), 14 + a * .36 + (i % 2 ? 1.9 : -1.7) * i * .55, 13 + Math.sin(t * .4 + i) * .4 + i * .25, i * 1.7], i * 4); } pon(G); gl.bindVertexArray(av); gl.bindBuffer(gl.ARRAY_BUFFER, ba); gl.bufferSubData(gl.ARRAY_BUFFER, 0, da); gl.drawArraysInstanced(gl.TRIANGLES, 0, 12, NA); }
+      if (E.mez < 1) { for (let i = 0; i < NA; i++) { const a = ((t * 3.4 + 26) % 150) - 60; da.set([46 - a + i * 2.1 * (i % 2 ? 1 : .6), 14 + a * .36 + (i % 2 ? 1.9 : -1.7) * i * .55, 13 + Math.sin(t * .4 + i) * .4 + i * .25, i * 1.7], i * 4); } pon(G); gl.bindVertexArray(av); gl.bindBuffer(gl.ARRAY_BUFFER, ba); gl.bufferSubData(gl.ARRAY_BUFFER, 0, da); gl.drawArraysInstanced(gl.TRIANGLES, 0, 12, NA); }
     },
   };
 }
