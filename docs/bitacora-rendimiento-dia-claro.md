@@ -86,4 +86,20 @@ La horneada queda casi tan cerca de la verdad como la de antes; a cambio, la ori
 - **Fundido más largo (0.75 s en vez de 0.5):** se tira. Las capas se quedan ocupadas más tiempo y la zona que sigue no alcanza a cambiar: de ida pasan 16 cuadros en vez de 6.
 - **`autopsia.html?prueba=trucos`:** mide cada truco por separado. La prueba normal no cambia. En la PC solo se distinguen la sombra y el agua; los demás los decide el celular.
 - **Salto puro, alta, versión que quedó:** de ida 0.25 % en el peor cuadro, ninguno pasa de 0.3. De regreso pasan dos (0.35 y 0.32, s 19.9, por la sombra). Volteando pasa uno (0.35, s 19.1: el triángulo que falta en un techo).
-- **Se nota si se busca, solo en deluxe:** en el canal (s 14) hay una línea clara de un punto donde la pared se junta con el fondo bajo el agua. Detrás queda pintado el cielo y con 2 muestras se mezcla más. El arreglo está en el taller, falta probarlo.
+- **Se nota si se busca, solo en deluxe:** en el canal (s 14) hay una línea clara de un punto donde la pared se junta con el fondo bajo el agua. Detrás queda pintado el cielo y con 2 muestras se mezcla más. Corregida en la quinta vuelta.
+
+## Quinta vuelta (24 dic, 07:43 y 07:56) · subida
+- **Línea clara bajo el agua, deluxe (s 14):** ya no sale. Hipótesis: era cielo pintado detrás del agua que se mezclaba al promediar 2 muestras. Ahora, abajo del nivel del agua, se pinta el mismo lodo que usa el agua donde no hay fondo. Comprobado a tamaño ampliado contra la versión de antes. Quedan puntitos azules en esa orilla, igual que antes de los trucos: no los trajo este cambio.
+- **`tras` (prendido):** la sombra horneada también cuenta lo que se veía en el segundo que se acaba de dejar. Hipótesis: al cruzar de un segundo a otro, las piedras que salían de la lista se borraban de la sombra de golpe.
+- **Salto puro, peor cuadro (tope 0.3 %):**
+
+| | Ligera | Alta antes | Alta ahora | Deluxe |
+|---|---|---|---|---|
+| De ida | 0.17 | 0.25 | 0.18 | 0.16 |
+| De regreso | 0.16 | 0.35 | 0.16 | 0.17 |
+| Volteando | 0.33 (2 cuadros) | 0.35 (1) | 0.35 (1) | 0.36 (2) |
+
+- **Volteando sigue sin pasar.** En los tres niveles está el del s 19.1, el triángulo que falta en un techo de paja; se arregla en los datos del vuelo, no aquí. El otro cambia según el nivel: s 13.6 en ligera y s 19.0 en deluxe.
+- **Prueba del dibujante:** todo bien; peor cuadro 148,228 triángulos y 74 llamadas, como antes.
+- **No se midió otra vez el costo** con `tras`: la sombra se hornea con los mismos topes por cuadro. Falta el celular.
+- **Pares a ciegas para Gato:** 12, alta y deluxe (s 0, 9, 14, 18, 22 y 27), en `D:\respaldo-amoxtli-G\pares-a-ciegas-fluidez\pares`. Son de la cuarta vuelta: la línea clara todavía sale en uno de los de deluxe, s 14.
