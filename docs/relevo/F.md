@@ -6,12 +6,12 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
 
 | Paso | Estado |
 |---|---|
-| 1. Cuatro pruebas del laboratorio | Código subido. Faltan clips, capturas y corregir. Guion: `plantilla/laboratorio/cuatro/plato/captura-cuatro.mjs` |
+| 1. Cuatro pruebas del laboratorio | Clips y una ronda de corrección subidos. Falta ver esa corrección en pantalla y el reporte por prueba |
 | 2. Propuestas | **Listas**: `docs/propuestas/escenario-*.md` y `panel-tlacuache.md` |
-| 3. Prototipo «laboratorio oscuro» | Código en la rama `prototipos/f-laboratorio-oscuro`. Falta verlo en pantalla y dar cinco vueltas |
-| 4. Reunión, `F.md` | Falta |
+| 3. Prototipo «laboratorio oscuro» | Rama `prototipos/f-laboratorio-oscuro`, vuelta 1 corregida. Faltan vueltas 2 a 5 |
+| 4. Reunión, `F.md` | **Listo.** Falta `B.md`: B lo verá todo escrito y le toca `RESUMEN.md`. Si no lo hace, revisar al final |
 
-**Siguiente:** revisar las capturas de los clips en `%TEMP%/lab/c2` y las del prototipo en `%TEMP%/lab/o1`; corregir y subir. Los commits llevan `[skip ci]`.
+**Siguiente:** revisar las capturas de `%TEMP%/lab/c3` (las cuatro) y `%TEMP%/lab/o2` (prototipo); el registro está en `%TEMP%/lab/c3.log` y trae también `probar-entradas` y `probar-maqueta`. Los commits llevan `[skip ci]`.
 
 La carpeta `plantilla/interactivos/laboratorio-oscuro/` sale aquí sin seguimiento a propósito: vive en su propia rama. **No agregarla a `diseno/pagina`.**
 
