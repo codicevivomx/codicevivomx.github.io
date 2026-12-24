@@ -1,6 +1,6 @@
 // Capturas de cada pieza que usa el kit, para comparar la interfaz antes y después (celular 390, PC 1280 y proyector 1920).
 //   node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "capturas-interfaz" "SITIO=<carpeta interactivos> node plantilla/modelos/kit-instrumentos/fuentes/capturas-interfaz.mjs <salida>"
-//   PIEZAS=ph,probeta · TAM=cel,pc,proy · QUE=portada,escena,alternativos,guia,ficha,prueba,ajustes,ocular
+//   PIEZAS=ph,probeta · TAM=chico,cel,pc,proy (chico: 360 × 640) · QUE=portada,escena,alternativos,guia,ficha,prueba,ajustes,ocular
 //   ESTUDIO=<orden.json> deja Chrome abierto hasta 12 min y repite lo que diga ese archivo cada vez que cambia, para corregir
 //   la hoja y volver a ver sin formarse otra vez: { "piezas": "ph", "tam": "cel", "que": "guia" } · { "fin": true } termina
 // Con las capturas revisa lo que se mide solo: nada se sale de la pantalla, botones de 44 px o más, ningún texto cortado,
@@ -14,7 +14,7 @@ const RAIZ = process.env.SITIO || join(dirname(fileURLToPath(import.meta.url)), 
 const usa = (p) => { const f = join(RAIZ, p, "index.html"); return existsSync(f) && /kit\/(demo|tema)\.css|ajustes-pantalla\.css/.test(readFileSync(f, "utf8")); };
 const conPortada = (p) => /id="empezar"/.test(readFileSync(join(RAIZ, p, "index.html"), "utf8"));     // las demás (maitl, amatl, la unidad…) son una sola pantalla
 let PIEZAS = process.env.PIEZAS ? process.env.PIEZAS.split(",") : readdirSync(RAIZ).filter(usa);
-const TAMS = { cel: { ancho: 390, alto: 844, dpr: 2 }, pc: { ancho: 1280, alto: 720, movil: false }, proy: { ancho: 1920, alto: 1080, movil: false } };
+const TAMS = { chico: { ancho: 360, alto: 640, dpr: 2 }, cel: { ancho: 390, alto: 844, dpr: 2 }, pc: { ancho: 1280, alto: 720, movil: false }, proy: { ancho: 1920, alto: 1080, movil: false } };
 let TAM = (process.env.TAM || "cel,pc,proy").split(","), QUE = process.env.QUE ? process.env.QUE.split(",") : null;
 const A = await arrancar({ raiz: RAIZ, salida: process.argv[2] || "capturas-interfaz", puerto: 8068, gpu: process.env.GPU !== "0" });
 const quiere = (q, t) => QUE ? QUE.includes(q) : t !== "proy" || !["ficha", "ajustes"].includes(q);

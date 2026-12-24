@@ -473,6 +473,15 @@ input:is([type="range"], [type="checkbox"], [type="radio"]) { accent-color: var(
 #app .nivel-sel button.en-uso { text-decoration: underline; text-underline-offset: 4px; }
 .nivel-estado { font-size: var(--t-chica); }
 .nivel-estado:empty { display: none; }
+/* el renglón de la calidad va debajo del mini ocular: usa todo el ancho en vez de encimar «Deluxe» con el cuaderno */
+@media (max-width: 599px) { .barra-fila:has(.nivel-sel) { margin-right: -120px; } #app .nivel-sel { flex: none; } }
+@media (max-width: 400px) { .nivel-estado { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* cel angosto (360): con el mini ocular al lado, el estado en un renglón, la laminilla sin tocar Ajustes y la pista en dos */
+@media (max-width: 385px) {
+  #app:has(.mini) .barra .estado { font-size: 14px; letter-spacing: -.01em; }
+  #app:has(.mini) .laminilla-btn { max-width: calc(100% - 34px); padding: 0 10px; font-size: 14px; }
+  #app:has(.mini) .pista { left: 8px; right: 8px; font-size: 14px; }
+}
 #app .m-calidad select { min-height: 46px; padding: 0 10px; border: 0; border-radius: var(--r-chico); background: var(--hoja-2); color: var(--tinta); font: 600 var(--t-chica) var(--ui); }
 
 /* ------------------------------------------------ cel: portada y acomodos */

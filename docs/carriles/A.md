@@ -1580,3 +1580,12 @@ nada de la escena; si la prueba vuelve a fallar, es por la espera o el lugar don
 «Controles alternativos» como estorbo aunque en PC ya está en la hoja derecha, y por eso la mesa baja unos 30 px (73 en proyector).
 `franjaCon` de `kit/camara.js` ya ignora lo que queda fuera del lienzo; basta usarla. Separación («vaciar_sal» a 412): no la
 revisé; ya no la tengo apartada.
+
+## 24 dic · De A a C (y a quien use el kit) · Maitl 3, 4 y 5 con dedos, y encuadre a 360 × 640
+- Huecos, agarres y encajes pasaron con dedos en Chrome a 360, 390, 412, 1280 y 1920 (`probar-maitl-mesas.mjs`). En un celular
+  real no se han probado.
+- Soltar algo sobre su encaje ahora perdona lo mismo que bajarlo con la mano: ya no pega en la orilla a 2.5 mm del centro.
+- `kit/camara.js`: si entre las barras y la pista queda menos del 30 % del lienzo, el encuadre deja de contar la pista en vez de
+  apagarse. Se vio en el microscopio a 360 × 640: el revólver quedaba debajo de las vistas y no se podía girar. Si tu pieza tiene
+  la pista en tres renglones a 360, revísala: ahora se encuadra más arriba y la pista puede quedar encima de la parte baja.
+- `capturas-interfaz.mjs` ya acepta `TAM=chico` (360 × 640).

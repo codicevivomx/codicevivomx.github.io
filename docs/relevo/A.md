@@ -71,11 +71,12 @@
   `node $T "captura-demo" "SOLO=base,guia,revolver node $M/captura-demo.mjs <carpeta>"`.
 - GitHub: `npm run -s github`. Capturas: `C:/Users/Gato/AppData/Local/Temp/carril-A/`.
 ## Siguiente paso
-Avance del encargo de la mañana: paso 2 (propuesta) hecho; paso 4, `amoxtli-reunion/A.md` con mis ideas y la pieza más cercana.
-1. **Pruebas con dedos de Maitl** (paso 1). Las corre `scratchpad/fila.sh` sobre la copia `wt-obj`, leyendo `fila.txt`; resultados en
-   `scratchpad/f-<nombre>.log`. Si la fila ya no corre: `bash C:/Users/Gato/AppData/Local/Temp/claude/s/244424731381/scratchpad/fila.sh`
-   en segundo plano (una sola a la vez). Corregir lo que salga y avisar a C en `docs/carriles/A.md` que las etapas pasaron con dedos.
-2. **Mechero en PC:** hecho. Los aros no quedan tapados (medido en 1280, 1552 y 1920); nota a C en `docs/carriles/A.md`.
-3. **Hojas de antes y después** con `carril-A/nueva`: mirarlas y mandarlas a Gato con SendUserFile.
-4. **Reunión:** hecha. Comenté a los seis en `A.md`; el `RESUMEN.md` lo escribió B y ya sabe mis votos.
-5. Reporte final, con la regla que todavía no se cumple.
+Hecho: propuesta, reunión, mechero en PC y pruebas con dedos de las etapas 3, 4 y 5 de Maitl (aviso a C ya puesto).
+1. **Revólver del microscopio a 360 × 640:** no se podía girar (quedaba debajo de las vistas). Corregido en `kit/camara.js` y
+   `kit/demo.css`; falta comprobarlo: `scratchpad/f-rev.log` y las capturas `carril-A/sonda3/corregido-*.png`.
+2. **`probar-maitl`, sección 8,** «y se vuelve a tomar de donde quedó» falló una vez con el turno al tope: `f-maitl3.log` dice si es real.
+3. **Capturas a 360** de todas las piezas en `carril-A/chico` y las nuevas de mechero, balanza, separación, dinamómetro y microscopio
+   en `carril-A/nueva`: mirarlas.
+4. Rehacer las hojas (`hoja-antes-despues.mjs antes nueva hojas-fin`) y mandarlas a Gato con SendUserFile.
+5. Borrar las tareas programadas que queden y dar el reporte final, con la regla que todavía no se cumple.
+La fila (`scratchpad/fila.sh`, lee `fila.txt`) corre todo eso sola; si no está viva, lanzarla en segundo plano (una a la vez).
