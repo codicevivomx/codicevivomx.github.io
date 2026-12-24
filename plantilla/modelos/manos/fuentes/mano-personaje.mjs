@@ -1,5 +1,5 @@
 // mano-personaje.mjs — la mano de los alumnos del salón: caricatura de cinco dedos, con su puño, su manga de ropa y su manga de bata.
-//     node plantilla/modelos/manos/fuentes/mano-personaje.mjs   → manos/personaje.glb (comprimido) · --revisar solo hace las cuentas
+//     node plantilla/modelos/manos/fuentes/mano-personaje.mjs   → manos/personaje.glb y manos/personaje-ligera.glb (equipos lentos) · --revisar solo hace las cuentas
 // Mismos huesos y mismas posturas que mano2 (los nombres y qué hace cada dedo), con otras proporciones: por eso los ángulos y el
 // pulgar se vuelven a resolver aquí, y los puntos de agarre (cv_<pose>) salen de ESTA mano. Se suma «hilo».
 // Sistema de la mano (glTF): muñeca en el origen, dedos +Y, palma −Z, pulgar +X, en metros. Formato: docs/manos.md.
@@ -197,7 +197,11 @@ let mal = 0; for (const [n, mm] of Object.entries(errores)) { const bien = mm < 
 for (const [n, t] of Object.entries(poses)) for (const [h, q] of Object.entries(t)) if (abs(hypot(...q) - 1) > 1e-3) { mal++; console.log("MAL", n, h, "giro sin medida 1"); }
 if (process.argv.includes("--revisar")) process.exit(mal ? 1 : 0);
 const M = construir(); for (const [n, A] of Object.entries(M)) console.log(n, A.p.length / 3, "vértices", A.i.length / 3, "triángulos");
-const grande = join(mkdtempSync(join(tmpdir(), "mano-")), "personaje.glb"), salida = fileURLToPath(new URL("../../../interactivos/manos/personaje.glb", import.meta.url)); escribir(grande, M);
+const grande = join(mkdtempSync(join(tmpdir(), "mano-")), "personaje.glb"); escribir(grande, M);
 // -vpf y -vtf: la pintura lee la posición y la luz tal cual. -kn -ke: los nombres de los huesos y las posturas
-execFileSync(`npx --yes gltfpack@1.3.0 -i "${grande}" -o "${salida}" -si ${process.env.SI || "0.34"} -cc -kn -km -ke -kv -vpf -vtf`, { shell: true, stdio: "inherit" });
-console.log("listo", salida, (statSync(salida).size / 1024).toFixed(0), "KB"); process.exitCode = mal ? 1 : 0;
+for (const [nombre, si] of [["personaje", 0.32], ["personaje-ligera", 0.09]]) {
+  const salida = fileURLToPath(new URL(`../../../interactivos/manos/${nombre}.glb`, import.meta.url));
+  execFileSync(`npx --yes gltfpack@1.3.0 -i "${grande}" -o "${salida}" -si ${si} -cc -kn -km -ke -kv -vpf -vtf`, { shell: true, stdio: "inherit" });
+  console.log("listo", salida, (statSync(salida).size / 1024).toFixed(0), "KB");
+}
+process.exitCode = mal ? 1 : 0;
