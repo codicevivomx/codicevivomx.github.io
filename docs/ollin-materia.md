@@ -91,7 +91,7 @@ llamadas; no la leí entera).
 |---|---|---|
 | A1 | ¿Un módulo puede asentar en el libro de otro? | **Resuelto (22 dic): sí.** `materia.js` asienta el derrame en `masa:<sustancia>` y en `energia` por nombre, sin tocar el térmico, y la auditoría del núcleo cuadra. Un detalle: el núcleo corre los módulos que no conoce **antes** que el térmico, así que `materia` no puede declarar `requiere: ["termico"]`; revisa por su cuenta que el libro `energia` exista y, si no, lo dice |
 | A2 | Arena fina, media y gruesa: ¿tres sustancias o una con tres fracciones? | una sustancia (`arena`) y las fracciones como estado de `materia`: la masa sigue siendo una |
-| A3 | Diferencias de números: `mezcla.js` usa 100 °C fijos y densidad 1; Ollin, 92.4 °C en Tizapán y densidades de tabla | manda Ollin. Las lecturas de la pieza cambiarán un poco (se documenta cuánto al conectar) |
+| A3 | Diferencias de números: `mezcla.js` usa 100 °C fijos y densidad 1; Ollin, 92.6 °C en la Ciudad de México y densidades de tabla | manda Ollin. Las lecturas de la pieza cambiarán un poco (se documenta cuánto al conectar) |
 
 ---
 
@@ -263,7 +263,7 @@ Tlamatini dependa de ella.
 3. **Tocar el núcleo y el térmico (de A).** Ya está hecho en esta rama: `M.porque` en el núcleo y dos funciones `causa`
    en el térmico (no cambian ningún número: la huella es la misma). Si A no lo acepta, las causas del térmico se pueden
    mover a `materia.js`, pero `M.porque` tiene que vivir en el núcleo.
-4. **La fachada puede cambiar números que la suite de separación da por buenos** (ebullición a 92.4 °C y no a 100,
+4. **La fachada puede cambiar números que la suite de separación da por buenos** (ebullición a 92.6 °C y no a 100,
    densidades de tabla). Por eso separación no se conecta en este encargo.
 5. **Tamaño.** Son 9 fenómenos. Antes del 17 de enero veo realista: A completo, D completo para los eventos que ya
    existen, y de B el oleaje, el remolino, los granos, el asentamiento y el derrame con charco. Chorro, goteo y
