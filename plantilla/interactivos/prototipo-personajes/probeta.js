@@ -39,10 +39,11 @@ const escala = () => +getComputedStyle($("app")).getPropertyValue("--e") || 1;
 function meta() {
   const alto = vista.abajo - vista.arriba, ancho = W >= 900 ? W * 0.55 : W, dos = tubos.length > 1, T = tubos.at(-1), n = T.nivel;
   const cabe = dos && fase !== "fin" ? (W - vista.ox - 72 * escala()) / 3.45 : 1e3;                  // con dos probetas, la cifra de la liga también debe caber
-  const lejos = { k: Math.min(alto / 23.4, ancho / (dos ? 8 : 5.4), cabe), y: 18.9 }, cerca = fase === "fin" ? { k: Math.min(alto / 11.6, ancho / 7.9), y: 10.05 } : { k: Math.min(alto / 9.4, ancho / (dos ? 7.9 : 6.2), cabe), y: 11.1 };   // al final caben enteros la piedra y el tornillo
-  const u = fase === "fin" || fase === "mira" ? 1 : sube((ALTO0 - T.y) / (ALTO0 - n), 0, 1), s = u * u * (3 - 2 * u), kk = lejos.k + (cerca.k - lejos.k) * s;
+  const lejos = { k: Math.min(alto / 26, ancho / (dos ? 8 : 5.4), cabe), y: 20.4 }, baja = { k: Math.min(alto / 21.5, ancho / (dos ? 8 : 5.4), cabe), y: 16.6 }, lee = fase === "fin" || fase === "mira", cerca = fase === "fin" ? { k: Math.min(alto / 11.6, ancho / 7.9), y: 10.05 } : { k: Math.min(alto / 9.4, ancho / (dos ? 7.9 : 6.2), cabe), y: 11.1 };   // al final caben enteros la piedra y el tornillo
+  // mientras baja, caben la mano y el agua; se acerca a leer hasta que el sólido ya quedó hundido
+  const va = lee ? cerca : baja, u = lee ? 1 : sube((ALTO0 - T.y) / (ALTO0 - n), 0, 1), s = u * u * (3 - 2 * u), kk = lejos.k + (va.k - lejos.k) * s;
   // que el agua no se salga nunca por abajo: a lo más queda a 2 cm del borde
-  return { x: dos ? 1.95 : 0, k: kk, y: Math.min(lejos.y + (cerca.y - lejos.y) * s, INICIO * CM_POR_ML - 2.2 + alto / 2 / kk) };
+  return { x: (dos ? 1.95 : 0) + (W >= 900 || lee ? 0 : 1.7), k: kk, y: Math.min(lejos.y + (va.y - lejos.y) * s, INICIO * CM_POR_ML - 2.2 + alto / 2 / kk) };
 }
 function ajustar() {
   W = innerWidth; H = innerHeight; const r = devicePixelRatio || 1, d = (Q.nivel === "alta" ? Math.max(1.6, Math.min(r, Q.dpr())) : Math.min(r, Q.dpr())) * (Q.nivel === "ligera" ? 0.75 : 1); lienzo.width = Math.round(W * d); lienzo.height = Math.round(H * d);
@@ -83,7 +84,7 @@ function pinta() {
     if (!T.tocada) { const m = quieto ? 0 : Math.sin(performance.now() / 260) * 4, z = p[1] - b / 2 - 12 * e - m, c = x + a / 2; h += `<path class="flecha" stroke-width="${f1(4 * e)}" d="M${f1(c - 9 * e)} ${f1(z)}l${f1(9 * e)} ${f1(-9 * e)}l${f1(9 * e)} ${f1(9 * e)}"/>`; }
   });
   h += cifras;                                                                                    // las cifras van encima de la liga: nunca se borran
-  if (fase === "baja" || fase === "baja2") { const T = tubos.at(-1), s = SOLIDOS[T.tipo]; if (T.y > T.nivel) { const p = px(T.x - R_FUERA, T.y - s.medio, 0), m = quieto ? 0 : Math.sin(performance.now() / 260) * 5, x = p[0] - 26 * e, y = p[1] - 20 * e + m; h += `<path class="flecha" stroke-width="${f1(5 * e)}" d="M${f1(x)} ${f1(y - 34 * e)}v${f1(34 * e)}m${f1(-11 * e)} ${f1(-11 * e)}l${f1(11 * e)} ${f1(11 * e)}l${f1(11 * e)} ${f1(-11 * e)}"/>`; } }
+  if (fase === "baja" || fase === "baja2") { const T = tubos.at(-1), s = SOLIDOS[T.tipo]; if (!T.listo) { const p = px(T.x - R_FUERA, T.y - s.medio, 0), m = quieto ? 0 : Math.sin(performance.now() / 260) * 5, x = p[0] - 26 * e, y = p[1] - 20 * e + m; h += `<path class="flecha" stroke-width="${f1(5 * e)}" d="M${f1(x)} ${f1(y - 34 * e)}v${f1(34 * e)}m${f1(-11 * e)} ${f1(-11 * e)}l${f1(11 * e)} ${f1(11 * e)}l${f1(11 * e)} ${f1(-11 * e)}"/>`; } }
   if (fase === "mira" || fase === "fin") tubos.forEach((T, i) => {                                                  // de dónde a dónde subió
     const lado = i ? 1 : -1, a = px(T.x + lado * R_FUERA, INICIO * CM_POR_ML), b = px(T.x + lado * R_FUERA, T.nivel), x = a[0] + lado * 9 * e, u = sube((performance.now() - desde) / 500, 0, 1), y = a[1] + (b[1] - a[1]) * (quieto ? 1 : u);
     h += `<path class="medida" stroke-width="${f1(3 * e)}" d="M${f1(x - lado * 6 * e)} ${f1(a[1])}H${f1(x)}V${f1(y)}H${f1(x - lado * 6 * e)}"/>`;
@@ -102,10 +103,10 @@ function cuadro(ahora) {
   pendiente = false; const dt = Math.min(0.05, (ahora - t0) / 1000 || 0.016); t0 = ahora;
   for (let i = 0; i < 6; i++) for (const T of tubos) fisica(T, dt / 6); mueveBurbujas(dt);
   const m = meta(); if (!cam || quieto) { cam = { x: m.x, y: m.y }; k = m.k; } else { const a = 1 - Math.exp(-dt * 5); cam.x += (m.x - cam.x) * a; cam.y += (m.y - cam.y) * a; k += (m.k - k) * a; }
-  const T = tubos.at(-1), s = SOLIDOS[T.tipo]; if (!T.listo && T.dentro && T.y + s.medio < T.nivel - 0.25) { T.listo = true; T.meta = Math.min(T.meta, T.nivel - s.medio - 0.6); ocupado = ahora; setTimeout(() => pasa(fase === "baja" ? "mira" : "fin"), quieto ? 200 : 1100); }
-  const mano = Math.max(T.y + s.medio + 2.7, 22.4 + 1.5); alCuadro({ fase, cam, k, vista, T, mano, dedo, W, H, medio: s.medio });
+  const T = tubos.at(-1), s = SOLIDOS[T.tipo]; if (!T.listo && T.dentro && T.y + s.medio < T.nivel + 0.04) { T.listo = true; T.meta = Math.min(T.meta, T.nivel - s.medio - 0.6); ocupado = ahora; setTimeout(() => pasa(fase === "baja" ? "mira" : "fin"), quieto ? 200 : 1100); }
+  const mano = Math.max(T.y + s.medio + 3.2, 22.4 + 1.1); alCuadro({ fase, cam, k, vista, T, mano, dedo, W, H, medio: s.medio });
   agua?.dibuja({ tope: mano - T.y, centro: [vista.ox, vista.oy], k, dist: 70, t: quieto ? 0 : ahora / 1000, ojo: [cam.x, cam.y], tubos, burbujas: burbujas.filter((b) => b.espera <= 0) }); pinta(); Q.cuadro?.(ahora);
-  const vivo = Math.abs(m.k - k) > 0.05 || Math.abs(m.y - cam.y) > 0.003 || Math.abs(m.x - cam.x) > 0.003 || burbujas.length || tubos.some((q) => Math.abs(q.vy) > 0.01 || Math.abs(q.meta - q.y) > 0.004 || Math.max(...q.ola.map(Math.abs)) > 0.0015 || Math.abs(q.giro) > 0.002) || ahora - ocupado < 1500 || (!quieto && (!T.tocada || (T.y > T.nivel && fase.startsWith("baja"))));
+  const vivo = Math.abs(m.k - k) > 0.05 || Math.abs(m.y - cam.y) > 0.003 || Math.abs(m.x - cam.x) > 0.003 || burbujas.length || tubos.some((q) => Math.abs(q.vy) > 0.01 || Math.abs(q.meta - q.y) > 0.004 || Math.max(...q.ola.map(Math.abs)) > 0.0015 || Math.abs(q.giro) > 0.002) || ahora - ocupado < 1500 || (!quieto && (!T.tocada || (!T.listo && fase.startsWith("baja"))));
   if (vivo) despierta();
 }
 function despierta() { if (pendiente || !prendida) return; pendiente = true; requestAnimationFrame(cuadro); }
@@ -129,12 +130,14 @@ function sueltaLiga() { const T = tubos.at(-1); T.liga = Math.round(T.liga); if 
 function mueveSolido(dy, dx = 0) { const T = tubos.at(-1), s = SOLIDOS[T.tipo];
   if (fase.startsWith("liga")) { T.meta = sube(T.meta + dy, ALTO0 - 0.35, ALTO0 + 0.3); T.vg += dx * 0.5; if (performance.now() - llama > 1500) { llama = performance.now(); $("texto").textContent = "Primero la liga: toca el tubo a la altura donde creas que llegará el agua."; zona(); } ocupado = performance.now(); despierta(); return; }   // jala antes de predecir: se mueve tantito y la liga lo llama
   T.meta = sube(T.meta + dy * 1.3, 6.6, ALTO0 + 0.4); T.vg += dx * 0.5; if (T.dentro && Math.abs(dx) > 0.12 && Math.abs(T.giro) > 0.06) S.suena("solido.resbala", { fuerza: T.tipo === 2 ? 0.5 : 0.25 }); if (T.listo) T.meta = Math.min(T.meta, T.nivel - s.medio - 0.3); ocupado = performance.now(); despierta(); }
+/** Si lo suelta ya medio hundido, termina de bajar solo: nadie se atora por unos milímetros. */
+function sueltaSolido() { const T = tubos.at(-1), s = SOLIDOS[T.tipo]; if (fase.startsWith("baja") && T.dentro && !T.listo && T.y < T.nivel) { T.meta = T.nivel - s.medio - 0.6; ocupado = performance.now(); despierta(); } }
 function arrastra(el, mueve, suelta = () => {}, pulsa = (_) => {}) {
   let y = null, x = 0; el.addEventListener("pointerdown", (e) => { dedo = [e.clientX, e.clientY, el.id]; y = e.clientY; x = e.clientX; el.setPointerCapture(e.pointerId); pulsa(e.clientY); });
   el.addEventListener("pointermove", (e) => { if (y === null) return; dedo = [e.clientX, e.clientY, el.id]; mueve((y - e.clientY) / k, (e.clientX - x) / k); y = e.clientY; x = e.clientX; });
   for (const n of ["pointerup", "pointercancel"]) el.addEventListener(n, () => { if (y === null) return; y = null; dedo = null; suelta(); });
 }
-arrastra($("liga"), (d) => ponLiga(tubos.at(-1).liga + d / CM_POR_ML), () => tubos.at(-1).tocada && sueltaLiga(), (y) => { const T = tubos.at(-1), v = (cam.y + (vista.oy - y) / k) / CM_POR_ML; if (fase.startsWith("liga") && Math.abs(v - T.liga) * CM_POR_ML * k > 26) ponLiga(v); }); arrastra($("cuelga"), mueveSolido);
+arrastra($("liga"), (d) => ponLiga(tubos.at(-1).liga + d / CM_POR_ML), () => tubos.at(-1).tocada && sueltaLiga(), (y) => { const T = tubos.at(-1), v = (cam.y + (vista.oy - y) / k) / CM_POR_ML; if (fase.startsWith("liga") && Math.abs(v - T.liga) * CM_POR_ML * k > 26) ponLiga(v); }); arrastra($("cuelga"), mueveSolido, sueltaSolido);
 const flecha = (e) => ({ ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 })[e.key] || 0;
 $("liga").addEventListener("keydown", (e) => { const f = flecha(e); if (f) { e.preventDefault(); ponLiga(Math.round(tubos.at(-1).liga) + f); } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sueltaLiga(); $("cuelga").focus(); } });
 $("cuelga").addEventListener("keydown", (e) => { const f = flecha(e); if (f) { e.preventDefault(); mueveSolido(f * 0.8); } });

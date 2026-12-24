@@ -12,22 +12,36 @@ import { V, caja, palo, torno, bola, pinta, VS, FS } from "../../pagina/formas.j
 export { PERSONAS };
 export const COMO = { chongo: "Cabello negro largo y suéter amarillo", trenza: "Cabello castaño largo y suéter morado", rizos: "Cabello rizado, lentes y suéter verde", corto: "Cabello corto, silla de ruedas y suéter rojo" };
 const SOL = V(-0.55, 0.9, 0.75).normalize(), IDS = ["chongo", "trenza", "rizos", "corto"], SENTADO = 0.085;
-const PERCHERO = V(0.53, 0, -0.06), GANCHO = V(0.53, 0.9, 0.06);
+const PERCHERO = V(0.53, 0, -0.06), GANCHO = V(0.53, 1.0, 0.03);
 
 // ---------------------------------------------------------------- piezas que se ponen: el material del alumno con tres números más
 /** k: encogida hacia «ancla» (0 no está) · puesta: hasta dónde va la bata (0 a 1) · mueve: corrida, en reposo */
-function suelta(mallas, ancla = V()) {
+function suelta(mallas, ancla = V(), tela = false) {
   const E = { uAncla: { value: ancla }, uK: { value: 1 }, uPuesta: { value: 2 }, uMueve: { value: V() } };
   for (const m of mallas) {
     const o = m.material, c = o.clone(); c.uniforms = { ...o.uniforms, ...E };
     c.vertexShader = "uniform vec3 uAncla, uMueve; uniform float uK;\n" + o.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  transformed = mix(uAncla, transformed, uK) + uMueve;");
     const tinta = !/varying vec3 vN, vV, vP/.test(o.fragmentShader);
+    if (tinta && tela) c.vertexShader = c.vertexShader.replace("gl_Position = projectionMatrix * mv;", "gl_Position = projectionMatrix * mv; vec4 atras = projectionMatrix * (mv - vec4(0.0, 0.0, 0.03, 0.0)); gl_Position.z = atras.z / atras.w * gl_Position.w;");      // la línea se va atrás: queda el contorno y no rayitas sobre la tela
     c.fragmentShader = (tinta ? "varying vec3 vP;\n" : "") + "uniform float uPuesta;\n" + o.fragmentShader.replace("void main() {", `void main() {
   // la bata entra por la espalda, rodea el cuerpo y sale por las mangas
   { float ax = abs(vP.x), d = ax > 0.135 ? 0.42 + (ax - 0.09) * 2.7 : 0.42 * clamp((vP.z + 0.15) / 0.3, 0.0, 1.0); if (d > uPuesta) discard; }`);
     m.material = c;
   }
   return { mallas, E, pon(k) { E.uK.value = k; for (const m of mallas) m.visible = k > 0.03; }, ver(si) { for (const m of mallas) m.visible = si; } };
+}
+
+/** Debajo de la bata, el suéter adelgaza tantito y sus mangas se quitan justo por donde ya va la bata: así no se asoma. */
+function debajo(mallas, uPuesta) {
+  const uBata = { value: 0 };
+  for (const m of mallas) {
+    const o = m.material, c = o.clone(), tinta = !/varying vec3 vN, vV, vP/.test(o.fragmentShader); c.uniforms = { ...o.uniforms, uBata, uPuesta };
+    c.vertexShader = "uniform float uBata;\n" + o.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  if (color.r * 255.0 / 16.0 > 1.5 && position.y > 0.30 && position.y < 0.68) transformed -= normal * 0.010 * uBata;");
+    c.fragmentShader = (tinta ? "varying vec3 vP; varying vec2 vC;\n" : "") + "uniform float uBata, uPuesta;\n" + o.fragmentShader.replace("void main() {", `void main() {
+  { float q = vC.r * 255.0 / 16.0, ax = abs(vP.x); if (uBata > 0.5 && q > 1.5 && q < 3.5 && ax > 0.15 && 0.42 + (ax - 0.09) * 2.7 < uPuesta) discard; }`);
+    m.material = c;
+  }
+  return uBata;
 }
 
 export async function crearVestidor({ renderer, cargador, quieto = false }) {
@@ -59,7 +73,7 @@ void main() { vec2 q = vW.xz - uFoco.xz; float d = length(q * vec2(1.0, 1.25)); 
 
   // ---- el perchero: ahí espera lo que se van a poner
   const perchero = new THREE.Group(); perchero.position.copy(PERCHERO); escena.add(perchero);
-  arma(perchero, [torno([[0, 0], [0.13, 0], [0.12, 0.018], [0.02, 0.03], [0, 0.03]], "#7d8fb0", 0, 0, 0, 24), palo(V(0, 0.02, 0), V(0, 0.98, 0), 0.0105, "#9fb2d2", 10), bola(0, 0.99, 0, 0.02, "#ffb547"), palo(V(0, 0.90, 0), V(0, 0.915, 0.085), 0.0075, "#9fb2d2", 8), bola(0, 0.915, 0.088, 0.012, "#ffb547"), palo(V(0, 0.655, 0), V(0.05, 0.665, 0.03), 0.0075, "#9fb2d2", 8)]);
+  arma(perchero, [torno([[0, 0], [0.13, 0], [0.12, 0.018], [0.02, 0.03], [0, 0.03]], "#7d8fb0", 0, 0, 0, 24), palo(V(0, 0.02, 0), V(0, 1.08, 0), 0.0105, "#9fb2d2", 10), bola(0, 1.09, 0, 0.02, "#ffb547"), palo(V(0, 1.0, 0), V(0, 1.015, 0.085), 0.0075, "#9fb2d2", 8), bola(0, 1.015, 0.088, 0.012, "#ffb547"), palo(V(0, 0.655, 0), V(0.05, 0.665, 0.03), 0.0075, "#9fb2d2", 8)]);
 
   // ---- los alumnos
   const A = {};
@@ -69,7 +83,7 @@ void main() { vec2 q = vW.xz - uFoco.xz; float d = length(q * vec2(1.0, 1.25)); 
     const a = { id, al, g, luz, recoge, y0, giro: 0, vg: 0, metaGiro: 0, estado: "espera", desde: 0, hechos: {}, metaLuz: 1 };
     const nuca = V(0, P.pelo === "chongo" ? 0.93 : 0.74, P.pelo === "chongo" ? -0.04 : -0.15);
     if (recoge) { a.suelto = suelta(al.mallas[`pelo_suelto_${P.pelo}`], P.pelo === "rizos" ? V(0, 0.9, 0.06) : nuca); a.atado = suelta(al.mallas[`pelo_atado_${P.pelo}`], P.pelo === "rizos" ? V(0, 0.86, 0) : nuca); }
-    a.lentes = suelta(al.mallas.goggles, V(0, 0.75, 0.12)); a.bata = suelta(al.mallas.bata);
+    a.lentes = suelta(al.mallas.goggles, V(0, 0.75, 0.12)); a.bata = suelta(al.mallas.bata, V(), true); { const u = debajo(al.mallas.cuerpo, a.bata.E.uPuesta), ver = a.bata.ver; a.bata.ver = (si) => { ver(si); u.value = si ? 1 : 0; }; }
     if (id === "corto") {      // su silla, la misma del salón
       const neg = "#2f3947", az = "#3D7DE0", metal = "#b9c6d3", rueda = (x) => [pinta(new THREE.TorusGeometry(0.158, 0.011, 6, 34).rotateY(Math.PI / 2).translate(x, 0.165, -0.035), neg), pinta(new THREE.TorusGeometry(0.128, 0.0045, 4, 26).rotateY(Math.PI / 2).translate(x * 1.09, 0.165, -0.035), metal), ...Array.from({ length: 9 }, (_, i) => { const q = i * Math.PI * 2 / 9; return palo(V(x, 0.165, -0.035), V(x, 0.165 + 0.152 * Math.cos(q), -0.035 + 0.152 * Math.sin(q)), 0.0022, "#cfdae4", 4); }), pinta(new THREE.CylinderGeometry(0.02, 0.02, 0.022, 12).rotateZ(Math.PI / 2).translate(x, 0.165, -0.035), az)];
       a.silla = arma(g, [...rueda(0.158), ...rueda(-0.158), caja(0, 0.236, 0.0, 0.25, 0.026, 0.2, neg), caja(0, 0.37, -0.118, 0.24, 0.2, 0.018, az), ...[1, -1].flatMap((s) => [palo(V(s * 0.125, 0.24, -0.118), V(s * 0.125, 0.5, -0.13), 0.008, metal), palo(V(s * 0.125, 0.5, -0.13), V(s * 0.125, 0.505, -0.18), 0.011, neg), palo(V(s * 0.11, 0.236, 0.1), V(s * 0.075, 0.05, 0.19), 0.007, metal), caja(s * 0.06, 0.044, 0.2, 0.09, 0.012, 0.09, neg), pinta(new THREE.TorusGeometry(0.026, 0.009, 5, 12).rotateY(Math.PI / 2).translate(s * 0.115, 0.035, 0.12), neg)])]);
@@ -81,6 +95,8 @@ void main() { vec2 q = vW.xz - uFoco.xz; float d = length(q * vec2(1.0, 1.25)); 
   // ---- lo que cuelga: la misma bata y los mismos lentes, fuera del cuerpo
   const cuelga = (n, a) => { const g = new THREE.Group(); for (const m of a.al.mallas[n]) { const c = m.material.clone(); c.uniforms = { ...m.material.uniforms, uLuz: luzCosas, uK: { value: 1 }, uPuesta: { value: 2 }, uMueve: { value: V() } }; g.add(new THREE.Mesh(m.geometry, c)); } const e = new THREE.Group(); e.add(g); escena.add(e); return { e, g }; };
   const bata = cuelga("bata", A.chongo), gafas = cuelga("goggles", A.trenza); bata.g.position.y = -0.62; gafas.g.position.set(0, -0.752, -0.05);
+  // colgados, la correa se junta arriba en el gancho; al ponérselos se abre alrededor de la cabeza
+  const uCuelga = { value: 1 }; for (const m of gafas.g.children) { m.material.uniforms.uCuelga = uCuelga; m.material.vertexShader = "uniform float uCuelga;\n" + m.material.vertexShader.replace("uK) + uMueve;", "uK) + uMueve;\n  { float s = clamp((0.10 - position.z) / 0.25, 0.0, 1.0) * uCuelga; transformed.y += 0.16 * s; transformed.x *= 1.0 - 0.82 * s; transformed.z = mix(transformed.z, 0.09, 0.9 * s); }"); }
 
   // ---------------------------------------------------------------- qué hace cada quien. t: segundos desde que empezó ese estado
   const lado = (P, l) => (l > 0 ? P.brazoI : P.brazoD);
@@ -111,11 +127,11 @@ void main() { vec2 q = vW.xz - uFoco.xz; float d = length(q * vec2(1.0, 1.25)); 
     },
     lentes(a, t, P) {
       const toma = t < 0.3, sube = limitar((t - 0.28) / 0.42), cara = suave(sube);
-      if (toma) { brazo(a, P, 1, [0.31, 0.72, 0.10], [0.75, 0.6, 0.2], [0, 0.2, -1], MANO.pinza, [0.7, -0.6, 0.1], 0.15); P.cuerpo.ladea = 0.1; P.cabeza.y = 0.5; a.actor.mira(V(0.5, 0.9, 0.1)); }
+      if (toma) { brazo(a, P, 1, [0.31, 0.78, 0.10], [0.75, 0.6, 0.2], [0, 0.2, -1], MANO.pinza, [0.7, -0.6, 0.1], 0.15); P.cuerpo.ladea = 0.1; P.cabeza.y = 0.5; a.actor.mira(V(0.5, 0.9, 0.1)); }
       else if (t < 1.02) { const e = 1 - cara; for (const l of LADOS) brazo(a, P, l, [0.172 + (l > 0 ? 0.12 * e : 0), 0.748 - 0.03 * e, 0.07 + 0.05 * e], [-0.55, 0.55, 0.45], [0.8, 0, 0.35], MANO.pinza, [0.95, -0.35, 0.1], 0.3); P.cabeza.x = t > 0.74 ? -0.1 : 0.1; pon(P.cara, { cierreI: 1, cierreD: 1, curva: 0.7, ancho: 2 }); }
       else { alegre(P, 0.9); P.cabeza.x = -0.03; a.actor.mira(camara0(a)); }
-      if (sube < 1) { P2.copy(a.al.donde.cabeza).add(P3.set(0, 0.137, 0.10).applyQuaternion(a.al.mundo.cabeza)); a.g.localToWorld(P2); gafas.e.position.lerpVectors(gafas.casa, P2, cara); gafas.e.position.z += 0.16 * Math.sin(cara * Math.PI); gafas.e.rotation.set(0.35 * (1 - cara), a.g.rotation.y * cara, 0.18 * (1 - cara)); gafas.e.scale.setScalar(PERSONAS[a.id].alto); }
-      gafas.e.visible = sube < 1; a.lentes.ver(sube >= 1); const r = Math.max(0, t - 0.7); a.lentes.E.uMueve.value.set(0, 0.012 * Math.exp(-9 * r) * Math.cos(r * 34), 0.016 * Math.exp(-8 * r) * Math.cos(r * 30)); a.al.uniformes.uRasgos.value.z = sube >= 1 ? 1 : 0; if (a.al.mallas.lentes) for (const m of a.al.mallas.lentes) m.visible = sube < 0.8;
+      if (sube < 1) { P2.copy(a.al.donde.cabeza).add(P3.set(0, 0.137, 0.10).applyQuaternion(a.al.mundo.cabeza)); a.g.localToWorld(P2); gafas.e.position.lerpVectors(gafas.casa, P2, cara); gafas.e.position.z += 0.16 * Math.sin(cara * Math.PI); gafas.e.rotation.set(0.1 * (1 - cara), a.g.rotation.y * cara, 0.06 * (1 - cara)); gafas.e.scale.setScalar(PERSONAS[a.id].alto); }
+      uCuelga.value = 1 - cara; gafas.e.visible = sube < 1; a.lentes.ver(sube >= 1); const r = Math.max(0, t - 0.7); a.lentes.E.uMueve.value.set(0, 0.012 * Math.exp(-9 * r) * Math.cos(r * 34), 0.016 * Math.exp(-8 * r) * Math.cos(r * 30)); a.al.uniformes.uRasgos.value.z = sube >= 1 ? 1 : 0; if (a.al.mallas.lentes) for (const m of a.al.mallas.lentes) m.visible = sube < 0.8;
     },
     listo(a, t, P) { const b = t < 0.14 ? -0.03 * suave(t / 0.1) : 0.04 * Math.max(0, Math.sin((t - 0.14) * 9)) * Math.exp(-(t - 0.14) * 3); P.cuerpo.y += b; for (const l of LADOS) brazo(a, P, l, [0.128, 0.405, 0.05], [-0.75, -0.55, 0.35], [0.7, 0, 0.6], MANO.puno, [1, 0.1, -0.35], 0.06); P.cuerpo.inclina = -0.05; alegre(P, 0.9); a.actor.mira(camara0(a)); },
     // se queda quieto y ve a la cámara: por ahí entra uno
@@ -138,7 +154,7 @@ void main() { vec2 q = vW.xz - uFoco.xz; float d = length(q * vec2(1.0, 1.25)); 
   const pasa = (a, estado) => { a.estado = estado; a.desde = T; };
   function desviste(a) { a.hechos = {}; a.suelto?.pon(1); a.atado?.pon(0); a.bata.ver(false); a.lentes.ver(false); a.al.uniformes.uRasgos.value.z = 0; if (a.al.mallas.lentes) for (const m of a.al.mallas.lentes) m.visible = true; }
   function viste(a) { a.hechos = { pelo: 1, bata: 1, lentes: 1 }; a.suelto?.pon(0); a.atado?.pon(1); a.bata.ver(true); a.bata.E.uPuesta.value = 2; a.lentes.ver(true); a.lentes.E.uMueve.value.set(0, 0, 0); a.al.uniformes.uRasgos.value.z = 1; if (a.al.mallas.lentes) for (const m of a.al.mallas.lentes) m.visible = false; bata.e.visible = gafas.e.visible = false; }
-  function cuelgaTodo(a) { bata.casa = V(PERCHERO.x + 0.05, 0.655 * 1, PERCHERO.z + 0.03); bata.giro = -0.95; bata.e.position.copy(bata.casa); bata.e.rotation.set(0, bata.giro, 0); gafas.casa = GANCHO.clone(); gafas.e.position.copy(gafas.casa); gafas.e.rotation.set(0.35, 0, 0.18); bata.e.scale.setScalar(PERSONAS[a.id].alto); gafas.e.scale.setScalar(PERSONAS[a.id].alto); bata.e.visible = gafas.e.visible = true; }
+  function cuelgaTodo(a) { bata.casa = V(PERCHERO.x + 0.05, 0.655 * 1, PERCHERO.z + 0.03); bata.giro = -0.95; bata.e.position.copy(bata.casa); bata.e.rotation.set(0, bata.giro, 0); gafas.casa = GANCHO.clone().add(V(0, -0.15, -0.02)); gafas.e.position.copy(gafas.casa); gafas.e.rotation.set(0.1, 0, 0.06); uCuelga.value = 1; for (const m of gafas.g.children) if (m.material.uniforms.uPaleta) m.material.uniforms.uPaleta = a.al.uniformes.uPaleta; bata.e.scale.setScalar(PERSONAS[a.id].alto); gafas.e.scale.setScalar(PERSONAS[a.id].alto); bata.e.visible = gafas.e.visible = true; }
   cuelgaTodo(A.chongo);
 
   // ---- la mesa del final, con las dos probetas como quedaron

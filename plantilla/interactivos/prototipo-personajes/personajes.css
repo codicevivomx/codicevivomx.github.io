@@ -17,7 +17,7 @@ html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; -we
 
 /* el ojo: el párpado es del color de la pupila y se abre; el visor es la orilla de los lentes, por dentro */
 @property --abre { syntax: "<number>"; inherits: false; initial-value: 0; }
-#parpado { --abre: 0; background: #1c191f; opacity: 0; mask: radial-gradient(ellipse 88% calc(120% * var(--abre) + .01px) at 50% 50%, #0000 calc(100% - 26% * var(--abre)), #000 100%); }
+#parpado { background: #1c191f; opacity: 0; }
 #visor { opacity: 0; box-shadow: inset 0 0 0 10px #bfdcea70, inset 0 0 46px 26px #bfdcea52; border-radius: 30% / 17%; scale: 1.02; } #visor::after { content: ""; position: absolute; left: 50%; bottom: -6%; width: 26%; height: 16%; translate: -50%; border-radius: 50% 50% 0 0; background: #bfdcea40; filter: blur(12px); }
 
 /* adentro: copia de prototipo-probeta/prototipo.css */

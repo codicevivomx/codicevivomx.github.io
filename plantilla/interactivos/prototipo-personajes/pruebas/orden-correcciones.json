@@ -1,0 +1,6 @@
+[
+ {"n":"agua1","col":6,"mini":320,"h":831,"pasos":[["__perso.poner('chongo');await __perso.manos.viste('chongo');__perso.adentro(true)",2.4,0.2],["",1.2,0.6],["__perso.proto.ponLiga(57);__perso.proto.toca([200,520,'liga'])",0.6,0.6],["__perso.proto.toca(null);__perso.proto.liga(57)",0.8,0.4],["__perso.proto.baja(17)",1.2,0.4],["__perso.proto.baja(11.5)",1.2,0.4],["__perso.proto.baja(9)",1,0.5]]},
+ {"n":"giros","col":6,"mini":320,"h":831,"pasos":[["__perso.poner('chongo');await __perso.manos.viste('chongo');__perso.adentro(true)",3.6,3.6],["__perso.manos.HILO.gira=0.8",1,1],["__perso.manos.HILO.gira=1.6",1,1],["__perso.manos.HILO.gira=3.1",1,1],["__perso.manos.HILO.gira=-0.8",1,1],["__perso.manos.HILO.gira=-1.6",1,1]]},
+ {"n":"viste1","col":8,"mini":320,"h":831,"pasos":[["__perso.poner('chongo');__perso.prepara()",0.9,0.9],["for(const t of [0,0,0])__perso.toques()[0].hace()",5.6,0.4]]},
+ {"n":"rizos1","col":4,"mini":433,"h":831,"pasos":[["__perso.poner('rizos');__perso.prepara()",0.9,0.9],["for(const t of [0,0,0])__perso.toques()[0].hace()",5.6,1.4]]}
+]

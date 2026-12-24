@@ -68,9 +68,9 @@ function saluda(id) {
 
 // ---------------------------------------------------------------- 2) prepararse: tres cosas, en el orden que quiera
 async function prepara() {
-  const id = quien, a = vest.A[id], mio = ++turno; guarda.pon(id); etapa = "prepara"; ponToques([]); vest.cuelgaTodo(a); vest.desviste(a); vest.modo("prepara", id); vest.cuelgaTodo(a); vest.pasa(a, "atento");
+  const id = quien, a = vest.A[id], mio = ++turno; guarda.pon(id); etapa = "prepara"; ponToques([]); vest.cuelgaTodo(a); vest.desviste(a); vest.modo("prepara", id); vest.cuelgaTodo(a); vest.pasa(a, "atento"); if (!a.recoge) a.hechos.pelo = 1;      // el pelo corto no se recoge
   dice("Prepárate", "Toca lo que falta."); pie(boton("Saltar", "sobre", () => { vest.viste(a); vest.pasa(a, "listo"); mirar(); })); manos.viste(id); vuela(encuadre, 0.8);
-  const cosas = [["pelo", a.recoge ? "Cabello" : "Cabello", () => a.g.localToWorld(V(-0.02, 1.09, 0))], ["bata", "Bata", () => vest.donde.bata.clone()], ["lentes", "Lentes", () => vest.donde.lentes.clone().add(V(0.02, 0.09, 0))]];
+  const cosas = [["pelo", "Cabello", () => a.g.localToWorld(V(-0.2, 0.99, 0))], ["bata", "Bata", () => vest.donde.bata.clone()], ["lentes", "Lentes", () => vest.donde.lentes.clone().add(V(0.02, 0.07, 0))]];
   const pinta = () => { const faltan = cosas.filter(([k]) => !a.hechos[k]); a.siguiente = faltan[0]?.[0]; ponToques(faltan.map(([k, nombre, punto]) => ({ nombre, punto, hace: () => toca(k) }))); };
   let cola = Promise.resolve();
   function toca(k) { if (a.hechos[k]) return; a.hechos[k] = 1; pinta(); cola = cola.then(async () => { if (mio !== turno) return; vest.pasa(a, k); proto.suena.suena("protector.cambia", { fuerza: 0.4 }); await espera(vest.DURA[k]); if (mio !== turno) return; if (Object.keys(a.hechos).length === 3 && k === ultimo()) { vest.pasa(a, "listo"); dice("¡Listo!"); await espera(vest.DURA.listo); if (mio === turno) mirar(); } else vest.pasa(a, "atento"); }); orden.push(k); }
@@ -78,7 +78,7 @@ async function prepara() {
 }
 
 // ---------------------------------------------------------------- 3) la cámara entra a su ojo, sin corte
-const parpado = $("parpado"); function abre(v, o = 1) { parpado.style.opacity = o; parpado.style.setProperty("--abre", v); }
+const parpado = $("parpado"); function abre(v, o = 1) { parpado.style.opacity = o; parpado.style.maskImage = v > 0.004 ? `radial-gradient(ellipse 88% ${(120 * v).toFixed(2)}% at 50% 50%, #0000 ${(100 - 26 * v).toFixed(2)}%, #000 100%)` : "none"; }
 async function mirar() {
   const a = vest.A[quien], mio = ++turno; etapa = "entra"; ponToques([]); pie(); dice(""); vest.pasa(a, "ojos"); const listas = manos.viste(quien);
   await espera(0.25); await vuela(alOjo, 1.7, (t) => abre(0, limitar((t - 0.86) / 0.12))); await listas; if (mio === turno) adentro(true);
@@ -93,9 +93,10 @@ async function adentro(conOjo) {
 
 // ---------------------------------------------------------------- 5) la cámara sale y se ve su cara
 async function salir() {
-  if (!quien) return elige(null); const a = vest.A[quien], mio = ++turno; $("manejo").hidden = true; if (!quieto) await anima(0.4, (t) => abre(1.72 * (1 - suave(t))));
-  if (mio !== turno) return; abre(0); etapa = "fin"; proto.apaga(); $("dentro").hidden = true; $("fuera").hidden = false; vest.viste(a); vest.modo("fin", quien); vest.pasa(a, "ojos"); dice("Pesa más y subió menos", "¿También pusiste esa cara?"); pie(boton("Otra vez", "principal", () => { mirar(); }), boton("Ser alguien más", "sobre", () => { vest.pasa(a, "espera"); elige(null); vuela(encuadre, 0.8); }));
-  await espera(0.05); Object.assign(cam, alOjo()); anima(0.25, (t) => abre(0, 1 - t)); vuela(encuadre, 1.25); await espera(0.75); if (mio === turno) { vest.pasa(a, "sorpresa"); }
+  if (!quien) return elige(null); const a = vest.A[quien], mio = ++turno; $("manejo").hidden = true; $("visor").style.opacity = 0; if (!quieto) await anima(0.4, (t) => abre(1.72 * (1 - suave(t))));
+  if (mio !== turno) return; abre(0); etapa = "fin"; proto.apaga(); $("dentro").hidden = true; $("fuera").hidden = false; vest.viste(a); vest.modo("fin", quien); vest.pasa(a, "ojos"); dice(""); pie();
+  const cierra = () => { dice("Pesa más y subió menos", "¿También pusiste esa cara?"); pie(boton("Otra vez", "principal", () => { mirar(); }), boton("Ser alguien más", "sobre", () => { vest.pasa(a, "espera"); elige(null); vuela(encuadre, 0.8); })); };
+  await espera(0.05); Object.assign(cam, alOjo()); anima(0.25, (t) => abre(0, 1 - t)); vuela(encuadre, 1.25); await espera(0.75); if (mio !== turno) return; vest.pasa(a, "sorpresa"); await espera(0.9); if (mio === turno) cierra();
 }
 
 // ---------------------------------------------------------------- el tiempo
