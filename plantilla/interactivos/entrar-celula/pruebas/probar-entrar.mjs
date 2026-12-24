@@ -53,5 +53,6 @@ for (const ancho of ANCHOS) {
   await toca("#b-haz"); const vistos = new Set(); for (let i = 0; i < 25; i++) { const x = await estado(); vistos.add(x.p); if (x.etapa === "campo") break; await A.w(60); }
   revisa(N("reducir movimiento: salta con un fundido"), [...vistos].every((x) => x === 0 || x === 1) && vistos.has(1), [...vistos].join(",")); await A.cdp("Emulation.setEmulatedMedia", { features: [] });
 }
-revisa("consola limpia", !A.consola.length, A.consola.slice(0, 4).join(" | "));
+const ruido = A.consola.filter((x) => !/favicon\.ico/.test(x));      // el servidor de prueba no tiene ícono
+revisa("consola limpia", !ruido.length, ruido.slice(0, 4).join(" | "));
 await A.cerrar(); console.log(mal ? `${mal} MAL` : "TODO BIEN"); process.exit(mal ? 1 : 0);

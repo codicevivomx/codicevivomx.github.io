@@ -8,7 +8,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--hoja-2
 
 .arriba { position: absolute; inset: 0 0 auto; display: flex; gap: var(--s2); padding: max(var(--s3), env(safe-area-inset-top)) var(--s3) 0; pointer-events: none; align-items: center; }
 .arriba > * { pointer-events: auto; } .arriba > [hidden] { display: none; } .arriba #b-datos { margin-left: auto; }
-.chapa { margin: 0; padding: var(--s2) var(--s4); font-size: var(--t-chica); font-weight: 700; } .chapa[hidden] { display: none; }
+.chapa { margin: 0; padding: var(--s2) var(--s4); font-size: var(--t-chica); font-weight: 700; white-space: nowrap; } .chapa[hidden] { display: none; } @media (max-width: 380px) { .chapa { padding-inline: var(--s3); } }
 
 .abajo { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: var(--s3); padding: calc(var(--s5) * 2.4) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); text-align: center; pointer-events: none; background: linear-gradient(transparent, var(--sombra-pie, #eef1f6f5) 46%); transition: --sombra-pie .4s; }
 .abajo > :not(.haz, .credito) { pointer-events: auto; }
