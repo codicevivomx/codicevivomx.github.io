@@ -320,3 +320,10 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Misterio, predicción, comparación, cuaderno y «¿Por qué?» con la Interfaz 1.0. Antes y después: `docs/interfaz-e/`.
 - Textos de los ocho misterios aprobados por Gato. Conectados: tiras de pH, probeta, dinamómetro y termómetro.
 - **Gato probó esas cuatro piezas y no las aprobó:** faltan motores, hay números que no se leen y aburren. No se conectan más hasta su nuevo encargo.
+
+## Estado al 24 dic (carril G: dinamómetro conectado a los seis motores)
+- Rama `conectar/dinamometro`. Ollin mueve el resorte y la balanza; Maitl lleva la tuerca, el gancho y las pesitas; Tlahcuilo trae la mesa en tres niveles; hay sonido, misterio, dos predicciones y cuaderno.
+- Corregido al ver las capturas: el latón y la pesa dorada salían grises; el reloj del reto tapaba nombres; la lupa tapaba botones en PC; el campo de la tabla salía cortado; el resumen contaba mal la masa calculada.
+- **Conectada no es terminada: falta que Gato la use.** Sin ver: un celular real, el sonido y lo que diga el relevo de G.
+- Espera la aprobación de la probeta, porque es aspecto: la lupa con fondo crema y el texto de ayuda gris claro.
+- Sin fuente todavía: el freno del resorte (`freno_kg_s`), marcado «verificar».

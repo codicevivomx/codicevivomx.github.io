@@ -125,3 +125,12 @@ Sin modelos ni texturas nuevas (mismos paquetes de arriba). El código de la pá
 1,110,707 a 1,166,723 bytes sin comprimir (55 KB más): entran el núcleo de Ollin con el módulo de óptica y su tabla, el cuaderno
 (`kit/cuaderno.js`), la ficha del instrumento y `tlamatini.json`. `kit/cuaderno.css` es una hoja más al abrir.
 Llamadas de dibujo y triángulos: sin cambio (no se tocó el 3D). **Rendimiento sin medir.**
+
+## Dinamómetro conectado a los seis motores (G)
+
+| Página | Nivel | Qué medir | Tope |
+|---|---|---|---|
+| `plantilla/interactivos/dinamometro/` | ligera | arranque; cuadros al girar y mientras oscila el resorte | menos de 5 s · 30 cps o más |
+| `plantilla/interactivos/dinamometro/` | alta y deluxe | cuadros al girar, tiempo del cambio de nivel y tinta en un celular real | sin tope fijado |
+
+Revisado sin medir: la mesa trae 17,981 triángulos en ligera, 25,161 en alta y 28,059 en deluxe, en 52 partes y sin texturas (contados en los `.glb`, sin los contornos). Pesa 126, 155 y 167 KB. Código armado: 1,041 KB, 303 KB comprimido.

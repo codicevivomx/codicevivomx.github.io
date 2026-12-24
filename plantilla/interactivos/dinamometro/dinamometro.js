@@ -1118,6 +1118,7 @@ new MutationObserver(() => mostrarCampoReto()).observe($("reto-reloj"), { attrib
 // solo para capturas y pruebas automáticas
 window.__dinamometro = {
   sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
+  info: () => ({ tri: renderer.info.render.triangles, llamadas: renderer.info.render.calls }),
   campoDebe: () => vigia.debe(),
   E, OB, DISCO, FIEL, estado, empezarDe, ponerEn, aMesa, todoAMesa, moverCero, jalar, soltarJalon, moverPesa, responder,
   abrirGuia, abrirTabla, abrirCajon, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
