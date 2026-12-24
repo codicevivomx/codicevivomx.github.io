@@ -8,7 +8,7 @@ export const NIVELES = {      /* baja lo que se ve, nunca lo que se hace: el mis
   ligera: { quieto: 1.5, vivo: 1, mov: .85, lienzo: 1.25, tope: 1.6e6, sombra: 1024, tanda: 20000, SOMBRA_B: 5, SOMBRA_N: 8, AGUA_MUESTRAS: 5, olas: 128, espejo: .5, ani: 2, humo: 9 },
   alta: { quieto: 2, vivo: 1.5, mov: 1, lienzo: 2, tope: 4.2e6, sombra: 1536, tanda: 30000, SOMBRA_B: 8, SOMBRA_N: 14, AGUA_MUESTRAS: 7, olas: 256, espejo: .5, ani: 4, humo: 12 },
   deluxe: { quieto: 2, vivo: 2, mov: 1.25, lienzo: 3, tope: 8.4e6, sombra: 2048, tanda: 40000, SOMBRA_B: 12, SOMBRA_N: 24, AGUA_MUESTRAS: 11, olas: 256, espejo: .6, ani: 8, humo: 16 } };
-const TEX = { uRuido: "../estilos-3d/datos/ruido.webp", uGrietas: "../estilos-3d/datos/grietas.webp", uLaja: "../estilos-3d/datos/laja.webp", uCal: "datos/cal.webp", uPoro: "../estilos-3d/datos/basalto.webp", uHojas: "datos/hojas.webp" };
+const TEX = { uRuido: "datos/ruido.webp", uGrietas: "datos/grietas.webp", uLaja: "datos/laja.webp", uCal: "datos/cal.webp", uPoro: "datos/basalto.webp", uHojas: "datos/hojas.webp" };
 const LUGAR = { pos: 0, nor: 1, uvm: 2, dato: 3, luz: 4, peso: 5 }, FRENTE = 1, LADO = 2, ESPEJO = 4, SOMBRA = 8, RANURAS = 6;      // clases de triángulos (bits) y espacios para zonas de sombra (3 × 2)
 export function sirve() { try { const c = document.createElement("canvas").getContext("webgl2"); if (!c || typeof DecompressionStream === "undefined" || !c.getExtension("EXT_color_buffer_float") && !c.getExtension("EXT_color_buffer_half_float")) return false; c.getExtension("WEBGL_lose_context")?.loseContext(); return true; } catch { return false; } }
 

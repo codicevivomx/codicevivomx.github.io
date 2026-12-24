@@ -22,6 +22,7 @@
 | Entrega | Estado |
 |---|---|
 | Dos cuadros a pleno día | hecha: vistos en Chrome en tres niveles, horizontal y 390 px; **rendimiento sin medir**. Cuadros en `dia-claro/cuadros/`, notas en [dia-claro/LEEME.md](../../historia/tenochtitlan/dia-claro/LEEME.md) |
+| Vuelo de 27 s que une los dos cuadros | hecha (24 dic): en `dia-claro/`, por ocho partes, interfaz 1.0; falta que Gato apruebe la cámara; **rendimiento sin medir** |
 | Módulo de agua | hecha: [agua/LEEME.md](../../historia/tenochtitlan/agua/LEEME.md) |
 | Maqueta mínima para la página de F | hecha: [maqueta-minima/LEEME.md](../../historia/tenochtitlan/maqueta-minima/LEEME.md) |
 

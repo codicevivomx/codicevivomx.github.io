@@ -21,7 +21,7 @@ def paso(V, mat, px=.4):
     m = np.full(len(V), 1e9)
     for R, h in ((Ve.Ruta(False), 1440), (Ve.Ruta(True), 2532)):
         for t in np.arange(0, R.dura + 1e-6, .3): ojo, _, g, asp, *_ = R.camara(t); m = np.minimum(m, np.linalg.norm(V - ojo, axis=1) * 2 / g / h)
-    ho = np.isin(mat, (30, 31, 34, 41)); return np.exp2(np.floor(np.log2(np.clip(m * px * np.where(ho, 1.6, 1), np.where(ho, .008, .002), 2) / .001))).astype("i8")      # plantas: con menos cifras
+    ho = np.isin(mat, (12, 30, 31, 34, 41)); return np.exp2(np.floor(np.log2(np.clip(m * px * np.where(ho, 2.6, 1), np.where(ho, .008, .002), 2) / .001))).astype("i8")      # plantas: con menos cifras
 def morton(C):
     q = np.clip((C - C.min(0)) / 32, 0, 2 ** 20).astype("u8"); o = np.zeros(len(C), "u8")
     for b in range(20):

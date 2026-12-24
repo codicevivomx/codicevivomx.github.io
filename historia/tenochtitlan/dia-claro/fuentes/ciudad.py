@@ -74,6 +74,10 @@ def arbol(M, H, x, y, h, s, px, col=True, z=ZI):
     w = r * np.minimum(q * 6, 1) ** .6 * np.sqrt(np.clip(1 - np.maximum((q - .24) / .80, 0) ** 2.4, .02, 1)) * (1 + .20 * np.sin(zf * 19 + s * 40 + an)) if col else r * np.sqrt(np.clip(1 - (2 * q - .95) ** 2 / 1.2, .04, 1)) * (1 + .16 * np.sin(an * 3 + s * 20)); rr = w * np.sqrt(a.uniform(.35, 1, n)); k_ = .35 if col else .9
     c = np.stack([x + rr * co + inc[0] * zf, y + rr * se + inc[1] * zf, z + h * zf], -1); L_ = tam * a.uniform(.85, 1.2, n) * ((1.12 - .42 * zf) if col else 1); W_ = L_ * (.62 if col else .85); nn = unit(np.stack([co, se, np.full(n, .30)], -1) + a.normal(0, .35, (n, 3))); up = unit(np.stack([co * k_, se * k_, np.ones(n)], -1) + a.normal(0, .18, (n, 3))); u = unit(np.cross(up, nn)); v = np.cross(nn, u); u, v = u * W_[:, None], v * L_[:, None]
     Nn = unit(np.stack([co, se, .25 + (.6 if col else 1.6) * (q - .4)], -1))
+    if px > 5 and hasattr(H, "copas"):      # cuerpo sólido de la copa, solo para verla desde lejos: hojas de menos de un píxel no la llenan
+        ql = np.array([0, .08, .22, .38, .55, .72, .88, 1.0]); an_ = np.linspace(0, 2 * np.pi, 10); b_ = np.random.default_rng(int(s * 1e9) + 7); wl = r * np.minimum(ql * 6, 1) ** .6 * np.sqrt(np.clip(1 - np.maximum((ql - .24) / .80, 0) ** 2.4, 0, 1)) if col else r * np.sqrt(np.clip(1 - (2 * ql - .95) ** 2 / 1.2, 0, 1)); wl[-1] = .02 * r
+        bo = b_.uniform(.62, 1.10, (8, 10)); bo[:, -1] = bo[:, 0]; sz = b_.uniform(-.045, .045, (8, 10)); sz[:, -1] = sz[:, 0]; wl = wl[:, None] * bo; zl = pie + (.98 - pie) * ql[:, None] + sz      # orilla dispareja: de lejos se lee como follaje y no como cono
+        H.copas.rejilla(np.stack([x + wl * np.cos(an_) + inc[0] * zl, y + wl * np.sin(an_) + inc[1] * zl, z + h * zl], -1), "verde", semilla=s)
     if px > 20: ramilletes(H, c, u / np.maximum(W_, 1e-6)[:, None], v / np.maximum(L_, 1e-6)[:, None], nn, Nn, W_, L_, zf, rr / max(r, .01), s, a, px); return
     k = a.integers(2, 4, n); u0, v0 = (k % 2) * .5, (k // 2) * .5; V = np.stack([c - u - v, c + u - v, c - u + v, c + u + v], 1).reshape(-1, 3); uv = np.stack([np.stack([u0 + d, v0 + e], -1) for e in (0, .5) for d in (0, .5)], 1).reshape(-1, 2); F = (np.array([[0, 1, 3], [0, 3, 2]])[None] + 4 * i[:, None, None]).reshape(-1, 3); e4 = lambda q: np.repeat(q, 4)
     H.suelta(V, F, "hoja", N=np.repeat(Nn, 4, 0), uvm=uv, gasto=e4(zf), grado=e4(.25 + .6 * rr / max(r, .01)), semilla=e4(np.clip(s * .5 + a.random(n) * .5, 0, 1)))
@@ -221,13 +225,15 @@ def ribera(m):
     for x, sg in ((-1287, 1), (-1271, -1), (-1243, -1), (-1229, 1), (-1200, 1), (-1166, -1), (-1149, 1)): p = W(x, YC + sg * (ANCHO / 2 - .62)); La.canoa(C, np.r_[p, ZL], giro(x, YC) + g.uniform(-4, 4) + 180 * (g.random() < .5), fino=cerca(p, -1) > 40, s=g.random(), carga=g.random() < .6)
     for y in np.r_[np.arange(470, 690, 19), np.arange(716, 900, 21)]:
         y = y + g.uniform(-6, 6); x = float(orilla_x(y)); p = np.array([x - g.uniform(2, 7), y])
-        if g.random() < .45: embarcadero(B, x - 1.0 + g.uniform(-1, 1), y, 90, 0)
+        if g.random() < .45: embarcadero(B, x - 1.0 + g.uniform(-1, 1), y, -90, 0)
         if g.random() < .8: La.canoa(C, np.r_[p - [2.0, g.uniform(2, 5)], ZL], 90 + g.uniform(-30, 30), fino=False, s=g.random())
     for i in range(26): y = g.uniform(560, 860); p = np.array([float(orilla_x(y)) - g.uniform(4, 22), y]); [tule_(m["tules_orilla"], p, 34) if abs(y - YC) > 9 else None]
     for sg in (-1, 1):
         for d, l in ((-6, 5.6), (-16, 7.5), (-29, 8.5)): tule_(m["tules_orilla"], np.array([BOCA + d, YC + sg * l]), 90)
     for sg in (-1, 1): pasto(m["tules_orilla"], g.uniform(BOCA + 7, PUENTE + 45, 620), sg)
     puente(B, PUENTE)
+    n = len(OJO) - 1      # tular frente a la boca del canal: el vuelo le pasa por encima (la cámara va de 3.8 a 4.7 m sobre el agua y los tules no llegan a 2.2)
+    for q in np.linspace(8.70, 9.98, 34): p = np.array([np.interp(q / 27.2 * n, np.arange(n + 1), OJO[:, e]) for e in (0, 1)]); tule_(m["tules_orilla"], p + np.array([.45, .89]) * g.uniform(1.0, 13) * g.choice([-1, 1]) + g.uniform(-2, 2, 2), 40)
 def tule_(M, p, n): v = p - La.CAM; La.tules(M, (v @ La.ADE, v @ La.DER), g.uniform(1.8, 3.6), g.uniform(1.4, 3.0), n, 2.0, 1 if n > 60 else 2)
 def embarcadero(M, x, y, gi, fino):
     """Embarcadero de piedra de 4.8 × 3.1 m con gradas que bajan al agua (INAH 170); su lugar es supuesto. gi: hacia dónde queda tierra (0 = norte)."""
@@ -239,6 +245,6 @@ def puente(M, x):
     for sg in (-1, 1): p = W(x + 1.5, YC + sg * (ANCHO / 2 + .35)); M.caja((p[0], p[1], ZL - .4), (3.8, 1.0, ZI - ZL + .5), "piedra", giro=giro(x, YC), semilla=.4)
 PARTES = dict(**{f"traza{r}": (lambda m, r=r: traza(m, r),) for r in range(4)}, orilla=(ribera,), centro=(nobles, palacios, suelo_centro, lejos_piso), **{f"oriente{r}": (lambda m, r=r: oriente(m, r),) for r in range(2)})      # se arman por separado, cada una con su propio azar
 def arma(parte):
-    global g; g = np.random.default_rng([1521, *parte.encode()]); m = {k: Malla(k) for k in ("suelo", "casas", "bardas", "arboles", "hojas", "ribera", "canoas", "tules_orilla")}; [f(m) for f in PARTES[parte]]; return {k: v for k, v in m.items() if v.n}
+    global g; g = np.random.default_rng([1521, *parte.encode()]); m = {k: Malla(k) for k in ("suelo", "casas", "bardas", "arboles", "hojas", "ribera", "canoas", "tules_orilla", "copas")}; m["hojas"].copas = m["copas"]; [f(m) for f in PARTES[parte]]; return {k: v for k, v in m.items() if v.n}
 MAT.update(azotea=45, patio=46, barda=47)
 if __name__ == "__main__": import time; t = time.time(); guarda(f"{sys.argv[1]}/ciudad-{sys.argv[2]}.npz", arma(sys.argv[2])); print(round(time.time() - t, 1), "s")

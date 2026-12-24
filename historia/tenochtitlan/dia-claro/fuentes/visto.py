@@ -6,8 +6,8 @@ import sys, json, math, time, pathlib, numpy as np, moderngl as gl
 from PIL import Image
 import arcilla as A
 G = math.pi / 180; TRAMO, VUELTA = 1.0, 55.0; L = 1024
-DOBLE = ("tules", "tules_orilla", "hojas", "canoa", "canoas"); SIN_SOMBRA = ("sierra", "fondo", "suelo"); RANGO = {"escalera_lejos": (0, 23), "escalera": (23, 99)}      # qué segundos se usa cada versión de una misma pieza
-VS = "#version 330\nin vec3 p; in vec2 u; uniform mat4 m, e; out vec2 vU; out vec3 vP; void main() { vU = u; vP = p; gl_Position = m * e * vec4(p, 1.); }"
+DOBLE = ("tules", "tules_orilla", "hojas", "canoa", "canoas"); SIN_SOMBRA = ("sierra", "fondo", "suelo"); RANGO = {"escalera_lejos": (0, 23), "escalera": (23, 99), "copas": (0, 10)}      # qué segundos se usa cada versión de una misma pieza
+VS = "#version 330\nin vec3 p; in vec2 u; uniform mat4 m, e; uniform float ade; out vec2 vU; out vec3 vP; void main() { vU = u; vP = p; gl_Position = m * e * vec4(p, 1.); gl_Position.z -= ade * gl_Position.w; }"
 FS = """#version 330
 in vec2 vU; in vec3 vP; uniform int base, hoja, nz; uniform float zc, giro; uniform sampler2D uH; uniform usampler2D uSol; uniform mat4 uM[4]; layout(location = 0) out uvec2 o;
 void main() { if (vP.z < zc) discard; if (hoja == 1 && texture(uH, vU).a < .36) discard; uint yo = uint(base + gl_PrimitiveID + 1), s = 0u; int zi = 0;
@@ -60,14 +60,15 @@ class Visor:
         if espejo: E[2, 2] = -1; E[2, 3] = 2 * A.ZL
         f = s.lienzo(w, h); f.use(); f.clear(depth=1); c.enable(gl.DEPTH_TEST); c.front_face = "cw" if espejo else "ccw"; s.th.use(0); s.ts.use(1); s.pr["uH"] = 0; s.pr["uSol"] = 1; s.pr["nz"] = 4; s.pr["giro"] = giro; s.pr["m"].write((P @ V).T.astype("f4").tobytes()); s.pr["e"].write(E.T.astype("f4").tobytes()); s.pr["zc"] = A.ZL - .02 if espejo else -1e9
         for nom, b, hoja, v, _ in s.vo:
-            if not s.hay(nom): continue
+            if not s.hay(nom) or nom == "copas" and s.par: continue
+            s.pr["ade"] = .002 if nom == "copas" else 0.      # las hojas tapan el cuerpo de la copa: en un instante se cuenta por delante de ellas y en el siguiente no se dibuja
             (c.disable if nom in DOBLE else c.enable)(gl.CULL_FACE); s.pr["base"] = b; s.pr["hoja"] = hoja; v.render()
         c.front_face = "ccw"; s.bc.bind_to_storage_buffer(1); s.bo.bind_to_storage_buffer(2); f.color_attachments[0].bind_to_image(0, read=True, write=False); s.cs["n"] = s.n; s.cs["tam"] = (w, h); s.cs.run((w + 15) // 16, (h + 15) // 16); c.memory_barrier(); s.cm["n"] = s.n; s.cm["k"] = k; s.cm["som"] = not espejo; s.cm.run((s.n + 255) // 256); c.memory_barrier()
     def saca(s): q = np.frombuffer(s.bo.read(), "u4").reshape(5, s.n); s.bo.clear(); return q
 def main(obra, paso=.1):
     t0 = time.time(); v = Visor(obra); RH, RV = Ruta(False), Ruta(True); n = int(math.ceil(RH.dura / TRAMO)); O = np.zeros((5, n, v.n), "u4"); T = np.arange(0, RH.dura + 1e-6, paso)
     for i, t in enumerate(T):
-        v.t = t; v.sol(RH.zonas(t)); gi = (i * .618) % 1
+        v.t = t; v.par = i % 2; v.sol(RH.zonas(t)); gi = (i * .618) % 1
         for R, w, h in ((RH, 1280, 720), (RV, 390, 844)):
             ojo, mira, g, asp, pie, co = R.camara(t); v.cuenta(0, ojo, mira, g, asp, pie, co, w, h, giro=gi)
             if i % 3 == 0:

@@ -4,7 +4,7 @@ Orden: cielo limpio → nubes → olas → sombras → espejo → escena → agu
 import sys, json, math, pathlib, subprocess, time, hashlib, numpy as np, moderngl as gl
 from PIL import Image
 AQUI = pathlib.Path(__file__).resolve().parent; DIA = AQUI.parent; AGUA = DIA.parent / "agua"; EST = DIA.parent / "estilos-3d/datos"; G = math.pi / 180
-TEX = dict(uRuido=EST / "ruido.webp", uGrietas=EST / "grietas.webp", uLaja=EST / "laja.webp", uCal=DIA / "datos/cal.webp", uPoro=EST / "basalto.webp", uHojas=DIA / "datos/hojas.webp")
+TEX = dict(uRuido=DIA / "datos/ruido.webp", uGrietas=DIA / "datos/grietas.webp", uLaja=DIA / "datos/laja.webp", uCal=DIA / "datos/cal.webp", uPoro=DIA / "datos/basalto.webp", uHojas=DIA / "datos/hojas.webp")
 def lee(n): return ((AGUA if n in ("agua.glsl", "olas.frag") else DIA / "sombras") / n).read_text("utf8") + "\n"
 def dir_sol(az, alto): a, h = (95.6 - az) * G, alto * G; return np.array([math.cos(h) * math.cos(a), math.cos(h) * math.sin(a), math.sin(h)])
 def huella(*x): return hashlib.md5("|".join(str(q) for q in x).encode()).hexdigest()[:12]
