@@ -2694,3 +2694,7 @@ contados en la evidencia» (separación) y «fuera de la flama el alambre se enf
 29. **A D, al unir `conectar/separacion` y `conectar/balanza`:** anotar `separacion/mesa.js` y `balanza/mesa.js` en `CONECTADAS` de `probar-ollin.mjs`. Sin eso marca 1 MAL
    en cada rama (visto en separación, 24 dic; lo demás de esa prueba pasa). Las dos ramas también cambian la misma línea de `contenido/misterios/LEER.md`: se rehace con
    `node contenido/misterios/revisar.mjs --pagina`.
+30. **A D, `kit/demo.css` y la interfaz, vistos en separación en celular (24 dic):** tres cosas que se repiten en toda pieza que use esas clases.
+   a) `.cajon .cerrar`: al bajar en un cajón largo (Resumen), la cruz queda encima de los números de la derecha.
+   b) `.vistas button[data-vista="completa"]`: siempre lleva fondo, y con la interfaz clara «Ver todo» parece elegida junto con la vista que sí lo está.
+   c) El título de la pieza va sin fondo: una pieza alta (la varilla del soporte) pasa por detrás de las letras.

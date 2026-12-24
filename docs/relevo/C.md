@@ -23,14 +23,15 @@ C: tiene 27 GB libres (turno.mjs). Orden de Chrome en la PC: E, D («base lista�
 
 | | Qué | Comando |
 |---|---|---|
-| P1 | Separación, prueba corta | en `conectar/separacion`: `SOLO=errores,guia ANCHO=412 node plantilla/modelos/separacion/fuentes/captura-separacion.mjs` |
+| ~~P1a~~ | Separación, errores y motores | **pasó:** 33 bien, 0 fallas (24 dic, 16:17, `6154d18f`). Nueve capturas vistas a tamaño completo |
+| P1b | Separación, guía a 412: formada en la fila (`SOLO=guia`) | en `conectar/separacion`: `SOLO=errores,guia ANCHO=412 node plantilla/modelos/separacion/fuentes/captura-separacion.mjs` |
 | P2 | Balanza, prueba corta | `git switch conectar/balanza`; `CALIDAD=ligera SOLO=monedas,fisica,errores ANCHO=412 node plantilla/modelos/balanza/fuentes/captura-balanza.mjs` |
 | P3 | Balanza, lo demás | igual, con `SOLO=guia,tecnica` |
 | P4 | Cuadros por segundo de la flama, recorrido completo, sin tarjeta | poner `docs/carriles/C-pendiente/medir-flama.mjs` en una carpeta vacía y correr `node docs/carriles/C-pendiente/sesion-chrome.mjs <biblioteca-C-sep> <esa carpeta> 2` |
 
 **Sin ver en Chrome:**
 - Flama (`e46ea1d7`): el rótulo de la llave alineado a la izquierda; y de «prende» al final, con el piso de nitidez 0.42 y los paneles lisos.
-- Separación (`6154d18f`): los textos del «¿Por qué?» (en mi sesión daban 404 porque `contenido/` quedaba fuera de lo servido) y los 13 errores con la mesa de Ollin.
+- Separación (`6154d18f`): ya se vieron un «¿Por qué?» abierto (mojar el papel, primera parte) y cinco errores (rebosar, salpicar, brincar, cápsula rota, tarja). Sin ver: los otros ocho errores, que no toman captura, los demás «¿Por qué?» y la guía completa. Detalles de interfaz en el pedido 30. En el error de la tarja, la balanza tapa el lavabo en «Ver todo» a 412: el alumno lee el aviso pero casi no ve qué pasó.
 - Balanza (`4757558b`): el paquete armado con la base de D, los nombres de práctica y muestra sin cortar, el espacio de «Mi cuaderno», los textos del «¿Por qué?» y las prácticas de sólido y polvo completas.
 - Todo: ningún celular real.
 
