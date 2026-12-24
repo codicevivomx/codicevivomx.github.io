@@ -3,8 +3,8 @@
   "fecha": "2026-12-24",
   "nota": "Tabla del módulo de la laminilla de Ollin: el agua bajo el cubreobjetos. Volúmenes en µL (1 µL = 1 mm³); concentraciones relativas, como en la ósmosis. Lo marcado «verificar» nunca se le muestra al alumno como dato.",
   "fuentes": {
-    "GOTA": "Medida convencional: 20 gotas por mililitro, 0.05 mL cada una. Una gota real cambia con el gotero y el líquido (de 15 a 25 por mL). Wikipedia, «Drop (unit)». Leído: solo el resultado del buscador",
-    "CDC": "CDC, «Preparing a Wet Mount»: una gota de 10 µL bajo el cubreobjetos. https://reach.cdc.gov/sites/default/files/job-aids-resources/Preparing-a-Wet-Mount_508.pdf. Leído: solo el resultado del buscador",
+    "GOTA": "Medida convencional: en farmacia se redondea a 0.05 mL, 20 gotas por mililitro. Wikipedia, «Drop (unit)». https://en.wikipedia.org/wiki/Drop_(unit). Leída completa por B, 24 dic 2026",
+    "CDC": "CDC, «Preparing a Wet Mount»: una gota de 10 µL, con pipeta de laboratorio y no con gotero; no dice el tamaño del vidrio. https://reach.cdc.gov/sites/default/files/job-aids-resources/Preparing-a-Wet-Mount_508.pdf. Leída completa por B, 24 dic 2026",
     "cuenta": "Sale de multiplicar: lado × lado × grosor",
     "verificar": "Escala de prueba, sin fuente todavía"
   },
@@ -15,7 +15,7 @@
   },
   "gota_ul": { "valor": 50, "fuente": "GOTA" },
   "montajes": {
-    "cebolla": { "lado_mm": { "valor": 22, "fuente": "verificar", "nota": "con el material de la escuela" }, "grosor_mm": { "valor": 0.1, "fuente": "verificar", "nota": "la piel de cebolla levanta el vidrio. Sin nada debajo, 10 µL [CDC] dan 0.02 mm (cuenta)" } },
+    "cebolla": { "lado_mm": { "valor": 22, "fuente": "verificar", "nota": "con el material de la escuela" }, "grosor_mm": { "valor": 0.1, "fuente": "verificar", "nota": "la piel de cebolla levanta el vidrio; no hallamos una medida directa. Sin nada debajo, 10 µL [CDC] bajo un vidrio de 22 mm dan 0.02 mm (cuenta)" } },
     "charco": { "lado_mm": { "valor": 22, "fuente": "verificar" }, "grosor_mm": { "valor": 0.1, "fuente": "verificar", "nota": "los paramecios nadan libres; se apoya en la fibra o en la arenilla del charco" } }
   },
   "corre_mm_s": { "valor": 1, "fuente": "verificar", "nota": "qué tan rápido avanza el agua mientras el papel jala; acelerado" },
