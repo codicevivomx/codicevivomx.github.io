@@ -48,7 +48,7 @@ const noNeg = (/** @type {any} */ v, /** @type {string} */ que) => { if (num(v, 
 
 /** @type {import("./nucleo.js").Modulo} */
 export const termico = {
-  id: "termico", version: "1.6.0", interfaz: 1, requiere: [],
+  id: "termico", version: "1.6.1", interfaz: 1, requiere: [],
   libros: {
     energia: { unidad: "J" },
     masa: { unidad: "kg", porSustancia: SUST, partes: PARTES, noNegativa: true },
@@ -403,6 +403,8 @@ export const termico = {
           if (sat && !e[m.o_saturado + i]) { e[m.o_saturado + i] = 1; ctx.emitir(m.evs.se_satura, de[i], 0); } else if (!sat) e[m.o_saturado + i] = 0;
           if (cris && !e[m.o_cristales + i]) { e[m.o_cristales + i] = 1; ctx.emitir(m.evs.cristaliza, de[i], 0); } else if (!cris) e[m.o_cristales + i] = 0;
         }
+      } else {      // ya estaba seco y le pusieron algo «disuelto»: sin líquido no hay en qué, queda sólido (reporte de C)
+        for (let s = 0; s < NS; s++) { const d = e[casM[s * 3 + 1] + i]; if (d > 0) ctx.mover(m.cuCri[i * NS + s], d); }
       }
       // eventos de umbral con histéresis: 4 pasos seguidos para «hierve», 20 para «deja de hervir» (§4.3)
       const r = e[m.o_racha + i];
