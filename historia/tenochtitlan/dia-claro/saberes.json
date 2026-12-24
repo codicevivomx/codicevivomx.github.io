@@ -7,6 +7,11 @@
       ["Muros, pisos y escalinatas iban blanqueados con cal. Por eso el templo se veía blanco.", "López Luján, Torres y Montúfar, 2003, p. 155"],
       ["Las cabezas de serpiente estaban pintadas: hay una con restos de rojo, ocre, azul, blanco y negro.", "INAH, boletín 681, 2023"],
       ["Las montañas son el relieve real: al oriente, el Iztaccíhuatl y el Popocatépetl, que entonces echaba humo.", "INEGI, modelo de elevación; Cortés, segunda carta"],
+      ["Había calles de tierra y calles con la mitad de agua, por donde se andaba en canoa. Los cortes se cruzaban por puentes de vigas.", "Cortés, segunda carta, 1520, p. 143"],
+      ["Las casas estaban en solares cercados de 100 a 500 metros cuadrados, con la fachada hacia el patio.", "Valero de García Lascurain, 1990"],
+      ["Hacia el centro abundaban las azoteas; hacia las orillas, los techos de paja.", "Valero, 1990; Lombardo de Ruiz, 1992, p. 27"],
+      ["Había embarcaderos de piedra con gradas para bajar al agua.", "INAH, boletín 170, 2024"],
+      ["La escalinata era de basalto cubierto con una capa delgada de cal. La mostramos gastada donde se pisa.", "López Luján, Torres y Montúfar, 2003"],
       ["La canoa mide 5.20 metros de largo, como la que guarda el Museo Nacional de Antropología.", "Museo Nacional de Antropología"]
     ] },
     { "titulo": "Calculado", "puntos": [
@@ -18,7 +23,9 @@
       ["Qué color iba en cada parte de las cabezas de serpiente.", "Se conocen los colores, no todo su reparto"],
       ["El tamaño y el lugar de los braseros, y que estuvieran encendidos a esa hora.", "Se sabe que flanqueaban las cabezas"],
       ["Lo hondo del lago, el viento y qué tan turbia estaba el agua.", "No hay medidas de 1519 junto a la isla"],
-      ["La forma y el lugar de casas, huertos, templos de barrio y árboles.", "Van simplificados"],
+      ["El lugar y la forma de cada casa, patio, templo de barrio y árbol.", "Sabemos cómo eran en general, no dónde estaba cada uno"],
+      ["El canal por donde entra el vuelo, de 6 metros de ancho, y su puente.", "Hubo canales y puentes así; este en particular lo pusimos nosotros"],
+      ["Qué tan gastada estaba la cal de la escalinata.", "No hay dato"],
       ["Las nubes de ese día.", "Son las comunes en temporada seca"]
     ] },
     { "titulo": "Lo que no mostramos", "puntos": [
@@ -28,6 +35,9 @@
   "fuentes": [
     ["Los materiales constructivos del Templo Mayor (2003)", "https://nahuatl.historicas.unam.mx/index.php/ecn/article/download/78657/69598/231830"],
     ["Tierra, agua y fuego al pie del Templo Mayor (2014)", "https://nahuatl.historicas.unam.mx/index.php/ecn/article/download/77738/68784/228670"],
+    ["Los indios en Tenochtitlan (1990)", "https://estudiosamericanos.revistas.csic.es/index.php/estudiosamericanos/article/download/778/773/774"],
+    ["Cortés, segunda carta de relación (1520)", "https://es.wikisource.org/wiki/P%C3%A1gina:13_Cartas_del_Famoso_Conquistador_Hern%C3%A1n_Cort%C3%A9s.pdf/154"],
+    ["INAH, boletín 170 (2024): canales y embarcadero", "https://www.inah.gob.mx/images/boletines/2024/170/Boletin%20170.pdf"],
     ["INAH, boletín 681 (2023)", "https://www.inah.gob.mx/images/boletines/2023/681/Boletin%20681.pdf"]
   ]
 }
