@@ -14,8 +14,12 @@
 <link rel="stylesheet" href="../kit/ajustes-pantalla.css">
 <link rel="stylesheet" href="probeta-modelo.css">
 <script src="../kit/arranque.js"></script>
-<!-- armado:inicio entrada="probeta-modelo.js" -->
-<script type="module" src="probeta-modelo.js"></script>
+<!-- armado:inicio entrada="probeta-modelo.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
+<link rel="modulepreload" href="armado/probeta-modelo.js">
+<link rel="modulepreload" href="armado/parte-5MLTWOY7.js">
+<link rel="modulepreload" href="armado/parte-MG3XTM5U.js">
+<link rel="modulepreload" href="armado/parte-J7EUNVQL.js">
+<script type="module">import(/[?&]fuente\b/.test(location.search) ? "./probeta-modelo.js" : "./armado/probeta-modelo.js");</script>
 <!-- armado:fin -->
 </head>
 <body>
