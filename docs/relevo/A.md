@@ -71,6 +71,8 @@
   `node $T "captura-demo" "SOLO=base,guia,revolver node $M/captura-demo.mjs <carpeta>"`.
 - GitHub: `npm run -s github`. Capturas: `C:/Users/Gato/AppData/Local/Temp/carril-A/`.
 ## Siguiente paso
+
+Hecho el 24 dic (urgente, avisado por D): la rama ya trae la Ciudad de México como lugar por omisión de Ollin (2240 m, 92.6 °C), con los armados.
 El encargo de la mañana del 24 dic quedó hecho y subido. Nada está aprobado por Gato todavía. **Lo que sigue lo decide él:**
 1. Aprobar o corregir la interfaz 1.0 (hojas de antes y después en `carril-A/hojas-fin`, enviadas el 24 dic).
 2. Objetos del microscopio en la mesa; Ajustes en lugar del botón de sonido; sonido desde el primer toque al 60 %.
