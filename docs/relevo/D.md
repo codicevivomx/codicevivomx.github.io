@@ -4,7 +4,7 @@
 
 | Rama | Copia local | Qué lleva | Estado |
 |---|---|---|---|
-| `integracion/ronda-3` (`6a000242`) | `biblioteca-d-integra3` | La ronda 3 completa | PENDIENTE_GITHUB |
+| `integracion/ronda-3` (`6a000242`) | `biblioteca-d-integra3` | La ronda 3 completa | Verde en GitHub (corrida #344, 64 min). Lista para el PR |
 | `motores/panel` | `biblioteca-d-ollin3` | Panel de motores y «quieto» de Ollin, sobre la ronda 3 | Va en la ronda 4 |
 
 El PR lo abre Gato. Título y descripción: `docs/pr-D.md`.
