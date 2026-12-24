@@ -64,6 +64,13 @@ function levantar(p, c, h, n, zc) {
 }
 const cuadrito = () => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), 3)); g.setIndex([0, 1, 2, 1, 3, 2]); return g; };
 
+let ruido = null;
+/** 256 × 256 números al azar (la cuenta de azar() en sombreadores.js); la tarjeta los mezcla sola */
+function texturaRuido() {
+  if (ruido) return ruido; const d = new Uint8Array(65536), f = (x) => x - Math.floor(x);
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { let a = f(x * 0.1031), b = f(y * 0.1031), c = a; const s = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += s; b += s; c += s; d[y * 256 + x] = f((a + b) * c) * 255; }
+  ruido = new THREE.DataTexture(d, 256, 256, THREE.RedFormat, THREE.UnsignedByteType); ruido.wrapS = ruido.wrapT = THREE.RepeatWrapping; ruido.magFilter = ruido.minFilter = THREE.LinearFilter; ruido.needsUpdate = true; return ruido;
+}
 /** @param {{ contorno: number[][], color: number }} datos
  *  @param {{ nivel?: string, vecinas?: { color: number, dentro: (x: number, y: number) => boolean }[] }} [op] */
 export function crearCelula3D(datos, { nivel = "alta", vecinas = [] } = {}) {
@@ -109,6 +116,26 @@ export function crearCelula3D(datos, { nivel = "alta", vecinas = [] } = {}) {
     for (let j = 0; j < NV - 1; j++) for (let i = 0; i < NU; i++) { const A = r(pt(i, j, t)), B = r(pt(i + 1, j, t)), C = r(pt(i + 1, j + 1, t)), D = r(pt(i, j + 1, t)); s += tetra(A, B, C) + tetra(A, C, D); }
     return Math.abs(s) / 6;
   }
+  // qué tan lejos queda la pared o la membrana de un punto, para que el ojo no las cruce. Una malla con la mitad de los puntos:
+  // el vértice más cercano y, de los cuadros que lo rodean, el lugar más cercano. d > 0 es adentro; (x, y, z) apunta hacia adentro
+  const NI = NU / 2, FILAS = [...Array.from({ length: NV / 2 }, (_, j) => j * 2), NV - 1], NJ = FILAS.length, mallaP = new Float32Array(NI * NJ * 3), mallaM = new Float32Array(NI * NJ * 3);
+  function mallar(m, t) { for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) { const p = pt(i * 2, FILAS[j], t), k = (j * NI + i) * 3; m[k] = p[0]; m[k + 1] = p[1]; m[k + 2] = p[2]; } }
+  mallar(mallaP, 0); mallar(mallaM, 0);
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3(), vP = new THREE.Vector3(), vQ = new THREE.Vector3(), nT = new THREE.Vector3(), nS = new THREE.Vector3(), tri = new THREE.Triangle();
+  /** @param {THREE.Vector3} p @param {boolean} pared */
+  function cerca(p, pared) {
+    const m = pared ? mallaP : mallaM; let mejor = 1e9, kk = 0;
+    for (let k = 0; k < NI * NJ; k++) { const x = m[k * 3] - p.x, y = m[k * 3 + 1] - p.y, z = m[k * 3 + 2] - p.z, d = x * x + y * y + z * z; if (d < mejor) { mejor = d; kk = k; } }
+    const i0 = kk % NI, j0 = (kk - i0) / NI, saca = (v, i, j) => v.fromArray(m, (j * NI + ((i + NI) % NI)) * 3); mejor = 1e9; nS.set(0, 0, 0);
+    for (let j = Math.max(0, j0 - 1); j <= Math.min(NJ - 2, j0); j++) for (let i = i0 - 1; i <= i0; i++) for (let w = 0; w < 2; w++) {
+      saca(vA, i, j); if (w) { saca(vB, i + 1, j + 1); saca(vC, i, j + 1); } else { saca(vB, i + 1, j); saca(vC, i + 1, j + 1); }
+      tri.set(vA, vB, vC); tri.getNormal(nT); if (nT.lengthSq() < 0.5) continue; tri.closestPointToPoint(p, vQ); const d = vQ.distanceToSquared(p);
+      if (d < mejor - 1e-6) { mejor = d; vP.copy(vQ); nS.copy(nT); } else if (d < mejor + 1e-6) nS.add(nT);                     // en una arista cuentan las dos caras
+    }
+    const s = nS.dot(vQ.copy(p).sub(vP)) <= 0 ? 1 : -1, d = Math.sqrt(mejor) * s; if (mejor > 1e-4) vQ.copy(p).sub(vP).multiplyScalar(1 / d); else vQ.copy(nS).normalize().negate();
+    return { d, x: vQ.x, y: vQ.y, z: vQ.z };
+  }
+
   const V1 = volumen(0), tabla = Array.from({ length: 41 }, (_, k) => volumen(k / 40) / V1);
   const tDe = (V) => { for (let k = 1; k <= 40; k++) if (tabla[k] <= V) return limita((k - 1 + (tabla[k - 1] - V) / (tabla[k - 1] - tabla[k] || 1)) / 40); return 1; };
 
@@ -118,9 +145,9 @@ export function crearCelula3D(datos, { nivel = "alta", vecinas = [] } = {}) {
   for (let i = 0; i < NU; i++) { detras[i * 4] = crudo[i] * 0.4 + (sigue(crudo, i) + antes(crudo, i)) * 0.3; detras[i * 4 + 1] = quien[i] !== sigue(quien, i) ? 1 : 0; detras[i * 4 + 3] = 1; }      // y dónde topa la pared entre dos vecinas
 
   const U = {
-    tPared: { value: textura(tP) }, tChica: { value: textura(tC) }, tDetras: { value: textura(detras, NU, 1) }, uT: { value: 0 }, uReloj: { value: 0 }, uConc: { value: 1 }, uColor: { value: datos.color },
+    tRuido: { value: texturaRuido() }, tPared: { value: textura(tP) }, tChica: { value: textura(tC) }, tDetras: { value: textura(detras, NU, 1) }, uT: { value: 0 }, uReloj: { value: 0 }, uConc: { value: 1 }, uColor: { value: datos.color },
     uTecho: { value: zc + PROFUNDO_UM / 2 }, uPiso: { value: zc - PROFUNDO_UM / 2 }, uAbsorbe: { value: new THREE.Vector3(...ABSORBE) }, uEjeX: { value: eje }, uEjeY: { value: lado }, uPasos: { value: P.pasos },
-    uFlujo: { value: 0 }, uSal: { value: 0 }, uPx: { value: 0.002 }, uVuelta: { value: largo }, uFuera: { value: 0 }, uMedio: { value: centro }, uEjes: { value: new THREE.Vector3(1, 1, 1) },
+    uFlujo: { value: 0 }, uSal: { value: 0 }, uGota: { value: new THREE.Vector4(0, 0, 0, 0) }, uBano: { value: new THREE.Vector3(0, 0, 0) }, uGolpe: { value: new THREE.Vector2() }, uPx: { value: 0.002 }, uVuelta: { value: largo }, uFuera: { value: 0 }, uMedio: { value: centro }, uEjes: { value: new THREE.Vector3(1, 1, 1) },
   };
   let corte = null; const FORMA = glslForma(NU, NV), grupo = new THREE.Group(), caja = new THREE.Sphere(centro.clone(), LARGO);
   const agregar = (geo, o, orden) => {
@@ -203,18 +230,21 @@ export function crearCelula3D(datos, { nivel = "alta", vecinas = [] } = {}) {
       uA.value[i].copy(a); uB.value[i].copy(b); uM.value[i].copy(a).add(b).multiplyScalar(0.5).lerp(centro, 0.32); uM.value[i].z += i % 2 ? 4 : -4;
     });
   }
-  // dónde queda la punta del protoplasto del lado por el que se entra, y su medida: para saber si el ojo quedó afuera
+  // dónde queda la punta del protoplasto del lado por el que se entra: ahí va el letrero de la vacuola
   let iP = 0; ls.forEach((l, i) => { if (l < ls[iP]) iP = i; }); const punta = () => { const p = sitio(iP / NU, 0.5); return (p.x - c[0]) * eje.x + (p.y - c[1]) * eje.y; };
+  let ultimo = -1;
   /** la forma que tiene ese volumen (1 = llena) @param {number} V */
   function poner(V) {
-    T = tDe(V); U.uT.value = T; U.uConc.value = 1 / V; colgar();
+    if (V === ultimo) return T; ultimo = V; T = tDe(V); mallar(mallaM, T); U.uT.value = T; U.uConc.value = 1 / V; colgar();
     const m = suave(0, 1, T); U.uEjes.value.set(mezcla(LARGO * 0.5, -aLoLargo(redonda[iP]), m) * 1.02, mezcla(21, 15.5, m), mezcla(PROFUNDO_UM / 2, PROFUNDO_UM * 0.39, m)); return T;
   }
-  /** dónde está el ojo a lo largo de la célula: adentro del protoplasto o en el hueco @param {number} u @param {boolean} arriba */
-  function ojo(u, arriba) { const f = u < punta() - 0.2; U.uFuera.value = f && !arriba ? 1 : 0; deFuera.visible = f && !arriba; if (corte) corte.visible = arriba; return f; }
+  /** dónde quedó el ojo: adentro del protoplasto o en el hueco @param {boolean} f @param {boolean} arriba */
+  function ojo(f, arriba) { U.uFuera.value = f && !arriba ? 1 : 0; deFuera.visible = f && !arriba; if (corte) corte.visible = arriba; }
+  /** un punto sobre el eje largo @param {number} u @param {number} [z] */
+  const enEje = (u, z = 0) => { const p = centro.clone().addScaledVector(eje, u); p.z += z; return p; };
   poner(1);
   return {
-    grupo, U, centro, eje, ojo, punta, lado, LARGO, xMin, xMax, poner, sitio, tabla, volumen: V1, nucleo: uC.value, radioNucleo: R, contorno: puntos, anclaNucleo: [uN, vN], medios: uM.value,
+    techo: zc + PROFUNDO_UM / 2, grupo, U, centro, eje, ojo, enEje, cerca, punta, lado, LARGO, xMin, xMax, poner, sitio, tabla, volumen: V1, nucleo: uC.value, radioNucleo: R, contorno: puntos, anclaNucleo: [uN, vN], medios: uM.value,
     triangulos: () => grupo.children.reduce((s, m) => s + (/** @type {any} */ (m).geometry.index.count / 3) * (/** @type {any} */ (m).geometry.isInstancedBufferGeometry ? /** @type {any} */ (m).geometry.instanceCount : 1), 0),
     soltar() { for (const m of /** @type {any[]} */ (grupo.children)) { m.geometry.dispose(); m.material.dispose(); } U.tPared.value.dispose(); U.tChica.value.dispose(); U.tDetras.value.dispose(); },
   };

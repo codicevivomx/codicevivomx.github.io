@@ -6,7 +6,7 @@ import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs
 
 const RAIZ = fileURLToPath(new URL("../../../", import.meta.url));
 const SAL = process.argv[2], CUALES = (process.argv[3] || "390,1366,1920").split(",").map(Number), SOLO = process.argv[4] && process.argv[4] !== "todo" ? process.argv[4].split(",") : null, CALIDAD = process.argv[5] || "alta";
-const T = { 360: [360, 640, 3, true], 390: [390, 844, 3, true], 1366: [1366, 768, 1, false], 1920: [1920, 1080, 1, false] };
+const T = { 360: [360, 640, 3, true], 390: [390, 844, 3, true], 433: [433, 936, 2.5, true], 1366: [1366, 768, 1, false], 1920: [1920, 1080, 1, false] };
 const dentro = { etapa: "dentro", p: 1, e: 1, foco: 0 };
 const M = {
   "00-portada": { etapa: "viaje", p: 0 },                       // sin letras ni botones: de aquí salen portada.webp y portada-ancha.webp

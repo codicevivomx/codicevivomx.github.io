@@ -18,9 +18,10 @@ const vec2 REJA = vec2(${NU}., ${NV - 1}.);
 `;
 
 export const GLSL_COMUN = /* glsl */ `
-uniform float uReloj, uConc, uColor, uTecho, uPiso, uPasos, uVuelta, uFuera; uniform vec3 uAbsorbe, uEjeX, uEjeY, uMedio, uEjes;
+uniform sampler2D tRuido; uniform float uReloj, uConc, uColor, uTecho, uPiso, uPasos, uVuelta, uFuera; uniform vec3 uAbsorbe, uEjeX, uEjeY, uMedio, uEjes;
 float azar(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(azar(i), azar(i + vec2(1, 0)), f.x), mix(azar(i + vec2(0, 1)), azar(i + vec2(1, 1)), f.x), f.y); }
+// el mismo ruido de siempre, ya calculado en una textura (celula3d.js): una lectura en lugar de cuatro cuentas; se pide decenas de veces por punto
+float ruido(vec2 p) { vec2 i = floor(p), f = p - i; return texture2D(tRuido, (i + f * f * (3. - 2. * f) + .5) / 256.).r; }
 float nube(vec2 p) { return ruido(p) * .6 + ruido(p * 2.1 + 7.3) * .4; }
 // la luz del condensador entra por abajo, por una pared de fibras: llega en haces
 float haces(vec2 p) { float a = nube(p * .085 + vec2(uReloj * .014, -uReloj * .01)), b = ruido(p * .27 - vec2(uReloj * .03, uReloj * .02)); float h = smoothstep(.4, .72, a * .6 + b * .4); return h * h; }
@@ -49,7 +50,21 @@ const BOLITA = "float r = length(vQ); if (r > 1.) discard;";
 export const FS = {
   paredV: /* glsl */ `varying vec3 vP, vN; varying vec2 vUV;
 void main() { vec2 uv = position.xy / REJA; vUV = uv; vN = -afueraPared(uv); vP = pared(uv) - vN * .5; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`,
-  paredF: /* glsl */ `uniform sampler2D tDetras; uniform float uSal; varying vec3 vP, vN; varying vec2 vUV;
+  paredF: /* glsl */ `uniform sampler2D tDetras; uniform float uSal; uniform vec4 uGota; uniform vec3 uBano; uniform vec2 uGolpe; uniform float uT; varying vec3 vP, vN; varying vec2 vUV;
+// el agua de AFUERA, vista a través de la pared: la gota que cae y el baño que rodea la célula desde donde cayó. uBano: hasta dónde va (µm), cuánta sal había y cuánta trae
+vec3 deAfuera(vec3 col, vec3 V, vec2 q, float d) {
+  float s = distance(vP.xy, uGolpe) + (uTecho - vP.z) * .9 + (nube(q * .12) - .5) * 16., f = s - uBano.x, sal = mix(uBano.y, uBano.z, smoothstep(5., -5., f));
+  if (sal > .01) { col = mix(col, col * vec3(.30, .70, 1.12) + vec3(0., .03, .08), sal * mix(.72, mix(.46, .68, smoothstep(.05, .5, uT)), smoothstep(40., 170., uBano.x)));      // al rodearla se nota mucho; ya adentro deja ver el morado
+    vec2 g = mat2(.8, -.6, .6, .8) * q * .3 + vec2(uReloj * .12, sin(uReloj * .3) * .3); g += (vec2(ruido(g * .7), ruido(g * .7 + 40.)) - .5) * 1.6; vec2 i = floor(g), e = fract(g) - .5 - (vec2(azar(i), azar(i + 5.3)) - .5) * .7; float t = mix(.05, .15, azar(i + 2.7)); col += vec3(.75, .9, 1.) * sal * smoothstep(t, t * .3, length(e)) * step(.42, azar(i + 9.1)) * smoothstep(90., 20., d); }
+  if (uBano.x > 0. && uBano.x < 400.) col = mix(col, vec3(.92, .98, 1.), exp(-f * f * .02) * .75);
+  if (uGota.w > 0.) { vec3 o = uGota.xyz - cameraPosition; float k = dot(o, V); vec3 h = (V * k - o) / uGota.w; float b = length(h); if (k > 0. && b < 1.12) {
+    // una gota: clara en medio, oscura junto a la orilla, un filo de luz, el brillo de la lámpara y, abajo, la luz que junta como lente
+    vec3 lado = normalize(cross(V, vec3(0., 0., 1.)) + vec3(1e-5)), alto = cross(lado, V); vec2 p = vec2(dot(h, lado), dot(h, alto)); float z = sqrt(max(0., 1. - b * b));
+    vec3 g = mix(vec3(.62, .82, .94), vec3(.10, .40, .92), uBano.z) * mix(.62, 1.25, z) + vec3(.35, .5, .55) * smoothstep(.75, 0., length(p - vec2(.18, -.45))) * mix(1., .75, uBano.z);
+    if (uBano.z > .5) { vec2 m = p / (.55 + .45 * z) * 5.5 + vec2(uReloj * .3, 0.), i = floor(m), e = fract(m) - .5 - (vec2(azar(i), azar(i + 3.1)) - .5) * .6; g += vec3(.8, .92, 1.) * smoothstep(.17, .07, length(e)) * step(.4, azar(i + 7.7)) * z; }
+    g = mix(g, vec3(1.), smoothstep(.9, .97, b) * .7 + smoothstep(.26, .16, length((p - vec2(-.36, .46)) * vec2(1., 1.7))) * .95 + smoothstep(.07, .04, length(p - vec2(-.1, .68))) * .8);
+    col = mix(col, g, smoothstep(1., .97, b) * .95); col *= 1. - .3 * smoothstep(1.12, 1., b) * step(1., b); } }
+  return col; }
 float fibra(vec2 q, float a, float e) { float c = cos(a), s = sin(a); q = mat2(c, -s, s, c) * q; return smoothstep(.25, .85, ruido(vec2(q.x * .09, q.y * 3.6) * e) * .55 + ruido(vec2(q.x * .22 + 9., q.y * 9.) * e) * .45); }
 void main() {
   vec3 V = normalize(vP - cameraPosition), N = normalize(vN); float d = distance(vP, cameraPosition), tapa = smoothstep(.6, .8, abs(N.z)), alto = altura(vP);
@@ -65,6 +80,7 @@ void main() {
   vec3 vecina = mix(vec3(.94, .96, .96), vec3(.90, .72, .86), smoothstep(.15, .9, ve)); vecina = mix(vecina, vec3(.99, 1., 1.), junta * .5);
   vec3 col = mix(vecina, vec3(.95, .985, 1.), tapa * .9) * luz * (.93 + (trama - .4) * .42 * smoothstep(120., 10., d));
   col = mix(col, vec3(.95, .985, 1.) * (luz * .8 + .2), pow(1. - abs(dot(V, N)), 2.4) * .4);    // de canto se atraviesa más pared: más blanca
+  if (uBano.x + uBano.y + uGota.w > 0.) col = deAfuera(col, V, mix(q + corre * 5., qt + correT * 5., step(.5, tapa)), d);
   gl_FragColor = vec4(col * mix(1., .93, uSal), 1.); }`,
 
   hiloV: /* glsl */ `attribute vec4 aS; varying float vA, vX, vK; uniform float uPx;

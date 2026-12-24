@@ -1644,3 +1644,14 @@ Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dent
 - (28) **A · microscopio:** el lente que deja ver el campo y por el que pasa la cámara (`aparato.js` y `campo.js`). Conviene que sea del microscopio.
 - (29) **C · Caquiztli:** sonidos para tres momentos: cruzar el lente, el agua que sale y la membrana que se despega. Hoy solo suena un toque.
 - (30) **F · interfaz:** `piezas.js` truena si un `.desliza` no trae `<output>`, y el aviso de error tapa la página. Bastaría con revisar que exista.
+
+### 24 dic · «Entrar a la célula», etapa 1 · rama `unidades/entrar-celula`
+
+- **Movimiento:** pellizcar va hacia donde se mira, tocar lleva a lo tocado, y en las orillas resbala. «Regresar» y dos toques vuelven al centro.
+- **La sal:** la gota cae afuera, rodea la célula de azul y luego sale el agua. Con agua sola, al revés.
+- **Fluidez:** los trabones eran sombreadores que se preparaban a medio camino: al abrirse la célula y al pasar la membrana sobre el ojo. Ahora se preparan al abrir.
+
+**Pedidos que salen de aquí**
+- (31) **A · Maitl:** moverse dentro de un espacio cerrado: ir hacia donde se mira, ir a lo tocado, resbalar por las orillas y volver al centro. Hoy vive en
+  `entrar-celula/moverse.js`, sin DOM y con su prueba de node; solo pide una función que diga a qué distancia está la orilla.
+- (32) **A · Tlahcuilo:** preparar los sombreadores antes de mostrarlos («calentar»), y el ruido en textura en lugar de calculado. Sirve a toda escena con materiales propios.
