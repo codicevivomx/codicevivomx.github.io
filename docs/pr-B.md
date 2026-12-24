@@ -1,5 +1,21 @@
 # PR de B · sub-simuladores · `unidades/sub-simuladores` → `main`
 
+- **Rama `unidades/lo-vivo-motores` (23 dic, la unidad estrena los motores; sin PR por ahora).** Sale de
+  `integracion/ronda-3`. Tlamatini, Amatl y Caquiztli conectados y los colores juntos en `unidad.css`. **Rendimiento sin
+  medir.** Detalle: `docs/carriles/B.md`, «23 dic (noche)».
+  - **Qué probar en el cel:** abrir con `?nuevo`, leer el misterio, enfocar con sonido, guardar en el paso 7 y abrir el
+    cuaderno. Luego Ajustes, volumen en 0: no debe sonar nada.
+  - **Riesgos:** el sonido no se ha oído en un cel; la tarjeta del misterio sale sin su marco (pedido a E).
+
+- **Rama `unidades/lo-vivo-vuelta-2` (23 dic, segunda vuelta de la unidad; sin PR por ahora).** Sale de
+  `unidades/lo-vivo-de-cerca` y trae `motores/microscopio-unidad`. Paso 2 con el microscopio de A y su aviso real,
+  misión sin el atajo del color, paso 3 de una pregunta a la vez, huecos solo con `?maestro=1`, célula en página
+  aparte en pantallas bajas, arreglos de célula y paramecio. Probado con toques a 360 / 390 / 412 sin simular nada.
+  **Rendimiento sin medir** (`docs/medidas-pendientes.md`). Detalle: `docs/carriles/B.md`, «23 dic (tarde)».
+  - **Qué probar en el cel:** el paso 2 completo (al llegar al revólver, si no gira: Perillas, «Girar revólver») y el
+    paso 6 en un celular chico. Vista del maestro: agregar `?maestro=1`.
+  - **Riesgos:** sin celular de verdad; el revólver no gira con el dedo mirando por el ocular (pedido a A).
+
 - **PR «B · unidad lo vivo de cerca, etapa 1 · 28 dic 2026»** · `unidades/lo-vivo-de-cerca` → `main` (lo abre Gato).
   Probado el 23 dic con toques reales a 360 / 390 / 412 (detalle en `docs/carriles/B.md`, «23 dic»).
 

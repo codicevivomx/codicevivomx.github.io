@@ -43,7 +43,8 @@ Créditos completos: `plantilla/interactivos/microscopio-demo/fotos/creditos.jso
 porque la carpeta del microscopio es de otro carril). Las cuatro cumplen la regla de muestras del estándar (§5):
 original de 2500 px o más y licencia CC0, CC BY o CC BY-SA.
 
-La misión queda con **tres muestras con foto y licencia**: cebolla sin color (CC0), cebolla rosa (CC BY-SA 4.0) y mejilla rosa (CC BY 4.0).
+La unidad tiene **tres muestras con foto y licencia**: cebolla sin color (CC0), cebolla rosa (CC BY-SA 4.0) y mejilla rosa (CC BY 4.0).
+**Segunda vuelta (23 dic):** la misión reparte solo las dos rosas; la cebolla sin color queda para el reto final (§12).
 
 **Fotos que encontré y no metí** (búsqueda en Wikimedia Commons, 23 dic 2026; licencia y tamaño leídos con la API de
 Commons, **sin abrir la imagen**, salvo donde se dice: hay que mirarlas antes de usarlas):
@@ -60,11 +61,10 @@ No encontré ninguna foto de **mejilla con burbuja**. La burbuja todavía no est
 
 ### 1.2 Que la respuesta no se pase de un alumno a otro
 
-- Cada aparato recibe **una de las tres laminillas al azar**: dos de planta y una de animal. «Di que es planta»
-  acierta dos de cada tres veces, pero no pasa: hay que dar la razón.
-- El color casi no delata: hay una planta sin color, una planta rosa y un animal rosa. «La rosa es de planta»
-  falla la mitad de las veces. Queda un atajo: la sin color siempre es planta. Se cierra con una mejilla sin teñir
-  o con una segunda mejilla (va en «Pedidos»).
+- Cada aparato recibe **una de las dos laminillas rosas al azar**: una de planta y una de animal. «Di que es planta»
+  acierta la mitad de las veces, pero no pasa: hay que dar la razón.
+- El color no delata: las dos de la misión son rosas. El atajo «sin color = planta» ya no existe (segunda vuelta):
+  se resuelve por pared, forma y acomodo.
 - No basta con decir «planta» o «animal»: hay que marcar **lo que se ve** en esa foto y dar **una razón**. La razón
   correcta es distinta para cada muestra.
 - En «Ponte a prueba» sale **otra** de las tres laminillas, ya sin ayuda.
@@ -237,6 +237,7 @@ En pausa. Su lugar: `maestros/clase.html?pieza=unidad-lo-vivo-de-cerca`. No est�
 ## 9. Etapa 1: qué se puede tocar hoy
 
 La página conecta de corrido lo que ya existe. Los huecos se ven como huecos, con un letrero que dice qué falta.
+**Esta tabla es de la etapa 1; lo que cambió en la segunda vuelta está en §12** (los letreros ya solo se ven con `?maestro=1`).
 
 | Paso | En la etapa 1 |
 |---|---|
@@ -271,3 +272,37 @@ Sin arte nuevo ni modelos nuevos.
    **no sea azul**: hoy «la azul es animal» se pasa de un alumno a otro.
 5. La versión de 20 minutos lleva al maestro en el proyector para el paso del microscopio.
 6. En el paramecio el carro se mueve completo por ahora; se pide a C separar la malla.
+
+## 12. Segunda vuelta (23 dic 2026)
+
+Rama `unidades/lo-vivo-vuelta-2` (sale de `unidades/lo-vivo-de-cerca` y trae `motores/microscopio-unidad`).
+
+| Qué | Cómo quedó |
+|---|---|
+| Paso 2, microscopio | Abre `microscopio-demo/?incognita=1&muestra=charco&guia=enfocar` (nunca `?m=`). El paso se da por hecho con el aviso de verdad: `muestra-enfocada` a 10× o más, o `guia-terminada`. A 4× la barra dice «Enfocada a 4×. Pasa a 10× y afina. ¿No gira el revólver? Perillas, «Girar revólver».» (mirando por el ocular en celular el revólver no gira con el dedo: pedido a A) Ya no existe el botón «Ya enfoqué» |
+| Misión | Solo las dos laminillas rosas (cebolla y mejilla). La cebolla sin color sale únicamente en el reto final. Sin mejilla azul y sin la mejilla de una sola célula |
+| Paso 3 | Una pregunta a la vez, junto a la foto: la foto se queda fija arriba mientras se contesta; en pantalla ancha, foto a la izquierda y pregunta a la derecha. Lo ya marcado queda en una lista y se puede cambiar |
+| Huecos | Los letreros solo salen con `?maestro=1`. No se usó el modo clase porque el proyector lo ven los alumnos |
+| Paso sin salida | Si el alumno abrió el microscopio o la célula y no pudo, aparece «No pude…: seguir de todos modos». Solo después de abrir la pieza, y queda anotado en el avance (`microSaltado`, `celula.saltada`) |
+| Pantallas bajas | Con menos de 700 px de alto (360 × 640), la célula abre en página aparte con `?unidad=lo-vivo-de-cerca`: trae «Volver a la unidad» y deja su avance en `cv-unidad-lo-vivo-celula-v1` |
+| Célula | La mesa ya no tapa la guía; el letrero «Gotero lleno» ya no se queda pegado; con el gotero vacío, el control alterno lo llena y lo dice |
+| Paramecio | La etiqueta («Surco oral») siempre queda dentro del ocular; las tiras de papel usadas ya no salen cortadas |
+
+## 13. La unidad estrena los motores (23 dic 2026)
+
+Rama `unidades/lo-vivo-motores` (sale de `integracion/ronda-3`). Los datos de los motores están en `datos.js`
+(`TLAMATINI` y `CUADERNO`); `unidad.js` solo dice qué pasó.
+
+| Motor | Qué hace en la unidad |
+|---|---|
+| Tlamatini (`kit/guiame.js`) | Abre con el misterio (una vez; «Leer el misterio» lo repite). Pone la pregunta y las opciones del paso 5, y en el 6 compara lo predicho con lo que pasó. Si no se pudo despegar, dice que no se alcanzó a ver |
+| Amatl (`kit/cuaderno.js`) | Paso 7: una página con la foto de la laminilla, etiqueta, evidencia, predicción y lo que pasó. Sin nombre ni texto libre. Anota solo dos descubrimientos: la laminilla con su etiqueta y la célula despegada |
+| Caquiztli (`kit/caquiztli.js`) | Suena al quedar nítida la foto, al acertar y al guardar. Al fallar no suena. Con el volumen de Ajustes en 0, silencio |
+
+- **Avance guardado de antes:** se conserva la misma clave (`cv-unidad-lo-vivo-v1`); lo que el alumno ya había
+  encontrado se anota una sola vez en su cuaderno. Si después lo vacía con «Terminar clase», no regresa solo.
+- **Los colores** están todos en el bloque `:root` de `unidad.css` (`--u-…`). El fondo y la etiqueta siguen siendo
+  crema hasta que F entregue `plantilla/interfaz/`; entonces se cambian solo ahí.
+- **Siguen siendo de la unidad:** el «¿Por qué?» de planta y animal, y las preguntas del paso 8.
+- **Por pulir:** a quien no pudo despegar la célula, la caja de abajo le sigue diciendo «Qué pasó».
+- **Pruebas:** `pruebas/probar-motores.mjs` (los tres motores) y `pruebas/probar-unidad.mjs` (el recorrido).

@@ -10,7 +10,8 @@
 // Una pieza cambió (su página o su modelo) → su suite. Cambió el kit, three o el probador → las suites del kit.
 // En la PC de Gato se corre con turno.mjs (semáforo); en GitHub no hace falta: la máquina es solo para esto.
 import { execFileSync, spawn } from "node:child_process";
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,14 +28,26 @@ const SUITES = {
 };
 const MODELO = { microscopio: "microscopio-demo", "tiras-ph": "ph" };       // carpeta de modelos/ → pieza, cuando no se llaman igual
 const OLLIN = K("probar-ollin.mjs"), OLLIN_PAGINA = K("probar-ollin-pagina.mjs"), CALOR = K("probar-referencias-calor.mjs");                                         // el motor: en node, sin Chrome
-const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs"), K("probar-amatl.mjs")];
+const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs"), K("probar-amatl.mjs"), K("probar-por-que.mjs")];
 
+// 23 dic 2026 (pedidos de B y de F): suites que viven junto a su página y no en modelos/. Reciben la carpeta de capturas como primer
+// argumento. Las de tres anchos (360, 390 y 412) van una tanda por ancho, para no frenar cada subida; todas con SIN_MEDIR=1 (en la
+// máquina de GitHub no se mide rendimiento). Una suite que todavía no llegó a la rama (la página de F) no se lista: entra sola al llegar.
+const I = (p, f) => `plantilla/interactivos/${p}/pruebas/${f}`, ANCHOS = [360, 390, 412];
+const FUERA = [
+  { suite: I("unidad-lo-vivo-de-cerca", "probar-motores.mjs"), cuando: /^plantilla\/interactivos\/unidad-lo-vivo-de-cerca\// },
+  { suite: I("unidad-lo-vivo-de-cerca", "probar-unidad.mjs"), cuando: /^plantilla\/interactivos\/unidad-lo-vivo-de-cerca\//, anchos: true },
+  { suite: I("sub-celula-vegetal", "probar-sub-celula.mjs"), cuando: /^plantilla\/interactivos\/sub-celula-vegetal\//, anchos: true },
+  { suite: I("sub-paramecio", "probar-paramecio.mjs"), cuando: /^plantilla\/interactivos\/sub-paramecio\//, anchos: true },
+  { suite: "plantilla/pagina/pruebas/probar-pagina.mjs", cuando: /^plantilla\/pagina\// },
+  { suite: "plantilla/pagina/pruebas/probar-salon.mjs", cuando: /^plantilla\/pagina\// },
+].filter((x) => existsSync(join(RAIZ, x.suite)));
 // 22 dic 2026 (carril D): suites que pasan de 30 min se corren en tandas, cada una con su Chrome nuevo (env TANDA=1..n)
-const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2, [SUITES["microscopio-demo"]]: 4 };          // la del microscopio ya traía sus 4 tandas (16 dic)
+const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2, [SUITES["microscopio-demo"]]: 4, ...Object.fromEntries(FUERA.filter((x) => x.anchos).map((x) => [x.suite, ANCHOS.length])) };          // la del microscopio ya traía sus 4 tandas (16 dic)
 const args = process.argv.slice(2), todas = args.includes("--todas"), correr = args.includes("--correr");
 const base = args[args.indexOf("--base") + 1];
 const OLLIN_D = [K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs"), K("probar-ollin-paginas-d.mjs")];        // 21 dic, carril D: mecánica y óptica (node) y sus dos páginas de prueba (Chrome)
-const TODAS = () => [OLLIN, CALOR, OLLIN_PAGINA, ...OLLIN_D, ...KIT, ...Object.values(SUITES)];
+const TODAS = () => [OLLIN, CALOR, OLLIN_PAGINA, ...OLLIN_D, ...KIT, ...Object.values(SUITES), ...FUERA.map((x) => x.suite)];
 const NODE = [OLLIN, CALOR, K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs")];      // sin Chrome y de segundos: van juntas en un trabajo
 function suitesDe(archivos) {
   const s = new Set();
@@ -44,6 +57,7 @@ function suitesDe(archivos) {
     if (/^plantilla\/interactivos\/(kit|microscopio-demo\/vendor)\//.test(a) || /^plantilla\/modelos\/kit-instrumentos\/fuentes\/(probador|probar-)/.test(a)) KIT.forEach((x) => s.add(x));
     if (/^plantilla\/interactivos\/(kit\/)?ollin\//.test(a)) { s.add(OLLIN); s.add(CALOR); s.add(OLLIN_PAGINA); OLLIN_D.forEach((x) => s.add(x)); }
     if ((m = a.match(/^plantilla\/interactivos\/([^/]+)\//)) && SUITES[m[1]]) s.add(SUITES[m[1]]);
+    for (const x of FUERA) if (x.cuando.test(a)) s.add(x.suite);
     if ((m = a.match(/^plantilla\/modelos\/([^/]+)\//)) && SUITES[MODELO[m[1]] || m[1]]) s.add(SUITES[MODELO[m[1]] || m[1]]);
     if ((m = a.match(/^plantilla\/modelos\/kit-instrumentos\/fuentes\/(probar-[\w-]+\.mjs)$/))) s.add(K(m[1]));
   }
@@ -53,6 +67,8 @@ function suitesDe(archivos) {
 {
   const t = suitesDe(["plantilla/interactivos/mechero/mechero.js", "plantilla/modelos/tiras-ph/fuentes/x.py", "docs/plan.md"]);
   if (t.length !== 2 || !t.includes(SUITES.mechero) || !t.includes(SUITES.ph)) throw new Error("suitesDe: " + t);
+  const u = suitesDe(["plantilla/interactivos/unidad-lo-vivo-de-cerca/unidad.js"]);
+  if (existsSync(join(RAIZ, I("unidad-lo-vivo-de-cerca", "probar-unidad.mjs"))) && (u.length !== 2 || !u.every((x) => x.includes("unidad-lo-vivo-de-cerca/pruebas/")))) throw new Error("suitesDe: la unidad: " + u);
   if (!suitesDe(["plantilla/interactivos/kit/camara.js"]).includes(K("probar-navegacion.mjs")) || suitesDe(["docs/plan.md"]).length) throw new Error("suitesDe: kit/docs");
 }
 
@@ -66,7 +82,7 @@ else {
   console.log(`${cambios.length} archivos cambiados desde ${base.slice(0, 8)}`);
 }
 // los trabajos de la matriz: las de node juntas, cada suite de Chrome sola y las largas por tanda
-const nombreDe = (x) => basename(x, ".mjs").replace(/^(captura|probar)-/, "");
+const nombreDe = (x) => (x.startsWith("plantilla/pagina/") ? "f-" : "") + basename(x, ".mjs").replace(/^(captura|probar)-/, "");      // «f-pagina»: la página de F, que no se confunda con otras
 function trabajosDe(suites) {
   const t = [], node = suites.filter((x) => NODE.includes(x));
   if (node.length) t.push({ nombre: "ollin-node", pasos: node.map((suite) => ({ suite, tanda: 0 })) });
@@ -95,11 +111,13 @@ const CONOCIDAS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta
 const RENDIMIENTO = /cuadros por segundo|\bcps\b|\bfps\b/i;
 const HOY = new Date().toISOString().slice(0, 10);
 const conocida = (suite, falla, hoy = HOY) => CONOCIDAS.find((c) => basename(suite) === c.suite && falla.includes(c.falla) && hoy <= c.limite) || null;
-// corre una suite y cuenta: «ok …» y «MAL …» (probar-*), «FALLA …» (captura-*) o «PRUEBA {…"ok":false}» (microscopio)
+// corre una suite y cuenta: «ok …» (o «bien …», la página de F) y «MAL …» (probar-*), «FALLA …» (captura-*) o «PRUEBA {…"ok":false}» (microscopio)
 function correrSuite(suite, tanda) {
   return new Promise((listo) => {
     const t0 = Date.now(), fallas = [], largas = [], pulso = []; let bien = 0, resto = "", cola = "";
-    const h = spawn(process.execPath, [join(RAIZ, suite)], { cwd: join(RAIZ, dirname(suite)), env: tanda ? { ...process.env, TANDA: String(tanda) } : process.env });
+    const fuera = FUERA.find((x) => x.suite === suite);          // junto a su página: carpeta de capturas y, por tanda, su ancho
+    const extra = fuera ? [join(tmpdir(), "suites", nombreDe(suite)), ...(fuera.anchos && tanda ? [String(ANCHOS[tanda - 1])] : [])] : [];
+    const h = spawn(process.execPath, [join(RAIZ, suite), ...extra], { cwd: fuera ? RAIZ : join(RAIZ, dirname(suite)), env: { ...process.env, ...(tanda ? { TANDA: String(tanda) } : {}), ...(fuera ? { SIN_MEDIR: "1" } : {}) } });
     const tope = setTimeout(() => { fallas.push("pasó de 40 minutos y se detuvo"); h.kill(); }, 40 * 60000);
     const lee = (trozo) => {
       process.stdout.write(trozo); resto += trozo; cola = (cola + trozo).slice(-3000); const r = resto.split(/\r?\n/); resto = r.pop() || "";
@@ -109,7 +127,7 @@ function correrSuite(suite, tanda) {
           if (p && p.ok === true) bien++; else if (p && p.ok === false) { fallas.push(String(p.prueba).slice(0, 300)); largas.push(l.slice(7, 2500)); }
           continue;
         }
-        const m = l.match(/^\s*(ok|MAL|FALLA)\s(.*)$/); if (!m) continue; if (m[1] === "ok") bien++; else { fallas.push(m[2].trim().slice(0, 300)); largas.push(m[2].trim().slice(0, 2500)); } }
+        const m = l.match(/^\s*(ok|bien|MAL|FALLA)\s(.*)$/); if (!m) continue; if (m[1] === "ok" || m[1] === "bien") bien++; else { fallas.push(m[2].trim().slice(0, 300)); largas.push(m[2].trim().slice(0, 2500)); } }
     };
     h.stdout.setEncoding("utf8").on("data", lee); h.stderr.setEncoding("utf8").on("data", (x) => { process.stderr.write(x); cola = (cola + x).slice(-3000); });
     h.on("close", (sale, senal) => {

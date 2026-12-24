@@ -277,12 +277,17 @@ for (const [ancho, alto] of ANCHOS) {
     }
     await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "ligera"; s.dispatchEvent(new Event("change")); })()`);
     await hasta("__sub.completo()", 8000, "ligera");
-    await A.evalua("__sub.peorCaso(true)");
-    await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 });
-    const fps = await A.evalua(`new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / ((performance.now() - t0) / 1000)); }; requestAnimationFrame(f); })`);
-    await A.cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
-    await A.evalua("__sub.peorCaso(false)");
-    ok(fps >= 30, `ligera con CPU ×6, repintando todo: ${fps.toFixed(0)} cuadros por segundo`);
+    // SIN_MEDIR=1: durante la construcción relámpago no se miden cuadros por segundo ni procesador frenado (queda en docs/medidas-pendientes.md)
+    let fps = NaN;
+    if (process.env.SIN_MEDIR === "1") console.log("  --  rendimiento sin medir (SIN_MEDIR=1)");
+    else {
+      await A.evalua("__sub.peorCaso(true)");
+      await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 });
+      fps = await A.evalua(`new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / ((performance.now() - t0) / 1000)); }; requestAnimationFrame(f); })`);
+      await A.cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
+      await A.evalua("__sub.peorCaso(false)");
+      ok(fps >= 30, `ligera con CPU ×6, repintando todo: ${fps.toFixed(0)} cuadros por segundo`);
+    }
     const abierto = JSON.parse(await A.evalua(ENCIMADO + "(true)"));
     ok(!abierto.pisan.length && !abierto.fuera.length, `nada encimado con los controles alternativos abiertos${abierto.pisan.length ? " (" + abierto.pisan.join("; ") + ")" : ""}${abierto.fuera.length ? " (fuera: " + abierto.fuera.join(", ") + ")" : ""}`);
     ok(abierto.ocular >= abierto.ancho0 - 1, `con los controles abiertos el ocular no se achica (${Math.round(abierto.ocular)} px; cerrado ${Math.round(abierto.ancho0)})`);

@@ -10,12 +10,14 @@ import { mkdirSync } from "node:fs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "..", "..", "..", "interactivos");
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "enlace-unidad"); mkdirSync(SALIDA, { recursive: true });
-const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8057 });
+// CALIDAD=alta|deluxe GPU=1: el mismo recorrido en ese nivel (con la tarjeta de la PC, como lo elegiría un aparato que lo aguanta)
+const CAL = process.env.CALIDAD || "", Q = CAL ? `&calidad=${CAL}` : "";
+const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8057, gpu: process.env.GPU === "1" });
 let mal = 0;
 const ok = (c, t) => { console.log(`  ${c ? "ok " : "MAL"} ${t}`); if (!c) mal++; };
 const j = async (e) => JSON.parse(await A.evalua(e));
 const hasta = async (e, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await A.evalua(e).catch(() => false)) return true; await A.w(60); } return false; };
-const LISTO = "!!window.__tlahcuilo && !!__tlahcuilo.nivel && !!window.__demo";
+const LISTO = CAL ? `!!window.__tlahcuilo && __tlahcuilo.nivel === "${CAL}" && !!window.__demo` : "!!window.__tlahcuilo && !!__tlahcuilo.nivel && !!window.__demo";
 // los textos que delatan la muestra (nombre, nombre corto y tinción de las laminillas) que aparecen a la vista o en un aria-label
 const DELATA = `(() => {
   const M = __demo.muestras(), palabras = new Set();
@@ -32,8 +34,9 @@ const OIR = `(() => { window.__oido = []; for (const n of ["muestra-enfocada", "
 try {
   // ------------------------------------------------------------ 1 · vista normal, incógnita, muestra fija y guía corta
   console.log("== 1 · ?incognita=1&muestra=mejilla&guia=enfocar (vista normal)");
-  await A.abrir("microscopio-demo/index.html?captura=1&incognita=1&muestra=mejilla&guia=enfocar", { ancho: 390, alto: 844, listo: LISTO });
+  await A.abrir(`microscopio-demo/index.html?captura=1&incognita=1&muestra=mejilla&guia=enfocar${Q}`, { ancho: 390, alto: 844, listo: LISTO });
   await A.w(1200);
+  if (CAL) ok(await A.evalua("__tlahcuilo.nivel") === CAL, `corre en ${CAL} (${await A.evalua("__tlahcuilo.nivel")})`);
   ok(await j(`JSON.stringify(__demo.E.muestra)`) === "mejilla", "arranca con la laminilla pedida (mejilla)");
   let d = await j(DELATA);
   ok(!d.length, "ningún texto a la vista dice qué muestra es" + (d.length ? ": " + d.join(" | ") : ""));
@@ -49,11 +52,11 @@ try {
   await A.evalua(OIR);
   await A.evalua(`__demo.irPaso(6); true`);
   ok(await hasta(`__oido.some((x) => x.n === "guia-terminada" && x.d && x.d.guia === "enfocar")`), "al terminar la guía corta sale «guia-terminada» { guia: \"enfocar\" }");
-  await A.foto("incognita-normal.png");
+  await A.foto(`incognita-normal${CAL ? "-" + CAL : ""}.png`);
 
   // ------------------------------------------------------------ 2 · por el ocular: el aviso de enfoque
   console.log("== 2 · ?captura=ocular&k=1&incognita=1&muestra=mejilla (por el ocular, 10×)");
-  await A.abrir("microscopio-demo/index.html?captura=ocular&k=1&incognita=1&muestra=mejilla", { ancho: 390, alto: 844, listo: LISTO });
+  await A.abrir(`microscopio-demo/index.html?captura=ocular&k=1&incognita=1&muestra=mejilla${Q}`, { ancho: 390, alto: 844, listo: LISTO });
   await A.evalua(OIR); await A.w(1500);
   await A.evalua(`__demo.E.platina = -0.0006; __demo.cambio(); true`); await A.w(900);
   const n0 = await j(`__oido.length`);
@@ -66,17 +69,17 @@ try {
   d = await j(DELATA);
   ok(!d.length, "enfocada y por el ocular, ningún texto dice qué muestra es" + (d.length ? ": " + d.join(" | ") : ""));
   ok(/Enfocado/.test(await A.evalua(`document.body.innerText`)), "la pista dice «¡Enfocado!» sin el nombre");
-  await A.foto("incognita-ocular.png");
+  await A.foto(`incognita-ocular${CAL ? "-" + CAL : ""}.png`);
 
   // ------------------------------------------------------------ 3 · sin incógnita todo sigue igual (y la revisión sí detecta)
   console.log("== 3 · sin incógnita");
-  await A.abrir("microscopio-demo/index.html?captura=ocular&k=1&muestra=mejilla", { ancho: 390, alto: 844, listo: LISTO });
+  await A.abrir(`microscopio-demo/index.html?captura=ocular&k=1&muestra=mejilla${Q}`, { ancho: 390, alto: 844, listo: LISTO });
   await A.w(1500);
   d = await j(DELATA);
   ok(d.length > 0, `sin incógnita la página sí nombra la muestra (${d.slice(0, 3).join(" | ")}): la revisión de arriba sirve`);
   const e3 = await j(ETIQUETA);
-  ok(e3.lapiz > 0, `y la etiqueta a lápiz se ve (${e3.lapiz})`);
-  await A.abrir("microscopio-demo/index.html?captura=1", { ancho: 390, alto: 844, listo: LISTO });
+  ok(e3.lapiz === 1, `y se ve una sola etiqueta a lápiz, la de esa laminilla (${e3.lapiz})`);
+  await A.abrir(`microscopio-demo/index.html?captura=1${Q}`, { ancho: 390, alto: 844, listo: LISTO });
   await A.w(800);
   ok(await j(`document.getElementById("pasos").hidden`), "sin ?guia= la guía no se abre sola");
   await A.evalua(`document.getElementById("b-guia").click(); true`); await A.w(400);

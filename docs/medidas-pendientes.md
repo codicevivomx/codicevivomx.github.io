@@ -1,4 +1,20 @@
-# Medidas pendientes
+# Medidas de rendimiento pendientes
+
+D corre una sola ronda con todas cuando la construcción quede integrada, con la PC libre: primero ligera; alta y deluxe después.
+Si una no pasa, vuelve a su dueño con el dato y la causa probable. **Mientras tanto: rendimiento sin medir.**
+
+| Pieza | Dueño | Página | Nivel | Qué medir | Tope |
+|---|---|---|---|---|---|
+| «¿Por qué?» de Tlamatini | E | Las cinco piezas que lo usarán, ya conectadas: `microscopio-demo/`, `estereoscopio/`, `balanza/`, `mechero/`, `separacion/` | ligera | Cuadros por segundo con el panel cerrado y al abrirlo (la cámara reencuadra); arranque con y sin el componente | 30 cuadros por segundo; arranque de 5 s |
+
+## Revisado sin medir
+
+| Pieza | Triángulos | Llamadas de dibujo | Texturas | Descarga que agrega |
+|---|---|---|---|---|
+| «¿Por qué?» de Tlamatini | 0 | 0 | ninguna | 16.1 KB por pieza en la más pesada (mechero: `por-que.js` 5.8, `por-que.css` 4.6 y sus textos 5.8 KB, 6 KB comprimido) |
+
+Al abrirse no dibuja nada en 3D, pero cambia el tamaño del instrumento en pantalla: por eso falta medirlo en las piezas.
+## Química completa y separación rápida (C)
 
 Lo que falta medir con la PC libre, en una sola ronda, al quedar todo integrado: primero ligera; alta y deluxe después. Estar aquí
 significa **rendimiento sin medir**: no se da por bueno.
@@ -27,3 +43,49 @@ mechero, separación y termómetro.
 | Textura más grande | 256 px | 1024 px |
 
 En alta la mesa pesa 287 KB y el fuego 283 (tope 400); en deluxe, 322 y 343 (tope 600). En triángulos del modelo también caben.
+
+## Microscopio (A)
+
+Las mediciones (cuadros por segundo, arranque, procesador frenado) están pospuestas durante la construcción. Cada
+carril anota aquí su pieza al cerrar una etapa; D corre una sola ronda con todas, con la PC libre: primero ligera,
+después alta y deluxe. **Nada de esta lista está medido: no se da por bueno.**
+
+| Carril · rama | Página | Nivel | Qué medir | Tope |
+|---|---|---|---|---|
+| A · `motores/microscopio-pendientes` | `plantilla/interactivos/microscopio-demo/` (también con `?incognita=1&muestra=mejilla&guia=enfocar`) | ligera; después alta y deluxe | Cuadros por segundo girando la vista y moviendo la platina, durante un cambio de nivel (ligera → alta → deluxe): la página vuelve a acomodar el modelo en cada cuadro de la transición (300 ms) | El de la pieza: 30 cuadros por segundo en cel de gama baja con ligera; sin cuadros de más de 50 ms durante la transición |
+| A · `motores/microscopio-pendientes` | la misma, por el ocular, laminilla de cebolla a 40× | deluxe | Cada cuánto la calidad automática cambia la resolución del campo (676 ↔ 507 px en 390 px de ancho) mientras se enfoca: en la prueba pasó a medio barrido con la tarjeta de la PC | Que no cambie más de una vez por barrido de enfoque ni se note un brinco |
+
+## Cuentas sin turno (23 dic, rama `motores/microscopio-pendientes`)
+
+Esta etapa no cambió modelos ni texturas. Paquetes del microscopio (los de C, sin tocar):
+
+| Nivel | Descarga | Triángulos | Llamadas de dibujo |
+|---|---|---|---|
+| ligera | 190 KB (tope 190) | 24,976 (tope 60,000) | 40 |
+| alta | 278 KB (tope 280) | 49,534 (tope 120,000) | 40 |
+| deluxe | 531 KB (tope 600) | 135,839 (tope 250,000) | 26 |
+
+Triángulos y llamadas: de `probar-tlahcuilo` del 23 dic sobre `motores/tlahcuilo-retoques` (mismos paquetes). El código
+de la página (`armado/demo.js`) pesa 1,100 KB sin comprimir, igual que antes de esta etapa (cambian 21 líneas). Texturas:
+no se agregó ni cambió ninguna.
+## Unidad «Lo vivo de cerca», segunda vuelta (B)
+
+Piezas cuyo rendimiento **no se ha medido** (durante la construcción relámpago no se miden cuadros por segundo,
+arranque ni procesador frenado). D las corre en una sola ronda, con la PC libre: primero ligera.
+
+| Carril | Página | Nivel | Qué medir | Tope |
+|---|---|---|---|---|
+| B | `plantilla/interactivos/unidad-lo-vivo-de-cerca/` (segunda vuelta, 23 dic) | no tiene niveles: es una página sin 3D | Arranque hasta poder tocar «Seguir»; al abrir el paso 2, arranque del microscopio dentro del marco (`microscopio-demo/?incognita=1&muestra=charco&guia=enfocar`) a 360 × 640 | Página: **verificar** (no encontré tope escrito para una página sin 3D). Microscopio en el marco: el mismo tope que tenga suelto (es de A) |
+| B | `plantilla/interactivos/unidad-lo-vivo-de-cerca/` con los tres motores (23 dic, noche) | no tiene niveles: es una página sin 3D | Arranque hasta poder tocar «Investigar». Suma 165 KB del kit sin comprimir (unos 53 KB comprimidos: `guiame.js`, `cuaderno.js`, `caquiztli.js`, `sonido.js` y lo que traen) y, al primer toque, los sonidos | Página: **verificar** (no hay tope escrito para una página sin 3D) |
+| B | `plantilla/interactivos/sub-celula-vegetal/c/?unidad=lo-vivo-de-cerca` | ligera | Cuadros por segundo en el peor caso (`__sub.peorCaso(true)`, procesador ×6). Cambió el alto de la escena en pantallas de menos de 640 px de alto y el orden de capas de la guía | 30 cuadros por segundo o más |
+| B | `plantilla/interactivos/sub-paramecio/` | ligera | Lo mismo. Cambió dónde se dibuja la etiqueta del ocular y las tiras de papel usadas | 30 cuadros por segundo o más |
+
+Para medir célula y paramecio basta correr sus suites **sin** `SIN_MEDIR=1` (`sub-celula-vegetal/pruebas/probar-sub-celula.mjs`,
+`sub-paramecio/pruebas/probar-paramecio.mjs`): el bloque de «ligera con CPU ×6» es la medición.
+
+## Lo que sí se revisó sin medir (23 dic, segunda vuelta de la unidad)
+
+- Triángulos, llamadas de dibujo y texturas: **sin cambio**. Esta vuelta no toca modelos, capas ni imágenes.
+- Peso propio de la página de la unidad: 48 KB de HTML, CSS y JS sin comprimir (`unidad.js` 27 KB, `unidad.css` 10 KB,
+  `datos.js` 8 KB, `index.html` 3 KB) más una foto propia de 127 KB (`fotos/mejilla-rosa.webp`). Las otras fotos y el
+  microscopio se descargan solo al abrir su paso.

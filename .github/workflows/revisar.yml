@@ -1,5 +1,7 @@
 # Integración continua de Códice Vivo (docs/arquitectura.md, «Integración continua»).
 # En cada push: armado al día, un dueño por sistema, el motor de sonido (Caquiztli), los ajustes del aparato, tipos y linter del kit, y las suites de lo que cambió.
+# Si la rama ya tiene un PR abierto a main, el push corre solo lo rápido: las suites las corre el PR, una sola vez por commit (23 dic 2026,
+# pr-abierto.mjs). Si no se puede saber si hay PR, o el PR choca con main (GitHub no corre sus pruebas), el push corre TODAS.
 # En cada PR a main: lo mismo y TODAS las suites. Si algo falla, el PR sale con ❌ (y con la regla de main no se puede unir).
 # Las suites corren en paralelo, una por trabajo (23 dic 2026, carril D), y el trabajo «resumen» escribe la tabla. Una falla que no esté en
 # fallas-conocidas.json pone todo en rojo. Lo que pide tarjeta de video o mide rendimiento NO se revisa aquí: se queda en la PC.
@@ -34,6 +36,8 @@ jobs:
       - run: npm run revisar:duenos
       - run: npm run revisar:sonido
       - run: npm run revisar:ajustes
+      - run: node plantilla/modelos/kit-instrumentos/fuentes/pr-abierto.mjs --probar   # la regla que decide si el PR ya corre las suites
+      - run: npm run revisar:motores        # tablero de piezas por motores: va al resumen de la corrida
       - run: npm run tipos
       - run: npm run lint
 
@@ -43,6 +47,9 @@ jobs:
     name: qué suites tocan
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read   # para preguntar si la rama tiene PR abierto
     outputs:
       matriz: ${{ steps.plan.outputs.matriz }}
       hay: ${{ steps.plan.outputs.hay }}
@@ -55,11 +62,21 @@ jobs:
           node-version: 22
       - id: plan
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           S=plantilla/modelos/kit-instrumentos/fuentes/suites-cambiadas.mjs
           if [ "${{ github.event_name }}" != "push" ]; then node $S --todas --matriz; exit; fi
           BASE=origin/main
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then BASE="${{ github.event.before }}"; fi
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then BASE="${{ github.event.before }}"; else
+            PR=$(node plantilla/modelos/kit-instrumentos/fuentes/pr-abierto.mjs)
+            echo "¿PR abierto a main? $PR"
+            if [ "$PR" = "duda" ]; then echo "No se pudo saber si la rama tiene PR (o el PR choca con main): este push corre TODAS las suites." >> "$GITHUB_STEP_SUMMARY"; node $S --todas --matriz; exit; fi
+            if [ "$PR" != "no" ]; then
+              echo "Esta rama tiene abierto el PR #$PR a main: las suites de este commit las corre el PR, no este push. Aquí solo va lo rápido (armado, dueños, tipos y linter). **El verde de este push no incluye suites: mira el PR.**" >> "$GITHUB_STEP_SUMMARY"
+              echo 'matriz={"trabajo":[]}' >> "$GITHUB_OUTPUT"; echo "hay=no" >> "$GITHUB_OUTPUT"; exit
+            fi
+          fi
           if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then node $S --todas --matriz; else node $S --base "$BASE" --matriz; fi
 
   # Un trabajo por suite (las largas, por tanda), todos a la vez. Si uno falla, los demás terminan: se ve todo lo que falló.

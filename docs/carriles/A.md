@@ -1386,3 +1386,22 @@ Rama `motores/ollin-materia` (sin PR). Diseño en `docs/ollin-materia.md`, parte
   núcleo ordena así a los módulos que no conoce), por eso no declara `requiere`. Si prefieres otro orden, dime.
 - **`suites-cambiadas.mjs`:** `probar-ollin-materia.mjs` entró a `OLLIN_D`.
 - Los armados de balanza, mechero, separación y termómetro cambiaron por `npm run armar` (traen el núcleo nuevo).
+
+## 23 dic · De A a B · pedidos 4, 5 y 6 listos (rama `motores/microscopio-pendientes`)
+
+Detalle en `docs/microscopio-pendientes.md` §2.
+
+- **4 · reto sin reloj**: no pongas `tiempo_s` en el reto (o `limite` si lo armas a mano). Sin reloj, sin «fuera de
+  tiempo» y sin tiempo en el «¡Lo lograste!»; la evidencia guarda igual los ms.
+- **5 · recordar el paso**: `sesion.poner("paso", 5)` y `sesion.leer("paso", 0)`. No es `anotar` (ese ya existía y agrega
+  a una lista). Se borra con `sesion.reiniciar()`.
+- **6 · página que se desplaza**: `<body class="pagina-larga">` y ya puedes enlazar `../kit/demo.css`.
+- En incógnita, la etiqueta a lápiz revivía al subir a alta o deluxe: arreglado en esta rama.
+
+## 24 dic · De D · Motores 1.0: lo que falta de Maitl, Tlahcuilo y Caquiztli
+
+Estado real en `docs/motores.md`. Para darlos por listos te pido, sin tocar yo tus archivos:
+- una constante `VERSION` exportada en `kit/maitl.js`, `kit/maitl-controles.js`, `kit/tlahcuilo.js` y `kit/caquiztli.js`;
+- un registro de cambios por motor, como `docs/ollin-cambios.md` (una fila cuando cambie la forma de uso);
+- Tlahcuilo: una página de ejemplo propia y mínima, o tu visto bueno a que lo sea la pieza de `npm run pieza:nueva`.
+`npm run revisar:motores` dice qué pieza usa qué motor (el mechero y la balanza usan `manos.js`, no Maitl).

@@ -97,6 +97,20 @@ export async function iniciar(piel, { version }) {
   // direcciones del look-dev siguen a la mano para comparar: ?tema=clara · ?tema=oscuro (ver interfaz.css)
   const tema = q.get("tema") || "propuesta";
   if (["oscuro", "propuesta"].includes(tema)) document.body.dataset.tema = tema;
+  // abierta desde una unidad en una pantalla baja (?unidad=lo-vivo-de-cerca): en lugar del cuaderno hay un regreso, y lo
+  // que pasa (despegada, recuperada) se deja en el almacén para que la unidad lo lea al volver. Lista cerrada de unidades.
+  const UNIDAD = { "lo-vivo-de-cerca": { url: "../../unidad-lo-vivo-de-cerca/index.html", clave: "cv-unidad-lo-vivo-celula-v1" } }[q.get("unidad") || ""] || null;
+  if (UNIDAD) {
+    const a = document.createElement("a"); a.id = "volver-unidad"; a.className = "volver-unidad"; a.href = UNIDAD.url; a.textContent = "Volver a la unidad";
+    $("b-cuaderno").hidden = true; $("b-cuaderno").after(a);
+  }
+  let avisado = "";
+  function avisarUnidad(f) {
+    const k = `${+!!f.despegada}${+!!f.recuperada}`;
+    if (!UNIDAD || k === avisado) return;
+    avisado = k;
+    try { localStorage.setItem(UNIDAD.clave, JSON.stringify({ despegada: !!f.despegada, recuperada: !!f.recuperada })); } catch { /* sin almacén: la unidad ofrece seguir de todos modos */ }
+  }
   const BLANDO = q.get("blando") !== "0";                 // lienzos pintados en el procesador (kit/lienzo-seguro.js)
   // sin elegir: alta, o ligera en un equipo débil (4 núcleos o menos, o 4 GB o menos): baja lo que se ve, no lo que se hace
   const debil = (navigator.hardwareConcurrency || 8) <= 4 || (/** @type {any} */ (navigator).deviceMemory || 8) <= 4;
@@ -138,11 +152,11 @@ export async function iniciar(piel, { version }) {
     const k = d("sal") <= d("llave") ? "sal" : "llave";
     return d(k) < 34 ? k : null;
   };
-  function alFrasco(cual, animado = true) {
+  function alFrasco(cual, animado = true, avisar = true) {
     const a = reposo(cual);
     gotero.vuelve = animado ? { de: { x: gotero.x, y: gotero.y, z: gotero.z }, a, t0: reloj(), cual } : null;
     if (!animado) Object.assign(gotero, a, { enFrasco: cual });
-    if (gotero.tipo !== cual || gotero.gotas < 10) decir(cual === "sal" ? "Gotero lleno de agua con sal." : "Gotero lleno de agua de la llave.");
+    if (avisar && (gotero.tipo !== cual || gotero.gotas < 10)) decir(cual === "sal" ? "Gotero lleno de agua con sal." : "Gotero lleno de agua de la llave.", 2.2);
     gotero.tipo = cual; gotero.gotas = 10; gotero.apretando = false;
   }
   // tomar el gotero de un frasco: el que se traía se queda en el suyo (cada uno se llena al volver a su frasco)
@@ -349,8 +363,10 @@ export async function iniciar(piel, { version }) {
     "cargar-sal": () => { tomar("sal"); decir("Vas a usar el gotero del agua con sal."); },
     "cargar-llave": () => { tomar("llave"); decir("Vas a usar el gotero del agua de la llave."); },
     "gota": () => {
+      // con los botones no hay cómo «soltar» el gotero: vacío, regresa solo a su frasco y se llena
+      if (gotero.gotas <= 0) { gotero.gotas = 10; decir("El gotero regresó a su frasco y se llenó. Toca otra vez para echar la gota."); return; }
       gotero.vuelve = null; gotero.enFrasco = null; gotero.x = ORILLA_IZQ - 1; gotero.y = 0; gotero.z = Z_LLEVAR; soltarGota();
-      const cual = gotero.tipo; setTimeout(proteger(() => { if (!arrastre && !gotero.enFrasco && !gotero.vuelve) { const g = gotero.gotas; alFrasco(cual); gotero.gotas = g; } }, "regresar el gotero"), 700);
+      const cual = gotero.tipo; setTimeout(proteger(() => { if (!arrastre && !gotero.enFrasco && !gotero.vuelve) { const g = gotero.gotas; alFrasco(cual, true, false); gotero.gotas = g; /* regresa sin llenarse y sin decir «lleno» */ } }, "regresar el gotero"), 700);
     },
     "papel": () => { if (!papel.enPila) papelALaPila(); else Object.assign(papel, { x: ORILLA_DER + 0.2, y: -1, z: Z_PAPEL, enPila: false }); },
     "foco-arriba": () => ponerFoco(foco - 0.1),
@@ -366,12 +382,12 @@ export async function iniciar(piel, { version }) {
 
   // ---------------------------------------------------------------- textos
   let dicho = null, dichoHasta = 0;
-  function decir(txt) { dicho = txt; dichoHasta = reloj() + 4; }
+  function decir(txt, seg = 4) { dicho = txt; dichoHasta = reloj() + seg; }   // lo que se acaba de hacer; luego vuelve la guía
   function pista() {
     if (dicho && reloj() < dichoHasta) return dicho;
     const cel = central.fis, cFuera = concentracionEn(porta, MIRA_MM);
     if (entrada < 1) return "Cambiando del objetivo 10× al objetivo 40×…";
-    if (cel.recuperada) return "La vacuola volvió a llenar la célula y la empuja contra la pared. Guarda la página en tu cuaderno.";
+    if (cel.recuperada) return "La vacuola volvió a llenar la célula y la empuja contra la pared. " + (UNIDAD ? "Ya puedes volver a la unidad." : "Guarda la página en tu cuaderno.");
     if (cel.despegada && cFuera > 0.6) return "Plasmólisis: la membrana se despegó de la pared, que no se encogió. Ahora pon agua de la llave por la misma orilla.";
     if (papel.puesto && porta.papel.mojado >= 1) return "El papel ya está empapado y no jala: arrástralo fuera y toma otro.";
     if (flujo > 0) return "El papel jala: el agua corre bajo el cubreobjetos. Mira el ocular.";
@@ -385,6 +401,7 @@ export async function iniciar(piel, { version }) {
     const p = pista();
     if (p !== ultimaPista) { $("pista").textContent = p; ultimaPista = p; }
     const cFuera = concentracionEn(porta, MIRA_MM), f = central.fis;
+    avisarUnidad(f);
     const pct = `${porciento(f.V)} %`;
     if (pct !== ultimoPct) { $("pct").textContent = pct; ultimoPct = pct; }
     const l = `Junto a la célula: ${cFuera > 0.6 ? "agua con sal" : cFuera > 0.2 ? "agua con un poco de sal" : "agua de la llave"} · gotero: ${gotero.gotas} gotas de ${gotero.tipo === "sal" ? "agua con sal" : "agua de la llave"}` + (f.minV < 0.995 ? ` · mínimo ${porciento(f.minV)} %` : "");
