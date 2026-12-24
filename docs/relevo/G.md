@@ -1,16 +1,18 @@
 # Relevo · carril G · Templo Mayor, «Día claro» (23 dic 2026)
 
 **Quién soy:** chat G. **Carpeta:** `C:\Users\Gato\Documents\biblioteca-g` (la sesión abre en `biblioteca-infografias`, de otro carril: no tocarla; usar rutas absolutas). **Rama:** `historia/estilos-3d`.
-**Commits:** en origin, 68436bda. Sin subir: fe4871f9 (trabajo a medias) y encima el de esta hoja. **Puerto:** sin puerto fijo; `captura-estilos.mjs` abre un servidor en puerto libre y Chrome en 9347. Nada corriendo, sin ficha en el semáforo.
+**Commits:** todo en origin hasta el commit de esta hoja (ver `git log origin/historia/estilos-3d`). **Puerto:** `captura.mjs` abre servidor en puerto libre y Chrome en 9347.
 
-## Hecho y falta, en orden (T = `historia/tenochtitlan/`)
-1. HECHO: los tres estilos A, B y C, aprobados, en `T/estilos-3d/`. Se quedan guardados: no tocar, solo leer sus módulos.
-2. HECHO, con prueba de node: 45 m en total (plataforma 1.1 + pirámide 33.2 + capillas 10.7), 108 peldaños de 30.7 × 23.1 cm; igual en etapas y Tlatelolco. `maqueta.py` editado pero **sin correr en Blender**.
-   Falta anotar qué vistas aprobadas cambian. Sin confirmar: las de `T/prueba-3d/` y `T/pagina/` salen de la maqueta vieja, que con capillas medía casi 60 m. No se rehacen.
-3. HECHO, con prueba de node: módulo `T/agua/` (agua.js, olas.frag, agua.glsl, lugares.json; g, densidad y n del aire vienen del kit). **agua.glsl y olas.frag nunca se han compilado.** Falta LEEME.md, que agua.js ya menciona.
-4. A MEDIAS: `T/dia-claro/`. `fuentes/lago.py` arma el cuadro 1 (131,492 triángulos) y **nadie lo ha visto dibujado**. `sombras/` (malla, comun, base, nubes, cielo, lago, brillo, final) está escrito y **nunca compilado**.
-5. FALTA: material.frag, sombra (profundidad), visor local, texturas propias, horneado con el sol de las 14:30, `fuentes/pie.py`, página y dibujante, tres niveles.
-6. FALTA: seis vueltas o más por cuadro, topes, capturas en Chrome (horizontal y 390 px), tabla de supuestos y fuentes, `docs/carriles/G.md`, `docs/medidas-pendientes.md`, push y reporte corto. Luego esperar la aprobación de Gato.
+## Encargo vigente (23 dic, sustituye a los anteriores)
+Tres puntos: 1) los dos cuadros de Día claro en el navegador, y comparar con un encuadre donde se vea el brillo del sol; 2) cerrar el agua con LEEME, datos y fuentes comprobadas, y que sirva para un canal con chinampas; 3) maqueta mínima para la página de F. Sin ciudad completa, sin créditos, sin personas. Subir solo a `historia/estilos-3d`.
+
+## Hecho y falta (T = `historia/tenochtitlan/`)
+1. HECHO: A, B y C en `T/estilos-3d/`. Guardados: no tocar.
+2. HECHO: 45 m en total. Vistas aprobadas que cambian, anotadas en `T/dia-claro/LEEME.md`. `maqueta.py` editado, sin correr en Blender.
+3. HECHO: agua. `T/agua/LEEME.md`, cifras comprobadas en `lugares.json`, 16 pruebas de node en verde y prueba visual en un canal (`prueba-canal.webp`). Sin comprobar en su original: Cox y Munk (citado en otro artículo) y la absorción del lodo por gramo.
+4. HECHO: maqueta mínima. `T/maqueta-minima/templo.glb`, 2,398 triángulos; el cargador de F la acepta en node. F debe corregir dos números en su `templo.js` (están en el LEEME).
+5. EN CURSO: Día claro. Los dos cuadros, vistos con el visor local en horizontal y a 390 px. La página (`index.html`, `dibuja.js`) está escrita y sus 34 sombreadores compilan (`node fuentes/prueba-sombras.mjs`), pero **nunca se ha abierto en Chrome**.
+6. FALTA: capturas en Chrome de los dos cuadros en dos formatos y tres niveles, las cuatro imágenes fijas de `img/`, contar llamadas y peso real, última vuelta de cada cuadro, reporte corto.
 
 ## Mensajes de Gato pendientes (tal cual; solo quité renglones vacíos)
 > G · Día claro: dos cuadros antes de seguir
@@ -55,12 +57,12 @@
 - **Cuadro 1:** ojo local (−1803.28, 975.03, 0.6), mira (0.87965, −0.47562, 0), a 2,050 m, rumbo 304°. Campo vertical 8.5–9.7°, horizonte al 42 % desde abajo; en 390 px, 13.5° de ancho. Así caben el Iztaccíhuatl y el Popocatépetl a los lados del templo. El brillo del sol cae fuera de cuadro (a 101° del eje): decirlo en el reporte.
 - **Cuadro 2:** ojo a 1.65 m, al norponiente de la serpiente azul (−56.6, 24.05), viendo al sureste y hacia arriba. El brasero (x −50.2, y 18.9) no debe quedar detrás de la cabeza.
 - **Referencias.** 1: líneas rojas delgadas ordenan los cuerpos, sombra diagonal de la alfarda, escalinata parda contra cal cálida. 2: reflejos verticales rotos por ondas, ahuejotes en columna, estacado. 3: isla clara contra agua petróleo oscura, sierra en capas con bruma, plantas bajo el agua cercana. 4: verde repartido en patios, franja roja baja, chinampas en tiras. 5: cal desconchada en cantos, zacate con hebra, sombra moteada, templo detrás.
-- **Fuentes nuevas.** Cal «blancas y bruñidas» y reencalada a diario: Torquemada 3:213, en LTM2003, notas 32 y 47. Nieve y humo del volcán: Cortés, segunda carta. Canoa de 5.20 × 0.59 × 0.36 m: Museo Nacional de Antropología. Ahuejote de 1 a 13 m: Wikipedia. Olas: Cox y Munk 1954; JONSWAP 1973. Agua pura: Pope y Fry 1997. Las de olas y agua, citadas de memoria: verificarlas.
+- **Fuentes nuevas.** Cal «blancas y bruñidas» y reencalada a diario: Torquemada 3:213, en LTM2003, notas 32 y 47. Nieve y humo del volcán: Cortés, segunda carta. Canoa de 5.20 × 0.59 × 0.36 m: Museo Nacional de Antropología. Ahuejote de 1 a 13 m: Wikipedia. Olas: Cox y Munk 1954; JONSWAP 1973. Agua pura: Pope y Fry 1997. Ya verificadas: ver `T/agua/LEEME.md`.
 - **Supuestos.** Franja roja por fuera, sin fuente (lo más cercano es la Casa de las Águilas, por dentro). Hondo del lago sin cifra de 1519: 5.0 m de media hacia 1800; el SIC dice 11 m sin citar origen; se usa 0.55 a 2 m. Templos de barrio: forma y lugar.
 
 ## Errores que ya costaron tiempo
 - GLSL con comentarios `//` y saltos perdidos se rompe: en líneas largas usar `/* */`. · Peldaños lejanos dan muaré: difuminarlos. · Motas en pisos de canto: apagar el relieve fino con dot(N,V).
-- `lago.py` avisa «ComplexWarning»: una potencia fraccionaria de un número negativo; ubicarla y corregirla, no callarla. · Regenerar datos.json a veces solo cambia finales de línea; ver `git diff` antes de asustarse.
+- Regenerar datos.json a veces solo cambia finales de línea; ver `git diff` antes de asustarse.
 - No descargar archivos sin permiso. No usar el navegador interno para saltarse la fila. Una sola espera viva a la vez.
 
 ## Comandos (desde `T/`; tiempos medidos hoy)
@@ -78,6 +80,4 @@ Ninguno abierto. D integra los cambios de `turno.mjs` y pasa primero si necesita
 - No leer enteros: `datos.json` (328 KB), `maqueta.py`, `construir-datos.mjs`, `estilos-3d/datos/`, `plan.md` (149 líneas; buscar con grep) ni la conversación anterior.
 
 ## Siguiente paso exacto
-Crear `T/dia-claro/fuentes/vista.py` a partir de `estilos-3d/fuentes/vista.py`: carga `<obra>/lago.npz`, compila `../sombras/*` y `../../agua/*` y dibuja en este orden: base → nubes → olas → mapa de sombras → espejo → escena sin agua → agua → brillo → final. Junto con él, `sombras/material.frag` (partir de `estilo-c.frag`; ids en `MAT` de base.py), primero con luz indirecta provisional, sin hornear.
-Contratos: el espejo guarda en alfa 50/(50 + distancia al ojo), y 0 donde hay cielo; el color va como raíz de c/8 (`guardaC`/`leeC`). `vD` debería ser grado, gasto y semilla: confirmarlo en `Malla.cerrar`.
-Primer comando: `uv run --no-project --with moderngl --with numpy --with pillow python -X utf8 vista.py lago <salida.png> 1280 720`. Con el primer cuadro a la vista empieza la vuelta 1 contra la referencia 3.
+Pedir turno y capturar: `CARRIL=G node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs captura-dia-claro "node historia/tenochtitlan/dia-claro/fuentes/captura.mjs <carpeta> lago:1280:720:alta pie:1280:720:alta lago:390:844:alta:2 pie:390:844:alta:2 cuenta:lago:1280:720 cuenta:pie:1280:720 ui:lago:390:844 ui:pie:1280:720"`. Comparar cada captura con lo que da `vista.py`, corregir, y con las buenas hacer `img/fija-<cuadro>-<h|v>.webp`.

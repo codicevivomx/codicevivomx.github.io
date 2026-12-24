@@ -17,6 +17,14 @@
 | 6 · Estilo B, película animada | hecha (23 dic): seis vueltas, 8.3 |
 | 7 · Página, medidas y crítica final | página y crítica hechas (23 dic); **rendimiento sin medir**. Crítica en `vueltas/notas.md` |
 
+## Día claro, agua y maqueta mínima (23 dic 2026)
+
+| Entrega | Estado |
+|---|---|
+| Dos cuadros a pleno día | en curso: vistos con el visor local; falta Chrome. Notas en [dia-claro/LEEME.md](../../historia/tenochtitlan/dia-claro/LEEME.md) |
+| Módulo de agua | hecha: [agua/LEEME.md](../../historia/tenochtitlan/agua/LEEME.md) |
+| Maqueta mínima para la página de F | hecha: [maqueta-minima/LEEME.md](../../historia/tenochtitlan/maqueta-minima/LEEME.md) |
+
 ## Notas
 
 - **Semáforo:** solo Blender y Chrome. Traje de `integracion/ronda-2` nada más `turno.mjs`, `probar-turno.mjs` y `probador.mjs`
@@ -27,4 +35,4 @@
 
 ## Pedidos
 
-Ninguno.
+- **Para F:** la maqueta está en `historia/tenochtitlan/maqueta-minima/templo.glb`. Al conectarla hay que corregir el alto y la puerta en `templo.js`; los números están en su LEEME.
