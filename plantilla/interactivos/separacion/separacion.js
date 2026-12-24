@@ -16,7 +16,7 @@ import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, juntar, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
-import { reflejarEnPagina } from "../kit/ajustes.js";
+import { leer as leerAjuste, reflejarEnPagina } from "../kit/ajustes.js";
 // 17 dic · Caquiztli: la pieza dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js); el mechero y el cerillo
 // suenan con sus eventos «mechero/…» (quemador.js y cerillo.js). Los continuos (vertido, polvo, hervor) se piden cada cuadro.
 const SON = crearSonido({ pieza: "separacion" });
@@ -1912,7 +1912,7 @@ function iniciar() {
   conectarToques();
   const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   TLA = crearPintor(nivelesMesa, cargador, { calidad: CAL, previo: { ligera: mesaPrevia } });
-  TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+  TLA.eleccion = (new URLSearchParams(location.search).get("calidad") || leerAjuste("calidad")) === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
   $("nivel-sel").addEventListener("click", (e) => { const b = e.target.closest("button[data-nivel]"); if (b) { TLA.elegir(b.dataset.nivel).then(marcarNivel, marcarNivel); marcarNivel(); cambio(); } });
   renderer.domElement.addEventListener("webglcontextlost", () => { TLA.contextoPerdido(); FUEGO?.contextoPerdido(); });
   renderer.domElement.addEventListener("webglcontextrestored", () => { TLA.contextoDevuelto(); FUEGO?.contextoDevuelto(); cambio(); });
