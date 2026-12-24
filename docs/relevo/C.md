@@ -33,6 +33,11 @@ La fila está parada: a C: le quedan 13 GB y su hermano está usando la PC. No s
 - Balanza (`4757558b`): el paquete armado con la base de D, los nombres de práctica y muestra sin cortar, el espacio de «Mi cuaderno», los textos del «¿Por qué?» y las prácticas de sólido y polvo completas.
 - Todo: ningún celular real.
 
+**Revisado en node durante la pausa (24 dic, 14:31), bien:** mesa de Ollin de separación y de balanza, eslint y armado de la balanza, misterios, «¿Por qué?» (los 17 momentos de las dos
+piezas existen y la ruta es la de la página publicada) y reglas de Gato (sin «Códice Vivo» ni crema en lo que ve el alumno). `probar-ollin.mjs` marca 1 MAL en separación: solo falta
+que D la anote en su lista (pedido 29).
+Después de la pausa, sin prisa: Ollin 1.6.0 ya da el alto del cono y la temperatura dentro de la flama (`cono_m`, `M.enFlama`, pedido 24); la flama todavía usa su propia cuenta.
+
 - El mechero **ya no es pieza modelo y Gato no lo aprobó**: no le ve tanto sentido, la flama saltó un instante al girar y el fondo es muy sencillo. Modelos: la probeta (E) y dentro de la flama (C).
 - El aspecto de las piezas viejas no se toca hasta que Gato apruebe la probeta. Conectar motores, sí.
 - `piezas/separacion-rapida` es rama vieja: ni se actualiza ni se borra.

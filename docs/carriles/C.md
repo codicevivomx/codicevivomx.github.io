@@ -2691,3 +2691,6 @@ contados en la evidencia» (separación) y «fuera de la flama el alambre se enf
    (`plantilla/interactivos/balanza/probar-mesa.mjs` y la práctica en Chrome, 24 dic). Las balanzas de tres brazos traen freno magnético: conviene más freno cuando hay más carga. No bloquea.
 28. **A quien lleve `interfaz/`: el desenfoque de los paneles sobre un lienzo que se mueve.** Sin tarjeta de video cuesta tanto como el dibujo de la flama
    (43 contra 65 ms por cuadro). `data-nitido` ya lo quita; convendría que el kit lo pusiera solo cuando baja la calidad automática, para todas las piezas.
+29. **A D, al unir `conectar/separacion` y `conectar/balanza`:** anotar `separacion/mesa.js` y `balanza/mesa.js` en `CONECTADAS` de `probar-ollin.mjs`. Sin eso marca 1 MAL
+   en cada rama (visto en separación, 24 dic; lo demás de esa prueba pasa). Las dos ramas también cambian la misma línea de `contenido/misterios/LEER.md`: se rehace con
+   `node contenido/misterios/revisar.mjs --pagina`.
