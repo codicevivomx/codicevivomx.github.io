@@ -94,7 +94,7 @@ class Vista:
         if s.nueva_sombra or not hasattr(s, "som"):
             zs = e["zonas"]; L = 2048; dt = c.depth_texture((L * len(zs), L)); dt.compare_func = ""; fb = c.framebuffer(depth_attachment=dt); fb.use(); fb.clear(depth=1); c.enable(gl.DEPTH_TEST); c.disable(gl.CULL_FACE); ms = [s.orto(z, s.sol)[0] for z in zs]
             for i, m in enumerate(ms): fb.viewport = (L * i, 0, L, L); s.escena("sombra", dict(uVP=m), nada=("sierra", "fondo", "agua"))
-            s.som = dict(uSombra=(dt, c.sampler(compare_func="<=", filter=(gl.LINEAR, gl.LINEAR), repeat_x=False, repeat_y=False)), uSombraZ=(dt, c.sampler(filter=(gl.NEAREST, gl.NEAREST), repeat_x=False, repeat_y=False)), uSM=np.stack(ms + [np.eye(4)] * (4 - len(ms))), uSMi=np.array([[2 * z["r"], .02 * z["r"] / 14 / (2 * z["f"]) + 1e-5, z["tapa"], 2 * z["f"]] for z in zs] + [[1, 0, 0, 1]] * (4 - len(zs))), uNS=len(zs))
+            s.som = dict(uSombra=(dt, c.sampler(compare_func="<=", filter=(gl.LINEAR, gl.LINEAR), repeat_x=False, repeat_y=False)), uSombraZ=(dt, c.sampler(filter=(gl.NEAREST, gl.NEAREST), repeat_x=False, repeat_y=False)), uSM=np.stack(ms + [np.eye(4)] * (4 - len(ms))), uSMi=np.array([[2 * z["r"], .02 * z["r"] / 14 / (2 * z["f"]) + 1e-5, z["tapa"], 2 * z["f"]] for z in zs] + [[1, 0, 0, 1]] * (4 - len(zs))), uNS=len(zs), uSR=np.array([[i / len(zs), 0.] for i in range(4)]), uSE=[1 / len(zs), 1.])
         com["uDetalle"] = 1.0; com["uFranja"] = [1.1, 8.3, .73]
         com["uAgua1"] = 0
         esc_ = lambda pr, fb, vp, **x: (fb.use(), c.enable(gl.DEPTH_TEST), s.escena(pr, dict(com, **s.som, **dict(x, uVP=vp))))

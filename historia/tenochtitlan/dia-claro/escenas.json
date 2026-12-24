@@ -3,9 +3,9 @@
  "sol": [225.91, 36.76],
  "agua_z": -1.3,
  "vuelo": {
-  "nota": "El vuelo de 27 s que une los dos cuadros. La cámara y las zonas de sombra están en ruta.json (fuentes/ruta.py). «claves»: [segundo, valor], se pasa despacio de uno a otro.",
+  "nota": "El vuelo de 27 s que une los dos cuadros. La cámara y las zonas de sombra están en ruta.json (fuentes/ruta.py). «claves»: [segundo, valor], se pasa despacio de uno a otro; «canal» es cuánto cambia el agua, de la del lago a la del canal de barrio.",
   "ojo": [-1803.28, 975.03, 0.6], "mira": [0.87965, -0.47562, 0], "lejos": 90000, "tono": [1, 1, 1], "brillo": 0.05, "polvo": 9, "rebotes": 0.32, "bruma": [0.00004, 360, 0.94],
-  "claves": {"cerca": [[0, 2.5], [2, 2.0], [4, 0.8], [10, 0.4], [16.5, 0.4], [18.5, 2.5], [23, 3], [25, 0.8], [26.2, 0.3]], "exposicion": [[0, 0.50], [9, 0.50], [14, 0.55]]},
+  "claves": {"cerca": [[0, 2.5], [2, 2.0], [4, 0.8], [10, 0.4], [16.5, 0.4], [18.5, 2.5], [23, 3], [25, 0.8], [26.2, 0.3]], "exposicion": [[0, 0.50], [9, 0.50], [14, 0.55]], "canal": [[0, 0], [9.5, 0], [12.5, 1], [17, 1], [19.5, 0]]},
   "ventana": [127, 270, 75], "ventana_b": [-5.4, 46, 17], "ventana_h": [-25.5, 12, 5.2, 1.6],
   "nubes": {"cubre": 0.50, "celda": 1.3, "semilla": 3.7, "capa": [1900, 2800], "claro": [0, 6, 0.25], "despeja": 0.10, "pasos": 260}, "humo": [57130, -40280, 2877, 2600],
   "agua": {"lugar": "lago_poniente", "orilla": [230, 430], "abrigo": [[31, -3.75, 4.5, 0.85], [47, 6.7, 4, 0.8], [58, -7.6, 5, 0.8], [84, 11.2, 7, 0.8], [112, -13, 6, 0.8], [168, 16, 8, 0.8], [236, -19, 9, 0.8], [318, 15, 9, 0.8]]},

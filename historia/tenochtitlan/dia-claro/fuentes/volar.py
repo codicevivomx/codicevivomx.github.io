@@ -7,8 +7,12 @@ import vista as Vi, visto as Ve, arcilla as A
 from vista import Vista, G, u_, octa, huella, DIA, FIEL
 HOJA = ("hojas", "tules", "tules_orilla")
 def elige(O, nombres, n):
-    """De los píxeles contados a qué se dibuja en cada tramo: de frente, al voltear, en el espejo, sombra de cerca y de lejos. Muros desde 2 píxeles, hojas desde 3; lo que casi no se nota se queda fuera."""
-    h = np.repeat([k.split("/")[1] in HOJA for k in nombres], n); u = lambda a, b: np.where(h, b, a).astype("u2"); f = O[0] >= u(2, 3); v = (O[1] >= u(4, 7)) & ~f; return np.stack([f, v, O[2] >= u(3, 5), O[3] >= u(2, 4), O[4] >= u(4, 6)])
+    """De los píxeles contados a qué se dibuja en cada tramo: de frente, al voltear, en el espejo y como sombra. De frente, muros desde 2 píxeles y hojas desde 4; lo demás pide más, y todavía más mientras se vuela rápido sobre la ciudad. Cerros, suelo y las caras del templo y de la plaza, siempre: están partidas en triángulos chicos y cada uno que falta es un agujero. Cada triángulo va de su primer tramo a su último sin huecos: así no parpadea."""
+    nom = np.repeat([k.split("/")[1] for k in nombres], n); h, g = np.isin(nom, HOJA), np.isin(nom, ("sierra", "fondo", "suelo")); T = np.arange(O.shape[1]); rap = lambda q: np.where((T >= 16) & (T < 23), q, 1)[:, None]; u = lambda a, b, q=1: np.where(g, 1, rap(q) * np.where(h, b, a)).astype("u2")
+    liso = np.isin(nom, ("templo", "plataforma", "plaza", "limite", "escalera_lejos")); m = np.stack([O[0] >= np.where(liso, 1, u(2, 4, 2.5)), O[1] >= u(10, 18, 4), O[2] >= u(4, 8), (O[3] >= u(5, 10, 4)) | (O[4] >= u(8, 14, 4))]); return np.maximum.accumulate(m, 1) & np.maximum.accumulate(m[:, ::-1], 1)[:, ::-1]
+def rangos(m): """Primer y último tramo de cada clase, uno tras otro; 255 donde no se dibuja."""; n = m.shape[1]; a, b = m.argmax(1), n - 1 - m[:, ::-1].argmax(1); s = m.any(1); return np.stack([np.where(s, a, 255), np.where(s, b, 255)], 1).reshape(-1, m.shape[2]).astype("u1")
+LLANO = (15, 37, 45, 46, 47)      # materiales de muros, azoteas y patios: su textura sale de la posición (a lo largo del muro y hacia arriba; en lo plano, x e y) y no se guarda
+def llana(V, N): n = N[:, :2] / np.maximum(np.linalg.norm(N[:, :2], axis=1, keepdims=True), 1e-9); p = np.abs(N[:, 2]) > .7; return np.where(p[:, None], V[:, :2], np.c_[V[:, 1] * n[:, 0] - V[:, 0] * n[:, 1], V[:, 2]])
 # losas donde se calcula la luz indirecta: centro (x, y), radio; cada vértice usa la más chica que lo contenga
 LOSAS = [((-57, 24), 16), ((-45, 0), 48), *(((x, 700), 52) for x in (-1330, -1260, -1190, -1120, -1050)), ((-1790, 966), 30), ((-20, 0), 130), ((-150, 60), 260), ((-1320, 760), 170), ((-1150, 640), 200), ((-900, 620), 230), ((-650, 480), 250), ((-400, 300), 250), ((-300, -100), 380), ((100, 250), 420), ((-1000, 300), 420), ((-700, 0), 480), ((0, 0), 900), ((-900, 500), 900), ((-400, 0), 2600)]
 def luz_indirecta(v, c, cieloE, rebote=(.40, .35, .28), N=128, L=1024):
@@ -50,13 +54,13 @@ class Vuelo(Vista):
         if not fc.exists(): t = time.time(); np.save(fc, luz_indirecta(M, s.c, s.cieloE)); print("luz nueva", round(time.time() - t, 1), "s")
         Lz = np.load(fc); s.vo = {}; b = nv = 0; s.M = {}
         for k, q in M:
-            D = q["D"].copy(); D[:, 1:] *= 255; m = len(q["V"]); q["L"] = Lz[nv:nv + m]; at = dict(**({"peso": q["P"]} if "P" in q else {}), pos=np.c_[q["V"], np.zeros(m)], nor=octa(q["N"].astype(float)), uvm=q["M"], dato=D, luz=q["L"]); s.vo[k] = ({n: s.c.buffer(x.astype("f4").tobytes()) for n, x in at.items()}, q["F"].astype("u4"), b, b + len(q["F"])); b += len(q["F"]); nv += m; s.M[k] = q
+            D = q["D"].copy(); D[:, 1:] *= 255; ll = np.isin(D[:, 0].round(), LLANO); q["M"] = np.where(ll[:, None], llana(q["V"], q["N"].astype(float)), q["M"]); m = len(q["V"]); q["L"] = Lz[nv:nv + m]; at = dict(**({"peso": q["P"]} if "P" in q else {}), pos=np.c_[q["V"], np.zeros(m)], nor=octa(q["N"].astype(float)), uvm=q["M"], dato=D, luz=q["L"]); s.vo[k] = ({n: s.c.buffer(x.astype("f4").tobytes()) for n, x in at.items()}, q["F"].astype("u4"), b, b + len(q["F"])); b += len(q["F"]); nv += m; s.M[k] = q
     def en(s, t, gira=0, alza=0):
         s.t = t; ojo, mira, g, asp, pie, corre = s.R.camara(t); mira = Ve.voltea(ojo, mira, gira, alza) if gira or alza else mira; s.ojo = np.asarray(ojo, float); s.ade = u_(mira - ojo); s.qi = u_(np.array([s.ade[0], s.ade[1], 0])); s.de = np.array([s.qi[1], -s.qi[0], 0]); s.com["uOjo"] = s.ojo; an = s.R.w > s.R.h
         f = dict(horizonte=(pie + 1) / 2, corre=corre); al = 2 * math.degrees(math.atan(1 / g)); f.update({"alto_grados": al} if an else {"ancho_grados": 2 * math.degrees(math.atan(asp / g))}); s.e["ancho" if an else "alto"] = f
-        for k, q in s.e["claves"].items(): x, y = np.array(q).T; s.e[k] = float(np.exp(np.interp(t, x, np.log(y))))
+        for k, q in ((k, q) for k, q in s.e["claves"].items() if k != "canal"): x, y = np.array(q).T; s.e[k] = float(np.exp(np.interp(t, x, np.log(y))))
         Z = s.R.zonas(t); rot = lambda p: s.ojo + (lambda d: np.array([d[0] * math.cos(gira * G) - d[1] * math.sin(gira * G), d[0] * math.sin(gira * G) + d[1] * math.cos(gira * G), d[2]]))(np.asarray(p) - s.ojo); s.e["zonas"] = [dict(p=rot(z[:3]) * [1, 1, 0] + [0, 0, z[2]], r=z[3], f=z[3] * 1.6 + 70, tapa=float(np.clip(z[3] * .1, 1.5, 12))) for z in Z]
-        k = min(int(t / Ve.TRAMO), s.lista.shape[1] - 1); f_, v_, e_, c_, l_ = s.lista[:, k]; s.usa = dict(mat=f_ | v_ if gira or alza else f_, espejo=e_, sombra=c_ | l_) if not s.todo else {x: np.ones(len(f_), bool) for x in ("mat", "espejo", "sombra")}; s.cu = {x: int(q.sum()) for x, q in s.usa.items()}; s.ib = {}
+        k = min(int(t / Ve.TRAMO), s.lista.shape[1] - 1); f_, v_, e_, l_ = s.lista[:, k]; s.usa = dict(mat=f_ | v_ if gira or alza else f_, espejo=e_ | f_ | v_ if gira or alza else e_, sombra=l_) if not s.todo else {x: np.ones(len(f_), bool) for x in ("mat", "espejo", "sombra")}; s.cu = {x: int(q.sum()) for x, q in s.usa.items()}; s.ib = {}
     def escena(s, k, U, nada=()):
         for x in (k, k + "+t"):
             if x in s.pr: s.uni = 0; s.pon(s.pr[x], uP0=[0, 0, 0], uP1=[1, 1, 1], uM0=[0, 0], uM1=[1, 1], **{**{a: b for a, b in s.tex.items() if a not in U}, **U})

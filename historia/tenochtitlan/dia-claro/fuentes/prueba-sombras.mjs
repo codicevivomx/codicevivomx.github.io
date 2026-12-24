@@ -4,9 +4,9 @@
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { spawnSync } from "node:child_process";
 const AQUI = new URL("../", import.meta.url), lee = (n) => readFileSync(new URL(n, AQUI), "utf8"), { Dia, NIVELES } = await import("../dibuja.js"), cfg = JSON.parse(lee("escenas.json")), sale = new Map();
 const nada = () => ({}), gl = new Proxy({}, { get: (_, k) => k === "LINK_STATUS" ? "LINK" : k === "VERTEX_SHADER" ? "v" : k === "FRAGMENT_SHADER" ? "f" : k === "createShader" ? (t) => ({ t }) : k === "shaderSource" ? (s, x) => { s.x = x; } : k === "createProgram" ? () => ({}) : k === "attachShader" ? (p, s) => { p[s.t] = s.x; } : k === "getProgramParameter" ? (_p, q) => q === "LINK" ? true : 0 : typeof k === "string" && k === k.toUpperCase() ? k : nada });
-for (const id of ["lago", "pie"]) for (const nivel of Object.keys(NIVELES)) {
-  let lista; const yo = Object.create(Dia.prototype); Object.assign(yo, { gl, cfg, programas: new Map(), pr: {}, cajon: new Map(), trae: async (n, t) => t === "texto" ? lee(n) : t === "json" ? JSON.parse(lee(n)) : null, imagen: async () => ({}), arma: async (l) => { lista = l; throw new Error("alto"); } });
-  await yo.carga(id, nivel).catch((e) => { if (e.message !== "alto") throw e; }); delete yo.arma; yo.programas = new Map(); await Dia.prototype.arma.call(yo, lista); for (const [k, o] of yo.programas) sale.set(`${id} ${k}`, [o.p.v, o.p.f]);
+for (const nivel of Object.keys(NIVELES)) {
+  const lista = [], yo = Object.create(Dia.prototype), trae = async (n, t) => t === "texto" ? lee(n) : JSON.parse(lee(n)); Object.assign(yo, { gl, cfg, programas: new Map(), hecho: Promise.resolve(), trae, arma: async (l) => { lista.push(...l); return {}; }, olas: null, lado: NIVELES[nivel].olas, talla() {}, atlas() {}, fuegos() {}, listo: true });
+  await yo.carga(nivel); delete yo.arma; yo.programas = new Map(); await Dia.prototype.arma.call(yo, lista); for (const [k, o] of yo.programas) sale.set(`${nivel} ${k}`, [o.p.v, o.p.f]);
 }
 const cab = "#version 300 es\nprecision highp float; precision highp int;\n"; for (const d of ["", "#define OLA8\n"]) sale.set("olas " + d, [cab + d + "#define PROF 0.\n" + lee("sombras/pantalla.vert"), cab + d + lee("../agua/olas.frag")]);
 const T = mkdtempSync(join(tmpdir(), "sombras-")), f = join(T, "p.json"); writeFileSync(f, JSON.stringify([...sale]));
