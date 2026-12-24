@@ -107,3 +107,5 @@ Ninguno se repitió en la PC, ni con el Chrome limitado a 2 núcleos. Las causas
 - **Rama `arreglo/lugar-general`** (desde main, dos commits, sin `[skip ci]`): el lugar por omisión de Ollin es la Ciudad de México, 2240 m, 92.6 °C. Falta que Gato abra el PR.
 - **`integracion/ronda-4`** ya la trae, con lo que solo está aquí: misterios, ficha del maestro, termómetro y tubo del mechero.
 - Los demás chats: `docs/traer-lugar-general.md`. El historial y las ramas viejas no se tocaron: lo decide Gato.
+- Ya la trajeron A, B, C, E, F y G a sus ramas activas (comprobado en GitHub). Falta decidir `piezas/separacion-rapida` y las ramas viejas.
+- Si Gato aprueba el prototipo de la flama (C), anotar `sub-flama/flama.js` y `sub-flama/probar.mjs` en la lista de conectadas de `probar-ollin.mjs`: hoy ahí marca 1 MAL solo por eso.

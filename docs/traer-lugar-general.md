@@ -26,7 +26,7 @@ Lo probé contra cada rama sin cambiarla:
 | Rama | Al traerlo |
 |---|---|
 | `motores/microscopio-seis`, `prototipos/b-el-canal`, `unidades/entrar-celula`, `motores/por-que`, `prototipos/e-probeta` | entra sin choques |
-| `piezas/quimica-completa`, `prototipos/C-flama` | choca `docs/plan-mechero-motores.md` (deja lo tuyo con 92.6) y queda `plantilla/modelos/mechero/fuentes/probar-tubo.mjs`: usa `ciudad-de-mexico`, «unos 93 °C» y «unos 2240 m», como en `integracion/ronda-4` |
+| `piezas/quimica-completa`, `prototipos/C-flama` | choca `docs/plan-mechero-motores.md` (deja lo tuyo con 92.6) y queda `plantilla/modelos/mechero/fuentes/probar-tubo.mjs`: usa `ciudad-de-mexico`, «unos 93 °C» y «unos 2240 m», como en `integracion/ronda-4`; `captura-mechero.mjs` también espera «unos 93 °C» |
 | `diseno/pagina`, `prototipos/f-laboratorio-oscuro`, `historia/estilos-3d`, `prototipos/G-casa`, `piezas/separacion-rapida`, `motores/maitl-2` | chocan dos documentos: `git checkout --ours docs/ollin-cambios.md`, `git add docs/ollin-cambios.md` y `git rm docs/ollin-materia.md` (ese no existe en tu rama) |
 
 Si hubo choque, después de resolverlo: `git cherry-pick --continue --no-edit`, y sigue con `npm run armar`.
