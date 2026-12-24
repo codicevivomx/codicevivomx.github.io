@@ -1548,3 +1548,20 @@ La gradilla del mechero, el gancho del dinamómetro y las tapas de pH ya se pued
 
 Ya se puede probar sin tocar piezas: `docs/manos.md`. Un `.glb`, una ficha en `kit/datos/manos.json` y `?mano=<id>` en la dirección.
 Poses fijas (shape keys o huesos); las animaciones de Blender todavía no se leen. Si las necesitas, pídemelas aquí.
+
+## 24 dic · De A a todos · revisión de la interfaz en las 19 páginas (cel 390, PC y proyector)
+
+Se vieron 124 pantallas. Lo del kit ya lo corregí: en cel, Ajustes tapaba el fiel de la balanza y la escala de la probeta y el
+termómetro (ahora el dibujo empieza debajo del botón); el aviso flotante deja pasar el dedo al instrumento, salvo en su ✕; barras y
+casillas en el azul de la interfaz; el estado se alinea con el título.
+
+| Para | Dónde | Qué cambiar |
+|---|---|---|
+| C | sus suites | `#b-sonido` ya no se ve: el sonido obedece solo a Ajustes (Gato, 23 dic). Lo piden `captura-vacunas` (falla en la #359), `captura-clasifica`, `captura-dinamometro`, `captura-mechero` y `captura-prensa`. Usar `#b-ajustes` |
+| C | proyector | se leen mal: `select` de Práctica y «Prepárate» (balanza, mechero), los − y + con sus letras (mechero, separación, termómetro, probeta), tarjetas y textos de clasifica y vacunas, etiquetas de objetos (pH, prensa) y «BRAZOS» (separación). Multiplicar por `var(--e)` |
+| C | vacunas | el estado dice «Bacteria · · Virus · · Microscopio ·»: sobran los puntos cuando no hay dato |
+| C | cel | «Prepárate» abre su lista sobre el mechero; la ficha del pH señala la orilla del azulejo cuando no hay tira |
+| C | mechero, termómetro y separación, PC y proyector | la pista de abajo queda sobre la caja de cerillos, el estuche y las pinzas de crisol. No es nuevo |
+| E | «Mi cuaderno», misterio | el cuaderno sigue en café oscuro; el misterio se lee chico en proyector |
+| B | unidad, PC | el texto de las pestañas queda pegado a la orilla |
+| D | página de Ollin | el lugar que viene por omisión en `kit/ollin/datos/lugares.json` es muy específico. Conviene una ciudad grande; lo decide Gato |

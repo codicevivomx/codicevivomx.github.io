@@ -55,6 +55,7 @@ p.sobre { font-size: var(--t-chica) !important; font-weight: 600; }        /* el
 .lienzo canvas { display: block; }
 .barra { position: absolute; top: 0; left: 0; right: 136px; padding: var(--arriba) 16px 0; pointer-events: none; }
 .barra h1 { font-size: var(--t-titulo); line-height: 1.12; }
+.barra .estado { margin-left: calc(-10px * var(--e)); }   /* su texto empieza donde empieza el título */
 .estado { display: inline-block; margin: 6px 0 0; padding: calc(4px * var(--e)) calc(10px * var(--e)); border-radius: calc(10px * var(--e)); background: var(--v-denso);
   font-size: var(--t-chica); font-weight: 600; line-height: 1.35; color: var(--v-tinta-2); font-variant-numeric: tabular-nums; }
 
@@ -95,7 +96,8 @@ html.entrando .escena { pointer-events: none; }
 .aviso { position: absolute; left: 12px; right: 12px; top: calc(var(--arriba) + 190px); margin: 0; padding: var(--s3) var(--s4); border-radius: var(--r-tarjeta); background: var(--hoja); color: var(--tinta);
   font-weight: 600; font-size: calc(16px * var(--e)); line-height: 1.35; text-wrap: pretty; box-shadow: var(--v-sombra), 0 0 0 1px var(--raya); animation: subir var(--normal) var(--suave); }
 /* §12: los avisos van en la franja de arriba (sobre el título, a la izquierda del mini ocular), no sobre el microscopio */
-.escena .aviso { top: calc(var(--arriba) + 50px); right: 136px; z-index: 6; padding: 10px calc(48px * var(--e)) 10px 14px; font-size: var(--t-chica); line-height: 1.3; }
+.escena .aviso { top: calc(var(--arriba) + 50px); right: 136px; z-index: 6; padding: 10px calc(48px * var(--e)) 10px 14px; font-size: var(--t-chica); line-height: 1.3; pointer-events: none; }
+.escena .aviso-x { pointer-events: auto; }   /* el aviso flota sobre la escena: deja pasar el dedo al instrumento, salvo en su ✕ */
 .aviso-x { position: absolute; top: 50%; right: 2px; translate: 0 -50%; width: calc(44px * var(--e)); height: calc(44px * var(--e)); border: 0; border-radius: var(--r-control); background: none; color: inherit;
   font: 500 calc(22px * var(--e))/1 var(--ui); cursor: pointer; }
 .aviso-archivo { margin: 4px 0 0; padding: var(--s3) var(--s4); border-radius: var(--r-chico); background: var(--otra-suave); color: var(--tinta); font-size: calc(16px * var(--e)); font-weight: 600; line-height: 1.4; }
@@ -279,7 +281,7 @@ html.entrando .escena { pointer-events: none; }
 .guia-tarjeta .reto-porque { margin-top: 6px; font-weight: 600; }
 .reto-opciones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 /* preguntas: la que es, en verde con su ✓; la que no, «todavía no», con raya cortada y sin rojo */
-.reto-op, .prueba-op { min-height: calc(48px * var(--e)); padding: 8px 14px; border-radius: var(--r-chico); border: 0; background: var(--hoja-2); color: var(--tinta); font: 600 calc(16px * var(--e))/1.3 var(--ui); text-align: left; cursor: pointer; touch-action: manipulation; }
+.reto-op, .prueba-op { min-height: calc(48px * var(--e)); padding: calc(8px * var(--e)) calc(14px * var(--e)); border-radius: var(--r-chico); border: 0; background: var(--hoja-2); color: var(--tinta); font: 600 calc(16px * var(--e))/1.3 var(--ui); text-align: left; cursor: pointer; touch-action: manipulation; }
 @media (hover: hover) { :is(.reto-op, .prueba-op):not(:disabled):hover { background: var(--hoja-3); } }
 :is(.reto-op, .prueba-op):disabled { cursor: default; color: var(--tinta-2); }
 :is(.reto-op[data-res="bien"], .prueba-op[data-estado="bien"]) { background: var(--bien-suave); color: var(--tinta); box-shadow: inset 0 0 0 2.5px var(--bien); }
@@ -341,6 +343,8 @@ html.entrando .escena { pointer-events: none; }
   /* microscopio (con el mini ocular a la derecha): una fila más abajo, junto a «Laminilla», para no tocar el título */
   #app:has(.mini):not(:has(#ocular:not([hidden]))) .sonido-btn { top: calc(var(--arriba) + 80px); } }
 /* sobre el ocular, vidrio oscuro */
+/* lectura de cerca en cel: el dibujo llega a la orilla y el botón tapaba el fiel y la escala; el dibujo empieza debajo de él */
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) { .ocular:is(.b-lectura, .t-lectura) .o-zona-campo { padding-top: calc(var(--arriba) + 56px); } }
 #app:has(#ocular:not([hidden])) .sonido-btn { right: 12px; background: rgb(34 40 51 / .86); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
 
 /* ------------------------------------------------ vista por el ocular: oscura (kit/tema.js le pone el tema). El campo es el
@@ -457,6 +461,9 @@ html.entrando .escena { pointer-events: none; }
 .kit-lupa[role="img"] { cursor: default; }
 /* el selector A/B solo existe con ?estilo=b (tema.js) */
 html:not([data-selector-tema]) .tema-sel { display: none !important; }
+
+/* barras y casillas del navegador: en el azul de la interfaz */
+input:is([type="range"], [type="checkbox"], [type="radio"]) { accent-color: var(--acento); }
 
 /* selector de calidad y casillas de «Controles alternativos»: pestañas con lo elegido en tinta */
 #app .nivel-sel { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: calc(18px * var(--e)); background: var(--hoja-2); pointer-events: auto; max-width: 100%; }
