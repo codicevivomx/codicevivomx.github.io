@@ -36,6 +36,7 @@ mínimo ni se borran archivos. Gato va a reiniciar la PC: mi prueba ya salió de
 - La pirita y el oro con aspecto de metal; el cuarto más oscuro; burbujas más grandes. Es código de la tarjeta gráfica: tampoco se ha compilado.
 - El botón del cuaderno que se enciende al guardar, en lugar del letrero.
 - La hoja del cuaderno con la liga a un lado y su distancia. Los textos nuevos de la balanza.
+- Que el dibujo no se quede vacío al cambiar el tamaño (la barra del navegador que se esconde).
 - Todo en 360, PC y proyector. El armado. El sonido no lo ha oído nadie. Cuadros por segundo: sin medir.
 
 **Falta un motor por completar:** `revisar:motores` marca 5 de 6. El agua la dibuja `agua.js`, de la pieza, y no Tlahcuilo; se le pide a A cuando la imagen esté vista.

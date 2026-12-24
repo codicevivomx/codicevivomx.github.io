@@ -177,7 +177,8 @@ export function generar({ id, nombre, tipo = "instrumento", impresion = "impecab
   const control = lleva.includes("Ollin") ? { CONTROL: "perilla_N", MIN: "0", MAX: "4" } : { CONTROL: "lado", MIN: "1", MAX: "4" };
   const marcas = { ID: id, NOMBRE: nombre, TIPO: tipo, IMPRESION: impresion, ...control };
   const poner = (t) => Object.entries(marcas).reduce((s, [k, v]) => s.split(`__${k}__`).join(v), t);
-  const plantilla = (n) => poner(readFileSync(join(PLANTILLA, n), "utf8"));
+  // en una copia recién bajada, git deja la plantilla con \r\n: sin esto no se recortaban los bloques de los motores que no van
+  const plantilla = (n) => poner(readFileSync(join(PLANTILLA, n), "utf8").replace(/\r\n/g, "\n"));
   const archivos = [];
   const escribir = (ruta, datos) => { mkdirSync(dirname(ruta), { recursive: true }); writeFileSync(ruta, datos); archivos.push(ruta); };
   try {

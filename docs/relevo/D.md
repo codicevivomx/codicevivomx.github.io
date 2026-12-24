@@ -12,10 +12,29 @@
 | 4 · `kit/minijuego.js` | Escrito; falta correr `probar-minijuego.mjs` en Chrome |
 | 5 · Dentro de la flama (para C) | Hecho: térmico 1.6.0, `cono_m` y `M.enFlama` (`1dbade25`) |
 | 6 · Arreglos chicos | Hecho: `revisar:reglas` ve paneles escritos en JS y letra con serifas; la prensa hidráulica no cuenta; se borraron `plantilla-pieza/pieza.js` y `pieza.json`, con permiso de FABRICA.md; reglas 7, 14 y 15 en `CLAUDE.md` |
-| 7 · Recibir las ramas `conectar/<pieza>`, una por una | Espera a la base. También Maitl 1.8 y 1.9 de A (freno del agua, contacto, mano transparente) y el módulo de ósmosis de B |
+| 7 · Recibir las ramas `conectar/<pieza>`, una por una | Espera a la base. Maitl 1.10.2 de A ya está unido (`22b02822`), solo sus archivos: la rama de A trae la interfaz 1.0 y no se une entera; Tlahcuilo 1.3.0 espera a que A lo vea en Chrome. El módulo de ósmosis de B ya está en `kit/ollin/` (`a53d9d60`), probado en node y sin ver en una página |
 | 8 · El molde copia la probeta y ofrece la banda de predicción | Espera a que Gato apruebe la probeta |
 
-**Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. En la fila: `toques.mjs`, siete caminos para ver cuándo pasa.
+**Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. Falta correr `probar-toques-navegar.mjs`: diez caminos para ver cuándo pasa (del 8 al 10, los dos cambios del probador que señaló A). Si solo pasa en la prueba, se corre un Chrome por mesa (`MESA=`); un celular real lo confirma.
+
+**Chrome detenido (24 dic, 14:20):** quedan 14 GB en el disco y el mínimo es 20: el archivo de paginación de Windows creció a 30 GB. Orden de Gato: nada de Chrome, Blender ni pruebas pesadas **hasta que él avise**; no se baja el mínimo, no se borra nada y no se cierra nada. D quitó su turno de la fila.
+
+**Pruebas de Chrome que faltan, en este orden** (todo en `kit-instrumentos/fuentes/`, con turno y `--integracion`):
+
+| Prueba | Qué está «sin ver» |
+|---|---|
+| `probar-toques-navegar.mjs` y luego `probar-maitl-mesas.mjs` (`ANCHO=360`, `ANCHO=1280`) | La mesa de agarres después de otra. **Es lo único que detiene «base lista»** |
+| `probar-maitl-gestos.mjs`, `probar-maitl-hilo-pagina.mjs`, `probar-mano-clara-pagina.mjs`, `probar-maitl-soplar-pagina.mjs` | Maitl 1.10.2 ya unido a ronda-4 (en la rama de A sí se vio) |
+| `probar-molde.mjs` | El molde con Maitl 1.10.2 y los fines de renglón corregidos |
+| `probar-minijuego.mjs` | Pasó todo menos un archivo que faltaba en la carpeta de prueba; repetir |
+| `probar-cuadro-vacio.mjs` con `separacion` | Que baje dos niveles; sus cuadros vacíos ya dieron 0 |
+| `probar-camara`, balanza, mechero, microscopio, «Entrar a la célula» | Pasaron con Maitl 1.7.0; repetir una vez con 1.10.2 antes del hash |
+
+**Ramas que esperan su prueba en Chrome y la «base lista» para unirse:**
+
+- C: `conectar/separacion` (`6154d18f`) y `conectar/balanza` (`4757558b`). Al unir: agregar sus `mesa.js` a `CONECTADAS` en `probar-ollin.mjs`; si choca `contenido/misterios/LEER.md`, rehacerlo con `revisar.mjs --pagina`.
+- G: `conectar/dinamometro` y `conectar/prensa-jeringas`. Después pasan a Ollin el aire que se aplasta y la fricción del émbolo. `freno_kg_s` 0.6 está sin fuente: verificar.
+- B: `conectar/sub-celula-vegetal` y «Entrar a la célula». Las gotas bajo el cubreobjetos serán otro módulo de Ollin; se lo propuse a B.
 
 **Cuadros vacíos (reporte de C):** al bajar la calidad salían 2 y ahora 0 en las diez piezas (`kit/calidad.js`, `probar-cuadro-vacio.mjs`). Al esconderse la barra del navegador siguen saliendo 2 en todas las piezas viejas: su ResizeObserver borra el lienzo después de pintar. En el molde ya está corregido; en las viejas, cada dueño.
 

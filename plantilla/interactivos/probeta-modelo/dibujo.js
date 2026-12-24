@@ -11,7 +11,7 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v)), f1 = (/** @type {numbe
 export const conDibujo = () => (/** @type {any} */ P) => {
   const lienzo = P.$("agua"), marcas = P.$("marcas"), app = P.$("app"), agua = crearAgua(lienzo);
   const quieto = () => document.documentElement.dataset.movimientoReducido === "si" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W = 0, H = 0, k = 40, cam = /** @type {{ x: number, y: number } | null} */ (null), alto = 0, antes = 0, ocupado = 0, desdePaso = 0, sucio = true;
+  let W = 0, H = 0, k = 40, cam = /** @type {{ x: number, y: number } | null} */ (null), alto = 0, antes = 0, ocupado = 0, desdePaso = 0, sucio = true, abierto = false;
   let hueco = { ox: 0, oy: 0, arriba: 0, abajo: 0 }, burbujas = /** @type {any[]} */ ([]), gotas = /** @type {any[]} */ ([]);
   const olas = /** @type {Record<string, { o: number[], v: number[] }>} */ ({}), ola = (id) => (olas[id] ||= { o: [0, 0, 0], v: [0, 0, 0] }), tiembla = /** @type {Record<string, number>} */ ({});
   const Q = crearCalidad({ alCambiar: () => ajustar() });
@@ -29,7 +29,11 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   }
   function ajustar() {
     const r = devicePixelRatio || 1, d = (Q.nivel === "alta" ? Math.max(1.6, Math.min(r, Q.dpr())) : Math.min(r, Q.dpr())) * (Q.nivel === "ligera" ? 0.75 : 1);
-    lienzo.width = Math.round(innerWidth * d); lienzo.height = Math.round(innerHeight * d); agua?.pasos(Q.nivel === "ligera" ? 30 : Q.nivel === "media" ? 48 : 90); medir(); marcas.setAttribute("viewBox", `0 0 ${W} ${H}`); cam = null;
+    const w = Math.round(innerWidth * d), h = Math.round(innerHeight * d), gira = innerWidth !== W, cambia = lienzo.width !== w || lienzo.height !== h;
+    if (cambia) { lienzo.width = w; lienzo.height = h; }                    // tocar el tamaño vacía el lienzo: solo si cambió, y se vuelve a dibujar aquí mismo
+    agua?.pasos(Q.nivel === "ligera" ? 30 : Q.nivel === "media" ? 48 : 90); medir(); marcas.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    if (gira) cam = null;                                                   // la barra del navegador que se esconde no hace brincar la cámara
+    if (cambia && abierto) yo.dibujar(antes);
   }
   function meta(T, v) {
     const al = hueco.abajo - hueco.arriba, ancho = W >= 900 ? W * 0.55 : W, dos = T.length > 1, junto = dos && v.cerca, marca = dos && !junto && ligaDe(T[1].id) !== null, cabe = marca ? (W - hueco.ox - 72 * e()) / 3.45 : 1e3;
@@ -113,10 +117,10 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   function fichas(T, v) { for (const i of [0, 1]) { const p = P.$("ficha" + i), q = T[i] && v.fichas?.[T[i].id]; if (p.hidden === !!q) p.hidden = !q; if (q) { const x = `<b>${q[0]}</b>${q[1]}`; if (p.dataset.x !== x) { p.dataset.x = x; p.innerHTML = x; } } } }
 
   addEventListener("resize", ajustar); document.fonts?.ready.then(() => medir());
-  return {
+  const yo = {
     nombre: "Tlahcuilo", Q, medir() { fichas(tubos(), paso()); medir(); }, momento, despierta, tubos, px, mLen, ojoEn, pxOjo: () => PX_OJO * e(), get k() { return k; }, get cam() { return cam; }, get hueco() { return hueco; }, get dibujando() { return sucio; },
     entra() { desdePaso = performance.now(); despierta(); }, tiembla(id) { tiembla[id] = performance.now(); despierta(); }, reinicio() { burbujas = []; gotas = []; for (const id of Object.keys(olas)) delete olas[id]; cam = null; },
-    abre() { ajustar(); },
+    abre() { ajustar(); abierto = true; },
     dibujar(ahora) {
       const dt = Math.min(0.05, (ahora - antes) / 1000 || 0.016); antes = ahora; if (!W) return;
       const T = tubos(), v = paso(), m = meta(T, v), nuevo = !cam || quieto();
@@ -132,4 +136,5 @@ export const conDibujo = () => (/** @type {any} */ P) => {
     },
     revisar: () => (agua ? [] : ["este equipo no tiene WebGL 2"]),
   };
+  return yo;
 };
