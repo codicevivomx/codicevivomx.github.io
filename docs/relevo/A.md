@@ -41,6 +41,10 @@ Manda `amoxtli-reunion/FABRICA.md`; el detalle, en `ENCARGO-TARDE.md` y `JUGABIL
 `probar-agua-volumen`. Luego mirar cada captura de `AppData/Local/Temp/carril-A/agua-volumen/`. Después `probar-maitl-hilo-pagina` y, antes de cerrar, armar y las siete revisiones.
 **Hecho en la pausa, probado en node y sin ver en una pieza:** `muescas.alcance` (Maitl 1.11.0, pedido de E) y `kit/viaje.js` (Tlahcuilo 1.4.0: partes 1, 4 y 6 de B; prueba
 `probar-viaje.mjs`, compara con las cuentas de B). Faltan las partes 2, 3 y 5 de B (`unidades/entrar-celula`, `db324bd4`). Los armados no llevan 1.11.0: faltan armar, lint y tipos. Y la idea de C (`prototipos/C-flama`, `e46ea1d7`): la luz suave a la mitad de los puntos; primero medir sin tarjeta.
+**Pedidos de G a Tlahcuilo** (detalle en `docs/relevo/G.md`, rama `historia/estilos-3d`). Cambian cómo se ven las piezas viejas: **esperan a que Gato apruebe la probeta** y a Chrome.
+- Vidrio sobre lienzo transparente: confirmado leyendo `kit/npr.js` (dos pasadas que conservan el alfa del fondo: sin fondo no hay qué teñir y el brillo se suma a la
+  página). Propuesta: `fondo` opaco como opción, apagada en lo viejo; primero en el molde (`kit/pieza/tlahcuilo.js`, avisar a D) y luego pieza por pieza.
+- Contorno a tramos en ligera: `TOPE` en `npr.js` solo limita por arriba; falta un mínimo en pixeles. En deluxe, `uMin` 0.75 de `kit/tinta.js` con pocos pixeles: ver en celular.
 **Copias temporales** (no borrar sin permiso de Gato): `wt-prueba`, `wt-nueva`, `wt-obj` y `wt-e3`, en `AppData/Local/Temp/claude/s/244424731381/scratchpad/`.
 ## Probado
 - Lógica de Maitl 1.7.0 en node: núcleo, huecos, agarres y encajes, bien.
