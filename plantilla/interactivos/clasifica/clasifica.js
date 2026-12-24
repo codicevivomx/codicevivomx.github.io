@@ -289,8 +289,9 @@ addEventListener("pointerup", soltar);
 addEventListener("pointercancel", (ev) => { if (arrastre?.fantasma) arrastre.fantasma.remove(); arrastre = null; });
 
 // ---------------------------------------------------------------- árbol
-const FILA = 36, X_HOJA = 150, PASO_X = 16;
+const FILA = 36, PASO_X = 16;
 function dibujarArbol(raiz, { marcas = null } = {}) {
+  const X_HOJA = marcas ? 164 : 150;      // con ✓ o ✗ el nombre es más largo
   const hs = hojas(raiz), H = hs.length * FILA, W = X_HOJA + PASO_X * Math.max(1, altura(raiz)) + 10;
   const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.setProperty("--alto", String(H)); svg.style.aspectRatio = `${W} / ${H}`; svg.setAttribute("aria-hidden", "true");
@@ -335,7 +336,7 @@ function pintarArbol() {
     b.append(d);
   });
   $("b-unir").disabled = selArbol.length !== 2 || E.comparado;
-  $("b-separar").disabled = !(selArbol.length === 1 && !bosque[selArbol[0]]?.hoja) || E.comparado;
+  $("b-separar").disabled = !ramaElegida() || E.comparado;
   $("arbol-pestanas").hidden = !E.comparado;
   elegida("#arbol-pestanas button", (x) => x.dataset.arbol === verArbol);
   const c = $("comparacion"); c.hidden = !cmp || verArbol !== "tuyo"; c.replaceChildren();
@@ -451,15 +452,18 @@ function queSigue() {
     return E.n_en_grupo === 12 ? "Los doce cumplen. Ahora, su árbol." : "Toca una tarjeta y ponla en su grupo.";
   }
   if (E.comparado) return verArbol === "tuyo" ? "✓ coincide con el árbol de los libros." : "Así los agrupan los científicos.";
-  if (E.arbol_completo) return "¡Completo! Compáralo.";
+  if (E.arbol_completo) return ramaElegida() ? "¿Deshacer la última unión? Sepárala." : "¡Completo! Compáralo.";
   return selArbol.length === 2 ? "¿Son parientes? Únelos." : selArbol.length ? "Ahora toca a su pariente." : "Toca dos parientes cercanos.";
 }
+const ramaElegida = () => selArbol.length === 1 && !!bosque[selArbol[0]] && !bosque[selArbol[0]].hoja;
 function principal() {
   const b = $("b-principal"), arbol = E.vista === "arbol", guia = GUIAME?.G.activa;
   b.textContent = E.vista === "tarjetas" ? "Ir a Grupos" : arbol ? "Comparar" : "Ir al Árbol";
   b.disabled = arbol && !E.arbol_completo;
-  b.hidden = arbol && (!E.arbol_completo || E.comparado);
-  $("b-unir").hidden = !arbol || E.arbol_completo; $("b-separar").hidden = !arbol || E.comparado;
+  // en el celular caben tres botones: «Separar» toma el lugar de «Unir» o de «Comparar» solo si hay una rama elegida
+  const deshacer = arbol && !E.comparado && ramaElegida();
+  b.hidden = arbol && (!E.arbol_completo || E.comparado || deshacer);
+  $("b-unir").hidden = !arbol || E.arbol_completo || deshacer; $("b-separar").hidden = !deshacer;
   $("b-guia").hidden = !!guia;
   // el acento: solo lo que toca hacer ahora
   const listo = E.vista === "tarjetas" ? !fichaDe && E.n_marcados >= 12 : arbol ? E.arbol_completo && !E.comparado : E.n_en_grupo === 12 && !E.n_fuera && !selCarta;
