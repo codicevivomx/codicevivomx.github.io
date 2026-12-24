@@ -75,7 +75,7 @@ tubo.add(vidrio, fondo, agua, pinza, cuerpo); tubo.position.set(...INICIO.tubo);
 // la pesa de 1 kg: para sentir el peso junto a la cápsula (85 g) y el tubo (25 g)
 const pesa = new THREE.Group(); pesa.name = "pesa";
 {
-  const laton = mat("maitl_laton_pesa", "B8A46A", "metal");
+  const laton = mat("maitl_laton_pesa", "B8A46A");
   pesa.add(conContorno(malla(new THREE.CylinderGeometry(0.025, 0.025, 0.045, 32).translate(0, 0.0225, 0), laton)),
     conContorno(malla(new THREE.CylinderGeometry(0.008, 0.012, 0.007, 20).translate(0, 0.0485, 0), laton)), conContorno(malla(new THREE.CylinderGeometry(0.013, 0.013, 0.008, 20).translate(0, 0.056, 0), laton)));
 }

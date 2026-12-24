@@ -13,9 +13,14 @@ html, body, #app { height: 100%; margin: 0; overflow: hidden; overscroll-behavio
 .maitl .otras { position: absolute; right: 12px; top: calc(var(--arriba) + 22px); margin: 0; font-size: calc(13px * var(--e)); z-index: 3; text-align: right; }
 .maitl .otras { display: flex; gap: calc(12px * var(--e)); }
 .maitl .otras a { display: flex; align-items: center; min-height: calc(44px * var(--e)); color: var(--acento); }
-.maitl:has(.otras) .barra { right: 150px; }
+.maitl:has(.otras) .barra { right: 12px; }
+.maitl:has(.otras) .barra h1 { margin-right: 138px; }
+.maitl:has(.otras) .estado { max-width: 100%; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* un renglón: con dos se metía bajo las vistas */
 .maitl .pista { bottom: calc(var(--abajo) + 84px); font-size: calc(15px * var(--e)); line-height: 1.35; color: var(--tinta); font-weight: 600;
   background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 12px; left: 12px; right: 12px; }
+/* la pista se vuelve aviso sin moverse de su lugar: los avisos del kit van arriba y con ancho propio, y con las dos orillas
+   puestas se estiraba y tapaba toda la mesa (24 dic) */
+.maitl .escena .pista.aviso { top: auto; width: fit-content; right: 12px; padding: 8px 12px; font-size: calc(15px * var(--e)); }
 .maitl .pista.aviso { background: var(--coral-suave); border-color: var(--coral); color: var(--coral-osc, var(--coral)); }
 /* «Controles alternativos» (cerrados): ahí vive la perilla «Altura». «Soltar» se va a la derecha para dejarle lugar */
 .maitl .alternativos { position: absolute; left: 12px; bottom: calc(var(--abajo) + 18px); z-index: 6; color: var(--tinta); }
@@ -33,6 +38,7 @@ html, body, #app { height: 100%; margin: 0; overflow: hidden; overscroll-behavio
   .maitl .otras { right: calc(var(--hoja-der) + 24px); top: 14px; }
   .maitl .alternativos { left: 24px; }
   .maitl .tareas { left: 24px; right: auto; top: calc(96px * var(--e)); }
-  .maitl .pista { left: 16px; right: calc(var(--hoja-der) + 16px); }
+  .maitl .pista, .maitl .escena .pista.aviso { left: 16px; right: calc(var(--hoja-der) + 16px); }
+  .maitl:has(.otras) .barra h1 { margin-right: 0; }
   .maitl .maitl-soltar { right: calc(var(--hoja-der) + 16px); }
 }

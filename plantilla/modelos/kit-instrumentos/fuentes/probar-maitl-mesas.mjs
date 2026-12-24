@@ -128,6 +128,7 @@ try {
     // fuera de la mesa: cae y regresa a su lugar
     await tomar("cubo"); await llevar(0.235, 0.05, 0.01); await ev(`${P}.M.soltar()`);
     ok(await hasta(`${P}.EV.some((e) => e[0] === "salirse" && e[1] === "cubo")`, 3000), "lo que se suelta fuera de la mesa se cae");
+    ok(await ev(`document.getElementById("pista").classList.contains("aviso") && document.getElementById("pista").getBoundingClientRect().height < innerHeight * 0.16`), "el aviso de que se cayó no tapa la mesa");
     await A.w(900); await quieto(); const u = await donde("cubo");
     ok(cerca(u, { x: 0.03, z: 0.06 }, 0.01) && u.y < 0.001, `y regresa a su lugar (${u.x.toFixed(3)}, ${u.z.toFixed(3)})`);
     const h = await ev(`${P}.hechas()`); ok(h.length === 4, `las cuatro tareas quedan marcadas (${h})`);
@@ -158,7 +159,8 @@ try {
     await A.foto(`agarres-${ancho}-1-pinzas.png`);
     await toque(await pantalla("capsula")); ok(await hasta(`${P}.M.sostiene() === "capsula" && ${P}.M.herramienta() === "pinzas"`, 4000), "tocar la cápsula con las pinzas en la mano la prende"); await quieto();
     await llevar(0, -0.04, 0.003); await altura(0.15); await quieto();
-    ok(await paso("entrar,capsula,flama"), "con las pinzas la cápsula llega a la flama"); await A.foto(`agarres-${ancho}-2-flama.png`);
+    ok(await paso("entrar,capsula,flama"), "con las pinzas la cápsula llega a la flama");
+    ok(await ev(`(() => { const e = document.getElementById("estado").getBoundingClientRect(), v = document.getElementById("vistas").getBoundingClientRect(); return e.bottom <= v.top + 2 || e.right <= v.left; })()`), "el renglón «En la mano» no queda bajo las vistas"); await A.foto(`agarres-${ancho}-2-flama.png`);
     ok((await ev("window.__peor")) < 1e-5, "y la mano queda fuera del aire caliente");
     await altura(0.2); await llevar(-0.015, 0.11, 0.003); await bajar(); await hasta(`${P}.M.sostiene() === "pinzas"`, 3000);
     ok(await paso("poner,capsula,azulejo") && (await nuc("n.mano?.id")) === "pinzas", "al dejarla en el azulejo, las pinzas siguen en la mano");

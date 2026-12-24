@@ -40,7 +40,7 @@ $("lienzo").appendChild(renderer.domElement);
 const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10), SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();
 
 // ---------------------------------------------------------------- la mesa, desde los datos
-const COLOR = { vidrio: ["B9D3EE", "vidrio"], porcelana: ["F4F7FB"], metal: ["8E98A8", "metal"], madera: ["7D8CA6"], papel: ["FFFFFF"], plastico: ["5A70FF"], hule: ["2B2F38"], piedra: ["9AA6B6"] };
+const COLOR = { vidrio: ["B9D3EE", "vidrio"], porcelana: ["F4F7FB"], metal: ["A4AEBC"], madera: ["7D8CA6"], papel: ["FFFFFF"], plastico: ["5A70FF"], hule: ["2B2F38"], piedra: ["9AA6B6"] };
 const material = (m) => materialNPR({ name: `mesas_${m}`, userData: { cv_tipo: COLOR[m]?.[1] || "toon", cv_hex: COLOR[m]?.[0] || "8593A6" } });
 const tocables = [], NODOS = {};
 function figura(id, forma, mat) {
