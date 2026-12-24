@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Tus manos en el laboratorio · Amoxtli (prototipo)</title>
+<meta name="theme-color" content="#0a1220">
+<!-- Prototipo de C (24 dic 2026): la mano de los personajes. ?hoja=posturas | palma | estilos | personas: hojas de revisión · ?quieta=1 -->
+<script type="importmap">
+{ "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
+</script>
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="personajes.css">
+<script type="module" src="personajes-vista.js"></script>
+</head>
+<body>
+<main id="app" class="ax" data-tema="oscuro">
+  <canvas id="lienzo" aria-hidden="true"></canvas>
+  <section id="dice"><h1>¿Con qué manos entras?</h1><p id="texto" aria-live="polite">Baja la piedra. Si la mano tapa los números, se hace transparente sola.</p></section>
+  <div id="arrastra" role="slider" tabindex="0" aria-label="Altura de la mano: baja con la flecha de abajo" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+  <section id="mando" aria-label="Cómo es tu mano">
+    <div class="fila" id="personas" role="radiogroup" aria-label="Personaje"></div>
+    <div class="fila tiras">
+      <div class="tira" id="prendas" role="radiogroup" aria-label="Manga"></div>
+      <div class="tira" id="estilos" role="radiogroup" aria-label="Cómo se transparenta"></div>
+    </div>
+    <div class="fila corre" id="posturas" role="radiogroup" aria-label="Postura"></div>
+  </section>
+  <p id="sin3d" hidden>Este equipo no puede dibujar la mano. Prueba en otro celular o computadora.</p>
+</main>
+</body>
+</html>
