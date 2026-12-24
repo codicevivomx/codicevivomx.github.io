@@ -1591,3 +1591,15 @@ revisé; ya no la tengo apartada.
 - `capturas-interfaz.mjs` ya acepta `TAM=chico` (360 × 640).
 - Balanza: la mesa gris solo se ve detrás del instrumento; la balanza, las monedas y el vaso quedan como flotando sobre blanco.
   Ya era así antes de la interfaz nueva. La mesa y las piezas son de C.
+
+**Interfaz a 360 × 640 (24 dic), lo que queda en archivos de C:**
+| Pieza | Qué se ve |
+|---|---|
+| separación, Guíame | «Controles alternativos» tapa la orilla de la lectura «BRAZOS» y la «g» se va a otro renglón |
+| termómetro, Guíame paso 1 | «Controles alternativos» queda sobre el estuche del termómetro, que es lo que el paso pide tocar |
+| dinamómetro y prensa | los nombres de los objetos («Hierro», «Latón», «50 mL») caen encima de la pista de abajo |
+| balanza y mechero | la lista de prácticas sigue de 24 px de alto y con borde negro; «Pesar un sólido» sale cortado |
+| mechero, «Prepárate» abierto | la lista tapa la parte baja de las vistas |
+
+Ya corregido en el kit: «Muestra: ninguna» completa en la balanza y «Controles alternativos» debajo de las vistas cuando el estado
+ocupa dos renglones (termómetro).
