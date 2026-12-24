@@ -183,11 +183,12 @@ const mat = (nombre, hex, tipo = "toon", gris = 0) => materialNPR({ name: nombre
 const zonaToque = (geo, nombre, padre, pos) => { const z = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ visible: false })); if (pos) z.position.copy(pos); z.userData.nombre = nombre; padre.add(z); zonas.push(z); return z; };
 const TOCABLES = new Set(["cero", "tubo", "gancho", "brazo", "jinete_500", "jinete_100", "jinete_10", "platillo", ...OBJ.map((id) => `obj_${id}`)]);
 function toqueDe(o) { while (o) { const n = o.userData?.nombre; if (n && TOCABLES.has(n)) return n; o = o.parent; } return null; }
-const COLOR = { hierro: ["cil_hierro", "5E636D", 0.25], laton: ["cil_laton", "C9A24A", 0.35] };
+// el latón va como «toon»: el metal del kit solo usa su gris (cv_gris) y no el color, y el cilindro dorado salía gris
+const COLOR = { hierro: ["cil_hierro", "5E636D", 0.25, "metal"], laton: ["cil_laton", "C9A24A", 0.35, "toon"] };
 
 function hacerPesa() {                               // pesa de 100 g de latón con argolla (≈ Ø 21 × 34 mm)
   const g = new THREE.Group(); g.name = "pesa_100";
-  const m = materialNPR({ name: "pesa_laton_crudo", userData: { cv_tipo: "metal", cv_hex: "B08A3E", cv_gris: 0.35 } });
+  const m = materialNPR({ name: "pesa_laton_crudo", userData: { cv_tipo: "toon", cv_hex: "C9A24A" } });
   const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.0105, 0.034, 32), m); cuerpo.position.y = 0.017; g.add(cuerpo);
   const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0105, 0.004, 32), m); tapa.position.y = 0.036; g.add(tapa);
   const cuello = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.006, 12), mat("pesa_cuello", "C3C4C8", "metal", 0.55)); cuello.position.y = 0.041; g.add(cuello);
@@ -223,9 +224,9 @@ function crearPintor(cargador) {
     grosor: () => 0.0006,
     cuerpoDe: (o) => { for (; o; o = o.parent) if (TLA.nodos[o.name] === o) return o; return null; },      // cada nodo se mueve aparte
     alArmar(V) {                                     // el hierro y el latón: el mismo cilindro con otro color
-      for (const [id, [nombre, hex, gris]] of Object.entries(COLOR)) TLA_nodo(V, `cilindro_${id}`, (o) => {
+      for (const [id, [nombre, hex, gris, tipo]] of Object.entries(COLOR)) TLA_nodo(V, `cilindro_${id}`, (o) => {
         if (o.material.userData.cv_hex !== "C9CBD0") return;
-        o.material = o.material.clone(); o.material.name = nombre; Object.assign(o.material.userData, { cv_hex: hex, cv_gris: gris });
+        o.material = o.material.clone(); o.material.name = nombre; Object.assign(o.material.userData, { cv_hex: hex, cv_gris: gris, cv_tipo: tipo });
       });
     },
     alVestir(V) {
@@ -433,6 +434,7 @@ const TEXTO_LECTURA = {
 const ORDEN_LECTURA = ["sin_cero", "escala_equivocada", "leer_moviendose", "sin_equilibrio", "entre_muescas", "fiel_moviendose"];
 function alEntrarError(e, s) { aviso(TEXTO_ERROR[e.id]?.(s) || e.consecuencia, 7000); vibrar(30); cambio(); }
 const CONSECUENCIA = { cero: 0, escala: 0, jinetes: 0 };   // hasta cuándo se ve la consecuencia (ms)
+const MARGEN_RETO_G = 10;                            // el del reto «la masa sin balanza» (peso-y-masa.json: ± 10 g)
 const MARCA = { respuesta_peso: "respondio_peso", respuesta_masa: "respondio_masa" };
 
 // la respuesta escrita (Guíame, un reto o la tabla): se revisa con los errores de lectura del archivo
@@ -618,7 +620,7 @@ function abrirResumen(v = true) {
   if (!v) return;
   const d = sesion.datos(), rs = d.respuestas || [];
   const filas = filasResumen(d, L.resumenErrores.filter(([id]) => L.errores.some((e) => e.id === id && e.f)), L.preguntas.length);
-  const bien = (q, tol) => rs.filter((x) => x.que === q && Math.abs(x.dif) <= tol).length;
+  const bien = (q, tol) => rs.filter((x) => x.que === q && Math.abs(x.dif) <= (x.reto === "masa_sin_balanza" ? MARGEN_RETO_G : tol)).length;
   filas.push(["Pesos escritos / bien", rs.some((x) => x.que === "peso") ? `${rs.filter((x) => x.que === "peso").length} / ${bien("peso", 0.05)}` : "—"]);
   filas.push(["Masas escritas / bien", rs.some((x) => x.que === "masa") ? `${rs.filter((x) => x.que === "masa").length} / ${bien("masa", 0.2)}` : "—"]);
   llenarResumen($("resumen-lista"), filas);
@@ -898,12 +900,12 @@ function abrirTabla(v = true) {
   // la gráfica: peso contra masa, con la recta de 9.8 N/kg
   const pts = OBJ.map((id) => E.tabla[id]).filter((f) => f?.peso != null && f?.masa != null);
   const W = 300, H = 170, x0 = 38, y0 = 140, sx = (W - x0 - 12) / 250, sy = (y0 - 14) / 2.5;
-  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", `0 -14 ${W} ${H + 14}`);
   const el = (t, a, txt) => { const e = document.createElementNS(ns, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (txt) e.textContent = txt; svg.append(e); return e; };
   el("line", { x1: x0, y1: y0, x2: W - 8, y2: y0, stroke: "#1c2333" }); el("line", { x1: x0, y1: y0, x2: x0, y2: 8, stroke: "#1c2333" });
   for (let m = 0; m <= 250; m += 50) el("text", { x: x0 + m * sx, y: y0 + 14, "text-anchor": "middle" }, String(m));
   for (let p = 0; p <= 2.5; p += 0.5) el("text", { x: x0 - 6, y: y0 - p * sy + 4, "text-anchor": "end" }, String(p));
-  el("text", { x: W - 8, y: y0 + 28, "text-anchor": "end" }, "masa (g)"); el("text", { x: 4, y: 12 }, "peso (N)");
+  el("text", { x: W - 8, y: y0 + 28, "text-anchor": "end" }, "masa (g)"); el("text", { x: 4, y: -3 }, "peso (N)");
   if (pts.length) el("line", { x1: x0, y1: y0, x2: x0 + 250 * sx, y2: y0 - 2.45 * sy, stroke: "#d9694f", "stroke-dasharray": "4 3" });
   for (const f of pts) el("circle", { cx: x0 + f.masa * sx, cy: y0 - f.peso * sy, r: 4.5, fill: "#3b4a8c" });
   $("tabla-grafica").replaceChildren(svg);
