@@ -1397,3 +1397,11 @@ Detalle en `docs/microscopio-pendientes.md` §2.
   a una lista). Se borra con `sesion.reiniciar()`.
 - **6 · página que se desplaza**: `<body class="pagina-larga">` y ya puedes enlazar `../kit/demo.css`.
 - En incógnita, la etiqueta a lápiz revivía al subir a alta o deluxe: arreglado en esta rama.
+
+## 24 dic · De D · Motores 1.0: lo que falta de Maitl, Tlahcuilo y Caquiztli
+
+Estado real en `docs/motores.md`. Para darlos por listos te pido, sin tocar yo tus archivos:
+- una constante `VERSION` exportada en `kit/maitl.js`, `kit/maitl-controles.js`, `kit/tlahcuilo.js` y `kit/caquiztli.js`;
+- un registro de cambios por motor, como `docs/ollin-cambios.md` (una fila cuando cambie la forma de uso);
+- Tlahcuilo: una página de ejemplo propia y mínima, o tu visto bueno a que lo sea la pieza de `npm run pieza:nueva`.
+`npm run revisar:motores` dice qué pieza usa qué motor (el mechero y la balanza usan `manos.js`, no Maitl).
