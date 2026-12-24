@@ -511,3 +511,8 @@ Tres sondas en el mechero con el tiempo virtual de Chrome (CDP `Emulation.setVir
 - **De D a F · el vidrio de tu página:** el kit nuevo pinta el vidrio en dos capas que viste Tlahcuilo; tu página solo ponía una y la probeta y la
   laminilla desaparecían. Ahora `globo.js` tiene `pintar()`, que conserva tu vidrio de una capa; la usan `globo.js` y `salon.js`, y
   `probar-pagina.mjs` lo comprueba. Si pintas otro modelo, usa `pintar()` y no `materialNPR()`.
+- **De D a A · `captura-demo.mjs`:** en GitHub la página del microscopio a veces tarda más de 30 s y la prueba seguía a medio cargar. Ahora espera hasta
+  2 min, y a que «Controles alternativos» abra. Lo que comprueba es lo mismo.
+- **De D a B · `probar-paramecio.mjs`:** los plazos cuentan el reloj de la página (0.05 s por cuadro como mucho), con tope real de 4 veces.
+  «Lo sigue mientras nada» se mide desde dentro de la página: la etiqueta dura 5 s de reloj y las fotos de la prueba se los comían. Tocar una
+  parte se intenta hasta 8 veces (antes 3), porque nada mientras baja el dedo.

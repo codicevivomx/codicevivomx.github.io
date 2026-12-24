@@ -49,7 +49,9 @@ for (const [ancho, alto] of ANCHOS) {
   const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8062 });
   const est = async () => JSON.parse(await A.evalua("JSON.stringify(__sub.estado())"));
   const pts = async () => JSON.parse(await A.evalua("JSON.stringify(__sub.puntos())"));
-  const hasta = async (cond, ms, que) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await A.evalua(cond)) return true; await A.w(200); } console.log("  (no llegó: " + que + ")"); return false; };
+  // los plazos van en el reloj de la página: avanza 0.05 s por cuadro como mucho, y en una máquina lenta (GitHub) el de pared corre mucho más. Tope real: 4 veces el plazo
+  const plazo = async (ms) => { const t0 = (await est()).t, r0 = Date.now(); return async () => ((await est()).t - t0) * 1000 < ms && Date.now() - r0 < ms * 4; };
+  const hasta = async (cond, ms, que) => { const queda = await plazo(ms); while (await queda()) { if (await A.evalua(cond)) return true; await A.w(200); } console.log("  (no llegó: " + que + ")"); return false; };
   const foto = (n) => A.foto(`${ancho}-${n}.png`);
   const mover = async (a, b, pasos = 12) => { for (let k = 1; k <= pasos; k++) { await A.puntero("mover", a.x + (b.x - a.x) * k / pasos, a.y + (b.y - a.y) * k / pasos); await A.w(16); } };
   // un dedo gira una perilla: baja en ella, arrastra (dx, dy) y sube
@@ -65,8 +67,8 @@ for (const [ancho, alto] of ANCHOS) {
     if (Math.abs(e.falta.y) > 6) await girar("carroY", 0, tope(e.falta.y), p);
   };
   const seguirHasta = async (cond, ms, que) => {
-    const t0 = Date.now();
-    while (Date.now() - t0 < ms) {
+    const queda = await plazo(ms);
+    while (await queda()) {
       if (await A.evalua(cond)) return true;
       const e = await est();
       if (Math.hypot(e.falta.x, e.falta.y) > 14) await alcanzar(); else await A.w(250);
@@ -102,8 +104,8 @@ for (const [ancho, alto] of ANCHOS) {
   // hasta que se cumpla «cond»: gotas del frasco que toca, papel nuevo si se empapa, y entre tanto no perder al paramecio
   // «ya»: el agua junto al paramecio ya es la que se quería; entonces no se toca la mesa: solo se le sigue y se cuentan los latidos
   const practicar = async (tipo, cond, ms, fotos = {}, ya = null, seguir = true) => {
-    const t0 = Date.now();
-    while (Date.now() - t0 < ms) {
+    const queda = await plazo(ms);
+    while (await queda()) {
       if (await A.evalua(cond)) return true;
       if (ya && await A.evalua(ya)) { await seguirHasta(cond, 70000, "dos latidos seguidos"); continue; }
       let e = await est();
@@ -179,9 +181,9 @@ for (const [ancho, alto] of ANCHOS) {
     ok(await seguirHasta("__sub.estado().seguido", 40000, "seguirlo 8 s"), "con las dos perillas del carro se le sigue 8 segundos sin perderlo");
     await foto("05-seguido");
     // tocar sus partes (se mueve: el punto se pide y se toca enseguida)
-    // Como se mueve, un toque puede caer junto a la parte: igual que el alumno, se vuelve a tocar (hasta 3 veces).
+    // Como se mueve, un toque puede caer junto a la parte: igual que el alumno, se vuelve a tocar (hasta 8 veces).
     for (const [parte, nombre] of [["vacuola", "Vacuola contráctil"], ["macro", "Macronúcleo"], ["surco", "Surco oral"]]) {
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 8; i++) {
         await alcanzar(); p = await pts(); if (p[parte]) { await A.toque(p[parte].x, p[parte].y); await A.w(120); }
         if ((await est()).tocadas.includes(nombre)) break;
       }
@@ -199,7 +201,15 @@ for (const [ancho, alto] of ANCHOS) {
     }
     ok(et.visible && et.texto === "Macronúcleo" && !et.tapa, `la etiqueta del macronúcleo sale a un lado, con su línea, sin taparlo (${et.texto})`);
     await foto("06b-etiqueta");
-    await A.w(700); et = JSON.parse(await A.evalua(ETIQUETA + `("macro")`));
+    // la etiqueta dura 5 s de reloj y se quita si la parte sale del campo: se toca otra vez y se le sigue 0.7 s de nado desde dentro de la
+    // página, sin foto ni idas y vueltas que en una máquina lenta se comen esos 5 s. Si el paramecio se salió, se le alcanza y se repite
+    for (let i = 0; i < 4; i++) {
+      await alcanzar(); p = await pts(); if (!p.macro) continue;
+      await A.toque(p.macro.x, p.macro.y, 0);
+      et = JSON.parse(await A.evalua(`new Promise((r) => { const t0 = __sub.estado().t, f = () => {
+        const x = ${ETIQUETA}("macro"); if (!JSON.parse(x).visible || __sub.estado().t > t0 + 0.7) return r(x); requestAnimationFrame(f); }; f(); })`));
+      if (et.visible) break;
+    }
     ok(et.visible && !et.tapa, "y lo sigue mientras nada, sin taparlo");
     p = await pts();
     await A.puntero("abajo", p.perilla.x, p.perilla.y); await mover(p.perilla, { x: p.perilla.x, y: p.perilla.y - 90 }); await A.puntero("arriba", p.perilla.x, p.perilla.y - 90);
