@@ -1,0 +1,10 @@
+/* INTERFAZ DE AMOXTLI 1.0.0 · PUENTE: los nombres de kit/tema.css apuntan a los nuevos. Sirve mientras una pieza se cambia; al final se quita.
+   Va después de kit/tema.css y de fundamentos.css, y class="ax" va en <body>, nunca en <html>. La tabla está en docs/adoptar-interfaz.md */
+.ax {
+  --crema: var(--hoja-2); --papel: var(--hoja); --panel: var(--v-denso);
+  --tinta-3: var(--tinta-2); --linea: var(--raya);
+  --anil: var(--acento); --anil-osc: var(--acento-hondo); --anil-suave: var(--otra-suave);
+  --coral: var(--acento); --coral-osc: var(--otra); --coral-suave: var(--otra-suave);
+  --sombra: var(--v-sombra); --ui: Inter, system-ui, sans-serif;
+}
+body.ax { background: var(--hoja-2); }

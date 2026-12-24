@@ -89,7 +89,8 @@ export const ELENCO = [
   },
   {
     // Historia: la maqueta del Templo Mayor (templo.js). No se infla: se construye debajo de su manta, cuerpo por cuerpo, y la ráfaga la descubre
-    id: "templo", maqueta: { ancho: 0.205 }, entra: 7.1,
+    id: "templo", maqueta: { ancho: 0.205, archivo: null },      // archivo: el modelo de G cuando exista, por ejemplo "modelos/templo.glb" (docs/pagina/maqueta.md)
+    entra: 7.1,
     columna: { x: 0.008, y: -0.24, z: 0.32, r: 0.152, lados: 4, fondo: 1.24 }, escala: 1, giro: 0.36,
     piezas: [
       { n: "plataforma", masa: 0.7, t: 0 }, { n: "cuerpo_1", masa: 1, t: 0.16 }, { n: "cuerpo_2", masa: 0.9, t: 0.36 }, { n: "cuerpo_3", masa: 0.8, t: 0.54 }, { n: "cuerpo_4", masa: 0.7, t: 0.7 },

@@ -43,14 +43,30 @@ function etapas() {
 }
 export const ETAPAS = ["plataforma", "cuerpo_1", "cuerpo_2", "cuerpo_3", "cuerpo_4", "escalinata", "capilla_norte", "capilla_sur"];
 
-/** ancho: cuánto mide de lado a lado, en metros de la escena. Una sola malla (y su contorno); cada etapa se mueve en el sombreador. */
-export function crearTemplo({ ancho, tinta }) {
-  const k = ancho / MAQUETA.ancho, partes = etapas().map(([base, F], i) => { const g = mergeGeometries(F.map((q) => { const n = q.toNonIndexed(); n.computeVertexNormals(); return n; })), n = g.attributes.position.count; g.setAttribute("aObra", new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [i, base * k]).flat(), 2)); return g; });
+export const TOPE = 3000;      // triángulos que puede traer el modelo de G
+/** El modelo de G en lugar de estas formas. Pide un objeto por etapa, con los nombres de ETAPAS, en metros reales y con el color en los vértices o en el material. */
+function deModelo(modelo) {
+  modelo.updateWorldMatrix(true, true); let suma = 0;
+  const L = ETAPAS.map((n) => {
+    const o = modelo.getObjectByName(n), F = []; if (!o) throw new Error(`maqueta: falta «${n}»`);
+    o.traverse((m) => {
+      if (!m.isMesh) return; const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, g = new THREE.BufferGeometry(), c = q.attributes.color, base = m.material.color || new THREE.Color(1, 1, 1), N = q.attributes.position.count, v = new THREE.Vector3(), pos = [], col = [];
+      for (let i = 0; i < N; i++) { pos.push(...v.fromBufferAttribute(q.attributes.position, i).applyMatrix4(m.matrixWorld).toArray()); col.push(base.r * (c ? c.getX(i) : 1), base.g * (c ? c.getY(i) : 1), base.b * (c ? c.getZ(i) : 1)); }
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)).setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); suma += N / 3; F.push(g);
+    });
+    if (!F.length) throw new Error(`maqueta: «${n}» no trae malla`); let y = Infinity; for (const g of F) { g.computeBoundingBox(); y = Math.min(y, g.boundingBox.min.y); } return [y, F];
+  });
+  if (suma > TOPE) throw new Error(`maqueta: ${suma} triángulos, el tope es ${TOPE}`); return L;
+}
+
+/** ancho: cuánto mide de lado a lado, en metros de la escena · modelo: el de G, si ya está. Una sola malla (y su contorno); cada etapa se mueve en el sombreador. */
+export function crearTemplo({ ancho, tinta, modelo = null }) {
+  const k = ancho / MAQUETA.ancho, partes = (modelo ? deModelo(modelo) : etapas()).map(([base, F], i) => { const g = mergeGeometries(F.map((q) => { const n = q.index ? q.toNonIndexed() : q; n.computeVertexNormals(); return n; })), n = g.attributes.position.count; g.setAttribute("aObra", new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [i, base * k]).flat(), 2)); return g; });
   const g = mergeGeometries(partes).scale(k, k, k).translate(0, 0, -(PL.frente - PL.pasillo) / 2 * k), uObra = { value: ETAPAS.map(() => 0) }, luz = { value: new THREE.Color(1, 1, 1) };
   const vs = "attribute vec2 aObra; uniform float uObra[8];\n" + VS.replace("vec4 mv = modelViewMatrix * vec4(position, 1.0);", "float s = uObra[int(aObra.x + 0.5)]; vec3 p = position; p.y = aObra.y + (p.y - aObra.y) * s; p.xz *= 1.0 - 0.16 * (s - 1.0); if (s < 0.01) p = vec3(0.0); vec4 mv = modelViewMatrix * vec4(p, 1.0);");
   const mat = (grosor) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: FS, side: grosor ? THREE.BackSide : THREE.FrontSide, uniforms: { uSol: uSolVista, uLuz: luz, uTinta: tinta, uGrosor: { value: grosor }, uObra } });
   const grupo = new THREE.Group(), filo = new THREE.Mesh(g, mat(0.0011)), malla = new THREE.Mesh(g, mat(0)); filo.frustumCulled = malla.frustumCulled = false; grupo.add(filo, malla);
   // la puerta de la capilla del sur, y desde dónde se le ve de frente: por ahí entra la cámara
   const z = EP / 2 * (1 - MENOS * 3) * -1 + CAP.lado + CAP.atras - (PL.frente - PL.pasillo) / 2, puerta = (y, d) => new THREE.Vector3(NS * (1 - MENOS * 3) / 4, PL.alto + ALTO + y, z + d).multiplyScalar(k);
-  return { grupo, filo, luz, puerta: [puerta(2, 0), puerta(3.4, 17)], alto: MAQUETA.alto * k, ancho, fondo: MAQUETA.fondo * k, obra: uObra.value };
+  return { grupo, filo, luz, puerta: [puerta(2, 0), puerta(3.4, 17)], alto: MAQUETA.alto * k, ancho, fondo: MAQUETA.fondo * k, obra: uObra.value, triangulos: g.attributes.position.count / 3 };
 }
