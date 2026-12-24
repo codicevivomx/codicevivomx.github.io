@@ -22,9 +22,9 @@ const q = new URLSearchParams(location.search), R = 0.0225, renderer = new THREE
 document.body.prepend(renderer.domElement); escena.background = new THREE.Color("#0a1424"); escena.add(new THREE.HemisphereLight(0xffffff, 0x35507a, 2)); const sol = new THREE.DirectionalLight(0xffffff, 3); sol.position.set(-0.6, 1, 0.8); escena.add(sol);
 const pon = (geo, mat, x, y, z, orden = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.renderOrder = orden; escena.add(m); return m; }, liso = (color, r = 0.6) => new THREE.MeshStandardMaterial({ color, roughness: r });
 // atrás, franjas de dos colores: a través del agua se ven volteadas
-["#ff5f6d", "#ffb648", "#45d6a0", "#4aa8ff", "#8b7bff", "#ff7ac8"].forEach((c, i) => pon(new THREE.BoxGeometry(0.0155, 0.17, 0.004), liso(c), (i - 2.5) * 0.017, 0.085, -0.085));
+["#ff5f6d", "#ffb648", "#45d6a0", "#4aa8ff", "#8b7bff", "#ff7ac8"].forEach((c, i) => pon(new THREE.BoxGeometry(0.017, 0.17, 0.004), liso(c), (i - 2.5) * 0.017, 0.085, -0.085));
 pon(new THREE.CylinderGeometry(0.17, 0.17, 0.008, 72), liso("#16304f", 0.4), 0, -0.0085, -0.02);
-const piedra = pon(new THREE.SphereGeometry(0.0125, 56, 40), liso("#c9d3df", 0.75), 0, 0.2, 0); piedra.scale.y = 1.4; { const p = piedra.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 400, y = p.getY(i) * 400, z = p.getZ(i) * 400, k = 1 + 0.05 * Math.sin(x * 1.3 + y) * Math.sin(z * 1.1 - y * 0.7); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } piedra.geometry.computeVertexNormals(); }
+const piedra = pon(new THREE.SphereGeometry(0.0125, 56, 40), liso("#8795a8", 0.8), 0, 0.2, 0); piedra.scale.y = 1.4; { const p = piedra.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 400, y = p.getY(i) * 400, z = p.getZ(i) * 400, k = 1 + 0.03 * Math.sin(x * 0.7 + y * 0.4) * Math.sin(z * 0.6 - y * 0.5) + 0.012 * Math.sin(x * 2.3 + z) * Math.sin(y * 2.1 - z * 1.7) + 0.004 * Math.sin(x * 6.1 + y * 3) * Math.sin(z * 5.3 - y * 4.7); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } piedra.geometry.computeVertexNormals(); }
 const hilo = pon(new THREE.CylinderGeometry(0.0004, 0.0004, 1, 8).translate(0, 0.5, 0), liso("#eaf2ff"), 0, 0, 0);
 
 const F = crearFondo({ renderer, escena, camara });                                                                               // 2

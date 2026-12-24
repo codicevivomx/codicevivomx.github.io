@@ -30,8 +30,9 @@ float topa(vec3 o, vec3 d, float l, int pasos, float grueso, out vec3 c) {
   // solo cuenta pasar de «delante» a «detrás» y quedar justo en la superficie. Lo que pasa por detrás de una orilla no la toca: sin esto,
   // la piedra se embarraba a los lados
   float a = 0.; c = vec3(0.); vec3 s0 = pantalla(o); bool libre = hondo(s0.xy) >= s0.z - grueso;
-  for (int i = 1; i <= 40; i++) { if (i > pasos) break; float t = l * float(i) / float(pasos); vec3 s = pantalla(o + d * t); if (s.x < 0. || s.x > 1. || s.y < 0. || s.y > 1.) return -1.;
-    bool tras = hondo(s.xy) < s.z; if (tras && libre) {
+  float paso = l / float(pasos), t = 0., falta = hondo(s0.xy) - s0.z;
+  for (int i = 0; i < 64; i++) { if (float(i) > float(pasos) * 1.8 || t >= l) break; t = min(l, t + (falta > 0. ? clamp(falta * .5, paso * .22, paso) : paso)); vec3 s = pantalla(o + d * t); if (s.x < 0. || s.x > 1. || s.y < 0. || s.y > 1.) return -1.;      // cerca de algo, pasos cortos
+    falta = hondo(s.xy) - s.z; bool tras = falta < 0.; if (tras && libre) {
       float b = t; for (int j = 0; j < 5; j++) { float m = .5 * (a + b); vec3 q = pantalla(o + d * m); if (hondo(q.xy) < q.z) b = m; else a = m; }
       s = pantalla(o + d * b); if (abs(hondo(s.xy) - s.z) < grueso + l / float(pasos) * .12) { vec4 k = texture2D(uFondo, s.xy); if (k.a < .5) return -1.; c = k.rgb; return b; } }
     libre = !tras; a = t; }
@@ -44,7 +45,7 @@ void main() {
   vec3 o = vP, d = normalize(vP - uOjo), suma = vec3(0.), paso = vec3(1.), n; float r0 = length(o.xz);
   if (o.y > alto(o.xz) + 1e-6) {                                                  // entra por el aire de arriba: baja hasta la superficie
     if (d.y > -1e-4) discard; float t = (uY - o.y) / d.y; for (int i = 0; i < 3; i++) { vec2 q = o.xz + d.xz * t; t = (alto(q * min(1., uR / max(length(q), 1e-9))) - o.y) / d.y; }
-    o += d * max(t, 0.); if (length(o.xz) > uR) discard; n = normalY(o.xz);
+    o += d * max(t, 0.); if (length(o.xz) > uR) discard; n = normalY(o.xz); vec3 s = pantalla(o); if (hondo(s.xy) < s.z) discard;      // hay algo entre los ojos y la superficie: ya está dibujado
   } else n = r0 > uR * .98 ? normalize(vec3(o.x, 0., o.z)) : o.y < uY * .5 ? vec3(0., -1., 0.) : normalY(o.xz);
   float F = fres(dot(-d, n)); suma += F * cuarto(reflect(d, n)); paso *= 1. - F; d = refract(d, n, 1. / N);
   float orilla = exp(-abs(vP.y - uY - uR * .05) / (uR * .06)) * step(uR * .97, r0), recorre = 0.; bool fin = false;
