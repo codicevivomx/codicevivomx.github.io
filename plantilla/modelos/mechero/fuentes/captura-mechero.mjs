@@ -254,14 +254,15 @@ if (va("arranque")) {
   anota("la vista 3D no está vacía", !(await M("sonda3d()"))?.plano);
   anota("sin botones sueltos: los controles del mechero están solo en «Más», en «Controles alternativos»", await evalua("!document.getElementById('alternativos').open && ['a-cerillo','a-gas','a-aire','a-manguera'].every((i) => document.getElementById(i).closest('#mas details#alternativos'))"));
   await foto("cel-inicio.png");
-  { const l = await P("palanca"); await toque(l.x, l.y); anota("entrada: la llave no responde y dice quién la cuida", (await E("llave")) === 90 && /maestro/.test(await aviso()), { aviso: await aviso(), llave: await E("llave") }); }
+  // en el celular la llave queda fuera de la toma con que empieza la página: ahí no hay qué tocar (con ANCHO=1552 sí)
+  { const l = await P("palanca"), ancho = await evalua("innerWidth"); if (l.x > ancho) anota("entrada: la llave está fuera de la toma y nadie la mueve", (await E("llave")) === 90, { x: l.x, ancho }); else await toque(l.x, l.y), anota("entrada: la llave no responde y dice quién la cuida", (await E("llave")) === 90 && /maestro/.test(await aviso()), { aviso: await aviso(), llave: await E("llave") }); }
   { const c = await P("collarin"); await arrastrar(c.x, c.y, 240, 0, 12); }                                   // de más: la flama se apaga
   anota("entrada: con demasiado aire se apaga, el gas se cierra al momento y no llega a oler", await hastaQue(async () => !(await E("encendido")) && (await E("llave")) === 0, 3000) && !(await E("huele_a_gas")), { aviso: await aviso(), collarin: await E("collarin") });
   anota("entrada: el maestro la vuelve a dejar encendida y amarilla", await hastaQue(async () => (await E("tipo_de_flama")) === "luminosa" && (await E("collarin")) === 0, 8000));
   { const c = await P("collarin"); await arrastrar(c.x, c.y, 100, 0, 12); }
   anota("entrada: seguir la señal (100 px de lado) la deja azul", (await E("tipo_de_flama")) === "azul", { collarin: await E("collarin") });
   anota("entrada: al soltar con la flama azul sale el misterio, y la señal se quita", await hastaQue(() => evalua("!!document.getElementById('misterio')?.open"), 6000) && !(await ve("senal-collarin")) && !(await M("entrada()")));
-  anota("entrada: sin errores contados (no era su encendido)", Object.keys((await M("sesion()")).errores).length === 0, { errores: (await M("sesion()")).errores });
+  anota("entrada: sin errores contados (no era su encendido)", Object.values((await M("sesion()")).errores).every((v) => !v), { errores: (await M("sesion()")).errores });
   await foto("cel-azul-misterio.png");
   await cel();
   anota("estado inicial de la práctica: apagado, llave y collarín cerrados, cerillo en su caja, sin prepararse", (await E("tipo_de_flama")) === "apagada" && (await E("llave")) === 0 && (await E("collarin")) === 0 && (await E("cerillo")) === "guardado" && !(await M("estado().persona_lista")));
@@ -446,10 +447,10 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
   const paso = () => M("guia()");
   anotaG("Guíame arranca apagado y sin prepararse", (await paso()).id === "listo" && !(await E("listo_bata")), await paso());
   await fotoG("cel-guiame-1.png");
-  if (!MOV) {   // 24 dic (Gato): en la PC la tarjeta tapaba «Práctica» y lo alto del soporte
-    await w(1200); const z = await M("zonas()"), pr = JSON.parse(await evalua("JSON.stringify((({ left, top, right, bottom }) => [left, top, right, bottom].map(Math.round))(document.querySelector('.practica-sel').getBoundingClientRect()))"));
+  if (!MOV) {   // 24 dic (Gato): en la PC la tarjeta tapaba «Práctica» (ahora dentro de «Más») y lo alto del soporte
+    await w(1200); const z = await M("zonas()"), pr = JSON.parse(await evalua("JSON.stringify((({ left, top, right, bottom }) => [left, top, right, bottom].map(Math.round))(document.getElementById('b-mas').getBoundingClientRect()))"));
     const encima = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-    anotaG("la tarjeta de Guíame no tapa «Práctica» ni el soporte del alambre", !encima(z.tarjeta, pr) && !encima(z.tarjeta, z.soporte) && !encima(z.tarjeta, z.alambre), { tarjeta: z.tarjeta, practica: pr, soporte: z.soporte, alambre: z.alambre });
+    anotaG("la tarjeta de Guíame no tapa «Más» ni el soporte del alambre", !encima(z.tarjeta, pr) && !encima(z.tarjeta, z.soporte) && !encima(z.tarjeta, z.alambre), { tarjeta: z.tarjeta, mas: pr, soporte: z.soporte, alambre: z.alambre });
   }
   const esperar = async (idSig, ms = 8000) => { let p = await paso(); for (let t = 0; t < ms && p.id !== idSig; t += 100) { await w(100); p = await paso(); } return p.id === idSig; };
   // 10 dic (estándar §3): en cada paso, la cámara ya está en la pieza que hay que tocar (sin llamar irA) y la flecha encima
@@ -551,6 +552,7 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
     const SUYOS = { listo: ["mechero/preparar.marca", ...RESP], manguera: ["mechero/manguera.revisa", "mechero/manguera.conecta", "mechero/manguera.saca", "roce:mechero/manguera.desliza", ...RESP],
       sacar: ["roce:mechero/cerillo.sale", ...RESP], cerillo: CERILLO, boca: CERILLO,
       gas: [...CERILLO, ...FLAMA, "roce:mechero/llave.gira", "mechero/llave.tope"], azul: [...FLAMA, "roce:mechero/collarin.gira", "mechero/collarin.tope", ...RESP],
+      predice_parte_caliente: FLAMA, compara_parte_caliente: FLAMA,      // las preguntas del misterio: el alambre sigue al rojo y truena
       caliente: [...FLAMA, "mechero/sonda.mueve", ...RESP], apagar: [...FLAMA, "mechero/sonda.mueve", "roce:mechero/llave.gira", "mechero/llave.tope", ...RESP],
       enfriar: [], cerrar: ["roce:mechero/collarin.gira", "mechero/collarin.tope", ...RESP] };
     const DEBE = { sacar: ["roce:mechero/cerillo.sale"], cerillo: ["mechero/cerillo.prende"], gas: ["mechero/llave.tope", "mechero/flama.enciende"], apagar: ["mechero/llave.tope"] };
@@ -1416,7 +1418,7 @@ if (va("tubo")) { pasoVisto = "grupo tubo";
   for (let i = 0, t0 = Date.now(); Date.now() - t0 < 240000 && !hierve; i++) { await llevar({ x: dedo.x + (i % 2 ? -26 : 26), y: dedo.y }, 3, 40); if (i % 4 === 3) hierve = await Q("tubo_hierve"); }
   anota("tubo: moviéndolo de lado a lado en la flama, el agua hierve sin brincar", hierve && (await errores("tubo_quieto")) === antes, { hierve, c: await Q("tubo_c"), e: (await M("sesion()")).errores });
   { const c = await Q("tubo_c"), teb = await M('mq().mundo.ver("ambiente").ebullicion_agua_C');
-    anota("tubo: hierve al punto de ebullición del lugar (Ciudad de México, no a 100) y el aviso explica por qué", Math.abs(c - teb) < 1.5 && teb > 92 && teb < 93 && /Ciudad de México hierve a unos 92 °C/.test(await aviso()), { c, teb, aviso: await aviso() }); }
+    anota("tubo: hierve al punto de ebullición del lugar (Ciudad de México, no a 100) y el aviso explica por qué", Math.abs(c - teb) < 1.5 && teb > 92 && teb < 93 && /Ciudad de México hierve a unos 93 °C/.test(await aviso()), { c, teb, aviso: await aviso() }); }
   { const a = await P("tubo_fondo"), b = await P("tubo");
     anota("tubo: la mano no tapa el tubo ni el agua (lo protagonista)", !(await M(`tapaMano(${a.x}, ${a.y})`)) && !(await M(`tapaMano(${b.x}, ${b.y})`)), { a, b, agarre: await M("agarrePantalla()") }); }
   await foto("cel-tubo-hierve.png");

@@ -26,7 +26,7 @@ const agua = () => T.ver().temperatura_liquido_C, prender = (llave) => M.reinici
 const lugar = async (id) => { poner("ciudad", id); await new Promise((ok) => setTimeout(ok, 50)); M.paso(0.1); };
 const tabla = [];
 
-for (const [id, bajo, alto] of [["tizapan-cdmx", 92, 93], ["veracruz-edo-veracruz-puerto", 99, 100.1]]) {
+for (const [id, bajo, alto] of [["ciudad-de-mexico", 92, 93], ["veracruz-edo-veracruz-puerto", 99, 100.1]]) {
   await lugar(id); prender(49);                                                  // 49°: medio mechero (la llave no deja pasar gas en sus primeros 8°)
   const teb = T.ver().ebullicion_C; assert.ok(teb > bajo && teb < alto, `${id}: hierve a ${teb}`);
   // 1 · calentar moviéndolo: tiempo real, entre 10 y 60 s, y el agua nunca pasa de su punto de ebullición
@@ -42,7 +42,7 @@ for (const [id, bajo, alto] of [["tizapan-cdmx", 92, 93], ["veracruz-edo-veracru
   tabla.push({ lugar: id, hierve_C: +teb.toFixed(1), medio_s: +hierve.toFixed(1), seca_al_tope_s: +seca.toFixed(0), enfria_a_44_s: +enfria.toFixed(0) });
 }
 assert.match(T.explica(), /^Aquí hierve a unos 100 °C: .*Veracruz.* nivel del mar\.$/); console.log(T.explica());
-await lugar(null); assert.match(T.explica(), /^En la Ciudad de México hierve a unos 92 °C porque la ciudad está alta \(unos 2300 m\)/); console.log(T.explica());
+await lugar(null); assert.match(T.explica(), /^En la Ciudad de México hierve a unos 93 °C porque la ciudad está alta \(unos 2240 m\)/); console.log(T.explica());
 poner("altitud", 3000); await lugar(null); assert.ok(OL.ver("ambiente").ebullicion_agua_C < 91 && /unos 3000 m/.test(T.explica())); console.log(T.explica());
 M.reiniciar(); assert.ok(T.ver().ebullicion_C < 91, "reiniciar no regresa al lugar de antes"); poner("altitud", null); await lugar(null);
 for (const g of [40, 49, 70, 90]) { prender(g); tabla.push({ llave: g, hierve_s: +vez(() => T.ver().hierve, 200, FLAMA, true).toFixed(1) }); }

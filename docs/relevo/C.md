@@ -1,4 +1,4 @@
-# Relevo del carril C (24 dic 2026, 05:06)
+# Relevo del carril C (24 dic 2026, 07:03)
 
 ## Encargo vigente: el grande de la mañana (24 dic, 04:58)
 Texto completo: `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`. Gato duerme: no esperar respuestas; lo que solo él decide se anota.
@@ -6,14 +6,19 @@ GitHub es solo respaldo: commits con `[skip ci]`, sin esperar corridas ni arregl
 
 | Paso | Qué | Estado |
 |---|---|---|
-| 1 | Mechero, etapa 1 (entrada y primeros 20 segundos) | código subido en `cd830a36`; faltan portada de Blender y pruebas (abajo) |
-| 2 | Propuestas en `docs/propuestas/`: separacion, balanza, estereoscopio, prensa-hidraulica y prensa-jeringas | pendiente |
-| 3 | Prototipo en rama nueva `prototipos/C-flama`: entrar a la flama, del cono de adentro a la zona más caliente | pendiente |
-| 4 | Reunión: `C:\Users\Gato\Documents\amoxtli-reunion\C.md` | pendiente |
+| 1 | Mechero, etapa 1 (entrada y primeros 20 segundos) | **subido:** `cd830a36`, portada de Blender `c6770750`, cuadros `62edb928`. Falta que Gato la pruebe |
+| 2 | Propuestas en `docs/propuestas/`: separacion, balanza, estereoscopio, prensa-hidraulica y prensa-jeringas | **subidas:** `c99ef262` |
+| 3 | Prototipo «Dentro de la flama» | **subido** en la rama `prototipos/C-flama`, seis vueltas. Aquí `plantilla/interactivos/sub-flama/` queda sin commit a propósito: va solo en su rama (`LEEME.md` tiene fuentes, vueltas y pedidos) |
+| 4 | Reunión: `C:\Users\Gato\Documents\amoxtli-reunion\C.md` | **escrito** con los seis; `RESUMEN.md` lo hizo B |
 
-**Siguiente paso exacto (paso 1):** portada en Blender (`node plantilla/modelos/mechero/fuentes/portada.mjs` con turno exclusivo), copiarla a la página
-(`copiar-a-la-pagina.mjs`), `npm run armar -- mechero`, y correr con turno `captura-mechero.mjs` con SOLO=arranque,motores · guia (ANCHO=360, 390, 412 y 1552) ·
-manos (ANCHO=412, cuadros) · zonas,extras,ancho · niveles,errores. Después **no** seguir con la etapa 2 del mechero: Gato la prueba primero.
+Pruebas en la PC (24 dic, 06:07 a 07:02), sin fallas al final: arranque y motores 27 · manos 17 (sin tarjeta de video: 49 cuadros por segundo, 35 con la
+mano) · zonas, extras y ancho 46 · niveles 18 · errores (con niveles, 39) · Guíame a 1552, 13; a 390, 12; a 412, 15; a 360, 14 pasos de 14.
+Prototipo en Chrome a 360, 433, PC y proyector: con tarjeta, nitidez completa; sin tarjeta, 40 cuadros afuera y 18 adentro. Nada se ha medido en un celular.
+Sin correr después de los últimos cambios: tubo, fisica, posturas, flama, seguro y conocer del mechero; y separación, termómetro y balanza completas.
+Por ver en la etapa 2: si la flama se metió al tubo, la mancha roja del tubo caliente tiene el corte muy marcado (`brillo` en `quemador.js`).
+
+**Siguiente paso exacto:** el encargo de la mañana está completo; esperar a Gato. **No** seguir con la etapa 2 del mechero ni conectar el prototipo hasta que él pruebe la etapa 1.
+Si pide seguir: etapa 2 del mechero (las prácticas todavía tienen el ritmo de antes: mucha lista y poca sorpresa).
 
 ## Quién soy
 - Carril C: mechero, separación, termómetro, balanza y demás piezas de química. Responde en español de México, corto.

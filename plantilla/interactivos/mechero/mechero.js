@@ -77,7 +77,7 @@ function pulso(v) { E[v] = true; clearTimeout(pulsos[v]); pulsos[v] = setTimeout
 let TLA = null;
 const CAL = crearCalidad({ alCambiar: (p, Q) => {
   TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad");     // cambia de malla y de material, sin recargar
-  renderer.setPixelRatio(Q.dpr());
+  renderer.setPixelRatio(Q.dpr()); LUZ.ahorrar(Q.nivel !== "alta");
   ajustarFisica();
   ajustar(); cambio();
 } });
@@ -86,7 +86,7 @@ renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 // 24 dic (pieza modelo): el laboratorio en penumbra; la flama ilumina la mesa, el metal y la manguera (luz.js). Sin contornos de tinta
-const LUZ = crearLuz({ escena, renderer }); LUZ.alCargar = () => cambio();
+const LUZ = crearLuz({ escena, renderer }); LUZ.alCargar = () => cambio(); LUZ.ahorrar(CAL.nivel !== "alta");
 const materialNPR = LUZ.materialNPR, materialRealce = () => realceDelKit("#6fd0ff");       // el realce de Guíame, claro sobre lo oscuro
 const alumbrar = () => LUZ.vestir(escena);           // lo que se acaba de poner en la mesa también recibe esta luz
 // ---------------------------------------------------------------- física visible (17 dic; fisica.js, docs/carriles/C.md)
@@ -299,7 +299,8 @@ function prepararModelo() {
   const mango = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.006, 0.011), madera); mango.position.x = 0.088;
   const resorte = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.012, 10), materialNPR({ name: "resorte", userData: { cv_tipo: "metal", cv_hex: "B9BCC2" } }));
   resorte.position.x = 0.07; resorte.rotation.x = Math.PI / 2;
-  brilloAlambre = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.03, 8, 1, true), new THREE.MeshBasicMaterial({ color: "#ff5a1f", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  brilloAlambre = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.03, 8, 1, true), new THREE.MeshBasicMaterial({ color: "#ff5a1f", transparent: true, opacity: 0, depthWrite: false }));
+  brilloAlambre.renderOrder = 6;                             // después de la flama y sin sumarse: si se suma al metal y al azul, sale blanco y no al rojo
   brilloAlambre.rotation.z = Math.PI / 2; brilloAlambre.raycast = () => {};
   // zona para agarrar (el alambre es muy delgado para el dedo)
   const zona = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.016, 0.022), new THREE.MeshBasicMaterial({ visible: false })); zona.position.x = 0.05; zona.userData.nombre = "sonda";
