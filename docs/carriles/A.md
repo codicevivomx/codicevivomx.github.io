@@ -877,7 +877,7 @@ ojo tapado del estereoscópico). Regla nueva en el estándar: **§13, «Blindaje
   Falta marca y modelo del cel.
 - **No se hizo** (no era del encargo o toca piezas de C): `mezcla.js` → mundo, `fenomenos.js`, `grafica.js`, Guíame con
   `M.estado()`, inspector `?ollin=1`, reglas M/N en `revisar-duenos.mjs`.
-- **Parte 3 · ambiente:** `kit/ollin/datos/lugares.json` (77 lugares de INEGI + Tizapán por omisión, ≈ 2300 m → 92.4 °C),
+- **Parte 3 · ambiente:** `kit/ollin/datos/lugares.json` (77 lugares de INEGI y, por omisión, la Ciudad de México, 2240 m → 92.6 °C),
   `kit/ollin/lugares.js`, selector `kit/ollin/donde.js` + `donde.css` («¿Dónde estás?», «Otra altitud…», temperatura del
   salón, «Usar mi ubicación» opcional: solo la altitud, sin guardar ni enviar). Página de prueba `interactivos/ollin/`
   (sin armado, como la de Maitl). Suite: `turno.mjs "probar-ollin-pagina" "node …/probar-ollin-pagina.mjs"` (Chrome,

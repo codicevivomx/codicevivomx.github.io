@@ -66,7 +66,7 @@ Estado: ✓ el código actual coincide · ⚠ hay que corregir · ? falta un dat
 | Punto de reblandecimiento | ≈ 820–825 °C | se dobla (esto sí deforma el tubo: solo con un error grave) |
 | Densidad | 2.23 g/cm³ | masa del tubo |
 
-- Prueba: calentar el tubo con agua nunca lo deforma (el agua lo mantiene a ≈ 92 °C); tubo vacío en la flama > X s → aviso de error; tubo a 300 °C + agua fría → se estrella.
+- Prueba: calentar el tubo con agua nunca lo deforma (el agua lo mantiene a ≈ 93 °C); tubo vacío en la flama > X s → aviso de error; tubo a 300 °C + agua fría → se estrella.
 
 ## 4. Cápsula de porcelana
 
@@ -82,13 +82,13 @@ Estado: ✓ el código actual coincide · ⚠ hay que corregir · ? falta un dat
 | Calor para evaporarla | 2257 J/g |
 | Punto de ebullición vs altitud | 1524 m → 94.7 °C · 1905 m → 93.4 · 2210 m → 92.4 · 2286 m → 92.1 · 2438 m → 91.6 |
 
-- Ciudad de México está a 2240 m → ≈ 92.3 °C. La escuela del piloto está en Tizapán San Ángel, Álvaro Obregón (CDMX). La alcaldía va de 2200 a 3700 m; Tizapán está en la parte baja, ≈ 2300 m (estimado, confirmar en un mapa de elevación) → **≈ 92 °C**. El termómetro usa 93 °C ⚠.
-- **Decisión (Gato, 15 dic): la altitud se calibra según el lugar**, no se fija en el código. Ollin tiene un parámetro de ambiente (altitud, temperatura ambiente) y calcula la ebullición con la presión del aire. Valor por defecto: la escuela del piloto (≈ 2300 m).
+- Ciudad de México está a 2240 m → ≈ 92.3 °C con esta tabla y **92.6 °C** con el cálculo de Ollin (atmósfera de la NASA y Antoine del NIST). El termómetro usa 93 °C ⚠.
+- **Decisión (Gato, 15 dic): la altitud se calibra según el lugar**, no se fija en el código. Ollin tiene un parámetro de ambiente (altitud, temperatura ambiente) y calcula la ebullición con la presión del aire. Valor por defecto: la Ciudad de México (2240 m; cambiado el 24 dic).
   - Selector «¿Dónde estás?»: lista de ciudades y alcaldías con su altitud (tabla dentro de la página, funciona sin internet) o escribir la altitud.
   - «Usar mi ubicación» opcional: se calcula en el aparato con una tabla de elevación de México incluida; nunca se guarda ni se envía (alumnos menores de edad).
-  - Bonus para enseñar (presión atmosférica, programa de la SEP): mover la altitud y ver cómo cambia el punto de ebullición (Veracruz ≈ 100 °C, CDMX ≈ 92 °C).
-- Ebullición a 2300 m verificada (ISA + Antoine): 76.6 kPa → **92.4 °C** (91.8–92.9 con el clima).
-- Prueba de Ollin: 8 mL de agua no pasan del punto de ebullición mientras quede agua; la energía para evaporarla toda es ≈ **7.5×** la de calentar solo el agua de 20 a 92 °C (6.55× si se cuenta también el vidrio del tubo). Corregido el 16 dic: antes decía 5.4×, que es de 0 a 100 °C.
+  - Bonus para enseñar (presión atmosférica, programa de la SEP): mover la altitud y ver cómo cambia el punto de ebullición (Veracruz ≈ 100 °C, CDMX ≈ 93 °C).
+- Ebullición a 2240 m con otra atmósfera estándar (ISA + Antoine): 77.15 kPa → **92.5 °C** (Ollin, con la de la NASA: 77.24 kPa → 92.6 °C; con ±1 kPa por el clima, 92.2–92.9).
+- Prueba de Ollin: 8 mL de agua no pasan del punto de ebullición mientras quede agua; la energía para evaporarla toda es ≈ **7.5×** la de calentar solo el agua de 20 a 93 °C (6.55× si se cuenta también el vidrio del tubo). Corregido el 16 dic: antes decía 5.4×, que es de 0 a 100 °C.
 - **Tiempos del tubo (Claude Science, 16 dic; modelo, sin medición publicada)**: tubo 16×150 mm, 8 mL, 2–4 cm en la flama. Al agua llega ≈ 7 % de la potencia (27–138 W). Estos son el **límite lento** (el modelo subestima cómo la flama abraza el fondo): hervir 104 s (0.4 kW) · 44 s (1.0 kW) · 21 s (2.1 kW); evaporar todo después 926 · 481 · 281 s. **Límite rápido** (10–30 % de la potencia): hervir 23–69 · 9–28 · 4–13 s; evaporar 151–454 · 61–182 · 29–86 s. Prueba: con el mechero medio, hierve entre **10 y 60 s**.
 - Ebullición violenta («brincos»): el agua salpica y puede saltar del tubo. Tlamatini debe pedir la boca del tubo apuntando lejos de uno y de los compañeros, y calentar moviendo el tubo.
 
@@ -108,7 +108,7 @@ Estado: ✓ el código actual coincide · ⚠ hay que corregir · ? falta un dat
 - Prueba: mano a menos de X cm de un objeto > 49 °C → rojo siempre, en todas las piezas (una sola regla en Tlamatini, leyendo la temperatura de Ollin).
 
 ## Pendientes (?)
-1. Altitud exacta de la escuela (Tizapán, ≈ 2300 m estimado): confirmar en un mapa de elevación.
+1. ~~Altitud del lugar por omisión~~: es la Ciudad de México, 2240 m, con fuente (24 dic).
 2. Tiempo real de ennegrecimiento de la cápsula en flama amarilla (video).
 3. ~~Tiempo para hervir 8 mL~~ calculado con modelo (16 dic); falta confirmarlo con un video o medición real.
 4. Distancia de la mano a la flama que ya es peligrosa (radiación), para el aviso sin contacto.
@@ -138,11 +138,11 @@ Estado: ✓ el código actual coincide · ⚠ hay que corregir · ? falta un dat
 Lo de arriba es la copia tal cual del fichero (versión de las 13:03 del 16 dic, con los valores verificados por Claude
 Science). Cada valor es una fila de `plantilla/modelos/kit-instrumentos/fuentes/probar-referencias-calor.mjs` (node,
 sin navegador: `node plantilla/modelos/kit-instrumentos/fuentes/probar-referencias-calor.mjs`). Cada fila sale **ok**,
-**MAL** o **PEND** (el valor todavía no vive en Ollin ni en el kit: no hay qué medir). Hoy: **43 ok · 0 MAL · 20 PEND**.
+**MAL** o **PEND** (el valor todavía no vive en Ollin ni en el kit: no hay qué medir). Hoy: **43 ok · 0 MAL · 19 PEND**.
 
 **Probado (ok):** flama azul 1200–1500 °C y ninguna zona sobre 1970 °C (datos); la amarilla calienta menos que la azul;
 potencia útil dentro de 0.4–2.1 kW; calor específico y de vaporización del agua (±1 %); los cinco puntos de ebullición
-contra altitud, Ciudad de México, el nivel del mar y la escuela del piloto (±0.5 °C); 8 mL de agua no pasan de la
+contra altitud, Ciudad de México (el lugar por omisión) y el nivel del mar (±0.5 °C); 8 mL de agua no pasan de la
 ebullición mientras queda agua; evaporar 8 g pide al menos su calor latente; el tubo con agua no llega a deformarse;
 umbrales de la mano 44 y 49 °C exactos, y el aviso y el rojo llegan al cruzarlos.
 
@@ -154,9 +154,9 @@ umbrales de la mano 44 y 49 °C exactos, y el aviso y el rojo llegan al cruzarlo
   La diferencia de centésimas es del paso de 50 ms del motor.
 - **Bandera `alambre_rojo` a 800 °C** (evento del mismo nombre; se quita al bajar de 775 °C, 25 °C de histéresis
   «ilustrativa» para que no parpadee). Ollin también dice si el alambre brilla (≥ 525 °C).
-- **Evaporar entre calentar: 7.5×** (la prueba da 7.45 de 20 a 92.4 °C). Con el vidrio del tubo de la mesa de prueba
-  (12 g) baja a 5.72×; el 6.55× del fichero es con su tubo.
-- **Hervir 8 mL con el mechero a medio gas: 39.2 s** (referencia 10–60 s), con la calibración de prueba (125 W útiles).
+- **Evaporar entre calentar: 7.5×** (la prueba da 7.43 de 20 a 92.6 °C). Con el vidrio del tubo de la mesa de prueba
+  (12 g) baja a 5.71×; el 6.55× del fichero es con su tubo.
+- **Hervir 8 mL con el mechero a medio gas: 39.3 s** (referencia 10–60 s), con la calibración de prueba (125 W útiles).
 - **Aviso de ebullición violenta** (evento `ebullicion_violenta`, con «atención» para Tlamatini): un recipiente con
   `boca_angosta: true`, quieto en la flama, avisa cuando le faltan 25 °C para hervir; se quita al agitarlo o sacarlo.
   Los 25 °C son de calibración y van marcados «ilustrativo» (es cuándo avisar, no física).
@@ -170,7 +170,7 @@ del alambre ±0.15 s (800 °C y enfriar) y ±0.2 s (900 °C) alrededor de la exp
 1. ~~«≈ 5.4×» (§5) no corresponde al tramo que dice~~: corregido en el fichero el 16 dic (ahora 7.5×).
 2. **El vidrio del tubo sube a ≈ 430 °C con agua adentro** en Ollin con la calibración de prueba (250 W sobre 12 cm²
    mojados con `h_pelicula_W_m2K` = 500). No llega a deformarse (525 °C), pero pasa del «uso repetido» de 230 °C y no es
-   creíble: el fichero dice que el agua lo mantiene a ≈ 92 °C. Es de la calibración, no del modelo: se fija con la
+   creíble: el fichero dice que el agua lo mantiene a ≈ 93 °C. Es de la calibración, no del modelo: se fija con la
    medición T1 (`docs/motor.md` §10). Queda como PEND visible en la prueba.
 3. **Valores «Código hoy» del mechero (`brilloCalor`, `T_HOLLIN`, 520 °C de la flama amarilla, 93 °C del termómetro,
    `CALOR` de `quemador.js`, y las constantes 1.1 s / 2.2 s y la bandera a 900 °C del alambre)** viven en piezas de C:
