@@ -50,6 +50,7 @@ for (const [ancho, alto] of ANCHOS) {
         const t = await A.evalua(`document.getElementById("paso-texto").textContent`); if (!textos.includes(t)) textos.push(t);
         const m = await j(`(() => { const c = document.getElementById("pasos").getBoundingClientRect(), o = document.getElementById("campo").getBoundingClientRect(), bs = [...document.querySelectorAll("#pasos .paso-acciones button")].filter((b) => b.getClientRects().length).map((b) => b.getBoundingClientRect()); return { bs: bs.length, chico: bs.some((r) => r.height < 43.5), tapa: __estereo.E.modo === "ocular" && c.top < o.bottom - 24 }; })()`);
         ok(m.bs > 0 && !m.chico && !m.tapa, `la tarjeta «${g.id}» se puede contestar y no tapa el campo ${JSON.stringify(m)}`);
+        ok(await A.evalua(`document.getElementById("ocular-pista").getClientRects().length === 0`), `el texto de «${g.id}» sale una sola vez`);
         const seguir = await A.evalua(`[...document.querySelectorAll("#pasos .paso-acciones button")].some((b) => b.textContent.trim() === "Seguir")`);
         if (seguir && await A.evalua(`[...document.querySelectorAll("#pasos .paso-acciones button")].some((b) => b.textContent.trim() === "Guardar en mi cuaderno")`)) await boton("#pasos .paso-acciones button", "Guardar en mi cuaderno");
         await boton("#pasos .paso-acciones button", seguir ? "Seguir" : "");

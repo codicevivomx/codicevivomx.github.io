@@ -918,7 +918,8 @@ function cuadro(t) {
   const pg = E.modo === "ocular" && guiaActual ? GUIA_OCULAR[guiaActual.control] : null;
   document.querySelectorAll("#ocular .guiada").forEach((el) => el.classList.remove("guiada"));
   if (pg) (pg.startsWith("perilla:") ? perillas[pg.slice(8)] : $(pg))?.classList.add("guiada");
-  $("o-pista-guia").textContent = guiaActual ? guiaActual.texto : pistaOcular(s);
+  { const tarjeta = $("pasos").classList.contains("en-ocular") && !$("pasos").hidden, txt = tarjeta ? "" : guiaActual ? guiaActual.texto : pistaOcular(s);   // la tarjeta ya lo dice: no se repite arriba
+    $("o-pista-guia").textContent = txt; $("ocular-pista").hidden = !txt && $("o-pista-nota").hidden; }
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0011 + 0.0006 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
   if (E.modo === "ocular") { pintarCampo(); if (C) anotar(s); }
