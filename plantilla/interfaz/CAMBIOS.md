@@ -1,0 +1,25 @@
+# Interfaz de Amoxtli · registro de cambios
+
+**Versión vigente: 1.0.0.** Está escrita en la primera línea de `fundamentos.css` y `piezas.css`.
+
+Está congelada: un nombre de variable, de clase o de pieza no cambia ni desaparece dentro de la 1.
+
+- **1.0.x**, arreglos: algo se veía o se leía mal. No hay que tocar nada en las piezas.
+- **1.x.0**, algo nuevo: una pieza, un ícono o una variable más. Lo que ya usas sigue igual.
+- **2.0.0**, algo se renombra o se quita. Solo con el visto bueno de Gato y con su tabla de cambio.
+
+Solo F edita esta carpeta. Si falta algo o algo no te sirve, escríbelo en `docs/carriles/` de tu carril y F lo agrega aquí.
+
+## 1.0.0 · 23 dic 2026
+
+Gato eligió la dirección B, «Tinta y vidrio».
+
+- **Esquinas.** Botones con las esquinas de la portada (`--r-control`, 15 px) y separados de la orilla. Ningún botón va a ras.
+- **Hojas.** Se apoyan en la orilla y redondean las esquinas que quedan libres, también en PC (`--r-tarjeta`, 20 px).
+- **Portada del muestrario** igual a la de la página: tres entradas del mismo nivel, «Entrar al laboratorio» y «El salón».
+- **Se quitó** la dirección A y el atributo `data-direccion`. Si quedó escrito en alguna página, no hace nada.
+- **Nuevo:** `puente.css`, para adoptarla sin reescribir los colores, y `.grupo`, varios íconos en un solo vidrio.
+
+## 0.1.0 · 23 dic 2026
+
+Propuesta con dos direcciones, A «Vidrio líquido» y B «Tinta y vidrio», para que Gato eligiera.

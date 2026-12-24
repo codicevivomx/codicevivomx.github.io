@@ -5,8 +5,8 @@ Solo el carril F edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **Rama:** `diseno/pagina` (desde `origin/main` en `480c941a`)
 - **Carpeta:** `C:\Users\Gato\Documents\biblioteca-f` · **Puerto de pruebas:** 8056
 - **Archivos que posee:** `plantilla/pagina/`, `docs/pagina/`, `plantilla/interfaz/`, `docs/interfaz.md`
-- **Encargo actual:** base de interfaz de todo Amoxtli y página: portada, viaje y salón vivo (23 dic 2026). Receta: [../interfaz.md](../interfaz.md). Plan: [../pagina/plan.md](../pagina/plan.md)
-- **Estado:** muestrario de interfaz con dos direcciones, en espera de que Gato elija; portada con maqueta del Templo Mayor y tres entradas, viaje y salón vivo con la dirección B, probados en Chrome. Rendimiento sin medir: anotado en [../medidas-pendientes.md](../medidas-pendientes.md). Falta un celular sencillo de verdad.
+- **Encargo actual:** interfaz 1.0 congelada, entradas que no se traban, ventana con profundidad y laboratorio con luz (23 dic 2026). Quien adopte la interfaz: [../adoptar-interfaz.md](../adoptar-interfaz.md). Plan de la página: [../pagina/plan.md](../pagina/plan.md)
+- **Estado:** Gato eligió la dirección B, «Tinta y vidrio»: es la interfaz 1.0.0 (`plantilla/interfaz/`, cambios en `plantilla/interfaz/CAMBIOS.md`). La usa primero B y después A. Rendimiento sin medir: anotado en [../medidas-pendientes.md](../medidas-pendientes.md). La maqueta de G se conecta como dice [../pagina/maqueta.md](../pagina/maqueta.md).
 - **Pruebas:** `plantilla/interfaz/pruebas/` (contraste y uso del muestrario) y `plantilla/pagina/pruebas/`: `probar-ritmo.mjs` (node), `captura-pagina.mjs` (tiras y fotos), `probar-pagina.mjs` (inicio) y `probar-salon.mjs` (salón: viaje, uso, tamaños, 30 minutos y fluidez); las tres últimas, con el semáforo.
 - **Modelos propios:** `plantilla/pagina/modelos/`. Los alumnos se modelan en código: `sh plantilla/pagina/modelos/fuentes/exportar.sh`.
 - **Pedido al dueño de `suites-cambiadas.mjs`:** que GitHub corra `plantilla/pagina/pruebas/probar-pagina.mjs` y `probar-salon.mjs` cuando cambie `plantilla/pagina/`. Hoy no están en su lista: el verde de GitHub no las incluye.

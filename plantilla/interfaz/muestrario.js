@@ -1,6 +1,6 @@
 // El muestrario: arma las cuatro pantallas y el catálogo con las piezas de piezas.js. Nada de esto se copia a los instrumentos.
 const $ = (s, r = document) => r.querySelector(s), cuerpo = document.body, H = document.documentElement;
-const S = { d: new URLSearchParams(location.search).get("d") || "b", p: +(new URLSearchParams(location.search).get("p") || 0), tema: "", nitido: false, proy: false };
+const S = { p: +(new URLSearchParams(location.search).get("p") || 0), tema: "", nitido: false, proy: false };
 
 // textos reales: portada (plantilla/pagina), Guíame y laminillas (microscopio y separación) y «¿Por qué?» (contenido/por-que)
 const POR = {
@@ -22,7 +22,7 @@ const arriba = (nombre) => `<div class="arriba">${nombre ? P.icono("Regresar a l
 const vistas = (lista, k) => `<div class="mandos">${P.icono("Acercar a", "ocular", { clase: "sobre acerca" })}${P.pestanas("Acercar a", lista, k, "sobre")}</div>`;
 const medida = (...a) => `<div class="medida superficie">${P.lectura(...a)}</div>`;
 const PANTALLAS = [
-  { id: "portada", nombre: "Portada", tema: "oscuro", fondo: "#0d1015", marco: [0.13, 0.6, 0.8], html: () => `<div class="velo"></div>${arriba("")}<div class="portada"><h1>Amoxtli</h1><p class="frase">El libro al que puedes entrar</p><p class="info">Gira, enfoca, mide y mezcla. Sin instalar nada y sin registro.</p><div class="filas"><button type="button" class="boton principal">Entrar al laboratorio${ic("siguiente")}</button><button type="button" class="boton sobre segundo">El salón</button></div></div>` },
+  { id: "portada", nombre: "Portada", tema: "oscuro", fondo: "#0d1015", html: () => `<div class="velo"></div><div class="arriba"><span class="hueco"></span><div class="grupo sobre">${P.icono("Pausar", "pausa")}${P.icono("Sonido", "mudo", { clase: "suena", "aria-pressed": "false" })}</div></div><div class="portada"><h1>Amoxtli</h1><p class="frase">El libro al que puedes entrar</p><p class="info">Gira, enfoca, mide y mezcla. Sin instalar nada y sin registro.</p><div class="entradas">${["Célula", "Flama", "Tenochtitlan"].map((t) => P.boton(t, { clase: "sobre" })).join("")}</div><div class="filas">${P.boton("Entrar al laboratorio", { clase: "principal" })}${P.boton(`El salón${ic("bajar")}`, { clase: "sobre" })}</div></div>` },
   { id: "micro", nombre: "Microscopio", tema: "claro", lado: true, fondo: "#fafafa", senal: [[0.368, 0.492], [0.538, 0.451]], marco: [0.19, 0.86, 0.5], html: () => `${arriba("Microscopio")}${P.senal("Gira aquí", 0, 0, "der")}<div class="lado">${vistas(["Completo", "Objetivos", "Platina", "Luz"], 0)}${medida("Aumento", "40", "×")}${guia("micro", 2)}</div>` },
   { id: "mesa", nombre: "Mesa", tema: "claro", lado: true, fondo: "#fafafa", senal: [[0.345, 0.748], [0.572, 0.59]], marco: [0.36, 0.72, 1], html: () => `${arriba("Separar una mezcla")}<div class="avisos">${P.aviso("cuidado", "Antes de encender", "Lentes puestos y cabello recogido.")}</div>${P.senal("Arrastra el vaso", 0, 0)}<div class="lado">${vistas(["Todo", "Balanza", "Filtrar", "Evaporar"], 2)}${medida("Cápsula vacía", "40.0", "g")}${guia("mesa", 1)}</div>` },
   { id: "ocular", nombre: "Ocular", tema: "oscuro", lado: true, fondo: "#0f1014", marco: [0.02, 0.42, 1], html: () => `${arriba("Cebolla")}<div class="lado"><div class="mandos ocu">${P.pestanas("Objetivo", ["4×", "10×", "40×"], 1, "sobre")}${P.desliza("Enfoque", { v: 38, uni: " %", clase: "sobre ahora" })}</div>${medida("Aumento", "100", "×")}${P.guia({ n: 7, de: 13, titulo: "Enfoca a 10×", texto: "Gira despacio el tornillo chico hasta que las células se vean nítidas.", estado: "mini" })}</div>` },
@@ -34,20 +34,19 @@ const foto = (id, cel) => `fondos/${id}-${cel ? "cel" : "pc"}.webp`;
 function encuadrar(caja, q) { const img = $(".escena img", caja), s = $(".senal", caja), E = $(".escena", caja), W = img.naturalWidth, H = img.naturalHeight, w = E.clientWidth, h = E.clientHeight; if (!W) return;
   let z = Math.max(w / W, h / H), y = (h - H * z) / 2; const cel = img.src.includes("-cel"), lado = $(".lado, .portada", caja);
   if (cel && q.marco) { const [a, b, min] = q.marco, arr = 70, alto = h - (lado ? lado.offsetHeight : 0) - arr; z = Math.max((w / W) * min, Math.min(w / W, alto / ((b - a) * H))); y = arr + alto / 2 - ((a + b) / 2) * H * z; if (min === 1) y = Math.min(0, Math.max(h - H * z, y)); }
-  // en PC, si la franja de B deja la escena más baja que la foto, la foto entra completa en vez de recortarse
+  // en PC, si la franja deja la escena más baja que la foto, la foto entra completa en vez de recortarse
   if (!cel && h / H < (w / W) * 0.97 && !caja.classList.contains("con-panel")) { z = h / H; y = 0; }
-  // en el proyector con A la tarjeta es ancha: la cámara se corre para que la pieza que se toca quede libre
-  const x = caja.dataset.tamano === "proyector" && caja.dataset.direccion === "a" && q.lado ? -w * 0.02 : (w - W * z) / 2; img.classList.toggle("corta", W * z < w - 2); img.style.setProperty("--izq", x > 2 ? 0 : 1); img.style.transform = `translate(${x}px, ${y}px) scale(${z})`; if (s && q.senal) { const [fx, fy] = q.senal[cel ? 1 : 0]; s.style.left = `${x + fx * W * z}px`; s.style.top = `${y + fy * H * z}px`; } }
+  const x = (w - W * z) / 2; img.classList.toggle("corta", W * z < w - 2); img.style.setProperty("--izq", x > 2 ? 0 : 1); img.style.transform = `translate(${x}px, ${y}px) scale(${z})`; if (s && q.senal) { const [fx, fy] = q.senal[cel ? 1 : 0]; s.style.left = `${x + fx * W * z}px`; s.style.top = `${y + fy * H * z}px`; } }
 // en el celular y en el proyector un aviso y la guía no compiten: mientras hay aviso, la guía se guarda en su renglón
 const justa = (caja = esc) => caja.dataset.tamano === "proyector" || (caja === esc && angosta());
 function minimizar(si, caja = esc) { const g = $(".guia", caja); g.dataset.estado = si ? "mini" : ""; $(".baja", g).setAttribute("aria-expanded", String(!si)); }
 function montar(caja, q, cel) { caja.className = `ax pantalla p-${q.id}${q.lado ? " con-lado" : ""}`; caja.style.background = q.fondo; caja.innerHTML = `<div class="escena"><img alt="" src="${foto(q.id, cel)}"></div>${q.html()}`; if ((cel || justa(caja)) && $(".avisos .aviso", caja)) minimizar(true, caja); const img = $("img", caja); img.onload = () => { if (caja.contains(img)) encuadrar(caja, q); }; encuadrar(caja, q); }
 function pintar() {
   const q = PANTALLAS[S.p], tema = S.tema || q.tema;
-  Object.assign(cuerpo.dataset, { direccion: S.d, tema }); cuerpo.toggleAttribute("data-nitido", S.nitido);
-  Object.assign(esc.dataset, { direccion: S.d, tema, tamano: S.proy ? "proyector" : "" }); esc.toggleAttribute("data-nitido", S.nitido);
+  cuerpo.dataset.tema = tema; cuerpo.toggleAttribute("data-nitido", S.nitido);
+  Object.assign(esc.dataset, { tema, tamano: S.proy ? "proyector" : "" }); esc.toggleAttribute("data-nitido", S.nitido);
   montar(esc, q, angosta()); cuerpo.style.setProperty("--foto", `url(${foto(q.id, innerWidth < 700)})`);
-  for (const s of document.querySelectorAll(".sala .pantalla")) Object.assign(s.dataset, { direccion: S.d }), s.toggleAttribute("data-nitido", S.nitido), encuadrar(s, PANTALLAS[1]);
+  for (const s of document.querySelectorAll(".sala .pantalla")) s.toggleAttribute("data-nitido", S.nitido), encuadrar(s, PANTALLAS[1]);
 }
 
 // ---------------------------------------------------------------- catálogo
@@ -90,15 +89,14 @@ function dialogo() { return `<h2 class="tit" id="confirma-t">¿Empezar de nuevo?
 
 $("#reporte").innerHTML = `<p class="ejemplo">Ejemplo con datos inventados</p><h1>Separación de mezclas</h1><p>Reporte de práctica</p><div class="a-mano"><span>Nombre (se escribe a mano)</span><span>Grupo</span><span>Fecha</span></div>
   <h2>Qué se quería saber</h2><p>Cuánta sal se puede recuperar de una mezcla de sal, arena y agua.</p><div class="dos"><div><h2>Qué se midió</h2>${P.tabla("Masas en gramos", ["Medida", "Masa (g)"], [["Sal al inicio", "10.0"], ["Cápsula vacía", "40.0"], ["Cápsula con sal seca", "49.2"], ["Sal recuperada", "9.2"]])}</div><div><h2>Resultado</h2>${P.lectura("Sal recuperada", "92", "%")}<p>9.2 g ÷ 10.0 g × 100</p></div></div><h2>Gráfica de otra práctica, caída libre</h2><div style="max-width:420px">${graf()}</div><h2>Qué concluyo</h2><div class="renglones"></div><p class="imprime" style="margin-top:28px"></p>`;
-$("#reporte .imprime").innerHTML = `<span class="ax" data-direccion="b" data-tema="claro">${P.boton("Imprimir", { icono: "imprimir", clase: "imp" })}</span>`;
+$("#reporte .imprime").innerHTML = `<span class="ax" data-tema="claro">${P.boton("Imprimir", { icono: "imprimir", clase: "imp" })}</span>`;
 $("#confirma").innerHTML = dialogo();
 
 // ---------------------------------------------------------------- la tira
-$("#direccion").outerHTML = P.pestanas("Dirección", ["A", "B"], S.d === "a" ? 0 : 1).replace('class="pestanas "', 'class="pestanas" id="direccion"'); $("#pantalla").outerHTML = P.pestanas("Pantalla", PANTALLAS.map((q) => q.nombre), S.p).replace('class="pestanas "', 'class="pestanas" id="pantalla"');
-$("#direccion").children[0].setAttribute("aria-label", "A, vidrio líquido"); $("#direccion").children[1].setAttribute("aria-label", "B, tinta y vidrio");
+$("#pantalla").outerHTML = P.pestanas("Pantalla", PANTALLAS.map((q) => q.nombre), S.p).replace('class="pestanas "', 'class="pestanas" id="pantalla"');
 $("#opciones").innerHTML = P.interruptor("Cambiar claro y oscuro", { id: "o-tema" }) + P.interruptor("Sin desenfoque", { id: "o-nitido", nota: "Para equipos lentos" }) + P.interruptor("Tamaño de proyector", { id: "o-proy" });
 const medirSala = () => $(".sala").style.setProperty("--zoom", $(".sala").clientWidth / 1280);
-addEventListener("elegida", (e) => { const t = e.target.parentElement; if (t.id === "direccion") { S.d = "ab"[e.detail]; pintar(); } if (t.id === "pantalla") { S.p = e.detail; pintar(); scrollTo(0, 0); } if (t.closest("#escenario .mandos:not(.ocu)")) t.parentElement.classList.remove("abierto"); });
+addEventListener("elegida", (e) => { const t = e.target.parentElement; if (t.id === "pantalla") { S.p = e.detail; pintar(); scrollTo(0, 0); } if (t.closest("#escenario .mandos:not(.ocu)")) t.parentElement.classList.remove("abierto"); });
 addEventListener("change", (e) => { if (e.target.id === "o-tema") S.tema = e.target.checked ? (PANTALLAS[S.p].tema === "claro" ? "oscuro" : "claro") : ""; else if (e.target.id === "o-nitido") S.nitido = e.target.checked; else if (e.target.id === "o-proy") S.proy = e.target.checked; else return; pintar(); });
 let antes = angosta(); addEventListener("resize", () => { medirSala(); if (antes !== angosta()) { antes = angosta(); pintar(); } else encuadrar(esc, PANTALLAS[S.p]); });
 
