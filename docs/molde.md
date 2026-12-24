@@ -56,6 +56,7 @@ el mismo cuadro y responden con esa fuerza. Suave: olas chicas y sonido bajo. Fu
 - `suena` está en `kit/sonidos/eventos.js`. `vibra` son milisegundos con fuerza 1.
 - Lo que se ve (olas, gotas) lo dibuja la pieza en `propio.js`: `momento({ que, donde, fuerza, cuando }) { … }`.
 - Un paso de la guía puede responder: `"al_entra_al_agua": { "variable": valor }`.
+- Lo que cuelga de un hilo (Maitl, control `cuelga`) avisa solo: `entra_agua`, `hundido`, `sale_agua`, `topa`, `fondo` y `tensa`, ya con su fuerza; no llevan `fuerte`. Si Ollin también avisa ese hecho, se declara uno de los dos.
 - Si lo sabe la pieza y no Ollin: `P.momento({ que, donde, fuerza })`.
 
 ## Minijuegos
@@ -94,6 +95,8 @@ En el `.js`: `conMinijuegos({ "mi-juego": () => import("./mini/mi-juego.js") })`
 | Mezclas y pH | `[termico, materia]` | `{ ...calibracion.json, ...calibracion-materia.json }` |
 | Lentes y enfoque | `[optica]` | `{}` |
 | Agua que sube al meter algo | `[fluidos]`, con `dtMs: 5` | no lleva |
+| Agua que entra o sale de una célula | `[osmosis]` | no lleva |
+| Gotas y papel bajo el cubreobjetos | `[laminilla]`, antes de `osmosis` | no lleva |
 
 - La evidencia de errores y «Ponte a prueba» no están conectados.
 - La predicción que se queda en la escala y su distancia al resultado: sale de la probeta cuando Gato la apruebe.

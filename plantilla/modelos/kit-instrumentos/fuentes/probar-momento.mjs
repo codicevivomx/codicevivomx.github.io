@@ -53,6 +53,18 @@ console.log("== orden, tope y errores");
 
 { let n = 1; const P = /** @type {any} */ (crearPieza({ id: "probeta-de-prueba", datos: datos({}), motores: [() => ({ get vivo() { return n; } })] })); n = 2; ok(P.motores.propio?.vivo === 2, "lo que un conector da con «get» sigue vivo (reporte de E)"); }
 
+console.log("== lo que cuelga de un hilo (Maitl)");
+{ const { conMaitl } = await import("../../../interactivos/kit/pieza/maitl.js"), T = { version: 1, controles: [{ id: "hilo", tipo: "cuelga", min: 0, max: 30, masa_g: 20, medio_cm: 1, fondo: "probeta" }] };
+  const cuelga = async (/** @type {any} */ momentos, /** @type {number} */ cm_s) => {
+    const oido = /** @type {any[]} */ ([]); CUADROS.length = 0; let t = 1000;
+    const P = /** @type {any} */ (crearPieza({ id: "probeta-de-prueba", datos: { ...datos(momentos), mesa: undefined, variables: [{ id: "hilo", inicial: 12, min: 0, max: 30 }] }, motores: [conMaitl(T), () => ({ nombre: "Tlahcuilo", momento: (/** @type {any} */ m) => oido.push(m) })] })); await P.listo;
+    P.motores.Maitl.CT.tomar("hilo"); for (let k = 0; k < 400; k++) { P.motores.Maitl.CT.empujar("hilo", -cm_s * 0.016); t += 16; const f = CUADROS.findLast(Boolean); CUADROS.length = 0; f?.(t); }
+    return { P, fondo: oido.filter((m) => m.que === "fondo") }; };
+  const s = await cuelga({ fondo: { vibra: 10 } }, 4), f = await cuelga({ fondo: { vibra: 10 } }, 60), nadie = await cuelga({}, 60);
+  ok(s.fondo.length >= 1 && f.fondo.length >= 1 && f.fondo[0].fuerza > 2 * s.fondo[0].fuerza && f.fondo[0].donde === "hilo", `toca el fondo: despacio ${s.fondo[0]?.fuerza.toFixed(2)}, de golpe ${f.fondo[0]?.fuerza.toFixed(2)}`);
+  ok(!nadie.fondo.length && !s.P.revisar().length, `lo que no está en "momentos" no molesta (${s.P.revisar().join("; ")})`);
+  const doble = await cuelga({ fondo: { vibra: 10 }, toca_el_fondo: { vibra: 10, fuerte: 40 } }, 4); ok(doble.P.revisar().some((/** @type {string} */ x) => x.includes("dos veces")), "el mismo hecho declarado con Ollin y con Maitl: revisar() lo dice"); }
+
 console.log("== pausa a media acción");
 { const Z = await pieza(M_BIEN); Z.anda(5); Z.P.poner("base", 4.3); Z.anda(3);
   const antes = JSON.stringify(Z.P.estado()); Z.P.pausar(); Z.P.pausar(); Z.oido.length = 0; Z.salta(45000); Z.anda(20);

@@ -1,6 +1,8 @@
 // Molde · Maitl: la mano. Declara lo que se agarra (tacto.json) y conecta el dedo con el control que toca.
 //   "gestos": [{ "control": "perilla_N", "nodo": "x_perilla", "eje": "x", "sentido": 1 }] · con un solo gesto, sin «nodo», sirve todo el dibujo.
 //   "momentos": { "entra_al_agua": { "vibra": 14 } }      ms con fuerza 1; un momento muy suave no vibra
+// Lo que cuelga de un hilo (control "cuelga") avisa qué tocó y con qué fuerza: entra_agua, hundido, sale_agua, topa, fondo, tensa. El que esté en
+// "momentos" se vuelve un momento. Si eso mismo ya lo avisa Ollin (entra_al_agua…), se declara solo uno: revisar() lo dice.
 // Agrega al estado: «en_tope» (algún control está en su máximo) y «<control>_tope» (−1, 0 o 1).
 import { proteger } from "../aviso-error.js";
 import { crearControles, limitarVibracion, VIBRA } from "../maitl-controles.js";
@@ -10,11 +12,14 @@ import { leerTacto } from "../tacto.js";
 /** @param {any} datosTacto */
 export const conMaitl = (datosTacto) => (/** @type {any} */ P) => {
   const T = leerTacto(datosTacto), vibra = limitarVibracion(vibrar), GESTOS = P.datos.gestos || [];
+  const MOM = P.datos.momentos || {};
+  for (const [deOllin, deMaitl] of [["entra_al_agua", "entra_agua"], ["queda_cubierto", "hundido"], ["sale_del_agua", "sale_agua"], ["toca_el_fondo", "fondo"]]) if (MOM[deOllin] && MOM[deMaitl]) P.problemas.push(`momentos: «${deOllin}» (Ollin) y «${deMaitl}» (Maitl) son lo mismo y sonarían dos veces: deja uno`);
   let porque = "";                                                     // por qué cambia: reiniciar no suena como si alguien girara el control
   const CT = crearControles(T.controles, {
     alCambiar(/** @type {string} */ id, /** @type {number} */ v) { P.cambiar(id, v, porque); },
     alTope(/** @type {string} */ id) { for (const c of Object.values(P.motores)) c.tope?.(id); vibra(VIBRA.tope); },      // UN aviso por llegada: lo cuenta Maitl
     alMuesca(/** @type {string} */ id) { for (const c of Object.values(P.motores)) c.muesca?.(id); vibra(VIBRA.muesca); },
+    alContacto(/** @type {any} */ c) { if (MOM[c.que]) P.momento({ que: c.que, donde: c.quien, fuerza: c.fuerza }); },
   });
   for (const id of CT.ids) if (id in P.E) CT.poner(id, P.E[id], { motivo: "reinicio" }); else P.problemas.push(`tacto.json: el control «${id}» no está en "variables"`);
   const rango = (/** @type {string} */ id) => { const c = T.controles[id]; return c && c.max > c.min ? c.max - c.min : 1; };
