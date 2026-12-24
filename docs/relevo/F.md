@@ -6,12 +6,12 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
 
 | Paso | Estado |
 |---|---|
-| 1. Cuatro pruebas del laboratorio | Clips y una ronda de corrección subidos. Falta ver esa corrección en pantalla y el reporte por prueba |
+| 1. Cuatro pruebas del laboratorio | **Terminadas**, vistas en 360, 433 y proyector. Falta mirar el último ajuste de Tamaños y dar el reporte por prueba |
 | 2. Propuestas | **Listas**: `docs/propuestas/escenario-*.md` y `panel-tlacuache.md` |
-| 3. Prototipo «laboratorio oscuro» | Rama `prototipos/f-laboratorio-oscuro`, vuelta 1 corregida. Faltan vueltas 2 a 5 |
-| 4. Reunión, `F.md` | **Listo.** Falta `B.md`: B lo verá todo escrito y le toca `RESUMEN.md`. Si no lo hace, revisar al final |
+| 3. Prototipo «laboratorio oscuro» | Rama `prototipos/f-laboratorio-oscuro`, vueltas 1 y 2 corregidas. Faltan 3 a 5 |
+| 4. Reunión | **Lista**: `F.md` escrito y B ya hizo `RESUMEN.md` |
 
-**Siguiente:** revisar las capturas de `%TEMP%/lab/c3` (las cuatro) y `%TEMP%/lab/o2` (prototipo); el registro está en `%TEMP%/lab/c3.log` y trae también `probar-entradas` y `probar-maqueta`. Los commits llevan `[skip ci]`.
+**Siguiente:** revisar `%TEMP%/lab/c4` (Tamaños) y `%TEMP%/lab/o3` (prototipo, vuelta 3). Los commits llevan `[skip ci]`.
 
 La carpeta `plantilla/interactivos/laboratorio-oscuro/` sale aquí sin seguimiento a propósito: vive en su propia rama. **No agregarla a `diseno/pagina`.**
 
@@ -26,7 +26,7 @@ A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B
 - Un tema está listo si su contenido de la SEP tiene una pieza principal en «listo». Hoy: 11 temas, 10 instrumentos, 11 contenidos y 21 en construcción.
 - Pedidos a B, en `docs/carriles/F.md`: unidad por contenido, el canal en el catálogo y Tenochtitlan como pieza.
 - «Entrar al laboratorio» de la portada **sigue llevando a la Biblioteca**.
-- `cuarto.js` y `escena.js` devuelven un dato más (`enseres`, `flama`). `probar-salon` ya pasó con ese cambio; **faltan `probar-entradas` y `probar-maqueta`**.
+- `cuarto.js` y `escena.js` devuelven un dato más (`enseres`, `flama`). `probar-salon`, `probar-entradas` y `probar-maqueta` ya pasaron con ese cambio.
 
 ## Qué quedó
 
