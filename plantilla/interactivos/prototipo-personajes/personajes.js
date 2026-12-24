@@ -15,10 +15,10 @@ const espera = (s) => new Promise((r) => { const fin = reloj + s; esperas.push([
 if (innerWidth >= 1700) app.dataset.tamano = "proyector";
 
 const proto = crearProbeta({ alCuadro: (p) => { manos?.pon(p); }, alFinal: () => salir() }), Q = proto.calidad;
-const renderer = new THREE.WebGLRenderer({ canvas: $("tres"), antialias: Q.p.antialias, alpha: true, powerPreference: "high-performance" }), lienzo = { value: new THREE.Vector2(1, 1) }; renderer.setClearColor(0, 0); renderer.autoClear = true;
+const renderer = new THREE.WebGLRenderer({ canvas: $("tres"), antialias: Q.p.antialias, alpha: true, powerPreference: "high-performance" }); renderer.setClearColor(0, 0); renderer.autoClear = true;
 const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), C = new THREE.PerspectiveCamera(26, 1, 0.05, 12);
 let manos = null, etapa = "carga", quien = null, turno = 0;
-const vest = await crearVestidor({ renderer, cargador, quieto }); manos = await crearMisManos({ renderer, cargador, lienzo, quieto });
+const vest = await crearVestidor({ renderer, cargador, quieto }); manos = await crearMisManos({ renderer, cargador, quieto });
 
 // ---------------------------------------------------------------- la cámara de afuera: a dónde mira, qué tan lejos y qué hueco de la pantalla usa
 const cam = { mira: V(0, 1, 0), dist: 6, el: 0.06, ox: 0, oy: 0 }; let vuelo = null;
@@ -101,7 +101,7 @@ async function salir() {
 // ---------------------------------------------------------------- el tiempo
 const animas = []; function anima(dura, hace) { return new Promise((r) => { animas.push({ t: 0, dura, hace, r }); }); }
 $("estilo").onclick = () => { const L = Object.keys(ESTILOS), i = (L.indexOf($("estilo").dataset.v) + 1) % L.length; ponEstilo(L[i]); }; function ponEstilo(n) { $("estilo").dataset.v = n; $("estilo").textContent = ESTILOS[n].nombre; $("estilo").style.fontSize = ESTILOS[n].nombre.length > 7 ? "9px" : ""; $("estilo").setAttribute("aria-label", `Mano transparente: ${ESTILOS[n].nombre}. Tocar para cambiar`); manos.estilo(n); }
-function medida() { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr())); renderer.setSize(innerWidth, innerHeight, false); renderer.getDrawingBufferSize(lienzo.value); if (etapa === "elige") { const v = innerWidth / innerHeight < 0.95; if (v !== vest.vertical) { vest.acomoda(v); vest.modo("elige", quien); } } if (!vuelo && ["elige", "prepara", "fin"].includes(etapa)) Object.assign(cam, encuadre()); }
+function medida() { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr())); renderer.setSize(innerWidth, innerHeight, false); if (etapa === "elige") { const v = innerWidth / innerHeight < 0.95; if (v !== vest.vertical) { vest.acomoda(v); vest.modo("elige", quien); } } if (!vuelo && ["elige", "prepara", "fin"].includes(etapa)) Object.assign(cam, encuadre()); }
 addEventListener("resize", medida); let t0 = 0, dprAntes = 0;
 function cuadro(ahora) {
   requestAnimationFrame(cuadro); const dt = Math.min(0.05, (ahora - t0) / 1000 || 0.016); t0 = ahora; reloj += dt; for (let i = esperas.length; i--;) if (reloj >= esperas[i][0]) esperas.splice(i, 1)[0][1]();

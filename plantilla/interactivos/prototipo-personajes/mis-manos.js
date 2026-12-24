@@ -2,26 +2,23 @@
 // Aquí solo se dice dónde va cada una: la derecha sostiene el hilo y la izquierda pone la liga. Todo en metros; la cámara calca la del agua de E.
 import * as THREE from "three";
 import { crearManos, registrarMano } from "../kit/manos.js";
-import { vestirMano } from "../manos/personaje.js";
+import { crearPersonaje, MANO_PERSONAJE } from "../manos/personaje.js";
 import { uSolVista } from "../kit/npr.js";
 
-registrarMano("personaje", { url: "manos/personaje.glb", aspecto: "propio", posturas: { pellizco: "pellizcar", "puño": "apretar", palma: "recorrer", dos_dedos: "pellizcar", punta: "pellizcar", lapiz: "cerillo" } });
+registrarMano("personaje", MANO_PERSONAJE);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), OJO = 0.7, SOL = V(-0.55, 0.9, 0.75).normalize(), CM = 1 / (Math.PI * 1.29 * 1.29), TAMANO = 0.62;
 
-export async function crearMisManos({ renderer, cargador, lienzo, quieto = false }) {
-  const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(20, 1, 0.05, 3); let P = null, manos = [], persona = undefined, t = 0, desde = 0, estilo = "suave", fase0 = "", E = null;
+export async function crearMisManos({ renderer, cargador, quieto = false }) {
+  const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(20, 1, 0.05, 3); let P = null, manos = [], persona = undefined, listas = null, t = 0, desde = 0, estilo = "suave", E = null;
   escena.add(new THREE.HemisphereLight(0xffffff, 0x35507a, 2.2)); const sol = new THREE.DirectionalLight(0xffffff, 2.4); sol.position.copy(SOL); escena.add(sol);
   /** persona: uno de los cuatro, o null para las manos de siempre */
-  async function viste(id) {
-    if (persona === id) return; for (const m of manos) m.M.raiz.removeFromParent(); persona = id; manos = [];
-    for (const lado of ["der", "izq"]) {
-      let U = null; const M = crearManos({ escena, renderer, cargador, lado, particulas: 0, escala: TAMANO, ...(id ? { modelo: "personaje", vestir: (_m, u) => { U = u; return null; } } : {}) }); await M.cargar(); M.raiz.scale.set(lado === "izq" ? -TAMANO : TAMANO, TAMANO, TAMANO);
-      const W = id ? vestirMano(M.raiz, { persona: id, prenda: "bata", estilo, lienzo }) : null; manos.push({ M, W, U: () => U, s: lado === "der" ? 1 : -1, p: V(0, -0.3, 0), v: V(), postura: "", q: new THREE.Quaternion() });
-    }
-    M0();
+  function viste(id) {
+    if (persona !== undefined && !persona === !id) { persona = id; for (const m of manos) m.YO?.persona(id); return listas; }
+    for (const m of manos) m.M.raiz.removeFromParent(); persona = id;
+    manos = ["der", "izq"].map((lado) => { const YO = id ? crearPersonaje({ renderer, persona: id, prenda: "bata", estilo }) : null, M = crearManos({ escena, renderer, cargador, lado, particulas: 0, escala: TAMANO, ...(YO ? { modelo: "personaje", vestir: YO.vestir } : {}) }); M.hayQueVer(loQueSeVe, camara); return { M, YO, s: lado === "der" ? 1 : -1, p: V(0, -0.3, 0), v: V(), postura: "", q: new THREE.Quaternion() }; });
+    return listas = Promise.all(manos.map((m) => m.M.cargar()));
   }
-  const M0 = () => { for (const m of manos) { m.M.hayQueVer(loQueSeVe, camara); m.M.mostrar(m.W ? "base" : "pellizcar"); } };
-  const postura = (m, n) => { if (m.postura === n) return; m.postura = n; const k = m.W ? n : ({ hilo: "pellizcar", base: "recorrer" })[n] || n; m.M.pose(k); m.W?.posar(n); };
+  const postura = (m, n) => { if (m.postura === n) return; m.postura = n; m.M.pose(m.YO ? n : { hilo: "pellizcar", base: "recorrer" }[n] || n); };
 
   /** Lo que importa en este paso: la escala junto al agua (o junto a la liga), la superficie y lo que está bajo el dedo. */
   function loQueSeVe() {
@@ -30,12 +27,12 @@ export async function crearMisManos({ renderer, cargador, lienzo, quieto = false
   }
   /** La cámara de three, igual a la del agua: el ojo a 70 cm, mirando de frente a (cam.x, cam.y), que cae en el punto (ox, oy). */
   function calca() { const { W, H, k, cam, vista } = P; camara.fov = 2 * Math.atan(H / k / 2 / 70) * 180 / Math.PI; camara.aspect = W / H; camara.position.set(cam.x / 100, cam.y / 100, OJO); camara.quaternion.identity(); camara.setViewOffset(W, H, W / 2 - vista.ox, H / 2 - vista.oy, W, H); camara.updateMatrixWorld(); }
-  const enMundo = (px, py, z, f) => { const s = (0.7 - z) / 0.7; return f.set((P.cam.x + (px - P.vista.ox) / P.k) / 100 * 1, (P.cam.y + (P.vista.oy - py) / P.k) / 100, z).sub(camara.position).multiplyScalar(1).add(camara.position).setZ(z).lerp(camara.position.clone().setZ(z), 1 - s); };
+  const enMundo = (px, py, z, f) => { const s = (OJO - z) / OJO / P.k / 100; return f.set(camara.position.x + (px - P.vista.ox) * s, camara.position.y + (P.vista.oy - py) * s, z); };
   const meta = V(), de = V(), eje = V(), a = V(), ABAJO = V(0, -1, 0);
 
   function paso(dt) {
     if (!P || !manos.length) return; t += dt; calca(); uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
-    if (P.fase !== fase0) { fase0 = P.fase; } const s = t - desde, T = P.T, mira = E === "presenta";
+    const s = t - desde, T = P.T, mira = E === "presenta";
     for (const m of manos) {
       const l = m.s; let ajuste = 15, gira = 0, conEje = false;
       if (mira) {      // primero me veo las manos: suben, se voltean, se cierran y se abren
@@ -47,11 +44,11 @@ export async function crearMisManos({ renderer, cargador, lienzo, quieto = false
         const pone = P.fase.startsWith("liga"), jala = P.dedo && P.dedo[2] === "liga"; if (pone) meta.set((T.x - 1.46 - (jala ? -0.12 : 1.5)) / 100, (T.liga * CM - (jala ? 0 : 0.5)) / 100, jala ? 0.004 : 0.016); else enMundo(-240, P.H * 0.9, 0.03, meta); de.set(-0.8, -0.5, 0.28); postura(m, pone ? "pellizcar" : "base"); ajuste = jala ? 30 : 13;
       }
       de.normalize(); if (!quieto) meta.y += 0.0004 * Math.sin(t * 1.7 + l); for (let r = dt; r > 0; r -= 0.006) { const h = Math.min(r, 0.006); m.v.addScaledVector(a.copy(meta).sub(m.p), ajuste * ajuste * h).multiplyScalar(Math.exp(-2 * 0.78 * ajuste * h)); m.p.addScaledVector(m.v, h); } if (quieto) m.p.copy(meta);
-      const q = conEje && m.W ? m.M.orientarEje(camara, ABAJO, de) : m.M.orientarDesde(camara, de, gira); m.q.slerp(q, 1 - Math.exp(-dt * 9)); m.M.colocar(m.p, m.q);
-      if (m.W) { m.M.raiz.quaternion.copy(m.q); m.M.raiz.position.copy(m.p).sub(a.copy(conEje || m.postura === "pellizcar" ? m.M.agarre(m.postura) : V(0, 0.08, 0)).multiply(m.M.raiz.scale).applyQuaternion(m.q)); }
-      m.M.paso(dt); if (m.W) { m.W.brazo(eje.copy(m.p).addScaledVector(de, 0.5)); m.W.paso(dt); m.W.clara(m.U()?.uClara.value ?? 0); }
+      const q = conEje && m.YO ? m.M.orientarEje(camara, ABAJO, de) : m.M.orientarDesde(camara, de, gira); m.q.slerp(q, 1 - Math.exp(-dt * 9)); m.M.colocar(m.p, m.q);
+      m.M.raiz.quaternion.copy(m.q); m.M.raiz.position.copy(m.p).sub(a.copy(m.M.agarre()).multiply(m.M.raiz.scale).applyQuaternion(m.q));      // el resorte ya va aquí: sin el retraso del kit
+      m.M.paso(dt); m.YO?.brazo(eje.copy(m.p).addScaledVector(de, 0.5)); m.YO?.paso(dt, m.M);
     }
   }
-  return { escena, camara, viste, paso, pon(p) { P = p; }, etapa(e) { E = e; desde = t; if (e === "presenta") for (const m of manos) { m.p.set(0.1 * m.s, -0.2, 0.02); m.v.set(0, 0, 0); m.M.mostrar(m.W ? "base" : "pellizcar"); m.postura = ""; } }, estilo(n) { estilo = n; for (const m of manos) m.W?.estilo(n); },
-    clara: () => manos.map((m) => +(m.W ? m.U()?.uClara.value ?? 0 : m.M.ver?.().clara ?? 0).toFixed(2)), manos: () => manos, get persona() { return persona; } };
+  return { escena, camara, viste, paso, pon(p) { P = p; }, etapa(e) { E = e; desde = t; if (e === "presenta") for (const m of manos) { m.p.set(0.1 * m.s, -0.2, 0.02); m.v.set(0, 0, 0); m.M.mostrar(m.YO ? "base" : "recorrer"); m.postura = ""; } }, estilo(n) { estilo = n; for (const m of manos) m.YO?.estilo(n); },
+    clara: () => manos.map((m) => m.M.estado().clara), manos: () => manos, get persona() { return persona; } };
 }
