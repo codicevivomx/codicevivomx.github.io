@@ -67,7 +67,7 @@ void main() {
   else if (m == 3) { vec3 b = cal(px, cerca, medio, nt, roca); float x = abs(fract(vM.x / 1.55) - .5) * 1.55, d = max(px * .7, .012); a = mix(b, vec3(.045, .235, .42) * (.82 + .36 * r3), smoothstep(.40 + d, .40 - d, x) * (1. - .30 * smoothstep(.565, .595, lomas(3.1, .4)))); roca *= .6; }
   else if (m == 5) a = vec3(.045, .235, .42) * (.82 + .36 * r3);
   else if (m == 23 || m == 24) { // cuerpo de la serpiente: escamas pintadas sobre estuco, vientre claro
-    vec3 e = escama(vM), c0 = m == 23 ? vec3(.040, .235, .40) : vec3(.60, .33, .075), b = cal(px, cerca, medio, nt, roca); float v = smoothstep(1.02, 1.08, abs(vM.x)), gas = smoothstep(.595, .625, lomas(1.2, .4)) * medio; a = c0 * (.66 + .62 * e.y) * (.84 + .3 * r3); a = mix(a, a * 1.35 + .02, e.z * .35);
+    vec3 e = escama(vM), c0 = m == 23 ? vec3(.040, .235, .40) : vec3(.60, .33, .075), b = cal(px, cerca, medio, nt, roca); float v = smoothstep(1.02, 1.08, abs(vM.x)), lo = lomas(1.2, .4) + (e.x - .5) * .05, claro = smoothstep(.54, .64, lo) * medio, gas = smoothstep(.628, .650, lo) * medio; a = c0 * (.66 + .62 * e.y) * (.84 + .3 * r3); a = mix(a, a * 1.35 + .02, e.z * .35); a = mix(a, a * 1.18 + vec3(.075, .085, .085), claro * .55);
     a = mix(a, m == 23 ? vec3(.012, .045, .075) : vec3(.16, .06, .02), e.x * .85); a = mix(a, b, max(v, gas * .55)); nt.xy = nt.xy * .8 + vec2(0., (e.z - .35) * .30) * cerca * (1. - v); roca = 0.; rug = .62; esp = .035; }
 #ifdef TALLA
   else if (m == 4 || (m >= 18 && m <= 22)) { // basalto tallado y pintado: el grano se toma por tres caras para que no se estire; el pigmento se gastó en los salientes

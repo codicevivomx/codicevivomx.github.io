@@ -23,7 +23,7 @@
  },
  "pie": {
   "ojo": [-60.9, 22.2, 2.0], "mira": [0.96, 0.075, 0.262],
-  "ancho": {"alto_grados": 64, "max_aspecto": 2.4}, "alto": {"ancho_grados": 55, "ojo": [-60.6, 22.9, 2.3], "mira": [0.90, -0.03, 0.42]},
+  "ancho": {"alto_grados": 64, "max_aspecto": 2.4}, "alto": {"ancho_grados": 50, "ojo": [-60.6, 22.9, 2.3], "mira": [0.90, -0.03, 0.36]},
   "cerca": 0.3, "lejos": 90000, "exposicion": 0.55, "tono": [1, 1, 1], "brillo": 0.05, "polvo": 9, "rebotes": 0.32,
   "bruma": [0.00004, 360, 0.94], "ventana": [60, 130],
   "nubes": {"cubre": 0.46, "celda": 1.0, "semilla": 8.3, "capa": [1900, 2900], "claro": [0, 14, 0.2], "pasos": 260},
