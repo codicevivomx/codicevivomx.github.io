@@ -237,3 +237,8 @@ Estado real en `docs/motores.md`. Para darlos por listos te pido, sin tocar yo t
   por motor, como `docs/ollin-cambios.md`;
 - que `coleccion` pueda venir de un archivo de la pieza (hoy va escrita en la llamada a `crearCuaderno`);
 - ninguna pieza real los usa todavía: solo `amatl/`. `npm run revisar:motores` lo muestra.
+
+## 24 dic · Prueba de lectura
+
+- **D la tomó para el molde:** cada pieza nueva nace con su `contenido/lectura/<pieza>.json`. Copió la versión `c45762a2`; la de esta rama ya trae un caso más, el texto cortado por la orilla.
+- **D ya arregló `probador.mjs`** para `.svg`, `.png` y `.jpg`, en `integracion/ronda-4` (`d9c2d996`). Aquí llega al unir esa rama; mientras, esos dibujos no cargan en las pruebas.

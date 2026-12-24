@@ -11,11 +11,11 @@ Encargo: `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`. Todo se sube con 
 
 | Paso | Estado | Lo que sigue |
 |---|---|---|
-| 1a. Prueba de lectura | Escrita y subida, **sin correr**: `revisar-lectura.mjs` y `contenido/lectura/` | Correr `--prueba` con turno, corregir, avisar a D |
-| 1b. Revisión de atractivo | Faltan las capturas (van en el mismo turno) | Verlas una por una y escribir `docs/revision-atractivo.md`, cada pieza según su nivel (regla 13) |
-| 2. Propuestas | **Hecho:** `docs/propuestas/` probeta, ph, peso-y-masa y termometro-rediseno | — |
-| 3. Prototipo de la probeta | Empezado | `plantilla/interactivos/prototipo-probeta/`, rama `prototipos/e-probeta` (se guarda con un índice aparte, sin cambiar de rama la carpeta) |
-| 4. Reunión | Falta | Escribir `amoxtli-reunion/E.md`; si ya están los otros seis, `RESUMEN.md` |
+| 1a. Prueba de lectura | **Hecha y demostrada** (06:20): rechaza la probeta de hoy, 1.03 a 1, y aprueba el caso bueno en los cuatro tamaños. D ya la tiene para el molde | Volver a correr `--prueba`: después se agregó «cortado por la orilla». Falta comparar sin tarjeta gráfica (`probeta --comparar`) |
+| 1b. Revisión de atractivo | **Hecha:** `docs/revision-atractivo.md` | — |
+| 2. Propuestas | **Hechas:** `docs/propuestas/` probeta, ph, peso-y-masa y termometro-rediseno | — |
+| 3. Prototipo de la probeta | Funciona. Vuelta 1 escrita, sin ver | `plantilla/interactivos/prototipo-probeta/`, rama `prototipos/e-probeta` (se guarda con un índice aparte, sin cambiar de rama la carpeta). Faltan las vueltas 2 a 5 y pasar la prueba de lectura |
+| 4. Reunión | **Hecha:** `amoxtli-reunion/E.md`. El resumen lo escribió B | — |
 
 GitHub: la corrida de `a1bb5ace` se canceló al subir `bdb0dcde` (1169 bien y 0 mal en lo que alcanzó). La de `bdb0dcde` seguía corriendo a las 04:20; ya no se consulta.
 
