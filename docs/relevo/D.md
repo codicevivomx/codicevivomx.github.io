@@ -17,13 +17,15 @@
 
 **Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. Falta correr `probar-toques-navegar.mjs`: diez caminos para ver cuándo pasa (del 8 al 10, los dos cambios del probador que señaló A). Si solo pasa en la prueba, se corre un Chrome por mesa (`MESA=`); un celular real lo confirma.
 
-**Toque perdido, SIN RESOLVER (24 dic, 16:56):** después de un gesto de dos dedos y de cambiar de página, a veces Chrome ya no entrega el toque, solo clic de ratón. Medido con 6 repeticiones, cada una en su Chrome (`probar-toque-repetido.mjs`):
+**Toque perdido, SIN RESOLVER (24 dic, 17:31):** después de un gesto de dos dedos y de cambiar de página, a veces Chrome ya no entrega el toque, solo clic de ratón. Medido con 6 repeticiones, cada una en su Chrome (`probar-toque-repetido.mjs`):
 
 - Llega siempre: páginas vacías con y sin gesto (6 de 6 y 6 de 6), mesas sin gesto (6 de 6).
 - Se pierde a veces: mesas con dos dedos (llega 3 de 6), mesas con dos dedos y por el enlace (4 de 6). A los 3 s sigue igual.
 - Balanza a termómetro con dos dedos: llega 1 de 6 al abrir y 6 de 6 a los 3 s. Falta su control sin gesto.
 - Soltar los dedos uno por uno no lo arregla. Lo escrito a las 16:23 («resuelto») era falso.
-- En la fila: `bateria-base.mjs repetido2` con `OTRA=` una copia de `main`: dice si ya pasaba en lo publicado, si pasa con 4 s de calma, y el control sin gesto.
+- **Con 4 s de pausa entre el gesto y el cambio de página se pierde siempre** (piezas 0 de 6, mesas 0 de 6) y no se recupera a los 3 s. Sin gesto, balanza a termómetro llega 6 de 6.
+- Lo publicado en `main` (`290eb263`), sin pausa: 5 de 6 con dos dedos y 6 de 6 sin gesto. No se midió con pausa: aún no se sabe si el defecto es nuevo.
+- En la fila: `bateria-base.mjs repetido3` con `OTRA=` una copia de `main` (`git archive origin/main plantilla/interactivos`): siempre con pausa, cambia una cosa a la vez.
 - No se ha probado en un celular real. No se agrega a «fallas conocidas» sin preguntar. «Base lista» NO se ha avisado.
 
 **Pasan con Maitl 1.10.2:** `camara`, `gestos`, `mechero` (con el arreglo de C), `huecos360` y `huecos1280`. Cada mesa pasa en su propio Chrome; las tres juntas en uno, no, por el toque perdido.
