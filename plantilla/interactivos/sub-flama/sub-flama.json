@@ -1,0 +1,5 @@
+{
+  "id": "sub-flama",
+  "nombre": "Dentro de la flama",
+  "coleccion": [{ "id": "pared", "nombre": "El fuego está en la pared", "pista": "Entra al cono azul y prende el cerillo desde ahí." }]
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060912">
+<title>Dentro de la flama · Amoxtli</title>
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../../interfaz/piezas.css">
+<link rel="stylesheet" href="../kit/cuaderno.css">
+<link rel="stylesheet" href="sub-flama.css">
+<link rel="preload" href="../mechero/laboratorio.webp" as="image">
+<script src="../kit/arranque.js"></script>
+<script type="module" src="flama.js"></script>
+</head>
+<body class="ax" data-tema="oscuro">
+<canvas id="lienzo" role="img" aria-label="La flama azul de un mechero, de cerca. En medio del cono de adentro hay un cerillo sin prender, detenido con un alfiler."></canvas>
+<header>
+  <a id="regresar" class="boton sobre regresar" href="../mechero/"></a>
+  <button id="salir" class="boton sobre regresar" type="button" hidden></button>
+  <button id="sonido" class="boton sobre icono" type="button" aria-pressed="false" aria-label="Quitar el sonido"></button>
+</header>
+<div id="columna">
+  <section id="dice" aria-live="polite"><h1 id="titulo">El cerillo está dentro de la flama.</h1><p id="texto">¿Por qué no se prende?</p></section>
+  <div id="abajo">
+    <div id="paso-entrar"><button id="entrar" class="boton principal" type="button"></button><p class="nota">o desliza hacia arriba</p></div>
+    <div id="paso-gas" hidden>
+      <div class="desliza sobre ahora"><label for="gas">Llave del gas</label><output id="cuanto" for="gas"></output><input id="gas" type="range" min="15" max="100" step="1" value="62" style="--v:.553"><span aria-hidden="true">Menos</span><span aria-hidden="true">Más</span></div>
+      <p class="nota">Modelo: los puntos son gas. No están a escala.</p>
+    </div>
+    <div id="paso-final" hidden>
+      <p id="porque"><strong>¿Por qué?</strong> El gas no arde dentro del cono: empieza a arder en la pared azul. Al bajarle, la punta, que es lo más caliente, llegó hasta el cerillo.</p>
+      <div class="botones"><button id="otra" class="boton principal" type="button"></button><span id="mi-cuaderno"></span></div>
+      <p class="nota" id="aviso" role="status">En el laboratorio, esto lo hace tu maestro.</p>
+    </div>
+  </div>
+</div>
+<p id="lectura" class="marca" hidden><span>Dentro del cono</span><b>300 a 350 °C</b></p>
+<p id="m-dentro" class="marca" hidden><span>Dentro del cono</span><b>300 a 350 °C</b></p>
+<p id="m-punta" class="marca" hidden><span>Justo en la punta</span><b>1200 a 1500 °C</b></p>
+<svg id="rayas" aria-hidden="true"><path id="r-dentro"/><path id="r-punta"/></svg>
+</body>
+</html>
