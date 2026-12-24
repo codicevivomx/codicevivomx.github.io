@@ -28,6 +28,9 @@ vec3 aire(vec3 c, vec3 P) { vec3 v = P - uOjo; float d = length(v); vec3 t = air
 uniform highp sampler2DShadow uSombra; uniform highp sampler2D uSombraZ; uniform mat4 uSM[4]; uniform vec4 uSMi[4]; uniform vec2 uSR[4], uSE; uniform int uNS;      // uSMi: ancho de la zona en metros, sesgo, alto típico de lo que tapa, fondo de la zona en metros. uSR y uSE: dónde empieza cada zona en la textura y qué parte ocupa
 vec2 enZona(vec2 u, int i) { return uSR[i] + u * uSE; }
 float sombraEn(vec3 P, vec3 N, float azar) {
+#ifdef SIN_SOMBRA
+  return step(0., dot(N, uSol));      /* para medir cuánto cuesta */
+#else
   float ndl = max(dot(N, uSol), 0.); if (ndl <= 0.) return 0.;
   for (int i = 0; i < uNS; i++) {
     float tx = uSMi[i].x, tam = 1. / (float(textureSize(uSombraZ, 0).y) * uSE.y); vec3 q = (uSM[i] * vec4(P + N * tx * tam * (1.2 + 1.6 * (1. - ndl)), 1.)).xyz * .5 + .5; float or = i < uNS - 1 ? .010 + .05 * azar : .010; if (any(lessThan(q.xy, vec2(or))) || any(greaterThan(q.xy, vec2(1. - or)))) continue;      // la orilla de la zona se deshace en puntos: no se ve el cambio de una a otra
@@ -39,5 +42,6 @@ float sombraEn(vec3 P, vec3 N, float azar) {
     return s / float(SOMBRA_N);
   }
   return 1.;
+#endif
 }
 #endif

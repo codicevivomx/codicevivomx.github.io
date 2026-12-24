@@ -11,7 +11,34 @@
 - **Pesado aquí** es todo lo que usa la tarjeta de video, abre Chrome o Blender, o arma geometría: `ciudad.py`, `vuelo.py`, `choques.py`, `visto.py`, `volar.py`, `arcilla.py`, `empaca_vuelo.py`, `captura.mjs` y los videos. Uno tras otro, nunca en paralelo. Medidas como ligeras (menos de 10 s y 0.3 GB), pero en la vuelta van igual dentro del turno: `prueba-dibujo.mjs` y `prueba-sombras.mjs`. Ligero: editar, `node --check`, `ruta.py`, `prueba-abre.mjs` y `agua/prueba.mjs`.
 - **Por qué:** el 24 dic, de 00:18 a 00:26, un video con `volar.py` guardó en memoria lo de cada cuadro. Dos copias llegaron a 22 GB cada una, llenaron memoria y disco y afectaron a D y a la fila de todos.
 
-## Encargo vigente (Gato, 24 dic; tal cual; sustituye a los anteriores sobre el vuelo)
+## Encargo vigente (Gato, 24 dic; tal cual)
+> G · Rendimiento sin bajar la calidad. La plaza espera
+>
+> Lee completa C:\Users\Gato\Documents\guia-rendimiento-3d.md y cópiala a docs/. Trae el diagnóstico de tu vuelo, las metas, 21 trucos y el método. Compruébala: si algo está mal, dilo con tu medida.
+>
+> ANTES: sí al respaldo. Copia los 35 MB a D:\respaldo-amoxtli-G, comprueba que abre y sube la receta de las tallas.
+>
+> ETAPA 0 · AUTOPSIA
+> Página de prueba con un botón «Medir» a la vista. Recorre los segundos 0, 9, 14, 18, 22 y 27 en alta y deluxe. En cada uno mide el cuadro completo y luego sin cada parte: sombra, material completo, reflejo, agua, hojas, brillo, muestras por píxel y resolución. Al final muestra una tabla de milisegundos que quepa en una captura de celular. Cuida que el tope de la pantalla no esconda la ganancia. Rutas relativas, para que el coordinador saque una copia. Súbela y repórtala enseguida; no esperes la respuesta para seguir.
+>
+> ETAPA 1 · RÁPIDAS: trucos 5, 9, 11, 14 y 15, empezando por el canal y las casas.
+>
+> ETAPA 2 · SIN SALTOS: trucos 8, 17, 18, 20 y 21, con una prueba automática de «salto puro» de 0.3 % o menos, de ida, de regreso y volteando.
+>
+> PIENSA POR TU CUENTA: sigue el ciclo de la sección 5. Mide, escribe tu hipótesis, prueba con interruptor, compara y decide. Lleva la bitácora en docs/, con lo que falló también. Cada tres trucos, propón dos que no estén en la guía. Pregúntate cómo lo resolvería un juego de celular.
+>
+> CALIDAD: ningún truco entra si se nota. Entrega pares de cuadros a tamaño completo, sin decir cuál es el nuevo, para que Gato elija a ciegas.
+>
+> PESO: deluxe puede llegar a 12 millones de bytes, por partes. Ligera y alta, 7.5. El primer cuadro no tarda más que hoy.
+>
+> No empieces la etapa 3 (luz horneada) ni modeles zonas: antes revisamos los resultados. Los ajustes que tienes en curso se guardan.
+>
+> Un solo proceso pesado a la vez y con turno, 6 GB como máximo y más de 20 GB de disco libre. Permisos: solo historia/estilos-3d. Sin main, sin force, sin PR, sin créditos. Reporta corto por etapa: milisegundos antes y después, salto puro, peso y qué tiraste.
+
+- **Dónde va:** guía en `docs/guia-rendimiento-3d.md`; medidas, hipótesis y fracasos en `docs/bitacora-rendimiento-dia-claro.md`; página en `T/dia-claro/autopsia.html`; pruebas en `T/dia-claro/fuentes/mide.js` (las corre `captura.mjs` con `autopsia:`, `saltos:` y `agua:`).
+- El respaldo ya está hecho (abajo).
+
+## En espera (Gato, 24 dic; tal cual): pulir el modelado
 > G · Pulir el modelado hasta que quede perfecto
 >
 > La ruta del vuelo está aprobada como toma continua. Este mensaje sustituye a los anteriores sobre el vuelo; si ya empezaste esos ajustes, consérvalos. Todavía no escribas guías ni skills.

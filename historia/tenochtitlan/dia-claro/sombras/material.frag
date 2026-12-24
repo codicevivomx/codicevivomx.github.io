@@ -62,6 +62,9 @@ void main() {
   lu = vL;
 #endif
   vec3 indir = lu.rgb * lu.rgb * 2.;
+#ifdef SIN_MATERIAL      /* para medir cuánto cuesta: un color por superficie; las hojas conservan su silueta */
+  a = planta ? vec3(.10, .13, .04) : vec3(.62, .56, .47); if (m == 34) { float h = texture(uHojas, vM).a; alfa = clamp((h - .36) / max(fwidth(h), .001) + .5, 0., 1.); if (alfa < .04) discard; }
+#else
   if (m == 0 || m == 16 || m == 17 || m == 37 || m == 21 || m == 44) { a = cal(px, cerca, medio, nt, roca); if (m == 16) { roca *= .6; nt *= .35; } if (m == 44) { float z = mod(vP.z - uFranja.x, uFranja.y); a = mix(a, rojo(a, r2, r3, medio), step(uFranja.y - uFranja.z, z) * step(z, uFranja.y - .05) * step(abs(N.z), .6)); } if (m == 17 && N.z > .7) { float li; a = losas(vP.xy + 3., px, cerca, medio, nt, li); rug = mix(.9, .55, li); esp = .03; roca *= .5; } if (m == 17 && N.z <= .7) { // canto de la plataforma: sillares largos, juntas de cal y golpes en la arista
       float bl = vM.x / 1.13, jx = abs(fract(bl) - .5) * 1.13, pz = h2(vec2(floor(bl), 3.)), gol = smoothstep(.60, .66, lomas(1.9, .4) + ga * .06) * smoothstep(.5, .9, ga); a = mix(a, vec3(.60, .55, .475) * (.86 + .26 * pz) * (.88 + .24 * r3), .62); a = mix(a, a * .62, (1. - smoothstep(.004, .012 + px, .565 - jx)) * medio); a = mix(a, vec3(.44, .395, .335) * (.85 + .3 * r3), gol * .55); nt *= .55; roca = 0.; } if (m == 37) { a = mix(a, vec3(.46, .36, .255) * (.85 + .3 * r3), roca * .55 + .45 * medio * smoothstep(.66, .70, texture(uRuido, vM / 17. + se * 5.).r + (r2 - .5) * .2)); roca = 0.; } }
   else if (m == 1) { // escalinata: sillares de basalto con lechada de cal; donde se pisa la cal se fue y asoma la piedra
@@ -114,6 +117,7 @@ void main() {
   }
   if (roca > 0.) { vec3 b = texture(uPoro, vM / .62).rgb, b2 = texture(uPoro, vM / 2.9 + .3).rgb; vec3 g = vec3(.20, .185, .175) * (.75 + .5 * r2) * (1. - .5 * b.b * cerca); a = mix(a, g, roca); nt.xy = mix(nt.xy, (b.xy - .5) * 1.3 * cerca + (b2.xy - .5) * .8 * medio, roca); rug = mix(rug, .75, roca); }
   if (m == 14 && vP.z < .5) { a *= mix(vec3(.34, .31, .26), vec3(1., .95, .87), smoothstep(-1.3, .6, vP.z)); }      // embarcaderos: la piedra está mojada junto al agua
+#endif
   a = mancha(a, vec3(.50, .43, .35), (1. - lu.a) * .55 * float(!planta && m != 39)); nt.xy *= smoothstep(.02, .28, abs(dot(N, V)));
   vec3 n = N; if (m == 39) n = normalize(N + vec3(nt.xy, 0.)); else if (dot(nt.xy, nt.xy) > 0.) n = normalize(marco(N) * vec3(nt.xy, 1.));
   float nl = max(dot(n, uSol), 0.), s = m == 39 ? 1. : planta ? sombraEn(vP + V * -.01, dot(N, uSol) > 0. ? N : -N, az) : sombraEn(vP, N, az); s *= smoothstep(-.02, .08, planta ? 1. : dot(N, uSol));
