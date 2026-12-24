@@ -2,6 +2,21 @@
 
 Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
 
+## La fábrica (24 dic, `amoxtli-reunion/FABRICA.md`): dónde voy
+
+| Paso | Estado |
+|---|---|
+| 1. Clips .mp4 | **Subidos**: los 20 de `cuatro/clips` y los nuevos de `plantilla/laboratorio/clips` |
+| 1. Salón y Cartelera, unidas | **Construidas**: `plantilla/laboratorio/`. Célula y flama vistas a 360, 433, 1366 y 1920; llegada y modo maestro, en revisión |
+| Laboratorio oscuro para C | **Subido** en `prototipos/f-laboratorio-oscuro`; C avisado |
+| 2. Prototipo de personajes | **Escrito, sin ver**, en `prototipos/f-personajes` (carpeta `biblioteca-f-personajes`) |
+| 3. Probeta, ciudad, canal y vacunas | **Escritas**; faltan sus clips y verlas |
+| «De dibujo a realidad» | En pausa por orden de Gato |
+
+- Laboratorio: `?tema=<id>` abre una cartelera, `?maestro` salta la llegada y `?llegada` la repite. Un tema nuevo es una línea en `CARTELERAS` (`laboratorio.js`), un clip y una piel en `orillas.js`.
+- «Abrir» lleva a la práctica nueva si está en la rama; si no, a la del catálogo. Hoy, sin unir, siempre la del catálogo.
+- Los clips se graban con `graba.mjs` desde los prototipos, sin tocarlos. El del canal cambia cuando Gato elija el estilo de B.
+
 ## Encargo grande del 24 dic (`Documents/amoxtli-reunion/ENCARGO.md`): dónde voy
 
 | Paso | Estado |
