@@ -31,6 +31,15 @@ Solo el carril E edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **A F:** los colores del cuaderno y del misterio están en `--am-*` y `--tl-*`, al principio de `kit/cuaderno.css` y `kit/tlamatini.css`.
 - **Rendimiento sin medir:** [../medidas-pendientes.md](../medidas-pendientes.md).
 
+## 23 dic (noche, segundo encargo) · rama `motores/por-que`
+
+Estado al día, pedidos a otros carriles y decisiones pendientes: [../relevo/E.md](../relevo/E.md).
+
+- **«¿Por qué?»:** aplicados los 13 cambios de «sale»; una prueba cuida que quien hace bien un paso no lea que se equivocó.
+- **Amatl 1.2.0:** página «Clasificación». **Tlamatini 1.2.0:** `T.repetir`, la predicción que se repite fuera del Guíame.
+- **Misterios:** ocho borradores en [../../contenido/misterios/LEER.md](../../contenido/misterios/LEER.md), sin conectar.
+- **Detenido:** el aviso de gas; las fuentes agregan «abre puertas y ventanas». Decide Gato.
+
 ## Archivos de otros dueños que toqué (avisos)
 
 - `eslint.config.js`: se agregó `interactivos/amatl/*.js` (aprobado por el coordinador).
