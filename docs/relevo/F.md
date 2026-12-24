@@ -7,7 +7,7 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
 | Paso | Estado |
 |---|---|
 | 1. Clips .mp4 | **Subidos**: los 20 de `cuatro/clips` y los nuevos de `plantilla/laboratorio/clips` |
-| 1 y 3. Las seis carteleras | **Hechas**: `plantilla/laboratorio/`, vistas a 360, 433, 1366 y 1920. Falta ver el clip nuevo de la probeta dentro de la página |
+| 1 y 3. Las seis carteleras | **Hechas**: `plantilla/laboratorio/`, vistas a 360, 433, 1366 y 1920. El clip nuevo de la probeta ya se vio dentro de la página, a 433×936, en una captura quieta |
 | Laboratorio oscuro para C | **Subido** en `prototipos/f-laboratorio-oscuro`; C avisado |
 | 2. Prototipo de personajes | **Con sus seis correcciones, vistas** a 433×831 y 1366×768, en `prototipos/f-personajes` (carpeta `biblioteca-f-personajes`). Lo que falta ver está en su `LEER.md` |
 | «De dibujo a realidad» | En pausa por orden de Gato |
@@ -122,8 +122,7 @@ A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B
 Gato levantó el alto (C: tiene unos 25 GB; si baja de 20, detenerse y avisar). **Blender sigue en pausa.** Orden de la fila: E, D, F, C, G, A, B.
 
 **Falta ver, con turno:**
-1. Personajes: el hilo del primer tubo cuando baja el tornillo, y «Sin personaje». `pruebas/orden-tornillo.json`.
-2. Laboratorio: el clip de la probeta, a 433×936, con `tema=qui-2`.
+1. Personajes: palmas más separadas y «Sin personaje» sin el saludo de dos dedos. `pruebas/orden-sin.json` (formado a las 17:28).
 
 **Falta un aparato de verdad:** celular (velocidad, barra del navegador que se esconde) y proyector.
 
