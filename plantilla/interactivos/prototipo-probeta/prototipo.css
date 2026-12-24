@@ -37,6 +37,6 @@ html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; }
   #dice::before { content: ""; position: absolute; z-index: -1; inset: calc(-30px * var(--e)); border-radius: calc(26px * var(--e)); background: #0a1220e8; }
   #titulo { font-size: calc(38px * var(--e)); }
   #texto { font-size: calc(19px * var(--e)); margin-top: var(--s3); }
-  #sigue { left: 5vw; right: auto; width: auto; padding: 0 calc(30px * var(--e)); bottom: 12vh; }
+  #sigue { left: 5vw; right: auto; width: auto; padding: 0 calc(30px * var(--e)); bottom: 18vh; }
 }
 @media (min-width: 1600px) { #titulo { font-size: 56px; } }

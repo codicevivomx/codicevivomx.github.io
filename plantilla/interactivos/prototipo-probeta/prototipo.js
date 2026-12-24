@@ -111,7 +111,7 @@ function dice(titulo, texto, boton = "") { $("titulo").textContent = titulo; $("
 function pasa(f) {
   fase = f; desde = ocupado = performance.now(); const T = tubos.at(-1); if (f === "mira" || f === "fin") T.meta = T.nivel - SOLIDOS[T.tipo].medio - 0.5;
   if (f === "mira") { const d = Math.round(T.liga) - 59; dice("El agua llegó a 59", `Subió 9: la piedra ocupa <b>9 mililitros</b>. ${d === 0 ? "Tu liga quedó justo ahí." : `Tu liga quedó en ${Math.round(T.liga)}, ${Math.abs(d)} ${d > 0 ? "arriba" : "abajo"}.`}`, "Ahora, un tornillo"); }
-  else dice(TEXTOS[f][0], TEXTOS[f][1], f === "fin" ? "Otra vez" : "");
+  else dice(f === "fin" && T.liga < 59 ? "Lo viste venir: subió menos" : TEXTOS[f][0], TEXTOS[f][1], f === "fin" ? "Otra vez" : "");
   if (f === "fin") { $("ficha0").innerHTML = "<b>9 mL</b>Piedra, 24 g"; $("ficha1").innerHTML = "<b>4 mL</b>Tornillo, 31 g"; }
   $("cuelga").setAttribute("aria-label", `Altura ${T.tipo === 1 ? "de la piedra" : "del tornillo"}: baja con la flecha de abajo`);
   marcas.setAttribute("aria-label", tubos.map((q) => `Probeta con agua hasta ${Math.round(q.ml)} mililitros`).join(". ")); zona(); despierta();

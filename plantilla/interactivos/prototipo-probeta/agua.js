@@ -67,7 +67,7 @@ vec3 pinta(vec3 pm, vec3 d, int k, int tipo) {
   if (tipo == 1) { vec3 g3 = mat3(.36, .48, -.80, -.80, .60, 0., .48, .64, .60) * p + .06 * vec3(ruido(p * 9.), ruido(p * 9. + 4.), ruido(p * 9. + 8.)); float g = fbm(p * 1.4 + 2.), m = ruido(g3 * 26.) * .55 + ruido(g3.zxy * 47. + 5.) * .45, o = smoothstep(.70, .84, ruido(g3.yzx * 31. + 20.)), veta = smoothstep(.030, .004, abs(p.y * .86 + p.x * .42 - .35 + .5 * (fbm(p * 1.3 + 11.) - .47)));
     vec3 a = mix(vec3(.13, .15, .18), vec3(.40, .36, .31), smoothstep(.25, .70, g)); a *= .62 + .76 * m; a = mix(a, vec3(.05, .055, .06), o * .55); a = mix(a, vec3(.74, .72, .68) * (.8 + .3 * m), veta * .85); a *= mix(1., .66, mojado);
     float e = pow(max(0., dot(reflect(d, n), L1)), mix(12., 55., mojado)); return a * luz + vec3(.75, .92, 1.) * e * mix(.05, .42, mojado) * (1. - .7 * hundido); }
-  float surco = p.y < 1.1 && p.y > -2.5 ? mix(.35, 1., smoothstep(.424, .456, length(p.xz))) : 1.; vec3 r = reflect(d, n), c = cuarto(p, r) * vec3(.93, .94, .95); return (c * 1.25 + vec3(.40, .42, .45) * luz * .24) * surco + vec3(.9, .97, 1.) * pow(max(0., dot(r, L1)), 40.) * .8;
+  float surco = p.y < 1.1 && p.y > -2.5 ? mix(.42, 1., smoothstep(.424, .456, length(p.xz))) : 1.; vec3 r = reflect(d, n), c = cuarto(p, r) * vec3(.93, .94, .95); return (c * 1.35 + vec3(.62, .65, .70) * luz * .46) * surco + vec3(.9, .97, 1.) * pow(max(0., dot(r, L1)), 40.) * .8;
 }
 
 vec2 cilindro(vec3 o, vec3 d, float r) { float a = dot(d.xz, d.xz), b = dot(o.xz, d.xz), c = dot(o.xz, o.xz) - r * r, h = b * b - a * c; if (h < 0.) return vec2(-1.); h = sqrt(h); return vec2(-b - h, -b + h) / a; }

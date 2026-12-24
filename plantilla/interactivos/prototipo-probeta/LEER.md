@@ -29,3 +29,12 @@ Solo los primeros 20 segundos y la sorpresa. **No es la pieza:** la probeta de h
 
 **La regla 2 no se cumple todavía.** El prototipo prueba si se antoja y si se lee; conectar los motores es de la pieza, si Gato lo aprueba.
 La brasa de la curiosidad tampoco está: falta que Gato apruebe cómo se ve.
+
+## Las cinco vueltas
+| | Lo que se veía mal, mirando como alumno | Lo que cambió |
+|---|---|---|
+| 1 | El agua no se distinguía del aire; la piedra parecía camuflaje; a 360 la cifra de la liga se salía; la liga borraba el «60»; una lámpara se veía como columna detrás del texto | Agua con cuerpo y superficie, piedra de río, la piedra cuelga sobre la boca, las cifras van encima de la liga |
+| 2 | El borde del agua parecía llegar a 60 y el texto decía 59 | Menisco más bajo y el ojo a la altura del agua |
+| 3 | Al final, los letreros tapaban la piedra y el tornillo | Los dos caben enteros |
+| 4 | Lo primero que uno jala es la piedra, y no pasaba nada | La piedra se mueve tantito y la pantalla pide la liga; basta tocar el tubo para ponerla |
+| 5 | El tornillo se perdía bajo el agua; quien acertaba no recibía respuesta | Acero más claro; «Lo viste venir: subió menos» |
