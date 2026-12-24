@@ -1,6 +1,22 @@
-# Relevo del carril C (24 dic 2026, 12:25)
+# Relevo del carril C (24 dic 2026, tarde)
 
-## Encargo vigente: el grande de la mañana (24 dic, 04:58)
+## Encargo vigente: la fábrica lista, de una (24 dic, 12:30)
+Textos: `C:\Users\Gato\Documents\amoxtli-reunion\FABRICA.md` (manda en el orden), `ENCARGO-TARDE.md` y `PERSONAJES.md`. Reglas: `C:\Users\Gato\Documents\CLAUDE.md` (cambiaron la 7 y la 15).
+A Gato se le avisa solo: «ya puedes probar X» o «necesito que decidas Y». Sin subagentes, una prueba pesada a la vez y con turno, commits con `[skip ci]`.
+
+| Paso | Qué | Rama | Estado |
+|---|---|---|---|
+| 1 | La mano de los personajes: caricatura de cinco dedos, cuatro tonos de piel, manga de bata y de ropa, postura de sostener un hilo, tres transparencias | `prototipos/c-manos` (carpeta `biblioteca-C-sep`) | **en curso** |
+| 2 | Dentro de la flama como minijuego completo; más de 30 cuadros adentro sin tarjeta; el salto de la flama del mechero al girar | `prototipos/C-flama` | sigue |
+| 3 | Conectar `separacion` a los seis motores | `conectar/separacion`, desde la «base lista» de D | espera la base |
+| 4 | Conectar `balanza` | `conectar/balanza` | después |
+| 5 | Mechero: una página con qué se logra ahí que no se logre en la flama; una sola idea y un fondo con el laboratorio oscuro de F. **No** seguir la etapa 2 | `piezas/quimica-completa` | al final |
+
+- El mechero **ya no es pieza modelo y Gato no lo aprobó**: no le ve tanto sentido, la flama saltó un instante al girar y el fondo es muy sencillo. Modelos: la probeta (E) y dentro de la flama (C).
+- El aspecto de las piezas viejas no se toca hasta que Gato apruebe la probeta. Conectar motores, sí.
+- `piezas/separacion-rapida` es rama vieja: ni se actualiza ni se borra.
+
+## Antes: el encargo grande de la mañana (24 dic, 04:58), terminado
 Texto completo: `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`. Gato duerme: no esperar respuestas; lo que solo él decide se anota.
 GitHub es solo respaldo: commits con `[skip ci]`, sin esperar corridas ni arreglar rojos. Sin subagentes. Subir después de cada paso.
 
@@ -21,9 +37,6 @@ Por ver en la etapa 2: si la flama se metió al tubo, la mancha roja del tubo ca
 `prototipos/C-flama` (`13943d00`). El nombre anterior no se escribe en ningún lado. Grupo tubo en Chrome: 16 bien, 0 fallas. Con `sub-flama/` suelta aquí (y en
 su rama), `probar-ollin.mjs` marca 1 MAL: no la tiene en su lista de piezas conectadas. `piezas/separacion-rapida` sigue con el lugar anterior: no se tocó,
 todo su trabajo ya está en `piezas/quimica-completa`; ponerla al día espera el sí de Gato. No subir nada desde esa carpeta antes.
-
-**Siguiente paso exacto:** el encargo de la mañana está completo; esperar a Gato. **No** seguir con la etapa 2 del mechero ni conectar el prototipo hasta que él pruebe la etapa 1.
-Si pide seguir: etapa 2 del mechero (las prácticas todavía tienen el ritmo de antes: mucha lista y poca sorpresa).
 
 ## Quién soy
 - Carril C: mechero, separación, termómetro, balanza y demás piezas de química. Responde en español de México, corto.
