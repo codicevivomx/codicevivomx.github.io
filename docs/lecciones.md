@@ -110,6 +110,14 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
     `spawn(chrome.exe)` y su propio `--user-data-dir`. El ayudante borra el perfil siempre (fin normal, falla, Ctrl+C
     o taskkill), borra los `cdp-*` de más de 2 h y no corre con menos de 20 GB libres. `probar-perfiles.mjs` lo vigila.
 
+- **Lo pesado también pide turno, aunque no abra Chrome ni Blender** (regla de Gato para el carril G, 24 dic). Un video
+    hecho con Python en bucle no soltaba memoria: dos copias llegaron a 22 GB cada una, llenaron memoria y disco 8 min y
+    afectaron a D y a la fila de todos.
+    - Un solo proceso pesado a la vez, por partes, con turno del semáforo.
+    - Tope de 6 GB de memoria y siempre más de 20 GB de disco libres. Cerca del tope se detiene solo: lo hace
+      `historia/tenochtitlan/dia-claro/fuentes/pesado.py`, que envuelve cualquier programa.
+    - Antes de un bucle largo, 10 cuadros midiendo la memoria de cada uno: si sube y no baja, hay fuga.
+
 ## Pruebas en GitHub
 
 16. **En la PC, solo el grupo que tocaste; la suite completa corre en GitHub al hacer push** (regla del coordinador,

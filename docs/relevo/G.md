@@ -3,6 +3,14 @@
 **Quién soy:** chat G. **Carpeta:** `C:\Users\Gato\Documents\biblioteca-g` (la sesión abre en `biblioteca-infografias`, de otro carril: no tocarla; usar rutas absolutas). **Rama:** `historia/estilos-3d`.
 **Commits:** todo en origin hasta el commit de esta hoja (ver `git log origin/historia/estilos-3d`). **Puerto:** `captura.mjs` abre servidor en puerto libre y Chrome en 9347.
 
+## Regla de Gato sobre lo pesado (24 dic; tal cual)
+> 3. Desde ahora, un solo proceso pesado a la vez, por partes, con tope de 6 GB de memoria y revisando que queden más de 20 GB de disco. Si se acerca al tope, se detiene solo.
+> 4. Todo lo pesado va con turno del semáforo, aunque no abra Chrome ni Blender.
+
+- **Cómo se cumple:** `T/dia-claro/fuentes/pesado.py` envuelve cada paso y, dentro de un turno, corta solo. `python probar-pesado.py` lo comprueba sin gastar memoria (12 s, sin turno).
+- **Pesado aquí** es todo lo que usa la tarjeta de video, abre Chrome o Blender, o pasa de unos segundos: `ciudad.py`, `vuelo.py`, `choques.py`, `visto.py`, `volar.py`, `arcilla.py`, `empaca_vuelo.py`, `prueba-sombras.mjs`, `prueba-dibujo.mjs`, `captura.mjs` y los videos. Uno tras otro, nunca en paralelo. Ligero: editar, `node --check`, `prueba-abre.mjs` y `agua/prueba.mjs`.
+- **Por qué:** el 24 dic, de 00:18 a 00:26, un video con `volar.py` guardó en memoria lo de cada cuadro. Dos copias llegaron a 22 GB cada una, llenaron memoria y disco y afectaron a D y a la fila de todos.
+
 ## Encargo vigente (Gato, 23 dic; tal cual)
 > G · Día claro aprobado como dirección. Dos cuadros espectaculares
 > 1. CORRIGE
@@ -55,12 +63,13 @@ El encargo anterior (dos cuadros, agua y maqueta mínima) está cumplido.
 - GLSL con comentarios `//` y saltos perdidos se rompe: en líneas largas usar `/* */`. · Peldaños lejanos dan muaré: difuminarlos. · Motas en pisos de canto: apagar el relieve fino con dot(N,V).
 - Quitar triángulos de menos de dos píxeles abre agujeros en la escalinata y deja pelones los árboles: ahí se dejan todos o se pone algo sólido detrás. · Un embarcadero quedó volteado (gradas hacia tierra): revisar el giro mirando de cerca.
 - Regenerar datos.json a veces solo cambia finales de línea; ver `git diff` antes de asustarse.
-- Un bucle de `volar.py` sin soltar memoria llegó a 22 GB por copia y dejó a todos sin disco (24 dic, 00:18 a 00:26). En bucles: `gc_mode = "context_gc"` y `c.gc()` por cuadro, una sola copia, corte propio a 3 GB.
+- `volar.py` en bucle no suelta memoria: usar `gc_mode = "context_gc"` y `c.gc()` en cada cuadro (de 22 a 1.9 GB). Medir con 10 cuadros antes de uno largo.
 - No descargar archivos sin permiso. No usar el navegador interno para saltarse la fila. Una sola espera viva a la vez.
 
 ## Comandos (desde `T/dia-claro/fuentes/`; tiempos medidos)
 - Todo el orden está en `T/dia-claro/LEEME.md`, «Rehacer». Con el Python de Blender: `ciudad.py` 4 a 17 s, `vuelo.py`, `choques.py` 60 s. Con `uv run --offline --no-project --with moderngl --with numpy --with pillow python -X utf8`: `visto.py` 12 s, `volar.py` 5 s, `empaca_vuelo.py` 30 s.
-- Sin turno: `node prueba-abre.mjs` 2 s, `node prueba-sombras.mjs` 20 s, `node prueba-dibujo.mjs 0` a `3` (cuatro pantallas, a la vez, 60 s), `node ../../agua/prueba.mjs` 0.2 s.
+- Sin turno: `node prueba-abre.mjs` 2 s, `node ../../agua/prueba.mjs` 0.2 s, `python probar-pesado.py` 12 s.
+- Con turno y `pesado.py`: `node prueba-sombras.mjs` 20 s y `node prueba-dibujo.mjs 0`, `1`, `2` y `3`, una tras otra. También todo lo de Python del renglón anterior.
 - Con turno, desde la raíz: `CARRIL=G node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs captura-dia-claro "<comando>"` (`--estado` muestra la fila). Los cuadros, las pruebas de mandos y el peso, menos de 2 min: `node captura.mjs <carpeta> foto:0:1600:900 prueba:390:844 cuenta:390:844:alta red:390:844`. Luego `fijas.py <carpeta>` hace `img/` y `cuadros/`.
 - `<obra>` = `~/AppData/Local/Temp/claude/s/949373840823/scratchpad/obra` (temporal; si se borró, se rehace con esos mismos comandos). `cabeza-norte-fina.npz` sale de esculturas.py; el comando exacto no quedó anotado.
 
