@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Maitl · mantener para soplar · Amoxtli</title>
+<style>
+  html, body { margin: 0; height: 100%; background: radial-gradient(120% 80% at 50% 38%, #164a7c, #071022 72%); color: #eef5ff; font: 600 18px/1.35 system-ui, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none; cursor: pointer; } p { position: fixed; left: 20px; right: 20px; top: 14px; margin: 0; text-align: center; text-wrap: balance; pointer-events: none; text-shadow: 0 1px 6px #071022; }
+</style>
+</head>
+<body>
+<p id="dice" aria-live="polite">Mantén el dedo para soplar. ¿Dónde gira más rápido?</p>
+<canvas id="dibujo" tabindex="0" role="button" aria-label="Soplar al rehilete: mantén la barra espaciadora"></canvas>
+<script type="module">
+// El ejemplo de docs/maitl-cambios.md 1.10.0. Lo de Maitl son las cinco líneas marcadas; lo demás es dibujo.
+import { crearSoplo, conSoplo } from "../../kit/maitl-soplar.js";                                                                 // 1
+const $ = (id) => document.getElementById(id), c = $("dibujo"), g = c.getContext("2d"), COL = [["#ff5470", "#a81e42"], ["#ffc13d", "#c27a08"], ["#2fd6a4", "#0f8061"], ["#4e9dff", "#1d51b8"]], C = { x: 0, y: 0.02, z: 0 }, R = 0.075; let W = 1, H = 1, E = 1, giro = 0.3, w = 0, vivo = false, t0 = 0, hilos = [];
+const S = crearSoplo({ de: { x: 0, y: -0.04, z: 0.16 }, hacia: C, boca_m: 0.014,                                                 // 2
+  alSoplar: (q) => { if (q.que === "sin_aire") $("dice").textContent = "Se acabó el aire. Suelta para tomar más"; if (q.que === "empieza") $("dice").textContent = "Mueve el dedo: ¿dónde gira más rápido?"; } });
+const donde = (e) => ({ x: (e.clientX - W / 2) / E, y: (H * 0.47 - e.clientY) / E, z: 0 });
+conSoplo(c, S, { mueve: (e) => S.apuntar({ hacia: donde(e) }), cambio: despierta });                                              // 3
+// el rehilete: el aire empuja cada aspa del lado que le toca; el eje roza y lo va parando
+function fisica(dt) { let par = 0; for (let i = 0; i < 8; i++) { const a = giro + i * Math.PI / 4, p = { x: C.x + Math.cos(a) * R * 0.62, y: C.y + Math.sin(a) * R * 0.62, z: 0 }; par += Math.max(0, S.en(p).rapidez - Math.abs(w) * 0.05); }   // 4
+  w += (par * 4.2 - w * 0.55 - Math.min(Math.abs(w) / dt, 0.7) * Math.sign(w)) * dt; giro += w * dt; }
+function cuadro(t) {
+  const dt = Math.min(0.05, (t - t0) / 1000 || 0.016); t0 = t; const sigue = S.paso(dt); for (let i = 0; i < 4; i++) fisica(dt / 4);   // 5
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(c.width / W, 0, 0, c.height / H, 0, 0); g.translate(W / 2, H * 0.47); g.scale(E, -E); g.lineCap = "round";
+  const palo = g.createLinearGradient(-0.004, 0, 0.004, 0); palo.addColorStop(0, "#f4f8ff"); palo.addColorStop(1, "#7f97b8"); g.fillStyle = palo; g.fillRect(-0.0035, -0.2, 0.007, 0.22);
+  const veces = 1 + Math.min(7, Math.floor(Math.abs(w) * dt / 0.1)); for (let k = 0; k < veces; k++) { g.globalAlpha = 1 / (veces - k); g.save(); g.translate(C.x, C.y); g.rotate(giro - w * dt * (1 - (k + 1) / veces)); for (const [claro, oscuro] of COL) { g.rotate(Math.PI / 2);      // al girar rápido, cada aspa se barre en su camino
+      g.fillStyle = oscuro; g.beginPath(); g.moveTo(0, 0); g.lineTo(R, 0); g.quadraticCurveTo(R * 0.95, R * 0.45, R * 0.52, R * 0.52); g.closePath(); g.fill(); g.fillStyle = claro; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(R * 0.12, R * 0.42, R * 0.52, R * 0.52); g.quadraticCurveTo(R * 0.72, R * 0.2, R * 0.42, R * 0.13); g.quadraticCurveTo(R * 0.2, R * 0.05, 0, 0); g.fill(); } g.restore(); } g.globalAlpha = 1;
+  g.fillStyle = "#f4f8ff"; g.beginPath(); g.arc(C.x, C.y, 0.0055, 0, 7); g.fill(); g.fillStyle = "#8ea6c8"; g.beginPath(); g.arc(C.x, C.y, 0.0025, 0, 7); g.fill();
+  // el aire no se ve: estas rayas son un dibujo de por dónde va
+  if (S.fuerza > 0.05 && Math.random() < S.fuerza * dt * 60 * 0.9) { const a = Math.random() * 6.283, r = Math.random() * 0.8; hilos.push({ a, r, t: 0 }); }
+  hilos = hilos.filter((h) => (h.t += dt * 2.6) < 1); const b = S.hacia; for (const h of hilos) { const pt = (u) => { const an = 0.004 + 0.022 * u; return [S.de.x + (b.x - S.de.x) * u + Math.cos(h.a) * h.r * an, -0.17 + (b.y + 0.17) * u + Math.sin(h.a) * h.r * an]; }, u = h.t; g.strokeStyle = `rgba(214, 238, 255, ${0.7 * Math.sin(Math.PI * u)})`; g.lineWidth = 0.0009 + 0.001 * (1 - u); g.beginPath(); g.moveTo(...pt(Math.max(0, u - 0.16))); g.lineTo(...pt(u)); g.stroke(); }
+  // lo que queda de aire
+  const y = -0.178; g.lineWidth = 0.006; g.strokeStyle = "rgba(255,255,255,.18)"; g.beginPath(); g.moveTo(-0.05, y - 0.03); g.lineTo(0.05, y - 0.03); g.stroke(); if (S.aire > 0.01) { g.strokeStyle = S.aire < 0.25 ? "#ff9b6b" : "#8fd0ff"; g.beginPath(); g.moveTo(-0.05, y - 0.03); g.lineTo(-0.05 + 0.1 * S.aire, y - 0.03); g.stroke(); }
+  if (sigue || Math.abs(w) > 0.004 || hilos.length) requestAnimationFrame(cuadro); else { w = 0; vivo = false; }
+}
+function despierta() { if (!vivo) { vivo = true; t0 = 0; requestAnimationFrame(cuadro); } }
+function medida() { W = innerWidth; H = innerHeight; const d = Math.min(2, devicePixelRatio); c.width = W * d; c.height = H * d; E = Math.min(W / 0.2, H / 0.5); despierta(); } medida(); addEventListener("resize", medida);
+/** @type {any} */ (window).__soplo = { S, get w() { return w; }, get vivo() { return vivo; } };
+</script>
+</body>
+</html>

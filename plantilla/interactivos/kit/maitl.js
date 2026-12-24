@@ -66,6 +66,8 @@
 //   alEncajar(obj, encaje, { rapidez, descuadre_m }) y alSalirEncaje(obj, encaje), en pareja; alNegar dice por qué no entró
 //   («chueco», «desalineado», «ocupado»). En una pantalla de toque la tolerancia crece 1.5 veces (`ayuda`). Lo de rosca se gira
 //   arrastrando el dedo sobre ella (a la izquierda, o como reloj si se ve desde arriba, aprieta); M.enroscar(id, grados); alRosca avisa.
+//   Agua y contacto (24 dic): `aguas: () => [{ id, x, z, radio, y, fondo?, de? }]` frena lo que entra; alContacto(c, obj) avisa qué tocó
+//   qué, dónde y con qué fuerza (kit/maitl-contacto.js). Algo colgado de un hilo: kit/maitl-hilo.js.
 //   M.cancelar(donde?): vacía la mano sin soltar ni caer (reinicio, cambio de modo) y cierra el gesto abierto; el objeto
 //   queda en `donde` ({ x, y, z, sobre }) o apoyado en lo que tiene abajo · M.cerrarGesto()
 import * as THREE from "three";
@@ -104,9 +106,9 @@ const CSS = `
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit = null, cambio = () => {}, objetos = [], mesa = { y: 0, valida: true },
-  limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], desvios = () => [], encajes = null, ayuda = null, fijos = () => [], condiciones = {}, plano, puede, condicion,
+  limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], desvios = () => [], encajes = null, aguas = () => [], ayuda = null, fijos = () => [], condiciones = {}, plano, puede, condicion,
   pasa = () => false, queToca = null, activo = () => true, boton = null, alternativos = null, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
-  alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alEncajar, alSalirEncaje, alRosca, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
+  alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alEncajar, alSalirEncaje, alRosca, alContacto, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
   const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   // ---- los objetos: su base (el punto que lleva la mano) y su huella salen de la caja del nodo
   const OBJ = new Map();
@@ -130,7 +132,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   const sacudir = (fuerza = 1, patron = [25, 45, 25]) => { temblor.t = N.t; temblor.fuerza = fuerza; vibrar(patron); cambio(); };
   const N = crearAgarre({
     objetos: [...OBJ.values()].map((o) => { const t = deTacto.get(o.id); return { id: o.id, x: o.x, y: o.y, z: o.z, radio: o.radio, forma: o.forma, desde: o.desde, agarres: o.agarres, herramienta: o.herramienta, no_tocar: o.no_tocar, ...(t ? { material: t.material, masa_g: t.masa_g, masa: t.masa, sobre: null, reposo: t.reposo, rumbo: t.rumbo, casa: t.casa, acepta: t.acepta, agarres: t.agarres, herramienta: t.herramienta, no_tocar: t.no_tocar } : null) }; }),
-    inventario: TA ? [...OBJ.keys()] : null, mesa: TA?.mesa ? { ...mesa, ...TA.mesa } : mesa, limites, superficies, zonas, obstaculos: estorban, desvios, condiciones, fijos, encajes: losEncajes,
+    inventario: TA ? [...OBJ.keys()] : null, mesa: TA?.mesa ? { ...mesa, ...TA.mesa } : mesa, limites, superficies, zonas, obstaculos: estorban, desvios, condiciones, fijos, encajes: losEncajes, aguas, alContacto,
     ayuda: ayuda ?? (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches ? 1.5 : 1),
     alEncajar: (o, e, d) => { OBJ.get(o.id).sucio = true; if (!d.inicio) vibrar(12); alEncajar?.(o, e, d); }, alSalirEncaje: (o, e) => { OBJ.get(o.id).sucio = true; alSalirEncaje?.(o, e); }, alRosca: (o, d) => { OBJ.get(o.id).sucio = true; if (d.tope) vibrar(18); alRosca?.(o, d); },
     alRodear: (o, d) => { vibrar([10, 30, 10]); alRodear?.(o, d); }, alTocarMal, alApretar: (h, o) => { vibrar(8); alApretar?.(h, o); },
