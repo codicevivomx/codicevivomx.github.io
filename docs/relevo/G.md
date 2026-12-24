@@ -14,7 +14,8 @@
 ## Encargo vigente: la fábrica (Gato, 24 dic, ~12:30, con su agregado de las 12:41). Manda sobre todo lo de abajo
 Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (punto 5: la casa al amanecer). Sin subagentes, sin main, sin PR, sin forzar y sin borrar.
 
-> **PAUSA (Gato, 24 dic, ~14:30): no arrancar Chrome, Blender ni nada pesado hasta que él avise.** La PC está en uso y no se le cierra nada. El mínimo de 20 GB no se baja y no se borran archivos. Mientras: código, textos, datos y pruebas cortas en node. Él reinicia la PC más tarde. No tengo ninguna espera en la fila.
+> **Se levantó el alto (Gato, 24 dic, ~16:00), solo para Chrome. Blender sigue en pausa hasta que él avise.** Una prueba pesada a la vez, con turno y en este orden: E, D, F, C, **G (dinamómetro y prensa)**, A, B. Si C: baja de 20 GB: detenerse, guardar, subir y avisar. No borrar nada ni cerrar programas ajenos.
+> La carpeta temporal se puede vaciar: está copiada completa en `D:/respaldo-amoxtli-G/temporal-24dic` (3.6 GB). Lo que solo estaba ahí: los cálculos de luz, nubes, ciudad y lago del vuelo (`obra/`), sus cuatro videos (`v/*.mp4`) y las comparaciones de rendimiento (`r/`).
 
 | Paso | Rama (subida) y carpeta | Hecho y comprobado | SIN VER en Chrome o Blender |
 |---|---|---|---|
@@ -24,7 +25,7 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 | Medida del vuelo | `historia/tenochtitlan/dia-claro` | No hay registro de cuál interrumpió A: se repite la final completa | Falta correrla |
 | 4 · Práctica chica con el molde | — | — | Espera a que Gato apruebe la probeta y D cierre el molde |
 
-**Cuando Gato avise, en este orden** (guiones en `D:/respaldo-amoxtli-G/`; lo que usan y lo que dejan está en su carpeta `taller/`, así que un reinicio no los afecta; formar Blender con `--exclusivo` y todo con `timeout 7200`):
+**Orden de lo que falta (el paso 1 espera a que Gato libere Blender)** (guiones en `D:/respaldo-amoxtli-G/`; lo que usan y lo que dejan está en su carpeta `taller/`, así que un reinicio no los afecta; formar Blender con `--exclusivo` y todo con `timeout 7200`):
 1. Casa: `soles2.sh` (tres alturas del sol, 3 min). Elegir y renderizar `aire:1600 bajada:1080:0:143 capas:1600`, luego `empaca.py` y `mira.mjs`.
 2. Dinamómetro y prensa: `chrome-1.sh` (fotos de antes y después, y seis grupos) y `chrome-2.sh` (la guía a 433, 360 y 390).
 3. Prensa: `probar-prensa.sh prensa-jeringas <grupos> <carpeta>`; primero niveles, toques y errores; al final, la guía a 433.
