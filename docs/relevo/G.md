@@ -19,19 +19,19 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 
 | Paso | Rama (subida) y carpeta | Hecho y comprobado | SIN VER en Chrome o Blender |
 |---|---|---|---|
-| 1 · `dinamometro` | `conectar/dinamometro` · `D:/respaldo-amoxtli-G/conectar` | Seis motores. `probar-fuerzas` 39 bien. En Chrome (17:03): guía completa a 390, extras y prueba, 40 de 40; antes, los demás grupos en verde. Vi a tamaño completo las 34 fotos de ese turno y las 6 vistas nuevas: latón y pesa dorados, tabla y gráfica bien, Deluxe guardado abre en Deluxe | Los arreglos de `30bba82a` (17:10): aviso abajo, reloj del reto a la derecha, lupa sobre el campo del reto y su «0». Celular real y sonido |
-| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores; el empuje del agua sale de `M.sumergible`. `probar-fuerzas` 46 bien. En Chrome (17:03): errores, arranque, tarjetas, extras, conocer, prueba y tlamatini, 33 de 33 (ya pasan doblar y enderezar la manguera). Vi a tamaño completo las 25 fotos y las 6 vistas nuevas | Los arreglos de `462470dd` y `b92f3ef1` (17:10 a 17:15): «Controles alternativos» en PC, nombres de las jeringas, reloj y texto del reto, y la pestaña «Regla». La guía completa (433 y 360). Celular real y sonido |
+| 1 · `dinamometro` | `conectar/dinamometro` · `D:/respaldo-amoxtli-G/conectar` | Seis motores. En Chrome (17:43), sobre `30bba82a`: guía completa a 390, examen y retos, 38 de 38; vi a tamaño completo sus 31 fotos. Desde `5d3fb216` trae la base lista de D (`dc9964d8`); `probar-fuerzas` 39 bien | Todo lo de `5d3fb216`: la unión con la base, «100 g» en los retos, el triángulo de la lupa y «1 N» sin partirse. Celular real y sonido |
+| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores; el empuje del agua sale de `M.sumergible`. En Chrome (17:43), sobre `b92f3ef1`: guía completa a 433, 47 de 49, y los demás grupos, 38 de 38; vi a tamaño completo sus fotos (las dos de PC salen a 640 × 360 y ahí la letra chica no se juzga). Desde `ab0a6459` trae la base lista; `probar-fuerzas` 46 bien | Todo lo de `ab0a6459`: la unión con la base, las opciones de 44 px (las dos fallas) y ningún nombre bajo «Controles alternativos». La guía a 360. Celular real y sonido |
 | 3 · Tres mejoras de la casa | `prototipos/G-casa` · `D:/respaldo-amoxtli-G/casa` | Escritas. La cámara de la página es la misma de Blender (diferencia menor a 1e-15) | La página nueva completa, el sol corregido y los cinco errores que corregí leyendo el código (humo a saltitos, garzas que desaparecían de golpe, video leído de más, imagen sin lugar y texto del final sin dibujo vivo). Sin oír: el viento de afuera. Solo vi vistas chicas de noviembre, junio y enero (13:40), con «Esta casa» en sombra. **La página de esa rama no se abre bien:** le faltan sus imágenes; la que funciona es `917bd21c` |
 | Medida del vuelo | `historia/tenochtitlan/dia-claro` | No hay registro de cuál interrumpió A: se repite la final completa | Falta correrla |
 | 4 · Práctica chica con el molde | — | — | Espera a que Gato apruebe la probeta y D cierre el molde |
 
 **Orden de lo que falta (el paso 1 espera a que Gato libere Blender)** (guiones en `D:/respaldo-amoxtli-G/`; lo que usan y lo que dejan está en su carpeta `taller/`, así que un reinicio no los afecta; formar Blender con `--exclusivo` y todo con `timeout 7200`):
 1. Casa: `soles2.sh` (tres alturas del sol, 3 min). Elegir y renderizar `aire:1600 bajada:1080:0:143 capas:1600`, luego `empaca.py` y `mira.mjs`.
-2. Dinamómetro y prensa: `chrome-1.sh` y `chrome-2.sh` ya corrieron.
-3. `chrome-3.sh` (marca `prensa-guia`, formado a las 17:06; antes van E, B, D, F, C y A): guía y retos del dinamómetro (`taller/dina-d`), guía de la prensa a 433 (`taller/prensa-c`), sus demás grupos (`taller/prensa-d`) y fotos de los arreglos (`taller/vistas/prensa-3` y `dina-3`). Lo que no quepa en 15 minutos no corre: ver la salida. Falta además la guía de la prensa a 360.
+2. Dinamómetro y prensa: `chrome-1.sh`, `chrome-2.sh` y `chrome-3.sh` ya corrieron.
+3. `chrome-4.sh` (marca `rayas-y-base`, formado a las 17:55; antes van F, B, C, D y A): rayas de A con y sin su arreglo (`taller/rayas-con`, `rayas-sin`, `rayas-guia`), dinamómetro (`taller/dina-e`), guía de la prensa a 360 (`taller/prensa-e`) y sus predicciones (`taller/prensa-f`). Se comparan con `lugar/cuenta-rayas.py`.
 4. Vuelo: `vuelo.sh`, a solas (saltos en los tres niveles y autopsia).
 
-- Las dos ramas `conectar/` salen de `4f16d15d` de `integracion/ronda-4`, antes de la «base lista». Ya están publicadas: lo nuevo de D se une encima, sin forzar.
+- Las dos ramas `conectar/` ya traen la base lista de D (`dc9964d8`). D las une cuando le mande los commits vistos en Chrome. Lo nuevo de D se une encima, sin forzar, con `taller/lugar/unir-base.sh`.
 - **Ollin no trae** el aire que se aplasta (Boyle) ni la fricción del émbolo: se calculan en `prensa-jeringas/fuerzas.js`. El freno del resorte (`freno_kg_s`) es «de prueba».
 - **Textos nuevos que aprueba Gato:** misterio, dos predicciones y tres descubrimientos de la prensa.
 - **Textos viejos que mencionan la escuela:** «Falta la foto real del montaje hecho en la escuela con sus jeringas» y «hay que verificarlas con las de la escuela» (prensa); «Falta la foto real del dinamómetro y la balanza de la escuela con el mismo objeto» (dinamómetro). No los cambié.
@@ -51,6 +51,14 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 - **La pestaña «Regla» de la prensa no enseñaba la regla** mientras seguía junto a la jeringa chica.
 - **Prensa:** «Controles alternativos» tapaba «Tabla» en PC con la guía, «10 mL» caía sobre la jeringa de 50 y el texto del reto salía dos veces.
 - Las dos pruebas ya revisan solas que nada se encime (aviso, reloj, campo, paso, lupa y nombres).
+
+**Lo que encontré al ver las capturas del turno de las 17:43**
+- **Opciones de las predicciones de 39 px (prensa):** dos reglas de la pieza le ganaban al estilo de Tlamatini. Ahora miden 44 o más; a 360 px los seis aparatos siguen en 32 (decisión del 23 dic).
+- **«20 mL» quedaba bajo «Controles alternativos»** (pasos 28 y 37). Corregido, y la prueba ya lo cuenta.
+- **Dinamómetro:** en los retos se escondía «100 g» y el triángulo de la lupa pisaba el número. Corregidos.
+- **En ligera se borran rayitas de las escalas**, justo donde hay que leer (prensa, paso 9: ninguna entre 6.5 y 9.4 cm). Es del motor: A lo arregló en `motores/microscopio-seis` `03daee62` (Tlahcuilo 1.4.2). Lo pruebo en `D:/respaldo-amoxtli-G/prueba-rayas`, una copia sin rama: **no se sube**, llega con la base de D.
+- **El número se separa de su unidad** al cambiar de renglón en los textos de Guíame. Pedido a D para el kit.
+- La orilla roja del trapo es su dibujo (franela amarilla con orilla roja), no una falla.
 
 ## Encargo de la mañana (Gato, 24 dic, ~04:57) (terminado)
 Mensaje, tal cual:
