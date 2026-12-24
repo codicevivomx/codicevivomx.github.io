@@ -6,9 +6,9 @@ A Gato se le avisa solo: «ya puedes probar X» o «necesito que decidas Y». Si
 
 | Paso | Qué | Rama | Estado |
 |---|---|---|---|
-| 1 | La mano de los personajes: caricatura de cinco dedos, cuatro tonos de piel, manga de bata y de ropa, postura de sostener un hilo, tres transparencias | `prototipos/c-manos` (carpeta `biblioteca-C-sep`) | **en curso:** `2facd102`, ya conectada a los enganches de A; falta verla en Chrome y medirla |
-| 2 | Dentro de la flama como minijuego completo; más de 30 cuadros adentro sin tarjeta; el salto de la flama del mechero al girar | `prototipos/C-flama` | **en curso, sin subir:** minijuego sobre `kit/minijuego.js` de D, pasos más baratos y sin salto; falta Chrome. En el mechero, el cambio de calidad iba después de pintar (cuadro vacío): corregido, falta comprobarlo |
-| 3 | Conectar `separacion` a los seis motores | `conectar/separacion`, desde la «base lista» de D | espera la base |
+| 1 | La mano de los personajes: caricatura de cinco dedos, cuatro tonos de piel, manga de bata y de ropa, postura de sostener un hilo, tres transparencias | `prototipos/c-manos` | **subida:** `482fe703`. Vista en Chrome a 433, 360 y PC: 66 a 73 cuadros con tarjeta; sin tarjeta, 44 sólida y 38 transparente. Falta un celular real y que Gato la pruebe (`plantilla/interactivos/manos/personajes.html`) |
+| 2 | Dentro de la flama como minijuego completo; más de 30 cuadros adentro sin tarjeta; el salto de la flama del mechero al girar | `prototipos/C-flama` | **en curso, sin subir:** minijuego completo sobre `kit/minijuego.js` de D y dibujo en dos pasadas (de 71 a 27 ms por cuadro, adentro y sin tarjeta); falta medirlo en la página y hacer la portada (pedidos `k4` y `k6` de la sesión de Chrome). El salto del mechero: `c7c23d5a`, de 2 cuadros vacíos a 0; falta comprobar el cambio de tamaño del lienzo (`k3`) |
+| 3 | Conectar `separacion` a los seis motores | `conectar/separacion`, desde la «base lista» de D | **en local, sin subir** (carpeta `biblioteca-C-sep`, commit `179fac79` sobre f3f4e17a): Ollin lleva el agua, la sal, la arena, el calor y el fiel (`separacion/mesa.js`, prueba `probar-mesa.mjs` bien); Maitl, las pesas y el anillo. Falta Chrome (`k7`, luego `captura-separacion.mjs`), unir la base y subir |
 | 4 | Conectar `balanza` | `conectar/balanza` | después |
 | 5 | Mechero: una página con qué se logra ahí que no se logre en la flama; una sola idea y un fondo con el laboratorio oscuro de F. **No** seguir la etapa 2 | `docs/carriles/C-mechero-idea.md` | **escrita**; decide Gato |
 
@@ -40,7 +40,7 @@ todo su trabajo ya está en `piezas/quimica-completa`; ponerla al día espera el
 
 ## Quién soy
 - Carril C: mechero, separación, termómetro, balanza y demás piezas de química. Responde en español de México, corto.
-- Carpeta: `c:\Users\Gato\Documents\biblioteca-C`, rama `piezas/quimica-completa`. Segunda carpeta: `C:\Users\Gato\Documents\biblioteca-C-sep` (rama `piezas/separacion-rapida`, limpia; su node_modules es un enlace al de biblioteca-C).
+- Carpeta: `c:\Users\Gato\Documents\biblioteca-C`, rama `piezas/quimica-completa`. Segunda carpeta: `C:\Users\Gato\Documents\biblioteca-C-sep` (rama local `conectar/separacion`; su node_modules es un enlace al de biblioteca-C).
 - Último commit de trabajo: `758a276e` (interfaz 1.0). Mira con `git status -sb` si ya está subido.
 - Puertos: separación 8023, gestos 8025, Maitl del mechero 8033 (variable PUERTO); mechero y termómetro, sin confirmar (están en su captura). turno.mjs suma un desfase en el segundo turno.
 - Congeladas: `piezas/mechero-niveles` y `piezas/separacion-niveles`.
