@@ -1502,14 +1502,15 @@ function colocarRotulos() {
   }
   // 11 dic (Gato): los rótulos se encimaban («Pesa 100 g» bajo «10 mL») y se cortaban en la orilla. Se acomodan de arriba
   // abajo: cada uno se queda dentro del lienzo y baja lo necesario para no tapar a los ya puestos
-  const puestos = [], bajo = ($("reto-campo").hidden || innerWidth >= 600 ? $("b-guia") : $("reto-campo")).getBoundingClientRect(), tope = innerWidth < 600 && bajo.height ? bajo.top - b.top - 4 : b.height;
+  const puestos = [], bajo = ($("reto-campo").hidden || innerWidth >= 600 ? $("b-guia") : $("reto-campo")).getBoundingClientRect(), tope = innerWidth < 600 && bajo.height ? bajo.top - b.top - 4 : b.height, alt = $("alternativos").getBoundingClientRect();
   for (const x of ROTULOS.filter((k) => !k.el.hidden).sort((p, q) => p.y - q.y)) {
     const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 18;
     let cx = limitar(x.der ? x.x + w / 2 + 6 : x.x, w / 2 + 4, b.width - w / 2 - 4), y = x.der ? x.y - h / 2 - 2 : x.y;
     for (let k = 0; k < 6; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = choca.y + choca.h + 3; }
     puestos.push({ cx, y, w, h });
     x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
-    if (y + h > tope) x.el.hidden = true;            // nunca sobre los botones ni sobre la tarjeta del reto
+    // nunca sobre los botones, la tarjeta del reto ni «Controles alternativos»
+    if (y + h > tope || (alt.height && cx + w / 2 > alt.left - b.left - 2 && cx - w / 2 < alt.right - b.left + 2 && y + h > alt.top - b.top - 2 && y < alt.bottom - b.top + 2)) x.el.hidden = true;
   }
 }
 
@@ -1517,7 +1518,7 @@ function colocarRotulos() {
 function textoEstado() {
   const chica = E.embolo_chico_fuera ? "jeringa chica desarmada" : E.agua_chica_mL > 0.05 ? `chica con ${E.agua_chica_mL.toFixed(1)} mL${E.aire_mL > 0.05 ? " y aire" : ""}` : E.aire_mL > 0.05 ? "chica con aire" : "jeringa chica vacía";
   const m = { suelta: E.punta === "vaso" ? "punta en el vaso" : "manguera suelta", floja: "manguera floja", bien: "manguera al tope", doblada: "manguera doblada" }[E.manguera];
-  return `${chica} · ${m} · salida de ${S()} mL`;
+  return `${chica} · ${m} · salida de ${S()} mL`.replace(/ mL/g, "\u00a0mL");   // el número no se separa de su unidad
 }
 let estabaQuieto = true;
 function fisica(t, dt) {

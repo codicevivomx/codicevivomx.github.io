@@ -54,14 +54,16 @@
 #paso-acciones .kit-respuesta-campo { flex: 1 1 0; min-width: 0; }
 #paso-acciones .kit-respuesta-etiqueta { flex: 0 1 auto; min-width: 0; line-height: 1.2; }
 #paso-acciones .kit-respuesta-valor { flex: 0 0 4.2em; width: 4.2em; }
-#paso-acciones .kit-respuesta-ops { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); flex: 1 1 100%; width: 100%; }
+/* las tarjetas de Tlamatini traen sus propias opciones, de 44 px o más: estas reglas las dejaban en 39 */
+.pasos:not([data-tlamatini]) #paso-acciones .kit-respuesta-ops { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); flex: 1 1 100%; width: 100%; }
 #paso-acciones .aparatos { flex: 1 1 100%; }
-#paso-acciones .kit-respuesta-ops .boton { min-height: 38px; padding: 5px 8px; font-size: 12.5px; line-height: 1.15; text-align: left; }
+.pasos:not([data-tlamatini]) #paso-acciones .kit-respuesta-ops .boton { min-height: 44px; padding: 5px 8px; font-size: 12.5px; line-height: 1.15; text-align: left; }
 /* los seis aparatos (Pascal o Arquímedes): dos columnas de tarjetas que se tocan */
 .aparatos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 100%; }
 .aparatos .boton { min-height: 38px; padding: 3px 6px; font-size: 12px; line-height: 1.1; text-align: left; display: grid; }
 .aparatos .boton small { font-weight: 800; color: var(--anil); }
 .aparatos .boton[data-principio="Arquímedes"] small { color: var(--coral); }
+@media (min-width: 400px) { .aparatos .boton { min-height: 44px; } }
 @media (max-width: 374px) {
   .pasos .paso-texto { font-size: 14px; line-height: 1.3; margin-bottom: 0; }
   /* 23 dic: a 360 px el paso de los seis aparatos pasaba 7 px de la mitad del lienzo; se recorta aire (13 px: relleno, márgenes y

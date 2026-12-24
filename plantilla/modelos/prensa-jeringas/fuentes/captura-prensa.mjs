@@ -402,7 +402,7 @@ if (va("conocer")) {
 // ---------------------------------------------------------------- Ponte a prueba y retos
 // nada tapa nada: el aviso, el reloj del reto, los nombres, la lupa y las tarjetas
 function encimados() { return evalua(`(() => { const r = (e) => e && !e.closest("[hidden]") && getComputedStyle(e).display !== "none" ? e.getBoundingClientRect() : null;
-  const c = [["aviso", "#aviso"], ["reloj", "#reto-reloj"], ["campo", "#reto-campo"], ["paso", "#pasos"], ["lupa", "#lupa"]].flatMap(([n, s]) => { const q = r(document.querySelector(s)); return q && q.width ? [[n, q]] : []; });
+  const c = [["aviso", "#aviso"], ["reloj", "#reto-reloj"], ["campo", "#reto-campo"], ["paso", "#pasos"], ["lupa", "#lupa"], ["alternativos", "#alternativos"]].flatMap(([n, s]) => { const q = r(document.querySelector(s)); return q && q.width ? [[n, q]] : []; });
   document.querySelectorAll(".rotulo").forEach((e) => { const q = r(e); if (q && q.width) c.push(["«" + e.textContent + "»", q]); });
   const mal = [];
   for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) { const [a, p] = c[i], [b, q] = c[j]; if (a === "aviso" && b[0] === "«") continue;   // el aviso se va solo y no estorba al dedo
