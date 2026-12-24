@@ -5,6 +5,10 @@
 **Recomendación:** que la pieza nueva no traiga código propio. Trae datos, y un solo archivo del kit (`kit/pieza.js`) los convierte en una
 pieza que abre. Hoy cada pieza repite entre 650 y 1 500 líneas; un arreglo en una no llega a las otras.
 
+**Primero el mechero.** Gato probó cuatro piezas conectadas (pH, probeta, dinamómetro y termómetro) y no las aprobó: faltan motores, hay
+números que no se leen y aburren. Un molde hecho hoy repetiría eso en serie. El mechero de C será la pieza modelo: el molde copia **su**
+entrada y su ritmo cuando Gato los apruebe, no los de la plantilla actual.
+
 ## Cómo se ve terminado
 
 ```
@@ -15,6 +19,8 @@ Crea la carpeta, y al abrirla ya hay algo que se mueve, se mide, suena y se guar
 
 - **Interfaz 1.0**, portada, Guíame, misterio, una predicción, cuaderno y «Ajustes».
 - **Los motores que le tocan**, cada uno con un ejemplo mínimo. `motores.json` se escribe solo, y no deja quitar un motor sin su razón.
+- **Lo que hoy se reprobó, revisado por la prueba:** falla si falta un motor que le toca, si un número no se lee a 360 px, o si no hay algo
+  que mover antes de leer.
 - **Su prueba**, ya anotada en GitHub, y su armado hecho. El panel de motores la reconoce desde el primer día.
 
 | Tipo | Motores |
@@ -41,8 +47,8 @@ Si algo no cabe en datos, va en `propio.js`, un archivo aparte y opcional. Si do
 
 ## Entregas
 
-1. **Hasta el 31 dic:** `kit/pieza.js` y el comando con el tipo `instrumento`. Pasa en 360 px, PC y proyector.
-2. **Hasta el 6 ene:** `simulador` y `actividad`, `motores.json`, prueba en GitHub y revisión que avisa en español qué dato falta.
+1. **Hasta el 31 dic:** lo que no depende del diseño: `kit/pieza.js`, el comando, `motores.json`, armado y prueba en GitHub.
+2. **Hasta el 6 ene:** la entrada y los primeros 20 segundos del mechero, si Gato ya los aprobó, y los tipos `simulador` y `actividad`.
 3. **Hasta el 12 ene:** una pieza real hecha solo con el molde, por un chat que no lo construyó. Lo que se atore se corrige aquí.
 4. **Del 13 al 16 ene:** margen. Las piezas que ya existen no se pasan al molde en este plan.
 
@@ -51,7 +57,7 @@ Las fechas son una meta, no una medida: todavía no hay una pieza hecha así par
 ## Qué puede salir mal
 
 - **Los datos no alcanzan y todo acaba en `propio.js`.** Por eso la entrega 3 es una pieza real, no otro ejemplo.
-- **La interfaz cambia a media construcción.** Se empieza cuando F esté unida en la ronda 4.
+- **El mechero tarda en aprobarse.** La entrega 1 avanza sin él; la 2 se recorre, y con ella el 17 de enero. Aviso en cuanto se vea venir.
 - **El modelo 3D atrasa a la pieza.** El molde no hace arte: para probarlo se usa una pieza que ya tenga modelo.
 - **Salen piezas iguales y vacías.** El comando deja marcado lo que es ejemplo, y la prueba falla mientras siga ahí.
 
@@ -60,4 +66,4 @@ Las fechas son una meta, no una medida: todavía no hay una pieza hecha así par
 1. ¿Camino B?
 2. ¿Con qué pieza se estrena? Recomiendo el **calorímetro de lata** (qui-9): ya tiene modelo y datos, Ollin ya sabe de calor, y cubre un
    contenido nuevo.
-3. ¿Quién la hace? Recomiendo a C, por química.
+3. ¿Quién la hace? Recomiendo a B: C sigue con el mechero, y así la prueba alguien que no lo construyó.

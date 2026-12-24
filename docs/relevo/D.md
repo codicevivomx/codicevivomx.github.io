@@ -14,8 +14,8 @@
 |---|---|
 | Pedido 17 de C: las pruebas encuentran `/interfaz/`, `/pagina/` y `/contenido/` | Hecho: `kit-instrumentos/fuentes/ruta-servida.mjs`, dueño único |
 | «Movimiento reducido» fijado una vez en `probador.mjs` | Hecho y comprobado con una sonda. Las suites con Chrome propio no lo heredan |
-| E · `motores/por-que` `a1bb5ace` | Unida y probada en la PC, con sus arreglos del botón del gas y del termómetro; faltan en GitHub |
-| B · `unidades/lo-vivo-motores` `b24d65e5` | Unida y probada en la PC. Roja en `paramecio-1` (360 px): letreros encimados y la mesa salta; ya venía en su rama, avisado en `docs/carriles/B.md` |
+| E · `motores/por-que` `bdb0dcde` | Unida y probada en la PC, con sus arreglos del botón del gas y del termómetro; faltan en GitHub. **Gato no aprobó pH, probeta, dinamómetro ni termómetro** (faltan motores, números que no se leen, aburren): que funcionen no quiere decir que estén listas |
+| B · `unidades/lo-vivo-motores` `49b708ba` | Unida y probada en la PC. Roja en `paramecio-1` (360 px): letreros encimados y la mesa salta; ya venía en su rama, avisado en `docs/carriles/B.md` |
 | A · `motores/microscopio-seis`, solo hasta `58b69ada` | Unida. En la PC pasan los seis motores, enlace con la unidad, botones de las piezas y ejemplo de Tlahcuilo; el revólver y los objetos se cortaron por tiempo, sin fallas hasta ahí. Lo que sigue es la interfaz del kit y espera a Gato |
 | C · `piezas/quimica-completa` | Pendiente: falta que el coordinador diga de quién son el misterio y las predicciones del mechero (E y C traen textos distintos, los dos anotados como aprobados). Usar lo último que haya subido |
 | F · `diseno/pagina` `2978b5e8` | Pendiente. En `plantilla/interfaz` gana F |
