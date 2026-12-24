@@ -476,8 +476,8 @@ input:is([type="range"], [type="checkbox"], [type="radio"]) { accent-color: var(
 /* sin mini ocular la barra solo le deja lugar a Ajustes: «Muestra: ninguna» y la práctica se leen completas */
 @media (max-width: 599px) { :where(#app:not(:has(.mini))) .barra { right: 64px; } }
 /* el nombre de la muestra manda sobre el ancho de la lista de prácticas: «Muestra: nin…» no dice nada */
-@media (max-width: 599px) { .barra-fila > .practica-sel + .laminilla-btn, .barra-fila > select + .laminilla-btn { flex: none; max-width: 68%; } }
-@media (max-width: 385px) { .barra-fila > .practica-sel + .laminilla-btn { padding: 0 10px; font-size: 14px; } }
+@media (max-width: 599px) { .barra-fila > .practica-sel ~ .laminilla-btn { flex: none; max-width: 68%; } }
+@media (max-width: 385px) { .barra-fila > .practica-sel ~ .laminilla-btn { padding: 0 10px; font-size: 14px; } }
 /* si el estado ocupa dos renglones las vistas bajan, y estos dos botones con ellas (a 360 se encimaban en termómetro) */
 @media (max-width: 599px) { #app .escena > :is(.preparar, .m-alternativos, .t-alternativos) { top: max(calc(var(--arriba) + 178px), calc(var(--vistas-abajo, 0px) + 6px)); } }
 /* el renglón de la calidad va debajo del mini ocular: usa todo el ancho en vez de encimar «Deluxe» con el cuaderno */

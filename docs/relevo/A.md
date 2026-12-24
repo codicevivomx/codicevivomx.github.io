@@ -71,12 +71,14 @@
   `node $T "captura-demo" "SOLO=base,guia,revolver node $M/captura-demo.mjs <carpeta>"`.
 - GitHub: `npm run -s github`. Capturas: `C:/Users/Gato/AppData/Local/Temp/carril-A/`.
 ## Siguiente paso
-Hecho: propuesta, reunión, mechero en PC y pruebas con dedos de las etapas 3, 4 y 5 de Maitl (aviso a C ya puesto).
-1. **Revólver del microscopio a 360 × 640:** no se podía girar (quedaba debajo de las vistas). Corregido en `kit/camara.js` y
-   `kit/demo.css`; falta comprobarlo: `scratchpad/f-rev.log` y las capturas `carril-A/sonda3/corregido-*.png`.
-2. **`probar-maitl`, sección 8,** «y se vuelve a tomar de donde quedó» falló una vez con el turno al tope: `f-maitl3.log` dice si es real.
-3. **Capturas a 360** de todas las piezas en `carril-A/chico` y las nuevas de mechero, balanza, separación, dinamómetro y microscopio
-   en `carril-A/nueva`: mirarlas.
-4. Rehacer las hojas (`hoja-antes-despues.mjs antes nueva hojas-fin`) y mandarlas a Gato con SendUserFile.
-5. Borrar las tareas programadas que queden y dar el reporte final, con la regla que todavía no se cumple.
-La fila (`scratchpad/fila.sh`, lee `fila.txt`) corre todo eso sola; si no está viva, lanzarla en segundo plano (una a la vez).
+El encargo de la mañana del 24 dic quedó hecho y subido. Nada está aprobado por Gato todavía. **Lo que sigue lo decide él:**
+1. Aprobar o corregir la interfaz 1.0 (hojas de antes y después en `carril-A/hojas-fin`, enviadas el 24 dic).
+2. Objetos del microscopio en la mesa; Ajustes en lugar del botón de sonido; sonido desde el primer toque al 60 %.
+3. Etapa 6 de Maitl (mesa común): sin empezar.
+4. Permiso para quitar las copias temporales (`wt-prueba`, `wt-nueva`, `wt-obj`, `wt-e3`).
+
+Probado en Chrome el 24 dic: mesas de Maitl con dedos en 360, 390, 412, 1280 y 1920; gestos; todos los controles del microscopio a
+360 × 640; capturas de las doce piezas a 360, 390, 1280 y 1920. `probar-maitl` completo (6000 gestos) pasó salvo una falla que era
+de la prueba (el mono dejaba abierto «Controles alternativos» y tapaba la pesa); ya corregida, se repitió con 2000 gestos y pasó, menos
+la cuenta de «cuántas cosas tomó el mono», que con menos gestos no se alcanza y con 6000 sí. No se repitió completa.
+Sin probar: un celular real, alta y deluxe con algo en la mano, y rendimiento.
