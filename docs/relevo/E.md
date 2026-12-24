@@ -1,6 +1,26 @@
 # Relevo · carril E
 
-Rama `motores/por-que` (carpeta `biblioteca-e`, puerto 8005). `motores/amatl` queda congelada. 24 dic 2026.
+Carpeta `biblioteca-e`, puerto 8005. 24 dic 2026.
+
+## Encargo vigente: la fábrica (24 dic, orden única de Gato)
+
+Lista, de arriba abajo, sin esperar permiso entre pasos. Detalle en `amoxtli-reunion\`: FABRICA.md (manda), ENCARGO-TARDE.md y JUGABILIDAD.md.
+
+| Paso | Rama | Estado |
+|---|---|---|
+| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **En esto.** Usa Ollin fluidos (D), el hilo de Maitl 1.8.0 (A) y el momento común. Falta verla completa en Chrome en las cuatro pantallas |
+| 2. Conectar termómetro | `conectar/termometro`, desde la «base lista» de D | Sin empezar. No se cambia su aspecto |
+| 3. Conectar pH | `conectar/ph`, igual | Sin empezar |
+
+- **La pieza:** `plantilla/interactivos/probeta-modelo/` (LEER.md dice qué hace cada motor). Prueba, con turno porque abre Chrome:
+  `node plantilla/modelos/probeta-modelo/fuentes/probar-probeta-modelo.mjs <carpeta> 360,433,pc,proyector`. Lectura: `revisar-lectura.mjs probeta-modelo`.
+- **Avisar a Gato** cuando se pueda jugar completa, con la rama y cómo se abre. La probeta vieja no se borra.
+- **Sin versionar a propósito:** `interactivos/prototipo-probeta/` y `contenido/lectura/prototipo-probeta.json` viven en `prototipos/e-probeta`. No agregarlos.
+- **Con otros:** A hará el agua compartida a partir de `probeta-modelo/agua.js`. D avisa cuando `kit/minijuego.js` se pueda usar y cuando esté la «base lista».
+- **Otras ramas mías, ya subidas:** `motores/por-que`, `prototipos/e-probeta`. `motores/amatl`, congelada.
+
+Lo de abajo es de encargos anteriores.
+
 Lo mío: `kit/guiame.js` (Tlamatini), `kit/cuaderno.js` y `kit/cuaderno-red.js` (Amatl), `kit/interfaz.css` y `.js`,
 `kit/tlamatini.css`, `kit/por-que.js`, `contenido/por-que/`, `contenido/misterios/`, `interactivos/amatl/`, `probar-amatl.mjs`,
 `probar-por-que.mjs`, `tlamatini-pieza.mjs`. Historial y pedidos: [../carriles/E.md](../carriles/E.md).
