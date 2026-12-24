@@ -15,12 +15,20 @@
 4. **Ajustes:** colores neutros en variables `--aj-*`; una página puede dar las suyas con `--cv-aj-*`.
 5. **Versiones:** `kit/versiones.js`, `docs/{maitl,tlahcuilo,caquiztli}-cambios.md`, `npm run revisar:versiones`. Ejemplo mínimo de
    Tlahcuilo en `interactivos/tlahcuilo/`.
-6. **Objetos de Maitl en el microscopio:** @@OBJETOS@@
+6. **Objetos de Maitl en el microscopio:** laminilla, gota de aceite y papel se toman, se llevan y se sueltan con Maitl;
+   vista «Mesa» y botón «Soltar» (Maitl 1.4.0). Hasta aquí, `58b69ada`: sin la interfaz nueva.
+7. **Interfaz 1.0 «Tinta y vidrio»** en el kit completo y en el microscopio (`3356464c` en adelante). **No se fusiona hasta que
+   Gato apruebe las capturas.** La hoja de F vive en `plantilla/interfaz/` (no se edita); `npm run interfaz` rehace la copia
+   `kit/interfaz/`, que es la que cargan las piezas. Pedidos a C, E, F y B en `docs/carriles/A.md`.
 ## Probado
-@@PROBADO@@
+- `probar-objetos-microscopio` a 360, 412 y 1280, `probar-microscopio-seis` (40 de 40) y `probar-revolver-ocular` a 360, 390 y
+  412: bien, **antes** de la interfaz.
+- Con la interfaz: las siete revisiones sin navegador, y capturas de las piezas a 390, 1280 y 1920.
 ## Falta
-@@FALTA@@
+- Repetir con la interfaz puesta las pruebas de navegador de `docs/carriles/A.md` y revisar GitHub.
+- Alta y deluxe con un objeto en la mano. Rendimiento: sin medir (`docs/medidas-pendientes.md`).
 ## Por aprobar (Gato)
+- Interfaz 1.0: hojas de antes y después en `C:/Users/Gato/AppData/Local/Temp/carril-A/hojas/`. Guíame cambió de lugar.
 - Objetos en la mesa: la caja y el papel ya se ven; textos nuevos de la guía y avisos; botones «Gota de aceite» y «Limpiar la lente» en
   Controles alternativos.
 - Ajustes en lugar del botón de sonido, y que las piezas suenen desde el primer toque (volumen 60 %). Colores de Ajustes.
@@ -30,8 +38,7 @@
 - A D: registrar mis pruebas en `suites-cambiadas.mjs` y `tlahcuilo` en `EJEMPLOS` (lista en `docs/carriles/A.md`).
 - A E: `probar-amatl` pide que las piezas con Guíame sigan sin Tlamatini; ya no aplica.
 - A C y B: cambiar `#b-sonido` por `#b-ajustes` cuando toquen sus piezas.
-- De F: `docs/adoptar-interfaz.md` todavía no existe en `diseno/pagina`; con él se **prepara** el cambio de `kit/tema.css`, sin
-  aplicarlo hasta que Gato lo vea.
+- A F: un aviso neutro («nota») y un texto de 16 px para los pasos en cel.
 ## Decisiones vigentes
 - Sin main, force, PR ni merge. No tocar: `kit/ollin/` (D), `kit/cuaderno.js` y `kit/guiame.js` (E), piezas y paquetes de C,
   `crearGiro` de `kit/gestos.js`, `suites-cambiadas.mjs` y `revisar-motores.mjs` (D). Sus `armado/` sí se regeneran con `npm run armar`.
@@ -54,4 +61,5 @@
   `node $T "captura-demo" "SOLO=base,guia,revolver node $M/captura-demo.mjs <carpeta>"`.
 - GitHub: `npm run -s github`. Capturas: `C:/Users/Gato/AppData/Local/Temp/carril-A/`.
 ## Siguiente paso
-@@SIGUE@@
+Con el visto bueno de Gato, avisar a D que integre la rama; si pide cambios, casi todo está en `kit/demo.css`.
+Capturas: `capturas-interfaz.mjs` (con `ESTUDIO` deja Chrome abierto para corregir) y `hoja-antes-despues.mjs`.
