@@ -10,6 +10,11 @@ dirección de cualquier pieza (`…/microscopio-demo/?panel`; si ya hay parámet
 - **Últimos eventos**, con los nombres que declara la pieza: «Maitl: tomó macro», «Ollin: vaso: 63 °C», «Caquiztli: sonó pinza cierra».
 - **Avisos:** pasar de 16 ms, errores de la página o de un motor, sonidos sin declarar, fallas de Ollin, motores sin versión.
 
+- **Motores que no aplican**, con la razón que la pieza declara en su `motores.json`.
+
+En celular empieza **reducido a un renglón** («Motores 3 de 3 · 9.8 ms · 0 avisos»); un toque lo abre y «Reducir» lo regresa. Los dos
+tamaños se acomodan solos donde menos tapan: esquivan botones, la guía y cualquier texto.
+
 ## Qué mide y qué no
 
 - Mide **procesador en el hilo de la página**. El tiempo de la **tarjeta gráfica no** se ve desde aquí: una pieza puede ir lenta con
@@ -28,13 +33,13 @@ abrir. No guarda ni envía nada.
 
 - Un motor nuevo, o un evento nuevo que se quiera leer: un renglón en `PUERTAS`.
 - Necesita un navegador que junte dos mapas de importación (Chrome 133 o posterior). En otro, la pieza con `?panel` puede no abrir.
-- Prueba: `probar-panel.mjs` (microscopio, Ollin, Amatl y la célula; el cronómetro se compara con un gasto conocido de 12 ms).
+- Prueba: `probar-panel.mjs` (microscopio, Ollin, Amatl, la célula, la unidad y la prensa; el cronómetro se compara con un gasto conocido de 12 ms).
 
 ## Dónde no abre todavía
 
-- **Páginas que no cargan `kit/arranque.js`:** `unidad-lo-vivo-de-cerca`, `prensa-hidraulica`, y las de ejemplo `amatl`, `ollin`, `maitl`,
-  `por-que`, `sala-sonidos` y `ajustes`. Basta esta línea en el `<head>`, **antes** de cualquier `modulepreload` o módulo:
-  `<script src="../kit/arranque.js"></script>`. Ponerla es de cada dueño (la unidad, primero).
+- **Páginas que no cargan `kit/arranque.js`:** las de ejemplo `amatl`, `ollin`, `maitl`, `por-que`, `sala-sonidos` y `ajustes`. Basta esta línea en el `<head>`, **antes** de cualquier `modulepreload` o módulo:
+  `<script src="../kit/arranque.js"></script>`. Si la página no tiene portada ni `aviso-error.js` (la unidad, la prensa), con
+  `data-solo-panel`: así solo trae el panel.
 - **`arranque.js` después de los `modulepreload` del kit:** el navegador ya resolvió los motores y el panel los da por no conectados.
   Así estaba la célula final; se movió su línea arriba.
 - Un motor sale como conectado cuando la pieza lo crea: en algunas, hasta tocar «Empezar».

@@ -16,6 +16,8 @@
     if (!/[?&]fuente\b/.test(location.search)) history.replaceState(history.state, "", location.search + "&fuente" + location.hash);
     document.write("<script src=\"" + /** @type {HTMLScriptElement} */ (document.currentScript).src.replace(/arranque\.js.*$/, "panel/panel.js") + "\"></script>");
   }
+  // páginas sin portada ni aviso-error.js (la unidad, la prensa hidráulica): de aquí solo quieren el panel
+  if (/** @type {HTMLScriptElement} */ (document.currentScript).hasAttribute("data-solo-panel")) return;
   var avisados = (window.__avisosError = window.__avisosError || []), vistos = {};
   function mostrar(t) {
     if (window.__avisosInstalados) return;                    // ya se encarga el kit
