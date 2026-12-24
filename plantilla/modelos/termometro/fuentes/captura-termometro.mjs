@@ -363,7 +363,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
     if (!v) return;
     const ok = v.dentro && v.tocable && v.libre && v.flecha === true;
     vistaOk.push(ok);
-    if (!ok) anota(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v);
+    if (!ok) { v.tapa = await evalua(`document.elementFromPoint(${v.x}, ${v.y})?.closest("[id]")?.id ?? ""`); await foto(`cel-guiame-falla-${n}.png`); anota(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v); }
   };
   const acciones = [
     // Kit v3: el paso dice qué tocar en el objeto; tocar el termómetro lo revisa (sin pasar por «Conocer»)

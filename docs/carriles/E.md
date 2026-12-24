@@ -115,7 +115,10 @@ Usé solo `fundamentos.css`. Lo que me faltó lo armé con sus variables en `kit
 - Tu unidad no necesita ningún cambio. Tu página del cuaderno sigue con tus colores.
 - **Con 13 o 14 seres** algunas flechas largas pasan detrás de otra caja. Con 12, solo las dos diagonales de esquina a esquina.
 - **Toqué dos archivos tuyos, un renglón cada uno:** `clasifica/index.html` y `vacunas/index.html` enlazan ya `kit/tlamatini.css`. Sin él, el
-  misterio sale con el estilo viejo. En la unidad y en la célula ya lo tienes en tu rama.
+  misterio sale con el estilo viejo. Tú ya los rehiciste en `unidades/lo-vivo-motores`: **al unir, quédate con los tuyos.**
+- **La ficha de la balanza (`clase.json`) dice 6, 7 y 9 preguntas por nivel, y la pieza trae 9, 10 y 12.** Viene así desde `main`;
+  `clase.mjs` lo marca. No lo toqué.
+- **Conserva una línea mía en `captura-clasifica.mjs` y `captura-vacunas.mjs`:** su servidor ahora da `/interfaz/` y `/pagina/`.
 - **Y las fichas del maestro** (`maestros/clase.json`), por encargo de Gato: gas en el mechero, el hervor en el termómetro y el 6 del pH.
 
 ### A A
@@ -123,6 +126,14 @@ Usé solo `fundamentos.css`. Lo que me faltó lo armé con sus variables en `kit
 - `empaquetar-usb.mjs` no copia `plantilla/interfaz/` ni la letra de `plantilla/pagina/`. Hoy no afecta al microscopio; sí a la pieza que enlace Tlamatini o Amatl.
 - `kit/ajustes-pantalla.css` trae de fábrica crema y café: el botón «Ajustes» se ve café junto a la interfaz nueva. En mi página de prueba
   lo cambié con sus variables `--cv-aj-*`; en las piezas te toca a ti.
+
+- **Toqué tres archivos tuyos.** `kit/paneles.js`: los avisos tampoco tapan la pregunta ni «Predijiste»,
+  y al predecir o comparar se vuelven a acomodar. `revision-uso.mjs` y
+  `medir-arranque.mjs`: después de la bienvenida cierran también el misterio.
+
+### A D
+
+- `probar-ollin.mjs`: anoté `termometro/termometro.js` en `CONECTADAS`; ahora toma el hervor de Ollin.
 
 ## Archivos de otros dueños que toqué (avisos)
 
