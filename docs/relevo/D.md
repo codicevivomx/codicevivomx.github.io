@@ -8,9 +8,9 @@ GitHub es solo respaldo: subir con `[skip ci]`, sin esperar corridas ni arreglar
 |---|---|
 | Reglas 1 a 14 en `CLAUDE.md`, documentos corregidos, columna «Aprobada por Gato», `revisar:reglas` | Hecho |
 | Toque firme en Clasifica, Vacunas y la unidad | Hecho: 6 de 6 en las tres páginas, y frenar la lista fuera del botón no abre nada |
-| Unir C hasta `8b31032d` | Hecho. En la PC pasan mechero (28) y Clasifica (26). Separación traía el misterio dos veces por mi mezcla: corregido, falta repetir su prueba (tanda 10) |
+| Unir C hasta `8b31032d` | Hecho. En la PC pasan mechero (28) y Clasifica (26). Separación traía el misterio dos veces por mi mezcla: corregido, y su prueba de motores pasa (14) |
 | Unir F `2978b5e8` | Hecho (`ad5e70ba`). Pasan `probar-pagina` y `probar-salon`; `probar-interfaz` falla en la portada del muestrario en celular (avisado a F) |
-| Molde por dentro (`docs/molde.md`) | Hecho y probado sin Chrome (`1eba3e56`); en Chrome, las cuatro piezas completan su práctica; se corrigieron 6 detalles y falta repetir (tanda 10) |
+| Molde por dentro (`docs/molde.md`) | Hecho y probado sin Chrome (`1eba3e56`); en Chrome, las cuatro piezas pasan todo menos «sin avisos»: a la carpeta de prueba le faltaban las muestras de sonido. Corregido; se confirma en la tanda 11, junto con `SOLO=unidad` de `probar-por-que` |
 | Reunión: `amoxtli-reunion/D.md` | Hecho: tres ideas, opinión de A, C y E (B, F y G no estaban) y la pieza más cerca. `RESUMEN.md` solo si al terminar ya están los otros seis archivos |
 | Reporte final | Falta |
 

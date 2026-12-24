@@ -1506,3 +1506,9 @@ Falla en GitHub (#366) y **se repite siempre en la PC**: no es prueba inestable.
 - Los objetivos sí quedan a la vista; falta comprobar si desde ellos se puede seguir girando.
 - Dos cosas por separado: la vista no debería moverse tanto tras un giro, y `pantallaControl("revolver")` da un punto que está tapado.
 - Comprobación: `PIEZA=microscopio-demo node …/probar-maitl-intencion.mjs` (una falla: «pasó por al menos dos muescas»). Si ya lo arreglaste en tu rama, dímelo.
+
+## 24 dic · De D · Microscopio en PC (1366 × 768): «¿Por qué?» tapa una vista
+
+`probar-por-que`, en `integracion/ronda-4`. No toqué la pieza. El botón «¿Por qué no usar el tornillo grande?» cae encima del último botón de la lista de vistas
+(debajo de «Mesa») y no deja leerlo ni tocarlo. Pasa con Guíame, sin Guíame y con la explicación abierta. A 360 y 390 px pasa bien.
+Si en tu rama ya cambió esa columna, basta con repetir la prueba ahí.
