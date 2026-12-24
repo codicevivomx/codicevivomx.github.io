@@ -1,4 +1,4 @@
-# Relevo · carril B · interfaz 1.0 y «Entrar a la célula» (23 dic 2026, noche)
+# Relevo · carril B · interfaz 1.0 y «Entrar a la célula» (24 dic 2026, madrugada)
 
 **Quién soy:** chat B. **Carpeta:** `C:\Users\Gato\Documents\biblioteca-B`. Todo desde la raíz de esa carpeta. Sin main, sin force, sin PR.
 - **Interfaz:** rama `unidades/lo-vivo-motores`.
@@ -9,7 +9,9 @@
    textos. Una instrucción por pantalla y un solo botón con acento.
 2. **Célula:** `sub-celula-vegetal/index.html` abre la versión final (`c/`). El prototipo café está en `sub-celula-vegetal/archivo/`.
 3. **«El canal»:** las tres decisiones de Gato están en `docs/el-canal.md`.
-4. **Prototipo «Entrar a la célula»:** `plantilla/interactivos/entrar-celula/`. No reemplaza a la célula actual hasta que Gato lo apruebe.
+4. **Clasifica:** con el árbol completo, cuatro botones ensanchaban la página y «Comparar» no respondía al toque. Corregido: «Separar» sale solo con
+   una rama elegida. Era lo que tenía roja la corrida #360.
+5. **Prototipo «Entrar a la célula»:** `plantilla/interactivos/entrar-celula/`. No reemplaza a la célula actual hasta que Gato lo apruebe.
 
 ## Decisiones de Gato sobre «El canal» (no programarlo todavía)
 1. Al quitar un eslabón se muestra la red, lo medido y lo que no se sabe. Sin poblaciones ni porcentajes inventados. Lo que se quita desaparece de la
@@ -31,6 +33,11 @@
 - El volumen lo da `sub-celula-vegetal/comun/osmosis.js`. `celula3d.js` busca la forma que tiene ese volumen: no hay animación grabada.
 - Pruebas: `pruebas/captura-entrar.mjs` (cada momento, a tamaño completo) y `pruebas/probar-entrar.mjs` (el viaje con toques reales).
 
+## Pruebas
+- Prototipo: el viaje completo con toques reales a 360, 390 y 412, todo bien (24 dic). Visto a tamaño completo en 390, 1366 y 1920.
+- Clasifica a 390: árbol, arranque y guía, todo bien (24 dic). Vacunas a 390: arranque, agentes, brote y balanza, todo bien; su guía solo corre en GitHub.
+- Las suites completas corren en GitHub con `unidades/lo-vivo-motores`. Revisar la corrida del último commit. Lo rojo de separación es de C; `f-pagina` y `f-salon`, de F.
+
 ## Falta
 - **Gato:** ver el prototipo y decir si sigue.
 - **Célula:** Ollin espera a D (pedido 15); Maitl, a que sirva para una mesa 2D (A).
@@ -40,6 +47,8 @@
 Celular de verdad, sonido con el oído y proyector de verdad. Rendimiento sin medir en todo.
 
 ## Errores que ya costaron tiempo
+- Un botón de más ensancha la página en el celular y los toques caen en otro lado: revisar el ancho en cada estado, no solo al abrir.
+- Un `armado/` viejo de cualquier pieza detiene las suites de Clasifica y Vacunas: correr `npm run armar` después de tocar un `.js`.
 - La marca del turno debe nombrar solo mis pruebas (`probar-motores`, `captura-clasifica`). `captura-` a secas alcanza las de otros.
 - `gh` no está instalado: usar `npm run -s github`, y `-- --detalle <trabajo>` para un fallo. Pocas consultas: el cupo es de todos.
 - En esta PC no hay `python`: los guiones `.py` se corren con `uv run`.
