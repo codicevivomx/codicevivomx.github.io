@@ -1,0 +1,53 @@
+/* FUNDAMENTOS de la interfaz de Amoxtli. Todo lo que se puede decidir vive aquí, en variables; piezas.css solo las usa.
+   Se activa con class="ax" y cuatro interruptores en ese mismo elemento:
+     data-direccion="a" vidrio líquido · "b" tinta y vidrio        data-tema="claro" | "oscuro"  (lo dice la escena de atrás, no el reloj)
+     data-tamano="proyector"  todo crece junto                    data-nitido  sin desenfoque, para equipos lentos
+   Receta, porqués y ejemplos: docs/interfaz.md */
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url(../pagina/fuentes/inter-latin.woff2) format("woff2"); }
+
+.ax {
+  /* escala: una sola perilla para celular, PC y proyector */
+  --e: 1;
+  --t-chica: calc(15px * var(--e)); --t-texto: calc(18px * var(--e)); --t-titulo: calc(23px * var(--e)); --t-grande: calc(36px * var(--e)); --t-cifra: calc(64px * var(--e));
+  --s1: calc(4px * var(--e)); --s2: calc(8px * var(--e)); --s3: calc(12px * var(--e)); --s4: calc(18px * var(--e)); --s5: calc(28px * var(--e)); --s6: calc(44px * var(--e));
+  --toque: calc(48px * var(--e)); --ic: calc(24px * var(--e)); --trazo: 1.8;
+
+  /* un acento: marca lo único que toca hacer ahora. Nada más lo usa */
+  --acento: #2f4bff; --acento-hondo: #1d33d1; --acento-tinta: #fff;
+
+  /* claro */
+  --hoja: #fff; --hoja-2: #edf0f5; --hoja-3: #dde3ec; --raya: #cbd3df; --borde: #6c7889; --tinta: #0d1015; --tinta-2: #465160; --tinta-reves: #fff;
+  --bien: #0a7650; --bien-suave: #dcf5ea; --ojo: #ff9f1c; --peligro: #b80f2b; --peligro-suave: #ffe1e5; --otra: #3d4a86; --otra-suave: #e4e8fb;
+  --foco: #1d33d1; --foco-aro: #fff;
+
+  /* vidrio: con este cuerpo el texto llega a 4.5:1 aunque atrás haya negro o blanco puros (se comprueba en pruebas/) */
+  --v-cuerpo: rgb(250 252 255 / .64); --v-denso: rgb(250 252 255 / .9); --v-lleno: #f6f8fb; --v-tinta: #0d1015; --v-tinta-2: #1e2632; --v-hueco: rgb(13 16 21 / .09); --v-hueco-2: rgb(13 16 21 / .17);
+  --v-luz: linear-gradient(155deg, #fff, #ffffff8c 28%, #ffffff33 55%, #ffffff80 82%, #fff); --v-brillo: linear-gradient(#ffffff8c, #fff0 46%);
+  --v-sombra: inset 0 0 0 .5px #0b162622, inset 0 -10px 16px -14px #0b162640, 0 1px 2px #0b162624, 0 14px 34px -16px #0b162673; --v-desenfoque: 7px;
+
+  /* movimiento: un resorte que se pasa un poco y se asienta, y una salida corta */
+  --resorte: linear(0, .11 4%, .42 11%, .82 19%, 1.09 27%, 1.17 33%, 1.14 40%, 1.03 51%, .97 60%, .96 66%, .99 78%, 1.01 88%, 1);
+  --rapido: .14s; --normal: .32s; --largo: .6s; --suave: cubic-bezier(.2, .8, .2, 1);
+
+  /* radios y peso de la dirección */
+  --r-control: 999px; --r-chico: calc(16px * var(--e)); --r-tarjeta: calc(28px * var(--e)); --peso: 600;
+
+  font: 450 var(--t-texto)/1.4 Inter, system-ui, sans-serif; color: var(--tinta); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+}
+.ax[data-tema="oscuro"] {
+  --hoja: #12161d; --hoja-2: #1e2530; --hoja-3: #2c3543; --raya: #333d4b; --borde: #8593a6; --tinta: #fff; --tinta-2: #b9c4d3; --tinta-reves: #0d1015;
+  --bien: #5fe3ab; --bien-suave: #0c3a2a; --peligro: #ff98a5; --peligro-suave: #4d0e1a; --otra: #b7c3ff; --otra-suave: #232c57;
+  --foco: #fff; --foco-aro: #1d33d1;
+  --v-cuerpo: rgb(15 19 27 / .78); --v-denso: rgb(15 19 27 / .9); --v-lleno: #1c222c; --v-tinta: #fff; --v-tinta-2: #e3e9f2; --v-hueco: rgb(255 255 255 / .1); --v-hueco-2: rgb(255 255 255 / .17);
+  --v-luz: linear-gradient(155deg, #ffffffd9, #ffffff40 26%, #ffffff14 54%, #ffffff4d 82%, #ffffff9e); --v-brillo: linear-gradient(#ffffff24, #fff0 46%);
+  --v-sombra: 0 1px 2px #0005, 0 14px 34px -14px #000c;
+}
+/* B: lo que se lee va en tinta sobre hoja lisa; el vidrio queda solo en lo que se toca sobre la escena */
+.ax[data-direccion="b"] { --r-control: calc(15px * var(--e)); --r-chico: calc(12px * var(--e)); --r-tarjeta: calc(20px * var(--e)); --peso: 650; }
+.ax[data-tamano="proyector"] { --e: 1.65; --trazo: 2; }
+
+/* sin desenfoque: mismo borde, mismo brillo y mismo lugar sobre un cuerpo lleno */
+.ax[data-nitido] { --v-cuerpo: var(--v-lleno); --v-denso: var(--v-lleno); --v-desenfoque: 0px; }
+@media (prefers-reduced-transparency: reduce) { .ax { --v-cuerpo: var(--v-lleno) !important; --v-denso: var(--v-lleno) !important; --v-desenfoque: 0px !important; } }
+@media (prefers-contrast: more) { .ax { --v-cuerpo: var(--v-lleno) !important; --v-denso: var(--v-lleno) !important; --raya: var(--tinta) !important; --borde: var(--tinta) !important; --tinta-2: var(--tinta) !important; } }
+@media (prefers-reduced-motion: reduce) { .ax { --rapido: 0s; --normal: 0s; --largo: 0s; } }
