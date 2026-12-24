@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- arranque rápido (estándar §16): la portada, los modelos y los datos se piden primero, a la vez que el código -->
 <link rel="preload" as="image" href="portada.webp" fetchpriority="high">
-<link rel="preload" as="fetch" href="mesa-ligera.glb" crossorigin>
 <link rel="preload" as="fetch" href="separacion.json" crossorigin>
 <link rel="preload" as="fetch" href="sustancias.json" crossorigin>
 <title>Separación de mezclas · demo · Códice Vivo</title>
@@ -21,6 +20,7 @@
 </script>
 <!-- armado:inicio entrada="separacion.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/separacion.js">
+<link rel="modulepreload" href="armado/parte-HSADQYJZ.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./separacion.js" : "./armado/separacion.js");</script>
 <!-- armado:fin -->
 </head>
@@ -30,6 +30,9 @@
   <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
   <section id="portada" class="portada">
     <img src="portada.webp" alt="Mesa de laboratorio con el soporte, el embudo con papel filtro sobre un vaso, el tripié con la cápsula de porcelana y el mechero" width="720" height="900">
+    <!-- el modelo se pide cuando ya bajó el código de la página: juntos se quitaban red, y así baja mientras el código se prepara (23 dic).
+         Si el aviso se pierde (ya estaba guardado), separacion.js lo pide solo -->
+    <script>document.querySelector('link[href="armado/separacion.js"]')?.addEventListener("load", () => document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "fetch", href: "mesa-ligera.glb", crossOrigin: "" })));</script>
     <div class="portada-texto">
       <p class="sobre">Códice Vivo · demo · Química 3.° · qui-3</p>
       <h1>Separa una mezcla</h1>

@@ -294,5 +294,9 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Ligera, alta y deluxe con selector y las mismas interacciones, con la receta del mechero (`docs/plan-mechero-motores.md`, 8 a 11).
   Los modelos llegan en dos paquetes: la mesa al abrir y el fuego después. Los arma `separacion/fuentes/armar-paquetes.mjs`.
 - La suite completa pasa, con el Guíame a 360, 390 y 412 px.
-- Falta: niveles de la probeta, bajar el arranque (5.8 s, tope 5) y los cuadros al girar en ligera (29, tope 30), y probar en un cel real.
+- Más rápida (`piezas/separacion-rapida`): en ligera abre en 4.7 s y gira a 30 cuadros, justo en el tope; antes, 5.2 s y 22 en la misma
+  tanda. Con los `.glb` sin comprimir, como mide hoy el taller, abre en 5.2 s. Causa, medidas y quién usa cada modelo:
+  `docs/fidelidad/separacion-rapida.md`.
+- Mesa aprobada por Gato: resina oscura mate, estructura metálica, pared blanca fría y piso gris claro. Todavía no está en las piezas.
+- Falta: niveles de la probeta y probar en un cel real.
 - Los `.glb` sueltos de `interactivos/separacion/` ya no se piden. Siguen ahí hasta que Gato autorice borrarlos.

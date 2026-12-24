@@ -25,18 +25,15 @@ import { brilloCalor } from "./fisica.js";
 const S = crearSonido({ pieza: "mechero" });
 
 // °C · un solo lugar para mechero y separación (Gato, 16 dic: docs/referencias/calor.md, que sube A; con Ollin saldrá de ahí)
-export const CALOR = { quema: 49, aviso: 44 };   // la piel se quema desde 49 °C; desde 44 °C ya se siente caliente y se avisa
-export const TIBIO = "Todavía se siente caliente: espera a que se enfríe un poco más.";
-export const LLAVE_0 = 8;           // ° de la palanca sin gas (verificar con la llave de la escuela)
+// (en valores.js, para que separación los lea sin bajar todo el quemador)
+import { CALOR, TIBIO, LLAVE_0, INICIAL } from "./valores.js";
+export { CALOR, TIBIO, LLAVE_0, INICIAL };
 const AIRE_AZUL = 0.25;             // con menos aire que esto la flama es amarilla (luminosa)
 const VIDA_CERILLO = 18;            // s que arde un cerillo de madera (verificar con los de la escuela)
 // la tela de alambre sobre la flama (°C y s: verificar): con la azul entera el centro llega al rojo cereza; con la amarilla, no
 const TELA_MAX = 800, TELA_SUBE = 9, TELA_BAJA = 6, TELA_RADIO = 0.034;
 const MARCA = 1.5;                  // s que dura una bandera de evento
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
-
-export const INICIAL = { llave: 0, collarin: 0, cerillo: "guardado", encendido: false, gas_suelto_s: 0, tipo_de_flama: "apagada",
-  tubo_caliente: false, llamarada: false, huele_a_gas: false, cerillo_consumido: false, flama_calada: false, flama_sopla: false, quemadura: false };
 
 function texturaSuave(color = "255,255,255") {          // mancha redonda suave (vapor, gas, llamarada)
   const c = document.createElement("canvas"); c.width = c.height = 64;
