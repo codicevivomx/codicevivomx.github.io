@@ -26,10 +26,21 @@ Contado con los datos del vuelo, sin tarjeta de video:
 | # | Truco | Hipótesis | Estado |
 |---|---|---|---|
 | 1 | 9 b · descartar caras de atrás en lo cerrado | Menos trabajo por triángulo | **Se tira sin programar.** Del 17 al 27 solo dan la espalda del 3 al 17 % de los triángulos, y los de lo cerrado ya quedan tapados por su propio frente. Además tules, varas y cortezas tienen el giro al revés: se borrarían |
-| 2 | 9 a · de cerca a lejos y hojas al final, con sombreador propio | Lo tapado no se calcula; el de las hojas no carga con los demás materiales | Escrito con interruptor (`orden`); la primera medida falló al cargar (faltaban archivos en la copia de prueba) y se repite |
+| 2 | 9 a · de cerca a lejos y hojas al final, con sombreador propio | Lo tapado no se calcula; el de las hojas no carga con los demás materiales | **Funciona.** Alta, 5.3 → 4.9 ms (−8 %), con la imagen idéntica (0.00 %) |
 | 3 | 14 · un solo paso para la escena y el hueco del agua | El celular deja de sacar y volver a meter las cuatro muestras de cada píxel | En la PC, 19.3 → 18.6 ms en siete segundos sumados (−4 %); cambia mucho 0.36 % de los píxeles en el peor (s 9). Falta el celular, que es donde debería notarse |
 | 4 | 11 · sin agua a la vista, ni reflejo ni olas | Ahorro completo del reflejo | Escrito (`seco`, le pregunta a la tarjeta); falta medir |
-| 5 | 5 y 15 · densidad y muestras | Deluxe dibuja más puntos que la pantalla | Escrito (`mov`, `nitido`, `muestras`); falta medir |
+| 5 | 5 y 15 · densidad y muestras | Deluxe dibuja más puntos que la pantalla | **Funciona.** Deluxe a 2 puntos por punto, 2 muestras y reescalado que no emborrona: 33.7 → 13.5 ms (−60 %, parejo en los seis segundos). Con lo medido en el celular daría entre 18 y 26 ms: el cálculo de Gato cuadra. Falta su celular |
 | 6 | 17, 18 y 20 · cada pedacito cambia a su hora | El salto de un segundo se reparte en 0.5 s; depende solo del tiempo, así que de regreso es igual | **Funciona.** Lo que saltaba por la geometría queda en 0.15 % en el peor cuadro de ida. Lo que falta para llegar a 0.3 % es la sombra, que sola salta hasta 7 % |
 | 7 | Propio · la zona de sombra la decide la cámara, no el mapa | Rehacer un mapa deja de cambiar la imagen | Baja el salto de la sombra de 7.1 a 0.9 % (ida) y 1.0 (regreso). No alcanza: 10 cuadros pasan de 0.3. Lo reemplaza la sombra horneada, donde lo ya calculado no se vuelve a calcular |
-| 8 | Propio · las listas del segundo que sigue se arman de a poco | Sin tirón al cambiar de segundo | Escrito (`apronta`); falta medir |
+| 8 | Propio · las listas del segundo que sigue se arman de a poco | Sin tirón al cambiar de segundo | Prendido junto con el 6; el tirón solo se ve en el celular |
+| 9 | Propio · sombra horneada en losas pegadas al suelo (`horno`) | Lo que no se mueve se calcula una vez: 4 lecturas en vez de 22 o 36, y se acaba el mapa que se rehace 12 veces por segundo | Alta, 9.5 → 8.0 ms (−16 %; −24 % en la plaza). El salto por sombra baja de 7 a 0.27 %. **La primera versión no entraba:** ver abajo |
+| 10 | Propio · el agua mira el cielo en pocas direcciones y busca el reflejo una vez (`mar`) | El agua cuesta por puntos × muestras, no por sombra ni por fondo | Deluxe, 8.3 → 5.8 ms (−41 % en el lago). **La primera versión no entraba:** ver abajo |
+| 11 | Propio · no leer lo que pesa cero en la mezcla de materiales (`lejos`) | Casi todo punto usa un material de los cuatro que se leen | Deluxe, 11.6 → 10.7 ms (−7 %), con la imagen idéntica (0.00 %) |
+| 12 | Propio · al voltear, lo que se refleja entra y sale por pedacitos (`cuotas`) | El salto al voltear (3.6 % en el s 13.8) es el reflejo de los árboles, que se prende o se apaga completo según el tope de triángulos | Escrito; falta medir |
+
+## Lo que falló al mirar de cerca
+Los números decían «cambia menos del 3 %». A tamaño completo, la primera versión sí se notaba:
+
+- **Sombra horneada.** Entre las ramas se colaba luz que no existe: la sombra de un árbol salía calada y rizada (s 18), había manchas claras dentro de la sombra del templo (s 27) y las piedras que salen del muro perdían su sombra. Causa: se guardaba «llega el sol a lo que asoma atrás de la orilla», y lo de atrás era otra rama, no el suelo. Ahora solo cuenta lo que llega hasta el fondo, y se guarda a qué hondura está.
+- **Agua del lago.** El agua lejana salía a cuadros junto a la isla. Causa: cada muestra buscaba el reflejo desde donde terminó la anterior. Ahora todas parten del mismo punto, y el cielo se mira en cinco direcciones, no en tres.
+- **Tope de triángulos.** Hornear una losa grande de un jalón pasaba de 150,000 en el cuadro (hasta 175,751). Ahora se hornea por pedazos con lo que le sobra a la escena.

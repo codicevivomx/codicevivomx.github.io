@@ -11,6 +11,24 @@
 - **Pesado aquí** es todo lo que usa la tarjeta de video, abre Chrome o Blender, o arma geometría: `ciudad.py`, `vuelo.py`, `choques.py`, `visto.py`, `volar.py`, `arcilla.py`, `empaca_vuelo.py`, `captura.mjs` y los videos. Uno tras otro, nunca en paralelo. Medidas como ligeras (menos de 10 s y 0.3 GB), pero en la vuelta van igual dentro del turno: `prueba-dibujo.mjs` y `prueba-sombras.mjs`. Ligero: editar, `node --check`, `ruta.py`, `prueba-abre.mjs` y `agua/prueba.mjs`.
 - **Por qué:** el 24 dic, de 00:18 a 00:26, un video con `volar.py` guardó en memoria lo de cada cuadro. Dos copias llegaron a 22 GB cada una, llenaron memoria y disco y afectaron a D y a la fila de todos.
 
+## Encargo de la mañana (Gato, 24 dic, ~04:57). Manda sobre lo de abajo en el orden
+Mensaje, tal cual:
+
+> Encargo grande de Gato para esta mañana. Lee completos, en este orden:
+> 1. C:\Users\Gato\Documents\CLAUDE.md
+> 2. C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md
+>
+> Haz todo lo que le toca a tu letra, en orden. Autorizo lo que ahí se permite: subir a tu rama, crear tu rama de prototipo si te toca y escribir tu archivo de la reunión. Este encargo sustituye al «encargo extra» de propuestas, si ya te llegó.
+>
+> GitHub por ahora es solo respaldo: sube tus commits con [skip ci], no esperes corridas y no arregles rojos de GitHub.
+>
+> Cuida el límite de sesión, porque lo compartimos siete chats: no uses subagentes, no releas archivos largos completos y no repitas pruebas que ya pasaron. Guarda y sube después de cada paso, y deja en tu relevo cuál es el siguiente. Si te cortas, al volver lee tu relevo y sigue desde ahí.
+>
+> Voy a dormir. No esperes respuestas: si algo solo lo puedo decidir yo, anótalo y sigue con lo demás.
+
+**Lo que le toca a la G, en orden:** 1, terminar la fluidez (encargo de las 03:30, abajo) · 2, `docs/propuestas/tenochtitlan.md`: el momento más impresionante, sin personas, lo que no tenga fuente marcado como supuesto; una página, sin código ni Chrome · 3, solo si sobra tiempo, prototipo «del aire al interior de una casa» en la rama nueva `prototipos/G-casa`, carpeta propia en `plantilla/interactivos/` · 4, `amoxtli-reunion/G.md` (y `RESUMEN.md` si ya están los otros seis). Reporte final corto.
+**Avance:** 1 en curso.
+
 ## Encargo vigente (Gato, 24 dic, 03:30; tal cual)
 
 > G · Ya hay medidas del celular de Gato. Cambia el orden
@@ -180,5 +198,4 @@ Ninguno abierto. D integra los cambios de `turno.mjs` y pasa primero si necesita
 - No leer enteros: `datos.json` (328 KB), `maqueta.py`, `construir-datos.mjs`, `estilos-3d/datos/`, `plan.md` (149 líneas; buscar con grep) ni la conversación anterior.
 
 ## Siguiente paso exacto
-**Esperar el plan de rendimiento de Gato (24 dic): «No empieces la zona 1: antes viene un plan de rendimiento.»** El respaldo ya está hecho. Después, zona 1 (plaza): los cuadros del «antes» están en `<temporal>/z1/antes` y salen de la versión subida; defectos, del más grande al más chico: piso (de lejos, mancha; de cerca, ladrillo en hileras), edificios chicos (cajas lisas, vanos negros, sin sombra al pie), orilla en corte recto con verde borroso, y vacío entre el templo y los edificios. No pasar a la zona 2 sin su aprobación.
-- El 24 dic, a las 02:23, C bajó de 31 a 19 GB: creció el archivo de paginación de Windows (19.7 GB) con la memoria casi llena. Nada pesado hasta que haya más de 20 GB libres.
+Los trucos de los puntos 1 y 2 están en la copia de prueba, no en el repositorio (Gato sirve esta carpeta en su celular: aquí no entra nada sin probar). Copia: `D:\respaldo-amoxtli-G\rendimiento-en-curso-2`. Falta su turno de Chrome (`turno8.sh`): triángulos, sombra contra un mapa muy fino, saltos, todo junto y autopsia. Si pasan: copiarlos a `T/dia-claro`, subir y avisar para que Gato mida otra vez. Qué falló y por qué, en `docs/bitacora-rendimiento-dia-claro.md`.
