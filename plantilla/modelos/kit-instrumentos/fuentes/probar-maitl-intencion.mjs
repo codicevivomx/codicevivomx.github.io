@@ -26,10 +26,13 @@ let mal = 0; const ok = (c, t) => { if (!c) { mal++; console.log("  MAL", t); } 
 const A = await arrancar({ raiz: RAIZ, puerto: +(process.env.PUERTO || 8049), salida: SALIDA, gpu: process.env.GPU === "1" });
 const j = async (e) => JSON.parse(await A.evalua(`JSON.stringify(${e})`));
 const maitl = () => j("__demo.maitl()");
+// suelto y en reposo: se espera a que el control deje de moverse, no un tiempo fijo (en GitHub la página da pocos cuadros por segundo)
+const reposo = async (id) => { let a = NaN; for (let i = 0; i < 60; i++) { const e = (await maitl()).estados[id]; if (!e.rapidez && Math.abs(e.cede) < 1e-6 && e.valor === a) break; a = e.valor; await A.w(120); } };
 const quieto = async () => { for (let i = 0; i < 80 && (await A.evalua("__demo.viajando()")); i++) await A.w(50); await A.w(250); };
 try {
   await A.abrir(P.url, { ancho: 360, alto: 640, movil: true, listo: P.listo });
   await A.w(800);
+  if (process.env.FRENO) await A.cdp("Emulation.setCPUThrottlingRate", { rate: +process.env.FRENO });      // como una máquina lenta
   const declarados = (await maitl()).declarados;
   ok(Object.keys(declarados).length === T.controles.length, `la página leyó los ${T.controles.length} controles de tacto.json`);
   let vistaAhora = "";
@@ -61,7 +64,7 @@ try {
         await jalar(c.id, lado, 60);                                   // seguir empujando contra el tope
         const m = await maitl(), despues = m.avisos.filter((a) => a[0] === "tope" && a[1] === c.id && a[2] === lado).length;
         ok(antes >= 1 && despues === antes, `un aviso de tope por llegada; empujar más no lo repite (${antes} → ${despues})`);
-        const v0 = m.estados[c.id].valor; await A.w(500); const e = (await maitl()).estados[c.id];
+        const v0 = m.estados[c.id].valor; await A.w(500); await reposo(c.id); const e = (await maitl()).estados[c.id];
         if (c.friccion >= 1) ok(e.valor === v0 && e.rapidez === 0, "con fricción 1 se queda donde se soltó");
         ok(Math.abs(e.cede) < 1e-6, `suelto, ya no cede contra el tope (${e.cede})`);
       }
@@ -72,8 +75,8 @@ try {
       // pasa por varias muescas, despacio y de un jalón: un clic por muesca y al soltar queda en una
       await A.evalua("__demo.borrarAvisosMaitl(); 0");
       const v0 = (await maitl()).estados[c.id].valor;
-      let falla = ""; for (let n = 0; n < 6 && !falla; n++) falla = await jalar(c.id, 1, 90, 14);
-      await A.w(1600);
+      let falla = ""; const pasa = []; for (let n = 0; n < 6 && !falla; n++) { falla = await jalar(c.id, 1, 90, 14); pasa.push(+(await maitl()).estados[c.id].valor.toFixed(2)); }
+      await A.w(300); await reposo(c.id); console.log("       valor después de cada arrastre:", pasa.join(" · "));
       const m = await maitl(), v1 = m.estados[c.id].valor, paso = c.muescas.cada, clics = m.avisos.filter((a) => a[0] === "muesca" && a[1] === c.id).map((a) => a[2]);
       ok(!falla, `sus muescas se alcanzan con el dedo${falla ? ": " + falla : ""}`);
       if (paso) {

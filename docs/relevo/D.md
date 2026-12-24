@@ -14,7 +14,7 @@
 |---|---|
 | Pedido 17 de C: las pruebas encuentran `/interfaz/`, `/pagina/` y `/contenido/` | Hecho: `kit-instrumentos/fuentes/ruta-servida.mjs`, dueño único |
 | «Movimiento reducido» fijado una vez en `probador.mjs` | Hecho y comprobado con una sonda. Las suites con Chrome propio no lo heredan |
-| E · `motores/por-que` `4eb2d88e` | Unida y probada en la PC. E tiene arreglos sin subir para sus rojos de GitHub: traerlos cuando suba |
+| E · `motores/por-que` `a1bb5ace` | Unida y probada en la PC, con sus arreglos del botón del gas y del termómetro; faltan en GitHub |
 | B · `unidades/lo-vivo-motores` `b24d65e5` | Unida y probada en la PC. Roja en `paramecio-1` (360 px): letreros encimados y la mesa salta; ya venía en su rama, avisado en `docs/carriles/B.md` |
 | A · `motores/microscopio-seis`, solo hasta `58b69ada` | Unida. En la PC pasan los seis motores, enlace con la unidad, botones de las piezas y ejemplo de Tlahcuilo; el revólver y los objetos se cortaron por tiempo, sin fallas hasta ahí. Lo que sigue es la interfaz del kit y espera a Gato |
 | C · `piezas/quimica-completa` | Pendiente: falta que el coordinador diga de quién son el misterio y las predicciones del mechero (E y C traen textos distintos, los dos anotados como aprobados). Usar lo último que haya subido |
@@ -36,21 +36,22 @@ Ninguno se repitió en la PC, ni con el Chrome limitado a 2 núcleos. Las causas
 
 | Parte | Estado |
 |---|---|
-| Panel de motores: renglón en cel, unidad y prensa, «no aplica» con su razón | Traído; probándose |
-| pH: si la tira se vence, Guíame repite la medida | Traído; probándose. **Textos nuevos por aprobar** |
+| Panel de motores: renglón en cel, unidad y prensa, «no aplica» con su razón | Listo: 33 de 33 en la PC, sin tapar textos ni botones |
+| pH: si la tira se vence, Guíame repite la medida | Listo: 41 de 41 en la PC. **Textos nuevos por aprobar** |
 | Ajustes de captura-ph, captura-probeta y captura-demo | Traídos, menos refrescar la tira dentro de «comparar y anotar»: podía esconder la falla |
 | `probar-paramecio`: cambiar a «ligera» si la página va lenta | Sin traer: decidir con B |
-| 50 toques de «Mi cuaderno» (`tmp-50.mjs`) | Sin traer: hay que adaptarla al botón de la barra de arriba |
+| 50 toques de «Mi cuaderno» | Rehecha: `probar-cuaderno-toques.mjs`, siete condiciones, dos tamaños |
 | Mezcla vieja de F (`a787f3b5`) | No se trae |
 
 ## Después de las mezclas
 
 1. Pedidos para D. Hechos: 10 (`.glb` comprimidos en `medir-arranque`), 12 y 13 (térmico 1.5.0: llamarada sin tope y `M.derramar`), 11 y el registro de suites de A y C en `suites-cambiadas.mjs`, 17.
    Al unir C: quitar sus dos `shortcut:` (`quemador.js`, `tubo.js`).
-2. «Mi cuaderno» de Clasifica: causa sin encontrar. **Descartado:** que el toque se pierda con la página ocupada (hasta 1.2 s, abre 50 de 50).
-   En la versión de B el botón ya no está en la mesa que se desplaza, sino fijo en la barra de arriba.
+2. «Mi cuaderno» de Clasifica: **causa encontrada.** Si la lista todavía se desliza, Chrome usa el toque para detenerla y el botón no recibe «click»
+   (7 de 7 a 360 px, también con el botón fijo de B). Arreglo: `kit/toque-firme.js`, conectado en Clasifica. Otras piezas con lista y botones fijos pueden
+   tener lo mismo (Vacunas, la unidad): lo conecta cada dueño, con una línea.
 3. Tabla de `revisar:motores`.
-4. **El molde:** plan de una página para Gato. No se construye sin su visto bueno. Base: `pieza:nueva` y `plantilla-pieza/`.
+4. **El molde:** plan de una página en `docs/propuestas/molde.md`. Espera el visto bueno de Gato.
 5. Rendimiento sin medir; celular real y sonidos, sin probar.
 
 ## Para seguir sin tropezar

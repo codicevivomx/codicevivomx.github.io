@@ -49,6 +49,8 @@ const FUERA = [
   { suite: K("probar-botones-piezas.mjs"), nombre: "botones-piezas", cuando: /^plantilla\/interactivos\/(kit\/|[^/]+\/(index\.html|[^/]+\.css)$)/ },
   { suite: K("probar-ejemplo-tlahcuilo.mjs"), nombre: "tlahcuilo-ejemplo", cuando: /^plantilla\/interactivos\/(tlahcuilo|kit)\// },
   { suite: K("revisar-versiones.mjs"), node: true, cuando: /^(plantilla\/interactivos\/kit\/|docs\/[\w-]+-cambios\.md$)/ },
+  // 24 dic, D: «Mi cuaderno» abre con un solo toque aunque la lista se esté deslizando
+  { suite: K("probar-cuaderno-toques.mjs"), nombre: "cuaderno-toques", cuando: /^plantilla\/interactivos\/(clasifica\/|kit\/(toque-firme|cuaderno)\.js$)/ },
   // 24 dic, pedidos 11 y 13 de C: la mano del mechero y sus cuentas de gas y de tubo (estas dos, en node)
   { suite: K("probar-maitl-intencion.mjs"), nombre: "maitl-intencion", cuando: /^plantilla\/interactivos\/(mechero\/(tacto\.json|mandos\.js)$|kit\/maitl)/ },
   { suite: "plantilla/modelos/mechero/fuentes/probar-gas.mjs", node: true, cuando: /^plantilla\/interactivos\/(mechero\/(quemador|valores)\.js|kit\/ollin\/(termico\.js|datos\/calibracion\.json))$/ },

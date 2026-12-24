@@ -10,6 +10,7 @@ const SON = crearSonido({ pieza: "clasifica" });
 import { cargarDatos } from "../kit/datos.js";
 import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
 import { crearCuaderno } from "../kit/cuaderno.js";
+import { toqueFirme } from "../kit/toque-firme.js";
 import { compilar } from "../kit/condicion.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
@@ -704,6 +705,7 @@ $("b-principal").addEventListener("click", () => {
 });
 $("b-guardar").addEventListener("click", async () => { const b = $("b-guardar"); if (b.getAttribute("aria-busy")) return; b.setAttribute("aria-busy", "true"); $("aviso").hidden = true; try { await guardarPagina(); } finally { b.removeAttribute("aria-busy"); } });
 $("b-cuaderno").addEventListener("click", () => C?.abrir());
+toqueFirme($("escena"), $("mesa"));      // los botones fijos responden aunque la lista todavía se deslice
 $("b-guia").addEventListener("click", () => abrirGuia(!GUIAME?.G.activa));
 $("pasos-cerrar").addEventListener("click", () => abrirGuia(false));
 $("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
