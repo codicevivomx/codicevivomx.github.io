@@ -47,12 +47,13 @@
 **Ramas que esperan su prueba en Chrome y la «base lista» para unirse:**
 
 - C: `conectar/separacion` (`89d4786b`, reemplaza a `6154d18f`; trae su arreglo de cuadros vacíos y de botones encimados: contarlo con `vacioSep`) y `conectar/balanza` (`4757558b`). Al unir: agregar sus `mesa.js` a `CONECTADAS` en `probar-ollin.mjs`; si choca `contenido/misterios/LEER.md`, rehacerlo con `revisar.mjs --pagina`.
-- G: `conectar/dinamometro` (`37d27eb7`) y `conectar/prensa-jeringas` (`a646306d`): falta verlas en Chrome, G está formado. La prensa agrega sonidos a `eventos.js`: hay que volver a armar todas las piezas. Después pasan a Ollin el aire que se aplasta y la fricción del émbolo. `freno_kg_s` 0.6 está sin fuente: verificar.
+- G: `conectar/dinamometro` (`30bba82a`) y `conectar/prensa-jeringas` (`b92f3ef1`): falta verlas en Chrome, G está formado. La prensa agrega sonidos a `eventos.js`: hay que volver a armar todas las piezas. Después pasan a Ollin el aire que se aplasta y la fricción del émbolo. `freno_kg_s` 0.6 está sin fuente: verificar.
 - B: `conectar/sub-celula-vegetal` y «Entrar a la célula». Las gotas bajo el cubreobjetos ya son otro módulo de Ollin (`laminilla.js`, de B), probado en node. **Decidido por Gato (24 dic):** en «Entrar a la célula» basta una gota; en célula vegetal y paramecio se pone una y se puede agregar otra; el grosor de 0.1 mm sigue en «verificar». En el centro (11 mm: la célula vegetal) basta si el agua mide hasta 0.15 mm de grosor; con 0.2 mm la encoge a medias. A 4 mm de la orilla («Entrar a la célula») basta hasta con 0.3 mm.
 
 **Interfaz común, `kit/demo.css` (pedido 30 de C y aviso de G, 24 dic). Nada de esto se toca antes del hash de la base:**
 
 - Defectos, justo después de «base lista»: la × de los paneles tapa texto (visto a 390 px en Material y Resumen), y `.kit-lupa` en PC cae sobre el panel derecho (G lo vio en su propia lupa, con la misma regla; en `.kit-lupa` está sin ver).
+- Defecto, también después de «base lista» (G, visto a 390 px en el dinamómetro, pasos 6, 10 y 11): el aviso tapa el texto del paso de Guíame. `ESTORBA`, en `kit/paneles.js`, solo cuenta `[data-tlamatini] .paso-texto`; G propone agregar `.paso-texto`. Al cambiarlo, probar que al aviso le quede lugar a 360 px.
 - Aspecto, espera a la probeta aprobada: «Ver todo» parece siempre elegida, y el título de la pieza va sin fondo y se encima al instrumento de cerca.
 
 **Cuadros vacíos (reporte de C):** al bajar la calidad salían 2 y ahora 0 en las diez piezas (`kit/calidad.js`, `probar-cuadro-vacio.mjs`). Al esconderse la barra del navegador siguen saliendo 2 en todas las piezas viejas: su ResizeObserver borra el lienzo después de pintar. En el molde ya está corregido; en las viejas, cada dueño.
