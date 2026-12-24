@@ -16,7 +16,7 @@ suena y qué se guarda. Si tu página calcula, elige un archivo o guarda por su 
 | Tlahcuilo | cargar y dibujar el modelo en 3 niveles | `kit/tlahcuilo.js` | `niveles.json` | `docs/tlahcuilo.md` |
 | Tlamatini | misterio y predicciones dentro del Guíame | `crearTlamatini` en `kit/guiame.js` | `"tlamatini"` en el .json de la pieza | `docs/amatl-tlamatini.md` |
 | Caquiztli | sonido | `kit/caquiztli.js` | sus eventos en `kit/sonidos/eventos.js` | `docs/sonido.md` |
-| Amatl | cuaderno del alumno y colección | `kit/cuaderno.js` + `kit/cuaderno.css` | `coleccion` (hallazgos) | `docs/amatl-tlamatini.md` |
+| Amatl | cuaderno del alumno y colección | `kit/cuaderno.js` + `kit/cuaderno.css` | `"coleccion"` en el .json de la pieza | `docs/amatl-tlamatini.md` |
 
 ---
 
@@ -123,7 +123,7 @@ pasarse del tope de KB o triángulos (falla `probar-tlahcuilo.mjs`) · texturas 
 
 ## 4. Tlamatini · misterio y predicciones
 
-**Declara** en el .json de la pieza (ejemplo de `amatl/amatl-prueba.js`; todavía ninguna pieza real lo trae):
+**Declara** en el .json de la pieza (ejemplo de `amatl/amatl.json`; la primera página real es `unidad-lo-vivo-de-cerca/`):
 
 ```js
 guia: [ { id: "verter", titulo: "Pásala", texto: "Pasa toda el agua al vaso angosto…", se_cumple: "angosto_mL == 100" } ],
@@ -146,6 +146,34 @@ const T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, cambio,
 L.guiame = T.conPasos(L.guiame);                      // la lista con predicciones reemplaza a la original
 T.misterio({ alInvestigar: () => abrirGuia(true) });
 ```
+
+**Opcional** (desde 1.1.0): `recordar: "<id de la pieza>"` en `crearTlamatini` guarda la predicción y su resultado al recargar o al volver
+de otra página · `T.resultado(id)` da `{ predijiste, paso, coincide, porque, texto }` sin guardarlo (`null`: todavía no se compara) ·
+`T.prediccion(id)` · `T.olvidar()` en «empezar de nuevo». Cambios: `docs/tlamatini-cambios.md`.
+
+**En una página con pasos propios, sin Guíame** (una unidad): dale una lista con un solo paso, el experimento, y usa los dos que le pone.
+
+```js
+// en el index, si no enlaza demo.css:  <link rel="stylesheet" href="../kit/tlamatini.css">
+const T = crearTlamatini(DATOS.tlamatini, { recordar: "mi-unidad", alGuardar });
+const [predice, , compara] = T.conPasos([{ id: "celula", hecho: () => vista }]);   // el id es el «antes_de» de la predicción
+predice.pide.opciones;                                 // los textos para tus botones
+predice.responder(null, textoElegido);                 // el alumno eligió
+compara.hecho({ lo_de_adentro: "encogido" });          // el experimento terminó: aquí, y una sola vez, se compara
+T.resultado("sal")?.texto;                             // «Predijiste… Pasó…», también después de recargar
+```
+
+**El botón «¿Por qué?»** (`kit/por-que.js` + `kit/por-que.css`, `docs/por-que.md`): sin `en` va en `.zona-conocer`. En cualquier otra página
+dile dónde; se abre ahí mismo y empuja lo de abajo.
+
+```js
+const PQ = crearPorQue({ pieza: "mi-unidad", en: document.getElementById("por-que") });    // textos: contenido/por-que/mi-unidad.json
+PQ.ocurrio("error", "acomodo");                        // ya pasó: sale el botón. Sin Guíame no se usa PQ.guia
+PQ.limpiar();                                          // al cambiar de paso o empezar de nuevo
+```
+
+El elemento de `en` debe quedar **fuera** de lo que la página vuelve a pintar (si no, el botón se borra con lo demás), y la página se
+sirve desde la raíz del repo, para que alcance `contenido/`.
 
 **No programes:** quién acertó (lo compara el motor con `si` o con `resultado` ± `tolerancia`), diálogos de
 pregunta propios, ni premios o castigos por predecir mal: la predicción no cuenta como error en el Resumen.
@@ -184,15 +212,19 @@ dice en qué paso sonó.
 
 ## 6. Amatl · el cuaderno
 
-**Declara:** la colección de descubrimientos de la pieza (`id`, `nombre`, `pista`). En el `index.html`:
+**Declara** en el .json de la pieza (`amatl/amatl.json`), junto a su `id` y su `nombre`. En el `index.html`:
 `<link rel="stylesheet" href="../kit/cuaderno.css">`.
+
+```json
+"coleccion": [{ "id": "nucleo", "nombre": "El núcleo", "pista": "Búscalo en la cebolla, a 40×" }]
+```
 
 **Conecta** (`amatl/amatl-prueba.js`; el encabezado de `kit/cuaderno.js` trae el del microscopio):
 
 ```js
 import { crearCuaderno } from "../kit/cuaderno.js";
-const C = crearCuaderno({ pieza: "microscopio-demo", nombre: "Microscopio", boton: barra, aviso,
-  coleccion: [{ id: "nucleo", nombre: "El núcleo", pista: "Búscalo en la cebolla, a 40×" }] });
+import DATOS from "./balanza.json" with { type: "json" };
+const C = crearCuaderno({ datos: DATOS, boton: barra, aviso });       // pieza: "…" en la llamada, si el id del cuaderno es otro
 await C.guardar({ tipo: "foto", titulo: "Cebolla a 40×", imagen: lienzo, alt: "Lo que se ve por el ocular", datos: [["Aumento", "400×"]] });
 await C.guardar({ tipo: "medicion", titulo: "Masa de la piedra", datos: [["Masa", "43.4 g"]] });
 await C.hallazgo("nucleo", { imagen: lienzo });       // una sola vez; repetirlo no cambia nada
@@ -205,7 +237,7 @@ C.dibujar({ titulo: "Mi célula" });  C.abrir();
 **Errores comunes:** foto de un lienzo WebGL fuera del cuadro en que se pintó: sale en blanco (tómala justo después
 de `renderer.render`, en el mismo cuadro) · falta `alt` en la imagen · no esperar el `await`: `guardar` devuelve
 `null` si no se pudo y ya lo dijo por `aviso`, no lo repitas ni lo trates como error · llamar `hallazgo` con un `id`
-que no está en `coleccion`. `kit/cuaderno.js` y `kit/guiame.js` son de E: se usan, no se editan.
+que no está en `coleccion` · no exigir `C.faltan` vacío en la suite de la pieza. Cambios: `docs/amatl-cambios.md`. `kit/cuaderno.js` y `kit/guiame.js` son de E: se usan, no se editan.
 
 ---
 

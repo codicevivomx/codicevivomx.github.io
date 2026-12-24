@@ -19,6 +19,18 @@ Solo el carril E edita este archivo. Índice y reglas: [../carriles.md](../carri
 | Diseño y cómo se conectará cada pieza | [../amatl-tlamatini.md](../amatl-tlamatini.md) |
 | Revisión de Ollin 2 | [../revision-ollin2-por-E.md](../revision-ollin2-por-E.md) |
 
+## 23 dic (noche) · «¿Por qué?» y pedidos de B · rama `motores/por-que`
+
+- **«¿Por qué?»:** listo para conectarse, sin piezas conectadas ([../por-que.md](../por-que.md)).
+- **Pedidos de B (4 a 9):** hechos en Tlamatini 1.1.0 y Amatl 1.1.0 ([../tlamatini-cambios.md](../tlamatini-cambios.md),
+  [../amatl-cambios.md](../amatl-cambios.md)). Todo lo nuevo es opcional: la unidad no cambia hasta que B quiera.
+- **A B, cuando quiera usarlos:** (1) enlazar `kit/tlamatini.css`; (2) `recordar: "unidad-lo-vivo-de-cerca"` y quitar el rodeo de
+  `comparar()`, con `T.olvidar()` en «empezar de nuevo»; (3) `T.resultado("sal")` para leer la comparación. Para «¿Por qué?» faltan
+  sus textos en `contenido/por-que/`: los de hoy viven en `PORQUE` de `datos.js`.
+- **A D:** `revisar-motores.mjs`, una línea: reconoce `"coleccion"` con comillas, como va en un .json (partí de tu versión de la ronda 3).
+- **A F:** los colores del cuaderno y del misterio están en `--am-*` y `--tl-*`, al principio de `kit/cuaderno.css` y `kit/tlamatini.css`.
+- **Rendimiento sin medir:** [../medidas-pendientes.md](../medidas-pendientes.md).
+
 ## Archivos de otros dueños que toqué (avisos)
 
 - `eslint.config.js`: se agregó `interactivos/amatl/*.js` (aprobado por el coordinador).
