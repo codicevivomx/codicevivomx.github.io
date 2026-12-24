@@ -7,7 +7,7 @@ import { compilar } from "../kit/condicion.js";
 import { crearTlamatini } from "../kit/guiame.js";
 import { hojaDelCuaderno, distancia } from "./hoja.js";
 
-const LIBRE = [6.6, 25.15], QUIETO = [24.4, 25.05], CALMA_MS = 3600;
+const CM = 0.19128, LIBRE = [6.6, 25.15], QUIETO = [24.4, 25.05], CALMA_MS = 3600;
 
 export const conPractica = () => (/** @type {any} */ P) => {
   const D = P.datos, app = P.$("app"), T = crearTlamatini(D.tlamatini, { derivar: () => P.estado() });
@@ -20,10 +20,12 @@ export const conPractica = () => (/** @type {any} */ P) => {
   let i = 0, desde = 0, dicho = "", huboCalma = false, leido = false, guardado = false;
   const actual = () => LISTA[i], pon = (o) => { for (const [k, v] of Object.entries(o || {})) P.poner(k, v); };
 
+  /** hasta dónde baja el hilo: un poco más abajo de quedar cubierto, para que el objeto se vea entero sobre el botón y las fichas */
+  const abajo = (c) => (c.con.agua_mL + c.volumen_mL) * CM - c.arriba_cm - 0.85;
   /** hasta dónde se puede mover cada objeto: colgado si no es su turno; ya metido, no vuelve a salir (el agua se queda donde se va a leer) */
   function topes(s) {
     const O = P.motores.hilos;
-    for (const c of O.visibles()) { const jala = actual().v.jala?.includes(c.id); if (s["cubierto_" + c.id]) O.limites("hilo_" + c.id, LIBRE[0], c.mL * 0.19128 - c.arriba_cm - 0.2); else O.limites("hilo_" + c.id, ...(jala ? LIBRE : QUIETO)); }
+    for (const c of O.visibles()) { const jala = actual().v.jala?.includes(c.id); if (s["cubierto_" + c.id]) O.limites("hilo_" + c.id, abajo(c), c.mL * CM - c.arriba_cm - 0.2); else O.limites("hilo_" + c.id, ...(jala ? [abajo(c), LIBRE[1]] : QUIETO)); }
   }
   function escribir(s) {
     const v = actual().v, x = v.textos.find((q) => q.f?.(s)) || {}, titulo = P.llenar(x.titulo || v.titulo, s), texto = P.llenar(x.texto || v.texto, s), todo = titulo + "|" + texto + "|" + i + guardado;

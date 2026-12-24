@@ -6,7 +6,7 @@ import { CM_POR_ML, R_FUERA } from "./agua.js";
 export const conMano = () => (/** @type {any} */ P) => {
   const CT = () => P.motores.Maitl.CT, HI = () => P.motores.hilos, V = () => P.motores.Tlahcuilo, v = () => P.motores.Tlamatini.v, hilos = [P.$("cuelga0"), P.$("cuelga1")], liga = P.$("liga"), ojo = P.$("ojo"), app = P.$("app");
   const nombre = { t1: "la piedra", t2: "el tornillo", t3: "la primera", t4: "la segunda" };
-  let toco = false, enOjo = false, aviso = 0, ya = 0;
+  let toco = false, dijo = false, enOjo = false, aviso = 0, ya = 0;
   const nota = P.$("aviso"), decir = (t) => { nota.textContent = t; };       // lo escribe esta pieza o el cuaderno: se ve un rato y se va
   new MutationObserver(() => { if (!nota.textContent) return; const libro = nota.textContent.startsWith("Guardado") && document.querySelector("#barra .cv-amatl-boton"); if (libro) { libro.dataset.guardo = "si"; window.setTimeout(() => { delete libro.dataset.guardo; nota.textContent = ""; }, 1800); return; } nota.dataset.ver = "si"; clearTimeout(aviso); aviso = window.setTimeout(() => { delete nota.dataset.ver; window.setTimeout(() => { if (!nota.dataset.ver) nota.textContent = ""; }, 300); }, 2600); }).observe(nota, { childList: true });
   const coloca = (el, x, y, w, h) => { el.style.transform = `translate(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px)`; el.style.width = w.toFixed(1) + "px"; el.style.height = h.toFixed(1) + "px"; };
@@ -40,8 +40,9 @@ export const conMano = () => (/** @type {any} */ P) => {
     el.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 4, PageDown: -4 }[e.key]; if (s) { e.preventDefault(); P.poner(c(), P.E[c()] + s * 0.8); } else if ((e.key === "Enter" || e.key === " ") && v().elige) { e.preventDefault(); P.poner("eleccion", id()); } });
   });
   const ligaA = (py) => { const m = V().mLen(py); if (Math.abs(m - P.E[v().marca]) * CM_POR_ML * V().k > 26) CT().poner(v().marca, m); };
-  arrastra(liga, { toma(e) { toco = true; CT().tomar(v().marca); ligaA(e.clientY); }, mueve(_x, dy) { if (v().marca) CT().empujar(v().marca, -dy / V().k / CM_POR_ML); },
-    suelta() { const m = v().marca; if (!m) return; CT().soltar(m); CT().poner(m, Math.min(80, Math.max(45, Math.round(P.E[m])))); toco = false; P.motores.Tlamatini.marcar(P.E[m]); } });
+  // un toque sobre el tubo la pone justo ahí; un toque en el número, sin moverla, no cuenta como predicción
+  arrastra(liga, { toca(x, y) { const t = V().tubos().find((q) => v().marca === "liga_" + q.id); dijo = !!t && Math.abs(V().px(t.x, 10)[0] - x) < R_FUERA * V().k + 6; if (dijo) CT().poner(v().marca, V().mLen(y)); }, toma(e) { toco = true; CT().tomar(v().marca); ligaA(e.clientY); }, mueve(_x, dy) { if (v().marca) CT().empujar(v().marca, -dy / V().k / CM_POR_ML); },
+    suelta(corto) { const m = v().marca; if (!m) return; CT().soltar(m); if (corto && !dijo) { toco = false; V().tiembla(m); decir("Arrástrala hasta donde creas que llegará el agua."); return; } CT().poner(m, Math.min(80, Math.max(45, Math.round(P.E[m])))); toco = false; P.motores.Tlamatini.marcar(P.E[m]); } });
   liga.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key], m = v().marca; if (s && m) { e.preventDefault(); toco = true; CT().poner(m, Math.round(P.E[m]) + s); } else if (m && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toco = false; P.motores.Tlamatini.marcar(P.E[m]); hilos[V().tubos().length - 1].focus(); } });
   arrastra(ojo, { toma() { enOjo = true; CT().tomar("ojos"); }, mueve(_x, dy) { CT().empujar("ojos", -dy / V().pxOjo()); }, suelta() { enOjo = false; CT().soltar("ojos"); if (Math.abs(P.E.ojos) < 3) P.poner("ojos", 0); } });      // cerca basta: encaja
   ojo.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (s) { e.preventDefault(); CT().poner("ojos", Math.abs(P.E.ojos + 2 * s) < 1.5 ? 0 : P.E.ojos + 2 * s); } });
