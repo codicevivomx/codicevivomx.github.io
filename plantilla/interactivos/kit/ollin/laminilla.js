@@ -1,5 +1,5 @@
 // Ollin · módulo de la laminilla 1.0.0: el agua bajo el cubreobjetos, las gotas y el papel filtro (interfaz en docs/motor.md §0.2).
-// Sin three ni DOM. De B (24 dic). Ninguna pieza lo usa todavía: que baste una gota lo decide Gato. Va antes que la ósmosis: dice qué agua rodea a cada célula.
+// Sin three ni DOM. De B (24 dic). Decidido por Gato: en «Entrar a la célula» basta una gota; en célula vegetal y paramecio, una y se puede agregar otra. Va antes que la ósmosis: dice qué agua rodea a cada célula.
 //   · La gota cae en la orilla izquierda y forma un charco. El papel, en la derecha, jala; solo corre si hay charco Y papel seco.
 //   · El agua avanza en zonas de 0.5 mm. Lo que entra por una orilla empuja y se mezcla: con poca agua, a lo lejos llega diluida o no llega.
 //   · Sin papel solo se difunde, muy lento. Lo que sale por la derecha lo bebe el papel: la cantidad se conserva (la prueba la suma).
