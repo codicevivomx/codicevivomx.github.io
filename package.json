@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "revisar:sonido": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-caquiztli.mjs",
     "revisar:ajustes": "node plantilla/modelos/kit-instrumentos/fuentes/probar-ajustes.mjs",
+    "revisar:motores": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-motores.mjs",
     "github": "node plantilla/modelos/kit-instrumentos/fuentes/resultado-github.mjs"
   },
   "devDependencies": {

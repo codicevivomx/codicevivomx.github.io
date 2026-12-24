@@ -34,6 +34,7 @@ jobs:
       - run: npm run revisar:duenos
       - run: npm run revisar:sonido
       - run: npm run revisar:ajustes
+      - run: npm run revisar:motores        # tablero de piezas por motores: va al resumen de la corrida
       - run: npm run tipos
       - run: npm run lint
 
