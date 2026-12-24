@@ -16,8 +16,8 @@
 | «Movimiento reducido» fijado una vez en `probador.mjs` | Hecho y comprobado con una sonda. Las suites con Chrome propio no lo heredan |
 | E · `motores/por-que` `4eb2d88e` | Unida y probada en la PC. E tiene arreglos sin subir para sus rojos de GitHub: traerlos cuando suba |
 | B · `unidades/lo-vivo-motores` `b24d65e5` | Unida y probada en la PC. Roja en `paramecio-1` (360 px): letreros encimados y la mesa salta; ya venía en su rama, avisado en `docs/carriles/B.md` |
-| A · `motores/microscopio-seis`, solo hasta `58b69ada` | Unida; revisiones sin navegador en verde, faltan las de Chrome. Lo que sigue es la interfaz del kit y espera a Gato |
-| C · `piezas/quimica-completa` | Pendiente. Usar lo último que haya subido |
+| A · `motores/microscopio-seis`, solo hasta `58b69ada` | Unida. En la PC pasan los seis motores, enlace con la unidad, botones de las piezas y ejemplo de Tlahcuilo; el revólver y los objetos se cortaron por tiempo, sin fallas hasta ahí. Lo que sigue es la interfaz del kit y espera a Gato |
+| C · `piezas/quimica-completa` | Pendiente: falta que el coordinador diga de quién son el misterio y las predicciones del mechero (E y C traen textos distintos, los dos anotados como aprobados). Usar lo último que haya subido |
 | F · `diseno/pagina` `2978b5e8` | Pendiente. En `plantilla/interfaz` gana F |
 | G | No entra |
 
@@ -32,10 +32,16 @@ Ninguno se repitió en la PC, ni con el Chrome limitado a 2 núcleos. Las causas
 | `separacion-2` | El papel tarda en volver al platillo y el dedo caía donde ya no estaba | Espera a que llegue y suelta cuando la sal cayó |
 | `paramecio-1` | La etiqueta dura 5 s de reloj y la suite tomaba una foto entre sus dos comprobaciones | Lo corrigió B (`c1447e57` y `b24d65e5`) |
 
-## Qué falta del rescate
+## Del rescate
 
-Panel de motores (reducir en el cel, unidad y prensa), pH (repetir la medida si la tira se vence), ajustes de pruebas y los 50 toques de
-«Mi cuaderno». Cada parte se revisa y se prueba sola. Un ajuste de prueba entra solo si corrige la causa. La mezcla vieja de F (`a787f3b5`) no se trae.
+| Parte | Estado |
+|---|---|
+| Panel de motores: renglón en cel, unidad y prensa, «no aplica» con su razón | Traído; probándose |
+| pH: si la tira se vence, Guíame repite la medida | Traído; probándose. **Textos nuevos por aprobar** |
+| Ajustes de captura-ph, captura-probeta y captura-demo | Traídos, menos refrescar la tira dentro de «comparar y anotar»: podía esconder la falla |
+| `probar-paramecio`: cambiar a «ligera» si la página va lenta | Sin traer: decidir con B |
+| 50 toques de «Mi cuaderno» (`tmp-50.mjs`) | Sin traer: hay que adaptarla al botón de la barra de arriba |
+| Mezcla vieja de F (`a787f3b5`) | No se trae |
 
 ## Después de las mezclas
 
