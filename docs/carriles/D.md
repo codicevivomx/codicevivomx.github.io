@@ -446,3 +446,22 @@ Desde `integracion/ronda-2` (congelada: va en el PR de Gato), un commit de mezcl
 - **Ojo, puertos:** durante la prueba apareció en el puerto de control 9347 (el de `probador.mjs` por defecto) la página de otro
   chat que corría a la vez. Causa sin confirmar; quien use `probador.mjs` sin `puerto` propio comparte el 8011/9347.
 - Sin comprobar: celular real, sonido audible, temas A/B, otras pantallas, la pieza pasada por `npm run armar`.
+
+## Pedidos de B y doble corrida en el PR (23 dic, ronda 3)
+
+- **`unidades/lo-vivo-motores` (5824f162) ya está en la ronda 3**: entró sin choques.
+- **Suites nuevas en GitHub** (`suites-cambiadas.mjs`, lista `FUERA`: suites que viven junto a su página). Diez trabajos más:
+  `motores` (probar-motores de la unidad), `unidad-1..3`, `sub-celula-1..3` y `paramecio-1..3` (una tanda por ancho: 360, 390 y 412;
+  todas con `SIN_MEDIR=1`). Corren cuando cambia la carpeta de su página, y siempre en un PR a main. En la PC, `motores` por turno:
+  69 bien, 0 mal, 1.5 min. **Las otras nueve no las corrí en la PC**: su primer resultado es el de GitHub.
+- **La página de F** (`plantilla/pagina/pruebas/probar-pagina.mjs` y `probar-salon.mjs`, rama `diseno/pagina`) queda registrada como
+  `f-pagina` y `f-salon`, pero **esa rama no está en la ronda 3** (no venía en mi orden): la lista solo toma las suites que existen, así
+  que entran solas cuando llegue. El contador ya entiende su «bien» / «MAL».
+- **`revisar:motores` separa «no aplica» de «falta»**. La pieza lo declara en `<pieza>/motores.json`:
+  `{ "no_aplica": { "Ollin": "por qué esta pieza no lo necesita" } }`. Sin razón (menos de 10 letras) sigue siendo «falta»; si el código
+  sí usa el motor, manda el código; las dos cosas salen en «Avisos». La cuenta pasa a «N de los que le aplican». Hoy **ninguna pieza
+  declara nada**: decidir qué no aplica es de cada dueño, no lo puse yo.
+- **Suites dos veces en un PR**: `pr-abierto.mjs` + trabajo «plan». En un push a una rama con PR abierto a main (misma punta y sin
+  choque con main) corre solo lo rápido y lo dice en el resumen; las suites las corre el PR. Sin PR, igual que antes. Si la consulta
+  falla, o el PR choca con main (GitHub no corre `pull_request`), el push corre TODAS. Probado contra el PR #102 real: ronda-2 → «102»,
+  ronda-3 → «no», sin datos → «duda». No toqué `integracion/ronda-2`.
