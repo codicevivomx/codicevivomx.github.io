@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 const RAIZ = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos"), KIT = join(RAIZ, "kit");
 const lee = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
 const EJEMPLOS = ["amatl", "maitl", "ollin", "por-que", "sala-sonidos", "ajustes"];   // páginas de prueba de los motores, no piezas
+// la página que se usa, cuando no es <pieza>/index.html (pedido 13 de B): en la célula, index.html es el prototipo viejo
+const PAGINA = /** @type {Record<string, string>} */ ({ "sub-celula-vegetal": "c" });
 const MOTORES = ["Maitl", "Ollin", "Tlahcuilo", "Tlamatini", "Caquiztli", "Amatl"];
 const EVENTOS = lee(join(KIT, "sonidos", "eventos.js"));
 /** @type {string[]} */ const avisos = [];
@@ -23,18 +25,23 @@ function leerPagina(dir) {
   const entradas = [...html.matchAll(/entrada="([^"]+\.js)"|<script[^>]+type="module"[^>]+src="([^"]+\.js)"/g)].map((m) => m[1] || m[2]).filter((e) => !/^https?:/.test(e));
   const vistos = new Set(), cola = entradas.map((e) => resolve(dir, e)), kit = [];
   let codigo = "";
-  while (cola.length) {
-    const f = /** @type {string} */ (cola.pop()); if (vistos.has(f) || !existsSync(f)) continue; vistos.add(f);
-    const s = lee(f); codigo += "\n" + s;
+  const mira = (/** @type {string} */ s, /** @type {string} */ desde) => {
+    codigo += "\n" + s;
     for (const m of s.matchAll(/import\s+(?:([^"']*?)\s+from\s+)?["'](\.[^"']+)["']/g)) {
-      const dest = resolve(dirname(f), m[2]);
+      const dest = resolve(desde, m[2]);
       if (dest.startsWith(KIT)) kit.push({ archivo: relative(KIT, dest).replace(/\\/g, "/"), nombres: m[1] || "" });
       else if (/\.js$/.test(dest)) cola.push(dest);
     }
+  };
+  // el módulo escrito dentro del propio HTML (la célula y el paramecio arrancan así)
+  for (const m of html.matchAll(/<script type="module">([^]*?)<\/script>/g)) { entradas.push("index.html"); mira(m[1], dir); }
+  while (cola.length) {
+    const f = /** @type {string} */ (cola.pop()); if (vistos.has(f) || !existsSync(f)) continue; vistos.add(f);
+    mira(lee(f), dirname(f));
   }
   return { html, entradas, codigo, kit, datos: readdirSync(dir).filter((n) => n.endsWith(".json")).map((n) => lee(join(dir, n))).join("\n") };
 }
-function motoresDe(dir) {
+function motoresDe(dir, pieza) {          // dir: la carpeta de la página; pieza: donde vive motores.json
   const P = leerPagina(dir), usaKit = (re, nombre) => P.kit.some((k) => re.test(k.archivo) && (!nombre || nombre.test(k.nombres)));
   const sonido = P.codigo.match(/crearSonido\(\{\s*pieza:\s*"([^"]+)"/)?.[1];
   const r = {
@@ -45,16 +52,16 @@ function motoresDe(dir) {
     Caquiztli: [usaKit(/^caquiztli\.js$/), !!sonido && EVENTOS.includes(`"${sonido}/`)],
     Amatl: [usaKit(/^cuaderno\.js$/), /["']?coleccion["']?\s*:/.test(P.codigo + P.datos)],
   };
-  let na = {}; try { na = JSON.parse(lee(join(dir, "motores.json")) || "{}").no_aplica || {}; } catch { avisos.push(`- \`${relative(RAIZ, dir)}\`: motores.json no se pudo leer`); }
+  let na = {}; try { na = JSON.parse(lee(join(pieza, "motores.json")) || "{}").no_aplica || {}; } catch { avisos.push(`- \`${relative(RAIZ, pieza)}\`: motores.json no se pudo leer`); }
   for (const m of Object.keys(na)) {
-    if (!r[m]) avisos.push(`- \`${relative(RAIZ, dir)}\`: motores.json nombra «${m}», que no es un motor`);
-    else if (String(na[m]).trim().length < 10) avisos.push(`- \`${relative(RAIZ, dir)}\` · ${m}: «no aplica» sin razón; sigue contando como falta`);
-    else if (r[m][0] || r[m][1]) avisos.push(`- \`${relative(RAIZ, dir)}\` · ${m}: declara «no aplica» pero el código lo usa; se muestra lo del código`);
+    if (!r[m]) avisos.push(`- \`${relative(RAIZ, pieza)}\`: motores.json nombra «${m}», que no es un motor`);
+    else if (String(na[m]).trim().length < 10) avisos.push(`- \`${relative(RAIZ, pieza)}\` · ${m}: «no aplica» sin razón; sigue contando como falta`);
+    else if (r[m][0] || r[m][1]) avisos.push(`- \`${relative(RAIZ, pieza)}\` · ${m}: declara «no aplica» pero el código lo usa; se muestra lo del código`);
   }
   const noAplica = (m) => !r[m][0] && !r[m][1] && String(na[m] || "").trim().length >= 10 ? String(na[m]).trim() : "";
   return { entradas: P.entradas, razones: Object.fromEntries(MOTORES.map((m) => [m, noAplica(m)]).filter(([, t]) => t)), motores: Object.fromEntries(Object.entries(r).map(([m, [usa, declara]]) => [m, noAplica(m) ? "no aplica" : usa && declara ? "conectado" : usa ? "a medias (usa el motor, faltan sus datos)" : declara ? "a medias (trae los datos, no usa el motor)" : "falta"])) };
 }
-const paginas = readdirSync(RAIZ, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "kit" && existsSync(join(RAIZ, d.name, "index.html"))).map((d) => ({ id: d.name, ...motoresDe(join(RAIZ, d.name)) })).filter((p) => p.entradas.length);
+const paginas = readdirSync(RAIZ, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "kit" && existsSync(join(RAIZ, d.name, "index.html"))).map((d) => ({ id: d.name, ...motoresDe(join(RAIZ, d.name, PAGINA[d.name] || ""), join(RAIZ, d.name)) })).filter((p) => p.entradas.length);
 const corto = (e) => (e === "conectado" || e === "falta" || e === "no aplica" ? e : "a medias");
 const aplican = (p) => MOTORES.filter((m) => p.motores[m] !== "no aplica").length;
 const tabla = (lista) => [`| Pieza | ${MOTORES.join(" | ")} | Conectados |`, `|---|${MOTORES.map(() => "---|").join("")}---|`,
@@ -71,6 +78,6 @@ if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMM
 // autoprueba (solo con el repo de verdad): lo que se sabe conectado debe salir conectado
 if (!process.argv[2]) {
   const de = (id) => paginas.find((p) => p.id === id)?.motores || {};
-  const mal = [["mechero", "Tlahcuilo"], ["microscopio-demo", "Maitl"], ["mechero", "Ollin"], ["mechero", "Caquiztli"], ["microscopio-demo", "Tlahcuilo"], ["amatl", "Amatl"], ["amatl", "Tlamatini"]].filter(([p, m]) => de(p)[m] !== "conectado");
+  const mal = [["mechero", "Tlahcuilo"], ["microscopio-demo", "Maitl"], ["mechero", "Ollin"], ["mechero", "Caquiztli"], ["microscopio-demo", "Tlahcuilo"], ["amatl", "Amatl"], ["amatl", "Tlamatini"], ["sub-celula-vegetal", "Tlamatini"], ["sub-celula-vegetal", "Amatl"], ["sub-celula-vegetal", "Caquiztli"]].filter(([p, m]) => de(p)[m] !== "conectado");
   if (mal.length) { console.error("revisar-motores: el revisor no reconoce lo que se sabe conectado: " + mal.map((x) => x.join(" · ")).join(", ")); process.exit(1); }
 }
