@@ -11,8 +11,8 @@ Tres puntos: 1) los dos cuadros de Día claro en el navegador, y comparar con un
 2. HECHO: 45 m en total. Vistas aprobadas que cambian, anotadas en `T/dia-claro/LEEME.md`. `maqueta.py` editado, sin correr en Blender.
 3. HECHO: agua. `T/agua/LEEME.md`, cifras comprobadas en `lugares.json`, 16 pruebas de node en verde y prueba visual en un canal (`prueba-canal.webp`). Sin comprobar en su original: Cox y Munk (citado en otro artículo) y la absorción del lodo por gramo.
 4. HECHO: maqueta mínima. `T/maqueta-minima/templo.glb`, 2,398 triángulos; el cargador de F la acepta en node. F debe corregir dos números en su `templo.js` (están en el LEEME).
-5. EN CURSO: Día claro. Los dos cuadros, vistos con el visor local en horizontal y a 390 px. La página (`index.html`, `dibuja.js`) está escrita y sus 34 sombreadores compilan (`node fuentes/prueba-sombras.mjs`), pero **nunca se ha abierto en Chrome**.
-6. FALTA: capturas en Chrome de los dos cuadros en dos formatos y tres niveles, las cuatro imágenes fijas de `img/`, contar llamadas y peso real, última vuelta de cada cuadro, reporte corto.
+5. HECHO: Día claro. Los dos cuadros vistos en Chrome (NVIDIA RTX 3060 Ti) en horizontal y a 390 px, en los tres niveles: `T/dia-claro/cuadros/`. Prueba de mandos en verde, consola limpia, 71 y 45 llamadas, 2.7 y 2.4 MB. Imágenes fijas de `img/` hechas con esas capturas.
+6. FALTA: rendimiento (anotado en `docs/medidas-pendientes.md`), un celular real, y lo que Gato diga de los cuadros.
 
 ## Mensajes de Gato pendientes (tal cual; solo quité renglones vacíos)
 > G · Día claro: dos cuadros antes de seguir
@@ -54,7 +54,7 @@ Tres puntos: 1) los dos cuadros de Día claro en el navegador, y comparar con un
 
 ## Lo ya resuelto (no volver a buscarlo)
 - **Sol 14:30** (sol.mjs): azimut 225.91°, alto 36.76°. Ejes locales: x oriente, y norte, giro 5.6°; plaza z = 0, isla −0.3, agua −1.3. Está en `dia-claro/fuentes/base.py`.
-- **Cuadro 1:** ojo local (−1803.28, 975.03, 0.6), mira (0.87965, −0.47562, 0), a 2,050 m, rumbo 304°. Campo vertical 8.5–9.7°, horizonte al 42 % desde abajo; en 390 px, 13.5° de ancho. Así caben el Iztaccíhuatl y el Popocatépetl a los lados del templo. El brillo del sol cae fuera de cuadro (a 101° del eje): decirlo en el reporte.
+- **Cuadro 1:** ojo local (−1803.28, 975.03, 0.6), mira (0.87965, −0.47562, 0), a 2,050 m, rumbo 304°. Campo vertical 8.5–9.7°, horizonte al 42 % desde abajo; en 390 px, 10.4° de ancho. Así caben el Iztaccíhuatl y el Popocatépetl a los lados del templo. El brillo del sol cae fuera de cuadro (a 101° del eje): decirlo en el reporte.
 - **Cuadro 2:** ojo a 1.65 m, al norponiente de la serpiente azul (−56.6, 24.05), viendo al sureste y hacia arriba. El brasero (x −50.2, y 18.9) no debe quedar detrás de la cabeza.
 - **Referencias.** 1: líneas rojas delgadas ordenan los cuerpos, sombra diagonal de la alfarda, escalinata parda contra cal cálida. 2: reflejos verticales rotos por ondas, ahuejotes en columna, estacado. 3: isla clara contra agua petróleo oscura, sierra en capas con bruma, plantas bajo el agua cercana. 4: verde repartido en patios, franja roja baja, chinampas en tiras. 5: cal desconchada en cantos, zacate con hebra, sombra moteada, templo detrás.
 - **Fuentes nuevas.** Cal «blancas y bruñidas» y reencalada a diario: Torquemada 3:213, en LTM2003, notas 32 y 47. Nieve y humo del volcán: Cortés, segunda carta. Canoa de 5.20 × 0.59 × 0.36 m: Museo Nacional de Antropología. Ahuejote de 1 a 13 m: Wikipedia. Olas: Cox y Munk 1954; JONSWAP 1973. Agua pura: Pope y Fry 1997. Ya verificadas: ver `T/agua/LEEME.md`.
@@ -80,4 +80,4 @@ Ninguno abierto. D integra los cambios de `turno.mjs` y pasa primero si necesita
 - No leer enteros: `datos.json` (328 KB), `maqueta.py`, `construir-datos.mjs`, `estilos-3d/datos/`, `plan.md` (149 líneas; buscar con grep) ni la conversación anterior.
 
 ## Siguiente paso exacto
-Pedir turno y capturar: `CARRIL=G node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs captura-dia-claro "node historia/tenochtitlan/dia-claro/fuentes/captura.mjs <carpeta> lago:1280:720:alta pie:1280:720:alta lago:390:844:alta:2 pie:390:844:alta:2 cuenta:lago:1280:720 cuenta:pie:1280:720 ui:lago:390:844 ui:pie:1280:720"`. Comparar cada captura con lo que da `vista.py`, corregir, y con las buenas hacer `img/fija-<cuadro>-<h|v>.webp`.
+Esperar lo que diga Gato de los dos cuadros. No empezar la ciudad completa. Para cambiar algo: `lago.py` o `pie.py` → `empaca.py` → `vista.py` (con `@ss=1 @muestras=7` se ve como un celular en Alta) → `prueba-sombras.mjs` y `prueba-dibujo.mjs` → `captura.mjs` con turno. Todo está explicado en `T/dia-claro/LEEME.md`.

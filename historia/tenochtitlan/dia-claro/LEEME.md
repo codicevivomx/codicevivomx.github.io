@@ -34,10 +34,14 @@ node captura.mjs <carpeta> lago:1280:720:alta pie:390:844:alta:2     (abre Chrom
 | | Lago | Pie | Tope |
 |---|---|---|---|
 | Triángulos | 115,996 | 74,080 | 150,000 |
-| Geometría y nubes | 0.89 MB | 0.68 MB | 8 MB por escena, con texturas |
+| Llamadas al armar la vista | 71 | 45 | 200 |
+| Llamadas por cuadro | 11 | 8 | 200 |
+| Descarga completa | 2.7 MB | 2.4 MB | 8 MB |
 | Blancos quemados | 0.00 % | 0.00 % | nunca |
 
-Rendimiento sin medir.
+Contado en Chrome el 23 de diciembre, igual en 1280×720 y en 390×844. Rendimiento sin medir, y sin probar en un celular real.
+
+Los cuadros finales, tal como los dibuja Chrome, están en `cuadros/`: horizontal en Deluxe y celular en Alta.
 
 ## Los dos encuadres del lago
 

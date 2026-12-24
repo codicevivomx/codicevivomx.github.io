@@ -21,7 +21,7 @@
 
 | Entrega | Estado |
 |---|---|
-| Dos cuadros a pleno día | en curso: vistos con el visor local; falta Chrome. Notas en [dia-claro/LEEME.md](../../historia/tenochtitlan/dia-claro/LEEME.md) |
+| Dos cuadros a pleno día | hecha: vistos en Chrome en tres niveles, horizontal y 390 px; **rendimiento sin medir**. Cuadros en `dia-claro/cuadros/`, notas en [dia-claro/LEEME.md](../../historia/tenochtitlan/dia-claro/LEEME.md) |
 | Módulo de agua | hecha: [agua/LEEME.md](../../historia/tenochtitlan/agua/LEEME.md) |
 | Maqueta mínima para la página de F | hecha: [maqueta-minima/LEEME.md](../../historia/tenochtitlan/maqueta-minima/LEEME.md) |
 
