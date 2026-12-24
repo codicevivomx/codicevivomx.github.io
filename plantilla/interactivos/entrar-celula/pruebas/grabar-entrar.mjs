@@ -10,7 +10,7 @@ const [ancho, alto, dpr, movil] = { 360: [360, 640, 2, true], 433: [433, 936, 1.
 const A = await arrancar({ raiz: RAIZ, salida: SAL, puerto: 8077, gpu: true });
 for (const clip of CLIPS) {
   const dir = `${SAL}/${clip}-${n}`; mkdirSync(dir, { recursive: true }); let k = 0, dedos = [];
-  await A.abrir(`interactivos/entrar-celula/index.html?${process.env.FUENTE ? "fuente&" : ""}captura=1&calidad=${CALIDAD}`, { ancho, alto, dpr, movil, listo: "!!window.__entrar" });
+  await A.abrir(`interactivos/entrar-celula/index.html?${process.env.FUENTE ? "fuente&" : ""}${process.env.EXTRA ? process.env.EXTRA + "&" : ""}captura=1&calidad=${CALIDAD}`, { ancho, alto, dpr, movil, listo: "!!window.__entrar" });
   await A.evalua("__entrar.empezar().then(() => true)");
   await A.evalua(`(()=>{const v={etapa:"dentro",p:1,e:1,foco:0,V:1,modo:"",flujo:0,mira:{yaw:0,pitch:0,avance:.17}};__entrar.poner(v);for(const i of [0,1]){const d=document.createElement("i");d.className="dedo-prueba";d.style.cssText="position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;background:#ffffff59;box-shadow:0 0 0 3px #fff,0 0 12px #000a;pointer-events:none;z-index:9;display:none";document.body.append(d);}return true})()`);
   /** un cuadro: avanza el tiempo, espera a que se vea y lo guarda */
@@ -26,7 +26,8 @@ for (const clip of CLIPS) {
   const arrastra = async (x, y, dx, dy, s = 0.7) => { const m = Math.round(s * FPS); dedos = [[x, y]]; await manda("touchStart"); for (let i = 1; i <= m; i++) { dedos = [[x + (dx * i) / m, y + (dy * i) / m]]; await manda("touchMove"); await cuadro(); } await manda("touchEnd"); dedos = []; };
   const boton = async () => { const [x, y] = JSON.parse(await A.evalua('(()=>{const r=document.getElementById("b-haz").getBoundingClientRect();return JSON.stringify([r.x+r.width/2,r.y+r.height/2])})()')); await toca(x, y); };
   const hasta = async (modo, s) => { for (let t = 0; t < s && (await estado()).modo !== modo; t += 0.5) await deja(0.5); };
-  if (clip === "gota") { await deja(0.8); await boton(); await hasta("seca", 16); await deja(2); await boton(); await hasta("llena", 14); await deja(1); }
+  if (clip === "sal") { await deja(0.4); await boton(); await deja(7.5); }
+  else if (clip === "gota") { await deja(0.8); await boton(); await hasta("seca", 16); await deja(2); await boton(); await hasta("llena", 14); await deja(1); }
   else {
     await deja(0.6); const nuc = JSON.parse(await A.evalua("JSON.stringify(__entrar.donde())")); await toca(...nuc); await deja(1.7);
     await arrastra(ancho * 0.3, alto * 0.4, ancho * 0.45, 0); await deja(0.4); await pellizca(35, 130); await deja(1.1); await pellizca(35, 130); await deja(1.4);      // hacia la pared: resbala

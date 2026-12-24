@@ -12,6 +12,7 @@ import { FOTO, FUENTES, celulas, dentroDe } from "./datos.js";
 import { crearCampo, crearPlano } from "./campo.js";
 import { crearAparato, LENTE, EJE, PUPILA } from "./aparato.js";
 import { crearCelula3D } from "./celula3d.js";
+import { crearMezcla } from "./mezcla-agua.js";
 import { crearMovimiento } from "./moverse.js";
 
 const $ = (id) => /** @type {any} */ (document.getElementById(id)), Q_URL = new URLSearchParams(location.search);
@@ -29,7 +30,8 @@ let nivel = "alta", W = 1, H = 1, tan = 0.2, base = 0.2, D0 = 1000, sube = 0;   
 let R, S1, S2, plano, U, celula = null, elegida = "A", mueve = /** @type {any} */ (null), volviendo = 0;
 let p = 0, pMeta = 0, e = 0, eMeta = 0, foco = 9, focoMeta = 9, nitido = false, soltado = true;
 const vista = { x: 0, y: 0, z: 1 }, CAE = 1.25, GOTA = 10;             // lo que tarda en caer la gota (s) y su tamaño (µm: dibujada mucho más chica de lo que es)
-const agua = { cel: crearCelula(), porta: crearPorta(), modo: "", quieto: 0, flujo: 0, t: 9, cayo: true, sale: false, vDe: 1 };
+/** @type {ReturnType<typeof crearMezcla> | null} */ let mezclaAgua = null;
+const agua = { cel: crearCelula(), porta: crearPorta(), modo: "", quieto: 0, flujo: 0, t: 9, cayo: true, sale: false, vDe: 1, lleno: 1, vista: 9 };
 const cam1 = new THREE.PerspectiveCamera(FOV, 1, 0.002, 6), cam2 = new THREE.PerspectiveCamera(FOV, 1, 0.4, 6000);
 const reducido = () => movimientoReducido();
 
@@ -73,9 +75,10 @@ export async function empezar() {
 }
 function levantar(id) {
   if (celula && elegida === id && celula.nivel === nivel) return;
-  const vieja = celula; elegida = id;
+  const vieja = celula; elegida = id; mezclaAgua?.soltar(); mezclaAgua = null; agua.lleno = 1;
   const vecinas = Object.values(celulas).filter((c) => c.id !== id).map((c) => ({ color: c.color, dentro: (x, y) => dentroDe(c.contorno, x, y) }));
   celula = Object.assign(crearCelula3D(celulas[id], { nivel, vecinas }), { nivel }); celula.grupo.visible = false; S2.add(celula.grupo); plano.recortar(id);
+  mezclaAgua = crearMezcla(R, nivel, celula.U.tRuido.value); mezclaAgua.paso(0.03, 1, 1); celula.U.tMezcla.value = mezclaAgua.textura(); mezclaAgua.reinicia();      // de una vez: que la primera gota no se trabe
   const antes = mueve; mueve = crearMovimiento(celula); if (antes && vieja.id === id) { celula.poner(agua.cel.V); mueve.en(antes.ojo); Object.assign(mueve.mira, antes.mira); } celula.id = id;
   if (vieja) { S2.remove(vieja.grupo); vieja.soltar(); }                    // hasta el final: así los sombreadores ya compilados se reusan
 }
@@ -121,8 +124,8 @@ function camaraCelula(t) {
 
 // ---------------------------------------------------------------- el agua: la decide osmosis.js
 function ponerGota(sal) {
-  agua.modo = sal ? "sal" : "agua"; agua.quieto = 0; agua.t = 0; agua.cayo = false; agua.sale = false; agua.vDe = agua.cel.V; volviendo = 0; movio = false;
-  const c = celula, g = c.enEje(Math.min(c.xMax - 14, (mueve.ojo.x - c.centro.x) * c.eje.x + (mueve.ojo.y - c.centro.y) * c.eje.y + 19)); c.U.uGolpe.value.set(g.x, g.y); c.U.uBano.value.set(0, sal ? 0 : 1, sal ? 1 : 0);
+  agua.modo = sal ? "sal" : "agua"; agua.quieto = 0; agua.t = agua.vista = agua.lleno = 0; agua.cayo = false; agua.sale = false; mezclaAgua?.reinicia(); agua.vDe = agua.cel.V; volviendo = 0; movio = false;
+  const c = celula, a = Math.min(c.xMax - 14, (mueve.ojo.x - c.centro.x) * c.eje.x + (mueve.ojo.y - c.centro.y) * c.eje.y + 19), g = c.enEje(a); c.U.uGolpe.value.set(g.x, g.y); c.U.uCae.value.set(a, 0); c.U.uBano.value.set(0, sal ? 0 : 1, sal ? 1 : 0);
   if (!reducido()) mueve.inclina(0, 0.82, 3.4);                            // se voltea hacia arriba, por donde se entró: de ahí cae la gota
   guiar();
 }
@@ -134,9 +137,13 @@ function mojar() {
 const salado = () => limita((concentracionEn(agua.porta, SITIO_MM) - AGUA.cLlave) / (AGUA.cSal - AGUA.cLlave));
 /** cómo se ve el agua de afuera: la gota y hasta dónde rodeó a la célula (eso lo da la concentración que calcula osmosis.js) */
 function banar() {
-  const u = celula.U, k = limita(agua.t / CAE), z = celula.techo, tras = agua.t - CAE;
-  u.uGota.value.set(u.uGolpe.value.x, u.uGolpe.value.y, z + mezcla(GOTA * 7, GOTA * 0.9, k * k) - Math.max(0, tras) * 14, agua.modo && tras < 0.6 && (!reducido() || agua.cayo) ? GOTA * (1 - 0.5 * limita(tras / 0.6)) : 0);
-  const s = agua.modo === "sal" ? salado() : 1 - salado(); u.uBano.value.x = !agua.cayo ? -30 : agua.modo === "seca" || agua.modo === "llena" || s > 0.985 ? 500 : Math.max(s, suave(0, 1.4, tras) * 0.3) * (celula.LARGO + 75);
+  const u = celula.U, k = limita(agua.t / CAE), z = celula.techo, tras = agua.t - CAE, D = 1.5, cayendo = agua.modo && tras < D && (!reducido() || agua.cayo) && !(reducido() && tras > 0);
+  // cae cada vez más rápido, toca, se aplasta y se deshace: lo que pierde es lo que la mezcla recibe
+  u.uDeshace.value = suave(0, D, Math.max(0, tras)); u.uGota.value.set(u.uGolpe.value.x, u.uGolpe.value.y, z + (tras < 0 ? mezcla(GOTA * 7, GOTA * 0.9, k * k) : GOTA * (0.9 - 0.75 * suave(0, D, tras))), cayendo ? GOTA : 0);
+  const s = agua.modo === "sal" ? salado() : 1 - salado(), L = celula.LARGO + 75, listo = agua.modo === "seca" || agua.modo === "llena"; u.uBano.value.x = !agua.cayo ? -30 : listo || agua.lleno >= 1 ? 500 : Math.max(s, suave(-0.2, 1.7, tras) * 0.2) * L;
+  // cuando ya hay la misma sal en todos lados, los hilos se borran poco a poco
+  const dt = Math.max(0, Math.min(1.2, agua.t - agua.vista)); agua.vista = agua.t; if (reducido()) agua.lleno = agua.cayo ? 1 : 0; else if (agua.cayo && s > 0.95) agua.lleno = Math.min(1, agua.lleno + dt / 2.6); u.uLleno.value = agua.cayo ? suave(0, 1, agua.lleno) : 0;
+  if (agua.modo && agua.cayo && agua.lleno < 1 && dt > 0 && mezclaAgua) { mezclaAgua.paso(dt, u.uBano.value.x, tras < D * 0.8 ? GOTA * mezcla(0.35, 1.15, suave(0, 0.7, tras)) : 0); u.tMezcla.value = mezclaAgua.textura(); }
   if (!agua.modo) u.uBano.value.set(0, 0, 0);
 }
 /** la escena lleva al ojo: con sal, a la punta, donde la membrana lo rebasa y lo deja en el hueco; con agua, de regreso */
@@ -150,7 +157,7 @@ function alCentro() {
   mueve.ve(p, { v: 60, que: "centro" }); mueve.inclina(0, 0, 3.4); volviendo = reloj;
 }
 function correrAgua(dt) {
-  if (!agua.modo) return; agua.t += dt; const deja = reducido() ? 0 : 2.5; if (!agua.cayo) { if (agua.t < (reducido() ? 0.4 : CAE)) return; mojar(); } if (agua.t >= deja && agua.t - dt < deja) { if (!mueve.viaja && !movio) pasear(); else mueve.inclina(mueve.mira.yaw, 0, 1.6); }
+  if (!agua.modo) return; agua.t += dt; const deja = reducido() ? 0 : 3.5; if (!agua.cayo) { if (agua.t < (reducido() ? 0.4 : CAE)) return; mojar(); } if (agua.t >= deja && agua.t - dt < deja) { if (!mueve.viaja && !movio) pasear(); else mueve.inclina(mueve.mira.yaw, 0, 1.6); }
   const V0 = agua.cel.V;
   for (let i = 0; i < 4; i++) { const h = (dt * RAPIDO) / 4; pasoPorta(agua.porta, h); pasoCelula(agua.cel, concentracionEn(agua.porta, SITIO_MM), h); }
   const dV = (agua.cel.V - V0) / Math.max(dt, 1e-3); agua.flujo += (-dV * 14 - agua.flujo) * limita(dt * 3);
@@ -247,7 +254,7 @@ function salir() {
   if (etapa !== "dentro") return;
   if (reducido()) fundido(() => { e = eMeta = 0; p = pMeta = 0; celula.grupo.visible = false; reponer(); poner("viaje"); }); else { eMeta = 0; const m = mueve.mira; m.vy = m.vp = 0; m.yaw = Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw)); mueve.ve(mueve.ojo); poner("sale"); }
 }
-function reponer() { vista.x = vista.y = 0; vista.z = 1; agua.modo = ""; agua.cel = crearCelula(); agua.flujo = 0; agua.t = 9; agua.cayo = true; }
+function reponer() { vista.x = vista.y = 0; vista.z = 1; agua.modo = ""; agua.cel = crearCelula(); agua.flujo = 0; agua.t = agua.vista = 9; agua.lleno = 1; agua.cayo = true; }
 
 let movio = false, ultimo = { t: -9, x: 0, y: 0 };                 // movio: el alumno ya tomó el mando desde que cayó la gota
 const dedos = new Map(); let pellizco = 0, toque = null;
@@ -313,7 +320,7 @@ $("b-datos").hidden = $("b-ajustes").hidden = false;
 // para las pruebas: leer el estado y, con ?captura, mover el tiempo a mano
 /** @type {any} */ (globalThis).__entrar = {
   estado: () => ({ ojo: mueve?.ojo.toArray(), hacia: mueve?.hacia(v3).toArray(), etapa, p, e, V: agua.cel.V, T: celula?.U.uT.value ?? 0, modo: agua.modo, nitido, nivel, elegida, yaw: mueve?.mira.yaw ?? 0, pitch: mueve?.mira.pitch ?? 0, z: vista.z, cruces: mueve?.cruces ?? 0, pared: mueve?.pared() ?? 9, fuera: !!mueve?.fuera, bano: (celula?.U.uBano.value.x ?? 0) / 170, viaja: mueve?.viaja ?? "", tri: { microscopio: S1?.triangulos, celula: celula?.triangulos() }, dibuja: R ? { llamadas: R.info.render.calls, triangulos: R.info.render.triangles } : null }),
-  poner: (o) => { if ("p" in o) p = pMeta = o.p; if ("e" in o) e = eMeta = o.e; if ("foco" in o) { focoMeta = foco = o.foco; nitido = o.foco < 1; } if ("V" in o) { agua.cel.V = o.V; } if ("modo" in o) { agua.modo = o.modo; agua.cayo = true; agua.t = 9; agua.vDe = agua.cel.V; agua.sale = true; agua.porta = crearPorta(); if (o.modo === "sal" || o.modo === "seca") agua.porta.c.fill(AGUA.cSal); celula?.U.uBano.value.set(500, o.modo === "agua" ? 1 : 0, o.modo === "sal" || o.modo === "seca" ? 1 : 0); }
+  poner: (o) => { if ("p" in o) p = pMeta = o.p; if ("e" in o) e = eMeta = o.e; if ("foco" in o) { focoMeta = foco = o.foco; nitido = o.foco < 1; } if ("V" in o) { agua.cel.V = o.V; } if ("modo" in o) { agua.modo = o.modo; agua.cayo = true; agua.t = agua.vista = 9; agua.lleno = 1; agua.vDe = agua.cel.V; agua.sale = true; agua.porta = crearPorta(); if (o.modo === "sal" || o.modo === "seca") agua.porta.c.fill(AGUA.cSal); celula?.U.uBano.value.set(500, o.modo === "agua" ? 1 : 0, o.modo === "sal" || o.modo === "seca" ? 1 : 0); }
     if ("flujo" in o) agua.flujo = o.flujo; if (o.celula) levantar(o.celula); if (celula) celula.poner(agua.cel.V);
     if (mueve && o.mira) { const m = o.mira; if ("avance" in m) mueve.en(m.avance === 0.17 || m.avance === 0.035 ? mueve.centro(m.avance === 0.035) : celula.enEje(celula.xMin + celula.LARGO * m.avance, -1)); if ("yaw" in m) mueve.mira.yaw = m.yaw; if ("pitch" in m) mueve.mira.pitch = m.pitch; mueve.membrana(); } if (o.etapa) poner(o.etapa); },
   /** para medir: esconde solo esa capa; con -1 las regresa; sin nada, dice cuántas son @param {number} [i] */
