@@ -144,12 +144,12 @@ function datosDe(texto, lleva) {
 /** los trozos de la página que son de un motor: <!--si:Motor--> … <!--fin:Motor--> y <!--no:Motor--> … <!--fin:Motor--> */
 const recortar = (html, lleva) => html.replace(/<!--(si|no):(\w+)-->\n([^]*?)<!--fin:\2-->\n/g, (_, q, m, x) => (lleva.includes(m) === (q === "si") ? x : ""));
 
-/** qué debe leerse al nacer: la página como abre, y con Guíame a la vista. Los textos se miden solos; las marcas del modelo se declaran @param {string[]} lleva */
+/** qué debe leerse al nacer: como abre (con su misterio), con Guíame y sin nada encima. Los textos se miden solos; las marcas del modelo se declaran @param {string[]} lleva */
 function lecturaDe(lleva) {
   const vistas = /** @type {Record<string, any>} */ ({ al_abrir: {} });
-  if (lleva.includes("Tlamatini")) { vistas.misterio = { toca: "[data-accion=misterio]" }; vistas.guiame = { toca: "#misterio button[value=investigar]" }; }
+  if (lleva.includes("Tlamatini")) { vistas.guiame = { toca: "#misterio button[value=investigar]" }; vistas.sin_guia = { toca: "[data-accion=guia]" }; }
   return { ...(lleva.includes("Tlahcuilo") ? { ejemplo: "Si tu modelo trae números, rayas o letreros, decláralos en «debe» de su vista (LEER.md). Luego borra este renglón." } : {}),
-    listo: "window.__pieza?.abierta === true", vistas };
+    parametros: "lectura=1", listo: "window.__pieza?.abierta === true", vistas };
 }
 
 /**

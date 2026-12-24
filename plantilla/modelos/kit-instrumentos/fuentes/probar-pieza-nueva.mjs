@@ -52,7 +52,7 @@ try {
   ok(!R.mal.length && R.ejemplo.length > 5 && delMolde(raiz).join() === ID, "los datos de ejemplo pasan la revisión y se sabe qué es ejemplo", R.mal.join(" | ") || R.ejemplo.length);
   ok(Object.keys(leerTacto(T).controles).join() === D.variables[0].id, "tacto.json: el control tiene el id de su variable");
   const L = json(r.lectura), leer = (x) => revisarLectura(x, D);
-  ok(existsSync(join(tmp, "contenido", "lectura", `${ID}.json`)) && Object.keys(L.vistas).join() === "al_abrir,misterio,guiame" && R.ejemplo.includes("lectura"), "nace diciendo qué debe leerse, y mientras no se revise cuenta como ejemplo");
+  ok(existsSync(join(tmp, "contenido", "lectura", `${ID}.json`)) && Object.keys(L.vistas).join() === "al_abrir,guiame,sin_guia" && !/captura/.test(L.parametros) && R.ejemplo.includes("lectura"), "nace diciendo qué debe leerse, y mientras no se revise cuenta como ejemplo");
   ok(!leer(L).length && leer(undefined).length === 1 && leer({ vistas: {} }).length === 1 && leer({ vistas: { a: { toca: "[data-accion=nada]" } } }).length === 1 && leer({ vistas: { a: { debe: [{ que: "Números" }] } } }).length === 1, "lectura: se nota si falta, si no trae vistas, si toca un botón que no existe o si una marca está incompleta");
   const con = (cambia) => { const d = structuredClone(D), o = { id: ID, datos: d, tacto: structuredClone(T), niveles: structuredClone(N), eventos: SUYOS, noAplica: {} }; cambia(d, o); return revisarDatos(/** @type {any} */ (o)); };
   for (const [que, cambia, espera] of /** @type {[string, (d: any, o: any) => void, RegExp][]} */ ([
