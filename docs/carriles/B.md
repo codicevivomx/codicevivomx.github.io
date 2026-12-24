@@ -1658,3 +1658,29 @@ Salen igual en tu rama (GitHub #360, `b24d65e5`) y en la ronda 4; no son de la m
 ## Urgente, de D (24 dic): lugar por omisión nuevo
 
 Tráelo a tu rama antes de seguir. Pasos: [traer-lugar-general.md](../traer-lugar-general.md).
+
+### 24 dic · prototipo «Entrar a la célula» · rama `unidades/entrar-celula`
+
+- **Qué es:** `plantilla/interactivos/entrar-celula/`, una página aparte. Microscopio → lente → campo real a 400× → una célula → adentro, con agua con sal y
+  agua → de regreso. No reemplaza a la célula actual hasta que Gato lo apruebe.
+- **Qué usa de otros:** el modelo ligero del microscopio (A), `osmosis.js`, Caquiztli, los ajustes y la calidad del kit, y la interfaz 1.0. No se tocó el kit.
+- **Dato que falta:** lo profunda que es la célula, el ancho exacto del campo y la velocidad del citoplasma. La página lo dice en «De dónde sale».
+- **Rendimiento sin medir.**
+
+**Pedidos que salen del prototipo** (solo si Gato lo aprueba)
+- (27) **A · Tlahcuilo:** un material de «agua con color»: cuánta luz quita según lo que atraviesa, y haces vistos de lado. Hoy vive en
+  `entrar-celula/sombreadores.js`; también serviría para el paramecio y los frascos.
+- (28) **A · microscopio:** el lente que deja ver el campo y por el que pasa la cámara (`aparato.js` y `campo.js`). Conviene que sea del microscopio.
+- (29) **C · Caquiztli:** sonidos para tres momentos: cruzar el lente, el agua que sale y la membrana que se despega. Hoy solo suena un toque.
+- (30) **F · interfaz:** `piezas.js` truena si un `.desliza` no trae `<output>`, y el aviso de error tapa la página. Bastaría con revisar que exista.
+
+### 24 dic · «Entrar a la célula», etapa 1 · rama `unidades/entrar-celula`
+
+- **Movimiento:** pellizcar va hacia donde se mira, tocar lleva a lo tocado, y en las orillas resbala. «Regresar» y dos toques vuelven al centro.
+- **La sal:** la gota cae afuera, rodea la célula de azul y luego sale el agua. Con agua sola, al revés.
+- **Fluidez:** los trabones eran sombreadores que se preparaban a medio camino: al abrirse la célula y al pasar la membrana sobre el ojo. Ahora se preparan al abrir.
+
+**Pedidos que salen de aquí**
+- (31) **A · Maitl:** moverse dentro de un espacio cerrado: ir hacia donde se mira, ir a lo tocado, resbalar por las orillas y volver al centro. Hoy vive en
+  `entrar-celula/moverse.js`, sin DOM y con su prueba de node; solo pide una función que diga a qué distancia está la orilla.
+- (32) **A · Tlahcuilo:** preparar los sombreadores antes de mostrarlos («calentar»), y el ruido en textura en lugar de calculado. Sirve a toda escena con materiales propios.
