@@ -2,31 +2,31 @@
 
 Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
 
-## Lo que está en curso: el laboratorio por temas
+## Encargo grande del 24 dic (`Documents/amoxtli-reunion/ENCARGO.md`): dónde voy
 
-**Hay dos propuestas dibujadas y falta que Gato elija. No construir la definitiva antes.**
-
-- **A, «El estante»**: `plantilla/laboratorio/propuestas/?estante`. Oscura; un mueble por materia, cada tema en su hueco. Es la recomendada.
-- **B, «La mesa de los mundos»**: `?mesa`. De día; cuatro islas sobre la mesa del laboratorio.
-- Las dos empiezan en la portada de verdad y siguen la misma toma. `&dentro` entra directo y `&sin3d` enseña la lista.
-
-| Qué | Archivo, en `plantilla/laboratorio/` |
+| Paso | Estado |
 |---|---|
-| Preguntas y qué escena lleva cada tema | `temas.json` (propuesta de F, Gato las confirma) |
-| Une los archivos de B sin copiarlos y calcula las cuentas | `datos.js` |
-| Las 11 escenas en miniatura y la manta | `escenas.js` |
-| Lo común: cámara, llegada, hoja, lista, maestro | `propuestas/propuestas.js` |
-| Cada propuesta | `propuestas/estante.js`, `propuestas/mesa.js` |
-| Pruebas sin navegador | `pruebas/probar-datos.mjs`, `pruebas/probar-propuestas.mjs` |
-| Capturas, siempre con semáforo | `pruebas/captura-laboratorio.mjs` |
+| 1. Cuatro pruebas del laboratorio | Código subido. Faltan clips, capturas y corregir. Guion: `plantilla/laboratorio/cuatro/plato/captura-cuatro.mjs` |
+| 2. Propuestas | **Listas**: `docs/propuestas/escenario-*.md` y `panel-tlacuache.md` |
+| 3. Prototipo «laboratorio oscuro» | Código en la rama `prototipos/f-laboratorio-oscuro`. Falta verlo en pantalla y dar cinco vueltas |
+| 4. Reunión, `F.md` | Falta |
 
-- **Un tema está listo** si su contenido de la SEP tiene una pieza principal en «listo». Hoy: 11 temas, 10 instrumentos, 11 contenidos y 21 en construcción.
-- **Pedidos a B**, en `docs/carriles/F.md`: unidad por contenido, el canal en el catálogo y Tenochtitlan como pieza.
-- **Decide Gato**: cuál propuesta, las preguntas y si se enlazan las fichas de clase, que siguen en borrador.
-- El programa de Historia no está en `curriculo.json`: no se puede decir cuánto falta de esa materia.
-- «Entrar al laboratorio» de la portada **sigue llevando a la Biblioteca**. Se cambia al construir la definitiva.
-- **Por afinar en la que gane**: en la mesa de 360 px las cuentas «11» y «10» quedan casi pegadas y «¿Es ácido? Sin probarlo» parte mal; en 360 px la pestaña «Historia» casi toca el borde. Nada se ha visto en un celular real.
-- `cuarto.js` y `escena.js` devuelven un dato más (`enseres`, `flama`). **Falta volver a correr** `probar-salon.mjs`, `probar-entradas.mjs` y `probar-maqueta.mjs` con ese cambio.
+**Siguiente:** revisar las capturas de los clips en `%TEMP%/lab/c2` y las del prototipo en `%TEMP%/lab/o1`; corregir y subir. Los commits llevan `[skip ci]`.
+
+La carpeta `plantilla/interactivos/laboratorio-oscuro/` sale aquí sin seguimiento a propósito: vive en su propia rama. **No agregarla a `diseno/pagina`.**
+
+## El laboratorio por temas: cuatro pruebas para elegir
+
+A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B se ve ficticia y A mezcla realismo con juguete. **No se borran y no se construye la definitiva.** Quiere ver el tema mismo, con sus piezas de verdad.
+
+- Página: `plantilla/laboratorio/cuatro/?prueba=cartelera | mesa | tamanos | salon`. Mismos 6 temas y datos (`plantilla/laboratorio/datos.js`).
+- Prueba sin navegador: `node plantilla/laboratorio/cuatro/plato/probar-cuatro.mjs`.
+- Provisionales: Vacunas en la Cartelera; Clasifica, Vacunas y Tenochtitlan en la Mesa; Mezclas y Tenochtitlan en el Salón.
+- Las propuestas anteriores siguen en `plantilla/laboratorio/propuestas/`; `temas.json` trae las preguntas, que Gato confirma.
+- Un tema está listo si su contenido de la SEP tiene una pieza principal en «listo». Hoy: 11 temas, 10 instrumentos, 11 contenidos y 21 en construcción.
+- Pedidos a B, en `docs/carriles/F.md`: unidad por contenido, el canal en el catálogo y Tenochtitlan como pieza.
+- «Entrar al laboratorio» de la portada **sigue llevando a la Biblioteca**.
+- `cuarto.js` y `escena.js` devuelven un dato más (`enseres`, `flama`). `probar-salon` ya pasó con ese cambio; **faltan `probar-entradas` y `probar-maqueta`**.
 
 ## Qué quedó
 
@@ -75,6 +75,6 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
 ## Qué sigue
 
 1. B adopta la interfaz 1.0 y después A.
-2. Gato elige propuesta y F construye el laboratorio definitivo en `plantilla/laboratorio/`.
+2. Gato elige entre las cuatro pruebas y F construye el laboratorio definitivo en `plantilla/laboratorio/`.
 3. Medir cuadros por segundo en un celular sencillo cuando Gato reabra las mediciones.
 4. Que otro chat, que no hizo este trabajo, revise ventana y luz con su propia lista.
