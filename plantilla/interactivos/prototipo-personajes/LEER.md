@@ -33,6 +33,8 @@ Están escritas y pasan la revisión de sintaxis. **Nadie las ha visto en Chrome
 6. El suéter adelgaza bajo la bata y sus mangas se ocultan donde ya va la bata. **Sin ver.**
 7. Además: párpado sin negro largo, sin marco de lentes al final, lentes que cuelgan de su correa y del color de cada quien, y cabello corto sin «Cabello». **Sin ver.**
 
-Pendiente de revisar: las manchas claras en el pelo de `rizos` al recogerlo.
+8. La diadema de `rizos` se hundía entre los rizos y se veía a manchas: ahora queda por fuera. **Sin ver.**
+
+Medido en node, sin Chrome (`pruebas/probar-bajada.mjs`): a 433×831, 433×936, 360×740 y 1366×768, con la piedra y con el tornillo, la pinza, el sólido y el agua caben mientras baja; la pinza queda arriba del sólido; la flecha dura hasta el final y el paso termina, también si se suelta a medias. Eso no dice cómo se ve.
 
 **Prueba que falta**, cuando Gato avise y con turno: `captura-personajes.mjs <salida> pruebas/orden-correcciones.json` (433×831). Después, 1366×768, los cuatro alumnos, los tres estilos de mano, «Sin personaje», movimiento reducido y cuadros por segundo.
