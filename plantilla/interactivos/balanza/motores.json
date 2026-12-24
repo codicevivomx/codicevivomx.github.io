@@ -11,7 +11,7 @@
   },
   "supuestos": {
     "nota": "Se usan para calcular y no se le dicen al alumno. Verificar.",
-    "crisol": "Superficie de 55 cm² y calor específico del borosilicato, hasta que Ollin tenga porcelana. Empieza a 600 °C.",
+    "crisol": "Superficie de 55 cm². Empieza a 600 °C.",
     "fiel": "Sensibilidad, inercia y freno son los de prueba de Ollin mecánica."
   }
 }

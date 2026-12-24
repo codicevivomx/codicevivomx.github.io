@@ -35,8 +35,7 @@ export function crearMesa(crisol_g) {
     enfriar(/** @type {number} */ ms, /** @type {number} */ C) {
       if (C !== ultima) {                                // empieza, o alguien le puso otra temperatura
         K = crearMundo({ modulos: [termico], calibracion: CALOR, semilla: 1 });
-        // shortcut: la porcelana no tiene calor específico en la tabla de Ollin (pedido a D); el del borosilicato queda junto
-        K.objeto("crisol", { material: "borosilicato", masa_g: crisol_g, area_aire_cm2: AREA_CM2, temperatura_C: C });
+        K.objeto("crisol", { material: "porcelana", masa_g: crisol_g, area_aire_cm2: AREA_CM2, temperatura_C: C });
       }
       if (K.factor !== VECES) K.adelantar(3600, VECES);
       K.cuadro(ms);
