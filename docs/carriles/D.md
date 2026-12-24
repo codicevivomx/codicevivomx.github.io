@@ -429,3 +429,20 @@ Desde `integracion/ronda-2` (congelada: va en el PR de Gato), un commit de mezcl
   una con su subtítulo (¿Por qué?, química y separación rápida, microscopio, unidad segunda vuelta).
 - En local: armado al día, lint, tipos, dueños, niveles, manifiesto, sonido, ajustes y las suites de node, bien. `por-que` entra a la
   matriz de GitHub (27 trabajos). **Rendimiento sin medir.** Sin abrir todavía cada pieza en los tres niveles en esta ronda.
+
+## Cierre de motores · puntos 3, 4 y 5 (24 dic 2026, `integracion/ronda-3`)
+
+- **`docs/motores.md`**: los seis motores contra las seis condiciones de «listo». Solo Ollin tiene versión y registro de cambios
+  (materia sigue en 0.1.0); a Maitl, Tlahcuilo, Caquiztli, Tlamatini y Amatl les falta `VERSION` y registro (pedido a A y E).
+- **`npm run revisar:motores`** (`revisar-motores.mjs`): tabla de piezas por motores sacada del código (sigue los import de cada
+  página y busca sus datos). Corre en GitHub y escribe en el resumen. Hoy: 15 piezas, ninguna con los seis, dos con tres.
+- **`npm run pieza:nueva -- <id>`** (`pieza-nueva.mjs` + `plantilla-pieza/`): pieza mínima con los seis motores, tres niveles
+  (escribe sus .glb sin Blender), interfaz con las variables de `tema.css`, Guíame de dos pasos, misterio con predicción, cuaderno
+  y su prueba. Comprobado: generador en node 37 de 37; pieza de ejemplo en carpeta temporal, por el semáforo, 29 de 29 (38 con
+  las del generador); capturas vistas en ligera, alta y deluxe; `revisar:motores` le da 6 de 6. **Rendimiento sin medir.**
+- **Falta en los motores (hallado al generar):** en mecánica, `M.ver(id).quieto` sigue en `true` hasta el paso siguiente a la
+  acción de la mano (mío: lo arreglo en Ollin); la calibración de mecánica es de prueba; agregar eventos a `eventos.js` deja viejo
+  el armado de 11 piezas; `revisar-manifiesto` y `revisar-caquiztli` no aceptan otra raíz.
+- **Ojo, puertos:** durante la prueba apareció en el puerto de control 9347 (el de `probador.mjs` por defecto) la página de otro
+  chat que corría a la vez. Causa sin confirmar; quien use `probador.mjs` sin `puerto` propio comparte el 8011/9347.
+- Sin comprobar: celular real, sonido audible, temas A/B, otras pantallas, la pieza pasada por `npm run armar`.
