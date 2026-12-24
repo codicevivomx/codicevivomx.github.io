@@ -4,15 +4,16 @@ import { gzipSync } from "node:zlib";
 import { mkdirSync, readFile, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { abrirChrome } from "./chrome-temporal.mjs";
+import { rutaServida } from "./ruta-servida.mjs";
 // comprimir: el texto (html, js, css, json, svg) sale con gzip si el navegador lo acepta, como en GitHub Pages. Solo lo
 // pide quien mide la carga; las suites siguen como siempre.
 export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, comprimir = false }) {
   puerto += +(process.env.TURNO_DESFASE || 0);                 // turno.mjs: el segundo turno no comparte puerto con el primero
   const TEXTO = /\.(html|js|mjs|css|json|svg)$/, gz = new Map();
   mkdirSync(salida, { recursive: true });
-  const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4" };
+  const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg" };
   const srv = createServer((q, r) => {
-    const f = join(raiz, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+    const f = rutaServida(raiz, q.url);
     readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } const tipo = { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" };
       if (comprimir && TEXTO.test(f) && /\bgzip\b/.test(String(q.headers["accept-encoding"] || ""))) {
         if (!gz.has(f)) gz.set(f, gzipSync(d));
@@ -42,6 +43,9 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, compr
   const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   const evalua = async (expr) => { const r = (await cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true })).result; if (r.exceptionDetails) throw new Error(expr.slice(0, 80) + " → " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text)); return r.result.value; };
   await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable");
+  // la máquina de GitHub pide «reducir movimiento» y la PC no: aquí se fija una vez, con animaciones, y todas prueban lo mismo en los dos lados.
+  // La suite que revisa la página quieta lo pide ella (Emulation.setEmulatedMedia con «reduce») y al terminar regresa a «no-preference».
+  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
   let MOVIL = true;
   const A = { w, cdp, evalua, consola,
     async foto(a) { const r = await cdp("Page.captureScreenshot", { format: "png" }); writeFileSync(join(salida, a), Buffer.from(r.result.data, "base64")); console.log("captura", join(salida, a)); },

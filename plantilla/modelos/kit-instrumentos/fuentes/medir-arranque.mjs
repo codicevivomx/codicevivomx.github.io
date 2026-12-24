@@ -22,6 +22,7 @@ import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import "./armado-al-dia.mjs";
 import { abrirChrome } from "./chrome-temporal.mjs";
+import { rutaServida } from "./ruta-servida.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "..", "..", "..", "interactivos"), REPO = join(AQUI, "..", "..", "..", "..");
 export const PRESUPUESTO = { arranque_ms: 5000, cps_ligera: 30, glb_kb: 300, textura_px: 1024, triangulos: 120000, llamadas: 200 };
@@ -47,7 +48,7 @@ const PUERTO = +(process.env.PUERTO || 8011), CPU = +(process.env.CPU || 6);
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".glb": "model/gltf-binary", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg" };
 const H2 = !!process.env.H2;
 const atender = (q, r) => {
-  const f = join(RAIZ, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+  const f = rutaServida(RAIZ, q.url);
   readFile(f, (e, d) => {
     if (e) { r.writeHead(404); r.end(); return; }
     const gz = /\.(html|js|css|json|svg)$/.test(f);
