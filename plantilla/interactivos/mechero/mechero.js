@@ -1249,12 +1249,12 @@ function cuadro(t) {
   if (guiaActual?.control === "preparar" && !$("preparar").open && $("mas").hidden) $("preparar").open = true;
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() ? 1 : 0;
+  CAL.cuadro(t);      // antes de pintar: si baja la calidad, el lienzo cambia de tamaño y se borra; después de pintar, ese cuadro salía vacío (el salto que vio Gato al girar)
   camara.updateMatrixWorld();
   if (LUZ.cuadro({ boca: MQ ? MQ.puntoBoca() : vF.set(0, 0.137, 0), brillo: MQ ? MQ.brillo() : { amarilla: 0, azul: 0, alto: 0.02 }, cerillo: MQ?.cerilloEstado(), camara, alto: renderer.domElement.clientHeight || 1, dt, t: t / 1000 })) sucio = true;
   const temblando = TEMBLOR.pintar(escena, camara);
   if (temblando) sucio = true;      // el aire sobre lo caliente se sigue moviendo
   hallar?.(s);
-  CAL.cuadro(t);
   vista3d(t);
   SENAL?.colocar(); RES?.colocar();
   if (RES?.actual() || E.encendido || E.sonda_c > 60 || TEMBLOR.hay() || HUMO.vivas || HUMO_OSCURO.vivas || VAPOR.vivas) sucio = true;
