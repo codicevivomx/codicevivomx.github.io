@@ -118,6 +118,26 @@ Rendimiento **sin medir**: lo pendiente está en `docs/medidas-pendientes.md`. E
 - La memoria de video no tiene tope en el encargo, pero en un celular modesto es lo primero que revisaría.
 - Descarga: 2.5 MB son comunes; al cambiar de estilo solo se bajan de 0.1 a 1.3 MB más.
 
+## Si se amplía a la ciudad completa
+
+**Recomiendo A · Pintura en movimiento.** Es la que mejor perdona lo simple: una casa de caja con brochazos se ve pintada; en C se ve
+falsa. También es la más honesta con lo supuesto (una pintura se lee como interpretación) y la que más se parece a las vistas pintadas
+de la página actual. **Condición:** medirla antes en un celular real, porque es la que más trabajo le da a la tarjeta. Si no llega a 30 cuadros,
+la opción es B, la más ligera. C la guardaría para el Templo Mayor solo.
+
+| | Estimado | De dónde sale |
+|---|---|---|
+| Paradas que faltan | 6 nuevas (palacio, Iztapalapa, calzada, acueducto, chinampas, lago) y 2 por completar (ciudad, entrada) | tabla de `../prueba-3d/RECORRIDO.md` |
+| Trabajo | de 6 a 8 horas mías, en un solo estilo, más la fila del semáforo | esta escena, con motor y tres estilos desde cero, llevó unas dos horas después del plan |
+| Blender | unos 8 turnos de 5 minutos | este horneado tardó 150 s |
+| Descarga | 3.4 MB al abrir y cerca de 1 MB más por parada: de 10 a 12 MB en total | aquí la malla pesa 1.5 MB y la luz 0.5 MB |
+
+**Qué se perdería**
+- **La vida:** las vistas pintadas pueden llevar gente, mercado y canoas; aquí no hay personas.
+- **Ver todo de cerca:** A ya está en el tope de triángulos. La ciudad tendría que cargarse por zonas, y el detalle como el de las serpientes
+  cabría solo en dos o tres lugares.
+- **Andar libre:** la luz está horneada a una hora y las caras que el recorrido no ve se quitaron. Es un vuelo guiado, no un mundo abierto.
+
 ## Riesgos
 
 | Riesgo | Qué haré |
