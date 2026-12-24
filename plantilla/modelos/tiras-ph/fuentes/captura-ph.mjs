@@ -115,7 +115,8 @@ if (va("arranque")) {
   anota("el kit entiende todo el archivo de datos", (await T("L.faltan")).length === 0 && (await T("L.sinEntender")).length === 0, { faltan: await T("L.faltan"), sinEntender: await T("L.sinEntender") });
   anota("pH de los frascos", true, { v: await T("ph('vinagre')"), l: await T("ph('limon')"), a: await T("ph('agua')"), j: await T("ph('agua_jabonosa')"), b: await T("ph('bicarbonato')") });
   anota("medidas", true, await T("medidas()"));
-  await evalua("document.getElementById('bienvenida-saltar')?.click()"); await w(400);      // la bienvenida oscurece la mesa
+  await evalua("document.getElementById('bienvenida-saltar')?.click()"); await w(400);      // la bienvenida oscurece la mesa, y el misterio que sigue también
+  await evalua("document.querySelector('#misterio button[value=explorar]')?.click()"); await w(400);
   await foto("cel-inicio.png");
   { const o = await T("orilla()"); anota("la orilla del nivel se marca en los cinco frascos y el vaso (si falla, cambió kit/liquido.js)", o.faltan === 0 && o.marcados === 6, o); }
   for (const v of ["frascos", "tira"]) { await vista(v); await foto(`cel-vista-${v}.png`); }

@@ -29,7 +29,7 @@ function salirDeConocer() {
 }
 
 // ---- avisos: al primer hueco donde no tapen nada que se toca o se lee
-const ESTORBA = "button, summary, input, select, output, [role=status], [role=slider], [role=toolbar], .lectura, .estado, .barra-estado";
+const ESTORBA = "button, summary, input, select, output, [role=status], [role=slider], [role=toolbar], .lectura, .estado, .barra-estado, [data-tlamatini] .paso-texto";
 function acomodarAviso(a) {
   if (!CEL() || !visible(a) || a.closest(".portada, dialog, .cajon")) return;
   const cont = a.offsetParent; if (!cont) return;

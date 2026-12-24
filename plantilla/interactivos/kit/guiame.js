@@ -58,6 +58,7 @@ export function crearGuiame({ pasos, sesion, listo, alListo, alCambiarPaso, resp
     marcarTlamatini(p);
     if (caja.dataset.paso !== String(fin ? -1 : G.paso)) {          // botones y campo del paso: solo al cambiar de paso
       caja.dataset.paso = String(fin ? -1 : G.paso);
+      if (p?.tlamatini) $("pasos")?.classList.remove("minimizada");               // una pregunta encogida no se contesta (paneles.js encoge la tarjeta al ver una ficha)
       const hijos = (acc || []).map(([t, f]) => { const b = document.createElement("button"); b.type = "button"; b.className = "boton"; b.textContent = t; b.addEventListener("click", f); return b; });
       const contesta = p?.responder || responder;                                 // los pasos de Tlamatini traen el suyo
       if (p?.pide && contesta) hijos.push(campoRespuesta(p.pide, (v) => contesta(p.pide.variable, v, p)));

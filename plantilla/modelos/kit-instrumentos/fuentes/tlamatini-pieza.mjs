@@ -26,7 +26,7 @@ export function pruebaTlamatini({ evalua, gancho, anota, foto = async () => {} }
     const p = await dato(id), v = await llega(`predice_${id}`), op = p.opciones[opcion].texto;
     anota(`${nombre}Tlamatini «${id}»: la pregunta y sus opciones se leen y se tocan`, v.bien && v.dentro && !v.cortado && v.texto === p.pregunta && p.opciones.every((o) => v.botones.some((b) => b.texto === o.texto)), v);
     await foto(`tlamatini-${id}-1-predice`);
-    await tocar(op);
+    await tocar(op); await w(400);
     return op;
   }
   // paso: el número de la opción que de verdad pasa. guardar: además la guarda en el cuaderno

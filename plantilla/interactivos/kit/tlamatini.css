@@ -51,6 +51,7 @@
 :is([data-tlamatini], .cv-predice) .cv-renglon:first-child { color: var(--tinta-2); }
 :is([data-tlamatini], .cv-predice) .cv-renglon:nth-child(2) { margin: var(--s1) 0 var(--s2); padding-left: var(--s3); border-left: calc(5px * var(--e)) var(--trazo-resultado, solid) var(--color-resultado, var(--borde)); font-weight: 750; }
 [data-resultado="si"] { --color-resultado: var(--bien); } [data-resultado="no"] { --color-resultado: var(--otra); --trazo-resultado: dashed; } [data-resultado="nose"] { --color-resultado: var(--tinta-2); --trazo-resultado: dotted; }
-@media (max-width: 599px) { :is([data-tlamatini], .cv-predice) :is(.paso-texto, .cv-predice-dicho) { font-size: calc(16px * var(--e)); } }
+@media (max-width: 599px) { :is([data-tlamatini], .cv-predice) :is(.paso-texto, .cv-predice-dicho) { font-size: calc(16px * var(--e)); }
+  .pasos[data-tlamatini]:not(.minimizada):has(> .pasos-min) .paso-acciones { width: calc(100% + 76px); } }                     /* todo el ancho de la tarjeta, como .pasos-barra en demo.css */
 @media (prefers-reduced-motion: reduce) { #misterio .kit-bienvenida-panel { animation: none; } }
 html[data-movimiento-reducido="si"] #misterio .kit-bienvenida-panel { animation: none; }

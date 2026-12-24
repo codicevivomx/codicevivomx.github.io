@@ -154,6 +154,7 @@ async function medir(nombre, calidad) {
     if (!q.sin) {
       // la bienvenida (primera visita) tapa el lienzo: se salta como lo haría el alumno
       if (await ev("(() => { const b = document.getElementById('bienvenida-saltar'); if (b && b.offsetParent) { b.click(); return true; } return false; })()")) await w(800);
+      if (await ev("(() => { const b = document.querySelector('#misterio button[value=explorar]'); b?.click(); return !!b; })()")) await w(400);      // y el misterio, donde lo hay
       await ev("__gl.cuadros = []; __gl.grabando = true; window.__t0giro = performance.now(); true");
       await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: q.x, y: q.y }] });
       const t0 = Date.now();
