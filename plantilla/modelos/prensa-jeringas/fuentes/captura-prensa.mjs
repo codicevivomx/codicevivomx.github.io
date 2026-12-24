@@ -157,6 +157,8 @@ async function leerN() { await hastaQue(() => T("discoQuieto()"), 10000); return
 
 // SONDA="expresión": abre el cel, evalúa y sale (para depurar)
 if (process.env.SONDA) { await cel(); if (process.env.VISTA) await vista(process.env.VISTA); console.log(JSON.stringify(await evalua(process.env.SONDA), null, 0)); await foto("sonda.png"); ws.close(); ch.kill(); srv.close(); process.exit(0); }
+// qué realces (borde rojo) se están dibujando: three.js solo esconde lo que vale exactamente false
+const realces = () => evalua("(() => { const X = __prensa.tla(); return Object.entries(X.vestidos[X.nivel].datos.realces).filter(([, ms]) => ms.some((m) => m.visible !== false)).map(([c]) => c); })()");
 if (va("arranque")) {
   await abrir(390, 844, true, "");
   await foto("cel-portada.png");
@@ -168,6 +170,7 @@ if (va("arranque")) {
   await foto("cel-bienvenida.png");
   await cel();
   await foto("cel-inicio.png");
+  { const r = await realces(); anota("sin guía no hay bordes rojos en la mesa", r.length === 0, r); }
   const info = await T("info()");
   anota("presupuesto (§16): ≤ 120 mil triángulos y ≤ 200 llamadas en la vista completa", info.tri <= 120000 && info.llamadas <= 200, info);
   for (const v of ["chico", "regla_grande", "arquimedes", "repuestos"]) { await vista(v); await foto(`cel-vista-${v}.png`); }
@@ -315,7 +318,7 @@ async function guiaCompleta0(ancho, alto) {
   await paso("tope"); { const p = await P("punta"); if (p) await arrastrar(p.x, p.y, 0, -24, 8); await quieto(); }
   await paso("pesa"); await pesaAlPlatillo();
   await paso("leer_chica"); await escribir(await regla(5));
-  await paso("regla"); await arrastrarDe("regla", "entre");
+  await paso("regla"); { const r = await realces(); anota(`${ancho}: el borde rojo sale solo en lo que pide la guía (la regla)`, r.join() === "regla", r); } await arrastrarDe("regla", "entre");
   await paso("leer_grande"); await escribir(await regla(20));
   await TLA.predice("recorrido", 1, `${ancho}: `);
   await paso("empujar"); await deslizar("embolo_chico", 0, 44, 45);
