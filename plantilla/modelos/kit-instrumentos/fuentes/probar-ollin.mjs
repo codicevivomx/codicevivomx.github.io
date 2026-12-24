@@ -553,6 +553,22 @@ console.log("Mono del motor: acciones al azar, nada truena y los libros cuadran"
   ok(finitos && peor(M) < 1e-9, `todo lo que se ve es un número y los libros cuadran (${peor(M).toExponential(1)})`);
 }
 
+console.log("Dentro de la flama azul (térmico 1.6.0, pedido 24 de C)");
+{
+  const B = [0, 0.14, 0], en = (/** @type {any} */ M, /** @type {number} */ r, /** @type {number} */ y) => M.enFlama("mechero", [r, B[1] + y, 0]);
+  const arma = (/** @type {number} */ llave, collarin = 60) => { const M = mundo(); M.flama("mechero", { boca_m: B, llave_grados: llave, collarin_grados: collarin, encendida: true }); M.darPasos(1); return M; };
+  const M = arma(60), alto = M.ver("mechero").cono_m;
+  ok(M.ver("mechero").tipo_de_flama === "azul" && cerca(alto, 0.025, 0.003), `con la llave a dos tercios el cono mide ${f(alto * 1000, 1)} mm`);
+  ok(arma(90).ver("mechero").cono_m > alto && arma(40).ver("mechero").cono_m < alto, "más gas, cono más alto; menos gas, más bajo");
+  const c = en(M, 0, 0.006); ok(c.zona === "cono" && c.temperatura_C.join() === "300,350" && !c.prende && c.honda_m > 0, "adentro del cono: 300 a 350 °C y nada prende");
+  const p = en(M, 0, alto); ok(p.zona === "punta" && p.temperatura_C.join() === "1200,1500" && p.prende, "en la punta: 1200 a 1500 °C");
+  const w = en(M, 0.00532 * (1 - 0.006 / alto), 0.006); ok(w.zona === "pared" && w.prende && w.temperatura_C === null, "la pared prende; su temperatura no tiene fuente y no se inventa");
+  ok(en(M, 0.012, 0.02).zona === "envoltura" && en(M, 0.012, 0.02).temperatura_C === null && en(M, 0.09, 0.02).zona === "fuera" && en(M, 0, -0.01).zona === "fuera", "envoltura, fuera y debajo de la boca");
+  ok(en(arma(90), 0, 0.02).zona === "cono" && en(arma(26), 0, 0.02).prende, "el cerillo a 2 cm de la boca: con mucho gas sigue adentro; con poco, la punta baja y lo alcanza");
+  const A = arma(60, 5); ok(A.ver("mechero").cono_m === null && en(A, 0, 0.006).zona === "fuera", "la flama amarilla no tiene cono");
+  const antes = M.huella(); en(M, 0, 0.01); ok(M.huella() === antes, "preguntar no cambia nada");
+}
+
 console.log("Costo de un paso (mesa de 3 recipientes, tela y pinza; informativo)");
 {
   const M = mesa3({ depurar: false }); M.fuente("tela", { potencia_W: 250 }); M.darPasos(2000);

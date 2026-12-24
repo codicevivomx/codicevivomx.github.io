@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "fecha": "2026-12-16",
+  "version": "1.2.0",
+  "fecha": "2026-12-24",
   "nota": "Tabla del módulo térmico de Ollin. Cada valor trae su fuente (claves en «fuentes», las mismas de docs/motor.md §1.4). Un dato sin fuente abierta va con «verificar»: si además no tiene valor (null), la mesa que lo necesite no se arma. Unidades SI salvo que el nombre diga otra cosa.",
   "fuentes": {
     "N": "NIST Chemistry WebBook (webbook.nist.gov): agua ID=C7732185, etanol ID=C64175, cloruro de sodio ID=C7647145",
@@ -75,6 +75,9 @@
   },
   "flama": {
     "azul_punta_C": { "valor_min": 1200, "valor_max": 1500, "unidad": "°C", "fuente": "A («about 1200 °C») y F (1500 °C)" },
+    "azul_cono_C": { "valor_min": 300, "valor_max": 350, "unidad": "°C", "fuente": "F: dentro del cono de gas sin quemar" },
+    "azul_pared_C": { "valor": null, "verificar": "sin fuente abierta; la orilla sí quema la madera (University of Waterloo, Chem 13 News)" },
+    "azul_envoltura_C": { "valor": null, "verificar": "sin fuente abierta" },
     "amarilla_C": { "valor": null, "verificar": "no se encontró" }
   }
 }
