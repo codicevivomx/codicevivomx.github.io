@@ -5,6 +5,7 @@
 // y la plasmólisis se hace dentro de la célula con sus controles alternativos (a 360 × 640, en su página aparte).
 // Para saber dónde poner el dedo en el microscopio se abre con captura=frio (deja la portada y da el gancho __demo):
 // el gancho solo se usa para LEER posiciones y estado, nunca para mover nada.
+// El misterio, los sonidos y el cuaderno por dentro los revisa probar-motores.mjs (con captura= el misterio no sale).
 //   desde la raíz del repo:
 //   CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-unidad" "node plantilla/interactivos/unidad-lo-vivo-de-cerca/pruebas/probar-unidad.mjs <carpeta> 360,390,412 [corto]"
 //   «corto»: solo los tres primeros pasos (cabe en un turno de 10 minutos); la suite completa dura unos 18.
@@ -223,12 +224,14 @@ for (const [ancho, alto, muestra] of ANCHOS) {
     await tocar("#marco-volver");
     ok(await hasta(`document.getElementById("marco").hidden`, 3000, "marco cerrado"), "«Volver a la unidad» cierra la célula");
   }
-  ok(/Dijiste/.test(await A.evalua(`document.getElementById("paso").textContent`)), "de vuelta compara con la predicción y da el porqué");
+  ok(/Predijiste: .*Pasó: /.test(await A.evalua(`document.getElementById("paso").textContent`)), "de vuelta compara con la predicción y da el porqué");
   await cabe("célula hecha"); await foto("06d-comparacion");
 
-  // ---- cuaderno (hueco) y ponte a prueba
+  // ---- cuaderno (Amatl) y ponte a prueba
   await seguir("cuaderno");
   ok(await A.evalua(`!document.querySelector(".hueco") && /pared celular|membrana/.test(document.querySelector(".resumen").textContent)`), "el cuaderno muestra el resumen; el alumno no ve ningún letrero de hueco");
+  await tocar("#guardar button");
+  ok(await hasta(`typeof __unidad.estado().guardado === "string"`, 8000, "página guardada"), "«Guardar en mi cuaderno» guarda la página");
   await cabe("cuaderno"); await foto("07-cuaderno");
   await seguir("prueba");
   e = await est();
@@ -245,8 +248,11 @@ for (const [ancho, alto, muestra] of ANCHOS) {
   // ---- vista del maestro: ahí sí están los letreros de hueco
   await A.abrir(URL_ + "?maestro=1", { ancho, alto, dpr: 3, listo: "!!window.__unidad" });
   e = await est();
-  ok(e.pasoId === "cuaderno" && e.maestro && await A.evalua(`/Para el maestro/.test(document.querySelector("#paso .hueco")?.textContent || "")`), "con ?maestro=1 el mismo paso enseña su hueco, dicho para el maestro");
-  await foto("07b-cuaderno-maestro");
+  ok(e.pasoId === "cuaderno" && e.maestro && !(await A.evalua(`!!document.querySelector("#paso .hueco")`)), "el cuaderno ya no es un hueco, ni para el maestro");
+  await tocar(`button[aria-label^="Paso 2 "]`);
+  ok(await A.evalua(`/Para el maestro/.test(document.querySelector("#paso .hueco")?.textContent || "")`), "con ?maestro=1 el paso del microscopio enseña su hueco, dicho para el maestro");
+  await foto("07b-microscopio-maestro");
+  await tocar(`button[aria-label^="Paso 7 "]`);
   await A.abrir(URL_, { ancho, alto, dpr: 3, listo: "!!window.__unidad" });
 
   // ---- empezar de nuevo: pide confirmar

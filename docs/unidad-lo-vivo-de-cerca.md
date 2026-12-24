@@ -288,3 +288,21 @@ Rama `unidades/lo-vivo-vuelta-2` (sale de `unidades/lo-vivo-de-cerca` y trae `mo
 | Célula | La mesa ya no tapa la guía; el letrero «Gotero lleno» ya no se queda pegado; con el gotero vacío, el control alterno lo llena y lo dice |
 | Paramecio | La etiqueta («Surco oral») siempre queda dentro del ocular; las tiras de papel usadas ya no salen cortadas |
 
+## 13. La unidad estrena los motores (23 dic 2026)
+
+Rama `unidades/lo-vivo-motores` (sale de `integracion/ronda-3`). Los datos de los motores están en `datos.js`
+(`TLAMATINI` y `CUADERNO`); `unidad.js` solo dice qué pasó.
+
+| Motor | Qué hace en la unidad |
+|---|---|
+| Tlamatini (`kit/guiame.js`) | Abre con el misterio (una vez; «Leer el misterio» lo repite). Pone la pregunta y las opciones del paso 5, y en el 6 compara lo predicho con lo que pasó. Si no se pudo despegar, dice que no se alcanzó a ver |
+| Amatl (`kit/cuaderno.js`) | Paso 7: una página con la foto de la laminilla, etiqueta, evidencia, predicción y lo que pasó. Sin nombre ni texto libre. Anota solo dos descubrimientos: la laminilla con su etiqueta y la célula despegada |
+| Caquiztli (`kit/caquiztli.js`) | Suena al quedar nítida la foto, al acertar y al guardar. Al fallar no suena. Con el volumen de Ajustes en 0, silencio |
+
+- **Avance guardado de antes:** se conserva la misma clave (`cv-unidad-lo-vivo-v1`); lo que el alumno ya había
+  encontrado se anota una sola vez en su cuaderno. Si después lo vacía con «Terminar clase», no regresa solo.
+- **Los colores** están todos en el bloque `:root` de `unidad.css` (`--u-…`). El fondo y la etiqueta siguen siendo
+  crema hasta que F entregue `plantilla/interfaz/`; entonces se cambian solo ahí.
+- **Siguen siendo de la unidad:** el «¿Por qué?» de planta y animal, y las preguntas del paso 8.
+- **Por pulir:** a quien no pudo despegar la célula, la caja de abajo le sigue diciendo «Qué pasó».
+- **Pruebas:** `pruebas/probar-motores.mjs` (los tres motores) y `pruebas/probar-unidad.mjs` (el recorrido).
