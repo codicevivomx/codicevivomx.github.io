@@ -399,7 +399,7 @@ export async function iniciar(piel, { version }) {
     "cargar-sal": () => { elegir("sal"); decir("Tomaste el agua con sal. Echa gotas."); },
     "cargar-llave": () => { elegir("llave"); decir("Tomaste el agua de la llave. Echa gotas."); },
     "gota": gotaConBoton,
-    "papel": () => { if (MANO.enMano) cola.push(papelConBoton); else papelConBoton(); },
+    "papel": () => { if (!MANO.enMano) papelConBoton(); else if (!cola.includes(papelConBoton)) cola.push(papelConBoton); },   // dos toques seguidos mientras espera no lo ponen y lo quitan
     "foco-arriba": () => ponerFoco(foco - 0.1),
     "foco-abajo": () => ponerFoco(foco + 0.1),
   };

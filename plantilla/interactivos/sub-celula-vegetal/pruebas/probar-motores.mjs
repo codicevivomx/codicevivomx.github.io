@@ -38,9 +38,9 @@ for (const [ancho, alto] of ANCHOS) {
     for (let v = 0; v < 14; v++) {
       if (await A.evalua(cond)) return true;
       const e = JSON.parse(await A.evalua("JSON.stringify(__sub.estado())"));
-      if (e.papel.mojado >= 1) await hacer("papel");
+      if (e.papel.mojado >= 1) { await hacer("papel"); await hasta("__sub.estado().papel.mojado < 1", 15000, "la tira empapada con las usadas"); }
       if (e.charco < 1) await hacer("gota", 500);   // una basta; otra solo si se acabó
-      if (JSON.parse(await A.evalua("JSON.stringify(__sub.estado().papel.enPila)"))) await hacer("papel");
+      if (JSON.parse(await A.evalua("JSON.stringify(__sub.estado().papel.enPila)"))) { await hacer("papel"); await hasta("__sub.estado().papel.puesto && __sub.estado().charco >= 1", 15000, "la gota y el papel en su lugar"); }
       await hasta(`${cond} || __sub.estado().charco < 1 || __sub.estado().papel.mojado >= 1`, 30000, "charco o papel");
     }
     return A.evalua(cond);
