@@ -1,4 +1,4 @@
-# Relevo del carril C (24 dic 2026, 05:25)
+# Relevo del carril C (24 dic 2026, 05:57)
 
 ## Encargo vigente: el grande de la mañana (24 dic, 04:58)
 Texto completo: `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`. Gato duerme: no esperar respuestas; lo que solo él decide se anota.
@@ -6,13 +6,13 @@ GitHub es solo respaldo: commits con `[skip ci]`, sin esperar corridas ni arregl
 
 | Paso | Qué | Estado |
 |---|---|---|
-| 1 | Mechero, etapa 1 (entrada y primeros 20 segundos) | código subido en `cd830a36`; faltan portada de Blender y pruebas (abajo) |
+| 1 | Mechero, etapa 1 (entrada y primeros 20 segundos) | código en `cd830a36` y portada de Blender en `c6770750`. Pruebas en la PC: arranque y motores, manos (falla solo cuadros sin tarjeta: 27 sin mano, 20 con mano; pide 30) y Guíame completa a 360. Arreglo de cuadros SIN COMMIT en `mechero/luz.js` y `mechero.js` (la mesa y la pared se pintan aparte a la mitad de puntos): falta verlo y medirlo |
 | 2 | Propuestas en `docs/propuestas/`: separacion, balanza, estereoscopio, prensa-hidraulica y prensa-jeringas | subidas en `c99ef262` |
-| 3 | Prototipo en rama nueva `prototipos/C-flama`: entrar a la flama, del cono de adentro a la zona más caliente | escrito y subido a esa rama, sin verlo en Chrome; carpeta `plantilla/interactivos/sub-flama/` (aquí queda sin commit a propósito: va solo en su rama) |
-| 4 | Reunión: `C:\Users\Gato\Documents\amoxtli-reunion\C.md` | escrito con A, D y E; si aparecen B, F y G, sumarlos, y si ya están los seis hacer `RESUMEN.md` |
+| 3 | Prototipo en rama nueva `prototipos/C-flama`: entrar a la flama, del cono de adentro a la zona más caliente | visto en Chrome en cuatro vueltas (360, 433, PC y proyector); falta la quinta; carpeta `plantilla/interactivos/sub-flama/` (aquí queda sin commit a propósito: va solo en su rama) |
+| 4 | Reunión: `C:\Users\Gato\Documents\amoxtli-reunion\C.md` | escrito con A, D, E, F y G; falta B: si aparece y nadie ha hecho `RESUMEN.md`, hacerlo |
 
-**Siguiente paso exacto (paso 1):** portada en Blender (`node plantilla/modelos/mechero/fuentes/portada.mjs` con turno exclusivo), copiarla a la página
-(`copiar-a-la-pagina.mjs`), `npm run armar -- mechero`, y correr con turno `captura-mechero.mjs` con SOLO=arranque,motores · guia (ANCHO=360, 390, 412 y 1552) ·
+**Siguiente paso exacto:** con turno, medir los cuadros sin tarjeta (`captura-mechero.mjs`, SOLO=manos ANCHO=412) y ver que el mechero se vea igual a 360 y PC;
+después correr
 manos (ANCHO=412, cuadros) · zonas,extras,ancho · niveles,errores. Después **no** seguir con la etapa 2 del mechero: Gato la prueba primero.
 
 ## Quién soy

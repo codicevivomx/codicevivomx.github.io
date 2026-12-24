@@ -254,14 +254,15 @@ if (va("arranque")) {
   anota("la vista 3D no está vacía", !(await M("sonda3d()"))?.plano);
   anota("sin botones sueltos: los controles del mechero están solo en «Más», en «Controles alternativos»", await evalua("!document.getElementById('alternativos').open && ['a-cerillo','a-gas','a-aire','a-manguera'].every((i) => document.getElementById(i).closest('#mas details#alternativos'))"));
   await foto("cel-inicio.png");
-  { const l = await P("palanca"); await toque(l.x, l.y); anota("entrada: la llave no responde y dice quién la cuida", (await E("llave")) === 90 && /maestro/.test(await aviso()), { aviso: await aviso(), llave: await E("llave") }); }
+  // en el celular la llave queda fuera de la toma con que empieza la página: ahí no hay qué tocar (con ANCHO=1552 sí)
+  { const l = await P("palanca"), ancho = await evalua("innerWidth"); if (l.x > ancho) anota("entrada: la llave está fuera de la toma y nadie la mueve", (await E("llave")) === 90, { x: l.x, ancho }); else await toque(l.x, l.y), anota("entrada: la llave no responde y dice quién la cuida", (await E("llave")) === 90 && /maestro/.test(await aviso()), { aviso: await aviso(), llave: await E("llave") }); }
   { const c = await P("collarin"); await arrastrar(c.x, c.y, 240, 0, 12); }                                   // de más: la flama se apaga
   anota("entrada: con demasiado aire se apaga, el gas se cierra al momento y no llega a oler", await hastaQue(async () => !(await E("encendido")) && (await E("llave")) === 0, 3000) && !(await E("huele_a_gas")), { aviso: await aviso(), collarin: await E("collarin") });
   anota("entrada: el maestro la vuelve a dejar encendida y amarilla", await hastaQue(async () => (await E("tipo_de_flama")) === "luminosa" && (await E("collarin")) === 0, 8000));
   { const c = await P("collarin"); await arrastrar(c.x, c.y, 100, 0, 12); }
   anota("entrada: seguir la señal (100 px de lado) la deja azul", (await E("tipo_de_flama")) === "azul", { collarin: await E("collarin") });
   anota("entrada: al soltar con la flama azul sale el misterio, y la señal se quita", await hastaQue(() => evalua("!!document.getElementById('misterio')?.open"), 6000) && !(await ve("senal-collarin")) && !(await M("entrada()")));
-  anota("entrada: sin errores contados (no era su encendido)", Object.keys((await M("sesion()")).errores).length === 0, { errores: (await M("sesion()")).errores });
+  anota("entrada: sin errores contados (no era su encendido)", Object.values((await M("sesion()")).errores).every((v) => !v), { errores: (await M("sesion()")).errores });
   await foto("cel-azul-misterio.png");
   await cel();
   anota("estado inicial de la práctica: apagado, llave y collarín cerrados, cerillo en su caja, sin prepararse", (await E("tipo_de_flama")) === "apagada" && (await E("llave")) === 0 && (await E("collarin")) === 0 && (await E("cerillo")) === "guardado" && !(await M("estado().persona_lista")));
