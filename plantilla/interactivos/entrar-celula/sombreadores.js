@@ -80,7 +80,7 @@ void main() {
   vec3 vecina = mix(vec3(.94, .96, .96), vec3(.90, .72, .86), smoothstep(.15, .9, ve)); vecina = mix(vecina, vec3(.99, 1., 1.), junta * .5);
   vec3 col = mix(vecina, vec3(.95, .985, 1.), tapa * .9) * luz * (.93 + (trama - .4) * .42 * smoothstep(120., 10., d));
   col = mix(col, vec3(.95, .985, 1.) * (luz * .8 + .2), pow(1. - abs(dot(V, N)), 2.4) * .4);    // de canto se atraviesa más pared: más blanca
-  if (uBano.x + uBano.y + uGota.w > 0.) col = deAfuera(col, V, mix(q + corre * 5., qt + correT * 5., step(.5, tapa)), d);
+  if (uBano.y + uBano.z + uGota.w > 0.) col = deAfuera(col, V, mix(q + corre * 5., qt + correT * 5., step(.5, tapa)), d);
   gl_FragColor = vec4(col * mix(1., .93, uSal), 1.); }`,
 
   hiloV: /* glsl */ `attribute vec4 aS; varying float vA, vX, vK; uniform float uPx;

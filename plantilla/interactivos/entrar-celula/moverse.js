@@ -65,7 +65,7 @@ export function crearMovimiento(c) {
     /** voltear con el dedo: quita solo el giro que traía la escena */
     voltea() { cara = null; },
     /** ir a un lugar @param {THREE.Vector3} p @param {{ v?: number, mirar?: THREE.Vector3 | null, que?: string, espera?: boolean }} [op] */
-    ve(p, { v = 46, mirar = null, que = "toque", espera = false } = {}) { empuje.set(0, 0, 0); preso = 0; meta = { p: p.clone(), v, que, espera }; if (mirar) M.mirarA(mirar, p); },
+    ve(p, { v = 46, mirar = null, que = "toque", espera = false } = {}) { empuje.set(0, 0, 0); preso = 0; meta = { p: p.clone(), v, que, espera, de: ojo.clone() }; if (mirar) M.mirarA(mirar, p); },
     /** voltear poco a poco hacia un punto (visto desde donde se va a llegar) */
     mirarA(p, desde = ojo) { a.copy(p).sub(desde); const l = a.length(); if (l < 0.5) return; cara = { yaw: vuelta(Math.atan2(a.y, a.x) - rumbo), pitch: limita(Math.asin(a.z / l), -TOPE, TOPE), v: 3.2 }; },
     /** @param {number} yaw @param {number} pitch */
@@ -102,7 +102,7 @@ export function crearMovimiento(c) {
       // si resbala, la vista voltea hacia donde va: nadie se queda viendo una pared
       if (!meta && !cara && !atras && hizo > 0.04) { a.copy(ojo).sub(antes).divideScalar(hizo); hacia(t); if (a.dot(t) < 0.9) { const f = limita(dt * 2.6); mira.yaw += vuelta(Math.atan2(a.y, a.x) - rumbo - mira.yaw) * f * (Math.abs(a.z) > 0.9 ? 0 : 1); mira.pitch += (limita(Math.asin(limita(a.z, -1, 1)), -TOPE, TOPE) - mira.pitch) * f; } }
       if (!meta && empuje.length() > 2) { preso = hizo < vel.length() * dt * 0.15 ? preso + dt : 0; if (preso > 0.16) { preso = 0; rincon(); } }
-      if (meta) { const queda = meta.p.distanceTo(ojo); if (queda < 0.4) meta = null; else if (!meta.espera) { preso = queda > falta - 0.02 * dt * meta.v ? preso + dt : Math.max(0, preso - dt); if (preso > (meta.que === "centro" ? 1.2 : 0.5)) meta = null; } }
+      if (meta) { const queda = meta.p.distanceTo(ojo); if (queda < 0.4) meta = null; else if (!meta.espera) { preso = queda > falta - 0.02 * dt * meta.v ? preso + dt : Math.max(0, preso - dt); if (preso > (meta.que === "centro" ? 1.2 : meta.que === "toque" ? 0.25 : 0.5)) { const nada = meta.que === "toque" && meta.de.distanceTo(ojo) < 3; meta = null; preso = 0; if (nada) { cara = null; rincon(); } } } }
       return hizo;
     },
   };
