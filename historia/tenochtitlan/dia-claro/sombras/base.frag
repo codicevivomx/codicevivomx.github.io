@@ -1,5 +1,5 @@
 // base.frag — el cielo limpio, una vez al cargar: dispersión sencilla de Rayleigh y de polvo fino, con la altura de la ciudad (2 240 m). Todo el horizonte × raíz de la altura.
-in vec2 vQ; out vec4 sale; uniform vec3 uSol; uniform float uPolvo;
+in vec2 vQ; out vec4 sale; uniform vec3 uSol; uniform float uPolvo, uRebotes;
 const float PI = 3.14159265, RT = 6371e3, HR = 8000., HM = 1500.; const vec3 BR = vec3(5.8, 13.5, 33.1) * 1e-6, OZ = vec3(.65, 1.88, .085) * 1e-6;
 float sale_de(vec3 o, vec3 d, float r) { float b = dot(o, d), c = dot(o, o) - r * r, h = b * b - c; return h < 0. ? -1. : -b + sqrt(h); }
 void main() {
@@ -10,6 +10,6 @@ void main() {
     vec3 T = exp(-(BR + OZ) * (oR + sR) - vec3(bM) * 1.1 * (oM + sM)); pR += T * r; pM += T * m;
   }
   float mu = dot(d, uSol), g = .76, fR = 3. / (16. * PI) * (1. + mu * mu), fM = 3. / (8. * PI) * (1. - g * g) * (1. + mu * mu) / ((2. + g * g) * pow(1. + g * g - 2. * g * mu, 1.5));
-  vec3 c = (pR * BR * fR + pM * bM * min(fM, 1.2)) * 3.35 * PI; vec3 tR = BR * oR; c += pR * BR * vec3(.95, 1., 1.05) * .055 * 3.35;                  // luz que rebota más de una vez en el aire
+  vec3 c = (pR * BR * fR + pM * bM * min(fM, 1.2)) * 3.35 * PI; vec3 tR = BR * oR; c += pR * BR * vec3(.92, 1., 1.12) * uRebotes * 3.35;                  // luz que rebota más de una vez en el aire
   sale = vec4(c, 1.);
 }

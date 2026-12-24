@@ -1,0 +1,14 @@
+{
+ "nota": "Cámara, luz, aire y agua de los dos cuadros. Lo leen la página (dibuja.js) y el visor de revisión (fuentes/vista.py).",
+ "sol": [225.91, 36.76],
+ "agua_z": -1.3,
+ "lago": {
+  "ojo": [-1803.28, 975.03, 0.6], "mira": [0.87965, -0.47562, 0],
+  "ancho": {"alto_grados": 9.0, "horizonte": 0.42}, "alto": {"ancho_grados": 14.0, "horizonte": 0.47, "corre": -0.045},
+  "cerca": 2.5, "lejos": 90000, "exposicion": 0.50, "tono": [1, 1, 1], "brillo": 0.05, "polvo": 4, "rebotes": 0.12,
+  "bruma": [0.00004, 360, 0.94], "ventana": [40, 70],
+  "nubes": {"cubre": 0.50, "celda": 1.3, "semilla": 3.7, "capa": [1900, 2800], "claro": [0, 6, 0.25], "pasos": 260}, "humo": [57130, -40280, 2877, 2600],
+  "zonas": [{"d": 40, "l": 0, "z": 0.5, "r": 14, "f": 20, "tapa": 1.5}, {"d": 930, "l": 0, "z": 2, "r": 262, "f": 330, "tapa": 5}, {"p": [-60, 0, 20], "r": 112, "f": 150, "tapa": 12}],
+  "agua": {"lugar": "lago_poniente", "orilla": [230, 430], "abrigo": [[31, -3.75, 4.5, 0.85], [47, 6.7, 4, 0.8], [58, -7.6, 5, 0.8], [84, 11.2, 7, 0.8]]}
+ }
+}

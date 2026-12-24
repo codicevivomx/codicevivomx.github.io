@@ -18,14 +18,14 @@ def tules(M, c, rx, ry, n, alto, fuera=0):
         d = g.normal(0, 1, 2); d = unit(d) * h * (g.uniform(.02, .16) + .20 * orilla * g.random()); d += np.array([.05, .03]) * h; seco = g.random() < .16; k = 6 if fuera < 1 else 4; f = np.linspace(0, 1, k); z = -.45 + (h + .45) * f; b = P(x, y); u = np.c_[b[0] + d[0] * f ** 2.1, b[1] + d[1] * f ** 2.1, ZL + z]
         if g.random() < .09: u[-2:, 2] -= [h * .10, h * .42]; u[-1, :2] += d * .9           # caña doblada
         tubo(M, u, np.linspace(.0085, .0032, k) * g.uniform(.8, 1.35), "tule_seco" if seco else "tule", 3, s, np.clip((z + .45) / (h + .45), 0, 1))
-        if g.random() < .5 and not seco:                                                     # inflorescencia: un manojito café casi en la punta
+        if g.random() < .34 and not seco:                                                     # inflorescencia: un manojito café casi en la punta
             e = u[-1]; tubo(M, np.array([e + [0, 0, -.03], e + [d[0] * .10 + .01, d[1] * .10, .05], e + [d[0] * .22 + .03, d[1] * .2, .03]]), [.010, .017, .004], "espiga", 3, s)
     for i in range(int(n * .34)):                                                            # espadañas: hoja en cinta, arqueada
         q = np.sqrt(g.random()); t = g.random() * 2 * np.pi; b = P(c[0] + rx * q * np.cos(t), c[1] + ry * q * np.sin(t)); h = alto * g.uniform(.6, 1.0); s = g.random()
         for j in range(3):
             w = g.random() * 2 * np.pi; d = np.array([np.cos(w), np.sin(w)]) * h * g.uniform(.10, .42); f = np.linspace(0, 1, 7); C = np.c_[b[0] + d[0] * f ** 1.7, b[1] + d[1] * f ** 1.7, ZL - .4 + (h + .4) * (f - .16 * f ** 5 * g.uniform(0, 2.2))]; an = np.array([-np.sin(w + .6), np.cos(w + .6), 0]); r = .0095 * np.clip((1 - f ** 3) * 1.1, .08, 1); M.rejilla(np.stack([C - an * r[:, None], C + an * r[:, None]], 1), "tule", um=[-1, 1], vm=f * h, grado=np.repeat(f[:, None], 2, 1), semilla=s)
-        if g.random() < .30:
-            H = h * 1.04; e = np.array([[b[0], b[1], ZL - .3], [b[0] + .02, b[1], ZL + H * .6], [b[0] + .05, b[1] + .02, ZL + H]]); tubo(M, e, .005, "tule", 3, s); tubo(M, np.array([e[2] + [0, 0, -.02], e[2] + [.002, 0, .01], e[2] + [.008, .003, .15], e[2] + [.009, .003, .18]]), [.004, .013, .013, .003], "espiga", 5, s)
+        if g.random() < .17:
+            H = h * 1.04; e = np.array([[b[0], b[1], ZL - .3], [b[0] + .02, b[1], ZL + H * .6], [b[0] + .05, b[1] + .02, ZL + H]]); tubo(M, e, .005, "tule", 3, s); tubo(M, np.array([e[2] + [0, 0, -.02], e[2] + [.002, 0, .01], e[2] + [.008, .003, .13], e[2] + [.009, .003, .16]]), [.004, .010, .010, .003], "espiga", 5, s)
 
 def canoa(M, c, giro, largo=5.2, ancho=.59, alto=.36, cala=.11, fino=True, s=.5, carga=True):
     """Canoa de un tronco ahuecado: 5.20 × 0.59 × 0.36 m, las medidas de la del Museo Nacional de Antropología. Los extremos se levantan un poco (supuesto)."""
@@ -42,16 +42,21 @@ def canoa(M, c, giro, largo=5.2, ancho=.59, alto=.36, cala=.11, fino=True, s=.5,
     if not (fino and carga): return
     f = lambda x, y, z: lleva(np.array([[x, y, z]], float))[0]
     pe = np.array([[[x, y, .105 + .012 * np.sin(x * 9 + y * 5) + .05 * (abs(y) / .19) ** 4] for y in (-.19, -.1, 0, .1, .19)] for x in np.linspace(-1.3, .1, 9)]); M.rejilla(lleva(pe), "paja", um=np.linspace(-.2, .2, 5), vm=np.linspace(0, 1.4, 9), grado=.9, semilla=.3)          # petate
-    for x, y, r, h in ((.62, .02, .185, .25), (1.06, -.03, .165, .21)):                        # dos cestos
+    for x, y, r, h in ((.55, .02, .20, .44), (1.02, -.03, .18, .38), (-.05, .03, .17, .34)):                        # dos cestos
         b = f(x, y, .09); M.revolucion(b, [(r * .72, 0), (r * .95, h * .5), (r, h * .96), (r * 1.05, h), (r * .92, h), (r * .86, h * .8), (.01, h * .74)], "paja", lados=14, semilla=.7, gasto=np.array([0, 0, .6, 1, 1, 0, 0])[:, None] * np.ones(15))
     e = np.array([f(-1.9, .16, .30), f(-.9, .12, .40), f(.25, -.10, .42), f(1.0, -.20, .40)]); tubo(M, e, [.016, .017, .017, .018], "viga", 6, .4); h0, h1 = f(-1.9, .16, .30), f(-2.55, .20, .27); lat = np.r_[R @ [0, 1], 0]; M.rejilla(np.array([[h0 - lat * .02, h0 + lat * .02], [h0 * .7 + h1 * .3 - lat * .075, h0 * .7 + h1 * .3 + lat * .075], [h1 - lat * .07, h1 + lat * .07]]), "viga", gasto=.6, grado=1, semilla=.4)     # remo
 
-def ahuejote(M, H, x, y, h, s, hojas, z=E.ZI):
-    """Ahuejote (Salix bonplandiana): tronco corto, ramas casi verticales y copa angosta como columna. Hojas en cuadritos recortados."""
-    r = h * (.105 + .05 * s); t = np.linspace(0, 1, 5); in_ = g.normal(0, .012, 2) * h; tr = np.c_[x + in_[0] * t, y + in_[1] * t, z + h * .62 * t]; tubo(M, tr, np.linspace(.026, .010, 5) * h, "corteza", 5, s); O = [];
+def ahuejote(M, H, x, y, h, s, hojas, z=E.ZI, forma="columna"):
+    """Ahuejote (Salix bonplandiana): tronco corto, ramas casi verticales y copa angosta como columna. Hojas en cuadritos recortados. forma="bola": árbol frutal o mata de huerto."""
+    col = forma == "columna"; r = h * ((.095 + .045 * s) if col else (.40 + .12 * s)); t = np.linspace(0, 1, 5); in_ = g.normal(0, .012, 2) * h; tr = np.c_[x + in_[0] * t, y + in_[1] * t, z + h * .62 * t]
+    if h > 3: tubo(M, tr, np.linspace(.026, .010, 5) * h, "corteza", 5 if hojas > 60 else 3, s)
+    pie = .10 if col else (.18 if h > 3 else 0)
     for i in range(hojas):
-        f = (i + g.random()) / hojas; zf = .15 + .85 * f ** .92; an = i * 2.399 + g.random(); w = r * (np.clip((zf - .10) * 5, 0, 1) ** .6) * np.sqrt(np.clip(1 - ((zf - .30) / .74) ** 2.6, .02, 1)); rr = w * np.sqrt(g.uniform(.25, 1)); c = np.array([x + rr * np.cos(an) + in_[0] * zf, y + rr * np.sin(an) + in_[1] * zf, z + h * zf]); L_ = h * g.uniform(.085, .13) * (1.15 - .45 * zf); W = L_ * .72
-        n = unit(np.array([np.cos(an), np.sin(an), .35]) + g.normal(0, .35, 3)); up = unit(np.array([np.cos(an) * .30, np.sin(an) * .30, 1.0]) + g.normal(0, .18, 3)); u = unit(np.cross(up, n)); v = np.cross(n, u); q = [[c - u * W - v * L_, c + u * W - v * L_], [c - u * W + v * L_, c + u * W + v * L_]]; nn = unit(np.array([np.cos(an), np.sin(an), .25 + .5 * (zf - .5)])); k = g.integers(0, 4); H.rejilla(np.array(q), "hoja", N=np.tile(nn, (2, 2, 1)), um=[(k % 2) * .5, (k % 2) * .5 + .5], vm=[(k // 2) * .5, (k // 2) * .5 + .5], grado=np.full((2, 2), .25 + .75 * (rr / max(r, .01)) * .8), gasto=zf, semilla=np.clip(s * .5 + g.random() * .5, 0, 1))
+        f = (i + g.random()) / hojas; zf = pie + .02 + (.98 - pie) * f ** (.86 if col else .8); an = i * 2.399 + g.random(); q = (zf - pie) / (1 - pie)
+        w = r * (min(q * 6, 1) ** .6) * np.sqrt(np.clip(1 - max((q - .24) / .80, 0) ** 2.4, .02, 1)) * (1 + .22 * np.sin(zf * 19 + s * 40 + an * 1.0)) if col else r * np.sqrt(np.clip(1 - (2 * q - .9) ** 2 / 1.25, .03, 1)) * (1 + .18 * np.sin(an * 3 + s * 20))
+        rr = w * np.sqrt(g.uniform(.30, 1)); c = np.array([x + rr * np.cos(an) + in_[0] * zf, y + rr * np.sin(an) + in_[1] * zf, z + h * zf]); L_ = (h * g.uniform(.095, .140) * (1.12 - .42 * zf) if col else h * g.uniform(.26, .36)) * (90 / max(hojas, 30)) ** (.25 if col else 0); W = L_ * (.52 if col else .75)
+        n = unit(np.array([np.cos(an), np.sin(an), .35]) + g.normal(0, .35, 3)); k_ = .30 if col else .9; up = unit(np.array([np.cos(an) * k_, np.sin(an) * k_, 1.0]) + g.normal(0, .18, 3)); u = unit(np.cross(up, n)); v = np.cross(n, u); q_ = [[c - u * W - v * L_, c + u * W - v * L_], [c - u * W + v * L_, c + u * W + v * L_]]; nn = unit(np.array([np.cos(an), np.sin(an), .25 + (.5 if col else 1.3) * (zf - .4)])); k = g.integers(0, 4)
+        H.rejilla(np.array(q_), "hoja", N=np.tile(nn, (2, 2, 1)), um=[(k % 2) * .5, (k % 2) * .5 + .5], vm=[(k // 2) * .5, (k // 2) * .5 + .5], grado=np.full((2, 2), .25 + .75 * (rr / max(r, .01)) * .8), gasto=zf, semilla=np.clip(s * .5 + g.random() * .5, 0, 1))
 
 def puerta(M, cara, xc, yc, off, z, w=1.05, h=1.75):
     O, U = (np.array(q, float) for q in T.LADOS[cara]); b = np.array([xc, yc]); e = lambda o, u, zz: np.r_[b + O * o + U * u, zz]; M.rejilla(np.array([[e(off + .02, u, zz) for u in (-w / 2, w / 2)] for zz in (z, z + h)]), "oscuro", grado=[[0, 0], [1, 1]])
@@ -78,26 +83,31 @@ def templo_barrio(M, x, y, base, h, s):
     E.basamento(M, (x, y), base, base, h, cuerpos=3, esc="o", ancho=base * .34, mete=base * .085, z0=E.ZI, paso=3, s=int(s * 90), per=.42); b = base * .36; casa(M, x + base * .08, y, b, b * .9, 3.6, s, 0, z=E.ZI + h); E.almenas_(M, (x + base * .08, y), b, b * .9, E.ZI + h + 3.6)
 
 def ciudad(C, A, H, J):
+    """Barrio de la orilla: patios con cuartos de azotea plana alrededor, algunos de dos pisos, huertos y ahuejotes. La traza (17 m y calle cada cuatro) y cada casa son supuestas."""
     paso, calle = 17.0, 3.2; lotes = []
     for i in range(0, 34):
         for j in range(-18, 32):
-            y = 300 + j * paso + (j // 2) * calle; x = orilla_x(y) + 13.5 + i * paso + (i // 4) * calle; p = np.array([x, y]); an, d = angulo(p), lejos(p)
+            y = 300 + j * paso + (j // 2) * calle; x = orilla_x(y) + 15.5 + i * paso + (i // 4) * calle; p = np.array([x, y]); an, d = angulo(p), lejos(p)
             if abs(an) < 9.9 and d < 1130: lotes.append((d, x, y, an, i, j))
-    lotes.sort(); fila = {}
+    lotes.sort()
     for d, x, y, an, i, j in lotes:
-        cerca = 0 if i < 2 else 1 if i < 5 else 2; centro = abs(an) < 2.4; q = g.random()
-        if i > 6 and g.random() < .25: continue
-        s = g.random(); fr = g.uniform(6.2, 9.8); fo = g.uniform(4.2, 5.8); h = g.uniform(2.75, 3.35) - (.35 if centro and i < 3 else 0)
-        if i == 0: x -= g.uniform(0, 2.5)
-        if q < .15 and not centro: jacal(C, x + g.uniform(-2, 2), y + g.uniform(-3, 3), 4.6, 5.6, 3.1, s)
-        else: casa(C, x + g.uniform(-2.6, -1), y + g.uniform(-2.4, 2.4), fo, fr, h, s, cerca)
-        if g.random() < .8: casa(C, x + g.uniform(2.0, 4.4), y + g.uniform(-5.4, 5.4), g.uniform(5, 7.4), g.uniform(3.8, 5), h + g.uniform(-.2, .25), g.random(), cerca)
-        if i < 9 and g.random() < (.10 if centro else .20): casa(C, x + 2.5, y + g.uniform(-4, 4), g.uniform(5, 7), g.uniform(5, 8), h + g.uniform(2.3, 2.9) * (.6 if centro else 1), g.random(), min(cerca, 1))      # segundo piso, retirado
-        if i < 3:
-            barda(J, x - 7.6, y - 8, x - 7.6, y + 8, g.uniform(1.3, 1.9), g.random())
-            if g.random() < .5: barda(J, x - 7.6, y + 8.2, x + 7, y + 8.2, g.uniform(1.3, 1.9), g.random())
-        libre = abs(an) > (2.0 if i > 2 else 2.6)
-        if libre and i < 16 and g.random() < (.50 if i < 2 else .34 if i < 6 else .24): ahuejote(A, H, x + g.uniform(-8, -6), y + g.uniform(-7.5, 7.5), g.uniform(7, 12.5) * (.75 + .25 * min(1, abs(an) / 5)), g.random(), 84 if i < 3 else 46 if i < 7 else 24)
+        cerca = 0 if i < 2 else 1 if i < 5 else 2; centro = abs(an) < 2.0; q = g.random()
+        if i > 6 and g.random() < .30: continue
+        s = g.random(); fr = g.uniform(5.2, 9.4); fo = g.uniform(4.2, 5.8); h = g.uniform(2.6, 3.5) - (.35 if centro and i < 3 else 0)
+        if i == 0: x += g.uniform(-2.5, 4)
+        alto = g.random() < (.05 if centro else .26 if i < 9 else .12)                      # casa con cuarto alto, retirado (Cortés: casas «altas y bajas»)
+        if q < .16 and not centro: jacal(C, x + g.uniform(-2, 2), y + g.uniform(-3, 3), 4.6, 5.6, 3.1, s)
+        else:
+            xc, yc = x + g.uniform(-2.6, -1), y + g.uniform(-2.4, 2.4); casa(C, xc, yc, fo, fr, h, s, cerca)
+            if alto: w2 = fr * g.uniform(.45, .7); casa(C, xc + .5, yc + g.uniform(-.5, .5) * (fr - w2), fo * .72, w2, g.uniform(2.3, 2.8), g.random(), min(cerca, 1) if i else 0, z=E.ZI + h - .12)
+        if g.random() < .62: casa(C, x + g.uniform(2.0, 4.4), y + g.uniform(-5.4, 5.4), g.uniform(4, 6.4), g.uniform(3.4, 4.8), h * g.uniform(.82, 1.08), g.random(), cerca)
+        if i == 0:
+            if g.random() < .30: barda(J, x - 7.6, y - 8, x - 7.6, y + g.uniform(-1, 8), g.uniform(1.1, 1.6), g.random())
+            for k in range(g.integers(1, 4)): ahuejote(A, H, x - g.uniform(5.5, 12), y + g.uniform(-8, 8), g.uniform(1.2, 2.2), g.random(), 16, forma="bola")          # huerto a la orilla
+        elif i < 3 and g.random() < .4: barda(J, x - 7.6, y - 8, x - 7.6, y + 8, g.uniform(1.3, 1.9), g.random())
+        lado = min(1, abs(an) / 5)
+        if abs(an) > (1.9 if i > 2 else 2.3) and i < 16 and g.random() < (.62 if i == 0 else .44 if i < 3 else .34 if i < 7 else .24): ahuejote(A, H, x + g.uniform(-9, -6) + (0 if i else -1.5), y + g.uniform(-7.5, 7.5), g.uniform(6, 13) * (.70 + .30 * lado), g.random(), 130 if i < 1 else 90 if i < 4 else 50 if i < 8 else 26)
+        if i < 8 and g.random() < .22: ahuejote(A, H, x + g.uniform(-3, 6), y + g.uniform(-7, 7), g.uniform(3.6, 5.4), g.random(), 34 if i < 4 else 18, forma="bola")
     for an, d, b, h in ((-6.3, 742, 21, 6.4), (4.9, 836, 24, 7.6), (-3.4, 980, 26, 8.4)): p = CAM + (ADE * np.cos(np.radians(an)) + DER * np.sin(np.radians(an))) * d; templo_barrio(C, *p, b, h, abs(an) / 10)
 def ribera(M, C, A):
     """Orilla: bordo de estacas y lodo, camino, canoas atracadas y embarcaderos con gradas."""
@@ -137,20 +147,20 @@ def recinto(M):
     c = lugar("calmecac"); m = D["calmecac"]["medidas"]; E.basamento(M, c, m["largo_ex"], m["ancho_ny"], m["alto"], s=41, tal=.08, paso=8)
     for sg in (-1, 1): E.cuarto(M, (c[0], c[1] + sg * 5.2 + .4), 27, 3.4, 3, m["alto"], s=.35, puerta="n")
     for q in np.linspace(-1, 1, 11): E.almena(M, (c[0] + q * (m["largo_ex"] / 2 - 1.2), c[1] + m["ancho_ny"] / 2 - .9), m["alto"], m["almenas"]["alto"], 90)
-def sierra(M, na=230, nr=58):
+def sierra(M, na=200, nr=58):
     """Relieve real (relieve.json: INEGI y SRTM, 250 m) con la curvatura de la Tierra; rejilla en abanico desde el ojo, más tupida donde están los volcanes."""
     r = json.loads((HIST / "relieve/relieve.json").read_text("utf8")); Z = E.lee_png16(HIST / "relieve/relieve.png")[..., 0].astype(float) - r["nivel_lago_msnm"]
-    an = np.radians(np.linspace(-10.5, 10.5, na)); s = np.r_[np.linspace(9000, 40000, 16), np.linspace(41000, 52000, 14), np.linspace(52600, 62000, 16), np.linspace(62800, 72500, 12)]; nr = len(s); d = ADE[None] * np.cos(an)[:, None] + DER[None] * np.sin(an)[:, None]; XY = CAM + d[None] * s[:, None, None]; gi = np.radians(-5.6); w = np.stack([XY[..., 0] * np.cos(gi) - XY[..., 1] * np.sin(gi), XY[..., 0] * np.sin(gi) + XY[..., 1] * np.cos(gi)], -1)
+    an = np.radians(np.linspace(-10.5, 10.5, na)); s = np.r_[np.linspace(9000, 36000, 8), np.linspace(39000, 52000, 11), np.linspace(52700, 62000, 15), np.linspace(62800, 72500, 13)]; nr = len(s); d = ADE[None] * np.cos(an)[:, None] + DER[None] * np.sin(an)[:, None]; XY = CAM + d[None] * s[:, None, None]; gi = np.radians(-5.6); w = np.stack([XY[..., 0] * np.cos(gi) - XY[..., 1] * np.sin(gi), XY[..., 0] * np.sin(gi) + XY[..., 1] * np.cos(gi)], -1)
     u, v = (w[..., 0] - r["x0"]) / r["paso_m"], (r["y1"] - w[..., 1]) / r["paso_m"]
     def cub(t): return np.stack([-.5 * t + t ** 2 - .5 * t ** 3, 1 - 2.5 * t ** 2 + 1.5 * t ** 3, .5 * t + 2 * t ** 2 - 1.5 * t ** 3, -.5 * t ** 2 + .5 * t ** 3], -1)
     def alto(u, v): i, j = np.floor(u).astype(int), np.floor(v).astype(int); a_, b_ = cub(u - i), cub(v - j); return sum(b_[..., m] * a_[..., n] * Z[np.clip(j + m - 1, 0, 380), np.clip(i + n - 1, 0, 460)] for m in range(4) for n in range(4))
     h = alto(u, v); e = .5; nx, ny = -(alto(u + e, v) - alto(u - e, v)) / (2 * e * 250), (alto(u, v + e) - alto(u, v - e)) / (2 * e * 250); N = np.stack([nx * np.cos(-gi) - ny * np.sin(-gi), nx * np.sin(-gi) + ny * np.cos(-gi), np.ones_like(nx)], -1); dist = s[:, None]; z = np.maximum(h, 0) - dist ** 2 / (2 * 6371000) * .87 + ZL
-    M.rejilla(np.concatenate([XY, z[..., None]], -1)[:, ::-1], "sierra", N=N[:, ::-1], um=np.arange(na), vm=np.arange(nr), grado=np.clip(h / 3400, 0, 1)[:, ::-1], semilla=.5); print("cumbre", h.max())
+    M.rejilla(np.concatenate([XY, z[..., None]], -1), "sierra", N=N, um=np.arange(na), vm=np.arange(nr), grado=np.clip(h / 3400, 0, 1), semilla=.5); print("cumbre", h.max())
 
 def arma():
     m = {k: Malla(k) for k in ("tules", "canoa", "casas", "bardas", "arboles", "hojas", "ribera", "canoas-lejos", "templo", "recinto", "suelo", "sierra", "fondo")}
-    tules(m["tules"], (31, -3.75), 2.6, 1.15, 430, 2.25); tules(m["tules"], (36.5, -1.95), 1.5, .55, 90, 1.75); tules(m["tules"], (47, 6.7), 2.2, .9, 170, 2.0, 1); tules(m["tules"], (58, -7.6), 3.0, 1.4, 150, 2.1, 1); tules(m["tules"], (84, 11.2), 5, 1.8, 130, 2.1, 1)
-    c = P(38.5, 2.35); gi = np.degrees(np.arctan2(ADE[1], ADE[0])) + 47; canoa(m["canoa"], c, gi, s=.42); q = np.radians(gi); proa = c + np.r_[np.cos(q), np.sin(q), 0] * 2.55 + [0, 0, .30]; est = proa + np.r_[np.cos(q + .5), np.sin(q + .5), 0] * .95; est[2] = ZL
+    tules(m["tules"], (31, -3.75), 2.6, 1.15, 330, 2.25); tules(m["tules"], (36.5, -1.95), 1.5, .55, 90, 1.75); tules(m["tules"], (47, 6.7), 2.2, .9, 140, 2.0, 1); tules(m["tules"], (58, -7.6), 3.0, 1.4, 90, 2.1, 1); tules(m["tules"], (84, 11.2), 5, 1.8, 110, 2.1, 1)
+    c = P(38.5, 2.1); gi = np.degrees(np.arctan2(ADE[1], ADE[0])) + 180 - 58; canoa(m["canoa"], c, gi, s=.42); q = np.radians(gi); proa = c + np.r_[np.cos(q), np.sin(q), 0] * 2.55 + [0, 0, .30]; est = proa + np.r_[np.cos(q + .5), np.sin(q + .5), 0] * .95; est[2] = ZL
     tubo(m["canoa"], np.array([est + [0, 0, -.9], est + [.01, .02, .4], est + [.03, .05, 1.02]]), [.045, .043, .038], "viga", 7, .8); t = np.linspace(0, 1, 9)[:, None]; cu = (est + [.02, .03, .62]) * (1 - t) + proa * t; cu[:, 2] -= (.26 * 4 * t * (1 - t))[:, 0]; tubo(m["canoa"], cu, .012, "cuerda", 4, .5)
     for k in range(3): a_ = np.linspace(0, 2 * np.pi, 9); tubo(m["canoa"], np.c_[est[0] + .02 + .052 * np.cos(a_), est[1] + .03 + .052 * np.sin(a_), np.full(9, ZL + .60 + k * .024)], .012, "cuerda", 4, .5)
     ciudad(m["casas"], m["arboles"], m["hojas"], m["bardas"]); ribera(m["ribera"], m["canoas-lejos"], m["arboles"])

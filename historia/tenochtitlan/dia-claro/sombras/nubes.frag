@@ -4,12 +4,15 @@ float h3(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return frac
 float r3(vec3 p) { vec3 i = floor(p), f = p - i; f = f * f * f * (f * (f * 6. - 15.) + 10.); vec2 e = vec2(0., 1.); return mix(mix(mix(h3(i), h3(i + e.yxx), f.x), mix(h3(i + e.xyx), h3(i + e.yyx), f.x), f.y), mix(mix(h3(i + e.xxy), h3(i + e.yxy), f.x), mix(h3(i + e.xyy), h3(i + e.yyy), f.x), f.y), f.z); }
 float fb(vec3 p, int n) { float s = 0., a = .5; for (int i = 0; i < n; i++) { s += a * r3(p); p = p * 2.03 + vec3(17.1, 3.7, 9.2); a *= .5; } return s; }
 float alt(vec3 p) { return p.z - uZA + dot(p.xy, p.xy) / (2. * 6371e3); }
+uniform float uCelda;                 // tamaño de cada nube, en km
 float dens(vec3 p, int n) {
   float h = (alt(p) - uCapa.x) / (uCapa.y - uCapa.x); if (h < 0. || h > 1.) return 0.;
-  vec3 q = p / 1000. + vec3(uSemillaN); float az = atan(p.y - uOjo.y, p.x - uOjo.x), grupo = fb(vec3(q.xy / 9., 3.), 2) * 1.33, base = fb(vec3(q.xy / 2.3, uSemillaN), 3) * 1.14;
-  float cub = uCubre + .30 * (grupo - .5) - uClaro.z * exp(-pow((az - uClaro.x) / uClaro.y, 2.)); float cuerpo = smoothstep(1. - cub, 1.24 - cub, base); if (cuerpo <= 0.) return 0.;
-  float techo = .22 + .78 * cuerpo; float per = smoothstep(0., .06, h) * smoothstep(techo, techo * .45, h); float d = cuerpo * per; if (d <= .001) return 0.;
-  float det = fb(q * vec3(2.4, 2.4, 3.2) + 5., n); return clamp((d - (det * 1.06) * (.62 + .25 * h)) * 3.2, 0., 1.);
+  vec3 q = p / 1000. + vec3(uSemillaN); float az = atan(p.y - uOjo.y, p.x - uOjo.x), grupo = fb(vec3(q.xy / (uCelda * 4.5), 3.), 2) * 1.33, base = fb(vec3(q.xy / uCelda, uSemillaN), 3) * 1.14;
+  float cub = uCubre + .34 * (grupo - .5) - uClaro.z * exp(-pow((az - uClaro.x) / uClaro.y, 2.)); float cuerpo = smoothstep(1. - cub, 1.34 - cub, base); if (cuerpo <= 0.) return 0.;
+  float techo = .16 + .84 * cuerpo; float per = smoothstep(0., .05, h) * smoothstep(techo, techo * .35, h); float d = cuerpo * per; if (d <= .001) return 0.;
+  // coliflor: bultos redondos (ruido doblado) que se comen la orilla, y arriba hebras más finas
+  vec3 r = q * vec3(2.6, 2.6, 3.0) / uCelda * 1.6; float bul = 0., am = .5; for (int i = 0; i < n; i++) { bul += am * abs(r3(r) * 2. - 1.); r = r * 2.07 + vec3(9.1, 4.7, 2.3); am *= .52; }
+  return clamp((d - bul * (.50 + .42 * h) - .02) * 4.2, 0., 1.);
 }
 float humo(vec3 p) { float z = (p.z - uHumo.z) / uHumo.w; if (z < -.01 || z > 1.) return 0.; vec2 c = uHumo.xy + vec2(-.05, .16) * uHumo.w * z * z * z; float w = mix(170., 640., pow(z, .8)); vec3 q = p / vec3(420., 420., 560.); float b = fb(q + vec3(0., 0., -3.), 5), r = length(p.xy - c) / w; return clamp((1. - r * r - b * 1.25 + .10) * 2.2, 0., 1.) * smoothstep(1., .55, z) * smoothstep(-.01, .03, z); }
 void main() {
@@ -22,7 +25,7 @@ void main() {
         vec3 lz = SOL * f * 3.05 * be * polvo + mix(abajo, arriba, .25 + .75 * h) * (.55 + .45 * h); float e = q * .013 * min(dt, 260.), a = 1. - exp(-e); c += T * a * lz; dm += T * a * t; wm += T * a; T *= 1. - a; }
       t += q > .003 ? min(dt, 260.) * .7 : dt; } }
   if (wm > 0.) { float D = dm / wm; vec3 t = aireT(D, z0, z0 + D * s0), h = cieloLimpio(normalize(vec3(d.xy, .025 + d.z))) * uBruma.z; c = c * t + h * (1. - t) * (1. - T); }
-  if (uHumo.w > 0.) { vec2 h = uHumo.xy - uOjo.xy; float D = dot(h, normalize(d.xy)), lado = abs(d.x * h.y - d.y * h.x) / length(d.xy); if (lado < 1600. && D > 0.) { float Th = 1.; vec3 ch = vec3(0.); float k0 = 1. / length(d.xy); for (int i = 0; i < 28; i++) { vec3 p = uOjo + d * k0 * (D - 1000. + 2000. * (float(i) + j) / 28.); float q = humo(p); if (q > .002) { float l = 0.; for (int k = 1; k <= 4; k++) l += humo(p + uSol * 110. * float(k)); float a = 1. - exp(-q * .62); ch += Th * a * (SOL * .30 * max(exp(-l * .85), .16) + arriba * .55); Th *= 1. - a; } }
+  if (uHumo.w > 0.) { vec2 h = uHumo.xy - uOjo.xy; float D = dot(h, normalize(d.xy)), lado = abs(d.x * h.y - d.y * h.x) / length(d.xy); if (lado < 1600. && D > 0.) { float Th = 1.; vec3 ch = vec3(0.); float k0 = 1. / length(d.xy); for (int i = 0; i < 28; i++) { vec3 p = uOjo + d * k0 * (D - 1000. + 2000. * (float(i) + j) / 28.); float q = humo(p); if (q > .002) { float l = 0.; for (int k = 1; k <= 4; k++) l += humo(p + uSol * 110. * float(k)); float a = 1. - exp(-q * 1.25); ch += Th * a * (SOL * .30 * max(exp(-l * .85), .16) + arriba * .55); Th *= 1. - a; } }
     vec3 t = aireT(D, z0, uHumo.z - uZA + 600.), g = cieloLimpio(normalize(vec3(d.xy, .025 + d.z))) * uBruma.z; ch = ch * t + g * (1. - t) * (1. - Th); c = c + T * ch; T *= Th; } }
   sale = guardaC(c, 1. - T);
 }

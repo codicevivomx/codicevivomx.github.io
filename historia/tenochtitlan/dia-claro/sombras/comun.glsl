@@ -19,18 +19,19 @@ vec3 aireT(float d, float z0, float z1) {
   return exp(-d * (RAY * r + uBruma.x * e * vec3(.92, 1., 1.10)));
 }
 vec3 aire(vec3 c, vec3 P) { vec3 v = P - uOjo; float d = length(v); vec3 t = aireT(d, uOjo.z - uZA, P.z - uZA); vec3 h = cieloLimpio(normalize(vec3(v.xy / d, .025 + max(v.z / d, 0.)))) * vec3(uBruma.z); return c * t + h * (1. - t); }
-// ---- sombra del sol: un mapa por zona; gana la primera que contenga el punto
+// ---- sombra del sol: un mapa por zona, uno al lado del otro en la misma textura; gana la primera zona que contenga el punto
 #ifdef CON_SOMBRA
-uniform highp sampler2DArrayShadow uSombra; uniform highp sampler2DArray uSombraZ; uniform mat4 uSM[3]; uniform vec4 uSMi[3]; uniform int uNS;      // uSMi: metros por unidad de textura, y sesgo
-float sombraEn(vec3 P, vec3 N, float azar, bool lejosNo) {
+uniform highp sampler2DShadow uSombra; uniform highp sampler2D uSombraZ; uniform mat4 uSM[3]; uniform vec4 uSMi[3]; uniform int uNS;      // uSMi: ancho de la zona en metros, sesgo, alto típico de lo que tapa, fondo de la zona en metros
+vec2 enZona(vec2 u, int i) { return vec2((u.x + float(i)) / float(uNS), u.y); }
+float sombraEn(vec3 P, vec3 N, float azar) {
   float ndl = max(dot(N, uSol), 0.); if (ndl <= 0.) return 0.;
   for (int i = 0; i < uNS; i++) {
-    float tx = uSMi[i].x, tam = 1. / float(textureSize(uSombraZ, 0).x); vec3 q = (uSM[i] * vec4(P + N * tx * tam * (1.2 + 1.6 * (1. - ndl)), 1.)).xyz * .5 + .5; if (any(lessThan(q.xy, vec2(.004))) || any(greaterThan(q.xy, vec2(.996)))) continue;
-    float a = azar * 2. * PI, rs = clamp(uSMi[i].z * .0047 * 9. / tx, tam * 1.5, tam * 14.), zb = 0., nb = 0.; q.z -= uSMi[i].y;
+    float tx = uSMi[i].x, tam = 1. / float(textureSize(uSombraZ, 0).y); vec3 q = (uSM[i] * vec4(P + N * tx * tam * (1.2 + 1.6 * (1. - ndl)), 1.)).xyz * .5 + .5; if (any(lessThan(q.xy, vec2(.009))) || any(greaterThan(q.xy, vec2(.991)))) continue;
+    float a = azar * 2. * PI, rs = clamp(uSMi[i].z * .0094 / tx, tam * 1.5, tam * 14.), zb = 0., nb = 0.; q.z -= uSMi[i].y;
     // qué tan lejos está lo que tapa: así la orilla de la sombra se abre con la distancia, como con el sol de verdad (0.53°)
-    for (int k = 0; k < SOMBRA_B; k++) { float r = sqrt((float(k) + .5) / float(SOMBRA_B)), t = a + float(k) * 2.39996; float z = textureLod(uSombraZ, vec3(q.xy + vec2(cos(t), sin(t)) * r * rs, float(i)), 0.).r; if (z < q.z) { zb += z; nb += 1.; } }
+    for (int k = 0; k < SOMBRA_B; k++) { float r = sqrt((float(k) + .5) / float(SOMBRA_B)), t = a + float(k) * 2.39996; float z = textureLod(uSombraZ, enZona(q.xy + vec2(cos(t), sin(t)) * r * rs, i), 0.).r; if (z < q.z) { zb += z; nb += 1.; } }
     if (nb < .5) return 1.; zb /= nb; float pen = clamp((q.z - zb) * uSMi[i].w * .0047 / tx, tam * .75, tam * 14.), s = 0.;
-    for (int k = 0; k < SOMBRA_N; k++) { float r = sqrt((float(k) + .5) / float(SOMBRA_N)), t = a + float(k) * 2.39996; s += texture(uSombra, vec4(q.xy + vec2(cos(t), sin(t)) * r * pen, float(i), q.z)); }
+    for (int k = 0; k < SOMBRA_N; k++) { float r = sqrt((float(k) + .5) / float(SOMBRA_N)), t = a + float(k) * 2.39996; s += texture(uSombra, vec3(enZona(q.xy + vec2(cos(t), sin(t)) * r * pen, i), q.z)); }
     return s / float(SOMBRA_N);
   }
   return 1.;

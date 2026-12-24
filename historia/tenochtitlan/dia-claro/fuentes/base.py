@@ -10,7 +10,7 @@ ZL = -1.3                                                        # nivel del agu
 def dir_sol(az=SOL[0], alto=SOL[1]): a, h = np.radians(95.6 - az), np.radians(alto); return np.array([np.cos(h) * np.cos(a), np.cos(h) * np.sin(a), np.sin(h)])
 def tubo(M, P, r, mat, lados=4, semilla=.5, grado=None, gasto=0, tapa=False):
     """Barrido de sección redonda por los puntos P; r: radio por punto."""
-    P = np.asarray(P, float); n = len(P); r = np.broadcast_to(r, n); T = unit(np.gradient(P, axis=0)); ref = np.array([1.0, 0, 0]) if abs(T[0, 0]) < .8 else np.array([0, 1.0, 0]); U = unit(np.cross(T, ref)); W = np.cross(T, U); a = np.linspace(0, 2 * np.pi, lados + 1)
+    P = np.asarray(P, float); n = len(P); r = np.broadcast_to(r, n); T = unit(np.gradient(P, axis=0)); ref = np.eye(3)[np.abs(T).max(0).argmin()]; U = unit(np.cross(T, ref)); W = np.cross(T, U); a = np.linspace(0, 2 * np.pi, lados + 1)
     N = np.cos(a)[None, :, None] * U[:, None] + np.sin(a)[None, :, None] * W[:, None]; Q = P[:, None] + N * r[:, None, None]; g = np.linspace(0, 1, n) if grado is None else grado
     M.rejilla(Q[:, ::-1], mat, N=N[:, ::-1], um=a * r.mean(), vm=np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))], grado=np.repeat(np.asarray(g)[:, None], lados + 1, 1), gasto=gasto, semilla=semilla)
 def guarda(ruta, M):
