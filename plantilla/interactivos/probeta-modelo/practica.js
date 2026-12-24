@@ -22,8 +22,8 @@ export const conPractica = () => (/** @type {any} */ P) => {
 
   /** hasta dónde se puede mover cada objeto: colgado si no es su turno; ya metido, no vuelve a salir (el agua se queda donde se va a leer) */
   function topes(s) {
-    const CT = P.motores.Maitl.CT, O = P.motores.Ollin;
-    for (const c of O.visibles()) { const jala = actual().v.jala?.includes(c.id); if (s["cubierto_" + c.id]) CT.limites("hilo_" + c.id, LIBRE[0], c.mL * 0.19128 - c.arriba_cm - 0.3); else CT.limites("hilo_" + c.id, ...(jala ? LIBRE : QUIETO)); }
+    const O = P.motores.hilos;
+    for (const c of O.visibles()) { const jala = actual().v.jala?.includes(c.id); if (s["cubierto_" + c.id]) O.limites("hilo_" + c.id, LIBRE[0], c.mL * 0.19128 - c.arriba_cm - 0.2); else O.limites("hilo_" + c.id, ...(jala ? LIBRE : QUIETO)); }
   }
   function escribir(s) {
     const v = actual().v, x = v.textos.find((q) => q.f?.(s)) || {}, titulo = P.llenar(x.titulo || v.titulo, s), texto = P.llenar(x.texto || v.texto, s), todo = titulo + "|" + texto + "|" + i + guardado;
@@ -38,7 +38,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
     topes(s); escribir(s); P.motores.Tlahcuilo.entra?.();
   }
   const sigue = () => { hechos.add(actual().id); if (actual().id === "lee_t1") leido = true; if (i < LISTA.length - 1) entra(i + 1); };
-  function reiniciar() { hechos.clear(); T.olvidar(); huboCalma = leido = guardado = false; i = 0; for (const id of ["t1", "t2", "t3", "t4"]) P.motores.Maitl.CT.limites("hilo_" + id, ...LIBRE); P.reiniciar(); entra(0); }
+  function reiniciar() { hechos.clear(); T.olvidar(); huboCalma = leido = guardado = false; i = 0; for (const id of ["t1", "t2", "t3", "t4"]) P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.reiniciar(); entra(0); }
 
   async function guardar() {
     const s = P.estado(), r = (id) => T.resultado(id), n = (x) => String(Math.round(x)), creia = (id) => `${n(s["liga_" + id])} (${distancia(s["liga_" + id], s["nivel_" + id])})`;

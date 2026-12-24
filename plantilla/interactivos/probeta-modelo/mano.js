@@ -4,7 +4,7 @@
 import { CM_POR_ML, R_FUERA } from "./agua.js";
 
 export const conMano = () => (/** @type {any} */ P) => {
-  const CT = () => P.motores.Maitl.CT, V = () => P.motores.Tlahcuilo, v = () => P.motores.Tlamatini.v, hilos = [P.$("cuelga0"), P.$("cuelga1")], liga = P.$("liga"), ojo = P.$("ojo"), app = P.$("app");
+  const CT = () => P.motores.Maitl.CT, HI = () => P.motores.hilos, V = () => P.motores.Tlahcuilo, v = () => P.motores.Tlamatini.v, hilos = [P.$("cuelga0"), P.$("cuelga1")], liga = P.$("liga"), ojo = P.$("ojo"), app = P.$("app");
   const nombre = { t1: "la piedra", t2: "el tornillo", t3: "la primera", t4: "la segunda" };
   let toco = false, enOjo = false, aviso = 0, ya = 0;
   const nota = P.$("aviso"), decir = (t) => { nota.textContent = t; };       // lo escribe esta pieza o el cuaderno: se ve un rato y se va
@@ -23,21 +23,21 @@ export const conMano = () => (/** @type {any} */ P) => {
   function tocar(x, y) {
     const t = V().tubos().map((q) => ({ q, d: Math.abs(V().px(q.x, 10)[0] - x) })).sort((a, b) => a.d - b.d)[0]; if (!t || t.d > (R_FUERA + 0.35) * V().k) return;
     const id = t.q.id; if (v().elige) { P.motores.Caquiztli.S.suena("vidrio.toca", { fuerza: 0.6 }); P.poner("eleccion", id); return; }
-    const mL = V().mLen(y), lado = x < V().px(t.q.x, 10)[0] ? 1 : -1, l = P.E["liga_" + id];
+    const mL = V().mLen(y), l = P.E["liga_" + id];
     if (l !== undefined && v().marca !== "liga_" + id && Math.abs(mL - l) * CM_POR_ML * V().k < 16) { V().tiembla("liga_" + id); P.motores.Caquiztli.S.suena("liga.brinca", { fuerza: 0.5 }); decir("Tu liga se queda ahí: es lo que creíste."); return; }
-    P.momento({ que: Math.abs(mL - t.q.c.mL) < 2.5 ? "toca_agua" : "toca_vidrio", donde: id, fuerza: 0.35, lado });
+    P.momento({ que: Math.abs(mL - t.q.c.mL) < 2.5 ? "toca_agua" : "toca_vidrio", donde: id, fuerza: 0.35 });
   }
 
   hilos.forEach((el, i) => {
     const id = () => V().tubos()[i]?.id, c = () => "hilo_" + id();
-    arrastra(el, { toma() { CT().tomar(c()); }, toca(x, y) { P.motores.Ollin.ladear(id(), 0.5); tocar(x, y); },
+    arrastra(el, { toma() { HI().tomar(c()); }, toca(x, y) { HI().ladear(c(), 1); tocar(x, y); },
       mueve(dx, dy) {
-        CT().empujar(c(), -dy / V().k * 1.25); P.motores.Ollin.ladear(id(), dx / V().k * 0.5);
+        HI().empujar(c(), -dy / V().k * 1.25); HI().ladear(c(), dx / V().k);
         if (dy > 1 && v().marca && v().marca === "liga_" + id() && performance.now() - ya > 1500) { ya = performance.now(); V().tiembla(v().marca); P.$("texto").textContent = "Primero la liga: toca el tubo a la altura donde creas que llegará el agua."; V().medir(); }
-        if (dy < -4 && P.estado()["cubierto_" + id()] && CT().estado(c()).tope > 0 && performance.now() - ya > 4000) { ya = performance.now(); decir("Déjala dentro: si la sacas, el agua vuelve a bajar."); }
+        if (dy < -4 && P.estado()["cubierto_" + id()] && HI().topeDe(c()) > 0 && performance.now() - ya > 4000) { ya = performance.now(); decir("Déjala dentro: si la sacas, el agua vuelve a bajar."); }
       },
-      suelta() { CT().soltar(c()); } });
-    el.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 4, PageDown: -4 }[e.key]; if (s) { e.preventDefault(); CT().poner(c(), P.E[c()] + s * 0.8); } else if ((e.key === "Enter" || e.key === " ") && v().elige) { e.preventDefault(); P.poner("eleccion", id()); } });
+      suelta() { HI().soltar(c()); } });
+    el.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 4, PageDown: -4 }[e.key]; if (s) { e.preventDefault(); P.poner(c(), P.E[c()] + s * 0.8); } else if ((e.key === "Enter" || e.key === " ") && v().elige) { e.preventDefault(); P.poner("eleccion", id()); } });
   });
   const ligaA = (py) => { const m = V().mLen(py); if (Math.abs(m - P.E[v().marca]) * CM_POR_ML * V().k > 26) CT().poner(v().marca, m); };
   arrastra(liga, { toma(e) { toco = true; CT().tomar(v().marca); ligaA(e.clientY); }, mueve(_x, dy) { if (v().marca) CT().empujar(v().marca, -dy / V().k / CM_POR_ML); },

@@ -6,9 +6,11 @@ import { crearPieza } from "../kit/pieza.js";
 import { conAmatl } from "../kit/pieza/amatl.js";
 import { conCaquiztli } from "../kit/pieza/caquiztli.js";
 import { conMaitl } from "../kit/pieza/maitl.js";
+import { conOllin } from "../kit/pieza/ollin.js";
+import { fluidos } from "../kit/ollin/fluidos.js";
 import { conDibujo } from "./dibujo.js";
-import { conInmersion } from "./inmersion.js";
+import { conHilos } from "./hilos.js";
 import { conMano } from "./mano.js";
 import { conPractica } from "./practica.js";
 
-crearPieza({ id: "probeta-modelo", datos: DATOS, motores: [conDibujo(), conMaitl(TACTO), conInmersion(), conCaquiztli(), conAmatl(), conPractica(), conMano()] });
+crearPieza({ id: "probeta-modelo", datos: DATOS, motores: [conDibujo(), conMaitl(TACTO), conHilos(), conOllin({ modulos: [fluidos], dtMs: 10 }), conCaquiztli(), conAmatl(), conPractica(), conMano()] });

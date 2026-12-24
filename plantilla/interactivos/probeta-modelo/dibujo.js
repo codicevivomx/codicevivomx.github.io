@@ -17,7 +17,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   const Q = crearCalidad({ alCambiar: () => ajustar() });
   if (!agua) P.$("sin3d").hidden = false;
 
-  const e = () => parseFloat(getComputedStyle(app).getPropertyValue("--e")) || 1, O = () => P.motores.Ollin, paso = () => P.motores.Tlamatini.v;
+  const e = () => parseFloat(getComputedStyle(app).getPropertyValue("--e")) || 1, O = () => P.motores.hilos, paso = () => P.motores.Tlamatini.v;
   const tubos = () => O().visibles().map((c, i) => ({ c, id: c.id, x: i * SEPARA }));
   const ligaDe = (id) => (`liga_${id}` in P.E ? P.E["liga_" + id] : null);
   const despierta = () => { ocupado = performance.now(); sucio = true; };
@@ -51,11 +51,11 @@ export const conDibujo = () => (/** @type {any} */ P) => {
       for (let i = 0; i < n; i++) { const a = Math.random() * (i % 4 ? 3.14 : 6.28), u = 0.85 * Math.random() * (i % 3 ? 1 : -1), r = r0 * (c.figura === "tornillo" ? 1 : Math.sqrt(1 - u * u)); burbujas.push({ id: m.donde, a, x: Math.cos(a) * r, z: Math.sin(a) * r, dy: c.abajo_cm * u, y: c.y + c.abajo_cm * u, r: 0.025 + 0.045 * Math.random() ** 2, espera: i % 4 === 1 ? 6 + 8 * Math.random() : 0.5 + 2.4 * Math.random() }); }
       if (f > 0.35 && !quieto()) for (let i = 0; i < Math.round(16 * f); i++) { const l = Math.random() < 0.5 ? -1 : 1, a = 0.75 + 0.35 * Math.random(); gotas.push({ id: m.donde, x: l * a, y: c.mL * CM_POR_ML, vx: -l * (2 + 5 * Math.random()) * f, vy: (26 + 34 * Math.random()) * f, r: 0.035 + 0.05 * Math.random() }); }
     } else if (m.que === "toca_agua") { w.v[2] -= 1.6 * f + 0.6; w.v[0] += 1.2 * f; }
-    else if (m.que === "toca_vidrio" || m.que === "topa") { w.v[0] += (m.lado || 1) * 1.5 * f + 0.3; tiembla[m.donde] = performance.now(); }
+    else if (m.que === "toca_vidrio" || m.que === "topa") { w.v[0] += (c.giro < 0 ? -1 : 1) * (1.5 * f + 0.3); tiembla[m.donde] = performance.now(); }
     else if (m.que === "sale_del_agua" || m.que === "gota_cae") w.v[2] -= 1.2 * f;
   }
   function mueve(dt, T) {
-    for (const t of T) { const w = ola(t.id), n = 6, h = dt / n; if (t.c.dentro) { w.v[2] += t.c.tiron * 0.2; w.v[0] += t.c.vg * 0.3 * dt * 60 / 6; }
+    for (const t of T) { const w = ola(t.id), n = 6, h = dt / n; if (t.c.dentro) { w.v[2] += limitar(t.c.tiron * 0.05, -0.6, 0.6); w.v[0] += t.c.H.vx * 6 * dt * 60 / 6; }
       for (let j = 0; j < n; j++) for (const [i, om, am] of [[0, OLA_LADO, 3.4], [1, OLA_LADO, 3.4], [2, OLA_ANILLO, 4.6]]) { w.v[i] += (-om * om * w.o[i] - 2 * am * w.v[i]) * h; w.o[i] = limitar(w.o[i] + w.v[i] * h, -0.16, 0.16); } }
     const nivel = (id) => O().COSAS[id].mL * CM_POR_ML;
     for (const b of burbujas) { b.espera -= dt; if (b.espera > 0) { b.y = O().COSAS[b.id].y + b.dy; continue; } b.a += dt * 14; b.y += dt * (9 + 90 * b.r); b.x += Math.cos(b.a) * 0.006; }      // más despacio que en el agua real, para que se alcancen a ver
@@ -95,7 +95,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
         h += `<path class="medida" stroke-width="${f1(3 * E)}" d="M${f1(x - lado * 6 * E)} ${f1(a[1])}H${f1(x)}V${f1(y)}H${f1(x - lado * 6 * E)}"/>`;
         if (T.length === 1) h += `<text class="cuanto" text-anchor="end" x="${f1(x - 9 * E)}" y="${f1((a[1] + b[1]) / 2 + 8 * E)}" font-size="${f1(24 * E)}" stroke-width="3">${Math.round(t.c.mL - t.c.con.agua_mL)} mL</text>`;
       }
-      if (v.flecha && (v.flecha === t.id || (P.E.escena === "oro" && t.id === "t4" && P.motores.Ollin.COSAS.t3.sumergido > 0.99)) && t.c.sumergido === 0) { const p = px(t.x - R_FUERA, t.c.y + t.c.abajo_cm), x = Math.max(24 * E, p[0] - 26 * E), y = p[1] - 20 * E + late(5); h += `<path class="flecha" stroke-width="${f1(5 * E)}" d="M${f1(x)} ${f1(y - 34 * E)}v${f1(34 * E)}m${f1(-11 * E)} ${f1(-11 * E)}l${f1(11 * E)} ${f1(11 * E)}l${f1(11 * E)} ${f1(-11 * E)}"/>`; }
+      if (v.flecha && (v.flecha === t.id || (P.E.escena === "oro" && t.id === "t4" && O().COSAS.t3.sumergido > 0.99)) && t.c.sumergido === 0) { const p = px(t.x - R_FUERA, t.c.y + t.c.abajo_cm), x = Math.max(24 * E, p[0] - 26 * E), y = p[1] - 20 * E + late(5); h += `<path class="flecha" stroke-width="${f1(5 * E)}" d="M${f1(x)} ${f1(y - 34 * E)}v${f1(34 * E)}m${f1(-11 * E)} ${f1(-11 * E)}l${f1(11 * E)} ${f1(11 * E)}l${f1(11 * E)} ${f1(-11 * E)}"/>`; }
       if (v.elige) { const p = px(t.x, nivel + 0.62), y = p[1] - 26 * E + late(4); h += `<path class="flecha" stroke-width="${f1(4.5 * E)}" d="M${f1(p[0] - 10 * E)} ${f1(y)}l${f1(10 * E)} ${f1(10 * E)}l${f1(10 * E)} ${f1(-10 * E)}"/>`; }
     });
     h += cifras;                                                          // las cifras van encima de la liga: nunca se borran
@@ -121,7 +121,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
       const dt = Math.min(0.05, (ahora - antes) / 1000 || 0.016); antes = ahora; if (!W) return;
       const T = tubos(), v = paso(), m = meta(T, v), nuevo = !cam || quieto();
       const vivo = nuevo || Math.abs(m.k - k) > 0.05 || Math.abs(m.y - /** @type {any} */ (cam).y) > 0.003 || Math.abs(m.x - /** @type {any} */ (cam).x) > 0.003 || Math.abs(P.E.ojos - alto) > 0.03 || burbujas.length || gotas.length
-        || T.some((t) => Math.abs(t.c.vy) > 0.01 || Math.abs(P.E["hilo_" + t.id] - t.c.y) > 0.004 || Math.abs(t.c.giro) > 0.002 || Math.max(...ola(t.id).o.map(Math.abs)) > 0.0015) || (!quieto() && (v.flecha || v.ojo || v.elige || (v.marca && !P.motores.mano?.toco)));
+        || T.some((t) => Math.abs(t.c.vy) > 0.01 || Math.abs(t.c.giro) > 0.002 || Math.max(...ola(t.id).o.map(Math.abs)) > 0.0015) || (!quieto() && (v.flecha || v.ojo || v.elige || (v.marca && !P.motores.mano?.toco)));
       if (vivo && !(quieto() && cam && !sucio && !burbujas.length && Math.abs(m.k - k) < 0.05)) ocupado = Math.max(ocupado, ahora - 900);
       sucio = ahora - ocupado < 1000; if (!sucio) return;
       if (nuevo) { cam = { x: m.x, y: m.y }; k = m.k; alto = P.E.ojos; } else { const c = /** @type {any} */ (cam), a = 1 - Math.exp(-dt * (app.dataset.calma ? 2.2 : 5)), b = 1 - Math.exp(-dt * (P.motores.mano?.enOjo ? 22 : 4)); c.x += (m.x - c.x) * a; c.y += (m.y - c.y) * a; k += (m.k - k) * a; alto += (P.E.ojos - alto) * b; }

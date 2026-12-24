@@ -35,8 +35,37 @@ vec3 pared(vec2 p, float lamparas) {
   c += lamparas * vec3(1.0, .62, .32) * .80 * franja(p.x, 8.6, 9.9, .40) * smoothstep(2., 8., p.y) * (1. - smoothstep(22., 29., p.y));
   return c;
 }
+// ---- la mesa oscura y la luz que cruza el agua. Una lámpara chica, adelante y a la izquierda, proyecta cada probeta en la pared del fondo,
+// 2.5 veces más grande: el agua junta la luz y su orilla de arriba sube, baja y se mece con el agua de verdad
+const vec3 LAMP = vec3(-6.5, 13., 60.); const float FONDO = -90., MESA = -1.2;
+// la red de luz que deja el agua: senos que se doblan unos a otros. Se mueve sola, despacio, y se sacude con las olas
+float red(vec2 p, float t) { vec2 i = p; float c = 1.; for (int n = 0; n < 4; n++) { float w = t * (1. - 3.5 / float(n + 1)); i = p + vec2(cos(w - i.x) + sin(w + i.y), sin(w - i.y) + cos(w + i.x)); c += 1. / length(p / (vec2(sin(i.x + w), cos(i.y + w)) * 200. + .0001)); } c = 1.17 - pow(c / 4., 1.4); return min(1.4, pow(abs(c), 8.)); }
+vec3 proyecta(vec2 p, bool fina) {
+  vec3 c = vec3(0.); float M = (LAMP.z - FONDO) / LAMP.z;
+  for (int k = 0; k < uTubos; k++) {
+    float x = (p.x - (LAMP.x + (uTubo[k].x - LAMP.x) * M)) / (RI * M), y = LAMP.y + (p.y - LAMP.y) / M;      // a qué punto de la probeta corresponde
+    if (abs(x) > 2.4) continue;
+    float nivel = uTubo[k].y + dot(uOla[k].xy, vec2(clamp(x, -1., 1.), .6)) * 1.6 + uOla[k].z * cos(3.83 * min(abs(x), 1.)) * 1.6, bajo = nivel - y;
+    float agua = smoothstep(-.05, .10, bajo), abanico = exp(-x * x * 1.1), orilla = exp(-pow(bajo / .11, 2.));
+    float m = min(1.4, dot(abs(uOla[k].xyz), vec3(7.))), hilos = .5; if (fina) hilos = .16 + 1.15 * red(vec2(x * 1.9, y * .55) + uOla[k].xz * 5. - 250., 5. + uT * .32) * (1. + m);
+    vec2 s = vec2(x * RI, y - uTubo[k].w); float tipo = uTubo[k].z, sombra = tipo < .5 ? 0. : 1. - smoothstep(.75, 1.25, length(s / (tipo < 1.5 ? vec2(1.2, 2.1) : tipo < 2.5 ? vec2(.72, 2.6) : tipo < 3.5 ? vec2(1.1, 1.6) : vec2(.8, 1.1))));
+    vec3 luz = vec3(.20, .52, .66) * agua * abanico * hilos * exp(-max(bajo, 0.) * .10) + vec3(.55, .90, 1.) * orilla * exp(-x * x * 1.8) * .38;
+    c += luz * (1. - .72 * sombra); }
+  return c;
+}
+vec3 lejos(vec3 o, vec3 d, bool fina) {
+  bool mesa = false; vec3 p = o; float mate = 1.;
+  if (d.y < 0.) { float t = (MESA - o.y) / d.y; vec3 q = o + d * t; if (q.z > FONDO) { mesa = true; p = q; d.y = -d.y; } }
+  vec3 w = p + d * ((FONDO - p.z) / min(d.z, -.02)); float v = smoothstep(-4., 60., w.y);
+  vec3 c = mix(vec3(.006, .012, .022), vec3(.003, .007, .014), v) + vec3(.008, .022, .038) * exp(-dot(w.xy - vec2(4., 14.), w.xy - vec2(4., 14.)) * .0016) + proyecta(w.xy, fina);
+  if (!mesa) return c;
+  // la mesa: piedra oscura y pulida. Refleja la pared y recoge una mancha de luz que sale del pie de cada probeta
+  float cerca = smoothstep(FONDO, 0., p.z), grano = fina ? ruido(p * vec3(2.2, 1., 2.2)) * .5 + ruido(p * vec3(9., 1., 9.)) * .5 : .5; vec3 m = vec3(.013, .020, .031) * (.75 + .5 * grano) + c * mix(.42, .16, cerca) * (.8 + .4 * grano);
+  for (int k = 0; k < uTubos; k++) { float z = -p.z, x = p.x - uTubo[k].x - z * .092; float an = .9 + z * .055, h = exp(-x * x / (an * an)) * smoothstep(-.5, 2.5, z) * exp(-z * .030); m += vec3(.16, .42, .54) * h * (fina ? .18 + 1.5 * red(vec2(x * 1.5 / an, z * .16) + uOla[k].xz * 5. - 250., 9. + uT * .32) * (1. + min(1.4, dot(abs(uOla[k].xyz), vec3(7.)))) : .5); }
+  return m;
+}
 vec3 cuarto(vec3 o, vec3 d) {
-  if (d.z < -.12) return pared((o + d * ((-15. - o.z) / d.z)).xy, 1.);
+  if (d.z < -.12) return pared((o + d * ((-15. - o.z) / d.z)).xy, 1.) * .8 + lejos(o, d, false) * .75;
   float izq = smoothstep(.55, .75, -d.x) * smoothstep(-.5, .1, d.y + .25) * (1. - smoothstep(.35, .7, abs(d.y)));
   float der = smoothstep(.80, .90, d.x) * (1. - smoothstep(.25, .5, abs(d.y)));
   return vec3(.008, .016, .030) + vec3(.62, .86, 1.) * .75 * izq + vec3(1., .66, .38) * .45 * der + vec3(.05, .08, .12) * smoothstep(.3, 1., d.y);
@@ -93,7 +122,7 @@ vec3 traza(vec3 o, vec3 d, int k) {
   // el labio de la boca: un aro de vidrio más grueso
   float labio = exp(-pow((p.y - BOCA + .12) / .10, 2.));
   if (p.y > BOCA) {                                                                              // por encima de la boca: solo lo que cuelga
-    int tipo = int(uTubo[k].z + .5); if (tipo == 0) return cuarto(o + ox, d); float s = t.x; for (int i = 0; i < uPasos; i++) { vec3 q = o + d * s; float h = solido(aSolido(q, k), tipo); if (h < .004) return pinta(q, d, k, tipo); s += h; if (s > t.y) break; } return cuarto(o + ox, d); }
+    int tipo = int(uTubo[k].z + .5); if (tipo == 0) return lejos(o + ox, d, true); float s = t.x; for (int i = 0; i < uPasos; i++) { vec3 q = o + d * s; float h = solido(aSolido(q, k), tipo); if (h < .004) return pinta(q, d, k, tipo); s += h; if (s > t.y) break; } return lejos(o + ox, d, true); }
   vec3 n = normalize(vec3(p.x, 0., p.z)); n = normalize(n + vec3(0., labio * .7 * sign(p.y - BOCA + .12), 0.));
   float F = fresnel(dot(-d, n), 1., N_V); suma += F * cuarto(p + ox, reflect(d, n)) + labio * vec3(.10, .15, .19); paso *= (1. - F) * vec3(.975, .992, .985);
   d = refract(d, n, 1. / N_V); o = p;
@@ -126,7 +155,7 @@ vec3 traza(vec3 o, vec3 d, int k) {
 void main() {
   vec2 q = (gl_FragCoord.xy - uCentro) * uEsc; vec3 o = vec3(uOjo.x, uOjo.y + uAlto, uDist), d = normalize(vec3(q.x, q.y - uAlto, -uDist)), c = vec3(0.); bool dio = false;
   for (int k = 0; k < uTubos; k++) { vec3 oo = o - vec3(uTubo[k].x, 0., 0.); if (cilindro(oo, d, RO).x > 0.) { c = traza(o, d, k); dio = true; break; } }
-  if (!dio) c = pared((o + d * ((-15. - o.z) / d.z)).xy, 0.);
+  if (!dio) c = lejos(o, d, true);
   c = c / (1. + c * .35); c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
   salida = vec4(c + (hash(vec3(gl_FragCoord.xy, 1.)) - .5) / 255., 1.);
 }`;

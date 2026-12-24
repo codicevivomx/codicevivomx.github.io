@@ -116,6 +116,7 @@
         "con": {
           "radio_cm": 1.29,
           "agua_mL": 50,
+          "base_cm": 22.75,
           "masa_g": 24,
           "perfil": [
             [0, 0],
@@ -146,6 +147,7 @@
         "con": {
           "radio_cm": 1.29,
           "agua_mL": 50,
+          "base_cm": 22.19,
           "masa_g": 31,
           "perfil": [
             [0, 0],
@@ -176,6 +178,7 @@
         "con": {
           "radio_cm": 1.29,
           "agua_mL": 44,
+          "base_cm": 23.19,
           "masa_g": 40,
           "perfil": [
             [0, 0],
@@ -206,6 +209,7 @@
         "con": {
           "radio_cm": 1.29,
           "agua_mL": 56,
+          "base_cm": 23.59,
           "masa_g": 40,
           "perfil": [
             [0, 0],
@@ -228,15 +232,29 @@
         "abajo_cm": -1.16,
         "arriba_cm": 1.04
       }
-    ]
+    ],
+    "mano": [
+      { "cosa": "t1", "pon": { "base_cm": "hilo_t1 - 2" } },
+      { "cosa": "t2", "pon": { "base_cm": "hilo_t2 - 2.56" } },
+      { "cosa": "t3", "pon": { "base_cm": "hilo_t3 - 1.56" } },
+      { "cosa": "t4", "pon": { "base_cm": "hilo_t4 - 1.16" } }
+    ],
+    "lee": {
+      "nivel_t1": "t1.nivel_mL", "cubierto_t1": "t1.cubierto",
+      "nivel_t2": "t2.nivel_mL", "cubierto_t2": "t2.cubierto",
+      "nivel_t3": "t3.nivel_mL", "cubierto_t3": "t3.cubierto",
+      "nivel_t4": "t4.nivel_mL", "cubierto_t4": "t4.cubierto"
+    }
   },
   "momentos": {
     "entra_al_agua": {
       "suena": "solido.entra",
-      "vibra": 14
+      "vibra": 14,
+      "fuerte": 24
     },
     "sale_del_agua": {
-      "suena": "gota.cae"
+      "suena": "gota.cae",
+      "fuerza": 0.3
     },
     "toca_vidrio": {
       "suena": "vidrio.toca",
@@ -271,7 +289,7 @@
         "t1"
       ],
       "flecha": "t1",
-      "al_entrar_al_agua": {
+      "al_entra_al_agua": {
         "ojos": 26
       }
     },
