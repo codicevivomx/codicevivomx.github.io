@@ -10,7 +10,7 @@ Los textos de la página y de los dibujos planos se revisan solos en cada vista.
 
 | Campo | Qué es |
 |---|---|
-| `vistas` | Una por renglón. `toca`: lo que se toca para llegar (un selector o una lista). `espera`: ms, si tarda más de 2500 |
+| `vistas` | Una por renglón. `toca`: lo que se toca para llegar (un selector o una lista). `haz`: una instrucción de la página, si no basta con tocar. `espera`: ms, si tarda más de 2500 |
 | `debe` | Lo del modelo que ahí debe leerse |
 | `que` | Su nombre, como lo diría un alumno |
 | `tipo` | `texto` (contraste 4.5 a 1) o `rayas` (3 a 1, su grueso y su separación) |

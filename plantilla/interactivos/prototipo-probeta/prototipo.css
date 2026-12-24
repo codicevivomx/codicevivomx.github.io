@@ -1,0 +1,42 @@
+/* Prototipo de la probeta: el agua ocupa la pantalla y la interfaz flota encima sin taparla. Colores y tamaños, de la Interfaz 1.0 */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; }
+#app { position: fixed; inset: 0; font-family: Inter, system-ui, sans-serif; color: #f4f8ff; -webkit-user-select: none; user-select: none; touch-action: none; }
+#agua, #marcas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#marcas { pointer-events: none; }
+#marcas text { font-family: Inter, system-ui, sans-serif; font-weight: 700; fill: #fff; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #0a1220b0; stroke-linejoin: round; }
+#marcas .raya { stroke: #fff; fill: none; }
+#marcas .banda { stroke: #ff9f1c; fill: none; stroke-linecap: round; }
+#marcas .sombra { stroke: #050a14; opacity: .45; fill: none; }
+#marcas .asa { fill: #ff9f1c; }
+#marcas .cifra { fill: #0d1015; stroke: none; text-anchor: middle; }
+#marcas .medida { stroke: #7fe3ff; fill: none; stroke-linecap: round; }
+#marcas .cuanto { fill: #c9f4ff; }
+#marcas .flecha { fill: none; stroke: #ff9f1c; stroke-linecap: round; stroke-linejoin: round; }
+.agarre { position: absolute; touch-action: none; cursor: grab; border-radius: 24px; }
+.agarre:active { cursor: grabbing; }
+.agarre:focus-visible, button:focus-visible { outline: 3px solid #7fe3ff; outline-offset: 2px; }
+.agarre[hidden], [hidden] { display: none !important; }
+
+#dice { position: absolute; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 18px) 76px 26px 20px; background: linear-gradient(#0a1220 72%, #0a122000); }
+#titulo { margin: 0; font-size: calc(26px * var(--e)); line-height: 1.12; letter-spacing: -.02em; font-weight: 750; text-wrap: balance; }
+#texto { margin: var(--s2) 0 0; font-size: calc(17px * var(--e)); line-height: 1.38; color: #d5deec; text-wrap: pretty; }
+#texto b { color: #fff; }
+#sigue { position: absolute; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 20px); min-height: calc(56px * var(--e)); border: 0; border-radius: calc(18px * var(--e)); font: 700 calc(18px * var(--e)) Inter, system-ui, sans-serif; color: #fff; background: var(--acento, #2f4bff); cursor: pointer; }
+#sigue:active { transform: scale(.98); }
+#sonido { position: absolute; right: 14px; top: calc(env(safe-area-inset-top) + 14px); width: var(--toque); height: var(--toque); border: 0; border-radius: 50%; background: #1b2942; color: #f4f8ff; cursor: pointer; padding: 0; }
+#sonido svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: auto; }
+#sonido .tacha, #sonido[aria-pressed=false] .onda { display: none; }
+#sonido[aria-pressed=false] .tacha { display: inline; }
+#fichas p { position: absolute; margin: 0; transform: translateX(-50%); text-align: center; font-size: calc(16px * var(--e)); line-height: 1.3; font-weight: 600; color: #f4f8ff; white-space: nowrap; }
+#fichas b { display: block; font-size: calc(24px * var(--e)); line-height: 1.15; }
+#sin3d { position: absolute; inset: auto 20px 40%; text-align: center; font-size: 18px; }
+
+@media (min-width: 900px) {
+  #dice { right: auto; top: 50%; left: 5vw; width: 31vw; padding: 0; transform: translateY(calc(-50% - 40px * var(--e))); background: none; }
+  #dice::before { content: ""; position: absolute; z-index: -1; inset: calc(-30px * var(--e)); border-radius: calc(26px * var(--e)); background: #0a1220e8; }
+  #titulo { font-size: calc(38px * var(--e)); }
+  #texto { font-size: calc(19px * var(--e)); margin-top: var(--s3); }
+  #sigue { left: 5vw; right: auto; width: auto; padding: 0 calc(30px * var(--e)); bottom: 12vh; }
+}
+@media (min-width: 1600px) { #titulo { font-size: 56px; } }

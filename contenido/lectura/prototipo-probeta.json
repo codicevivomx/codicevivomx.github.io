@@ -1,0 +1,18 @@
+{
+  "parametros": "",
+  "listo": "!!window.__proto?.ver().cam",
+  "vistas": {
+    "abrir": {},
+    "responde": {
+      "haz": "__proto.liga(64), __proto.baja(8)",
+      "espera": 4500
+    },
+    "tornillo": {
+      "toca": "#sigue"
+    },
+    "sorpresa": {
+      "haz": "__proto.liga(70), __proto.baja(7.4)",
+      "espera": 4500
+    }
+  }
+}
