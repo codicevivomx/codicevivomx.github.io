@@ -31,6 +31,10 @@
 //   MANO.orientarEje(camara, eje, desde, dorso, lado) → quaternion: la mano acomodada a la pieza (posturas por objeto: aros, mango, cerillo)
 //   MANO.peligro(ms) · la mano se pone roja `ms` (algo peligroso; el porqué lo dice el aviso de la página)
 //   MANO.dedo(clientX, clientY | null)     // nunca tapa el punto donde está el dedo: ahí se vuelve transparente
+//   MANO.hayQueVer([{ x, y, z, radio }], camara)      // la mano se hace transparente sola si tapa eso (kit/mano-clara.js); null la apaga.
+//                                          // También una función, o una escala: { de: [x, y, z], a: [x, y, z], radio, lee: true }
+//   crearManos({ …, vestir })             // con aspecto "propio": vestir(malla, U) → el material de esa malla (la mano de los personajes, de C).
+//                                          // En U: uVida, uAparece, uDedo, uHueco, uRojo y uClara (0 sólida · 1 transparente, ya suavizado)
 //   MANO.soltar()                          // se deshace en partículas
 //   MANO.demo({ pose, ms, cuadro(k) })     // la mano hace sola la acción una vez (Guíame); cuadro(k) la coloca, k 0…1
 //   MANO.paso(dt) en el ciclo → true si hay que dibujar · MANO.encendida / MANO.encender(v) (interruptor de «Calidad»)
@@ -44,6 +48,7 @@
 import * as THREE from "three";
 import { leer, poner, alCambiar, manoVisible } from "./ajustes.js";   // estilo y «Preparar para proyector» del aparato (17 dic)
 import CATALOGO from "./datos/manos.json" with { type: "json" };
+import { crearClaridad, tapado } from "./mano-clara.js";
 
 const MODELOS = /** @type {Record<string, any>} */ ({ ...CATALOGO.modelos }), BASE = CATALOGO.elegida;
 /** Agrega un modelo de mano por código (una página de prueba). @param {string} id @param {any} datos como en kit/datos/manos.json */
@@ -98,7 +103,7 @@ void main() {
   gl_Position = projectionMatrix * mv;
 }`.replace("#include <common>", "#include <common>\nuniform mat4 uMano;\n#ifdef LISO\nattribute vec3 normalS; uniform float uLiso;\n#endif");
 const FRAG = /* glsl */`
-uniform float uT, uInt, uAparece, uDestello, uVida, uParpadeo, uHueco, uFresP, uFres, uBase, uInter, uHalo, uEsc, uEscV, uResp, uGan, uKmin;
+uniform float uT, uInt, uAparece, uDestello, uVida, uParpadeo, uHueco, uFresP, uFres, uBase, uInter, uHalo, uEsc, uEscV, uResp, uGan, uKmin, uClara;
 uniform vec2 uDedo, uMun; uniform vec3 uAzul, uClaro;
 varying vec3 vN; varying vec3 vPV; varying vec3 vLoc;
 void main() {
@@ -129,17 +134,18 @@ void main() {
   #endif
   if (uMun.y > uMun.x) a *= smoothstep(uMun.x, uMun.y, vLoc.y + 0.07);            // se desvanece antes de la muñeca (la muñeca está en y = −0.07)
   a *= smoothstep(uHueco * 0.6, uHueco, distance(gl_FragCoord.xy, uDedo));         // nunca tapa el dedo
+  a *= mix(1.0, 0.12 + 0.6 * smoothstep(0.55, 0.95, 1.0 - ndv), uClara);            // tapa lo que hay que ver: solo queda el contorno
   vec3 c = mix(uAzul, uClaro, clamp(f * 0.6 + uDestello + borde, 0.0, 1.0)) * (0.7 + 0.8 * uInt);
   gl_FragColor = vec4(min(c, vec3(1.0)), clamp(a, 0.0, 1.0));                         // aditiva: el alfa también suma (lienzo transparente)
 }`;
 
-export function crearManos({ escena, renderer, cargador, url, calidad = "alta", modelo = manoElegida(), particulas = 120, escala = 1, lado = "der" } = /** @type {Record<string, any>} */ ({})) {
+export function crearManos({ escena, renderer, cargador, url, calidad = "alta", modelo = manoElegida(), particulas = 120, escala = 1, lado = "der", vestir = null } = /** @type {Record<string, any>} */ ({})) {
   // la de siempre usa el archivo que pide la página; otra mano, el de su ficha
   let D = MODELOS[modelo] || MODELOS.holograma, propio = D.aspecto === "propio";
   const urlDe = () => (D === MODELOS.holograma && url ? url : rutaDe(D.url, calidad));
   const U = {
     uT: { value: 0 }, uInt: { value: 0.5 }, uAparece: { value: 0 }, uDestello: { value: 0 }, uVida: { value: 1 }, uParpadeo: { value: 0 },
-    uHueco: { value: 0 }, uFresP: { value: 2 }, uFres: { value: 0.9 }, uBase: { value: 0.03 }, uInter: { value: 0 }, uHalo: { value: 0 }, uEsc: { value: 1 }, uEscV: { value: 1.5 }, uResp: { value: 0 }, uGan: { value: 1 }, uKmin: { value: 0.45 }, uRojo: { value: 0 }, uLiso: { value: 0 }, uMun: { value: new THREE.Vector2(0, 0) }, uDedo: { value: new THREE.Vector2(-1e4, -1e4) }, uMano: { value: new THREE.Matrix4() },
+    uHueco: { value: 0 }, uFresP: { value: 2 }, uFres: { value: 0.9 }, uBase: { value: 0.03 }, uInter: { value: 0 }, uHalo: { value: 0 }, uEsc: { value: 1 }, uEscV: { value: 1.5 }, uResp: { value: 0 }, uGan: { value: 1 }, uKmin: { value: 0.45 }, uRojo: { value: 0 }, uClara: { value: 0 }, uLiso: { value: 0 }, uMun: { value: new THREE.Vector2(0, 0) }, uDedo: { value: new THREE.Vector2(-1e4, -1e4) }, uMano: { value: new THREE.Matrix4() },
     uAzul: { value: new THREE.Color("#3fb6ff") }, uClaro: { value: new THREE.Color("#d6f3ff") },
   };
   const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
@@ -150,7 +156,7 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
   const matD = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: true, colorWrite: false, side: THREE.FrontSide });
   const raiz = new THREE.Group(); raiz.name = "mano_holograma"; raiz.visible = false; raiz.scale.set(lado === "izq" ? -escala : escala, escala, escala);   // izquierda: en espejo (three voltea las caras solo)
   const M = { lista: false, visible: false, encendida: leerEncendida(), poseActual: null, modelo: () => Object.keys(MODELOS).find((k) => MODELOS[k] === D), cargar, mostrar, pose, colocar, intensidad,
-    destello, parpadeo, dedo, soltar, demo, cortarDemo, paso, encender, agarre, orientar, orientarDesde, orientarEje, peligro, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
+    destello, parpadeo, dedo, hayQueVer, soltar, demo, cortarDemo, paso, encender, agarre, orientar, orientarDesde, orientarEje, peligro, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
     puntoAgarre: () => (M.lista ? agarre().clone().multiply(raiz.scale).applyQuaternion(raiz.quaternion).add(raiz.position) : null),
     // para pruebas: lo que se ve de la mano; puntos(n): vértices de la piel en el mundo, en la pose actual (uno de cada n)
     puntos: (n = 25) => { if (!malla) return []; malla.updateMatrixWorld(true); const p = malla.geometry.attributes.position, l = [];
@@ -161,8 +167,8 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
     estado: () => ({ lista: M.lista, visible: M.visible, encendida: M.encendida, pose: M.poseActual, peso: +(metas[M.poseActual] || 0).toFixed(2), fase, demo: !!dem, int: +U.uInt.value.toFixed(2),
       meta: metaInt, destello: +U.uDestello.value.toFixed(2), destellos, parpadeo: U.uParpadeo.value, chispas: chispas.visible, dedo: U.uDedo.value.toArray(), hueco: U.uHueco.value,
       pos: raiz.position.toArray(), estilo: M.estilo, lado, uVida: +U.uVida.value.toFixed(2), chispasN: nChispas,
-      largo: M.lista ? +largo().toFixed(3) : 0, peligro: tPeligro > 0, color: "#" + U.uAzul.value.getHexString() }) };
-  let tPeligro = 0;
+      clara: +U.uClara.value.toFixed(2), tapa: +tapa.toFixed(2), largo: M.lista ? +largo().toFixed(3) : 0, peligro: tPeligro > 0, color: "#" + U.uAzul.value.getHexString() }) };
+  let tPeligro = 0, ver = /** @type {any} */ (null), ojos = /** @type {any} */ (null), tapa = 0, lee = false, cadaT = 0; const claridad = crearClaridad();
   let malla = null, nodo = null, halo = null, fondo = null, esq = null, cargando = null, quiere = null, fase = "oculta", tFase = 0, metaInt = 0.5, tParpadeo = 0, dem = null, tDest = -1, pegar = true, nChispas = 0;
   const metaP = new THREE.Vector3(), metaQ = new THREE.Quaternion();
   // largo de la mano en el mundo (muñeca a la punta del medio): 19 cm en una mano adulta
@@ -199,7 +205,7 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
         const s = new THREE.Group(); s.add(...g.scene.children.slice()); s.scale.setScalar(D.escala || 1); if (D.giro) s.rotation.set(...D.giro.map((x) => x * Math.PI / 180)); g.scene.add(s);
       }
       for (const [k, v] of Object.entries(nodo?.userData || {})) if (k.startsWith("cv_")) { const T = k.endsWith("_eje") ? ejesPose : agarres, n = k.slice(3).replace(/_eje$/, ""); if (!T[n]) T[n] = new THREE.Vector3(...v); }
-      if (propio) for (const m of suyas) { m.material = Array.isArray(m.material) ? m.material.map(conVida) : conVida(m.material); m.frustumCulled = false; m.renderOrder = 20; }
+      if (propio) for (const m of suyas) { const suyo = vestir ? vestir(m, U) : null; m.material = suyo || (Array.isArray(m.material) ? m.material.map(conVida) : conVida(m.material)); m.frustumCulled = false; m.renderOrder = 20; }
       else malla.material = mat; malla.frustumCulled = false; malla.renderOrder = 20;
       for (const n of Object.keys(malla.morphTargetDictionary || {})) { pesos[n] = 0; metas[n] = 0; }
       const poses = D.poses || nodo?.userData?.poses;
@@ -251,10 +257,13 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
   function conVida(m) {
     const c = m.clone(); c.transparent = true;
     if (D.color && c.color) { c.color.set(`#${D.color}`); if ("metalness" in c) { c.metalness = 0; c.roughness = 0.75; } }   // un .glb sin materiales llega como metal blanco
+    // transparente: casi nada de frente y el contorno de los dedos, siempre
+    const conNormal = m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshLambertMaterial || m.isMeshToonMaterial;
+    const claro = conNormal ? "  { float cv = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); float bo = smoothstep(0.5, 0.92, cv); gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(gl_FragColor.rgb, vec3(0.86, 0.94, 1.0), bo * 0.7), uClara); gl_FragColor.a *= mix(1.0, 0.1 + 0.7 * bo, uClara); }\n" : "  gl_FragColor.a *= mix(1.0, 0.3, uClara);\n";
     c.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uVida: U.uVida, uAparece: U.uAparece, uDedo: U.uDedo, uHueco: U.uHueco, uRojo: U.uRojo });
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uVida, uAparece, uHueco, uRojo; uniform vec2 uDedo;")
-        .replace(/}\s*$/, "  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.86, 0.12, 0.1), uRojo * 0.6);\n  gl_FragColor.a *= uVida * uAparece * (0.15 + 0.85 * smoothstep(uHueco * 0.6, uHueco, distance(gl_FragCoord.xy, uDedo)));\n}");
+      Object.assign(s.uniforms, { uVida: U.uVida, uAparece: U.uAparece, uDedo: U.uDedo, uHueco: U.uHueco, uRojo: U.uRojo, uClara: U.uClara });
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uVida, uAparece, uHueco, uRojo, uClara; uniform vec2 uDedo;")
+        .replace(/}\s*$/, "  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.86, 0.12, 0.1), uRojo * 0.6);\n  gl_FragColor.a *= uVida * uAparece * (0.15 + 0.85 * smoothstep(uHueco * 0.6, uHueco, distance(gl_FragCoord.xy, uDedo)));\n" + claro + "}");
     };
     return c;
   }
@@ -348,6 +357,30 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
     const r = renderer.domElement.getBoundingClientRect(), k = renderer.domElement.width / (r.width || 1);
     U.uDedo.value.set((x - r.left) * k, (r.bottom - y) * k); U.uHueco.value = 36 * k;
   }
+  // ---- lo que hay que ver en este paso: si la mano lo tapa, se hace transparente sola (kit/mano-clara.js decide)
+  /** @param {any} lista cosas a la vista, una función que las da, o null para apagarla @param {any} [camara] */
+  function hayQueVer(lista, camara) { ver = lista || null; if (camara) ojos = camara; if (ver && !ojos) console.warn("manos: hayQueVer pide la cámara la primera vez"); }
+  const pA = new THREE.Vector3(), pB = new THREE.Vector3();
+  // los dedos y la palma como cápsulas. Con esqueleto salen de los huesos; la mano 1, de sus vértices
+  function partes() {
+    const l = []; if (!malla) return l;
+    if (!esq) { for (const p of M.puntos(60)) l.push({ a: p.toArray(), b: p.toArray(), r: 0.011 }); return l; }
+    for (const h of esq.huesos) {
+      h.b.getWorldPosition(pA); const hijos = h.b.children.filter((q) => q.isBone), ancho = /ante|brazo/i.test(h.nombre) ? 0.032 : /palma|mano|muñeca/i.test(h.nombre) ? 0.016 : 0.009;
+      for (const q of hijos) { q.getWorldPosition(pB); l.push({ a: pA.toArray(), b: pB.toArray(), r: /ante|brazo/i.test(q.name) ? 0.032 : ancho }); }
+      if (!hijos.length && h.b.parent?.isBone) { h.b.parent.getWorldPosition(pB); const a = pA.toArray(), b = pB.toArray(); l.push({ a, b: a.map((v, i) => v + (v - b[i]) * 0.9), r: 0.009 }); }        // la yema
+    }
+    return l;
+  }
+  function aclarar(dt) {
+    let l = null; if (ver && ojos && M.visible && malla) { try { l = typeof ver === "function" ? ver() : ver; } catch (e) { console.warn("manos:", e); } }
+    if (!Array.isArray(l) || !l.length) { tapa = 0; lee = false; }
+    else if ((cadaT -= dt) <= 0) {                     // 20 veces por segundo basta: la curva la suaviza
+      cadaT = 0.05; const ojo = pB.setFromMatrixPosition(ojos.matrixWorld).toArray(), P = partes(); tapa = 0; lee = false;
+      for (const q of l) { const t = q ? tapado(ojo, q, P) : 0; if (q?.lee && t > 0) lee = true; if (t > tapa) tapa = t; }
+    }
+    U.uClara.value = claridad.paso(dt, tapa, { lee, peligro: tPeligro > 0 });
+  }
   // ---- deshacerse en partículas azules que suben y se apagan
   const N = particulas, posP = new Float32Array(N * 3), velP = new Float32Array(N * 3);
   const geoP = new THREE.BufferGeometry(); geoP.setAttribute("position", new THREE.BufferAttribute(posP, 3));
@@ -392,6 +425,7 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
       if (vidaP <= 0) chispas.visible = false;
       sucio = true;
     }
+    aclarar(dt);
     if (!M.visible) return sucio;
     tFase += dt; U.uT.value += dt;
     if (dem) {
