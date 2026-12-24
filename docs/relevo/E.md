@@ -5,6 +5,20 @@ Lo mío: `kit/guiame.js` (Tlamatini), `kit/cuaderno.js` y `kit/cuaderno-red.js` 
 `kit/tlamatini.css`, `kit/por-que.js`, `contenido/por-que/`, `contenido/misterios/`, `interactivos/amatl/`, `probar-amatl.mjs`,
 `probar-por-que.mjs`, `tlamatini-pieza.mjs`. Historial y pedidos: [../carriles/E.md](../carriles/E.md).
 
+## Encargo de la mañana del 24 dic (reunión)
+
+Encargo: `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`. Todo se sube con `[skip ci]`; nada de esto se probó en GitHub.
+
+| Paso | Estado | Lo que sigue |
+|---|---|---|
+| 1a. Prueba de lectura | Escrita y subida, **sin correr**: `revisar-lectura.mjs` y `contenido/lectura/` | Correr `--prueba` con turno, corregir, avisar a D |
+| 1b. Revisión de atractivo | Faltan las capturas (van en el mismo turno) | Verlas una por una y escribir `docs/revision-atractivo.md`, cada pieza según su nivel (regla 13) |
+| 2. Propuestas | **Hecho:** `docs/propuestas/` probeta, ph, peso-y-masa y termometro-rediseno | — |
+| 3. Prototipo de la probeta | Empezado | `plantilla/interactivos/prototipo-probeta/`, rama `prototipos/e-probeta` (se guarda con un índice aparte, sin cambiar de rama la carpeta) |
+| 4. Reunión | Falta | Escribir `amoxtli-reunion/E.md`; si ya están los otros seis, `RESUMEN.md` |
+
+GitHub: la corrida de `a1bb5ace` se canceló al subir `bdb0dcde` (1169 bien y 0 mal en lo que alcanzó). La de `bdb0dcde` seguía corriendo a las 04:20; ya no se consulta.
+
 ## Alto (24 dic): Gato no aprobó las cuatro piezas conectadas
 
 Probó pH, probeta, peso y masa (dinamómetro) y termómetro. Sus razones: **faltan motores, hay números que no se leen y aburren.**
