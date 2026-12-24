@@ -40,6 +40,21 @@ mínimo ni se borran archivos. Gato va a reiniciar la PC: mi prueba ya salió de
 
 **Falta un motor por completar:** `revisar:motores` marca 5 de 6. El agua la dibuja `agua.js`, de la pieza, y no Tlahcuilo; se le pide a A cuando la imagen esté vista.
 
+### Plan de los pasos 2 y 3 (leído el código; no empezado: esperan la «base lista» de D)
+
+No se cambia cómo se ven. `revisar:motores` hoy: termómetro 3 de 6, pH 2 de 6.
+
+| Motor | Termómetro | pH |
+|---|---|---|
+| Maitl | `tacto.json`: la altura en la pinza (hoy `moverAlto`: tope a mano y clic cada 5 mm) y los ojos (`conectarCampo`). El dedo, los botones y el teclado pasan por el mismo control. El mechero lo trae `quemador.js`, que es de C: preguntarle antes | El gotero y la tira se agarran con la mano: revisar primero los encajes de Maitl 1.7 |
+| Ollin | Ya | `quimica.js` calcula en la pieza: ver con D si su química cubre gotas y mezcla |
+| Tlahcuilo | `niveles.json` y tres paquetes del modelo. **Pesa:** no antes del aviso de Gato | Igual |
+| Tlamatini, Caquiztli | Ya | Ya |
+| Amatl | Falta `"coleccion"` en su .json | Igual |
+
+Cuidado con las muescas de Maitl: `"muescas": { "en": [0] }` jala el control desde cualquier distancia, no solo de cerca. En la probeta resolvía sola la
+lectura con los ojos. En el termómetro no se pone en los ojos: se encaja al soltar cerca.
+
 Lo de abajo es de encargos anteriores.
 
 Lo mío: `kit/guiame.js` (Tlamatini), `kit/cuaderno.js` y `kit/cuaderno-red.js` (Amatl), `kit/interfaz.css` y `.js`,
