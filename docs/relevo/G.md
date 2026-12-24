@@ -18,9 +18,9 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 
 | Paso | Rama (subida) y carpeta | Hecho y comprobado | SIN VER en Chrome o Blender |
 |---|---|---|---|
-| 1 · `dinamometro` | `conectar/dinamometro` · `D:/respaldo-amoxtli-G/conectar` | Seis motores. `probar-fuerzas` 39 bien. En Chrome, antes del último arreglo: niveles, toques y errores, 36 de 36 | El arreglo del dibujo (vidrio blanco, rayas cortadas en ligera, contorno de la mesa en deluxe) y el cambio a la base nueva de D. Tampoco: arranque, tarjetas, extras, conocer, prueba, Tlamatini, y la guía completa a 433, 390 y 360 |
-| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores; el empuje del agua sale de `M.sumergible`. `probar-fuerzas` 46 bien | **Toda la conexión**: ninguna prueba en Chrome todavía |
-| 3 · Tres mejoras de la casa | `prototipos/G-casa` · `D:/respaldo-amoxtli-G/casa` | Escritas. La cámara de la página es la misma de Blender (diferencia menor a 1e-15) | La página nueva completa y el sol corregido. Solo vi vistas chicas de noviembre, junio y enero (13:40), con «Esta casa» en sombra. **La página de esa rama no se abre bien:** le faltan sus imágenes; la que funciona es `917bd21c` |
+| 1 · `dinamometro` | `conectar/dinamometro` · `D:/respaldo-amoxtli-G/conectar` | Seis motores. `probar-fuerzas` 39 bien. En Chrome, antes del último arreglo: niveles, toques y errores, 36 de 36 | El arreglo del dibujo (vidrio blanco, rayas cortadas en ligera, contorno de la mesa en deluxe), el lienzo que ya no se vacía al esconderse la barra del navegador y el cambio a la base nueva de D. Tampoco: arranque, tarjetas, extras, conocer, prueba, Tlamatini, y la guía completa a 433, 390 y 360 |
+| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores; el empuje del agua sale de `M.sumergible`. `probar-fuerzas` 46 bien | **Toda la conexión**, y el mismo arreglo del lienzo: ninguna prueba en Chrome todavía |
+| 3 · Tres mejoras de la casa | `prototipos/G-casa` · `D:/respaldo-amoxtli-G/casa` | Escritas. La cámara de la página es la misma de Blender (diferencia menor a 1e-15) | La página nueva completa, el sol corregido y los cinco errores que corregí leyendo el código (humo a saltitos, garzas que desaparecían de golpe, video leído de más, imagen sin lugar y texto del final sin dibujo vivo). Sin oír: el viento de afuera. Solo vi vistas chicas de noviembre, junio y enero (13:40), con «Esta casa» en sombra. **La página de esa rama no se abre bien:** le faltan sus imágenes; la que funciona es `917bd21c` |
 | Medida del vuelo | `historia/tenochtitlan/dia-claro` | No hay registro de cuál interrumpió A: se repite la final completa | Falta correrla |
 | 4 · Práctica chica con el molde | — | — | Espera a que Gato apruebe la probeta y D cierre el molde |
 
@@ -220,6 +220,8 @@ Siguen de antes: tres niveles, sin nombre de la escuela y lo de «Decisiones vig
 - **Respaldo (24 dic, con OK de Gato):** `D:\respaldo-amoxtli-G`: `ajustes/` (copia de trabajo de los ajustes empezados), `guiones/` y `tallas/`, 35 MB, 202 archivos; huellas en los tres `.sha256` (comprobar con `sha256sum -c` desde cada carpeta). Repetir la copia al cerrar cada zona.
 
 ## Pedidos con otros chats (24 dic, 14:50)
+Respuestas (15:00): A los anotó y espera a que Gato apruebe la probeta, porque cambian cómo se ven las piezas viejas. D anotó los suyos; pasa el aire y la fricción a Ollin cuando reciba la prensa ya probada.
+
 **A · Tlahcuilo**
 1. **Vidrio blanco sobre fondo transparente.** El vidrio de `kit/npr.js` multiplica lo que tiene detrás; si el lienzo es transparente, no hay nada que multiplicar y sale blanco. Lo vi en el tubo del dinamómetro. Por código, puede pasarles a todas las que usan `setClearColor(0x000000, 0)`: balanza, estereoscopio, mechero, pH, probeta, separación, termómetro, y **el molde** (`kit/pieza/tlahcuilo.js`, línea 25), que lo heredaría a cada pieza nueva. En mis dos piezas lo resolví con un fondo opaco del color de la página (`ponerFondo()`). Ese arreglo está **sin ver** en Chrome. Conviene que viva en el motor.
 2. **Rayas cortadas en ligera.** Con dpr 1 y sin suavizado, un contorno de menos de un pixel sale a tramos. Pido un grosor mínimo en pixeles, como el que ya tiene la tinta de deluxe (`uMin`). Mientras, mis dos piezas duplican `uGrosor` en ligera (sin ver).
@@ -229,7 +231,8 @@ Siguen de antes: tres niveles, sin nombre de la escuela y lo de «Decisiones vig
 1. El aire encerrado que se aplasta al empujar (Boyle): hoy lo calcula `prensa-jeringas/fuerzas.js`.
 2. La fricción del émbolo: también ahí.
 3. El freno del resorte del dinamómetro (`freno_kg_s`: 0.6) es «de prueba»: falta calibrarlo o decir de dónde sale.
-4. Al unir `conectar/dinamometro` con `04a1bbd1` solo choca `armado/dinamometro.js`, que se genera: se vuelve a armar. `conectar/prensa-jeringas` no choca (simulado, sin unir).
+4. Al unir la prensa hay que volver a armar **todas** las piezas: agregué sus sonidos en `kit/sonidos/eventos.js` y todas lo llevan dentro. `revisar-precargas` las marca «paquete viejo» hasta entonces; no las armé porque no son mías.
+5. Al unir `conectar/dinamometro` con `04a1bbd1` solo choca `armado/dinamometro.js`, que se genera: se vuelve a armar. `conectar/prensa-jeringas` no choca (simulado, sin unir).
 
 ## Qué leer y qué no
 - Leer: esta hoja, `docs/lecciones.md`, `dia-claro/fuentes/base.py`, `dia-claro/sombras/*`, `agua/agua.glsl`, `estilos-3d/fuentes/vista.py`, `estilo-c.frag` y `malla.py` (`cerrar`). Por partes: `templo.py`, `entorno.py`, `lago.py`.
