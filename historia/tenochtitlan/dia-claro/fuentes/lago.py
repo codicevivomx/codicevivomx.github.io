@@ -47,17 +47,20 @@ def canoa(M, c, giro, largo=5.2, ancho=.59, alto=.36, cala=.11, fino=True, s=.5,
         b = f(x, y, .09); M.revolucion(b, [(r * .72, 0), (r * .95, h * .5), (r, h * .96), (r * 1.05, h), (r * .92, h), (r * .86, h * .8), (.01, h * .74)], "paja", lados=14, semilla=.7, gasto=np.array([0, 0, .6, 1, 1, 0, 0])[:, None] * np.ones(15))
     e = np.array([f(-1.9, .16, .30), f(-.9, .12, .40), f(.25, -.10, .42), f(1.0, -.20, .40)]); tubo(M, e, [.016, .017, .017, .018], "viga", 6, .4); h0, h1 = f(-1.9, .16, .30), f(-2.55, .20, .27); lat = np.r_[R @ [0, 1], 0]; M.rejilla(np.array([[h0 - lat * .02, h0 + lat * .02], [h0 * .7 + h1 * .3 - lat * .075, h0 * .7 + h1 * .3 + lat * .075], [h1 - lat * .07, h1 + lat * .07]]), "viga", gasto=.6, grado=1, semilla=.4)     # remo
 
+DENSO = 2.0                                                      # hojas por ahuejote, en veces
 def ahuejote(M, H, x, y, h, s, hojas, z=E.ZI, forma="columna"):
     """Ahuejote (Salix bonplandiana): tronco corto, ramas casi verticales y copa angosta como columna. Hojas en cuadritos recortados. forma="bola": árbol frutal o mata de huerto."""
     col = forma == "columna"; r = h * ((.095 + .045 * s) if col else (.40 + .12 * s)); t = np.linspace(0, 1, 5); in_ = g.normal(0, .012, 2) * h; tr = np.c_[x + in_[0] * t, y + in_[1] * t, z + h * .62 * t]
     if h > 3: tubo(M, tr, np.linspace(.026, .010, 5) * h, "corteza", 5 if hojas > 60 else 3, s)
     pie = .10 if col else (.18 if h > 3 else 0)
+    for _ in range(hojas): g.random(); g.random(); g.uniform(.30, 1); g.uniform(0, 1); g.normal(0, .35, 3); g.normal(0, .18, 3); g.integers(0, 4); g.random()       # gasta el mismo azar de siempre: el follaje puede cambiar sin que se mueva la ciudad
+    azar, hojas = np.random.default_rng(int(s * 1e9)), int(hojas * (DENSO if col else 1.25))
     for i in range(hojas):
-        f = (i + g.random()) / hojas; zf = pie + .02 + (.98 - pie) * f ** (.86 if col else .8); an = i * 2.399 + g.random(); q = (zf - pie) / (1 - pie)
+        f = (i + azar.random()) / hojas; zf = pie + .02 + (.98 - pie) * f ** (.86 if col else .8); an = i * 2.399 + azar.random(); q = (zf - pie) / (1 - pie)
         w = r * (min(q * 6, 1) ** .6) * np.sqrt(np.clip(1 - max((q - .24) / .80, 0) ** 2.4, .02, 1)) * (1 + .22 * np.sin(zf * 19 + s * 40 + an * 1.0)) if col else r * np.sqrt(np.clip(1 - (2 * q - .9) ** 2 / 1.25, .03, 1)) * (1 + .18 * np.sin(an * 3 + s * 20))
-        rr = w * np.sqrt(g.uniform(.30, 1)); c = np.array([x + rr * np.cos(an) + in_[0] * zf, y + rr * np.sin(an) + in_[1] * zf, z + h * zf]); L_ = (h * g.uniform(.095, .140) * (1.12 - .42 * zf) if col else h * g.uniform(.26, .36)) * (90 / max(hojas, 30)) ** (.25 if col else 0); W = L_ * (.52 if col else .75)
-        n = unit(np.array([np.cos(an), np.sin(an), .35]) + g.normal(0, .35, 3)); k_ = .30 if col else .9; up = unit(np.array([np.cos(an) * k_, np.sin(an) * k_, 1.0]) + g.normal(0, .18, 3)); u = unit(np.cross(up, n)); v = np.cross(n, u); q_ = [[c - u * W - v * L_, c + u * W - v * L_], [c - u * W + v * L_, c + u * W + v * L_]]; nn = unit(np.array([np.cos(an), np.sin(an), .25 + (.5 if col else 1.3) * (zf - .4)])); k = g.integers(0, 4)
-        H.rejilla(np.array(q_), "hoja", N=np.tile(nn, (2, 2, 1)), um=[(k % 2) * .5, (k % 2) * .5 + .5], vm=[(k // 2) * .5, (k // 2) * .5 + .5], grado=np.full((2, 2), .25 + .75 * (rr / max(r, .01)) * .8), gasto=zf, semilla=np.clip(s * .5 + g.random() * .5, 0, 1))
+        rr = w * np.sqrt(azar.uniform(.30, 1)); c = np.array([x + rr * np.cos(an) + in_[0] * zf, y + rr * np.sin(an) + in_[1] * zf, z + h * zf]); L_ = (h * azar.uniform(.095, .140) * (1.12 - .42 * zf) if col else h * azar.uniform(.26, .36)) * (90 / max(hojas, 30)) ** (.42 if col else 0); W = L_ * (.52 if col else .75)
+        n = unit(np.array([np.cos(an), np.sin(an), .35]) + azar.normal(0, .35, 3)); k_ = .30 if col else .9; up = unit(np.array([np.cos(an) * k_, np.sin(an) * k_, 1.0]) + azar.normal(0, .18, 3)); u = unit(np.cross(up, n)); v = np.cross(n, u); q_ = [[c - u * W - v * L_, c + u * W - v * L_], [c - u * W + v * L_, c + u * W + v * L_]]; nn = unit(np.array([np.cos(an), np.sin(an), .25 + (.5 if col else 1.3) * (zf - .4)])); k = azar.integers(0, 4)
+        H.rejilla(np.array(q_), "hoja", N=np.tile(nn, (2, 2, 1)), um=[(k % 2) * .5, (k % 2) * .5 + .5], vm=[(k // 2) * .5, (k // 2) * .5 + .5], grado=np.full((2, 2), .25 + .75 * (rr / max(r, .01)) * .8), gasto=zf, semilla=np.clip(s * .5 + azar.random() * .5, 0, 1))
 
 def puerta(M, cara, xc, yc, off, z, w=1.05, h=1.75):
     O, U = (np.array(q, float) for q in T.LADOS[cara]); b = np.array([xc, yc]); e = lambda o, u, zz: np.r_[b + O * o + U * u, zz]; M.rejilla(np.array([[e(off + .02, u, zz) for u in (-w / 2, w / 2)] for zz in (z, z + h)]), "oscuro", grado=[[0, 0], [1, 1]])

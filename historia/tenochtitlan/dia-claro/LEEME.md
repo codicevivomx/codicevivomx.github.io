@@ -33,7 +33,7 @@ node captura.mjs <carpeta> lago:1280:720:alta pie:390:844:alta:2     (abre Chrom
 
 | | Lago | Pie | Tope |
 |---|---|---|---|
-| Triángulos | 110,652 | 74,057 | 150,000 |
+| Triángulos | 115,996 | 74,057 | 150,000 |
 | Geometría y nubes | 0.83 MB | 0.68 MB | 8 MB por escena, con texturas |
 | Blancos quemados | 0.00 % | 0.00 % | nunca |
 
@@ -48,7 +48,7 @@ Rendimiento sin medir.
 
 ## Vueltas
 
-**Lago.** Cada vuelta, el defecto más grave: 1) nubes con trama y volcán roto; 2) sierra al revés; 3) hojas gigantes y reflejo borroso; 4) rizo junto a la orilla y canoa a contraluz; 5) cielo opaco y tules encendidos; 6) nubes grises; 7) humo del volcán como embudo; 8) en celular, el templo diminuto.
+**Lago.** Cada vuelta, el defecto más grave: 1) nubes con trama y volcán roto; 2) sierra al revés; 3) hojas gigantes y reflejo borroso; 4) rizo junto a la orilla y canoa a contraluz; 5) cielo opaco y tules encendidos; 6) nubes grises; 7) humo del volcán como embudo; 8) en celular, el templo diminuto; 9) ahuejotes como recortes, con hojas grandes.
 
 **Pie del templo.** 1) serpiente sin pintura; 2) cielo muy oscuro y brasero sin fuego; 3) llama de papel, y el brasero justo detrás de la cabeza; 4) serpiente chica y cortada; 5) manchas repetidas en las franjas rojas; 6) pintura de la serpiente como salpicadura y, en celular, demasiado cielo vacío.
 
