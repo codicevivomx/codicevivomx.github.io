@@ -23,10 +23,11 @@ try {
   for (const p of PIEZAS) {
     console.log(`== ${p}`);
     try {
-      await A.abrir(`${p}/index.html`, { ancho: 412, alto: 860, listo: "!!window.__calidad && !!document.querySelector('canvas')" });
-      await A.w(4000);
+      await A.abrir(`${p}/index.html?captura=1`, { ancho: 412, alto: 860, listo: "!!window.__calidad && !!document.querySelector('canvas')" });
+      let hay = false; for (let k = 0; k < 80 && !hay; k++) { hay = await A.evalua("__vigia.empezar()").catch(() => false); if (!hay) await A.w(500); }      // la pieza se muestra cuando ya cargó
+      await A.w(1500);
       await A.evalua("__calidad.forzada = false, __calidad.poner('alta', 'prueba'), 1"); await A.w(600);
-      if (!await A.evalua("__vigia.empezar()")) { ok(false, "no encontré su lienzo 3D"); continue; }
+      if (!await A.evalua("__vigia.empezar()")) { ok(false, `no encontré su lienzo 3D: ${await A.evalua("__vigia.lista()")} | ${A.consola.slice(-3).join(" | ")}`); continue; }
       const niveles = [];
       for (let k = 0; k < 2; k++) { await A.evalua("__vigia.lento()"); await A.w(700); niveles.push((await leer()).nivel); }
       let r = await leer();
