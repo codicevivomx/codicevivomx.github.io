@@ -1031,6 +1031,8 @@ function crearConsola() {
     mover: (c, u) => (c === "mover_10" ? moverPesa("mover_10", E.jinete_10 + (Math.abs(u) < 1.5 ? Math.sign(u) : u) * 0.05) : moverCero(u * 0.01)),
   });
   document.querySelectorAll(".b-paso button").forEach((b) => b.addEventListener("click", () => pasoPesa(b.parentElement.dataset.control, +b.dataset.d)));
+  const m = document.querySelector("#alternativos .mandos"), sigue = () => m.classList.toggle("sigue", m.scrollHeight - m.clientHeight - m.scrollTop > 12);
+  m.addEventListener("scroll", sigue, { passive: true }); new ResizeObserver(sigue).observe(m);   // al abrirse o girar el cel cambia de tamaño
 }
 function sincronizarPerillas() {
   girarPerilla(perillas.mover_10, E.jinete_10 * 72, `${E.jinete_10.toFixed(2)} g`, `Pesa de 10 gramos en ${E.jinete_10.toFixed(2)}`);

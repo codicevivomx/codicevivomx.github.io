@@ -48,6 +48,16 @@
   .b-lectura .alternativos[open] .mandos { top: 8px; bottom: 122px; margin: 0; max-height: none; }
   .b-lectura .o-zona-mandos:has(.alternativos[open]) { justify-content: flex-end; }
 }
+/* 24 dic (Gato): en PC el panel tapaba el aviso «La balanza está guardada»: ahí hay lugar y va en fila, entre su botón y «Volver» */
+@media (min-aspect-ratio: 1/1) {
+  .b-lectura .alternativos[open] .mandos { position: static; margin: 8px 0 0; max-height: calc(100vh - 260px); box-shadow: none; }
+}
+/* el panel sigue hacia abajo: se dice mientras falte algo por ver (balanza.js pone .sigue). Siempre mide lo mismo, para que
+   aparecer o quitarse no cambie el largo del panel */
+.b-lectura .mandos::after { content: "Más ↓"; visibility: hidden; position: sticky; bottom: -14px; height: 44px; margin: -54px -16px -14px; pointer-events: none;
+  display: grid; place-items: end center; padding-bottom: 6px; box-sizing: border-box; font: 700 var(--t-chica)/1 var(--ui); color: #fff;
+  background: linear-gradient(transparent, #17181c 55%); }
+.b-lectura .mandos.sigue::after { visibility: visible; }
 .b-lectura .alternativos summary { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-control);
   background: var(--v-denso); color: var(--v-tinta); font-size: var(--t-chica); box-shadow: var(--v-sombra); }
 @media (max-aspect-ratio: 1/1) { .barra { right: 64px; } }
@@ -66,3 +76,9 @@
 .m-calidad label { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 600 var(--t-chica) var(--ui); cursor: pointer; }
 .m-calidad input { width: 20px; height: 20px; accent-color: #fff; }
 .m-calidad select { min-height: 44px; padding: 0 8px; font: 600 var(--t-chica) var(--ui); border: 1px solid var(--borde); border-radius: var(--r-chico); background: var(--hoja); color: var(--tinta); }
+
+/* 24 dic: a 360 px el aviso «Vas al revés…» caía sobre las pesas y se quedaba con el dedo. El kit le guarda a la derecha el
+   lugar del ocular chico, que aquí no hay: va a todo lo ancho (menos renglones) y deja pasar el toque, como en separación */
+@media (max-aspect-ratio: 1/1) { .escena .aviso { right: 16px; } }
+.escena .aviso { pointer-events: none; }
+.escena .aviso button { pointer-events: auto; }

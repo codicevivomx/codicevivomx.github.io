@@ -379,6 +379,11 @@ if (va("lectura")) {
   anota("la lectura de cerca no tiene botones sueltos: − / +, perillas y «Pesas a cero» en «Controles alternativos»", await evalua("!!document.querySelector('#alternativos .b-pasos') && !!document.querySelector('#alternativos #consola') && !!document.querySelector('#alternativos #o-limpiar') && !document.getElementById('alternativos').open"));
   await evalua("document.getElementById('alternativos').open = true"); await w(300);
   await foto("cel-lectura-alternativos.png");
+  const mandos = "document.querySelector('#alternativos .mandos')", sigue = () => evalua(`${mandos}.classList.contains('sigue')`);
+  const alInicio = await sigue(), falta = await evalua(`${mandos}.scrollHeight - ${mandos}.clientHeight`);
+  await evalua(`${mandos}.scrollTop = 9999`); let seQuita = false; for (let t = 0; t < 20 && !seQuita; t++) { await w(150); seQuita = !(await sigue()); }   // el aviso cambia con el siguiente cuadro
+  anota("cel: el panel dice «Más ↓» mientras falta algo por ver, y al final se quita", falta > 12 ? alInicio && seQuita : !alInicio, { alInicio, falta, queda: await evalua(`${mandos}.scrollHeight - ${mandos}.clientHeight - ${mandos}.scrollTop`) });
+  await evalua(`${mandos}.scrollTop = 0`); await w(200);
   async function perilla(c, dy, campo) {
     const q = JSON.parse(await evalua(`JSON.stringify((() => { const r = document.querySelector('#consola [data-control="${c}"] svg').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })())`));
     const antes = await E(campo);
@@ -422,6 +427,10 @@ if (va("lectura")) {
   await abrir(1280, 720, false);
   await evalua('__balanza.ponerMuestra("piedra")'); await pesas(0, 80, 6.4); await evalua("__balanza.abrirOcular()"); await quieto(); await w(300);
   await foto("pc-lectura.png");
+  await evalua("document.getElementById('alternativos').open = true"); await w(300);
+  const cajas = JSON.parse(await evalua("JSON.stringify(['#ocular-pista', '#alternativos .mandos', '#o-volver'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.bottom].map(Math.round); }))"));
+  anota("PC: el panel va entre el aviso y «Volver», sin tapar a ninguno", cajas[0][1] <= cajas[1][0] && cajas[1][1] <= cajas[2][0] && cajas[2][1] <= 720, { cajas });
+  await foto("pc-lectura-alternativos.png");
 }
 
 // ---------------------------------------------------------------- Conocer: ficha y recorrido
