@@ -67,12 +67,15 @@ No se pudieron abrir: el artículo del color de López Luján y otros (journals.
    metros sobre la superficie). Las cabezas se esculpen por volúmenes (`esculturas.py`) y se aligeran con gltfpack.
 2. `fuentes/hornear.py` (Blender, Cycles): sol en dos posiciones, oclusión, fuego, y cielo con rebote de color.
 3. `fuentes/texturas.py`, `cielo.py` y `pinta.py`: texturas y cielos propios por procedimiento. Ninguna imagen ajena ni de IA.
-4. `fuentes/empaca.py`: malla cuantizada en `datos/malla.bin` (la abre el navegador, sin librerías). Quita las caras que la cámara
-   nunca mira de frente; la maestra queda completa en `modelo.npz`, fuera del repo.
-5. `escena.js` dibuja con WebGL2 directo: no hace falta three (se ahorra más de 1 MB). Lo común se carga una vez; cada estilo trae
+4. `fuentes/sana.py` cura las juntas: los puntos que quedaron dentro de otra pieza salen negros y toman la luz de sus vecinos.
+5. `fuentes/empaca.py`: malla cuantizada en `datos/malla.bin` (la abre el navegador, sin librerías). Quita las caras que la cámara
+   nunca mira de frente; la maestra queda completa en `modelo.npz`, fuera del repo. La ciudad va en gajos: no se dibuja lo que
+   queda fuera del cuadro. Las cabezas de serpiente tienen tres tamaños de detalle y el relevo es un fundido de 0.7 s.
+6. `escena.js` dibuja con WebGL2 directo: no hace falta three (se ahorra más de 1 MB). Lo común se carga una vez; cada estilo trae
    sus sombreadores (`sombras/estilo-*.frag`), su cielo y sus texturas.
-6. `fuentes/vista.py` dibuja los **mismos** sombreadores y datos sin abrir Chrome, para corregir en segundos. No usa el semáforo
+7. `fuentes/vista.py` dibuja los **mismos** sombreadores y datos sin abrir Chrome, para corregir en segundos. No usa el semáforo
    (no es Chrome ni Blender, tarda de 2 a 5 s). La revisión que cuenta sale de Chrome con `captura-estilos.mjs`.
+8. `fuentes/fijas.py`: las seis vistas fijas de cada estilo, para aparatos sin 3D y para «reducir movimiento».
 
 **Por qué son tres direcciones y no tres filtros**
 - **A · Pintura en movimiento:** cada pincelada vive en la superficie y toma **un solo color**, el de la luz en su centro. Los bordes
@@ -92,7 +95,28 @@ Un solo gris, luz final, en `vueltas/arcilla/`. Lo que vi y lo que corregí:
 | 30 s | 9 | de frente, los peldaños se funden (el sol pega parejo en los peraltes) y la cabeza quedaba donde van los mandos | rincón oscuro y tono por peldaño en el material; cámara 1.8 m más atrás |
 | 30 s, celular | 9 | ninguno grave | — |
 
-Triángulos en pantalla: 138 mil al llegar y 121 mil al pie (tope 150 mil).
+## Luz y cámara (entrega 3)
+
+- El sol entra de lado: la cara poniente queda cálida, la norte en sombra azul y cada edificio tira una sombra larga en la plaza.
+- Entra con lente cerrada (30°), como de teleobjetivo, y la abre al bajar (67° al pie): el templo empieza grande y termina encima.
+- La cámara nunca pasa a menos de 1.2 m de una pieza (revisado cada décima de segundo).
+- La escena se encuadra arriba de los mandos: en celular, la cabeza de serpiente del final se ve completa.
+
+## Conteos (sin medir velocidad)
+
+Rendimiento **sin medir**: lo pendiente está en `docs/medidas-pendientes.md`. Esto solo cuenta.
+
+| Estilo | Triángulos, lo más en el recorrido | Llamadas | Descarga | Texturas más grandes | Memoria de video (calculada) |
+|---|---|---|---|---|---|
+| A · Pintura | 149 992 (a los 19.3 s) | 31 | 3.4 MB | luz 2048², cielo 4096 × 1638 | 153 MB |
+| B · Animada | 143 292 | 30 | 2.8 MB | luz 2048², cielo 2560 × 1024 | 131 MB |
+| C · Realista | 143 292 | 30 | 3.9 MB | luz 2048², cielo 4096 × 1638 | 159 MB |
+| Tope del encargo | 150 000 | 200 | 8 MB | — | — |
+
+- Triángulos calculados cada décima de segundo a 1920 × 1080; Chrome, cada medio segundo, da 146 608 en A y 139 908 en B y C.
+  En celular (390 × 844), A llega a 146 561. **A va justo contra el tope:** cualquier pieza nueva obliga a quitar otra.
+- La memoria de video no tiene tope en el encargo, pero en un celular modesto es lo primero que revisaría.
+- Descarga: 2.5 MB son comunes; al cambiar de estilo solo se bajan de 0.1 a 1.3 MB más.
 
 ## Riesgos
 

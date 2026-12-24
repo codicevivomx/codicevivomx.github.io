@@ -11,11 +11,11 @@
 |---|---|
 | 1 · Plan con referencias, supuestos y riesgos | hecha (23 dic) |
 | 2 · Modelo en arcilla | hecha (23 dic): `vueltas/arcilla/`, notas en plan.md |
-| 3 · Luz y cámara | en curso |
-| 4 · Estilo A, pintura en movimiento | — |
-| 5 · Estilo C, realista | — |
-| 6 · Estilo B, película animada | — |
-| 7 · Página, medidas y crítica final | — |
+| 3 · Luz y cámara | hecha (23 dic): sol, cielo, rebote y fuego horneados; recorrido de 30 s sin choques |
+| 4 · Estilo A, pintura en movimiento | hecha (23 dic): diez vueltas, 8.3 |
+| 5 · Estilo C, realista | hecha (23 dic): ocho vueltas, 8.4 |
+| 6 · Estilo B, película animada | hecha (23 dic): seis vueltas, 8.3 |
+| 7 · Página, medidas y crítica final | página y crítica hechas (23 dic); **rendimiento sin medir**. Crítica en `vueltas/notas.md` |
 
 ## Notas
 

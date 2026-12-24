@@ -29,12 +29,14 @@ float borra = 1.;      // más de 1: toma la luz más promediada (peldaños leja
 Luz luzEn(vec2 d, vec2 s) {
   vec4 a; vec3 b;
 #ifdef ATLAS
-  vec2 u = clamp(vUl + d * vDens, vCarta.xy, vCarta.zw); vec2 gx = dFdx(vUl) * borra, gy = dFdy(vUl) * borra;
+  vec2 u = clamp(vUl + d * vDens, vCarta.xy, vCarta.zw); vec2 gx = dFdx(vUl), gy = dFdy(vUl);
   a.rgb = textureGrad(uL1, u, gx, gy).rgb; b = textureGrad(uL2, u, gx, gy).rgb; a.a = textureGrad(uL3, u, gx, gy).r;
+  if (borra > 1.) { float k = min(1., (borra - 1.) / 3.5); a.rgb = mix(a.rgb, textureLod(uL1, u, 3.5).rgb, k); b = mix(b, textureLod(uL2, u, 3.5).rgb, k); }      // caras de un píxel: ahí la derivada no sirve
 #else
   a = clamp(vL1 + dFdx(vL1) * s.x + dFdy(vL1) * s.y, 0., 1.); b = clamp(vL2 + dFdx(vL2) * s.x + dFdy(vL2) * s.y, 0., 1.);
 #endif
-  Luz l; l.sol = mix(a.r, a.g, uAv); l.ao = a.b; l.fuego = a.a * a.a * 40.; l.cielo = b * b * 1.6; return l;
+  Luz l; l.sol = mix(a.r, a.g, uAv); l.ao = a.b; l.fuego = a.a * a.a * 40.; l.cielo = b * b * 1.6; { float k = clamp((borra - 1.) / 7., 0., 1.); l.sol = min(1., l.sol * (1. + .85 * k)); l.ao = min(1., l.ao * (1. + .25 * k)); l.cielo *= 1. + .30 * k; }      // el promedio arrastra lo oscuro de alrededor: se repone
+  return l;
 }
 #endif
 // ---- cielo y sierra (mapas en azimut y altura; la sierra es dato, cada estilo le da color)
