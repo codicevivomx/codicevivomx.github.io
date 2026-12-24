@@ -68,3 +68,14 @@ un corte entre planos (la medida de antes, a 64 × 64, da 0.22 a 0.31 en esos mi
 barrido cuando el campo cambió de tamaño (hasta dos veces; lo anota en `repetido`) y falla si no logra uno parejo.
 Que el campo cambie de resolución mientras se enfoca queda anotado en `docs/medidas-pendientes.md`: **rendimiento sin
 medir**.
+
+### Corridas de cierre (23 dic)
+
+- Grupo `laminillas` con la medida nueva: alta 106 ok (dos corridas), ligera 106 ok, deluxe 105 ok y 1 falla nueva:
+  «planos cebolla 10×: sin datos». Salía 1 de cada 3 veces al abrir la primera página en deluxe: la prueba daba por
+  cargados los datos de la laminilla a los 2 s. Ahora los espera (tope 10 s). Después, cinco repeticiones en deluxe de
+  cebolla, mejilla y hoja: 9 ok cada una, 0 fallas.
+- **La tanda completa de `laminillas` en deluxe no se repitió** después de ese último cambio (turnos de 10 minutos):
+  corre en GitHub al subir la rama. Las tandas 1, 2 y 4 no se corrieron en esta rama en la PC.
+- `probar-enlace-unidad`: TODO BIEN en ligera, alta y deluxe. `probar-pagina-larga`: TODO BIEN. `probar-sin-reloj`:
+  TODO BIEN (18). lint, tipos y armado al día. **Rendimiento sin medir** (`docs/medidas-pendientes.md`).

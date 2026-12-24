@@ -1032,8 +1032,9 @@ if (va("laminillas")) {
   for (const tema of ["", "#b"]) for (const m of (process.env.LAMS ? process.env.LAMS.split(",") : LAMS)) for (const k of [1, 2]) {
     if (tema && k === 1) continue;
     await abrir(412, 915, true, `index.html?captura=ocular&m=${m}&k=${k}${tema}`);
-    const d = JSON.parse(await evalua("JSON.stringify(__demo.laminilla())"));
-    if (!d) { res.push({ prueba: `planos ${m} ${[4, 10, 40][k]}×`, ok: false, motivo: "sin datos" }); continue; }
+    // los datos de la laminilla llegan aparte: se esperan (tope 10 s) en vez de darlos por cargados a los 2 s de abrir
+    let d = null; for (let i = 0; i < 40 && !(d = JSON.parse(await evalua("JSON.stringify(__demo.laminilla())"))); i++) await w(250);
+    if (!d) { res.push({ prueba: `planos ${m} ${[4, 10, 40][k]}×`, ok: false, motivo: "sin datos a los 10 s" }); continue; }
     const imgs = {}, nit = {};
     for (const p of d.planos) { await enfocarZ(p.z); imgs[p.id] = await leerCampo(); nit[p.id] = await nitidez(); }
     const ids = d.planos.map((p) => p.id), difs = ids.filter((x) => x !== "medio").map((x) => dif(imgs.medio, imgs[x]));   // cada plano contra el del medio
