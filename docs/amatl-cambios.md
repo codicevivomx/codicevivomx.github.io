@@ -6,6 +6,7 @@ servir; el segundo, si se agrega; el tercero, si solo se arregla.
 
 | Fecha | Versión | Cambio | ¿Hay que tocar las páginas? | ¿Cambia lo guardado? |
 |---|---|---|---|---|
+| 23 dic 2026 | 1.2.0 | Nuevo, pedido por B: tipo de página `clasificacion` («Clasificación»), para lo que guarda Clasifica | No. Clasifica puede cambiar `tipo: "dibujo"` por `tipo: "clasificacion"` | No: las páginas que ya guardó como «Dibujo» siguen igual |
 | 23 dic 2026 | 1.1.0 | `datos`: id, nombre y colección salen del archivo de la pieza. `C.faltan` y `C.version`. Colores en variables `--am-*`, neutros, sin crema ni café (la paleta final la da F). «Terminar clase» también borra lo que recuerda Tlamatini y avisa con el evento `cv-amatl-vacio` | No: `pieza`, `nombre` y `coleccion` en la llamada siguen sirviendo | No |
 | 23 dic 2026 | 1.0.0 | Las páginas viejas del paramecio conservan latidos y vacuolas | No | No |
 | 21 dic 2026 | 1.0.0 | Primera versión: dibujo, foto, medición, hallazgo, colección, imprimir y «Terminar clase» ([amatl-tlamatini.md](amatl-tlamatini.md)) | — | — |

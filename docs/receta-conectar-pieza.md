@@ -151,6 +151,19 @@ T.misterio({ alInvestigar: () => abrirGuia(true) });
 de otra página · `T.resultado(id)` da `{ predijiste, paso, coincide, porque, texto }` sin guardarlo (`null`: todavía no se compara) ·
 `T.prediccion(id)` · `T.olvidar()` en «empezar de nuevo». Cambios: `docs/tlamatini-cambios.md`.
 
+**Una predicción que se repite, fuera de Guíame** (desde 1.2.0; pensada para Vacunas: un brote tras otro). En los datos, sin `antes_de`;
+`como` toma las opciones de otra, para escribir los límites una sola vez. El porqué no se hereda: puede no ser cierto en el otro caso.
+
+```js
+{ id: "brote", repetible: true, como: "nadie", pregunta: "Con esta vacunación, ¿cuántos se enfermarán?" }      // en predicciones
+const V = T.repetir("brote", { en: $("predecir") });   // pone la pregunta y, al comparar, «Predecir otra vez» y «Guardar en mi cuaderno»
+if (!V.prediccion()) return aviso("Primero predice");  // null: en esta vuelta no ha predicho
+$("predecir").disabled = true;                         // mientras corre, si es un <fieldset>, no se puede cambiar; al terminar, false
+V.mirar(E);                                            // al terminar el experimento: compara una vez y devuelve { predijiste, paso, coincide… }
+```
+
+Usa los estilos de `demo.css`. `T.resultado("brote")` da la última vuelta; las anteriores se conservan solo si se guardan en el cuaderno.
+
 **En una página con pasos propios, sin Guíame** (una unidad): dale una lista con un solo paso, el experimento, y usa los dos que le pone.
 
 ```js

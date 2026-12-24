@@ -235,6 +235,38 @@ try {
   ok(JSON.stringify(m0) === JSON.stringify([true, "4", 0, null]), "sin «recordar» no guarda nada, y sirve con pasos propios", JSON.stringify(m0));
   ok(await js(`__amatl.C.faltan.length === 0 && import("../kit/cuaderno.js").then((k) => k.crearCuaderno({ datos: { id: "z", coleccion: [{ id: "a", nombre: "A", pista: "p" }, { id: "a", nombre: "B" }] } }).faltan.length === 2)`), "la colección se lee del archivo de la pieza y dice lo mal escrito");
 
+  // predicciones que se repiten, fuera de Guíame, y la página «Clasificación»: puestas solo por esta prueba, con el patio de Vacunas como ejemplo
+  for (const [W, H, movil] of [[360, 640, true], [390, 844, true], [1366, 768, false]]) {
+    console.log(`\nTlamatini: predecir otra vez · ${W}`); await pantalla(W, H, movil ? 3 : 1, movil); await limpio(); await abrir("?captura=1");
+    await js(`(async () => { const { crearTlamatini } = await import("../kit/guiame.js"), en = document.createElement("fieldset"); en.id = "repite"; en.style.minWidth = "0"; document.querySelector(".am-lado").replaceChildren(en);
+      const d = { predicciones: [{ id: "nadie", antes_de: "soltar", pregunta: "Con nadie vacunado: ¿cuántos se enfermarán?", porque: "Cada enfermo contagia a varios.", opciones: [{ texto: "Pocos", si: "pct <= 20" }, { texto: "Como la mitad", si: "pct > 20 y pct <= 65" }, { texto: "Casi todos", si: "pct > 65" }] },
+        { id: "brote", repetible: true, como: "nadie", pregunta: "Con esta vacunación: ¿cuántos del patio se enfermarán?" }, { id: "alto", repetible: true, pregunta: "¿A qué altura llega?", resultado: "h", unidad: "cm", tolerancia: 0.5 }, { id: "huerfana", repetible: true, como: "nada", pregunta: "?" }] };
+      const T = crearTlamatini(d, { recordar: "prueba", cambio: () => { __r.cambios++; }, alGuardar: (r) => __amatl.C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso]] }) });
+      window.__r = { T, en, d, crearTlamatini, cambios: 0 }; __r.V = T.repetir("brote", { en }); })()`);
+    ok(await js(`__r.V.mirar({ pct: 3 }) === null && __r.V.prediccion() === null`), "sin haber predicho no compara nada");
+    await tocar("#repite button", "Pocos"); await tocar("#repite button", "Casi todos");
+    ok(await js(`__r.V.prediccion() === "Casi todos" && __r.cambios === 2 && [...document.querySelectorAll('#repite [aria-pressed="true"]')].map((b) => b.textContent).join() === "Casi todos" && /Tu predicción: Casi todos/.test(document.getElementById("repite").innerText)`), "se elige, se ve marcada y se puede cambiar antes de empezar"); await foto(`repite-${W}-1`);
+    await js(`__r.en.disabled = true`); ok(await js(`document.querySelector("#repite button").matches(":disabled")`), "mientras corre el experimento, el <fieldset> no deja cambiarla"); await js(`__r.en.disabled = false`);
+    const v1 = await js(`__r.V.mirar({ pct: 80 })`), v1b = await js(`__r.V.mirar({ pct: 5 })`);
+    ok(v1.coincide && v1.paso === "Casi todos" && v1b === null && /Tu idea se cumplió/.test(v1.texto) && !/contagia a varios/.test(v1.texto), "al terminar compara una sola vez, sin el porqué del otro caso", v1.texto);
+    const mr = await revisar("#repite"); ok(mr.length === 0, "botones completos", mr.join()); await foto(`repite-${W}-2`);
+    await tocar("#repite button", "Guardar en mi cuaderno"); await hasta(`/Guardado/.test(document.getElementById("repite").innerText)`); ok((await paginas()).length === 1, "esa vuelta se guarda en el cuaderno");
+    await tocar("#repite button", "Predecir otra vez"); ok(await js(`__r.V.prediccion() === null && document.activeElement.textContent === "Pocos" && __r.T.resultado("brote") === null`), "«Predecir otra vez» pregunta de nuevo, con el foco en la primera opción");
+    await tocar("#repite button", "Pocos"); const v2 = await js(`__r.V.mirar({ pct: 40 })`); ok(!v2.coincide && v2.predijiste === "Pocos" && v2.paso === "Como la mitad", "la segunda vuelta compara lo suyo", v2.texto);
+    if (W !== 390) continue;
+    ok(await js(`__r.T.resultado("brote").paso === "Como la mitad" && __r.crearTlamatini(__r.d, { recordar: "prueba" }).repetir("brote", { en: document.createElement("div") }).mirar({ pct: 1 }) === null`), "con «recordar», la última vuelta sigue al recargar");
+    ok(await js(`(() => { const n = document.querySelectorAll(".cv-predice").length, V = __r.T.repetir("brote", { en: __r.en }); return V === __r.V && document.querySelectorAll(".cv-predice").length === n; })()`), "pedirla dos veces no la duplica");
+    await js(`__r.V.otra(); __r.N = __r.T.repetir("alto", { en: __r.en })`); await tocar("#repite input"); await cdp("Input.insertText", { text: "7" }); await tocar("#repite button", "Eso creo");
+    const v3 = await js(`__r.N.mirar({ h: 10 })`); ok(v3.predijiste === "7 cm" && /Te faltaron 3 cm/.test(v3.texto), "también con un número", v3.texto);
+    ok(await js(`(() => { const base = [{ id: "soltar", hecho: () => false }], T = __r.crearTlamatini(__r.d), ids = T.conPasos(base).map((p) => p.id).join(); T.repetir("huerfana", { en: document.createElement("div") }); let truena = 0; try { T.repetir("nadie", { en: __r.en }); } catch { truena = 1; } return ids === "predice_nadie,soltar,compara_nadie" && T.faltan.length === 1 && truena === 1; })()`), "las repetibles no entran a Guíame; lo mal escrito queda anotado");
+    await js(`dispatchEvent(new Event("cv-amatl-vacio"))`); ok(await js(`__r.T.prediccion("alto") === null && !/Predijiste/.test(document.getElementById("repite").innerText)`), "«Terminar clase» también la borra de la pantalla");
+  }
+  console.log("\nAmatl: página «Clasificación»");
+  await pantalla(360, 640, 3, true); await limpio(); await abrir("?captura=1");
+  await js(`__amatl.C.guardar({ tipo: "clasificacion", titulo: "Así clasifiqué a 6 seres vivos", imagen: document.getElementById("vista"), alt: "Mis grupos", datos: [["Grupo 1", "Nopal, Helecho, Euglena (no cumple)"], ["Lo decidí por (grupo 1)", "cómo se nutre: hace su alimento con luz; cómo se reproduce: de las dos formas"], ["Grupo 2", "Levadura, Moho"], ["Lo decidí por (grupo 2)", "cómo se nutre: absorbe"], ["Sin grupo todavía", "1"]] }).then(() => __amatl.C.abrir())`); await w(300);
+  const pc = await paginas(), mcl = await revisar(".cv-amatl"); ok(pc[0].tipo === "clasificacion" && /^Clasificación · /.test(await js(`document.querySelector(".cv-amatl-pie").textContent`)) && mcl.length === 0, "se guarda, dice «Clasificación» y nada queda cortado", mcl.join());
+  await js(`document.querySelector(".cv-amatl-pagina").scrollIntoView()`); await foto("clasificacion-360");
+
   // la tarjeta del misterio sin demo.css, en una página que se desplaza: la unidad de B, con la hoja puesta solo por esta prueba
   for (const [W, H, movil] of [[360, 640, true], [390, 844, true], [1920, 1080, false]]) {
     await pantalla(W, H, movil ? 3 : 1, movil); await limpio(); await cdp("Page.navigate", { url: URL_.replace("amatl/", "unidad-lo-vivo-de-cerca/") }); await hasta("!!window.__unidad", "la unidad carga");

@@ -8,6 +8,7 @@
 //     (también se puede escribir pieza, nombre o coleccion en la llamada: gana sobre el archivo; así siguen las páginas de antes)
 //   await C.guardar({ tipo: "foto", titulo: "Cebolla a 40×", imagen: lienzo, alt: "Lo que se ve por el ocular", datos: [["Aumento", "400×"]] });
 //   await C.guardar({ tipo: "medicion", titulo: "Masa de la piedra", datos: [["Masa", "43.4 g"]] });
+//   await C.guardar({ tipo: "clasificacion", titulo: "Así clasifiqué a 6 seres vivos", imagen: lienzo, datos: [["Grupo 1", "nopal, helecho"], ["Lo decidí por (grupo 1)", "cómo se nutre"]] });
 //   await C.hallazgo("nucleo", { imagen: lienzo });     // una sola vez; encontrarlo de nuevo no lo repite ni cambia su fecha
 //   C.dibujar({ titulo: "Mi célula" }) · C.abrir() · C.imprimir() · await C.paginas() · C.faltan: lo mal escrito en la colección (lo revisan las pruebas)
 //
@@ -17,9 +18,9 @@
 // los dos lados cuando el alumno las borra. No se escribe en esa lista: la célula la recorta a 12.
 import { contexto2d } from "./lienzo-seguro.js";
 
-export const VERSION = "1.1.0";                      // cada cambio de su forma de uso: docs/amatl-cambios.md
+export const VERSION = "1.2.0";                      // cada cambio de su forma de uso: docs/amatl-cambios.md
 const VIEJO = "cv-cuaderno", TIENDA = "paginas", LADO = 1024;
-export const TIPOS = { dibujo: "Dibujo", foto: "Foto", medicion: "Medición", hallazgo: "Descubrimiento" };
+export const TIPOS = { dibujo: "Dibujo", foto: "Foto", medicion: "Medición", clasificacion: "Clasificación", hallazgo: "Descubrimiento" };
 /** @typedef {{ id: string, pieza: string, nombre: string, tipo: string, titulo: string, fecha: number, imagen: Blob|string|null, alt: string, datos: string[][], hallazgo?: string }} Pagina */
 
 // ---------------------------------------------------------------- el almacén
