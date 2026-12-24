@@ -10,8 +10,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const PAGINA = process.argv[2] || "sub-celula-vegetal/c";
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");   // plantilla/: las piezas usan ../../interfaz/
+const PAGINA = process.argv[2] || "interactivos/sub-celula-vegetal/c";
 const CORRIDAS = Number(process.env.CORRIDAS || 2);
 const filas = [];
 for (const v of [PAGINA]) for (const nivel of ["ligera", "alta", "deluxe"]) {

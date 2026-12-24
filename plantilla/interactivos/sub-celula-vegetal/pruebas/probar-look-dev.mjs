@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");   // plantilla/: las piezas usan ../../interfaz/
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "look-dev-sub");
 const VERSIONES = (process.argv[3] || "c").split(",");
 const TODOS = [[360, 640], [390, 844], [412, 915]];
@@ -22,7 +22,7 @@ const ENCIMADO = `(async (abrir) => {
   d.open = abrir; await new Promise((r) => setTimeout(r, 900));
   scrollTo(0, 0); await new Promise((r) => setTimeout(r, 150));
   const caja = (x) => { const r = x.getBoundingClientRect(); return { n: x.id || x.textContent.trim().slice(0, 22) || x.className, l: r.left + scrollX, t: r.top + scrollY, r: r.right + scrollX, b: r.bottom + scrollY }; };
-  const cosas = [...document.querySelectorAll(".barra, .ocular-marco, .perilla, #porciento, #escena, #pista, #lectura, #b-guardar, .alternativos summary" + (abrir ? ", .mandos button" : ""))].filter((x) => x.offsetParent).map(caja);
+  const cosas = [...document.querySelectorAll(".barra, .ocular-marco, .perilla, #porciento, #escena, #pista, #b-guardar, .alternativos summary" + (abrir ? ", .mandos button" : ""))].filter((x) => x.offsetParent).map(caja);
   const pisan = [];
   for (let i = 0; i < cosas.length; i++) for (let j = i + 1; j < cosas.length; j++) { const a = cosas[i], b = cosas[j]; if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1) pisan.push(a.n + " con " + b.n); }
   const W = document.documentElement.clientWidth, H = document.documentElement.scrollHeight;
@@ -86,14 +86,14 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
   };
   try {
     const t0 = Date.now();
-    await A.abrir(`sub-celula-vegetal/${v}/index.html?calidad=alta`, { ancho, alto, dpr: 3, listo: "!!window.__sub" });
+    await A.abrir(`interactivos/sub-celula-vegetal/${v}/index.html?calidad=alta`, { ancho, alto, dpr: 3, listo: "!!window.__sub" });
     // sale el misterio de Tlamatini; esta suite hace la práctica «por mi cuenta» (la predicción la revisa probar-motores.mjs)
     { const r = JSON.parse(await A.evalua(`JSON.stringify(document.querySelector("#misterio button[value=explorar]").getBoundingClientRect())`)); await A.toque(r.x + r.width / 2, r.y + r.height / 2); }
     await hasta("__sub.completo()", 60000, "todas las capas");
     const carga = Date.now() - t0;
     await foto("01-inicio");
     let p = await pts(), e;
-    const cabe = await A.evalua(`(() => { const W = innerWidth, H = innerHeight; return [...document.querySelectorAll("#ocular, #escena, #perilla, #pista, #b-cuaderno, #calidad")].every((x) => { const r = x.getBoundingClientRect(); return r.left >= -1 && r.right <= W + 1 && r.top >= -1 && r.bottom <= H + 1 && r.width > 20; }); })()`);
+    const cabe = await A.evalua(`(() => { const W = innerWidth, H = innerHeight; return [...document.querySelectorAll("#ocular, #escena, #perilla, #pista, #b-cuaderno, #b-ajustes")].every((x) => { const r = x.getBoundingClientRect(); return r.left >= -1 && r.right <= W + 1 && r.top >= -1 && r.bottom <= H + 1 && r.width > 20; }); })()`);
     ok(cabe, "ocular, mesa, micrométrico y pista caben en la pantalla");
     const encima = await A.evalua(`(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); const b = r(".barra"), c = r(".ocular-caja"), h = document.querySelector(".barra h1"); return [r("#porciento").top < b.bottom - 0.5 ? "la lectura se monta en la barra" : "", r(".rotulo").bottom > c.bottom + 0.5 ? "el rótulo del micrométrico se sale" : "", h.scrollWidth > h.clientWidth + 1 ? "el título se corta" : ""].filter(Boolean).join("; "); })()`);
     ok(!encima, `nada se encima ni se corta junto al ocular${encima ? " (" + encima + ")" : ""}`);
@@ -109,7 +109,7 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
       const L = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
       const razon = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
       const fondo = (el) => { for (; el; el = el.parentElement) { const m = num(getComputedStyle(el).backgroundColor); if (m.length && (m.length < 4 || m[3] > 0.99)) return m.slice(0, 3); } return [255, 255, 255]; };
-      const out = ["#pista", "#lectura", ".rotulo", "#porciento span", "#pct", ".barra h1", ".barra h1 small", "#b-cuaderno", "#calidad", ".alternativos summary"].map((q) => { const el = document.querySelector(q); return [q, +razon(num(getComputedStyle(el).color).slice(0, 3), fondo(el)).toFixed(1)]; });
+      const out = ["#pista", ".rotulo", "#porciento span", "#pct", ".barra h1", ".barra h1 small", ".alternativos summary"].map((q) => { const el = document.querySelector(q); return [q, +razon(num(getComputedStyle(el).color).slice(0, 3), fondo(el)).toFixed(1)]; });
       const pe = document.getElementById("perilla"), g = getComputedStyle(pe).backgroundImage.match(/rgba?\\([^)]*\\)/);
       out.push(["#perilla (rueda)", +razon(num(g[0]).slice(0, 3), fondo(pe.parentElement)).toFixed(1)]);
       return JSON.stringify(out);
@@ -142,7 +142,7 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
     });
     e = await est(); ok(e.gotas >= 3 && e.charco > 0, `quieto en la orilla, caen gotas (${e.gotas}) y se juntan`);
     ok(e.gotero.enFrasco === "sal" && e.gotero.cargadas === 10 && e.acerca < 0.02, "al soltarlo, el gotero regresa a su frasco, se llena y la vista vuelve a la mesa");
-    await hasta(`/no pasa/.test(document.getElementById("pista").textContent)`, 6000, "la pista de «no pasa»");
+    await hasta(`/Jala el agua/.test(document.getElementById("pista").textContent)`, 6000, "la pista de jalar el agua");
     e = await est(); ok(e.cFuera < 0.2, "sin papel el agua con sal no llega a la célula, y lo dice");
     await foto("05-sin-papel");
     await A.evalua(`(() => { const m = document.getElementById("escena"), y0 = m.getBoundingClientRect().top; window.__salto = 0; window.__vigia = setInterval(() => { window.__salto = Math.max(window.__salto, Math.abs(m.getBoundingClientRect().top - y0)); }, 40); return true; })()`);
@@ -172,7 +172,7 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
     await boton("dialog.cv-amatl [data-a=cerrar]");
     // tres niveles: misma práctica, otro dibujo
     for (const nivel of ["ligera", "deluxe"]) {
-      await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "${nivel}"; s.dispatchEvent(new Event("change")); })()`);
+      await A.evalua(`document.querySelector('[data-calidad="${nivel}"]').click()`);
       await hasta("(__sub.completo ? __sub.completo() : __sub.listo())", 8000, "el nivel " + nivel);
       await A.w(300);
       p = await pts(); await A.toque(p.nucleo.x, p.nucleo.y);
@@ -182,7 +182,7 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
       await foto(`10-${nivel}`);
     }
     // peor caso (lección 4): ligera con CPU ×6, repintando todo en cada cuadro, ≥ 30 cuadros por segundo
-    await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "ligera"; s.dispatchEvent(new Event("change")); })()`);
+    await A.evalua(`document.querySelector('[data-calidad="ligera"]').click()`);
     await hasta("(__sub.completo ? __sub.completo() : __sub.listo())", 8000, "ligera");
     // SIN_MEDIR=1: durante la construcción relámpago no se miden cuadros por segundo (queda en docs/medidas-pendientes.md)
     const medir = process.env.SIN_MEDIR !== "1";

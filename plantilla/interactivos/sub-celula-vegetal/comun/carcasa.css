@@ -1,0 +1,85 @@
+/* La carcasa de las actividades de mesa (Clasifica y Vacunas) sobre la interfaz 1.0. Orden de las hojas: fundamentos, piezas, las
+   del kit, kit-interfaz, esta y la de la pieza. Ya no usa kit/demo.css ni kit/tema.css: lo que el kit pinta por su cuenta
+   (la guía, Ponte a prueba, el resumen, la foto con zoom) toma aquí los colores y tamaños de la interfaz. */
+html, body { height: 100%; } body { margin: 0; background: var(--hoja-2); overflow: hidden; }
+#app { height: 100%; }
+.ax a { color: inherit; text-underline-offset: 2px; }
+
+/* ------------------------------------------------ portada */
+.portada { height: 100%; overflow: auto; display: grid; align-content: center; justify-items: center; gap: var(--s4); padding: var(--s4); text-align: center; }
+.portada img { width: auto; height: auto; max-width: min(88vw, calc(420px * var(--e))); max-height: 54dvh; border-radius: var(--r-tarjeta); }
+.portada-texto { display: grid; gap: var(--s3); justify-items: center; max-width: calc(440px * var(--e)); }
+.portada h1 { margin: 0; font-size: var(--t-grande); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+.portada p { color: var(--tinta-2); text-wrap: balance; }
+.portada .boton { min-width: calc(240px * var(--e)); margin-top: var(--s2); }
+
+/* ------------------------------------------------ la escena: nombre, pestañas, mesa y panel */
+.escena { position: relative; height: 100dvh; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.barra { display: grid; grid-template-columns: 1fr auto auto; align-items: center; padding: max(var(--s1), env(safe-area-inset-top)) var(--s2) 0 var(--s4); }
+.barra h1 { margin: 0; font-size: var(--t-texto); font-weight: 750; letter-spacing: -.01em; }
+.barra .cuanto { margin-left: .5em; font-size: var(--t-chica); font-weight: 600; color: var(--tinta-2); letter-spacing: 0; white-space: nowrap; }
+.barra .boton { background: none; } .barra .boton:hover { background: var(--hoja-3); }
+.vistas { margin: var(--s1) var(--s3) var(--s2); --hueco: var(--hoja-3); } .vistas .pestana { flex: 1 1 0; }
+.mesa { overflow-y: auto; overscroll-behavior: contain; padding: var(--s1) var(--s3) var(--s4); scroll-behavior: smooth; }
+.mesa::after { content: ""; display: block; height: var(--relleno, 0px); }
+.vista-mesa { position: relative; }
+.mesa h2, .mesa h3 { font-size: var(--t-texto); font-weight: 700; line-height: 1.25; }
+
+.panel { position: relative; z-index: 3; padding: var(--s3) var(--s4) max(var(--s3), env(safe-area-inset-bottom)); background: var(--hoja); border-radius: calc(26px * var(--e)) calc(26px * var(--e)) 0 0; box-shadow: 0 -1px 0 var(--raya); }
+.haz { font-size: calc(19px * var(--e)); font-weight: 650; line-height: 1.3; text-wrap: balance; }
+.mandos { display: flex; gap: var(--s2); margin-top: var(--s3); } .mandos > .boton { flex: 1 1 auto; padding-inline: var(--s3); min-height: calc(52px * var(--e)); }
+.mandos .boton.principal { flex-grow: 2; } .panel :is(#haz:empty, #haz[hidden]) + .mandos { margin-top: 0; }
+.mas { flex: none; position: relative; } .mas summary { list-style: none; cursor: pointer; min-height: calc(52px * var(--e)); } .mas summary::-webkit-details-marker { display: none; }
+.mas-lista { position: absolute; right: 0; bottom: calc(100% + var(--s2)); display: grid; gap: var(--s1); width: max-content; padding: var(--s2) !important; box-shadow: var(--v-sombra) !important; } .mas-lista .boton { justify-content: flex-start; }
+
+/* un aviso toma el lugar de la instrucción mientras se lee: nunca hay dos textos pidiendo atención */
+.panel .aviso { box-shadow: none; padding: 0; background: none; font-weight: 600; line-height: 1.3; margin-right: calc(var(--s2) * -1); }
+.panel .aviso > .ic { --c: var(--tinta); --ct: var(--tinta-reves); width: calc(34px * var(--e)); height: calc(34px * var(--e)); padding: calc(6px * var(--e)); } .panel .aviso.otra > .ic { --c: var(--otra); }
+.panel:has(#aviso:not([hidden])) :is(#haz, #pasos:has(#paso-acciones[hidden]) #paso-texto) { display: none; }
+.panel:has(#aviso:not([hidden])) #pasos:has(#paso-acciones:not([hidden])) { margin-top: var(--s3); }
+
+/* ------------------------------------------------ Guíame, en el mismo panel */
+.pasos { position: relative; padding-top: var(--s2); }
+.paso-num { font-size: var(--t-chica); font-weight: 600; color: var(--tinta-2); margin-bottom: var(--s1) !important; }
+.paso-texto { font-size: calc(19px * var(--e)); font-weight: 650; line-height: 1.3; text-wrap: pretty; }
+.pasos > .cierra { position: absolute; right: calc(var(--s2) * -1); top: calc(var(--s1) * -1); background: none; }
+.pasos .avance { position: absolute; inset: calc(var(--s3) * -1) calc(var(--s3) * 1) auto 0; height: calc(4px * var(--e)); }
+.pasos .avance i { width: 0; }
+.paso-acciones { margin-top: var(--s3); display: flex; flex-wrap: wrap; gap: var(--s2); } .paso-acciones > .boton { flex: 1 1 auto; }
+.kit-respuesta { width: 100%; display: grid; gap: var(--s2); } .kit-respuesta-ops { display: grid; gap: var(--s2); }
+.kit-respuesta-ops .boton { justify-content: flex-start; text-align: left; border-radius: var(--r-chico); font-weight: 600; min-height: calc(52px * var(--e)); }
+.kit-respuesta-nota { font-weight: 600; color: var(--otra); }
+/* lo que señala: contorno del acento y un punto en su orilla de arriba */
+.guiado { outline: calc(3px * var(--e)) solid var(--acento) !important; outline-offset: calc(2px * var(--e)); }
+.kit-senal { position: absolute; z-index: 5; width: calc(18px * var(--e)); height: calc(18px * var(--e)); translate: -50% -60%; border-radius: 50%; background: var(--acento); box-shadow: 0 0 0 calc(3px * var(--e)) #fff, 0 2px 10px calc(2px * var(--e)) #0005; pointer-events: none; }
+.kit-senal::after { content: ""; position: absolute; inset: calc(-14px * var(--e)); border-radius: 50%; border: calc(3px * var(--e)) solid var(--acento); animation: late 1.8s var(--suave) infinite; }
+
+/* ------------------------------------------------ Ponte a prueba, reto y resumen */
+.cajon { position: fixed; inset: 0; z-index: 40; display: grid; place-items: end center; background: #0a0d12b8; }
+.cajon-panel { position: relative; width: min(100%, calc(520px * var(--e))); max-height: 92dvh; overflow-y: auto; padding: var(--s4) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); background: var(--hoja); border-radius: calc(26px * var(--e)) calc(26px * var(--e)) 0 0; --hueco: var(--hoja-2); }
+.cajon-panel h2 { font-size: var(--t-titulo); font-weight: 750; letter-spacing: -.018em; line-height: var(--toque); margin-bottom: var(--s2); }
+.cajon-panel > .cierra { position: absolute; right: var(--s3); top: var(--s4); background: none; }
+.cajon-nota { margin: var(--s3) 0 !important; font-size: var(--t-chica); color: var(--tinta-2); }
+.prueba-cuerpo { display: grid; gap: var(--s3); } .prueba-num { font-size: var(--t-chica); font-weight: 600; color: var(--tinta-2); }
+.prueba-pregunta { font-size: calc(20px * var(--e)); font-weight: 700; line-height: 1.3; } .prueba-ops { display: grid; gap: var(--s2); }
+.prueba-op { min-height: calc(56px * var(--e)); padding: var(--s2) var(--s4); border: 0; border-radius: var(--r-chico); background: var(--hueco); text-align: left; font-weight: 600; cursor: pointer; }
+.prueba-op:hover { background: var(--hoja-3); } .prueba-op:disabled { cursor: default; color: var(--tinta-2); }
+.prueba-op[data-estado="bien"] { color: var(--tinta); background: var(--bien-suave); box-shadow: inset 0 0 0 2.5px var(--bien); } .prueba-op[data-estado="bien"]::before { content: "✓ "; font-weight: 800; }
+.prueba-op[data-estado="mal"] { color: var(--tinta); background: var(--otra-suave); outline: 2.5px dashed var(--otra); outline-offset: -2.5px; }
+.prueba-botones { display: flex; flex-wrap: wrap; gap: var(--s2); } .prueba-botones .boton { flex: 1 1 auto; } .prueba-resultado { font-size: var(--t-grande); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.reto-reloj { position: fixed; z-index: 30; left: 50%; translate: -50% 0; top: max(var(--s2), env(safe-area-inset-top)); padding: var(--s1) var(--s3); border-radius: 99px; background: var(--tinta); color: var(--tinta-reves); font-size: var(--t-chica); font-weight: 700; }
+.reto-reloj.poco { background: var(--peligro); }
+.resumen-lista { display: grid; } .resumen-lista div { display: grid; grid-template-columns: 1fr auto; gap: var(--s3); align-items: baseline; padding: var(--s2) 0; border-top: 1px solid var(--raya); } .resumen-lista dt { font-size: var(--t-chica); color: var(--tinta-2); } .resumen-lista dd { font-weight: 700; text-align: right; }
+
+/* ------------------------------------------------ la foto real con zoom (kit/visor-mosaico.js) */
+.foto-marco { width: 100%; display: flex; justify-content: center; } .foto-marco canvas { display: block; max-width: 100%; border-radius: var(--r-chico); background: #000; touch-action: none; cursor: grab; }
+.foto-zoom { display: flex; align-items: center; justify-content: center; gap: var(--s2); } .foto-zoom span { min-width: 5.2em; text-align: center; font-weight: 650; }
+.foto-credito { font-size: calc(13px * var(--e)); line-height: 1.4; color: var(--tinta-2); }
+
+/* ------------------------------------------------ ancho: la mesa a la izquierda y el panel a la derecha */
+@media (min-aspect-ratio: 1/1) {
+  .escena { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) calc(400px * var(--e)); column-gap: var(--s4); padding-right: var(--s4); }
+  .barra { grid-column: 1 / -1; padding-right: 0; } .vistas { grid-area: 2 / 1; width: calc(440px * var(--e)); margin-left: var(--s4); } .mesa { grid-area: 3 / 1; padding-left: var(--s4); }
+  .panel { grid-area: 3 / 2; align-self: center; border-radius: var(--r-tarjeta); padding: var(--s5) var(--s4) var(--s4); box-shadow: 0 0 0 1px var(--raya); }
+  .haz, .paso-texto { font-size: var(--t-titulo); } .cajon { place-items: center; } .cajon-panel { border-radius: var(--r-tarjeta); }
+}

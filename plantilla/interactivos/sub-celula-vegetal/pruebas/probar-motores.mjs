@@ -7,10 +7,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");   // plantilla/: las piezas usan ../../interfaz/
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "celula-motores");
 const ANCHOS = [[360, 640], [390, 844], [412, 915]].filter(([a]) => !process.argv[3] || process.argv[3].split(",").map(Number).includes(a));
-const URL_ = "sub-celula-vegetal/c/index.html?calidad=ligera";
+const URL_ = "interactivos/sub-celula-vegetal/c/index.html?calidad=ligera";
 let mal = 0;
 const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; return c; };
 
@@ -57,7 +57,7 @@ for (const [ancho, alto] of ANCHOS) {
     ok(await hasta("__sub.listo()", 20000, "lista") && await tarjeta() && /agua con sal/.test(await texto("#paso-texto")), "«Investigar» pide la predicción antes de tocar la sal");
     await cabe("#pasos button, #paso-texto", "predicción");
     ok(await A.evalua(`document.getElementById("ocular").getBoundingClientRect().bottom <= document.getElementById("pasos").getBoundingClientRect().top + 24`), "la tarjeta no tapa el ocular"); await foto("02-prediccion");
-    await tocar("#pasos button", "Se hincha hasta llenarse");
+    await tocar("#pasos button", "Se hincha");
     ok(!(await tarjeta()), "al contestar se quita y se puede practicar"); await foto("03-practica");
     await tocar(".alternativos summary");
     ok(await practicar("sal", "__sub.estado().despegada"), "plasmólisis hecha de verdad, con los botones");

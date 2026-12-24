@@ -3,50 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>Célula de cebolla por dentro · sub-simulador (prototipo)</title>
-<link rel="stylesheet" href="estilos.css">
-<script src="../kit/arranque.js"></script>
-<script type="module" src="celula.js"></script>
+<title>Célula de cebolla · Códice Vivo</title>
+<!-- la versión que se usa está en c/; el primer prototipo quedó en archivo/ -->
+<script>location.replace("c/index.html" + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="1; url=c/index.html">
 </head>
-<body>
-<header class="barra">
-  <h1>Célula de cebolla · 40×</h1>
-  <label class="calidad">Dibujo
-    <select id="calidad" aria-label="Calidad del dibujo">
-      <option value="ligera">Ligera</option>
-      <option value="alta">Alta</option>
-      <option value="deluxe">Deluxe</option>
-    </select>
-  </label>
-  <button id="b-cuaderno" type="button">Cuaderno</button>
-</header>
-<main id="escena">
-  <canvas id="lienzo" aria-label="El ocular del microscopio con células de cebolla, y abajo la laminilla, el gotero, los frascos y el papel filtro"></canvas>
-</main>
-<footer class="abajo">
-  <p id="pista" aria-live="polite">Cargando…</p>
-  <p id="lectura" class="lectura"></p>
-  <details class="alternativos" id="alternativos">
-    <summary>Controles alternativos</summary>
-    <div class="mandos">
-      <button type="button" data-hacer="cargar-sal">Cargar agua con sal</button>
-      <button type="button" data-hacer="cargar-llave">Cargar agua de la llave</button>
-      <button type="button" data-hacer="gota">Echar una gota en la orilla</button>
-      <button type="button" data-hacer="papel">Poner o quitar el papel filtro</button>
-      <button type="button" data-hacer="foco-arriba">Enfocar más arriba</button>
-      <button type="button" data-hacer="foco-abajo">Enfocar más abajo</button>
-    </div>
-  </details>
-</footer>
-<dialog id="cuaderno">
-  <h2>Mi cuaderno</h2>
-  <p class="suave">Lo que guardas aquí se queda en este aparato.</p>
-  <div id="paginas"></div>
-  <div class="botones">
-    <button id="b-guardar" type="button">Guardar esta página</button>
-    <button id="b-cerrar" type="button">Cerrar</button>
-  </div>
-</dialog>
-</body>
+<body><p><a href="c/index.html">Abrir la célula de cebolla</a></p></body>
 </html>

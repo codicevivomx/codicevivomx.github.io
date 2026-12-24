@@ -1,230 +1,84 @@
-/* Interfaz de los sub-simuladores (carril B). Por omisión va la dirección «propuesta» (decisión de Gato del 21 dic, a
-   prueba): ocular sobre negro, mesa y textos claros; está al final de la hoja. La base de aquí arriba es la «clara»
-   del look-dev (?tema=clara) y «oscuro» es la de laboratorio (?tema=oscuro).
-   Blanco cálido, sin café; letra sans tipo Inter (la del sistema si no está); botones de 44 px o más; contraste ≥ 4.5:1
-   (texto #1F1D1A sobre #FAF8F4 = 15.6:1; texto suave #5C5852 = 6.6:1; botón principal blanco sobre #3D3A8C = 9.3:1). */
-/* TODOS los colores de la interfaz (célula y paramecio) están en este bloque y solo aquí; abajo no se escribe ninguno. Son los
-   de antes, sin paleta nueva. Cuando F entregue la base de plantilla/interfaz/ se cambian estas líneas: --fondo, --linea y
-   --mesa son hoy crema y tienen que dejar de serlo (nada de crema, beige, amarillo pálido, papel, café ni sepia). */
-:root {
-  --fondo: #FAF8F4; --panel: #FFFFFF; --texto: #1F1D1A; --suave: #5C5852; --linea: #DDD8CF; --acento: #3D3A8C; --acento-suave: #ECEBF7;
-  --radio: 12px; --sombra: 0 1px 2px rgba(31, 29, 26, .06), 0 4px 14px rgba(31, 29, 26, .06);
-  --letrero: rgba(255, 255, 255, .95);
-  --etiqueta-borde: rgba(255, 255, 255, .75);
-  --etiqueta-halo: rgba(255, 255, 255, .85);
-  --letrero-halo: rgba(255, 255, 255, .9);
-  --rueda-luz: rgba(255, 255, 255, .28);
-  --rueda-clara-luz: rgba(255, 255, 255, .7);
-  --rueda-sombra: rgba(0, 0, 0, .6);
-  --rueda-clara-sombra: rgba(0, 0, 0, .55);
-  --dialogo-sombra: rgba(0, 0, 0, .25);
-  --ocular-brillo: rgba(214, 150, 255, .18);
-  --dialogo-fondo: rgba(18, 19, 22, .45);
-  --ocular: #F3F0F6;
-  --aro: #17181C;
-  --etiqueta-texto: #FAF8F4;
-  --rueda-borde: #0E0F12;
-  --rueda: #2A2C33;
-  --rueda-raya: #4B4E58;
-  --rueda-clara-borde: #E3E5EA;
-  --rueda-clara: #C4C7D0;
-  --rueda-clara-raya: #6F7380;
-  --mesa: #EFEBE4;
-  --letrero-texto: #1F1D1A;
-  --letrero-borde: #C9C3B8;
-  --boton-oscuro: #23252B;
-  --texto-claro: #F4F2EE;
-  --linea-oscura: #3A3D45;
-  --negro: #15161A;
-  --chapa-texto: #FFD3F0;
-  --chapa: #4A1D3C;
-  --aro-luz: #8C909B;
-  --suave-claro: #D9D6CF;
-  --aro-negro: #000;
-  --sobre-acento: #FFFFFF;
+/* Pantalla de los sub-simuladores (célula y paramecio) sobre la interfaz 1.0 (plantilla/interfaz/). Oscuro donde se MIRA (la barra y el
+   ocular, que llevan su propia class="ax" data-tema="oscuro"), claro donde se TRABAJA (la mesa y la instrucción). Los colores son los
+   de la interfaz; los únicos propios son estos: el metal de las ruedas, que es un objeto, y el fondo de la mesa, que es el del render. */
+.ax {
+  --mesa: #e9edf5; --rueda: #c4c9d2; --rueda-raya: #69717f; --rueda-orilla: #e6e9ef; --rueda-luz: #ffffffb3; --rueda-sombra: #0000008c;
+  --negro: #0b0e13; --aro: #000; --aro-luz: #818b9b;
 }
-body[data-tema="oscuro"] {
-  --fondo: #121316; --panel: #1B1D22; --texto: #F2F1EE; --suave: #B4B1AA; --linea: #33363D; --acento: #A9A6F5; --acento-suave: #262842;
-  --sombra: 0 1px 2px rgba(0, 0, 0, .4); --sobre-acento: #121316;
-}
-body[data-tema="propuesta"] { --acento: #9C2C78; --acento-suave: #F8E9F3; }
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
-  font: 15px/1.4 Inter, "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif; overscroll-behavior: none;
-  -webkit-font-smoothing: antialiased; }
-body { display: flex; flex-direction: column; height: 100dvh; }
-.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.barra { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--linea); }
-/* el título puede ir en dos renglones (nombre y, abajo, «objetivo 40×»): así no se corta en un cel de 360 px */
-.barra h1 { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.01em; line-height: 1.25; }
-.barra h1 small { display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--acento); background: var(--acento-suave); border-radius: 99px; padding: 2px 8px; margin-left: 4px; vertical-align: 1px; }
-select, button { font: inherit; font-weight: 550; color: var(--texto); background: var(--panel); border: 1px solid var(--linea); border-radius: 10px;
-  min-height: 44px; padding: 6px 14px; }
-button { cursor: pointer; }
-button:active { background: var(--acento-suave); }
-button.principal { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
-:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+html { height: 100%; background: #e9edf5; }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--mesa); overscroll-behavior: none; }
+.barra { flex: none; display: flex; align-items: center; gap: var(--s1); padding: max(6px, env(safe-area-inset-top)) var(--s2) 6px var(--s4); background: var(--negro); }
+.barra:has(#volver-unidad) { padding-left: var(--s2); }
+.barra .boton { background: none; } .barra .boton:hover { background: var(--hoja-3); }
+h1 { flex: 1; min-width: 0; margin: 0; font-size: var(--t-texto); font-weight: 700; line-height: 1.2; } h1 small { font-size: var(--t-chica); font-weight: 600; color: var(--tinta-2); white-space: nowrap; }
 
-.trabajo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(120px, 1fr) auto; gap: 8px; padding: 8px 10px 4px; }
-.ocular-caja { min-height: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
-.ocular-marco { position: relative; height: min(100%, 100vw - 126px); aspect-ratio: 1; flex: none; }
-#ocular { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: var(--ocular); touch-action: none;
-  box-shadow: 0 0 0 5px var(--aro), 0 0 0 6px var(--linea), var(--sombra); }
-/* el nombre de una parte: a un lado de ella, unido por una línea, sin taparla (lo acomoda comun/etiqueta.js) */
-.etiqueta { position: absolute; transform: translate(-50%, -50%); background: var(--aro); color: var(--etiqueta-texto); border: 1px solid var(--etiqueta-borde); font-size: 13px; font-weight: 600;
-  line-height: 1.2; text-align: center; padding: 5px 9px; border-radius: 8px; pointer-events: none; width: max-content; max-width: min(190px, 56vw); z-index: 3; }
-.etiqueta-linea { position: absolute; height: 2px; margin-top: -1px; transform-origin: 0 50%; background: var(--aro); border-radius: 2px;
-  box-shadow: 0 0 0 1px var(--etiqueta-halo); pointer-events: none; z-index: 2; }
-.etiqueta-linea::before { content: ""; position: absolute; left: -3px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--aro); box-shadow: 0 0 0 1px var(--etiqueta-halo); }
-.al-lado { width: 86px; align-self: stretch; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-/* la lectura del protoplasto: el rótulo y, abajo, el número grande (dos renglones siempre) */
-.medida { display: flex; flex-direction: column; align-items: center; font-size: 11.5px; font-weight: 600; line-height: 1.25; color: var(--texto); background: var(--panel);
-  border: 1px solid var(--linea); border-radius: 10px; padding: 5px 4px; width: 100%; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.medida b { font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
-.medida small { font-size: 10.5px; font-weight: 500; opacity: .86; }   /* «simulado»: el número sale del modelo, no de una medición */
-.perilla { --giro: 110px; width: 48px; height: 112px; flex: 0 1 112px; min-height: 48px; border-radius: 12px; border: 1px solid var(--rueda-borde); touch-action: none; cursor: ns-resize; overflow: hidden;
-  background: repeating-linear-gradient(180deg, var(--rueda) 0 5px, var(--rueda-raya) 5px 7px, var(--rueda) 7px 10px) 0 var(--giro) / 100% 10px;
-  box-shadow: inset 9px 0 10px -6px var(--rueda-luz), inset -10px 0 12px -6px var(--rueda-sombra), var(--sombra); }
-.rotulo { font-size: 11px; color: var(--suave); }
-/* si el ocular queda muy bajo (cel chico con los controles alternativos abiertos), el rótulo se guarda: la rueda ya dice qué es */
-.ocular-caja { container-type: size; }
-@container (max-height: 200px) { .rotulo { display: none; } }
-/* 23 dic: la mesa cede antes que la guía. Aparta 362 px (barra, ocular mínimo, guía de tres renglones, lectura de dos y
-   «Controles alternativos»): con 290 px, en una pantalla de menos de 600 px de alto la mesa tapaba el primer renglón de
-   la guía. De 640 px de alto para arriba mide lo mismo que antes. */
-.escena { position: relative; justify-self: center; width: min(100%, calc((100dvh - 362px) * 4 / 3)); min-width: min(100%, 240px); aspect-ratio: 4 / 3;
-  border-radius: var(--radio); overflow: hidden; background: var(--mesa); border: 1px solid var(--linea); touch-action: none; }
-.escena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* cada lienzo en su propia capa: al repintarse no obliga a recalcular las sombras de lo que lo rodea (medido en el peor
-   caso, ligera a 412 px con CPU ×6 y GPU por software: de 65 a 163 cuadros por segundo) */
+.trabajo { flex: 1; min-height: 0; display: grid; grid-template: minmax(calc(130px * var(--e)), 1fr) auto / minmax(0, 1fr); }
+/* ------------------------------------------------ donde se mira */
+.ocular-caja { min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; gap: var(--s3); padding: 6px var(--s3) var(--s4); background: var(--negro); border-radius: 0 0 calc(26px * var(--e)) calc(26px * var(--e)); }
+.ocular-marco { position: relative; height: min(100%, 100vw - 112px * var(--e)); aspect-ratio: 1; flex: none; }
+#ocular { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: #f4f6f9; touch-action: none; box-shadow: 0 0 0 5px var(--aro), 0 0 0 6.5px var(--aro-luz), 0 0 60px #8fb4ff33; }
+/* cada lienzo en su propia capa: al repintarse no obliga a recalcular las sombras de lo que lo rodea (medido el 21 dic) */
 #ocular, .escena canvas { will-change: transform; }
-/* lo que dice cada frasco, con letra de la página a la izquierda de su frasco: la del render no se lee en un cel
-   (regla: en ligera también se lee todo texto de uso). Los acomoda c/piel.js; negro sobre blanco = 15.6:1 */
-.rotulo-frasco { position: absolute; transform: translate(-100%, 0); z-index: 1; font-size: 10.5px; font-weight: 650; line-height: 1.15; text-align: right;
-  padding: 1px 5px; border-radius: 6px; background: var(--letrero); color: var(--letrero-texto); border: 1px solid var(--letrero-borde); pointer-events: none; }
+/* el nombre de una parte: a un lado de ella, unido por una línea, sin taparla (lo acomoda comun/etiqueta.js) */
+.etiqueta { position: absolute; z-index: 3; transform: translate(-50%, -50%); width: max-content; max-width: min(200px * var(--e), 56vw); padding: var(--s1) var(--s3); border-radius: var(--r-chico); background: #0d1015; color: #fff; font-size: var(--t-chica); font-weight: 650; line-height: 1.2; text-align: center; pointer-events: none; box-shadow: 0 0 0 1px #ffffffa6; }
+.etiqueta-linea { position: absolute; z-index: 2; height: 2px; margin-top: -1px; transform-origin: 0 50%; border-radius: 2px; background: #0d1015; box-shadow: 0 0 0 1px #ffffffd9; pointer-events: none; }
+.etiqueta-linea::before { content: ""; position: absolute; left: -3px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: #0d1015; box-shadow: 0 0 0 1px #ffffffd9; }
+.al-lado { width: calc(76px * var(--e)); align-self: stretch; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); }
+.medida { display: grid; justify-items: center; font-size: var(--t-chica); font-weight: 600; line-height: 1.2; text-align: center; color: var(--tinta-2); white-space: nowrap; }
+.medida b { font-size: var(--t-titulo); font-weight: 750; letter-spacing: -.03em; color: var(--tinta); }
+.medida small { font-size: calc(13px * var(--e)); }                                   /* «simulado»: sale del modelo, no de una medición */
+.rotulo { font-size: var(--t-chica); font-weight: 600; color: var(--tinta-2); }
+@container (max-height: 215px) { .rotulo { display: none; } }                        /* ocular muy bajo: la rueda ya dice qué es */
+.perilla { --giro: 110px; width: calc(48px * var(--e)); height: calc(116px * var(--e)); flex: 0 1 calc(116px * var(--e)); min-height: 48px; border: 1px solid var(--rueda-orilla); border-radius: var(--r-chico); touch-action: none; cursor: ns-resize; overflow: hidden;
+  background: repeating-linear-gradient(180deg, var(--rueda) 0 5px, var(--rueda-raya) 5px 7px, var(--rueda) 7px 10px) 0 var(--giro) / 100% 10px; box-shadow: inset 9px 0 10px -6px var(--rueda-luz), inset -10px 0 12px -6px var(--rueda-sombra); }
 
-/* una rayita con punto sube del letrero a su frasco: sin ella, el letrero parece del frasco de al lado */
-.rotulo-frasco.de-frasco::before { content: ""; position: absolute; right: 3px; bottom: 100%; width: 2px; height: 9px; background: var(--letrero-texto); box-shadow: 0 0 0 1px var(--letrero-halo); }
-.rotulo-frasco.de-frasco::after { content: ""; position: absolute; right: 1px; bottom: calc(100% + 7px); width: 6px; height: 6px; border-radius: 50%; background: var(--letrero-texto); box-shadow: 0 0 0 1px var(--letrero-halo); }
-.abajo { padding: 6px 12px 8px; background: var(--panel); border-top: 1px solid var(--linea); position: relative; z-index: 2; }   /* la guía nunca queda debajo de la mesa */
-/* el regreso a la unidad que abrió la pieza (en lugar del cuaderno) */
-.volver-unidad { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border: 1px solid var(--linea); border-radius: 10px; background: var(--panel);
-  color: var(--texto); font-weight: 550; text-decoration: none; white-space: nowrap; }
-body[data-tema="propuesta"] .barra .volver-unidad { background: var(--boton-oscuro); color: var(--texto-claro); border-color: var(--linea-oscura); }
-/* la pista aparta siempre tres renglones: si cambiara de alto, la mesa se movería bajo el dedo a media maniobra */
-#pista { margin: 0; font-weight: 600; font-size: 15px; line-height: 1.3; min-height: 3.9em; }
-@media (max-width: 380px) { #pista { font-size: 14px; } }
-@media (max-width: 480px) { .barra { gap: 6px; padding: 6px 10px; } .barra h1 { font-size: 15px; } .barra select, .barra button { padding: 6px 10px; } }
-@media (max-width: 380px) { .barra h1 { font-size: 14px; } .barra h1 small { font-size: 11px; padding: 2px 6px; margin-left: 2px; } .barra select, .barra button { padding: 6px 7px; font-size: 14px; } }
-.lectura { margin: 2px 0 2px; font-size: 12.5px; line-height: 1.4; min-height: 2.8em; color: var(--suave); }
-.alternativos summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 550; color: var(--acento); }
-.mandos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 2px 0 6px; }
-.mandos button { font-size: 13px; padding: 4px 8px; }
-/* Con los controles alternativos abiertos la página crece y se desplaza: el ocular y la mesa se quedan del tamaño que
-   tenían (antes se apretaban: la mesa tapaba la pista y el ocular quedaba minúsculo). --alto-trabajo lo mide practica.js */
-body:has(#alternativos[open]), body.con-alternativos { height: auto; min-height: 100dvh; }
-body:has(#alternativos[open]) .trabajo, body.con-alternativos .trabajo { flex: none; height: var(--alto-trabajo, 68dvh); }
-dialog#cuaderno { width: min(520px, 94vw); border: 1px solid var(--linea); border-radius: 16px; background: var(--panel); color: var(--texto); box-shadow: 0 20px 60px var(--dialogo-sombra); }
-dialog#cuaderno::backdrop { background: var(--dialogo-fondo); }
-dialog#cuaderno h2 { margin: 0 0 2px; font-size: 18px; letter-spacing: -.01em; }
-.suave { color: var(--suave); margin: 0 0 8px; font-size: 13px; }
-#paginas { display: grid; gap: 8px; max-height: 55vh; overflow: auto; }
-.pagina { display: flex; gap: 10px; border: 1px solid var(--linea); border-radius: 12px; padding: 8px; background: var(--fondo); }
-.pagina img { width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 0 0 3px var(--aro); flex: none; margin: 3px; }
-.pagina p { margin: 0; font-size: 13px; }
-.botones { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+/* ------------------------------------------------ donde se trabaja: la mesa llega a las orillas; cede antes que la instrucción */
+.escena { position: relative; justify-self: center; width: min(100%, (100dvh - 352px * var(--e)) * 4 / 3); min-width: min(100%, 240px); aspect-ratio: 4 / 3; overflow: hidden; background: var(--mesa); touch-action: none; }
+.escena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.escena .senal { z-index: 2; pointer-events: none; }
+/* lo que dice cada frasco, con letra de la página (la del render no se lee en un cel). Los acomoda c/piel.js */
+.rotulo-frasco { position: absolute; z-index: 1; transform: translate(-100%, 0); padding: 1px 6px; border-radius: 7px; background: var(--hoja); color: var(--tinta); font-size: calc(12.5px * var(--e)); font-weight: 650; line-height: 1.2; text-align: right; pointer-events: none; }
+.rotulo-frasco.de-frasco::before { content: ""; position: absolute; right: 3px; bottom: 100%; width: 2px; height: 9px; background: var(--tinta); }
+.rotulo-frasco.de-frasco::after { content: ""; position: absolute; right: 1px; bottom: calc(100% + 7px); width: 6px; height: 6px; border-radius: 50%; background: var(--tinta); }
 
-/* proyector y PC (apaisado): el ocular a la izquierda, la mesa a la derecha */
+/* ------------------------------------------------ el pie: UNA instrucción. Aparta siempre dos renglones: la mesa no se mueve bajo el dedo */
+.abajo { flex: none; position: relative; z-index: 3; padding: var(--s3) var(--s4) max(2px, env(safe-area-inset-bottom)); background: var(--hoja); border-radius: calc(22px * var(--e)) calc(22px * var(--e)) 0 0; }
+#pista { font-weight: 650; line-height: 1.3; min-height: 2.6em; text-wrap: pretty; }
+.alternativos summary { display: flex; align-items: center; gap: var(--s2); width: fit-content; min-height: calc(44px * var(--e)); font-size: var(--t-chica); font-weight: 600; color: var(--tinta-2); cursor: pointer; list-style: none; }
+.alternativos summary::-webkit-details-marker { display: none; } .alternativos summary .ic { width: calc(20px * var(--e)); height: calc(20px * var(--e)); transition: rotate var(--normal); } .alternativos[open] summary .ic { rotate: 180deg; }
+.mandos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); } .mandos .boton { font-size: var(--t-chica); padding-inline: var(--s2); }
+.alternativos .rot { margin: var(--s3) 0 var(--s1); font-size: var(--t-chica); font-weight: 600; } .alternativos .pestanas { margin-bottom: var(--s3); }
+#b-guardar { position: absolute; right: var(--s4); bottom: max(2px, env(safe-area-inset-bottom)); min-height: calc(44px * var(--e)); padding-block: 0; font-size: var(--t-chica); } .abajo:has(#alternativos[open]) #b-guardar { bottom: auto; top: calc(var(--s3) + 2.7em * 1.2); }
+/* con los botones abiertos la página crece y se desplaza; el ocular y la mesa conservan su tamaño (--alto-trabajo lo mide practica.js) */
+body.con-alternativos { height: auto; min-height: 100dvh; } body.con-alternativos .trabajo { flex: none; height: var(--alto-trabajo, 68dvh); }
+
+/* ------------------------------------------------ Tlamatini: predecir y comparar. Tapa la mesa, nunca el ocular */
+#pasos { position: fixed; inset: auto 0 0; z-index: 20; max-height: 62dvh; overflow: auto; border-radius: calc(26px * var(--e)) calc(26px * var(--e)) 0 0; padding-bottom: max(var(--s4), env(safe-area-inset-bottom)); box-shadow: 0 -14px 40px -14px #0b162673; }
+.guia-num { font-size: var(--t-chica); font-weight: 600; color: var(--tinta-2); } #paso-texto { margin: var(--s1) 0 var(--s3); font-size: var(--t-titulo); font-weight: 750; line-height: 1.22; letter-spacing: -.015em; }
+#paso-texto[data-largo="si"] { font-size: var(--t-texto); font-weight: 600; letter-spacing: 0; line-height: 1.35; }
+#paso-acciones { display: flex; flex-wrap: wrap; gap: var(--s2); } #paso-acciones > .boton { flex: 1 1 auto; } #paso-acciones > .boton:first-child { background: var(--acento); color: var(--acento-tinta); }
+#paso-acciones .kit-respuesta { flex: 1; } .kit-respuesta-ops { display: grid; gap: var(--s2); }
+.kit-respuesta-ops button { min-height: calc(56px * var(--e)); padding: var(--s2) var(--s4); border: 0; border-radius: var(--r-chico); background: var(--hoja-2); color: var(--tinta); font-weight: 600; text-align: left; cursor: pointer; } .kit-respuesta-ops button:hover { background: var(--hoja-3); }
+
+/* ------------------------------------------------ el cuaderno del paramecio (el de la célula es el de Amatl) */
+dialog#cuaderno { padding: var(--s4); } #cuaderno .suave { color: var(--tinta-2); font-size: var(--t-chica); margin-bottom: var(--s3); }
+#paginas { display: grid; gap: var(--s2); max-height: 52vh; overflow: auto; } .pagina { display: flex; gap: var(--s3); align-items: center; padding: var(--s3); border-radius: var(--r-chico); background: var(--hoja-2); font-size: var(--t-chica); }
+.pagina img { flex: none; width: calc(84px * var(--e)); height: calc(84px * var(--e)); border-radius: 50%; }
+
+/* ------------------------------------------------ el carro (paramecio): a la izquierda del ocular. Arriba, aleja o acerca; abajo, de lado */
+.al-lado.carro { width: calc(52px * var(--e)); } .al-lado.carro .perilla { height: calc(80px * var(--e)); flex-basis: calc(80px * var(--e)); }
+.al-lado.carro .perilla-x { width: calc(52px * var(--e)); height: calc(48px * var(--e)); flex: 0 0 calc(48px * var(--e)); cursor: ew-resize; background: repeating-linear-gradient(90deg, var(--rueda) 0 5px, var(--rueda-raya) 5px 7px, var(--rueda) 7px 10px) var(--giro) 0 / 10px 100%; box-shadow: inset 0 9px 10px -6px var(--rueda-luz), inset 0 -10px 12px -6px var(--rueda-sombra); }
+.con-carro { gap: var(--s2); padding-inline: var(--s2); } .con-carro .al-lado:not(.carro) { width: calc(64px * var(--e)); } .con-carro .ocular-marco { height: min(100%, 100vw - 150px * var(--e)); }
+@media (max-height: 700px) and (max-width: 480px) { body[data-pieza="paramecio"] .escena { width: min(100%, 300px); } }   /* cel bajito: manda el ocular, donde se le sigue */
+
+/* ------------------------------------------------ PC y proyector: se mira a la izquierda, se trabaja a la derecha */
 @media (min-width: 820px) and (min-aspect-ratio: 5/4) {
-  html, body { font-size: 17px; }
-  .trabajo { grid-template-rows: 1fr; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 18px; padding: 14px 22px; }
-  .ocular-caja { height: 100%; }
-  .ocular-marco { height: auto; width: min(100% - 100px, 100dvh - 250px); }
-  .escena { width: min(100%, calc((100dvh - 240px) * 4 / 3)); }
-  .al-lado { width: clamp(96px, 13vh, 150px); gap: 10px; }
-  .perilla { height: clamp(150px, 26vh, 260px); flex-basis: clamp(150px, 26vh, 260px); width: clamp(48px, 7vh, 72px); }
-  .medida { font-size: clamp(14px, 2.3vh, 24px); padding: 8px 6px; }
-  .medida b { font-size: clamp(26px, 5vh, 52px); }
-  .rotulo { font-size: clamp(12px, 2vh, 20px); }
-  #pista { font-size: clamp(18px, 3.3vh, 34px); min-height: 2.6em; }
-  .lectura { font-size: clamp(14px, 2.3vh, 24px); min-height: 1.4em; }
-  .barra h1 { font-size: clamp(17px, 2.8vh, 28px); }
-  .barra h1 small { font-size: clamp(12px, 2vh, 20px); }
-  .alternativos summary { font-size: clamp(14px, 2.1vh, 22px); }
-  .mandos { grid-template-columns: repeat(3, 1fr); }
-  .rotulo-frasco { font-size: clamp(12px, 1.9vh, 18px); padding: 2px 7px; }
-  .etiqueta { font-size: clamp(14px, 2.2vh, 22px); max-width: min(320px, 40vw); }
-  .abajo { padding: 10px 22px 12px; }
-}
-
-/* Dirección «propuesta» (?tema=propuesta): oscuro donde MIRAS (el ocular, como asomarse al microscopio) y claro donde
-   TRABAJAS con las manos (la mesa y los textos); el acento es el magenta de la cebolla (#9C2C78 sobre blanco = 6.9:1). */
-body[data-tema="propuesta"] .barra { background: var(--negro); color: var(--texto-claro); border-bottom-color: var(--negro); }
-body[data-tema="propuesta"] .barra select, body[data-tema="propuesta"] .barra button { background: var(--boton-oscuro); color: var(--texto-claro); border-color: var(--linea-oscura); }
-body[data-tema="propuesta"] .barra h1 small { color: var(--chapa-texto); background: var(--chapa); }
-body[data-tema="propuesta"] .trabajo { padding-top: 0; gap: 10px; }
-body[data-tema="propuesta"] .ocular-caja { background: var(--negro); margin: 0 -10px; padding: 10px 10px 12px; border-radius: 0 0 22px 22px; }
-body[data-tema="propuesta"] #ocular { box-shadow: 0 0 0 5px var(--aro-negro), 0 0 0 6.5px var(--aro-luz), 0 0 40px var(--ocular-brillo); }
-body[data-tema="propuesta"] .medida { background: var(--boton-oscuro); color: var(--texto-claro); border-color: var(--linea-oscura); }
-body[data-tema="propuesta"] .rotulo { color: var(--suave-claro); }
-/* el micrométrico sobre negro: rueda de metal claro (var(--rueda-clara) contra var(--negro) = 10.6:1; antes se perdía) */
-body[data-tema="propuesta"] .perilla, body[data-tema="oscuro"] .perilla { border-color: var(--rueda-clara-borde);
-  background: repeating-linear-gradient(180deg, var(--rueda-clara) 0 5px, var(--rueda-clara-raya) 5px 7px, var(--rueda-clara) 7px 10px) 0 var(--giro) / 100% 10px;
-  box-shadow: inset 9px 0 10px -6px var(--rueda-clara-luz), inset -10px 0 12px -6px var(--rueda-clara-sombra), 0 0 0 1px var(--negro); }
-body[data-tema="propuesta"] .escena { border-radius: 18px; box-shadow: var(--sombra); }
-body[data-tema="propuesta"] #pista { border-left: 4px solid var(--acento); padding-left: 10px; }
-@media (min-width: 820px) and (min-aspect-ratio: 5/4) {
-  body[data-tema="propuesta"] .trabajo { padding: 0 22px 0 0; }
-  body[data-tema="propuesta"] .ocular-caja { margin: 0; padding: 18px; border-radius: 0 28px 28px 0; height: 100%; }
-}
-
-/* Perillas del carro (sub-simulador del paramecio): columna a la izquierda del ocular. Arriba, la que aleja o acerca la
-   laminilla (se arrastra hacia arriba o abajo); abajo, la que la lleva de lado (se arrastra de lado). */
-.ocular-caja.con-carro .ocular-marco { height: min(100%, 100vw - 186px); }
-.al-lado.carro { width: 56px; }
-/* en el cel el ocular aprovecha el espacio negro: las columnas de los lados se angostan (las perillas siguen de 48 px
-   o más para el dedo) y la lectura va en renglones cortos. A 390 px el ocular pasa de 204 a 238 px */
-@media (max-width: 819px) {
-  .ocular-caja.con-carro .ocular-marco { height: min(100%, 100vw - 152px); }
-  .ocular-caja.con-carro .al-lado.carro { width: 50px; }
-  .ocular-caja.con-carro .al-lado.carro .perilla-x { width: 50px; }
-  .ocular-caja.con-carro .al-lado:not(.carro) { width: 62px; }
-  .ocular-caja.con-carro .medida { font-size: 11px; padding: 5px 2px; }
-  .ocular-caja.con-carro .medida small { font-size: 10px; }
-  .ocular-caja.con-carro .rotulo { font-size: 10.5px; }
-}
-.al-lado.carro .perilla { width: 48px; height: 76px; flex: 0 1 76px; }
-.al-lado.carro .perilla-x { width: 56px; height: 48px; flex: 0 0 48px; cursor: ew-resize;
-  background: repeating-linear-gradient(90deg, var(--rueda) 0 5px, var(--rueda-raya) 5px 7px, var(--rueda) 7px 10px) var(--giro) 0 / 10px 100%;
-  box-shadow: inset 0 9px 10px -6px var(--rueda-luz), inset 0 -10px 12px -6px var(--rueda-sombra), var(--sombra); }
-body[data-tema="propuesta"] .al-lado.carro .perilla-x, body[data-tema="oscuro"] .al-lado.carro .perilla-x {
-  background: repeating-linear-gradient(90deg, var(--rueda-clara) 0 5px, var(--rueda-clara-raya) 5px 7px, var(--rueda-clara) 7px 10px) var(--giro) 0 / 10px 100%;
-  box-shadow: inset 0 9px 10px -6px var(--rueda-clara-luz), inset 0 -10px 12px -6px var(--rueda-clara-sombra), 0 0 0 1px var(--negro); }
-@media (min-width: 820px) and (min-aspect-ratio: 5/4) {
-  .ocular-caja.con-carro .ocular-marco { height: auto; width: min(100% - 210px, 100dvh - 250px); }
-  .al-lado.carro { width: clamp(64px, 9vh, 104px); }
-  .al-lado.carro .perilla { width: clamp(48px, 7vh, 72px); height: clamp(100px, 17vh, 170px); flex-basis: clamp(100px, 17vh, 170px); }
-  .al-lado.carro .perilla-x { width: clamp(64px, 9vh, 104px); height: clamp(48px, 7vh, 72px); flex-basis: clamp(48px, 7vh, 72px); }
-}
-/* cel bajito (360 × 640): en el paramecio manda el ocular, que es donde se le sigue; la mesa se queda en su ancho mínimo */
-@media (max-height: 700px) and (max-width: 480px) { body[data-pieza="paramecio"] .escena { width: min(100%, 300px); } }
-
-/* Tlamatini: la tarjeta para predecir y comparar (los pasos de kit/guiame.js). Tapa la mesa, nunca el ocular */
-.guia { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; max-height: 62dvh; overflow: auto; padding: 12px 14px max(14px, env(safe-area-inset-bottom)); background: var(--panel);
-  color: var(--texto); border-top: 4px solid var(--acento); border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px var(--dialogo-sombra); }
-.guia-num { margin: 0 0 2px; font-size: 12.5px; font-weight: 600; color: var(--suave); }
-#paso-texto { margin: 0 0 10px; font-weight: 600; line-height: 1.35; }
-#paso-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
-#paso-acciones .kit-respuesta { flex: 1; }
-.kit-respuesta-ops { display: grid; gap: 8px; }
-.kit-respuesta-ops button { text-align: left; }
-/* «Guardar página» comparte renglón con «Controles alternativos» */
-.abajo > #b-guardar { position: absolute; right: 10px; z-index: 1; font-size: 14px; padding: 4px 12px; }
-.abajo > #b-guardar:not([hidden]) + .alternativos > summary { margin-right: 150px; }
-@media (min-width: 820px) and (min-aspect-ratio: 5/4) {
-  .guia { left: auto; right: 22px; bottom: 22px; width: min(46vw, 46rem); border-radius: 18px; padding: 18px 20px; }
-  #paso-texto { font-size: clamp(18px, 3vh, 30px); }
-  .guia-num, #paso-acciones button, .abajo > #b-guardar { font-size: clamp(14px, 2.1vh, 22px); }
-  .abajo > #b-guardar { right: 22px; }
-  .abajo > #b-guardar:not([hidden]) + .alternativos > summary { margin-right: 240px; }
+  body { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.12fr); }
+  .barra { grid-area: 1 / 1 / 2 / 3; } .trabajo { display: contents; } .ocular-caja { grid-area: 2 / 1 / 4 / 2; border-radius: 0 calc(30px * var(--e)) 0 0; padding: var(--s4); gap: var(--s4); }
+  .escena { grid-area: 2 / 2 / 3 / 3; align-self: center; width: min(100%, (100dvh - 190px * var(--e)) * 4 / 3); }
+  .abajo { grid-area: 3 / 2 / 4 / 3; border-radius: calc(26px * var(--e)) 0 0 0; padding: var(--s4) var(--s5) var(--s1); } #pista { font-size: var(--t-titulo); min-height: 2.6em; } #b-guardar { right: var(--s5); }
+  .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 130px * var(--e)); } .con-carro .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 180px * var(--e)); }
+  .mandos { grid-template-columns: repeat(3, 1fr); } .rotulo-frasco { font-size: calc(14px * var(--e)); }
+  body.con-alternativos .escena { width: min(100%, (100dvh - 500px * var(--e)) * 4 / 3); }
+  #pasos { inset: auto var(--s4) var(--s4) auto; width: min(46vw, 46rem); border-radius: var(--r-tarjeta); padding: var(--s5); }
 }

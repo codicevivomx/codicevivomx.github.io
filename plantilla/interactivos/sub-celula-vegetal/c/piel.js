@@ -146,7 +146,7 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
       for (const m of S.manchas) {                        // gotas que cayeron fuera de la orilla
         const q = aRender(m.x, m.y, m.z);
         ctx.beginPath(); ctx.ellipse(q[0], q[1], m.r * E.px_por_mm, m.r * E.px_por_mm * 0.62, 0.33, 0, 7);
-        ctx.fillStyle = "rgba(150,196,220,.5)"; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(58,39,22,.55)"; ctx.stroke();
+        ctx.fillStyle = "rgba(150,196,220,.5)"; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(20,28,40,.55)"; ctx.stroke();
       }
       if (E.capas.laminilla) poner("laminilla", N.sub_laminilla[0] + lam[0], N.sub_laminilla[1] + lam[1], N.sub_laminilla[2]);   // va con el carro
       if (S.charco > 0.02) poner("charco", N.sub_charco[0] + lam[0], N.sub_charco[1] + lam[1], N.sub_charco[2], { escala: 0.45 + 0.75 * S.charco });
