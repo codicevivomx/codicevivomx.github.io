@@ -33,6 +33,9 @@ Manda `amoxtli-reunion/FABRICA.md`; el detalle, en `ENCARGO-TARDE.md` y `JUGABIL
    `kit/volumen.js`; ejemplos en `interactivos/tlahcuilo/ejemplos/`; prueba `probar-agua-volumen.mjs` (`--gpu` mide el tiempo).
 4. Mantener para soplar (Maitl 1.10.0): **escrito y probado en node, falta verlo en Chrome**. `kit/maitl-soplar.js`.
 5. Ayudar a quien se atore al conectar Maitl: abierto. E avisará cuando su `agua.js` tenga la altura de los ojos.
+**Visto en Chrome a las 13:28** (antes de `57440433`): hilo sin dedo en celular, piedra embarrada, flama pareja por dentro. Corregido; falta repetir.
+**Idea de C para `kit/volumen.js`** (`prototipos/C-flama`, `e46ea1d7`), si un equipo sin tarjeta de video va lento: la luz suave a la mitad de los puntos y encima
+lo nítido, mezclando solo vecinos a la misma distancia (a C le bajó de 71 a 27 ms); y quitar el desenfoque de los paneles. Sin hacer: primero medir el mío.
 **Siguiente:** mirar las capturas de 1 a 4, corregir, subir los armados, avisar a D que ya se puede unir, y el reporte a Gato.
 ## Probado
 - Lógica de Maitl 1.7.0 en node: núcleo, huecos, agarres y encajes, bien.
