@@ -8,12 +8,12 @@ Por E, 24 de diciembre de 2026. **Es una opinión, no una medición. Gato decide
 
 ## Lo que les pasa a casi todas
 
-1. **Cinco toques antes de tocar algo.** Empezar, Siguiente, Siguiente, Empezar, Investigar. En 10 de las 16 el alumno llega al instrumento a los 14 segundos, y solo ha leído. Ninguna de esas 10 cumple la regla 1.
-2. **A los 20 segundos no ha pasado nada.** En 14 de 16, la segunda foto es una mesa quieta con un letrero encima. Se salvan Clasifica y Vacunas.
+1. **Cuatro o cinco toques antes de tocar algo.** Empezar, Siguiente, Siguiente, Empezar y, en siete piezas, Investigar. En 10 de las 16 el alumno llega al instrumento entre los 11 y los 14 segundos, y solo ha leído. Ninguna de esas 10 cumple la regla 1.
+2. **A los 20 segundos no ha pasado nada.** En 13 de 16, el alumno todavía no provocó nada. Se salvan Clasifica, Vacunas y Célula.
 3. **La guía empieza por los preparativos.** Revisar grietas, marcar casillas, poner en cero. Es correcto en un laboratorio y es la peor manera de despertar curiosidad.
 4. **Demasiados pasos.** Separación tiene 45; la prensa de jeringas, 40; pH, 31; peso y masa, 24; termómetro, 22.
 5. **Todas se ven iguales y pálidas.** Mesa gris sobre blanco, vidrio casi blanco y objetos chicos. Media pantalla vacía en la portada.
-6. **Una pantalla llena de botones.** Hasta 14 botones a la vista en el microscopio antes de hacer nada.
+6. **Una pantalla llena de botones.** Unos 17 botones a la vista en el microscopio antes de hacer nada.
 7. **Dicen «Códice Vivo · demo».** La regla 9 pide Amoxtli.
 
 **Lo que más cambiaría con menos trabajo:** quitar las tres tarjetas de bienvenida y abrir con la pregunta encima del instrumento, listo para tocarse. Va en el molde y se arreglan diez piezas a la vez.
@@ -90,14 +90,14 @@ Por E, 24 de diciembre de 2026. **Es una opinión, no una medición. Gato decide
 
 ### 8. Paramecio · un detalle que sorprende
 ![Paramecio](revision-atractivo/paramecio.webp)
-- **¿Ganas?** La pantalla sí: es de las mejor armadas. Pero dice «Nadan muy rápido» y **no se ve ninguno**. En seis fotos, de 0 a 20 segundos, el círculo estaba vacío.
+- **¿Ganas?** La pantalla sí: es de las mejor armadas. Pero dice «Nadan muy rápido» y **no se ve ninguno**. En seis fotos, de 0 a 20 segundos, el círculo estaba vacío; solo en la primera asoma una orilla.
 - **Antes de lo interesante:** ningún toque para entrar, y luego encontrar el gotero correcto entre cuatro.
 - **Simple, vacío o confuso:** cinco frascos con nombres difíciles antes de haber visto el animal.
 - **Su detalle:** que al abrir cruce uno enorme la pantalla. Primero verlo escapar; luego querer frenarlo tiene sentido.
 
 ### 9. Microscopio · woow grande
 ![Microscopio](revision-atractivo/microscopio-demo.webp)
-- **¿Ganas?** El aparato sí, es el modelo mejor hecho. La pantalla no: hasta 14 botones y un selector de calidad que el alumno no debería ver.
+- **¿Ganas?** El aparato sí, es el modelo mejor hecho. La pantalla no: unos 17 botones y un selector de calidad que el alumno no debería ver.
 - **Antes de lo interesante:** 5 toques y 17 pasos.
 - **Simple, vacío o confuso:** toqué «Mirar por el ocular», el botón más grande, y vi un círculo negro.
 - **Su woow:** mirar primero. Abrir con la imagen borrosa y una perilla: al girarla, la mancha se vuelve células. Después se descubre el aparato.
@@ -119,7 +119,7 @@ Por E, 24 de diciembre de 2026. **Es una opinión, no una medición. Gato decide
 ### 12. Balanza · impecable
 ![Balanza](revision-atractivo/balanza.webp)
 - **¿Ganas?** A medias. Ya trae el azul nuevo y el modelo se reconoce.
-- **¿Se entiende en 5 segundos?** Casi: «Arrastra una muestra al platillo» es claro. **¿Se lee?** Los brazos del modelo no, de lejos; de cerca, sí. **¿Corta?** 12 pasos, con tres preparativos.
+- **¿Se entiende en 5 segundos?** Casi: «Arrastra una muestra al platillo» es claro. **¿Se lee?** Los brazos del modelo no, de lejos; de cerca, sí. **¿Corta?** 12 pasos, más tres preparativos.
 - **Antes de lo interesante:** 4 toques.
 - **Qué le pido:** que la aguja se mueva apenas cae una moneda y una pregunta que obligue a pesar. Por ejemplo: «¿Cuál moneda es la falsa?». «Leer de cerca» deja media pantalla vacía.
 
@@ -132,7 +132,7 @@ Por E, 24 de diciembre de 2026. **Es una opinión, no una medición. Gato decide
 
 ### 14. Vacunas · un detalle que sorprende
 ![Vacunas](revision-atractivo/vacunas.webp)
-- **¿Ganas?** Sí. La portada se mueve y la pregunta importa: «¿Quién protege a los bebés?».
+- **¿Ganas?** Sí. La portada enseña un brote y la pregunta importa: «¿Quién protege a los bebés?».
 - **Antes de lo interesante:** 2 toques, y ahí viene una ficha de texto sobre bacterias.
 - **Simple, vacío o confuso:** la portada promete un brote y te manda a leer. El microscopio aparece sin que se entienda para qué.
 - **Su detalle:** ya lo tiene, es soltar el brote. Ponerlo primero: ves caer a los bebés, vacunas a los de alrededor y lo sueltas otra vez.
