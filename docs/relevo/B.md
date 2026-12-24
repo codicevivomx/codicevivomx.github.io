@@ -50,12 +50,16 @@ Con 3 en verde, D espera el hash de la célula para pasar la ósmosis a `kit/oll
 
 ## Paso 6: «Entrar a la célula», lo ya averiguado
 - **Hoy no hay animación fija:** el tamaño sale de `comun/osmosis.js`, el cálculo viejo. Con Ollin da lo mismo (diferencia máxima de 0.0006 en node), así que el viaje no cambia.
-  Se importa de `kit/ollin/osmosis.js` cuando D lo ponga. No se copia.
-- **La cantidad casi no importa hoy:** a 4 mm de la orilla, una gota no encoge nada y de dos en adelante da casi igual. Falta decidir cómo se diluye la sal en el agua de afuera; se le preguntó a D.
+  D ya lo puso en `kit/ollin/osmosis.js` (`integracion/ronda-4`, `a53d9d60`). Con la «base lista» se importa de ahí en las tres piezas y se quita la copia de `comun/`.
+- **La cantidad:** módulo nuevo de Ollin, `sub-celula-vegetal/comun/ollin-laminilla.js` (rama `conectar/sub-celula-vegetal`), para las tres piezas: gotas en µL, papel, sal, levadura y metilcelulosa.
+  Pasa en node; D lo revisa y lo pasa al kit. **Ninguna pieza lo usa todavía.** Con las gotas de antes da lo mismo que `osmosis.js` (diferencia de 0.000002).
+  Bajo el vidrio caben unos 48 µL y una gota de gotero ronda 50: jalada con papel, **una sola basta**; hoy hacen falta varias. A 4 mm de la orilla: 8 µL casi no encoge, 10 a 15 a medias, 20 o más por completo.
+  **Lo decide Gato,** porque cambia lo que ve el alumno. El grosor de 0.1 mm, la rapidez y lo que bebe el papel siguen en «verificar»; las fuentes de la gota se leyeron solo en el buscador.
 - **Maitl:** tomar, llevar y soltar la gota desde adentro, en lugar del botón. El botón se queda como alternativa.
 - **Tlamatini y Amatl:** textos y descubrimientos propuestos en `entrar-celula/aprende.js`, con prueba en node (`pruebas/probar-aprende.mjs`, pasa). `entrar.js` todavía no los usa:
   se conectan sobre la base lista, y las preguntas salen ya adentro, antes de cada gota, sin tapar el viaje. Los textos los aprueba Gato.
-- **El viaje, para el kit:** se le mandó a A la lista de seis partes: acercar a paso parejo, cambiar de escena sin corte, cruzar una pared, aviso de modelo, moverse adentro y compilar tras la portada.
+- **El viaje, para el kit:** A ya hizo tres de las seis partes (acercar a paso parejo, aviso de modelo y compilar tras la portada) en `kit/viaje.js`, `6e73fe58` de `motores/microscopio-seis`. Está sin ver: no se cambia
+  la pieza hasta comparar la misma vista en Chrome. Faltan cambiar de escena sin corte, cruzar una pared y moverse adentro.
 - Si un motor empeora el viaje o baja los cuadros, no entra y se dice.
 
 ## «Entrar a la célula»: lo que sigue valiendo (Gato, 24 dic)
