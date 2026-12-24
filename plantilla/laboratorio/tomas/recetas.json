@@ -1,0 +1,65 @@
+{
+ "para": "Con qué se grabaron los clips del laboratorio. Copia aquí «raiz» (la carpeta plantilla de una copia de la rama que tiene la escena) y «salida», deja solo las tomas de esa rama y corre, con turno: node plantilla/laboratorio/graba.mjs <este archivo>",
+ "despues": {
+  "canal": "recortar 8 px de orilla oscura; más saturación",
+  "probeta": "quedarse con los primeros 2.65 s, ida y vuelta; eq=saturation=1.35:contrast=1.08:brightness=.03"
+ },
+ "raiz": "",
+ "salida": "",
+ "tomas": [
+  {
+   "nombre": "celula",
+   "url": "interactivos/entrar-celula/index.html?captura=1&calidad=deluxe",
+   "listo": "!!window.__entrar",
+   "tapa": ".arriba,.abajo,#senal,#letrero,#nombres",
+   "previo": 1,
+   "dura": 9,
+   "crf": 26,
+   "antes": "await __entrar.empezar(); __entrar.poner({etapa:'dentro',p:1,e:1,foco:0,V:1,modo:'',flujo:0}); for(let i=0;i<40;i++)__entrar.paso(.04)",
+   "cuadro": "const a=Math.sin(t/9*Math.PI*2),h=innerWidth>innerHeight;__entrar.poner({mira:{yaw:h?.62+.1*a:.12+.09*a,pitch:h?.02+.02*Math.cos(t/9*Math.PI*2):-.2,avance:.19+.03*Math.cos(t/9*Math.PI*2),avanceMeta:.19}});__entrar.paso(1/24)"
+  },
+  {
+   "nombre": "flama",
+   "url": "interactivos/sub-flama/",
+   "listo": "!!window.__flama",
+   "tapa": "header,#columna,.marca,#rayas",
+   "previo": 60,
+   "dura": 9.5,
+   "crf": 26,
+   "cuadro": "const y=(a)=>Math.abs(t-a)<.01;if(y(1.5))document.getElementById('entrar').click();if(y(6.5))document.getElementById('salir').click()"
+  },
+  {
+   "nombre": "vacunas",
+   "url": "laboratorio/tomas/vacunas.html",
+   "listo": "!!window.__toma",
+   "previo": 1,
+   "dura": 10,
+   "portada": 7.5,
+   "crf": 30
+  },
+  {
+   "nombre": "probeta",
+   "url": "interactivos/prototipo-probeta/",
+   "listo": "!!window.__proto && __proto.listo()",
+   "tapa": "#dice,#sigue,#sonido,#fichas,.agarre,.flecha,.banda,.asa,.cifra,.sombra,.medida,.cuanto",
+   "previo": 30,
+   "dura": 7.5,
+   "portada": 2.6,
+   "crf": 26,
+   "antes": "__proto.liga(58)",
+   "cuadro": "if(t<4.2)__proto.baja(20-3.1*t)"
+  },
+  {
+   "nombre": "canal",
+   "url": "interactivos/el-canal/?captura=1&calidad=deluxe",
+   "listo": "!!window.__canal",
+   "tapa": "#haz,#porque,#b-haz,#b-regresar,#chapa,#b-datos,#b-ajustes,#senal,.marca,header",
+   "previo": 2,
+   "dura": 9,
+   "portada": 1,
+   "crf": 27,
+   "antes": "await __canal.empezar(); __canal.poner({etapa:'orilla',p:.02}); for(let i=0;i<40;i++)__canal.paso(.04)",
+   "cuadro": "const a=.5-.5*Math.cos(t/9*Math.PI*2);__canal.poner({p:.02+.2*a});__canal.paso(1/24)"
+  }
+ ]
+}
