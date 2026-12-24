@@ -5,6 +5,7 @@
 // conectado = usa y declara · a medias = solo una de las dos · falta = ninguna.
 // no aplica = la pieza lo declara con su razón en <pieza>/motores.json: { "no_aplica": { "Ollin": "por qué esta pieza no lo necesita" } }.
 // Sin razón (menos de 10 letras) sigue contando como falta; si el código sí usa el motor, manda el código.
+// «Aprobada por Gato» sale de docs/aprobadas-por-gato.json, y pide fecha y sus palabras: conectada o en verde no quiere decir aprobada.
 // No pone en rojo: es un tablero. En GitHub escribe la tabla en el resumen de la corrida (GITHUB_STEP_SUMMARY).
 // Autoprueba al final: si el mechero deja de salir con Tlahcuilo, Ollin y Caquiztli conectados (o el microscopio con Maitl), el revisor está roto y falla.
 import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
@@ -18,6 +19,9 @@ const PAGINA = /** @type {Record<string, string>} */ ({ "sub-celula-vegetal": "c
 const MOTORES = ["Maitl", "Ollin", "Tlahcuilo", "Tlamatini", "Caquiztli", "Amatl"];
 const EVENTOS = lee(join(KIT, "sonidos", "eventos.js"));
 /** @type {string[]} */ const avisos = [];
+/** @type {Record<string, { fecha?: string, dijo?: string }>} */ let APROBADAS = {};
+try { APROBADAS = JSON.parse(lee(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "docs", "aprobadas-por-gato.json"))).piezas || {}; } catch { avisos.push("- docs/aprobadas-por-gato.json no se pudo leer: todas salen en «no»"); }
+const aprobada = (/** @type {string} */ id) => { const a = APROBADAS[id]; return a?.fecha && a.dijo ? `sí (${a.fecha})` : "no"; };
 
 /** el código de la página: su entrada y lo que importa fuera del kit; y qué puertas del kit toca */
 function leerPagina(dir) {
@@ -64,14 +68,15 @@ function motoresDe(dir, pieza) {          // dir: la carpeta de la página; piez
 const paginas = readdirSync(RAIZ, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "kit" && existsSync(join(RAIZ, d.name, "index.html"))).map((d) => ({ id: d.name, ...motoresDe(join(RAIZ, d.name, PAGINA[d.name] || ""), join(RAIZ, d.name)) })).filter((p) => p.entradas.length);
 const corto = (e) => (e === "conectado" || e === "falta" || e === "no aplica" ? e : "a medias");
 const aplican = (p) => MOTORES.filter((m) => p.motores[m] !== "no aplica").length;
-const tabla = (lista) => [`| Pieza | ${MOTORES.join(" | ")} | Conectados |`, `|---|${MOTORES.map(() => "---|").join("")}---|`,
-  ...lista.map((p) => `| \`${p.id}\` | ${MOTORES.map((m) => corto(p.motores[m])).join(" | ")} | ${MOTORES.filter((m) => p.motores[m] === "conectado").length} de ${aplican(p)} |`)].join("\n");
+const tabla = (lista, conVisto = false) => [`| Pieza | ${MOTORES.join(" | ")} | Conectados |${conVisto ? " Aprobada por Gato |" : ""}`, `|---|${MOTORES.map(() => "---|").join("")}---|${conVisto ? "---|" : ""}`,
+  ...lista.map((p) => `| \`${p.id}\` | ${MOTORES.map((m) => corto(p.motores[m])).join(" | ")} | ${MOTORES.filter((m) => p.motores[m] === "conectado").length} de ${aplican(p)} |${conVisto ? ` ${aprobada(p.id)} |` : ""}`)].join("\n");
 const piezas = paginas.filter((p) => !EJEMPLOS.includes(p.id)), ejemplos = paginas.filter((p) => EJEMPLOS.includes(p.id));
+for (const id of Object.keys(APROBADAS)) if (!piezas.some((p) => p.id === id)) avisos.push(`- docs/aprobadas-por-gato.json nombra «${id}», que no es una pieza`);
 const medias = paginas.flatMap((p) => MOTORES.filter((m) => p.motores[m].startsWith("a medias")).map((m) => `- \`${p.id}\` · ${m}: ${p.motores[m]}`));
 const razones = paginas.flatMap((p) => Object.entries(p.razones).map(([m, t]) => `- \`${p.id}\` · ${m}: ${t}`));
 const completas = piezas.filter((p) => MOTORES.every((m) => p.motores[m] === "conectado" || p.motores[m] === "no aplica")).length;
 const total = (lista, n) => lista.filter((p) => MOTORES.filter((m) => p.motores[m] === "conectado").length >= n).length;
-const texto = [`## Piezas por motores`, ``, `${piezas.length} piezas · con todos los motores que le aplican: ${completas} · con tres o más: ${total(piezas, 3)} · sin ninguno: ${piezas.length - total(piezas, 1)}`, ``, tabla(piezas), ``,
+const texto = [`## Piezas por motores`, ``, `${piezas.length} piezas · con todos los motores que le aplican: ${completas} · con tres o más: ${total(piezas, 3)} · sin ninguno: ${piezas.length - total(piezas, 1)} · aprobadas por Gato: ${piezas.filter((p) => aprobada(p.id) !== "no").length}`, ``, tabla(piezas, true), ``,
   `### Páginas de ejemplo de los motores`, ``, tabla(ejemplos), ...(medias.length ? [``, `### A medias`, ``, ...medias] : []), ...(razones.length ? [``, `### No aplica (razón declarada en la pieza)`, ``, ...razones] : []), ...(avisos.length ? [``, `### Avisos`, ``, ...avisos] : []), ``].join("\n");
 console.log(texto);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, texto + "\n");

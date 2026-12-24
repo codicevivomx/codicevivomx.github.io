@@ -14,6 +14,7 @@
     "revisar:sonido": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-caquiztli.mjs",
     "revisar:ajustes": "node plantilla/modelos/kit-instrumentos/fuentes/probar-ajustes.mjs",
     "revisar:motores": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-motores.mjs",
+    "revisar:reglas": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-reglas.mjs",
     "pieza:nueva": "node plantilla/modelos/kit-instrumentos/fuentes/pieza-nueva.mjs",
     "revisar:versiones": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-versiones.mjs",
     "github": "node plantilla/modelos/kit-instrumentos/fuentes/resultado-github.mjs"

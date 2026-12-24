@@ -38,6 +38,7 @@ jobs:
       - run: npm run revisar:ajustes
       - run: node plantilla/modelos/kit-instrumentos/fuentes/pr-abierto.mjs --probar   # la regla que decide si el PR ya corre las suites
       - run: npm run revisar:motores        # tablero de piezas por motores: va al resumen de la corrida
+      - run: npm run revisar:reglas         # reglas 4 y 9 de CLAUDE.md: lo nuevo falla; lo viejo sale como pendiente en el resumen
       - run: npm run tipos
       - run: npm run lint
 
