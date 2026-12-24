@@ -1,0 +1,57 @@
+// Prueba de «Entrar a la célula» con toques reales (lección 1), a 360, 390 y 412 px, DPR 3. Espera condiciones, no tiempos
+// fijos (lección 2). Hace el viaje completo con el dedo: acercarse al lente, enfocar, tocar una célula, mirar alrededor,
+// agua con sal, agua, salir. Luego lo mismo con «reducir movimiento», con los botones y con el teclado.
+//   CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-entrar" "node plantilla/interactivos/entrar-celula/pruebas/probar-entrar.mjs <carpeta> [390] [calidad]"
+import { fileURLToPath } from "node:url";
+import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
+
+const RAIZ = fileURLToPath(new URL("../../../", import.meta.url)), SAL = process.argv[2], ANCHOS = (process.argv[3] || "390").split(",").map(Number), CALIDAD = process.argv[4] || "ligera";
+const ALTO = { 360: 640, 390: 844, 412: 915 };
+const A = await arrancar({ raiz: RAIZ, salida: SAL, puerto: 8074, gpu: process.env.GPU !== "0" });
+let mal = 0;
+const revisa = (n, ok, d = "") => { console.log(`${ok ? "bien" : "MAL "} · ${n}${d !== "" ? " · " + d : ""}`); if (!ok) mal++; };
+const estado = async () => JSON.parse(await A.evalua("JSON.stringify(__entrar.estado())"));
+/** espera a que se cumpla algo del estado; regresa el estado (o el último, si no llegó) */
+async function espera(f, ms = 30000) { const t = Date.now(); let s; do { s = await estado(); if (f(s)) return s; await A.w(120); } while (Date.now() - t < ms); return { ...s, tarde: true }; }
+const centro = async (sel) => JSON.parse(await A.evalua(`(()=>{const r=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();return JSON.stringify([r.x+r.width/2,r.y+r.height/2,r.width,r.height])})()`));
+const toca = async (sel) => { const [x, y] = await centro(sel); await A.toque(x, y, 150); };
+const pantalla = async (n) => {
+  const r = JSON.parse(await A.evalua(`(()=>{const v=(e)=>e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden";const h=document.getElementById("haz");
+    return JSON.stringify({ancho:document.documentElement.scrollWidth-innerWidth,acentos:[...document.querySelectorAll(".principal")].filter(v).length,texto:v(h)?h.textContent.length:0,chicos:[...document.querySelectorAll("button,input")].filter(b=>v(b)&&!b.closest("dialog")&&b.getBoundingClientRect().height<43.5).map(b=>b.id),abajo:Math.round(innerHeight-document.querySelector(".abajo").getBoundingClientRect().bottom)})})()`));
+  revisa(`${n}: una instrucción, un acento, botones de 44 px`, r.ancho <= 0 && r.acentos <= 1 && r.texto <= 60 && !r.chicos.length && r.abajo >= 0, JSON.stringify(r));
+};
+const foto = (n) => A.foto(`${n}.png`);
+
+for (const ancho of ANCHOS) {
+  const alto = ALTO[ancho], url = `interactivos/entrar-celula/index.html?calidad=${CALIDAD}`, op = { ancho, alto, dpr: 3, movil: true, listo: "!!window.__entrar" }, N = (t) => `${ancho} · ${t}`;
+  await A.abrir(url, op); await pantalla(N("portada"));
+  revisa(N("el 3D no se pide hasta tocar"), !(await A.evalua('performance.getEntriesByType("resource").some(r=>/\\.glb|campo-/.test(r.name))')));
+  await toca("#b-haz"); let s = await espera((x) => x.etapa === "viaje", 60000); revisa(N("abre el microscopio"), s.etapa === "viaje"); await pantalla(N("microscopio"));
+  await A.arrastrar(ancho / 2, alto * 0.55, 0, -alto * 0.1, 8, 25); await A.w(500); s = await estado(); revisa(N("un arrastre corto acerca un poco y ahí se queda"), s.etapa === "viaje" && s.p > 0.05 && s.p < 0.3, s.p.toFixed(2));
+  await A.arrastrar(ancho / 2, alto * 0.6, 0, -alto * 0.45, 16, 25); s = await espera((x) => x.etapa === "campo"); revisa(N("el dedo lleva al lente"), s.etapa === "campo" && s.p === 1);
+  revisa(N("llega borroso"), !s.nitido); await pantalla(N("campo borroso"));
+  await A.toque(ancho / 2, alto * 0.5, 300); revisa(N("borroso no deja entrar"), (await estado()).etapa === "campo");
+  { const [x, y, w] = await centro("#r-enfoque"), x0 = x - w / 2 + 17 + (w - 34) * 0.18, x1 = x - w / 2 + 17 + (w - 34) * 0.62; await A.arrastrar(x0, y, x1 - x0, 0, 14, 25); }
+  s = await espera((x) => x.nitido, 4000); revisa(N("enfoca con el dedo"), s.nitido); await A.w(400); await foto(`${ancho}-a-campo`); await pantalla(N("campo nítido"));
+  await A.toque(ancho / 2 + 2, alto / 2 - (ancho * 0.94) / 2 - 24, 200); revisa(N("tocar fuera del campo no entra"), (await estado()).etapa === "campo");
+  await toca("#senal"); s = await espera((x) => x.etapa !== "campo", 3000); revisa(N("tocar la célula entra"), s.etapa === "entra" && s.elegida === "A", s.elegida);
+  await espera((x) => x.e > 0.4); revisa(N("sale el letrero «es un modelo»"), !(await A.evalua('document.getElementById("letrero").hidden')) && (await A.evalua('document.getElementById("letrero").textContent')).includes("modelo"));
+  s = await espera((x) => x.etapa === "dentro"); revisa(N("llega adentro"), s.etapa === "dentro" && s.V === 1); await pantalla(N("dentro"));
+  await A.arrastrar(ancho * 0.7, alto * 0.45, -ancho * 0.4, 0, 12, 25); const s2 = await estado(); revisa(N("el dedo gira la vista"), Math.abs(s2.yaw - s.yaw) > 0.2, s2.yaw.toFixed(2));
+  await A.arrastrar(ancho * 0.3, alto * 0.45, ancho * 0.4, 0, 12, 25); await foto(`${ancho}-b-dentro`);
+  await toca("#b-haz"); s = await espera((x) => x.V < 0.9, 20000); revisa(N("con sal, el agua sale"), s.V < 0.9 && s.modo === "sal", s.V.toFixed(2)); await foto(`${ancho}-c-sale`);
+  s = await espera((x) => x.modo === "seca", 30000); revisa(N("la membrana se despega"), s.modo === "seca" && s.V < 0.6 && s.T > 0.4, `V ${s.V.toFixed(2)}`); await pantalla(N("despegada")); await foto(`${ancho}-d-seca`);
+  await toca("#b-haz"); s = await espera((x) => x.modo === "llena", 40000); revisa(N("con agua, regresa"), s.modo === "llena" && s.V > 0.99, s.V.toFixed(2));
+  await toca("#b-haz"); s = await espera((x) => x.etapa === "sale", 3000); s = await espera((x) => x.etapa === "viaje" && x.p === 0, 30000); revisa(N("sale por el lente al microscopio"), s.etapa === "viaje" && s.p === 0 && s.e === 0); await foto(`${ancho}-e-regreso`);
+  // otra vez, con botones y teclado
+  await toca("#b-haz"); s = await espera((x) => x.etapa === "campo"); revisa(N("«Acercar» también llega"), s.etapa === "campo" && s.nitido); await A.evalua('document.getElementById("lienzo").focus()');
+  for (const t of ["keyDown", "keyUp"]) await A.cdp("Input.dispatchKeyEvent", { type: t, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+  s = await espera((x) => x.etapa === "dentro"); revisa(N("con Enter también se entra"), s.etapa === "dentro"); await toca("#b-regresar"); s = await espera((x) => x.etapa === "viaje" && x.p === 0); revisa(N("la flecha saca de la célula"), s.etapa === "viaje");
+  await toca("#b-datos"); revisa(N("«De dónde sale» abre y trae fuentes"), (await A.evalua('document.getElementById("d-datos").open && document.querySelectorAll("#fuentes a").length')) >= 5); await foto(`${ancho}-f-fuentes`); await A.evalua('document.getElementById("d-datos").close()');
+  // reducir movimiento: fundidos, sin viaje
+  await A.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] }); await A.abrir(url, op); await toca("#b-haz"); await espera((x) => x.etapa === "viaje", 60000);
+  await toca("#b-haz"); const vistos = new Set(); for (let i = 0; i < 25; i++) { const x = await estado(); vistos.add(x.p); if (x.etapa === "campo") break; await A.w(60); }
+  revisa(N("reducir movimiento: salta con un fundido"), [...vistos].every((x) => x === 0 || x === 1) && vistos.has(1), [...vistos].join(",")); await A.cdp("Emulation.setEmulatedMedia", { features: [] });
+}
+revisa("consola limpia", !A.consola.length, A.consola.slice(0, 4).join(" | "));
+await A.cerrar(); console.log(mal ? `${mal} MAL` : "TODO BIEN"); process.exit(mal ? 1 : 0);

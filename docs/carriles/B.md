@@ -1629,3 +1629,18 @@ Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dent
 - (25) **A · estándar y auditoría:** las piezas ya no traen botón de sonido suelto ni recorrido de bienvenida: el volumen está en Ajustes y la práctica empieza
   directo. El estándar todavía pide los dos.
 - (26) **C · sonido:** `vacunas/tarjeta.elige` sigue declarado y ya no suena.
+
+### 24 dic · prototipo «Entrar a la célula» · rama `unidades/entrar-celula`
+
+- **Qué es:** `plantilla/interactivos/entrar-celula/`, una página aparte. Microscopio → lente → campo real a 400× → una célula → adentro, con agua con sal y
+  agua → de regreso. No reemplaza a la célula actual hasta que Gato lo apruebe.
+- **Qué usa de otros:** el modelo ligero del microscopio (A), `osmosis.js`, Caquiztli, los ajustes y la calidad del kit, y la interfaz 1.0. No se tocó el kit.
+- **Dato que falta:** lo profunda que es la célula, el ancho exacto del campo y la velocidad del citoplasma. La página lo dice en «De dónde sale».
+- **Rendimiento sin medir.**
+
+**Pedidos que salen del prototipo** (solo si Gato lo aprueba)
+- (27) **A · Tlahcuilo:** un material de «agua con color»: cuánta luz quita según lo que atraviesa, y haces vistos de lado. Hoy vive en
+  `entrar-celula/sombreadores.js`; también serviría para el paramecio y los frascos.
+- (28) **A · microscopio:** el lente que deja ver el campo y por el que pasa la cámara (`aparato.js` y `campo.js`). Conviene que sea del microscopio.
+- (29) **C · Caquiztli:** sonidos para tres momentos: cruzar el lente, el agua que sale y la membrana que se despega. Hoy solo suena un toque.
+- (30) **F · interfaz:** `piezas.js` truena si un `.desliza` no trae `<output>`, y el aviso de error tapa la página. Bastaría con revisar que exista.
