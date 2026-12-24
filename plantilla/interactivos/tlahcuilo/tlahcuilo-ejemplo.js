@@ -7,6 +7,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { crearCalidad } from "../kit/calidad.js";
+import { crearCamara } from "../kit/camara.js";
 import { uSolVista } from "../kit/npr.js";
 import { crearTlahcuilo, VERSION } from "../kit/tlahcuilo.js";
 import manifiesto from "../microscopio-demo/niveles.json" with { type: "json" };
@@ -20,7 +21,8 @@ const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: tr
 const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
 const controles = new OrbitControls(camara, renderer.domElement);
 const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();
-camara.position.set(0.55, 0.42, 0.75); controles.target.set(0, 0.16, 0); controles.enablePan = false; controles.update();
+function ponerCamara() { camara.position.set(0.55, 0.42, 0.75); controles.target.set(0, 0.16, 0); controles.update(); }
+ponerCamara();
 $("lienzo").append(renderer.domElement);
 function ajustar() {
   const c = $("lienzo"), w = c.clientWidth, h = c.clientHeight;
@@ -35,6 +37,10 @@ const T = crearTlahcuilo({
   calca: (_, nodo) => nodo === "micro_laminilla",                       // lo que no lleva tinta de pantalla en deluxe
   alCambiar: () => pintar(),
 });
+
+// la cámara del kit: topes, acercamiento y rescate; la página solo dice qué hay en la escena y cuál es la vista completa
+const mallas = () => { const m = /** @type {any[]} */ ([]); escena.traverseVisible((o) => { if (/** @type {any} */ (o).isMesh) m.push(o); }); return m; };
+const CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas, lejos: () => 1.1, volver: ponerCamara });
 
 // 3 · el estado vive en la página y se escribe en los nodos del esqueleto, que son los mismos en todos los niveles
 const platina = T.nodos.micro_platina, CERO = platina.position.y;
@@ -51,7 +57,7 @@ $("niveles").addEventListener("click", (/** @type {any} */ e) => { const n = e.t
 // 5 · empezar y un ciclo: cuadro() atiende los cambios de nivel y dibujar() pinta
 T.empezar().then(pintar, () => { $("estado").textContent = "No se pudo cargar el modelo. Revisa tu conexión y vuelve a abrir la página."; });
 renderer.setAnimationLoop((t) => {
-  controles.update(); T.cuadro(t);
+  CAM.revisar(t); controles.update(); T.cuadro(t);
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
   T.dibujar(escena, camara); CAL.cuadro(t);
 });

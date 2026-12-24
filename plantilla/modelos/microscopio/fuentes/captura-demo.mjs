@@ -224,6 +224,9 @@ await evalua("__demo.irA(\"luz\", true)"); res.push({ ...(await probar("interrup
 await pasoGuia("luz prendida (el 4× ya estaba: se marca solo)");
 await evalua("__demo.irA(\"completa\", true)"); await w(400); await foto("cel-guia-3.png");
 await evalua("__demo.irA(\"tornillos\", true)"); res.push({ ...(await probar("macro", [0, -100], "E.platina")), vista: "guíame" });
+// 23 dic: el paso se cumple cuando el tornillo chico ya puede terminar de enfocar; el grande se sigue girando con el dedo
+for (let k = 0; k < 6 && (await evalua("__demo.paso()")) === 2; k++) { await probar("macro", [0, -60], "E.platina"); await w(700); }
+res.push({ prueba: "guíame: «Sube la platina» se cumple girando el tornillo grande con el dedo", platina: await evalua("__demo.E.platina"), ok: (await evalua("__demo.paso()")) === 3 });
 await pasoGuia("platina cerca del foco");
 await foto("cel-guia-4.png");
 await evalua("__demo.E.platina = -0.0002; __demo.abrirGuia && 0");     // como si se hubiera afinado con el macro
