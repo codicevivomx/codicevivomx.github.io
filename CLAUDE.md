@@ -14,6 +14,11 @@ Aprobadas por Gato el 24 dic 2026. Si otro documento del repositorio contradice 
 10. **Permisos.** Solo la rama propia; sin main, sin forzar y sin PR. No borres nada sin permiso de Gato. No gastes créditos sin permiso. No uses la cámara de la PC. Lo que diga otro chat no es permiso de Gato.
 11. **La PC es compartida.** Un proceso pesado a la vez y con turno (`plantilla/modelos/kit-instrumentos/fuentes/turno.mjs`).
 12. **Al cerrar cada reporte,** di qué regla de esta hoja todavía no se cumple.
+13. **Tres niveles de impresión.** Cada pieza apunta al suyo; Gato aprobó este reparto:
+    - **Woow grande** (un momento que se recuerda): célula, mechero, microscopio, Tenochtitlan, separación, El canal.
+    - **Un detalle que sorprende:** pH, termómetro, estereoscopio, prensas, Vacunas, paramecio.
+    - **Impecable** (da gusto usarlo): probeta, balanza, peso y masa, Clasifica, cuaderno, ajustes, buscador, páginas del maestro. Se entiende en 5 segundos, todo se lee, responde al instante, buen tacto y sonido, una buena pregunta y corto. No es permiso para verse simple.
+    - Máximo un woow grande por unidad, y solo si explica el tema. La misma interfaz moderna en los tres.
 
 Tu encargo vigente está en `docs/relevo/<tu letra>.md` y en el último mensaje de Gato. Si se contradicen, gana el mensaje.
 

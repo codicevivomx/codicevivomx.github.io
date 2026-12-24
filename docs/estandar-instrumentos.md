@@ -6,6 +6,7 @@ probeta…). Nace del microscopio. Se lee junto con `docs/metodo-piezas.md` (có
 
 **Primero van las [reglas de Gato](../CLAUDE.md).** Si algo de aquí las contradice, ganan ellas. Corregido el 24 dic: sin crema, papel, cantos
 gastados ni tornillos por obligación.
+Este estándar es el piso de todas las piezas. Cuánto debe impresionar cada una lo dice la regla 13: woow grande, un detalle que sorprende o impecable.
 
 **Ventaja que defendemos** (comparado con BioNetwork, LabXchange, Labster): el instrumento se mueve con la mano,
 como el real; los errores tienen consecuencias; la guía es interactiva (no texto); español y escuelas mexicanas;
