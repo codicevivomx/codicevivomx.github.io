@@ -57,7 +57,7 @@ vec3 lejos(vec3 o, vec3 d, bool fina) {
   bool mesa = false; vec3 p = o; float mate = 1.;
   if (d.y < 0.) { float t = (MESA - o.y) / d.y; vec3 q = o + d * t; if (q.z > FONDO) { mesa = true; p = q; d.y = -d.y; } }
   vec3 w = p + d * ((FONDO - p.z) / min(d.z, -.02)); float v = smoothstep(-4., 60., w.y);
-  vec3 c = mix(vec3(.006, .012, .022), vec3(.003, .007, .014), v) + vec3(.008, .022, .038) * exp(-dot(w.xy - vec2(4., 14.), w.xy - vec2(4., 14.)) * .0016) + proyecta(w.xy, fina);
+  vec3 c = mix(vec3(.0035, .007, .013), vec3(.002, .004, .008), v) + vec3(.004, .012, .021) * exp(-dot(w.xy - vec2(4., 14.), w.xy - vec2(4., 14.)) * .0016) + proyecta(w.xy, fina);
   if (!mesa) return c;
   // la mesa: piedra oscura y pulida. Refleja la pared y recoge una mancha de luz que sale del pie de cada probeta
   float cerca = smoothstep(FONDO, 0., p.z), grano = fina ? ruido(p * vec3(2.2, 1., 2.2)) * .5 + ruido(p * vec3(9., 1., 9.)) * .5 : .5; vec3 m = vec3(.013, .020, .031) * (.75 + .5 * grano) + c * mix(.42, .16, cerca) * (.8 + .4 * grano);
@@ -107,10 +107,11 @@ vec3 pinta(vec3 pm, vec3 d, int k, int tipo) {
     float e = pow(max(0., dot(reflect(d, n), L1)), mix(12., 55., mojado)); return a * luz + vec3(.75, .92, 1.) * e * mix(.05, .42, mojado) * (1. - .7 * hundido); }
   if (tipo >= 3) {                                                                              // los dos dorados: el oro, liso y abollado; la pirita, cubos con rayitas
     vec3 tinte; float aspero;
-    if (tipo == 4) { vec3 e = vec3(ruido(p * 5.5), ruido(p * 5.5 + 7.), ruido(p * 5.5 + 13.)) - .5; n = normalize(n + .55 * e + .16 * (vec3(ruido(p * 19.), ruido(p * 19. + 5.), ruido(p * 19. + 9.)) - .5)); tinte = vec3(1., .66, .16); aspero = .30; }
-    else { int cual = cubo(enCubo(p, 0), .825) < .02 ? 0 : cubo(enCubo(p, 1), .772) < .02 ? 1 : 2; vec3 q = enCubo(p, cual), a = abs(q) / (cual == 0 ? .825 : cual == 1 ? .772 : .44); float raya = a.y > max(a.x, a.z) ? q.x : a.x > a.z ? q.z : q.y; n = normalize(n + vec3(.0, .11, .0) * sin(raya * 62. + 2. * ruido(q * 3.)) + .10 * (vec3(ruido(q * 9.), ruido(q * 9. + 4.), ruido(q * 9. + 8.)) - .5)); tinte = vec3(.80, .66, .36) * (.82 + .3 * ruido(q * 7.)); aspero = .42; }
-    vec3 rr = reflect(d, n), cc = cuarto(p, rr) * .8 + cuarto(p, normalize(rr + n * aspero)) * .7; float b1 = max(0., dot(n, L1)), b2 = max(0., dot(n, L2));
-    return tinte * (cc * 1.25 + vec3(.80, .92, 1.) * b1 * .62 + vec3(1., .74, .46) * b2 * .40 + vec3(.11, .12, .14) * (.5 + .5 * n.y) + vec3(.55, .85, 1.) * causticas(pm) * hundido * .30) + tinte * vec3(1., .98, .92) * pow(max(0., dot(rr, L1)), tipo == 4 ? 26. : 44.) * .9; }
+    if (tipo == 4) { vec3 e = vec3(ruido(p * 5.5), ruido(p * 5.5 + 7.), ruido(p * 5.5 + 13.)) - .5; n = normalize(n + .55 * e + .16 * (vec3(ruido(p * 19.), ruido(p * 19. + 5.), ruido(p * 19. + 9.)) - .5)); tinte = vec3(1., .62, .17); aspero = .35; }
+    else { float c0 = cubo(enCubo(p, 0), .825), c1 = cubo(enCubo(p, 1), .772), c2 = cubo(enCubo(p, 2), .44); int cual = c0 < min(c1, c2) ? 0 : c1 < c2 ? 1 : 2; vec3 q = enCubo(p, cual), a = abs(q) / (cual == 0 ? .825 : cual == 1 ? .772 : .44); float raya = a.y > max(a.x, a.z) ? q.x : a.x > a.z ? q.z : q.y; n = normalize(n + .10 * (vec3(ruido(q * 5.), ruido(q * 5. + 4.), ruido(q * 5. + 8.)) - .5)); float canto = smoothstep(.90, .985, a.x + a.y + a.z - max(a.x, max(a.y, a.z)) - min(a.x, min(a.y, a.z)));
+      tinte = vec3(.86, .72, .42) * (.70 + .55 * ruido(vec3(raya * 34., 3., 7.))) * (.45 + .95 * smoothstep(-1.5, 1.5, dot(q / (cual == 0 ? .825 : cual == 1 ? .772 : .44), vec3(-.4, .9, .5)))) * (1. - .55 * smoothstep(.74, .86, ruido(q * 15.))) + vec3(.55, .50, .36) * canto; aspero = .25; }
+    vec3 rr = reflect(d, n), cc = cuarto(p, rr) * .5 + cuarto(p, normalize(rr + n * aspero)) * .5 + cuarto(p, normalize(rr + n * 2. * aspero)) * .5; cc = mix(cc, vec3(dot(cc, vec3(.4, .4, .2))), .8); float b1 = max(0., dot(n, L1)), b2 = max(0., dot(n, L2));
+    return tinte * (cc * 1.25 + vec3(1., .95, .86) * b1 * .62 + vec3(1., .82, .62) * b2 * .30 + vec3(.11, .12, .14) * (.5 + .5 * n.y) + vec3(.55, .85, 1.) * causticas(pm) * hundido * .30) + tinte * vec3(1., .98, .92) * pow(max(0., dot(rr, L1)), tipo == 4 ? 26. : 44.) * .9; }
   float surco = p.y < 1.1 && p.y > -2.5 ? mix(.42, 1., smoothstep(.424, .456, length(p.xz))) : 1.; vec3 r = reflect(d, n), c = cuarto(p, r) * vec3(.93, .94, .95); return (c * 1.35 + vec3(.62, .65, .70) * luz * .46) * surco + vec3(.9, .97, 1.) * pow(max(0., dot(r, L1)), 40.) * .8;
 }
 

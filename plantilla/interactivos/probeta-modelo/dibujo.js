@@ -46,9 +46,9 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   function momento(m) {
     const w = ola(m.donde), f = m.fuerza, c = O().COSAS[m.donde]; despierta();
     if (m.que === "entra_al_agua") {
-      w.v[2] -= 6.2 * f; w.v[0] += 3.2 * f * (c.giro >= 0 ? 1 : -1); w.v[1] += 1.8 * f; const n = Math.round(2 + 11 * f), r0 = { piedra: 1.08, tornillo: 0.6, pirita: 1.0, oro: 0.7 }[c.figura];
+      w.v[2] -= 6.2 * f; w.v[0] += 3.2 * f * (c.giro >= 0 ? 1 : -1); w.v[1] += 1.8 * f; const n = Math.round(7 + 7 * f), r0 = { piedra: 1.08, tornillo: 0.6, pirita: 1.0, oro: 0.7 }[c.figura];
       // entran pegadas al objeto, casi todas del lado que se ve; se van soltando de a poco y unas cuantas se quedan un buen rato
-      for (let i = 0; i < n; i++) { const a = Math.random() * (i % 4 ? 3.14 : 6.28), u = 0.85 * Math.random() * (i % 3 ? 1 : -1), r = r0 * (c.figura === "tornillo" ? 1 : Math.sqrt(1 - u * u)); burbujas.push({ id: m.donde, a, x: Math.cos(a) * r, z: Math.sin(a) * r, dy: c.abajo_cm * u, y: c.y + c.abajo_cm * u, r: 0.025 + 0.045 * Math.random() ** 2, espera: i % 4 === 1 ? 6 + 8 * Math.random() : 0.5 + 2.4 * Math.random() }); }
+      for (let i = 0; i < n; i++) { const a = Math.random() * (i % 4 ? 3.14 : 6.28), u = 0.85 * Math.random() * (i % 3 ? 1 : -1), r = r0 * (c.figura === "tornillo" ? 1 : Math.sqrt(1 - u * u)); burbujas.push({ id: m.donde, a, x: Math.cos(a) * r, z: Math.sin(a) * r, dy: c.abajo_cm * u, y: c.y + c.abajo_cm * u, r: 0.04 + 0.055 * Math.random() ** 2, espera: i % 4 === 1 ? 6 + 8 * Math.random() : 0.5 + 2.4 * Math.random() }); }
       if (f > 0.35 && !quieto()) for (let i = 0; i < Math.round(16 * f); i++) { const l = Math.random() < 0.5 ? -1 : 1, a = 0.75 + 0.35 * Math.random(); gotas.push({ id: m.donde, x: l * a, y: c.mL * CM_POR_ML, vx: -l * (2 + 5 * Math.random()) * f, vy: (26 + 34 * Math.random()) * f, r: 0.035 + 0.05 * Math.random() }); }
     } else if (m.que === "toca_agua") { w.v[2] -= 1.6 * f + 0.6; w.v[0] += 1.2 * f; }
     else if (m.que === "toca_vidrio" || m.que === "topa") { w.v[0] += (c.giro < 0 ? -1 : 1) * (1.5 * f + 0.3); tiembla[m.donde] = performance.now(); }

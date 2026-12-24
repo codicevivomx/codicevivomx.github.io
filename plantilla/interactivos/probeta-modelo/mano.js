@@ -8,7 +8,7 @@ export const conMano = () => (/** @type {any} */ P) => {
   const nombre = { t1: "la piedra", t2: "el tornillo", t3: "la primera", t4: "la segunda" };
   let toco = false, enOjo = false, aviso = 0, ya = 0;
   const nota = P.$("aviso"), decir = (t) => { nota.textContent = t; };       // lo escribe esta pieza o el cuaderno: se ve un rato y se va
-  new MutationObserver(() => { if (!nota.textContent) return; nota.dataset.ver = "si"; clearTimeout(aviso); aviso = window.setTimeout(() => { delete nota.dataset.ver; window.setTimeout(() => { if (!nota.dataset.ver) nota.textContent = ""; }, 300); }, 2600); }).observe(nota, { childList: true });
+  new MutationObserver(() => { if (!nota.textContent) return; const libro = nota.textContent.startsWith("Guardado") && document.querySelector("#barra .cv-amatl-boton"); if (libro) { libro.dataset.guardo = "si"; window.setTimeout(() => { delete libro.dataset.guardo; nota.textContent = ""; }, 1800); return; } nota.dataset.ver = "si"; clearTimeout(aviso); aviso = window.setTimeout(() => { delete nota.dataset.ver; window.setTimeout(() => { if (!nota.dataset.ver) nota.textContent = ""; }, 300); }, 2600); }).observe(nota, { childList: true });
   const coloca = (el, x, y, w, h) => { el.style.transform = `translate(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px)`; el.style.width = w.toFixed(1) + "px"; el.style.height = h.toFixed(1) + "px"; };
 
   /** un dedo sobre una zona. mueve(dx, dy) en píxeles desde el último aviso; un toque que casi no se mueve también se avisa */
@@ -43,7 +43,7 @@ export const conMano = () => (/** @type {any} */ P) => {
   arrastra(liga, { toma(e) { toco = true; CT().tomar(v().marca); ligaA(e.clientY); }, mueve(_x, dy) { if (v().marca) CT().empujar(v().marca, -dy / V().k / CM_POR_ML); },
     suelta() { const m = v().marca; if (!m) return; CT().soltar(m); CT().poner(m, Math.min(80, Math.max(45, Math.round(P.E[m])))); toco = false; P.motores.Tlamatini.marcar(P.E[m]); } });
   liga.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key], m = v().marca; if (s && m) { e.preventDefault(); toco = true; CT().poner(m, Math.round(P.E[m]) + s); } else if (m && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toco = false; P.motores.Tlamatini.marcar(P.E[m]); hilos[V().tubos().length - 1].focus(); } });
-  arrastra(ojo, { toma() { enOjo = true; CT().tomar("ojos"); }, mueve(_x, dy) { CT().empujar("ojos", -dy / V().pxOjo()); }, suelta() { enOjo = false; CT().soltar("ojos"); } });
+  arrastra(ojo, { toma() { enOjo = true; CT().tomar("ojos"); }, mueve(_x, dy) { CT().empujar("ojos", -dy / V().pxOjo()); }, suelta() { enOjo = false; CT().soltar("ojos"); if (Math.abs(P.E.ojos) < 3) P.poner("ojos", 0); } });      // cerca basta: encaja
   ojo.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (s) { e.preventDefault(); CT().poner("ojos", Math.abs(P.E.ojos + 2 * s) < 1.5 ? 0 : P.E.ojos + 2 * s); } });
   arrastra(P.$("agua"), { toca: tocar });
 

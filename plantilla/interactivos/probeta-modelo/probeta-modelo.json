@@ -274,9 +274,11 @@
   "sonidos": {
     "muesca": {
       "liga_t1": "liga.brinca",
-      "liga_t2": "liga.brinca",
-      "ojos": "ojos.encajan"
-    }
+      "liga_t2": "liga.brinca"
+    },
+    "hechos": [
+      { "cuando": "abs(ojos) < 0.6", "suena": "ojos.encajan" }
+    ]
   },
   "guia": [
     {
@@ -341,7 +343,7 @@
     {
       "id": "oro_mete",
       "titulo": "Una es de oro. ¿Cuál?",
-      "texto": "La otra es pirita, «el oro de los tontos». Las dos pesan 40 gramos. Mételas al agua.",
+      "texto": "La otra es pirita, «el oro de los tontos». Las dos marcan 40 gramos en la balanza. Mételas al agua.",
       "se_cumple": "cubierto_t3 y cubierto_t4 y calmado_t3 y calmado_t4",
       "reposo_ms": 600,
       "al_empezar": {
@@ -502,7 +504,7 @@
         "marca": "liga_t2",
         "predice": {
           "titulo": "El tornillo pesa más. ¿Subirá más?",
-          "texto": "La piedra pesa 24 gramos y el tornillo, 31. Mueve la liga hasta donde creas.",
+          "texto": "La balanza marcó 24 gramos con la piedra y 31 con el tornillo. Mueve la liga hasta donde creas.",
           "al_empezar": {
             "escena": "dos",
             "ojos": 0
