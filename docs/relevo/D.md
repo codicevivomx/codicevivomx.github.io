@@ -12,10 +12,12 @@
 | 4 · `kit/minijuego.js` | Escrito; falta correr `probar-minijuego.mjs` en Chrome |
 | 5 · Dentro de la flama (para C) | Hecho: térmico 1.6.0, `cono_m` y `M.enFlama` (`1dbade25`) |
 | 6 · Arreglos chicos | Hecho: `revisar:reglas` ve paneles escritos en JS y letra con serifas; la prensa hidráulica no cuenta; se borraron `plantilla-pieza/pieza.js` y `pieza.json`, con permiso de FABRICA.md; reglas 7, 14 y 15 en `CLAUDE.md` |
-| 7 · Recibir las ramas `conectar/<pieza>`, una por una | Espera a la base. También Maitl 1.8 y 1.9 de A (freno del agua, contacto, mano transparente) y el módulo de ósmosis de B |
+| 7 · Recibir las ramas `conectar/<pieza>`, una por una | Espera a la base. Maitl 1.10.2 de A ya está unido (`22b02822`), solo sus archivos: la rama de A trae la interfaz 1.0 y no se une entera; Tlahcuilo 1.3.0 espera a que A lo vea en Chrome. El módulo de ósmosis de B entra con su célula, cuando B la pruebe en Chrome; pasa a `kit/ollin/` |
 | 8 · El molde copia la probeta y ofrece la banda de predicción | Espera a que Gato apruebe la probeta |
 
 **Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. En la fila: `toques.mjs`, siete caminos para ver cuándo pasa.
+
+**Chrome detenido (24 dic, 14:20):** quedan 14 GB en el disco y el mínimo es 20: el archivo de paginación de Windows creció a 30 GB. Solo Gato puede cerrar programas o reiniciar. No se baja el mínimo.
 
 **Cuadros vacíos (reporte de C):** al bajar la calidad salían 2 y ahora 0 en las diez piezas (`kit/calidad.js`, `probar-cuadro-vacio.mjs`). Al esconderse la barra del navegador siguen saliendo 2 en todas las piezas viejas: su ResizeObserver borra el lienzo después de pintar. En el molde ya está corregido; en las viejas, cada dueño.
 
