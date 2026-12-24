@@ -183,7 +183,7 @@
       "id": "tubo_caliente",
       "tipo": "bool",
       "inicial": false,
-      "lo_cambia": "desde 20 s de flama (3 s si se cala) y hasta 120 s después de apagar (el tiempo corre rápido al esperar)"
+      "lo_cambia": "desde 20 s de flama (3 s si se cala) y hasta 120 s después de apagar (se puede adelantar el tiempo)"
     },
     {
       "id": "gas_suelto_s",
@@ -304,7 +304,7 @@
       "id": "tubo_c",
       "tipo": "numero",
       "inicial": 0,
-      "lo_cambia": "°C del agua (ritmo ilustrativo, verificar)"
+      "lo_cambia": "°C del agua (Ollin: nunca pasa de su punto de ebullición en ese lugar)"
     },
     {
       "id": "tubo_en_flama",
@@ -316,7 +316,7 @@
       "id": "tubo_hierve",
       "tipo": "bool",
       "inicial": false,
-      "lo_cambia": "hierve moviéndolo (sin brincar)"
+      "lo_cambia": "el agua hierve (Ollin: según la presión del lugar)"
     },
     {
       "id": "boca_a_la_camara",
@@ -652,7 +652,7 @@
     {
       "id": "enfriar",
       "titulo": "Espera",
-      "texto": "No toques el tubo: espera a que se enfríe (aquí el tiempo corre rápido).",
+      "texto": "No toques el tubo: espera a que se enfríe. Si no quieres esperar, toca «Adelantar el tiempo».",
       "control": null,
       "se_cumple": "no tubo_caliente"
     },
@@ -1237,7 +1237,7 @@
         {
           "id": "c_enfriar",
           "titulo": "Espera",
-          "texto": "No la toques: espera a que la cápsula se enfríe (aquí el tiempo corre rápido).",
+          "texto": "No la toques: espera a que la cápsula se enfríe. Si no quieres esperar, toca «Adelantar el tiempo».",
           "control": null,
           "se_cumple": "capsula_c <= 45"
         },

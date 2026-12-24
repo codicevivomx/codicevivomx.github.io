@@ -20,6 +20,7 @@
 </script>
 <!-- armado:inicio entrada="mechero.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/mechero.js">
+<link rel="modulepreload" href="armado/parte-XZBDL3TU.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./mechero.js" : "./armado/mechero.js");</script>
 <!-- armado:fin -->
 </head>
@@ -96,6 +97,10 @@
       </div>
     </details>
     <div class="zona-conocer">
+    <div id="tiempo" class="tiempo" hidden>
+      <button id="b-adelantar" class="boton" type="button">Adelantar el tiempo</button>
+      <output id="tiempo-reloj" class="tiempo-reloj" aria-live="off" hidden></output>
+    </div>
     <div id="conocer-banda" class="conocer-banda" hidden><span>Toca una parte para conocerla</span>
       <button id="b-recorrido" type="button" class="secundario">Conocer las partes</button>
       <button id="b-usar" type="button">Volver a Usar</button></div>

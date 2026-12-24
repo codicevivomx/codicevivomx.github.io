@@ -110,6 +110,33 @@ tiempo y lo demás que hay son páginas generales que dicen de 10 a 15 s. La tar
 
 **Decidido el 22 dic:** el aire que tiembla va en ligera y alta; en deluxe queda apagado, pendiente de A.
 
+## Paso 5: el agua del tubo sale de Ollin
+
+**Hecho.** `mechero/tubo.js` declara un tubo de borosilicato con 8 mL de agua. Calentar, hervir, evaporar y enfriar salen de la mesa de
+Ollin, la misma del gas y la flama. Se borró la cuenta propia y sus números fijos: 7 °C por segundo, el tope de 100, el 98 y los umbrales
+de burbujas, vaho y vapor, que ahora dependen del punto de ebullición.
+
+- **El hervor sale del lugar** (Ajustes: ciudad o altitud; por omisión, Ciudad de México). No hay un número escrito en la pieza.
+- **Una sola cuenta.** El brinco del agua saca agua y calor de la mesa. Va a un objeto «salpicadura» hasta que Ollin tenga una acción para
+  derramar (pedido 13 a D).
+- **El dedo y la mano miran el vidrio**, no el agua.
+- **Tiempo real.** Si la espera pasa de 30 s sale «Adelantar el tiempo», con su reloj. Los peligros siguen contando y lo detienen.
+  Se quitó el enfriado 12 veces más rápido que estaba escondido en «enfriar» y «c_enfriar».
+
+| | Antes | Ciudad de México | Veracruz |
+|---|---|---|---|
+| Temperatura del hervor | 98 a 100 °C, fija | 92.4 °C | 100.0 °C |
+| Hierve, llave a la mitad | ≈ 12 s | 35.4 s | 38.7 s |
+| Hierve, llave al tope | ≈ 12 s | 20.8 s | sin tabla |
+| Se seca, llave al tope | nunca | 111 s | 113 s |
+| El vidrio baja a 44 °C | ≈ 60 s de constante | 385 s | 416 s |
+| El tubo del mechero se enfría | 10 s (a escondidas, 12×) | 120 s, o 4 s adelantando | igual |
+
+**Con cuenta propia todavía** (paso 6, faltan datos de material): el tubo de latón del mechero, la cápsula y las pinzas. La masa y las
+áreas del tubo de ensayo son cuentas de su geometría: «verificar». El paso «c_azul» todavía avanza por segundos en la flama.
+
+Pruebas: `probar-tubo.mjs` (node, dos lugares) y `SOLO=tubo,fisica,manos` en Chrome.
+
 ## Qué código propio se borra
 
 | Archivo | Se borra | Lo sustituye | Paso |

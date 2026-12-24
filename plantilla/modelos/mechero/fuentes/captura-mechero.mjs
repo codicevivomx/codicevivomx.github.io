@@ -137,6 +137,9 @@ async function arrastrar(x, y, dx, dy, pasos = 12) {
 const M = (expr) => evalua(`JSON.stringify(__mechero.${expr})`).then((t) => (t === undefined ? undefined : JSON.parse(t)));
 const E = (campo) => M(`E.${campo}`);
 const errores = async (e) => (await M("sesion()")).errores[e] || 0;
+// «Adelantar el tiempo» con un toque real, si está a la vista
+const botonDe = async (id) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.getElementById("${id}"); return b && b.offsetParent ? b.getBoundingClientRect() : null; })())`));
+async function adelantar() { const b = await botonDe("b-adelantar"); if (b) await toque(b.x + b.width / 2, b.y + b.height / 2); return !!b; }
 async function hastaQue(f, ms = 8000) { for (let t = 0; t < ms; t += 100) { if (await f()) return true; await w(100); } return false; }
 // los Guíame (el del mechero y los de las dos prácticas) se recorren completos, con toques reales, en los tres anchos de
 // celular y en PC (18 dic: 1552 × 762, la pantalla donde a Gato le tronó «Combustión»); ANCHO=412 corre uno solo
@@ -443,7 +446,7 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
     for (let t = 0; t < 40 && (await M("viajando()")); t++) await w(100);
     const vueltas = (await E("cerillo")) !== "guardado" ? 10 : 20;          // con el cerillo prendido, 2.5 s (se consume)
     const c0 = await M("cam()"); let mx = 0, viajes = 0;
-    // «enfriar» acaba solo (el tiempo corre 12×): si el Guíame ya pasó al siguiente paso, su viaje es de ese paso
+    // si el Guíame ya pasó al siguiente paso, su viaje es de ese paso
     for (let t = 0; t < vueltas; t++) { await w(250); if ((await paso()).id !== n) break; const c = await M("cam()"); mx = Math.max(mx, Math.hypot(c[0] - c0[0], c[1] - c0[1], c[2] - c0[2])); if (await M("viajando()")) viajes++; }
     const ok = mx < 0.0005 && !viajes; quietas.push(ok);
     if (!ok) anotaG(`Guíame: en el paso «${n}» la cámara se queda quieta 5 s sin tocar nada`, false, { movio_m: +mx.toFixed(4), viajes });
@@ -475,7 +478,7 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
       await w(400); await fotoG("cel-guiame-azul.png"); }],
     ["caliente", "apagar", async () => { await alambreA(30); await hastaQue(() => E("alambre_rojo"), 6000); await fotoG("cel-guiame-caliente.png"); }],
     ["apagar", "enfriar", async () => { await alambreA(170); await llaveA(0, 0); await w(900); }],
-    ["enfriar", "cerrar", () => hastaQue(async () => !(await E("tubo_caliente")), 20000)],
+    ["enfriar", "cerrar", async () => { const b = await adelantar(); await fotoG("cel-guiame-adelantar.png"); anotaG("«enfriar» en tiempo real: sale «Adelantar el tiempo»", b); await hastaQue(async () => !(await E("tubo_caliente")), 60000); }],
     ["cerrar", null, async () => { await aireCerrado(); await w(600); }],
   ];
   const sonidos = {};
@@ -648,6 +651,7 @@ if (va("manos")) {
     await puntero("arriba", p.x, p.y); await w(300);
     anota("mano: al soltar la palanca se deshace", (await H()).fase === "deshace" || !(await H()).visible);
   }
+  await reinicia(LISTO);   // la palanca quedó abierta sin flama: huele a gas y no hay cerillo hasta ventilar
   await evalua("__mechero.mq().mechero(true)"); await w(300); await vista("collarin");
   { const p = await P("collarin"), o = await P("collarin_eje"), en = (a) => ({ x: o.x + 36 * Math.cos(a * Math.PI / 180), y: o.y + 36 * Math.sin(a * Math.PI / 180) });
     await puntero("abajo", p.x, p.y); await w(50);
@@ -1176,7 +1180,7 @@ if (va("fisica")) {
   await evalua("__mechero.rasparCerillo()"); await w(700);
   const ch = (await F()).chispasPrende; await hastaQue(async () => (await F()).humo > 3, 4000); const c1 = await F(); await w(3000); const c2 = await F(); await fotoF("cerillo-humo-y-madera-quemada");
   anota("física: al prender el cerillo salen chispas, humea y la madera se ennegrece y crece lo quemado", ch >= 1 && c1.humo > 3 && c2.carbon > c1.carbon && c1.carbon > 0, { ch, humo: c1.humo, carbon: [c1.carbon, c2.carbon] });
-  await evalua("__mechero.mq().guardarCerillo()"); await w(500); const g1 = await F(); await w(4500); const g2 = await F();
+  await evalua("__mechero.mq().guardarCerillo()"); await w(500); const g1 = await F(); await hastaQue(async () => (await F()).humo === 0, 15000); const g2 = await F();   // sigue la bajada: en una máquina lenta el humo tarda más
   anota("física: al apagar el cerillo queda un hilo de humo que se va", g1.humo > 0 && g2.humo === 0 && g1.carbon === 0, { g1: g1.humo, g2: g2.humo });
   // las pinzas: con la cápsula en la flama, las puntas se ponen al rojo y el aire tiembla sobre la cápsula; afuera se enfrían
   await practica("combustion");
@@ -1188,10 +1192,12 @@ if (va("fisica")) {
   anota("física: fuera de la flama, las puntas y la cápsula se enfrían poco a poco (brillo y temblor bajan)", q2.pinzas_c < q1.pinzas_c && q2.puntas <= q1.puntas && q2.temblorCapsula < q1.temblorCapsula && q2.temblorCapsula > 0, { q1, q2 });
   // el tubo: burbujitas en el fondo antes de hervir, vapor por la boca y el vidrio de arriba se empaña; luego se seca
   await practica("tubo");
-  const ponerTubo = (o) => evalua(`(__mechero.pr().reiniciar(${JSON.stringify({ pinza: "en_tubo", tubo: "fuera", ...o })}), true)`);
-  await ponerTubo({ tubo_c: 60 }); await w(500); const f60 = await F(), t60 = f60.pr;
-  await ponerTubo({ tubo_c: 97 }); await w(2500); const t97 = (await F()).pr; await fotoF("tubo-vapor-y-vidrio-empanado");
-  anota("física: a 60 °C, burbujitas pegadas al fondo y la pared, sin vapor todavía", t60.pegadas > 0 && !t60.subiendo && f60.vapor === 0, { ...t60, vapor: f60.vapor });
+  // el agua se calienta con watts en la mesa de Ollin (la prueba no escribe la temperatura): k va de 0, frío, a 1, su punto de ebullición
+  const ponerTubo = async ({ k = 0, ...o }) => { await reinicia({ ...PRACT, pinza: "en_tubo", tubo: "fuera", ...o });
+    await evalua(`(() => { const O = __mechero.mq().mundo, v = O.ver("tubo"), m = 22 + ${k} * (v.ebullicion_C - 22); O.fuente("tubo", { potencia_W: 150 }); for (let i = 0; i < 4000 && O.ver("tubo").temperatura_liquido_C < m; i++) O.darPasos(1); O.fuente("tubo", { potencia_W: 0 }); return true; })()`); };
+  await ponerTubo({ k: 0.55 }); await w(500); const f60 = await F(), t60 = f60.pr;
+  await ponerTubo({ k: 0.97 }); await w(2500); const t97 = (await F()).pr; await fotoF("tubo-vapor-y-vidrio-empanado");
+  anota("física: a medio camino de hervir, burbujitas pegadas al fondo y la pared, sin vapor todavía", t60.pegadas > 0 && !t60.subiendo && f60.vapor === 0, { ...t60, vapor: f60.vapor });
   anota("física: cerca de hervir suben burbujas, sale vapor por la boca y el vidrio de arriba se empaña", t97.subiendo && (await F()).vapor > 3 && t97.vaho > 0.05 && t97.vahoVisible, { t97, vapor: (await F()).vapor });
   // 18 dic (Gato: «el aire caliente deforma el tubo: se ve doblado»): con el aire temblando, lo que se sostiene sale igual
   // que sin temblor (9 puntos a lo largo del tubo y 3 de su pinza)
@@ -1200,7 +1206,7 @@ if (va("fisica")) {
     for (let i = 1; i <= 3; i++) pts.push([b.x + (c.x - b.x) * i / 3, b.y + (c.y - b.y) * i / 3]);
     const r = await M(`firmeIgual(${JSON.stringify(pts)})`);
     anota("física: el aire caliente no deforma lo que se sostiene (el tubo y su pinza salen idénticos con temblor)", r.temblando && r.mx <= 3, r); }
-  await ponerTubo({ tubo_c: 30, tubo_vaho: 0.6 }); await w(600); const s1 = (await F()).pr; await w(3000); const s2 = (await F()).pr;
+  await ponerTubo({ tubo_vaho: 0.6 }); await w(600); const s1 = (await F()).pr; await w(3000); const s2 = (await F()).pr;
   anota("física: frío, el vapor se acaba y el vidrio se seca poco a poco", s2.vaho < s1.vaho && s2.vaho > 0 && (await F()).vapor === 0 && s2.pegadas === 0, { s1: s1.vaho, s2: s2.vaho });
 }
 
@@ -1369,7 +1375,8 @@ if (va("tubo")) { pasoVisto = "grupo tubo";
   // a la flama tomándolo de la pinza; quieto → el agua brinca y sale (error)
   const antesG = await M("gesto()"), pz0 = await P("pinza"); await bajar(pz0); const g0 = await M("pr().gesto()"); await hastaQueQuede("tubo_fondo", await sobreFlama(40), 14);
   const enF = { antesG, pz0, bajo: await M(`bajo(${pz0.x}, ${pz0.y})`), g0, g: await M("pr().gesto()"), fondo: await M("pr().fondo()"), tf: await P("tubo_fondo"), meta: await sobreFlama(40), enFlama: await Q("tubo_en_flama") };
-  const v = await vigilar(14000, async () => { if (await Q("tubo_brinco")) return; });
+  let brinco = false; const t0b = Date.now(), v = { dentro: 0 };      // en tiempo real: hasta que brinca (no un tiempo fijo)
+  while (!brinco && Date.now() - t0b < 120000) { const x = await vigilar(1000, async () => { brinco ||= (await errores("tubo_quieto")) >= 1; }); if (x.dentro) Object.assign(v, x); }
   anota("error: el fondo quieto en la flama → el agua brinca y salpica, se pierde agua, aviso y se cuenta",
     (await errores("tubo_quieto")) >= 1 && (await Q("tubo_ml")) < 8, { ml: await Q("tubo_ml"), c: await Q("tubo_c"), ...enF });
   anota("tubo: la mano lo sostiene por la pinza, afuera de la columna caliente", v.dentro === 0, v);
@@ -1377,8 +1384,10 @@ if (va("tubo")) { pasoVisto = "grupo tubo";
   // moviéndolo de lado a lado en la flama: hierve sin brincar
   const antes = await errores("tubo_quieto");
   let hierve = false;
-  for (let i = 0; i < 160 && !hierve; i++) { await llevar({ x: dedo.x + (i % 2 ? -26 : 26), y: dedo.y }, 3, 40); if (i % 4 === 3) hierve = await Q("tubo_hierve"); }
+  for (let i = 0, t0 = Date.now(); Date.now() - t0 < 240000 && !hierve; i++) { await llevar({ x: dedo.x + (i % 2 ? -26 : 26), y: dedo.y }, 3, 40); if (i % 4 === 3) hierve = await Q("tubo_hierve"); }
   anota("tubo: moviéndolo de lado a lado en la flama, el agua hierve sin brincar", hierve && (await errores("tubo_quieto")) === antes, { hierve, c: await Q("tubo_c"), e: (await M("sesion()")).errores });
+  { const c = await Q("tubo_c"), teb = await M('mq().mundo.ver("ambiente").ebullicion_agua_C');
+    anota("tubo: hierve al punto de ebullición del lugar (Ciudad de México, no a 100) y el aviso explica por qué", Math.abs(c - teb) < 1.5 && teb > 92 && teb < 93 && /Ciudad de México hierve a unos 92 °C/.test(await aviso()), { c, teb, aviso: await aviso() }); }
   { const a = await P("tubo_fondo"), b = await P("tubo");
     anota("tubo: la mano no tapa el tubo ni el agua (lo protagonista)", !(await M(`tapaMano(${a.x}, ${a.y})`)) && !(await M(`tapaMano(${b.x}, ${b.y})`)), { a, b, agarre: await M("agarrePantalla()") }); }
   await foto("cel-tubo-hierve.png");
@@ -1390,6 +1399,13 @@ if (va("tubo")) { pasoVisto = "grupo tubo";
   await inclinar(0);
   await bajar(await P("pinza")); await hastaQueQuede("pinza_meta", await P("gradilla_hueco"), 16); await subir();
   anota("tubo: derecho, se regresa a la gradilla y la pinza a la mesa", (await Q("tubo")) === "gradilla", { ang: await Q("tubo_inclinacion"), fondo: await M("pr().fondo()"), Q: await Q("tubo"), ultimoInclinar });
+  // el vidrio sigue caliente bajo el dedo aunque ya no hierva; al adelantar el tiempo se enfría y se puede tocar
+  const tq = await P("tubo"); await toque(tq.x, tq.y); const quema = await aviso();
+  anota("tubo: recién dejado, tocarlo con el dedo quema (manda el vidrio)", /Quema/.test(quema) && (await Q("tubo_vidrio_c")) >= 49, { quema, vidrio: await Q("tubo_vidrio_c") });
+  const m0 = await M("mq().mundo.t_s"), hubo = await adelantar(), reloj = await evalua("document.getElementById('tiempo-reloj').textContent"); await foto("cel-tubo-adelantar.png");
+  const frio = await hastaQue(async () => (await Q("tubo_vidrio_c")) <= 44, 120000); await w(400);
+  anota("«Adelantar el tiempo»: a la vista, con reloj; enfría el tubo y se detiene solo", hubo && /^Avanzó \d+:\d\d min$/.test(reloj) && frio && !(await M("mq().adelantando()")) && (await M("mq().mundo.t_s")) - m0 > 60, { hubo, reloj, frio, mesa_s: (await M("mq().mundo.t_s")) - m0 });
+  await w(3500); await toque(tq.x, tq.y); anota("tubo: frío, el dedo ya no quema", !/Quema/.test(await aviso()), { aviso: await aviso() });
 }
 
 // ---------------------------------------------------------------- Guíame de las prácticas 2 y 3 a 360/390/412 con DPR 3
@@ -1443,8 +1459,8 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
         anotaG("«¿por qué?»: la respuesta equivocada no avanza y da una pista", (await paso()).id === "c_porque" && /aire|collar|ox/i.test(await evalua("document.querySelector('#pasos .kit-respuesta-nota')?.textContent || ''")), { b0 });
         const b1 = await boton(1); if (b1) await toque(b1.x + b1.width / 2, b1.y + b1.height / 2);
       }
-      if (await llega("c_enfriar")) { await revisar("c_enfriar"); }
-      if (await llega("c_limpiar", 25000)) {
+      if (await llega("c_enfriar")) { await revisar("c_enfriar"); anotaG("«c_enfriar» en tiempo real: sale «Adelantar el tiempo»", await adelantar()); }
+      if (await llega("c_limpiar", 60000)) {
         await revisar("c_limpiar", { demo: true });
         await bajar(await P("papel")); await hastaQueQuede("papel_centro", await P("capsula_arriba"), 14);
         for (let i = 0; i < 20 && (await paso()).id === "c_limpiar"; i++) await llevar({ x: dedo.x + (i % 2 ? -30 : 30), y: dedo.y + (i % 2 ? -4 : 4) }, 4, 25);
@@ -1470,7 +1486,7 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
         await bajar(await P("pinza")); await hastaQueQuede("tubo_fondo", await sobreFlama(40), 14);
         if (await llega("t_mover", 3000)) {
           const d0 = { mango: await M("pr().mangoMundo().toArray()"), eje: await M("pr().tuboEje()"), rojo: (await M("mano()")).peligro, tf: await P("tubo_fondo"), meta: await sobreFlama(40), boca: await M("boca()"), enF: await Q("tubo_en_flama"), fondo: await M("pr().fondo()"), g: await M("pr().gesto()"), cam: await M("cam()") };
-          for (let i = 0; i < 160 && (await paso()).id === "t_mover"; i++) { await llevar({ x: dedo.x + (i % 2 ? -26 : 26), y: dedo.y }, 3, 40); }
+          for (let i = 0, t0 = Date.now(); Date.now() - t0 < 240000 && (await paso()).id === "t_mover"; i++) { await llevar({ x: dedo.x + (i % 2 ? -26 : 26), y: dedo.y }, 3, 40); }
           if ((await paso()).id === "t_mover") anotaG("t_mover: diagnóstico", false, { d0, enF: await Q("tubo_en_flama"), c: await Q("tubo_c"), fondo: await M("pr().fondo()"), g: await M("pr().gesto()"), cam: await M("cam()") });
           await fotoG("mover");
         }

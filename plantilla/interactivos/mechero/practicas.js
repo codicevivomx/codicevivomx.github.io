@@ -9,11 +9,13 @@
 // Cada gesto copia a la persona real (lo que hace cada mano, en el carril). Nada se resuelve con un toque: el toque solo
 // dice cómo. La mano holograma sostiene lo que se lleva por su punto de agarre real (los mangos), de lado: nunca por
 // encima de la flama; si el dedo pasa por ahí, la mano rodea la columna caliente (la página: `rodear`).
+//                  El agua (calentar, hervir, evaporar, enfriar) es de Ollin: tubo.js. Aquí se dibuja y se decide el brinco.
 // Gestos reconocidos por el kit (kit/gestos.js → crearFrotar): frotar el papel y el vaivén del tubo.
 import * as THREE from "three";
 import { crearFrotar } from "../kit/gestos.js";
 import { texturaGotas } from "./fisica.js";
 import { CALOR, TIBIO } from "./quemador.js";
+import { AGUA_ML } from "./tubo.js";
 import { crearSonido } from "../kit/caquiztli.js";
 const S = crearSonido({ pieza: "mechero" });
 
@@ -21,9 +23,8 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const TOCAR_C = CALOR.quema;           // °C: desde aquí quema al tocarlo; desde CALOR.aviso se avisa (igual que la mano y que la separación)
 const T_HOLLIN = 6;                    // s de flama amarilla para que la cápsula quede negra (ilustrativo; xaktly: ≈ 1 min, verificar)
-// el agua se calienta ≈ 7 °C/s en la flama azul: de 20 a 100 °C en ≈ 12 s de vaivén (ilustrativo, más rápido que en el
-// laboratorio, donde tarda alrededor de un minuto: verificar)
-const AGUA_ML = 8;                     // un tercio del tubo de 24 mL (verificar el tercio)
+const TAU_CAPSULA = 40;                // s: así se enfría la cápsula en el azulejo (verificar; con datos de porcelana saldrá de Ollin)
+const QUIETO_S = 2.5;                  // s con el fondo quieto en la flama y el agua cerca de hervir: brinca (ilustrativo, verificar)
 // dónde está cada cosa en la mesa (m; el mechero en el origen, el alumno hacia +z)
 // (16 dic, primera captura: el azulejo y las pinzas caían sobre la caja de cerillos y la gradilla tapaba la base y la manguera:
 // la manguera va a la derecha y atrás, así que la gradilla va a la izquierda, de canto, con el tubo del lado del alumno)
@@ -37,17 +38,21 @@ const ABRIR = 0.14;                    // rad que se abren las pinzas al acercar
 // su propio nombre —verdadera— y el error se contaba solo al elegir la práctica; 16 dic)
 export function estado0() {
   return { pinzas: "mesa", capsula: "azulejo", capsula_c: 20, pinzas_c: 20, tubo_vaho: 0, capsula_hollin: 0, capsula_azul_s: 0, capsula_en_flama: false, papel: "mesa", respuesta_hollin: "ninguna",
-    pinza: "mesa", tubo: "gradilla", tubo_inclinacion: 0, tubo_c: 20, tubo_hierve: false, tubo_en_flama: false, tubo_ml: AGUA_ML, boca_a_la_camara: false,
+    pinza: "mesa", tubo: "gradilla", tubo_inclinacion: 0, tubo_c: 20, tubo_vidrio_c: 20, tubo_hierve: false, tubo_en_flama: false, tubo_ml: AGUA_ML, boca_a_la_camara: false,
     soltar_en_flama: false, limpiar_caliente: false, capsula_caliente_mano: false, tubo_brinco: false, boca_hacia_alguien: false };
 }
 
 export function crearPracticas(ctx) {
-  const { escena, camara, cargador, MQ, aviso, cambio, peligro, foco, rodear, aPantalla, rayo, rc, materialNPR, contorno, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, brilloCalor } = ctx;
+  const { escena, camara, cargador, MQ, TUBO, aviso, cambio, peligro, foco, rodear, aPantalla, rayo, rc, materialNPR, contorno, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, brilloCalor } = ctx;
   const P = { id: null, tocables: [], realces: {}, listo: {}, Q: estado0() };
   const raices = {}, partes = {};
   let rapidez = 0; const fondoAntes = V3();
   let g = null, tPeligroAviso = 0, tBoca = 0, sobre = 0, frotar = crearFrotar({ minimo: 12, alPasar: alPasar }), tAvisoInclina = 0;
   const pulsos = {};
+  // lo que pasa en el agua lo dice Ollin: la primera vez que hierve se explica a cuántos grados y por qué
+  let explicado = false, tFlama = 0;     // tFlama: s que el agua lleva en la flama sin hervir
+  MQ.mundo.cuando("hierve", "tubo", () => { MANO.destello(); if (!explicado) { explicado = true; aviso(TUBO.explica(), 9000); } cambio(); });
+  MQ.mundo.cuando("se_seca", "tubo", () => { avisoPeligro(TEXTO.tubo_seco, bocaTubo()); cambio(); });
   // anclas de la flecha del Guíame: mallas invisibles en lo que la mano agarra (la flecha del kit mide su caja)
   const ancla = {};
   function anclaEn(padre, p, lado) { const m = new THREE.Mesh(new THREE.BoxGeometry(lado, lado * 0.3, lado), new THREE.MeshBasicMaterial({ visible: false })); m.position.copy(p); m.raycast = () => {}; m.name = "pr_ancla"; padre.add(m); return m; }
@@ -55,7 +60,7 @@ export function crearPracticas(ctx) {
   function abrirPinzas(t) { if (partes.pinzas_brazo_a) { partes.pinzas_brazo_a.rotation.y = -t / 2; partes.pinzas_brazo_b.rotation.y = t / 2; } }
   let enDemo = false, deshacer = null, aroAcero = null;    // deshacer: regresa lo que la demo movió (también si se corta)
   function cortarDemo() { if (!enDemo) return; enDemo = false; const f = deshacer; deshacer = null; f?.(); colocar(); cambio(); }
-  function pulso(k) { P.Q[k] = true; clearTimeout(pulsos[k]); pulsos[k] = setTimeout(() => { P.Q[k] = false; cambio(); }, 1500); cambio(); }
+  function pulso(k) { P.Q[k] = true; MQ.parar(); clearTimeout(pulsos[k]); pulsos[k] = setTimeout(() => { P.Q[k] = false; cambio(); }, 1500); cambio(); }
 
   // ---------------------------------------------------------------- objetos
   const azulejo = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.006, 0.1), materialNPR({ name: "azulejo", userData: { cv_tipo: "toon", cv_hex: "F1F0EA" } }));
@@ -155,7 +160,7 @@ export function crearPracticas(ctx) {
     reiniciar(); cambio();
   }
   function reiniciar(arr = {}) {
-    Object.assign(P.Q, estado0(), arr); g = null; sobre = 0; tBoca = 0; salpica.vivo = 0; salpica.visible = false;
+    Object.assign(P.Q, estado0(), arr); g = null; sobre = 0; tBoca = 0; explicado = false; tFlama = 0; salpica.vivo = 0; salpica.visible = false;
     colocar();
   }
 
@@ -233,7 +238,7 @@ export function crearPracticas(ctx) {
       if (Q.tubo === "gradilla" && !(g?.lleva) && !enDemo) { tuboFondo.copy(P.tuboCasa); tuboEje.set(0, 1, 0); }
       tv.position.copy(tuboFondo);
       tv.quaternion.setFromUnitVectors(V3(0, 1, 0), tuboEje);
-      partes.tubo_agua.scale.y = Q.tubo_ml / AGUA_ML;
+      partes.tubo_agua.visible = Q.tubo_ml > 0.05; partes.tubo_agua.scale.y = Math.max(0.05, Q.tubo_ml) / AGUA_ML;
       if (Q.pinza === "en_tubo") {
         const y = tuboEje.clone(), x = MANGO.clone().addScaledVector(y, -MANGO.dot(y)).normalize(), z = x.clone().cross(y);
         pz.quaternion.setFromRotationMatrix(mT.makeBasis(x, y, z));
@@ -313,7 +318,7 @@ export function crearPracticas(ctx) {
   function calorCerca(p) {
     const Q = P.Q; let c = 20;
     if (P.id === "combustion" && raices.capsula && Math.hypot(p.x - capPos.x, p.z - capPos.z) < 0.05 && Math.abs(p.y - capPos.y - 0.015) < 0.04) c = Q.capsula_c;
-    if (P.id === "tubo" && raices["tubo-ensayo"]) { const t = limitar(vT.copy(p).sub(tuboFondo).dot(tuboEje), 0, 0.15); if (vT.copy(tuboFondo).addScaledVector(tuboEje, t).distanceTo(p) < 0.03) c = Math.max(c, Q.tubo_c); }
+    if (P.id === "tubo" && raices["tubo-ensayo"]) { const t = limitar(vT.copy(p).sub(tuboFondo).dot(tuboEje), 0, 0.15); if (vT.copy(tuboFondo).addScaledVector(tuboEje, t).distanceTo(p) < 0.03) c = Math.max(c, Q.tubo_vidrio_c); }
     return c;
   }
   // (22 dic) lo que la flama tiene encima: el fondo de la cápsula. El tubo de ensayo no: es más angosto que la flama, que lo rodea
@@ -338,7 +343,7 @@ export function crearPracticas(ctx) {
       else if (Q.papel !== "mano") aviso("Para ponerla en la flama, tómala con las pinzas: lleva sus puntas al borde de la cápsula.", 3200);
       return false;
     }
-    if (control === "tubo" && Q.pinza !== "en_tubo") { aviso(Q.tubo_c >= TOCAR_C ? "¡Quema! El tubo caliente se toma con la pinza de madera." : Q.tubo_c >= CALOR.aviso ? TIBIO : "Toma el tubo con la pinza de madera: llévala al tubo, cerca de la boca.", 3200); if (Q.tubo_c >= TOCAR_C) avisoPeligro("¡Quema! El tubo caliente se toma con la pinza de madera.", bocaTubo()); return false; }
+    if (control === "tubo" && Q.pinza !== "en_tubo") { const c = Q.tubo_vidrio_c; aviso(c >= TOCAR_C ? "¡Quema! El tubo caliente se toma con la pinza de madera." : c >= CALOR.aviso ? TIBIO : "Toma el tubo con la pinza de madera: llévala al tubo, cerca de la boca.", 3200); if (c >= TOCAR_C) avisoPeligro("¡Quema! El tubo caliente se toma con la pinza de madera.", bocaTubo()); return false; }
     g = { control, x0: ev.clientX, y0: ev.clientY, movio: false };
     if (control === "pinzas" || control === "capsula") {
       if (Q.pinzas === "en_capsula") { g.lleva = "capsula"; g.por = LUGAR.azulejo; const p = enPlanoLlevar(ev, g.por); g.off = p ? capPos.clone().sub(p) : V3(); Q.capsula = "pinzas"; }
@@ -469,48 +474,46 @@ export function crearPracticas(ctx) {
   }
 
   // ---------------------------------------------------------------- cada cuadro
-  function paso(dt, rapido = 1) {
+  // dt: s reales (el dedo, el dibujo); dM: s de la mesa, más si se adelanta el tiempo (todo lo que se calienta, se enfría o se tizna)
+  function paso(dt, dM = dt) {
     if (!P.id) return false;
     const Q = P.Q, tipo = MQ.Q.tipo_de_flama; let sucio = false;
     if (enDemo && !MANO.enDemo()) { cortarDemo(); sucio = true; }   // la demo se cortó (otro gesto): todo a su lugar
-    if (enDemo) return true;                                                     // la demo no calienta, no tizna ni cuenta
+    if (enDemo) { TUBO.llevar(null); return true; }                               // la demo no calienta, no tizna ni cuenta
     if (P.id === "combustion" && raices.capsula) {
       const fondo = capPos, calor = calorEn(fondo, 0.02);
       Q.capsula_en_flama = Q.capsula === "pinzas" && calor > 100;
       if (Q.capsula_en_flama) {
-        if (tipo === "luminosa") { Q.capsula_hollin = Math.min(1, Q.capsula_hollin + dt / T_HOLLIN); }
-        if (tipo === "azul") { Q.capsula_azul_s += dt; Q.capsula_hollin = Math.max(0, Q.capsula_hollin - dt / 30); }   // en flama caliente se quema (xaktly)
-        Q.capsula_c += (Math.min(calor, 600) - Q.capsula_c) * (1 - Math.exp(-dt / 6));
+        if (tipo === "luminosa") { Q.capsula_hollin = Math.min(1, Q.capsula_hollin + dM / T_HOLLIN); }
+        if (tipo === "azul") { Q.capsula_azul_s += dM; Q.capsula_hollin = Math.max(0, Q.capsula_hollin - dM / 30); }   // en flama caliente se quema (xaktly)
+        Q.capsula_c += (Math.min(calor, 600) - Q.capsula_c) * (1 - Math.exp(-dM / 6));
         sucio = true;
-      } else if (Q.capsula_c > 20.5) { Q.capsula_c += (20 - Q.capsula_c) * (1 - Math.exp(-dt * rapido / 40)); sucio = true; }
+      } else if (Q.capsula_c > 20.5) { Q.capsula_c += (20 - Q.capsula_c) * (1 - Math.exp(-dM / TAU_CAPSULA)); sucio = true; }
       if (g?.lleva === "papel") S.suena("capsula.limpia", { fuerza: Math.min(1, frotar.vel * 2) });
       // las puntas de acero, delgadas: el gas de la flama rodea la cápsula y sube por el borde donde la sujetan; se acercan al 85 % de ese calor (verificar cuánto)
       if (raices.pinzas.userData.medidas) {
         const meta = Q.pinzas === "en_capsula" && Q.capsula_en_flama ? Math.max(Q.capsula_c, calor * 0.85) : 20;
-        const tau = meta > Q.pinzas_c ? 3 : 8 / rapido;
-        if (Math.abs(meta - Q.pinzas_c) > 0.3) { Q.pinzas_c += (meta - Q.pinzas_c) * (1 - Math.exp(-dt / tau)); sucio = true; }
+        const tau = meta > Q.pinzas_c ? 3 : 8;
+        if (Math.abs(meta - Q.pinzas_c) > 0.3) { Q.pinzas_c += (meta - Q.pinzas_c) * (1 - Math.exp(-dM / tau)); sucio = true; }
       }
       dibujarCalorCombustion();
     }
     if (P.id === "tubo" && raices["tubo-ensayo"]) {
-      // el agua: del fondo a su superficie (3 puntos); el calor que recibe del mechero en esos puntos
-      let q = 0;
-      // (el más caliente: inclinado, solo el fondo queda en la flama y es el que calienta el agua)
-      for (let k = 0; k < 3; k++) q = Math.max(q, calorEn(tuboFondo.clone().addScaledVector(tuboEje, 0.004 + 0.02 * k * Q.tubo_ml / AGUA_ML), 0.016));
-      Q.tubo_en_flama = Q.tubo === "fuera" && q > 150;
       // ¿se mueve el tubo? la rapidez del fondo en la mesa, suavizada ~0.4 s (el vaivén real: ±2 cm, ~2 veces por segundo)
       if (dt > 0) { const d = tuboFondo.distanceTo(fondoAntes) / dt; rapidez += (Math.min(d, 1) - rapidez) * (1 - Math.exp(-dt / 0.4)); fondoAntes.copy(tuboFondo); }
       const moviendo = !!g && rapidez > 0.02;
-      if (Q.tubo_en_flama) Q.tubo_c = Math.min(100, Q.tubo_c + dt * 7 * Math.min(1, q / 400) * (moviendo ? 0.85 : 1));
-      else if (Q.tubo_c > 20.5) Q.tubo_c += (20 - Q.tubo_c) * (1 - Math.exp(-dt * rapido / 60));
-      // quieto con el fondo en la flama: se sobrecalienta un punto de la pared y el agua brinca (UW–Madison, Manitoba)
-      sobre = Q.tubo_en_flama && !moviendo ? sobre + dt : Math.max(0, sobre - dt * 2);
-      if (sobre > 2.5 && Q.tubo_c > 70) {
-        sobre = 0; Q.tubo_ml = Math.max(2, Q.tubo_ml - 2.5); Q.tubo_c = Math.max(60, Q.tubo_c - 8); brincar(); pulso("tubo_brinco");
-        S.suena("tubo.proyecta"); vibrar([30, 40, 30]); avisoPeligro(TEXTO.tubo_quieto, bocaTubo());
+      // a Ollin, dónde está el agua (su centro) y si la mano la mueve; de Ollin, todo lo demás
+      TUBO.llevar(Q.tubo === "fuera" ? tuboFondo.clone().addScaledVector(tuboEje, 0.004 + 0.02 * Q.tubo_ml / AGUA_ML).toArray() : null, moviendo);
+      const v = TUBO.ver();
+      Q.tubo_c = v.temperatura_liquido_C; Q.tubo_vidrio_c = v.temperatura_C; Q.tubo_ml = v.liquido_mL; Q.tubo_hierve = v.hierve;
+      Q.tubo_en_flama = Q.tubo === "fuera" && v.calor_de_flama_W > 0 && v.cercania_flama >= 0.5;
+      tFlama = Q.tubo_en_flama && !v.hierve && !v.seco ? tFlama + dM : 0;
+      // quieto con el fondo en la flama: se sobrecalienta un punto de la pared y el agua brinca (UW–Madison, Manitoba). El riesgo es de Ollin
+      sobre = v.riesgo_ebullicion_violenta ? sobre + dM : Math.max(0, sobre - dM * 2);
+      if (sobre > QUIETO_S) {
+        sobre = 0;
+        if (TUBO.brincar()) { brincar(); pulso("tubo_brinco"); S.suena("tubo.proyecta"); vibrar([30, 40, 30]); avisoPeligro(TEXTO.tubo_quieto, bocaTubo()); }
       }
-      if (Q.tubo_c >= 98 && moviendo && !Q.tubo_hierve) { Q.tubo_hierve = true; MANO.destello(); }
-      if (Q.tubo_c < 90) Q.tubo_hierve = false;
       // la boca hacia una persona (la cámara es quien mira): medio segundo seguido
       Q.tubo_inclinacion = Math.round(Math.acos(limitar(tuboEje.y, -1, 1)) * 180 / Math.PI);
       // hacia dónde apunta la boca en la mesa contra hacia dónde está quien mira (la cámara es la persona)
@@ -520,9 +523,10 @@ export function crearPracticas(ctx) {
       if (tBoca > 0.5) { tBoca = -4; pulso("boca_hacia_alguien"); avisoPeligro(TEXTO.boca_hacia_alguien, bocaTubo()); }
       if (tBoca < 0) tBoca = Math.min(0, tBoca + dt);
       if (Q.tubo_en_flama && Q.tubo_inclinacion < 25 && performance.now() - tAvisoInclina > 6000) { tAvisoInclina = performance.now(); aviso("Inclínalo unos 45°: lleva el fondo del tubo con el dedo, con la boca hacia la pared.", 3500); }
-      // burbujas: al hervir (moviéndolo) suben suaves
-      burbujas.visible = Q.tubo_c > 85 && Q.tubo === "fuera";
-      burbujas.material.size = 2 + 2 * limitar((Q.tubo_c - 85) / 15, 0, 1);
+      // burbujas que suben: chicas poco antes de hervir y grandes al hervir (k: 0 frío, 1 en su punto de ebullición)
+      const k = v.seco ? 0 : TUBO.avance();
+      burbujas.visible = k > 0.8 && Q.tubo === "fuera";
+      burbujas.material.size = v.hierve ? 4 : 1.5 + limitar((k - 0.8) / 0.2, 0, 1);
       if (burbujas.visible) {
         const a = burbujas.geometry.attributes.position, alto = 0.04 * Q.tubo_ml / AGUA_ML;
         for (let i = 0; i < a.count; i++) { burbujas.fase[i] = (burbujas.fase[i] + dt * (0.8 + i % 3 * 0.3)) % 1; const p = tuboFondo.clone().addScaledVector(tuboEje, 0.004 + alto * burbujas.fase[i]); a.setXYZ(i, p.x + Math.sin(i * 7.3) * 0.003, p.y, p.z + Math.cos(i * 5.1) * 0.003); }
@@ -534,8 +538,8 @@ export function crearPracticas(ctx) {
         for (let i = 0; i < a.count; i++) { v[i * 3 + 1] -= 9.8 * dt * 0.3; a.setXYZ(i, a.getX(i) + v[i * 3] * dt * 0.3, Math.max(0.001, a.getY(i) + v[i * 3 + 1] * dt * 0.3), a.getZ(i) + v[i * 3 + 2] * dt * 0.3); }
         a.needsUpdate = true; salpica.material.opacity = Math.max(0, salpica.vivo / 0.9); if (salpica.vivo <= 0) salpica.visible = false; sucio = true;
       }
-      if (Q.tubo_c > 21) sucio = true;
-      if (fisicaTubo(dt)) sucio = true;
+      if (k > 0.01) sucio = true;
+      if (fisicaTubo(dt, dM, k)) sucio = true;
     }
     if (sucio) colocar();
     return sucio || !!g;
@@ -552,16 +556,16 @@ export function crearPracticas(ctx) {
   }
   const eX = V3(), eZ = V3();
   function marcoTubo() { eX.set(1, 0, 0).addScaledVector(tuboEje, -tuboEje.x); if (eX.lengthSq() < 1e-6) eX.set(0, 0, 1); eX.normalize(); eZ.copy(eX).cross(tuboEje); }
-  function fisicaTubo(dt) {
-    const Q = P.Q, T = Q.tubo_c, fuera = Q.tubo === "fuera"; let sucio = false;
+  function fisicaTubo(dt, dM, k) {      // k: qué tan cerca está de hervir (0 a 1)
+    const Q = P.Q, fuera = Q.tubo === "fuera"; let sucio = false;
     // el vidrio de arriba (más frío) se empaña con el vapor y se seca despacio (verificar ritmos)
     const v0 = Q.tubo_vaho;
-    Q.tubo_vaho = limitar(Q.tubo_vaho + (T > 55 ? 0.12 * (T - 55) / 45 : T < 45 ? -0.03 : 0) * dt, 0, 1);
+    Q.tubo_vaho = limitar(Q.tubo_vaho + (k > 0.44 ? 0.12 * (k - 0.44) / 0.56 : k < 0.31 ? -0.03 : 0) * dM, 0, 1);
     if (Q.tubo_vaho !== v0) sucio = true;
     vaho.visible = Q.tubo_vaho > 0.01;
     if (vaho.visible) { vaho.material.opacity = 0.9 * Q.tubo_vaho; vaho.position.copy(tuboFondo).addScaledVector(tuboEje, 0.1025); vaho.quaternion.setFromUnitVectors(V3(0, 1, 0), tuboEje); }
-    // burbujitas de aire pegadas a la pared y al fondo: aparecen ≈ 45 °C, crecen y se sueltan cerca de hervir (verificar)
-    const nPeg = Math.round(16 * limitar((T - 45) / 30, 0, 1) * (1 - limitar((T - 88) / 8, 0, 1)));
+    // burbujitas de aire pegadas a la pared y al fondo: salen antes que las grandes, crecen y se sueltan cerca de hervir (verificar)
+    const nPeg = Math.round(16 * limitar((k - 0.31) / 0.38, 0, 1) * (1 - limitar((k - 0.85) / 0.1, 0, 1)));
     pegadas.visible = fuera && nPeg > 0; pegadas.n = nPeg;
     if (pegadas.visible) {
       marcoTubo(); const a = pegadas.geometry.attributes.position, alto = 0.04 * Q.tubo_ml / AGUA_ML;
@@ -570,21 +574,31 @@ export function crearPracticas(ctx) {
         const b = PEG[i], p = tuboFondo.clone().addScaledVector(tuboEje, Math.min(b.y, alto - 0.002)).addScaledVector(eX, Math.cos(b.a) * b.r).addScaledVector(eZ, Math.sin(b.a) * b.r);
         a.setXYZ(i, p.x, p.y, p.z);
       }
-      a.needsUpdate = true; pegadas.material.size = 1.2 + 2.4 * limitar((T - 50) / 35, 0, 1); sucio = true;
+      a.needsUpdate = true; pegadas.material.size = 1.2 + 2.4 * limitar((k - 0.38) / 0.44, 0, 1); sucio = true;
     }
-    // el vapor sale por la boca: desde ≈ 70 °C, mucho al hervir
-    if (fuera && T > 70) {
+    // el vapor sale por la boca: poco al acercarse a hervir, mucho al hervir
+    if (fuera && k > 0.62) {
       const boca = bocaTubo(), v = tuboEje.clone().multiplyScalar(0.06).add(V3(0, 0.05, 0));
-      VAPOR?.soltar(boca, (T - 70) / 30 * (Q.tubo_hierve ? 26 : 10), dt, { v: v.toArray(), tam: 0.006, vidaS: 1.6, dispersa: 0.015 });
+      VAPOR?.soltar(boca, (k - 0.62) / 0.38 * (Q.tubo_hierve ? 26 : 10), dt, { v: v.toArray(), tam: 0.006, vidaS: 1.6, dispersa: 0.015 });
       sucio = true;
     }
-    TEMBLOR?.fuente("tubo").poner({ base: bocaTubo(), alto: 0.05, ancho: 0.04, fuerza: fuera ? limitar((T - 70) / 30, 0, 1) * 0.35 : 0 });
+    TEMBLOR?.fuente("tubo").poner({ base: bocaTubo(), alto: 0.05, ancho: 0.04, fuerza: fuera ? limitar((k - 0.62) / 0.38, 0, 1) * 0.35 : 0 });
     return sucio;
   }
+  // s que faltan de lo que solo queda esperar (0: nada): que se enfríe lo que se dejó en la mesa, o que hierva si ya lleva más de 30 s en la flama
+  function espera() {
+    const Q = P.Q;
+    if (P.id === "combustion") return Q.capsula !== "pinzas" && Q.capsula_c > CALOR.aviso ? TAU_CAPSULA * Math.log((Q.capsula_c - 20) / (CALOR.aviso - 20)) : 0;
+    if (P.id !== "tubo") return 0;
+    if (tFlama > 30) return 60;
+    // shortcut: con el tubo en la gradilla no se calcula cuánto falta, solo que es más de 30 s (de 50 a 44 °C ya son más de un minuto)
+    return Q.tubo === "gradilla" && Q.tubo_vidrio_c > CALOR.aviso ? (Q.tubo_vidrio_c > CALOR.aviso + 5 ? 60 : 20) : 0;
+  }
+  const calentando = () => tFlama > 30;
   function fisica() {
     const Q = P.Q;
     return { capsula_c: Math.round(Q.capsula_c), pinzas_c: Math.round(Q.pinzas_c), brasa: brasa?.visible ? +brasa.material.opacity.toFixed(3) : 0, puntas: puntas?.visible ? +puntas.material.opacity.toFixed(3) : 0,
-      colorPuntas: puntas ? "#" + puntas.material.color.getHexString() : null, tubo_c: Math.round(Q.tubo_c), vaho: +Q.tubo_vaho.toFixed(3), vahoVisible: vaho.visible, pegadas: pegadas.visible ? pegadas.n : 0,
+      colorPuntas: puntas ? "#" + puntas.material.color.getHexString() : null, tubo_c: Math.round(Q.tubo_c), tubo_vidrio_c: Math.round(Q.tubo_vidrio_c), vaho: +Q.tubo_vaho.toFixed(3), vahoVisible: vaho.visible, pegadas: pegadas.visible ? pegadas.n : 0,
       subiendo: burbujas.visible, temblorCapsula: TEMBLOR?.fuente("capsula").fuerza || 0, temblorTubo: TEMBLOR?.fuente("tubo").fuerza || 0 };
   }
 
@@ -725,7 +739,7 @@ export function crearPracticas(ctx) {
     return aPantalla(c.addScaledVector(der, Math.sin(a) * 0.12).add(V3(0, -Math.cos(a) * 0.12, 0)));
   }
 
-  Object.assign(P, { fisica, marco, calorCerca, sobreLaFlama, herramienta, postura, aros3d: () => arosLoc.map((v) => raices.pinzas.localToWorld(v.clone()).toArray()), manoEn: () => mano()?.punto.toArray() ?? null,
+  Object.assign(P, { fisica, espera, calentando, marco, calorCerca, sobreLaFlama, herramienta, postura, aros3d: () => arosLoc.map((v) => raices.pinzas.localToWorld(v.clone()).toArray()), manoEn: () => mano()?.punto.toArray() ?? null,
     pinza3d: () => ({ mango: pinzaMangoMundo().toArray(), quijada: partes.tubo_pinza.position.toArray() }), aBorde: () => raices.pinzas && +raices.pinzas.localToWorld(V3(pinzasPunta, 0, 0)).distanceTo(capBorde()).toFixed(4), flecha, enDemo: () => enDemo, aros: () => aroAcero && aPantalla(raices.pinzas.localToWorld(aroAcero.clone())), anclaPantalla: (k) => ancla[k] && aPantalla(ancla[k].getWorldPosition(V3())), abiertas: () => partes.pinzas_brazo_b?.rotation.y || 0, elegir, reiniciar, empezar, mover, soltar, cancelar, paso, mano, manoIzq, demo, centro, pantalla, puntoFondo, colocar,
     hollin: () => hollin && { visible: hollin.visible, op: hollin.material.opacity, n: hollin.geometry.attributes.position.count, padre: hollin.parent?.name, caja: new THREE.Box3().setFromObject(hollin), cap: new THREE.Box3().setFromObject(raices.capsula) },
     arrastrando: () => !!g, ultimo: () => g?.ultP?.toArray() || null, off: () => g?.off?.toArray() || null, gesto: () => g && { lleva: g.lleva, movio: g.movio }, frotar: () => ({ pasadas: frotar.pasadas, vel: frotar.vel, quieto: frotar.quieto }), sobre: () => sobre,
@@ -738,5 +752,6 @@ export const TEXTO = {
   soltar_en_flama: "Abriste las pinzas sobre la flama: la cápsula cayó junto al mechero. Se sostiene con las pinzas hasta dejarla en el azulejo.",
   limpiar_caliente: "¡Quema! La porcelana sigue caliente aunque no se vea roja: espera a que se enfríe antes de limpiarla.",
   tubo_quieto: "¡El agua brincó! Con el fondo quieto en la flama, un punto se calienta de más y una burbuja grande avienta el agua. Mueve el tubo de lado a lado.",
+  tubo_seco: "Se acabó el agua: saca el tubo de la flama. Vacío, el vidrio se calienta de más y se puede romper.",
   boca_hacia_alguien: "¡La boca del tubo apunta a una persona! Si el agua brinca, la salpica. Apúntala hacia la pared, lejos de ti y de los demás.",
 };

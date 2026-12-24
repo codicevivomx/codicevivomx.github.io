@@ -621,7 +621,7 @@ function demoDelPaso() {
   if (clave === demoVisto) return;
   demoVisto = clave;
   if (gesto || REC.activo || !guiaActual) { if (guiaActual) demoVisto = ""; return; }   // con el dedo puesto, la enseña al soltar
-  const d = guiaActual.control === "piseta" ? demoPiseta() : CERILLO.demos[{ sacar: "sacar", cerillo: "raspar" }[guiaActual.id]]?.() || demoPieza();
+  const d = guiaActual.control === "piseta" ? demoPiseta() : CERILLO.demos[{ sacar: "sacar", cerillo: "raspar" }[guiaActual.id] || (guiaActual.control === "cerillo" && E.cerillo === "guardado" && "sacar")]?.() || demoPieza();   // un paso de flama que pide otro cerillo también lo enseña
   if (d && MANO.encendida) { MANO.demo(d); DEMOS_HECHOS.push(guiaActual.id); }
 }
 // la mano va a la pieza del paso con su postura y hace el ademán una vez (no cambia nada): tomarla y moverla un poco

@@ -287,7 +287,8 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   (`mechero/mandos.js`). Rendimiento sin medir.
 - El tipo de flama y el apagado de la que sopla los decide Ollin (`quemador.js`), y también
   cuánto gas se junta, cuándo prende de golpe y cuándo ya se ventiló. Cualquier gas sin flama es un error y detiene el Guíame en mechero, separación y termómetro (`conGas`).
-- Falta: del paso 5 en adelante de `docs/plan-mechero-motores.md` y repetir la receta en balanza y estereoscopio.
+- El agua del tubo también es de Ollin (`mechero/tubo.js`): hierve según el lugar, en tiempo real, con «Adelantar el tiempo». Rendimiento sin medir.
+- Falta: el paso 6 de `docs/plan-mechero-motores.md` (datos de porcelana, latón y acero) y repetir la receta en balanza y estereoscopio.
 - pH: su copia de `sustancias.json` es igual a la fuente y el nivel de los frascos lleva la misma orilla (4 px detrás del vidrio ámbar).
 - Guíame del tubo: al soltarlo recién sacado se regresaba solo a la gradilla y el paso «Inclínalo» no avanzaba. Ya se queda en la pinza.
 - Suites completas del 23 dic: mechero (todos los grupos; Guíame a 360, 390, 412 y PC), termómetro 98 y pH 159, sin fallas. Separación

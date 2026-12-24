@@ -83,3 +83,11 @@
 /* 16 dic: elegir la práctica (encender, combustión, tubo de ensayo); es de la lección, no del instrumento */
 .practica-sel { display: inline-flex; align-items: center; gap: .35em; font-size: .8rem; }
 .practica-sel select { font: inherit; max-width: 12.5em; padding: .2em .3em; border-radius: .5em; border: 1px solid currentColor; background: transparent; color: inherit; }
+
+/* 23 dic: «Adelantar el tiempo» y el reloj que dice cuánto avanzó. Va en .zona-conocer: se apila con las fichas */
+.tiempo { align-self: center; display: flex; align-items: center; gap: 8px; }
+.escena:has(#tiempo:not([hidden])) #pista { visibility: hidden; }   /* el renglón de ayuda cae en el mismo lugar */
+.tiempo[hidden], .tiempo [hidden] { display: none; }
+.tiempo .boton { min-height: 44px; white-space: nowrap; }
+.tiempo-reloj { padding: 6px 14px; border-radius: 999px; background: var(--papel); border: 1px solid var(--linea); box-shadow: var(--sombra);
+  color: var(--tinta); font: 700 14px var(--ui); font-variant-numeric: tabular-nums; white-space: nowrap; }

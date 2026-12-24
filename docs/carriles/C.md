@@ -2636,6 +2636,10 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
     inferior siempre haya llamarada, y que `gas_inflamable` (o un campo nuevo) lo diga igual. Mientras, `quemador.js` conserva ahí la
     regla de antes; está marcado con `shortcut:` y se quita cuando esto llegue.
 
+13. **A D, Ollin: una acción para derramar a la mesa.** Cuando el agua brinca del tubo, la masa y su calor deben salir de la mesa simulada.
+    Hoy `mechero/tubo.js` la vierte en un objeto «salpicadura», marcado con `shortcut:`. Pedido: `derramar(objeto, { masa_g })`, con su
+    renglón en los libros de masa y energía. También: `probar-tubo.mjs` (node) debe correr cuando cambien `tubo.js` o `quemador.js`.
+
 ### Para saber
 - **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y
   termómetro. Quien no lo pase ve la flama de siempre. Balanza también incluye `quemador.js`, así que su armado cambió, no su conducta.
