@@ -15,11 +15,11 @@ Detalle en `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (punto 5: la l
 
 | # | Paso | Rama | Estado | Falta en Chrome |
 |---|---|---|---|---|
-| 1 | Efecto de la sal | `unidades/entrar-celula` | Hecho y enviado a Gato: clip y ocho cuadros. **Se vio** en la grabación a 433. La etapa 2 espera su sí | La prueba corta |
-| 2 | Conectar la célula vegetal | `conectar/sub-celula-vegetal` | Maitl y Ollin conectados. **Gotas, papel y agua ya los lleva Ollin** (`comun/porta-ollin.js`): una despega la célula a los 14 s y una de la llave la recupera, en node | Las gotas, los botones corregidos y el repintado: **sin ver** |
-| 3 | Conectar el paramecio | `conectar/sub-paramecio` (sale de la 2) | Cinco motores conectados. **Las cuatro aguas las lleva Ollin**, una gota de cada una basta en node | Todo: **sin ver** |
-| 4 | Conectar el estereoscopio | `conectar/estereoscopio` | Cinco de seis motores | Todo: **sin ver** |
-| 5 | Tres estilos del canal, misma vista | `prototipos/b-el-canal` | La orilla **se vio** en los tres. Bajo el agua no convenció: se rehicieron luz, tallos y plantas; también la tinta del ilustrado | Todo lo rehecho: **sin ver** |
+| 1 | Efecto de la sal | `unidades/entrar-celula` | Hecho y enviado a Gato: clip y ocho cuadros. Prueba corta a 433 en ligera: todo bien. La etapa 2 espera su sí | Nada |
+| 2 | Conectar la célula vegetal | `conectar/sub-celula-vegetal` (`daa0be53`) | Maitl y Ollin conectados. Chrome encontró una falla real: el primer toque al botón «papel» no ponía la tira. **Corregida, con prueba en node** | La práctica completa con lo corregido: **sin ver** |
+| 3 | Conectar el paramecio | `conectar/sub-paramecio` (`4e4ff79f`, sale de la 2) | Cinco motores conectados. En Chrome pasó hasta volver a encontrar al paramecio perdido. Se atoró por la prueba (tomaba la tira empapada en el aire), ya corregida | Levadura, destilada, sal y cuaderno: **sin ver** |
+| 4 | Conectar el estereoscopio | `conectar/estereoscopio` | Cinco de seis motores. Prueba a 433: todo bien. Se corrigieron botones blancos sobre blanco y un texto repetido en el último paso | El título se encima con los oculares en «Luces»: aspecto viejo, espera a la probeta |
+| 5 | Tres estilos del canal, misma vista | `prototipos/b-el-canal` | **Las 12 imágenes ya las tiene Gato** (orilla y fondo, 433 y 1920), vistas a tamaño completo. Recomendación de B: «vivo». **Gato elige** | Las tres pestañas de Ajustes. Cuadros por segundo: sin medir |
 | 6 | Conectar «Entrar a la célula» sin cambiar el viaje | `unidades/entrar-celula` | Solo estudiado (abajo) | Antes y después, en la misma vista |
 
 **Base:** `integracion/ronda-4` (`1e67b3c6`). D todavía no avisa «base lista»: cuando avise, se une aquí. Si chocan los `armado/`, se corre `npm run armar`.
@@ -33,7 +33,7 @@ Cada una en su rama; `<carpeta>` es donde caen las fotos. Todas a 433 y con `CAR
 3. `SIN_MEDIR=1 node plantilla/interactivos/sub-celula-vegetal/pruebas/probar-motores.mjs <carpeta> 433`
 4. `SIN_MEDIR=1 node plantilla/interactivos/sub-paramecio/pruebas/probar-paramecio.mjs <carpeta> 433`
 5. `node plantilla/interactivos/estereoscopio/pruebas/probar-motores.mjs <carpeta> 433`
-Con 3 en verde, D espera el hash de la célula para pasar la ósmosis a `kit/ollin/osmosis.js`. **Nada se ha medido en un celular.**
+Ya pasaron la 1, la 2 y la 5. Faltan la 3 y la 4 completas. Con 3 en verde, D espera el hash de la célula para pasar la ósmosis a `kit/ollin/osmosis.js`. **Nada se ha medido en un celular.**
 
 ## Qué hace cada motor en la célula vegetal
 - **Maitl:** lleva los goteros y el papel de su lugar a la laminilla y de regreso; cada gotero solo cabe en su frasco, y el micrométrico cede un poco en su tope.
