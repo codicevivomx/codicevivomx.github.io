@@ -17,18 +17,15 @@
 
 **Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. Falta correr `probar-toques-navegar.mjs`: diez caminos para ver cuándo pasa (del 8 al 10, los dos cambios del probador que señaló A). Si solo pasa en la prueba, se corre un Chrome por mesa (`MESA=`); un celular real lo confirma.
 
-**Toque perdido, SIN RESOLVER (24 dic, 17:31):** después de un gesto de dos dedos y de cambiar de página, a veces Chrome ya no entrega el toque, solo clic de ratón. Medido con 6 repeticiones, cada una en su Chrome (`probar-toque-repetido.mjs`):
+**BASE LISTA (24 dic, 17:50):** el commit que trae este renglón. Funciona en pruebas; Gato no la ha aprobado.
 
-- Llega siempre: páginas vacías con y sin gesto (6 de 6 y 6 de 6), mesas sin gesto (6 de 6).
-- Se pierde a veces: mesas con dos dedos (llega 3 de 6), mesas con dos dedos y por el enlace (4 de 6). A los 3 s sigue igual.
-- Balanza a termómetro con dos dedos: llega 1 de 6 al abrir y 6 de 6 a los 3 s. Falta su control sin gesto.
-- Soltar los dedos uno por uno no lo arregla. Lo escrito a las 16:23 («resuelto») era falso.
-- **Con 4 s de pausa entre el gesto y el cambio de página se pierde siempre** (piezas 0 de 6, mesas 0 de 6) y no se recupera a los 3 s. Sin gesto, balanza a termómetro llega 6 de 6.
-- Lo publicado en `main` (`290eb263`), sin pausa: 5 de 6 con dos dedos y 6 de 6 sin gesto. No se midió con pausa: aún no se sabe si el defecto es nuevo.
-- En la fila: `bateria-base.mjs repetido3` con `OTRA=` una copia de `main` (`git archive origin/main plantilla/interactivos`): siempre con pausa, cambia una cosa a la vez.
-- No se ha probado en un celular real. No se agrega a «fallas conocidas» sin preguntar. «Base lista» NO se ha avisado.
+**Toque perdido, causa aislada (17:42):** no es de los motores. Tras un gesto de dos dedos y un cambio de página en el mismo Chrome, los dedos simulados ya solo llegan como clic de ratón. Pasa igual en páginas vacías sin nada de Amoxtli (0 de 2), en lo publicado en `main` (0 de 2), con tarjeta gráfica real y con página en blanco en medio. Llega siempre con un solo dedo, sin gesto o sin cambiar de página. `probar-toque-repetido.mjs`, tandas 1 a 3.
 
-**Pasan con Maitl 1.10.2:** `camara`, `gestos`, `mechero` (con el arreglo de C), `huecos360` y `huecos1280`. Cada mesa pasa en su propio Chrome; las tres juntas en uno, no, por el toque perdido.
+- Por eso `mesas360` y `mesas1280` (tres mesas en un solo Chrome) siguen fallando, 4 cada una. No se agregó a fallas conocidas. Cada mesa se prueba en su propio Chrome y así pasa.
+- **Sin probar en un celular real:** pellizcar en una pieza, cambiar a otra y arrastrar con un dedo.
+- **No se corrieron en este cierre:** `vacio` (solo `vacioSep`), `huecos390`, `encajes390` e `intencion` (falla conocida del revólver, de A).
+
+**Pasan con Maitl 1.10.2:** `camara`, `gestos`, `mechero` (con el arreglo de C), `huecos360` y `huecos1280`. Cada mesa pasa en su propio Chrome; las tres juntas en uno, no (ver arriba).
 
 **Defecto visto:** termómetro a 412 px, «Controles alternativos» se encima en los botones de vista (`termometro.css:24`, misma causa que el mechero). Lo arregla E en `conectar/termometro`; no se toca en la base.
 

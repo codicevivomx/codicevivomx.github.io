@@ -4,6 +4,8 @@
 // Resultado del 24 dic, 16:56 (llega / 6): vacías 6 y 6; mesas sin gesto 6, con dos dedos 3, por enlace 4; balanza a termómetro con dos dedos 1, y 3 s después 6.
 // Tanda 2, 17:31: con 4 s de pausa entre el gesto y el cambio de página se pierde SIEMPRE (piezas 0 de 6, mesas 0 de 6) y no se recupera; sin gesto, 6 de 6;
 // lo publicado en main, sin pausa, 5 de 6. La tanda 3 usa siempre la pausa y cambia una cosa a la vez.
+// Tanda 3, 17:42 (2 veces cada una): se pierde también en páginas VACÍAS, en lo publicado, con tarjeta gráfica real, con página en blanco en medio y al soltar juntos.
+// Llega siempre con un solo dedo, sin gesto, o si no se cambia de página. No es de los motores: es Chrome con dedos simulados. En un celular real, sin probar.
 // uso, con turno: VECES=6 [TANDA=2|3 OTRA=<interactivos de otra versión>] node probar-toque-repetido.mjs     (puertos desde 8130; no falla: solo cuenta)
 import { arrancar } from "./probador.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";

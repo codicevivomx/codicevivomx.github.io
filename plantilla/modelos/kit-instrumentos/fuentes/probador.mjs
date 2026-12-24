@@ -42,8 +42,8 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, compr
     if (m.method === "Network.responseReceived" && m.params.response.status >= 400) consola.push("HTTP " + m.params.response.status + " " + m.params.response.url);
   });
   const manda = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-  // Los dedos se levantan uno por uno, como lo hace una persona. Ojo: esto NO arregla el toque que se pierde al cambiar de página (24 dic,
-  // probar-toque-repetido.mjs lo mide).
+  // Los dedos se levantan uno por uno, como lo hace una persona. Ojo: tras un gesto de dos dedos, si la prueba cambia de
+  // página en el mismo Chrome, ya solo llega clic de ratón. Pasa hasta en páginas vacías (24 dic, probar-toque-repetido.mjs): abre otro Chrome.
   let dedos = /** @type {any[]} */ ([]);
   const cdp = async (method, params = {}) => {
     if (method === "Input.dispatchTouchEvent" && !sinFijar.includes("dedos")) {
