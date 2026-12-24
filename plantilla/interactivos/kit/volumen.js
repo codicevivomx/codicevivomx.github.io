@@ -71,13 +71,14 @@ export const FLAMA = { caja: [[-1.9, -0.05, -1.9], [1.9, 8, 1.9]], u: { uAlto: 2
 #define CON_PARED
 #define CON_MEDIO
 const float GRUESO = .055;
+float cuad(float x) { return x * x; }                    // pow() de un número negativo no está definido: en varias tarjetas da una mancha
 float pared(vec3 p) { float k = 1. / uAlto, r = sqrt(dot(p.xz, p.xz) + .012); return (r + k * (p.y + .05 * sin(uT * 9. + p.y * 2.)) - 1.) / sqrt(1. + k * k); }
 float baseP(float y) { return smoothstep(-.03, .10, y); }
 vec3 colorPared(vec3 p) { float s = clamp(p.y / uAlto, 0., 1.); return mix(vec3(.10, .52, 1.), vec3(.42, .92, 1.), s) * baseP(p.y) * (1.9 + 5.2 * s * s); }
 vec4 medio(vec3 p) { float H = 1.2 + 1.8 * uAlto, s = clamp(p.y / H, 0., 1.), c = pared(p); vec2 q = p.xz + vec2(sin(p.y * 1.3 - uT * 7.), cos(p.y * 1.1 - uT * 6.)) * .14 * s * s;
   float r = (1.03 + .62 * smoothstep(-.06, .3, s)) * pow(max(1. - s * s * (.35 + .65 * s), 0.), .62), e = length(q) - r * (1. + .05 * sin(p.y * 3. - uT * 11. + p.x * 2.) * s);
-  vec3 l = vec3(.10, .42, .95) * exp(-pow((c - .05) / .17, 2.)) * baseP(p.y) * (.17 + .5 * clamp(p.y / uAlto, 0., 1.));
-  l += mix(vec3(.10, .20, 1.), vec3(.32, .20, .95), smoothstep(.2, .9, s)) * exp(-pow((e + .16) / .20, 2.)) * smoothstep(-.02, .1, s) * smoothstep(1., .45, s) * .52; if (c > 0. && e < 0.) l += vec3(.05, .10, .42) * .30 * smoothstep(1., .3, s); return vec4(l * step(0., p.y), 0.); }` };
+  vec3 l = vec3(.10, .42, .95) * exp(-cuad((c - .05) / .17)) * baseP(p.y) * (.17 + .5 * clamp(p.y / uAlto, 0., 1.));
+  l += mix(vec3(.10, .20, 1.), vec3(.32, .20, .95), smoothstep(.2, .9, s)) * exp(-cuad((e + .16) / .20)) * smoothstep(-.02, .1, s) * smoothstep(1., .45, s) * .52; if (c > 0. && e < 0.) l += vec3(.05, .10, .42) * .30 * smoothstep(1., .3, s); return vec4(l * step(0., p.y), 0.); }` };
 /** Vapor (o humo, con otro color): sube, se abre y se deshace. 1 = el radio de donde sale; uDenso: cuánto hay */
 export const VAPOR = { caja: [[-3, 0, -3], [3, 10, 3]], u: { uDenso: 1, uTono: "#dbe9f7" }, dentro: (p) => (p[1] < 0 || p[1] > 10 ? 0 : 1.2 - Math.hypot(p[0], p[2]) / (1 + p[1] * 0.18)),
   glsl: /* glsl */`
