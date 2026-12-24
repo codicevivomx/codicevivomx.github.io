@@ -73,7 +73,7 @@ export function crearEscena(nivel) {
 
   // mexclapiques, cerca de la superficie
   const PECES = 9; let cuerpo = tubo([[1.9, 0, 0], [1.2, 0, 0.04], [0, 0, 0], [-1.2, 0, 0], [-2, 0, 0]], (k) => [Math.max(0.03, 0.62 * Math.sin(Math.PI * Math.pow(k, 0.62) * 0.94 + 0.05)), Math.max(0.02, 0.36 * Math.sin(Math.PI * Math.pow(k, 0.55) * 0.96 + 0.04))], 10, 8); { const g = cuerpo, P = [...g.attributes.position.array], T = [...g.attributes.uv.array], I = [...g.index.array], b = P.length / 3; for (const v of [[-1.75, 0, 0], [-2.9, 0, 0.62], [-2.65, 0, 0], [-2.9, 0, -0.62], [0, 0, 0.55], [-0.9, 0, 0.95], [-1.1, 0, 0.3]]) { P.push(...v); T.push(0, 0); } I.push(b, b + 1, b + 2, b, b + 2, b + 3, b + 4, b + 5, b + 6); g.dispose(); cuerpo = armar({ P, T, I }); }
-  const peces = pon(cuerpo, mat(FS.variosV, FS.liso, { uColor: { value: new THREE.Color().setRGB(0.56, 0.55, 0.38, THREE.LinearSRGBColorSpace) } }, DOS), mundo, PECES), pez = Array.from({ length: PECES }, (_, i) => ({ a: az(0, 6), r: az(0.7, 1.4), z: az(-9, 9), f: az(0, 6), s: az(0.75, 1.15), d: i * 0.42 })); const cardumen = new THREE.Vector3(-16, 186, -84), mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), eu = new THREE.Euler(), pv = new THREE.Vector3(), sv = new THREE.Vector3();
+  const peces = pon(cuerpo, mat(FS.variosV, FS.liso, { uColor: { value: new THREE.Color().setRGB(0.74, 0.73, 0.50, THREE.LinearSRGBColorSpace) } }, DOS), mundo, PECES), pez = Array.from({ length: PECES }, (_, i) => ({ a: az(0, 6), r: az(0.7, 1.4), z: az(-9, 9), f: az(0, 6), s: az(0.75, 1.15), d: i * 0.42 })); const cardumen = new THREE.Vector3(-16, 186, -84), mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), eu = new THREE.Euler(), pv = new THREE.Vector3(), sv = new THREE.Vector3();
 
   // lo que flota, las burbujas y el lodo
   const puntos = (n, caja, v, f, mas, o) => { const P = [], A = []; for (let i = 0; i < n; i++) { const p = caja(i); P.push(p[0], p[1], p[2]); A.push(az(0, 6.283), az(0.4, 1.2), p[3], p[4] ?? 0); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("aM", new THREE.Float32BufferAttribute(A, 4)); const m = new THREE.Points(g, mat(v, f, mas, { transparent: true, depthWrite: false, ...o })); m.frustumCulled = false; S.add(m); return m; };
@@ -84,23 +84,34 @@ export function crearEscena(nivel) {
 
   const ajo = crearAjolote(U); { const g = new THREE.Group(); g.position.set(AJOLOTE.x, AJOLOTE.y, suelo(AJOLOTE.x, AJOLOTE.y) - 0.5); g.rotation.z = AJOLOTE.rumbo; g.add(ajo.malla); mundo.add(g); tri += ajo.triangulos; }
 
+  // al cruzar, el lente va mitad afuera y mitad adentro: se pinta la orilla arriba de la raya y el agua abajo
+  const LENTE = 4.8, uRaya = { uLinea: { value: 0 }, uLado: { value: 0 } }, tapa = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat(FS.rayaV, FS.raya, uRaya, { colorWrite: false, depthFunc: THREE.AlwaysDepth })), orla = new THREE.Mesh(tapa.geometry, mat(FS.rayaV, FS.raya, uRaya, { transparent: true, depthTest: false, depthWrite: false })), hoja = new THREE.Scene(); tapa.frustumCulled = orla.frustumCulled = false; hoja.add(tapa, orla);
+  const NACE = new THREE.Vector3(-5, 48, -12), VIVE = cardumen.clone(), antes = cardumen.clone(), va = new THREE.Vector3(); let iba = 0;
   let espejo = null;
   return {
     S, U, ajolote: ajo.u, uBur, uPol, cardumen, triangulos: () => Math.round(tri),
     donde: { ajolote: new THREE.Vector3(AJOLOTE.x, AJOLOTE.y, suelo(AJOLOTE.x, AJOLOTE.y) + 1.4), palos: PALOS.map(([x, y]) => new THREE.Vector3(x, y, suelo(x, y) + 1.5)) },
     /** @param {number} w @param {number} h píxeles de verdad */
     medir(w, h, alto) { const k = poco ? 0.34 : 0.5; if (espejo) espejo.dispose(); espejo = new THREE.WebGLRenderTarget(Math.round(w * k), Math.round(h * k), { samples: poco ? 0 : 2 }); U.tEspejo.value = espejo.texture; U.uPx.value.set(1 / w, 1 / h); U.uAlto.value = alto; },
-    /** @param {number} t @param {THREE.Vector3} ojo */
-    anima(t, dt, ojo) {
+    /** @param {number} t @param {THREE.Vector3} ojo @param {number} viaje de 0 a 1: los peces pasan por la luz y se van al fondo, y la vista los sigue */
+    anima(t, dt, ojo, viaje) {
       U.uT.value = t; domo.position.set(ojo.x, ojo.y, 0);
-      const huye = Math.max(0, 1 - cardumen.distanceTo(ojo) / 46); if (huye > 0) { pv.copy(cardumen).sub(ojo).setZ(0).normalize(); cardumen.addScaledVector(pv, huye * dt * 70); cardumen.x = Math.min(120, Math.max(-120, cardumen.x)); cardumen.y = Math.min(300, Math.max(60, cardumen.y)); }
-      pez.forEach((p, i) => { const g = t * 0.16 + p.d * 0.5, x = Math.cos(g) * 30 * p.r, y = Math.sin(g) * 17 * p.r, rumbo = Math.atan2(Math.cos(g) * 17, -Math.sin(g) * 30); pv.set(cardumen.x + x, cardumen.y + y, Math.min(-5, cardumen.z + p.z + Math.sin(t * 0.5 + p.f) * 2)); eu.set(0, Math.sin(t * 0.4 + p.f) * 0.12, rumbo + Math.sin(t * 9 + p.f) * 0.13); qq.setFromEuler(eu); mm.compose(pv, qq, sv.setScalar(p.s)); peces.setMatrixAt(i, mm); }); peces.instanceMatrix.needsUpdate = true;
+      if (viaje < 1) cardumen.lerpVectors(NACE, VIVE, THREE.MathUtils.smootherstep(viaje, 0.70, 0.98)); else if (iba < 1) cardumen.copy(VIVE); iba = viaje;
+      const huye = viaje < 1 ? 0 : Math.max(0, 1 - cardumen.distanceTo(ojo) / 46); if (huye > 0) { pv.copy(cardumen).sub(ojo).setZ(0).normalize(); cardumen.addScaledVector(pv, huye * dt * 70); cardumen.x = Math.min(120, Math.max(-120, cardumen.x)); cardumen.y = Math.min(300, Math.max(60, cardumen.y)); }
+      va.lerp(pv.copy(cardumen).sub(antes).divideScalar(Math.max(dt, 0.016)).clampLength(0, 90), 0.2); antes.copy(cardumen);
+      pez.forEach((p, i) => { const g = t * 0.16 + p.d * 0.5, x = Math.cos(g) * 30 * p.r, y = Math.sin(g) * 17 * p.r, rumbo = Math.atan2(Math.cos(g) * 2.7 + va.y, -Math.sin(g) * 4.8 + va.x); pv.set(cardumen.x + x, cardumen.y + y, Math.min(-5, cardumen.z + p.z + Math.sin(t * 0.5 + p.f) * 2)); eu.set(0, Math.sin(t * 0.4 + p.f) * 0.12, rumbo + Math.sin(t * 9 + p.f) * 0.13); qq.setFromEuler(eu); mm.compose(pv, qq, sv.setScalar(p.s)); peces.setMatrixAt(i, mm); }); peces.instanceMatrix.needsUpdate = true;
     },
     pinta(R, cam) {
+      const z = cam.position.z; if (Math.abs(z) >= LENTE) { this.vista(R, cam); return; }
+      const parte = (lado, alto) => { tapa.visible = true; orla.visible = false; uRaya.uLado.value = lado; R.render(hoja, cam); cam.position.z = alto; this.vista(R, cam); };
+      uRaya.uLinea.value = 0.5 - 0.56 * z / LENTE; R.autoClear = false; R.clear(); parte(-1, Math.max(z, 0.9)); R.clearDepth(); parte(1, Math.min(z, -0.9));
+      tapa.visible = false; orla.visible = true; uRaya.uLado.value = 0; R.render(hoja, cam); cam.position.z = z; R.autoClear = true;
+    },
+    vista(R, cam) {
       const abajo = cam.position.z < 0; motas.visible = cam.position.z < 6; burbujas.visible = uBur.uSalta.value > 0 && uBur.uSalta.value < 3.4; polvo.visible = uPol.uSalta.value > 0 && uPol.uSalta.value < 11;
       if (!abajo) { const v = [motas.visible, burbujas.visible, polvo.visible]; agua.visible = ajo.malla.visible = motas.visible = burbujas.visible = polvo.visible = false; mundo.scale.z = -1; U.uEspejo.value = -1; R.setRenderTarget(espejo); R.clear(); R.render(S, cam); R.setRenderTarget(null); mundo.scale.z = 1; U.uEspejo.value = 1; agua.visible = ajo.malla.visible = true; [motas.visible, burbujas.visible, polvo.visible] = v; }
       R.render(S, cam);
     },
-    soltar() { S.traverse((x) => { const m = /** @type {any} */ (x); m.geometry?.dispose(); m.material?.dispose(); }); espejo?.dispose(); U.tRuido.value.dispose(); },
+    soltar() { S.traverse((x) => { const m = /** @type {any} */ (x); m.geometry?.dispose(); m.material?.dispose(); }); espejo?.dispose(); tapa.geometry.dispose(); tapa.material.dispose(); orla.material.dispose(); U.tRuido.value.dispose(); },
   };
 }

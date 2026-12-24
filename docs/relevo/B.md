@@ -7,10 +7,11 @@
 ## Encargo grande de la mañana (24 dic): manda este
 Está en `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`; las reglas, en `C:\Users\Gato\Documents\CLAUDE.md`. Gato duerme: no esperar respuestas.
 Subir con `[skip ci]`; no mirar corridas ni arreglar rojos de GitHub. Sin subagentes. Una marca aquí por paso:
-1. [x] Etapa 1 de «Entrar a la célula» vista y subida en `unidades/entrar-celula`. **Falta** solo juntar las capturas a 4 tamaños y los dos clips finales (turno `t12`). No empezar la etapa 2.
+1. [x] Etapa 1 de «Entrar a la célula» vista y subida en `unidades/entrar-celula`. Capturas y clips enviados. No empezar la etapa 2 sin su sí.
 2. [x] Propuestas en `docs/propuestas/`: paramecio, Clasifica, Vacunas y El canal (una página cada una).
-3. [ ] Prototipo de El canal, rama nueva `prototipos/b-el-canal`, carpeta `plantilla/interactivos/el-canal/`: de la orilla a entrar al agua, 20 segundos, y la sorpresa. Vuelta 1 vista a 433 (oscuro abajo, ajolote con aletas de sapo, sol quemado); vuelta 2
-   corregida y en fila para verse. **Siguiente:** ver las capturas, seguir hasta cinco vueltas, hacer `portada.webp` de verdad (la de ahora es provisional), clip y subir.
+3. [x] Prototipo de El canal, rama nueva `prototipos/b-el-canal`, carpeta `plantilla/interactivos/el-canal/`: de la orilla a entrar al agua, 20 segundos, y la sorpresa. Seis vueltas vistas y corregidas; subido.
+   Cómo está hecho: `canal.js` lleva el tiempo y el dedo; `escena.js`, el lugar; `sombras.js`, el agua y la luz; `ajolote.js`, el animal; `datos.js`, las fuentes. Al cruzar la superficie se pintan
+   la orilla y el fondo a la vez, con la raya del agua en medio (`pinta` en `escena.js`). Pruebas: `probar-canal`, `captura-canal` y `grabar-canal`, en `pruebas/`. **Detenido: Gato lo prueba.**
 4. [x] Reunión: `B.md` y `RESUMEN.md` escritos.
 
 ## Encargo anterior, que sigue valiendo (Gato, 24 dic)
@@ -32,7 +33,7 @@ A Gato le encantó «Entrar a la célula»: es la referencia de atractivo para t
    una rama elegida. Era lo que tenía roja la corrida #360.
 5. **Prototipo «Entrar a la célula»:** `plantilla/interactivos/entrar-celula/`. No reemplaza a la célula actual hasta que Gato lo apruebe.
 
-## Decisiones de Gato sobre «El canal» (no programarlo todavía)
+## Decisiones de Gato sobre «El canal» (hechos solo los primeros 20 segundos)
 1. Al quitar un eslabón se muestra la red, lo medido y lo que no se sabe. Sin poblaciones ni porcentajes inventados. Lo que se quita desaparece de la
    escena y se nota quién pierde comida o refugio.
 2. Un canal de hoy, con filtro, en una chinampa que protege ajolotes. No se ve Tenochtitlan al fondo: se conecta por la chinampa.
@@ -65,7 +66,7 @@ A Gato le encantó «Entrar a la célula»: es la referencia de atractivo para t
 - **Paramecio:** 0 de 6 motores. Nadie lo ha encargado.
 
 ## Sin probar
-Celular de verdad, sonido con el oído y proyector de verdad. Rendimiento sin medir en todo.
+«El canal» y la célula en un celular de verdad, sonido con el oído y proyector de verdad. Rendimiento sin medir en todo.
 
 ## Errores que ya costaron tiempo
 - Un botón de más ensancha la página en el celular y los toques caen en otro lado: revisar el ancho en cada estado, no solo al abrir.
@@ -84,4 +85,4 @@ Celular de verdad, sonido con el oído y proyector de verdad. Rendimiento sin me
 Esta hoja, `docs/lecciones.md` y la última nota de `docs/carriles/B.md`. Para «El canal», `docs/el-canal.md`.
 
 ## Siguiente paso exacto
-Esperar lo que diga Gato de la etapa 1. Con su sí, empezar la etapa 2 por el punto 5 (los seis motores).
+Esperar a Gato en dos cosas: la etapa 1 de la célula (con su sí, etapa 2, empezando por los seis motores) y si «El canal» sigue después de los 20 segundos.

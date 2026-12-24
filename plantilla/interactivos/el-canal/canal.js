@@ -20,7 +20,7 @@ const cam = new THREE.PerspectiveCamera(60, 1, 0.5, 9000), ojo = new THREE.Vecto
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), dir = (v, yaw, pitch) => v.set(-Math.sin(yaw) * Math.cos(pitch), Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch));
 
 // el camino de la orilla al fondo: avance, x, y, z, giro, inclinación. z = 0 es la superficie
-const CAMINO = [[0, -62, -150, 88, 0.13, -0.12], [0.2, -52, -112, 60, 0.09, -0.09], [0.4, -36, -64, 21, 0.04, -0.03], [0.52, -24, -34, 0, 0.02, 0.02], [0.62, -14, -8, -22, 0, 0.50], [0.77, -5, 30, -56, -0.01, 0.52], [0.9, -1, 64, -92, 0, 0.13], [1, 0, 84, -110, 0, -0.06]];
+const CAMINO = [[0, -62, -150, 88, 0.13, -0.12], [0.2, -52, -112, 60, 0.09, -0.09], [0.4, -36, -64, 21, 0.04, -0.03], [0.47, -30, -48, 6.5, 0.03, 0.01], [0.52, -25, -36, 0, 0.02, 0.03], [0.57, -20, -23, -6.5, 0.01, 0.10], [0.65, -13, -4, -25, 0, 0.48], [0.77, -5, 30, -56, -0.01, 0.52], [0.9, -1, 64, -92, 0, 0.13], [1, 0, 84, -110, 0, -0.06]];
 const LLEGA = CAMINO[CAMINO.length - 1], SUPERFICIE = 0.52;
 /** curva suave por los puntos del camino (Hermite) */
 function camino(q, k) { let i = 1; while (i < CAMINO.length - 1 && q > CAMINO[i][0]) i++; const a = CAMINO[i - 1], b = CAMINO[i], z = CAMINO[i - 2] || a, y = CAMINO[i + 1] || b, h = b[0] - a[0], t = limita((q - a[0]) / h), m0 = i > 1 ? ((b[k] - z[k]) / (b[0] - z[0])) * h : 0, m1 = i < CAMINO.length - 1 ? ((y[k] - a[k]) / (y[0] - a[0])) * h : 0, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * b[k] + (t3 - t2) * m1; }
@@ -53,7 +53,7 @@ export async function empezar() {
 /** arma el lugar y lo pinta una vez arriba y una abajo, para que nada se compile a medio camino */
 function levantar() {
   const vieja = E; E = crearEscena(nivel); ajustar(); if (vieja) { for (const k of ["uAlza", "uAbre", "uLodo", "uCola"]) E.ajolote[k].value = vieja.ajolote[k].value; vieja.soltar(); }
-  const b = E.uBur.uSalta.value, l = E.uPol.uSalta.value; E.uBur.uSalta.value = E.uPol.uSalta.value = 0.5; R.setViewport(0, 0, 8, 8); for (const z of [60, -60]) { cam.position.set(0, 0, z); cam.lookAt(0, 200, z); E.anima(0, 0, cam.position); E.pinta(R, cam); } E.uBur.uSalta.value = b; E.uPol.uSalta.value = l; R.setViewport(0, 0, W, H);
+  const b = E.uBur.uSalta.value, l = E.uPol.uSalta.value; E.uBur.uSalta.value = E.uPol.uSalta.value = 0.5; R.setViewport(0, 0, 8, 8); for (const z of [60, 1, -60]) { cam.position.set(0, 0, z); cam.lookAt(0, 200, z); E.anima(0, 0, cam.position, 0); E.pinta(R, cam); } E.uBur.uSalta.value = b; E.uPol.uSalta.value = l; R.setViewport(0, 0, W, H);
 }
 function ajustar() {
   W = innerWidth; H = innerHeight; R.setPixelRatio(dpr()); R.setSize(W, H, false); cam.aspect = W / H; cam.fov = W > H ? 50 : 64; cam.setViewOffset(W, H, 0, Math.round(H * (W > H ? 0.05 : 0.07)), W, H); cam.updateProjectionMatrix();
@@ -92,7 +92,7 @@ function paso(dt, mudo = false) {
 }
 function pintar() {
   cam.position.copy(ojo); if (ojo.z < -3 && !reducido()) { cam.position.x += Math.sin(reloj * 0.5) * 0.35; cam.position.z += Math.sin(reloj * 0.7) * 0.3; } dir(v1, mira.yaw, mira.pitch); E.U.uMira.value.copy(v1); cam.up.set(0, 0, 1); cam.lookAt(v2.copy(cam.position).add(v1)); cam.updateMatrixWorld();
-  E.anima(reloj, Math.min(0.05, 0.016), cam.position); E.pinta(R, cam);
+  E.anima(reloj, 0.016, cam.position, etapa === "orilla" ? p : 1); E.pinta(R, cam);
   { const o = etapa === "orilla" ? 1 - suave(0.2, 0.3, p) : 1; for (const x of [$("haz"), $("b-haz")]) { x.style.opacity = String(o); x.style.visibility = o === 0 ? "hidden" : ""; } }
   const s = $("senal"), ver = etapa === "orilla" && p < 0.03; s.hidden = !ver;
 }
