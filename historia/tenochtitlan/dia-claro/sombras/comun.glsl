@@ -40,10 +40,12 @@ float sombraEn(vec3 P, vec3 N, float azar) {
   return step(0., dot(N, uSol));
 #else
   float ndl = dot(N, uSol); if (ndl <= 0.) return 0.; vec2 uv = vec2(dot(P, uHU), dot(P, uHV)), g = -clamp(vec2(dot(N, uHU), dot(N, uHV)) / max(ndl, .05), -8., 8.); vec3 m = vec3(P.z, uSol.z * g.x, uHV.z + uSol.z * g.y);
-  for (int i = 0; i < uHn; i++) {
-    vec4 z = uHZ[i]; vec2 d = abs(uv - z.xy); if (max(d.x, d.y) > z.z * (1. - .02 - .10 * azar)) continue; float s = leeH(uv, m, z.w, uHF[i].x);
-    if (uHF[i].y < 1. && i + 1 < uHn) { z = uHZ[i + 1]; d = abs(uv - z.xy); if (max(d.x, d.y) < z.z) s = mix(leeH(uv, m, z.w, uHF[i + 1].x), s, uHF[i].y); } return s;      // al cambiar de detalle, una capa se funde con la otra
-  } return 1.;
+  float s = 0., w = 1.;      // cada zona tapa a la que sigue y se desvanece en su orilla. Si está cambiando de detalle trae dos capas, la nueva y la de antes; donde la de antes ya no alcanza, vale la nueva
+  for (int i = 0; i < uHn && w > .004; i++) {
+    vec4 z = uHZ[i]; vec2 d = abs(uv - z.xy); float f = uHF[i].y, a = 1. - smoothstep(.86, .98, max(d.x, d.y) / z.z), v = a > 0. && f > 0. ? leeH(uv, m, z.w, uHF[i].x) : 0.;
+    if (f < 1.) { i++; z = uHZ[i]; d = abs(uv - z.xy); if (a > 0.) { if (max(d.x, d.y) < z.z) v = mix(leeH(uv, m, z.w, uHF[i].x), v, f); else if (f <= 0.) v = leeH(uv, m, uHZ[i - 1].w, uHF[i - 1].x); } }
+    s += w * a * v; w *= 1. - a;
+  } return s + w;
 #endif
 }
 #elif defined(CON_SOMBRA)

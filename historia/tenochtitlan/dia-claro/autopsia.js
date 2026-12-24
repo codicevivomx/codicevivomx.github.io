@@ -3,7 +3,8 @@
 // Cada prueba se repite tres veces y se toma la de en medio. El cuadro completo se mide al empezar, a la mitad y al terminar cada segundo, para que el calor o el cambio de velocidad de la tarjeta se note y no se confunda con una ganancia.
 import { Dia, sirve, LLAVES } from "./dibuja.js";
 const $ = i => document.getElementById(i), q = new URLSearchParams(location.search), lista = (k, x) => q.has(k) ? q.get(k).split(",") : x, SEG = lista("s", [0, 9, 14, 18, 22, 27]).map(Number), NIV = lista("niveles", ["alta", "deluxe"]), META = +(q.get("tanda") || 150);
-const PARTES = [      // nombre, qué se le hace al dibujante. «prog»: definición extra de los sombreadores; lo demás, interruptores
+const TRUCOS = q.get("prueba") === "trucos";      // autopsia.html?prueba=trucos: en vez de quitar partes, cambia un truco de rendimiento a la vez
+const PARTES = TRUCOS ? [["Sombra de antes", { horno: false }], ["Agua de antes", { mar: false }], ["Sin «piel»", { piel: false }], ["Sin «previa»", { previa: false }], null, ["Sin «aniR»", { aniR: null }], ["Con «unido»", { unido: true }], ["Con «seco»", { seco: true }], ["Cuatro muestras", { muestras: 4 }]] : [      // nombre, qué se le hace al dibujante. «prog»: definición extra de los sombreadores; lo demás, interruptores
   ["Sin sombra", { prog: "SIN_SOMBRA" }], ["Sin material", { prog: "SIN_MATERIAL" }], ["Sin reflejo", { reflejo: false }], ["Sin agua", { agua: false }], null, ["Sin hojas", { hojas: false }], ["Sin brillo", { brillo: false }], ["Una muestra", { muestras: 0 }], ["Media resolución", { escala: .5 }]];
 const TITULO = { alta: "Alta", deluxe: "Deluxe", ligera: "Ligera" }, medio = l => [...l].sort((a, b) => a - b)[l.length >> 1], cede = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))), entre = (x, a, b) => Math.min(b, Math.max(a, x));
 let d = null, datos = null;
@@ -27,7 +28,7 @@ async function autopsia() {
     dice(`${TITULO[n]}: preparando sombreadores…`); await cede(); d.op = { ...LLAVES }; await d.carga(n); const base = d.pr, prog = {}; for (const [, o] of PARTES.filter(Boolean)) if (o.prog) prog[o.prog] = { ...base, ...await d.arma(d.receta(n, o.prog)) };
     const N = sal.niveles[n] = { escena: d.vivo.E.join("×"), seg: {} };
     for (const s of SEG) {
-      const S = N.seg[s] = { todo: [], pc: [], partes: {} }, pone = async o => { const { prog: p, ...ll } = o, antes = d.op; d.op = { ...LLAVES, ...ll }; d.pr = p ? prog[p] : base; if (antes.muestras !== d.op.muestras || antes.escala !== d.op.escala) d.talla(true); };
+      const S = N.seg[s] = { todo: [], pc: [], partes: {} }, pone = async o => { const { prog: p, ...ll } = o, antes = d.op; if (TRUCOS) { d.op = { ...LLAVES, ...ll }; await d.carga(n); lleva(s); return; } d.op = { ...LLAVES, ...ll }; d.pr = p ? prog[p] : base; if (antes.muestras !== d.op.muestras || antes.escala !== d.op.escala) d.talla(true); };
       va(`${TITULO[n]} · segundo ${s} · volando`); await cede(); S.volando = await volando(s); lleva(s); const todo = async () => { await pone({}); va(`${TITULO[n]} · segundo ${s} · completo`); await cede(); const r = await mide(s); S.todo.push(r.ms); S.pc.push(r.pc); };
       await todo(); for (const p of PARTES) { if (!p) { await todo(); continue; } await pone(p[1]); va(`${TITULO[n]} · segundo ${s} · ${p[0].toLowerCase()}`); await cede(); S.partes[p[0]] = (await mide(s)).ms; } await todo(); S.triangulos = d.toca.n;
     }
@@ -44,8 +45,9 @@ function pinta(sal) {
     fila("Volando, todo", S.map(s => f1(N.seg[s].volando)), "todo"); fila("Quieto, todo", base.map(f1), "todo corte"); const filas = PARTES.filter(Boolean).map(([p]) => [p, S.map((s, i) => N.seg[s].partes[p] - base[i])]), min = S.map((_, i) => Math.min(...filas.slice(0, 7).map(x => x[1][i])));
     filas.forEach(([p, v], j) => fila(p, v.map(x => (x > 0 ? "+" : "−") + f1(Math.abs(x)))).forEach((c, i) => { if (j < 7 && v[i] === min[i]) c.className = "mas"; else if (Math.abs(v[i]) < .3) c.className = "nada"; }));
   }
-  const m = Math.floor(sal.tardo / 60), s = Math.round(sal.tardo % 60); $("pie").textContent = `Milisegundos por cuadro; 16.7 son 60 cuadros por segundo. Las filas de abajo dicen cuánto cambia al quitar esa parte; en naranja, la que más baja. Variación entre medidas: ±${f1(ruido)}. ${sal.tarjeta}. Pantalla ${sal.pantalla}. Tardó ${m}:${String(s).padStart(2, "0")}.${sal.error ? ` Error de la tarjeta: ${sal.error}.` : ""}`;
+  const m = Math.floor(sal.tardo / 60), s = Math.round(sal.tardo % 60); $("pie").textContent = `Milisegundos por cuadro; 16.7 son 60 cuadros por segundo. ${TRUCOS ? "Las filas de abajo dicen cuánto cambia con ese ajuste: con + tarda más." : "Las filas de abajo dicen cuánto cambia al quitar esa parte; en naranja, la que más baja."} Variación entre medidas: ±${f1(ruido)}. ${sal.tarjeta}. Pantalla ${sal.pantalla}. Tardó ${m}:${String(s).padStart(2, "0")}.${sal.error ? ` Error de la tarjeta: ${sal.error}.` : ""}`;
 }
+if (TRUCOS) dice("Prueba de trucos: cambia un ajuste a la vez, en Alta y en Deluxe. Tarda unos minutos. No cambies de aplicación ni gires el celular.");
 $("medir").onclick = async () => {
   $("medir").hidden = true; $("barra").hidden = false; if (!sirve()) return dice("Este aparato no puede dibujar el vuelo en 3D.");
   try { datos = window.__autopsia = await autopsia(); pinta(datos); $("inicio").hidden = true; $("sale").hidden = false; scrollTo(0, 0); } catch (e) { console.error(e); window.__falla = String(e?.stack || e); dice("No se pudo terminar la medición. Recarga la página e inténtalo otra vez."); }

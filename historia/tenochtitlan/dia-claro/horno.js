@@ -29,8 +29,8 @@ export class Horno {
   /** Deja lista cada zona: cuánto de ella ya está horneado y desde qué capa se lee. */
   acomoda(ahora, d) {
     let todo = true; const Z = [], F = []; this.z.forEach((z, i) => {
-      if (z.sig >= 0 && this.completa(z.sig, ahora[i])) { z.va = z.c; z.c = z.sig; z.sig = -1; z.f = 0; } if (z.va >= 0) { z.f += d / .5; if (z.f >= 1 || d === 0) { z.va = -1; z.f = 1; } }
-      for (const [c, f] of z.va >= 0 ? [[z.c, z.f], [z.va, 1]] : [[z.c, 1]]) { const l = this.cap[c].l, q = [...ahora[i]]; q[2] = Math.min(q[2], this.cabe(l)); let v = 0; while (v++ < 14 && !this.completa(c, q)) q[2] *= .88; if (v > 14) { if (c === z.c) todo = false; continue; } if (v > 1 && c === z.c) todo = false; Z.push(q[0], q[1], q[2], this.punto(l)); F.push(c, f); }
+      if (z.sig >= 0 && this.completa(z.sig, ahora[i])) { z.va = z.c; z.c = z.sig; z.sig = -1; z.f = 0; } if (z.va >= 0) { z.f += d / (this.d.op.funde || .5); if (z.f >= 1 || d === 0) { z.va = -1; z.f = 1; } }
+      for (const [c, f] of z.va >= 0 ? [[z.c, z.f], [z.va, 1]] : [[z.c, 1]]) { const l = this.cap[c].l, q = [...ahora[i]]; q[2] = Math.min(q[2], this.cabe(l)); let v = 0; while (v++ < 14 && !this.completa(c, q)) q[2] *= .88; if (v > 14) { if (c === z.c) todo = false; else if (F.length && F[F.length - 2] === z.c) F[F.length - 1] = 1; continue; } if (v > 1 && c === z.c) todo = false; Z.push(q[0], q[1], q[2], this.punto(l)); F.push(c, f); }
     }); this.nz = F.length / 2; const A = new Float32Array(28), B = new Float32Array(14); A.set(Z.slice(0, 28)); B.set(F.slice(0, 14)); this.uZ = A; this.uF = B; return todo;
   }
   /** Un paso: hornea lo que alcance y dice si todo lo que se ve está listo. */

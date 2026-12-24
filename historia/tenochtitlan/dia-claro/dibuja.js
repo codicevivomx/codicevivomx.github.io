@@ -15,11 +15,11 @@ const LUGAR = { pos: 0, nor: 1, uvm: 2, dato: 3, luz: 4, peso: 5 }, FRENTE = 1, 
 // mov: densidad en movimiento, en partes de la pantalla (null: la del nivel). muestras y espejoM: muestras por píxel de la escena y del reflejo (null: las del nivel).
 // orden: de cerca a lejos y las hojas al final, con su propio sombreador. unido: la escena y el hueco del agua en un solo paso, sin guardar lo que ya no sirve. seco: sin agua a la vista no se prepara el reflejo ni las olas. nitido: al agrandar, filtro que conserva el filo.
 // mapa: tamaño del mapa de sombra, para comparar contra uno muy fino (0: el del nivel).
-// lejos: el material no hace las lecturas que a esa distancia pesan cero.
+// lejos: el material no hace las lecturas que a esa distancia pesan cero. piel: las manchas grandes del muro salen de una textura hecha al abrir. previa: antes de pintar las hojas cercanas se marca cuál queda al frente. aniR: cuántas lecturas de lado se permiten en el ruido.
 // mar: el agua mira el cielo en tres direcciones y no en cada muestra, y solo toma las muestras que su reflejo necesita.
 // horno: la sombra del sol se calcula una sola vez por pedazo de suelo (horno.js) y al dibujar se lee en cuatro puntos.
 // reparte: en cuántos segundos se reparte lo que entra y lo que sale en cada cambio de tramo (0: todo junto). zonas: qué sombra le toca a cada punto lo decide la cámara y no el mapa que haya; el mapa es más grande que su zona y se rehace antes de que haga falta. apronta: las listas del segundo que sigue se arman de a poco, antes de necesitarse.
-export const LLAVES = { reflejo: true, agua: true, hojas: true, brillo: true, muestras: null, espejoM: null, escala: 1, mov: null, orden: true, unido: false, seco: false, nitido: true, reparte: .5, zonas: false, apronta: true, horno: true, mar: true, lejos: true, piel: false, previa: false, aniR: null, mapa: 0 };
+export const LLAVES = { reflejo: true, agua: true, hojas: true, brillo: true, muestras: null, espejoM: null, escala: 1, mov: null, orden: true, unido: false, seco: false, nitido: true, reparte: .5, zonas: false, apronta: true, horno: true, funde: .5, mar: true, lejos: true, piel: true, previa: true, aniR: 2, mapa: 0 };
 export function sirve() { try { const c = document.createElement("canvas").getContext("webgl2"); if (!c || typeof DecompressionStream === "undefined" || !c.getExtension("EXT_color_buffer_float") && !c.getExtension("EXT_color_buffer_half_float")) return false; c.getExtension("WEBGL_lose_context")?.loseContext(); return true; } catch { return false; } }
 
 // ---------- vectores y matrices (por columnas)

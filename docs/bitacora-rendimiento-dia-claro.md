@@ -37,9 +37,9 @@ Contado con los datos del vuelo, sin tarjeta de video:
 | 10 | Propio · el agua mira el cielo en pocas direcciones y busca el reflejo una vez (`mar`) | El agua cuesta por puntos × muestras, no por sombra ni por fondo | Deluxe, 8.3 → 5.8 ms (−41 % en el lago). **La primera versión no entraba:** ver abajo |
 | 11 | Propio · no leer lo que pesa cero en la mezcla de materiales (`lejos`) | Casi todo punto usa un material de los cuatro que se leen | Deluxe, 11.6 → 10.7 ms (−7 %), con la imagen idéntica (0.00 %) |
 | 12 | Propio · al voltear, lo que se refleja entra y sale por pedacitos (`cuotas`) | El salto al voltear (3.6 % en el s 13.8) es el reflejo de los árboles, que se prende o se apaga completo según el tope de triángulos | **Funciona.** Volteando, 3.62 → 0.75 %. Lo que queda (tules en la orilla del cuadro, s 3.9) es otra cosa: la lista se recorta cada 3° y su margen es de 2.8° |
-| 13 | Propio · las cuatro manchas grandes del muro en una sola textura, hecha al abrir (`piel`) | El material es lo que más cuesta en ciudad y plaza (38 ms en deluxe); un muro hace de 8 a 10 lecturas y cuatro son manchas de varios metros | En la PC −3 %; cambian un poco las manchas de los muros, no su aspecto. Apagado hasta la cuarta vuelta |
-| 14 | Propio · primero se marca qué hoja queda al frente y solo esa se pinta (`previa`) | En el canal se pintan varias hojas una sobre otra, cada una con su luz y su sombra; marcar cuesta una lectura | En la PC −9 % en el s 5 y −6 % en alta s 9; en lo demás, igual. La imagen es idéntica. Apagado hasta la cuarta vuelta |
-| 15 | Lecturas de lado más baratas en las manchas (`aniR`) | Deluxe lee hasta 8 veces cada textura vista de lado; las manchas de metros no lo necesitan | En la PC −4 % (−8 % en la plaza); imagen casi idéntica. Apagado hasta la cuarta vuelta |
+| 13 | Propio · las cuatro manchas grandes del muro en una sola textura, hecha al abrir (`piel`) | El material es lo que más cuesta en ciudad y plaza (38 ms en deluxe); un muro hace de 8 a 10 lecturas y cuatro son manchas de varios metros | En la PC −3 %; cambian un poco las manchas de los muros, no su aspecto. Prendido en la cuarta vuelta |
+| 14 | Propio · primero se marca qué hoja queda al frente y solo esa se pinta (`previa`) | En el canal se pintan varias hojas una sobre otra, cada una con su luz y su sombra; marcar cuesta una lectura | En la PC −9 % en el s 5 y −6 % en alta s 9; en lo demás, igual. La imagen es idéntica. Prendido en la cuarta vuelta |
+| 15 | Lecturas de lado más baratas en las manchas (`aniR`) | Deluxe lee hasta 8 veces cada textura vista de lado; las manchas de metros no lo necesitan | En la PC −4 % (−8 % en la plaza); imagen casi idéntica. Prendido en la cuarta vuelta |
 
 ## Lo que falló al mirar de cerca
 Los números decían «cambia menos del 3 %». A tamaño completo, la primera versión sí se notaba:
@@ -76,4 +76,14 @@ La horneada queda casi tan cerca de la verdad como la de antes; a cambio, la ori
 - **Página y autopsia:** pasan completas a 390, 360 y 433 puntos de ancho; sin errores de la tarjeta.
 - **Error mío en este turno:** la comparación «todo junto» salió con la versión vieja en los dos lados, así que no dice nada. Vale la de la segunda vuelta (deluxe −71 %, alta −20 %).
 
-**Se nota si se busca:** en el tercer cuerpo del templo (s 27), la sombra de algunas piedras salidas se rompe en puntitos. Miden unos 10 puntos de pantalla. Falta corregirlo.
+**Se notaba si se buscaba:** en el tercer cuerpo del templo (s 27), la sombra de algunas piedras salidas se rompía en puntitos. Corregido en la cuarta vuelta.
+
+## Cuarta vuelta (24 dic, 06:45, 07:20 y 07:29) · subida
+- **Todo junto, con `piel`, `previa` y `aniR`:** deluxe 29.6 → 7.1 ms (−76 %); alta 9.0 → 6.7 (−25 %). Es la medida buena de «todo junto».
+- **Piedras del templo (s 27):** los puntitos eran la orilla entre dos zonas de sombra, que se escogía al azar. Ahora las zonas se funden y ya no salen.
+- **Lo que falló, primera versión del fundido:** metió saltos (0.54 % de ida, 0.86 volteando). La zona de afuera entraba con su capa nueva de golpe.
+- **Lo que falló, segunda versión:** 2.9 % en el s 18.57. Mientras una zona cambia de detalle, a su capa vieja ya no se le hornean pedazos; donde faltaban se colaba todo el sol.
+- **Fundido más largo (0.75 s en vez de 0.5):** se tira. Las capas se quedan ocupadas más tiempo y la zona que sigue no alcanza a cambiar: de ida pasan 16 cuadros en vez de 6.
+- **`autopsia.html?prueba=trucos`:** mide cada truco por separado. La prueba normal no cambia. En la PC solo se distinguen la sombra y el agua; los demás los decide el celular.
+- **Salto puro, alta, versión que quedó:** de ida 0.25 % en el peor cuadro, ninguno pasa de 0.3. De regreso pasan dos (0.35 y 0.32, s 19.9, por la sombra). Volteando pasa uno (0.35, s 19.1: el triángulo que falta en un techo).
+- **Se nota si se busca, solo en deluxe:** en el canal (s 14) hay una línea clara de un punto donde la pared se junta con el fondo bajo el agua. Detrás queda pintado el cielo y con 2 muestras se mezcla más. El arreglo está en el taller, falta probarlo.
