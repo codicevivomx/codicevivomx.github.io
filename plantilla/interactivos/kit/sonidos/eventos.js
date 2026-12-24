@@ -19,6 +19,9 @@ export const EVENTOS = {
   "microscopio/laminilla.toca": "vidrio · golpe suave",
   "microscopio/objetivo.cruje": "vidrio · crujir",
   "microscopio/aceite.gotea": "agua · gotear",
+  "microscopio/gotero.asienta": "hule · golpe suave",
+  "microscopio/papel.toma": "papel · golpe suave",
+  "microscopio/papel.frota": "papel · frotar",
   // estereoscopio (A)
   "estereoscopio/enfoque.gira": "plastico · girar",
   "estereoscopio/selector.encaja": "plastico · clic",

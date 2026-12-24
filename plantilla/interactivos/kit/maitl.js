@@ -28,7 +28,11 @@
 //     activo: () => bool,          // la mano responde (no en «Conocer», no durante un viaje de cámara)
 //     boton: elemento,             // opcional: el «Soltar» de la página; si no, la mano pone el suyo
 //     alternativos: elemento,      // opcional: el panel de «Controles alternativos» donde va la perilla «Altura»
+//     queToca: (ev) => id | null,  // opcional: la página dice qué objeto toca el dedo (si otra cosa lo tapa o un control
+//                                  // cercano manda); sin él, lo decide la mano con lo que se ve de cada objeto
 //     alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir });
+//   Encajado (23 dic): objetos: [{ …, desde: () => ({ x, y, z }) }] y M.encajar(id) para lo que queda puesto en algo que
+//   la página mueve (la laminilla en la platina): su nodo es de la página hasta que se vuelva a tomar.
 //   M.cuadro(dt) cada cuadro (dt en segundos) → true si algo se movió · M.sostiene() → id o null
 //   M.tomar(id) · M.llevar(x, z) · M.altura(h) · M.soltar()      (controles alternativos y gestos propios de la página)
 //   M.sincronizar(id) (la página movió el nodo) · M.estado() · M.pantalla(id) · M.nucleo · M.quitar()
@@ -88,7 +92,7 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function crearMano({ camara, lienzo, controles, escena, contenedor, camaraKit = null, cambio = () => {}, objetos = [], mesa = { y: 0, valida: true },
   limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 }, superficies = () => [], zonas = () => [], obstaculos = () => [], fijos = () => [], plano, puede, condicion,
-  pasa = () => false, activo = () => true, boton = null, alternativos = null, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
+  pasa = () => false, queToca = null, activo = () => true, boton = null, alternativos = null, umbral = 8, fino = 4, margenPx = 16, tacto = null, masa = null,
   alTomar, alPoner, alSoltar, alCaer, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alTomarControl, alMoverControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
   const rc = new THREE.Raycaster(), v2 = new THREE.Vector2(), v = new THREE.Vector3(), w = new THREE.Vector3(), caja = new THREE.Box3();
   // ---- los objetos: su base (el punto que lleva la mano) y su huella salen de la caja del nodo
@@ -111,7 +115,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   const temblor = { t: -9, fuerza: 0 };
   const sacudir = (fuerza = 1, patron = [25, 45, 25]) => { temblor.t = N.t; temblor.fuerza = fuerza; vibrar(patron); cambio(); };
   const N = crearAgarre({
-    objetos: [...OBJ.values()].map((o) => { const t = deTacto.get(o.id); return { id: o.id, x: o.x, y: o.y, z: o.z, radio: o.radio, forma: o.forma, ...(t ? { material: t.material, masa_g: t.masa_g, masa: t.masa, sobre: null } : null) }; }),
+    objetos: [...OBJ.values()].map((o) => { const t = deTacto.get(o.id); return { id: o.id, x: o.x, y: o.y, z: o.z, radio: o.radio, forma: o.forma, desde: o.desde, ...(t ? { material: t.material, masa_g: t.masa_g, masa: t.masa, sobre: null } : null) }; }),
     inventario: TA ? [...OBJ.keys()] : null, mesa, limites, superficies, zonas, obstaculos: estorban, fijos,
     plano: plano || (() => mesa.y + 0.12), puede, condicion,
     alTomarControl: (c) => { vibrar(10); alTomarControl?.(c); }, alSoltarControl: (c, m) => { if (m === "alejado") vibrar(8); alSoltarControl?.(c, m); },
@@ -173,6 +177,11 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
       if (d <= margenPx && d < d0) { d0 = d; mejor = o.id; }
     }
     return mejor;
+  }
+  // con la mano vacía: qué objeto toca este dedo
+  function tocado(ev) {
+    if (!queToca) return objetoEn(ev.clientX, ev.clientY);
+    try { const id = queToca(ev); return OBJ.has(id) && N.objeto(id).estado !== "cae" ? id : null; } catch (err) { console.warn("maitl:", err); return null; }
   }
   const visible = (n) => { for (; n; n = n.parent) if (!n.visible) return false; return true; };
 
@@ -370,7 +379,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
       return;
     }
     if (ev.pointerType === "mouse" && ev.button !== 0) return;
-    const id = objetoEn(x, y);
+    const id = tocado(ev);
     if (!id) {
       // un control fijo (palanca, collarín, perilla): se agarra sin cargarlo y se suelta solo si el dedo se aleja
       const f = fijoEn(x, y);
@@ -470,7 +479,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   }
   function cuadro(dt) {
     const movio = N.paso(dt);
-    for (const o of OBJ.values()) { const n = N.objeto(o.id), vivo = n.estado !== "quieto" || !!n.asienta; if (vivo || o.sucio) { colocarNodo(o); o.sucio = vivo; } }
+    for (const o of OBJ.values()) { const n = N.objeto(o.id); if (n.estado === "encajado") { o.sucio = false; continue; } const vivo = n.estado !== "quieto" || !!n.asienta; if (vivo || o.sucio) { colocarNodo(o); o.sucio = vivo; } }
     pintarAyudas(dt); pintarControles();
     return movio || !!N.mano;
   }
@@ -480,7 +489,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     enPlano(x, y) { const q = rayo(x, y), h = N.mano ? N.mano.meta : mesa.y, t = (h - q.o[1]) / q.d[1]; return q.d[1] < -0.02 && t > 0 ? [q.o[0] + q.d[0] * t, q.o[2] + q.d[2] * t] : null; },
     sostiene: () => N.mano?.id ?? null,
     // para kit/camara.js: este dedo es de la mano (hay algo en ella o cayó sobre uno de sus objetos)
-    atiende: (ev) => !!g || (activo() && (!!N.mano || !!objetoEn(ev.clientX, ev.clientY) || !!fijoEn(ev.clientX, ev.clientY))),
+    atiende: (ev) => !!g || (activo() && (!!N.mano || !!tocado(ev) || !!fijoEn(ev.clientX, ev.clientY))),
     fijoEn, control: () => N.control?.id ?? null, soltarControl: (motivo) => { const r = N.soltarControl(motivo); if (g?.tipo === "control") g.tipo = "nada"; cambio(); return r; },
     ocupada: () => !!N.mano || !!g,
     gesto: () => g?.tipo ?? null,
@@ -490,6 +499,7 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
     soltar: () => { const r = N.soltar(); cambio(); return r; },
     cancelar(donde, por) { cerrarGesto(); ultimo = null; temblor.t = -9; const id = N.cancelar(donde, por); if (id) OBJ.get(id).sucio = true; cambio(); return id; },
     cerrarGesto,
+    encajar(id) { if (N.mano?.id === id) { cerrarGesto(); ultimo = null; temblor.t = -9; } const r = N.encajar(id); cambio(); return r; },
     // la página movió el nodo por su cuenta (una animación, un reinicio): la mano lo vuelve a medir donde quedó
     // Con tacto.json hay que decir por qué: { motivo: "reinicio" | "rescate" }; sin motivo queda como teletransporte
     sincronizar(id, por) {

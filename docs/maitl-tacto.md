@@ -283,7 +283,7 @@ ninguna pieza mueve un objeto del inventario con `position.copy`).
 | 5 | termómetro | hereda el mechero | agarre `lapiz`, jarra, hielera |
 | 6 | probeta | verter libre | huecos, protector como encaje |
 | 7 | pH | cosas muy chicas y con pinzas de punta | `no_tocar`, tapa de rosca |
-| 8 | microscopio (laminillas y accesorios) | cierra con holgura y cajón de laminillas | holgura, surtidor |
+| 8 | microscopio (laminillas y accesorios) | cierra con holgura y cajón de laminillas. **23 dic: laminilla, gotero y papel ya se cargan (`microscopio-demo/objetos.js`)**; faltan holgura y surtidor | holgura, surtidor |
 | 9 | clasifica y vacunas (2D) | no usan Maitl | solo material del sonido y regreso animado |
 
 Una pieza migrada no se cierra hasta pasar las pruebas de §6 y la hoja de tacto firmada por Gato en el cel.
