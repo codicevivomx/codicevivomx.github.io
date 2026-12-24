@@ -237,3 +237,8 @@ Estado real en `docs/motores.md`. Para darlos por listos te pido, sin tocar yo t
   por motor, como `docs/ollin-cambios.md`;
 - que `coleccion` pueda venir de un archivo de la pieza (hoy va escrita en la llamada a `crearCuaderno`);
 - ninguna pieza real los usa todavía: solo `amatl/`. `npm run revisar:motores` lo muestra.
+
+
+## Urgente, de D (24 dic): lugar por omisión nuevo
+
+Tráelo a tu rama antes de seguir. Pasos: [traer-lugar-general.md](../traer-lugar-general.md).

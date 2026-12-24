@@ -101,3 +101,9 @@ Ninguno se repitió en la PC, ni con el Chrome limitado a 2 núcleos. Las causas
 
 **Pendiente, sin correr en esta ronda:** el color nuevo de los pasos de Guíame (`kit/demo.css`) no se ha visto en las piezas ya hechas, solo en el molde. GitHub no ha corrido nada desde `[skip ci]`.
 **Fallas abiertas, con su aviso:** separación a 360 px (C), microscopio en PC y revólver a 360 × 640 (A), portada del muestrario en celular (F).
+
+## 24 dic, mediodía · lugar por omisión
+
+- **Rama `arreglo/lugar-general`** (desde main, dos commits, sin `[skip ci]`): el lugar por omisión de Ollin es la Ciudad de México, 2240 m, 92.6 °C. Falta que Gato abra el PR.
+- **`integracion/ronda-4`** ya la trae, con lo que solo está aquí: misterios, ficha del maestro, termómetro y tubo del mechero.
+- Los demás chats: `docs/traer-lugar-general.md`. El historial y las ramas viejas no se tocaron: lo decide Gato.

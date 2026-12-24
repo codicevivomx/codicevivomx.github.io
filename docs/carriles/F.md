@@ -25,3 +25,8 @@ El laboratorio lee en vivo `catalogo.json`, `curriculo.json` y `maestros/clase.j
 - `2978b5e8` quedó unida en `integracion/ronda-4`. En la PC pasan `probar-pagina` y `probar-salon`. En `plantilla/interfaz` ganó tu versión.
 - `probar-interfaz` falla en la portada del muestrario a 360 × 640 y 390 × 664: un botón de icono queda encimado con el título «Amoxtli». Las otras tres pantallas y
   PC, 1920 y proyector pasan. Ya salía en rojo antes de unir lo tuyo. No la toqué.
+
+
+## Urgente, de D (24 dic): lugar por omisión nuevo
+
+Tráelo a tu rama antes de seguir. Pasos: [traer-lugar-general.md](../traer-lugar-general.md).

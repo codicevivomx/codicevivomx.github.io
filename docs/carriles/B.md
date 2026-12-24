@@ -1653,3 +1653,8 @@ Salen igual en tu rama (GitHub #360, `b24d65e5`) y en la ronda 4; no son de la m
 - Prueba: `probar-toque-firme.mjs`. En Vacunas a 390 × 844 la lista casi no se desliza (29 px), así que ahí no aplica.
 - **`unidad-1`:** pasa completa en la PC a 360 px. En GitHub falló en tu #360 y en la ronda 4 (#366), y pasó en la rama de E (#372). Falta tu #373 para saber si es la
   máquina lenta o algo real.
+
+
+## Urgente, de D (24 dic): lugar por omisión nuevo
+
+Tráelo a tu rama antes de seguir. Pasos: [traer-lugar-general.md](../traer-lugar-general.md).

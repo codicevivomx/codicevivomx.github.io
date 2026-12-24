@@ -1515,3 +1515,8 @@ Si en tu rama ya cambió esa columna, basta con repetir la prueba ahí.
 - **Los pasos de Guíame no se leían:** los nombres pendientes («Predice», «Compara») tenían contraste 2.7 y se piden 4.5; salió con la prueba de lectura de E.
   En `kit/demo.css` cambié solo su color, de `--tinta-3` a `--tinta-2`: vale para todas las piezas. Falta el tamaño, que en PC es de 11 px y se piden 14.
   No lo subí en el kit porque en el microscopio (12 pasos) movería la tarjeta: te toca en tu interfaz nueva. En el molde ya quedó en 14, y 24 en proyector.
+
+
+## Urgente, de D (24 dic): lugar por omisión nuevo
+
+Tráelo a tu rama antes de seguir. Pasos: [traer-lugar-general.md](../traer-lugar-general.md).

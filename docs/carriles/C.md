@@ -2689,3 +2689,8 @@ contados en la evidencia» (separación) y «fuera de la flama el alambre se enf
 - **El misterio de separación estaba dos veces** en `separacion.json` (el tuyo y el que aprobó Gato, de E): lo dejé así al unir, por error. El alumno siempre vio
   el de E, porque es el último. Quité el que no se veía; tu predicción de los gramos sigue en `8b31032d` si quieres proponerla. Tu prueba ahora
   compara contra el texto del archivo, y `npm run revisar:piezas` falla si un dato trae una clave dos veces.
+
+
+## Urgente, de D (24 dic): lugar por omisión nuevo
+
+Tráelo a tu rama antes de seguir. Pasos: [traer-lugar-general.md](../traer-lugar-general.md).
