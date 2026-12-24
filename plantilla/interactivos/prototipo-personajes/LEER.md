@@ -32,8 +32,11 @@ Vistas en Chrome a 433×831 y 1366×768, en tiras cuadro por cuadro. **Falta un 
 5. El paso termina cuando la piedra queda bajo el agua; la flecha dura hasta entonces.
 6. El suéter ya no se asoma por la bata.
 7. Párpado, lentes colgados de su correa, cabello corto sin «Cabello» y diadema de `rizos`.
-8. El hilo de la piedra ya sumergida se salía del primer tubo al bajar el tornillo: cada tubo tiene su propio tope. **Sin ver.**
+8. El hilo de la piedra ya sumergida se salía del primer tubo al bajar el tornillo: cada tubo tiene su propio tope. Visto, igual que el final del tornillo y la reacción.
 9. Al esconderse la barra del navegador, el lienzo se pinta en ese momento (aviso de D). **Sin ver:** hace falta un celular.
+
+10. Los pulgares se cruzaban al mostrar las palmas: van más separadas. **Sin ver.**
+11. «Sin personaje» entra directo a la pregunta, sin enseñar las manos (saludaban con dos dedos), y esas manos se desvanecen en la muñeca. **Sin ver.** Tiras: `orden-sin.json`.
 
 Detalle que queda: unas rayitas grises en el faldón de la bata.
 

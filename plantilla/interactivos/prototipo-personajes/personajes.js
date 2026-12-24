@@ -88,7 +88,7 @@ async function entra(id) { quien = id; if (!id) { guarda.pon("ninguno"); turno++
 async function adentro(conOjo) {
   const mio = ++turno; etapa = "dentro"; vest.modo("ojos", quien); $("fuera").hidden = true; $("dentro").hidden = $("manejo").hidden = false; $("dice").style.opacity = 0; proto.prende(); await espera(0.05); $("estilo").hidden = !quien; manos.etapa("presenta"); $("visor").style.opacity = conOjo ? 1 : 0;
   if (conOjo && !quieto) anima(0.95, (t) => abre(t < 0.3 ? 0.42 * suave(t / 0.3) : t < 0.46 ? 0.42 - 0.3 * suave((t - 0.3) / 0.16) : 0.12 + 1.6 * suave((t - 0.46) / 0.54))).then(() => abre(1, 0)); else abre(1, 0);
-  await espera(quieto ? 1 : 2.8); if (mio !== turno) return; manos.etapa("agua"); anima(0.4, (t) => { $("dice").style.opacity = t; $("visor").style.opacity = conOjo ? 1 - t : 0; });
+  await espera(!quien ? 0 : quieto ? 1 : 2.8); if (mio !== turno) return; manos.etapa("agua"); anima(0.4, (t) => { $("dice").style.opacity = t; $("visor").style.opacity = conOjo ? 1 - t : 0; });
 }
 
 // ---------------------------------------------------------------- 5) la cámara sale y se ve su cara

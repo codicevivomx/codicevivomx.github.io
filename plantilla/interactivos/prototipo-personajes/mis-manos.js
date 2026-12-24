@@ -1,11 +1,12 @@
 // Mis manos, vistas desde mis ojos. La mano es de C (manos/personaje.js); cuándo se hace transparente lo decide la regla de A (kit/mano-clara.js).
 // Aquí solo se dice dónde va cada una: la derecha sostiene el hilo y la izquierda pone la liga. Todo en metros; la cámara calca la del agua de E.
 import * as THREE from "three";
-import { crearManos, registrarMano } from "../kit/manos.js";
+import { crearManos, ESTILOS, registrarMano } from "../kit/manos.js";
 import { crearPersonaje, MANO_PERSONAJE } from "../manos/personaje.js";
 import { uSolVista } from "../kit/npr.js";
 
 registrarMano("personaje", MANO_PERSONAJE);
+for (const e of Object.values(ESTILOS)) e.muneca ??= [0, 0.07];      // las manos de siempre se desvanecen en la muñeca: aquí se alcanzaba a ver dónde acaba el brazo
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), OJO = 0.7, SOL = V(-0.55, 0.9, 0.75).normalize(), CM = 1 / (Math.PI * 1.29 * 1.29), TAMANO = 0.56;
 
 export async function crearMisManos({ renderer, cargador, calidad, quieto = false }) {
@@ -37,7 +38,7 @@ export async function crearMisManos({ renderer, cargador, calidad, quieto = fals
     for (const m of manos) {
       const l = m.s; let ajuste = 15, gira = 0;
       if (mira) {      // primero me veo las manos: suben, se voltean, se cierran y se abren
-        const u = Math.min(1, s / 0.7), palma = s >= 1.15 && s < 2.1, cx = P.vista.ox + l * (Math.min(P.W * 0.25, 190) + (palma ? -6.4 : 3) * TAMANO * P.k),      // se coloca por la palma: se corre para que la mano gire en su lugar
+        const u = Math.min(1, s / 0.7), palma = s >= 1.15 && s < 2.1, cx = P.vista.ox + l * (Math.min(P.W * 0.25, 190) + (palma ? -5.2 : 3) * TAMANO * P.k),      // se coloca por la palma: se corre para que la mano gire en su lugar
            cy = P.vista.oy + (P.vista.abajo - P.vista.arriba) * 0.14; enMundo(cx, cy, 0.02, meta); if (u < 0.05) meta.y -= 0.25; meta.y += 0.003 * Math.sin(s * 2.4 + l);
         de.set(0.34 * l, -0.93, 0.12); gira = l * (palma ? Math.PI * 0.9 : -0.25); postura(m, s > 2.15 && s < 2.5 ? "apretar" : "base");
       } else if (l > 0) {      // la derecha, con el hilo; cuando ya se hundió, se quita
