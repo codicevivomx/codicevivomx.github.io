@@ -520,7 +520,7 @@ export function crearMundo(op) {
     M[nombre] = (/** @type {any[]} */ ...args) => {
       if (!armado) { acc.definir?.({ entidad, indice, entidades: ents, tiene: (/** @type {string} */ id) => iDe.has(id) }, ...args); pendientes.push([m, nombre, args]); return M; }
       const v = acc.preparar(ctxs[m], ...args);                 // valida y pasa a números; si los datos están mal, lanza aquí, hacia la página
-      bitacora.push({ paso: pasoN, mod: m, acc: nombre, v: Array.from(v) });
+      bitacora.push({ paso: pasoN, mod: m, acc: nombre, v: Array.from(v) }); planoPaso = -1;      // M.estado() se vuelve a leer: la mano acaba de pedir algo
       return M;
     };
   }

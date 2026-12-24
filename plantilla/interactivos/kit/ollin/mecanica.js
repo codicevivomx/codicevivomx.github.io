@@ -64,6 +64,19 @@ function acomodarPrensa(m, e, i, d) {
   e[m.oX + i] = v < lo ? lo : v > hi ? hi : v;
 }
 
+// «quieto» para quien mira (24 dic 2026): lo que hace la mano entra al estado hasta el paso siguiente; en ese rato el estado
+// guardado sigue diciendo «quieto» con la lectura de ANTES. Aquí se compara también contra lo que la mano ya pidió (m.mano,
+// m.golpe), con la misma tolerancia que usa el paso para dejar de estar quieto. Vive fuera del estado y de la huella.
+// shortcut: tras M.cargar() m.mano se pone al día en el primer paso; si una pieza guarda en pausa, sincronizarla ahí.
+/** @param {any} m @param {Float64Array} e @param {number} i @param {any} d */
+function quietoYa(m, e, i, d) {
+  if (e[m.oQ + i] !== 1 || m.golpe[i] !== 0) return false;
+  const xeq = carga(m, m.mano, i, d) / d.k, meta = xeq > d.hi ? d.hi : xeq < d.lo ? d.lo : xeq, y = e[m.oX + i] - meta;
+  return (y < 0 ? -y : y) <= 2 * d.tol;
+}
+/** @param {any} m @param {Float64Array} e @param {number} i */
+function manoAlDia(m, e, i) { for (let j = 0; j < 4; j++) m.mano[m.oE[j] + i] = e[m.oE[j] + i]; m.golpe[i] = 0; }
+
 /** @param {number} tipo */
 const accion = (tipo) => ({
   /** @param {any} def @param {string} id @param {any} [q] */
@@ -80,6 +93,7 @@ const accion = (tipo) => ({
       else if (tipo === PRENSA && FIJOS.includes(k)) { if (JSON.stringify(x.props[k]) !== JSON.stringify(q[k])) throw new Error(`Ollin: ${k} de «${id}» se declara completo en la primera llamada y ya no cambia`); }
       else throw new Error(`Ollin: ${CLASES[tipo]} no entiende «${k}»`);
     }
+    const m = ctx.mio; if (m.mano) { for (let j = 0; j < ent.length; j++) if (v[1] & (1 << j)) m.mano[m.oE[j] + i] = v[2 + j]; m.golpe[i] += v[v.length - 1]; }
     return v;
   },
   /** @param {any} ctx @param {Float64Array} e @param {number[]} v */
@@ -93,7 +107,7 @@ const accion = (tipo) => ({
 
 /** @type {import("./nucleo.js").Modulo} */
 export const mecanica = {
-  id: "mecanica", version: "1.1.0", interfaz: 1, requiere: [],
+  id: "mecanica", version: "1.1.1", interfaz: 1, requiere: [],
   campos: {
     mec_x: { unidad: "rad · m · m³", inicial: 0 },          // ángulo del brazo · alargamiento del resorte · agua en la jeringa chica
     mec_v: { unidad: "rad/s · m/s", inicial: 0 },
@@ -150,6 +164,7 @@ export const mecanica = {
     const m = ctx.mio, N = ctx.N;
     m.oX = ctx.oCam + m.cX * N; m.oV = ctx.oCam + m.cV * N; m.oQ = ctx.oCam + m.c_quieto * N; m.oR = ctx.oCam + m.c_racha * N; m.oT = ctx.oCam + m.c_tope * N;
     m.oE = m.cE.map((/** @type {number} */ c) => ctx.oCam + c * N);
+    m.mano = new Float64Array(m.oE[3] + N); m.golpe = new Float64Array(N);
   },
   // la mesa empieza en reposo: cada oscilador en su equilibrio (o en su tope) y la prensa donde la dejó la mano
   derivar(ctx, e) {
@@ -157,6 +172,7 @@ export const mecanica = {
     for (const i of m.todos) {
       const d = m.de[i];
       if (d.tipo === PRENSA) { acomodarPrensa(m, e, i, d); continue; }
+      manoAlDia(m, e, i);
       const x = carga(m, e, i, d) / d.k, tope = x > d.hi ? 1 : x < d.lo ? -1 : 0;
       e[m.oX + i] = tope > 0 ? d.hi : tope < 0 ? d.lo : x; e[m.oV + i] = 0; e[m.oT + i] = tope; e[m.oQ + i] = 1; e[m.oR + i] = m.pasosQuieto;
     }
@@ -165,7 +181,7 @@ export const mecanica = {
   paso(ctx, e, dt) {
     const m = ctx.mio, P = m.P, osc = m.osc;
     for (let n = 0; n < osc.length; n++) {
-      const i = osc[n], d = m.de[i]; if (e[ctx.oCuar + i]) continue;
+      const i = osc[n], d = m.de[i]; manoAlDia(m, e, i); if (e[ctx.oCuar + i]) continue;
       const xeq = carga(m, e, i, d) / d.k, M = d.m0 + d.r2 * e[m.oE[0] + i], w2 = d.k / M;
       transicion(w2, d.b / M, dt, P);
       let y = e[m.oX + i] - xeq, v = e[m.oV + i], x = xeq + P[0] * y + P[1] * v, tope = 0;
@@ -195,7 +211,7 @@ export const mecanica = {
       o.asentada = !flota;                                             // el émbolo grande llegó al fondo: la carga ya no descansa en el agua
       return o;
     }
-    o.quieto = e[m.oQ + i] === 1; o.tope = e[m.oT + i];
+    o.quieto = quietoYa(m, e, i, d); o.tope = e[m.oT + i];
     if (d.tipo === BALANZA) {
       const dm = e[E[0] + i] - e[E[1] + i] + e[E[2] + i];
       o.angulo_grados = x / GRADO; o.velocidad_grados_s = e[m.oV + i] / GRADO; o.carga_g = e[E[0] + i] * 1e3; o.pesas_g = e[E[1] + i] * 1e3; o.cero_g = e[E[2] + i] * 1e3;
@@ -219,10 +235,10 @@ export const mecanica = {
         plano(`${id}_presion_kPa`, (e) => (d.agua - e[m.oX + i] > 0 ? e[m.oE[0] + i] * G / d.a2 * 1e-3 : 0));
         continue;
       }
-      plano(`${id}_quieto`, (e) => e[m.oQ + i] === 1); plano(`${id}_tope`, (e) => e[m.oT + i]);
+      plano(`${id}_quieto`, (e) => quietoYa(m, e, i, d)); plano(`${id}_tope`, (e) => e[m.oT + i]);
       if (d.tipo === BALANZA) {
         plano(`${id}_angulo`, (e) => e[m.oX + i] / GRADO); plano(`${id}_desequilibrio_g`, (e) => (e[m.oE[0] + i] - e[m.oE[1] + i] + e[m.oE[2] + i]) * 1e3);
-        plano(`${id}_en_cero`, (e) => e[m.oQ + i] === 1 && e[m.oT + i] === 0 && (e[m.oX + i] < 0 ? -e[m.oX + i] : e[m.oX + i]) <= d.raya);
+        plano(`${id}_en_cero`, (e) => quietoYa(m, e, i, d) && e[m.oT + i] === 0 && (e[m.oX + i] < 0 ? -e[m.oX + i] : e[m.oX + i]) <= d.raya);
       } else plano(`${id}_lectura_N`, (e) => d.k * (e[m.oX + i] + e[m.oE[3] + i]));
     }
   },

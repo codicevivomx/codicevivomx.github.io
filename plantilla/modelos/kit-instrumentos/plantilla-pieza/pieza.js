@@ -43,7 +43,6 @@ const E = { ...L.inicial };                        // el estado de la práctica:
 const RANGO = TACTO.controles[CONTROL].max - TACTO.controles[CONTROL].min;
 const lienzo = $("lienzo");
 let sucio = true;                                  // hay que volver a dibujar
-let pasoMano = -1;                                 // el paso de Ollin en que la mano movió algo por última vez
 /** @type {{ id: number, x: number } | null} */ let dedo = null;
 /** @type {any} */ let TLA = null;
 /** @type {any} */ let G = null;
@@ -90,7 +89,6 @@ const CT = crearControles(TACTO.controles, {
   alCambiar(id, v) {                                                   // EL ÚNICO lugar donde cambia el estado
     const antes = E[id]; E[id] = v;
     M.dinamometro(MUNDO, { jalon_N: E[CONTROL] });                     // se le dice a Ollin qué hizo la mano, y nada más
-    pasoMano = M.paso;
     S.mueve("perilla.gira", v - antes, RANGO);
     sucio = true;
   },
@@ -120,9 +118,8 @@ M.dinamometro(MUNDO, {});
 M.cuando("ollin_falla", (/** @type {any} */ e) => { reportar(new Error(`«${e.id || "un módulo"}» dejó de simularse`), "Ollin"); });
 /** el estado que ven Guíame, Tlamatini y la colección: E + lo que Ollin dice + lo que Maitl dice */
 function estado() {
-  // «quieto» solo vale cuando Ollin ya dio un paso con lo último que hizo la mano: hasta entonces M.ver trae el de antes
   const v = M.ver(MUNDO);
-  return { ...E, lectura_N: v.lectura_N, quieto: v.quieto && M.paso > pasoMano, en_tope: CT.estado(CONTROL).tope > 0 };
+  return { ...E, lectura_N: v.lectura_N, quieto: v.quieto, en_tope: CT.estado(CONTROL).tope > 0 };
 }
 
 // ---------------------------------------------------------------- 4 · Caquiztli: el sonido
