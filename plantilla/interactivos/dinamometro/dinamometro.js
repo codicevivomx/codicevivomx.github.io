@@ -164,8 +164,16 @@ function irA(n, inmediato = false) {
 }
 function ajustar() {
   const el = $("lienzo"), w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight;
-  renderer.setSize(w, h, false); renderer.domElement.style.width = `${w}px`; renderer.domElement.style.height = `${h}px`;
+  const antes = renderer.getSize(new THREE.Vector2());
+  if (antes.x !== w || antes.y !== h) renderer.setSize(w, h, false);      // cambiar el tamaño vacía el lienzo: solo si de verdad cambió
+  renderer.domElement.style.width = `${w}px`; renderer.domElement.style.height = `${h}px`;
   camara.aspect = w / h; camara.updateProjectionMatrix(); cambio();
+}
+/** Pinta la escena tal como está, sin mover la física. */
+function pintarEscena() {
+  camara.updateMatrixWorld();
+  uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
+  if (TLA?.nivel) TLA.dibujar(); else renderer.render(escena, camara);
 }
 
 // ---------------------------------------------------------------- piezas
@@ -1016,9 +1024,7 @@ function cuadro(t) {
   const lupa = vistaNormal === "balanza" && !REC.activo && E.modo === "normal";
   if (LUPA_EL.hidden === lupa) { LUPA_EL.hidden = !lupa; $("escena").classList.toggle("con-lupa", lupa); }
   if (lupa) { try { pintarLupa(); } catch (err) { reportar(err, "pintar la lupa"); } vigia(); }
-  camara.updateMatrixWorld();
-  uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
-  if (TLA?.nivel) TLA.dibujar(); else renderer.render(escena, camara);
+  pintarEscena();
   if (E.modo === "normal") hallar({ ...s, tabla: E.tabla });
   CAL.cuadro(t);
   vista3d(t);
@@ -1037,7 +1043,7 @@ function iniciar() {
   $("lienzo").appendChild(renderer.domElement);
   $("escena").append(LUPA_EL);
   ajustar();
-  new ResizeObserver(() => { ajustar(); CAM?.limites(); if (E.modo === "normal" && !orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); }).observe($("lienzo"));
+  new ResizeObserver(() => { ajustar(); CAM?.limites(); if (E.modo === "normal" && !orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); pintarEscena(); }).observe($("lienzo"));      // aquí mismo: el cuadro de esta vuelta ya se había dibujado
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.07, maxDistance: 3, maxPolarAngle: 1.45, rotateSpeed: 0.8 });
   controles.addEventListener("start", () => { orbitado = true; });
