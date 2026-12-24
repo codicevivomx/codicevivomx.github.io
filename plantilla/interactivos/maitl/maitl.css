@@ -1,23 +1,48 @@
 /* Página de prueba de Maitl (kit/maitl.js). Lo común viene de kit/demo.css y kit/tema.css. */
+/* ronda-4 todavía no trae la interfaz 1.0: aquí se dan los tres valores que esta hoja toma de ella */
+.maitl { --e: 1; --acento: var(--coral); --hoja-der: 0px; }
 html, body, #app { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
 .maitl .barra { right: 16px; }
-.maitl .barra h1 { font-size: 20px; margin: 0; }
+.maitl .barra h1 { font-size: calc(20px * var(--e)); margin: 0; }
 .maitl .vistas { top: calc(var(--arriba) + 76px); overflow-x: auto; }
 .maitl .tareas { position: absolute; left: 12px; right: 12px; top: calc(var(--arriba) + 126px); margin: 0; padding: 6px 12px; list-style: none;
-  background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; font-size: 13px; line-height: 1.3; color: var(--tinta-2); pointer-events: none; }
+  background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; font-size: calc(13px * var(--e)); line-height: 1.3; color: var(--tinta-2); pointer-events: none; }
 .maitl .tareas li { padding-left: 22px; position: relative; margin: 2px 0; }
 .maitl .tareas li::before { content: ""; position: absolute; left: 0; top: 2px; width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid var(--tinta-3); }
-.maitl .tareas li.medio::before { background: linear-gradient(90deg, #e0a23a 50%, transparent 50%); border-color: #e0a23a; }
+.maitl .tareas li.medio::before { background: linear-gradient(90deg, var(--acento) 50%, transparent 50%); border-color: var(--acento); }
 .maitl .tareas li.hecha { color: var(--tinta); font-weight: 600; }
 .maitl .tareas li.hecha::before { background: var(--anil); border-color: var(--anil); }
-.maitl .pista { bottom: calc(var(--abajo) + 84px); font-size: 15px; line-height: 1.35; color: var(--tinta); font-weight: 600;
+.maitl .otras { position: absolute; right: 12px; top: calc(var(--arriba) + 22px); margin: 0; font-size: calc(13px * var(--e)); z-index: 3; text-align: right; }
+.maitl .otras { display: flex; gap: calc(12px * var(--e)); }
+.maitl .otras a { display: flex; align-items: center; min-height: calc(44px * var(--e)); color: var(--acento); }
+.maitl:has(.otras) .barra { right: 12px; }
+.maitl:has(.otras) .barra h1 { margin-right: 138px; }
+.maitl:has(.otras) .estado { max-width: 100%; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* un renglón: con dos se metía bajo las vistas */
+.maitl .pista { bottom: calc(var(--abajo) + 84px); font-size: calc(15px * var(--e)); line-height: 1.35; color: var(--tinta); font-weight: 600;
   background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 12px; left: 12px; right: 12px; }
+/* la pista se vuelve aviso sin moverse de su lugar: los avisos del kit van arriba y con ancho propio, y con las dos orillas
+   puestas se estiraba y tapaba toda la mesa (24 dic) */
+.maitl .escena .pista.aviso { top: auto; width: fit-content; margin: 0 auto; right: 12px; padding: 8px 12px; font-size: calc(15px * var(--e)); }
 .maitl .pista.aviso { background: var(--coral-suave); border-color: var(--coral); color: var(--coral-osc, var(--coral)); }
 /* «Controles alternativos» (cerrados): ahí vive la perilla «Altura». «Soltar» se va a la derecha para dejarle lugar */
 .maitl .alternativos { position: absolute; left: 12px; bottom: calc(var(--abajo) + 18px); z-index: 6; color: var(--tinta); }
-.maitl .alternativos summary { display: flex; align-items: center; min-height: 52px; max-width: 132px; box-sizing: border-box; padding: 6px 14px; border-radius: 14px; line-height: 1.2;
+.maitl .alternativos summary { display: flex; align-items: center; min-height: calc(52px * var(--e)); max-width: calc(142px * var(--e)); box-sizing: border-box; padding: 6px 14px; border-radius: 14px; line-height: 1.2;
   background: var(--papel); border: 1px solid var(--linea); color: var(--tinta-2); }
-.maitl .alternativos[open] .mandos { left: 0; top: auto; bottom: calc(100% + 8px); max-height: none; transform: none; width: 132px; box-sizing: border-box; background: var(--papel); border: 1px solid var(--linea); }
+.maitl .alternativos[open] .mandos { left: 0; top: auto; bottom: calc(100% + 8px); max-height: none; transform: none; width: calc(142px * var(--e)); box-sizing: border-box; background: var(--papel); border: 1px solid var(--linea); }
+.maitl .alternativos .mandos .boton { width: 100%; padding: 6px 8px; font-size: var(--t-chica); line-height: 1.2; }
 .maitl .alternativos:not([open]) .mandos { display: none; }
 .maitl .maitl-soltar { left: auto; right: 12px; transform: none; }
 .maitl .maitl-soltar:active { transform: scale(.98); }
+/* en cel el título de las mesas ocupa dos renglones: las vistas y la lista bajan lo que falta para no pisar «En la mano» */
+@media (max-aspect-ratio: 1/1) { .maitl:has(.otras) .barra h1 { line-height: 1.12; } .maitl:has(.otras) .vistas { top: calc(var(--arriba) + 86px); } .maitl:has(.otras) .tareas { top: calc(var(--arriba) + 136px); } }
+/* PC: las vistas en la hoja derecha, como en las demás piezas, y la lista y la pista en lo que queda libre */
+@media (min-aspect-ratio: 1/1) {
+  .maitl .barra, .maitl:has(.otras) .barra { right: calc(var(--hoja-der) + 200px * var(--e)); }
+  .maitl .vistas { top: 16px; }
+  .maitl .otras { right: calc(var(--hoja-der) + 24px); top: 14px; }
+  .maitl .alternativos { left: 24px; }
+  .maitl .tareas { left: 24px; right: auto; top: calc(96px * var(--e)); }
+  .maitl .pista, .maitl .escena .pista.aviso { left: 16px; right: calc(var(--hoja-der) + 16px); }
+  .maitl:has(.otras) .barra h1 { margin-right: 0; }
+  .maitl .maitl-soltar { right: calc(var(--hoja-der) + 16px); }
+}

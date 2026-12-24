@@ -57,21 +57,24 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     // la tarjeta de Guíame crece con el texto y puede cruzar la mitad del lienzo: antes contaba arriba Y abajo, la franja
     // salía negativa y el encuadre se apagaba (a 360 px tapó el disco del dinamómetro). Ahora cuenta del lado de su centro;
     // si aun así la franja queda en menos del 30 %, se encuadra sin contar la tarjeta (las barras siguen contando).
+    // 24 dic: y si tampoco alcanza, sin contar la pista (es texto y deja pasar el dedo); antes se apagaba todo el encuadre
+    // y a 360 × 640 el revólver del microscopio quedaba debajo de las vistas: no se podía girar.
     const mitad = r.top + r.height * 0.5, centro = (q) => (q.top + q.bottom) / 2;
-    const franja = (conTarjeta) => {
+    const franja = (conTarjeta, conPista = true) => {
       let a = 0, b = r.height;
       for (const sel of ARRIBA) {
         const t = TARJETA.includes(sel); if (t && !conTarjeta) continue;
         const q = sobre(sel); if (q && (t ? centro(q) < mitad : q.top - r.top < r.height * 0.5)) a = Math.max(a, q.bottom - r.top + 6);
       }
       for (const sel of ABAJO) {
-        const t = TARJETA.includes(sel); if (t && !conTarjeta) continue;
+        const t = TARJETA.includes(sel); if ((t && !conTarjeta) || (sel === "#pista" && !conPista)) continue;
         const q = sobre(sel); if (q && (t ? centro(q) >= mitad : q.bottom - r.top > r.height * 0.5)) b = Math.min(b, q.top - r.top - 6);
       }
       return { a, b };
     };
     let f = franja(true);
     if (f.b - f.a < r.height * 0.3) f = franja(false);
+    if (f.b - f.a < r.height * 0.3) f = franja(false, false);
     return f.b - f.a < r.height * 0.3 ? { a: 0, b: r.height } : f;
   }
   function proyectar() {
@@ -364,7 +367,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     const r = lienzo.getBoundingClientRect(), f = medirMarco() || { a: 0, b: r.height };
     for (const sel of evitar) for (const el of document.querySelectorAll(sel)) {
       if (el.hidden || el.closest("[hidden]")) continue;
-      const q = el.getBoundingClientRect(); if (!q.width || !q.height || q.bottom <= r.top || q.top >= r.bottom) continue;
+      const q = el.getBoundingClientRect(); if (!q.width || !q.height || q.bottom <= r.top || q.top >= r.bottom || q.left >= r.right || q.right <= r.left) continue;   // en PC vive en la hoja derecha, fuera del lienzo: no estorba
       if ((q.top + q.bottom) / 2 < r.top + r.height / 2) f.a = Math.max(f.a, q.bottom - r.top + 6); else f.b = Math.min(f.b, q.top - r.top - 6);
     }
     return f.b - f.a < r.height * 0.3 ? { a: 0, b: r.height } : f;
