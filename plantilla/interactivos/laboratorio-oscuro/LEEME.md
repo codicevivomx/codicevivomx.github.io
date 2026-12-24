@@ -22,6 +22,16 @@ No es una pieza: no está en el catálogo ni tiene ficha de clase. En `curriculo
 - **Caquiztli:** eventos propios del escenario: interruptor de lámpara y cordón. Hoy se prestan dos del microscopio.
 - **Tlamatini y Amatl:** guardar la predicción y la tabla luz contra color.
 
+## Las cinco vueltas, como alumno
+
+1. No estaba oscuro y el rojo se adivinaba desde el inicio. Se quitó la luz de relleno.
+2. Los tres matraces se veían sin buscar y el rojo salía café. Se cerró la luz y la sorpresa ahora llega de golpe, después de un instante a oscuras. Se quitó un párrafo.
+3. La lámpara ya estaba prendida: el alumno no hacía nada. Ahora la prende donde toca. Al mecerse dejaba fuera un matraz: el cono se abre más.
+4. Los contornos delataban a los matraces y el de en medio tenía la orilla muy verde. Se bajaron las dos cosas.
+5. Revisión final de todo lo anterior.
+
+**Nadie se queda atorado:** si no toca, la lámpara se prende sola a los 3.5 segundos y busca los tres.
+
 ## Probar
 
 - Sin navegador: `node pruebas/probar-datos.mjs`
