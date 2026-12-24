@@ -716,10 +716,12 @@ if (va("ronda2")) {
 // ---------------------------------------------------------------- Tlamatini, Amatl y «¿Por qué?» (23 dic)
 // 24 dic (aviso de G): «deluxe» guardado en Ajustes abría en alta; el enlace manda sobre lo guardado
 if (va("ajustes")) {
-  await abrir(360, 800, true);
-  const guarda = (n) => evalua(`import("/kit/ajustes.js").then((m) => (m.poner("calidad", "${n}"), m.leer("calidad")))`), elegida = () => evalua("__separacion.tla().eleccion");
-  await guarda("deluxe"); await abrir(360, 800, true); const g = await elegida();
-  await abrir(360, 800, true, "?captura=1&calidad=ligera"); const e = await elegida(); await guarda("auto");
+  // cada página nueva empieza con localStorage vacío (arriba): lo guardado se pone después de ese borrado, antes de que cargue la pieza
+  const id = (await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("codice-ajustes", '{"v":1,"calidad":"deluxe"}'); } catch {}` })).result.identifier;
+  const elegida = () => evalua("__separacion.tla().eleccion");
+  await abrir(360, 800, true); const g = await elegida();
+  await abrir(360, 800, true, "?captura=1&calidad=ligera"); const e = await elegida();
+  await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: id });
   anota("ajustes: «deluxe» guardado abre en deluxe, y el enlace manda sobre lo guardado", g === "deluxe" && e === "ligera", { guardado: g, enlace: e });
 }
 if (va("motores")) {
