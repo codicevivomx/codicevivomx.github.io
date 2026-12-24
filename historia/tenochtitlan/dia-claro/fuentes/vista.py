@@ -56,13 +56,13 @@ class Vista:
         for k in z.files: a, b = k.rsplit("/", 1); s.M.setdefault(a, {})[b] = z[k]
         s.luz(); s.ntri = 0
         for k, q in s.M.items():
-            D = q["D"].copy(); D[:, 1:] *= 255; at = dict(pos=np.c_[q["V"], np.zeros(len(q["V"]))], nor=octa(q["N"].astype(float)), uvm=q["M"], dato=D, luz=q["L"]); s.vo[k] = ({n: s.c.buffer(v.astype("f4").tobytes()) for n, v in at.items()}, s.c.buffer(q["F"].astype("u4").tobytes())); s.ntri += len(q["F"])
+            D = q["D"].copy(); D[:, 1:] *= 255; at = dict(**({"peso": q["P"]} if "P" in q else {}), pos=np.c_[q["V"], np.zeros(len(q["V"]))], nor=octa(q["N"].astype(float)), uvm=q["M"], dato=D, luz=q["L"]); s.vo[k] = ({n: s.c.buffer(v.astype("f4").tobytes()) for n, v in at.items()}, s.c.buffer(q["F"].astype("u4").tobytes())); s.ntri += len(q["F"])
     def luz(s):
         """Luz que no viene directo del sol, por vértice: cuánto cielo ve (con mapas de profundidad desde 160 rumbos) y rebote del piso y de los muros."""
         fc = pathlib.Path(s.obra) / f"luz-{s.esc}-{huella(pathlib.Path(f'{s.obra}/{s.esc}.npz').stat().st_mtime, s.cieloE.round(4), s.e['zonas'], s.e.get('rebote'))}.npz"
         if fc.exists(): z = np.load(fc); [q.__setitem__("L", z[k]) for k, q in s.M.items()]; return
         c = s.c; N = 160; k = np.arange(N) + .5; z_ = 1 - k / N; an = k * 2.39996; dirs = np.c_[np.sqrt(1 - z_ ** 2) * np.cos(an), np.sqrt(1 - z_ ** 2) * np.sin(an), z_]; L = 1024; f = s.f_prof = c.framebuffer(depth_attachment=c.depth_texture((L, L))); pr = c.program(vertex_shader="#version 330\nin vec3 p; uniform mat4 m; void main() { gl_Position = m * vec4(p, 1.); }", fragment_shader="#version 330\nvoid main() {}")
-        tapa = [k for k in s.M if k not in ("sierra", "fondo", "hojas", "agua")]; va = {k: c.vertex_array(pr, [(c.buffer(s.M[k]["V"].astype("f4").tobytes()), "3f", "p")], c.buffer(s.M[k]["F"].astype("u4").tobytes()), index_element_size=4) for k in tapa}; zs = s.e["zonas"]; cen = [s.orto(z, dirs[0])[1] for z in zs]; cie = s.cieloE; piso = np.array(s.e.get("rebote", [.40, .35, .28]))
+        tapa = [k for k in s.M if k not in ("sierra", "fondo", "hojas", "agua", "limite")]; va = {k: c.vertex_array(pr, [(c.buffer(s.M[k]["V"].astype("f4").tobytes()), "3f", "p")], c.buffer(s.M[k]["F"].astype("u4").tobytes()), index_element_size=4) for k in tapa}; zs = s.e["zonas"]; cen = [s.orto(z, dirs[0])[1] for z in zs]; cie = s.cieloE; piso = np.array(s.e.get("rebote", [.40, .35, .28]))
         for k, q in s.M.items():
             V, Nn = q["V"], q["N"]; q["q"] = np.full(len(V), -1)
             for i in reversed(range(len(zs))): q["q"][np.linalg.norm(V[:, :2] - cen[i][:2], axis=1) < zs[i]["r"] * .97] = i
@@ -81,18 +81,18 @@ class Vista:
             n = q["N"]; ve = np.where(q["w"] > 0, q["ve"] / np.maximum(q["w"], 1e-6), 1)[:, None]; up = (.5 + .5 * n[:, 2:]); I = cie * up * ve + (1 - up) * piso * (sol * s.sol[2] + cie) * (.35 + .65 * ve) + up * (1 - ve) * np.array([.50, .45, .37]) * (sol * .30 + cie * .6); q["L"] = np.c_[np.sqrt(np.clip(I / 2, 0, 1)), ve]
         c.disable(gl.DEPTH_TEST); np.savez(fc, **{k: q["L"].astype("f4") for k, q in s.M.items()})
     def pinta(s, w, h, ss=2, t=40.0, crudo=False):
-        c, e = s.c, s.e; W, H = w * ss, h * ss; f = e["ancho"] if w > h else e["alto"]; g = 1 / math.tan((f["alto_grados"] if w > h else 2 * math.degrees(math.atan(math.tan(f["ancho_grados"] * G / 2) * h / w))) * G / 2); pie = 2 * f["horizonte"] - 1; n_, z_ = e["cerca"], e["lejos"]
+        c, e = s.c, s.e; W, H = w * ss, h * ss; f = e["ancho"] if w > h else e["alto"]; g = 1 / math.tan((f["alto_grados"] if w > h else 2 * math.degrees(math.atan(math.tan(f["ancho_grados"] * G / 2) * h / w))) * G / 2); pie = 2 * f.get("horizonte", .5) - 1; n_, z_ = e["cerca"], e["lejos"]
         r, u, fr = s.de, np.cross(s.de, s.ade), s.ade; V = np.eye(4); V[0, :3], V[1, :3], V[2, :3] = r, u, -fr; V[:3, 3] = -V[:3, :3] @ s.ojo
         def proy(g_, pie_): return np.array([[g_ * h / w, 0, -2 * f.get("corre", 0), 0], [0, g_, -pie_, 0], [0, 0, (z_ + n_) / (n_ - z_), 2 * z_ * n_ / (n_ - z_)], [0, 0, -1, 0]])
         P = proy(g, pie); VP = P @ V; ge = g / 1.12; VPE = proy(ge, pie) @ V; com = dict(s.com, uVPi=np.linalg.inv(VP), uVP=VP, uTam=[W, H], uPx=2 / g / H, uT=t)
         # --- sombras
         if "sombra" not in s.pr:
-            s.p("sombra", "malla.vert", "sombra.frag"); mat = ("CON_SOMBRA", "SOMBRA_B 10", "SOMBRA_N 16"); s.p("mat", "malla.vert", "material.frag", *mat, antes=("comun.glsl",)); s.p("espejo", "malla.vert", "material.frag", "ESPEJO", "CON_SOMBRA", "SOMBRA_B 4", "SOMBRA_N 6", antes=("comun.glsl",)); s.p("cielo", "pantalla.vert", "cielo.frag", "PROF 1.", antes=("comun.glsl",)); s.p("cieloE", "pantalla.vert", "cielo.frag", "PROF 1.", antes=("comun.glsl",))
+            s.p("sombra", "malla.vert", "sombra.frag"); mat = ("CON_SOMBRA", "SOMBRA_B 10", "SOMBRA_N 16"); s.p("mat", "malla.vert", "material.frag", *mat, antes=("comun.glsl",)); s.p("espejo", "malla.vert", "material.frag", "ESPEJO", "CON_SOMBRA", "SOMBRA_B 4", "SOMBRA_N 6", antes=("comun.glsl",)); s.p("cielo", "pantalla.vert", "cielo.frag", "PROF 1.", antes=("comun.glsl",)); s.p("sombra+t", "malla.vert", "sombra.frag", "TALLA"); s.p("mat+t", "malla.vert", "material.frag", "TALLA", *mat, antes=("comun.glsl",))
             s.p("agua", "agua.vert", "lago.frag", "AGUA_MUESTRAS 9", *mat, antes=("comun.glsl", "agua.glsl")) if "agua" in e else 0; s.p("brillo", "pantalla.vert", "brillo.frag", "PROF 0."); s.p("final", "pantalla.vert", "final.frag", "PROF 0."); s.p("olas", "pantalla.vert", "olas.frag", "PROF 0.")
             zs = e["zonas"]; L = 2048; dt = c.depth_texture((L * len(zs), L)); dt.compare_func = ""; fb = c.framebuffer(depth_attachment=dt); fb.use(); fb.clear(depth=1); c.enable(gl.DEPTH_TEST); c.disable(gl.CULL_FACE); ms = [s.orto(z, s.sol)[0] for z in zs]
             for i, m in enumerate(ms): fb.viewport = (L * i, 0, L, L); s.escena("sombra", dict(uVP=m), nada=("sierra", "fondo", "agua"))
             s.som = dict(uSombra=(dt, c.sampler(compare_func="<=", filter=(gl.LINEAR, gl.LINEAR), repeat_x=False, repeat_y=False)), uSombraZ=(dt, c.sampler(filter=(gl.NEAREST, gl.NEAREST), repeat_x=False, repeat_y=False)), uSM=np.stack(ms + [np.eye(4)] * (3 - len(ms))), uSMi=np.array([[2 * z["r"], .02 * z["r"] / 14 / (2 * z["f"]) + 1e-5, z["tapa"], 2 * z["f"]] for z in zs] + [[1, 0, 0, 1]] * (3 - len(zs))), uNS=len(zs))
-        for k in ("uDetalle",): com[k] = 1.0
+        com["uDetalle"] = 1.0; com["uFranja"] = [1.1, 8.3, .73]
         com["uAgua1"] = 0
         esc_ = lambda pr, fb, vp, **x: (fb.use(), c.enable(gl.DEPTH_TEST), s.escena(pr, dict(com, **s.som, **dict(x, uVP=vp))))
         rb = lambda m: c.framebuffer([c.renderbuffer((W, H), 4, samples=m)], c.depth_renderbuffer((W, H), samples=m)); tx = lambda q, a, b: c.texture((q[0], q[1]), 4); fm = rb(4); col, dep = c.texture((W, H), 4), c.depth_texture((W, H)); dep.compare_func = ""; dep.filter = gl.NEAREST, gl.NEAREST; col.repeat_x = col.repeat_y = False; fr_ = c.framebuffer([col], dep)
@@ -108,12 +108,13 @@ class Vista:
         o = c.framebuffer([c.renderbuffer((W, H), 3)]); s.pant("final", o, uImagen=col, uB1=bs[2], uB2=bs[3], uB3=bs[4], uExp=e["exposicion"], uBrillo=e["brillo"], uTono=e["tono"]); im = Image.frombytes("RGB", (W, H), o.read(components=3, alignment=1)).transpose(Image.FLIP_TOP_BOTTOM); return im.resize((w, h), Image.LANCZOS) if ss > 1 else im
     def cie(s, fb, k, com): s.uni = 0; pr = s.pr[k]; s.pon(pr, **com); fb.use(); c = s.c; c.enable(gl.DEPTH_TEST); c.disable(gl.CULL_FACE); c.depth_func = "<="; c.vertex_array(pr, [(s.tri, "2f", "q")]).render(); c.depth_func = "<"; c.enable(gl.CULL_FACE)
     def escena(s, k, U, nada=()):
-        pr = s.pr[k]; s.uni = 0; s.pon(pr, uP0=[0, 0, 0], uP1=[1, 1, 1], uM0=[0, 0], uM1=[1, 1], **{**{a: b for a, b in s.tex.items() if a not in U}, **U})
+        for x in (k, k + "+t"):
+            if x in s.pr: s.uni = 0; s.pon(s.pr[x], uP0=[0, 0, 0], uP1=[1, 1, 1], uM0=[0, 0], uM1=[1, 1], **{**{a: b for a, b in s.tex.items() if a not in U}, **U})
         for n, (at, ib) in s.vo.items():
             if n in nada or (k == "espejo" and n in ("fondo",)): continue
-            doble = n in ("tules", "hojas", "canoa"); (s.c.disable if doble or k == "sombra" else s.c.enable)(gl.CULL_FACE); s.c.vertex_array(pr, [(b, f"{2 if a == 'uvm' else 4}f", a) for a, b in at.items() if a in pr], ib, index_element_size=4).render()
+            pr = s.pr[k + "+t" if "peso" in at else k]; doble = n in ("tules", "hojas", "canoa"); (s.c.disable if doble or k == "sombra" else s.c.enable)(gl.CULL_FACE); s.c.vertex_array(pr, [(b, f"{2 if a == 'uvm' else 4}f", a) for a, b in at.items() if a in pr], ib, index_element_size=4).render()
     def agua(s):
-        a = s.e["agua"]["lugar"]; js = f"""import {{readFileSync}} from 'node:fs'; const m = await import({json.dumps((AGUA / 'agua.js').as_uri())}); const l = n => JSON.parse(readFileSync(new URL(n, {json.dumps(AGUA.as_uri() + '/')}))); const q = m.prepara(l('lugares.json'), l('constantes.json'), {json.dumps(a)}, {95.6 * G}); console.log(JSON.stringify({{losas: m.LOSAS, fases: q.olas.map(o => [...m.fases(o, 40)]), u: m.uniformes(q)}}))"""
+        a = s.e["agua"]["lugar"]; js = f"""import {{readFileSync}} from 'node:fs'; const m = await import({json.dumps((AGUA / 'agua.js').as_uri())}); const l = n => JSON.parse(readFileSync(new URL(n, {json.dumps(AGUA.as_uri() + '/')}))); const d = l('lugares.json'); const vi = {json.dumps(s.e['agua'].get('viento'))}; if (vi) d.lugares[{json.dumps(a)}].viento.m_s = vi; const q = m.prepara(d, l('constantes.json'), {json.dumps(a)}, {95.6 * G}); console.log(JSON.stringify({{losas: m.LOSAS, fases: q.olas.map(o => [...m.fases(o, 40)]), u: m.uniformes(q)}}))"""
         return json.loads(subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True, check=True).stdout)
 if __name__ == "__main__":
     obra, esc, sal, *r = sys.argv[1:]; ca = [x for x in r if "=" in x]; n = [int(x) for x in r if "=" not in x] or [1280, 720]; t = time.time(); v = Vista(obra, esc, ca); im = v.pinta(*n); im.save(sal); print(sal, im.size, v.ntri, "triángulos", round(time.time() - t, 1), "s")
