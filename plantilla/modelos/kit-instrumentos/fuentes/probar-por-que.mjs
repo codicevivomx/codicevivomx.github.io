@@ -133,7 +133,9 @@ async function reales(W, H, movil = true) {
     await js(`document.getElementById("empezar").click()`); await hasta(`!document.getElementById("escena").hidden && document.getElementById("cargando").hidden`, `${p} arranca`, 900);
     await js(`document.getElementById("b-guia").click()`); await w(1800); await foto(`real-${p}-${W}-0`);
     await js(`(async () => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../kit/por-que.css"; const c = new Promise((r) => { l.onload = r; }); document.head.append(l); await c;
-      const m = await import("../kit/por-que.js"); window.__porque = { PQ: m.crearPorQue({ pieza: "${p}" }) }; await __porque.PQ.ocurrio("${campo}", "${valor}"); })()`);
+      const m = await import("../kit/por-que.js"), suyo = window.__mechero ?? window.__separacion;   // 24 dic: si la página ya trae el suyo, se prueba ese; dos a la vez se estorban
+      for (let i = 0; suyo && !suyo.porque() && i < 100; i++) await new Promise((r) => setTimeout(r, 50));
+      window.__porque = { PQ: suyo?.porque() ?? m.crearPorQue({ pieza: "${p}" }) }; await __porque.PQ.ocurrio("${campo}", "${valor}"); })()`);
     const encima = () => js(`(() => { const c = document.querySelector(".cv-porque").getBoundingClientRect(), malos = [];
       for (const s of ["#pasos", ".acciones", ".barra", "#vistas", "#b-sonido", "#pista", "#brazos", "#preparar > summary", "#preparar[open] > div", "#alternativos > summary", "#mini"]) { const e = document.querySelector(s); if (!e || e.closest("[hidden]") || getComputedStyle(e).visibility === "hidden") continue; const q = e.getBoundingClientRect(); if (q.height && q.width && c.left < q.right && c.right > q.left && c.top < q.bottom && c.bottom > q.top) malos.push(s); }
       if (c.left < 0 || c.right > innerWidth || c.top < 0 || c.bottom > innerHeight) malos.push("fuera");
