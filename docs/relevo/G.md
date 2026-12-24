@@ -27,7 +27,7 @@ Mensaje, tal cual:
 > Voy a dormir. No esperes respuestas: si algo solo lo puedo decidir yo, anótalo y sigue con lo demás.
 
 **Lo que le toca a la G, en orden:** 1, terminar la fluidez (encargo de las 03:30, abajo) · 2, `docs/propuestas/tenochtitlan.md`: el momento más impresionante, sin personas, lo que no tenga fuente marcado como supuesto; una página, sin código ni Chrome · 3, solo si sobra tiempo, prototipo «del aire al interior de una casa» en la rama nueva `prototipos/G-casa`, carpeta propia en `plantilla/interactivos/` · 4, `amoxtli-reunion/G.md` (y `RESUMEN.md` si ya están los otros seis). Reporte final corto.
-**Avance:** 1 en curso.
+**Avance:** 1 en curso (espera turno de Chrome). 2 hecho: `docs/propuestas/tenochtitlan.md`. 3 y 4 sin empezar.
 
 ## Encargo vigente (Gato, 24 dic, 03:30; tal cual)
 
