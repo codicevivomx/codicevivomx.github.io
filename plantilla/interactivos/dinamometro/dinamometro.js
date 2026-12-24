@@ -742,12 +742,12 @@ function pintarLupa() {
   if (LUPA_EL.width !== W || LUPA_EL.height !== H) { LUPA_EL.width = W; LUPA_EL.height = H; }
   const g = LUPA_EL.getContext("2d"), u = H / 74;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
-  const ly = H * 0.62, lh = H * 0.62, lx0 = 6 * u, lx1 = W - 6 * u, c0 = limitar(E.jinete_10, 0.6, 9.4), ppg = (lx1 - lx0) / 1.2;
+  const ly = H * 0.62, lh = H * 0.62, lx0 = 6 * u, lx1 = W - 6 * u, c0 = limitar(E.jinete_10, 0.5, 9.5), ppg = (lx1 - lx0) / 1.2;
   geoLupa = { ppg: ppg / dpr };
   g.save();
   g.beginPath(); g.roundRect(lx0, ly - lh / 2, lx1 - lx0, lh, 10 * u); g.fillStyle = metal; g.fill(); g.strokeStyle = tinta; g.lineWidth = 1.6 * u; g.stroke(); g.clip();
   g.fillStyle = tinta; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 ${Math.round(14 * u)}px system-ui, sans-serif`;
-  for (let k = Math.ceil((c0 - 0.6) * 10); k <= Math.floor((c0 + 0.6) * 10 + 1e-9); k++) {
+  for (let k = Math.max(0, Math.ceil((c0 - 0.6) * 10 - 1e-9)); k <= Math.min(100, Math.floor((c0 + 0.6) * 10 + 1e-9)); k++) {
     const x = lx0 + (k / 10 - (c0 - 0.6)) * ppg, grande = k % 10 === 0, medio = k % 5 === 0;
     g.lineWidth = (grande ? 2.2 : 1.2) * u;
     g.beginPath(); g.moveTo(x, ly + lh / 2); g.lineTo(x, ly + lh / 2 - lh * (grande ? 0.5 : medio ? 0.38 : 0.26)); g.stroke();
@@ -970,7 +970,7 @@ function colocarRotulos(t) {
   }
   // 12 dic (revisión a 360 px): «Aluminio» y «Latón» se encimaban. Los nombres se acomodan de arriba abajo: cada uno se queda
   // dentro del lienzo y baja lo necesario para no tapar a los ya puestos (como en pH y la prensa; mientras llega el del kit)
-  const puestos = [], bg = $("b-guia").getBoundingClientRect(), tope = bg.height ? bg.top - b.top - 4 : b.height;
+  const puestos = [], bg = ($("reto-campo").hidden || innerWidth >= 600 ? $("b-guia") : $("reto-campo")).getBoundingClientRect(), tope = bg.height ? bg.top - b.top - 4 : b.height;   // en un reto, la tarjeta del campo
   for (const x of ROTULOS.filter((k) => !k.el.hidden && k.id !== "escala").sort((p, q) => p.y - q.y || p.x - q.x)) {
     const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 16;
     let cx = Math.min(Math.max(x.x, w / 2 + 4), b.width - w / 2 - 4), y = x.y;

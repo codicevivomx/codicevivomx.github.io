@@ -294,8 +294,9 @@ async function revisarPaso0(n, ancho, idp) {
   for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100);
   const vis = conFlecha ? await T("aLaVista()") : null;
   const aLaVista = !vis || (vis.dentro && vis.tocable && vis.libre && vis.flecha === true);
-  const ok = g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false && aLaVista;
-  anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis });
+  const mal = await encimados();
+  const ok = mal.length === 0 && g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false && aLaVista;
+  anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis, mal });
   await foto(`cel${ancho}-guia-${String(n).padStart(2, "0")}-${idp}.png`);
 }
 const TLA = pruebaTlamatini({ evalua, gancho: "__dinamometro", anota, foto: (n) => foto(`${n}.png`) });
@@ -406,6 +407,14 @@ if (va("conocer")) {
 }
 
 // ---------------------------------------------------------------- Ponte a prueba, los dos retos y la evidencia
+// nada tapa nada: el aviso, el reloj del reto, los nombres, la lupa y las tarjetas
+function encimados() { return evalua(`(() => { const r = (e) => e && !e.closest("[hidden]") && getComputedStyle(e).display !== "none" ? e.getBoundingClientRect() : null;
+  const c = [["aviso", "#aviso"], ["reloj", "#reto-reloj"], ["campo", "#reto-campo"], ["paso", "#pasos"], ["lupa", "#lupa"]].flatMap(([n, s]) => { const q = r(document.querySelector(s)); return q && q.width ? [[n, q]] : []; });
+  document.querySelectorAll(".rotulo").forEach((e) => { const q = r(e); if (q && q.width) c.push(["«" + e.textContent + "»", q]); });
+  const mal = [];
+  for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) { const [a, p] = c[i], [b, q] = c[j]; if (a === "aviso" && b[0] === "«") continue;   // el aviso se va solo y no estorba al dedo
+    if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1) mal.push(a + " y " + b); }
+  return mal; })()`); }
 if (va("prueba")) {
   await cel();
   await evalua("__dinamometro.prueba().abrir(true)"); await w(400);
@@ -423,6 +432,7 @@ if (va("prueba")) {
   const empezar = async () => { await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Empezar reto|Repetir reto/.test(b.textContent))?.click()"); await w(900); };
   await empezar();
   anota("reto 1 (peso del hierro): arranca con el dinamómetro corrido y el campo para escribir", (await T("reto()")) === "peso_hierro" && (await E("cero_mm")) === -2.4 && !(await evalua("document.getElementById('reto-campo').hidden")));
+  { const mal = await encimados(); anota("reto 1: nada se encima (reloj, campo, nombres, aviso)", mal.length === 0, { mal }); }
   await foto("cel-reto-1.png");
   for (let k = 0; k < 8 && !(await T("estado()")).cero_ok; k++) { const c = await E("cero_mm"), p = await P("cero"); await arrastrar(p.x, p.y, c * 45, 0, 10); await quieto(); }
   await arrastrarDe("obj:hierro", "punto_gancho"); await tocarEn("tubo");
@@ -434,7 +444,8 @@ if (va("prueba")) {
   await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Siguiente reto/.test(b.textContent))?.click()"); await w(300);
   anota("al lograrlo, «Siguiente reto» lleva a «la masa sin balanza»", (await T("reto()")) === "masa_sin_balanza");
   await empezar();
-  await vista("completa"); await hastaQue(async () => !(await T("viajando()")), 3000); await foto("cel-reto-2.png");
+  await vista("completa"); await hastaQue(async () => !(await T("viajando()")), 3000); { const mal = await encimados(); anota("reto 2: nada se encima (reloj, campo, nombres, aviso)", mal.length === 0, { mal }); } await foto("cel-reto-2.png");
+  await vista("balanza"); { const mal = await encimados(); anota("reto 2 con la balanza: la lupa no tapa el campo ni el reloj", mal.length === 0, { mal }); } await foto("cel-reto-2-balanza.png"); await vista("completa");
   await arrastrarDe("obj:pesa_100", "punto_gancho"); await tocarEn("tubo");
   const peso = Math.round((await T("estado()")).lectura_N * 20) / 20;
   await escribir(Math.round(peso / 9.8 * 1000), "#reto-campo");
