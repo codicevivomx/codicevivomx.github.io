@@ -4,7 +4,7 @@ html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; }
 #app { position: fixed; inset: 0; font-family: Inter, system-ui, sans-serif; color: #f4f8ff; -webkit-user-select: none; user-select: none; touch-action: none; }
 #agua, #marcas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #marcas { pointer-events: none; }
-#marcas text { font-family: Inter, system-ui, sans-serif; font-weight: 700; fill: #fff; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #0a1220b0; stroke-linejoin: round; }
+#marcas text { font-family: Inter, system-ui, sans-serif; font-weight: 700; fill: #fff; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #0a1220; stroke-linejoin: round; }
 #marcas .raya { stroke: #fff; fill: none; }
 #marcas .banda { stroke: #ff9f1c; fill: none; stroke-linecap: round; }
 #marcas .sombra { stroke: #050a14; opacity: .45; fill: none; }
@@ -28,7 +28,7 @@ html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; }
 #sonido svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: auto; }
 #sonido .tacha, #sonido[aria-pressed=false] .onda { display: none; }
 #sonido[aria-pressed=false] .tacha { display: inline; }
-#fichas p { position: absolute; margin: 0; transform: translateX(-50%); text-align: center; font-size: calc(16px * var(--e)); line-height: 1.3; font-weight: 600; color: #f4f8ff; white-space: nowrap; }
+#fichas p { position: absolute; margin: 0; padding: calc(6px * var(--e)) calc(14px * var(--e)); border-radius: calc(14px * var(--e)); background: #0a1220e8; transform: translateX(-50%); text-align: center; font-size: calc(16px * var(--e)); line-height: 1.3; font-weight: 600; color: #f4f8ff; white-space: nowrap; }
 #fichas b { display: block; font-size: calc(24px * var(--e)); line-height: 1.15; }
 #sin3d { position: absolute; inset: auto 20px 40%; text-align: center; font-size: 18px; }
 

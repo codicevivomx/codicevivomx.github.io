@@ -25,16 +25,16 @@ float fbm(vec3 p) { return .5 * ruido(p) + .25 * ruido(p * 2.03 + 3.) + .125 * r
 
 // ---- el cuarto: pared oscura con dos lámparas suaves. Lo que el agua voltea y dobla
 float franja(float x, float a, float b, float s) { return smoothstep(a - s, a + s, x) * (1. - smoothstep(b - s, b + s, x)); }
-vec3 pared(vec2 p) {
+vec3 pared(vec2 p, float lamparas) {
   float v = smoothstep(-6., 30., p.y);
   vec3 c = mix(vec3(.006, .012, .024), vec3(.012, .026, .052), v);
   c += vec3(.012, .040, .070) * exp(-dot(p - vec2(0., 13.), p - vec2(0., 13.)) * vec2(.010, .010).x);
-  c += vec3(.62, .86, 1.0) * .95 * franja(p.x, -10.2, -7.4, .55) * smoothstep(-3., 4., p.y) * (1. - smoothstep(27., 34., p.y));
-  c += vec3(1.0, .62, .32) * .80 * franja(p.x, 8.6, 9.9, .40) * smoothstep(2., 8., p.y) * (1. - smoothstep(22., 29., p.y));
+  c += lamparas * vec3(.62, .86, 1.0) * .95 * franja(p.x, -10.2, -7.4, .55) * smoothstep(-3., 4., p.y) * (1. - smoothstep(27., 34., p.y));
+  c += lamparas * vec3(1.0, .62, .32) * .80 * franja(p.x, 8.6, 9.9, .40) * smoothstep(2., 8., p.y) * (1. - smoothstep(22., 29., p.y));
   return c;
 }
 vec3 cuarto(vec3 o, vec3 d) {
-  if (d.z < -.12) return pared((o + d * ((-15. - o.z) / d.z)).xy);
+  if (d.z < -.12) return pared((o + d * ((-15. - o.z) / d.z)).xy, 1.);
   float izq = smoothstep(.55, .75, -d.x) * smoothstep(-.5, .1, d.y + .25) * (1. - smoothstep(.35, .7, abs(d.y)));
   float der = smoothstep(.80, .90, d.x) * (1. - smoothstep(.25, .5, abs(d.y)));
   return vec3(.008, .016, .030) + vec3(.62, .86, 1.) * .75 * izq + vec3(1., .66, .38) * .45 * der + vec3(.05, .08, .12) * smoothstep(.3, 1., d.y);
@@ -47,7 +47,7 @@ float alto(vec2 q, int k) { float r = length(q); return uTubo[k].y + .25 * exp(-
 // ---- sólidos
 vec3 aSolido(vec3 p, int k) { p.y -= uTubo[k].w; float a = uOla[k].w, c = cos(a), s = sin(a); p.xy = mat2(c, -s, s, c) * p.xy; return p; }
 float hilo(vec3 p, float desde) { return max(length(p.xz) - .022, desde - p.y); }
-float piedra(vec3 p) { vec3 r = vec3(1.10, 2.0, .98); float k0 = length(p / r), k1 = length(p / (r * r)); float d = k0 * (k0 - 1.) / k1; return (d - .16 * (fbm(p * 1.3 + 4.) - .47) - .022 * (fbm(p * 6.) - .47)) * .8; }
+float piedra(vec3 p) { vec3 r = vec3(1.10, 2.0, .98); float k0 = length(p / r), k1 = length(p / (r * r)); float d = k0 * (k0 - 1.) / k1; d -= .34 * (fbm(p * .85 + 4.) - .47) + .05 * (fbm(p * 3.1 + 2.) - .47) + .012 * (ruido(p * 17.) - .5); float cara = dot(p, normalize(vec3(.62, .30, .72))) - .93; float h = clamp(.5 + .5 * (d - cara) / .45, 0., 1.); return (mix(cara, d, h) + .45 * h * (1. - h)) * .72; }
 float hexagono(vec3 p, float r, float h) { vec2 q = abs(p.xz); float d = max(q.x * .866025 + q.y * .5, q.y) - r; return max(d, abs(p.y) - h); }
 float tornillo(vec3 p) { float cab = max(hexagono(p - vec3(0., 2.30, 0.), .80, .28), length(p - vec3(0., 1.65, 0.)) - 1.12);
   float rosca = p.y < 1.1 ? .035 * abs(fract(p.y / .15 + atan(p.z, p.x) / 6.28318) * 2. - 1.) : 0.;
@@ -56,6 +56,7 @@ float solido(vec3 p, int tipo) { return tipo == 1 ? min(piedra(p), hilo(p, 1.9))
 vec3 normalS(vec3 p, int tipo) { vec2 e = vec2(.004, -.004); return normalize(e.xyy * solido(p + e.xyy, tipo) + e.yyx * solido(p + e.yyx, tipo) + e.yxy * solido(p + e.yxy, tipo) + e.xxx * solido(p + e.xxx, tipo)); }
 // red de luz que el agua dibuja sobre lo que hay dentro
 float causticas(vec3 p) { vec3 q = vec3(p.xz * 1.7 + p.y * vec2(.35, .2), uT * .35 + p.y * .15); float a = abs(ruido(q * 1.6) - .5), b = abs(ruido(q * 2.7 + 9.) - .5); return pow(1. - min(1., (a + b) * 2.1), 3.); }
+vec3 cuerpo(vec3 p, float largo, int k) { float h = max(0., uTubo[k].y - p.y), brillo = causticas(vec3(p.x * .8, p.y * .35, p.z * .8)); return vec3(.010, .078, .125) * (1. - exp(-largo * .55)) * (.42 + 1.15 * exp(-h * .42)) * (.86 + .55 * brillo); }
 vec3 pinta(vec3 pm, vec3 d, int k, int tipo) {
   vec3 p = aSolido(pm, k), n = normalS(p, tipo); float hundido = smoothstep(.02, -.05, pm.y - alto(pm.xz, k)), mojado = max(hundido, smoothstep(-.1, .5, uTubo[k].y - pm.y + .9) * step(uTubo[k].w, uTubo[k].y));
   bool cuerda = p.y > (tipo == 1 ? 1.9 : 2.5) && length(p.xz) < .05;
@@ -63,8 +64,8 @@ vec3 pinta(vec3 pm, vec3 d, int k, int tipo) {
   vec3 luz = vec3(.72, .92, 1.05) * d1 * 1.25 + vec3(1., .62, .34) * d2 * .55 + vec3(.10, .15, .22) * arriba + vec3(.035);
   luz += vec3(.55, .85, 1.) * causticas(pm) * hundido * (.25 + .75 * arriba) * .9;
   if (cuerda) return vec3(.62, .55, .42) * luz * (.7 + .3 * sin((p.y * 40.) + atan(p.z, p.x) * 2.));
-  if (tipo == 1) { float g = fbm(p * 2.2), m = smoothstep(.60, .66, ruido(p * 13.)), o = smoothstep(.66, .74, ruido(p * 9. + 20.)), veta = smoothstep(.035, .0, abs(fbm(p * 1.1 + 11.) - .50 + p.y * .03));
-    vec3 a = mix(vec3(.17, .175, .18), vec3(.30, .285, .26), g); a = mix(a, vec3(.46, .45, .43), m * .55); a = mix(a, vec3(.055), o * .7); a = mix(a, vec3(.50, .48, .45), veta * .6); a *= mix(1., .66, mojado);
+  if (tipo == 1) { float g = fbm(p * 1.4 + 2.), m = ruido(p * 26.) * .55 + ruido(p.zxy * 47. + 5.) * .45, o = smoothstep(.70, .84, ruido(p.yzx * 31. + 20.)), veta = smoothstep(.030, .004, abs(p.y * .86 + p.x * .42 - .35 + .5 * (fbm(p * 1.3 + 11.) - .47)));
+    vec3 a = mix(vec3(.13, .15, .18), vec3(.40, .36, .31), smoothstep(.25, .70, g)); a *= .62 + .76 * m; a = mix(a, vec3(.05, .055, .06), o * .55); a = mix(a, vec3(.74, .72, .68) * (.8 + .3 * m), veta * .85); a *= mix(1., .66, mojado);
     float e = pow(max(0., dot(reflect(d, n), L1)), mix(12., 55., mojado)); return a * luz + vec3(.75, .92, 1.) * e * mix(.05, .42, mojado) * (1. - .7 * hundido); }
   vec3 r = reflect(d, n), c = cuarto(p, r) * vec3(.93, .94, .95); return c * .85 + vec3(.40, .42, .45) * luz * .42 + vec3(.9, .97, 1.) * pow(max(0., dot(r, L1)), 40.) * .8;
 }
@@ -94,22 +95,23 @@ vec3 traza(vec3 o, vec3 d, int k) {
     if (cerca < .75 || (o.y - uTubo[k].y) * (o.y + d.y * fin - uTubo[k].y) < 0.) { float a = 0., paso_ = fin / 28.; for (int i = 1; i <= 28; i++) { float b = float(i) * paso_; vec3 q = o + d * b; if ((q.y < alto(q.xz, k)) != agua && length(q.xz) < RI) { for (int j = 0; j < 7; j++) { float m = .5 * (a + b); vec3 w = o + d * m; if ((w.y < alto(w.xz, k)) != agua) b = m; else a = m; } corte = b; cruza = true; break; } a = b; } }
     // burbujas
     if (agua) for (int i = 0; i < 16; i++) { vec4 B = uBurb[i]; if (B.w <= 0. || int(B.z > 50.) != k) continue; vec3 c = vec3(B.x, B.y, B.z > 50. ? B.z - 100. : B.z), oc = o - c; float b = dot(oc, d), h = b * b - dot(oc, oc) + B.w * B.w; if (h > 0. && -b > 0. && -b < corte) { float s = -b - sqrt(h); vec3 m = (oc + d * s) / B.w; float borde = 1. - abs(dot(m, d)); suma += paso * (vec3(.55, .8, .95) * pow(borde, 3.) + vec3(1.) * pow(max(0., dot(m, normalize(vec3(-.6, .6, .55)))), 24.)); paso *= 1. - .75 * pow(borde, 2.); } }
-    if (tipo > 0) { float s = 0.; for (int i = 0; i < uPasos; i++) { vec3 q = o + d * s; float h = solido(aSolido(q, k), tipo); if (h < .004) { if (agua) recorrido += s; return suma + paso * pinta(q, d, k, tipo) * exp(-recorrido * vec3(.050, .016, .010)); } s += h; if (s > corte) break; } }
+    if (tipo > 0) { float s = 0.; for (int i = 0; i < uPasos; i++) { vec3 q = o + d * s; float h = solido(aSolido(q, k), tipo); if (h < .004) { if (agua) recorrido += s; return suma + paso * (pinta(q, d, k, tipo) * exp(-recorrido * vec3(.090, .022, .010)) + (recorrido > 0. ? cuerpo(q, recorrido, k) : vec3(0.))); } s += h; if (s > corte) break; } }
     if (agua) recorrido += corte;
     p = o + d * corte;
     if (!cruza) { o = p; break; }
+    suma += paso * vec3(.16, .40, .52) * (.35 + .65 * smoothstep(.35, 1., length(p.xz) / RI)) * (1. - .8 * abs(d.y));       // la superficie recoge la luz del cuarto, más en la orilla
     vec2 e = vec2(.01, 0.); vec3 ns = normalize(vec3(alto(p.xz - e.xy, k) - alto(p.xz + e.xy, k), .02, alto(p.xz - e.yx, k) - alto(p.xz + e.yx, k))); if (dot(ns, d) > 0.) ns = -ns;
     float n1 = agua ? N_A : 1., n2 = agua ? 1. : N_A; vec3 r = refract(d, ns, n1 / n2), rr = reflect(d, ns);
     if (r == vec3(0.)) { d = rr; o = p + d * .004; continue; }                                   // por dentro, la superficie es un espejo
     float Fs = fresnel(dot(-d, ns), n1, n2); suma += paso * Fs * cuarto(p + ox, rr); paso *= 1. - Fs; d = r; agua = !agua; o = p + d * .004;
   }
   n = -normalize(vec3(o.x, 0., o.z)); vec3 f = refract(d, n, agua ? N_A : 1.); if (f == vec3(0.)) f = reflect(d, n);
-  return suma + paso * cuarto(o + ox, f) * exp(-recorrido * vec3(.050, .016, .010)) + (agua ? paso * vec3(.004, .016, .024) : vec3(0.));
+  return suma + paso * cuarto(o + ox, f) * exp(-recorrido * vec3(.090, .022, .010)) + (recorrido > 0. ? paso * cuerpo(o, recorrido, k) : vec3(0.));
 }
 void main() {
   vec2 q = (gl_FragCoord.xy - uCentro) * uEsc; vec3 o = vec3(uOjo, uDist), d = normalize(vec3(q, -uDist)), c = vec3(0.); bool dio = false;
   for (int k = 0; k < uTubos; k++) { vec3 oo = o - vec3(uTubo[k].x, 0., 0.); if (cilindro(oo, d, RO).x > 0.) { c = traza(o, d, k); dio = true; break; } }
-  if (!dio) c = cuarto(o, d);
+  if (!dio) c = pared((o + d * ((-15. - o.z) / d.z)).xy, 0.);
   c = c / (1. + c * .35); c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
   salida = vec4(c + (hash(vec3(gl_FragCoord.xy, 1.)) - .5) / 255., 1.);
 }`;
