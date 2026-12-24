@@ -3,6 +3,7 @@
 //   eventos que salen del uso real, avisos, no guarda y no pide nada fuera de la página.
 //   node turno.mjs "probar-panel" "node probar-panel.mjs [carpeta de capturas]"        (Node ≥ 22, Chrome; puerto 8066)
 import { arrancar } from "./probador.mjs";
+import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -66,7 +67,8 @@ try {
     return { T, e: __panel.estado().eventos.filter((x) => x.quien === "Ollin").map((x) => x.que) }; })()`);
   ok(o.e.some((x) => /^capsula: \d+ °C$/.test(x)), "Ollin: la temperatura se lee en el panel: " + o.e.slice(-5).join(" | ") + " (el mundo: " + o.T.toFixed(1) + " °C)");
   // ---- Tlamatini y Amatl
-  await usar("clasifica/index.html?panel", "Tlamatini", "Amatl"); ok(e.motores[3].version === "1.1.0" && e.motores[5].version === "1.1.0", "Tlamatini y Amatl en Clasifica: " + e.motores[3].version + " y " + e.motores[5].version);
+  await usar("clasifica/index.html?panel", "Tlamatini", "Amatl"); const suya = (x) => /export const VERSION = "([^"]+)"/.exec(readFileSync(join(RAIZ, "kit", x), "utf8"))?.[1];      // la que declara el motor, no una escrita aquí
+  ok(!!e.motores[3].version && e.motores[3].version === suya("guiame.js") && e.motores[5].version === suya("cuaderno.js"), "Tlamatini y Amatl en Clasifica: " + e.motores[3].version + " y " + e.motores[5].version);
   await usar("sub-celula-vegetal/c/index.html?panel&calidad=ligera", "Tlamatini", "Caquiztli", "Amatl"); ok(conectados(e) === "Tlamatini, Caquiztli, Amatl", "célula final (arranca dentro del HTML): " + conectados(e));
   const err = A.consola.filter((x) => /^(ERROR|HTTP|RED)/.test(x) && !/favicon\.ico$/.test(x)); ok(!err.length, "sin errores en la consola " + err.slice(0, 3).join(" | "));
 } catch (x) { ok(false, "la prueba tronó: " + ((x && x.message) || x)); }
