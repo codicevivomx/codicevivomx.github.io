@@ -1,4 +1,5 @@
 // Amatl en esta pieza: la hoja que se guarda en el cuaderno. Dos probetas dibujadas con sus números, la liga de cada predicción y la resta.
+export const distancia = (liga, nivel) => { const d = Math.round(nivel) - Math.round(liga); return d === 0 ? "le atiné" : `a ${Math.abs(d)} mL`; };
 export function hojaDelCuaderno(s, D) {
   const W = 900, H = 820, c = document.createElement("canvas"); c.width = W; c.height = H; const g = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
   g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); g.lineCap = "round"; g.textBaseline = "middle";
@@ -11,7 +12,7 @@ export function hojaDelCuaderno(s, D) {
     for (const l of [-1, 1]) linea(x + l * a, 60, x + l * a, 680, "#5c6b80", 6); linea(x - a, 680, x + a, 680, "#5c6b80", 6);
     linea(x + a + 22, y(50), x + a + 22, y(n), "#0b6ea8", 6); linea(x + a + 10, y(50), x + a + 22, y(50), "#0b6ea8", 6); linea(x + a + 10, y(n), x + a + 22, y(n), "#0b6ea8", 6);
     letra(`${Math.round(n - 50)} mL`, x + a + 36, y((50 + n) / 2), 34, "#0b5a8a", 800, "left");
-    linea(x - a - 14, y(liga), x + a + 14, y(liga), "#e07a00", 10); letra(`Yo creía ${Math.round(liga)}`, x, Math.max(28, y(liga) - 30), 28, "#9c4f00");
+    linea(x - a - 14, y(liga), x + a + 14, y(liga), "#e07a00", 10); letra(`Yo creía ${Math.round(liga)}: ${distancia(liga, n)}`, x, Math.max(28, y(liga) - 30), 28, "#9c4f00");
     letra(String(nombre), x, 724, 34); letra(`${Math.round(n)} − 50 = ${Math.round(n - 50)} mL`, x, 772, 36, "#0b5a8a", 800);
   });
   return c;

@@ -5,7 +5,7 @@
 //   jala [tubos] lo que se puede mover · flecha tubo · ojo · cerca · medida [tubos] · distancia tubo · antes · fichas · elige · calma
 import { compilar } from "../kit/condicion.js";
 import { crearTlamatini } from "../kit/guiame.js";
-import { hojaDelCuaderno } from "./hoja.js";
+import { hojaDelCuaderno, distancia } from "./hoja.js";
 
 const LIBRE = [6.6, 25.15], QUIETO = [24.4, 25.05], CALMA_MS = 3600;
 
@@ -41,11 +41,11 @@ export const conPractica = () => (/** @type {any} */ P) => {
   function reiniciar() { hechos.clear(); T.olvidar(); huboCalma = leido = guardado = false; i = 0; for (const id of ["t1", "t2", "t3", "t4"]) P.motores.Maitl.CT.limites("hilo_" + id, ...LIBRE); P.reiniciar(); entra(0); }
 
   async function guardar() {
-    const s = P.estado(), r = (id) => T.resultado(id), n = (x) => String(Math.round(x));
+    const s = P.estado(), r = (id) => T.resultado(id), n = (x) => String(Math.round(x)), creia = (id) => `${n(s["liga_" + id])} (${distancia(s["liga_" + id], s["nivel_" + id])})`;
     guardado = true; escribir(s);
     const pagina = await P.motores.Amatl.C.guardar({ tipo: "medicion", titulo: "Lo que ocupa cada cosa", imagen: hojaDelCuaderno(s, D),
       alt: `Dos probetas. Con la piedra, el agua subió de 50 a ${n(s.nivel_t1)}; con el tornillo, de 50 a ${n(s.nivel_t2)}. Una liga marca cada predicción.`,
-      datos: [["Piedra, 24 g", `${n(s.nivel_t1)} − 50 = ${n(s.nivel_t1 - 50)} mL`], ["Tornillo, 31 g", `${n(s.nivel_t2)} − 50 = ${n(s.nivel_t2 - 50)} mL`], ["Yo creía", `piedra ${r("nivel_piedra")?.predijiste ?? "—"}; tornillo ${r("nivel_tornillo")?.predijiste ?? "—"}`], ["Por qué", r("nivel_tornillo")?.porque ?? ""]] });
+      datos: [["Piedra, 24 g", `${n(s.nivel_t1)} − 50 = ${n(s.nivel_t1 - 50)} mL`], ["Tornillo, 31 g", `${n(s.nivel_t2)} − 50 = ${n(s.nivel_t2 - 50)} mL`], ["Yo creía", `piedra ${creia("t1")}; tornillo ${creia("t2")}`], ["Por qué", r("nivel_tornillo")?.porque ?? ""]] });
     if (!pagina) { guardado = false; escribir(P.estado()); }
   }
   P.$("sigue").addEventListener("click", () => { const v = actual().v; if (v.boton_hace === "guardar") guardar(); else sigue(); });

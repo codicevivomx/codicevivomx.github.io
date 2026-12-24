@@ -35,7 +35,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
     const al = hueco.abajo - hueco.arriba, ancho = W >= 900 ? W * 0.55 : W, dos = T.length > 1, junto = dos && v.cerca, marca = dos && !junto && ligaDe(T[1].id) !== null, cabe = marca ? (W - hueco.ox - 72 * e()) / 3.45 : 1e3;
     const lejos = { k: Math.min(al / 19.8, ancho / (dos ? 8 : 5.4), cabe), y: 17.1 }, cerca = junto ? { k: Math.min(al / 11.6, ancho / 7.9), y: 10.05 } : { k: Math.min(al / 9.4, ancho / (dos ? 7.9 : 6.2), cabe), y: 11.1 };
     const mueven = T.filter((t) => v.jala?.includes(t.id) || v.marca === "liga_" + t.id).slice(P.E.escena === "dos" ? -1 : 0), u = v.cerca ? 1 : mueven.length ? Math.min(...mueven.map((t) => limitar((ALTO0 - t.c.y) / (ALTO0 - t.c.mL * CM_POR_ML), 0, 1))) : 0, s = u * u * (3 - 2 * u);
-    const kk = (lejos.k + (cerca.k - lejos.k) * s) * (app.dataset.calma ? 1.07 : 1), abajo = Math.min(...T.map((t) => t.c.con.agua_mL)) * CM_POR_ML;
+    const kk = (lejos.k + (cerca.k - lejos.k) * s) * (app.dataset.calma && !quieto() ? 1.07 : 1), abajo = Math.min(...T.map((t) => t.c.con.agua_mL)) * CM_POR_ML;
     return { x: dos ? SEPARA / 2 - 0.02 : 0, k: kk, y: Math.min(lejos.y + (cerca.y - lejos.y) * s, abajo - 2.2 + al / 2 / kk) };      // el agua nunca se sale por abajo
   }
   /** de centímetros a pantalla, con el mismo ojo que agua.js: por eso la escala del frente se corre al mirar desde arriba */
@@ -47,7 +47,8 @@ export const conDibujo = () => (/** @type {any} */ P) => {
     const w = ola(m.donde), f = m.fuerza, c = O().COSAS[m.donde]; despierta();
     if (m.que === "entra_al_agua") {
       w.v[2] -= 6.2 * f; w.v[0] += 3.2 * f * (c.giro >= 0 ? 1 : -1); w.v[1] += 1.8 * f; const n = Math.round(2 + 11 * f), r0 = { piedra: 1.08, tornillo: 0.6, pirita: 1.0, oro: 0.7 }[c.figura];
-      for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = r0 * (0.75 + 0.25 * Math.random()); burbujas.push({ id: m.donde, a, x: Math.cos(a) * r, z: Math.sin(a) * r, y: c.y + c.abajo_cm * (0.2 + 0.8 * Math.random()), r: 0.025 + 0.045 * Math.random() ** 2, espera: Math.random() * 1.6 }); }
+      // entran pegadas al objeto, casi todas del lado que se ve; se van soltando de a poco y unas cuantas se quedan un buen rato
+      for (let i = 0; i < n; i++) { const a = Math.random() * (i % 4 ? 3.14 : 6.28), u = 0.85 * Math.random() * (i % 3 ? 1 : -1), r = r0 * (c.figura === "tornillo" ? 1 : Math.sqrt(1 - u * u)); burbujas.push({ id: m.donde, a, x: Math.cos(a) * r, z: Math.sin(a) * r, dy: c.abajo_cm * u, y: c.y + c.abajo_cm * u, r: 0.025 + 0.045 * Math.random() ** 2, espera: i % 4 === 1 ? 6 + 8 * Math.random() : 0.5 + 2.4 * Math.random() }); }
       if (f > 0.35 && !quieto()) for (let i = 0; i < Math.round(16 * f); i++) { const l = Math.random() < 0.5 ? -1 : 1, a = 0.75 + 0.35 * Math.random(); gotas.push({ id: m.donde, x: l * a, y: c.mL * CM_POR_ML, vx: -l * (2 + 5 * Math.random()) * f, vy: (26 + 34 * Math.random()) * f, r: 0.035 + 0.05 * Math.random() }); }
     } else if (m.que === "toca_agua") { w.v[2] -= 1.6 * f + 0.6; w.v[0] += 1.2 * f; }
     else if (m.que === "toca_vidrio" || m.que === "topa") { w.v[0] += (m.lado || 1) * 1.5 * f + 0.3; tiembla[m.donde] = performance.now(); }
@@ -57,8 +58,8 @@ export const conDibujo = () => (/** @type {any} */ P) => {
     for (const t of T) { const w = ola(t.id), n = 6, h = dt / n; if (t.c.dentro) { w.v[2] += t.c.tiron * 0.2; w.v[0] += t.c.vg * 0.3 * dt * 60 / 6; }
       for (let j = 0; j < n; j++) for (const [i, om, am] of [[0, OLA_LADO, 3.4], [1, OLA_LADO, 3.4], [2, OLA_ANILLO, 4.6]]) { w.v[i] += (-om * om * w.o[i] - 2 * am * w.v[i]) * h; w.o[i] = limitar(w.o[i] + w.v[i] * h, -0.16, 0.16); } }
     const nivel = (id) => O().COSAS[id].mL * CM_POR_ML;
-    for (const b of burbujas) { b.espera -= dt; if (b.espera > 0) continue; b.a += dt * 14; b.y += dt * (9 + 90 * b.r); b.x += Math.cos(b.a) * 0.006; }      // más despacio que en el agua real, para que se alcancen a ver
-    burbujas = burbujas.filter((b) => b.y < nivel(b.id) - b.r && T.some((t) => t.id === b.id));
+    for (const b of burbujas) { b.espera -= dt; if (b.espera > 0) { b.y = O().COSAS[b.id].y + b.dy; continue; } b.a += dt * 14; b.y += dt * (9 + 90 * b.r); b.x += Math.cos(b.a) * 0.006; }      // más despacio que en el agua real, para que se alcancen a ver
+    burbujas = burbujas.filter((b) => (b.espera > 0 || b.y < nivel(b.id) - b.r) && T.some((t) => t.id === b.id));
     for (const g of gotas) { g.vy -= 981 * 0.35 * dt; g.x += g.vx * dt; g.y += g.vy * dt; if (Math.abs(g.x) > 1.22) { g.x = Math.sign(g.x) * 1.22; g.vx = 0; g.vy = Math.min(g.vy, 0) * 0.5; } if (g.vy < 0 && g.y < nivel(g.id)) { g.fin = true; if (g.r > 0.07) P.momento({ que: "gota_cae", donde: g.id, fuerza: 0.12 }); } }
     gotas = gotas.filter((g) => !g.fin && T.some((t) => t.id === g.id));
   }
@@ -126,7 +127,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
       if (nuevo) { cam = { x: m.x, y: m.y }; k = m.k; alto = P.E.ojos; } else { const c = /** @type {any} */ (cam), a = 1 - Math.exp(-dt * (app.dataset.calma ? 2.2 : 5)), b = 1 - Math.exp(-dt * (P.motores.mano?.enOjo ? 22 : 4)); c.x += (m.x - c.x) * a; c.y += (m.y - c.y) * a; k += (m.k - k) * a; alto += (P.E.ojos - alto) * b; }
       mueve(dt, T);
       agua?.dibuja({ centro: [hueco.ox, hueco.oy], k, dist: OJO_CM, t: quieto() ? 0 : ahora / 1000, ojo: [/** @type {any} */ (cam).x, /** @type {any} */ (cam).y], alto, tubos: T.map((t) => ({ x: t.x, nivel: t.c.mL * CM_POR_ML, tipo: FIGURA[t.c.figura], y: t.c.y, ola: ola(t.id).o, giro: t.c.giro })),
-        burbujas: burbujas.filter((b) => b.espera <= 0).map((b) => ({ ...b, tubo: T.findIndex((t) => t.id === b.id) })) });
+        burbujas: burbujas.filter((b) => b.y < O().COSAS[b.id].mL * CM_POR_ML - b.r).map((b) => ({ ...b, tubo: T.findIndex((t) => t.id === b.id) })) });
       pinta(T, v, ahora); Q.cuadro?.(ahora);
     },
     revisar: () => (agua ? [] : ["este equipo no tiene WebGL 2"]),
