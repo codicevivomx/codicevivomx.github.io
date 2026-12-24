@@ -15,6 +15,12 @@
 | 7 · Recibir las ramas `conectar/<pieza>`, una por una | Espera a la base. También Maitl 1.8 y 1.9 de A (freno del agua, contacto, mano transparente) y el módulo de ósmosis de B |
 | 8 · El molde copia la probeta y ofrece la banda de predicción | Espera a que Gato apruebe la probeta |
 
+**Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. En la fila: `toques.mjs`, siete caminos para ver cuándo pasa.
+
+**Cuadros vacíos (reporte de C):** al bajar la calidad salían 2 y ahora 0 en las diez piezas (`kit/calidad.js`, `probar-cuadro-vacio.mjs`). Al esconderse la barra del navegador siguen saliendo 2 en todas las piezas viejas: su ResizeObserver borra el lienzo después de pintar. En el molde ya está corregido; en las viejas, cada dueño.
+
+**Tela con cápsula (pedido de C, para después):** Ollin no cuenta el gas caliente que cruza la malla; por contacto solo pasan 0.2 W por grado y no hierve.
+
 **No entró a la base:** interfaz 1.0, entrada nueva del mechero (etapa 1), balanza a medias (`1f9a69e2`) y El canal.
 
 **Encargo anterior (mañana), cerrado:**

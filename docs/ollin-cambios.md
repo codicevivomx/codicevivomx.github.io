@@ -4,6 +4,7 @@ Una fila por cambio que mueve la huella de regresión de `probar-ollin.mjs` o la
 
 | Fecha | Versión | Cambio | Huella de la práctica de 8000 pasos |
 |---|---|---|---|
+| 24 dic 2026 | térmico 1.6.1 · datos 1.3.0 | Carril D, reportes de C. Lo «disuelto» que se pone en un recipiente sin líquido queda sólido (antes se quedaba disuelto para siempre). La porcelana ya tiene calor específico: 830 J/(kg·K), «verificar» | la misma |
 | 24 dic 2026 | fluidos 1.0.1 | Carril D, reporte de E. La primera `base_cm` ya no cuenta como movimiento: sin darla al declarar, la rapidez arrancaba desde muy arriba y una entrada de 37 cm/s salía como 263 | la misma |
 | 24 dic 2026 | térmico 1.6.0 · datos 1.2.0 | Carril D, pedido 24 de C. **Dentro de la flama azul:** `cono_m` en la vista de la flama y `M.enFlama(id, [x, y, z])` → `{ zona, temperatura_C, prende, honda_m }`. Cono de gas sin quemar 300 a 350 °C (Flinn), punta 1200 a 1500 °C; la pared y la envoltura no tienen fuente y salen `null`. Solo contesta: no cambia a quién calienta la flama, así que un cuerpo chico dentro del cono todavía se calienta. `flama.cono` en la calibración es supuesto, «verificar» | la misma |
 | 24 dic 2026 | fluidos 1.0.0 | Carril D, para la probeta de E. **Módulo nuevo:** cuánta agua mueve un objeto según su forma y cuánto se ha metido, empuje y lo que siente el hilo (`docs/ollin-fluidos.md`). Los demás módulos no cambian. | la misma |
