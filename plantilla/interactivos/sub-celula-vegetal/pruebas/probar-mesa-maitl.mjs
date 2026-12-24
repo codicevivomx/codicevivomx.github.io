@@ -28,6 +28,10 @@ console.log("2. El gotero");
   M.tomar("gotero_sal"); M.llevar(-64, -116); espera(M, () => false, 0.6); ok(!M.enFrasco("gotero_sal") && M.enMano === "gotero_sal", "sobre el frasco de la llave no se mete: no es el suyo"); M.regresar(); espera(M, () => M.enFrasco("gotero_sal")); ok(M.enFrasco("gotero_sal"), "y desde ahí también vuelve al suyo");
   M.tomar("gotero_sal"); M.llevar(-11, 0); espera(M, () => false, 0.4); M.regresar(); M.paso(dt); M.tomar("gotero_llave"); ok(M.enFrasco("gotero_sal") && M.enMano === "gotero_llave", "si toma el otro a medio regreso, el primero termina en su frasco");
 }
+{
+  const { M } = nueva(); let llego = false; M.tomar("gotero_sal"); M.ir(-11, 0, 14, () => { llego = true; }); espera(M, () => llego); const v = M.ver("gotero_sal");
+  ok(llego && M.enMano === "gotero_sal" && junto(v, [-11, 0, 14], 0.4), "con los botones sale de su frasco y llega a la orilla"); M.regresar(); espera(M, () => M.enFrasco("gotero_sal")); ok(M.enFrasco("gotero_sal") && !M.enMano, "y regresa solo");
+}
 console.log("3. El papel");
 {
   const { M, av } = nueva(); M.tomar("papel"); M.llevar(10.2, -1); espera(M, () => false, 0.6); ok(M.dejar(), "en la orilla se queda"); espera(M, () => false, 0.3); const p = M.ver("papel"); ok(junto(p, [10.2, -1, 1.3], 0.3), `ahí mismo (${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)})`);
