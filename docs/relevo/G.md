@@ -37,6 +37,9 @@
 
 - **Dónde va:** guía en `docs/guia-rendimiento-3d.md`; medidas, hipótesis y fracasos en `docs/bitacora-rendimiento-dia-claro.md`; página en `T/dia-claro/autopsia.html`; pruebas en `T/dia-claro/fuentes/mide.js` (las corre `captura.mjs` con `autopsia:`, `saltos:` y `agua:`).
 - El respaldo ya está hecho (abajo).
+- **Estado (24 dic, 03:05):** la autopsia está subida; pasó la prueba sin navegador y sus sombreadores compilan, pero falta abrirla en Chrome. Las etapas 1 y 2 están escritas con interruptores, sin probar y fuera del repo: en la carpeta temporal `r/taller/` y en `D:\respaldo-amoxtli-G\rendimiento-en-curso`. El guion del turno es `r/turno6.sh`.
+- **Freno:** C: tiene 20.8 GB libres y `pesado.py` pide 22 para arrancar. No bajar ese tope para pasar.
+- **Error mío:** corrí `prueba-dibujo.mjs` y una compilación de sombreadores sin turno (21 s entre las dos). Las dos van con turno y dentro de `pesado.py`.
 
 ## En espera (Gato, 24 dic; tal cual): pulir el modelado
 > G · Pulir el modelado hasta que quede perfecto

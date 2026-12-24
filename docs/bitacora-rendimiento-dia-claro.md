@@ -19,4 +19,17 @@ Contado con los datos del vuelo, sin tarjeta de video:
 - **Las sombras se rehacen mucho más de lo que se ve.** En los 27 segundos, la zona más cercana se rehace 332 veces, unas 12 por segundo, y en 66 de ellas cambia de tamaño. Las otras tres: 99, 75 y 14. Cada cambio de tamaño cambia de golpe lo borroso de la orilla.
 - **Hojas:** en el segundo 14 son 37,900 de 59,800 triángulos, y todas pasan por recorte y transparencia por muestra.
 
+- **La sombra no cuesta igual en todos lados.** La guía dice «hasta 36 lecturas por píxel». Ese es el peor caso. Por el código: donde el sol no pega, cero; al sol y sin nada que tape, solo la búsqueda (12 en deluxe, 8 en alta); completas (36 y 22), nada más donde algo tapa.
+- **El mapa de sombra cercano va adelantado 0.3 s.** En el canal la cámara va a 33 m/s: son 10 m, y esa zona mide 13. Cada vez que se rehace, lo que está junto a la cámara cambia de zona. Es la causa más probable de los saltos fuera del segundo entero.
+
 ## Ciclos
+| # | Truco | Hipótesis | Estado |
+|---|---|---|---|
+| 1 | 9 b · descartar caras de atrás en lo cerrado | Menos trabajo por triángulo | **Se tira sin programar.** Del 17 al 27 solo dan la espalda del 3 al 17 % de los triángulos, y los de lo cerrado ya quedan tapados por su propio frente. Además tules, varas y cortezas tienen el giro al revés: se borrarían |
+| 2 | 9 a · de cerca a lejos y hojas al final, con sombreador propio | Lo tapado no se calcula; el de las hojas no carga con los demás materiales | Escrito con interruptor (`orden`); falta medir |
+| 3 | 14 · un solo paso para la escena y el hueco del agua | El celular deja de sacar y volver a meter las cuatro muestras de cada píxel | Escrito (`unido`); falta medir |
+| 4 | 11 · sin agua a la vista, ni reflejo ni olas | Ahorro completo del reflejo | Escrito (`seco`, le pregunta a la tarjeta); falta medir |
+| 5 | 5 y 15 · densidad y muestras | Deluxe dibuja más puntos que la pantalla | Escrito (`mov`, `nitido`, `muestras`); falta medir |
+| 6 | 17, 18 y 20 · cada pedacito cambia a su hora | El salto de un segundo se reparte en 0.5 s; depende solo del tiempo, así que de regreso es igual | Escrito (`reparte`); falta medir |
+| 7 | Propio · la zona de sombra la decide la cámara, no el mapa | Rehacer un mapa deja de cambiar la imagen | Escrito (`zonas`); falta medir |
+| 8 | Propio · las listas del segundo que sigue se arman de a poco | Sin tirón al cambiar de segundo | Escrito (`apronta`); falta medir |
