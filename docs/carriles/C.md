@@ -2687,3 +2687,7 @@ contados en la evidencia» (separación) y «fuera de la flama el alambre se enf
     Fuentes en el `LEEME.md` del prototipo.
 25. **A quien lleve Tlahcuilo: volúmenes que la cámara atraviese** (flama, vapor, humo). El prototipo trae su propio dibujo porque el motor pinta superficies.
 26. **A quien lleve Caquiztli: un sonido «desde adentro».** El mismo rugido, apagado, cuando la cámara cruza una pared. Hoy solo se puede bajar el volumen.
+27. **A D, Ollin: el fiel de la balanza tarda más con cargas altas.** Con 250 g se queda quieto en 5 a 6 s y con 610 g en 9 a 11 s; con una moneda, en 3.3 s
+   (`plantilla/interactivos/balanza/probar-mesa.mjs` y la práctica en Chrome, 24 dic). Las balanzas de tres brazos traen freno magnético: conviene más freno cuando hay más carga. No bloquea.
+28. **A quien lleve `interfaz/`: el desenfoque de los paneles sobre un lienzo que se mueve.** Sin tarjeta de video cuesta tanto como el dibujo de la flama
+   (43 contra 65 ms por cuadro). `data-nitido` ya lo quita; convendría que el kit lo pusiera solo cuando baja la calidad automática, para todas las piezas.
