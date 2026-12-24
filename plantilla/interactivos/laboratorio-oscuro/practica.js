@@ -15,7 +15,7 @@ const S = crearSonido({ pieza: "microscopio" });
 const R = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: "low-power" }), E = new THREE.Scene(), C = new THREE.PerspectiveCamera(24, 1, 0.1, 20);
 const L = await crearEscenario({ R, E, C, quieto, calidad: ligera ? "ligera" : "alta" }), cargador = new GLTFLoader(); cargador.setMeshoptDecoder(MeshoptDecoder);
 const base = (await cargador.loadAsync(new URL("../../pagina/modelos/matraz.glb", import.meta.url).href)).scene, matraces = Object.values(LIQUIDO).map((q, i) => { const g = base.clone(); L.vestir(g, { liquido: q.color }); g.scale.setScalar(2.1); g.position.set((i - 1) * 0.27, L.mesa.y, L.mesa.z + (i === 1 ? 0.02 : -0.03)); E.add(g); return { g, visto: 0 }; });
-L.lampara.color(LUZ.verde, true); L.lampara.ir(-0.36, 1.6, true); let estado = "", dijo = 0, quietud = 0, ayudo = 0;
+L.lampara.color(LUZ.verde, true); L.lampara.ir(-0.36, 1.6, true); let estado = "", dijo = 0, luego = null, quietud = 0, ayudo = 0;
 
 function pinta(...L) { hoja.replaceChildren(...L); medir(); }
 function busca() { estado = "busca"; const h = el("div", "hallados"); h.append(el("i"), el("i"), el("i")); h.setAttribute("role", "img"); pinta(el("h2", "", TEXTOS.busca.titulo), el("p", "texto", TEXTOS.busca.texto), h); cuenta(); }
@@ -24,10 +24,11 @@ function cuenta() { const n = matraces.filter((m) => m.visto >= 0.5).length, h =
 function todos() { L.lampara.ir(0, L.mesa.z + 0.14); L.lampara.abrir(0.6); }
 function pregunta() { estado = "pregunta"; todos(); const T = TEXTOS.pregunta, o = el("div", "opciones"); T.opciones.forEach((x, i) => o.append(boton("opcion", x, () => comprueba(i)))); pinta(el("h2", "", T.titulo), o); }
 function comprueba(i) { estado = "comprueba"; dijo = i; const T = TEXTOS.comprueba; pinta(el("h2", "", T.titulo), el("p", "texto", T.texto[i]), boton("boton principal", T.boton, porque)); hoja.querySelector("button").focus({ preventScroll: true }); }
-function porque() { estado = "porque"; alumbra("blanca"); todos(); const T = TEXTOS.porque; pinta(el("h2", "", T.titulo), el("p", "chico", T.dijiste[dijo]), el("p", "texto", T.texto), el("p", "texto", T.ademas), boton("boton principal", "Probar otras luces", libre), el("p", "chico", T.modelo)); }
+/** La sorpresa: un instante a oscuras y, de golpe, luz blanca. */
+function porque() { estado = "porque"; S.suena("interruptor.cambia", { fuerza: 0.8 }); L.lampara.encender(false); todos(); luego = [quieto ? 0 : 0.5, () => { L.lampara.color(LUZ.blanca, true); L.lampara.encender(true); S.suena("interruptor.cambia", { fuerza: 1 }); L.lampara.empujar(0.5); }]; const T = TEXTOS.porque; pinta(el("h2", "", T.titulo), el("p", "chico", T.dijiste[dijo]), el("p", "texto", T.texto), boton("boton principal", "Probar otras luces", libre), el("p", "chico", T.modelo)); }
 function libre() { estado = "libre"; const T = TEXTOS.libre, f = el("div", "luces"); for (const n of Object.keys(LUZ)) { const b = boton("boton", "", () => { alumbra(n); marca(n); q.textContent = T.dice[n]; }); b.dataset.n = n; const i = el("i"); i.style.setProperty("--c", LUZ[n]); b.append(i, n[0].toUpperCase() + n.slice(1)); f.append(b); } const marca = (n) => [...f.children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.n === n)), q = el("p", "texto", T.texto); marca("blanca"); pinta(el("h2", "", T.titulo), q, f, boton("boton", "Empezar otra vez", otra)); }
 function otra() { for (const m of matraces) m.visto = 0; L.lampara.color(LUZ.verde); L.lampara.ir(-0.36, 1.6); L.lampara.abrir(); quietud = ayudo = 0; busca(); }
-function alumbra(n) { S.suena("interruptor.cambia", { fuerza: 0.8 }); L.lampara.color(LUZ[n]); L.lampara.empujar(0.35); }
+function alumbra(n) { luego = null; L.lampara.encender(true); S.suena("interruptor.cambia", { fuerza: 0.8 }); L.lampara.color(LUZ[n]); L.lampara.empujar(0.35); }
 
 // ---- la luz va a donde se toca; con teclado, las flechas
 let toca = false; const lleva = (e) => { quietud = 0; const p = L.enMesa(e.clientX / innerWidth, e.clientY / innerHeight, 0.1); L.lampara.ir(p.x, p.z + 0.1); };
@@ -38,6 +39,7 @@ lienzo.addEventListener("keydown", (e) => { const d = { ArrowLeft: [-0.09, 0], A
 function medir() { R.setPixelRatio(Math.min(devicePixelRatio, ligera ? 1.5 : 2)); R.setSize(innerWidth, innerHeight, false); const h = hoja.getBoundingClientRect(), lado = innerWidth >= 900; L.encuadrar({ ancho: 0.86, alto: 0.86, sube: 0.32, desde: 0.3 }, lado ? { x: 0, y: 0, w: h.left, h: innerHeight } : { x: 0, y: 0, w: innerWidth, h: h.top }); if (quieto) cuadro(0); }
 const p = new THREE.Vector3();
 function cuadro(dt) {
+  if (luego && (luego[0] -= dt) <= 0) { const f = luego[1]; luego = null; f(); }
   L.avanzar(dt);
   for (const m of matraces) { const antes = m.visto; m.visto = Math.max(m.visto, m.visto + (L.lampara.llega(p.copy(m.g.position).setY(L.mesa.y + 0.08)) > 0.55 ? (quieto ? 1 : dt / 0.5) : 0)); if (antes < 0.5 && m.visto >= 0.5 && estado === "busca") { S.suena("laminilla.toca", { fuerza: 0.5 }); cuenta(); } }
   if (estado === "busca") { quietud += dt; if (cuenta() === 3 && (quieto || matraces.every((m) => m.visto >= 1.1))) pregunta(); else if (quietud > 4.5 && !toca) { const m = matraces.find((x) => x.visto < 0.5); if (m) L.lampara.ir(m.g.position.x, m.g.position.z + 0.1); quietud = 2.2; ayudo++; } }      // nadie se queda atorado: si no tocas, la lámpara busca sola
