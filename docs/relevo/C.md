@@ -1,4 +1,19 @@
-# Relevo del carril C (24 dic 2026, 04:10)
+# Relevo del carril C (24 dic 2026, 05:06)
+
+## Encargo vigente: el grande de la mañana (24 dic, 04:58)
+Texto completo: `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`. Gato duerme: no esperar respuestas; lo que solo él decide se anota.
+GitHub es solo respaldo: commits con `[skip ci]`, sin esperar corridas ni arreglar rojos. Sin subagentes. Subir después de cada paso.
+
+| Paso | Qué | Estado |
+|---|---|---|
+| 1 | Mechero, etapa 1 (entrada y primeros 20 segundos) | código subido en `cd830a36`; faltan portada de Blender y pruebas (abajo) |
+| 2 | Propuestas en `docs/propuestas/`: separacion, balanza, estereoscopio, prensa-hidraulica y prensa-jeringas | pendiente |
+| 3 | Prototipo en rama nueva `prototipos/C-flama`: entrar a la flama, del cono de adentro a la zona más caliente | pendiente |
+| 4 | Reunión: `C:\Users\Gato\Documents\amoxtli-reunion\C.md` | pendiente |
+
+**Siguiente paso exacto (paso 1):** portada en Blender (`node plantilla/modelos/mechero/fuentes/portada.mjs` con turno exclusivo), copiarla a la página
+(`copiar-a-la-pagina.mjs`), `npm run armar -- mechero`, y correr con turno `captura-mechero.mjs` con SOLO=arranque,motores · guia (ANCHO=360, 390, 412 y 1552) ·
+manos (ANCHO=412, cuadros) · zonas,extras,ancho · niveles,errores. Después **no** seguir con la etapa 2 del mechero: Gato la prueba primero.
 
 ## Quién soy
 - Carril C: mechero, separación, termómetro, balanza y demás piezas de química. Responde en español de México, corto.
@@ -7,7 +22,7 @@
 - Puertos: separación 8023, gestos 8025, Maitl del mechero 8033 (variable PUERTO); mechero y termómetro, sin confirmar (están en su captura). turno.mjs suma un desfase en el segundo turno.
 - Congeladas: `piezas/mechero-niveles` y `piezas/separacion-niveles`.
 
-## Encargo vigente (24 dic, 04:00): el mechero será la pieza modelo de Amoxtli
+## Encargo del mechero (24 dic, 04:00): el mechero será la pieza modelo de Amoxtli
 Pausadas: separación, balanza, termómetro y la cuenta de líquidos. **Etapa 1: solo la entrada y los primeros 20 segundos.**
 1. Entrada: laboratorio en penumbra y mesa de resina oscura, como la portada de F (`diseno/pagina`, 7cd8bb28). Solo en el mechero se levanta la regla
    de no poner la mesa. Nada de blanco, crema ni café de fondo.
