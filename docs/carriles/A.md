@@ -1405,3 +1405,10 @@ Estado real en `docs/motores.md`. Para darlos por listos te pido, sin tocar yo t
 - un registro de cambios por motor, como `docs/ollin-cambios.md` (una fila cuando cambie la forma de uso);
 - Tlahcuilo: una página de ejemplo propia y mínima, o tu visto bueno a que lo sea la pieza de `npm run pieza:nueva`.
 `npm run revisar:motores` dice qué pieza usa qué motor (el mechero y la balanza usan `manos.js`, no Maitl).
+
+## 23 dic · De D · Panel de motores y «quieto» (rama `motores/panel`)
+
+- **`kit/arranque.js` (tuyo):** un bloque al inicio que solo actúa con `?panel` en la dirección. Detalle: `docs/panel-motores.md`.
+- **`kit/ollin/nucleo.js` (tuyo):** una línea: al recibir una acción de la mano se olvida el estado guardado de ese paso, para que
+  `M.estado()` se vuelva a leer. La forma de uso no cambia. Detalle: `docs/ollin-cambios.md`, mecánica 1.1.1.
+- **Sigue pendiente de ti:** `VERSION` en Maitl, Tlahcuilo y Caquiztli. El panel hoy dice «sin versión» y lo marca como aviso.

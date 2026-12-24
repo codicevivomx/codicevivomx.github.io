@@ -1593,3 +1593,8 @@ Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dent
   juntaba con «Tu texto no se guarda»; ahora sale solo, también con prueba.
 - **Sin probar:** celular de verdad, sonido con el oído y proyector.
 - **Rendimiento sin medir.** Sin triángulos; `armado/vacunas.js` pasa de 126 a 143 KB.
+
+## 23 dic · De D · Panel de motores (rama `motores/panel`)
+
+- **`sub-celula-vegetal/c/index.html` (tuyo):** la línea de `arranque.js` pasó arriba de los `modulepreload`, para que el panel vea los motores.
+- **Te pido:** la misma línea en `unidad-lo-vivo-de-cerca/index.html`, que hoy no carga `arranque.js`. Detalle: `docs/panel-motores.md`.

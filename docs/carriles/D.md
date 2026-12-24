@@ -482,3 +482,9 @@ Tres sondas en el mechero con el tiempo virtual de Chrome (CDP `Emulation.setVir
 - **Siguiente paso**: comprobarlo en GitHub (que la suite imprima segundos simulados contra reales), y que las esperas de
   captura-mechero y captura-separacion sean en tiempo simulado (`hastaQue` sobre el reloj de la pieza), no en segundos de pared.
   Si hace falta un gancho en la pieza para leer su reloj, es un pedido a C.
+
+## Panel de motores y «quieto» (23 dic 2026, rama `motores/panel`)
+
+- **Panel:** `docs/panel-motores.md`. Se enciende con `?panel`; ningún motor ni pieza trae código suyo. Prueba: `probar-panel.mjs`.
+- **«quieto» de la mecánica (1.1.1):** deja de ser cierto en cuanto la mano pide algo, sin esperar al paso siguiente.
+- **Reloj controlado:** en pausa.

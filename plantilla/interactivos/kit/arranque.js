@@ -10,6 +10,12 @@
 //      (nunca una pantalla vacía); se quita sola cuando el instrumento entra (cuando «#cargando» se oculta).
 (function () {
   "use strict";
+  // Panel de motores (modo técnico, docs/panel-motores.md): solo con «?panel» en la dirección. Sin eso no se pide ni un byte de él.
+  // Va con el código fuente («?fuente»), que es donde se puede poner el cronómetro en la puerta de cada motor.
+  if (/[?&]panel\b/.test(location.search)) {
+    if (!/[?&]fuente\b/.test(location.search)) history.replaceState(history.state, "", location.search + "&fuente" + location.hash);
+    document.write("<script src=\"" + /** @type {HTMLScriptElement} */ (document.currentScript).src.replace(/arranque\.js.*$/, "panel/panel.js") + "\"></script>");
+  }
   var avisados = (window.__avisosError = window.__avisosError || []), vistos = {};
   function mostrar(t) {
     if (window.__avisosInstalados) return;                    // ya se encarga el kit

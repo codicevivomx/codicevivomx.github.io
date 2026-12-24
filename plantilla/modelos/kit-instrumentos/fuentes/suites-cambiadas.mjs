@@ -28,7 +28,7 @@ const SUITES = {
 };
 const MODELO = { microscopio: "microscopio-demo", "tiras-ph": "ph" };       // carpeta de modelos/ → pieza, cuando no se llaman igual
 const OLLIN = K("probar-ollin.mjs"), OLLIN_PAGINA = K("probar-ollin-pagina.mjs"), CALOR = K("probar-referencias-calor.mjs");                                         // el motor: en node, sin Chrome
-const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs"), K("probar-amatl.mjs"), K("probar-por-que.mjs"), K("probar-pagina-larga.mjs"), K("probar-encontrada.mjs"), K("probar-sin-reloj.mjs")];
+const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs"), K("probar-amatl.mjs"), K("probar-por-que.mjs"), K("probar-pagina-larga.mjs"), K("probar-panel.mjs"), K("probar-encontrada.mjs"), K("probar-sin-reloj.mjs")];
 
 // 23 dic 2026 (pedidos de B y de F): suites que viven junto a su página y no en modelos/. Reciben la carpeta de capturas como primer
 // argumento. Las de tres anchos (360, 390 y 412) van una tanda por ancho, para no frenar cada subida; todas con SIN_MEDIR=1 (en la
