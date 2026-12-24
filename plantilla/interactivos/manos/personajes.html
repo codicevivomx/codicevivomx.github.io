@@ -17,13 +17,14 @@
 <body>
 <main id="app" class="ax" data-tema="oscuro">
   <canvas id="lienzo" aria-hidden="true"></canvas>
-  <section id="dice"><h1>¿Con qué manos entras?</h1><p id="texto" aria-live="polite">Baja la piedra. Si la mano tapa los números, se hace transparente sola.</p></section>
+  <section id="dice"><h1>¿Con qué manos entras?</h1><p id="texto" aria-live="polite">Arrastra la mano hacia abajo y mete la piedra. ¿Cuánto sube el agua?</p></section>
   <div id="arrastra" role="slider" tabindex="0" aria-label="Altura de la mano: baja con la flecha de abajo" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
   <section id="mando" aria-label="Cómo es tu mano">
     <div class="fila" id="personas" role="radiogroup" aria-label="Personaje"></div>
     <div class="fila tiras">
       <div class="tira" id="prendas" role="radiogroup" aria-label="Manga"></div>
       <div class="tira" id="estilos" role="radiogroup" aria-label="Cómo se transparenta"></div>
+      <button type="button" id="peligro">En peligro</button>
     </div>
     <div class="fila corre" id="posturas" role="radiogroup" aria-label="Postura"></div>
   </section>

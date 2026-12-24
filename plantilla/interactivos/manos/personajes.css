@@ -30,3 +30,4 @@ button:focus-visible, #arrastra:focus-visible { outline: 3px solid #7fe3ff; outl
   .fila { padding: 0; } .corre { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .quien { transition: none; } }
+#peligro { background: #5a1f24; color: #ffe3e0; }

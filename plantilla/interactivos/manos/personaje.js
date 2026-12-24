@@ -1,17 +1,22 @@
 // La mano de los alumnos del salón: su tono de piel, su manga y cómo se transparenta. La forma sale de modelos/manos/fuentes/mano-personaje.mjs
 // y las personas, de pagina/personas.js (de F): si allá cambia un color, aquí también. Prototipo (24 dic 2026): ninguna pieza lo usa.
 //
-//   import { vestirMano } from "../manos/personaje.js";
-//   const V = vestirMano(raizDelGlb, { persona: "chongo", prenda: "bata", estilo: "suave" });
-//   V.clara(0…1)   0 sólida, 1 transparente · V.peligro(0…1)  roja; en peligro nunca se transparenta
-//   V.persona(id) · V.prenda("bata" | "ropa") · V.estilo("suave" | "cristal" | "holograma")
-//   V.posar("hilo") y V.paso(dt)   los dedos llegan uno tras otro, se pasan tantito y se asientan
-//   V.brazo(punto)   el antebrazo sale hacia «punto» (mundo): el hombro, fuera de la pantalla
+// Con las manos del kit (docs/manos.md), que la colocan, la hacen transparente y la ponen en rojo:
+//   import { MANO_PERSONAJE, crearPersonaje } from "../manos/personaje.js";
+//   registrarMano("personaje", MANO_PERSONAJE);
+//   const YO = crearPersonaje({ renderer, persona: "chongo", prenda: "bata", estilo: "suave" });
+//   const MANO = crearManos({ escena, renderer, cargador, modelo: "personaje", particulas: 0, vestir: YO.vestir });
+//   MANO.hayQueVer([...], camara); MANO.mostrar("hilo");
+//   en cada cuadro, después de MANO.colocar(punto, giro):  MANO.paso(dt); YO.paso(dt, MANO);
+//   YO.persona(id) · YO.prenda("bata" | "ropa") · YO.estilo("suave" | "cristal" | "holograma")
+//   YO.brazo(punto)   el antebrazo sale hacia «punto» (mundo): el hombro, fuera de la pantalla
+// Los dedos llegan a la postura uno tras otro, se pasan tantito y se asientan. Sin el kit: vestirMano(raizDelGlb, { renderer, … }).
 import * as THREE from "three";
 import { uSolVista } from "../kit/npr.js";
 import { PERSONAS } from "../../pagina/personas.js";
 
 export { PERSONAS };
+export const MANO_PERSONAJE = { url: "manos/personaje.glb", aspecto: "propio", posturas: { pellizco: "pellizcar", "puño": "apretar", palma: "recorrer", dos_dedos: "pellizcar", punta: "pellizcar", lapiz: "cerillo" } };
 /** Cómo queda la mano cuando se hace transparente. cuerpo: lo que se ve de la piel de frente · orilla: lo que se ve en el borde ·
  *  linea: el contorno [en la palma, en la yema] · tinte: hacia qué color y cuánto · brillo · rayas del escáner */
 export const ESTILOS = {
@@ -38,7 +43,7 @@ void main() {
   #endif
 }`;
 const COMUN = /* glsl */ `
-uniform float uClara, uPeligro, uVida; varying vec3 vN, vV, vP; varying vec2 vC;
+uniform float uClara, uPeligro, uVida, uAparece; varying vec3 vN, vV, vP; varying vec2 vC;
 float visible() { return uClara * (1.0 - smoothstep(0.0, 0.4, uPeligro)); }`;
 const FS = /* glsl */ `${COMUN}
 uniform vec3 uSol, uBase, uTinte; uniform float uCuerpo, uOrilla, uMezcla, uBrillo, uRayas, uT; uniform int uParte;
@@ -67,59 +72,68 @@ void main() {
     float lejos = 0.45 + 0.55 * smoothstep(-0.14, 0.02, vP.y);                                       // la manga se va más que los dedos
     c = mix(c, k, smoothstep(0.0, 0.7, t)); a = mix(1.0, clamp((uCuerpo + (uOrilla - uCuerpo) * borde + raya) * lejos + esp, 0.0, 1.0), t);
   }
-  gl_FragColor = vec4(c, a * uVida);
+  gl_FragColor = vec4(c, a * uVida * uAparece);
   #include <colorspace_fragment>
 }`;
 const FS_TINTA = /* glsl */ `${COMUN}
 uniform vec3 uTinta, uTintaClara; uniform vec2 uLineaClara;
 void main() {
   float t = visible(), lejos = 0.25 + 0.75 * smoothstep(-0.12, 0.0, vP.y);
-  gl_FragColor = vec4(mix(mix(uTinta, vec3(0.32, 0.03, 0.03), uPeligro), uTintaClara, t), mix(1.0, mix(uLineaClara.x * lejos, uLineaClara.y, vC.y), t) * uVida);
+  gl_FragColor = vec4(mix(mix(uTinta, vec3(0.32, 0.03, 0.03), uPeligro), uTintaClara, t), mix(1.0, mix(uLineaClara.x * lejos, uLineaClara.y, vC.y), t) * uVida * uAparece);
   #include <colorspace_fragment>
 }`;
 
 const PARTE = { mano: 0, unas: 1, puno: 2, manga_ropa: 3, manga_bata: 4, boton: 5 }, DEDOS = ["menique", "anular", "medio", "indice", "pulgar"];      // en este orden llegan a la postura
-const NOMBRE = { base: "base" };
 const mezcla = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 
-/** @param {any} raiz la escena del .glb (o el grupo que la trae) @param {{ persona?: string, prenda?: string, estilo?: string, lienzo?: {value: any} }} [o] */
-export function vestirMano(raiz, { persona = "chongo", prenda = "bata", estilo = "suave", lienzo = { value: new THREE.Vector2(innerWidth, innerHeight) } } = {}) {
-  const U = { uSol: uSolVista, uClara: { value: 0 }, uPeligro: { value: 0 }, uVida: { value: 1 }, uT: { value: 0 }, uLienzo: lienzo, uLinea: { value: 1.5 }, uCuerpo: { value: 0 }, uOrilla: { value: 0 }, uMezcla: { value: 0 }, uBrillo: { value: 0 }, uRayas: { value: 0 },
+/** Sin las manos del kit. @param {any} raiz la escena del .glb @param {Parameters<typeof crearPersonaje>[0]} o */
+export function vestirMano(raiz, o) { const V = crearPersonaje(o), l = []; raiz.traverse((m) => { if (m.isSkinnedMesh) l.push(m); }); for (const m of l) m.material = V.vestir(m); V.paso(0.001); return V; }
+
+/** @param {{ renderer: any, persona?: string, prenda?: string, estilo?: string }} o */
+export function crearPersonaje({ renderer, persona = "chongo", prenda = "bata", estilo = "suave" }) {
+  let rojo = { value: 0 };
+  const U = { uSol: uSolVista, uClara: { value: 0 }, uPeligro: { value: 0 }, uVida: { value: 1 }, uAparece: { value: 1 }, uT: { value: 0 }, uLienzo: { value: new THREE.Vector2(1, 1) }, uLinea: { value: 1.5 }, uCuerpo: { value: 0 }, uOrilla: { value: 0 }, uMezcla: { value: 0 }, uBrillo: { value: 0 }, uRayas: { value: 0 },
     uTinte: { value: new THREE.Color() }, uTinta: { value: new THREE.Color("#1d1712") }, uTintaClara: { value: new THREE.Color() }, uLineaClara: { value: new THREE.Vector2() } };
-  const mallas = {}, H = {}, pinturas = [], capas = { fondo: [], cuerpo: [], tinta: [] }; let nodo = null, quien = PERSONAS[persona] || PERSONAS.chongo;
-  raiz.traverse((o) => { if (o.isBone) H[o.name] = o; if (o.userData?.poses) nodo = o; if (o.isSkinnedMesh) mallas[o.material.name || o.name] = o; });
-  for (const [n, m] of Object.entries(mallas)) {
-    const u = { ...U, uBase: { value: new THREE.Color() }, uParte: { value: PARTE[n] ?? 3 } };
+  const H = {}, pinturas = [], capas = { fondo: [], cuerpo: [], tinta: [] }; let nodo = null, quien = PERSONAS[persona] || PERSONAS.chongo;
+  const V = { uniformes: U, huesos: H, actual: "base" };
+  /** El material de una malla del .glb. K: los números del kit (U.uClara, uVida, uAparece, uRojo); así él manda cuándo */
+  V.vestir = (m, K = null) => {
+    if (K) { Object.assign(U, { uClara: K.uClara, uVida: K.uVida, uAparece: K.uAparece }); rojo = K.uRojo; }
+    if (!nodo) esqueleto(m);
+    const n = m.material.name || m.name, u = { ...U, uBase: { value: new THREE.Color() }, uParte: { value: PARTE[n] ?? 3 } };
     const cuerpo = new THREE.ShaderMaterial({ name: n, vertexShader: VS, fragmentShader: FS, uniforms: u });
     const otra = (mat, orden) => { const s = new THREE.SkinnedMesh(m.geometry, mat); s.bind(m.skeleton, m.bindMatrix); s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale); s.frustumCulled = false; s.renderOrder = orden; s.userData.pieza = n; m.parent.add(s); return s; };
     // «fondo» escribe solo la profundidad: así, transparente, no se ve un dedo a través de otro
-    capas.fondo.push(otra(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: u, colorWrite: false, transparent: true }), 20));
-    if (n !== "unas") capas.tinta.push(otra(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS_TINTA, uniforms: u, side: THREE.BackSide, defines: { TINTA: "" } }), 22));
-    m.material = cuerpo; m.frustumCulled = false; m.renderOrder = 21; m.userData.pieza = n; capas.cuerpo.push(m); pinturas.push([n, u]);
-  }
-  const V = { uniformes: U, huesos: H, mallas, posturas: Object.keys(nodo?.userData.poses || {}), actual: "base" };
+    capas.fondo.push(otra(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: u, colorWrite: false, transparent: true }), 19));
+    if (n !== "unas") capas.tinta.push(otra(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS_TINTA, uniforms: u, side: THREE.BackSide, defines: { TINTA: "" } }), 21));
+    m.frustumCulled = false; m.renderOrder = 20; m.userData.pieza = n; capas.cuerpo.push(m); pinturas.push([n, u]);
+    colores(); V.prenda(V.lleva); return cuerpo;
+  };
   function colores() {
     const [piel, , ropa, puno] = quien.colores;
     const c = { mano: piel, unas: mezcla(piel, "#ffe9e0", 0.52), puno, manga_ropa: ropa, manga_bata: "#cdd8e6", boton: "#a9bad0" };
     for (const [n, u] of pinturas) u.uBase.value.set(c[n] || piel);
   }
-  V.persona = (id) => { quien = PERSONAS[id] || quien; colores(); };
+  V.persona = (id) => { quien = PERSONAS[id] || quien; colores(); V.estilo(V.modo); };
   V.prenda = (p) => { V.lleva = p; for (const o of [...capas.fondo, ...capas.cuerpo, ...capas.tinta]) { const n = o.userData.pieza; o.visible = n === "manga_ropa" ? p === "ropa" : n === "manga_bata" || n === "boton" ? p === "bata" : true; } mostrarFondo(); };
   V.estilo = (n) => { const e = ESTILOS[n] || ESTILOS.suave; V.modo = ESTILOS[n] ? n : "suave"; U.uCuerpo.value = e.cuerpo; U.uOrilla.value = e.orilla; U.uMezcla.value = e.tinte[1]; U.uTinte.value.set(e.tinte[0]); U.uBrillo.value = e.brillo; U.uRayas.value = e.rayas; U.uLineaClara.value.set(...e.linea); U.uTintaClara.value.copy(mezcla(quien.colores[0], e.tinta[0], e.tinta[1])); };
   // sólida se dibuja con lo demás de la mesa; al transparentarse pasa al final, para que se vea lo que hay detrás
-  const transparente = () => U.uClara.value > 0.004 || U.uVida.value < 0.999;
   function mostrarFondo() {
-    const t = transparente();
-    for (const m of capas.fondo) m.visible = t && capas.cuerpo.find((c) => c.userData.pieza === m.userData.pieza).visible;
-    for (const m of [...capas.cuerpo, ...capas.tinta]) m.material.transparent = t;
+    const t = U.uClara.value > 0.004 || U.uVida.value * U.uAparece.value < 0.999;
+    capas.fondo.forEach((m, i) => { m.visible = t && capas.cuerpo[i].visible; });
+    for (const l of [capas.cuerpo, capas.tinta]) for (const m of l) m.material.transparent = t;
   }
-  V.clara = (v) => { U.uClara.value = Math.min(1, Math.max(0, v)); mostrarFondo(); };
-  V.vida = (v) => { U.uVida.value = v; mostrarFondo(); };
-  V.peligro = (v) => { U.uPeligro.value = v; };
+  V.clara = (v) => { U.uClara.value = Math.min(1, Math.max(0, v)); };
+  V.peligro = (v) => { rojo.value = U.uPeligro.value = v; };
 
   // ---- posturas con peso: cada dedo es un resorte; el meñique sale primero y el índice y el pulgar cierran al final
   const Q = () => new THREE.Quaternion(), tabla = {}, estado = {}, q1 = Q(), q2 = Q(), q3 = Q(), eje = new THREE.Vector3();
-  for (const [p, t] of Object.entries(nodo?.userData.poses || {})) { tabla[p] = {}; for (const [h, q] of Object.entries(t)) tabla[p][h] = Q().fromArray(q); }
+  function esqueleto(m) {
+    for (nodo = m; nodo.parent && !nodo.userData.poses;) nodo = nodo.parent;
+    for (const b of m.skeleton.bones) H[b.name] = b;
+    for (const [p, t] of Object.entries(nodo.userData.poses || {})) { tabla[p] = {}; for (const [h, q] of Object.entries(t)) tabla[p][h] = Q().fromArray(q); }
+    if (H.antebrazo) { const codo = new THREE.Bone(); codo.name = "brazo"; codo.position.y = -0.2; H.antebrazo.add(codo); }      // para que el kit sepa que la manga también tapa
+  }
   for (const d of DEDOS) estado[d] = { k: 1, v: 0, espera: 0, de: [1, 2, 3].map(() => Q()), a: "base" };
   V.posar = (p, { ya = false } = {}) => {
     p = tabla[p] ? p : "base"; if (p === V.actual && !ya) return; V.actual = p;
@@ -134,8 +148,11 @@ export function vestirMano(raiz, { persona = "chongo", prenda = "bata", estilo =
   // ---- el antebrazo apunta al hombro y se queda atrás tantito cuando la mano se mueve
   const sigue = Q(), hacia = new THREE.Vector3(), meta = new THREE.Vector3(0, -1, 0); let hombro = null, vBrazo = new THREE.Vector3(), dir = new THREE.Vector3(0, -1, 0);
   V.brazo = (punto) => { hombro = punto; };
-  V.paso = (dt) => {
-    dt = Math.min(dt, 0.05); U.uT.value += dt;
+  let estaba = false;
+  V.paso = (dt, MANO = null) => {
+    if (MANO) { const ya = MANO.visible && !estaba; estaba = MANO.visible; if (MANO.poseActual) V.posar(MANO.poseActual, { ya }); }      // aparece ya en su postura
+    renderer.getDrawingBufferSize(U.uLienzo.value); U.uLinea.value = Math.max(1.5, 1.1 * renderer.getPixelRatio()); mostrarFondo();
+    dt = Math.min(dt, 0.05); U.uT.value += dt; U.uPeligro.value += (rojo.value - U.uPeligro.value) * (1 - Math.exp(-dt * 14)); if (!nodo) return;
     for (const d of DEDOS) {
       const e = estado[d]; if (e.espera > 0) e.espera -= dt; else for (let r = dt; r > 0; r -= 0.008) { const h = Math.min(r, 0.008); e.v += ((1 - e.k) * 210 - e.v * 19) * h; e.k += e.v * h; }
       let papa = q3.identity(); for (let j = 0; j < 3; j++) { const b = H[d + (j + 1)]; if (!b) continue; const g = actual(d, j, Q()); b.quaternion.copy(papa).invert().multiply(g); papa = g; }
@@ -150,6 +167,5 @@ export function vestirMano(raiz, { persona = "chongo", prenda = "bata", estilo =
   /** En el sistema de la mano: dónde queda lo que toma y hacia dónde cruza o cuelga. */
   V.agarre = (p = V.actual) => new THREE.Vector3(...(nodo?.userData[`cv_${p}`] || [0, 0.1, -0.05]));
   V.eje = (p = V.actual) => { const e = nodo?.userData[`cv_${p}_eje`]; return e ? new THREE.Vector3(...e) : null; };
-  colores(); V.prenda(prenda); V.estilo(estilo); V.clara(0); V.posar(NOMBRE.base, { ya: true }); V.paso(0.001);
-  return V;
+  V.prenda(prenda); V.estilo(estilo); return V;
 }
