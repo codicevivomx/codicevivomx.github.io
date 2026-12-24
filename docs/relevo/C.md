@@ -8,9 +8,30 @@ A Gato se le avisa solo: «ya puedes probar X» o «necesito que decidas Y». Si
 |---|---|---|---|
 | 1 | La mano de los personajes: caricatura de cinco dedos, cuatro tonos de piel, manga de bata y de ropa, postura de sostener un hilo, tres transparencias | `prototipos/c-manos` | **subida:** `482fe703`. Vista en Chrome a 433, 360 y PC: 66 a 73 cuadros con tarjeta; sin tarjeta, 44 sólida y 38 transparente. Falta un celular real y que Gato la pruebe (`plantilla/interactivos/manos/personajes.html`) |
 | 2 | Dentro de la flama como minijuego completo; más de 30 cuadros adentro sin tarjeta; el salto de la flama del mechero al girar | `prototipos/C-flama` | **subida:** `e46ea1d7`; Gato avisado (24 dic, 14:15). En la página, a 360: con tarjeta 60 cuadros o más; sin tarjeta, por dentro, de 19 a entre 25 y 35 con la PC cargada (piso de nitidez 0.42 y paneles lisos con `data-nitido`). La meta de más de 30 **no se cumple siempre**. Falta un celular real y que Gato la pruebe. El salto del mechero: `c7c23d5a` y `3daec8ed`; al cambiar la calidad y el tamaño del lienzo, 0 cuadros vacíos de 177 |
-| 3 | Conectar `separacion` a los seis motores | `conectar/separacion` | **subida como respaldo:** `5c348a65` (carpeta `biblioteca-C-sep`), con la base b66a775f de D unida y armada. En Chrome a 433 con tarjeta, la práctica completa: bien. Falta la suite corta (`errores,guia` a 412, en la fila con la marca `suites-sep-bal`) y avisar a Gato |
-| 4 | Conectar `balanza` | `conectar/balanza` | **en local, sin subir** (rama local, commit `f2d028b3`, hecho sin carpeta propia): cinco motores; en Chrome a 433 y 360, bien. **Tlahcuilo espera:** cambia el aspecto y eso va después de la probeta aprobada. Falta la suite (`monedas,fisica,errores`, misma fila; luego `guia,tecnica`), pasar a la rama en `biblioteca-C-sep` cuando separación termine, unir b66a775f, `npm run armar -- balanza`, `"conectado": true` en `contenido/misterios/misterios.json` y `contenido/por-que/balanza.json`, subir y avisar |
+| 3 | Conectar `separacion` a los seis motores | `conectar/separacion` | **subida:** `6154d18f` (carpeta `biblioteca-C-sep`), con la base b66a775f de D unida y armada. En Chrome a 433 con tarjeta se jugó la práctica completa: bien. Falta la prueba P1; Gato todavía no recibe el «ya puedes probar» |
+| 4 | Conectar `balanza` | `conectar/balanza` | **subida:** `4757558b`, con la base b66a775f unida y armada, y marcada como conectada en `contenido/`. Cinco motores. En Chrome a 433 y 360 se jugó bien **antes** de la unión, con el código fuente. **Tlahcuilo espera:** cambia el aspecto y eso va después de la probeta aprobada. Faltan las pruebas P2 y P3; Gato todavía no recibe el «ya puedes probar» |
 | 5 | Mechero: una página con qué se logra ahí que no se logre en la flama; una sola idea y un fondo con el laboratorio oscuro de F. **No** seguir la etapa 2 | `docs/carriles/C-mechero-idea.md` | **escrita**; decide Gato |
+
+### PAUSA de lo pesado (Gato, 24 dic, 14:28). Sigue hasta que Gato avise
+La fila está parada: a C: le quedan 13 GB y su hermano está usando la PC. No se le cierra nada.
+- **Nada de Chrome, Blender ni pruebas pesadas** hasta que Gato avise. Tampoco dejar una prueba formada en la fila: se abre sola cuando le toca. No bajar el mínimo de 20 GB. **No borrar archivos.**
+- Sí: código, textos, datos y pruebas cortas en node. Gato va a reiniciar la PC más tarde.
+- Mi prueba formada (`suites-sep-bal`) la saqué de la fila a las 14:28 sin que corriera.
+
+**Pruebas que faltan, en este orden, cuando Gato avise** (desde `biblioteca-C-sep`, con turno: `CARRIL=C node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "<marca>" "<comando>"`):
+
+| | Qué | Comando |
+|---|---|---|
+| P1 | Separación, prueba corta | en `conectar/separacion`: `SOLO=errores,guia ANCHO=412 node plantilla/modelos/separacion/fuentes/captura-separacion.mjs` |
+| P2 | Balanza, prueba corta | `git switch conectar/balanza`; `CALIDAD=ligera SOLO=monedas,fisica,errores ANCHO=412 node plantilla/modelos/balanza/fuentes/captura-balanza.mjs` |
+| P3 | Balanza, lo demás | igual, con `SOLO=guia,tecnica` |
+| P4 | Cuadros por segundo de la flama, recorrido completo, sin tarjeta | poner `docs/carriles/C-pendiente/medir-flama.mjs` en una carpeta vacía y correr `node docs/carriles/C-pendiente/sesion-chrome.mjs <biblioteca-C-sep> <esa carpeta> 2` |
+
+**Sin ver en Chrome:**
+- Flama (`e46ea1d7`): el rótulo de la llave alineado a la izquierda; y de «prende» al final, con el piso de nitidez 0.42 y los paneles lisos.
+- Separación (`6154d18f`): los textos del «¿Por qué?» (en mi sesión daban 404 porque `contenido/` quedaba fuera de lo servido) y los 13 errores con la mesa de Ollin.
+- Balanza (`4757558b`): el paquete armado con la base de D, los nombres de práctica y muestra sin cortar, el espacio de «Mi cuaderno», los textos del «¿Por qué?» y las prácticas de sólido y polvo completas.
+- Todo: ningún celular real.
 
 - El mechero **ya no es pieza modelo y Gato no lo aprobó**: no le ve tanto sentido, la flama saltó un instante al girar y el fondo es muy sencillo. Modelos: la probeta (E) y dentro de la flama (C).
 - El aspecto de las piezas viejas no se toca hasta que Gato apruebe la probeta. Conectar motores, sí.
@@ -155,6 +176,6 @@ En `docs/carriles/C.md`:
   cargada: ver qué dice GitHub; si allá también falla, comparar contra `08655af3`.
 
 ## Siguiente paso exacto
-1. Leer el resultado de la suite de separación y de la balanza. Arreglar lo que salga mal.
-2. Avisar a Gato «ya puedes probar» separación; después unir, armar y subir la balanza, y avisar.
-3. Reporte completo de la lista de la fábrica. Queda por decidir de Gato: la idea del mechero, los textos nuevos de la balanza, el estilo de la mano y borrar `vc` y `w8`.
+1. Mientras dure la pausa: solo lo que no pesa (ver «PAUSA de lo pesado», arriba).
+2. Cuando Gato avise: P1 y «ya puedes probar» separación; P2 y P3 y «ya puedes probar» la balanza; P4.
+3. Reporte completo de la lista de la fábrica. Por decidir de Gato: la idea del mechero, los textos nuevos de la balanza, el estilo de la mano y qué hacer con `vc` y `w8`.
