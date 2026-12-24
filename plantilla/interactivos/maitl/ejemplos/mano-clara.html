@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Maitl · la mano se hace transparente sola · Amoxtli</title>
+<script type="importmap">{ "imports": { "three": "../../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../../microscopio-demo/vendor/addons/" } }</script>
+<style>
+  html, body { margin: 0; height: 100%; background: radial-gradient(120% 80% at 50% 35%, #1a3f6e, #060c18 72%); color: #eef5ff; font: 600 18px/1.35 system-ui, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; } p { position: fixed; left: 20px; right: 20px; top: 14px; margin: 0; text-align: center; text-wrap: balance; pointer-events: none; }
+  div { position: fixed; left: 0; right: 0; bottom: 18px; display: flex; gap: 10px; justify-content: center; } button { font: inherit; min-height: 48px; padding: 0 18px; border-radius: 14px; border: 1px solid #5f86b5; background: #10294a; color: #eef5ff; } button[aria-pressed="true"] { background: #2f6bff; border-color: #8fb4ff; }
+</style>
+</head>
+<body>
+<p id="dice" aria-live="polite">Pasa la mano frente a la probeta. ¿Sigues leyendo el agua?</p>
+<div><button type="button" id="sola" aria-pressed="true">Transparente sola</button><button type="button" id="peligro">Peligro</button></div>
+<script type="module">
+// El ejemplo de docs/maitl-cambios.md 1.9.0. Lo del kit son las cuatro líneas marcadas; lo demás es la escena.
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { crearManos } from "../../kit/manos.js";                                                                                   // 1
+const $ = (id) => document.getElementById(id), renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }), escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(32, 1, 0.01, 5);
+document.body.prepend(renderer.domElement); escena.add(new THREE.HemisphereLight(0xffffff, 0x35507a, 2.2)); const sol = new THREE.DirectionalLight(0xffffff, 2.4); sol.position.set(-0.6, 1, 0.8); escena.add(sol);
+const NIVEL = 0.118, c = document.createElement("canvas"); c.width = 512; c.height = 1024; { const g = c.getContext("2d"); g.fillStyle = g.strokeStyle = "#fff"; g.font = "700 74px system-ui"; g.textBaseline = "middle"; for (let m = 0; m <= 100; m += 2) { const y = 1000 - m * 9.6, l = m % 10 ? 90 : 190; g.lineWidth = m % 10 ? 5 : 9; g.beginPath(); g.moveTo(40, y); g.lineTo(40 + l, y); g.stroke(); if (m % 20 === 0) g.fillText(String(m), 260, y); } }
+const marca = new THREE.CanvasTexture(c); marca.colorSpace = THREE.SRGBColorSpace; marca.anisotropy = 8;
+const pon = (geo, mat, y, orden = 0) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.renderOrder = orden; escena.add(m); return m; };
+pon(new THREE.CylinderGeometry(0.0225, 0.0225, NIVEL, 48), new THREE.MeshStandardMaterial({ color: "#3fa2f5", roughness: 0.25 }), NIVEL / 2); pon(new THREE.CylinderGeometry(0.026, 0.026, 0.22, 48, 1, true), new THREE.MeshStandardMaterial({ color: "#cfe8ff", transparent: true, opacity: 0.16, roughness: 0.05 }), 0.11, 5);
+pon(new THREE.CylinderGeometry(0.045, 0.05, 0.012, 48), new THREE.MeshStandardMaterial({ color: "#9fc4ea", roughness: 0.2 }), -0.006); const e = pon(new THREE.PlaneGeometry(0.044, 0.2), new THREE.MeshBasicMaterial({ map: marca, transparent: true, depthWrite: false }), 0.1, 6); e.position.z = 0.0265;
+const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), MANO = crearManos({ escena, renderer, cargador, calidad: "alta", modelo: new URLSearchParams(location.search).get("mano") || "solida" });   // 2
+const VER = [{ de: [0, 0.02, 0.0265], a: [0, 0.2, 0.0265], radio: 0.02, lee: true }, { x: 0, y: NIVEL, z: 0.0225, radio: 0.02 }];
+MANO.hayQueVer(VER, camara);                                                                                                       // 3
+const meta = new THREE.Vector3(0.085, 0.09, 0.1), rayo = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.1), desde = new THREE.Vector3(0.6, -0.75, 0.35), q = new THREE.Vector2(); let baja = false;
+const va = (ev) => { q.set(ev.clientX / innerWidth * 2 - 1, 1 - ev.clientY / innerHeight * 2); rayo.setFromCamera(q, camara); if (rayo.ray.intersectPlane(plano, meta)) { meta.x = Math.max(-0.12, Math.min(0.14, meta.x)); meta.y = Math.max(0.02, Math.min(0.24, meta.y)); } };
+renderer.domElement.onpointerdown = (ev) => { baja = true; renderer.domElement.setPointerCapture(ev.pointerId); va(ev); }; renderer.domElement.onpointermove = (ev) => { if (baja) va(ev); }; renderer.domElement.onpointerup = renderer.domElement.onpointercancel = () => { baja = false; };
+$("sola").onclick = () => { const si = $("sola").getAttribute("aria-pressed") !== "true"; $("sola").setAttribute("aria-pressed", String(si)); MANO.hayQueVer(si ? VER : null, camara); }; $("peligro").onclick = () => MANO.peligro(1800);
+function medida() { renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight, false); camara.aspect = innerWidth / innerHeight; const d = Math.max(0.62, 0.36 / camara.aspect); camara.position.set(0, 0.2, d); camara.lookAt(0, 0.1, 0); camara.updateProjectionMatrix(); camara.updateMatrixWorld(); } medida(); addEventListener("resize", medida);
+await MANO.cargar(); MANO.mostrar("pellizcar"); let t0 = 0;
+renderer.setAnimationLoop((t) => { const dt = Math.min(0.05, (t - t0) / 1000); t0 = t; MANO.colocar(meta, MANO.orientarDesde(camara, desde)); MANO.paso(dt); renderer.render(escena, camara); });   // 4
+/** @type {any} */ (window).__mano = { MANO, meta };
+</script>
+</body>
+</html>
