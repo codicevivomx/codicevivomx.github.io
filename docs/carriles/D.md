@@ -465,3 +465,20 @@ Desde `integracion/ronda-2` (congelada: va en el PR de Gato), un commit de mezcl
   choque con main) corre solo lo rápido y lo dice en el resumen; las suites las corre el PR. Sin PR, igual que antes. Si la consulta
   falla, o el PR choca con main (GitHub no corre `pull_request`), el push corre TODAS. Probado contra el PR #102 real: ronda-2 → «102»,
   ronda-3 → «no», sin datos → «duda». No toqué `integracion/ronda-2`.
+
+## Punto 6 · reloj controlado: sondas (23 dic, sin terminar)
+
+Tres sondas en el mechero con el tiempo virtual de Chrome (CDP `Emulation.setVirtualTimePolicy`), por turno:
+
+- **El reloj de la página obedece exacto**: presupuesto de 1000 ms → `performance.now` y `Date` +1000; 350 → +350; 100 → +100. En
+  pausa: 0 cuadros y +0 ms en 500 ms de pared. Un segundo virtual pasa en unos 185 ms de pared.
+- **Pero salta**: ese segundo virtual pasa en 2 a 5 cuadros. El mechero limita cada cuadro a 100 ms (`mechero.js:1089`,
+  `dt = min(100, …)`), así que simularía 0.2 a 0.5 s por cada segundo pedido. No sirve tal cual.
+- **Avanzar por pasos de un cuadro (50 ms) no terminó** en 150 s, dos veces; causa sin confirmar. Y combinado con el freno de
+  procesador (`setCPUThrottlingRate`) también se queda colgado. Tres intentos: lo dejo anotado y sigo.
+- **Causa común probable de las intermitentes (sin comprobar en GitHub)**: ese mismo tope de 100 ms por cuadro. En la PC la página
+  sin ventana da unos 190 cuadros por segundo y 3 s reales son 3.0 s simulados; en la máquina de GitHub, sin tarjeta de video, si un
+  cuadro tarda más de 100 ms, cada segundo de espera real simula menos de un segundo, y «espera 2 s y mira» llega antes de tiempo.
+- **Siguiente paso**: comprobarlo en GitHub (que la suite imprima segundos simulados contra reales), y que las esperas de
+  captura-mechero y captura-separacion sean en tiempo simulado (`hastaQue` sobre el reloj de la pieza), no en segundos de pared.
+  Si hace falta un gancho en la pieza para leer su reloj, es un pedido a C.
