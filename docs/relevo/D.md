@@ -9,7 +9,7 @@
 | 1 · Base: Maitl 1.7.0 y las manos (sin la interfaz 1.0), «Entrar a la célula» y lo de B | Unida (`4ef82e4a`, `03fa1219`). **Falta «base lista»:** la mesa de agarres de Maitl falla en la batería de Chrome a 360 y 1280 (los toques no se registran); sola, sí responde. En diagnóstico |
 | 2 · Ollin, volumen que desplaza un objeto (para E) | Hecho: fluidos 1.0.0 (`98c6f8da`) |
 | 3 · Un solo momento, `P.pausar` y `P.seguir` | Hecho y probado sin Chrome (`2cc0114f`, `probar-momento.mjs`). Falta oírlo y verlo en la probeta (E) |
-| 4 · `kit/minijuego.js` | Escrito; falta correr `probar-minijuego.mjs` en Chrome |
+| 4 · `kit/minijuego.js` | Hecho: pasa completo en Chrome (24 dic, 16:15). E ya puede conectarlo |
 | 5 · Dentro de la flama (para C) | Hecho: térmico 1.6.0, `cono_m` y `M.enFlama` (`1dbade25`) |
 | 6 · Arreglos chicos | Hecho: `revisar:reglas` ve paneles escritos en JS y letra con serifas; la prensa hidráulica no cuenta; se borraron `plantilla-pieza/pieza.js` y `pieza.json`, con permiso de FABRICA.md; reglas 7, 14 y 15 en `CLAUDE.md` |
 | 7 · Recibir las ramas `conectar/<pieza>`, una por una | Espera a la base. Maitl 1.10.2 de A ya está unido (`22b02822`), solo sus archivos: la rama de A trae la interfaz 1.0 y no se une entera; Tlahcuilo 1.3.0 espera a que A lo vea en Chrome. El módulo de ósmosis de B ya está en `kit/ollin/` (`a53d9d60`), probado en node y sin ver en una página |
@@ -28,10 +28,7 @@
 | Prueba | Qué está «sin ver» |
 |---|---|
 | `probar-toques-navegar.mjs` y luego `probar-maitl-mesas.mjs` (`ANCHO=360`, `ANCHO=1280`) | La mesa de agarres después de otra. **Es lo único que detiene «base lista»** |
-| `probar-maitl-gestos.mjs`, `probar-maitl-hilo-pagina.mjs`, `probar-mano-clara-pagina.mjs`, `probar-maitl-soplar-pagina.mjs` | Maitl 1.10.2 ya unido a ronda-4 (en la rama de A sí se vio) |
-| `probar-molde.mjs` | El molde con Maitl 1.10.2 y los fines de renglón corregidos |
-| `probar-minijuego.mjs` | Pasó todo menos un archivo que faltaba en la carpeta de prueba; repetir |
-| `probar-cuadro-vacio.mjs` con `separacion` | Que baje dos niveles; sus cuadros vacíos ya dieron 0 |
+| Hechas el 24 dic, 16:15, todo bien | Gestos, hilo, mano transparente, soplar, molde (cuatro piezas), minijuego y cuadros vacíos de separación |
 | `probar-camara`, balanza, mechero, microscopio, «Entrar a la célula» | Pasaron con Maitl 1.7.0; repetir una vez con 1.10.2 antes del hash |
 
 **Ramas que esperan su prueba en Chrome y la «base lista» para unirse:**
