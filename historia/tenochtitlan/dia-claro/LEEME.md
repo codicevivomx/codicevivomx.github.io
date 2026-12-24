@@ -3,7 +3,7 @@
 Dos cuadros de Tenochtitlan a pleno día, dibujados por el navegador con 3D real: uno desde el lago y otro junto a la serpiente azul. La cámara no se mueve; el agua, el fuego y el humo sí. No es la ciudad completa.
 
 - **Luz:** 18 de noviembre de 1519, 14:30 hora solar. Sol a 225.91° de azimut y 36.76° de alto (`../estilos-3d/fuentes/sol.mjs`).
-- **Página:** `index.html`. `#lago` y `#pie` abren cada cuadro.
+- **Página:** `index.html`. `?cuadro=lago` y `?cuadro=pie` abren cada uno; `&nivel=ligera`, `alta` o `deluxe`; `&medir` enseña los cuadros por segundo.
 - **Agua:** `../agua/`, con su propio LEEME.
 
 ## Cómo se dibuja
@@ -22,6 +22,8 @@ python pie.py <obra>         geometría del pie del templo
 python canal.py <obra>       prueba del agua en un canal
 uv run --no-project --with moderngl --with numpy --with pillow python -X utf8 vista.py <obra> <escena> <salida.png> [ancho alto]
 uv run --no-project --with moderngl --with numpy --with pillow python -X utf8 empaca.py <obra> [lago pie]
+node prueba-sombras.mjs      compila los sombreadores como los junta la página, sin Chrome
+node prueba-dibujo.mjs       corre la página con una tarjeta fingida: errores, datos que faltan, llamadas
 node captura.mjs <carpeta> lago:1280:720:alta pie:390:844:alta:2     (abre Chrome: pide turno)
 ```
 
