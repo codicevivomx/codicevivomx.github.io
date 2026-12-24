@@ -286,17 +286,20 @@ if (va("arbol")) {
   await tocar('#vistas button[data-vista=arbol]');
   await unirPar("hormiga", "levadura");
   anota("unir dos tarjetas hace una rama", (await T("bosque()")).some((h) => h.length === 2 && h.includes("hormiga") && h.includes("levadura")));
-  await tocar('.raiz[data-hojas~="hormiga"]'); await tocar("#b-separar");
+  await tocar('.raiz[data-hojas~="hormiga"]'); await unaCosa("una rama elegida"); await tocar("#b-separar");
   anota("«Separar» deshace la rama", (await T("bosque()")).length === 12);
   // un árbol con errores: plantas con los hongos
   await evalua("__clasifica.empezarDe({ vista: 'arbol' })"); await w(300);
   for (const [x, y] of [["hormiga", "humano"], ["levadura", "nopal"], ["moho", "chia"], ["cebolla", "maguey"], ["diatomea", "paramecio"], ["levadura", "moho"], ["levadura", "cebolla"], ["levadura", "spirogyra"], ["hormiga", "levadura"], ["hormiga", "diatomea"], ["hormiga", "lactobacilo"]]) await unirPar(x, y);
   anota("árbol completo: «Comparar» se habilita", (await E("arbol_completo")) && await evalua("(() => { const b = document.getElementById('b-principal'); return !b.disabled && !b.hidden && b.classList.contains('principal'); })()"));
-  await foto("cel-arbol-propio.png");
+  await foto("cel-arbol-propio.png"); await unaCosa("árbol completo");
+  await tocar(".raiz"); await foto("cel-arbol-rama.png"); await unaCosa("árbol completo, rama elegida");
+  anota("con la rama elegida, «Separar» toma el lugar de «Comparar»", await evalua("!document.getElementById('b-separar').hidden && document.getElementById('b-principal').hidden"));
+  await tocar(".raiz");
   await tocar("#b-principal");
   const ac = await T("aciertos()");
   anota("comparar marca ✓/✗ por pariente más cercano y explica los errores", (await E("comparado")) && ac.n < 12 && await evalua("document.querySelectorAll('.cmp-lista li').length") === 12 - ac.n, { n: ac.n });
-  await foto("cel-arbol-comparado.png");
+  await foto("cel-arbol-comparado.png"); await unaCosa("árbol comparado");
   await tocar('#arbol-pestanas button[data-arbol=consulta]'); await w(300);
   anota("se puede ver el árbol de consulta con sus grupos y la fuente", await evalua("!!document.querySelector('.raiz.consulta') && /Opistocontos|opistocontos/.test(document.querySelector('.ref-grupos').textContent) && /Woese/.test(document.getElementById('arbol-fuente').textContent)"));
   await foto("cel-arbol-consulta.png");
