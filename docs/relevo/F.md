@@ -117,3 +117,12 @@ A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B
 - Escenas dibujadas, no a escala: el virus y los anticuerpos de `tomas/vacunas.html`. La greca de la ciudad es adorno, sin fuente.
 - «Abrir» busca los prototipos de célula, flama y canal; mientras no estén en la rama, lleva a la pieza del catálogo. El canal dice «En construcción» y su clip es el del 3D actual, hasta que Gato elija estilo.
 - Personajes: rama `prototipos/f-personajes`, carpeta `plantilla/interactivos/prototipo-personajes/` (su `LEER.md`).
+
+## 24 dic 2026, 14:30: pausa de pruebas pesadas
+
+Gato paró Chrome, Blender y toda prueba pesada: a C: le quedan unos 14 GB y el mínimo es 20. **No se arranca nada pesado, no se baja el mínimo y no se borra nada hasta que él avise.** Mi captura salió de la fila; no queda ningún proceso de F.
+
+**Falta probar en Chrome, en este orden:**
+1. Personajes (`prototipos/f-personajes`): las seis correcciones del recorrido y los detalles, **todo sin ver**. La lista y la orden de captura están en su `LEER.md` y en `pruebas/orden-correcciones.json`. En node sí pasa `pruebas/probar-bajada.mjs`.
+2. Personajes: 1366×768, los cuatro alumnos, los tres estilos de mano, «Sin personaje», movimiento reducido y cuadros por segundo.
+3. Laboratorio: el clip de la probeta que va y viene, con su color nuevo. Se vio en cuadros sueltos; dentro de la página, **sin ver**.
