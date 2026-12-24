@@ -10,7 +10,7 @@ import { arrancar } from "./probador.mjs";
 import { revisarPieza } from "./revisar-piezas.mjs";
 
 const PANTALLAS = [{ n: "360", ancho: 360, alto: 640, movil: true, letra: 13 }, { n: "433", ancho: 433, alto: 940, movil: true, letra: 13 },
-  { n: "pc", ancho: 1366, alto: 768, movil: false, letra: 13 }, { n: "proyector", ancho: 1920, alto: 1080, movil: false, letra: 18 }];
+  { n: "pc", ancho: 1366, alto: 768, movil: false, letra: 14 }, { n: "proyector", ancho: 1920, alto: 1080, movil: false, letra: 24 }];
 const cad = JSON.stringify;
 
 /** en la página: textos chicos o de poco contraste, cosas fuera de la pantalla y botones tapados o chicos */

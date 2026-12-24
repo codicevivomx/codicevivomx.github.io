@@ -32,11 +32,13 @@ html, body { height: 100%; margin: 0; }
   .pz-barra { grid-column: 1 / -1; } .pz-barra h1 { font-size: 22px; }
   .pz-fila { flex-basis: auto; }
   .pz-lado { align-content: center; }
+  .nivel-sel button, .nivel-estado { font-size: 14px; }
+  .pz-lado .pasos-lista { flex-wrap: wrap; } .pz-lado .pasos-lista li { flex: 1 1 auto; padding: 4px 8px; font-size: 14px; }
 }
 .pz-lado .paso-num { font-size: 14px; }
 /* el proyector del salón */
 @media (min-width: 1600px) {
-  .pz-barra h1 { font-size: 34px; } #barra button, #barra button span { font-size: 22px; } .nivel-sel button, .nivel-estado { font-size: 20px; }
+  .pz-barra h1 { font-size: 34px; } #barra button, #barra button span, .nivel-sel button, .nivel-estado { font-size: 24px; } .nivel-sel button { min-height: 56px; padding: 0 14px; }
   .pz-lectura, .pz-aviso, .pz-cargando { font-size: 26px; } .pz-grupo .boton { min-height: 64px; font-size: 24px; }
   .pz-lado .pasos :is(.paso-num, p, li, button) { font-size: 24px; line-height: 1.3; }
 }

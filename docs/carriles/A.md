@@ -1512,3 +1512,6 @@ Falla en GitHub (#366) y **se repite siempre en la PC**: no es prueba inestable.
 `probar-por-que`, en `integracion/ronda-4`. No toqué la pieza. El botón «¿Por qué no usar el tornillo grande?» cae encima del último botón de la lista de vistas
 (debajo de «Mesa») y no deja leerlo ni tocarlo. Pasa con Guíame, sin Guíame y con la explicación abierta. A 360 y 390 px pasa bien.
 Si en tu rama ya cambió esa columna, basta con repetir la prueba ahí.
+- **Los pasos de Guíame no se leían:** los nombres pendientes («Predice», «Compara») tenían contraste 2.7 y se piden 4.5; salió con la prueba de lectura de E.
+  En `kit/demo.css` cambié solo su color, de `--tinta-3` a `--tinta-2`: vale para todas las piezas. Falta el tamaño, que en PC es de 11 px y se piden 14.
+  No lo subí en el kit porque en el microscopio (12 pasos) movería la tarjeta: te toca en tu interfaz nueva. En el molde ya quedó en 14, y 24 en proyector.
