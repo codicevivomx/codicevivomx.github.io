@@ -27,7 +27,8 @@ Mensaje, tal cual:
 > Voy a dormir. No esperes respuestas: si algo solo lo puedo decidir yo, anótalo y sigue con lo demás.
 
 **Lo que le toca a la G, en orden:** 1, terminar la fluidez (encargo de las 03:30, abajo) · 2, `docs/propuestas/tenochtitlan.md`: el momento más impresionante, sin personas, lo que no tenga fuente marcado como supuesto; una página, sin código ni Chrome · 3, solo si sobra tiempo, prototipo «del aire al interior de una casa» en la rama nueva `prototipos/G-casa`, carpeta propia en `plantilla/interactivos/` · 4, `amoxtli-reunion/G.md` (y `RESUMEN.md` si ya están los otros seis). Reporte final corto.
-**Avance:** 1 en curso (espera turno de Chrome). 2 hecho: `docs/propuestas/tenochtitlan.md`. 3 y 4 sin empezar.
+**Avance:** 1 en curso (espera turno de Chrome). 2 hecho: `docs/propuestas/tenochtitlan.md`. 3 y 4 sin empezar. Para el 3 ya hay fuentes del interior (fogón o *tlecuilli* en la cocina, casas chicas de una pieza; ver «Fuentes para la casa»).
+**Tareas programadas por Gato en esta sesión (24 dic):** 9:29 (`7766e845`), 10:15 (`7b9df4bb`) y 14:10 (`b5695bef`): retomar desde este relevo. Al terminar todo el encargo, borrar con CronDelete las que queden.
 
 ## Encargo vigente (Gato, 24 dic, 03:30; tal cual)
 
@@ -196,6 +197,12 @@ Ninguno abierto. D integra los cambios de `turno.mjs` y pasa primero si necesita
 ## Qué leer y qué no
 - Leer: esta hoja, `docs/lecciones.md`, `dia-claro/fuentes/base.py`, `dia-claro/sombras/*`, `agua/agua.glsl`, `estilos-3d/fuentes/vista.py`, `estilo-c.frag` y `malla.py` (`cerrar`). Por partes: `templo.py`, `entorno.py`, `lago.py`.
 - No leer enteros: `datos.json` (328 KB), `maqueta.py`, `construir-datos.mjs`, `estilos-3d/datos/`, `plan.md` (149 líneas; buscar con grep) ni la conversación anterior.
+
+## Fuentes para la casa (prototipo, si sobra tiempo; vistas solo en el buscador: leerlas antes de citarlas al alumno)
+- Fogón: el INAH halló en la frontera con Tlatelolco una casa de cuatro cuartos, corredor y patio chico; la cocina se reconoció por su *tlecuilli* ([Crónica, vivienda mexica con ofrenda](https://www.cronica.com.mx/cultura/descubren-vivienda-mexica-ofrenda-depositada-caida-tenochtitlan.html)). En otra, ya de después de la conquista, los cuartos miden unos 4 × 3 m ([Crónica, inicio del virreinato](https://www.cronica.com.mx/cultura/hallazgo-revela-duras-condiciones-vida-resistencia-cultural-mexicas-inicio-virreinato.html)).
+- Metate, metlapil y comal sobre las brasas ([Noticonquista, UNAM, Mazzetto](https://www.noticonquista.unam.mx/sites/default/files/2021-01/mazzetto-alimentacion-y-vida-cotidiana-final.pdf)).
+- Tamaño: las casas de Capilco y Cuexcomate, en Morelos (no en Tenochtitlan), promedian 15 m² ([Universidad de Albany, 1997](https://www.albany.edu/updates/1997/10-15/inprint.html)). Muros, techo y cimiento: `T/arquitectura.md`, §1 y §2.
+- Sin fuente todavía: petate, dónde iba cada cosa y qué tan oscuro era. Supuesto mientras no aparezca.
 
 ## Siguiente paso exacto
 Los trucos de los puntos 1 y 2 están en la copia de prueba, no en el repositorio (Gato sirve esta carpeta en su celular: aquí no entra nada sin probar). Copia: `D:\respaldo-amoxtli-G\rendimiento-en-curso-2`. Falta su turno de Chrome (`turno8.sh`): triángulos, sombra contra un mapa muy fino, saltos, todo junto y autopsia. Si pasan: copiarlos a `T/dia-claro`, subir y avisar para que Gato mida otra vez. Qué falló y por qué, en `docs/bitacora-rendimiento-dia-claro.md`.
