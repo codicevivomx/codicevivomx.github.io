@@ -36,7 +36,7 @@ Contado con los datos del vuelo, sin tarjeta de video:
 | 9 | Propio · sombra horneada en losas pegadas al suelo (`horno`) | Lo que no se mueve se calcula una vez: 4 lecturas en vez de 22 o 36, y se acaba el mapa que se rehace 12 veces por segundo | Alta, 9.5 → 8.0 ms (−16 %; −24 % en la plaza). El salto por sombra baja de 7 a 0.27 %. **La primera versión no entraba:** ver abajo |
 | 10 | Propio · el agua mira el cielo en pocas direcciones y busca el reflejo una vez (`mar`) | El agua cuesta por puntos × muestras, no por sombra ni por fondo | Deluxe, 8.3 → 5.8 ms (−41 % en el lago). **La primera versión no entraba:** ver abajo |
 | 11 | Propio · no leer lo que pesa cero en la mezcla de materiales (`lejos`) | Casi todo punto usa un material de los cuatro que se leen | Deluxe, 11.6 → 10.7 ms (−7 %), con la imagen idéntica (0.00 %) |
-| 12 | Propio · al voltear, lo que se refleja entra y sale por pedacitos (`cuotas`) | El salto al voltear (3.6 % en el s 13.8) es el reflejo de los árboles, que se prende o se apaga completo según el tope de triángulos | Escrito; falta medir |
+| 12 | Propio · al voltear, lo que se refleja entra y sale por pedacitos (`cuotas`) | El salto al voltear (3.6 % en el s 13.8) es el reflejo de los árboles, que se prende o se apaga completo según el tope de triángulos | **Funciona.** Volteando, 3.62 → 0.75 %. Lo que queda (tules en la orilla del cuadro, s 3.9) es otra cosa: la lista se recorta cada 3° y su margen es de 2.8° |
 
 ## Lo que falló al mirar de cerca
 Los números decían «cambia menos del 3 %». A tamaño completo, la primera versión sí se notaba:
@@ -44,3 +44,22 @@ Los números decían «cambia menos del 3 %». A tamaño completo, la primera ve
 - **Sombra horneada.** Entre las ramas se colaba luz que no existe: la sombra de un árbol salía calada y rizada (s 18), había manchas claras dentro de la sombra del templo (s 27) y las piedras que salen del muro perdían su sombra. Causa: se guardaba «llega el sol a lo que asoma atrás de la orilla», y lo de atrás era otra rama, no el suelo. Ahora solo cuenta lo que llega hasta el fondo, y se guarda a qué hondura está.
 - **Agua del lago.** El agua lejana salía a cuadros junto a la isla. Causa: cada muestra buscaba el reflejo desde donde terminó la anterior. Ahora todas parten del mismo punto, y el cielo se mira en cinco direcciones, no en tres.
 - **Tope de triángulos.** Hornear una losa grande de un jalón pasaba de 150,000 en el cuadro (hasta 175,751). Ahora se hornea por pedazos con lo que le sobra a la escena.
+
+## Segunda vuelta (24 dic, 05:23)
+Contra un mapa de sombra muy fino (4096), que hace de verdad. «Cambia mucho» es el % de puntos con más de 24 de 255 de diferencia:
+
+| Segundo | Sombra de antes | Sombra horneada |
+|---|---|---|
+| 0 | 0.23 | 0.23 |
+| 14 | 2.43 | 2.86 |
+| 18 | 1.60 | 1.76 |
+| 22 | 1.00 | 1.04 |
+| 27 | 1.36 | 1.87 |
+
+La horneada queda casi tan cerca de la verdad como la de antes; a cambio, la orilla sale un poco más suave. Ya no hay luz entre las ramas ni manchas.
+
+- **Todo junto, deluxe:** 29.6 → 8.5 ms (−71 %). **Alta:** 9.0 → 7.3 (−20 %), sin contar el agua nueva.
+- **Agua (`mar`):** lago −34 % en deluxe y −18 % en alta. Los cuadros del agua lejana desaparecieron.
+- **Triángulos:** 148,228 en el peor cuadro de los tres niveles, 73 llamadas.
+- **Salto puro:** ida 0.29 %; regreso 0.33 (dos cuadros); volteando 0.75 (cinco cuadros).
+- **Ojo con la prueba de la guía (t ± 0.0001):** da hasta 3.1 % junto a los tules, pero eso es la cámara, que en ese instante avanza 6 mm. Por eso manda la otra, que no mueve la cámara.
