@@ -12,7 +12,7 @@ import { ALTITUD_MAX_M, ALTITUD_MIN_M, ambienteDeAltitud } from "./ambiente.js";
 import { LUGAR_POR_OMISION, LUGARES, ambienteDeLugar, lugaresParaElegir } from "./lugares.js";
 import * as ajustes from "../ajustes.js";
 
-const GRUPOS = [["escuela", "Mi escuela"], ["alcaldia", "Ciudad de México"], ["capital", "Capitales de los estados"], ["ciudad", "Otras ciudades"]];
+const GRUPOS = [["entidad", "Ciudad de México"], ["alcaldia", "Alcaldías de la Ciudad de México"], ["capital", "Capitales de los estados"], ["ciudad", "Otras ciudades"]];
 export const TEXTOS = {
   titulo: "¿Dónde estás?", otra: "Otra altitud…", altitud: "Altitud (metros sobre el nivel del mar)", temperatura: "Temperatura del salón (°C)",
   ubicacion: "Usar mi ubicación", buscando: "Buscando la altitud…",
