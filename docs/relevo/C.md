@@ -1,4 +1,4 @@
-# Relevo del carril C (24 dic 2026, 00:00)
+# Relevo del carril C (24 dic 2026, 04:10)
 
 ## Quién soy
 - Carril C: mechero, separación, termómetro, balanza y demás piezas de química. Responde en español de México, corto.
@@ -7,7 +7,46 @@
 - Puertos: separación 8023, gestos 8025, Maitl del mechero 8033 (variable PUERTO); mechero y termómetro, sin confirmar (están en su captura). turno.mjs suma un desfase en el segundo turno.
 - Congeladas: `piezas/mechero-niveles` y `piezas/separacion-niveles`.
 
-## Encargo vigente (24 dic, 01:20; sustituye a los anteriores)
+## Encargo vigente (24 dic, 04:00): el mechero será la pieza modelo de Amoxtli
+Pausadas: separación, balanza, termómetro y la cuenta de líquidos. **Etapa 1: solo la entrada y los primeros 20 segundos.**
+1. Entrada: laboratorio en penumbra y mesa de resina oscura, como la portada de F (`diseno/pagina`, 7cd8bb28). Solo en el mechero se levanta la regla
+   de no poner la mesa. Nada de blanco, crema ni café de fondo.
+2. La flama ya está encendida, amarilla, y es lo que ilumina: su luz se mueve en la mesa, el metal y la manguera.
+3. Primer gesto, sin tarjetas antes: una señal discreta invita a girar el collarín. La flama pasa de amarilla a azul de forma continua, y cambian la luz
+   y el sonido. Con Ollin y Maitl de verdad.
+4. Después del gesto, el misterio aprobado con su texto intacto. «Investigar» sigue a la práctica.
+5. Seguridad: la flama la dejó encendida el maestro (una línea). Para encender por su cuenta, el alumno se prepara: cerillo primero, gas después. No
+   cambiar ninguna regla del gas.
+6. Interfaz: máximo una fila arriba y una abajo; lo demás en un botón «Más» (teclado y lector). Sin el tutorial de tres tarjetas.
+7. Contraste de 4.5 a 1 o más sobre lo oscuro.
+8. «Códice Vivo · demo» pasa a «Amoxtli».
+9. Sonido: respeta silencio; empieza solo después de un toque.
+- Dibujo: metal con reflejos, vidrio, goma y madera distinguibles; flama con volumen, cono y calor; nada recortado ni flotando. Lo que falte de
+  Tlahcuilo se pide por escrito; no tocar kit/.
+- Rendimiento: 30 cuadros o más en la PC (medía 26 a 28). Primero sombras, transparencias y desenfoques. No bajar la prueba ni quitar funciones.
+- Entrega: capturas a 360, 433, PC y proyector, un clip corto de amarillo a azul, los cuadros medidos y tres respuestas honestas. Subir y DETENERSE:
+  Gato prueba antes de la etapa 2.
+
+Solo `piezas/quimica-completa`; sin PR, sin main, sin force; un proceso pesado a la vez y con turno.
+
+## Guardado a medias (24 dic, 04:10)
+- **360 px:** alambre en verde (Guíame 14 de 14; la palanca se veía de 15 px y no giraba: ahora la cámara se acerca). Pesa de 100 g: el aviso la tapaba;
+  arreglo subido sin correr en Chrome. Piseta: sin causa todavía.
+- **Balanza a Maitl:** `docs/carriles/C-pendiente/balanza-maitl.patch` (`git apply` y luego `npm run armar`). Nunca ha corrido en Chrome.
+- **Pedido 21:** `probar-por-que.mjs` subida sin correr en Chrome.
+
+## Encargo anterior, en pausa (24 dic, 03:00; «Primero los 360 px»)
+1. Disco: `va` y `vb` borradas. No borrar nada más; con menos de 20 GB libres no correr nada pesado.
+2. Los tres atores a 360 px (alambre, piseta, pesa de 100 g): qué hay bajo el dedo, comparado con 08655af3 (sin interfaz). Si falta espacio, dar aire a
+   la escena (guía plegada, barra compacta o cámara más cerca); no bajar los botones de 44 px ni agrandar la zona de agarre. Probar a 360, 390 y 412.
+3. Mechero a 412: movimientos de cámara y aviso de gas de más (es de seguridad: encontrar la causa).
+4. Velocidad con la mano: 28 de 30. No bajar la prueba.
+5. Pedido 17 (hecho), 20 (hecho) y 21 (falta pasar en Chrome y subir).
+6. Con los 360 px en verde: balanza a Maitl, y lo que quede de la lista de abajo.
+
+Mismos permisos: solo `piezas/quimica-completa`; sin main, sin force, sin PR. Reporte corto: causa de cada ator, espacio libre y qué quedó en rojo.
+
+### Encargo anterior (sigue en lo que falte; hechos: 1, 2, 3 y 5)
 Un commit por paso, en este orden, solo a `piezas/quimica-completa`; sin main, sin force, sin PR; un solo proceso pesado a la vez y con turno.
 1. Ver la corrida de GitHub y arreglar lo rojo mío. Lo que falle solo porque falta /interfaz/ se anota para D; no se tapa.
 2. Aviso de gas: traer `contenido/por-que/mechero.json` de `motores/por-que` (4eb2d88e) sin cambiarlo y conectar «fuga».
