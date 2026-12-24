@@ -6,12 +6,12 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
 
 | Paso | Estado |
 |---|---|
-| 1. Cuatro pruebas del laboratorio | **Terminadas**, vistas en 360, 433 y proyector. Falta mirar el último ajuste de Tamaños y dar el reporte por prueba |
+| 1. Cuatro pruebas del laboratorio | **Terminadas.** Gato elige una; el reporte está abajo |
 | 2. Propuestas | **Listas**: `docs/propuestas/escenario-*.md` y `panel-tlacuache.md` |
-| 3. Prototipo «laboratorio oscuro» | Rama `prototipos/f-laboratorio-oscuro`, vueltas 1 y 2 corregidas. Faltan 3 a 5 |
+| 3. Prototipo «laboratorio oscuro» | Rama `prototipos/f-laboratorio-oscuro`, vueltas 1 a 3 corregidas. Faltan 4 y 5 |
 | 4. Reunión | **Lista**: `F.md` escrito y B ya hizo `RESUMEN.md` |
 
-**Siguiente:** revisar `%TEMP%/lab/c4` (Tamaños) y `%TEMP%/lab/o3` (prototipo, vuelta 3). Los commits llevan `[skip ci]`.
+**Siguiente:** revisar `%TEMP%/lab/o4` (prototipo, vuelta 4), una vuelta más y reporte final a Gato. Los commits llevan `[skip ci]`.
 
 La carpeta `plantilla/interactivos/laboratorio-oscuro/` sale aquí sin seguimiento a propósito: vive en su propia rama. **No agregarla a `diseno/pagina`.**
 
@@ -22,6 +22,14 @@ A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B
 - Página: `plantilla/laboratorio/cuatro/?prueba=cartelera | mesa | tamanos | salon`. Mismos 6 temas y datos (`plantilla/laboratorio/datos.js`).
 - Prueba sin navegador: `node plantilla/laboratorio/cuatro/plato/probar-cuatro.mjs`.
 - Provisionales: Vacunas en la Cartelera; Clasifica, Vacunas y Tenochtitlan en la Mesa; Mezclas y Tenochtitlan en el Salón.
+
+| Prueba | Pesa al abrir, celular / proyector | Toques a un tema (maestro) | Provisional | Para completarla |
+|---|---|---|---|---|
+| 1. Cartelera viva | 0.8 a 1.4 MB / 0.9 a 2.6 MB, según el tema | 1 en la tira; 2 por «Soy maestro» | Vacunas (foto chica) | Una toma por cada tema nuevo. Es la más corta |
+| 3. La mesa que cambia | 0.4 MB / sin medir | 2 | Clasifica, Vacunas y Tenochtitlan | Decidir qué objeto real lleva cada tema sin equipo |
+| 2. Viaje de tamaños | 0.6 MB / 0.7 MB | 1 en la parada; 2 por «Soy maestro» | Ninguno; Clasifica va aparte | Modelos o fotos entre 0.3 mm y 30 cm, y entre 1 m y 80 m: hoy hay dos huecos |
+| 4. El salón vivo | 2.5 MB / 4.2 MB | 2 | Mezclas y Tenochtitlan | Animar a los alumnos usando cada equipo. Es la más cara |
+
 - Las propuestas anteriores siguen en `plantilla/laboratorio/propuestas/`; `temas.json` trae las preguntas, que Gato confirma.
 - Un tema está listo si su contenido de la SEP tiene una pieza principal en «listo». Hoy: 11 temas, 10 instrumentos, 11 contenidos y 21 en construcción.
 - Pedidos a B, en `docs/carriles/F.md`: unidad por contenido, el canal en el catálogo y Tenochtitlan como pieza.
