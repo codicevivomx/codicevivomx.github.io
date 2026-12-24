@@ -8,16 +8,37 @@ Lista, de arriba abajo, sin esperar permiso entre pasos. Detalle en `amoxtli-reu
 
 | Paso | Rama | Estado |
 |---|---|---|
-| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **En esto.** Usa Ollin fluidos (D), el hilo de Maitl 1.8.0 (A) y el momento común. Falta verla completa en Chrome en las cuatro pantallas |
+| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **En esto.** La práctica completa corrió una vez en Chrome a 433 px (24 dic, 13:55). Lo corregido después está **sin ver** (abajo) |
 | 2. Conectar termómetro | `conectar/termometro`, desde la «base lista» de D | Sin empezar. No se cambia su aspecto |
 | 3. Conectar pH | `conectar/ph`, igual | Sin empezar |
 
 - **La pieza:** `plantilla/interactivos/probeta-modelo/` (LEER.md dice qué hace cada motor). Prueba, con turno porque abre Chrome:
   `node plantilla/modelos/probeta-modelo/fuentes/probar-probeta-modelo.mjs <carpeta> 360,433,pc,proyector`. Lectura: `revisar-lectura.mjs probeta-modelo`.
+- **Prueba corta, sin Chrome ni turno:** `node plantilla/modelos/probeta-modelo/fuentes/probar-numeros.mjs` (niveles, fuerza, el ojo, condiciones). TODO BIEN.
 - **Avisar a Gato** cuando se pueda jugar completa, con la rama y cómo se abre. La probeta vieja no se borra.
 - **Sin versionar a propósito:** `interactivos/prototipo-probeta/` y `contenido/lectura/prototipo-probeta.json` viven en `prototipos/e-probeta`. No agregarlos.
 - **Con otros:** A hará el agua compartida a partir de `probeta-modelo/agua.js`. D avisa cuando `kit/minijuego.js` se pueda usar y cuando esté la «base lista».
 - **Otras ramas mías, ya subidas:** `motores/por-que`, `prototipos/e-probeta`. `motores/amatl`, congelada.
+
+### Alto del 24 dic, tarde: nada pesado
+
+Aviso de Gato: el disco está por debajo de 20 GB y su hermano usa la PC. **Ni Chrome, ni Blender, ni pruebas pesadas hasta que Gato avise.** No se baja el
+mínimo ni se borran archivos. Gato va a reiniciar la PC: mi prueba ya salió de la fila y no queda nada mío corriendo.
+
+**Prueba que falta, en este orden y con turno, cuando Gato avise:**
+1. `GPU=si … probar-probeta-modelo.mjs <carpeta> 433,360,pc` y ver cada cuadro a tamaño completo.
+2. Lo mismo con `proyector`.
+3. `revisar-lectura.mjs probeta-modelo` en los cuatro tamaños.
+4. Una vuelta con «reducir movimiento», otra con teclado y otra con `calidad=ligera`.
+
+**Sin ver en Chrome** (escrito después de la única corrida):
+- Mirar desde arriba: el paso ya no se resuelve solo (en node, el ojo se queda en su lugar) y encaja al soltarlo cerca.
+- La pirita y el oro con aspecto de metal; el cuarto más oscuro; burbujas más grandes. Es código de la tarjeta gráfica: tampoco se ha compilado.
+- El botón del cuaderno que se enciende al guardar, en lugar del letrero.
+- La hoja del cuaderno con la liga a un lado y su distancia. Los textos nuevos de la balanza.
+- Todo en 360, PC y proyector. El armado. El sonido no lo ha oído nadie. Cuadros por segundo: sin medir.
+
+**Falta un motor por completar:** `revisar:motores` marca 5 de 6. El agua la dibuja `agua.js`, de la pieza, y no Tlahcuilo; se le pide a A cuando la imagen esté vista.
 
 Lo de abajo es de encargos anteriores.
 
