@@ -86,3 +86,10 @@ A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B
 2. Gato elige entre las cuatro pruebas y F construye el laboratorio definitivo en `plantilla/laboratorio/`.
 3. Medir cuadros por segundo en un celular sencillo cuando Gato reabra las mediciones.
 4. Que otro chat, que no hizo este trabajo, revise ventana y luz con su propia lista.
+
+## 24 dic 2026, mediodía: lugar por omisión de Ollin
+
+- `diseno/pagina` y `prototipos/f-laboratorio-oscuro` ya traen la Ciudad de México (2240 m, 92.6 °C), con los armados al día.
+- Pasaron `probar-ollin`, `probar-referencias-calor` y `probar-ollin-pagina` (Chrome).
+- Los clips de las cuatro pruebas no enseñan ni el lugar ni la temperatura: no hay que regrabarlos.
+- Lo demás sigue igual: espera las decisiones de Gato.
