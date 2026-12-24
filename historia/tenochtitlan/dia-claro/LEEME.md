@@ -15,6 +15,7 @@ Volar, pausar, volar hacia atrás, ir a cualquier segundo con la barra y mirar a
 
 - **Una sola ciudad, por partes.** El camino está dividido en ocho partes (`datos/vuelo-0…7.bin`). El vuelo empieza con la primera; las demás llegan mientras avanza. Si la conexión no alcanza, la cámara frena suave y espera: nunca se corta.
 - **Solo lo que la cámara ve.** `visto.py` recorre el vuelo en la tarjeta y cuenta cuántos píxeles ocupa cada triángulo en cada segundo, de frente, volteando, en el reflejo y como sombra. Lo que nunca se ve no se descarga, y en cada segundo solo se dibuja lo de ese segundo.
+- **Sombra horneada (`horno.js`, `sombras/horno.frag`).** La sombra del sol sobre lo que no se mueve se calcula una vez, por losas pegadas al suelo, con los triángulos que le sobran a cada cuadro. Los trucos se prenden y apagan en `LLAVES`, al principio de `dibuja.js`; qué hace y cuánto ahorra cada uno está en `docs/bitacora-rendimiento-dia-claro.md`.
 - **Sombras de a poco.** Cuatro zonas alrededor de lo que se mira. Cada una se rehace en un espacio libre y se cambia cuando está completa.
 - **Quieto y en movimiento.** Volando se dibuja a la medida de la pantalla. Al detenerse, una vez con todo el detalle, y desde ahí solo se mueven el agua, el fuego y el humo.
 - **La luz indirecta** se calcula en la tarjeta, por vértice: cuánto cielo se ve desde 128 rumbos y cuánta luz rebota. No se horneó en Blender.

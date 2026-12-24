@@ -24,8 +24,33 @@ vec3 aireT(float d, float z0, float z1) {
 }
 vec3 aire(vec3 c, vec3 P) { vec3 v = P - uOjo; float d = length(v); vec3 t = aireT(d, uOjo.z - uZA, P.z - uZA); vec3 h = cieloLimpio(normalize(vec3(v.xy / d, .025 + max(v.z / d, 0.)))) * vec3(uBruma.z); return c * t + h * (1. - t); }
 // ---- sombra del sol: un mapa por zona, todos en la misma textura; gana la primera zona que contenga el punto
-#ifdef CON_SOMBRA
+#if defined(CON_SOMBRA) && defined(HORNO)
+// la sombra ya está calculada por pedazos de suelo (horno.js): se leen los cuatro puntos vecinos y se mezclan
+uniform highp sampler2DArray uHorno; uniform vec4 uHZ[7]; uniform vec2 uHF[7]; uniform vec3 uHU, uHV; uniform int uHn; uniform float uHW;      // uHZ: centro, medio ancho y metros por punto de cada zona. uHF: capa y cuánto ha entrado
+float leeH(vec2 uv, vec3 m, float x, float capa) {      // m: altura del punto y cuánto sube su superficie por metro de u y de v
+  vec2 b = uv / x - .5, i = floor(b), f = b - i; float s = 0., tol = x * (.6 + .5 * (abs(m.y) + abs(m.z))) + .012;
+  for (int k = 0; k < 4; k++) {
+    vec2 c = vec2(k & 1, k >> 1); vec4 t = floor(texelFetch(uHorno, ivec3(ivec2(mod(i + c, uHW)), int(capa)), 0) * 255. + .5); float h = t.r * .256 + t.g * .001; bool suelo = h < .0005;
+    float y = m.x + dot(m.yz, (c - f) * x), e = (suelo ? -.6 : h - 3.2) - y, l = suelo ? 1.5 : tol, v = e < -l ? 1. : e < l ? floor(t.b / 4.) / 63. : (h - 3.2 - max(y, -.6)) > .1 * exp(.19885 * mod(t.a, 32.)) * 1.12 + .15 ? 0. : (mod(t.b, 4.) * 8. + floor(t.a / 32.)) / 31.;
+    s += v * (c.x > .5 ? f.x : 1. - f.x) * (c.y > .5 ? f.y : 1. - f.y);      // encima de lo guardado: al sol. Lo guardado mismo: su propia cuenta. Tapado: lo que asoma atrás de la orilla, si no hay otra cosa en medio
+  } return s;
+}
+float sombraEn(vec3 P, vec3 N, float azar) {
+#ifdef SIN_SOMBRA
+  return step(0., dot(N, uSol));
+#else
+  float ndl = dot(N, uSol); if (ndl <= 0.) return 0.; vec2 uv = vec2(dot(P, uHU), dot(P, uHV)), g = -clamp(vec2(dot(N, uHU), dot(N, uHV)) / max(ndl, .05), -8., 8.); vec3 m = vec3(P.z, uSol.z * g.x, uHV.z + uSol.z * g.y);
+  for (int i = 0; i < uHn; i++) {
+    vec4 z = uHZ[i]; vec2 d = abs(uv - z.xy); if (max(d.x, d.y) > z.z * (1. - .02 - .10 * azar)) continue; float s = leeH(uv, m, z.w, uHF[i].x);
+    if (uHF[i].y < 1. && i + 1 < uHn) { z = uHZ[i + 1]; d = abs(uv - z.xy); if (max(d.x, d.y) < z.z) s = mix(leeH(uv, m, z.w, uHF[i + 1].x), s, uHF[i].y); } return s;      // al cambiar de detalle, una capa se funde con la otra
+  } return 1.;
+#endif
+}
+#elif defined(CON_SOMBRA)
 uniform highp sampler2DShadow uSombra; uniform highp sampler2D uSombraZ; uniform mat4 uSM[4]; uniform vec4 uSMi[4]; uniform vec2 uSR[4], uSE; uniform int uNS;      // uSMi: ancho de la zona en metros, sesgo, alto típico de lo que tapa, fondo de la zona en metros. uSR y uSE: dónde empieza cada zona en la textura y qué parte ocupa
+#ifdef ZONA_FIJA
+uniform vec3 uSQ[4];      /* centro y medio ancho de la zona dentro de su mapa: los lleva la cámara, sin saltos */
+#endif
 vec2 enZona(vec2 u, int i) { return uSR[i] + u * uSE; }
 float sombraEn(vec3 P, vec3 N, float azar) {
 #ifdef SIN_SOMBRA
@@ -33,7 +58,13 @@ float sombraEn(vec3 P, vec3 N, float azar) {
 #else
   float ndl = max(dot(N, uSol), 0.); if (ndl <= 0.) return 0.;
   for (int i = 0; i < uNS; i++) {
-    float tx = uSMi[i].x, tam = 1. / (float(textureSize(uSombraZ, 0).y) * uSE.y); vec3 q = (uSM[i] * vec4(P + N * tx * tam * (1.2 + 1.6 * (1. - ndl)), 1.)).xyz * .5 + .5; float or = i < uNS - 1 ? .010 + .05 * azar : .010; if (any(lessThan(q.xy, vec2(or))) || any(greaterThan(q.xy, vec2(1. - or)))) continue;      // la orilla de la zona se deshace en puntos: no se ve el cambio de una a otra
+    float tx = uSMi[i].x, tam = 1. / (float(textureSize(uSombraZ, 0).y) * uSE.y); vec3 q = (uSM[i] * vec4(P + N * tx * tam * (1.2 + 1.6 * (1. - ndl)), 1.)).xyz * .5 + .5; float or = i < uNS - 1 ? .010 + .05 * azar : .010;
+#ifdef ZONA_FIJA
+    vec2 fu = abs(q.xy - uSQ[i].xy); if (max(fu.x, fu.y) > uSQ[i].z * (1. - or * 2.) || any(lessThan(q.xy, vec2(.012))) || any(greaterThan(q.xy, vec2(.988)))) continue;
+#else
+    if (any(lessThan(q.xy, vec2(or))) || any(greaterThan(q.xy, vec2(1. - or)))) continue;
+#endif
+         // la orilla de la zona se deshace en puntos: no se ve el cambio de una a otra
     float a = azar * 2. * PI, rs = clamp(uSMi[i].z * .0094 / tx, tam * 1.5, tam * 14.), zb = 0., nb = 0.; q.z -= uSMi[i].y;
     // qué tan lejos está lo que tapa: así la orilla de la sombra se abre con la distancia, como con el sol de verdad (0.53°)
     for (int k = 0; k < SOMBRA_B; k++) { float r = sqrt((float(k) + .5) / float(SOMBRA_B)), t = a + float(k) * 2.39996; float z = textureLod(uSombraZ, enZona(q.xy + vec2(cos(t), sin(t)) * r * rs, i), 0.).r; if (z < q.z) { zb += z; nb += 1.; } }

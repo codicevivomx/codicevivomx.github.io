@@ -37,6 +37,9 @@ Contado con los datos del vuelo, sin tarjeta de video:
 | 10 | Propio · el agua mira el cielo en pocas direcciones y busca el reflejo una vez (`mar`) | El agua cuesta por puntos × muestras, no por sombra ni por fondo | Deluxe, 8.3 → 5.8 ms (−41 % en el lago). **La primera versión no entraba:** ver abajo |
 | 11 | Propio · no leer lo que pesa cero en la mezcla de materiales (`lejos`) | Casi todo punto usa un material de los cuatro que se leen | Deluxe, 11.6 → 10.7 ms (−7 %), con la imagen idéntica (0.00 %) |
 | 12 | Propio · al voltear, lo que se refleja entra y sale por pedacitos (`cuotas`) | El salto al voltear (3.6 % en el s 13.8) es el reflejo de los árboles, que se prende o se apaga completo según el tope de triángulos | **Funciona.** Volteando, 3.62 → 0.75 %. Lo que queda (tules en la orilla del cuadro, s 3.9) es otra cosa: la lista se recorta cada 3° y su margen es de 2.8° |
+| 13 | Propio · las cuatro manchas grandes del muro en una sola textura, hecha al abrir (`piel`) | El material es lo que más cuesta en ciudad y plaza (38 ms en deluxe); un muro hace de 8 a 10 lecturas y cuatro son manchas de varios metros | En la PC −3 %; cambian un poco las manchas de los muros, no su aspecto. Apagado hasta la cuarta vuelta |
+| 14 | Propio · primero se marca qué hoja queda al frente y solo esa se pinta (`previa`) | En el canal se pintan varias hojas una sobre otra, cada una con su luz y su sombra; marcar cuesta una lectura | En la PC −9 % en el s 5 y −6 % en alta s 9; en lo demás, igual. La imagen es idéntica. Apagado hasta la cuarta vuelta |
+| 15 | Lecturas de lado más baratas en las manchas (`aniR`) | Deluxe lee hasta 8 veces cada textura vista de lado; las manchas de metros no lo necesitan | En la PC −4 % (−8 % en la plaza); imagen casi idéntica. Apagado hasta la cuarta vuelta |
 
 ## Lo que falló al mirar de cerca
 Los números decían «cambia menos del 3 %». A tamaño completo, la primera versión sí se notaba:
@@ -63,3 +66,14 @@ La horneada queda casi tan cerca de la verdad como la de antes; a cambio, la ori
 - **Triángulos:** 148,228 en el peor cuadro de los tres niveles, 73 llamadas.
 - **Salto puro:** ida 0.29 %; regreso 0.33 (dos cuadros); volteando 0.75 (cinco cuadros).
 - **Ojo con la prueba de la guía (t ± 0.0001):** da hasta 3.1 % junto a los tules, pero eso es la cámara, que en ese instante avanza 6 mm. Por eso manda la otra, que no mueve la cámara.
+
+## Tercera vuelta (24 dic, 06:28) · puntos 1 y 2, subidos para medir en el celular
+- **Prueba del dibujante:** todo bien. Peor cuadro, 148,228 triángulos y 73 llamadas.
+- **Salto puro, alta:** de ida 0.29 % en el peor cuadro, ninguno pasa de 0.3. De regreso pasan dos (0.35 y 0.32, s 19.9, por la sombra). Volteando pasan dos (0.35 en el s 19.1 y 0.31 en el 13.6).
+- **El del s 19.1 no es de rendimiento:** al voltear falta un triángulo en un techo de paja. Los datos del vuelo no lo cuentan como visible desde ahí. Viene de antes.
+- **Sombra en ligera, contra el mapa fino:** 3.06, 2.00 y 2.30 % (s 14, 18 y 27). Más suave que en alta, sin manchas ni luz falsa.
+- **Peso:** 7.28 millones de bytes; el primer cuadro, 2.86 en alta.
+- **Página y autopsia:** pasan completas a 390, 360 y 433 puntos de ancho; sin errores de la tarjeta.
+- **Error mío en este turno:** la comparación «todo junto» salió con la versión vieja en los dos lados, así que no dice nada. Vale la de la segunda vuelta (deluxe −71 %, alta −20 %).
+
+**Se nota si se busca:** en el tercer cuerpo del templo (s 27), la sombra de algunas piedras salidas se rompe en puntitos. Miden unos 10 puntos de pantalla. Falta corregirlo.
