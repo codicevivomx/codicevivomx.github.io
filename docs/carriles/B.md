@@ -27,6 +27,9 @@ Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
     parte en renglones y reduce la letra excluye a `.principal`. Lo vi en Clasifica y en Vacunas; ya pasaba antes.
   - **A E · Amatl:** (16) un tipo de página «Clasificación» (o «Tabla»): lo que guarda Clasifica no es foto, dibujo ni medición;
     hoy entra como «Dibujo», con las tarjetas acomodadas por grupo.
+  - **A E · Tlamatini:** (17) una predicción que se pueda repetir, también fuera de Guíame. En Vacunas el alumno suelta el brote
+    varias veces, con otra vacunación cada vez, y predice en cada una. Tlamatini lleva la primera (con nadie vacunado); las
+    demás siguen con los tres botones de la página. Los límites de «pocos / la mitad / casi todos» ya están en un solo lugar.
   - **A D · Ollin:** (15) lo que le falta a `kit/ollin/materia` para llevar el agua y la sal de la célula:
     `docs/sub-simuladores.md` §1, «Ollin en la célula». Es para planearlo; no urge.
 - **La unidad estrena los motores (23 dic, rama `unidades/lo-vivo-motores`).** Lo que faltó en cada motor; nada se
@@ -1572,3 +1575,16 @@ Sale de `origin/integracion/ronda-3` y trae `6c1cda86`. Detalle: `docs/unidad-lo
 - **Sigue:** a 360 el botón negro corta su texto («Consulta»). Ya pasaba antes y la regla es del kit (pedido 18, a A).
 - **Sin probar:** celular de verdad, sonido con el oído y proyector.
 - **Rendimiento sin medir.** Sin triángulos; `armado/clasifica.js` pasa de 125 a 143 KB.
+
+**Vacunas** (`plantilla/interactivos/vacunas/`)
+- **Conectados:** Tlamatini (misterio «¿Quién protege a los bebés?» y la predicción antes del primer brote, con nadie vacunado; se compara
+  al terminar) y Amatl (los brotes corridos con su predicción y la copia del patio; la hipótesis y la conclusión no se guardan, como siempre). Caquiztli ya estaba.
+- **No aplica:** Tlahcuilo, no hay modelo 3D; Ollin, el contagio no es un fenómeno físico; Maitl, solo hay botones y una barra.
+- **Queda propio:** la predicción de los brotes que siguen, con los tres botones de siempre (pedido 17, a E).
+- **Avance guardado:** se conserva: la sesión sigue en la misma clave y con los mismos campos.
+- **Colores:** en un bloque `.vacunas { --va-… }` al inicio de `vacunas.css`; el patio dibujado los lee de ahí.
+- **Pruebas:** arranque, brote y Guíame a 390 y a 360, limpias (66 de 66). La suite completa (con 412) la corre GitHub.
+- **Falló y se corrigió:** un comentario a media línea había apagado el texto de «% vacunados»; quedó con prueba. El aviso de «Guardado» se
+  juntaba con «Tu texto no se guarda»; ahora sale solo, también con prueba.
+- **Sin probar:** celular de verdad, sonido con el oído y proyector.
+- **Rendimiento sin medir.** Sin triángulos; `armado/vacunas.js` pasa de 126 a 143 KB.
