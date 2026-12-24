@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Adentro de una casa · Tenochtitlan, 1519 · Amoxtli (prototipo)</title>
+  <meta name="theme-color" content="#0d1015">
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="img/aire.webp">
+  <link rel="stylesheet" href="../../interfaz/fundamentos.css">
+  <link rel="stylesheet" href="../../interfaz/piezas.css">
+  <link rel="stylesheet" href="casa.css">
+</head>
+<body class="ax" data-tema="oscuro">
+  <main id="marco" data-fase="aire">
+    <h1 class="oculto">Adentro de una casa de Tenochtitlan, 1519</h1>
+    <img id="aire" src="img/aire.webp" alt="Un patio con dos casas de adobe y techo de paja, vistas desde el aire">
+    <video id="baja" muted playsinline preload="auto" tabindex="-1" aria-hidden="true"><source src="img/bajada.webm" type="video/webm"></video>
+    <img id="patio" alt="El mismo patio, más cerca: dos casas de un cuarto con la puerta hacia él">
+    <canvas id="lienzo" role="img" aria-label="El interior de la casa"></canvas>
+    <div id="marcas"></div>
+    <header class="arriba">
+      <p class="nombre sobre">Tenochtitlan, 1519</p><span class="hueco"></span>
+      <div class="grupo sobre"><button type="button" class="boton icono" id="saber" aria-label="¿Cómo lo sabemos?" aria-haspopup="dialog"></button><button type="button" class="boton icono" id="sonido" aria-label="Sonido" aria-pressed="false"></button></div>
+    </header>
+    <section id="panel" class="sobre" aria-live="polite"></section>
+    <dialog class="dialogo superficie" id="fuentes" aria-labelledby="fuentes-t">
+      <div class="panel-cabeza"><h2 class="tit" id="fuentes-t">¿Cómo lo sabemos?</h2><button type="button" class="boton icono" id="cierra" aria-label="Cerrar"></button></div>
+      <ul>
+        <li><strong>Un solo cuarto.</strong> Las construcciones de un solar estaban «formadas de una sola pieza» y casi siempre miraban al patio.<small>Valero de García Lascurain, 1990, p. 48. Cita a Calnek, 1974.</small></li>
+        <li><strong>Su tamaño.</strong> Las casas comunes excavadas en Yautepec, Morelos, medían 16, 40 y 58 m². Los arqueólogos dicen que las de Tenochtitlan eran parecidas.<small>Smith, Heath-Smith y Montiel, 1999, p. 145 a 149.</small></li>
+        <li><strong>También había casas más grandes.</strong> En la Ciudad de México se excavó una con patio y cinco habitaciones. Se supo cuál era la cocina por su fogón, el <i>tlecuilli</i>.<small>INAH, en Crónica: vivienda mexica con ofrenda.</small></li>
+        <li><strong>Lo que imaginamos.</strong> Qué objetos había y dónde, los colores, las plantas, el barrio de alrededor y qué tan oscuro era. Nadie dejó un dibujo de este cuarto.</li>
+      </ul>
+    </dialog>
+    <noscript><p class="sin">Para entrar a la casa hace falta JavaScript.</p></noscript>
+  </main>
+  <script src="../../interfaz/iconos.js"></script>
+  <script type="module" src="casa.js"></script>
+</body>
+</html>
