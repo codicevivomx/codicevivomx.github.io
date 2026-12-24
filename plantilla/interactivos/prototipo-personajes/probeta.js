@@ -106,7 +106,7 @@ function cuadro(ahora) {
   const m = meta(); if (!cam || quieto) { cam = { x: m.x, y: m.y }; k = m.k; } else { const a = 1 - Math.exp(-dt * 5); cam.x += (m.x - cam.x) * a; cam.y += (m.y - cam.y) * a; k += (m.k - k) * a; }
   const T = tubos.at(-1), s = SOLIDOS[T.tipo]; if (!T.listo && T.dentro && T.y + s.medio < T.nivel + 0.04) { T.listo = true; T.meta = Math.min(T.meta, T.nivel - s.medio - 0.6); ocupado = ahora; setTimeout(() => pasa(fase === "baja" ? "mira" : "fin"), quieto ? 200 : 1100); }
   const mano = Math.max(T.y + s.medio + 3.2, 22.4 + 1.1); alCuadro({ fase, cam, k, vista, T, mano, dedo, W, H, medio: s.medio });
-  agua?.dibuja(ultimo = { tope: mano - T.y, centro: [vista.ox, vista.oy], k, dist: 70, t: quieto ? 0 : ahora / 1000, ojo: [cam.x, cam.y], tubos, burbujas: burbujas.filter((b) => b.espera <= 0) }); pinta(); Q.cuadro?.(ahora);
+  agua?.dibuja(ultimo = { tope: tubos.length > 1 ? [0, mano - T.y] : [mano - T.y, 0], centro: [vista.ox, vista.oy], k, dist: 70, t: quieto ? 0 : ahora / 1000, ojo: [cam.x, cam.y], tubos, burbujas: burbujas.filter((b) => b.espera <= 0) }); pinta(); Q.cuadro?.(ahora);
   const vivo = Math.abs(m.k - k) > 0.05 || Math.abs(m.y - cam.y) > 0.003 || Math.abs(m.x - cam.x) > 0.003 || burbujas.length || tubos.some((q) => Math.abs(q.vy) > 0.01 || Math.abs(q.meta - q.y) > 0.004 || Math.max(...q.ola.map(Math.abs)) > 0.0015 || Math.abs(q.giro) > 0.002) || ahora - ocupado < 1500 || (!quieto && (!T.tocada || (!T.listo && fase.startsWith("baja"))));
   if (vivo) despierta();
 }

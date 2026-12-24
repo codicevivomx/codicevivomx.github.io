@@ -16,7 +16,7 @@ uniform vec2 uOjo;             // a qué x, y mira de frente
 uniform int uTubos, uPasos;
 uniform vec4 uTubo[2];         // x, nivel, sólido (0 nada, 1 piedra, 2 tornillo), y del sólido
 uniform vec4 uOla[2];          // vaivén en x, vaivén en z, ola redonda, giro del sólido
-uniform float uTope;           // copia para los personajes: el hilo termina en la mano (cm arriba del centro del sólido)
+uniform vec2 uTope;            // copia para los personajes: el hilo termina en la mano (cm arriba del centro; x: piedra, y: tornillo)
 uniform vec4 uBurb[16];        // x, y, z, radio (z trae +100 si es del segundo tubo)
 const float RI = 1.29, RO = 1.46, BOCA = 22.4, N_V = 1.50, N_A = 1.333;
 
@@ -48,13 +48,13 @@ float alto(vec2 q, int k) { float r = length(q); return uTubo[k].y + .10 * exp(-
 
 // ---- sólidos
 vec3 aSolido(vec3 p, int k) { p.y -= uTubo[k].w; float a = uOla[k].w, c = cos(a), s = sin(a); p.xy = mat2(c, -s, s, c) * p.xy; return p; }
-float hilo(vec3 p, float desde) { return max(max(length(p.xz) - .022, desde - p.y), p.y - uTope); }
+float hilo(vec3 p, float desde, float tope) { return max(max(length(p.xz) - .022, desde - p.y), p.y - tope); }
 float piedra(vec3 p) { vec3 r = vec3(1.11, 2.02, 1.0); float k0 = length(p / r), k1 = length(p / (r * r)); float d = k0 * (k0 - 1.) / k1; d -= .34 * (fbm(p * .85 + 4.) - .47) + .05 * (fbm(p * 3.1 + 2.) - .47) + .012 * (ruido(p * 17.) - .5); float cara = dot(p, normalize(vec3(.62, .30, .72))) - .955; float h = clamp(.5 + .5 * (d - cara) / .45, 0., 1.); return (mix(cara, d, h) + .45 * h * (1. - h)) * .72; }
 float hexagono(vec3 p, float r, float h) { vec2 q = abs(p.xz); float d = max(q.x * .866025 + q.y * .5, q.y) - r; return max(d, abs(p.y) - h); }
 float tornillo(vec3 p) { float cab = max(hexagono(p - vec3(0., 2.30, 0.), .80, .28), length(p - vec3(0., 1.65, 0.)) - 1.12);
   float rosca = p.y < 1.1 ? .035 * abs(fract(p.y / .15 + atan(p.z, p.x) / 6.28318) * 2. - 1.) : 0.;
   float cuerpo = max(length(p.xz) - .46 + rosca, abs(p.y + .28) - 2.30); cuerpo = max(cuerpo, (length(p.xz) - p.y - 2.86) * .7); return min(cab, cuerpo) * .8; }
-float solido(vec3 p, int tipo) { return tipo == 1 ? min(piedra(p), hilo(p, 1.9)) : min(tornillo(p), hilo(p, 2.5)); }
+float solido(vec3 p, int tipo) { return tipo == 1 ? min(piedra(p), hilo(p, 1.9, uTope.x)) : min(tornillo(p), hilo(p, 2.5, uTope.y)); }
 vec3 normalS(vec3 p, int tipo) { vec2 e = vec2(.004, -.004); return normalize(e.xyy * solido(p + e.xyy, tipo) + e.yyx * solido(p + e.yyx, tipo) + e.yxy * solido(p + e.yxy, tipo) + e.xxx * solido(p + e.xxx, tipo)); }
 // red de luz que el agua dibuja sobre lo que hay dentro
 float causticas(vec3 p) { vec3 q = vec3(p.xz * 1.7 + p.y * vec2(.35, .2), uT * .35 + p.y * .15); float a = abs(ruido(q * 1.6) - .5), b = abs(ruido(q * 2.7 + 9.) - .5); return pow(1. - min(1., (a + b) * 2.1), 3.); }
@@ -128,7 +128,7 @@ export function crearAgua(lienzo) {
   const u = (n) => gl.getUniformLocation(prog, n), U = Object.fromEntries(["uCentro", "uEsc", "uDist", "uT", "uOjo", "uTubos", "uPasos", "uTubo", "uOla", "uBurb", "uTope"].map((n) => [n, u(n)])); let pasos = 48;
   const burb = new Float32Array(64);
   return { pasos: (n) => { pasos = n; },
-    dibuja({ centro, k, dist, t, ojo, tubos, burbujas, tope = 99 }) { gl.uniform1f(U.uTope, tope);                                     // centro en px de CSS desde arriba; k: px de CSS por cm
+    dibuja({ centro, k, dist, t, ojo, tubos, burbujas, tope }) { gl.uniform2f(U.uTope, tope[0], tope[1]);                                     // centro en px de CSS desde arriba; k: px de CSS por cm
       const s = lienzo.width / lienzo.clientWidth; gl.viewport(0, 0, lienzo.width, lienzo.height);
       gl.uniform2f(U.uCentro, centro[0] * s, lienzo.height - centro[1] * s); gl.uniform1f(U.uEsc, 1 / (k * s)); gl.uniform1f(U.uDist, dist); gl.uniform1f(U.uT, t); gl.uniform2f(U.uOjo, ojo[0], ojo[1]);
       gl.uniform1i(U.uTubos, tubos.length); gl.uniform1i(U.uPasos, pasos);

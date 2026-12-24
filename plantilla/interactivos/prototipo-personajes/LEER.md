@@ -23,19 +23,20 @@ Quien no quiere personaje toca «Sin personaje» y entra directo, con las manos 
 - `alumnos.glb`: los alumnos de la portada, con meñique, bata y el cabello suelto y recogido. Se rehace con `PERSONAJES=1` en `plantilla/pagina/modelos/fuentes/alumno.mjs`. El modelo de la portada no cambia.
 - `pruebas/captura-personajes.mjs`: la historia en tiras, cuadro por cuadro.
 
-## Correcciones del 24 dic, tarde: **sin ver**
-Están escritas y pasan la revisión de sintaxis. **Nadie las ha visto en Chrome:** la fila de pruebas está parada por orden de Gato.
-1. La cámara deja a la vista la mano y el agua mientras baja la piedra. **Sin ver.**
-2. La mano pinza el hilo con la muñeca arriba a la derecha y la piedra a la vista. **Sin ver**; quizá haya que girarla (`HILO.gira` en `mis-manos.js`) o pedirle otra postura a C.
-3. Mano más chica y encuadre corrido, para que se vea la manga de la bata. **Sin ver.**
-4. La mano izquierda sale por completo cuando no pone la liga. **Sin ver.**
-5. El paso termina cuando la piedra queda bajo el agua; la flecha dura hasta entonces y, si se suelta medio hundida, baja sola. **Sin ver.**
-6. El suéter adelgaza bajo la bata y sus mangas se ocultan donde ya va la bata. **Sin ver.**
-7. Además: párpado sin negro largo, sin marco de lentes al final, lentes que cuelgan de su correa y del color de cada quien, y cabello corto sin «Cabello». **Sin ver.**
+## Correcciones del 24 dic, tarde
+Vistas en Chrome a 433×831 y 1366×768, en tiras cuadro por cuadro. **Falta un celular de verdad.**
+1. La cámara deja a la vista la mano, la piedra y el agua durante toda la bajada.
+2. La mano pinza el hilo con las yemas, arriba de la piedra, con la muñeca a la derecha. Se ajusta con `HILO` en `mis-manos.js`; no hizo falta otra postura de C.
+3. Se ve la manga de la bata. Con el tornillo, en celular, queda en la orilla y a ratos solo se ve el puño.
+4. La mano izquierda sale por completo cuando no pone la liga.
+5. El paso termina cuando la piedra queda bajo el agua; la flecha dura hasta entonces.
+6. El suéter ya no se asoma por la bata.
+7. Párpado, lentes colgados de su correa, cabello corto sin «Cabello» y diadema de `rizos`.
+8. El hilo de la piedra ya sumergida se salía del primer tubo al bajar el tornillo: cada tubo tiene su propio tope. **Sin ver.**
+9. Al esconderse la barra del navegador, el lienzo se pinta en ese momento (aviso de D). **Sin ver:** hace falta un celular.
 
-8. Al esconderse la barra del navegador, el lienzo se pinta en ese mismo momento y la cámara ya no se reinicia (aviso de D). **Sin ver.**
-9. La diadema de `rizos` se hundía entre los rizos y se veía a manchas: ahora queda por fuera. **Sin ver.**
+Detalle que queda: unas rayitas grises en el faldón de la bata.
 
-Medido en node, sin Chrome (`pruebas/probar-bajada.mjs`): a 433×831, 433×936, 360×740 y 1366×768, con la piedra y con el tornillo, la pinza, el sólido y el agua caben mientras baja; la pinza queda arriba del sólido; la flecha dura hasta el final y el paso termina, también si se suelta a medias. Eso no dice cómo se ve.
+Velocidad en esta PC: 199 a 201 cuadros por segundo a 433 y 187 a 201 a 1366×768. No dice nada de un celular sencillo.
 
-**Prueba que falta**, cuando Gato avise y con turno: `captura-personajes.mjs <salida> pruebas/orden-correcciones.json` (433×831). Después, 1366×768, los cuatro alumnos, los tres estilos de mano, «Sin personaje», movimiento reducido y cuadros por segundo.
+En node, sin Chrome: `pruebas/probar-bajada.mjs`. Tiras: `pruebas/captura-personajes.mjs` con `orden-historia.json`, `orden-tornillo.json`, `orden-2.json` u `orden-correcciones.json`.

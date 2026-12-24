@@ -28,7 +28,7 @@ export async function crearMisManos({ renderer, cargador, calidad, quieto = fals
   /** La cámara de three, igual a la del agua: el ojo a 70 cm, mirando de frente a (cam.x, cam.y), que cae en el punto (ox, oy). */
   function calca() { const { W, H, k, cam, vista } = P; camara.fov = 2 * Math.atan(H / k / 2 / 70) * 180 / Math.PI; camara.aspect = W / H; camara.position.set(cam.x / 100, cam.y / 100, OJO); camara.quaternion.identity(); camara.setViewOffset(W, H, W / 2 - vista.ox, H / 2 - vista.oy, W, H); camara.updateMatrixWorld(); }
   const enMundo = (px, py, z, f) => { const s = (OJO - z) / OJO / P.k / 100; return f.set(camara.position.x + (px - P.vista.ox) * s, camara.position.y + (P.vista.oy - py) * s, z); };
-  const HILO = { de: [0.74, 0.60, 0.30], gira: 0 };      // la muñeca queda arriba a la derecha: la pinza es lo más bajo de la mano y la piedra se ve entera
+  const HILO = { de: [0.96, 0.08, 0.2], gira: 1.6 };      // la muñeca sale a la derecha y los dedos cuelgan: la pinza queda sobre el hilo y la piedra se ve entera
   const meta = V(), de = V(), eje = V(), a = V();
 
   function paso(dt) {
@@ -37,7 +37,7 @@ export async function crearMisManos({ renderer, cargador, calidad, quieto = fals
     for (const m of manos) {
       const l = m.s; let ajuste = 15, gira = 0;
       if (mira) {      // primero me veo las manos: suben, se voltean, se cierran y se abren
-        const u = Math.min(1, s / 0.7), palma = s >= 1.15 && s < 2.1, cx = P.vista.ox + l * (Math.min(P.W * 0.25, 190) + (palma ? -7 : 2.2) * TAMANO * P.k),      // se coloca por la palma: se corre para que la mano gire en su lugar
+        const u = Math.min(1, s / 0.7), palma = s >= 1.15 && s < 2.1, cx = P.vista.ox + l * (Math.min(P.W * 0.25, 190) + (palma ? -6.4 : 3) * TAMANO * P.k),      // se coloca por la palma: se corre para que la mano gire en su lugar
            cy = P.vista.oy + (P.vista.abajo - P.vista.arriba) * 0.14; enMundo(cx, cy, 0.02, meta); if (u < 0.05) meta.y -= 0.25; meta.y += 0.003 * Math.sin(s * 2.4 + l);
         de.set(0.34 * l, -0.93, 0.12); gira = l * (palma ? Math.PI * 0.9 : -0.25); postura(m, s > 2.15 && s < 2.5 ? "apretar" : "base");
       } else if (l > 0) {      // la derecha, con el hilo; cuando ya se hundió, se quita
