@@ -447,7 +447,7 @@ html.entrando .escena { pointer-events: none; }
 .senales-lineas .halo { fill: none; stroke: rgb(255 255 255 / .85); stroke-width: 3; stroke-linejoin: round; }
 .senales-lineas .linea { fill: none; stroke: #0d1015; stroke-width: 1.2; stroke-linejoin: round; }
 .senales-lineas .punto { fill: #0d1015; stroke: #fff; stroke-width: 1.4; }
-.senal { position: absolute; padding: 2px 7px; border-radius: 6px; background: #fff; color: #0d1015; box-shadow: 0 0 0 1px #cbd3df; font-size: calc(13px * var(--e)); font-weight: 650; line-height: 1.25; white-space: nowrap; animation: senal-entra .18s ease-out; }
+.senal { position: absolute; padding: 2px 7px; border-radius: 6px; background: #fff; color: #0d1015; box-shadow: 0 0 0 1px #cbd3df; font-size: calc(12px * var(--e)); letter-spacing: -.02em; font-weight: 650; line-height: 1.25; white-space: nowrap; animation: senal-entra .18s ease-out; }
 .senales-plano { position: absolute; margin: 0; padding: 2px 9px; border-radius: 6px; background: rgb(13 16 21 / .82); color: #fff; font-size: calc(13px * var(--e)); font-weight: 600; line-height: 1.35; white-space: nowrap; }
 @keyframes senal-entra { from { opacity: 0; } to { opacity: 1; } }
 
@@ -486,7 +486,9 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 }
 /* 11 dic (cel de Gato): el 3D chico bajo el ocular crece sin tapar el campo: el campo baja un poco (de 88 a 82 % del ancho) */
 @media (max-width: 599px) and (max-aspect-ratio: 1/1) {
-  .o-zona-campo { gap: 14px; }
+  .o-zona-campo { gap: 8px; }
+  .o-btn { min-height: 50px; }
+  .guia-tarjeta p { font-size: 15px; }
   .campo { width: min(82vw, calc(56vh - 76px)); }
   .o-zona-mandos .guia-texto { padding: 6px 10px; min-height: calc(4.05em + 12px); font-size: 15px; }
   .o-zona-mandos .o-barra { margin: 0 6px 6px; }
@@ -499,7 +501,9 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
   #app .escena:has(> #pasos:not([hidden])) > :is(.preparar, .m-alternativos, .t-alternativos) { top: calc(var(--vistas-abajo, 190px) + 6px); bottom: auto; }
   #app .escena:has(> #pasos:not([hidden])) > :is(.m-alternativos, .t-alternativos)[open] .mandos { top: calc(100% + 6px); bottom: auto; }
   #app .escena:has(> #pasos:not([hidden])) > .preparar .preparar-lista { position: static; margin-top: 6px; }
-  #app .escena:has(> #pasos:not([hidden], .minimizada)) > .brazos { bottom: calc(var(--acciones-alto, 138px) + var(--pasos-alto, 120px) + 6px); }
+  #app .escena > :is(.lupa, .kit-lupa) { bottom: calc(var(--acciones-alto, 138px) + 6px); }
+  #app .escena:has(> #pasos:not([hidden], .minimizada)) > :is(.brazos, .lupa, .kit-lupa) { bottom: calc(var(--acciones-alto, 138px) + var(--pasos-alto, 120px) + 6px); }     /* lo que va al pie de la escena sube con la guía: la lupa del dinamómetro tapaba el campo de la respuesta */
+  .prensa #app .escena:has(> #pasos:not([hidden], .minimizada)) > .aviso { bottom: calc(var(--acciones-alto, 138px) + var(--pasos-alto, 120px) + 6px); }
 }
 #app .escena > :is(.preparar, .m-alternativos, .t-alternativos) { top: calc(var(--vistas-abajo, 190px) + 6px); }
 
@@ -528,7 +532,8 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
   #app #escena > :is(.m-alternativos, .t-alternativos) { top: var(--bajo-vistas); bottom: auto; left: auto; right: 16px; width: calc(var(--hoja-der) - 32px); }
   #app .escena > :is(.m-alternativos, .t-alternativos) > summary { min-height: calc(44px * var(--e)); background: var(--hoja-2) !important; color: var(--tinta) !important; box-shadow: none; }
   #app #escena > :is(.m-alternativos, .t-alternativos)[open] > .mandos { position: absolute; top: calc(100% + 6px); bottom: auto; left: 0; right: 0; width: auto; max-height: max(160px, calc(100vh - var(--bajo-vistas) - 62px * var(--e) - var(--acciones-alto, 200px))); overflow-y: auto; }
-  #app #escena:has(> #pasos:not([hidden], .minimizada)) > .brazos { bottom: calc(var(--pasos-alto, 112px) + 10px); }
+  #app #escena > :is(.lupa, .kit-lupa) { left: auto; right: calc(var(--hoja-der) + 24px); width: min(460px, 44vw); bottom: 64px; }
+  #app #escena:has(> #pasos:not([hidden], .minimizada)) > :is(.brazos, .lupa, .kit-lupa) { bottom: calc(var(--pasos-alto, 112px) + 10px); }
   #app #escena > .preparar { top: calc(var(--barra-abajo, 170px) + 12px); bottom: auto; left: 24px; }
   #app #escena > .preparar .preparar-lista { position: static; margin-top: 6px; }
   .zona-conocer, .zona-conocer:has(.ficha:not([hidden])) { left: auto; right: 16px; width: calc(var(--hoja-der) - 32px); top: var(--bajo-chips, var(--bajo-vistas)); bottom: auto; max-height: calc(100vh - var(--bajo-chips, var(--bajo-vistas)) - var(--acciones-alto, 200px)); }
@@ -544,7 +549,6 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
   .sonido-btn { right: calc(var(--hoja-der) + 24px + 184px * var(--e)); top: 24px; }
   #app:not(:has(.mini)) .sonido-btn, body:not(:has(.mini)) > .sonido-btn { right: calc(var(--hoja-der) + 24px); }
   .reto-reloj { bottom: calc(56px * var(--e)); left: calc((100% - var(--hoja-der)) / 2); }   /* arriba de la pista, sin tapar el título */
-  .kit-lupa { left: auto; right: 24px; width: min(460px, 44vw); bottom: 96px; }
   /* Guíame: una franja al pie, como el subtítulo de una película; la escena se recorre hacia arriba y nada la tapa */
   .pasos, .pasos[data-lado="arriba"] { left: 0; right: var(--hoja-der); top: auto; bottom: 0; min-height: calc(112px * var(--e)); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s5); align-content: center;
     padding: 16px calc(196px * var(--e)) 14px var(--s5); border-radius: var(--r-tarjeta) var(--r-tarjeta) 0 0; box-shadow: 0 -1px 0 var(--raya); }

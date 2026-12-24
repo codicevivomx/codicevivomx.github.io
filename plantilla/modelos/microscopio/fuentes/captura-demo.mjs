@@ -1161,7 +1161,7 @@ if (va("laminillas")) {
       const reto = JSON.parse(await evalua(`JSON.stringify((() => { const d = document.querySelector('[data-guia=${m}]'), p = d.querySelector('.reto-porque');
         return { res: [...d.querySelectorAll('.reto-op')].map((b) => b.dataset.res || ""), porque: p.hidden ? null : p.textContent, renglones: p.hidden ? 0 : Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)) }; })())`));
       res.push({ prueba: `guía ${m} ${movil ? "cel" : "PC"} ${tema}`, ...info, reto,
-        ok: info.tarjetas.join("|") === "Qué es|Qué buscar|Truco|Error común|Mini reto" && info.vacias === 0 && info.renglones.every((n) => n <= 2) && reto.res.includes("bien") && reto.res.includes("mal") && !!reto.porque && reto.renglones <= 2 });
+        ok: info.tarjetas.join("|") === "Qué es|Qué buscar|Truco|Error común|Mini reto" && info.vacias === 0 && info.renglones.every((n) => n <= 3) && reto.res.includes("bien") && reto.res.includes("mal") && !!reto.porque && reto.renglones <= 3 });   // 23 dic: con la interfaz 1.0 la letra es de 15 px (antes 13.5) y cabe en tres renglones
       if (m === "cebolla") await foto(`${movil ? "cel" : "pc"}-guia-cebolla${tema === "#b" ? "-b" : ""}.png`);
       if (["yogur", "maguey"].includes(m) && tema === "#a") await foto(`${movil ? "cel" : "pc"}-guia-${m}.png`);
     }

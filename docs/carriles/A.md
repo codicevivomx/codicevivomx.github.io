@@ -1510,3 +1510,11 @@ panel se detiene antes de los botones: no tapa «Resumen». Lo acomoda el kit; C
 
 **Para D:** `motores/microscopio-seis` hasta `58b69ada` no trae la interfaz. Lo que sigue **no se fusiona** hasta que Gato apruebe
 las hojas de antes y después.
+
+**Para C, sus suites con la guía abajo** (corrida #347 de GitHub; lo que era falla de verdad ya está corregido en el kit):
+
+| Suite | Qué pide | Qué cambiar |
+|---|---|---|
+| dinamómetro, «la tarjeta de Guíame no pasa de la mitad del lienzo» | que la orilla de abajo de la tarjeta quede arriba de la mitad | ahora la tarjeta va abajo: que su orilla de **arriba** quede debajo de la mitad |
+| balanza, «agacharse» | `libre()` toma el primer punto donde `nodoEn` da `null` | `nodoEn` también da `null` si el dedo cae en una parte sin nombre: usar `__balanza.bajo(x, y) === null` (en (40, 380) toca el soporte). El gesto funciona igual |
+| dinamómetro | `.lupa` tapaba el campo de la respuesta | corregido en `kit/demo.css`: la lupa sube sobre la guía. No hay que moverla |
