@@ -114,6 +114,13 @@ async function revisarGuardado() {
   yaGuardada = typeof S.guardado === "string" && (await C.paginas()).some((x) => x.id === S.guardado);
   if (yaGuardada !== antes && paso() === "cuaderno") pintar();
 }
+// el botón de Tlamatini llama a guardarPagina. Escribe en el botón que se le pasa («Guardado», apagado): se le da uno suelto,
+// porque el de abajo es el mismo en toda la unidad y se quedaría apagado en el paso siguiente
+let guardandoPagina = false;
+async function guardarDesdeMotor() {
+  if (guardandoPagina) return; guardandoPagina = true;
+  try { await compara.acciones.at(-1)[1]({ currentTarget: h("button", {}, "Guardar") }); await revisarGuardado(); } finally { guardandoPagina = false; }
+}
 document.addEventListener("close", (e) => { if (/** @type {HTMLElement} */ (e.target).classList.contains("cv-amatl") && paso() === "cuaderno") revisarGuardado(); }, true);
 
 // ---------------------------------------------------------------- Tlamatini: el misterio y la predicción
@@ -327,7 +334,7 @@ const PASO = {
     return yaGuardada ? { mira: "resumen|" + S.guardado, titulo: "Ya está en tu cuaderno", haz: "Se queda solo en este aparato.", paso: [boton("Abrir mi cuaderno", () => C.abrir(), "cuaderno")], mando: seguir }
       : { mira: "resumen|" + S.celula.despegada + S.etiqueta.que, titulo: "Guarda lo que descubriste", haz: "Va con la foto de tu laminilla.",
         paso: [fila(boton("Abrir mi cuaderno", () => C.abrir(), "cuaderno"), boton("Seguir sin guardar", seguir.hacer))],
-        mando: { texto: "Guardar en mi cuaderno", hacer: async () => { await compara.acciones.at(-1)[1](); await revisarGuardado(); } } };   // el botón de Tlamatini: llama a guardarPagina
+        mando: { texto: "Guardar en mi cuaderno", hacer: guardarDesdeMotor } };
   },
 
   prueba: () => {

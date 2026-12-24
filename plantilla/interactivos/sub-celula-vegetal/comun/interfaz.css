@@ -48,7 +48,7 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: var(--t-texto); font-weight: 7
 .alternativos summary::-webkit-details-marker { display: none; } .alternativos summary .ic { width: calc(20px * var(--e)); height: calc(20px * var(--e)); transition: rotate var(--normal); } .alternativos[open] summary .ic { rotate: 180deg; }
 .mandos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); } .mandos .boton { font-size: var(--t-chica); padding-inline: var(--s2); }
 .alternativos .rot { margin: var(--s3) 0 var(--s1); font-size: var(--t-chica); font-weight: 600; } .alternativos .pestanas { margin-bottom: var(--s3); }
-#b-guardar { position: absolute; right: var(--s4); bottom: max(2px, env(safe-area-inset-bottom)); min-height: calc(44px * var(--e)); padding-block: 0; font-size: var(--t-chica); } .abajo:has(#alternativos[open]) #b-guardar { bottom: auto; top: calc(var(--s3) + 2.7em * 1.2); }
+#b-guardar { position: absolute; right: var(--s4); bottom: max(2px, env(safe-area-inset-bottom)); min-height: calc(44px * var(--e)); padding-block: 0; font-size: var(--t-chica); } .abajo:has(#alternativos[open]) #b-guardar { bottom: auto; top: calc(var(--arriba-pista, var(--s3)) + var(--letra-pista, var(--t-texto)) * 2.6); }
 /* con los botones abiertos la página crece y se desplaza; el ocular y la mesa conservan su tamaño (--alto-trabajo lo mide practica.js) */
 body.con-alternativos { height: auto; min-height: 100dvh; } body.con-alternativos .trabajo { flex: none; height: var(--alto-trabajo, 68dvh); }
 
@@ -76,7 +76,7 @@ dialog#cuaderno { padding: var(--s4); } #cuaderno .suave { color: var(--tinta-2)
   body { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.12fr); }
   .barra { grid-area: 1 / 1 / 2 / 3; } .trabajo { display: contents; } .ocular-caja { grid-area: 2 / 1 / 4 / 2; border-radius: 0 calc(30px * var(--e)) 0 0; padding: var(--s4); gap: var(--s4); }
   .escena { grid-area: 2 / 2 / 3 / 3; align-self: center; width: min(100%, (100dvh - 190px * var(--e)) * 4 / 3); }
-  .abajo { grid-area: 3 / 2 / 4 / 3; border-radius: calc(26px * var(--e)) 0 0 0; padding: var(--s4) var(--s5) var(--s1); } #pista { font-size: var(--t-titulo); min-height: 2.6em; } #b-guardar { right: var(--s5); }
+  .abajo { --arriba-pista: var(--s4); --letra-pista: var(--t-titulo); grid-area: 3 / 2 / 4 / 3; border-radius: calc(26px * var(--e)) 0 0 0; padding: var(--s4) var(--s5) var(--s1); } #pista { font-size: var(--t-titulo); min-height: 2.6em; } #b-guardar { right: var(--s5); }
   .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 130px * var(--e)); } .con-carro .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 180px * var(--e)); }
   .mandos { grid-template-columns: repeat(3, 1fr); } .rotulo-frasco { font-size: calc(14px * var(--e)); }
   body.con-alternativos .escena { width: min(100%, (100dvh - 500px * var(--e)) * 4 / 3); }

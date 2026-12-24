@@ -1609,3 +1609,23 @@ Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dent
 - (20) **E · Tlamatini:** una comparación cuyo resultado sea «no se sabe», sin marcar acierto ni error. **Amatl:** una página para una red dibujada.
 - (21) **A · Maitl:** el gesto «unir A con B», con teclado. **Tlahcuilo:** ¿ya dibuja animales con huesos y muchas plantas en una sola llamada?
 - (22) **G · agua:** los canales de hoy tienen 1.5 m de hondo en promedio y de 4 a 6 m de ancho (FAO). Haría falta la vista desde abajo del agua.
+
+### 23 dic (noche) · interfaz 1.0 en las cinco piezas · rama `unidades/lo-vivo-motores`
+
+- **Unidad, célula, paramecio, Clasifica y Vacunas** usan la interfaz 1.0 completa: HTML, piezas e íconos de `plantilla/interfaz/`, no solo los
+  colores. Sin crema, café ni morado en la interfaz. El morado que queda es el de las células: es el color de la muestra.
+- **Una instrucción por pantalla** y un solo botón con acento. Lo demás está en «Más», en «Con botones» o en Ajustes.
+- **Imágenes:** se enfriaron las capas de la célula y del paramecio, y las 13 tarjetas de Clasifica (`enfriar-capas.py`, `enfriar-tarjetas.py`).
+  Portadas nuevas de Clasifica y Vacunas. No se tocó ningún organismo.
+- **Célula:** `sub-celula-vegetal/index.html` abre la versión final. El prototipo café está en `archivo/`.
+- **Rendimiento sin medir.**
+
+**Pedidos que salen de la interfaz**
+- (23) **F · interfaz:** `.opcion[aria-checked]::before` engorda hacia afuera y empuja el texto 10 px. Falta `box-sizing: border-box`. Está
+  corregido en `unidad.css` y `clasifica.css`; se quita al arreglarse en `piezas.css`.
+- (24) **F y A · puente del kit:** lo que el kit pinta por su cuenta (Ajustes, cuaderno, misterio, avisos) toma los colores 1.0 con
+  `sub-celula-vegetal/comun/kit-interfaz.css`. Conviene que viva en `plantilla/interfaz/` o en el kit: hoy lo cargan cinco piezas desde una carpeta mía.
+  Lo mismo `comun/carcasa.css` y `comun/carcasa.js`, para otras actividades de mesa.
+- (25) **A · estándar y auditoría:** las piezas ya no traen botón de sonido suelto ni recorrido de bienvenida: el volumen está en Ajustes y la práctica empieza
+  directo. El estándar todavía pide los dos.
+- (26) **C · sonido:** `vacunas/tarjeta.elige` sigue declarado y ya no suena.

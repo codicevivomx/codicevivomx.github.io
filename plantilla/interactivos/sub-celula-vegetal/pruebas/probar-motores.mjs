@@ -81,7 +81,7 @@ for (const [ancho, alto] of ANCHOS) {
     // desde la unidad: ni misterio, ni predicción, ni cuaderno
     const antes = (await paginas()).length;
     await abrir("&unidad=lo-vivo-de-cerca"); await hasta("__sub.listo()", 20000, "lista");
-    ok(!(await A.evalua(`!!document.getElementById("misterio")`)) && !(await tarjeta()) && await A.evalua(`document.getElementById("b-cuaderno").hidden && document.getElementById("b-guardar").hidden && !!document.getElementById("volver-unidad")`), "desde la unidad no repite el misterio ni la predicción, y no hay dónde guardar dos veces");
+    ok(!(await A.evalua(`!!document.getElementById("misterio")`)) && !(await tarjeta()) && await A.evalua(`!document.getElementById("b-cuaderno") && !document.getElementById("b-guardar") && !!document.getElementById("volver-unidad")`), "desde la unidad no repite el misterio ni la predicción, y no hay dónde guardar dos veces");
     await foto("07-desde-la-unidad");
     await A.evalua(`(() => { const a = JSON.parse(localStorage.getItem("codice-ajustes") || "{}"); a.volumen = 0; localStorage.setItem("codice-ajustes", JSON.stringify(a)); return true; })()`);
     await abrir("&unidad=lo-vivo-de-cerca"); await hasta("__sub.listo()", 20000, "lista"); await tocar(".alternativos summary");

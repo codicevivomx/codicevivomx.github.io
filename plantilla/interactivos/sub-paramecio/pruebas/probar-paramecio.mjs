@@ -256,7 +256,7 @@ for (const [ancho, alto] of ANCHOS) {
     const salto = Number(await A.evalua("clearInterval(window.__vigia), window.__salto"));
     ok(salto < 1, `la mesa no se movió bajo el dedo en toda la práctica (${salto.toFixed(1)} px)`);
     const boton = async (sel) => { const r = JSON.parse(await A.evalua(`JSON.stringify(document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect())`)); await A.toque(r.x + r.width / 2, r.y + r.height / 2); await A.w(200); };
-    await boton("#b-cuaderno"); await boton("#b-guardar");
+    await boton("#b-guardar");   // con la interfaz 1.0 «Guardar» está al pie y abre el cuaderno con la página nueva
     const pag = JSON.parse(await A.evalua(`localStorage.getItem("cv-cuaderno")`) || "[]").pop();
     const enCuaderno = await A.evalua(`document.querySelector("#paginas .pagina p").textContent`);
     ok(pag && pag.pieza === "sub-paramecio" && pag.comidas >= 3 && pag.partes.includes("Macronúcleo") && /^data:image\/jpeg/.test(pag.dibujo), "la página del cuaderno guarda el dibujo, las partes y lo que comió");
