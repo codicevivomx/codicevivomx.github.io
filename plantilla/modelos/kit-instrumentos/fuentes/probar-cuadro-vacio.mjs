@@ -29,7 +29,7 @@ try {
       await A.evalua("__calidad.forzada = false, __calidad.poner('alta', 'prueba'), 1"); await A.w(600);
       if (!await A.evalua("__vigia.empezar()")) { ok(false, `no encontré su lienzo 3D: ${await A.evalua("__vigia.lista()")} | ${A.consola.slice(-3).join(" | ")}`); continue; }
       const niveles = [];
-      for (let k = 0; k < 2; k++) { await A.evalua("__vigia.lento()"); await A.w(700); niveles.push((await leer()).nivel); }
+      for (let k = 0; k < 2; k++) { const de = (await leer()).nivel; await A.evalua("__vigia.lento()"); for (let t = 0; t < 20 && (await leer()).nivel === de && de !== "ligera"; t++) await A.w(200); await A.w(700); niveles.push((await leer()).nivel); }
       let r = await leer();
       ok(niveles.at(-1) === "ligera" && r.cambios > 0, `la calidad baja sola: ${niveles.join(" → ")}`);
       ok(r.vacios === 0, `al bajar la calidad, cuadros vacíos: ${r.vacios} (${r.cambios} cambios de tamaño)`);

@@ -423,7 +423,7 @@ console.log("Peligro: la temperatura cerca de la mano (interfaz para Tlamatini)"
 
 console.log("Datos que faltan: la mesa no se arma (nunca un valor inventado)");
 {
-  ok(lanza(() => { const M = mundo(); M.objeto("c", { material: "porcelana", masa_g: 85, area_aire_cm2: 60 }); M.armar(); }, /falta un dato: porcelana\.calor_especifico/), "porcelana sin calor específico con fuente → no se arma");
+  ok(lanza(() => { const M = mundo(); M.objeto("c", { material: "laton", masa_g: 85, area_aire_cm2: 60 }); M.armar(); }, /falta un dato: laton\.calor_especifico/), "latón sin calor específico con fuente → no se arma");
   ok(lanza(() => { const M = mundo(); M.objeto("c", { material: "vidrio", masa_g: 85, area_aire_cm2: 60, capacidad_mL: 50, area_mojada_cm2: 10 }); M.poner("c", { solido_g: { azucar: 5 } }); M.armar(); }, /falta un dato: azucar\.c_solido/), "azúcar sin calor específico → no se puede poner");
   ok(lanza(() => { const M = mundo(); M.objeto("c", { material: "vidrio", masa_g: 85, area_aire_cm2: 60, capacidad_mL: 50, area_mojada_cm2: 10 }); M.poner("c", { mercurio_g: 5 }); M.armar(); }, /no está en la tabla/), "una sustancia fuera de la tabla no se simula");
   ok(lanza(() => crearMundo({ modulos: [termico], calibracion: null }), /falta la calibración/), "sin calibración no hay mundo");
@@ -553,6 +553,13 @@ console.log("Mono del motor: acciones al azar, nada truena y los libros cuadran"
   ok(finitos && peor(M) < 1e-9, `todo lo que se ve es un número y los libros cuadran (${peor(M).toExponential(1)})`);
 }
 
+console.log("Sal «disuelta» sin agua (térmico 1.6.1, reporte de C)");
+{
+  const M = mundo(); M.objeto("capsula", { material: "porcelana", masa_g: 85, area_aire_cm2: 60, capacidad_mL: 75, area_mojada_cm2: 30 });
+  M.poner("capsula", { disuelto_g: { sal: 2 } }); M.darPasos(2); let v = M.ver("capsula");
+  ok(v.solido_g.sal > 1.999 && v.disuelto_g.sal === 0, `sin agua queda sólida (${v.solido_g.sal.toFixed(3)} g)`);
+  M.poner("capsula", { agua_g: 20 }); M.darPasos(20 * 600); v = M.ver("capsula"); ok(v.disuelto_g.sal > 0.5 && Math.abs(v.disuelto_g.sal + v.solido_g.sal - 2) < 1e-9, `con agua se vuelve a disolver (${v.disuelto_g.sal.toFixed(2)} g) y no se pierde nada`);
+}
 console.log("Dentro de la flama azul (térmico 1.6.0, pedido 24 de C)");
 {
   const B = [0, 0.14, 0], en = (/** @type {any} */ M, /** @type {number} */ r, /** @type {number} */ y) => M.enFlama("mechero", [r, B[1] + y, 0]);
