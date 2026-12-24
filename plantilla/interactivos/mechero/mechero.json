@@ -46,6 +46,12 @@
       "nota": "arde lo que diga VIDA_CERILLO (mechero/valores.js): calibración, sin fuente; al alumno solo se le dice «unos segundos»"
     },
     {
+      "id": "cerillo_afuera",
+      "tipo": "bool",
+      "inicial": false,
+      "lo_cambia": "el cerillo ya salió de la caja y sigue en la mano, sin raspar"
+    },
+    {
       "id": "encendido",
       "nombre": "Hay flama",
       "tipo": "bool",
@@ -317,6 +323,12 @@
       "tipo": "bool",
       "inicial": false,
       "lo_cambia": "el agua hierve (Ollin: según la presión del lugar)"
+    },
+    {
+      "id": "tubo_hirvio_c",
+      "tipo": "numero",
+      "inicial": 0,
+      "lo_cambia": "°C a los que hirvió el agua esta vez (Ollin); 0: todavía no hierve"
     },
     {
       "id": "boca_a_la_camara",
@@ -1255,7 +1267,32 @@
           "control": "gas",
           "se_cumple": "llave == 0"
         }
-      ]
+      ],
+      "tlamatini": {
+        "misterio": {
+          "titulo": "¿Una flama puede ensuciar?",
+          "texto": "Vas a calentar la misma cápsula dos veces: primero en la flama azul y luego en la amarilla. Fíjate en su fondo."
+        },
+        "predicciones": [
+          {
+            "id": "fondo_amarilla",
+            "antes_de": "c_amarilla",
+            "compara_tras": "c_dejar2",
+            "pregunta": "En la flama azul, el fondo quedó limpio. ¿Cómo quedará en la amarilla?",
+            "opciones": [
+              {
+                "texto": "Igual de limpio",
+                "si": "capsula_hollin < 0.1"
+              },
+              {
+                "texto": "Manchado de negro",
+                "si": "capsula_hollin >= 0.1"
+              }
+            ],
+            "porque": "Ese polvo negro se llama hollín. Ahora piensa de dónde salió."
+          }
+        ]
+      }
     },
     "tubo": {
       "titulo": "Calentar un tubo de ensayo",
@@ -1323,7 +1360,86 @@
           "control": "gas",
           "se_cumple": "llave == 0"
         }
-      ]
+      ],
+      "tlamatini": {
+        "misterio": {
+          "titulo": "¿El agua siempre hierve a 100 °C?",
+          "texto": "Seguro has oído ese número. Calienta agua en un tubo de ensayo y averigua a cuántos grados hierve aquí."
+        },
+        "predicciones": [
+          {
+            "id": "hervor",
+            "antes_de": "t_tomar",
+            "compara_tras": "t_regresar",
+            "pregunta": "¿A cuántos grados va a hervir el agua de este tubo?",
+            "opciones": [
+              {
+                "texto": "A menos de 100 °C",
+                "si": "tubo_hirvio_c > 0 y tubo_hirvio_c < 99"
+              },
+              {
+                "texto": "A 100 °C",
+                "si": "tubo_hirvio_c >= 99 y tubo_hirvio_c <= 101"
+              },
+              {
+                "texto": "A más de 100 °C",
+                "si": "tubo_hirvio_c > 101"
+              }
+            ],
+            "porque": "Depende del lugar. Al nivel del mar hierve a 100 °C. En un lugar alto hay menos presión de aire y hierve a menos grados."
+          }
+        ]
+      }
     }
-  }
+  },
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿Dónde calienta más una flama?",
+      "texto": "La flama azul no calienta igual en todas partes. Enciende el mechero y busca el lugar donde un alambre se pone al rojo."
+    },
+    "predicciones": [
+      {
+        "id": "parte_caliente",
+        "antes_de": "caliente",
+        "pregunta": "¿Qué parte de la flama azul calienta más?",
+        "opciones": [
+          {
+            "texto": "Adentro del cono azul",
+            "si": "alambre_rojo y en_el_cono"
+          },
+          {
+            "texto": "Justo arriba de la punta del cono",
+            "si": "en_punto_caliente"
+          },
+          {
+            "texto": "Hasta arriba, en la orilla de la flama",
+            "si": "alambre_rojo y no en_el_cono y no en_punto_caliente"
+          }
+        ],
+        "porque": "Dentro del cono hay gas que todavía no se quema. En la punta ya se mezcló con el aire y arde con fuerza."
+      }
+    ]
+  },
+  "coleccion": [
+    {
+      "id": "flama_azul",
+      "nombre": "La flama azul",
+      "pista": "Con el mechero encendido, abre el collarín."
+    },
+    {
+      "id": "punto_caliente",
+      "nombre": "El punto más caliente",
+      "pista": "Baja el alambre hasta que se ponga al rojo."
+    },
+    {
+      "id": "hollin",
+      "nombre": "El hollín",
+      "pista": "Pon la cápsula en la flama amarilla."
+    },
+    {
+      "id": "hervor",
+      "nombre": "El agua que hierve",
+      "pista": "Calienta el tubo de ensayo sin dejarlo quieto."
+    }
+  ]
 }

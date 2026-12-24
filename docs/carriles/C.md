@@ -2640,6 +2640,16 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
     Hoy `mechero/tubo.js` la vierte en un objeto «salpicadura», marcado con `shortcut:`. Pedido: `derramar(objeto, { masa_g })`, con su
     renglón en los libros de masa y energía. También: `probar-tubo.mjs` (node) debe correr cuando cambien `tubo.js` o `quemador.js`.
 
+14. **A E, «¿Por qué?» del mechero y de separación.** Ya está conectado, solo donde el texto cuenta algo que el alumno acaba de ver. Pedidos:
+    - **Gas (`huele_a_gas`):** que la instrucción diga «avisa y sal», en ese orden. Mientras, el error `fuga` no lo abre; el aviso de la página sigue igual.
+    - **`dentro_del_cono`:** su texto cuenta también que arriba de la punta se puso al rojo, y al cometer el error eso todavía no pasó. No está conectado.
+    - **Los que salen al terminar un paso del mechero** (gas, aire, azul, caliente, t_mover, t_inclinar) cuentan el error, no lo que se hizo bien.
+      Solo salen con su error. En separación, igual con `guia`, `verter`, `hervir`, `bajar` y con el error `no_disolvio`.
+    - Marcar `"conectado": true` en `contenido/por-que/mechero.json` y `separacion.json`.
+    - En `probar-por-que.mjs` cambié un renglón: antes exigía que ninguna pieza estuviera conectada; ahora permite mechero y separación.
+15. **A E, Amatl: `hallazgo()` con un lienzo 3D sale en blanco.** Espera a la base antes de copiar la imagen, y para entonces el lienzo ya se borró. La receta
+    dice que basta llamarlo en el mismo cuadro. `mechero/hallazgos.js` copia el lienzo antes; lo mejor sería que `hallazgo()` lo copie al entrar.
+
 ### Para saber
 - **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y
   termómetro. Quien no lo pase ve la flama de siempre. Balanza también incluye `quemador.js`, así que su armado cambió, no su conducta.

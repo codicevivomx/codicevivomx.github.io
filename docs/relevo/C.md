@@ -19,6 +19,8 @@ qué falló y qué no se probó.
    otro cerillo).
 2. **Paso 5.** `mechero/tubo.js`, `quemador.js` (opción `mesa`), `practicas.js`, botón «Adelantar el tiempo». Tabla de tiempos en
    `docs/plan-mechero-motores.md`. Prueba sin Chrome: `node plantilla/modelos/mechero/fuentes/probar-tubo.mjs`.
+3. **Mechero con los seis motores.** Datos en `mechero.json` (`tlamatini`, `coleccion`, y `tlamatini` en cada práctica). `prepararMotores()` en
+   `mechero.js`; `mechero/hallazgos.js` lo comparte separación. Sin conectar: los textos `fuga` y `dentro_del_cono` (pedido 14 a E).
 5. Plan de la mano: `docs/plan-mano-maitl.md`. `motores.json` en clasifica y vacunas (Maitl, Ollin y Tlahcuilo no aplican).
 
 ## Decisiones vigentes de Gato

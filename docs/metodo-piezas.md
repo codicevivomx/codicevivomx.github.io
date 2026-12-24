@@ -288,6 +288,8 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - El tipo de flama y el apagado de la que sopla los decide Ollin (`quemador.js`), y también
   cuánto gas se junta, cuándo prende de golpe y cuándo ya se ventiló. Cualquier gas sin flama es un error y detiene el Guíame en mechero, separación y termómetro (`conGas`).
 - El agua del tubo también es de Ollin (`mechero/tubo.js`): hierve según el lugar, en tiempo real, con «Adelantar el tiempo». Rendimiento sin medir.
+- El mechero es la primera pieza con los seis motores (`npm run revisar:motores`): misterio y predicción en cada práctica, cuatro descubrimientos en
+  el cuaderno (se abre desde «Resumen») y «¿Por qué?» solo después de su error. Los textos esperan el visto bueno de Gato.
 - Falta: el paso 6 de `docs/plan-mechero-motores.md` (datos de porcelana, latón y acero) y repetir la receta en balanza y estereoscopio.
 - pH: su copia de `sustancias.json` es igual a la fuente y el nivel de los frascos lleva la misma orilla (4 px detrás del vidrio ámbar).
 - Guíame del tubo: al soltarlo recién sacado se regresaba solo a la gradilla y el paso «Inclínalo» no avanzaba. Ya se queda en la pinza.

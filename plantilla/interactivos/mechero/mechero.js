@@ -21,7 +21,10 @@ S.seguir("alambre.chasquea", () => (E.alambre_rojo ? 1 : 0), { curva: [0, 0, 1, 
 reflejarEnPagina();
 import { cargarDatos, leerDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
+import { crearPorQue } from "../kit/por-que.js";
+import { crearHallazgos } from "./hallazgos.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
@@ -671,7 +674,27 @@ function alEntrarError(e) {
   if (e.id === "sin_proteccion") { $("escena").classList.add("chamusca"); setTimeout(() => $("escena").classList.remove("chamusca"), 900); }
   if (e.id === "solo") { orbitado = false; tAjusteTodo = performance.now() + 6000; viajar({ p: camara.position.clone().multiplyScalar(1.5), t: controles.target.clone() }, 1200); }
   S.suena("error.avisa", { fuerza: 0.35 }); vibrar(25);
+  if (!SIN_PORQUE.has(e.id) && !(e.id === "tocar_caliente" && E.encendido)) PQ.ocurrio("error", e.id);   // su texto habla del tubo ya apagado
 }
+// «¿Por qué?» (kit/por-que.js) sale solo cuando lo que cuenta ya pasó. Faltan dos textos de E (docs/carriles/C.md, pedido 14): el del gas
+// debe decir «avisa y sal», y el del cono cuenta también lo que se ve arriba de la punta, que aquí todavía no se ha visto.
+const SIN_PORQUE = new Set(["fuga", "dentro_del_cono"]);
+/** @type {any} */ let PQ = null, C = null, hallar = null;
+// ---------------------------------------------------------------- Tlamatini (misterio y predicción de cada práctica) y Amatl (cuaderno)
+const TLAMATINI = {}, LISTAS = {};         // por práctica
+function prepararMotores() {
+  PQ = crearPorQue({ pieza: "mechero" });
+  C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
+  hallar = crearHallazgos({ C, lienzo: renderer.domElement, alt: "La mesa con el mechero en ese momento", reglas: REGLAS_HALLAZGO });
+  for (const [id, d] of [["encender", L.datos.tlamatini], ...Object.entries(L.datos.practicas).map(([k, p]) => [k, p.tlamatini])])
+    TLAMATINI[id] = crearTlamatini(d, { derivar: L.derivar, recordar: "mechero", cambio: () => { tocoAlgo(); cambio(); },
+      alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
+  L.guiame = TLAMATINI.encender.conPasos(L.guiame);
+}
+const misterio = () => TLAMATINI[practica].misterio({ alInvestigar: () => abrirGuia(true) });
+const REGLAS_HALLAZGO = {                  // id de la colección (mechero.json) → cuándo se encontró y qué se anota
+  flama_azul: [(s) => s.tipo_de_flama === "azul"], punto_caliente: [(s) => s.en_punto_caliente && s.alambre_rojo], hollin: [(s) => s.capsula_hollin >= 0.6],
+  hervor: [(s) => s.tubo_hierve && s.tubo_hirvio_c > 0, (s) => [["Hirvió a", `${Math.round(s.tubo_hirvio_c)} °C`]]] };
 let L = null, GUIAME = null, RES = null, PRUEBA = null, sesion = null, ERRORES = null, guiaActual = null, tListo = 0, GUIAS_LISTAS = 0, PR = null;
 const PRACTICA_CONTROLES = new Set(["capsula", "pinzas", "papel", "tubo", "pinza", "gradilla"]);
 const realceDe = (c) => realces[c] || PR?.realces[c];
@@ -690,7 +713,8 @@ async function elegirPractica(id) {
   practica = id; $("practica").value = id;
   const abierta = GUIAME?.G.activa;
   const p = id === "encender" ? null : L.datos.practicas?.[id];
-  const D = p ? leerDatos({ ...L.datos, guia: p.guia, orden_guiame: undefined, cuidado: { antes: [], despues: [] }, arranque_guia: p.arranque }) : null;
+  const D = p ? (LISTAS[id] ||= leerDatos({ ...L.datos, guia: p.guia, orden_guiame: undefined, cuidado: { antes: [], despues: [] }, arranque_guia: p.arranque })) : null;
+  if (D && !D.conTlamatini) { D.guiame = TLAMATINI[id].conPasos(D.guiame); D.conTlamatini = true; }
   L.guiame = D ? D.guiame : L.guiame0; L.arranqueGuia = D ? D.arranqueGuia : L.arranque0; L.listoGuia = p?.listo || L.listo0;
   crearGuia();
   sonda.visible = soporteSonda.visible = !p;
@@ -699,7 +723,7 @@ async function elegirPractica(id) {
   tintaPropia();
   $("cargando").hidden = true;
   empezarDe(p ? L.arranqueGuia : null);
-  if (abierta) abrirGuia(true); else irA("completa");
+  if (abierta) abrirGuia(true); else { irA("completa"); misterio(); }
   $("pista").textContent = p?.pista || L.pista0;
   cambio();
 }
@@ -741,7 +765,7 @@ function empezarDe(arr) {
   CERILLO.reiniciar();
   MQ?.reiniciar(E); sincronizarMechero();
   if (PR?.id) { PR.reiniciar(Object.fromEntries(Object.entries(a).filter(([k]) => k in PR.Q))); Object.assign(E, PR.Q); }
-  ERRORES?.reiniciar();
+  ERRORES?.reiniciar(); PQ?.limpiar();
   pintarPreparar();
 }
 function sincronizarMechero() { if (MQ) for (const k of Object.keys(MECHERO0)) E[k] = MQ.Q[k]; }
@@ -749,6 +773,7 @@ function prepararKit() {
   const contados = L.errores.filter((e) => e.f && e.cuenta && e.en_esta_pagina !== false).map((e) => e.id);
   sesion = crearSesion("mechero-sesion-v1", contados);
   ERRORES = vigilarErrores(L.errores.filter((e) => e.en_esta_pagina !== false), { sesion, alEntrar: alEntrarError });
+  prepararMotores();
   L.guiame0 = L.guiame; L.arranque0 = L.arranqueGuia; L.pista0 = $("pista").textContent;
   L.listo0 = L.listoGuia = "Encendiste como en el laboratorio: preparado, manguera revisada, cerillo primero y luego el gas, flama azul, el punto más caliente, apagado con la llave y el tubo frío.";
   crearGuia();
@@ -1092,7 +1117,7 @@ function tiempo(dt) {
   if (MQ.adelantando() && !falta) MQ.parar();
   const corre = MQ.adelantando();
   // con Guíame, solo en los pasos de esperar (no piden tocar nada) o si el agua tarda en hervir
-  const solo = !GUIAME?.G.activa || !guiaActual || guiaActual.control === null || PR.calentando();
+  const solo = !GUIAME?.G.activa || !guiaActual || (guiaActual.control === null && !/^(predice|compara)_/.test(guiaActual.id)) || PR.calentando();
   const boton = corre || (falta > ESPERA_S && solo && !E.conocer);
   if (corre) tAdelanto = 6; else if (tAdelanto > 0) tAdelanto -= dt;
   const reloj = adelanto !== null && tAdelanto > 0;
@@ -1177,6 +1202,7 @@ function cuadro(t) {
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
   const temblando = TEMBLOR.pintar(escena, camara);
   if (temblando) sucio = true;      // el aire sobre lo caliente se sigue moviendo
+  hallar?.(s);
   CAL.cuadro(t);
   vista3d(t);
   SENAL?.colocar(); RES?.colocar();
@@ -1222,7 +1248,7 @@ function iniciar() {
       limitarTexturas(escena, CAL.p.texturas);
       if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       document.dispatchEvent(new Event("mechero-listo"));
-      bienvenida({ clave: "mechero-bienvenida-v1", pieza: "el mechero" });
+      bienvenida({ clave: "mechero-bienvenida-v1", pieza: "el mechero", alCerrar: misterio });
       if (MANO.encendida) setTimeout(() => { MANO.cargar(); MANO_IZQ.cargar(); }, 800);   // después del arranque: no pesa en él
     }
   }).catch((e) => { $("cargando").textContent = "No se pudo cargar el mechero."; reportar(e, "mechero"); });
@@ -1270,7 +1296,7 @@ $("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
 $("b-resumen").addEventListener("click", () => abrirResumen(true));
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
-$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); for (const T of Object.values(TLAMATINI)) T.olvidar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
 
@@ -1279,6 +1305,7 @@ window.__mechero = {
   sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
   campoDebe: () => false,
   E, partes, estado, empezarDe, abrirGuia, abrirResumen, modoConocer, ficha, abrirRecorrido, irA, irParte, aviso, moverSonda, tocarManguera, rasparCerillo,
+  tlamatini: () => TLAMATINI, cuaderno: () => C, porque: () => PQ,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), guiasListas: () => GUIAS_LISTAS,
   fichas: () => FICHAS.length, seleccion: () => RES?.actual()?.nombre || null,

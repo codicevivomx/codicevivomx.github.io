@@ -6,7 +6,7 @@ Si una no pasa, vuelve a su dueño con el dato y la causa probable. **Mientras t
 | Pieza | Dueño | Página | Nivel | Qué medir | Tope |
 |---|---|---|---|---|---|
 | «¿Por qué?» de Tlamatini | E | Las cinco piezas que lo usarán, ya conectadas: `microscopio-demo/`, `estereoscopio/`, `balanza/`, `mechero/`, `separacion/` | ligera | Cuadros por segundo con el panel cerrado y al abrirlo (la cámara reencuadra); arranque con y sin el componente | 30 cuadros por segundo; arranque de 5 s |
-| Agua del tubo en Ollin (paso 5) | C | `mechero/`, práctica del tubo | ligera | Cuadros por segundo con el agua hirviendo y mientras corre «Adelantar el tiempo» (Ollin da más pasos por cuadro). Rendimiento sin medir | 30 cuadros por segundo o más |
+| Agua del tubo en Ollin (paso 5) | C | `mechero/`, práctica del tubo | ligera | Cuadros por segundo con el agua hirviendo y mientras corre «Adelantar el tiempo» (Ollin da más pasos por cuadro); arranque con Tlamatini, Amatl y «¿Por qué?». Rendimiento sin medir | 30 cuadros por segundo o más |
 | Amatl y Tlamatini 1.1.0 | E | `unidad-lo-vivo-de-cerca/` y la primera pieza 3D que los conecte | ligera | Arranque con y sin los dos motores; tirón al abrir el cuaderno con 30 páginas | arranque de 5 s; 30 cuadros por segundo |
 
 ## Revisado sin medir

@@ -22,7 +22,8 @@ const textos = Object.fromEntries(PIEZAS.map((p) => [p, JSON.parse(readFileSync(
   const todos = Object.values(textos).flat(), src = ["kit/por-que.js", "por-que/por-que-prueba.js", "por-que/index.html"].map((f) => readFileSync(join(INTER, f), "utf8")).join("\n");
   ok(todos.every((m) => ![m.que_paso, m.por_que, m.regla].some((t) => src.includes(t))), "ningún texto está copiado en el código", todos.length);
   const usan = readdirSync(INTER).filter((p) => !["kit", "por-que"].includes(p)).filter((p) => readdirSync(join(INTER, p)).some((f) => /\.(js|html)$/.test(f) && /kit\/por-que/.test(readFileSync(join(INTER, p, f), "utf8"))));
-  ok(usan.length === 0, "ninguna pieza está conectada", usan.join());
+  const YA = ["mechero", "separacion"];           // las conectó C (23 dic); cada pieza nueva se agrega aquí
+  ok(usan.every((p) => YA.includes(p)), "solo están conectadas las piezas acordadas", usan.join());
 }
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".webp": "image/webp", ".glb": "model/gltf-binary" };

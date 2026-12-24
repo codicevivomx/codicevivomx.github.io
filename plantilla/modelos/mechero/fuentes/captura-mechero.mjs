@@ -2,7 +2,7 @@
 // captura-termometro.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/mechero/fuentes/captura-mechero.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\mechero-capturas)
-// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | niveles | sonda | errores | guia | conocer | prueba | manos | ronda2 | ancho | flama | caja | raspar8 | prende | zonas | alambre | contorno | extras | carrera | practicas | posturas | seguro | combustion | tubo | guia2
+// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | niveles | sonda | errores | guia | motores | conocer | prueba | manos | ronda2 | ancho | flama | caja | raspar8 | prende | zonas | alambre | contorno | extras | carrera | practicas | posturas | seguro | combustion | tubo | guia2
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (prepararse, manguera, cerillo y arrastre a la
 // boca, palanca, collarín, alambre), el alambre en la flama (cono, punto caliente, hollín), cada error con su consecuencia y
 // su conteo, Guíame completa con el archivo de datos y el revisor de blindaje, Conocer, Ponte a prueba con los 4 retos y
@@ -33,7 +33,7 @@ const va = (g) => { const si = TANDA ? (TANDA === 1) === TANDA_1.includes(g) : !
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".mp3": "audio/mpeg" };
 const srv = createServer((q, r) => {
-  const f = join(SITIO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+  const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"), f = join(...(u.startsWith("/contenido/") ? [SITIO, "..", ".."] : [SITIO]), u);   // los textos de «¿Por qué?» viven en contenido/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, +(process.env.TOPE_MS || 2700000));
@@ -136,6 +136,11 @@ async function arrastrar(x, y, dx, dy, pasos = 12) {
 }
 const M = (expr) => evalua(`JSON.stringify(__mechero.${expr})`).then((t) => (t === undefined ? undefined : JSON.parse(t)));
 const E = (campo) => M(`E.${campo}`);
+// los pasos de Tlamatini: elegir una opción (k), leer la tarjeta y «Seguir»
+const botonPaso = async (js) => { const b = await evalua(`(() => { const b = ${js}; if (!b) return null; b.scrollIntoView({ block: "nearest" }); const q = b.getBoundingClientRect(), x = q.x + q.width / 2, y = q.y + q.height / 2; return { x, y, libre: b.contains(document.elementFromPoint(x, y)) }; })()`); if (!b?.libre) return false; await toque(b.x, b.y); return true; };
+const elige = (k) => botonPaso(`document.querySelectorAll("#paso-acciones .kit-respuesta-ops .boton")[${k}]`);
+const seguir = () => botonPaso(`[...document.querySelectorAll("#paso-acciones button")].find((b) => b.textContent === "Seguir")`);
+const textoPaso = () => evalua("document.getElementById('paso-texto').textContent");
 const errores = async (e) => (await M("sesion()")).errores[e] || 0;
 // «Adelantar el tiempo» con un toque real, si está a la vista
 const botonDe = async (id) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.getElementById("${id}"); return b && b.offsetParent ? b.getBoundingClientRect() : null; })())`));
@@ -466,9 +471,12 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
         await otroCerillo();
       }
       await llaveA(85, 90); await w(900); await fotoG("cel-guiame-gas.png"); }],
+    ["predice_parte_caliente", "caliente", async () => { await fotoG("cel-guiame-predice.png"); await elige(1); }],
+    ["compara_parte_caliente", "apagar", async () => { await w(300); await fotoG("cel-guiame-compara.png");
+      anotaG("Compara: dice qué predijo, qué pasó y por qué", /Predijiste: Justo arriba.*Pasó: Justo arriba.*Tu idea se cumplió/.test(await textoPaso()), await textoPaso()); await seguir(); }],
     // regresión (13 dic, bug del paso 7): a los 20 s de prender, tubo_caliente bloqueaba el collarín y el Guíame quedaba sin
     // salida. Se esperan 30 s con la flama prendida (en un solo ancho: tarda) y luego se abre el collarín hasta flama azul.
-    ["azul", "caliente", async () => {
+    ["azul", "predice_parte_caliente", async () => {
       if (AN === 412) {
         await w(30000);
         anotaG("paso 7: tras 30 s de flama el tubo ya está caliente", await E("tubo_caliente"));
@@ -476,7 +484,7 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
       const ok = await aireAzul();
       if (AN === 412) anotaG("paso 7: con el tubo caliente el collarín abre hasta flama azul, sin quemar", ok && (await errores("tocar_caliente")) === 0, { collarin: await E("collarin"), t: await E("tipo_de_flama"), aviso: await aviso() });
       await w(400); await fotoG("cel-guiame-azul.png"); }],
-    ["caliente", "apagar", async () => { await alambreA(30); await hastaQue(() => E("alambre_rojo"), 6000); await fotoG("cel-guiame-caliente.png"); }],
+    ["caliente", "compara_parte_caliente", async () => { await alambreA(30); await hastaQue(() => E("alambre_rojo"), 6000); await fotoG("cel-guiame-caliente.png"); }],
     ["apagar", "enfriar", async () => { await alambreA(170); await llaveA(0, 0); await w(900); }],
     ["enfriar", "cerrar", async () => { const b = await adelantar(); await fotoG("cel-guiame-adelantar.png"); anotaG("«enfriar» en tiempo real: sale «Adelantar el tiempo»", b); await hastaQue(async () => !(await E("tubo_caliente")), 60000); }],
     ["cerrar", null, async () => { await aireCerrado(); await w(600); }],
@@ -487,6 +495,7 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
   // prueba la leía ya cerrada y la daba por atorada. Vale también «cerrada y con el paso contado en la evidencia», que no caduca.
   const acabo = async (s0) => { const p = await paso(); return p.paso === p.de || (!p.activa && (await M("sesion()")).pasos > s0); };
   let todo = true;
+  const enOrden = await M("L.guiame.map((p) => p.id)"); acciones.sort((x, y) => enOrden.indexOf(x[0]) - enOrden.indexOf(y[0]));
   for (const [de, a, f] of acciones) {
     const antes = await paso();
     if (antes.id !== de) { todo = false; anotaG(`Guíame: debía estar en «${de}»`, false, antes); break; }
@@ -1408,6 +1417,40 @@ if (va("tubo")) { pasoVisto = "grupo tubo";
   await w(3500); await toque(tq.x, tq.y); anota("tubo: frío, el dedo ya no quema", !/Quema/.test(await aviso()), { aviso: await aviso() });
 }
 
+// ---------------------------------------------------------------- Tlamatini, Amatl y «¿Por qué?» (23 dic)
+if (va("motores")) {
+  await abrir(360, 800, true, "?bienvenida=0", 3);        // sin «captura»: sale el misterio
+  anota("misterio: sale al abrir, con su pregunta", (await evalua("document.getElementById('misterio-titulo')?.textContent || ''")).startsWith("¿Dónde calienta"));
+  await foto("cel360-misterio.png");
+  await botonPaso("document.querySelector('#misterio button[value=investigar]')"); await w(600);
+  anota("misterio: «Investigar» abre Guíame", (await M("guia()")).activa && !(await evalua("!!document.getElementById('misterio')")));
+  const T = JSON.parse(await evalua("JSON.stringify(Object.entries(__mechero.tlamatini()).map(([k, t]) => [k, t.faltan, t.sinEntender]))"));
+  await evalua("__mechero.abrirGuia(false)"); await evalua('__mechero.practica("combustion")'); await w(2500);
+  anota("misterio: cada práctica trae el suyo", (await evalua("document.getElementById('misterio-titulo')?.textContent || ''")).startsWith("¿Una flama"));
+  await evalua("document.getElementById('misterio')?.close()"); await evalua('__mechero.practica("tubo")'); await w(2500); await evalua("document.getElementById('misterio')?.close()");
+  const T2 = JSON.parse(await evalua("JSON.stringify(Object.entries(__mechero.tlamatini()).map(([k, t]) => [k, t.faltan, t.sinEntender]))"));
+  anota("Tlamatini: todas las predicciones se entienden y encuentran su paso", T.length === 3 && T2.every(([, a, b]) => !a.length && !b.length), T2);
+  anota("Amatl: la colección está completa", !(await evalua("__mechero.cuaderno().faltan.length")));
+  // «¿Por qué?»: sale con el error que ya pasó y nunca con el del gas (su texto espera a E)
+  await abrir(360, 800, true, "?captura=1", 3); await reinicia(LISTO);
+  const pq = () => evalua("__mechero.porque().estado().id");
+  await evalua("(__mechero.mq().ponerLlave(60), 1)"); await hastaQue(() => E("huele_a_gas"), 6000); await w(500);
+  anota("«¿Por qué?»: con olor a gas no sale (falta «avisa y sal»)", (await E("huele_a_gas")) && (await pq()) === null, { pq: await pq(), aviso: await aviso() });
+  await reinicia(LISTO); await evalua("(__mechero.mq().mechero(true), 1)"); await w(600);
+  await evalua("(__mechero.mq().ponerAire(55), 1)"); await hastaQue(async () => (await E("tipo_de_flama")) === "azul", 4000); await w(1500);
+  // el descubrimiento se guarda con su foto, y la foto no está en blanco
+  const pag = JSON.parse(await evalua(`(async () => { for (let i = 0; i < 40; i++) { const p = (await __mechero.cuaderno().paginas()).find((x) => x.hallazgo === "flama_azul"); if (p) { const b = await createImageBitmap(p.imagen), c = document.createElement("canvas"); c.width = b.width; c.height = b.height; const g = c.getContext("2d"); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, b.width, b.height).data; const col = new Set(); for (let k = 0; k < d.length; k += 400) col.add((d[k] >> 4) + "," + (d[k + 1] >> 4) + "," + (d[k + 2] >> 4)); return JSON.stringify({ titulo: p.titulo, colores: col.size }); } await new Promise((r) => setTimeout(r, 100)); } return "null"; })()`));
+  anota("Amatl: la flama azul queda en el cuaderno con su foto (no en blanco)", pag?.titulo === "La flama azul" && pag.colores > 20, pag);
+  await evalua("(__mechero.E.mano_en_flama = true, __mechero.cambio(), 1)"); await hastaQue(async () => (await pq()) === "mano_arriba", 3000);
+  anota("«¿Por qué?»: después de quemarse sale su pregunta", (await pq()) === "mano_arriba" && !(await evalua("document.querySelector('.porque-boton').hidden")), { pq: await pq() });
+  await w(400); await foto("cel360-porque.png"); await botonPaso("document.querySelector('.porque-boton')"); await foto("cel360-porque-abierto.png");
+  anota("«¿Por qué?»: al tocarlo se lee qué pasó", (await evalua("document.querySelector('.porque-texto').textContent")).startsWith("Tu mano no tocó"));
+  await reinicia(LISTO); anota("«¿Por qué?»: al empezar de nuevo se quita", (await pq()) === null);
+  await evalua("__mechero.abrirResumen(true)"); await w(300); await foto("cel360-resumen.png");
+  anota("«Mi cuaderno» se alcanza desde Resumen y abre", await botonPaso("document.querySelector('.cv-amatl-boton')") && await hastaQue(() => evalua("!!document.querySelector('dialog.cv-amatl[open]')"), 3000));
+  await w(500); await foto("cel360-cuaderno.png");
+}
+
 // ---------------------------------------------------------------- Guíame de las prácticas 2 y 3 a 360/390/412 con DPR 3
 // (lecciones 1: completo con toques reales en los tres anchos; cada paso con la pieza a la vista, la flecha encima y la
 // demostración de la mano cuando el dedo está libre; el revisor de blindaje en cada paso)
@@ -1437,8 +1480,9 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
     const ids = await M("L.guiame.map((p) => p.id)");
     const yaPaso = async (n) => (await paso()).paso >= ids.indexOf(n);
     const llega = async (n, ms = 9000) => { const ok = await hastaQue(() => yaPaso(n), ms); pasos.push([n, ok]); if (!ok) anotaG(`debía llegar a «${n}»`, false, { paso: await paso(), Q: await M("pr().Q"), aviso: await aviso() }); return ok; };
-    anotaG("Guíame arranca en el primer paso, con el mechero prendido", (await paso()).id === (id === "combustion" ? "c_tomar" : "t_tomar") && (await E("encendido")), await paso());
+    anotaG("Guíame arranca en el primer paso, con el mechero prendido", (await paso()).id === (id === "combustion" ? "c_tomar" : "predice_hervor") && (await E("encendido")), await paso());
     await fotoG("1");
+    if (id === "tubo") { await elige(1); await llega("t_tomar", 3000); }
     if (id === "combustion") {
       const llevarYSostener = async (sig, cond) => {
         await bajar(await M("pr().aros()")); await hastaQueQuede("pinzas_punta", await P("borde"), 14);    // por el aro, como dice el paso
@@ -1450,8 +1494,10 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
       };
       await revisar("c_tomar", { demo: true });
       await llevarYSostener({ en: "c_azul", dejar: "c_dejar" }, async () => (await Q("capsula_azul_s")) >= 4);
+      if (await llega("predice_fondo_amarilla")) { await fotoG("predice"); await elige(1); }
       if (await llega("c_amarilla")) { await revisar("c_amarilla", { demo: true }); await aireCerrado(); }
       if (await llega("c_tomar2")) { await revisar("c_tomar2", { demo: true }); await llevarYSostener({ en: "c_hollin", dejar: "c_dejar2" }, async () => (await Q("capsula_hollin")) >= 0.6); }
+      if (await llega("compara_fondo_amarilla")) { await fotoG("compara"); anotaG("Compara: el fondo quedó negro, como predijo", /Tu idea se cumplió/.test(await textoPaso()), await textoPaso()); await seguir(); }
       if (await llega("c_porque")) {
         await revisar("c_porque"); await fotoG("porque");
         const boton = async (k) => JSON.parse(await evalua(`JSON.stringify(document.querySelectorAll('#pasos .kit-respuesta-ops .boton')[${k}]?.getBoundingClientRect() || null)`));
@@ -1500,6 +1546,8 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
         await bajar(await P("pinza")); await hastaQueQuede("pinza_meta", await P("gradilla_hueco"), 16); await subir();
       }
     }
+    if (id === "tubo" && await llega("compara_hervor", 9000)) {
+      await fotoG("compara"); anotaG("Compara: predijo 100 °C y aquí hirvió a menos", /Predijiste: A 100 °C\. Pasó: A menos de 100 °C\./.test(await textoPaso()), await textoPaso()); await seguir(); }
     const fin = id === "combustion" ? "c_apagar" : "t_apagar";
     if (await llega(fin, 9000)) { await revisar(fin, { demo: true }); await llaveA(0, 0); }
     const n = await M("L.guiame.length");

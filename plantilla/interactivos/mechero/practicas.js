@@ -38,7 +38,7 @@ const ABRIR = 0.14;                    // rad que se abren las pinzas al acercar
 // su propio nombre —verdadera— y el error se contaba solo al elegir la práctica; 16 dic)
 export function estado0() {
   return { pinzas: "mesa", capsula: "azulejo", capsula_c: 20, pinzas_c: 20, tubo_vaho: 0, capsula_hollin: 0, capsula_azul_s: 0, capsula_en_flama: false, papel: "mesa", respuesta_hollin: "ninguna",
-    pinza: "mesa", tubo: "gradilla", tubo_inclinacion: 0, tubo_c: 20, tubo_vidrio_c: 20, tubo_hierve: false, tubo_en_flama: false, tubo_ml: AGUA_ML, boca_a_la_camara: false,
+    pinza: "mesa", tubo: "gradilla", tubo_inclinacion: 0, tubo_c: 20, tubo_vidrio_c: 20, tubo_hierve: false, tubo_hirvio_c: 0, tubo_en_flama: false, tubo_ml: AGUA_ML, boca_a_la_camara: false,
     soltar_en_flama: false, limpiar_caliente: false, capsula_caliente_mano: false, tubo_brinco: false, boca_hacia_alguien: false };
 }
 
@@ -51,7 +51,7 @@ export function crearPracticas(ctx) {
   const pulsos = {};
   // lo que pasa en el agua lo dice Ollin: la primera vez que hierve se explica a cuántos grados y por qué
   let explicado = false, tFlama = 0;     // tFlama: s que el agua lleva en la flama sin hervir
-  MQ.mundo.cuando("hierve", "tubo", () => { MANO.destello(); if (!explicado) { explicado = true; aviso(TUBO.explica(), 9000); } cambio(); });
+  MQ.mundo.cuando("hierve", "tubo", () => { P.Q.tubo_hirvio_c = TUBO.ver().temperatura_liquido_C; MANO.destello(); if (!explicado) { explicado = true; aviso(TUBO.explica(), 9000); } cambio(); });
   MQ.mundo.cuando("se_seca", "tubo", () => { avisoPeligro(TEXTO.tubo_seco, bocaTubo()); cambio(); });
   // anclas de la flecha del Guíame: mallas invisibles en lo que la mano agarra (la flecha del kit mide su caja)
   const ancla = {};
