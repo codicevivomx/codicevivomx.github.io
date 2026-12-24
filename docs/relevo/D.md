@@ -15,9 +15,20 @@
 | 7 · Recibir las ramas `conectar/<pieza>`, una por una | Espera a la base. Maitl 1.10.2 de A ya está unido (`22b02822`), solo sus archivos: la rama de A trae la interfaz 1.0 y no se une entera; Tlahcuilo 1.3.0 espera a que A lo vea en Chrome. El módulo de ósmosis de B entra con su célula, cuando B la pruebe en Chrome; pasa a `kit/ollin/` |
 | 8 · El molde copia la probeta y ofrece la banda de predicción | Espera a que Gato apruebe la probeta |
 
-**Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. En la fila: `toques.mjs`, siete caminos para ver cuándo pasa.
+**Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. Falta correr `probar-toques-navegar.mjs`: siete caminos para ver cuándo pasa.
 
-**Chrome detenido (24 dic, 14:20):** quedan 14 GB en el disco y el mínimo es 20: el archivo de paginación de Windows creció a 30 GB. Solo Gato puede cerrar programas o reiniciar. No se baja el mínimo.
+**Chrome detenido (24 dic, 14:20):** quedan 14 GB en el disco y el mínimo es 20: el archivo de paginación de Windows creció a 30 GB. Orden de Gato: nada de Chrome, Blender ni pruebas pesadas **hasta que él avise**; no se baja el mínimo, no se borra nada y no se cierra nada. D quitó su turno de la fila.
+
+**Pruebas de Chrome que faltan, en este orden** (todo en `kit-instrumentos/fuentes/`, con turno y `--integracion`):
+
+| Prueba | Qué está «sin ver» |
+|---|---|
+| `probar-toques-navegar.mjs` y luego `probar-maitl-mesas.mjs` (`ANCHO=360`, `ANCHO=1280`) | La mesa de agarres después de otra. **Es lo único que detiene «base lista»** |
+| `probar-maitl-gestos.mjs`, `probar-maitl-hilo-pagina.mjs`, `probar-mano-clara-pagina.mjs`, `probar-maitl-soplar-pagina.mjs` | Maitl 1.10.2 ya unido a ronda-4 (en la rama de A sí se vio) |
+| `probar-molde.mjs` | El molde con Maitl 1.10.2 y los fines de renglón corregidos |
+| `probar-minijuego.mjs` | Pasó todo menos un archivo que faltaba en la carpeta de prueba; repetir |
+| `probar-cuadro-vacio.mjs` con `separacion` | Que baje dos niveles; sus cuadros vacíos ya dieron 0 |
+| `probar-camara`, balanza, mechero, microscopio, «Entrar a la célula» | Pasaron con Maitl 1.7.0; repetir una vez con 1.10.2 antes del hash |
 
 **Cuadros vacíos (reporte de C):** al bajar la calidad salían 2 y ahora 0 en las diez piezas (`kit/calidad.js`, `probar-cuadro-vacio.mjs`). Al esconderse la barra del navegador siguen saliendo 2 en todas las piezas viejas: su ResizeObserver borra el lienzo después de pintar. En el molde ya está corregido; en las viejas, cada dueño.
 
