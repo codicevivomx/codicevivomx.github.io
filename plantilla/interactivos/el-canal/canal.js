@@ -10,7 +10,7 @@ import { FUENTES } from "./datos.js";
 
 const $ = (id) => /** @type {any} */ (document.getElementById(id)), Q_URL = new URLSearchParams(location.search);
 const limita = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mezcla = (a, b, k) => a + (b - a) * k, suave = (a, b, x) => { const t = limita((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const SO = crearSonido({ pieza: "termometro" }), GOTEO = crearSonido({ pieza: "ph" }), reducido = () => movimientoReducido();   // todavía no hay sonidos propios del canal: ver los pedidos a Caquiztli
+const SO = crearSonido({ pieza: "termometro" }), reducido = () => movimientoReducido();   // todavía no hay sonidos propios del canal: ver los pedidos a Caquiztli
 $("fuentes").replaceChildren(...FUENTES.map(([t, d, u]) => { const li = document.createElement("li"), b = document.createElement("b"), a = document.createElement("a"); b.textContent = t; a.textContent = d; a.href = u; a.target = "_blank"; a.rel = "noopener"; li.append(b, a); return li; }));
 
 // ---------------------------------------------------------------- estado
@@ -84,7 +84,7 @@ function paso(dt, mudo = false) {
     const t = (hallado += dt), k = suave(0, 2.3, t); if (etapa === "halla") { ojo.copy(de.ojo).lerp(FINAL, k); ojo.z += Math.sin(k * Math.PI) * 7; v1.copy(CARA).sub(ojo).normalize(); const y = Math.atan2(-v1.x, v1.y), q = Math.asin(v1.z), j = suave(0, 1.6, t); mira.yaw = mezcla(de.yaw, y, j); mira.pitch = mezcla(de.pitch, q, j); }
     else if (soltado) { v1.copy(CARA).sub(ojo).normalize(); const j = 1 - Math.exp(-dt * 1.4); mira.yaw += (Math.atan2(-v1.x, v1.y) - mira.yaw) * j; mira.pitch += (Math.asin(v1.z) - mira.pitch) * j; }
     u.uTic.value = 0; u.uAbre.value = suave(2.7, 3.7, t) * (1 + 0.1 * Math.sin(Math.max(0, t - 2.7) * 3.2) * Math.exp(-Math.max(0, t - 2.7))); u.uAlza.value = suave(2.5, 3.6, t); u.uLodo.value = mezcla(1, 0.16, suave(2.6, 5, t)); u.uCola.value = suave(2.4, 3, t) * suave(6, 4, t) * 1.4;
-    if (t >= 2.5 && E.uPol.uSalta.value === 0) { E.uPol.uSalta.value = 1e-3; GOTEO.suena("gota.cae"); } if (etapa === "halla" && t > 4) poner("visto");
+    if (t >= 2.5 && E.uPol.uSalta.value === 0) { E.uPol.uSalta.value = 1e-3; SO.suena("agua.chasquea"); } if (etapa === "halla" && t > 4) poner("visto");
   }
   for (const x of [E.uBur, E.uPol]) if (x.uSalta.value > 0) x.uSalta.value += dt; E.U.uOnda.value.z += dt;
   E.U.uFaro.value = etapa === "orilla" ? suave(0.8, 1, p) : 1;
@@ -115,7 +115,7 @@ function tocar(x, y) {
   const lista = [["ajolote", E.donde.ajolote], ...E.donde.palos.map((o) => ["palo", o]), ["pez", E.cardumen]]; let mejor = null, menor = Math.max(46, Math.min(W, H) * 0.09);
   for (const [q, o] of lista) { v1.copy(o).project(cam); if (v1.z > 1) continue; const l = Math.hypot((v1.x * 0.5 + 0.5) * W - x, (0.5 - v1.y * 0.5) * H - y) * (q === "ajolote" ? 0.8 : 1); if (l < menor && o.distanceTo(ojo) < 190) { menor = l; mejor = [q, o]; } }
   if (mejor?.[0] === "ajolote") { hallar(); return; }
-  if (mejor) { avisar(mejor[0] === "palo" ? "Ese sí es un palo. Sigue buscando." : "Es un pez, y no te hace caso. Mira más abajo."); GOTEO.suena("gota.cae"); return; }
+  if (mejor) { avisar(mejor[0] === "palo" ? "Ese sí es un palo. Sigue buscando." : "Es un pez, y no te hace caso. Mira más abajo."); SO.suena("agua.chasquea"); return; }
   nadar(34, v1.set((x / W) * 2 - 1, 1 - (y / H) * 2, 0.5).unproject(cam).sub(cam.position).normalize().clone());
 }
 const dedos = new Map(); let pellizco = 0, toque = null; const L = $("lienzo");

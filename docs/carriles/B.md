@@ -1662,7 +1662,7 @@ Lo común de la escena (instrucción, botón, diálogo) se **enlaza** de `entrar
 
 **Pedidos que salen de aquí**
 - (33) **A · Caquiztli:** sonido de ambiente (orilla al amanecer) y el cambio al cruzar la superficie: abajo todo se oye apagado. Hoy solo hay golpes y goteos: el
-  prototipo usa «agua · chapotear» y «agua · gotear» de otras piezas, y bajo el agua queda callado.
+  prototipo usa «agua · chapotear» y «agua · burbuja», del termómetro, y bajo el agua queda callado.
 - (34) **A · Tlahcuilo:** agua que quita luz según cuánta haya entre el ojo y cada cosa (`conAgua` en `el-canal/sombras.js`), superficie con reflejo y vista desde
   abajo, y hojas que se mecen en una sola llamada. Sirve para todo lugar con agua.
 - (35) **A · Maitl:** «mirada sostenida»: dejar algo en el centro de la vista un segundo cuenta como tocarlo. Hoy vive en `el-canal/canal.js`.
