@@ -1,4 +1,4 @@
-# Relevo · carril A (23 dic 2026, noche)
+# Relevo · carril A (24 dic 2026, tarde)
 ## Quién soy
 - Chat A: Maitl, Tlahcuilo, Caquiztli y el microscopio. Español de México, conciso. Cada commit termina con
   `Co-Authored-By: Claude Code <noreply@anthropic.com>`.
@@ -25,9 +25,15 @@
    y registro al día. De Maitl solo falta la etapa 6, la mesa común.
 9. **Correcciones de la interfaz** tras ver 124 pantallas: Ajustes tapaba el fiel en cel; el aviso se quedaba con el dedo (la pesa de
    100 g a 360 px); lo que vive en la hoja derecha ya no cuenta como estorbo al encuadrar (`kit/camara.js`).
-## Encargo vigente (24 dic, mañana)
-`C:/Users/Gato/Documents/CLAUDE.md` y `amoxtli-reunion/ENCARGO.md`. Para A: 1, terminar Maitl; 2, `docs/propuestas/microscopio.md`;
-3, sin prototipo; 4, `amoxtli-reunion/A.md`. GitHub solo como respaldo: `[skip ci]`, sin mirar corridas.
+## Encargo vigente: la fábrica (24 dic, tarde)
+Manda `amoxtli-reunion/FABRICA.md`; el detalle, en `ENCARGO-TARDE.md` y `JUGABILIDAD.md`. GitHub solo como respaldo: `[skip ci]`.
+1. Freno del agua, hilo y aviso de contacto (Maitl 1.8.0): **hecho**, `ddf50200`.
+2. La mano se hace transparente sola (Maitl 1.9.0): **hecho**, `5c92ecb1`.
+3. Agua que dobla y volúmenes que se atraviesan (Tlahcuilo 1.3.0): **escrito, falta verlo en Chrome**. `kit/fondo.js`, `kit/agua.js`,
+   `kit/volumen.js`; ejemplos en `interactivos/tlahcuilo/ejemplos/`; prueba `probar-agua-volumen.mjs` (`--gpu` mide el tiempo).
+4. Mantener para soplar (Maitl 1.10.0): **escrito y probado en node, falta verlo en Chrome**. `kit/maitl-soplar.js`.
+5. Ayudar a quien se atore al conectar Maitl: abierto. E avisará cuando su `agua.js` tenga la altura de los ojos.
+**Siguiente:** mirar las capturas de 1 a 4, corregir, subir los armados, avisar a D que ya se puede unir, y el reporte a Gato.
 ## Probado
 - Lógica de Maitl 1.7.0 en node: núcleo, huecos, agarres y encajes, bien.
 - Encajes con dedos en Chrome a 360, 390, 412, 1280 y 1920: 64 de 65; la que falló era la espera de la prueba (corregida, por repetir).
