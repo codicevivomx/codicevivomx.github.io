@@ -8,10 +8,10 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
 |---|---|
 | 1. Cuatro pruebas del laboratorio | **Terminadas.** Gato elige una; el reporte está abajo |
 | 2. Propuestas | **Listas**: `docs/propuestas/escenario-*.md` y `panel-tlacuache.md` |
-| 3. Prototipo «laboratorio oscuro» | Rama `prototipos/f-laboratorio-oscuro`, vueltas 1 a 3 corregidas. Faltan 4 y 5 |
+| 3. Prototipo «laboratorio oscuro» | Rama `prototipos/f-laboratorio-oscuro`, vueltas 1 a 4 corregidas. Falta mirar la 5 |
 | 4. Reunión | **Lista**: `F.md` escrito y B ya hizo `RESUMEN.md` |
 
-**Siguiente:** revisar `%TEMP%/lab/o4` (prototipo, vuelta 4), una vuelta más y reporte final a Gato. Los commits llevan `[skip ci]`.
+**Siguiente:** revisar `%TEMP%/lab/o5` (prototipo, vuelta 5) y reporte final a Gato. Los commits llevan `[skip ci]`.
 
 La carpeta `plantilla/interactivos/laboratorio-oscuro/` sale aquí sin seguimiento a propósito: vive en su propia rama. **No agregarla a `diseno/pagina`.**
 
