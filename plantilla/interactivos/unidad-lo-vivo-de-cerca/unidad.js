@@ -8,19 +8,35 @@
 // - Sin puntos, vidas ni reloj. El error regresa a mirar y se puede repetir.
 // - Los huecos (lo que todavía no existe) solo se ven en la vista del maestro (?maestro=1). El alumno nunca llega a un
 //   paso sin salida: si el microscopio o la célula no le avisan a la unidad, después de abrirlos puede seguir.
+// - Tres motores del kit (docs/receta-conectar-pieza.md): Tlamatini pone el misterio, la predicción y su comparación;
+//   Amatl, el cuaderno del paso 7; Caquiztli, los sonidos. Aquí solo se declaran datos (datos.js) y se dice qué pasó.
 // - Paso 2: el microscopio de A en modo «sin nombre», con su guía corta (docs/microscopio-unidad.md). El paso queda hecho
 //   con su aviso «muestra-enfocada» a 10× o con «guia-terminada».
 // - Paso 6: en una pantalla baja (menos de 700 px de alto) la célula abre en su propia página y avisa por el almacén.
 // - Flechas, Re Pág y Av Pág cambian de paso (para el maestro con el proyector).
-import { MUESTRAS, MISION, OBSERVAR, RAZONES, PREDICCION, PREGUNTAS, PORQUE, QUE_ES } from "./datos.js";
+import { MUESTRAS, MISION, OBSERVAR, RAZONES, PREGUNTAS, PORQUE, QUE_ES, TLAMATINI, CUADERNO } from "./datos.js";
 import { crearSesion } from "../kit/evidencia.js";
 import { instalarAvisos } from "../kit/aviso-error.js";
 import * as ajustes from "../kit/ajustes.js";
 import { crearAjustes } from "../kit/ajustes-pantalla.js";
+import { crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
+import { crearSonido } from "../kit/caquiztli.js";
+import { alternarSonido, sonidoActivo } from "../kit/sonido.js";
 
 instalarAvisos("unidad-lo-vivo-de-cerca");
 ajustes.reflejarEnPagina();
-crearAjustes({ boton: document.getElementById("ajustes") });
+// ---------------------------------------------------------------- Caquiztli: el sonido
+// La unidad todavía no tiene eventos propios en kit/sonidos/eventos.js (pedido a A): usa los de «Clasifica», que son los
+// mismos momentos (la foto se observa, la respuesta es buena, la hoja se pone).
+const SO = crearSonido({ pieza: "clasifica" });
+const suena = { enfoca: () => SO.suena("foto.observa"), acierta: () => SO.suena("respuesta.bien"), guarda: () => SO.suena("tarjeta.pone") };
+// Aquí no hay botón de sonido: manda el volumen de Ajustes (0 = en silencio). El navegador solo deja sonar después de un toque.
+let tocada = false;
+const sonidoComoAjustes = () => { if (tocada && sonidoActivo() !== ajustes.leer("volumen") > 0) alternarSonido(); };
+for (const t of ["pointerup", "keydown"]) addEventListener(t, () => { tocada = true; sonidoComoAjustes(); }, { once: true, capture: true });
+ajustes.alCambiar(sonidoComoAjustes, "volumen");
+crearAjustes({ boton: document.getElementById("ajustes"), alSonar: suena.acierta });
 
 const CLAVE = "cv-unidad-lo-vivo-v1", CLAVE_CELULA = "cv-unidad-lo-vivo-celula-v1";   // la segunda la escribe la célula cuando abre en su página
 const PASOS = ["misterio", "microscopio", "muestra", "respuesta", "prediccion", "celula", "cuaderno", "prueba"];
@@ -44,7 +60,7 @@ function nuevo() {
   const muestra = MISION.includes(forzada || "") ? forzada : MISION[semilla % MISION.length];
   try { localStorage.removeItem(CLAVE_CELULA); } catch { /* sin almacén */ }
   return { v: 1, paso: 0, llego: 0, semilla, muestra, foco: 8 + (semilla % 23), focoBueno: 38 + (semilla % 31), zoom: 1, obs: {}, reino: null, razon: null,
-    resuelta: false, etiqueta: {}, prediccion: null, micro: false, celula: { despegada: false, recuperada: false }, reto: null, prueba: {}, guardado: false };
+    resuelta: false, etiqueta: {}, prediccion: null, micro: false, celula: { despegada: false, recuperada: false }, reto: null, prueba: {}, guardado: false, hallazgos: true };
 }
 function leer() {
   try { const d = JSON.parse(localStorage.getItem(CLAVE) || "null"); if (d && d.v === 1 && claves.includes(d.muestra)) return d; } catch { /* sin almacén */ }
@@ -57,8 +73,59 @@ const M = () => MUESTRAS[S.muestra];
 const otra = () => { const resto = claves.filter((k) => k !== S.muestra); return resto[S.semilla % resto.length]; };   // la del reto: nunca la misma (aquí sí entra la cebolla sin teñir)
 // lo que la célula dejó dicho cuando abrió en su propia página
 function leerCelula() {
-  try { const d = JSON.parse(localStorage.getItem(CLAVE_CELULA) || "null"); if (d?.despegada) S.celula.despegada = true; if (d?.recuperada) S.celula.recuperada = true; } catch { /* sin almacén */ }
+  try { const d = JSON.parse(localStorage.getItem(CLAVE_CELULA) || "null"); if (d?.despegada) seDespego(); if (d?.recuperada) S.celula.recuperada = true; } catch { /* sin almacén */ }
 }
+function seDespego() {
+  if (S.celula.despegada) return;
+  S.celula.despegada = true; guardar(); anotaDespegada();
+}
+
+// ---------------------------------------------------------------- Amatl: el cuaderno (en este aparato; sin nombre ni texto libre)
+const C = crearCuaderno({ pieza: "unidad-lo-vivo-de-cerca", nombre: "Lo vivo de cerca", coleccion: CUADERNO.coleccion, aviso: (t) => { $("aviso-cuaderno").textContent = t; } });
+const etiquetaEscrita = () => `${QUE_ES[S.etiqueta.que] || "—"} · ${M().reino} · ${S.etiqueta.evidencia === "planta" ? "tiene pared celular" : "solo tiene membrana"}`;
+// lo que va a la página: la etiqueta, la evidencia, la predicción y lo que pasó (las dos últimas, como las dice Tlamatini)
+const hallado = () => [["Etiqueta", etiquetaEscrita()], ["Evidencia", RAZONES.find((x) => x.id === S.razon)?.texto || "—"]];
+const paraCuaderno = (r) => [...hallado(), ["Mi predicción", r?.predijiste || "—"],
+  ["Lo que pasó", r?.paso ? r.paso + (S.celula.recuperada ? "; con agua de la llave regresó" : "") : "No se alcanzó a ver"]];
+const anotaLaminilla = () => C.hallazgo("laminilla", { datos: [["Etiqueta", etiquetaEscrita()]] });
+const anotaDespegada = () => C.hallazgo("despegada", { datos: [["Pasó", "Con agua con sal, lo de adentro se despegó de la orilla"]] });
+const etiquetaBien = () => S.etiqueta.que === M().que && S.etiqueta.evidencia === M().reino;
+// un avance de antes del cuaderno: lo que ya había encontrado se anota una sola vez (si luego se vacía, no regresa)
+async function ponerAlDia() {
+  if (S.hallazgos) return;
+  S.hallazgos = true; guardar();
+  if (S.resuelta && etiquetaBien()) await anotaLaminilla();
+  if (S.celula.despegada) await anotaDespegada();
+}
+async function guardarPagina(r) {
+  const m = M(), foto = new Image(); foto.src = m.foto;
+  const imagen = await foto.decode().then(() => foto, () => null);           // sin foto se guarda igual
+  const pag = await C.guardar({ tipo: "foto", titulo: "La laminilla sin etiqueta", imagen, alt: `${QUE_ES[m.que]} vista por el microscopio`,
+    datos: [...paraCuaderno(r), ["Foto", `${m.credito.autor}, ${m.credito.licencia}`]] });
+  if (pag) { S.guardado = pag.id; guardar(); suena.guarda(); }
+  return pag;
+}
+// ¿la página guardada sigue en el cuaderno? («Terminar clase» lo vacía, y entonces se puede volver a guardar)
+async function revisarGuardado(caja) {
+  if (typeof S.guardado === "string" && (await C.paginas()).some((x) => x.id === S.guardado)) caja.replaceChildren(p("Ya está en tu cuaderno.", "bien"));
+}
+document.addEventListener("close", (e) => { if (/** @type {HTMLElement} */ (e.target).classList.contains("cv-amatl") && paso() === "cuaderno") pintar(); }, true);
+
+// ---------------------------------------------------------------- Tlamatini: el misterio y la predicción
+// La lista de Guíame de la unidad tiene un solo experimento, la célula; el motor le pone «Predice» antes y «Compara» después.
+const T = crearTlamatini(TLAMATINI.tlamatini, { alGuardar: guardarPagina });
+const celulaVista = () => !!(S.celula.despegada || S.celula.saltada);
+const [predice, , compara] = T.conPasos([{ id: "celula", hecho: celulaVista }]);
+const OPCIONES = TLAMATINI.tlamatini.predicciones[0].opciones;
+// El motor no recuerda la predicción al recargar (pedido a E): se le vuelve a dar la guardada y compara de nuevo
+function comparar() {
+  predice.reiniciar();
+  const o = OPCIONES.find((x) => x.id === S.prediccion);
+  if (o) predice.responder(predice.pide.variable, o.texto);
+  if (celulaVista()) compara.hecho({ lo_de_adentro: S.celula.despegada ? "encogido" : "sin_ver" });
+  return compara.texto();
+}
+const contarMisterio = () => T.misterio({ alInvestigar: () => ir(1) });
 const barajar = (lista, sal) => lista.map((x, i) => [x, (Math.sin((S.semilla % 9973) * (i + 1) * (sal + 1)) + 1) % 1]).sort((a, b) => a[1] - b[1]).map((p) => p[0]);
 
 // ---------------------------------------------------------------- ayudas para pintar
@@ -80,10 +147,10 @@ function opciones(nombre, lista, elegida, alElegir) {
   return h("div", { class: "opciones", role: "group", "aria-label": nombre }, lista.map(([id, texto]) =>
     h("button", { type: "button", class: "opcion", "data-op": `${nombre}:${id}`, "aria-pressed": String(elegida === id), onclick: () => alElegir(id) }, texto)));
 }
+const regla = (clave) => h("details", {}, h("summary", {}, "¿De dónde viene la regla?"), h("p", {}, PORQUE[clave][2]));
 function porque(clave) {
-  const [que, por, regla] = PORQUE[clave];
-  return h("div", { class: "porque" }, h("p", {}, h("strong", {}, "Qué pasó. "), que),
-    h("details", {}, h("summary", {}, "¿Por qué?"), h("p", {}, por), h("details", {}, h("summary", {}, "¿De dónde viene la regla?"), h("p", {}, regla))));
+  const [que, por] = PORQUE[clave];
+  return h("div", { class: "porque" }, h("p", {}, h("strong", {}, "Qué pasó. "), que), h("details", {}, h("summary", {}, "¿Por qué?"), h("p", {}, por), regla(clave)));
 }
 
 // ---------------------------------------------------------------- el visor de la laminilla (foto real, enfoque y carro)
@@ -116,13 +183,13 @@ function visor(clave, { enfocada = false } = {}) {
   });
   const suelta = () => { dedo = null; };
   ocular.addEventListener("pointerup", suelta); ocular.addEventListener("pointercancel", suelta);
-  const enfoca = (d) => { S.foco = Math.max(0, Math.min(100, S.foco + d)); guardar(); pintar(); alCambiar(); };
+  const pone = (foco) => { const antes = nitida(); S.foco = Math.max(0, Math.min(100, foco)); if (nitida() && !antes) suena.enfoca(); guardar(); pintar(); alCambiar(); };   // suena una vez: al quedar nítida
   const rueda = /** @type {HTMLInputElement} */ (h("input", { type: "range", min: "0", max: "100", step: "1", id: "enfoque", "aria-label": "Enfoque",
-    oninput: () => { S.foco = Number(rueda.value); guardar(); pintar(); alCambiar(); } }));
+    oninput: () => pone(Number(rueda.value)) }));
   const acerca = boton("Acercar", () => { S.zoom = S.zoom === 2 ? 1 : 2; guardar(); pintar(); }, "chico");
   let alCambiar = () => {};
   const controles = enfocada ? h("div", { class: "visor-controles" }, acerca) : h("div", { class: "visor-controles" },
-    h("label", { for: "enfoque" }, "Enfoque"), boton("−", () => enfoca(-2), "chico redondo"), rueda, boton("+", () => enfoca(2), "chico redondo"), acerca);
+    h("label", { for: "enfoque" }, "Enfoque"), boton("−", () => pone(S.foco - 2), "chico redondo"), rueda, boton("+", () => pone(S.foco + 2), "chico redondo"), acerca);
   controles.querySelectorAll(".redondo").forEach((b, i) => b.setAttribute("aria-label", i ? "Enfocar un poco hacia arriba" : "Enfocar un poco hacia abajo"));
   pintar();
   return { el: h("div", { class: "visor" }, fijo, enfocada ? null : estado, controles), nitida, pintar,
@@ -152,8 +219,8 @@ const PINTA = {
   misterio: () => [
     h("div", { class: "caja-laminillas", role: "img", "aria-label": "Una caja con tres laminillas: una dice cebolla, otra dice mejilla y la tercera no tiene etiqueta" },
       h("span", { class: "laminilla" }, h("i", {}, "cebolla")), h("span", { class: "laminilla" }, h("i", {}, "mejilla")), h("span", { class: "laminilla sin" }, h("i", {}, "?"))),
-    p("Alguien guardó una laminilla sin etiqueta. En la caja solo había dos tipos: epidermis de cebolla, que es de planta, y células de la mejilla, que son de animal."),
-    p("¿De cuál es? No se vale adivinar: vas a enfocarla, buscar evidencia y escribirle su etiqueta.", "fuerte"),
+    p("No se vale adivinar: vas a enfocarla, buscar evidencia y escribirle su etiqueta.", "fuerte"),
+    boton("Leer el misterio", contarMisterio, "chico"),
   ],
   microscopio: () => [
     p("Primero practica con el microscopio. Trae una laminilla de práctica y una guía corta: prende la luz, empieza con el objetivo más chico (4×), sube la platina y enfoca. Luego pasa a 10× y afina."),
@@ -191,7 +258,7 @@ const PINTA = {
       const o = OBSERVAR[i];
       caja.append(p(`Pregunta ${i + 1} de ${OBSERVAR.length} · mira la foto antes de contestar`, "cuenta"), h("h3", {}, o.pregunta),
         opciones(o.id, barajar(o.opciones, o.id.length), null, (id) => {
-          if (id === M().obs[o.id]) { S.obs[o.id] = id; aviso.textContent = ""; }
+          if (id === M().obs[o.id]) { S.obs[o.id] = id; aviso.textContent = ""; suena.acierta(); }
           else { sesion.error("obs-" + o.id); aviso.textContent = o.mira; v.irA(M().zona); }
           guardar(); preguntas(); actualizar();
           caja.scrollIntoView({ block: "start" });     // la pregunta que sigue queda pegada bajo la foto (en pantallas bajas se escondía detrás)
@@ -208,8 +275,8 @@ const PINTA = {
       const aviso = p("", "aviso"); aviso.setAttribute("role", "status");
       cont.replaceChildren(
         h("ul", { class: "lo-visto" }, OBSERVAR.map((o) => h("li", {}, o.opciones.find(([id]) => id === S.obs[o.id])?.[1] || "—"))),
-        h("h3", {}, "La laminilla es de…"), opciones("reino", [["planta", "Planta"], ["animal", "Animal"]], S.reino, (id) => { S.reino = id; S.resuelta = false; guardar(); pintaR(); actualizar(); }),
-        h("h3", {}, "Lo sé porque…"), opciones("razon", barajar(RAZONES.map((x) => [x.id, x.texto]), 3), S.razon, (id) => { S.razon = id; S.resuelta = false; guardar(); pintaR(); actualizar(); }),
+        h("h3", {}, "La laminilla es de…"), opciones("reino", [["planta", "Planta"], ["animal", "Animal"]], S.reino, (id) => { S.reino = id; S.resuelta = false; guardar(); pintaR(); actualizar(); if (S.resuelta) suena.acierta(); }),
+        h("h3", {}, "Lo sé porque…"), opciones("razon", barajar(RAZONES.map((x) => [x.id, x.texto]), 3), S.razon, (id) => { S.razon = id; S.resuelta = false; guardar(); pintaR(); actualizar(); if (S.resuelta) suena.acierta(); }),
         aviso);
       if (!S.reino || !S.razon) return;
       const raz = RAZONES.find((x) => x.id === S.razon);
@@ -225,14 +292,18 @@ const PINTA = {
       }
     }
     function etiqueta() {
-      const e = S.etiqueta, bien = () => e.que === M().que && e.evidencia === r;
+      const e = S.etiqueta, bien = etiquetaBien;
+      const pone = (k, id) => {
+        const antes = bien(); e[k] = id; guardar(); pinta(); actualizar();
+        if (bien() && !antes) { suena.acierta(); anotaLaminilla(); }
+      };
       const caja = h("div", { class: "etiqueta-caja" });
       const pinta = () => {
         caja.replaceChildren(h("h3", {}, "Escribe su etiqueta"),
           h("div", { class: "etiqueta", "aria-label": "La etiqueta de la laminilla" }, h("b", {}, e.que ? QUE_ES[e.que] : "¿Qué es?"), h("span", {}, r === "planta" ? "Planta" : "Animal"),
             h("small", {}, e.evidencia ? (e.evidencia === "planta" ? "Tiene pared celular" : "Solo tiene membrana") : "¿Cómo lo supe?")),
-          opciones("que", Object.entries(QUE_ES), e.que, (id) => { e.que = id; guardar(); pinta(); actualizar(); }),
-          opciones("evidencia", [["planta", "Tiene pared celular"], ["animal", "Solo tiene membrana"]], e.evidencia, (id) => { e.evidencia = id; guardar(); pinta(); actualizar(); }),
+          opciones("que", Object.entries(QUE_ES), e.que, (id) => pone("que", id)),
+          opciones("evidencia", [["planta", "Tiene pared celular"], ["animal", "Solo tiene membrana"]], e.evidencia, (id) => pone("evidencia", id)),
           e.que && e.evidencia ? p(bien() ? "Etiqueta lista." : "La etiqueta no cuadra con lo que encontraste: en la caja solo había cebolla (planta) y mejilla (animal).", bien() ? "bien" : "aviso") : null);
       };
       pinta(); return caja;
@@ -243,13 +314,15 @@ const PINTA = {
   prediccion: () => [
     p(M().reino === "planta" ? "Ya sabes que tu laminilla es de cebolla. Ahora vas a ponerle una gota de agua con sal a una célula de cebolla."
       : "En la caja también estaba la laminilla de cebolla, la de planta. Ahora vas a ponerle una gota de agua con sal a una de sus células."),
-    h("h3", {}, PREDICCION.pregunta),
-    opciones("prediccion", PREDICCION.opciones, S.prediccion, (id) => { S.prediccion = id; guardar(); pintar(); }),
-    S.prediccion ? p("Anotado. Aquí no hay respuesta mala: en el paso que sigue lo compruebas.", "bien") : null,
+    h("h3", {}, predice.texto),
+    // si ya lo vio en la célula, no se le pide adivinar (regla de Tlamatini): se queda lo que dijo
+    celulaVista() ? p(`Tu predicción: «${OPCIONES.find((o) => o.id === S.prediccion)?.texto || "—"}». Ya la comprobaste en la célula.`)
+      : opciones("prediccion", OPCIONES.map((o) => [o.id, o.texto]), S.prediccion, (id) => { S.prediccion = id; guardar(); pintar(); }),
+    S.prediccion && !celulaVista() ? p("Anotado. Aquí no hay respuesta mala: en el paso que sigue lo compruebas.", "bien") : null,
   ],
   celula: () => {
     leerCelula();
-    const c = S.celula, dicho = PREDICCION.opciones.find(([id]) => id === S.prediccion)?.[1] || "", baja = pantallaBaja();
+    const c = S.celula, baja = pantallaBaja();
     return [
       p("En la mesa hay frascos con agua con sal y agua de la llave. Pon gotas de agua con sal junto al cubreobjetos y jala del otro lado con el papel. Luego haz lo mismo con agua."),
       baja ? p("En esta pantalla la célula abre en su propia página. Al terminar, toca «Volver a la unidad», arriba.", "tenue") : null,
@@ -259,45 +332,47 @@ const PINTA = {
         abrirMarco(URL_CELULA, "Célula de cebolla", (w) => {
           const e = w && w.__sub && w.__sub.listo() ? w.__sub.estado() : null;
           if (!e) { $("marco-estado").textContent = "Cargando la célula…"; return; }
-          if (e.despegada && !c.despegada) { c.despegada = true; guardar(); }
+          if (e.despegada) seDespego();
           if (e.recuperada && !c.recuperada) { c.recuperada = true; guardar(); }
           $("marco-estado").textContent = !c.despegada ? "Falta: agua con sal, y jalar con el papel."
             : !c.recuperada ? "Se despegó. Prueba con agua de la llave, o vuelve." : "Listo: regresó a su lugar.";
         }, () => {});
       }, "principal grande"),
       h("ul", { class: "lista-hecho" }, h("li", { "data-hecho": String(c.despegada) }, "Lo de adentro se despegó de la orilla"), h("li", { "data-hecho": String(c.recuperada) }, "Con agua, regresó a su lugar")),
-      c.despegada ? h("div", {}, p(`Dijiste: «${dicho}». Pasó esto: lo de adentro se encogió y se despegó de la orilla.`, "fuerte"), porque("plasmolisis"))
-        : c.saltada ? h("div", {}, p(`Seguiste sin despegarla. Dijiste: «${dicho}». Esto es lo que pasa:`, "tenue"), porque("plasmolisis"))
+      c.despegada ? h("div", { class: "porque" }, h("p", { id: "compara" }, comparar()), regla("plasmolisis"))
+        : c.saltada ? h("div", {}, h("p", { id: "compara" }, comparar()), porque("plasmolisis"))
         : c.abierta ? boton("No pude despegarla: seguir de todos modos", () => { sesion.error("celula-sin-despegar"); c.saltada = true; guardar(); pintar(); }, "chico") : null,
     ];
   },
   cuaderno: () => {
-    const e = S.etiqueta, dicho = PREDICCION.opciones.find(([id]) => id === S.prediccion)?.[1] || "—";
+    leerCelula();
+    const loQuePaso = comparar();
+    const [texto, guardaMotor] = compara.acciones.at(-1);                    // «Guardar en mi cuaderno», el botón de Tlamatini
+    const caja = h("div", { id: "guardar" }, boton(texto, guardaMotor, "principal grande"));
+    revisarGuardado(caja);
     return [
-      p("Esto es lo que irá a tu cuaderno:"),
-      h("dl", { class: "resumen" },
-        h("dt", {}, "Etiqueta"), h("dd", {}, `${QUE_ES[e.que] || "—"} · ${M().reino} · ${e.evidencia === "planta" ? "tiene pared celular" : "solo tiene membrana"}`),
-        h("dt", {}, "Mi predicción"), h("dd", {}, dicho),
-        h("dt", {}, "Lo que pasó"), h("dd", {}, S.celula.despegada ? `Con agua con sal lo de adentro se despegó de la orilla${S.celula.recuperada ? "; con agua regresó" : ""}.` : "—")),
-      hueco("El cuaderno. Lo está haciendo otro equipo y todavía no llega a esta página, así que por ahora esto solo se queda en este aparato y no se puede imprimir."),
+      p("Esto es lo que va a tu cuaderno, con la foto de tu laminilla. Se queda solo en este aparato."),
+      h("dl", { class: "resumen" }, [...hallado(), ["Predicción y lo que pasó", loQuePaso || "—"]].flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)])),
+      caja, boton("Abrir mi cuaderno", () => C.abrir()),
     ];
   },
   prueba: () => {
     const clave = otra(), m = MUESTRAS[clave], R = S.reto || (S.reto = {}), cont = h("div", {});
     const v = visor(clave, { enfocada: true });
+    const suenaReto = () => { if (R.reino === m.reino && RAZONES.find((x) => x.id === R.razon)?.de === m.reino) suena.acierta(); };
     function pintaP() {
       const hechoReto = R.reino && R.razon;
       const raz = RAZONES.find((x) => x.id === R.razon);
       cont.replaceChildren(
         h("h3", {}, "Reto: otra laminilla sin etiqueta"), v.el,
-        opciones("reto-reino", [["planta", "Planta"], ["animal", "Animal"]], R.reino, (id) => { if (!hechoReto) { R.reino = id; guardar(); pintaP(); } }),
-        opciones("reto-razon", barajar(RAZONES.map((x) => [x.id, x.texto]), 5), R.razon, (id) => { if (!hechoReto) { R.razon = id; guardar(); pintaP(); } }),
+        opciones("reto-reino", [["planta", "Planta"], ["animal", "Animal"]], R.reino, (id) => { if (!hechoReto) { R.reino = id; guardar(); pintaP(); suenaReto(); } }),
+        opciones("reto-razon", barajar(RAZONES.map((x) => [x.id, x.texto]), 5), R.razon, (id) => { if (!hechoReto) { R.razon = id; guardar(); pintaP(); suenaReto(); } }),
         hechoReto ? p(R.reino === m.reino && raz.de === m.reino ? `Bien: es de ${m.reino}.` : `Es de ${m.reino}. ${PORQUE[m.reino][0]}`, R.reino === m.reino && raz.de === m.reino ? "bien" : "aviso") : null,
         hechoReto ? boton("Intentar el reto otra vez", () => { S.reto = {}; guardar(); pintar(); }, "chico") : null,
         ...PREGUNTAS.flatMap((pr, i) => {
           const dada = S.prueba[i];
           return [h("h3", {}, `${i + 1}. ${pr.pregunta}`),
-            opciones("p" + i, pr.opciones.map((t, k) => [String(k), t]), dada, (k) => { if (dada == null) { S.prueba[i] = k; sesion.pregunta(Number(k) === pr.correcta); guardar(); pintaP(); actualizar(); } }),
+            opciones("p" + i, pr.opciones.map((t, k) => [String(k), t]), dada, (k) => { if (dada == null) { S.prueba[i] = k; sesion.pregunta(Number(k) === pr.correcta); if (Number(k) === pr.correcta) suena.acierta(); guardar(); pintaP(); actualizar(); } }),
             dada != null ? p((Number(dada) === pr.correcta ? "Sí. " : "No. ") + pr.porque, Number(dada) === pr.correcta ? "bien" : "aviso") : null];
         }));
       const n = Object.keys(S.prueba).length;
@@ -315,7 +390,7 @@ const FALTA = {
   misterio: () => "",
   microscopio: () => (S.micro ? "" : "Abre el microscopio y sigue su guía hasta enfocar a 10×."),
   muestra: () => (Math.abs(S.foco - S.focoBueno) > 4 ? "Enfoca la laminilla." : OBSERVAR.every((o) => S.obs[o.id]) ? "" : "Marca las tres cosas que ves."),
-  respuesta: () => (!S.resuelta ? "Elige el reino y una razón que lo demuestre." : S.etiqueta.que === M().que && S.etiqueta.evidencia === M().reino ? "" : "Escribe la etiqueta."),
+  respuesta: () => (!S.resuelta ? "Elige el reino y una razón que lo demuestre." : etiquetaBien() ? "" : "Escribe la etiqueta."),
   prediccion: () => (S.prediccion ? "" : "Elige qué crees que va a pasar."),
   celula: () => (S.celula.despegada || S.celula.saltada ? "" : "Abre la célula y despega lo de adentro con agua con sal."),
   cuaderno: () => "",
@@ -345,7 +420,7 @@ function pintar() {
 function ir(i, enfocar = true) {
   if (i < 0 || i >= PASOS.length || i > S.llego + 1) return;
   if (i > S.paso && FALTA[paso()]() && i > S.llego) return;
-  S.paso = i; pintar(); window.scrollTo(0, 0);
+  S.paso = i; $("aviso-cuaderno").textContent = ""; pintar(); window.scrollTo(0, 0);
   if (enfocar) $("titulo").focus({ preventScroll: true });
   sesion.pasos(1);
 }
@@ -354,17 +429,19 @@ $("atras").addEventListener("click", () => ir(S.paso - 1));
 addEventListener("keydown", (e) => {
   const t = /** @type {HTMLElement} */ (e.target);
   if (!marco.hidden) { if (e.key === "Escape") cerrarMarco(); return; }
-  if (t.closest("input, select, textarea, dialog, [role=dialog]")) return;
+  if (document.querySelector("dialog[open]") || t.closest("input, select, textarea, dialog, [role=dialog]")) return;
   if (e.key === "PageDown" || e.key === "ArrowRight") { if (!FALTA[paso()]()) ir(S.paso + 1); e.preventDefault(); }
   if (e.key === "PageUp" || e.key === "ArrowLeft") { ir(S.paso - 1); e.preventDefault(); }
 });
 // empezar de nuevo: pide confirmar aquí mismo
 $("de-nuevo").addEventListener("click", () => { $("de-nuevo-seguro").hidden = false; $("de-nuevo-si").focus(); });
 $("de-nuevo-no").addEventListener("click", () => { $("de-nuevo-seguro").hidden = true; });
-$("de-nuevo-si").addEventListener("click", () => { $("de-nuevo-seguro").hidden = true; S = nuevo(); sesion.reiniciar(); pintar(); window.scrollTo(0, 0); });
+$("de-nuevo-si").addEventListener("click", () => { $("de-nuevo-seguro").hidden = true; S = nuevo(); sesion.reiniciar(); pintar(); window.scrollTo(0, 0); contarMisterio(); });
 
 $("creditos-lista").replaceChildren(...Object.values(MUESTRAS).map((m) => h("li", {}, `«${m.credito.titulo}», ${m.credito.autor}, ${m.credito.licencia}. `, h("a", { href: m.credito.enlace, rel: "noopener" }, "Wikimedia Commons"), ". Recortada.")));
+ponerAlDia();
 pintar();
+if (S.paso === 0 && S.llego === 0) contarMisterio();              // la primera vez; con avance guardado se cae directo en su paso
 addEventListener("pageshow", (e) => { if (e.persisted) pintar(); });   // al volver de la célula con «atrás»: lee lo que dejó dicho
-/** @type {any} */ (window).__unidad = { listo: true, estado: () => JSON.parse(JSON.stringify({ ...S, pasoId: paso(), falta: FALTA[paso()](), retoMuestra: otra(), marco: !marco.hidden, maestro: MAESTRO, baja: pantallaBaja() })) };
+/** @type {any} */ (window).__unidad = { listo: true, C, T, estado: () => JSON.parse(JSON.stringify({ ...S, pasoId: paso(), falta: FALTA[paso()](), retoMuestra: otra(), marco: !marco.hidden, maestro: MAESTRO, baja: pantallaBaja() })) };
 document.documentElement.dataset.listo = "1";

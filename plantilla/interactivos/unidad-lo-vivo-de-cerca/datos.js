@@ -55,11 +55,6 @@ export const RAZONES = [
     si: "No todas las partes de una planta son verdes: una cebolla es blanca o morada. Que no haya verde no te dice el reino. Mira la orilla de las células." },
 ];
 
-export const PREDICCION = {
-  pregunta: "Si a una célula de cebolla le pones agua con sal, ¿qué crees que pase?",
-  opciones: [["hincha", "Se hincha hasta llenarse"], ["encoge", "Lo de adentro se encoge y se despega de la orilla"], ["nada", "No le pasa nada"]],
-};
-
 // el porqué en tres escalones: qué pasó, por qué, de dónde viene la regla
 export const PORQUE = {
   planta: ["Las células están pegadas en hileras y cada una tiene una orilla gruesa.",
@@ -71,6 +66,28 @@ export const PORQUE = {
   plasmolisis: ["Con agua con sal, lo de adentro de la célula se encogió y se despegó de la orilla.",
     "Afuera había más sal que adentro, y el agua salió de la célula.",
     "El agua cruza la membrana hacia donde hay más cosas disueltas. La membrana se despega y la pared se queda en su lugar: son dos cosas distintas. (OpenStax, Biology 2e, sección 5.2.)"],
+};
+
+// Tlamatini (kit/guiame.js): el misterio y la predicción. «si» se compara contra lo que la célula dejó dicho
+// (lo_de_adentro: encogido, o sin_ver si no se alcanzó a ver). «id» es de la unidad: así se guarda en el avance.
+export const TLAMATINI = {
+  tlamatini: {
+    misterio: { titulo: "La laminilla sin etiqueta",
+      texto: "Alguien guardó una laminilla sin etiqueta. En la caja solo había dos tipos: epidermis de cebolla, que es de planta, y células de la mejilla, que son de animal. ¿De cuál es?" },
+    predicciones: [{ id: "sal", antes_de: "celula", pregunta: "Si a una célula de cebolla le pones agua con sal, ¿qué crees que pase?",
+      opciones: [{ id: "hincha", texto: "Se hincha hasta llenarse", si: "lo_de_adentro == hinchado" },
+        { id: "encoge", texto: "Lo de adentro se encoge y se despega de la orilla", si: "lo_de_adentro == encogido" },
+        { id: "nada", texto: "No le pasa nada", si: "lo_de_adentro == igual" }],
+      porque: PORQUE.plasmolisis[1] }],
+  },
+};
+
+// Amatl (kit/cuaderno.js): lo que esta unidad deja descubrir. Las pistas no dicen de qué es la laminilla.
+export const CUADERNO = {
+  coleccion: [
+    { id: "laminilla", nombre: "La laminilla sin etiqueta", pista: "Averigua de qué son sus células y escribe su etiqueta" },
+    { id: "despegada", nombre: "La membrana se despega de la pared", pista: "Ponle agua con sal a la célula de cebolla" },
+  ],
 };
 
 export const PREGUNTAS = [
