@@ -17,9 +17,18 @@
 
 **Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. Falta correr `probar-toques-navegar.mjs`: diez caminos para ver cuándo pasa (del 8 al 10, los dos cambios del probador que señaló A). Si solo pasa en la prueba, se corre un Chrome por mesa (`MESA=`); un celular real lo confirma.
 
-**Toque perdido, SIN RESOLVER (24 dic, 16:41):** a las 16:23 se escribió aquí que estaba resuelto y era falso. Soltar los dedos uno por uno no lo arregla: `mesas360` y `mesas1280` (las tres mesas en un solo Chrome) fallan igual, 4 cada una, y el camino 14 da lo mismo que el 3. Visto hasta ahora solo tras un gesto de dos dedos y un cambio de página, pero cada camino se corrió una vez. No se sabe si le ocurriría a un alumno. `toques3` ya corrió y se contradice: el 20 pasa y el 19, casi igual, no; también pasan 16, 21 y 22, y fallan 15, 17 y 18. Puede ser azar. En la fila: `bateria-base.mjs repetido huecos360 huecos1280`; `probar-toque-repetido.mjs` repite 6 veces cada caso, con dos controles (sin gesto, y páginas vacías sin nada de Amoxtli) y con balanza y termómetro. «Base lista» NO se ha avisado.
+**Toque perdido, SIN RESOLVER (24 dic, 16:56):** después de un gesto de dos dedos y de cambiar de página, a veces Chrome ya no entrega el toque, solo clic de ratón. Medido con 6 repeticiones, cada una en su Chrome (`probar-toque-repetido.mjs`):
 
-**Pasan en ese turno:** `camara`, `gestos` y `mechero` (con el arreglo de C). Cada mesa en su propio Chrome ya pasaba. **Sin correr con 1.10.2:** `huecos360` y `huecos1280` por separado.
+- Llega siempre: páginas vacías con y sin gesto (6 de 6 y 6 de 6), mesas sin gesto (6 de 6).
+- Se pierde a veces: mesas con dos dedos (llega 3 de 6), mesas con dos dedos y por el enlace (4 de 6). A los 3 s sigue igual.
+- Balanza a termómetro con dos dedos: llega 1 de 6 al abrir y 6 de 6 a los 3 s. Falta su control sin gesto.
+- Soltar los dedos uno por uno no lo arregla. Lo escrito a las 16:23 («resuelto») era falso.
+- En la fila: `bateria-base.mjs repetido2` con `OTRA=` una copia de `main`: dice si ya pasaba en lo publicado, si pasa con 4 s de calma, y el control sin gesto.
+- No se ha probado en un celular real. No se agrega a «fallas conocidas» sin preguntar. «Base lista» NO se ha avisado.
+
+**Pasan con Maitl 1.10.2:** `camara`, `gestos`, `mechero` (con el arreglo de C), `huecos360` y `huecos1280`. Cada mesa pasa en su propio Chrome; las tres juntas en uno, no, por el toque perdido.
+
+**Defecto visto:** termómetro a 412 px, «Controles alternativos» se encima en los botones de vista (`termometro.css:24`, misma causa que el mechero).
 
 **Pasan con Maitl 1.10.2 (16:23):** balanza, mechero, microscopio, «Entrar a la célula» y objetos del microscopio. **Defectos vistos en captura, no detienen la base:** microscopio en PC, la frase de ayuda cae sobre la caja de laminillas y no se lee (A); mechero a 360, «Prepárate» y «Controles alternativos» tapan los botones de vista cuando el letrero de estado ocupa dos renglones (corregido en `mechero.css` con el arreglo de C; sin ver, va en el mismo turno: `mechero`).
 
