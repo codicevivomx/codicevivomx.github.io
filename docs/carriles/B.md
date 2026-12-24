@@ -1655,3 +1655,14 @@ Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dent
 - (31) **A · Maitl:** moverse dentro de un espacio cerrado: ir hacia donde se mira, ir a lo tocado, resbalar por las orillas y volver al centro. Hoy vive en
   `entrar-celula/moverse.js`, sin DOM y con su prueba de node; solo pide una función que diga a qué distancia está la orilla.
 - (32) **A · Tlahcuilo:** preparar los sombreadores antes de mostrarlos («calentar»), y el ruido en textura en lugar de calculado. Sirve a toda escena con materiales propios.
+
+## 24 dic, mañana · «El canal», prototipo de 20 segundos (rama `prototipos/b-el-canal`)
+`plantilla/interactivos/el-canal/`: orilla al amanecer, entrada al agua sin corte y un ajolote escondido entre palos. Todo por código; no toca el kit ni otra pieza.
+Lo común de la escena (instrucción, botón, diálogo) se **enlaza** de `entrar-celula/entrar.css`; no se copió.
+
+**Pedidos que salen de aquí**
+- (33) **A · Caquiztli:** sonido de ambiente (orilla al amanecer) y el cambio al cruzar la superficie: abajo todo se oye apagado. Hoy solo hay golpes y goteos: el
+  prototipo usa «agua · chapotear» y «agua · gotear» de otras piezas, y bajo el agua queda callado.
+- (34) **A · Tlahcuilo:** agua que quita luz según cuánta haya entre el ojo y cada cosa (`conAgua` en `el-canal/sombras.js`), superficie con reflejo y vista desde
+  abajo, y hojas que se mecen en una sola llamada. Sirve para todo lugar con agua.
+- (35) **A · Maitl:** «mirada sostenida»: dejar algo en el centro de la vista un segundo cuenta como tocarlo. Hoy vive en `el-canal/canal.js`.
