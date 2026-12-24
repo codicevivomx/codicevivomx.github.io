@@ -3,12 +3,16 @@
 // - Una sola página. El microscopio (carriles A y C) y la célula (B) se abren en un marco al tocar su botón.
 // - El avance se guarda en este aparato (localStorage «cv-unidad-lo-vivo-v1»): al salir y volver se cae en el mismo
 //   paso. Sin nombre ni texto libre: la etiqueta se arma con fichas.
-// - A cada aparato le toca al azar una de cuatro laminillas (dos de planta y dos de animal; de cada reino, una rosa):
-//   la respuesta no se copia y el color no la delata.
+// - A cada aparato le toca al azar una de las dos laminillas de la misión (una de planta y una de animal, las dos
+//   teñidas de rosa): el color no dice el reino. Se resuelve por la orilla, la forma y el acomodo.
 // - Sin puntos, vidas ni reloj. El error regresa a mirar y se puede repetir.
-// - Los huecos (lo que todavía no existe) se muestran como huecos, con su letrero.
+// - Los huecos (lo que todavía no existe) solo se ven en la vista del maestro (?maestro=1). El alumno nunca llega a un
+//   paso sin salida: si el microscopio o la célula no le avisan a la unidad, después de abrirlos puede seguir.
+// - Paso 2: el microscopio de A en modo «sin nombre», con su guía corta (docs/microscopio-unidad.md). El paso queda hecho
+//   con su aviso «muestra-enfocada» a 10× o con «guia-terminada».
+// - Paso 6: en una pantalla baja (menos de 700 px de alto) la célula abre en su propia página y avisa por el almacén.
 // - Flechas, Re Pág y Av Pág cambian de paso (para el maestro con el proyector).
-import { MUESTRAS, OBSERVAR, RAZONES, PREDICCION, PREGUNTAS, PORQUE, QUE_ES } from "./datos.js";
+import { MUESTRAS, MISION, OBSERVAR, RAZONES, PREDICCION, PREGUNTAS, PORQUE, QUE_ES } from "./datos.js";
 import { crearSesion } from "../kit/evidencia.js";
 import { instalarAvisos } from "../kit/aviso-error.js";
 import * as ajustes from "../kit/ajustes.js";
@@ -18,7 +22,7 @@ instalarAvisos("unidad-lo-vivo-de-cerca");
 ajustes.reflejarEnPagina();
 crearAjustes({ boton: document.getElementById("ajustes") });
 
-const CLAVE = "cv-unidad-lo-vivo-v1";
+const CLAVE = "cv-unidad-lo-vivo-v1", CLAVE_CELULA = "cv-unidad-lo-vivo-celula-v1";   // la segunda la escribe la célula cuando abre en su página
 const PASOS = ["misterio", "microscopio", "muestra", "respuesta", "prediccion", "celula", "cuaderno", "prueba"];
 const NOMBRES = { misterio: "Misterio", microscopio: "Microscopio", muestra: "Muestra", respuesta: "Respuesta", prediccion: "Predicción",
   celula: "Célula", cuaderno: "Cuaderno", prueba: "Ponte a prueba" };
@@ -26,13 +30,19 @@ const TITULOS = { misterio: "La laminilla sin etiqueta", microscopio: "Aprende a
   prediccion: "¿Qué crees que pase?", celula: "Pruébalo en la célula", cuaderno: "Tu cuaderno", prueba: "Ponte a prueba" };
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const q = new URLSearchParams(location.search);
+const MAESTRO = q.get("maestro") === "1";                 // vista del maestro: enseña los huecos
+// ?captura=frio (solo la suite): el microscopio abre igual, con su portada, y además deja su gancho de pruebas para saber dónde poner el dedo
+const URL_MICRO = "../microscopio-demo/index.html?incognita=1&muestra=charco&guia=enfocar" + (["1", "frio"].includes(q.get("captura") || "") ? "&captura=" + q.get("captura") : "");
+const URL_CELULA = "../sub-celula-vegetal/c/index.html";
+const pantallaBaja = () => innerHeight < 700;
 const sesion = crearSesion("unidad-lo-vivo-sesion-v1");
 
 // ---------------------------------------------------------------- avance
 const claves = Object.keys(MUESTRAS);
 function nuevo() {
   const forzada = q.get("muestra"), semilla = Math.floor(Math.random() * 1e9);
-  const muestra = claves.includes(forzada || "") ? forzada : claves[semilla % claves.length];
+  const muestra = MISION.includes(forzada || "") ? forzada : MISION[semilla % MISION.length];
+  try { localStorage.removeItem(CLAVE_CELULA); } catch { /* sin almacén */ }
   return { v: 1, paso: 0, llego: 0, semilla, muestra, foco: 8 + (semilla % 23), focoBueno: 38 + (semilla % 31), zoom: 1, obs: {}, reino: null, razon: null,
     resuelta: false, etiqueta: {}, prediccion: null, micro: false, celula: { despegada: false, recuperada: false }, reto: null, prueba: {}, guardado: false };
 }
@@ -41,9 +51,14 @@ function leer() {
   return null;
 }
 let S = (q.has("nuevo") ? null : leer()) || nuevo();
+if (q.has("nuevo")) { q.delete("nuevo"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "")); }   // al volver con «atrás» no se empieza otra vez
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch { /* lleno o bloqueado: sigue en memoria */ } };
 const M = () => MUESTRAS[S.muestra];
-const otra = () => claves[(claves.indexOf(S.muestra) + 1 + (S.semilla % (claves.length - 1))) % claves.length];   // la del reto: nunca la misma
+const otra = () => { const resto = claves.filter((k) => k !== S.muestra); return resto[S.semilla % resto.length]; };   // la del reto: nunca la misma (aquí sí entra la cebolla sin teñir)
+// lo que la célula dejó dicho cuando abrió en su propia página
+function leerCelula() {
+  try { const d = JSON.parse(localStorage.getItem(CLAVE_CELULA) || "null"); if (d?.despegada) S.celula.despegada = true; if (d?.recuperada) S.celula.recuperada = true; } catch { /* sin almacén */ }
+}
 const barajar = (lista, sal) => lista.map((x, i) => [x, (Math.sin((S.semilla % 9973) * (i + 1) * (sal + 1)) + 1) % 1]).sort((a, b) => a[1] - b[1]).map((p) => p[0]);
 
 // ---------------------------------------------------------------- ayudas para pintar
@@ -60,7 +75,7 @@ function h(tag, at = {}, ...hijos) {
 }
 const p = (t, cl = "") => h("p", { class: cl }, t);
 const boton = (t, f, cl = "") => h("button", { type: "button", class: "boton " + cl, onclick: f }, t);
-const hueco = (t) => h("aside", { class: "hueco" }, h("strong", {}, "Hueco: todavía no existe. "), t);
+const hueco = (t) => (MAESTRO ? h("aside", { class: "hueco" }, h("strong", {}, "Para el maestro · hueco: todavía no existe. "), t) : null);
 function opciones(nombre, lista, elegida, alElegir) {
   return h("div", { class: "opciones", role: "group", "aria-label": nombre }, lista.map(([id, texto]) =>
     h("button", { type: "button", class: "opcion", "data-op": `${nombre}:${id}`, "aria-pressed": String(elegida === id), onclick: () => alElegir(id) }, texto)));
@@ -76,7 +91,7 @@ function visor(clave, { enfocada = false } = {}) {
   const m = MUESTRAS[clave], V = { x: 0, y: 0 };
   const img = h("img", { src: m.foto, alt: "Laminilla vista por el microscopio", draggable: "false" });
   const lente = h("div", { class: "lente" }, img);
-  const ocular = h("div", { class: "ocular", "data-visor": clave }, lente);
+  const ocular = h("div", { class: "ocular", "data-visor": clave }, lente), fijo = h("div", { class: "ocular-fijo" }, ocular);
   const dif = () => (enfocada ? 0 : Math.abs(S.foco - S.focoBueno));
   const nitida = () => dif() <= 4;
   const estado = p("", "visor-estado");
@@ -110,7 +125,7 @@ function visor(clave, { enfocada = false } = {}) {
     h("label", { for: "enfoque" }, "Enfoque"), boton("−", () => enfoca(-2), "chico redondo"), rueda, boton("+", () => enfoca(2), "chico redondo"), acerca);
   controles.querySelectorAll(".redondo").forEach((b, i) => b.setAttribute("aria-label", i ? "Enfocar un poco hacia arriba" : "Enfocar un poco hacia abajo"));
   pintar();
-  return { el: h("div", { class: "visor" }, ocular, enfocada ? null : estado, controles), nitida, pintar,
+  return { el: h("div", { class: "visor" }, fijo, enfocada ? null : estado, controles), nitida, pintar,
     irA([fx, fy]) { S.zoom = 2; V.x = (0.5 - fx) * 2 * 120; V.y = (0.5 - fy) * 2 * 120; guardar(); pintar(); },
     alCambiar(f) { alCambiar = f; } };
 }
@@ -141,34 +156,51 @@ const PINTA = {
     p("¿De cuál es? No se vale adivinar: vas a enfocarla, buscar evidencia y escribirle su etiqueta.", "fuerte"),
   ],
   microscopio: () => [
-    p("Primero practica con el microscopio y una laminilla de agua de charco: prende la luz, empieza con el objetivo más chico (4×) y enfoca. Luego pasa a 10×."),
-    boton(S.micro ? "Abrir otra vez el microscopio" : "Abrir el microscopio", () => abrirMarco("../microscopio-demo/index.html?m=charco", "Microscopio",
-      (w, d) => {
-        if (!d || d.__unidad) return;
+    p("Primero practica con el microscopio. Trae una laminilla de práctica y una guía corta: prende la luz, empieza con el objetivo más chico (4×), sube la platina y enfoca. Luego pasa a 10× y afina."),
+    boton(S.micro ? "Abrir otra vez el microscopio" : "Abrir el microscopio", () => {
+      S.microAbierto = true; guardar();
+      abrirMarco(URL_MICRO, "Microscopio", (w, d) => {
+        if (!d || d.__unidad || !/microscopio-demo/.test(d.location.pathname)) return;
         d.__unidad = true;
-        d.addEventListener("celula-encontrada", (e) => { if (/** @type {CustomEvent} */ (e).detail) { S.micro = true; guardar(); $("marco-estado").textContent = "¡Enfocaste algo vivo! Ya puedes volver a la unidad."; } });
-      }, () => {}), "principal grande"),
-    S.micro ? p("Ya enfocaste: puedes seguir.", "bien") : boton("Ya enfoqué con el microscopio", () => { S.micro = true; guardar(); pintar(); }, "chico"),
-    hueco("El microscopio todavía escribe el nombre de cada muestra, así que la laminilla sin etiqueta no se puede ver ahí. Falta un modo «sin nombre», un aviso de que terminaste de enfocar y una guía corta. Por eso la laminilla del misterio va en el paso que sigue."),
+        const hecho = (t) => { S.micro = true; guardar(); $("marco-estado").textContent = t; };
+        if (!S.micro) $("marco-estado").textContent = "Sigue la guía hasta enfocar a 10×.";
+        d.addEventListener("muestra-enfocada", (e) => {
+          const x = /** @type {CustomEvent} */ (e).detail;
+          if (x && x.aumento >= 10) hecho("¡Enfocaste a 10×! Ya puedes volver.");
+          else if (x && !S.micro) $("marco-estado").textContent = `Enfocada a ${x.aumento}×. Pasa a 10× y afina. ¿No gira el revólver? Perillas, «Girar revólver».`;
+        });
+        d.addEventListener("guia-terminada", () => hecho("Terminaste la guía. Ya puedes volver."));
+      }, () => {});
+    }, "principal grande"),
+    S.micro ? p(S.microSaltado ? "Seguiste sin enfocar. Puedes volver a intentarlo cuando quieras." : "Ya enfocaste: puedes seguir.", S.microSaltado ? "tenue" : "bien")
+      : S.microAbierto ? boton("No pude enfocar: seguir de todos modos", () => { sesion.error("micro-sin-enfocar"); S.micro = true; S.microSaltado = true; guardar(); pintar(); }, "chico") : null,
+    hueco("La laminilla del misterio todavía no se mira dentro del microscopio: va en un visor sencillo, con su foto real, en el paso que sigue. El microscopio aquí solo es la práctica de enfocar."),
   ],
   muestra: () => {
     const v = visor(S.muestra), caja = h("div", { class: "observa" });
     function preguntas() {
       caja.replaceChildren();
       if (!v.nitida()) { caja.append(p("Cuando esté enfocada vas a marcar lo que ves.", "tenue")); return; }
-      caja.append(p("Marca lo que ves en esta laminilla. Mira antes de contestar.", "fuerte"));
-      for (const o of OBSERVAR) {
-        caja.append(h("h3", {}, o.pregunta), opciones(o.id, barajar(o.opciones, o.id.length), S.obs[o.id], (id) => {
-          if (id === M().obs[o.id]) { S.obs[o.id] = id; aviso.textContent = ""; }
-          else { delete S.obs[o.id]; sesion.error("obs-" + o.id); aviso.textContent = o.mira; v.irA(M().zona); }
-          guardar(); preguntas(); actualizar();
-        }));
+      // una pregunta a la vez, junto a la foto (que se queda arriba): las ya contestadas quedan en un renglón
+      const i = OBSERVAR.findIndex((o) => !S.obs[o.id]), hechas = OBSERVAR.filter((o) => S.obs[o.id]);
+      if (hechas.length) caja.append(h("ul", { class: "hechas" }, hechas.map((o) => h("li", {}, o.opciones.find(([id]) => id === S.obs[o.id])?.[1]))));
+      if (i < 0) {
+        caja.append(p("Ya marcaste las tres cosas. Puedes seguir.", "bien"), boton("Cambiar lo que marqué", () => { S.obs = {}; guardar(); preguntas(); actualizar(); }, "chico"));
+        return;
       }
+      const o = OBSERVAR[i];
+      caja.append(p(`Pregunta ${i + 1} de ${OBSERVAR.length} · mira la foto antes de contestar`, "cuenta"), h("h3", {}, o.pregunta),
+        opciones(o.id, barajar(o.opciones, o.id.length), null, (id) => {
+          if (id === M().obs[o.id]) { S.obs[o.id] = id; aviso.textContent = ""; }
+          else { sesion.error("obs-" + o.id); aviso.textContent = o.mira; v.irA(M().zona); }
+          guardar(); preguntas(); actualizar();
+          caja.scrollIntoView({ block: "start" });     // la pregunta que sigue queda pegada bajo la foto (en pantallas bajas se escondía detrás)
+        }));
     }
     const aviso = p("", "aviso"); aviso.setAttribute("role", "status");
     v.alCambiar(() => { preguntas(); actualizar(); });
     preguntas();
-    return [p("Esta es la laminilla sin etiqueta. Primero enfócala."), v.el, aviso, caja];
+    return [p("Esta es la laminilla sin etiqueta. Primero enfócala."), v.el, caja, aviso];
   },
   respuesta: () => {
     const cont = h("div", {}), r = M().reino;
@@ -216,20 +248,27 @@ const PINTA = {
     S.prediccion ? p("Anotado. Aquí no hay respuesta mala: en el paso que sigue lo compruebas.", "bien") : null,
   ],
   celula: () => {
-    const c = S.celula, dicho = PREDICCION.opciones.find(([id]) => id === S.prediccion)?.[1] || "";
+    leerCelula();
+    const c = S.celula, dicho = PREDICCION.opciones.find(([id]) => id === S.prediccion)?.[1] || "", baja = pantallaBaja();
     return [
       p("En la mesa hay frascos con agua con sal y agua de la llave. Pon gotas de agua con sal junto al cubreobjetos y jala del otro lado con el papel. Luego haz lo mismo con agua."),
-      boton(c.despegada ? "Abrir otra vez la célula" : "Abrir la célula", () => abrirMarco("../sub-celula-vegetal/c/index.html", "Célula de cebolla",
-        (w) => {
+      baja ? p("En esta pantalla la célula abre en su propia página. Al terminar, toca «Volver a la unidad», arriba.", "tenue") : null,
+      boton(c.despegada ? "Abrir otra vez la célula" : "Abrir la célula", () => {
+        c.abierta = true; guardar();
+        if (pantallaBaja()) { location.href = URL_CELULA + "?unidad=lo-vivo-de-cerca"; return; }
+        abrirMarco(URL_CELULA, "Célula de cebolla", (w) => {
           const e = w && w.__sub && w.__sub.listo() ? w.__sub.estado() : null;
           if (!e) { $("marco-estado").textContent = "Cargando la célula…"; return; }
           if (e.despegada && !c.despegada) { c.despegada = true; guardar(); }
           if (e.recuperada && !c.recuperada) { c.recuperada = true; guardar(); }
           $("marco-estado").textContent = !c.despegada ? "Falta: agua con sal, y jalar con el papel."
             : !c.recuperada ? "Se despegó. Prueba con agua de la llave, o vuelve." : "Listo: regresó a su lugar.";
-        }, () => {}), "principal grande"),
+        }, () => {});
+      }, "principal grande"),
       h("ul", { class: "lista-hecho" }, h("li", { "data-hecho": String(c.despegada) }, "Lo de adentro se despegó de la orilla"), h("li", { "data-hecho": String(c.recuperada) }, "Con agua, regresó a su lugar")),
-      c.despegada ? h("div", {}, p(`Dijiste: «${dicho}». Pasó esto: lo de adentro se encogió y se despegó de la orilla.`, "fuerte"), porque("plasmolisis")) : null,
+      c.despegada ? h("div", {}, p(`Dijiste: «${dicho}». Pasó esto: lo de adentro se encogió y se despegó de la orilla.`, "fuerte"), porque("plasmolisis"))
+        : c.saltada ? h("div", {}, p(`Seguiste sin despegarla. Dijiste: «${dicho}». Esto es lo que pasa:`, "tenue"), porque("plasmolisis"))
+        : c.abierta ? boton("No pude despegarla: seguir de todos modos", () => { sesion.error("celula-sin-despegar"); c.saltada = true; guardar(); pintar(); }, "chico") : null,
     ];
   },
   cuaderno: () => {
@@ -274,11 +313,11 @@ const PINTA = {
 // qué falta para poder seguir (texto), o "" si ya se puede
 const FALTA = {
   misterio: () => "",
-  microscopio: () => (S.micro ? "" : "Abre el microscopio y enfoca, o toca «Ya enfoqué con el microscopio»."),
+  microscopio: () => (S.micro ? "" : "Abre el microscopio y sigue su guía hasta enfocar a 10×."),
   muestra: () => (Math.abs(S.foco - S.focoBueno) > 4 ? "Enfoca la laminilla." : OBSERVAR.every((o) => S.obs[o.id]) ? "" : "Marca las tres cosas que ves."),
   respuesta: () => (!S.resuelta ? "Elige el reino y una razón que lo demuestre." : S.etiqueta.que === M().que && S.etiqueta.evidencia === M().reino ? "" : "Escribe la etiqueta."),
   prediccion: () => (S.prediccion ? "" : "Elige qué crees que va a pasar."),
-  celula: () => (S.celula.despegada ? "" : "Abre la célula y despega lo de adentro con agua con sal."),
+  celula: () => (S.celula.despegada || S.celula.saltada ? "" : "Abre la célula y despega lo de adentro con agua con sal."),
   cuaderno: () => "",
   prueba: () => "Este es el último paso.",
 };
@@ -326,5 +365,6 @@ $("de-nuevo-si").addEventListener("click", () => { $("de-nuevo-seguro").hidden =
 
 $("creditos-lista").replaceChildren(...Object.values(MUESTRAS).map((m) => h("li", {}, `«${m.credito.titulo}», ${m.credito.autor}, ${m.credito.licencia}. `, h("a", { href: m.credito.enlace, rel: "noopener" }, "Wikimedia Commons"), ". Recortada.")));
 pintar();
-/** @type {any} */ (window).__unidad = { listo: true, estado: () => JSON.parse(JSON.stringify({ ...S, pasoId: paso(), falta: FALTA[paso()](), retoMuestra: otra(), marco: !marco.hidden })) };
+addEventListener("pageshow", (e) => { if (e.persisted) pintar(); });   // al volver de la célula con «atrás»: lee lo que dejó dicho
+/** @type {any} */ (window).__unidad = { listo: true, estado: () => JSON.parse(JSON.stringify({ ...S, pasoId: paso(), falta: FALTA[paso()](), retoMuestra: otra(), marco: !marco.hidden, maestro: MAESTRO, baja: pantallaBaja() })) };
 document.documentElement.dataset.listo = "1";

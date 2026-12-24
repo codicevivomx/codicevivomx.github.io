@@ -71,6 +71,17 @@ p { margin: 0 0 12px; }
 .visor-controles label { font-weight: 600; font-size: .92rem; }
 .visor-controles input[type="range"] { flex: 1; min-width: 0; height: 48px; accent-color: var(--anil); }
 
+/* paso 3: la foto se queda arriba mientras se contesta, y la pregunta (una a la vez) queda junto a ella */
+.paso[data-paso="muestra"] .visor { display: contents; }
+.paso[data-paso="muestra"] .ocular-fijo { position: sticky; top: 0; z-index: 3; margin: 0 -16px 8px; padding: 6px 16px; background: var(--crema); }
+.paso[data-paso="muestra"] .ocular { width: min(100%, 22rem, 46vh); margin-bottom: 0; }
+.paso[data-paso="muestra"] .visor-controles { margin-bottom: 12px; }
+.observa { scroll-margin-top: calc(min(22rem, 46vh) + 16px); }      /* al llevarla a la vista queda bajo la foto fija, no detrás */
+.observa .cuenta { margin: 0; font-size: .85rem; font-weight: 600; color: var(--tinta-2); }
+.observa h3 { margin-top: 2px; }
+.hechas { list-style: none; margin: 0 0 8px; padding: 0; font-size: .92rem; color: #1d6b43; }
+.hechas li::before { content: "✓ "; }
+
 .lo-visto { margin: 0 0 6px; padding-left: 1.2em; color: var(--tinta-2); }
 .etiqueta-caja { margin-top: 8px; }
 .etiqueta { display: grid; gap: 2px; padding: 12px 14px; margin-bottom: 10px; background: #f3f1ea; border: 1px solid var(--linea); border-radius: 6px;
@@ -128,6 +139,17 @@ html[data-modo-clase="si"] { font-size: 26px; }
   html[data-modo-clase="si"] .cabeza, html[data-modo-clase="si"] .paso, html[data-modo-clase="si"] .pie { max-width: 62rem; }
   html[data-modo-clase="si"] .ocular { width: min(100%, 56vh); }
   html[data-modo-clase="si"] .creditos, html[data-modo-clase="si"] .reinicio { display: none; }
+}
+/* pantalla ancha, paso 3: la foto a la izquierda y la pregunta a su lado */
+@media (min-width: 900px) {
+  .paso[data-paso="muestra"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; align-content: start; }
+  .paso[data-paso="muestra"] > p:first-child { grid-column: 1 / -1; }
+  .paso[data-paso="muestra"] .ocular-fijo { grid-column: 1; grid-row: 2 / span 3; position: static; margin: 0 0 8px; padding: 0; }
+  .paso[data-paso="muestra"] .ocular { width: min(100%, 62vh); }
+  .paso[data-paso="muestra"] .visor-estado { grid-column: 1; grid-row: 5; }
+  .paso[data-paso="muestra"] .visor-controles { grid-column: 1; grid-row: 6; }
+  .paso[data-paso="muestra"] .observa { grid-column: 2; grid-row: 2; }
+  .paso[data-paso="muestra"] .aviso { grid-column: 2; grid-row: 3; }
 }
 @media (min-width: 1600px) {
   .cabeza, .paso, .pie { max-width: 62rem; }

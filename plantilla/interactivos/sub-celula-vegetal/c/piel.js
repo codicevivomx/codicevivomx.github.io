@@ -151,8 +151,10 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
       if (E.capas.laminilla) poner("laminilla", N.sub_laminilla[0] + lam[0], N.sub_laminilla[1] + lam[1], N.sub_laminilla[2]);   // va con el carro
       if (S.charco > 0.02) poner("charco", N.sub_charco[0] + lam[0], N.sub_charco[1] + lam[1], N.sub_charco[2], { escala: 0.45 + 0.75 * S.charco });
       for (let i = 0; i < Math.min(4, S.usados); i++) {   // los papeles empapados que ya se quitaron
-        const u = N.sub_papel_usados;
-        poner("papel", u[0] + i * 2, u[1] - i * 5, u[2] + 0.3 + i * 0.3); poner("papel-mojado", u[0] + i * 2, u[1] - i * 5, u[2] + 0.45 + i * 0.3);
+        // 23 dic: 6 mm a la izquierda y 34 mm hacia atrás del nodo del render: ahí la tira (y las que se le enciman)
+        // cabe entera en la mesa; en el nodo, la orilla de abajo la cortaba
+        const u = N.sub_papel_usados, ux = u[0] - 6, uy = u[1] + 34;
+        poner("papel", ux + i * 2, uy - i * 5, u[2] + 0.3 + i * 0.3); poner("papel-mojado", ux + i * 2, uy - i * 5, u[2] + 0.45 + i * 0.3);
       }
       poner("papel", p.x, p.y, p.z);
       if (p.mojado > 0.01) poner("papel-mojado", p.x, p.y, p.z + 0.16, { ancho: Math.min(1, p.mojado) });

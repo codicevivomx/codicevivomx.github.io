@@ -156,11 +156,11 @@ export async function iniciar(piel) {
     const k = TIPOS.reduce((a, c) => (d(c) < d(a) ? c : a));
     return d(k) < 34 ? k : null;
   };
-  function alFrasco(cual, animado = true) {
+  function alFrasco(cual, animado = true, avisar = true) {
     const a = reposo(cual);
     gotero.vuelve = animado ? { de: { x: gotero.x, y: gotero.y, z: gotero.z }, a, t0: reloj(), cual } : null;
     if (!animado) Object.assign(gotero, a, { enFrasco: cual });
-    if (gotero.tipo !== cual || gotero.gotas < 10) decir(`Gotero lleno de ${NOMBRE[cual]}.`);
+    if (avisar && (gotero.tipo !== cual || gotero.gotas < 10)) decir(`Gotero lleno de ${NOMBRE[cual]}.`, 2.2);
     gotero.tipo = cual; gotero.gotas = 10; gotero.apretando = false;
   }
   // tomar el gotero de un frasco: el que se traía se queda en el suyo (cada uno se llena al volver a su frasco)
@@ -374,8 +374,10 @@ export async function iniciar(piel) {
     "carro-izq": () => moverCarro(-15, 0), "carro-der": () => moverCarro(15, 0), "carro-lejos": () => moverCarro(0, -15), "carro-cerca": () => moverCarro(0, 15),
     ...Object.fromEntries(TIPOS.map((k) => ["cargar-" + k, () => { tomar(k); decir(`Vas a usar el gotero de ${NOMBRE[k]}.`); }])),
     "gota": () => {
+      // con los botones no hay cómo «soltar» el gotero: vacío, regresa solo a su frasco y se llena
+      if (gotero.gotas <= 0) { gotero.gotas = 10; decir("El gotero regresó a su frasco y se llenó. Toca otra vez para echar la gota."); return; }
       gotero.vuelve = null; gotero.enFrasco = null; gotero.x = ORILLA_IZQ - 1 + lamX(); gotero.y = lamY(); gotero.z = Z_LLEVAR; soltarGota();
-      const cual = gotero.tipo; setTimeout(proteger(() => { if (!arrastre && !gotero.enFrasco && !gotero.vuelve) { const g = gotero.gotas; alFrasco(cual); gotero.gotas = g; } }, "regresar el gotero"), 700);
+      const cual = gotero.tipo; setTimeout(proteger(() => { if (!arrastre && !gotero.enFrasco && !gotero.vuelve) { const g = gotero.gotas; alFrasco(cual, true, false); gotero.gotas = g; /* regresa sin llenarse y sin decir «lleno» */ } }, "regresar el gotero"), 700);
     },
     "papel": () => { if (!papel.enPila) papelALaPila(); else Object.assign(papel, { x: ORILLA_DER + 0.2 + lamX(), y: -1 + lamY(), z: Z_PAPEL, enPila: false }); },
     "foco-arriba": () => ponerFoco(foco - 0.1), "foco-abajo": () => ponerFoco(foco + 0.1),
@@ -390,7 +392,7 @@ export async function iniciar(piel) {
 
   // ---------------------------------------------------------------- textos
   let dicho = null, dichoHasta = 0;
-  function decir(txt) { dicho = txt; dichoHasta = reloj() + 4; }
+  function decir(txt, seg = 4) { dicho = txt; dichoHasta = reloj() + seg; }   // lo que se acaba de hacer; luego vuelve la guía
   function pista() {
     if (dicho && reloj() < dichoHasta) return dicho;
     if (entrada < 1) return "Cambiando del objetivo 10× al objetivo 40×…";

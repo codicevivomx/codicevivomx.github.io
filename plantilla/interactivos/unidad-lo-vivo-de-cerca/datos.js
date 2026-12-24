@@ -17,7 +17,7 @@ export const MUESTRAS = {
       enlace: "https://commons.wikimedia.org/wiki/File:Onion_epidermis_(microscopic_image)_007533277M.jpg" } },
   // 23 dic (modo noche): la mejilla azul del microscopio (mejilla-40x.webp) salió de la misión. Ya enfocada se ve como
   // manchas y no deja decidir si las células están sueltas ni cómo es su orilla. Además «la azul es animal» se pasaba
-  // de un alumno a otro. Quedan tres muestras: dos de planta y una de animal.
+  // de un alumno a otro.
   // 23 dic (decisión de Gato): una muestra animal que no es azul. Original de 2888 × 2888 px; aquí, un recorte de
   // 1300 px (sin agrandar ni reducir) con células en el centro, que es lo que el visor enseña al abrir. Sin metadatos.
   "mejilla-rosa": { foto: "fotos/mejilla-rosa.webp", reino: "animal", que: "mejilla", zona: [0.45, 0.62],
@@ -25,6 +25,11 @@ export const MUESTRAS = {
     credito: { titulo: "Buccal Epithelium Cells.jpg", autor: "Bondarev.gal", licencia: "CC BY 4.0",
       enlace: "https://commons.wikimedia.org/wiki/File:Buccal_Epithelium_Cells.jpg" } },
 };
+
+// 23 dic (decisión de Gato): la misión se resuelve por la orilla, la forma y el acomodo, no por el color. Solo entran
+// las dos laminillas teñidas de rosa (una de planta y una de animal): con la cebolla sin teñir quedaba el atajo «sin
+// color = planta». La cebolla sin teñir sigue en el reto del final, cuando ya se sabe en qué fijarse.
+export const MISION = ["cebolla-rosa", "mejilla-rosa"];
 
 export const QUE_ES = { cebolla: "Epidermis de cebolla", mejilla: "Células de la mejilla" };
 
