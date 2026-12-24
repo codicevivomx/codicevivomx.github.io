@@ -123,7 +123,7 @@ for (const [ancho, alto] of ANCHOS) {
       if (ya && await A.evalua(ya)) { await seguirHasta(cond, 70000, "dos latidos seguidos"); continue; }
       let e = await est();
       if (e.papel.mojado >= 1) await quitarPapel();
-      if (e.charco < 4) { await gotas(3400, fotos.gotas, tipo); fotos.gotas = null; }
+      if (e.charco < 1) { await gotas(900, fotos.gotas, tipo); fotos.gotas = null; }
       e = await est();
       if (!e.papel.puesto) { await ponerPapel(fotos.papel); fotos.papel = null; }
       await (seguir ? seguirHasta : hasta)(`${cond} || __sub.estado().charco < 1 || __sub.estado().papel.mojado >= 1`, 30000, "charco o papel");

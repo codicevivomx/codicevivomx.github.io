@@ -30,12 +30,12 @@ try {
     for (const [nombre, ancho, alto, movil, dpr, calidad] of [["cel", 412, 915, true, 3, "deluxe"], ["cel-alta", 412, 915, true, 3, "alta"], ["cel-ligera", 412, 915, true, 3, "ligera"], ["proyector", 1280, 720, false, 1.5, "deluxe"]]) {
       await A.abrir(`interactivos/sub-paramecio/index.html?calidad=${calidad}&semilla=11`, { ancho, alto, movil, dpr, listo: LISTO }); await investigar();
       const GOTAS = (n) => `(async () => { const b = (h) => document.querySelector('[data-hacer="' + h + '"]').click(); for (let i = 0; i < ${n}; i++) { b("gota"); await new Promise((r) => setTimeout(r, 900)); } b("papel"); return true; })()`;
-      await A.evalua(GOTAS(8));                            // primero la metilcelulosa (el gotero empieza en su frasco)
+      await A.evalua(GOTAS(1));                            // primero la metilcelulosa (el gotero empieza en su frasco)
       await hasta("__sub.estado().frenados", 60000);
       await A.evalua(`(() => { const b = (h) => document.querySelector('[data-hacer="' + h + '"]').click(); b("papel"); b("cargar-levadura"); return true; })()`);
       await A.w(1200);
       await A.evalua(SEGUIR);
-      await A.evalua(GOTAS(5));
+      await A.evalua(GOTAS(1));
       await hasta("__sub.estado().alimento >= 4", 90000);
       await A.w(300);
       await A.foto(`interfaz-${nombre}.png`);
