@@ -41,12 +41,22 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, compr
     if (m.method === "Network.loadingFailed" && !m.params.canceled) consola.push("RED " + m.params.errorText);
     if (m.method === "Network.responseReceived" && m.params.response.status >= 400) consola.push("HTTP " + m.params.response.status + " " + m.params.response.url);
   });
-  const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  const manda = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  // Nadie levanta dos dedos en el mismo instante. Si la prueba lo hace, al cambiar de página Chrome ya no entrega «touchstart» ni «pointerdown», solo
+  // clic de ratón (24 dic, probar-toques-navegar.mjs: caminos 3, 11 y 12). Aquí se levantan uno por uno, para todas las pruebas.
+  let dedos = /** @type {any[]} */ ([]);
+  const cdp = async (method, params = {}) => {
+    if (method === "Input.dispatchTouchEvent" && !sinFijar.includes("dedos")) {
+      if (params.type === "touchEnd" && !params.touchPoints?.length) while (dedos.length > 1) { dedos = dedos.slice(0, -1); await manda(method, { ...params, touchPoints: dedos }); }
+      dedos = params.type === "touchCancel" ? [] : params.touchPoints || [];
+    }
+    return manda(method, params);
+  };
   const evalua = async (expr) => { const r = (await cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true })).result; if (r.exceptionDetails) throw new Error(expr.slice(0, 80) + " → " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text)); return r.result.value; };
   await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable");
   // la máquina de GitHub pide «reducir movimiento» y la PC no: aquí se fija una vez, con animaciones, y todas prueban lo mismo en los dos lados.
   // La suite que revisa la página quieta lo pide ella (Emulation.setEmulatedMedia con «reduce») y al terminar regresa a «no-preference».
-  // «sinFijar»: solo para probar-toques-navegar.mjs, que busca cuál de estos dos ajustes («media», «toque») le quita el dedo a la página.
+  // «sinFijar»: solo para probar-toques-navegar.mjs, que busca qué ajuste («media», «dedos») le quita el dedo a la página.
   if (!sinFijar.includes("media")) await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
   let MOVIL = true;
   const A = { w, cdp, evalua, consola,
@@ -57,8 +67,6 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, compr
       await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
       await cdp("Page.navigate", { url: `http://localhost:${puerto}/${url}` });
       for (let i = 0; i < 80; i++) { if (await evalua(listo).catch(() => false)) break; await w(400); }
-      // otra vez, ya en la página nueva: puesto solo antes de navegar, Chrome a veces deja el toque como clic de ratón y el dedo no le llega (24 dic, mesas de Maitl)
-      if (!sinFijar.includes("toque")) { await cdp("Emulation.setTouchEmulationEnabled", { enabled: false }); await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 }); }
       await w(1200);
     },
     async puntero(tipo, x, y) {
