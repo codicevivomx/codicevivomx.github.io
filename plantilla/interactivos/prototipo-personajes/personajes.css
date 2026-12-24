@@ -1,0 +1,38 @@
+/* Ser el personaje: el 3D ocupa la pantalla y la interfaz flota encima. Colores, botones y movimiento, de la Interfaz 1.0; lo de la probeta es copia de la de E */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; -webkit-text-size-adjust: 100%; }
+#app { position: fixed; inset: 0; color: #f4f8ff; -webkit-user-select: none; user-select: none; touch-action: none; background: #0a1220; }
+#dentro, #manejo, #fuera, #visor, #parpado { position: absolute; inset: 0; } #manejo, #fuera { pointer-events: none; } #manejo > *, #fuera button { pointer-events: auto; }
+#agua, #marcas, #tres { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } #tres, #marcas, #visor, #parpado, #dice, #fichas { pointer-events: none !important; }
+[hidden] { display: none !important; }
+
+/* afuera: título arriba, botones abajo y los toques sobre cada cosa */
+#cabeza { position: absolute; inset: 0 0 auto; padding: calc(env(safe-area-inset-top) + 20px) 22px 0; text-align: center; transition: opacity .3s; }
+#t1 { margin: 0; font-size: clamp(30px, calc(22px + 1.9vw), 72px); line-height: 1.06; letter-spacing: -.032em; font-weight: 780; text-wrap: balance; } #t2 { margin: var(--s2) auto 0; max-width: 30em; font-size: var(--t-texto); line-height: 1.35; color: #d5deec; text-wrap: balance; }
+#pie { position: absolute; inset: auto 0 0; padding: 0 20px calc(env(safe-area-inset-bottom) + 20px); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); } #pie .boton { flex: 0 1 auto; }
+#toques button { position: absolute; border: 0; padding: 0; background: none; color: #fff; cursor: pointer; border-radius: 28px; font: inherit; -webkit-tap-highlight-color: transparent; } #toques button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+#toques .cosa { min-width: var(--toque); min-height: var(--toque); translate: -50% -50%; } #toques .cosa span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; align-items: center; gap: 7px; min-height: var(--toque); padding: 0 var(--s4); border-radius: 99px; background: #fff; color: #0d1015; font-weight: 720; font-size: var(--t-texto); white-space: nowrap; box-shadow: 0 0 0 0 #fff8, 0 8px 22px -8px #000; animation: late 1.6s infinite; }
+#toques .cosa:active span { scale: .94; } @keyframes late { 55%, 100% { box-shadow: 0 0 0 16px #fff0, 0 8px 22px -8px #000; } }
+#carga { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; background: #0a1220; font-weight: 650; font-size: 20px; transition: opacity .5s; } #carga.va { opacity: 0; pointer-events: none; }
+
+/* el ojo: el párpado es del color de la pupila y se abre; el visor es la orilla de los lentes, por dentro */
+@property --abre { syntax: "<number>"; inherits: false; initial-value: 0; }
+#parpado { --abre: 0; background: #1c191f; opacity: 0; mask: radial-gradient(ellipse 88% calc(120% * var(--abre) + .01px) at 50% 50%, #0000 calc(100% - 26% * var(--abre)), #000 100%); }
+#visor { opacity: 0; box-shadow: inset 0 0 0 10px #bfdcea70, inset 0 0 46px 26px #bfdcea52; border-radius: 30% / 17%; scale: 1.02; } #visor::after { content: ""; position: absolute; left: 50%; bottom: -6%; width: 26%; height: 16%; translate: -50%; border-radius: 50% 50% 0 0; background: #bfdcea40; filter: blur(12px); }
+
+/* adentro: copia de prototipo-probeta/prototipo.css */
+#marcas text { font-family: Inter, system-ui, sans-serif; font-weight: 700; fill: #fff; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #0a1220; stroke-linejoin: round; }
+#marcas .raya { stroke: #fff; fill: none; } #marcas .banda { stroke: #ff9f1c; fill: none; stroke-linecap: round; } #marcas .sombra { stroke: #050a14; opacity: .45; fill: none; } #marcas .asa { fill: #ff9f1c; } #marcas .cifra { fill: #0d1015; stroke: none; text-anchor: middle; } #marcas .medida { stroke: #7fe3ff; fill: none; stroke-linecap: round; } #marcas .cuanto { fill: #c9f4ff; } #marcas .flecha { fill: none; stroke: #ff9f1c; stroke-linecap: round; stroke-linejoin: round; }
+.agarre { position: absolute; touch-action: none; cursor: grab; border-radius: 24px; } .agarre:active { cursor: grabbing; } .agarre:focus-visible { outline: 3px solid #7fe3ff; outline-offset: 2px; }
+#dice { position: absolute; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 18px) 76px 26px 20px; background: linear-gradient(#0a1220 72%, #0a122000); }
+#titulo { margin: 0; font-size: calc(26px * var(--e)); line-height: 1.12; letter-spacing: -.02em; font-weight: 750; text-wrap: balance; } #texto { margin: var(--s2) 0 0; font-size: calc(17px * var(--e)); line-height: 1.38; color: #d5deec; text-wrap: pretty; } #texto b { color: #fff; }
+.ax #sigue { position: absolute; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 20px); }
+#sonido { position: absolute; right: 14px; top: calc(env(safe-area-inset-top) + 14px); width: var(--toque); height: var(--toque); border: 0; border-radius: 50%; background: #1b2942; color: #f4f8ff; cursor: pointer; padding: 0; } #sonido svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: auto; } #sonido .tacha, #sonido[aria-pressed=false] .onda { display: none; } #sonido[aria-pressed=false] .tacha { display: inline; }
+.ax #estilo { position: absolute; right: 14px; top: calc(env(safe-area-inset-top) + 14px + var(--toque) + 10px); padding: 0; width: var(--toque); font-size: 12px; line-height: 1.1; min-height: var(--toque); }
+#fichas p { position: absolute; margin: 0; padding: calc(6px * var(--e)) calc(14px * var(--e)); border-radius: calc(14px * var(--e)); background: #0a1220e8; transform: translateX(-50%); text-align: center; font-size: calc(16px * var(--e)); line-height: 1.3; font-weight: 600; white-space: nowrap; } #fichas b { display: block; font-size: calc(24px * var(--e)); line-height: 1.15; }
+#sin3d { position: absolute; inset: auto 20px 40%; text-align: center; font-size: 18px; }
+@media (min-width: 900px) {
+  #dice { right: auto; top: 50%; left: 5vw; width: 31vw; padding: 0; transform: translateY(calc(-50% - 40px * var(--e))); background: none; } #dice::before { content: ""; position: absolute; z-index: -1; inset: calc(-30px * var(--e)); border-radius: calc(26px * var(--e)); background: #0a1220e8; }
+  #titulo { font-size: calc(38px * var(--e)); } #texto { font-size: calc(19px * var(--e)); margin-top: var(--s3); } .ax #sigue { left: 5vw; right: auto; width: auto; bottom: 14vh; }
+}
+@media (prefers-reduced-motion: reduce) { #toques .cosa span { animation: none; } }

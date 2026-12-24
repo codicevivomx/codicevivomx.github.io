@@ -1,0 +1,113 @@
+// Ser el personaje: 1) elige quién · 2) se prepara · 3) la cámara entra a su ojo · 4) baja la piedra con sus manos · 5) la cámara sale y se ve su reacción.
+// Un solo lienzo de three para lo de afuera y para las manos; el agua es la de E y va detrás. La elección se guarda solo en este aparato.
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { crearVestidor, COMO } from "./vestidor.js";
+import { crearMisManos } from "./mis-manos.js";
+import { crearProbeta } from "./probeta.js";
+import { ESTILOS } from "../manos/personaje.js";
+import { suave, limitar, mezcla } from "../../pagina/ritmo.js";
+
+const $ = (id) => /** @type {any} */ (document.getElementById(id)), q = new URLSearchParams(location.search), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, app = $("app");
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), CLAVE = "amoxtli-personaje", guarda = { lee() { try { return localStorage.getItem(CLAVE); } catch { return null; } }, pon(v) { try { localStorage.setItem(CLAVE, v); } catch { /* sin permiso: solo se vuelve a elegir */ } } };
+const espera = (s) => new Promise((r) => { const fin = reloj + s; esperas.push([fin, r]); }), esperas = []; let reloj = 0;
+if (innerWidth >= 1700) app.dataset.tamano = "proyector";
+
+const proto = crearProbeta({ alCuadro: (p) => { manos?.pon(p); }, alFinal: () => salir() }), Q = proto.calidad;
+const renderer = new THREE.WebGLRenderer({ canvas: $("tres"), antialias: Q.p.antialias, alpha: true, powerPreference: "high-performance" }), lienzo = { value: new THREE.Vector2(1, 1) }; renderer.setClearColor(0, 0); renderer.autoClear = true;
+const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), C = new THREE.PerspectiveCamera(26, 1, 0.05, 12);
+let manos = null, etapa = "carga", quien = null, turno = 0;
+const vest = await crearVestidor({ renderer, cargador, quieto }); manos = await crearMisManos({ renderer, cargador, lienzo, quieto });
+
+// ---------------------------------------------------------------- la cámara de afuera: a dónde mira, qué tan lejos y qué hueco de la pantalla usa
+const cam = { mira: V(0, 1, 0), dist: 6, el: 0.06, ox: 0, oy: 0 }; let vuelo = null;
+const e = () => +getComputedStyle(app).getPropertyValue("--e") || 1;
+/** Cabe una caja de ancho × alto (en alumnos) centrada en «c», en el hueco entre «arriba» y «abajo» (px). */
+function cabe(c, ancho, alto, arriba, abajo, el = 0.06) { const W = innerWidth, H = innerHeight, t = Math.tan(C.fov * Math.PI / 360), hueco = Math.max(120, abajo - arriba), px = Math.min(hueco / alto, W / ancho); return { mira: c, dist: H / px / 2 / t, el, ox: 0, oy: H / 2 - (arriba + abajo) / 2 }; }
+function encuadre(et = etapa) {
+  const H = innerHeight, arriba = $("cabeza").getBoundingClientRect().bottom + 6, abajo = H - ($("pie").offsetHeight || 20) - 4;
+  if (et === "prepara") return cabe(V(0.2, 0.52, 0), 1.0, 1.2, arriba, abajo);
+  if (et === "fin") return cabe(V(0, 0.6, 0.1), 1.02, 1.12, arriba, abajo, 0.1);
+  return vest.vertical ? cabe(V(0, 1.03, 0), 1.36, 2.24, arriba, abajo, 0.05) : cabe(V(0, 0.55, 0), 2.65, 1.28, arriba, abajo, 0.07);
+}
+function aplica(c) { const b = Math.cos(c.el) * c.dist; C.position.set(c.mira.x, c.mira.y + Math.sin(c.el) * c.dist, c.mira.z + b); C.lookAt(c.mira); C.near = Math.max(0.002, c.dist * 0.12); C.far = c.dist + 9; C.aspect = innerWidth / innerHeight; C.setViewOffset(innerWidth, innerHeight, c.ox, c.oy, innerWidth, innerHeight); C.updateMatrixWorld(); }
+/** Vuela sin corte: la distancia cambia por proporción (se siente parejo) y lo que se mira se queda en su lugar mientras uno se acerca. */
+function vuela(meta, dura, alPaso) { if (quieto) dura = 0.01; const d = { mira: cam.mira.clone(), dist: cam.dist, el: cam.el, ox: cam.ox, oy: cam.oy }; return new Promise((r) => { vuelo?.r(); vuelo = { d, meta, t: 0, dura, r, alPaso }; }); }
+function mueve(dt) {
+  if (vuelo) {
+    const v = vuelo; v.t = Math.min(1, v.t + dt / v.dura); const m = typeof v.meta === "function" ? v.meta() : v.meta, u = suave(v.t), zoom = Math.abs(Math.log(m.dist / v.d.dist)) > 1.2, k = zoom ? u * u * (1.6 - 0.6 * u) : u; cam.dist = v.d.dist * (m.dist / v.d.dist) ** (m.dist < v.d.dist ? k : zoom ? 1 - (1 - u) ** 1.7 : u);
+    const w = zoom ? limitar((v.d.dist - cam.dist) / (v.d.dist - m.dist)) : u; cam.mira.lerpVectors(v.d.mira, m.mira, w); cam.el = mezcla(v.d.el, m.el, w); cam.ox = mezcla(v.d.ox, m.ox, w); cam.oy = mezcla(v.d.oy, m.oy, w); v.alPaso?.(v.t);
+    if (v.t >= 1) { vuelo = null; v.r(); }
+  }
+  aplica(cam);
+}
+const alOjo = () => { const t = vest.ojo(vest.A[quien]), W = innerWidth, H = innerHeight; return { mira: t, dist: Math.min(0.018, 0.0185 * H / Math.hypot(W, H)), el: 0, ox: 0, oy: 0 }; };
+
+// ---------------------------------------------------------------- lo de encima
+function dice(t1, t2 = "") { $("t1").textContent = t1; $("t2").textContent = t2; }
+function boton(texto, clase, hace) { const b = document.createElement("button"); b.type = "button"; b.className = "boton " + clase; b.textContent = texto; b.onclick = hace; return b; }
+const pie = (...B) => $("pie").replaceChildren(...B);
+/** Un botón de verdad sobre cada cosa del 3D: se toca con el dedo, con el ratón o con el teclado. */
+let toques = [];
+function ponToques(L) { toques = L; $("toques").replaceChildren(...L.map((t) => { const b = document.createElement("button"); b.type = "button"; if (t.nombre) { b.className = "cosa"; const s = document.createElement("span"); s.textContent = t.nombre; b.append(s); } b.setAttribute("aria-label", t.voz || t.nombre); if (t.elegido) b.setAttribute("aria-pressed", String(t.elegido())); b.onclick = t.hace; t.b = b; return b; })); }
+const p3 = V(), px = (v) => { p3.copy(v).project(C); return [(p3.x + 1) / 2 * innerWidth, (1 - p3.y) / 2 * innerHeight]; };
+function sigueToques() { for (const t of toques) { if (t.caja) { const [a, b] = t.caja().map((v) => px(v)); t.b.style.cssText = `left:${Math.min(a[0], b[0])}px;top:${Math.min(a[1], b[1])}px;width:${Math.abs(a[0] - b[0])}px;height:${Math.abs(a[1] - b[1])}px`; } else { const [x, y] = px(t.punto()), m = t.b.firstChild?.offsetWidth / 2 + 10 || 40; t.b.style.left = limitar(x, m, innerWidth - m) + "px"; t.b.style.top = y + "px"; } } }
+
+// ---------------------------------------------------------------- 1) elegir
+function elige(previo = null) {
+  etapa = "elige"; turno++; quien = previo; $("fuera").hidden = false; $("manejo").hidden = $("dentro").hidden = true; proto.apaga(); $("visor").style.opacity = 0;
+  vest.acomoda(innerWidth / innerHeight < 0.95); vest.modo("elige", quien); dice("¿Quién quieres ser?", "Toca a alguien."); ponPie();
+  ponToques(vest.IDS.map((id) => ({ voz: COMO[id], elegido: () => quien === id, hace: () => saluda(id), caja: () => { const g = vest.A[id].g, r = vest.vertical ? 0.31 : 0.33; return [g.position.clone().add(V(-r, 1.06, 0)), g.position.clone().add(V(r, 0, 0))]; } })));
+}
+function ponPie() { const sin = boton("Sin personaje", "sobre", () => entra(null)); pie(...(quien ? [boton("Quiero ser yo", "principal", () => prepara()), sin] : [sin])); if (quien) $("pie").firstChild.textContent = "Seré yo"; }
+function saluda(id) {
+  const nuevo = quien !== id; if (quien && nuevo) vest.pasa(vest.A[quien], "espera"); quien = id; vest.foco(id); vest.pasa(vest.A[id], "saluda"); proto.suena.suena("protector.cambia", { fuerza: 0.25 }); navigator.vibrate?.(8);
+  for (const t of toques) t.b.setAttribute("aria-pressed", String(t.elegido())); if (nuevo) ponPie();
+}
+
+// ---------------------------------------------------------------- 2) prepararse: tres cosas, en el orden que quiera
+async function prepara() {
+  const id = quien, a = vest.A[id], mio = ++turno; guarda.pon(id); etapa = "prepara"; ponToques([]); vest.cuelgaTodo(a); vest.desviste(a); vest.modo("prepara", id); vest.cuelgaTodo(a); vest.pasa(a, "atento");
+  dice("Prepárate", "Toca lo que falta."); pie(boton("Saltar", "sobre", () => { vest.viste(a); vest.pasa(a, "listo"); mirar(); })); manos.viste(id); vuela(encuadre, 0.8);
+  const cosas = [["pelo", a.recoge ? "Cabello" : "Cabello", () => a.g.localToWorld(V(-0.02, 1.09, 0))], ["bata", "Bata", () => vest.donde.bata.clone()], ["lentes", "Lentes", () => vest.donde.lentes.clone().add(V(0.02, 0.09, 0))]];
+  const pinta = () => { const faltan = cosas.filter(([k]) => !a.hechos[k]); a.siguiente = faltan[0]?.[0]; ponToques(faltan.map(([k, nombre, punto]) => ({ nombre, punto, hace: () => toca(k) }))); };
+  let cola = Promise.resolve();
+  function toca(k) { if (a.hechos[k]) return; a.hechos[k] = 1; pinta(); cola = cola.then(async () => { if (mio !== turno) return; vest.pasa(a, k); proto.suena.suena("protector.cambia", { fuerza: 0.4 }); await espera(vest.DURA[k]); if (mio !== turno) return; if (Object.keys(a.hechos).length === 3 && k === ultimo()) { vest.pasa(a, "listo"); dice("¡Listo!"); await espera(vest.DURA.listo); if (mio === turno) mirar(); } else vest.pasa(a, "atento"); }); orden.push(k); }
+  const orden = [], ultimo = () => orden.at(-1); pinta();
+}
+
+// ---------------------------------------------------------------- 3) la cámara entra a su ojo, sin corte
+const parpado = $("parpado"); function abre(v, o = 1) { parpado.style.opacity = o; parpado.style.setProperty("--abre", v); }
+async function mirar() {
+  const a = vest.A[quien], mio = ++turno; etapa = "entra"; ponToques([]); pie(); dice(""); vest.pasa(a, "ojos"); const listas = manos.viste(quien);
+  await espera(0.25); await vuela(alOjo, 1.7, (t) => abre(0, limitar((t - 0.86) / 0.12))); await listas; if (mio === turno) adentro(true);
+}
+async function entra(id) { quien = id; if (!id) { guarda.pon("ninguno"); turno++; ponToques([]); pie(); await manos.viste(null); adentro(false); } }
+/** Se abre el párpado: primero se ven las manos y luego, la probeta. */
+async function adentro(conOjo) {
+  const mio = ++turno; etapa = "dentro"; vest.modo("ojos", quien); $("fuera").hidden = true; $("dentro").hidden = $("manejo").hidden = false; $("dice").style.opacity = 0; proto.prende(); await espera(0.05); $("estilo").hidden = !quien; manos.etapa("presenta"); $("visor").style.opacity = conOjo ? 1 : 0;
+  if (conOjo && !quieto) anima(0.95, (t) => abre(t < 0.3 ? 0.42 * suave(t / 0.3) : t < 0.46 ? 0.42 - 0.3 * suave((t - 0.3) / 0.16) : 0.12 + 1.6 * suave((t - 0.46) / 0.54))).then(() => abre(1, 0)); else abre(1, 0);
+  await espera(quieto ? 1 : 2.8); if (mio !== turno) return; manos.etapa("agua"); anima(0.4, (t) => { $("dice").style.opacity = t; $("visor").style.opacity = conOjo ? 1 - t : 0; });
+}
+
+// ---------------------------------------------------------------- 5) la cámara sale y se ve su cara
+async function salir() {
+  if (!quien) return elige(null); const a = vest.A[quien], mio = ++turno; $("manejo").hidden = true; if (!quieto) await anima(0.4, (t) => abre(1.72 * (1 - suave(t))));
+  if (mio !== turno) return; abre(0); etapa = "fin"; proto.apaga(); $("dentro").hidden = true; $("fuera").hidden = false; vest.viste(a); vest.modo("fin", quien); vest.pasa(a, "ojos"); dice("Pesa más y subió menos", "¿También pusiste esa cara?"); pie(boton("Otra vez", "principal", () => { mirar(); }), boton("Ser alguien más", "sobre", () => { vest.pasa(a, "espera"); elige(null); vuela(encuadre, 0.8); }));
+  await espera(0.05); Object.assign(cam, alOjo()); anima(0.25, (t) => abre(0, 1 - t)); vuela(encuadre, 1.25); await espera(0.75); if (mio === turno) { vest.pasa(a, "sorpresa"); }
+}
+
+// ---------------------------------------------------------------- el tiempo
+const animas = []; function anima(dura, hace) { return new Promise((r) => { animas.push({ t: 0, dura, hace, r }); }); }
+$("estilo").onclick = () => { const L = Object.keys(ESTILOS), i = (L.indexOf($("estilo").dataset.v) + 1) % L.length; ponEstilo(L[i]); }; function ponEstilo(n) { $("estilo").dataset.v = n; $("estilo").textContent = ESTILOS[n].nombre; $("estilo").style.fontSize = ESTILOS[n].nombre.length > 7 ? "9px" : ""; $("estilo").setAttribute("aria-label", `Mano transparente: ${ESTILOS[n].nombre}. Tocar para cambiar`); manos.estilo(n); }
+function medida() { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr())); renderer.setSize(innerWidth, innerHeight, false); renderer.getDrawingBufferSize(lienzo.value); if (etapa === "elige") { const v = innerWidth / innerHeight < 0.95; if (v !== vest.vertical) { vest.acomoda(v); vest.modo("elige", quien); } } if (!vuelo && ["elige", "prepara", "fin"].includes(etapa)) Object.assign(cam, encuadre()); }
+addEventListener("resize", medida); let t0 = 0, dprAntes = 0;
+function cuadro(ahora) {
+  requestAnimationFrame(cuadro); const dt = Math.min(0.05, (ahora - t0) / 1000 || 0.016); t0 = ahora; reloj += dt; for (let i = esperas.length; i--;) if (reloj >= esperas[i][0]) esperas.splice(i, 1)[0][1]();
+  for (let i = animas.length; i--;) { const a = animas[i]; a.t = Math.min(1, a.t + dt / a.dura); a.hace(a.t); if (a.t >= 1) { animas.splice(i, 1); a.r(); } }
+  if (Q.dpr() !== dprAntes) { dprAntes = Q.dpr(); medida(); } if (etapa === "dentro") { manos.paso(dt); renderer.render(manos.escena, manos.camara); } else { mueve(dt); vest.paso(dt, C); renderer.render(vest.escena, C); if (toques.length) sigueToques(); } Q.cuadro?.(ahora);
+}
+ponEstilo("suave"); const antes = guarda.lee(); medida(); elige(vest.IDS.includes(antes) ? antes : null); Object.assign(cam, encuadre()); requestAnimationFrame(cuadro); $("carga").classList.add("va"); setTimeout(() => $("carga").remove(), 600);
+document.fonts?.ready.then(medida);
+/** @type {any} */ (window).__perso = { elige, saluda, prepara, mirar, adentro, salir, vest, manos, proto, cam, C, ver: () => ({ etapa, quien, clara: manos.clara(), reloj }), poner(id) { quien = id; }, toques: () => toques };

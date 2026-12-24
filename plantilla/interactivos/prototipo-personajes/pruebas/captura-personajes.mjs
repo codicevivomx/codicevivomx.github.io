@@ -1,0 +1,26 @@
+// Tiras de la historia completa, con reloj de mentiras: cada cuadro sale en su momento exacto. Con turno:
+//   CARRIL=F node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs captura-personajes "node plantilla/interactivos/prototipo-personajes/pruebas/captura-personajes.mjs <salida> <orden.json>"
+// orden.json: [{ n: "tira", w, h, movil, quieto, id, pasos: [["js", segundos, cada]] }] · Si el archivo cambia en los 50 s siguientes, corre lo nuevo sin soltar el turno (tope 8 min).
+import { appendFileSync, readFileSync, writeFileSync, statSync } from "node:fs"; import { join } from "node:path"; import { spawnSync } from "node:child_process";
+import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
+const [salida, orden] = process.argv.slice(2), A = await arrancar({ raiz: process.cwd(), puerto: 8056, salida, gpu: true }), t0 = Date.now();
+const RELOJ = `if(!location.search.includes("vivo")){(()=>{let t=0,id=0;const Q=new Map();window.requestAnimationFrame=(f)=>{Q.set(++id,f);return id};window.cancelAnimationFrame=(i)=>Q.delete(i);const d0=Date.now();performance.now=()=>t;Date.now=()=>d0+t;window.__reloj=(ms)=>{t+=ms;const L=[...Q.values()];Q.clear();for(const f of L)f(t)};})()}`;
+await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: RELOJ });
+const foto = async () => Buffer.from((await A.cdp("Page.captureScreenshot", { format: "jpeg", quality: 90 })).result.data, "base64");
+const dice = (...x) => { console.log(...x); appendFileSync(join(salida, "registro.txt"), x.join(" ") + "\n"); };
+async function una(T) {
+  A.consola.length = 0; const w = T.w || 433, h = T.h || 936, movil = T.movil ?? w < 700; await A.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: T.quieto ? "reduce" : "no-preference" }] });
+  try {
+    await A.abrir(`plantilla/interactivos/prototipo-personajes/?${T.consulta || ""}`, { ancho: w, alto: h, movil, dpr: T.dpr || 1, listo: "!!window.__perso" }); let i = 0, info = [];
+    for (const [js, dura, cada = 0.25] of T.pasos) {
+      if (js) { const r = await A.evalua(`(async()=>{${js}})()`); if (r != null) info.push(r); } if (!dura) continue; const n = Math.round(dura / cada);
+      if (T.vivo) { await A.w(dura * 1000); writeFileSync(join(salida, `${T.n}-${String(i++).padStart(3, "0")}.jpg`), await foto()); continue; }
+      for (let k = 0; k < n; k++) { const m = Math.max(1, Math.round(cada * 48)); await A.evalua(`(async()=>{for(let j=0;j<${m};j++){__reloj(${cada * 1000 / m});if(j%6==5)await new Promise(r=>setTimeout(r));}await new Promise(r=>setTimeout(r));return 1})()`); writeFileSync(join(salida, `${T.n}-${String(i++).padStart(3, "0")}.jpg`), await foto()); }
+    }
+    if (i > 1 && T.col) spawnSync("ffmpeg", ["-v", "error", "-y", "-framerate", "1", "-i", join(salida, `${T.n}-%03d.jpg`), "-vf", `scale=${T.mini || 240}:-1,tile=${T.col}x${Math.ceil(i / T.col)}`, "-frames:v", "1", join(salida, `${T.n}.png`)]);
+    dice(T.n, i, "cuadros", JSON.stringify(info), await A.evalua("JSON.stringify(__perso.ver())"));
+  } catch (e) { dice(T.n, "FALLA", e.message.slice(0, 700)); }
+  if (A.consola.length) dice("  consola:", [...new Set(A.consola)].slice(0, 6).join(" | ").slice(0, 1500));
+}
+let visto = 0, ocioso = Date.now(); while (Date.now() - t0 < 480000 && Date.now() - ocioso < 50000) { const m = statSync(orden).mtimeMs; if (m !== visto) { visto = m; let L = []; try { L = JSON.parse(readFileSync(orden, "utf8")); } catch { dice("orden mal escrita"); } for (const T of L) await una(T); dice("LISTO", new Date().toISOString().slice(11, 19)); ocioso = Date.now(); } await A.w(700); }
+await A.cerrar?.(); process.exit(0);

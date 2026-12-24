@@ -1,11 +1,13 @@
 // alumno.mjs — modela a los alumnos (cuerpo, manos, peinados y accesorios) con volumen.mjs, les pone esqueleto y escribe el .glb.
 //     node plantilla/pagina/modelos/fuentes/alumno.mjs            → modelos/alumnos.glb (lo comprime exportar.sh)
+//     PERSONAJES=1 node …/alumno.mjs <salida>                     → los mismos con meñique, bata, y el pelo suelto y recogido (interactivos/proto-personajes)
 // Personajes propios: nadie real, sin escudo ni uniforme. De pie, viendo a +Z; la izquierda del personaje es +X. Mide 1 (la página lo escala).
 // Cada vértice lleva en su color: r = qué parte es (la página le da el color) · g = luz que le llega (sombra de rincón).
 import { writeFileSync } from "node:fs";
 import { Worker, isMainThread, parentPort } from "node:worker_threads";
 import { fileURLToPath } from "node:url";
 import { esfera, elipsoide, tramo, mechon, caja, anillo, une, quita, comun, espejo, engorda, arruga, coloca, malla, limitar } from "./volumen.mjs";
+const COMPLETO = !!process.env.PERSONAJES;
 export const PARTE = { piel: 0, pelo: 1, ropa: 2, puno: 3, pantalon: 4, tenis: 5, suela: 6, cordon: 7, extra: 8 };
 const { sin, cos, atan2, hypot, exp, PI } = Math;
 const suma = (a, b, t = 1) => a.map((v, i) => v + b[i] * t), cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unidad = (a) => { const l = hypot(...a); return a.map((v) => v / l); };
@@ -15,8 +17,9 @@ const voltea = ([x, y, z]) => [-x, y, z];
 const HOMBRO = [0.094, 0.562, -0.004], DB = unidad([0.5, -0.866, 0]), DA = unidad([0.36, -0.9, 0.24]), CODO = suma(HOMBRO, DB, 0.132), MUNECA = suma(CODO, DA, 0.126);
 const MY = DA, MX = unidad([-0.3 * 0, 0.258, 0.966]), MZ = cruz(MX, MY).map((v) => v), MX2 = cruz(MY, MZ);   // mano: Y hacia los dedos, X hacia el pulgar, Z el dorso
 const uz = unidad(MZ), ux = unidad(MX2), GM = 1.24, enMano = ([x, y, z]) => suma(suma(suma(MUNECA, ux, x * GM), MY, y * GM), uz, z * GM);      // GM: manos grandes, que se lea lo que hacen
-const DEDOS = [["ind", 0.0215, 0.0645, 0.12], ["med", 0, 0.069, 0], ["anu", -0.0215, 0.063, -0.12]];          // nombre, x, dónde nace, cuánto se abre
-const FAL = 0.0262, RD = 0.0118;
+const DEDOS = COMPLETO ? [["ind", 0.0243, 0.0635, 0.13], ["med", 0.0081, 0.0685, 0.03], ["anu", -0.0081, 0.066, -0.06], ["men", -0.0236, 0.0575, -0.19]]
+  : [["ind", 0.0215, 0.0645, 0.12], ["med", 0, 0.069, 0], ["anu", -0.0215, 0.063, -0.12]];          // nombre, x, dónde nace, cuánto se abre
+const FAL = 0.0262, RD = COMPLETO ? 0.0098 : 0.0118;
 const HUESOS = [["raiz", null, [0, 0.37, 0]], ["pecho", "raiz", [0, 0.455, 0]], ["cabeza", "pecho", [0, 0.615, 0]], ["copete", "cabeza", [0, 0.92, -0.03]]];
 for (const [l, m] of [["i", (p) => p], ["d", voltea]]) {
   const h = (n, p, x) => HUESOS.push([n + "_" + l, p === "pecho" || p === "raiz" ? p : p + "_" + l, m(x)]);
@@ -64,6 +67,7 @@ const mano = enSitio(une(0.013, palma, pulgar)), dedos = DEDOS.map((d) => enSiti
 const casco = (e = 1) => elipsoide([0, 0.79, -0.014], [0.176 * e, 0.162 * e, 0.168 * e]);
 const hebras = (n, h) => (x, y, z) => { const a = atan2(z + 0.02, x); return h * onda(a, n, 3 * y) * limitar((0.96 - y) * 9); };
 const abre = (y = 0.7, r = [0.148, 0.128, 0.16], z = 0.165) => elipsoide([0, y, z], r);              // el hueco de la cara
+const melena = (puntos, radios, k = 0.012) => mechon(puntos, radios, k);
 const PEINADOS = {
   // rizos: bolitas revueltas sobre la cabeza, más grandes arriba
   rizos: {
@@ -118,6 +122,28 @@ const EXTRAS = {
   audifono: [[une(0.004, mechon([[0.166, 0.772, -0.012], [0.176, 0.765, -0.032], [0.172, 0.735, -0.04]], [0.007, 0.0105, 0.0085], 0.004), mechon([[0.166, 0.772, -0.012], [0.174, 0.755, 0.004], [0.17, 0.737, 0]], [0.0036, 0.0036, 0.0075], 0.003)), "extra", "cabeza", [[0.14, 0.71, -0.06], [0.2, 0.8, 0.03]], 0.0056]],
 };
 
+// ---------------------------------------------------------------- para prepararse (solo con PERSONAJES=1)
+if (COMPLETO) {
+  const { chongo, trenza } = PEINADOS, lado = [1, -1], ancha = [[-0.24, 0.4, -0.27], [0.24, 0.98, 0.14]];
+  PEINADOS.atado_chongo = { partes: [chongo.partes.pop()], extra: chongo.extra }; delete chongo.extra;
+  PEINADOS.atado_trenza = { partes: trenza.partes.splice(3), extra: trenza.extra }; delete trenza.extra;
+  // suelto: cae por la espalda y se abre en los hombros; dos mechones vienen al frente
+  PEINADOS.suelto_chongo = { partes: [[arruga(une(0.022, ...[-0.12, -0.06, 0, 0.06, 0.12].map((x, i) => melena([[x * 0.7, 0.93, -0.09], [x * 1.15, 0.84, -0.165], [x * 1.3, 0.72, -0.18], [x * 1.42, 0.6, -0.175], [x * 1.5 + 0.012 * (i - 2), 0.485 + 0.012 * (i % 2), -0.15]], [0.045, 0.052, 0.05, 0.044, 0.006]))), (x, y, z) => 0.0032 * sin(x * 190 + 6 * y)), "cabeza", ancha, 0.0115],
+    ...lado.map((s) => [melena([[s * 0.15, 0.83, -0.02], [s * 0.176, 0.74, 0.005], [s * 0.165, 0.64, 0.035], [s * 0.15, 0.55, 0.075], [s * 0.135, 0.49, 0.09]], [0.026, 0.03, 0.03, 0.024, 0.003]), "cabeza", [[s > 0 ? 0.06 : -0.24, 0.45, -0.08], [s > 0 ? 0.24 : -0.06, 0.9, 0.14]], 0.0105])] };
+  PEINADOS.suelto_trenza = { partes: [[arruga(une(0.02, ...[-0.13, -0.078, -0.026, 0.026, 0.078, 0.13].map((x, i) => melena([[x * 0.6, 0.9, -0.11], [x * 1.1, 0.8, -0.17], [x * 1.25 + 0.012 * (i % 2 ? 1 : -1), 0.68, -0.18], [x * 1.3 - 0.012 * (i % 2 ? 1 : -1), 0.56, -0.18], [x * 1.4 + 0.01 * (i % 2 ? 1 : -1), 0.42, -0.155]], [0.04, 0.046, 0.046, 0.04, 0.005]))), (x, y, z) => 0.003 * sin(x * 170 + 26 * y)), "cabeza", [[-0.25, 0.36, -0.27], [0.25, 0.98, 0.0]], 0.0115],
+    ...lado.map((s) => [melena([[s * 0.158, 0.72, 0.012], [s * 0.172, 0.65, 0.02], [s * 0.15, 0.575, 0.06], [s * 0.15, 0.49, 0.092]], [0.02, 0.026, 0.022, 0.003]), "cabeza", [[s > 0 ? 0.06 : -0.24, 0.44, -0.06], [s > 0 ? 0.24 : -0.06, 0.78, 0.14]], 0.0105])] };
+  // rizos sobre la frente, que la banda se lleva hacia atrás
+  PEINADOS.suelto_rizos = { partes: [[une(0.012, ...[[-0.105, 0.852, 0.108, 0.03], [-0.062, 0.838, 0.142, 0.031], [-0.018, 0.846, 0.153, 0.03], [0.03, 0.836, 0.151, 0.032], [0.076, 0.844, 0.136, 0.031], [0.115, 0.85, 0.1, 0.029], [-0.04, 0.872, 0.142, 0.032], [0.052, 0.874, 0.138, 0.033]].map(([x, y, z, q]) => esfera([x, y, z], q))), "cabeza", [[-0.16, 0.78, 0.04], [0.16, 0.93, 0.21]], 0.0105]] };
+  PEINADOS.atado_rizos = { partes: [], extra: [[comun(0.004, engorda(casco(1.06), 0.012), (x, y, z) => Math.abs(y - 0.905 + 0.55 * Math.abs(z - 0.06) * (z < 0.06 ? 0.55 : -0.2)) - 0.017), "cabeza", [[-0.23, 0.74, -0.22], [0.23, 0.98, 0.2]], 0.0105]] };
+  // la bata: abierta al frente, abajo hueca, con su manga hasta la muñeca
+  const abierta = (x, y, z) => z < 0 ? 1 : Math.abs(x) - (0.017 + 0.1 * Math.max(0, 0.42 - y) + 0.42 * Math.max(0, y - 0.5)), falda = (g) => (x, y, z) => { const k = limitar((0.47 - y) / 0.26), a = 0.124 + 0.036 * k - g, b = 0.106 + 0.03 * k - g; return (hypot(x / a, (z - 0.002) / b) - 1) * b; };
+  const fuera = une(0.03, engorda(torso, 0.018), comun(0.01, falda(0), (x, y) => Math.max(0.215 - y, y - 0.47))), dentro = une(0.03, engorda(torso, 0.006), comun(0.004, falda(0.012), (x, y) => Math.max(0.2 - y, y - 0.47)));
+  const bata = arruga(quita(0.006, fuera, dentro, abierta), (x, y, z) => 0.0022 * exp(-(((y - 0.27) / 0.06) ** 2)) * sin(atan2(z, x) * 11)), solapa = (x, y, z) => comun(0.003, engorda(torso, 0.026), caja([0.052 + 0.32 * (y - 0.53), y, 0.08], [0.02 * limitar((y - 0.445) / 0.08) + 0.001, 0.2, 0.09], 0.001))(x, y, z);
+  const mangaBata = arruga(une(0.02, tramo(HOMBRO, CODO, 0.055, 0.05), tramo(CODO, suma(MUNECA, DA, 0.004), 0.049, 0.043)), (x, y, z) => { const d = hypot(x - CODO[0], y - CODO[1], z); return 0.003 * exp(-((d / 0.045) ** 2)) * onda(y, 150, x * 40); });
+  const botones = une(0, ...[0.475, 0.42, 0.365].map((y) => elipsoide([-0.034, y, 0.104 + (0.475 - y) * 0.09], [0.0075, 0.0075, 0.005]))), bolsillo = comun(0.004, engorda(fuera, 0.006), caja([0.082, 0.345, 0.1], [0.032, 0.03, 0.07], 0.012));
+  EXTRAS.bata = [[bata, "bata", ["raiz", "pecho", "muslo_i", "muslo_d"], [[-0.18, 0.19, -0.16], [0.18, 0.66, 0.16]], 0.0092], [comun(0.002, solapa, (x, y) => Math.max(0.44 - y, y - 0.6)), "bata", ["pecho"], [[0, 0.42, 0], [0.12, 0.62, 0.14]], 0.0072, "par"], [mangaBata, "bata", ["clavicula", "brazo", "antebrazo"], [[0.02, 0.27, -0.09], [0.3, 0.65, 0.13]], 0.0105, "par"], [bolsillo, "bata", ["raiz"], [[0.03, 0.3, 0.04], [0.13, 0.39, 0.16]], 0.0085, "par"], [botones, "pantalon", ["raiz", "pecho"], [[-0.05, 0.35, 0.08], [-0.02, 0.49, 0.13]], 0.0045]];
+}
+
 // ---------------------------------------------------------------- piezas: [forma, parte, huesos, caja, lado del cuadro]
 const CUERPO = [
   [cara, "piel", ["cabeza"], [[-0.19, 0.59, -0.17], [0.19, 0.94, 0.175]], 0.0135],
@@ -140,7 +166,7 @@ const CUERPO = [
   [mano, "piel", ["antebrazo", "mano", "pul1", "pul2"], null, 0.0066, "par"],
   ...DEDOS.map(([n], i) => [dedos[i], "piel", ["mano", n + "1", n + "2"], null, 0.0056, "par"]),
 ];
-const PARTES = { ...PARTE, puno2: 9 };
+const PARTES = { ...PARTE, puno2: 9, bata: 10 };
 
 // ---------------------------------------------------------------- pesos: qué tanto sigue cada vértice a cada hueso
 const FIN = { raiz: [0, 0.4, 0], pecho: [0, 0.56, 0], cabeza: [0, 0.8, 0], copete: [0, 1, -0.03], clavicula: HOMBRO, brazo: CODO, antebrazo: MUNECA, mano: enMano([0, 0.05, 0]), pul1: DE.pul2_i, pul2: enMano([0.0545, 0.0655, -0.0135]), muslo: DE.pierna_i, pierna: DE.pie_i, pie: [0.06, 0.03, 0.05] };
@@ -149,7 +175,7 @@ const finDe = (h) => { const l = h.endsWith("_d"), b = h.replace(/_[id]$/, ""); 
 const RADIO = { raiz: 0.085, pecho: 0.085, clavicula: 0.035, brazo: 0.04, antebrazo: 0.036, mano: 0.03, muslo: 0.05, pierna: 0.045, cabeza: 0.06 };
 function pesos(huesos, x, y, z) {
   if (huesos.length === 1) return [[INDICE[huesos[0]], 1]];
-  if (huesos.length === 5)                                    // una pierna no jala a la otra
+  if (huesos.length === 5 || huesos[2] === "muslo_i")                                    // una pierna no jala a la otra
     huesos = [huesos[0], ...huesos.slice(1).filter((h) => h.endsWith(x > 0 ? "_i" : "_d"))];
   const w = huesos.map((h) => { const r = RADIO[h.replace(/_[id]$/, "")] || RD * GM; const d = Math.max(0, tramo(DE[h], finDe(h), 0)(x, y, z)) / r; return [INDICE[h], 1 / (d + 0.12) ** 7]; }).sort((a, b) => b[1] - a[1]).slice(0, 4);
   const s = w.reduce((a, b) => a + b[1], 0); return w.map(([i, v]) => [i, v / s]);
@@ -200,7 +226,7 @@ function escribir(ruta, mallas) {
 // cada pieza por separado, para repartirlas entre los hilos: [malla, pieza, contra qué se mide la sombra de rincón]
 const TAREAS = [...CUERPO.map((p) => ["cuerpo", p, TODO])];
 for (const [n, { partes, extra = [] }] of Object.entries(PEINADOS)) { const con = une(0, cara, ...partes.map((p) => p[0])); for (const [f, h, c, paso] of partes) TAREAS.push(["pelo_" + n, [f, "pelo", [h], c, paso], con]); for (const [f, h, c, paso] of extra) TAREAS.push(["pelo_" + n, [f, "extra", [h], c, paso], con]); }
-for (const [n, partes] of Object.entries(EXTRAS)) for (const [f, parte, h, c, paso] of partes) TAREAS.push([n, [f, parte, [h], c, paso], une(0, cara, f)]);
+for (const [n, partes] of Object.entries(EXTRAS)) for (const [f, parte, h, c, paso, par] of partes) TAREAS.push([n, [f, parte, [h].flat(), c, paso, par], par ? dos(f) : une(0, cara, f)]);
 
 if (!isMainThread) {
   parentPort.on("message", (i) => { const M = nueva(); pieza(M, TAREAS[i][1], TAREAS[i][2]); parentPort.postMessage([i, M]); }).postMessage([-1]);

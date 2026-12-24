@@ -21,7 +21,7 @@ void main() {
 }`;
 const FS = /* glsl */ `
 varying vec3 vN, vV, vP; varying vec2 vC;
-uniform vec3 uSol, uPaleta[10], uIris, uLuz; uniform vec4 uOjos, uCejas, uBoca, uRasgos; uniform vec2 uGesto;
+uniform vec3 uSol, uPaleta[11], uIris, uLuz; uniform vec4 uOjos, uCejas, uBoca, uRasgos; uniform vec2 uGesto;
 ${CARA}
 void main() {
   int parte = int(vC.r * 255.0 / 16.0 + 0.5);
@@ -59,14 +59,14 @@ const FS_TINTA = /* glsl */ `uniform vec3 uTinta; void main() { gl_FragColor = v
 /** gltf: modelos/alumnos.glb · persona: { pelo, colores: [piel, pelo, ropa, puño, pantalón, tenis, suela, cordón, extra, doblez], iris, pestanas, pecas, extras } */
 export function crearAlumno(gltf, persona, { tinta = "#1d1712", luz = { value: new THREE.Color(1, 1, 1) } } = {}) {
   const grupo = new THREE.Group(), raiz = gltf.scene.getObjectByName("raiz").clone(true), H = {}; raiz.traverse((o) => { H[o.name] = o; }); grupo.add(raiz);
-  const u = { uSol: uSolVista, uLuz: luz, uPaleta: { value: persona.colores.map((c) => new THREE.Color(c)) }, uIris: { value: new THREE.Color(persona.iris || "#6b3a1e") }, uOjos: { value: new THREE.Vector4() }, uCejas: { value: new THREE.Vector4() }, uBoca: { value: new THREE.Vector4() }, uGesto: { value: new THREE.Vector2() },
+  const u = { uSol: uSolVista, uLuz: luz, uPaleta: { value: [...persona.colores.slice(0, 10), "#f3f8fd"].map((c) => new THREE.Color(c)) }, uIris: { value: new THREE.Color(persona.iris || "#6b3a1e") }, uOjos: { value: new THREE.Vector4() }, uCejas: { value: new THREE.Vector4() }, uBoca: { value: new THREE.Vector4() }, uGesto: { value: new THREE.Vector2() },
     uRasgos: { value: new THREE.Vector4(persona.pestanas ? 1 : 0, persona.pecas ? 1 : 0, persona.extras?.includes("goggles") ? 1 : 0, 0) }, uGrosor: { value: 0 } };
   const cuerpo = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: u }), filo = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS_TINTA, side: THREE.BackSide, uniforms: { uTinta: { value: new THREE.Color(tinta) }, uGrosor: { value: 0.0032 } } });
-  let esqueleto = null;
+  let esqueleto = null; const mallas = {};
   for (const n of ["cuerpo", `pelo_${persona.pelo}`, ...(persona.extras || [])]) {
     const m = gltf.scene.getObjectByName(n), malla = m.isSkinnedMesh ? m : m.getObjectByProperty("isSkinnedMesh", true);
     esqueleto ||= new THREE.Skeleton(malla.skeleton.bones.map((b) => H[b.name]), malla.skeleton.boneInverses);
-    for (const mat of [filo, cuerpo]) { const s = new THREE.SkinnedMesh(malla.geometry, mat); s.bind(esqueleto, malla.bindMatrix); s.frustumCulled = false; grupo.add(s); }
+    for (const mat of [filo, cuerpo]) { const s = new THREE.SkinnedMesh(malla.geometry, mat); s.bind(esqueleto, malla.bindMatrix); s.frustumCulled = false; grupo.add(s); (mallas[n] ||= []).push(s); }
   }
   const D = {}; for (const n in H) D[n] = H[n].position.clone();                     // reposo, respecto del padre
   const R = {}; for (const n in H) { R[n] = V(); for (let o = H[n]; o && o !== grupo; o = o.parent) R[n].add(o.position); }      // reposo, en el espacio del alumno
@@ -118,6 +118,7 @@ export function crearAlumno(gltf, persona, { tinta = "#1d1712", luz = { value: n
         q1.setFromAxisAngle(eje, -k * 1.5 * L.s).premultiply(q2.setFromAxisAngle(L.dorso, -ab * cu.abre * 0.34 * L.s)); H[n(d + "1")].quaternion.copy(q1);
         H[n(d + "2")].quaternion.setFromAxisAngle(eje, -k * 1.65 * L.s);
       }
+      if (H[n("men1")]) { const k = cu.men ?? cu.anu; q1.setFromAxisAngle(eje, -k * 1.5 * L.s).premultiply(q2.setFromAxisAngle(L.dorso, cu.abre * 0.6 * L.s)); H[n("men1")].quaternion.copy(q1); H[n("men2")].quaternion.setFromAxisAngle(eje, -k * 1.65 * L.s); }      // el meñique, si el modelo lo trae, sigue al anular
       // el pulgar se cierra cruzando la palma
       q1.setFromAxisAngle(L.da, cu.pul * 1.0 * L.s).premultiply(q2.setFromAxisAngle(L.dorso, (cu.pul * 0.55 - cu.abre * 0.25) * L.s)); H[n("pul1")].quaternion.copy(q1);
       H[n("pul2")].quaternion.setFromAxisAngle(L.dorso, cu.pul * 0.7 * L.s);
@@ -126,5 +127,5 @@ export function crearAlumno(gltf, persona, { tinta = "#1d1712", luz = { value: n
     }
     const k = P.cara; u.uOjos.value.set(k.miraX, k.miraY, k.cierreI, k.cierreD); u.uCejas.value.set(k.cejaI, k.cejaD, k.inclina, k.bocaX); u.uBoca.value.set(k.ancho, Math.max(0, k.abre), k.curva, k.redonda); u.uGesto.value.set(k.feliz, 0);
   }
-  return { grupo, huesos: H, donde, mundo, poner, materiales: { cuerpo, filo }, uniformes: u, REPOSADA, lados, reposo: R };
+  return { grupo, mallas, huesos: H, donde, mundo, poner, materiales: { cuerpo, filo }, uniformes: u, REPOSADA, lados, reposo: R };
 }
