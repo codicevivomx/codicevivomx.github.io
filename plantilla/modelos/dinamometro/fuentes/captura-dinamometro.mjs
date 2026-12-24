@@ -444,7 +444,7 @@ if (va("prueba")) {
   await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Siguiente reto/.test(b.textContent))?.click()"); await w(300);
   anota("al lograrlo, «Siguiente reto» lleva a «la masa sin balanza»", (await T("reto()")) === "masa_sin_balanza");
   await empezar();
-  await vista("completa"); await hastaQue(async () => !(await T("viajando()")), 3000); { const mal = await encimados(); anota("reto 2: nada se encima (reloj, campo, nombres, aviso)", mal.length === 0, { mal }); } await foto("cel-reto-2.png");
+  await vista("completa"); await hastaQue(async () => !(await T("viajando()")), 3000); { const mal = await encimados(); anota("reto 2: nada se encima (reloj, campo, nombres, aviso)", mal.length === 0, { mal }); } anota("reto 2: se leen los cuatro nombres, también «100 g»", (await evalua("[...document.querySelectorAll('.rotulo:not(.escala)')].filter((e) => !e.hidden).length")) === 4); await foto("cel-reto-2.png");
   await vista("balanza"); { const mal = await encimados(); anota("reto 2 con la balanza: la lupa no tapa el campo ni el reloj", mal.length === 0, { mal }); } await foto("cel-reto-2-balanza.png"); await vista("completa");
   await arrastrarDe("obj:pesa_100", "punto_gancho"); await tocarEn("tubo");
   const peso = Math.round((await T("estado()")).lectura_N * 20) / 20;

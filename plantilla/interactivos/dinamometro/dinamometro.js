@@ -470,7 +470,7 @@ function responder(variable, v) {
   } else if (variable === "respuesta_razon") {
     if (v < 9.3 || v > 10.3) { cambio(); return "Revisa: divide el peso (N) entre la masa en kilogramos, por ejemplo 0.65 ÷ 0.0663."; }
     E.respuesta_razon = v;
-    aviso(`¡Eso! Cada kilogramo pesa unos ${v} N: por eso 100 g pesan casi 1 N.`, 4000);
+    aviso(`¡Eso! Cada kilogramo pesa unos ${v} N: por eso 100 g pesan casi 1\u00a0N.`, 4000);
   }
   E.objetos_medidos = OBJ.filter((id) => E.tabla[id]?.peso != null && E.tabla[id]?.masa != null).length;
   S.suena("respuesta.bien"); vibrar(10);
@@ -575,7 +575,7 @@ function prepararKit() {
   GUIAME = crearGuiame({
     pasos: L.guiame, sesion, arranque: L.arranqueGuia, aplicar: (a) => empezarDe(a),
     responder: (variable, v) => responder(variable, v),
-    listo: "Mediste como en el laboratorio: el dinamómetro en cero, el peso en newtons, la masa en la balanza y todo de vuelta en cero. Cada 100 g pesan casi 1 N.",
+    listo: "Mediste como en el laboratorio: el dinamómetro en cero, el peso en newtons, la masa en la balanza y todo de vuelta en cero. Cada 100 g pesan casi 1\u00a0N.",
     alListo: () => { if (!tListo) { GUIAS_LISTAS++; tListo = setTimeout(() => { tListo = 0; if (GUIAME.G.paso >= L.guiame.length) abrirGuia(false); }, AVISO_MS); } },
     alCambiarPaso: (k) => {
       if (k === pasoAntes) return;
@@ -750,11 +750,11 @@ function pintarLupa() {
   for (let k = Math.max(0, Math.ceil((c0 - 0.6) * 10 - 1e-9)); k <= Math.min(100, Math.floor((c0 + 0.6) * 10 + 1e-9)); k++) {
     const x = lx0 + (k / 10 - (c0 - 0.6)) * ppg, grande = k % 10 === 0, medio = k % 5 === 0;
     g.lineWidth = (grande ? 2.2 : 1.2) * u;
-    g.beginPath(); g.moveTo(x, ly + lh / 2); g.lineTo(x, ly + lh / 2 - lh * (grande ? 0.5 : medio ? 0.38 : 0.26)); g.stroke();
-    if (grande) g.fillText(String(k / 10), x, ly - lh * 0.2);
+    g.beginPath(); g.moveTo(x, ly + lh / 2); g.lineTo(x, ly + lh / 2 - lh * (grande ? 0.38 : medio ? 0.32 : 0.24)); g.stroke();
+    if (grande) g.fillText(String(k / 10), x, ly - lh * 0.09);
   }
   const x = lx0 + (E.jinete_10 - (c0 - 0.6)) * ppg;
-  g.fillStyle = coral; g.beginPath(); g.moveTo(x - 7 * u, ly - lh / 2); g.lineTo(x + 7 * u, ly - lh / 2); g.lineTo(x, ly - lh / 2 + 13 * u); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = coral; g.beginPath(); g.moveTo(x - 6 * u, ly - lh / 2); g.lineTo(x + 6 * u, ly - lh / 2); g.lineTo(x, ly - lh / 2 + 9 * u); g.closePath(); g.fill(); g.stroke();
   g.restore();
   g.font = `700 ${Math.round(11 * u)}px system-ui, sans-serif`; g.fillStyle = "#3d4558"; g.textAlign = "left"; g.textBaseline = "alphabetic";
   g.fillText("Lupa del brazo de adelante: cada raya es 0.1 g", lx0 + 2 * u, 12 * u);
@@ -974,7 +974,10 @@ function colocarRotulos(t) {
   for (const x of ROTULOS.filter((k) => !k.el.hidden && k.id !== "escala").sort((p, q) => p.y - q.y || p.x - q.x)) {
     const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 16;
     let cx = Math.min(Math.max(x.x, w / 2 + 4), b.width - w / 2 - 4), y = x.y;
-    for (let k = 0; k < 8; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = choca.y + choca.h + 3; }
+    if (Math.abs(cx - x.x) > 12) { x.el.hidden = true; continue; }   // su objeto casi no se ve: el nombre quedaba en la orilla, sobre otra cosa
+    const choque = () => puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2);
+    if (x.id === "pesa_100" && choque()) { cx = Math.min(x.x + 10 + w / 2, b.width - w / 2 - 4); y = x.y - h; }   // la última de la fila: su nombre cabe a la derecha
+    for (let k = 0; k < 8; k++) { const choca = choque(); if (!choca) break; y = choca.y + choca.h + 3; }
     puestos.push({ cx, y, w, h });
     x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
     if (y + h > tope) x.el.hidden = true;            // nunca sobre los botones de abajo
