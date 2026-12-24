@@ -1,0 +1,6 @@
+// node plato/probar-cuatro.mjs — la regla del viaje dice bien la medida, y los 6 temas existen y tienen pieza y contenido.
+import assert from "node:assert"; import { readFileSync } from "node:fs"; import { redondo } from "../tamanos.js"; import { armarTemas } from "../../datos.js";
+for (const [m, v, t] of [[9.4e-8, 5e-8, "50 nanómetros"], [1e-6, 1e-6, "1 micrómetro"], [1.6e-4, 1e-4, "100 micrómetros"], [0.0049, 0.002, "2 milímetros"], [0.144, 0.1, "10 centímetros"], [0.27, 0.2, "20 centímetros"], [189, 100, "100 metros"]]) { const [a, b] = redondo(m); assert(Math.abs(a - v) < v * 1e-6 && b === t, `${m}: ${a} ${b}`); }
+const lee = (u) => JSON.parse(readFileSync(new URL("../../" + u, import.meta.url))), D = armarTemas({ catalogo: lee("../biblioteca/catalogo.json"), curriculo: lee("../biblioteca/curriculo.json"), clase: lee("../biblioteca/maestros/clase.json"), historia: lee("../../historia/tenochtitlan/pagina/contenido.json"), temas: lee("temas.json") });
+for (const id of ["bio-8", "qui-10", "qui-3", "bio-5", "bio-9", "historia"]) { const t = D.todos.find((x) => x.id === id); assert(t?.listo && t.instrumentos[0].ruta && t.contenido && t.pagina, id); console.log(id, t.pregunta, "→", t.instrumentos[0].titulo); }
+console.log("TODO BIEN");
