@@ -77,4 +77,12 @@ console.log("5. Errores con nombre y convivencia");
   ok(cerca(J.ver("d").lectura_N, J.ver("t").jala_N, 1e-6), `con el dinamómetro: marca ${J.ver("d").lectura_N.toFixed(4)} N, lo mismo que siente el hilo`);
   const t0 = performance.now(); for (let k = 0; k < 20000; k++) { J.sumergible("t", { base_cm: k % 14 }); J.ver("t"); } ok(performance.now() - t0 < 2000, `20 000 lecturas en ${Math.round(performance.now() - t0)} ms`);
 }
+console.log("La primera altura no es un movimiento (reporte de E)");
+for (const dada of [true, false]) {
+  const { base_cm, ...sin } = { radio_cm: Math.sqrt(10 / Math.PI), agua_mL: 100, masa_g: 27, perfil: [[0, 0], [5, 10]], base_cm: 24 }, M = mundo({ dtMs: 10 }), v = /** @type {number[]} */ ([]);
+  M.cuando("entra_al_agua", (/** @type {any} */ e) => v.push(e.dato)); M.sumergible("t", dada ? { ...sin, base_cm } : sin); if (!dada) M.sumergible("t", { base_cm });
+  M.darPasos(1); const quieta = M.ver("t").rapidez_cm_s;
+  for (let b = 24; b > 0 && !v.length; b -= 0.37) { M.sumergible("t", { base_cm: b }); M.darPasos(1); }
+  ok(quieta === 0 && Math.abs(v[0] - 37) < 2, `${dada ? "con" : "sin"} base_cm al declarar: a 37 cm/s entra a ${v[0]?.toFixed(1)}`);
+}
 console.log(mal ? `\n${mal} MAL` : "\nTODO BIEN"); process.exit(mal ? 1 : 0);

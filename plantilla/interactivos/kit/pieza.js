@@ -107,7 +107,8 @@ export function crearPieza({ id, datos, motores = [] }) {
   const LECTURAS = (datos.lecturas || []).map((/** @type {any} */ l) => ({ ...l, textos: (l.textos || []).map((/** @type {any} */ x) => ({ texto: x.texto, f: compilar(x.si) })) }));
 
   if ($("barra")) crearAjustes({ boton: $("barra") });
-  for (const m of motores) { const c = m(P); if (c) conectores.push({ nombre: "propio", ...c }); }
+  // se guarda el mismo objeto: copiarlo congelaría sus «get» en su primer valor
+  for (const m of motores) { const c = m(P); if (c) { c.nombre ??= "propio"; conectores.push(c); } }
   conectores.sort((a, b) => ORDEN.indexOf(a.nombre) - ORDEN.indexOf(b.nombre));
   P.motores = Object.fromEntries(conectores.map((c) => [c.nombre, c]));
   for (const c of conectores) c.conectar?.();                          // ya están todos: aquí se buscan entre sí (P.motores)

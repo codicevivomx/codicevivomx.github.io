@@ -51,7 +51,7 @@ function medir(d, agua, base, o) {
 
 /** @type {import("./nucleo.js").Modulo} */
 export const fluidos = {
-  id: "fluidos", version: "1.0.0", interfaz: 1, requiere: [],
+  id: "fluidos", version: "1.0.1", interfaz: 1, requiere: [],
   campos: {
     flu_agua: { unidad: "mL", inicial: 0 }, flu_base: { unidad: "cm", inicial: ARRIBA }, flu_antes: { unidad: "cm", inicial: ARRIBA }, flu_v: { unidad: "cm/s", inicial: 0 },
     flu_dentro: { unidad: "0/1", inicial: 0 }, flu_cubierto: { unidad: "0/1", inicial: 0 }, flu_fondo: { unidad: "0/1", inicial: 0 },
@@ -166,7 +166,7 @@ export const fluidos = {
         if (m.mano) { if (v[1] & 1) m.mano[2 * i] = v[2]; if (v[1] & 2) m.mano[2 * i + 1] = v[3]; }
         return v;
       },
-      aplicar(/** @type {any} */ ctx, /** @type {Float64Array} */ e, /** @type {number[]} */ v) { const m = ctx.mio; if (v[1] & 1) e[m.oAgua + v[0]] = v[2]; if (v[1] & 2) e[m.oBase + v[0]] = v[3]; },
+      aplicar(/** @type {any} */ ctx, /** @type {Float64Array} */ e, /** @type {number[]} */ v) { const m = ctx.mio; if (v[1] & 1) e[m.oAgua + v[0]] = v[2]; if (v[1] & 2) { if (e[m.oBase + v[0]] === ARRIBA) e[m.oAntes + v[0]] = v[3]; e[m.oBase + v[0]] = v[3]; } },      // ponerlo por primera vez no es moverlo
     },
   },
 };
