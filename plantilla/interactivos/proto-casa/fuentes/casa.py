@@ -1,13 +1,13 @@
 """casa.py — una casa común de Tenochtitlan, del aire al interior. Todo por código: sin modelos ni imágenes de otros.
   blender -b --factory-startup -P casa.py -- <carpeta> <trabajo>…      (siempre con turno y dentro de pesado.py)
-  prueba (vistas chicas para revisar)   capas:1600 (interior: luz de la puerta, luz del fogón y relieve)   aire:1600 (la ciudad y su hondura)   bajada:1080:0:143 (cuadros de la bajada y su hondura)   soles (tres amaneceres, para elegir)
+  prueba (vistas chicas para revisar)   capas:1600 (interior: luz de la puerta, luz del fogón y relieve)   aire:1600 (la ciudad y su hondura)   bajada:1080:0:143 (cuadros de la bajada y su hondura)   ver:800[:cuadro] (vistas chicas) y sol:<nombre> para comparar amaneceres
 Con fuente: una sola pieza, puerta al patio (Valero, 1990, p. 48); adobe sobre cimiento de piedra y techo de paja (Smith et al., 1999, p. 145-147); fogón, metate, comal y ollas. Supuesto: medidas exactas, dónde va cada cosa, petates, canastas, todo el color, la hora, el humo, las siembras, las flores y las canoas."""
 import bpy, sys, math, json, time, pathlib, numpy as np
 from mathutils import Vector, Matrix
 A = sys.argv[sys.argv.index("--") + 1:]; SAL = pathlib.Path(A[0]); SAL.mkdir(parents=True, exist_ok=True); az = np.random.default_rng(1519); T0 = time.time()
 L, F, H, GR = 5.0, 3.3, 2.0, .42      # largo, fondo y alto de los muros por dentro; grueso
 PX, PW, PH = -.35, .95, 1.62; FO = Vector((.35, .35, 0))      # puerta; fogón
-SOLES = {"noviembre": (110, 10), "junio": (66, 9), "enero": (122, 14)}; AMANECER = next((w.split(":")[1] for w in A if w.startswith("sol:")), "noviembre")      # hacia dónde está el sol: grados desde el norte y altura
+SOLES = {"octubre": (105, 12), "octubre_bajo": (101, 10), "octubre_alto": (109, 17), "noviembre": (110, 10), "junio": (66, 9), "enero": (122, 14)}; AMANECER = next((w.split(":")[1] for w in A if w.startswith("sol:")), "octubre")      # hacia dónde está el sol: grados desde el norte y altura
 AZ, AL = (math.radians(v) for v in SOLES[AMANECER]); SOL = Vector((math.sin(AZ) * math.cos(AL), math.cos(AZ) * math.cos(AL), math.sin(AL)))
 bpy.ops.wm.read_factory_settings(use_empty=True); E = bpy.context.scene; C = E.collection
 # ---------- materiales
@@ -140,7 +140,7 @@ pon("patio", np.stack([XX, YY, ZZ], -1).reshape(-1, 3), np.stack([q[:-1, :-1], q
 def cerca(x0, y0, x1, y1, puerta, m="afuera"):
     for p, q_ in (((x0, y1 - .3, 0), (x1, y1, 1.15)), ((x0, y0, 0), (x0 + .3, y1, 1.15)), ((x1 - .3, y0, 0), (x1, y1, 1.15)), ((x0, y0, 0), (puerta - .8, y0 + .3, 1.15)), ((puerta + .8, y0, 0), (x1, y0 + .3, 1.15))): caja("cerca", p, q_, m, None, 3, .07, .06)
 cerca(-7.5, -11, 8.5, 5, 1.5); cerca(-25, -11, -8.6, 5, -15); cerca(9.6, -11, 25, 5, 15, "cal"); [cerca(x, 6.2, x + 15.5, 22, x + 6) for x in (-25, -8, 9)]; [cerca(x, -34, x + 15.5, -19.5, x + 6, "cal" if x == -8 else "afuera") for x in (-25, -8, 9)]
-for x, y, gi, s in ((5.6, -6.6, -1.52, .8), (-15, 1, .06, 1), (-20, -6, 1.5, .85), (15.5, .5, -.05, 1.05), (20.5, -5, -1.55, .8), (-17, 16, -.04, 1), (-21, 10, 1.5, .8), (0, 17, .06, 1), (16, 17, -.09, 1.1), (22, 11, -1.5, .8), (-1, -28, .1, 1), (-17, -28, 0, 1), (17, -27, .05, 1.), (6, -23, -1.54, .7), (-36, 0, .1, 1), (-36, 16, 0, 1.1), (36, 2, 0, 1), (35, 18, .1, 1), (-10, 34, 0, 1), (8, 36, .1, 1), (24, 33, 0, 1), (-26, 33, .1, 1), (-34, -27, 0, 1), (34, -28, 0, 1)): copia(otra, x, y, gi, s)
+for x, y, gi, s in ((6.35, -8.1, -1.52, .8), (-15, 1, .06, 1), (-20, -6, 1.5, .85), (15.5, .5, -.05, 1.05), (20.5, -5, -1.55, .8), (-17, 16, -.04, 1), (-21, 10, 1.5, .8), (0, 17, .06, 1), (16, 17, -.09, 1.1), (22, 11, -1.5, .8), (-1, -28, .1, 1), (-17, -28, 0, 1), (17, -27, .05, 1.), (6, -23, -1.54, .7), (-36, 0, .1, 1), (-36, 16, 0, 1.1), (36, 2, 0, 1), (35, 18, .1, 1), (-10, 34, 0, 1), (8, 36, .1, 1), (24, 33, 0, 1), (-26, 33, .1, 1), (-34, -27, 0, 1), (34, -28, 0, 1)): copia(otra, x, y, gi, s)
 def follaje(col, ce, n, r, ancho=(.05, .10)): P = ce[az.integers(0, len(ce), n)]; d = az.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; P = P + d * (r * az.random(n) ** .62 * az.uniform(.8, 1.35, n))[:, None]; u = np.cross(d, az.normal(size=(n, 3))); u /= np.linalg.norm(u, axis=1)[:, None]; w = np.cross(d, u) * .022; u = u * az.uniform(*ancho, n)[:, None]; W = np.stack([P - u, P + w, P + u, P - w], 1).reshape(-1, 3); i = np.arange(n)[:, None] * 4; pon("follaje", W, i + [0, 1, 2, 3], "hoja", False, None, col)
 arb = bpy.data.collections.new("arbol"); V, Fs = [], []; vara(V, Fs, (0, 0, -.2), (.12, .08, 2.3), .16, .10, 12, .08); pu = []
 for k in range(11): a = k * 2.4; q = .5 + .75 * math.sqrt(k / 11); b = np.array([q * math.cos(a), q * math.sin(a), 3.9 - q * .75 + .25 * (k % 3)]); o = np.array([.12, .08, 1.7 + .06 * k]); vara(V, Fs, tuple(o), tuple(b), .055, .018, 8, .08); pu += [b, (o + 2 * b) / 3 + [0, 0, .1], b + [0, 0, .35]]
@@ -161,7 +161,7 @@ for x in np.arange(-110, 112, 14.5):      # más barrio hasta el lago
 for x in (*np.arange(-110, -40, 14.5), *np.arange(44, 112, 14.5)):
     for y in np.arange(-26, 36, 14): copia(otra, x + az.uniform(-2, 2), y + az.uniform(-2, 2), az.choice([0, math.pi / 2]), az.uniform(.8, 1.1)); copia(arb, x + 7, y + az.uniform(-5, 5), az.uniform(0, 6), az.uniform(.8, 1.2))
 # lago y cerros del fondo (forma supuesta)
-pon("lago", [(-900, -400, -1.7), (900, -400, -1.7), (900, 800, -1.7), (-900, 800, -1.7)], [(0, 1, 2, 3)], "agua"); xs = np.linspace(-880, 880, 260)
+pon("lago", [(-1800, -400, -1.7), (1800, -400, -1.7), (1800, 800, -1.7), (-1800, 800, -1.7)], [(0, 1, 2, 3)], "agua"); xs = np.linspace(-1800, 1800, 530)
 for k, (yy, hh, co_) in enumerate(((640, 46, (.30, .40, .50)), (780, 78, (.42, .54, .66)))): al = hh * (.45 + .3 * np.sin(xs * .006 + k * 2) + .16 * np.sin(xs * .017 + k) + .06 * np.sin(xs * .05 + 2 * k)); M["cerro%d" % k] = mat("cerro%d" % k, tuple(v * .2 for v in co_), tuple(v * .24 for v in co_), .02, 1., 0., 1., emite=(co_, .55)); m_ = len(xs); pon("cerro", [(x, yy, -2) for x in xs] + [(x, yy, max(2., z)) for x, z in zip(xs, al)], [(i, i + 1, m_ + i + 1, m_ + i) for i in range(m_ - 1)], "cerro%d" % k)
 # una canoa en el canal
 V, Fs = [], []; mm, kk = 30, 9
@@ -170,7 +170,7 @@ for lado_, (an_, fo_) in enumerate(((1., 0.), (.86, .05))):
 o_ = (mm + 1) * kk; Fs = [(z + i * kk + j, z + (i + 1) * kk + j, z + (i + 1) * kk + j + 1, z + i * kk + j + 1) for z in (0, o_) for i in range(mm) for j in range(kk - 1)] + [(i * kk + e, (i + 1) * kk + e, o_ + (i + 1) * kk + e, o_ + i * kk + e) for i in range(mm) for e in (0, kk - 1)]
 pon("canoa", V, Fs, "palo", True, (-1.2, -13.9, -.84)).rotation_euler = (0, 0, .07)
 # (el follaje se arma arriba)
-for x, y, s in ((-5.4, -7.6, 1.05), (6.9, 3.2, .8), (-12, -8, 1.1), (12.5, -8.5, 1), (-22, 2, 1.2), (-5, 11, 1.1), (11.5, 13, 1.2), (4, -31, 1.1), (-12, -24, 1.3), (25, -23, 1.2), (-9, 25, 1.4), (30, 8, 1.4), (-30, 8, 1.3)): copia(arb, x, y, x * 1.7, s)
+for x, y, s in ((-5.4, -7.6, 1.05), (6.9, 3.2, .8), (-12, -8, 1.1), (13.6, -10.4, .9), (-22, 2, 1.2), (-5, 11, 1.1), (11.5, 13, 1.2), (4, -31, 1.1), (-12, -24, 1.3), (25, -23, 1.2), (-9, 25, 1.4), (30, 8, 1.4), (-30, 8, 1.3)): copia(arb, x, y, x * 1.7, s)
 # cosas del patio (supuesto): un cántaro a la sombra, leña y piedras
 torno("cantaro2", jarro, "barro", (-1.35, -F / 2 - GR - .32, .0)); V, Fs = [], []; [vara(V, Fs, (1.35 + az.uniform(-.05, .05), -F / 2 - GR - .16 - .07 * (k % 4), .05 + .075 * (k // 4)), (2.45 + az.uniform(-.1, .1), -F / 2 - GR - .16 - .07 * (k % 4), .05 + .075 * (k // 4)), .036, .03, 8, .01) for k in range(15)]; pon("lena2", V, Fs, "palo", True); [bola("piedrita", az.uniform(.02, .06), "piedra", (az.uniform(-6, 7), az.uniform(-10, -2.6), .0), (1, .8, .6), .3, 2, None, 500 + k) for k in range(70)]
 print("escena armada", round(time.time() - T0, 1), "s", flush=True)
@@ -189,7 +189,7 @@ milpa, tule = hojas("maizal", "milpa", 11, 1.75, 1., .045, .016), hojas("tular",
 flor = bpy.data.collections.new("flores"); flor.objects.link(bpy.data.objects.new("m", bpy.data.collections["mata"].objects[0].data)); [bola("petalos", .062, "flor", (.26 * math.cos(k * 2.4) * math.sqrt(k / 13), .26 * math.sin(k * 2.4) * math.sqrt(k / 13), .36 + .05 * math.sin(k * 3.1)), (1, 1, .7), .3, 2, flor, 700 + k) for k in range(13)]
 seca = bpy.data.collections.new("secando"); pon("pet", [(-.9, -.6, .03), (.9, -.6, .03), (.9, .6, .03), (-.9, .6, .03)], [(0, 1, 2, 3)], "petate", False, None, seca); [bola("elote", .038, "maiz", (-.72 + .16 * (k % 10) + r2.normal(0, .02), -.42 + .17 * (k // 10) + r2.normal(0, .02), .065), (1, 2.3, 1), .06, 2, seca, 900 + k) for k in range(60)]
 def siembra(col, x0, y0, nx, ny, dx, dy, e=(.8, 1.2)): [copia(col, x0 + i * dx + r2.normal(0, .06), y0 + j * dy + r2.normal(0, .06), r2.uniform(0, 6), r2.uniform(*e)) for i in range(nx) for j in range(ny)]
-siembra(milpa, -23.6, -9.6, 8, 5, .62, .70); siembra(milpa, 10.4, 13.2, 6, 11, .62, .70); siembra(milpa, -6.9, 15.2, 8, 9, .62, .70); siembra(milpa, 17.5, -9.6, 8, 4, .62, .7); siembra(flor, 2.9, -10.1, 6, 3, .42, .42); siembra(flor, -6.9, 3.2, 9, 3, .45, .42); siembra(flor, 10.2, 7.2, 12, 3, .45, .45); siembra(flor, -24, 7.4, 14, 3, .45, .45)
+siembra(milpa, -23.6, -9.6, 8, 5, .62, .70); siembra(milpa, 10.4, 13.2, 6, 11, .62, .70); siembra(milpa, -6.9, 15.2, 8, 9, .62, .70); siembra(milpa, 17.5, -9.6, 8, 4, .62, .7); siembra(flor, 1.9, -10.2, 6, 3, .42, .42); siembra(flor, -6.9, 3.2, 9, 3, .45, .42); siembra(flor, 10.2, 7.2, 12, 3, .45, .45); siembra(flor, -24, 7.4, 14, 3, .45, .45)
 for x in np.arange(-112, 112, 13.):      # milpas y flores entre las casas de más lejos
     for y in np.arange(33, 146, 13.):
         q = r2.random(); X_, Y_ = x + r2.uniform(-3, 3), y + r2.uniform(-3, 3)
@@ -204,11 +204,11 @@ carga(3.9, -13.55, .05, fl); carga(12.5, -16.2, -.12, ve); carga(-9.5, -16.6, .1
 print("con vida", len(C.objects), "objetos", round(time.time() - T0, 1), "s", flush=True)
 # ---------- luces
 def luz(nom, tipo, fuerza, color, sitio=(0, 0, 0), tam=.0): d = bpy.data.lights.new(nom, tipo); d.energy = fuerza; d.color = color; o = bpy.data.objects.new(nom, d); o.location = sitio; C.objects.link(o); return o
-sol = luz("sol", "SUN", 9.5, (1., .66, .36)); sol.data.angle = .02; sol.rotation_euler = SOL.to_track_quat("Z", "Y").to_euler(); fu = [luz("f%d" % k, "POINT", w, (1., .46, .14), p) for k, (w, p) in enumerate(((28, (FO.x - .13, FO.y - .21, .27)), (18, (FO.x + .24, FO.y + .02, .28)), (18, (FO.x - .15, FO.y + .20, .29))))]
+sol = luz("sol", "SUN", 15., (1., .66, .36)); sol.data.angle = .02; sol.rotation_euler = SOL.to_track_quat("Z", "Y").to_euler(); fu = [luz("f%d" % k, "POINT", w, (1., .46, .14), p) for k, (w, p) in enumerate(((28, (FO.x - .13, FO.y - .21, .27)), (18, (FO.x + .24, FO.y + .02, .28)), (18, (FO.x - .15, FO.y + .20, .29))))]
 for o in fu: o.data.shadow_soft_size = .07
 def nube():      # una nube baja entre el sol y el barrio, con un claro: el primer rayo cae en el patio de «Esta casa»
-    c_ = Vector((1.2, -3.2, 1.2)) + SOL * 170; o = pon("nube", [(-190, -60, 0), (190, -60, 0), (190, 60, 0), (-190, 60, 0)], [(0, 1, 2, 3)], "agua"); o.location = c_; o.rotation_euler = SOL.to_track_quat("Z", "Y").to_euler(); m = bpy.data.materials.new("nube"); m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; N.clear(); s, t_, co, mp, g, rp = (N.new(k) for k in ("ShaderNodeOutputMaterial", "ShaderNodeBsdfTransparent", "ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexGradient", "ShaderNodeValToRGB"))
-    g.gradient_type = "SPHERICAL"; mp.inputs["Scale"].default_value = (1 / 22, 1 / (30 * math.sin(AL)), 1); K.new(co.outputs["Object"], mp.inputs[0]); K.new(mp.outputs[0], g.inputs[0]); K.new(g.outputs[0], rp.inputs[0]); rp.color_ramp.interpolation = "EASE"; rp.color_ramp.elements[0].color = (.40, .36, .36, 1); rp.color_ramp.elements[1].color = (1, 1, 1, 1); rp.color_ramp.elements[1].position = .55; K.new(rp.outputs[0], t_.inputs[0]); K.new(t_.outputs[0], s.inputs[0]); o.data.materials.clear(); o.data.materials.append(m)
+    c_ = Vector((.4, -2.6, 1.6)) + SOL * 170; o = pon("nube", [(-190, -60, 0), (190, -60, 0), (190, 60, 0), (-190, 60, 0)], [(0, 1, 2, 3)], "agua"); o.location = c_; o.rotation_euler = SOL.to_track_quat("Z", "Y").to_euler(); m = bpy.data.materials.new("nube"); m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; N.clear(); s, t_, co, mp, g, rp = (N.new(k) for k in ("ShaderNodeOutputMaterial", "ShaderNodeBsdfTransparent", "ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexGradient", "ShaderNodeValToRGB"))
+    g.gradient_type = "SPHERICAL"; mp.inputs["Scale"].default_value = (1 / 19, 1 / (27 * math.sin(AL)), 1); K.new(co.outputs["Object"], mp.inputs[0]); K.new(mp.outputs[0], g.inputs[0]); K.new(g.outputs[0], rp.inputs[0]); rp.color_ramp.interpolation = "EASE"; rp.color_ramp.elements[0].color = (.42, .37, .36, 1); rp.color_ramp.elements[1].color = (1, 1, 1, 1); rp.color_ramp.elements[1].position = .55; K.new(rp.outputs[0], t_.inputs[0]); K.new(t_.outputs[0], s.inputs[0]); o.data.materials.clear(); o.data.materials.append(m)
     for k in ("camera", "glossy", "diffuse", "transmission"): setattr(o, "visible_" + k, False)
 nube(); mu = bpy.data.worlds.new("cielo"); E.world = mu; mu.use_nodes = True; N, K = mu.node_tree.nodes, mu.node_tree.links; bg = next(n for n in N if n.type == "BACKGROUND")
 def cielo():      # dorado del lado del sol, lila del otro, azul arriba; nubes delgadas que ya agarraron color
@@ -221,7 +221,7 @@ def cielo():      # dorado del lado del sol, lila del otro, azul arriba; nubes d
     v = N.new("ShaderNodeCombineXYZ"); d = ma("ADD", ma("MAXIMUM", Z_, 0.), .09); K.new(ma("DIVIDE", X_, d), v.inputs[0]); K.new(ma("DIVIDE", Y_, d), v.inputs[1]); mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (.34, .95, 1); mp.inputs["Rotation"].default_value = (0, 0, .5); K.new(v.outputs[0], mp.inputs[0]); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 1.1; no.inputs["Detail"].default_value = 7.; no.inputs["Roughness"].default_value = .58; K.new(mp.outputs[0], no.inputs["Vector"])
     f = ma("MULTIPLY", ma("MINIMUM", ma("MAXIMUM", ma("MULTIPLY", ma("SUBTRACT", no.outputs[0], .52), 5.), 0.), 1.), ma("MINIMUM", ma("MAXIMUM", ma("MULTIPLY", Z_, 9.), 0.), .72)); return mz(c, mz((.60, .52, .62, 1), (1., .60, .40, 1), w), f)
 K.new(cielo(), bg.inputs[0])
-def luces(dia, fuego, brasa=0.): em_.inputs[1].default_value = brasa; sol.hide_render = not dia; bg.inputs["Strength"].default_value = .62 if dia else 0.; lu.hide_render = not dia; [setattr(o, "hide_render", not fuego) for o in fu]
+def luces(dia, fuego, brasa=0.): em_.inputs[1].default_value = brasa; sol.hide_render = not dia; bg.inputs["Strength"].default_value = .74 if dia else 0.; lu.hide_render = not dia; [setattr(o, "hide_render", not fuego) for o in fu]
 # ---------- cámara: del aire a la puerta y adentro. Encuadre cuadrado: el celular usa el alto y la PC el ancho
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); C.objects.link(cam); E.camera = cam; cam.data.sensor_fit = "HORIZONTAL"; cam.data.clip_start = .03; cam.data.clip_end = 900
 RUTA = [(0, (-13, -27, 19.5), (2.5, 8, 3), 62), (.30, (-7.4, -16.6, 11.5), (.3, -1.2, .6), 61), (.55, (-2.6, -8.2, 3.6), (-.2, -1.6, 1.1), 64), (.75, (-.75, -4.3, 1.75), (-.3, -.8, 1.05), 70), (.88, (-.55, -2.35, 1.5), (0, .4, .85), 76), (1, (-.62, -1.38, 1.42), (.22, .45, .62), 80)]
@@ -238,7 +238,7 @@ def lugares(n=1024):      # dónde queda cada cosa en la foto y a qué hondura e
     mira(1); m = bpy.data.materials.new("hondo"); m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; N.clear(); s, e, c, d = N.new("ShaderNodeOutputMaterial"), N.new("ShaderNodeEmission"), N.new("ShaderNodeCameraData"), N.new("ShaderNodeMath"); d.operation = "DIVIDE"; d.inputs[0].default_value = .8; K.new(c.outputs["View Z Depth"], d.inputs[1]); K.new(d.outputs[0], e.inputs[0]); K.new(e.outputs[0], s.inputs[0])
     vl = bpy.context.view_layer; vl.material_override = m; antes = E.view_settings.view_transform; pinta("hondo.exr", n, 16, 0., crudo=True, exr=True); vl.material_override = None; E.view_settings.view_transform = antes
     Z = crudo("hondo")[..., 0]; print("hondo", Z.min(), Z.max(), "en el fogón", Z[int(.636 * n), int(.541 * n)], flush=True)
-    d = {k: po(v)[0] for k, v in dict(fogon=(FO.x, FO.y, .06), llama=(FO.x, FO.y, .47), metate=(-.42, .80, .25), petate=(.95, -.55, .06)).items()}; d["hf"] = round(.8 / po((FO.x, FO.y, .1))[1], 4); mira(0); d["casa1"] = po((0, -.6, 3.75))[0]; d["casa2"] = po((5.6, -6.6, 3.0))[0]; delpatio(); d["patio1"] = po((0, -.6, 3.75))[0]; d["patio2"] = po((5.6, -6.6, 3.0))[0]; (SAL / "lugares.json").write_text(json.dumps(d), "utf8"); print(d, flush=True)
+    d = {k: po(v)[0] for k, v in dict(fogon=(FO.x, FO.y, .06), llama=(FO.x, FO.y, .47), metate=(-.42, .80, .25), petate=(.95, -.55, .06)).items()}; d["hf"] = round(.8 / po((FO.x, FO.y, .1))[1], 4); mira(0); d["casa1"] = po((0, -.6, 3.75))[0]; d["casa2"] = po((6.35, -8.1, 3.0))[0]; delpatio(); d["patio1"] = po((0, -.6, 3.75))[0]; d["patio2"] = po((6.35, -8.1, 3.0))[0]; (SAL / "lugares.json").write_text(json.dumps(d), "utf8"); print(d, flush=True)
 def hondura(nom, px):      # rojo: qué tan lejos, en escala que rinde de 1 a 900 m; verde: agua
     m = bpy.data.materials.get("lejos")
     if not m:
@@ -249,7 +249,7 @@ def escena():      # lo que la página necesita para poner el humo en su sitio: 
     mira(0); V_ = [];
     for x, y, z, e in HUMOS[1:]:
         p, d = po((x, y, z)); 0 < p[0] < 1 and .1 < p[1] < 1 and d > 0 and V_.append((round(x, 2), round(y, 2), round(z, 2), round(e, 2)))
-    J = json.loads((SAL / "lugares.json").read_text("utf8")) if (SAL / "lugares.json").exists() else {}; J.update(ruta=[[k[0], *k[1], *k[2], k[3]] for k in RUTA], humos=[HUMOS[0], *V_], sol=[round(v, 4) for v in SOL], casa1=po((0, -.6, 3.75))[0], casa2=po((5.6, -6.6, 3.0))[0]); (SAL / "lugares.json").write_text(json.dumps(J), "utf8"); print("techos con humo a la vista:", len(V_), flush=True)
+    J = json.loads((SAL / "lugares.json").read_text("utf8")) if (SAL / "lugares.json").exists() else {}; J.update(ruta=[[k[0], *k[1], *k[2], k[3]] for k in RUTA], humos=[HUMOS[0], *V_], sol=[round(v, 4) for v in SOL], casa1=po((0, -.6, 3.75))[0], casa2=po((6.35, -8.1, 3.0))[0]); (SAL / "lugares.json").write_text(json.dumps(J), "utf8"); print("techos con humo a la vista:", len(V_), flush=True)
 CIELO = bg.inputs[0].links[0].from_socket
 pr = bpy.context.preferences.addons["cycles"].preferences
 for k in ("OPTIX", "CUDA"):
