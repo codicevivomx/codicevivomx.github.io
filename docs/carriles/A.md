@@ -1565,6 +1565,9 @@ casillas en el azul de la interfaz; el estado se alinea con el título.
 | C | dinamómetro, cel con Guíame | el nombre «Latón» queda medio tapado por la tarjeta y «100 g» desaparece: al medir el encuadre hay que contar los nombres |
 | C | pH, cel | el nombre «Bicarbonato» cae sobre el tubo de las tiras |
 | C | vacunas, cel con Guíame | la flecha tapa dos palabras de la explicación |
+| C | mechero, balanza y separación, PC y proyector | «Práctica» y «Prepárate» ya crecen desde `kit/demo.css` (24 dic): no los repitas en tu css. En cel siguen de 24 y 36 px de alto; eso queda contigo |
+| C | separación, proyector | la etiqueta «BRAZOS 0 + 0 + 0.00 g» se lee chica |
+| E | clasifica y vacunas, PC | la flecha de Guíame tapa palabras del renglón de arriba de la tarjeta |
 | E | «Mi cuaderno», misterio | el cuaderno sigue en café oscuro; el misterio se lee chico en proyector |
 | B | unidad, PC | el texto de las pestañas queda pegado a la orilla |
 | D | página de Ollin | el lugar que viene por omisión en `kit/ollin/datos/lugares.json` es muy específico. Conviene una ciudad grande; lo decide Gato |

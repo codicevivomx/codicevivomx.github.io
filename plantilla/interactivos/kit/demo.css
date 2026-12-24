@@ -564,7 +564,14 @@ input:is([type="range"], [type="checkbox"], [type="radio"]) { accent-color: var(
     padding: 16px calc(196px * var(--e)) 14px var(--s5); border-radius: var(--r-tarjeta) var(--r-tarjeta) 0 0; box-shadow: 0 -1px 0 var(--raya); }
   .paso-num, .paso-cifra { grid-row: 1 / span 3; align-self: center; }
   .paso-cifra b { font-size: var(--t-cifra); }
-  .paso-texto { grid-column: 2; margin: 0; font-size: var(--t-texto); }
+  .paso-texto { grid-column: 2; margin: 0; padding-right: var(--s4); font-size: var(--t-texto); }
+  /* «Práctica» y «Prepárate» (balanza, mechero, separación): en el proyector medían un tercio de lo que los rodea (24 dic) */
+  #app .practica-sel { font-size: var(--t-chica); gap: 8px; }
+  #app .practica-sel select { min-height: calc(44px * var(--e)); max-width: calc(230px * var(--e)); padding: 0 calc(12px * var(--e)); border: 0; border-radius: var(--r-control); background: var(--hoja-2); color: var(--tinta); font: 600 var(--t-chica) var(--ui); cursor: pointer; text-overflow: ellipsis; }
+  #app #escena > .preparar { max-width: none; }
+  #app #escena > .preparar > summary { width: fit-content; min-height: calc(44px * var(--e)); padding: 0 calc(14px * var(--e)); border-radius: var(--r-control); font-size: var(--t-chica); }
+  #app #escena > .preparar .preparar-lista { width: calc(240px * var(--e)); }
+  #app #escena > .preparar .preparar-lista button { min-height: calc(44px * var(--e)); font-size: var(--t-chica); }
   .paso-nota, .paso-acciones { grid-column: 2; }
   .paso-acciones { margin: 8px 0 0; }
   .paso-acciones .kit-respuesta { max-width: calc(560px * var(--e)); }
