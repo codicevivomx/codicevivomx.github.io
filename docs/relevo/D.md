@@ -4,7 +4,7 @@
 
 | Rama | Copia local | Qué lleva | Estado |
 |---|---|---|---|
-| `integracion/ronda-3` (`7428a444`) | `biblioteca-d-integra3` | La ronda 3 completa | PENDIENTE_GITHUB |
+| `integracion/ronda-3` (`6a000242`) | `biblioteca-d-integra3` | La ronda 3 completa | PENDIENTE_GITHUB |
 | `motores/panel` | `biblioteca-d-ollin3` | Panel de motores y «quieto» de Ollin, sobre la ronda 3 | Va en la ronda 4 |
 
 El PR lo abre Gato. Título y descripción: `docs/pr-D.md`.
@@ -24,6 +24,7 @@ El PR lo abre Gato. Título y descripción: `docs/pr-D.md`.
 - **`clasifica`, «Mi cuaderno»:** espera a ver las páginas, no 600 ms.
 - **Vidrio de la página:** al ponerle el kit al día se rompió dos veces (nombre repetido `uCentro`; el vidrio del kit ahora son dos capas).
   La segunda **no la vio ninguna prueba, se vio en la captura**. Ya hay una comprobación. Moraleja: tras rearmar, mirar las capturas.
+- **`demo-2` y `paramecio-2` (corrida #341):** plazos cortos para una máquina lenta. Ahora esperan la carga y cuentan el reloj de la página.
 - No se agregó ninguna falla conocida.
 
 ## Qué falta
