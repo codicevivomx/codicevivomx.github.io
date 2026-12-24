@@ -2,9 +2,13 @@
 
 **Quién soy:** chat B. **Carpeta:** `C:\Users\Gato\Documents\biblioteca-B`. Todo desde la raíz de esa carpeta. Sin main, sin force, sin PR.
 
-## Aviso vigente de Gato (24 dic, 14:28): nada pesado
-No se arranca Chrome, Blender ni ninguna prueba pesada **hasta que Gato avise**. No se baja el mínimo de 20 GB de disco ni se borran archivos. Sí: código, textos, datos y
-pruebas cortas en node. Gato va a reiniciar la PC. Saqué de la fila mi turno `paramecio-estereo`: no corrió. Lo que no se ha visto en Chrome dice «sin ver».
+## Orden vigente de Gato (24 dic, tarde)
+- **Chrome otra vez sí, con turno.** Fila: E, D, F, C, G, A, B. Una prueba pesada a la vez. **Blender sigue en pausa.** Si C: baja de 20 GB: parar, guardar, subir y avisar. No borrar nada.
+- **Gotas, decidido:** en «Entrar a la célula» basta una; en célula vegetal y paramecio se pone una y se puede agregar otra. El 0.1 mm sigue en «verificar».
+- **Canal:** los tres estilos en la misma vista y a tamaño completo, orilla y fondo, en celular y PC, con una recomendación.
+- **«Entrar a la célula»:** cuando D avise «base lista», con los motores que le sirvan. Igual o mejor que antes; si algo pierde, se dice.
+- Mirar cada captura a tamaño completo; lo no visto se escribe «sin ver». Nada en la carpeta temporal como única copia.
+- Lo que solo estaba ahí ya se copió a `biblioteca-B/respaldo-temporal/` (tiene su `.gitignore`: no se sube; su `LEEME.txt` dice qué es).
 
 ## Encargo vigente: `amoxtli-reunion\FABRICA.md` manda en el orden
 Detalle en `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (punto 5: la luz). Una marca por paso; cada pieza en su rama.
@@ -12,8 +16,8 @@ Detalle en `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (punto 5: la l
 | # | Paso | Rama | Estado | Falta en Chrome |
 |---|---|---|---|---|
 | 1 | Efecto de la sal | `unidades/entrar-celula` | Hecho y enviado a Gato: clip y ocho cuadros. **Se vio** en la grabación a 433. La etapa 2 espera su sí | La prueba corta |
-| 2 | Conectar la célula vegetal | `conectar/sub-celula-vegetal` | Maitl y Ollin conectados. Con los botones, el gotero no salía de su frasco: corregido, pasa en node | Los botones corregidos y el repintado: **sin ver** |
-| 3 | Conectar el paramecio | `conectar/sub-paramecio` (sale de la 2) | Cinco motores conectados | Todo: **sin ver** |
+| 2 | Conectar la célula vegetal | `conectar/sub-celula-vegetal` | Maitl y Ollin conectados. **Gotas, papel y agua ya los lleva Ollin** (`comun/porta-ollin.js`): una despega la célula a los 14 s y una de la llave la recupera, en node | Las gotas, los botones corregidos y el repintado: **sin ver** |
+| 3 | Conectar el paramecio | `conectar/sub-paramecio` (sale de la 2) | Cinco motores conectados. **Las cuatro aguas las lleva Ollin**, una gota de cada una basta en node | Todo: **sin ver** |
 | 4 | Conectar el estereoscopio | `conectar/estereoscopio` | Cinco de seis motores | Todo: **sin ver** |
 | 5 | Tres estilos del canal, misma vista | `prototipos/b-el-canal` | La orilla **se vio** en los tres. Bajo el agua no convenció: se rehicieron luz, tallos y plantas; también la tinta del ilustrado | Todo lo rehecho: **sin ver** |
 | 6 | Conectar «Entrar a la célula» sin cambiar el viaje | `unidades/entrar-celula` | Solo estudiado (abajo) | Antes y después, en la misma vista |
@@ -52,9 +56,9 @@ Con 3 en verde, D espera el hash de la célula para pasar la ósmosis a `kit/oll
 - **Hoy no hay animación fija:** el tamaño sale de `comun/osmosis.js`, el cálculo viejo. Con Ollin da lo mismo (diferencia máxima de 0.0006 en node), así que el viaje no cambia.
   D ya lo puso en `kit/ollin/osmosis.js` (`integracion/ronda-4`, `a53d9d60`). Con la «base lista» se importa de ahí en las tres piezas y se quita la copia de `comun/`.
 - **La cantidad:** módulo nuevo de Ollin, `sub-celula-vegetal/comun/ollin-laminilla.js` (rama `conectar/sub-celula-vegetal`), para las tres piezas: gotas en µL, papel, sal, levadura y metilcelulosa.
-  Pasa en node; D lo revisa y lo pasa al kit. **Ninguna pieza lo usa todavía.** Con las gotas de antes da lo mismo que `osmosis.js` (diferencia de 0.000002).
+  Pasa en node; D lo revisa y lo pasa al kit. **Ya lo usan la célula vegetal y el paramecio;** falta «Entrar a la célula». Con las gotas de antes da lo mismo que `osmosis.js` (diferencia de 0.000002).
   Bajo el vidrio caben unos 48 µL y una gota de gotero ronda 50: jalada con papel, **una sola basta**; hoy hacen falta varias. A 4 mm de la orilla: 8 µL casi no encoge, 10 a 15 a medias, 20 o más por completo.
-  **Lo decide Gato,** porque cambia lo que ve el alumno. D ya lo unió como `kit/ollin/laminilla.js` en `integracion/ronda-4`; con la «base lista» se quitan de mi rama las dos copias de `comun/` y sus pruebas.
+  Gato ya decidió (arriba). Con el dedo quieto cae una gota; si se queda quieto, otra a los 1.6 s. Si se junta agua con sal y de la llave, llega mezclada: la pista pide esperar a que el papel se acabe la primera. D ya lo unió como `kit/ollin/laminilla.js` en `integracion/ronda-4`; con la «base lista» se quitan de mi rama las dos copias de `comun/` y sus pruebas.
   **Fuentes, ya leídas completas:** la gota de 0.05 mL (Wikipedia, «Drop (unit)») es una medida redondeada, no exacta; CDC, «Preparing a Wet Mount», pone 10 µL con pipeta de laboratorio, no con gotero.
   **Grosor:** sin fuente directa. Un artículo modela la célula con 54 µm de alto ([PMC9343428](https://pmc.ncbi.nlm.nih.gov/articles/PMC9343428/)), así que 0.1 mm sigue en «verificar». Más delgado, una gota basta con más razón; **más grueso, no siempre** (cuentas de D):
   «Entrar a la célula» mira a 4 mm de la orilla y aguanta hasta 0.3 mm; la célula vegetal mira en el centro, a 11 mm, y solo hasta 0.15 (con 0.2 se encoge a medias; con 0.3, nada). El paramecio también mira en el centro.
