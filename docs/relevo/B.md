@@ -54,7 +54,9 @@ Con 3 en verde, D espera el hash de la célula para pasar la ósmosis a `kit/oll
 - **La cantidad:** módulo nuevo de Ollin, `sub-celula-vegetal/comun/ollin-laminilla.js` (rama `conectar/sub-celula-vegetal`), para las tres piezas: gotas en µL, papel, sal, levadura y metilcelulosa.
   Pasa en node; D lo revisa y lo pasa al kit. **Ninguna pieza lo usa todavía.** Con las gotas de antes da lo mismo que `osmosis.js` (diferencia de 0.000002).
   Bajo el vidrio caben unos 48 µL y una gota de gotero ronda 50: jalada con papel, **una sola basta**; hoy hacen falta varias. A 4 mm de la orilla: 8 µL casi no encoge, 10 a 15 a medias, 20 o más por completo.
-  **Lo decide Gato,** porque cambia lo que ve el alumno. El grosor de 0.1 mm, la rapidez y lo que bebe el papel siguen en «verificar»; las fuentes de la gota se leyeron solo en el buscador.
+  **Lo decide Gato,** porque cambia lo que ve el alumno. D ya lo unió como `kit/ollin/laminilla.js` en `integracion/ronda-4`; con la «base lista» se quitan de mi rama las dos copias de `comun/` y sus pruebas.
+  **Fuentes, ya leídas completas:** la gota de 0.05 mL (Wikipedia, «Drop (unit)») es una medida redondeada, no exacta; CDC, «Preparing a Wet Mount», pone 10 µL con pipeta de laboratorio, no con gotero.
+  **Grosor:** sin fuente directa. Un artículo modela la célula con 54 µm de alto ([PMC9343428](https://pmc.ncbi.nlm.nih.gov/articles/PMC9343428/)), así que 0.1 mm sigue en «verificar». Si fuera más delgado, cabría menos agua y una gota bastaría con más razón.
 - **Maitl:** tomar, llevar y soltar la gota desde adentro, en lugar del botón. El botón se queda como alternativa.
 - **Tlamatini y Amatl:** textos y descubrimientos propuestos en `entrar-celula/aprende.js`, con prueba en node (`pruebas/probar-aprende.mjs`, pasa). `entrar.js` todavía no los usa:
   se conectan sobre la base lista, y las preguntas salen ya adentro, antes de cada gota, sin tapar el viaje. Los textos los aprueba Gato.
