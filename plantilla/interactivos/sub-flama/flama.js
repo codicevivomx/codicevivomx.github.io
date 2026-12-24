@@ -14,6 +14,7 @@ import { instalarAvisos } from "../kit/aviso-error.js";
 import TACTO from "./tacto.json" with { type: "json" };
 import DATOS from "./sub-flama.json" with { type: "json" };
 import { altoCono, calentar, POTENCIA_MAX } from "./zonas.js";
+import { crearNitidez } from "./nitidez.js";
 import { crearDibujo } from "./dibujo.js";
 
 instalarAvisos("Dentro de la flama");
@@ -75,14 +76,14 @@ let mudo = false; $("sonido").onclick = () => { mudo = !mudo; callar(mudo); $("s
 addEventListener("keydown", (e) => { if (e.target instanceof HTMLInputElement) return; const s = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0; if (!s) { if (e.key === "Escape") salir(); return; } e.preventDefault(); if (fase === "afuera" && s > 0) entrar(); else moverGas(C.valor("gas") + 4 * s); });
 
 // ---------------------------------------------------------------- dónde queda libre la pantalla para la flama
-let libre = { cx: 0, cy: 0, alto: 1, ancho: 1 }, va = null, escala = Math.min(Math.max(devicePixelRatio || 1, 1.5), 2), pasos = 44;
+let libre = { cx: 0, cy: 0, alto: 1, ancho: 1 }, va = null; const N = crearNitidez(Math.min(Math.max(devicePixelRatio || 1, 1.5), 2));
 function medir() {
   const W = innerWidth, Hp = innerHeight;
   if (W >= 1800) document.body.dataset.tamano = "proyector"; else delete document.body.dataset.tamano;
   const col = $("columna").getBoundingClientRect(), a = $("dice").getBoundingClientRect(), b = $("abajo").getBoundingClientRect(), lado = col.width < W - 10;
   const r = lado ? [col.right, 0, W, Hp] : [0, a.bottom, W, b.top];
   libre = { cx: (r[0] + r[2]) / 2 / W * 2 - 1, cy: 1 - (r[1] + r[3]) / Hp, alto: Math.max(r[3] - r[1], 120) / Hp, ancho: (r[2] - r[0]) / Hp };
-  const w = Math.round(W * escala), h = Math.round(Hp * escala); if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
+  const w = Math.round(W * N.escala), h = Math.round(Hp * N.escala); if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
 }
 addEventListener("resize", medir);
 
@@ -121,10 +122,10 @@ function marcas() {
 }
 
 // ---------------------------------------------------------------- cada cuadro
-let antes = 0, lentos = 0, cuadros = 0, suma = 0;
+let antes = 0;
 function cuadro(ms) {
-  requestAnimationFrame(cuadro); const real = ms - antes, dt = Math.min(real / 1000, 0.05); antes = ms; if (!(dt > 0)) return;
-  T += dt; tFase += dt; C.paso(dt); OL.cuadro(real);
+  requestAnimationFrame(cuadro); const real = ms - antes, dt = Math.min(real / 1000, 0.6); antes = ms; if (!(dt > 0)) return;      // en un equipo lento el viaje dura lo mismo, con menos cuadros
+  T += dt; tFase += dt; C.paso(Math.min(dt, 0.05)); OL.cuadro(real);
   if (viaje) { viaje.t += dt / viaje.s; x = mezcla(viaje.de, viaje.a, suave(viaje.t)); if (viaje.t >= 1) { x = viaje.a; viaje = null; } }
   if (fase === "afuera" && x > 0.985 && viaje?.a !== 0) poner("dentro");
   if (fase === "dentro" && tFase > 2.8) poner("pregunta");
@@ -138,16 +139,16 @@ function cuadro(ms) {
   }
   if (tPrendio >= 0) { const t = tPrendio; tPrendio += dt; if (t < 0.9 && tPrendio >= 0.9) viajar(0, 2.4); if (t < 3.2 && tPrendio >= 3.2) poner("final"); }
   camara(dt);
-  D.pintar({ ojo, ejes, desp, uTan: tan, uT: T % 1000, uFase: fase3, uH: H, uSube: sube, uPasos: pasos, uDentro: dentro(), uPrendio: tPrendio >= 0 && tPrendio < 1.6 && !quieto ? 1 : 0, uTi: Math.max(tPrendio, 0),
+  D.pintar({ ojo, ejes, desp, uTan: tan, uT: T % 1000, uFase: fase3, uH: H, uSube: sube, uPasos: N.pasos, uDentro: dentro(), uPrendio: tPrendio >= 0 && tPrendio < 1.6 && !quieto ? 1 : 0, uTi: Math.max(tPrendio, 0),
     uDestello: tPrendio < 0 ? 0 : Math.exp(-tPrendio * 3.4) * suave(tPrendio * 14), uArde: tPrendio < 0 ? 0 : suave(tPrendio / 0.8), uQuema: tPrendio < 0 ? 0 : suave(tPrendio / 1.6) });
   if (tPrendio > 4.2 && !guardado) { guardado = true; const c = document.createElement("canvas"), l = Math.min(lienzo.width, lienzo.height); c.width = c.height = 640; c.getContext("2d")?.drawImage(lienzo, (desp[0] + 1) / 2 * lienzo.width - l / 2, tope((1 - desp[1]) / 2 * lienzo.height - l / 2, 0, lienzo.height - l), l, l, 0, 0, 640, 640);
     cuaderno.hallazgo("pared", { imagen: c, alt: "La flama ya bajita: la punta del cono azul toca la cabeza del cerillo, que arde.", datos: [["Dentro del cono", "300 a 350 °C"], ["En la punta", "1200 a 1500 °C"]] }).catch(() => {}); }
   marcas(); lectura();
   // si el equipo no alcanza, menos puntos y menos pasos; nunca menos funciones
-  if (real < 200) { suma += real; if (++cuadros >= 30) { if (suma / cuadros > 25 && ++lentos && escala > 0.4) { escala *= 0.8; pasos = Math.max(28, pasos - 6); medir(); } cuadros = suma = 0; } }
+  if (N.cuadro(real)) medir();
 }
 function lectura() { if ($("lectura").hidden) return; const c = $("lectura"), py = (1 - desp[1]) / 2 * innerHeight, r = libre.alto * innerHeight / 2; c.style.left = (desp[0] + 1) / 2 * innerWidth - c.offsetWidth / 2 + "px"; c.style.top = py + r - c.offsetHeight - 14 + "px"; }
 
-if (!D) { const i = new Image(); i.id = "respaldo"; i.src = "respaldo.webp"; i.alt = lienzo.getAttribute("aria-label"); lienzo.replaceWith(i); dice("El fuego está en la pared.", "Tu navegador no puede mostrar la flama por dentro."); $("paso-entrar").hidden = true; $("paso-final").hidden = false; $("otra").hidden = true; }
+if (!D) { const i = new Image(); i.id = "respaldo"; i.src = "respaldo.webp"; i.alt = lienzo.getAttribute("aria-label"); lienzo.replaceWith(i); dice("El fuego está en la pared.", "Tu navegador no puede mostrar la flama por dentro."); $("paso-entrar").hidden = true; $("paso-final").hidden = false; $("otra").hidden = true; $("porque").innerHTML = "<strong>¿Por qué?</strong> El gas no arde dentro del cono: empieza a arder en la pared azul. Por eso el cerillo, en medio, no se prende."; }
 else { medir(); document.fonts?.ready.then(medir); $("rayas").style.display = "none"; requestAnimationFrame(cuadro); }
-/** @type {any} */ (globalThis).__flama = { C, estado: () => ({ fase, x, H, calor, gas: C.valor("gas"), tPrendio, escala, pasos, probo }), medir };
+/** @type {any} */ (globalThis).__flama = { C, estado: () => ({ fase, x, H, calor, gas: C.valor("gas"), tPrendio, escala: N.escala, pasos: N.pasos, probo }), medir };

@@ -6,6 +6,18 @@ Los primeros 20 segundos y la sorpresa; no es la práctica completa. No toca el 
 2. El alumno entra: cruza la pared azul y adentro no hay fuego, solo gas que sube.
 3. «¿Con más gas o con menos?» Con más, el cono crece y el cerillo sigue igual. Con menos, la punta baja hasta él y prende.
 
+## Qué corrigieron las vueltas
+
+Seis vueltas en Chrome, a 360 y 433 px, PC y proyector.
+
+- **Vueltas 1 a 4, lo que se veía simple o mal:** un destello blanco tapaba toda la pantalla al prender, los puntos de gas eran cuadros, el cono salía dentado, el cerillo se veía rosa, el tubo parecía de vidrio, la flama del cerillo tenía una raya y una etiqueta no salía en el proyector. También se podía volver a entrar sin querer al salir del cono.
+- **Vuelta 5, lo que aburría:** por dentro la mirada era derecha y plana. Ahora va ladeada: el cerillo de un lado y la punta del otro. La boca del tubo ya tiene fondo.
+- **Vuelta 6, equipos lentos:** iba a 2 o 3 cuadros por segundo y no bajaba la calidad. Ahora la nitidez se ajusta sola (`nitidez.js`) y el viaje dura lo mismo en cualquier equipo. Se quitó una mancha blanca que salía arriba de la flama en algunos equipos. Si el navegador no puede mostrarla, sale una imagen con su explicación.
+
+**Medido:** sin tarjeta de video, a 360 px, 40 cuadros por segundo afuera y 18 adentro. Adentro todavía no llega a 30.
+
+**Lo que sigue simple:** la madera del cerillo vista de cerca y el cuarto de atrás.
+
 ## Fuentes
 
 | Lo que se dice | De dónde sale |

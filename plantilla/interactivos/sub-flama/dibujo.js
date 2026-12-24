@@ -22,8 +22,9 @@ float azar(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32)
 float ruido(vec2 p) { vec2 i = floor(p), g = fract(p); g = g * g * (3. - 2. * g);
   return mix(mix(azar(i), azar(i + vec2(1, 0)), g.x), mix(azar(i + vec2(0, 1)), azar(i + vec2(1, 1)), g.x), g.y); }
 // luz de una pared de grueso g entre dos distancias a ella, a lo largo de dt
+// (el tope de 9 es obligatorio: varias tarjetas y celulares sacan tanh con exp() y arriba de 88 da «no es un número», una mancha blanca)
 float capa(float d0, float d1, float g, float dt) { float q = d1 - d0;
-  return abs(q) < 1e-3 ? exp(-d0 * d0 / (g * g)) * dt : dt * g * .886 * (tanh(1.16 * d1 / g) - tanh(1.16 * d0 / g)) / q; }
+  return abs(q) < 1e-3 ? exp(-d0 * d0 / (g * g)) * dt : dt * g * .886 * (tanh(clamp(1.16 * d1 / g, -9., 9.)) - tanh(clamp(1.16 * d0 / g, -9., 9.))) / q; }
 float dCono(vec3 p) {
   float k = R0 / uH, rh = sqrt(dot(p.xz, p.xz) + .012);
   float onda = (sin(p.y * 3.1 - uFase * 2.2 + p.x * 2.) * .011 + sin(p.y * 8. - uFase * 5. + p.z * 5.) * .004) * smoothstep(.1, 1.3, p.y);
