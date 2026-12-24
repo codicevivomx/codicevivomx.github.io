@@ -50,6 +50,12 @@
   .escena:has(#pasos:not([hidden])) .m-alternativos { bottom: 200px; }
   .escena:has(#pasos:not([hidden])):has(.cv-porque.abierto) .m-alternativos { visibility: hidden; }
   .m-alternativos[open] .mandos { max-height: calc(100vh - 410px); overflow: auto; }   /* abierto, tampoco tapa esos botones */
+  /* 24 dic: la tarjeta de Guíame empieza debajo de «Práctica» (kit/arranque.js mide --barra-abajo) y los pasos van solo con
+     su número, como en separación: con nombre salían cortados y la tarjeta tapaba el soporte */
+  #app .pasos { top: calc(var(--barra-abajo, 148px) + 10px); }
+  .mechero .pasos-lista li { flex: 1 0 calc(100% / 7 - 6px); font-size: 0; }
+  .mechero .pasos-lista li::before { font-size: var(--t-chica); content: counter(paso); }
+  .mechero .pasos-lista li[data-estado="hecho"]::before { content: "✓"; }
 }
 /* proyector: lo propio de la página crece como lo del kit, y el botón baja porque ahí las vistas ocupan más */
 @media (min-width: 1600px) {

@@ -121,8 +121,32 @@ const evitar = () => ["#preparar > summary", ...(innerWidth < innerHeight ? ["#a
 // shortcut: con marco, CAM.verTodo mide la mesa para la franja sin los chips de `evitar` pero la centra en el marco del kit,
 // que no los cuenta (solo ve lo del centro): lo de abajo quedaba bajo el chip «Prepárate» a 360 px (13 dic). Aquí se corre la
 // mira la mitad de la diferencia; quitar cuando el kit lo haga (pedido a A en docs/carriles/C.md).
-function verTodo() {
-  const o = { dir: DIR_TODO, evitar: evitar(), margen: 0.85 }; if (PR?.id) o.objetos = [...todosTocables().filter((m) => !PR.tocables.includes(m)), ...PR.marco()];
+function verTodo(objetos) { return junto(verTodoAlto(objetos)); }
+// 24 dic (Gato, en la PC): la tarjeta de Guíame tapaba lo alto del soporte. Si algo de la mesa cae bajo ella, la escena se
+// recorre a la derecha lo justo, sin salirse del lienzo. Se mide en la pose que se va a usar, no en la de ahora
+const cajaPieza = new THREE.Box3(), vEsquina = new THREE.Vector3();
+function junto(p) {
+  const t = $("pasos"); if (!p || innerWidth < innerHeight || !t || t.hidden) return p;
+  const q = t.getBoundingClientRect(), r = renderer.domElement.getBoundingClientRect(), c = camara.clone();
+  c.position.copy(p.p); c.lookAt(p.t); c.updateMatrixWorld();
+  let falta = 0, derecha = -Infinity;
+  for (const m of todosTocables()) {
+    cajaPieza.setFromObject(m); if (cajaPieza.isEmpty()) continue;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity;
+    for (let i = 0; i < 8; i++) {
+      vEsquina.set(i & 1 ? cajaPieza.max.x : cajaPieza.min.x, i & 2 ? cajaPieza.max.y : cajaPieza.min.y, i & 4 ? cajaPieza.max.z : cajaPieza.min.z).project(c);
+      const x = r.left + (vEsquina.x + 1) / 2 * r.width; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, r.top + (1 - vEsquina.y) / 2 * r.height);
+    }
+    derecha = Math.max(derecha, x1);
+    if (y0 < q.bottom + 8 && x0 < q.right + 12) falta = Math.max(falta, q.right + 12 - x0);
+  }
+  const dx = Math.min(falta, r.right - 30 - derecha); if (dx < 1) return p;
+  const lado = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 0);
+  const ppm = (p.t.clone().addScaledVector(lado, 0.01).project(c).x - p.t.clone().project(c).x) / 2 * r.width / 0.01;
+  return alcanzable({ ...p, p: p.p.clone().addScaledVector(lado, -dx / ppm), t: p.t.clone().addScaledVector(lado, -dx / ppm) });
+}
+function verTodoAlto(objetos) {
+  const o = { dir: DIR_TODO, evitar: evitar(), margen: 0.85 }; if (objetos) o.objetos = objetos; else if (PR?.id) o.objetos = [...todosTocables().filter((m) => !PR.tocables.includes(m)), ...PR.marco()];
   // prácticas: lo que se mueve (pinzas, cápsula, tubo) no decide el encuadre —al moverlo (o en la demo) la cámara viajaba bajo el
   // dedo, 17 dic—; deciden las marcas fijas: dónde reposa cada cosa y dónde quedan aros y mango al usarlos
   const p = alcanzable(CAM?.verTodo(o));   // 0.85: ≥ 30 px de orilla, donde la flecha del kit ya no se recorre
@@ -156,6 +180,9 @@ const otraPose = (p) => !!p && (Math.abs(p.p.distanceTo(p.t) / camara.position.d
 let tAjusteTodo = 0;
 function poseVista(n) {
   if (n === "completa") { const p = verTodo(); if (p) return p; }
+  // 24 dic: abrir y cerrar el gas, con la boca y su flama a la vista. En «Ver todo», a 360 px, la palanca medía unos 15 px: casi todo
+  // su giro caía en los 12 px junto al eje, donde el ángulo no se puede medir, y no pasaba de 30°
+  if (n === "gas") { const p = verTodo(["mechero_llave_gas", "mechero_llave_palanca", "mechero_canon", "mechero_flama_amarilla"].map((k) => partes[k])); if (p) return p; }
   const fija = (t, d, tam, cel) => { const tt = new THREE.Vector3(...t); return { p: tt.clone().addScaledVector(new THREE.Vector3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt }; };
   // 18:25 (Gato, paso 9): la flama y el alambre, de la boca hasta donde está el alambre, en la franja que no tapa la tarjeta
   if (n === "flama") { const b = MQ ? MQ.puntoBoca().clone() : new THREE.Vector3(0, 0.16, 0), alto = Math.max(E.sonda_mm / 1000, 0.07) + 0.012;
@@ -731,8 +758,8 @@ async function elegirPractica(id) {
 }
 // Guíame (estándar §3, 10 dic): al cambiar de paso la cámara va a la vista de la pieza que hay que tocar (solo al cambiar:
 // después el alumno gira como quiera) y la flecha cae sobre esa pieza (la caja o el cerillo, no los dos)
-const VISTA_PASO = { manguera: "manguera", aire: "collarin", sacar: "raspar", cerillo: "raspar", boca: "completa", gas: "completa", azul: "completa",
-  caliente: "flama", apagar: "completa", enfriar: "completa", cerrar: "collarin",
+const VISTA_PASO = { manguera: "manguera", aire: "collarin", sacar: "raspar", cerillo: "raspar", boca: "completa", gas: "gas", azul: "completa",
+  caliente: "flama", apagar: "gas", enfriar: "completa", cerrar: "collarin",
   // prácticas 2 y 3: cerrar la llave, de cerca (en la vista de la práctica la palanca queda en la orilla y la flecha no cabe)
   c_amarilla: "collarin", c_apagar: "llave", t_apagar: "llave" };
 let encuadreDe = "";
@@ -1403,7 +1430,7 @@ window.__mechero = {
     const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
     const flama = [P_FLAMA()].filter(Boolean)[0];
     return { lienzo: [r.left, r.top, r.right, r.bottom].map(Math.round), flecha: f && [Math.round(f.left + f.width / 2), Math.round(f.bottom)],
-      alambre: rect(alambre), flama: flama ? rect(flama) : null, marca: !!MARCA_CONO?.visible && rect(MARCA_CONO), caja: rect(partes.mechero_caja_cerillos), cerillo: rect(partes.mechero_cerillo),
+      alambre: rect(alambre), soporte: rect(soporteSonda), flama: flama ? rect(flama) : null, marca: !!MARCA_CONO?.visible && rect(MARCA_CONO), caja: rect(partes.mechero_caja_cerillos), cerillo: rect(partes.mechero_cerillo),
       mano: MANO.visible ? rectPuntos(MANO.puntos(), r) : null, tarjeta: dom($("pasos")), aviso: dom($("aviso")), vistas: dom($("vistas")), libre: (({ a, b }) => [r.left, r.top + a, r.right, r.top + b].map(Math.round))(franjaLibre()) };
   },
   // qué agarraría el dedo en cada punto de una rejilla (cada `paso` px): { "x,y": "aire*" } (* = por zona, sin tocarla)

@@ -432,6 +432,11 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
   const paso = () => M("guia()");
   anotaG("Guíame arranca apagado y sin prepararse", (await paso()).id === "listo" && !(await E("listo_bata")), await paso());
   await fotoG("cel-guiame-1.png");
+  if (!MOV) {   // 24 dic (Gato): en la PC la tarjeta tapaba «Práctica» y lo alto del soporte
+    await w(1200); const z = await M("zonas()"), pr = JSON.parse(await evalua("JSON.stringify((({ left, top, right, bottom }) => [left, top, right, bottom].map(Math.round))(document.querySelector('.practica-sel').getBoundingClientRect()))"));
+    const encima = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    anotaG("la tarjeta de Guíame no tapa «Práctica» ni el soporte del alambre", !encima(z.tarjeta, pr) && !encima(z.tarjeta, z.soporte) && !encima(z.tarjeta, z.alambre), { tarjeta: z.tarjeta, practica: pr, soporte: z.soporte, alambre: z.alambre });
+  }
   const esperar = async (idSig, ms = 8000) => { let p = await paso(); for (let t = 0; t < ms && p.id !== idSig; t += 100) { await w(100); p = await paso(); } return p.id === idSig; };
   // 10 dic (estándar §3): en cada paso, la cámara ya está en la pieza que hay que tocar (sin llamar irA) y la flecha encima
   const vistaOk = [];
@@ -513,7 +518,7 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
     if (a === "enfriar") { await esperar("cerrar", 1500); if ((await paso()).id === "cerrar") { acciones.splice(acciones.findIndex((x) => x[0] === "enfriar"), 1); continue; } }
     const ok = a ? await esperar(a, 9000) : await hastaQue(() => acabo(s0), 9000);
     await R.revisar(`paso «${de}»`);
-    if (!ok) { todo = false; const c = await P("caja"); anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), caja: c, bajo: await M(`bajo(${c.x}, ${c.y})`), gesto: await M("gesto()"), aviso: await aviso() }); break; }
+    if (!ok) { todo = false; const c = await P("caja"); anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), caja: c, bajo: await M(`bajo(${c.x}, ${c.y})`), gesto: await M("gesto()"), aviso: await aviso(), E: JSON.parse(await evalua("JSON.stringify((({ llave, collarin, cerillo, encendido, tipo_de_flama, gas_suelto_s, huele_a_gas, sonda_mm, sonda_c }) => ({ llave, collarin, cerillo, encendido, tipo_de_flama, gas_suelto_s, huele_a_gas, sonda_mm, sonda_c }))(__mechero.E))")) }); break; }
   }
   const n = await M("L.guiame.length");
   anotaG(`Guíame completa con el archivo de datos (${n} de ${n})`, todo && ((await paso()).paso === n || (await M("sesion()")).pasos === n), await paso());
