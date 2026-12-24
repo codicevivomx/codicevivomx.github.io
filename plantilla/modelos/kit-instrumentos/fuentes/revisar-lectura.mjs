@@ -66,12 +66,14 @@ const ESPIA = `(() => {
       if (e.closest(":disabled,[aria-disabled=true]") || (M && !M.contains(e))) continue;                // apagado a propósito, o detrás de un aviso que ocupa la pantalla
       const g = document.createRange(); g.selectNodeContents(n); const rs = [...g.getClientRects()].filter((r) => r.width > 2 && r.height > 2); if (!rs.length) continue;
       // recortado por un contenedor: lo que falta deslizar, o el texto que es solo para el lector de pantalla
-      const v = { l: 0, t: 0, r: innerWidth, b: innerHeight }; let oculto = false;
+      const v = { l: 0, t: 0, r: innerWidth, b: innerHeight }, R = document.documentElement; let oculto = false, enX = R.scrollWidth > innerWidth + 1, enY = R.scrollHeight > innerHeight + 1;
       for (let p = e; p && p !== document.documentElement; p = p.parentElement) { const s = getComputedStyle(p), q = p.getBoundingClientRect(); if (/inset\\((50|100)%/.test(s.clipPath) || (s.clip !== "auto" && q.width < 3)) oculto = true;
-        if (/(hidden|auto|scroll|clip)/.test(s.overflowX + s.overflowY) && s.display !== "inline") { v.l = Math.max(v.l, q.left); v.t = Math.max(v.t, q.top); v.r = Math.min(v.r, q.right); v.b = Math.min(v.b, q.bottom); } if (s.position === "fixed") break; }
-      const ve = rs.filter((r) => r.left >= v.l - 1 && r.right <= v.r + 1 && r.top >= v.t - 2 && r.bottom <= v.b + 2); if (oculto || !ve.length) continue;
+        if (/(hidden|auto|scroll|clip)/.test(s.overflowX + s.overflowY) && s.display !== "inline") { v.l = Math.max(v.l, q.left); v.t = Math.max(v.t, q.top); v.r = Math.min(v.r, q.right); v.b = Math.min(v.b, q.bottom); } if (/(auto|scroll)/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) enX = true; if (/(auto|scroll)/.test(s.overflowY) && p.scrollHeight > p.clientHeight + 1) enY = true; if (s.position === "fixed") break; }
+      // cortado por la orilla de la pantalla y sin manera de deslizar: no se puede leer
+      const sale = !oculto && rs.some((r) => r.right > 2 && r.left < innerWidth - 2 && r.bottom > 2 && r.top < innerHeight - 2 && ((!enX && (r.left < -2 || r.right > innerWidth + 2)) || (!enY && (r.top < -2 || r.bottom > innerHeight + 2))));
+      const ve = rs.filter((r) => r.left >= v.l - 1 && r.right <= v.r + 1 && r.top >= v.t - 2 && r.bottom <= v.b + 2); if (!ve.length && sale) ve.push(...rs); if (oculto || !ve.length) continue;
       const q = e.getBoundingClientRect(), escala = e.offsetHeight && getComputedStyle(e).display !== "inline" ? q.height / e.offsetHeight : 1, peor = ve.map((r) => encima(e, r)).sort((a, b) => b.tapa - a.tapa)[0];
-      out.push({ t: t.slice(0, 60), en: nombre(e), letra: parseFloat(getComputedStyle(e).fontSize) * escala, cajas: ve.map((r) => [r.left, r.top, r.width, r.height]), ...peor }); }
+      out.push({ t: t.slice(0, 60), en: nombre(e), letra: parseFloat(getComputedStyle(e).fontSize) * escala, cajas: ve.map((r) => [r.left, r.top, r.width, r.height]), sale, ...peor }); }
     return out; };
   // solo lo del último dibujo de cada canvas: lo anterior ya se borró
   L.canvas = () => { const ult = new Map(), M = modal(); for (const x of L.textos.values()) ult.set(x.canvas, Math.max(ult.get(x.canvas) || 0, x.cuando));
@@ -132,6 +134,7 @@ export async function medir({ A, T, vista = "", debe = [], quieta = 1200, foto }
   const dom = await js("__lectura.dom()"), canvas = await js("__lectura.canvas()");
   await haz("__lectura.sinTexto(true)"); const Sin = await toma(); await haz("__lectura.sinTexto(false)");
   const juzga = (x, tipo, contraste) => { const simbolo = !/[\p{L}\p{N}]/u.test(x.t), pide = simbolo ? TRAZO : TEXTO, por = [];
+    if (x.sale) por.push("cortado por la orilla de la pantalla");
     if (x.tapa > 0.12) por.push(`tapado al ${Math.round(x.tapa * 100)} % por ${x.quien}`);
     if (contraste < pide - 0.05) por.push(`contraste ${red(contraste)} (pide ${pide})`);
     if (!simbolo && x.letra < T.letra - 0.05) por.push(`letra de ${red(x.letra)} px (pide ${T.letra})`);
@@ -203,11 +206,11 @@ async function prueba() {
   await con(!op("--sin-gpu"), async (A, gpu, tarjeta) => {
     // 1 · página de control: contrastes que se saben de antemano
     const p = (texto, estilo) => `<p style="margin:0 0 14px;font:600 16px Arial;${estilo}">${texto}</p>`;
-    const html = `<!DOCTYPE html><meta charset=utf-8><body style="margin:20px;background:#fff">${p("Contraste de sobra", "color:#111")}${p("Contraste 5.74", "color:#666")}${p("Contraste 2.85", "color:#999")}${p("Letra de nueve", "color:#111;font-size:9px")}<div style="position:relative">${p("Debajo de un letrero", "color:#111")}<b style="position:absolute;left:0;top:-2px;width:90px;height:24px;background:#fff;pointer-events:none"></b></div>${p("Blanco sobre casi blanco", "color:#fff;background:#dfe6ee")}<button disabled>Apagado</button><canvas id="dib" width="600" height="160" style="width:300px;height:80px;display:block"></canvas>`;
+    const html = `<!DOCTYPE html><meta charset=utf-8><body style="margin:20px;background:#fff">${p("Contraste de sobra", "color:#111")}${p("Contraste 5.74", "color:#666")}${p("Contraste 2.85", "color:#999")}${p("Letra de nueve", "color:#111;font-size:9px")}<div style="position:relative">${p("Debajo de un letrero", "color:#111")}<b style="position:absolute;left:0;top:-2px;width:90px;height:24px;background:#fff;pointer-events:none"></b></div>${p("Blanco sobre casi blanco", "color:#fff;background:#dfe6ee")}<div style="position:fixed;top:300px;right:-30px;font:600 16px Arial;color:#111;white-space:nowrap">Cortado por la orilla</div><button disabled>Apagado</button><canvas id="dib" width="600" height="160" style="width:300px;height:80px;display:block"></canvas>`;
     for (const t of ["360", "pc"]) { await blanca(A, TAMANOS[t]);
       await A.evalua(`document.head.innerHTML = "<meta name=viewport content='width=device-width'>", document.body.innerHTML = ${JSON.stringify(html)}, document.body.style.cssText = "margin:20px;background:#fff", addEventListener("resize", () => { const g = document.getElementById("dib").getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 600, 160); g.font = "600 32px Arial"; g.fillStyle = "#111"; g.fillText("Dibujo bueno", 10, 50); g.fillStyle = "#aaa"; g.fillText("Dibujo pálido", 10, 120); }), 1`);
       const { res } = await medir({ A, T: TAMANOS[t], quieta: 500, foto: join(SALIDA, "control-" + t) }), de = (q) => res.find((x) => x.que === q) || { por: ["no lo encontró"] };
-      for (const [q, pasa] of [["Contraste de sobra", true], ["Contraste 5.74", true], ["Contraste 2.85", false], ["Letra de nueve", false], ["Debajo de un letrero", false], ["Blanco sobre casi blanco", false], ["Dibujo bueno", true], ["Dibujo pálido", false]]) anota(de(q).ok === pasa, `${t} · «${q}» ${pasa ? "pasa" : "falla"}`, `contraste ${de(q).contraste}, ${de(q).px} px ${de(q).por.join("; ")}`);
+      for (const [q, pasa] of [["Contraste de sobra", true], ["Contraste 5.74", true], ["Contraste 2.85", false], ["Letra de nueve", false], ["Debajo de un letrero", false], ["Blanco sobre casi blanco", false], ["Cortado por la orilla", false], ["Dibujo bueno", true], ["Dibujo pálido", false]]) anota(de(q).ok === pasa, `${t} · «${q}» ${pasa ? "pasa" : "falla"}`, `contraste ${de(q).contraste}, ${de(q).px} px ${de(q).por.join("; ")}`);
       for (const c of [5.74, 2.85]) anota(Math.abs(de("Contraste " + c).contraste - c) < 0.2, `${t} · mide ${c} donde hay ${c}`, String(de("Contraste " + c).contraste));
       anota(!res.some((x) => x.que === "Apagado"), `${t} · un botón apagado no cuenta`); }
     // 2 · la probeta de hoy falla en sus números; la misma, con la escala oscura SOLO en la memoria de esta prueba, pasa

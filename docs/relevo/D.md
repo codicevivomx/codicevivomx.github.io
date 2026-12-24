@@ -12,7 +12,7 @@ GitHub es solo respaldo: subir con `[skip ci]`, sin esperar corridas ni arreglar
 | Unir F `2978b5e8` | Hecho (`ad5e70ba`). Pasan `probar-pagina` y `probar-salon`; `probar-interfaz` falla en la portada del muestrario en celular (avisado a F) |
 | Molde por dentro (`docs/molde.md`) | Hecho y probado sin Chrome (`1eba3e56`); en Chrome, las cuatro piezas pasan todo menos «sin avisos»: a la carpeta de prueba le faltaban las muestras de sonido. Corregido: tanda 11, todo bien, igual que «¿Por qué?» en la unidad |
 | Reunión: `amoxtli-reunion/D.md` | Hecho: tres ideas, opinión de A, C y E (B, F y G no estaban) y la pieza más cerca. `RESUMEN.md` solo si al terminar ya están los otros seis archivos |
-| Lectura en el molde (prueba de E, `c45762a2`, copiada sin cambios) | Cada pieza nace con `contenido/lectura/<id>.json`; probado sin Chrome. Falta correrla en Chrome (tanda 12) |
+| Lectura en el molde (prueba de E, `703c4805`, copiada sin cambios) | Cada pieza nace con `contenido/lectura/<id>.json`; probado sin Chrome. Falta correrla en Chrome (tanda 12) |
 | Reporte final | Falta |
 
 **Para Gato:** `plantilla-pieza/pieza.js` y `plantilla-pieza/pieza.json` ya no se usan (los reemplazó el molde). No los borré; falta su permiso.
