@@ -67,6 +67,7 @@ const FUERA = [
   ...delMolde(join(RAIZ, "plantilla", "interactivos")).map((id) => ({ suite: K(`probar-${id}.mjs`), nombre: `pieza-${id}`, cuando: new RegExp(`^plantilla/interactivos/(${id}/|kit/pieza[./])`) })),
   { suite: K("probar-pieza-nueva.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|revisar-piezas|probar-pieza-nueva)\.mjs$)|interactivos\/kit\/pieza[./])/ },
   { suite: K("probar-momento.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-momento\.mjs$|interactivos\/kit\/(pieza[./]|ollin\/(nucleo|fluidos)\.js$))/ },
+  { suite: K("probar-minijuego.mjs"), nombre: "minijuego", cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-minijuego\.mjs$|interactivos\/kit\/(minijuego\.(js|css)|pieza\.js)$)/ },
   { suite: K("probar-molde.mjs"), nombre: "molde", cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|probar-molde)\.mjs$)|interactivos\/kit\/pieza[./])/ },
 ].filter((x) => existsSync(join(RAIZ, x.suite)));
 // 22 dic 2026 (carril D): suites que pasan de 30 min se corren en tandas, cada una con su Chrome nuevo (env TANDA=1..n)

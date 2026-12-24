@@ -21,11 +21,13 @@
       "gasto_max_g_s": 0.0216,
       "gas_ventila_s": 4,
       "llamarada": { "volumen_L": 1, "limite_inferior": 0.021, "limite_superior": 0.095 },
-      "zona": { "radio_m": 0.03, "alto_min_m": 0.02, "alto_max_m": 0.12, "franja_m": 0.01 }
+      "zona": { "radio_m": 0.03, "alto_min_m": 0.02, "alto_max_m": 0.12, "franja_m": 0.01 },
+      "cono": { "radio_m": 0.00532, "rapidez_max": 7.4, "pared_m": 0.0008, "punta_m": 0.003 }
     }
   },
   "peligro": { "aviso_C": 44, "rojo_C": 49, "histeresis_C": 2, "radio_m": 0.05 },
   "notas": {
+    "termico.flama.cono": "de C (sub-flama): boca de 5.6 mm de radio; rapidez_max es la del gas entre el paso de la llama con la llave abierta. Supuesto, «verificar»: da los 25 mm del mechero de la página con la llave a dos tercios. pared_m y punta_m: del dibujo.",
     "ambiente.altitud_m": "Ciudad de México, 2240 m (altitud general de la ciudad; fuente en lugares.json, «altitud_ciudad»). Con la atmósfera estándar: 77.2 kPa y el agua hierve a 92.6 °C.",
     "ambiente.temperatura_C": "de prueba; lo pone el alumno o la medición T9",
     "ambiente.humedad": "de prueba; medición T9",

@@ -51,6 +51,8 @@ console.log("== orden, tope y errores");
   Z.P.motores.Tlahcuilo.momento = () => { throw new Error("a propósito"); }; try { Z.P.momento({ que: "roto" }); } catch { /* lo reporta quien llama */ } Z.P.motores.Tlahcuilo.momento = nada; Z.oido.length = 0; Z.P.momento({ que: "sano" }); ok(Z.oido.length === 1, "un motor que truena no deja mudos los siguientes avisos"); }
 { const Z = await pieza({ entra_al_agua: { suena: "solido.entra" } }); ok(Z.P.revisar().some((/** @type {string} */ x) => x.includes("fuerte")), "sin decir qué es fuerte, revisar() lo dice: nadie usa un efecto fijo"); }
 
+{ let n = 1; const P = /** @type {any} */ (crearPieza({ id: "probeta-de-prueba", datos: datos({}), motores: [() => ({ get vivo() { return n; } })] })); n = 2; ok(P.motores.propio?.vivo === 2, "lo que un conector da con «get» sigue vivo (reporte de E)"); }
+
 console.log("== pausa a media acción");
 { const Z = await pieza(M_BIEN); Z.anda(5); Z.P.poner("base", 4.3); Z.anda(3);
   const antes = JSON.stringify(Z.P.estado()); Z.P.pausar(); Z.P.pausar(); Z.oido.length = 0; Z.salta(45000); Z.anda(20);

@@ -76,7 +76,8 @@ export const conMinijuegos = (archivos) => (/** @type {any} */ P) => {
 
     const terminar = () => {
       if (termino || fin) return; termino = true; volver.classList.add("listo");
-      P.motores.Amatl?.C.guardar({ tipo: "hallazgo", titulo: m.idea, hallazgo: `mini-${id}`, datos: [] });      // la idea en una frase, una sola vez
+      const C = P.motores.Amatl?.C, cual = `mini-${id}`;                 // la idea en una frase, una sola vez: verlo de nuevo no le cambia la fecha
+      C?.paginas().then((/** @type {any[]} */ ps) => ps.some((p) => p.hallazgo === cual) || C.guardar({ tipo: "hallazgo", titulo: m.idea, hallazgo: cual, datos: [] }));
     };
     // la pieza está en pausa y no oye momentos: aquí se responden con sus mismos datos
     const momento = (/** @type {any} */ { que, fuerza = 0.5 }) => { const x = P.datos.momentos?.[que], f = Math.min(1, Math.max(0, fuerza)); if (x?.suena) P.motores.Caquiztli?.S.suena(x.suena, { fuerza: Math.max(0.08, f) }); if (x?.vibra && f > 0.1) vibrar(Math.round(x.vibra * (0.4 + 0.6 * f))); };
