@@ -25,16 +25,28 @@
    y registro al día. De Maitl solo falta la etapa 6, la mesa común.
 9. **Correcciones de la interfaz** tras ver 124 pantallas: Ajustes tapaba el fiel en cel; el aviso se quedaba con el dedo (la pesa de
    100 g a 360 px); lo que vive en la hoja derecha ya no cuenta como estorbo al encuadrar (`kit/camara.js`).
-## EN PAUSA lo pesado (24 dic, 14:26, orden de Gato)
-La PC la usa alguien más y quedan 13 GB. **No arrancar Chrome, Blender ni pruebas pesadas hasta que Gato avise**; tampoco armar, lint ni tipos. No bajar el
-mínimo de 20 GB, no borrar archivos y no cerrar nada. La prueba que estaba en la fila se quitó. La PC se va a reiniciar: volver a formarse no es automático.
+## Pruebas en Chrome (24 dic, 16:00, orden de Gato)
+Se levantó la pausa. Una sola prueba pesada a la vez, con turno. Orden: E, D, F, C, G, **A (agua y volúmenes)**, B; si al que le toca no está listo, pasa el
+siguiente. Blender sigue en pausa. Si C: baja de 20 GB: detenerse, guardar, subir y avisar. Nada que sea copia única en la carpeta temporal.
+Las cuatro copias temporales ya están en GitHub: `respaldo/a-wt-{e3,nueva,obj,prueba}-24dic`.
+## Avisos recibidos el 24 dic por la tarde (pendientes de atender en Chrome)
+- D: en mis mesas de ejemplo, en PC «Huecos / Encajes» se encima con «De arriba» y el aviso queda bajo el panel derecho; a 360 el control de altura tapa la
+  lista de tareas y «Controles alternativos» tapa el aviso. En el microscopio a 1280, «Arrastra un tornillo o una perilla…» cae sobre la caja de laminillas.
+- D: el dedo perdido tras cambiar de página **sigue sin causa** (D se corrigió: soltar los dedos uno por uno no lo arregla; no copiar ese cambio). Firme: solo pasa
+  tras un gesto de dos dedos y cambiar de página; con una página en blanco en medio, no. Cada mesa en su Chrome pasa. D sigue investigando; falta saber si le pasaría a un alumno.
+- E: el agua de su probeta tardó 135 s en abrir con Chrome sin caché (compilación). `probar-agua-volumen` completa tarda 0.4 min: `kit/agua.js` no lo hereda aquí.
 ## Encargo vigente: la fábrica (24 dic, tarde)
 Manda `amoxtli-reunion/FABRICA.md`; el detalle, en `ENCARGO-TARDE.md` y `JUGABILIDAD.md`. GitHub solo como respaldo: `[skip ci]`.
 1. Freno del agua, hilo y contacto (Maitl 1.8.0; `tubo` en 1.10.1; dedo en SVG en 1.10.2): visto en Chrome a 360, 433 y PC (solo la página del hilo).
    **Sin ver:** `aguas` en una pieza 3D, el control `cuelga` con `tubo`, y el hilo del ejemplo dibujado hasta arriba.
 2. Mano transparente (1.9.0): visto a 433 y PC. **Sin ver:** a 360 y dentro de una pieza.
-3. Agua y volúmenes (Tlahcuilo 1.3.0). **Sin ver, como están hoy** (`9c13312c`): las orillas de la piedra, el hilo frente a la superficie, la piedra gris y la flama
-   por fuera y por dentro (la versión que se vio a las 14:17 no compilaba; el arreglo no se ha abierto). El vapor sí se vio. **Ninguna pieza lo debe usar todavía.**
+3. Agua y volúmenes (Tlahcuilo 1.3.0 → 1.4.1). **Visto el 24 dic, 17:45, a 433 y PC** (`probar-agua-volumen --gpu`, TODO BIEN, 0.4 min; un cuadro 1 a 2.7 ms). Bien: la
+   refracción, las franjas, el hilo, la flama y el vapor por fuera, el paso hacia adentro sin cruzar el alambre. **Mal todavía:** (a) la orilla de la piedra bajo el agua
+   sigue a escalones en el lado derecho y abajo (1.4.1 mejoró poco; sospecha: el rayo se salta la cuerda corta junto a la silueta; probar la profundidad mínima de los
+   vecinos al marchar o una captura más fina); (b) dentro de la flama (0.9 y 1) queda un azul parejo, sin nada que mirar: no cumple la regla 15, y la pieza real es de C;
+   (c) muescas en el borde de la superficie tras el golpe; (d) bandas tenues en la flama ligera a medio camino. **Sin ver:** flama ligera 0.3, 0.7, 0.8, 0.9 y vapor 0.3,
+   0.7, 0.9 de la última corrida; la primera apertura sin caché (E midió 135 s en su copia y la bajó a 4.2 s: ver su `probeta-modelo/agua.js`). **Ninguna pieza lo debe
+   usar todavía; D espera mi aviso para unirlo.** Base lista de D: `integracion/ronda-4`, `dc9964d8` (sin interfaz 1.0, Tlahcuilo 1.3+ ni Maitl 1.11.0).
 4. Mantener para soplar (1.10.0): visto a 360, 433 y PC. **Sin ver:** el botón aparte (`boton`) y dentro de una pieza.
 5. Ayudar a quien se atore: abierto. D unió Maitl 1.10.2 en `integracion/ronda-4` (`22b02822`). E avisará cuando su `agua.js` esté lista.
 **Prueba que falta, con turno y cuando Gato avise:** `node plantilla/modelos/kit-instrumentos/fuentes/probar-agua-volumen.mjs --gpu` (tarda cerca de 1 min), con la marca
@@ -45,6 +57,9 @@ Manda `amoxtli-reunion/FABRICA.md`; el detalle, en `ENCARGO-TARDE.md` y `JUGABIL
 - Vidrio sobre lienzo transparente: confirmado leyendo `kit/npr.js` (dos pasadas que conservan el alfa del fondo: sin fondo no hay qué teñir y el brillo se suma a la
   página). Propuesta: `fondo` opaco como opción, apagada en lo viejo; primero en el molde (`kit/pieza/tlahcuilo.js`, avisar a D) y luego pieza por pieza.
 - Contorno a tramos en ligera: `TOPE` en `npr.js` solo limita por arriba; falta un mínimo en pixeles. En deluxe, `uMin` 0.75 de `kit/tinta.js` con pocos pixeles: ver en celular.
+- Más de G (24 dic, 17 h; también esperan a la probeta): la rama «metal pintado» de `npr.js` solo usa `uGris` y no `uColor` (el latón del dinamómetro sale gris;
+  G lo pasó a «toon» en `conectar/dinamometro`, `37d27eb7`); en ligera, `uGrosor` ×2 arregla el contorno de cerca pero no en «Ver todo»: confirma el mínimo en pixeles;
+  en deluxe no hay tinta detrás del vidrio ni del agua (en alta sí). Sus fotos de deluxe con `?calidad=deluxe` no valen como celular: las repite.
 **Lienzo vacío al esconderse la barra del navegador** (aviso de D; prueba `probar-cuadro-vacio.mjs` en `integracion/ronda-4`): puesto en `agua.html`, `volumen.html` y
 `mano-clara.html`, **sin ver**. Falta en `soplar.html`, las mesas y la prueba de Maitl, el ejemplo de Tlahcuilo y revisarlo en el microscopio.
 **Mesas de Maitl juntas en un Chrome:** corregidas, nunca se han visto pasar seguidas; D investiga si es de la prueba. «En la mano» a 360 y 390 se arregló en `8f16b336`.
