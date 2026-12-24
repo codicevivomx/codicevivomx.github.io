@@ -1,35 +1,114 @@
-// turno.mjs [--medida] <marca> <comando de sh> — corre el comando cuando ningún otro carril tiene suites corriendo.
+// turno.mjs [--medida|--exclusivo] [--integracion] <marca> <comando de sh> — semáforo de DOS carriles (24 dic 2026, carril D).
+//   node turno.mjs --estado        quién corre, quién espera y desde cuándo
 //   marca: expresión regular que distingue MIS procesos de node (p. ej. "medir-arranque|captura-estereo").
-//   Si otro carril arranca en los primeros 45 s (los dos esperábamos lo mismo) se cede el turno y se vuelve a esperar,
-//   con una espera al azar para no volver a chocar. Con --medida se cede siempre que aparezca otro (la medida no valdría).
 //
-// Semáforo de pruebas (docs/lecciones.md, 13): C:\Users\Gato\Documents\semaforo-pruebas.txt (o la variable SEMAFORO).
-//   Antes de correr espera a que esté libre (vacío, inexistente, con más de 45 min o ya tomado por este carril), escribe
-//   «A · HH:MM» (con --medida: «A · medición pendiente (HH:MM)», que los demás carriles respetan) y lo vacía al terminar,
-//   también si el comando falla. CARRIL=B|C para usarlo desde otro carril. Además sigue vigilando que no haya suites
-//   de otro carril corriendo (por si alguien no revisó el semáforo).
-//     node turno.mjs --medida "medir-arranque" "CORRIDAS=3 node medir-arranque.mjs"
-//
-// La marca se revisa antes de esperar (16 dic): si no reconoce los guiones de prueba que pide correr el comando, turno
-//   termina con error (sale 2) y dice qué marca usar. Antes esperaba sin fin: tomaba sus propios procesos por los de
-//   otro carril y cedía el turno una y otra vez.
-// Cola justa (16 dic): el que llegó primero pasa primero. Cada turno que espera deja una ficha en la carpeta
-//   «semaforo-pruebas-cola» (junto al semáforo; o la variable COLA) con su hora de llegada, y solo toma el semáforo
-//   cuando nadie que siga esperando llegó antes. Ceder el turno no pierde el lugar. La ficha de un proceso que ya no
-//   existe no cuenta. Con --medida no se hace fila (la medición tiene prioridad). Los carriles con un turno.mjs
-//   anterior no ven la cola: hay que traer este archivo a cada rama.
-// Al terminar dice cuánto duró; si pasó de 30 min lo avisa (regla de Gato: tandas de 30 min como máximo).
-// PC ocupada (20 dic, encargo del coordinador): si existe «pc-ocupada.txt» junto al semáforo (o la variable PC_OCUPADA),
-//   ningún turno arranca, tampoco una medición: Gato está usando la PC. Lo que ya corre termina su tanda. Quitar el
-//   archivo libera la cola en el orden de llegada. Sirve vacío o con una nota («Gato · juego hasta las 22:00»).
+// Qué pide turno: lo que abre Chrome o Blender. Las pruebas de node sin Chrome ni Blender NO piden turno ni bloquean a nadie.
+// HOY CORRE UN SOLO TURNO NORMAL (TURNO_MAX=1 por defecto): con dos a la vez, probar-agarre falló 3 de 16 en la prueba de carga del
+//   24 dic (sola pasa 16 de 16). El segundo turno está hecho y probado: se enciende con TURNO_MAX=2 cuando la carga lo permita.
+// Turno normal (pruebas funcionales y capturas): hasta TURNO_MAX a la vez, si alcanzan memoria y procesador (TURNO_MEM_GB libres,
+//   4 por defecto; procesador por debajo de TURNO_CPU %, 65 por defecto; medido en esta PC de 32 GB y 16 hilos). Tope: 15 min.
+// Turno exclusivo (--medida, --exclusivo, o un comando con blender / medir- / cuadros por segundo): corre solo. Tope: 30 min.
+//   Al formarse ya no entran pruebas nuevas: espera a que acaben las que corren y pasa.
+// Al pasar del tope, turno termina SOLO sus procesos hijos, lo dice, sale con 4 y deja el renglón en el registro.
+// Registro vivo: carpeta «semaforo-pruebas-turnos», un archivo por turno con carril, PID, hora y latido. Si el PID ya no existe
+//   el turno se libera en la siguiente vuelta (5 s). A un proceso vivo nunca se le quita el turno por edad.
+// Cola: carpeta «semaforo-pruebas-cola», una ficha por chat (CARRIL=A…G). Orden de llegada; --integracion (o
+//   PRIORIDAD=integracion) y lo exclusivo pasan antes, pero nadie es rebasado más de dos veces.
+// Segundo turno: recibe PUERTO y TURNO_DESFASE distintos (probador.mjs los respeta) y no entra si otro turno corre la misma
+//   marca; el perfil de Chrome ya es único (chrome-temporal.mjs) y la carpeta de salida es la del carril.
+// pc-ocupada.txt (junto al semáforo) y menos de 20 GB libres en el disco: nadie arranca.
+// Convive con el turno.mjs anterior: sus fichas se respetan (pasan solas, como exclusivas) y mientras tenga el semáforo nadie
+//   entra; mientras corre un turno nuevo, «semaforo-pruebas.txt» dice «v2 · …» y la versión vieja espera.
+// Al terminar anota un renglón en «semaforo-pruebas-registro.txt»: carril, marca, duración y cómo salió.
 import { spawn, execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, statSync, statfsSync, unlinkSync, writeFileSync } from "node:fs";
+import { cpus, freemem, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-const args = process.argv.slice(2), medida = args[0] === "--medida"; if (medida) args.shift();
+const args = process.argv.slice(2), tiene = (f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
+const estado = tiene("--estado"), medida = tiene("--medida"), pideExclusivo = tiene("--exclusivo");
+const integracion = tiene("--integracion") || /^integraci[oó]n$/i.test(process.env.PRIORIDAD || "");
 const [marca, comando] = args;
-const SUITE = "captura|medir-arranque|probar-|auditar|foto\\.mjs";   // lo que cuenta como suite corriendo (de cualquier carril)
+const SUITE = "captura|medir-arranque|probar-|auditar|foto\\.mjs";   // los guiones que la marca debe reconocer
+const SEMAFORO = process.env.SEMAFORO || "C:/Users/Gato/Documents/semaforo-pruebas.txt", CARRIL = process.env.CARRIL || "A";
+const BASE = SEMAFORO.replace(/\.txt$/i, ""), COLA = process.env.COLA || BASE + "-cola", TURNOS = BASE + "-turnos", REGISTRO = BASE + "-registro.txt";
+const PC_OCUPADA = process.env.PC_OCUPADA || join(dirname(SEMAFORO), "pc-ocupada.txt");
+const PAUSA = +(process.env.TURNO_PAUSA_MS || 5000), MAX = +(process.env.TURNO_MAX || 1);
+const MEM_GB = +(process.env.TURNO_MEM_GB ?? 4), CPU_MAX = +(process.env.TURNO_CPU ?? 65), DISCO_GB = +(process.env.TURNO_DISCO_GB ?? 20);
+const w = (ms) => new Promise((r) => setTimeout(r, ms)), hora = (t = Date.now()) => new Date(t).toLocaleTimeString("es-MX", { hour12: false });
+const hace = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 90 ? s + " s" : Math.round(s / 60) + " min"; };
+const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch (err) { return /** @type {any} */ (err).code === "EPERM"; } };
+const lee = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
+const pcOcupada = () => { try { return existsSync(PC_OCUPADA); } catch { return false; } };
+const discoGB = () => { try { const s = statfsSync(tmpdir()); return (s.bavail * s.bsize) / 1e9; } catch { return Infinity; } };
+async function cpuPct() { const m = () => cpus().reduce((a, c) => { const t = Object.values(c.times).reduce((x, y) => x + y, 0); return [a[0] + t - c.times.idle, a[1] + t]; }, [0, 0]); const a = m(); await w(1200); const b = m(); return b[1] > a[1] ? Math.round(100 * (b[0] - a[0]) / (b[1] - a[1])) : 0; }
+
+// ---- el registro de turnos que corren y la cola de los que esperan
+/** @returns {any[]} */
+function leerTurnos() {
+  const r = [];
+  try { for (const n of readdirSync(TURNOS)) { if (!n.endsWith(".json")) continue;
+    let t = null; for (let i = 0; i < 5 && !t; i++) { try { t = JSON.parse(lee(join(TURNOS, n))); } catch { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40); } }   // a medio escribir: se vuelve a leer
+    if (!t) { try { if (Date.now() - statSync(join(TURNOS, n)).mtimeMs > 10000) unlinkSync(join(TURNOS, n)); } catch {} continue; }
+    if (!vivo(t.pid)) { try { unlinkSync(join(TURNOS, n)); } catch {} anotar(`${t.carril} · ${t.marca} · su proceso (${t.pid}) ya no existe: turno liberado`); continue; }
+    r.push(t); } } catch { /* sin carpeta: nadie corre */ }
+  return r.sort((a, b) => a.hora - b.hora);
+}
+/** @returns {any[]} */
+function leerCola() {
+  const r = [];
+  try { for (const n of readdirSync(COLA).sort()) {
+    const m = n.match(/^(\d+)-(\w+)-(\d+)\.txt$/); if (!m) continue;
+    if (!vivo(+m[3])) { try { unlinkSync(join(COLA, n)); } catch {} continue; }
+    const txt = lee(join(COLA, n)); let meta = null; try { meta = JSON.parse(txt.split("\n")[1] || ""); } catch { /* ficha de la versión vieja */ }
+    r.push({ llegada: +m[1], carril: m[2], pid: +m[3], texto: txt.split("\n")[0], vieja: !meta, exclusivo: !meta || !!meta.exclusivo, prio: !!meta && (meta.exclusivo || meta.integracion), saltos: meta ? meta.saltos || 0 : 2, marca: meta?.marca || "" });
+  } } catch { /* sin cola */ }
+  // orden de llegada; lo exclusivo y la integración rebasan a quien no haya sido rebasado ya dos veces (a la versión vieja, nunca)
+  r.sort((a, b) => a.llegada - b.llegada || a.pid - b.pid);
+  const o = [];
+  for (const e of r) { let i = o.length; if (e.prio) while (i > 0 && !o[i - 1].prio && o[i - 1].saltos < 2) i--; o.splice(i, 0, e); }
+  return o;
+}
+// la versión vieja: su texto en el semáforo no lleva «v2». Vive si queda un turno.mjs viejo con su comando corriendo (o apartando medida)
+let sinDueno = 0;
+function viejoVivo(turnos, cola) {
+  const s = lee(SEMAFORO).trim(); if (!s || s.startsWith("v2 ")) return "";
+  try {
+    const sal = execFileSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -or $_.Name -eq 'sh.exe' -or $_.Name -eq 'bash.exe' } | ForEach-Object { \"$($_.ProcessId)|$($_.ParentProcessId)|$($_.Name)|$($_.CommandLine -match 'turno\\.mjs')\" }"], { encoding: "utf8" });
+    const ps = sal.trim().split(/\r?\n/).map((l) => l.split("|")), nuevos = new Set([process.pid, ...turnos.map((t) => t.pid), ...cola.filter((c) => !c.vieja).map((c) => c.pid)]);
+    // el dueño viejo conserva su ficha en ESTA cola mientras corre; con --medida aparta sin ficha (ahí se mira cualquier turno viejo)
+    const viejos = ps.filter((p) => p[3] === "True" && !nuevos.has(+p[0])).map((p) => +p[0]), enCola = cola.filter((c) => c.vieja && s.startsWith(c.carril + " ·")).map((c) => c.pid);
+    const conHijo = enCola.some((v) => ps.some((p) => +p[1] === v)), apartando = /medici/.test(s) && viejos.some((v) => !cola.some((c) => c.pid === v));
+    if (conHijo || apartando) { sinDueno = 0; return s; }
+  } catch { return s; }                           // sin poder mirar los procesos, se respeta
+  if (++sinDueno < 2) return s;                   // dos vueltas seguidas sin dueño: no se le quita a uno que apenas lo tomó
+  if (lee(SEMAFORO).trim() === s) { try { writeFileSync(SEMAFORO, ""); } catch {} anotar(`semáforo de la versión vieja («${s}») sin proceso vivo: liberado`); }
+  return "";
+}
+const anotar = (t) => { try { appendFileSync(REGISTRO, `${new Date().toLocaleDateString("sv")} ${hora()} · ${t}\n`); } catch {} };
+function pintarSemaforo() {                       // lo que lee la versión vieja: no vacío = ocupado
+  const t = leerTurnos(), s = lee(SEMAFORO).trim();
+  if (s && !s.startsWith("v2 ")) return;
+  try { writeFileSync(SEMAFORO, t.length ? `v2 · ${t.map((x) => x.carril + (x.exclusivo ? " (exclusivo)" : "")).join(", ")} · desde ${hora(t[0].hora).slice(0, 5)}\n` : ""); } catch {}
+}
+async function candado(f) {                       // una decisión a la vez
+  mkdirSync(TURNOS, { recursive: true }); const c = join(TURNOS, ".candado");
+  for (let i = 0; ; i++) { try { mkdirSync(c); break; } catch { try { if (Date.now() - statSync(c).mtimeMs > 15000) rmdirSync(c); } catch {} await w(60 + Math.random() * 120); } }
+  try { return await f(); } finally { try { rmdirSync(c); } catch {} }
+}
+
+if (estado) {
+  const t = leerTurnos(), c = leerCola(), v = viejoVivo(t, c);
+  console.log(`turnos — ${hora()}`);
+  console.log(t.length ? "CORREN" : "CORREN: nadie" + (v ? "" : " (libre)"));
+  for (const x of t) console.log(`  ${x.carril} · ${x.exclusivo ? "exclusivo" : "normal"} · desde ${hora(x.hora)} (hace ${hace(x.hora)}, tope ${x.tope_min} min) · latido hace ${hace(x.latido)} · pid ${x.pid} · ${x.marca}`);
+  if (v) console.log(`  versión vieja de turno.mjs: «${v}»`);
+  console.log(c.length ? "ESPERAN (en el orden en que pasarán)" : "ESPERAN: nadie");
+  for (const x of c) console.log(`  ${x.carril} · ${x.vieja ? "versión vieja" : x.exclusivo ? "exclusivo" : x.prio ? "integración" : "normal"} · llegó ${hora(x.llegada)} (hace ${hace(x.llegada)})${x.saltos && !x.vieja ? ` · rebasado ${x.saltos}` : ""} · pid ${x.pid} · ${x.marca || x.texto}`);
+  console.log(`PC: ${pcOcupada() ? "OCUPADA (pc-ocupada.txt) · " : ""}${(freemem() / 2 ** 30).toFixed(1)} GB de memoria libres (segundo turno desde ${MEM_GB}) · procesador ${await cpuPct()} % (segundo turno hasta ${CPU_MAX}) · disco ${discoGB().toFixed(0)} GB libres (mínimo ${DISCO_GB})`);
+  process.exit(0);
+}
 if (!marca || !comando || args.length !== 2) {
-  console.error("turno.mjs: faltan datos.\n  uso: node turno.mjs [--medida] \"<marca>\" \"<comando de sh>\"\n  ejemplo: node turno.mjs \"captura-balanza\" \"node plantilla/modelos/balanza/fuentes/captura-balanza.mjs\"");
+  console.error("turno.mjs: faltan datos.\n  uso: node turno.mjs [--medida|--exclusivo] [--integracion] \"<marca>\" \"<comando de sh>\"   ·   node turno.mjs --estado\n  ejemplo: node turno.mjs \"captura-balanza\" \"node plantilla/modelos/balanza/fuentes/captura-balanza.mjs\"");
   process.exit(2);
 }
 {
@@ -46,92 +125,86 @@ if (!marca || !comando || args.length !== 2) {
     process.exit(2);
   }
 }
-const w = (ms) => new Promise((r) => setTimeout(r, ms)), hora = () => new Date().toLocaleTimeString("es-MX", { hour12: false });
-const SEMAFORO = process.env.SEMAFORO || "C:/Users/Gato/Documents/semaforo-pruebas.txt", CARRIL = process.env.CARRIL || "A";
-const PC_OCUPADA = process.env.PC_OCUPADA || join(dirname(SEMAFORO), "pc-ocupada.txt");
-const pcOcupada = () => { try { return existsSync(PC_OCUPADA); } catch { return false; } };
-const hhmm = () => new Date().toLocaleTimeString("es-MX", { hour12: false, hour: "2-digit", minute: "2-digit" });
-function semaforoLibre() {                        // libre, o ya es mío (p. ej. «A · medición pendiente» puesto a mano)
-  try {
-    if (!existsSync(SEMAFORO)) return true;
-    const s = readFileSync(SEMAFORO, "utf8").trim();
-    return !s || s.startsWith(CARRIL + " ·") || Date.now() - statSync(SEMAFORO).mtimeMs > 45 * 60000;
-  } catch { return true; }
-}
-const tomar = () => { try { writeFileSync(SEMAFORO, medida ? `${CARRIL} · medición pendiente (${hhmm()})\n` : `${CARRIL} · ${hhmm()}\n`); } catch {} };
-const soltar = () => { try { if (existsSync(SEMAFORO) && readFileSync(SEMAFORO, "utf8").trim().startsWith(CARRIL + " ·")) writeFileSync(SEMAFORO, ""); } catch {} };
-// ---- la cola: una ficha por turno que espera, «<llegada en ms>-<carril>-<pid>.txt»
-const COLA = process.env.COLA || SEMAFORO.replace(/\.txt$/i, "") + "-cola", llegada = Date.now();
-let ficha = null;
-function formar() {
-  if (medida) return;
-  try { mkdirSync(COLA, { recursive: true }); ficha = join(COLA, `${String(llegada).padStart(15, "0")}-${CARRIL}-${process.pid}.txt`); writeFileSync(ficha, `${CARRIL} · llegó ${hora()} · ${marca}\n`); } catch { ficha = null; }
-}
+const exclusivo = medida || pideExclusivo || /blender|medir-|cuadros por segundo|\bcps\b/i.test(comando);
+const TOPE_MIN = +(process.env.TURNO_TOPE_MIN || (exclusivo ? 30 : 15));
+const llegada = Date.now(), mio = join(TURNOS, `${CARRIL}-${process.pid}.json`);
+let ficha = null, saltos = 0, hijo = null, registro = null; const vistos = new Set(), prole = new Set();
+const escribirFicha = () => { if (ficha) try { writeFileSync(ficha, `${CARRIL} · llegó ${hora(llegada)} · ${marca}\n${JSON.stringify({ exclusivo, integracion, saltos, marca })}\n`); } catch {} };
+// el registro se cambia de un golpe (archivo aparte y renombrar): quien lo lea nunca lo ve a medias
+const guardar = () => { writeFileSync(mio + ".tmp", JSON.stringify(registro)); renameSync(mio + ".tmp", mio); };
 const dejarCola = () => { if (ficha) { try { unlinkSync(ficha); } catch {} ficha = null; } };
-const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch (err) { return /** @type {any} */ (err).code === "EPERM"; } };
-// los carriles que llegaron antes que yo y siguen esperando
-function delante() {
-  if (medida || !ficha) return [];
+const dejarTurno = () => { if (registro) { registro = null; try { unlinkSync(mio); } catch {} pintarSemaforo(); } };
+// los procesos que cuelgan de mi comando (se van juntando: el sh de MSYS no siempre cae con el árbol)
+function juntarProle() {
+  if (!hijo) return;
   try {
-    const antes = [];
-    for (const n of readdirSync(COLA).sort()) {
-      const m = n.match(/^(\d+)-(\w+)-(\d+)\.txt$/); if (!m || +m[3] === process.pid) continue;
-      if (!vivo(+m[3])) { try { unlinkSync(join(COLA, n)); } catch {} continue; }
-      if (+m[1] < llegada || (+m[1] === llegada && +m[3] < process.pid)) antes.push(m[2]);
-    }
-    return antes;
-  } catch { return []; }
+    const ps = execFileSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | ForEach-Object { \"$($_.ProcessId)|$($_.ParentProcessId)\" }"], { encoding: "utf8" }).trim().split(/\r?\n/).map((l) => l.split("|").map(Number));
+    prole.add(hijo.pid); for (let n = -1; n !== prole.size;) { n = prole.size; for (const [p, pp] of ps) if (prole.has(pp) && p !== process.pid) prole.add(p); }
+  } catch { /* se intenta en la siguiente vuelta */ }
 }
-process.on("exit", dejarCola);
-for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => { soltar(); dejarCola(); process.exit(130); });
-function otros() {
-  try {
-    const s = execFileSync("powershell", ["-NoProfile", "-Command",
-      "(Get-CimInstance Win32_Process -Filter \"name='node.exe'\" | Where-Object { $_.CommandLine -match '" + SUITE + "' -and $_.CommandLine -notmatch 'turno\\.mjs' -and $_.CommandLine -notmatch '" + marca + "' } | ForEach-Object { ($_.CommandLine -split '[\\\\/ ]' | Where-Object { $_ -match '\\.mjs' } | Select-Object -First 1) }) -join ','"], { encoding: "utf8" });
-    return s.trim();
-  } catch { return "?"; }
+function matarProle() {
+  juntarProle();
+  if (hijo) try { execFileSync("taskkill", ["/PID", String(hijo.pid), "/T", "/F"], { stdio: "ignore" }); } catch {}
+  for (const p of prole) if (vivo(p)) try { execFileSync("taskkill", ["/PID", String(p), "/T", "/F"], { stdio: "ignore" }); } catch {}
 }
-const PAUSA = +(process.env.TURNO_PAUSA_MS || 10000);   // cada cuánto se vuelve a mirar (las pruebas de turno.mjs la acortan)
-formar();
-let dicho = "";
-for (let intento = 1; intento <= 40; intento++) {
-  for (;;) {
-    const d = delante();
-    const ocupada = pcOcupada();
-    if (semaforoLibre() && !d.length && !ocupada) break;
-    const aviso = ocupada ? `la PC está ocupada (${PC_OCUPADA}): espero` : d.length ? `hago fila: antes que yo llegó ${[...new Set(d)].join(", ")}` : "el semáforo está tomado: espero";
-    if (aviso !== dicho) { dicho = aviso; console.log(`[${hora()}] ${aviso}`); }
-    await w(PAUSA);
+process.on("exit", () => { dejarCola(); dejarTurno(); });
+for (const s of ["SIGINT", "SIGTERM", "SIGBREAK", "SIGHUP"]) process.on(s, () => { matarProle(); process.exit(130); });
+
+// una ficha por chat
+{
+  mkdirSync(COLA, { recursive: true });
+  const otro = [...leerTurnos(), ...leerCola()].find((x) => x.carril === CARRIL && x.pid !== process.pid);
+  if (otro) { console.error(`turno.mjs: el carril ${CARRIL} ya tiene una ficha (pid ${otro.pid}, ${otro.marca || otro.texto}). Una ficha por chat: espera a que termine, o junta las dos pruebas en un solo comando.`); process.exit(2); }
+  ficha = join(COLA, `${String(llegada).padStart(15, "0")}-${CARRIL}-${process.pid}.txt`); escribirFicha();
+}
+// ¿puedo entrar? Devuelve "" o el motivo de la espera
+async function motivo(turnos, cola) {
+  if (pcOcupada()) return `la PC está ocupada (${PC_OCUPADA}): espero`;
+  if (discoGB() < DISCO_GB) return `quedan ${discoGB().toFixed(1)} GB libres en el disco (mínimo ${DISCO_GB}): espero`;
+  const v = viejoVivo(turnos, cola); if (v) return `el semáforo lo tiene la versión vieja de turno.mjs («${v}»): espero`;
+  const i = cola.findIndex((c) => c.pid === process.pid), antes = i < 0 ? [] : cola.slice(0, i), fila = [...new Set(antes.map((c) => c.carril))].join(", ");
+  if (exclusivo) return antes.length ? `hago fila: antes que yo va ${fila}` : turnos.length ? `turno exclusivo: espero a que acaben los que corren (${turnos.map((t) => t.carril).join(", ")})` : "";
+  if (turnos.some((t) => t.exclusivo)) return `corre un turno exclusivo (${turnos.find((t) => t.exclusivo).carril}): espero`;
+  if (antes.some((c) => c.exclusivo)) return `hay un turno exclusivo formado (${antes.find((c) => c.exclusivo).carril}): no entran pruebas nuevas`;
+  if (turnos.length + antes.length >= MAX) return antes.length ? `hago fila: antes que yo va ${fila}` : `ya corren ${turnos.length} (${turnos.map((t) => t.carril).join(", ")}): espero`;
+  if (turnos.some((t) => t.marca === marca)) return "otro turno corre la misma marca (compartirían puerto y carpeta): espero";
+  if (turnos.length) {                            // el segundo turno solo entra si la PC aguanta
+    const gb = freemem() / 2 ** 30; if (gb < MEM_GB) return `segundo turno: quedan ${gb.toFixed(1)} GB de memoria libres (mínimo ${MEM_GB}): espero`;
+    const c = await cpuPct(); if (c > CPU_MAX) return `segundo turno: el procesador va al ${c} % (máximo ${CPU_MAX}): espero`;
   }
-  if (medida) tomar();                            // la medición tiene prioridad: se aparta el turno y se espera a que acaben los demás
-  for (let libres = 0; libres < 2;) { if (otros() === "") libres++; else libres = 0; await w(PAUSA / 2); }
-  await w(Math.random() * PAUSA * 1.2);
-  if (otros() !== "" || !semaforoLibre() || delante().length || pcOcupada()) continue;
-  tomar();
-  console.log(`[${hora()}] libre: arranca (intento ${intento})`);
-  const t0 = Date.now(), h = spawn("sh", ["-c", comando], { stdio: "inherit" });
-  let fin = null, cedido = false, choques = 0; h.on("exit", (c) => { fin = c ?? 1; });
-  while (fin === null) {
-    await w(8000);
-    if (fin !== null) break;
-    const o = otros();
-    if (o && o !== "?") {
-      choques++;
-      if (medida || Date.now() - t0 < 45000) {
-        console.log(`[${hora()}] otro carril corre (${o}): cedo el turno`);
-        cedido = true;
-        try { execFileSync("taskkill", ["/PID", String(h.pid), "/T", "/F"], { stdio: "ignore" }); } catch {}
-        // mis node de la marca (hijos del sh de MSYS no siempre caen con el árbol)
-        try { execFileSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process -Filter \"name='node.exe'\" | Where-Object { $_.CommandLine -match '" + marca + "' -and $_.CommandLine -notmatch 'turno\\.mjs' } | ForEach-Object { taskkill /PID $_.ProcessId /T /F | Out-Null }"], { stdio: "ignore" }); } catch {}
-        while (fin === null) await w(500);
-      }
-    }
-  }
-  if (cedido) { if (!medida) soltar(); await w(3000 + Math.random() * 20000); continue; }
-  soltar(); dejarCola();
-  const min = (Date.now() - t0) / 60000;
-  console.log(`[${hora()}] fin: sale ${fin}; duró ${min.toFixed(1)} min; veces que vi a otro carril corriendo: ${choques}`);
-  if (min > 30) console.log(`    AVISO: pasó de 30 min con el semáforo. Parte esta corrida en tandas de 30 min como máximo.`);
-  process.exit(fin);
+  return "";
 }
-soltar(); dejarCola(); console.log("sin turno tras 40 intentos"); process.exit(3);
+let dicho = "", ranura = 0;
+for (;;) {
+  const m = await candado(async () => {
+    const turnos = leerTurnos(), cola = leerCola();
+    for (const t of turnos) if (t.prio && t.llegada > llegada && !vistos.has(t.pid)) { vistos.add(t.pid); saltos++; escribirFicha(); }   // me rebasaron
+    const r = await motivo(turnos, cola); if (r) return r;
+    ranura = turnos.some((t) => t.ranura === 0) ? 1 : 0;
+    registro = { carril: CARRIL, pid: process.pid, hora: Date.now(), latido: Date.now(), llegada, exclusivo, prio: exclusivo || integracion, marca, ranura, tope_min: TOPE_MIN };
+    guardar(); dejarCola(); pintarSemaforo(); return "";
+  });
+  if (!m) break;
+  if (m !== dicho) { dicho = m; console.log(`[${hora()}] ${m}`); }
+  await w(PAUSA);
+}
+console.log(`[${hora()}] arranca: turno ${exclusivo ? "exclusivo" : "normal"}${ranura ? " (segundo)" : ""}, tope ${TOPE_MIN} min`);
+// el segundo turno no comparte puerto con el primero (probador.mjs suma TURNO_DESFASE; las suites con PUERTO lo leen del entorno)
+const env = { ...process.env, TURNO_RANURA: String(ranura), ...(ranura ? { PUERTO: process.env.PUERTO || "8600", TURNO_DESFASE: "400" } : {}) };
+const t0 = Date.now(); let fin = null, cortado = false;
+hijo = spawn("sh", ["-c", comando], { stdio: "inherit", env }); hijo.on("exit", (c) => { fin = c ?? 1; });
+for (let n = 0; fin === null; n++) {
+  await w(Math.min(2000, PAUSA));
+  if (fin !== null) break;
+  try { registro.latido = Date.now(); guardar(); } catch {}
+  if (n % 10 === 5) juntarProle();
+  if (Date.now() - t0 > TOPE_MIN * 60000) {
+    cortado = true; console.log(`[${hora()}] TOPE: pasó de ${TOPE_MIN} min. Termino mis procesos y suelto el turno. Parte la corrida en tandas más cortas.`);
+    matarProle(); for (let i = 0; fin === null && i < 20; i++) await w(250); if (fin === null) fin = 4;
+  }
+}
+const min = ((Date.now() - t0) / 60000).toFixed(1);
+anotar(`${CARRIL} · ${exclusivo ? "exclusivo" : "normal"} · ${marca} · ${min} min · ${cortado ? `CORTADO por el tope de ${TOPE_MIN} min` : "sale " + fin}`);
+dejarTurno();
+console.log(`[${hora()}] fin: ${cortado ? "cortado por el tope" : "sale " + fin}; duró ${min} min`);
+process.exit(cortado ? 4 : fin);
