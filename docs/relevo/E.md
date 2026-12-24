@@ -11,11 +11,13 @@ Encargo: `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`. Todo se sube con 
 
 | Paso | Estado | Lo que sigue |
 |---|---|---|
-| 1a. Prueba de lectura | **Hecha y demostrada** (07:14): rechaza la probeta de hoy, 1.03 a 1, y lo cortado por la orilla; aprueba el caso bueno en los cuatro tamaños. D ya la tiene para el molde | Falta comparar sin tarjeta gráfica (`probeta --comparar`): va en el siguiente turno |
+| 1a. Prueba de lectura | **Hecha y demostrada.** Rechaza la probeta de hoy (1.03 a 1) y lo cortado por la orilla; aprueba el caso bueno en los cuatro tamaños. Con y sin tarjeta gráfica da lo mismo en la probeta. D ya la tiene para el molde | — |
 | 1b. Revisión de atractivo | **Hecha:** `docs/revision-atractivo.md` | — |
 | 2. Propuestas | **Hechas:** `docs/propuestas/` probeta, ph, peso-y-masa y termometro-rediseno | — |
-| 3. Prototipo de la probeta | Vueltas 1 a 3 vistas y corregidas; la 4 está escrita, sin ver | `plantilla/interactivos/prototipo-probeta/`, rama `prototipos/e-probeta` (se guarda con un índice aparte, sin cambiar de rama la carpeta). Faltan ver la 4, la 5 y pasar la prueba de lectura. Está en la fila |
+| 3. Prototipo de la probeta | **Hecho:** cinco vueltas; sus textos y números se leen en los cuatro tamaños. Falta que Gato lo use | `plantilla/interactivos/prototipo-probeta/`, rama `prototipos/e-probeta` (se guarda con un índice aparte, sin cambiar de rama la carpeta) |
 | 4. Reunión | **Hecha:** `amoxtli-reunion/E.md`. El resumen lo escribió B | — |
+
+**Siguiente paso:** esperar a Gato. Decide: si sigue la probeta nueva, el nivel de peso y masa, una sola prensa, el nivel de la unidad, los tamaños mínimos de letra y si se quitan las tarjetas de bienvenida.
 
 GitHub: la corrida de `a1bb5ace` se canceló al subir `bdb0dcde` (1169 bien y 0 mal en lo que alcanzó). La de `bdb0dcde` seguía corriendo a las 04:20; ya no se consulta.
 
