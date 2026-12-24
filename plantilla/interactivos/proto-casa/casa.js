@@ -1,16 +1,18 @@
-// Adentro de una casa: baja del aire, entra a lo oscuro, sopla las brasas y ve que la casa es un solo cuarto.
+import { crearAfuera } from "./afuera.js";
+// Adentro de una casa: al amanecer todas las casas echan humo menos una. Baja del aire, entra a lo oscuro, sopla las brasas, ve que la casa es un solo cuarto y al salir su humo se une a los demás.
 // La escena son tres fotos del mismo cuarto hechas en Blender (luz de la puerta, brasas y fuego) que se suman aquí: por eso el fuego puede crecer y parpadear sin costo.
-const $ = (i) => document.getElementById(i), marco = $("marco"), cv = $("lienzo"), panel = $("panel"), marcas = $("marcas"), video = $("baja"), aire = $("aire"), patio = $("patio"), Q = new URLSearchParams(location.search);
+const $ = (i) => document.getElementById(i), marco = $("marco"), cv = $("lienzo"), panel = $("panel"), marcas = $("marcas"), video = $("baja"), aire = $("aire"), Q = new URLSearchParams(location.search);
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches || Q.has("quieto"), lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), suave = (x) => { x = lim(x); return x * x * (3 - 2 * x); };
 if (Q.has("proyector")) document.body.dataset.tamano = "proyector";
 $("saber").innerHTML = ic("porque"); $("cierra").innerHTML = ic("cerrar"); $("saber").onclick = () => $("fuentes").showModal(); $("cierra").onclick = () => $("fuentes").close();
-const E = { fase: "aire", dijo: 0, dia: 1, brasa: .25, fuego: 0, soplo: 0, junta: 0, sopla: false, px: .5, py: .5, vx: 0, quiere: null, desde: 0, chispa: 0, listo: false, t: 0 }; window.__casa = E;
+const E = { fase: "aire", dijo: 0, dia: 1, brasa: .25, fuego: 0, soplo: 0, junta: 0, sopla: false, px: .5, py: .5, vx: 0, quiere: null, desde: 0, chispa: 0, listo: false, t: 0, mez: 0, sol: .5, tuyo: 0, zoom: 1 }; window.__casa = E;
 const L = await fetch("img/lugares.json").then((r) => r.json());
 const fase = (f) => { E.fase = f; E.desde = E.t; marco.dataset.fase = f; };
 // ---------- encuadre: una foto cuadrada que siempre cubre la pantalla; lo que sobra se recorre con el dedo
-const cuadro = () => { const w = marco.clientWidth, h = marco.clientHeight, s = Math.max(w, h) * (w > h && h < 520 ? 1.25 : 1); return { w, h, s, mx: w / s / 2, my: h / s / 2 }; };
+const cuadro = () => { const w = marco.clientWidth, h = marco.clientHeight, s = Math.max(w, h) * (w > h && h < 520 ? 1.25 : 1) * E.zoom; return { w, h, s, mx: w / s / 2, my: h / s / 2 }; };
 const centra = () => { const c = cuadro(); E.px = lim(E.px, c.mx, 1 - c.mx); E.py = lim(E.py, c.my, 1 - c.my); }, lugar = ([x, y]) => { const c = cuadro(); return [(x - E.px) * c.s + c.w / 2, (y - E.py) * c.s + c.h / 2]; };
-const encuadra = (el) => { const c = cuadro(); el.style.width = el.style.height = c.s + "px"; el.style.transform = `translate(${c.w / 2 - E.px * c.s}px, ${c.h / 2 - E.py * c.s}px)`; };
+const encuadra = (el) => { const c = cuadro(); el.style.width = c.s + "px"; el.style.height = c.s * (el === video ? 1.25 : 1) + "px";      // el video trae abajo su hondura
+   el.style.transform = `translate(${c.w / 2 - E.px * c.s}px, ${c.h / 2 - E.py * c.s}px)`; };
 const barra = () => document.querySelector(".arriba").getBoundingClientRect().bottom, libre = ([x, y]) => { const c = cuadro(), r = panel.getBoundingClientRect(), hay = panel.textContent !== "", al = hay && r.left > c.w * .4, cx = al ? r.left / 2 : c.w / 2, cy = (barra() + (hay && !al ? r.top : c.h)) / 2; return [lim(x - (cx - c.w / 2) / c.s, c.mx, 1 - c.mx), lim(y - (cy - c.h / 2) / c.s, c.my, 1 - c.my)]; };      // pone un punto a la mitad de lo que el panel deja ver
 const destino = (p, dy = 0) => { const c = cuadro(); return [lim(p[0], c.mx, 1 - c.mx), lim(p[1] + dy, c.my, 1 - c.my)]; };
 // ---------- dibujo
@@ -62,6 +64,7 @@ async function prepara() {
     if (k) { gl.enable(gl.BLEND); gl.useProgram(C); gl.bindVertexArray(vc); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dp); gl.uniform2f(Ur, 1, 1); gl.drawArrays(gl.POINTS, 0, k); }
   }; E.listo = true;
 }
+let AF = null; crearAfuera($("afuera"), L, video, foto).then((a) => { AF = a; marco.dataset.vivo = ""; }).catch((e) => console.warn("casa: afuera se queda la foto,", e.message));
 const lista = prepara().catch((e) => { E.error = String(e); console.warn("casa: sin dibujo vivo,", e); });
 // ---------- sonido hecho aquí: soplido (aire filtrado) y leña que truena. Pedido a Caquiztli: grabaciones reales de los dos
 let au = null, mudo = false; try { mudo = localStorage.getItem("proto-casa-mudo") === "1"; } catch {}
@@ -80,24 +83,31 @@ const chispas = (n) => { for (const s of CH) if (n > 0 && s.v <= 0) { n--; Objec
 const pinta = (h) => { panel.innerHTML = h; }, B = (t, id, c = "") => `<button type="button" class="boton ${c}" id="${id}">${t}</button>`, senal = (t, p, c, id) => { marcas.insertAdjacentHTML("beforeend", `<button type="button" class="senal ${c}" id="${id}"><span>${t}</span></button>`); const e = marcas.lastElementChild; e.p = p; return e; }, rotulo = (t, p) => { marcas.insertAdjacentHTML("beforeend", `<div class="rotulo">${t}</div>`); marcas.lastElementChild.p = p; };
 const FUEGO = [.5435, .585], cuartos = (n) => (n === 1 ? "uno" : n === 3 ? "tres" : "cinco");
 function empieza() {
-  fase("aire"); delete marco.dataset.dentro; delete marco.dataset.suave; marcas.innerHTML = ""; Object.assign(E, { dia: 1, brasa: .25, fuego: 0, flama: 0, soplo: 0, junta: 0, sopla: false }); if (!aire.src.endsWith("aire.webp")) aire.src = "img/aire.webp"; delete video.dataset.va; try { video.pause(); video.currentTime = 0; } catch {}
+  fase("aire"); AF?.foto(); delete marco.dataset.alba; delete marco.dataset.dentro; delete marco.dataset.suave; marcas.innerHTML = ""; Object.assign(E, { dia: 1, brasa: .25, fuego: 0, flama: 0, soplo: 0, junta: 0, sopla: false, mez: 0, sol: .5, tuyo: 0, zoom: 1 }); if (!aire.src.endsWith("aire.webp")) aire.src = "img/aire.webp"; delete video.dataset.va; try { video.pause(); video.currentTime = 0; } catch {}
   rotulo("Esta casa", L.casa1); pinta(`<h2>¿Cuántos cuartos tiene por dentro?</h2><div class="cuantos">${[1, 3, 5].map((n) => `<button type="button" class="boton" data-n="${n}" aria-label="${n === 1 ? "1 cuarto" : n + " cuartos"}">${n}</button>`).join("")}</div>`);
   [E.px, E.py] = libre([L.casa1[0], L.casa1[1] + .05]); encuadra(aire); panel.querySelectorAll("[data-n]").forEach((b) => (b.onclick = () => { E.dijo = +b.dataset.n; suena(); entra(); }));
 }
 async function entra() {
-  if (E.fase !== "aire") return; marcas.innerHTML = ""; fase("baja"); const a = [E.px, E.py]; let va = false;
+  if (E.fase !== "aire") return; marcas.innerHTML = ""; fase("baja"); AF?.empiezaCine(); const a = [E.px, E.py]; let va = false;
   if (!quieto) try { await Promise.race([video.play(), new Promise((_, no) => setTimeout(no, 2500))]); va = true; } catch {}
-  if (va) { video.dataset.va = ""; const b = destino(L.fogon, .1); await new Promise((si) => { const tope = performance.now() + 12000, r = () => { const f = suave((video.currentTime / (video.duration || 6) - .35) / .6); E.px = a[0] + (b[0] - a[0]) * f; E.py = a[1] + (b[1] - a[1]) * f; encuadra(video); if (video.ended || performance.now() > tope) si(); else requestAnimationFrame(r); }; r(); }); }
+  if (va) { if (!AF) video.dataset.va = ""; const b = destino(L.fogon, .1); await new Promise((si) => { const tope = performance.now() + 12000, r = () => { const f = suave((video.currentTime / (video.duration || 6) - .35) / .6); E.px = a[0] + (b[0] - a[0]) * f; E.py = a[1] + (b[1] - a[1]) * f; encuadra(video); if (video.ended || performance.now() > tope) si(); else requestAnimationFrame(r); }; r(); }); }
   await Promise.race([lista, new Promise((si) => setTimeout(si, 9000))]); [E.px, E.py] = destino(L.fogon, .1); if (!E.listo) return sinDibujo(); if (!va) marco.dataset.suave = ""; dibuja(E.t); marco.dataset.dentro = ""; oscuro();
 }
-function oscuro() { fase("oscuro"); const s = senal("Sopla aquí", L.fogon, "soplar", "soplar"); s.onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); sopla(true); } }; s.onkeyup = s.onblur = () => sopla(false); pinta(`<h2>Adentro casi no se ve</h2><p>Quedan unas brasas. Deja el dedo sobre ellas para soplarles.</p>`); if (matchMedia("(hover: hover)").matches) panel.querySelector("p").textContent = "Quedan unas brasas. Mantén presionado sobre ellas para soplarles."; E.quiere = libre(L.fogon); if (!patio.src) patio.src = "img/patio.webp"; }
+function oscuro() { fase("oscuro"); const s = senal("Sopla aquí", L.fogon, "soplar", "soplar"); s.onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); sopla(true); } }; s.onkeyup = s.onblur = () => sopla(false); pinta(`<h2>Adentro casi no se ve</h2><p>Las demás casas ya echan humo. Aquí quedan unas brasas: deja el dedo sobre ellas para soplarles.</p>`); if (matchMedia("(hover: hover)").matches) panel.querySelector("p").textContent = "Las demás casas ya echan humo. Aquí quedan unas brasas: mantén presionado sobre ellas para soplarles."; E.quiere = libre(L.fogon); }
 function sopla(si) { if (E.fase !== "oscuro") si = false; if (si && !E.sopla) { E.junta += .16; suena(); navigator.vibrate?.(8); } E.sopla = si; marco.toggleAttribute("data-sopla", si); }
 function prende() { sopla(false); fase("prende"); marcas.innerHTML = ""; pinta(""); chispas(30); for (let i = 0; i < 6; i++) setTimeout(truena, i * 90, 1.4); navigator.vibrate?.([20, 40, 30]); setTimeout(casa, quieto ? 700 : 2300); }
 function casa() {
   if (E.fase !== "prende") return; fase("casa"); pinta(`<p class="grande">Es un solo cuarto</p><p>${E.dijo === 1 ? "Le atinaste." : `Dijiste ${cuartos(E.dijo)}.`} Toda la casa mide unos 16&nbsp;m²: la tercera parte de un salón de 6 por 8&nbsp;metros.</p><div class="fila">${B("¿Por qué tan chica?", "por", "principal")}</div>`);
   $("por").onclick = porque; if (!E.listo) return; E.quiere = libre(FUEGO); for (const [t, p, d] of [["Fogón", FUEGO, "En náhuatl, <i>tlecuilli</i>. Por un fogón así se reconoció la cocina de una casa excavada."], ["Muro", [.60, .30], "De adobe: bloques de lodo secados al sol, sobre un cimiento de piedra."], ["Techo", [.70, .143], "De paja, amarrada sobre palos."]]) { const s = senal(t, p, "vista", ""); s.onclick = () => { panel.querySelector("p:not(.grande)").innerHTML = `<strong>${t}.</strong> ${d}`; E.quiere = libre(p); }; }
 }
-function porque() { marcas.innerHTML = ""; fase("patio"); marco.dataset.suave = ""; if (!patio.src) patio.src = "img/patio.webp"; pinta(`<h2>Porque no estaba sola</h2><p>En un mismo patio podía haber varias casas de un cuarto, casi todas con la puerta hacia él. También había casas más grandes.</p><div class="fila">${B("Empezar otra vez", "otra")}${B("¿Cómo lo sabemos?", "como")}</div>`); E.quiere = null; [E.px, E.py] = libre([(L.patio1[0] + L.patio2[0]) / 2, (L.patio1[1] + L.patio2[1]) / 2 + .07]); encuadra(patio); delete marco.dataset.dentro; setTimeout(() => { if (E.fase === "patio") { rotulo("Un cuarto", L.patio1); rotulo("Otro cuarto", L.patio2); } }, 700); $("otra").onclick = empieza; $("como").onclick = () => $("fuentes").showModal(); }
+// el final: sale por la luz de la puerta y ve la ciudad; de su techo empieza a salir humo, igual que de los demás
+const enTecho = () => libre([L.casa1[0], L.casa1[1] - .05]);
+function porque() {
+  marcas.innerHTML = ""; pinta(""); fase("sale"); E.quiere = null; marco.dataset.alba = ""; const sigue = (ms, f) => setTimeout(() => { if (E.fase === "sale") f(); }, quieto ? Math.min(ms, 60) : ms);
+  sigue(800, () => { AF?.foto(); delete marco.dataset.dentro; if (!aire.src.endsWith("aire.webp")) aire.src = "img/aire.webp"; Object.assign(E, { mez: 0, sol: quieto ? 1 : .15, tuyo: quieto ? 1 : 0, zoom: quieto ? 1 : 1.3, salio: E.t }); [E.px, E.py] = enTecho(); encuadra(aire); delete marco.dataset.alba; });
+  sigue(4200, () => pinta(`<p class="grande">${AF ? "Ese humo es tu fuego" : "No estaba sola"}</p>`));
+  sigue(8200, () => { pinta(`<h2>Y tu casa no está sola</h2><p>Cada humo sale de un cuarto con su fogón. Varios cuartos compartían un patio, casi todos con la puerta hacia él. También había casas más grandes.</p><div class="fila">${B("Empezar otra vez", "otra")}${B("¿Cómo lo sabemos?", "como")}</div>`); $("otra").onclick = empieza; $("como").onclick = () => $("fuentes").showModal(); });
+}
 function sinDibujo() { aire.src = "img/fuego-fija.webp"; delete video.dataset.va; fase("prende"); casa(); [E.px, E.py] = libre(FUEGO); encuadra(aire); }
 // ---------- dedo y ratón: sobre las brasas sopla; en lo demás, mira alrededor
 let dedo = null; const cerca = (x, y) => { const [a, b] = lugar(L.fogon); return Math.hypot(x - a, y - b) < Math.max(84, cuadro().s * .1); };
@@ -105,7 +115,7 @@ marco.addEventListener("pointerdown", (e) => { if (!("dentro" in marco.dataset) 
 marco.addEventListener("pointermove", (e) => { const c = cuadro(); if (e.pointerType === "mouse" || dedo) E.mira = [(e.clientX / c.w - .5), (e.clientY / c.h - .5)]; if (!dedo || dedo.id !== e.pointerId || dedo.s) return; const dx = (e.clientX - dedo.x) / c.s; E.px -= dx; E.py -= (e.clientY - dedo.y) / c.s; E.vx = -dx * 60; dedo.x = e.clientX; dedo.y = e.clientY; centra(); });
 for (const k of ["pointerup", "pointercancel", "lostpointercapture"]) marco.addEventListener(k, (e) => { if (dedo?.id !== e.pointerId) return; if (dedo.s) sopla(false); dedo = null; delete marco.dataset.gira; }); marco.addEventListener("contextmenu", (e) => { if (e.target.closest("#marcas, canvas")) e.preventDefault(); });
 addEventListener("keydown", (e) => { if (!("dentro" in marco.dataset) || $("fuentes").open) return; const d = { ArrowLeft: [-.06, 0], ArrowRight: [.06, 0], ArrowUp: [0, -.06], ArrowDown: [0, .06] }[e.key]; if (d) { E.quiere = [E.px + d[0], E.py + d[1]]; e.preventDefault(); } });
-addEventListener("resize", () => { centra(); if (E.fase === "aire") [E.px, E.py] = libre([L.casa1[0], L.casa1[1] + .05]); else if (E.fase === "patio") [E.px, E.py] = libre([(L.patio1[0] + L.patio2[0]) / 2, (L.patio1[1] + L.patio2[1]) / 2 + .07]); for (const x of [aire, video, patio]) encuadra(x); }); addEventListener("blur", () => sopla(false));
+addEventListener("resize", () => { centra(); if (E.fase === "aire") [E.px, E.py] = libre([L.casa1[0], L.casa1[1] + .05]); else if (E.fase === "sale" && !("dentro" in marco.dataset)) [E.px, E.py] = enTecho(); for (const x of [aire, video]) encuadra(x); }); addEventListener("blur", () => sopla(false));
 // ---------- el tiempo
 let antes = performance.now(); E.par = [0, 0]; E.sig = 0;
 function paso(dt) {
@@ -114,11 +124,13 @@ function paso(dt) {
     va("soplo", E.sopla ? 1 : 0, 9); E.junta = Math.max(0, E.junta + dt * (E.sopla ? .52 : -.05)); va("dia", .30 + .1 * suave(en / 6), 1.6); va("brasa", .55 + 1.7 * lim(E.junta) + 1.6 * E.soplo, 5); if (E.sopla && Math.random() < dt * 16) chispas(1); if (E.sopla && Math.random() < dt * 5) truena(.6);
     if (E.junta >= 1) prende(); else if (en > 14 && !panel.querySelector("#ya")) { panel.querySelector("p").textContent = "No levantes el dedo hasta que salga la flama."; panel.insertAdjacentHTML("beforeend", `<div class="fila">${B("Prender el fuego", "ya")}</div>`); $("ya").onclick = prende; }
   } else if (E.fase === "prende" || E.fase === "casa") { va("soplo", 0, 6); va("dia", .35, 1.2); va("brasa", 1.4, 2); E.fuego += (1 - E.fuego) * (1 - Math.exp(-dt * (en > .25 || E.fase === "casa" ? 1.9 : .4))); va("flama", 1, 2.4); if (Math.random() < dt * 5) truena(.55); if (Math.random() < dt * 2.2) chispas(1); }
+  if (E.fase === "baja") { if (AF?.hayCine) E.mez = Math.min(1, E.mez + dt * 3.2); va("sol", .75, .5); }
+  if (E.fase === "sale" && !("dentro" in marco.dataset) && !quieto) { const k = E.t - E.salio; E.tuyo = suave((k - .8) / 9) * .98; E.sol = .15 + .85 * suave(k / 7); E.zoom = 1.3 - .3 * suave(k / 9.5); const d = enTecho(), a = 1 - Math.exp(-dt * 2.5); E.px += (d[0] - E.px) * a; E.py += (d[1] - E.py) * a; centra(); encuadra(aire); }
   for (const s of CH) if (s.v > 0) { s.v -= dt; s.vx += (Math.random() - .5) * dt * .5; s.x += s.vx * dt; s.y += s.vy * dt; s.vy *= 1 - dt * .5; }
   if (E.quiere) { const c = cuadro(); E.quiere = [lim(E.quiere[0], c.mx, 1 - c.mx), lim(E.quiere[1], c.my, 1 - c.my)]; va("px", E.quiere[0], 4); va("py", E.quiere[1], 4); if (Math.hypot(E.px - E.quiere[0], E.py - E.quiere[1]) < .001) E.quiere = null; } else if (!dedo && Math.abs(E.vx) > .002) { E.px += E.vx * dt; E.vx *= Math.exp(-dt * 5); centra(); }
   const m = E.mira || [0, 0], r = quieto ? 0 : 1, a = 1 - Math.exp(-dt * 3); E.par[0] += (r * (-m[0] * .03 + .004 * Math.sin(E.t * .5)) - E.par[0]) * a; E.par[1] += (r * (-m[1] * .02 + .003 * Math.sin(E.t * .37)) - E.par[1]) * a;
   if (au) { const t = au.c.currentTime, f = ("dentro" in marco.dataset) ? E.fuego : 0; au.soplo.g.gain.setTargetAtTime(E.soplo * .32, t, .05); au.soplo.fi.frequency.setTargetAtTime(700 + 500 * E.soplo, t, .1); au.arde.g.gain.setTargetAtTime(f * .16, t, .2); }
 }
 function acomoda() { if (!marcas.children.length) return; const c = cuadro(), b = barra(), r = panel.getBoundingClientRect(); for (const e of marcas.children) { const [x, y] = lugar(e.p), alto = e.firstElementChild?.offsetHeight || 30; e.style.left = x + "px"; e.style.top = y + "px"; const w2 = (e.w2 ??= (e.firstElementChild || e).offsetWidth / 2), der = r.left > c.w * .4 && panel.textContent && y > r.top - 40 ? r.left - 8 : c.w - 8, dx = Math.min(Math.max(x, 8 + w2), der - w2) - x; e.style.setProperty("--dx", (Math.abs(dx) < w2 - 14 ? dx : 0) + "px"); if (e.classList.contains("vista")) e.classList.toggle("abajo", y < b + alto + 34); e.style.visibility = e.id !== "soplar" && (x < 8 || x > c.w - 8 || y < b + 10 || y > c.h - 10 || (x > r.left - 14 && x < r.right + 14 && y > r.top - 14)) ? "hidden" : ""; } }
-function cuadroNuevo(ya) { const dt = Math.min(.05, (ya - antes) / 1000); antes = ya; if (!document.hidden) { paso(dt); if ("dentro" in marco.dataset && E.listo) dibuja(E.t); acomoda(); } requestAnimationFrame(cuadroNuevo); }
+function cuadroNuevo(ya) { const dt = Math.min(.05, (ya - antes) / 1000); antes = ya; if (!document.hidden) { paso(dt); if ("dentro" in marco.dataset && E.listo) dibuja(E.t); else AF?.dibuja(quieto ? 9 : E.t, cuadro(), E); acomoda(); } requestAnimationFrame(cuadroNuevo); }
 empieza(); requestAnimationFrame(cuadroNuevo);

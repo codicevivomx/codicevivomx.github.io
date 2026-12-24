@@ -1,7 +1,8 @@
 /* Adentro de una casa. Colores, letra, vidrio y botones salen de plantilla/interfaz; aquí solo se acomodan sobre la escena. */
 .ax { --m: calc(12px * var(--e)); } html, body { height: 100%; margin: 0; background: #0b0806; overscroll-behavior: none; } body { overflow: hidden; }
 #marco { position: fixed; inset: 0; overflow: hidden; isolation: isolate; } .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#aire, #baja, #patio, #lienzo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; display: block; } #baja, #patio, #lienzo { opacity: 0; } [data-fase="patio"] #patio { opacity: 1; } #lienzo { touch-action: none; }
+#aire, #baja, #afuera, #lienzo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; display: block; } #baja, #afuera, #lienzo { opacity: 0; } #baja { object-fit: fill; } [data-vivo] #afuera { opacity: 1; }
+#alba { position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; background: radial-gradient(circle at 50% 46%, #fff3dc, #ffc98a 55%, #e79a5e); transition: opacity 1.5s ease-out; } [data-alba] #alba { opacity: 1; transition: opacity .75s ease-in; } #lienzo { touch-action: none; }
 [data-fase="baja"] #baja[data-va] { opacity: 1; } [data-dentro] #lienzo { opacity: 1; } #marco:not([data-dentro]) #lienzo { pointer-events: none; } [data-suave] #lienzo { transition: opacity .7s; }
 [data-gira] #lienzo { cursor: grabbing; }
 .arriba { position: absolute; z-index: 4; inset: calc(var(--m) + env(safe-area-inset-top)) max(var(--m), env(safe-area-inset-right)) auto max(var(--m), env(safe-area-inset-left)); display: flex; gap: var(--s2); align-items: center; pointer-events: none; } .arriba > * { pointer-events: auto; } .arriba .hueco { flex: 1; }

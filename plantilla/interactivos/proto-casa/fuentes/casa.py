@@ -1,12 +1,14 @@
 """casa.py — una casa común de Tenochtitlan, del aire al interior. Todo por código: sin modelos ni imágenes de otros.
   blender -b --factory-startup -P casa.py -- <carpeta> <trabajo>…      (siempre con turno y dentro de pesado.py)
-  prueba (vistas chicas para revisar)   capas:2048 (interior: luz de la puerta, luz del fogón y relieve)   bajada:1080:0:143 (cuadros de la bajada)
-Con fuente: una sola pieza, puerta al patio (Valero, 1990, p. 48); adobe sobre cimiento de piedra y techo de paja (Smith et al., 1999, p. 145-147); fogón, metate, comal y ollas. Supuesto: medidas exactas, dónde va cada cosa, petates, canastas y todo el color."""
+  prueba (vistas chicas para revisar)   capas:1600 (interior: luz de la puerta, luz del fogón y relieve)   aire:1600 (la ciudad y su hondura)   bajada:1080:0:143 (cuadros de la bajada y su hondura)   soles (tres amaneceres, para elegir)
+Con fuente: una sola pieza, puerta al patio (Valero, 1990, p. 48); adobe sobre cimiento de piedra y techo de paja (Smith et al., 1999, p. 145-147); fogón, metate, comal y ollas. Supuesto: medidas exactas, dónde va cada cosa, petates, canastas, todo el color, la hora, el humo, las siembras, las flores y las canoas."""
 import bpy, sys, math, json, time, pathlib, numpy as np
 from mathutils import Vector, Matrix
 A = sys.argv[sys.argv.index("--") + 1:]; SAL = pathlib.Path(A[0]); SAL.mkdir(parents=True, exist_ok=True); az = np.random.default_rng(1519); T0 = time.time()
 L, F, H, GR = 5.0, 3.3, 2.0, .42      # largo, fondo y alto de los muros por dentro; grueso
-PX, PW, PH = -.35, .95, 1.62; FO = Vector((.35, .35, 0)); SOL = Vector((-.575, -.557, .598)).normalized()      # puerta; fogón; hacia el sol, 18 de noviembre a las 14:30
+PX, PW, PH = -.35, .95, 1.62; FO = Vector((.35, .35, 0))      # puerta; fogón
+SOLES = {"noviembre": (110, 10), "junio": (66, 9), "enero": (122, 14)}; AMANECER = next((w.split(":")[1] for w in A if w.startswith("sol:")), "noviembre")      # hacia dónde está el sol: grados desde el norte y altura
+AZ, AL = (math.radians(v) for v in SOLES[AMANECER]); SOL = Vector((math.sin(AZ) * math.cos(AL), math.cos(AZ) * math.cos(AL), math.sin(AL)))
 bpy.ops.wm.read_factory_settings(use_empty=True); E = bpy.context.scene; C = E.collection
 # ---------- materiales
 def mat(nom, a, b, esc=4., rug=.9, bulto=.3, fino=40., estira=(1, 1, 1), mas=None, vidrio=0., emite=None):
@@ -26,7 +28,10 @@ def adobe_(N, K, co, c, al, mez, mate, ruido):      # aplanado de lodo; donde se
     for k, w in (("Scale", 1.), ("Brick Width", .46), ("Row Height", .13), ("Mortar Size", .009), ("Mortar Smooth", 1.)): b.inputs[k].default_value = w
     b.inputs["Color1"].default_value = (.33, .235, .148, 1); b.inputs["Color2"].default_value = (.275, .19, .118, 1); b.inputs["Mortar"].default_value = (.20, .138, .088, 1); f = mate("MULTIPLY", mate("SUBTRACT", ruido(1.3, 7.), .553), 9.); f = mate("MINIMUM", mate("MAXIMUM", f, 0.), 1.)
     c = mez(c, b.outputs[0], f); al = mate("SUBTRACT", al, mate("MULTIPLY", f, mate("MULTIPLY_ADD", b.outputs[1], .5, .45))); hu = mate("MULTIPLY", mate("MINIMUM", mate("MAXIMUM", mate("MULTIPLY_ADD", z, .55, -.45), 0.), 1.), .62); return mez(c, (.045, .034, .026, 1), hu), al
-def verde_(N, K, co, c, al, mez, mate, ruido): c, al = tierra_(N, K, co, c, al, mez, mate, ruido); f = mate("MINIMUM", mate("MAXIMUM", mate("MULTIPLY", mate("SUBTRACT", ruido(.21, 6.), .47), 6.), 0.), .80); return mez(c, (.105, .145, .040, 1), f), al
+def verde_(N, K, co, c, al, mez, mate, ruido): c, al = tierra_(N, K, co, c, al, mez, mate, ruido); f = mate("MINIMUM", mate("MAXIMUM", mate("MULTIPLY", mate("SUBTRACT", ruido(.21, 6.), .43), 6.), 0.), .88); return mez(c, (.085, .160, .030, 1), f), al
+def paja_(N, K, co, c, al, mez, mate, ruido):      # cada techo con su edad: dorado el nuevo, gris el viejo
+    o = N.new("ShaderNodeObjectInfo").outputs["Random"]; return mez(mez(c, (.58, .36, .10, 1), mate("MULTIPLY", mate("GREATER_THAN", o, .62), .45)), (.21, .185, .155, 1), mate("MULTIPLY", mate("LESS_THAN", o, .30), .6)), al
+def muro_(N, K, co, c, al, mez, mate, ruido): o = N.new("ShaderNodeObjectInfo").outputs["Random"]; return mez(c, (.46, .22, .12, 1), mate("MULTIPLY", mate("GREATER_THAN", o, .72), .42)), al      # unos lodos más rojos que otros
 def seno(mate, x, k, mas=0.): return mate("SINE", mate("MULTIPLY_ADD", x, k, mas))
 def tejido_(N, K, co, c, al, mez, mate, ruido):      # petate: cuadros de tule que cambian de dirección
     s = N.new("ShaderNodeSeparateXYZ"); K.new(co.outputs["Object"], s.inputs[0]); q = N.new("ShaderNodeTexChecker"); q.inputs["Scale"].default_value = 26.; K.new(co.outputs["Object"], q.inputs["Vector"]); f = q.outputs[1]; a, b = seno(mate, s.outputs["X"], 520.), seno(mate, s.outputs["Y"], 520.)
@@ -36,10 +41,10 @@ def cesto_(N, K, co, c, al, mez, mate, ruido):      # canasta: vueltas que pasan
 def grano_(N, K, co, c, al, mez, mate, ruido):      # mazorca: granos apretados; unas claras y otras oscuras
     v = N.new("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value = 150.; K.new(co.outputs["Object"], v.inputs["Vector"]); d = v.outputs[0]; o = N.new("ShaderNodeObjectInfo"); c = mez(c, (.20, .045, .035, 1), mate("GREATER_THAN", o.outputs["Random"], .78)); return mez(c, (.16, .085, .025, 1), mate("MINIMUM", mate("MAXIMUM", mate("MULTIPLY_ADD", d, 2.4, -1.05), 0.), .7)), mate("SUBTRACT", 1., d)
 def tierra_(N, K, co, c, al, mez, mate, ruido): f = mate("MINIMUM", mate("MAXIMUM", mate("MULTIPLY", mate("SUBTRACT", ruido(.55, 4.), .5), 4.), 0.), .5); return mez(c, (.20, .145, .092, 1), f), al
-M = {"adobe": mat("adobe", (.36, .255, .16), (.47, .35, .235), 2.2, .95, .45, 34., mas=adobe_), "afuera": mat("afuera", (.42, .31, .20), (.55, .43, .30), 1.8, .95, .4, 30.), "cal": mat("cal", (.47, .44, .385), (.60, .57, .51), 1.6, .9, .3, 26.), "piso": mat("piso", (.23, .165, .105), (.33, .245, .16), 1.5, .92, .35, 55., mas=tierra_), "patio": mat("patio", (.40, .30, .195), (.52, .41, .28), .35, .96, .35, 18., mas=verde_),
+M = {"adobe": mat("adobe", (.36, .255, .16), (.47, .35, .235), 2.2, .95, .45, 34., mas=adobe_), "afuera": mat("afuera", (.42, .31, .20), (.55, .43, .30), 1.8, .95, .4, 30., mas=muro_), "cal": mat("cal", (.47, .44, .385), (.60, .57, .51), 1.6, .9, .3, 26.), "piso": mat("piso", (.23, .165, .105), (.33, .245, .16), 1.5, .92, .35, 55., mas=tierra_), "patio": mat("patio", (.40, .30, .195), (.52, .41, .28), .35, .96, .35, 18., mas=verde_),
      "piedra": mat("piedra", (.075, .07, .066), (.17, .16, .15), 9., .85, .7, 70.), "metate": mat("metate", (.10, .098, .095), (.19, .185, .18), 16., .8, .8, 120.), "barro": mat("barro", (.36, .15, .075), (.50, .235, .125), 5., .62, .16, 60.), "tizne": mat("tizne", (.018, .014, .012), (.10, .05, .03), 6., .8, .25, 60.), "negro": mat("negro", (.02, .018, .017), (.05, .043, .04), 8., .5, .2, 60.),
-     "paja": mat("paja", (.30, .215, .105), (.52, .40, .215), 7., .85, .2, 90., (1, 1, .2)), "paja_d": mat("paja_d", (.10, .068, .036), (.23, .16, .085), 7., .9, .2, 90., (1, 1, .2)), "palo": mat("palo", (.085, .055, .035), (.19, .125, .075), 5., .8, .5, 60., (1, 1, .15)), "petate": mat("petate", (.42, .33, .18), (.58, .475, .28), 6., .8, .35, 80., mas=tejido_), "cesto": mat("cesto", (.36, .26, .125), (.50, .385, .20), 6., .8, .7, 80., mas=cesto_), "totomoxtle": mat("totomoxtle", (.50, .41, .25), (.64, .55, .36), 9., .7, .3, 60.), "ceniza": mat("ceniza", (.22, .21, .20), (.42, .40, .385), 12., 1., .6, 90.), "maiz": mat("maiz", (.62, .46, .17), (.80, .66, .36), 9., .42, .8, 80., mas=grano_),
-     "brasa": mat("brasa", (.02, .015, .012), (.09, .05, .035), 20., .95, .6, 90.), "hoja": mat("hoja", (.055, .125, .020), (.16, .26, .050), 3., .55, .1, 40.), "agua": mat("agua", (.035, .045, .03), (.05, .06, .038), 1., .06, .08, 9.)}
+     "paja": mat("paja", (.30, .215, .105), (.52, .40, .215), 7., .85, .2, 90., (1, 1, .2), mas=paja_), "paja_d": mat("paja_d", (.10, .068, .036), (.23, .16, .085), 7., .9, .2, 90., (1, 1, .2)), "palo": mat("palo", (.085, .055, .035), (.19, .125, .075), 5., .8, .5, 60., (1, 1, .15)), "petate": mat("petate", (.42, .33, .18), (.58, .475, .28), 6., .8, .35, 80., mas=tejido_), "cesto": mat("cesto", (.36, .26, .125), (.50, .385, .20), 6., .8, .7, 80., mas=cesto_), "totomoxtle": mat("totomoxtle", (.50, .41, .25), (.64, .55, .36), 9., .7, .3, 60.), "ceniza": mat("ceniza", (.22, .21, .20), (.42, .40, .385), 12., 1., .6, 90.), "maiz": mat("maiz", (.62, .46, .17), (.80, .66, .36), 9., .42, .8, 80., mas=grano_),
+     "brasa": mat("brasa", (.02, .015, .012), (.09, .05, .035), 20., .95, .6, 90.), "hoja": mat("hoja", (.050, .140, .016), (.150, .290, .036), 3., .55, .1, 40.), "milpa": mat("milpa", (.075, .200, .018), (.210, .380, .045), 5., .5, .1, 40.), "flor": mat("flor", (.80, .22, .012), (.95, .42, .025), 9., .7, .1, 60.), "agua": mat("agua", (.030, .050, .040), (.040, .066, .050), 1., .05, .10, 6.)}
 nb = M["brasa"].node_tree; pb = next(n for n in nb.nodes if n.type == "BSDF_PRINCIPLED"); no_, ra_, em_ = nb.nodes.new("ShaderNodeTexNoise"), nb.nodes.new("ShaderNodeValToRGB"), nb.nodes.new("ShaderNodeEmission"); no_.inputs["Scale"].default_value = 26; ra_.color_ramp.elements[0].position, ra_.color_ramp.elements[1].position = .42, .66; ra_.color_ramp.elements[0].color, ra_.color_ramp.elements[1].color = (.05, .002, 0, 1), (1, .23, .03, 1); nb.links.new(no_.outputs[0], ra_.inputs[0]); nb.links.new(ra_.outputs[0], em_.inputs[0]); su_ = nb.nodes.new("ShaderNodeAddShader"); nb.links.new(pb.outputs[0], su_.inputs[0]); nb.links.new(em_.outputs[0], su_.inputs[1]); nb.links.new(su_.outputs[0], next(n for n in nb.nodes if n.type == "OUTPUT_MATERIAL").inputs[0]); em_.inputs[1].default_value = 0
 def pon(nom, V, Fs, m, liso=False, sitio=None, en=None):
     e = bpy.data.meshes.new(nom); e.from_pydata([tuple(map(float, v)) for v in V], [], [tuple(map(int, f)) for f in Fs]); e.materials.append(M[m]); e.validate(); e.update()
@@ -97,7 +102,9 @@ def seco(col, x, y):      # nada del barrio lejano cae dentro de un canal
         m = an + (4. if col.name == "otra" else .9)
         if abs(x) > 40 and abs(y) < 40 and abs(y - cy) < m: y = cy + math.copysign(m, y - cy)
     return y
-def copia(col, x, y, gira, esc=1.): y = seco(col, x, y); o = bpy.data.objects.new("c", None); o.instance_type = "COLLECTION"; o.instance_collection = col; o.location = (x, y, 0); o.rotation_euler = (0, 0, gira); o.scale = (esc,) * 3; C.objects.link(o)
+HUMOS = [(0., 0., H + 1.75, 1.)]      # techos de los que sale humo; el primero es «Esta casa»
+def copia(col, x, y, gira, esc=1.):
+    y = seco(col, x, y); col.name == "otra" and HUMOS.append((x, y, (H + 1.75) * esc, esc)); o = bpy.data.objects.new("c", None); o.instance_type = "COLLECTION"; o.instance_collection = col; o.location = (x, y, 0); o.rotation_euler = (0, 0, gira); o.scale = (esc,) * 3; C.objects.link(o)
 # ---------- adentro
 n = 90; g = np.linspace(-1, 1, n); XX, YY = np.meshgrid(g * (L / 2 + .3), g * (F / 2 + .3)); r = np.hypot(XX - FO.x, YY - FO.y); ZZ = .012 * np.sin(XX * 2.3 + 1) * np.cos(YY * 2.9) + .006 * np.sin(XX * 7 + YY * 5) - .03 * np.exp(-(r / .3) ** 2); q = np.arange(n * n).reshape(n, n)
 pon("piso", np.stack([XX, YY, ZZ + .02], -1).reshape(-1, 3), np.stack([q[:-1, :-1], q[:-1, 1:], q[1:, 1:], q[1:, :-1]], -1).reshape(-1, 4), "piso", True)
@@ -167,12 +174,54 @@ for x, y, s in ((-5.4, -7.6, 1.05), (6.9, 3.2, .8), (-12, -8, 1.1), (12.5, -8.5,
 # cosas del patio (supuesto): un cántaro a la sombra, leña y piedras
 torno("cantaro2", jarro, "barro", (-1.35, -F / 2 - GR - .32, .0)); V, Fs = [], []; [vara(V, Fs, (1.35 + az.uniform(-.05, .05), -F / 2 - GR - .16 - .07 * (k % 4), .05 + .075 * (k // 4)), (2.45 + az.uniform(-.1, .1), -F / 2 - GR - .16 - .07 * (k % 4), .05 + .075 * (k // 4)), .036, .03, 8, .01) for k in range(15)]; pon("lena2", V, Fs, "palo", True); [bola("piedrita", az.uniform(.02, .06), "piedra", (az.uniform(-6, 7), az.uniform(-10, -2.6), .0), (1, .8, .6), .3, 2, None, 500 + k) for k in range(70)]
 print("escena armada", round(time.time() - T0, 1), "s", flush=True)
+# ---------- señales de vida al amanecer (todo supuesto). Con su propio azar, para que lo de antes no se mueva
+r2 = np.random.default_rng(24)
+bpy.data.collections["otra"].objects.link(bpy.data.objects.new("lumbre", bpy.data.lights.new("lumbre", "POINT"))); lu = bpy.data.objects["lumbre"]; lu.location = (PX + .25, .2, .5); lu.data.color = (1., .40, .10); lu.data.energy = 70; lu.data.shadow_soft_size = .12      # las demás casas ya prendieron su fogón
+def hojas(nom, m, n, alto, abre, ancho, tallo=0.): 
+    V, Fs = [], []
+    for k in range(n):
+        a = k * 2.4 + r2.uniform(-.3, .3); z0 = alto * (.12 + .72 * k / n) if tallo else 0.; l = alto * r2.uniform(.45, .62) if tallo else alto * r2.uniform(.7, 1.1); q = np.array([math.cos(a), math.sin(a), 0]); w = np.array([-q[1], q[0], 0]) * ancho; o = len(V); W = [(0, 0, .5), (.35 * abre, .42, 1.), (.75 * abre, .55 if tallo else .85, .8), (1.1 * abre, .38 if tallo else 1.05, .1)]
+        for x, z, g_ in W: V += [tuple(q * l * x + [0, 0, z0 + l * z] - w * g_), tuple(q * l * x + [0, 0, z0 + l * z] + w * g_)]
+        Fs += [(o + 2 * i, o + 2 * i + 1, o + 2 * i + 3, o + 2 * i + 2) for i in range(3)]
+    if tallo: vara(V, Fs, (0, 0, -.05), (.02, .01, alto), tallo, tallo * .5, 6, .02)
+    c = bpy.data.collections.new(nom); pon(nom, V, Fs, m, False, None, c); return c
+milpa, tule = hojas("maizal", "milpa", 11, 1.75, 1., .045, .016), hojas("tular", "hoja", 26, 1.25, .28, .014)
+flor = bpy.data.collections.new("flores"); flor.objects.link(bpy.data.objects.new("m", bpy.data.collections["mata"].objects[0].data)); [bola("petalos", .062, "flor", (.26 * math.cos(k * 2.4) * math.sqrt(k / 13), .26 * math.sin(k * 2.4) * math.sqrt(k / 13), .36 + .05 * math.sin(k * 3.1)), (1, 1, .7), .3, 2, flor, 700 + k) for k in range(13)]
+seca = bpy.data.collections.new("secando"); pon("pet", [(-.9, -.6, .03), (.9, -.6, .03), (.9, .6, .03), (-.9, .6, .03)], [(0, 1, 2, 3)], "petate", False, None, seca); [bola("elote", .038, "maiz", (-.72 + .16 * (k % 10) + r2.normal(0, .02), -.42 + .17 * (k // 10) + r2.normal(0, .02), .065), (1, 2.3, 1), .06, 2, seca, 900 + k) for k in range(60)]
+def siembra(col, x0, y0, nx, ny, dx, dy, e=(.8, 1.2)): [copia(col, x0 + i * dx + r2.normal(0, .06), y0 + j * dy + r2.normal(0, .06), r2.uniform(0, 6), r2.uniform(*e)) for i in range(nx) for j in range(ny)]
+siembra(milpa, -23.6, -9.6, 8, 5, .62, .70); siembra(milpa, 10.4, 13.2, 6, 11, .62, .70); siembra(milpa, -6.9, 15.2, 8, 9, .62, .70); siembra(milpa, 17.5, -9.6, 8, 4, .62, .7); siembra(flor, 2.9, -10.1, 6, 3, .42, .42); siembra(flor, -6.9, 3.2, 9, 3, .45, .42); siembra(flor, 10.2, 7.2, 12, 3, .45, .45); siembra(flor, -24, 7.4, 14, 3, .45, .45)
+for x in np.arange(-112, 112, 13.):      # milpas y flores entre las casas de más lejos
+    for y in np.arange(33, 146, 13.):
+        q = r2.random(); X_, Y_ = x + r2.uniform(-3, 3), y + r2.uniform(-3, 3)
+        if q < .62: siembra(milpa, X_, Y_, 8, 6, .78, .85, (.9, 1.35))
+        elif q < .78: siembra(flor, X_, Y_, 9, 5, .7, .7, (1., 1.6))
+for y, s_ in ((-12.75, 1), (-18.25, -1), (23.1, 1), (28.9, -1)): [copia(tule, x + r2.uniform(-.3, .3), y + r2.uniform(-.25, .25), r2.uniform(0, 6), r2.uniform(.6, 1.25)) for x in np.arange(-70, 72, .55) if r2.random() < .55 and not (.2 < x < 3.2 and y == -12.75)]
+[copia(seca, x, y, g_) for x, y, g_ in ((2.9, -5.2, .12), (4.6, -3.1, 1.6), (-13.2, -4.2, .1), (13.2, -4.4, -.1), (3.4, 12.4, .05), (18.4, 11.5, .2), (-16, 9.6, .1))]
+canoa = bpy.data.collections.new("canoas"); [canoa.objects.link(bpy.data.objects.new("casco", bpy.data.objects["canoa"].data))]
+def carga(x, y, gira, que): copia(canoa, x, y, gira); e = C.objects[-1]; e.location.z = -.84; R_ = Matrix.Rotation(gira, 3, "Z"); [(lambda p, o: (setattr(o, "location", p)))(Vector((x, y, -.84)) + R_ @ Vector((u_, r2.uniform(-.08, .08), .16)), (copia(col_, 0, 0, r2.uniform(0, 6), e_), C.objects[-1])[1]) for u_, col_, e_ in que]
+fl, ve = [(u_, flor, 1.15) for u_ in np.arange(-1.3, 1.4, .34)], [(u_, bpy.data.collections["mata"], 1.) for u_ in np.arange(-1.4, .3, .3)] + [(u_, flor, .9) for u_ in (.6, .95, 1.3)]
+carga(3.9, -13.55, .05, fl); carga(12.5, -16.2, -.12, ve); carga(-9.5, -16.6, .16, ve); carga(20, -13.7, .02, fl)
+print("con vida", len(C.objects), "objetos", round(time.time() - T0, 1), "s", flush=True)
 # ---------- luces
 def luz(nom, tipo, fuerza, color, sitio=(0, 0, 0), tam=.0): d = bpy.data.lights.new(nom, tipo); d.energy = fuerza; d.color = color; o = bpy.data.objects.new(nom, d); o.location = sitio; C.objects.link(o); return o
-sol = luz("sol", "SUN", 5.6, (1., .92, .78)); sol.data.angle = .0093; sol.rotation_euler = SOL.to_track_quat("Z", "Y").to_euler(); fu = [luz("f%d" % k, "POINT", w, (1., .46, .14), p) for k, (w, p) in enumerate(((28, (FO.x - .13, FO.y - .21, .27)), (18, (FO.x + .24, FO.y + .02, .28)), (18, (FO.x - .15, FO.y + .20, .29))))]
+sol = luz("sol", "SUN", 9.5, (1., .66, .36)); sol.data.angle = .02; sol.rotation_euler = SOL.to_track_quat("Z", "Y").to_euler(); fu = [luz("f%d" % k, "POINT", w, (1., .46, .14), p) for k, (w, p) in enumerate(((28, (FO.x - .13, FO.y - .21, .27)), (18, (FO.x + .24, FO.y + .02, .28)), (18, (FO.x - .15, FO.y + .20, .29))))]
 for o in fu: o.data.shadow_soft_size = .07
-mu = bpy.data.worlds.new("cielo"); E.world = mu; mu.use_nodes = True; N, K = mu.node_tree.nodes, mu.node_tree.links; bg = next(n for n in N if n.type == "BACKGROUND"); co, se, rp = N.new("ShaderNodeTexCoord"), N.new("ShaderNodeSeparateXYZ"), N.new("ShaderNodeValToRGB"); K.new(co.outputs["Generated"], se.inputs[0]); K.new(se.outputs[2], rp.inputs[0]); rp.color_ramp.elements[0].color = (.50, .69, .90, 1); rp.color_ramp.elements[1].color = (.075, .22, .62, 1); rp.color_ramp.elements[1].position = .6; K.new(rp.outputs[0], bg.inputs[0])
-def luces(dia, fuego, brasa=0.): em_.inputs[1].default_value = brasa; sol.hide_render = not dia; bg.inputs["Strength"].default_value = 1. if dia else 0.; [setattr(o, "hide_render", not fuego) for o in fu]
+def nube():      # una nube baja entre el sol y el barrio, con un claro: el primer rayo cae en el patio de «Esta casa»
+    c_ = Vector((1.2, -3.2, 1.2)) + SOL * 170; o = pon("nube", [(-190, -60, 0), (190, -60, 0), (190, 60, 0), (-190, 60, 0)], [(0, 1, 2, 3)], "agua"); o.location = c_; o.rotation_euler = SOL.to_track_quat("Z", "Y").to_euler(); m = bpy.data.materials.new("nube"); m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; N.clear(); s, t_, co, mp, g, rp = (N.new(k) for k in ("ShaderNodeOutputMaterial", "ShaderNodeBsdfTransparent", "ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexGradient", "ShaderNodeValToRGB"))
+    g.gradient_type = "SPHERICAL"; mp.inputs["Scale"].default_value = (1 / 22, 1 / (30 * math.sin(AL)), 1); K.new(co.outputs["Object"], mp.inputs[0]); K.new(mp.outputs[0], g.inputs[0]); K.new(g.outputs[0], rp.inputs[0]); rp.color_ramp.interpolation = "EASE"; rp.color_ramp.elements[0].color = (.40, .36, .36, 1); rp.color_ramp.elements[1].color = (1, 1, 1, 1); rp.color_ramp.elements[1].position = .55; K.new(rp.outputs[0], t_.inputs[0]); K.new(t_.outputs[0], s.inputs[0]); o.data.materials.clear(); o.data.materials.append(m)
+    for k in ("camera", "glossy", "diffuse", "transmission"): setattr(o, "visible_" + k, False)
+nube(); mu = bpy.data.worlds.new("cielo"); E.world = mu; mu.use_nodes = True; N, K = mu.node_tree.nodes, mu.node_tree.links; bg = next(n for n in N if n.type == "BACKGROUND")
+def cielo():      # dorado del lado del sol, lila del otro, azul arriba; nubes delgadas que ya agarraron color
+    co, se = N.new("ShaderNodeTexCoord"), N.new("ShaderNodeSeparateXYZ"); K.new(co.outputs["Generated"], se.inputs[0]); X_, Y_, Z_ = se.outputs
+    def ma(op, *z): q = N.new("ShaderNodeMath"); q.operation = op; [K.new(s, q.inputs[i]) if hasattr(s, "node") else setattr(q.inputs[i], "default_value", s) for i, s in enumerate(z)]; return q.outputs[0]
+    def rampa(*k): q = N.new("ShaderNodeValToRGB"); e = q.color_ramp.elements; [e.new(p) for p, _ in k[1:-1]]; [(setattr(x, "position", p), setattr(x, "color", (*c, 1))) for x, (p, c) in zip(e, k)]; K.new(Z_, q.inputs[0]); return q.outputs[0]
+    def mz(x, y, f): q = N.new("ShaderNodeMix"); q.data_type = "RGBA"; e = [s for s in q.inputs if s.enabled]; [K.new(s, i) if hasattr(s, "node") else setattr(i, "default_value", s) for i, s in zip(e, (f, x, y))]; return next(s for s in q.outputs if s.enabled)
+    lado = ma("MULTIPLY_ADD", ma("ADD", ma("MULTIPLY", X_, math.sin(AZ)), ma("MULTIPLY", Y_, math.cos(AZ))), .5, .5); w = ma("POWER", ma("MAXIMUM", lado, 0.), 1.7)
+    fr = rampa((0., (.56, .50, .62)), (.10, (.52, .55, .74)), (.30, (.25, .41, .70)), (.80, (.09, .20, .47))); ca = rampa((0., (1., .56, .24)), (.08, (1., .62, .36)), (.24, (.72, .58, .60)), (.70, (.15, .27, .52))); c = mz(fr, ca, w)
+    v = N.new("ShaderNodeCombineXYZ"); d = ma("ADD", ma("MAXIMUM", Z_, 0.), .09); K.new(ma("DIVIDE", X_, d), v.inputs[0]); K.new(ma("DIVIDE", Y_, d), v.inputs[1]); mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (.34, .95, 1); mp.inputs["Rotation"].default_value = (0, 0, .5); K.new(v.outputs[0], mp.inputs[0]); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 1.1; no.inputs["Detail"].default_value = 7.; no.inputs["Roughness"].default_value = .58; K.new(mp.outputs[0], no.inputs["Vector"])
+    f = ma("MULTIPLY", ma("MINIMUM", ma("MAXIMUM", ma("MULTIPLY", ma("SUBTRACT", no.outputs[0], .52), 5.), 0.), 1.), ma("MINIMUM", ma("MAXIMUM", ma("MULTIPLY", Z_, 9.), 0.), .72)); return mz(c, mz((.60, .52, .62, 1), (1., .60, .40, 1), w), f)
+K.new(cielo(), bg.inputs[0])
+def luces(dia, fuego, brasa=0.): em_.inputs[1].default_value = brasa; sol.hide_render = not dia; bg.inputs["Strength"].default_value = .62 if dia else 0.; lu.hide_render = not dia; [setattr(o, "hide_render", not fuego) for o in fu]
 # ---------- cámara: del aire a la puerta y adentro. Encuadre cuadrado: el celular usa el alto y la PC el ancho
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); C.objects.link(cam); E.camera = cam; cam.data.sensor_fit = "HORIZONTAL"; cam.data.clip_start = .03; cam.data.clip_end = 900
 RUTA = [(0, (-13, -27, 19.5), (2.5, 8, 3), 62), (.30, (-7.4, -16.6, 11.5), (.3, -1.2, .6), 61), (.55, (-2.6, -8.2, 3.6), (-.2, -1.6, 1.1), 64), (.75, (-.75, -4.3, 1.75), (-.3, -.8, 1.05), 70), (.88, (-.55, -2.35, 1.5), (0, .4, .85), 76), (1, (-.62, -1.38, 1.42), (.22, .45, .62), 80)]
@@ -190,19 +239,33 @@ def lugares(n=1024):      # dónde queda cada cosa en la foto y a qué hondura e
     vl = bpy.context.view_layer; vl.material_override = m; antes = E.view_settings.view_transform; pinta("hondo.exr", n, 16, 0., crudo=True, exr=True); vl.material_override = None; E.view_settings.view_transform = antes
     Z = crudo("hondo")[..., 0]; print("hondo", Z.min(), Z.max(), "en el fogón", Z[int(.636 * n), int(.541 * n)], flush=True)
     d = {k: po(v)[0] for k, v in dict(fogon=(FO.x, FO.y, .06), llama=(FO.x, FO.y, .47), metate=(-.42, .80, .25), petate=(.95, -.55, .06)).items()}; d["hf"] = round(.8 / po((FO.x, FO.y, .1))[1], 4); mira(0); d["casa1"] = po((0, -.6, 3.75))[0]; d["casa2"] = po((5.6, -6.6, 3.0))[0]; delpatio(); d["patio1"] = po((0, -.6, 3.75))[0]; d["patio2"] = po((5.6, -6.6, 3.0))[0]; (SAL / "lugares.json").write_text(json.dumps(d), "utf8"); print(d, flush=True)
+def hondura(nom, px):      # rojo: qué tan lejos, en escala que rinde de 1 a 900 m; verde: agua
+    m = bpy.data.materials.get("lejos")
+    if not m:
+        m = bpy.data.materials.new("lejos"); m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; N.clear(); s, e, c, d, g, a_ = (N.new("ShaderNode" + k) for k in ("OutputMaterial", "Emission", "CameraData", "Math", "CombineColor", "NewGeometry")); d.operation = "LOGARITHM"; d.inputs[1].default_value = 900.; K.new(c.outputs["View Z Depth"], d.inputs[0]); K.new(d.outputs[0], g.inputs[0])
+        p = N.new("ShaderNodeSeparateXYZ"); K.new(a_.outputs["Position"], p.inputs[0]); q = [N.new("ShaderNodeMath") for _ in range(3)]; [setattr(x, "operation", "COMPARE") for x in q[:2]]; q[2].operation = "MAXIMUM"; [K.new(p.outputs[2], x.inputs[0]) for x in q[:2]]; q[0].inputs[1].default_value = -.75; q[0].inputs[2].default_value = .004; q[1].inputs[1].default_value = -1.7; q[1].inputs[2].default_value = .004; K.new(q[0].outputs[0], q[2].inputs[0]); K.new(q[1].outputs[0], q[2].inputs[1]); K.new(q[2].outputs[0], g.inputs[1]); K.new(g.outputs[0], e.inputs[0]); K.new(e.outputs[0], s.inputs[0])
+    vl = bpy.context.view_layer; vl.material_override = m; f = bg.inputs["Strength"].default_value; l_ = list(bg.inputs[0].links); [K_.remove(x) for K_ in (E.world.node_tree.links,) for x in l_]; bg.inputs[0].default_value = (1, 0, 0, 1); bg.inputs["Strength"].default_value = 1.; w_ = E.view_settings.view_transform; pinta(nom, px, 12, 0., crudo=True, guarda=False); vl.material_override = None; E.view_settings.view_transform = w_; bg.inputs["Strength"].default_value = f; E.world.node_tree.links.new(CIELO, bg.inputs[0])
+def escena():      # lo que la página necesita para poner el humo en su sitio: por dónde va la cámara y dónde hay techos
+    mira(0); V_ = [];
+    for x, y, z, e in HUMOS[1:]:
+        p, d = po((x, y, z)); 0 < p[0] < 1 and .1 < p[1] < 1 and d > 0 and V_.append((round(x, 2), round(y, 2), round(z, 2), round(e, 2)))
+    J = json.loads((SAL / "lugares.json").read_text("utf8")) if (SAL / "lugares.json").exists() else {}; J.update(ruta=[[k[0], *k[1], *k[2], k[3]] for k in RUTA], humos=[HUMOS[0], *V_], sol=[round(v, 4) for v in SOL], casa1=po((0, -.6, 3.75))[0], casa2=po((5.6, -6.6, 3.0))[0]); (SAL / "lugares.json").write_text(json.dumps(J), "utf8"); print("techos con humo a la vista:", len(V_), flush=True)
+CIELO = bg.inputs[0].links[0].from_socket
 pr = bpy.context.preferences.addons["cycles"].preferences
 for k in ("OPTIX", "CUDA"):
     try: pr.compute_device_type = k; pr.get_devices(); [setattr(d, "use", d.type == k) for d in pr.devices]; print("tarjeta", k, [d.name for d in pr.devices if d.use], flush=True); break
     except Exception as e: print(k, e)
+EX, EA = -.35, 2.5      # exposición de afuera y de adentro
 for w in A[1:]:
     p = w.split(":")
     if p[0] == "prueba":
-        luces(True, False); [(mira(t), pinta(f"p-{int(t * 100):03d}.png", 640, 48, -.30 if t < .8 else .9)) for t in (0, .3, .55, .75, .88)]; mira(1); pinta("p-dia.png", 800, 128, 2.5); luces(False, True); pinta("p-fuego.png", 800, 128, 0.); luces(False, False, 14.); pinta("p-brasa.png", 800, 128, 0.); lugares()
+        luces(True, False); [(mira(t), pinta(f"p-{int(t * 100):03d}.png", 640, 48, EX if t < .8 else EA)) for t in (0, .3, .55, .75, .88)]; mira(1); pinta("p-dia.png", 800, 128, 2.5); luces(False, True); pinta("p-fuego.png", 800, 128, 0.); luces(False, False, 14.); pinta("p-brasa.png", 800, 128, 0.); lugares()
     if p[0] == "capas":
         px = int(p[1]); mira(1); lejos = [o for o in C.objects if o.instance_type == "COLLECTION" and o.location.length > 12]; [setattr(o, "hide_render", True) for o in lejos]      # desde adentro no se ve el barrio: no se carga
         luces(True, False); pinta("dia.exr", px, 400, 0., guarda=False, exr=True); luces(False, True); pinta("fuego.exr", px, 300, 0., guarda=False, exr=True); luces(False, False, 14.); pinta("brasa.exr", px, 400, 0., guarda=False, exr=True); [crudo(k) for k in ("dia", "fuego", "brasa")]; lugares(); [setattr(o, "hide_render", False) for o in lejos]
-    if p[0] == "aire": luces(True, False); mira(0); pinta("aire.png", int(p[1]), 128, -.30, guarda=False)
+    if p[0] == "aire": luces(True, False); mira(0); pinta("aire.png", int(p[1]), 160, EX, guarda=False); hondura("aire-h.png", 1024); escena()
+    if p[0] == "ver": luces(True, False); [(mira(t), pinta(f"v-{AMANECER}-{int(t * 100):03d}.png", int(p[1]), 48, EX)) for t in ((0, .3, .55, .75) if len(p) < 3 else (float(p[2]),))]
     if p[0] == "lugares": lugares()
-    if p[0] in ("aire", "patio"): luces(True, False); delpatio(); pinta("patio.png", int(p[1]), 128, -.30, guarda=False)
-    if p[0] == "bajada": luces(True, False); [(mira(k / 143), pinta(f"b-{k:03d}.png", int(p[1]), 64, np.interp(k / 143, [0, .72, .95, 1], [-.30, -.30, 2.5, 2.5]))) for k in range(int(p[2]), int(p[3]) + 1)]
+    if p[0] == "patio": luces(True, False); delpatio(); pinta("patio.png", int(p[1]), 128, EX, guarda=False)
+    if p[0] == "bajada": luces(True, False); [(mira(k / 143), pinta(f"b-{k:03d}.png", int(p[1]), 64, np.interp(k / 143, [0, .72, .95, 1], [EX, EX, EA, EA])), hondura(f"h-{k:03d}.png", 270)) for k in range(int(p[2]), int(p[3]) + 1)]
 print("listo", round(time.time() - T0, 1), "s", flush=True)
