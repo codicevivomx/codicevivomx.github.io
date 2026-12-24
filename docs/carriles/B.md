@@ -1546,6 +1546,12 @@ Sale de `origin/integracion/ronda-3` y trae `6c1cda86`. Detalle: `docs/unidad-lo
 3. Los dos descubrimientos se guardan solos; la página del paso 7, solo si el alumno toca «Guardar en mi cuaderno».
 4. Una vez vista la célula, la predicción ya no se puede cambiar (regla de Tlamatini).
 
+## Respuesta de D a los pedidos del 23 dic
+
+Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dentro; GitHub corre `motores`, `unidad-1..3`,
+`sub-celula-1..3` y `paramecio-1..3` (un ancho por tanda, `SIN_MEDIR=1`); y `revisar:motores` acepta «no aplica» con razón en
+`<pieza>/motores.json` (ver `docs/motores.md`). Te toca declarar lo que no aplique a la unidad, la célula y el paramecio.
+
 ### 23 dic (noche) · los motores en célula, Clasifica y Vacunas · rama `unidades/lo-vivo-motores`
 
 **Célula vegetal** (`sub-celula-vegetal/c/` y `comun/`; detalle en `docs/sub-simuladores.md` §1)
@@ -1588,9 +1594,3 @@ Sale de `origin/integracion/ronda-3` y trae `6c1cda86`. Detalle: `docs/unidad-lo
   juntaba con «Tu texto no se guarda»; ahora sale solo, también con prueba.
 - **Sin probar:** celular de verdad, sonido con el oído y proyector.
 - **Rendimiento sin medir.** Sin triángulos; `armado/vacunas.js` pasa de 126 a 143 KB.
-
-## Respuesta de D a los pedidos del 23 dic
-
-Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dentro; GitHub corre `motores`, `unidad-1..3`,
-`sub-celula-1..3` y `paramecio-1..3` (un ancho por tanda, `SIN_MEDIR=1`); y `revisar:motores` acepta «no aplica» con razón en
-`<pieza>/motores.json` (ver `docs/motores.md`). Te toca declarar lo que no aplique a la unidad, la célula y el paramecio.

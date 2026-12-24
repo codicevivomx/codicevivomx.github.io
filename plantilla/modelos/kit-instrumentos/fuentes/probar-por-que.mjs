@@ -53,7 +53,7 @@ const texto = () => js(`document.querySelector(".porque-texto").textContent`);
 const BOTON = ".porque-boton", PASO = (k) => `.porque-escalones button:nth-child(${k})`;
 // lo visible del componente: 44 px, dentro de la pantalla, sin cortes; y no pisa el lugar del instrumento
 const medir = () => js(`(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);   // la página acomoda el instrumento en el cuadro siguiente
-   const malos = [], q = document.querySelector(".porque"), c = q.getBoundingClientRect(), i = document.getElementById("instrumento").getBoundingClientRect();
+   const malos = [], q = document.querySelector(".cv-porque"), c = q.getBoundingClientRect(), i = document.getElementById("instrumento").getBoundingClientRect();
   for (const b of q.querySelectorAll("button")) { const r = b.getBoundingClientRect(); if (!r.width) continue; if (r.height < 44) malos.push("chico " + b.textContent); if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) malos.push("fuera " + b.textContent); if (b.scrollWidth > b.clientWidth + 1) malos.push("cortado " + b.textContent); }
   const p = q.querySelector(".porque-panel"); if (p.scrollHeight > p.clientHeight + 1) malos.push("hay que deslizar para leer");
   if (c.height && c.left < i.right && c.right > i.left && c.top < i.bottom && c.bottom > i.top) malos.push("tapa el instrumento"); if (i.height < 120) malos.push("instrumento de " + Math.round(i.height) + " px");
@@ -106,7 +106,7 @@ async function manos(W, H) {
   await tocar(BOTON); await js(`document.getElementById("b-practica").focus()`); await manda("fuga"); e = await estado();
   const gas = textos.mechero.find((m) => m.id === "huele_a_gas");
   ok(e.id === "huele_a_gas" && e.abierto && await texto() === gas.que_paso && e.espera === "mano_arriba", "«Huele a gas» sale abierto, con la instrucción completa");
-  ok(await js(`document.activeElement.id`) === "b-practica" && (await js(`document.querySelector(".porque [role=alert]").textContent`)).includes(gas.que_paso), "se anuncia como alerta y no mueve el foco"); await foto(`${W}-3-gas`);
+  ok(await js(`document.activeElement.id`) === "b-practica" && (await js(`document.querySelector(".cv-porque [role=alert]").textContent`)).includes(gas.que_paso), "se anuncia como alerta y no mueve el foco"); await foto(`${W}-3-gas`);
   await tocar(BOTON); ok((await estado()).id === "mano_arriba", "al cerrarlo regresa lo que esperaba"); await manda("fuga"); ok((await estado()).abierto, "si vuelve a oler a gas, se abre otra vez"); await tocar(BOTON);
   // teclado
   await js(`document.querySelector("${BOTON}").focus()`); await tecla("Enter", 13, "\r"); ok((await estado()).abierto, "Enter lo abre");
@@ -114,7 +114,7 @@ async function manos(W, H) {
   ok(await texto() === m2.por_que && await js(`document.activeElement.textContent`) === "Por qué", "Tab y espacio pasan al segundo escalón y el foco se queda");
   const ax = (await cdp("Accessibility.getFullAXTree")).result.nodes.filter((x) => !x.ignored).map((x) => ({ rol: x.role?.value, nombre: x.name?.value, p: Object.fromEntries((x.properties || []).map((q) => [q.name, q.value.value])) }));
   const b = ax.find((x) => x.rol === "button" && x.nombre?.startsWith(m2.titulo)); ok(b?.p.expanded === true, "lector: el botón dice su pregunta y que está abierto", b?.nombre);
-  ok((await js(`document.querySelector(".porque [role=status]").textContent`)).includes(m2.por_que), "lector: se anuncia el escalón");
+  ok((await js(`document.querySelector(".cv-porque [role=status]").textContent`)).includes(m2.por_que), "lector: se anuncia el escalón");
   await tecla("Escape", 27); ok(!(await estado()).abierto && await js(`document.activeElement.className`) === "porque-boton", "Escape cierra y el foco vuelve al botón");
   // guía: lo ya hecho no cuenta; si se cumplen varios, sale el último; al repetir, se limpia
   const g = await js(`(async () => { const P = __porque.PQ, ps = [{ id: "aire" }, { id: "gas" }, { id: "azul" }], r = []; P.limpiar(); P.guia(ps, 1); await P.listo; r.push(P.estado().id); P.guia(ps, 1); P.guia(ps, 3); await P.listo; await 0; r.push(P.estado().id); P.guia(ps, 0); r.push(P.estado().id); return r; })()`);
@@ -133,10 +133,10 @@ async function reales(W, H, movil = true) {
     await js(`document.getElementById("b-guia").click()`); await w(1800); await foto(`real-${p}-${W}-0`);
     await js(`(async () => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../kit/por-que.css"; const c = new Promise((r) => { l.onload = r; }); document.head.append(l); await c;
       const m = await import("../kit/por-que.js"); window.__porque = { PQ: m.crearPorQue({ pieza: "${p}" }) }; await __porque.PQ.ocurrio("${campo}", "${valor}"); })()`);
-    const encima = () => js(`(() => { const c = document.querySelector(".porque").getBoundingClientRect(), malos = [];
+    const encima = () => js(`(() => { const c = document.querySelector(".cv-porque").getBoundingClientRect(), malos = [];
       for (const s of ["#pasos", ".acciones", ".barra", "#vistas", "#b-sonido", "#pista", "#brazos", "#preparar > summary", "#preparar[open] > div", "#alternativos > summary", "#mini"]) { const e = document.querySelector(s); if (!e || e.closest("[hidden]") || getComputedStyle(e).visibility === "hidden") continue; const q = e.getBoundingClientRect(); if (q.height && q.width && c.left < q.right && c.right > q.left && c.top < q.bottom && c.bottom > q.top) malos.push(s); }
       if (c.left < 0 || c.right > innerWidth || c.top < 0 || c.bottom > innerHeight) malos.push("fuera");
-      const b = document.querySelector(".porque-boton").getBoundingClientRect(); if (b.width && !document.querySelector(".porque").contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))) malos.push("algo tapa el botón"); return malos; })()`);
+      const b = document.querySelector(".porque-boton").getBoundingClientRect(); if (b.width && !document.querySelector(".cv-porque").contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))) malos.push("algo tapa el botón"); return malos; })()`);
     const toque = async (sel) => { if (movil) await tocar(sel); else await js(`document.querySelector(${JSON.stringify(sel)}).click()`); };
     // «Prepárate» desplegado: el botón espera y sale al plegarlo
     if (await js(`!!document.querySelector("#preparar[open]")`) && movil) { await js(`__porque.PQ.limpiar()`); await js(`__porque.PQ.ocurrio("error", "gas_antes")`);
@@ -144,13 +144,25 @@ async function reales(W, H, movil = true) {
       await js(`document.querySelectorAll("#preparar [data-listo]").forEach((b) => b.click())`); await hasta(`!document.getElementById("preparar").open && !!document.querySelector(".porque-boton").getClientRects().length`, "se pliega y sale el botón"); await w(1500); const m = await encima(); ok(!m.length, `${p}: al plegarlo sale y no se encima`, m.join()); await foto(`real-${p}-${W}-1`);
       await js(`document.getElementById("preparar").open = true`); await js(`__porque.PQ.ocurrio("${campo}", "${valor}")`); }
     if (!(await estado()).abierto) { await w(1500); const m = await encima(); if (W === 360 && await js(`document.querySelector(".zona-conocer").getBoundingClientRect().right > innerWidth * 0.3`)) m.push("estorba al encuadre"); ok(!m.length, `${p}: el botón no se encima`, m.join()); await foto(`real-${p}-${W}-1`); await toque(BOTON); }
-    await w(1500); const m = await encima(), alto = await js(`Math.round(document.querySelector(".porque").getBoundingClientRect().height)`);
+    await w(1500); const m = await encima(), alto = await js(`Math.round(document.querySelector(".cv-porque").getBoundingClientRect().height)`);
     ok(!m.length, `${p}: abierto no se encima`, `${m.join()} ${alto} px de ${H}`); await foto(`real-${p}-${W}-2`);
     // sin Guíame y cerrado: lo que se quitó regresa, y el botón no cae sobre el renglón de ayuda
     await toque(BOTON); await js(`document.getElementById("pasos-cerrar").click()`); await w(1500); const m3 = await encima(); ok(!m3.length, `${p}: sin Guíame tampoco`, m3.join()); await foto(`real-${p}-${W}-3`);
   }
 }
+// ---- fuera de .zona-conocer: la unidad de B, que se desplaza, no enlaza demo.css y tiene su propia clase .porque
+async function enUnaPagina(W, H) {
+  await pantalla(W, H, true); await abrir("unidad-lo-vivo-de-cerca/?nuevo", "!!window.__unidad"); await js(`document.querySelector("#misterio button").click()`);
+  await js(`(async () => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../kit/por-que.css"; const c = new Promise((r) => { l.onload = r; }); document.head.append(l); await c;
+    const en = document.createElement("div"); en.id = "aqui"; document.getElementById("paso").after(en); const m = await import("../kit/por-que.js"); window.__porque = { PQ: m.crearPorQue({ pieza: "microscopio", en }) }; await __porque.PQ.ocurrio("error", "choque"); en.scrollIntoView({ block: "center" }); })()`);
+  const m = () => js(`(() => { const malos = [], c = document.querySelector(".cv-porque"), r = c.getBoundingClientRect(), pie = document.querySelector(".pie").getBoundingClientRect(), paso = document.getElementById("paso").getBoundingClientRect();
+    if (r.bottom > pie.top + 1 || r.top < paso.bottom - 1) malos.push("se encima"); if (r.left < 0 || r.right > innerWidth || document.documentElement.scrollWidth > innerWidth) malos.push("se sale de lado");
+    for (const b of c.querySelectorAll("button")) if (b.getClientRects().length && b.offsetHeight < 44) malos.push("chico"); for (const s of c.querySelectorAll(".solo-lector")) if (s.offsetWidth > 1) malos.push("se ve el texto del lector"); return malos; })()`);
+  let x = await m(); ok(!x.length, `en una página que se desplaza · ${W} px: el botón cabe en su lugar`, x.join()); await tocar(BOTON); x = await m(); ok(!x.length && (await estado()).abierto, "  abierto empuja lo de abajo, sin encimarse", x.join()); await foto(`unidad-${W}`);
+  await tocar(BOTON); ok(!(await estado()).abierto, "  se cierra");
+}
 try {
+  if (!process.env.SOLO || process.env.SOLO === "unidad") { await enUnaPagina(360, 640); await enUnaPagina(390, 844); }
   if (!process.env.SOLO) {
   await recorrido("cel-360", 360, 640, true); await recorrido("cel-390", 390, 844, true); await recorrido("16:9", 1366, 768, false);
   await manos(360, 640); await manos(390, 844);

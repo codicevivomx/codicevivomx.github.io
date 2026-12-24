@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amoxtli · Muestrario de la interfaz</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fundamentos.css">
+<link rel="stylesheet" href="piezas.css">
+<link rel="stylesheet" href="muestrario.css">
+</head>
+<body class="ax" data-direccion="b" data-tema="oscuro">
+<nav class="tira" aria-label="Controles del muestrario">
+  <div class="pestanas" id="direccion" role="tablist" aria-label="Dirección"></div>
+  <div class="pestanas" id="pantalla" role="tablist" aria-label="Pantalla"></div>
+  <details id="ver"><summary class="boton">Ver</summary><div id="opciones"></div></details>
+</nav>
+<main>
+  <section class="pantalla" id="escenario" aria-label="Pantalla de ejemplo"></section>
+  <div id="catalogo"></div>
+</main>
+<dialog class="dialogo superficie densa" id="confirma" aria-labelledby="confirma-t"></dialog>
+<section class="reporte" id="reporte" aria-label="Reporte de práctica"></section>
+<script src="iconos.js"></script>
+<script src="piezas.js"></script>
+<script src="muestrario.js"></script>
+</body>
+</html>

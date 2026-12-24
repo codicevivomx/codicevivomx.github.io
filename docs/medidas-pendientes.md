@@ -6,12 +6,14 @@ Si una no pasa, vuelve a su dueño con el dato y la causa probable. **Mientras t
 | Pieza | Dueño | Página | Nivel | Qué medir | Tope |
 |---|---|---|---|---|---|
 | «¿Por qué?» de Tlamatini | E | Las cinco piezas que lo usarán, ya conectadas: `microscopio-demo/`, `estereoscopio/`, `balanza/`, `mechero/`, `separacion/` | ligera | Cuadros por segundo con el panel cerrado y al abrirlo (la cámara reencuadra); arranque con y sin el componente | 30 cuadros por segundo; arranque de 5 s |
+| Amatl y Tlamatini 1.1.0 | E | `unidad-lo-vivo-de-cerca/` y la primera pieza 3D que los conecte | ligera | Arranque con y sin los dos motores; tirón al abrir el cuaderno con 30 páginas | arranque de 5 s; 30 cuadros por segundo |
 
 ## Revisado sin medir
 
 | Pieza | Triángulos | Llamadas de dibujo | Texturas | Descarga que agrega |
 |---|---|---|---|---|
 | «¿Por qué?» de Tlamatini | 0 | 0 | ninguna | 16.1 KB por pieza en la más pesada (mechero: `por-que.js` 5.8, `por-que.css` 4.6 y sus textos 5.8 KB, 6 KB comprimido) |
+| Amatl y Tlamatini 1.1.0 | 0 | 0 | ninguna | Comprimido: 1.1 KB más en `guiame.js` (lo cargan todas las piezas con Guíame) y 0.6 KB en el cuaderno; `tlamatini.css`, 1.1 KB, solo donde se enlace |
 
 Al abrirse no dibuja nada en 3D, pero cambia el tamaño del instrumento en pantalla: por eso falta medirlo en las piezas.
 ## Química completa y separación rápida (C)
@@ -86,3 +88,24 @@ Para medir célula y paramecio basta correr sus suites **sin** `SIN_MEDIR=1` (`s
 - Peso propio de la página de la unidad: 48 KB de HTML, CSS y JS sin comprimir (`unidad.js` 27 KB, `unidad.css` 10 KB,
   `datos.js` 8 KB, `index.html` 3 KB) más una foto propia de 127 KB (`fotos/mejilla-rosa.webp`). Las otras fotos y el
   microscopio se descargan solo al abrir su paso.
+
+## Página, salón y muestrario (F)
+
+| Carril · rama | Página | Nivel | Qué medir | Tope |
+|---|---|---|---|---|
+| F · `diseno/pagina` | `plantilla/pagina/` (inicio, viaje y salón), 390×844: `MEDIR=1 node plantilla/pagina/pruebas/probar-pagina.mjs <carpeta>` y `MEDIR=1 … probar-salon.mjs <carpeta>` | ligera; después alta (la página no tiene deluxe) | Cuadros por segundo en la entrada, en reposo, durante el viaje y en el salón; el cuadro más largo del viaje, que es cuando se arma el salón | 30 cuadros por segundo o más |
+| F · `diseno/pagina` | la misma, con `GPU=0 SOLO=fluidez` en `probar-salon.mjs` | ligera, dibujo por software | Lo mismo. **Es la que más probablemente no pase**: con la PC ocupada dio 11 en el viaje y 17 en el salón. Las cuentas son 8 de 55 ms, así que lo caro es dibujar: 119,000 triángulos, el contorno de tinta y el lienzo a toda la pantalla | 30 cuadros por segundo o más |
+| F · `diseno/pagina` | `plantilla/interfaz/` (muestrario), direcciones A y B sobre el microscopio en uso, 390×844 | ligera | Cuadros por segundo con vidrio y sin él (`data-nitido`). A desenfoca 41 % de la pantalla y B 6 % | 30 cuadros por segundo o más |
+
+## Cuentas sin turno (23 dic, rama `diseno/pagina`, con maqueta y salón vivo)
+
+| Celular, 390×844 | Inicio, con mantas | Inicio, destapado | Salón, con mantas | Salón, al atardecer | Peor punto del viaje, destapado | Tope |
+|---|---|---|---|---|---|---|
+| Triángulos | 105,254 | 116,452 | 119,469 | 119,909 | 119,162 | 120,000 |
+| Llamadas de dibujo | 86 | 95 | 144 | sin contar | 147 | 200 |
+
+- **Queda menos de 1 % de margen en el salón.** Cualquier objeto nuevo obliga a quitar otro o a aligerar a los alumnos.
+- **Descarga:** inicio, 843 KB (modelos 564, código comprimido 214, fuente 48). El salón se baja aparte, solo si se pide: 369 KB de modelos y
+  192 KB de código que ya viene, en parte, con el inicio. No hay un tope de descarga fijado para esta página.
+- **Texturas:** 3 en memoria en el inicio y 9 en el salón. No hay un tope fijado.
+- De `probar-pagina` y `probar-salon` del 23 dic; «destapado» y «atardecer», de capturas sueltas del mismo día.

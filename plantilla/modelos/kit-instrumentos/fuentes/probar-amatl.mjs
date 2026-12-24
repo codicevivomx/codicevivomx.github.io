@@ -2,7 +2,7 @@
 // reales a 360, 390 y 412 px (DPR 3) y en 16:9 (1920 × 1080). En la PC de Gato, con el semáforo:
 //   CARRIL=E PUERTO=8005 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-amatl" "node plantilla/modelos/kit-instrumentos/fuentes/probar-amatl.mjs [carpeta de capturas]"
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, readdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,14 +14,21 @@ mkdirSync(SALIDA, { recursive: true });
 let n = 0; const mal = [];
 const ok = (c, que, detalle = "") => { n++; if (!c) mal.push(que); console.log(`${c ? "ok   " : "FALLA"} ${que}${detalle !== "" ? ` · ${detalle}` : ""}`); };
 
-// ---- 1 · el código: el cuaderno no usa red ni tiene dónde escribir datos personales; las piezas siguen sin Tlamatini
+// ---- 1 · el código: el cuaderno no usa red ni tiene dónde escribir datos personales; ni colores crema o café
 {
   const src = readFileSync(join(INTER, "kit", "cuaderno.js"), "utf8").replace(/^\s*\/\/.*$/gm, "");
   ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|https?:/.test(src), "cuaderno.js no usa red");
   ok(!/<input|<textarea|contenteditable|prompt\(/i.test(src), "cuaderno.js no tiene campos para escribir");
-  const usan = readdirSync(INTER).filter((p) => !["kit", "amatl"].includes(p) && existsSync(join(INTER, p, "index.html"))
-    && readdirSync(join(INTER, p)).some((f) => f.endsWith(".js") && /kit\/guiame\.js/.test(readFileSync(join(INTER, p, f), "utf8"))));
-  ok(usan.length > 0 && usan.every((p) => !readdirSync(join(INTER, p)).some((f) => /\.js(on)?$/.test(f) && /tlamatini/i.test(readFileSync(join(INTER, p, f), "utf8")))), "las piezas con Guíame siguen sin Tlamatini", usan.length);
+  for (const f of ["cuaderno.css", "tlamatini.css"]) {
+    const css = readFileSync(join(INTER, "kit", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), color = /#[0-9a-f]{3,8}\b(?![^{;]*\{)|rgba?\([^)]*\)/gi, vars = css.match(/--[\w-]+:\s*[^;}]+/g) || [];
+    ok(!color.test(css.replace(/--[\w-]+:\s*[^;}]+/g, "").replace(/#misterio/g, "")), `${f}: todos los colores están en variables`);
+    const calidos = vars.filter((v) => !/peligro/.test(v)).filter((v) => { const h = v.match(/#([0-9a-f]{3,6})\b/i)?.[1]; if (!h) return false; const c = (h.length === 3 ? [...h].map((x) => x + x) : h.match(/../g)).map((x) => parseInt(x, 16)); return c[0] - c[2] > 6; });
+    ok(vars.length > 8 && calidos.length === 0, `${f}: sin crema ni café`, calidos.join());
+  }
+  for (const [f, doc] of [["guiame.js", "tlamatini-cambios.md"], ["cuaderno.js", "amatl-cambios.md"]]) {
+    const v = readFileSync(join(INTER, "kit", f), "utf8").match(/export const VERSION = "([\d.]+)"/)?.[1];
+    ok(!!v && readFileSync(join(PLANTILLA, "..", "docs", doc), "utf8").split("\n").find((l) => /^\| \d/.test(l))?.includes(`| ${v} |`), `${f}: su versión es la primera fila de docs/${doc}`, v);
+  }
 }
 
 // ---- 2 · Chrome
@@ -29,7 +36,7 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 const srv = createServer((q, r) => readFile(join(PLANTILLA, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")), (e, d) => {
   if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": MIME[extname(q.url.split("?")[0]) || ".html"] || "application/octet-stream" }); r.end(d); })).listen(PUERTO);
 abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`, "--hide-scrollbars", "about:blank"]);
-setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 240000).unref();
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 300000).unref();
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws;
 for (let i = 0; i < 60 && !ws; i++) { try { const p = (await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json()).find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {} await w(250); }
@@ -70,8 +77,9 @@ const revisar = (raiz) => js(`(() => { const R = document.querySelector(${JSON.s
     if (b.offsetHeight < 44) malos.push("chico " + t); if (r.left < -0.5 || r.right > ${ancho} + 0.5) malos.push("fuera " + t); if (b.scrollWidth > b.clientWidth + 1) malos.push("cortado " + t); }
   if (innerWidth !== ${ancho} || document.documentElement.scrollWidth > ${ancho}) malos.push("la página se desliza de lado"); return malos; })()`);
 
-async function recorrido(nombre, W, H, dpr, movil) {
-  console.log(`\n${nombre}`);
+async function recorrido(nombre, W, H, dpr, movil, tono) {
+  console.log(`\n${nombre} · ${tono === "dark" ? "oscuro" : "claro"}`);
+  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: tono }] });      // que no dependa de cómo esté la PC
   await pantalla(W, H, dpr, movil); await limpio(); await abrir();
   ok(await js(`document.getElementById("misterio")?.open && document.activeElement.value === "investigar"`), "el misterio sale al abrir, con el foco en «Investigar»");
   ok((await revisar("#misterio")).length === 0, "misterio: botones completos", (await revisar("#misterio")).join()); await foto(`${nombre}-1-misterio`);
@@ -112,6 +120,11 @@ async function recorrido(nombre, W, H, dpr, movil) {
   await hasta(`document.querySelectorAll(".cv-amatl-cuerpo .cv-amatl-pagina").length === 5`);
   const mc = await revisar(".cv-amatl"); ok(mc.length === 0, "cuaderno: nada cortado ni chico", mc.join());
   ok(await js(`document.querySelectorAll(".cv-amatl-coleccion [data-hallado]").length === 1 && /antes de echar agua/.test(document.querySelector(".cv-amatl-coleccion li:not([data-hallado])").textContent)`), "colección: lo encontrado y la pista de lo que falta"); await foto(`${nombre}-5-cuaderno`);
+  // contraste de lo que se lee (4.5 a 1)
+  const bajos = await js(`(() => { const n = (c) => c.match(/[\\d.]+/g).map(Number), L = (c) => { const [r, g, b] = n(c).map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, malos = [];
+    for (const e of document.querySelectorAll(".cv-amatl :is(h2, h3, h4, small, p, dt, dd, li, button)")) { if (!e.getClientRects().length || !e.textContent.trim()) continue; let f = e; while (n(getComputedStyle(f).backgroundColor)[3] === 0) f = f.parentElement;
+      const [a, b] = [L(getComputedStyle(e).color), L(getComputedStyle(f).backgroundColor)].sort((x, y) => y - x), k = (a + 0.05) / (b + 0.05); if (k < 4.5) malos.push(e.tagName + " " + e.textContent.trim().slice(0, 16) + " " + k.toFixed(1)); } return malos; })()`);
+  ok(bajos.length === 0, "cuaderno: todo el texto se lee (contraste de 4.5 o más)", bajos.join());
   // borrar pide dos toques, y tocar otra cosa cancela
   await tocar(".cv-amatl-pagina button", "Borrar"); ok((await paginas()).length === 5, "un solo toque no borra");
   await tocar(".cv-amatl h2"); ok(await js(`![...document.querySelectorAll(".cv-amatl-pagina button")].some((b) => /otra vez/.test(b.textContent))`), "tocar otra cosa cancela el borrado");
@@ -125,7 +138,7 @@ async function recorrido(nombre, W, H, dpr, movil) {
 }
 
 try {
-  await recorrido("360", 360, 640, 3, true); await recorrido("390", 390, 844, 3, true); await recorrido("412", 412, 915, 3, true); await recorrido("16x9", 1920, 1080, 1, false);
+  await recorrido("360", 360, 640, 3, true, "light"); await recorrido("390", 390, 844, 3, true, "dark"); await recorrido("412", 412, 915, 3, true, "dark"); await recorrido("16x9", 1920, 1080, 1, false, "light");
 
   console.log("\nlo guardado en cv-cuaderno");
   await pantalla(390, 844, 3, true); await limpio(); await abrir("?captura=1");
@@ -203,6 +216,34 @@ try {
   ok(r.enPredice === 0 && r.esp === 3 && /no se alcanzó a ver/.test(r.nada) && r.fija, "si no pasó ninguna opción lo dice, y el resultado no cambia después", r.nada);
   ok((r.juntas.match(/Pasó: 5\./g) || []).length === 2, "dos predicciones del mismo paso miran el mismo momento, aunque el mundo siga cambiando", r.juntas);
   ok(r.olvida === 0, "al reiniciar se vuelve a predecir"); ok(r.salta === 4, "si el experimento ya se vio, no pide adivinarlo");
+  console.log("\nTlamatini: recordar y leer el resultado");
+  await limpio(); await abrir("?captura=1"); await tocar("#b-guia"); await tocar("#b-llenar"); await tocar("#paso-acciones button", "Habrá más agua");
+  ok(await js(`__amatl.T.prediccion("cantidad") === "Habrá más agua" && __amatl.T.resultado("cantidad") === null`), "antes de comparar hay predicción y no hay resultado");
+  await abrir("?captura=1"); ok(await js(`__amatl.T.prediccion("cantidad")`) === "Habrá más agua", "al recargar recuerda lo que predijo");
+  await tocar("#b-guia"); await tocar("#b-llenar"); await hasta(`/A qué altura/.test(document.getElementById("paso-texto").textContent)`); ok(true, "Guíame no vuelve a preguntar lo ya contestado");
+  await tocar("#paso-acciones input"); await cdp("Input.insertText", { text: "7" }); await tocar("#paso-acciones button", "Eso creo"); await tocar("#b-verter"); await hasta(`!!__amatl.T.resultado("altura")`);
+  const leido = () => js(`["cantidad", "altura"].map((k) => __amatl.T.resultado(k))`), r1 = await leido();
+  ok(r1[0].paso === "Habrá la misma agua, más alta" && !r1[0].coincide && r1[1].predijiste === "7 cm" && /Te faltaron 3 cm/.test(r1[1].texto) && (await paginas()).every((p) => p.tipo === "hallazgo"), "el resultado se lee sin guardarlo en el cuaderno", r1[1].texto);
+  await abrir("?captura=1"); ok(JSON.stringify(await leido()) === JSON.stringify(r1), "al recargar, el resultado es el mismo");
+  await js(`(() => { const k = "cv-tlamatini:amatl", g = JSON.parse(localStorage.getItem(k)); g.cantidad.dicho = "una opción que ya no existe"; g.altura.dicho = "x"; localStorage.setItem(k, JSON.stringify(g)); })()`); await abrir("?captura=1");
+  ok(await js(`__amatl.T.prediccion("cantidad") === null && __amatl.T.prediccion("altura") === null`), "si los datos de la pieza cambiaron, lo viejo no se usa");
+  await js(`localStorage.setItem("cv-tlamatini:amatl", "{roto")`); await abrir("?captura=1"); ok(await js(`__amatl.T.prediccion("altura") === null`), "un recuerdo dañado no truena");
+  await tocar("#b-guia"); await tocar("#b-llenar"); await tocar("#paso-acciones button", "Habrá menos agua"); await js(`localStorage.setItem("cv-tlamatini:otra", '{"x":{"dicho":1}}'); __amatl.C.abrir()`);
+  await tocar(".cv-amatl footer button", "Terminar clase"); await tocar(".cv-amatl-fin button", "Dejar limpio"); await tocar(".cv-amatl-fin button", "Sí, borrar todo el cuaderno"); await w(200);
+  ok(await js(`__amatl.T.prediccion("cantidad") === null && !Object.keys(localStorage).some((k) => k.startsWith("cv-tlamatini"))`), "«Terminar clase» también borra lo que predijo, en todas las piezas");
+  const m0 = await js(`(async () => { const { crearTlamatini } = await import("../kit/guiame.js"); const T = crearTlamatini({ predicciones: [{ id: "q", antes_de: "a", pregunta: "?", resultado: "x" }] }); const [pre, , com] = T.conPasos([{ id: "a", hecho: () => false }]); pre.responder(null, 4); com.hecho({ x: 4 }); const r = T.resultado("q"), k = Object.keys(localStorage).filter((x) => x.startsWith("cv-tlamatini")).length; pre.reiniciar(); return [r.coincide, r.paso, k, T.prediccion("q")]; })()`);
+  ok(JSON.stringify(m0) === JSON.stringify([true, "4", 0, null]), "sin «recordar» no guarda nada, y sirve con pasos propios", JSON.stringify(m0));
+  ok(await js(`__amatl.C.faltan.length === 0 && import("../kit/cuaderno.js").then((k) => k.crearCuaderno({ datos: { id: "z", coleccion: [{ id: "a", nombre: "A", pista: "p" }, { id: "a", nombre: "B" }] } }).faltan.length === 2)`), "la colección se lee del archivo de la pieza y dice lo mal escrito");
+
+  // la tarjeta del misterio sin demo.css, en una página que se desplaza: la unidad de B, con la hoja puesta solo por esta prueba
+  for (const [W, H, movil] of [[360, 640, true], [390, 844, true], [1920, 1080, false]]) {
+    await pantalla(W, H, movil ? 3 : 1, movil); await limpio(); await cdp("Page.navigate", { url: URL_.replace("amatl/", "unidad-lo-vivo-de-cerca/") }); await hasta("!!window.__unidad", "la unidad carga");
+    const alto = await js("document.documentElement.scrollHeight");
+    await js(`new Promise((ok) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../kit/tlamatini.css"; l.onload = () => ok(1); document.head.append(l); })`);
+    const marco = await js(`(() => { const p = document.querySelector("#misterio .kit-bienvenida-panel"), r = p.getBoundingClientRect(), s = getComputedStyle(p); return { dentro: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, fondo: s.backgroundColor, borde: s.borderRadius }; })()`);
+    ok(marco.dentro && marco.fondo === "rgb(255, 255, 255)" && marco.borde === "18px" && (await revisar("#misterio")).length === 0, `${W}: el misterio trae su marco sin demo.css`, JSON.stringify(marco)); await foto(`unidad-${W}-misterio`);
+    await tocar("#misterio button", "Por mi cuenta"); ok(await js("document.documentElement.scrollHeight") === alto && await js(`getComputedStyle(document.body).overflowY !== "hidden"`), `${W}: la página se sigue desplazando`);
+  }
   ok(consola.length === 0, "sin errores en la consola", consola.join(" | ").slice(0, 300));
 } catch (e) { ok(false, "la prueba llegó al final", e.stack); await foto("falla").catch(() => {}); }
 console.log(`\n${n} revisiones · capturas en ${SALIDA}\n${mal.length ? `FALLARON ${mal.length}:\n  ${mal.join("\n  ")}` : "TODO BIEN"}`);

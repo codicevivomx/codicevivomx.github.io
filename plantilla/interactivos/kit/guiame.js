@@ -27,7 +27,7 @@ export function crearGuiame({ pasos, sesion, listo, alListo, alCambiarPaso, resp
   function reiniciar(v) {
     G.activa = v; G.paso = 0; G.marcados = 0; G.usado = {};
     const caja = $("paso-acciones"); if (caja) caja.dataset.paso = "";            // vuelve a poner botones y campo
-    for (const p of pasos) p.reiniciar?.();                                       // los de Tlamatini olvidan lo predicho
+    for (const p of pasos) p.reiniciar?.(v);                                      // los de Tlamatini olvidan lo predicho
     if (v && aplicar) aplicar({ ...(arranque || {}) });
   }
   // s: el estado que reciben las funciones hecho() del instrumento
@@ -90,11 +90,24 @@ export function crearGuiame({ pasos, sesion, listo, alListo, alCambiarPaso, resp
 //
 // cambio(): la página vuelve a evaluar · alGuardar(r): pone el botón «Guardar en mi cuaderno» al comparar,
 // con r = { id, pregunta, predijiste, paso, coincide, porque }; devuelve null si no se pudo (como C.guardar).
+// recordar: "<id de la pieza>": lo predicho y su resultado siguen al recargar o al volver de otra página (localStorage, en este
+// aparato; «Terminar clase» del cuaderno también lo borra). Sin ella no se guarda nada, como siempre.
+// T.resultado(id) → { id, pregunta, predijiste, paso, coincide, porque, texto } sin guardarlo en el cuaderno. null: todavía no se compara;
+// paso null: no se alcanzó a ver · T.prediccion(id) → lo que dijo, o null · T.olvidar(): empezar de nuevo.
+// Una página con pasos propios (sin Guíame) usa conPasos con una lista suya: docs/receta-conectar-pieza.md §4. El marco del
+// misterio está en demo.css; una página que no la enlace pone kit/tlamatini.css.
 // Sin puntos, rachas, premios ni reloj: fallar la predicción no cuesta nada y no se anota como error.
 // `sinEntender` y `faltan`: lo mal escrito en los datos (la predicción que lo trae no sale); lo revisan las pruebas.
+export const VERSION = "1.1.0";                      // de Tlamatini; cada cambio de su forma de uso: docs/tlamatini-cambios.md
 const num = (x) => String(+x.toFixed(2));
-export function crearTlamatini(d, { derivar = (s) => s, cambio = () => {}, alGuardar } = /** @type {Record<string, any>} */ ({})) {
-  const sinEntender = [], faltan = [];
+export function crearTlamatini(d, { derivar = (s) => s, cambio = () => {}, alGuardar, recordar } = /** @type {Record<string, any>} */ ({})) {
+  const sinEntender = [], faltan = [], vivas = [], CLAVE = recordar ? `cv-tlamatini:${recordar}` : null;
+  const leerGuardadas = () => { try { return (CLAVE && JSON.parse(localStorage.getItem(CLAVE) || "{}")) || {}; } catch { return {}; } };
+  function apuntar(id, x) {                              // x null: se olvida
+    if (!CLAVE) return;
+    const g = leerGuardadas(); if (x) g[id] = x; else delete g[id];
+    try { if (Object.keys(g).length) localStorage.setItem(CLAVE, JSON.stringify(g)); else localStorage.removeItem(CLAVE); } catch { /* sin almacén: vale hasta recargar */ }
+  }
   const entender = (id, texto) => {
     const f = compilar(texto);
     if (f && !f.durante) return f;                     // «durante» no sirve aquí: el resultado se mira una sola vez
@@ -108,7 +121,14 @@ export function crearTlamatini(d, { derivar = (s) => s, cambio = () => {}, alGua
     const formula = opciones ? null : entender(p.id, p.resultado);
     if (opciones ? !opciones.length || opciones.some((o) => !o.f) : !formula) return null;
     const con = (x) => `${num(x)}${p.unidad ? ` ${p.unidad}` : ""}`;
-    let dicho = null, r = null, visto = false;
+    let dicho = null, r = null, visto = false, recordado = false;
+    const guarda = () => apuntar(p.id, dicho === null ? null : { dicho, r: r && { predijiste: r.predijiste, paso: r.paso, coincide: r.coincide, cuanto: r.cuanto } });
+    const g = leerGuardadas()[p.id], vale = (x) => (opciones ? opciones.some((o) => o.texto === x) : Number.isFinite(x));      // si los datos cambiaron, lo viejo no cuenta
+    if (g && vale(g.dicho)) {
+      dicho = g.dicho; recordado = true;
+      if (g.r && (g.r.paso === null || !opciones || vale(g.r.paso))) r = { ...g.r, id: p.id, pregunta: p.pregunta, porque: p.porque || "" };
+    }
+    const olvidar = () => { dicho = r = null; visto = recordado = false; guarda(); };
     miran.push((s) => {
       if (dicho === null || r) return;
       const e = derivar(s), v = opciones ? opciones.find((o) => o.f(e))?.texto ?? null : +formula(e);
@@ -116,6 +136,7 @@ export function crearTlamatini(d, { derivar = (s) => s, cambio = () => {}, alGua
       const coincide = hay && (opciones ? v === dicho : Math.abs(dif) <= (p.tolerancia || 0) + 1e-9);
       r = { id: p.id, pregunta: p.pregunta, predijiste: opciones ? dicho : con(dicho), paso: hay ? (opciones ? v : con(v)) : null, coincide, porque: p.porque || "",
         cuanto: hay && !opciones && !coincide ? ` ${dif < 0 ? "Te faltaron" : "Te pasaste por"} ${con(Math.abs(dif))}.` : "" };
+      guarda();
     });
     const texto = () => {
       if (!r) return "";
@@ -123,6 +144,7 @@ export function crearTlamatini(d, { derivar = (s) => s, cambio = () => {}, alGua
       if (r.paso === null) return `Predijiste: ${tuya}. Esta vez no se alcanzó a ver qué pasa: puedes repetir el experimento.`;
       return `Predijiste: ${tuya}. Pasó: ${r.paso.replace(/[.]$/, "")}.${r.cuanto} ${r.coincide ? "Tu idea se cumplió." : "No era lo que esperabas, y así se descubre."} ${r.porque}`.trim();
     };
+    vivas.push({ id: p.id, olvidar, dicho: () => dicho, resultado: () => r && { id: p.id, pregunta: p.pregunta, predijiste: r.predijiste, paso: r.paso, coincide: r.coincide, porque: r.porque, texto: texto() } });
     const guardar = async (ev) => {                      // una sola página por comparación; si no se pudo (null), se puede repetir
       const b = ev.currentTarget, t = b.textContent;
       if (b.getAttribute("aria-disabled")) return;
@@ -132,9 +154,10 @@ export function crearTlamatini(d, { derivar = (s) => s, cambio = () => {}, alGua
     return [{
       id: `predice_${p.id}`, titulo: "Predice", texto: p.pregunta, control: null,
       pide: { variable: p.id, etiqueta: "Tu predicción", unidad: p.unidad || "", opciones: opciones?.map((o) => o.texto), boton: "Eso creo" },
-      responder: (_variable, v) => { dicho = v; cambio(); return true; },
+      responder: (_variable, v) => { dicho = v; guarda(); cambio(); return true; },
       hecho: (s) => dicho !== null || tras.hecho(s),   // si ya lo vio, no se le pide adivinar
-      reiniciar: () => { dicho = r = null; visto = false; },
+      // al recargar, abrir Guíame llama aquí con true: lo recordado se queda y se compara otra vez, porque el experimento empieza de cero
+      reiniciar: (abre) => { if (!recordado || abre === undefined) olvidar(); else if (abre) { r = null; visto = recordado = false; guarda(); } },
     }, {
       id: `compara_${p.id}`, titulo: "Compara", texto, control: null,
       acciones: [["Seguir", () => { visto = true; cambio(); }], ...(alGuardar ? [["Guardar en mi cuaderno", guardar]] : [])],
@@ -172,5 +195,9 @@ export function crearTlamatini(d, { derivar = (s) => s, cambio = () => {}, alGua
     caja.showModal();
     return caja;
   }
-  return { conPasos, misterio, sinEntender, faltan };
+  // la misma predicción puede estar en varias listas (el mechero tiene una por práctica): cuenta la que el alumno contestó
+  const de = (id) => vivas.find((x) => x.id === id && x.dicho() !== null);
+  const olvidar = () => { for (const x of vivas) x.olvidar(); };
+  if (CLAVE) addEventListener("cv-amatl-vacio", olvidar);                         // «Terminar clase»: el siguiente alumno empieza sin respuestas
+  return { conPasos, misterio, sinEntender, faltan, prediccion: (id) => de(id)?.dicho() ?? null, resultado: (id) => de(id)?.resultado() ?? null, olvidar, version: VERSION };
 }
