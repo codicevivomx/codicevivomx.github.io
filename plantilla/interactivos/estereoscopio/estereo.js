@@ -159,10 +159,13 @@ function irA(n, inmediato = false) {
   document.querySelectorAll("#vistas button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === n)));
   viajar(poseVista(n), inmediato ? 0 : 850);
 }
+const medida = { w: 0, h: 0 };
+/** pone el lienzo al tamaño de su caja; true si cambió */
 function ajustar() {
   const el = renderer.domElement.parentElement || $("lienzo"), w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight;
+  cambio(); if (medida.w === w && medida.h === h) return false; medida.w = w; medida.h = h;
   renderer.setSize(w, h, false); renderer.domElement.style.width = `${w}px`; renderer.domElement.style.height = `${h}px`;
-  camara.aspect = w / h; camara.updateProjectionMatrix(); cambio();
+  camara.aspect = w / h; camara.updateProjectionMatrix(); return true;
 }
 
 // ---------------------------------------------------------------- modelo
@@ -991,7 +994,8 @@ function iniciar() {
   $("b-ajustes").hidden = false; $("portada").hidden = true; $("escena").hidden = false;
   $("lienzo").appendChild(renderer.domElement);
   ajustar();
-  const alMedir = () => { ajustar(); if (E.modo === "ocular") { ponerCerca(); return; } CAM?.limites(); if (!orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); };
+  // el aviso llega después de pintar: si el tamaño cambió se vuelve a pintar ahí mismo, o ese cuadro saldría vacío
+  const alMedir = () => { const otra = ajustar(); if (E.modo === "ocular") ponerCerca(); else { CAM?.limites(); if (!orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); } if (otra) { camara.updateMatrixWorld(); renderer.render(escena, camara); } };
   new ResizeObserver(alMedir).observe($("lienzo")); new ResizeObserver(alMedir).observe($("lienzo-o"));
   new ResizeObserver(cambio).observe(CAMPO_EL);
   controles = new OrbitControls(camara, renderer.domElement);
