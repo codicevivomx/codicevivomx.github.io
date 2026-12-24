@@ -1565,3 +1565,8 @@ casillas en el azul de la interfaz; el estado se alinea con el título.
 | E | «Mi cuaderno», misterio | el cuaderno sigue en café oscuro; el misterio se lee chico en proyector |
 | B | unidad, PC | el texto de las pestañas queda pegado a la orilla |
 | D | página de Ollin | el lugar que viene por omisión en `kit/ollin/datos/lugares.json` es muy específico. Conviene una ciudad grande; lo decide Gato |
+
+**Corrida #359 de GitHub, lo que falta en suites de C** (se suma a la tabla de arriba): `captura-prensa` pide lo mismo que
+dinamómetro («la tarjeta de Guíame no pasa de la mitad»): ahora la tarjeta va abajo, así que su orilla de **arriba** debe quedar
+debajo de la mitad. pH «vinagre» volvió a dar 19 de los 20 tonos que pide. Mechero (combustión a 1552 × 762) y separación
+(«vaciar_sal» a 412) las estoy viendo yo: no las toques todavía.

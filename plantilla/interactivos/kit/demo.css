@@ -97,6 +97,7 @@ html.entrando .escena { pointer-events: none; }
   font-weight: 600; font-size: calc(16px * var(--e)); line-height: 1.35; text-wrap: pretty; box-shadow: var(--v-sombra), 0 0 0 1px var(--raya); animation: subir var(--normal) var(--suave); }
 /* §12: los avisos van en la franja de arriba (sobre el título, a la izquierda del mini ocular), no sobre el microscopio */
 .escena .aviso { top: calc(var(--arriba) + 50px); right: 136px; z-index: 6; padding: 10px calc(48px * var(--e)) 10px 14px; font-size: var(--t-chica); line-height: 1.3; pointer-events: none; }
+@media (max-width: 599px) { #app:not(:has(.mini)) .escena .aviso { right: 12px; } }     /* sin el mini ocular ocupa todo el ancho: menos renglones, tapa menos */
 .escena .aviso-x { pointer-events: auto; }   /* el aviso flota sobre la escena: deja pasar el dedo al instrumento, salvo en su ✕ */
 .aviso-x { position: absolute; top: 50%; right: 2px; translate: 0 -50%; width: calc(44px * var(--e)); height: calc(44px * var(--e)); border: 0; border-radius: var(--r-control); background: none; color: inherit;
   font: 500 calc(22px * var(--e))/1 var(--ui); cursor: pointer; }
