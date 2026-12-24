@@ -13,44 +13,44 @@ export function fresnel(cosi, n) {
 export const omega = (k, h, c) => Math.sqrt((c.g * k + c.tension / c.densidad * k ** 3) * Math.tanh(k * h));
 
 /** Espectro JONSWAP: energía por hertz a la frecuencia f, con viento U y tramo F. */
-export function jonswap(f, U, F, g) {
-  const x = g * F / (U * U), fp = 3.5 * (g / U) * x ** -0.33, al = 0.076 * x ** -0.22, s = f <= fp ? 0.07 : 0.09;
-  return al * g * g * TAU ** -4 * f ** -5 * Math.exp(-1.25 * (fp / f) ** 4) * 3.3 ** Math.exp(-((f / fp - 1) ** 2) / (2 * s * s));
+export function jonswap(f, U, F, g, j) {
+  const x = g * F / (U * U), fp = j.pico[0] * (g / U) * x ** j.pico[1], al = j.alfa[0] * x ** j.alfa[1], s = f <= fp ? j.sigma[0] : j.sigma[1];
+  return al * g * g * TAU ** -4 * f ** -5 * Math.exp(-1.25 * (fp / f) ** 4) * j.gamma ** Math.exp(-((f / fp - 1) ** 2) / (2 * s * s));
 }
 const azar = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 /** Olas de cada losa: [kx, ky, pendiente, fase, omega]. Los k caen en la rejilla de la losa para que cierre sin costura. norte = ángulo del norte en los ejes de la escena. */
-export function olas(lugar, c, haciaDonde, semilla = 1519) {
+export function olas(lugar, c, haciaDonde, oleaje, semilla = 1519) {
   const U = lugar.viento.m_s, F = lugar.viento.alcance_m, h = lugar.profundidad_m.lejos, r = azar(semilla), out = []; let mss = 0;
   const bandas = [[LOSAS[0], 1.15], [1.15, 0.21], [0.21, 0.017]];                          // largo de ola mayor y menor de cada losa, en metros
   LOSAS.forEach((L, j) => {
     const lista = [], [l0, l1] = bandas[j], k0 = TAU / l0, k1 = TAU / l1;
     for (let i = 0; i < POR_LOSA; i++) {
       const ka = k0 * (k1 / k0) ** (i / POR_LOSA), kb = k0 * (k1 / k0) ** ((i + 1) / POR_LOSA), k = ka * (kb / ka) ** r();
-      const fa = omega(ka, h, c) / TAU, fb = omega(kb, h, c) / TAU, f = (fa + fb) / 2, a = Math.sqrt(2 * jonswap(f, U, F, c.g) * (fb - fa));
+      const fa = omega(ka, h, c) / TAU, fb = omega(kb, h, c) / TAU, f = (fa + fb) / 2, a = Math.sqrt(2 * jonswap(f, U, F, c.g, oleaje.jonswap) * (fb - fa));
       const th = haciaDonde + (r() + r() + r() - 1.5) * (j ? 1.35 : 0.95) - GIROS[j];       // alrededor del viento; las chicas, más abiertas
       const nx = Math.round(k * Math.cos(th) * L / TAU), ny = Math.round(k * Math.sin(th) * L / TAU); if (!nx && !ny) continue;
       const kx = nx * TAU / L, ky = ny * TAU / L, kk = Math.hypot(kx, ky), p = Math.min(a * kk, 0.09); mss += p * p / 2; lista.push([kx, ky, p, r() * TAU, omega(kk, h, c)]);
     }
     out.push(lista);
   });
-  const q = Math.sqrt((0.003 + 0.00512 * U) / Math.max(mss, 1e-9)); for (const l of out) for (const o of l) o[2] *= q;      // pendiente total medida por Cox y Munk
+  const q = Math.sqrt((oleaje.pendiente.base + oleaje.pendiente.por_m_s * U) / Math.max(mss, 1e-9)); for (const l of out) for (const o of l) o[2] *= q;      // pendiente total según Cox y Munk
   return out;
 }
 
 /** Absorción y dispersión hacia atrás por banda (1/m), con el sedimento y la materia disuelta declarados. */
 export function optica(lugar, datos) {
-  const C = lugar.turbidez.sedimento_g_m3, D = lugar.turbidez.materia_disuelta_440nm_1_m, w = datos.absorcion_agua_pura_1_m.valor;
-  const a = datos.bandas_nm.map((nm, i) => w[i] + D * Math.exp(-0.014 * (nm - 440)) + 0.041 * C * Math.exp(-0.0123 * (nm - 440)));   // formas de Bricaud (1981) y Babin (2003)
-  const bb = datos.bandas_nm.map((nm) => 0.0090 * C * (555 / nm) ** 0.6 + 0.001 * (500 / nm) ** 4.3);
-  return { a, bb, R: a.map((x, i) => 0.33 * bb[i] / (x + bb[i])) };                          // R: reflectancia del agua muy honda (Gordon y Morel)
+  const C = lugar.turbidez.sedimento_g_m3, D = lugar.turbidez.materia_disuelta_440nm_1_m, w = datos.absorcion_agua_pura_1_m.valor, s = datos.sedimento, p = datos.agua_pura_retrodispersion_500nm_1_m;
+  const a = datos.bandas_nm.map((nm, i) => w[i] + D * Math.exp(-datos.materia_disuelta.pendiente_1_nm * (nm - 440)) + s.absorcion_443nm_m2_g * C * Math.exp(-s.pendiente_1_nm * (nm - 443)));
+  const bb = datos.bandas_nm.map((nm) => s.retrodispersion_555nm_m2_g * C * (nm / 555) ** s.exponente_retro + p.valor * (nm / 500) ** p.exponente);
+  return { a, bb, R: a.map((x, i) => datos.reflectancia.factor * bb[i] / (x + bb[i])) };                          // R: cuánta luz devuelve el agua muy honda
 }
 
 /** Todo lo que piden los sombreadores para un lugar. norte: hacia dónde queda el norte, en radianes desde el eje x de la escena. */
 export function prepara(datos, constantes, id, norte) {
   const l = datos.lugares[id]; if (!l) throw new Error(`agua: no existe el lugar «${id}»`);
   const c = { g: constantes.g, densidad: constantes.densidad, tension: datos.tension_superficial_N_m.valor }, hacia = norte - (l.viento.desde_grados + 180) * G;
-  return { lugar: l, olas: olas(l, c, hacia), ...optica(l, datos), n: datos.n_agua.valor / constantes.n_aire, fondo: l.fondo.color, prof: [l.profundidad_m.cerca, l.profundidad_m.lejos], losas: LOSAS, giros: GIROS };
+  return { lugar: l, olas: olas(l, c, hacia, datos.oleaje), ...optica(l, datos), n: datos.n_agua.valor / constantes.n_aire, fondo: l.fondo.color, prof: [l.profundidad_m.cerca, l.profundidad_m.lejos], losas: LOSAS, giros: GIROS };
 }
 /** Fases en el segundo t, listas para uOla[24]. */
 export function fases(lista, t, salida = new Float32Array(POR_LOSA * 4)) { salida.fill(0); lista.forEach((o, i) => { salida[i * 4] = o[0]; salida[i * 4 + 1] = o[1]; salida[i * 4 + 2] = o[2]; salida[i * 4 + 3] = (o[3] - o[4] * t) % TAU; }); return salida; }

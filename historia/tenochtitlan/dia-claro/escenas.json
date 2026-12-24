@@ -29,5 +29,15 @@
   "nubes": {"cubre": 0.46, "celda": 1.0, "semilla": 8.3, "capa": [1900, 2900], "claro": [0, 14, 0.2], "pasos": 260},
   "zonas": [{"p": [-57, 27, 1.5], "r": 7, "f": 60, "tapa": 1.5}, {"p": [-48, 18, 4], "r": 26, "f": 90, "tapa": 6}, {"p": [-20, 5, 15], "r": 75, "f": 140, "tapa": 20}],
   "fuegos": [[-24.26, -2.0, 36.57, 1.15], [-24.26, -16.0, 36.57, 1.15], [-24.26, 2.0, 36.57, 1.15], [-24.26, 16.0, 36.57, 1.15], [-50.17, -18.9, 2.3, 1.0], [-50.17, 18.9, 2.3, 1.0]]
+ },
+ "canal": {
+  "nota": "Escena de prueba del módulo de agua en un canal angosto (fuentes/canal.py). No la usa la página.",
+  "ojo": [-900.0, 900.0, -0.05], "mira": [0.96296, 0.26963, -0.10],
+  "ancho": {"alto_grados": 44}, "alto": {"ancho_grados": 40},
+  "cerca": 0.2, "lejos": 90000, "exposicion": 0.55, "tono": [1, 1, 1], "brillo": 0.05, "polvo": 9, "rebotes": 0.32,
+  "bruma": [0.00004, 360, 0.94], "ventana": [60, 130],
+  "nubes": {"cubre": 0.46, "celda": 1.0, "semilla": 2.3, "capa": [1900, 2900], "claro": [0, 14, 0.2], "pasos": 260},
+  "zonas": [{"d": 9, "l": 0, "z": 0, "r": 12, "f": 40, "tapa": 3}, {"d": 45, "l": 0, "z": 2, "r": 45, "f": 80, "tapa": 6}, {"d": 90, "l": 0, "z": 2, "r": 100, "f": 160, "tapa": 6}],
+  "agua": {"lugar": "canal_de_barrio", "orilla": [900, 1000], "abrigo": [[7.2, -1.7, 1.2, 0.7], [11.5, 1.8, 1.2, 0.7]]}
  }
 }

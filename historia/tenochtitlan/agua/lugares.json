@@ -1,10 +1,21 @@
 {
   "nota": "Lo que cambia de un lugar a otro. agua.js saca de aquí las olas y el color; nada se pinta a mano. «supuesto» = sin fuente.",
-  "n_agua": { "valor": 1.333, "fuente": "Índice del agua a 20 °C y 589 nm, valor de libro; el encargo pide 1.33" },
-  "tension_superficial_N_m": { "valor": 0.0728, "fuente": "Agua a 20 °C, valor de libro" },
+  "n_agua": { "valor": 1.3334, "fuente": "IAPWS R9-97, ecuación 1 y tabla 1: agua a 20 °C, 589 nm, 998.2 kg/m³, contra el vacío. Leído en el original; la cuenta reproduce su tabla 3 a 0 °C (1.334344)" },
+  "tension_superficial_N_m": { "valor": 0.07274, "fuente": "IAPWS R1-76 (2014), tabla 1: 72.74 mN/m a 20 °C. Leído en el original" },
   "bandas_nm": [650, 550, 450],
-  "absorcion_agua_pura_1_m": { "valor": [0.340, 0.0565, 0.0092], "fuente": "Pope y Fry (1997), Applied Optics 36, 8710: absorción del agua pura a 650, 550 y 450 nm" },
-  "oleaje": { "fuente": "JONSWAP: Hasselmann y otros (1973), para agua con el viento soplando sobre un tramo limitado; la pendiente total se ajusta a Cox y Munk (1954): 0.003 + 0.00512 × viento" },
+  "absorcion_agua_pura_1_m": { "valor": [0.340, 0.0565, 0.0092], "fuente": "Pope y Fry (1997), Applied Optics 36, 8710-8723: 0.0034, 0.000565 y 0.0000922 por centímetro. Leído en la tabla de datos que publica OMLC (pope97.dat)" },
+  "agua_pura_retrodispersion_500nm_1_m": { "valor": 0.00144, "exponente": -4.3, "fuente": "Morel y Prieur (1977), p. 711: la mitad de 0.00288 por metro a 500 nm, con exponente -4.3. Leído en el original" },
+  "materia_disuelta": { "pendiente_1_nm": 0.0176, "fuente": "Babin y otros (2003), Journal of Geophysical Research 108(C7): 0.0176 ± 0.0020 por nm en aguas costeras de Europa. Leído en el resumen, no en el artículo" },
+  "sedimento": {
+    "absorcion_443nm_m2_g": 0.041, "pendiente_1_nm": 0.0123, "retrodispersion_555nm_m2_g": 0.0072, "exponente_retro": -0.6,
+    "fuente": "Pendiente: Babin y otros (2003), 0.0123 ± 0.0013 por nm, leído en el resumen. Retrodispersión: Woźniak y otros (2018), Journal of Marine Systems 182, 79-96: 0.0072 m²/g a 555 nm en el Báltico, leído en el resumen",
+    "supuesto": "La absorción por gramo (0.041) se recuerda de Babin (2003), pero no se pudo comprobar. El exponente -0.6 no tiene fuente"
+  },
+  "reflectancia": { "factor": 0.33, "fuente": "Morel y Prieur (1977), p. 710, ecuación 1: R = 0.33 × retrodispersión ÷ absorción. Para agua turbia se divide entre absorción + retrodispersión, la forma de Gordon y otros (1975) citada ahí, con factor de 0.3244 (sol en lo alto) a 0.3687 (cielo parejo). Leído en el original" },
+  "oleaje": {
+    "jonswap": { "pico": [3.5, -0.33], "alfa": [0.076, -0.22], "gamma": 3.3, "sigma": [0.07, 0.09], "fuente": "Hasselmann y otros (1973), figuras 2.6 y 2.7 y p. 37. Leído en el original" },
+    "pendiente": { "base": 0.003, "por_m_s": 0.00512, "fuente": "Cox y Munk (1954), Journal of the Optical Society of America 44, 838: 0.003 + 0.00512 × viento a 12.5 m, ± 0.004. Leído citado en Mobley (2015); el original no abrió. Se midió en el mar: usarlo en una laguna es un supuesto" }
+  },
   "lugares": {
     "lago_poniente": {
       "nombre": "Laguna de México, al poniente de la isla",
