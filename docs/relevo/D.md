@@ -11,9 +11,9 @@ GitHub es solo respaldo: subir con `[skip ci]`, sin esperar corridas ni arreglar
 | Unir C hasta `8b31032d` | Hecho. En la PC pasan mechero (28) y Clasifica (26). Separación traía el misterio dos veces por mi mezcla: corregido, y su prueba de motores pasa (14) |
 | Unir F `2978b5e8` | Hecho (`ad5e70ba`). Pasan `probar-pagina` y `probar-salon`; `probar-interfaz` falla en la portada del muestrario en celular (avisado a F) |
 | Molde por dentro (`docs/molde.md`) | Hecho y probado sin Chrome (`1eba3e56`); en Chrome, las cuatro piezas pasan todo menos «sin avisos»: a la carpeta de prueba le faltaban las muestras de sonido. Corregido: tanda 11, todo bien, igual que «¿Por qué?» en la unidad |
-| Reunión: `amoxtli-reunion/D.md` | Hecho: tres ideas, opinión de A, C y E (B, F y G no estaban) y la pieza más cerca. `RESUMEN.md` solo si al terminar ya están los otros seis archivos |
-| Lectura en el molde (prueba de E, `703c4805`, copiada sin cambios) | Cada pieza nace con `contenido/lectura/<id>.json`; probado sin Chrome. En Chrome: en celular se lee todo; en PC y proyector salieron letras chicas y pasos pálidos. Corregido; falta repetirla (tanda 13) |
-| Reporte final | Falta |
+| Reunión: `amoxtli-reunion/D.md` | Hecho: tres ideas, opinión de A, C y E (B, F y G no estaban) y la pieza más cerca. `RESUMEN.md` lo escribió B |
+| Lectura en el molde (prueba de E, `703c4805`, copiada sin cambios) | Cada pieza nace con `contenido/lectura/<id>.json`; probado sin Chrome. En Chrome: en celular se lee todo; en PC y proyector salieron letras chicas y pasos pálidos. Corregido: tanda 13, se lee todo en los cuatro tamaños y las cuatro piezas pasan |
+| Reporte final | Hecho, 24 dic. Sigue lo que Gato decida: aprobar las piezas modelo (de ahí sale el aspecto del molde), permiso para borrar dos archivos y los pendientes de abajo |
 
 **Para Gato:** `plantilla-pieza/pieza.js` y `plantilla-pieza/pieza.json` ya no se usan (los reemplazó el molde). No los borré; falta su permiso.
 
@@ -98,3 +98,6 @@ Ninguno se repitió en la PC, ni con el Chrome limitado a 2 núcleos. Las causas
 - `npm run armar` después de cada mezcla, y agregar por nombre los `armado/parte-*.js` nuevos. `armado/` no se arregla a mano.
 - Hay choques que git no marca: B sirve sus suites desde `plantilla/` y E mandaba `/interfaz/` un nivel arriba. Usar `rutaServida`.
 - En la PC no hay Python ni `gh`: los arreglos por programa, con node.
+
+**Pendiente, sin correr en esta ronda:** el color nuevo de los pasos de Guíame (`kit/demo.css`) no se ha visto en las piezas ya hechas, solo en el molde. GitHub no ha corrido nada desde `[skip ci]`.
+**Fallas abiertas, con su aviso:** separación a 360 px (C), microscopio en PC y revólver a 360 × 640 (A), portada del muestrario en celular (F).
