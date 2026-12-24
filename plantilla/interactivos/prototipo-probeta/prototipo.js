@@ -22,7 +22,7 @@ const ALTO0 = 24.75, TEXTOS = {
   fin: ["Pesa más y subió menos", "El agua no sabe cuánto pesa lo que metes. Solo se hace a un lado para dejarle lugar, y el tornillo ocupa menos."],
 };
 const nuevo = (x, tipo) => ({ x, tipo, y: ALTO0, vy: 0, meta: ALTO0, giro: 0, vg: 0, ml: INICIO, nivel: INICIO * CM_POR_ML, ola: [0, 0, 0], vola: [0, 0, 0], liga: INICIO + 2, tocada: false, dentro: false, listo: false });
-let tubos = [nuevo(0, 1)], fase = "liga", burbujas = [], cam = null, k = 40, vista = { ox: 0, oy: 0, arriba: 0, abajo: 0 }, t0 = 0, ocupado = 0, desde = 0, W = 0, H = 0, pendiente = false;
+let tubos = [nuevo(0, 1)], fase = "liga", burbujas = [], cam = null, k = 40, vista = { ox: 0, oy: 0, arriba: 0, abajo: 0 }, t0 = 0, ocupado = 0, desde = 0, llama = -1e9, W = 0, H = 0, pendiente = false;
 
 const Q = crearCalidad({ alCambiar: () => ajustar() }), agua = crearAgua(lienzo), S = crearSonido({ pieza: "probeta" }), S2 = crearSonido({ pieza: "termometro" });
 if (!agua) $("sin3d").hidden = false;
@@ -36,14 +36,14 @@ const escala = () => +getComputedStyle($("app")).getPropertyValue("--e") || 1;
 function meta() {
   const alto = vista.abajo - vista.arriba, ancho = W >= 900 ? W * 0.55 : W, dos = tubos.length > 1, T = tubos.at(-1), n = T.nivel;
   const cabe = dos && fase !== "fin" ? (W - vista.ox - 72 * escala()) / 3.45 : 1e3;                  // con dos probetas, la cifra de la liga también debe caber
-  const lejos = { k: Math.min(alto / 19.8, ancho / (dos ? 8 : 5.4), cabe), y: 17.1 }, cerca = { k: Math.min(alto / 9.2, ancho / (dos ? 7.9 : 6.2), cabe), y: 10.4 };
+  const lejos = { k: Math.min(alto / 19.8, ancho / (dos ? 8 : 5.4), cabe), y: 17.1 }, cerca = fase === "fin" ? { k: Math.min(alto / 11.6, ancho / 7.9), y: 10.05 } : { k: Math.min(alto / 9.4, ancho / (dos ? 7.9 : 6.2), cabe), y: 11.1 };   // al final caben enteros la piedra y el tornillo
   const u = fase === "fin" || fase === "mira" ? 1 : sube((ALTO0 - T.y) / (ALTO0 - n), 0, 1), s = u * u * (3 - 2 * u), kk = lejos.k + (cerca.k - lejos.k) * s;
   // que el agua no se salga nunca por abajo: a lo más queda a 2 cm del borde
   return { x: dos ? 1.95 : 0, k: kk, y: Math.min(lejos.y + (cerca.y - lejos.y) * s, INICIO * CM_POR_ML - 2.2 + alto / 2 / kk) };
 }
 function ajustar() {
   W = innerWidth; H = innerHeight; const r = devicePixelRatio || 1, d = (Q.nivel === "alta" ? Math.max(1.6, Math.min(r, Q.dpr())) : Math.min(r, Q.dpr())) * (Q.nivel === "ligera" ? 0.75 : 1); lienzo.width = Math.round(W * d); lienzo.height = Math.round(H * d);
-  agua?.pasos(Q.nivel === "ligera" ? 30 : Q.nivel === "media" ? 44 : 64); marcas.setAttribute("viewBox", `0 0 ${W} ${H}`); zona(); cam = null; despierta();
+  agua?.pasos(Q.nivel === "ligera" ? 30 : Q.nivel === "media" ? 48 : 90); marcas.setAttribute("viewBox", `0 0 ${W} ${H}`); zona(); cam = null; despierta();
 }
 
 // ---- física: el sólido cuelga de un hilo y sigue al dedo con su peso; el agua sube justo lo que él ocupa, y se mece
@@ -75,7 +75,7 @@ function pinta() {
   tubos.forEach((T, i) => {
     const y = T.liga * CM_POR_ML, activa = (fase === "liga" || fase === "baja") && i === 0 || (fase === "liga2" || fase === "baja2") && i === 1; if (!dentro(y)) return;
     h += `<path class="sombra" stroke-width="${f1(k * 0.2)}" d="${arco(T, y - 0.05, -1.45, 1.45, 14)}"/><path class="banda" stroke-width="${f1(k * 0.13)}" d="${arco(T, y, -1.45, 1.45, 14)}"/>`;
-    if (!activa && fase !== "mira") return; const p = px(T.x + R_FUERA, y, 0), a = 56 * e, b = 44 * e, x = p[0] + 6;
+    if (!activa && fase !== "mira") return; const g = 1 + 0.35 * Math.max(0, 1 - (performance.now() - llama) / 500), p = px(T.x + R_FUERA, y, 0), a = 56 * e * g, b = 44 * e * g, x = p[0] + 6;
     h += `<rect class="asa" x="${f1(x)}" y="${f1(p[1] - b / 2)}" width="${f1(a)}" height="${f1(b)}" rx="${f1(b / 2)}"/><text class="cifra" x="${f1(x + a / 2)}" y="${f1(p[1] + 7.6 * e)}" font-size="${f1(21 * e)}">${Math.round(T.liga)}</text>`;
     if (!T.tocada) { const m = quieto ? 0 : Math.sin(performance.now() / 260) * 4, z = p[1] - b / 2 - 12 * e - m, c = x + a / 2; h += `<path class="flecha" stroke-width="${f1(4 * e)}" d="M${f1(c - 9 * e)} ${f1(z)}l${f1(9 * e)} ${f1(-9 * e)}l${f1(9 * e)} ${f1(9 * e)}"/>`; }
   });
@@ -88,8 +88,9 @@ function pinta() {
   });
   marcas.innerHTML = h;
   const T = tubos.at(-1), li = $("liga"), cu = $("cuelga"), pl = px(T.x, T.liga * CM_POR_ML), ps = px(T.x, T.y), s = SOLIDOS[T.tipo], coloca = (el, x, y, w, al) => { el.style.left = x - w / 2 + "px"; el.style.top = y - al / 2 + "px"; el.style.width = w + "px"; el.style.height = al + "px"; };
-  li.hidden = !(fase === "liga" || fase === "liga2" || ((fase === "baja" || fase === "baja2") && !T.dentro)); cu.hidden = !(fase === "baja" || fase === "baja2");
-  coloca(li, pl[0] + 36 * e, pl[1], 2 * R_FUERA * k + 90 * e, 58 * e); coloca(cu, ps[0], ps[1], Math.max(120, 3.4 * k), 2 * s.medio * k + 50); li.setAttribute("aria-valuenow", String(Math.round(T.liga))); cu.setAttribute("aria-valuenow", String(Math.round(sube((T.y - 8) / (ALTO0 - 8), 0, 1) * 100)));
+  const pone = fase.startsWith("liga"); li.hidden = !(fase === "liga" || fase === "liga2" || ((fase === "baja" || fase === "baja2") && !T.dentro)); cu.hidden = fase === "mira" || fase === "fin";
+  // mientras se pone la liga, todo el tubo sirve: basta tocar a la altura que se cree
+  const p80 = px(T.x, 80 * CM_POR_ML)[1], p45 = px(T.x, 45 * CM_POR_ML)[1]; coloca(li, pl[0] + 36 * e, pone ? (p80 + p45) / 2 : pl[1], 2 * R_FUERA * k + 90 * e, pone ? p45 - p80 + 58 * e : 58 * e); coloca(cu, ps[0], ps[1], Math.max(120, 3.4 * k), 2 * s.medio * k + 50); li.setAttribute("aria-valuenow", String(Math.round(T.liga))); cu.setAttribute("aria-valuenow", String(Math.round(sube((T.y - 8) / (ALTO0 - 8), 0, 1) * 100)));
   if (fase === "fin") tubos.forEach((q, i) => { const p = px(q.x, 0); $("ficha" + i).style.left = p[0] + "px"; $("ficha" + i).style.top = vista.abajo + 6 + "px"; });
 }
 
@@ -108,7 +109,7 @@ function despierta() { if (pendiente) return; pendiente = true; requestAnimation
 // ---- los pasos
 function dice(titulo, texto, boton = "") { $("titulo").textContent = titulo; $("texto").innerHTML = texto; $("sigue").textContent = boton; $("sigue").hidden = !boton; $("fichas").hidden = fase !== "fin"; }
 function pasa(f) {
-  fase = f; desde = ocupado = performance.now(); const T = tubos.at(-1);
+  fase = f; desde = ocupado = performance.now(); const T = tubos.at(-1); if (f === "mira" || f === "fin") T.meta = T.nivel - SOLIDOS[T.tipo].medio - 0.5;
   if (f === "mira") { const d = Math.round(T.liga) - 59; dice("El agua llegó a 59", `Subió 9: la piedra ocupa <b>9 mililitros</b>. ${d === 0 ? "Tu liga quedó justo ahí." : `Tu liga quedó en ${Math.round(T.liga)}, ${Math.abs(d)} ${d > 0 ? "arriba" : "abajo"}.`}`, "Ahora, un tornillo"); }
   else dice(TEXTOS[f][0], TEXTOS[f][1], f === "fin" ? "Otra vez" : "");
   if (f === "fin") { $("ficha0").innerHTML = "<b>9 mL</b>Piedra, 24 g"; $("ficha1").innerHTML = "<b>4 mL</b>Tornillo, 31 g"; }
@@ -121,13 +122,15 @@ $("sonido").onclick = () => { alternarSonido(); $("sonido").setAttribute("aria-p
 // ---- las manos
 function ponLiga(v) { const T = tubos.at(-1), a = Math.round(T.liga); T.liga = sube(v, 45, 80); T.tocada = true; if (Math.round(T.liga) !== a) { S.suena("protector.cambia", { fuerza: 0.12 }); navigator.vibrate?.(3); } ocupado = performance.now(); despierta(); }
 function sueltaLiga() { const T = tubos.at(-1); T.liga = Math.round(T.liga); if (fase === "liga") pasa("baja"); else if (fase === "liga2") pasa("baja2"); despierta(); }
-function mueveSolido(dy, dx = 0) { const T = tubos.at(-1), s = SOLIDOS[T.tipo]; T.meta = sube(T.meta + dy * 1.3, 6.6, ALTO0 + 0.4); T.vg += dx * 0.5; if (T.dentro && Math.abs(dx) > 0.12 && Math.abs(T.giro) > 0.06) S.suena("solido.resbala", { fuerza: T.tipo === 2 ? 0.5 : 0.25 }); if (T.listo) T.meta = Math.min(T.meta, T.nivel - s.medio - 0.3); ocupado = performance.now(); despierta(); }
-function arrastra(el, mueve, suelta = () => {}) {
-  let y = null, x = 0; el.addEventListener("pointerdown", (e) => { y = e.clientY; x = e.clientX; el.setPointerCapture(e.pointerId); });
+function mueveSolido(dy, dx = 0) { const T = tubos.at(-1), s = SOLIDOS[T.tipo];
+  if (fase.startsWith("liga")) { T.meta = sube(T.meta + dy, ALTO0 - 0.35, ALTO0 + 0.3); T.vg += dx * 0.5; if (performance.now() - llama > 1500) { llama = performance.now(); $("texto").textContent = "Primero la liga: toca el tubo a la altura donde creas que llegará el agua."; zona(); } ocupado = performance.now(); despierta(); return; }   // jala antes de predecir: se mueve tantito y la liga lo llama
+  T.meta = sube(T.meta + dy * 1.3, 6.6, ALTO0 + 0.4); T.vg += dx * 0.5; if (T.dentro && Math.abs(dx) > 0.12 && Math.abs(T.giro) > 0.06) S.suena("solido.resbala", { fuerza: T.tipo === 2 ? 0.5 : 0.25 }); if (T.listo) T.meta = Math.min(T.meta, T.nivel - s.medio - 0.3); ocupado = performance.now(); despierta(); }
+function arrastra(el, mueve, suelta = () => {}, pulsa = (_) => {}) {
+  let y = null, x = 0; el.addEventListener("pointerdown", (e) => { y = e.clientY; x = e.clientX; el.setPointerCapture(e.pointerId); pulsa(e.clientY); });
   el.addEventListener("pointermove", (e) => { if (y === null) return; mueve((y - e.clientY) / k, (e.clientX - x) / k); y = e.clientY; x = e.clientX; });
   for (const n of ["pointerup", "pointercancel"]) el.addEventListener(n, () => { if (y === null) return; y = null; suelta(); });
 }
-arrastra($("liga"), (d) => ponLiga(tubos.at(-1).liga + d / CM_POR_ML), () => tubos.at(-1).tocada && sueltaLiga()); arrastra($("cuelga"), mueveSolido);
+arrastra($("liga"), (d) => ponLiga(tubos.at(-1).liga + d / CM_POR_ML), () => tubos.at(-1).tocada && sueltaLiga(), (y) => { const T = tubos.at(-1), v = (cam.y + (vista.oy - y) / k) / CM_POR_ML; if (fase.startsWith("liga") && Math.abs(v - T.liga) * CM_POR_ML * k > 26) ponLiga(v); }); arrastra($("cuelga"), mueveSolido);
 const flecha = (e) => ({ ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 })[e.key] || 0;
 $("liga").addEventListener("keydown", (e) => { const f = flecha(e); if (f) { e.preventDefault(); ponLiga(Math.round(tubos.at(-1).liga) + f); } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sueltaLiga(); $("cuelga").focus(); } });
 $("cuelga").addEventListener("keydown", (e) => { const f = flecha(e); if (f) { e.preventDefault(); mueveSolido(f * 0.8); } });
