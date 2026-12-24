@@ -12,7 +12,7 @@ import { crearSenal } from "../kit/senal.js";
 import { contorno, materialRealce as realceDelKit, uAtenuar } from "../kit/npr.js";
 import { alternarSonido, sonidoActivo, volumenActual, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
-import { reflejarEnPagina } from "../kit/ajustes.js";
+import { leer as leerAjuste, reflejarEnPagina } from "../kit/ajustes.js";
 // 17 dic · Caquiztli: la pieza dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js); ajustes del aparato en <html>
 const S = crearSonido({ pieza: "mechero" });
 // 18 dic: el alambre al rojo se dilata y truena: un chasquido cada 2 s mientras está al rojo (efecto con S.seguir)
@@ -274,7 +274,7 @@ function crearPintor(cargador) {
       ajustarFisica(); marcarNivel(); cambio();
     },
   });
-  TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+  TLA.eleccion = (new URLSearchParams(location.search).get("calidad") || leerAjuste("calidad")) === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
   Object.assign(partes, TLA.nodos);
   for (const c of Object.keys(REALCE)) realces[c] = { material: materialRealce(), mallas: [], propias: [] };
 }
