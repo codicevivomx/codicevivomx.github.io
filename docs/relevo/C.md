@@ -1,4 +1,4 @@
-# Relevo del carril C (24 dic 2026, 05:06)
+# Relevo del carril C (24 dic 2026, 05:25)
 
 ## Encargo vigente: el grande de la mañana (24 dic, 04:58)
 Texto completo: `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`. Gato duerme: no esperar respuestas; lo que solo él decide se anota.
@@ -7,9 +7,9 @@ GitHub es solo respaldo: commits con `[skip ci]`, sin esperar corridas ni arregl
 | Paso | Qué | Estado |
 |---|---|---|
 | 1 | Mechero, etapa 1 (entrada y primeros 20 segundos) | código subido en `cd830a36`; faltan portada de Blender y pruebas (abajo) |
-| 2 | Propuestas en `docs/propuestas/`: separacion, balanza, estereoscopio, prensa-hidraulica y prensa-jeringas | pendiente |
-| 3 | Prototipo en rama nueva `prototipos/C-flama`: entrar a la flama, del cono de adentro a la zona más caliente | pendiente |
-| 4 | Reunión: `C:\Users\Gato\Documents\amoxtli-reunion\C.md` | pendiente |
+| 2 | Propuestas en `docs/propuestas/`: separacion, balanza, estereoscopio, prensa-hidraulica y prensa-jeringas | subidas en `c99ef262` |
+| 3 | Prototipo en rama nueva `prototipos/C-flama`: entrar a la flama, del cono de adentro a la zona más caliente | escrito y subido a esa rama, sin verlo en Chrome; carpeta `plantilla/interactivos/sub-flama/` (aquí queda sin commit a propósito: va solo en su rama) |
+| 4 | Reunión: `C:\Users\Gato\Documents\amoxtli-reunion\C.md` | escrito con A, D y E; si aparecen B, F y G, sumarlos, y si ya están los seis hacer `RESUMEN.md` |
 
 **Siguiente paso exacto (paso 1):** portada en Blender (`node plantilla/modelos/mechero/fuentes/portada.mjs` con turno exclusivo), copiarla a la página
 (`copiar-a-la-pagina.mjs`), `npm run armar -- mechero`, y correr con turno `captura-mechero.mjs` con SOLO=arranque,motores · guia (ANCHO=360, 390, 412 y 1552) ·

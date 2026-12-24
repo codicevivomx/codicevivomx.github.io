@@ -102,7 +102,7 @@ def piezas(archivo):
 
 
 def mesa():
-    bpy.ops.mesh.primitive_plane_add(size=4.6)
+    bpy.ops.mesh.primitive_circle_add(radius=2.39, vertices=96, fill_type="NGON")       # la misma mesa redonda de la página
     m = bpy.data.materials.new("resina"); nt = nodos(m); n = N(nt)
     b = n.nodo("ShaderNodeBsdfPrincipled"); o = n.nodo("ShaderNodeOutputMaterial"); nt.links.new(b.outputs[0], o.inputs[0])
     b.inputs["Base Color"].default_value = (0.032, 0.041, 0.058, 1)
@@ -124,9 +124,12 @@ def laboratorio(imagen):                               # la misma pared, en el m
     for li in me.loops: capa.data[li.index].uv = uv[li.vertex_index]
     m = bpy.data.materials.new("laboratorio"); nt = nodos(m); q = N(nt)
     im = q.nodo("ShaderNodeTexImage", extension="MIRROR"); im.image = bpy.data.images.load(imagen)
-    e = q.nodo("ShaderNodeEmission"); e.inputs[1].default_value = 0.75; o = q.nodo("ShaderNodeOutputMaterial")
+    e = q.nodo("ShaderNodeEmission"); o = q.nodo("ShaderNodeOutputMaterial")
+    g = q.nodo("ShaderNodeNewGeometry"); z = q.nodo("ShaderNodeSeparateXYZ"); nt.links.new(g.outputs["Position"], z.inputs[0])
+    q.une(q.m("MULTIPLY", 0.42, q.m("ADD", 0.3, q.m("MULTIPLY", 0.7, q.suave(z.outputs[2], -0.1, 0.9)))), e.inputs[1])       # más oscura abajo, como FS_FONDO
+    gris = q.nodo("ShaderNodeHueSaturation"); gris.inputs["Saturation"].default_value = 0.4; nt.links.new(im.outputs[0], gris.inputs["Color"])
     t = q.nodo("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY"); t.inputs[0].default_value = 1; t.inputs[7].default_value = (0.75, 0.9, 1.15, 1)
-    nt.links.new(im.outputs[0], t.inputs[6]); nt.links.new(t.outputs[2], e.inputs[0]); nt.links.new(e.outputs[0], o.inputs[0])
+    nt.links.new(gris.outputs[0], t.inputs[6]); nt.links.new(t.outputs[2], e.inputs[0]); nt.links.new(e.outputs[0], o.inputs[0])
     me.materials.append(m)
     ob = bpy.data.objects.new("laboratorio", me); bpy.context.collection.objects.link(ob)
     ob.visible_diffuse = False                         # se ve y se refleja, pero la penumbra la pone el mundo

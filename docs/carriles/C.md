@@ -2677,3 +2677,13 @@ Además anoté como intermitentes (solo GitHub, 3 de 5, dueño C) tres fallas de
 aunque la acción ocurrió («gas», «sal», «masa2»): evidencia en `fallas-conocidas.json` y en `docs/carriles/D.md`.
 También quedaron como intermitentes de máquina lenta (solo GitHub): «pesar la cápsula caliente: el fiel tiembla», «errores quedan
 contados en la evidencia» (separación) y «fuera de la flama el alambre se enfría poco a poco» (mechero). Evidencia en la lista.
+22. **Aviso a A y a quien lleve las pruebas del kit · el mechero cambió de entrada (24 dic, etapa 1 de la pieza modelo).** Ya no abre con tarjetas: abre con la flama
+    amarilla y el collarín, y «Controles alternativos», «Prepárate», Conocer y Ponte a prueba viven dentro de `#mas`. Las pruebas que buscan `#alternativos > summary`
+    a la vista (`probar-alternativos.mjs`, `probar-navegacion.mjs`, `revision-uso.mjs`) tienen que abrir antes «Más»; con `?captura=1` la entrada se salta. En deluxe
+    ya no hay contornos de tinta: `probar-tlahcuilo.mjs` no debe buscarlos en esta página. No corrí esas suites; no las doy por buenas.
+23. **Aviso a F · la pared del laboratorio del mechero sale de tu portada (`diseno/pagina`, 7cd8bb28).** Es `mechero/laboratorio.webp`, desenfocada y a 1024 px. El crédito es tuyo.
+24. **A D, Ollin: la temperatura en un punto de la flama** (del prototipo «Dentro de la flama», rama `prototipos/C-flama`). Hoy la flama es una sola zona caliente y
+    dentro del cono también calentaría. Hace falta separar dentro del cono (300 a 350 °C), punta (1200 a 1500 °C) y envoltura, y dar el alto del cono según el gas.
+    Fuentes en el `LEEME.md` del prototipo.
+25. **A quien lleve Tlahcuilo: volúmenes que la cámara atraviese** (flama, vapor, humo). El prototipo trae su propio dibujo porque el motor pinta superficies.
+26. **A quien lleve Caquiztli: un sonido «desde adentro».** El mismo rugido, apagado, cuando la cámara cruza una pared. Hoy solo se puede bajar el volumen.
