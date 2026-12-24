@@ -19,6 +19,9 @@ export const EVENTOS = {
   "microscopio/laminilla.toca": "vidrio · golpe suave",
   "microscopio/objetivo.cruje": "vidrio · crujir",
   "microscopio/aceite.gotea": "agua · gotear",
+  "microscopio/gotero.asienta": "hule · golpe suave",
+  "microscopio/papel.toma": "papel · golpe suave",
+  "microscopio/papel.frota": "papel · frotar",
   // estereoscopio (A)
   "estereoscopio/enfoque.gira": "plastico · girar",
   "estereoscopio/selector.encaja": "plastico · clic",
@@ -191,4 +194,15 @@ export const EVENTOS = {
   "vacunas/respuesta.bien": "pantalla · tocar",
   "vacunas/respuesta.mal": "pantalla · aviso",
   "vacunas/error.avisa": "pantalla · aviso",
+  // unidad «Lo vivo de cerca» (B)
+  "unidad-lo-vivo-de-cerca/foto.enfoca": "pantalla · tocar",
+  "unidad-lo-vivo-de-cerca/respuesta.bien": "pantalla · tocar",
+  "unidad-lo-vivo-de-cerca/pagina.guarda": "papel · golpe suave",
+  // célula vegetal (B): la mesa de la plasmólisis
+  "sub-celula-vegetal/gota.cae": "agua · gotear",
+  "sub-celula-vegetal/gotero.asienta": "vidrio · golpe suave",
+  "sub-celula-vegetal/papel.sale": "papel · golpe suave",
+  "sub-celula-vegetal/pagina.guarda": "papel · golpe suave",
+  "sub-celula-vegetal/micrometrico.gira": "metal · girar",
+  "sub-celula-vegetal/revolver.cae": "metal · clic",
 };

@@ -29,7 +29,7 @@ function salirDeConocer() {
 }
 
 // ---- avisos: al primer hueco donde no tapen nada que se toca o se lee
-const ESTORBA = "button, summary, input, select, output, [role=status], [role=slider], [role=toolbar], .lectura, .estado, .barra-estado";
+const ESTORBA = "button, summary, input, select, output, [role=status], [role=slider], [role=toolbar], .lectura, .estado, .barra-estado, [data-tlamatini] .paso-texto";
 function acomodarAviso(a) {
   if (!CEL() || !visible(a) || a.closest(".portada, dialog, .cajon")) return;
   const cont = a.offsetParent; if (!cont) return;
@@ -75,6 +75,8 @@ export function instalarPaneles() {
     // avisos: los que ya existen y los que la pieza agregue después
     const vigilar = (a) => { if (a.__paneles) return; a.__paneles = true; new MutationObserver(() => acomodarAviso(a)).observe(a, { attributes: true, attributeFilter: ["hidden"], childList: true, characterData: true, subtree: true }); acomodarAviso(a); };
     document.querySelectorAll(".aviso").forEach(vigilar);
+    // la tarjeta crece al predecir o comparar, y el aviso que ya estaba quedaba encima de sus botones (en los demás pasos se toca el 3D: ahí no se mueve)
+    if ($("paso-acciones")) new MutationObserver(() => pasos?.dataset.tlamatini && document.querySelectorAll(".aviso").forEach(acomodarAviso)).observe($("paso-acciones"), { childList: true });
     new MutationObserver((ms) => { for (const m of ms) for (const n of /** @type {Iterable<any>} */ (m.addedNodes)) if (n.nodeType === 1) { if (n.matches?.(".aviso")) vigilar(n); n.querySelectorAll?.(".aviso").forEach(vigilar); } })
       .observe(document.body, { childList: true, subtree: true });
     addEventListener("resize", () => { revisar(); document.querySelectorAll(".aviso").forEach(acomodarAviso); });

@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
+import { rutaServida } from "../../kit-instrumentos/fuentes/ruta-servida.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const PAGINA = join(AQUI, "..", "..", "..", "interactivos", "clasifica");
@@ -28,7 +29,7 @@ const va = (g) => !SOLO.length || SOLO.includes(g);
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
 const srv = createServer((q, r) => {
-  const f = join(SITIO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+  const f = rutaServida(SITIO, q.url);
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
@@ -425,8 +426,9 @@ if (va("guia")) {
       const con = await lugar(), visto = !(await evalua("document.getElementById('aviso').hidden")); await evalua("document.querySelector('#aviso button').click()"); await w(400);
       const sin = await lugar(), oculto = await evalua("document.getElementById('aviso').hidden");
       anota("al irse el aviso nada se recorre bajo el dedo, tampoco hasta abajo", visto && oculto && Math.abs(con - sin) <= 1, { con, sin, visto, oculto }); }
-    await tocar("#b-cuaderno", "Mi cuaderno"); for (let i = 0; i < 75 && !(await evalua("document.querySelectorAll('dialog.cv-amatl[open] article').length >= 2")); i++) await w(200);      // la condición, con tope de 15 s: en GitHub tardó más de los 600 ms de antes
-    anota("«Mi cuaderno» abre el cuaderno con sus páginas", await evalua("document.querySelectorAll('dialog.cv-amatl[open] article').length >= 2"));
+    await tocar("#b-cuaderno", "Mi cuaderno");          // las páginas se leen del aparato: se espera a verlas, no 600 ms (en GitHub no alcanzaban)
+    anota("«Mi cuaderno» abre el cuaderno con sus páginas", await hastaQue(() => evalua("document.querySelectorAll('dialog.cv-amatl[open] article').length >= 2")),
+      { abierto: await evalua("!!document.querySelector('dialog.cv-amatl[open]')"), paginas: await evalua("document.querySelectorAll('dialog.cv-amatl article').length"), aviso: await evalua("document.querySelector('dialog.cv-amatl .cv-amatl-aviso')?.textContent || ''") });
     await foto("cel-cuaderno.png");
     await evalua("document.querySelector('dialog.cv-amatl').close()");
   }

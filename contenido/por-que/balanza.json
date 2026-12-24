@@ -77,7 +77,6 @@
     {
       "id": "pesar_por_diferencia",
       "sale": {
-        "error": "directo_al_platillo",
         "paso": "restar"
       },
       "titulo": "¿Por qué pesar el vidrio vacío?",

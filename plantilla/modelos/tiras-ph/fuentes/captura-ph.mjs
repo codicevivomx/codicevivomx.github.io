@@ -17,6 +17,7 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
 import { crearRevisor, leerPNG } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -30,7 +31,7 @@ mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
 const srv = createServer((q, r) => {
   const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = u.startsWith("/ph/") ? join(PAGINA, u.slice(4)) : join(SITIO, u);
+  const f = u.startsWith("/ph/") ? join(PAGINA, u.slice(4)) : join(SITIO, /^\/(interfaz|pagina)\//.test(u) ? ".." : "", u);      // la interfaz 1.0 y su letra viven junto a interactivos/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
@@ -114,7 +115,8 @@ if (va("arranque")) {
   anota("el kit entiende todo el archivo de datos", (await T("L.faltan")).length === 0 && (await T("L.sinEntender")).length === 0, { faltan: await T("L.faltan"), sinEntender: await T("L.sinEntender") });
   anota("pH de los frascos", true, { v: await T("ph('vinagre')"), l: await T("ph('limon')"), a: await T("ph('agua')"), j: await T("ph('agua_jabonosa')"), b: await T("ph('bicarbonato')") });
   anota("medidas", true, await T("medidas()"));
-  await evalua("document.getElementById('bienvenida-saltar')?.click()"); await w(400);      // la bienvenida oscurece la mesa
+  await evalua("document.getElementById('bienvenida-saltar')?.click()"); await w(400);      // la bienvenida oscurece la mesa, y el misterio que sigue también
+  await evalua("document.querySelector('#misterio button[value=explorar]')?.click()"); await w(400);
   await foto("cel-inicio.png");
   { const o = await T("orilla()"); anota("la orilla del nivel se marca en los cinco frascos y el vaso (si falla, cambió kit/liquido.js)", o.faltan === 0 && o.marcados === 6, o); }
   for (const v of ["frascos", "tira"]) { await vista(v); await foto(`cel-vista-${v}.png`); }
@@ -280,7 +282,9 @@ async function hastaQue(cond, ms = 15000) { for (let t = 0; t < ms; t += 100) { 
 // blindaje (kit-instrumentos/fuentes/blindaje.mjs): en la pasada de 390 × 844 @3, cada paso revisa que la vista 3D no
 // quedó vacía, que #campo no quedó en negro y que no salió ningún aviso de error en pantalla
 let REV = null;
-async function revisarPaso(...a) { const r = await revisarPaso0(...a); if (REV) await REV.revisar(`paso ${a[0]}`); return r; }
+// las fotos y el revisor no le gastan al alumno sus 30 s: al terminar de revisar, la tira queda recién mojada (en GitHub se vencía sola, corrida #344)
+const aTiempo = () => evalua("__ph.TIRA.muestra && (__ph.TIRA.tMojada = performance.now())");
+async function revisarPaso(...a) { const r = await revisarPaso0(...a); if (REV) await REV.revisar(`paso ${a[0]}`); await aTiempo(); return r; }
 async function revisarPaso0(n, ancho, id) {
   await hastaQue(async () => (await T("guia()")).id === id, 6000);
   await w(700);
@@ -303,6 +307,7 @@ async function revisarPaso0(n, ancho, id) {
   anota(`${ancho}: paso ${n} «${id}» — ${v.cerca ? "de cerca, texto completo" : "la pieza a la vista, la flecha sobre ella y el texto completo"}`, ok, ok ? {} : { ...v, g });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-${String(n).padStart(2, "0")}-${id}.png`);
 }
+const TLA = pruebaTlamatini({ evalua, gancho: "__ph", anota, foto: (n) => foto(`${n}.png`) });
 const clasDe = (n) => (n < 7 ? "acido" : n === 7 ? "neutro" : "basico");
 async function aLaMesa() { await hastaQue(async () => (await E("modo")) === "normal", 4000); if ((await E("modo")) !== "normal") await evalua("document.getElementById('o-volver').click()"); await w(700); await quieto(); }
 async function gotasHasta(campo, meta, ms = 40000) {  // dedo sostenido en el gotero hasta que el vaso tenga meta gotas
@@ -342,6 +347,7 @@ async function guiaCompleta0(ancho, alto) {
   await revisarPaso(17, ancho, "sacar3"); await tocarEn("frasco:vinagre");
   await revisarPaso(18, ancho, "vinagre_al_vaso"); await gotasHasta("vaso_vinagre_gotas", 10);
   await revisarPaso(19, ancho, "regresar3"); await tocarEn("frasco:vinagre");
+  await TLA.predice("mezcla", 0, `${ancho}: `);
   await revisarPaso(20, ancho, "sacar4"); await tocarEn("frasco:bicarbonato");
   await revisarPaso(21, ancho, "bicarbonato_al_vaso"); await gotasHasta("vaso_bicarbonato_gotas", 20);
   await revisarPaso(22, ancho, "regresar4"); await tocarEn("frasco:bicarbonato");
@@ -349,9 +355,23 @@ async function guiaCompleta0(ancho, alto) {
   await revisarPaso(23, ancho, "tira3"); await tocarEn("envase");
   await revisarPaso(24, ancho, "medir_vaso"); await tocarEn("pipeta"); await quieto(30000);
   await revisarPaso(25, ancho, "cerca3"); await tocarEn("tira");
-  await revisarPaso(26, ancho, "comparar3"); await cartaA(await E("ph_de_la_tira"));
+  await revisarPaso(26, ancho, "comparar3");
+  if (ancho === 412) {                                // el alumno se tarda más de 30 s: la guía lo lleva a repetir la medida y no se queda atorada
+    const pide = async (re, f) => { const bien = await hastaQue(async () => re.test(await evalua("document.getElementById('paso-texto').textContent")), 5000); if (!bien) textos.push(await evalua("document.getElementById('paso-texto').textContent")); await f(); };
+    const textos = [];
+    await evalua("__ph.TIRA.tMojada -= 35000");
+    await pide(/más de 30 segundos.*Volver a la mesa/, aLaMesa);
+    await pide(/ya se corrió: arrástrala al bote/, () => arrastrarDe("tira", "bote"));
+    await pide(/sale una tira nueva/, () => tocarEn("envase"));
+    await pide(/gotero de plástico/, async () => { await tocarEn("pipeta"); await quieto(30000); });
+    await pide(/Toca la tira para verla de cerca/, () => tocarEn("tira"));
+    await pide(/junto al color de la carta/, aTiempo);
+    anota("Guíame: con la tira vencida pide repetir la medida, un toque a la vez, y regresa a comparar", !textos.length && (await T("guia()")).id === "comparar3", { textos });
+  }
+  await cartaA(await E("ph_de_la_tira"));
   await revisarPaso(27, ancho, "leer_vaso"); await anotarCon(clasDe(await E("ph_de_la_tira")));
   const lecturas = [await E("lectura_vaso")];
+  await TLA.compara("mezcla", 1, { nombre: `${ancho}: `, guardar: true });
   await aLaMesa();
   // «hasta que marque 7» se repite: cada vez, el texto pide solo lo que sigue y la flecha va a esa pieza
   const textos7 = [];
@@ -376,14 +396,20 @@ async function guiaCompleta0(ancho, alto) {
   { const p = await P("tapa"); await toque(p.x, p.y); await quieto(); }
   await w(800);
   const g = await T("guia()");
-  anota(`${ancho}: Guíame completa con toques reales (29 pasos, sin errores)`, (g.paso === g.de || (!g.activa && (await T("sesion()")).pasos > s0)) && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
+  anota(`${ancho}: Guíame completa con toques reales (31 pasos, sin errores)`, (g.paso === g.de || (!g.activa && (await T("sesion()")).pasos > s0)) && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-lista.png`);
 }
 if (va("guia")) {
   await guiaCompleta(412, 915);
-  anota("Guíame cuenta los 29 pasos en la evidencia", (await T("sesion()")).pasos >= 28, { pasos: (await T("sesion()")).pasos });
+  anota("Guíame cuenta los 31 pasos en la evidencia", (await T("sesion()")).pasos >= 30, { pasos: (await T("sesion()")).pasos });
 }
 if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) await guiaCompleta(a, h);
+// ---------------------------------------------------------------- el misterio (Tlamatini) y el cuaderno (Amatl)
+if (va("tlamatini")) {
+  await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio
+  await evalua("document.getElementById('empezar').click()");
+  await TLA.misterio("cel-misterio");
+}
 // ---------------------------------------------------------------- la carta de cerca: teclado, la tabla y Material
 if (va("carta")) {
   await cel();

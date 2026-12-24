@@ -26,7 +26,8 @@ async function arrastre(a, b, pasos = 10, soltar = true) {
   if (soltar) await toca("touchEnd", []);
 }
 const pantalla = (id) => ev(`${P}.M.pantalla("${id}")`);
-const reiniciar = async (vista = "completa") => { await ev(`(${P}.reiniciar(), ${P}.ponerCam(${JSON.stringify(vista)}), true)`); await quieto(); };
+// también cierra «Controles alternativos»: el mono lo dejaba abierto y el panel tapaba la pesa que la sección 8 vuelve a tomar
+const reiniciar = async (vista = "completa") => { await ev(`(document.querySelectorAll("details.alternativos[open]").forEach((d) => { d.open = false; }), true)`); await ev(`(${P}.reiniciar(), ${P}.ponerCam(${JSON.stringify(vista)}), true)`); await quieto(); };
 async function tomar(id) { await toque(await pantalla(id)); await hasta(`${P}.M.sostiene() === "${id}"`, 2000); await quieto(); }
 // un punto del lienzo sin nada encima (ni botones ni textos) desde el que cabe un arrastre de (dx, dy)
 const libre = (dx, dy) => ev(`(() => { const c = document.querySelector("canvas"), r = c.getBoundingClientRect(), es = (x, y) => document.elementFromPoint(x, y) === c;

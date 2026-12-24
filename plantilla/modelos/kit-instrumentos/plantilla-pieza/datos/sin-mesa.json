@@ -1,0 +1,40 @@
+{
+  "molde": 1,
+  "id": "__ID__",
+  "nombre": "__NOMBRE__",
+  "tipo": "__TIPO__",
+  "impresion": "__IMPRESION__",
+  "ejemplo": ["variables", "derivadas", "cuerpo", "gestos", "lecturas", "acciones", "sonidos", "guia", "tlamatini", "coleccion", "receta", "fuentes"],
+  "nota": "Datos de la pieza (docs/molde.md). Todo lo que nombra «ejemplo» es de muestra: al cambiar una parte por la tuya, quita su nombre de esa lista. Las condiciones se escriben contra el estado, nunca contra un toque.",
+  "variables": [{ "id": "lado", "inicial": 1, "min": 1, "max": 4 }],
+  "derivadas": [{ "id": "area", "formula": "lado * lado" }],
+  "cuerpo": {
+    "camara": { "desde": [0.26, 0.3, 0.42], "mira": [0, 0.02, 0], "angulo": 30 },
+    "mueve": [{ "nodo": "__ID___perilla", "con": "lado", "gira": "y", "grados": -270 }]
+  },
+  "gestos": [{ "control": "lado", "eje": "x" }],
+  "lecturas": [{ "id": "principal", "texto": "Lado {lado:1} · en el cuadrado caben {area:1} cuadritos" }],
+  "acciones": [
+    { "id": "menos", "cambia": "lado", "suma": -0.5 },
+    { "id": "mas", "cambia": "lado", "suma": 0.5 },
+    { "id": "anotar", "anota": { "titulo": "Lo que cabe en el cuadrado", "datos": [["Lado", "{lado:1}"], ["Cuadritos", "{area:1}"]] } }
+  ],
+  "sonidos": { "mueve": { "lado": "perilla.gira" }, "tope": { "lado": "perilla.tope" }, "accion": { "anotar": "perilla.tope" } },
+  "guia": [
+    { "id": "crece", "titulo": "Crece", "texto": "Haz más grande el cuadrado.", "se_cumple": "lado > 1" },
+    { "id": "doble", "titulo": "Al doble", "texto": "Ahora lleva el lado hasta 4 y mira cuántos cuadritos caben.", "se_cumple": "lado == 4" }
+  ],
+  "guia_lista": "Resolviste el misterio: el lado crece 4 veces y el cuadrado, 16.",
+  "tlamatini": {
+    "misterio": { "titulo": "¿Cuánto crece un cuadrado?", "texto": "Si su lado mide 4 veces más, ¿también le caben 4 veces más cuadritos?" },
+    "predicciones": [
+      { "id": "area", "antes_de": "doble", "pregunta": "Con el lado en 1 cabe 1 cuadrito. Con el lado en 4, ¿cuántos caben?",
+        "opciones": [{ "texto": "4", "si": "area == 4" }, { "texto": "8", "si": "area == 8" }, { "texto": "16", "si": "area == 16" }],
+        "porque": "Crece a lo ancho y también a lo alto: 4 filas de 4 cuadritos." }
+    ]
+  },
+  "coleccion": [{ "id": "cuadrado", "nombre": "Crece por los dos lados", "pista": "Lleva el lado hasta 4", "cuando": "lado == 4", "datos": [["Cuadritos", "{area:0}"]] }],
+  "receta": { "gancho": "El cuadrado crece con el primer toque.", "sorpresa": "Cuatro veces el lado son dieciséis cuadritos.", "vida_real": "Una pizza del doble de ancho no es el doble de pizza." },
+  "recorrido": [{ "toca": "mas" }, { "predice": "16" }, { "lleva": { "lado": 4 } }],
+  "fuentes": [{ "dato": "El área de un cuadrado es lado por lado", "fuente": "Definición geométrica; no usa ningún número medido" }]
+}

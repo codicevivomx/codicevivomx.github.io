@@ -26,6 +26,7 @@ import { EVENTOS } from "./sonidos/eventos.js";
 import { BANCO } from "./sonidos/banco.js";
 import { VETOS } from "./sonidos/vetos.js";
 import * as ajustes from "./ajustes.js";
+export { CAQUIZTLI as VERSION } from "./versiones.js";      // cambios: docs/caquiztli-cambios.md
 
 const GAN = 0.6, VARIA = 0.04;
 // mientras el archivo baja (o si falta), el sintetizado de kit/sonido.js que más se le parece

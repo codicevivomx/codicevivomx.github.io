@@ -1,0 +1,172 @@
+# Relevo del chat D (motores e integración) · 24 dic 2026 · ronda 4
+
+## Encargo vigente: `Documents/amoxtli-reunion/FABRICA.md` (24 dic, tarde), con ENCARGO-TARDE, JUGABILIDAD y PERSONAJES
+
+**Siguiente paso: el primero que no diga «hecho».**
+
+| Paso | Estado |
+|---|---|
+| 1 · Base: Maitl 1.10.2 y las manos (sin la interfaz 1.0), «Entrar a la célula» y lo de B | **Lista: `dc9964d8`** (24 dic, 17:50). Avisada a A, B, C, E, F y G |
+| 2 · Ollin, volumen que desplaza un objeto (para E) | Hecho: fluidos 1.0.0 (`98c6f8da`) |
+| 3 · Un solo momento, `P.pausar` y `P.seguir` | Hecho y probado sin Chrome (`2cc0114f`, `probar-momento.mjs`). Falta oírlo y verlo en la probeta (E) |
+| 4 · `kit/minijuego.js` | Hecho: pasa completo en Chrome (24 dic, 16:15). E ya puede conectarlo |
+| 5 · Dentro de la flama (para C) | Hecho: térmico 1.6.0, `cono_m` y `M.enFlama` (`1dbade25`) |
+| 6 · Arreglos chicos | Hecho: `revisar:reglas` ve paneles escritos en JS y letra con serifas; la prensa hidráulica no cuenta; se borraron `plantilla-pieza/pieza.js` y `pieza.json`, con permiso de FABRICA.md; reglas 7, 14 y 15 en `CLAUDE.md` |
+| 7 · Recibir las ramas `conectar/<pieza>`, una por una | **Es lo que sigue:** una por una, cuando su dueño la haya visto en Chrome. Todavía ninguna avisada. Maitl 1.10.2 de A ya está unido (`22b02822`), solo sus archivos: la rama de A trae la interfaz 1.0 y no se une entera; Tlahcuilo 1.3.0 espera a que A lo vea en Chrome. El módulo de ósmosis de B ya está en `kit/ollin/` (`a53d9d60`), probado en node y sin ver en una página |
+| 8 · El molde copia la probeta y ofrece la banda de predicción | Espera a que Gato apruebe la probeta |
+
+**Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. Falta correr `probar-toques-navegar.mjs`: diez caminos para ver cuándo pasa (del 8 al 10, los dos cambios del probador que señaló A). Si solo pasa en la prueba, se corre un Chrome por mesa (`MESA=`); un celular real lo confirma.
+
+**BASE LISTA (24 dic, 17:50):** `dc9964d8`. Funciona en pruebas; Gato no la ha aprobado.
+
+**Toque perdido, causa aislada (17:42):** no es de los motores. Tras un gesto de dos dedos y un cambio de página en el mismo Chrome, los dedos simulados ya solo llegan como clic de ratón. Pasa igual en páginas vacías sin nada de Amoxtli (0 de 2), en lo publicado en `main` (0 de 2), con tarjeta gráfica real y con página en blanco en medio. Llega siempre con un solo dedo, sin gesto o sin cambiar de página. `probar-toque-repetido.mjs`, tandas 1 a 3.
+
+- Por eso `mesas360` y `mesas1280` (tres mesas en un solo Chrome) siguen fallando, 4 cada una. No se agregó a fallas conocidas. Cada mesa se prueba en su propio Chrome y así pasa.
+- **Sin probar en un celular real:** pellizcar en una pieza, cambiar a otra y arrastrar con un dedo.
+- **No se corrieron en este cierre:** `vacio` (solo `vacioSep`), `huecos390`, `encajes390` e `intencion` (falla conocida del revólver, de A).
+
+**Pasan con Maitl 1.10.2:** `camara`, `gestos`, `mechero` (con el arreglo de C), `huecos360` y `huecos1280`. Cada mesa pasa en su propio Chrome; las tres juntas en uno, no (ver arriba).
+
+**Defecto visto:** termómetro a 412 px, «Controles alternativos» se encima en los botones de vista (`termometro.css:24`, misma causa que el mechero). Lo arregla E en `conectar/termometro`; no se toca en la base.
+
+**Pasan con Maitl 1.10.2 (16:23):** balanza, mechero, microscopio, «Entrar a la célula» y objetos del microscopio. **Defectos vistos en captura, no detienen la base:** microscopio en PC, la frase de ayuda cae sobre la caja de laminillas y no se lee (A); mechero a 360, «Prepárate» y «Controles alternativos» tapan los botones de vista cuando el letrero de estado ocupa dos renglones (corregido en `mechero.css` con el arreglo de C; sin ver, va en el mismo turno: `mechero`).
+
+**Capturas vistas de esas mesas (páginas de prueba de A, no de alumnos):** funcionan, pero en PC los enlaces se enciman con «De arriba», el aviso queda bajo el panel, y a 360 px el control de altura tapa la lista. Para A.
+
+**Chrome otra vez abierto (24 dic, 16 h):** Gato levantó el alto; quedan 26 GB. Orden de turnos: E, **D**, F, C, G, A, B. Blender sigue en pausa. Si el disco baja de 20 GB: parar, guardar, subir y avisar.
+
+**Pruebas de Chrome que faltan, en este orden** (todo en `kit-instrumentos/fuentes/`, con turno y `--integracion`; `bateria-base.mjs` las corre por nombre dentro de un turno):
+
+| Prueba | Qué está «sin ver» |
+|---|---|
+| `probar-toques-navegar.mjs` y luego `probar-maitl-mesas.mjs` (`ANCHO=360`, `ANCHO=1280`) | La mesa de agarres después de otra. **Es lo único que detiene «base lista»** |
+| Hechas el 24 dic, 16:15, todo bien | Gestos, hilo, mano transparente, soplar, molde (cuatro piezas), minijuego y cuadros vacíos de separación |
+| `probar-camara`, balanza, mechero, microscopio, «Entrar a la célula» | Pasaron con Maitl 1.7.0; repetir una vez con 1.10.2 antes del hash |
+
+**Ramas que esperan su prueba en Chrome y la «base lista» para unirse:**
+
+- C: `conectar/separacion` (`89d4786b`, reemplaza a `6154d18f`; trae su arreglo de cuadros vacíos y de botones encimados: contarlo con `vacioSep`) y `conectar/balanza` (`4757558b`). Al unir: agregar sus `mesa.js` a `CONECTADAS` en `probar-ollin.mjs`; si choca `contenido/misterios/LEER.md`, rehacerlo con `revisar.mjs --pagina`.
+- G: `conectar/dinamometro` (`30bba82a`) y `conectar/prensa-jeringas` (`b92f3ef1`): falta verlas en Chrome, G está formado. La prensa agrega sonidos a `eventos.js`: hay que volver a armar todas las piezas. Después pasan a Ollin el aire que se aplasta y la fricción del émbolo. `freno_kg_s` 0.6 está sin fuente: verificar.
+- B: `conectar/sub-celula-vegetal` y «Entrar a la célula». Las gotas bajo el cubreobjetos ya son otro módulo de Ollin (`laminilla.js`, de B), probado en node. **Decidido por Gato (24 dic):** en «Entrar a la célula» basta una gota; en célula vegetal y paramecio se pone una y se puede agregar otra; el grosor de 0.1 mm sigue en «verificar». En el centro (11 mm: la célula vegetal) basta si el agua mide hasta 0.15 mm de grosor; con 0.2 mm la encoge a medias. A 4 mm de la orilla («Entrar a la célula») basta hasta con 0.3 mm.
+
+**Interfaz común, `kit/demo.css` (pedido 30 de C y aviso de G, 24 dic). Nada de esto se toca antes del hash de la base:**
+
+- Defectos, justo después de «base lista»: la × de los paneles tapa texto (visto a 390 px en Material y Resumen), y `.kit-lupa` en PC cae sobre el panel derecho (G lo vio en su propia lupa, con la misma regla; en `.kit-lupa` está sin ver).
+- Defecto, también después de «base lista» (G, visto a 390 px en el dinamómetro, pasos 6, 10 y 11): el aviso tapa el texto del paso de Guíame. `ESTORBA`, en `kit/paneles.js`, solo cuenta `[data-tlamatini] .paso-texto`; G propone agregar `.paso-texto`. Al cambiarlo, probar que al aviso le quede lugar a 360 px.
+- Aspecto, espera a la probeta aprobada: «Ver todo» parece siempre elegida, y el título de la pieza va sin fondo y se encima al instrumento de cerca.
+
+**Cuadros vacíos (reporte de C):** al bajar la calidad salían 2 y ahora 0 en las diez piezas (`kit/calidad.js`, `probar-cuadro-vacio.mjs`). Al esconderse la barra del navegador siguen saliendo 2 en todas las piezas viejas: su ResizeObserver borra el lienzo después de pintar. En el molde ya está corregido; en las viejas, cada dueño.
+
+**Tela con cápsula (pedido de C, para después):** Ollin no cuenta el gas caliente que cruza la malla; por contacto solo pasan 0.2 W por grado y no hierve.
+
+**No entró a la base:** interfaz 1.0, entrada nueva del mechero (etapa 1), balanza a medias (`1f9a69e2`) y El canal.
+
+**Encargo anterior (mañana), cerrado:**
+
+## Encargo de la mañana: `Documents/amoxtli-reunion/ENCARGO.md`
+
+GitHub es solo respaldo: subir con `[skip ci]`, sin esperar corridas ni arreglar rojos. **Siguiente paso: el primero que no diga «hecho».**
+
+| Paso | Estado |
+|---|---|
+| Reglas 1 a 14 en `CLAUDE.md`, documentos corregidos, columna «Aprobada por Gato», `revisar:reglas` | Hecho |
+| Toque firme en Clasifica, Vacunas y la unidad | Hecho: 6 de 6 en las tres páginas, y frenar la lista fuera del botón no abre nada |
+| Unir C hasta `8b31032d` | Hecho. En la PC pasan mechero (28) y Clasifica (26). Separación traía el misterio dos veces por mi mezcla: corregido, y su prueba de motores pasa (14) |
+| Unir F `2978b5e8` | Hecho (`ad5e70ba`). Pasan `probar-pagina` y `probar-salon`; `probar-interfaz` falla en la portada del muestrario en celular (avisado a F) |
+| Molde por dentro (`docs/molde.md`) | Hecho y probado sin Chrome (`1eba3e56`); en Chrome, las cuatro piezas pasan todo menos «sin avisos»: a la carpeta de prueba le faltaban las muestras de sonido. Corregido: tanda 11, todo bien, igual que «¿Por qué?» en la unidad |
+| Reunión: `amoxtli-reunion/D.md` | Hecho: tres ideas, opinión de A, C y E (B, F y G no estaban) y la pieza más cerca. `RESUMEN.md` lo escribió B |
+| Lectura en el molde (prueba de E, `703c4805`, copiada sin cambios) | Cada pieza nace con `contenido/lectura/<id>.json`; probado sin Chrome. En Chrome: en celular se lee todo; en PC y proyector salieron letras chicas y pasos pálidos. Corregido: tanda 13, se lee todo en los cuatro tamaños y las cuatro piezas pasan |
+| Reporte final | Hecho, 24 dic. Sigue lo que Gato decida: aprobar las piezas modelo (de ahí sale el aspecto del molde), permiso para borrar dos archivos y los pendientes de abajo |
+
+**No se une hasta que Gato apruebe:** la interfaz de A, el diseño nuevo del mechero ni «Entrar a la célula». Tampoco la balanza a medias (`1f9a69e2`).
+
+## Dónde está cada cosa
+
+| Rama | Copia local | Qué lleva | Estado |
+|---|---|---|---|
+| `integracion/ronda-3` (`6a000242`) | `biblioteca-d-integra3` | La ronda 3 completa, PR #103 | No se le sube nada. Gato repite los trabajos en rojo |
+| `integracion/ronda-4` | `biblioteca-d-ollin3` | La ronda 4, sale de `motores/panel` | En curso |
+| `rescate/ronda-4` (`be0e69f9`) | `biblioteca-d` | Lo que dejó la sesión dañada, **sin probar** | Solo respaldo: no se fusiona ni se borra |
+
+## Ronda 4: orden y avance
+
+| Paso | Estado |
+|---|---|
+| Pedido 17 de C: las pruebas encuentran `/interfaz/`, `/pagina/` y `/contenido/` | Hecho: `kit-instrumentos/fuentes/ruta-servida.mjs`, dueño único |
+| «Movimiento reducido» fijado una vez en `probador.mjs` | Hecho y comprobado con una sonda. Las suites con Chrome propio no lo heredan |
+| E · `motores/por-que` `bdb0dcde` | Unida y probada en la PC, con sus arreglos del botón del gas y del termómetro; faltan en GitHub. **Gato no aprobó pH, probeta, dinamómetro ni termómetro** (faltan motores, números que no se leen, aburren): que funcionen no quiere decir que estén listas |
+| B · `unidades/lo-vivo-motores` `49b708ba` | Unida y probada en la PC. Roja en `paramecio-1` (360 px): letreros encimados y la mesa salta; ya venía en su rama, avisado en `docs/carriles/B.md` |
+| A · `motores/microscopio-seis`, solo hasta `58b69ada` | Unida. En la PC pasan los seis motores, enlace con la unidad, botones de las piezas y ejemplo de Tlahcuilo; el revólver y los objetos se cortaron por tiempo, sin fallas hasta ahí. Lo que sigue es la interfaz del kit y espera a Gato |
+| C · `piezas/quimica-completa`, hasta `8b31032d` | Unida, con su misterio y su predicción del mechero. Los de E quedan guardados en `contenido/misterios`, sin conectar. Se quitaron los dos atajos: el mechero ya usa `M.derramar` y la llamarada de Ollin |
+| F · `diseno/pagina` `2978b5e8` | Unida (`ad5e70ba`). En `plantilla/interfaz` ganó F |
+| G | No entra |
+
+## Rojos de la ronda 4 en GitHub (#366, `46ac36c6`: 39 bien, 8 suites en rojo)
+
+| Suite | Qué falla | Qué es | Quién |
+|---|---|---|---|
+| `por-que` | Botón del gas tapado a 360 px | Real. Arreglado por E; en verde en su rama (#372) | E, listo |
+| `termometro` | Botones de la comparación no libres y paso «apagar» | Real. Arreglado por E; en verde en su rama (#372) | E, listo |
+| `clasifica` | Comparar y árbol de consulta | B dice que lo arregló en `49b708ba`, ya unido. Falta verlo en GitHub | B |
+| `paramecio-1` | Letreros encimados, etiqueta del macronúcleo, la mesa salta 23.4 px | Real, igual en la PC | B |
+| `maitl-intencion` | El revólver no pasa del segundo objetivo | Real, igual en la PC: tras girar, la vista lo deja detrás de los botones | A |
+| `unidad-3` | En proyector, el misterio enseña dos botones con acento | Real, de diseño. También rojo en la rama de B | B |
+| `f-interfaz` | El muestrario no pasa su revisión de pantallas | Real: en la portada a 360 y 390 px un botón de icono se encima con el título. Sigue igual con lo último de F | F |
+| `unidad-1` | El microscopio no avisa que ya se enfocó | **Sin causa todavía.** Pasa en la PC; en GitHub, a veces | B, con A |
+
+Ninguna se agregó a `fallas-conocidas.json`.
+
+## Los cuatro rojos del PR #103
+
+En la corrida #366 `demo-2`, `mechero-2` y `separacion-2` salieron en verde. `paramecio-1` sigue rojo, por lo de arriba.
+
+Ninguno se repitió en la PC, ni con el Chrome limitado a 2 núcleos. Las causas salen de leer el código; **falta verlas pasar en GitHub**.
+
+| Trabajo | Causa probable | Arreglo |
+|---|---|---|
+| `demo-2` | La página abre el ocular cuando acaban de llegar las texturas; la suite esperaba 2 s fijos y tocaba «Controles alternativos» sin que estuviera a la vista | Espera a que el ocular esté a la vista |
+| `mechero-2` | El aviso «Aquí está agrietada» dura 3 s y se leía después de soltar | Se mira mientras pasa el dedo |
+| `separacion-2` | El papel tarda en volver al platillo y el dedo caía donde ya no estaba | Espera a que llegue y suelta cuando la sal cayó |
+| `paramecio-1` | La etiqueta dura 5 s de reloj y la suite tomaba una foto entre sus dos comprobaciones | Lo corrigió B (`c1447e57` y `b24d65e5`) |
+
+## Del rescate
+
+| Parte | Estado |
+|---|---|
+| Panel de motores: renglón en cel, unidad y prensa, «no aplica» con su razón | Listo: 33 de 33 en la PC, sin tapar textos ni botones |
+| pH: si la tira se vence, Guíame repite la medida | Listo: 41 de 41 en la PC. **Textos nuevos por aprobar** |
+| Ajustes de captura-ph, captura-probeta y captura-demo | Traídos, menos refrescar la tira dentro de «comparar y anotar»: podía esconder la falla |
+| `probar-paramecio`: cambiar a «ligera» si la página va lenta | Sin traer: decidir con B |
+| 50 toques de «Mi cuaderno» | Rehecha: `probar-cuaderno-toques.mjs`, siete condiciones, dos tamaños |
+| Mezcla vieja de F (`a787f3b5`) | No se trae |
+
+## Después de las mezclas
+
+1. Pedidos para D. Hechos: 10 (`.glb` comprimidos en `medir-arranque`), 12 y 13 (térmico 1.5.0: llamarada sin tope y `M.derramar`), 11 y el registro de suites de A y C en `suites-cambiadas.mjs`, 17.
+2. «Mi cuaderno» de Clasifica: **causa encontrada.** Si la lista todavía se desliza, Chrome usa el toque para detenerla y el botón no recibe «click»
+   (7 de 7 a 360 px, también con el botón fijo de B). Arreglo: `kit/toque-firme.js`, conectado en Clasifica. Otras piezas con lista y botones fijos pueden
+   tener lo mismo (Vacunas, la unidad): lo conecta cada dueño, con una línea.
+3. Tabla de `revisar:motores`.
+4. **El molde:** camino B aprobado (`docs/propuestas/molde.md`). Por dentro empieza al cerrar la ronda 4; por fuera espera a las dos piezas modelo.
+5. Rendimiento sin medir; celular real y sonidos, sin probar.
+
+## Para seguir sin tropezar
+
+- Chrome y Blender, siempre por `turno.mjs`, con `CARRIL=D` y una sola ficha por chat; `--integracion` da prioridad. Tope: 15 min.
+- Con menos de 20 GB libres no arranca ninguna prueba. El 24 dic Windows agrandó `C:\pagefile.sys` a 30 GB y el disco quedó en 20: solo se recupera reiniciando.
+- Resultado de GitHub: `node plantilla/modelos/kit-instrumentos/fuentes/resultado-github.mjs <rama>`. Son 60 consultas por hora para todos los chats.
+  Cada push cancela la corrida anterior de esa rama; una completa tarda cerca de 70 min.
+- `npm run armar` después de cada mezcla, y agregar por nombre los `armado/parte-*.js` nuevos. `armado/` no se arregla a mano.
+- Hay choques que git no marca: B sirve sus suites desde `plantilla/` y E mandaba `/interfaz/` un nivel arriba. Usar `rutaServida`.
+- En la PC no hay Python ni `gh`: los arreglos por programa, con node.
+
+**Pendiente, sin correr en esta ronda:** el color nuevo de los pasos de Guíame (`kit/demo.css`) no se ha visto en las piezas ya hechas, solo en el molde. GitHub no ha corrido nada desde `[skip ci]`.
+**Fallas abiertas, con su aviso:** separación a 360 px (C), microscopio en PC y revólver a 360 × 640 (A), portada del muestrario en celular (F).
+
+## 24 dic, mediodía · lugar por omisión
+
+- **Rama `arreglo/lugar-general`** (desde main, dos commits, sin `[skip ci]`): el lugar por omisión de Ollin es la Ciudad de México, 2240 m, 92.6 °C. Falta que Gato abra el PR.
+- **`integracion/ronda-4`** ya la trae, con lo que solo está aquí: misterios, ficha del maestro, termómetro y tubo del mechero.
+- Los demás chats: `docs/traer-lugar-general.md`. El historial y las ramas viejas no se tocaron: lo decide Gato.
+- Ya la trajeron A, B, C, E, F y G a sus ramas activas (comprobado en GitHub). Falta decidir `piezas/separacion-rapida` y las ramas viejas.
+- Si Gato aprueba el prototipo de la flama (C), anotar `sub-flama/flama.js` y `sub-flama/probar.mjs` en la lista de conectadas de `probar-ollin.mjs`: hoy ahí marca 1 MAL solo por eso.

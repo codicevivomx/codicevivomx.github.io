@@ -6,14 +6,15 @@ Si una no pasa, vuelve a su dueño con el dato y la causa probable. **Mientras t
 | Pieza | Dueño | Página | Nivel | Qué medir | Tope |
 |---|---|---|---|---|---|
 | «¿Por qué?» de Tlamatini | E | Las cinco piezas que lo usarán, ya conectadas: `microscopio-demo/`, `estereoscopio/`, `balanza/`, `mechero/`, `separacion/` | ligera | Cuadros por segundo con el panel cerrado y al abrirlo (la cámara reencuadra); arranque con y sin el componente | 30 cuadros por segundo; arranque de 5 s |
-| Amatl y Tlamatini 1.1.0 | E | `unidad-lo-vivo-de-cerca/` y la primera pieza 3D que los conecte | ligera | Arranque con y sin los dos motores; tirón al abrir el cuaderno con 30 páginas | arranque de 5 s; 30 cuadros por segundo |
+| Amatl y Tlamatini 1.3.0 | E | `unidad-lo-vivo-de-cerca/` y las cuatro piezas que ya los usan: `ph/`, `probeta/`, `dinamometro/`, `termometro/` | ligera | Arranque con y sin los dos motores; tirón al abrir el cuaderno con 30 páginas | arranque de 5 s; 30 cuadros por segundo |
+| Agua del tubo en Ollin (paso 5) | C | `mechero/`, práctica del tubo | ligera | Cuadros por segundo con el agua hirviendo y mientras corre «Adelantar el tiempo» (Ollin da más pasos por cuadro); arranque con Tlamatini, Amatl y «¿Por qué?». Rendimiento sin medir | 30 cuadros por segundo o más |
 
 ## Revisado sin medir
 
 | Pieza | Triángulos | Llamadas de dibujo | Texturas | Descarga que agrega |
 |---|---|---|---|---|
 | «¿Por qué?» de Tlamatini | 0 | 0 | ninguna | 16.1 KB por pieza en la más pesada (mechero: `por-que.js` 5.8, `por-que.css` 4.6 y sus textos 5.8 KB, 6 KB comprimido) |
-| Amatl y Tlamatini 1.1.0 | 0 | 0 | ninguna | Comprimido: 1.1 KB más en `guiame.js` (lo cargan todas las piezas con Guíame) y 0.6 KB en el cuaderno; `tlamatini.css`, 1.1 KB, solo donde se enlace |
+| Amatl y Tlamatini 1.3.0 | 0 | 0 | ninguna | Comprimido, por pieza conectada: 5.2 KB de código (termómetro 9.1, con los lugares de Ollin) y 6.9 KB de estilos con los fundamentos de la interfaz. La letra Inter y la hoja de la red solo se piden al usarlas |
 
 Al abrirse no dibuja nada en 3D, pero cambia el tamaño del instrumento en pantalla: por eso falta medirlo en las piezas.
 ## Química completa y separación rápida (C)
@@ -25,9 +26,15 @@ significa **rendimiento sin medir**: no se da por bueno.
 |---|---|---|---|
 | `plantilla/interactivos/separacion/` | ligera | cuadros al girar otra vez, con la PC libre: medidos el 23 dic, quedaron justos (mediana 30, de 23 a 35) | 30 cps o más |
 | `plantilla/interactivos/separacion/` | alta y deluxe | cuadros al girar y tiempo en prepararse, con tarjeta gráfica (solo hay una corrida sin ella) | sin tope fijado |
-| `plantilla/interactivos/mechero/` | ligera | abrir y girar: cambió su código armado | menos de 5 s · 30 cps o más |
+| `plantilla/interactivos/mechero/` | ligera | abrir y girar: cambió su código armado; sus controles pasaron a Maitl y el tipo de flama, a Ollin | menos de 5 s · 30 cps o más |
 | `plantilla/interactivos/mechero/` | deluxe | cuadros al girar: cambió su pasada de tinta | sin tope fijado |
 | `plantilla/interactivos/termometro/` | ligera | abrir y girar: cambió su código armado (`quemador.js`) | menos de 5 s · 30 cps o más |
+
+Paso 3 del mechero (controles en Maitl, 23 dic): no agrega triángulos, llamadas ni modelos. El código pesa 7 KB más, comprimido, en el
+mechero y en separación; en separación esa parte baja después de abrir.
+
+Paso 4 (gas suelto con Ollin, 23 dic): tampoco agrega triángulos, llamadas ni modelos. El código pesa 0.4 KB más, comprimido, en
+mechero, separación y termómetro.
 
 ## Revisado sin turno (23 dic)
 
@@ -50,6 +57,7 @@ después alta y deluxe. **Nada de esta lista está medido: no se da por bueno.**
 |---|---|---|---|---|
 | A · `motores/microscopio-pendientes` | `plantilla/interactivos/microscopio-demo/` (también con `?incognita=1&muestra=mejilla&guia=enfocar`) | ligera; después alta y deluxe | Cuadros por segundo girando la vista y moviendo la platina, durante un cambio de nivel (ligera → alta → deluxe): la página vuelve a acomodar el modelo en cada cuadro de la transición (300 ms) | El de la pieza: 30 cuadros por segundo en cel de gama baja con ligera; sin cuadros de más de 50 ms durante la transición |
 | A · `motores/microscopio-pendientes` | la misma, por el ocular, laminilla de cebolla a 40× | deluxe | Cada cuánto la calidad automática cambia la resolución del campo (676 ↔ 507 px en 390 px de ancho) mientras se enfoca: en la prueba pasó a medio barrido con la tarjeta de la PC | Que no cambie más de una vez por barrido de enfoque ni se note un brinco |
+| A · `motores/microscopio-seis` | `plantilla/interactivos/microscopio-demo/` sin `?captura=` (con misterio y Guíame de 17 pasos) y por el ocular | ligera; después alta y deluxe | Cuadros por segundo moviendo el tornillo grande y el chico (cada cuadro con cambios llama a Ollin: `aOllin` + `darPasos(1)`); arranque (la página carga ahora el núcleo de Ollin, la óptica y el cuaderno); tiempo de «Al cuaderno» (copia el campo a JPEG de 1024 px) | los de la pieza: 30 cuadros por segundo en ligera; arranque sin subir más de 10 % contra `integracion/ronda-2` |
 
 ## Cuentas sin turno (23 dic, rama `motores/microscopio-pendientes`)
 
@@ -99,15 +107,21 @@ Para medir célula y paramecio basta correr sus suites **sin** `SIN_MEDIR=1` (`s
 | F · `diseno/pagina` | la misma, con `GPU=0 SOLO=fluidez` en `probar-salon.mjs` | ligera, dibujo por software | Lo mismo. **Es la que más probablemente no pase**: con la PC ocupada dio 11 en el viaje y 17 en el salón. Las cuentas son 8 de 55 ms, así que lo caro es dibujar: 119,000 triángulos, el contorno de tinta y el lienzo a toda la pantalla | 30 cuadros por segundo o más |
 | F · `diseno/pagina` | `plantilla/interfaz/` (muestrario), direcciones A y B sobre el microscopio en uso, 390×844 | ligera | Cuadros por segundo con vidrio y sin él (`data-nitido`). A desenfoca 41 % de la pantalla y B 6 % | 30 cuadros por segundo o más |
 
-## Cuentas sin turno (23 dic, rama `diseno/pagina`, con maqueta y salón vivo)
+## Cuentas sin turno (23 dic, rama `diseno/pagina`, con ventana y luz horneadas)
 
-| Celular, 390×844 | Inicio, con mantas | Inicio, destapado | Salón, con mantas | Salón, al atardecer | Peor punto del viaje, destapado | Tope |
-|---|---|---|---|---|---|---|
-| Triángulos | 105,254 | 116,452 | 119,469 | 119,909 | 119,162 | 120,000 |
-| Llamadas de dibujo | 86 | 95 | 144 | sin contar | 147 | 200 |
+| Celular, 390×844 | Inicio, con mantas | Salón, con mantas | Peor punto del viaje, destapado | Con la maqueta de G al tope | Tope |
+|---|---|---|---|---|---|
+| Triángulos | 105,254 | 117,357 | 117,050 | 119,217 | 120,000 |
+| Llamadas de dibujo | 86 | 143 | 146 | sin contar | 200 |
 
-- **Queda menos de 1 % de margen en el salón.** Cualquier objeto nuevo obliga a quitar otro o a aligerar a los alumnos.
-- **Descarga:** inicio, 843 KB (modelos 564, código comprimido 214, fuente 48). El salón se baja aparte, solo si se pide: 369 KB de modelos y
-  192 KB de código que ya viene, en parte, con el inicio. No hay un tope de descarga fijado para esta página.
-- **Texturas:** 3 en memoria en el inicio y 9 en el salón. No hay un tope fijado.
-- De `probar-pagina` y `probar-salon` del 23 dic; «destapado» y «atardecer», de capturas sueltas del mismo día.
+- **Con la maqueta de G al tope queda menos de 1 % de margen en el salón.** Cualquier objeto nuevo obliga a quitar otro. La cifra de G es una suma: 117,357 más los 1,860 que le faltan a la maqueta provisional para llegar a 3,000.
+- **Descarga:** inicio, 868 KB (modelos 564, código comprimido 215, fuente 48). El salón se baja aparte, solo si se pide: 369 KB de modelos, 178 KB de luz y ventana (tope 600) y 191 KB de código que ya viene, en parte, con el inicio.
+- **Texturas:** 3 en memoria en el inicio y 14 en el salón. No hay un tope fijado. La más grande, la pared, mide 2048×964.
+- De `probar-pagina` y `probar-salon` del 23 dic. **Rendimiento sin medir** con la luz nueva: los 119 cuadros por segundo del celular de Gato son de la versión anterior.
+
+## Cuentas sin turno (23 dic, rama `motores/microscopio-seis`)
+
+Sin modelos ni texturas nuevas (mismos paquetes de arriba). El código de la página al abrir (`armado/demo.js`) pasó de
+1,110,707 a 1,166,723 bytes sin comprimir (55 KB más): entran el núcleo de Ollin con el módulo de óptica y su tabla, el cuaderno
+(`kit/cuaderno.js`), la ficha del instrumento y `tlamatini.json`. `kit/cuaderno.css` es una hoja más al abrir.
+Llamadas de dibujo y triángulos: sin cambio (no se tocó el 3D). **Rendimiento sin medir.**

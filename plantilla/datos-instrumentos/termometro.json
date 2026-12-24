@@ -30,7 +30,7 @@
     { "id": "temperatura_del_bulbo", "nombre": "Temperatura real del bulbo", "unidad": "°C", "min": -10, "max": 110, "inicial": 23, "nota": "lo que rodea al bulbo: aire, agua, el vidrio del vaso si lo toca, o un dedo", "lo_cambia": "la calcula la página (ver «fisica»)" },
     { "id": "lectura", "nombre": "Temperatura que marca la columna", "unidad": "°C", "min": -10, "max": 110, "paso": 0.1, "inicial": 23, "lo_cambia": "la calcula la página: se acerca a temperatura_del_bulbo poco a poco (ver «fisica»)" },
     { "id": "temperatura_del_agua", "nombre": "Temperatura del agua del vaso", "unidad": "°C", "min": 0, "max": 100, "inicial": 23, "lo_cambia": "la flama la sube hasta ebullicion; sin flama baja hacia el aire; con hielo se queda en 0 °C mientras se funde" },
-    { "id": "ebullicion", "nombre": "Temperatura a la que hierve el agua en la escuela", "unidad": "°C", "inicial": 93, "verificar": true, "nota": "≈ 92–93 °C en la Ciudad de México (2 240 m), sin fuente primaria leída; a nivel del mar, 100 °C. Ajustar con una lectura real" },
+    { "id": "ebullicion", "nombre": "Temperatura a la que hierve el agua en el lugar elegido", "unidad": "°C", "inicial": 92.6, "nota": "la da Ollin (kit/ollin/lugares.js) con el lugar de Ajustes, igual que en el mechero; 92.6 es el lugar de por omisión, la Ciudad de México (2 240 m). Es un cálculo con la altitud (atmósfera estándar y tabla de vapor), no una medición. En la playa, cerca de 100" },
     { "id": "ambiente", "nombre": "Temperatura del aire", "unidad": "°C", "inicial": 23, "verificar": true },
     { "id": "inmersion_mm", "nombre": "Cuánto está sumergido", "unidad": "mm", "min": 0, "max": 80, "inicial": 0, "lo_cambia": "bajar o subir el termómetro con la pinza (control bajar); es lo que queda bajo el nivel del agua" },
     { "id": "toca", "nombre": "El bulbo toca", "tipo": "estado", "valores": ["nada", "fondo"], "inicial": "nada", "lo_cambia": "bajarlo hasta el fondo del vaso lo vuelve fondo" },
@@ -45,12 +45,12 @@
     { "id": "hielo", "nombre": "Hielo que falta fundir", "unidad": "min", "min": 0, "max": 3, "inicial": 0, "lo_cambia": "servir hielo con agua lo pone en 3 min de flama" },
     { "id": "llave", "nombre": "Llave del gas del mechero", "unidad": "grados", "min": 0, "max": 90, "inicial": 0, "lo_cambia": "girar la palanca roja de la llave de la mesa (arrastre en arco; un toque da un cuarto de vuelta): 90 = abierta, en línea con la manguera; 0 = cerrada, cruzada. Las reglas del mechero son las de mechero.json (quemador.js)" },
     { "id": "collarin", "nombre": "Collarín del aire", "unidad": "grados", "min": 0, "max": 90, "inicial": 0, "lo_cambia": "girar el collarín, el anillo con ventanas abajo del tubo (arrastre de lado; un toque lo abre a 60° o lo cierra): 0 = sin aire (flama amarilla)" },
-    { "id": "cerillo", "nombre": "El cerillo", "tipo": "estado", "valores": ["guardado", "encendido_lejos", "encendido_en_la_boca"], "inicial": "guardado", "lo_cambia": "tocar la caja de cerillos lo raspa y prende; se arrastra a la boca del tubo (o se toca el tubo); arde 18 s (verificar)" },
+    { "id": "cerillo", "nombre": "El cerillo", "tipo": "estado", "valores": ["guardado", "encendido_lejos", "encendido_en_la_boca"], "inicial": "guardado", "lo_cambia": "tocar la caja de cerillos lo raspa y prende; se arrastra a la boca del tubo (o se toca el tubo); arde lo que diga VIDA_CERILLO (mechero/valores.js), calibración" },
     { "id": "encendido", "nombre": "El mechero prendió", "valores": [false, true], "inicial": false, "lo_cambia": "prende si sale gas y el cerillo está en la boca; se apaga al cerrar la llave (o si sopla de más)" },
     { "id": "gas_suelto_s", "nombre": "Gas que salió sin arder", "unidad": "s", "inicial": 0, "lo_cambia": "suma los segundos con gas y sin flama; con la llave cerrada baja 1 s cada 2 s (se ventila)" },
     { "id": "tubo_caliente", "nombre": "El tubo está caliente", "valores": [false, true], "inicial": false, "lo_cambia": "desde 20 s de flama (3 s si se cala) y hasta 120 s después de apagar (verificar)" },
-    { "id": "llamarada", "nombre": "Llamarada", "valores": [false, true], "inicial": false, "lo_cambia": "la pone la página 1.5 s cuando llega el cerillo con más de 3 s de gas suelto" },
-    { "id": "huele_a_gas", "nombre": "Huele a gas", "valores": [false, true], "inicial": false, "lo_cambia": "más de 10 s de gas sin arder; se quita cuando se ventila (gas suelto < 4 s)" },
+    { "id": "llamarada", "nombre": "Llamarada", "valores": [false, true], "inicial": false, "lo_cambia": "la pone la página 1.5 s cuando llega el cerillo y el gas que se juntó prende de golpe, según Ollin" },
+    { "id": "huele_a_gas", "nombre": "Huele a gas", "valores": [false, true], "inicial": false, "lo_cambia": "cualquier gas sin flama, con la llave poco o muy abierta; se quita con la llave cerrada y el gas ya disperso (Ollin)" },
     { "id": "cerillo_consumido", "nombre": "El cerillo se consumió en los dedos", "valores": [false, true], "inicial": false, "lo_cambia": "la pone la página 1.5 s" },
     { "id": "flama_calada", "nombre": "La flama se caló", "valores": [false, true], "inicial": false, "lo_cambia": "la pone la página al calarse (aire > 85 % con gas < 40 %)" },
     { "id": "flama_sopla", "nombre": "La flama sopló y se apagó", "valores": [false, true], "inicial": false, "lo_cambia": "la pone la página cuando se apaga sola (aire > 85 % con gas ≥ 40 % durante 2.5 s)" },
@@ -84,7 +84,7 @@
   ],
   "fisica": [
     { "id": "respuesta_termica", "formula": "la lectura se acerca a temperatura_del_bulbo poco a poco: cada 3 s recorre la mitad de lo que le falta (ilustrativo; el tiempo real no está publicado)" },
-    { "id": "calentar", "formula": "con flama: temperatura_del_agua = 110 − (110 − T0) × e^(−t / 5 min), tope en ebullicion; sin flama se enfría hacia el aire en ≈ 25 min", "nota": "ilustrativo: de 23 °C a 93 °C en ≈ 8 min; el volumen no cambia la rapidez (falta medirlo con el vaso y la flama de la escuela)" },
+    { "id": "calentar", "formula": "con flama: temperatura_del_agua = 110 − (110 − T0) × e^(−t / 5 min), tope en ebullicion; sin flama se enfría hacia el aire en ≈ 25 min", "nota": "ilustrativo: de 23 °C a 92.6 °C en ≈ 8 min; el volumen no cambia la rapidez (falta medirlo con el vaso y la flama de la escuela)" },
     { "id": "error_por_inmersion", "formula": "si inmersion_mm < 76: marca de menos 2 °C × (76 − inmersion_mm) ÷ 76 × (agua − aire) ÷ (100 − aire)", "nota": "es de inmersión parcial: está hecho para sumergirse hasta la línea de 76 mm. En el vaso de 250 mL con 200 mL caben ≈ 57 mm: el error queda abajo de 0.6 °C" },
     { "id": "error_por_tocar", "formula": "si toca == fondo y hay flama: el bulbo está a la temperatura del agua + 6 °C (mide el vidrio caliente)" },
     { "id": "dedo", "formula": "con un dedo en el bulbo, el bulbo va hacia 34 °C" },
@@ -167,7 +167,7 @@
     { "id": "orilla", "etiqueta": "Dejarlo en la orilla de la mesa", "cuando": "en_la_orilla", "consecuencia": "Rueda y cae.", "sonido": "vidrio roto", "se_corrige": "Dejarlo lejos de la orilla o en su estuche." },
     { "id": "columna_cortada", "etiqueta": "Medir con la columna cortada", "cuando": "respondio y columna_cortada", "consecuencia": "La columna se ve en dos tramos con un hueco: la lectura sale varios grados arriba.", "se_corrige": "Avisar: se reúne con golpecitos suaves, en vertical." },
     { "id": "gas_antes", "etiqueta": "Abrir el gas antes del cerillo", "cuando": "llamarada", "consecuencia": "Llamarada: una bola de fuego breve en la boca del tubo, más grande cuanto más gas se juntó; la pantalla destella.", "sonido": "flamazo (CC0)", "se_corrige": "Primero el cerillo encendido en la boca y luego se abre el gas, despacio." },
-    { "id": "fuga", "etiqueta": "Dejar salir el gas sin flama", "cuando": "huele_a_gas", "consecuencia": "Aviso «Huele a gas» y una nube tenue que crece desde la boca; el cerillo no se puede encender hasta cerrar y ventilar.", "sonido": "siseo del gas (CC0)", "se_corrige": "Cerrar la llave (palanca cruzada) y esperar a que se ventile." },
+    { "id": "fuga", "etiqueta": "Dejar salir el gas sin flama", "cuando": "huele_a_gas", "consecuencia": "Aviso «Huele a gas» y una nube tenue que crece desde la boca; el cerillo no se puede encender hasta cerrar y ventilar.", "sonido": "siseo del gas (CC0)", "se_corrige": "No encender nada ni tocar apagadores. Si se puede sin riesgo, cerrar la llave. Avisar al maestro y salir: él se encarga de ventilar." },
     { "id": "cerillo_consumido", "etiqueta": "Dejar que el cerillo se consuma en la mano", "cuando": "cerillo_consumido", "consecuencia": "El cerillo se apaga en los dedos (aviso «¡Ay!») y hay que raspar otro.", "se_corrige": "Encender el cerillo solo cuando ya se va a abrir el gas." },
     { "id": "calentar_con_amarilla", "etiqueta": "Calentar con la flama amarilla", "cuando": "hollin", "consecuencia": "El fondo del vaso se cubre de hollín negro y el agua casi no se calienta.", "se_corrige": "Abrir el collarín hasta que la flama sea azul." },
     { "id": "calada", "etiqueta": "Flama calada (aire de más con poco gas)", "cuando": "flama_calada", "consecuencia": "La flama se mete al tubo y arde abajo, junto a la boquilla, con un ruido ronco; el tubo se pone al rojo.", "sonido": "flama ronca", "se_corrige": "Cerrar el gas, esperar y volver a encender con menos aire." },
@@ -187,7 +187,7 @@
       { "id": "hielo", "nombre": "Hielo con agua", "temperatura_C": 0, "nota": "punto de fusión del agua" },
       { "id": "ambiente", "nombre": "Agua de la llave", "temperatura_C": 20, "verificar": true, "nota": "depende del día: medirla" },
       { "id": "tibia", "nombre": "Agua tibia", "temperatura_C": 40, "verificar": true },
-      { "id": "hirviendo", "nombre": "Agua hirviendo", "temperatura_C": 93, "nota": "en la Ciudad de México (2 240 m), ≈ 92–93 °C (sin fuente primaria leída); a nivel del mar, 100 °C", "verificar": true },
+      { "id": "hirviendo", "nombre": "Agua hirviendo", "temperatura_C": 92.6, "nota": "en la Ciudad de México, unos 93 °C (cálculo de Ollin con la altitud); en la playa, cerca de 100 °C" },
       { "id": "mezcla", "nombre": "Mezcla de agua caliente y fría", "temperatura_C": null, "nota": "equilibrio térmico: queda en un valor intermedio (ver calorímetro)" }
     ],
     "lecturas_reales": [
@@ -240,5 +240,56 @@
 
   "arranque_guia": { "sujeto": "mesa", "volumen_del_vaso": 0, "ojos": 80, "nota": "Guíame arranca con el termómetro en su estuche, el vaso vacío y el mechero apagado" },
   "arranque_usar": { "sujeto": "pinza", "volumen_del_vaso": 200, "nota": "fuera de Guíame: el termómetro en la pinza, arriba del vaso con 200 mL de agua de la llave" },
-  "orden_guiame": ["revisar", "sujetar", "agua", "bajar", "cerca", "ojos", "leer", "cerillo", "boca", "gas", "azul", "anotar", "hervir", "concluir", "apagar", "sacar", "enfriar", "guardado"]
+  "orden_guiame": ["revisar", "sujetar", "agua", "bajar", "cerca", "ojos", "leer", "cerillo", "boca", "gas", "azul", "anotar", "hervir", "concluir", "apagar", "sacar", "enfriar", "guardado"],
+
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿Hasta dónde se calienta el agua?",
+      "texto": "Dejas una olla destapada en la lumbre. El agua hierve y hierve. Si la dejas más y más tiempo, ¿llegará a 200 grados?"
+    },
+    "predicciones": [
+      {
+        "id": "altura",
+        "antes_de": "cerillo",
+        "compara_tras": "hervir",
+        "pregunta": "La Ciudad de México está muy arriba del nivel del mar. Ahí, ¿a cuántos grados hierve el agua?",
+        "opciones": [
+          {
+            "texto": "Antes de llegar a 100",
+            "si": "ebullicion < 99"
+          },
+          {
+            "texto": "A 100 exactos",
+            "si": "ebullicion entre 99 y 101"
+          },
+          {
+            "texto": "Después de pasar de 100",
+            "si": "ebullicion > 101"
+          }
+        ],
+        "porque": "En un lugar alto, el aire aprieta menos el agua. Por eso hierve a menos grados. En la playa hierve cerca de 100."
+      },
+      {
+        "id": "sigue",
+        "antes_de": "anotar",
+        "compara_tras": "concluir",
+        "pregunta": "Cuando el agua ya esté hirviendo, vas a dejar la flama igual. ¿Qué hará el termómetro?",
+        "opciones": [
+          {
+            "texto": "Seguirá subiendo",
+            "si": "temperatura_del_agua > ebullicion + 0.5"
+          },
+          {
+            "texto": "Se quedará en el mismo número",
+            "si": "abs(temperatura_del_agua - ebullicion) <= 0.5"
+          },
+          {
+            "texto": "Empezará a bajar",
+            "si": "temperatura_del_agua < ebullicion - 0.5"
+          }
+        ],
+        "porque": "Al hervir, el calor ya no sube la temperatura: convierte el agua en vapor. Por eso el agua de esa olla nunca llega a 200 grados."
+      }
+    ]
+  }
 }

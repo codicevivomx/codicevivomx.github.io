@@ -18,11 +18,15 @@
 // violento (§2.7), hollín y daño por temperatura (grietas, quemado). El gasto de gas (1.2.0, 18 dic) sale
 // de la llave con un gasto máximo de CALIBRACIÓN («verificar»: medición T8); el gas que no arde se junta cerca de la boca
 // (`gas_suelto_g`) y se dispersa solo. Sin `flama.gasto_max_g_s` en la calibración, los campos de gas se leen null.
-// Llamarada (1.3.0, 19 dic): si al prender el gas suelto está entre los límites de inflamabilidad del propano (2.1 % a 9.5 %
-// en volumen, dentro de `flama.llamarada.volumen_L` junto a la boca), sale el evento «llamarada» y ese gas se quema.
+// Llamarada (1.3.0, 19 dic; 1.5.0, 24 dic): si al prender el gas suelto llega al límite inferior del propano (2.1 % en
+// volumen, dentro de `flama.llamarada.volumen_L` junto a la boca), sale el evento «llamarada» y ese gas se quema. Arriba del
+// límite superior (9.5 %) también: el centro de la nube no arde, pero su orilla se mezcla con aire y prende (pedido 12 de C).
+// Derramar (1.5.0): `M.derramar(id, { masa_g })` saca de la mesa líquido y disuelto con su calor; van al ambiente, asentados.
 // Tipo de flama (1.4.0, 19 dic; Ollin decide y la pieza solo dibuja): la flama que «sopla» sigue prendida, despegada de
 // la boca, `flama.sopla_apaga_s` segundos y entonces se apaga con el gas saliendo; la «calada» da poca potencia
 // (`factor_calada`), no cero. Los cortes son los mismos de la pieza del mechero (calibración, «verificar»).
+// Dentro de la flama azul (1.6.0, 24 dic, pedido 24 de C): `cono_m` en la vista de la flama y `M.enFlama(id, [x, y, z])`, que dice en qué
+// parte cae un punto (cono, pared, punta, envoltura) y qué temperatura hay. Solo contesta: no cambia a quién calienta la flama.
 import datos from "./datos/termico.json" with { type: "json" };
 import { presionDeAltitud_Pa } from "./ambiente.js";
 
@@ -44,7 +48,7 @@ const noNeg = (/** @type {any} */ v, /** @type {string} */ que) => { if (num(v, 
 
 /** @type {import("./nucleo.js").Modulo} */
 export const termico = {
-  id: "termico", version: "1.4.0", interfaz: 1, requiere: [],
+  id: "termico", version: "1.6.1", interfaz: 1, requiere: [],
   libros: {
     energia: { unidad: "J" },
     masa: { unidad: "kg", porSustancia: SUST, partes: PARTES, noNegativa: true },
@@ -100,7 +104,7 @@ export const termico = {
     llamarada: { atencion: true, causa(ctx, e, i, dato) {
       const g = ctx.mio.gas; if (!g) return null;
       return { causa: "gas_suelto_en_rango", datos: { gas_fraccion: dato, limite_inferior: g.lie, limite_superior: g.lse, volumen_L: g.vol_m3 * 1e3 },
-        regla: "limite_inferior <= gas_fraccion <= limite_superior al prender", que_lo_cambiaria: [{ que: "gas_fraccion", hacia: "menos", hasta: g.lie }] };
+        regla: "gas_fraccion >= limite_inferior al prender (arriba del superior prende por la orilla de la nube)", que_lo_cambiaria: [{ que: "gas_fraccion", hacia: "menos", hasta: g.lie }] };
     } },
     peligro_aviso: { umbral: true, entra: "lo más caliente cerca de la mano llega a peligro.aviso_C (o baja de rojo a aviso)", sale: "baja de aviso_C − histeresis_C", evento_salida: "peligro_pasa" },
     peligro_rojo: { umbral: true, atencion: true, entra: "llega a peligro.rojo_C", sale: "baja de rojo_C − histeresis_C" },
@@ -113,9 +117,10 @@ export const termico = {
     { que: "El alambre delgado sigue una exponencial de calibración", deja_de_valer: "otra flama que la azul de 1300 °C, otro grosor, alambre a medias dentro de la flama", hace: "solo calienta en la flama azul; cada grosor es una fila de la tabla «alambres»; se aleja ≤ 27 °C del modelo completo" },
     { que: "Método de primer orden (Euler implícito)", deja_de_valer: "algo cambia más rápido que el paso de 50 ms", hace: "llega al mismo final y conserva la energía; el camino se suaviza" },
     { que: "La flama es una zona con potencia de calibración", deja_de_valer: "viento, varias flamas sobre un mismo cuerpo", hace: "cada cuerpo recibe de una sola flama; el viento no se simula" },
+    { que: "El cono de gas sin quemar es una pregunta (M.enFlama), no una zona fría para los cuerpos", deja_de_valer: "un cuerpo chico puesto justo adentro del cono", hace: "la zona caliente lo calienta como siempre; la pieza que entra a la flama pregunta con M.enFlama. El alto del cono sale de una rapidez del gas supuesta" },
     { que: "Tipo de flama por cortes de calibración", deja_de_valer: "se quiere el mechero real: los cortes del collarín, cuánto calienta la calada y cuánto dura la que sopla no tienen fuente", hace: "luminosa, azul, calada o sopla según collarín y llave; la calada y la que sopla calientan una fracción de la azul (factor_calada, factor_sopla) en la misma zona; la que sopla se apaga a los sopla_apaga_s. La calada no calienta el tubo del mechero (no es un cuerpo de Ollin todavía)" },
     { que: "Gasto de gas de calibración", deja_de_valer: "se quiere el gasto real del mechero de la escuela o su relación con la potencia útil", hace: "gas_g_s = gasto_max_g_s × llave / llave_max (lineal); gasto_max_g_s es de prueba, «verificar» (T8). La potencia útil sigue saliendo de potencia_util_W, no del gasto" },
-    { que: "Gas suelto como un solo número cerca de la boca", deja_de_valer: "importa dónde está el gas (corrientes, cuarto cerrado) o la llamarada", hace: "se junta lo que no arde y se dispersa con τ = gas_ventila_s. La llamarada es un evento al prender (fracción de gas en flama.llamarada.volumen_L, un supuesto, entre los límites del propano): no tiene tamaño, forma ni calor, y solo la prende la flama del propio quemador" },
+    { que: "Gas suelto como un solo número cerca de la boca", deja_de_valer: "importa dónde está el gas (corrientes, cuarto cerrado) o la llamarada", hace: "se junta lo que no arde y se dispersa con τ = gas_ventila_s. La llamarada es un evento al prender (fracción de gas en flama.llamarada.volumen_L, un supuesto, desde el límite inferior del propano; arriba del superior prende por la orilla de la nube, que no se dibuja aparte): no tiene tamaño, forma ni calor, y solo la prende la flama del propio quemador" },
     { que: "Convección al aire y películas con coeficiente constante", deja_de_valer: "corriente fuerte; líquido hirviendo o agitado", hace: "calibración; se declara" },
     { que: "Lo disuelto sube el punto de ebullición con la cuenta ideal", deja_de_valer: "salmuera concentrada (al saturar da +5.7 °C y lo medido es +8.3 °C)", hace: "se declara en la ficha" },
     { que: "Mezclas de líquidos con la cuenta ideal", deja_de_valer: "agua con alcohol (sin coeficientes de actividad con fuente)", hace: "marca «no_se_simula»: la ebullición es solo una tendencia" },
@@ -150,12 +155,13 @@ export const termico = {
       hPel: noNeg(t.h_pelicula_W_m2K, "termico.h_pelicula_W_m2K"), hSeco: noNeg(t.h_seco_W_m2K, "termico.h_seco_W_m2K"), ke: noNeg(t.k_e_kg_s_m2_Pa, "termico.k_e_kg_s_m2_Pa"), kd: noNeg(t.k_d_1_s, "termico.k_d_1_s"),
       util: noNeg(t.potencia_util_W, "termico.potencia_util_W"), fl: (noNeg(t.flama.factor_calada, "termico.flama.factor_calada"), noNeg(t.flama.factor_sopla, "termico.flama.factor_sopla"), noNeg(t.flama.sopla_apaga_s, "termico.flama.sopla_apaga_s"), t.flama), cal: t.caliente_C, casi: t.casi_seco_mL, contacto: t.contacto_W_m2K, pel: ctx.cal("peligro"),
       zonaAzul_K: T_REF + datos.flama.azul_punta_C.valor_min,
+      cono: t.flama.cono ? { radio: noNeg(t.flama.cono.radio_m, "termico.flama.cono.radio_m"), rapidez: noNeg(t.flama.cono.rapidez_max, "termico.flama.cono.rapidez_max"), pared: noNeg(t.flama.cono.pared_m, "termico.flama.cono.pared_m"), punta: noNeg(t.flama.cono.punta_m, "termico.flama.cono.punta_m") } : null,
       gas: t.flama?.gasto_max_g_s === undefined ? null : { max: noNeg(t.flama.gasto_max_g_s, "termico.flama.gasto_max_g_s"), tau: noNeg(t.flama.gas_ventila_s, "termico.flama.gas_ventila_s") || 1,
         vol_m3: t.flama.llamarada ? noNeg(t.flama.llamarada.volumen_L, "termico.flama.llamarada.volumen_L") * 1e-3 : 0, lie: t.flama.llamarada ? noNeg(t.flama.llamarada.limite_inferior, "termico.flama.llamarada.limite_inferior") : 0, lse: t.flama.llamarada ? noNeg(t.flama.llamarada.limite_superior, "termico.flama.llamarada.limite_superior") : 0 },
       // trabajo del paso: todo reservado aquí
       A: f64(N * N), b: f64(N), x: f64(N), T: f64(N), C: f64(N), Gr: f64(N), Gi: f64(N), src: f64(N), act: new Uint8Array(N), fijo: new Uint8Array(N), teb: f64(N), md: f64(N * NS), xs: f64(NS), ord: new Int32Array(N),
       cuAire: i32(N), cuRad: i32(N), cuFuente: i32(N), cuFlama: /** @type {Map<number, number>} */ (new Map()), cuPar: i32(N * N), cuInt: i32(N), cuSeco: i32(N),
-      cuVapE: i32(N), cuVapM: i32(N * NS), cuResE: i32(N), cuResM: i32(N * NS), cuDis: i32(N * NS), cuCri: i32(N * NS), cuPonE: i32(N), cuPonM: i32(N * NS * 3),
+      cuVapE: i32(N), cuVapM: i32(N * NS), cuResE: i32(N), cuResM: i32(N * NS), cuDis: i32(N * NS), cuCri: i32(N * NS), cuPonE: i32(N), cuPonM: i32(N * NS * 3), cuDerE: i32(N), cuDerM: i32(N * NS * 2),
       cuVerE: /** @type {Map<number, number>} */ (new Map()), cuVerM: /** @type {Map<number, number>} */ (new Map()),
     };
     for (let s = 0; s < NS; s++) {
@@ -211,6 +217,8 @@ export const termico = {
         m.cuDis[i * NS + s] = ctx.cuenta(L, i, SOL, i, DIS, "disolver"); m.cuCri[i * NS + s] = ctx.cuenta(L, i, DIS, i, SOL, "cristalizar");
         for (let p = 0; p < 3; p++) m.cuPonM[(i * NS + s) * 3 + p] = ctx.cuenta(L, m.iEst, p, i, p, "poner");
       }
+      m.cuDerE[i] = ctx.cuenta("energia", i, 0, m.iAmb, 0, "derramar");
+      for (let s = 0; s < NS; s++) for (let p = 0; p < 2; p++) m.cuDerM[(i * NS + s) * 2 + p] = ctx.cuenta(`masa:${SUST[s]}`, i, p, m.iAmb, p, "derramar");
       for (let j = 0; j < N; j++) if (j !== i && ents[j].clase === "contenido") {
         m.cuVerE.set(i * N + j, ctx.cuenta("energia", i, 0, j, 0, "verter"));
         for (let s = 0; s < NS; s++) for (let p = 0; p < 2; p++) m.cuVerM.set(((i * N + j) * NS + s) * 2 + p, ctx.cuenta(`masa:${SUST[s]}`, i, p, j, p, "verter"));
@@ -395,6 +403,8 @@ export const termico = {
           if (sat && !e[m.o_saturado + i]) { e[m.o_saturado + i] = 1; ctx.emitir(m.evs.se_satura, de[i], 0); } else if (!sat) e[m.o_saturado + i] = 0;
           if (cris && !e[m.o_cristales + i]) { e[m.o_cristales + i] = 1; ctx.emitir(m.evs.cristaliza, de[i], 0); } else if (!cris) e[m.o_cristales + i] = 0;
         }
+      } else {      // ya estaba seco y le pusieron algo «disuelto»: sin líquido no hay en qué, queda sólido (reporte de C)
+        for (let s = 0; s < NS; s++) { const d = e[casM[s * 3 + 1] + i]; if (d > 0) ctx.mover(m.cuCri[i * NS + s], d); }
       }
       // eventos de umbral con histéresis: 4 pasos seguidos para «hierve», 20 para «deja de hervir» (§4.3)
       const r = e[m.o_racha + i];
@@ -480,7 +490,8 @@ export const termico = {
       // gas (18 dic): lo que sale por la boca y lo que se juntó sin arder. gas_sale 0–1 es el mismo gasto sobre el máximo
       // (para el siseo); gasto_max es de calibración, «verificar» (T8)
       o.gas_g_s = m.gas ? e[m.o_gas_g_s + i] : null; o.gas_sale = m.gas ? e[m.o_gas_g_s + i] / (m.gas.max || 1) : null; o.gas_suelto_g = m.gas ? e[m.o_gas_suelto_g + i] : null;
-      const fr = m.gas && m.gas.vol_m3 > 0 ? fraccionGas(m, e, i) : null; o.gas_fraccion = fr; o.gas_inflamable = fr === null ? null : fr >= m.gas.lie && fr <= m.gas.lse;
+      const fr = m.gas && m.gas.vol_m3 > 0 ? fraccionGas(m, e, i) : null; o.gas_fraccion = fr; o.gas_inflamable = fr === null ? null : fr >= m.gas.lie;
+      o.cono_m = altoCono(m, e, i);                                                                       // null: no es azul, o la calibración no trae «cono»
       o.zona_caliente_C = tf === 2 ? m.zonaAzul_K - T_REF : null;                                         // flama amarilla: «verificar»
     } else if (i === m.iMano) {
       o.temperatura_C = e[m.o_mano_K + i] - T_REF; o.nivel = NIVELES[e[m.o_mano_nivel + i]]; o.causa = e[m.o_mano_causa + i] >= 0 ? ctx.entidades[e[m.o_mano_causa + i]].id : null; o.sostiene = e[m.o_sostiene + i] >= 0 ? ctx.entidades[e[m.o_sostiene + i]].id : null;
@@ -541,6 +552,24 @@ export const termico = {
       const tC = T - T_REF;
       return { temperatura_C: tC, nivel: tC >= m.pel.rojo_C ? "rojo" : tC >= m.pel.aviso_C ? "aviso" : "ninguno", causa };
     },
+    /**
+     * Qué hay en un punto de la flama azul. `p`: [x, y, z] en metros, en la misma mesa que la boca del mechero.
+     * Regresa { zona, temperatura_C: [mín, máx] | null, prende, honda_m }. honda_m: cuánto falta para la pared; positivo, dentro del cono.
+     * temperatura_C es null donde no hay fuente (la pared y la envoltura): no se inventa. Fuera, o con otra flama que la azul: zona «fuera».
+     */
+    enFlama(ctx, e, id, p) {
+      const m = ctx.mio, i = ctx.indice(id); if (m.tipo[i] !== 3) throw new Error(`Ollin: «${id}» no es una flama`);
+      const [x, y, z] = [num(p?.[0], "x"), num(p?.[1], "y"), num(p?.[2], "z")], alto = altoCono(m, e, i), fuera = { zona: "fuera", temperatura_C: null, prende: false, honda_m: null };
+      if (alto === null || !e[m.o_con_pos + i]) return fuera;
+      const dx = x - e[m.o_pos_x + i], dz = z - e[m.o_pos_z + i], r = Math.sqrt(dx * dx + dz * dz), dy = y - e[m.o_pos_y + i], R = m.cono.radio;
+      // distancia a la pared inclinada (la recta que va de la orilla de la boca a la punta)
+      const honda = (R * (alto - dy) - r * alto) / Math.sqrt(R * R + alto * alto), punta = Math.sqrt(r * r + (dy - alto) * (dy - alto)) <= m.cono.punta;
+      if (dy < 0) return fuera;                                        // debajo de la boca: es el tubo
+      if (punta) return { zona: "punta", temperatura_C: [datos.flama.azul_punta_C.valor_min, datos.flama.azul_punta_C.valor_max], prende: true, honda_m: honda };
+      if (Math.abs(honda) <= m.cono.pared / 2) return { zona: "pared", temperatura_C: null, prende: true, honda_m: honda };
+      if (honda > 0) return { zona: "cono", temperatura_C: [datos.flama.azul_cono_C.valor_min, datos.flama.azul_cono_C.valor_max], prende: false, honda_m: honda };
+      return r <= m.fl.zona.radio_m && dy <= m.fl.zona.alto_max_m ? { zona: "envoltura", temperatura_C: null, prende: true, honda_m: honda } : { ...fuera, honda_m: honda };
+    },
     /** Los umbrales de peligro que usa el motor (para que quien avisa no los repita). */
     umbralesPeligro(ctx) { const p = ctx.mio.pel; return { aviso_C: p.aviso_C, rojo_C: p.rojo_C, histeresis_C: p.histeresis_C, radio_m: p.radio_m }; },
   },
@@ -600,13 +629,17 @@ export const termico = {
         return [a, b, noNeg(q.masa_g, "masa_g") * 1e-3];
       },
       aplicar(ctx, e, v) {
-        const m = ctx.mio, a = v[0], b = v[1], c = capacidad(m, e, a); let total = 0;
-        for (let s = 0; s < NS; s++) total += e[m.casM[s * 3] + a] + e[m.casM[s * 3 + 1] + a];
-        if (!(total > 0)) return;
-        const f = v[2] >= total ? 1 : v[2] / total, dT = e[m.casE + a] / c; let q = 0;
-        for (let s = 0; s < NS; s++) for (let p = 0; p < 2; p++) { const kg = e[m.casM[s * 3 + p] + a] * f; if (kg > 0) { ctx.mover(m.cuVerM.get(((a * m.N + b) * NS + s) * 2 + p), kg); q += ctx.movido[0] * (p === LIQ ? m.cl[s] : m.cs[s]) * dT; } }
-        ctx.mover(m.cuVerE.get(a * m.N + b), q);
+        const m = ctx.mio, ab = v[0] * m.N + v[1];
+        sacar(ctx, e, v[0], v[2], (s, p) => m.cuVerM.get((ab * NS + s) * 2 + p), m.cuVerE.get(ab));
       },
+    },
+    /** M.derramar("tubo", { masa_g }) — líquido y disuelto que salen de la mesa (un brinco, un derrame), con su calor */
+    derramar: {
+      preparar(ctx, id, q = {}) {
+        const c = ctx.mio.cont[ctx.indice(id)]; if (!(c >= 0)) throw new Error(`Ollin: «${id}» no es un recipiente (le falta capacidad_mL)`);
+        return [c, noNeg(q.masa_g, "masa_g") * 1e-3];
+      },
+      aplicar(ctx, e, v) { const m = ctx.mio, a = v[0]; sacar(ctx, e, a, v[1], (s, p) => m.cuDerM[(a * NS + s) * 2 + p], m.cuDerE[a]); },
     },
     /** M.contacto("tela", "capsula", { area_cm2, tipo: "apoyado" | "pinza" }) o { conductancia_W_K } */
     contacto: {
@@ -662,9 +695,9 @@ export const termico = {
         e[m.o_util_W + i] = m.util * gas * (tipo === 2 ? 1 : tipo === 1 ? f.factor_amarilla : tipo === 3 ? f.factor_calada : tipo === 4 ? f.factor_sopla : 0);
         if (tipo && !antes) {
           ctx.emitir(m.evs.se_enciende, i, tipo);
-          // llamarada: al llegar la flama, el gas que se juntó sin arder prende de golpe si su mezcla con el aire es inflamable
+          // llamarada: al llegar la flama, el gas que se juntó sin arder prende de golpe si alcanza el límite inferior; arriba del superior, por la orilla
           const fr = fraccionGas(m, e, i);
-          if (m.gas && m.gas.vol_m3 > 0 && fr >= m.gas.lie && fr <= m.gas.lse) { ctx.emitir(m.evs.llamarada, i, fr); e[m.o_gas_suelto_g + i] = 0; }
+          if (m.gas && m.gas.vol_m3 > 0 && fr >= m.gas.lie) { ctx.emitir(m.evs.llamarada, i, fr); e[m.o_gas_suelto_g + i] = 0; }
         } else if (!tipo && antes) ctx.emitir(m.evs.se_apaga, i, antes);
         repartirFlamas(m, e);
       },
@@ -752,6 +785,15 @@ function derivarTodo(ctx, e) {
     if (liq > M_MIN) e[m.o_ebullicion_K + i] = ebullicion(ctx, m, e, i, e[m.xAmb + 1]);
   }
 }
+/**
+ * Alto del cono de gas sin quemar, en metros, o null si la flama no es azul. La llama avanza a paso fijo contra un gas que sube más
+ * rápido, y por eso queda inclinada: sen α = paso ÷ rapidez del gas; más gas, cono más alto. @param {any} m @param {Float64Array} e @param {number} f
+ */
+function altoCono(m, e, f) {
+  if (!m.cono || e[m.o_tipo_flama + f] !== 2) return null;
+  const u = m.cono.rapidez * Math.min(1, e[m.o_llave + f] / m.fl.llave_max_grados), q = u * u - 1;
+  return m.cono.radio * Math.sqrt(q > 0.35 ? q : 0.35);
+}
 /** Qué tan dentro de la zona caliente de la flama f está un punto: 0 a 1, continua (§2.1). @param {any} m @param {Float64Array} e @param {number} f @param {number} x @param {number} y @param {number} z */
 function cercania(m, e, f, x, y, z) {
   if (!e[m.o_con_pos + f]) return 0;
@@ -806,6 +848,16 @@ function peligro(ctx, e) {
     e[m.o_mano_nivel + i] = nivel;
     ctx.emitir(nivel === 2 ? m.evs.peligro_rojo : nivel === 1 ? m.evs.peligro_aviso : m.evs.peligro_pasa, i, tC);      // el evento dice el nivel nuevo; el dato, la temperatura
   }
+}
+/** Saca kg de líquido y disuelto de un contenido, en proporción, y su calor con ellos (verter y derramar). cuM(s, p) y cuE dicen a qué cuenta van.
+ * @param {any} ctx @param {Float64Array} e @param {number} a @param {number} kgs @param {(s: number, p: number) => number} cuM @param {number} cuE */
+function sacar(ctx, e, a, kgs, cuM, cuE) {
+  const m = ctx.mio, c = capacidad(m, e, a); let total = 0, q = 0;
+  for (let s = 0; s < NS; s++) total += e[m.casM[s * 3] + a] + e[m.casM[s * 3 + 1] + a];
+  if (!(total > 0)) return;
+  const f = kgs >= total ? 1 : kgs / total, dT = e[m.casE + a] / c;
+  for (let s = 0; s < NS; s++) for (let p = 0; p < 2; p++) { const kg = e[m.casM[s * 3 + p] + a] * f; if (kg > 0) { ctx.mover(cuM(s, p), kg); q += ctx.movido[0] * (p === LIQ ? m.cl[s] : m.cs[s]) * dT; } }
+  ctx.mover(cuE, q);
 }
 /** Fracción en volumen del gas suelto en el aire junto a la boca (0–1): gramos ÷ densidad del propano como gas ideal a la
  * presión y temperatura del ambiente ÷ volumen de calibración. @param {any} m @param {Float64Array} e @param {number} i */

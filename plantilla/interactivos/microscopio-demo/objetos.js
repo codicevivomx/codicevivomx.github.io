@@ -1,0 +1,198 @@
+// Microscopio · los objetos de la mesa que se llevan con la mano (Maitl, kit/maitl.js; 23 dic): la laminilla, el gotero del
+// aceite y la hoja de papel para lentes. Qué pesan, qué forma tienen y dónde viven lo dice tacto.json.
+//
+// Cada objeto está en un lugar y nada más: en su casa («platina» o «caja», «frasco», «librito»), en la «mano» o en la
+// «mesa». En su casa es de la página (Maitl lo da por encajado): la laminilla sube y baja con la platina. Al cambiar de
+// lugar, el nodo va de donde está a donde sigue en un cuarto de segundo; nunca aparece en otro lado.
+// Maitl mueve unos nodos vacíos («guías»); aquí se acomoda con ellos lo que se ve: el gotero inclinado hacia quien lo usa,
+// el papel recargado en la lente, la laminilla de canto en su ranura.
+import * as THREE from "three";
+import { crearMano } from "../kit/maitl.js";
+import { materialNPR, contorno } from "../kit/npr.js";
+import { MATERIALES } from "../kit/tacto.js";
+
+const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
+const RECARGA = new THREE.Vector3(0.45, 0, 1).normalize();     // eje: la goma queda a la izquierda y un poco al frente
+const giroX = (/** @type {number} */ a) => new THREE.Quaternion().setFromAxisAngle(X, a);
+const limitar = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v));
+
+// medidas del modelo (m; mesa en y = −0.0035), tomadas de los .glb: son del dibujo, no del fenómeno
+const MESA = -0.0035;
+const VIDRIO = 0.0002;                                     // la cara de abajo de la laminilla, sobre el origen de su nodo
+const CAJA = { x: 0.12, y: 0.0265, z: 0.17 }, RANURA = [0.12, 0.011, 0.1692];      // boca de la caja · centro de la ranura libre
+const FRASCO = { x: -0.13, y: 0.0405, z: 0.13 }, PUNTA = 0.05, TAPA = -0.0115;     // boca del frasco · de la punta de la pipeta al origen del gotero · y de ahí a la tapa
+const LIBRITO = { x: 0, y: 0.0014, z: 0.22 };
+const LENTE = { x: 0, y: 0.3258, z: 0.1022 };             // la lente del ocular, donde se apoya el papel
+const GOTA_Z = 0.008;                                      // la punta entra por el frente del cubreobjetos: el objetivo está encima del centro
+const GOTEA_S = 0.5, FROTA_M = 0.05, FROTA_S = 1.2;        // quieto sobre la laminilla para apretar · camino o tiempo de frotar la lente
+const VA_MS = 260;
+
+const NOMBRE = /** @type {Record<string, string>} */ ({ laminilla: "la laminilla", gotero: "el gotero", papel: "el papel para lentes" });
+
+/** @param {Record<string, any>} op */
+export function crearObjetos({ escena, camara, lienzo, controles, camaraKit, contenedor, boton, tacto, nodos, E, S, altoPlatina, afuera, activo, queToca, aviso, cambio, puedeTomar, gotear, limpiar, alTomar, alGuardar }) {
+  const lm = nodos.micro_laminilla, gotero = nodos.micro_aceite_gotero, tapa = nodos.micro_aceite_tapa;
+  // la hoja suelta del librito, un poco levantada de una orilla
+  const papel = new THREE.Group(); papel.name = "hoja_papel";
+  {
+    const g = new THREE.PlaneGeometry(0.05, 0.044, 10, 8).rotateX(-Math.PI / 2), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const k = p.getX(i) / 0.05 + 0.5, z = p.getZ(i) / 0.044; p.setY(i, 0.0006 + 0.0034 * k * k * (0.6 + 0.4 * z) + 0.0004 * Math.sin(k * 9)); }
+    g.computeVertexNormals();
+    const m = materialNPR({ name: "papel_hoja", userData: { cv_tipo: "toon", cv_hex: "F1F4F8" } }); m.side = THREE.DoubleSide;
+    const hoja = new THREE.Mesh(g, m); hoja.name = "hoja"; hoja.userData.cvObjeto = "papel"; contorno(hoja, 0.0006);
+    papel.add(hoja);
+  }
+  escena.add(papel);
+
+  // ---- dónde va cada cosa según su lugar: posición y giro en el mundo
+  const enPlatina = () => { const [x, z] = afuera(); return { x, y: altoPlatina(), z }; };          // al frente de la platina, fuera del orificio
+  const pos = new THREE.Vector3(), giro = new THREE.Quaternion(), ladeo = new THREE.Quaternion();
+  const G = /** @type {Record<string, THREE.Object3D>} */ ({});                                     // las guías: lo que mueve Maitl
+  const O = /** @type {Record<string, any>} */ ({
+    laminilla: { lugar: "platina", nodo: lm,
+      meta() {
+        if (this.lugar === "caja") { pos.fromArray(RANURA); giro.copy(giroX(Math.PI / 2)); } else { pos.copy(G.laminilla.position); pos.y -= VIDRIO; giro.copy(G.laminilla.quaternion); }
+      } },
+    gotero: { lugar: "frasco", nodo: gotero, giro: 0,
+      meta() {
+        const g = G.gotero.position;
+        if (this.lugar === "frasco") { pos.set(FRASCO.x, MESA + 0.055, FRASCO.z); giro.identity(); return; }
+        if (this.lugar === "mesa") { giro.copy(giroX(Math.PI / 2)); pos.set(g.x, g.y + 0.0098, g.z + PUNTA); return; }     // acostado, con la punta hacia el microscopio
+        // en la mano: derecho junto al frasco (sale y entra derecho) y recargado hacia ese lado al alejarse: así cabe bajo
+        // el objetivo y se ve completo
+        giro.setFromAxisAngle(RECARGA, 0.95 * limitar((Math.hypot(g.x - FRASCO.x, g.z - FRASCO.z) - 0.02) / 0.05, 0, 1)).premultiply(ladeo.copy(G.gotero.quaternion));
+        pos.set(0, PUNTA, 0).applyQuaternion(giro).add(g);
+      } },
+    papel: { lugar: "librito", nodo: papel,
+      meta() {
+        if (this.lugar === "librito") { pos.set(LIBRITO.x + 0.008, LIBRITO.y, LIBRITO.z + 0.002); giro.setFromAxisAngle(Y, 0.16); return; }
+        const g = G.papel.position, k = this.lugar === "mano" ? limitar(1 - (Math.hypot(g.x - LENTE.x, g.z - LENTE.z, g.y - LENTE.y) - 0.012) / 0.05, 0, 1) : 0;
+        giro.copy(giroX(k * Math.PI / 4)).premultiply(ladeo.copy(G.papel.quaternion)); pos.copy(g);
+      } },
+  });
+  // las guías nacen en la casa que dice tacto.json; su «base» es una caja sin dibujar del tamaño declarado
+  const nada = new THREE.MeshBasicMaterial({ visible: false });
+  for (const id of Object.keys(O)) {
+    const f = tacto.objetos[id].forma, a = f.tipo === "caja" ? [f.ancho, f.alto, f.fondo] : [2 * f.radio, f.alto, 2 * f.radio];
+    const n = new THREE.Group(), base = new THREE.Mesh(new THREE.BoxGeometry(a[0], a[1], a[2]).translate(0, a[1] / 2, 0), nada);
+    n.name = `guia_${id}`; n.position.fromArray(tacto.objetos[id].casa); n.add(base); escena.add(n);
+    G[id] = n; O[id].base = base;
+  }
+  escena.updateMatrixWorld(true);
+
+  // ---- de un lugar a otro
+  const w = new THREE.Vector3(), q = new THREE.Quaternion(), v = new THREE.Vector3();
+  function pasar(id, lugar) {
+    const o = O[id]; if (o.lugar === lugar) return;
+    o.nodo.getWorldPosition(w); o.nodo.getWorldQuaternion(q);
+    o.va = { p: w.clone(), q: q.clone(), t: performance.now() };
+    o.lugar = lugar; if (id === "laminilla") E.lamEn = lugar;
+    cambio();
+  }
+  function enMundo(n, p, g) {                              // pone un nodo en un punto del mundo, cuelgue de donde cuelgue
+    n.parent.updateWorldMatrix(true, false);
+    n.position.copy(n.parent.worldToLocal(v.copy(p)));
+    n.quaternion.copy(n.parent.getWorldQuaternion(q).invert().multiply(g)); n.updateMatrixWorld(true);
+  }
+  // la laminilla en la platina la lleva la página (desliza por el frente): aquí solo se suaviza la llegada
+  function colocar(id, t) {
+    const o = O[id], casa = id === "laminilla" && o.lugar === "platina";
+    if (casa && !o.va) return;
+    if (casa) { const a = enPlatina(); pos.set(a.x, a.y - VIDRIO, a.z - afuera.largo * (1 - E.lam)); giro.identity(); } else o.meta();
+    if (o.va) {
+      const k = Math.min(1, (t - o.va.t) / VA_MS), s = k * k * (3 - 2 * k);
+      if (k >= 1) o.va = null; else { pos.lerpVectors(o.va.p, pos.clone(), s); giro.copy(o.va.q.clone().slerp(giro, s)); }
+    }
+    enMundo(o.nodo, pos, giro);
+    if (id === "gotero") {                                 // la tapa va con el gotero: al salir da su media vuelta
+      const fuera = o.lugar === "frasco" ? 0 : 1; o.giro += (fuera - o.giro) * 0.18; if (Math.abs(fuera - o.giro) < 0.002) o.giro = fuera;
+      enMundo(tapa, v.set(0, TAPA, 0).applyQuaternion(giro).add(pos).clone(), giro.clone().multiply(new THREE.Quaternion().setFromAxisAngle(Y, 2.5 * o.giro)));
+    }
+  }
+
+  // ---- lo que estorba y donde se deja. La platina se mueve: se pregunta en cada cuadro
+  const enMano = () => M?.sostiene() ?? null;
+  const solidos = [
+    { id: "base", x: 0, y: MESA, z: -0.01, forma: { tipo: "caja", ancho: 0.13, alto: 0.0355, fondo: 0.18 } },
+    { id: "brazo", x: 0, y: MESA, z: -0.066, forma: { tipo: "caja", ancho: 0.046, alto: 0.25, fondo: 0.07 } },
+    { id: "cabeza", x: 0, y: 0.182, z: -0.017, forma: { tipo: "caja", ancho: 0.072, alto: 0.1, fondo: 0.07 } },
+    { id: "tubo", x: 0, y: 0.225, z: 0.045, forma: { tipo: "caja", ancho: 0.032, alto: 0.09, fondo: 0.075 } },
+    // la platina con lo que cuelga de ella (condensador, diafragma): por debajo no se pasa; al topar con la orilla, se libra por arriba
+    { id: "platina", x: 0, y: 0.032, z: 0.001, forma: { tipo: "caja", ancho: 0.13, alto: 0.07, fondo: 0.142 }, acepta: (/** @type {any} */ o) => o.id === "laminilla" },
+  ];
+  const obstaculos = () => { solidos[4].forma.alto = altoPlatina() - 0.0002 - solidos[4].y; return solidos; };
+  const superficies = () => [
+    { id: "platina", ...enPlatina(), radio: 0.035, centra: false, acepta: (/** @type {any} */ o) => o.id === "laminilla" },
+    { id: "caja", ...CAJA, radio: 0.04, centra: false, acepta: (/** @type {any} */ o) => o.id === "laminilla" },
+    { id: "frasco", ...FRASCO, radio: 0.016, centra: false, acepta: (/** @type {any} */ o) => o.id === "gotero" },
+    { id: "librito", ...LIBRITO, radio: 0.045, centra: false, acepta: (/** @type {any} */ o) => o.id === "papel" }];
+  const gotaY = () => altoPlatina() + 0.0072;              // la punta, a 6 mm del cubreobjetos
+  // la zona de cada objeto se contesta también al tomarlo (Maitl pregunta antes de darlo por tomado): si no, creería que
+  // acaba de llegar a su frasco y bajaría la mano
+  let pide = /** @type {string | null} */ (null);
+  function zonas() {
+    const id = enMano() ?? pide; if (!id) return [];
+    if (id === "laminilla") { const a = enPlatina(); return [{ id: "platina", x: a.x, y: a.y, z: a.z, radio: 0.034, tol: 0.003, cerca: 0.007 }, { id: "caja", ...CAJA, radio: 0.036, tol: 0.003, cerca: 0.007 }]; }
+    const casa = id === "gotero" ? { id: "frasco", ...FRASCO, radio: 0.018, tol: 0.003, cerca: 0.007 } : { id: "librito", ...LIBRITO, radio: 0.034, tol: 0.003, cerca: 0.007 };
+    if (id === "papel") return [{ id: "ocular", ...LENTE, radio: 0.02, tol: 0.012, cerca: 0.002 }, casa];
+    lm.getWorldPosition(w);
+    return O.laminilla.lugar === "platina" && E.laminilla ? [{ id: "gota", x: w.x, y: gotaY(), z: w.z + GOTA_Z, radio: 0.012, tol: 0.006, cerca: 0.001 }, casa] : [casa];
+  }
+  const alto = (/** @type {any} */ o) => (o.id === "papel" ? LENTE.y : o.id === "gotero" ? gotaY() : altoPlatina() + 0.012);
+
+  // ---- lo que pasa al dejarlo
+  let gota = 0, goteo = false, frota = 0, tFrota = 0, limpio = false;
+  const sobreDonde = (/** @type {any} */ s) => (s ? s.id : "mesa");
+  function llego(id, donde, d) {
+    const suyo = { laminilla: ["platina", "caja"], gotero: ["frasco"], papel: ["librito"] }[id].includes(donde);
+    if (suyo) {
+      if (id === "laminilla" && donde === "platina") E.lam = 1;
+      pasar(id, donde); M.encajar(id);
+    } else pasar(id, "mesa");
+    S.suena(id === "laminilla" ? "laminilla.toca" : id === "gotero" ? "gotero.asienta" : "papel.toma");
+    if (id === "laminilla" && donde === "caja") aviso("Laminilla guardada en su caja.");
+    else if (id === "laminilla" && donde === "platina") aviso(E.pinza >= 0.5 ? "Deslízala por una orilla hasta el centro." : "Abre la pinza y deslízala por una orilla hasta el centro.");
+    else if (!suyo && id === "laminilla" && d && d.rapidez >= (MATERIALES.vidrio.golpe_aviso_m_s ?? Infinity)) aviso("Se cayó la laminilla. El vidrio se rompe fácil: antes de soltarla, bájala con la flecha.");
+    else if (!suyo && id === "gotero") aviso("El gotero acostado mancha la mesa: regrésalo a su frasco.");
+    alGuardar?.(id, donde);
+  }
+  const M = crearMano({
+    camara, lienzo, controles, escena, contenedor, boton, camaraKit: camaraKit && { conMano: (/** @type {any} */ m) => camaraKit.conMano(m) }, cambio, tacto,
+    objetos: Object.keys(O).map((id) => ({ id, nodo: G[id], base: O[id].base, desde: () => {
+      if (id === "laminilla" && O[id].lugar === "platina") return enPlatina();
+      if (id === "laminilla") return CAJA; if (id === "gotero") return FRASCO; return { x: LIBRITO.x + 0.008, y: LIBRITO.y, z: LIBRITO.z + 0.002 };
+    } })),
+    mesa: { y: MESA, acepta: (/** @type {any} */ o) => o.id !== "gotero" }, limites: { x: [-0.2, 0.2], z: [-0.13, 0.27], yMax: 0.36 },
+    superficies, obstaculos, zonas, plano: alto, activo, queToca, puede: (/** @type {any} */ o) => { pide = o.id; return puedeTomar(o.id); },
+    alTomar: (o) => { gota = 0; goteo = false; frota = 0; tFrota = 0; limpio = false; pasar(o.id, "mano"); S.suena(o.id === "laminilla" ? "laminilla.toca" : o.id === "gotero" ? "gotero.asienta" : "papel.toma"); alTomar?.(o.id); },
+    alPoner: (o, s, d) => llego(o.id, sobreDonde(s), d), alCaer: (o, d) => llego(o.id, sobreDonde(d.sup), d),
+    alSalir: (o, z) => { if (z === "gota") { gota = 0; goteo = false; } },
+    alNegar: (o, m) => aviso(m === "mano_ocupada" ? "Ya traes algo en la mano: déjalo primero." : m === "aqui_no" ? `Aquí no se deja ${NOMBRE[o.id]}.` : m),
+  });
+  for (const id of Object.keys(O)) M.encajar(id);          // cada cosa empieza en su casa
+
+  const antes = new THREE.Vector3();
+  return {
+    M, lugar: (/** @type {string} */ id) => O[id].lugar,
+    /** ¿La caja y el librito no hacen falta? La laminilla en la platina y el papel en su librito. */
+    enOrden: () => O.laminilla.lugar === "platina" && O.papel.lugar === "librito" && !O.papel.va,
+    mostrarPapel: (/** @type {boolean} */ si) => { papel.visible = si; }, tocables: () => papel.children.filter((n) => n.userData.cvObjeto),
+    esGotero: (/** @type {any} */ n) => { for (; n; n = n.parent) if (n === gotero || n === tapa) return true; return false; },
+    /** La página necesita la laminilla en la platina (cajón, reinicio, controles alternativos). */
+    aLaPlatina() { if (O.laminilla.lugar === "platina") return; pasar("laminilla", "platina"); M.encajar("laminilla"); },
+    /** Todo a su casa (reinicio, reto). */
+    reiniciar() { for (const [id, l] of [["laminilla", "platina"], ["gotero", "frasco"], ["papel", "librito"]]) { M.encajar(id); pasar(id, l); O[id].va = null; } },
+    /** Cada cuadro; dt en segundos. Regresa true si algo se movió. */
+    cuadro(dt, t) {
+      const id = enMano(); if (id) antes.copy(G[id].position);
+      const vivo = M.cuadro(dt);
+      const z = M.nucleo.mano?.zona ?? null;
+      if (id === "gotero" && z === "gota" && !goteo) { gota += dt; if (gota >= GOTEA_S) { goteo = true; gotear(); } }
+      if (id === "papel" && z === "ocular" && !limpio) { frota += antes.distanceTo(G.papel.position); tFrota += dt; if (frota > 0.002) S.mueve("papel.frota", antes.distanceTo(G.papel.position), 0.1); if (frota >= FROTA_M || tFrota >= FROTA_S) { limpio = true; limpiar(); } }
+      let anima = false;
+      for (const k of Object.keys(O)) { colocar(k, t); if (O[k].va) anima = true; }
+      if (O.gotero.giro > 0 && O.gotero.giro < 1) anima = true;
+      return vivo || anima;
+    },
+  };
+}

@@ -209,5 +209,35 @@
     "sep": "Programa Sintético de la Fase 6, p. 72, qui-11 (vía practicas/medir-ph.json)",
     "datos": ["pH de cada sustancia y su ácido neto: sustancias.json (LibreTexts y OpenStax leídos; jabón y bicarbonato por verificar)", "carta de colores: tiras-ph.json (interpolación propia, por verificar)", "gota: USP <1101> (leída)", "modelo de pH de las mezclas: plantilla/interactivos/ph/quimica.js"],
     "pendientes": ["Colores reales de la carta del envase de la escuela.", "pH medido del jabón, del bicarbonato y del agua de la llave de la escuela.", "Cuántas gotas de bicarbonato neutralizan 10 gotas del vinagre de la escuela (medirlo y ajustar la Ka efectiva).", "Fotos reales de las tiras."]
+  },
+
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿Quién gana: el vinagre o el bicarbonato?",
+      "texto": "Al juntarlos sale espuma, como en los volcanes de la feria de ciencias. El vinagre es un ácido. El bicarbonato es lo contrario: una base. Cuando se acaba la espuma, ¿quién ganó?"
+    },
+    "predicciones": [
+      {
+        "id": "mezcla",
+        "antes_de": "sacar4",
+        "compara_tras": "leer_vaso",
+        "pregunta": "Hay 10 gotas de vinagre, que marca 3. Vas a echar 20 de bicarbonato, que marca 8. ¿Qué marcará la mezcla?",
+        "opciones": [
+          {
+            "texto": "3: gana el vinagre",
+            "si": "lectura_vaso <= 3"
+          },
+          {
+            "texto": "Entre 3 y 8: no gana ninguno",
+            "si": "lectura_vaso > 3 y lectura_vaso < 8"
+          },
+          {
+            "texto": "8: gana el bicarbonato",
+            "si": "lectura_vaso >= 8"
+          }
+        ],
+        "porque": "El ácido y la base se van gastando uno al otro. Eso se llama neutralizar. Las burbujas son un gas que se forma y se va."
+      }
+    ]
   }
 }

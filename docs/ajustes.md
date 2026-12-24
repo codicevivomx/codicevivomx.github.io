@@ -10,7 +10,7 @@ Lo que ya existe y se absorbe:
 
 | Hoy | Dónde | Pasa a |
 |---|---|---|
-| Volumen y sonido encendido | `kit/sonido.js`, clave `codice-volumen` | Ajustes › Sonido |
+| Volumen (de él depende si suena) | `kit/sonido.js`, clave `codice-volumen` | Ajustes › Sonido |
 | Lo que Gato elige en la sala | `codice-sonidos-elegidos` | `vetos.json` (no es un ajuste del usuario; ver `docs/revision-sonido-por-B.md`) |
 | Calidad automática, forzable con `?calidad=` | `kit/calidad.js` | Ajustes › Laboratorio (ver §2.6) |
 | «¿Dónde estás?» por pieza, no guarda nada | `kit/ollin/donde.js` | Ajustes › Laboratorio (ver §2.7) |
@@ -50,7 +50,7 @@ Tres grupos, en este orden: lo que más se cambia, arriba.
 |---|---|---|---|
 | **Estilo de mano** | Pintada · Contorno · Holograma · Solo un punto | pintada | cómo se dibuja la mano de Maitl. «Solo un punto» quita la mano y deja el punto de agarre (útil en proyector, donde la mano tapa) |
 | **Mano con la que agarras** | Derecha · Izquierda | derecha | refleja la mano y el lado de los paneles de herramientas |
-| **Sonido** | Apagado · Encendido + volumen | apagado (la casa arranca callada) | lo de hoy |
+| **Volumen** | 0 a 100 % | 60 %; con 0, silencio | el sonido obedece solo a esto (Gato, 23 dic): suena desde el primer toque y ya no hay botón de prender y apagar |
 | **Qué suena** | Todo · Solo avisos · Solo la mesa | todo | apaga una clase de Caquiztli (efectos y continuos, o avisos). En el salón, «solo avisos» evita que 30 cels hagan ruido a la vez |
 | **Vibración** | Sí · No | sí, donde el aparato la tenga | `vibrar()` del kit |
 
@@ -96,7 +96,7 @@ vuelve a preguntar. Propuesta:
 
 - **Un botón, siempre en el mismo lugar.** Es un engrane con la palabra «Ajustes» (no solo el ícono), en la esquina
   superior derecha de la biblioteca y de **cada** pieza, en la misma barra donde hoy están el sonido y la ayuda. En las
-  piezas sustituye al botón de sonido suelto: el sonido rápido queda como el primer renglón del panel.
+  piezas sustituye al botón de sonido suelto (hecho el 23 dic, `kit/ajustes-boton.js`): abre en «Mano y sonido» con el volumen a la vista.
 - **Sin salir de lo que estás haciendo.** El panel se abre encima, la práctica se pausa (Ollin quieto, `S.callar`) y
   sigue al cerrarlo.
 - **Por enlace.** Con `?ajustes` se abre al cargar, y con `?ajustes=ver` se abre en un grupo. Sirve para la ficha del

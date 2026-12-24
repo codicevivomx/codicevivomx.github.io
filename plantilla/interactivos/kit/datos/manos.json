@@ -1,0 +1,18 @@
+{
+  "nota": "Los modelos de mano del kit (kit/manos.js). Cambiar «elegida» cambia la mano de todas las piezas sin tocarlas; para probar una sola vez: ?mano=<id> en la dirección. Las rutas van desde plantilla/interactivos/. Formato: docs/manos.md.",
+  "elegida": "holograma",
+  "modelos": {
+    "holograma": {
+      "url": { "ligera": "manos/mano.glb", "alta": "manos/mano2.glb" },
+      "aspecto": "holograma",
+      "posturas": { "pellizco": "pellizcar", "puño": "apretar", "palma": "recorrer", "aros": "aros", "mango": "mango", "dos_dedos": "pellizcar", "punta": "pellizcar", "lapiz": "cerillo", "girar": "girar" }
+    },
+    "solida": {
+      "nota": "La misma mano como guante de nitrilo, sin holograma: el ejemplo para un modelo propio.",
+      "color": "6F9BE8",
+      "url": { "ligera": "manos/mano2.glb", "alta": "manos/mano2.glb" },
+      "aspecto": "propio",
+      "posturas": { "pellizco": "pellizcar", "puño": "apretar", "palma": "recorrer", "aros": "aros", "mango": "mango", "dos_dedos": "pellizcar", "punta": "pellizcar", "lapiz": "cerillo", "girar": "girar" }
+    }
+  }
+}

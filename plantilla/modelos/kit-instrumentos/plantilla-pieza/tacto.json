@@ -1,8 +1,8 @@
 {
   "version": 1,
   "pieza": "__ID__",
-  "nota": "Maitl: lo que se agarra en __NOMBRE__. La perilla va en newtons de jalón (la misma unidad que el estado y que Ollin). El recorrido de 0 a 4 N es DE EJEMPLO («verificar»): cámbialo por el del aparato real.",
+  "nota": "Maitl: lo que se agarra en __NOMBRE__. El control lleva el mismo id que su variable del estado. El recorrido es DE EJEMPLO: cámbialo por el del aparato real.",
   "controles": [
-    { "id": "perilla_N", "tipo": "giro", "min": 0, "max": 4, "topes": "duros", "friccion": 1 }
+    { "id": "__CONTROL__", "tipo": "giro", "min": __MIN__, "max": __MAX__, "topes": "duros", "friccion": 1 }
   ]
 }

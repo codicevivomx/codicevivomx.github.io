@@ -1,22 +1,31 @@
 /* Kit · Tlamatini, «¿Por qué?» (kit/por-que.js). Va en .zona-conocer, arriba de los botones; en el cel, al abrirse baja sobre
-   ellos como la ficha de «Conocer», y la cámara encuadra el instrumento en lo que queda libre. */
-.cv-porque { display: grid; min-width: 0; font-family: var(--ui); color: var(--tinta); }
-.porque-boton, .porque-escalones button { min-height: 44px; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); color: var(--tinta);
-  font: 600 15px/1.2 var(--ui); cursor: pointer; touch-action: manipulation; }
+   ellos como la ficha de «Conocer», y la cámara encuadra el instrumento en lo que queda libre. Interfaz 1.0 (plantilla/interfaz/):
+   cerrado y encima de la escena es vidrio; abierto se lee, así que es una hoja lisa. Aquí no se escribe ningún color. */
+@import url("interfaz.css");
+.cv-porque { display: grid; min-width: 0; }
+.porque-boton, .porque-escalones button { min-height: var(--toque); border: 0; border-radius: var(--r-control); background: var(--hoja-2); color: var(--tinta);
+  font: var(--peso) var(--t-chica)/1.2 Inter, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
 .porque-boton[hidden], .porque-escalones button[hidden] { display: none; }
-.porque-boton { justify-self: start; max-width: 100%; padding: 6px 16px; text-align: left; box-shadow: var(--sombra); }
-.porque-boton:focus-visible, .porque-escalones button:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
-.cv-porque.abierto { border: 1px solid var(--linea); border-radius: 16px; background: var(--papel); box-shadow: var(--sombra); }
-.cv-porque.abierto .porque-boton { justify-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: none; box-shadow: none; }
-.cv-porque.abierto .porque-boton::after { content: "Cerrar"; flex: none; font-size: 14px; color: var(--tinta-2); text-decoration: underline; }
-.porque-panel { padding: 0 12px 12px; max-height: 40dvh; overflow-y: auto; }
-.porque-texto { margin: 0 4px 10px; font-size: 16px; line-height: 1.4; overflow-wrap: break-word; }
-.porque-escalones { display: flex; gap: 6px; }
-.porque-escalones button { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 14px; }
-.porque-escalones button[aria-pressed="true"] { background: var(--anil); border-color: var(--anil); color: var(--papel); }
+.porque-boton { justify-self: start; max-width: 100%; padding: var(--s2) var(--s4); text-align: left; }
+.zona-conocer > .cv-porque:not(.abierto, .urge) .porque-boton { background: var(--v-brillo), var(--v-cuerpo); color: var(--v-tinta); box-shadow: var(--v-sombra);
+  -webkit-backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); }
+.porque-boton:focus-visible, .porque-escalones button:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.cv-porque.abierto { border-radius: var(--r-tarjeta); background: var(--hoja); box-shadow: var(--v-sombra); }
+.cv-porque.abierto .porque-boton { justify-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s2) var(--s2) var(--s2) var(--s4); background: none; font-size: var(--t-texto); font-weight: 750; }
+.cv-porque.abierto .porque-boton::after { content: "Cerrar"; flex: none; padding: var(--s1) var(--s3); border-radius: var(--r-chico); background: var(--hoja-2); font-size: var(--t-chica); font-weight: var(--peso); line-height: calc(24px * var(--e)); }
+.porque-panel { padding: 0 var(--s3) var(--s3); max-height: 40dvh; overflow-y: auto; }
+.porque-texto { margin: 0 calc(6px * var(--e)) var(--s3); font-size: var(--t-texto); line-height: 1.4; overflow-wrap: break-word; text-wrap: pretty; }
+.porque-escalones { display: flex; gap: var(--s1); counter-reset: escalon; }
+.porque-escalones button { flex: 1 1 0; min-width: 0; padding: var(--s1); border-radius: var(--r-chico); font-weight: 600; counter-increment: escalon; }
+.porque-escalones button::before { content: counter(escalon) " · "; color: var(--tinta-2); }
+.porque-escalones button[aria-pressed="true"] { background: var(--tinta); color: var(--tinta-reves); }
+.porque-escalones button[aria-pressed="true"]::before { color: inherit; }
 .porque-corto { display: none; }
+/* peligro de verdad: orilla del color de peligro y su palabra; se abre solo */
 .cv-porque.urge:not(.abierto) { align-self: flex-start; max-width: 100%; }
-.cv-porque.urge { border: 2px solid var(--coral); border-radius: 16px; }
+.cv-porque.urge { border: calc(3px * var(--e)) solid var(--peligro); border-radius: var(--r-tarjeta); background: var(--hoja); }
+.cv-porque.urge .porque-boton { background: none; }
+.cv-porque.urge .porque-titulo { color: var(--peligro); }
 .cv-porque .solo-lector { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* la página puede no tener demo.css */
 /* «Conocer» manda: con su banda o su ficha a la vista el botón espera (menos la seguridad) */
 .zona-conocer:has(> .conocer-banda:not([hidden]), > .ficha:not([hidden])) > .cv-porque:not(.urge) { display: none; }
@@ -30,9 +39,11 @@
   .escena:has(#brazos:not([hidden])) .cv-porque:not(.abierto) { margin-bottom: 20px; }
   .escena:has(#pasos:not([hidden])):has(:is(#preparar, #alternativos)[open]) .cv-porque:not(.urge) { display: none; }
   .zona-conocer:has(> .cv-porque.urge) { z-index: 5; }
+  /* el de peligro no espera: sin Guíame, «Prepárate» se despliega desde arriba y el botón baja a la fila que quedó libre */
+  .escena:has(#pasos[hidden]):has(#preparar[open]) .cv-porque.urge:not(.abierto) { margin-bottom: -24px; }
 }
 .escena:has(.porque-boton:not([hidden])) #pista { visibility: hidden; }   /* el renglón de ayuda cae en el mismo lugar */
-@media (min-width: 1600px) { .porque-boton, .porque-escalones button { min-height: 56px; font-size: 20px; } .porque-texto { font-size: 22px; } .cv-porque.abierto .porque-boton::after { font-size: 18px; } }
+@media (max-width: 599px) { .porque-texto, .cv-porque.abierto .porque-boton { font-size: calc(16px * var(--e)); } }
 /* cel angosto con la tarjeta de Guíame a la vista: no cabe el instrumento entre los dos. El botón dice solo «¿Por qué?», en la
    orilla donde la cámara no cuenta (30 % del ancho); la pregunta la dice el lector y se ve al abrir */
 @media (max-width: 380px) and (max-aspect-ratio: 1/1) {

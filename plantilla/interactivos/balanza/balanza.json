@@ -1413,5 +1413,35 @@
         }
       ]
     }
+  },
+
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿Cuánto pesan diez pesos?",
+      "texto": "Traes diez pesos en la bolsa. Puede ser una moneda de diez o diez monedas de un peso. Con las dos compras lo mismo. ¿También pesan lo mismo?"
+    },
+    "predicciones": [
+      {
+        "id": "diez_pesos",
+        "antes_de": "moneda_10",
+        "compara_tras": "moneda_1",
+        "pregunta": "Vas a pesar una moneda de diez pesos y luego una de un peso. ¿Qué crees que pese más?",
+        "opciones": [
+          {
+            "texto": "La moneda de diez pesos",
+            "si": "masa_muestra * 10 < 10.3"
+          },
+          {
+            "texto": "Diez monedas de un peso juntas",
+            "si": "masa_muestra * 10 > 10.4"
+          },
+          {
+            "texto": "Las dos cosas pesan igual",
+            "si": "masa_muestra * 10 entre 10.3 y 10.4"
+          }
+        ],
+        "porque": "La masa de una moneda de un peso es de casi 4 gramos: diez juntas, casi 40. La de diez pesos, poco más de 10. Valer más no es tener más masa."
+      }
+    ]
   }
 }

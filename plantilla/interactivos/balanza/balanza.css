@@ -2,59 +2,67 @@
 .ficha::before { content: "Parte de la balanza"; }
 
 /* lectura de cerca: los tres brazos dibujados de frente (no es un campo redondo) */
-.b-campo { width: min(94vw, calc((58vh - 120px) * 1.45)); aspect-ratio: 16 / 11; border-radius: 18px; background: #f4f1e8; }
+.b-campo { width: min(94vw, calc((58vh - 120px) * 1.45)); aspect-ratio: 16 / 11; border-radius: var(--r-tarjeta); background: var(--hoja); }
 .b-campo canvas { touch-action: none; cursor: ew-resize; }
 .b-lectura .o-zona-mandos { justify-content: center; gap: 8px; }
 .b-consola { justify-content: center; gap: 22px; }
-.o-fila .o-btn[aria-pressed="true"] { background: #eeece6; color: #17181c; }
+.o-fila .o-btn[aria-pressed="true"] { background: #fff; color: #0d1015; }
 
 /* pesas con muescas: botones − / + (control alternativo de las de 500 g y 100 g) */
 .b-pasos { flex: none; display: flex; justify-content: center; gap: 10px; padding: 0 8px; }
-.b-paso { display: grid; grid-template-columns: 44px auto 44px; align-items: center; gap: 4px; padding: 3px; border-radius: 14px;
-  background: var(--papel); border: 1px solid var(--linea); color: var(--tinta); }
-.b-paso button { width: 44px; height: 44px; border: 0; border-radius: 11px; background: var(--anil-suave); color: var(--anil);
+.b-paso { display: grid; grid-template-columns: 44px auto 44px; align-items: center; gap: 4px; padding: 3px; border-radius: var(--r-control);
+  background: var(--hoja); color: var(--tinta); }
+.b-paso button { width: 44px; height: 44px; border: 0; border-radius: var(--r-chico); background: var(--hoja-3); color: var(--tinta);
   font: 700 22px var(--ui); cursor: pointer; }
 .b-paso button:active { transform: scale(.96); }
 .b-paso span { min-width: 74px; text-align: center; font: 700 16px var(--ui); font-variant-numeric: tabular-nums; }
-.b-paso small { display: block; font-size: 11px; font-weight: 600; color: var(--tinta-3); }
-.b-paso.guiada, .o-btn.guiada, .perilla.guiada { box-shadow: 0 0 0 3px var(--coral); border-radius: 14px; }
+.b-paso small { display: block; font-size: var(--t-chica); font-weight: 600; color: var(--tinta-2); }
+.b-paso.guiada, .o-btn.guiada, .perilla.guiada { box-shadow: 0 0 0 3px var(--acento); border-radius: var(--r-control); }
 
 /* respuesta escrita */
 .b-respuesta { display: grid; gap: 10px; }
 .b-campo-num { display: flex; align-items: baseline; gap: 8px; font: 700 22px var(--ui); }
-.b-campo-num input { width: 100%; min-height: 54px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--linea); background: var(--papel);
+.b-campo-num input { width: 100%; min-height: 54px; padding: 0 14px; border-radius: var(--r-control); border: 1px solid var(--borde); background: var(--hoja);
   color: var(--tinta); font: 700 26px var(--ui); font-variant-numeric: tabular-nums; }
-.b-campo-num input:focus-visible { outline: 3px solid var(--anil); outline-offset: 1px; }
+.b-campo-num input:focus-visible { outline: 3px solid var(--foco); outline-offset: 1px; }
 
 /* «lectura real»: por ahora el dibujo con una lectura real (falta la foto de la escuela) */
-.b-real canvas { display: block; width: 100%; height: auto; border-radius: 12px; }
+.b-real canvas { display: block; width: 100%; height: auto; border-radius: var(--r-chico); }
 
 @media (orientation: landscape) and (min-width: 820px) {
   .b-campo { width: min(calc((100vh - 110px) * 1.45), 54vw); }
 }
-/* en 360 px las dos pesas con muescas caben: botones y número se encogen */
-@media (max-width: 400px) {
-  .b-pasos { gap: 6px; padding: 0 6px; }
-  .b-paso { grid-template-columns: 38px minmax(0, auto) 38px; gap: 2px; flex: 1 1 0; min-width: 0; }
-  .b-paso button { width: 38px; height: 42px; }
-  .b-paso span { min-width: 0; font-size: 15px; }
-  .b-paso small { font-size: 10px; }
+/* en el cel, una pesa con muescas debajo de la otra: así los botones no bajan de 44 px */
+@media (max-width: 479px) {
+  .b-pasos { flex-direction: column; gap: 6px; padding: 0; }
+  .b-paso { grid-template-columns: 44px 1fr 44px; }
 }
 
 /* 9 dic: los controles sin equivalente en la balanza real van plegados en «Controles alternativos» (se abren hacia arriba) */
 .b-lectura .o-barra { grid-template-columns: 1fr; }
 .b-lectura .alternativos { flex: none; align-self: center; }
-.b-lectura .alternativos[open] .mandos { top: auto; bottom: calc(100% + 8px); max-height: 56vh; }
-.b-lectura .mandos .ocular-nota { margin: 0; font-size: 13px; line-height: 1.35; color: #c9c4b6; }
-.b-campo.guiada { box-shadow: 0 0 0 3px var(--coral); }
-.boton.guiada { box-shadow: 0 0 0 3px var(--coral); }
+/* solo en el cel: en PC el panel va fijo a la derecha (kit), y con «bottom: 100%» quedaba fuera de la pantalla */
+@media (max-aspect-ratio: 1/1) { 
+  /* ocupa la zona de abajo completa, arriba de su botón y de «Volver»: antes salía por arriba y las pesas de 100 y 500 g no se alcanzaban */
+  .b-lectura .alternativos[open] { position: static; }
+  .b-lectura .alternativos[open] .mandos { top: 8px; bottom: 122px; margin: 0; max-height: none; }
+  .b-lectura .o-zona-mandos:has(.alternativos[open]) { justify-content: flex-end; }
+}
+.b-lectura .alternativos summary { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-control);
+  background: var(--v-denso); color: var(--v-tinta); font-size: var(--t-chica); box-shadow: var(--v-sombra); }
+@media (max-aspect-ratio: 1/1) { .barra { right: 64px; } }
+@media (max-width: 380px) { .vistas button { padding: 0 9px; } }   /* las cinco vistas caben a 360 px */   /* sin ocular chico arriba: cabe el nombre de la práctica */
+@media (min-width: 1600px) { body.balanza { --t-chica: 20px; } .b-lectura .alternativos summary { min-height: 56px; padding: 0 18px; } }
+.b-lectura .mandos .ocular-nota { margin: 0; font-size: var(--t-chica); line-height: 1.35; color: #b9c4d3; }
+.b-campo.guiada { box-shadow: 0 0 0 3px var(--acento); }
+.boton.guiada { box-shadow: 0 0 0 3px var(--acento); }
 
 /* al nivel del mechero (16 dic): selector de práctica y «Calidad» (manos holograma), iguales a los del mechero */
-.practica-sel { display: inline-flex; align-items: center; min-width: 0; flex: 0 1 auto; font-size: .8rem; }
-.practica-sel select { font: inherit; min-width: 0; width: 100%; max-width: 12.5em; padding: .2em .3em; border-radius: .5em; border: 1px solid currentColor; background: transparent; color: inherit; }
+.practica-sel { display: inline-flex; align-items: center; min-width: 0; flex: 0 1 auto; font-size: var(--t-chica); }
+.practica-sel select { font: inherit; min-width: 0; width: 100%; max-width: 12.5em; min-height: 44px; padding: 0 .5em; border-radius: var(--r-chico); border: 1px solid var(--borde); background: var(--hoja); color: inherit; }
 .m-calidad { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 0 4px; }
 .b-dos { display: flex; gap: 8px; }
 .b-dos .boton { flex: 1 1 0; min-width: 0; }
-.m-calidad label { display: flex; align-items: center; gap: 8px; min-height: 40px; font: 600 14px var(--ui); cursor: pointer; }
-.m-calidad input { width: 20px; height: 20px; accent-color: var(--anil); }
-.m-calidad select { min-height: 40px; padding: 0 8px; font: 600 14px var(--ui); border: 1px solid #c9c2b4; border-radius: 8px; background: #fff; }
+.m-calidad label { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 600 var(--t-chica) var(--ui); cursor: pointer; }
+.m-calidad input { width: 20px; height: 20px; accent-color: #fff; }
+.m-calidad select { min-height: 44px; padding: 0 8px; font: 600 var(--t-chica) var(--ui); border: 1px solid var(--borde); border-radius: var(--r-chico); background: var(--hoja); color: var(--tinta); }

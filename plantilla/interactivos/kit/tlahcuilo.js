@@ -24,6 +24,7 @@ import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
 import { crearTinta, conoDeLuz, TINTAS, TINTA_DELUXE } from "./tinta.js";
 import { crearSombra, CAPA_SOMBRA } from "./sombra.js";
+export { TLAHCUILO as VERSION } from "./versiones.js";      // cambios: docs/tlahcuilo-cambios.md
 
 // La tinta del contorno (decisión de Gato, 20 dic): el sepia del códice, no negra. CAMBIARLA ES ESTA LÍNEA.
 export const TINTA = "#3A2716";

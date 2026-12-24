@@ -24,7 +24,8 @@ const SON = crearSonido({ pieza: "ph" });
 
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { crearLiquido, materialMancha, mojar, pasoMancha, secarMancha } from "../kit/liquido.js";
@@ -778,6 +779,7 @@ function textoHasta7(s) {
   if (s.lectura_vaso === 7) return "¡Marca 7! La mezcla quedó neutra.";
   if (fuera !== "nada" && fuera !== "bicarbonato") return "Toca el frasco del gotero que quedó fuera para regresarlo.";
   if (fuera === "bicarbonato") return E.gotas_desde_lectura < 3 ? "Aún no marca 7: mantén el dedo en la perilla del gotero para echar unas gotas más de bicarbonato al vaso." : "Toca el frasco del bicarbonato para regresar su gotero.";
+  if (s.tira === "mojada" && s.tira_de === "mezcla" && !s.lectura_valida) return repetirMedida("mezcla", s)[0];
   if (s.tira === "anotada" || (s.tira === "mojada" && s.tira_de !== "mezcla")) return "Aún no marca 7: arrastra la tira usada al bote.";
   if (s.tira === "ninguna") return E.gotas_desde_lectura === 0 ? "Toca el frasco del bicarbonato: su gotero queda sobre el vaso chico." : "Toca el envase de tiras: sale una tira nueva para medir otra vez.";
   if (s.tira === "seca") return "Toca el gotero de plástico, junto al vaso chico: una gota de la mezcla en la tira.";
@@ -785,7 +787,29 @@ function textoHasta7(s) {
   if (s.posicion_en_la_carta !== s.ph_de_la_tira) return "Arrastra la tira junto al color de la carta que más se le parece.";
   return "Toca tu respuesta abajo de la carta para anotarla.";
 }
+// Si pasan los 30 s mientras compara o anota, esa tira ya no sirve y el paso no se podía cumplir: la guía seguía pidiendo
+// arrastrarla. Se repite la medida, una acción a la vez → [texto, control], o null si el paso va como siempre
+const MIDE = { comparar: "vinagre", anotar: "vinagre", comparar2: "agua_jabonosa", jabon_anotar: "agua_jabonosa", comparar3: "mezcla", leer_vaso: "mezcla" };
+function repetirMedida(de, s) {
+  const fuera = s.gotero_fuera, frasco = { vinagre: "del vinagre", agua_jabonosa: "del agua con jabón" }[de];
+  if (s.tira === "mojada" && s.tira_de === de && s.lectura_valida) {
+    if (s.de_cerca) return null;
+    return fuera !== "nada" ? ["Toca el frasco del gotero que quedó fuera para regresarlo.", `frasco_${fuera}`] : ["Toca la tira para verla de cerca, junto a la carta.", "tira"];
+  }
+  if (s.tira === "ninguna") return ["Toca el envase de tiras: sale una tira nueva.", "envase"];
+  if (s.tira !== "seca") return [s.de_cerca ? "Pasaron más de 30 segundos y el color se corrió. Toca «Volver a la mesa» para usar una tira nueva." : "El color de esta tira ya se corrió: arrástrala al bote.", "tira"];
+  if (de === "mezcla") return ["Toca el gotero de plástico, junto al vaso chico: una gota de la mezcla en la tira.", "pipeta"];
+  return fuera === de ? ["Toca una vez la perilla negra del gotero: cae una sola gota en la tira.", "gotero"] : [`Toca el frasco ${frasco}: su gotero queda sobre la tira.`, `frasco_${de}`];
+}
 const resolver = (c, s) => (c === "gotero" ? (s.gotero_fuera !== "nada" ? `gotero_${s.gotero_fuera}` : null) : c);
+// Tlamatini (misterio y predicciones) y Amatl (cuaderno): docs/amatl-tlamatini.md
+let TL = null, C = null;
+function prepararMotores() {
+  C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
+  TL = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "ph", cambio,
+    alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
+}
+const misterio = () => TL.misterio({ alInvestigar: () => abrirGuia(true) });
 function prepararKit() {
   LECTURA = L.errores.filter((e) => e.al_responder && e.f);
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
@@ -797,7 +821,11 @@ function prepararKit() {
     if (["hasta_7", "limpiar", "anotar", "jabon_anotar", "leer_vaso"].includes(p.id)) p.control = (s) => controlDinamico(p.id, s);
     else p.control = () => fijo;
     if (p.id === "hasta_7") p.texto = textoHasta7;
+    const de = MIDE[p.id];
+    if (de) { const texto = p.texto, control = p.control; p.texto = (s) => repetirMedida(de, s)?.[0] ?? texto; p.control = (s) => repetirMedida(de, s)?.[1] ?? control(s); }
   }
+  prepararMotores();
+  L.guiame = TL.conPasos(L.guiame);
   GUIAME = crearGuiame({
     pasos: L.guiame, sesion, arranque: L.arranqueGuia, aplicar: (a) => empezarDe(a),
     listo: "Mediste como en el laboratorio: una tira nueva para cada sustancia, una sola gota y comparando enseguida. Y neutralizaste el vinagre con bicarbonato.",
@@ -1363,7 +1391,7 @@ function iniciar() {
         { dibujo: "girar", titulo: "Gíralo y acércate", texto: "Arrastra con un dedo para darle la vuelta a la mesa. Con dos dedos la acercas o la alejas. Si te pierdes, toca dos veces o «Ver todo»." },
         { dibujo: "mover", titulo: "Se usa con tu mano", texto: "Toca el envase blanco para sacar una tira. Toca un frasco para sacar su gotero y tócalo para dejar caer una gota." },
         { dibujo: "guia", titulo: "¿Primera vez? Toca «Guíame»", texto: "Te dice qué pieza tocar, paso a paso, y una flecha te la señala." },
-      ] });
+      ], alCerrar: misterio });
     });
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
@@ -1399,7 +1427,7 @@ $("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
 $("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
-$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); TL.olvidar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
 addEventListener("keydown", (e) => {
@@ -1413,6 +1441,7 @@ window.__ph = {
   campoDebe: () => vigia.debe(),
   E, G, T, P, TIRA, FR, VC, estado, empezarDe, abrirCerca, cerrarCerca, anotar, nuevaTira, tirarTira, sacarGotero, regresarGotero, medirVaso, unaGotaDe, ponerEnCarta,
   abrirGuia, abrirTabla, abrirCajon, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso, ordenar,
+  tlamatini: () => TL, cuaderno: () => C,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), seleccion: () => RES?.actual()?.nombre || null,
   fichas: () => FICHAS.length,

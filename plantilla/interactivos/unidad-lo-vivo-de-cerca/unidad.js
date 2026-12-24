@@ -27,6 +27,7 @@ import { crearTlamatini } from "../kit/guiame.js";
 import { crearCuaderno } from "../kit/cuaderno.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { alternarSonido, sonidoActivo } from "../kit/sonido.js";
+import { toqueFirme } from "../kit/toque-firme.js";
 
 instalarAvisos("unidad-lo-vivo-de-cerca");
 ajustes.reflejarEnPagina();
@@ -439,6 +440,8 @@ function ir(i, enfocar = true) {
   sesion.pasos(1);
 }
 $("seguir").addEventListener("click", () => mando?.hacer());
+// «Seguir» pegado a la orilla de abajo responde aunque la página todavía se deslice; si va viajando con ella, el toque solo la detiene
+toqueFirme($("mando"), null, () => $("mando").getBoundingClientRect().bottom >= innerHeight - 2);
 addEventListener("keydown", (e) => {
   const t = /** @type {HTMLElement} */ (e.target);
   if (!marco.hidden) { if (e.key === "Escape") cerrarMarco(); return; }

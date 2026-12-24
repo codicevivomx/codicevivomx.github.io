@@ -1,0 +1,36 @@
+// Las entradas no se traban (red lenta, sin red, doble toque y botón de regresar) y la visita repetida sale armada. Con el semáforo:
+//   node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs probar-entradas "node plantilla/pagina/pruebas/probar-entradas.mjs <salida> [&fuente]"
+import { arrancar } from "../../modelos/kit-instrumentos/fuentes/probador.mjs";
+import { fileURLToPath } from "node:url";
+const A = await arrancar({ raiz: fileURLToPath(new URL("../../..", import.meta.url)), puerto: 8056, salida: process.argv[2] || "salida", gpu: true }), extra = process.argv[3] || "";
+let mal = 0; const ver = (ok, q) => { if (!ok) mal++; console.log((ok ? "bien  " : "FALLA ") + q); };
+const espera = async (q, ms) => { const de = Date.now(); while (Date.now() - de < ms) { if (await A.evalua(q).catch(() => false)) return Date.now() - de || 1; await A.w(60); } return 0; };
+const red = (latency, offline = false) => A.cdp("Network.emulateNetworkConditions", { offline, latency, downloadThroughput: -1, uploadThroughput: -1 });
+const inicio = async () => { await red(0); await A.abrir("plantilla/pagina/?x" + extra, { ancho: 390, alto: 844, movil: true, listo: "!!window.__pagina?.completa" }); };
+const toca = (k) => A.evalua(`document.querySelectorAll('.entradas a')[${k}].click()`), boton = (q) => A.evalua(`document.querySelector('${q}').click()`);
+const estado = "(document.getElementById('espera').open?document.getElementById('espera').dataset.estado:'')", limpia = "!document.getElementById('espera').open&&!document.getElementById('inicio').classList.contains('cruzando')&&!document.getElementById('mundo').classList.contains('abierto')&&/plantilla.pagina/.test(location.pathname)";
+
+await inicio(); await red(7000); await toca(1); await A.w(1100); ver(await A.evalua(estado) === "", "red lenta: antes de 1.5 s no sale nada");
+const t = await espera(estado + "==='abriendo'", 1500); ver(t && await A.evalua("document.getElementById('espera').innerText.includes('Abriendo…')&&[...document.querySelectorAll('#espera button')].filter(b=>b.checkVisibility()).every(b=>b.offsetHeight>=44)&&document.activeElement.id==='espera-no'"), "a 1.5 s sale «Abriendo…» con «Volver» listo para tocarse"); await A.w(900); await A.foto("entrada-lenta.png");
+await boton("#espera-no"); await A.w(300); ver(await A.evalua(limpia), "«Volver» regresa a la portada"); await A.w(6500); ver(await A.evalua(limpia), "y la pieza ya no se abre sola después");
+await red(3200); await toca(1); ver(await espera("/mechero/.test(location.pathname)", 12000), "red lenta: al llegar, se abre sola");
+await red(0); await A.w(800); await A.cdp("Runtime.evaluate", { expression: "history.back()" }); ver(await espera("/plantilla.pagina/.test(location.pathname)&&!!window.__pagina?.completa", 15000), "el botón de regresar vuelve a la página"); await A.w(700); ver(await A.evalua(limpia), "y la flama no se queda en pantalla"); await A.foto("entrada-regreso.png");
+
+await inicio(); await red(0, true); await toca(0); ver(await espera(estado + "==='fallo'", 4000) && await A.evalua("document.getElementById('espera').innerText.includes('No hay internet')&&!document.getElementById('mundo').classList.contains('abierto')&&!document.getElementById('inicio').classList.contains('cruzando')"), "sin internet: regresa y lo dice"); await A.w(700); await A.foto("entrada-sin-red.png");
+await boton("#espera-si"); await A.w(500); ver(await A.evalua(estado) === "fallo", "sin internet, intentar de nuevo lo vuelve a decir");
+await A.cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await A.w(300); ver(await A.evalua(limpia), "Escape, o el botón de regresar del celular, cierra el aviso");
+await toca(0); await espera(estado + "==='fallo'", 4000); await red(0); await boton("#espera-si"); ver(await espera("/microscopio/.test(location.pathname)", 8000), "cuando vuelve la red, «Intentar de nuevo» abre la pieza");
+
+await inicio(); const antes = await A.evalua("window.__pide=0,window.__sale=0,(()=>{const f=fetch;window.fetch=(...a)=>{if(/interactivos|historia|biblioteca/.test(a[0]))__pide++;return f(...a)};new MutationObserver(()=>{if(document.getElementById('espera').open)__sale++}).observe(document.getElementById('espera'),{attributes:true})})(),history.length");
+await toca(2); await A.w(120); await toca(2); await toca(0); await A.w(300); ver(await A.evalua("__pide") === 1, "doble toque: se pide una sola vez, y gana la primera"); await A.w(700); ver(await A.evalua("__sale") === 0, "con buena red no sale el aviso");
+ver(await espera("/tenochtitlan/.test(location.pathname)", 9000) && await A.evalua("history.length") - antes <= 1, "y se abre una sola vez");
+await inicio(); await red(0, true); await boton(".entrar"); ver(await espera(estado + "==='fallo'", 3000), "«Entrar al laboratorio» también avisa si no hay internet");
+
+// quien regresa el mismo día: armada al instante, con un detalle distinto y la opción de verla completa
+const visita = async (veces) => { await red(0); await A.evalua(`localStorage.setItem('amoxtli-portada',JSON.stringify({...JSON.parse(localStorage.getItem('amoxtli-portada')),dia:new Date().toDateString(),veces:${veces}}))`); await A.abrir("plantilla/pagina/?y=" + veces + extra, { ancho: 390, alto: 844, movil: true, listo: "!!window.__pagina?.completa" }); await espera("!document.getElementById('inicio').classList.contains('armando')", 5000); return A.evalua("({T:__pagina.T,foto:Math.round(performance.getEntriesByName('foto')[0]?.startTime||0),ms:Math.round(performance.getEntriesByName('armada')[0]?.startTime||0)})"); };
+const como = () => A.evalua("JSON.stringify([...__pagina.actores.filter(a=>a.manta).map(a=>a.def.id+(a.manta.puesta?'+':'-')),!!__pagina.actores[1].viva.azul])"), v1 = await visita(1); ver(v1.T >= 10.4, `visita repetida: ya está armada; el 3D llega a los ${v1.ms} ms`);
+ver(await A.evalua("(()=>{const b=document.getElementById('completa'),r=b.getBoundingClientRect();return b.checkVisibility()&&r.width>=44&&r.height>=44&&r.right<=innerWidth})()"), "hay botón para verla completa"); await A.w(2600); const d1 = await como(); await A.foto("visita-1.png"); const v2 = await visita(2); await A.w(2600); const d2 = await como(); await A.foto("visita-2.png"); ver(v2.foto > 0 && v2.foto < 1000, `se ve armada a los ${v2.foto} ms, y el 3D la releva a los ${v2.ms}`); ver(v2.T >= 10.4 && d1 !== d2, "cada visita trae otro detalle: " + d1 + " · " + d2);
+await boton("#completa"); await A.w(1500); ver(await espera("window.__pagina?.T<8", 6000) && await A.evalua("document.getElementById('completa').hidden"), "«Ver cómo se arma» la repite desde el principio");
+await A.evalua("localStorage.setItem('amoxtli-portada',JSON.stringify({dia:'ayer',veces:4}))"); await A.abrir("plantilla/pagina/?z" + extra, { ancho: 390, alto: 844, movil: true, listo: "!!window.__pagina" }); ver(await A.evalua("__pagina.T<8&&document.getElementById('completa').hidden"), "otro día sale la entrada completa");
+const raro = [...new Set(A.consola)].filter((x) => !/^RED|Failed to fetch|favicon/.test(x)); if (raro.length) console.log("CONSOLA\n" + raro.slice(0, 6).join("\n"));
+console.log(mal ? `${mal} fallas` : "TODO BIEN"); A.cerrar(); process.exit(mal ? 1 : 0);

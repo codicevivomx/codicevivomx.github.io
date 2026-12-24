@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "pieza": "maitl_agarres",
+  "nota": "Ejemplo de la etapa 4: por dónde se toma cada cosa, tomar con pinzas y rodear el aire caliente. Medidas en metros y gramos, de objetos comunes de laboratorio escolar; no son las de una marca.",
+  "mesa": { "x": [-0.24, 0.24], "z": [-0.15, 0.17] },
+  "inventario": [
+    { "id": "pinzas", "zona": "proteccion", "casa": [0.137, 0, 0.12] },
+    { "id": "pinza_tubo", "zona": "proteccion", "casa": [0.137, 0, 0.06] },
+    { "id": "capsula", "zona": "trabajo", "casa": [-0.1, 0, 0.1] },
+    { "id": "tubo", "zona": "trabajo", "casa": [-0.17, 0.008, 0.0] }
+  ],
+  "objetos": {
+    "pinzas": { "material": "metal", "masa_g": 90, "herramienta": { "punta": [-0.1, 0.006, 0], "tol_mm": 15 },
+      "forma": [ { "tipo": "caja", "ancho": 0.2, "alto": 0.008, "fondo": 0.004, "en": [0, 0.002, 0.007] }, { "tipo": "caja", "ancho": 0.2, "alto": 0.008, "fondo": 0.004, "en": [0, 0.002, -0.007] }, { "tipo": "cilindro", "radio": 0.006, "alto": 0.012, "en": [0.02, 0, 0] } ],
+      "agarres": [ { "id": "aros", "en": [0.09, 0.006, 0], "postura": "aros", "eje": [0, 0, 1], "desde": [1, -0.25, 0.5] } ] },
+    "pinza_tubo": { "material": "madera", "masa_g": 20, "herramienta": { "punta": [-0.085, 0.008, 0], "tol_mm": 15 },
+      "forma": [ { "tipo": "caja", "ancho": 0.17, "alto": 0.016, "fondo": 0.007, "en": [0, 0, 0.0045] }, { "tipo": "caja", "ancho": 0.17, "alto": 0.016, "fondo": 0.007, "en": [0, 0, -0.0045] } ],
+      "agarres": [ { "id": "mango", "en": [0.06, 0.008, 0], "postura": "mango", "eje": [1, 0, 0], "desde": [0.6, -0.35, 0.8] } ] },
+    "capsula": { "material": "porcelana", "masa_g": 45, "forma": { "tipo": "cilindro", "radio": 0.035, "alto": 0.028, "hueco": { "radio": 0.032, "piso": 0.004 } },
+      "agarres": [ { "id": "borde", "en": [0, 0.026, 0.034], "postura": "pellizco", "si": "fria" }, { "id": "borde_pinzas", "en": [0.034, 0.024, 0], "postura": "aros", "con": "pinzas" } ] },
+    "tubo": { "material": "vidrio", "masa_g": 25, "forma": { "tipo": "capsula", "radio": 0.0085, "alto": 0.13 }, "reposo": "acostado",
+      "no_tocar": [ { "id": "fondo", "en": [0, 0.01, 0], "radio": 0.02 } ],
+      "agarres": [ { "id": "boca", "en": [0, 0.11, 0], "postura": "pellizco" }, { "id": "cuello", "en": [0.0085, 0.1, 0], "postura": "mango", "con": "pinza_tubo" } ] }
+  },
+  "fijos": [
+    { "id": "mechero", "material": "metal", "en": [0, 0, -0.04], "forma": [ { "tipo": "cilindro", "radio": 0.04, "alto": 0.012 }, { "tipo": "cilindro", "radio": 0.008, "alto": 0.1, "en": [0, 0.012, 0] } ] },
+    { "id": "gradilla", "material": "madera", "en": [-0.17, 0, 0.0], "recibe": ["tubo"], "forma": [
+      { "tipo": "caja", "ancho": 0.09, "alto": 0.008, "fondo": 0.05 },
+      { "tipo": "caja", "ancho": 0.09, "alto": 0.008, "fondo": 0.05, "en": [0, 0.055, 0], "hueco": { "radio": 0.013 } },
+      { "tipo": "caja", "ancho": 0.006, "alto": 0.055, "fondo": 0.05, "en": [-0.042, 0.004, 0] },
+      { "tipo": "caja", "ancho": 0.006, "alto": 0.055, "fondo": 0.05, "en": [0.042, 0.004, 0] } ] },
+    { "id": "azulejo", "material": "porcelana", "en": [-0.015, 0, 0.11], "recibe": ["capsula"], "forma": { "tipo": "caja", "ancho": 0.09, "alto": 0.006, "fondo": 0.1 } }
+  ]
+}

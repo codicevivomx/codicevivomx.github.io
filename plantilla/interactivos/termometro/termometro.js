@@ -18,14 +18,17 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
-import { reflejarEnPagina } from "../kit/ajustes.js";
+import { leer as ajuste, reflejarEnPagina } from "../kit/ajustes.js";
+import { ambienteDeLugar } from "../kit/ollin/lugares.js";
+import { ambienteDeAltitud } from "../kit/ollin/ambiente.js";
 // 17 dic · Caquiztli: la pieza dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js); el mechero suena con «mechero/…»
 const S = crearSonido({ pieza: "termometro" });
 reflejarEnPagina();
 import { cargarDatos } from "../kit/datos.js";
 import { compilar } from "../kit/condicion.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
 import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { dibujarLectura } from "./lectura.js";
@@ -33,6 +36,7 @@ import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave } from "../mechero/quemador.js";
+import { conGas } from "../mechero/valores.js";
 // estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
 const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
 function grosorDe(o, propios) {
@@ -55,19 +59,26 @@ const MM = 0.001;
 const ALTO_MAX = 105;             // mm: la punta del bulbo sobre el fondo del vaso, con la pinza hasta arriba (fuera del agua)
 const AGARRE = 0.282;             // m desde la punta: la pinza lo toma arriba de la escala (que llega a 0.275)
 const ANILLO_Y = 0.211;           // m: el anillo se baja para que la flama azul toque la tela
+const leyendo = () => !!GUIAME?.G.activa && !!pasosGuia[GUIAME.G.paso]?.tlamatini;   // la predicción o su comparación: con el tiempo acelerado, el vaso se secaba mientras el alumno lee
 const SEG_POR_MIN = 8;            // tiempo acelerado: un minuto de la práctica = 8 s
 const MEDIA_VIDA = 3;             // s: la columna recorre la mitad de lo que le falta cada 3 s (ilustrativo)
 const DEDO_C = 34, CORTADA_C = 4;
 const AGUA_LLAVE = 20;
 const ESTUCHE = new THREE.Vector3(0.13, 0, 0.13), ORILLA_Z = 0.24;
 
+// a cuántos grados hierve lo da Ollin con el lugar de Ajustes (la altitud escrita a mano manda; sin elegir, el de por omisión): igual que el mechero
+function aqui() {
+  const mano = ajuste("altitud"); let l;
+  try { l = ambienteDeLugar(ajuste("ciudad") || undefined); } catch { l = ambienteDeLugar(); }      // un id que ya no está en la tabla
+  return { hierve: +(mano === null ? l : ambienteDeAltitud(mano)).ebullicion_C.toFixed(1), nombre: mano !== null ? "Tu lugar" : l.estado === "Ciudad de México" ? "" : l.nombre };
+}
 const E = {
   alto: ALTO_MAX, sujeto: "pinza", volumen_del_vaso: 200, temperatura_del_agua: 23, hielo: 0, ...MECHERO0, hollin: false, vaso_estrellado: false,
   real: 23, temperatura_del_bulbo: 23, ojos: 80, columna_cortada: false, revisado: false, avisado: false, dedo_en_bulbo: false,
   respondio: false, anotando: false, respuesta: "nada", respuestas_dadas: 0, lecturas_bien: 0, lecturas_anotadas: 0,
   lecturas_en_ebullicion: 0, toco_el_vaso: false, en_la_orilla: false, enfriado_al_aire: true, guardado: false,
   errores_de_paralaje: 0, errores_de_cuidado: 0, minuto: 0, estable: true, estrellado: false, anotaciones: [], minAnotado: -1,
-  ambiente: 23, ebullicion: 93, ojosMeta: null,
+  ambiente: 23, ebullicion: aqui().hierve, ojosMeta: null,
   modo: "normal", conocer: false,
 };
 const PAGINA0 = { ...E };
@@ -441,8 +452,9 @@ function fisica(dt, t) {
   if (pausa) return false;
   const h = dt / 1000, antes = E.real, aguaAntes = E.temperatura_del_agua;
   pasoVaso(h);
-  if (calentando() || E.minuto > 0) E.minuto += calentando() ? h / SEG_POR_MIN : 0;
-  pasoAgua(calentando() ? h / SEG_POR_MIN : h / 60);   // el tiempo solo se acelera con la flama
+  const segPorMin = calentando() && !leyendo() ? SEG_POR_MIN : 60;   // el tiempo solo se acelera con la flama
+  if (calentando()) E.minuto += h / segPorMin;
+  pasoAgua(h / segPorMin);
   const obj = objetivoBulbo();
   tBulbo = obj; E.temperatura_del_bulbo = obj;
   E.real += (obj - E.real) * (1 - Math.pow(0.5, h / MEDIA_VIDA));
@@ -612,14 +624,14 @@ function avisar() {                                // «Está dañado»
 
 // ---------------------------------------------------------------- Guíame, Conocer, prueba y evidencia (kit)
 let GUIAME = null, RES = null, PRUEBA = null, sesion = null, RETOS = [], RETO = null, retoObj = null;
-let guiaActual = null, tListo = 0, pasosGuia = [];
+let guiaActual = null, tListo = 0, tCerrar = 0, pasosGuia = [];
 const GUIA_HTML = {
   normal: { conocer: "#b-conocer", mirar: "#b-ocular", leer: "#b-responder", anotar: "#b-ocular", esperar: "#b-ocular" },
   ocular: { mirar: ".t-campo", leer: "#o-responder", anotar: "#o-anotar", esperar: "#o-esperar", bajar: "#o-volver" },   // 9 dic: con la mano (− / + en «Controles alternativos»)
 };
 function base() {                                  // estado de partida: variables del archivo + lo de la página
   const { nota, ...usar } = L.datos.arranque_usar || {};
-  return { ...PAGINA0, ...L.inicial, ...usar, anotaciones: [], modo: E.modo, conocer: E.conocer };
+  return { ...PAGINA0, ...L.inicial, ...usar, ebullicion: aqui().hierve, anotaciones: [], modo: E.modo, conocer: E.conocer };
 }
 function empezarDe(arr) {
   traslado = null; rodar = null;
@@ -632,6 +644,14 @@ function empezarDe(arr) {
   for (const e of ERRORES) e.activo = false;
 }
 function sincronizarMechero() { if (MQ) for (const k of Object.keys(MECHERO0)) E[k] = MQ.Q[k]; }
+// Tlamatini (misterio y predicciones) y Amatl (cuaderno): docs/amatl-tlamatini.md
+let T = null, C = null;
+function prepararMotores() {
+  C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
+  T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "termometro", cambio,
+    alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
+}
+const misterio = () => T.misterio({ alInvestigar: () => abrirGuia(true) });
 function prepararKit() {
   ERRORES = L.errores.filter((e) => e.en_esta_pagina !== false).map((e) => ({ ...e, f: compilar(e.cuando) || (() => false), activo: false }));
   const ids = ERRORES.filter((e) => e.cuenta).map((e) => e.id);
@@ -647,9 +667,14 @@ function prepararKit() {
     concluir: (crudo.concluir.opciones || []).map((o, k) => [crudo.concluir.textos_opciones?.[k] || o, () => elegir(o)]),
     guardado: [["En su estuche", guardarEnEstuche], ["Acostado en la orilla", dejarEnOrilla]],
   };
-  // abrir el gas: si el cerillo se apagó o no está en la boca, la flecha va al cerillo (lo que dice el texto del paso)
-  const gasOCerillo = () => (!E.encendido && E.cerillo !== "encendido_en_la_boca" ? "cerillo" : "gas");
-  pasosGuia = (L.datos.orden_guiame || L.pasos.map((p) => p.id)).map((id) => ({ ...todos[id], acciones: ACCIONES[id] || null, ...(id === "gas" ? { control: gasOCerillo } : {}) }));
+  pasosGuia = conGas((L.datos.orden_guiame || L.pasos.map((p) => p.id)).map((id) => ({ ...todos[id], acciones: ACCIONES[id] || null })));
+  // la pregunta de la altura habla del lugar elegido; cerca del nivel del mar no sale (ahí sí hierve cerca de 100)
+  const altura = L.datos.tlamatini.predicciones.find((p) => p.id === "altura"), { nombre } = aqui();
+  if (nombre) altura.pregunta = altura.pregunta.replace("La Ciudad de México está muy arriba", `${nombre} está arriba`);
+  prepararMotores();
+  pasosGuia = T.conPasos(pasosGuia);
+  const predice = pasosGuia.find((p) => p.id === "predice_altura"), { hecho } = predice;
+  predice.hecho = (s) => s.ebullicion >= 99 || hecho(s);
   GUIAME = crearGuiame({
     pasos: pasosGuia, sesion,
     listo: "Mediste como en el laboratorio: bulbo dentro sin tocar el vaso, ojos a nivel, la curva hasta hervir y el termómetro frío en su estuche.",
@@ -689,7 +714,7 @@ function ponerReto(i) {
     titulo: RETO.titulo, texto: `${RETO.texto} Debes cumplir: ${RETO.condiciones.map((c) => c.texto.toLowerCase()).join("; ")}.`,
     boton: `Empezar reto (${RETO.tiempo_s} s)`, limite: RETO.tiempo_s * 1000,
     fueraDeTiempo: "Se acabó el tiempo. Recuerda: bulbo dentro sin tocar el vaso, ojos a la altura de la punta y esperar a que la columna se detenga.",
-    bien: { leer_tres: "Tres lecturas bien y con los ojos a nivel. Así se lee un termómetro.", hervir: `El agua hirvió a ${E.ebullicion} °C y la temperatura se quedó quieta aunque la flama seguía.`, columna: "Bien: con la columna cortada marca de más. Se revisa antes de medir." }[RETO.id] || "¡Logrado!",
+    bien: { leer_tres: "Tres lecturas bien y con los ojos a nivel. Así se lee un termómetro.", hervir: `El agua hirvió a ${E.ebullicion >= 99.5 ? "cerca de 100" : `unos ${Math.round(E.ebullicion)}`} °C y la temperatura se quedó quieta aunque la flama seguía.`, columna: "Bien: con la columna cortada marca de más. Se revisa antes de medir." }[RETO.id] || "¡Logrado!",
   });
 }
 // en un reto, cada respuesta (o el aviso) lo revisa: se logra al cumplir todo; se pierde si ya no se puede cumplir
@@ -749,12 +774,13 @@ const VISTA_PASO = { revisar: "estuche", sujetar: "estuche", agua: "completa", b
   cerillo: "mechero", boca: "mechero", gas: "mechero", azul: "mechero", apagar: "mechero", sacar: "completa", enfriar: "completa", guardado: "completa" };
 let encuadreDe = "";
 function encuadrarPaso() {
-  const clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}` : "";
+  const fuego = E.huele_a_gas || guiaActual?.control === "cerillo";      // cerrar la llave o traer otro cerillo: al mechero, en cualquier paso
+  const clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}:${fuego}` : "";
   if (clave === encuadreDe) return;
   encuadreDe = clave;
   // la ficha que abrió «revisar» se cierra al pasar al siguiente: en 360 px tapaba la llave del gas (10 dic)
   if (guiaActual && !REC.activo && !$("ficha").hidden) { $("ficha").hidden = true; RES?.quitar(); }
-  const v = guiaActual && VISTA_PASO[guiaActual.id];
+  const v = guiaActual && (fuego ? "mechero" : VISTA_PASO[guiaActual.id]);
   if (v && E.modo === "normal" && !REC.activo && (v !== vistaNormal || orbitado)) irA(v);
 }
 function mallasFlecha(g) {
@@ -1037,6 +1063,9 @@ function cuadro(t) {
   sincronizarUI(s);
   actualizarModelo(t);
   if (E.modo === "normal" && vistaNormal === "columna" && !orbitado && !viaje) ponerCamara(poseVista("columna"));
+  // la predicción y su comparación se leen en la tarjeta: desde la escala de cerca, regresa solo a la mesa
+  if (E.modo === "ocular" && guiaActual && !guiaActual.control) { if (!tCerrar) tCerrar = t + 1800; else if (t >= tCerrar) cerrarOcular(); sucio = true; }
+  else tCerrar = 0;
   for (const [c, r] of Object.entries(realces)) { const ver = E.modo === "normal" && guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
   SENAL?.apuntar(E.modo === "normal" && guiaActual && !REC.activo ? mallasFlecha(guiaActual) : null);
   document.querySelectorAll(".guiada").forEach((el) => el.classList.remove("guiada"));
@@ -1095,7 +1124,7 @@ function iniciar() {
       limitarTexturas(escena, CAL.p.texturas);
       if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       document.dispatchEvent(new Event("termometro-listo"));
-      bienvenida({ clave: "termometro-bienvenida-v1", pieza: "el termómetro" });
+      bienvenida({ clave: "termometro-bienvenida-v1", pieza: "el termómetro", alCerrar: misterio });
     });
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
@@ -1163,7 +1192,7 @@ $("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
 $("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
-$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); T.olvidar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
 addEventListener("keydown", (e) => {
@@ -1178,6 +1207,7 @@ window.__termometro = {
   campoDebe: () => vigia.debe(),
   E, estado, abrirOcular, cerrarOcular, sujetar, guardarEnEstuche, dejarEnOrilla, servir, llenar, mechero, moverAlto, moverOjos, esperarMinuto,
   responder, avisar, elegir, abrirGuia, abrirCajon, abrirFoto, abrirRespuesta, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
+  tlamatini: () => T, cuaderno: () => C,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: pasosGuia.length, id: pasosGuia[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
   prueba: () => PRUEBA, reto: () => RETO?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), seleccion: () => RES?.actual()?.nombre || null,
   fichas: () => FICHAS.length,

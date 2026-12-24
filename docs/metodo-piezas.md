@@ -2,6 +2,9 @@
 
 > Desde el 3 dic 2026 este archivo vive en el repo (`docs/`) y es la fuente de verdad. Claude Code lo actualiza al
 > cerrar cada pieza o zona. En claude.ai (proyecto) queda solo una copia de resumen.
+>
+> Primero van las [reglas de Gato](../CLAUDE.md): si algo de aquí las contradice, ganan ellas. **Hoy solo se trabaja la pieza modelo, el mechero**, salvo encargo de
+> Gato. Lo que sigue por fechas es historia: que diga «aprobado» un modelo no quiere decir que la pieza esté aprobada.
 
 ## Por qué
 El fin de semana del 28-29 nov se gastó casi todo el uso semanal de Pro: se trabajó sin rumbo fijo
@@ -10,7 +13,7 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 
 ## Estilo decidido (no se vuelve a discutir salvo que Gato lo pida)
 - Look Ghibli en 3D = **render ilustrado (NPR) pintado**: 3 tonos con orilla de pincel, sombras de color
-  saturadas, luz de borde cálida, grano de papel en lo mate, metal pintado (matcap), contorno de color solo en
+  saturadas, luz de borde, colores reales del objeto, metal pintado (matcap), contorno de color solo en
   lo tocable, lo impreso siempre nítido. Ni fotorrealista (PBR) ni plano tipo vector.
 - Formas «gorditas»: exagerar la forma, nunca los datos (regla de realismo).
 - Follaje con tarjetas pintadas, masas de color, translucidez, ninguna hoja negra.
@@ -283,8 +286,14 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   mechero, separación y termómetro. Antes y después de los pasos 30 a 34: `docs/fidelidad/flama-antes-despues.webp`.
 - Mechero: ligera, alta y deluxe con selector y las mismas interacciones. En deluxe el aire que tiembla está apagado, pendiente de A.
 - Orilla del agua: un solo archivo, `separacion/orilla.js`, para separación y pH. Si cambia el kit, avisa y dibuja el agua sin orilla.
-- Falta: pasos 3 en adelante de `docs/plan-mechero-motores.md` (esperan a Maitl 2 en main) y repetir la receta en separación, balanza y
-  estereoscopio. Mesa del laboratorio: Gato no ha elegido; muestras en `docs/fidelidad/`.
+- Controles en Maitl (`piezas/quimica-completa`): llave, collarín y altura del alambre, con una sola copia para mechero y separación
+  (`mechero/mandos.js`). Rendimiento sin medir.
+- El tipo de flama y el apagado de la que sopla los decide Ollin (`quemador.js`), y también
+  cuánto gas se junta, cuándo prende de golpe y cuándo ya se ventiló. Cualquier gas sin flama es un error y detiene el Guíame en mechero, separación y termómetro (`conGas`).
+- El agua del tubo también es de Ollin (`mechero/tubo.js`): hierve según el lugar, en tiempo real, con «Adelantar el tiempo». Rendimiento sin medir.
+- El mechero es la primera pieza con los seis motores (`npm run revisar:motores`): misterio y predicción en cada práctica, cuatro descubrimientos en
+  el cuaderno (se abre desde «Resumen») y «¿Por qué?» solo después de su error. Los textos esperan el visto bueno de Gato.
+- Falta: el paso 6 de `docs/plan-mechero-motores.md` (datos de porcelana, latón y acero) y repetir la receta en balanza y estereoscopio.
 - pH: su copia de `sustancias.json` es igual a la fuente y el nivel de los frascos lleva la misma orilla (4 px detrás del vidrio ámbar).
 - Guíame del tubo: al soltarlo recién sacado se regresaba solo a la gradilla y el paso «Inclínalo» no avanzaba. Ya se queda en la pinza.
 - Suites completas del 23 dic: mechero (todos los grupos; Guíame a 360, 390, 412 y PC), termómetro 98 y pH 159, sin fallas. Separación
@@ -299,4 +308,15 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   `docs/fidelidad/separacion-rapida.md`.
 - Mesa aprobada por Gato: resina oscura mate, estructura metálica, pared blanca fría y piso gris claro. Todavía no está en las piezas.
 - Falta: niveles de la probeta y probar en un cel real.
+- Tlamatini (un misterio y dos predicciones), Amatl (tres descubrimientos) y «¿Por qué?» conectados. Los textos esperan el visto bueno de Gato.
 - Los `.glb` sueltos de `interactivos/separacion/` ya no se piden. Siguen ahí hasta que Gato autorice borrarlos.
+
+## Estado al 23 dic, noche (carril C: motores e interfaz 1.0)
+- Mechero y separación tienen misterio y predicciones (Tlamatini), cuaderno (Amatl) y «¿Por qué?». El aviso de gas no lo abre: espera el texto de E.
+- Mechero, separación y balanza llevan la interfaz 1.0 en lo propio de cada página; el kit lo cambia A. Capturas: `docs/carriles/C-capturas/interfaz/`.
+- Nada se probó en un cel real ni en un proyector: se revisó en Chrome a 360, 390, 1440 y 1920 px.
+
+## Estado al 24 dic (carril E: Tlamatini, Amatl y «¿Por qué?» con la Interfaz 1.0)
+- Misterio, predicción, comparación, cuaderno y «¿Por qué?» con la Interfaz 1.0. Antes y después: `docs/interfaz-e/`.
+- Textos de los ocho misterios aprobados por Gato. Conectados: tiras de pH, probeta, dinamómetro y termómetro.
+- **Gato probó esas cuatro piezas y no las aprobó:** faltan motores, hay números que no se leen y aburren. No se conectan más hasta su nuevo encargo.
