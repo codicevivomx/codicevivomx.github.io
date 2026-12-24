@@ -331,7 +331,6 @@ const ACCIONES = [
   ["verter", () => verterTodo("vaso_mezcla", "mezcla_mL", (s, bajando) => s.papel_nivel_mL > (bajando ? 12 : PAPEL_LLENO))],
   ["esperar", () => hastaQue(async () => (await ST()).goteo_mL <= 0.2, 30000)],
   ["revisar", async () => { await aContraluz(); return opcion("Transparente"); }],
-  ["predice_gramos", () => escribir("10")],                 // Tlamatini (23 dic)
   ["pesa_cero", () => pesaA("pesa_10", 0)],
   ["capsula_platillo", () => arrastrarA("capsula", "platillo", 18)],
   ["pesa100", async () => { const s = await ST(); await pesaA("pesa_100", Math.floor(s.carga / 10) * 10); }],
@@ -339,7 +338,7 @@ const ACCIONES = [
   ["masa1", async () => escribir((await ST()).lectura.toFixed(2))],
   ["tela", () => arrastrarA("tela", "tela_tripie", 18)],
   ["capsula_tripie", () => arrastrarA("capsula", "tela_tripie", 20)],
-  ["predice_queda", () => opcion("Sal")],
+  ["predice_capsula", () => opcion("Solo sal")],
   ["pasar", () => verterTodo("vaso_filtrado", "filtrado_mL", (s) => s.capsula_mL > 53)],
   ["sacar", () => D.sacar()],                             // 16 dic: el cerillo del mechero (sacarlo y rasparlo en la lija)
   ["cerillo", () => D.raspar("cerillo")],
@@ -357,7 +356,7 @@ const ACCIONES = [
   ["bajar", () => llaveA(15, 45)],
   ["apagar", async () => { await hastaQue(async () => (await ST()).capsula_mL <= 2, 90000); await llaveA(0, 0); }],
   ["secar", () => hastaQue(async () => (await ST()).capsula_mL < 0.05, 60000)],
-  ["compara_queda", async () => { leido.queda = await textoPaso(); await foto("cel-guiame-compara.png"); return seguir(); }],
+  ["compara_capsula", async () => { leido.queda = await textoPaso(); await foto("cel-guiame-compara.png"); return seguir(); }],
   ["pinzas", async () => { await w(600); return arrastrarA("pinzas", "borde", 18); }],
   ["apretar", async () => { AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); }],          // los dos dedos se quedan cerrados
   ["azulejo", async () => { if (!AG) AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); AG = await D.llevarPellizco(AG, await P("azulejo"), { pasos: 18 }); await D.abrir(AG, 120); AG = null; }],
@@ -367,13 +366,12 @@ const ACCIONES = [
   ["pesa10c", () => equilibrar()],
   ["masa2", async () => escribir((await ST()).lectura.toFixed(2))],
   ["calcular", async () => escribir((await ST()).recuperacion.toFixed(1))],
-  ["compara_gramos", async () => { leido.gramos = await textoPaso(); return seguir(); }],
   ["explicar", () => opcion("La sal está disuelta")],
   // el papel se levanta cuando ya escurrió: si aún gotea (la máquina lenta), el alumno espera y vuelve a intentar
   ["tirar", async () => { for (let k = 0; k < 4; k++) { await w(k ? 2000 : 400); if (!(await arrastrarA("papel_filtro", "bote", 20))) return false; if (await hastaQue(async () => (await E("papel_filtro")) === "bote", 1500)) return true; } return false; }],
 ];
 let AG = null;                 // el pellizco en curso (pasos «apretar» y «azulejo»: un solo gesto)
-const SIN_FLECHA = new Set(["esperar", "hervir", "secar", "enfriar", "calcular", "explicar", "predice_gramos", "predice_queda", "compara_queda", "compara_gramos"]);   // pasos de esperar, de escribir o de leer
+const SIN_FLECHA = new Set(["esperar", "hervir", "secar", "enfriar", "calcular", "explicar", "predice_capsula", "compara_capsula"]);   // pasos de esperar, de escribir o de leer
 
 // ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3, aLaVista en cada paso y el revisor
 if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a)) {
@@ -439,7 +437,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   anotaG("en los pasos de esperar no hay flecha", todo && !conFlecha.length, { conFlecha });
   if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= 40 && !inquietas.length, { inquietas, avanzaron });
   anotaG("pasos contados en la evidencia, sin errores", (await S("sesion()")).pasos === n && Object.values((await S("sesion()")).errores).every((v) => !v), { s: await S("sesion()") });
-  anotaG("Compara: quedó sal, como predijo, y dice cuántos gramos salieron", /Pasó: Sal\. Tu idea se cumplió/.test(leido.queda) && /Predijiste: 10 g\. Pasó: \d+(\.\d+)? g\./.test(leido.gramos), { ...leido });
+  anotaG("Compara: quedó solo sal, como predijo", /Predijiste: Solo sal\.\s*Pasó: Solo sal\.\s*Tu idea se cumplió/.test(leido.queda || ""), { ...leido });
   anotaG("recupera entre 90 y 100 % de la sal", (await ST()).recuperacion >= 90 && (await ST()).recuperacion <= 101, {   /* dos lecturas de ±0.05 g sobre 10 g pueden dar hasta +1 % (salió 100.1 a 412 px) */ rec: (await ST()).recuperacion });
   await fotoG("cel-guiame-listo.png");
   const r = R.resumen();
@@ -716,6 +714,14 @@ if (va("ronda2")) {
     anota("paso 6: con la piseta quieta sobre la boca, el aviso dice cómo apretarla", !!pos && /apriétala/i.test(a), { a, m }); }
 }
 // ---------------------------------------------------------------- Tlamatini, Amatl y «¿Por qué?» (23 dic)
+// 24 dic (aviso de G): «deluxe» guardado en Ajustes abría en alta; el enlace manda sobre lo guardado
+if (va("ajustes")) {
+  await abrir(360, 800, true);
+  const guarda = (n) => evalua(`import("/kit/ajustes.js").then((m) => (m.poner("calidad", "${n}"), m.leer("calidad")))`), elegida = () => evalua("__separacion.tla().eleccion");
+  await guarda("deluxe"); await abrir(360, 800, true); const g = await elegida();
+  await abrir(360, 800, true, "?captura=1&calidad=ligera"); const e = await elegida(); await guarda("auto");
+  anota("ajustes: «deluxe» guardado abre en deluxe, y el enlace manda sobre lo guardado", g === "deluxe" && e === "ligera", { guardado: g, enlace: e });
+}
 if (va("motores")) {
   await abrir(360, 800, true, "?bienvenida=0", 3);        // sin «captura»: sale el misterio, después de «Empezar»
   await evalua("(document.getElementById('empezar').click(), 1)"); await hastaQue(() => evalua("__separacion.listo() && !!document.getElementById('misterio')"), 40000); await w(600);
