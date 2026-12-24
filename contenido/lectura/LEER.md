@@ -31,13 +31,9 @@ Si la pieza no abre como las demás: `ruta`, `parametros` (por omisión `captura
 
 ## Lo que no mide
 
-- Las rayas de los dibujos planos (canvas 2D); sus textos, sí.
+- Las rayas de los dibujos planos (SVG o canvas 2D); sus textos, sí. Se revisan a ojo.
+- Un texto de canvas 2D que se sale de la pantalla: se ignora, no falla.
+- Los dibujos `.svg`, `.png` y `.jpg`, mientras esta rama no tenga el `probador.mjs` nuevo de D (`d9c2d996`).
 - Letreros del modelo que son una imagen pegada, no un grabado.
 - Sin tarjeta gráfica (GitHub), el 3D sale **sin confirmar**, nunca aprobado. `--comparar` dice qué cambia.
 - Que algo se lea no dice si gusta ni si se entiende.
-
-## Lo que no mide
-
-- **Rayas dibujadas en SVG o en canvas 2D.** Solo mide las rayas de un modelo 3D declaradas en su archivo; las otras se revisan a ojo.
-- **Dibujos `.svg`, `.png` y `.jpg`**, mientras esta rama no tenga el `probador.mjs` nuevo de D (`d9c2d996`).
-- **Un texto de canvas 2D que se sale de la pantalla:** se ignora, no falla.
