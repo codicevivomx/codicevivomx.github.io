@@ -23,6 +23,12 @@ export function crearPop() {
       envolvente(g, t, 0.5, dura); o.connect(g).connect(f); o.start(t); o.stop(t + dura + 0.02);
       soplo(t, 0.03, "bandpass", 1800 + 2200 * (1 - masa), 0.35, f);
     },
+    /** Piedra que se asienta: un golpe grave y sordo, sin globo. Es solo de la maqueta de Historia. */
+    piedra(masa) {
+      if (!activo) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), f = 118 - 46 * masa;
+      o.type = "triangle"; o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); envolvente(g, t, 0.55, 0.2 + 0.1 * masa); o.connect(g).connect(sale); o.start(t); o.stop(t + 0.35);
+      soplo(t, 0.09, "lowpass", 620, 0.4, sale); soplo(t + 0.03, 0.22, "bandpass", 1500, 0.05, sale);
+    },
     tela() { if (activo) { soplo(ctx.currentTime, 0.5, "bandpass", 900, 0.25, sale); soplo(ctx.currentTime + 0.12, 0.4, "highpass", 2500, 0.08, sale); } },
   };
 }

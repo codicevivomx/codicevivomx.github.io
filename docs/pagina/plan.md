@@ -28,8 +28,9 @@ Si algo no ha bajado, el guion espera en ese punto; nunca salta.
 | 4.4–5.5 | **Probeta**: base, tubo, aro coral; el agua sube | arriba |
 | 5.4–6.4 | **Estereoscopio, bajo su manta**: la tela está tendida en su columna y se levanta a golpes. Se oye y se ve el pop, pero no se ve qué es | manta verde |
 | 6.3–7.2 | **Balanza, bajo su manta**: igual, ancha y baja | manta azul |
-| 7.2–8.4 | **Una sola ráfaga** cruza la escena de izquierda a derecha: se inclina la flama, ondean las mantas. Es el punto final | barrido hacia la información |
-| 8.4 en adelante | Vida en reposo (§3.4) | donde quiera |
+| 7.1–8.4 | **Maqueta del Templo Mayor, bajo su manta**: no se infla, se construye por cuerpos, con golpes graves (§15) | manta rosa |
+| 8.6–10.2 | **Una sola ráfaga** cruza la escena de izquierda a derecha: se inclina la flama, ondean las mantas y se lleva la de la maqueta. Es el punto final | maqueta y, de ahí, la información |
+| 10.4 en adelante | Vida en reposo (§3.4) | donde quiera |
 
 La ráfaga termina a la derecha a propósito: **entrega la mirada a la información**.
 
@@ -175,19 +176,14 @@ Lo que se alcanzó a ver antes de posponer las mediciones, **con la PC ocupada p
 - La tela era lo que más cuentas pedía. En calma se simula a media marcha y en el salón a un cuarto: las cuentas por cuadro bajaron de 20.6 a 7.4 ms.
 - Sin tarjeta lo caro es dibujar, no calcular. Si la ronda lo confirma, lo primero que quitaría en ese nivel es la tinta del estante y de los muebles.
 
-## 11. Botones e interfaz
+## 11. Interfaz
 
-Crítica de Gato: junto a los instrumentos se veían demasiado simples. Probé tres direcciones **dentro de la pantalla real**, cada una en reposo,
-con el puntero encima y hundida: [botones-comparados.webp](botones-comparados.webp).
+La página usa la interfaz común de Amoxtli, [../interfaz.md](../interfaz.md), en la dirección B «Tinta y vidrio». Sustituye al recuadro esmaltado del encargo anterior, que se veía antiguo.
 
-**Elegí A, «cuerpo esmaltado».** El recuadro es una placa del mismo esmalte crema del microscopio; el botón principal, una tecla de hule grana
-que se hunde en su hueco; pausa y sonido, perillas con estrías como las del macrométrico. Es la única en que la interfaz parece
-una pieza más del equipo, y la que se entiende como «esto se toca» sin explicarlo.
-
-- Se hunden al tocar y regresan con un resorte. Al pasar el puntero se levantan un poco.
-- El principal invita con **un solo saltito** de vez en cuando, y nunca mientras alguien lo usa. No parpadea.
-- Nombres: una sola placa a la vez, en un lugar libre, que se va sola. Ya no hay etiquetas encima del mechero ni del microscopio.
-- El recuadro no se mueve. Texto a 4.5:1 o más, 44 px o más y foco visible: lo revisa `probar-pagina.mjs`.
+- **Portada:** título, frase e información van directo sobre el fondo, sin recuadro. Vidrio solo en lo que se toca.
+- **Salón:** el texto va en una hoja lisa pegada a la orilla de abajo. Se descubre cuando la cámara casi se detiene y siempre es opaca: el texto no pasa por gris.
+- **Para cambiar de dirección:** `data-direccion` en `index.html`, o `?direccion=a` en la dirección de la página para compararlas sin tocar nada.
+- Los botones no se mueven en todo el viaje. Texto a 4.5:1 o más, 44 px o más y foco visible: lo revisa `probar-pagina.mjs`.
 
 ## 12. Retoques del inicio
 
@@ -218,17 +214,17 @@ Tiras: [alumno-vueltas.webp](alumno-vueltas.webp).
 ## 14. El salón
 
 **Un solo lugar.** La cámara solo retrocede; no hay corte. Las columnas del inicio terminan en la repisa de un estante de metal, las luces
-se prenden de izquierda a derecha y debajo aparecen los alumnos. Lo mueve el desplazamiento; el botón «Ver el salón» solo desplaza por ti
+se prenden de izquierda a derecha y debajo aparecen los alumnos. Lo mueve el desplazamiento; el botón «El salón» solo desplaza por ti
 y se vuelve «Volver». Viaje: [salon-viaje.webp](salon-viaje.webp).
 
 - **Cuarto:** pared fría clara con azulejo, estructura metálica y mesa de resina oscura. Nada de madera café.
 - **Vida propia:** luz de ventana con sombra de hojas que se mecen, planta, y un reloj que da la hora de verdad.
-- **Cuatro alumnos, un esqueleto:** microscopio, matraz con gotero, balanza con un limón y cuaderno. Uno usa silla de ruedas y auxiliar auditivo;
+- **Cuatro alumnos, un esqueleto:** microscopio, matraz con gotero, balanza con un vaso de precipitados y cuaderno. Uno usa silla de ruedas y auxiliar auditivo;
   otro, lentes. Cuando alguien descubre algo, los demás voltean cada quien a su tiempo, y no siempre todos. Nadie mira a la cámara.
 - **Sin ciclo:** cada quien elige su siguiente momento y su duración según lo que acaba de hacer. En 30 minutos simulados, menos del 2 % de las
   secuencias de 12 cambios se repite, y casi nunca cambian dos a la vez.
-- **El recuadro no se mueve:** cambian el texto y las indicaciones a la mitad del camino. Se editan en `textos.js` (`indicaciones`: de 1 a 4 renglones).
-- **Celular:** el salón ocupa lo que se ve arriba del recuadro y el título se va. Si hay poco alto, se corta el estante y no a los alumnos.
+- **La hoja llega al final:** el texto de la portada se despide al empezar a bajar y el del salón se descubre cuando la cámara casi se detiene. Se editan en `textos.js` (`indicaciones`: de 1 a 4 renglones).
+- **Celular:** el salón ocupa lo que se ve arriba de la hoja y el título se acomoda, chico, en la esquina. Si hay poco alto, se corta el estante y no a los alumnos.
 
 **Cómo cabe en el mismo tope.** El salón es un archivo aparte que se baja cuando se pide (o cuando el puntero ya va al botón). Al prenderse la luz, los
 instrumentos del estante se cambian por modelos ligeros en el mismo cuadro, a oscuras. La tela se dibuja con la cuarta parte de caras y se simula más despacio.
@@ -238,3 +234,35 @@ instrumentos del estante se cambian por modelos ligeros en el mismo cuadro, a os
 | 1 | 195 000 triángulos a medio viaje, título cortado en el celular, orillas negras donde acababan pared y piso | Modelos ligeros desde que aparece el cuarto, el salón usa el lugar del título, cuarto más grande |
 | 2 | El salón se asomaba un instante al cargar; en 360 px los botones se salían; el mechero seguía prendido con «reducir movimiento» | Se prepara sin dibujarse; fila más compacta; el cuadro quieto también apaga la flama |
 | 3 | La manguera del mechero desaparecía a medio viaje; con poco alto se cortaban las cabezas | Manguera también en el modelo ligero; encuadre más alto |
+
+| 4 | El título pasaba sobre los instrumentos, dos cabezas entraban a oscuras, en PC el salón se cortaba arriba y la hoja pasaba por gris | El título sube y luego se va a la orilla; cada lámpara se adelanta a quien entra; encuadre a todo lo ancho; hoja siempre opaca |
+| 5 | El atardecer dejaba crema la pared y el botiquín llevaba la cruz roja, que es un emblema protegido | Tarde rosada y cruz verde, la señal de primeros auxilios |
+
+## 15. Ajuste de Gato (23 dic): Amoxtli es un libro y cada tema es un lugar al que entras
+
+- Frase provisional: «El libro al que puedes entrar» (en `textos.js`; Gato la confirma). La anterior se descartó.
+- Historia pesa lo mismo que las ciencias desde la portada: entre los instrumentos va la maqueta del Templo Mayor, con su manta y un «pop» propio.
+- Tres entradas del mismo nivel: la célula, la flama y Tenochtitlan. La idea del libro se expresa con la cámara, que cruza de un mundo a otro. Sin libro antiguo ni pergamino.
+- La maqueta respeta `datos.json` y no inventa detalles. Cuando exista el modelo de G, se usa ese.
+- La maqueta de hoy es de código (`templo.js`), con las medidas de `datos.json` puestas como en `historia/tenochtitlan/maqueta.py`: 83.6 × 78 m, cuatro cuerpos, 45 m, doble escalinata al poniente y capillas (roja al sur; al norte, estuco con franjas azules). Se quitaron las cornisas rojas que tenía la primera: no tenían fuente. Los peldaños son 26 y no 110, porque a ese tamaño vibran.
+- **Por acordar con G:** `datos.json` y la página de Historia ponen los 45 m hasta la cima, con las capillas encima; el modelo nuevo de G cuenta 45 m con todo y capillas. Aquí se siguió `datos.json`.
+- El modelo de G va en 138 mil triángulos y el tope de toda la página es 120 mil: para usarlo hace falta una versión de unos 3 mil.
+
+**Cómo aparece.** Los instrumentos se inflan; la maqueta se construye. Debajo de su manta sube la plataforma, luego cada cuerpo de adentro del anterior, la escalinata y las capillas, con golpes graves en vez de pops. La ráfaga que cierra la entrada se lleva esa manta y la descubre con luz de tarde. Para que se quede tapada hasta que la toquen basta quitar `vuela` en `elenco.js`.
+
+**Cómo se entra.** Los tres botones (Célula, Flama, Tenochtitlan) son enlaces normales. Al tocarlos, la cámara entra por el ocular, por la flama o por la puerta de la capilla, y del otro lado se abre el tema con la forma de esa puerta: círculo, gota o vano. Dura cerca de 2 segundos. Escape la cancela; con «reducir movimiento», en pausa o sin 3D el enlace abre directo.
+
+## 16. Plano del salón
+
+La cámara ve de frente. Medidas en metros de la escena; x a la derecha, z hacia quien mira.
+
+| Plano | Izquierda | Centro | Derecha |
+|---|---|---|---|
+| Fondo (z −0.85) | batas colgadas (−2.0), extintor (−1.66), pizarrón con una célula y reloj con la hora real (−1.2) | estante: arriba globo, molécula, embudo en su soporte y una manta; en la repisa, los instrumentos y la maqueta; abajo, frascos | ventana con la luz de la hora, planta y semillas (1.2), botiquín (1.9), mueble con tarja (2.0) y lavaojos (2.3) |
+| Medio (z 0.7 a 1.7) | quien usa el microscopio | quien tiene el matraz y quien pesa; en la mesa, gradilla, lupa y minerales; debajo, mochilas | quien anota, en su silla de ruedas |
+| Cerca (z 3.1) | vidrio desenfocado, abajo | nada: ahí se ve la mesa | hojas desenfocadas, arriba |
+
+- **Recorridos:** el pasillo entre el estante (termina en z 0.47) y la mesa (empieza en 0.87) queda libre; la silla de ruedas entra por la derecha sin mover nada.
+- **Mantas:** cinco, de forma, color y altura distintos: estereoscopio y balanza (se quitan), telescopio y calorímetro (se levantan y dicen «En construcción») y la maqueta. Al tocar la maqueta desde el salón, atardece y se abre la entrada a Tenochtitlan.
+- **Lo que no se puso:** la campana de extracción y la lámina de la célula. La primera tapaba la ventana y la segunda repetía el dibujo del pizarrón.
+- **La hoja que se lee** va pegada a la orilla de abajo en todos los tamaños: el salón usa todo el ancho.

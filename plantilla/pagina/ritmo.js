@@ -56,6 +56,9 @@ export function pose(t, masa) {
   };
 }
 
+/** La obra: cada etapa sube de adentro de la anterior, se pasa apenas y se asienta. Sin globo: es piedra. De 0 a 1 (y un poquito más). */
+export const asienta = (t, masa) => { const d = mezcla(0.2, 0.3, masa), u = limitar(t / d); return u < 1 ? 1.045 * u * u * (3 - 2 * u) : 1 + 0.045 * Math.exp(-(t - d) * 16) * Math.cos((t - d) * 34); };
+
 /** Cuánto se comprime todo el instrumento s segundos después de que cae una pieza. */
 export const golpe = (s, masa) => s <= 0 ? 0 : (0.008 + 0.05 * masa * masa) * Math.exp(-s * 7.5) * Math.sin(s * 24);
 

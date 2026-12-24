@@ -126,7 +126,7 @@ export function actoMicroscopio(alumno, sitio, { alGirar } = {}) {
     voltea(A, s, m, P) { pon(P.brazoD, { ...enPerilla(0) }); pon(P.brazoI, enMesa); pon(P, { cuerpo: { x: cae.x * 0.3, z: cae.z * 0.3, inclina: 0.06 } }); pon(P.cara, { ancho: 2.4, curva: 1.2, cejaI: 0.9, cejaD: 0.9 }); voltear(A, P, m.punto); },
     duda(A, s, _m, P) {
       pon(P, { cuerpo: { x: cae.x * 0.35, z: cae.z * 0.35, inclina: 0.1, gira: 0.05, ladea: 0.06 }, cabeza: { x: 0.12, y: 0.02, z: s > 1.3 ? -0.2 : 0.22 }, pieD: { z: -0.05 }, pieI: { z: 0.03 } });
-      pon(P.brazoD, { mano: V(-0.045, 0.56, 0.185), codo: V(-0.5, -0.9, 0.1), dedos: V(0.35, 0.8, -0.25), dorso: V(-0.35, 0.1, 1), cierra: { ...MANO.puno, ind: 0.35, pul: 0.2 } }); pon(P.brazoI, enMesa);
+      pon(P.brazoD, { mano: V(-0.2, 0.42 + 0.02 * Math.sin(s * 3), 0.13), codo: V(-0.8, -0.6, -0.3), dedos: V(-0.5, 0.35, 0.75), dorso: V(-0.2, -0.85, 0.2), cierra: MANO.abierta }); pon(P.brazoI, enMesa);
       pon(P.cara, { cejaI: 1.3, cejaD: -0.5, inclina: -0.12, ancho: 1.3, curva: -0.5, bocaX: 0.5, cierreD: 0.22 }); A.mira(s > 1.3 ? V(0.5, 1.1, 0.8) : V(O.x, O.y - 0.1, O.z + 0.08));
     },
   };
@@ -159,23 +159,24 @@ export function actoMatraz(alumno, sitio, { matraz, gotero, alCambiar }) {
       return { nombre: previo === "levanta" ? "gotea" : "agita", dura: 3.4 };
     },
     agita(a, s, _m, P) {
-      const f = suave(s / 0.4) * suave((_m.dura - s) / 0.5), w = s * 7.4; sostiene(P, -0.085 + 0.022 * f * Math.cos(w), 0.5 + 0.004 * f * Math.sin(w * 2), 0.21 + 0.022 * f * Math.sin(w)); ix = 0.2 * f * Math.sin(w + 0.6); iz = -0.2 * f * Math.cos(w + 0.6);
-      apoya(P); pon(P, { cuerpo: { inclina: 0.1, ladea: -0.03, x: 0.012 }, cabeza: { x: 0.4, y: -0.1, z: 0.05 * Math.sin(w) * f + 0.05 } }); pon(P.cara, { curva: 0.7, ancho: 2, cierreI: 0.14, cierreD: 0.14 }); a.mira(v2.copy(matraz.position).setY(matraz.position.y + 0.04).clone());
+      const f = suave(s / 0.4) * suave((_m.dura - s) / 0.5), w = s * 7.4; sostiene(P, -0.1 + 0.022 * f * Math.cos(w), 0.435 + 0.004 * f * Math.sin(w * 2), 0.255 + 0.018 * f * Math.sin(w)); ix = 0.2 * f * Math.sin(w + 0.6); iz = -0.2 * f * Math.cos(w + 0.6);
+      apoya(P); pon(P, { cuerpo: { inclina: 0.02, ladea: -0.03, x: 0.012 }, cabeza: { x: 0.36, y: -0.1, z: 0.05 * Math.sin(w) * f + 0.05 } }); pon(P.cara, { curva: 0.7, ancho: 2, cierreI: 0.14, cierreD: 0.14 }); a.mira(v2.copy(matraz.position).setY(matraz.position.y + 0.04).clone());
       if (s > 0.8 && a.hechos.mezcla === undefined) { a.hechos.mezcla = 1; meta = a.pendiente ?? meta; }
     },
     gotea(a, s, _m, P) {
-      sostiene(P, -0.085, 0.42, 0.215); ix = iz = 0; const baja = suave((s - 0.4) / 0.4) * suave((_m.dura - s) / 0.4), aprieta = s > 1 && s < 2.7 ? Math.max(0, Math.sin((s - 1) * 5.6)) : 0;
-      pon(P.brazoI, { mano: V(0.05, 0.632 + 0.04 * (1 - baja), 0.225), codo: V(0.7, -1, -0.3), dedos: V(-0.85, -0.12, 0.5), dorso: V(0.3, 0.75, -0.1), cierra: { ...MANO.pinza, ind: 0.46 + 0.12 * aprieta, pul: 0.62 + 0.1 * aprieta } });
-      pon(P, { cuerpo: { inclina: 0.12, ladea: 0.04 }, cabeza: { x: 0.2, y: -0.06, z: -0.12 } }); pon(P.cara, { ancho: 1.3, curva: 0.1, bocaX: 0.2, cejaI: -0.3, cejaD: -0.3, inclina: -0.05 }); a.mira(v2.copy(matraz.position).setY(matraz.position.y + 0.14).clone());      // concentrada
+      sostiene(P, -0.1, 0.39, 0.27); ix = iz = 0; const baja = suave((s - 0.4) / 0.4) * suave((_m.dura - s) / 0.4), aprieta = s > 1 && s < 2.7 ? Math.max(0, Math.sin((s - 1) * 5.6)) : 0;
+      pon(P.brazoI, { mano: V(0.04, 0.555 + 0.03 * (1 - baja), 0.265), codo: V(0.9, -0.6, -0.3), dedos: V(-0.85, -0.12, 0.5), dorso: V(0.3, 0.75, -0.1), cierra: { ...MANO.pinza, ind: 0.46 + 0.12 * aprieta, pul: 0.62 + 0.1 * aprieta } });
+      pon(P, { cuerpo: { inclina: -0.03, ladea: 0.04 }, cabeza: { x: 0.3, y: -0.06, z: -0.1 } }); pon(P.cara, { ancho: 1.3, curva: 0.1, bocaX: 0.2, cejaI: -0.3, cejaD: -0.3, inclina: -0.05 }); a.mira(v2.copy(matraz.position).setY(matraz.position.y + 0.14).clone());      // concentrada
       const u = (s - 1.2) * 5.6 / (Math.PI * 2); gota = u > 0 && u < 1.6 ? u % 1 : -1; if (s > 1.6) a.pendiente = 0.2 + Math.floor(a.r(1) * 3) * 0.4;
     },
     levanta(a, s, _m, P) {
-      const w = Math.sin(s * 2.6) * 0.09; sostiene(P, -0.2, 0.655, 0.235); ix = w; iz = -0.08; apoya(P);
+      const w = Math.sin(s * 2.6) * 0.09; sostiene(P, -0.235, 0.5, 0.235); ix = w; iz = -0.08;      // a contraluz, con el brazo estirado: se mira, no se huele
+      apoya(P);
       pon(P.brazoI, { mano: V(0.13, 0.46, 0.14), dedos: V(-0.55, 0.75, 0.4), dorso: V(0.6, 0.2, 0.75), cierra: MANO.suelta });
-      pon(P, { cuerpo: { inclina: -0.05, gira: -0.08, ladea: -0.05 }, cabeza: { x: -0.02, y: -0.6, z: s > 1.3 ? -0.14 : 0.1 } }); a.mira(v2.copy(matraz.position).setY(matraz.position.y + 0.03).clone());
+      pon(P, { cuerpo: { inclina: -0.06, gira: -0.08, ladea: 0.05 }, cabeza: { x: 0.14, y: -0.55, z: s > 1.3 ? -0.14 : 0.1 } }); a.mira(v2.copy(matraz.position).setY(matraz.position.y + 0.03).clone());
       pon(P.cara, s > 0.7 ? { ancho: 2.7, abre: 1.3, curva: 1.5, cejaI: 1.2, cejaD: 1.2 } : { ancho: 1.5, curva: 0.2, cejaI: 0.9 });
     },
-    voltea(a, s, m, P) { sostiene(P, -0.085, 0.48, 0.2); ix = iz = 0; apoya(P); pon(P.cara, { ancho: 2.6, curva: 1.3, abre: s > 0.7 ? 1.1 : 0.2, cejaI: 1, cejaD: 1 }); voltear(a, P, m.punto); },
+    voltea(a, s, m, P) { sostiene(P, -0.12, 0.42, 0.25); ix = iz = 0; apoya(P); pon(P.cara, { ancho: 2.6, curva: 1.3, abre: s > 0.7 ? 1.1 : 0.2, cejaI: 1, cejaD: 1 }); voltear(a, P, m.punto); },
     tras(a, dt) {      // después de posar: el matraz sigue a la mano y el agua se queda atrás
       agarre += (sitio.cuello - (a.momento === "gotea" ? 0.058 : 0.012) - agarre) * (1 - Math.exp(-dt * 7)); enPuno(alumno, "d", matraz, agarre, ix, iz); color += (meta - color) * (1 - Math.exp(-dt * 1.6));
       const hay = a.momento === "gotea"; gotero.visible = hay; if (hay) enPuno(alumno, "i", gotero, 0.1, 0, 0); alCambiar(color, iz, ix, hay ? gota : -1);
@@ -185,7 +186,7 @@ export function actoMatraz(alumno, sitio, { matraz, gotero, alCambiar }) {
 }
 
 /** Equilibrar: recorre el jinete, se agacha a ver el fiel al ras y asiente. objetos: alMover(jinete 0..1, inclinación del brazo) */
-export function actoBalanza(alumno, sitio, { alMover, lentes }) {
+export function actoBalanza(alumno, sitio, { alMover }) {
   const M = sitio.mesa, B = sitio.brazo; let jinete = 0.4, va = 0.4, brazo = 0.05, vel = 0;       // B: { x0, x1, y, z, fiel } del brazo graduado
   const apoya = (P, l) => pon(P["brazo" + l.toUpperCase()], { mano: V(l === "i" ? 0.24 : -0.24, M + 0.034, sitio.orilla + 0.04), codo: V(l === "i" ? 0.9 : -0.9, 0.1, -0.5), dedos: V(l === "i" ? -0.3 : 0.3, -0.08, 0.95), dorso: V(0, 1, 0.1), cierra: MANO.plana });
   const mueve = (P) => { const x = mezcla(B.x0, B.x1, jinete); pon(P.brazoD, { mano: V(x - 0.035, B.y + 0.092, B.z - 0.075), codo: V(-0.8, -0.3, -0.4), dedos: V(0.28, -0.62, 0.72), dorso: V(-0.25, 0.75, 0.55), cierra: MANO.pinza }); return x; };
@@ -206,10 +207,10 @@ export function actoBalanza(alumno, sitio, { alMover, lentes }) {
       pon(P, { cuerpo: { y: -0.12 * suave(s / 0.4), z: -0.035, inclina: 0.16, ladea: 0.05 }, cabeza: { x: 0.02, y: 0.2, z: 0.12 } }); pon(P.brazoI, { hombro: 0.35 }); pon(P.brazoD, { hombro: 0.35 });
       pon(P.cara, { cierreI: 0.3, cierreD: 0.3 + 0.5 * t, cejaI: -0.4, cejaD: -0.6, ancho: 1.2, curva: -0.1 }); a.mira(V(B.fiel, B.y, B.z));
     },
-    // quedó: asiente y se acomoda los lentes
+    // quedó: asiente y aprieta el puño
     listo(a, s, _m, P) {
       const si = Math.sin(limitar((s - 0.2) / 0.9) * Math.PI * 4) * 0.13; apoya(P, "i"); apoya(P, "d");
-      if (lentes && s > 0.9 && s < 2) pon(P.brazoD, { mano: V(-0.085, 0.655, 0.235), codo: V(-0.8, -0.6, 0), dedos: V(0.42, 0.72, -0.35), dorso: V(-0.45, 0.4, 0.8), cierra: MANO.apunta });
+      if (s > 0.9 && s < 2) pon(P.brazoD, { mano: V(-0.2, 0.47, 0.17), codo: V(-0.8, -0.6, 0), dedos: V(0.2, 0.85, 0.4), dorso: V(-0.6, 0.1, -0.75), hombro: 0.12, cierra: MANO.puno });
       pon(P, { cuerpo: { inclina: 0.02 }, cabeza: { x: 0.12 + si, z: -0.05 } }); pon(P.cara, { ancho: 2.8, curva: 1.5, abre: s > 0.5 ? 0.9 : 0, feliz: 0.35, cejaI: 0.8, cejaD: 0.8 }); a.mira(s > 1.9 ? V(-0.7, 0.8, 0.8) : V(0, B.y + 0.05, B.z));
     },
     voltea(a, s, m, P) { mueve(P); apoya(P, "i"); pon(P, { cuerpo: { inclina: 0.1 } }); pon(P.cara, { ancho: 2.2, curva: 1.1, cejaI: 1, cejaD: 1 }); voltear(a, P, m.punto); },
@@ -217,7 +218,7 @@ export function actoBalanza(alumno, sitio, { alMover, lentes }) {
   };
 }
 
-/** Anotar: escribe, piensa con el lápiz en la barbilla y curiosea. */
+/** Anotar: escribe, piensa con el lápiz en el aire y curiosea. */
 export function actoCuaderno(alumno, sitio, { lapiz, sentado = 0 }) {
   const M = sitio.mesa, Z = sitio.orilla + 0.11, silla = { cuerpo: { y: -sentado, z: 0 }, pieI: { z: 0.17, x: 0, y: 0.055 }, pieD: { z: 0.17, x: 0, y: 0.055 } };
   let renglon = 0;
@@ -234,7 +235,7 @@ export function actoCuaderno(alumno, sitio, { lapiz, sentado = 0 }) {
       P.cuerpo.inclina = 0.3; P.cuerpo.ladea = 0.05; pon(P.cabeza, { x: 0.45, y: 0.02, z: 0.1 + 0.03 * Math.sin(s * 1.3) }); pon(P.cara, { ancho: 1.7, curva: 0.4, bocaX: 0.25, cierreI: 0.15, cierreD: 0.15 }); a.mira(V(-0.02 + 0.07 * u, M, Z + 0.03));
     },
     piensa(a, s, _m, P) {
-      pon(P, silla); hoja(P); pon(P.brazoD, { mano: V(-0.07, 0.575 - sentado, 0.17), codo: V(-0.6, -0.9, 0.2), dedos: V(0.3, 0.85, -0.1), dorso: V(-0.5, 0.1, 0.85), cierra: MANO.pinza }); P.cuerpo.inclina = 0.04;
+      pon(P, silla); hoja(P); pon(P.brazoD, { mano: V(-0.2, 0.5 - sentado + 0.008 * Math.sin(s * 5), 0.17), codo: V(-0.7, -0.8, 0), dedos: V(0.1, 0.9, 0.35), dorso: V(-0.8, 0.1, -0.4), cierra: MANO.pinza }); P.cuerpo.inclina = 0.04;
       pon(P.cabeza, { x: -0.12, y: 0.2, z: 0.12 }); pon(P.cara, { ancho: 1.3, curva: -0.2, bocaX: -0.4, cejaI: 1.2, cejaD: 0.2, inclina: 0.05 }); a.mira(s % 2.4 > 1.2 ? V(0.6, 1.3, 0.9) : V(0.2, 1.35, 0.8)); if (s > _m.dura - 0.6) pon(P.cara, { cejaI: 1.6, cejaD: 1.6, ancho: 2.4, curva: 1.3 });
     },
     curiosea(a, s, _m, P) { pon(P, silla); hoja(P); escribe(P, 0.02, 0, 0.02); P.cuerpo.inclina = 0.06; pon(P.cara, { ancho: 2.1, curva: 0.9, cejaI: 0.8, cejaD: 0.8 }); voltear(a, P, sitio.vecino); },

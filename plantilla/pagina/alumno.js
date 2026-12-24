@@ -39,6 +39,11 @@ void main() {
     ojo(x, y, 1.0, aa, uOjos.x, uOjos.y, uOjos.z, uGesto.x, uCejas.x, uCejas.z, uIris.r, uIris.g, uIris.b, p.r, p.g, p.b, uRasgos.x);
     ojo(x, y, -1.0, aa, uOjos.x, uOjos.y, uOjos.w, uGesto.x, uCejas.y, uCejas.z, uIris.r, uIris.g, uIris.b, p.r, p.g, p.b, uRasgos.x);
     boca(x, y, aa, uCejas.w, uBoca.x, uBoca.y, uBoca.z, uBoca.w);
+    if (uRasgos.z > 0.5) {      // el cristal de los lentes: apenas azul, con su reflejo inclinado
+      float d = min(length(vec2(abs(x) - 5.3, y - 1.7)), 9.0) - 5.4, u = x + y * 0.55; float w = smoothstep(aa, -aa, d);
+      cr = mix(cr, 0.80, w * 0.10); cg = mix(cg, 0.93, w * 0.12); cb = mix(cb, 1.0, w * 0.14); float q = w * 0.34 * (smoothstep(-aa, aa, 0.75 - abs(u - 9.4)) + smoothstep(-aa, aa, 0.28 - abs(u - 7.8)) + smoothstep(-aa, aa, 0.75 - abs(u + 2.6)));
+      cr += (1.0 - cr) * q; cg += (1.0 - cg) * q; cb += (1.0 - cb) * q;
+    }
     c = vec3(cr, cg, cb);
   }
   float r = 1.0 - max(dot(n, v), 0.0);
@@ -55,7 +60,7 @@ const FS_TINTA = /* glsl */ `uniform vec3 uTinta; void main() { gl_FragColor = v
 export function crearAlumno(gltf, persona, { tinta = "#1d1712", luz = { value: new THREE.Color(1, 1, 1) } } = {}) {
   const grupo = new THREE.Group(), raiz = gltf.scene.getObjectByName("raiz").clone(true), H = {}; raiz.traverse((o) => { H[o.name] = o; }); grupo.add(raiz);
   const u = { uSol: uSolVista, uLuz: luz, uPaleta: { value: persona.colores.map((c) => new THREE.Color(c)) }, uIris: { value: new THREE.Color(persona.iris || "#6b3a1e") }, uOjos: { value: new THREE.Vector4() }, uCejas: { value: new THREE.Vector4() }, uBoca: { value: new THREE.Vector4() }, uGesto: { value: new THREE.Vector2() },
-    uRasgos: { value: new THREE.Vector4(persona.pestanas ? 1 : 0, persona.pecas ? 1 : 0, 0, 0) }, uGrosor: { value: 0 } };
+    uRasgos: { value: new THREE.Vector4(persona.pestanas ? 1 : 0, persona.pecas ? 1 : 0, persona.extras?.includes("goggles") ? 1 : 0, 0) }, uGrosor: { value: 0 } };
   const cuerpo = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: u }), filo = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS_TINTA, side: THREE.BackSide, uniforms: { uTinta: { value: new THREE.Color(tinta) }, uGrosor: { value: 0.0032 } } });
   let esqueleto = null;
   for (const n of ["cuerpo", `pelo_${persona.pelo}`, ...(persona.extras || [])]) {
