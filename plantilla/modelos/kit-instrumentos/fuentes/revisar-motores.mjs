@@ -15,6 +15,8 @@ const RAIZ = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), ".
 const lee = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
 const EJEMPLOS = ["amatl", "maitl", "ollin", "por-que", "sala-sonidos", "ajustes", "tlahcuilo"];   // páginas de prueba de los motores, no piezas
 // la página que se usa, cuando no es <pieza>/index.html (pedido 13 de B): en la célula, index.html es el prototipo viejo
+// láminas viejas: están publicadas pero ya no se van a conectar (Gato, 24 dic). No cuentan como pendientes
+const LAMINAS = ["prensa-hidraulica"];
 const PAGINA = /** @type {Record<string, string>} */ ({ "sub-celula-vegetal": "c" });
 const MOTORES = ["Maitl", "Ollin", "Tlahcuilo", "Tlamatini", "Caquiztli", "Amatl"];
 const EVENTOS = lee(join(KIT, "sonidos", "eventos.js"));
@@ -65,7 +67,7 @@ function motoresDe(dir, pieza) {          // dir: la carpeta de la página; piez
   const noAplica = (m) => !r[m][0] && !r[m][1] && String(na[m] || "").trim().length >= 10 ? String(na[m]).trim() : "";
   return { entradas: P.entradas, razones: Object.fromEntries(MOTORES.map((m) => [m, noAplica(m)]).filter(([, t]) => t)), motores: Object.fromEntries(Object.entries(r).map(([m, [usa, declara]]) => [m, noAplica(m) ? "no aplica" : usa && declara ? "conectado" : usa ? "a medias (usa el motor, faltan sus datos)" : declara ? "a medias (trae los datos, no usa el motor)" : "falta"])) };
 }
-const paginas = readdirSync(RAIZ, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "kit" && existsSync(join(RAIZ, d.name, "index.html"))).map((d) => ({ id: d.name, ...motoresDe(join(RAIZ, d.name, PAGINA[d.name] || ""), join(RAIZ, d.name)) })).filter((p) => p.entradas.length);
+const paginas = readdirSync(RAIZ, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "kit" && !LAMINAS.includes(d.name) && existsSync(join(RAIZ, d.name, "index.html"))).map((d) => ({ id: d.name, ...motoresDe(join(RAIZ, d.name, PAGINA[d.name] || ""), join(RAIZ, d.name)) })).filter((p) => p.entradas.length);
 const corto = (e) => (e === "conectado" || e === "falta" || e === "no aplica" ? e : "a medias");
 const aplican = (p) => MOTORES.filter((m) => p.motores[m] !== "no aplica").length;
 const tabla = (lista, conVisto = false) => [`| Pieza | ${MOTORES.join(" | ")} | Conectados |${conVisto ? " Aprobada por Gato |" : ""}`, `|---|${MOTORES.map(() => "---|").join("")}---|${conVisto ? "---|" : ""}`,

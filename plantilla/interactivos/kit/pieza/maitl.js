@@ -1,5 +1,6 @@
 // Molde · Maitl: la mano. Declara lo que se agarra (tacto.json) y conecta el dedo con el control que toca.
 //   "gestos": [{ "control": "perilla_N", "nodo": "x_perilla", "eje": "x", "sentido": 1 }] · con un solo gesto, sin «nodo», sirve todo el dibujo.
+//   "momentos": { "entra_al_agua": { "vibra": 14 } }      ms con fuerza 1; un momento muy suave no vibra
 // Agrega al estado: «en_tope» (algún control está en su máximo) y «<control>_tope» (−1, 0 o 1).
 import { proteger } from "../aviso-error.js";
 import { crearControles, limitarVibracion, VIBRA } from "../maitl-controles.js";
@@ -43,6 +44,8 @@ export const conMaitl = (datosTacto) => (/** @type {any} */ P) => {
     estado() { const s = /** @type {Record<string, any>} */ ({ en_tope: false }); for (const id of CT.ids) { const t = CT.estado(id).tope; s[`${id}_tope`] = Math.sign(t); if (t > 0) s.en_tope = true; } return s; },
     poner(/** @type {string} */ id, /** @type {any} */ v, /** @type {string} */ motivo) { if (!CT.ids.includes(id)) return false; porque = motivo; CT.poner(id, v, { motivo }); porque = ""; return true; },
     paso(/** @type {number} */ ms) { CT.paso(ms / 1000); },
+    momento(/** @type {any} */ m) { if (m.datos.vibra && m.fuerza > 0.1) vibra(Math.round(m.datos.vibra * (0.4 + 0.6 * m.fuerza))); },
+    pausa(/** @type {boolean} */ si) { if (si) soltar(); },
     revisar: () => [...CT.revisar(), ...GESTOS.filter((/** @type {any} */ g) => !CT.ids.includes(g.control)).map((/** @type {any} */ g) => `gestos: «${g.control}» no está en tacto.json`)].map(String),
   };
 };

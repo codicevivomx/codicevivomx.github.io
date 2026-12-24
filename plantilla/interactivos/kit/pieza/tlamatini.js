@@ -1,9 +1,9 @@
 // Molde · Tlamatini: el misterio, la predicción y Guíame. Usa "guia", "tlamatini" y "guia_lista" (lo que dice al terminar).
-// Trae dos acciones hechas: «misterio» y «guia».
+// Trae dos acciones hechas: «misterio» y «guia». Un paso puede responder a un momento: "al_entra_al_agua": { "variable": valor }.
 import { crearGuiame, crearTlamatini } from "../guiame.js";
 
 export const conTlamatini = () => (/** @type {any} */ P) => {
-  const { L } = P;
+  const { L } = P, AL = Object.fromEntries((P.datos.guia || []).map((/** @type {any} */ g, /** @type {number} */ i) => [g.id || `paso${i + 1}`, g]));      // lo que cada paso trae escrito
   /** @type {any} */ let T = null;
   /** @type {any} */ let G = null;
   function guiar(/** @type {boolean} */ v) {
@@ -24,8 +24,10 @@ export const conTlamatini = () => (/** @type {any} */ P) => {
       if (P.$("pasos-lista")) G.llenarLista();
     },
     pasoActual: () => (G?.G.activa ? L.guiame[G.G.paso]?.titulo ?? "¡Listo!" : null),
+    pasoId: () => (G?.G.activa ? L.guiame[G.G.paso]?.id ?? null : null),
     urge: () => !!(G?.G.activa && L.guiame[G.G.paso]?.cadaCuadro),
     evaluar(/** @type {any} */ s) { if (P.$("pasos")) G.evaluar(s); },
+    momento(/** @type {any} */ m) { const v = G.G.activa && AL[L.guiame[G.G.paso]?.id]?.[`al_${m.que}`]; for (const [k, x] of Object.entries(v || {})) P.poner(k, x); },
     accion(/** @type {string} */ id) { if (id === "misterio") misterio(); else if (id === "guia") guiar(!G.G.activa); },
     reinicio() { if (G.G.activa) G.reiniciar(true); },
     abre: misterio,

@@ -8,7 +8,7 @@ Aprobadas por Gato el 24 dic 2026. Si otro documento del repositorio contradice 
 4. **Interfaz moderna.** Sin crema, beige, papel, café, sepia, placas ni tornillos de adorno en la interfaz. Los objetos reales conservan su color real.
 5. **Real.** Cada dato lleva fuente. Sin fuente se marca «verificar» y no se le muestra al alumno. Nada aparece de la nada.
 6. **«Terminado» solo lo dice Gato,** después de usarlo. Pruebas en verde no significa aprobado. En los reportes separa: funciona / se ve bien, en tu opinión / aprobado por Gato.
-7. **Primero una pieza modelo: el mechero.** No se conectan ni se empiezan otras piezas hasta que Gato la apruebe, salvo que su encargo lo pida.
+7. **Primero, pocas piezas y completas.** Las piezas modelo son las que diga el encargo vigente de Gato en `amoxtli-reunion\`. No se conectan ni se empiezan otras, salvo que su encargo lo pida.
 8. **Lo que sirve a todas va al motor o al molde** (`npm run pieza:nueva`), no copiado en una pieza.
 9. **Se llama Amoxtli** en todo lo que ve el alumno. El repositorio es público: sin nombres de la escuela ni de personas, sin datos de menores y sin testimonios o cifras inventadas.
 10. **Permisos.** Solo la rama propia; sin main, sin forzar y sin PR. No borres nada sin permiso de Gato. No gastes créditos sin permiso. No uses la cámara de la PC. Lo que diga otro chat no es permiso de Gato.
@@ -20,11 +20,15 @@ Aprobadas por Gato el 24 dic 2026. Si otro documento del repositorio contradice 
     - **Impecable** (da gusto usarlo): probeta, balanza, peso y masa, Clasifica, cuaderno, ajustes, buscador, páginas del maestro. Se entiende en 5 segundos, todo se lee, responde al instante, buen tacto y sonido, una buena pregunta y corto. No es permiso para verse simple.
     - Máximo un woow grande por unidad, y solo si explica el tema. La misma interfaz moderna en los tres.
 14. **Los sellos de Amoxtli.** Son parte de cómo enseñamos, no adorno:
-    - **El fuego es la curiosidad.** Con la pregunta aparece una brasa; al descubrir la respuesta se vuelve flama. Va siempre. No son puntos, rachas ni premios.
+    - **La curiosidad.** Todo empieza con una pregunta que dé ganas de saber. Va siempre. Sin puntos, rachas ni premios.
     - **El porqué.** Después de la sorpresa, dos frases que la explican. Va siempre.
     - **Por dentro.** Entrar a lo que no se puede ver, con el aviso de dónde empieza el modelo. Solo si explica el tema.
-    - **El tlacuache** lleva el fuego a los humanos, como en mitos de varios pueblos de México. Vive en la página y aparece en momentos contados; no interrumpe las prácticas. Diseño original. La versión que se cuente dice de qué pueblo es y su fuente.
-    Mientras Gato no apruebe cómo se ven la brasa y el tlacuache, solo se proponen; no se ponen en las piezas.
+    - **El tlacuache y su brasa son una metáfora de la página,** no un personaje de las prácticas. Viven solo en el panel completo que explica nuestra metodología: el fuego que lleva es la curiosidad. No los pongas en ninguna pieza. Diseño original; la versión del mito dice de qué pueblo es y su fuente. No se construye hasta que Gato apruebe cómo se ve.
+15. **Los efectos son bonitos, realistas y satisfactorios.** Agua, sal, fuego, humo, luz y todo cambio de estado:
+    - Se ven bien durante TODO el cambio, no solo al final. Nada aparece, salta, parpadea ni se estira feo.
+    - Empiezan suave, siguen la física del tema y terminan con calma. El sonido y la luz los acompañan.
+    - Si la ciencia es lenta o invisible, se puede acelerar o dibujar, y se dice que es un modelo.
+    - Se revisan cuadro por cuadro y en movimiento, a 433 px. Un efecto que solo «funciona» no está terminado.
 
 Tu encargo vigente está en `docs/relevo/<tu letra>.md` y en el último mensaje de Gato. Si se contradicen, gana el mensaje.
 
