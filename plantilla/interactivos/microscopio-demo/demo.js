@@ -39,6 +39,7 @@ import { reflejarEnPagina, leer as leerAjuste } from "../kit/ajustes.js";
 import { leerTacto } from "../kit/tacto.js";
 import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
 import datosTacto from "./tacto.json" with { type: "json" };
+import { crearObjetos } from "./objetos.js";
 // 23 dic · los otros tres motores (docs/receta-conectar-pieza.md): Ollin (óptica), Tlamatini (misterio y predicciones) y Amatl (cuaderno)
 import { crearMundo } from "../kit/ollin/nucleo.js";
 import { optica } from "../kit/ollin/optica.js";
@@ -57,6 +58,9 @@ const INCOGNITA = ENLACE.get("incognita") === "1", GUIA_CORTA = ENLACE.get("guia
 // El misterio, las predicciones y los descubrimientos que se guardan solos no salen en las capturas y pruebas (?captura=,
 // como la tarjeta del misterio y la bienvenida del kit), salvo con «&misterio=1»; tampoco en los modos de la unidad de B.
 const CON_MISTERIO = (!ENLACE.has("captura") || ENLACE.get("misterio") === "1") && !INCOGNITA && !GUIA_CORTA;
+// 23 dic · la laminilla, el gotero del aceite y el papel para lentes se llevan con la mano (objetos.js, sobre Maitl). En los
+// modos de la unidad de B, que solo enfocan, la mesa se queda como estaba.
+const CON_OBJETOS = !INCOGNITA && !GUIA_CORTA;
 if (INCOGNITA) document.body.classList.add("incognita");
 // 17 dic · Caquiztli (docs/sonido.md §0): la pieza dice qué pasó y el motor elige el sonido por material y acción
 // (los eventos y sus etiquetas están en kit/sonidos/eventos.js; aquí no se nombra ningún archivo). El volumen y los
@@ -131,6 +135,7 @@ const E = {
   // desde el primer cuadro (16 dic): sin ellos, al arrancar en frío la pinza giraba «NaN», su caja contagiaba al punto
   // que mira la cámara y la vista 3D quedaba vacía (lo cazó «arranque en frío» de la suite)
   pinza: 0, pinzaVuelve: false, lam: 0, pendiente: null,
+  lamEn: "platina",           // dónde está la laminilla: «platina», «mano», «caja» o «mesa» (objetos.js)
 };
 const INICIAL = { luz: false, intensidad: 0.3, diafragma: 0.5, rev: 0, revVis: 0, revVel: 0, revT: 0, revInicio: 0, platina: -0.01, micro: 0,
   carroX: 0, carroY: 0, arrastrandoRev: false, macroCrudo: -0.01, revClic: true, laminilla: true, mancha: false,
@@ -289,6 +294,7 @@ const VISTAS = {     // acercamientos: hacia dónde mira, desde qué dirección 
   revolver: { t: [0, 0.155, 0.005], d: [0.35, 0.3, 1], tam: 0.1 },
   platina: { t: [0.015, 0.115, 0], d: [0.5, 1.1, 1], tam: 0.12 },
   luz: { t: [0.045, 0.06, 0.0], d: [1, 0.45, 0.6], tam: 0.15 },
+  mesa: { t: [0, 0.125, 0.06], d: [0.5, 0.8, 1.2], tam: 0.27 },      // con algo en la mano: del ocular a la caja, el frasco y el papel
 };
 // encuadre fijo de los controles mientras se mira por el ocular: lateral derecho y cercano
 const LATERAL = { t: [0.043, 0.062, -0.008], d: [1, 0.25, 0.3], caja: [0.155, 0.165] };   // caja: ancho y alto que deben caber (m)
@@ -389,7 +395,8 @@ const GROSOR = { micro_base: 0.0011, micro_brazo: 0.0011, micro_platina: 0.001, 
 const brillo = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(), color: 0xeef4ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
 brillo.scale.set(0.07, 0.07, 1);
 
-const ALIAS = { micro_pinon: "micro_cremallera" };   // el piñón comparte ficha con la cremallera
+const ALIAS = { micro_pinon: "micro_cremallera",     // el piñón comparte ficha con la cremallera
+  micro_aceite_gotero: "micro_aceite", micro_aceite_tapa: "micro_aceite" };   // y el gotero y su tapa, con el frasco (se mueven aparte)
 function parteDe(o) {
   while (o) { const n = ALIAS[o.name] || o.name; if (FICHAS[n]) return n; o = o.parent; }
   return null;
@@ -425,10 +432,29 @@ function prepararEsqueleto() {
 }
 const nodoControl = Object.fromEntries(Object.entries(CONTROLES).map(([c, d]) => [d.nodo, c]));
 const bajo = (o, nombre) => { for (; o; o = o.parent) if (o.name === nombre) return true; return false; };
-// Lo que el deluxe trae en la mesa y la página todavía no sabe usar (quitar la funda, sacar la laminilla de su caja,
-// limpiar con el papel): se queda guardado, sin dibujarse ni tocarse, hasta que tenga su interacción.
-const GUARDADOS = ["micro_funda", "micro_caja_laminillas", "micro_papel_seda"];
-const guardado = (o) => GUARDADOS.some((n) => bajo(o, n));
+// Lo que el modelo trae en la mesa y la página todavía no sabe usar (quitar la funda; en los modos de la unidad, también la
+// caja y el papel): se queda guardado, sin dibujarse ni tocarse, hasta que tenga su interacción.
+const DE_MESA = ["micro_funda", "micro_caja_laminillas", "micro_papel_seda"];
+const GUARDADOS = CON_OBJETOS ? ["micro_funda"] : DE_MESA;
+const guardado = (o) => GUARDADOS.some((n) => bajo(o, n)), deMesa = (o) => DE_MESA.some((n) => bajo(o, n));
+// En cel la caja y el papel no caben en las demás vistas: quedaban cortados detrás de los botones. Se ven en «Mesa», mientras
+// la cámara va o viene de ella y siempre que algo esté fuera de su lugar; en pantallas anchas, siempre.
+let mesaALaVista = true;
+function listarTocables(V) {
+  tocables.length = 0;
+  tocables.push(...V.mallas.filter((o) => !guardado(o) && !V.datos.guardada.includes(o) && (mesaALaVista || !deMesa(o))), ...(mesaALaVista && OBJETOS ? OBJETOS.tocables() : []));
+}
+function cuidarMesa() {
+  const r = renderer.domElement, ver = r.clientWidth >= r.clientHeight || vistaNormal === "mesa" || !!OBJETOS.M.sostiene() || !OBJETOS.enOrden() || (mesaALaVista && !!viaje);
+  if (ver === mesaALaVista) return;
+  mesaALaVista = ver;
+  for (const n of DE_MESA) if (!GUARDADOS.includes(n) && TLA.nodos[n]) TLA.nodos[n].visible = ver;
+  OBJETOS.mostrarPapel(ver);
+  const V = TLA.vestidos[TLA.nivel]; if (V) listarTocables(V);
+  sucio3d = true;
+}
+/** @type {ReturnType<typeof crearObjetos> | null} los objetos que se llevan con la mano */
+let OBJETOS = null;
 function crearPintor() {
   TLA = crearTlahcuilo({
     manifiesto, renderer, escena, camara, calidad: CAL, previo: { ligera: modeloPrevio }, sol: SOL, pedirCuadro: () => cambio(),
@@ -438,16 +464,16 @@ function crearPintor() {
     // lo guardado de la mesa (funda, caja de laminillas, papel seda) no tiene ficha, pero sí contorno, como en Blender
     grosor: (o) => { const n = parteDe(o); if (n === "micro_laminilla") return 0;
       // del vidrio solo llevan contorno el frasco con su gotero y la funda (las lentes y el filtro van engastados)
-      if (o.material.userData?.tipo === "vidrio" && n !== "micro_aceite" && !guardado(o)) return 0;
+      if (o.material.userData?.tipo === "vidrio" && n !== "micro_aceite" && !deMesa(o)) return 0;
       if (n) return GROSOR[n] || 0.0008;
-      for (let q = o; q; q = q.parent) if (GUARDADOS.includes(q.name)) return 0.0008; return 0; },
+      for (let q = o; q; q = q.parent) if (DE_MESA.includes(q.name)) return 0.0008; return 0; },
     calca: (o) => parteDe(o) === "micro_laminilla",                 // deluxe: la laminilla y sus muestras tampoco reciben tinta de pantalla
     // el cuerpo de una malla es su parte más cercana (todo lo que se mueve o tiene ficha está en «partes»)
     cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
-    sinJuntar: (o) => !!o.userData.cvMuestra || guardado(o),        // las muestras de la laminilla se prenden y apagan solas; lo guardado no se mezcla con lo que sí se ve
+    sinJuntar: (o) => !!o.userData.cvMuestra || deMesa(o),        // las muestras de la laminilla se prenden y apagan solas; lo guardado no se mezcla con lo que sí se ve
     juntar: new URLSearchParams(location.search).get("juntar") !== "0",   // «?juntar=0» lo apaga (para comparar)
     alVestir(V) {
-      V.datos.muestras = [];
+      V.datos.muestras = []; V.datos.guardada = V.mallas.filter((o) => bajo(o, "caja_laminilla_guardada"));    // en esa ranura va la laminilla de la práctica
       for (const o of V.mallas) {
         if (/^muestra_/.test(o.material.name || "")) { o.userData.cvMuestra = (o.material.name.match(/^muestra_([a-z]+)/) || [])[1]; V.datos.muestras.push(o); }
         if (o.morphTargetInfluences?.length && bajo(o, "micro_iris")) V.datos.iris = o;      // laminillas del iris (morph «cerrado»)
@@ -456,7 +482,7 @@ function crearPintor() {
       }
     },
     alCambiar(nivel, V) {
-      tocables.length = 0; tocables.push(...V.mallas.filter((o) => !guardado(o)));
+      listarTocables(V);
       window.__juntas = V.juntas;
       const sel = RES.actual()?.nombre; if (sel) { quitarSeleccion(); seleccionar(sel); }
       marcarNivel();
@@ -501,12 +527,15 @@ function topeGiro() {
 }
 function actualizarModelo() {
   if (!partes.micro_platina) return;
+  // la laminilla andaba en la mano, en su caja o en la mesa y algo la necesita puesta (cajón, reinicio, controles alternativos)
+  if (E.lamEn !== "platina" && (E.laminilla || E.lam !== 1)) { if (OBJETOS) OBJETOS.aLaPlatina(); else E.lamEn = "platina"; }
   if (E.aceite && !E.laminilla) E.aceite = false;      // la gota se va con la laminilla (se limpia al guardarla)
   if (gotaAceite) gotaAceite.visible = E.aceite;
   const D = TLA?.vestidos[TLA.nivel]?.datos;          // lo que solo trae el nivel que se ve: muestras e iris del modelo
   if (D) {
     const hay = D.muestras.some((o) => o.userData.cvMuestra === E.muestra);
     for (const o of D.muestras) o.visible = (hay ? o.userData.cvMuestra === E.muestra : o.userData.cvMuestra === "cebolla") && !(INCOGNITA && /_etiqueta$/.test(o.material.name || ""));   // incógnita: sin lo escrito a lápiz
+    for (const o of D.guardada) o.visible = false;
     if (D.iris) D.iris.morphTargetInfluences[0] = 1 - E.diafragma;
   }
   partes.micro_platina.position.y = PLATINA_Y + Math.min(E.platina + E.micro, topeGiro());
@@ -518,7 +547,7 @@ function actualizarModelo() {
   partes.micro_carro.position.set(E.carroX, 0, -E.carroY);
   const lm = partes.micro_laminilla, pz = partes.micro_pinza;
   lm.userData.p0 ||= lm.position.clone(); pz.userData.q0 ||= pz.quaternion.clone();
-  lm.position.z = lm.userData.p0.z + E.lam * LAM_Z;                               // afuera: en la orilla del frente de la platina
+  if (E.lamEn === "platina") { lm.position.copy(lm.userData.p0); lm.position.z += E.lam * LAM_Z; lm.quaternion.identity(); }   // afuera: en la orilla del frente de la platina. En otro lugar la lleva objetos.js
   pz.quaternion.copy(pz.userData.q0).multiply(qTmp.setFromAxisAngle(EJE_Y, E.pinza * PINZA_ANG));
   partes.micro_carro_perilla_x.rotation.y = (E.carroX / 0.004) * Math.PI * 2 + cede("carroX");
   partes.micro_carro_perilla_y.rotation.y = (E.carroY / 0.004) * Math.PI * 2 + cede("carroY");
@@ -631,7 +660,10 @@ function ficha(nombre) {
   $("pista").hidden = true;
   seleccionar(nombre);
 }
+// con algo en la mano no se cambia de modo: primero se deja en su lugar
+function manoLlena() { const id = OBJETOS?.M.sostiene(); if (id) aviso("Primero deja en su lugar lo que traes en la mano."); return !!id; }
 function modoConocer(v = !E.conocer) {
+  if (v && manoLlena()) return;
   E.conocer = v;
   $("b-conocer").setAttribute("aria-pressed", String(v));
   $("conocer-banda").hidden = !v;
@@ -894,6 +926,8 @@ function guia(celulasVistas = 1) {
   const s = estadoOptico();
   if (CAMBIO.id) return { control: null, texto: INCOGNITA ? "Cambiando la laminilla…" : `Cambiando la laminilla: ${MUESTRAS[CAMBIO.id].nombre.toLowerCase()}…` };
   if (!E.laminilla && E.modo === "ocular") return { control: null, texto: "No hay laminilla en la platina." };   // con su botón «Poner laminilla»
+  if (!E.laminilla && E.lamEn === "caja") return { control: "laminilla", sentido: 0, texto: "La laminilla está en su caja: tómala y llévala al frente de la platina." };
+  if (!E.laminilla && E.lamEn !== "platina") return { control: "laminilla", sentido: 0, texto: E.lamEn === "mano" ? "Lleva la laminilla al frente de la platina o a su caja y bájala con la flecha." : "La laminilla está en la mesa: tómala por una orilla y llévala a la platina o a su caja." };
   if (!E.laminilla) return E.pinza < 0.5
     ? { control: "pinza", sentido: 1, texto: "No hay laminilla en la platina: abre con el dedo la pinza (el brazo curvo sobre la platina) hasta su tope." }
     : { control: "laminilla", sentido: -1, texto: "Ahora desliza la laminilla por una orilla hasta el centro de la platina." };
@@ -904,7 +938,8 @@ function guia(celulasVistas = 1) {
   if (s.desalineado > 0.3) return { control: null, texto: "El revólver no está en posición: gira con el dedo el disco de los objetivos hasta que encaje." };
   if (s.b < 0.3) return { control: "intensidad", sentido: 1, texto: "Muy oscuro: gira la perilla de la luz, en la base junto al interruptor, para subirla." };
   if (s.b > 1.55) return { control: "diafragma", sentido: -1, texto: "Demasiada luz, todo blanco: mueve la palanquita del diafragma, bajo la platina, para cerrarlo un poco." };
-  if (s.seco) return { control: "aceite", sentido: 0, texto: "El 100× sin aceite se ve borroso y oscuro: regresa a 40×, enfoca, toca el frasco de aceite de inmersión (junto a la base) y vuelve al 100×." };
+  if (s.seco) return { control: "aceite", sentido: 0, texto: OBJETOS && E.modo === "normal" ? "El 100× sin aceite se ve borroso y oscuro: regresa a 40×, enfoca, lleva el gotero del aceite sobre la laminilla y vuelve al 100×."
+    : "El 100× sin aceite se ve borroso y oscuro: regresa a 40×, enfoca, toca el frasco de aceite de inmersión (junto a la base) y vuelve al 100×." };
   if (s.manchado) return { control: "revolver", sentido: 0, texto: "El 40× tocó el aceite y se ve borroso: con aceite en la laminilla solo se usa el 100×. Gira el revólver al 100×." };
   if (s.d > s.o.tol * 8 && objActual() < 2) {
     return { control: "macro", sentido: s.foco < 0 ? 1 : -1, texto: s.foco < 0 ? "Borroso: gira el tornillo grande, a un lado del brazo, para subir la platina." : "Borroso: gira el tornillo grande, a un lado del brazo, para bajar la platina." };
@@ -1028,8 +1063,10 @@ function animarCambio(t) {
   }
   actualizarModelo();
 }
+let avisoTomar = false;               // una vez: afuera de la pinza la laminilla ya se puede levantar
 function soltarLaminilla() {          // al soltar a medio camino: se va al lado más cercano
-  if (E.lam >= 0.5) { E.lam = 1; E.laminilla = false; laminillaAfuera(); S.suena("laminilla.toca"); }
+  if (E.lam >= 0.5) { E.lam = 1; E.laminilla = false; laminillaAfuera(); S.suena("laminilla.toca");
+    if (OBJETOS && E.modo === "normal" && !avisoTomar) { avisoTomar = true; aviso("Ya está libre: tócala por una orilla para levantarla y guardarla en su caja."); } }
   else { laminillaPuesta(); }
   cambio();
 }
@@ -1206,6 +1243,7 @@ const PRUEBA_K = crearPrueba({
       if (GUIA.activa) abrirGuia(false);
       if (E.modo === "ocular") cerrarOcular(true);
       Object.assign(E, INICIAL);
+      OBJETOS?.reiniciar();
       luzLED(false);
       ponerMuestra("mejilla");
       RETO.roto = false;
@@ -1697,6 +1735,8 @@ function controlEn(ev) {
   rayo(ev);
   const m = ray.intersectObjects(tocables, false)[0];
   const p = m && parteDe(m.object);
+  if (m?.object.userData.cvObjeto) return m.object.userData.cvObjeto;       // la hoja de papel
+  if (p === "micro_laminilla" && E.lamEn === "caja") return "laminilla";    // de canto en su ranura solo asoma la orilla
   if (p === "micro_laminilla" && laminillaMovible()) {
     const x = partes.micro_laminilla.worldToLocal(m.point.clone()).x;
     return Math.abs(x) < LAM_CENTRO ? "huella" : "laminilla";
@@ -1715,6 +1755,17 @@ function controlEn(ev) {
     if (tocadas.has(z) || (!directo && z.userData.radio * pxPorMetro(camara, el, vz) < MIN_PX / 2 && distPx <= MIN_PX / 2)) cands.push({ id: c, directo: false, distPx });
   }
   return ordenarToques(cands, GUIA.activa ? guiaActual.control : null)?.id ?? null;
+}
+// qué objeto de la mesa toca el dedo (Maitl). La laminilla puesta en la platina no: ahí se desliza, y un toque la levanta
+function objetoEn(ev) {
+  if (!OBJETOS) return null;
+  const c = controlEn(ev);
+  if (c === "papel") return "papel";
+  if (c === "laminilla") return E.lamEn !== "platina" ? "laminilla" : null;
+  if (c !== "aceite") return null;
+  if (OBJETOS.lugar("gotero") === "frasco") return "gotero";
+  const h = ray.intersectObjects(tocables, false)[0];     // el gotero anda fuera: solo cuenta tocarlo a él, no al frasco
+  return h && OBJETOS.esGotero(h.object) ? "gotero" : null;
 }
 function parteEn(ev) {
   rayo(ev);
@@ -1786,7 +1837,8 @@ function conectarToques() {
       return;
     }
     if (g.control === "interruptor") luz();
-    else if (g.control === "aceite") ponerAceite();
+    else if (g.control === "aceite") { if (OBJETOS && E.modo === "normal") aviso("El gotero está fuera del frasco: tómalo de la mesa."); else ponerAceite(); }
+    else if (g.control === "laminilla" && OBJETOS && E.modo === "normal" && E.lamEn === "platina" && E.lam === 1 && !E.laminilla) OBJETOS.M.tomar("laminilla");
     else if (g.control === "revolver") siguienteObjetivo();
     else if (!g.control && E.modo === "normal" && parteEn(ev) === "micro_ocular") abrirOcular();   // tocar el ocular: mirar por él
   };
@@ -1894,6 +1946,7 @@ function cerrarGesto() {          // gesto a medias (cambio de vista, captura pe
 }
 async function abrirOcular(inmediato = false) {
   limpiarAvisos();                                   // §12: los mensajes de la vista anterior no se quedan
+  if (manoLlena()) return;
   if (E.modo !== "normal" || !partes.micro_ocular) return;     // (antes de que cargue el modelo no hay ocular)
   pedirCreditos();                                   // el botón «Ver foto real» y los créditos
   VOLVER.ocular = false;
@@ -2041,9 +2094,23 @@ function estadoInicial() {
   luzLED(false);
   mandosAnt = null;
   gesto = null;
+  OBJETOS?.reiniciar();
   for (const c of CT.ids) { CT.soltar(c); alDia(c); }
   if (E.modo === "normal") irA("completa", true);
   cambio();
+}
+
+// lo que se lleva con la mano: aquí solo se dice dónde está cada cosa y qué pasa al usarla (objetos.js hace lo demás)
+let verMesa = "";                                      // con algo en la mano, la vista se abre una vez para que se vea a dónde va
+function conectarObjetos() {
+  const afuera = Object.assign(() => [E.carroX, partes.micro_laminilla.userData.p0.z - E.carroY + LAM_Z], { largo: LAM_Z });
+  actualizarModelo();
+  OBJETOS = crearObjetos({ escena, camara, lienzo: renderer.domElement, controles, camaraKit: CAM, contenedor: $("escena"), boton: $("b-soltar"), tacto: TACTO, nodos: TLA.nodos, E, S, afuera,
+    altoPlatina: () => partes.micro_platina.position.y + 0.0002, aviso, cambio,
+    activo: () => E.modo === "normal" && !E.conocer && !viaje && !CAMBIO.id && performance.now() - tInicio >= 500, queToca: objetoEn,
+    puedeTomar: () => true, gotear: ponerAceite, limpiar: limpiarOcular,
+    alTomar: (id) => { verMesa = id; window.__registro?.push({ toma: id }); },
+    alGuardar: (id, donde) => { verMesa = ""; window.__registro?.push({ deja: id, donde }); } });
 }
 
 function iniciar() {
@@ -2083,6 +2150,7 @@ function iniciar() {
     activo: () => E.modo === "normal" && !viaje && !gesto && !E.ojo, libre: (ev) => !controlEn(ev) && !(E.conocer && parteEn(ev)) });
   irA("completa", true);
   conectarToques();
+  if (CON_OBJETOS) { conectarObjetos(); $("v-mesa").hidden = false; }
   conectarCampoGrande();
   conectarFranjaOjo();
 
@@ -2159,6 +2227,12 @@ function iniciar() {
       if (E.pinza === 0) { E.pinzaVuelve = false; S.suena("pinza.cierra"); vibrar(12); }
       actualizarModelo(); sucio3d = true;
     }
+    if (OBJETOS) {
+      if (OBJETOS.cuadro(dt / 1000, t)) sucio3d = true;
+      cuidarMesa();
+      // en cuanto se levanta el dedo: con el dedo puesto, mover la cámara movería lo que se lleva
+      if (verMesa && !OBJETOS.M.gesto() && !viaje) { verMesa = ""; if (OBJETOS.M.sostiene() && vistaNormal !== "mesa") irA("mesa"); }
+    }
     if (viaje) sucio3d = true;
     if (TLA.cuadro(t)) { sucio3d = true; actualizarModelo(); if (!TLA.cambiando) marcarNivel(); }      // (a media transición Tlahcuilo vuelve a prender las calcas del nivel que entra: se apagan las etiquetas de las laminillas que no tocan)
     //      // cambio de nivel: entra en un cuadro sin dedo
@@ -2209,6 +2283,8 @@ addEventListener("keydown", (e) => {                  // teclado en el recorrido
 });
 for (const id of ["b-luz", "o-luz"]) $(id).addEventListener("click", () => luz());
 $("o-revolver").addEventListener("click", siguienteObjetivo);
+$("o-aceite").addEventListener("click", ponerAceite);
+$("o-papel").addEventListener("click", limpiarOcular);
 $("o-lam-mano").addEventListener("click", () => (E.laminilla ? quitarLaminilla() : ponerLaminilla()));
 // en el ocular sin laminilla: «Poner laminilla» hace la animación corta (la elegida en el cajón o la última) y te quedas en
 // el ocular. Con Guíame (enseña a ponerla con la mano) te saca, dice por qué y, al ponerla, regresas solo.
@@ -2275,6 +2351,8 @@ if (captura) {
     // Maitl, controles: el estado de cada uno, sus avisos recientes y lo que declara tacto.json (mono con intención)
     maitl: () => ({ estados: Object.fromEntries(CT.ids.map((c) => [c, CT.estado(c)])), avisos: AVISOS_CT.slice(), declarados: TACTO.controles, revisar: CT.revisar() }),
     borrarAvisosMaitl() { AVISOS_CT.length = 0; },
+    objetos: () => OBJETOS, objetoEn: (x, y) => objetoEn({ clientX: x, clientY: y }),
+    pantallaDe(p) { camara.updateMatrixWorld(); const v = new THREE.Vector3(...p).project(camara), r = renderer.domElement.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; },
     camara: () => camara.position.toArray().map((v) => +v.toFixed(4)),
     tres: () => ({ THREE, renderer, escena, camara, partes, SOL, uSolVista }),      // la hoja comparativa de Tlahcuilo (hoja-tlahcuilo.mjs) dibuja con sus cámaras
     cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },

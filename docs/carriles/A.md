@@ -1468,7 +1468,17 @@ Rama `motores/microscopio-seis`.
 - **A C y B:** en sus piezas, `#b-sonido` queda oculto por el kit. Cuando toquen una, cámbienlo por `#b-ajustes` y quiten el código
   que prendía y apagaba. No urge.
 - **A D:** (1) registrar en `suites-cambiadas.mjs`: `probar-microscopio-seis`, `probar-revolver-ocular`, `probar-enlace-unidad`,
-  `probar-botones-piezas` (con Chrome) y `revisar-versiones` (node). (2) Agregar `tlahcuilo` a `EJEMPLOS` de `revisar-motores.mjs`: es la
+  `probar-botones-piezas`, `probar-ejemplo-tlahcuilo` y `probar-objetos-microscopio` (con Chrome) y `revisar-versiones` (node). (2) Agregar `tlahcuilo` a `EJEMPLOS` de `revisar-motores.mjs`: es la
   página de ejemplo del motor, no una pieza.
 - **A E:** `probar-amatl` falla en GitHub por «las piezas con Guíame siguen sin Tlamatini»: ya no aplica, el microscopio lo usa
   desde el 23 dic. No toqué la prueba.
+
+### Suites que todavía piden el botón de sonido (salen MAL en GitHub por el cambio de Ajustes; no las toqué)
+
+El sonido empieza prendido al volumen de Ajustes y `#b-sonido` queda oculto. Lo que cambia en cada suite:
+
+| De | Archivo | Qué cambiar |
+|---|---|---|
+| C | `captura-clasifica.mjs` y `captura-vacunas.mjs`, últimas dos líneas de la parte de compu | quitar `tocar("#b-sonido")` y su comprobación; en su lugar, que `#b-ajustes` se vea y `#b-sonido` no |
+| C | `captura-dinamometro.mjs`, `captura-prensa.mjs` y `captura-mechero.mjs` | quitar el `click()` a `#b-sonido`: ahora lo apaga |
+| D | `probar-ollin-pagina.mjs`, «no se envió nada» y «el hervor entra» | comparar los archivos sin contar los `.mp3` (se bajan con el primer toque) y esperar `sono: true` en vez de `motivo: "apagado"` |

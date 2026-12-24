@@ -28,6 +28,9 @@
 .sin-nombre { display: none; }
 body.incognita .con-nombre { display: none; }
 body.incognita .sin-nombre { display: inline; }
+/* con algo en la mano, «Soltar» toma el lugar del botón principal */
+.acciones #b-soltar { grid-column: 1 / -1; }
+.acciones #b-soltar[hidden], .acciones:has(#b-soltar:not([hidden])) #b-ocular, .vistas button[hidden] { display: none; }
 /* Amatl: «Mi cuaderno» junto al selector (ubicación por aprobar). En el primer renglón no cabe en cel: ahí va, fijo, el botón de Ajustes */
 .cuaderno-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px; background: rgba(127,127,127,.14); color: inherit; cursor: pointer; }
 .cuaderno-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -90,6 +93,7 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
       <button type="button" data-vista="revolver">Revólver</button>
       <button type="button" data-vista="platina">Platina</button>
       <button type="button" data-vista="luz">Luz</button>
+      <button id="v-mesa" type="button" data-vista="mesa" hidden>Mesa</button>
     </nav>
     <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
     <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
@@ -147,6 +151,7 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
       <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es">Conocer</button>
       <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto">Ponte a prueba</button>
       <button id="b-ocular" class="boton principal" type="button">Mirar por el ocular</button>
+      <button id="b-soltar" class="boton principal" type="button" hidden>Soltar</button>
     </nav>
   </section>
 
@@ -176,6 +181,8 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
             <button id="o-revolver" class="boton" type="button">Girar revólver</button>
             <button id="o-luz" class="boton" type="button">Prender luz</button>
             <button id="o-lam-mano" class="boton" type="button">Quitar la laminilla</button>
+            <button id="o-aceite" class="boton" type="button">Gota de aceite</button>
+            <button id="o-papel" class="boton" type="button">Limpiar la lente</button>
           </div>
         </div>
       </details>

@@ -50,6 +50,8 @@ const CT = crearControles(TACTO.controles, {
 
 Objetos que se cargan (tubo, cápsula, laminilla): `crearMano({ camara, lienzo, escena, objetos: [{ id, nodo, base }],
 mesa, limites, superficies, zonas, puede, condicion })` de `kit/maitl.js`; ejemplo vivo en `maitl/maitl-prueba.js`.
+Lo que descansa en algo que la página mueve (la laminilla en la platina, el gotero en su frasco) va encajado: `M.encajar(id)` y
+`desde: () => ({ x, y, z })` en el objeto; al tomarlo sale de ahí. Ejemplo: `microscopio-demo/objetos.js`.
 
 **No programes:** topes con `Math.min/max` a mano, clics de muesca, inercia, vibraciones sueltas, «imanes» que jalen
 el objeto a su lugar, ni otro camino para teclado o controles alternativos.
@@ -261,7 +263,7 @@ calidad que cambia lo que el alumno puede hacer · dos lugares que cambian el mi
 
 | Motor | Qué quedó conectado | Qué falta |
 |---|---|---|
-| Maitl | los 8 controles (`tacto.json`, `crearControles`) | la laminilla, el aceite y el papel como objetos en la mano (`crearMano`); ejemplo en `maitl/maitl-prueba.js` |
+| Maitl | los 8 controles (`tacto.json`, `crearControles`); la laminilla, el gotero del aceite y el papel, en la mano (`objetos.js`, `crearMano`) | la funda y las otras laminillas de la caja |
 | Tlahcuilo | tres niveles con el mismo esqueleto | — |
 | Caquiztli | eventos y registro por paso | — |
 | Ollin | la mesa es la ficha; de Ollin salen el aumento total, el campo que se ve y el contacto del objetivo con la laminilla (40× y 100×); las predicciones y la foto leen de `OL.ver` | pasos 6 a 10 de `docs/ollin-plan-balanza-microscopio.md`: desenfoque y brillo de Ollin, 40× manchado con «limpiar», revólver que no entra, Guíame sobre `OL.estado()`. Cambian lo que el alumno ve: los aprueba Gato viéndolos |
