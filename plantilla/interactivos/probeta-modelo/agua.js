@@ -69,7 +69,8 @@ vec3 cuarto(vec3 o, vec3 d) {
   vec3 c = pared((o + d * ((-15. - o.z) / min(d.z, -.12))).xy, 1.) * .8;
   float izq = smoothstep(.55, .75, -d.x) * smoothstep(-.5, .1, d.y + .25) * (1. - smoothstep(.35, .7, abs(d.y)));
   float der = smoothstep(.80, .90, d.x) * (1. - smoothstep(.25, .5, abs(d.y)));
-  return d.z < -.12 ? c : vec3(.008, .016, .030) + vec3(.62, .86, 1.) * .75 * izq + vec3(1., .66, .38) * .45 * der + vec3(.05, .08, .12) * smoothstep(.3, 1., d.y);
+  vec3 lado = vec3(.008, .016, .030) + vec3(.62, .86, 1.) * .75 * izq + vec3(1., .66, .38) * .45 * der + vec3(.05, .08, .12) * smoothstep(.3, 1., d.y);
+  return mix(c, lado, smoothstep(-.34, -.06, d.z));       // sin corte: en el oro se veía como mancha de orilla dura
 }
 float fresnel(float c, float n1, float n2) { float r = (n1 - n2) / (n1 + n2); r *= r; return r + (1. - r) * pow(clamp(1. - c, 0., 1.), 5.); }
 
@@ -109,14 +110,14 @@ vec3 pinta(vec3 pm, vec3 d, int k, int tipo) {
     vec3 tinte = vec3(.93, .94, .95), base = luz * .30; float surco = 1., ancho = 40.;
     if (tipo == 2) surco = p.y < 1.1 && p.y > -2.5 ? mix(.42, 1., smoothstep(.424, .456, length(p.xz))) : 1.;
     else if (tipo == 4) {                                                                            // oro nativo: amarillo encendido, abollado y pulido por el río
-      vec3 e = vec3(ruido(p * 3.6), ruido(p * 3.6 + 7.), ruido(p * 3.6 + 13.)) - .5, f = vec3(ruido(p * 15.), ruido(p * 15. + 5.), ruido(p * 15. + 9.)) - .5; n = normalize(n + .62 * e + .20 * f); tinte = vec3(1., .63, .16); ancho = 9.; surco = .72 + .28 * smoothstep(-.35, .15, e.x + e.y); }
+      vec3 e = vec3(ruido(p * 3.6), ruido(p * 3.6 + 7.), ruido(p * 3.6 + 13.)) - .5, f = vec3(ruido(p * 15.), ruido(p * 15. + 5.), ruido(p * 15. + 9.)) - .5; n = normalize(n + .45 * e + .10 * f); tinte = vec3(1., .60, .13); ancho = 5.; surco = .72 + .28 * smoothstep(-.35, .15, e.x + e.y); }
     else {                                                                                           // pirita: cubos de latón pálido; cada cara con sus rayas de crecimiento, cruzadas entre caras vecinas
       float c0 = cubo(enCubo(p, 0), .825), c1 = cubo(enCubo(p, 1), .772), c2 = cubo(enCubo(p, 2), .44); int cual = c0 < min(c1, c2) ? 0 : c1 < c2 ? 1 : 2; float medio = cual == 0 ? .825 : cual == 1 ? .772 : .44, giro = cual == 0 ? .35 : cual == 1 ? 1.05 : .7;
       vec3 q = enCubo(p, cual), a = abs(q) / medio, eje = a.y > max(a.x, a.z) ? vec3(1., 0., 0.) : a.x > a.z ? vec3(0., 0., 1.) : vec3(0., 1., 0.); float raya = dot(q, eje), peso = max(a.x, max(a.y, a.z));
-      float s = ruido(vec3(raya * 21., 3.5, 7.5)) + .6 * ruido(vec3(raya * 52., 1.5, 4.5)) - .8; eje.xz = gira(eje.xz, -giro);
-      n = normalize(n + eje * s * .42 + .10 * (vec3(ruido(q * 3.), ruido(q * 3. + 4.), ruido(q * 3. + 8.)) - .5)); tinte = vec3(.90, .69, .34); ancho = 14.;
+      float s = ruido(vec3(raya * 34., 3.5, 7.5)) + .6 * ruido(vec3(raya * 80., 1.5, 4.5)) - .8; eje.xz = gira(eje.xz, -giro);
+      n = normalize(n + eje * s * .20 + .10 * (vec3(ruido(q * 3.), ruido(q * 3. + 4.), ruido(q * 3. + 8.)) - .5)); tinte = vec3(.95, .70, .31); ancho = 7.;
       surco = mix(.80, 1.25, smoothstep(.90, .99, a.x + a.y + a.z - peso - min(a.x, min(a.y, a.z)))); }
-    vec3 r = reflect(d, n), amb = vec3(.030, .036, .046) + vec3(.16, .19, .23) * smoothstep(-.35, .9, r.y); vec3 reflejo = cuarto(p, r); if (tipo > 2) { reflejo = mix(reflejo, vec3(dot(reflejo, vec3(.4, .4, .2))), .7); base = amb; }
+    vec3 r = reflect(d, n), amb = vec3(.030, .036, .046) + vec3(.16, .19, .23) * smoothstep(-.35, .9, r.y); vec3 reflejo = cuarto(p, r); if (tipo > 2) { reflejo = mix(reflejo, vec3(dot(reflejo, vec3(.4, .4, .2))), .7); base = amb * (tipo == 4 ? 2.1 : 1.35); }
     c = tinte * (reflejo * 1.35 + base + vec3(1., .97, .90) * pow(max(0., dot(r, L1)), ancho) * (tipo == 2 ? .8 : 1.05) + vec3(1., .80, .58) * pow(max(0., dot(r, L2)), ancho) * (tipo == 2 ? 0. : .55) + vec3(.55, .85, 1.) * red * .22) * surco; }
   return c;
 }

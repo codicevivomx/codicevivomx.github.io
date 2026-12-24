@@ -8,7 +8,7 @@ Lista, de arriba abajo, sin esperar permiso entre pasos. Detalle en `amoxtli-reu
 
 | Paso | Rama | Estado |
 |---|---|---|
-| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **En esto.** La práctica completa corrió una vez en Chrome a 433 px (24 dic, 13:55). Lo corregido después está **sin ver** (abajo) |
+| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **En esto.** Corrió completa a 433, 360 y PC; las correcciones están formadas para verse (abajo) |
 | 2. Conectar termómetro | `conectar/termometro`, desde la «base lista» de D | Sin empezar. No se cambia su aspecto |
 | 3. Conectar pH | `conectar/ph`, igual | Sin empezar |
 
@@ -20,26 +20,30 @@ Lista, de arriba abajo, sin esperar permiso entre pasos. Detalle en `amoxtli-reu
 - **Con otros:** A hará el agua compartida a partir de `probeta-modelo/agua.js`. D avisa cuando `kit/minijuego.js` se pueda usar y cuando esté la «base lista».
 - **Otras ramas mías, ya subidas:** `motores/por-que`, `prototipos/e-probeta`. `motores/amatl`, congelada.
 
-### Alto del 24 dic, tarde: nada pesado
+### Pruebas en Chrome (24 dic, tarde; Gato levantó el alto)
 
-Aviso de Gato: el disco está por debajo de 20 GB y su hermano usa la PC. **Ni Chrome, ni Blender, ni pruebas pesadas hasta que Gato avise.** No se baja el
-mínimo ni se borran archivos. Gato va a reiniciar la PC: mi prueba ya salió de la fila y no queda nada mío corriendo.
+Turnos: una prueba pesada a la vez. Blender sigue en pausa. Si C: baja de 20 GB, detenerse y avisar.
 
-**Prueba que falta, en este orden y con turno, cuando Gato avise:**
-1. `GPU=si … probar-probeta-modelo.mjs <carpeta> 433,360,pc` y ver cada cuadro a tamaño completo.
-2. Lo mismo con `proyector`.
-3. `revisar-lectura.mjs probeta-modelo` en los cuatro tamaños.
-4. Una vuelta con «reducir movimiento», otra con teclado y otra con `calidad=ligera`.
+**Primera corrida (16:02, 433, 360 y PC, con tarjeta):** la práctica llega al final en los tres. Lo que salió mal y ya está cambiado en el código:
 
-**Sin ver en Chrome** (escrito después de la única corrida):
-- Mirar desde arriba: el paso ya no se resuelve solo (en node, el ojo se queda en su lugar) y encaja al soltarlo cerca.
-- La pirita y el oro con aspecto de metal; el cuarto más oscuro; burbujas más grandes. Es código de la tarjeta gráfica: tampoco se ha compilado.
-- El botón del cuaderno que se enciende al guardar, en lugar del letrero.
-- La hoja del cuaderno con la liga a un lado y su distancia. Los textos nuevos de la balanza.
-- Que el dibujo no se quede vacío al cambiar el tamaño (la barra del navegador que se esconde).
-- Todo en 360, PC y proyector. El armado. El sonido no lo ha oído nadie. Cuadros por segundo: sin medir.
+| Falla vista | Cambio |
+|---|---|
+| La primera vez tardaba más de 2 min en verse el agua: Windows copia cada función en cada llamada | `agua.js` reescrito: compila en unos 4 s sin congelar la página, con el aviso «Preparando el agua» |
+| La pirita parecía madera | Reflejo de metal y rayas finas. Visto suelto, no en la práctica |
+| A 360, tocar en 56 dejaba la liga en 52 | La liga se pone donde se toca. Tocar su número sin moverla ya no cuenta como predicción |
+| A 360, las fichas «40 g» se encimaban | Texto más corto y se separan lo justo |
+| El botón y las fichas tapaban la piedra y el tornillo por abajo | El hilo baja solo hasta poco después de cubrir el objeto |
+| En PC, «Mi cuaderno» quedaba sobre el segundo tubo | La probeta se recorre a la izquierda |
+| Desde arriba, la liga tenía las puntas quebradas | Se dibuja por ángulo |
+| El dibujo no descansaba por las burbujas pegadas | Ya no cuentan; la luz se aquieta sin brincar |
 
-**Falta un motor por completar:** `revisar:motores` marca 5 de 6. El agua la dibuja `agua.js`, de la pieza, y no Tlahcuilo; se le pide a A cuando la imagen esté vista.
+**Segunda corrida, formada en la fila:** cuatro tamaños, teclado (`TECLADO=si`), «reducir movimiento» (`QUIETO=si`), `calidad=ligera` y lectura. **Hasta que pase y se mire, todo lo de la tabla está sin ver en la práctica.**
+
+**Nadie lo ha comprobado:** el sonido, un celular de verdad, y los cuadros por segundo en un equipo sin tarjeta.
+
+**Falta un motor por completar:** `revisar:motores` marca 5 de 6. El agua la dibuja `agua.js`, de la pieza, y no Tlahcuilo. A trabaja en el agua compartida y ya sabe lo de la compilación.
+
+**Al armar:** `node plantilla/modelos/kit-instrumentos/fuentes/armar.mjs probeta-modelo`. Sin el nombre rehace también los armados de otros, que en esta rama vienen atrasados.
 
 ### Plan de los pasos 2 y 3 (leído el código; no empezado: esperan la «base lista» de D)
 
