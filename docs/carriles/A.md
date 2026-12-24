@@ -1562,6 +1562,9 @@ casillas en el azul de la interfaz; el estado se alinea con el título.
 | C | vacunas | el estado dice «Bacteria · · Virus · · Microscopio ·»: sobran los puntos cuando no hay dato |
 | C | cel | «Prepárate» abre su lista sobre el mechero; la ficha del pH señala la orilla del azulejo cuando no hay tira |
 | C | mechero, termómetro y separación, PC y proyector | la pista de abajo queda sobre la caja de cerillos, el estuche y las pinzas de crisol. No es nuevo |
+| C | dinamómetro, cel con Guíame | el nombre «Latón» queda medio tapado por la tarjeta y «100 g» desaparece: al medir el encuadre hay que contar los nombres |
+| C | pH, cel | el nombre «Bicarbonato» cae sobre el tubo de las tiras |
+| C | vacunas, cel con Guíame | la flecha tapa dos palabras de la explicación |
 | E | «Mi cuaderno», misterio | el cuaderno sigue en café oscuro; el misterio se lee chico en proyector |
 | B | unidad, PC | el texto de las pestañas queda pegado a la orilla |
 | D | página de Ollin | el lugar que viene por omisión en `kit/ollin/datos/lugares.json` es muy específico. Conviene una ciudad grande; lo decide Gato |
