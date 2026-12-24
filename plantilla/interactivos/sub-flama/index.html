@@ -6,41 +6,36 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#060912">
 <title>Dentro de la flama · Amoxtli</title>
+<!-- Prototipo de C: el minijuego (flama.js) abierto por el kit de minijuegos. Esta página hace de práctica: de aquí sale y aquí regresa -->
 <link rel="stylesheet" href="../../interfaz/fundamentos.css">
 <link rel="stylesheet" href="../../interfaz/piezas.css">
-<link rel="stylesheet" href="../kit/cuaderno.css">
-<link rel="stylesheet" href="sub-flama.css">
-<link rel="preload" href="../mechero/laboratorio.webp" as="image">
+<link rel="stylesheet" href="../kit/minijuego.css">
+<style>
+  html, body { height: 100%; margin: 0; background: #060912; }
+  body.ax { position: fixed; inset: 0; display: grid; align-content: end; justify-items: center; gap: calc(12px * var(--e)); padding: 20px 20px max(28px, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(#06091200 45%, #060912f2 74%), url(portada.webp) 50% 0 / cover #060912; }
+  h1 { margin: 0; font-size: calc(30px * var(--e)); line-height: 1.1; letter-spacing: -.02em; font-weight: 780; text-wrap: balance; }
+  p { font-size: calc(19px * var(--e)); color: #d3deef; text-wrap: balance; max-width: 26em; }
+  [data-minijuegos] { width: 100%; max-width: calc(420px * var(--e)); } [data-minijuegos] .boton { width: 100%; min-height: calc(60px * var(--e)); font-size: calc(19px * var(--e)); }
+  @media (min-aspect-ratio: 1/1) { body.ax { background-image: linear-gradient(#06091200 45%, #060912f2 74%), url(portada-ancha.webp); } }
+</style>
 <script src="../kit/arranque.js"></script>
-<script src="../../interfaz/iconos.js"></script>
-<script>window.__ic = ic;</script>
-<script type="module" src="flama.js"></script>
 </head>
 <body class="ax" data-tema="oscuro">
-<canvas id="lienzo" role="img" aria-label="La flama azul de un mechero, de cerca. En medio del cono de adentro hay un cerillo sin prender, detenido con un alfiler."></canvas>
-<header>
-  <a id="regresar" class="boton sobre regresar" href="../mechero/"></a>
-  <button id="salir" class="boton sobre regresar" type="button" hidden></button>
-  <button id="sonido" class="boton sobre icono" type="button" aria-pressed="false" aria-label="Quitar el sonido"></button>
-</header>
-<div id="columna">
-  <section id="dice" aria-live="polite"><h1 id="titulo">¿Por qué no se prende este cerillo?</h1><p id="texto">Está en medio de la flama.</p></section>
-  <div id="abajo">
-    <div id="paso-entrar"><button id="entrar" class="boton principal" type="button"></button><p class="nota">o desliza hacia arriba</p></div>
-    <div id="paso-gas" hidden>
-      <div class="desliza sobre ahora"><label for="gas">Llave del gas</label><output id="cuanto" for="gas"></output><input id="gas" type="range" min="15" max="100" step="1" value="62" style="--v:.553"><span aria-hidden="true">Menos</span><span aria-hidden="true">Más</span></div>
-    </div>
-    <p id="modelo" class="nota" hidden>Modelo: los puntos son gas, no van a escala.</p>
-    <div id="paso-final" hidden>
-      <p id="porque"><strong>¿Por qué?</strong> El gas no arde dentro del cono: empieza a arder en la pared azul. Al bajarle, la punta, que es lo más caliente, llegó hasta el cerillo.</p>
-      <div class="botones"><button id="otra" class="boton principal" type="button"></button><span id="mi-cuaderno"></span></div>
-      <p class="nota" id="aviso" role="status">En el laboratorio, esto lo hace tu maestro.</p>
-    </div>
-  </div>
-</div>
-<p id="lectura" class="marca" hidden><span>Dentro del cono</span><b>300 a 350 °C</b></p>
-<p id="m-dentro" class="marca" hidden><span>Dentro del cono</span><b>300 a 350 °C</b></p>
-<p id="m-punta" class="marca" hidden><span>Justo en la punta</span><b>1200 a 1500 °C</b></p>
-<svg id="rayas" aria-hidden="true"><path id="r-dentro"/><path id="r-punta"/></svg>
+<h1>Un cerillo está en medio de la flama.</h1>
+<p>Lleva ahí un rato y no se prende.</p>
+<div data-minijuegos></div>
+<script type="module">
+import { conMinijuegos } from "../kit/minijuego.js";
+import { detectar } from "../kit/calidad.js";
+import { instalarAvisos } from "../kit/aviso-error.js";
+instalarAvisos("Dentro de la flama");
+if (innerWidth >= 1800) document.body.dataset.tamano = "proyector";
+// lo mínimo que el kit le pide a una práctica: aquí no hay nada que pausar
+const P = { id: "sub-flama", problemas: [], motores: { Tlahcuilo: { CAL: detectar() } }, pausar() {}, seguir() {}, cambio() {}, estado: () => ({}),
+  datos: { minijuegos: [{ id: "dentro-de-la-flama", invita: "¿Por qué? Míralo por dentro", idea: "El fuego está en la pared del cono, no adentro." }] } };
+conMinijuegos({ "dentro-de-la-flama": () => import("./flama.js") })(P).conectar();
+for (const b of document.querySelectorAll("[data-mini]")) b.classList.add("principal");
+globalThis.__P = P;
+</script>
 </body>
 </html>
