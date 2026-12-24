@@ -6,7 +6,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uSolVista } from "../interactivos/kit/npr.js";
 import { caja, pinta, VS, FS } from "./formas.js";
 
-const NS = 78, EP = 83.6, ALTO = 45, CUERPOS = 4, MENOS = 0.14, PL = { alto: 1.1, frente: 16, pasillo: 2.4, gradas: 4, huella: 0.35, largo: 44 }, ESC = { ancho: 16, separa: 2, sale: 9, alfarda: 2, sobre: 0.5 }, CAP = { lado: 14, atras: 2, muro: 6, puerta: 4, cornisa: 0.5, techo: 7, almena: 1.2, cada: 2 };
+// 45 m son el total, de la plaza a la punta de las capillas: 1.1 de plataforma, 33.2 de cuerpos y 10.7 de capilla. Van adelante, al borde de las gradas
+const NS = 78, EP = 83.6, ALTO = 33.2, CUERPOS = 4, MENOS = 0.14, PL = { alto: 1.1, frente: 16, pasillo: 2.4, gradas: 4, huella: 0.35, largo: 44 }, ESC = { ancho: 16, separa: 2, sale: 9, alfarda: 2, sobre: 0.5 }, CAP = { lado: 14, x: 9, z: 9.175, muro: 6, puerta: 4, cornisa: 0.5, techo: 3, almena: 1.2, cada: 2 };
 // color con fuente solo en las capillas: roja la del sur; la del norte, estuco blanco con franjas azules. Lo demás es estuco o piedra, sin adornos
 const ESTUCO = "#ccd4df", PIEDRA = "#8d97a6", CLARA = "#b9c2ce", BLANCO = "#f6f9fc", ROJO = "#c8342f", AZUL = "#2f6fd0", HUECO = "#1b222c";
 export const MAQUETA = { ancho: NS + 2 * PL.pasillo, alto: PL.alto + ALTO + CAP.muro + CAP.cornisa + CAP.techo + CAP.almena, fondo: EP + PL.frente + PL.pasillo };
@@ -30,7 +31,7 @@ function etapas() {
   }
   L.push([y0, gradas]);
   for (const s of [-1, 1]) {
-    const w = CAP.lado, x = s * NS * (1 - MENOS * 3) / 4, zc = -(zCima - w / 2 - CAP.atras), zf = zc + w / 2, y1 = cima + CAP.muro + CAP.cornisa, y2 = y1 + CAP.techo, c = s > 0 ? ROJO : BLANCO, e = 0.06, F = [];
+    const w = CAP.lado, x = s * CAP.x, zc = CAP.z, zf = zc + w / 2, y1 = cima + CAP.muro + CAP.cornisa, y2 = y1 + CAP.techo, c = s > 0 ? ROJO : BLANCO, e = 0.06, F = [];
     F.push(caja(x, cima + CAP.muro / 2, zc, w, CAP.muro, w, c), caja(x, y1 - CAP.cornisa / 2, zc, w + 1, CAP.cornisa, w + 1, ESTUCO), caja(x, (y1 + y2) / 2, zc, w, CAP.techo, w, c), caja(x, cima + CAP.puerta / 2, zf, CAP.puerta, CAP.puerta, 0.3, HUECO));
     if (s < 0) for (let i = 0; i < w / CAP.cada; i++) for (const [a, b] of [[cima, y1 - CAP.cornisa], [y1, y2]]) {      // franjas de 1 m cada 2, al frente y a los lados
       const u = -w / 2 + 0.5 + i * CAP.cada, x0 = x + u, z0 = zc + u, xi = x - w / 2 - e, xd = x + w / 2 + e, tapa = a === cima && Math.abs(u + 0.5) < CAP.puerta / 2 ? cima + CAP.puerta : a;
@@ -66,7 +67,7 @@ export function crearTemplo({ ancho, tinta, modelo = null }) {
   const vs = "attribute vec2 aObra; uniform float uObra[8];\n" + VS.replace("vec4 mv = modelViewMatrix * vec4(position, 1.0);", "float s = uObra[int(aObra.x + 0.5)]; vec3 p = position; p.y = aObra.y + (p.y - aObra.y) * s; p.xz *= 1.0 - 0.16 * (s - 1.0); if (s < 0.01) p = vec3(0.0); vec4 mv = modelViewMatrix * vec4(p, 1.0);");
   const mat = (grosor) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: FS, side: grosor ? THREE.BackSide : THREE.FrontSide, uniforms: { uSol: uSolVista, uLuz: luz, uTinta: tinta, uGrosor: { value: grosor }, uObra } });
   const grupo = new THREE.Group(), filo = new THREE.Mesh(g, mat(0.0011)), malla = new THREE.Mesh(g, mat(0)); filo.frustumCulled = malla.frustumCulled = false; grupo.add(filo, malla);
-  // la puerta de la capilla del sur, y desde dónde se le ve de frente: por ahí entra la cámara
-  const z = EP / 2 * (1 - MENOS * 3) * -1 + CAP.lado + CAP.atras - (PL.frente - PL.pasillo) / 2, puerta = (y, d) => new THREE.Vector3(NS * (1 - MENOS * 3) / 4, PL.alto + ALTO + y, z + d).multiplyScalar(k);
+  // la puerta de la capilla del sur, y desde dónde se le ve de frente: por ahí entra la cámara. La misma en las dos maquetas
+  const z = CAP.z + CAP.lado / 2 - (PL.frente - PL.pasillo) / 2, puerta = (y, d) => new THREE.Vector3(CAP.x, PL.alto + ALTO + y, z + d).multiplyScalar(k);
   return { grupo, filo, luz, puerta: [puerta(2, 0), puerta(3.4, 17)], alto: MAQUETA.alto * k, ancho, fondo: MAQUETA.fondo * k, obra: uObra.value, triangulos: g.attributes.position.count / 3 };
 }

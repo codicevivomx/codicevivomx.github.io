@@ -89,7 +89,7 @@ export const ELENCO = [
   },
   {
     // Historia: la maqueta del Templo Mayor (templo.js). No se infla: se construye debajo de su manta, cuerpo por cuerpo, y la ráfaga la descubre
-    id: "templo", maqueta: { ancho: 0.205, archivo: null },      // archivo: el modelo de G cuando exista, por ejemplo "modelos/templo.glb" (docs/pagina/maqueta.md)
+    id: "templo", maqueta: { ancho: 0.205, archivo: "modelos/templo.glb" },      // el modelo de G (docs/pagina/maqueta.md); si falla, sale la maqueta sencilla
     entra: 7.1,
     columna: { x: 0.008, y: -0.24, z: 0.32, r: 0.152, lados: 4, fondo: 1.24 }, escala: 1, giro: 0.36,
     piezas: [
@@ -100,9 +100,9 @@ export const ELENCO = [
       vuela: 0.35,                                 // segundos después de la ráfaga en que el viento se la lleva. Sin este renglón se queda puesta hasta que la toquen
       color: "#d8327f", lado: 0.42, fondo: 0.46, giro: 0, radio: 0.178, jala: 1, tira: 0.3,
       cuerpos: [
-        { pieza: "cuerpo_1", x: 0, z: -0.017, ax: 0.095, az: 0.098, alto: 0.03 }, { pieza: "cuerpo_2", x: 0, z: -0.017, ax: 0.081, az: 0.086, alto: 0.058 },
-        { pieza: "cuerpo_3", x: 0, z: -0.017, ax: 0.068, az: 0.072, alto: 0.086 }, { pieza: "cuerpo_4", x: 0, z: -0.017, ax: 0.054, az: 0.058, alto: 0.116 },
-        { pieza: "escalinata", x: 0, z: 0.078, ax: 0.044, az: 0.026, alto: 0.027 }, { pieza: "capilla_sur", x: 0, z: -0.02, ax: 0.048, az: 0.018, alto: 0.15 },
+        { pieza: "cuerpo_1", x: 0, z: -0.017, ax: 0.095, az: 0.098, alto: 0.0235 }, { pieza: "cuerpo_2", x: 0, z: -0.017, ax: 0.081, az: 0.086, alto: 0.044 },
+        { pieza: "cuerpo_3", x: 0, z: -0.017, ax: 0.068, az: 0.072, alto: 0.0645 }, { pieza: "cuerpo_4", x: 0, z: -0.017, ax: 0.054, az: 0.058, alto: 0.085 },
+        { pieza: "escalinata", x: 0, z: 0.078, ax: 0.044, az: 0.026, alto: 0.02 }, { pieza: "capilla_sur", x: 0, z: 0.006, ax: 0.041, az: 0.018, alto: 0.112 },
       ],
     },
   },
