@@ -7,6 +7,7 @@
 //   T.objetos.capsula → { id, material, masa_g | masa: "pieza", forma, reposo, casa: [x, y, z], zona }
 //   T.fijos → [{ id, en: [x, y, z], forma, material }]            // lo que no se mueve y estorba (obstáculos)
 //   T.controles.macro → { id, tipo, min, max, topes, muescas, friccion, forzado, seguro, rosca }
+//   T.controles.hilo → { id, tipo: "cuelga", min, max, masa_g, medio_cm, volumen_ml?, radio_cm?, hilo_cm?, fondo? }        // en cm (kit/maitl-hilo.js)
 //   paraAgarre(T, { masa }) → { objetos, obstaculos, inventario } // lo que pide crearAgarre (kit/maitl-nucleo.js)
 //   retraso_s(masa_g) → segundos que tarda lo cargado en alcanzar a la mano (0: pegado al dedo)
 //
@@ -27,7 +28,7 @@ import { solido } from "./formas.js";
 export const MATERIALES = TABLA.materiales;
 export const ZONAS = ["limpieza", "consumibles", "proteccion", "desecho", "trabajo"];
 export const TIPOS_ENCAJE = ["meter", "posar", "colgar", "pinzar", "enroscar"];
-const TIPOS_CONTROL = ["giro", "desliza", "palanca"], TOPES = ["duros", "blandos", "sin"], REPOSOS = ["de_pie", "acostado", "cualquiera"];
+const TIPOS_CONTROL = ["giro", "desliza", "palanca", "cuelga"], TOPES = ["duros", "blandos", "sin"], REPOSOS = ["de_pie", "acostado", "cualquiera"];
 /** Las posturas de la mano. Qué pose del modelo las dibuja lo dice kit/datos/manos.json */
 export const POSTURAS = ["pellizco", "puño", "palma", "aros", "mango", "dos_dedos", "punta", "lapiz", "girar"];
 const fin = (/** @type {any} */ v) => typeof v === "number" && Number.isFinite(v);
@@ -190,9 +191,15 @@ export function leerTacto(d) {
   if (d.controles !== undefined && !Array.isArray(d.controles)) mal("controles debe ser una lista");
   for (const c of d.controles ?? []) {
     if (!esObjeto(c)) mal("cada control debe ser un objeto");
-    soloClaves(c, ["id", "tipo", "min", "max", "topes", "muescas", "friccion", "forzado", "seguro", "rosca", "nota"], `controles.${c.id}`);
+    soloClaves(c, ["id", "tipo", "min", "max", "topes", "muescas", "friccion", "forzado", "seguro", "rosca", "nota", ...(c.tipo === "cuelga" ? ["masa_g", "medio_cm", "volumen_ml", "radio_cm", "hilo_cm", "fondo"] : [])], `controles.${c.id}`);
     nuevo(c.id, "controles");
     if (!TIPOS_CONTROL.includes(c.tipo)) mal(`controles.${c.id}.tipo debe ser ${TIPOS_CONTROL.join(" | ")}`);
+    if (c.tipo === "cuelga") {                        // cuelga de un hilo (kit/maitl-hilo.js): todo en cm
+      if (!(fin(c.min) && fin(c.max) && c.min < c.max)) mal(`controles.${c.id}: lo que cuelga pide min y max en cm (min < max)`);
+      for (const k of ["masa_g", "medio_cm"]) if (!(fin(c[k]) && c[k] > 0)) mal(`controles.${c.id}.${k} debe ser mayor que cero (llegó ${c[k]})`);
+      for (const k of ["volumen_ml", "radio_cm", "hilo_cm"]) if (c[k] !== undefined && !(fin(c[k]) && c[k] > 0)) mal(`controles.${c.id}.${k} debe ser mayor que cero (llegó ${c[k]})`);
+      T.controles[c.id] = { id: c.id, tipo: c.tipo, min: c.min, max: c.max, masa_g: c.masa_g, medio_cm: c.medio_cm, volumen_ml: c.volumen_ml ?? null, radio_cm: c.radio_cm ?? null, hilo_cm: c.hilo_cm ?? null, fondo: c.fondo ?? null }; continue;
+    }
     if (!(fin(c.friccion) && c.friccion >= 0 && c.friccion <= 1)) mal(`controles.${c.id}.friccion debe ir de 0 (gira libre) a 1 (se detiene al soltarlo); llegó ${c.friccion}`);
     const topes = c.topes ?? "duros";
     if (!TOPES.includes(topes)) mal(`controles.${c.id}.topes debe ser ${TOPES.join(" | ")}`);
