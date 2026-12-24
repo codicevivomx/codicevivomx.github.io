@@ -436,7 +436,7 @@ Desde `integracion/ronda-2` (congelada: va en el PR de Gato), un commit de mezcl
   (materia sigue en 0.1.0); a Maitl, Tlahcuilo, Caquiztli, Tlamatini y Amatl les falta `VERSION` y registro (pedido a A y E).
 - **`npm run revisar:motores`** (`revisar-motores.mjs`): tabla de piezas por motores sacada del código (sigue los import de cada
   página y busca sus datos). Corre en GitHub y escribe en el resumen. Hoy: 15 piezas, ninguna con los seis, dos con tres.
-- **`npm run pieza:nueva -- <id>`** (`pieza-nueva.mjs` + `plantilla-pieza/`): pieza mínima con los seis motores, tres niveles
+- (24 dic: hoy es el molde, ver `docs/molde.md`) - **`npm run pieza:nueva -- <id>`** (`pieza-nueva.mjs` + `plantilla-pieza/`): pieza mínima con los seis motores, tres niveles
   (escribe sus .glb sin Blender), interfaz con las variables de `tema.css`, Guíame de dos pasos, misterio con predicción, cuaderno
   y su prueba. Comprobado: generador en node 37 de 37; pieza de ejemplo en carpeta temporal, por el semáforo, 29 de 29 (38 con
   las del generador); capturas vistas en ligera, alta y deluxe; `revisar:motores` le da 6 de 6. **Rendimiento sin medir.**

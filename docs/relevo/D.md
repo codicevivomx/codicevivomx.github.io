@@ -1,15 +1,20 @@
 # Relevo del chat D (motores e integración) · 24 dic 2026 · ronda 4
 
-## Encargo vigente (24 dic)
+## Encargo vigente: `Documents/amoxtli-reunion/ENCARGO.md` (24 dic, mañana)
 
-| Punto | Estado |
+GitHub es solo respaldo: subir con `[skip ci]`, sin esperar corridas ni arreglar rojos. **Siguiente paso: el primero que no diga «hecho».**
+
+| Paso | Estado |
 |---|---|
-| 1. «Mi cuaderno» en Chrome; ver si Vacunas y la unidad fallan igual | Pruebas escritas (`probar-cuaderno-toques`, `probar-toque-firme`); faltaba leer la última tanda |
-| 2 y 3. Reglas de Gato al inicio de `CLAUDE.md` y documentos corregidos | Hecho: `89bef833`, y la regla 13 en `4b4e8392` |
-| 4. Columna «Aprobada por Gato» | Hecho. Sale de `docs/aprobadas-por-gato.json`, que pide fecha y sus palabras. Hoy, todas en «no» |
-| 5. Rojos de GitHub | Tabla abajo |
-| 6. Unir lo terminado de C | Unido hasta `8b31032d`, más su prueba de «¿Por qué?». Faltaba la última tanda en la PC |
-| 7. `npm run revisar:reglas` | Hecho y en GitHub. Lo viejo está en `reglas-pendientes.json`, que solo baja |
+| Reglas 1 a 14 en `CLAUDE.md`, documentos corregidos, columna «Aprobada por Gato», `revisar:reglas` | Hecho |
+| Toque firme en Clasifica, Vacunas y la unidad | Hecho; falta la última corrida (tanda 9: `probar-toque-firme`) |
+| Unir C hasta `8b31032d` | Hecho; faltan en la PC mechero, separación y «¿Por qué?» (tanda 9) |
+| Unir F `2978b5e8` | Hecho (`ad5e70ba`); faltan en la PC `probar-interfaz`, `probar-pagina` y `probar-salon` (tanda 9) |
+| Molde por dentro (`docs/molde.md`) | Hecho y probado sin Chrome (`1eba3e56`); falta `probar-molde.mjs` en Chrome (tanda 9) |
+| Reunión: `amoxtli-reunion/D.md` | Mis tres ideas, escritas. Falta opinar de los demás y decir qué pieza está más cerca |
+| Reporte final | Falta |
+
+**Para Gato:** `plantilla-pieza/pieza.js` y `plantilla-pieza/pieza.json` ya no se usan (los reemplazó el molde). No los borré; falta su permiso.
 
 **No se une hasta que Gato apruebe:** la interfaz de A, el diseño nuevo del mechero ni «Entrar a la célula». Tampoco la balanza a medias (`1f9a69e2`).
 
@@ -31,7 +36,7 @@
 | B · `unidades/lo-vivo-motores` `49b708ba` | Unida y probada en la PC. Roja en `paramecio-1` (360 px): letreros encimados y la mesa salta; ya venía en su rama, avisado en `docs/carriles/B.md` |
 | A · `motores/microscopio-seis`, solo hasta `58b69ada` | Unida. En la PC pasan los seis motores, enlace con la unidad, botones de las piezas y ejemplo de Tlahcuilo; el revólver y los objetos se cortaron por tiempo, sin fallas hasta ahí. Lo que sigue es la interfaz del kit y espera a Gato |
 | C · `piezas/quimica-completa`, hasta `8b31032d` | Unida, con su misterio y su predicción del mechero. Los de E quedan guardados en `contenido/misterios`, sin conectar. Se quitaron los dos atajos: el mechero ya usa `M.derramar` y la llamarada de Ollin |
-| F · `diseno/pagina` `2978b5e8` | Pendiente. En `plantilla/interfaz` gana F |
+| F · `diseno/pagina` `2978b5e8` | Unida (`ad5e70ba`). En `plantilla/interfaz` ganó F |
 | G | No entra |
 
 ## Rojos de la ronda 4 en GitHub (#366, `46ac36c6`: 39 bien, 8 suites en rojo)
@@ -44,7 +49,7 @@
 | `paramecio-1` | Letreros encimados, etiqueta del macronúcleo, la mesa salta 23.4 px | Real, igual en la PC | B |
 | `maitl-intencion` | El revólver no pasa del segundo objetivo | Real, igual en la PC: tras girar, la vista lo deja detrás de los botones | A |
 | `unidad-3` | En proyector, el misterio enseña dos botones con acento | Real, de diseño. También rojo en la rama de B | B |
-| `f-interfaz` | El muestrario no pasa su revisión de pantallas | También rojo en la rama de B. F cambió ese archivo en `2978b5e8`, que falta unir | F |
+| `f-interfaz` | El muestrario no pasa su revisión de pantallas | También rojo en la rama de B. F cambió ese archivo en `2978b5e8`, ya unido; falta verlo | F |
 | `unidad-1` | El microscopio no avisa que ya se enfocó | **Sin causa todavía.** Pasa en la PC; en GitHub, a veces | B, con A |
 
 Ninguna se agregó a `fallas-conocidas.json`.
