@@ -17,7 +17,7 @@ export function crear({ escena, renderer, camara, NODOS, pista, hecha }) {
   aire.position.set(AIRE.x, AIRE.y, AIRE.z); for (const m of [aire, ...flama.children]) m.raycast = () => {};
   escena.add(flama, aire);
   const brillo = new THREE.Mesh(new THREE.TorusGeometry(0.0335, 0.0022, 10, 48).rotateX(Math.PI / 2).translate(0, 0.028, 0), new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true })); brillo.raycast = () => {}; NODOS.capsula.add(brillo);
-  const boton = document.createElement("button"); boton.type = "button"; boton.id = "b-flama";
+  const boton = document.createElement("button"); boton.type = "button"; boton.className = "boton"; boton.id = "b-flama";
   const rotular = () => { boton.textContent = E.prendida ? "Apagar la flama" : "Prender la flama"; flama.visible = aire.visible = E.prendida; };
   boton.addEventListener("click", () => { E.prendida = !E.prendida; rotular(); }); document.getElementById("vistas").appendChild(boton); rotular();
   return {

@@ -23,7 +23,7 @@ export function crear({ escena, NODOS, pista, hecha }) {
       M = mano;
       const caja = document.getElementById("mandos");
       for (const [id, texto, g] of [["b-aflojar", "Aflojar la tapa", -90], ["b-apretar", "Apretar la tapa", 90]]) {
-        const b = document.createElement("button"); b.type = "button"; b.id = id; b.textContent = texto; caja.appendChild(b);
+        const b = document.createElement("button"); b.type = "button"; b.className = "boton"; b.id = id; b.textContent = texto; caja.appendChild(b);
         b.addEventListener("click", () => { if (!M.enroscar("tapa", g)) pista(M.nucleo.enEncaje("rosca") ? (g > 0 ? "Ya está apretada." : "Ya está suelta: tómala.") : "La tapa no está en el frasco.", true); });
       }
       return null;

@@ -15,7 +15,8 @@ const ev = (e) => A.evalua(e);
 async function hasta(expr, tope = 8000) { const t0 = Date.now(); while (Date.now() - t0 < tope) { if (await ev(expr).catch(() => false)) return true; await A.w(60); } return false; }
 // quieto: ningún gesto abierto y nada cambia entre dos cuadros separados 200 ms (posiciones, mano y cámara)
 const foto = `JSON.stringify([${P}.M.estado().objetos, ${P}.M.estado().mano, ${P}.cam()])`;
-const quieto = () => hasta(`(() => { if (${P}.M.gesto()) return false; const a = ${foto}; return new Promise((r) => setTimeout(() => r(a === ${foto}), 200)); })()`);
+// y al menos tres cuadros dibujados: con la PC cargada, en 200 ms puede no haber ninguno
+const quieto = () => hasta(`(() => { if (${P}.M.gesto()) return false; const a = ${foto}; return new Promise((r) => setTimeout(() => { let k = 0; const c = () => (++k < 3 ? requestAnimationFrame(c) : r(a === ${foto})); c(); }, 200)); })()`);
 const toca = (type, pts) => A.cdp("Input.dispatchTouchEvent", { type, touchPoints: pts.map((p, i) => ({ x: Math.round(p.x), y: Math.round(p.y), id: p.id ?? i })) });
 async function toque(p, ms = 50) { await toca("touchStart", [p]); await A.w(ms); await toca("touchEnd", []); }
 async function arrastre(a, b, pasos = 10, soltar = true) {
@@ -192,7 +193,7 @@ try {
     await tomar("tubo"); await llevar(0.05, 0.03, 0.01); await quieto(); ok((await nuc("n.mano?.id")) === "tubo" && !(await en("hoyo_uno")), "el tubo sale de su hoyo");
     await llevar(-0.2, -0.03, 0.003); await bajar(); ok((await en("hoyo_uno")) === "tubo", "y vuelve a entrar"); await A.foto(`encajes-${ancho}-1-tubo.png`);
     // ocupado
-    await tomar("tubo"); await llevar(-0.15, -0.03, 0.003); await bajar(); ok((await paso("negar,tubo,ocupado")) && (await nuc("n.mano?.id")) === "tubo", "en el hoyo del otro no entra: ocupado"); await altura(0.2); await llevar(-0.2, -0.03, 0.003); await ev(`${P}.M.soltar()`); await A.w(900); await quieto(); ok((await en("hoyo_uno")) === "tubo", "soltado arriba de su hoyo, cae adentro");
+    await tomar("tubo"); await llevar(-0.15, -0.03, 0.003); await bajar(); ok((await paso("negar,tubo,ocupado")) && (await nuc("n.mano?.id")) === "tubo", "en el hoyo del otro no entra: ocupado"); await altura(0.2); const llego = await llevar(-0.2, -0.03, 0.003), desde = await donde("tubo"); await ev(`${P}.M.soltar()`); await A.w(900); await quieto(); ok((await en("hoyo_uno")) === "tubo", `soltado arriba de su hoyo, cae adentro${(await en("hoyo_uno")) === "tubo" ? "" : " " + JSON.stringify({ llego, desde })}`);
     // colgar: de lado y a la altura del gancho
     await tomar("pesa"); await llevar(0.13, -0.05, 0.006); await altura(0.12); await llevar(0.13, -0.08, 0.004); await llevar(0.077, -0.08, 0.004); await bajar(); await quieto();
     ok((await en("gancho")) === "pesa" && !(await nuc("n.mano")), "la pesa queda colgada de su gancho"); await A.foto(`encajes-${ancho}-2-pesa.png`);

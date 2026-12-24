@@ -55,7 +55,7 @@ function figura(id, forma, mat) {
   for (const o of Object.values(T.objetos)) { const g = figura(o.id, o.forma, o.material); g.position.set(...o.casa); escena.add(g); NODOS[o.id] = g; }
 }
 escena.updateMatrixWorld(true);
-for (const id of Object.keys(MESAS)) if (id !== cual) { const a = document.createElement("a"); a.href = `?mesa=${id}`; a.textContent = MESAS[id].titulo; $("otras").appendChild(a); }
+for (const id of Object.keys(MESAS)) if (id !== cual) { const a = document.createElement("a"); a.href = `?mesa=${id}`; a.textContent = id[0].toUpperCase() + id.slice(1); a.title = MESAS[id].titulo; $("otras").appendChild(a); }
 
 // ---------------------------------------------------------------- cámara
 const VISTAS = { completa: { p: [0, 0.62, 0.86], t: [0, 0.05, 0.01] }, lado: { p: [0, 0.2, 1.0], t: [0, 0.08, 0] }, arriba: { p: [0, 1.1, 0.12], t: [0, 0, 0.01] } };
@@ -64,8 +64,9 @@ Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0
 let vista = "completa", movida = false;
 function ponerCamara(v) {
   const P = VISTAS[v], t = new THREE.Vector3(...P.t), p = new THREE.Vector3(...P.p).sub(t), h = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2) * camara.aspect);
-  vista = v; p.setLength(Math.min(2.1, Math.max(p.length(), 0.25 / Math.tan(h / 2)))).add(t);
-  camara.position.copy(p); controles.target.copy(t); camara.lookAt(t); quitarInercia(controles);
+  vista = v; p.setLength(Math.min(2.1, Math.max(p.length(), 0.25 / Math.tan(h / 2))));
+  if (camara.aspect < 1 && v !== "arriba") t.y += 0.07;          // en cel, la lista de tareas tapaba lo más alto de la mesa
+  p.add(t); camara.position.copy(p); controles.target.copy(t); camara.lookAt(t); quitarInercia(controles);
   for (const b of document.querySelectorAll("#vistas button[data-vista]")) b.setAttribute("aria-pressed", String(b.dataset.vista === v));
 }
 function ajustar() { const el = $("lienzo"), w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight; renderer.setSize(w, h, false); Object.assign(renderer.domElement.style, { width: `${w}px`, height: `${h}px` }); camara.aspect = w / h; camara.updateProjectionMatrix(); }
