@@ -14,7 +14,15 @@ float dens(vec3 p, int n) {
   vec3 r = q * vec3(2.6, 2.6, 3.0) / uCelda * 1.6; float bul = 0., am = .5; for (int i = 0; i < n; i++) { bul += am * abs(r3(r) * 2. - 1.); r = r * 2.07 + vec3(9.1, 4.7, 2.3); am *= .52; }
   return clamp((d - bul * (.50 + .42 * h) - .02) * 4.2, 0., 1.);
 }
-float humo(vec3 p) { float z = (p.z - uHumo.z) / uHumo.w; if (z < -.01 || z > 1.) return 0.; vec2 c = uHumo.xy + vec2(.30, .56) * uHumo.w * z * z; float w = mix(150., 820., pow(z, .75)); vec3 q = p / vec3(420., 420., 560.); float b = fb(q + vec3(0., 0., -3.), 5), r = length(p.xy - c) / w; return clamp((1. - r * r - b * 1.45 + .16) * 1.7, 0., 1.) * smoothstep(1., .55, z) * smoothstep(-.01, .03, z); }
+// humo del Popocatépetl: sale del cráter con fuerza, sube casi derecho, el viento lo dobla, se abre y se deshace. s: metros a favor del viento
+const vec2 VIENTO = vec2(.799, .601); float eje(float s) { return uHumo.w * s / (s + 380.); }
+float humo(vec3 p) {
+  vec3 q = p - uHumo.xyz; float s = dot(q.xy, VIENTO), l = q.x * VIENTO.y - q.y * VIENTO.x, z = q.z; if (z < -40. || s < -900. || s > 9500.) return 0.;
+  float a = -260., b = 9500.; for (int i = 0; i < 13; i++) { float m = (a + b) * .5, k = m + 380.; if (m - s + (eje(m) - z) * uHumo.w * 380. / (k * k) > 0.) b = m; else a = m; }      // el punto más cercano del eje, por mitades
+  float sc = (a + b) * .5, ze = eje(sc), ed = max(sc, 0.) + max(ze, 0.), r = 88. + .27 * max(ze, 0.) + .17 * max(sc, 0.), no = length(vec2(s - sc, z - ze)) * sign(z - ze + .0001), e = length(vec2(no, l)) / r; if (e > 1.7) return 0.;
+  float viejo = smoothstep(500., 6200., ed), av = 5.2 * log(1. + ed / 470.); vec3 u = vec3(l / r, no / r, av);      // el dibujo viaja con el humo: bultos que crecen al alejarse de la boca
+  float bo = 0., am = .5; vec3 w = u * vec3(1.5, 1.5, 1.9) + 3.7; for (int i = 0; i < 4; i++) { bo += am * abs(r3(w) * 2. - 1.); w = w * 2.1 + vec3(5.1, 9.7, 2.3); am *= .5; } float ji = fb(u * vec3(1.7, 1.7, .85) + 11.3 + bo * .5, 5);
+  float c = mix(1.16 - e * e - bo * 2.05, 1.15 - e * e * .75 - (ji - .22) * 3.0, smoothstep(.10, .60, viejo)) - viejo * .30; return clamp(c * mix(3.4, 1.2, viejo), 0., 1.) * mix(1., .05, pow(viejo, .6)) * smoothstep(-40., 10., z) * (1. - smoothstep(5600., 9200., sc)); }
 void main() {
   float az = uVentana.x - vQ.x * uVentana.y, el = vQ.y * vQ.y * uVentana.z; vec3 d = vec3(cos(el) * cos(az), cos(el) * sin(az), sin(el)); vec3 c = vec3(0.); float T = 1., dm = 0., wm = 0.;
   float mu = dot(d, uSol), f = mix(.70 * (1. - .2) * .25 + .10, .55, pow(max(mu, 0.), 6.)); vec3 arriba = cieloLimpio(vec3(0., 0., 1.)) * 1.35 + vec3(.05), abajo = vec3(.10, .115, .12) * 2.5; float j = azarPx(gl_FragCoord.xy);
@@ -25,7 +33,8 @@ void main() {
         vec3 lz = SOL * f * 3.05 * be * polvo + mix(abajo, arriba, .25 + .75 * h) * (.55 + .45 * h); float e = q * .013 * min(dt, 260.), a = 1. - exp(-e); c += T * a * lz; dm += T * a * t; wm += T * a; T *= 1. - a; }
       t += q > .003 ? min(dt, 260.) * .7 : dt; } }
   if (wm > 0.) { float D = dm / wm; vec3 t = aireT(D, z0, z0 + D * s0), h = cieloLimpio(normalize(vec3(d.xy, .025 + d.z))) * uBruma.z; c = c * t + h * (1. - t) * (1. - T); }
-  if (uHumo.w > 0.) { vec2 h = uHumo.xy - uOjo.xy; float D = dot(h, normalize(d.xy)), lado = abs(d.x * h.y - d.y * h.x) / length(d.xy); if (lado < 2800. && D > 0.) { float Th = 1.; vec3 ch = vec3(0.); float k0 = 1. / length(d.xy); for (int i = 0; i < 40; i++) { vec3 p = uOjo + d * k0 * (D - 1900. + 3800. * (float(i) + j) / 40.); float q = humo(p); if (q > .002) { float l = 0.; for (int k = 1; k <= 4; k++) l += humo(p + uSol * 110. * float(k)); float a = 1. - exp(-q * 1.25); ch += Th * a * (SOL * .42 * max(exp(-l * .70), .30) + arriba * .30); Th *= 1. - a; } }
-    vec3 t = aireT(D, z0, uHumo.z - uZA + 600.), g = cieloLimpio(normalize(vec3(d.xy, .025 + d.z))) * uBruma.z; ch = ch * t + g * (1. - t) * (1. - Th); c = c + T * ch; T *= Th; } }
+  if (uHumo.w > 0.) { vec2 h = uHumo.xy - uOjo.xy, dh = normalize(d.xy); float cr = d.x * VIENTO.y - d.y * VIENTO.x, D = dot(h, dh), sv = (h.x * d.y - h.y * d.x) / cr; vec2 al = h + VIENTO * clamp(sv, -300., 9000.); float C = dot(al, dh);      // sv: hasta dónde a favor del viento cruza esta mirada el plano del humo
+    if (D > 0. && sv > -1500. && sv < 9500.) { float an = 420. + .55 * max(sv, 0.), k0 = 1. / length(d.xy), Th = 1.; vec3 ch = vec3(0.); for (int i = 0; i < 48; i++) { float w = 2. * an / 48.; vec3 p = uOjo + d * k0 * (C - an + w * (float(i) + j)); p.z -= dot(p.xy, p.xy) / (2. * 6371e3) * -.87; float q = humo(p); if (q > .002) { float l = 0.; for (int k = 1; k <= 5; k++) l += humo(p + uSol * 70. * float(k * k) * .6); float a = 1. - exp(-q * w * .012); ch += Th * a * (SOL * .60 * max(exp(-l * .55), .24) + arriba * .40); Th *= 1. - a; } }
+      vec3 t = aireT(C, z0, uHumo.z - uZA + 600.), g = cieloLimpio(normalize(vec3(d.xy, .025 + d.z))) * uBruma.z; ch = ch * t + g * (1. - t) * (1. - Th); c = c * Th + ch; T *= Th; } }
   sale = guardaC(c, 1. - T);
 }
