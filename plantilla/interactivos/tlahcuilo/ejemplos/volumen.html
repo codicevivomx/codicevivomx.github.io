@@ -8,8 +8,8 @@
 <script type="importmap">{ "imports": { "three": "../../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../../microscopio-demo/vendor/addons/" } }</script>
 <style>
   html, body { margin: 0; height: 100%; background: #060b16; color: #eef5ff; font: 600 18px/1.35 system-ui, sans-serif; overflow: hidden; }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; } p { position: fixed; left: 20px; right: 20px; top: 14px; margin: 0; text-align: center; text-wrap: balance; pointer-events: none; text-shadow: 0 1px 6px #050b16; }
-  label { position: fixed; left: 20px; right: 20px; bottom: 22px; display: grid; gap: 4px; max-width: 520px; margin: 0 auto; } input { width: 100%; height: 44px; accent-color: #4a9bff; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; } p { position: fixed; left: 50%; top: 14px; width: max-content; max-width: calc(100% - 64px); transform: translateX(-50%); margin: 0; padding: 10px 16px; border-radius: 16px; background: rgba(6, 12, 24, .82); text-align: center; text-wrap: balance; pointer-events: none; }
+  label { position: fixed; left: 20px; right: 20px; bottom: 18px; display: grid; gap: 2px; max-width: 520px; margin: 0 auto; padding: 10px 16px 4px; border-radius: 16px; background: rgba(6, 12, 24, .82); color-scheme: dark; } input { margin: 0; width: 100%; height: 44px; accent-color: #4a9bff; }
 </style>
 </head>
 <body>
@@ -20,7 +20,7 @@
 import * as THREE from "three";
 import { crearFondo } from "../../kit/fondo.js"; import { crearVolumen, FLAMA, VAPOR } from "../../kit/volumen.js";                  // 1
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), vapor = q.get("que") === "vapor", R = 0.0065, renderer = new THREE.WebGLRenderer({ antialias: true }), escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(34, 1, 0.0005, 3);
-document.body.prepend(renderer.domElement); escena.background = new THREE.Color("#0b1526"); escena.add(new THREE.HemisphereLight(0xbfd8ff, 0x1b2c48, 1.2)); const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(-0.6, 0.5, 0.8); escena.add(sol);
+if (vapor) $("dice").textContent = "Acércate y entra al vapor. ¿Qué deja de verse?"; document.body.prepend(renderer.domElement); escena.background = new THREE.Color("#0b1526"); escena.add(new THREE.HemisphereLight(0xbfd8ff, 0x1b2c48, 1.2)); const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(-0.6, 0.5, 0.8); escena.add(sol);
 const pon = (geo, color, y, r = 0.35, m = 0.6) => { const o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: r, metalness: m, side: THREE.DoubleSide })); o.position.y = y; escena.add(o); return o; };
 pon(new THREE.CylinderGeometry(R * 1.02, R * 1.02, 0.07, 48, 1, true), "#aebccd", -0.035); pon(new THREE.CylinderGeometry(R * 1.2, R * 1.2, 0.07, 48, 1, true), "#8fa1b8", -0.035); pon(new THREE.RingGeometry(R * 1.02, R * 1.2, 48).rotateX(-Math.PI / 2), "#c9d5e3", 0);
 const alambre = pon(new THREE.CylinderGeometry(0.0006, 0.0006, 0.05, 12).rotateZ(Math.PI / 2), "#7f90a6", R * 1.7); alambre.position.set(0.018, R * 1.7, 0);      // un alambre a media flama: la tapa donde debe
@@ -33,7 +33,7 @@ function medida() { renderer.setPixelRatio(Math.min(2, devicePixelRatio)); rende
 const cuadro = (dt) => { va += (meta - va) * (1 - Math.exp(-dt * 4)); const d = Math.max(0.12, 0.07 / camara.aspect); de.set(0, 0.035, d); const k = 1 - Math.pow(1 - va, 2); camara.position.lerpVectors(de, a, k); mira.set(0, R * (3 + 3 * k), -0.03 * k); camara.lookAt(mira); camara.updateMatrixWorld();
   V.paso(dt); F.capturar(); renderer.render(escena, camara); };                                                                    // 4
 let t0 = 0; if (!q.has("quieto")) renderer.setAnimationLoop((t) => { const dt = Math.min(0.05, (t - t0) / 1000); t0 = t; cuadro(dt); }); else cuadro(1 / 60);
-/** @type {any} */ (window).__volumen = { V, F, cuadro, camara, renderer, va: (k) => { meta = va = k; } };
+/** @type {any} */ (window).__volumen = { V, F, cuadro, camara, renderer, va: (k) => { meta = va = k; $("cerca").value = k; } };
 </script>
 </body>
 </html>

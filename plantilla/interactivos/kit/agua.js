@@ -27,15 +27,17 @@ float red(vec3 p) { vec3 q = vec3(p.xz * 1.7 + p.y * vec2(.35, .2), uT * .35 + p
 vec3 pantalla(vec3 p) { vec4 c = uVer * vec4(p, 1.); return vec3(c.xy / c.w * .5 + .5, c.w); }
 // por el rayo, hasta l: lo primero con que topa de lo que ya está dibujado. Regresa a qué distancia (o -1)
 float topa(vec3 o, vec3 d, float l, int pasos, float grueso, out vec3 c) {
-  float a = 0.; c = vec3(0.);
+  // solo cuenta pasar de «delante» a «detrás» y quedar justo en la superficie. Lo que pasa por detrás de una orilla no la toca: sin esto,
+  // la piedra se embarraba a los lados
+  float a = 0.; c = vec3(0.); vec3 s0 = pantalla(o); bool libre = hondo(s0.xy) >= s0.z - grueso;
   for (int i = 1; i <= 40; i++) { if (i > pasos) break; float t = l * float(i) / float(pasos); vec3 s = pantalla(o + d * t); if (s.x < 0. || s.x > 1. || s.y < 0. || s.y > 1.) return -1.;
-    float h = hondo(s.xy); if (h < s.z && s.z - h < grueso + l / float(pasos) * 1.5) {
+    bool tras = hondo(s.xy) < s.z; if (tras && libre) {
       float b = t; for (int j = 0; j < 5; j++) { float m = .5 * (a + b); vec3 q = pantalla(o + d * m); if (hondo(q.xy) < q.z) b = m; else a = m; }
-      s = pantalla(o + d * b); vec4 k = texture2D(uFondo, s.xy); if (k.a < .5) return -1.; c = k.rgb; return b; }
-    a = t; }
+      s = pantalla(o + d * b); if (abs(hondo(s.xy) - s.z) < grueso + l / float(pasos) * .12) { vec4 k = texture2D(uFondo, s.xy); if (k.a < .5) return -1.; c = k.rgb; return b; } }
+    libre = !tras; a = t; }
   return -1.;
 }
-vec3 afuera(vec3 p, vec3 d) { vec3 c; if (topa(p + d * uR * .2, d, uAtras, 8, uR, c) > 0.) return c; vec3 s = pantalla(p + d * uAtras); if (s.z <= 0.) return cuarto(d);
+vec3 afuera(vec3 p, vec3 d) { vec3 c; if (topa(p + d * uR * .05, d, uAtras, 16, uR * .06, c) > 0.) return c; vec3 s = pantalla(p + d * uAtras); if (s.z <= 0.) return cuarto(d);
   vec4 k = texture2D(uFondo, clamp(s.xy, .002, .998)); float dentro = step(0., s.x) * step(s.x, 1.) * step(0., s.y) * step(s.y, 1.) * step(s.z, hondo(clamp(s.xy, .002, .998)) + uR); return mix(cuarto(d), k.rgb, k.a * dentro); }
 float pared(vec3 o, vec3 d) { float a = dot(d.xz, d.xz), b = dot(o.xz, d.xz), c = dot(o.xz, o.xz) - uR * uR, h = max(b * b - a * c, 0.); return a < 1e-9 ? 1e3 : (-b + sqrt(h)) / a; }
 void main() {
@@ -48,7 +50,7 @@ void main() {
   float orilla = exp(-abs(vP.y - uY - uR * .05) / (uR * .06)) * step(uR * .97, r0), recorre = 0.; bool fin = false;
   for (int v = 0; v < 3; v++) {
     o += d * uR * .002; float tp = pared(o, d), ty = d.y < 0. ? -o.y / d.y : 1e3, ts = d.y > 1e-4 ? (uY - o.y) / d.y : 1e3; if (d.y > 1e-4) for (int i = 0; i < 2; i++) { vec2 q = o.xz + d.xz * ts; ts = (alto(q * min(1., uR / max(length(q), 1e-9))) - o.y) / d.y; }
-    float t = min(tp, min(ty, max(ts, 0.))); vec3 c; float h = v < 2 ? topa(o, d, t, uPasos, uR * .7, c) : -1.;
+    float t = min(tp, min(ty, max(ts, 0.))); vec3 c; float h = v < 2 ? topa(o, d, t, uPasos, uR * .04, c) : -1.;
     if (h > 0.) { recorre += h; vec3 p = o + d * h; c *= 1. + 1.1 * red(p / uR) * (.4 + .6 * exp(-(uY - p.y) / (uR * 6.))); suma += paso * c * exp(-recorre / uR * (1. - uColor) * uTurbia); paso = vec3(0.); fin = true; break; }
     recorre += t; o += d * t;
     if (t == ts) { n = -normalY(o.xz); vec3 s = refract(d, n, N); if (s == vec3(0.)) { d = reflect(d, n); continue; } float f2 = fres(dot(-s, -n) < 0. ? dot(s, -n) : 1.); suma += paso * exp(-recorre / uR * (1. - uColor) * uTurbia) * afuera(o, s) * (1. - f2); fin = true; break; }

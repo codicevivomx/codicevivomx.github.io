@@ -98,5 +98,7 @@ export function conDedo(el, H, { metrosPorPx, cambio = () => {}, paso_m = 0.01, 
   const tecla = (e) => { const d = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], PageUp: [0, 4], PageDown: [0, -4] }[e.key]; if (!d || !activo()) return; e.preventDefault(); if (H.cortado) H.tomar(); H.arrastrar(d[0] * paso_m, d[1] * paso_m); H.soltar(); cambio(); };
   /** @type {[string, any][]} */ const EV = [["pointerdown", abajo], ["pointermove", mueve], ["pointerup", arriba], ["pointercancel", arriba], ["lostpointercapture", arriba], ["keydown", tecla]];
   for (const [t, f] of EV) el.addEventListener(t, f); el.style.touchAction = "none";
-  return { quitar() { for (const [t, f] of EV) el.removeEventListener(t, f); } };
+  // en una parte de un SVG, touch-action no hace nada: la página se movía y el teléfono le quitaba el dedo a la pieza
+  const quieta = (/** @type {any} */ e) => { if (activo()) e.preventDefault(); }; el.addEventListener("touchstart", quieta, { passive: false });
+  return { quitar() { for (const [t, f] of EV) el.removeEventListener(t, f); el.removeEventListener("touchstart", quieta); } };
 }

@@ -54,6 +54,7 @@ export function conSoplo(el, S, { toca = () => true, mueve = null, boton = null,
     if (o === el) pon(o, "pointermove", (e) => { if (e.pointerId === dedo) mueve?.(e); });
     for (const x of ["pointerup", "pointercancel", "lostpointercapture"]) pon(o, x, (e) => { if (e.pointerId === dedo) fin(); });
     pon(o, "keydown", (e) => { if (e.key !== " " && e.key !== "Enter") return; e.preventDefault(); if (e.repeat || tecla) return; tecla = true; S.empezar(); cambio?.(); }); pon(o, "keyup", (e) => { if (tecla && (e.key === " " || e.key === "Enter")) fin(); });
+    pon(o, "touchstart", (e) => { if (o !== el || toca(e.changedTouches?.[0] ?? e)) e.preventDefault(); }, { passive: false });      // en una parte de un SVG, touch-action no hace nada
     pon(o, "blur", () => { if (tecla) fin(); }); pon(o, "contextmenu", (e) => e.preventDefault());          // en el celular, dejar el dedo abre un menú
     if (o.style) { o.style.touchAction = "none"; o.style.userSelect = "none"; o.style.webkitUserSelect = "none"; o.style.webkitTouchCallout = "none"; }
   }

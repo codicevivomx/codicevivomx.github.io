@@ -1,10 +1,10 @@
 // Kit · Tlahcuilo: lo que hay detrás (24 dic). Una sola captura de la escena por cuadro, con su color y su profundidad, para lo que necesita
 // saber qué tapa o qué dobla: el agua (kit/agua.js) y los volúmenes (kit/volumen.js). Varias aguas y volúmenes comparten la misma.
-//   const F = crearFondo({ renderer, escena, camara, escala: 0.6 });      // escala: puntos de la captura por punto de la pantalla
+//   const F = crearFondo({ renderer, escena, camara, escala: 0.75 });      // escala: puntos de la captura por punto de la pantalla
 //   F.capturar();  renderer.render(escena, camara);                       // en cada cuadro, en ese orden
 // Lo que se agrega con F.sin(objeto) no sale en la captura (el agua no se ve a sí misma).
 import * as THREE from "three";
-export function crearFondo({ renderer, escena, camara, escala = 0.6 } = /** @type {Record<string, any>} */ ({})) {
+export function crearFondo({ renderer, escena, camara, escala = 0.75 } = /** @type {Record<string, any>} */ ({})) {
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(4, 4) }), ocultos = /** @type {Set<any>} */ (new Set()), t = new THREE.Vector2(), color = new THREE.Color();
   const U = { uFondo: { value: rt.texture }, uHondo: { value: rt.depthTexture }, uCerca: { value: 0.01 }, uLejos: { value: 10 } };
   const F = { U, camara, escala, veces: 0, sin(o) { ocultos.add(o); return o; }, con(o) { ocultos.delete(o); },

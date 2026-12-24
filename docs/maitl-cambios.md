@@ -7,6 +7,7 @@ historial. **Mayor:** una pieza que ya lo usa tiene que revisarse. **Menor:** cr
 
 | Fecha | Versión | Cambio | Qué hace una pieza que ya lo usaba |
 |---|---|---|---|
+| 24 dic 2026 | 1.10.2 | Arreglo: con el dedo en un celular, `conDedo` y `conSoplo` perdían el gesto si el elemento era parte de un SVG (la página se movía) | Nada. Si tu objeto es parte de un SVG, trae esta versión |
 | 24 dic 2026 | 1.10.1 | El control `cuelga` de `tacto.json` acepta `tubo: { radio_cm, boca_cm, fondo_cm? }`: dentro se mece menos, topa con el vidrio y llega al fondo (pedido de E) | Nada |
 | 24 dic 2026 | 1.10.0 | Mantener para soplar (`kit/maitl-soplar.js`): `crearSoplo` y `conSoplo`. El aire crece, se acaba y llega menos de lejos o de lado; `S.en(punto)` dice cuánto llega y hacia dónde empuja. No usa el micrófono | Nada. Ejemplo abajo |
 | 24 dic 2026 | 1.9.0 | La mano que se ve se hace transparente sola cuando tapa lo que hay que ver: `MANO.hayQueVer(lista, camara)` (`kit/mano-clara.js`). `crearManos({ vestir })` deja que otro pinte el material, con `U.uClara` (0 sólida, 1 transparente) | Nada: viene apagada. Para usarla, decir qué hay que ver en cada paso |

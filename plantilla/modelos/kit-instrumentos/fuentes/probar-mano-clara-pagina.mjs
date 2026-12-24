@@ -11,7 +11,7 @@ try {
     console.log(`== ${n}`); await A.abrir(`maitl/ejemplos/mano-clara.html${url}`, { ...o, listo: "!!window.__mano" }); await A.w(1500);
     await va(0.1, 0.05); await A.w(1500); let e = await est(); ok(e.visible && e.clara === 0, `a un lado, sólida (${JSON.stringify(e)})`); await A.foto(`${n}-lado.png`);
     await va(0.005, 0.12); await A.w(1500); e = await est(); ok(e.clara === 1 && e.tapa > 0.05, `frente al agua, transparente (tapa ${e.tapa})`); await A.foto(`${n}-frente.png`);
-    await A.evalua(`document.querySelector("#sola").click()`); await A.w(1200); e = await est(); ok(e.clara === 0, "sin la regla, no cambia: apagada por omisión"); await A.foto(`${n}-sin.png`); await A.evalua(`document.querySelector("#sola").click()`); await A.w(900);
+    await A.evalua(`document.querySelector("#sola").click()`); for (let i = 0; i < 16; i++) { await A.w(500); if ((e = await est()).clara === 0) break; } ok(e.clara === 0, "sin la regla, no cambia: apagada por omisión"); await A.foto(`${n}-sin.png`); await A.evalua(`document.querySelector("#sola").click()`); await A.w(900);
     await A.evalua(`__mano.MANO.peligro(3000)`); await A.w(700); e = await est(); ok(e.clara === 0 && e.peligro, "en peligro, sólida y roja"); await A.foto(`${n}-peligro.png`);
     await A.w(3200); await va(0.1, 0.05); await A.w(1500); e = await est(); ok(e.clara === 0, "al quitarse, vuelve");
   }

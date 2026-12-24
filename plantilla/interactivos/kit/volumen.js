@@ -8,7 +8,8 @@
 //   V.u.uAlto.value = 3 cambia la receta en vivo · V.fuerza(0…1) aparece y se va · V.ojo() → dónde está la cámara, en medidas de la receta
 //   V.adentro() → 0…1 qué tan adentro está (para apagar el sonido de afuera), si la receta dice `dentro(p)`
 //
-// Una receta: { caja: [[x0, y0, z0], [x1, y1, z1]], u: { uAlto: 2 }, glsl, dentro? }. En `glsl` hay una de estas, o las dos:
+// Una receta: { caja: [[x0, y0, z0], [x1, y1, z1]], u: { uAlto: 2 }, glsl, dentro?, ojos? }. `ojos(p)`: 0…1, cuánto se cierran los ojos al
+// estar en p (adentro de algo que brilla todo se vería blanco parejo; con los ojos adaptados se distingue). En `glsl` hay una de estas, o las dos:
 //   float pared(vec3 p)  distancia a una pared delgada que brilla (negativa adentro) y  vec3 colorPared(vec3 p)  su luz, con  const float GRUESO
 //        Se integra exacta entre un paso y el siguiente: por eso bastan pocos pasos y no se ven anillos.
 //   vec4 medio(vec3 p)   rgb: luz por unidad · a: cuánto tapa por unidad (0: solo suma luz, como el fuego)
@@ -18,7 +19,7 @@ import { GLSL_FONDO } from "./fondo.js";
 import { movimientoReducido } from "./ajustes.js";
 const VERT = /* glsl */`varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
 const CUERPO = /* glsl */`
-varying vec3 vP; uniform vec3 uOjo, uC0, uC1, uFrente; uniform vec2 uPant; uniform float uFuerza, uPasos;
+varying vec3 vP; uniform vec3 uOjo, uC0, uC1, uFrente; uniform vec2 uPant; uniform float uFuerza, uPasos, uOjos;
 #ifdef CON_PARED
 // el tope de 9 es obligatorio: varias tarjetas sacan tanh con exp() y arriba de 88 da «no es un número», una mancha blanca (C)
 float capa(float a, float b, float g, float l) { float q = b - a; return abs(q) < 1e-3 ? exp(-a * a / (g * g)) * l : l * g * .886 * (tanh(clamp(1.16 * b / g, -9., 9.)) - tanh(clamp(1.16 * a / g, -9., 9.))) / q; }
@@ -38,14 +39,14 @@ void main() {
   t += dt * azar(gl_FragCoord.xy);                       // sin esto se ven rebanadas; es fijo, así no hierve
   for (int i = 0; i < 90; i++) { if (float(i) >= uPasos || t >= t1 || pasa < .02) break; vec4 m = medio(o + d * t); float k = exp(-m.a * dt); luz += pasa * m.rgb * dt; pasa *= k; t += dt; }
   #endif
-  luz = 1. - exp(-luz * uFuerza * 1.25); gl_FragColor = vec4(luz, (1. - pasa) * uFuerza);
+  luz = 1. - exp(-luz * uFuerza * uOjos * 1.25); gl_FragColor = vec4(luz, (1. - pasa) * uFuerza);
   #include <colorspace_fragment>
 }`;
 const PASOS = { ligera: 22, media: 30, alta: 44, deluxe: 60 };
-export function crearVolumen({ fondo, caja, u = {}, glsl, dentro = null, escala = 1, calidad = "alta" } = /** @type {Record<string, any>} */ ({})) {
+export function crearVolumen({ fondo, caja, u = {}, glsl, dentro = null, ojos = null, escala = 1, calidad = "alta" } = /** @type {Record<string, any>} */ ({})) {
   if (!fondo) throw new Error("volumen: falta el fondo (crearFondo de kit/fondo.js)"); if (!/\b(pared|medio)\s*\(/.test(glsl || "")) throw new Error("volumen: la receta pide pared(vec3) o medio(vec3) en su glsl");
   const [c0, c1] = caja.map((c) => new THREE.Vector3(...c)), propios = Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: Array.isArray(v) ? new THREE.Vector3(...v) : typeof v === "string" ? new THREE.Color(v) : v }]));
-  const U = { ...fondo.U, uT: { value: 0 }, uOjo: { value: new THREE.Vector3() }, uC0: { value: c0 }, uC1: { value: c1 }, uFrente: { value: new THREE.Vector3() }, uPant: { value: new THREE.Vector2(1, 1) }, uFuerza: { value: 1 }, uPasos: { value: PASOS[calidad] ?? 44 }, ...propios };
+  const U = { ...fondo.U, uT: { value: 0 }, uOjo: { value: new THREE.Vector3() }, uC0: { value: c0 }, uC1: { value: c1 }, uFrente: { value: new THREE.Vector3() }, uPant: { value: new THREE.Vector2(1, 1) }, uFuerza: { value: 1 }, uOjos: { value: 1 }, uPasos: { value: PASOS[calidad] ?? 44 }, ...propios };
   const geo = new THREE.BoxGeometry(...c1.clone().sub(c0).toArray()).translate(...c0.clone().add(c1).multiplyScalar(0.5).toArray());
   // solo las caras de atrás: así también se dibuja con la cámara adentro. Lo que tapa se decide con la captura, no con la profundidad
   const declara = Object.entries(propios).map(([k, q]) => `uniform ${typeof q.value === "number" ? "float" : "vec3"} ${k};`).join(" ");
@@ -57,7 +58,8 @@ export function crearVolumen({ fondo, caja, u = {}, glsl, dentro = null, escala 
   };
   const V = { nodo: malla, u: propios, U, fuerza(k) { meta = Math.min(1, Math.max(0, k)); }, calidad(c) { U.uPasos.value = PASOS[c] ?? 44; },
     ojo() { malla.updateWorldMatrix(true, false); return v.setFromMatrixPosition(fondo.camara.matrixWorld).applyMatrix4(inv.copy(malla.matrixWorld).invert()).toArray(); }, adentro: () => (dentro ? Math.min(1, Math.max(0, dentro(V.ojo(), propios))) : 0),
-    paso(dt) { if (!(dt > 0)) return false; dt = Math.min(dt, 0.1); U.uT.value = (U.uT.value + dt * (movimientoReducido() ? 0.25 : 1)) % 1000; const f = U.uFuerza; f.value += (meta - f.value) * (1 - Math.exp(-dt * 6)); if (Math.abs(meta - f.value) < 1e-3) f.value = meta; malla.visible = f.value > 2e-3; return malla.visible; },
+    paso(dt) { if (!(dt > 0)) return false; dt = Math.min(dt, 0.1); U.uT.value = (U.uT.value + dt * (movimientoReducido() ? 0.25 : 1)) % 1000; const f = U.uFuerza; f.value += (meta - f.value) * (1 - Math.exp(-dt * 6)); if (Math.abs(meta - f.value) < 1e-3) f.value = meta; malla.visible = f.value > 2e-3;
+      if (ojos && malla.visible) { const q = Math.min(1, Math.max(0.02, ojos(V.ojo(), propios))), e = U.uOjos; e.value += (q - e.value) * (1 - Math.exp(-dt * 7)); } return malla.visible; },
     quitar() { fondo.con(malla); malla.removeFromParent(); geo.dispose(); mat.dispose(); } };
   return V;
 }
@@ -67,6 +69,7 @@ const conoR = (/** @type {number} */ y, /** @type {number} */ alto) => 1 - y / a
 /** La flama azul del mechero, de C: la pared del cono (ahí arde), el gas frío adentro y la envoltura. 1 = el radio del tubo; uAlto: el alto del cono */
 export const FLAMA = { caja: [[-1.9, -0.05, -1.9], [1.9, 8, 1.9]], u: { uAlto: 2.6 },
   dentro: (p, u) => { const r = Math.hypot(p[0], p[2]), k = conoR(p[1], u.uAlto.value); return p[1] < 0 || k <= 0 ? 0 : (k - r) / 0.25; },
+  ojos: (p, u) => { const H = 1.2 + 1.8 * u.uAlto.value, s = Math.min(1, Math.max(0, p[1] / H)), e = (1.35 * Math.sqrt(1 - s * s) + 0.9 - Math.hypot(p[0], p[2])) / 1.6; return 1 - 0.80 * Math.min(1, Math.max(0, e)); },
   glsl: /* glsl */`
 #define CON_PARED
 #define CON_MEDIO
@@ -74,7 +77,7 @@ const float GRUESO = .055;
 float cuad(float x) { return x * x; }                    // pow() de un número negativo no está definido: en varias tarjetas da una mancha
 float pared(vec3 p) { float k = 1. / uAlto, r = sqrt(dot(p.xz, p.xz) + .012); return (r + k * (p.y + .05 * sin(uT * 9. + p.y * 2.)) - 1.) / sqrt(1. + k * k); }
 float baseP(float y) { return smoothstep(-.03, .10, y); }
-vec3 colorPared(vec3 p) { float s = clamp(p.y / uAlto, 0., 1.); return mix(vec3(.10, .52, 1.), vec3(.42, .92, 1.), s) * baseP(p.y) * (1.9 + 5.2 * s * s); }
+vec3 colorPared(vec3 p) { float s = clamp(p.y / uAlto, 0., 1.), v = .55 + .9 * ruido(vec3(normalize(p.xz + 1e-5) * 3.2, p.y * 1.5 - uT * 5.));      // vetas que suben con el gas return mix(vec3(.10, .52, 1.), vec3(.42, .92, 1.), s) * baseP(p.y) * (1.9 + 5.2 * s * s) * v; }
 vec4 medio(vec3 p) { float H = 1.2 + 1.8 * uAlto, s = clamp(p.y / H, 0., 1.), c = pared(p); vec2 q = p.xz + vec2(sin(p.y * 1.3 - uT * 7.), cos(p.y * 1.1 - uT * 6.)) * .14 * s * s;
   float r = (1.03 + .62 * smoothstep(-.06, .3, s)) * pow(max(1. - s * s * (.35 + .65 * s), 0.), .62), e = length(q) - r * (1. + .05 * sin(p.y * 3. - uT * 11. + p.x * 2.) * s);
   vec3 l = vec3(.10, .42, .95) * exp(-cuad((c - .05) / .17)) * baseP(p.y) * (.17 + .5 * clamp(p.y / uAlto, 0., 1.));

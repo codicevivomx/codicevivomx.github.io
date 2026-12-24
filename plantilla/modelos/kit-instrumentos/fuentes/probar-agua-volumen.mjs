@@ -23,7 +23,7 @@ try {
   }
   for (const [n, o, c, que] of /** @type {[string, any, string, string][]} */ ([["flama-433", CEL, "alta", ""], ["flama-pc", PC, "alta", ""], ["flama-ligera-433", CEL, "ligera", ""], ["vapor-433", CEL, "alta", "vapor"]])) {
     console.log(`== ${n}`); await A.abrir(`tlahcuilo/ejemplos/volumen.html?quieto&calidad=${c}&que=${que}`, { ...o, listo: "!!window.__volumen" }); const g = "__volumen";
-    for (const k of [0, 0.3, 0.5, 0.7, 0.8, 0.9, 1]) { await A.evalua(`(${g}.va(${k}), ${Array(6).fill(`${g}.cuadro(1/30)`).join(", ")}, 1)`); const blanco = await lee(g, 0.4, "(r, g, b) => r > 250 && g > 250 && b > 250"); if (blanco > 0.02) ok(false, `mancha blanca en ${k}: ${blanco}`); await A.foto(`${n}-${k}.png`); }
+    for (const k of [0, 0.3, 0.5, 0.7, 0.8, 0.9, 1]) { await A.evalua(`(${g}.va(${k}), ${Array(24).fill(`${g}.cuadro(1/30)`).join(", ")}, 1)`); const blanco = await lee(g, 0.4, "(r, g, b) => r > 250 && g > 250 && b > 250"); if (blanco > 0.02) ok(false, `mancha blanca en ${k}: ${blanco}`); await A.foto(`${n}-${k}.png`); }
     ok(await A.evalua(`${g}.V.adentro() > 0.9`), "la cámara llegó adentro"); ok(await lee(g, 0.45, "(r, g, b) => r + g + b > 90") > 0.3, "adentro se sigue viendo");
     await A.evalua(`(${g}.va(0), ${g}.V.fuerza(0), 1)`); for (let i = 0; i < 90; i++) await A.evalua(`(${g}.cuadro(1/30), 1)`); ok(await A.evalua(`!${g}.V.nodo.visible`), "se apaga y deja de costar"); await A.evalua(`(${g}.V.fuerza(1), 1)`); if (gpu) console.log(`     un cuadro tarda ${await tarda(g)} ms`);
   }

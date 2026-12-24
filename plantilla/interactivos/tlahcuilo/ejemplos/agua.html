@@ -8,7 +8,7 @@
 <script type="importmap">{ "imports": { "three": "../../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../../microscopio-demo/vendor/addons/" } }</script>
 <style>
   html, body { margin: 0; height: 100%; background: #0a1424; color: #eef5ff; font: 600 18px/1.35 system-ui, sans-serif; overflow: hidden; }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; } p { position: fixed; left: 20px; right: 20px; top: 14px; margin: 0; text-align: center; text-wrap: balance; pointer-events: none; text-shadow: 0 1px 6px #050b16; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; } p { position: fixed; left: 20px; right: 20px; bottom: 18px; margin: 0; text-align: center; text-wrap: balance; pointer-events: none; text-shadow: 0 1px 6px #050b16; }
 </style>
 </head>
 <body>
@@ -24,7 +24,7 @@ const pon = (geo, mat, x, y, z, orden = 0) => { const m = new THREE.Mesh(geo, ma
 // atrás, franjas de dos colores: a través del agua se ven volteadas
 ["#ff5f6d", "#ffb648", "#45d6a0", "#4aa8ff", "#8b7bff", "#ff7ac8"].forEach((c, i) => pon(new THREE.BoxGeometry(0.0155, 0.17, 0.004), liso(c), (i - 2.5) * 0.017, 0.085, -0.085));
 pon(new THREE.CylinderGeometry(0.17, 0.17, 0.008, 72), liso("#16304f", 0.4), 0, -0.0085, -0.02);
-const piedra = pon(new THREE.IcosahedronGeometry(0.0125, 4), liso("#c9d3df", 0.75), 0, 0.2, 0); piedra.scale.y = 1.4; { const p = piedra.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 400, y = p.getY(i) * 400, z = p.getZ(i) * 400, k = 1 + 0.05 * Math.sin(x * 1.3 + y) * Math.sin(z * 1.1 - y * 0.7); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } piedra.geometry.computeVertexNormals(); }
+const piedra = pon(new THREE.SphereGeometry(0.0125, 56, 40), liso("#c9d3df", 0.75), 0, 0.2, 0); piedra.scale.y = 1.4; { const p = piedra.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 400, y = p.getY(i) * 400, z = p.getZ(i) * 400, k = 1 + 0.05 * Math.sin(x * 1.3 + y) * Math.sin(z * 1.1 - y * 0.7); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } piedra.geometry.computeVertexNormals(); }
 const hilo = pon(new THREE.CylinderGeometry(0.0004, 0.0004, 1, 8).translate(0, 0.5, 0), liso("#eaf2ff"), 0, 0, 0);
 
 const F = crearFondo({ renderer, escena, camara });                                                                               // 2
@@ -32,12 +32,12 @@ const A = crearAgua({ fondo: F, radio: R, nivel: 0.11, calidad: q.get("calidad")
 
 // el vidrio: lo pone la pieza, después del agua, y no sale en la captura
 const vidrio = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: "varying vec3 n, v; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); n = normalMatrix * normal; v = -p.xyz; gl_Position = projectionMatrix * p; }", fragmentShader: "varying vec3 n, v; void main() { vec3 N = normalize(n); float c = abs(dot(N, normalize(v))), b = exp(-(N.x + .62) * (N.x + .62) / .0049) * .5 + exp(-(N.x - .78) * (N.x - .78) / .0016) * .25; gl_FragColor = vec4(vec3(.80, .92, 1.), min(.03 + .75 * pow(max(1. - c, 0.), 3.) + b, .9)); }" });
-F.sin(pon(new THREE.CylinderGeometry(R * 1.1, R * 1.1, 0.165, 64, 1, true), vidrio, 0, 0.0825, 0, 5)); F.sin(pon(new THREE.TorusGeometry(R * 1.1, 0.0011, 12, 64).rotateX(Math.PI / 2), vidrio, 0, 0.165, 0, 5)); pon(new THREE.CylinderGeometry(R * 1.12, R * 1.2, 0.004, 64), liso("#9fc4ea", 0.2), 0, -0.0022, 0);
+F.sin(pon(new THREE.CylinderGeometry(R * 1.04, R * 1.04, 0.165, 64, 1, true), vidrio, 0, 0.0825, 0, 5)); F.sin(pon(new THREE.TorusGeometry(R * 1.04, 0.0011, 12, 64).rotateX(Math.PI / 2), vidrio, 0, 0.165, 0, 5)); pon(new THREE.CylinderGeometry(R * 1.06, R * 1.16, 0.004, 64), liso("#9fc4ea", 0.2), 0, -0.0022, 0);
 
 const H = crearHilo({ id: "piedra", masa_g: 24, volumen_ml: 9, medio_m: 0.0175, radio_m: 0.0125, y: 0.2, limites: { x: [-0.05, 0.05], y: [0.02, 0.21] }, agua: () => A.alturaAhora, tubo: { x: 0, radio_m: R, boca_m: 0.165, fondo_m: 0 },
   alContacto: (c) => { if (/agua/.test(c.que)) A.golpe(c); } });                                                                  // 4
 let alto = 1; renderer.domElement.tabIndex = 0; conDedo(renderer.domElement, H, { metrosPorPx: () => 2 * Math.tan(camara.fov * Math.PI / 360) * camara.position.length() / alto });
-function medida() { alto = innerHeight; renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight, false); camara.aspect = innerWidth / innerHeight; const d = Math.max(0.52, 0.27 / camara.aspect); camara.position.set(0, 0.1 + d * 0.22, d); camara.lookAt(0, 0.1, 0); camara.updateProjectionMatrix(); camara.updateMatrixWorld(); } medida(); addEventListener("resize", medida);
+function medida() { alto = innerHeight; renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight, false); camara.aspect = innerWidth / innerHeight; const d = Math.max(0.46, 0.27 / camara.aspect); camara.position.set(0, 0.1 + d * 0.22, d); camara.lookAt(0, 0.1, 0); camara.updateProjectionMatrix(); camara.updateMatrixWorld(); } medida(); addEventListener("resize", medida);
 let t0 = 0; const V0 = Math.PI * R * R; const cuadro = (dt) => {
   H.paso(dt); piedra.position.set(H.x, H.y, 0); piedra.rotation.z = -H.giro; const a = H.y + 0.017, m = H.mano; hilo.position.set(H.x, a, 0); hilo.scale.y = Math.max(0.001, Math.hypot(m.x - H.x, m.y - a) + 0.12); hilo.rotation.z = Math.atan2(H.x - m.x, m.y - a);
   A.nivel(0.11 + 9e-6 * H.bajo / V0); A.paso(dt); F.capturar(); renderer.render(escena, camara); };                                // 5
