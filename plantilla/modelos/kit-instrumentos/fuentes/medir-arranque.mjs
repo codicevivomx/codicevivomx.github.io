@@ -44,14 +44,14 @@ const LISTA = elegidas.length ? elegidas : Object.keys(PIEZAS);
 const CALIDADES = (process.env.CALIDADES || "ligera,media,alta").split(",");
 const PUERTO = +(process.env.PUERTO || 8011), CPU = +(process.env.CPU || 6);
 
-// ---- servidor (gzip en texto, como GitHub Pages) y Chrome por software
+// ---- servidor (gzip en texto y .glb, como GitHub Pages) y Chrome por software
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".glb": "model/gltf-binary", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg" };
 const H2 = !!process.env.H2;
 const atender = (q, r) => {
   const f = rutaServida(RAIZ, q.url);
   readFile(f, (e, d) => {
     if (e) { r.writeHead(404); r.end(); return; }
-    const gz = /\.(html|js|css|json|svg)$/.test(f);
+    const gz = /\.(html|js|css|json|svg|glb)$/.test(f);      // también los .glb: el sitio publicado los manda con gzip (comprobado el 24 dic)
     r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream", ...(gz ? { "Content-Encoding": "gzip" } : {}) });
     r.end(gz ? gzipSync(d) : d);
   });
