@@ -2,10 +2,10 @@
 //   node prueba-sombras.mjs        (necesita una tarjeta que entienda «#version 300 es»; usa moderngl con uv)
 // No sustituye a la revisión en Chrome: el navegador es más estricto en algunas cosas.
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { spawnSync } from "node:child_process";
-const AQUI = new URL("../", import.meta.url), lee = (n) => readFileSync(new URL(n, AQUI), "utf8"), { Dia, NIVELES } = await import("../dibuja.js"), cfg = JSON.parse(lee("escenas.json")), sale = new Map();
+const AQUI = new URL("../", import.meta.url), lee = (n) => readFileSync(new URL(n, AQUI), "utf8"), { Dia, NIVELES, LLAVES } = await import("../dibuja.js"), cfg = JSON.parse(lee("escenas.json")), sale = new Map();
 const nada = () => ({}), gl = new Proxy({}, { get: (_, k) => k === "LINK_STATUS" ? "LINK" : k === "VERTEX_SHADER" ? "v" : k === "FRAGMENT_SHADER" ? "f" : k === "createShader" ? (t) => ({ t }) : k === "shaderSource" ? (s, x) => { s.x = x; } : k === "createProgram" ? () => ({}) : k === "attachShader" ? (p, s) => { p[s.t] = s.x; } : k === "getProgramParameter" ? (_p, q) => q === "LINK" ? true : 0 : typeof k === "string" && k === k.toUpperCase() ? k : nada });
 for (const nivel of Object.keys(NIVELES)) {
-  const lista = [], yo = Object.create(Dia.prototype), trae = async (n, t) => t === "texto" ? lee(n) : JSON.parse(lee(n)); Object.assign(yo, { gl, cfg, programas: new Map(), hecho: Promise.resolve(), trae, arma: async (l) => { lista.push(...l); return {}; }, olas: null, lado: NIVELES[nivel].olas, talla() {}, atlas() {}, fuegos() {}, listo: true });
+  const lista = [], yo = Object.create(Dia.prototype), trae = async (n, t) => t === "texto" ? lee(n) : JSON.parse(lee(n)); Object.assign(yo, { gl, cfg, op: { ...LLAVES }, programas: new Map(), hecho: Promise.resolve(), trae, arma: async (l) => { lista.push(...l); return {}; }, olas: null, lado: NIVELES[nivel].olas, talla() {}, atlas() {}, fuegos() {}, listo: true });
   await yo.carga(nivel); delete yo.arma; yo.programas = new Map(); await Dia.prototype.arma.call(yo, lista); for (const [k, o] of yo.programas) sale.set(`${nivel} ${k}`, [o.p.v, o.p.f]);
 }
 const cab = "#version 300 es\nprecision highp float; precision highp int;\n"; for (const d of ["", "#define OLA8\n"]) sale.set("olas " + d, [cab + d + "#define PROF 0.\n" + lee("sombras/pantalla.vert"), cab + d + lee("../agua/olas.frag")]);
@@ -16,4 +16,4 @@ for n, (v, f) in P:
     try: g.program(vertex_shader=v, fragment_shader=f).release()
     except Exception as e: mal += 1; print("FALLA", n, str(e)[:900])
 print(len(P), "programas en", g.info["GL_RENDERER"], "·", f"{mal} fallas" if mal else "TODO BIEN"); sys.exit(bool(mal))`;
-const r = spawnSync("uv", ["run", "--no-project", "--with", "moderngl", "python", "-X", "utf8", "-c", py, f], { encoding: "utf8" }); console.log(r.stdout + (r.status ? r.stderr.slice(-1500) : "")); rmSync(T, { recursive: true }); process.exit(r.status);
+const r = spawnSync("uv", ["run", "--offline", "--no-project", "--with", "moderngl", "python", "-X", "utf8", "-c", py, f], { encoding: "utf8" }); console.log(r.stdout + (r.status ? r.stderr.slice(-1500) : "")); rmSync(T, { recursive: true }); process.exit(r.status);

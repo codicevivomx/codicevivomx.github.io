@@ -121,4 +121,13 @@ La horneada queda casi tan cerca de la verdad como la de antes; a cambio, la ori
 
 - **Lo que cuesta:** al voltear se dibujan más triángulos (en alta, volteando a brincos, de 119,778 a 129,551). De frente no cambia nada. Falta medirlo en el celular.
 - **No se midió** el salto volteando de regreso: la prueba solo voltea de ida.
-- **Defectos viejos que salieron al mirar los cuadros (s 0.5, volteando 14°, pantalla angosta):** una franja de unos 2° sin cerros ni casas, porque el conteo se hizo a 0, 28 y 55 grados y ahí no llegó ninguno; y una nube con un corte recto, porque el espejo del panorama está al revés en `comun.glsl`. No los trajeron los trucos: ya estaban.
+- **Defectos viejos que salieron al mirar los cuadros (s 0.5, volteando 14°, pantalla angosta):** una franja de unos 2° sin cerros ni casas, porque el conteo se hizo a 0, 28 y 55 grados y ahí no llegó ninguno; y una nube con un escalón de orillas rectas. No los trajeron los trucos: ya estaban.
+
+## Séptima vuelta (24 dic, 09:27) · subida
+
+- **La franja sin cerros ni casas ya no está.** Se contó otra vez lo que se ve, ahora también a ±14 y ±42 grados en vertical (`visto.py`), y se volvió a empacar el vuelo. Visto a 14° de cada lado, antes y ahora. Total de la página: 7.28 millones de bytes, igual que antes.
+- **Salto puro, peor cuadro (tope 0.3 %):** de ida y de regreso, 0.19 o menos en los tres niveles. Volteando: alta 0.25, deluxe 0.26 y **ligera 0.37 en un cuadro (s 19.0): no pasa.** Son orillas de sombra que se corren menos de un punto (0.26 de los 0.37). Se subió así porque el hueco se veía durante segundos y esto es un solo cuadro.
+- **Cupo:** 135,175 de 140,000; volteando a brincos, 129,079 triángulos en alta y 121,380 en deluxe.
+- **Hipótesis equivocada:** creí que el escalón de la nube era el espejo del panorama, que en `comun.glsl` estaba al revés. Se corrigió la cuenta, pero la nube quedó igual: el escalón está pintado en el panorama (`cielo-a.webp`). Pendiente; se arregla volviendo a pintar ese cielo.
+- **Pendiente también:** a −14° en el s 0.5 hay hojas sueltas en el aire, de un árbol lejano al que le falta el tronco.
+- **`prueba-sombras.mjs`** había quedado vieja desde que entraron los trucos y fallaba al abrir; ya corre: 62 programas, todo bien.

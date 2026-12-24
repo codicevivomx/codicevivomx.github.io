@@ -72,7 +72,8 @@ def main(obra, paso=.1):
         for R, w, h in ((RH, 1280, 720), (RV, 390, 844)):
             ojo, mira, g, asp, pie, co = R.camara(t); v.cuenta(0, ojo, mira, g, asp, pie, co, w, h, giro=gi)
             if i % 3 == 0:
-                for da, de in ((-55, 0), (-28, 0), (28, 0), (55, 0), (-40, 18), (0, 18), (40, 18), (-40, -12), (0, -12), (40, -12)): v.cuenta(1, ojo, voltea(ojo, mira, da, de), g, asp, pie, 0, w, h, giro=gi)
+                for da, de in ((-55, 0), (-28, 0), (28, 0), (55, 0), (-40, 18), (0, 18), (40, 18), (-40, -12), (0, -12), (40, -12), *(((-42, 0), (-14, 0), (14, 0), (42, 0)) if h > w else ())):      # en vertical se ven unos 26° de ancho: sin los de en medio queda una franja sin contar
+                    v.cuenta(1, ojo, voltea(ojo, mira, da, de), g, asp, pie, 0, w, h, giro=gi)
             if ojo[2] < 16 or t > 25.5: v.cuenta(2, ojo, mira, g / 1.12, asp, pie, co, w // 2, h // 2, True)
         q = v.saca(); m = .32 if i % 3 == 0 else .16
         for s_ in {int(min(max((t + d) / TRAMO, 0), n - 1)) for d in (-m, 0, m)}: np.maximum(O[:, s_], q, out=O[:, s_])

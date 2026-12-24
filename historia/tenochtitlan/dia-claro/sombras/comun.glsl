@@ -12,7 +12,7 @@ vec3 leeC(vec3 c) { return c * c * 8.; }
 float azu(vec3 d) { return atan(d.y, d.x); }
 vec3 cieloLimpio(vec3 d) { float z = clamp(d.z, .0005, 1.); return texture(uBase, vec2(azu(d) / (2. * PI) + .5, sqrt(asin(z) / 1.5708))).rgb; }
 vec4 nubesEn(vec3 d) {        // premultiplicado, con la misma cuenta de raíz
-  float az = azu(d), el = asin(clamp(d.z, 0., 1.)), u = (uVentana.x - az) / uVentana.y; if (u < 0. || u > 1.) u = abs(fract(u * .5) * 2. - 1.); vec4 a = texture(uNubes, vec2(u, sqrt(clamp(el / uVentana.z, 0., .998))));
+  float az = azu(d), el = asin(clamp(d.z, 0., 1.)), u = (uVentana.x - az) / uVentana.y; if (u < 0. || u > 1.) u = 1. - abs(fract(u * .5) * 2. - 1.); vec4 a = texture(uNubes, vec2(u, sqrt(clamp(el / uVentana.z, 0., .998))));
   vec2 b = vec2((uVentanaB.x - az) / uVentanaB.y, sqrt(el / uVentanaB.z)), o = smoothstep(vec2(0., -1.), vec2(.05, -.5), b) * smoothstep(vec2(1.), vec2(.95), b); return o.x * o.y > 0. ? mix(a, texture(uNubesB, b), o.x * o.y) : a;
 }
 vec4 humoEn(vec3 d) { vec3 e = normalize(uOjo + d * 69900. - uOjo0); vec2 u = vec2((uVentanaH.x - azu(e)) / uVentanaH.y, (asin(clamp(e.z, 0., 1.)) - uVentanaH.w) / uVentanaH.z); return any(lessThan(u, vec2(0.))) || any(greaterThan(u, vec2(1.))) ? vec4(0.) : texture(uHumoT, u); }      // va pegado al volcán aunque la cámara avance
