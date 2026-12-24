@@ -1229,7 +1229,7 @@
           "titulo": "Al azulejo",
           "texto": "Deja la cápsula en el azulejo y mírale el fondo.",
           "control": "capsula",
-          "se_cumple": "capsula == azulejo"
+          "se_cumple": "capsula == azulejo y capsula_hollin > 0"
         },
         {
           "id": "c_porque",
@@ -1351,7 +1351,7 @@
           "titulo": "A la gradilla",
           "texto": "Por el mango de la pinza, regresa el tubo derecho a su hueco en la gradilla.",
           "control": "tubo",
-          "se_cumple": "tubo == gradilla"
+          "se_cumple": "tubo == gradilla y tubo_hirvio_c > 0"
         },
         {
           "id": "t_apagar",

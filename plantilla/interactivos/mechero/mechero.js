@@ -686,7 +686,7 @@ function prepararMotores() {
   PQ = crearPorQue({ pieza: "mechero" });
   C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
   hallar = crearHallazgos({ C, lienzo: renderer.domElement, alt: "La mesa con el mechero en ese momento", reglas: REGLAS_HALLAZGO });
-  for (const [id, d] of [["encender", L.datos.tlamatini], ...Object.entries(L.datos.practicas).map(([k, p]) => [k, p.tlamatini])])
+  for (const [id, d] of [["encender", L.datos.tlamatini], ...Object.entries(L.datos.practicas).map(([k, p]) => [k, p.tlamatini])].filter(([, d]) => d))   // «nota» no es una práctica
     TLAMATINI[id] = crearTlamatini(d, { derivar: L.derivar, recordar: "mechero", cambio: () => { tocoAlgo(); cambio(); },
       alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
   L.guiame = TLAMATINI.encender.conPasos(L.guiame);

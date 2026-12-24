@@ -710,7 +710,8 @@ if (va("ronda2")) {
 }
 // ---------------------------------------------------------------- Tlamatini, Amatl y «¿Por qué?» (23 dic)
 if (va("motores")) {
-  await abrir(360, 800, true, "?bienvenida=0", 3);        // sin «captura»: sale el misterio
+  await abrir(360, 800, true, "?bienvenida=0", 3);        // sin «captura»: sale el misterio, después de «Empezar»
+  await evalua("(document.getElementById('empezar').click(), 1)"); await hastaQue(() => evalua("__separacion.listo() && !!document.getElementById('misterio')"), 40000); await w(600);
   anota("misterio: sale al abrir, con su pregunta", (await evalua("document.getElementById('misterio-titulo')?.textContent || ''")).includes("recuperar la sal"));
   await foto("cel360-misterio.png");
   await tocarBoton("document.querySelector('#misterio button[value=investigar]')"); await w(600);

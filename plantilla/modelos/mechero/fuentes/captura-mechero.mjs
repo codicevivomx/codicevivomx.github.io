@@ -1412,6 +1412,7 @@ if (va("tubo")) { pasoVisto = "grupo tubo";
   const tq = await P("tubo"); await toque(tq.x, tq.y); const quema = await aviso();
   anota("tubo: recién dejado, tocarlo con el dedo quema (manda el vidrio)", /Quema/.test(quema) && (await Q("tubo_vidrio_c")) >= 49, { quema, vidrio: await Q("tubo_vidrio_c") });
   const m0 = await M("mq().mundo.t_s"), hubo = await adelantar(), reloj = await evalua("document.getElementById('tiempo-reloj').textContent"); await foto("cel-tubo-adelantar.png");
+  anota("«Adelantar el tiempo» no ocupa lugar: la cámara no se reacomoda al salir ni al quitarse", await evalua("!document.getElementById('tiempo').hidden && getComputedStyle(document.getElementById('tiempo')).position === 'absolute'"));
   const frio = await hastaQue(async () => (await Q("tubo_vidrio_c")) <= 44, 120000); await w(400);
   anota("«Adelantar el tiempo»: a la vista, con reloj; enfría el tubo y se detiene solo", hubo && /^Avanzó \d+:\d\d min$/.test(reloj) && frio && !(await M("mq().adelantando()")) && (await M("mq().mundo.t_s")) - m0 > 60, { hubo, reloj, frio, mesa_s: (await M("mq().mundo.t_s")) - m0 });
   await w(3500); await toque(tq.x, tq.y); anota("tubo: frío, el dedo ya no quema", !/Quema/.test(await aviso()), { aviso: await aviso() });
@@ -1419,7 +1420,8 @@ if (va("tubo")) { pasoVisto = "grupo tubo";
 
 // ---------------------------------------------------------------- Tlamatini, Amatl y «¿Por qué?» (23 dic)
 if (va("motores")) {
-  await abrir(360, 800, true, "?bienvenida=0", 3);        // sin «captura»: sale el misterio
+  await abrir(360, 800, true, "?bienvenida=0", 3);        // sin «captura»: sale el misterio, después de «Empezar»
+  await evalua("(document.getElementById('empezar').click(), 1)"); await hastaQue(() => evalua("__mechero.listo() && !!document.getElementById('misterio')"), 40000); await w(600);
   anota("misterio: sale al abrir, con su pregunta", (await evalua("document.getElementById('misterio-titulo')?.textContent || ''")).startsWith("¿Dónde calienta"));
   await foto("cel360-misterio.png");
   await botonPaso("document.querySelector('#misterio button[value=investigar]')"); await w(600);

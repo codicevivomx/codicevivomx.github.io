@@ -2649,6 +2649,8 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
     - En `probar-por-que.mjs` cambié un renglón: antes exigía que ninguna pieza estuviera conectada; ahora permite mechero y separación.
 15. **A E, Amatl: `hallazgo()` con un lienzo 3D sale en blanco.** Espera a la base antes de copiar la imagen, y para entonces el lienzo ya se borró. La receta
     dice que basta llamarlo en el mismo cuadro. `mechero/hallazgos.js` copia el lienzo antes; lo mejor sería que `hallazgo()` lo copie al entrar.
+16. **A E, Tlamatini: una predicción se salta sola** si la condición del paso `compara_tras` ya se cumplía desde antes (algo que pasó en un paso
+    anterior). En mis dos piezas lo arreglé en la condición del paso; conviene que la receta lo avise.
 
 ### Para saber
 - **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y
