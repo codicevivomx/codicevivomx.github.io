@@ -817,6 +817,14 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       // quedó metido en otra cosa (lo soltaron ahí, o algo cayó donde él estaba): sale por arriba a velocidad de mano,
       // no de un brinco; ya libre, cae sobre eso (19 dic: cero teletransportes)
       if (o.f) { const libre = porEncima(o, o.y, solidos(o)); if (libre > o.y + 1e-9) { o.vy = 0; o.y = Math.min(libre, o.y + velocidadY * dt); continue; } }
+      // el mismo embudo que con la mano: si viene dentro de la tolerancia de su encaje, se acerca al eje al paso que baja y
+      // llega centrado a la boca (24 dic: a 2.5 mm del centro pegaba en la orilla y terminaba en la mesa)
+      if (o.guia && o.guia.vertical) {
+        const e = o.guia, falta = rel(e, o, o.x, o.y, o.z).a + Math.min(0, e.fondo_m), k = falta > 0 ? limitar((G * dt - o.vy) * dt / falta, 0, 1) : 1;
+        PTO[0] = o.x; PTO[1] = o.z; alEje(e, o, PTO, Math.min(e.holgura_m, tolE(e)));
+        const nx = o.x + (PTO[0] - o.x) * k, nz = o.z + (PTO[1] - o.z) * k, libre = o.f && (nx !== o.x || nz !== o.z) ? avance(o, o.x, o.z, nx, nz, o.y, sups, solidos(o)) : 1;
+        o.x += (nx - o.x) * libre; o.z += (nz - o.z) * libre;
+      }
       const yAntes = o.y;
       if (TABLERO && !enTablero(o.x + cx(o), o.z + cz(o))) {      // cae por la orilla: se aparta de ella mientras baja
         const x = o.x + cx(o), z = o.z + cz(o), ux = x - limitar(x, mesa.x[0], mesa.x[1]), uz = z - limitar(z, mesa.z[0], mesa.z[1]), l = Math.hypot(ux, uz);

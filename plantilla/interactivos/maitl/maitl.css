@@ -31,6 +31,8 @@ html, body, #app { height: 100%; margin: 0; overflow: hidden; overscroll-behavio
 .maitl .alternativos:not([open]) .mandos { display: none; }
 .maitl .maitl-soltar { left: auto; right: 12px; transform: none; }
 .maitl .maitl-soltar:active { transform: scale(.98); }
+/* en cel el título de las mesas ocupa dos renglones: las vistas y la lista bajan lo que falta para no pisar «En la mano» */
+@media (max-aspect-ratio: 1/1) { .maitl:has(.otras) .barra h1 { line-height: 1.12; } .maitl:has(.otras) .vistas { top: calc(var(--arriba) + 86px); } .maitl:has(.otras) .tareas { top: calc(var(--arriba) + 136px); } }
 /* PC: las vistas en la hoja derecha, como en las demás piezas, y la lista y la pista en lo que queda libre */
 @media (min-aspect-ratio: 1/1) {
   .maitl .barra, .maitl:has(.otras) .barra { right: calc(var(--hoja-der) + 200px * var(--e)); }

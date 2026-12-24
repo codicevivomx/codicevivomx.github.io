@@ -19,6 +19,7 @@ function mesa({ ayuda = 1, cambio = (x) => x } = {}) {
 }
 const correr = (N, s = 2, dt = 1 / 60, ver = null) => { for (let t = 0; t < s; t += dt) { N.paso(dt); ver?.(); } };
 const bien = (N, t) => { const r = N.revisar(); ok(r.length === 0, `${t}${r.length ? ` · ${r.join("; ")}` : ""}`); };
+const tol = (ayuda) => 0.005 * ayuda + 1e-6;
 const hay = (ev, ...q) => ev.some((e) => q.every((x, i) => e[i] === x));
 
 console.log("== 1 · los datos se revisan al cargar");
@@ -45,6 +46,14 @@ console.log("== 2 · meter");
   N.tomar("tubo"); correr(N, 1); N.llevar(-0.2 + 0.009, -0.03); correr(N, 1); N.altura(0); correr(N, 1.5); ok(ev.at(-1).slice(0, 3).join() === "negar,tubo,desalineado" && N.mano?.id === "tubo", "a 9 mm no entra: «desalineado», y sigue en la mano");
   N.altura(0.17); correr(N, 1); N.llevar(-0.15, -0.03); correr(N, 1); N.altura(0); correr(N, 1.5); ok(ev.at(-1).slice(0, 3).join() === "negar,tubo,ocupado", "en el hoyo del otro tubo: «ocupado»");
   N.altura(0.17); correr(N, 1); N.llevar(-0.2, -0.03); correr(N, 1); N.soltar(); correr(N, 1); ok(N.enEncaje("hoyo_uno") === "tubo" && hay(ev, "caer", "tubo", "hoyo_uno"), "soltado arriba de su hoyo, cae adentro"); bien(N, "nada quedó encimado");
+  // soltarlo perdona lo mismo que bajarlo con la mano, a cualquier ritmo de cuadros; fuera de la tolerancia, no
+  for (const [dx, dz, ayuda, entra] of [[0.0025, 0, 1, true], [0.004, 0.002, 1, true], [0.007, 0, 1.5, true], [0.0095, 0, 1, false]]) {
+    const r = [1 / 60, 1 / 30, 1 / 12, 0.25].map((dt) => { const q = mesa({ ayuda }), Q = q.N, u = Q.objeto("tubo"); let salto = 0, xa = 0, za = 0;
+      Q.tomar("tubo"); correr(Q, 1.2, dt); Q.altura(0.17); correr(Q, 1.2, dt); Q.llevar(-0.2 + dx, -0.03 + dz); correr(Q, 1.5, dt); xa = u.x; za = u.z; Q.soltar();
+      correr(Q, 1.5, dt, () => { salto = Math.max(salto, Math.hypot(u.x - xa, u.z - za)); xa = u.x; za = u.z; });
+      return (Q.enEncaje("hoyo_uno") === "tubo") === entra && (!entra || salto <= tol(ayuda)) && Q.revisar().length === 0; });
+    ok(r.every(Boolean), `soltado a ${(Math.hypot(dx, dz) * 1000).toFixed(1)} mm del centro${ayuda > 1 ? " en el cel" : ""}, ${entra ? "cae adentro" : "no entra"} a 60, 30, 12 y 4 cuadros por segundo (${r})`);
+  }
   const c = mesa({ ayuda: 1.5 }), k = c.N; k.tomar("tubo"); correr(k, 1); k.llevar(-0.2 + 0.007, -0.03); correr(k, 1); k.altura(0); correr(k, 1.5); ok(k.enEncaje("hoyo_uno") === "tubo", "en el cel (ayuda 1.5) entra a 7 mm");
 }
 console.log("== 3 · colgar");
