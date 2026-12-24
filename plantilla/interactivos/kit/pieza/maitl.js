@@ -9,8 +9,9 @@ import { leerTacto } from "../tacto.js";
 /** @param {any} datosTacto */
 export const conMaitl = (datosTacto) => (/** @type {any} */ P) => {
   const T = leerTacto(datosTacto), vibra = limitarVibracion(vibrar), GESTOS = P.datos.gestos || [];
+  let porque = "";                                                     // por qué cambia: reiniciar no suena como si alguien girara el control
   const CT = crearControles(T.controles, {
-    alCambiar(/** @type {string} */ id, /** @type {number} */ v) { P.cambiar(id, v); },
+    alCambiar(/** @type {string} */ id, /** @type {number} */ v) { P.cambiar(id, v, porque); },
     alTope(/** @type {string} */ id) { for (const c of Object.values(P.motores)) c.tope?.(id); vibra(VIBRA.tope); },      // UN aviso por llegada: lo cuenta Maitl
     alMuesca(/** @type {string} */ id) { for (const c of Object.values(P.motores)) c.muesca?.(id); vibra(VIBRA.muesca); },
   });
@@ -40,7 +41,7 @@ export const conMaitl = (datosTacto) => (/** @type {any} */ P) => {
   return {
     nombre: "Maitl", CT, tacto: T, rango, conectar, ocupado: () => !!dedo,
     estado() { const s = /** @type {Record<string, any>} */ ({ en_tope: false }); for (const id of CT.ids) { const t = CT.estado(id).tope; s[`${id}_tope`] = Math.sign(t); if (t > 0) s.en_tope = true; } return s; },
-    poner(/** @type {string} */ id, /** @type {any} */ v, /** @type {string} */ motivo) { if (!CT.ids.includes(id)) return false; CT.poner(id, v, { motivo }); return true; },
+    poner(/** @type {string} */ id, /** @type {any} */ v, /** @type {string} */ motivo) { if (!CT.ids.includes(id)) return false; porque = motivo; CT.poner(id, v, { motivo }); porque = ""; return true; },
     paso(/** @type {number} */ ms) { CT.paso(ms / 1000); },
     revisar: () => [...CT.revisar(), ...GESTOS.filter((/** @type {any} */ g) => !CT.ids.includes(g.control)).map((/** @type {any} */ g) => `gestos: «${g.control}» no está en tacto.json`)].map(String),
   };

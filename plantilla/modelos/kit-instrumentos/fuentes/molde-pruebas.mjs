@@ -27,7 +27,7 @@ const LECTURA = (/** @type {number} */ letra) => `(() => {
     const s = getComputedStyle(e), px = parseFloat(s.fontSize), r = e.getBoundingClientRect(), a = luz(rgba(s.color)), b = luz(fondo(e)), k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     if (px < ${letra}) malos.push(nombre(e) + " mide " + px.toFixed(1) + " px"); if (k < 4.5 && !e.closest(":disabled")) malos.push(nombre(e) + " contraste " + k.toFixed(1));
     if (r.left < -0.5 || r.right > innerWidth + 0.5) malos.push(nombre(e) + " se sale de lado"); }
-  for (const b of capa.querySelectorAll("button, input[type=range]")) { if (!ve(b) || b.disabled) continue; const r = b.getBoundingClientRect(); if (r.height < 43.5) malos.push(nombre(b) + " mide " + r.height.toFixed(0) + " px de alto");
+  for (const b of capa.querySelectorAll("button, input[type=range]")) { if (!ve(b) || b.disabled) continue; const r = b.getBoundingClientRect(); if (b.offsetHeight < 44) malos.push(nombre(b) + " mide " + b.offsetHeight + " px de alto");
     if (r.top < innerHeight && r.bottom > 0) { const e = document.elementFromPoint(r.x + r.width / 2, Math.min(innerHeight - 1, r.y + r.height / 2)); if (e && !b.contains(e) && !e.contains(b)) malos.push(nombre(b) + " tapado por " + nombre(e)); } }
   if (document.documentElement.scrollWidth > innerWidth) malos.push("la página se desliza de lado");
   return malos; })()`;
@@ -36,7 +36,7 @@ const LECTURA = (/** @type {number} */ letra) => `(() => {
 export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", id), puerto = +(process.env.PUERTO_PIEZA || 8071) }) {
   let n = 0; const mal = /** @type {string[]} */ ([]);
   const ok = (/** @type {any} */ c, /** @type {string} */ que, /** @type {any} */ detalle = "") => { n++; if (!c) mal.push(que); console.log(`${c ? "ok   " : "FALLA"} ${que}${detalle !== "" ? ` · ${detalle}` : ""}`); };
-  const { EVENTOS } = await import(pathToFileURL(join(raiz, "kit", "sonidos", "eventos.js")).href), R = revisarPieza(raiz, id, EVENTOS);
+  const { EVENTOS } = await import(pathToFileURL(join(raiz, "kit", "sonidos", "eventos.js")).href + `?${Date.now()}`), R = revisarPieza(raiz, id, EVENTOS);
   ok(!R.mal.length, "los datos se entienden y cada motor está o trae su razón", R.mal.join(" | "));
   ok(!R.ejemplo.length || process.env.CON_EJEMPLO === "1", "no queda nada del ejemplo con el que nació", R.ejemplo.join(", "));
 

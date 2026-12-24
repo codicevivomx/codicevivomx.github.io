@@ -2677,3 +2677,12 @@ Además anoté como intermitentes (solo GitHub, 3 de 5, dueño C) tres fallas de
 aunque la acción ocurrió («gas», «sal», «masa2»): evidencia en `fallas-conocidas.json` y en `docs/carriles/D.md`.
 También quedaron como intermitentes de máquina lenta (solo GitHub): «pesar la cápsula caliente: el fiel tiembla», «errores quedan
 contados en la evidencia» (separación) y «fuera de la flama el alambre se enfría poco a poco» (mechero). Evidencia en la lista.
+
+## 24 dic · De D · Separación a 360 × 640: «¿Por qué?» toca la lectura de los brazos
+
+`probar-por-que` (parte «en las piezas»), en `integracion/ronda-4` con lo tuyo hasta `8b31032d`. No toqué la pieza.
+
+- La lectura «Brazos 0 + 0 + 0.00 g · fiel en la raya» se parte en tres renglones: `.brazos` mide `calc(100% - 204px)` y con la letra de la interfaz 1.0
+  ya no cabe en dos. Crece hacia arriba y su orilla alcanza al botón «¿Por qué?». Pasa con Guíame y sin Guíame.
+- En la misma captura, el botón «¿Por qué?» queda encima del platillo de la balanza, que es lo que el paso 1 pide mirar.
+- El mechero pasa bien esa parte a 360 px.

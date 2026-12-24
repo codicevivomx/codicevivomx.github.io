@@ -11,13 +11,13 @@ export const conCaquiztli = () => (/** @type {any} */ P) => {
   const rangoDe = (/** @type {string} */ id) => { const v = (P.datos.variables || []).find((/** @type {any} */ x) => x.id === id); return P.motores.Maitl?.tacto.controles[id] ? P.motores.Maitl.rango(id) : (v?.max ?? 1) - (v?.min ?? 0) || 1; };
   return {
     nombre: "Caquiztli", S,
-    control(/** @type {any} */ c) { if (mueve[c.id] && typeof c.v === "number") S.mueve(mueve[c.id], c.v - c.antes, rangoDe(c.id)); },
+    control(/** @type {any} */ c) { if (mueve[c.id] && typeof c.v === "number" && c.motivo !== "reinicio") S.mueve(mueve[c.id], c.v - c.antes, rangoDe(c.id)); },
     tope(/** @type {string} */ id) { if (tope[id]) S.suena(tope[id]); },
     muesca(/** @type {string} */ id) { if (muesca[id]) S.suena(muesca[id]); },
     accion(/** @type {string} */ id) { if (accion[id]) S.suena(accion[id]); },
     evaluar(/** @type {any} */ s) { for (const h of HECHOS) { const v = !!h.f?.(s); if (v && !h.ya) S.suena(h.suena); h.ya = v; } },
     revisar() {
-      const hay = S.eventos(), pide = [mueve, tope, muesca, accion].flatMap((x) => Object.values(x)).concat(hechos.map((/** @type {any} */ h) => h.suena));
+      const hay = S.eventos().map((/** @type {string} */ e) => e.replace(`${P.id}/`, "")), pide = [mueve, tope, muesca, accion].flatMap((x) => Object.values(x)).concat(hechos.map((/** @type {any} */ h) => h.suena));
       return pide.filter((e) => !hay.includes(e)).map((e) => `sonidos: «${e}» no está en kit/sonidos/eventos.js`);
     },
   };

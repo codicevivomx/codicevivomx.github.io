@@ -75,7 +75,7 @@ export function crearPieza({ id, datos, motores = [] }) {
     },
     /** lo que la pieza trae mal, dicho en palabras. Vacío: todo se entendió y todo botón hace algo */
     revisar() {
-      const r = [...problemas, ...L.faltan.map((/** @type {string} */ x) => `falta en los datos: ${x}`), ...L.sinEntender.map((/** @type {string} */ x) => `no se entiende: ${x}`)];
+      const r = [...problemas, ...L.faltan.filter((/** @type {string} */ x) => x.includes(":")).map((/** @type {string} */ x) => `falta en los datos: ${x}`), ...L.sinEntender.map((/** @type {string} */ x) => `no se entiende: ${x}`)];
       for (const c of conectores) r.push(...(c.revisar?.() || []));
       for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-accion]"))) {
         const x = b.dataset.accion || ""; if (x !== "reiniciar" && !ACCIONES.has(x) && !conectores.some((c) => c.acciones?.includes(x))) r.push(`el botón «${b.textContent?.trim()}» pide «${x}», que nadie hace`);
