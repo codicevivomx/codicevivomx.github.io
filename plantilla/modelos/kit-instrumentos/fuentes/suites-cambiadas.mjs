@@ -43,6 +43,16 @@ const FUERA = [
   // las del microscopio que pide A; la de los seis motores entra sola cuando llegue su rama
   { suite: "plantilla/modelos/microscopio/fuentes/probar-enlace-unidad.mjs", nombre: "micro-enlace", cuando: /^plantilla\/(interactivos\/microscopio-demo|modelos\/microscopio)\// },
   { suite: "plantilla/modelos/microscopio/fuentes/probar-microscopio-seis.mjs", nombre: "micro-seis", cuando: /^plantilla\/(interactivos\/microscopio-demo|modelos\/microscopio)\// },
+  // 24 dic, pedidos de A: revólver y objetos del microscopio, los botones de todas las piezas, el ejemplo de Tlahcuilo y las versiones de los motores
+  { suite: "plantilla/modelos/microscopio/fuentes/probar-revolver-ocular.mjs", nombre: "micro-revolver", cuando: /^plantilla\/(interactivos\/(microscopio-demo|kit)|modelos\/microscopio)\// },
+  { suite: "plantilla/modelos/microscopio/fuentes/probar-objetos-microscopio.mjs", nombre: "micro-objetos", cuando: /^plantilla\/(interactivos\/(microscopio-demo|kit)|modelos\/microscopio)\// },
+  { suite: K("probar-botones-piezas.mjs"), nombre: "botones-piezas", cuando: /^plantilla\/interactivos\/(kit\/|[^/]+\/(index\.html|[^/]+\.css)$)/ },
+  { suite: K("probar-ejemplo-tlahcuilo.mjs"), nombre: "tlahcuilo-ejemplo", cuando: /^plantilla\/interactivos\/(tlahcuilo|kit)\// },
+  { suite: K("revisar-versiones.mjs"), node: true, cuando: /^(plantilla\/interactivos\/kit\/|docs\/[\w-]+-cambios\.md$)/ },
+  // 24 dic, pedidos 11 y 13 de C: la mano del mechero y sus cuentas de gas y de tubo (estas dos, en node)
+  { suite: K("probar-maitl-intencion.mjs"), nombre: "maitl-intencion", cuando: /^plantilla\/interactivos\/(mechero\/(tacto\.json|mandos\.js)$|kit\/maitl)/ },
+  { suite: "plantilla/modelos/mechero/fuentes/probar-gas.mjs", node: true, cuando: /^plantilla\/interactivos\/(mechero\/(quemador|valores)\.js|kit\/ollin\/(termico\.js|datos\/calibracion\.json))$/ },
+  { suite: "plantilla/modelos/mechero/fuentes/probar-tubo.mjs", node: true, cuando: /^plantilla\/interactivos\/(mechero\/(tubo|quemador)\.js|kit\/ollin\/(termico\.js|datos\/calibracion\.json))$/ },
   { suite: I("sub-paramecio", "probar-paramecio.mjs"), cuando: /^plantilla\/interactivos\/sub-paramecio\//, anchos: true },
   { suite: "plantilla/pagina/pruebas/probar-pagina.mjs", nombre: "f-pagina", cuando: /^plantilla\/pagina\// },
   { suite: "plantilla/pagina/pruebas/probar-salon.mjs", nombre: "f-salon", cuando: /^plantilla\/pagina\// },
