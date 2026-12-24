@@ -9,9 +9,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { crearCamara, quitarInercia } from "../kit/camara.js";
 import { crearSenal } from "../kit/senal.js";
-import { bienvenida } from "../kit/bienvenida.js";
-import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
-import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { contorno, materialRealce as realceDelKit, uAtenuar } from "../kit/npr.js";
+import { alternarSonido, sonidoActivo, volumenActual, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina } from "../kit/ajustes.js";
 // 17 dic · Caquiztli: la pieza dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js); ajustes del aparato en <html>
@@ -29,13 +28,14 @@ import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
-import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
+import { crearCalidad, limitarTexturas } from "../kit/calidad.js";
 import { crearTlahcuilo } from "../kit/tlahcuilo.js";
-import { conTintaLimpia } from "../separacion/tinta-deluxe.js";
 import manifiesto from "./niveles.json" with { type: "json" };
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave, LLAVE_0, CALOR } from "./quemador.js";
 import { conGas } from "./valores.js";
 import { crearCerillo } from "./cerillo.js";
+import { crearLuz } from "./luz.js";
+import { crearEntrada, COMO_LA_DEJO } from "./entrada.js";
 import { crearMandos, TACTO } from "./mandos.js";
 import { candidatosDe, ordenarToques } from "../kit/toques.js";
 import { crearManos } from "../manos/manos.js";
@@ -56,13 +56,6 @@ const datosPrevios = cargarDatos("mechero.json");
 const AVISO_MS = 5200, PULSO_MS = 1500, SOLO_S = 60, SONDA_MAX = TACTO.controles.alambre.max, ESPERA_S = 30, ADELANTO_MAX_S = 900;   // SOLO_S: sin tocar nada con el mechero encendido (o al salir de la página)
 // ESPERA_S: con más espera que esto sale «Adelantar el tiempo»; ADELANTO_MAX_S: lo más que avanza de un toque
 const LISTA = ["listo_cabello", "listo_bata", "listo_lentes", "listo_mesa"];
-// estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
-const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
-function grosorDe(o) {
-  for (let p = o; p; p = p.parent) if (p.name === "mechero_base") return 0.0011;
-  _caja.setFromObject(o); _caja.getSize(_tam);
-  return Math.max(_tam.x, _tam.y, _tam.z) < 0.02 ? 0.0006 : 0.0008;
-}
 
 // ---------------------------------------------------------------- estado
 const PAGINA0 = { listo_cabello: false, listo_bata: false, listo_lentes: false, listo_mesa: false, manguera_revisada: false, manguera_agrietada: false,
@@ -86,19 +79,23 @@ const CAL = crearCalidad({ alCambiar: (p, Q) => {
   TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad");     // cambia de malla y de material, sin recargar
   renderer.setPixelRatio(Q.dpr());
   ajustarFisica();
-  if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
   ajustar(); cambio();
 } });
 const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
 renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
+// 24 dic (pieza modelo): el laboratorio en penumbra; la flama ilumina la mesa, el metal y la manguera (luz.js). Sin contornos de tinta
+const LUZ = crearLuz({ escena, renderer }); LUZ.alCargar = () => cambio();
+const materialNPR = LUZ.materialNPR, materialRealce = () => realceDelKit("#6fd0ff");       // el realce de Guíame, claro sobre lo oscuro
+const alumbrar = () => LUZ.vestir(escena);           // lo que se acaba de poner en la mesa también recibe esta luz
 // ---------------------------------------------------------------- física visible (17 dic; fisica.js, docs/carriles/C.md)
 // el aire que tiembla (en ligera y alta; en deluxe apagado, pendiente de A: es otra pasada sobre la de la tinta) y el humo y el vapor (en ligera, la mitad de partículas)
 const TEMBLOR = crearTemblor(renderer, (e, c) => (TLA ? TLA.dibujar(e, c) : renderer.render(e, c)));
-const HUMO = crearHumo({ escena, renderer, n: 50, color: "#9a948c", opacidad: 0.45, crece: 4 });          // del cerillo
-const HUMO_OSCURO = crearHumo({ escena, renderer, n: 50, color: "#2b2824", opacidad: 0.4, crece: 5 });   // de la flama amarilla
-const VAPOR = crearHumo({ escena, renderer, n: 60, color: "#f4f7fa", opacidad: 0.55, crece: 5 });       // del agua que hierve
+// en la penumbra el humo apenas se ve: solo lo que alcanza a iluminar la flama
+const HUMO = crearHumo({ escena, renderer, n: 50, color: "#8d8f96", opacidad: 0.22, crece: 4 });          // del cerillo
+const HUMO_OSCURO = crearHumo({ escena, renderer, n: 50, color: "#3a3230", opacidad: 0.13, crece: 4 });   // de la flama amarilla
+const VAPOR = crearHumo({ escena, renderer, n: 60, color: "#c9d6e6", opacidad: 0.4, crece: 5 });       // del agua que hierve
 function ajustarFisica() {
   const ligera = CAL.nivel === "ligera";
   TEMBLOR.activo = !ligera && TLA?.nivel !== "deluxe" && TLA?.nivel !== "ligera";   // 24 dic (coordinador): en ligera no hay temblor del aire
@@ -106,18 +103,16 @@ function ajustarFisica() {
 }
 ajustarFisica();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
-const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();
 let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa", orbitado = false, sucio = true;
 const cambio = () => { sucio = true; };
 function distPara(tam) {
   const vfov = THREE.MathUtils.degToRad(camara.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camara.aspect);
   return tam / Math.sin(Math.min(vfov, hfov) / 2) * (camara.aspect < 1 ? 0.72 : 1.04);
 }
-// «Ver todo» del kit (CAM.verTodo): todo cabe en la franja libre, sin la tarjeta ni los chips «Prepárate» y
-// «Controles alternativos» (12 dic, Gato: la caja de cerillos quedaba medio tapada)
+// «Ver todo» del kit (CAM.verTodo): todo cabe en la franja libre, sin la tarjeta ni «Prepárate» (12 dic, Gato: la caja de
+// cerillos quedaba medio tapada). «Más» abierto, en el celular, también cuenta; en PC cae a un lado
 const DIR_TODO = [0.42, 0.42, 1];
-// en PC «Controles alternativos» va en el panel de la derecha, fuera del lienzo: contarlo alejaba la cámara de más
-const evitar = () => ["#preparar > summary", ...(innerWidth < innerHeight ? ["#alternativos > summary"] : [])];
+const evitar = () => ["#preparar > summary", ...(innerWidth < innerHeight ? ["#mas"] : [])];
 // shortcut: con marco, CAM.verTodo mide la mesa para la franja sin los chips de `evitar` pero la centra en el marco del kit,
 // que no los cuenta (solo ve lo del centro): lo de abajo quedaba bajo el chip «Prepárate» a 360 px (13 dic). Aquí se corre la
 // mira la mitad de la diferencia; quitar cuando el kit lo haga (pedido a A en docs/carriles/C.md).
@@ -180,6 +175,7 @@ const otraPose = (p) => !!p && (Math.abs(p.p.distanceTo(p.t) / camara.position.d
 let tAjusteTodo = 0;
 function poseVista(n) {
   if (n === "completa") { const p = verTodo(); if (p) return p; }
+  if (n === "entrada") return poseEntrada();
   // 24 dic: abrir y cerrar el gas, con la boca y su flama a la vista. En «Ver todo», a 360 px, la palanca medía unos 15 px: casi todo
   // su giro caía en los 12 px junto al eje, donde el ángulo no se puede medir, y no pasaba de 30°
   if (n === "gas") { const p = verTodo(["mechero_llave_gas", "mechero_llave_palanca", "mechero_canon", "mechero_flama_amarilla"].map((k) => partes[k])); if (p) return p; }
@@ -195,6 +191,17 @@ function poseVista(n) {
   if (n === "raspar") return fija([0.07, 0.085, 0.085], [0.25, 0.35, 1], 0.1, 0.11);   // 18:25: más lejos, la mano ocupa ≤ 1/3 de la pantalla
   if (n === "cerillo") return fija([0.03, 0.075, 0.05], [0.3, 0.4, 1], 0.1, 0.105);   // la caja y la boca del tubo, de cerca
   return fija([0.035, 0.15, -0.06], [0.42, 0.42, 1], 0.17, 0.165);   // 11 dic (Gato): «Ver todo» quedaba muy lejos en el cel
+}
+// la entrada (24 dic): el mechero y su flama enteros, con el soporte del alambre atrás. Es la misma toma que la portada (se hace en
+// Blender con estos números: fuentes/portada.mjs), así al empezar la imagen cobra vida en su lugar. Se mide en alturas de pantalla
+// para que coincida en cualquier ancho: cuántos metros se ven de alto, a qué altura cae la mesa y cuánto va a la derecha del centro
+const TOMA = { vertical: { alto: 0.52, mesa: 0.7, lado: 0 }, ancha: { alto: 0.44, mesa: 0.83, lado: 0.105 }, azimut: 55, elevacion: 11 };
+function poseEntrada() {
+  const T = innerWidth < innerHeight ? TOMA.vertical : TOMA.ancha, H = renderer.domElement.clientHeight || innerHeight, { a, b } = CAM?.medirMarco() || { a: 0, b: H };
+  const az = THREE.MathUtils.degToRad(TOMA.azimut), el = THREE.MathUtils.degToRad(TOMA.elevacion);
+  const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), derecha = new THREE.Vector3(Math.cos(az), 0, -Math.sin(az));
+  const t = new THREE.Vector3().crossVectors(dir, derecha).multiplyScalar((T.mesa - (a + b) / 2 / H) * T.alto).addScaledVector(derecha, -T.lado);
+  return { p: t.clone().addScaledVector(dir, T.alto * (b - a) / H / 2 / Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2)), t };
 }
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); }
 // un solo mando sobre la cámara (12 dic, Gato: en el mechero hacía zoom y lo deshacía sin parar): el tope de alejar del kit
@@ -242,10 +249,11 @@ const bajoNodo = (o, n) => { for (; o; o = o.parent) if (o.name === n) return tr
 const delNivel = (o) => { for (; o; o = o.parent) if (o.userData.cvNivel) return o.userData.cvNivel; return null; };
 function crearPintor(cargador) {
   TLA = crearTlahcuilo({
-    manifiesto, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, previo: { ligera: modeloPrevio },
+    // un nivel nuevo se compila antes de entrar: que sea ya con los materiales de la penumbra
+    manifiesto, renderer: Object.assign(Object.create(renderer), { compileAsync: (e, c) => { LUZ.vestir(e); return renderer.compileAsync(e, c); } }), escena, camara, calidad: CAL, previo: { ligera: modeloPrevio },
     leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
     ocupado: () => !!gesto || !!viaje,
-    grosor: grosorDe,
+    grosor: () => 0,
     cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
     sinJuntar: (o) => !delNivel(o),                       // lo que la página cuelga de un nodo (la madera quemada, las zonas) no se funde
     alVestir(V) {
@@ -256,12 +264,12 @@ function crearPintor(cargador) {
       }
     },
     alCambiar(nivel, V) {
-      enderezarManguera();
+      alumbrar(); enderezarManguera();
       tocables.length = 0; tocables.push(...V.datos.tocables, ...propios);
       for (const c of Object.keys(realces)) realces[c].mallas = [...(V.datos.realces[c] || []), ...realces[c].propias];
       TEMBLOR.firme(partes.mechero_cerillo);              // el aire caliente no deforma lo que se sostiene (18 dic)
       const sel = RES?.actual()?.nombre; if (sel) { RES.quitar(); RES.seleccionar(sel); }
-      ajustarFisica(); tintaPropia(); marcarNivel(); cambio();
+      ajustarFisica(); marcarNivel(); cambio();
     },
   });
   TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
@@ -274,11 +282,6 @@ function ponerRealces(o, en) {
     const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; r.userData.malla = o; r.userData.nodo = nodo; (en[c] ||= []).push(r);
   }
 }
-// en deluxe la tinta se dibuja en pantalla para toda la escena: lo que no es del modelo (alambre, cápsula, tubo) guarda su contorno
-function tintaPropia() {
-  if (TLA?.nivel !== "deluxe") { contornosChicos(escena, CAL.p.contornoMin); return; }
-  escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o)) o.visible = false; });
-}
 // el selector de «Controles alternativos»: Auto · Ligera · Alta · Deluxe
 function marcarNivel() {
   for (const b of document.querySelectorAll("#nivel-sel button")) { b.setAttribute("aria-pressed", String(b.dataset.nivel === TLA.eleccion)); b.classList.toggle("en-uso", b.dataset.nivel === TLA.nivel); }
@@ -290,7 +293,7 @@ function prepararModelo() {
   for (const n of ["mechero_caja_cerillos", "mechero_cerillo"]) { partes[n].position.x += CAJA_MOVER[0]; partes[n].position.z += CAJA_MOVER[1]; }
   // el alambre de nicromo con sus pinzas de madera: horizontal, cruza la flama sobre la boca del tubo
   sonda = new THREE.Group(); sonda.name = "sonda";
-  matAlambre = materialNPR({ name: "nicromo", userData: { cv_tipo: "metal", cv_hex: "8E9196" } });
+  matAlambre = materialNPR({ name: "nicromo", userData: { cv_tipo: "metal", cv_hex: "8E9196", delgado: 0.0007 } });
   alambre = new THREE.Mesh(new THREE.CylinderGeometry(0.0007, 0.0007, 0.07, 8), matAlambre); alambre.rotation.z = Math.PI / 2; alambre.position.x = 0.012;
   const madera = materialNPR({ name: "pinza_madera", userData: { cv_tipo: "toon", cv_hex: "C89B62" } });
   const mango = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.006, 0.011), madera); mango.position.x = 0.088;
@@ -312,18 +315,11 @@ function prepararModelo() {
   const varilla = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, SOPORTE_ALTO, 12), acero); varilla.position.y = SOPORTE_ALTO / 2;
   for (const m of [pie, varilla]) m.userData.nombre = "sonda";
   soporteSonda.add(pie, varilla); escena.add(soporteSonda);
-  // la mesa
-  const mesa = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.002, 0.6), materialNPR({ name: "mesa_m", userData: { cv_tipo: "toon", cv_hex: "C9CFD8" } }));
-  mesa.position.set(0.06, -0.0011, -0.06); escena.add(mesa);
   const mallas = [];
   for (const r of [sonda, soporteSonda]) r.traverse((o) => { if (o.isMesh && o.material.visible !== false) mallas.push(o); });
   for (const o of mallas) {
     if (o === brilloAlambre) continue;
-    const m0 = o.material, nombre = nombreDe(o);
-    if (!m0.isShaderMaterial) o.material = materialNPR(m0);
-    const tipo = tipoDe(o);
     propios.push(o);
-    if (nombre && (tipo === "toon" || tipo === "metal" || tipo === "coral")) contorno(o, o.parent === sonda ? 0.0006 : grosorDe(o));
     const R = {}; ponerRealces(o, R); for (const c in R) { realces[c].propias.push(...R[c]); realces[c].mallas.push(...R[c]); }
   }
   propios.push(zona);
@@ -339,7 +335,7 @@ function prepararModelo() {
   // 18:25 (Gato, paso 9): una marca tenue (un anillo azul claro) a la altura de la punta del cono azul de adentro
   MARCA_CONO = new THREE.Mesh(new THREE.TorusGeometry(0.0095, 0.00035, 6, 40), new THREE.MeshBasicMaterial({ color: "#bfe6ff", transparent: true, opacity: 0.5, depthWrite: false }));
   MARCA_CONO.rotation.x = Math.PI / 2; MARCA_CONO.visible = false; MARCA_CONO.raycast = () => {}; MARCA_CONO.renderOrder = 3; escena.add(MARCA_CONO);
-  MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo,
+  MQ = crearQuemador({ viva: true, partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo,
     obstaculo: () => PR?.sobreLaFlama() || null, mesa: (OL) => (TUBO = crearTubo(OL)),
     rodear: (p) => { const d = rodear(p); if (d && performance.now() - tAvisoMano > 2500) { tAvisoMano = performance.now(); peligro(TEXTO_MANO); } return d; } });
   CERILLO.iniciar();
@@ -389,9 +385,7 @@ function dibujarSonda() {
   const k = brilloCalor(E.sonda_c, brilloAlambre.material.color);
   brilloAlambre.material.opacity = 0.95 * k; brilloAlambre.visible = k > 0.005;
   brilloAlambre.scale.set(1, 0.6 + 0.6 * k, 1);
-  alambre.material = E.hollin ? (matHollin ||= materialNPR({ name: "hollin", userData: { cv_tipo: "toon", cv_hex: "2A2A2A" } })) : matAlambre;
-  // en deluxe la línea de tinta es más gruesa que el alambre y tapaba el rojo: mientras brilla no deja profundidad, así que no se entinta
-  const sinTinta = brilloAlambre.visible && TLA.nivel === "deluxe"; alambre.material.depthWrite = !sinTinta; alambre.renderOrder = sinTinta ? 1 : 0;
+  alambre.material = E.hollin ? (matHollin ||= materialNPR({ name: "hollin", userData: { cv_tipo: "toon", cv_hex: "2A2A2A", delgado: 0.0007 } })) : matAlambre;
 }
 
 // ---------------------------------------------------------------- física visible: todo sale del estado (temperaturas, el cerillo)
@@ -417,7 +411,7 @@ function fisicaVisible(dt) {
   // la flama amarilla echa humo oscuro por la punta: poco sola, más con algo frío adentro (el hollín no alcanza a quemarse)
   if (prendida && t === "luminosa") {
     const frio = (PR?.Q.capsula_en_flama) || (sonda && calorEn(pA, 0.02) > 100);
-    HUMO_OSCURO.soltar(b.clone().add(new THREE.Vector3(0, Math.min(0.150 * alturaFlama() * 0.95, MQ.techo() - b.y), 0)), frio ? 12 : 2.5, dt, { v: [0, 0.09, 0], tam: frio ? 0.008 : 0.005, vidaS: 2, dispersa: 0.02 });
+    HUMO_OSCURO.soltar(b.clone().add(new THREE.Vector3(0, Math.min(0.150 * alturaFlama() * 0.95, MQ.techo() - b.y), 0)), frio ? 12 : 2.5, dt, { v: [0, 0.09, 0], tam: 0.012, vidaS: 2, dispersa: 0.02 });
   }
   let vivo = false;
   for (const h of [HUMO, HUMO_OSCURO, VAPOR]) if (h.paso(dt)) vivo = true;
@@ -449,9 +443,9 @@ function franjaLibre() {
   const pasos = $("pasos"), min = pasos?.classList.contains("minimizada");
   // 18 dic (Gato, en su cel): el texto de ayuda quedaba encima del mechero y los botones de abajo tapaban la caja de
   // cerillos: la pista y la fila de botones también cuentan (en PC los botones van en el panel de la derecha: no tapan)
-  const els = [$("vistas"), document.querySelector(".barra"), !pasos?.hidden && !min && pasos, document.querySelector(".zona-conocer"),
+  const els = [innerWidth < innerHeight && $("mas"), document.querySelector(".barra"), !pasos?.hidden && !min && pasos, document.querySelector(".zona-conocer"),
     $("pista"), document.querySelector(".acciones"),
-    ...document.querySelectorAll("#preparar > summary, #alternativos > summary")].filter(Boolean);
+    ...document.querySelectorAll("#preparar > summary")].filter(Boolean);
   for (const el of els) {
     if (el.closest("[hidden]")) continue;
     const q = el.getBoundingClientRect(); if (!q.height || !q.width || q.bottom <= r.top || q.top >= r.bottom || q.left >= r.right || q.right <= r.left) continue;
@@ -720,7 +714,11 @@ function prepararMotores() {
       alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
   L.guiame = TLAMATINI.encender.conPasos(L.guiame);
 }
-const misterio = () => TLAMATINI[practica].misterio({ alInvestigar: () => abrirGuia(true) });
+const misterio = () => TLAMATINI[practica].misterio({ alInvestigar: () => abrirGuia(true),
+  alExplorar: () => { if (vistaNormal === "entrada") irA("completa"); } });
+// los primeros 20 segundos (entrada.js): la flama amarilla que dejó encendida el maestro, y el collarín
+const ENTRADA = crearEntrada({ E, aviso, poner: () => { empezarDe(COMO_LA_DEJO); cambio(); }, cerrarGas: () => MQ.ponerLlave(0),
+  lugar: () => { const c = centroAnillo(), q = aPantalla(c), r = renderer.domElement.getBoundingClientRect(); return { x: q.x - r.left, y: q.y - r.top, k: limitar(r.height / 820, 1, 1.7) }; }, alLograr: () => misterio() });
 const REGLAS_HALLAZGO = {                  // id de la colección (mechero.json) → cuándo se encontró y qué se anota
   flama_azul: [(s) => s.tipo_de_flama === "azul"], punto_caliente: [(s) => s.en_punto_caliente && s.alambre_rojo], hollin: [(s) => s.capsula_hollin >= 0.6],
   hervor: [(s) => s.tubo_hierve && s.tubo_hirvio_c > 0, (s) => [["Hirvió a", `${Math.round(s.tubo_hirvio_c)} °C`]]] };
@@ -739,6 +737,7 @@ function responder(variable, valor, paso) {
 }
 async function elegirPractica(id) {
   if (!L) return;
+  ENTRADA.salir(); abrirMas(false);
   practica = id; $("practica").value = id;
   const abierta = GUIAME?.G.activa;
   const p = id === "encender" ? null : L.datos.practicas?.[id];
@@ -749,7 +748,7 @@ async function elegirPractica(id) {
   sonda.visible = soporteSonda.visible = !p;
   $("cargando").hidden = false; $("cargando").textContent = "Cargando la práctica…";
   try { await PR.elegir(p ? id : null); } catch (e) { reportar(e, "mechero"); }
-  tintaPropia();
+  alumbrar();
   $("cargando").hidden = true;
   empezarDe(p ? L.arranqueGuia : null);
   if (abierta) abrirGuia(true); else { irA("completa"); misterio(); }
@@ -831,15 +830,26 @@ function crearGuia() {
 }
 function abrirGuia(v = true) {
   clearTimeout(tListo); tListo = 0;
-  limpiarAvisos();
+  ENTRADA.salir(); abrirMas(false); limpiarAvisos();
+  const ardia = v && practica === "encender" && E.encendido;
   GUIAME.reiniciar(v);
   $("pasos").hidden = !v;
   $("b-guia").setAttribute("aria-pressed", String(v));
-  if (v) { empezarDe(L.arranqueGuia); $("ficha").hidden = true; $("pista").hidden = true; RES.quitar(); if (E.conocer) modoConocer(false); irA("completa"); }
+  if (v) { empezarDe(L.arranqueGuia); $("ficha").hidden = true; $("pista").hidden = true; RES.quitar(); if (E.conocer) modoConocer(false); irA("completa");
+    if (ardia) aviso("Tu maestro apagó la flama y cerró el gas. Ahora te toca encenderla a ti.", 4500); }
   else $("pista").hidden = false;
   cambio();
 }
+// «Más» (24 dic): todo lo que no es el paso de ahora. Abre con el foco adentro; Esc y volver a tocar lo cierran
+function abrirMas(v = true) {
+  const m = $("mas"); if (m.hidden === !v) return;
+  const adentro = m.contains(document.activeElement);
+  m.hidden = !v; $("b-mas").setAttribute("aria-expanded", String(v));
+  if (v) { $("preparar").open = false; /** @type {HTMLElement} */ (m.querySelector("select, button")).focus({ preventScroll: true }); } else if (adentro) $("b-mas").focus({ preventScroll: true });
+  cambio();
+}
 function abrirResumen(v = true) {
+  if (v) abrirMas(false);
   $("resumen").hidden = !v;
   if (!v) return;
   const d = sesion.datos();
@@ -863,6 +873,7 @@ function ficha(n, f = FICHAS.find((x) => x.nodo === n)) {
   fichaActual = f; llenarFicha(f.f); $("pista").hidden = true; RES.seleccionar(f.nodo); $("etiqueta").textContent = f.f[0];
 }
 function modoConocer(v = !E.conocer) {
+  if (v) { ENTRADA.salir(); abrirMas(false); }
   E.conocer = v;
   $("b-conocer").setAttribute("aria-pressed", String(v));
   $("conocer-banda").hidden = !v;
@@ -897,15 +908,15 @@ function salirRecorrido(volver = true) {
 function zonaLibre() {
   const r = renderer.domElement.getBoundingClientRect();
   let arriba = 0;
-  for (const el of [$("vistas"), document.querySelector(".barra"), $("b-sonido")]) {
+  for (const el of [document.querySelector(".barra"), $("b-sonido")]) {
     const b = el.getBoundingClientRect();
     if (b.height && b.bottom < r.top + r.height * 0.6) arriba = Math.max(arriba, b.bottom - r.top + 8);
   }
   const zc = document.querySelector(".zona-conocer").getBoundingClientRect();
   let abajo = zc.left > r.left + r.width / 2 || zc.height === 0 ? r.height : Math.min(r.height, zc.top - r.top - 8);
-  // los chips «Prepárate» y «Controles alternativos» flotan sobre la mesa: «Ver todo» queda arriba de ellos (12 dic, Gato:
-  // la caja de cerillos quedaba medio tapada). Se mide su renglón (summary), no la lista abierta.
-  for (const q of [...document.querySelectorAll("#preparar > summary, #alternativos > summary")].map((e) => e.getBoundingClientRect()))
+  // «Prepárate» flota sobre la mesa: «Ver todo» queda arriba de él (12 dic, Gato: la caja de cerillos quedaba medio tapada).
+  // Se mide su renglón (summary), no la lista abierta.
+  for (const q of [...document.querySelectorAll("#preparar > summary, .acciones")].map((e) => e.getBoundingClientRect()))
     if (q.height && q.top > r.top + r.height * 0.5) abajo = Math.min(abajo, q.top - r.top - 8);
   return { r, arriba: arriba > r.height * 0.6 ? 0 : arriba, abajo: Math.max(abajo, arriba + 60) };
 }
@@ -963,19 +974,21 @@ const angLlave = (ev) => {
   return rc.ray.intersectPlane(plano, golpe) ? Math.atan2(golpe.z - piv.z, golpe.x - piv.x) * 180 / Math.PI : null;
 };
 // la palanca cae en su tope al SOLTAR (asentarLlave): redondear en cada movimiento la trababa al girar despacio (pasos de menos de 3°)
-const MANDOS = crearMandos({ MQ: () => MQ, anguloLlave: angLlave, centroCollarin: () => aPantalla(partes.mechero_collarin.getWorldPosition(new THREE.Vector3())),
-  alambre: { valor: () => E.sonda_mm, poner: (mm) => moverSonda(mm), pxPorMm } });
-const PISTA_GIRO = { gas: "Gira la palanca con el dedo, dando la vuelta alrededor de su eje.", aire: "Gira el collarín: da la vuelta con el dedo alrededor del tubo." };
+const MANDOS = crearMandos({ MQ: () => MQ, anguloLlave: angLlave, centroCollarin: () => aPantalla(centroAnillo()),
+  alambre: { valor: () => E.sonda_mm, poner: (mm) => moverSonda(mm), pxPorMm }, deLado: true });
+const PISTA_GIRO = { gas: "Gira la palanca con el dedo, dando la vuelta alrededor de su eje.", aire: "Gira el collarín: arrástralo de lado con el dedo, o dale la vuelta alrededor del tubo." };
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
     if (CAM?.pasando()) return;                           // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara (24 dic)
     if (gesto) return;
+    if (innerWidth < innerHeight) abrirMas(false);        // en el celular el panel tapa: tocar la mesa lo cierra
     tocoAlgo(); MANO.cortarDemo(); MANO_IZQ.cortarDemo(); MANO.dedo(ev.clientX, ev.clientY);
     // con el cerillo afuera, el dedo sobre la caja o la lija (sin tomar el cerillo) no raspa: solo gira la vista
     let h = E.conocer ? null : CERILLO.toma(ev) ? { control: "cerillo" } : bajoElDedo(ev);
     if (h?.control === "cerillo" && CER.fase === "afuera" && E.cerillo === "guardado" && !CERILLO.toma(ev)) h = null;   // lo demás (gas, collarín, manguera) sigue respondiendo
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }
+    if (ENTRADA.activa && h.control !== "aire") { ENTRADA.niega(h.control); gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, aviso: true }; return; }
     // 16 dic (técnica segura): el alambre no se toma encima de la flama; se baja desde la nuez de su pinza, a un lado
     if (h.control === "sonda" && alambreSobreFlama(ev)) {
       if (E.encendido || E.sonda_c >= PELIGROSO.mano) peligro(TEXTO_ALAMBRE, sonda.localToWorld(new THREE.Vector3(0.02, 0.004, 0)));
@@ -1042,6 +1055,7 @@ function dedoEn(x, y, por) { rayo({ clientX: x, clientY: y }); plano.setFromNorm
 let demoVisto = "", flamaAntes = "apagada";
 const DEMOS_HECHOS = [];     // (pruebas) los pasos en los que la mano ya hizo su demostración
 const centro = (n) => partes[n].getWorldPosition(new THREE.Vector3());
+const centroAnillo = () => partes.mechero_collarin.localToWorld(new THREE.Vector3(0, 0.01, 0));      // su origen está en la orilla de abajo; en PC son 20 px
 // las pinzas de crisol (dedos en los aros) y la pinza de madera (el puño en el mango): practicas.js dice cómo está la pieza
 const qPostura = (m) => { const o = PR.postura(m.post); return MANO.orientarEje(camara, o.eje, o.desde, o.dorso); };
 const DEMOS_PASO = { sacar: CERILLO.demos.sacar, cerillo: CERILLO.demos.raspar };
@@ -1121,11 +1135,17 @@ function seguirIzquierda() {
 const NOMBRE_FLAMA = { apagada: "Apagado", luminosa: "Flama amarilla", azul: "Flama azul", calada: "¡Flama calada!", sopla: "Flama que sopla" };
 function sincronizarUI() {
   const llave = E.llave === 0 ? "llave cerrada" : E.llave >= 85 ? "llave abierta" : `llave ${Math.round(E.llave / 0.9)} %`;
-  $("estado").textContent = `${NOMBRE_FLAMA[E.tipo_de_flama]} · ${llave} · aire ${Math.round(E.collarin / 0.9)} %${E.sonda_c > 60 ? ` · alambre ≈ ${Math.round(E.sonda_c / 10) * 10} °C` : ""}`;
+  // en partes: en el celular no caben todas en una fila (mechero.css decide cuáles)
+  for (const [id, t] of [["e-flama", NOMBRE_FLAMA[E.tipo_de_flama]], ["e-llave", ` · ${llave}`], ["e-aire", ` · aire ${Math.round(E.collarin / 0.9)} %`], ["e-alambre", E.sonda_c > 60 ? ` · alambre ≈ ${Math.round(E.sonda_c / 10) * 10} °C` : ""]])
+    if ($(id).textContent !== t) $(id).textContent = t;
   $("a-gas").textContent = E.llave > 45 ? "Gas: cerrar" : "Gas: abrir";
   $("a-aire").textContent = E.collarin > 30 ? "Aire: cerrar" : "Aire: abrir";
   $("a-acercar").disabled = E.cerillo !== "encendido_lejos";
   $("a-cerillo").disabled = E.cerillo !== "guardado" || E.encendido;
+  for (const id of ["a-gas", "a-manguera", "a-subir", "a-bajar"]) $(id).disabled = ENTRADA.activa;      // en la entrada, solo el aire
+  // «Prepárate» sale cuando toca: en su paso, o por tu cuenta antes de encender
+  const listos = LISTA.every((k) => E[k]), toca = guiaActual?.control === "preparar" || (!GUIAME?.G.activa && !E.conocer && !ENTRADA.activa && !E.encendido && !listos);
+  if ($("preparar").hidden === toca && (toca || !$("preparar").open)) $("preparar").hidden = !toca;
   $("a-manguera").textContent = E.manguera_revisada && E.manguera_agrietada ? "Cambiar la manguera" : "Revisar la manguera";
   $("a-altura-txt").textContent = `${E.sonda_mm} mm`;
 }
@@ -1167,10 +1187,11 @@ function cuadro(t) {
     sincronizarMechero();
     if (pasoSonda(dt)) sucio = true;
     if (MANDOS.paso(dt)) sucio = true;
-    if (E.encendido) { tQuieto += dt; if (tQuieto > SOLO_S) { tQuieto = 0; pulso("solo"); } } else tQuieto = 0;
+    if (E.encendido && !ENTRADA.activa) { tQuieto += dt; if (tQuieto > SOLO_S) { tQuieto = 0; pulso("solo"); } } else tQuieto = 0;
     if (E.quemadura && !E.toco_caliente) E.toco_caliente = true;
     if (sesion) anotarEncendido();
   }
+  if (MQ && ENTRADA.paso(dt, !!gesto?.giro)) sucio = true;
   if (MQ && CERILLO.paso(dt)) sucio = true;
   if (MQ && fisicaVisible(dt)) sucio = true;
   if (PR?.id) {   // prácticas 2 y 3: la cápsula y el tubo, con el mismo tiempo que la mesa
@@ -1205,7 +1226,7 @@ function cuadro(t) {
   sucio = false;
   const s = estado();
   if (GUIAME) {
-    ERRORES.revisar(s);
+    if (!ENTRADA.activa) ERRORES.revisar(s);
     GUIAME.evaluar(s);
     const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
     guiaActual = a ? { control: a.control, id: a.paso.id } : null;
@@ -1224,11 +1245,11 @@ function cuadro(t) {
   for (const [c, r] of [...Object.entries(realces), ...Object.entries(PR?.realces || {})]) { const ver = guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
   SENAL?.apuntar(guiaActual && realceDe(guiaActual.control) && !REC.activo ? mallasFlecha(guiaActual) : null);
   $("preparar").classList.toggle("guiada", guiaActual?.control === "preparar");
-  if (guiaActual?.control === "preparar" && !$("preparar").open && !$("alternativos").open) $("preparar").open = true;
+  if (guiaActual?.control === "preparar" && !$("preparar").open && $("mas").hidden) $("preparar").open = true;
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() ? 1 : 0;
   camara.updateMatrixWorld();
-  uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
+  if (LUZ.cuadro({ boca: MQ ? MQ.puntoBoca() : vF.set(0, 0.137, 0), brillo: MQ ? MQ.brillo() : { amarilla: 0, azul: 0, alto: 0.02 }, cerillo: MQ?.cerilloEstado(), camara, alto: renderer.domElement.clientHeight || 1, dt, t: t / 1000 })) sucio = true;
   const temblando = TEMBLOR.pintar(escena, camara);
   if (temblando) sucio = true;      // el aire sobre lo caliente se sigue moviendo
   hallar?.(s);
@@ -1244,6 +1265,7 @@ function iniciar() {
   if (iniciado) return;
   iniciado = true;
   $("b-sonido").hidden = false; $("portada").hidden = true; $("escena").hidden = false;
+  if (!CAPTURA && quiereSonido() && !sonidoActivo()) sonido();      // «Empezar» fue un toque: aquí el navegador ya deja sonar
   $("lienzo").appendChild(renderer.domElement);
   ajustar();
   new ResizeObserver(() => { ajustar(); CAM?.limites(); if (!orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); }).observe($("lienzo"));
@@ -1254,7 +1276,7 @@ function iniciar() {
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => todosTocables(), volver: () => irA("completa"),
     lejos: () => { const p = poseVista("completa"); return p.p.distanceTo(p.t); },
     marco: true, cambio, activo: () => !viaje && !gesto, libre: (ev) => !bajoElDedo(ev) && !(E.conocer && parteEn(ev)) });
-  irA("completa", true);
+  irA(CAPTURA && CAPTURA !== "entrada" ? "completa" : "entrada", true);
   conectarToques();
   const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   crearPintor(cargador);
@@ -1267,17 +1289,17 @@ function iniciar() {
     prepararModelo();
     TEMBLOR.firme(sonda);
     {
-      PR = crearPracticas({ escena, camara, cargador, MQ, TUBO, aviso, cambio, peligro, foco, rodear, aPantalla, rayo, rc, materialNPR, contorno, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, HUMO_OSCURO, brilloCalor,
+      PR = crearPracticas({ escena, camara, cargador, MQ, TUBO, aviso, cambio, peligro, foco, rodear, aPantalla, rayo, rc, materialNPR, contorno: () => null, vibrar, MANO, MANO_IZQ, calorEn, TEMBLOR, VAPOR, HUMO_OSCURO, brilloCalor,
         contornoRealce: (o) => contorno(o, 0.0017, matRealcePr ||= materialRealce()) });
       prepararKit();
-      empezarDe(null);
+      alumbrar();
+      const conEntrada = !CAPTURA || CAPTURA === "entrada";
+      if (conEntrada) ENTRADA.empezar(); else empezarDe(null);
       $("cargando").hidden = true;
-      irA("completa", true);
+      irA(conEntrada ? "entrada" : "completa", true);
       cambio();
       limitarTexturas(escena, CAL.p.texturas);
-      if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       document.dispatchEvent(new Event("mechero-listo"));
-      bienvenida({ clave: "mechero-bienvenida-v1", pieza: "el mechero", alCerrar: misterio });
       if (MANO.encendida) setTimeout(() => { MANO.cargar(); MANO_IZQ.cargar(); }, 800);   // después del arranque: no pesa en él
     }
   }).catch((e) => { $("cargando").textContent = "No se pudo cargar el mechero."; reportar(e, "mechero"); });
@@ -1285,17 +1307,20 @@ function iniciar() {
 }
 
 // salir de la página con el mechero encendido es dejarlo solo
-document.addEventListener("visibilitychange", () => { if (document.hidden && E.encendido && GUIAME) pulso("solo"); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && E.encendido && GUIAME && !ENTRADA.activa) pulso("solo"); });
 // botones
 $("empezar").addEventListener("click", iniciar);
 $("practica").addEventListener("change", (ev) => elegirPractica(ev.target.value));
-document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
+document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => { irA(b.dataset.vista); if (innerWidth < innerHeight) abrirMas(false); }));
+$("b-mas").addEventListener("click", () => abrirMas($("mas").hidden));
+$("mas-cerrar").addEventListener("click", () => abrirMas(false));
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("mas").hidden) abrirMas(false); });
 document.querySelectorAll("#preparar [data-listo]").forEach((b) => b.addEventListener("click", () => {
   const k = b.dataset.listo; E[k] = !E[k]; S.suena("preparar.marca"); vibrar(8); pintarPreparar(); tocoAlgo();
   if (LISTA.every((x) => E[x])) setTimeout(() => { $("preparar").open = false; cambio(); }, 600);
 }));
 // un panel a la vez: «Prepárate», «Controles alternativos» y Conocer (mono, 17 dic: uno encima del otro tapaban el lienzo y los botones)
-for (const [a, b] of [["preparar", "alternativos"], ["alternativos", "preparar"]]) $(a).addEventListener("toggle", () => { if (!$(a).open) return; if ($(b).open) $(b).open = false; if (E.conocer) modoConocer(false); });
+for (const [a, b] of [["preparar", "alternativos"], ["alternativos", "preparar"]]) $(a).addEventListener("toggle", () => { if (!$(a).open) return; if (a === "preparar") abrirMas(false); if ($(b).open) $(b).open = false; if (E.conocer) modoConocer(false); });
 // controles alternativos (cerrados): lo mismo que con la mano en el 3D
 $("a-manos").checked = MANO.encendida;
 $("a-manos").addEventListener("change", (ev) => { for (const m of [MANO, MANO_IZQ]) { m.encender(ev.target.checked); if (ev.target.checked) m.cargar(); } cambio(); });
@@ -1320,14 +1345,18 @@ $("b-recorrido").addEventListener("click", abrirRecorrido);
 $("rec-ant").addEventListener("click", () => irParte(REC.i - 1));
 $("rec-sig").addEventListener("click", () => irParte(REC.i + 1));
 $("ficha-cerrar").addEventListener("click", () => { if (REC.activo) salirRecorrido(); else { $("ficha").hidden = true; RES.quitar(); } });
-$("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
+$("b-prueba").addEventListener("click", () => { ENTRADA.salir(); abrirMas(false); PRUEBA?.abrir(true); });
 $("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
 $("b-resumen").addEventListener("click", () => abrirResumen(true));
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
 $("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); for (const T of Object.values(TLAMATINI)) T.olvidar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
-$("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
+// el sonido empieza con «Empezar», salvo que la última vez lo haya silenciado o tenga el volumen en cero
+const CLAVE_SONIDO = "mechero-sonido-v1";
+function quiereSonido() { try { return localStorage.getItem(CLAVE_SONIDO) !== "no" && volumenActual() > 0; } catch { return volumenActual() > 0; } }
+function sonido() { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); return on; }
+$("b-sonido").addEventListener("click", () => { const on = sonido(); try { localStorage.setItem(CLAVE_SONIDO, on ? "si" : "no"); } catch { /* sin almacenamiento: no se recuerda */ } });
 
 // solo para capturas y pruebas automáticas
 window.__mechero = {
@@ -1393,7 +1422,7 @@ window.__mechero = {
     if (que === "sonda") return this.puntoQue(aPantalla(sonda.localToWorld(new THREE.Vector3(0.055, 0, 0))), (h) => h.control === "sonda");
     if (que === "boca") return aPantalla(MQ.puntoBoca().clone());
     if (que === "canon") return this.puntoQue(aPantalla(MQ.puntoBoca().clone().add(new THREE.Vector3(0, -0.04, 0))), (h) => h.control === "mechero");
-    if (que === "collarin_eje") return aPantalla(partes.mechero_collarin.getWorldPosition(new THREE.Vector3()));   // el centro del giro
+    if (que === "collarin_eje") return aPantalla(centroAnillo());   // el centro del giro
     // la punta de la palanca en el plano de la mesa (sin «:», donde está ahora y sus grados; con «:g», a g grados), como en la separación
     if (que.startsWith("llave_punta")) {
       const pal = partes.mechero_llave_palanca, piv = pal.getWorldPosition(new THREE.Vector3()), d = pal.localToWorld(new THREE.Vector3(1, 0, 0)).sub(piv);
@@ -1480,6 +1509,7 @@ window.__mechero = {
   cerillo3d: () => ({ cola: partes.mechero_cerillo.localToWorld(new THREE.Vector3(-0.0225, 0, 0)).toArray(), cabeza: MQ.cabezaMundo().toArray(), agarre: partes.mechero_cerillo.localToWorld(new THREE.Vector3(-0.015, 0, 0)).toArray() }),
   enCalor: (p) => enCalor(new THREE.Vector3(...p)), calorMano: () => Math.round(calorMano), cuadrosRojos: () => cuadrosRojos, aireEn: (p) => Math.round(aireEn(new THREE.Vector3(...p))), agarreMundo: () => MANO.puntoAgarre()?.toArray(), boca: () => MQ.puntoBoca().toArray(),
   pxPorMm, bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }), vista: () => vistaNormal,
+  entrada: () => ENTRADA.activa, misterio, luz: () => LUZ, abrirMas,
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ, tla: () => TLA, temblorActivo: () => TEMBLOR.activo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, gesto: () => gesto && { ...gesto, mech: !!gesto.mech }, mano: () => MANO.estado(), manoIzq: () => MANO_IZQ.estado(), chispas: () => CERILLO.cuenta().chispas, cerilloFuera: () => +MQ.cabezaMundo().distanceTo(partes.mechero_caja_cerillos.getWorldPosition(new THREE.Vector3())).toFixed(4), cajaYBase: () => { const c = new THREE.Box3().setFromObject(partes.mechero_caja_cerillos), b = new THREE.Box3().setFromObject(partes.mechero_base), cc = c.getCenter(new THREE.Vector3()), bc = b.getCenter(new THREE.Vector3()); return { sep: +(Math.hypot(cc.x - bc.x, cc.z - bc.z) - (b.max.x - b.min.x) / 2 - Math.hypot(c.max.x - c.min.x, c.max.z - c.min.z) / 2).toFixed(4), y: +c.min.y.toFixed(4), toca: c.intersectsBox(b) }; }, cer: () => ({ fase: CER.fase, s: +CER.s.toFixed(4), k: +CER.k.toFixed(3), sobre: Math.round(CER.sobre) }),
   agarrePantalla: (izq) => { const p = (izq ? MANO_IZQ : MANO).puntoAgarre(); return p && aPantalla(p); }, estiloManos: (e) => { MANO.ponerEstilo(e); MANO_IZQ.ponerEstilo(e); cambio(); return MANO.estilo; },

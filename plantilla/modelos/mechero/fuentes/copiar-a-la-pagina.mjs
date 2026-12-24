@@ -9,7 +9,7 @@ const P = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".."), pagin
 export const COPIAS = [[join(P, "datos-instrumentos", "mechero.json"), "mechero.json"], [join(P, "modelos", "mechero", "mechero.glb"), "mechero.glb"],
   // los tres niveles de Tlahcuilo (niveles.json); mechero.glb ya no lo pide esta página
   ...["ligera", "alta", "deluxe"].map((n) => [join(P, "modelos", "mechero", `mechero-${n}.glb`), `mechero-${n}.glb`]),
-  [join(P, "modelos", "mechero", "portada.webp"), "portada.webp"],
+  ...["portada.webp", "portada-ancha.webp"].map((n) => [join(P, "modelos", "mechero", n), n]),
   // prácticas 2 y 3 (16 dic): se piden solo al elegir la práctica
   [join(P, "modelos", "capsula", "capsula.glb"), "capsula.glb"], [join(P, "modelos", "pinzas", "pinzas.glb"), "pinzas.glb"],
   [join(P, "modelos", "tubo-ensayo", "tubo-ensayo.glb"), "tubo-ensayo.glb"]].map(([de, a]) => [de, a, join(pagina, a)]);

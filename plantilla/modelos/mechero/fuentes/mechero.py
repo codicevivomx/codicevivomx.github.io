@@ -552,11 +552,10 @@ c.render([P["mechero_caja_cerillos"], P["mechero_cerillo"]], os.path.join(CAPTUR
 pose(0, 90, FLAMAS[2:])
 c.render(cuerpo + [P["mechero_flama_amarilla"]], os.path.join(CAPTURAS, "frente-flama-amarilla.jpg"), 700, (0.0, -1.0, 0.10))
 c.render([P["mechero_collarin"], marca((0.055, 0, 0.020)), marca((-0.022, 0, 0.085))], os.path.join(CAPTURAS, "cerca-collarin-cerrado.jpg"), 1100, (0.25, -1.0, 0.30))
-# apagado (estado del .glb): collarín cerrado, llave cerrada; para la silueta y la portada, sin flama
+# apagado (estado del .glb): collarín cerrado, llave cerrada; para la silueta, sin flama. La portada la hace portada.mjs
 pose(0, 0, ())
 c.render(heroe, os.path.join(CAPTURAS, "apagado.jpg"), 1100, (0.45, -1.0, 0.55))
 c.revision.render_silueta(cuerpo, [mesa] + [P[n] for n in FLAMAS], os.path.join(CAPTURAS, "silueta-400.png"), 400)
-c.portada(heroe, [mesa], os.path.join(CARPETA, "portada.webp"), alto=1200)
 for n in FLAMAS:
     P[n].hide_render = False
 c.informe(cuenta, heroe)

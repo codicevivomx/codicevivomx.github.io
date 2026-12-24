@@ -247,10 +247,24 @@ if (va("arranque")) {
   await hastaQue(() => evalua("__mechero.listo()"), 30000); await w(2000);
   anota("arranca desde la portada", await evalua("__mechero.listo() && document.getElementById('cargando').hidden"));
   anota("el kit entiende todo el archivo de datos", (await M("L.faltan")).length === 0 && (await M("L.sinEntender")).length === 0, { faltan: await M("L.faltan"), sinEntender: await M("L.sinEntender") });
-  anota("estado inicial: apagado, llave y collarín cerrados, cerillo en su caja, sin prepararse", (await E("tipo_de_flama")) === "apagada" && (await E("llave")) === 0 && (await E("collarin")) === 0 && (await E("cerillo")) === "guardado" && !(await M("estado().persona_lista")));
+  // 24 dic (etapa 1, entrada.js): la flama amarilla que dejó el maestro; lo único que responde es el collarín
+  const ve = (id) => evalua(`!!document.getElementById("${id}")?.getClientRects().length`);
+  anota("entrada: la flama ya está encendida y es amarilla, con el collarín cerrado y el gas abierto por el maestro", (await M("entrada()")) && (await E("tipo_de_flama")) === "luminosa" && (await E("collarin")) === 0 && (await E("llave")) === 90 && !(await M("estado().persona_lista")));
+  anota("entrada: solo la señal del collarín y la línea del maestro; ninguna tarjeta ni «Más» abiertos", (await ve("senal-collarin")) && /tu maestro/.test(await evalua("document.getElementById('entrada-linea').textContent")) && !(await ve("mas")) && !(await ve("preparar")) && !(await ve("pasos")) && !(await evalua("!!document.getElementById('misterio')")));
   anota("la vista 3D no está vacía", !(await M("sonda3d()"))?.plano);
-  anota("sin botones sueltos: los controles del mechero están solo en «Controles alternativos»", await evalua("!document.getElementById('alternativos').open && ['a-cerillo','a-gas','a-aire','a-manguera'].every((i) => document.getElementById(i).closest('details#alternativos'))"));
+  anota("sin botones sueltos: los controles del mechero están solo en «Más», en «Controles alternativos»", await evalua("!document.getElementById('alternativos').open && ['a-cerillo','a-gas','a-aire','a-manguera'].every((i) => document.getElementById(i).closest('#mas details#alternativos'))"));
   await foto("cel-inicio.png");
+  { const l = await P("palanca"); await toque(l.x, l.y); anota("entrada: la llave no responde y dice quién la cuida", (await E("llave")) === 90 && /maestro/.test(await aviso()), { aviso: await aviso(), llave: await E("llave") }); }
+  { const c = await P("collarin"); await arrastrar(c.x, c.y, 240, 0, 12); }                                   // de más: la flama se apaga
+  anota("entrada: con demasiado aire se apaga, el gas se cierra al momento y no llega a oler", await hastaQue(async () => !(await E("encendido")) && (await E("llave")) === 0, 3000) && !(await E("huele_a_gas")), { aviso: await aviso(), collarin: await E("collarin") });
+  anota("entrada: el maestro la vuelve a dejar encendida y amarilla", await hastaQue(async () => (await E("tipo_de_flama")) === "luminosa" && (await E("collarin")) === 0, 8000));
+  { const c = await P("collarin"); await arrastrar(c.x, c.y, 100, 0, 12); }
+  anota("entrada: seguir la señal (100 px de lado) la deja azul", (await E("tipo_de_flama")) === "azul", { collarin: await E("collarin") });
+  anota("entrada: al soltar con la flama azul sale el misterio, y la señal se quita", await hastaQue(() => evalua("!!document.getElementById('misterio')?.open"), 6000) && !(await ve("senal-collarin")) && !(await M("entrada()")));
+  anota("entrada: sin errores contados (no era su encendido)", Object.keys((await M("sesion()")).errores).length === 0, { errores: (await M("sesion()")).errores });
+  await foto("cel-azul-misterio.png");
+  await cel();
+  anota("estado inicial de la práctica: apagado, llave y collarín cerrados, cerillo en su caja, sin prepararse", (await E("tipo_de_flama")) === "apagada" && (await E("llave")) === 0 && (await E("collarin")) === 0 && (await E("cerillo")) === "guardado" && !(await M("estado().persona_lista")));
 }
 
 // ---------------------------------------------------------------- toques reales en el 3D
@@ -312,7 +326,7 @@ if (va("niveles")) {
   };
   const toca = {}, azules = {};
   await abrir(360, 800, true, "?captura=1");
-  await evalua("(document.getElementById('alternativos').open = true, document.getElementById('nivel-sel').scrollIntoView({ block: 'center' }), true)"); await w(400);
+  await evalua("(__mechero.abrirMas(true), document.getElementById('alternativos').open = true, document.getElementById('nivel-sel').scrollIntoView({ block: 'center' }), true)"); await w(400);
   const bot = JSON.parse(await evalua("JSON.stringify([...document.querySelectorAll('#nivel-sel button')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.height)]; }))"));
   anota("niveles: los cuatro botones caben a 360 px y miden al menos 44 px de alto", bot.length === 4 && bot.every(([a, b, h]) => a >= 0 && b <= 360 && h >= 44), { bot });
   await foto("cel-360-selector.png");
@@ -787,11 +801,12 @@ if (va("ancho")) {
     const ok = (m) => m.sw <= an && m.bw <= an && !m.malos.length;
     const r = {};
     r["manos, panel cerrado"] = await mide();
-    const sm = JSON.parse(await evalua("JSON.stringify(document.querySelector('#alternativos summary').getBoundingClientRect())"));
+    await evalua("(__mechero.abrirMas(true), 1)"); await w(300); r["manos, «Más» abierto"] = await mide();       // 24 dic: los controles alternativos viven en «Más»
+    const sm = JSON.parse(await evalua("JSON.stringify((document.querySelector('#alternativos summary').scrollIntoView({ block: 'center' }), document.querySelector('#alternativos summary').getBoundingClientRect()))"));
     await toque(sm.x + sm.width / 2, sm.y + sm.height / 2); await w(400); r["manos, panel abierto"] = await mide();
-    const c = JSON.parse(await evalua("JSON.stringify(document.getElementById('a-manos').getBoundingClientRect())")); await toque(c.x + c.width / 2, c.y + c.height / 2); await w(400);
+    const c = JSON.parse(await evalua("JSON.stringify((document.getElementById('a-manos').scrollIntoView({ block: 'center' }), document.getElementById('a-manos').getBoundingClientRect()))")); await toque(c.x + c.width / 2, c.y + c.height / 2); await w(400);
     r["sin manos, panel abierto"] = await mide();
-    await toque(sm.x + sm.width / 2, sm.y + sm.height / 2); await w(400); r["sin manos, panel cerrado"] = await mide();
+    await evalua("(document.getElementById('alternativos').open = false, __mechero.abrirMas(false), 1)"); await w(400); r["sin manos, panel cerrado"] = await mide();
     await reinicia(LISTO); await sacarYRaspar(); await w(600); r["sin manos, cerillo prendido"] = await mide();
     for (const [k, m] of Object.entries(r)) anota(`ancho ${an} px · ${k}: nada más ancho que la pantalla, sin desplazamiento de lado`, ok(m), m);
   }
@@ -959,11 +974,11 @@ if (va("zonas")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
   await evalua("__mechero.irA('completa', true)"); await w(400); await evalua("__mechero.irA('flama', true)"); await w(700);
   { const z2 = await M("zonas()"); anotaZ("vista «Flama» (con Guíame): alambre y flama sin la tarjeta encima", dentroDe(recorta(z2.alambre, [z2.flama[0] - 40, -1e4, z2.flama[2] + 40, 1e4]), z2.libre) && dentroDe(z2.flama, z2.libre) && !cruza(z2.flama, z2.tarjeta), z2); }
   await evalua("__mechero.abrirGuia(false)"); await w(300);
-  // (d) vista «Raspar» con el cerillo afuera: un aviso va arriba, sin tapar caja, lija ni cerillo; la mano ≤ 1/3 de la pantalla
+  // (d) vista «Raspar» con el cerillo afuera: un aviso va abajo (24 dic), sin tapar caja, lija ni cerillo; la mano ≤ 1/3 de la pantalla
   await reinicia(LISTO); await vista("raspar"); await sacar(); await w(600);
   await evalua("__mechero.aviso('Muy despacio: así no prende. Raspa el cerillo de un jalón rápido sobre la lija.')"); await w(400);
   { const z3 = await M("zonas()"), pant = AN * AL;
-    anotaZ("aviso en la franja de arriba, sin tapar caja, cerillo ni lija", z3.aviso && z3.aviso[3] <= AL * 0.3 && !cruza(z3.aviso, z3.caja) && !cruza(z3.aviso, z3.cerillo), z3);
+    anotaZ("aviso abajo, sobre la fila de botones, sin tapar caja, cerillo ni lija", z3.aviso && z3.aviso[1] >= AL * 0.6 && !cruza(z3.aviso, z3.caja) && !cruza(z3.aviso, z3.cerillo), z3);
     anotaZ("vista «Raspar»: la mano no ocupa más de un tercio de la pantalla", z3.mano && area(recorta(z3.mano, z3.lienzo)) <= pant / 3, { mano: z3.mano, fraccion: +(area(recorta(z3.mano || [0, 0, 0, 0], z3.lienzo)) / pant).toFixed(2) });
     await foto(`zonas-${AN}-raspar.png`); }
 }
@@ -1047,7 +1062,7 @@ if (va("contorno")) {
 
 if (va("extras")) {
   // mono (17 dic): «Prepárate» y «Controles alternativos» no quedan abiertos a la vez (uno encima del otro tapaban el lienzo)
-  { await cel(); await reinicia({}); await evalua("document.querySelector('#preparar > summary').click()"); await w(200); await evalua("document.querySelector('#alternativos > summary').click()"); await w(200);
+  { await cel(); await reinicia({}); await evalua("document.querySelector('#preparar > summary').click()"); await w(200); await evalua("(__mechero.abrirMas(true), document.querySelector('#alternativos > summary').click())"); await w(200);
     const ab = JSON.parse(await evalua("JSON.stringify([document.getElementById('preparar').open, document.getElementById('alternativos').open])"));
     anota("«Prepárate» y «Controles alternativos» no quedan abiertos a la vez", ab[1] && !ab[0], { preparar: ab[0], alternativos: ab[1] });
     await evalua("document.getElementById('b-conocer').click()"); await w(200);
@@ -1425,9 +1440,10 @@ if (va("tubo")) { pasoVisto = "grupo tubo";
 
 // ---------------------------------------------------------------- Tlamatini, Amatl y «¿Por qué?» (23 dic)
 if (va("motores")) {
-  await abrir(360, 800, true, "?bienvenida=0", 3);        // sin «captura»: sale el misterio, después de «Empezar»
-  await evalua("(document.getElementById('empezar').click(), 1)"); await hastaQue(() => evalua("__mechero.listo() && !!document.getElementById('misterio')"), 40000); await w(600);
-  anota("misterio: sale al abrir, con su pregunta", (await evalua("document.getElementById('misterio-titulo')?.textContent || ''")).startsWith("¿Dónde calienta"));
+  await abrir(360, 800, true, "", 3);        // sin «captura»: la entrada, y el misterio después de la flama azul
+  await evalua("(document.getElementById('empezar').click(), 1)"); await hastaQue(() => evalua("__mechero.listo() && __mechero.entrada()"), 40000); await w(1200);
+  { const c = await P("collarin"); await arrastrar(c.x, c.y, 100, 0, 12); } await hastaQue(() => evalua("!!document.getElementById('misterio')"), 8000); await w(600);
+  anota("misterio: sale después de la flama azul, con su pregunta", (await evalua("document.getElementById('misterio-titulo')?.textContent || ''")).startsWith("¿Dónde calienta"));
   await foto("cel360-misterio.png");
   await botonPaso("document.querySelector('#misterio button[value=investigar]')"); await w(600);
   anota("misterio: «Investigar» abre Guíame", (await M("guia()")).activa && !(await evalua("!!document.getElementById('misterio')")));

@@ -14,4 +14,13 @@ Q.llave = 40; const p0 = puestas; M.gas.tomar({ a: 0 }); assert.equal(puestas, p
 const en = (g) => ({ clientX: 40 * Math.cos(g * Math.PI / 180), clientY: 40 * Math.sin(g * Math.PI / 180) });
 M.aire.tomar(en(90)); for (let g = 90; g >= -5; g -= 5) M.aire.mover(en(g)); assert.equal(Q.collarin, 90); M.aire.soltar();
 M.sonda.tomar({ clientY: 100 }); for (let y = 100; y <= 200; y += 0.5) M.sonda.mover({ clientY: y }); assert.equal(mm, 120); for (let y = 200; y >= -300; y -= 5) M.sonda.mover({ clientY: y }); assert.equal(mm, 180); assert.equal(M.sonda.tope, "max"); M.sonda.soltar();
+// de lado, como un anillo (mechero, 24 dic): arrastrar por el frente hacia la derecha abre el aire hasta la flama azul (23 a 76 grados)
+// sin pasarse, y la vuelta de siempre, lejos del eje, sigue abriéndolo todo
+const L = crearMandos({ MQ: () => MQ, anguloLlave: (e) => e.a, centroCollarin: () => ({ x: 0, y: 0 }), deLado: true });
+const lleva = (x0, x1, y) => { Q.collarin = 0; L.aire.tomar({ clientX: x0, clientY: y }); for (let i = 1; i <= 30; i++) L.aire.mover({ clientX: x0 + (x1 - x0) * i / 30, clientY: y }); L.aire.soltar(); return Q.collarin; };
+for (const [a, b, y] of [[0, 70, 0], [0, 90, 6], [-10, 80, 3], [-40, 60, 0], [5, 110, 8], [0, 150, 0]]) { const v = lleva(a, b, y); assert.ok(v > 23 && v < 76, `de ${a} a ${b} px: ${v}`); }
+assert.equal(lleva(60, -60, 0), 0);
+{ Q.collarin = 14; L.aire.tomar({ clientX: -20, clientY: 0 }); L.aire.mover({ clientX: 20, clientY: 3 }); assert.ok(Math.abs(Q.collarin - 14) <= 15, "junto al eje no brinca"); L.aire.soltar(); }
+Q.collarin = 0; const vuelta = (g) => ({ clientX: 60 * Math.cos(g * Math.PI / 180), clientY: 60 * Math.sin(g * Math.PI / 180) });
+L.aire.tomar(vuelta(120)); for (let g = 120; g >= 25; g -= 5) L.aire.mover(vuelta(g)); assert.equal(Q.collarin, 90); L.aire.soltar();
 assert.deepEqual(M.maitl().revisar, []); console.log("mandos: bien");

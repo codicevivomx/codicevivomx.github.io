@@ -58,7 +58,8 @@ export { texturaSuave };
 // y se pone al rojo en el centro según su temperatura (telaC).
 // mesa(OL) (23 dic): lo demás que la página calienta con esta flama (el tubo de ensayo del mechero, tubo.js). Se llama antes del primer
 // paso, para declararlo en la misma mesa de Ollin; regresa { reponer() }, que se llama cuando la mesa vuelve a su principio.
-export function crearQuemador({ partes, escena, camara, lienzo, contenedor, aviso = () => {}, cambio = () => {}, activo = () => true, rodear = null, obstaculo = () => null, mesa = null }) {
+// viva (24 dic): la flama con volumen y el paso de amarilla a azul sin ningún brinco; hoy solo el mechero, que está en penumbra.
+export function crearQuemador({ partes, escena, camara, lienzo, contenedor, aviso = () => {}, cambio = () => {}, activo = () => true, rodear = null, obstaculo = () => null, mesa = null, viva = false }) {
   const Q = { ...INICIAL };
   // paso() le pasa a Ollin la llave, el collarín y si arde. De ahí salen el tipo de flama, cuándo se apaga la que sopla
   // (23 dic), el gas que se junta y se dispersa, y los sonidos continuos (19 dic, recetas de docs/sonido.md §0).
@@ -87,7 +88,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   const reposo = { p: cerillo.position.clone(), q: cerillo.quaternion.clone(), padre: cerillo.parent };
   // 18:25: las flamas son de shader (flama.js); las del .glb (polígonos) quedan ocultas. Una para el mechero, una chica
   // para el cerillo y otra para la flama calada (adentro del tubo, junto a la boquilla)
-  const FL = crearFlama({ base: 0.0052 }), FLc = crearFlama({ base: 0.0012 }), FLk = crearFlama({ base: 0.002 });
+  const FL = crearFlama({ base: 0.0052, viva }), FLc = crearFlama({ base: 0.0012, viva }), FLk = crearFlama({ base: 0.002, viva });
   escena.add(FL.malla, FLc.malla, FLk.malla);
   const flamaCerillo = FLc.malla, calada = FLk.malla;
   for (const f of [...flamaAzul, flamaAmarilla]) f.visible = false;
@@ -133,7 +134,9 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   const calor = () => (Q.tipo_de_flama === "azul" ? 1 : Q.tipo_de_flama === "luminosa" ? 0.35 : Q.tipo_de_flama === "sopla" ? 0.5 : Q.tipo_de_flama === "calada" ? 0.1 : 0);
   // qué tan azul se ve (0 amarilla … 1 azul): cambia parejo con el aire, pero se decide con el mismo límite que tipo() (22 dic:
   // con el collarín a 25° se leía «flama azul» y todavía se veía una punta naranja)
-  const mezclaDe = (a) => (Q.tipo_de_flama === "luminosa" ? 0.45 * THREE.MathUtils.smoothstep(a, 0.05, AIRE_AZUL) : 0.88 + 0.12 * THREE.MathUtils.smoothstep(a, AIRE_AZUL, 0.6));
+  // viva: una sola curva, sin corte; la última punta amarilla se apaga justo en el límite de Ollin (0.85 en flama.js)
+  const mezclaDe = viva ? (a) => 0.85 * THREE.MathUtils.smoothstep(a, 0, AIRE_AZUL) + 0.15 * THREE.MathUtils.smoothstep(a, AIRE_AZUL, 0.6)
+    : (a) => (Q.tipo_de_flama === "luminosa" ? 0.45 * THREE.MathUtils.smoothstep(a, 0.05, AIRE_AZUL) : 0.88 + 0.12 * THREE.MathUtils.smoothstep(a, AIRE_AZUL, 0.6));
   const altoLibre = (m) => THREE.MathUtils.lerp(0.150, 0.062, m) * alturaFlama();   // m: la flama sin nada encima
 
   // ---- el cerillo: en la caja, encendido en la mano, en la boca
@@ -364,7 +367,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
       FL.poner({ base: puntoBoca(), tms, camara, mezcla: m, sopla, techo, abre: obs?.abre,
         alto: altoLibre(m) * (1 - 0.2 * sopla),
         ancho: THREE.MathUtils.lerp(0.0125, 0.0082, m) * (0.75 + 0.25 * h),
-        cono: THREE.MathUtils.smoothstep(a, 0.15, 0.7) * (1 - 0.3 * sopla), conoAlto: 0.027 * h,
+        cono: THREE.MathUtils.smoothstep(a, viva ? 0.12 : 0.15, viva ? 0.5 : 0.7) * (1 - 0.3 * sopla), conoAlto: 0.027 * h,
         despegue: sopla ? 0.01 + 0.004 * Math.sin(tms / 40) + 0.002 * Math.sin(tms / 17) : 0 });
     }
     { const k = brilloCalor(telaC, matRojo.color); matRojo.opacity = 0.9 * k;
@@ -447,6 +450,9 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     // el tiempo de la mesa: s de este cuadro, adelantar y parar, y cuánto falta (s) para que el tubo del mechero se enfríe
     mundo: OL, dtMundo: () => dtMundo, adelantar, adelantando, parar, faltaEnfriar: () => (Q.tubo_caliente && !Q.encendido ? Math.max(0, FRIO_S - tFrio) : 0),
     calor, techo: () => obstaculo()?.y ?? Infinity,
+    // cuánta luz da la flama que se está dibujando (luz.js): la de hollín, la azul y su alto (m)
+    brillo: () => { const v = FL.malla.visible, h = alturaFlama(), am = 1 - THREE.MathUtils.smoothstep(mezcla, 0, 0.85);
+      return calada.visible ? { amarilla: 0, azul: 0.15, alto: 0.01 } : { amarilla: v ? am : 0, azul: v ? (1 - am) * h * (Q.tipo_de_flama === "sopla" ? 0.7 : 1) : 0, alto: v ? altoLibre(mezcla) : 0.02 }; },
     // lo que se ve de la flama, para las pruebas: la malla (m del mundo), su altura libre, cuánto se abre, qué tan azul y la tela
     flamaMedidas: () => { const v = FL.malla.visible; FL.malla.updateMatrixWorld(true); const c = v ? new THREE.Box3().setFromObject(FL.malla) : null;
       return { visible: v, arriba: v ? c.max.y : null, boca: puntoBoca().y, alto: FL.U.uAlto.value, abre: FL.U.uAbre.value, mezcla, techo: obstaculo()?.y ?? null, tela_c: telaC, rojo: rojoTela[1].visible ? matRojo.opacity : 0 }; },

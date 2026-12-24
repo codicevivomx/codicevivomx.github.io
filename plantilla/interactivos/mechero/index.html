@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- arranque rápido (estándar §16): la portada, los modelos y los datos se piden primero, a la vez que el código -->
-<link rel="preload" as="image" href="portada.webp" fetchpriority="high">
+<link rel="preload" as="image" href="portada.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="portada-ancha.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="laboratorio.webp">
+<meta name="theme-color" content="#0a0d13">
 <link rel="preload" as="fetch" href="mechero-ligera.glb" crossorigin>
 <link rel="preload" as="fetch" href="mechero.json" crossorigin>
-<title>Mechero de Bunsen · demo · Códice Vivo</title>
+<title>Mechero de Bunsen · Amoxtli</title>
 <meta name="description" content="Enciende un mechero de Bunsen como en el laboratorio: prepárate, revisa la manguera, cerillo primero y luego el gas, abre el collarín hasta la flama azul y encuentra el punto más caliente.">
 <!-- carcasa común de los instrumentos (kit): estilos y tema; luego lo propio del mechero -->
 <link rel="stylesheet" href="../kit/demo.css">
@@ -29,49 +32,42 @@
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./mechero.js" : "./armado/mechero.js");</script>
 <!-- armado:fin -->
 </head>
-<body class="mechero ax" data-tema="claro">
+<body class="mechero ax" data-tema="oscuro">
 <main id="app">
 
   <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
   <section id="portada" class="portada">
-    <img src="portada.webp" alt="Mechero de Bunsen de latón sobre su base, con la llave del gas, la manguera y una caja de cerillos" width="720" height="900">
+    <picture>
+      <source media="(min-aspect-ratio: 1/1)" srcset="portada-ancha.webp" width="2112" height="960">
+      <img src="portada.webp" alt="Un mechero de Bunsen encendido sobre la mesa de un laboratorio en penumbra. Su flama amarilla es la única luz" width="1080" height="1920">
+    </picture>
     <div class="portada-texto">
-      <p class="sobre">Códice Vivo · demo · Química</p>
+      <p class="sobre">Amoxtli · Química</p>
       <h1>El mechero de Bunsen</h1>
-      <p>Enciéndelo como en el laboratorio: cerillo primero y luego el gas; abre el collarín hasta la flama azul y encuentra el punto más caliente.</p>
+      <p>La flama ya está encendida, pero es amarilla. Cámbiala con tu mano.</p>
       <button id="empezar" class="boton principal" type="button">Empezar</button>
-      <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
     </div>
   </section>
 
   <section id="escena" class="escena" hidden>
-    <div id="lienzo" class="lienzo" aria-label="Mechero de Bunsen en 3D sobre la mesa, con la llave del gas, la manguera, una caja de cerillos y un alambre con pinzas sobre la boca del tubo. Raspa el cerillo en la caja deslizando el dedo rápido un cerillo y arrástralo a la boca; gira la palanca roja de la llave; arrastra de lado el collarín; arrastra el alambre arriba o abajo; toca la manguera para revisarla. Los mismos pasos tienen botones en «Controles alternativos»"></div>
+    <div id="lienzo" class="lienzo" aria-label="Mechero de Bunsen en 3D sobre la mesa, con la llave del gas, la manguera, una caja de cerillos y un alambre con pinzas sobre la boca del tubo. Arrastra de lado el collarín; gira la palanca roja de la llave; saca un cerillo de su caja, ráspalo con un trazo rápido y llévalo a la boca; arrastra el alambre arriba o abajo; recorre la manguera con el dedo para revisarla. Los mismos pasos tienen botones en «Más», «Controles alternativos»"></div>
+    <!-- una fila arriba: cómo está la flama (y el sonido, al final del documento) -->
     <header class="barra">
-      <h1>El mechero</h1>
-      <p id="estado" class="estado" aria-live="polite">Apagado</p>
-      <div class="barra-fila">
-        <label class="practica-sel">Práctica
-          <select id="practica" aria-label="Práctica">
-            <option value="encender">Encender</option>
-            <option value="combustion">Combustión completa e incompleta</option>
-            <option value="tubo">Calentar un tubo de ensayo</option>
-          </select>
-        </label>
-        <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
-      </div>
+      <h1 class="solo-lector">El mechero de Bunsen</h1>
+      <p id="estado" class="estado" aria-live="polite"><span id="e-flama">Apagado</span><span id="e-llave"></span><span id="e-aire"></span><span id="e-alambre"></span></p>
     </header>
-    <nav id="vistas" class="vistas" aria-label="Acercar a">
-      <button type="button" data-vista="completa" aria-pressed="true">Ver todo</button>
-      <button type="button" data-vista="flama">Flama</button>
-      <button type="button" data-vista="collarin">Collarín</button>
-      <button type="button" data-vista="llave">Llave</button>
-    </nav>
+    <!-- la entrada (entrada.js): un arco delante del collarín y qué hacer -->
+    <div id="senal-collarin" class="senal-collarin" hidden>
+      <svg viewBox="-20 -20 100 50" aria-hidden="true"><path class="halo" d="M-6 14C28 21 64 15 80-5M66-3l14-2 3 13" /><path class="arco" d="M-6 14C28 21 64 15 80-5M66-3l14-2 3 13" /></svg>
+      <i class="dedo" aria-hidden="true"></i>
+      <p id="senal-texto" aria-live="polite">Gira el collarín</p>
+    </div>
     <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
     <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
     <p id="cargando" class="cargando">Cargando el mechero…</p>
     <p id="pista" class="pista">Prepárate · revisa la manguera · raspa un cerillo y llévalo a la boca · abre el gas</p>
     <!-- prepararse (lo que se hace antes con el propio cuerpo y la mesa): tarjeta del kit -->
-    <details id="preparar" class="preparar">
+    <details id="preparar" class="preparar" hidden>
       <summary><span>Prepárate</span> <b id="preparar-n">0 de 4</b></summary>
       <div class="preparar-lista" role="group" aria-label="Antes de encender">
         <button type="button" data-listo="listo_cabello" aria-pressed="false">Cabello recogido</button>
@@ -80,7 +76,28 @@
         <button type="button" data-listo="listo_mesa" aria-pressed="false">Mesa despejada</button>
       </div>
     </details>
-    <details id="alternativos" class="alternativos m-alternativos">
+    <!-- «Más»: todo lo que no es el paso de ahora -->
+    <section id="mas" class="mas" aria-label="Más" hidden>
+      <label class="mas-practica">Práctica
+        <select id="practica">
+          <option value="encender">Encender</option>
+          <option value="combustion">Combustión completa e incompleta</option>
+          <option value="tubo">Calentar un tubo de ensayo</option>
+        </select>
+      </label>
+      <div class="mas-fila">
+        <button id="b-conocer" class="boton" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es">Conocer</button>
+        <button id="b-prueba" class="boton" type="button" aria-haspopup="dialog">Ponte a prueba</button>
+        <button id="b-resumen" class="boton" type="button" aria-haspopup="dialog">Resumen</button>
+      </div>
+      <div id="vistas" class="mas-vistas" role="group" aria-labelledby="vistas-titulo">
+        <b id="vistas-titulo">Acercar a</b>
+        <button type="button" data-vista="completa" aria-pressed="true">Ver todo</button>
+        <button type="button" data-vista="flama" aria-pressed="false">Flama</button>
+        <button type="button" data-vista="collarin" aria-pressed="false">Collarín</button>
+        <button type="button" data-vista="llave" aria-pressed="false">Llave</button>
+      </div>
+    <details id="alternativos" class="alternativos">
       <summary>Controles alternativos</summary>
       <div class="mandos">
         <button id="a-manguera" class="boton" type="button">Revisar la manguera</button>
@@ -101,6 +118,8 @@
         </div>
       </div>
     </details>
+      <button id="mas-cerrar" class="boton" type="button">Cerrar</button>
+    </section>
     <div class="zona-conocer">
     <div id="tiempo" class="tiempo" hidden>
       <button id="b-adelantar" class="boton" type="button">Adelantar el tiempo</button>
@@ -138,11 +157,11 @@
       <button id="pasos-cerrar" class="cerrar" type="button" aria-label="Cerrar la guía">×</button>
       <button id="pasos-pastilla" class="pasos-pastilla" type="button" aria-label="Abrir la guía">Paso 1</button>
     </section>
+    <!-- una fila abajo -->
     <nav class="acciones" aria-label="Acciones">
-      <button id="b-guia" class="boton" type="button" aria-pressed="false">Guíame</button>
-      <button id="b-resumen" class="boton" type="button" aria-haspopup="dialog">Resumen</button>
-      <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es">Conocer</button>
-      <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto">Ponte a prueba</button>
+      <p id="entrada-linea" class="entrada-linea" hidden>La flama la dejó encendida tu maestro.</p>
+      <button id="b-guia" class="boton principal" type="button" aria-pressed="false">Guíame</button>
+      <button id="b-mas" class="boton" type="button" aria-expanded="false" aria-controls="mas">Más</button>
     </nav>
   </section>
 

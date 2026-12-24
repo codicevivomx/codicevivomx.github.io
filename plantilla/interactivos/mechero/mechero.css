@@ -1,120 +1,189 @@
-/* mechero de Bunsen: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
-.ficha::before { content: "Parte del mechero"; }
-.barra { right: 64px; }
+/* Mechero de Bunsen: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css).
+   24 dic (etapa 1 de la pieza modelo): el laboratorio en penumbra ocupa toda la pantalla y la flama es la luz. Una fila arriba, una
+   abajo y lo demás en «Más». Los colores son los de la interfaz 1.0 en oscuro; aquí solo se corrige lo que el kit pinta para lo claro.
+   #app adelante: le gana a los fondos claros de kit/tema.css sin tocarlo. */
+html:has(body.mechero) { background: #0a0d13; }
+body.mechero { background: #0a0d13; --coral: #6fd0ff; --coral-osc: #a9e2ff; }   /* la guía y los avisos, claros sobre lo oscuro */
+#app .escena { background: #0a0d13; }
+#app .escena::after { display: none; }               /* sin panel a la derecha: la mesa llega a la orilla */
+#app .lienzo { right: 0; }
+#app .lienzo canvas:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; }
+.mechero button:focus-visible, .mechero summary:focus-visible, .mechero select:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+/* el azul de los botones es fondo, no letra: como letra sobre lo oscuro no llega a 4.5 a 1 */
+.mechero :is(.paso-num, .prueba-num, .kit-bienvenida-num, .conocer-banda button.secundario, .boton[aria-pressed="true"]), .mechero .conocer-banda span::before, .mechero .ficha::before { color: var(--otra); }
+.mechero .conocer-banda button.secundario { box-shadow: inset 0 0 0 2px var(--otra); }
+.mechero :is(.conocer-banda button:not(.secundario), .recorrido button:not(.cerrar), .porque-escalones button[aria-pressed="true"], .prueba-op[data-estado="bien"], .pasos-lista li[data-estado="hecho"]) { color: var(--acento-tinta); }
+.mechero :is(.boton[aria-pressed="true"]) { border-color: var(--otra); }
+.mechero :is(.pasos-lista li, .pasos-riel) { background: var(--v-hueco); }
+.mechero .cerrar { background: var(--v-hueco); }
+.mechero :is(.paso-num, .prueba-num, .kit-bienvenida-num, .pasos-barra, .pasos-lista li, .pasos-pastilla, .cajon-nota, .kit-respuesta-campo, .kit-respuesta-nota, .paso-nota, .ficha-lineas dt, .conocer-banda, .conocer-banda button) { font-size: var(--t-chica); }
+.mechero .ficha::before { content: "Parte del mechero"; font-size: var(--t-chica); }
 
-/* «Prepárate» (izquierda) y «Controles alternativos» (derecha), debajo de las vistas */
-.preparar, .m-alternativos { position: absolute; top: calc(var(--arriba) + 178px); z-index: 4; color: var(--tinta); }
-.preparar { left: 10px; max-width: calc(50vw - 16px); }
-.m-alternativos { right: 10px; }
-.preparar summary, .m-alternativos summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px;
-  padding: 0 12px; border-radius: var(--r-control); font: 600 var(--t-chica) var(--ui); background: var(--v-denso); border: 0;
-  color: var(--v-tinta); box-shadow: var(--v-sombra); }
+/* ---------------------------------------------------------------- portada: el laboratorio a oscuras y la flama; el texto, sobre la mesa */
+#app .portada { display: block; padding: 0; background: #0a0d13; overflow: hidden; }
+#app .portada img, #app .entrada-previa img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none !important; object-fit: cover; filter: none; opacity: 1; }
+#app .entrada-previa { transition: opacity .5s; }
+#app .portada-texto { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; gap: 10px; padding: 96px 20px calc(var(--abajo) + 10px); justify-items: center; text-align: center;
+  background: linear-gradient(to top, rgb(8 11 17 / .95) 50%, rgb(8 11 17 / .72) 72%, transparent); }
+#app .portada h1 { font-size: 32px; color: var(--tinta); text-wrap: balance; }
+#app .portada p:not(.sobre) { max-width: 24em; font-size: var(--t-texto); color: var(--tinta-2); }
+#app .sobre { padding: 0; border: 0; background: none; font-size: var(--t-chica) !important; color: var(--tinta-2) !important; }
+#app .sobre::before { background: #ffb347; box-shadow: 0 0 10px 2px #ff8c1a99; }
+#app .portada .boton { min-width: min(100%, 280px); }
+#app .cargando { right: 16px; bottom: calc(var(--abajo) + 20px); top: auto; width: max-content; margin: 0 auto; padding: 8px 16px; border-radius: 999px; background: var(--v-denso); color: var(--tinta); z-index: 1; }
+
+/* ---------------------------------------------------------------- una fila arriba: la flama y el sonido */
+#app .barra { left: 0; right: 0; padding: var(--arriba) 12px 0; }
+#app .estado { margin: 0; min-height: 44px; display: inline-flex; align-items: center; white-space: pre; padding: 0 14px; border: 0; background: var(--v-denso); color: var(--tinta); font-size: var(--t-chica); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#app .sonido-btn { top: var(--arriba); right: 12px; border: 0; background: var(--v-denso); color: var(--tinta); box-shadow: none; font-size: var(--t-chica); }
+@media (max-width: 599px) {
+  #app .sonido-btn { padding: 0; width: 44px; justify-content: center; } #app .sonido-btn::after { content: none; }
+  #e-llave, .estado:has(#e-alambre:not(:empty)) #e-aire { display: none; }      /* en 360 px caben la flama y un dato: el del paso */
+}
+
+/* ---------------------------------------------------------------- una fila abajo: qué pasa (o Guíame) y «Más» */
+#app .acciones { left: 0; right: 0; width: auto; display: flex; align-items: center; gap: 8px; padding: 0 12px var(--abajo); z-index: 5; pointer-events: none; }
+#app .acciones > * { pointer-events: auto; }
+#app .acciones > .boton { flex: 1 1 0; min-height: 52px; padding: 0 18px; font-size: var(--t-texto); white-space: nowrap; border: 0; box-shadow: none; }
+#app .acciones > .boton:not(.principal) { background: var(--v-denso); }
+#app .acciones > #b-mas { flex: 0 0 auto; min-width: 92px; }
+#app .acciones > .boton[aria-pressed="true"], #app .acciones > .boton[aria-expanded="true"] { background: var(--hoja-3); color: var(--tinta); }
+.entrada-linea { flex: 1 1 auto; margin: 0; min-height: 52px; display: flex; align-items: center; padding: 6px 14px; border-radius: var(--r-control); background: var(--v-denso); color: var(--tinta); font: 600 var(--t-chica)/1.3 var(--ui); }
+#app .pista { display: none; }
+
+/* «Más» */
+.mas { position: absolute; left: 12px; right: 12px; bottom: calc(var(--abajo) + 62px); z-index: 6; max-height: min(62dvh, 560px); overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 14px; padding: 14px;
+  border-radius: var(--r-tarjeta); background: var(--hoja); border: 1px solid var(--raya); color: var(--tinta); box-shadow: 0 18px 50px #000a; font: 600 var(--t-chica)/1.3 var(--ui); animation: subir .2s ease-out; }
+.mas-practica { display: grid; gap: 6px; color: var(--tinta-2); }
+.mas select { width: 100%; min-height: 48px; padding: 0 12px; border-radius: var(--r-chico); border: 1px solid var(--borde); background: var(--hoja-2); color: var(--tinta); font: 600 var(--t-chica) var(--ui); }
+.mas .boton { min-height: 48px; padding: 6px 10px; border-radius: var(--r-chico); border: 0; background: var(--hoja-2); box-shadow: none; font-size: var(--t-chica); }
+.mas-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mas-vistas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.mas-vistas b { grid-column: 1 / -1; font-weight: 600; color: var(--tinta-2); }
+.mas-vistas button { min-height: 44px; padding: 0 4px; border: 0; border-radius: var(--r-chico); background: var(--hoja-2); color: var(--tinta); font: 600 var(--t-chica) var(--ui); cursor: pointer; }
+.mas-vistas button[aria-pressed="true"] { background: var(--hoja-3); box-shadow: inset 0 0 0 2px var(--otra); }
+/* «Controles alternativos»: lo mismo que con la mano en el 3D, con botones */
+.mas .alternativos { color: var(--tinta); }
+.mas .alternativos summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-chico); background: var(--hoja-2); color: var(--tinta); font: 600 var(--t-chica) var(--ui); }
+.mas .alternativos summary::after { content: "▾"; }
+.mas .alternativos[open] summary::after { content: "▴"; }
+.mas .alternativos .mandos { position: static; transform: none; width: auto; max-height: none; margin: 8px 0 0; padding: 0; gap: 8px; overflow: visible; background: none; border: 0; box-shadow: none; }
+.mas .alternativos:not([open]) .mandos { display: none; }
+.mas .boton:disabled, .m-altura button:disabled { opacity: 1; color: var(--tinta-2); background: none; box-shadow: inset 0 0 0 1px var(--raya); cursor: default; }
+.m-altura { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px; border-radius: var(--r-chico); background: var(--hoja-2); color: var(--tinta); }
+.m-altura button { width: 48px; height: 44px; border: 0; border-radius: var(--r-chico); background: var(--hoja-3); color: var(--tinta); font: 700 16px var(--ui); cursor: pointer; }
+.m-altura span { text-align: center; font: 700 var(--t-chica)/1.2 var(--ui); font-variant-numeric: tabular-nums; }
+.m-calidad { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 0; }
+.m-calidad label { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; cursor: pointer; }
+.m-calidad input { width: 22px; height: 22px; accent-color: var(--acento); }
+.m-calidad select { width: auto; }
+.nivel-sel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.nivel-sel button { min-height: 44px; padding: 0 4px; border: 0; border-radius: var(--r-chico); background: var(--hoja-2); color: inherit; font: 600 var(--t-chica) var(--ui); cursor: pointer; }
+.nivel-sel button[aria-pressed="true"] { background: var(--tinta); color: var(--tinta-reves); }
+.nivel-sel button.en-uso { text-decoration: underline; text-underline-offset: 3px; }
+.nivel-estado:empty { display: none; }
+
+/* ---------------------------------------------------------------- la señal de la entrada: un arco delante del collarín, por donde va el dedo */
+.senal-collarin { position: absolute; z-index: 2; width: 0; height: 0; pointer-events: none; transform: scale(var(--k, 1)); }
+.senal-collarin svg { position: absolute; left: -20px; top: -24px; width: 100px; height: 50px; overflow: visible; transition: opacity .25s; }
+.senal-collarin path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.senal-collarin .halo { stroke: #05070bcc; stroke-width: 7; }
+.senal-collarin .arco { stroke: #fff; stroke-width: 2.6; }
+.senal-collarin .dedo { position: absolute; left: 0; top: -4px; width: 18px; height: 18px; border-radius: 50%; background: #ffffffe6; box-shadow: 0 0 0 5px #ffffff40, 0 0 0 1px #05070b; offset-path: path("M-6 14C28 21 64 15 80 -5"); offset-anchor: center; offset-rotate: 0deg; animation: girar-dedo 2.4s cubic-bezier(.45, 0, .3, 1) infinite; }
+@keyframes girar-dedo { 0% { offset-distance: 0%; opacity: 0; } 14% { opacity: 1; } 70% { offset-distance: 100%; opacity: 1; } 84%, 100% { offset-distance: 100%; opacity: 0; } }
+.senal-collarin p { position: absolute; left: 0; top: 100px; transform: translateX(-28%); margin: 0; padding: 8px 14px; border-radius: 999px; background: var(--v-denso); color: var(--tinta); font: 650 var(--t-texto)/1.2 var(--ui); white-space: nowrap; transition: opacity .2s; }
+.senal-collarin.sin-arco svg, .senal-collarin.sin-arco .dedo, .senal-collarin.vacia p { opacity: 0; animation: none; }
+
+/* ---------------------------------------------------------------- «Prepárate»: solo cuando toca (mechero.js), sobre la fila de abajo */
+.preparar { position: absolute; left: 12px; bottom: calc(var(--abajo) + 62px); z-index: 4; color: var(--tinta); }
+.preparar summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; width: max-content; min-height: 44px; padding: 0 14px; border-radius: var(--r-control); background: var(--v-denso); color: var(--tinta); font: 600 var(--t-chica) var(--ui); }
 .preparar summary::-webkit-details-marker { display: none; }
-.preparar summary b { font-variant-numeric: tabular-nums; color: var(--tinta); }
+.preparar summary b { font-variant-numeric: tabular-nums; }
 .preparar.completo summary b { color: var(--bien); }
 .preparar.completo summary b::after { content: " ✓"; }
-.preparar.guiada summary { box-shadow: 0 0 0 3px var(--acento); }
-.preparar-lista { display: grid; gap: 6px; margin-top: 6px; width: min(64vw, 240px); padding: 8px; border-radius: var(--r-tarjeta);
-  background: var(--hoja); border: 1px solid var(--raya); }
-.preparar-lista button { min-height: 44px; padding: 6px 12px 6px 36px; border-radius: var(--r-chico); border: 0; text-align: left;
-  position: relative; background: var(--hoja-2); color: var(--tinta); font: 600 var(--t-chica) var(--ui); cursor: pointer; }
-.preparar-lista button::before { content: ""; position: absolute; left: 10px; top: 50%; width: 16px; height: 16px; margin-top: -9px;
-  border-radius: 5px; border: 2px solid var(--borde); }
+.preparar.guiada summary { box-shadow: 0 0 0 3px var(--coral); }
+.preparar-lista { position: absolute; left: 0; bottom: calc(100% + 6px); display: grid; gap: 6px; width: min(70vw, 260px); padding: 8px; border-radius: var(--r-tarjeta); background: var(--hoja); border: 1px solid var(--raya); }
+.preparar-lista button { min-height: 44px; padding: 6px 12px 6px 38px; border-radius: var(--r-chico); border: 0; text-align: left; position: relative; background: var(--hoja-2); color: var(--tinta); font: 600 var(--t-chica) var(--ui); cursor: pointer; }
+.preparar-lista button::before { content: ""; position: absolute; left: 11px; top: 50%; width: 16px; height: 16px; margin-top: -9px; border-radius: 5px; border: 2px solid var(--borde); }
 .preparar-lista button[aria-pressed="true"] { background: var(--hoja-3); }
 .preparar-lista button[aria-pressed="true"]::before { border-color: var(--tinta); background: var(--tinta); box-shadow: inset 0 0 0 2px var(--hoja); }
+.escena.enfoque .preparar, .escena:has(#mas:not([hidden])) .preparar, .escena:has(#ficha:not([hidden])) .preparar { display: none; }
 
-.m-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; left: auto; bottom: auto; transform: none;
-  width: min(78vw, 300px); background: var(--hoja); border-color: var(--raya); border-radius: var(--r-tarjeta); box-shadow: none; }
-.m-alternativos .boton { width: 100%; }
-.m-alternativos .boton:disabled { opacity: .45; }
-.escena.enfoque .m-alternativos, .escena.enfoque .preparar { display: none; }
-/* subir y bajar el alambre (control alternativo del arrastre) */
-.m-altura { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px; border-radius: var(--r-control);
-  background: var(--hoja-2); color: var(--tinta); }
-.m-altura button { width: 44px; height: 44px; border: 0; border-radius: var(--r-chico); background: var(--hoja-3); color: var(--tinta); font: 700 16px var(--ui); cursor: pointer; }
-.m-altura span { text-align: center; font: 700 var(--t-chica)/1.2 var(--ui); font-variant-numeric: tabular-nums; }
+/* ---------------------------------------------------------------- avisos, Guíame, fichas y lo que sale sobre la fila de abajo */
+/* el aviso deja pasar los toques a la escena (12:40, Gato: se quedaba con el trazo del cerillo); solo su × los recibe */
+#app .escena .aviso { top: auto !important; bottom: calc(var(--abajo) + 64px); left: 12px; right: 12px; width: auto; max-width: 560px; margin: 0 auto; padding: 12px 48px 12px 16px; z-index: 7; pointer-events: none;
+  background: var(--hoja); color: var(--tinta); border: 1px solid var(--raya); border-left: 4px solid var(--coral); font: 600 var(--t-chica)/1.35 var(--ui); box-shadow: 0 12px 34px #000a; }
+#app .escena .aviso button { pointer-events: auto; width: 44px; height: 44px; right: 0; opacity: 1; }
+.raspando .escena .aviso button { pointer-events: none; }
+#app .escena:has(#preparar:not([hidden])) .aviso, #app .escena:has(.porque-boton:not([hidden])) .aviso, #app .escena:has(#tiempo:not([hidden])) .aviso { bottom: calc(var(--abajo) + 116px); }
+#app .escena:has(#preparar[open]) .aviso { bottom: calc(var(--abajo) + 348px) !important; }      /* la lista de «Prepárate» abierta mide 236 px: el aviso va encima de ella */
+#app .pasos { top: calc(var(--arriba) + 54px); background: var(--v-denso); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#app .pasos[data-lado="abajo"] { top: auto; bottom: calc(var(--abajo) + 64px); }
+#app .paso-texto { font-size: 16px; }
+#app .zona-conocer { left: 12px; right: 12px; width: auto; top: auto; bottom: calc(var(--abajo) + 64px); }
+#app .escena:has(#preparar:not([hidden])) .zona-conocer { bottom: calc(var(--abajo) + 114px); }
+#app .zona-conocer:has(.ficha:not([hidden])), #app .zona-conocer:has(> .cv-porque.abierto) { bottom: var(--abajo); }
+#app .etiqueta-linea { right: 0; width: 100%; }
 
-/* sin prepararse: el borde se chamusca un momento */
-.escena.chamusca::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-  box-shadow: inset 0 0 60px 18px color-mix(in srgb, var(--ojo) 55%, transparent); animation: chamusca .9s ease-out forwards; }
-@keyframes chamusca { from { opacity: 1; } to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .escena.chamusca::after { animation-duration: .01s; } }
-
-/* con Guíame abierto la tarjeta del paso ocupa ese lugar: la fila baja junto a los botones y sus paneles abren hacia arriba */
-.escena:has(#pasos:not([hidden])) :is(.preparar, .m-alternativos) { top: auto; bottom: calc(var(--abajo) + 86px); }
-.escena:has(#pasos:not([hidden])) .preparar-lista { position: absolute; left: 0; bottom: calc(100% + 6px); margin: 0; }
-.escena:has(#pasos:not([hidden])) .m-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
-.escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) :is(.preparar, .m-alternativos) { display: none; }   /* no encima de la ficha */
-/* 23 dic: en PC, con Guíame, quedaba encima de «Resumen». Va arriba de las dos filas de botones del panel */
 @media (min-aspect-ratio: 1/1) {
-  .escena:has(#pasos:not([hidden])) .m-alternativos { bottom: 200px; }
-  .escena:has(#pasos:not([hidden])):has(.cv-porque.abierto) .m-alternativos { visibility: hidden; }
-  .m-alternativos[open] .mandos { max-height: calc(100vh - 410px); overflow: auto; }   /* abierto, tampoco tapa esos botones */
-  /* 24 dic: la tarjeta de Guíame empieza debajo de «Práctica» (kit/arranque.js mide --barra-abajo) y los pasos van solo con
-     su número, como en separación: con nombre salían cortados y la tarjeta tapaba el soporte */
-  #app .pasos { top: calc(var(--barra-abajo, 148px) + 10px); }
+  #app .portada-texto { top: 0; right: auto; width: min(46%, 760px); align-content: center; justify-items: start; text-align: left; gap: 16px; padding: 24px 24px 24px clamp(28px, 6vw, 120px); background: linear-gradient(to right, rgb(8 11 17 / .86) 40%, transparent); }
+  #app .portada h1 { font-size: clamp(40px, 4.4vw, 76px); }
+  #app .barra { padding: 20px 28px 0; }
+  #app .sonido-btn { top: 20px; right: 28px; }
+  #app .acciones { justify-content: flex-end; padding: 0 28px 20px; }
+  #app .acciones > .boton { flex: 0 0 auto; min-width: 150px; }
+  #app .acciones > #b-mas { min-width: 110px; }
+  .entrada-linea { flex: 0 0 auto; margin-right: auto; padding: 6px 18px; font-size: var(--t-texto); }
+  .mas { left: auto; right: 28px; width: 400px; bottom: 84px; max-height: calc(100dvh - 170px); }
+  .preparar { left: 28px; bottom: 20px; }
+  #app .escena:has(#preparar[open]) .aviso { bottom: 316px !important; }
+  #app .escena .aviso, #app .escena:has(#preparar:not([hidden])) .aviso, #app .escena:has(.porque-boton:not([hidden])) .aviso, #app .escena:has(#tiempo:not([hidden])) .aviso { bottom: 88px; margin: 0; right: auto; left: 28px; max-width: min(520px, 40vw); font-size: var(--t-texto); }
+  #app .pasos { left: 28px; top: 80px; right: auto; }
+  #app .zona-conocer, #app .escena:has(#preparar:not([hidden])) .zona-conocer, #app .zona-conocer:has(.ficha:not([hidden])), #app .zona-conocer:has(> .cv-porque.abierto) { left: auto; right: 28px; width: 340px; bottom: 88px; }
+  #app .escena:has(.ficha:not([hidden])) .acciones { visibility: visible; }
+  /* los pasos van solo con su número, como en separación: con nombre salían cortados y la tarjeta tapaba el soporte (24 dic) */
   .mechero .pasos-lista li { flex: 1 0 calc(100% / 7 - 6px); font-size: 0; }
   .mechero .pasos-lista li::before { font-size: var(--t-chica); content: counter(paso); }
   .mechero .pasos-lista li[data-estado="hecho"]::before { content: "✓"; }
 }
-/* proyector: lo propio de la página crece como lo del kit, y el botón baja porque ahí las vistas ocupan más */
+/* proyector: todo crece junto */
 @media (min-width: 1600px) {
-  body.mechero { --t-chica: 20px; }
-  .m-alternativos { top: 222px; }
-  .preparar-lista { width: 300px; }
-  .preparar summary, .m-alternativos summary { min-height: 56px; padding: 0 18px; }
-  .m-alternativos[open] .mandos { width: 400px; max-height: calc(100vh - 490px); }
-}
-/* 360 px: que quepan los dos de la fila */
-@media (max-width: 380px) { .preparar summary, .m-alternativos summary { padding: 0 8px; } }
-/* «Calidad» (15 dic): el interruptor de las manos holograma */
-.m-calidad { display: flex; flex-direction: column; gap: 4px; padding: 4px; font: var(--t-chica)/1.3 var(--ui); }
-.m-calidad label { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 600 var(--t-chica) var(--ui); cursor: pointer; }
-.m-calidad input { width: 20px; height: 20px; accent-color: var(--tinta); }
-.nivel-sel { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--r-control); background: var(--hoja-2); }
-.nivel-sel button { min-height: 44px; min-width: 44px; padding: 0 6px; border: 0; border-radius: var(--r-chico); background: transparent; color: inherit; font: 600 var(--t-chica) var(--ui); cursor: pointer; }
-.nivel-sel button[aria-pressed="true"] { background: var(--tinta); color: var(--tinta-reves); }
-.nivel-sel button.en-uso { text-decoration: underline; text-underline-offset: 3px; }
-.nivel-estado:empty { display: none; }
-.m-calidad select { min-height: 44px; padding: 0 8px; font: 600 var(--t-chica) var(--ui); border: 1px solid var(--borde); border-radius: var(--r-chico); background: var(--hoja); color: var(--tinta); }
-
-/* 12:40 (Gato, en su cel): cerrado, el panel seguía maquetado y salía ~150 px por la derecha: la página quedaba más ancha
-   que la pantalla y se desplazaba de lado. Cerrado no existe. */
-.m-alternativos:not([open]) .mandos { display: none; }
-
-/* 12:40 (Gato: «raspar no funciona»): tras un raspado fallido el aviso quedaba encima de la caja y se quedaba con el
-   siguiente trazo. El aviso deja pasar los toques a la escena; solo su botón de cerrar los recibe. */
-.escena .aviso { pointer-events: none; }
-.escena .aviso button { pointer-events: auto; }
-.raspando .escena .aviso button { pointer-events: none; }
-
-/* 18:25 (Gato: «los avisos y la mano tapan la acción»): en el cel el aviso va en la franja de arriba, entre el título y las
-   vistas (sobre la barra de estado mientras dura), nunca encima de la pieza que se usa. !important: kit/paneles.js lo
-   bajaba al primer hueco sin botones, que era el centro de la escena 3D (pedido a A en docs/carriles/C.md). */
-@media (max-aspect-ratio: 1/1) {
-  .escena .aviso { top: calc(var(--arriba) + 44px) !important; left: 12px; right: 12px; max-height: 80px; overflow: hidden;
-    padding: 8px 44px 8px 12px; font-size: 13px; line-height: 1.25; }
+  body.mechero { --t-chica: 20px; --t-texto: 24px; }
+  #app .estado, #app .sonido-btn { min-height: 56px; height: 56px; }
+  #app .acciones > .boton, .entrada-linea { min-height: 64px; }
+  #app .paso-texto { font-size: 24px; }
+  .mas { width: 520px; bottom: 100px; }
+  .mas .boton, .mas select, .mas .alternativos summary, .mas-vistas button, .nivel-sel button, .preparar summary, .preparar-lista button { min-height: 56px; }
+  .preparar-lista { width: 340px; }
+  #app .pasos { top: 92px; }
+  #app .escena .aviso { max-width: 760px; bottom: 104px !important; }
+  #app .escena:has(#preparar[open]) .aviso { bottom: 372px !important; }
+  #app .zona-conocer { width: 440px !important; bottom: 104px !important; }
+  .senal-collarin p { font-size: 17px; }                  /* la señal ya crece con --k */
 }
 
-/* 18 dic (Gato, en su cel): el texto de ayuda quedaba encima del mechero. La escena ya no se mete bajo él (franjaLibre en
-   mechero.js) y lleva fondo de papel para leerse sobre la mesa. */
-@media (max-aspect-ratio: 1/1) {
-  .mechero .pista { left: 12px; right: 12px; padding: 6px 10px; border-radius: var(--r-chico); background: var(--v-denso); }
+/* el misterio: en el celular abajo; en PC a la izquierda, donde estaba el título. La flama azul queda a la vista */
+.mechero .kit-bienvenida { background: linear-gradient(to top, rgb(5 7 11 / .8), rgb(5 7 11 / .12) 62%); }
+.mechero .kit-bienvenida::backdrop { background: none; }
+.mechero .kit-bienvenida-panel { background: var(--hoja); border-color: var(--raya); }
+.mechero .kit-bienvenida h2 { font-size: 24px; }
+.mechero .kit-bienvenida p.kit-bienvenida-texto { font-size: var(--t-texto); }
+@media (min-aspect-ratio: 1/1) {
+  .mechero .kit-bienvenida { place-items: center start; padding-left: clamp(28px, 6vw, 120px); background: linear-gradient(to right, rgb(5 7 11 / .75), rgb(5 7 11 / .08) 60%); }
 }
+@media (min-width: 1600px) { .mechero .kit-bienvenida-panel { width: 640px; padding: 28px; } .mechero .kit-bienvenida h2 { font-size: 34px; } }
 
-/* 16 dic: elegir la práctica (encender, combustión, tubo de ensayo); es de la lección, no del instrumento */
-.practica-sel { display: inline-flex; align-items: center; gap: .35em; font-size: var(--t-chica); }
-.practica-sel select { font: inherit; max-width: 12.5em; min-height: 44px; padding: 0 .5em; border-radius: var(--r-chico); border: 1px solid var(--borde); background: var(--hoja); color: inherit; }
+/* sin prepararse: el borde se chamusca un momento */
+#app .escena.chamusca::after { content: ""; display: block; position: absolute; inset: 0; width: auto; border: 0; background: none; pointer-events: none; z-index: 3; box-shadow: inset 0 0 60px 18px color-mix(in srgb, var(--ojo) 55%, transparent); animation: chamusca .9s ease-out forwards; }
+@keyframes chamusca { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #app .escena.chamusca::after { animation-duration: .01s; } }
 
-/* 23 dic: «Adelantar el tiempo» y el reloj que dice cuánto avanzó. Flota encima de .zona-conocer sin ocupar
-   lugar: si ocupara, la cámara se reacomodaría al salir o quitarse el botón, a medio gesto */
-.tiempo { position: absolute; left: 0; width: calc(100vw - 24px); bottom: calc(100% + 8px); display: flex; align-items: center; justify-content: center; gap: 8px; }
+/* 23 dic: «Adelantar el tiempo» y el reloj que dice cuánto avanzó. Flota encima de .zona-conocer sin ocupar lugar: si ocupara, la
+   cámara se reacomodaría al salir o quitarse el botón, a medio gesto */
+.tiempo { position: absolute; left: 0; width: 100%; bottom: calc(100% + 8px); display: flex; align-items: center; justify-content: center; gap: 8px; }
 .zona-conocer > .tiempo { pointer-events: none; }
-.tiempo .boton { pointer-events: auto; }
-@media (min-aspect-ratio: 1/1) { .tiempo { position: static; width: auto; } }   /* en PC la zona es el panel derecho y la cámara no la cuenta */
-.escena:has(#tiempo:not([hidden])) #pista { visibility: hidden; }   /* el renglón de ayuda cae en el mismo lugar */
+.tiempo .boton { pointer-events: auto; min-height: 44px; white-space: nowrap; }
+@media (min-aspect-ratio: 1/1) { .tiempo { justify-content: flex-end; } }
 .tiempo[hidden], .tiempo [hidden] { display: none; }
-.tiempo .boton { min-height: 44px; white-space: nowrap; }
 #resumen-cuaderno { margin-bottom: 8px; }
-.tiempo-reloj { padding: 6px 12px; border-radius: var(--r-chico); background: var(--hoja); border: 1px solid var(--raya);
-  color: var(--tinta); font: 700 var(--t-chica) var(--ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tiempo-reloj { padding: 6px 12px; border-radius: var(--r-chico); background: var(--hoja); border: 1px solid var(--raya); color: var(--tinta); font: 700 var(--t-chica) var(--ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
