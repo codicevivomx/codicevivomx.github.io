@@ -108,3 +108,12 @@ A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B
 - Pasaron `probar-ollin`, `probar-referencias-calor` y `probar-ollin-pagina` (Chrome).
 - Los clips de las cuatro pruebas no enseñan ni el lugar ni la temperatura: no hay que regrabarlos.
 - Lo demás sigue igual: espera las decisiones de Gato.
+
+## 24 dic 2026, tarde: seis carteleras
+
+- `plantilla/laboratorio/`: llegada (una sola vez; se repite con `?llegada`; el maestro no la ve) y carteleras de célula, flama, probeta, ciudad, canal y vacunas. Cada una tiene su clip y su orilla viva (`orillas.js`).
+- Visto a 433, 360, 1366 y 1920: sin botones chicos ni desborde, 63 a 80 cuadros por segundo en esta PC. **Sin probar** en un celular ni en un proyector de verdad.
+- El clip de la probeta va y viene sin llegar al agua: si se hundiera, enseñaría la respuesta de la predicción.
+- Escenas dibujadas, no a escala: el virus y los anticuerpos de `tomas/vacunas.html`. La greca de la ciudad es adorno, sin fuente.
+- «Abrir» busca los prototipos de célula, flama y canal; mientras no estén en la rama, lleva a la pieza del catálogo. El canal dice «En construcción» y su clip es el del 3D actual, hasta que Gato elija estilo.
+- Personajes: rama `prototipos/f-personajes`, carpeta `plantilla/interactivos/prototipo-personajes/` (su `LEER.md`).
