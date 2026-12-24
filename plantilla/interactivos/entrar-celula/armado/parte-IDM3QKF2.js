@@ -1,0 +1,1 @@
+var e="codice-lienzo-seguro";var n=()=>{try{return localStorage.getItem(e)==="1"}catch{return!1}},t=new URLSearchParams(location.search).get("seguro");if(t==="0")try{localStorage.removeItem(e)}catch{}var a={activo:t==="1"||t!=="0"&&n(),porVigia:!1};function c(r,o=a.activo){return r.getContext("2d",o?{willReadFrequently:!0}:void 0)}export{c as a};
