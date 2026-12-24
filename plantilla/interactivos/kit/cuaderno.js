@@ -187,7 +187,8 @@ export function crearCuaderno({ datos, pieza = datos?.id, nombre = datos?.nombre
   async function clic(e) {
     const b = /** @type {HTMLElement} */ (e.target).closest("button");
     if (armado && armado.b !== b) desarmar();                          // tocar otra cosa cancela
-    if (!b?.dataset.a || ocupado) return;                              // los toques sobre la red los atiende cuaderno-red.js
+    if (!b || ocupado) return;
+    if (!b.dataset.a) { dlg.querySelector(".cv-amatl-aviso").textContent = ""; return; }   // los toques sobre la red los atiende cuaderno-red.js
     if (b.dataset.seguro && !armado) { armado = { b, texto: b.textContent }; b.textContent = b.dataset.seguro; return; }   // borrar pide dos toques
     desarmar(); ocupado = true;
     try { await ACCIONES[b.dataset.a](b); }

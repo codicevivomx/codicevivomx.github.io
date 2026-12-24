@@ -5,7 +5,7 @@
 .cv-amatl, .cv-amatl-boton{ --am-fondo:var(--hoja); --am-hoja:var(--hoja-2); --am-encima:var(--hoja-3); --am-texto:var(--tinta); --am-suave:var(--tinta-2); --am-raya:var(--raya); --am-borde:var(--borde); --am-acento:var(--acento); --am-sobre:var(--acento-tinta); --am-peligro:var(--peligro); --am-velo:#0a0d12b8; }
 .cv-amatl, .cv-amatl-hoja{ --am-lienzo:#fff; --am-lapiz:#0d1015; }
 
-.cv-amatl-boton{ min-height:var(--toque); padding:var(--s2) var(--s4); border:0; border-radius:var(--r-control); background:var(--am-hoja); color:var(--am-texto); font:var(--peso) var(--t-chica)/1.2 Inter,system-ui,sans-serif; cursor:pointer; }
+.cv-amatl-boton.ax{ min-height:var(--toque); padding:var(--s2) var(--s4); border:0; border-radius:var(--r-control); background:var(--am-hoja); color:var(--am-texto); font:var(--peso) var(--t-chica)/1.2 Inter,system-ui,sans-serif; cursor:pointer; }
 .cv-amatl{ box-sizing:border-box; width:min(100%,calc(860px*var(--e))); max-width:none; height:100vh; height:100dvh; max-height:none; margin:0 auto; padding:0; border:0; background:var(--am-fondo); color:var(--am-texto); font:450 var(--t-texto)/1.4 Inter,system-ui,sans-serif; }
 .cv-amatl[open]{ display:flex; flex-direction:column; }
 .cv-amatl::backdrop{ background:var(--am-velo); }

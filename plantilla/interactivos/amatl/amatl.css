@@ -2,7 +2,7 @@
 html, body { height: 100%; margin: 0; }
 /* sin el crema de demo.css ni el café de Ajustes: aquí se ve la interfaz 1.0 */
 :root { --cv-aj-fondo: #fff; --cv-aj-texto: #0d1015; --cv-aj-suave: #465160; --cv-aj-borde: #6c7889; --cv-aj-renglon: #edf0f5; --cv-aj-acento: #2f4bff; }
-body { background: #edf0f5; }
+body { background: #dde3ec; }
 .am-pagina { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; height: 100dvh; padding: var(--arriba) 12px var(--abajo); }
 .am-barra { display: flex; align-items: center; gap: 6px; }
 .am-barra h1 { flex: 1; margin: 0; font-size: 14px; line-height: 1.15; }
@@ -16,7 +16,7 @@ body { background: #edf0f5; }
 /* en las piezas la tarjeta flota sobre el 3D; aquí va en la página */
 .am-lado .pasos { position: static; width: auto; padding: 10px 12px; }
 .am-lado .pasos-lista { display: flex; width: 100%; }
-@media (max-height: 700px) { .am-lado .pasos-lista { display: none; } }   /* cel bajo: el «Paso 2 de 6» basta y los vasos se ven */
+@media (max-height: 700px) { .am-lado .pasos-lista { display: none; } .am-pagina, .am-lado { gap: 6px; } }   /* cel bajo: el «Paso 2 de 6» basta y los vasos se ven */
 @media (min-aspect-ratio: 1/1) {
   .am-pagina { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(320px, 36%); column-gap: 20px; }
   .am-barra { grid-column: 1 / -1; } .am-barra h1 { flex: 1; font-size: 22px; }

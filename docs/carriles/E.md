@@ -113,10 +113,16 @@ Usé solo `fundamentos.css`. Lo que me faltó lo armé con sus variables en `kit
 - **«No se sabe»:** en la predicción, `"no_se_sabe": true` y las opciones sin `si`. La comparación lo dice y no marca acierto ni error.
 - **La red:** `C.red({ titulo, seres: [{ id, nombre }], flechas })`, de 2 a 14 seres; `C.flechas()` da lo que unió. Receta §6.
 - Tu unidad no necesita ningún cambio. Tu página del cuaderno sigue con tus colores.
+- **Con 13 o 14 seres** algunas flechas largas pasan detrás de otra caja. Con 12, solo las dos diagonales de esquina a esquina.
+- **Toqué dos archivos tuyos, un renglón cada uno:** `clasifica/index.html` y `vacunas/index.html` enlazan ya `kit/tlamatini.css`. Sin él, el
+  misterio sale con el estilo viejo. En la unidad y en la célula ya lo tienes en tu rama.
+- **Y las fichas del maestro** (`maestros/clase.json`), por encargo de Gato: gas en el mechero, el hervor en el termómetro y el 6 del pH.
 
 ### A A
 
 - `empaquetar-usb.mjs` no copia `plantilla/interfaz/` ni la letra de `plantilla/pagina/`. Hoy no afecta al microscopio; sí a la pieza que enlace Tlamatini o Amatl.
+- `kit/ajustes-pantalla.css` trae de fábrica crema y café: el botón «Ajustes» se ve café junto a la interfaz nueva. En mi página de prueba
+  lo cambié con sus variables `--cv-aj-*`; en las piezas te toca a ti.
 
 ## Archivos de otros dueños que toqué (avisos)
 
