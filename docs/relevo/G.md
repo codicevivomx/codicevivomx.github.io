@@ -8,34 +8,34 @@
 > 4. Todo lo pesado va con turno del semáforo, aunque no abra Chrome ni Blender.
 
 - **Cómo se cumple:** `T/dia-claro/fuentes/pesado.py` envuelve cada paso y, dentro de un turno, corta solo. `python probar-pesado.py` lo comprueba sin gastar memoria (12 s, sin turno).
-- **Pesado aquí** es todo lo que usa la tarjeta de video, abre Chrome o Blender, o pasa de unos segundos: `ciudad.py`, `vuelo.py`, `choques.py`, `visto.py`, `volar.py`, `arcilla.py`, `empaca_vuelo.py`, `prueba-sombras.mjs`, `prueba-dibujo.mjs`, `captura.mjs` y los videos. Uno tras otro, nunca en paralelo. Ligero: editar, `node --check`, `prueba-abre.mjs` y `agua/prueba.mjs`.
+- **Pesado aquí** es todo lo que usa la tarjeta de video, abre Chrome o Blender, o arma geometría: `ciudad.py`, `vuelo.py`, `choques.py`, `visto.py`, `volar.py`, `arcilla.py`, `empaca_vuelo.py`, `captura.mjs` y los videos. Uno tras otro, nunca en paralelo. Medidas como ligeras (menos de 10 s y 0.3 GB), pero en la vuelta van igual dentro del turno: `prueba-dibujo.mjs` y `prueba-sombras.mjs`. Ligero: editar, `node --check`, `ruta.py`, `prueba-abre.mjs` y `agua/prueba.mjs`.
 - **Por qué:** el 24 dic, de 00:18 a 00:26, un video con `volar.py` guardó en memoria lo de cada cuadro. Dos copias llegaron a 22 GB cada una, llenaron memoria y disco y afectaron a D y a la fila de todos.
 
-## Encargo vigente (Gato, 23 dic; tal cual)
-> G · Día claro aprobado como dirección. Dos cuadros espectaculares
-> 1. CORRIGE
-> - El humo del Popocatépetl parece un remolino suelto: debe salir del cráter, abrirse y deshacerse con el viento.
-> - La ciudad se lee como una fila de cajas. Dale profundidad: varias filas, alturas distintas, patios, techos de zacate, muelles, canales que entran y árboles entre las casas.
-> - Escalinata: más contraste. Tu fuente dice basalto con lechada de cal; muestra piedra donde se pisa y sombra en cada peralte.
-> - Borde de la plataforma, abajo: textura estirada.
-> - Une bien el cuello y el cuerpo de la serpiente.
-> - Hojas de cerca con volumen.
-> - En 390 px los mandos tapan la serpiente: encuadra arriba de ellos y usa la interfaz 1.0 (origin/diseno/pagina 9fef2aab, docs/adoptar-interfaz.md).
-> 2. EL VUELO. Une los dos cuadros en un solo recorrido de unos 25 segundos: a ras del agua, junto a la canoa; pasa sobre los tules y la orilla; entra a la ciudad por un canal; sube y descubre la plaza; termina al pie, junto a la serpiente. Sin cortes ni pantalla de carga. Se puede pausar, regresar y mirar alrededor. Con «reducir movimiento», vistas fijas.
->    Construye solo lo que la cámara ve y carga por partes mientras avanza.
-> 3. Primero enséñale a Gato el recorrido en arcilla, sin texturas, para aprobar la cámara. No te detengas en las correcciones mientras contesta.
-> Topes: 150,000 triángulos y 200 llamadas en cualquier momento; 8 MB en total. Tres niveles.
-> Reglas: semáforo; sin personas; sin créditos; lo que no tenga fuente es supuesto; sin nombre de la escuela. Sube solo a historia/estilos-3d. Sin main, sin force, sin PR.
-> Actualiza docs/relevo/G.md. Reporta corto, con cuadros a tamaño completo.
+## Encargo vigente (Gato, 24 dic; tal cual)
+> G · Vuelo aprobado: la ruta y la toma continua se quedan. Es espectacular
+>
+> Ajustes, sin rehacer la ruta:
+> 1. Segundos 2 a 9: el templo se achica porque el lente abre mientras avanzas. Que nunca se vea más chico que en el cuadro anterior. Acorta el agua vacía unos 2 segundos y pasa cerca de algo: tules, otra canoa o aves con fuente.
+> 2. Usa ese tiempo en la subida (13 a 16): más despacio, con una pausa corta cuando se descubre la ciudad entera y el templo al fondo.
+> 3. En el canal casi no se ve hacia dónde vas. Si la geometría lo permite, deja asomar el templo una vez entre los árboles; si no, no lo muevas de su lugar.
+> 4. Plaza (20 a 24): pasa más bajo y cerca del templo redondo o del juego de pelota, con sus sombras en primer plano. Sin inventar edificios ni poner personas.
+> 5. Cierre: la cola de la serpiente sale desteñida con bultos claros; la escalinata parece camuflaje, así que baja el contraste entre piedras; y hay una franja gris en el borde de la plataforma, abajo a la derecha.
+> 6. Nubes: a la derecha hay varias iguales en fila, y a la izquierda, capas parejas. Rómpelas.
+>
+> Termina en este orden: comprueba el tope de triángulos al voltear en deluxe; deja la descarga en 7.5 MB o menos, contados en millones de bytes; repite pruebas y cuadros en Chrome; y sube la rama aunque falten los ajustes, para que Gato la pruebe en su celular. Luego haz los ajustes y vuelve a subir.
+>
+> Un solo proceso pesado a la vez, con turno, tope de 6 GB y más de 20 GB de disco libre.
+> Mismos permisos: solo historia/estilos-3d. Sin main, sin force, sin PR. Actualiza docs/relevo/G.md. Reporta corto, con el video nuevo.
 
-El encargo anterior (dos cuadros, agua y maqueta mínima) está cumplido.
+Siguen del encargo anterior: 150,000 triángulos y 200 llamadas en cualquier momento, tres niveles, sin personas, sin créditos, lo que no tenga fuente es supuesto, sin nombre de la escuela. Los encargos anteriores (dos cuadros, agua, maqueta mínima y el vuelo) están cumplidos.
 
 ## Hecho y falta (T = `historia/tenochtitlan/`)
 1. HECHO y guardado, no tocar: A, B y C en `T/estilos-3d/`; agua en `T/agua/`; maqueta mínima en `T/maqueta-minima/`.
 2. HECHO: correcciones de los dos cuadros. Humo desde el cráter, ciudad con varias filas, patios, zacate, canales, muelles y árboles; escalinata de basalto con cal; borde de la plataforma; cuello de la serpiente; hojas con volumen; encuadre a 390 px arriba de los mandos; interfaz 1.0.
 3. HECHO: el vuelo, 27.2 s, una sola toma, por ocho partes, con pausa, regreso, mirar alrededor y vistas fijas. Página: `T/dia-claro/index.html`. Cuadros: `T/dia-claro/cuadros/vuelo-*`.
-4. HECHO: recorrido en arcilla enviado a Gato (23 dic). **FALTA su respuesta sobre la cámara.** El video de celular solo se vio en la app de escritorio.
-5. FALTA: rendimiento (`docs/medidas-pendientes.md`), un celular real, y lo que Gato diga.
+4. HECHO: **Gato aprobó la ruta y la toma continua (24 dic).** No volver a preguntarlo.
+   Subido el 24 dic para probar en celular: 148,228 triángulos como máximo volteando en deluxe y 7.31 millones de bytes; pruebas y cuadros en Chrome, en verde.
+5. FALTA: los seis ajustes del encargo vigente; rendimiento (`docs/medidas-pendientes.md`) y un celular real.
 6. PENDIENTE DE SU OK para borrar, ya sin uso: en `T/dia-claro/`, `datos/lago.*`, `datos/pie.*`, `datos/nubes-*`, `letra/` y los cuatro cuadros viejos de `cuadros/` (`lago-*`, `pie-*`).
 
 ## Mensajes de Gato pendientes (tal cual; solo quité renglones vacíos)
@@ -81,4 +81,4 @@ Ninguno abierto. D integra los cambios de `turno.mjs` y pasa primero si necesita
 - No leer enteros: `datos.json` (328 KB), `maqueta.py`, `construir-datos.mjs`, `estilos-3d/datos/`, `plan.md` (149 líneas; buscar con grep) ni la conversación anterior.
 
 ## Siguiente paso exacto
-Esperar lo que diga Gato de la cámara y de los cuadros. Para mover la cámara: `ruta.py` → `choques.py` → `visto.py` → `empaca_vuelo.py` → pruebas → `captura.mjs` con turno → `fijas.py`. No empezar la ciudad completa.
+Terminar los seis ajustes del encargo vigente y volver a subir, con video nuevo. Para mover la cámara: `ruta.py` → `choques.py` → `visto.py` → `empaca_vuelo.py` → pruebas → `captura.mjs` con turno → `fijas.py`. No empezar la ciudad completa.

@@ -50,7 +50,14 @@ CARRIL=G node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs <marca> "pyth
 
 ## Topes
 
-@@TOPES@@
+| Tope | Ligera | Alta | Deluxe |
+|---|---|---|---|
+| 150,000 triángulos, volando de frente | 113,595 | 123,631 | 133,679 |
+| 150,000 triángulos, volteando a cualquier lado | 97,350 (solo Chrome, 390×844) | 143,930 | 148,228 |
+| 200 llamadas de dibujo | 21 | 26 | 26 |
+| 7.5 millones de bytes en total | 7.26 | 7.31 | 7.31 |
+
+Medido el 24 de diciembre de 2026. Los triángulos son el máximo entre Chrome y la prueba con tarjeta fingida en cuatro pantallas; las sombras se cuentan aparte de la escena y del reflejo, pero en la misma suma. El peso es lo que baja la página completa como la sirve GitHub Pages. El primer cuadro aparece con 2.9 millones de bytes. **Rendimiento sin medir** (`docs/medidas-pendientes.md`).
 
 ## Vueltas
 

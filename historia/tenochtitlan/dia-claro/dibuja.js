@@ -178,9 +178,11 @@ export class Dia {
   }
 
   // ---------- la escena, sin lo que se mueve solo
+  /** Lo que se ve en el agua al voltear: cerca del agua, todo; dentro del canal, sin lo chico; desde arriba, solo lo que se refleja de frente. Si junto con la escena no cabe en el tope, baja al siguiente. */
+  reflejo(k, c) { const pasa = this.enCuadro(c.orilla, true); let r; for (const l of [FRENTE | LADO | ESPEJO, LADO | ESPEJO, ESPEJO].slice(this.t < 9 ? 0 : this.t < 16 ? 1 : 2)) { r = this.recorta(this.lista(l, k), pasa, "espejo"); if (this.nm + r.n[0] + r.n[1] <= 128000) break; } return r; }
   /** Lo que toca dibujar en este cuadro, de frente y en el espejo del agua. */
   elige() {
-    const c = this.cam, k = this.tramo(this.t), volteada = !!(this.gira || this.alza); let lm, le; if (volteada) { const id = [k, Math.round(this.gira / 3), Math.round(this.alza / 3), Math.round(this.t * 5), this.as, this.partes].join(); if (this.recorte?.id !== id) this.recorte = { id, m: this.recorta(this.lista(FRENTE | LADO, k), this.enCuadro(c.orilla), "mat"), e: this.recorta(this.lista(this.t < 18 ? FRENTE | LADO | ESPEJO : ESPEJO, k), this.enCuadro(c.orilla, true), "espejo") }; lm = this.recorte.m; le = this.recorte.e; } else { lm = this.sube(this.lista(FRENTE, k)); le = this.sube(this.lista(ESPEJO, k)); }
+    const c = this.cam, k = this.tramo(this.t), volteada = !!(this.gira || this.alza); let lm, le; if (volteada) { const id = [k, Math.round(this.gira / 3), Math.round(this.alza / 3), Math.round(this.t * 5), this.as, this.partes].join(); if (this.recorte?.id !== id) { const m = this.recorta(this.lista(FRENTE | LADO, k), this.enCuadro(c.orilla), "mat"); this.nm = m.n[0] + m.n[1]; this.recorte = { id, m, e: this.reflejo(k, c) }; } lm = this.recorte.m; le = this.recorte.e; } else { lm = this.sube(this.lista(FRENTE, k)); le = this.sube(this.lista(ESPEJO, k)); }
     this.toca = { lm, le, n: lm.n[0] + lm.n[1] + le.n[0] + le.n[1] };
   }
   escena(o) {
@@ -201,7 +203,7 @@ export class Dia {
   /** Un cuadro. t: segundo del vuelo; gira y alza: hacia dónde se voltea, en grados; reloj: segundos de las olas y el fuego; d: segundos desde el cuadro anterior. Devuelve false si todavía está armando las sombras de un lugar nuevo (la imagen de antes se queda). */
   cuadro({ t, gira = 0, alza = 0, reloj, d = .016 }) {
     if (!this.listo) return false; this.nc = this.nt = 0; this.cola.shift()?.(); t = entre(t, 0, Math.min(this.dura, this.hasta - 1e-4 + (this.hasta >= this.dura ? 1e-4 : 0))); const dt = t - this.t, mueve = dt !== 0 || gira !== this.gira || alza !== this.alza; if (Math.abs(dt) > .6 || Math.abs(gira - this.gira) > 20) this.salto = true; this.t = t; this.gira = gira; this.alza = alza; this.calma = mueve ? 0 : this.calma + d; this.camara(); this.elige();
-    const N = NIVELES[this.nivel], al = this.sombras(mueve && !this.salto ? Math.sign(dt) : 0, this.salto ? 140000 : Math.max(2000, Math.min(N.tanda, 148000 - this.toca.n))); if (this.salto) { this.salto = !al; if (!al || this.nt > 40000) { this.anota(); return false; } }      // si las sombras ya gastaron el cuadro, la escena se dibuja en el que sigue
+    const N = NIVELES[this.nivel], al = this.sombras(mueve && !this.salto ? Math.sign(dt) : 0, this.salto ? 140000 : Math.max(2000, Math.min(N.tanda, 148000 - this.toca.n))); if (this.salto) { this.salto = !al; if (!al || this.nt + this.toca.n > 148000) { this.anota(); return false; } }      // si las sombras y la escena no caben juntas en el tope, la escena se dibuja en el cuadro que sigue
     const firma = [t, gira, alza, this.vS, this.partes].join(); if (this.calma > .25 && al) { if (!this.quieto) this.quieto = this.mesaDe(this.Q, this.V, false); if (this.firma !== firma) { this.escena(this.quieto); this.firma = firma; } this.junta(this.quieto, reloj); this.cual = this.quieto; } else { this.escena(this.vivo); this.junta(this.vivo, reloj); this.cual = this.vivo; } this.anota(); return true;
   }
   anota() { this.masT = Math.max(this.masT, this.nt); this.masC = Math.max(this.masC, this.nc); }

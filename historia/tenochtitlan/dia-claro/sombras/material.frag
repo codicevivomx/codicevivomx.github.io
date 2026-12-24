@@ -113,6 +113,7 @@ void main() {
     a = mix(vec3(.17, .155, .075), vec3(.045, .070, .034), smoothstep(150., 520., h)); a = mix(a, vec3(.20, .175, .095), smoothstep(1500., 1800., h)); a = mix(a, vec3(.155, .130, .115), smoothstep(2080., 2320., h)); a = mix(a, vec3(.88, .90, .93), smoothstep(2560., 2720., h + (w - .5) * 260. + 160. * (vN.y - vN.x)));
   }
   if (roca > 0.) { vec3 b = texture(uPoro, vM / .62).rgb, b2 = texture(uPoro, vM / 2.9 + .3).rgb; vec3 g = vec3(.20, .185, .175) * (.75 + .5 * r2) * (1. - .5 * b.b * cerca); a = mix(a, g, roca); nt.xy = mix(nt.xy, (b.xy - .5) * 1.3 * cerca + (b2.xy - .5) * .8 * medio, roca); rug = mix(rug, .75, roca); }
+  if (m == 14 && vP.z < .5) { a *= mix(vec3(.34, .31, .26), vec3(1., .95, .87), smoothstep(-1.3, .6, vP.z)); }      // embarcaderos: la piedra está mojada junto al agua
   a = mancha(a, vec3(.50, .43, .35), (1. - lu.a) * .55 * float(!planta && m != 39)); nt.xy *= smoothstep(.02, .28, abs(dot(N, V)));
   vec3 n = N; if (m == 39) n = normalize(N + vec3(nt.xy, 0.)); else if (dot(nt.xy, nt.xy) > 0.) n = normalize(marco(N) * vec3(nt.xy, 1.));
   float nl = max(dot(n, uSol), 0.), s = m == 39 ? 1. : planta ? sombraEn(vP + V * -.01, dot(N, uSol) > 0. ? N : -N, az) : sombraEn(vP, N, az); s *= smoothstep(-.02, .08, planta ? 1. : dot(N, uSol));
