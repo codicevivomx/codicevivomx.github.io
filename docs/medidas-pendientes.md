@@ -6,12 +6,14 @@ Si una no pasa, vuelve a su dueño con el dato y la causa probable. **Mientras t
 | Pieza | Dueño | Página | Nivel | Qué medir | Tope |
 |---|---|---|---|---|---|
 | «¿Por qué?» de Tlamatini | E | Las cinco piezas que lo usarán, ya conectadas: `microscopio-demo/`, `estereoscopio/`, `balanza/`, `mechero/`, `separacion/` | ligera | Cuadros por segundo con el panel cerrado y al abrirlo (la cámara reencuadra); arranque con y sin el componente | 30 cuadros por segundo; arranque de 5 s |
+| Amatl y Tlamatini 1.1.0 | E | `unidad-lo-vivo-de-cerca/` y la primera pieza 3D que los conecte | ligera | Arranque con y sin los dos motores; tirón al abrir el cuaderno con 30 páginas | arranque de 5 s; 30 cuadros por segundo |
 
 ## Revisado sin medir
 
 | Pieza | Triángulos | Llamadas de dibujo | Texturas | Descarga que agrega |
 |---|---|---|---|---|
 | «¿Por qué?» de Tlamatini | 0 | 0 | ninguna | 16.1 KB por pieza en la más pesada (mechero: `por-que.js` 5.8, `por-que.css` 4.6 y sus textos 5.8 KB, 6 KB comprimido) |
+| Amatl y Tlamatini 1.1.0 | 0 | 0 | ninguna | Comprimido: 1.1 KB más en `guiame.js` (lo cargan todas las piezas con Guíame) y 0.6 KB en el cuaderno; `tlamatini.css`, 1.1 KB, solo donde se enlace |
 
 Al abrirse no dibuja nada en 3D, pero cambia el tamaño del instrumento en pantalla: por eso falta medirlo en las piezas.
 ## Química completa y separación rápida (C)

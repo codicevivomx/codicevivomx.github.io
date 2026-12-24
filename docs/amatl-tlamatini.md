@@ -17,6 +17,9 @@
 La **colección** la declara la pieza: `[{ id, nombre, pista }]`. Lo encontrado sale con ✓ y su fecha; lo que falta, como
 «Por descubrir» con su pista. No hay porcentaje, puntos ni avisos de lo que falta.
 
+**Desde 1.1.0** la colección, el id y el nombre salen del archivo de la pieza: `crearCuaderno({ datos: DATOS, … })`. Los registros de cambios
+son [amatl-cambios.md](amatl-cambios.md) y [tlamatini-cambios.md](tlamatini-cambios.md).
+
 **Privacidad (son menores).** Sin campos para escribir, sin cuenta y sin red: la suite lo revisa en el código. La hoja de
 dibujo avisa «No escribas tu nombre». El encabezado dice que quien use el aparato ve el cuaderno.
 
@@ -52,6 +55,10 @@ Va en el `.json` de la pieza. Sin la clave `tlamatini`, Guíame es exactamente e
 - Si ninguna opción se cumplió, lo dice y no inventa un resultado.
 - Si el alumno ya hizo el experimento, no se le pide adivinar.
 - Lo mal escrito no sale en pantalla: queda en `T.sinEntender` y `T.faltan`, y la suite de la pieza debe exigirlos vacíos.
+
+**Recordar (opcional).** Con `recordar`, lo predicho y su resultado quedan en este aparato (`cv-tlamatini:<pieza>`) y siguen al recargar.
+En una tableta compartida los borra «Terminar clase». Al volver a abrir Guíame no se pregunta de nuevo, pero se compara otra vez,
+porque el experimento empieza de cero.
 
 **Lo que no hay, a propósito:** puntos, rachas, premios al azar, reloj ni avisos que presionen. Fallar dice «No era lo que
 esperabas, y así se descubre» y no se anota como error.

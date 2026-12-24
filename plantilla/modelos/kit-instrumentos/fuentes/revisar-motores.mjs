@@ -3,6 +3,8 @@
 //   usa      la página importa la puerta del motor (crearTlahcuilo, crearControles/crearMano, kit/ollin/, crearTlamatini, …)
 //   declara  la página trae los datos que ese motor pide (niveles.json, tacto.json, la mesa, "tlamatini", eventos, coleccion)
 // conectado = usa y declara · a medias = solo una de las dos · falta = ninguna.
+// no aplica = la pieza lo declara con su razón en <pieza>/motores.json: { "no_aplica": { "Ollin": "por qué esta pieza no lo necesita" } }.
+// Sin razón (menos de 10 letras) sigue contando como falta; si el código sí usa el motor, manda el código.
 // No pone en rojo: es un tablero. En GitHub escribe la tabla en el resumen de la corrida (GITHUB_STEP_SUMMARY).
 // Autoprueba al final: si el mechero deja de salir con Tlahcuilo, Ollin y Caquiztli conectados (o el microscopio con Maitl), el revisor está roto y falla.
 import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
@@ -13,6 +15,7 @@ const lee = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; 
 const EJEMPLOS = ["amatl", "maitl", "ollin", "por-que", "sala-sonidos", "ajustes"];   // páginas de prueba de los motores, no piezas
 const MOTORES = ["Maitl", "Ollin", "Tlahcuilo", "Tlamatini", "Caquiztli", "Amatl"];
 const EVENTOS = lee(join(KIT, "sonidos", "eventos.js"));
+/** @type {string[]} */ const avisos = [];
 
 /** el código de la página: su entrada y lo que importa fuera del kit; y qué puertas del kit toca */
 function leerPagina(dir) {
@@ -40,19 +43,29 @@ function motoresDe(dir) {
     Tlahcuilo: [usaKit(/^tlahcuilo\.js$/), existsSync(join(dir, "niveles.json"))],
     Tlamatini: [usaKit(/^guiame\.js$/, /crearTlamatini/), /["']?tlamatini["']?\s*:/.test(P.datos + P.codigo)],
     Caquiztli: [usaKit(/^caquiztli\.js$/), !!sonido && EVENTOS.includes(`"${sonido}/`)],
-    Amatl: [usaKit(/^cuaderno\.js$/), /coleccion\s*:/.test(P.codigo + P.datos)],
+    Amatl: [usaKit(/^cuaderno\.js$/), /["']?coleccion["']?\s*:/.test(P.codigo + P.datos)],
   };
-  return { entradas: P.entradas, motores: Object.fromEntries(Object.entries(r).map(([m, [usa, declara]]) => [m, usa && declara ? "conectado" : usa ? "a medias (usa el motor, faltan sus datos)" : declara ? "a medias (trae los datos, no usa el motor)" : "falta"])) };
+  let na = {}; try { na = JSON.parse(lee(join(dir, "motores.json")) || "{}").no_aplica || {}; } catch { avisos.push(`- \`${relative(RAIZ, dir)}\`: motores.json no se pudo leer`); }
+  for (const m of Object.keys(na)) {
+    if (!r[m]) avisos.push(`- \`${relative(RAIZ, dir)}\`: motores.json nombra «${m}», que no es un motor`);
+    else if (String(na[m]).trim().length < 10) avisos.push(`- \`${relative(RAIZ, dir)}\` · ${m}: «no aplica» sin razón; sigue contando como falta`);
+    else if (r[m][0] || r[m][1]) avisos.push(`- \`${relative(RAIZ, dir)}\` · ${m}: declara «no aplica» pero el código lo usa; se muestra lo del código`);
+  }
+  const noAplica = (m) => !r[m][0] && !r[m][1] && String(na[m] || "").trim().length >= 10 ? String(na[m]).trim() : "";
+  return { entradas: P.entradas, razones: Object.fromEntries(MOTORES.map((m) => [m, noAplica(m)]).filter(([, t]) => t)), motores: Object.fromEntries(Object.entries(r).map(([m, [usa, declara]]) => [m, noAplica(m) ? "no aplica" : usa && declara ? "conectado" : usa ? "a medias (usa el motor, faltan sus datos)" : declara ? "a medias (trae los datos, no usa el motor)" : "falta"])) };
 }
 const paginas = readdirSync(RAIZ, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "kit" && existsSync(join(RAIZ, d.name, "index.html"))).map((d) => ({ id: d.name, ...motoresDe(join(RAIZ, d.name)) })).filter((p) => p.entradas.length);
-const corto = (e) => (e === "conectado" ? "conectado" : e === "falta" ? "falta" : "a medias");
+const corto = (e) => (e === "conectado" || e === "falta" || e === "no aplica" ? e : "a medias");
+const aplican = (p) => MOTORES.filter((m) => p.motores[m] !== "no aplica").length;
 const tabla = (lista) => [`| Pieza | ${MOTORES.join(" | ")} | Conectados |`, `|---|${MOTORES.map(() => "---|").join("")}---|`,
-  ...lista.map((p) => `| \`${p.id}\` | ${MOTORES.map((m) => corto(p.motores[m])).join(" | ")} | ${MOTORES.filter((m) => p.motores[m] === "conectado").length} de 6 |`)].join("\n");
+  ...lista.map((p) => `| \`${p.id}\` | ${MOTORES.map((m) => corto(p.motores[m])).join(" | ")} | ${MOTORES.filter((m) => p.motores[m] === "conectado").length} de ${aplican(p)} |`)].join("\n");
 const piezas = paginas.filter((p) => !EJEMPLOS.includes(p.id)), ejemplos = paginas.filter((p) => EJEMPLOS.includes(p.id));
 const medias = paginas.flatMap((p) => MOTORES.filter((m) => p.motores[m].startsWith("a medias")).map((m) => `- \`${p.id}\` · ${m}: ${p.motores[m]}`));
+const razones = paginas.flatMap((p) => Object.entries(p.razones).map(([m, t]) => `- \`${p.id}\` · ${m}: ${t}`));
+const completas = piezas.filter((p) => MOTORES.every((m) => p.motores[m] === "conectado" || p.motores[m] === "no aplica")).length;
 const total = (lista, n) => lista.filter((p) => MOTORES.filter((m) => p.motores[m] === "conectado").length >= n).length;
-const texto = [`## Piezas por motores`, ``, `${piezas.length} piezas · con los seis motores: ${total(piezas, 6)} · con tres o más: ${total(piezas, 3)} · sin ninguno: ${piezas.length - total(piezas, 1)}`, ``, tabla(piezas), ``,
-  `### Páginas de ejemplo de los motores`, ``, tabla(ejemplos), ...(medias.length ? [``, `### A medias`, ``, ...medias] : []), ``].join("\n");
+const texto = [`## Piezas por motores`, ``, `${piezas.length} piezas · con todos los motores que le aplican: ${completas} · con tres o más: ${total(piezas, 3)} · sin ninguno: ${piezas.length - total(piezas, 1)}`, ``, tabla(piezas), ``,
+  `### Páginas de ejemplo de los motores`, ``, tabla(ejemplos), ...(medias.length ? [``, `### A medias`, ``, ...medias] : []), ...(razones.length ? [``, `### No aplica (razón declarada en la pieza)`, ``, ...razones] : []), ...(avisos.length ? [``, `### Avisos`, ``, ...avisos] : []), ``].join("\n");
 console.log(texto);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, texto + "\n");
 // autoprueba (solo con el repo de verdad): lo que se sabe conectado debe salir conectado

@@ -1,0 +1,20 @@
+/* Kit · Tlamatini: la tarjeta del misterio (T.misterio, kit/guiame.js) para páginas que NO enlazan demo.css, por ejemplo las que se
+   desplazan. No toca html, body ni nada fuera de #misterio. Con demo.css no hace falta. Los botones usan :where(): si la página ya
+   tiene su .boton, gana el suyo. TODOS los colores están en este bloque; la paleta final la da F. */
+#misterio { --tl-velo: rgba(17, 24, 39, .5); --tl-fondo: #fff; --tl-texto: #1c2333; --tl-suave: #4b5565; --tl-borde: #c9ced8; --tl-acento: #24365e; --tl-sobre: #fff; --tl-foco: #2563eb;
+  --tl-sombra: 0 8px 24px rgba(17, 24, 39, .18); }
+html[data-alto-contraste="si"] #misterio { --tl-texto: #000; --tl-suave: #1d1d1d; --tl-borde: #000; --tl-acento: #000; }
+#misterio { box-sizing: border-box; position: fixed; inset: 0; display: grid; place-items: end center; padding: 16px 16px calc(max(12px, env(safe-area-inset-bottom)) + 16px); overflow: auto; background: var(--tl-velo);
+  font-family: var(--ui, system-ui, sans-serif); font-size: 16px; }
+#misterio::backdrop { background: none; }
+#misterio .kit-bienvenida-panel { box-sizing: border-box; width: min(100%, 440px); padding: 18px 16px 14px; border-radius: 18px; background: var(--tl-fondo); color: var(--tl-texto); box-shadow: var(--tl-sombra); }
+#misterio .kit-bienvenida-num { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--tl-acento); }
+#misterio h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.2; }
+#misterio .kit-bienvenida-texto { margin: 0 0 14px; font-size: 1em; line-height: 1.4; color: var(--tl-suave); }
+#misterio .kit-bienvenida-botones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+:where(#misterio .boton) { min-height: 46px; padding: 0 18px; border: 1px solid var(--tl-borde); border-radius: 12px; background: var(--tl-fondo); color: var(--tl-texto); font: 600 1em var(--ui, system-ui, sans-serif); cursor: pointer; }
+:where(#misterio .boton.principal) { background: var(--tl-acento); border-color: transparent; color: var(--tl-sobre); }
+#misterio .boton:focus-visible { outline: 3px solid var(--tl-foco); outline-offset: 2px; }
+html[data-letra-grande="si"] #misterio { font-size: 20px; }
+@media (min-aspect-ratio: 1/1) { #misterio { place-items: center; } }
+@media (min-width: 1600px) { #misterio { font-size: 22px; } #misterio .kit-bienvenida-panel { width: min(100%, 640px); } #misterio h2 { font-size: 30px; } #misterio .kit-bienvenida-num { font-size: 18px; } }
