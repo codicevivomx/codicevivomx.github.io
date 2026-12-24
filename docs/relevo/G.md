@@ -27,7 +27,7 @@ Mensaje, tal cual:
 > Voy a dormir. No esperes respuestas: si algo solo lo puedo decidir yo, anótalo y sigue con lo demás.
 
 **Lo que le toca a la G, en orden:** 1, terminar la fluidez (encargo de las 03:30, abajo) · 2, `docs/propuestas/tenochtitlan.md`: el momento más impresionante, sin personas, lo que no tenga fuente marcado como supuesto; una página, sin código ni Chrome · 3, solo si sobra tiempo, prototipo «del aire al interior de una casa» en la rama nueva `prototipos/G-casa`, carpeta propia en `plantilla/interactivos/` · 4, `amoxtli-reunion/G.md` (y `RESUMEN.md` si ya están los otros seis). Reporte final corto.
-**Avance (08:55):** 1: **puntos 1 y 2 subidos y prendidos, más `piel`, `previa` y `aniR`**; Gato puede volver a medir con la misma página, `historia/tenochtitlan/dia-claro/autopsia.html`. Con `?prueba=trucos` mide cada truco por separado. La línea clara bajo el agua ya no sale y los saltos de ida y de regreso pasan en los tres niveles (quinta vuelta de la bitácora). Volteando faltan 1 o 2 cuadros, por un triángulo que falta en los datos del vuelo. Lo demás lo decide el celular. 2 hecho: `docs/propuestas/tenochtitlan.md`. 3 **subido** en `prototipos/G-casa`, `plantilla/interactivos/proto-casa/` (fuentes, supuestos y pedidos en su `LEEME.md`): del aire a un cuarto a oscuras, soplas las brasas y descubres que la casa es un solo cuarto, a los 12 s de contestar. Tres vueltas en cinco pantallas; falta correr la del alumno travieso y la de teclado (`mira.mjs <carpeta> <raíz> traviesa`) y subir lo que salga. Se sube con `r/sube-casa.sh`, sin cambiar de rama en esta carpeta. 4 hecho: `amoxtli-reunion/G.md`; `RESUMEN.md` lo hizo B.
+**Avance (09:35): los cuatro pasos están hechos y subidos.** 1, fluidez: trucos prendidos (`horno`, `funde`, `tras`, `mar`, `lejos`, `orden`, `reparte`, `apronta`, `nitido`, `piel`, `previa`, `aniR`). Gato puede volver a medir con `historia/tenochtitlan/dia-claro/autopsia.html`; con `?prueba=trucos` mide cada truco por separado. Saltos: de ida y de regreso pasan en los tres niveles; volteando pasan alta (0.25) y deluxe (0.26), y en ligera queda un cuadro en 0.37 (s 19.0). Se corrigió la franja sin cerros ni casas al voltear 14° en vertical (sexta y séptima vuelta de la bitácora). 2: `docs/propuestas/tenochtitlan.md`. 3: rama `prototipos/G-casa`, `plantilla/interactivos/proto-casa/`; cinco vueltas como alumno (tres en cinco pantallas, una traviesa y una solo con teclado), la última sin fallas. Se sube con `r/sube-casa.sh` (copia en `D:\respaldo-amoxtli-G\rendimiento-en-curso-2`), sin cambiar de rama en esta carpeta. 4: `amoxtli-reunion/G.md`; `RESUMEN.md` lo hizo B.
 **Tareas programadas por Gato en esta sesión (24 dic):** 9:29 (`7766e845`), 10:15 (`7b9df4bb`) y 14:10 (`b5695bef`): retomar desde este relevo. Al terminar todo el encargo, borrar con CronDelete las que queden.
 
 ## Encargo vigente (Gato, 24 dic, 03:30; tal cual)
@@ -205,4 +205,15 @@ Ninguno abierto. D integra los cambios de `turno.mjs` y pasa primero si necesita
 - Sin fuente todavía: petate, dónde iba cada cosa y qué tan oscuro era. Supuesto mientras no aparezca.
 
 ## Siguiente paso exacto
-Los trucos de los puntos 1 y 2 están en la copia de prueba, no en el repositorio (Gato sirve esta carpeta en su celular: aquí no entra nada sin probar). Copia: `D:\respaldo-amoxtli-G\rendimiento-en-curso-2`. Falta su turno de Chrome (`turno8.sh`): triángulos, sombra contra un mapa muy fino, saltos, todo junto y autopsia. Si pasan: copiarlos a `T/dia-claro`, subir y avisar para que Gato mida otra vez. Qué falló y por qué, en `docs/bitacora-rendimiento-dia-claro.md`.
+Esperar a Gato. Lo que solo él decide:
+1. Medir otra vez en su celular (`autopsia.html`, y con `?prueba=trucos`). De ahí sale si `unido` y `seco` se prenden y si las metas (alta 60; deluxe 60 y nunca menos de 45) se cumplen. Con `tras` y con lo sólido que dura más al voltear no hay medida en celular.
+2. Los pares a ciegas: `D:\respaldo-amoxtli-G\pares-a-ciegas-fluidez\pares`. Son de la cuarta vuelta.
+3. Si acepta 2 muestras en deluxe y la orilla de sombra más suave.
+4. La propuesta de Tenochtitlan y el prototipo de la casa. Si el prototipo le gusta: falta fuente para metate, comal, ollas y petate (se ven, sin letrero).
+
+Se puede hacer sin él, sin prisa:
+- El escalón de la nube a 14° (s 0.5): está pintado en `datos/cielo-a.webp`; pide volver a pintar ese cielo.
+- Las hojas sueltas de un árbol lejano a −14° (s 0.5): le falta el tronco en la lista de lo que se ve de lado.
+- El cuadro de ligera en el s 19.0, volteando: orillas de sombra.
+
+La copia de prueba es `D:\respaldo-amoxtli-G\rendimiento-en-curso-2`: lo nuevo se prueba ahí, porque Gato sirve esta carpeta en su celular.
