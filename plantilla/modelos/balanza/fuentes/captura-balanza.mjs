@@ -17,6 +17,7 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
+import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const PAGINA = join(AQUI, "..", "..", "..", "interactivos", "balanza");
@@ -30,7 +31,7 @@ mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
 const srv = createServer((q, r) => {
   const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = u.startsWith("/balanza/") ? join(PAGINA, u.slice(9)) : /^\/(interfaz|pagina)\//.test(u) ? join(SITIO, "..", u) : join(SITIO, u);
+  const f = u.startsWith("/balanza/") ? join(PAGINA, u.slice(9)) : /^\/(interfaz|pagina)\//.test(u) ? join(SITIO, "..", u) : u.startsWith("/contenido/") ? join(SITIO, "..", "..", u) : join(SITIO, u);   // «¿Por qué?» lee sus textos de contenido/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 900000);
@@ -88,6 +89,29 @@ async function arrastrar(x, y, dx, dy, pasos = 12) {
   for (let k = 1; k <= pasos; k++) { await puntero("mover", x + (dx * k) / pasos, y + (dy * k) / pasos); await w(30); }
   await puntero("arriba", x + dx, y + dy); await w(700);
 }
+// 24 dic (Maitl): llevar una muestra como el alumno: se toma arrastrándola, el dedo corrige hasta que se ve sobre su destino
+// ([x, z] en la mesa; sin él, el platillo) y se deja con el botón «Soltar». `soltar: false` la deja en la mano
+async function llevarA(id, destino = [-0.14, 0], { soltar = true } = {}) {
+  for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100);
+  await w(300);
+  const p = await B(`pantallaMuestra("${id}")`), r = JSON.parse(await evalua("JSON.stringify(document.getElementById('lienzo').getBoundingClientRect())"));
+  let x = p.x, y = p.y; const mete = (v, a, b) => Math.min(b, Math.max(a, v));
+  await puntero("abajo", x, y); await w(40);
+  for (let k = 1; k <= 4; k++) { await puntero("mover", x += 3, y); await w(30); }
+  if (!(await B("agarre()")).mano) { await puntero("arriba", x, y); await w(400); return false; }
+  await w(500);
+  let d = 99;
+  for (let k = 0; k < 40 && d > 3; k++) {
+    const o = (await B("agarre()")).objetos.find((q) => q.id === id), a = await B(`pantallaDe([${o.x}, ${o.y}, ${o.z}])`), b = await B(`pantallaDe([${destino[0]}, ${o.y}, ${destino[1]}])`);
+    d = Math.hypot(b.x - a.x, b.y - a.y);
+    x = mete(x + mete((b.x - a.x) * 0.7, -40, 40), r.left + 2, r.right - 2); y = mete(y + mete((b.y - a.y) * 0.7, -40, 40), r.top + 2, r.bottom - 2);
+    await puntero("mover", x, y); await w(70);
+  }
+  await puntero("arriba", x, y); await w(200);
+  if (soltar) { const s = JSON.parse(await evalua("JSON.stringify((({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2 }))(document.querySelector('.maitl-soltar').getBoundingClientRect()))")); await toque(s.x, s.y); await w(700); }
+  return d <= 3;
+}
+const EN_MESA = [0.16, 0.235];                        // un lugar libre de la mesa, lejos de las casas
 const B = (expr) => evalua(`JSON.stringify(__balanza.${expr})`).then((t) => (t === undefined ? undefined : JSON.parse(t)));
 const E = (campo) => B(`E.${campo}`);
 const S = (campo) => B(`estado().${campo}`);
@@ -176,17 +200,31 @@ if (va("toques")) {
   // muestras: arrastrar al platillo, quitar con un toque, vidrio de reloj
   await vista("completa");
   {
-    const m = await B('pantallaMuestra("piedra")'), pl = await B("pantallaPlatillo()"), cam0 = await cam();
-    await arrastrar(m.x, m.y, pl.x - m.x, pl.y - m.y, 16);
+    const m = await B('pantallaMuestra("piedra")'), cam0 = await cam();
+    const llego = await llevarA("piedra", undefined, { soltar: false });
+    anota("Maitl: al levantar el dedo la piedra sigue en la mano, sobre el platillo", llego && (await B("agarre()")).mano?.zona === "platillo" && (await E("muestra")) === "ninguna", { mano: (await B("agarre()")).mano });
+    await foto("cel-piedra-en-la-mano.png");
+    await B("soltar()"); await w(700);
     anota("3D: arrastrar la piedra al platillo", (await E("muestra")) === "piedra" && cam0 === (await cam()), { muestra: await E("muestra"), bajo: await B(`nodoEn(${m.x}, ${m.y})`) });
     await quieto();
     anota("con la piedra el fiel sube al tope", Math.abs((await E("ang")) - 1.3) < 0.01, { ang: await E("ang") });
     await foto("cel-piedra-en-el-platillo.png");
     const p2 = await B('pantallaMuestra("piedra")');
     await toque(p2.x, p2.y);
-    anota("realismo «quitar»: un toque a la piedra no la mueve (avisa que se arrastra)", (await E("muestra")) === "piedra" && /Arrástrala/.test(await aviso()), { aviso: await aviso() });
-    await arrastrar(p2.x, p2.y, 0, 160, 14);
-    anota("realismo «quitar»: arrastrar la piedra fuera del platillo la regresa a la mesa (y el platillo queda con polvo)", (await E("muestra")) === "ninguna" && (await E("platillo_limpio")) === false);
+    anota("realismo «quitar»: un toque a la piedra la toma (y avisa a dónde se arrastra)", (await B("agarre()")).mano?.id === "piedra" && (await E("muestra")) === "ninguna" && /Arrástrala/.test(await aviso()), { aviso: await aviso() });
+    await B("soltar()"); await w(700); anota("soltarla sobre el platillo la vuelve a poner", (await E("muestra")) === "piedra");
+    await llevarA("piedra", EN_MESA, { soltar: false });
+    if (MOVIL) {                                     // decisión 2: un dedo la mueve, dos dedos mueven la cámara sin soltarla
+      const l = JSON.parse(await evalua("JSON.stringify(document.getElementById('lienzo').getBoundingClientRect())")), x = l.x + l.width / 2, y = l.y + l.height * 0.4, c0 = await cam(), o0 = (await B("agarre()")).objetos.find((q) => q.id === "piedra");
+      const dos = (tipo, k) => cdp("Input.dispatchTouchEvent", { type: tipo, touchPoints: k < 0 ? [] : [{ x: x - 40 - k, y, id: 1 }, { x: x + 40 + k, y: y + 10, id: 2 }] });
+      await dos("touchStart", 0); for (let k = 5; k <= 50; k += 5) { await dos("touchMove", k); await w(30); } await dos("touchEnd", -1); await w(500);
+      const a = await B("agarre()"), o1 = a.objetos.find((q) => q.id === "piedra");
+      anota("decisión 2: con la piedra en la mano, dos dedos mueven la cámara y no la sueltan", c0 !== (await cam()) && a.mano?.id === "piedra" && Math.hypot(o1.x - o0.x, o1.z - o0.z) < 0.01, { movio: +Math.hypot(o1.x - o0.x, o1.z - o0.z).toFixed(4) });
+    }
+    await B("soltar()"); await w(700); await vista("completa");
+    { const o = (await B("agarre()")).objetos.find((q) => q.id === "piedra"); anota("decisión 1: lo que se suelta en la mesa se queda donde cae", Math.hypot(o.x - EN_MESA[0], o.z - EN_MESA[1]) < 0.02 && o.sobre === "mesa", o);
+      const c0 = await cam(); await llevarA("piedra", [0.45, 0.2]); const q = (await B("agarre()")).objetos.find((x) => x.id === "piedra"); anota("decisión 1: si se sale de la mesa, regresa a su lugar", Math.hypot(q.x, q.z - 0.2) < 0.13 && q.sobre === "mesa", { q, cam: c0 === (await cam()) }); }
+    anota("realismo «quitar»: arrastrar la piedra fuera del platillo la deja en la mesa (y el platillo queda con polvo)", (await E("muestra")) === "ninguna" && (await E("platillo_limpio")) === false);
     await vista("platillo");
     const pp = await enPantalla("poner_muestra");
     await foto("cel-platillo-con-polvo.png");
@@ -199,11 +237,12 @@ if (va("toques")) {
     const v = await B('pantallaMuestra("vidrio_reloj")');
     const bajo = await B(`nodoEn(${v.x}, ${v.y})`);
     await toque(v.x, v.y);
-    anota("realismo «poner»: un toque al vidrio de reloj no lo mueve (avisa que se lleva)", (await E("recipiente")) === false && /Llévala/.test(await aviso()), { aviso: await aviso() });
-    const pl2 = await B("pantallaPlatillo()");
-    await arrastrar(v.x, v.y, pl2.x - v.x, pl2.y - v.y, 16);
+    anota("realismo «poner»: un toque al vidrio de reloj lo toma, no lo pone (avisa a dónde se lleva)", (await E("recipiente")) === false && /Llévala/.test(await aviso()), { aviso: await aviso() });
+    await B("soltar()"); await w(500);
+    await llevarA("vidrio_reloj");
     anota("3D: llevar el vidrio de reloj al platillo lo pone (18.4 g)", (await E("recipiente")) === true && Math.abs((await S("carga")) - 18.4) < 1e-6, { bajo, v, recipiente: await E("recipiente"), carga: await S("carga"), aviso: await aviso() });
     await evalua("__balanza.ponerRecipiente(false)");
+    anota("Maitl: nada encimado, flotando ni teletransportado", (await B("maitl()")).revisar.length === 0, { quejas: (await B("maitl()")).revisar });
   }
   // arrastrar fuera de un control sí gira la cámara
   {
@@ -336,13 +375,13 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     ["limpio", "ceros", async () => { const p = await B('pantallaControl("poner_muestra")'); await frotar(p.x, p.y); await foto("cel-guiame-pano.png"); }],
     ["ceros", "ajustar", () => pesas(0, 0, 0)],
     ["ajustar", "poner", () => pon({ cero: 0 })],
-    ["poner", "p100", async () => { const m = await B('pantallaMuestra("piedra")'), pl = await B("pantallaPlatillo()"); await arrastrar(m.x, m.y, pl.x - m.x, pl.y - m.y, 16); }],   // con el dedo, de la mesa al platillo   // «p500» se marca solo: la piedra pesa menos de 100 g
+    ["poner", "p100", () => llevarA("piedra")],   // con el dedo, de la mesa al platillo   // «p500» se marca solo: la piedra pesa menos de 100 g
     ["p100", "p10", () => pesas(0, 80, 0)],
     ["p10", "altura", () => pesas(0, 80, 6.4)],
     ["altura", "cerca", async () => { await quieto(); const ok = await agacharse(); await foto("cel-guiame-altura.png"); if (!ok) anota("Guíame «altura»: arrastrar hacia arriba en un espacio vacío baja la vista a la altura del fiel", false, { cam: await B("cam()") }); }],
     ["cerca", "leer", async () => { await quieto(); const p = await B('pantallaControl("balanza_brazo")'); await toque(p.x, p.y); await w(600); }],   // con el dedo, en los brazos
     ["leer", "quitar", async () => { await evalua("[...document.querySelectorAll('#paso-acciones button')][0].click()"); await w(300); await foto("cel-guiame-respuesta.png"); await evalua("document.getElementById('respuesta-valor').value = '86.4'; document.getElementById('respuesta-ok').click()"); await w(400); await evalua("__balanza.cerrarOcular()"); await w(600); }],
-    ["quitar", "guardar", async () => { const p = await B('pantallaMuestra("piedra")'); await arrastrar(p.x, p.y, 0, 160, 14); }],   // con el dedo, del platillo a la mesa
+    ["quitar", "guardar", () => llevarA("piedra", EN_MESA)],   // con el dedo, del platillo a la mesa
     ["guardar", "limpiar", () => pesas(0, 0, 0)],
     ["limpiar", "guardarla", () => evalua("__balanza.limpiarPlatillo()")],
     ["guardarla", null, async () => { await w(900); const b = await B('pantallaControl("cargar")'), l = await B("pantallaLugar()"); await arrastrar(b.x, b.y, l.x - b.x, l.y - b.y, 16); await w(1500); }],
@@ -354,7 +393,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (antes.id !== de && pasado(antes, de)) continue;
     if (antes.id !== de) { todo = false; anota(`Guíame: debía estar en «${de}»`, false, antes); break; }
     if (de === "ajustar") anota("Guíame resalta el control del paso (perilla de cero)", antes.control === "girar_cero", antes);
-    if (de === "p10") { await w(600); anota("«en_cero durante 1 s» no se cumple antes de equilibrar", (await paso()).id === "p10"); await foto("cel-guiame-p10.png"); }
+    if (de === "p10") { await w(600); anota("«en_cero» no se cumple antes de equilibrar", (await paso()).id === "p10"); await foto("cel-guiame-p10.png"); }
     if (R && de === "leer") { await w(900); await R.revisar("paso «leer», lectura de cerca"); await foto("cel-guiame-lectura.png"); }
     if (de !== "mesa" && de !== "altura") await revisarVista(de);   // «altura» no se toca: se mira
     await f();
@@ -368,6 +407,35 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   anota("Guíame: en cada paso se ve lo que hay que tocar y la flecha está encima", vistaOk.length >= 10 && vistaOk.every(Boolean), { revisados: vistaOk.length });
   await foto("cel-guiame-listo.png");
   if (R) { const r = R.resumen(); anotaG(`blindaje ${AN} × ${AL} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 11 && r.campos >= 1, r); await evalua("localStorage.clear()"); }
+}
+
+// ---------------------------------------------------------------- 24 dic: el misterio, la práctica de las monedas y el cuaderno
+if (va("monedas")) {
+  const TLA = pruebaTlamatini({ evalua, gancho: "__balanza", anota, foto: (n) => foto(`cel-${n}.png`) });
+  const paso = () => B("guia()"), hasta = async (id, ms = 9000) => { for (let t = 0; t < ms; t += 100) { if ((await paso()).id === id) return true; await w(100); } return false; };
+  await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio
+  await evalua("document.getElementById('empezar').click()");
+  await TLA.misterio("misterio");
+  await cel();
+  await evalua("__balanza.elegirPractica('monedas'); __balanza.abrirGuia(true); true"); await w(1200);
+  await TLA.predice("diez_pesos", 0);
+  await hasta("moneda_10"); await llevarA("moneda_10"); await w(900);
+  anota("práctica «monedas»: con la moneda en el platillo, la flecha pasa a las pesas", (await paso()).control === "mover_100", await paso());
+  await pesas(0, 10, 0.3);
+  anota("práctica «monedas»: la de $10 se equilibra con 10 + 0.3", await hasta("moneda_1"), await paso());
+  await llevarA("moneda_10", EN_MESA); await llevarA("moneda_1"); await w(900);
+  anota("práctica «monedas»: con la de $1 pide regresar la pesa mediana", (await paso()).control === "mover_100" && /mediana/.test(await evalua("document.getElementById('paso-texto').textContent")), await paso());
+  await pesas(0, 0, 3.95);
+  await TLA.compara("diez_pesos", 1, { guardar: true });
+  await hasta("quitar"); await llevarA("moneda_1", EN_MESA); await hasta("guardar"); await pesas(0, 0, 0);
+  let fin = false; for (let t = 0; t < 40 && !fin; t++) { const p = await paso(); fin = p.paso === p.de; await w(100); }
+  anota("práctica «Pesar dos monedas» completa con Guíame (6 de 6)", fin, await paso());
+  // el descubrimiento: la primera masa bien leída queda en el cuaderno
+  await evalua("__balanza.abrirGuia(false)"); await evalua('__balanza.ponerMuestra("piedra")'); await pesas(0, 80, 6.4); await quieto(); await aAltura();
+  const n0 = await evalua("__balanza.cuaderno().paginas().then((x) => x.length)");
+  await evalua("__balanza.responder('86.4')"); await w(1500);
+  anota("Amatl: la primera masa bien leída queda en el cuaderno", (await evalua("__balanza.cuaderno().paginas().then((x) => x.length)")) === n0 + 1);
+  await foto("cel-primera-masa.png");
 }
 
 // ---------------------------------------------------------------- lectura de cerca y controles alternativos (kit)
@@ -618,7 +686,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
     await puntero("abajo", m.x, m.y); await w(60); for (let k = 1; k <= 8; k++) { await puntero("mover", m.x + (pl.x - m.x) * k / 16, m.y + (pl.y - m.y) * k / 16); await w(35); } await w(350);
     const h = await H();
     anota("mano: la piedra se toma a mano llena (pose «apretar»)", h.visible && h.pose === "apretar", h);
-    await foto("mano-piedra.png"); await puntero("arriba", m.x, m.y); await w(700); await evalua("__balanza.quitarMuestra()"); await pon({ platillo_limpio: true }); }
+    await foto("mano-piedra.png"); await puntero("arriba", m.x, m.y); await B("soltar()"); await w(700); await evalua("__balanza.quitarMuestra()"); await pon({ platillo_limpio: true }); }
   // ---- de la pesa grande a la chica
   await evalua('__balanza.ponerMuestra("piedra")'); await vista("brazos");
   { const e0 = await errores("orden_pesas"), p = await B('pantallaControl("mover_10")');
@@ -665,7 +733,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
     anota("tocarlo lo deja enfriándose (ya no está al fuego)", (await E("crisol_enfria")) === true);
     await w(1700); await pon({ crisol_c: 46, crisol_enfria: false }); await w(200);
     const c2 = await B('pantallaMuestra("crisol_caliente")');
-    await toque(c2.x, c2.y);
+    await toque(c2.x, c2.y); await B("soltar()"); await w(300);
     anota("entre 44 y 49 °C avisa que sigue caliente, sin quemadura", /Todavía se siente caliente/.test(await aviso()) && (await errores("tocar_caliente")) === e0 + 1, { aviso: await aviso(), c: await E("crisol_c") });
     anota("a 46 °C el aire ya no tiembla ni se ve al rojo, pero pesarlo todavía mueve el fiel", (await B("brasa()")) === false && (await S("caliente")) === false && (await S("crisol_frio")) === false);
     await pon({ crisol_c: 80, crisol_enfria: true }); const t0 = Date.now();
@@ -676,8 +744,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
   const llega = (id, ms = 7000) => hastaQue(async () => { const p = await paso(); return p.paso >= orden.indexOf(id); }, ms);
   const sinViaje = async () => { for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100); await w(300); };
   const escribir = async (v) => { await evalua("[...document.querySelectorAll('#paso-acciones button')][0].click()"); await w(300); await evalua(`document.getElementById('respuesta-valor').value = '${v}'; document.getElementById('respuesta-ok').click()`); await w(500); };
-  const llevar = async (id) => { for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100); await w(300); const m = await B(`pantallaMuestra("${id}")`), pl = await B("pantallaPlatillo()"); await arrastrar(m.x, m.y, pl.x - m.x, pl.y - m.y, 16); };
-  const sacar = async (id) => { for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100); await w(300); const p = await B(`pantallaMuestra("${id}")`); await arrastrar(p.x, p.y, 0, 160, 14); };
+  const llevar = (id) => llevarA(id), sacar = (id) => llevarA(id, id === "sal" ? [0.2, 0.12] : EN_MESA);
   const frotarPlatillo = async () => { for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100); await w(400); const p = await B('pantallaControl("poner_muestra")'); await frotar(p.x, p.y); };
   await evalua("localStorage.clear()"); await abrir(AN, AL, CEL, Q);
   await evalua('document.getElementById("practica").value = "polvo"; document.getElementById("practica").dispatchEvent(new Event("change"))'); await evalua("__balanza.abrirGuia(true)"); await w(1500);
