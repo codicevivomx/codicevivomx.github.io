@@ -55,6 +55,13 @@ console.log("== 3 · colgar");
   // de lado: chueco
   N.altura(0.117); N.llevar(0.077, 0.0); correr(N, 1); N.llevar(0.077, -0.08); correr(N, 1.2); ok(hay(ev, "negar", "pesa", "chueco") && !N.enEncaje("gancho"), "llegando de lado no entra: «chueco»"); N.soltar(); correr(N, 1.5); ok(!N.enEncaje("gancho"), "y soltarla ahí no la cuelga"); bien(N, "nada quedó encimado");
 }
+console.log("== 3b · pinzar: el tubo en la pinza del soporte, entra de frente y no se acuesta");
+{
+  const { N, ev } = mesa({ cambio: (d) => { d.encajes.push({ id: "pinza", tipo: "pinzar", recibe: { tubo: [0, 0.1, 0] }, en: [0.1, 0.16, 0], eje: [0, 0, 1], tol_mm: 8, tol_grados: 50 }); return d; } }), t = N.objeto("tubo");
+  N.tomar("tubo"); correr(N, 1); N.llevar(0.1, 0.06); correr(N, 1.5); N.altura(0.063); correr(N, 1); N.llevar(0.1, 0.002); correr(N, 1.2); N.soltar(); correr(N, 1.5);
+  ok(N.enEncaje("pinza") === "tubo" && t.tumbo.k === 0 && cerca(t.y, 0.06, 2e-3), `queda en la pinza, de pie y en el aire (fondo a ${(t.y * 1000).toFixed(1)} mm)`); bien(N, "nada quedó encimado");
+  N.tomar("tubo"); ok(hay(ev, "sale", "tubo", "pinza"), "al tomarlo sale"); correr(N, 0.3); N.llevar(0.1, 0.08); correr(N, 1.5); N.altura(0); correr(N, 2); ok(!N.enEncaje("pinza") && t.tumbo.k === 1, "y en la mesa se acuesta");
+}
 console.log("== 4 · posar y enroscar");
 {
   const { N, ev } = mesa(), t = N.objeto("tapa"), c = N.objeto("capsula"); N.tomar("capsula"); correr(N, 1); N.llevar(-0.04 + 0.006, 0.01); correr(N, 1.2); N.altura(0); correr(N, 1.5);

@@ -315,7 +315,7 @@ números, corre en node) y la pieza los declara en `tacto.json`.
 
 - **Ejemplo**: `interactivos/maitl/mesas/?mesa=encajes`. **Pruebas**: `probar-maitl-encajes.mjs` (lógica y mono) y `probar-maitl-mesas.mjs` (con dedos).
 - **Cambió respecto a §3e**: `chueco` solo existe en lo que entra de lado (un gancho). Lo que entra por arriba siempre baja derecho.
-- **No se hizo**: `pinzar` no tiene ejemplo ni prueba propia (usa el mismo camino que `colgar`); lo encajado no se mueve si la página
+- **No se hizo**: `pinzar` no está en la mesa de ejemplo (usa el camino de `colgar` y tiene su prueba en node); lo encajado no se mueve si la página
   mueve lo que lo sostiene (para eso sigue `M.encajar` con `desde`); atorarse o forzar.
 
 ## 5. Orden de migración de las piezas
