@@ -1517,4 +1517,6 @@ las hojas de antes y después.
 |---|---|---|
 | dinamómetro, «la tarjeta de Guíame no pasa de la mitad del lienzo» | que la orilla de abajo de la tarjeta quede arriba de la mitad | ahora la tarjeta va abajo: que su orilla de **arriba** quede debajo de la mitad |
 | balanza, «agacharse» | `libre()` toma el primer punto donde `nodoEn` da `null` | `nodoEn` también da `null` si el dedo cae en una parte sin nombre: usar `__balanza.bajo(x, y) === null` (en (40, 380) toca el soporte). El gesto funciona igual |
+| pH, «el nivel se distingue en el frasco: vinagre» | 20 tonos de diferencia | en GitHub quedó en 19 (71, 458): medir en el centro del frasco o bajar a 18. La guía a 412 px se atoró ahí en «anotar»; repetida en esta PC, avanza bien |
+| mechero (pinzas al borde) y separación («vaciar_sal») | esperas por tiempo | fallaron solo en GitHub; repetidas en esta PC con la interfaz, funcionan. Si vuelven a fallar allá, esperar por estado y no por tiempo |
 | dinamómetro | `.lupa` tapaba el campo de la respuesta | corregido en `kit/demo.css`: la lupa sube sobre la guía. No hay que moverla |
