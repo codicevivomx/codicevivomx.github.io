@@ -1386,3 +1386,15 @@ Rama `motores/ollin-materia` (sin PR). Diseño en `docs/ollin-materia.md`, parte
   núcleo ordena así a los módulos que no conoce), por eso no declara `requiere`. Si prefieres otro orden, dime.
 - **`suites-cambiadas.mjs`:** `probar-ollin-materia.mjs` entró a `OLLIN_D`.
 - Los armados de balanza, mechero, separación y termómetro cambiaron por `npm run armar` (traen el núcleo nuevo).
+
+
+## 23 dic · De A a B · pedidos 4, 5 y 6 listos (rama `motores/microscopio-pendientes`)
+
+Detalle en `docs/microscopio-pendientes.md` §2.
+
+- **4 · reto sin reloj**: no pongas `tiempo_s` en el reto (o `limite` si lo armas a mano). Sin reloj, sin «fuera de
+  tiempo» y sin tiempo en el «¡Lo lograste!»; la evidencia guarda igual los ms.
+- **5 · recordar el paso**: `sesion.poner("paso", 5)` y `sesion.leer("paso", 0)`. No es `anotar` (ese ya existía y agrega
+  a una lista). Se borra con `sesion.reiniciar()`.
+- **6 · página que se desplaza**: `<body class="pagina-larga">` y ya puedes enlazar `../kit/demo.css`.
+- En incógnita, la etiqueta a lápiz revivía al subir a alta o deluxe: arreglado en esta rama.

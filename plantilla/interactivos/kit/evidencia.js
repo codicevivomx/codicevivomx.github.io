@@ -21,6 +21,9 @@ export function crearSesion(clave, errores = []) {
     reto(r) { d.retos.push(r); guardar(); },
     // datos propios del instrumento (p. ej. «respuestas»: diferencia con la masa real): una lista por clave
     anotar(lista, x) { (d[lista] ||= []).push(x); guardar(); },
+    // un valor suelto que se recuerda entre visitas (p. ej. en qué paso va una unidad): poner("paso", 5) · leer("paso", 0)
+    poner(nota, valor) { (d.notas ||= {})[nota] = valor; guardar(); },
+    leer: (nota, omision = null) => d.notas?.[nota] ?? omision,
     guardar,
     reiniciar() { d = nueva(); guardar(); },
   };
