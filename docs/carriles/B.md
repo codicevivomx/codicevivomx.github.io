@@ -23,6 +23,10 @@ Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
     que se usa (`c/index.html`). Por eso el tablero la sigue marcando 0 de 6 aunque tenga tres motores. Que lea `c/`, o que
     Gato autorice que `index.html` abra la versión final. (14) Registrar en `SUITES` las de la célula:
     `probar-look-dev.mjs <carpeta> c <ancho>` (con `SIN_MEDIR=1`) y `probar-motores.mjs`.
+  - **A A · `demo.css` (683):** (18) a 360 px el botón principal de `.acciones` corta su texto («Consulta», «Ir a la Balanza»): la regla que
+    parte en renglones y reduce la letra excluye a `.principal`. Lo vi en Clasifica y en Vacunas; ya pasaba antes.
+  - **A E · Amatl:** (16) un tipo de página «Clasificación» (o «Tabla»): lo que guarda Clasifica no es foto, dibujo ni medición;
+    hoy entra como «Dibujo», con las tarjetas acomodadas por grupo.
   - **A D · Ollin:** (15) lo que le falta a `kit/ollin/materia` para llevar el agua y la sal de la célula:
     `docs/sub-simuladores.md` §1, «Ollin en la célula». Es para planearlo; no urge.
 - **La unidad estrena los motores (23 dic, rama `unidades/lo-vivo-motores`).** Lo que faltó en cada motor; nada se
@@ -1553,3 +1557,18 @@ Sale de `origin/integracion/ronda-3` y trae `6c1cda86`. Detalle: `docs/unidad-lo
   (el modo corto no llega a ese paso; la práctica con `?unidad=` sí se probó sola).
 - **El tablero la marca 0 de 6** porque lee el prototipo viejo (pedido 13). **Decide Gato:** ¿`index.html` puede abrir la versión final?
 - **Rendimiento sin medir.**
+
+**Clasifica y discute** (`plantilla/interactivos/clasifica/`)
+- **Conectados:** Tlamatini (misterio «¿De quién es pariente el moho?» y la predicción de los hongos, que se compara al tocar «Comparar»)
+  y Amatl (los grupos con «Lo decidí por…», el árbol, la predicción y la euglena). Caquiztli ya estaba.
+- **No aplica:** Tlahcuilo, no hay modelo 3D; Ollin, no hay un fenómeno físico que simular; Maitl, se toca y se arrastran tarjetas en 2D.
+- **Código propio que se fue:** el paso «Predecir» de Guíame y sus botones. Guíame queda en 13 pasos con los de Tlamatini.
+- **Avance guardado:** se conserva: la sesión sigue en la misma clave y con los mismos campos.
+- **Colores:** en un bloque `.clasifica { --cl-… }` al inicio de `clasifica.css`, con los mismos valores.
+- **Pruebas:** arranque, Guíame completa a 390 y a 360, limpias. La suite completa (con 412) la corre GitHub.
+- **Falló y se corrigió:** (a) el aviso «Guardado en tu cuaderno» se estiraba y tapaba las tarjetas; (b) al irse un aviso, estando hasta
+  abajo, la mesa se recorría bajo el dedo y el toque caía en otra tarjeta (ya pasaba antes); (c) si el aviso anterior decía lo mismo, el
+  nuevo se iba enseguida. Las dos primeras quedan con prueba.
+- **Sigue:** a 360 el botón negro corta su texto («Consulta»). Ya pasaba antes y la regla es del kit (pedido 18, a A).
+- **Sin probar:** celular de verdad, sonido con el oído y proyector.
+- **Rendimiento sin medir.** Sin triángulos; `armado/clasifica.js` pasa de 125 a 143 KB.

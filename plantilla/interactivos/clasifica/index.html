@@ -11,6 +11,7 @@
 <!-- carcasa común (kit): estilos y tema; luego lo propio de la actividad -->
 <link rel="stylesheet" href="../kit/demo.css">
 <link rel="stylesheet" href="../kit/tema.css">
+<link rel="stylesheet" href="../kit/cuaderno.css">
 <link rel="stylesheet" href="clasifica.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -101,16 +102,20 @@
         <div id="comparacion" class="comparacion" hidden aria-live="polite"></div>
         <p id="arbol-fuente" class="foto-credito" hidden></p>
       </section>
+      <div id="cuaderno-fila" class="cuaderno-fila" hidden>
+        <button id="b-guardar" class="boton" type="button" disabled>Guardar en mi cuaderno</button>
+        <button id="b-cuaderno" class="boton" type="button" aria-haspopup="dialog">Mi cuaderno</button>
+      </div>
     </div>
 
     <p id="aviso" class="aviso" hidden role="alert"><span id="aviso-texto"></span><button id="aviso-cerrar" class="aviso-x" type="button" aria-label="Cerrar el aviso">×</button></p>
     <section id="pasos" class="pasos" hidden aria-live="polite" aria-label="Guía paso a paso">
-      <p id="paso-num" class="paso-num">Paso 1 de 12</p>
+      <p id="paso-num" class="paso-num">Paso 1 de 13</p>
       <p id="paso-texto" class="paso-texto"></p>
       <p id="paso-nota" class="paso-nota" role="alert"></p>
       <div id="paso-acciones" class="paso-acciones" hidden></div>
       <button id="pasos-barra" class="pasos-barra" type="button" aria-expanded="false" aria-controls="pasos-lista" aria-label="Ver los pasos">
-        <span class="pasos-riel"><span id="pasos-relleno" class="pasos-relleno"></span></span><span id="pasos-barra-txt" class="pasos-barra-txt">1/12</span>
+        <span class="pasos-riel"><span id="pasos-relleno" class="pasos-relleno"></span></span><span id="pasos-barra-txt" class="pasos-barra-txt">1/13</span>
       </button>
       <ol id="pasos-lista" class="pasos-lista"></ol>
       <button id="pasos-min" class="pasos-min" type="button" aria-label="Minimizar la guía">–</button>

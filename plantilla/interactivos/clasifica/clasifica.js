@@ -8,12 +8,14 @@ import { alternarSonido, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
 const SON = crearSonido({ pieza: "clasifica" });
 import { cargarDatos } from "../kit/datos.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
+import { compilar } from "../kit/condicion.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { visorMosaico } from "../kit/visor-mosaico.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
-import { vigilarNegro } from "../kit/lienzo-seguro.js";
+import { vigilarNegro, contexto2d } from "../kit/lienzo-seguro.js";
 instalarAvisos("clasifica");
 
 const $ = (id) => document.getElementById(id);
@@ -23,6 +25,7 @@ const FUNCIONES = [["nutricion", "¿Con qué se nutre?"], ["relacion", "¿Con qu
 const MAX_CHAROLAS = 6, AVISO_MS = 5200;
 
 let L = null, ORG = [], EUG = null, POR = {}, CRIT = {}, REF = null;
+let TLA = null, C = null, HALLAZGOS = [];                       // Tlamatini (misterio y predicción) y Amatl (el cuaderno)
 let sesion = null, GUIAME = null, PRUEBA = null, ERRORES = null, VISOR = null;
 let GUIAS_LISTAS = 0, tListo = 0, tAviso = 0;
 // estado de la actividad (las variables del archivo de datos) y lo que la página lleva aparte
@@ -85,6 +88,14 @@ function recalcular() {
   E.n_marcados = [...ORG, EUG].filter((o) => FUNCIONES.every(([f]) => resp[o.id][f] === true)).length;
   for (const id of ["levadura", "nopal", "hormiga"]) E[`marco_${id}`] = FUNCIONES.every(([f]) => resp[id][f] === true);
   if (E.arbol_completo && E.comparado) E.aciertos = aciertos().n;
+  if (E.comparado) E.hongos_con = hongosCon();
+}
+// con quién quedan los hongos en el árbol de consulta: se lee del árbol, no se escribe aquí
+function hongosCon() {
+  const camino = []; let n = REF;
+  while (n && !n.hoja) { camino.push(n); n = n.hijos.find((h) => ["levadura", "moho"].every((x) => hojas(h).includes(x))); }
+  const con = camino.reverse().map(hojas).find((h) => h.length > 2) || [];
+  return con.includes("hormiga") ? "animales" : con.includes("nopal") ? "plantas" : null;
 }
 function aciertos() {
   const tuyo = E.arbol_completo ? padres(bosque[0]) : {}, ref = padres(REF);
@@ -362,6 +373,56 @@ function comparar() {
   pintarArbol(); cambio();
 }
 
+// ---------------------------------------------------------------- Amatl: qué clasificó y con qué característica lo decidió
+const minus = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+function decidioPor(c) {
+  return [c.nutre === "ninguno" ? null : `cómo se nutre: ${minus(CRIT.nutreCorto[c.nutre])}`, c.reproduce === "cualquiera" ? null : `cómo se reproduce: ${minus(CRIT.reproCorto[c.reproduce])}`].filter(Boolean).join("; ") || "todavía sin criterio";
+}
+const enGrupo = (n) => [...ORG, EUG].filter((o) => lugar[o.id] === n);
+const gruposHechos = () => charolas.map((c) => ({ c, van: enGrupo(c.n) })).filter((g) => g.van.length);
+function datosPagina(r) {
+  const filas = [];
+  if (r) filas.push(["Mi predicción", r.predijiste], ["Lo que pasó", r.paso ?? "no se alcanzó a ver"]);
+  for (const { c, van } of gruposHechos()) {
+    filas.push([`Grupo ${c.n}`, van.map((o) => `${o.nombre}${revisarCarta(o.id).ok ? "" : " (no cumple)"}`).join(", ")], [`Lo decidí por (grupo ${c.n})`, decidioPor(c)]);
+  }
+  const aparte = enGrupo("aparte"), sueltas = ORG.filter((o) => lugar[o.id] === "mesa").length;
+  if (aparte.length) filas.push(["No cabe en ningún grupo", aparte.map((o) => o.nombre).join(", ")]);
+  if (sueltas && sueltas < ORG.length) filas.push(["Sin grupo todavía", String(sueltas)]);
+  if (E.comparado) filas.push(["Mi árbol", `${E.aciertos} de ${ORG.length} con su pariente más cercano bien`]);
+  return filas;
+}
+// los grupos dibujados con las tarjetas, para la página (null si no hay ninguno)
+async function dibujoGrupos() {
+  const grupos = gruposHechos(); if (!grupos.length) return null;
+  const L_ = 96, G = 8, T = 34, N = 6, filasDe = (g) => Math.ceil(g.van.length / N), c = document.createElement("canvas");
+  c.width = N * (L_ + G) + G; c.height = grupos.reduce((s, g) => s + T + filasDe(g) * (L_ + G), G);
+  const g = contexto2d(c); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = getComputedStyle(document.body).color; g.font = "600 20px system-ui, sans-serif"; g.textBaseline = "middle";
+  let y = G;
+  for (const gr of grupos) {
+    g.fillText(`Grupo ${gr.c.n}`, G, y + T / 2, c.width - 2 * G);
+    for (const [k, o] of gr.van.entries()) { const i = img(o.id); await i.decode(); g.drawImage(i, G + (k % N) * (L_ + G), y + T + Math.floor(k / N) * (L_ + G), L_, L_); }
+    y += T + filasDe(gr) * (L_ + G);
+  }
+  return c;
+}
+async function guardarPagina(r = null) {
+  const datos = datosPagina(r), n = [...ORG, EUG].filter((o) => lugar[o.id] !== "mesa").length;
+  const imagen = await dibujoGrupos().catch(() => null);      // sin la imagen, la página se guarda igual
+  return C.guardar({ tipo: "dibujo", titulo: n ? `Así clasifiqué a ${n} seres vivos` : "Mi árbol de parentesco", imagen, alt: `Mis grupos: ${gruposHechos().map(({ c, van }) => `grupo ${c.n}, ${van.map((o) => o.nombre).join(", ")}`).join("; ")}`, datos });
+}
+function pintarCuaderno() {
+  $("cuaderno-fila").hidden = E.vista === "tarjetas";
+  $("b-guardar").disabled = !gruposHechos().length && !E.comparado;
+}
+// el cuaderno avisa sin borrar lo que ya se está leyendo (la explicación de un error, el resultado del árbol): se agrega al final
+function avisoCuaderno(t) {
+  const antes = $("aviso").hidden ? "" : $("aviso-texto").textContent;
+  aviso(antes.includes(t) ? antes : `${antes} ${t}`.trim(), antes ? AVISO_MS : 3500);      // si ya lo decía, vuelve a contar el tiempo
+}
+function hallar(s) { for (const h of HALLAZGOS) if (!h.ya && h.f(s)) { h.ya = true; C.hallazgo(h.id); } }
+
 // ---------------------------------------------------------------- vistas, pintado general y la flecha
 function irA(v) {
   E.vista = v; selCarta = null;
@@ -463,7 +524,12 @@ function acomodarMesa() {
   const av = $("aviso"); av.style.bottom = `${re.bottom - ac.top + 8}px`;
   let top = v.bottom - re.top + 8;
   if (!p.hidden && !p.classList.contains("minimizada")) top = Math.max(top, p.getBoundingClientRect().bottom - re.top + 56);   // deja lugar a la flecha
-  $("mesa").style.top = `${top}px`; $("mesa").style.bottom = `${(av.hidden ? re.bottom - ac.top : re.bottom - av.getBoundingClientRect().top) + 6}px`;
+  // al irse un aviso la mesa crece; si estaba hasta abajo, el tope del scroll bajaba y todo se recorría bajo el dedo: se rellena lo que falta
+  const m = $("mesa"), antes = m.scrollTop;
+  m.style.top = `${top}px`; m.style.bottom = `${(av.hidden ? re.bottom - ac.top : re.bottom - av.getBoundingClientRect().top) + 6}px`;
+  m.style.setProperty("--relleno", "0px");
+  const falta = antes - (m.scrollHeight - m.clientHeight);
+  if (falta > 0) { m.style.setProperty("--relleno", `${falta}px`); m.scrollTo({ top: antes, behavior: "instant" }); }
 }
 
 // ---------------------------------------------------------------- Guíame, errores, reto y cada cambio
@@ -476,6 +542,7 @@ function evaluar() {
   const s = estado();
   ERRORES.revisar(s);
   GUIAME.evaluar(s);
+  hallar(s); pintarCuaderno();
   const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
   guiaActual = a ? { control: typeof a.control === "function" ? a.control(s) : a.control, id: a.paso.id } : null;
   if (a?.paso.id === "caso" && !E.euglena_llego) llegaEuglena();
@@ -492,12 +559,6 @@ function llegaEuglena() {
   SON.suena("euglena.llega"); pintarTodo(); cambio();
 }
 function responder(variable, v) {
-  if (variable === "prediccion") {
-    E.prediccion = /animales/i.test(v) ? "animales" : "plantas"; E.predijo = true;
-    sesion.anotar("prediccion", { dijo: E.prediccion, acerto: E.prediccion === "animales" });
-    aviso("Anotado. Lo comprobarás al comparar tu árbol con el de consulta.", 3500);
-    cambio(); return true;
-  }
   if (variable === "respuesta_limites") {
     const ops = L.guiame.find((p) => p.id === "limites").pide.opciones;
     if (v !== ops[0]) { SON.suena("respuesta.mal", { fuerza: 0.3 }); return "No exactamente: la euglena no está mal estudiada ni es cosa del color; es que ningún criterio la describe completa."; }
@@ -533,7 +594,22 @@ const vigia = vigilarNegro({ nombre: "la foto real de la ficha", lienzo: () => $
   debeVerse: () => !$("fo-visor").hidden && $("fo-lienzo").dataset.listo === "1" && $("fo-lienzo").getBoundingClientRect().width > 0,
   detalle: () => `${fichaDe} · lado ${$("fo-lienzo").width}×${$("fo-lienzo").height}` });
 
+// la predicción la pregunta y la compara Tlamatini; aquí solo se anota en la evidencia, como siempre
+function anotarPrediccion() {
+  const p = L.guiame.find((x) => x.id === "predice_hongos"), responde = p.responder;
+  p.responder = (variable, v) => {
+    E.prediccion = /animales/i.test(v) ? "animales" : "plantas";
+    sesion.anotar("prediccion", { dijo: E.prediccion, acerto: E.prediccion === "animales" });
+    aviso("Anotado. Lo comprobarás al comparar tu árbol con el de consulta.", 3500);
+    return responde(variable, v);
+  };
+}
 function prepararKit() {
+  C = crearCuaderno({ pieza: "clasifica", nombre: "Clasifica y discute", coleccion: L.datos.coleccion, aviso: avisoCuaderno });
+  HALLAZGOS = L.datos.coleccion.map((c) => ({ id: c.id, f: compilar(c.cuando), ya: false }));
+  TLA = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, cambio, alGuardar: guardarPagina });
+  L.guiame = TLA.conPasos(L.guiame);
+  anotarPrediccion();
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
   sesion = crearSesion("clasifica-sesion-v1", contados);
   ERRORES = vigilarErrores(L.errores, { sesion, alEntrar: alEntrarError });
@@ -545,7 +621,7 @@ function prepararKit() {
     alCambiarPaso: (k) => {
       if (k === pasoAntes) return; pasoAntes = k;
       const id = L.guiame[k]?.id;
-      if (id === "predecir" || id === "limites") SENAL.hidden = true;
+      if (/^(predice|compara)_/.test(id) || id === "limites") SENAL.hidden = true;
     },
   });
   GUIAME.llenarLista();
@@ -585,11 +661,12 @@ function iniciar() {
     for (const x of ["pasos", "aviso", "ficha-org", "v-tarjetas", "v-grupos", "v-arbol"]) ro.observe($(x));
     $("mesa").addEventListener("scroll", () => colocarSenal(), { passive: true });
     document.dispatchEvent(new Event("clasifica-listo"));
-    bienvenida({ clave: "clasifica-bienvenida-v1", tarjetas: [
+    // primero el misterio; el recorrido de la primera visita, solo si entra por su cuenta (nunca los dos a la vez)
+    TLA.misterio({ alInvestigar: () => abrirGuia(true), alExplorar: () => bienvenida({ clave: "clasifica-bienvenida-v1", tarjetas: [
       { dibujo: "mover", titulo: "Observa de cerca", texto: "Toca una tarjeta y «Observar con zoom»: es una foto real por el microscopio o el estereoscópico. Acércate con dos dedos." },
       { dibujo: "girar", titulo: "Agrupa y une", texto: "En «Grupos» pon a cada ser vivo en un grupo con su criterio; en «Árbol» une a los que creas parientes." },
       { dibujo: "guia", titulo: "¿Primera vez? Toca «Guíame»", texto: "Te dice qué tocar, paso a paso, y una flecha te lo señala." },
-    ] });
+    ] }) });
   }).catch((e) => { reportar(e, "datos"); });
 }
 
@@ -610,6 +687,8 @@ $("b-principal").addEventListener("click", () => {
   else if (!E.comparado) comparar();
   else { verArbol = verArbol === "tuyo" ? "consulta" : "tuyo"; pintarArbol(); cambio(); }
 });
+$("b-guardar").addEventListener("click", async () => { const b = $("b-guardar"); if (b.getAttribute("aria-busy")) return; b.setAttribute("aria-busy", "true"); $("aviso").hidden = true; try { await guardarPagina(); } finally { b.removeAttribute("aria-busy"); } });
+$("b-cuaderno").addEventListener("click", () => C?.abrir());
 $("b-guia").addEventListener("click", () => abrirGuia(!GUIAME?.G.activa));
 $("pasos-cerrar").addEventListener("click", () => abrirGuia(false));
 $("pasos-barra").addEventListener("click", () => { const v = !$("pasos").classList.contains("desplegada"); $("pasos").classList.toggle("desplegada", v); $("pasos-barra").setAttribute("aria-expanded", String(v)); cambio(); });
@@ -637,5 +716,6 @@ window.__clasifica = {
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), guiasListas: () => GUIAS_LISTAS,
   visor: () => VISOR?.estado?.() || null, listo: () => !!L,
   campoDebe: () => vigia.debe(),
+  tlamatini: () => ({ sinEntender: TLA.sinEntender, faltan: TLA.faltan }), paginas: () => C.paginas(),
   sonda3d: () => null,
 };
