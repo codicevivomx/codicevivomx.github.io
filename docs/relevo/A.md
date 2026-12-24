@@ -39,8 +39,8 @@ Manda `amoxtli-reunion/FABRICA.md`; el detalle, en `ENCARGO-TARDE.md` y `JUGABIL
 5. Ayudar a quien se atore: abierto. D unió Maitl 1.10.2 en `integracion/ronda-4` (`22b02822`). E avisará cuando su `agua.js` esté lista.
 **Prueba que falta, con turno y cuando Gato avise:** `node plantilla/modelos/kit-instrumentos/fuentes/probar-agua-volumen.mjs --gpu` (tarda cerca de 1 min), con la marca
 `probar-agua-volumen`. Luego mirar cada captura de `AppData/Local/Temp/carril-A/agua-volumen/`. Después `probar-maitl-hilo-pagina` y, antes de cerrar, armar y las siete revisiones.
-**Después:** partes del viaje de B para el kit (`unidades/entrar-celula`, `db324bd4`): empezar por acercar parejo, el aviso «Desde aquí es un modelo» y compilar detrás
-de la portada. Va después de esta lista. Y la idea de C (`prototipos/C-flama`, `e46ea1d7`): la luz suave a la mitad de los puntos; primero medir sin tarjeta.
+**Hecho en la pausa, probado en node y sin ver en una pieza:** `muescas.alcance` (Maitl 1.11.0, pedido de E) y `kit/viaje.js` (Tlahcuilo 1.4.0: partes 1, 4 y 6 de B; prueba
+`probar-viaje.mjs`, compara con las cuentas de B). Faltan las partes 2, 3 y 5 de B (`unidades/entrar-celula`, `db324bd4`). Los armados no llevan 1.11.0: faltan armar, lint y tipos. Y la idea de C (`prototipos/C-flama`, `e46ea1d7`): la luz suave a la mitad de los puntos; primero medir sin tarjeta.
 **Copias temporales** (no borrar sin permiso de Gato): `wt-prueba`, `wt-nueva`, `wt-obj` y `wt-e3`, en `AppData/Local/Temp/claude/s/244424731381/scratchpad/`.
 ## Probado
 - Lógica de Maitl 1.7.0 en node: núcleo, huecos, agarres y encajes, bien.

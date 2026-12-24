@@ -7,6 +7,7 @@ lo usa tiene que revisarse. **Menor:** crece y nada se rompe. Ejemplo mínimo: `
 
 | Fecha | Versión | Cambio | Qué hace una pieza que ya lo usaba |
 |---|---|---|---|
+| 24 dic 2026 | 1.4.0 | **Sin ver en una pieza.** Entrar a lo que no se ve (`kit/viaje.js`, de «Entrar a la célula», de B): `crearViaje` y `parejo` (acercarse a paso parejo, con el dedo o solo), `crearAvisoModelo` («Desde aquí es un modelo»), `calentar` (compilar detrás de la portada) y `fundido` (reducir movimiento). Ejemplo: arriba del archivo | Nada |
 | 24 dic 2026 | 1.3.0 | **Sin ver: no usar todavía en una pieza.** **Agua que dobla** (`kit/agua.js`): lo de adentro se ve más ancho y lo de atrás volteado; se mece con el aviso de contacto de Maitl. **Volúmenes que la cámara atraviesa** (`kit/volumen.js`): flama, vapor y humo. Los dos usan una sola captura del fondo (`kit/fondo.js`) | Nada: se agregan aparte. Ejemplos abajo |
 | 23 dic 2026 | 1.2.0 | Opciones `sol` (sombra en la mesa) y `calca` (lo que no lleva tinta de pantalla); `T.pintorDe`, `T.tintaAjustes`; la tinta de deluxe se elige con una letra (`TINTA_DELUXE` en `kit/tinta.js`); «deluxe» se recuerda en Ajustes; el cambio de nivel ya no espera a que la página dibuje | Nada. Sin `sol` no hay sombra |
 | 21 dic 2026 | 1.1.0 | Nivel `deluxe` con tinta en pantalla y cono de luz (`luz` en el manifiesto, `T.luz`); subida y bajada solas; la página dibuja con `T.dibujar(escena, camara)` | Cambiar `renderer.render` por `T.dibujar`. Sin `deluxe` en el manifiesto, igual que antes |
