@@ -19,16 +19,16 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 
 | Paso | Rama (subida) y carpeta | Hecho y comprobado | SIN VER en Chrome o Blender |
 |---|---|---|---|
-| 1 · `dinamometro` | `conectar/dinamometro` · `D:/respaldo-amoxtli-G/conectar` | Seis motores. `probar-fuerzas` 39 bien. En Chrome (16:23): arranque, tarjetas, extras, conocer, prueba y tlamatini, 24 de 24; antes, niveles, toques y errores, 36 de 36. Vi a tamaño completo 9 vistas en tres niveles y 24 fotos del recorrido | Los arreglos de las 16:35 a 16:45 (`37d27eb7`; lo último es `b7817e20`, papeles): latón y pesa dorados, «deluxe» guardado en Ajustes, reloj del reto, lupa en PC, campo de la tabla, letrero de la gráfica y cuenta del resumen. También la guía completa, un celular real y el sonido |
-| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores; el empuje del agua sale de `M.sumergible`. `probar-fuerzas` 46 bien. En Chrome (16:23): niveles, toques y errores, 30 de 32; fallaron doblar y enderezar la manguera. Vi a tamaño completo las fotos de esos grupos y casi todas las vistas | Los arreglos de las 16:35 a 16:45 (`a646306d`; lo último es `d288c026`, papeles): la manguera se agarra a 18 px, el borde rojo sale solo en lo que pide la guía y «deluxe» guardado en Ajustes. También arranque, tarjetas, extras, conocer, prueba, tlamatini, la guía completa, un celular real y el sonido |
+| 1 · `dinamometro` | `conectar/dinamometro` · `D:/respaldo-amoxtli-G/conectar` | Seis motores. `probar-fuerzas` 39 bien. En Chrome (17:03): guía completa a 390, extras y prueba, 40 de 40; antes, los demás grupos en verde. Vi a tamaño completo las 34 fotos de ese turno y las 6 vistas nuevas: latón y pesa dorados, tabla y gráfica bien, Deluxe guardado abre en Deluxe | Los arreglos de `30bba82a` (17:10): aviso abajo, reloj del reto a la derecha, lupa sobre el campo del reto y su «0». Celular real y sonido |
+| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores; el empuje del agua sale de `M.sumergible`. `probar-fuerzas` 46 bien. En Chrome (17:03): errores, arranque, tarjetas, extras, conocer, prueba y tlamatini, 33 de 33 (ya pasan doblar y enderezar la manguera). Vi a tamaño completo las 25 fotos y las 6 vistas nuevas | Los arreglos de `462470dd` y `b92f3ef1` (17:10 a 17:15): «Controles alternativos» en PC, nombres de las jeringas, reloj y texto del reto, y la pestaña «Regla». La guía completa (433 y 360). Celular real y sonido |
 | 3 · Tres mejoras de la casa | `prototipos/G-casa` · `D:/respaldo-amoxtli-G/casa` | Escritas. La cámara de la página es la misma de Blender (diferencia menor a 1e-15) | La página nueva completa, el sol corregido y los cinco errores que corregí leyendo el código (humo a saltitos, garzas que desaparecían de golpe, video leído de más, imagen sin lugar y texto del final sin dibujo vivo). Sin oír: el viento de afuera. Solo vi vistas chicas de noviembre, junio y enero (13:40), con «Esta casa» en sombra. **La página de esa rama no se abre bien:** le faltan sus imágenes; la que funciona es `917bd21c` |
 | Medida del vuelo | `historia/tenochtitlan/dia-claro` | No hay registro de cuál interrumpió A: se repite la final completa | Falta correrla |
 | 4 · Práctica chica con el molde | — | — | Espera a que Gato apruebe la probeta y D cierre el molde |
 
 **Orden de lo que falta (el paso 1 espera a que Gato libere Blender)** (guiones en `D:/respaldo-amoxtli-G/`; lo que usan y lo que dejan está en su carpeta `taller/`, así que un reinicio no los afecta; formar Blender con `--exclusivo` y todo con `timeout 7200`):
 1. Casa: `soles2.sh` (tres alturas del sol, 3 min). Elegir y renderizar `aire:1600 bajada:1080:0:143 capas:1600`, luego `empaca.py` y `mira.mjs`.
-2. Dinamómetro y prensa: `chrome-1.sh` ya corrió. Sigue `chrome-2.sh` (marca `dina-guia-y-prensa`, formado a las 16:31): guía del dinamómetro, los grupos de la prensa y fotos de los arreglos.
-3. Prensa: `chrome-3.sh` (guía completa a 433, niveles y toques otra vez porque cambió el borde rojo, y guía a 360 si cabe). Formarlo cuando termine el 2.
+2. Dinamómetro y prensa: `chrome-1.sh` y `chrome-2.sh` ya corrieron.
+3. `chrome-3.sh` (marca `prensa-guia`, formado a las 17:06; antes van E, B, D, F, C y A): guía y retos del dinamómetro (`taller/dina-d`), guía de la prensa a 433 (`taller/prensa-c`), sus demás grupos (`taller/prensa-d`) y fotos de los arreglos (`taller/vistas/prensa-3` y `dina-3`). Lo que no quepa en 15 minutos no corre: ver la salida. Falta además la guía de la prensa a 360.
 4. Vuelo: `vuelo.sh`, a solas (saltos en los tres niveles y autopsia).
 
 - Las dos ramas `conectar/` salen de `4f16d15d` de `integracion/ronda-4`, antes de la «base lista». Ya están publicadas: lo nuevo de D se une encima, sin forzar.
@@ -41,9 +41,16 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 **Lo que encontré al ver las capturas (24 dic, 16:45)**
 - **Borde rojo en todo (prensa):** lo tenía desde la primera versión. Sin guía, la cuenta daba `undefined` y three.js solo esconde lo que vale exactamente `false`. Corregido, con prueba.
 - **Latón gris (dinamómetro):** el metal del kit no usa el color de la pieza. Corregido en la pieza; la causa se la pasé a A.
-- **Sin corregir, porque es aspecto de pieza vieja y espera la aprobación de la probeta:** la lupa de la balanza tiene fondo crema (regla 4); el texto de ayuda es gris claro (regla 3); «10 mL» tapa la jeringa; en ligera la regla de la prensa pierde rayas a media distancia y los contornos siguen cortados en «Ver todo».
+- **Sin corregir, porque es aspecto de pieza vieja y espera la aprobación de la probeta:** la lupa de la balanza tiene fondo crema (regla 4); el texto de ayuda es gris claro (regla 3); en ligera las escalas chicas no se leen y los contornos salen cortados en «Ver todo»; las tarjetas de Tlamatini usan otra letra.
 - **Del kit, avisado a D:** dos pestañas parecen elegidas, la × de los paneles tapa texto y el título se encima al instrumento de cerca.
 - **Error mío:** `d72a31c6` se subió sin armar y sin la prueba que anuncia; lo completa `a646306d`.
+
+**Lo que encontré al ver las capturas del turno de las 17:03 (corregido en la pieza, sin ver en Chrome)**
+- **El aviso tapaba el texto del paso** (dinamómetro, pasos 6, 10 y 11). Causa: `kit/paneles.js` no cuenta el texto del paso como estorbo. Avisado a D; en mis piezas el aviso va abajo en celular.
+- **El reloj del reto tapaba «100 g» y «Latón»**; mi primer arreglo no bastó. Ahora va a la derecha.
+- **La pestaña «Regla» de la prensa no enseñaba la regla** mientras seguía junto a la jeringa chica.
+- **Prensa:** «Controles alternativos» tapaba «Tabla» en PC con la guía, «10 mL» caía sobre la jeringa de 50 y el texto del reto salía dos veces.
+- Las dos pruebas ya revisan solas que nada se encime (aviso, reloj, campo, paso, lupa y nombres).
 
 ## Encargo de la mañana (Gato, 24 dic, ~04:57) (terminado)
 Mensaje, tal cual:
