@@ -5,7 +5,7 @@
 **En una frase:** un canal de Xochimilco vivo en 3D. El alumno mira quién vive ahí, arma la red de quién se come a quién,
 quita un eslabón, predice qué pasa y lo compara con lo que se ha medido. Al final toma una gota y la lleva al microscopio.
 
-**Lo que hay que decidir** está en la sección 11. Lo que falta comprobar, en la 12. Las claves entre corchetes, como [PLOS],
+**Lo que Gato ya decidió** está en la sección 11. No se programa todavía: va después de la interfaz 1.0 y de «Entrar a la célula». Lo que falta comprobar, en la 12. Las claves entre corchetes, como [PLOS],
 son las fuentes de la 13, y ahí se dice cuáles se leyeron completas y cuáles no.
 
 **El hilo de la pieza:** un ajolote adulto mide unos 24 cm y un paramecio unos 0.24 mm. El ajolote es mil veces más largo, y
@@ -98,6 +98,20 @@ Al quitar una especie **no se inventan poblaciones ni porcentajes**. La pieza co
    mexclapique y, de joven, zooplancton». Se cuentan solo las flechas que él puso.
 2. **Lo que se ha medido:** un renglón de la tabla de arriba, con su fuente. Si no hay, lo dice: «Nadie lo ha medido aquí».
 3. **Lo que no se sabe:** la pregunta abierta.
+
+**Y se ve en la escena** (decisión de Gato). Lo que se quita desaparece del canal, y se nota quién pierde comida o refugio:
+
+| Si quita… | Lo que se ve |
+|---|---|
+| Plantas y restos | El fondo queda desnudo. El acocil y el ajolote se quedan a la vista, sin dónde meterse |
+| Zooplancton | El agua se queda sin puntitos. El charal y el ajolote joven buscan y no encuentran |
+| Acocil | Quedan vacíos sus huecos entre las plantas. El ajolote y la garza pasan de largo por donde lo cazaban |
+| Ajolote | Su refugio queda vacío. Nadie se multiplica ni se muere en pantalla |
+| Carpa y tilapia | Se van del otro lado del filtro. El lado protegido no cambia |
+| Garza | Su orilla queda sola |
+
+El que pierde comida la **busca y no la encuentra**: es un gesto, no una cuenta. Nada sube, baja ni muere, porque eso no se ha medido aquí.
+Cada gesto se ata a una flecha de la red o a un refugio con fuente; si no tiene, no se anima.
 
 | Si quita… | Lo que dice la red | Lo medido |
 |---|---|---|
@@ -257,21 +271,29 @@ Son propuestas: rendimiento sin medir.
 (3) canal y ajolote en 3D con la calidad final; (4) los demás animales; (5) gota, cuaderno y ficha del maestro. La red plana se queda: es la vista
 de quien no puede abrir el 3D.
 
-## 11. Tres decisiones para Gato
+## 11. Lo que decidió Gato (23 dic 2026)
 
-**1. ¿Qué pasa al quitar un eslabón?**
+1. **Al quitar un eslabón: la red, lo medido y lo que no se sabe.** Sin poblaciones ni porcentajes inventados. Pero que se vea: lo que se quita
+   desaparece de la escena y se nota quién pierde comida o refugio (sección 3).
+2. **Un canal de hoy, con filtro, en una chinampa que protege ajolotes.** No se ve Tenochtitlan al fondo: la pieza se conecta con ella por la
+   chinampa, que es la misma forma de cultivar (sección 5).
+3. **Carbono y nitrógeno, en una actividad aparte.** «El canal» se queda con la red.
+
+Las opciones que se compararon:
+
+**1. ¿Qué pasa al quitar un eslabón?** → A, con lo que se ve en la escena
 - **A. La red, lo medido y lo que no se sabe (recomendada).** Todo tiene fuente y enseña cómo trabaja la ciencia. Es menos espectacular: ningún
   animal se multiplica en pantalla.
 - B. Poblaciones que suben y bajan, con el letrero «simulado». Se ve más vivo, pero los números serían nuestros.
 - C. A, más un simulador aparte con números inventados a la vista, donde el alumno los cambia. Es otra pieza completa.
 
-**2. ¿Qué canal mostramos?**
+**2. ¿Qué canal mostramos?** → A
 - **A. Un canal con filtro en una chinampa que protege ajolotes (recomendada).** Ahí es verdad que se puede ver uno, y la historia tiene salida. La
   carpa y la tilapia quedan del otro lado del filtro, a la vista.
 - B. Un canal abierto de hoy. Es lo más común, pero encontrar un ajolote ahí sería casi falso.
 - C. El canal de antes, hacia 1519. Combina con el Templo Mayor, pero pierde la carpa, el filtro y el problema actual.
 
-**3. ¿Qué hacemos con «Red trófica y carbono», la ficha que ya estaba en la lista para bio-7?**
+**3. ¿Qué hacemos con «Red trófica y carbono», la ficha que ya estaba en la lista para bio-7?** → A
 - **A. «El canal» toma la red, y carbono y nitrógeno quedan en una actividad chica aparte (recomendada).** El alumno no arma dos veces una red y la
   pieza cabe en 15 minutos.
 - B. Meter también el carbono en «El canal». Cubre todo bio-7, pero pasa de 15 minutos y diluye al ajolote.
