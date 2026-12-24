@@ -34,7 +34,7 @@
 - La pesa de 100 g de la balanza se mueve a 360, 390 y 412 con el aviso puesto.
 ## Falta
 - Con dedos: huecos, agarres, mano por `?mano=`, `probar-maitl` y `probar-maitl-gestos`. Están en la fila: `scratchpad/fila.txt`.
-- Medir el mechero en PC (`_sonda2.mjs`): si los aros quedan bajo la franja de Guíame, C cambia una condición en su `verTodo`.
+- Mechero en PC: medido, los aros de las pinzas quedan libres.
 - Hojas de antes y después con las capturas nuevas (`carril-A/nueva`).
 - Sin correr en GitHub todo lo posterior a `d3e94a22`. Alta y deluxe con un objeto en la mano. Rendimiento sin medir.
 ## Por aprobar (Gato)
@@ -75,8 +75,7 @@ Avance del encargo de la mañana: paso 2 (propuesta) hecho; paso 4, `amoxtli-reu
 1. **Pruebas con dedos de Maitl** (paso 1). Las corre `scratchpad/fila.sh` sobre la copia `wt-obj`, leyendo `fila.txt`; resultados en
    `scratchpad/f-<nombre>.log`. Si la fila ya no corre: `bash C:/Users/Gato/AppData/Local/Temp/claude/s/244424731381/scratchpad/fila.sh`
    en segundo plano (una sola a la vez). Corregir lo que salga y avisar a C en `docs/carriles/A.md` que las etapas pasaron con dedos.
-2. **Mechero en PC:** `f-nueva2.log` trae la medición; si se confirma, pedir a C la condición en su `verTodo` (mechero y separación).
+2. **Mechero en PC:** hecho. Los aros no quedan tapados (medido en 1280, 1552 y 1920); nota a C en `docs/carriles/A.md`.
 3. **Hojas de antes y después** con `carril-A/nueva`: mirarlas y mandarlas a Gato con SendUserFile.
-4. **Reunión:** comentar los archivos de los demás en `A.md` (una idea que apoyo, una que mejoraría y un riesgo, por chat). Si ya están
-   los otros seis, hacer `RESUMEN.md`.
+4. **Reunión:** hecha. Comenté a los seis en `A.md`; el `RESUMEN.md` lo escribió B y ya sabe mis votos.
 5. Reporte final, con la regla que todavía no se cumple.

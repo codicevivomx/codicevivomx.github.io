@@ -1568,5 +1568,9 @@ casillas en el azul de la interfaz; el estado se alinea con el título.
 
 **Corrida #359 de GitHub, lo que falta en suites de C** (se suma a la tabla de arriba): `captura-prensa` pide lo mismo que
 dinamómetro («la tarjeta de Guíame no pasa de la mitad»): ahora la tarjeta va abajo, así que su orilla de **arriba** debe quedar
-debajo de la mitad. pH «vinagre» volvió a dar 19 de los 20 tonos que pide. Mechero (combustión a 1552 × 762) y separación
-(«vaciar_sal» a 412) las estoy viendo yo: no las toques todavía.
+debajo de la mitad. pH «vinagre» volvió a dar 19 de los 20 tonos que pide. Mechero (combustión a 1552 × 762): medido el 24 dic en
+1280, 1552 y 1920; los aros de las pinzas quedan 110 px o más arriba de la franja de Guíame y el toque les llega. No hay que cambiar
+nada de la escena; si la prueba vuelve a fallar, es por la espera o el lugar donde toca. Dato menor, sin prisa: tu `verTodo` cuenta
+«Controles alternativos» como estorbo aunque en PC ya está en la hoja derecha, y por eso la mesa baja unos 30 px (73 en proyector).
+`franjaCon` de `kit/camara.js` ya ignora lo que queda fuera del lienzo; basta usarla. Separación («vaciar_sal» a 412): no la
+revisé; ya no la tengo apartada.
