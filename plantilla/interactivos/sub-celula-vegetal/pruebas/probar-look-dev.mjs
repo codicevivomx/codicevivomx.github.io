@@ -68,7 +68,7 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
   // cada frasco tiene su gotero: se toma el del frasco que toca (sin «tipo», el que ya se traía)
   const gotas = (ms, antes, tipo) => llevar({ de: tipo ? (tipo === "sal" ? "frascoSal" : "frascoLlave") : "bulbo", medio: "platina", destino: "orilla", quieto: ms, antes });
   const ponerPapel = (antes) => llevar({ de: "papel", medio: "papelPlatina", destino: "papelOrilla", antes });
-  const quitarPapel = () => llevar({ de: "papel", destino: "papelFuera" });
+  const quitarPapel = async () => { await llevar({ de: "papel", destino: "papelFuera" }); await hasta("__sub.estado().papel.mojado < 1", 5000, "la tira empapada con las usadas"); };
 
   // hasta que la célula del centro cumpla «cond»: gotas, papel nuevo si se empapa, y el gotero del frasco que toca
   const practicar = async (tipo, cond, ms) => {

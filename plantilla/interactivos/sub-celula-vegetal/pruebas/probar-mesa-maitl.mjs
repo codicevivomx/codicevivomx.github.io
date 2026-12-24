@@ -19,6 +19,7 @@ console.log("1. Los datos coinciden con el render");
   const { M } = nueva();
   for (const k of ["sal", "llave"]) { const f = E.nodos["sub_frasco_" + k]; ok(junto(M.ver("gotero_" + k), [f[0], f[1], f[2] + 6], 0.01) && M.enFrasco("gotero_" + k), `el gotero de ${k} empieza en su frasco`); }
   ok(junto(M.ver("papel"), E.nodos.sub_papel, 0.01) || Math.abs(M.ver("papel").z - E.nodos.sub_papel[2]) < 0.6, "el papel empieza en la pila");
+  ok(M.enPila(), "y Maitl lo sabe desde el principio: el primer toque al botón la pone, no la quita");
 }
 console.log("2. El gotero");
 {
@@ -38,6 +39,10 @@ console.log("3. El papel");
   M.mojar(); M.tomar("papel"); M.llevar(40, -60); espera(M, () => false, 0.4); ok(!M.dejar(), "fuera de la orilla no se queda"); M.regresar(); const q = sigue(M, "papel", 1); ok(av.at(-1) === "papel en usados", `empapado va con los usados (${av.join(", ")})`); ok(q < 25, `por un camino, sin desaparecer (${q.toFixed(1)} mm por cuadro)`);
   M.otraTira(); M.paso(dt); ok(M.enPila(), "y queda lista otra tira de la pila"); M.tomar("papel"); M.llevar(40, -60); espera(M, () => false, 0.4); M.regresar(); espera(M, () => M.enPila()); ok(M.enPila(), "seco, regresa a la pila");
   ok(!M.revisar().length, `Maitl no reporta nada raro ${M.revisar().join(" · ")}`);
+}
+{
+  const { M, av } = nueva(); M.tomar("papel"); M.llevar(10.2, -1); espera(M, () => false, 0.6); M.dejar(); espera(M, () => false, 0.3); M.tomar("papel"); M.regresar(); espera(M, () => false, 0.1); M.mojar(); espera(M, () => !M.enMano);
+  ok(!M.enMano && av.at(-1) === "papel en usados", "si se moja cuando ya iba de regreso, termina con los usados y no se queda en la mano");
 }
 console.log("4. El micrométrico");
 {

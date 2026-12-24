@@ -39,6 +39,8 @@ export function crearMesaMano({ T, tipos, usados, orilla, zLlevar, zPapel, aviso
     alPoner: (/** @type {any} */ o, /** @type {any} */ s) => { if (o.id === "papel" && s) avisos.alPoner?.(o.id, s.id); },
   });
   N.paso(1e-3);                                            // reconoce lo que ya está en su frasco
+  const enSuPila = () => N.colocar("papel", { x: pila[0], y: pila[1], z: pila[2], sobre: "pila" }, { motivo: "reinicio" });
+  enSuPila();                                              // la tira empieza en la pila: sin esto, el primer toque al botón «papel» la regresaba en vez de ponerla
 
   const ver = (/** @type {string} */ id) => { const o = N.objeto(id); return { x: o.x * 1000, y: -o.z * 1000, z: o.y * 1000 }; };
   // la mano guía la pieza hasta (x, y, z): arranca suave, sube un poco y termina suave
@@ -84,8 +86,8 @@ export function crearMesaMano({ T, tipos, usados, orilla, zLlevar, zPapel, aviso
     /** la laminilla se movió (mm) y lleva pegado el papel que toca su orilla */
     lleva(/** @type {number} */ dx, /** @type {number} */ dy) { const o = N.objeto("papel"); if (o.estado !== "quieto" || o.sobre !== "orilla") return; o.x += dx / 1000; o.z -= dy / 1000; o.px = o.x; o.pz = o.z; },
     /** la tira que sigue de la pila (la empapada ya quedó con las usadas) */
-    otraTira() { seco = true; N.colocar("papel", { x: pila[0], y: pila[1], z: pila[2], sobre: "pila" }, { motivo: "reinicio" }); },
-    mojar() { seco = false; },
+    otraTira() { seco = true; enSuPila(); },
+    mojar() { if (!seco) return; seco = false; if (N.mano?.id === "papel" && !dedo) regresar(); },   // si se mojó cuando ya iba de regreso, cambia de rumbo a las usadas: en la pila no cabe
     get enMano() { return N.mano ? N.mano.id : null; },
     get yendo() { return !!camino; },
     enFrasco: (/** @type {string} */ id) => !!N.objeto(id)?.encaje,
