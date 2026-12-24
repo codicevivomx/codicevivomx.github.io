@@ -18,7 +18,7 @@ const f = (x, d = 2) => (typeof x === "number" ? x.toFixed(d) : String(x));
 const hierveA = (h) => ebullicionAgua_C(presionDeAltitud_Pa(h));
 const DT = DT_MS / 1000;
 
-// mesa: un tubo de ensayo de borosilicato con 8 mL de agua, en el lugar por omisión (la escuela del piloto)
+// mesa: un tubo de ensayo de borosilicato con 8 mL de agua, en el lugar por omisión (la Ciudad de México)
 function tubo({ agua_g = 8, potencia_W = CAL.termico.potencia_util_W, altitud_m = CAL.ambiente.altitud_m } = {}) {
   const c = structuredClone(CAL); c.ambiente = { altitud_m, temperatura_C: 20, humedad: 0.4, corriente: 0 };
   const M = crearMundo({ modulos: [termico], calibracion: c, depurar: true });
@@ -135,9 +135,8 @@ console.log("§5 · Agua");
   ok(Math.abs(hierveA(2240) - 92.3) <= 0.5, `Ciudad de México, 2240 m: ${f(hierveA(2240))} °C (referencia ≈ 92.3 ±0.5)`);
   ok(Math.abs(hierveA(0) - 100) <= 0.5, `al nivel del mar (Veracruz): ${f(hierveA(0))} °C (referencia ≈ 100 ±0.5)`);
   const L = ambienteDeLugar(LUGAR_POR_OMISION);
-  ok(LUGAR_POR_OMISION === "tizapan-cdmx" && CAL.ambiente.lugar === LUGAR_POR_OMISION && CAL.ambiente.altitud_m === 2300 && L.altitud_m === 2300 && Math.abs(L.ebullicion_C - 92) <= 0.5,
-    `por omisión la escuela del piloto: ${L.nombre}, ${L.altitud_m} m → ${f(L.ebullicion_C)} °C (referencia ≈ 92 ±0.5)`);
-  falta("altitud exacta de la escuela (pendiente 1: mapa de elevación)", "lugares.json la lleva como «aproximada, verificar»");
+  ok(LUGAR_POR_OMISION === "ciudad-de-mexico" && CAL.ambiente.lugar === LUGAR_POR_OMISION && CAL.ambiente.altitud_m === 2240 && L.altitud_m === 2240 && Math.abs(L.ebullicion_C - 92.3) <= 0.5,
+    `por omisión: ${L.nombre}, ${L.altitud_m} m → ${f(L.ebullicion_C)} °C (referencia ≈ 92.3 ±0.5)`);
   // 8 mL no pasan del punto de ebullición mientras quede agua
   const M = tubo(), Teb = M.ver("ambiente").ebullicion_agua_C; let maxAgua = -Infinity, t92 = NaN, tSeco = NaN;
   while (M.t_s < 900) {
