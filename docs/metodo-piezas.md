@@ -79,6 +79,15 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
     moleteado y 14 bits (`71f4165`), «célula encontrada» conectada, alta sin facetado, «calcas» en deluxe (grabados y
     laminilla sin tinta de pantalla) y hoja rehecha en `docs/fidelidad/tlahcuilo-hoja/`. Estado, pruebas, pendientes
     y propuesta de carga en `docs/tlahcuilo.md` §12; guía del PR en `docs/pr-tlahcuilo-2.md`.
+  - Hecho (22 dic, rama `motores/maitl-2`, sin fusionar): Maitl etapa 2, controles. Siete controles del microscopio pasan
+    a `kit/maitl-controles.js` (fricción por dato, muescas, topes con un aviso por llegada, forzado). Los números de
+    sensación son de prueba hasta la hoja de tacto de Gato (`docs/maitl-controles-hoja.md`). Estado en
+    `docs/maitl-tacto.md` §4 y `docs/pr-maitl-controles.md`.
+  - Hecho (23 dic, rama `motores/tlahcuilo-retoques`, empujada, sin PR): retoques de Tlahcuilo. Vernier Y,
+    graduación de la micrométrica y etiqueta de mejilla visibles en los tres niveles, con prueba; vidrio en dos pasadas;
+    sombra de la mesa (`kit/sombra.js`); cambio de calidad sin esperas y `probar-cambio-nivel.mjs`; tinta de deluxe
+    en la variante C (un solo valor en `kit/tinta.js`); Deluxe se recuerda en Ajustes; aceite del gotero ya no sale pálido. Estado en `docs/tlahcuilo.md` §13 y
+    `docs/pr-tlahcuilo-retoques.md`.
   - Pendiente: celular real e iOS/Safari; elegir A o B; versión de doble clic sin servidor (necesita un empaquetador
     como esbuild, no se pudo instalar); fotos reales que faltan (cebolla 4×, mejilla 4× y 10×, hoja 4×: de la escuela); bajar
     dc con atlas si se integra al taller.
@@ -268,3 +277,22 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Fichas nuevas para Ollin: `microscopio.json` y las constantes de `balanza.json`. Falta confirmar con los modelos reales lo que va
   como «verificar».
 - Plan sin construir: `docs/plan-mechero-motores.md`.
+
+## Estado al 23 dic (carril C: flama y mechero en tres niveles)
+- Flama: topa con lo que tiene encima (dato `obstaculo` en `flama.js` y `quemador.js`), se abre a los lados y calienta la tela. Sirve en
+  mechero, separación y termómetro. Antes y después de los pasos 30 a 34: `docs/fidelidad/flama-antes-despues.webp`.
+- Mechero: ligera, alta y deluxe con selector y las mismas interacciones. En deluxe el aire que tiembla está apagado, pendiente de A.
+- Orilla del agua: un solo archivo, `separacion/orilla.js`, para separación y pH. Si cambia el kit, avisa y dibuja el agua sin orilla.
+- Falta: pasos 3 en adelante de `docs/plan-mechero-motores.md` (esperan a Maitl 2 en main) y repetir la receta en separación, balanza y
+  estereoscopio. Mesa del laboratorio: Gato no ha elegido; muestras en `docs/fidelidad/`.
+- pH: su copia de `sustancias.json` es igual a la fuente y el nivel de los frascos lleva la misma orilla (4 px detrás del vidrio ámbar).
+- Guíame del tubo: al soltarlo recién sacado se regresaba solo a la gradilla y el paso «Inclínalo» no avanzaba. Ya se queda en la pinza.
+- Suites completas del 23 dic: mechero (todos los grupos; Guíame a 360, 390, 412 y PC), termómetro 98 y pH 159, sin fallas. Separación
+  completa se corrió en `piezas/separacion-niveles`, que contiene esta rama. Nada se probó en un cel real.
+
+## Estado al 23 dic (carril C: separación en tres niveles)
+- Ligera, alta y deluxe con selector y las mismas interacciones, con la receta del mechero (`docs/plan-mechero-motores.md`, 8 a 11).
+  Los modelos llegan en dos paquetes: la mesa al abrir y el fuego después. Los arma `separacion/fuentes/armar-paquetes.mjs`.
+- La suite completa pasa, con el Guíame a 360, 390 y 412 px.
+- Falta: niveles de la probeta, bajar el arranque (5.8 s, tope 5) y los cuadros al girar en ligera (29, tope 30), y probar en un cel real.
+- Los `.glb` sueltos de `interactivos/separacion/` ya no se piden. Siguen ahí hasta que Gato autorice borrarlos.

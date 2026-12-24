@@ -28,6 +28,7 @@ import { crearGuiame } from "../kit/guiame.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { crearLiquido, materialMancha, mojar, pasoMancha, secarMancha } from "../kit/liquido.js";
+import { conOrilla, orillaDe } from "../separacion/orilla.js";
 import { indiceSustancias, colorDePH, mezclarColores } from "../kit/mezcla.js";
 import { crearQuimica, phDeTira } from "./quimica.js";
 import { dibujarCarta, geometria, campoMasCercano, mezclarHex, NOMBRE_COLOR } from "./carta.js";
@@ -263,9 +264,9 @@ function prepararModelos([gT, gG]) {
   // líquidos: los frascos (con la tabla de gotero.json) y el vaso chico
   for (const id of ORDEN) {
     const f = FR[id];
-    f.liq = crearLiquido(f.liquido, { tabla: L.datos.tabla_gotero || TABLA_GOTERO });
+    f.liq = conOrilla(crearLiquido(f.liquido, { tabla: L.datos.tabla_gotero || TABLA_GOTERO }), 4);
   }
-  VC.liq = crearLiquido(vv.interior, {});
+  VC.liq = conOrilla(crearLiquido(vv.interior, {}));
   prepararRealces();
 }
 const TABLA_GOTERO = [[0, 0.0025], [5, 0.01074], [10, 0.01831], [15, 0.02588], [20, 0.03345], [25, 0.04102], [30, 0.04859]];
@@ -979,6 +980,7 @@ const plano = new THREE.Plane(), pArr = new THREE.Vector3();
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
+    if (CAM?.pasando()) return;                           // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara (24 dic)
     if (E.modo !== "normal" || gesto) return;
     const h = E.conocer ? null : bajoElDedo(ev);
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, pid: ev.pointerId }; return; }
@@ -1031,7 +1033,7 @@ function conectarToques() {
     tocar(g);
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.pid) soltar(ev); });
+  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.pid) { gesto.movio = true; soltar(ev); } });   // un gesto cancelado (pellizco) no es un toque
 }
 function tocar(g) {                                   // un toque (sin arrastrar) sobre una pieza
   if (g.control === "frasco") { if (E.gotero_fuera === g.id) regresarGotero(g.id); else if (G.de && G.id && G.pose === "otro") return; else sacarGotero(g.id); }
@@ -1483,6 +1485,9 @@ window.__ph = {
   camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
   objetivo: () => controles.target.toArray(), viajando: () => !!viaje, vista: () => vistaNormal,
   quieto: () => !viaje && !G.gota && G.k >= 1 && !T.de && !T.espera && P.fase === "casa",
+  orilla: () => orillaDe([...ORDEN.map((id) => FR[id].liq), VC.liq]),
+  // la raya del nivel de un frasco en pantalla: su orilla de atrás, que asoma arriba de la etiqueta
+  nivelEn(id) { camara.updateMatrixWorld(); const r = 0.0155, a = Math.PI - 0.55; return aPantalla(new THREE.Vector3(FR[id].x + r * Math.sin(a), FR[id].liq.nivel, FRASCO_Z + r * Math.cos(a))); },
   medidas: () => ({ TIRA_LARGO, ZONA_LARGO, vaso: VC.liq?.total, frasco: FR.agua?.liq.total }),
 };
 if (CAPTURA && CAPTURA !== "frio") iniciar();            // «frio»: con la portada, como un arranque real

@@ -6,7 +6,7 @@
 //   const T = leerTacto(datos);                    // revisa y regresa lo mismo, ordenado (o lanza «Tacto: …»)
 //   T.objetos.capsula → { id, material, masa_g | masa: "pieza", forma, reposo, casa: [x, y, z], zona }
 //   T.fijos → [{ id, en: [x, y, z], forma, material }]            // lo que no se mueve y estorba (obstáculos)
-//   T.controles.macro → { id, tipo, min, max, topes, muescas, friccion }
+//   T.controles.macro → { id, tipo, min, max, topes, muescas, friccion, forzado, seguro, rosca }
 //   paraAgarre(T, { masa }) → { objetos, obstaculos, inventario } // lo que pide crearAgarre (kit/maitl-nucleo.js)
 //   retraso_s(masa_g) → segundos que tarda lo cargado en alcanzar a la mano (0: pegado al dedo)
 //
@@ -100,7 +100,7 @@ export function leerTacto(d) {
   if (d.controles !== undefined && !Array.isArray(d.controles)) mal("controles debe ser una lista");
   for (const c of d.controles ?? []) {
     if (!esObjeto(c)) mal("cada control debe ser un objeto");
-    soloClaves(c, ["id", "tipo", "min", "max", "topes", "muescas", "friccion", "seguro", "rosca", "nota"], `controles.${c.id}`);
+    soloClaves(c, ["id", "tipo", "min", "max", "topes", "muescas", "friccion", "forzado", "seguro", "rosca", "nota"], `controles.${c.id}`);
     nuevo(c.id, "controles");
     if (!TIPOS_CONTROL.includes(c.tipo)) mal(`controles.${c.id}.tipo debe ser ${TIPOS_CONTROL.join(" | ")}`);
     if (!(fin(c.friccion) && c.friccion >= 0 && c.friccion <= 1)) mal(`controles.${c.id}.friccion debe ir de 0 (gira libre) a 1 (se detiene al soltarlo); llegó ${c.friccion}`);
@@ -109,7 +109,8 @@ export function leerTacto(d) {
     if (topes !== "sin" && !(fin(c.min) && fin(c.max) && c.min < c.max)) mal(`controles.${c.id}: con topes hacen falta min y max (min < max)`);
     const mu = c.muescas ?? null;
     if (mu !== null && !(esObjeto(mu) && ((fin(mu.cada) && mu.cada > 0) || (Array.isArray(mu.en) && mu.en.length > 0 && mu.en.every(fin))))) mal(`controles.${c.id}.muescas debe ser { cada: n } o { en: [valores] }`);
-    T.controles[c.id] = { id: c.id, tipo: c.tipo, min: fin(c.min) ? c.min : null, max: fin(c.max) ? c.max : null, topes, muescas: mu, friccion: c.friccion, seguro: c.seguro ?? null, rosca: c.rosca ?? null };
+    if (c.forzado !== undefined && !(fin(c.forzado) && c.forzado > 0)) mal(`controles.${c.id}.forzado debe ser cuánto hay que empujar contra el tope para forzarlo, en las unidades del control (llegó ${c.forzado})`);
+    T.controles[c.id] = { id: c.id, tipo: c.tipo, min: fin(c.min) ? c.min : null, max: fin(c.max) ? c.max : null, topes, muescas: mu, friccion: c.friccion, seguro: c.seguro ?? null, rosca: c.rosca ?? null, forzado: c.forzado ?? null };
   }
   return T;
 }

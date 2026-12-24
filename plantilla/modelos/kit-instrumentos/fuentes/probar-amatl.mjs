@@ -1,0 +1,209 @@
+// probar-amatl.mjs — Amatl (kit/cuaderno.js) y Tlamatini (crearTlamatini, kit/guiame.js) en su página de prueba, con toques
+// reales a 360, 390 y 412 px (DPR 3) y en 16:9 (1920 × 1080). En la PC de Gato, con el semáforo:
+//   CARRIL=E PUERTO=8005 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-amatl" "node plantilla/modelos/kit-instrumentos/fuentes/probar-amatl.mjs [carpeta de capturas]"
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, readdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { abrirChrome } from "./chrome-temporal.mjs";
+
+const PLANTILLA = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".."), INTER = join(PLANTILLA, "interactivos");
+const PUERTO = +(process.env.PUERTO || 8005), SALIDA = process.argv[2] || join(tmpdir(), "carril-E", "amatl");
+mkdirSync(SALIDA, { recursive: true });
+let n = 0; const mal = [];
+const ok = (c, que, detalle = "") => { n++; if (!c) mal.push(que); console.log(`${c ? "ok   " : "FALLA"} ${que}${detalle !== "" ? ` · ${detalle}` : ""}`); };
+
+// ---- 1 · el código: el cuaderno no usa red ni tiene dónde escribir datos personales; las piezas siguen sin Tlamatini
+{
+  const src = readFileSync(join(INTER, "kit", "cuaderno.js"), "utf8").replace(/^\s*\/\/.*$/gm, "");
+  ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|https?:/.test(src), "cuaderno.js no usa red");
+  ok(!/<input|<textarea|contenteditable|prompt\(/i.test(src), "cuaderno.js no tiene campos para escribir");
+  const usan = readdirSync(INTER).filter((p) => !["kit", "amatl"].includes(p) && existsSync(join(INTER, p, "index.html"))
+    && readdirSync(join(INTER, p)).some((f) => f.endsWith(".js") && /kit\/guiame\.js/.test(readFileSync(join(INTER, p, f), "utf8"))));
+  ok(usan.length > 0 && usan.every((p) => !readdirSync(join(INTER, p)).some((f) => /\.js(on)?$/.test(f) && /tlamatini/i.test(readFileSync(join(INTER, p, f), "utf8")))), "las piezas con Guíame siguen sin Tlamatini", usan.length);
+}
+
+// ---- 2 · Chrome
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2" };
+const srv = createServer((q, r) => readFile(join(PLANTILLA, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")), (e, d) => {
+  if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": MIME[extname(q.url.split("?")[0]) || ".html"] || "application/octet-stream" }); r.end(d); })).listen(PUERTO);
+abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`, "--hide-scrollbars", "about:blank"]);
+setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 240000).unref();
+const w = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws;
+for (let i = 0; i < 60 && !ws; i++) { try { const p = (await (await fetch(`http://127.0.0.1:${PUERTO + 1336}/json`)).json()).find((x) => x.type === "page"); if (p) ws = new WebSocket(p.webSocketDebuggerUrl); } catch {} await w(250); }
+if (ws.readyState !== 1) await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pend = new Map(), consola = [];
+ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") consola.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") consola.push(m.params.args.map((a) => a.value ?? a.description).join(" ")); });
+const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const js = async (x) => { const r = (await cdp("Runtime.evaluate", { expression: x, awaitPromise: true, returnByValue: true })).result; if (r.exceptionDetails) throw new Error(`${x.slice(0, 90)} → ${r.exceptionDetails.exception?.description || r.exceptionDetails.text}`); return r.result.value; };
+const hasta = async (x, que = x) => { for (let i = 0; i < 100; i++) { if (await js(x)) return true; await w(50); } throw new Error(`no llegó: ${que}`); };
+for (const d of ["Runtime", "Page", "Network"]) await cdp(`${d}.enable`);
+const URL_ = `http://localhost:${PUERTO}/interactivos/amatl/`;
+let tactil = true, ancho = 0;
+async function pantalla(W, H, dpr, movil) { tactil = movil; ancho = W; await cdp("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: dpr, mobile: movil }); await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil }); }
+async function abrir(q = "") { await cdp("Page.navigate", { url: "about:blank" }); await hasta(`location.href === "about:blank"`); await cdp("Page.navigate", { url: URL_ + q }); await hasta("!!window.__amatl", "la página carga"); }
+async function limpio() { await cdp("Page.navigate", { url: "about:blank" }); await cdp("Storage.clearDataForOrigin", { origin: `http://localhost:${PUERTO}`, storageTypes: "all" }); }
+const foto = async (nombre) => { await w(250); const f = await cdp("Page.captureScreenshot", { format: "webp", quality: 85 }); writeFileSync(join(SALIDA, `${nombre}.webp`), Buffer.from(f.result.data, "base64")); };
+// toque de verdad en el centro del botón; antes se exige que esté dentro de la pantalla y sin nada encima
+const punto = (sel, texto) => js(`(() => { const b = [...document.querySelectorAll(${JSON.stringify(sel)})].find((x) => x.getClientRects().length && ${texto ? `x.textContent.trim() === ${JSON.stringify(texto)}` : "true"});
+  if (!b) return null; b.scrollIntoView({ block: "nearest" }); const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, e = document.elementFromPoint(x, y); return { x, y, libre: !!e && b.contains(e) }; })()`);
+async function dedo(tipo, x, y) {
+  if (tactil) await cdp("Input.dispatchTouchEvent", { type: { baja: "touchStart", mueve: "touchMove", sube: "touchEnd" }[tipo], touchPoints: tipo === "sube" ? [] : [{ x, y }] });
+  else await cdp("Input.dispatchMouseEvent", { type: { baja: "mousePressed", mueve: "mouseMoved", sube: "mouseReleased" }[tipo], x, y, button: "left", buttons: tipo === "sube" ? 0 : 1, clickCount: 1 });
+}
+async function tocar(sel, texto) {
+  await hasta(`[...document.querySelectorAll(${JSON.stringify(sel)})].some((x) => x.getClientRects().length${texto ? ` && x.textContent.trim() === ${JSON.stringify(texto)}` : ""})`, `botón ${texto || sel}`);
+  const p = await punto(sel, texto); if (!p.libre) throw new Error(`tapado o fuera de la pantalla: ${texto || sel}`);
+  await dedo("baja", p.x, p.y); await dedo("sube", p.x, p.y); await w(60);
+}
+const paginas = () => js(`__amatl.C.paginas().then((ps) => ps.map((p) => ({ id: p.id, tipo: p.tipo, titulo: p.titulo, fecha: p.fecha, datos: p.datos, pieza: p.pieza, imagen: p.imagen ? (p.imagen.size || p.imagen.length) : 0 })))`);
+const espera = (k) => hasta(`__amatl.C.paginas().then((ps) => ps.length === ${k})`, `${k} páginas`);
+const paso = () => js(`document.getElementById("paso-texto").textContent`);
+const tecla = async (key, code = key, vk = 27) => { for (const type of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: vk }); await w(60); };
+// nada desbordado, cortado ni chico entre los controles visibles de `raiz`
+const revisar = (raiz) => js(`(() => { const R = document.querySelector(${JSON.stringify(raiz)}), malos = [];
+  for (const b of R.querySelectorAll("button, input")) { const r = b.getBoundingClientRect(); if (!r.width) continue; const t = b.textContent.trim().slice(0, 24);
+    if (b.offsetHeight < 44) malos.push("chico " + t); if (r.left < -0.5 || r.right > ${ancho} + 0.5) malos.push("fuera " + t); if (b.scrollWidth > b.clientWidth + 1) malos.push("cortado " + t); }
+  if (innerWidth !== ${ancho} || document.documentElement.scrollWidth > ${ancho}) malos.push("la página se desliza de lado"); return malos; })()`);
+
+async function recorrido(nombre, W, H, dpr, movil) {
+  console.log(`\n${nombre}`);
+  await pantalla(W, H, dpr, movil); await limpio(); await abrir();
+  ok(await js(`document.getElementById("misterio")?.open && document.activeElement.value === "investigar"`), "el misterio sale al abrir, con el foco en «Investigar»");
+  ok((await revisar("#misterio")).length === 0, "misterio: botones completos", (await revisar("#misterio")).join()); await foto(`${nombre}-1-misterio`);
+  await tocar("#misterio button", "Investigar");
+  ok(/Echa 100 mL/.test(await paso()), "«Investigar» abre Guíame en el primer paso");
+  // todos los controles a la vista, sin deslizar, también con la tarjeta de Guíame abierta
+  await tocar("#b-llenar"); await hasta(`/Qué crees que pase/.test(document.getElementById("paso-texto").textContent)`);
+  const vistos = await js(`[...document.querySelectorAll(".am-pagina button")].filter((b) => { const r = b.getBoundingClientRect(); return r.width && !(r.top >= 0 && r.bottom <= innerHeight + 0.5 && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))); }).map((b) => b.textContent)`);
+  ok(vistos.length === 0, "todos los controles a la vista y sin nada encima", vistos.join());
+  ok(await js(`document.getElementById("vista").clientHeight >= 120`), "los vasos se ven", await js(`document.getElementById("vista").clientHeight`));
+  const m = await revisar(".am-pagina"); ok(m.length === 0, "controles de 44 px o más, sin cortes", m.join()); await foto(`${nombre}-2-predice`);
+  // predicción equivocada a propósito, y la de número con coma
+  await tocar("#paso-acciones button", "Habrá más agua");
+  ok(/A qué altura/.test(await paso()), "la segunda predicción sale antes del experimento");
+  await tocar("#paso-acciones input"); await cdp("Input.insertText", { text: "9,8" }); await tocar("#paso-acciones button", "Eso creo");
+  ok(/Pasa toda el agua/.test(await paso()), "ya predicho, toca el experimento");
+  await tocar("#b-verter"); await hasta(`/^Predijiste/.test(document.getElementById("paso-texto").textContent)`);
+  const t1 = await paso(); ok(/Predijiste: Habrá más agua\. Pasó: Habrá la misma agua, más alta\. No era lo que esperabas/.test(t1), "compara: dice lo predicho, lo que pasó y por qué", t1);
+  ok((await revisar("#pasos")).length === 0 && await js(`(() => { const p = document.getElementById("paso-texto"), r = p.getBoundingClientRect(); return p.scrollHeight <= p.clientHeight + 1 && r.top >= 0 && r.bottom <= innerHeight; })()`), "el texto de la comparación se lee completo"); await foto(`${nombre}-3-compara`);
+  await tocar("#paso-acciones button", "Guardar en mi cuaderno"); await espera(2);
+  await tocar("#paso-acciones button", "Guardado"); await w(150); ok((await paginas()).length === 2, "la comparación se guarda una sola vez");
+  await tocar("#paso-acciones button", "Seguir");
+  const t2 = await paso(); ok(/Predijiste: 9\.8 cm\. Pasó: 10 cm\. Tu idea se cumplió/.test(t2), "compara un número dentro de la tolerancia", t2);
+  await tocar("#paso-acciones button", "Seguir"); ok(await js(`document.getElementById("paso-num").textContent === "¡Listo!"`), "Guíame termina");
+  // Amatl
+  await tocar("#b-foto"); await espera(3); await tocar("#b-medir"); await espera(4);
+  await tocar("#b-dibujar"); ok(/No escribas tu nombre/.test(await js(`document.querySelector(".cv-amatl-dibujo").innerText`)), "dibujo: avisa «No escribas tu nombre»");
+  await tocar(".cv-amatl button", "Guardar"); ok(/en blanco/.test(await js(`document.querySelector(".cv-amatl-aviso").textContent`)), "una hoja en blanco no se guarda");
+  const c = await js(`(() => { const r = document.querySelector(".cv-amatl canvas").getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cabe: r.top >= 0 && r.bottom <= innerHeight && r.width > 200 }; })()`);
+  ok(c.cabe, "la hoja de dibujo cabe completa", `${Math.round(c.w)} × ${Math.round(c.h)}`);
+  const tinta = () => js(`(() => { const c = document.querySelector(".cv-amatl canvas"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 128) n++; return n; })()`);
+  const trazo = async (y) => { await dedo("baja", c.x + c.w * 0.2, c.y + c.h * y); for (let i = 1; i <= 8; i++) { await w(16); await dedo("mueve", c.x + c.w * (0.2 + i * 0.07), c.y + c.h * y); } await dedo("sube", c.x + c.w * 0.76, c.y + c.h * y); };
+  await trazo(0.3); const una = await tinta(); await trazo(0.6); const dos = await tinta(); await tocar(".cv-amatl button", "Deshacer"); let tras = dos; for (let i = 0; i < 40 && tras === dos; i++) { await w(50); tras = await tinta(); }
+  ok(una > 100 && dos > una * 1.7 && Math.abs(tras - una) < una * 0.02, "el lápiz pinta donde va el dedo y «Deshacer», tocado de inmediato, quita el último trazo", `${una} → ${dos} → ${tras}`);
+  ok((await revisar(".cv-amatl")).length === 0, "dibujo: controles completos", (await revisar(".cv-amatl")).join()); await foto(`${nombre}-4-dibujo`);
+  await tocar(".cv-amatl button", "Guardar"); await espera(5);
+  const ps = await paginas(); ok(["dibujo", "foto", "medicion", "hallazgo"].every((t) => ps.some((p) => p.tipo === t)) && ps.filter((p) => p.tipo !== "medicion").every((p) => p.imagen > 500), "guarda dibujo, foto, medición y hallazgo");
+  await hasta(`document.querySelectorAll(".cv-amatl-cuerpo .cv-amatl-pagina").length === 5`);
+  const mc = await revisar(".cv-amatl"); ok(mc.length === 0, "cuaderno: nada cortado ni chico", mc.join());
+  ok(await js(`document.querySelectorAll(".cv-amatl-coleccion [data-hallado]").length === 1 && /antes de echar agua/.test(document.querySelector(".cv-amatl-coleccion li:not([data-hallado])").textContent)`), "colección: lo encontrado y la pista de lo que falta"); await foto(`${nombre}-5-cuaderno`);
+  // borrar pide dos toques, y tocar otra cosa cancela
+  await tocar(".cv-amatl-pagina button", "Borrar"); ok((await paginas()).length === 5, "un solo toque no borra");
+  await tocar(".cv-amatl h2"); ok(await js(`![...document.querySelectorAll(".cv-amatl-pagina button")].some((b) => /otra vez/.test(b.textContent))`), "tocar otra cosa cancela el borrado");
+  await tocar(".cv-amatl-pagina button", "Borrar"); await tocar(".cv-amatl-pagina button", "¿Borrar? Toca otra vez"); await espera(4);
+  // terminar clase
+  await tocar(".cv-amatl footer button", "Terminar clase"); await foto(`${nombre}-6-terminar`);
+  ok((await revisar(".cv-amatl")).length === 0 && await js(`/imprímelo/.test(document.querySelector(".cv-amatl-fin").innerText)`), "«Terminar clase» ofrece imprimir antes de borrar");
+  await tocar(".cv-amatl-fin button", "Dejar limpio"); ok((await paginas()).length === 4, "«Dejar limpio» pide confirmación");
+  await tocar(".cv-amatl-fin button", "Sí, borrar todo el cuaderno"); await espera(0);
+  await abrir("?captura=1"); ok((await paginas()).length === 0 && !(await js(`!!document.getElementById("misterio")`)), "tras recargar sigue limpio (y con ?captura= no sale el misterio)");
+}
+
+try {
+  await recorrido("360", 360, 640, 3, true); await recorrido("390", 390, 844, 3, true); await recorrido("412", 412, 915, 3, true); await recorrido("16x9", 1920, 1080, 1, false);
+
+  console.log("\nlo guardado en cv-cuaderno");
+  await pantalla(390, 844, 3, true); await limpio(); await abrir("?captura=1");
+  const PX = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+  const viejas = Array.from({ length: 12 }, (_, i) => ({ pieza: "sub-celula-vegetal", titulo: "Célula de cebolla", fecha: 1766300000000 + i, dibujo: PX, partes: ["núcleo"], plasmolisis: true, recuperada: false, ahora: 80, minimo: 62, gotas: 5 }));
+  const crudo = JSON.stringify([null, ...viejas]);
+  await js(`localStorage.setItem("cv-cuaderno", ${JSON.stringify(crudo)})`); await abrir("?captura=1");
+  let ps = await paginas();
+  ok(ps.length === 12 && ps[0].fecha === 1766300000011 && ps[0].datos.some(([k, v]) => k === "Mínimo" && v === "62 %"), "las 12 páginas de la célula aparecen con sus datos");
+  ok(await js(`localStorage.getItem("cv-cuaderno")`) === crudo, "cv-cuaderno queda intacto");
+  await js(`(() => { const l = JSON.parse(localStorage.getItem("cv-cuaderno")).filter(Boolean); l.push({ ...l[0], fecha: 1766300000099 }); localStorage.setItem("cv-cuaderno", JSON.stringify(l.slice(-12))); })()`);     // lo que hace la célula al guardar
+  ps = await paginas(); ok(ps.length === 13, "aunque la célula recorte su lista a 12, aquí no se pierde ninguna", ps.length);
+  await js(`document.querySelector(".cv-amatl-boton").click()`); await hasta(`document.querySelectorAll(".cv-amatl-pagina").length === 13`);
+  await js(`(() => { const b = document.querySelector(".cv-amatl-pagina button"); b.click(); b.click(); })()`); await espera(12);
+  await abrir("?captura=1"); ok((await paginas()).length === 12 && await js(`JSON.parse(localStorage.getItem("cv-cuaderno")).length === 11`), "una página vieja borrada no regresa al recargar");
+  ok(await js(`(async () => { const p = Storage.prototype.setItem; await __amatl.C.abrir(); Storage.prototype.setItem = () => { throw new DOMException("lleno", "QuotaExceededError"); };
+    const b = document.querySelector(".cv-amatl-pagina button"); b.click(); b.click(); await new Promise((r) => setTimeout(r, 300)); Storage.prototype.setItem = p; const t = document.querySelector(".cv-amatl-aviso").textContent; document.querySelector(".cv-amatl").close(); return /No se pudo hacer/.test(t); })()`)
+    && (await paginas()).length === 12, "si no se puede borrar una página vieja lo dice, y la página sigue completa");
+  for (const x of ["{roto", "{}", "7", "null"]) { await js(`localStorage.setItem("cv-cuaderno", ${JSON.stringify(x)})`); ok((await paginas()).length === 12 && await js(`localStorage.getItem("cv-cuaderno")`) === x, `cv-cuaderno dañado (${x}) no truena ni se toca`); }
+  await limpio(); await abrir("?captura=1"); await js(`localStorage.setItem("cv-cuaderno", ${JSON.stringify(JSON.stringify([{ pieza: "sub-paramecio", titulo: "Paramecio", fecha: 1766300000200, dibujo: PX, partes: ["macronúcleo"], latidos: { charco: 6, diluida: null, sal: 3 }, comidas: 0, seguido: true, gotas: 2 }]))})`); await abrir("?captura=1");
+  ps = await paginas();
+  { const dt = ps[0]?.datos || [], lat = dt.filter(([k]) => k.startsWith("Latidos"));
+    ok(ps.length === 1 && lat.length === 2 && lat[0][1] === "6" && lat[1][0].includes("con sal") && lat[1][1] === "3" && dt.some(([k, v]) => k.startsWith("Vacuolas") && v === "0"), "la página del paramecio conserva sus latidos contados y sus vacuolas", dt); }
+
+  console.log("\ncasos difíciles");
+  await limpio(); await abrir("?captura=1");
+  await js(`Promise.all([1, 2].map(() => __amatl.C.hallazgo("vaso_vacio"))).then(() => __amatl.C.hallazgo("vaso_vacio"))`);
+  const f1 = (await paginas()); await w(20); await js(`__amatl.C.hallazgo("vaso_vacio")`); const f2 = await paginas();
+  ok(f1.length === 1 && f2[0].fecha === f1[0].fecha, "un hallazgo repetido no se duplica ni cambia su fecha");
+  await js(`__amatl.C.guardar({ tipo: "medicion", titulo: "<img src=x onerror=window.__xss=1>", datos: [["<b>a</b>", "<i>b</i>"]] }).then(() => __amatl.C.abrir())`); await w(200);
+  ok(!(await js(`window.__xss || document.querySelector(".cv-amatl-pagina b, .cv-amatl-pagina i")`)), "los textos entran como texto, no como HTML");
+  ok(await js(`__amatl.C.guardar({ tipo: "foto", titulo: "x", imagen: Object.assign(document.createElement("canvas"), { width: 0 }) }).then((r) => r === null && /No se pudo guardar/.test(document.getElementById("estado").textContent))`), "una imagen vacía avisa y no truena");
+  ok(await js(`(async () => { const p = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = () => { throw new DOMException("lleno", "QuotaExceededError"); }; const r = await __amatl.C.guardar({ tipo: "medicion", titulo: "x" }); IDBObjectStore.prototype.put = p; return r === null && /está lleno/.test(document.getElementById("estado").textContent); })()`), "sin espacio: lo dice y no se pierde lo demás", (await paginas()).length);
+  await cdp("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  ok(await js(`__amatl.C.guardar({ tipo: "foto", titulo: "Sin internet", imagen: document.getElementById("vista") }).then((r) => !!r)`) && (await paginas()).some((p) => p.titulo === "Sin internet"), "sin internet guarda y lee");
+  await cdp("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  // imprimir: 30 páginas en papel, sin la pantalla de la pieza
+  await js(`(async () => { for (let i = 0; i < 27; i++) await __amatl.C.guardar({ tipo: "foto", titulo: "Foto " + i, imagen: document.getElementById("vista") }); window.print = () => { window.__impreso = 1; }; await __amatl.C.imprimir(); })()`);
+  await cdp("Emulation.setEmulatedMedia", { media: "print" });
+  ok(await js(`window.__impreso === 1 && document.querySelectorAll(".cv-amatl-hoja .cv-amatl-pagina").length === 30 && !document.querySelector(".cv-amatl-hoja button") && [...document.body.children].every((e) => e.matches(".cv-amatl-hoja") === (getComputedStyle(e).display !== "none") || e.tagName === "SCRIPT")`), "al imprimir solo sale el cuaderno, sin botones");
+  await cdp("Emulation.setEmulatedMedia", { media: "" });
+  const pdf = Buffer.from((await cdp("Page.printToPDF", { paperWidth: 8.5, paperHeight: 11 })).result.data, "base64"); writeFileSync(join(SALIDA, "impreso.pdf"), pdf);
+  const hojas = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length; ok(hojas >= 7 && hojas <= 12, "30 páginas del cuaderno ocupan varias hojas (ninguna cortada en la primera)", `${hojas} hojas`);
+  await js(`dispatchEvent(new Event("afterprint"))`); ok(await js(`!document.querySelector(".cv-amatl-hoja") && !document.documentElement.dataset.cvImprime`), "después de imprimir la página queda como estaba");
+  await js(`__amatl.C.imprimir().then(() => __amatl.C.abrir()).then(() => document.querySelector(".cv-amatl").close())`); await w(100);
+  ok(await js(`!document.querySelector(".cv-amatl-hoja") && !document.documentElement.dataset.cvImprime`), "si el cel no avisa que terminó de imprimir, cerrar el cuaderno quita la hoja");
+  ok(await js(`(async () => { let n = 0; navigator.storage.persist = () => { n++; return Promise.resolve(true); }; const g = () => __amatl.C.guardar({ tipo: "medicion", titulo: "x" });
+    await g(); const chrome = n; Object.defineProperty(navigator, "userAgent", { value: "Mozilla/5.0 (Android 14; Mobile; rv:130.0) Gecko/130.0 Firefox/130.0", configurable: true }); await g(); return chrome === 1 && n === 1; })()`), "en Firefox no pide permiso para guardar; en los demás sí asegura el almacén");
+  // un solo tropiezo al abrir el almacén no manda el cuaderno a memoria
+  await limpio(); const s1 = (await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `{ const o = IDBFactory.prototype.open; let n = 0; IDBFactory.prototype.open = function (...a) { if (!n++) throw new DOMException("tropiezo", "UnknownError"); return o.apply(this, a); }; }` })).result.identifier;
+  await abrir("?captura=1"); await tocar("#b-medir"); await espera(1); const dijo = await js(`document.getElementById("estado").textContent`);
+  await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: s1 }); await abrir("?captura=1");
+  ok(/^Guardado/.test(dijo) && (await paginas()).length === 1, "si el almacén falla una sola vez, se reintenta y la página queda guardada", dijo);
+  // sin almacén (navegador privado)
+  const s = (await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `IDBFactory.prototype.open = () => { throw new DOMException("bloqueado", "SecurityError"); };` })).result.identifier;
+  await abrir("?captura=1"); await tocar("#b-medir");
+  ok((await paginas()).length === 1 && /no deja guardar/.test(await js(`document.getElementById("estado").textContent`)), "sin IndexedDB funciona en memoria y lo avisa");
+  await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: s });
+
+  console.log("\nTlamatini: datos y orden");
+  await limpio(); await abrir(); await tecla("Escape");
+  ok(await js(`!document.getElementById("misterio") && document.getElementById("pasos").hidden`), "Esc cierra el misterio y deja explorar");
+  const r = await js(`(async () => { const { crearTlamatini, crearGuiame } = await import("../kit/guiame.js"); const base = [{ id: "a", titulo: "A", texto: "a", hecho: (s) => s.a }, { id: "b", titulo: "B", texto: "b", hecho: (s) => s.b }];
+    const sin = crearTlamatini(undefined).conPasos(base), T = crearTlamatini({ predicciones: [
+      { id: "ok", antes_de: "a", compara_tras: "b", pregunta: "?", opciones: [{ texto: "Sí", si: "x == 1" }, { texto: "No", si: "x == 2" }] }, { id: "lejos", antes_de: "zzz", pregunta: "?", resultado: "x" },
+      { id: "alreves", antes_de: "b", compara_tras: "a", pregunta: "?", resultado: "x" }, { id: "rara", antes_de: "a", pregunta: "?", resultado: "cosa rara y" }, { id: "vacia", antes_de: "a", pregunta: "?", opciones: [] }] });
+    const D = crearTlamatini({ predicciones: [1, 2].map((n) => ({ id: "d" + n, antes_de: "a", pregunta: "?", resultado: "x" })) }).conPasos(base), GD = crearGuiame({ pasos: D, sesion: null, listo: "" });
+    GD.llenarLista(); GD.reiniciar(true); GD.evaluar({ a: false, x: 5 }); D[0].responder("d1", 5); D[1].responder("d2", 5); GD.evaluar({ a: true, x: 5 }); GD.evaluar({ a: true, x: 9 }); const juntas = D[3].texto() + D[4].texto();
+    const P = T.conPasos(base), G = crearGuiame({ pasos: P, sesion: null, listo: "" }); G.llenarLista(); G.reiniciar(true);
+    G.evaluar({ a: false, b: false, x: 0 }); const enPredice = G.G.paso; P[0].responder("ok", "Sí"); G.evaluar({ a: true, b: true, x: 0 }); const nada = P[3].texto(), esp = G.G.paso;
+    G.evaluar({ a: true, b: true, x: 1 }); const fija = P[3].texto() === nada; G.reiniciar(true); G.evaluar({ a: false, b: false, x: 0 }); const olvida = G.G.paso; G.reiniciar(true); G.evaluar({ a: true, b: true, x: 1 });
+    return { juntas, igual: sin.length === 2 && sin.every((p, i) => p === base[i]), ids: P.map((p) => p.id).join(), sin: T.sinEntender.length, faltan: T.faltan.length, enPredice, esp, nada, fija, olvida, salta: G.G.paso }; })()`);
+  ok(r.igual, "sin «tlamatini», los pasos son exactamente los mismos objetos");
+  ok(r.ids === "predice_ok,a,b,compara_ok" && r.sin === 1 && r.faltan === 2, "una predicción mal escrita no sale y queda anotada", JSON.stringify([r.ids, r.sin, r.faltan]));
+  ok(r.enPredice === 0 && r.esp === 3 && /no se alcanzó a ver/.test(r.nada) && r.fija, "si no pasó ninguna opción lo dice, y el resultado no cambia después", r.nada);
+  ok((r.juntas.match(/Pasó: 5\./g) || []).length === 2, "dos predicciones del mismo paso miran el mismo momento, aunque el mundo siga cambiando", r.juntas);
+  ok(r.olvida === 0, "al reiniciar se vuelve a predecir"); ok(r.salta === 4, "si el experimento ya se vio, no pide adivinarlo");
+  ok(consola.length === 0, "sin errores en la consola", consola.join(" | ").slice(0, 300));
+} catch (e) { ok(false, "la prueba llegó al final", e.stack); await foto("falla").catch(() => {}); }
+console.log(`\n${n} revisiones · capturas en ${SALIDA}\n${mal.length ? `FALLARON ${mal.length}:\n  ${mal.join("\n  ")}` : "TODO BIEN"}`);
+srv.close(); process.exit(mal.length ? 1 : 0);

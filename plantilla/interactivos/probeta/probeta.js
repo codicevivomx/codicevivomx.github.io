@@ -759,6 +759,7 @@ const planoArrastre = new THREE.Plane(), pArr = new THREE.Vector3();
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
+    if (CAM?.pasando()) return;                           // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara (24 dic)
     if (E.modo !== "normal" || gesto) return;
     const h = E.conocer ? null : bajoElDedo(ev);
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }
@@ -820,7 +821,7 @@ function conectarToques() {
     else if (g.control === "solido") aviso("Arrástralo hasta la boca de la probeta. Antes, inclina la probeta: arrastra su boca hacia la izquierda.", 4000);
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) soltar(ev); });
+  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { gesto.movio = true; soltar(ev); } });   // un gesto cancelado (pellizco) no es un toque
 }
 
 // ---------------------------------------------------------------- lectura de cerca (2D)

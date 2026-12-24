@@ -76,4 +76,32 @@ al tope: cualquier detalle nuevo obliga a quitar otro.
 
 Hojas: [deluxe, 18 cuadros](separacion-deluxe-hoja.webp) y los tres niveles lado a lado ([1](separacion-niveles-hoja-1.webp),
 [2](separacion-niveles-hoja-2.webp)). Los diez últimos renglones salen del `.glb`: la doble escala, «250 mL», «vol. aprox.» y
-«amoxtli» se leen en los tres. A través del agua, la arena se ve café. Falta verlo en la página.
+«amoxtli» se leen en los tres. A través del agua, la arena se ve café. Ya se ve en la página.
+
+## En la página (23 dic)
+
+| Paquete | Trae | ligera | alta | deluxe |
+|---|---|---|---|---|
+| `mesa-*.glb` | balanza, probeta, dos vasos, embudo, soporte, agitador | 226 KB, 35.7 k | 287 KB, 52.0 k | 322 KB, 62.1 k |
+| `fuego/fuego-*.glb` | mechero, cápsula, tripié, pinzas | 189 KB, 36.2 k | 283 KB, 61.6 k | 343 KB, 80.0 k |
+
+KB y miles de triángulos. Los arma `armar-paquetes.mjs` con los modelos de cada pieza. La probeta es la misma en los tres: todavía no
+tiene niveles. Los frascos, la piseta, el papel, el azulejo, el bote y la tarja los dibuja la página, también iguales en los tres.
+
+![Los tres niveles en la página](separacion-pagina-niveles.webp)
+
+### Arranque medido (23 dic, PC sola, mediana de 3)
+
+| Pieza y calidad | Antes | Con niveles | Al girar, antes y después |
+|---|---|---|---|
+| mechero ligera | 4.66 s | 4.80 s | 42 y 39 cuadros por segundo |
+| mechero media | 4.81 s | 4.95 s | 12 y 10 |
+| mechero alta | 4.83 s | 4.92 s | 11 y 8 |
+| separación ligera | 5.65 s | 5.79 s | 32 y 29 |
+| separación media | 5.69 s | 5.69 s | 14 y 13 |
+| separación alta | 5.85 s | 5.91 s | 12 y 10 |
+
+«Calidad» es la del kit (nitidez y tinta). Las seis abren con el modelo ligera; alta y deluxe no se midieron. El tope de arranque es 5 s:
+separación ya se pasaba antes. En ligera el tope es 30 cuadros por segundo y separación queda en 29. Falta bajar los dos. El giro es más
+lento aunque hay menos triángulos (separación ligera pasa de 115 mil a 87 mil); no se buscó la causa. Es Chrome sin tarjeta gráfica, con
+la CPU frenada 6 veces: sirve para comparar, no dice lo que verá un cel.

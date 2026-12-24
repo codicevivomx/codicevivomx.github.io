@@ -2,7 +2,7 @@
 // captura-termometro.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/mechero/fuentes/captura-mechero.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\mechero-capturas)
-// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | sonda | errores | guia | conocer | prueba | manos | ronda2 | ancho | flama | caja | raspar8 | prende | zonas | alambre | contorno | extras | carrera | practicas | posturas | seguro | combustion | tubo | guia2
+// env: PUERTO (8003, carril C) · SOLO=grupo[,grupo]: arranque | toques | niveles | sonda | errores | guia | conocer | prueba | manos | ronda2 | ancho | flama | caja | raspar8 | prende | zonas | alambre | contorno | extras | carrera | practicas | posturas | seguro | combustion | tubo | guia2
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (prepararse, manguera, cerillo y arrastre a la
 // boca, palanca, collarín, alambre), el alambre en la flama (cono, punto caliente, hollín), cada error con su consecuencia y
 // su conteo, Guíame completa con el archivo de datos y el revisor de blindaje, Conocer, Ponte a prueba con los 4 retos y
@@ -228,7 +228,7 @@ async function alambreA(mm) {
 {
   const igual = (a, b) => { try { return readFileSync(a).equals(readFileSync(b)); } catch { return false; } };
   const malas = COPIAS.filter(([de, , a]) => !igual(de, a)).map(([, a]) => a);
-  anota("la página trae copias idénticas de mechero.json, mechero.glb y la portada", malas.length === 0, { malas });
+  anota("la página trae copias idénticas de mechero.json, los tres niveles del modelo y la portada", malas.length === 0, { malas });
 }
 
 // ---------------------------------------------------------------- portada y arranque
@@ -287,6 +287,47 @@ if (va("toques")) {
   await reinicia(LISTO); await vista("completa"); { await sacarYRaspar(); }
   await evalua("(__mechero.partes.mechero_cerillo.position.y += 2, __mechero.cambio(), true)");
   anota("rescate: el cerillo perdido lejos de la mesa regresa solo", (await E("cerillo")) === "encendido_lejos" && await hastaQue(async () => (await evalua("__mechero.partes.mechero_cerillo.position.y")) < 1, 3000), { cerillo: await E("cerillo"), y: await evalua("__mechero.partes.mechero_cerillo.position.y") });
+}
+
+// ---------------------------------------------------------------- 22 dic: ligera, alta y deluxe (Tlahcuilo): baja lo que se ve, nunca lo que se hace
+if (va("niveles")) {
+  const elige = async (n) => {
+    await evalua(`(document.getElementById('alternativos').open = true, document.querySelector('#nivel-sel [data-nivel="${n}"]').click(), true)`);
+    const ok = await hastaQue(() => evalua(`__mechero.tla().nivel === "${n}" && !__mechero.tla().cambiando`), 40000);
+    await evalua("(document.getElementById('alternativos').open = false, true)"); await w(500); return ok;
+  };
+  // el color que se ve en un cuadro de la pantalla: el promedio y el pixel más rojo
+  const color = async (x, y, m = 5) => {
+    const r = await cdp("Page.captureScreenshot", { format: "png", clip: { x: x - m, y: y - m, width: 2 * m, height: 2 * m, scale: 1 } }), { w: an, h: al, n, d } = leerPNG(Buffer.from(r.result.data, "base64"));
+    const s = [0, 0, 0]; let rojo = 0; for (let i = 0; i < an * al; i++) { const p = [0, 1, 2].map((k) => d[i * n + k]); p.forEach((v, k) => { s[k] += v / (an * al); }); rojo = Math.max(rojo, p[0] - p[2]); }
+    return { rgb: s.map(Math.round), rojo };
+  };
+  const toca = {}, azules = {};
+  await abrir(360, 800, true, "?captura=1");
+  await evalua("(document.getElementById('alternativos').open = true, document.getElementById('nivel-sel').scrollIntoView({ block: 'center' }), true)"); await w(400);
+  const bot = JSON.parse(await evalua("JSON.stringify([...document.querySelectorAll('#nivel-sel button')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.height)]; }))"));
+  anota("niveles: los cuatro botones caben a 360 px y miden al menos 44 px de alto", bot.length === 4 && bot.every(([a, b, h]) => a >= 0 && b <= 360 && h >= 44), { bot });
+  await foto("cel-360-selector.png");
+  await cel();
+  for (const n of ["ligera", "alta", "deluxe"]) {
+    anota(`niveles · ${n}: el selector lo pone`, (await elige(n)) && await evalua(`document.querySelector('#nivel-sel [data-nivel="${n}"]').getAttribute('aria-pressed') === 'true'`), await evalua("({ nivel: __mechero.tla().nivel, historia: (__mechero.tla().historia || []).slice(-3) })"));
+    anota(`niveles · ${n}: el aire tiembla ${n === "deluxe" ? "apagado (pendiente de A)" : n === "ligera" ? "apagado (24 dic, coordinador: en ligera no)" : "encendido"}`, (await M("temblorActivo()")) === (n === "alta"));
+    await reinicia({ ...LISTO, manguera_revisada: false }); await vista("completa"); await foto(`cel-nivel-${n}-completa.png`);
+    const puntos = {}; for (const q of ["caja", "palanca", "collarin", "manguera"]) { const p = await P(q); puntos[q] = await M(`bajo(${p.x}, ${p.y})`); }
+    toca[n] = JSON.stringify(puntos);
+    await recorrer(0, 1); const manguera = await E("manguera_revisada"); await w(1500); await vista("completa");
+    const prende = await encender(), azul = await aireAzul(); await vista("flama"); await foto(`cel-nivel-${n}-azul.png`); { const b = await P("boca"); azules[n] = (await color(b.x, b.y - 26)).rgb; } await vista("completa");
+    const baja = await alambreA(30), rojo = await hastaQue(() => E("alambre_rojo"), 9000); await vista("flama"); await foto(`cel-nivel-${n}-alambre.png`); const s = await M("sondaPantalla()"), brilla = await color(s.x, s.y, 9);
+    anota(`niveles · ${n}: el alambre se ve al rojo`, brilla.rojo > 90, brilla); await vista("completa");
+    await alambreA(170); await llaveA(0, 0); const apaga = await hastaQue(async () => (await E("tipo_de_flama")) === "apagada", 3000);
+    anota(`niveles · ${n}: mismas interacciones con el dedo (manguera, cerillo, llave, collarín, alambre, cerrar)`, manguera && prende && azul && baja && rojo && apaga, { manguera, prende, azul, baja, rojo, apaga });
+  }
+  anota("niveles: la flama azul se ve igual de azul en los tres", ["alta", "deluxe"].every((n) => azules[n][2] - azules[n][0] > 12 && azules[n].every((v, k) => Math.abs(v - azules.ligera[k]) < 22)), azules);
+  anota("niveles: bajo el dedo queda la misma pieza en los tres", toca.ligera === toca.alta && toca.alta === toca.deluxe, toca);
+  await reinicia({ ...LISTO, llave: 70, collarin: 55, encendido: true }); await w(500);
+  const lee = async () => JSON.stringify([await E("llave"), await E("collarin"), await E("tipo_de_flama")]), antes = await lee();
+  await elige("ligera");
+  anota("niveles: cambiar con la flama prendida no mueve nada de la práctica", (await lee()) === antes, { antes, despues: await lee() });
 }
 
 // ---------------------------------------------------------------- el alambre en la flama
@@ -1086,9 +1127,9 @@ if (va("fisica")) {
   const F = () => M("fisica()"), DOCS = join(AQUI, "..", "..", "..", "..", "docs", "pulido", "fisica");
   mkdirSync(DOCS, { recursive: true });
   const fotoF = async (n) => { const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 85, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.75 } }); writeFileSync(join(DOCS, n + ".webp"), Buffer.from(r.result.data, "base64")); };
-  // en ligera: sin temblor y la mitad de partículas (lo demás igual)
+  // en ligera: la mitad de partículas (lo demás igual)
   await abrir(412, 915, true, "?captura=1&calidad=ligera", 3); await reinicia({ ...PRACT }); await w(600);
-  { const f = await F(), mx = await M("humoMax()"); anota("física, calidad ligera: no pinta el temblor del aire y baja las partículas a la mitad", !f.temblor && mx[0] === 25 && mx[1] === 30, { f, mx }); }
+  { const f = await F(), mx = await M("humoMax()"); anota("física, calidad ligera: el aire no tiembla (24 dic, coordinador) y baja las partículas a la mitad", !f.temblor && mx[0] === 25 && mx[1] === 30, { f, mx }); }
   await abrir(412, 915, true, "?captura=1&calidad=media", 3);
   // la flama: el aire tiembla encima (más en la azul que en la amarilla) y nada si está apagada
   await reinicia({ ...PRACT }); await w(600);
@@ -1107,7 +1148,7 @@ if (va("fisica")) {
   anota("física: la flama amarilla echa humo oscuro y la azul no", hy && (await F()).humoOscuro === 0, { azul: (await F()).humoOscuro });
   // el alambre al rojo: cereza en la flama azul; al sacarlo se enfría, el brillo y el temblor bajan solos
   await reinicia({ ...PRACT, sonda_mm: 30 }); await vista("flama");
-  const rojo = await hastaQue(async () => { const f = await F(); return f.brilloAlambre > 0.5 && /^#(c|d|e|f)/.test(f.colorAlambre) && f.alambre > 0.5; }, 8000); const fr = await F();   // 22 dic (D): las tres a la vez dentro de los mismos 8 s; antes se leía el color justo al cruzar el brillo await fotoF("alambre-al-rojo");
+  const rojo = await hastaQue(async () => { const f = await F(); return f.brilloAlambre > 0.5 && /^#(c|d|e|f)/.test(f.colorAlambre) && f.alambre > 0.5; }, 8000); const fr = await F(); await fotoF("alambre-al-rojo");   // 22 dic (D): las tres a la vez dentro de los mismos 8 s; antes se leía el color justo al cruzar el brillo
   await evalua("__mechero.sondaA(170)"); await w(100); const e1 = await F(); await w(350); const e2 = await F();   // un alambre delgado deja de brillar en ≈ 1 s
   const apaga = await hastaQue(async () => (await F()).brilloAlambre === 0, 12000); await hastaQue(async () => (await F()).alambre === 0, 20000); const e3 = await F();   // el aire deja de temblar ya frío (< 120 °C)
   anota("física: el alambre en la flama se pone al rojo (color de su temperatura) y el aire tiembla encima", rojo && /^#(c|d|e|f)/.test(fr.colorAlambre) && fr.alambre > 0.5, fr);
@@ -1229,6 +1270,8 @@ if (va("combustion")) { pasoVisto = "grupo combustion";
   await hastaQueQuede("pinzas_punta", await P("borde"), 14);
   const tomo = (await Q("pinzas")) === "en_capsula";
   await hastaQueQuede("capsula_fondo", await sobreFlama(25), 14);
+  { const f = await M("mq().flamaMedidas()");
+    anota("combustión: la flama topa con el fondo de la cápsula y no la cruza", f.visible && f.techo !== null && f.arriba <= f.techo + 1e-6, f); }
   const v = await vigilar(5200);
   anota("combustión: tomar las pinzas, cerrarlas en el borde y llevarla a la flama azul es un solo arrastre", tomo && (await Q("capsula_en_flama")), { tomo, enFlama: await Q("capsula_en_flama"), Q: await M("pr().Q") });
   anota("combustión: en la flama azul la cápsula queda limpia (sin hollín) y la mano por los mangos, afuera del calor",
@@ -1393,7 +1436,11 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
       await revisar("t_tomar", { demo: true });
       await bajar(await P("pinza")); await hastaQueQuede("pinza_quijada", await P("pinza_meta"), 14);
       await llega("t_sacar", 3000);
-      await hastaQueQuede("pinza_meta", await P("gradilla_hueco:110"), 12); await subir();
+      await hastaQueQuede("pinza_meta", await P("gradilla_hueco:110"), 12);
+      // la cámara viaja al salir el tubo: se espera y se suelta justo arriba del hueco (23 dic: ahí se regresaba solo a la gradilla)
+      for (let t = 0; t < 40 && (await M("viajando()")); t++) await w(100);
+      await hastaQueQuede("pinza_meta", await P("gradilla_hueco:110"), 12); const altoTubo = await M("pr().fondo()"); await subir(); await w(300);
+      anotaG("el tubo recién sacado se queda en la pinza al soltarlo", (await Q("tubo")) === "fuera" && (await Q("pinza")) === "en_tubo", { altoTubo, Q: await M("pr().Q") });
       if (await llega("t_inclinar")) {
         await revisar("t_inclinar", { demo: true });
         const tf = await P("tubo_fondo"), c = await P("pinza_meta"); await bajar(tf);
@@ -1435,6 +1482,8 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
   }
 }
 
+// kit/ajustes.js todavía no acepta «deluxe» (pedido a A en docs/carriles/C.md): el selector funciona, solo no se recuerda
+for (let i; (i = consola.findIndex((c) => /«calidad» no acepta "deluxe"/.test(c))) >= 0;) consola.splice(i, 1);
 anota("sin errores en la consola", !consola.length && !(await evalua("(window.__errores || []).length")), { consola: consola.slice(0, 8), pagina: await evalua("JSON.stringify(window.__errores || [])") });
 const malos = res.filter((r) => !r.ok);
 writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify({ fecha: new Date().toISOString(), ok: res.length - malos.length, fallas: malos.length, res }, null, 2));

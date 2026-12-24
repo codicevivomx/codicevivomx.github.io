@@ -13,7 +13,8 @@ const FS = /* glsl */ `
 uniform sampler2D tColor, tProf;
 uniform vec2 uPx;                 // 1 / tamaño de la textura
 uniform vec3 uTinta;
-uniform float uCerca, uLejos, uOrto, uAltoMundo, uGrosor, uTope, uMin, uPulso;
+uniform float uCerca, uLejos, uOrto, uAltoMundo, uGrosor, uTope, uMin, uPulso, uArista, uSinMoleteado;
+uniform vec2 uAristaLejos, uPulsoLejos;      // metros por pixel entre los que la arista (y el pulso) se apagan al alejarse
 uniform mat4 uInvProy, uVistaMundo;
 varying vec2 vUv;
 float azar(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -36,7 +37,8 @@ void main() {
   float zCerca = zDe(dMin), pxMundo = (uOrto > 0.5 ? uAltoMundo : uAltoMundo * zCerca) / alto;      // metros por pixel a esa distancia
   // pulso de mano: el grosor tiembla con la posición en el mundo (fijo al objeto)
   vec4 pv = uInvProy * vec4(vUv * 2.0 - 1.0, dMin * 2.0 - 1.0, 1.0); vec3 pm = (uVistaMundo * vec4(pv.xyz / pv.w, 1.0)).xyz;
-  float pulso = 1.0 + uPulso * (ruido(pm * 260.0) * 0.6 + ruido(pm * 90.0) * 0.4 - 0.5) * 0.35;
+  // de lejos el pulso mide menos que un pixel y solo deja la orilla dentada: se apaga con la distancia
+  float pulso = 1.0 + uPulso * (1.0 - smoothstep(uPulsoLejos.x, uPulsoLejos.y, pxMundo)) * (ruido(pm * 260.0) * 0.6 + ruido(pm * 90.0) * 0.4 - 0.5) * 0.35;
   // uGrosor y uTope son el ancho de la línea; el radio de búsqueda es la mitad
   float rs = clamp(0.5 * uGrosor / pxMundo, uMin, tope) * pulso, ra = max(uMin, rs * 0.5);
   float aMundo = pendiente(zDe(dc));
@@ -45,13 +47,33 @@ void main() {
   float qs = max(max(quiebre(dc, vec2(1.0, 0.0), rs), quiebre(dc, vec2(0.0, 1.0), rs)), max(quiebre(dc, vec2(D, D), rs), quiebre(dc, vec2(D, -D), rs)));
   float qa = max(quiebre(dc, vec2(1.0, 0.0), ra), quiebre(dc, vec2(0.0, 1.0), ra));
   float ks = qs * aMundo / (rs * pxMundo), ka = qa * aMundo / (ra * pxMundo);       // sin unidades: cuánto se dobla la superficie
-  float t = clamp(max(smoothstep(1.4, 2.6, ks), smoothstep(0.75, 1.25, ka) * 0.75), 0.0, 1.0);
-  gl_FragColor = vec4(c.rgb * (1.0 - t) + uTinta * t, c.a * (1.0 - t) + t);
+  float arista = uArista * (1.0 - smoothstep(uAristaLejos.x, uAristaLejos.y, pxMundo));
+  float t = clamp(max(smoothstep(1.4, 2.6, ks), smoothstep(0.75, 1.25, ka) * arista), 0.0, 1.0);
+  // el moleteado llega marcado en el alfa (kit/npr.js): su relieve no lleva tinta propia (la silueta la pone lo de junto)
+  float moleteado = step(0.9, c.a) * (1.0 - step(0.995, c.a));
+  t *= 1.0 - moleteado * uSinMoleteado;
+  float a = c.a > 0.9 ? 1.0 : c.a;
+  gl_FragColor = vec4(c.rgb * (1.0 - t) + uTinta * t, a * (1.0 - t) + t);
   #include <colorspace_fragment>
 }`;
 
+// ---- La tinta de deluxe se elige AQUÍ, en una sola línea (23 dic). Las variantes son las de la hoja que vio Gato
+// (docs/fidelidad/tinta-variantes/): grosor de la silueta en metros, fuerza de las aristas interiores (0–1), pulso de
+// mano (0–1), y entre qué metros por pixel se apagan las aristas y el pulso al alejarse. «antes» es la del 22 dic.
+const LEJOS = { sinMoleteado: true, aristaLejos: [0.0001, 0.00025], pulsoLejos: [0.00008, 0.0002] };
+/** @type {Record<string, Record<string, any>>} */
+export const TINTAS = {
+  antes: {},
+  a: { ...LEJOS, grosor: 0.0006, arista: 0.375, pulso: 0.4 },
+  b: { ...LEJOS, grosor: 0.00045, arista: 0.375, pulso: 0.4 },
+  c: { ...LEJOS, grosor: 0.00045, arista: 0.25, pulso: 0 },
+};
+export const TINTA_DELUXE = "c";      // ← cambia esta letra (antes | a | b | c) y corre «npm run armar»
+
 /**
- * @param {any} renderer · @param {{ tinta: { value: any }, grosor?: number, tope?: number, pulso?: boolean, muestras?: number }} op
+ * @param {any} renderer · @param {{ tinta: { value: any }, grosor?: number, tope?: number, pulso?: boolean | number, muestras?: number,
+ *   arista?: number, aristaLejos?: number[], pulsoLejos?: number[], sinMoleteado?: boolean }} op
+ *   arista: fuerza de las aristas interiores (0–1) · aristaLejos y pulsoLejos: [desde, hasta] en metros por pixel · sinMoleteado: el relieve moleteado sin tinta
  *   tinta: el color compartido de Tlahcuilo · grosor: de la silueta, en metros · tope: fracción del alto de la vista
  */
 export function crearTinta(renderer, op) {
@@ -62,7 +84,9 @@ export function crearTinta(renderer, op) {
     vertexShader: VS, fragmentShader: FS, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
     uniforms: { tColor: { value: null }, tProf: { value: null }, uPx: { value: new THREE.Vector2() }, uTinta: op.tinta,
       uCerca: { value: 0.01 }, uLejos: { value: 100 }, uOrto: { value: 0 }, uAltoMundo: { value: 1 },
-      uGrosor: { value: op.grosor ?? 0.0009 }, uTope: { value: op.tope ?? 0.0034 }, uMin: { value: 0.75 }, uPulso: { value: op.pulso === false ? 0 : 1 },
+      uGrosor: { value: op.grosor ?? 0.0009 }, uTope: { value: op.tope ?? 0.0034 }, uMin: { value: 0.75 }, uPulso: { value: op.pulso === false ? 0 : typeof op.pulso === "number" ? op.pulso : 1 },
+      uArista: { value: op.arista ?? 0.75 }, uAristaLejos: { value: new THREE.Vector2(...(op.aristaLejos ?? [1e3, 2e3])) }, uPulsoLejos: { value: new THREE.Vector2(...(op.pulsoLejos ?? [1e3, 2e3])) },
+      uSinMoleteado: { value: op.sinMoleteado ? 1 : 0 },
       uInvProy: { value: new THREE.Matrix4() }, uVistaMundo: { value: new THREE.Matrix4() } },
   });
   const lienzo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material), camPlana = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -120,6 +144,6 @@ export function conoDeLuz(hex, op = {}) {
     uniforms: { uDe: { value: new THREE.Vector3() }, uA: { value: new THREE.Vector3(0, 1, 0) }, uRDe: { value: 1 }, uRA: { value: 1 },
       uColor: { value: new THREE.Color("#" + hex) }, uFuerza: { value: 0 }, uRayas: { value: op.rayas ?? 14 } },
   }));
-  m.frustumCulled = false; m.renderOrder = 3; m.userData.cvLuz = true; m.name = "cv_cono_luz";
+  m.frustumCulled = false; m.renderOrder = -2; m.userData.cvLuz = true;      // antes que el vidrio y las muestras: la luz pasa por ellos y se tiñe m.name = "cv_cono_luz";
   return m;
 }

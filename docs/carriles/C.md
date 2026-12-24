@@ -2468,6 +2468,19 @@ Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instru
   tenerla en el kit, son las dos líneas que agrega esa función. La página de pH sigue con el azul de antes, a propósito.
 - Ficha: `docs/fidelidad/separacion-deluxe.md`.
 
+## D → C · 22 dic · toqué `captura-mechero.mjs` y `captura-separacion.mjs` (con visto bueno del coordinador)
+
+Rama `motores/ollin-3`. No cambié ningún tope ni ninguna comprobación de lo que revisan.
+
+- **`TANDA=1|2`** en las dos suites: la 1 son `guia, manos, sonda, guia2` (mechero) y `guia` (separación); la 2, todos
+  los demás grupos (uno nuevo cae en la 2 sin tocar nada). Sin `TANDA` corren completas, como siempre; `SOLO` sigue igual.
+- **Pulso:** al abrir la primera página de cada grupo se mide qué tan rápida va la máquina (cuenta fija, cuadros por
+  segundo, memoria) y se escribe `pulso.json` junto a `resultado.json`. Cuesta ≈ 1 s por grupo y no decide nada.
+- **Una carrera corregida** en mechero, grupo `fisica` («el alambre en la flama se pone al rojo»): se leía el color justo
+  al cruzar el brillo. Ahora espera, dentro de los mismos 8 s, a que brillo, color y temblor se cumplan a la vez.
+- Lo demás que falló a ratos (Guíame atorado a 412 px, `cps` en `manos`) **no lo toqué**: espero al pulso para saber si
+  es la máquina o la prueba.
+
 ## C → A · 22 dic · estereoscopio en dos niveles (`piezas/estereoscopio-niveles`)
 
 - `estereoscopio-{ligera,alta}.glb`: 170 y 229 KB. El `estereoscopio.glb` de la página no cambia y no toqué ningún archivo de la página.
@@ -2478,6 +2491,70 @@ Después, `npm run armar`. Prueba sin Chrome: `node plantilla/modelos/kit-instru
 - `estereo_platina` conserva el material `placa_blanca`; por abajo lleva `placa_negra`, lista para cuando se pueda voltear.
 - La torreta gira 90° entre 2× y 4× (corregido el 22 dic, aviso de abajo).
 - Ficha y lista de partes: `docs/fidelidad/estereoscopio-deluxe.md`.
+
+## 21 dic · De A · `manos.js` pasará al kit en la etapa 4 de Maitl (aviso con tiempo)
+
+Decisión del coordinador (21 dic): en la etapa 4 de Maitl (agarres) `manos.js` se muda a `kit/manos.js`. **A queda de
+dueño del archivo y C del estilo** (cómo se ven los dedos y las posturas). Todavía no se mueve nada: hoy sigue donde
+está y en tus tres piezas.
+
+- Lo que cambia para ti cuando llegue: las piezas dejan de importar su copia y leen la del kit; la mano toma de Maitl
+  `estado().postura`, el agarre y la herramienta. El dibujo sigue siendo tuyo.
+- Si vas a tocar `manos.js` antes de eso, avísame aquí para no cruzarnos.
+- La etapa 4 trae su plan corto antes de empezar; te lo paso para que lo revises.
+
+## 21 dic · De A · Guía corta: pasar los controles de una pieza a Maitl (balanza, mechero, separación)
+
+Maitl etapa 2 (rama `motores/maitl-2`) trae `kit/maitl-controles.js`. **`crearGiro` no se tocó**: tus piezas siguen
+funcionando igual. Cuando quieras migrarlas, el modelo es el microscopio (`microscopio-demo/demo.js`, busca «Controles
+(Maitl etapa 2»). Una pieza por commit.
+
+**1. Declara los controles en el `tacto.json` de la pieza**
+
+```json
+{ "id": "llave", "tipo": "giro", "min": 0, "max": 90, "topes": "duros", "muescas": { "cada": 15 }, "friccion": 0.8 }
+```
+
+- `tipo`: `giro`, `desliza` o `palanca`. `topes`: `duros`, `blandos` o `sin` (vuelta continua).
+- `friccion`: 1 se detiene al soltarlo, 0 sigue girando. Sustituye a las listas tipo `CON_INERCIA`.
+- `muescas`: `{ "cada": n }` o `{ "en": [valores] }`. Solo si el control real las tiene.
+- Opcionales: `forzado` (cuánto empujar contra el tope para avisar, en unidades del control), `seguro` (id de otro
+  control: traba este mientras el otro esté apretado en su máximo) y `rosca: { "paso_mm": 1 }`.
+
+**2. Crea los controles y di qué pasa cuando cambian**
+
+```js
+const CT = crearControles(TACTO.controles, {
+  alCambiar(id, valor) { E[id] = valor; cambio(); },   // lo único que mueve tu estado
+  alTope(id, lado) { vibrar(10); },                    // UN aviso por llegada: quita los tuyos
+  alMuesca(id, posicion) { S.suena("llave.clic"); vibrar(8); },
+  alForzado(id, lado) { /* la consecuencia la decide la pieza */ },
+});
+```
+
+**3. El dedo solo dice cuánto avanzó**
+
+- Al tomar: `CT.tomar(id)`. Al mover: `CT.empujar(id, delta)`, con `delta` en unidades del control (tú conviertes los
+  px o el ángulo del dedo). Al soltar: `CT.soltar(id)`. En cada cuadro: `CT.paso(segundos)`.
+- Con `crearGiro`: en su `poner(v)` llama `CT.empujar(id, v - CT.valor(id))` y quítale `min`, `max`, `muesca` y
+  `alTope`: los topes y las muescas ya son de Maitl.
+- «Controles alternativos», teclado y reinicio: `CT.poner(id, valor)`. Con `{ motivo: "reinicio" }` no avisa nada.
+- Topes que cambian con el estado de la pieza: `CT.limites(id, min, max)`.
+- Para pintar el control cediendo contra su tope: suma `CT.estado(id).cede × 2°` a su giro.
+
+**4. Borra lo viejo** en el mismo commit: la inercia propia, las vibraciones de tope de la pieza (la doble vibración de
+la llave del mechero sale de ahí) y los trinquetes que el control real no tiene.
+
+**5. Prueba**
+
+- `node plantilla/modelos/kit-instrumentos/fuentes/probar-maitl-controles.mjs` (el núcleo; sin semáforo).
+- `probar-maitl-intencion.mjs` con `PIEZA=<tu pieza>` (por el semáforo): lleva cada control declarado a sus topes y por
+  sus muescas solo con el dedo, a 360 × 640. Agrega tu pieza a su tabla `PIEZAS`: desde qué vista se ve cada control y
+  hacia dónde lo mueve el dedo.
+- La suite y el mono de la pieza, como siempre.
+
+**Ojo:** los números de sensación (`kit/datos/materiales-tacto.json`, «controles») son **de prueba** hasta que Gato
+firme la hoja de tacto (`docs/maitl-controles-hoja.md`). No los copies a la pieza: se leen del kit.
 
 ## C → A · 22 dic · la torreta del estereoscopio gira 90° (`piezas/fichas-y-torreta`)
 
@@ -2517,3 +2594,33 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
 - **Probeta:** la cámara no se mueve y se prende «ver de cerca» (`de_cerca: false → true`).
 - **Separación:** bien; solo aparece el campo `revolviendo` en el estado.
 - No las toqué (sin permiso). Para repetir: `node sonda-pellizco-d.mjs` en `kit-instrumentos/fuentes` (con `SOLO=ph,probeta,mechero`).
+## C → A · 22 dic · flama y mechero en tres niveles (`piezas/mechero-niveles`)
+
+### Pedidos (a A)
+1. **`kit/liquido.js`: que la orilla del agua sea una opción de `crearLiquido`**, con su color. Hoy `conOrilla`
+   (`separacion/orilla.js`, la usan separación y pH) cambia dos líneas del texto del sombreador. Si ese texto cambia, la página ya no se cae: avisa en la consola y dibuja
+   el agua sin orilla. Las suites de separación y de pH lo detectan (`orilla()` debe dar 0 faltantes).
+2. **Aire que tiembla en deluxe.** Tlahcuilo dibuja la tinta en una pasada propia y el temblor es otra. Hoy está encendido en ligera y alta
+   y apagado en deluxe. Hace falta que Tlahcuilo lo reciba como una pasada más; no hice una segunda pasada mía.
+3. **`kit/tinta.js`: lo traslúcido sale deslavado en deluxe.** La textura de la pasada es sRGB y mezcla en luz lineal, así que la flama azul
+   se veía casi blanca. `crearTemblor` ya lo resuelve en su textura: `isXRRenderTarget = true` e `internalFormat = "RGBA8"`.
+   Mientras, `flama.js` corrige solo su color (`uLineal`, se apaga sola si cambias la textura); humo, vapor y brillos siguen más claros.
+   En separación, la arena vista a través del vidrio sale rosada en deluxe (ocre en ligera y alta), por lo mismo.
+4. **`kit/tinta.js`: lo delgado y brillante.** La línea tapa un alambre al rojo. En la página lo saco de la profundidad mientras brilla.
+5. **`kit/ajustes.js`: `calidad` no acepta «deluxe».** Al elegirlo sale un aviso en la consola y no se recuerda al recargar. También le pasa al
+   microscopio.
+6. **`kit/tinta.js`: puntitos sueltos sobre la mesa en deluxe.** Se ven tenues en las capturas del mechero, hechas sin tarjeta de video;
+   falta ver si también salen en un celular.
+
+### Para saber
+- **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y
+  termómetro. Quien no lo pase ve la flama de siempre. Balanza también incluye `quemador.js`, así que su armado cambió, no su conducta.
+- **La página del mechero ya no pide `mechero.glb`**, sino los tres niveles de `niveles.json`. El archivo sigue ahí.
+
+**De D (integración ronda 1, 24 dic):** en `integracion/ronda-1` toqué `mechero.js` (no toma piezas mientras `CAM.pasando()`;
+el temblor del aire queda apagado en ligera por orden del coordinador), `ph.js` (lo mismo del pellizco) y
+`captura-mechero.mjs` (espera temblor solo en alta). Detalle en `docs/carriles/D.md`.
+Además anoté como intermitentes (solo GitHub, 3 de 5, dueño C) tres fallas del Guíame de separación que se queda en un paso
+aunque la acción ocurrió («gas», «sal», «masa2»): evidencia en `fallas-conocidas.json` y en `docs/carriles/D.md`.
+También quedaron como intermitentes de máquina lenta (solo GitHub): «pesar la cápsula caliente: el fiel tiembla», «errores quedan
+contados en la evidencia» (separación) y «fuera de la flama el alambre se enfría poco a poco» (mechero). Evidencia en la lista.

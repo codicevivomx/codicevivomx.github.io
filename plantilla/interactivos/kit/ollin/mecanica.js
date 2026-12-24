@@ -1,7 +1,9 @@
-// Kit · Ollin · módulo de mecánica 1.0.0: fuerzas (docs/ollin-fuerzas.md; diseño general en docs/motor.md §8.2 y §8.3).
+// Kit · Ollin · módulo de mecánica 1.1.0: fuerzas (docs/ollin-fuerzas.md; diseño general en docs/motor.md §8.2 y §8.3).
 // Sin three ni DOM. No usa Math.exp/log/pow ni trigonométricas: solo + − × ÷ y raíz cuadrada (docs/motor.md §3).
-//   · Balanza de tres brazos: I θ″ + b θ′ + κ θ = τ, con τ = g × r × (carga − pesas + cero). El fiel oscila, se frena
-//     y se detiene solo; si el desequilibrio es grande, el brazo descansa en su tope.
+//   · Balanza de tres brazos: I θ″ + b θ′ + κ θ = τ, con τ = g × r × (carga − pesas + cero + temblor). El fiel oscila,
+//     se frena y se detiene solo; si el desequilibrio es grande, el brazo descansa en su tope. Desde 1.1.0 la mano puede
+//     darle un golpe (golpe_grados_s: se suma una vez a la velocidad) y hacerlo temblar (temblor_g: desequilibrio que
+//     la página varía mientras dure la causa; no cuenta en desequilibrio_g).
 //   · Dinamómetro: m x″ + b x′ + k x = F, con F = peso + jalón − empuje (nunca negativa: el gancho solo jala).
 //   · Los dos son el mismo oscilador lineal y avanzan con su SOLUCIÓN EXACTA: la matriz de transición del paso se
 //     calcula con serie de Taylor y cuadrados sucesivos (sumas y productos: los mismos bits en todo aparato). El método
@@ -17,7 +19,7 @@ const BALANZA = 0, DINAMOMETRO = 1, PRENSA = 2, CLASES = ["balanza", "dinamometr
 // lo que pone la mano en cada mecanismo: [nombre con su unidad, factor a SI, mínimo]. El lugar en la lista es su casilla
 /** @type {[string, number, number][][]} */
 const ENTRADAS = [
-  [["carga_g", 1e-3, 0], ["pesas_g", 1e-3, 0], ["cero_g", 1e-3, -Infinity]],
+  [["carga_g", 1e-3, 0], ["pesas_g", 1e-3, 0], ["cero_g", 1e-3, -Infinity], ["temblor_g", 1e-3, -Infinity]],
   [["colgado_g", 1e-3, 0], ["jalon_N", 1, 0], ["empuje_N", 1, 0], ["cero_mm", 1e-3, -Infinity]],
   [["carga_g", 1e-3, 0], ["chica_mL", 1e-6, 0]],
 ];
@@ -51,7 +53,7 @@ export function transicion(w2, g, dt, P) {
 // Fuerza (o torque) que carga al oscilador, en SI: su equilibrio es carga ÷ k
 /** @param {any} m @param {Float64Array} e @param {number} i @param {any} d */
 function carga(m, e, i, d) {
-  if (d.tipo === BALANZA) return G * d.r * (e[m.oE[0] + i] - e[m.oE[1] + i] + e[m.oE[2] + i]);
+  if (d.tipo === BALANZA) return G * d.r * (e[m.oE[0] + i] - e[m.oE[1] + i] + e[m.oE[2] + i] + e[m.oE[3] + i]);
   const f = e[m.oE[0] + i] * G + e[m.oE[1] + i] - e[m.oE[2] + i];
   return f > 0 ? f : 0;                                              // más empuje que peso: el hilo se afloja, no empuja
 }
@@ -70,11 +72,12 @@ const accion = (tipo) => ({
   preparar(ctx, id, q = {}) {
     const i = ctx.indice(id), x = ctx.entidades[i], ent = ENTRADAS[tipo];
     if (x.clase !== CLASES[tipo]) throw new Error(`Ollin: «${id}» no es ${tipo === BALANZA ? "una balanza" : tipo === DINAMOMETRO ? "un dinamómetro" : "una prensa"}`);
-    const v = [i, 0, ...ent.map(() => 0)];                             // v[1]: qué entradas vienen (un bit por casilla)
+    const v = [i, 0, ...ent.map(() => 0), 0];                          // v[1]: qué entradas vienen (un bit por casilla); al final, el golpe
     for (const k of Object.keys(q)) {
       const j = ent.findIndex((c) => c[0] === k);
       if (j >= 0) { v[1] |= 1 << j; v[2 + j] = num(q[k], k, ent[j][2]) * ent[j][1]; }
-      else if (tipo === PRENSA && FIJOS.includes(k)) { if (x.props[k] !== q[k]) throw new Error(`Ollin: ${k} de «${id}» se declara antes del primer paso`); }
+      else if (tipo === BALANZA && k === "golpe_grados_s") v[v.length - 1] = num(q[k], k) * GRADO;
+      else if (tipo === PRENSA && FIJOS.includes(k)) { if (JSON.stringify(x.props[k]) !== JSON.stringify(q[k])) throw new Error(`Ollin: ${k} de «${id}» se declara completo en la primera llamada y ya no cambia`); }
       else throw new Error(`Ollin: ${CLASES[tipo]} no entiende «${k}»`);
     }
     return v;
@@ -82,14 +85,15 @@ const accion = (tipo) => ({
   /** @param {any} ctx @param {Float64Array} e @param {number[]} v */
   aplicar(ctx, e, v) {
     const m = ctx.mio, i = v[0];
-    for (let j = 0; j < v.length - 2; j++) if (v[1] & (1 << j)) e[m.oE[j] + i] = v[2 + j];
+    for (let j = 0; j < v.length - 3; j++) if (v[1] & (1 << j)) e[m.oE[j] + i] = v[2 + j];
+    e[m.oV + i] += v[v.length - 1];                                    // el golpe: el paso siguiente lo ve (y saca «se_mueve»)
     if (tipo === PRENSA) acomodarPrensa(m, e, i, m.de[i]);
   },
 });
 
 /** @type {import("./nucleo.js").Modulo} */
 export const mecanica = {
-  id: "mecanica", version: "1.0.0", interfaz: 1, requiere: [],
+  id: "mecanica", version: "1.1.0", interfaz: 1, requiere: [],
   campos: {
     mec_x: { unidad: "rad · m · m³", inicial: 0 },          // ángulo del brazo · alargamiento del resorte · agua en la jeringa chica
     mec_v: { unidad: "rad/s · m/s", inicial: 0 },
@@ -99,8 +103,10 @@ export const mecanica = {
   subpasos: 1,
   datos,
   eventos: {
-    se_aquieta: { umbral: true, entra: "mecanica.quieto_s seguidos a menos de la tolerancia del equilibrio (o descansando en un tope)", sale: "se aleja más del doble de la tolerancia", evento_salida: "se_mueve" },
-    tope: { umbral: true, entra: "el brazo o el indicador llega a su tope (dato: +1 arriba o estirado, −1 abajo o encogido)", sale: "se separa del tope", evento_salida: "deja_el_tope" },
+    se_aquieta: { umbral: true, entra: "mecanica.quieto_s seguidos a menos de la tolerancia del equilibrio (o descansando en un tope)", sale: "se aleja más del doble de la tolerancia", evento_salida: "se_mueve",
+      causa: (ctx, e, i) => causaBalanza(ctx, e, i, false) },      // por ahora solo la balanza declara causas (docs/ollin-materia.md, parte D)
+    tope: { umbral: true, entra: "el brazo o el indicador llega a su tope (dato: +1 arriba o estirado, −1 abajo o encogido)", sale: "se separa del tope", evento_salida: "deja_el_tope",
+      causa: (ctx, e, i) => causaBalanza(ctx, e, i, true) },
   },
   limites: [
     { que: "Brazo e indicador con un grado de libertad y ángulos chicos (oscilador lineal)", deja_de_valer: "golpes, balanza desnivelada o cargada de lado, dinamómetro inclinado", hace: "no se simula: la pieza lo trata como error de uso" },
@@ -193,7 +199,7 @@ export const mecanica = {
     if (d.tipo === BALANZA) {
       const dm = e[E[0] + i] - e[E[1] + i] + e[E[2] + i];
       o.angulo_grados = x / GRADO; o.velocidad_grados_s = e[m.oV + i] / GRADO; o.carga_g = e[E[0] + i] * 1e3; o.pesas_g = e[E[1] + i] * 1e3; o.cero_g = e[E[2] + i] * 1e3;
-      o.desequilibrio_g = dm * 1e3; o.torque_mN_m = G * d.r * dm * 1e3;
+      o.desequilibrio_g = dm * 1e3; o.torque_mN_m = G * d.r * dm * 1e3; o.temblor_g = e[E[3] + i] * 1e3;
       o.en_cero = o.quieto && o.tope === 0 && (x < 0 ? -x : x) <= d.raya;       // el fiel quieto sobre la raya: ya se puede leer
     } else {
       const f = d.k * (x + e[E[3] + i]);
@@ -229,3 +235,22 @@ export const mecanica = {
 
   acciones: { balanza: accion(BALANZA), dinamometro: accion(DINAMOMETRO), prensa: accion(PRENSA) },
 };
+
+/**
+ * Causa de «tope» y «se_aquieta» en la balanza (22 dic 2026): solo datos, con los números de ese paso.
+ * cabe_g = tope_grados ÷ sensibilidad_grados_g: el desequilibrio más grande que el fiel marca sin llegar al tope.
+ * @param {any} ctx @param {Float64Array} e @param {number} i @param {boolean} esTope
+ */
+function causaBalanza(ctx, e, i, esTope) {
+  const m = ctx.mio, d = m.de[i]; if (!d || d.tipo !== BALANZA) return null;
+  const carga_g = e[m.oE[0] + i] * 1e3, pesas_g = e[m.oE[1] + i] * 1e3, cero_g = e[m.oE[2] + i] * 1e3, dm = carga_g - pesas_g + cero_g;
+  const cabe_g = d.hi * d.k / (G * d.r) * 1e3, x = e[m.oX + i], tope = e[m.oT + i], enCero = tope === 0 && (x < 0 ? -x : x) <= d.raya;
+  const datos = { carga_g, pesas_g, cero_g, desequilibrio_g: dm, cabe_g, angulo_grados: x / GRADO, tope, en_cero: enCero ? 1 : 0 };
+  // lo que la mano puede cambiar: las pesas, hasta igualar la carga (más el ajuste del cero)
+  const cambia = enCero ? [] : [{ que: "pesas_g", hacia: dm > 0 ? "mas" : "menos", hasta: carga_g + cero_g }];
+  const fuera = (dm < 0 ? -dm : dm) > cabe_g;
+  if (esTope) return fuera ? { causa: "desequilibrio_mayor_que_el_tope", datos, regla: "abs(desequilibrio_g) > cabe_g", que_lo_cambiaria: cambia }
+    : { causa: "la_oscilacion_llego_al_tope", datos, regla: "abs(angulo_grados) llega al tope con abs(desequilibrio_g) <= cabe_g", que_lo_cambiaria: cambia };
+  return tope !== 0 ? { causa: "descansa_en_un_tope", datos, regla: "tope != 0", que_lo_cambiaria: cambia }
+    : { causa: "el_freno_lo_detuvo", datos, regla: "quieto mecanica.quieto_s seguidos cerca del equilibrio", que_lo_cambiaria: cambia };
+}

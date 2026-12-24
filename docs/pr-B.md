@@ -1,6 +1,23 @@
 # PR de B · sub-simuladores · `unidades/sub-simuladores` → `main`
 
-- **PR «B · paramecio · 31 dic 2026»** (lo abre Gato después de revisar; el anterior, #90, ya está fusionado).
+- **PR «B · unidad lo vivo de cerca, etapa 1 · 28 dic 2026»** · `unidades/lo-vivo-de-cerca` → `main` (lo abre Gato).
+  Probado el 23 dic con toques reales a 360 / 390 / 412 (detalle en `docs/carriles/B.md`, «23 dic»).
+
+  | Parte | Qué | Estado |
+  |---|---|---|
+  | 1 | Cubreobjetos con sus cuatro orillas (célula y paramecio, tres niveles). En el paramecio el carro entero (barra, pinza y perillas) se mueve con la laminilla. Título viejo del PR fuera | Célula: 105 de 105. Paramecio: ver «23 dic» (las fallas fueron de la prueba, no de las capas) |
+  | 2 | Diseño de la unidad: `docs/unidad-lo-vivo-de-cerca.md` | Hecho |
+  | 3 | Recorrido que se toca: `plantilla/interactivos/unidad-lo-vivo-de-cerca/` y su suite. Misión con tres muestras con foto y licencia (dos de cebolla, una de mejilla) | 184 de 184; capturas revisadas a tamaño completo |
+
+  - **Qué probar en el cel:** `plantilla/interactivos/unidad-lo-vivo-de-cerca/`: seguir los ocho pasos, salir a la
+    mitad y volver, y fallar a propósito la razón («tiene núcleo», «por el color»). Para ver una muestra en
+    particular: `?nuevo&muestra=mejilla-rosa` (o `cebolla-clara`, `cebolla-rosa`).
+  - **Riesgos:** sin celular de verdad. Los minutos de cada paso son cálculo, no medida. Solo hay una muestra de
+    animal en la misión, y teñida: queda el atajo «sin color = planta». El aumento de la foto de mejilla no viene
+    en su página de origen. El paso 2 abre el microscopio con su portada de cebolla (hueco de A). A 360 × 640 la
+    célula dentro de la unidad queda apretada (la mesa tapa medio renglón de la guía).
+
+- **Paramecio** (ya fusionado: entró en el PR #99, «B · célula y paramecio · 22 dic 2026»).
 
   | Parte | Qué |
   |---|---|
@@ -27,7 +44,7 @@
   - **Riesgos:** no se probó en un celular de verdad. Todos los tiempos del paramecio (latidos, comida, frenado)
     son escala de prueba, **verificar**; la rapidez libre sí tiene fuente. La licencia de OpenStax *Biology 2e*
     (CC BY-NC-SA 4.0) solo permite usarla como fuente de datos: así quedó. En la mesa la laminilla se mueve con el
-    carro, pero la pinza y la barra del carro no. A 360 × 640 la perilla de enfoque no lleva su letrero
+    carro (desde el 22 dic, también la pinza y la barra: ver arriba). A 360 × 640 la perilla de enfoque no lleva su letrero
     «Micrométrico» y una etiqueta puede cruzar el borde del ocular. `revisar:manifiesto` falla por una pieza del
     carril C (`micro_papel_seda`), no por estas.
   - **Segunda vuelta (21 y 22 dic; revisión del coordinador): rendida y probada.**
@@ -43,8 +60,8 @@
 
 ---
 
-- **Un solo PR, «B · célula y paramecio · 22 dic 2026»** (lo abre Gato después de revisar; decisión del coordinador del
-  21 dic: look-dev y célula final van juntos).
+- **PR #99, «B · célula y paramecio · 22 dic 2026»: fusionado** (look-dev y célula final fueron juntos, por
+  decisión del coordinador del 21 dic).
   - **Look-dev** (hasta `66f5b52`): la misma célula en versión C (renders) y B (three.js) con la tabla de decisión
     (`docs/look-dev-sub.md`).
   - **Célula final** (`05a3d60` … `0c5faff`): la célula con técnica C, por partes:

@@ -91,6 +91,9 @@ Para preguntar antes de tocar: `M.peligroEn("capsula")`. Todo el detalle: [ollin
 
 ## Fuerzas y óptica (21 dic 2026): cómo se conectarán
 
+> El plan concreto para la balanza y el microscopio, con lo que hay que decidir antes, está en
+> [ollin-plan-balanza-microscopio.md](ollin-plan-balanza-microscopio.md) (22 dic 2026).
+
 Hay dos módulos más, del carril D: `mecanica.js` (balanza, dinamómetro, prensa de jeringas) y `optica.js`
 (microscopio y estereoscopio). **Ninguna pieza está conectada**: balanza, dinamómetro, prensa, microscopio y
 estereoscopio siguen con su código propio. Esto es el plan para su dueño (C), no algo hecho. La API de cada uno, con

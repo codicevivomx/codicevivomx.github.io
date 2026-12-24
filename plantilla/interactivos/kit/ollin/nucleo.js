@@ -35,7 +35,7 @@ const EVCAP = 8192;
  * @property {number} [subpasos]
  * @property {Record<string, any>} [datos]
  * @property {Record<string, { definir?: (def: any, ...args: any[]) => void, preparar: (ctx: any, ...args: any[]) => number[], aplicar: (ctx: any, e: Float64Array, v: number[]) => void }>} [acciones]
- * @property {Record<string, { umbral?: boolean, atencion?: boolean, entra?: string, sale?: string, evento_salida?: string }>} [eventos]
+ * @property {Record<string, { umbral?: boolean, atencion?: boolean, entra?: string, sale?: string, evento_salida?: string, causa?: (ctx: any, e: Float64Array, i: number, dato: number) => any, causa_salida?: (ctx: any, e: Float64Array, i: number, dato: number) => any }>} [eventos]
  * @property {(def: any) => void} [entidades]
  * @property {(ctx: any) => void} armar
  * @property {(ctx: any, e: Float64Array) => void} [iniciar]
@@ -103,7 +103,7 @@ export function crearMundo(op) {
   let uDe = new Int32Array(0), uA = uDe, uRec = new Uint8Array(0), cuCuar = uDe, esDeposito = uRec;
   let oComp = 0, oAcu = 0, oCuar = 0, oCam = 0, oExt = 0, oAzar = 0, iCuarentena = 0;
   const evE = new Int32Array(EVCAP * 3), evD = new Float64Array(EVCAP); let nEv = 0, nEvW = 0, evVistos = 0, evPerdidos = 0;
-  /** @type {{ nombre: string, mod: number, atencion: boolean }[]} */
+  /** @type {{ nombre: string, mod: number, atencion: boolean, causa?: Function | null }[]} */
   const eventos = [{ nombre: "ollin_falla", mod: -1, atencion: true }];
   let pasoN = 0, iBit = 0, iBitW = 0, frenoW = false, fallas = 0, descartes = 0;
   const apagados = new Uint8Array(NM);
@@ -176,8 +176,8 @@ export function crearMundo(op) {
         campos.push({ nombre, mod: m, o: campos.length, min: c.min ?? -Infinity, max: c.max ?? Infinity, inicial: c.inicial ?? 0, unidad: c.unidad });
       }
       for (const [nombre, ev] of Object.entries(mod.eventos || {})) {
-        eventos.push({ nombre, mod: m, atencion: !!ev.atencion });
-        if (ev.evento_salida) eventos.push({ nombre: ev.evento_salida, mod: m, atencion: false });
+        eventos.push({ nombre, mod: m, atencion: !!ev.atencion, causa: ev.causa || null });
+        if (ev.evento_salida) eventos.push({ nombre: ev.evento_salida, mod: m, atencion: false, causa: ev.causa_salida || null });
       }
     }
     const libroDe = (/** @type {string} */ id) => { const l = libros.findIndex((q) => q.id === id); if (l < 0) throw new Error(`Ollin: no hay libro «${id}»`); return l; };
@@ -379,7 +379,24 @@ export function crearMundo(op) {
   function muestrear() { for (const s of seguidos.values()) if (pasoN >= s.sig) { s.t.push(pasoN * dtMs / 1000); s.v.push(+s.leer(E)); s.sig = pasoN + s.cada; } }
 
   let acum = 0, meta = -1;
-  function unPaso() { paso(); if (seguidos.size) muestrear(); }
+  // Causas (22 dic 2026, carril D; docs/ollin-materia.md, parte D): por qué salió cada evento, con los números del paso
+  // en que salió. El módulo las declara (eventos.<nombre>.causa); aquí se piden al terminar ese paso y se guarda la
+  // última de cada pareja evento–objeto. Van FUERA del estado y de la huella, como los historiales: no sobreviven a cargar().
+  /** @type {Map<string, any>} */
+  const causas = new Map(); let evCausa = 0;
+  function anotarCausas() {
+    if (evCausa > nEv) evCausa = nEv;
+    for (; evCausa < nEv; evCausa++) {
+      const k = evCausa * 3, ev = eventos[evE[k + 1]]; if (!ev.causa) continue;
+      const ent = evE[k + 2], id = ent >= 0 ? ents[ent].id : ""; let c = null;
+      try { c = ev.causa(ctxs[ev.mod], E, ent, evD[evCausa]); } catch (err) { console.warn(`Ollin: la causa de «${ev.nombre}» lanzó:`, err); }
+      if (!c) continue;
+      const r = Object.freeze({ evento: ev.nombre, id, paso: evE[k], t_s: evE[k] * dtMs / 1000, ...c });
+      causas.delete(`${ev.nombre}|${id}`); causas.set(`${ev.nombre}|${id}`, r); causas.set(`${ev.nombre}|*`, r);
+      if (causas.size > 512) for (const viejo of causas.keys()) { causas.delete(viejo); break; }
+    }
+  }
+  function unPaso() { paso(); anotarCausas(); if (seguidos.size) muestrear(); }
   /** @type {Record<string, any>} */
   const M = {
     factor: 1, presupuestoMs: Infinity, pausado: false,
@@ -437,6 +454,15 @@ export function crearMundo(op) {
       l.push(fn); const lista = l;
       return () => { const k = lista.indexOf(fn); if (k >= 0) lista.splice(k, 1); };
     },
+    /**
+     * Por qué ocurrió un evento: { evento, id, paso, t_s, causa, datos, regla, que_lo_cambiaria }, con los números del paso
+     * en que ocurrió. Solo datos: los textos son de Tlamatini. `evento` puede ser el objeto que entrega M.cuando. Sin id,
+     * la última de ese evento en cualquier objeto. null si no ha ocurrido o si el evento no declara causa.
+     */
+    porque(/** @type {any} */ evento, /** @type {string} */ id) {
+      if (evento && typeof evento === "object") { id = evento.id; evento = evento.evento; }
+      return causas.get(`${evento}|${id === undefined ? "*" : id}`) ?? null;
+    },
     eventos() { const r = []; for (let k = 0; k < nEv; k++) r.push({ paso: evE[k * 3], evento: eventos[evE[k * 3 + 1]].nombre, id: evE[k * 3 + 2] >= 0 ? ents[evE[k * 3 + 2]].id : "", dato: evD[k] }); return r; },
     auditar,
     seguir(/** @type {string} */ casilla, { cada_s = 1 } = {}) {
@@ -478,7 +504,7 @@ export function crearMundo(op) {
       if (JSON.stringify(o.ollin) !== JSON.stringify(M.version) || o.tam !== TAM) throw new Error("Ollin: estado guardado de otra versión o de otra mesa: la práctica empieza de cero");
       const u = new Uint8Array(E.buffer, E.byteOffset, E.byteLength);
       for (let i = 0; i < u.length; i++) u[i] = parseInt(o.estado.substr(i * 2, 2), 16);
-      pasoN = o.paso; iBit = o.iBit; apagados.set(o.apagados); fallas = o.fallas; nEv = o.nEv; evE.set(o.ev); evD.set(o.evd); evVistos = nEv; acum = 0; meta = -1; M.factor = 1;
+      pasoN = o.paso; iBit = o.iBit; apagados.set(o.apagados); fallas = o.fallas; nEv = o.nEv; evE.set(o.ev); evD.set(o.evd); evVistos = nEv; evCausa = nEv; causas.clear(); acum = 0; meta = -1; M.factor = 1;
       bitacora.length = 0; for (const a of o.bitacora) bitacora.push(a); tot0.set(o.tot0); planoPaso = -1;
     },
     /** Reporte reproducible (§11.2): versiones, semilla, estado inicial, bitácora con números de paso y lo que falló. Sin datos personales. */

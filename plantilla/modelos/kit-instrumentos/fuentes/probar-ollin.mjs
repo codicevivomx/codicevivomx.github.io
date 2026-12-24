@@ -276,6 +276,8 @@ console.log("Flama por zonas continuas");
   M.darPasos(FL.sopla_apaga_s / 0.05 - 2);
   ok(M.ver("mechero").tipo_de_flama === "sopla", "un paso antes de sopla_apaga_s todavía arde");
   M.darPasos(1); const gasAntes = M.ver("mechero").gas_suelto_g; M.darPasos(20);
+  { const c = M.porque("se_apaga", "mechero");                 // 22 dic, carril D
+    ok(c && c.causa === "flama_despegada" && c.datos.gas === 1 && c.datos.aire_primario > c.datos.aire_max_sin_soplar && c.datos.sopla_apaga_s === FL.sopla_apaga_s, `M.porque("se_apaga"): ${c?.causa} (aire ${c?.datos.aire_primario} > ${c?.datos.aire_max_sin_soplar}, gas ${c?.datos.gas})`); }
   ok(M.ver("mechero").tipo_de_flama === "apagada" && !M.ver("mechero").encendida && M.ver("mechero").se_apaga_en_s === null && M.ver("mechero").gas_sale === 1 && M.ver("mechero").gas_suelto_g > gasAntes, `a los ${FL.sopla_apaga_s} s se apaga sola y el gas sigue saliendo (se junta)`);
   { const M3 = mundo(); M3.flama("q", { boca_m: [0, 0.14, 0], llave_grados: 90, collarin_grados: 90, encendida: true }); M3.darPasos(20); M3.flama("q", { collarin_grados: 45 }); M3.darPasos(100);
     ok(M3.ver("q").tipo_de_flama === "azul" && M3.ver("q").se_apaga_en_s === null, "si se le quita aire antes de que se apague, vuelve a azul y ya no se apaga"); M3.flama("q", { collarin_grados: 90 }); M3.darPasos(49);
@@ -320,6 +322,8 @@ console.log("Llamarada (19 dic): prender con gas suelto");
   ok(antes.gas_inflamable === true && antes.gas_fraccion > L.limite_inferior && antes.gas_fraccion < L.limite_superior, `llave abierta 10 s sin prender: mezcla inflamable (${f(antes.gas_fraccion * 100, 1)} % de gas junto a la boca)`);
   M.flama("mechero", { encendida: true }); M.darPasos(1);
   ok(ev.length === 1 && cerca(ev[0], antes.gas_fraccion, 1e-12) && M.ver("mechero").tipo_de_flama === "azul", "al prender: una llamarada, con la fracción de gas como dato, y el mechero queda prendido");
+  { const c = M.porque("llamarada", "mechero");                // 22 dic, carril D: la causa, con los números de ese paso
+    ok(c && c.causa === "gas_suelto_en_rango" && c.datos.gas_fraccion === ev[0] && c.datos.limite_inferior === L.limite_inferior && c.datos.limite_superior === L.limite_superior, `M.porque("llamarada"): ${c?.causa}, ${f(c?.datos.gas_fraccion * 100, 1)} % entre ${L.limite_inferior * 100} y ${L.limite_superior * 100} %`); }
   ok(M.ver("mechero").gas_suelto_g === 0 && M.ver("mechero").gas_inflamable === false, "la llamarada quema el gas suelto");
   M.flama("mechero", { encendida: false }); M.darPasos(2); M.flama("mechero", { encendida: true }); M.darPasos(1);
   ok(ev.length === 1, "apagar y volver a prender enseguida no repite la llamarada");

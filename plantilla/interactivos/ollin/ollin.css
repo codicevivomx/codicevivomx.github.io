@@ -38,3 +38,10 @@
 .ollin-prueba .dibujo .agua { fill: #6fa8dc; opacity: .7; }
 .ollin-prueba .dibujo text { font: 600 10px var(--ui, system-ui, sans-serif); fill: currentColor; stroke: none; }
 @media (max-width: 420px) { .ollin-prueba .controles { grid-template-columns: minmax(0, 1fr) 5.5em; } .ollin-prueba .controles label { grid-column: 1 / -1; margin-bottom: -6px; } .ollin-prueba .controles select { grid-column: 1 / -1; } }
+/* Página de prueba de materia (22 dic): el vaso, lo que hay dentro y la lista de la causa. */
+.ollin-prueba .dibujo.materia { max-height: 300px; touch-action: pan-y; }
+.ollin-prueba .dibujo .arena { fill: #9a7b4f; }
+.ollin-prueba .dibujo .grano { fill: #c9b58a; stroke: currentColor; stroke-width: 1; }
+.ollin-prueba #vaso { cursor: grab; }
+.ollin-prueba ul.pie { margin: 0; padding-left: 1.2em; }
+.ollin-prueba #c-regla { font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; margin: 0 0 8px; }

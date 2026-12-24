@@ -1,0 +1,135 @@
+/* Unidad «Lo vivo de cerca», etapa 1. Paleta y letra: kit/tema.css. Primero celular; el proyector al final. */
+html { font-size: 17px; }
+html[data-letra-grande="si"] { font-size: 20px; }
+body { margin: 0; min-height: 100vh; font: 1rem/1.5 var(--ui); display: flex; flex-direction: column; }
+body.con-marco { overflow: hidden; }
+.cabeza, .paso, .pie { width: 100%; max-width: 40rem; margin: 0 auto; padding: 0 16px; }
+.cabeza { padding-top: var(--arriba); }
+.cabeza-fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.sobre { margin: 0; font-size: .82rem; font-weight: 600; letter-spacing: .02em; color: var(--tinta-2); }
+h1 { margin: 4px 0 10px; font-size: 1.7rem; line-height: 1.1; outline: none; }
+h3 { margin: 18px 0 8px; font-size: 1.02rem; }
+p { margin: 0 0 12px; }
+.fuerte { font-weight: 600; }
+.tenue { color: var(--tinta-2); }
+.bien { color: #1d6b43; font-weight: 600; }
+.bien::before { content: "✓ "; }
+.aviso { color: var(--coral-osc); font-weight: 600; min-height: 1.5em; }
+.aviso:empty { min-height: 0; margin: 0; }
+
+/* el camino: ocho pasos, solo se puede volver a los ya vistos */
+.camino { list-style: none; display: flex; gap: 4px; margin: 0 0 14px; padding: 0; }
+.camino li { flex: 1; }
+.camino button { width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: var(--linea); color: var(--tinta-2);
+  font: 600 .82rem var(--ui); cursor: pointer; display: grid; place-items: center; }
+.camino li[data-visto="true"] button { background: var(--anil-suave); color: var(--anil); }
+.camino li[aria-current] button { background: var(--anil); color: #fff; }
+.camino button:disabled { cursor: default; }
+.camino em { display: none; font-style: normal; }
+
+.paso { flex: 1; padding-bottom: 8px; }
+
+/* botones (como los del kit, sin su hoja: aquella fija el alto de la página y esta se desplaza) */
+.boton { min-height: 48px; padding: 0 18px; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); color: var(--tinta);
+  font: 600 1rem var(--ui); cursor: pointer; }
+.boton:active { transform: scale(.98); }
+.boton.principal { background: var(--anil); border-color: transparent; color: #fff; }
+.boton:disabled { opacity: .45; cursor: default; }
+.boton.grande { display: block; width: 100%; min-height: 56px; margin: 6px 0 12px; font-size: 1.05rem; }
+.boton.chico { min-height: 44px; padding: 0 14px; font-size: .92rem; }
+.boton.redondo { min-width: 48px; min-height: 48px; padding: 0; font-size: 1.3rem; }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+
+.opciones { display: grid; gap: 8px; margin-bottom: 10px; }
+.opcion { min-height: 52px; padding: 8px 14px; text-align: left; border: 1.5px solid var(--linea); border-radius: 12px; background: var(--papel);
+  color: var(--tinta); font: 500 1rem/1.3 var(--ui); cursor: pointer; }
+.opcion[aria-pressed="true"] { border-color: var(--anil); background: var(--anil-suave); font-weight: 600; }
+.opcion[aria-pressed="true"]::before { content: "● "; color: var(--anil); }
+
+/* un hueco: lo que todavía no existe, dicho claro */
+.hueco { margin: 14px 0; padding: 12px 14px; border: 2px dashed var(--tinta-3); border-radius: 12px; background: transparent; color: var(--tinta-2); font-size: .95rem; }
+.hueco strong { color: var(--tinta); }
+
+/* misterio: la caja de laminillas, dibujada con cajas */
+.caja-laminillas { display: flex; gap: 10px; justify-content: center; padding: 18px 12px; margin: 4px 0 16px; border-radius: 14px; background: var(--papel);
+  box-shadow: var(--sombra); }
+.laminilla { width: 22%; max-width: 4.5rem; aspect-ratio: 1 / 3; border: 1.5px solid #9db8a8; border-radius: 4px; background: rgba(220, 238, 232, .5);
+  display: flex; align-items: flex-end; }
+.laminilla i { width: 100%; padding: 10px 2px; background: #f3f1ea; border-top: 1px solid var(--linea); font: 600 .82rem var(--ui); text-align: center;
+  color: var(--tinta-2); font-style: normal; }
+.laminilla.sin { border-color: var(--coral); }
+.laminilla.sin i { color: var(--coral); font-size: 1.3rem; }
+
+/* el visor: la foto real dentro de un ocular */
+.visor { margin: 0 0 12px; }
+.ocular { position: relative; width: min(100%, 22rem); aspect-ratio: 1; margin: 0 auto 10px; border-radius: 50%; overflow: hidden; background: #111;
+  border: 6px solid #15161a; touch-action: none; cursor: grab; }
+.lente { position: absolute; inset: 0; will-change: transform; }
+.lente img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.visor-estado { text-align: center; font-size: .95rem; color: var(--tinta-2); margin-bottom: 8px; }
+.visor-controles { display: flex; align-items: center; gap: 8px; }
+.visor-controles label { font-weight: 600; font-size: .92rem; }
+.visor-controles input[type="range"] { flex: 1; min-width: 0; height: 48px; accent-color: var(--anil); }
+
+.lo-visto { margin: 0 0 6px; padding-left: 1.2em; color: var(--tinta-2); }
+.etiqueta-caja { margin-top: 8px; }
+.etiqueta { display: grid; gap: 2px; padding: 12px 14px; margin-bottom: 10px; background: #f3f1ea; border: 1px solid var(--linea); border-radius: 6px;
+  box-shadow: var(--sombra); color: #1c2333; }
+.etiqueta b { font-size: 1.1rem; }
+.etiqueta small { color: #525a6b; font-size: .9rem; }
+
+.porque { margin: 10px 0 14px; padding: 12px 14px; border-left: 4px solid var(--anil); background: var(--papel); border-radius: 0 10px 10px 0; }
+.porque p { margin: 0 0 6px; }
+.porque summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--anil); cursor: pointer; }
+.porque details details { margin-left: 10px; }
+
+.lista-hecho { list-style: none; margin: 0 0 12px; padding: 0; }
+.lista-hecho li { padding: 4px 0; color: var(--tinta-2); }
+.lista-hecho li::before { content: "○ "; }
+.lista-hecho li[data-hecho="true"] { color: #1d6b43; font-weight: 600; }
+.lista-hecho li[data-hecho="true"]::before { content: "✓ "; }
+.resumen { margin: 0 0 12px; padding: 12px 14px; background: var(--papel); border-radius: 12px; box-shadow: var(--sombra); }
+.resumen dt { font-size: .82rem; font-weight: 600; color: var(--tinta-2); }
+.resumen dd { margin: 0 0 10px; }
+
+.pie { padding-bottom: var(--abajo); border-top: 1px solid var(--linea); padding-top: 12px; }
+.pie-fila { display: flex; gap: 10px; }
+.pie-fila .boton { flex: 1; }
+.pie-fila .principal { flex: 2; }
+.falta { min-height: 1.5em; margin: 8px 0; font-size: .95rem; color: var(--tinta-2); }
+.creditos { font-size: .82rem; color: var(--tinta-2); }
+.creditos summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.creditos ul { margin: 0 0 8px; padding-left: 1.2em; }
+.creditos a { color: var(--anil); overflow-wrap: anywhere; }
+.reinicio { margin: 8px 0 4px; font-size: .9rem; color: var(--tinta-2); }
+
+/* el marco: el microscopio o la célula, a pantalla completa, con su barra para volver */
+.marco { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--crema); }
+.marco[hidden] { display: none; }
+.marco-barra { display: flex; align-items: center; gap: 10px; padding: max(6px, env(safe-area-inset-top)) 10px 6px; background: var(--papel);
+  border-bottom: 1px solid var(--linea); }
+.marco-barra .boton { min-height: 44px; flex: none; padding: 8px 14px; font-size: .95rem; }
+.marco-estado { margin: 0; font-size: .88rem; line-height: 1.25; color: var(--tinta-2); }
+.marco iframe { flex: 1; width: 100%; border: 0; }
+
+html[data-alto-contraste="si"] .opcion, html[data-alto-contraste="si"] .boton { border-color: var(--tinta); }
+html[data-movimiento-reducido="si"] .boton:active { transform: none; }
+
+/* pantallas anchas: los nombres de los pasos caben */
+@media (min-width: 700px) {
+  .camino em { display: inline; margin-left: 6px; }
+  .camino button { display: flex; justify-content: center; align-items: center; }
+  .opciones { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+}
+/* proyector, a 3 m: letra grande, un mensaje y la muestra casi a toda la pantalla */
+@media (min-width: 1600px) { html { font-size: 26px; } }
+html[data-modo-clase="si"] { font-size: 26px; }
+@media (min-width: 1100px) {
+  html[data-modo-clase="si"] .cabeza, html[data-modo-clase="si"] .paso, html[data-modo-clase="si"] .pie { max-width: 62rem; }
+  html[data-modo-clase="si"] .ocular { width: min(100%, 56vh); }
+  html[data-modo-clase="si"] .creditos, html[data-modo-clase="si"] .reinicio { display: none; }
+}
+@media (min-width: 1600px) {
+  .cabeza, .paso, .pie { max-width: 62rem; }
+  .ocular { width: min(100%, 56vh); }
+}

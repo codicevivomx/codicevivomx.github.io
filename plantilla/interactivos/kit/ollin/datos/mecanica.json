@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "fecha": "2026-12-21",
-  "nota": "Tabla del módulo de mecánica de Ollin (fuerzas: balanza, dinamómetro y prensa de jeringas). Cada valor trae su fuente; las fórmulas y sus ecuaciones están en docs/ollin-fuerzas.md. Lo que no existe en tablas (sensibilidad de la balanza, resorte y freno del dinamómetro) es calibración: va en calibracion.json, sección «mecanica». Las medidas de cada jeringa las da la ficha de la pieza al declararla.",
+  "nota": "Tabla del módulo de mecánica de Ollin (fuerzas: balanza, dinamómetro y prensa de jeringas). Cada valor trae su fuente; las fórmulas y sus ecuaciones están en docs/ollin-fuerzas.md. Lo que no existe en tablas (sensibilidad de la balanza, resorte y freno del dinamómetro) es calibración: va en calibracion-mecanica.json. Las medidas de cada jeringa las da la ficha de la pieza al declararla.",
   "fuentes": {
     "C": "NIST, constantes CODATA 2022, physics.nist.gov/cgi-bin/cuu/Value?gn (abierta el 21 dic 2026: «9.806 65 m s-2», «(exact)»)",
     "O1": "OpenStax, University Physics Volume 1 (CC BY), abiertas el 21 dic 2026: §10.6 (ec. 10.23), §10.7 (ec. 10.25), §12.1 (ec. 12.5 y 12.10), §14.3 (ec. 14.12), §15.1 (ec. 15.9 y 15.10), §15.4 (ec. 15.22), §15.5 (ec. 15.23 a 15.26)"

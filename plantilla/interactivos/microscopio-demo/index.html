@@ -23,6 +23,9 @@
 .nivel-sel button.en-uso { text-decoration: underline; text-underline-offset: 3px; }
 .nivel-estado { font-size: 12px; padding: 0 6px 0 4px; opacity: .8; white-space: nowrap; }
 .nivel-estado:empty { display: none; }
+.barra-fila:has(.nivel-sel) { margin-top: 16px; }   /* libra el botón de sonido, que va fijo arriba a la derecha */
+/* ?incognita=1 (unidades): fuera lo que dice qué muestra es (Señalar nombra las partes; las preguntas y la foto real, la muestra) */
+body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto { display: none !important; }
 </style>
 <!-- armado:inicio entrada="demo.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/demo.js">
@@ -59,7 +62,8 @@
       </div>
       <!-- Tlahcuilo (etapa 1): selector de nivel a la vista, en su propio renglón, para revisar ligera y alta sin parámetros en la dirección -->
       <div class="barra-fila">
-        <div id="nivel-sel" class="nivel-sel" role="group" aria-label="Calidad del dibujo"><button type="button" data-nivel="auto" aria-pressed="true">Auto</button><button type="button" data-nivel="ligera" aria-pressed="false">Ligera</button><button type="button" data-nivel="alta" aria-pressed="false">Alta</button><button type="button" data-nivel="deluxe" aria-pressed="false">Deluxe</button><span id="nivel-estado" class="nivel-estado" aria-live="polite"></span></div>
+        <div id="nivel-sel" class="nivel-sel" role="group" aria-label="Calidad del dibujo"><button type="button" data-nivel="auto" aria-pressed="true">Auto</button><button type="button" data-nivel="ligera" aria-pressed="false">Ligera</button><button type="button" data-nivel="alta" aria-pressed="false">Alta</button><button type="button" data-nivel="deluxe" aria-pressed="false">Deluxe</button></div>
+        <span id="nivel-estado" class="nivel-estado" aria-live="polite"></span>
       </div>
     </header>
     <button id="mini" class="mini" type="button" aria-label="Ocular en vivo. Toca para verlo grande.">

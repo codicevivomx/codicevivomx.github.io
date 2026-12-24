@@ -230,6 +230,43 @@ los controles solo se usa `friccion`, y la aplica la pieza (el microscopio: sus 
 En el microscopio la laminilla todavía no es un objeto de Maitl (la pone y la quita la pinza de la pieza): entra con la
 etapa 4 (agarres). Por eso el mono de inventario y teletransportes corre en el núcleo y en la página de prueba.
 
+**Cómo quedó la etapa 2 (21 dic, rama `motores/maitl-2`).** Los controles viven en `kit/maitl-controles.js` (solo
+números, corre en node) y la pieza los declara en `tacto.json`.
+
+| De §3d | Cómo quedó |
+|---|---|
+| Fricción | Por dato. Con 1 se detiene al soltarlo; con 0 sigue con la rapidez del dedo y se frena en `libre_s`. Igual a 30 que a 120 cuadros |
+| Muescas | El valor se pega a la muesca hasta que el dedo la vence. Un aviso por muesca, también si se pasan varias de un jalón. Al soltar, la más cercana lo jala |
+| Topes | `duros`: un aviso por llegada y otro al dejarlo, siempre en pareja; el control cede (la página pinta 2°) y regresa. `blandos`: pasa un poco y regresa. `sin`: vuelta continua |
+| Forzado | Un aviso por llegada al empujar contra el tope duro más de `forzado` (dato del control, o 25 % del recorrido) |
+| Seguro | Traba el control mientras el otro esté en su tope máximo; un aviso `trabado` por agarre |
+| Rosca | `avance_mm` = grados / 360 × `paso_mm` |
+| Topes que cambian | `C.limites(id, min, max)`: el tope del macrométrico depende del objetivo |
+| Vibración (§3f) | Tope 18 ms, muesca 6 ms; nunca más de 8 pulsos por segundo |
+
+- **Los números de sensación son de prueba** (`kit/datos/materiales-tacto.json`, «controles») hasta que Gato firme
+  `docs/maitl-controles-hoja.md` en su cel.
+- **`crearGiro` no se tocó.** Balanza, mechero y separación siguen con él; C las migra con la guía de
+  `docs/carriles/C.md`.
+- **Microscopio**: siete de sus ocho controles ya son de Maitl (macro, micro, revólver, carro X y Y, diafragma,
+  intensidad). La pinza y la laminilla siguen en la página: entran con los agarres (etapa 4). Sale la inercia propia de
+  la página y sus vibraciones de tope.
+- **Cambios que se sienten**: el revólver hace clic por cada objetivo mientras se arrastra (antes solo al soltar); el
+  carro, el diafragma y la intensidad vibran al llegar a su tope (antes no); forzar el macrométrico cuenta un error por
+  llegada al tope (antes, uno cada 2.5 s mientras se seguía empujando); la vibración de tope pasa de 10 a 18 ms.
+- **El tope del carro es la orilla de la muestra** (22 dic). La página no deja salir la muestra del campo; ese límite
+  se le pasa a Maitl (`topeCarro` en `demo.js`), así que el carro avisa y vibra ahí. Antes de eso el carro nunca llegaba
+  al tope declarado y no avisaba nada: lo encontró el mono con intención.
+- **Mono con intención** (`probar-maitl-intencion.mjs`): solo controles en esta etapa. Corrió en Chrome el 22 dic: los
+  siete controles llegan a sus dos topes solo con el dedo, un aviso por llegada, un clic por muesca. Las perillas
+  coaxiales (macro y micro, las dos del carro) se toman buscando alrededor del centro de su zona.
+- **Pruebas en Chrome (22 dic)**: suite del microscopio en ligera, 321 ok y 0 fallas; `probar-maitl` y
+  `probar-maitl-gestos` TODO BIEN. El mono al azar del microscopio marcó un cuadro de 3.6 s dentro del ocular (evento
+  2390): es la «trabada» que ya se conocía (docs/tlahcuilo.md §11), no de los controles; con tarjeta de video (`GPU=1`) la misma corrida dio TODO BIEN. Alta y deluxe no se corrieron
+  en esta rama.
+- No se hizo: unir los controles fijos del núcleo (`fijos`, el «alejado») con los declarados; `?tacto=1` no dibuja
+  los controles.
+
 ## 5. Orden de migración de las piezas
 
 Criterio: primero lo que más se nota con menos riesgo, y las piezas que comparten código van juntas. A construye Maitl

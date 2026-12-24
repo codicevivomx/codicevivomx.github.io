@@ -1,0 +1,112 @@
+# Carril E
+
+Solo el carril E edita este archivo. Índice y reglas: [../carriles.md](../carriles.md).
+
+- **Rama:** `motores/amatl` (desde `origin/main` en `54804bc`, sin seguirla)
+- **Carpeta:** `C:\Users\Gato\Documents\biblioteca-e` · puerto 8005
+- **Archivos que posee (temporal, por este encargo):** `kit/cuaderno.js`, `kit/cuaderno.css`, `kit/guiame.js`,
+  `interactivos/amatl/`, `kit-instrumentos/fuentes/probar-amatl.mjs`.
+- **Encargo:** Amatl y Tlamatini (21 dic 2026), y revisión de Ollin 2 (rama de D). Sin conectar piezas.
+- **Estado (23 dic):** terminado, con `main` en `480c941a` y armados rehechos. Falta que Gato lo pruebe en su cel y abra el PR.
+
+## Lo que se hizo
+
+| Qué | Dónde |
+|---|---|
+| Amatl: dibujos, fotos, mediciones, descubrimientos; borrar, imprimir, «Terminar clase» | `kit/cuaderno.js`, `kit/cuaderno.css` |
+| Tlamatini: misterio, predicción y comparación, declarados como datos | `kit/guiame.js` (`crearTlamatini`) |
+| Página de prueba y su suite | `interactivos/amatl/`, `probar-amatl.mjs` |
+| Diseño y cómo se conectará cada pieza | [../amatl-tlamatini.md](../amatl-tlamatini.md) |
+| Revisión de Ollin 2 | [../revision-ollin2-por-E.md](../revision-ollin2-por-E.md) |
+
+## Archivos de otros dueños que toqué (avisos)
+
+- `eslint.config.js`: se agregó `interactivos/amatl/*.js` (aprobado por el coordinador).
+- `kit-instrumentos/fuentes/suites-cambiadas.mjs` (A): `probar-amatl.mjs` en la lista del kit (aprobado por el coordinador).
+- `kit/guiame.js` (A): dueño temporal por el encargo.
+
+## Pruebas
+
+- **`probar-amatl.mjs` (22 dic, 03:56):** 136 revisiones, todo bien, a 360, 390, 412 y 16:9. «Deshacer» con el dedo ya pasa.
+- **Todo bien:** `tipos`, `lint`, `revisar:duenos`, `revisar:sonido`, `revisar:ajustes`, `armar:revisar`.
+- **Capturas:** las 24 y el PDF impreso, vistas una por una.
+- **Fallas previas, iguales en `main` (`54804bc`):** `probar-navegacion`, 1 (el pellizco no acerca); `probar-agarre`, 5
+  (raspar el cerillo y llevarlo a la boca, y el alambre: bajarlo, subirlo y que la cámara no se mueva). Son del dueño del kit. Prensa, 1: a 360 px la tarjeta de Guíame se pasa 7 px
+  de la mitad en el paso «aparatos» (407 contra 400). Es de C.
+- **Falla previa intermitente, de C:** en la prensa, a veces se pierde el primer arrastre que dobla la manguera (2 fallas, y el
+  conteo queda corrido). Doce corridas alternadas cambiando solo el kit: falló 2 de 6 con el de `main` y 4 de 6 con el de
+  esta rama. Son pocas para decir si hay diferencia; causa sin encontrar.
+- **Antes del merge (`54804bc` + este cambio), todo bien:** `probar-kit` 176, cámara, alternativos, clasifica, dinamómetro,
+  estereoscopio 70, probeta 103, balanza 271, microscopio 321 y mechero completo 348.
+- **Sobre el merge (`d41f0b3`):** Amatl 136 y termómetro 97, todo bien. pH, separación, vacunas y mechero: ver la tabla.
+
+| Falla intermitente | Rama | `main` | Qué se sabe |
+|---|---|---|---|
+| Mechero a 1552: Guíame del tubo se atora en «t_inclinar» | 2 de 3 | 1 de 2 | Previa: sale igual en `main`. De C |
+| Vacunas: la primera corrida sale con 80 % vacunados | 2 de 3 | 1 de 3 | Previa: sale igual en `main`. La mesa se desplaza unos 65 px justo al tocar «Casi todos» y el dedo cae en la barra de vacunados. A un alumno le puede pasar. De C |
+| pH: «agarrar la tira por la zona» | 1 de 4 | 0 de 3 | Causa sin encontrar; no se vio en `main` |
+| Separación a 360: la cámara se mueve 6 cm en «secar» | 1 de 2 | 0 de 2 | Previa: en GitHub sale 4 de 4 en `main`. De D |
+
+- `captura-mechero` reescribe 8 imágenes de `docs/pulido/` cada vez que corre: se regresaron, no van en ningún commit.
+- `revisar:manifiesto` da 9 fallas del microscopio que ya estaban en `main`: son de A y no se tocaron.
+- **Contra `fallas-conocidas.json`** (rama `motores/pruebas-en-github`, `1f9a050c`): ya están ahí navegación, agarre, la tarjeta y la
+  manguera de la prensa, el tubo del mechero y la cámara de separación. **Faltan** las de vacunas (primera corrida con 80 %
+  y paso 8 «vacunar»; de C, vista en `main`) y la de pH («agarrar la tira por la zona»; no vista en `main`).
+- **Sobre `480c941a`, solo lo afectado, sin fallas (23 dic):** Amatl 137, paramecio 45 y célula 16 (a 390 px), separación 15 (arranque
+  y Guíame a 412 px), Guíame del microscopio 27 y estereoscopio 73. No se repitió lo demás: de `main` solo les cambió el dibujo.
+
+## Respuesta a la revisión de D
+
+Números de `docs/revision-amatl-por-D.md` (rama `motores/ollin-2`).
+
+| # | Qué se hizo |
+|---|---|
+| 1 | **Corregido:** las predicciones de un mismo paso se comparan juntas. Caso agregado a la suite |
+| 2, 3 | Los armados van al final, en su propio commit. Quien fusione segundo trae `main` y corre `npm run armar` |
+| 4 | **Medido:** cada pieza crece entre 23 y 195 bytes comprimidos. El empaquetador quita `crearTlamatini` de las que no la usan, así que se queda en `guiame.js` |
+| 5 | **Corregido:** el botón pasa a «Guardado». Caso agregado |
+| 6 | **Corregido,** con caso en la suite: en Firefox ya no se pide almacenamiento persistente. No se abrió Firefox de verdad |
+| 7 | **Corregido,** con caso en la suite: se reintenta una vez antes de quedarse en memoria |
+| 8 | **Resuelto distinto,** con caso en la suite: se borra primero de `cv-cuaderno`. Si eso falla no se borró nada y el aviso es cierto; callar el error habría hecho volver la página |
+| 9 | **Corregido:** se pide solo esa página |
+| 10 | **Corregido,** con caso en la suite: la hoja de impresión también se quita al cerrar el cuaderno |
+| 11 | **Corregido:** sin el 12 a mano |
+| 12 | **Hecho:** `probar-amatl-diag.mjs` ya se borró |
+| 13 | Hechos |
+| 14 | **Corregido:** el grupo se llama «Tu predicción» |
+| 15 | Anotado en el diseño §5 |
+
+Dudas de D: `guiame.js` es de E por este encargo; los pasos de Tlamatini sí cuentan en la evidencia (decisión 9); la
+suite ya usa el puerto 8005 si no se le dice otro.
+
+## Decisiones que tomé
+
+1. **Sin texto libre** en el cuaderno: es la forma segura de no guardar datos personales de menores.
+2. **Un cuaderno por aparato**, con las páginas de todas las piezas, no uno por alumno: eso pediría nombre o cuenta.
+3. **IndexedDB nueva** y copia de `cv-cuaderno`, en vez de escribir en la lista vieja, que la célula recorta a 12.
+4. **«Terminar clase» es también «borrar todo»:** un solo camino para vaciar.
+5. **Un solo lápiz,** con deshacer y empezar de nuevo. Sin colores, goma ni grosor.
+6. **Sin filtros ni búsqueda** en el cuaderno.
+7. **`cuaderno.css` aparte,** para que solo lo cargue la pieza que use el cuaderno.
+8. **El misterio usa el marco de la bienvenida** que ya existe, en vez de uno nuevo.
+9. **«Predice» y «Compara» son pasos de Guíame:** cuentan en la evidencia y en «Paso 2 de 6».
+10. **El experimento de prueba es geometría** (volumen ÷ área): no necesita datos con fuente.
+11. **«Deshacer» se arregló en el cuaderno, no en la prueba.** Tras un trazo rápido Chrome se come el toque siguiente
+    por 0.6 a 1 s, porque toma el trazo por un deslizamiento. La hoja ahora lo evita y la prueba toca de inmediato.
+12. **El botón del misterio dice «Por mi cuenta».** «Explorar por mi cuenta» se partía en dos renglones a 360, 390 y en 16:9.
+13. **Se trajo `main` otra vez (`480c941a`, 23 dic)** por orden del coordinador. Chocaron solo los armados: se rehicieron con
+    `npm run armar`.
+14. **El mechero no se repitió completo sobre el merge:** ya había pasado completo (348) con el cambio de `guiame.js`, y el
+    merge solo le agrega datos. Se corre solo Guíame.
+15. **El paramecio llegó con ese `main` y también guarda en `cv-cuaderno`.** Al copiar su página se perdían los latidos contados
+    y las vacuolas de alimento: corregido en `cuaderno.js`, con su caso en la suite.
+
+## Pedidos
+
+- **A quien lleva `fallas-conocidas.json`:** agregar la de vacunas. No se tocó: es de otra rama.
+- **A A:** revisar los cambios a `guiame.js`; sumar Amatl y Tlamatini a «Estado» de `metodo-piezas.md`.
+- **A B:** conectar la célula a `C.guardar` (diseño §4).
+- **A C:** en vacunas, que la mesa no se desplace mientras el dedo toca (tabla de «Pruebas»).
+- **A C:** conectar las piezas cuando se apruebe, y escribir sus misterios.
+- **A D:** los hallazgos de la revisión de Ollin 2; el 1 (balanza «en cero») antes de conectar la pieza.
+- **Al coordinador:** la fila de E en `carriles.md` no se agregó, porque D agregó la suya en el mismo renglón y chocaría.

@@ -38,7 +38,7 @@ const RENGLONES = [
   { g: "mano", k: "volumen", nombre: "Volumen", tipo: "volumen" },
   { g: "mano", k: "sonidosVetados", nombre: "Vetos", tipo: "vetos", soloAutor: true },
   { g: "laboratorio", k: "ciudad", nombre: "¿Dónde estás?", tipo: "lugar" },
-  { g: "laboratorio", k: "calidad", nombre: "Calidad", tipo: "lista", avanzada: true, textos: { auto: "Automática", ligera: "Ligera", media: "Media", alta: "Alta" },
+  { g: "laboratorio", k: "calidad", nombre: "Calidad", tipo: "lista", avanzada: true, textos: { auto: "Automática", ligera: "Ligera", media: "Media", alta: "Alta", deluxe: "Deluxe" },
     nota: "Automática: la pieza baja lo que se ve si el aparato no puede, nunca lo que se hace. Forzar un nivel lo deja quieto." },
   { g: "clase", k: "modoClase", nombre: "Modo clase", tipo: "si-no", si: "Encendido", no: "Apagado",
     nota: "Pantalla completa, letra de proyector y sin la mano en pantalla; flechas, Re Pág/Av Pág o control de presentaciones." },

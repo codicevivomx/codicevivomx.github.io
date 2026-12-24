@@ -86,6 +86,21 @@ vale como medida.
   3. Conectar las cinco piezas cuando A lo apruebe; el cómo está en `ollin-piezas.md`.
 - **A E:** los hallazgos de `revision-amatl-por-D.md`; el 1 (comparación tardía) afecta a cualquier pieza con Ollin.
   Quien fusione segundo corre `npm run armar` después de traer `main`.
+- **A E · formato de las causas (22 dic 2026; diseño en `ollin-materia.md`, parte D).** Propuesta para que la aceptes
+  o la cambies antes de que Tlamatini dependa de ella. Ollin entrega solo datos; los textos son tuyos.
+  `M.porque(evento, id)` (o `M.porque(e)` con lo que da `M.cuando`) regresa `null` si no hay causa declarada, o:
+  - `evento`, `id`, `paso`, `t_s`: cuál fue y cuándo.
+  - `causa`: clave fija de una lista cerrada por evento (p. ej. `disuelto_llega_al_maximo`). **¿Te sirve como llave de tus textos?**
+  - `datos`: números de ESE paso, con la unidad en el nombre (`disuelto_g`, `maximo_g`, `temperatura_C`, `agua_g`).
+    Cuando hablan de una sustancia, viene aparte como `sustancia: "sal"` (así los nombres no cambian con el azúcar).
+  - **Ya existe en la rama `motores/ollin-materia`** para `se_satura`, `cristaliza`, `hierve`, `derrame`, `turbio` y
+    `se_aclara`; se ve en `plantilla/interactivos/ollin/materia.html`. Ojo: cuando la sal en grano «ya no se disuelve»,
+    el evento que sale del térmico es `cristaliza` (98 % del máximo con sólido de sobra), no `se_satura`.
+  - `regla`: la condición que se cumplió, escrita con los nombres de `datos`. Texto fijo por causa.
+  - `que_lo_cambiaria`: lista de `{ que, hacia: "mas" | "menos", hasta }`; `hasta` es el valor al que habría que llegar,
+    o `null` si no hay número con respaldo.
+  Preguntas: (1) ¿necesitas las causas después de recargar la página? Hoy no se guardan. (2) ¿Prefieres `datos` plano o
+  con `{ valor, unidad }`? (3) ¿Te hace falta la causa de algo que no es evento (p. ej. «por qué no hierve todavía»)?
 - **A Gato:** de los tres «verificar» de óptica (iris, aceite del condensador, 100× sin aceite), el del condensador
   quedó resuelto y los otros dos en parte, con Evident/Olympus, Leica y el primer de Florida State
   (`ollin-optica.md` §2). Sigue sin fuente el «70–80 %» del iris: lo abierto dice «≈ 70 %» en un ejemplo y «60 a 90 %
@@ -221,3 +236,185 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
 - `probar-agarre`: el doble toque en la nuez salió «inestable» otra vez en la #250 (falló y pasó al repetir) aun con esperas de 20 y 40 ms. En la PC pasa 16 de 16. La causa de los 380 ms explica parte, no todo.
 - **Guíame después del arreglo (en lugar de las 10 corridas en la PC):** mechero y balanza, sin atorarse en #245, #247, #248 y #250 (antes 3 de 4 atoradas); separación, una vez inestable en «agua» (#245); pH, una vez inestable en la #250 con otra causa (`leer_tarde: 1`).
 - **Corrida #257:** separación tanda 2 y termómetro pasaron (lo de la #250 no se repitió), pero el doble toque de agarre falló otra vez las dos veces. Tercera falla: lo anoté en `fallas-conocidas.json` como intermitente de D (4 de 5 corridas), sin darlo por arreglado.
+
+## Integración · ronda 1 · rama `integracion/ronda-1` (24 dic 2026)
+
+Desde `motores/fallas-fijas`, un commit de mezcla por rama: `motores/maitl-2`, `motores/amatl`, `motores/tlahcuilo-retoques`,
+`piezas/separacion-niveles` (trae mechero-niveles).
+
+- **Choques.** `docs/carriles/A.md`, `C.md` y `metodo-piezas.md`: se conserva lo de ambos lados. `armado/`: no se resolvió a mano,
+  se rehízo con `npm run armar`. `captura-mechero.mjs` (alambre al rojo): quedan las tres condiciones de ambos lados y la foto
+  `alambre-al-rojo`, que el choque dejaba comentada. `suites-cambiadas.mjs` mezcló limpio.
+- **Pellizco en mechero, pH y probeta** (permiso del coordinador). Causa: cuando el kit ya había tomado la pieza con el primer
+  dedo, le reenviaba ese dedo a la cámara sin la marca `pasando()` y dejaba pasar el segundo tal cual, así que la página volvía
+  a tomar la pieza y apagaba la cámara. Ahora `kit/camara.js` reenvía los dos dedos con la marca; mechero, pH y probeta no
+  toman piezas mientras `CAM.pasando()`, y en pH y probeta un gesto cancelado ya no cuenta como toque.
+  Sonda en la PC (`sonda-pellizco-d.mjs`, 14:41): bien en las diez páginas.
+- **Temblor del aire apagado en ligera** (orden del coordinador): `mechero.js`, `TEMBLOR.activo` solo en alta.
+  `captura-mechero.mjs` ahora espera temblor solo en alta; es el cambio aprobado que justifica tocar esa comprobación.
+- `capturas-niveles-d.mjs`: cada pieza con niveles (mechero, microscopio, separación) en ligera, alta y deluxe, lado a lado.
+- **Corrida #279 (1d3a19d): BIEN, sin fallas nuevas respecto de main.** 29 suites, 2632 bien, 0 mal, 45 min. Inestables (fallaron a
+  la primera y pasaron al repetir en la misma máquina; se anotan como intermitentes de máquina, una aparición cada una):
+  `captura-demo` tanda 1 «Guíame en el ocular: sale y avisa "Cambia la laminilla"» y «"Poner laminilla" saca del ocular con aviso y
+  regresa solo»; `probar-ollin-paginas-d` «se detiene solo en la raya»; `captura-separacion` tanda 2 «agua de más: inclinar la
+  probeta sobre la tarja la deja en 50 mL» (quedó en 48.4). No entran a `fallas-conocidas.json` con una sola aparición.
+## Encargo del 22 dic 2026 (rama `motores/ollin-3`, desde `main` d41f0b32)
+
+### 1. Hallazgo 1 de E: corregido
+
+`en_cero_g` pasa de 0.03 a **0.055 g** (`calibracion.json`): la media raya que pide `balanza.json` (0.05 g) más 0.005 g
+de holgura para el redondeo. `probar-ollin-fuerzas.mjs` gana una revisión que lee las muestras de `balanza.json` y
+comprueba que cada una, y los peores casos a media raya (0.05, 3.95, 10.35, 99.95 y 609.95 g), da «en cero» en su décima
+más cercana y no a 0.2 g. Con el valor anterior esa revisión falla (comprobado). Rehace los armados de mechero,
+separación y termómetro (solo datos). Diseño: `ollin-fuerzas.md` §5 y decisión 9.
+
+### Los demás hallazgos de E: propuesta con ventaja y costo (sin aplicar)
+
+| # | Propuesta | Ventaja | Costo | Recomiendo |
+|---|---|---|---|---|
+| 2 | Si la platina está más arriba de lo que admite el objetivo nuevo, el revólver **no entra**: se queda el objetivo anterior y sale un evento (`no_entra`) | Es lo que pasa en uno real; el tornillo de la pieza nunca queda desfasado de `platina_um`; el alumno aprende a bajar la platina antes de girar | Cambia lo que hace `M.optico` (óptica 1.1.0, evento nuevo: la API crece, no se rompe); ~20 líneas y 2 casos de la suite; la página de prueba muestra el aviso | **Sí, antes de conectar el microscopio** |
+| 3 | No tocar el freno hoy. Al medir MEC1 y MEC2, medir también con carga alta y entonces poner un tope de tiempo en la suite | No se inventa un número: un tope puesto hoy sería un dato sin fuente | Cero ahora. El alumno espera hasta ≈ 8 s con 610 g mientras no se calibre (cuenta de E, sin medir) | **Esperar a la medición.** Si se quiere algo ya: avisar «el brazo todavía se mueve» en la pieza, sin tocar el motor |
+| 4 | Pasar la sección `mecanica` a `kit/ollin/datos/calibracion-mecanica.json`; quien use mecánica la suma al crear la mesa | Mechero, separación y termómetro dejan de cargar datos que no usan y sus armados ya no cambian cuando cambia la mecánica (hoy cambiaron otra vez) | ~10 líneas en las 2 páginas y 2 suites de D, y rehacer 3 armados una última vez. El archivo es de A: necesita su visto bueno | **Sí**, junto con el siguiente cambio de calibración |
+| 6 | El aceite solo cuenta si la gota toca el objetivo (distancia libre < `gota_um`) | Lejos del foco el 100× ya no presume apertura 1.25 | 3 líneas y 1 caso de suite; cambia números que casi no se ven (fuera de foco). Óptica 1.0.1 | **Sí**, barato |
+| 7 | El error de declarar dos veces dice «se declara completo en la primera llamada» y compara los datos por valor | La pieza que arme su ficha en dos partes entiende qué hizo mal | ~6 líneas en cada módulo y 2 casos de suite | **Sí**, junto con el 2 |
+| 8 | Nada | — | Si un cel lento lo resiente, una sola vista por paso (~10 líneas) | **No hacer** hasta medirlo |
+
+### 3. Plan de conexión (sin conectar nada)
+
+[ollin-plan-balanza-microscopio.md](../ollin-plan-balanza-microscopio.md): qué hace hoy cada pieza, decisiones que
+necesitan visto bueno (B1–B5 y M1–M7), pasos y riesgos. Enlazado desde `ollin-piezas.md`.
+
+### 2. Suites de mechero y separación: solo diagnóstico, sin cambios
+
+Las fallas son de tiempo real (esperas fijas y gestos con reloj) y aparecen tarde en corridas largas con un solo Chrome;
+en corridas cortas con Chrome nuevo no salen. Es hipótesis: no está comprobada. Plan pendiente de visto bueno porque
+toca suites de C y `suites-cambiadas.mjs` de A.
+
+### Revisiones corridas en `motores/ollin-3` (22 dic 2026)
+
+- Sin Chrome: `probar-ollin`, `probar-ollin-fuerzas`, `probar-ollin-optica`, `probar-referencias-calor`: TODO BIEN;
+  `armar:revisar`, `tipos`, `lint` y `revisar:duenos`: sin fallas.
+- Por turno: `probar-ollin-paginas-d` y `probar-ollin-pagina`: TODO BIEN (0.6 min).
+- **Sin correr tras el armado nuevo:** termómetro, mechero y separación (el cambio en sus armados es solo el dato
+  `en_cero_g`, que ninguna de las tres lee).
+
+### Decisiones que tomé
+
+- Holgura de 0.055 g y no 0.05 g: con 0.05 exacto el redondeo de coma flotante deja fuera casos a media raya.
+- El plan va en archivo aparte y no dentro de `ollin-piezas.md`, que ya es largo.
+- No apliqué ningún otro hallazgo de E: se pidió solo proponerlos.
+- No toqué las suites de C sin visto bueno.
+
+## Encargo del 22 dic 2026, segunda parte (coordinador): cerrar `motores/ollin-3`
+
+### Hallazgos de E aplicados: 2, 4, 6 y 7 (el 3 y el 8 esperan)
+
+- **2 · revólver:** si la platina está más arriba de lo que admite el objetivo pedido, no entra: se queda el anterior, la
+  platina no se mueve y sale `no_entra`. Si la llamada trae objetivo y platina, cuenta la platina nueva. Óptica 1.1.0.
+- **4 · calibración aparte:** la sección `mecanica` sale de `calibracion.json` (de A) a
+  `kit/ollin/datos/calibracion-mecanica.json`. Los armados de mechero, separación y termómetro bajan ≈ 1.5 KB cada uno.
+- **6 · aceite:** solo cuenta si la gota toca el objetivo de inmersión.
+- **7 · ficha:** se compara por valor y el error dice «se declara completo en la primera llamada».
+
+### Decisiones de conexión aplicadas al módulo (sin conectar nada)
+
+- **B1:** brazo de 0.075 m como supuesto; inercia y freno ×1.5 para conservar el periodo (0.8 s) y el freno (0.25 del
+  crítico) del brazo vacío. Con carga alta el fiel tarda más que antes (≈ 10 s con 610 g, cuenta): es el hallazgo 3.
+- **B3:** `golpe_grados_s` y `temblor_g` en `M.balanza` (mecánica 1.1.0).
+- **B2:** hay referencia pública: fichas de Adam Equipment TBB (3 s) y Velab VE-2610 (2 s), abiertas por D; no dicen la
+  carga. El módulo daría ≈ 10 s con 610 g: no cuadra. No cambié nada (el hallazgo 3 espera); detalle en el plan, §0.
+- El resto (B4, M2, M4, M5, M6) quedó anotado en `ollin-plan-balanza-microscopio.md` §0.
+
+## Encargo del 22 dic 2026, parte 2: materia y causas (rama `motores/ollin-materia`, desde `motores/ollin-3` a23471c1)
+
+Diseño con riesgos y decisiones pedidas: `docs/ollin-materia.md`. Ninguna pieza usa nada de esto.
+
+### Lo que hay
+
+- **Causas (D del encargo):** `M.porque(evento, id)` en el núcleo. Con causa: `se_satura`, `cristaliza`, `hierve`,
+  `se_apaga`, `llamarada` (térmico), `derrame`, `turbio`, `se_aclara` (materia), `tope` y `se_aquieta` de la balanza
+  (mecánica). Faltan: cambio de tipo de flama, `peligro_rojo`, `se_mueve`, `casi_seco` y `se_seca`.
+- **Materia (B):** `kit/ollin/materia.js` 0.1.0 con oleaje que se calma, remolino, derrame asentado en los libros del
+  térmico, arena en suspensión por tamaño y pila con ángulo de reposo. Faltan chorro, goteo, salpicadura, espátula y
+  charco con área.
+- **Materiales (C):** `kit/ollin/datos/materia.json`, 9 materiales; 19 datos con fuente y 6 en «verificar».
+- **Prototipo (E):** `interactivos/ollin/materia.html`.
+- **Una sola cuenta (A):** el derrame ya vive en el libro del térmico y la masa cuadra. La fachada de `mezcla.js`
+  **no está hecha**: espera a que el coordinador revise el diseño (toca un archivo del kit que usan tres piezas).
+
+### Revisiones corridas (22 dic 2026)
+
+| Revisión | Resultado |
+|---|---|
+| `probar-ollin-materia.mjs` (node; cuentas a mano, conservación, determinismo, causas) | TODO BIEN |
+| `probar-ollin`, `probar-ollin-fuerzas`, `probar-ollin-optica`, `probar-referencias-calor` | TODO BIEN; huella del térmico `25d8ee2e2cbb0857`, sin cambio |
+| `npm run tipos`, `lint`, `armar`, `armar:revisar`, `revisar:duenos` | sin fallas |
+| `probar-ollin-paginas-d.mjs` (Chrome; ahora con la página de materia, CPU ×6 y «reducir movimiento») | **pendiente: formada en turno** |
+| Suites de piezas en Chrome con el núcleo nuevo en sus armados | **sin correr** |
+
+### Decisiones que tomé
+
+- `materia` corre antes que el térmico (así ordena el núcleo a los módulos que no conoce) y no declara `requiere`.
+- Los datos de la causa no llevan la sustancia en el nombre (`disuelto_g` + `sustancia`), distinto del ejemplo del encargo.
+- «Ya no se disuelve» con sal en grano es el evento `cristaliza` del térmico, no `se_satura`: no cambié el térmico, le
+  puse causa a los dos.
+- Un campo de estado más en materia (`mat_derrame_cresta`) para que la causa del derrame tenga la altura real de la ola.
+- Las fuentes de `materia.json` las abrió un agente de búsqueda; yo no las reabrí. Las dos fichas de B2 sí las abrí.
+- La página agita el térmico desde el remolino con `M.agitar` (pegamento en la página, no en el módulo).
+- B2 quedó anotado en esta rama, no en `motores/ollin-3` (ya subida).
+- Para correr las tandas de mechero y separación sin estorbar esta rama usé una copia de trabajo aparte,
+  `C:\Users\Gato\Documents\biblioteca-d-ollin3` (fuera de mi carpeta). Se retira al terminar las tandas.
+- No hice la fachada de `mezcla.js`, ni chorro, goteo, salpicadura y espátula.
+
+## Modo noche del 23 dic 2026 · una sola contabilidad de líquidos (`motores/ollin-materia`)
+- **Hecho:** `M.pasar` y `M.levantar` en `materia.js`; fachada `mundo` en `kit/mezcla.js`; 16 comprobaciones nuevas en `probar-ollin-materia.mjs`. Detalle en `docs/ollin-materia.md`, parte A, «Hecho».
+- **Decidí:** lo que se saca viaja por un recipiente `transito` (lo no entregado queda visible ahí, no se borra); `calentar` y `evaporar` de la fachada no hacen nada y se cuentan; la densidad la da quien conecta (por omisión 1 g/mL, como la cuenta vieja).
+- **El mono encontró un error mío:** `pasar` tomaba la temperatura del campo, que va un paso atrás; con varias órdenes en un paso quedaba energía sin masa y el térmico mandaba todo a cuarentena. Ahora la saca de la energía del contenido, como `verter`.
+- **Toqué `kit/mezcla.js`** (lo usan pH y separación): sin `mundo` no cambia nada; el armado de separación se rehízo por regla. No toqué `separacion.js`.
+- **No comprobé:** la fachada dentro de una página (no hay ninguna conectada) ni las suites de Chrome de pH y separación con el `mezcla.js` nuevo; las corre GitHub al subir.
+- **Corrida #282 (112ada8, con el arreglo del pellizco): ROJA solo por `separacion-1`.** El Guíame de separación se quedó en un
+  paso las dos veces (en «gas» con la llave ya a 90° y 22 s de gas suelto; al repetir, en «sal» y «masa2»). No es la mezcla:
+  la #279 pasó y la #283 de `integracion/ronda-2` (mismo código y más) falló igual a la primera y pasó al repetir. Queda en
+  `fallas-conocidas.json` como intermitente (3 de 5, dueño C): «Guíame completo con el archivo de datos», «Guíame: paso «» y
+  «la cámara se queda quieta sin tocar nada en cada paso». En `motores/fallas-fijas` las di por arregladas: no lo están en GitHub.
+  En la PC: `probar-agarre` TODO BIEN (16 de 16, 15:25) con el arreglo del kit.
+
+## Integración · ronda 2 · rama `integracion/ronda-2` (25 dic 2026)
+
+Desde `integracion/ronda-1`, un commit de mezcla por rama: `motores/microscopio-unidad`, `unidades/lo-vivo-de-cerca`,
+`motores/ollin-3`, `motores/ollin-materia`.
+
+- **Choques.** `microscopio-demo/index.html`: quedan las dos reglas de estilo (el margen del selector de nivel y `body.incognita`).
+  `suites-cambiadas.mjs`: queda el flujo nuevo (trabajos, tandas del microscopio, repetición) y `probar-ollin-materia.mjs` entra
+  a las suites de D y al trabajo `ollin-node`. `captura-mechero.mjs`: queda el lado de la ronda 1 (ya contenía al de Ollin, con la
+  foto `alambre-al-rojo` fuera del comentario). `docs/carriles/A.md`, `C.md`, `D.md`: ambos lados. `armado/`: `npm run armar`.
+  `unidades/lo-vivo-de-cerca` mezcló limpio.
+- **Corrida #283 (0de10bc): BIEN, sin fallas nuevas respecto de main.** 30 suites, 2758 bien, 0 mal, 54 min. Inestables (pasaron al
+  repetir): `captura-demo` (selector en el ocular, foto real mejilla 40×, clic del interruptor, señalar hoja 40×), `captura-mechero`
+  tanda 1 (cámara quieta en «gas»), `captura-ph` (chorro; Guíame 360), `captura-probeta` (Guíame 390) y `captura-separacion` tanda 1.
+## Semáforo de dos carriles · `turno.mjs` (24 dic 2026, urgente del coordinador)
+
+- Hasta **dos turnos normales** a la vez (pruebas funcionales y capturas); **exclusivo** para `--medida`, `--exclusivo` y lo que
+  nombre blender, `medir-` o cuadros por segundo. Un exclusivo formado cierra la entrada y pasa cuando acaban los que corren.
+- Registro en `semaforo-pruebas-turnos/` (carril, PID, hora, latido). PID muerto: se libera en la siguiente vuelta (5 s). A un
+  proceso vivo no se le quita por edad. Tope de 15 min (normal) y 30 (exclusivo): termina solo sus hijos, sale 4 y lo anota en
+  `semaforo-pruebas-registro.txt`.
+- Una ficha por chat; integración (`--integracion`) y exclusivos primero, sin rebasar a nadie más de dos veces.
+- El segundo turno entra con 4 GB libres y procesador ≤ 65 % (PC de 32 GB y 16 hilos: una suite ocupa cerca de 60 %); lleva
+  `PUERTO=8600` y `TURNO_DESFASE=400` (lo suma `probador.mjs`) y no entra si otro turno corre la misma marca.
+- Convive con la versión vieja: respeta sus fichas (pasan solas) y su semáforo; mientras corre uno nuevo el semáforo dice «v2 · …».
+- `node turno.mjs --estado`. Las pruebas de node sin Chrome ni Blender no piden turno.
+- `probar-turno.mjs`: TODO BIEN, 33 comprobaciones (marca, cola, prioridad, dos turnos, memoria, exclusivo, dueño muerto, tope,
+  versión vieja). **Sin comprobar todavía:** una suite de Chrome sola contra dos a la vez (la fila real seguía con la versión vieja).
+- Decisiones: las suites con puerto escrito en el guion y sin `probador.mjs` ni `PUERTO` siguen con su puerto (no chocan salvo
+  misma marca, que ya se impide); el dueño viejo con `--medida` se reconoce por cualquier `turno.mjs` viejo sin ficha.
+- **Prueba de carga (PC, 17:44):** `probar-agarre` corriendo como segundo turno junto a la captura de otro chat falló 3 de 16
+  (doble toque en la nuez; sola pasó 16 de 16 dos veces el mismo día); `probar-camara` pasó 55 de 55. Por la orden del
+  coordinador **queda un solo turno normal** (`TURNO_MAX=1` por defecto); el segundo está hecho y probado, y se enciende con
+  `TURNO_MAX=2`. La prueba halló además una carrera (el latido reescribía el registro a medias y un turno no veía al exclusivo):
+  el registro ahora se escribe de un golpe. `probar-turno.mjs` tres vueltas seguidas, 33 de 33.
+- **Corridas #286 (ronda 1) y #287 (ronda 2): ROJAS por lo mismo**, `separacion-2` («pesar la cápsula caliente: el fiel tiembla» y
+  su consecuencia «los 13 errores quedan contados») y `mechero-2` («fuera de la flama el alambre se enfría poco a poco», con dos
+  lecturas iguales a 350 ms: la máquina no dibujó un cuadro en ese lapso). Empezaron a la misma hora; el mismo código de pieza
+  pasó en #279, #282 y #283. Quedan en `fallas-conocidas.json` como intermitentes de máquina lenta (dueño C). Las corridas #295 y
+  #296 las canceló mi siguiente push (la #296 alcanzó a repetir la de separación).

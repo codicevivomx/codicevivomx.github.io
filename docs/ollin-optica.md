@@ -1,6 +1,6 @@
 # Ollin · módulo de óptica: microscopio y estereoscopio (diseño corto, 21 dic 2026)
 
-Carril D. Módulo `optica` 1.0.0 en `plantilla/interactivos/kit/ollin/optica.js`, con su tabla `datos/optica.json`.
+Carril D. Módulo `optica` 1.1.0 en `plantilla/interactivos/kit/ollin/optica.js`, con su tabla `datos/optica.json`.
 Contesta qué se ve por el ocular: **aumento, apertura, resolución, profundidad de campo, enfoque, luz según el iris y
 aceite de inmersión**. Ninguna pieza lo usa todavía: cómo se conectará está en [ollin-piezas.md](ollin-piezas.md).
 
@@ -87,7 +87,7 @@ la mesa no se arma y el error lo nombra. El bloque `referencia` del JSON es info
 ```js
 import { optica } from "../kit/ollin/optica.js";
 const M = crearMundo({ modulos: [optica], calibracion, semilla: 1 });
-M.optico("micro", {                              // se declara antes del primer paso
+M.optico("micro", {                              // se declara completo en la primera llamada, antes del primer paso
   ocular: { aumento: 10, campo_mm: 18 },
   objetivos: [{ aumento: 4, apertura: 0.10, distancia_trabajo_mm: 4 },            // distancias: las de la ficha del modelo
               { aumento: 100, apertura: 1.25, distancia_trabajo_mm: 0.2, inmersion: true }],
@@ -104,6 +104,14 @@ M.optico("micro", { limpiar: true });            // quita la mancha de aceite de
 La mesa empieza con el primer objetivo, la platina abajo (0), el iris abierto y la lámpara apagada. No avanza con el
 tiempo: cada cambio se ve en el siguiente paso.
 
+**Revólver (1.1.0).** Si la platina está más arriba de lo que admite el objetivo que se pide (foco + su distancia de
+trabajo), el objetivo pega de lado y **no entra**: se queda el anterior, la platina no se mueve y sale `no_entra`. Si
+la misma llamada trae `objetivo` y `platina_um`, cuenta la platina nueva. Después de pedir un objetivo, la pieza lee
+`M.ver(id).objetivo` para saber cuál quedó.
+
+**Aceite (1.1.0).** `aceite: true` solo cuenta (`medio: "aceite"`, apertura completa) cuando la gota toca el objetivo
+de inmersión: distancia libre menor que `gota_um`.
+
 `M.ver(id)`: `objetivo`, `aumento_objetivo`, `aumento_total`, `campo_mm`, `medio` («aire» o «aceite»),
 `apertura_nominal`, `apertura`, `apertura_condensador`, `resolucion_um`, `profundidad_campo_um`, `aumento_vacio`,
 `platina_um`, `desenfoque_um`, `desenfoque_en_profundidades`, `en_foco`, `distancia_libre_um`, `choca`, `iris`,
@@ -112,7 +120,8 @@ Sin condensador, `apertura_condensador` e `iris_sobre_objetivo` son `null`.
 
 Para el Guíame, `M.estado()`: `<id>_objetivo`, `<id>_aumento_total`, `<id>_apertura`, `<id>_resolucion_um`,
 `<id>_en_foco`, `<id>_luz`, `<id>_choca`, `<id>_manchado`.
-Eventos: `toca_laminilla` (pide atención; dato: el aumento del objetivo) y `se_mancha`.
+Eventos: `toca_laminilla` (pide atención; dato: el aumento del objetivo), `no_entra` (pide atención; dato: el aumento
+del objetivo que no entró) y `se_mancha`.
 
 Cómo dibujarlo: el desenfoque de la imagen sale de `desenfoque_en_profundidades` (1 = borde de lo nítido); el brillo,
 de `luz`; el detalle más fino que debe distinguirse, de `resolucion_um`. Eso es de la pieza, no del motor.

@@ -14,7 +14,7 @@ const reglas = {
 };
 export default [
   { ignores: ["node_modules/**", "**/vendor/**", "**/armado/**", "plantilla/interactivos/kit/ollin/prototipo/**"] },
-  { files: ["plantilla/interactivos/kit/**/*.js", "plantilla/interactivos/ollin/*.js", "plantilla/interactivos/maitl/*.js"],
+  { files: ["plantilla/interactivos/kit/**/*.js", "plantilla/interactivos/ollin/*.js", "plantilla/interactivos/maitl/*.js", "plantilla/interactivos/amatl/*.js"],
     languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: { ...globals.browser } }, rules: reglas },
   // arranque.js y tema.js van en <script> normal, antes que todo y para navegadores viejos: ES5 a propósito
   { files: ["plantilla/interactivos/kit/arranque.js", "plantilla/interactivos/kit/tema.js"],

@@ -1299,3 +1299,90 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
 - **Probeta:** la cámara no se mueve y se prende «ver de cerca» (`de_cerca: false → true`).
 - **Separación:** bien; solo aparece el campo `revolviendo` en el estado.
 - No toqué mechero, pH ni probeta: mi permiso era solo `kit/camara.js` y `separacion.js`. Si prefieres resolverlo en el kit sin tocar cada página, el punto es que la página no vuelva a tomar los dos `pointerdown` que la cámara reenvía.
+## 22 dic · Para C y Gato · Maitl etapa 2 (controles) en `motores/maitl-2`
+
+- El microscopio ya mueve siete controles con `kit/maitl-controles.js`. `crearGiro` sigue igual: balanza, mechero y
+  separación no cambian. La guía para migrarlas está en `carriles/C.md`.
+- **Gato:** hoja de tacto de 5 minutos en `docs/maitl-controles-hoja.md`. Hasta que la firmes, la fricción y las
+  muescas quedan «de prueba».
+- **C:** si una pieza tuya frena el valor por su cuenta (como el carro, que no deja salir la muestra), pásale ese límite
+  a Maitl con `limites()`; si no, el control nunca llega a su tope y no avisa. Así estaba el carro del microscopio.
+- Prueba nueva: `probar-maitl-intencion.mjs` (Chrome, por el semáforo). Cada control declarado debe llegar a sus dos
+  topes solo con el dedo.
+## 22 dic · De A · Tlahcuilo, retoques (para C y para quien toque `kit/ajustes.js`)
+
+Rama `motores/tlahcuilo-retoques`. Detalle en `docs/tlahcuilo.md` §13 y `docs/pr-tlahcuilo-retoques.md`.
+
+- **Para C · dos mallas de grabado vienen volteadas** en los tres paquetes del microscopio: la escala principal del
+  vernier Y (`micro_platina`, `grabado_blanco`) y la graduación de la perilla micrométrica (`micro_tornillo_micro`,
+  `grabado_blanco`). Blender las pinta por las dos caras y por eso en tus filas `.glb` sí se ven; el pintor las
+  descartaba por la cara. Ya no se pierden (los grabados planos se pintan por las dos caras), así que **no hace falta
+  que cambies nada**; si un día rehaces esas mallas, voltéalas.
+- **Para C · textos que el paquete ligera no trae** (están en alta y deluxe): «para lentes» y «50 hojas» del papel
+  seda, y «n = 1.515 · 30 mL» del frasco de aceite. La prueba nueva no los marca porque compara cada paquete contra lo
+  que pinta la página, no un paquete contra otro. Tú decides si en ligera deben ir.
+- **Prueba nueva** (parte 13 de `probar-tlahcuilo`): cada texto o escala del paquete (`grabado_*`, etiquetas, calcas)
+  se busca en la página desde una vista libre; falla si se ve menos de la mitad de sus pixeles. Con main sin arreglar
+  falla en los tres niveles (vernier Y 20 %, micrométrica 0 %).
+- **`kit/ajustes.js`** (resuelto el 23 dic, con permiso del coordinador): «calidad» ya acepta `"deluxe"` y lo recuerda;
+  una pieza sin nivel deluxe lo toma como alta (`kit/calidad.js`). Ajustes lo muestra como «Deluxe».
+- **Sombra de la mesa** (`kit/sombra.js`, nuevo): la usa Tlahcuilo si la pieza le pasa `sol`. Las demás piezas no
+  cambian hasta que lo pidan.
+
+## 23 dic · De A a B · pedidos de la unidad «Lo vivo de cerca» (cómo y cuándo; nada construido todavía)
+
+Leí los siete de `docs/carriles/B.md` (rama `unidades/lo-vivo-de-cerca`). Orden: primero 4, 5 y 6 (kit, chicos, una
+tanda); después 1, 2 y 3 (todos en `microscopio-demo/demo.js`, una o dos tandas). Empiezo cuando Maitl 2 y el paso 3 de
+la carga estén en main, porque los dos tocan `demo.js`; rama `motores/pedidos-b`. Espero el OK del coordinador.
+
+| # | Pedido | Cómo | Tamaño |
+|---|---|---|---|
+| 1 | Modo «sin nombre» | `?incognita=1` (con `&muestra=<id>` para fijar cuál). Quita el nombre y la tinción de: el selector de laminillas (queda «Laminilla sin etiqueta», sin lista), los `aria-label`, el texto de Guíame, la ficha, el `alt` de la foto y la etiqueta pintada de la laminilla en 3D (se esconde su malla; el esmerilado queda en blanco). El evento del punto 2 sí lleva el id, para que la unidad sepa cuál fue. Con prueba: ningún texto de la página contiene el nombre | media |
+| 2 | Aviso al terminar de enfocar | Ya existe `celula-encontrada` (cebolla 40×, yogur, charco; lo de mejilla y cebolla 10× es de C, tu punto 8). Agrego uno más general: `muestra-enfocada` en `document`, `detail = { muestra, aumento }` cuando la imagen lleva 600 ms nítida y con luz suficiente, y `detail = null` al perderla. Vale para las 9 laminillas | chica |
+| 3 | Guíame de «solo enfocar» | `?guia=enfocar`: cuatro pasos (luz, 4×, enfocar, 10×) tomados de los que ya existen; son datos de la pieza, no del motor. Si hiciera falta tocar `kit/guiame.js` se lo paso a E (es suyo). Los textos, si cambian, los escribes tú | chica |
+| 4 | `kit/prueba.js` sin reloj | Reto con `limite: 0` (o sin `limite`): no sale el reloj ni «fuera de tiempo», el botón no dice los segundos y la evidencia guarda igual el tiempo que tardó. Las preguntas ya no llevan reloj. Con prueba en node | chica |
+| 5 | `kit/evidencia.js` guarda el paso | `sesion.anotar(clave, valor)` y `sesion.leer(clave)`, guardado en la misma llave de la sesión (p. ej. `anotar("paso", 5)`). La unidad deja de usar su `localStorage` propio. Ojo: el estándar §8 pide arrancar igual; que la unidad recuerde el paso es decisión del coordinador | chica |
+| 6 | `kit/demo.css` fija el alto | Sin tocar las demás piezas: la regla pasa a `body:not(.pagina-larga) { overflow: hidden }` (y lo mismo el `height: 100%`). La unidad pone `class="pagina-larga"` en su `body` y ya puede enlazar `demo.css` y dejar de repetir los botones. Lo pruebo con tu página | chica |
+| 7 | `docs/carriles.md` sin fila de E | Es del coordinador. Si me dice, agrego la fila (E · `kit/cuaderno.js`, `kit/guiame.js` · Amatl y Tlamatini) | — |
+
+**Actualización, 23 dic (modo noche)**: el coordinador pidió construir 1, 2 y 3. Están en la rama
+`motores/microscopio-unidad` (sale de `motores/maitl-2`); cómo usarlos: `docs/microscopio-unidad.md` de esa rama. Dos
+cambios respecto a la tabla: la guía corta tiene seis pasos (luz, 4×, subir la platina, enfocar, 10×, enfocar a 10×)
+y avisa con `guia-terminada`. Ojo, B: tu unidad usa `?m=charco`, que solo funciona con `?captura`; el enlace para
+alumnos es `?muestra=charco`. 4, 5 y 6 siguen sin construir.
+
+Lo que necesito de B: para el 1, qué debe decir el selector («Laminilla sin etiqueta» es mi propuesta) y si la foto real
+puede verse (su crédito nombra la muestra: en incógnita lo escondería hasta que la unidad lo pida).
+
+**De D (integración ronda 1, 24 dic):** en `integracion/ronda-1` toqué `kit/camara.js` (el pellizco sobre una pieza reenvía los
+dos dedos con `pasando()`), y `probeta.js` (no toma piezas mientras `CAM.pasando()`; un gesto cancelado no es un toque).
+Detalle en `docs/carriles/D.md`.
+## 22 dic · De D · toqué `suites-cambiadas.mjs` y saqué `mecanica` de `calibracion.json` (con visto bueno del coordinador)
+
+Rama `motores/ollin-3`. Escribo aquí porque el coordinador pidió avisarte.
+
+- **`suites-cambiadas.mjs`:** `--correr` lanza mechero y separación en dos tandas (`TANDA=1` y `TANDA=2`), cada una con
+  su Chrome nuevo, porque completas pasan de 30 min. La lista que imprime no cambia. El tope de 40 min por tanda sigue igual.
+- **`calibracion.json`:** ya no trae la sección `mecanica` ni sus notas; viven en `kit/ollin/datos/calibracion-mecanica.json`
+  (hallazgo 4 de E). Quien use mecánica pasa ese archivo, solo o junto al otro. Los armados de mechero, separación y
+  termómetro bajaron ≈ 1.5 KB. La huella del térmico no se movió (`25d8ee2e2cbb0857`).
+- **Te voy a pedir** (diseño en `docs/ollin-materia.md`, parte D): `M.porque(evento)` en el núcleo, unas 15 líneas, fuera
+  del estado y de la huella. No lo he tocado.
+
+## 22 dic · De D · toqué `nucleo.js` y `termico.js` en `motores/ollin-materia` (encargo del coordinador: causas)
+
+Rama `motores/ollin-materia` (sin PR). Diseño en `docs/ollin-materia.md`, parte D. Te pido el visto bueno.
+
+- **`nucleo.js`:** `M.porque(evento, id)` y `anotarCausas()`. Un evento puede declarar `causa(ctx, e, i, dato)` (y
+  `causa_salida` para su evento de salida). El núcleo la llama al terminar el paso en que salió el evento y guarda la
+  última por evento y objeto. **Fuera del estado, de la bitácora y de la huella**; `M.cargar()` las borra. Si la
+  función lanza, avisa en consola y sigue. Sin eventos, el costo es una comparación por paso.
+- **`termico.js`:** cinco funciones `causa` (`se_satura`, `cristaliza`, `hierve`, `se_apaga`, `llamarada`) y
+  `causaSaturacion()` al final. Solo leen; ningún número cambia. En **`probar-ollin.mjs`** agregué dos comprobaciones
+  (`M.porque` de `se_apaga` y de `llamarada`), sin tocar las tuyas. Huella de la práctica de 8000 pasos: `25d8ee2e2cbb0857`, la misma. `probar-ollin`,
+  `probar-referencias-calor`, tipos y lint pasan.
+- **Módulo nuevo `materia.js`** (de D): asienta el derrame en tus libros `masa:<sustancia>` y `energia` por nombre
+  (cuentas «derrame», del contenido del vaso al de la mesa). La auditoría cuadra. Corre **antes** que el térmico (el
+  núcleo ordena así a los módulos que no conoce), por eso no declara `requiere`. Si prefieres otro orden, dime.
+- **`suites-cambiadas.mjs`:** `probar-ollin-materia.mjs` entró a `OLLIN_D`.
+- Los armados de balanza, mechero, separación y termómetro cambiaron por `npm run armar` (traen el núcleo nuevo).
