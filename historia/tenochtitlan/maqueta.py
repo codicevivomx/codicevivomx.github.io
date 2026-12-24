@@ -414,19 +414,19 @@ def hacer(e):
 def piramide(e, extra):
     m, pos, rot = e["medidas"], e["posicion"], e["orientacion_grados"]
     n, r = m["cuerpos"], m["retroceso_por_cuerpo"]
-    h = m["alto"] / n
-    z = m["z"]; et = e.get("etapa", "")
+    # «alto» es el total, con capillas y almenas; los cuerpos se reparten «alto_piramide», que arranca sobre la plataforma
+    z = m["z"]; et = e.get("etapa", ""); zp = z + m.get("plataforma", {}).get("alto", 0); h = m.get("alto_piramide", m["alto"]) / n
     ex = lambda parte: {**extra, "parte": parte, "etapa": et}
     P = lambda x, y, zz: (*transformar((x, y), pos, rot), zz)
     obs = []
     bm = bmesh.new()
     for k in range(n):
         f = 1 - 2 * r * k
-        caja_local(bm, 0, 0, m["base_ex"] * f, m["base_ny"] * f, z + k * h, z + (k + 1) * h, pos, rot)
+        caja_local(bm, 0, 0, m["base_ex"] * f, m["base_ny"] * f, zp + k * h if k else z, zp + (k + 1) * h, pos, rot)
     obs.append(objeto(e["id"], bm, COL, "templo", e["sin_fuente"], {**extra, "etapa": et}))
     ftop = 1 - 2 * r * (n - 1)
     tx, ty = m["base_ex"] * ftop, m["base_ny"] * ftop
-    bx, by, cima = m["base_ex"], m["base_ny"], z + m["alto"]
+    bx, by, cima = m["base_ex"], m["base_ny"], zp + n * h
     pl = m.get("plataforma")
     zb = z + (pl["alto"] if pl else 0)   # donde arranca la escalinata
     if pl:   # plataforma alrededor de la base: ancha al poniente, pasillos en los otros lados, gradas al frente (gris)

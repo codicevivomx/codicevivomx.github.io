@@ -1,0 +1,24 @@
+{
+  "nota": "Lo que cambia de un lugar a otro. agua.js saca de aquí las olas y el color; nada se pinta a mano. «supuesto» = sin fuente.",
+  "n_agua": { "valor": 1.333, "fuente": "Índice del agua a 20 °C y 589 nm, valor de libro; el encargo pide 1.33" },
+  "tension_superficial_N_m": { "valor": 0.0728, "fuente": "Agua a 20 °C, valor de libro" },
+  "bandas_nm": [650, 550, 450],
+  "absorcion_agua_pura_1_m": { "valor": [0.340, 0.0565, 0.0092], "fuente": "Pope y Fry (1997), Applied Optics 36, 8710: absorción del agua pura a 650, 550 y 450 nm" },
+  "oleaje": { "fuente": "JONSWAP: Hasselmann y otros (1973), para agua con el viento soplando sobre un tramo limitado; la pendiente total se ajusta a Cox y Munk (1954): 0.003 + 0.00512 × viento" },
+  "lugares": {
+    "lago_poniente": {
+      "nombre": "Laguna de México, al poniente de la isla",
+      "profundidad_m": { "cerca": 0.55, "lejos": 2.0, "supuesto": "No hay medida publicada de la laguna junto a la isla. Lo más cercano: 5.0 m de profundidad media del lago de Texcoco en 1800, en temporada de lluvias (Alcocer y Williams 1996), y 11 m en la época prehispánica sin decir de dónde sale (ficha del SIC). Entre tules se pone menos de 1 m porque ahí crecen." },
+      "viento": { "m_s": 1.8, "desde_grados": 70, "alcance_m": 500, "supuesto": "Brisa ligera del nororiente; la isla tapa el viento y por eso el agua de su orilla poniente está en calma" },
+      "turbidez": { "sedimento_g_m3": 13, "materia_disuelta_440nm_1_m": 0.55, "supuesto": "Agua somera con lodo fino en suspensión y algo de materia orgánica" },
+      "fondo": { "color": [0.20, 0.165, 0.11], "supuesto": "Lodo claro con arena y plantas" }
+    },
+    "canal_de_barrio": {
+      "nombre": "Canal entre chinampas (para la pieza «El canal»)",
+      "profundidad_m": { "cerca": 0.8, "lejos": 1.2, "supuesto": "Las fuentes dan el ancho de los canales, no su hondo" },
+      "viento": { "m_s": 1.2, "desde_grados": 70, "alcance_m": 60, "supuesto": "Entre árboles y casas casi no sopla" },
+      "turbidez": { "sedimento_g_m3": 22, "materia_disuelta_440nm_1_m": 1.1, "supuesto": "Más hojas y lodo que en el lago abierto" },
+      "fondo": { "color": [0.13, 0.105, 0.07], "supuesto": "Lodo oscuro" }
+    }
+  }
+}

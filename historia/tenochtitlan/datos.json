@@ -5,6 +5,22 @@
   "lon": -99.1313
  },
  "fuentes": {
+  "LTM2003": {
+   "autor": "Leonardo López Luján, Jaime Torres y Aurora Montúfar",
+   "obra": "«Los materiales constructivos del Templo Mayor de Tenochtitlan», Estudios de Cultura Náhuatl 34",
+   "anio": 2003,
+   "paginas": "137-166 (tabla de la p. 150)",
+   "url": "https://nahuatl.historicas.unam.mx/index.php/ecn/article/download/78657/69598/231830",
+   "tipo": "artículo"
+  },
+  "LLGL2014": {
+   "autor": "Leonardo López Luján y Ángel González López",
+   "obra": "«Tierra, agua y fuego al pie del Templo Mayor de Tenochtitlan», Estudios de Cultura Náhuatl 47",
+   "anio": 2014,
+   "paginas": "p. 39",
+   "url": "https://nahuatl.historicas.unam.mx/index.php/ecn/article/download/77738/68784/228670",
+   "tipo": "artículo"
+  },
   "LL2019": {
    "autor": "Leonardo López Luján",
    "obra": "«The Templo Mayor of Tenochtitlan», en D. Kurella, M. Berger e I. de Castro (eds.), The Aztecs, Linden-Museum Stuttgart / INAH",
@@ -824,12 +840,13 @@
    "sin_fuente": false,
    "medidas_sin_fuente": [
     "retroceso de cada cuerpo (7 % del lado)",
-    "escalinata: ancho (34 m), salida (9 m), separación (2 m), peralte de los peldaños (0.4 m) y alfardas (2 m de ancho): en gris",
-    "capillas: planta (14 × 14 m), muros (6 m), puerta, techo (7 m) y almenas (1.2 m): en gris",
+    "escalinata: ancho (34 m), salida (7.4 m), separación (2 m) y alfardas (2 m de ancho): en gris; el peralte (0.307 m) cae dentro de lo medido (LTM2003), pero no es el de la etapa VII, que no se conserva",
+    "reparto de los 45 m: plataforma 1.1, pirámide 33.2 y capillas 10.7 m",
+    "capillas: planta (14 × 14 m), muros (4.75 m), puerta, techo (4.35 m) y almenas (1.1 m): en gris",
     "plataforma de la etapa VII (la fuente dice que existía): alto (1.1 m, el de la IVb), frente poniente (16 m), pasillos (2.4 m) y sus 4 gradas: en gris",
     "cabezas de serpiente: las 4 al pie de las alfardas tienen fuente para la etapa VII; su tamaño es el de las cabezas de la IVb",
     "serpientes de la plataforma y las 4 cabezas laterales y de atrás: medidas y lugar de la etapa IVb, puestas en la VII (en gris)",
-    "número de peldaños: sale del peralte supuesto"
+    "número de peldaños (108): sale del alto de la pirámide entre el peralte; LLGL2014 dice «más de cien»"
    ],
    "id": "templo_mayor",
    "nombre": "Templo Mayor, etapa VII (1502-1520)",
@@ -843,12 +860,13 @@
     "cuerpos": 4,
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
+    "alto_piramide": 33.2,
     "escalinata": {
      "ancho_total": 34,
-     "salida": 9,
+     "salida": 7.4,
      "separacion": 2,
      "lado": "poniente",
-     "peralte": 0.4,
+     "peralte": 0.307,
      "alfarda_ancho": 2,
      "alfarda_sobre": 0.5
     },
@@ -864,14 +882,14 @@
      "frente": 14,
      "fondo": 14,
      "atras": 2,
-     "alto": 6,
+     "alto": 4.75,
      "muro": 1.2,
      "puerta_ancho": 4,
      "puerta_alto": 4,
      "cornisa": 0.5,
-     "techo_alto": 7,
+     "techo_alto": 4.35,
      "almenas": {
-      "alto": 1.2,
+      "alto": 1.1,
       "ancho": 1,
       "cada": 2
      }
@@ -929,6 +947,14 @@
     {
      "clave": "HC1520",
      "dato": "p. 148: «Hay bien cuarenta torres muy altas y bien obradas, que la mayor tiene cincuenta escalones para subir al cuerpo de la torre» (no se usa para contar peldaños)"
+    },
+    {
+     "clave": "LTM2003",
+     "dato": "tabla de la p. 150: en las etapas excavadas el peralte mide de 19 a 33 cm y la huella de 20 a 25 cm"
+    },
+    {
+     "clave": "LLGL2014",
+     "dato": "p. 39: la escalinata tenía «más de cien peldaños»"
     }
    ],
    "nota": "Origen del sistema (0,0,0) en su centro por definición del encargo. OSM pone el centro de la zona arqueológica ~25 m al suroeste: ver dudas."
@@ -957,12 +983,13 @@
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
     "escala_esquema": 0.22,
+    "alto_piramide": 2.75,
     "escalinata": {
      "ancho_total": 7.48,
-     "salida": 1.98,
+     "salida": 1.63,
      "separacion": 0.44,
      "lado": "poniente",
-     "peralte": 0.4,
+     "peralte": 0.307,
      "alfarda_ancho": 0.44,
      "alfarda_sobre": 0.11
     },
@@ -978,14 +1005,14 @@
      "frente": 3.08,
      "fondo": 3.08,
      "atras": 0.44,
-     "alto": 1.32,
+     "alto": 1.05,
      "muro": 0.26,
      "puerta_ancho": 0.88,
      "puerta_alto": 0.88,
      "cornisa": 0.11,
-     "techo_alto": 1.54,
+     "techo_alto": 0.96,
      "almenas": {
-      "alto": 0.26,
+      "alto": 0.24,
       "ancho": 0.22,
       "cada": 0.44
      }
@@ -1028,12 +1055,13 @@
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
     "escala_esquema": 0.33,
+    "alto_piramide": 6.77,
     "escalinata": {
      "ancho_total": 11.22,
-     "salida": 2.97,
+     "salida": 2.44,
      "separacion": 0.66,
      "lado": "poniente",
-     "peralte": 0.4,
+     "peralte": 0.307,
      "alfarda_ancho": 0.66,
      "alfarda_sobre": 0.17
     },
@@ -1049,14 +1077,14 @@
      "frente": 4.62,
      "fondo": 4.62,
      "atras": 0.66,
-     "alto": 1.98,
+     "alto": 1.57,
      "muro": 0.4,
      "puerta_ancho": 1.32,
      "puerta_alto": 1.32,
      "cornisa": 0.17,
-     "techo_alto": 2.31,
+     "techo_alto": 1.44,
      "almenas": {
-      "alto": 0.4,
+      "alto": 0.36,
       "ancho": 0.33,
       "cada": 0.66
      }
@@ -1099,12 +1127,13 @@
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
     "escala_esquema": 0.44,
+    "alto_piramide": 10.69,
     "escalinata": {
      "ancho_total": 14.96,
-     "salida": 3.96,
+     "salida": 3.26,
      "separacion": 0.88,
      "lado": "poniente",
-     "peralte": 0.4,
+     "peralte": 0.307,
      "alfarda_ancho": 0.88,
      "alfarda_sobre": 0.22
     },
@@ -1120,14 +1149,14 @@
      "frente": 6.16,
      "fondo": 6.16,
      "atras": 0.88,
-     "alto": 2.64,
+     "alto": 2.09,
      "muro": 0.53,
      "puerta_ancho": 1.76,
      "puerta_alto": 1.76,
      "cornisa": 0.22,
-     "techo_alto": 3.08,
+     "techo_alto": 1.91,
      "almenas": {
-      "alto": 0.53,
+      "alto": 0.48,
       "ancho": 0.44,
       "cada": 0.88
      }
@@ -1170,12 +1199,13 @@
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
     "escala_esquema": 0.55,
+    "alto_piramide": 14.72,
     "escalinata": {
      "ancho_total": 18.7,
-     "salida": 4.95,
+     "salida": 4.07,
      "separacion": 1.1,
      "lado": "poniente",
-     "peralte": 0.4,
+     "peralte": 0.307,
      "alfarda_ancho": 1.1,
      "alfarda_sobre": 0.28
     },
@@ -1191,14 +1221,14 @@
      "frente": 7.7,
      "fondo": 7.7,
      "atras": 1.1,
-     "alto": 3.3,
+     "alto": 2.61,
      "muro": 0.66,
      "puerta_ancho": 2.2,
      "puerta_alto": 2.2,
      "cornisa": 0.28,
-     "techo_alto": 3.85,
+     "techo_alto": 2.39,
      "almenas": {
-      "alto": 0.66,
+      "alto": 0.61,
       "ancho": 0.55,
       "cada": 1.1
      }
@@ -1242,12 +1272,13 @@
     "cuerpos": 4,
     "retroceso_por_cuerpo": 0.07,
     "z": 2.4000000000000004,
+    "alto_piramide": 18.1,
     "escalinata": {
      "ancho_total": 24.14,
-     "salida": 6.39,
+     "salida": 5.25,
      "separacion": 1.42,
      "lado": "poniente",
-     "peralte": 0.4,
+     "peralte": 0.307,
      "alfarda_ancho": 1.42,
      "alfarda_sobre": 0.36
     },
@@ -1263,14 +1294,14 @@
      "frente": 9.94,
      "fondo": 9.94,
      "atras": 1.42,
-     "alto": 4.26,
+     "alto": 3.37,
      "muro": 0.85,
      "puerta_ancho": 2.84,
      "puerta_alto": 2.84,
      "cornisa": 0.36,
-     "techo_alto": 4.97,
+     "techo_alto": 3.09,
      "almenas": {
-      "alto": 0.85,
+      "alto": 0.78,
       "ancho": 0.71,
       "cada": 1.42
      }
@@ -1313,12 +1344,13 @@
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
     "escala_esquema": 0.77,
+    "alto_piramide": 22.66,
     "escalinata": {
      "ancho_total": 26.18,
-     "salida": 6.93,
+     "salida": 5.7,
      "separacion": 1.54,
      "lado": "poniente",
-     "peralte": 0.4,
+     "peralte": 0.307,
      "alfarda_ancho": 1.54,
      "alfarda_sobre": 0.39
     },
@@ -1334,14 +1366,14 @@
      "frente": 10.78,
      "fondo": 10.78,
      "atras": 1.54,
-     "alto": 4.62,
+     "alto": 3.66,
      "muro": 0.92,
      "puerta_ancho": 3.08,
      "puerta_alto": 3.08,
      "cornisa": 0.39,
-     "techo_alto": 5.39,
+     "techo_alto": 3.35,
      "almenas": {
-      "alto": 0.92,
+      "alto": 0.85,
       "ancho": 0.77,
       "cada": 1.54
      }
@@ -1386,12 +1418,13 @@
     "cuerpos": 4,
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
+    "alto_piramide": 25.41,
     "escalinata": {
      "ancho_total": 33.66,
-     "salida": 8.91,
+     "salida": 7.33,
      "separacion": 1.98,
      "lado": "poniente",
-     "peralte": 0.4,
+     "peralte": 0.307,
      "alfarda_ancho": 1.98,
      "alfarda_sobre": 0.5
     },
@@ -1407,14 +1440,14 @@
      "frente": 13.86,
      "fondo": 13.86,
      "atras": 1.98,
-     "alto": 5.94,
+     "alto": 4.7,
      "muro": 1.19,
      "puerta_ancho": 3.96,
      "puerta_alto": 3.96,
      "cornisa": 0.5,
-     "techo_alto": 6.93,
+     "techo_alto": 4.31,
      "almenas": {
-      "alto": 1.19,
+      "alto": 1.09,
       "ancho": 0.99,
       "cada": 1.98
      }
@@ -2177,12 +2210,13 @@
     "cuerpos": 4,
     "retroceso_por_cuerpo": 0.07,
     "z": 1.3,
+    "alto_piramide": 34.3,
     "escalinata": {
      "ancho_total": 34,
-     "salida": 9,
+     "salida": 7.4,
      "separacion": 2,
      "lado": "poniente",
-     "peralte": 0.4,
+     "peralte": 0.307,
      "alfarda_ancho": 2,
      "alfarda_sobre": 0.5
     },
@@ -2198,14 +2232,14 @@
      "frente": 14,
      "fondo": 14,
      "atras": 2,
-     "alto": 6,
+     "alto": 4.75,
      "muro": 1.2,
      "puerta_ancho": 4,
      "puerta_alto": 4,
      "cornisa": 0.5,
-     "techo_alto": 7,
+     "techo_alto": 4.35,
      "almenas": {
-      "alto": 1.2,
+      "alto": 1.1,
       "ancho": 1,
       "cada": 2
      }
@@ -9828,93 +9862,93 @@
       -5.6
      ],
      [
-      -48.89,
-      10.82,
-      4.4,
+      -47.34,
+      10.67,
+      3.94,
       -5.6
      ],
      [
-      -45.14,
-      11.96,
-      10.38,
+      -43.75,
+      11.83,
+      8.55,
       -5.6
      ],
      [
-      -44.75,
-      13.43,
-      10.78,
+      -43.37,
+      13.3,
+      8.86,
       -5.6
      ],
      [
-      -38.74,
-      15.35,
-      20.36,
+      -37.61,
+      15.24,
+      16.23,
       -5.6
      ],
      [
-      -30.68,
-      11.05,
-      34.33,
+      -29.9,
+      10.97,
+      26.99,
       -5.6
      ],
      [
-      -49.06,
-      -3.23,
-      6.39,
+      -47.56,
+      -3.37,
+      5.47,
       -5.6
      ],
      [
-      -43.33,
-      -1.78,
-      15.57,
+      -42.08,
+      -1.9,
+      12.54,
       -5.6
      ],
      [
-      -43.58,
-      -6.78,
-      15.97,
+      -42.33,
+      -6.9,
+      12.85,
       -5.6
      ],
      [
-      -37.19,
-      -5.9,
-      26.35,
+      -36.21,
+      -6,
+      20.84,
       -5.6
      ],
      [
-      -27.33,
-      -4.35,
-      42.31,
+      -26.77,
+      -4.41,
+      33.14,
       -5.6
      ],
      [
       -20.2,
       -1.03,
-      46.3,
+      35.6,
       -5.6
      ],
      [
       3.77,
       7.67,
-      46.3,
+      35.6,
       -5.6
      ],
      [
       4.7,
       12.1,
-      46.3,
+      35.6,
       -5.6
      ],
      [
       3.1,
       -9.35,
-      46.3,
+      35.6,
       -5.6
      ],
      [
       1.22,
       -13.18,
-      46.3,
+      35.6,
       -5.6
      ]
     ]

@@ -38,6 +38,8 @@ function azar(semilla) { let a = semilla >>> 0; return () => { a |= 0; a = a + 0
 
 // ---------- Fuentes (se citan por clave)
 const FUENTES = {
+  LTM2003: { autor: "Leonardo López Luján, Jaime Torres y Aurora Montúfar", obra: "«Los materiales constructivos del Templo Mayor de Tenochtitlan», Estudios de Cultura Náhuatl 34", anio: 2003, paginas: "137-166 (tabla de la p. 150)", url: "https://nahuatl.historicas.unam.mx/index.php/ecn/article/download/78657/69598/231830", tipo: "artículo" },
+  LLGL2014: { autor: "Leonardo López Luján y Ángel González López", obra: "«Tierra, agua y fuego al pie del Templo Mayor de Tenochtitlan», Estudios de Cultura Náhuatl 47", anio: 2014, paginas: "p. 39", url: "https://nahuatl.historicas.unam.mx/index.php/ecn/article/download/77738/68784/228670", tipo: "artículo" },
   LL2019: { autor: "Leonardo López Luján", obra: "«The Templo Mayor of Tenochtitlan», en D. Kurella, M. Berger e I. de Castro (eds.), The Aztecs, Linden-Museum Stuttgart / INAH", anio: 2019, anio_evidencia: "créditos del PDF: Hirmer, ISBN 978-3-7774-3378-3; exposición en Stuttgart del 12 oct 2019 al 3 may 2020; Open Library: publicado en 2019", paginas: "203-223", url: "https://www.mesoweb.com/es/articulos/sub/Templo_Mayor.pdf", tipo: "Proyecto Templo Mayor" },
   BR2018: { autor: "Raúl Barrera Rodríguez", obra: "«Templo Mayor. Vestigios prehispánicos», Arqueología Mexicana, edición especial 79", anio: 2018, paginas: "32-35", url: "https://arqueologiamexicana.mx/mexico-antiguo/templo-mayor-vestigios-prehispanicos", tipo: "Arqueología Mexicana" },
   SP2000: { autor: "Ivan Šprajc", obra: "«Astronomical alignments at the Templo Mayor of Tenochtitlan, Mexico», Archaeoastronomy 25 (supl. de Journal for the History of Astronomy 31)", anio: 2000, paginas: "S11-S40 (tabla 1, p. S12; p. S16)", url: "https://iaps.zrc-sazu.si/sites/default/files/Sprajc_AlignmentsTemploMayor.pdf", tipo: "revisada por pares" },
@@ -152,23 +154,28 @@ const puerta = { sur: mid(rec[0], rec[1]), oriente: mid(rec[1], rec[2]), norte: 
 
 // Templo Mayor, etapa VII y etapas anteriores (parte 4)
 const ROT_TM = -(95 + 36 / 60 - 90); // azimut del eje E-O de las etapas tardías: 95°36' → el eje +X gira 5.6° hacia el sur
-// detalle de una pirámide doble a escala k (1 = etapa VII): escalinata con peldaños y alfardas, capillas con puerta, techo y almenas
-const detalleTM = (k) => ({
-  escalinata: { ancho_total: r2(34 * k), salida: r2(9 * k), separacion: r2(2 * k), lado: "poniente", peralte: 0.4, alfarda_ancho: r2(2 * k), alfarda_sobre: r2(0.5 * k) },
-  capillas: { sur: "Huitzilopochtli", norte: "Tláloc", color: { sur: "rojo", norte: "blanco (estuco) con franjas verticales azules", franja_ancho: r2(1 * k), franja_cada: r2(2 * k) }, frente: r2(14 * k), fondo: r2(14 * k), atras: r2(2 * k), alto: r2(6 * k), muro: r2(1.2 * k), puerta_ancho: r2(4 * k), puerta_alto: r2(4 * k), cornisa: r2(0.5 * k), techo_alto: r2(7 * k), almenas: { alto: r2(1.2 * k), ancho: r2(1 * k), cada: r2(2 * k) } } });
-const sinDetalle = ["escalinata: ancho (34 m), salida (9 m), separación (2 m), peralte de los peldaños (0.4 m) y alfardas (2 m de ancho): en gris", "capillas: planta (14 × 14 m), muros (6 m), puerta, techo (7 m) y almenas (1.2 m): en gris"];
+// detalle de una pirámide doble a escala k (1 = etapa VII): escalinata con peldaños y alfardas, capillas con puerta, techo y almenas.
+// «alto» es el TOTAL (del piso a la punta de las almenas: los 45 m de LL2019); la pirámide es lo que queda sin plataforma ni capillas.
+// Peldaños: peralte y huella dentro de lo medido en el Templo Mayor (LTM2003: peralte 19-33 cm, huella 20-25 cm).
+const PERALTE = 0.307, ALTO_CAPILLA = 10.7;            // 4.75 de muro + 0.5 de cornisa + 4.35 de techo + 1.1 de almenas
+const detalleTM = (k, alto, plataforma = 0) => ({
+  alto_piramide: r2(alto - plataforma - ALTO_CAPILLA * k),
+  escalinata: { ancho_total: r2(34 * k), salida: r2(7.4 * k), separacion: r2(2 * k), lado: "poniente", peralte: PERALTE, alfarda_ancho: r2(2 * k), alfarda_sobre: r2(0.5 * k) },
+  capillas: { sur: "Huitzilopochtli", norte: "Tláloc", color: { sur: "rojo", norte: "blanco (estuco) con franjas verticales azules", franja_ancho: r2(1 * k), franja_cada: r2(2 * k) }, frente: r2(14 * k), fondo: r2(14 * k), atras: r2(2 * k), alto: r2(4.75 * k), muro: r2(1.2 * k), puerta_ancho: r2(4 * k), puerta_alto: r2(4 * k), cornisa: r2(0.5 * k), techo_alto: r2(4.35 * k), almenas: { alto: r2(1.1 * k), ancho: r2(1 * k), cada: r2(2 * k) } } });
+const sinDetalle = ["escalinata: ancho (34 m), salida (7.4 m), separación (2 m) y alfardas (2 m de ancho): en gris; el peralte (0.307 m) cae dentro de lo medido (LTM2003), pero no es el de la etapa VII, que no se conserva", "reparto de los 45 m: plataforma 1.1, pirámide 33.2 y capillas 10.7 m", "capillas: planta (14 × 14 m), muros (4.75 m), puerta, techo (4.35 m) y almenas (1.1 m): en gris"];
 const fTM = [f("LL2019", "p. 206: a la llegada de los europeos medía «exactamente 78 metros en su base de norte a sur y 83.6 metros de este a oeste», con unos 45 m de altura; plataforma cuadrangular, pirámide de cuatro cuerpos superpuestos y dos capillas: al sur Huitzilopochtli, al norte Tláloc; doble escalinata en la fachada poniente"), f("SP2000", "tabla 1 (p. S12) y p. S16: azimut este-oeste de las etapas tardías 95°36' ± 30'; norte-sur 6°40' ± 30'"), f("BR2018", "otra medida de la última ampliación: 84 m norte-sur, 77 m este-oeste, unos 45 m de alto (no se usa: ver dudas)")];
 el({ id: "templo_mayor", nombre: "Templo Mayor, etapa VII (1502-1520)", tipo: "templo", forma: "pirámide escalonada", etapa: "VII",
   medidas: { base_ex: 83.6, base_ny: 78, alto: 45, cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3,
-    ...detalleTM(1),
+    ...detalleTM(1, 45, 1.1),
     plataforma: { alto: 1.1, frente_poniente: 16, pasillo: 2.4, gradas: 4, huella: 0.35, escalinata_largo: 44 },
     cabezas: { ancho: 0.85, largo: 1.05, alto: 0.7, al_pie_de_alfardas: 4, laterales_y_posterior: 4 },
     serpientes_plataforma: { cuerpo_largo: 6.6, cuerpo_ancho: 0.6, cuerpo_alto: 0.6, cabeza_central: true } },
   posicion: [0, 0, SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "alta", fuente: [...fTM,
     f("LL2019", "p. 206 (p. 7 del PDF): las capillas se alcanzaban «by a double staircase on the western façade, flanked by large snake heads carved in basalt»; p. 210 (p. 11 del PDF): «the four large serpent heads at the foot of the staircases' balustrades and the coarse stones embedded in the successive bodies of the pyramid»; tabla de p. 220 (p. 14 del PDF): «Merlons» (almenas) en lo alto de las dos capillas; «Four superimposed bodies: rough flanks»; «Apetlac (West platform)»; «Great undulating blue snake / ochre snake» y «Central axis: Large blue/ochre snake head»; p. 209 (p. 8 del PDF): la arena y la cal «were used to make plaster and stucco coverings for floors, walls and staircases of all stages of the building» (sin color)"),
     f("LLA2011", "p. 66-67 (p. 4 del PDF), etapa IVb: las cabezas al pie de las alfardas miden de 68 × 84 × 98 a 72 × 85 × 113 cm; las serpientes de la plataforma tienen cuerpos de 58 × 62 × 663 y 63 × 66 × 541 cm, con una cabeza central de 66 × 78 × 107 cm; otras cuatro cabezas «en las fachadas laterales y la fachada posterior»; plataforma de 8.6 m al poniente y 1.10 m de alto"),
-    f("HC1520", "p. 148: «Hay bien cuarenta torres muy altas y bien obradas, que la mayor tiene cincuenta escalones para subir al cuerpo de la torre» (no se usa para contar peldaños)")],
-  medidas_sin_fuente: ["retroceso de cada cuerpo (7 % del lado)", ...sinDetalle, "plataforma de la etapa VII (la fuente dice que existía): alto (1.1 m, el de la IVb), frente poniente (16 m), pasillos (2.4 m) y sus 4 gradas: en gris", "cabezas de serpiente: las 4 al pie de las alfardas tienen fuente para la etapa VII; su tamaño es el de las cabezas de la IVb", "serpientes de la plataforma y las 4 cabezas laterales y de atrás: medidas y lugar de la etapa IVb, puestas en la VII (en gris)", "número de peldaños: sale del peralte supuesto"],
+    f("HC1520", "p. 148: «Hay bien cuarenta torres muy altas y bien obradas, que la mayor tiene cincuenta escalones para subir al cuerpo de la torre» (no se usa para contar peldaños)"),
+    f("LTM2003", "tabla de la p. 150: en las etapas excavadas el peralte mide de 19 a 33 cm y la huella de 20 a 25 cm"), f("LLGL2014", "p. 39: la escalinata tenía «más de cien peldaños»")],
+  medidas_sin_fuente: ["retroceso de cada cuerpo (7 % del lado)", ...sinDetalle, "plataforma de la etapa VII (la fuente dice que existía): alto (1.1 m, el de la IVb), frente poniente (16 m), pasillos (2.4 m) y sus 4 gradas: en gris", "cabezas de serpiente: las 4 al pie de las alfardas tienen fuente para la etapa VII; su tamaño es el de las cabezas de la IVb", "serpientes de la plataforma y las 4 cabezas laterales y de atrás: medidas y lugar de la etapa IVb, puestas en la VII (en gris)", "número de peldaños (108): sale del alto de la pirámide entre el peralte; LLGL2014 dice «más de cien»"],
   nota: "Origen del sistema (0,0,0) en su centro por definición del encargo. OSM pone el centro de la zona arqueológica ~25 m al suroeste: ver dudas." });
 const ETAPAS = [["I", "1325-1375"], ["II", "1375-1427"], ["III", "1427-1440"], ["IVa", "1440-1469"], ["IVb", "1469-1481"], ["V", "1481-1486"], ["VI", "1486-1502"]];
 // Plataforma de la etapa IVb (LLA2011): frente poniente 59.83 m (N-S) × 8.6 m × 1.10 m; pasillos norte 60.90 × 2.44, sur 60.77 × 2.38, oriente 62.10 × 1.78 m.
@@ -182,16 +189,16 @@ ETAPAS.forEach(([n, fechas], i) => {
     posicion: [0, 0, SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10 };
   const fFecha = f("LL2019", `figura 1: fases de construcción del Templo Mayor, fase ${n}, ${fechas}`);
   if (n === "VI") {
-    el({ ...base, medidas: { base_ex: 83.6 - 0.4, base_ny: 78 - 0.4, alto: 36, cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3, ...detalleTM(r2((78 - 0.4) / 78)) }, certeza: "media",
+    el({ ...base, medidas: { base_ex: 83.6 - 0.4, base_ny: 78 - 0.4, alto: 36, cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3, ...detalleTM(r2((78 - 0.4) / 78), 36) }, certeza: "media",
       fuente: [fFecha, f("LL1993", "p. 72: en la etapa VI el templo «alcanza su máxima expansión hacia sus costados»; la VII «se asienta encima de la plataforma de la Etapa VI, aumentando sus dimensiones únicamente hacia arriba» (misma planta que la VII)"), f("LL2019", "p. 206: planta de la última etapa, 78 × 83.6 m"), f("MZ1989", "p. 165 y 181: «se supone que en la sexta etapa se alcanzó una altura de 36 m» (modelo de mecánica de suelos)")],
       medidas_sin_fuente: ["0.4 m menos por lado que la VII, solo para que sus caras no se encimen en el render", "alto (36 m): supuesto de un modelo de ingeniería, no medida; ese estudio cuenta seis etapas", "cuerpos y retroceso (los de la VII)", "escalinata y capillas: las de la VII (en gris)"] });
   } else if (n === "IVb") {
-    el({ ...base, medidas: { base_ex: ivbEx, base_ny: ivbNy, alto: altoEsq, cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3 + IVB.alto, ...detalleTM(r2(ivbNy / 78)) }, certeza: "baja", sin_fuente: true,
+    el({ ...base, medidas: { base_ex: ivbEx, base_ny: ivbNy, alto: altoEsq, cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3 + IVB.alto, ...detalleTM(r2(ivbNy / 78), altoEsq) }, certeza: "baja", sin_fuente: true,
       fuente: [fFecha, f("LLA2011", "p. 66-67: la pirámide IVb se levanta sobre su plataforma, con pasillos norte (60.90 × 2.44 m), sur (60.77 × 2.38 m) y oriente (62.10 × 1.78 m) y un frente poniente de 59.83 × 8.6 m")],
       medidas_sin_fuente: [`base (${ivbEx} × ${ivbNy} m): deducida, lo que queda dentro de los pasillos de la plataforma`, "alto, cuerpos y retroceso (esquema)", "escalinata y capillas: las de la VII a escala (esquema)"],
       nota: "Base deducida de la plataforma medida; alto sin fuente: va en gris." });
   } else {
-    el({ ...base, medidas: { base_ex: r1(83.6 * k), base_ny: r1(78 * k), alto: altoEsq, cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3, escala_esquema: r1(k * 100) / 100, ...detalleTM(r2(k)) }, certeza: "baja",
+    el({ ...base, medidas: { base_ex: r1(83.6 * k), base_ny: r1(78 * k), alto: altoEsq, cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3, escala_esquema: r1(k * 100) / 100, ...detalleTM(r2(k), altoEsq) }, certeza: "baja",
       fuente: [fFecha, f("LL1993", "p. 71-72: de esta etapa solo se ven partes (escalones, cuerpos), sin medidas publicadas")], sin_fuente: true,
       medidas_sin_fuente: ["todas las medidas (esquema: cada etapa dentro de la siguiente, con escalinata y capillas como las de la VII a escala)"],
       nota: "Fechas con fuente; medidas sin fuente abierta: va en gris, marcada «esquema»." });
@@ -270,7 +277,7 @@ el({ id: "palacio_axayacatl", nombre: "Casas viejas de Axayácatl (palacio)", ti
 
 // Tlatelolco
 el({ id: "tlatelolco_templo", nombre: "Templo Mayor de Tlatelolco (última etapa)", tipo: "templo", forma: "pirámide escalonada",
-  medidas: { base_ex: 83.6, base_ny: 78, alto: 45, cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3, ...detalleTM(1) },
+  medidas: { base_ex: 83.6, base_ny: 78, alto: 45, cuerpos: 4, retroceso_por_cuerpo: 0.07, z: SOBRE_LAGO + 0.3, ...detalleTM(1, 45) },
   posicion: [...P("lugar_tlatelolco_zona"), SOBRE_LAGO + 0.3], orientacion_grados: r1(ROT_TM * 10) / 10, certeza: "baja",
   fuente: [f("INAH_TLA", "«identical in size, orientation and architecture to the Templo Mayor of Tenayuca and Tenochtitlan»; escalinatas «oriented to the west»; siete etapas y dos ampliaciones de la fachada"), f("LL2019", "medidas del de Tenochtitlan, que se copian"), f("OSM", "centro de la Zona Arqueológica de Tlatelolco")],
   medidas_sin_fuente: ["las mismas que el de Tenochtitlan (la fuente dice «idéntico»)", "capillas y escalinata (en gris)"] });
@@ -551,7 +558,7 @@ const figuras = (id, nombre, clase, puntos, fuente, extra = {}) => OBJETOS[clase
 // frente al Templo Mayor (vista 4): en la plaza, en la plataforma, en la escalinata y en la cima
 const TMm = E.find((e) => e.id === "templo_mayor").medidas;
 const tmL = (x, y, z, rb = 0) => { const q = rotP([x, y], ROT_TM); return [r2(q[0]), r2(q[1]), r2(z), r1(ROT_TM + rb)]; };
-const zPlat = ZR + TMm.plataforma.alto, altoEsc = TMm.alto - TMm.plataforma.alto;
+const zPlat = ZR + TMm.plataforma.alto, altoEsc = TMm.alto_piramide;
 const xPie = -(TMm.base_ex / 2 + TMm.escalinata.salida), xCima = -TMm.base_ex * (1 - 2 * TMm.retroceso_por_cuerpo * (TMm.cuerpos - 1)) / 2;
 const nPeld = Math.round(altoEsc / TMm.escalinata.peralte);
 const enPeldano = (i, y) => tmL(xPie + (i + 0.5) * (xCima - xPie) / nPeld, y, zPlat + (i + 1) * altoEsc / nPeld);
@@ -561,7 +568,7 @@ figuras("gente_plaza_templo", "Personas en la plaza, frente al Templo Mayor", "p
 figuras("templo_mayor_gente", "Personas en la plataforma, la escalinata y la cima del Templo Mayor", "persona",
   [...[[-54, -10], [-53, 8], [-52, 9.2], [-55.5, -1]].map(([x, y]) => tmL(x, y, zPlat)),
     ...[[4, 6], [19, 7.5], [20, 9], [44, 11.5], [79, 8]].map(([i, y]) => enPeldano(i, y)), ...[[9, -8], [32, -6], [33, -11], [59, -9.5], [99, -7]].map(([i, y]) => enPeldano(i, y)),
-    ...[[-20, -3], [3, 8], [3.5, 12.5], [4, -9], [2.5, -13]].map(([x, y]) => tmL(x, y, ZR + TMm.alto))],
+    ...[[-20, -3], [3, 8], [3.5, 12.5], [4, -9], [2.5, -13]].map(([x, y]) => tmL(x, y, zPlat + altoEsc))],
   [f("HC1520", "p. 148: la torre mayor «tiene cincuenta escalones para subir al cuerpo de la torre»; las capillas son de «los ídolos»")], { etapa: "VII" });
 // adoratorios menores del recinto (revisión de A, A8): Cortés cuenta «bien cuarenta torres» (HC1520, p. 148) y A cita el
 // apéndice del libro II de Sahagún (78 construcciones, sin verificar aquí). Se ponen 8, en gris, donde la plaza queda libre:

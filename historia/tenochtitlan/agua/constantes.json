@@ -1,0 +1,6 @@
+{
+ "nota": "Generado por constantes.mjs desde plantilla/interactivos/kit/ollin/datos (mecanica, optica y termico). No se edita a mano; prueba.mjs avisa si el kit cambió.",
+ "g": 9.80665,
+ "n_aire": 1.000293,
+ "densidad": 998.2
+}
