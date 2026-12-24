@@ -811,7 +811,7 @@ function porquePaso(s) {
 }
 // ---------------------------------------------------------------- Tlamatini (misterio y predicciones) y Amatl (cuaderno)
 function prepararMotores() {
-  PQ = crearPorQue({ pieza: "separacion" });
+  PQ = crearPorQue({ pieza: "separacion", estado });      // con el estado sale el texto de lo que de verdad pasó (cuánta sal recuperó)
   C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden && $("pasos").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica ni el paso del Guíame
   hallar = crearHallazgos({ C, lienzo: renderer.domElement, alt: "La mesa de separación en ese momento", reglas: REGLAS_HALLAZGO });
   T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "separacion", cambio: () => { tocoAlgo(); },
