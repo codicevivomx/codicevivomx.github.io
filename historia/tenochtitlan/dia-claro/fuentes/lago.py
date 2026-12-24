@@ -156,10 +156,10 @@ def recinto(M):
     c = lugar("calmecac"); m = D["calmecac"]["medidas"]; E.basamento(M, c, m["largo_ex"], m["ancho_ny"], m["alto"], s=41, tal=.08, paso=8)
     for sg in (-1, 1): E.cuarto(M, (c[0], c[1] + sg * 5.2 + .4), 27, 3.4, 3, m["alto"], s=.35, puerta="n")
     for q in np.linspace(-1, 1, 11): E.almena(M, (c[0] + q * (m["largo_ex"] / 2 - 1.2), c[1] + m["ancho_ny"] / 2 - .9), m["alto"], m["almenas"]["alto"], 90)
-def sierra(M, na=200, nr=58):
+def sierra(M, na=200, nr=58, an=None, s=None):
     """Relieve real (relieve.json: INEGI y SRTM, 250 m) con la curvatura de la Tierra; rejilla en abanico desde el ojo, más tupida donde están los volcanes."""
     r = json.loads((HIST / "relieve/relieve.json").read_text("utf8")); Z = E.lee_png16(HIST / "relieve/relieve.png")[..., 0].astype(float) - r["nivel_lago_msnm"]
-    an = np.radians(np.linspace(-29, 29, na) if SOL_ else np.linspace(-10.5, 10.5, na)); s = np.linspace(6000, 46000, nr) if SOL_ else np.r_[np.linspace(9000, 36000, 8), np.linspace(39000, 52000, 11), np.linspace(52700, 62000, 15), np.linspace(62800, 72500, 13)]; nr = len(s); d = ADE[None] * np.cos(an)[:, None] + DER[None] * np.sin(an)[:, None]; XY = CAM + d[None] * s[:, None, None]; gi = np.radians(-5.6); w = np.stack([XY[..., 0] * np.cos(gi) - XY[..., 1] * np.sin(gi), XY[..., 0] * np.sin(gi) + XY[..., 1] * np.cos(gi)], -1)
+    an = np.radians(np.linspace(-29, 29, na) if SOL_ else np.linspace(-10.5, 10.5, na) if an is None else an); na = len(an); s = s if s is not None else np.linspace(6000, 46000, nr) if SOL_ else np.r_[np.linspace(9000, 36000, 8), np.linspace(39000, 52000, 11), np.linspace(52700, 62000, 15), np.linspace(62800, 72500, 13)]; nr = len(s); d = ADE[None] * np.cos(an)[:, None] + DER[None] * np.sin(an)[:, None]; XY = CAM + d[None] * s[:, None, None]; gi = np.radians(-5.6); w = np.stack([XY[..., 0] * np.cos(gi) - XY[..., 1] * np.sin(gi), XY[..., 0] * np.sin(gi) + XY[..., 1] * np.cos(gi)], -1)
     u, v = (w[..., 0] - r["x0"]) / r["paso_m"], (r["y1"] - w[..., 1]) / r["paso_m"]
     def cub(t): return np.stack([-.5 * t + t ** 2 - .5 * t ** 3, 1 - 2.5 * t ** 2 + 1.5 * t ** 3, .5 * t + 2 * t ** 2 - 1.5 * t ** 3, -.5 * t ** 2 + .5 * t ** 3], -1)
     def alto(u, v): i, j = np.floor(u).astype(int), np.floor(v).astype(int); a_, b_ = cub(u - i), cub(v - j); return sum(b_[..., m] * a_[..., n] * Z[np.clip(j + m - 1, 0, 380), np.clip(i + n - 1, 0, 460)] for m in range(4) for n in range(4))
@@ -177,13 +177,16 @@ def arma_sol():
         q = m[k].cerrar(); V, N, F = q["V"].copy(), q["N"].copy(), q["F"][:, ::-1]
         V[:, 0] *= -1; N[:, 0] *= -1; m[k] = dict(q, V=V, N=N, F=F)
     return m
+def amarra(M):
+    """La canoa del primer cuadro, atada a su estaca."""
+    c = P(38.5, 2.1); gi = np.degrees(np.arctan2(ADE[1], ADE[0])) + 180 - 58; canoa(M, c, gi, s=.42); q = np.radians(gi); proa = c + np.r_[np.cos(q), np.sin(q), 0] * 2.55 + [0, 0, .30]; est = proa + np.r_[np.cos(q + .5), np.sin(q + .5), 0] * .95; est[2] = ZL
+    tubo(M, np.array([est + [0, 0, -.9], est + [.01, .02, .4], est + [.03, .05, 1.02]]), [.045, .043, .038], "viga", 7, .8); t = np.linspace(0, 1, 9)[:, None]; cu = (est + [.02, .03, .62]) * (1 - t) + proa * t; cu[:, 2] -= (.26 * 4 * t * (1 - t))[:, 0]; tubo(M, cu, .012, "cuerda", 4, .5)
+    for k in range(3): a_ = np.linspace(0, 2 * np.pi, 9); tubo(M, np.c_[est[0] + .02 + .052 * np.cos(a_), est[1] + .03 + .052 * np.sin(a_), np.full(9, ZL + .60 + k * .024)], .012, "cuerda", 4, .5)
 def arma():
     if SOL_: return arma_sol()
     m = {k: Malla(k) for k in ("tules", "canoa", "casas", "bardas", "arboles", "hojas", "ribera", "canoas-lejos", "templo", "recinto", "suelo", "sierra", "fondo")}
     tules(m["tules"], (31, -3.75), 2.6, 1.15, 330, 2.25); tules(m["tules"], (36.5, -1.95), 1.5, .55, 90, 1.75); tules(m["tules"], (47, 6.7), 2.2, .9, 140, 2.0, 1); tules(m["tules"], (58, -7.6), 3.0, 1.4, 90, 2.1, 1); tules(m["tules"], (84, 11.2), 5, 1.8, 110, 2.1, 1)
-    c = P(38.5, 2.1); gi = np.degrees(np.arctan2(ADE[1], ADE[0])) + 180 - 58; canoa(m["canoa"], c, gi, s=.42); q = np.radians(gi); proa = c + np.r_[np.cos(q), np.sin(q), 0] * 2.55 + [0, 0, .30]; est = proa + np.r_[np.cos(q + .5), np.sin(q + .5), 0] * .95; est[2] = ZL
-    tubo(m["canoa"], np.array([est + [0, 0, -.9], est + [.01, .02, .4], est + [.03, .05, 1.02]]), [.045, .043, .038], "viga", 7, .8); t = np.linspace(0, 1, 9)[:, None]; cu = (est + [.02, .03, .62]) * (1 - t) + proa * t; cu[:, 2] -= (.26 * 4 * t * (1 - t))[:, 0]; tubo(m["canoa"], cu, .012, "cuerda", 4, .5)
-    for k in range(3): a_ = np.linspace(0, 2 * np.pi, 9); tubo(m["canoa"], np.c_[est[0] + .02 + .052 * np.cos(a_), est[1] + .03 + .052 * np.sin(a_), np.full(9, ZL + .60 + k * .024)], .012, "cuerda", 4, .5)
+    amarra(m["canoa"])
     ciudad(m["casas"], m["arboles"], m["hojas"], m["bardas"]); ribera(m["ribera"], m["canoas-lejos"], m["arboles"])
     for i in range(14): y = g.uniform(560, 800); d = orilla_x(y); q = np.array([d - g.uniform(2, 14), y]); v = q - CAM; tules(m["tules"], (v @ ADE, v @ DER), g.uniform(1.5, 3.5), g.uniform(3, 9), 34, 1.9, 2)
     templo_lejos(m["templo"]); recinto(m["recinto"]); sierra(m["sierra"])

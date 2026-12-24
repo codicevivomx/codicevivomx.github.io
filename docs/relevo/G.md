@@ -3,8 +3,24 @@
 **Quién soy:** chat G. **Carpeta:** `C:\Users\Gato\Documents\biblioteca-g` (la sesión abre en `biblioteca-infografias`, de otro carril: no tocarla; usar rutas absolutas). **Rama:** `historia/estilos-3d`.
 **Commits:** todo en origin hasta el commit de esta hoja (ver `git log origin/historia/estilos-3d`). **Puerto:** `captura.mjs` abre servidor en puerto libre y Chrome en 9347.
 
-## Encargo vigente (23 dic, sustituye a los anteriores)
-Tres puntos: 1) los dos cuadros de Día claro en el navegador, y comparar con un encuadre donde se vea el brillo del sol; 2) cerrar el agua con LEEME, datos y fuentes comprobadas, y que sirva para un canal con chinampas; 3) maqueta mínima para la página de F. Sin ciudad completa, sin créditos, sin personas. Subir solo a `historia/estilos-3d`.
+## Encargo vigente (Gato, 23 dic; tal cual)
+> G · Día claro aprobado como dirección. Dos cuadros espectaculares
+> 1. CORRIGE
+> - El humo del Popocatépetl parece un remolino suelto: debe salir del cráter, abrirse y deshacerse con el viento.
+> - La ciudad se lee como una fila de cajas. Dale profundidad: varias filas, alturas distintas, patios, techos de zacate, muelles, canales que entran y árboles entre las casas.
+> - Escalinata: más contraste. Tu fuente dice basalto con lechada de cal; muestra piedra donde se pisa y sombra en cada peralte.
+> - Borde de la plataforma, abajo: textura estirada.
+> - Une bien el cuello y el cuerpo de la serpiente.
+> - Hojas de cerca con volumen.
+> - En 390 px los mandos tapan la serpiente: encuadra arriba de ellos y usa la interfaz 1.0 (origin/diseno/pagina 9fef2aab, docs/adoptar-interfaz.md).
+> 2. EL VUELO. Une los dos cuadros en un solo recorrido de unos 25 segundos: a ras del agua, junto a la canoa; pasa sobre los tules y la orilla; entra a la ciudad por un canal; sube y descubre la plaza; termina al pie, junto a la serpiente. Sin cortes ni pantalla de carga. Se puede pausar, regresar y mirar alrededor. Con «reducir movimiento», vistas fijas.
+>    Construye solo lo que la cámara ve y carga por partes mientras avanza.
+> 3. Primero enséñale a Gato el recorrido en arcilla, sin texturas, para aprobar la cámara. No te detengas en las correcciones mientras contesta.
+> Topes: 150,000 triángulos y 200 llamadas en cualquier momento; 8 MB en total. Tres niveles.
+> Reglas: semáforo; sin personas; sin créditos; lo que no tenga fuente es supuesto; sin nombre de la escuela. Sube solo a historia/estilos-3d. Sin main, sin force, sin PR.
+> Actualiza docs/relevo/G.md. Reporta corto, con cuadros a tamaño completo.
+
+El encargo anterior (dos cuadros, agua y maqueta mínima) está cumplido.
 
 ## Hecho y falta (T = `historia/tenochtitlan/`)
 1. HECHO: A, B y C en `T/estilos-3d/`. Guardados: no tocar.
