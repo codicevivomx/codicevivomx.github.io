@@ -6,7 +6,8 @@ import { arrancar } from "./probador.mjs";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const A = await arrancar({ raiz: process.env.SITIO || join(import.meta.dirname, "..", "..", "..", "interactivos"), salida: process.env.SALIDA || "capturas-sonido" });
+const SITIO = process.env.SITIO || join(import.meta.dirname, "..", "..", "..", "interactivos");
+const A = await arrancar({ raiz: SITIO, salida: process.env.SALIDA || "capturas-sonido" });
 const res = [];
 const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok }); console.log(ok ? "ok " : "FALLA", prueba, JSON.stringify(extra)); };
 try {
@@ -66,7 +67,7 @@ try {
   anota("volumen: se recuerda al volver (30 %)", (await son("m.volumenActual()")) === 0.3);
   await A.evalua("localStorage.removeItem('codice-volumen'); localStorage.removeItem('codice-ajustes')");
   // ---- ronda 2 (13 dic): tomas, roce de corrido, elecciones y sala de sonidos
-  const sala = JSON.parse(readFileSync(join(process.env.SITIO, "sala-sonidos", "candidatos.json"), "utf8"));
+  const sala = JSON.parse(readFileSync(join(SITIO, "sala-sonidos", "candidatos.json"), "utf8"));
   const todos = Object.entries(sala.objetos).flatMap(([k, o]) => o.candidatos.filter((c) => !c.actual).map((c) => ({ k, gesto: o.gesto, ...c })));
   const c4 = todos.find((c) => c.gesto === "golpe" && c.tomas === 4);
   await A.abrir("microscopio-demo/index.html?captura=inicio&fuente", { ancho: 390, alto: 844, listo: "!!window.__demo" }); await A.w(400);

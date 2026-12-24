@@ -66,7 +66,7 @@ try {
   ok(!/lat|lon|coord|precis|accura/i.test(JSON.stringify(guardado.ajustes)), "la ubicación no se guarda: en los ajustes no hay latitud, longitud ni coordenadas");
   ok(guardado.ajustes.altitud === 1500 && guardado.ajustes.ciudad === null, `se recuerda la altitud escrita a mano (1500 m), no la que dio la ubicación (${JSON.stringify({ ciudad: guardado.ajustes.ciudad, altitud: guardado.ajustes.altitud })})`);
   const sinSonidos = (l) => l.filter((u) => !/\.mp3(\?|$)/.test(u)).length;      // los sonidos se bajan con el primer toque (A, 23 dic)
-  ok(sinSonidos(despues) === sinSonidos(antes) && despues.every((u) => u.startsWith("http://localhost:")), `no se envió nada: ${despues.length} archivos, todos de la propia página, ninguno nuevo al elegir lugar o usar la ubicación`);
+  ok(sinSonidos(despues) === sinSonidos(antes) && despues.every((u) => u.startsWith("http://localhost:")), `no se envió nada: ${despues.length} archivos, todos de la propia página, ninguno nuevo al elegir lugar o usar la ubicación ${despues.filter((u) => !antes.includes(u) && !/\.mp3/.test(u)).join(" ")}`);
 
   console.log("4. El agua hierve a la temperatura del lugar");
   await elegir("tizapan-cdmx"); await tocar("#reiniciar"); await tocar("#parrilla");

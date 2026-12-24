@@ -22,8 +22,12 @@ const usar = async (url, ...m) => { await A.abrir(PI + url, { ...CEL, listo: "!!
 let e = { motores: [] };
 const sombra = `document.getElementById("panel-motores").shadowRoot`;
 const boton = async (id) => { const p = await A.evalua(`(()=>{const r=${sombra}.getElementById("${id}").getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}})()`); await A.toque(p.x, p.y); };
-// qué controles o textos de la página quedan debajo del panel (los que de verdad se ven y se tocan ahí)
-const tapados = () => A.evalua(`(()=>{const c=document.getElementById("panel-motores"),b=c.getBoundingClientRect(),s=new Set();c.style.pointerEvents="none";for(let x=b.left+2;x<b.right;x+=6)for(let y=b.top+2;y<b.bottom;y+=6){const e=document.elementFromPoint(x,y);if(!e||e.matches("html,body,main,canvas,iframe"))continue;const k=e.closest("button,a,input,select,summary,label");if(k)s.add("control "+(k.id||k.textContent.trim().slice(0,20)));else if([...e.childNodes].some((n)=>n.nodeType===3&&n.nodeValue.trim()))s.add("texto "+e.textContent.trim().slice(0,30))}c.style.pointerEvents="";return[...s]})()`);
+// qué controles o textos que se ven quedan debajo del panel, aunque no reciban toques (como la frase de ayuda del microscopio)
+const tapados = () => A.evalua(`(()=>{const p=document.getElementById("panel-motores"),b=p.getBoundingClientRect(),s=new Set(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),g=document.createRange();
+  const pisa=(r)=>Math.min(r.right,b.right)-Math.max(r.left,b.left)>1&&Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>1,seve=(e)=>e.checkVisibility({opacityProperty:true,visibilityProperty:true});
+  for(let n;(n=w.nextNode());){if(!n.nodeValue.trim()||!seve(n.parentElement))continue;g.selectNodeContents(n);if([...g.getClientRects()].some(pisa))s.add("texto "+n.nodeValue.trim().slice(0,40))}
+  for(const e of document.querySelectorAll("button,a,input,select,textarea,summary,label,[role=button],[role=slider]"))if(seve(e)&&pisa(e.getBoundingClientRect()))s.add("control "+(e.id||e.textContent.trim().slice(0,30)));
+  return[...s]})()`);
 const guardado = `JSON.stringify(Object.keys(localStorage).sort())`;
 try {
   // ---- apagado
@@ -83,7 +87,9 @@ try {
   await usar("sub-celula-vegetal/c/index.html?panel&calidad=ligera", "Tlamatini", "Caquiztli", "Amatl"); ok(conectados(e) === "Tlamatini, Caquiztli, Amatl", "célula final (arranca dentro del HTML): " + conectados(e));
   // ---- páginas sin portada: la unidad y la prensa hidráulica; lo que no aplica sale con su razón
   for (const [url, listo, si] of [["unidad-lo-vivo-de-cerca/index.html?panel", "document.querySelector('#paso')?.textContent.trim().length > 5", ["Tlamatini", "Amatl"]], ["prensa-hidraulica/index.html?panel", "document.querySelector('#titulo')?.textContent.length > 3", []]]) for (const v of [CEL, { ancho: 1280, alto: 720, movil: false }]) {
-    const n = url.split("/")[0] + " a " + v.ancho; await A.abrir(PI + url, { ...v, listo }); await A.w(1500); e = await estado();
+    const n = url.split("/")[0] + " a " + v.ancho; await A.abrir(PI + url, { ...v, listo }); await A.w(1500);
+    // el misterio de la unidad es una ventana que no deja tocar nada más: primero se cierra, como el alumno
+    await A.evalua(`[...document.querySelectorAll("dialog[open] button")].find((b) => /Por mi cuenta/.test(b.textContent))?.click()`); await A.w(900); e = await estado();
     ok(si.every((m) => conectados(e).includes(m)), n + ": conectados: " + (conectados(e) || "ninguno"));
     if (v === CEL) { const t = await tapados(); ok(!t.length, n + ": el renglón no tapa textos ni botones " + t.join(" | ")); await A.foto(`panel-${n.replaceAll(" ", "-")}.png`); await boton("abrir"); await A.w(500); }
     const d = JSON.parse(await A.evalua(`fetch("motores.json").then((r) => (r.ok ? r.text() : "{}"))`)).no_aplica || {}, texto = await A.evalua(`${sombra}.getElementById("todo").textContent`);

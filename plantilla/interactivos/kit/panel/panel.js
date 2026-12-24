@@ -176,24 +176,28 @@
     // un toque en el panel no es un toque en la pieza
     for (const e of ["pointerdown", "pointermove", "pointerup", "wheel", "touchstart", "click", "keydown"]) oir.call(caja, e, (ev) => ev.stopPropagation(), { passive: true });
 
-    // cuánto estorba tapar un punto: un control, mucho; un texto o una tarjeta, menos; la escena, nada
+    // Lo que no se debe tapar: controles y textos que se ven, con su rectángulo. No sirve preguntar qué hay en un punto (elementFromPoint):
+    // los textos de ayuda suelen no recibir toques y no salen.
     const CONTROL = "button, a, input, select, textarea, summary, label, [role=button], [role=slider]", G = 16;
-    function estorbo(x, y) {
-      const e = document.elementFromPoint(x, y); if (!e || e.matches("html, body, main, canvas, iframe")) return 0;
-      return e.closest(CONTROL) ? 100 : [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue?.trim()) ? 20 : 1;
-    }
-    function acomodar(siempre) {
-      const W = innerWidth, H = innerHeight, b = caja.getBoundingClientRect(), nx = Math.ceil(b.width / G), ny = Math.ceil(b.height / G);
-      caja.style.pointerEvents = "none";                      // se mira lo que hay debajo del panel
-      const memo = new Map(), celda = (i, j) => { const k = i * 1000 + j; if (!memo.has(k)) memo.set(k, estorbo(Math.min(W - 1, i * G + G / 2), Math.min(H - 1, j * G + G / 2))); return memo.get(k); };
-      const costo = (x, y) => { let s = 0; for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) s += celda(Math.floor(x / G) + i, Math.floor(y / G) + j); return s; };
-      const aqui = costo(b.left, b.top);
-      if (siempre || aqui >= 20) {                              // ya le cayó encima un texto o un control: se busca otro lugar
-        let mejor = { x: b.left, y: b.top, c: siempre ? Infinity : aqui };
-        for (let y = H - b.height - 8; y >= 8; y -= G) for (const x of [8, W - b.width - 8, (W - b.width) / 2]) { const c = costo(x, y); if (c < mejor.c) mejor = { x, y, c }; }
-        caja.style.left = Math.max(8, mejor.x) + "px"; caja.style.top = Math.max(8, mejor.y) + "px";
+    /** @returns {[DOMRect, number][]} rectángulo y cuánto pesa taparlo */
+    function estorbos() {
+      const l = /** @type {[DOMRect, number][]} */ ([]), rango = document.createRange();
+      const pon = (/** @type {DOMRect} */ r, /** @type {number} */ peso) => { if (r.width && r.height && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) l.push([r, peso]); };
+      for (const e of document.body.querySelectorAll("*")) {
+        const control = e.matches(CONTROL), texto = [...e.childNodes].filter((n) => n.nodeType === 3 && n.nodeValue?.trim());
+        if (e === caja || (!control && !texto.length) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        if (control) pon(e.getBoundingClientRect(), 5);
+        for (const n of texto) { rango.selectNodeContents(n); for (const r of rango.getClientRects()) pon(r, 1); }
       }
-      caja.style.pointerEvents = "";
+      return l;
+    }
+    function acomodar(/** @type {boolean} */ siempre) {
+      const W = innerWidth, H = innerHeight, b = caja.getBoundingClientRect(), l = estorbos();
+      const costo = (/** @type {number} */ x, /** @type {number} */ y) => l.reduce((s, [r, peso]) => s + peso * Math.max(0, Math.min(x + b.width, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + b.height, r.bottom) - Math.max(y, r.top)), 0);
+      const aqui = costo(b.left, b.top); if (!siempre && !aqui) return;      // nadie le cayó encima: no se mueve
+      let mejor = { x: b.left, y: b.top, c: siempre ? Infinity : aqui };
+      for (let y = H - b.height - 8; y >= 8 && mejor.c; y -= G) for (const x of [8, W - b.width - 8, (W - b.width) / 2]) { const c = costo(x, y); if (c < mejor.c) mejor = { x, y, c }; }
+      caja.style.left = Math.max(8, mejor.x) + "px"; caja.style.top = Math.max(8, mejor.y) + "px";
     }
     const esc = (x) => String(x).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
     const fila = (n, v, x) => `<tr><td>${n}</td><td>${v}</td><td class="n${x.media > TOPE_MS ? " mal" : ""}">${x.media.toFixed(2)}</td><td class="n${x.peor > TOPE_MS ? " mal" : ""}">${x.peor.toFixed(1)}</td></tr>`;
