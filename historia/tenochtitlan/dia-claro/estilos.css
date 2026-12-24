@@ -33,4 +33,4 @@ dialog form { position: sticky; top: 0; display: flex; align-items: center; just
 @media (min-width: 760px) and (max-width: 1080px) { .nota { grid-column: 1 / -1; grid-row: 2; justify-self: start; } }
 @media (min-width: 1800px) { html, body { font-size: 18px; } .grupo button, .saber { font-size: 17px; min-height: 52px; } .nota { font-size: 15.5px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
-[data-solo] #mandos, [data-solo] #carga { display: none; }
+[data-solo] #mandos, [data-solo] #carga { display: none; } [data-solo] #lienzo { opacity: 1; transition: none; }

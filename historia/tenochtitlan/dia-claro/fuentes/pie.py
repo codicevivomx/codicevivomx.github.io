@@ -8,6 +8,8 @@ def arma(obra):
     m = {n: Malla(n, l) for n, l in (("templo", "atlas"), ("piezas", "v"), ("saledizas", "v"), ("plataforma", "atlas"), ("plaza", "atlas"), ("serpientes", "v"), ("cabezas", "v"), ("edificios", "v"), ("limite", "v"))}
     es, MAT["estuco"] = MAT["estuco"], MAT["cuerpo"]; T.cuerpos(m["templo"]); MAT["estuco"] = es
     T.escalinata(m["templo"]); T.alfardas(m["templo"], m["piezas"]); T.capillas(m["templo"], m["piezas"]); T.piedras(m["saledizas"]); T.plataforma(m["plataforma"])
+    for s in (-1, 1):                                              # piedras escondidas en la junta entre la plataforma y las gradas: sin ellas se cuela una rendija de cielo
+        m["piezas"].caja((T.XPL + .35, s * T.GLARGO / 2, T.ZP - .30), (.62, .5, .26), "calizo", caras="ons"); m["piezas"].caja((T.XPL + .13, s * (T.GLARGO / 2 - .12), 0), (.30, .25, T.ZP - .10), "estuco", caras="ons")
     for x, y, zz, mono, esc in T.lista_braseros(): T.brasero(m["piezas"], x, y, zz, mono, .5, esc)
     xb = T.XF - .42 + .06; x0 = T.XPL + 1.2; E_ = Mo.ESC
     for y, c, s in ((16, "norte-7000", .9), (2, "norte-2500", .6), (-2, "sur-2500", .35), (-16, "sur-2500", .1)): Mo.pon(m["cabezas"], z[c], xb, y, T.ZP, 180, E_, s)
@@ -20,10 +22,10 @@ def visto(M):
     """Quita lo que ninguna de las dos cámaras (horizontal y vertical) mira y tampoco le hace sombra a lo que sí se mira."""
     e = json.loads((DIA / "escenas.json").read_text("utf8"))["pie"]; S = dir_sol(); med = []; g0 = 1.0
     for k, w, h in (("ancho", 2.4, 1), ("alto", 390, 844)):
-        q = e[k]; ojo = np.array(q.get("ojo", e["ojo"]), float); f = unit(np.array(q.get("mira", e["mira"]), float)); r = unit(np.cross(f, [0, 0, 1.0])); u = np.cross(r, f); ty = np.tan(np.radians(q["alto_grados"] / 2)) if "alto_grados" in q else np.tan(np.radians(q["ancho_grados"] / 2)) * h / w; med.append((ojo, f, r, u, ty * w / h * g0, ty * g0))
+        q = e[k]; ojo = np.array(q.get("ojo", e["ojo"]), float); f = unit(np.array(q.get("mira", e["mira"]), float)); r = unit(np.cross(f, [0, 0, 1.0])); u = np.cross(r, f); ty = np.tan(np.radians(q["alto_grados"] / 2)) if "alto_grados" in q else np.tan(np.radians(q["ancho_grados"] / 2)) * h / w; med.append((ojo, f, r, u, ty * w / h * g0, ty * g0, 2 * q.get("horizonte", .5) - 1))
     def dentro(P, g=1.06):
         o = []
-        for ojo, f, r, u, tx, ty in med: d = P - ojo; z = d @ f; o.append((z > .1) & (np.abs(d @ r) < tx * z * g + .6) & (np.abs(d @ u) < ty * z * g + .6))
+        for ojo, f, r, u, tx, ty, sube in med: d = P - ojo; z = d @ f; o.append((z > .1) & (np.abs(d @ r) < tx * z * g + .6) & (np.abs(d @ u + sube * ty * z) < ty * z * g + .6))
         return np.any(o, 0)
     for k, q in M.items():
         F = q["F"].astype(int); P = q["V"][F]; ok = np.any([dentro(P[:, i]) for i in range(3)] + [dentro(P.mean(1))], 0); n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); c = P.mean(1); fr = np.any([((o_[0] - c) * n).sum(1) > 0 for o_ in med], 0)

@@ -3,9 +3,10 @@ out vec4 sale; uniform sampler2D uEspejo, uEspejoZ, uDebajo, uDebajoZ; uniform v
 float zLin(float z) { return 2. * uLejos.x * uLejos.y / (uLejos.y + uLejos.x - (z * 2. - 1.) * (uLejos.y - uLejos.x)); }
 vec3 aguaRefleja(vec3 P, vec3 R) {
   // el espejo es la escena volteada en el agua. Primero se ve qué hay justo atrás de este punto y a qué distancia; luego se tuerce el rayo con la ola a esa distancia
-  vec4 q = uVPE * vec4(P, 1.); vec2 u = q.xy / q.w * .5 + .5; vec3 E = vec3(R.xy, -R.z); float zp = dot(P - uOjo, uFrente), ef = max(dot(E, uFrente), .05), t = 60000., z; vec3 s = cielo(R);
-  for (int i = 0; i < 3; i++) { z = textureLod(uEspejoZ, clamp(u, .001, .999), 0.).r; t = z > .9999999 ? 60000. : clamp((zLin(z) - zp) / ef, .02, 60000.); q = uVPE * vec4(P + E * t, 1.); if (q.w <= 0.) return s; u = q.xy / q.w * .5 + .5; }
-  vec2 b = smoothstep(vec2(0.), vec2(.02), u) * smoothstep(vec2(1.), vec2(.98), u); vec4 m = textureLod(uEspejo, clamp(u, .001, .999), .4); return mix(s, leeC(m.rgb / max(m.a, .02)), m.a * b.x * b.y);
+  vec4 q = uVPE * vec4(P, 1.); vec2 u = q.xy / q.w * .5 + .5; vec3 E = vec3(R.xy, -R.z); float zp = dot(P - uOjo, uFrente), ef = max(dot(E, uFrente), .05), t = 60000., z, cer = 0.; vec3 s = cielo(R);
+  for (int i = 0; i < 3; i++) { z = textureLod(uEspejoZ, clamp(u, .001, .999), 0.).r; t = z > .9999999 ? 60000. : clamp((zLin(z) - zp) / ef, .02, 60000.); cer = i == 0 ? 1. / t : mix(cer, 1. / t, .5); t = 1. / cer;      /* a medias, para que no brinque entre un árbol y el cielo */ q = uVPE * vec4(P + E * t, 1.); if (q.w <= 0.) return s; u = q.xy / q.w * .5 + .5; }
+  vec2 b = smoothstep(vec2(0.), vec2(.02), u) * smoothstep(vec2(1.), vec2(.98), u); float ale = t / (zp + t); ale = max(ale, smoothstep(.08, .25, ale));      // lo lejano se suaviza parejo; lo cercano, como la canoa, queda nítido
+  vec2 px = 1.32 / vec2(textureSize(uEspejo, 0)); vec4 m = textureGrad(uEspejo, clamp(u, .001, .999), vec2(px.x, 0.), vec2(0., max(px.y, aguaPaso * ale / (1.12 * uPx * uTam.y)))); return mix(s, leeC(m.rgb / max(m.a, .02)), m.a * b.x * b.y);
 }
 vec3 aguaDebajo(vec3 P, vec3 T, out float d) {
   vec2 u = gl_FragCoord.xy / uTam; vec4 q = uVPi * vec4(vec3(u, texture(uDebajoZ, u).r) * 2. - 1., 1.); vec3 Q = q.xyz / q.w; float h = clamp(uZA - Q.z, .02, uAguaProf.y); d = h / max(-T.z, .2);
@@ -23,5 +24,6 @@ void main() {
   // el viento no pega parejo: rachas anchas, calma junto a los tules y al abrigo de la isla
   float r1 = texture(uRuido, P.xy / 210. + vec2(uT * .0011, 0.)).r, r2 = texture(uRuido, P.yx / 47. - vec2(uT * .0035, .3)).r, racha = smoothstep(.34, .66, r1 * .62 + r2 * .38); float abr = 0.; for (int i = 0; i < 8; i++) { vec4 a = uAbrigo[i]; if (a.z > 0.) abr = max(abr, a.w * exp(-dot(P.xy - a.xy, P.xy - a.xy) / (a.z * a.z))); }
   float isla = 1. - smoothstep(uOrilla.x, uOrilla.y, dot(P.xy - uOjo.xy, uOrilla.zw)); float v = mix(.16, 1., racha) * (1. - abr) * mix(.045, 1., isla); vec3 viento = vec3(v * .9 + .02, v, v * v);
-  float so = sombraEn(P, vec3(0., 0., 1.), azarPx(gl_FragCoord.xy)); vec3 c = aguaColor(P, V, viento, SOL, uCieloE, so, azarPx(gl_FragCoord.xy)); sale = guardaC(aire(c, P), 1.);
+  float so = sombraEn(P, vec3(0., 0., 1.), azarPx(gl_FragCoord.xy)); vec3 c = aguaColor(P, V, viento, SOL, uCieloE, so, .5);      // sin sorteo: cada muestra ya cubre su tramo (aguaPaso) y el sorteo se veía como cuadrícula en el agua lejana
+  sale = guardaC(aire(c, P), 1.);
 }

@@ -5,6 +5,7 @@
 uniform float uAguaN; uniform vec3 uAguaA, uAguaBB, uAguaR, uAguaFondo; uniform vec2 uAguaProf; uniform vec3 uAguaLosa, uAguaGiro;
 uniform sampler2D uOlas0, uOlas1, uOlas2;
 vec3 aguaRefleja(vec3 P, vec3 R); vec3 aguaDebajo(vec3 P, vec3 T, out float d);
+float aguaPaso = 0.;                         // cuánto gira el reflejo de una muestra a la siguiente (radianes): aguaRefleja puede suavizar ese tramo a lo alto para que no salga grano
 #ifndef AGUA_MUESTRAS
 #define AGUA_MUESTRAS 7
 #endif
@@ -23,7 +24,7 @@ void aguaOlas(vec2 p, vec3 viento, out vec2 m, out vec3 v) { m = vec2(0.); v = v
 vec3 aguaColor(vec3 P, vec3 V, vec3 viento, vec3 sol, vec3 cielo, float sombra, float azar) {
   vec2 m; vec3 v; aguaOlas(P.xy, viento, m, v); vec2 h = normalize(V.xy + vec2(1e-5, 0.)); float baja = max(-V.z, 1e-3) / max(length(V.xy), 1e-3);
   float sa = sqrt(max(h.x * h.x * v.x + h.y * h.y * v.y + 2. * h.x * h.y * v.z, 0.) + 1e-8), sl = sqrt(max(h.y * h.y * v.x + h.x * h.x * v.y - 2. * h.x * h.y * v.z, 0.) + 1e-8); vec2 l = vec2(-h.y, h.x);
-  vec3 c = vec3(0.); float w = 0., f = 0.;
+  vec3 c = vec3(0.); float w = 0., f = 0.; aguaPaso = 2. * sa * 4.6 / float(AGUA_MUESTRAS);
   // cada muestra es una carita del agua; las que miran hacia el ojo ocupan más lugar en el píxel y las que dan la espalda no se ven
   for (int i = 0; i < AGUA_MUESTRAS; i++) {
     float x = (float(i) + azar) / float(AGUA_MUESTRAS) * 2. - 1., g = 2.3 * x, y = fract(float(i) * .618 + azar * .7) * 2. - 1.; vec2 s = m + h * (g * sa) + l * (y * 1.4 * sl);

@@ -40,7 +40,9 @@ const u = uniformes(agua);                                              // uAgua
    - `aguaRefleja(P, R)`: qué hay en esa dirección, arriba del agua. Lo normal es dibujar la escena de cabeza en una textura («espejo») y usar el cielo donde no haya nada.
    - `aguaDebajo(P, T, d)`: qué se ve por debajo y cuántos metros de agua cruza.
    - `uSol`, `uOlas0`, `uOlas1`, `uOlas2`.
-4. Llama `aguaColor(P, V, viento, sol, cielo, sombra, azar)`. `viento` va de 0 a 1 por losa: bájalo junto a tules, orillas y canoas. El ejemplo completo está en `../dia-claro/sombras/lago.frag`.
+4. Llama `aguaColor(P, V, viento, sol, cielo, sombra, azar)`. `viento` va de 0 a 1 por losa: bájalo junto a tules, orillas y canoas. `aguaPaso` trae cuánto gira el reflejo de una muestra a la siguiente: si `aguaRefleja` suaviza ese tramo a lo alto (con `textureGrad`), manda `azar = .5`. Si no lo suavizas, manda un número distinto por píxel, y a lo lejos saldrá grano. El ejemplo completo está en `../dia-claro/sombras/lago.frag`.
+
+Al cambiar de tamaño de losa haz otras `Olas` y llama `suelta()` en las anteriores; si no, sus texturas se quedan en la tarjeta.
 
 Si la tarjeta no acepta texturas de medios flotantes, define `OLA8` en los dos sombreadores.
 

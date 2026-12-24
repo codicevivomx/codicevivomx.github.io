@@ -24,12 +24,12 @@ for (const x of tareas) {
       const m = await js(`(async () => { const a = __dia.huella(); await new Promise(k => setTimeout(k, 700)); return [a, __dia.huella()]; })()`); di("el fuego se mueve", m[0] !== m[1], m.join(" → "));
       for (const v of ["alta", "deluxe", "ligera"]) { await pica(`[data-nivel="${v}"]`); di(`nivel ${v}`, await llega(`__dia.estado().nivel === "${v}" && ${fase} === "lista"`)); }
       await pica('[data-cuadro="lago"]'); await llega(`__dia.estado().cuadro === "lago" && ${fase} === "lista"`); await espera(300); const o = await js(`(async () => { const a = __dia.huella(); await new Promise(k => setTimeout(k, 700)); return [a, __dia.huella()]; })()`); di("el agua se mueve", o[0] !== o[1], o.join(" → "));
-      await pica("#saber"); di("¿Cómo lo sabemos? abre", await js(`document.querySelector("#fuentes").open && document.querySelectorAll("#fuentes li").length > 6`)); await js(`document.querySelector("#fuentes").close()`);
+      await pica("#saber"); di("¿Cómo lo sabemos? abre", await llega(`document.querySelector("#fuentes").open && document.querySelectorAll("#fuentes li").length > 6`, 30)); await js(`document.querySelector("#fuentes").close()`);
       di("nada se sale de lado", await js("document.documentElement.scrollWidth <= innerWidth")); di("botones de 44 px o más", await js(`[...document.querySelectorAll("#mandos button")].every(b => b.getBoundingClientRect().height >= 43.5)`));
       await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] }); await abre("?cuadro=lago&nivel=ligera&r", w, h, 1); await espera(400); const s = await js(`(async () => { const a = __dia.huella(); await new Promise(k => setTimeout(k, 700)); return [a, __dia.huella()]; })()`); di("reducir movimiento: el agua se queda quieta", s[0] === s[1], s.join(" → ")); await cdp("Emulation.setEmulatedMedia", { features: [] });
       await abre("?cuadro=pie&sin3d", w, h, 1); di("sin 3D: se ve la imagen fija", await llega(`document.querySelector("#fija").naturalWidth > 300`, 30));
     }
-    else { const [e, w = 1280, h = 720, nivel = "deluxe", d = 1] = p; await abre(`?captura&cuadro=${e}&nivel=${nivel}`, +w, +h, +d); await quieto(40); await foto(`${e}-${w}x${h}-${nivel}${+d > 1 ? "-x" + d : ""}.png`); }
+    else { const [e, w = 1280, h = 720, nivel = "deluxe", d = 1] = p; await abre(`?captura&cuadro=${e}&nivel=${nivel}`, +w, +h, +d); await espera(700); await quieto(40); await foto(`${e}-${w}x${h}-${nivel}${+d > 1 ? "-x" + d : ""}.png`); }
   } catch (e) { console.log("FALLA", x, e.message.slice(0, 2600)); mal++; puesto = ""; }
 }
 console.log(avisos.length ? "avisos:\n" + [...new Set(avisos)].join("\n").slice(0, 6000) : "consola limpia"); clearTimeout(tope); fin(mal ? 1 : 0);
