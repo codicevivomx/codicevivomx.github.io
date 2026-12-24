@@ -65,7 +65,9 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
   async function cargar() {
     for (const A of actores) {
       if (A.def.maqueta) {
-        const M = crearTemplo({ ...A.def.maqueta, tinta: perfil.tinta }); A.maqueta = M; A.caja = M.grupo; A.raiz.add(M.grupo); A.alto = M.alto; A.ancho = M.ancho * 1.15; A.caja.updateMatrixWorld(true);
+        const { ancho, archivo } = A.def.maqueta, pieza = { ancho, tinta: perfil.tinta }; let M;
+        try { M = crearTemplo({ ...pieza, modelo: archivo ? (await cargador.loadAsync(new URL(archivo, import.meta.url).href)).scene : null }); } catch (e) { console.error(e); M = crearTemplo(pieza); }      // si el modelo falla, la maqueta sencilla
+        A.maqueta = M; A.caja = M.grupo; A.raiz.add(M.grupo); A.alto = M.alto; A.ancho = M.ancho * 1.15; A.caja.updateMatrixWorld(true);
         A.piezas = A.def.piezas.map((P) => (A.nodos[P.n] = { ...P, i: ETAPAS.indexOf(P.n), escala: 0 })); alCargar?.(A.def.id); continue;
       }
       const g = (await cargador.loadAsync(new URL(A.def.archivo, import.meta.url).href)).scene;
@@ -114,7 +116,7 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
   const viaje = { p: 0, v: 0, meta: 0, luz: 0, lejos: false }; let salon = null, bajando = null;
   /** Baja el código y los modelos del salón (una sola vez). */
   const cargarSalon = () => (bajando ||= import("./salon.js").then(async (m) => {
-    const s = await m.crearSalon({ E, perfil, cargador, R, C, actores, manguera }); salon = Object.assign(s, { REPISA: m.REPISA, CERCA: m.CERCA, ENCUADRE: m.ENCUADRE }); return s;
+    const s = await m.crearSalon({ E, perfil, cargador, R, C, actores, manguera }); salon = Object.assign(s, { REPISA: m.REPISA, ENCUADRE: m.ENCUADRE }); return s;
   }).catch((e) => { bajando = null; throw e; }));
   function viajar(dt) {
     const meta = salon ? viaje.meta : Math.min(viaje.meta, 0.07), pasos = Math.ceil(dt * 120), h = dt / pasos;                  // mientras baja, la cámara apenas se asoma
@@ -257,13 +259,12 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
   // de un encuadre al otro: el tamaño cambia a ritmo parejo y el centro lo acompaña, así la cámara solo retrocede
   function enfocar() {
     if (!marcos) return; const u = suave(viaje.p), S = { ...(salon?.ENCUADRE || encuadre) };
-    if (salon) { const a = limitar(marcos[1].h / marcos[1].w * S.ancho, 2.5, S.alto); S.y -= (S.alto - a) / 2 - 0.1 * (S.alto - a); S.alto = a; }      // si hay poco alto, se corta el estante y no a los alumnos
+    if (salon) { const a = limitar(marcos[1].h / marcos[1].w * S.ancho, marcos[1].h > 480 ? S.alto : 2.5, S.alto); S.y -= (S.alto - a) / 2 - 0.1 * (S.alto - a); S.alto = a; }      // si hay poco alto, se corta el estante y no a los alumnos
     const m = (k) => encuadre[k] * (S[k] / encuadre[k]) ** u, [a, b] = marcos, w = mezcla(a.w, b.w, u), h = mezcla(a.h, b.h, u);
     vista.ancho = m("ancho"); vista.alto = m("alto"); const t = !salon ? 0 : (vista.alto - encuadre.alto) / (S.alto - encuadre.alto); vista.x = mezcla(encuadre.x, S.x, t); vista.y = mezcla(encuadre.y, S.y, t); vista.el = mezcla(0.24, S.el ?? 0.24, u); vista.t = t;
     const f = Math.tan(THREE.MathUtils.degToRad(C.fov / 2)), lejos = C.userData.lejos = Math.max(vista.alto / 2 / f, vista.ancho / 2 / (f * w / h));
     C.near = lejos * 0.3; C.far = lejos + 6;      // lo justo: hay celulares con 16 bits de profundidad, y con más lo encimado parpadea
     C.aspect = w / h; const vx = mezcla(a.x, b.x, u), vy = mezcla(a.y, b.y, u); C.setViewOffset(w, h, vx, vy, ancho, alto);
-    if (salon) { const e = 2 * lejos * f / h, x = vista.x - w / 2 * e, y = h / 2 * e, z = salon.CERCA, k = 1 - z / (lejos * Math.cos(vista.el)), cy = vista.y + z * Math.tan(vista.el), X = (q) => vista.x + (q - vista.x) * k; salon.enmarcar(X(x + vx * e), X(x + (vx + ancho) * e), cy + (y - (vy + alto) * e) * k, cy + (y - vy * e) * k); }
   }
   // ---- cruzar: la cámara entra al ocular, a la flama o a la puerta de la capilla. k: 0 en la portada, 1 adentro
   const cruce = { k: 0, t: 0, dura: 0, a: new THREE.Vector3(), desde: new THREE.Vector3(), listo: null }, giroDe = new THREE.Quaternion(), giroA = new THREE.Quaternion(), M4 = new THREE.Matrix4();
@@ -328,6 +329,8 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
     saltar(p) { viaje.meta = p; viaje.p = salon ? p : 0; viaje.v = 0; acomodar(); },
     get salon() { return salon; },
     get T() { return T; },
+    /** La portada ya armada, para quien regresa: salta la entrada y solo deja caer las mantas (y que la ráfaga se lleve la de la maqueta). */
+    armar() { T = Math.max(T, REPOSO - 2.6); while (T < REPOSO) avanzar(1 / 30); },
     terminar() { while (T < REPOSO) avanzar(1 / 30); },             // con «reducir movimiento»: directo al final
   };
 }

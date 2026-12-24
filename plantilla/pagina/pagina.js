@@ -2,7 +2,7 @@
 import { movimientoReducido } from "../interactivos/kit/ajustes.js";
 import { crearEscena } from "./escena.js";
 import { crearPop } from "./sonido.js";
-import { RAFAGA } from "./elenco.js";
+import { RAFAGA, REPOSO } from "./elenco.js";
 import { suave } from "./ritmo.js";
 
 const $ = (id) => document.getElementById(id), T = window.TEXTOS, lienzo = $("lienzo"), marco = $("escenario"), url = new URLSearchParams(location.search);
@@ -10,11 +10,21 @@ const quieto = movimientoReducido(), prueba = url.has("prueba");      // ?prueba
 const pop = crearPop(), raton = matchMedia("(hover: hover)").matches;
 let S, pausada = quieto, visible = true, antes = 0, raf = 0;
 
-const vivo = () => S && !pausada && visible && !document.hidden && !prueba;
+// ---- quien regresa el mismo día encuentra la portada ya armada, cada vez con un detalle distinto. Se guarda solo en este aparato: el día y cuántas veces
+const HOY = new Date().toDateString(), DETALLES = ["balanza", "mechero", "estereoscopio", "probeta"]; let veces = 0;
+try { const g = JSON.parse(localStorage.getItem("amoxtli-portada")); if (g?.dia === HOY) veces = +g.veces || 0; } catch { /* sin permiso para guardar: siempre es la primera vez */ }
+const apuntar = (n, mas = {}) => { try { localStorage.setItem("amoxtli-portada", JSON.stringify({ ...JSON.parse(localStorage.getItem("amoxtli-portada")), dia: HOY, veces: n, ...mas })); } catch { /* sin permiso o sin espacio: igual */ } };
+/** Guarda la portada armada, a baja resolución, para enseñarla al instante la próxima vez. */
+function retratar(n) {
+  if (S.viaje.p || cruzando) return; S.dibujar(); const c = document.createElement("canvas"), k = Math.min(1, 780 / lienzo.width), w = innerWidth, h = innerHeight; c.width = lienzo.width * k; c.height = lienzo.height * k; c.getContext("2d").drawImage(lienzo, 0, 0, c.width, c.height);
+  c.toBlob((b) => { if (!b || b.size > 5e5) return; const f = new FileReader(); f.onload = () => apuntar(n, { foto: f.result, w, h }); f.readAsDataURL(b); }, "image/webp", 0.8);
+}
+const repite = veces > 0 && !prueba && !quieto; let armando = repite, vista = repite;
+const vivo = () => S && !armando && !pausada && visible && !document.hidden && !prueba;
 function cuadro(ahora) {
   raf = 0; if (!vivo()) return;
   const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora;
-  if (dt > 0) { S.avanzar(dt); S.dibujar(dt); S.Q.cuadro(ahora); S.afinar(); invitar(); alumbrar(); }
+  if (dt > 0) { S.avanzar(dt); S.dibujar(dt); S.Q.cuadro(ahora); S.afinar(); invitar(); alumbrar(); if (!vista && S.T > REPOSO) { vista = true; apuntar(1); retratar(1); } }
   raf = requestAnimationFrame(cuadro);
 }
 // la tecla se asoma sola: una vez cuando le llega la ráfaga y después muy de vez en cuando, nunca al mismo paso
@@ -68,7 +78,7 @@ function botonesSalon() {
         const q = S.salon.tocar(id); if (!q) return; pop.tela();
         if (q === "destapa") { callar(); b.remove(); const h = $("historia"), l = S.lugaresSalon()[id]; h.style.setProperty("--x", l.x + l.w / 2 + "px"); h.style.setProperty("--y", l.y + "px"); h.classList.add("puesta"); if (b === document.activeElement || !raton) h.focus({ preventScroll: true }); }
         else { vistas.add(id); nombrar(id, 2600); placa.textContent = T.enConstruccion; b.setAttribute("aria-label", nombre(id)); }
-        if (pausada) { for (let i = 0; i < (q === "destapa" ? 100 : 36); i++) S.salon.avanzar(1 / 30); S.dibujar(); }
+        if (pausada) { for (let i = 0; i < (q === "destapa" ? 100 : 36); i++) S.salon.avanzar(1 / 30); S.dibujar(); if (q === "destapa") setTimeout(() => { if (!pausada) return; for (let i = 0; i < 420; i++) S.salon.avanzar(1 / 30); S.dibujar(); }, 9000); }
       };
       marco.append(b);
     }
@@ -81,24 +91,41 @@ const mundo = $("mundo"), MUNDOS = {
   mechero: { fondo: "url(mundos/flama.svg)", forma: (r, x, y) => `ellipse(${r * 0.62}px ${r}px at ${x}px ${y}px)` },
   templo: { fondo: "url(../../historia/tenochtitlan/pagina/img/templo-pintada-960.webp)", forma: (r, x, y) => `polygon(${x - r}px ${y - r}px, ${x + r}px ${y - r}px, ${x + r}px ${y + r}px, ${x - r}px ${y + r}px)` },
 };
-let cruzando = false;
-async function cruzar(id, a) {
-  cruzando = true; callar(); inicio.classList.add("cruzando"); pop.tela(); const M = MUNDOS[id], luzLista = pedir(id);
-  await S.cruzar(id); await Promise.race([luzLista, new Promise((r) => setTimeout(r, 500))]);
+let cruzando = false, ida = null; const espera = $("espera");
+function avisar(estado, a) {
+  $("espera-t").innerHTML = estado === "abriendo" ? '<span class="girando" aria-hidden="true"></span>' : ""; $("espera-t").append(estado === "abriendo" ? T.abriendo : navigator.onLine ? T.noAbre : T.sinInternet);
+  espera.dataset.estado = estado; $("espera-si").onclick = () => ir(a, false); if (!espera.open) espera.showModal();
+}
+/** Abre un tema. Su página se pide mientras la cámara cruza: si tarda, se dice y se puede volver; si no llega, se regresa aquí y se ofrece otra vez. */
+function ir(a, conCruce = true) {
+  if (ida) return; const yo = ida = { corte: new AbortController(), llego: false, sale: false }, id = a.dataset.mundo;
+  if (conCruce) yo.lento = setTimeout(() => { if (!yo.llego) avisar("abriendo", a); }, 1500); else avisar("abriendo", a);
+  yo.tope = setTimeout(() => yo.corte.abort(), 30000);
+  const pagina = fetch(a.href, { cache: "no-cache", signal: yo.corte.signal }).then(async (r) => { if (!r.ok) throw new Error(a.href + " " + r.status); await r.text(); yo.llego = true; });
+  const cruce = conCruce && id && S && !quieto && !pausada && S.actores.find((A) => A.def.id === id)?.piezas ? cruzar(id) : null;
+  Promise.all([pagina, cruce]).then(() => { if (ida !== yo) return; yo.sale = true; yo.lento = setTimeout(() => avisar("abriendo", a), 500); location.href = a.href; }, () => { if (ida !== yo) return; regresar(); avisar("fallo", a); });
+}
+async function cruzar(id) {
+  const yo = ida; cruzando = true; callar(); inicio.classList.add("cruzando"); pop.tela(); const M = MUNDOS[id], luzLista = pedir(id);
+  await S.cruzar(id); if (!await Promise.race([luzLista, new Promise((r) => setTimeout(r, 500))]) || ida !== yo) return;      // si el dibujo del otro lado no llegó, la cámara se queda en la puerta: nunca un fondo vacío
   const I = llego ? marcoSalon() : marco.getBoundingClientRect(), x = I.left + I.width / 2, y = I.top + I.height / 2, todo = Math.hypot(innerWidth, innerHeight) * 1.25;
   mundo.style.backgroundImage = M.fondo; mundo.style.transformOrigin = `${x}px ${y}px`; mundo.classList.add("abierto");
-  mundo.animate([{ clipPath: M.forma(6, x, y), transform: "scale(1.5)" }, { clipPath: M.forma(todo * 0.16, x, y), transform: "scale(1.22)", offset: 0.45 }, { clipPath: M.forma(todo, x, y), transform: "scale(1)" }], { duration: 760, easing: "cubic-bezier(.5, 0, .2, 1)", fill: "forwards" }).finished.then(() => { if (cruzando) location.href = a.href; }, () => {});
+  await mundo.animate([{ clipPath: M.forma(6, x, y), transform: "scale(1.5)" }, { clipPath: M.forma(todo * 0.16, x, y), transform: "scale(1.22)", offset: 0.45 }, { clipPath: M.forma(todo, x, y), transform: "scale(1)" }], { duration: 760, easing: "cubic-bezier(.5, 0, .2, 1)", fill: "forwards" }).finished;
 }
-function regresar() { if (!cruzando) return; cruzando = false; for (const x of mundo.getAnimations()) x.cancel(); mundo.classList.remove("abierto"); inicio.classList.remove("cruzando"); S?.volver(); S?.dibujar(); }
-const pedir = (id) => { const u = /url\((.*)\)/.exec(MUNDOS[id].fondo)[1], i = new Image(); i.src = u; return i.decode().catch(() => {}); };
+/** Deshace la ida, vaya donde vaya: con «Volver», con Escape, con el botón de regresar o al volver de la pieza. */
+function regresar() {
+  if (ida) { const yo = ida; ida = null; clearTimeout(yo.lento); clearTimeout(yo.tope); yo.corte.abort(); if (yo.sale) stop(); } if (espera.open) espera.close();
+  if (!cruzando) return; cruzando = false; for (const x of mundo.getAnimations()) x.cancel(); mundo.classList.remove("abierto"); inicio.classList.remove("cruzando"); S?.volver(); S?.dibujar();
+}
+const pedir = (id) => { const u = /url\((.*)\)/.exec(MUNDOS[id].fondo)[1], i = new Image(); i.src = u; return i.decode().then(() => true, () => false); };
 function entradas() {
-  for (const a of document.querySelectorAll("[data-mundo]")) {
-    const id = a.dataset.mundo;
-    a.addEventListener("click", (e) => { if (!S || quieto || pausada || prueba || cruzando || e.button || e.ctrlKey || e.metaKey || e.shiftKey || !S.actores.find((A) => A.def.id === id)?.piezas) return; e.preventDefault(); cruzar(id, a); });
+  for (const a of document.querySelectorAll("[data-mundo], .entrar")) {
+    const id = a.dataset.mundo; a.addEventListener("click", (e) => { if (prueba || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); ir(a); }); if (!id) continue;
     const avisa = () => { pedir(id); if (S && !llego && !cruzando && !S.actores.find((A) => A.def.id === id)?.manta?.puesta) S.tocar(id); };      // lo que nombra el botón responde: así se sabe por dónde se entra
     if (raton) a.addEventListener("pointerenter", avisa); a.addEventListener("focus", () => { if (a.matches(":focus-visible")) avisa(); });
   }
-  addEventListener("pageshow", regresar); addEventListener("keydown", (e) => { if (e.key === "Escape") regresar(); });
+  addEventListener("pageshow", (e) => { if (e.persisted) { if (ida) ida.sale = false; regresar(); } }); addEventListener("keydown", (e) => { if (e.key === "Escape") regresar(); });
+  espera.addEventListener("cancel", (e) => { e.preventDefault(); regresar(); }); $("espera-no").onclick = regresar;      // «cancel» también es el botón de regresar del celular
 }
 function medir() { if (S) { S.medir(); botones(); if (llego) botonesSalon(); S.dibujar(); } }
 /** El título viaja de su lugar en la portada a la cápsula de arriba: aquí se mide cuánto. */
@@ -150,7 +177,7 @@ async function empezar() {
   if (raton) addEventListener("pointermove", (e) => { S.puntero.x = e.clientX / innerWidth * 2 - 1; S.puntero.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   // en el celular, el dedo que recorre también mueve tantito los planos
   addEventListener("touchmove", (e) => { S.puntero.x = (e.touches[0].clientX / innerWidth * 2 - 1) * 0.8; }, { passive: true }); addEventListener("touchend", () => { S.puntero.x = 0; }, { passive: true });
-  entradas(); $("mandos").hidden = false; poner(quieto);
+  $("mandos").hidden = false; poner(quieto);
   const son = (si) => { pop.activar(si); $("sonido").setAttribute("aria-pressed", si); rotular($("sonido"), si ? T.sonidoSi : T.sonidoNo); };
   son(false); $("sonido").onclick = () => { son(!pop.activo); pop.sonar(0.2, 0); };
   $("pausa").onclick = () => poner(!pausada);
@@ -159,12 +186,17 @@ async function empezar() {
   paso.onpointerenter = paso.onfocus = () => S.cargarSalon().catch(() => {});      // se adelanta a la bajada cuando ya casi lo toca
   for (const b of document.querySelectorAll(".entrar, .mandos button, .paso")) b.addEventListener("pointerdown", () => pop.sonar(0.75, 0, true));
   const carga = S.cargar();
+  if (repite) {
+    inicio.classList.add("armando"); $("completa").hidden = false; $("completa").setAttribute("aria-label", T.completa); $("completa").onclick = () => { apuntar(0); location.reload(); };
+    carga.then(() => { S.armar(); asoma = S.T + 6; armando = false; S.dibujar(); inicio.classList.remove("armando"); performance.mark("armada"); setTimeout(() => $("foto").remove(), 400); seguir(); setTimeout(() => { if (!pausada && !llego) S.tocar(DETALLES[(veces - 1) % DETALLES.length]); botones(); }, 700); apuntar(veces + 1); if ($("foto").hidden) retratar(veces + 1); }, () => {});
+  }
   if (quieto || prueba) { await carga; if (quieto) S.terminar(); S.dibujar(); }
   document.fonts?.ready.then(() => { guiar(); alumbrar(); medir(); });
   // vidrio sin desenfoque en equipos lentos: el desenfoque sobre 3D en movimiento es de lo que más cuesta
   setInterval(() => nitido(), 1500); nitido();
-  window.__pagina = S; window.__alumbra = alumbrar; await carga; medir(); recorrer(); S.completa = true;
+  window.__pagina = S; window.__alumbra = alumbrar; await carga; pedir("microscopio"); pedir("mechero"); medir(); recorrer(); S.completa = true;
 }
+entradas();
 empezar().catch((e) => {
   console.error("inicio:", e); lienzo.hidden = true; for (const b of document.querySelectorAll(".toque, .mandos, .paso")) b.hidden = true; caja.style.height = "";
 });

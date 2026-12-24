@@ -258,11 +258,20 @@ La cámara ve de frente. Medidas en metros de la escena; x a la derecha, z hacia
 
 | Plano | Izquierda | Centro | Derecha |
 |---|---|---|---|
-| Fondo (z −0.85) | batas colgadas (−2.0), extintor (−1.66), pizarrón con una célula y reloj con la hora real (−1.2) | estante: arriba globo, molécula, embudo en su soporte y una manta; en la repisa, los instrumentos y la maqueta; abajo, frascos | ventana con la luz de la hora, planta y semillas (1.2), botiquín (1.9), mueble con tarja (2.0) y lavaojos (2.3) |
+| Fondo (z −0.85) | batas colgadas (−2.0), extintor (−1.66), pizarrón con una célula y reloj con la hora real (−1.2) | estante: arriba globo, molécula, embudo en su soporte y una manta; en la repisa, los instrumentos y la maqueta; abajo, frascos | ventana con su patio, planta y semillas (1.2), botiquín (1.9), mueble con tarja (2.0) y lavaojos (2.3) |
 | Medio (z 0.7 a 1.7) | quien usa el microscopio | quien tiene el matraz y quien pesa; en la mesa, gradilla, lupa y minerales; debajo, mochilas | quien anota, en su silla de ruedas |
-| Cerca (z 3.1) | vidrio desenfocado, abajo | nada: ahí se ve la mesa | hojas desenfocadas, arriba |
+| Cerca | la mesa con quienes trabajan | la mesa | la silla de ruedas. Las formas desenfocadas de primer plano se quitaron el 23 dic: con la luz horneada se leían como una mancha |
 
 - **Recorridos:** el pasillo entre el estante (termina en z 0.47) y la mesa (empieza en 0.87) queda libre; la silla de ruedas entra por la derecha sin mover nada.
-- **Mantas:** cinco, de forma, color y altura distintos: estereoscopio y balanza (se quitan), telescopio y calorímetro (se levantan y dicen «En construcción») y la maqueta. Al tocar la maqueta desde el salón, atardece y se abre la entrada a Tenochtitlan.
+- **Mantas:** cinco, de forma, color y altura distintos: estereoscopio y balanza (se quitan), telescopio y calorímetro (se levantan y dicen «En construcción») y la maqueta. Al tocar la maqueta desde el salón, atardece unos segundos, vuelve la mañana y se abre la entrada a Tenochtitlan.
 - **Lo que no se puso:** la campana de extracción y la lámina de la célula. La primera tapaba la ventana y la segunda repetía el dibujo del pizarrón.
 - **La hoja que se lee** va pegada a la orilla de abajo en todos los tamaños: el salón usa todo el ancho.
+
+## 17. Ventana, luz y visita repetida (23 dic)
+
+- **Siempre es una mañana clara.** La ventana ya no sigue la hora del aparato; el reloj de la pared sí. El atardecer solo sale al tocar la maqueta de Tenochtitlan: llega en 2.6 s, dura 9 y se va en 4 (`OCASO`, en `salon.js`).
+- **La ventana es un hueco en el muro**, con marco y grosor. Detrás hay tres imágenes modeladas en Blender: cielo con nubes de volumen, árboles y patio. Cada una se recorre distinto con la cámara (0.105, 0.06 y 0.025, en `FS_FUERA` de `cuarto.js`).
+- **La luz está horneada**: pared, mesa, piso, repisa y cubierta reciben el sol de una ventana que queda fuera de cuadro, a la izquierda. El sol directo va aparte para apagarlo en la tarde. Cómo rehacerla: `plantilla/pagina/horno/LEEME.md`.
+- **Lo que cuelga de la pared está pintado en ella.** Antes eran formas; ahora no gastan triángulos, y de ahí sale el lugar para la maqueta de G ([maqueta.md](maqueta.md)).
+- **Quien regresa el mismo día** encuentra la portada armada. Cada visita trae otro detalle: se destapa la balanza, la flama se pone azul, se destapa el estereoscopio o burbujea la probeta. «Ver cómo se arma» la repite completa. Primero se ve una foto de la portada, y el 3D la releva al cargar. El aparato guarda solo el día, cuántas veces y esa foto; nada sale de él.
+- **Entradas.** Si la pieza tarda más de 1.5 s sale «Abriendo…» con «Volver». Si no llega, la cámara regresa y ofrece «Intentar de nuevo». El dibujo del otro lado solo se abre cuando ya bajó.
