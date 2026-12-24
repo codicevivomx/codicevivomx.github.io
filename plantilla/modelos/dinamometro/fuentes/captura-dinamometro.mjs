@@ -4,7 +4,7 @@
 //     node plantilla/modelos/dinamometro/fuentes/captura-dinamometro.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\dinamometro-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ (por defecto plantilla/interactivos/).
-//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras
+//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras | niveles
 // Revisa: arranque sin errores, toques reales en el 3D (colgar, leer de cerca, la tuerca, jalar, al platillo, las pesitas
 // y la lupa), cada error con su consecuencia y su conteo, Guíame completa con toques y respuestas escritas (prueba del
 // alumno nuevo: flecha y contorno visibles, nada cortado), Conocer, Ponte a prueba, los dos retos y la evidencia.
@@ -16,6 +16,8 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { PIEZAS } from "./armar-paquetes.mjs";
+import { huellaDe, NIVELES } from "../../kit-instrumentos/fuentes/juntar-paquetes.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
@@ -147,6 +149,8 @@ async function equilibrar() {                        // como un alumno: la grand
   const igual = (a, b) => { try { return readFileSync(a).equals(readFileSync(b)); } catch { return false; } };
   const malas = COPIAS.filter(([de, a]) => !igual(de, join(PAGINA, a))).map(([, a]) => a);
   anota("la página trae copias idénticas de los datos, la portada y los 3 .glb", malas.length === 0, { malas });
+  const H = JSON.parse(readFileSync(join(PAGINA, "niveles.json"), "utf8")).huellas, viejos = NIVELES.filter((n) => H[n] !== huellaDe(PIEZAS, n));
+  anota("los paquetes de los tres niveles salen de los modelos de hoy (si no: node armar-paquetes.mjs)", !viejos.length, { viejos });
 }
 
 if (va("arranque")) {
@@ -246,7 +250,7 @@ if (va("errores")) {
   await evalua("__dinamometro.empezarDe({ en_platillo: 'aluminio' }); __dinamometro.irPaso(8)"); await quieto();
   r = await escribir("60");
   anota("leer la balanza sin equilibrio: no se acepta, se cuenta y la flecha va a la pesa que falta", /aguja/.test(r) && (await errores("sin_equilibrio")) === 1 && /jinete_/.test((await T("guia()")).control), { r, c: (await T("guia()")).control });
-  await evalua("__dinamometro.moverPesa('jinete_100', 63, false); __dinamometro.moverPesa('jinete_10', 3.3)"); await quieto();
+  await evalua("__dinamometro.moverPesa('jinete_100', 63.88, false); __dinamometro.moverPesa('jinete_10', 3.3)"); await quieto();
   await hastaQue(async () => !!(await E("fiel_quieto")), 8000);
   r = await escribir("66.3");
   anota("pesa entre dos muescas: no se acepta y se cuenta", /muescas/.test(r) && (await errores("entre_muescas")) === 1, { r });
@@ -467,6 +471,29 @@ if (va("extras")) {
   await evalua("__dinamometro.abrirTabla(false)");
   await evalua("document.getElementById('b-sonido').click()"); await w(300);
   anota("el botón de sonido lo prende", await evalua("__dinamometro.sonido()"));
+}
+
+// ---------------------------------------------------------------- Tlahcuilo: la misma práctica en los tres niveles (cel de 433 px)
+if (va("niveles")) {
+  for (const n of NIVELES) {
+    await abrir(433, 960, true, `?captura=1&calidad=${n}`);
+    await hastaQue(async () => (await T("tla().nivel")) === n && !(await T("tla().cambiando")), 12000); await w(400);
+    anota(`${n}: la mesa se dibuja en su nivel`, (await T("tla().nivel")) === n, { nivel: await T("tla().nivel"), historia: (await T("tla().historia")).map((h) => `${h.que} ${h.nivel || ""}`) });
+    await foto(`nivel-${n}-mesa.png`);
+    await arrastrarDe("obj:laton", "punto_gancho"); await tocarEn("tubo"); await w(900);
+    anota(`${n}: con el dedo se cuelga el latón y marca 2.03 N`, (await E("colgado")) === "laton" && Math.abs((await T("DISCO.x")) - 2.03) < 0.01, { x: await T("DISCO.x") });
+    await foto(`nivel-${n}-disco.png`);
+    await vista("completa"); await arrastrarDe("obj:laton", "platillo"); await vista("balanza"); await equilibrar();
+    anota(`${n}: con el dedo se equilibra la balanza`, (await T("estado()")).en_equilibrio === true, { g: (await T("estado()")).lectura_balanza });
+    await foto(`nivel-${n}-balanza.png`);
+  }
+  await abrir(433, 960, true, "?captura=1"); await arrastrarDe("obj:hierro", "punto_gancho");
+  const antes = await T("estado()");
+  for (const n of ["ligera", "deluxe", "alta"]) {
+    await evalua(`(__dinamometro.tla().elegir("${n}"), true)`); await hastaQue(async () => (await T("tla().nivel")) === n && !(await T("tla().cambiando")), 12000);
+    const s = await T("estado()");
+    anota(`cambiar a ${n} a media práctica no mueve nada`, (await T("tla().nivel")) === n && s.colgado === "hierro" && Math.abs(s.lectura_N - antes.lectura_N) < 0.01, { nivel: await T("tla().nivel"), N: s.lectura_N });
+  }
 }
 
 console.log("\n" + res.filter((r) => r.ok).length + " de " + res.length + " pruebas bien");
