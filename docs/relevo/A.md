@@ -71,6 +71,12 @@
   `node $T "captura-demo" "SOLO=base,guia,revolver node $M/captura-demo.mjs <carpeta>"`.
 - GitHub: `npm run -s github`. Capturas: `C:/Users/Gato/AppData/Local/Temp/carril-A/`.
 ## Siguiente paso
-Terminar las pruebas con dedos de Maitl (Falta, primer punto), corregir lo que salga y mandar a Gato las hojas de antes y después.
-Con su visto bueno, avisar a D que integre la rama; si pide cambios, casi todo está en `kit/demo.css`.
-Capturas: `capturas-interfaz.mjs` y `hoja-antes-despues.mjs`.
+Avance del encargo de la mañana: paso 2 (propuesta) hecho; paso 4, `amoxtli-reunion/A.md` con mis ideas y la pieza más cercana.
+1. **Pruebas con dedos de Maitl** (paso 1). Las corre `scratchpad/fila.sh` sobre la copia `wt-obj`, leyendo `fila.txt`; resultados en
+   `scratchpad/f-<nombre>.log`. Si la fila ya no corre: `bash C:/Users/Gato/AppData/Local/Temp/claude/s/244424731381/scratchpad/fila.sh`
+   en segundo plano (una sola a la vez). Corregir lo que salga y avisar a C en `docs/carriles/A.md` que las etapas pasaron con dedos.
+2. **Mechero en PC:** `f-nueva2.log` trae la medición; si se confirma, pedir a C la condición en su `verTodo` (mechero y separación).
+3. **Hojas de antes y después** con `carril-A/nueva`: mirarlas y mandarlas a Gato con SendUserFile.
+4. **Reunión:** comentar los archivos de los demás en `A.md` (una idea que apoyo, una que mejoraría y un riesgo, por chat). Si ya están
+   los otros seis, hacer `RESUMEN.md`.
+5. Reporte final, con la regla que todavía no se cumple.
