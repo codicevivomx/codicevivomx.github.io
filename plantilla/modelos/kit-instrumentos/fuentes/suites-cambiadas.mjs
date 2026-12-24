@@ -27,7 +27,7 @@ const SUITES = {
 };
 const MODELO = { microscopio: "microscopio-demo", "tiras-ph": "ph" };       // carpeta de modelos/ → pieza, cuando no se llaman igual
 const OLLIN = K("probar-ollin.mjs"), OLLIN_PAGINA = K("probar-ollin-pagina.mjs"), CALOR = K("probar-referencias-calor.mjs");                                         // el motor: en node, sin Chrome
-const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs"), K("probar-amatl.mjs")];
+const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs"), K("probar-amatl.mjs"), K("probar-por-que.mjs")];
 
 // 22 dic 2026 (carril D): suites que pasan de 30 min se corren en tandas, cada una con su Chrome nuevo (env TANDA=1..n)
 const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2, [SUITES["microscopio-demo"]]: 4 };          // la del microscopio ya traía sus 4 tandas (16 dic)

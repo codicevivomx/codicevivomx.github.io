@@ -1,0 +1,120 @@
+{
+  "pieza": "balanza",
+  "nombre": "Balanza granataria",
+  "conectado": false,
+  "momentos": [
+    {
+      "id": "poner_en_cero",
+      "sale": {
+        "paso": "ajustar",
+        "error": "sin_cero"
+      },
+      "titulo": "¿Por qué ajustar el cero?",
+      "que_paso": "Si el fiel, la aguja del brazo, no empieza en la raya, todo lo que peses sale mal.",
+      "por_que": "La balanza ya estaba inclinada antes de poner nada. Ese error se cuela en cada medida.",
+      "regla": "Un aparato que empieza mal se equivoca igual cada vez. Repetir no lo arregla; ajustar el cero, sí.",
+      "fuentes": [
+        "smu",
+        "carolina_error"
+      ]
+    },
+    {
+      "id": "palanca",
+      "sale": {
+        "paso": "p10"
+      },
+      "titulo": "¿Cómo una pesa chica equilibra tanto?",
+      "que_paso": "La pesa no cambió: solo la moviste, y el brazo se equilibró.",
+      "por_que": "Mientras más lejos está del punto donde gira el brazo, más lo hace girar. Por eso cada lugar vale un número distinto.",
+      "regla": "Se llama palanca y funciona como un sube y baja: importa cuánto pesa algo y qué tan lejos está del centro.",
+      "fuentes": [
+        "os_palanca"
+      ]
+    },
+    {
+      "id": "de_grande_a_chica",
+      "sale": {
+        "paso": "p500",
+        "error": "orden_pesas"
+      },
+      "titulo": "¿Por qué empezar por la grande?",
+      "que_paso": "Si empiezas por la pesa chica, llega a su tope y la aguja ni se acerca a la raya.",
+      "por_que": "La grande avanza de 100 en 100 gramos y la mediana, de 10 en 10. La chica marca lo que falta.",
+      "regla": "Primero te acercas y luego afinas. Si el brazo baja de más, te pasaste: regresa la pesa un lugar.",
+      "fuentes": [
+        "smu"
+      ]
+    },
+    {
+      "id": "ojos_a_la_altura",
+      "sale": {
+        "paso": "altura",
+        "error": "paralaje"
+      },
+      "titulo": "¿Por qué agacharte?",
+      "que_paso": "Desde arriba, el fiel, la aguja del brazo, parecía estar en otro lugar.",
+      "por_que": "Entre la aguja y la raya hay un espacio. Si miras inclinado, la aguja parece correrse.",
+      "regla": "Se llama error de paralaje. Se evita mirando de frente, igual que cuando lees el agua en una probeta.",
+      "fuentes": [
+        "wiki_paralaje",
+        "nist_menisco"
+      ]
+    },
+    {
+      "id": "pesar_caliente",
+      "sale": {
+        "error": "caliente"
+      },
+      "titulo": "¿Por qué no pesarlo caliente?",
+      "que_paso": "La aguja no se queda quieta y el número cambia solo.",
+      "por_que": "El objeto calienta el aire que lo rodea. Ese aire sube y mueve el platillo.",
+      "regla": "El aire caliente pesa menos que el frío del mismo tamaño, y por eso sube. Espera a que el objeto se enfríe.",
+      "fuentes": [
+        "chemedx",
+        "os_conveccion"
+      ]
+    },
+    {
+      "id": "pesar_por_diferencia",
+      "sale": {
+        "error": "directo_al_platillo",
+        "paso": "restar"
+      },
+      "titulo": "¿Por qué pesar el vidrio vacío?",
+      "que_paso": "Pesaste el vidrio solo, luego con la sal, y restaste.",
+      "por_que": "La balanza pesa todo junto: no sabe qué es vidrio y qué es sal. La resta quita el vidrio.",
+      "regla": "La masa del total es la suma de sus partes. Si le quitas la del recipiente, queda la de lo que pusiste dentro.",
+      "fuentes": [
+        "libre_masa"
+      ]
+    },
+    {
+      "id": "esperar_al_fiel",
+      "sale": {
+        "error": "leer_moviendose"
+      },
+      "titulo": "¿Por qué esperar?",
+      "que_paso": "La aguja subía y bajaba: el número que veías todavía no era el bueno.",
+      "por_que": "El brazo se pasa de su lugar y regresa varias veces. Unos imanes lo van frenando hasta que se detiene.",
+      "regla": "Se lee cuando está quieto. Los imanes solo frenan lo que se mueve: ya quieto, no cambian la medida.",
+      "fuentes": [
+        "ohaus"
+      ]
+    },
+    {
+      "id": "masa_en_la_luna",
+      "sale": {
+        "paso": "leer"
+      },
+      "titulo": "¿Mediría lo mismo en la Luna?",
+      "que_paso": "Sumaste lo que marcan las pesas y salió la masa, en gramos.",
+      "por_que": "En la Luna todo pesa menos: el objeto y también las pesas del brazo. Se siguen equilibrando en el mismo lugar.",
+      "regla": "La masa es cuánta materia tiene algo y no cambia de un lugar a otro. El peso es el jalón de la gravedad, y ese sí cambia.",
+      "fuentes": [
+        "os_masa",
+        "wiki_balanza",
+        "nasa_masa"
+      ]
+    }
+  ]
+}
