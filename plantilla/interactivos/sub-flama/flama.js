@@ -46,7 +46,7 @@ function poner(f) {
   $("lectura").hidden = f !== "dentro" && f !== "pregunta"; $("salir").hidden = f !== "dentro" && f !== "pregunta"; $("regresar").hidden = !$("salir").hidden;
   for (const id of ["m-dentro", "m-punta"]) $(id).hidden = f !== "final"; $("rayas").style.display = f === "final" ? "" : "none";
   if (f === "afuera") dice("¿Por qué no se prende este cerillo?", "Está en medio de la flama.");
-  if (f === "dentro") { dice("Aquí adentro no hay fuego.", "Solo gas que sube y todavía no arde."); navigator.vibrate?.(15); }
+  if (f === "dentro") { dice("Aquí adentro no hay fuego.", "El fuego es la pared. Aquí solo sube gas."); navigator.vibrate?.(15); }
   if (f === "pregunta") dice("¿Cómo prendes el cerillo?", "¿Con más gas o con menos? Pruébalo.");
   if (f === "prendio") dice("¡Con menos gas se prendió!", "");
   medir();
@@ -100,7 +100,8 @@ function camara(dt) {
   tan = mezcla(t0, tope(0.80 / Math.min(asp, 1), 0.80, 1.3), s);
   const m = [0, mezcla(yc, asp < 1 ? 1.85 : 1.55, s), 0], f = m.map((v, i) => v - ojo[i]), n = Math.hypot(...f); for (let i = 0; i < 3; i++) f[i] /= n;
   const rl = Math.hypot(f[0], f[2]), d = [-f[2] / rl, 0, f[0] / rl], u = [d[1] * f[2] - d[2] * f[1], d[2] * f[0] - d[0] * f[2], d[0] * f[1] - d[1] * f[0]];
-  ejes.set([...d, ...u, -f[0], -f[1], -f[2]]); desp = [va.cx, va.cy];
+  const la = (quieto ? 0.16 : 0.16 + 0.035 * Math.sin(T * 0.6)) * s, cl = Math.cos(la), sl = Math.sin(la);          // por dentro la mirada va ladeada: el cerillo a un lado y la punta al otro
+  ejes.set([...d.map((v, i) => v * cl + u[i] * sl), ...u.map((v, i) => v * cl - d[i] * sl), -f[0], -f[1], -f[2]]); desp = [va.cx, va.cy];
 }
 /** punto del mundo → px de la pantalla */
 function enPantalla(p) {
