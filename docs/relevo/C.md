@@ -1,9 +1,9 @@
-# Relevo del carril C (23 dic 2026, 20:50)
+# Relevo del carril C (24 dic 2026, 00:00)
 
 ## Quién soy
 - Carril C: mechero, separación, termómetro, balanza y demás piezas de química. Responde en español de México, corto.
 - Carpeta: `c:\Users\Gato\Documents\biblioteca-C`, rama `piezas/quimica-completa`. Segunda carpeta: `C:\Users\Gato\Documents\biblioteca-C-sep` (rama `piezas/separacion-rapida`, limpia; su node_modules es un enlace al de biblioteca-C).
-- Último commit de trabajo: `b4cb4fee` (une integracion/ronda-3). NO está subido. En GitHub sigue `08655af3`.
+- Último commit de trabajo: `758a276e` (interfaz 1.0). Mira con `git status -sb` si ya está subido.
 - Puertos: separación 8023, gestos 8025, Maitl del mechero 8033 (variable PUERTO); mechero y termómetro, sin confirmar (están en su captura). turno.mjs suma un desfase en el segundo turno.
 - Congeladas: `piezas/mechero-niveles` y `piezas/separacion-niveles`.
 
@@ -11,6 +11,8 @@
 1. Revisar una vez la corrida de GitHub y arreglar lo rojo mío. 2. Paso 5, agua del tubo en Ollin. 3. Mechero: Tlamatini, Amatl y «¿Por qué?» con
 los archivos de E (rama `motores/por-que`); el aviso de gas solo cuando su texto diga «avisa y sal». 4. Separación: lo mismo; la cuenta única de
 líquidos, después. 5. Plan corto para pasar la mano del mechero y la balanza a Maitl, sin hacerlo. Declarar en `motores.json` lo que no aplique.
+6. (Añadido el 23 dic) Interfaz 1.0 (`docs/adoptar-interfaz.md`) en mechero, separación y balanza, solo lo propio de mis páginas; lo del kit lo hace A.
+No cambia cómo funciona nada; si falta una pieza, se pide a F. Se revisa a 390, PC y proyector.
 Un commit por paso, solo a `piezas/quimica-completa`. Sin main, sin force, sin PR. Reporte corto: tiempos antes y después, textos para aprobar,
 qué falló y qué no se probó.
 
@@ -23,6 +25,9 @@ qué falló y qué no se probó.
    `mechero.js`; `mechero/hallazgos.js` lo comparte separación. Sin conectar: los textos `fuga` y `dentro_del_cono` (pedido 14 a E).
 4. **Separación, lo mismo.** `prepararMotores()` y `porquePaso()` en `separacion.js`. Falta la cuenta única de líquidos en Ollin.
 5. Plan de la mano: `docs/plan-mano-maitl.md`. `motores.json` en clasifica y vacunas (Maitl, Ollin y Tlahcuilo no aplican).
+6. **Interfaz 1.0.** Las tres páginas enlazan `fundamentos.css` y `puente.css` y llevan `<body class="… ax" data-tema="claro">`. Antes y después:
+   `docs/carriles/C-capturas/interfaz/`. También: «Controles alternativos» ya no tapa «Resumen» en PC (y la cámara no lo cuenta como estorbo:
+   `evitar()`), el panel de la balanza se ve completo, y la lista de pasos de separación lleva solo números en PC.
 
 ## Decisiones vigentes de Gato
 - Gas: CUALQUIER gas sin flama es un error, también a 20°; ningún texto dice que poca apertura es segura; ventilar toma tiempo y se ve; 1.7 s y 7.9 s son calibración y no se muestran; cerillo 18 s, un solo dato, calibración.
@@ -48,11 +53,21 @@ qué falló y qué no se probó.
 - Fila: `node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs --estado`.
 
 ## Pedidos abiertos con otros chats
-- A D: 11 y 12 en docs/carriles/C.md (12: que Ollin dé llamarada también arriba de 9.5 %). El 13 (derramar) aún no está escrito allá.
+En `docs/carriles/C.md`:
+- D: 11, 12, 13 y **17 (urgente: las pruebas del kit no encuentran `/interfaz/` y revisan mis páginas sin estilo)**.
+- E: 14 (texto del gas, «avisa y sal»), 15 y 16.
+- A: 18 (avisar cuando el kit enlace la interfaz, para quitar mis enlaces).
 
 ## Qué leer y qué no
-- Sí: docs/lecciones.md, docs/ollin-piezas.md, docs/plan-mechero-motores.md; practicas.js líneas 29–42, 140–160, 307–345 y 480–600; quemador.js `paso` y `reiniciar`; mechero.js `cuadro`, `calorCercaDe` y `empezarDe`.
-- No completos, por largos: mechero.js, captura-mechero.mjs, termico.js, mechero.json, kit/demo.css. Usa Grep.
+- Sí: docs/lecciones.md, docs/adoptar-interfaz.md, docs/plan-mechero-motores.md, docs/plan-mano-maitl.md; en mechero.js `prepararMotores` y `REGLAS_HALLAZGO`; en separacion.js `prepararMotores` y `porquePaso`.
+- No completos, por largos: mechero.js, separacion.js, captura-mechero.mjs, mechero.json, kit/demo.css. Usa Grep.
+
+## Pruebas en la PC (24 dic, 01:16)
+- Mechero: 76 de 76 (guia2 a 1552 y 390, tubo, niveles) y motores y manos 27 de 28. Separación: arranque, flama, motores, manos y conocer, sin fallas.
+  Balanza: 71 de 71 (toques, lectura, visibles y Guíame a 360).
+- Única falla: cuadros por segundo con la mano del mechero, 26 (pide 30). El 23 dic, antes de la interfaz, dio 28. No está comprobado que sea solo la PC
+  cargada: ver qué dice GitHub; si allá también falla, comparar contra `08655af3`.
 
 ## Siguiente paso exacto
-En `plantilla/interactivos/mechero/quemador.js`, función `crearQuemador`: agrega la opción `mesa` antes de `const OL0 = OL.guardar()`. Crea `mechero/tubo.js` y su prueba `plantilla/modelos/mechero/fuentes/probar-tubo.mjs`, copiando el arranque de probar-gas.mjs. Comando: `node plantilla/modelos/mechero/fuentes/probar-tubo.mjs`.
+1. Ver la corrida de GitHub de `piezas/quimica-completa` a los 40 min de subir y otra vez 15 min después. Arreglar lo rojo mío.
+2. Después: la cuenta única de líquidos de separación en Ollin.

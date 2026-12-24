@@ -307,3 +307,8 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Falta: niveles de la probeta y probar en un cel real.
 - Tlamatini (un misterio y dos predicciones), Amatl (tres descubrimientos) y «¿Por qué?» conectados. Los textos esperan el visto bueno de Gato.
 - Los `.glb` sueltos de `interactivos/separacion/` ya no se piden. Siguen ahí hasta que Gato autorice borrarlos.
+
+## Estado al 23 dic, noche (carril C: motores e interfaz 1.0)
+- Mechero y separación tienen misterio y predicciones (Tlamatini), cuaderno (Amatl) y «¿Por qué?». El aviso de gas no lo abre: espera el texto de E.
+- Mechero, separación y balanza llevan la interfaz 1.0 en lo propio de cada página; el kit lo cambia A. Capturas: `docs/carriles/C-capturas/interfaz/`.
+- Nada se probó en un cel real ni en un proyector: se revisó en Chrome a 360, 390, 1440 y 1920 px.
