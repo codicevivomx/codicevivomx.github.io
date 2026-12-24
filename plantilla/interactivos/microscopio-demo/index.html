@@ -24,6 +24,10 @@
 .nivel-sel button.en-uso { text-decoration: underline; text-underline-offset: 3px; }
 .nivel-estado { font-size: 12px; padding: 0 6px 0 4px; opacity: .8; white-space: nowrap; }
 .nivel-estado:empty { display: none; }
+/* ?incognita=1 (unidades): la portada tampoco dice qué muestra es. La clase se pone antes de pintar (guion junto a la portada) */
+.sin-nombre { display: none; }
+body.incognita .con-nombre { display: none; }
+body.incognita .sin-nombre { display: inline; }
 /* Amatl: «Mi cuaderno» junto al selector (ubicación por aprobar). En el primer renglón no cabe en cel: ahí va, fijo, el botón de sonido */
 .cuaderno-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px; background: rgba(127,127,127,.14); color: inherit; cursor: pointer; }
 .cuaderno-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -44,12 +48,13 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
 <main id="app">
 
   <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
+  <script>if (/[?&]incognita=1(&|$)/.test(location.search)) document.body.classList.add("incognita");</script>
   <section id="portada" class="portada">
     <img src="portada.webp" alt="Microscopio óptico compuesto con luz LED" width="720" height="1008">
     <div class="portada-texto">
       <p class="sobre">Códice Vivo · demo</p>
       <h1>El microscopio</h1>
-      <p>Manéjalo como el de verdad: gira los tornillos, el revólver y las perillas con el dedo, prende la luz y mira células de cebolla.</p>
+      <p>Manéjalo como el de verdad: gira los tornillos, el revólver y las perillas con el dedo, prende la luz y <span class="con-nombre">mira células de cebolla</span><span class="sin-nombre">observa la muestra</span>.</p>
       <button id="empezar" class="boton principal" type="button">Empezar</button>
       <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
     </div>

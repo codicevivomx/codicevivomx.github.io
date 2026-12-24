@@ -556,6 +556,9 @@ function moverPlatina(y) {
   const o = OBJ[objActual()], max = o.max - E.micro;
   if (o.toca && y > PLATINA_MIN) {     // 40× y 100×: hasta dónde sube lo decide Ollin (el objetivo toca la laminilla)
     conMacro = true;
+    // el control del tornillo (Maitl) ya trae su valor recortado a este mismo tope: si llegó ahí, el dedo sigue
+    // empujando, y eso es lo que tiene que saber Ollin para decir que el objetivo tocó
+    if (y >= max - 1e-9) y = max + 1e-6;
     const v = aOllin(y);
     conMacro = false;
     const paro = v.platina_um < FOCO_UM + (y + E.micro) * 1e6 - 1e-6;      // Ollin la detuvo antes de donde iba el tornillo
@@ -929,7 +932,10 @@ const PASOS_TODOS = [
   { id: "obj4", titulo: "Objetivo 4×", texto: "Gira con el dedo el revólver (el disco que carga los objetivos) hasta que el más corto, el 4×, quede sobre la laminilla y encaje.", control: "revolver", sentido: () => 1,
     hecho: (s) => objActual() === 0 && s.desalineado < 0.05 },
   { id: "subir", titulo: "Sube la platina", texto: "Gira el tornillo grande, abajo a un lado del brazo: la platina sube. Mira de lado y detente cuando el objetivo quede cerca de la laminilla.",
-    control: "macro", sentido: (s) => (s.foco < 0 ? 1 : -1), hecho: (s) => objActual() === 0 && s.d < OBJ[0].tol * 8 },
+    // 23 dic (B): antes se daba por hecho a 7 mm del foco y el paso siguiente pide solo el tornillo chico, que recorre
+    // 0.3 mm: no se llegaba. Ahora se cumple cuando el chico ya puede terminar de enfocar (con 4× el grande «agarra»
+    // el foco al pasar a menos de 0.6 mm, así que basta con acercarse)
+    control: "macro", sentido: (s) => (s.foco < 0 ? 1 : -1), hecho: () => objActual() === 0 && Math.abs(E.platina) <= MICRO * 0.8 },
   // 10 dic: nunca pedir lo ya hecho: si ya mira por el ocular, no se le pide tocarlo
   { id: "enfocar", titulo: "Enfoca", texto: () => (E.modo === "ocular" ? "Gira despacio el tornillo chico (el micrométrico, al centro del grande) hasta que las células se vean nítidas."
     : "Toca el ocular (arriba del tubo) para mirar por él y gira despacio el tornillo chico (el micrométrico, al centro del grande) hasta que las células se vean nítidas."),
@@ -1760,6 +1766,9 @@ function conectarToques() {
     const g = gesto;
     gesto = null;
     controles.enabled = orbitaLibre();
+    // 23 dic (B): si el paso de Guíame cambió con el dedo puesto (enfocó con el tornillo chico), el encuadre de la pieza
+    // que sigue esperaba a que se soltara; sin este aviso nadie lo volvía a pedir y la cámara se quedaba en los tornillos
+    cambio();
     soltarControl(g.control);                          // si sigue girando o se detiene lo dice su fricción (tacto.json)
     if (g.control === "revolver") { E.arrastrandoRev = false; if (g.movio) encajarRevolver(); }
     if (g.control === "pinza") { if (g.movio) soltarPinza(); else if (E.pinza > 0) { E.pinzaVuelve = true; cambio(); } }   // tocarla abierta: se suelta
@@ -1783,7 +1792,7 @@ function conectarToques() {
   };
   el.addEventListener("pointerup", soltar);
   el.addEventListener("lostpointercapture", (ev) => { if (gesto && ev.pointerId === gesto.id) setTimeout(() => { if (gesto && gesto.id === ev.pointerId) cerrarGesto(); }, 0); });
-  el.addEventListener("pointercancel", (ev) => { if (!gesto || ev.pointerId !== gesto.id) return; soltarControl(gesto.control); gesto = null; controles.enabled = orbitaLibre(); if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); } });
+  el.addEventListener("pointercancel", (ev) => { if (!gesto || ev.pointerId !== gesto.id) return; soltarControl(gesto.control); gesto = null; cambio(); controles.enabled = orbitaLibre(); if (E.arrastrandoRev) { E.arrastrandoRev = false; encajarRevolver(); } });
 }
 
 // ---------------------------------------------------------------- consola de perillas (vista por el ocular)
@@ -1979,8 +1988,35 @@ function proyectar() {
   else { const hf = Math.max(1, MARCO.b - MARCO.a); camara.aspect = W / hf; camara.setViewOffset(W, hf, 0, -MARCO.a, W, H); }
   camara.updateProjectionMatrix();
 }
+// 23 dic (falla que encontró B en la unidad): mirando por el ocular en cel, al llegar a «Objetivo 10×» el revólver
+// quedaba unos píxeles ARRIBA de la orilla del lienzo chico (fuera de él, bajo la tarjeta del paso) y el dedo no lo
+// alcanzaba. La causa: el paso cambiaba con el dedo todavía en el tornillo chico y, al soltarlo, la cámara no viajaba al
+// revólver (arreglado en «soltar»). Esto es la red: cuando la cámara ya llegó y el marco está quieto, la pieza que pide
+// la guía tiene que quedar dentro del lienzo con margen para el dedo; si no (la tarjeta creció, el lienzo es más bajo
+// dentro de una unidad), la cámara se recorre lo justo, sin girar ni acercar.
+// Una vez por encuadre y pieza: si después el alumno mueve la vista, no se le pelea.
+let aseguradoDe = "";
+const vAseg = new THREE.Vector3();
+function asegurarGuiado() {
+  if (E.modo !== "ocular" || viaje || gesto || dedosAbajo > 0 || !guiaActual.control) return;
+  const claveAseg = `${encuadreDe}|${guiaActual.control}`;
+  if (aseguradoDe === claveAseg) return;
+  if (Math.abs(MARCO.a - MARCO.ta) > 0.5 || Math.abs(MARCO.b - MARCO.tb) > 0.5) return;       // el marco aún se acomoda
+  const z = zonas.find((x) => x.userData.control === guiaActual.control && x.getWorldPosition(vAseg).x >= 0) || zonas.find((x) => x.userData.control === guiaActual.control);
+  const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight;
+  if (!z || W < 120 || H < 120) return;
+  aseguradoDe = claveAseg;
+  camara.updateMatrixWorld();
+  const w = z.getWorldPosition(new THREE.Vector3()), v = w.clone().project(camara);
+  const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, my = Math.min(MIN_PX + 16, H * 0.3), mx = Math.min(MIN_PX + 16, W * 0.3);
+  const dx = x < mx ? mx - x : x > W - mx ? W - mx - x : 0, dy = y < my ? my - y : y > H - my ? H - my - y : 0;   // px que la pieza debe recorrerse en pantalla
+  if (v.z > 1 || (!dx && !dy)) return;
+  const porPx = 2 * camara.position.distanceTo(w) * Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2) / (MARCO.b - MARCO.a > 1 ? MARCO.b - MARCO.a : H);   // metros por px a la distancia de la pieza
+  const d = new THREE.Vector3(0, 1, 0).applyQuaternion(camara.quaternion).multiplyScalar(dy * porPx).addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(camara.quaternion), -dx * porPx);
+  viajar({ p: camara.position.clone().add(d), t: controles.target.clone().add(d) }, 250);
+}
 function seguirMarco(t, dt) {      // se mide cada 150 ms (sin forzar el diseño en cada cuadro) y se acerca suave
-  if (t - MARCO.t > 150) { MARCO.t = t; cuidarTarjeta(); const m = marcoMeta(); if (m) { MARCO.ta = m.a; MARCO.tb = m.b; } }
+  if (t - MARCO.t > 150) { MARCO.t = t; cuidarTarjeta(); const m = marcoMeta(); if (m) { MARCO.ta = m.a; MARCO.tb = m.b; } asegurarGuiado(); }
   const k = Math.min(1, dt / 140), cerca = (x, y) => Math.abs(x - y) < 0.5;
   const a = cerca(MARCO.a, MARCO.ta) ? MARCO.ta : MARCO.a + (MARCO.ta - MARCO.a) * k;
   const b = cerca(MARCO.b, MARCO.tb) ? MARCO.tb : MARCO.b + (MARCO.tb - MARCO.b) * k;
