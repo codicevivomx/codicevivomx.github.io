@@ -56,6 +56,8 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, compr
       await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
       await cdp("Page.navigate", { url: `http://localhost:${puerto}/${url}` });
       for (let i = 0; i < 80; i++) { if (await evalua(listo).catch(() => false)) break; await w(400); }
+      // otra vez, ya en la página nueva: puesto solo antes de navegar, Chrome a veces deja el toque como clic de ratón y el dedo no le llega (24 dic, mesas de Maitl)
+      await cdp("Emulation.setTouchEmulationEnabled", { enabled: false }); await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
       await w(1200);
     },
     async puntero(tipo, x, y) {

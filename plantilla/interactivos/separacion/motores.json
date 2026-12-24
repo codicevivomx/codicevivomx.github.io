@@ -10,7 +10,6 @@
   "supuestos": {
     "nota": "Se usan para calcular y no se le dicen al alumno. Verificar.",
     "tela_W": "La tela de alambre caliente le sigue dando a la cápsula hasta 80 W, que bajan en unos 60 s, después de apagar.",
-    "capsula": "La cápsula usa el calor específico del borosilicato hasta que Ollin tenga porcelana.",
     "areas": "Masas y áreas de los vasos y la cápsula: de los modelos del kit."
   }
 }

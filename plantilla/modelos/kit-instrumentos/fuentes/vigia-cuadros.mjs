@@ -20,6 +20,7 @@ export const VIGIA = `(() => {
     const f = G?.prototype[k]; if (f) G.prototype[k] = function (...a) { if (borrado && this.canvas === V.lienzo && !this.getParameter(this.FRAMEBUFFER_BINDING)) borrado = false; return f.apply(this, a); };
   }
   V.empezar = () => { cierre(); V.lienzo = [...WEBGL].filter((c) => c.isConnected && c.offsetParent).sort((a, b) => b.width * b.height - a.width * a.height)[0] || null; borrado = false; V.vacios = V.cambios = V.cuadros = 0; return !!V.lienzo; };
+  V.lista = () => [...document.querySelectorAll("canvas")].map((c) => (WEBGL.has(c) ? "3D " : "2D ") + c.width + "×" + c.height + (c.offsetParent ? "" : " escondido") + " en " + (c.parentElement?.id || c.parentElement?.className)).join(", ") || "sin lienzos";
   // 47 cuadros de 60 ms, contados justo después de pintar (ahí los cuentan las piezas)
   V.lento = () => new Promise((listo) => raf(() => raf(() => { const Q = window.__calidad; let t = performance.now() + 1e6 + (V.n = (V.n || 0) + 1) * 1e5; for (let k = 0; k < 47; k++) Q.cuadro(t += 60); listo(1); })));
 })()`;

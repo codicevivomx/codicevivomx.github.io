@@ -18,8 +18,7 @@ const COSAS = {
   mesa: DEPOSITO, fuera: DEPOSITO, transito: DEPOSITO,
   vasoA: VASO, vasoB: VASO,
   papel: { material: "madera", masa_g: 1, area_aire_cm2: 100, capacidad_mL: 60, area_superficie_cm2: 30, area_mojada_cm2: 60 },
-  // shortcut: la porcelana no tiene calor específico en la tabla de Ollin (pedido a D); el del borosilicato, 840 J/(kg·K), queda junto a los 830 de la C-110
-  capsula: { material: "borosilicato", masa_g: CAPSULA_G, area_aire_cm2: 90, capacidad_mL: 80, area_superficie_cm2: 45, area_mojada_cm2: 55 },
+  capsula: { material: "porcelana", masa_g: CAPSULA_G, area_aire_cm2: 90, capacidad_mL: 80, area_superficie_cm2: 45, area_mojada_cm2: 55 },
 };
 const RECIPIENTES = { A: "vasoA", P: "papel", B: "vasoB", C: "capsula", F: "fuera" };
 const GIRO = 12;                               // rad/s del agitador: unas dos vueltas por segundo, la agitación completa de Ollin

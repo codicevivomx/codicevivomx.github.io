@@ -90,6 +90,7 @@ export const conMinijuegos = (archivos) => (/** @type {any} */ P) => {
   }
 
   P.mini = { abrir, cerrar: () => abierto?.cerrar(), get abierto() { return abierto?.id ?? null; }, /** el alumno no acertó en este paso */ fallo() { fallos++; P.cambio(true); } };
+  if (history.state?.cvMini) history.replaceState(null, "");           // recargó con un juego abierto: ese paso de «atrás» ya no es de nadie
   return {
     nombre: "minijuegos",
     conectar() { for (const c of document.querySelectorAll("[data-minijuegos]")) c.append(...LISTA.map(boton)); },
