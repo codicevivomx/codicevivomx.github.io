@@ -31,8 +31,8 @@ const FRAG = {
     vec3 m = vec3(0.); float q = 0.; vec3 c0 = texture2D(tCol, u0).rgb; for (int i = 0; i < 20; i++) { float a = float(i) * 2.4, r = 1.1 * sqrt(float(i) + .5) * 1.7; vec2 u = u0 + vec2(cos(a), sin(a)) * r * uGrano * uP; vec3 c = texture2D(tCol, u).rgb; float h = exp(-dot(c - c0, c - c0) * 40.); m += c * h; q += h; } m /= q;
     float l = lum(m), n = 9., b = l * n, piso = floor(b), sube = smoothstep(.42, .58, b - piso), l2 = (piso + sube) / n; vec3 c = m * mix(1., (l2 + .015) / (l + .015), mix(.72, .34, uAbajo)); c = vivo(c, 1.42); c = mix(c, c * c * (3. - 2. * c), .30);
     float g = 1.15 + .55 * ruido(w * .05 + 5.), raya = 0., tinta = 0.; for (int i = 0; i < 8; i++) { float a = float(i) * .7854; vec2 o = vec2(cos(a), sin(a)) * g * uGrano * uP; float z1 = hondo(u0 + o), z2 = hondo(u0 - o); raya = max(raya, smoothstep(.030, .10, (min(z1, 9000.) - z0) / z0 + min(0., (z2 - z0) / z0))); vec4 k = texture2D(tCol, u0 + o); tinta = max(tinta, smoothstep(.10, .26, abs(lum(k.rgb) - l))); }
-    float cerca = exp(-z0 / mix(1500., 330., uAbajo)); vec4 lugar = uInv * vec4(vec3(u0, texture2D(tZ, u0).r) * 2. - 1., 1.); float bajoElAgua = (1. - uAbajo) * smoothstep(-.2, -1.5, lugar.z / lugar.w);   // desde arriba no se entinta lo que está sumergido
-    float linea = clamp(raya * .95 + tinta * mix(.34, .10, uAbajo), 0., 1.) * (1. - bajoElAgua) * (.18 + .82 * cerca); vec3 tono = mix(vec3(.05, .055, .09), c * .30, .42); c = mix(c, tono, linea * .86); gl_FragColor = vec4(remata(c), 1.); }`,
+    float cerca = exp(-z0 / mix(1500., 330., uAbajo)); vec4 lugar = uInv * vec4(vec3(u0, texture2D(tZ, u0).r) * 2. - 1., 1.); float zz = lugar.z / lugar.w, bajoElAgua = mix(smoothstep(-.2, -1.5, zz), smoothstep(-.2, .4, zz), uAbajo);   // no se entinta lo que está del otro lado de la superficie
+    float linea = clamp(raya * .95 + tinta * mix(.34, .10, uAbajo), 0., 1.) * (1. - bajoElAgua) * mix(.18 + .82 * cerca, cerca, uAbajo); vec3 tono = mix(vec3(.05, .055, .09), c * .30, .42); c = mix(c, tono, linea * .86); gl_FragColor = vec4(remata(c), 1.); }`,
 };
 /** @param {string} estilo */
 export function crearAcabado(estilo, ruido) {

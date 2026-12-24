@@ -8,8 +8,9 @@ import * as THREE from "three";
 
 const V = /* glsl */ `varying vec3 vP, vN, vC; varying vec2 vU; attribute vec3 aC; uniform float uT;
 void main() { vU = uv; vC = aC; vec4 p = modelMatrix * instanceMatrix * vec4(position, 1.); vec3 q = instanceMatrix[3].xyz; float a = uT * .7 + q.x * .05 + q.y * .03;
-  p.z += sin(a) * .5 * step(-8., p.z); float cuelga = min(max(0., -p.z - 2.), max(0., p.z + 150.)); p.x += sin(a * .8 + p.z * .035) * cuelga * .06; p.y += cos(a * .6 + p.z * .03) * cuelga * .05; float sube = max(0., p.z - 4.); p.x += sin(a * 1.3) * sube * .03;
-  vP = p.xyz; vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * p; }`;
+  p.z += sin(a) * .5 * step(-8., p.z); float hh = clamp((-p.z - 2.) / 148., 0., 1.), cuelga = 236. * hh * (1. - hh); p.x += sin(a * .8 + p.z * .035) * cuelga * .06; p.y += cos(a * .6 + p.z * .03) * cuelga * .05; float sube = max(0., p.z - 4.); p.x += sin(a * 1.3) * sube * .03;
+  if (cameraPosition.z < 0. && p.z > -1.4 && p.z < 3.) p.z = p.z * .3 - 1.;                      // vistas desde abajo, las hojas que flotan tocan el agua: no asoman a medias
+  mat3 g = mat3(instanceMatrix); vP = p.xyz; vN = normalize(mat3(modelMatrix) * g * (normal / vec3(dot(g[0], g[0]), dot(g[1], g[1]), dot(g[2], g[2])))); gl_Position = projectionMatrix * viewMatrix * p; }`;
 const F = /* glsl */ `varying vec3 vP, vN, vC; varying vec2 vU;
 void main() { vec3 P = deLado(vP), N = normalize(vN), W = normalize(P - cameraPosition); if (dot(N, W) > 0.) N = -N; vec3 col = vC; bool hoja = vU.x < 1.5;
   if (hoja) col *= (.84 + .22 * ruido(vU * 9. + vP.xy * .05)) * (.88 + .20 * smoothstep(.55, 1., abs(sin(vU.y * 38.)))); float tras = pow(max(0., dot(W, uSol)), 3.);
