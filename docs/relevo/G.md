@@ -24,7 +24,7 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 | Medida del vuelo | `historia/tenochtitlan/dia-claro` | No hay registro de cuál interrumpió A: se repite la final completa | Falta correrla |
 | 4 · Práctica chica con el molde | — | — | Espera a que Gato apruebe la probeta y D cierre el molde |
 
-**Cuando Gato avise, en este orden** (guiones en `D:/respaldo-amoxtli-G/`; formar Blender con `--exclusivo` y todo con `timeout 7200`):
+**Cuando Gato avise, en este orden** (guiones en `D:/respaldo-amoxtli-G/`; lo que usan y lo que dejan está en su carpeta `taller/`, así que un reinicio no los afecta; formar Blender con `--exclusivo` y todo con `timeout 7200`):
 1. Casa: `soles2.sh` (tres alturas del sol, 3 min). Elegir y renderizar `aire:1600 bajada:1080:0:143 capas:1600`, luego `empaca.py` y `mira.mjs`.
 2. Dinamómetro y prensa: `chrome-1.sh` (fotos de antes y después, y seis grupos) y `chrome-2.sh` (la guía a 433, 360 y 390).
 3. Prensa: `probar-prensa.sh prensa-jeringas <grupos> <carpeta>`; primero niveles, toques y errores; al final, la guía a 433.
@@ -219,8 +219,17 @@ Siguen de antes: tres niveles, sin nombre de la escuela y lo de «Decisiones vig
 - `<obra>` = `~/AppData/Local/Temp/claude/s/949373840823/scratchpad/obra` (temporal; si se borró, se rehace con esos mismos comandos). Las cabezas finas y `ondulante.npz` salen de `esculturas.py <obra>` (Python de Blender). Las ligeras (`e-*.npz`) salen de `T/dia-claro/fuentes/tallas.py <obra>` con gltfpack 1.3.0. SIN PROBAR que salgan iguales: con turno y más de 20 GB libres, correrlo hacia una carpeta vacía con `--compara D:/respaldo-amoxtli-G/tallas`.
 - **Respaldo (24 dic, con OK de Gato):** `D:\respaldo-amoxtli-G`: `ajustes/` (copia de trabajo de los ajustes empezados), `guiones/` y `tallas/`, 35 MB, 202 archivos; huellas en los tres `.sha256` (comprobar con `sha256sum -c` desde cada carpeta). Repetir la copia al cerrar cada zona.
 
-## Pedidos con otros chats
-Ninguno abierto. D integra los cambios de `turno.mjs` y pasa primero si necesita la PC.
+## Pedidos con otros chats (24 dic, 14:50)
+**A · Tlahcuilo**
+1. **Vidrio blanco sobre fondo transparente.** El vidrio de `kit/npr.js` multiplica lo que tiene detrás; si el lienzo es transparente, no hay nada que multiplicar y sale blanco. Lo vi en el tubo del dinamómetro. Por código, puede pasarles a todas las que usan `setClearColor(0x000000, 0)`: balanza, estereoscopio, mechero, pH, probeta, separación, termómetro, y **el molde** (`kit/pieza/tlahcuilo.js`, línea 25), que lo heredaría a cada pieza nueva. En mis dos piezas lo resolví con un fondo opaco del color de la página (`ponerFondo()`). Ese arreglo está **sin ver** en Chrome. Conviene que viva en el motor.
+2. **Rayas cortadas en ligera.** Con dpr 1 y sin suavizado, un contorno de menos de un pixel sale a tramos. Pido un grosor mínimo en pixeles, como el que ya tiene la tinta de deluxe (`uMin`). Mientras, mis dos piezas duplican `uGrosor` en ligera (sin ver).
+3. **Tinta gruesa en deluxe con dpr bajo.** Ese mismo mínimo pesa de más cuando la pantalla tiene pocos pixeles. Falta verlo en un celular real.
+
+**D · Ollin**
+1. El aire encerrado que se aplasta al empujar (Boyle): hoy lo calcula `prensa-jeringas/fuerzas.js`.
+2. La fricción del émbolo: también ahí.
+3. El freno del resorte del dinamómetro (`freno_kg_s`: 0.6) es «de prueba»: falta calibrarlo o decir de dónde sale.
+4. Al unir `conectar/dinamometro` con `04a1bbd1` solo choca `armado/dinamometro.js`, que se genera: se vuelve a armar. `conectar/prensa-jeringas` no choca (simulado, sin unir).
 
 ## Qué leer y qué no
 - Leer: esta hoja, `docs/lecciones.md`, `dia-claro/fuentes/base.py`, `dia-claro/sombras/*`, `agua/agua.glsl`, `estilos-3d/fuentes/vista.py`, `estilo-c.frag` y `malla.py` (`cerrar`). Por partes: `templo.py`, `entorno.py`, `lago.py`.
