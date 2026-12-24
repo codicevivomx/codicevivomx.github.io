@@ -77,7 +77,7 @@ function pulso(v) { E[v] = true; clearTimeout(pulsos[v]); pulsos[v] = setTimeout
 let TLA = null;
 const CAL = crearCalidad({ alCambiar: (p, Q) => {
   TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad");     // cambia de malla y de material, sin recargar
-  renderer.setPixelRatio(Q.dpr());
+  renderer.setPixelRatio(Q.dpr()); LUZ.ahorrar(Q.nivel !== "alta");
   ajustarFisica();
   ajustar(); cambio();
 } });
@@ -86,7 +86,7 @@ renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
 // 24 dic (pieza modelo): el laboratorio en penumbra; la flama ilumina la mesa, el metal y la manguera (luz.js). Sin contornos de tinta
-const LUZ = crearLuz({ escena, renderer }); LUZ.alCargar = () => cambio();
+const LUZ = crearLuz({ escena, renderer }); LUZ.alCargar = () => cambio(); LUZ.ahorrar(CAL.nivel !== "alta");
 const materialNPR = LUZ.materialNPR, materialRealce = () => realceDelKit("#6fd0ff");       // el realce de Guíame, claro sobre lo oscuro
 const alumbrar = () => LUZ.vestir(escena);           // lo que se acaba de poner en la mesa también recibe esta luz
 // ---------------------------------------------------------------- física visible (17 dic; fisica.js, docs/carriles/C.md)
