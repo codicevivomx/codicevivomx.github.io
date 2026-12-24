@@ -1592,7 +1592,7 @@ function cuadro(t) {
   }
   $("estado").textContent = textoEstado();
   const control = guiaActual?.control && !E.conocer ? guiaActual.control : null;
-  for (const [c, r] of Object.entries(realces)) { const ver = control === c || (control?.startsWith("embolo_salida") && c === control); for (const m of r.mallas) m.visible = ver; }
+  for (const [c, r] of Object.entries(realces)) { const ver = control === c; for (const m of r.mallas) m.visible = ver; }
   SENAL?.apuntar(control && !REC.activo ? mallasFlecha(control) : null);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() ? 1 : 0;
