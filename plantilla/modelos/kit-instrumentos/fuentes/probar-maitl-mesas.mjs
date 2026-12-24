@@ -64,7 +64,7 @@ async function altura(h, tol = 0.002, vueltas = 4) {
     const d = await ev(`(() => { const m = ${P}.M, n = m.nucleo; if (!n.mano) return null; const o = n.objeto(n.mano.id), a = m.pantallaDe([o.x, o.y, o.z]), b = m.pantallaDe([o.x, ${h}, o.z]); return { y: o.y, dy: b.y - a.y }; })()`);
     if (!d || Math.abs(d.y - h) <= tol) return true;
     const fl = await flecha(); if (!fl.ver) return false;
-    const dy = Math.max(6 - fl.y, Math.min(634 - fl.y, d.dy));
+    const dy = Math.max(6 - fl.y, Math.min((await ev("innerHeight")) - 6 - fl.y, d.dy));
     await arrastre({ x: fl.x, y: fl.y }, { x: fl.x, y: fl.y + dy }, 10); await quieto();
   }
   return Math.abs((await ev(`(() => { const n = ${P}.M.nucleo; return n.mano ? n.objeto(n.mano.id).y : ${h}; })()`)) - h) <= tol * 2.5;
@@ -75,7 +75,7 @@ async function bajar(vueltas = 4) {
     const d = await ev(`(() => { const m = ${P}.M, n = m.nucleo; if (!n.mano) return null; const o = n.objeto(n.mano.id), piso = n.apoyo(n.mano.tx, n.mano.tz).y, a = m.pantallaDe([o.x, o.y, o.z]), b = m.pantallaDe([o.x, piso, o.z]); return { h: o.y - piso, dy: b.y - a.y }; })()`);
     if (!d) return true;
     const fl = await flecha(); if (!fl.ver) return false;
-    const dy = Math.min(634 - fl.y, Math.max(8, d.dy) + 14);
+    const dy = Math.min((await ev("innerHeight")) - 6 - fl.y, Math.max(8, d.dy) + 14);
     await arrastre({ x: fl.x, y: fl.y }, { x: fl.x, y: fl.y + dy }, 10); await A.w(350);
     if (d.h < 1e-4) break;
   }
@@ -173,6 +173,9 @@ try {
     const s = await libre(40, 0) || { x: ancho / 2, y: alto * 0.6 };
     await toca("touchStart", [s, { x: s.x + 60, y: s.y }]); for (let k = 1; k <= 10; k++) { await toca("touchMove", [{ x: s.x + 6 * k, y: s.y }, { x: s.x + 60 + 6 * k, y: s.y }]); await A.w(16); } await toca("touchEnd", []); await quieto();
     ok(JSON.stringify(await ev(`${P}.cam()`)) !== cam0 && (await ev(`${P}.M.herramienta()`)) === "pinzas", "dos dedos fuera de ellas sí giran la cámara, sin soltarlas");
+    // la punta seguía en el borde de la cápsula: al apretar la prendieron. «Soltar» abre las pinzas y la cápsula se queda donde estaba
+    ok((await ev(`${P}.M.sostiene()`)) === "capsula", "apretadas sobre el borde de la cápsula, la vuelven a prender");
+    await ev(`(${P}.M.soltar(), true)`); await quieto(); ok((await nuc("n.mano?.id")) === "pinzas" && !(await nuc("n.mano.con")), "«Soltar» abre las pinzas y no las suelta"); await A.w(4600);
     await ev(`${P}.ponerCam("completa")`); await llevar(0.137, 0.12, 0.01); await bajar(); await quieto(); ok(!(await nuc("n.mano")), "las pinzas se dejan en la mesa");
     // ya fría, con la mano; y al cruzar sobre la flama, la mano la rodea
     await tomar("capsula"); ok((await nuc("n.puntoMano()?.agarre")) === "borde" && (await ev(`${P}.MANO.estado().pose`)) === "pellizcar", "ya fría se toma del borde, con pellizco");
