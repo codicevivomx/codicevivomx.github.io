@@ -34,7 +34,7 @@ node captura.mjs <carpeta> lago:1280:720:alta pie:390:844:alta:2     (abre Chrom
 | | Lago | Pie | Tope |
 |---|---|---|---|
 | Triángulos | 115,996 | 74,057 | 150,000 |
-| Geometría y nubes | 0.83 MB | 0.68 MB | 8 MB por escena, con texturas |
+| Geometría y nubes | 0.89 MB | 0.68 MB | 8 MB por escena, con texturas |
 | Blancos quemados | 0.00 % | 0.00 % | nunca |
 
 Rendimiento sin medir.
