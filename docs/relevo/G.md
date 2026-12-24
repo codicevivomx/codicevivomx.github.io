@@ -11,7 +11,23 @@
 - **Pesado aquí** es todo lo que usa la tarjeta de video, abre Chrome o Blender, o arma geometría: `ciudad.py`, `vuelo.py`, `choques.py`, `visto.py`, `volar.py`, `arcilla.py`, `empaca_vuelo.py`, `captura.mjs` y los videos. Uno tras otro, nunca en paralelo. Medidas como ligeras (menos de 10 s y 0.3 GB), pero en la vuelta van igual dentro del turno: `prueba-dibujo.mjs` y `prueba-sombras.mjs`. Ligero: editar, `node --check`, `ruta.py`, `prueba-abre.mjs` y `agua/prueba.mjs`.
 - **Por qué:** el 24 dic, de 00:18 a 00:26, un video con `volar.py` guardó en memoria lo de cada cuadro. Dos copias llegaron a 22 GB cada una, llenaron memoria y disco y afectaron a D y a la fila de todos.
 
-## Encargo de la mañana (Gato, 24 dic, ~04:57). Manda sobre lo de abajo en el orden
+## Encargo vigente: la fábrica (Gato, 24 dic, ~12:30, con su agregado de las 12:41). Manda sobre todo lo de abajo
+Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (punto 5: la casa al amanecer). Sin subagentes, sin main, sin PR, sin forzar y sin borrar.
+
+| Paso de la G | Dónde está | Estado (13:20) |
+|---|---|---|
+| 1 · Conectar `dinamometro` | rama local `conectar/dinamometro`, carpeta `D:/respaldo-amoxtli-G/conectar` | Escrito: los seis motores. `probar-fuerzas` 39 bien. Falta verlo en Chrome (formado en el semáforo) y pasarlo a la base lista de D |
+| 2 · Conectar `prensa-jeringas` | rama local `conectar/prensa-jeringas`, carpeta `D:/respaldo-amoxtli-G/conectar-prensa` | Escrito: los seis motores. `probar-fuerzas` 43 bien. Falta Chrome y usar `M.sumergible` (fluidos 1.0.0) para el empuje cuando llegue la base |
+| 3 · Tres mejoras de la casa | `prototipos/G-casa`, carpeta `D:/respaldo-amoxtli-G/casa` | Escrito en `casa.py`, `afuera.js` y `casa.js`: amanecer, vida (humo, siembras, canoas, agua que brilla) y el final con tu humo. Falta renderizar y revisar |
+| Repetir la medida del vuelo | `historia/tenochtitlan/dia-claro` | Falta |
+| 4 · Práctica chica con el molde | — | Espera a que exista el molde |
+
+- **No subir** las dos ramas `conectar/` hasta que D avise el hash de la «base lista»: se pasan encima, se rearma, se prueba y se suben con `[skip ci]`.
+- **Ollin no trae** el aire que se aplasta (Boyle) ni la fricción del émbolo: se calculan en `prensa-jeringas/fuerzas.js` y falta pedirlo a D. El freno del resorte (`freno_kg_s`) es «de prueba».
+- **Textos nuevos que aprueba Gato:** misterio, dos predicciones y tres descubrimientos de la prensa.
+- **Error mío:** `revisar-lectura.mjs` abre Chrome. Lo corrí a las 12:55 sin turno; avisé a D. Ese revisor va siempre con turno.
+
+## Encargo de la mañana (Gato, 24 dic, ~04:57) (terminado)
 Mensaje, tal cual:
 
 > Encargo grande de Gato para esta mañana. Lee completos, en este orden:
