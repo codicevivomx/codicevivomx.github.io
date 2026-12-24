@@ -35,8 +35,10 @@ html, body { height: 100%; } body { margin: 0; background: var(--hoja-2); overfl
 /* un aviso toma el lugar de la instrucción mientras se lee: nunca hay dos textos pidiendo atención */
 .panel .aviso { box-shadow: none; padding: 0; background: none; font-weight: 600; line-height: 1.3; margin-right: calc(var(--s2) * -1); }
 .panel .aviso > .ic { --c: var(--tinta); --ct: var(--tinta-reves); width: calc(34px * var(--e)); height: calc(34px * var(--e)); padding: calc(6px * var(--e)); } .panel .aviso.otra > .ic { --c: var(--otra); }
-.panel:has(#aviso:not([hidden])) :is(#haz, #pasos:has(#paso-acciones[hidden]) #paso-texto) { display: none; }
-.panel:has(#aviso:not([hidden])) #pasos:has(#paso-acciones:not([hidden])) { margin-top: var(--s3); }
+.panel:has(#aviso:not([hidden])) #haz { display: none; }
+.panel:has(#aviso:not([hidden])) #pasos:has(#paso-acciones[hidden]) { padding: 0; } .panel:has(#aviso:not([hidden])) #pasos:has(#paso-acciones[hidden]) > * { display: none; }
+.panel:has(#aviso:not([hidden])) #pasos:has(#paso-acciones:not([hidden])) { margin-top: var(--s5); }
+.panel #pasos:not([hidden]) ~ .mandos { margin-top: var(--s3); }      /* con Guíame, #haz va escondido y los botones quedaban pegados a la última opción */
 
 /* ------------------------------------------------ Guíame, en el mismo panel */
 .pasos { position: relative; padding-top: var(--s2); }

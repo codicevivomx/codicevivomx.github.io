@@ -58,6 +58,6 @@
 
 /* el microscopio 3D real (carril A) a pantalla completa: una franja con la pista y «Volver», y abajo el microscopio */
 .micro-capa { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto 1fr; background: var(--hoja); }
-.micro-capa-barra { display: flex; align-items: center; gap: var(--s3); padding: max(6px, env(safe-area-inset-top)) var(--s3) 6px var(--s2); } .micro-capa-barra p { font-weight: 650; line-height: 1.25; } .micro-capa-barra .boton { padding-inline: var(--s2) var(--s3); }
+.micro-capa-barra { display: flex; align-items: center; gap: var(--s3); padding: max(6px, env(safe-area-inset-top)) var(--s3) 6px var(--s2); } .micro-capa-barra p { font-weight: 650; line-height: 1.25; } .micro-capa-barra .boton { flex: none; white-space: nowrap; padding-inline: var(--s2) var(--s3); }
 .micro-capa.logrado .micro-capa-barra .boton { background: var(--acento); color: var(--acento-tinta); }
 .micro-marco { width: 100%; height: 100%; border: 0; display: block; }
