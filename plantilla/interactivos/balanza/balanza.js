@@ -530,11 +530,11 @@ function fisica(dt, t, s) {
 // ---------------------------------------------------------------- los tres brazos dibujados (lectura de cerca)
 const CAMPO_EL = $("campo"), cg = CAMPO_EL.getContext("2d");
 const FILAS = [["mover_100", "100 g"], ["mover_500", "500 g"], ["mover_10", "10 g"]];   // de atrás hacia el frente
-const tinta = "#1c2333", metal = "#d9d7d0", metalOsc = "#b9b7b0", coral = "#d9694f";
+const tinta = "#0d1015", metal = "#dde3ec", metalOsc = "#b3bdca", coral = "#d9694f";   // grises fríos de la interfaz 1.0; el coral es la pesa de 10 g
 // g: contexto · W, H en px · v: { jinete_500, jinete_100, jinete_10, ang } · devuelve la geometría (para los toques)
 function dibujarBrazos(g, W, H, v, { suma = false, lupa = true } = {}) {
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.fillStyle = "#f4f1e8"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
   const x0 = W * 0.09, x1 = W * 0.8, alto = H * (lupa ? 0.115 : 0.15), u = W / 640;
   const geo = { x0, x1, filas: [] };
   g.textAlign = "center"; g.textBaseline = "middle";
@@ -555,14 +555,14 @@ function dibujarBrazos(g, W, H, v, { suma = false, lupa = true } = {}) {
     g.textAlign = "left"; g.fillText(nombre.replace(" g", "") === "10" ? "g" : "g", x1 + 20 * u, y - alto * 0.2); g.textAlign = "center";
     // la pesa: abraza el brazo y su flecha señala la escala
     const x = x0 + (x1 - x0) * val / p.max, ancho = 15 * u;
-    g.fillStyle = c === "mover_10" ? coral : "#8e9096"; g.strokeStyle = tinta; g.lineWidth = 1.2 * u;
+    g.fillStyle = c === "mover_10" ? coral : "#8593a6"; g.strokeStyle = tinta; g.lineWidth = 1.2 * u;
     g.beginPath(); g.roundRect(x - ancho / 2, y - alto * 0.78, ancho, alto * 1.36, 3 * u); g.fill(); g.stroke();
-    g.fillStyle = "#f1f0ea"; g.beginPath(); g.moveTo(x - 4.5 * u, y + alto * 0.02); g.lineTo(x + 4.5 * u, y + alto * 0.02); g.lineTo(x, y + alto * 0.42); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#fff"; g.beginPath(); g.moveTo(x - 4.5 * u, y + alto * 0.02); g.lineTo(x + 4.5 * u, y + alto * 0.02); g.lineTo(x, y + alto * 0.42); g.closePath(); g.fill(); g.stroke();
     if (suma) { g.fillStyle = tinta; g.font = `700 ${Math.round(13 * u)}px system-ui, sans-serif`; g.textAlign = "left"; g.fillText(p.muesca ? String(val) : val.toFixed(1), x1 + 34 * u, y + alto * 0.12); g.textAlign = "center"; }
   });
   // el fiel y la marca de cero, a la derecha
   const fx = W * 0.93, fy = H * (lupa ? 0.335 : 0.43), fh = H * 0.2;
-  g.fillStyle = "#fff4d6"; g.strokeStyle = tinta; g.lineWidth = 1.2 * u;
+  g.fillStyle = "#edf0f5"; g.strokeStyle = tinta; g.lineWidth = 1.2 * u;
   g.beginPath(); g.roundRect(fx - 4 * u, fy - fh, 22 * u, fh * 2, 4 * u); g.fill(); g.stroke();
   for (let k = -2; k <= 2; k++) { g.lineWidth = (k ? 0.8 : 2) * u; g.beginPath(); g.moveTo(fx + 4 * u, fy + k * fh * 0.36); g.lineTo(fx + (k ? 11 : 16) * u, fy + k * fh * 0.36); g.stroke(); }
   g.font = `700 ${Math.round(11 * u)}px system-ui, sans-serif`; g.fillStyle = tinta; g.fillText("0", fx + 10 * u, fy - fh - 9 * u);
@@ -588,7 +588,7 @@ function dibujarBrazos(g, W, H, v, { suma = false, lupa = true } = {}) {
     const x = lx0 + (v.jinete_10 - (c0 - 0.6)) * ppg;
     g.fillStyle = coral; g.beginPath(); g.moveTo(x - 7 * u, ly - lh / 2); g.lineTo(x + 7 * u, ly - lh / 2); g.lineTo(x, ly - lh / 2 + 13 * u); g.closePath(); g.fill(); g.stroke();
     g.restore();
-    g.font = `600 ${Math.round(11 * u)}px system-ui, sans-serif`; g.fillStyle = "#525a6b"; g.textAlign = "left";
+    g.font = `600 ${Math.round(11 * u)}px system-ui, sans-serif`; g.fillStyle = "#465160"; g.textAlign = "left";
     g.fillText("Brazo de 10 g, de cerca: cada raya es 0.1 g", lx0, ly - lh / 2 - 9 * u); g.textAlign = "center";
   }
   return geo;

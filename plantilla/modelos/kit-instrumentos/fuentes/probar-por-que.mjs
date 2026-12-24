@@ -25,7 +25,8 @@ const textos = Object.fromEntries(PIEZAS.map((p) => [p, JSON.parse(readFileSync(
   const r = spawnSync(process.execPath, [join(RAIZ, "contenido", "por-que", "revisar.mjs")], { encoding: "utf8" });
   ok(r.status === 0, "contenido/por-que/revisar.mjs: textos completos, y quien hace bien un paso nunca lee que se equivocó", r.stdout.trim());
   const usan = readdirSync(INTER).filter((p) => !["kit", "por-que"].includes(p)).filter((p) => readdirSync(join(INTER, p)).some((f) => /\.(js|html)$/.test(f) && /kit\/por-que/.test(readFileSync(join(INTER, p, f), "utf8"))));
-  ok(usan.length === 0, "ninguna pieza está conectada", usan.join());
+  const YA = ["mechero", "separacion"];           // las conectó C (23 dic); cada pieza nueva se agrega aquí
+  ok(usan.every((p) => YA.includes(p)), "solo están conectadas las piezas acordadas", usan.join());
 }
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".webp": "image/webp", ".glb": "model/gltf-binary" };

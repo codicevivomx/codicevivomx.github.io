@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "pieza": "mechero",
+  "nota": "Tacto del mechero (docs/maitl-tacto.md; paso 3 de docs/plan-mechero-motores.md). Solo sus controles; los usan mechero y separación por mechero/mandos.js. llave y collarín en grados (0 cerrado, 90 abierto); alambre en mm sobre la boca del tubo. Fricción 1: la llave, el collarín y la pinza del soporte se quedan donde se sueltan. Sin muescas: ninguno de los tres las tiene. El cerillo, las pinzas, el tubo y la manguera entran al inventario con los agarres (etapa 4 de Maitl).",
+  "inventario": [],
+  "objetos": {},
+  "controles": [
+    { "id": "llave", "tipo": "giro", "min": 0, "max": 90, "topes": "duros", "friccion": 1 },
+    { "id": "collarin", "tipo": "giro", "min": 0, "max": 90, "topes": "duros", "friccion": 1 },
+    { "id": "alambre", "tipo": "desliza", "min": 0, "max": 180, "topes": "duros", "friccion": 1 }
+  ]
+}

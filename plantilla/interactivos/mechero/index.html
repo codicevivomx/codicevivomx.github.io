@@ -12,6 +12,11 @@
 <!-- carcasa común de los instrumentos (kit): estilos y tema; luego lo propio del mechero -->
 <link rel="stylesheet" href="../kit/demo.css">
 <link rel="stylesheet" href="../kit/tema.css">
+<!-- interfaz 1.0 «Tinta y vidrio» (docs/adoptar-interfaz.md); el puente se quita cuando el kit la adopte -->
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../../interfaz/puente.css">
+<link rel="stylesheet" href="../kit/por-que.css">
+<link rel="stylesheet" href="../kit/cuaderno.css">
 <link rel="stylesheet" href="mechero.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -22,10 +27,11 @@
 <link rel="modulepreload" href="armado/mechero.js">
 <link rel="modulepreload" href="armado/parte-XZBDL3TU.js">
 <link rel="modulepreload" href="armado/parte-NIOKTJPF.js">
+<link rel="modulepreload" href="armado/parte-NSVUJAER.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./mechero.js" : "./armado/mechero.js");</script>
 <!-- armado:fin -->
 </head>
-<body class="mechero">
+<body class="mechero ax" data-tema="claro">
 <main id="app">
 
   <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
@@ -98,6 +104,10 @@
       </div>
     </details>
     <div class="zona-conocer">
+    <div id="tiempo" class="tiempo" hidden>
+      <button id="b-adelantar" class="boton" type="button">Adelantar el tiempo</button>
+      <output id="tiempo-reloj" class="tiempo-reloj" aria-live="off" hidden></output>
+    </div>
     <div id="conocer-banda" class="conocer-banda" hidden><span>Toca una parte para conocerla</span>
       <button id="b-recorrido" type="button" class="secundario">Conocer las partes</button>
       <button id="b-usar" type="button">Volver a Usar</button></div>
@@ -152,6 +162,7 @@
       <h2 id="resumen-titulo">Resumen de la sesión</h2>
       <dl id="resumen-lista" class="resumen-lista"></dl>
       <p class="cajon-nota">Se guarda solo en este dispositivo, sin nombre ni datos personales.</p>
+      <div id="resumen-cuaderno" class="prueba-botones"></div>
       <div class="prueba-botones">
         <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
         <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>

@@ -2627,6 +2627,44 @@ Sonda `sonda-pellizco-d.mjs` (PC, 390 × 844, 23 dic 04:23): pellizco de 40 a 20
     viajan 30 (revisado el 23 dic). El medidor los manda enteros y a separación le suma cerca de medio segundo que no existe. Es agregar
     `glb` a la lista de extensiones de `atender`. Cambia los números de todas las piezas; por eso no lo toqué y reporto las dos medidas.
 
+11. **A D, `suites-cambiadas.mjs`:** `probar-maitl-intencion.mjs` ya prueba también el mechero. Falta que corra cuando cambien
+    `mechero/tacto.json` o `mechero/mandos.js`; hoy solo corre si cambia la prueba. No lo toqué porque ese cambio dispara todas las suites.
+    Lo mismo para `mechero/probar-gas.mjs` (node) cuando cambien `quemador.js`, `valores.js` o la calibración del gas.
+
+12. **A D, Ollin (`termico.js`): llamarada también por arriba de 9.5 %.** Hoy el evento sale solo entre 2.1 % y 9.5 %. Con más gas no pasa
+    nada, y eso enseña mal: la orilla de la nube se mezcla con aire y sí puede prender. Pedido del coordinador: que por arriba del límite
+    inferior siempre haya llamarada, y que `gas_inflamable` (o un campo nuevo) lo diga igual. Mientras, `quemador.js` conserva ahí la
+    regla de antes; está marcado con `shortcut:` y se quita cuando esto llegue.
+
+13. **A D, Ollin: una acción para derramar a la mesa.** Cuando el agua brinca del tubo, la masa y su calor deben salir de la mesa simulada.
+    Hoy `mechero/tubo.js` la vierte en un objeto «salpicadura», marcado con `shortcut:`. Pedido: `derramar(objeto, { masa_g })`, con su
+    renglón en los libros de masa y energía. También: `probar-tubo.mjs` (node) debe correr cuando cambien `tubo.js` o `quemador.js`.
+
+14. **A E, «¿Por qué?» del mechero y de separación.** Ya está conectado, solo donde el texto cuenta algo que el alumno acaba de ver. Pedidos:
+    - **Gas (`huele_a_gas`): resuelto el 24 dic.** El texto de E ya dice «Avisa a tu maestro y sal»; se trajo sin cambios y el error `fuga` lo abre.
+    - **`dentro_del_cono`:** su texto cuenta también que arriba de la punta se puso al rojo, y al cometer el error eso todavía no pasó. No está conectado.
+    - **Los que salen al terminar un paso del mechero** (gas, aire, azul, caliente, t_mover, t_inclinar) cuentan el error, no lo que se hizo bien.
+      Solo salen con su error. En separación, igual con `guia`, `verter`, `hervir`, `bajar` y con el error `no_disolvio`.
+    - Marcar `"conectado": true` en `contenido/por-que/mechero.json` y `separacion.json`.
+    - En `probar-por-que.mjs` cambié un renglón: antes exigía que ninguna pieza estuviera conectada; ahora permite mechero y separación.
+15. **A E, Amatl: `hallazgo()` con un lienzo 3D sale en blanco.** Espera a la base antes de copiar la imagen, y para entonces el lienzo ya se borró. La receta
+    dice que basta llamarlo en el mismo cuadro. `mechero/hallazgos.js` copia el lienzo antes; lo mejor sería que `hallazgo()` lo copie al entrar.
+16. **A E, Tlamatini: una predicción se salta sola** si la condición del paso `compara_tras` ya se cumplía desde antes (algo que pasó en un paso
+    anterior). En mis dos piezas lo arreglé en la condición del paso; conviene que la receta lo avise.
+17. **Resuelto por D el 24 dic (`d9c2d996`); C lo trajo a su rama tal cual.** Era: **que las pruebas del kit vean la interfaz 1.0.** Mechero, separación y balanza ya enlazan `../../interfaz/fundamentos.css`, que está
+    fuera de `plantilla/interactivos`. Las pruebas que sirven esa carpeta responden 404 y revisan la página sin sus colores ni medidas. En
+    `probador.mjs` (`arrancar`): si la ruta empieza con `/interfaz/` o `/pagina/`, buscarla en `join(raiz, "..")`. Lo mismo en las que tienen
+    servidor propio y abren mis páginas: `medir-arranque`, `revision-uso`, `probar-kit`, `probar-por-que`. En mis cuatro capturas ya está.
+18. **A A, al pasar el kit a la interfaz 1.0:** en mis tres páginas ya están `fundamentos.css`, `puente.css` y `<body class="ax" data-tema="claro">`. Si el
+    kit los enlaza, avísame y los quito. `piezas.css` no se puede enlazar todavía: el HTML del kit usa `.sobre`, `.aviso`, `.boton`, `.principal` y `.estado`
+    con otro sentido.
+19. **A A, Maitl (`kit/tacto.js`): falta un material para polvos.** La tabla tiene vidrio, porcelana, metal, madera, papel, plástico, hule y piedra. En
+    `balanza/tacto.json` la sal va como «piedra», con su nota «verificar». Afecta cómo suena y cómo se siente al apoyarla, no su peso.
+20. **Aviso a A · toqué `probar-ollin.mjs` (24 dic, con permiso de Gato).** Agregué `mechero/tubo.js` a `CONECTADAS`: el agua del tubo ya sale de Ollin y por eso
+    salía rojo `ollin-node`. `probar-ollin.mjs` pasa. Te toca revisar que la pieza no escriba números propios; su prueba es `probar-tubo.mjs`.
+21. **Aviso a E · toqué `probar-por-que.mjs` (24 dic, con permiso de Gato).** En las piezas reales, si la página ya trae su «¿Por qué?» (`__mechero.porque()` o
+    `__separacion.porque()`), la prueba usa ese y no pone un segundo. No cambia ninguna comprobación. Se sube cuando pase en Chrome.
+
 ### Para saber
 - **`flama.js` y `quemador.js` tienen un dato nuevo, `obstaculo`:** la altura de lo que está sobre la flama. La usan mechero, separación y
   termómetro. Quien no lo pase ve la flama de siempre. Balanza también incluye `quemador.js`, así que su armado cambió, no su conducta.

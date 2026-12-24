@@ -14,13 +14,14 @@ const { misterios, fuentes: propias } = json("misterios.json");
 const fuentes = { ...json("../por-que/fuentes.json"), ...propias };
 const sep = Object.fromEntries(json("../../plantilla/biblioteca/curriculo.json").materias.flatMap((m) => m.contenidos.map((c) => [c.id, { ...c, materia: m.nombre }])));
 const mal = [], usadas = new Set(), ids = (x) => (Array.isArray(x) ? x.map((v) => v.id) : Object.keys(x || {}));
-const piezas = (si) => misterios.filter((m) => m.conectado === si).map((m) => m.nombre).join(", ");
+const piezas = (si) => misterios.filter((m) => m.conectado === si && !m.guardado).map((m) => m.nombre).join(", ");      // guardado: la pieza lleva otro; no se copia ni se compara
 let pagina = `# Misterios · aprobados el 23 dic 2026
 
 ${misterios.length} piezas, ${misterios.reduce((n, m) => n + m.predicciones.length, 0)} preguntas. Para alumnos de 12 a 15 años. ✔ es lo que de verdad pasa en la pieza; el alumno no ve la marca.
 
 - **Ya salen en:** ${piezas(true)}.
 - **Listos, falta conectarlos (carril C):** ${piezas(false)}.
+- **Guardados, sin conectar:** ${misterios.filter((m) => m.guardado).map((m) => m.nombre).join(", ")}.
 `;
 // la copia de cada pieza: solo lo que usa el kit
 const TLAMATINI = (m) => ({ misterio: m.misterio, predicciones: m.predicciones.map(({ id, antes_de, compara_tras, pregunta, opciones, porque }) => ({ id, antes_de, compara_tras, pregunta, opciones, porque })) });
@@ -42,14 +43,14 @@ misterios.forEach((m, i) => {
   const guia = d.guia.map((g) => g.id), orden = [...(d.orden_guiame || guia)], nuevos = ids(m.pasos_nuevos || []);
   const hay = new Set([...ids(d.variables), ...ids(d.derivadas)]), archivo = m.archivo.split("/").at(-1);
   const copias = [`../../${m.archivo}`, ...readdirSync(aqui(RAIZ)).map((x) => `${RAIZ}${x}/${archivo}`)].filter((r, k, l) => existsSync(aqui(r)) && l.indexOf(r) === k);
-  for (const r of copias) { if (process.argv.includes("--piezas")) copiar(r, m); if (JSON.stringify(json(r).tlamatini) !== JSON.stringify(TLAMATINI(m))) di(`la copia de ${r.replace("../../", "")} no es la aprobada: córrelo con --piezas`); }
+  if (!m.guardado) for (const r of copias) { if (process.argv.includes("--piezas")) copiar(r, m); if (JSON.stringify(json(r).tlamatini) !== JSON.stringify(TLAMATINI(m))) di(`la copia de ${r.replace("../../", "")} no es la aprobada: córrelo con --piezas`); }
   for (const p of m.pasos_nuevos || []) {
     if (guia.includes(p.id)) di(`el paso «${p.id}» ya existe`);
     for (const c of [p.se_cumple, ...(p.textos || []).map((x) => x.si)]) if (!compilar(c)) di(`${p.id}: no se entiende «${c}»`);
     for (const x of [p.texto, ...(p.textos || []).map((y) => y.texto)]) corto(`${p.id}`, x, 160);
   }
   corto("titulo", m.misterio.titulo, TOPES.titulo); corto("texto", m.misterio.texto, TOPES.texto);
-  pagina += `\n## ${i + 1}. ${m.nombre}\n\n### ${m.misterio.titulo}\n\n${m.misterio.texto}\n`;
+  pagina += `\n## ${i + 1}. ${m.nombre}\n${m.guardado ? `\n*${m.guardado}*\n` : ""}\n### ${m.misterio.titulo}\n\n${m.misterio.texto}\n`;
   if (!m.predicciones.length || m.predicciones.length > 2) di("lleva una o dos predicciones");
   for (const p of m.predicciones) {
     corto("pregunta", p.pregunta, TOPES.pregunta); corto("porque", p.porque, TOPES.porque);

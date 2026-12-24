@@ -1,7 +1,7 @@
 {
   "misterios": [
     {
-      "pieza": "mechero", "conectado": false, "nombre": "Mechero de Bunsen", "archivo": "plantilla/datos-instrumentos/mechero.json",
+      "pieza": "mechero", "conectado": false, "guardado": "La pieza usa el misterio y la predicción de su propio archivo (decisión del 24 dic 2026). Este queda guardado, sin conectar.", "nombre": "Mechero de Bunsen", "archivo": "plantilla/datos-instrumentos/mechero.json",
       "misterio": {
         "titulo": "¿Dónde quema más una flama?",
         "texto": "Una flama azul esconde otra más chica adentro, con forma de cono. Si metes un alambre con unas pinzas, en un punto se pone rojo de tan caliente. ¿Dónde está ese punto?"

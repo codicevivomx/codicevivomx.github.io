@@ -2,7 +2,7 @@
 // como captura-mechero.mjs: celular vertical (412 × 915, táctil) y compu (1280 × 720); Guíame a 360/390/412 con DPR 3.
 //     node plantilla/modelos/separacion/fuentes/captura-separacion.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\separacion-capturas)
-// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta|deluxe · SOLO=grupo[,grupo]: arranque | niveles | errores | guia | flama | realismo | ronda2 | conocer | prueba | manos | extras
+// env: PUERTO (8023, carril C) · CALIDAD=ligera|media|alta|deluxe · SOLO=grupo[,grupo]: arranque | niveles | errores | guia | flama | realismo | ronda2 | conocer | prueba | manos | motores | extras
 //      ANCHO=360|390|412 (un solo ancho del Guíame) · FOTOS=1 (una captura por paso) · DESDE=tela (depurar: Guíame desde la evaporación)
 // Los gestos son los reales (kit/gestos.js, 12 dic): llevar e inclinar, apretar, raspar, girar en círculo y pellizcar con dos
 // dedos (dedos-separacion.mjs). El uso de cada gesto por separado, con video: captura-gestos.mjs.
@@ -37,7 +37,7 @@ const va = (g) => { const si = TANDA ? (TANDA === 1) === TANDA_1.includes(g) : !
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".mp3": "audio/mpeg" };
 const srv = createServer((q, r) => {
-  const f = join(SITIO, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+  const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"), f = join(...(u.startsWith("/contenido/") ? [SITIO, "..", ".."] : /^\/(interfaz|pagina)\//.test(u) ? [SITIO, ".."] : [SITIO]), u);   // los textos de «¿Por qué?» viven en contenido/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 3600000);   // tres Guíame completos de 44 pasos
@@ -117,6 +117,11 @@ const errores = async (e) => (await S("sesion()")).errores[e] || 0;
 async function hastaQue(f, ms = 8000) { for (let t = 0; t < ms; t += 100) { if (await f()) return true; await w(100); } return false; }
 const res = [];
 const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extra }); console.log(ok ? "ok " : "FALLA", prueba, Object.keys(extra).length ? JSON.stringify(extra) : ""); };
+// 23 dic: «sal» y «masa2» se atoran solo en GitHub. Lo que hace falta para saber si la acción no ocurrió o si la rechazaron:
+// la pesada, la cuchara y lo que contestó la tarjeta, con la hora y los cuadros pintados (qué tan lenta iba la máquina)
+const CAMPOS_ATORO = ["en_platillo", "papel_g", "cuchara", "cuchara_g", "sal_inicial_g", "echando", "jinete_500", "jinete_100", "jinete_10", "lectura", "carga", "desequilibrio", "en_cero", "fiel_quieto", "masa_vacia", "masa_final", "capsula", "capsula_c", "huele_a_gas"];
+const instante = async () => { const s = await ST(); return { ms: Date.now(), cuadros: await S("cuadros()"), ...Object.fromEntries(CAMPOS_ATORO.map((k) => [k, s[k]])),
+  tarjeta: await evalua("(() => { const c = document.getElementById('paso-acciones'), i = c?.querySelector('.kit-respuesta-valor'), n = c?.querySelector('.kit-respuesta-nota'); return { campo: i ? i.value : null, nota: n && !n.hidden ? n.textContent : '' }; })()") }; };
 const vista = async (n) => { await evalua(`__separacion.irA("${n}", true)`); await w(900); };
 const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent");
 const reinicia = async (o = {}) => { await evalua(`(__separacion.empezarDe(${JSON.stringify(o)}), __separacion.cambio(), true)`); await w(300); };
@@ -291,9 +296,16 @@ async function tocarBoton(sel) {
   if (!r) return false; await toque(r[0], r[1]); return true;
 }
 const opcion = (t) => tocarBoton(`[...document.querySelectorAll("#paso-acciones .kit-respuesta-ops button")].find((b) => b.dataset.valor.startsWith(${JSON.stringify(t)}))`);
+const seguir = () => tocarBoton(`[...document.querySelectorAll("#paso-acciones button")].find((b) => b.textContent === "Seguir")`);
+const textoPaso = () => evalua("document.getElementById('paso-texto').textContent"), leido = {};      // lo que dijo cada «Compara»
 async function escribir(v) {
   await evalua(`(() => { const i = document.querySelector("#paso-acciones .kit-respuesta-valor"); i.value = ${JSON.stringify(String(v))}; })()`);
   return tocarBoton(`document.querySelector("#paso-acciones .kit-respuesta button[type=submit], #paso-acciones .kit-respuesta button")`);
+}
+// lo que hace el alumno si el cerillo se apagó: cierra la llave si quedó abierta, saca otro, lo raspa y lo lleva a la boca
+async function otroCerillo() {
+  if ((await E("llave")) > 0) await llaveA(0, 0);
+  await hastaQue(async () => !(await E("huele_a_gas")), 45000); await w(300); await camaraQuieta(); await D.sacar(); await D.raspar("cerillo"); await w(300); return arrastrarA("cerillo", "boca", 16);
 }
 const PAPEL_LLENO = 26;      // mL que ocupa el papel (líquido y arena) al soltar el vaso: lo que sigue cayendo no lo rebasa
 const ACCIONES = [
@@ -314,6 +326,7 @@ const ACCIONES = [
   ["verter", () => verterTodo("vaso_mezcla", "mezcla_mL", (s, bajando) => s.papel_nivel_mL > (bajando ? 12 : PAPEL_LLENO))],
   ["esperar", () => hastaQue(async () => (await ST()).goteo_mL <= 0.2, 30000)],
   ["revisar", async () => { await aContraluz(); return opcion("Transparente"); }],
+  ["predice_gramos", () => escribir("10")],                 // Tlamatini (23 dic)
   ["pesa_cero", () => pesaA("pesa_10", 0)],
   ["capsula_platillo", () => arrastrarA("capsula", "platillo", 18)],
   ["pesa100", async () => { const s = await ST(); await pesaA("pesa_100", Math.floor(s.carga / 10) * 10); }],
@@ -321,17 +334,25 @@ const ACCIONES = [
   ["masa1", async () => escribir((await ST()).lectura.toFixed(2))],
   ["tela", () => arrastrarA("tela", "tela_tripie", 18)],
   ["capsula_tripie", () => arrastrarA("capsula", "tela_tripie", 20)],
+  ["predice_queda", () => opcion("Sal")],
   ["pasar", () => verterTodo("vaso_filtrado", "filtrado_mL", (s) => s.capsula_mL > 53)],
   ["sacar", () => D.sacar()],                             // 16 dic: el cerillo del mechero (sacarlo y rasparlo en la lija)
   ["cerillo", () => D.raspar("cerillo")],
-  // el cerillo dura 8 s: si se apagó antes de llegar (máquina lenta), la tarjeta pide otro y se saca otro, como el alumno (igual que en captura-mechero)
+  // el cerillo se consume: si se apagó antes de llegar (máquina lenta), la tarjeta pide otro y se saca otro, como el alumno (igual que en captura-mechero)
   ["boca", async () => { await w(500); if ((await ST()).cerillo === "guardado") { await D.sacar(); await D.raspar("cerillo"); } return arrastrarA("cerillo", "boca", 16); }],
-  ["gas", () => girarLlave(110)],                        // hasta el tope
+  // si se consumió antes de abrir (la prueba mira la cámara 2.5 s y en GitHub todo va más lento), la tarjeta pide otro
+  ["gas", async () => {
+    for (let k = 0; k < 3 && !(await E("encendido")); k++) {
+      if ((await E("cerillo")) !== "encendido_en_la_boca") await otroCerillo();
+      await girarLlave(110); await hastaQue(() => E("encendido"), 3000);     // hasta el tope
+    }
+  }],
   ["azul", async () => { for (let k = 0; k < 8 && (await ST()).tipo_de_flama !== "azul"; k++) await D.girarAlrededor("aire", "collarin", 24, { pasos: 6 }); }],   // de a poco, mirando la flama: pasarse de aire la apaga
   ["hervir", () => hastaQue(async () => (await ST()).capsula_mL < 15, 60000)],
   ["bajar", () => llaveA(15, 45)],
   ["apagar", async () => { await hastaQue(async () => (await ST()).capsula_mL <= 5, 60000); await llaveA(0, 0); }],
   ["secar", () => hastaQue(async () => (await ST()).capsula_mL < 0.05, 30000)],
+  ["compara_queda", async () => { leido.queda = await textoPaso(); await foto("cel-guiame-compara.png"); return seguir(); }],
   ["pinzas", async () => { await w(600); return arrastrarA("pinzas", "borde", 18); }],
   ["apretar", async () => { AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); }],          // los dos dedos se quedan cerrados
   ["azulejo", async () => { if (!AG) AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); AG = await D.llevarPellizco(AG, await P("azulejo"), { pasos: 18 }); await D.abrir(AG, 120); AG = null; }],
@@ -341,12 +362,13 @@ const ACCIONES = [
   ["pesa10c", () => equilibrar()],
   ["masa2", async () => escribir((await ST()).lectura.toFixed(2))],
   ["calcular", async () => escribir((await ST()).recuperacion.toFixed(1))],
+  ["compara_gramos", async () => { leido.gramos = await textoPaso(); return seguir(); }],
   ["explicar", () => opcion("La sal está disuelta")],
   // el papel se levanta cuando ya escurrió: si aún gotea (la máquina lenta), el alumno espera y vuelve a intentar
   ["tirar", async () => { for (let k = 0; k < 4; k++) { await w(k ? 2000 : 400); if (!(await arrastrarA("papel_filtro", "bote", 20))) return false; if (await hastaQue(async () => (await E("papel_filtro")) === "bote", 1500)) return true; } return false; }],
 ];
 let AG = null;                 // el pellizco en curso (pasos «apretar» y «azulejo»: un solo gesto)
-const SIN_FLECHA = new Set(["esperar", "hervir", "secar", "enfriar", "calcular", "explicar"]);   // pasos de esperar o de escribir
+const SIN_FLECHA = new Set(["esperar", "hervir", "secar", "enfriar", "calcular", "explicar", "predice_gramos", "predice_queda", "compara_queda", "compara_gramos"]);   // pasos de esperar, de escribir o de leer
 
 // ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3, aLaVista en cada paso y el revisor
 if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a)) {
@@ -375,7 +397,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (!ok) { vistaMal.push(n); anotaG(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v); }
   };
   // 12 dic (Gato: en el mechero la cámara hacía zoom y lo deshacía sin parar): sin tocar nada, la cámara se queda quieta
-  // 5 s en cada paso (2.5 s con el cerillo prendido: dura 8 s). A 360 px, para no alargar la suite.
+  // 5 s en cada paso (2.5 s con el cerillo prendido: se consume). A 360 px, para no alargar la suite.
   const inquietas = [], avanzaron = [];
   const quieta5 = async (n) => {
     const ms = (await E("cerillo")) !== "guardado" ? 2500 : 5000;
@@ -399,12 +421,12 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (AN === 360) { await quieta5(de); quietos++; }
     if (process.env.FOTOS) await fotoG(`cel-g-${String(k + 1).padStart(2, "0")}-${de}.png`);
     const s0 = (await S("sesion()")).pasos;
-    await f();
+    const antesDe = await instante(), hizo = await f(), alAcabar = await instante();
   // 23 dic: al terminar, la tarjeta se cierra sola a los AVISO_MS (alListo) y guia() vuelve a paso 0. En una máquina lenta la
   // prueba la leía ya cerrada y la daba por atorada. Vale también «cerrada y con el paso contado en la evidencia», que no caduca.
     const ok = await hastaQue(async () => { const p = await paso(); return sig ? pasado(p, sig) : p.paso >= p.de || (!p.activa && (await S("sesion()")).pasos > s0); }, 12000);
     await R.revisar(`paso «${de}»`);
-    if (!ok) { todo = false; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), toque: ultimoToque, e: await ST(), aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent") }); await fotoG(`cel-falla-${de}.png`); break; }
+    if (!ok) { todo = false; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), toque: ultimoToque, hizo, antesDe, alAcabar, a_los_12_s: await instante(), e: await ST(), aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent") }); await fotoG(`cel-falla-${de}.png`); break; }
   }
   const n = await S("L.guiame.length");
   anotaG(`Guíame completo con el archivo de datos (${n} de ${n})`, todo && ((await paso()).paso === n || (await S("sesion()")).pasos === n), await paso());
@@ -412,6 +434,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   anotaG("en los pasos de esperar no hay flecha", todo && !conFlecha.length, { conFlecha });
   if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= 40 && !inquietas.length, { inquietas, avanzaron });
   anotaG("pasos contados en la evidencia, sin errores", (await S("sesion()")).pasos === n && Object.values((await S("sesion()")).errores).every((v) => !v), { s: await S("sesion()") });
+  anotaG("Compara: quedó sal, como predijo, y dice cuántos gramos salieron", /Pasó: Sal\. Tu idea se cumplió/.test(leido.queda) && /Predijiste: 10 g\. Pasó: \d+(\.\d+)? g\./.test(leido.gramos), { ...leido });
   anotaG("recupera entre 90 y 100 % de la sal", (await ST()).recuperacion >= 90 && (await ST()).recuperacion <= 101, {   /* dos lecturas de ±0.05 g sobre 10 g pueden dar hasta +1 % (salió 100.1 a 412 px) */ rec: (await ST()).recuperacion });
   await fotoG("cel-guiame-listo.png");
   const r = R.resumen();
@@ -464,6 +487,17 @@ if (va("niveles")) {
 }
 // ---------------------------------------------------------------- la flama topa con la tela (22 dic: la punta salía por en medio del agua)
 if (va("flama")) {
+  // 23 dic: el cerillo se consumía en el paso «Abrir el gas» y el Guíame ya no tenía salida (GitHub #282 y #283)
+  { await abrir(412, 915, true); await evalua("__separacion.abrirGuia(true)"); await w(800);
+    const k = await evalua("__separacion.L.guiame.findIndex((p) => p.id === 'gas')"), base = { tela: "tripie", capsula: "tripie" };
+    const lee = async () => { await w(1500); return { ...(await S("guia()")), texto: await evalua("document.getElementById('paso-texto').textContent"), vista: await S("vista()") }; };
+    await evalua(`__separacion.irPaso(${k})`); await reinicia({ ...base }); const sin = await lee();
+    anota("Guíame «gas» sin cerillo: la tarjeta pide otro, la flecha va al cerillo y la cámara a la caja", sin.id === "gas" && sin.control === "cerillo" && /raspa otro/.test(sin.texto) && sin.vista === "raspar", sin);
+    await reinicia({ ...base, llave: 90 }); const abierta = await lee();
+    anota("Guíame «gas» con la llave abierta y sin flama: primero pide cerrar la llave", abierta.id === "gas" && abierta.control === "gas" && abierta.vista === "llave" && /ierra la llave/.test(abierta.texto), abierta);
+    await evalua("(__separacion.mq().ponerLlave(0), __separacion.cambio(), true)"); await w(300); const cierra = await lee(), libre = await hastaQue(async () => !(await E("huele_a_gas")), 40000); await w(300); const otra = await lee();
+    anota("Guíame «gas»: ya cerrada, espera a que se ventile y luego pide otro cerillo", /ventile/.test(cierra.texto) && cierra.control === null && libre && otra.control === "cerillo" && /raspa otro/.test(otra.texto), { cierra, otra });
+    await evalua("__separacion.abrirGuia(false)"); await w(300); }
   await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()");
   const F = () => S("mq().flamaMedidas()"), AZUL = 50, casi = 23;     // 23°: apenas pasado el límite entre amarilla y azul
   for (const [nombre, llave, collarin] of [["amarilla, llave a la mitad", 49, 0], ["amarilla, llave al máximo", 90, 0], ["azul, llave a la mitad", 49, AZUL], ["azul, llave al máximo", 90, AZUL], ["azul con poco aire", 90, casi], ["amarilla con algo de aire", 90, 21]]) {
@@ -676,6 +710,35 @@ if (va("ronda2")) {
   { const pos = await D.llevar("piseta", "piseta"); await w(1300); const a = await aviso(), m = await S("mano?.() ?? null").catch(() => null); await D.sube(500);
     anota("paso 6: con la piseta quieta sobre la boca, el aviso dice cómo apretarla", !!pos && /apriétala/i.test(a), { a, m }); }
 }
+// ---------------------------------------------------------------- Tlamatini, Amatl y «¿Por qué?» (23 dic)
+if (va("motores")) {
+  await abrir(360, 800, true, "?bienvenida=0", 3);        // sin «captura»: sale el misterio, después de «Empezar»
+  await evalua("(document.getElementById('empezar').click(), 1)"); await hastaQue(() => evalua("__separacion.listo() && !!document.getElementById('misterio')"), 40000); await w(600);
+  anota("misterio: sale al abrir, con su pregunta", (await evalua("document.getElementById('misterio-titulo')?.textContent || ''")).includes("recuperar la sal"));
+  await foto("cel360-misterio.png");
+  await tocarBoton("document.querySelector('#misterio button[value=investigar]')"); await w(600);
+  anota("misterio: «Investigar» abre Guíame", (await S("guia()")).activa && !(await evalua("!!document.getElementById('misterio')")));
+  anota("Tlamatini y Amatl: los datos se entienden completos", !(await evalua("__separacion.tlamatini().faltan.length + __separacion.tlamatini().sinEntender.length + __separacion.cuaderno().faltan.length")));
+  await abrir(360, 800, true, "?captura=1", 3);
+  const pq = () => evalua("__separacion.porque().estado().id"), k = (id) => evalua(`__separacion.L.guiame.findIndex((p) => p.id === "${id}")`);
+  await evalua("__separacion.abrirGuia(true)"); await w(800);
+  // «mojar» se cumple con el papel mojado: su pregunta sale después, no antes
+  await evalua(`__separacion.irPaso(${await k("mojar")})`); await reinicia({ jinete_10: 1, sal_inicial_g: 10, arena_inicial_g: 10, agua_mL: 50, mezcla_ok: true, dobleces: 3, papel_en_embudo: true, papel_filtro: "embudo" }); await w(500);
+  anota("«¿Por qué?»: antes de mojar el papel no sale su pregunta", (await pq()) !== "mojar_el_papel", { pq: await pq() });
+  await evalua("(__separacion.E.papel_mojado = true, __separacion.cambio(), 1)");
+  anota("«¿Por qué?»: con el papel mojado sale su pregunta", await hastaQue(async () => (await pq()) === "mojar_el_papel", 3000), { pq: await pq(), guia: await S("guia()") });
+  await w(900); await foto("cel360-porque.png"); await tocarBoton("document.querySelector('.porque-boton')"); await foto("cel360-porque-abierto.png");
+  anota("«¿Por qué?»: al tocarlo se lee qué pasó", (await evalua("document.querySelector('.porque-texto').textContent")).startsWith("Con unas gotas"));
+  await reinicia({}); anota("«¿Por qué?»: al empezar de nuevo se quita", (await pq()) === null);
+  await evalua("(__separacion.abrirGuia(false), __separacion.E.e_salpico = true, __separacion.cambio(), 1)");
+  anota("«¿Por qué?»: al salpicar sale la del agitador", await hastaQue(async () => (await pq()) === "agitador_de_guia", 3000), { pq: await pq() });
+  await reinicia({ sal_inicial_g: 10, arena_inicial_g: 10, agua_mL: 50 }); await w(500);
+  const pag = JSON.parse(await evalua(`(async () => { for (let i = 0; i < 40; i++) { const p = (await __separacion.cuaderno().paginas()).find((x) => x.hallazgo === "heterogenea"); if (p) { const b = await createImageBitmap(p.imagen), c = document.createElement("canvas"); c.width = b.width; c.height = b.height; const g = c.getContext("2d"); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, b.width, b.height).data, col = new Set(); for (let n = 0; n < d.length; n += 400) col.add((d[n] >> 4) + "," + (d[n + 1] >> 4) + "," + (d[n + 2] >> 4)); return JSON.stringify({ titulo: p.titulo, colores: col.size }); } await new Promise((r) => setTimeout(r, 100)); } return "null"; })()`));
+  anota("Amatl: la mezcla queda en el cuaderno con su foto (no en blanco)", pag?.titulo === "Una mezcla heterogénea" && pag.colores > 20, pag);
+  await evalua("__separacion.abrirResumen(true)"); await w(300); await foto("cel360-resumen.png");
+  anota("«Mi cuaderno» se alcanza desde Resumen y abre", await tocarBoton("document.querySelector('.cv-amatl-boton')") && await hastaQue(() => evalua("!!document.querySelector('dialog.cv-amatl[open]')"), 3000));
+}
+
 if (va("conocer")) {
   await cel();
   await evalua("document.getElementById('b-conocer').click()"); await w(400);
@@ -785,9 +848,11 @@ if (va("extras")) {
   await abrir(360, 640, true); await reinicia({}); await evalua("__separacion.abrirGuia(true)"); await w(600);
   await evalua("document.getElementById('pasos-barra').click()"); await w(600);
   const tapados = JSON.parse(await evalua(`JSON.stringify((() => { const ac = document.querySelector('.acciones').getBoundingClientRect(), c = document.getElementById('pasos').getBoundingClientRect();
-    const t = [...document.querySelectorAll('#pasos-lista li')].filter((li) => { const r = li.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !e || !li.contains(e); }).length;
-    return { n: document.querySelectorAll('#pasos-lista li').length, tapados: t, tarjeta: Math.round(c.bottom), botones: Math.round(ac.top) }; })())`));
-  anota("360 × 640: la lista de pasos abierta se ve completa (nada encima) y no baja hasta los botones", tapados.n === 45 && tapados.tapados === 0 && tapados.tarjeta <= tapados.botones, tapados);
+    const t = [...document.querySelectorAll('#pasos-lista li:not([hidden]), #pasos-etapas button')].filter((li) => { const r = li.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !e || !li.contains(e); }).length;
+    return { etapas: [...document.querySelectorAll('#pasos-etapas button')].map((b) => (b.click(), [b.textContent, document.querySelectorAll('#pasos-lista li:not([hidden])').length])), n: document.querySelectorAll('#pasos-lista li').length, chicos: [...document.querySelectorAll('#pasos-lista li, #pasos-etapas button')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && (r.height < 44 || r.width < 44); }).length, tapados: t, tarjeta: Math.round(c.bottom), botones: Math.round(ac.top) }; })())`));
+  anota("360 × 640: las cuatro etapas y los pasos de una se ven completos (nada encima), miden 44 px y no bajan hasta los botones", tapados.etapas.length === 4 && tapados.etapas.reduce((s, [, n]) => s + n, 0) === tapados.n && !tapados.chicos && tapados.tapados === 0 && tapados.tarjeta <= tapados.botones, tapados);
+  await evalua("document.querySelectorAll('#pasos-etapas button')[2].click()"); await w(200);
+  anota("360 × 640: la etapa más larga (Evaporar) tampoco baja hasta los botones", await evalua("document.getElementById('pasos').getBoundingClientRect().bottom <= document.querySelector('.acciones').getBoundingClientRect().top"));
   await foto("cel360-lista-pasos.webp");
   await evalua("__separacion.abrirGuia(false)");
 

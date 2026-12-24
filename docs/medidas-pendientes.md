@@ -7,6 +7,7 @@ Si una no pasa, vuelve a su dueño con el dato y la causa probable. **Mientras t
 |---|---|---|---|---|---|
 | «¿Por qué?» de Tlamatini | E | Las cinco piezas que lo usarán, ya conectadas: `microscopio-demo/`, `estereoscopio/`, `balanza/`, `mechero/`, `separacion/` | ligera | Cuadros por segundo con el panel cerrado y al abrirlo (la cámara reencuadra); arranque con y sin el componente | 30 cuadros por segundo; arranque de 5 s |
 | Amatl y Tlamatini 1.3.0 | E | `unidad-lo-vivo-de-cerca/` y las cuatro piezas que ya los usan: `ph/`, `probeta/`, `dinamometro/`, `termometro/` | ligera | Arranque con y sin los dos motores; tirón al abrir el cuaderno con 30 páginas | arranque de 5 s; 30 cuadros por segundo |
+| Agua del tubo en Ollin (paso 5) | C | `mechero/`, práctica del tubo | ligera | Cuadros por segundo con el agua hirviendo y mientras corre «Adelantar el tiempo» (Ollin da más pasos por cuadro); arranque con Tlamatini, Amatl y «¿Por qué?». Rendimiento sin medir | 30 cuadros por segundo o más |
 
 ## Revisado sin medir
 
@@ -25,9 +26,15 @@ significa **rendimiento sin medir**: no se da por bueno.
 |---|---|---|---|
 | `plantilla/interactivos/separacion/` | ligera | cuadros al girar otra vez, con la PC libre: medidos el 23 dic, quedaron justos (mediana 30, de 23 a 35) | 30 cps o más |
 | `plantilla/interactivos/separacion/` | alta y deluxe | cuadros al girar y tiempo en prepararse, con tarjeta gráfica (solo hay una corrida sin ella) | sin tope fijado |
-| `plantilla/interactivos/mechero/` | ligera | abrir y girar: cambió su código armado | menos de 5 s · 30 cps o más |
+| `plantilla/interactivos/mechero/` | ligera | abrir y girar: cambió su código armado; sus controles pasaron a Maitl y el tipo de flama, a Ollin | menos de 5 s · 30 cps o más |
 | `plantilla/interactivos/mechero/` | deluxe | cuadros al girar: cambió su pasada de tinta | sin tope fijado |
 | `plantilla/interactivos/termometro/` | ligera | abrir y girar: cambió su código armado (`quemador.js`) | menos de 5 s · 30 cps o más |
+
+Paso 3 del mechero (controles en Maitl, 23 dic): no agrega triángulos, llamadas ni modelos. El código pesa 7 KB más, comprimido, en el
+mechero y en separación; en separación esa parte baja después de abrir.
+
+Paso 4 (gas suelto con Ollin, 23 dic): tampoco agrega triángulos, llamadas ni modelos. El código pesa 0.4 KB más, comprimido, en
+mechero, separación y termómetro.
 
 ## Revisado sin turno (23 dic)
 

@@ -206,15 +206,16 @@ if (va("toques")) {
       const q = await T('pantalla("palanca")'); await arrastrar(q.x, q.y, 8, 0, 4); await w(400);
       const v = await E("llave"); anota("3D: la llave soltada casi cerrada cae a 0 (nunca queda entre 0 y 8°)", v === 0 || v >= 8, { llave: v });
       await evalua("(__termometro.mq().ponerLlave(0), __termometro.cambio(), true)"); await w(200); }
-    // error con consecuencia: abrir el gas y encender tarde → llamarada
+    // error con consecuencia: con el cerillo prendido y lejos, abrir el gas y llegar tarde → llamarada (sin flama, el gas bloquea otro cerillo)
     await evalua("__termometro.mq().aire(0)"); await w(600);
+    const c2 = await T('pantalla("caja")'); await toque(c2.x, c2.y); await w(300);
     const l3 = await T('pantalla("palanca")'); await toque(l3.x, l3.y);
     await hastaQue(async () => (await E("gas_suelto_s")) > 3.3, 8000);
-    const c2 = await T('pantalla("caja")'); await toque(c2.x, c2.y);
+    anota("error «fuga»: gas sin flama, avisa y se cuenta", (await errores("fuga")) === 1 && /^Huele a gas/.test(await aviso()), { aviso: await aviso() });
     const k2 = await T('pantalla("cerillo")'), b2 = await T('pantalla("boca")'); await arrastrar(k2.x, k2.y, b2.x - k2.x, b2.y - k2.y, 16); await w(200);
     await foto("cel-mechero-llamarada.png");
     anota("error «gas_antes»: abrir el gas y encender tarde da una llamarada", (await errores("gas_antes")) === 1, { llam: await E("llamarada"), gs: await E("gas_suelto_s") });
-    await evalua("__termometro.mq().gas(0)"); await w(800); await vista("completa");
+    await evalua("__termometro.mq().gas(0)"); await hastaQue(async () => !(await E("huele_a_gas")), 40000); await w(300); await vista("completa");
   }
   {                                               // el dedo en el bulbo (fuera del agua)
     await evalua(`__termometro.moverAlto(105, true)`); await asentar(); await vista("bulbo");
@@ -378,7 +379,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
     ["cerillo", "boca", async () => { const c = await T('pantalla("caja")'); await toque(c.x, c.y); await w(300); }],
     ["boca", "gas", async () => { const k = await T('pantalla("cerillo")'), b = await T('pantalla("boca")'); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); await foto("cel-guiame-cerillo.png"); }],
     ["gas", "azul", async () => {
-      if ((await E("cerillo")) !== "encendido_en_la_boca" && !(await E("encendido"))) {   // se consumió (arde 18 s): otro cerillo, como el alumno
+      if ((await E("cerillo")) !== "encendido_en_la_boca" && !(await E("encendido"))) {   // se consumió: otro cerillo, como el alumno
         anota("Guíame «gas» con el cerillo apagado: el texto pide otro y la flecha va a la caja", /apagó/.test(await evalua("document.getElementById('paso-texto').textContent")) && (await T("guia()")).control === "cerillo");
         const c = await T('pantalla("caja")'); await toque(c.x, c.y); await w(300); const k = await T('pantalla("cerillo")'), b = await T('pantalla("boca")'); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16);
       }

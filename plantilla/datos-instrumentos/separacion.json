@@ -162,13 +162,13 @@
     { "id": "pasar", "titulo": "Filtrado a la cápsula", "texto": "Arrastra el vaso del filtrado hasta la cápsula.", "control": "vaso_filtrado", "textos": [{ "si": "capsula_mL > 50", "texto": "Ya casi llega a dos tercios de la cápsula: endereza el vaso." }, { "si": "vertiendo", "texto": "Desliza el dedo de lado para inclinarlo: el filtrado cae en la cápsula por el pico. Despacio." }], "se_cumple": "filtrado_mL < 1 y capsula_mL > 0" },
     { "id": "sacar", "titulo": "Saca un cerillo", "texto": "Tu otra mano ya sostiene la caja de cerillos, junto al tripié. Jala un cerillo con el dedo hacia afuera del cajón, a lo largo de la caja.", "control": "cerillo", "se_cumple": "cerillo_afuera o cerillo != guardado o encendido" },
     { "id": "cerillo", "titulo": "Ráspalo en la lija", "texto": "Desliza la cabeza del cerillo de un jalón rápido sobre la lija, el costado oscuro de la caja. Despacio o fuera de la lija no prende.", "control": "cerillo", "se_cumple": "cerillo != guardado o encendido" },
-    { "id": "boca", "titulo": "Cerillo a la boca", "texto": "Arrastra el cerillo encendido hasta la boca del tubo del mechero, abajo de la tela.", "control": "cerillo", "se_cumple": "cerillo == encendido_en_la_boca o encendido" },
-    { "id": "gas", "titulo": "Abrir el gas", "texto": "Gira la palanca roja de la llave: da la vuelta con el dedo alrededor de su eje hasta el tope, en línea con la manguera. Prende una flama amarilla.", "control": "gas", "se_cumple": "encendido y llave >= 60" },
+    { "id": "boca", "titulo": "Cerillo a la boca", "texto": "Arrastra el cerillo encendido hasta la boca del tubo del mechero, abajo de la tela.", "textos": [{ "si": "cerillo == guardado y no encendido", "texto": "El cerillo se apagó: raspa otro en la caja para prenderlo." }], "control": "cerillo", "se_cumple": "cerillo == encendido_en_la_boca o encendido" },
+    { "id": "gas", "titulo": "Abrir el gas", "texto": "Gira la palanca roja de la llave: da la vuelta con el dedo alrededor de su eje hasta el tope, en línea con la manguera. Prende una flama amarilla.", "textos": [{ "si": "cerillo == guardado y no encendido", "texto": "El cerillo se apagó antes de abrir el gas: raspa otro en la caja para prenderlo." }, { "si": "cerillo == encendido_lejos y no encendido", "texto": "Lleva el cerillo encendido a la boca del tubo antes de abrir el gas." }], "control": "gas", "se_cumple": "encendido y llave >= 60" },
     { "id": "azul", "titulo": "Flama azul", "texto": "Gira el collarín, el anillo de abajo del tubo: da la vuelta con el dedo alrededor de él, hacia la derecha, hasta que la flama sea azul.", "control": "aire", "se_cumple": "tipo_de_flama == azul o capsula_mL < 15" },
     { "id": "hervir", "titulo": "Evaporar", "texto": "Espera sin irte: el agua hierve y se evapora (aquí el tiempo corre rápido).", "control": "capsula", "se_cumple": "capsula_mL < 15" },
     { "id": "bajar", "titulo": "Flama baja al final", "texto": "Queda poco líquido: gira la palanca de la llave de regreso, hasta la mitad, para bajar la flama.", "control": "gas", "se_cumple": "encendido y llave <= 45", "textos": [{ "si": "no encendido", "texto": "Se apagó antes de tiempo: vuelve a encender (cerillo primero, luego el gas) y deja la flama baja, con la llave a la mitad." }] },
     { "id": "apagar", "titulo": "Apagar", "texto": "Cuando la sal empiece a brincar, cierra la llave (gira la palanca hasta el tope): el calor que queda termina de secarla.", "control": "gas", "textos": [{ "si": "capsula_mL > 5", "texto": "Espera a que quede muy poco líquido y la sal empiece a brincar; entonces cierra la llave." }], "se_cumple": "llave == 0 y capsula_mL <= 5" },
-    { "id": "secar", "titulo": "Que termine de secarse", "texto": "Espera con la llave cerrada: el calor de la tela termina de secar la sal sin que brinque (aquí el tiempo corre rápido).", "control": "capsula", "se_cumple": "capsula_mL < 0.05 o capsula != tripie" },
+    { "id": "secar", "titulo": "Que termine de secarse", "texto": "Espera con la llave cerrada: el calor de la tela termina de secar la sal sin que brinque (aquí el tiempo corre rápido).", "control": "capsula", "se_cumple": "(capsula_mL < 0.05 y costra_g > 0) o capsula != tripie" },
     { "id": "pinzas", "titulo": "Pinzas al borde", "texto": "Arrastra las pinzas hasta la cápsula: quedan abiertas, con las puntas en el borde.", "control": "pinzas", "se_cumple": "pinzas != mesa o capsula == azulejo" },
     { "id": "apretar", "titulo": "Apretar las pinzas", "texto": "Pon dos dedos sobre la cápsula y ciérralos bien, como si apretaras las pinzas. Con poca presión, la cápsula se resbala.", "control": "capsula", "textos": [{ "si": "pinzas == en_capsula y agarre_flojo", "texto": "Agarre flojo: cierra más los dedos antes de moverla." }], "se_cumple": "pinzas == en_capsula o capsula == azulejo" },
     { "id": "azulejo", "titulo": "A enfriar", "texto": "Sin abrir los dedos, lleva la cápsula hasta el azulejo blanco y ábrelos ahí: las pinzas la sueltan.", "control": "capsula", "textos": [{ "si": "pinzas == junto", "texto": "La soltaste: cierra otra vez dos dedos sobre la cápsula y, sin abrirlos, llévala al azulejo blanco." }], "se_cumple": "capsula == azulejo o en_platillo == la_capsula" },
@@ -204,6 +204,7 @@
     { "id": "cuchara_de_golpe", "cuando": "e_cuchara_golpe", "etiqueta": "Vaciar la cuchara de golpe", "consecuencia": "La cucharada cayó de golpe: parte saltó fuera del papel y el fiel brincó. Ladea la cuchara poco a poco, para que caiga de a pizcas." },
     { "id": "arena_al_lavabo", "cuando": "e_tarja", "etiqueta": "Arena a la tarja", "consecuencia": "La arena tapó el lavabo: el agua se queda estancada. El papel con la arena va al bote." },
     { "id": "gas_antes", "cuando": "llamarada", "etiqueta": "Abrir el gas antes del cerillo", "consecuencia": "Llamarada: el gas se juntó antes de llegar el cerillo." },
+    { "id": "fuga", "cuando": "huele_a_gas", "etiqueta": "Dejar salir gas sin flama", "consecuencia": "Huele a gas: no se puede encender otro cerillo hasta cerrar la llave y que se ventile." },
     { "id": "tocar_caliente", "cuando": "quemadura", "etiqueta": "Tocar el tubo caliente", "consecuencia": "El tubo del mechero quema aunque no se vea rojo." }
   ],
   "resultado": {
@@ -260,7 +261,29 @@
       "Que la escuela tenga cápsula, tripié, pinzas y azulejo; si no, la variante sin cápsula de la práctica."
     ]
   },
+  "tlamatini": {
+    "misterio": { "titulo": "¿Se puede recuperar la sal del agua?", "texto": "Vas a revolver sal y arena en agua. Después de un rato, la sal ya no se ve. Averigua si sigue ahí y cómo sacarla." },
+    "predicciones": [
+      { "id": "gramos", "antes_de": "pesa_cero", "compara_tras": "calcular", "pregunta": "Pusiste 10 g de sal. ¿Cuántos gramos crees que vas a recuperar?",
+        "resultado": "sal_recuperada", "unidad": "g", "tolerancia": 0.5,
+        "porque": "Casi siempre es un poco menos: algo se queda en el papel, en los vasos y en el agitador." },
+      { "id": "queda", "antes_de": "pasar", "compara_tras": "secar", "pregunta": "El líquido filtrado parece agua sola. ¿Qué quedará en la cápsula cuando el agua se vaya?",
+        "opciones": [{ "texto": "Nada: es agua", "si": "costra_g <= 0.1" }, { "texto": "Sal", "si": "costra_g > 0.1" }],
+        "porque": "La sal estaba disuelta: no se veía, pero seguía en el agua. El agua se evaporó y la sal no." }
+    ]
+  },
+  "coleccion": [
+    { "id": "heterogenea", "nombre": "Una mezcla heterogénea", "pista": "Revuelve la sal y la arena en el agua." },
+    { "id": "filtrado", "nombre": "El filtrado transparente", "pista": "Filtra sin pasarte de la orilla del papel." },
+    { "id": "sal", "nombre": "La sal recuperada", "pista": "Evapora el agua y pesa lo que queda." }
+  ],
   "orden_guiame": null,
+  "etapas": [
+    { "nombre": "Preparar", "desde": "pesa10" },
+    { "nombre": "Filtrar", "desde": "doblar" },
+    { "nombre": "Evaporar", "desde": "pesa_cero" },
+    { "nombre": "Pesar", "desde": "capsula_platillo2" }
+  ],
   "arranque_guia": { "nota": "Guíame empieza con todo en su lugar: pesas en cero, frascos tapados, probeta vacía, papel filtro plano, anillo arriba, tela en la mesa y el mechero apagado" },
 
   "tlamatini": {

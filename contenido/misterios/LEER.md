@@ -3,9 +3,12 @@
 8 piezas, 12 preguntas. Para alumnos de 12 a 15 años. ✔ es lo que de verdad pasa en la pieza; el alumno no ve la marca.
 
 - **Ya salen en:** Indicador de pH, Probeta, Dinamómetro, Termómetro.
-- **Listos, falta conectarlos (carril C):** Mechero de Bunsen, Separación de mezclas, Balanza de triple brazo, Microscopio estereoscópico.
+- **Listos, falta conectarlos (carril C):** Separación de mezclas, Balanza de triple brazo, Microscopio estereoscópico.
+- **Guardados, sin conectar:** Mechero de Bunsen.
 
 ## 1. Mechero de Bunsen
+
+*La pieza usa el misterio y la predicción de su propio archivo (decisión del 24 dic 2026). Este queda guardado, sin conectar.*
 
 ### ¿Dónde quema más una flama?
 
