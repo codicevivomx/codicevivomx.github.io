@@ -1,5 +1,5 @@
 // Ollin en el navegador: la página de prueba interactivos/ollin/ («¿Dónde estás?» conectado a un mundo) a 360 × 640.
-// Comprueba: Tizapán por omisión (≈ 92.4 °C), la lista sin internet, «Usar mi ubicación» (sin guardar ni enviar nada),
+// Comprueba: la Ciudad de México por omisión (≈ 92.6 °C), la lista sin internet, «Usar mi ubicación» (sin guardar ni enviar nada),
 // que el agua hierva a la temperatura del lugar y que la huella de la práctica de referencia sea la misma que en node.
 // uso: node probar-ollin-pagina.mjs [raiz plantilla/interactivos] [carpeta de capturas]   (Node ≥ 22, Chrome; con turno.mjs)
 import { arrancar } from "./probador.mjs";
@@ -22,11 +22,11 @@ const recursos = () => ev(`performance.getEntriesByType("resource").map((r) => r
 
 try {
   await A.abrir("ollin/", { ancho: 360, alto: 640, dpr: 3, listo: "!!window.__ollin" });
-  console.log("1. Por omisión: Tizapán, CDMX");
+  console.log("1. Por omisión: Ciudad de México");
   const l0 = await lectura(), v0 = await ev(`__ollin.donde.valor()`);
-  ok(v0.id === "tizapan-cdmx" && v0.altitud_m === 2300 && Math.abs(v0.ebullicion_C - 92.4) < 0.1, `lugar por omisión: ${v0.nombre}, ${v0.altitud_m} m → ${v0.ebullicion_C.toFixed(2)} °C`);
-  ok(/2300 m/.test(l0) && /92\.4 °C/.test(l0), `lectura: «${l0}»`);
-  ok(Math.abs((await ev(`__ollin.mundo().ver("ambiente").ebullicion_agua_C`)) - 92.4) < 0.1, "el mundo ya usa esa presión (ebullición del agua: 92.4 °C)");
+  ok(v0.id === "ciudad-de-mexico" && v0.altitud_m === 2240 && Math.abs(v0.ebullicion_C - 92.6) < 0.1, `lugar por omisión: ${v0.nombre}, ${v0.altitud_m} m → ${v0.ebullicion_C.toFixed(2)} °C`);
+  ok(/2240 m/.test(l0) && /92\.6 °C/.test(l0), `lectura: «${l0}»`);
+  ok(Math.abs((await ev(`__ollin.mundo().ver("ambiente").ebullicion_agua_C`)) - 92.6) < 0.1, "el mundo ya usa esa presión (ebullición del agua: 92.6 °C)");
 
   console.log("2. La lista, sin internet");
   const n = await ev(`document.querySelectorAll(".ollin-donde__lista option").length`), grupos = await ev(`[...document.querySelectorAll(".ollin-donde__lista optgroup")].map((g) => g.label + ":" + g.children.length)`);
@@ -43,16 +43,16 @@ try {
   ok(/Escribe una altitud/.test(await aviso()) && (await ev(`__ollin.donde.valor().altitud_m`)) === 1500, "una altitud imposible se rechaza con aviso y no cambia nada");
 
   console.log("3. «Usar mi ubicación» (opcional): solo la altitud, en el aparato");
-  await ev(`__ollin.donde.conPosicion({ coords: { latitude: 19.33, longitude: -99.2, altitude: 2287.4, altitudeAccuracy: 12 } })`); await A.w(200);
+  await ev(`__ollin.donde.conPosicion({ coords: { latitude: 19.4326, longitude: -99.1332, altitude: 2251.4, altitudeAccuracy: 12 } })`); await A.w(200);
   const vu = await ev(`__ollin.donde.valor()`);
-  ok(vu.origen === "ubicacion" && vu.altitud_m === 2287 && /2287 m/.test(await aviso()) && !("latitude" in vu) && !JSON.stringify(vu).includes("19.33"), `con altitud del aparato: ${vu.altitud_m} m → ${vu.ebullicion_C.toFixed(1)} °C (el valor no guarda latitud ni longitud)`);
-  await ev(`__ollin.donde.conPosicion({ coords: { latitude: 19.33, longitude: -99.2, altitude: null, altitudeAccuracy: null } })`); await A.w(200);
-  ok(/no dio la altitud/.test(await aviso()) && (await ev(`__ollin.donde.valor().altitud_m`)) === 2287, "si el aparato no da la altitud, se pide elegir la ciudad (y no cambia nada)");
+  ok(vu.origen === "ubicacion" && vu.altitud_m === 2251 && /2251 m/.test(await aviso()) && !("latitude" in vu) && !JSON.stringify(vu).includes("19.43"), `con altitud del aparato: ${vu.altitud_m} m → ${vu.ebullicion_C.toFixed(1)} °C (el valor no guarda latitud ni longitud)`);
+  await ev(`__ollin.donde.conPosicion({ coords: { latitude: 19.4326, longitude: -99.1332, altitude: null, altitudeAccuracy: null } })`); await A.w(200);
+  ok(/no dio la altitud/.test(await aviso()) && (await ev(`__ollin.donde.valor().altitud_m`)) === 2251, "si el aparato no da la altitud, se pide elegir la ciudad (y no cambia nada)");
   await ev(`__ollin.donde.sinPosicion()`);
   ok(/elige tu ciudad/.test(await aviso()), "sin permiso: aviso amable, la página sigue");
   // el botón de verdad, con la ubicación que da Chrome sin ventana (sin altitud): no debe quedarse trabado
   await A.cdp("Browser.grantPermissions", { permissions: ["geolocation"] });
-  await A.cdp("Emulation.setGeolocationOverride", { latitude: 19.33, longitude: -99.2, accuracy: 20 });
+  await A.cdp("Emulation.setGeolocationOverride", { latitude: 19.4326, longitude: -99.1332, accuracy: 20 });
   const hayBoton = await ev(`!!document.querySelector(".ollin-donde__ubicacion")`);
   if (hayBoton) {
     await tocar(".ollin-donde__ubicacion");
@@ -68,12 +68,12 @@ try {
   ok(despues.length === antes.length && despues.every((u) => u.startsWith("http://localhost:")), `no se envió nada: ${despues.length} archivos, todos de la propia página, ninguno nuevo al elegir lugar o usar la ubicación`);
 
   console.log("4. El agua hierve a la temperatura del lugar");
-  await elegir("tizapan-cdmx"); await tocar("#reiniciar"); await tocar("#parrilla");
+  await elegir("ciudad-de-mexico"); await tocar("#reiniciar"); await tocar("#parrilla");
   ok((await ev(`document.querySelector("#parrilla").getAttribute("aria-pressed")`)) === "true", "parrilla encendida con un toque");
   for (let k = 0; k < 12 && !(await ev(`__ollin.mundo().ver("vaso").hierve`)); k++) { await tocar("#adelantar"); await hasta(`!__ollin.mundo().adelantando`, 15000); }
   const v = await ev(`(() => { const v = __ollin.mundo().ver("vaso"); return { hierve: v.hierve, T: v.temperatura_liquido_C, eb: v.ebullicion_C, t: __ollin.mundo().t_s, fallas: __ollin.mundo().fallas }; })()`);
-  ok(v.hierve && Math.abs(v.T - v.eb) < 1e-6 && Math.abs(v.eb - 92.4) < 0.1 && v.fallas === 0, `en Tizapán hierve a ${v.T.toFixed(2)} °C a los ${(v.t / 60).toFixed(1)} min de mundo (no a 100)`);
-  ok(/92\.4 °C/.test(await ev(`document.querySelector("#mensaje").textContent`)) && /92\.4 °C/.test(await ev(`document.querySelector("#l-agua").textContent`)), `la página lo dice: «${await ev(`document.querySelector("#mensaje").textContent`)}»`);
+  ok(v.hierve && Math.abs(v.T - v.eb) < 1e-6 && Math.abs(v.eb - 92.6) < 0.1 && v.fallas === 0, `en la Ciudad de México hierve a ${v.T.toFixed(2)} °C a los ${(v.t / 60).toFixed(1)} min de mundo (no a 100)`);
+  ok(/92\.6 °C/.test(await ev(`document.querySelector("#mensaje").textContent`)) && /92\.6 °C/.test(await ev(`document.querySelector("#l-agua").textContent`)), `la página lo dice: «${await ev(`document.querySelector("#mensaje").textContent`)}»`);
   await A.foto("ollin-hierve.png");
   // 18 dic · Caquiztli: el hervor sigue al «burbujeo» de Ollin (qué tan fuerte hierve, 0–1) (sin audio en la suite: se anota lo que habría sonado)
   {
