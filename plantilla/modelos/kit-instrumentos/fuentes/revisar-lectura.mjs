@@ -180,7 +180,7 @@ async function pieza(A, id, D, { gpu, antes = "", etiqueta = "", solo } = {}) {
     await toca(D.entrar);
     await espera(D.listo ?? `document.getElementById("cargando")?.hidden && __lectura.cuadro.length > 0`, "la escena"); await w(1500); if (antes) await evalua(antes);
     for (const [v, V] of Object.entries(D.vistas)) { if (solo && v !== solo) continue;
-      await evalua("__lectura.textos.clear(), __lectura.graba = true, 1"); await toca(V.toca); await w(V.espera ?? 2500);
+      await evalua("__lectura.textos.clear(), __lectura.graba = true, 1"); await toca(V.toca); if (V.haz) await evalua(V.haz + ", 1"); await w(V.espera ?? 2500);
       const nombre = `${id}-${v}-${t}${etiqueta}${gpu ? "" : "-sin-gpu"}`, { res, ruido } = await medir({ A, T, vista: v, debe: V.debe, foto: join(SALIDA, nombre) }), calidad = await evalua("globalThis.__calidad?.nivel ?? ''");
       if (ruido > 40) res.push({ vista: v, tipo: "medida", que: "la imagen no se quedó quieta", en: "", por: [`${ruido} puntos cambian solos: esta medida no es de fiar`], ok: false, cajas: [] });
       for (const r of res) todo.push({ ...r, tam: t, calidad, foto: nombre + "-cajas.png" }); } }
@@ -205,7 +205,7 @@ async function prueba() {
     const p = (texto, estilo) => `<p style="margin:0 0 14px;font:600 16px Arial;${estilo}">${texto}</p>`;
     const html = `<!DOCTYPE html><meta charset=utf-8><body style="margin:20px;background:#fff">${p("Contraste de sobra", "color:#111")}${p("Contraste 5.74", "color:#666")}${p("Contraste 2.85", "color:#999")}${p("Letra de nueve", "color:#111;font-size:9px")}<div style="position:relative">${p("Debajo de un letrero", "color:#111")}<b style="position:absolute;left:0;top:-2px;width:90px;height:24px;background:#fff;pointer-events:none"></b></div>${p("Blanco sobre casi blanco", "color:#fff;background:#dfe6ee")}<button disabled>Apagado</button><canvas id="dib" width="600" height="160" style="width:300px;height:80px;display:block"></canvas>`;
     for (const t of ["360", "pc"]) { await blanca(A, TAMANOS[t]);
-      await A.evalua(`document.body.innerHTML = ${JSON.stringify(html)}, document.body.style.cssText = "margin:20px;background:#fff", addEventListener("resize", () => { const g = document.getElementById("dib").getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 600, 160); g.font = "600 32px Arial"; g.fillStyle = "#111"; g.fillText("Dibujo bueno", 10, 50); g.fillStyle = "#aaa"; g.fillText("Dibujo pálido", 10, 120); }), 1`);
+      await A.evalua(`document.head.innerHTML = "<meta name=viewport content='width=device-width'>", document.body.innerHTML = ${JSON.stringify(html)}, document.body.style.cssText = "margin:20px;background:#fff", addEventListener("resize", () => { const g = document.getElementById("dib").getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 600, 160); g.font = "600 32px Arial"; g.fillStyle = "#111"; g.fillText("Dibujo bueno", 10, 50); g.fillStyle = "#aaa"; g.fillText("Dibujo pálido", 10, 120); }), 1`);
       const { res } = await medir({ A, T: TAMANOS[t], quieta: 500, foto: join(SALIDA, "control-" + t) }), de = (q) => res.find((x) => x.que === q) || { por: ["no lo encontró"] };
       for (const [q, pasa] of [["Contraste de sobra", true], ["Contraste 5.74", true], ["Contraste 2.85", false], ["Letra de nueve", false], ["Debajo de un letrero", false], ["Blanco sobre casi blanco", false], ["Dibujo bueno", true], ["Dibujo pálido", false]]) anota(de(q).ok === pasa, `${t} · «${q}» ${pasa ? "pasa" : "falla"}`, `contraste ${de(q).contraste}, ${de(q).px} px ${de(q).por.join("; ")}`);
       for (const c of [5.74, 2.85]) anota(Math.abs(de("Contraste " + c).contraste - c) < 0.2, `${t} · mide ${c} donde hay ${c}`, String(de("Contraste " + c).contraste));
@@ -213,7 +213,7 @@ async function prueba() {
     // 2 · la probeta de hoy falla en sus números; la misma, con la escala oscura SOLO en la memoria de esta prueba, pasa
     const D = declara("probeta"), nums = (r) => r.filter((x) => x.que === "Números de la escala");
     const hoy = await pieza(A, "probeta", D, { gpu, solo: "escala" }); informe("probeta de hoy", hoy, gpu, tarjeta);
-    const buena = await pieza(A, "probeta", D, { gpu, solo: "escala", etiqueta: "-buena", antes: `__lectura.mallas({ nodo: "probeta_escala" }).forEach((m) => m.material.color.set("#0b1a33")), 1` }); informe("probeta con la escala oscura (caso bueno, solo en esta prueba)", buena, gpu, tarjeta);
+    const buena = await pieza(A, "probeta", D, { gpu, solo: "escala", etiqueta: "-buena", antes: `__lectura.mallas({ nodo: "probeta_escala" }).forEach((m) => (m.material.color || m.material.uniforms.uColor.value).set("#0b1a33")), 1` }); informe("probeta con la escala oscura (caso bueno, solo en esta prueba)", buena, gpu, tarjeta);
     writeFileSync(join(SALIDA, "prueba.json"), JSON.stringify({ tarjeta, hoy, buena }, null, 1)); console.log("");
     anota(nums(hoy).length === cuales.length && nums(buena).length === cuales.length, "se midió en todos los tamaños");
     for (const x of nums(hoy)) anota(!x.ok, `${x.tam} · los números de hoy FALLAN`, `contraste ${x.contraste}`);
