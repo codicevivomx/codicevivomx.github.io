@@ -1600,7 +1600,7 @@ Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dent
 - **`motores.json` en las cuatro.** Maitl, Ollin y Tlahcuilo no aplican en la unidad, Clasifica ni Vacunas: quedan 3 de 3. En la célula solo
   Tlahcuilo no aplica: queda 3 de 5, con Maitl y Ollin pendientes. El paramecio sigue en 0 de 6: no entró en este encargo.
 - **Al día con `integracion/ronda-3`** (Tlamatini y Amatl 1.1.0). La unidad y la célula cargan ahora `kit/tlamatini.css`: sin ella, la tarjeta
-  del misterio salía sin marco.
+  del misterio salía sin marco. `probar-motores` de las dos, limpias a 360 y a 390.
 - **Interfaz:** F no ha entregado `docs/adoptar-interfaz.md`. No se tocó ningún color.
 - **«El canal»:** investigación y diseño en `docs/el-canal.md`. Solo texto.
 

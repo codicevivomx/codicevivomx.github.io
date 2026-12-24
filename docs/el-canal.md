@@ -151,7 +151,7 @@ Los datos del paramecio y sus fuentes ya están en [sub-simuladores.md](sub-simu
 - La milpa puede estar en la chinampa o fuera de ella [GACETA]. En la escena se ve en la orilla, y **no** se dice que toda chinampa es milpa:
   hoy también se siembran hortalizas y flores.
 - Es Patrimonio Mundial (UNESCO, 11 dic 1987) y Sistema Importante del Patrimonio Agrícola Mundial de la FAO (2017 según la FAO; 2018
-  según [IIES]). Se cultiva desde hace más de 1,500 años [PLOS].
+  según [IIES]). El lago se maneja desde hace más de 1,500 años [PLOS].
 
 Se escribe en presente: son saberes de gente que hoy trabaja ahí, no una ruina.
 
