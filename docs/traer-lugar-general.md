@@ -17,7 +17,7 @@ git grep -a -i -l "$VIEJO"
 - Si `VIEJO` dice `ciuda`, tu rama ya lo trae: no hagas nada.
 - La última búsqueda debe salir vacía. Si no, cambia lo que quede y vuelve a armar.
 - No uses `git add -A plantilla`: se lleva capturas ajenas sin seguimiento (lo encontró B). Si `npm run armar` cambió algún `index.html`, agrégalo por su nombre.
-- Busca también `92.4` y `unos 92` en tus textos y pruebas: ahora son `92.6` y `unos 93`. Recalcula; no ajustes el resultado a mano.
+- Busca también `92.4` y `unos 92` en tus textos y pruebas: ahora son `92.6` y `unos 93`. Recalcula; no ajustes el resultado a mano. Excepción: el `92.4` de la tabla publicada para 2210 m (`docs/referencias/calor.md` y `probar-referencias-calor.mjs`) se queda.
 - **No escribas el nombre anterior** en commits, relevos, documentos ni mensajes. No reescribas el historial ni fuerces: eso lo decide Gato.
 - Sube solo a tu rama, como siempre.
 
