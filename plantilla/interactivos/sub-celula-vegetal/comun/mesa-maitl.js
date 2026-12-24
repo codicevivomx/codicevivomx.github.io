@@ -42,9 +42,10 @@ export function crearMesaMano({ T, tipos, usados, orilla, zLlevar, zPapel, aviso
 
   const ver = (/** @type {string} */ id) => { const o = N.objeto(id); return { x: o.x * 1000, y: -o.z * 1000, z: o.y * 1000 }; };
   // la mano guía la pieza hasta (x, y, z): arranca suave, sube un poco y termina suave
-  function ir(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {any} */ alLlegar = null, arco = ARCO) {
+  function ir(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {any} */ alLlegar = null, arco = ARCO, aCasa = false) {
     if (!N.mano) return false;
-    dedo = false; camino = { de: ver(N.mano.id), a: { x, y, z }, u: 0, arco, alLlegar };
+    dedo = !aCasa;                                         // si apenas sale, su frasco no la vuelve a jalar
+    camino = { de: ver(N.mano.id), a: { x, y, z }, u: 0, arco, alLlegar };
     return true;
   }
   function guiar(/** @type {number} */ dt) {
@@ -72,8 +73,8 @@ export function crearMesaMano({ T, tipos, usados, orilla, zLlevar, zPapel, aviso
   function regresar() {
     if (!N.mano) return false;
     const id = N.mano.id;
-    if (id === "papel" && !seco) return ir(usados[0], usados[1], usados[2]);
-    const c = casa[id]; return ir(c[0] * 1000, -c[2] * 1000, c[1] * 1000);
+    if (id === "papel" && !seco) return ir(usados[0], usados[1], usados[2], null, ARCO, true);
+    const c = casa[id]; return ir(c[0] * 1000, -c[2] * 1000, c[1] * 1000, null, ARCO, true);
   }
   return {
     N, ver, ir, paso, tomar, regresar, terminar,
