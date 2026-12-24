@@ -6,6 +6,9 @@
 //   PQ.guia(pasos, G.paso);                             // en alCambiarPaso de crearGuiame (se puede llamar en cada cuadro)
 //   PQ.ocurrio("error", id);                            // donde la pieza cuenta el error («aviso» y «pregunta» también sirven)
 //
+// En una página sin .zona-conocer (con pasos propios): crearPorQue({ pieza, en: <un elemento que la página no vuelva a pintar> });
+// ahí se abre en su lugar, empujando lo de abajo (docs/receta-conectar-pieza.md §4).
+//
 // Un solo botón a la vez: lo más nuevo reemplaza a lo anterior, menos mientras se está leyendo o con un dedo en la pantalla
 // (sale al cerrar o al soltar). Estilos: kit/por-que.css.
 const SEGURIDAD = new Set(["huele_a_gas"]);              // excepción aprobada: la instrucción se ve completa sin tocar nada
@@ -14,7 +17,7 @@ const ESCALONES = [["que_paso", "Qué pasó"], ["por_que", "Por qué"], ["regla"
 /** @param {{ pieza: string, en?: Element | null }} opciones */
 export function crearPorQue({ pieza, en = document.querySelector(".zona-conocer") }) {
   const caja = document.createElement("section");
-  caja.className = "porque"; caja.setAttribute("aria-label", "¿Por qué?");
+  caja.className = "cv-porque"; caja.setAttribute("aria-label", "¿Por qué?");
   caja.innerHTML = `<button type="button" class="porque-boton" aria-expanded="false" aria-controls="porque-panel" hidden><span class="porque-corto" aria-hidden="true">¿Por qué?</span><span class="porque-titulo"></span></button>
     <div id="porque-panel" class="porque-panel" hidden><p class="porque-texto"></p><div class="porque-escalones" role="group" aria-label="Escalones"></div></div>
     <p class="solo-lector" role="status"></p><p class="solo-lector" role="alert"></p>`;
@@ -74,6 +77,6 @@ export function crearPorQue({ pieza, en = document.querySelector(".zona-conocer"
   caja.addEventListener("keydown", (e) => { if (e.key === "Escape" && abierto) { e.stopPropagation(); boton.focus(); abrir(false); } });
   addEventListener("pointerdown", (e) => dedos.add(e.pointerId), true);
   for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (e) => { dedos.delete(/** @type {PointerEvent} */ (e).pointerId); soltar(); }, true);
-  en?.append(caja);
+  if (en) en.append(caja); else console.warn("por-que: no hay .zona-conocer; di dónde va con «en»");
   return { listo, guia, ocurrio, limpiar, momentos: () => momentos, estado: () => ({ id: actual?.id ?? null, abierto, espera: espera?.id ?? null }) };
 }

@@ -1,17 +1,19 @@
 /* Kit · Amatl, el cuaderno (kit/cuaderno.js). Hoja propia, como ajustes-pantalla.css; sigue los ajustes que
    ajustes.reflejarEnPagina() deja en <html> (letra grande, alto contraste, modo clase). */
-.cv-amatl, .cv-amatl-boton{ --am-fondo:#FFFCF6; --am-hoja:#F6F1E6; --am-texto:#2E2117; --am-suave:#6B5845; --am-borde:#CDBEA5; --am-acento:#2F6F73; --am-sobre:#fff; --am-peligro:#A3222E; --am-u:16px;
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-@media (prefers-color-scheme:dark){ .cv-amatl, .cv-amatl-boton{ --am-fondo:#211912; --am-hoja:#17120D; --am-texto:#EFE4CF; --am-suave:#B6A385; --am-borde:#4D3D2C; --am-acento:#7FB3B0; --am-sobre:#17120D; --am-peligro:#F0A0A6; } }
+/* TODOS los colores están en estos cuatro bloques y abajo no se escribe ninguno. Neutros, sin crema ni café; la paleta final la da F.
+   La hoja de dibujo y el fondo de las fotos son blancos siempre: así se guardan. */
+.cv-amatl, .cv-amatl-boton, .cv-amatl-hoja{ --am-fondo:#fff; --am-hoja:#f3f5f8; --am-texto:#1c2333; --am-suave:#4b5565; --am-borde:#c3c9d4; --am-acento:#24365e; --am-sobre:#fff; --am-peligro:#a3222e; --am-velo:rgba(17,24,39,.5); --am-lienzo:#fff; --am-lapiz:#1c2333; }
+@media (prefers-color-scheme:dark){ .cv-amatl, .cv-amatl-boton{ --am-fondo:#1b1f27; --am-hoja:#12151b; --am-texto:#eef0f4; --am-suave:#a9b1bf; --am-borde:#454d5c; --am-acento:#a9c0f0; --am-sobre:#12151b; --am-peligro:#f0a0a6; } }
+.cv-amatl, .cv-amatl-boton{ --am-u:16px; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
 @media (min-width:1600px){ .cv-amatl{ --am-u:22px; } }
 html[data-letra-grande="si"] .cv-amatl{ --am-u:20px; }
-html[data-alto-contraste="si"] :is(.cv-amatl,.cv-amatl-boton){ --am-fondo:#fff; --am-hoja:#fff; --am-texto:#000; --am-suave:#1d1d1d; --am-borde:#000; --am-acento:#00474B; --am-sobre:#fff; --am-peligro:#8A0010; }
+html[data-alto-contraste="si"] :is(.cv-amatl,.cv-amatl-boton){ --am-fondo:#fff; --am-hoja:#fff; --am-texto:#000; --am-suave:#1d1d1d; --am-borde:#000; --am-acento:#00308a; --am-sobre:#fff; --am-peligro:#8A0010; }
 html[data-modo-clase="si"] .cv-amatl{ --am-u:clamp(18px,1.15vw + .6vh,34px); }
 
 .cv-amatl-boton{ min-height:44px; padding:.4em 1em; border-radius:999px; border:1px solid var(--am-borde); background:var(--am-fondo); color:var(--am-texto); font-size:15px; font-weight:600; cursor:pointer; }
 .cv-amatl{ box-sizing:border-box; width:min(100%,60em); max-width:none; height:100vh; height:100dvh; max-height:none; margin:0 auto; padding:0; border:0; background:var(--am-fondo); color:var(--am-texto); font-size:var(--am-u); line-height:1.4; }
 .cv-amatl[open]{ display:flex; flex-direction:column; }
-.cv-amatl::backdrop{ background:rgba(20,14,10,.5); }
+.cv-amatl::backdrop{ background:var(--am-velo); }
 .cv-amatl [data-v]{ display:none; }
 .cv-amatl[data-vista=paginas] [data-v=paginas], .cv-amatl[data-vista=dibujo] [data-v=dibujo], .cv-amatl[data-vista=fin] [data-v=fin]{ display:block; }
 .cv-amatl header{ display:flex; align-items:center; gap:.6em; padding:max(.7em,env(safe-area-inset-top)) 1em .5em; }
@@ -29,13 +31,13 @@ html[data-modo-clase="si"] .cv-amatl{ --am-u:clamp(18px,1.15vw + .6vh,34px); }
 .cv-amatl > footer button{ flex:1 1 auto; }
 .cv-amatl-dibujo p{ margin:.2em 0 .5em; font-weight:600; }
 /* la hoja cabe completa: por ancho en el cel, por alto en 16:9 */
-.cv-amatl-dibujo canvas{ display:block; width:min(100%,calc((100dvh - 15em) * 4 / 3)); aspect-ratio:4/3; margin:0 auto; box-sizing:border-box; background:#fff; border-radius:10px; box-shadow:0 0 0 1px var(--am-borde); touch-action:none; cursor:crosshair; }
+.cv-amatl-dibujo canvas{ display:block; width:min(100%,calc((100dvh - 15em) * 4 / 3)); aspect-ratio:4/3; margin:0 auto; box-sizing:border-box; background:var(--am-lienzo); border-radius:10px; box-shadow:0 0 0 1px var(--am-borde); touch-action:none; cursor:crosshair; }
 .cv-amatl-coleccion{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(13em,100%),1fr)); gap:.5em; margin:0; padding:0; list-style:none; }
 .cv-amatl-coleccion li{ padding:.6em .8em; border:1px dashed var(--am-borde); border-radius:12px; color:var(--am-suave); }
 .cv-amatl-coleccion li[data-hallado]{ border-style:solid; background:var(--am-hoja); color:var(--am-texto); font-weight:600; }
 .cv-amatl-coleccion small{ display:block; font-weight:400; font-size:.85em; }
 .cv-amatl-pagina{ display:flex; flex-wrap:wrap; gap:.9em; margin:0 0 .7em; padding:.8em; border:1px solid var(--am-borde); border-radius:12px; background:var(--am-hoja); }
-.cv-amatl-pagina img{ width:9em; height:9em; object-fit:contain; background:#fff; border-radius:8px; }
+.cv-amatl-pagina img{ width:9em; height:9em; object-fit:contain; background:var(--am-lienzo); border-radius:8px; }
 .cv-amatl-pagina > div{ flex:1 1 11em; min-width:0; }
 .cv-amatl-pagina h4{ margin:0; font-size:1.05em; overflow-wrap:anywhere; }
 .cv-amatl-pie{ margin:.1em 0 .4em; font-size:.85em; color:var(--am-suave); }
@@ -46,9 +48,9 @@ html[data-modo-clase="si"] .cv-amatl{ --am-u:clamp(18px,1.15vw + .6vh,34px); }
 
 .cv-amatl-hoja{ display:none; }
 @media print{
-  html[data-cv-imprime="cuaderno"], html[data-cv-imprime="cuaderno"] body{ position:static!important; width:auto!important; height:auto!important; overflow:visible!important; background:#fff!important; }
+  html[data-cv-imprime="cuaderno"], html[data-cv-imprime="cuaderno"] body{ position:static!important; width:auto!important; height:auto!important; overflow:visible!important; background:white!important; }
   html[data-cv-imprime="cuaderno"] body > :not(.cv-amatl-hoja){ display:none!important; }
-  html[data-cv-imprime="cuaderno"] .cv-amatl-hoja{ --am-borde:#999; --am-suave:#333; --am-hoja:#fff; --am-texto:#000; display:block; color:#000; font:11pt/1.4 system-ui,sans-serif; }
+  html[data-cv-imprime="cuaderno"] .cv-amatl-hoja{ --am-borde:#999; --am-suave:#333; --am-hoja:#fff; --am-texto:#000; display:block; color:var(--am-texto); font:11pt/1.4 system-ui,sans-serif; }
   .cv-amatl-hoja h1{ font:500 20pt/1.1 Georgia,serif; margin:0 0 .4em; } .cv-amatl-hoja h3{ margin:.8em 0 .4em; break-after:avoid; }
   .cv-amatl-hoja :is(.cv-amatl-pagina,li){ break-inside:avoid; }
   .cv-amatl-hoja .cv-amatl-pagina img{ width:6cm; height:6cm; }

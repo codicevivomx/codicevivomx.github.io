@@ -43,7 +43,7 @@ function motoresDe(dir) {
     Tlahcuilo: [usaKit(/^tlahcuilo\.js$/), existsSync(join(dir, "niveles.json"))],
     Tlamatini: [usaKit(/^guiame\.js$/, /crearTlamatini/), /["']?tlamatini["']?\s*:/.test(P.datos + P.codigo)],
     Caquiztli: [usaKit(/^caquiztli\.js$/), !!sonido && EVENTOS.includes(`"${sonido}/`)],
-    Amatl: [usaKit(/^cuaderno\.js$/), /coleccion\s*:/.test(P.codigo + P.datos)],
+    Amatl: [usaKit(/^cuaderno\.js$/), /["']?coleccion["']?\s*:/.test(P.codigo + P.datos)],
   };
   let na = {}; try { na = JSON.parse(lee(join(dir, "motores.json")) || "{}").no_aplica || {}; } catch { avisos.push(`- \`${relative(RAIZ, dir)}\`: motores.json no se pudo leer`); }
   for (const m of Object.keys(na)) {

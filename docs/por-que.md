@@ -35,6 +35,8 @@ qué pasó, por qué y la regla. **Ninguna pieza está conectada.**
 3. **Armar y probar.** `npm run armar`, la suite de la pieza y `probar-por-que.mjs`. En esa suite se quita la pieza de «ninguna está
    conectada», y el servidor de la suite de la pieza debe servir también `contenido/`. La copia para USB debe llevar esa carpeta.
 
+**Fuera de `.zona-conocer`** (una unidad con pasos propios): `crearPorQue({ pieza, en })`; el detalle está en la receta, §4.
+
 ## «sale» que la pieza todavía no avisa
 
 | Texto | Pide | Qué hay hoy |

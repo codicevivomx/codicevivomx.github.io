@@ -3,12 +3,13 @@
 // ningún campo para escribir, así que no pide nombre ni datos personales. Su hoja de estilos es cuaderno.css.
 //
 //   import { crearCuaderno } from "../kit/cuaderno.js";
-//   const C = crearCuaderno({ pieza: "microscopio-demo", nombre: "Microscopio", boton: barra, aviso,
-//     coleccion: [{ id: "nucleo", nombre: "El núcleo", pista: "Búscalo en la cebolla, a 40×" }] });
+//   import DATOS from "./balanza.json" with { type: "json" };      // trae id, nombre y "coleccion": [{ id, nombre, pista }]
+//   const C = crearCuaderno({ datos: DATOS, boton: barra, aviso });
+//     (también se puede escribir pieza, nombre o coleccion en la llamada: gana sobre el archivo; así siguen las páginas de antes)
 //   await C.guardar({ tipo: "foto", titulo: "Cebolla a 40×", imagen: lienzo, alt: "Lo que se ve por el ocular", datos: [["Aumento", "400×"]] });
 //   await C.guardar({ tipo: "medicion", titulo: "Masa de la piedra", datos: [["Masa", "43.4 g"]] });
 //   await C.hallazgo("nucleo", { imagen: lienzo });     // una sola vez; encontrarlo de nuevo no lo repite ni cambia su fecha
-//   C.dibujar({ titulo: "Mi célula" }) · C.abrir() · C.imprimir() · await C.paginas()
+//   C.dibujar({ titulo: "Mi célula" }) · C.abrir() · C.imprimir() · await C.paginas() · C.faltan: lo mal escrito en la colección (lo revisan las pruebas)
 //
 // guardar() y hallazgo() devuelven la página, o null si no se pudo (y lo dicen por `aviso`): nunca truenan por falta de espacio.
 // imagen: lienzo, <img> o ImageBitmap. Un lienzo WebGL se fotografía justo después de pintar, en el mismo cuadro.
@@ -16,6 +17,7 @@
 // los dos lados cuando el alumno las borra. No se escribe en esa lista: la célula la recorta a 12.
 import { contexto2d } from "./lienzo-seguro.js";
 
+export const VERSION = "1.1.0";                      // cada cambio de su forma de uso: docs/amatl-cambios.md
 const VIEJO = "cv-cuaderno", TIENDA = "paginas", LADO = 1024;
 export const TIPOS = { dibujo: "Dibujo", foto: "Foto", medicion: "Medición", hallazgo: "Descubrimiento" };
 /** @typedef {{ id: string, pieza: string, nombre: string, tipo: string, titulo: string, fecha: number, imagen: Blob|string|null, alt: string, datos: string[][], hallazgo?: string }} Pagina */
@@ -85,7 +87,8 @@ async function borrarPagina(id) {
 }
 async function vaciar() {
   await conBase(() => tx("readwrite", (t) => t.clear()), (m) => m.clear());
-  try { localStorage.removeItem(VIEJO); } catch { /* sin almacenamiento */ }
+  try { for (const k of Object.keys(localStorage)) if (k === VIEJO || k.startsWith("cv-tlamatini:")) localStorage.removeItem(k); } catch { /* sin almacenamiento */ }      // y lo que predijo en cada pieza
+  dispatchEvent(new Event("cv-amatl-vacio"));
 }
 
 // copia chica en JPEG sobre papel blanco (lo transparente saldría negro)
@@ -104,8 +107,9 @@ function el(tag, clase, texto) { const e = document.createElement(tag); if (clas
 const fechaDe = (p) => (p.fecha ? new Date(p.fecha).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" }) : "sin fecha");
 
 // ---------------------------------------------------------------- el cuaderno de una pieza
-export function crearCuaderno({ pieza, nombre = "", coleccion = [], boton, aviso = () => {} } = /** @type {Record<string, any>} */ ({})) {
-  if (!pieza) throw new Error("cuaderno: falta «pieza»");
+export function crearCuaderno({ datos, pieza = datos?.id, nombre = datos?.nombre ?? "", coleccion = datos?.coleccion ?? [], boton, aviso = () => {} } = /** @type {Record<string, any>} */ ({})) {
+  if (!pieza) throw new Error("cuaderno: falta «pieza» (o «id» en su archivo de datos)");
+  const faltan = coleccion.flatMap((c, i) => [...["id", "nombre", "pista"].filter((k) => !c[k]).map((k) => `colección ${c.id || i + 1}: falta ${k}`), ...(coleccion.findIndex((x) => x.id === c.id) < i ? [`colección ${c.id}: repetido`] : [])]);
   let dlg = null, urls = [], armado = null, quitarHoja = () => {}, trazos = [], tituloDibujo = "", ocupado = false;
 
   async function guardar({ tipo, titulo, imagen = null, alt = "", datos = [], hallazgo } = /** @type {Record<string, any>} */ ({})) {
@@ -240,7 +244,7 @@ export function crearCuaderno({ pieza, nombre = "", coleccion = [], boton, aviso
     if (c.width !== W) { c.width = W; c.height = Math.round(W * 0.75); }
     const g = contexto2d(c);
     g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-    g.strokeStyle = "#3A2716"; g.lineWidth = c.width / 130; g.lineCap = g.lineJoin = "round";
+    g.strokeStyle = getComputedStyle(dlg).getPropertyValue("--am-lapiz").trim() || "#000"; g.lineWidth = c.width / 130; g.lineCap = g.lineJoin = "round";
     for (const t of trazos) { g.beginPath(); g.moveTo(t[0][0] * c.width, t[0][1] * c.height); for (const [x, y] of t) g.lineTo(x * c.width, y * c.height); g.stroke(); }
   }
   function dibujar({ titulo = "Mi dibujo" } = {}) {
@@ -265,5 +269,5 @@ export function crearCuaderno({ pieza, nombre = "", coleccion = [], boton, aviso
   }
 
   if (boton) { const b = el("button", "cv-amatl-boton", "Mi cuaderno"); b.type = "button"; b.setAttribute("aria-haspopup", "dialog"); b.addEventListener("click", () => mostrar()); boton.append(b); }
-  return { guardar, hallazgo, dibujar, abrir: mostrar, imprimir, paginas: leerPaginas };
+  return { guardar, hallazgo, dibujar, abrir: mostrar, imprimir, paginas: leerPaginas, faltan, version: VERSION };
 }

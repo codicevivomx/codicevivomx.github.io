@@ -6,37 +6,18 @@ import { crearCuaderno } from "../kit/cuaderno.js";
 import { leerDatos } from "../kit/datos.js";
 import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
 import { contexto2d } from "../kit/lienzo-seguro.js";
+import DATOS from "./amatl.json" with { type: "json" };
 
 instalarAvisos("amatl");
 const $ = (id) => /** @type {any} */ (document.getElementById(id));
 const ANCHO = 50, ANGOSTO = 10;                      // área de la base de cada vaso, cm²
-// lo que en una pieza vive en su .json
-const L = leerDatos({
-  id: "amatl", nombre: "Dos vasos", modelo: {}, partes: [], controles: [], cuidado: {}, errores: [], resultado: {}, prueba: {},
-  variables: [{ id: "ancho_mL", inicial: 0 }, { id: "angosto_mL", inicial: 0 }],
-  derivadas: [{ id: "volumen", formula: "ancho_mL + angosto_mL" }, { id: "altura_angosto", formula: `angosto_mL / ${ANGOSTO}` }],
-  guia: [
-    { id: "llenar", titulo: "Echa agua", texto: "Echa 100 mL de agua en el vaso ancho: su base mide 50 cm² y el agua sube 2 cm.", se_cumple: "volumen == 100" },
-    { id: "verter", titulo: "Pásala", texto: "Pasa toda el agua al vaso angosto y mira hasta dónde llega.", se_cumple: "angosto_mL == 100" },
-  ],
-  tlamatini: {
-    misterio: { titulo: "¿Cabe más agua en un vaso alto?", texto: "Dos vasos: uno ancho y bajito, otro angosto y alto. Con la misma agua, uno se ve casi vacío y el otro casi lleno. ¿Dónde hay más?" },
-    predicciones: [
-      { id: "cantidad", antes_de: "verter", pregunta: "Vas a pasar toda el agua al vaso angosto. ¿Qué crees que pase?",
-        opciones: [{ texto: "Habrá más agua", si: "volumen > 100" }, { texto: "Habrá la misma agua, más alta", si: "volumen == 100 y altura_angosto > 2" }, { texto: "Habrá menos agua", si: "volumen < 100" }],
-        porque: "El agua solo cambió de forma: siguen siendo 100 mL." },
-      { id: "altura", antes_de: "verter", pregunta: "La base del angosto mide 10 cm². ¿A qué altura llegará el agua?", resultado: "altura_angosto", unidad: "cm", tolerancia: 0.5,
-        porque: "La base es 5 veces más chica, así que el agua sube 5 veces más." },
-    ],
-  },
-});
+const L = leerDatos(DATOS);                          // todo lo declarado vive en amatl.json, como en una pieza
 
 let E = { ...L.inicial };
 const estado = (t) => { $("estado").textContent = t; };
 const A = crearAjustes({ boton: $("barra") });
-const C = crearCuaderno({ pieza: "amatl", nombre: "Dos vasos", boton: $("barra"), aviso: estado,
-  coleccion: [{ id: "misma_agua", nombre: "La misma agua, otra altura", pista: "Pasa el agua de un vaso a otro" }, { id: "vaso_vacio", nombre: "Sin agua no hay altura", pista: "¿Qué foto sale antes de echar agua?" }] });
-const T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, cambio,
+const C = crearCuaderno({ datos: DATOS, boton: $("barra"), aviso: estado });
+const T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, cambio, recordar: DATOS.id,
   alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, imagen: $("vista"), alt: "Los dos vasos al comparar", datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
 L.guiame = T.conPasos(L.guiame);
 const G = crearGuiame({ pasos: L.guiame, sesion: null, listo: "Resolviste el misterio: el vaso alto no tenía más agua.", arranque: L.inicial, aplicar: (a) => { E = { ...a }; } });
@@ -51,7 +32,7 @@ function pintar() {
   for (const [x, area, mL] of [[0.3, ANCHO, E.ancho_mL], [0.72, ANGOSTO, E.angosto_mL]]) {
     const an = Math.sqrt(area) * cm, x0 = W * x - an / 2, al = (mL / area) * cm;
     g.fillStyle = "#9CC7DB"; g.fillRect(x0, piso - al, an, al);
-    g.strokeStyle = "#3A2716"; g.lineWidth = 2 * k; g.beginPath(); g.moveTo(x0, piso - 11 * cm); g.lineTo(x0, piso); g.lineTo(x0 + an, piso); g.lineTo(x0 + an, piso - 11 * cm); g.stroke();
+    g.strokeStyle = "#1c2333"; g.lineWidth = 2 * k; g.beginPath(); g.moveTo(x0, piso - 11 * cm); g.lineTo(x0, piso); g.lineTo(x0 + an, piso); g.lineTo(x0 + an, piso - 11 * cm); g.stroke();
   }
 }
 function cambio() { pintar(); G.evaluar(E); }
