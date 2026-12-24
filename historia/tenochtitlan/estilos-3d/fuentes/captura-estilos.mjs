@@ -1,5 +1,5 @@
 // captura-estilos.mjs — abre la página en Chrome (solo con turno del semáforo) y guarda cuadros.
-//   node captura-estilos.mjs <carpeta> <trabajo>…     trabajo:  a:12:1280:720 (cuadro limpio)   ui:a:12:390:844 (página con mandos)   tira:a:10:12:12 (tira de 12 cuadros)
+//   node captura-estilos.mjs <carpeta> <trabajo>…     trabajo:  a:12:1280:720 (cuadro limpio)   ui:a:12:390:844 (página con mandos)   tira:a:10:12:12 (tira de 12 cuadros)   cuenta:a:390:844 (lo más que dibuja en el recorrido)
 import { createServer } from "node:http"; import { readFile, writeFile, mkdir } from "node:fs/promises"; import { extname, join, resolve, dirname } from "node:path"; import { fileURLToPath } from "node:url";
 import { abrirChrome } from "../../../../plantilla/modelos/kit-instrumentos/fuentes/chrome-temporal.mjs";
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "../../../.."), [sal, ...tareas] = process.argv.slice(2), TIPO = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".woff2": "font/woff2" }; await mkdir(sal, { recursive: true });
@@ -15,6 +15,7 @@ const foto = async f => { const r = await cdp("Page.captureScreenshot", { format
 try {
   for (const x of tareas) {
     const p = x.split(":"); if (p[0] === "ui") { const [, e, s, w, h, extra = ""] = p; await abre(`?estilo=${e}&t=${s}&pausa&${extra}`, +w, +h, w < 700 ? 2 : 1); if (extra.includes("saber")) { await js(`document.querySelector("#saber").click()`); await espera(500); } await foto(`ui-${e}-${s}-${w}${extra ? "-" + extra.replace(/\W/g, "") : ""}.png`); }
+    else if (p[0] === "cuenta") { const [, e, w, h] = p; await abre("?captura", +w, +h, 1); await js(`__templo.estilo("${e}").then(() => 1)`); console.log(x, JSON.stringify(await js(`(() => { let tri = 0, ll = 0, en = 0; for (let t = 0; t <= 30; t += .5) { __templo.pinta(t, "${e}"); const c = __templo.escena.cuenta; if (c.tri > tri) { tri = c.tri; en = t; } ll = Math.max(ll, c.llam); } return { triangulos: tri, en, llamadas: ll }; })()`))); }
     else if (p[0] === "tira") { const [, e, a, b, m] = p; await abre("?captura", 640, 360, 1); await js(`__templo.estilo("${e}").then(() => 1)`); for (let i = 0; i < +m; i++) { const s = +a + (b - a) * i / (m - 1); await js(`new Promise(k => requestAnimationFrame(() => { __templo.pinta(${s}, "${e}"); requestAnimationFrame(() => k(1)); }))`); await foto(`tira-${e}-${a}-${String(i).padStart(2, "0")}.png`); } }
     else { const [e, s, w = 1280, h = 720] = p; await abre("?captura", +w, +h, 1); await js(`document.querySelector("#mandos").hidden = true; __templo.estilo("${e}").then(() => 1)`); await js(`new Promise(k => requestAnimationFrame(() => { __templo.pinta(${s}, "${e}"); requestAnimationFrame(() => k(1)); }))`); await foto(`ch-${e}-${s}-${w}.png`); if (tareas.length < 40) console.log(JSON.stringify(await js("__templo.estado().cuenta"))); }
   }

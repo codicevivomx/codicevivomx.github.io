@@ -18,13 +18,13 @@ def pinta(ob, q, uvl=None):
     me = ob.data; col = me.color_attributes.new("alb", "FLOAT_COLOR", "POINT"); A = np.array([ALB[int(k)] for k in q["D"][:, 0]]); col.data.foreach_set("color", np.c_[A, np.ones(len(A))].astype("f4").ravel())
     if uvl is not None:
         me.uv_layers.new(name="luz"); li = np.empty(len(me.loops), "i4"); me.loops.foreach_get("vertex_index", li); me.uv_layers["luz"].data.foreach_set("uv", uvl[li].astype("f4").ravel())
-mats = {k: mat(k, LADO) for k in ALA}; resto = [k for k in M if k not in sum(ALA.values(), []) and k not in ("cabezas-lejos", "arboles")]; nv = sum(len(M[k]["V"]) for k in resto + ["cabezas-lejos", "arboles"]); LV = int(np.ceil(np.sqrt(nv)) * 2 + 2); mats["V"] = mat("V", LV); neutro = mat("neutro", 4); obs = {}
+mats = {k: mat(k, LADO) for k in ALA}; resto = [k for k in M if k not in sum(ALA.values(), []) and k not in ("cabezas-lejos", "cabezas-media", "arboles")]; nv = sum(len(M[k]["V"]) for k in resto + ["cabezas-lejos", "cabezas-media", "arboles"]); LV = int(np.ceil(np.sqrt(nv)) * 2 + 2); mats["V"] = mat("V", LV); neutro = mat("neutro", 4); obs = {}
 for k, q in M.items():
-    if k in ("cabezas-lejos", "arboles"): continue
+    if k in ("cabezas-lejos", "cabezas-media", "arboles"): continue
     g = next((g for g, v in ALA.items() if k in v), None); obs[k] = ob = malla(k, q["V"], q["F"], q["N"], (mats[g] if g else neutro)["m"]); pinta(ob, q, q["uvl"] if g else None)
 # sonda (deja la visibilidad de cámara: con todas apagadas Cycles la descarta y sale negra): un triángulo de 6 mm por vértice, metido hacia el centro de sus caras y 1.5 cm afuera
 PV, PN, UV, ini = [], [], [], {}; n0 = 0; col = LV // 2
-for k in resto + ["cabezas-lejos", "arboles"]:
+for k in resto + ["cabezas-lejos", "cabezas-media", "arboles"]:
     q = M[k]; V, N, F = q["V"].astype(float), q["N"].astype(float), q["F"].astype(int); c = V[F].mean(1); w = np.zeros((len(V), 3)); n = np.zeros(len(V))
     for j in range(3): np.add.at(w, F[:, j], c); np.add.at(n, F[:, j], 1)
     d = w / np.maximum(n, 1)[:, None] - V; l = np.linalg.norm(d, axis=1, keepdims=True); tope = .02 if "cabeza" in k else .08; p = V + d / np.maximum(l, 1e-6) * np.minimum(l * .35, tope) + N * (.008 if "cabeza" in k else .02)

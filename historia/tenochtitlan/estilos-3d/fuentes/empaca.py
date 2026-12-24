@@ -3,8 +3,10 @@
   python empaca.py <obra>            usa modelo.npz y luz.npz (si aún no hay luz.npz, pone luz pareja para probar)
 Cada arreglo va por diferencias y con sus bytes separados, y todo el archivo en deflate: la página lo abre con DecompressionStream, sin librerías."""
 import sys, json, zlib, pathlib, numpy as np
+import sana
 from vistazo import guarda
 AQUI = pathlib.Path(__file__).resolve().parent; SAL = AQUI.parent / "datos"; ESCL = 1.6      # valor de cielo+rebote que se guarda como 1
+SECTORES = {"ciudad": 24, "chinampas": 40, "arboles": 40}      # grados de cada gajo
 ATLAS = {"templo": "T", "plataforma": "S", "plaza": "S"}
 def octa(N): n = N / np.abs(N).sum(1, keepdims=True); o = n[:, :2].copy(); m = n[:, 2] < 0; o[m] = (1 - np.abs(n[m][:, 1::-1])) * np.where(n[m, :2] >= 0, 1, -1); return np.round(o * 127).astype("i1")
 def orden(F, n):
@@ -16,7 +18,7 @@ def codifica(A):
 def main(obra):
     z = np.load(f"{obra}/modelo.npz"); M = {}
     for k in z.files: a, b = k.rsplit("/", 1); M.setdefault(a, {})[b] = z[k]
-    try: L = np.load(f"{obra}/luz.npz"); ini = {k: (int(a), int(b)) for k, a, b in L["ini"]}
+    try: L = sana.luz(obra, z); ini = {k: (int(a), int(b)) for k, a, b in L["ini"]}
     except FileNotFoundError: L = None
     J, blob = [], []; pos = 0
     def mete(A, comp, norm):
@@ -32,9 +34,11 @@ def main(obra):
     for k, q in M.items():
         F = q["F"].astype(int) if k == "arboles" else visto(q)
         if k == "edificios": w = q["V"][F].mean(1)[:, 0] < -64; partes += [(k, q, F[~w]), (k + "-poniente", q, F[w])]
+        elif k in SECTORES:      # lo que rodea al templo va en gajos: la página no dibuja los que quedan fuera del cuadro
+            c = q["V"][F].mean(1); s = ((np.degrees(np.arctan2(c[:, 1], c[:, 0] + 60)) + 180) // SECTORES[k]).astype(int); partes += [(f"{k}~{i}", q, F[s == i]) for i in np.unique(s)]
         else: partes.append((k, q, F))
     for nom, q, F in partes:
-        k = nom.replace("-poniente", ""); F, v = orden(F, len(q["V"])); V, N, U, D = q["V"][v].astype(float), q["N"][v].astype(float), q["M"][v].astype(float), q["D"][v]
+        k = nom.replace("-poniente", "").split("~")[0]; F, v = orden(F, len(q["V"])); V, N, U, D = q["V"][v].astype(float), q["N"][v].astype(float), q["M"][v].astype(float), q["D"][v]
         e = dict(nombre=nom, tri=len(F), luz=ATLAS.get(k, "v")); p0, p1 = V.min(0), np.maximum(np.ptp(V, 0), 1e-3); m0, m1 = U.min(0), np.maximum(np.ptp(U, 0), 1e-3); e["p"] = [p0.round(4).tolist(), p1.round(4).tolist()]; e["m"] = [m0.round(4).tolist(), m1.round(4).tolist()]; u16 = lambda x: np.clip(np.round(x * 65535), 0, 65535).astype("u2")
         a = dict(pos=mete(np.c_[u16((V - p0) / p1), np.zeros(len(V), "u2")], 4, 1), nor=mete(np.c_[octa(N), np.zeros((len(V), 2), "i1")], 4, 1), uvm=mete(u16((U - m0) / m1), 2, 1), dato=mete(np.c_[D[:, 0].astype("u1"), b8(D[:, 1:])], 4, 0))
         if k in ATLAS: a["uvl"] = mete(u16(q["uvl"][v]), 2, 1); a["carta"] = mete(u16(q["carta"][v]), 4, 1); a["dens"] = mete(np.c_[b8(q["k"][v] / 25.5), np.zeros((len(V), 2), "u1")], 4, 1)
@@ -49,7 +53,7 @@ def main(obra):
     for g in "TS":
         if L is None: a = np.full((64, 64, 3), 255, "u1"); b = np.tile(b8(np.array([.35, .4, .5])), (64, 64, 1)); f = np.zeros((64, 64, 1), "u1")
         else:
-            q = lambda c: L[f"{c}/{g}"].astype("f4"); a = b8(np.stack([q("sol0")[..., 0], q("sol1")[..., 0], q("ao")[..., 0]], -1)); b = b8(raiz(suave(np.maximum(q("todo") - q("directo"), 0)), ESCL)); x = raiz(suave(q("fuego"))[..., :1], FU); f = b8((x[::2, ::2] + x[1::2, ::2] + x[::2, 1::2] + x[1::2, 1::2]) / 4)
+            q = lambda c: L[f"{c}/{g}"]; a = b8(np.stack([q("sol0")[..., 0], q("sol1")[..., 0], q("ao")[..., 0]], -1)); b = b8(raiz(suave(np.maximum(q("todo") - q("directo"), 0)), ESCL)); x = raiz(suave(q("fuego"))[..., :1], FU); f = b8((x[::2, ::2] + x[1::2, ::2] + x[::2, 1::2] + x[1::2, 1::2]) / 4)
         for n, im, cal in ((f"luz-{g}-1", a, 88), (f"luz-{g}-2", b, 86), (f"luz-{g}-3", np.repeat(f, 3, 2), 80)): guarda(SAL / f"{n}.webp", im, cal); print(n, (SAL / f"{n}.webp").stat().st_size // 1024, "KB")
     try: im = np.load(f"{obra}/panorama.npy"); guarda(SAL / "sierra.webp", im[..., :3], 90); guarda(SAL / "sierra-a.webp", np.repeat(im[..., 3:], 3, 2), 90); print("sierra", (SAL / "sierra.webp").stat().st_size // 1024, (SAL / "sierra-a.webp").stat().st_size // 1024, "KB")
     except FileNotFoundError: pass

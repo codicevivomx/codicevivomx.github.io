@@ -3,7 +3,7 @@ in vec2 q; in vec4 pos, dir, nor, luz1, luz2; uniform mat4 uVP; uniform vec3 uP0
 float r1(float n) { return fract(sin(n * 91.17) * 43758.5453); }
 void main() {
   vec3 P = uP0 + pos.xyz * uP1, V = P - uOjo; float d = length(V), s = pos.w, t = d * uPx * uTrazo * .20; V /= d; vP = P; vL1 = luz1; vL2 = luz2.rgb; vMat = int(nor.z * 127. + .5); vec2 o = nor.xy; vec3 n = vec3(o, 1. - abs(o.x) - abs(o.y)); if (n.z < 0.) n.xy = (1. - abs(n.yx)) * vec2(n.x >= 0. ? 1. : -1., n.y >= 0. ? 1. : -1.); vN = normalize(n);
-  vec3 D = normalize(dir.xyz), S = cross(D, V); float ls = length(S); S /= max(ls, 1e-3); D = normalize(D + S * (r1(s + .3) - .5) * .16);
-  float L = min(t * (.6 + .9 * r1(s)), dir.w * 5.), w = min(L * .30, t * .17) * (.6 + .7 * r1(s + .7)); float hay = step(r1(s + .9), .92) * smoothstep(.06, .3, ls); L *= hay; w *= hay * smoothstep(.8, 3., d);
+  vec3 D = normalize(dir.xyz), S = cross(D, V); float ls = length(S); S /= max(ls, 1e-3); D = normalize(D + S * (r1(s + .3) - .5) * .13);
+  float L = min(t * (.6 + .9 * r1(s)), dir.w * 5.), w = min(L * .26, t * .115) * (.45 + .9 * r1(s + .7)); float filo = 1. - smoothstep(.12, .42, abs(dot(vN, V))); float hay = step(r1(s + .9), .10 + .62 * filo) * smoothstep(.06, .3, ls);      // casi todas en la silueta; adentro, sueltas L *= hay; w *= hay * smoothstep(.8, 3., d);
   vQ = q; vS = vec2(s, L / max(w, 1e-4)); P += D * q.x * L * .5 + S * (q.y * w * .5 + (r1(s + .5) - .5) * w * .9) - V * (.10 + .004 * d); gl_Position = uVP * vec4(P, 1.);
 }

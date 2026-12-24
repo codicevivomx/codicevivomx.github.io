@@ -2,7 +2,7 @@
 import sys, pathlib, time; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import bpy; from escena import *
 a = sys.argv[sys.argv.index("--") + 1:]; obra, sal, vistas = a[0], a[1], a[2:] or ["2:1280:720", "17:1280:720", "30:720:1280"]
-t = time.time(); limpia(); g = material("arcilla", (.52, .51, .50)); ag = material("agua", (.10, .12, .14), .12, .5); M = carga(obra, ("cabezas-lejos", "arboles"))
+t = time.time(); limpia(); g = material("arcilla", (.52, .51, .50)); ag = material("agua", (.10, .12, .14), .12, .5); M = carga(obra, ("cabezas-lejos", "cabezas-media", "arboles"))
 for k, q in M.items(): malla(k, q["V"], q["F"], q["N"], ag if k == "agua" else g)
 sierra(g); s = cycles(140, 1280, 720); luz(*SOL1, 5.0)
 s.view_settings.view_transform = "AgX"; s.view_settings.exposure = -.2

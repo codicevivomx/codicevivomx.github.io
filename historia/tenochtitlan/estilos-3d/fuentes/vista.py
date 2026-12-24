@@ -38,17 +38,20 @@ class Vista:
         i = min(len(s.rec) - 1.001, seg * 10); a, b = s.rec[int(i)], s.rec[int(i) + 1]; m = [x + (y - x) * (i % 1) for x, y in zip(a, b)]; k = min(1, max(0, (asp - .4615) / (1.7778 - .4615))); return m[:3], [b + (a - b) * k for a, b in zip(m[3:6], m[8:11])], m[7] + (m[6] - m[7]) * k
     def pinta(s, seg, w, h, cam=None, ss=2):
         ojo, mira, fov = cam or s.cam(seg, w / h); W, Hh = w * ss, h * ss; ojo = np.array(ojo, float); f = np.array(mira, float) - ojo; f /= np.linalg.norm(f); r = np.cross(f, [0, 0, 1]); r /= np.linalg.norm(r); u = np.cross(r, f); V = np.eye(4); V[0, :3], V[1, :3], V[2, :3] = r, u, -f; V[:3, 3] = -V[:3, :3] @ ojo
-        g = 1 / math.tan(math.radians(fov) / 2); n, z = .1, 60000.; Pm = np.array([[g * h / w, 0, 0, 0], [0, g, 0, 0], [0, 0, (z + n) / (n - z), 2 * z * n / (n - z)], [0, 0, -1, 0]]); VP = Pm @ V; c = s.c
+        pie = getattr(s, "pie", 0); g = (1 - pie) / math.tan(math.radians(fov) / 2); n, z = .1, 60000.; Pm = np.array([[g * h / w, 0, 0, 0], [0, g, -pie, 0], [0, 0, (z + n) / (n - z), 2 * z * n / (n - z)], [0, 0, -1, 0]]); VP = Pm @ V; c = s.c
         fb = c.framebuffer([c.renderbuffer((W, Hh), 3, samples=4)], c.depth_renderbuffer((W, Hh), samples=4)); fb.use(); fb.clear(0, 0, 0, depth=1); c.enable(moderngl.DEPTH_TEST | moderngl.CULL_FACE); av = seg / 30; a = math.radians(95.6 - (244.64 + 1.34 * av)); al = math.radians(11.91 - 2.83 * av)
         U = dict(uVP=tuple(VP.T.ravel()), uOjo=tuple(ojo), uSol=(math.cos(al) * math.cos(a), math.cos(al) * math.sin(a), math.sin(al)), uT=seg + 40, uAv=av, uFuego=s.cfg["fuego"][0] + (s.cfg["fuego"][1] - s.cfg["fuego"][0]) * av, uExp=float(np.interp(seg, *zip(*s.e["exposicion"]))), uPx=2 / g / Hh, uVPi=tuple(np.linalg.inv(VP).T.ravel()), uPal=[tuple(x) for x in s.e["paleta"]], **{k: tuple(v) if isinstance(v, list) else v for k, v in s.e.get("valores", {}).items()})
+        if "uTrazo" in U: U["uTrazo"] *= math.sqrt(W * Hh) / 1920
         for pr in s.p.values():
             for k, v in U.items():
                 if k in pr: pr[k].value = v
             for i, (k, t) in enumerate(s.comunes.items()):
                 if k in pr: t.use(i); pr[k].value = i
         for m, pr, va in s.vo:
-            vis = m.get("vis") or s.cfg["ver"].get(m["nombre"])
-            if vis and not vis[0] <= seg < vis[1]: continue
+            vis = m.get("vis") or s.cfg["ver"].get(m["nombre"].split("~")[0])
+            fu = s.cfg["funde"] if m["tipo"] == "talla" else 0
+            if vis and not vis[0] - fu <= seg < vis[1] + fu: continue
+            if "uDis" in pr: pr["uDis"].value = 0 if not vis else (seg - vis[0] + fu) / fu / 2 if abs(seg - vis[0]) < fu else -(vis[1] + fu - seg) / fu / 2 if abs(seg - vis[1]) < fu else 0
             pr["uP0"].value, pr["uP1"].value = m["p"]; 
             if "uM0" in pr: pr["uM0"].value, pr["uM1"].value = m["m"]
             if m["luz"] != "v":

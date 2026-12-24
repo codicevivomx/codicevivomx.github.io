@@ -25,10 +25,11 @@ in vec4 vPeso;
 #endif
 struct Luz { float sol, ao, fuego; vec3 cielo; };
 // d = corrimiento en metros sobre la superficie (para tomar la luz en el centro de una pincelada); s = lo mismo en píxeles
+float borra = 1.;      // más de 1: toma la luz más promediada (peldaños lejanos)
 Luz luzEn(vec2 d, vec2 s) {
   vec4 a; vec3 b;
 #ifdef ATLAS
-  vec2 u = clamp(vUl + d * vDens, vCarta.xy, vCarta.zw); vec2 gx = dFdx(vUl), gy = dFdy(vUl);
+  vec2 u = clamp(vUl + d * vDens, vCarta.xy, vCarta.zw); vec2 gx = dFdx(vUl) * borra, gy = dFdy(vUl) * borra;
   a.rgb = textureGrad(uL1, u, gx, gy).rgb; b = textureGrad(uL2, u, gx, gy).rgb; a.a = textureGrad(uL3, u, gx, gy).r;
 #else
   a = clamp(vL1 + dFdx(vL1) * s.x + dFdy(vL1) * s.y, 0., 1.); b = clamp(vL2 + dFdx(vL2) * s.x + dFdy(vL2) * s.y, 0., 1.);
@@ -58,6 +59,8 @@ vec3 escama(vec2 m) {           // x: borde, y: número al azar, z: qué tan ade
   return vec3(smoothstep(.80, .93, r), h2(id + 7.), 1. - r);
 }
 #ifdef TALLA
+uniform float uDis;                // relevo entre dos tamaños de detalle: uno entra punteado mientras el otro sale
+void funde() { if (uDis == 0.) return; float h = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (uDis > 0. ? h >= uDis : h < 1. + uDis) discard; }
 // pigmento de la talla: gana el de más peso; el borde queda limpio aunque pase a media cara. x: material, y: qué tan firme es
 vec2 pigmento(float ruido) {
   float w[6]; w[0] = 1. - dot(vPeso, vec4(1.)) - vD.x; w[1] = vPeso.x; w[2] = vPeso.y; w[3] = vPeso.z; w[4] = vPeso.w; w[5] = vD.x; float a = -1., b = -1.; int k = 0;

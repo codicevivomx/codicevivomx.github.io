@@ -1,6 +1,6 @@
 // cielo.frag — cielo de la tarde para el estilo C, calculado una vez fuera de línea (cielo.py): dispersión de la luz en el aire y nubes en volumen.
 #version 330
-in vec2 uv; out vec4 sale; uniform vec3 uSol; uniform float uBajo, uMedio, uEsc, uFilo, uCirro, uLargo;   // cuánta nube baja y media, su tamaño, qué tan recortada, cirros y pasos
+in vec2 uv; out vec4 sale; uniform vec3 uSol; uniform float uBajo, uMedio, uEsc, uFilo, uCirro, uLargo, uFino;   // cuánta nube baja y media, su tamaño, qué tan recortada, cirros y pasos
 const float PI = 3.14159265, RT = 6371e3 + 2240., RA = 6451e3;
 float h(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(mix(h(i), h(i + vec3(1, 0, 0)), f.x), mix(h(i + vec3(0, 1, 0)), h(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h(i + vec3(0, 0, 1)), h(i + vec3(1, 0, 1)), f.x), mix(h(i + vec3(0, 1, 1)), h(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
@@ -16,10 +16,10 @@ vec3 aire(vec3 d) {
   vec3 mult = BR * exp(-(BR + OZ) * op.x * .6) * op.x * .030 * vec3(.80, .92, 1.0);      // luz que rebotó más de una vez en el aire
   return 22. * (c + mult);
 }
-float cob;
+float coliflor(vec3 p) { float s = 0., a = .55; for (int i = 0; i < 4; i++) { s += a * abs(2. * n3(p) - 1.); p = p * 2.11 + vec3(5.3, 1.9, 8.7); a *= .5; } return s; }      // bordes en racimo, como los cúmulos de verdad
 float dens(vec3 p, float z0, float z1, float esc, float umbral, int o) {
   float a = (p.z - z0) / (z1 - z0); if (a < 0. || a > 1.) return 0.; float base = fbm(vec3(p.xy / esc, p.z / esc * 1.3), 3); float forma = smoothstep(0., .10, a) * (1. - smoothstep(.35, 1., a) * .85);
-  float d = base * 1.12 - umbral - (1. - forma) * .32; if (d < 0.) return 0.; d -= (1. - fbm(p / (esc * .16) + 5., o)) * .30 * (1. - .4 * a); return clamp(d * uFilo, 0., 1.);
+  float d = base * 1.12 - umbral - (1. - forma) * .32; if (d < 0.) return 0.; d -= (1. - fbm(p / (esc * .16) + 5., o)) * .30 * (1. - .4 * a); if (uFino > 0. && d > 0.) d -= coliflor(p / (esc * .085)) * .17 * uFino * (1. - smoothstep(.10, .34, d)); return clamp(d * uFilo, 0., 1.);
 }
 vec4 capa(vec3 d, float z0, float z1, float esc, float umbral, float sig, vec3 cS, vec3 cA, int pasos, float lejos) {
   if (d.z < .004) return vec4(0., 0., 0., 1.); float R0 = 6371e3; vec3 o = vec3(0., 0., R0); float a = esf(o, d, R0 + z0), b = esf(o, d, R0 + z1); if (a > lejos) return vec4(0., 0., 0., 1.); float ds = (b - a) / float(pasos), t = a + ds * h(vec3(gl_FragCoord.xy, 3.)); float T = 1.; vec3 c = vec3(0.); float mu = dot(d, uSol);
@@ -36,7 +36,7 @@ void main() {
   // cirros altos: hilos largos peinados por el viento
   { float t = 9500. / max(d.z, .02); vec2 p = d.xy * t / 9000.; vec2 w = vec2(p.x * .9 + p.y * .35, p.y * 2.6 - p.x * .5); w += (vec2(fbm(vec3(p * .7, 1.), 4), fbm(vec3(p * .7, 7.), 4)) - .5) * 1.4; float f = fbm(vec3(w * vec2(.55, 2.0), 2.), 7), m = smoothstep(.42, .72, fbm(vec3(p * .33, 4.), 4)); float k = smoothstep(.44, .80, f) * m * .50 * uCirro * smoothstep(.03, .16, d.z) * (1. - smoothstep(.55, .85, d.z) * .75); c = mix(c, cS * .80 + cA * .3, k); }
   // cúmulos bajos sobre la sierra y bancos medios dispersos
-  vec4 b = capa(d, 1500., 4200. * uLargo, uEsc, uBajo, .0036, cS, cA, 120, 95000.); float dist = 1500. / max(d.z, .012); float f = 1. - exp(-dist / 52000.); b.rgb = mix(b.rgb, hz * (1. - b.a), f * .80);
-  vec4 m = capa(d, 4300., 4900., 2600., uMedio, .0040, cS, cA, 56, 90000.); float dm = 4300. / max(d.z, .02); m.rgb = mix(m.rgb, hz * (1. - m.a), (1. - exp(-dm / 60000.)) * .85);
+  vec4 b = capa(d, 1500., 4200. * uLargo, uEsc, uBajo, .0036 * (1. + .5 * uFino), cS * (1. + .22 * uFino), cA, uFino > 0. ? 300 : 120, 95000.); float dist = 1500. / max(d.z, .012); float f = 1. - exp(-dist / 52000.); b.rgb = mix(b.rgb, hz * (1. - b.a), f * .80);
+  vec4 m = capa(d, 4300., 4900., 2600., uMedio, .0040, cS, cA, uFino > 0. ? 110 : 56, 90000.); float dm = 4300. / max(d.z, .02); m.rgb = mix(m.rgb, hz * (1. - m.a), (1. - exp(-dm / 60000.)) * .85);
   c = c * m.a + m.rgb; c = c * b.a + b.rgb; sale = vec4(c, 1.);
 }

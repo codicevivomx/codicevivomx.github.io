@@ -109,7 +109,9 @@ def dentro(p, pol):
     return r
 def suelo(M):
     for i in ("isla_tenochtitlan", "isla_tlatelolco"):
-        q = L(D[i]["medidas"]["poligono"]); c = q.mean(0) if "tlat" in i else np.zeros(2); n = len(q); V = np.c_[np.r_[[c], q], np.full(n + 1, ZI)]; F = [[0, k + 1, (k + 1) % n + 1] for k in range(n)]; a = V[1:]; b = np.roll(a, -1, 0)
+        q = L(D[i]["medidas"]["poligono"]); c = q.mean(0) if "tlat" in i else np.zeros(2)
+        if "tlat" not in i: q = np.array([p for p in ([732, -1909] if p[0] > 1200 and p[1] < -1900 else [732, 520] if p[0] > 1200 else [983, 700] if p[0] > 1000 else p for p in q.tolist())])      # la orilla oriente es de chinampas: ahí el suelo firme termina antes y las tiras salen del agua
+        n = len(q); V = np.c_[np.r_[[c], q], np.full(n + 1, ZI)]; F = [[0, k + 1, (k + 1) % n + 1] for k in range(n)]; a = V[1:]; b = np.roll(a, -1, 0)
         if np.cross(V[2, :2] - V[1, :2], V[0, :2] - V[1, :2]) < 0: F = [f[::-1] for f in F]
         M.suelta(V, F, "tierra", N=np.tile([0, 0, 1.0], (n + 1, 1)), uvm=V[:, :2])
         for p, s in zip(a, b):             # orilla en declive
@@ -164,8 +166,8 @@ def dique(M):
     a, b = (L(q) for q in D["albarradon_nezahualcoyotl"]["medidas"]["linea"][:2]); t = np.linspace(.28, .78, 14)[:, None]; p = a + (b - a) * t; z = lambda q: np.full(len(t), q)
     M.rejilla(np.stack([np.c_[p - [3.5, 0], z(ZL)], np.c_[p - [2.8, 0], z(ZL + 2)], np.c_[p + [2.8, 0], z(ZL + 2)]]), "tierra", grado=.4)
 def agua(M):
-    """Lago: una sola lámina en anillos; se funde con el horizonte."""
-    r = np.array([500, 760, 1050, 1500, 2300, 3800, 7000, 14000, 30000.0]); t = np.radians(np.linspace(-66, 66, 23)); P = np.stack([np.stack([-190 + q * np.cos(t), 80 + q * np.sin(t), np.full(len(t), ZL)], -1) for q in r]); M.suelta(P.reshape(-1, 3), np.concatenate([np.array([[i, i + 23, i + 24], [i, i + 24, i + 1]]) + k * 23 for k in range(len(r) - 1) for i in range(22)]), "agua", N=np.tile([0, 0, 1.0], (P.shape[0] * 23, 1)), uvm=P.reshape(-1, 3)[:, :2])
+    """Lago: una sola lámina en anillos alrededor de la isla (la ciudad estaba rodeada de agua); se funde con el horizonte."""
+    r = np.array([330, 500, 760, 1050, 1500, 2300, 3800, 7000, 14000, 30000.0]); n = 38; t = np.radians(np.linspace(-126, 96, n)); P = np.stack([np.stack([-190 + q * np.cos(t), 80 + q * np.sin(t), np.full(len(t), ZL)], -1) for q in r]); M.suelta(P.reshape(-1, 3), np.concatenate([np.array([[i, i + n, i + n + 1], [i, i + n + 1, i + 1]]) + k * n for k in range(len(r) - 1) for i in range(n - 1)]), "agua", N=np.tile([0, 0, 1.0], (P.shape[0] * n, 1)), uvm=P.reshape(-1, 3)[:, :2])
 
 def lee_png16(ruta):
     d = open(ruta, "rb").read(); i = 8; idat = b""
