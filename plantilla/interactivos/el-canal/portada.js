@@ -1,6 +1,14 @@
-// Mientras no se toca «Empezar» solo hay una imagen: el 3D se pide después.
-const b = /** @type {HTMLButtonElement} */ (document.getElementById("b-haz")); let pedido = false;
-const cargar = () => import("./canal.js");
-async function empezar(ev) { if (pedido) return; pedido = true; ev.stopImmediatePropagation(); b.removeEventListener("click", empezar, true); b.textContent = "Un momento…"; b.disabled = true;
-  try { const m = await cargar(); await m.empezar(); } catch (e) { console.error(e); pedido = false; b.addEventListener("click", empezar, true); b.textContent = "Intentar otra vez"; } b.disabled = false; }
-b.addEventListener("click", empezar, true); if (new URLSearchParams(location.search).has("captura")) cargar();
+/* global ic */
+import { instalarAvisos } from "../kit/aviso-error.js";
+instalarAvisos("el-canal");
+// Mientras no se toca «Empezar» solo hay una imagen y un botón: el 3D se pide después.
+for (const e of document.querySelectorAll("[data-ic]")) e.outerHTML = ic(/** @type {HTMLElement} */ (e).dataset.ic);
+const b = /** @type {HTMLButtonElement} */ (document.getElementById("b-haz")), haz = /** @type {HTMLElement} */ (document.getElementById("haz")); let pedido = null;
+function empezar() {
+  return pedido ||= (async () => {
+    b.setAttribute("aria-busy", "true"); b.disabled = true;
+    try { const m = await import("./canal.js"); await m.empezar(); b.removeEventListener("click", empezar); } catch (err) { console.error("canal:", err); haz.textContent = "Este aparato no pudo abrir el 3D."; b.hidden = true; } finally { b.removeAttribute("aria-busy"); b.disabled = false; }
+  })();
+}
+b.addEventListener("click", empezar);
+/** @type {any} */ (globalThis).__canal = { empezar, estado: () => ({ etapa: "portada" }) };

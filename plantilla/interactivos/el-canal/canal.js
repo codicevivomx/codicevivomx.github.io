@@ -47,7 +47,7 @@ const dpr = () => Math.min(devicePixelRatio || 1, { ligera: 1, alta: Q.nivel ===
 export async function empezar() {
   R = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: nivel !== "ligera", powerPreference: "high-performance" }); levantar();
   const g = new THREE.Vector3(Math.cos(AJOLOTE.rumbo), Math.sin(AJOLOTE.rumbo), 0); CARA.set(AJOLOTE.x, AJOLOTE.y, E.donde.ajolote.z).addScaledVector(g, 3); CARA.z += 0.7;
-  FINAL.copy(CARA).addScaledVector(g.applyAxisAngle(v1.set(0, 0, 1), 0.5), 17.5); FINAL.z += 4.2;
+  FINAL.copy(CARA).addScaledVector(g.applyAxisAngle(v1.set(0, 0, 1), 0.36), 15.5); FINAL.z += 5.6;
   poner("orilla"); requestAnimationFrame(ciclo); $("lienzo").classList.add("listo"); $("fija").classList.add("se-va"); setTimeout(() => { $("fija").hidden = true; }, 600);
 }
 /** arma el lugar y lo pinta una vez arriba y una abajo, para que nada se compile a medio camino */
@@ -87,7 +87,7 @@ function paso(dt, mudo = false) {
     if (t >= 1.2 && E.uPol.uSalta.value === 0) { E.uPol.uSalta.value = 1e-3; GOTEO.suena("gota.cae"); } if (etapa === "halla" && t > 3.3) poner("visto");
   }
   for (const x of [E.uBur, E.uPol]) if (x.uSalta.value > 0) x.uSalta.value += dt; E.U.uOnda.value.z += dt;
-  E.U.uFaro.value = etapa === "orilla" ? suave(0.8, 1, p) : mezcla(1, 0.72, etapa === "visto" ? 1 : 0);
+  E.U.uFaro.value = etapa === "orilla" ? suave(0.8, 1, p) : 1;
   if (!mudo) pintar();
 }
 function pintar() {
