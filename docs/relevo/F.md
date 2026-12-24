@@ -1,0 +1,95 @@
+# Relevo del carril F
+
+Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
+
+## Encargo grande del 24 dic (`Documents/amoxtli-reunion/ENCARGO.md`): dónde voy
+
+| Paso | Estado |
+|---|---|
+| 1. Cuatro pruebas del laboratorio | **Terminadas.** Gato elige una; el reporte está abajo |
+| 2. Propuestas | **Listas**: `docs/propuestas/escenario-*.md` y `panel-tlacuache.md` |
+| 3. Prototipo «laboratorio oscuro» | **Cinco vueltas dadas**, en `prototipos/f-laboratorio-oscuro`. Gato lo prueba |
+| 4. Reunión | **Lista**: `F.md` escrito y B ya hizo `RESUMEN.md` |
+
+**Siguiente:** nada hasta que Gato decida: 1) cuál de las cuatro pruebas; 2) cuál de los dos laboratorios oscuros se queda, el de F o el de la entrada del mechero de C; 3) cuál manera de contar al tlacuache; 4) si alguna idea de `RESUMEN.md` se construye. Los commits llevan `[skip ci]`.
+
+La carpeta `plantilla/interactivos/laboratorio-oscuro/` sale aquí sin seguimiento a propósito: vive en su propia rama. **No agregarla a `diseno/pagina`.**
+
+## El laboratorio por temas: cuatro pruebas para elegir
+
+A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B se ve ficticia y A mezcla realismo con juguete. **No se borran y no se construye la definitiva.** Quiere ver el tema mismo, con sus piezas de verdad.
+
+- Página: `plantilla/laboratorio/cuatro/?prueba=cartelera | mesa | tamanos | salon`. Mismos 6 temas y datos (`plantilla/laboratorio/datos.js`).
+- Prueba sin navegador: `node plantilla/laboratorio/cuatro/plato/probar-cuatro.mjs`.
+- Provisionales: Vacunas en la Cartelera; Clasifica, Vacunas y Tenochtitlan en la Mesa; Mezclas y Tenochtitlan en el Salón.
+
+| Prueba | Pesa al abrir, celular / proyector | Toques a un tema (maestro) | Provisional | Para completarla |
+|---|---|---|---|---|
+| 1. Cartelera viva | 0.8 a 1.4 MB / 0.9 a 2.6 MB, según el tema | 1 en la tira; 2 por «Soy maestro» | Vacunas (foto chica) | Una toma por cada tema nuevo. Es la más corta |
+| 3. La mesa que cambia | 0.4 MB / 0.5 MB | 2 | Clasifica, Vacunas y Tenochtitlan | Decidir qué objeto real lleva cada tema sin equipo |
+| 2. Viaje de tamaños | 0.6 MB / 0.7 MB | 1 en la parada; 2 por «Soy maestro» | Ninguno; Clasifica va aparte | Modelos o fotos entre 0.3 mm y 30 cm, y entre 1 m y 80 m: hoy hay dos huecos |
+| 4. El salón vivo | 2.5 MB / 4.2 MB | 2 | Mezclas y Tenochtitlan | Animar a los alumnos usando cada equipo. Es la más cara |
+
+- Las propuestas anteriores siguen en `plantilla/laboratorio/propuestas/`; `temas.json` trae las preguntas, que Gato confirma.
+- Un tema está listo si su contenido de la SEP tiene una pieza principal en «listo». Hoy: 11 temas, 10 instrumentos, 11 contenidos y 21 en construcción.
+- Pedidos a B, en `docs/carriles/F.md`: unidad por contenido, el canal en el catálogo y Tenochtitlan como pieza.
+- «Entrar al laboratorio» de la portada **sigue llevando a la Biblioteca**.
+- `cuarto.js` y `escena.js` devuelven un dato más (`enseres`, `flama`). `probar-salon`, `probar-entradas` y `probar-maqueta` ya pasaron con ese cambio.
+
+## Qué quedó
+
+1. **Interfaz 1.0.0** en `plantilla/interfaz/`: dirección B, «Tinta y vidrio», con esquinas redondeadas. Muestrario y página coinciden. Quien la adopte empieza por `docs/adoptar-interfaz.md`. La usa primero B y después A; F no toca sus archivos.
+2. **Entradas que no se traban** (`pagina.js`: `ir`, `avisar`, `cruzar`, `regresar`). A los 1.5 s sale «Abriendo…» con «Volver»; sin internet, regresa y ofrece «Intentar de nuevo».
+3. **Ventana de mañana, con profundidad**: tres imágenes modeladas en Blender que se recorren distinto con la cámara. El reloj marca la hora real. El atardecer solo sale al tocar la maqueta de Tenochtitlan y luego vuelve el día.
+4. **Luz horneada** en pared, mesa, piso, repisa, cubierta y alféizar.
+5. **Visita repetida**: se ve de inmediato una foto de la portada armada y el 3D la releva. Cada visita trae otro detalle. «Ver cómo se arma» la repite completa. Se guarda solo en el aparato.
+6. **La maqueta de G, conectada** en la portada y el salón: 2,398 triángulos. Si entrega otra: `docs/pagina/maqueta.md`.
+
+## Dónde está cada cosa
+
+| Qué | Archivo |
+|---|---|
+| Textos de la página | `plantilla/pagina/textos.js` |
+| Cuarto, ventana y luz | `plantilla/pagina/cuarto.js` |
+| Salón: qué se carga y cuánto dura el atardecer (`OCASO`) | `plantilla/pagina/salon.js` |
+| Escena de Blender que hornea la luz | `plantilla/pagina/horno/` (leer `LEEME.md`) |
+| Imágenes horneadas | `plantilla/pagina/horneado/` |
+| Maqueta de G y la sencilla de respaldo | `plantilla/pagina/templo.js`, `elenco.js` |
+| Plan y razones | `docs/pagina/plan.md`, secciones 15 a 17 |
+
+## Cómo trabajar
+
+- Después de cambiar cualquier archivo de la página: `npm run armar -- ../pagina`. `armar:revisar` sin argumentos no la revisa.
+- Si se mueve un objeto del salón, su sombra queda en el lugar viejo hasta volver a hornear.
+- `FRENTE` y `SUPERFICIES` de `cuarto.js` deben ser iguales a los de `laboratorio.py`.
+- Las medidas de cuadros por segundo están pospuestas: `docs/medidas-pendientes.md`.
+
+## Cómo quedó probado
+
+- Pasan `probar-salon`, `probar-pagina`, `probar-entradas`, `probar-maqueta`, `probar-ritmo` y `armar:revisar -- ../pagina`. GitHub no corre las de la página: no están en su lista.
+- Cinco vueltas de ventana y luz, vistas a tamaño completo en 390, PC y proyector. Antes y después: `docs/pagina/ventana-y-luz.webp`.
+- Salón, con la maqueta de G: 118,615 triángulos; el peor punto, 118,968 de 120,000. Luz y ventana: 178 KB de 600.
+- Visita repetida, en esta PC: la foto sale a los 42 ms y el 3D llega cerca de 1 s.
+
+## Lo que no convence o falta
+
+- **Rendimiento sin medir** con la luz nueva, y nada se ha visto en un celular de verdad.
+- En PC los alumnos se ven cerca de 24 % más chicos: es el precio de que el estante quepa entero.
+- Las sombras horneadas no siguen a los alumnos ni a las mantas que se quitan.
+- El sol en la mesa se nota poco porque la resina es oscura.
+- Las plantas del alféizar siguen con color plano; ya no hay triángulos de sobra para rehacerlas.
+- Se quitó el matraz desenfocado del primer plano: con esta luz parecía una mancha.
+
+## Qué sigue
+
+1. B adopta la interfaz 1.0 y después A.
+2. Gato elige entre las cuatro pruebas y F construye el laboratorio definitivo en `plantilla/laboratorio/`.
+3. Medir cuadros por segundo en un celular sencillo cuando Gato reabra las mediciones.
+4. Que otro chat, que no hizo este trabajo, revise ventana y luz con su propia lista.
+
+## 24 dic 2026, mediodía: lugar por omisión de Ollin
+
+- `diseno/pagina` y `prototipos/f-laboratorio-oscuro` ya traen la Ciudad de México (2240 m, 92.6 °C), con los armados al día.
+- Pasaron `probar-ollin`, `probar-referencias-calor` y `probar-ollin-pagina` (Chrome).
+- Los clips de las cuatro pruebas no enseñan ni el lugar ni la temperatura: no hay que regrabarlos.
+- Lo demás sigue igual: espera las decisiones de Gato.
