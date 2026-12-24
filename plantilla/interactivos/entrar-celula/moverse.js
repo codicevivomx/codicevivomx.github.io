@@ -100,7 +100,7 @@ export function crearMovimiento(c) {
       if (c.cerca(ojo, false).d < 0 !== lado) cruces++;                       // no debe pasar: la prueba lo cuenta
       const hizo = antes.distanceTo(ojo);
       // si resbala, la vista voltea hacia donde va: nadie se queda viendo una pared
-      if (!meta && !cara && !atras && hizo > 0.04) { a.copy(ojo).sub(antes).divideScalar(hizo); hacia(t); if (a.dot(t) < 0.9) { const f = limita(dt * 2.6); mira.yaw += vuelta(Math.atan2(a.y, a.x) - rumbo - mira.yaw) * f * (Math.abs(a.z) > 0.9 ? 0 : 1); mira.pitch += (limita(Math.asin(limita(a.z, -1, 1)), -TOPE, TOPE) - mira.pitch) * f; } }
+      if (!meta && !cara && !atras && empuje.length() > 0.5 && hizo > 0.04) { a.copy(ojo).sub(antes).divideScalar(hizo); hacia(t); if (a.dot(t) < 0.9) { const f = limita(dt * 2.6); mira.yaw += vuelta(Math.atan2(a.y, a.x) - rumbo - mira.yaw) * f * (Math.abs(a.z) > 0.9 ? 0 : 1); mira.pitch += (limita(Math.asin(limita(a.z, -1, 1)), -TOPE, TOPE) - mira.pitch) * f; } }
       if (!meta && empuje.length() > 2) { preso = hizo < vel.length() * dt * 0.15 ? preso + dt : 0; if (preso > 0.16) { preso = 0; rincon(); } }
       if (meta) { const queda = meta.p.distanceTo(ojo); if (queda < 0.4) meta = null; else if (!meta.espera) { preso = queda > falta - 0.02 * dt * meta.v ? preso + dt : Math.max(0, preso - dt); if (preso > (meta.que === "centro" ? 1.2 : meta.que === "toque" ? 0.25 : 0.5)) { const nada = meta.que === "toque" && meta.de.distanceTo(ojo) < 3; meta = null; preso = 0; if (nada) { cara = null; rincon(); } } } }
       return hizo;

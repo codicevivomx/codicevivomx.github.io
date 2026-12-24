@@ -25,4 +25,10 @@ for (const id of ["A", "B", "C", "D", "E", "G"]) {
     revisa(`${id} · ${caso}`, !atorado && !afuera && !M.cruces && quietos[0] / total[0] < 0.03 && quietos[1] / total[1] < 0.06, `atorados ${atorado} · fuera ${afuera} · cruces ${M.cruces} · pellizcos quietos ${quietos[0]}/${total[0]} · toques quietos ${quietos[1]}/${total[1]} · pared a ${menor.toFixed(2)} µm${dV ? ` · la membrana pasó ${pasa}` : ` · regreso ${tarda.toFixed(1)} s, a ${d.toFixed(1)} µm`}`);
   }
 }
+// sin tocar nada mientras el agua sale: la membrana pasa sobre el ojo y la vista sigue de frente a la célula
+for (const id of ["A", "B", "C", "D", "E", "G"]) {
+  const c = crearCelula3D(celulas[id], { nivel: "ligera", vecinas: [] }); c.poner(1); const M = crearMovimiento(c); M.en(M.centro(false)); M.ve(M.centro(true), { v: 5, que: "paseo", espera: true }); let peor = 0;
+  for (let k = 0; k < 30 * 14; k++) { c.poner(Math.max(0.43, 1 - k / 30 / 14)); M.membrana(); M.paso(1 / 30); peor = Math.max(peor, Math.abs(M.mira.yaw)); }
+  revisa(`${id} · sin tocar nada, la vista no se voltea sola`, peor < 0.03, `${peor.toFixed(2)} rad · afuera ${M.fuera}`);
+}
 void MARGEN; console.log(mal ? `${mal} MAL` : "TODO BIEN"); process.exit(mal ? 1 : 0);
