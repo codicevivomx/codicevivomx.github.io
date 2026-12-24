@@ -94,7 +94,7 @@ let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa",
 const cambio = () => { sucio = true; };
 
 const VISTAS = {
-  completa: { t: [0, 0.125, 0.005], d: [0.85, 0.55, 1], tam: 0.155 },   // §14: el instrumento llena la franja libre (antes 0.18: se veía chico junto al microscopio)
+  completa: { t: [0, 0.116, 0.005], d: [0.85, 0.55, 1], tam: 0.157 },   // 24 dic: un poco más arriba, la esquina de la base tocaba la pista. §14: el instrumento llena la franja libre (antes 0.18: se veía chico junto al microscopio)
   enfoque: { t: [0.03, 0.16, -0.035], d: [1, 0.35, 0.45], tam: 0.08 },
   oculares: { t: [0, 0.2, 0.07], d: [0.35, 0.55, 1], tam: 0.08 },
   platina: { t: [0, 0.05, 0.02], d: [0.25, 1.1, 1], tam: 0.08 },
