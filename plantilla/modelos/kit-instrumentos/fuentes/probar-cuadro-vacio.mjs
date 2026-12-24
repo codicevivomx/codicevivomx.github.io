@@ -1,0 +1,42 @@
+// probar-cuadro-vacio.mjs — ningún cuadro sale vacío cuando baja la calidad sola ni cuando cambia el tamaño de la pantalla.
+//   node turno.mjs "probar-cuadro-vacio" "node probar-cuadro-vacio.mjs [raiz plantilla/interactivos] [salida] [pieza,…]"     (Chrome; puerto 8077)
+//   VER=1: solo cuenta y no falla (para comparar con una versión anterior)
+//
+// Cómo se cuentan: vigia-cuadros.mjs. El molde lo revisa aparte, en molde-pruebas.mjs.
+import { arrancar } from "./probador.mjs";
+import { VIGIA } from "./vigia-cuadros.mjs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const RAIZ = process.argv[2] || join(AQUI, "..", "..", "..", "interactivos"), SALIDA = process.argv[3] || join(tmpdir(), "probar-cuadro-vacio");
+const PIEZAS = (process.argv[4] || "dinamometro,estereoscopio,mechero,microscopio-demo,ph,prensa-jeringas,probeta,separacion,termometro,balanza").split(",");
+const VER = !!process.env.VER;
+let mal = 0;
+const ok = (/** @type {any} */ c, /** @type {string} */ t) => { console.log(c ? "  ok " : VER ? "  ver" : "  MAL", t); if (!c && !VER) mal++; };
+
+const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8077 });
+await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: VIGIA });
+const leer = async () => JSON.parse(await A.evalua("JSON.stringify({ ...__vigia, lienzo: 0, nivel: __calidad.nivel })"));
+try {
+  for (const p of PIEZAS) {
+    console.log(`== ${p}`);
+    try {
+      await A.abrir(`${p}/index.html`, { ancho: 412, alto: 860, listo: "!!window.__calidad && !!document.querySelector('canvas')" });
+      await A.w(4000);
+      await A.evalua("__calidad.forzada = false, __calidad.poner('alta', 'prueba'), 1"); await A.w(600);
+      if (!await A.evalua("__vigia.empezar()")) { ok(false, "no encontré su lienzo 3D"); continue; }
+      const niveles = [];
+      for (let k = 0; k < 2; k++) { await A.evalua("__vigia.lento()"); await A.w(700); niveles.push((await leer()).nivel); }
+      let r = await leer();
+      ok(niveles.at(-1) === "ligera" && r.cambios > 0, `la calidad baja sola: ${niveles.join(" → ")}`);
+      ok(r.vacios === 0, `al bajar la calidad, cuadros vacíos: ${r.vacios} (${r.cambios} cambios de tamaño)`);
+      await A.evalua("__vigia.empezar()");
+      for (const alto of [800, 860]) { await A.cdp("Emulation.setDeviceMetricsOverride", { width: 412, height: alto, deviceScaleFactor: 2, mobile: true }); await A.w(700); }
+      r = await leer();
+      console.log(r.vacios ? `  aviso al esconderse la barra del navegador, cuadros vacíos: ${r.vacios} (lo arregla cada pieza)` : "  ok  al esconderse la barra del navegador, ningún cuadro vacío");
+    } catch (err) { ok(false, `${p}: ${/** @type {any} */ (err).message}`); }
+  }
+} finally { await A.cerrar?.(); }
+console.log(mal ? `\n${mal} MAL` : "\nTODO BIEN"); process.exit(mal ? 1 : 0);

@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { arrancar } from "./probador.mjs";
+import { VIGIA } from "./vigia-cuadros.mjs";
 import { revisarPieza } from "./revisar-piezas.mjs";
 
 export const PANTALLAS = [{ n: "360", ancho: 360, alto: 640, movil: true, letra: 13 }, { n: "433", ancho: 433, alto: 940, movil: true, letra: 13 },
@@ -81,6 +82,17 @@ export async function probarPieza({ id, raiz, salida = join(tmpdir(), "molde", i
         await A.foto(`${id}-${nivel}.png`);
       }
       ok(new Set(niveles.map((k) => valores[k].toFixed(6))).size === 1, "el mismo gesto da el mismo valor en los tres niveles", cad(valores));
+    }
+    // ---- 3b · ningún cuadro vacío: ni al bajar la calidad sola ni al cambiar el alto (la barra del navegador), tampoco en pausa
+    if (D.cuerpo) {
+      const guion = (await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: VIGIA })).result.identifier; await abrir(PANTALLAS[0]);
+      const alto = async (/** @type {number} */ h) => { await A.cdp("Emulation.setDeviceMetricsOverride", { width: PANTALLAS[0].ancho, height: h, deviceScaleFactor: 1, mobile: true }); await A.w(500); };
+      const cuenta = async (/** @type {string} */ que) => { const v = await js("({ vacios: __vigia.vacios, cambios: __vigia.cambios })"); ok(v.cambios > 0 && v.vacios === 0, `${que}, ningún cuadro vacío`, `${v.vacios} vacíos, ${v.cambios} cambios de tamaño`); };
+      await js("__calidad.forzada = false; __calidad.poner('alta', 'prueba'); 0"); await A.w(500);
+      ok(await js("__vigia.empezar()"), "encuentra el lienzo 3D"); await js("__vigia.lento()"); await A.w(700); await cuenta("al bajar la calidad sola");
+      await js("__vigia.empezar()"); await alto(PANTALLAS[0].alto - 56); await cuenta("al cambiar el alto");
+      await js("__pieza.pausar(); __vigia.empezar()"); await alto(PANTALLAS[0].alto); await cuenta("en pausa, al cambiar el alto"); await js("__pieza.seguir(); 0");
+      await A.cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: guion });
     }
     // ---- 4 · la práctica, siguiendo «recorrido»
     await limpiar(); await abrir(PANTALLAS[0], false);
