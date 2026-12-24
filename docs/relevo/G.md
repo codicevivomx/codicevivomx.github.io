@@ -55,6 +55,7 @@ El encargo anterior (dos cuadros, agua y maqueta mínima) está cumplido.
 - GLSL con comentarios `//` y saltos perdidos se rompe: en líneas largas usar `/* */`. · Peldaños lejanos dan muaré: difuminarlos. · Motas en pisos de canto: apagar el relieve fino con dot(N,V).
 - Quitar triángulos de menos de dos píxeles abre agujeros en la escalinata y deja pelones los árboles: ahí se dejan todos o se pone algo sólido detrás. · Un embarcadero quedó volteado (gradas hacia tierra): revisar el giro mirando de cerca.
 - Regenerar datos.json a veces solo cambia finales de línea; ver `git diff` antes de asustarse.
+- Un bucle de `volar.py` sin soltar memoria llegó a 22 GB por copia y dejó a todos sin disco (24 dic, 00:18 a 00:26). En bucles: `gc_mode = "context_gc"` y `c.gc()` por cuadro, una sola copia, corte propio a 3 GB.
 - No descargar archivos sin permiso. No usar el navegador interno para saltarse la fila. Una sola espera viva a la vez.
 
 ## Comandos (desde `T/dia-claro/fuentes/`; tiempos medidos)
