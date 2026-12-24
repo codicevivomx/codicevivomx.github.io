@@ -20,7 +20,7 @@ const cam = new THREE.PerspectiveCamera(60, 1, 0.5, 9000), ojo = new THREE.Vecto
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), dir = (v, yaw, pitch) => v.set(-Math.sin(yaw) * Math.cos(pitch), Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch));
 
 // el camino de la orilla al fondo: avance, x, y, z, giro, inclinación. z = 0 es la superficie
-const CAMINO = [[0, -62, -150, 88, 0.07, -0.13], [0.2, -52, -112, 60, 0.05, -0.10], [0.4, -36, -64, 21, 0.03, -0.035], [0.52, -24, -34, 0, 0.02, 0.02], [0.63, -14, -6, -23, 0, 0.30], [0.78, -5, 32, -58, -0.01, 0.36], [0.9, -1, 64, -92, 0, 0.12], [1, 0, 84, -110, 0, -0.06]];
+const CAMINO = [[0, -62, -150, 88, 0.13, -0.12], [0.2, -52, -112, 60, 0.09, -0.09], [0.4, -36, -64, 21, 0.04, -0.03], [0.52, -24, -34, 0, 0.02, 0.02], [0.63, -14, -6, -23, 0, 0.30], [0.78, -5, 32, -58, -0.01, 0.36], [0.9, -1, 64, -92, 0, 0.12], [1, 0, 84, -110, 0, -0.06]];
 const LLEGA = CAMINO[CAMINO.length - 1], SUPERFICIE = 0.52;
 /** curva suave por los puntos del camino (Hermite) */
 function camino(q, k) { let i = 1; while (i < CAMINO.length - 1 && q > CAMINO[i][0]) i++; const a = CAMINO[i - 1], b = CAMINO[i], z = CAMINO[i - 2] || a, y = CAMINO[i + 1] || b, h = b[0] - a[0], t = limita((q - a[0]) / h), m0 = i > 1 ? ((b[k] - z[k]) / (b[0] - z[0])) * h : 0, m1 = i < CAMINO.length - 1 ? ((y[k] - a[k]) / (y[0] - a[0])) * h : 0, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * b[k] + (t3 - t2) * m1; }
@@ -46,8 +46,8 @@ nivel = ["ligera", "alta", "deluxe"].includes(Q_URL.get("calidad") || "") ? /** 
 const dpr = () => Math.min(devicePixelRatio || 1, { ligera: 1, alta: Q.nivel === "media" ? 1.5 : 2, deluxe: 2.5 }[nivel]);
 export async function empezar() {
   R = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: nivel !== "ligera", powerPreference: "high-performance" }); levantar();
-  const g = new THREE.Vector3(Math.cos(AJOLOTE.rumbo), Math.sin(AJOLOTE.rumbo), 0); CARA.set(AJOLOTE.x, AJOLOTE.y, E.donde.ajolote.z).addScaledVector(g, 2.6); CARA.z += 0.9;
-  FINAL.copy(CARA).addScaledVector(g.applyAxisAngle(v1.set(0, 0, 1), 0.62), 23); FINAL.z += 6.5;
+  const g = new THREE.Vector3(Math.cos(AJOLOTE.rumbo), Math.sin(AJOLOTE.rumbo), 0); CARA.set(AJOLOTE.x, AJOLOTE.y, E.donde.ajolote.z).addScaledVector(g, 3); CARA.z += 0.7;
+  FINAL.copy(CARA).addScaledVector(g.applyAxisAngle(v1.set(0, 0, 1), 0.5), 17.5); FINAL.z += 4.2;
   poner("orilla"); requestAnimationFrame(ciclo); $("lienzo").classList.add("listo"); $("fija").classList.add("se-va"); setTimeout(() => { $("fija").hidden = true; }, 600);
 }
 /** arma el lugar y lo pinta una vez arriba y una abajo, para que nada se compile a medio camino */

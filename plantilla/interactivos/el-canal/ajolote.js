@@ -8,14 +8,14 @@ const mezcla = (a, b, k) => a + (b - a) * k, suave = (a, b, x) => { const t = Ma
 /** valores entre puntos conocidos, con curva suave @param {number[][]} t @param {number} x @param {number} k */
 const tabla = (t, x, k) => { for (let i = 1; i < t.length; i++) if (x <= t[i][0]) return mezcla(t[i - 1][k], t[i][k], suave(t[i - 1][0], t[i][0], x)); return t[t.length - 1][k]; };
 // de la nariz a la cola: distancia, medio ancho, alto hacia arriba, alto hacia abajo y altura del centro
-const CUERPO = [[0, 0.35, 0.2, 0.2, 1.05], [0.5, 1.15, 0.55, 0.5, 1.05], [1.4, 1.75, 0.85, 0.75, 1.1], [2.7, 2.05, 1.05, 0.9, 1.15], [3.9, 1.85, 1.1, 0.95, 1.2], [4.8, 1.3, 1.05, 0.95, 1.2], [6.5, 1.45, 1.2, 1.1, 1.3], [9.5, 1.6, 1.3, 1.15, 1.3], [12, 1.35, 1.25, 1.05, 1.25], [13.3, 1, 1.35, 0.95, 1.2], [15.5, 0.6, 1.75, 1.05, 1.25], [18.5, 0.36, 1.85, 1.1, 1.3], [21.5, 0.2, 1.35, 0.85, 1.2], [23.4, 0.09, 0.55, 0.4, 1.05], [24, 0.02, 0.05, 0.05, 1]];
+const CUERPO = [[0, 0.02, 0.01, 0.01, 1], [0.1, 0.62, 0.22, 0.2, 1], [0.45, 1.25, 0.46, 0.42, 1.02], [1.3, 1.82, 0.76, 0.68, 1.06], [2.7, 2.2, 0.98, 0.84, 1.12], [3.8, 2.05, 1.06, 0.92, 1.18], [4.8, 1.36, 1.02, 0.95, 1.2], [6.5, 1.45, 1.2, 1.1, 1.3], [9.5, 1.6, 1.3, 1.15, 1.3], [12, 1.35, 1.25, 1.05, 1.25], [13.3, 1, 1.35, 0.95, 1.2], [15.5, 0.6, 1.75, 1.05, 1.25], [18.5, 0.36, 1.85, 1.1, 1.3], [21.5, 0.2, 1.35, 0.85, 1.2], [23.4, 0.09, 0.55, 0.4, 1.05], [24, 0.02, 0.05, 0.05, 1]];
 
 export function crearAjolote(uniformes) {
   const pos = [], plega = [], dato = [], idx = [];      // dato: distancia desde la nariz, qué parte es (0 cuerpo, 1 branquia, 2 pata, 3 ojo), peso, extra
   const punto = (x, y, z, s, tipo, peso = 0, extra = 0, p = null) => { pos.push(x, y, z); plega.push(...(p ? [p[0] - x, p[1] - y, p[2] - z] : [0, 0, 0])); dato.push(s, tipo, peso, extra); return pos.length / 3 - 1; };
   const L = 24, cx = (s) => 5 - s;                       // el origen queda debajo del cuello
   { const N = 72, M = 24, base = pos.length / 3;
-    for (let i = 0; i <= N; i++) { const s = L * Math.pow(i / N, 1.12), w = tabla(CUERPO, s, 1), hu = tabla(CUERPO, s, 2), hd = tabla(CUERPO, s, 3), z = tabla(CUERPO, s, 4), aleta = suave(11, 15.5, s);
+    for (let i = 0; i <= N; i++) { const s = L * Math.pow(i / N, 1.5), w = tabla(CUERPO, s, 1), hu = tabla(CUERPO, s, 2), hd = tabla(CUERPO, s, 3), z = tabla(CUERPO, s, 4), aleta = suave(11, 15.5, s);
       for (let j = 0; j <= M; j++) { const a = (j / M) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), n = s < 5 ? 0.78 : 0.9; let y = Math.sign(c) * Math.pow(Math.abs(c), n) * w, h = Math.sign(q) * Math.pow(Math.abs(q), n) * (q > 0 ? hu : hd);
         y *= mezcla(1, 0.25 + 0.75 * Math.pow(Math.abs(c), 1.5), aleta); punto(cx(s), y, z + h, s, 0, 0, q); } }
     for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = base + i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
@@ -27,19 +27,19 @@ export function crearAjolote(uniformes) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z), curva3 = (a, b, c) => (k) => a.clone().multiplyScalar((1 - k) * (1 - k)).addScaledVector(b, 2 * k * (1 - k)).addScaledVector(c, k * k);
   // seis branquias: tres por lado, cada una un tallo con hebras. Plegadas van pegadas al cuello
   for (const l of [1, -1]) for (let g = 0; g < 3; g++) {
-    const b = V(cx(4.35 + g * 0.28), l * (1.5 - g * 0.18), 1.35 + g * 0.42), largo = [3.1, 3.4, 3.0][g], ang = [0.15, 0.62, 1.12][g], fin = b.clone().add(V(-0.45 * largo, l * Math.cos(ang) * largo * 0.86, Math.sin(ang) * largo * 0.9)), med = b.clone().lerp(fin, 0.5).add(V(0.35, l * 0.25, 0.45));
+    const b = V(cx(4.35 + g * 0.28), l * (1.5 - g * 0.18), 1.35 + g * 0.42), largo = [2.5, 2.9, 2.7][g], ang = [0.15, 0.62, 1.12][g], fin = b.clone().add(V(-0.45 * largo, l * Math.cos(ang) * largo * 0.86, Math.sin(ang) * largo * 0.9)), med = b.clone().lerp(fin, 0.5).add(V(0.35, l * 0.25, 0.45));
     const pf = b.clone().add(V(-largo * 0.92, l * 0.42, -0.25 + g * 0.3)), pm = b.clone().lerp(pf, 0.5).add(V(0, l * 0.3, 0.1)), abierta = curva3(b, med, fin), plegada = curva3(b, pm, pf);
-    tubo(abierta, (k) => mezcla(0.34, 0.07, k), 4.5, 1, { q: plegada, extra: g + (l > 0 ? 0 : 3) });
-    for (let i = 3; i < 30; i++) for (const lado of [-1, 1]) { const k = i / 30, c = abierta(k), d = abierta(k + 0.03).sub(c).normalize(), pc = plegada(k), pd = plegada(k + 0.03).sub(pc).normalize(), r = Math.sin(Math.PI * Math.min(1, k * 0.9 + 0.12)) * 1.05, az = Math.sin(i * 12.9 + g * 7) * 0.25;
+    tubo(abierta, (k) => mezcla(0.30, 0.05, k), 4.5, 1, { q: plegada, extra: g + (l > 0 ? 0 : 3) });
+    for (let i = 3; i < 30; i++) for (const lado of [-1, 1]) { const k = i / 30, c = abierta(k), d = abierta(k + 0.03).sub(c).normalize(), pc = plegada(k), pd = plegada(k + 0.03).sub(pc).normalize(), r = Math.sin(Math.PI * Math.min(1, k * 0.86 + 0.14)) * 0.74 * (0.82 + 0.3 * Math.abs(Math.sin(i * 7.7 + g))), az = Math.sin(i * 12.9 + g * 7) * 0.45;
       const abre = (e, t, f) => { const n = V(-1, 0, 0.15).addScaledVector(e, 0.2).normalize(), u = e.clone().cross(n).normalize(); return t.clone().addScaledVector(u, lado * r * f).addScaledVector(e, r * 0.55 * f).addScaledVector(n, (0.25 + az) * r * f); };
       const P0 = abre(d, c, 0.08), P1 = abre(d, c, 1), Q0 = abre(pd, pc, 0.05), Q1 = abre(pd, pc, 0.45), a = 0.055, base = pos.length / 3, W = d.clone().multiplyScalar(a);
       punto(...P0.clone().sub(W).toArray(), 4.5, 1, k, g + (l > 0 ? 0 : 3), Q0.clone().sub(W).toArray()); punto(...P0.clone().add(W).toArray(), 4.5, 1, k, g + (l > 0 ? 0 : 3), Q0.clone().add(W).toArray()); punto(...P1.toArray(), 4.5, 1, k + 0.35, g + (l > 0 ? 0 : 3), Q1.toArray()); idx.push(base, base + 1, base + 2); }
   }
   // patas: cuatro dedos adelante, cinco atrás
-  for (const [s, dedos, largo] of [[6.6, 4, 1], [12.2, 5, 1.15]]) for (const l of [1, -1]) { const h = V(cx(s), l * 1.15, 1.05), codo = V(cx(s) + (dedos === 4 ? -0.9 : 0.7) * largo, l * 2.7 * largo, 1.25), pie = V(cx(s) + (dedos === 4 ? 0.7 : -0.1) * largo, l * 3.35 * largo, 0.22), c = curva3(h, codo, pie);
-    tubo(c, (k) => mezcla(0.62, 0.3, k), s, 2, { N: 7 }); for (let d = 0; d < dedos; d++) { const a = (d / (dedos - 1) - 0.5) * 1.7 + (l > 0 ? 0.55 : -0.55), f = pie.clone().add(V(Math.cos(a) * 1.15, Math.sin(a) * 1.15, -0.14)); tubo(curva3(pie, pie.clone().lerp(f, 0.5).add(V(0, 0, 0.16)), f), (k) => mezcla(0.17, 0.06, k), s, 2, { M: 5, N: 3 }); } }
+  for (const [s, dedos, largo] of [[6.6, 4, 1], [12.2, 5, 1.15]]) for (const l of [1, -1]) { const h = V(cx(s), l * 0.55, 1.1), codo = V(cx(s) + (dedos === 4 ? -0.9 : 0.7) * largo, l * 2.7 * largo, 1.25), pie = V(cx(s) + (dedos === 4 ? 0.7 : -0.1) * largo, l * 3.35 * largo, 0.22), c = curva3(h, codo, pie);
+    tubo(c, (k) => mezcla(0.56, 0.3, k), s, 2, { N: 7 }); for (let d = 0; d < dedos; d++) { const a = (d / (dedos - 1) - 0.5) * 1.7 + (l > 0 ? 0.55 : -0.55), f = pie.clone().add(V(Math.cos(a) * 1.15, Math.sin(a) * 1.15, -0.14)); tubo(curva3(pie, pie.clone().lerp(f, 0.5).add(V(0, 0, 0.16)), f), (k) => mezcla(0.17, 0.06, k), s, 2, { M: 5, N: 3 }); } }
   // ojos chicos, sin párpados que se noten
-  for (const l of [1, -1]) { const base = pos.length / 3, c = V(cx(1.75), l * 1.42, 1.78), r = 0.33; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 12; j++) { const a = (i / 8) * Math.PI, b = (j / 12) * 6.2832, n = V(Math.sin(a) * Math.cos(b), Math.cos(a) * l, Math.sin(a) * Math.sin(b)); punto(c.x + n.x * r, c.y + n.y * r, c.z + n.z * r, 1.75, 3, i / 8, 0); }
+  for (const l of [1, -1]) { const base = pos.length / 3, c = V(cx(1.7), l * 1.38, 1.6), r = 0.27; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 12; j++) { const a = (i / 8) * Math.PI, b = (j / 12) * 6.2832, n = V(Math.sin(a) * Math.cos(b), Math.cos(a) * l, Math.sin(a) * Math.sin(b)); punto(c.x + n.x * r, c.y + n.y * r, c.z + n.z * r, 1.75, 3, i / 8, 0); }
     for (let i = 0; i < 8; i++) for (let j = 0; j < 12; j++) { const a = base + i * 13 + j, b = a + 13; if (l > 0) idx.push(a, a + 1, b, a + 1, b + 1, b); else idx.push(a, b, a + 1, a + 1, b, b + 1); } }
 
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("aPlega", new THREE.Float32BufferAttribute(plega, 3)); g.setAttribute("aD", new THREE.Float32BufferAttribute(dato, 4)); g.setIndex(idx); g.computeVertexNormals();
@@ -54,13 +54,13 @@ void main() { vec3 p = position, n = normal; float s = aD.x; vD = aD;
   vL = position; vec4 w = modelMatrix * vec4(p, 1.); vP = w.xyz; vN = normalize(mat3(modelMatrix) * n); gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: COMUN + /* glsl */ `uniform float uLodo, uAbre; varying vec3 vP, vN, vL; varying vec4 vD;
 void main() { vec3 P = vP, N = normalize(vN), V = normalize(P - cameraPosition); if (dot(N, V) > 0.) N = -N; float s = vD.x; vec2 q = vec2(vL.x, atan(vL.y, vL.z - .9) * 1.6);
-  float m = nube(q * 1.05 + 3.), f = nube(q * 4.2), g = ruido(q * 9.); vec3 col = mix(vec3(.33, .27, .16), vec3(.44, .37, .22), f); col = mix(col, vec3(.085, .072, .055), smoothstep(.46, .60, m) * .88); col += vec3(.20, .19, .11) * smoothstep(.80, .90, g) * .8; col = mix(col, vec3(.45, .41, .30), smoothstep(.1, -.9, vD.w) * .55 * step(vD.y, .5));
-  float brillo = .5;
+  float m = nube(q * 1.75 + 3.), f = nube(q * 4.2), g = ruido(q * 9.); vec3 col = mix(vec3(.33, .27, .16), vec3(.44, .37, .22), f); col = mix(col, vec3(.085, .072, .055), smoothstep(.44, .66, m) * .80); col += vec3(.20, .19, .11) * smoothstep(.80, .90, g) * .8; col = mix(col, vec3(.45, .41, .30), smoothstep(.1, -.9, vD.w) * .55 * step(vD.y, .5));
+  float brillo = .22;
   if (vD.y < .5) { col *= 1. - .75 * smoothstep(.10, .02, abs(vL.z - (.98 + .10 * smoothstep(.5, 3.2, s)))) * smoothstep(3.5, 2.9, s) * smoothstep(.1, .5, s); col *= mix(1., .72, smoothstep(12., 16., s) * smoothstep(.4, .9, abs(vD.w)));      // la boca, ancha
     N = normalize(N + (vec3(ruido(q * 7.), ruido(q * 7. + 4.), ruido(q * 7. + 8.)) - .5) * .28); }
-  else if (vD.y < 1.5) { col = mix(vec3(.16, .055, .05), vec3(.50, .13, .11), vD.z); brillo = .25; col += vec3(.35, .06, .04) * uAbre * smoothstep(.3, 1.2, vD.z) * .5; }
-  else if (vD.y > 2.5) { float r = vD.z; col = mix(vec3(.012), vec3(.60, .47, .20), smoothstep(.20, .23, r) * smoothstep(.34, .30, r)); if (r > .34) col = vec3(.10, .085, .06); brillo = 2.4; }
+  else if (vD.y < 1.5) { col = mix(vec3(.13, .06, .05), vec3(.36, .12, .10), vD.z); brillo = .12; col += vec3(.24, .05, .035) * uAbre * smoothstep(.3, 1.2, vD.z) * .5; }
+  else if (vD.y > 2.5) { float r = vD.z; col = mix(vec3(.012), vec3(.50, .40, .20), smoothstep(.235, .25, r) * smoothstep(.32, .29, r)); if (r > .32) col = vec3(.13, .11, .075); brillo = 2.4; }
   float t = uLodo * (vD.y > 2.5 ? .55 : 1.), sucio = smoothstep(1. - t * 1.25, 1.12 - t * 1.05, nube(P.xy * .5) * .55 + .45 * smoothstep(-.3, .9, N.z)); col = mix(col, lodo(P), sucio * .93); brillo *= 1. - sucio * .85;
-  col = alumbra(col, P, N, brillo); if (vD.y > .5 && vD.y < 1.5) col += vec3(.30, .05, .03) * uAbre * .22; gl_FragColor = vec4(conAgua(col, P), 1.); }` });
+  col = alumbra(col, P, N, brillo); if (vD.y > .5 && vD.y < 1.5) col += vec3(.20, .04, .025) * uAbre * .2; gl_FragColor = vec4(conAgua(col, P), 1.); }` });
   const malla = new THREE.Mesh(g, m); malla.frustumCulled = false; return { malla, u, triangulos: idx.length / 3 };
 }

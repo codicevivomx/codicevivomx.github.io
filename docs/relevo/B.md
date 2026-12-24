@@ -7,10 +7,11 @@
 ## Encargo grande de la mañana (24 dic): manda este
 Está en `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`; las reglas, en `C:\Users\Gato\Documents\CLAUDE.md`. Gato duerme: no esperar respuestas.
 Subir con `[skip ci]`; no mirar corridas ni arreglar rojos de GitHub. Sin subagentes. Una marca aquí por paso:
-1. [ ] Etapa 1 de «Entrar a la célula» vista y subida. No empezar la etapa 2.
+1. [x] Etapa 1 de «Entrar a la célula» vista y subida en `unidades/entrar-celula`. **Falta** solo juntar las capturas a 4 tamaños y los dos clips finales (turno `t12`). No empezar la etapa 2.
 2. [x] Propuestas en `docs/propuestas/`: paramecio, Clasifica, Vacunas y El canal (una página cada una).
-3. [ ] Prototipo de El canal, rama nueva `prototipos/b-el-canal`, carpeta `plantilla/interactivos/el-canal/`: de la orilla a entrar al agua, 20 segundos, y la sorpresa.
-4. [ ] Reunión: `amoxtli-reunion\B.md`, y `RESUMEN.md` si ya están los otros seis.
+3. [ ] Prototipo de El canal, rama nueva `prototipos/b-el-canal`, carpeta `plantilla/interactivos/el-canal/`: de la orilla a entrar al agua, 20 segundos, y la sorpresa. Vuelta 1 vista a 433 (oscuro abajo, ajolote con aletas de sapo, sol quemado); vuelta 2
+   corregida y en fila para verse. **Siguiente:** ver las capturas, seguir hasta cinco vueltas, hacer `portada.webp` de verdad (la de ahora es provisional), clip y subir.
+4. [x] Reunión: `B.md` y `RESUMEN.md` escritos.
 
 ## Encargo anterior, que sigue valiendo (Gato, 24 dic)
 A Gato le encantó «Entrar a la célula»: es la referencia de atractivo para todo Amoxtli. **No es la aprobación final.** Antes de seguir, leer
