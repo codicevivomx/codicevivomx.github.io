@@ -51,6 +51,7 @@ const FUERA = [
   { suite: K("revisar-versiones.mjs"), node: true, cuando: /^(plantilla\/interactivos\/kit\/|docs\/[\w-]+-cambios\.md$)/ },
   // 24 dic, D: «Mi cuaderno» abre con un solo toque aunque la lista se esté deslizando
   { suite: K("probar-cuaderno-toques.mjs"), nombre: "cuaderno-toques", cuando: /^plantilla\/interactivos\/(clasifica\/|kit\/(toque-firme|cuaderno)\.js$)/ },
+  { suite: K("probar-toque-firme.mjs"), nombre: "toque-firme", cuando: /^plantilla\/interactivos\/(clasifica\/|vacunas\/|unidad-lo-vivo-de-cerca\/|sub-celula-vegetal\/comun\/|kit\/toque-firme\.js$)/ },
   // 24 dic, pedidos 11 y 13 de C: la mano del mechero y sus cuentas de gas y de tubo (estas dos, en node)
   { suite: K("probar-maitl-intencion.mjs"), nombre: "maitl-intencion", cuando: /^plantilla\/interactivos\/(mechero\/(tacto\.json|mandos\.js)$|kit\/maitl)/ },
   { suite: "plantilla/modelos/mechero/fuentes/probar-gas.mjs", node: true, cuando: /^plantilla\/interactivos\/(mechero\/(quemador|valores)\.js|kit\/ollin\/(termico\.js|datos\/calibracion\.json))$/ },
@@ -89,7 +90,7 @@ function suitesDe(archivos) {
   const t = suitesDe(["plantilla/interactivos/mechero/mechero.js", "plantilla/modelos/tiras-ph/fuentes/x.py", "docs/plan.md"]);
   if (t.length !== 2 || !t.includes(SUITES.mechero) || !t.includes(SUITES.ph)) throw new Error("suitesDe: " + t);
   const u = suitesDe(["plantilla/interactivos/unidad-lo-vivo-de-cerca/unidad.js"]);
-  if (existsSync(join(RAIZ, I("unidad-lo-vivo-de-cerca", "probar-unidad.mjs"))) && (u.length !== 2 || !u.every((x) => x.includes("unidad-lo-vivo-de-cerca/pruebas/")))) throw new Error("suitesDe: la unidad: " + u);
+  if (existsSync(join(RAIZ, I("unidad-lo-vivo-de-cerca", "probar-unidad.mjs"))) && (u.length !== 3 || u.filter((x) => x.includes("unidad-lo-vivo-de-cerca/pruebas/")).length !== 2)) throw new Error("suitesDe: la unidad: " + u);
   if (!suitesDe(["plantilla/interactivos/kit/camara.js"]).includes(K("probar-navegacion.mjs")) || suitesDe(["docs/plan.md"]).length) throw new Error("suitesDe: kit/docs");
 }
 

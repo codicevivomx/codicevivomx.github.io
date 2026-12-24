@@ -1,5 +1,18 @@
 # Relevo del chat D (motores e integración) · 24 dic 2026 · ronda 4
 
+## Encargo vigente (24 dic)
+
+| Punto | Estado |
+|---|---|
+| 1. «Mi cuaderno» en Chrome; ver si Vacunas y la unidad fallan igual | Pruebas escritas (`probar-cuaderno-toques`, `probar-toque-firme`); __FIRME__ |
+| 2 y 3. Reglas de Gato al inicio de `CLAUDE.md` y documentos corregidos | Hecho: `89bef833`, y la regla 13 en `4b4e8392` |
+| 4. Columna «Aprobada por Gato» | Hecho. Sale de `docs/aprobadas-por-gato.json`, que pide fecha y sus palabras. Hoy, todas en «no» |
+| 5. Rojos de GitHub | Tabla abajo |
+| 6. Unir lo terminado de C | Unido hasta `8b31032d`, más su prueba de «¿Por qué?». __C__ |
+| 7. `npm run revisar:reglas` | Hecho y en GitHub. Lo viejo está en `reglas-pendientes.json`, que solo baja |
+
+**No se une hasta que Gato apruebe:** la interfaz de A, el diseño nuevo del mechero ni «Entrar a la célula». Tampoco la balanza a medias (`1f9a69e2`).
+
 ## Dónde está cada cosa
 
 | Rama | Copia local | Qué lleva | Estado |
@@ -17,7 +30,7 @@
 | E · `motores/por-que` `bdb0dcde` | Unida y probada en la PC, con sus arreglos del botón del gas y del termómetro; faltan en GitHub. **Gato no aprobó pH, probeta, dinamómetro ni termómetro** (faltan motores, números que no se leen, aburren): que funcionen no quiere decir que estén listas |
 | B · `unidades/lo-vivo-motores` `49b708ba` | Unida y probada en la PC. Roja en `paramecio-1` (360 px): letreros encimados y la mesa salta; ya venía en su rama, avisado en `docs/carriles/B.md` |
 | A · `motores/microscopio-seis`, solo hasta `58b69ada` | Unida. En la PC pasan los seis motores, enlace con la unidad, botones de las piezas y ejemplo de Tlahcuilo; el revólver y los objetos se cortaron por tiempo, sin fallas hasta ahí. Lo que sigue es la interfaz del kit y espera a Gato |
-| C · `piezas/quimica-completa` | Pendiente: falta que el coordinador diga de quién son el misterio y las predicciones del mechero (E y C traen textos distintos, los dos anotados como aprobados). Usar lo último que haya subido |
+| C · `piezas/quimica-completa`, hasta `8b31032d` | Unida, con su misterio y su predicción del mechero. Los de E quedan guardados en `contenido/misterios`, sin conectar. Se quitaron los dos atajos: el mechero ya usa `M.derramar` y la llamarada de Ollin |
 | F · `diseno/pagina` `2978b5e8` | Pendiente. En `plantilla/interfaz` gana F |
 | G | No entra |
 
@@ -46,12 +59,11 @@ Ninguno se repitió en la PC, ni con el Chrome limitado a 2 núcleos. Las causas
 ## Después de las mezclas
 
 1. Pedidos para D. Hechos: 10 (`.glb` comprimidos en `medir-arranque`), 12 y 13 (térmico 1.5.0: llamarada sin tope y `M.derramar`), 11 y el registro de suites de A y C en `suites-cambiadas.mjs`, 17.
-   Al unir C: quitar sus dos `shortcut:` (`quemador.js`, `tubo.js`).
 2. «Mi cuaderno» de Clasifica: **causa encontrada.** Si la lista todavía se desliza, Chrome usa el toque para detenerla y el botón no recibe «click»
    (7 de 7 a 360 px, también con el botón fijo de B). Arreglo: `kit/toque-firme.js`, conectado en Clasifica. Otras piezas con lista y botones fijos pueden
    tener lo mismo (Vacunas, la unidad): lo conecta cada dueño, con una línea.
 3. Tabla de `revisar:motores`.
-4. **El molde:** plan de una página en `docs/propuestas/molde.md`. Espera el visto bueno de Gato.
+4. **El molde:** camino B aprobado (`docs/propuestas/molde.md`). Por dentro empieza al cerrar la ronda 4; por fuera espera a las dos piezas modelo.
 5. Rendimiento sin medir; celular real y sonidos, sin probar.
 
 ## Para seguir sin tropezar

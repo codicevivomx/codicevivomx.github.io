@@ -4,12 +4,14 @@
 import { crearAjustes } from "../../kit/ajustes-pantalla.js";
 import * as ajustes from "../../kit/ajustes.js";
 import { alternarSonido, sonidoActivo } from "../../kit/sonido.js";
+import { toqueFirme } from "../../kit/toque-firme.js";
 
 const $ = (id) => /** @type {any} */ (document.getElementById(id));
 
 /** íconos, Ajustes, el sonido como lo pide Ajustes (desde el primer toque) y el menú «Más» @param {{ alSonar?: () => void }} [op] */
 export function conectarCarcasa({ alSonar } = {}) {
   for (const e of document.querySelectorAll("[data-ic]")) e.outerHTML = ic(/** @type {HTMLElement} */ (e).dataset.ic);
+  toqueFirme($("escena"), $("mesa"));      // los botones fijos responden aunque la mesa todavía se deslice
   const A = crearAjustes({ alSonar });
   $("b-ajustes").addEventListener("click", () => A.abrir());
   let tocada = false;
