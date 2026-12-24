@@ -5,12 +5,13 @@ Dos cosas en una carpeta:
 1. **`escenario.js`**, reutilizable: la mesa de la portada, de noche, con una lámpara colgada que se lleva a donde se toca. Cómo usarlo está en su encabezado; `uso-minimo.html` lo hace con el mechero.
 2. **`index.html`**, una muestra: «¿De qué color es?». Buscas tres matraces con luz verde, dices de qué color es el de en medio y lo compruebas con luz blanca. Solo los primeros 20 segundos y la sorpresa.
 
-No es una pieza: no está en el catálogo ni tiene ficha de clase. En `curriculo.json` no hay hoy un contenido de luz y color.
+No es una pieza: no está en el catálogo ni tiene ficha de clase. En `curriculo.json` no hay hoy un contenido de luz y color; la SEP sí lo tuvo en Física de 2.º (plan 2017).
 
 ## Qué es real y qué es modelo
 
 - La luz multiplica al color de cada líquido en tres canales (rojo, verde y azul). **Es un modelo**, y se le dice al alumno. La luz real tiene muchos más tonos.
-- **Verificar** con un libro de Física: los colores de los líquidos son de pantalla, no medidas de un colorante.
+- **Fuentes del porqué:** [OpenStax, College Physics, 26.3](https://openstax.org/books/college-physics/pages/26-3-color-and-color-vision) y [SEP, «¿Por qué vemos el color?», secundaria 2.º](https://nuevaescuelamexicana.sep.gob.mx/contenido/coleccion/por-que-vemos-el-color/). Hablan de objetos; que valga igual para un líquido transparente queda por **verificar**.
+- **Verificar:** los colores de los líquidos son de pantalla, no medidas de un colorante.
 - El cordón es un péndulo de 0.62 m con gravedad 9.81. El roce con el aire está puesto al ojo.
 - La lámpara está hecha con formas simples: no copia un modelo real. **Verificar** si se cambia por una lámpara de escritorio con ficha.
 
