@@ -409,8 +409,9 @@ if (va("guia")) {
       const con = await lugar(), visto = !(await evalua("document.getElementById('aviso').hidden")); await evalua("document.querySelector('#aviso button').click()"); await w(400);
       const sin = await lugar(), oculto = await evalua("document.getElementById('aviso').hidden");
       anota("al irse el aviso nada se recorre bajo el dedo, tampoco hasta abajo", visto && oculto && Math.abs(con - sin) <= 1, { con, sin, visto, oculto }); }
-    await tocar("#b-cuaderno", "Mi cuaderno"); await w(600);
-    anota("«Mi cuaderno» abre el cuaderno con sus páginas", await evalua("document.querySelectorAll('dialog.cv-amatl[open] article').length >= 2"));
+    await tocar("#b-cuaderno", "Mi cuaderno");          // las páginas se leen del aparato: se espera a verlas, no 600 ms (en GitHub no alcanzaban)
+    anota("«Mi cuaderno» abre el cuaderno con sus páginas", await hastaQue(() => evalua("document.querySelectorAll('dialog.cv-amatl[open] article').length >= 2")),
+      { abierto: await evalua("!!document.querySelector('dialog.cv-amatl[open]')"), paginas: await evalua("document.querySelectorAll('dialog.cv-amatl article').length"), aviso: await evalua("document.querySelector('dialog.cv-amatl .cv-amatl-aviso')?.textContent || ''") });
     await foto("cel-cuaderno.png");
     await evalua("document.querySelector('dialog.cv-amatl').close()");
   }

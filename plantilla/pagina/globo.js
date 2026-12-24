@@ -5,14 +5,14 @@ import { materialNPR, contornoTinta, juntar, uSolVista } from "../interactivos/k
 import { pose } from "./ritmo.js";
 
 const DECLARA = /* glsl */ `
-uniform float uBola, uInflado, uRadio; uniform vec3 uCentro, uMitad; uniform mat4 uAPieza, uDePieza;
+uniform float uBola, uInflado, uRadio; uniform vec3 uCentroGlobo, uMitad; uniform mat4 uAPieza, uDePieza;
 void inflar(inout vec3 p, inout vec3 n) {
-  vec3 q = (uAPieza * vec4(p, 1.0)).xyz - uCentro, m = normalize(mat3(uAPieza) * n);
+  vec3 q = (uAPieza * vec4(p, 1.0)).xyz - uCentroGlobo, m = normalize(mat3(uAPieza) * n);
   vec3 k = q / uMitad; float l = max(length(k), 1e-6); vec3 d = k / l;
   q = mix(q, d * uRadio * (0.8 + 0.2 * min(l, 1.0)), uBola);             // lo de afuera queda afuera también en la bola
   m = normalize(mix(m, d, uBola * 0.98));
   q += m * uInflado;
-  p = (uDePieza * vec4(q + uCentro, 1.0)).xyz; n = normalize(mat3(uDePieza) * m);
+  p = (uDePieza * vec4(q + uCentroGlobo, 1.0)).xyz; n = normalize(mat3(uDePieza) * m);
 }
 `;
 // cambia un renglón del sombreador del kit; si el kit cambió y ya no está, avisa en vez de dibujar mal
@@ -84,7 +84,7 @@ export function prepararModelo(raiz, piezas, perfil, { grosor = 0.0011, sueltos 
     });
     const c = caja.getCenter(new THREE.Vector3()), s = caja.getSize(new THREE.Vector3()).multiplyScalar(0.5);
     const radio = Math.cbrt(Math.max(s.x, 0.006) * Math.max(s.y, 0.006) * Math.max(s.z, 0.006)) * 1.12;
-    P.u = { uBola: { value: 0 }, uInflado: { value: 0 }, uRadio: { value: radio * 1.3 }, uMitad: { value: s.clone().clampScalar(0.004, 9) }, uCentro: { value: c } };
+    P.u = { uBola: { value: 0 }, uInflado: { value: 0 }, uRadio: { value: radio * 1.3 }, uMitad: { value: s.clone().clampScalar(0.004, 9) }, uCentroGlobo: { value: c } };
     P.radio = radio; P.centro = c; P.mitad = s;
     P.ancla = v.fromArray(P.ancla || [0, -1, 0]).clone().multiply(s).add(c);
     P.de = new THREE.Vector3(...(P.de || [0, 0.03, 0]));
