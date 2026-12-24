@@ -1,0 +1,17 @@
+{
+  "nota": "Lo único que el laboratorio pone de su parte: la pregunta con que se presenta cada tema y qué escena lleva. Un tema es un Contenido de la SEP (su «id» en ../biblioteca/curriculo.json) o Historia. El contenido, la página, los instrumentos, su estado y el tiempo NO se escriben aquí: datos.js los lee de los archivos de B. Las preguntas salen de las «Preguntas iniciales» de ../biblioteca/maestros/clase.json, acortadas, y las confirma Gato. «protagonista»: ocupa más lugar. «tapado»: qué asoma bajo la manta de un tema en construcción.",
+  "temas": {
+    "bio-8": { "pregunta": "¿Planta o animal?", "escena": "celulas", "protagonista": true },
+    "bio-5": { "pregunta": "¿Quién es pariente de quién?", "escena": "parentesco" },
+    "bio-9": { "pregunta": "¿Cómo se frena un brote?", "escena": "brote" },
+    "fis-4": { "pregunta": "Si el agua ya hierve, ¿se calienta más?", "escena": "hervir" },
+    "fis-2": { "pregunta": "¿Pesarías igual en la Luna?", "escena": "luna" },
+    "fis-6": { "pregunta": "¿Cómo levanta tanto un dedo?", "escena": "prensa" },
+    "qui-3": { "pregunta": "¿Cómo separas arena y sal?", "escena": "separar", "protagonista": true },
+    "qui-2": { "pregunta": "¿Cómo mides una piedra?", "escena": "piedra" },
+    "qui-10": { "pregunta": "¿Flama azul o amarilla?", "escena": "flama" },
+    "qui-11": { "pregunta": "¿Es ácido? Sin probarlo", "escena": "acido" },
+    "historia": { "pregunta": "¿Cómo era Tenochtitlan?", "escena": "templo", "protagonista": true },
+    "bio-7": { "tapado": "El canal de Xochimilco" }
+  }
+}

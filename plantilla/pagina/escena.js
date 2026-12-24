@@ -324,7 +324,7 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
   }
   medir();
   return {
-    cruzar, volver, cruce, cargar, avanzar, dibujar, medir, lugares, lugaresSalon, tocar, afinar, puntero, Q, R, E, C, actores, viaje, cargarSalon,
+    cruzar, volver, cruce, cargar, avanzar, dibujar, medir, lugares, lugaresSalon, tocar, afinar, puntero, Q, R, E, C, actores, flama: flama.malla, viaje, cargarSalon,
     /** Va directo, sin animar: para «reducir movimiento» y para las pruebas. */
     saltar(p) { viaje.meta = p; viaje.p = salon ? p : 0; viaje.v = 0; acomodar(); },
     get salon() { return salon; },

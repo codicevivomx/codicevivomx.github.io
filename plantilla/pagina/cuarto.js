@@ -109,9 +109,9 @@ export function crearCuarto({ tinta, mapas = {} }) {
   superficie("mesa", MESA + 0.0012, "#4c5768", 0.7);
   // sobre la mesa, al centro: gradilla con tubos y dos muestras de mineral con su lupa
   const gx = 0.0, gz = 1.6, tubos = ["#e8628f", "#f0a63c", "#4fb8a0", "#5b8fe6"];
-  arma(grupo, [caja(gx, MESA + 0.008, gz, 0.2, 0.014, 0.056, claro), caja(gx, MESA + 0.074, gz, 0.2, 0.01, 0.056, claro), ...[-1, 1].map((s) => caja(gx + s * 0.096, MESA + 0.042, gz, 0.01, 0.072, 0.056, claro)), ...tubos.flatMap((c, i) => { const x = gx - 0.066 + i * 0.044; return [torno([[0, 0], [0.01, 0.004], [0.0125, 0.014], [0.0125, 0.05 + 0.012 * (i % 3)], [0, 0.05 + 0.012 * (i % 3)]], c, x, MESA + 0.014, gz, 7), torno([[0.013, 0.05 + 0.012 * (i % 3)], [0.013, 0.118], [0.0155, 0.122], [0.012, 0.124], [0.011, 0.05]], "#cfe6f0", x, MESA + 0.014, gz, 7)]; })], "izq");
+  const enseres = [arma(grupo, [caja(gx, MESA + 0.008, gz, 0.2, 0.014, 0.056, claro), caja(gx, MESA + 0.074, gz, 0.2, 0.01, 0.056, claro), ...[-1, 1].map((s) => caja(gx + s * 0.096, MESA + 0.042, gz, 0.01, 0.072, 0.056, claro)), ...tubos.flatMap((c, i) => { const x = gx - 0.066 + i * 0.044; return [torno([[0, 0], [0.01, 0.004], [0.0125, 0.014], [0.0125, 0.05 + 0.012 * (i % 3)], [0, 0.05 + 0.012 * (i % 3)]], c, x, MESA + 0.014, gz, 7), torno([[0.013, 0.05 + 0.012 * (i % 3)], [0.013, 0.118], [0.0155, 0.122], [0.012, 0.124], [0.011, 0.05]], "#cfe6f0", x, MESA + 0.014, gz, 7)]; })], "izq")];
   const cristal = (x, z, r, c, g) => pinta(new THREE.IcosahedronGeometry(r, 0).scale(0.8, 1.15, 0.75).rotateZ(g).translate(x, MESA + r * 0.75, z), c);
-  arma(grupo, [cristal(0.27, 1.7, 0.03, "#9a7be0", 0.3), cristal(0.305, 1.68, 0.022, "#b79af0", -0.5), cristal(0.36, 1.71, 0.024, "#4fb8a0", 0.8), pinta(new THREE.TorusGeometry(0.036, 0.006, 6, 18).rotateX(Math.PI / 2).translate(-0.24, MESA + 0.012, 1.7), negro), pinta(new THREE.CylinderGeometry(0.034, 0.034, 0.004, 16).translate(-0.24, MESA + 0.012, 1.7), "#bfe0ee"), palo(V(-0.21, MESA + 0.012, 1.722), V(-0.14, MESA + 0.012, 1.765), 0.008, "#c22f45", 6)], "der");
+  enseres.push(arma(grupo, [cristal(0.27, 1.7, 0.03, "#9a7be0", 0.3), cristal(0.305, 1.68, 0.022, "#b79af0", -0.5), cristal(0.36, 1.71, 0.024, "#4fb8a0", 0.8), pinta(new THREE.TorusGeometry(0.036, 0.006, 6, 18).rotateX(Math.PI / 2).translate(-0.24, MESA + 0.012, 1.7), negro), pinta(new THREE.CylinderGeometry(0.034, 0.034, 0.004, 16).translate(-0.24, MESA + 0.012, 1.7), "#bfe0ee"), palo(V(-0.21, MESA + 0.012, 1.722), V(-0.14, MESA + 0.012, 1.765), 0.008, "#c22f45", 6)], "der"));
 
   // ---- la pared: pizarrón, reloj, batas, extintor, botiquín y letreros están en la imagen «frente». Aquí solo lo que se mueve o tiene fondo
   const reloj = new THREE.Group(); reloj.name = "reloj"; reloj.position.set(-1.2, 0.83, -0.845); zonas.izq.grupo.add(reloj);
@@ -136,7 +136,7 @@ export function crearCuarto({ tinta, mapas = {} }) {
 
   const DIA = new THREE.Color(1.75, 1.66, 1.5), OCASO = new THREE.Color(1.6, 0.62, 0.3); let giro = 0, tardeAhora = 0; const blanco = new THREE.Color(1, 1, 1), frio = new THREE.Color(0.72, 0.84, 1.15), calido = new THREE.Color(1.04, 0.66, 0.68);      // rosa de tarde: más naranja volvía crema la pared
   return {
-    grupo, zonas, arma, uZ,
+    grupo, zonas, arma, uZ, enseres,
     /** z: [estante, izquierda, derecha, fondo], de 0 a 1 · tarde: 0 a 1, el atardecer de la maqueta */
     prender(z, tarde) {
       uZ.value.set(...z); uTono.value.copy(blanco).lerp(calido, tarde * 0.85);

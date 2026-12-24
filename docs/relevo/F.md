@@ -1,6 +1,32 @@
 # Relevo del carril F
 
-Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 23 dic 2026.
+Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
+
+## Lo que está en curso: el laboratorio por temas
+
+**Hay dos propuestas dibujadas y falta que Gato elija. No construir la definitiva antes.**
+
+- **A, «El estante»**: `plantilla/laboratorio/propuestas/?estante`. Oscura; un mueble por materia, cada tema en su hueco. Es la recomendada.
+- **B, «La mesa de los mundos»**: `?mesa`. De día; cuatro islas sobre la mesa del laboratorio.
+- Las dos empiezan en la portada de verdad y siguen la misma toma. `&dentro` entra directo y `&sin3d` enseña la lista.
+
+| Qué | Archivo, en `plantilla/laboratorio/` |
+|---|---|
+| Preguntas y qué escena lleva cada tema | `temas.json` (propuesta de F, Gato las confirma) |
+| Une los archivos de B sin copiarlos y calcula las cuentas | `datos.js` |
+| Las 11 escenas en miniatura y la manta | `escenas.js` |
+| Lo común: cámara, llegada, hoja, lista, maestro | `propuestas/propuestas.js` |
+| Cada propuesta | `propuestas/estante.js`, `propuestas/mesa.js` |
+| Pruebas sin navegador | `pruebas/probar-datos.mjs`, `pruebas/probar-propuestas.mjs` |
+| Capturas, siempre con semáforo | `pruebas/captura-laboratorio.mjs` |
+
+- **Un tema está listo** si su contenido de la SEP tiene una pieza principal en «listo». Hoy: 11 temas, 10 instrumentos, 11 contenidos y 21 en construcción.
+- **Pedidos a B**, en `docs/carriles/F.md`: unidad por contenido, el canal en el catálogo y Tenochtitlan como pieza.
+- **Decide Gato**: cuál propuesta, las preguntas y si se enlazan las fichas de clase, que siguen en borrador.
+- El programa de Historia no está en `curriculo.json`: no se puede decir cuánto falta de esa materia.
+- «Entrar al laboratorio» de la portada **sigue llevando a la Biblioteca**. Se cambia al construir la definitiva.
+- **Por afinar en la que gane**: en la mesa de 360 px las cuentas «11» y «10» quedan casi pegadas y «¿Es ácido? Sin probarlo» parte mal; en 360 px la pestaña «Historia» casi toca el borde. Nada se ha visto en un celular real.
+- `cuarto.js` y `escena.js` devuelven un dato más (`enseres`, `flama`). **Falta volver a correr** `probar-salon.mjs`, `probar-entradas.mjs` y `probar-maqueta.mjs` con ese cambio.
 
 ## Qué quedó
 
@@ -9,7 +35,7 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 23 dic 2026.
 3. **Ventana de mañana, con profundidad**: tres imágenes modeladas en Blender que se recorren distinto con la cámara. El reloj marca la hora real. El atardecer solo sale al tocar la maqueta de Tenochtitlan y luego vuelve el día.
 4. **Luz horneada** en pared, mesa, piso, repisa, cubierta y alféizar.
 5. **Visita repetida**: se ve de inmediato una foto de la portada armada y el 3D la releva. Cada visita trae otro detalle. «Ver cómo se arma» la repite completa. Se guarda solo en el aparato.
-6. **Lugar para la maqueta de G**, con tope de 3,000 triángulos: `docs/pagina/maqueta.md`.
+6. **La maqueta de G, conectada** en la portada y el salón: 2,398 triángulos. Si entrega otra: `docs/pagina/maqueta.md`.
 
 ## Dónde está cada cosa
 
@@ -20,7 +46,7 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 23 dic 2026.
 | Salón: qué se carga y cuánto dura el atardecer (`OCASO`) | `plantilla/pagina/salon.js` |
 | Escena de Blender que hornea la luz | `plantilla/pagina/horno/` (leer `LEEME.md`) |
 | Imágenes horneadas | `plantilla/pagina/horneado/` |
-| Maqueta provisional y lector de la de G | `plantilla/pagina/templo.js`, `elenco.js` |
+| Maqueta de G y la sencilla de respaldo | `plantilla/pagina/templo.js`, `elenco.js` |
 | Plan y razones | `docs/pagina/plan.md`, secciones 15 a 17 |
 
 ## Cómo trabajar
@@ -34,7 +60,7 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 23 dic 2026.
 
 - Pasan `probar-salon`, `probar-pagina`, `probar-entradas`, `probar-maqueta`, `probar-ritmo` y `armar:revisar -- ../pagina`. GitHub no corre las de la página: no están en su lista.
 - Cinco vueltas de ventana y luz, vistas a tamaño completo en 390, PC y proyector. Antes y después: `docs/pagina/ventana-y-luz.webp`.
-- Salón: 117,357 triángulos; con la maqueta de G al tope, 119,217 de 120,000. Luz y ventana: 178 KB de 600.
+- Salón, con la maqueta de G: 118,615 triángulos; el peor punto, 118,968 de 120,000. Luz y ventana: 178 KB de 600.
 - Visita repetida, en esta PC: la foto sale a los 42 ms y el 3D llega cerca de 1 s.
 
 ## Lo que no convence o falta
@@ -49,6 +75,6 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 23 dic 2026.
 ## Qué sigue
 
 1. B adopta la interfaz 1.0 y después A.
-2. G entrega `templo.glb`; se conecta cambiando una línea de `elenco.js`.
+2. Gato elige propuesta y F construye el laboratorio definitivo en `plantilla/laboratorio/`.
 3. Medir cuadros por segundo en un celular sencillo cuando Gato reabra las mediciones.
 4. Que otro chat, que no hizo este trabajo, revise ventana y luz con su propia lista.
