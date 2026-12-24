@@ -1,4 +1,4 @@
-# Relevo del carril C (24 dic 2026, 06:30)
+# Relevo del carril C (24 dic 2026, 07:03)
 
 ## Encargo vigente: el grande de la mañana (24 dic, 04:58)
 Texto completo: `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`. Gato duerme: no esperar respuestas; lo que solo él decide se anota.
@@ -11,13 +11,13 @@ GitHub es solo respaldo: commits con `[skip ci]`, sin esperar corridas ni arregl
 | 3 | Prototipo «Dentro de la flama» | **subido** en la rama `prototipos/C-flama`, seis vueltas. Aquí `plantilla/interactivos/sub-flama/` queda sin commit a propósito: va solo en su rama (`LEEME.md` tiene fuentes, vueltas y pedidos) |
 | 4 | Reunión: `C:\Users\Gato\Documents\amoxtli-reunion\C.md` | **escrito** con los seis; `RESUMEN.md` lo hizo B |
 
-Pruebas en la PC (24 dic, 06:07 a 06:20): arranque y motores 27 de 27 · manos 17 de 17 (49 cuadros por segundo sin tarjeta de video, 35 con la mano) ·
-zonas, extras y ancho 46 de 46 · Guíame a 390, 12 de 12, y a 360, 14 pasos de 14. Fallaron tres cosas y ya tienen arreglo, SIN COMMIT hasta verlo en Chrome:
-el alambre salía casi blanco en vez de al rojo (`brilloAlambre` en `mechero.js`, falla real); Guíame a 1552 buscaba «Práctica», que ahora vive en «Más»,
-y a 412 no esperaba el chasquido del alambre en las preguntas del misterio (las dos eran de la prueba, `captura-mechero.mjs`).
-Turno formado a las 06:21 con: prototipo a 433 y 360 (`nitidez.js` solo se ha probado en node) · niveles · guia 1552 · guia 412.
+Pruebas en la PC (24 dic, 06:07 a 07:02), sin fallas al final: arranque y motores 27 · manos 17 (sin tarjeta de video: 49 cuadros por segundo, 35 con la
+mano) · zonas, extras y ancho 46 · niveles 18 · errores (con niveles, 39) · Guíame a 1552, 13; a 390, 12; a 412, 15; a 360, 14 pasos de 14.
+Prototipo en Chrome a 360, 433, PC y proyector: con tarjeta, nitidez completa; sin tarjeta, 40 cuadros afuera y 18 adentro. Nada se ha medido en un celular.
+Sin correr después de los últimos cambios: tubo, fisica, posturas, flama, seguro y conocer del mechero; y separación, termómetro y balanza completas.
+Por ver en la etapa 2: si la flama se metió al tubo, la mancha roja del tubo caliente tiene el corte muy marcado (`brillo` en `quemador.js`).
 
-**Siguiente paso exacto:** ver ese turno; si pasa, subir `mechero.js`, su armado y `captura-mechero.mjs`. Después, reporte final y esperar a Gato. **No** seguir con la etapa 2 del mechero ni conectar el prototipo hasta que él pruebe la etapa 1.
+**Siguiente paso exacto:** el encargo de la mañana está completo; esperar a Gato. **No** seguir con la etapa 2 del mechero ni conectar el prototipo hasta que él pruebe la etapa 1.
 Si pide seguir: etapa 2 del mechero (las prácticas todavía tienen el ritmo de antes: mucha lista y poca sorpresa).
 
 ## Quién soy

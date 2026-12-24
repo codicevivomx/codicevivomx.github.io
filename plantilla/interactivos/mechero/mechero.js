@@ -299,7 +299,8 @@ function prepararModelo() {
   const mango = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.006, 0.011), madera); mango.position.x = 0.088;
   const resorte = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.012, 10), materialNPR({ name: "resorte", userData: { cv_tipo: "metal", cv_hex: "B9BCC2" } }));
   resorte.position.x = 0.07; resorte.rotation.x = Math.PI / 2;
-  brilloAlambre = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.03, 8, 1, true), new THREE.MeshBasicMaterial({ color: "#ff5a1f", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  brilloAlambre = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, 0.03, 8, 1, true), new THREE.MeshBasicMaterial({ color: "#ff5a1f", transparent: true, opacity: 0, depthWrite: false }));
+  brilloAlambre.renderOrder = 6;                             // después de la flama y sin sumarse: si se suma al metal y al azul, sale blanco y no al rojo
   brilloAlambre.rotation.z = Math.PI / 2; brilloAlambre.raycast = () => {};
   // zona para agarrar (el alambre es muy delgado para el dedo)
   const zona = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.016, 0.022), new THREE.MeshBasicMaterial({ visible: false })); zona.position.x = 0.05; zona.userData.nombre = "sonda";

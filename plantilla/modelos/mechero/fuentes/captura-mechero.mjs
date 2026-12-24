@@ -447,10 +447,10 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
   const paso = () => M("guia()");
   anotaG("Guíame arranca apagado y sin prepararse", (await paso()).id === "listo" && !(await E("listo_bata")), await paso());
   await fotoG("cel-guiame-1.png");
-  if (!MOV) {   // 24 dic (Gato): en la PC la tarjeta tapaba «Práctica» y lo alto del soporte
-    await w(1200); const z = await M("zonas()"), pr = JSON.parse(await evalua("JSON.stringify((({ left, top, right, bottom }) => [left, top, right, bottom].map(Math.round))(document.querySelector('.practica-sel').getBoundingClientRect()))"));
+  if (!MOV) {   // 24 dic (Gato): en la PC la tarjeta tapaba «Práctica» (ahora dentro de «Más») y lo alto del soporte
+    await w(1200); const z = await M("zonas()"), pr = JSON.parse(await evalua("JSON.stringify((({ left, top, right, bottom }) => [left, top, right, bottom].map(Math.round))(document.getElementById('b-mas').getBoundingClientRect()))"));
     const encima = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-    anotaG("la tarjeta de Guíame no tapa «Práctica» ni el soporte del alambre", !encima(z.tarjeta, pr) && !encima(z.tarjeta, z.soporte) && !encima(z.tarjeta, z.alambre), { tarjeta: z.tarjeta, practica: pr, soporte: z.soporte, alambre: z.alambre });
+    anotaG("la tarjeta de Guíame no tapa «Más» ni el soporte del alambre", !encima(z.tarjeta, pr) && !encima(z.tarjeta, z.soporte) && !encima(z.tarjeta, z.alambre), { tarjeta: z.tarjeta, mas: pr, soporte: z.soporte, alambre: z.alambre });
   }
   const esperar = async (idSig, ms = 8000) => { let p = await paso(); for (let t = 0; t < ms && p.id !== idSig; t += 100) { await w(100); p = await paso(); } return p.id === idSig; };
   // 10 dic (estándar §3): en cada paso, la cámara ya está en la pieza que hay que tocar (sin llamar irA) y la flecha encima
@@ -552,6 +552,7 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
     const SUYOS = { listo: ["mechero/preparar.marca", ...RESP], manguera: ["mechero/manguera.revisa", "mechero/manguera.conecta", "mechero/manguera.saca", "roce:mechero/manguera.desliza", ...RESP],
       sacar: ["roce:mechero/cerillo.sale", ...RESP], cerillo: CERILLO, boca: CERILLO,
       gas: [...CERILLO, ...FLAMA, "roce:mechero/llave.gira", "mechero/llave.tope"], azul: [...FLAMA, "roce:mechero/collarin.gira", "mechero/collarin.tope", ...RESP],
+      predice_parte_caliente: FLAMA, compara_parte_caliente: FLAMA,      // las preguntas del misterio: el alambre sigue al rojo y truena
       caliente: [...FLAMA, "mechero/sonda.mueve", ...RESP], apagar: [...FLAMA, "mechero/sonda.mueve", "roce:mechero/llave.gira", "mechero/llave.tope", ...RESP],
       enfriar: [], cerrar: ["roce:mechero/collarin.gira", "mechero/collarin.tope", ...RESP] };
     const DEBE = { sacar: ["roce:mechero/cerillo.sale"], cerillo: ["mechero/cerillo.prende"], gas: ["mechero/llave.tope", "mechero/flama.enciende"], apagar: ["mechero/llave.tope"] };
