@@ -2,7 +2,7 @@
 //   <ancho>x<alto>[q]:<momento>   momentos: abrir, busca, pregunta, comprueba, porque, libre-roja, solo, minimo · q: movimiento reducido
 import { fileURLToPath } from "node:url"; import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
 const [salida, ...T] = process.argv.slice(2), A = await arrancar({ raiz: fileURLToPath(new URL("../../../..", import.meta.url)), puerto: 8056, salida, gpu: true }), D = "plantilla/interactivos/laboratorio-oscuro/";
-const HAZ = { abrir: "o.avanzar(0.6)", busca: "o.avanzar(0.5); o.tocar(-0.27, 1.4); o.avanzar(1.1)", pregunta: "o.tocar(0, 1.36); o.pregunta(); o.avanzar(1.6)", comprueba: "o.tocar(0, 1.36); o.pregunta(); o.avanzar(1.4); o.comprueba(0); o.avanzar(0.3)", porque: "o.tocar(0, 1.36); o.pregunta(); o.avanzar(1.4); o.porque(); o.avanzar(1.2)", "libre-roja": "o.porque(); o.libre(); o.alumbra('roja'); o.avanzar(1.5)", solo: "o.avanzar(24)", minimo: "o.avanzar(0.8)" };
+const HAZ = { abrir: "o.avanzar(0.6)", busca: "o.avanzar(0.5); o.tocar(-0.27, 1.4); o.avanzar(1.1)", pregunta: "o.tocar(0, 1.36); o.pregunta(); o.avanzar(1.6)", comprueba: "o.tocar(0, 1.36); o.pregunta(); o.avanzar(1.4); o.comprueba(0); o.avanzar(0.3)", porque: "o.tocar(0, 1.36); o.pregunta(); o.avanzar(1.4); o.porque(); o.avanzar(1.2)", "libre-roja": "o.porque(); o.libre(); document.querySelector('[data-n=roja]').click(); o.avanzar(1.5)", solo: "o.avanzar(24)", minimo: "o.avanzar(0.8)" };
 for (const t of T) {
   const [m, cual] = t.split(":"), quieto = m.endsWith("q"), [w, h] = m.replace("q", "").split("x").map(Number); A.consola.length = 0;
   try {
