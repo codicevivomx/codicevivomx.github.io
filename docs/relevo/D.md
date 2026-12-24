@@ -6,18 +6,18 @@
 
 | Paso | Estado |
 |---|---|
-| 1 · Base: Maitl 1.7.0 y las manos (sin la interfaz 1.0), «Entrar a la célula» y lo de B | Unida (`4ef82e4a`, `03fa1219`). **Falta «base lista»:** la mesa de agarres de Maitl falla en la batería de Chrome a 360 y 1280 (los toques no se registran); sola, sí responde. En diagnóstico |
+| 1 · Base: Maitl 1.10.2 y las manos (sin la interfaz 1.0), «Entrar a la célula» y lo de B | **Lista: `dc9964d8`** (24 dic, 17:50). Avisada a A, B, C, E, F y G |
 | 2 · Ollin, volumen que desplaza un objeto (para E) | Hecho: fluidos 1.0.0 (`98c6f8da`) |
 | 3 · Un solo momento, `P.pausar` y `P.seguir` | Hecho y probado sin Chrome (`2cc0114f`, `probar-momento.mjs`). Falta oírlo y verlo en la probeta (E) |
 | 4 · `kit/minijuego.js` | Hecho: pasa completo en Chrome (24 dic, 16:15). E ya puede conectarlo |
 | 5 · Dentro de la flama (para C) | Hecho: térmico 1.6.0, `cono_m` y `M.enFlama` (`1dbade25`) |
 | 6 · Arreglos chicos | Hecho: `revisar:reglas` ve paneles escritos en JS y letra con serifas; la prensa hidráulica no cuenta; se borraron `plantilla-pieza/pieza.js` y `pieza.json`, con permiso de FABRICA.md; reglas 7, 14 y 15 en `CLAUDE.md` |
-| 7 · Recibir las ramas `conectar/<pieza>`, una por una | Espera a la base. Maitl 1.10.2 de A ya está unido (`22b02822`), solo sus archivos: la rama de A trae la interfaz 1.0 y no se une entera; Tlahcuilo 1.3.0 espera a que A lo vea en Chrome. El módulo de ósmosis de B ya está en `kit/ollin/` (`a53d9d60`), probado en node y sin ver en una página |
+| 7 · Recibir las ramas `conectar/<pieza>`, una por una | **Es lo que sigue:** una por una, cuando su dueño la haya visto en Chrome. Todavía ninguna avisada. Maitl 1.10.2 de A ya está unido (`22b02822`), solo sus archivos: la rama de A trae la interfaz 1.0 y no se une entera; Tlahcuilo 1.3.0 espera a que A lo vea en Chrome. El módulo de ósmosis de B ya está en `kit/ollin/` (`a53d9d60`), probado en node y sin ver en una página |
 | 8 · El molde copia la probeta y ofrece la banda de predicción | Espera a que Gato apruebe la probeta |
 
 **Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. Falta correr `probar-toques-navegar.mjs`: diez caminos para ver cuándo pasa (del 8 al 10, los dos cambios del probador que señaló A). Si solo pasa en la prueba, se corre un Chrome por mesa (`MESA=`); un celular real lo confirma.
 
-**BASE LISTA (24 dic, 17:50):** el commit que trae este renglón. Funciona en pruebas; Gato no la ha aprobado.
+**BASE LISTA (24 dic, 17:50):** `dc9964d8`. Funciona en pruebas; Gato no la ha aprobado.
 
 **Toque perdido, causa aislada (17:42):** no es de los motores. Tras un gesto de dos dedos y un cambio de página en el mismo Chrome, los dedos simulados ya solo llegan como clic de ratón. Pasa igual en páginas vacías sin nada de Amoxtli (0 de 2), en lo publicado en `main` (0 de 2), con tarjeta gráfica real y con página en blanco en medio. Llega siempre con un solo dedo, sin gesto o sin cambiar de página. `probar-toque-repetido.mjs`, tandas 1 a 3.
 
