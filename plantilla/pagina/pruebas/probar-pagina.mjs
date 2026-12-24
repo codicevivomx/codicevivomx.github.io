@@ -30,6 +30,7 @@ await espera("__pagina.T>11", 120000); console.log("  reposo: ", await medir(400
 await A.cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
 ver(await A.evalua(cajas) === antes, "el título, la información y el botón no se movieron");
 
+ver(await A.evalua("(()=>{let hay=0,solo=0;__pagina.E.traverse(o=>{const m=o.material;if(m?.userData?.tipo==='vidrio'){hay++;if(m.defines?.VIDRIO)solo++}});return hay>0&&!solo})()"), "el vidrio se pinta en su sola capa (con la del kit a medias, la probeta desaparece)");
 console.log("== uso");
 ver(await A.evalua("document.querySelectorAll('.toque').length") === 6, "cinco herramientas y la maqueta, con su botón");
 await toca("estereoscopio"); ver(await enPagina("!__pagina.actores[3].manta.puesta", 9) && await A.evalua("document.querySelector('[data-id=estereoscopio]').getAttribute('aria-label')===TEXTOS.estereoscopio && document.getElementById('nombre').textContent===TEXTOS.estereoscopio"), "tocar la manta la quita y dice qué hay");

@@ -502,3 +502,6 @@ Tres sondas en el mechero con el tiempo virtual de Chrome (CDP `Emulation.setVir
 - **De D a C:** `captura-clasifica.mjs`, «Mi cuaderno»: en GitHub 600 ms no alcanzaban; ahora espera a ver las páginas. Misma condición.
 - **Ojo todos:** en GitHub, toda suite que no lo diga corre con «reducir movimiento» prendido. Una animación puede no haberse probado ahí
   aunque la suite salga en verde. No lo cambié en `probador.mjs` para no mover las demás suites al cierre: va en la ronda 4.
+- **De D a F · el vidrio de tu página:** el kit nuevo pinta el vidrio en dos capas que viste Tlahcuilo; tu página solo ponía una y la probeta y la
+  laminilla desaparecían. Ahora `globo.js` tiene `pintar()`, que conserva tu vidrio de una capa; la usan `globo.js` y `salon.js`, y
+  `probar-pagina.mjs` lo comprueba. Si pintas otro modelo, usa `pintar()` y no `materialNPR()`.

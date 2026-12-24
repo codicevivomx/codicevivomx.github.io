@@ -49,6 +49,17 @@ function area(m) {
   return t * s * s;
 }
 
+const vidrios = new Map();
+/** materialNPR, con el vidrio de la página: una sola capa translúcida. El del kit son dos capas que viste Tlahcuilo; aquí no hay Tlahcuilo y, con una sola, sobre lo oscuro no se ve. */
+export function pintar(m, perfil) {
+  const n = materialNPR(m, perfil); if (!n.defines?.VIDRIO) return n;
+  if (!vidrios.has(n)) {
+    const { VIDRIO: _, ...defines } = n.defines, { brillo: _b, ...datos } = n.userData;
+    const v = new THREE.ShaderMaterial({ vertexShader: n.vertexShader, fragmentShader: n.fragmentShader, uniforms: n.uniforms, defines, transparent: true, depthWrite: n.depthWrite, side: THREE.DoubleSide });
+    v.name = n.name; v.userData = datos; vidrios.set(n, v);
+  }
+  return vidrios.get(n);
+}
 /** Prepara un modelo. piezas: [{ n: nodo, masa, t, de: [x, y, z] metros, ancla: [x, y, z] de -1 a 1 en su caja }]. */
 export function prepararModelo(raiz, piezas, perfil, { grosor = 0.0011, sueltos = [] } = {}) {
   const porNodo = new Map();
@@ -63,7 +74,7 @@ export function prepararModelo(raiz, piezas, perfil, { grosor = 0.0011, sueltos 
   const colores = new Map();
   for (const m of mallas) {
     const c = cuerpo(m); if (!c) continue;
-    m.material = materialNPR(m.material, perfil);
+    m.material = pintar(m.material, perfil);
     const { tipo, hex } = m.material.userData;
     if (["toon", "metal", "coral"].includes(tipo) && !m.material.transparent) {
       contornoTinta(m, grosor, perfil);
