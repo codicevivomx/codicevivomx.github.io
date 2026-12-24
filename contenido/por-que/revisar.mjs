@@ -11,6 +11,10 @@ const PIEZAS = {
   estereoscopio: deJson(json(PAG + "estereoscopio/estereoscopio.json")),
   balanza: deJson(json(DATOS + "balanza.json")), mechero: deJson(json(DATOS + "mechero.json")), separacion: deJson(json(DATOS + "separacion.json")),
 };
+// quien hace bien un paso nunca lee que se equivocó. Estos salen al cumplir un paso y ya se leyeron así: ninguno cuenta un error
+// del alumno. Uno nuevo falla hasta que alguien lo lea como quien acaba de hacerlo bien; si dice que se equivocó, va solo con `error`.
+const CON_PASO = new Set(["empezar_4x", "mas_aumento_mas_oscuro", "diafragma", "luz_arriba", "dos_ojos", "dioptria", "aumento_total", "poco_aumento", "poner_en_cero", "palanca", "de_grande_a_chica",
+  "ojos_a_la_altura", "pesar_por_diferencia", "masa_en_la_luna", "aire_cerrado", "la_sal_no_desaparece", "homogenea_o_no", "mojar_el_papel", "pasa_la_sal", "se_va_el_agua", "cuanto_recuperaste"]);
 const fuentes = json("fuentes.json"), mal = [], usadas = new Set();
 let n = 0, dudas = 0, pagina = "# ¿Por qué? · textos para leer\n\nPara alumnos de 12 a 15 años. Anota el número del que quieras cambiar.\n";
 for (const [pieza, hay] of Object.entries(PIEZAS)) {
@@ -25,6 +29,7 @@ for (const [pieza, hay] of Object.entries(PIEZAS)) {
     for (const k of ["titulo", "que_paso", "por_que", "regla"]) if (!m[k]) di(`falta ${k}`); else if (m[k].length > TOPE) di(`${k} mide ${m[k].length} (máximo ${TOPE})`);
     if (!Object.keys(m.sale || {}).length) di("no dice cuándo sale");
     if (m.sale.paso && !hay.pasos.includes(m.sale.paso)) di(`no existe el paso «${m.sale.paso}»`);
+    if (m.sale.paso && !CON_PASO.has(m.id)) di("sale al hacer bien un paso y nadie ha leído si dice que se equivocó (CON_PASO)");
     if (m.sale.error && !hay.errores.includes(m.sale.error)) di(`no existe el error «${m.sale.error}»`);
     for (const f of m.fuentes) { usadas.add(f); if (!fuentes[f]) di(`fuente desconocida «${f}»`); }
     if ((!m.fuentes.length || m.fuentes.some((f) => fuentes[f]?.leida.startsWith("NO"))) && !m.verificar) di("sin fuente leída y sin «verificar»");

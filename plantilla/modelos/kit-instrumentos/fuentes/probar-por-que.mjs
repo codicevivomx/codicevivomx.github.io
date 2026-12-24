@@ -2,6 +2,7 @@
 // 360, 390 px y 16:9, con toques y teclado; y, sin conectarlo, puesto un momento en las cinco piezas reales para ver que no
 // tape nada (REAL=no lo salta; SOLO=mechero corre solo esa pieza). En la PC de Gato, con el semáforo:
 //   CARRIL=E PUERTO=8005 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-por-que" "node plantilla/modelos/kit-instrumentos/fuentes/probar-por-que.mjs [carpeta de capturas]"
+import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, readdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,6 +22,8 @@ const textos = Object.fromEntries(PIEZAS.map((p) => [p, JSON.parse(readFileSync(
 {
   const todos = Object.values(textos).flat(), src = ["kit/por-que.js", "por-que/por-que-prueba.js", "por-que/index.html"].map((f) => readFileSync(join(INTER, f), "utf8")).join("\n");
   ok(todos.every((m) => ![m.que_paso, m.por_que, m.regla].some((t) => src.includes(t))), "ningún texto está copiado en el código", todos.length);
+  const r = spawnSync(process.execPath, [join(RAIZ, "contenido", "por-que", "revisar.mjs")], { encoding: "utf8" });
+  ok(r.status === 0, "contenido/por-que/revisar.mjs: textos completos, y quien hace bien un paso nunca lee que se equivocó", r.stdout.trim());
   const usan = readdirSync(INTER).filter((p) => !["kit", "por-que"].includes(p)).filter((p) => readdirSync(join(INTER, p)).some((f) => /\.(js|html)$/.test(f) && /kit\/por-que/.test(readFileSync(join(INTER, p, f), "utf8"))));
   ok(usan.length === 0, "ninguna pieza está conectada", usan.join());
 }
@@ -117,12 +120,27 @@ async function manos(W, H) {
   ok((await js(`document.querySelector(".cv-porque [role=status]").textContent`)).includes(m2.por_que), "lector: se anuncia el escalón");
   await tecla("Escape", 27); ok(!(await estado()).abierto && await js(`document.activeElement.className`) === "porque-boton", "Escape cierra y el foco vuelve al botón");
   // guía: lo ya hecho no cuenta; si se cumplen varios, sale el último; al repetir, se limpia
-  const g = await js(`(async () => { const P = __porque.PQ, ps = [{ id: "aire" }, { id: "gas" }, { id: "azul" }], r = []; P.limpiar(); P.guia(ps, 1); await P.listo; r.push(P.estado().id); P.guia(ps, 1); P.guia(ps, 3); await P.listo; await 0; r.push(P.estado().id); P.guia(ps, 0); r.push(P.estado().id); return r; })()`);
-  ok(g[0] === null && g[1] === "amarilla_o_azul" && g[2] === null, "Guíame: lo que ya estaba hecho no saca botón, varios a la vez sacan uno", g.join());
+  await abrir("por-que/?pieza=balanza", "!!window.__porque");
+  const g = await js(`(async () => { const P = __porque.PQ, ps = [{ id: "ajustar" }, { id: "p500" }, { id: "p10" }], r = []; P.limpiar(); P.guia(ps, 1); await P.listo; r.push(P.estado().id); P.guia(ps, 1); P.guia(ps, 3); await P.listo; await 0; r.push(P.estado().id); P.guia(ps, 0); r.push(P.estado().id); return r; })()`);
+  ok(g[0] === null && g[1] === "palanca" && g[2] === null, "Guíame: lo que ya estaba hecho no saca botón, varios a la vez sacan uno", g.join());
+}
+
+// ---- quien hace bien todos los pasos de una pieza nunca lee un texto que salga por un error suyo
+async function bienHecho() {
+  console.log("\ntodos los pasos bien hechos"); await pantalla(390, 844, true);
+  for (const p of PIEZAS) {
+    const d = p === "microscopio" ? null : JSON.parse(readFileSync(p === "estereoscopio" ? join(INTER, p, `${p}.json`) : join(RAIZ, "plantilla", "datos-instrumentos", `${p}.json`), "utf8"));
+    const listas = d ? [d.guia, ...Object.values(d.practicas || {}).map((x) => x?.guia)].filter(Boolean).map((l) => l.map((x) => ({ id: x.id, titulo: x.titulo })))
+      : [[...readFileSync(join(INTER, "microscopio-demo", "demo.js"), "utf8").matchAll(/titulo: "([^"]+)", (?:corto: "[^"]+", )?texto/g)].map((x) => ({ titulo: x[1] }))];
+    await abrir(`por-que/?pieza=${p}`, "!!window.__porque");
+    const salen = await js(`(async () => { const P = __porque.PQ, r = []; await P.listo; for (const l of ${JSON.stringify(listas)}) { P.guia(l, 0); for (let n = 1; n <= l.length; n++) { P.guia(l, n); await P.listo; await 0; r.push(P.estado().id); } P.limpiar(); } return [...new Set(r)].filter(Boolean); })()`);
+    const deben = textos[p].filter((m) => m.sale.paso).map((m) => m.id), malos = salen.filter((x) => !deben.includes(x)), faltan = deben.filter((x) => !salen.includes(x));
+    ok(!malos.length && !faltan.length, `${p}: al hacerlo bien sale lo de sus pasos, y nada de un error`, [...malos.map((x) => `sobra ${x}`), ...faltan.map((x) => `falta ${x}`)].join() || salen.length);
+  }
 }
 
 // ---- en las piezas de verdad, puesto solo por esta prueba: la cámara lo toma en cuenta y no queda encima de nada
-const REALES = { microscopio: ["microscopio-demo", "error", "choque"], estereoscopio: ["estereoscopio", "error", "placa_opaca"], balanza: ["balanza", "error", "sin_cero"], mechero: ["mechero", "error", "fuga"], separacion: ["separacion", "error", "no_disolvio"] };
+const REALES = { microscopio: ["microscopio-demo", "error", "choque"], estereoscopio: ["estereoscopio", "error", "placa_opaca"], balanza: ["balanza", "error", "sin_cero"], mechero: ["mechero", "error", "fuga"], separacion: ["separacion", "error", "salpicar"] };
 async function reales(W, H, movil = true) {
   console.log(`\nen las piezas · ${W} px`); await pantalla(W, H, movil);
   for (const [p, [ruta, campo, valor]] of Object.entries(REALES)) {
@@ -165,7 +183,7 @@ try {
   if (!process.env.SOLO || process.env.SOLO === "unidad") { await enUnaPagina(360, 640); await enUnaPagina(390, 844); }
   if (!process.env.SOLO) {
   await recorrido("cel-360", 360, 640, true); await recorrido("cel-390", 390, 844, true); await recorrido("16:9", 1366, 768, false);
-  await manos(360, 640); await manos(390, 844);
+  await manos(360, 640); await manos(390, 844); await bienHecho();
   }
   ok(consola.length === 0, "sin errores en la consola", consola.slice(0, 3).join(" | "));
   if (process.env.REAL !== "no") { await reales(360, 640); await reales(390, 844); await reales(1366, 768, false); }

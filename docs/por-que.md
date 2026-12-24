@@ -46,24 +46,14 @@ qué pasó, por qué y la regla. **Ninguna pieza está conectada.**
 
 Los otros 39 existen. `restar` (balanza) solo ocurre en la práctica de la sal; `t_mover` y `t_inclinar` (mechero), en la del tubo.
 
-## Antes de conectar: 13 textos que saldrían cuando no toca
+## Cuándo sale cada texto
 
-El paso o el error existe, pero al ocurrir **no pasó** lo que cuenta «Qué pasó». El texto está bien: se cambia solo `sale`.
+**Regla: quien hace bien un paso nunca lee que se equivocó.** Un texto que cuenta un error va solo con `error`; con `paso` van los que
+cuentan lo que el alumno acaba de lograr. El 23 dic se cambiaron así 13 (1, 20, 23, 25, 26, 27, 31, 32, 33, 36, 37, 39 y 40), aprobados
+por Gato: solo su `sale`; las palabras no se tocaron.
 
-| Texto | Problema | `sale` propuesto |
-|---|---|---|
-| 1 `empezar_4x` | en «Objetivo 4×» todavía no ha encontrado nada | paso `Enfoca` |
-| 23 `cerillo_primero` | quien hace bien el paso `gas` leería que prendió de golpe | solo error `gas_antes` |
-| 25 `aire_cerrado` | en `aire` aún no hay flama | paso `gas` |
-| 26 `amarilla_o_azul` | en `azul` no hubo hollín | solo error `calentar_con_amarilla` |
-| 27 `punta_del_cono` | en `caliente` no estuvo dentro del cono | solo error `dentro_del_cono` |
-| 31 `mover_el_tubo` | quien lo movió leería que lo dejó quieto | solo error `tubo_quieto` |
-| 32 `boca_a_la_pared` | quien lo inclinó bien leería que apuntó a alguien | solo error `boca_hacia_alguien` |
-| 36 `agitador_de_guia` | en `guia` no salpicó | solo error `salpicar` |
-| 37 `no_llenar_el_papel` | en `verter` no rebasó | solo error `rebasar_el_papel` |
-| 39 `se_va_el_agua` | en `hervir` aún queda líquido | paso `secar` |
-| 40 `la_sal_brinca` | en `bajar` no brincó | solo error `flama_alta_al_final` |
-| 33 `la_sal_no_desaparece` | en `no_disolvio` la sal **sí** se ve | solo paso `agitar` |
-| 20 `pesar_por_diferencia` | en `directo_al_platillo` no pesó el vidrio ni restó | solo paso `restar` |
-
-No se cambió aquí: `contenido/por-que` espera los cambios de Gato.
+- `contenido/por-que/revisar.mjs` (sin navegador) tiene la lista `CON_PASO`: los 21 que salen al hacer bien un paso, ya leídos así. Uno
+  nuevo falla hasta que alguien lo lea. No detecta un cambio de palabras en uno que ya está en la lista: quien lo cambie, que lo relea.
+- `probar-por-que.mjs` hace bien **todos** los pasos de las cinco piezas y falla si sale un texto de error.
+- Cuatro salen con el paso y también con su error, porque sus palabras sirven para los dos: `luz_arriba`, `poner_en_cero`,
+  `de_grande_a_chica` y `ojos_a_la_altura`.

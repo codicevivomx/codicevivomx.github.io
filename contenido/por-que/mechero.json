@@ -6,7 +6,6 @@
     {
       "id": "cerillo_primero",
       "sale": {
-        "paso": "gas",
         "error": "gas_antes"
       },
       "titulo": "¿Por qué primero el cerillo?",
@@ -39,7 +38,7 @@
     {
       "id": "aire_cerrado",
       "sale": {
-        "paso": "aire"
+        "paso": "gas"
       },
       "titulo": "¿Por qué encender sin aire?",
       "que_paso": "Cerraste el collarín, el anillo que deja entrar aire, y salió una flama amarilla y tranquila.",
@@ -53,7 +52,6 @@
     {
       "id": "amarilla_o_azul",
       "sale": {
-        "paso": "azul",
         "error": "calentar_con_amarilla"
       },
       "titulo": "¿Por qué la azul no ensucia?",
@@ -69,7 +67,6 @@
     {
       "id": "punta_del_cono",
       "sale": {
-        "paso": "caliente",
         "error": "dentro_del_cono"
       },
       "titulo": "¿Por qué no en medio de la flama?",
@@ -127,7 +124,6 @@
     {
       "id": "mover_el_tubo",
       "sale": {
-        "paso": "t_mover",
         "error": "tubo_quieto"
       },
       "titulo": "¿Por qué mover el tubo?",
@@ -141,7 +137,6 @@
     {
       "id": "boca_a_la_pared",
       "sale": {
-        "paso": "t_inclinar",
         "error": "boca_hacia_alguien"
       },
       "titulo": "¿Por qué apuntar a la pared?",
