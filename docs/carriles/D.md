@@ -418,3 +418,95 @@ Desde `integracion/ronda-1`, un commit de mezcla por rama: `motores/microscopio-
   lecturas iguales a 350 ms: la máquina no dibujó un cuadro en ese lapso). Empezaron a la misma hora; el mismo código de pieza
   pasó en #279, #282 y #283. Quedan en `fallas-conocidas.json` como intermitentes de máquina lenta (dueño C). Las corridas #295 y
   #296 las canceló mi siguiente push (la #296 alcanzó a repetir la de separación).
+
+## Integración · ronda 3 · rama `integracion/ronda-3` (cierre de motores, 24 dic 2026)
+
+Desde `integracion/ronda-2` (congelada: va en el PR de Gato), un commit de mezcla por rama: `motores/por-que`,
+`piezas/quimica-completa` (trae separacion-rapida), `motores/microscopio-pendientes`, `unidades/lo-vivo-vuelta-2`.
+
+- **Choques.** `turno.mjs` y `probar-turno.mjs` (por-que traía una copia anterior del semáforo): queda el de D. `armado/`: `npm run
+  armar`. `docs/carriles/A.md`: ambos lados. `docs/medidas-pendientes.md` lo crearon cuatro ramas: quedan las cuatro listas, cada
+  una con su subtítulo (¿Por qué?, química y separación rápida, microscopio, unidad segunda vuelta).
+- En local: armado al día, lint, tipos, dueños, niveles, manifiesto, sonido, ajustes y las suites de node, bien. `por-que` entra a la
+  matriz de GitHub (27 trabajos). **Rendimiento sin medir.** Sin abrir todavía cada pieza en los tres niveles en esta ronda.
+
+## Cierre de motores · puntos 3, 4 y 5 (24 dic 2026, `integracion/ronda-3`)
+
+- **`docs/motores.md`**: los seis motores contra las seis condiciones de «listo». Solo Ollin tiene versión y registro de cambios
+  (materia sigue en 0.1.0); a Maitl, Tlahcuilo, Caquiztli, Tlamatini y Amatl les falta `VERSION` y registro (pedido a A y E).
+- **`npm run revisar:motores`** (`revisar-motores.mjs`): tabla de piezas por motores sacada del código (sigue los import de cada
+  página y busca sus datos). Corre en GitHub y escribe en el resumen. Hoy: 15 piezas, ninguna con los seis, dos con tres.
+- **`npm run pieza:nueva -- <id>`** (`pieza-nueva.mjs` + `plantilla-pieza/`): pieza mínima con los seis motores, tres niveles
+  (escribe sus .glb sin Blender), interfaz con las variables de `tema.css`, Guíame de dos pasos, misterio con predicción, cuaderno
+  y su prueba. Comprobado: generador en node 37 de 37; pieza de ejemplo en carpeta temporal, por el semáforo, 29 de 29 (38 con
+  las del generador); capturas vistas en ligera, alta y deluxe; `revisar:motores` le da 6 de 6. **Rendimiento sin medir.**
+- **Falta en los motores (hallado al generar):** en mecánica, `M.ver(id).quieto` sigue en `true` hasta el paso siguiente a la
+  acción de la mano (mío: lo arreglo en Ollin); la calibración de mecánica es de prueba; agregar eventos a `eventos.js` deja viejo
+  el armado de 11 piezas; `revisar-manifiesto` y `revisar-caquiztli` no aceptan otra raíz.
+- **Ojo, puertos:** durante la prueba apareció en el puerto de control 9347 (el de `probador.mjs` por defecto) la página de otro
+  chat que corría a la vez. Causa sin confirmar; quien use `probador.mjs` sin `puerto` propio comparte el 8011/9347.
+- Sin comprobar: celular real, sonido audible, temas A/B, otras pantallas, la pieza pasada por `npm run armar`.
+
+## Pedidos de B y doble corrida en el PR (23 dic, ronda 3)
+
+- **`unidades/lo-vivo-motores` (5824f162) ya está en la ronda 3**: entró sin choques.
+- **Suites nuevas en GitHub** (`suites-cambiadas.mjs`, lista `FUERA`: suites que viven junto a su página). Diez trabajos más:
+  `motores` (probar-motores de la unidad), `unidad-1..3`, `sub-celula-1..3` y `paramecio-1..3` (una tanda por ancho: 360, 390 y 412;
+  todas con `SIN_MEDIR=1`). Corren cuando cambia la carpeta de su página, y siempre en un PR a main. En la PC, `motores` por turno:
+  69 bien, 0 mal, 1.5 min. **Las otras nueve no las corrí en la PC**: su primer resultado es el de GitHub.
+- **La página de F** (`plantilla/pagina/pruebas/probar-pagina.mjs` y `probar-salon.mjs`, rama `diseno/pagina`) queda registrada como
+  `f-pagina` y `f-salon`, pero **esa rama no está en la ronda 3** (no venía en mi orden): la lista solo toma las suites que existen, así
+  que entran solas cuando llegue. El contador ya entiende su «bien» / «MAL».
+- **`revisar:motores` separa «no aplica» de «falta»**. La pieza lo declara en `<pieza>/motores.json`:
+  `{ "no_aplica": { "Ollin": "por qué esta pieza no lo necesita" } }`. Sin razón (menos de 10 letras) sigue siendo «falta»; si el código
+  sí usa el motor, manda el código; las dos cosas salen en «Avisos». La cuenta pasa a «N de los que le aplican». Hoy **ninguna pieza
+  declara nada**: decidir qué no aplica es de cada dueño, no lo puse yo.
+- **Suites dos veces en un PR**: `pr-abierto.mjs` + trabajo «plan». En un push a una rama con PR abierto a main (misma punta y sin
+  choque con main) corre solo lo rápido y lo dice en el resumen; las suites las corre el PR. Sin PR, igual que antes. Si la consulta
+  falla, o el PR choca con main (GitHub no corre `pull_request`), el push corre TODAS. Probado contra el PR #102 real: ronda-2 → «102»,
+  ronda-3 → «no», sin datos → «duda». No toqué `integracion/ronda-2`.
+
+## Punto 6 · reloj controlado: sondas (23 dic, sin terminar)
+
+Tres sondas en el mechero con el tiempo virtual de Chrome (CDP `Emulation.setVirtualTimePolicy`), por turno:
+
+- **El reloj de la página obedece exacto**: presupuesto de 1000 ms → `performance.now` y `Date` +1000; 350 → +350; 100 → +100. En
+  pausa: 0 cuadros y +0 ms en 500 ms de pared. Un segundo virtual pasa en unos 185 ms de pared.
+- **Pero salta**: ese segundo virtual pasa en 2 a 5 cuadros. El mechero limita cada cuadro a 100 ms (`mechero.js:1089`,
+  `dt = min(100, …)`), así que simularía 0.2 a 0.5 s por cada segundo pedido. No sirve tal cual.
+- **Avanzar por pasos de un cuadro (50 ms) no terminó** en 150 s, dos veces; causa sin confirmar. Y combinado con el freno de
+  procesador (`setCPUThrottlingRate`) también se queda colgado. Tres intentos: lo dejo anotado y sigo.
+- **Causa común probable de las intermitentes (sin comprobar en GitHub)**: ese mismo tope de 100 ms por cuadro. En la PC la página
+  sin ventana da unos 190 cuadros por segundo y 3 s reales son 3.0 s simulados; en la máquina de GitHub, sin tarjeta de video, si un
+  cuadro tarda más de 100 ms, cada segundo de espera real simula menos de un segundo, y «espera 2 s y mira» llega antes de tiempo.
+- **Siguiente paso**: comprobarlo en GitHub (que la suite imprima segundos simulados contra reales), y que las esperas de
+  captura-mechero y captura-separacion sean en tiempo simulado (`hastaQue` sobre el reloj de la pieza), no en segundos de pared.
+  Si hace falta un gancho en la pieza para leer su reloj, es un pedido a C.
+
+## Cierre de la ronda 3 (23 dic 2026)
+
+- **Entró:** main (PR #102 ya fusionado), `unidades/lo-vivo-motores` 53b2d30a, `motores/por-que` 29536f5d y `diseno/pagina` cc6938f4. En
+  `turno.mjs` y `probar-turno.mjs` quedó la versión de D; `medidas-pendientes.md` conserva todas las listas.
+- **A la ronda 4:** lo nuevo de A (`motores/microscopio-seis`), de C (`piezas/quimica-completa`) y de B, que seguían con cosas sin subir.
+- **`revisar:motores` lee la célula final** (`sub-celula-vegetal/c`), también el código que va dentro del HTML. Da 3 de 6.
+- **De D a F · dos pedidos atendidos y cuatro archivos tuyos que toqué:**
+  - `f-pagina` y `f-salon` corren en GitHub, y `armar:revisar` ya cubre `plantilla/pagina`. Al activarlo salió que tu `armado/` no tenía el
+    kit mezclado: quedó rearmado.
+  - Con el kit al día se rompía el vidrio del microscopio y del estereoscopio: tu `globo.js` y `kit/npr.js` declaraban los dos `uCentro`.
+    En `globo.js` ahora se llama `uCentroGlobo`; nada cambia a la vista.
+  - `probar-pagina.mjs` y `probar-salon.mjs` fallaban en GitHub en «la pausa detiene todo» y «vuelve a caer». Causa comprobada
+    repitiéndolo en la PC: esa máquina (Windows Server) pide «reducir movimiento», así que la página abría en pausa y el botón la
+    echaba a andar. Ahora las pruebas dicen al empezar que hay movimiento, y las esperas cuentan segundos de la página (avanza 0.05 s por
+    cuadro como mucho), no de reloj. Lo que comprueban es lo mismo.
+  - Tráete `integracion/ronda-3` antes de seguir y corre `npm run armar`: tu `armado/` va a chocar.
+- **De D a C:** `captura-clasifica.mjs`, «Mi cuaderno»: en GitHub 600 ms no alcanzaban; ahora espera a ver las páginas. Misma condición.
+- **Ojo todos:** en GitHub, toda suite que no lo diga corre con «reducir movimiento» prendido. Una animación puede no haberse probado ahí
+  aunque la suite salga en verde. No lo cambié en `probador.mjs` para no mover las demás suites al cierre: va en la ronda 4.
+- **De D a F · el vidrio de tu página:** el kit nuevo pinta el vidrio en dos capas que viste Tlahcuilo; tu página solo ponía una y la probeta y la
+  laminilla desaparecían. Ahora `globo.js` tiene `pintar()`, que conserva tu vidrio de una capa; la usan `globo.js` y `salon.js`, y
+  `probar-pagina.mjs` lo comprueba. Si pintas otro modelo, usa `pintar()` y no `materialNPR()`.
+- **De D a A · `captura-demo.mjs`:** en GitHub la página del microscopio a veces tarda más de 30 s y la prueba seguía a medio cargar. Ahora espera hasta
+  2 min, y a que «Controles alternativos» abra. Lo que comprueba es lo mismo.
+- **De D a B · `probar-paramecio.mjs`:** los plazos cuentan el reloj de la página (0.05 s por cuadro como mucho), con tope real de 4 veces.
+  «Lo sigue mientras nada» se mide desde dentro de la página: la etiqueta dura 5 s de reloj y las fotos de la prueba se los comían. Tocar una
+  parte se intenta hasta 8 veces (antes 3), porque nada mientras baja el dedo.

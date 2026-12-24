@@ -1,0 +1,48 @@
+/* Kit · Tlamatini, «¿Por qué?» (kit/por-que.js). Va en .zona-conocer, arriba de los botones; en el cel, al abrirse baja sobre
+   ellos como la ficha de «Conocer», y la cámara encuadra el instrumento en lo que queda libre. */
+.cv-porque { display: grid; min-width: 0; font-family: var(--ui); color: var(--tinta); }
+.porque-boton, .porque-escalones button { min-height: 44px; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); color: var(--tinta);
+  font: 600 15px/1.2 var(--ui); cursor: pointer; touch-action: manipulation; }
+.porque-boton[hidden], .porque-escalones button[hidden] { display: none; }
+.porque-boton { justify-self: start; max-width: 100%; padding: 6px 16px; text-align: left; box-shadow: var(--sombra); }
+.porque-boton:focus-visible, .porque-escalones button:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+.cv-porque.abierto { border: 1px solid var(--linea); border-radius: 16px; background: var(--papel); box-shadow: var(--sombra); }
+.cv-porque.abierto .porque-boton { justify-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: none; box-shadow: none; }
+.cv-porque.abierto .porque-boton::after { content: "Cerrar"; flex: none; font-size: 14px; color: var(--tinta-2); text-decoration: underline; }
+.porque-panel { padding: 0 12px 12px; max-height: 40dvh; overflow-y: auto; }
+.porque-texto { margin: 0 4px 10px; font-size: 16px; line-height: 1.4; overflow-wrap: break-word; }
+.porque-escalones { display: flex; gap: 6px; }
+.porque-escalones button { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 14px; }
+.porque-escalones button[aria-pressed="true"] { background: var(--anil); border-color: var(--anil); color: var(--papel); }
+.porque-corto { display: none; }
+.cv-porque.urge:not(.abierto) { align-self: flex-start; max-width: 100%; }
+.cv-porque.urge { border: 2px solid var(--coral); border-radius: 16px; }
+.cv-porque .solo-lector { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* la página puede no tener demo.css */
+/* «Conocer» manda: con su banda o su ficha a la vista el botón espera (menos la seguridad) */
+.zona-conocer:has(> .conocer-banda:not([hidden]), > .ficha:not([hidden])) > .cv-porque:not(.urge) { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  .zona-conocer:has(> .cv-porque.abierto) { bottom: var(--abajo); }
+  .escena:has(.cv-porque.abierto) .acciones { visibility: hidden; }
+  .escena:has(.cv-porque.abierto) #pasos { display: none; }   /* la tarjeta de Guíame deja su lugar mientras lee; regresa al cerrar */
+  /* mechero y separación tienen además una fila sobre los botones («Prepárate», «Controles alternativos», la lectura de los
+     brazos): abierto, esa fila se quita y regresa al cerrar; cerrado, el botón queda arriba de ella y espera si la despliegan */
+  .escena:has(.cv-porque.abierto) #brazos, .escena:has(.cv-porque.abierto):has(#pasos:not([hidden])) :is(#preparar, #alternativos) { visibility: hidden; }
+  .escena:has(#brazos:not([hidden])) .cv-porque:not(.abierto) { margin-bottom: 20px; }
+  .escena:has(#pasos:not([hidden])):has(:is(#preparar, #alternativos)[open]) .cv-porque:not(.urge) { display: none; }
+  .zona-conocer:has(> .cv-porque.urge) { z-index: 5; }
+}
+.escena:has(.porque-boton:not([hidden])) #pista { visibility: hidden; }   /* el renglón de ayuda cae en el mismo lugar */
+@media (min-width: 1600px) { .porque-boton, .porque-escalones button { min-height: 56px; font-size: 20px; } .porque-texto { font-size: 22px; } .cv-porque.abierto .porque-boton::after { font-size: 18px; } }
+/* cel angosto con la tarjeta de Guíame a la vista: no cabe el instrumento entre los dos. El botón dice solo «¿Por qué?», en la
+   orilla donde la cámara no cuenta (30 % del ancho); la pregunta la dice el lector y se ve al abrir */
+@media (max-width: 380px) and (max-aspect-ratio: 1/1) {
+  .escena:has(#pasos:not([hidden], .minimizada)) .zona-conocer:has(> .cv-porque:not(.abierto, .urge)):not(:has(> .conocer-banda:not([hidden]), > .ficha:not([hidden]))) { right: auto; }
+  .escena:has(#pasos:not([hidden], .minimizada)) .cv-porque:not(.abierto, .urge) .porque-boton { padding: 6px 9px; }
+  .escena:has(#pasos:not([hidden], .minimizada)) .cv-porque:not(.abierto, .urge) .porque-corto { display: inline; }
+  .escena:has(#pasos:not([hidden], .minimizada)) .cv-porque:not(.abierto, .urge) .porque-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* pantalla ancha, sin Guíame: «Controles alternativos» de mechero y separación cae al inicio de esta franja */
+@media (min-aspect-ratio: 1/1) {
+  .escena:has(#pasos[hidden]):has(#alternativos.m-alternativos) .cv-porque { margin-top: 72px; }
+  .escena:has(#pasos[hidden]):has(#alternativos.m-alternativos[open]) .cv-porque:not(.urge) { display: none; }
+}

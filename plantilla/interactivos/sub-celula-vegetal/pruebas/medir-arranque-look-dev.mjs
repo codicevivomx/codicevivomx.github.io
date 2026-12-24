@@ -21,7 +21,7 @@ for (const v of [PAGINA]) for (const nivel of ["ligera", "alta", "deluxe"]) {
     try {
       await A.cdp("Network.setCacheDisabled", { cacheDisabled: true });
       await A.cdp("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
-      await A.abrir(`${v}/index.html?calidad=${nivel}`, { ancho: 412, alto: 915, dpr: 3, listo: "!!window.__sub && __sub.completo() && __sub.estado().completoEn > 0" });
+      await A.abrir(`${v}/index.html?captura=1&calidad=${nivel}`, { ancho: 412, alto: 915, dpr: 3, listo: "!!window.__sub && __sub.completo() && __sub.estado().completoEn > 0" });
       const r = JSON.parse(await A.evalua(`JSON.stringify({ listo: __sub.estado().listoEn, todo: __sub.estado().completoEn, kb: (performance.getEntriesByType("resource").reduce((s, e) => s + (e.transferSize || e.encodedBodySize || 0), 0) + (performance.getEntriesByType("navigation")[0]?.transferSize || 0)) / 1024, n: performance.getEntriesByType("resource").length })`));
       ms.push(r.listo); kb.push(r.kb); todo.push(r.todo);
       if (i === 0) console.log(`  ${v} ${nivel}: ${r.n} archivos`);

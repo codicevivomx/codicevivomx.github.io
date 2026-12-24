@@ -119,6 +119,15 @@
   "orden_guiame": ["bacteria", "virus", "ver_bacteria", "ver_virus", "electronico", "hipotesis", "soltar", "vacunar", "detener", "contrastar", "balanza", "concluir"],
   "arranque_guia": { "nota": "Guíame empieza de cero: nadie vacunado, ningún brote, tarjetas sin poner" },
   "arranque_usar": { "nota": "igual que Guíame" },
+  "tlamatini": {
+    "misterio": {"titulo": "¿Quién protege a los bebés?", "texto": "Un niño llega enfermo de sarampión al patio de la escuela. Ahí hay bebés que todavía no pueden vacunarse. ¿Se puede evitar que se enfermen? Averígualo soltando el brote."},
+    "predicciones": [{"id": "nadie", "antes_de": "soltar", "pregunta": "Con nadie vacunado: ¿cuántos del patio se enfermarán?", "opciones": [{"texto": "Pocos", "si": "ultimo_pct <= 20"},{"texto": "Como la mitad", "si": "ultimo_pct > 20 y ultimo_pct <= 65"},{"texto": "Casi todos", "si": "ultimo_pct > 65"}], "porque": "Una enfermedad se propaga rápido porque cada enfermo contagia a varios."}]
+  },
+  "coleccion": [
+    {"id": "virus", "nombre": "El virus no se ve con el microscopio óptico", "pista": "Búscalo en la muestra de saliva", "cuando": "intento_virus"},
+    {"id": "detenido", "nombre": "Con casi todos vacunados, el brote se apaga", "pista": "Sube la vacunación y suelta el brote", "cuando": "detuvo"},
+    {"id": "bebes", "nombre": "Quien se vacuna protege a quien no puede", "pista": "Averigua por qué no se enfermaron los bebés", "cuando": "contraste_ok"}
+  ],
   "errores": [
     { "id": "virus_microscopio", "etiqueta": "Buscar el virus con el microscopio óptico", "cuando": "busco_virus", "cuenta_como_error": false, "consecuencia": "No aparece: se ven células de la boca, pero el virus es demasiado pequeño para el microscopio óptico (casi todos miden menos de 0.2 µm). La bacteria sí se ve.", "se_corrige": "Los virus se ven con el microscopio electrónico. No cuenta como error: es parte de la indagación." },
     { "id": "antibiotico_virus", "etiqueta": "Tratar con antibiótico una enfermedad viral", "cuando": "antibiotico", "consecuencia": "No cambia nada: el brote sigue igual. El antibiótico ataca la pared y los ribosomas de las bacterias; el virus del sarampión no tiene.", "se_corrige": "Contra el sarampión, la vacuna. El antibiótico solo sirve para infecciones por bacterias (y lo receta un médico)." },

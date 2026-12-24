@@ -1,0 +1,11 @@
+# Amatl · registro de cambios
+
+Una fila por cambio de la forma de uso (`crearCuaderno` en `kit/cuaderno.js` y `kit/cuaderno.css`) o de lo que queda guardado. Lo más
+nuevo arriba. La versión es `VERSION` en `kit/cuaderno.js` (también `C.version`). Sube el primer número si algo de antes deja de
+servir; el segundo, si se agrega; el tercero, si solo se arregla.
+
+| Fecha | Versión | Cambio | ¿Hay que tocar las páginas? | ¿Cambia lo guardado? |
+|---|---|---|---|---|
+| 23 dic 2026 | 1.1.0 | `datos`: id, nombre y colección salen del archivo de la pieza. `C.faltan` y `C.version`. Colores en variables `--am-*`, neutros, sin crema ni café (la paleta final la da F). «Terminar clase» también borra lo que recuerda Tlamatini y avisa con el evento `cv-amatl-vacio` | No: `pieza`, `nombre` y `coleccion` en la llamada siguen sirviendo | No |
+| 23 dic 2026 | 1.0.0 | Las páginas viejas del paramecio conservan latidos y vacuolas | No | No |
+| 21 dic 2026 | 1.0.0 | Primera versión: dibujo, foto, medición, hallazgo, colección, imprimir y «Terminar clase» ([amatl-tlamatini.md](amatl-tlamatini.md)) | — | — |

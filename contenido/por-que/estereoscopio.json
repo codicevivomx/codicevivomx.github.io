@@ -1,0 +1,90 @@
+{
+  "pieza": "estereoscopio",
+  "nombre": "Microscopio estereoscópico",
+  "conectado": false,
+  "momentos": [
+    {
+      "id": "luz_arriba",
+      "sale": {
+        "paso": "luz",
+        "error": "silueta"
+      },
+      "titulo": "¿Por qué la luz va arriba?",
+      "que_paso": "Con la luz de abajo, la hormiga parece una sombra negra. Con la de arriba se ven sus colores.",
+      "por_que": "La hormiga no deja pasar la luz. Para verla, la luz tiene que rebotar en ella y llegar a tus ojos.",
+      "regla": "Lo que no deja pasar la luz se ilumina desde arriba. Lo transparente, desde abajo.",
+      "fuentes": [
+        "wiki_estereo",
+        "fsu_estereo"
+      ]
+    },
+    {
+      "id": "placa_opaca",
+      "sale": {
+        "error": "placa_opaca"
+      },
+      "titulo": "¿Por qué quedó todo oscuro?",
+      "que_paso": "Prendiste la luz de abajo y no se ve nada.",
+      "por_que": "La placa blanca o negra no deja pasar la luz: se queda debajo.",
+      "regla": "La luz de abajo necesita un camino transparente. Por eso se usa la placa de cristal.",
+      "fuentes": [
+        "olympus_placas"
+      ]
+    },
+    {
+      "id": "dos_ojos",
+      "sale": {
+        "paso": "tubos"
+      },
+      "titulo": "¿Por qué dos oculares?",
+      "que_paso": "Miraste por los dos oculares, juntaste los círculos en uno y la muestra se vio con relieve.",
+      "por_que": "Cada ojo ve la muestra desde un lugar un poco distinto. Tu cerebro une las dos imágenes y nota qué está más cerca.",
+      "regla": "Así ves también sin microscopio. Con un solo ojo pierdes esa pista, aunque quedan otras: por ejemplo, qué cosa tapa a cuál.",
+      "fuentes": [
+        "wiki_estereo",
+        "os_vision"
+      ]
+    },
+    {
+      "id": "dioptria",
+      "sale": {
+        "paso": "dioptria"
+      },
+      "titulo": "¿Por qué girar el anillo?",
+      "que_paso": "Un ojo veía claro y el otro no. El anillo arregló solo ese lado.",
+      "por_que": "Tus ojos pueden enfocar un poco distinto. Las perillas mueven el enfoque de los dos; el anillo, solo el de uno.",
+      "regla": "Aquí ajustaste un ojo con las perillas y luego el otro con el anillo. Otros aparatos pueden traer el anillo en el otro lado.",
+      "fuentes": [
+        "nikon_dioptria",
+        "dearborn"
+      ]
+    },
+    {
+      "id": "aumento_total",
+      "sale": {
+        "paso": "aumento4"
+      },
+      "titulo": "¿Por qué son 40 aumentos?",
+      "que_paso": "Pusiste 4× en el selector y ves la muestra 40 veces más grande.",
+      "por_que": "La primera lente la agranda 4 veces. El ocular, por donde miras, agranda esa imagen otras 10.",
+      "regla": "Los aumentos se multiplican, no se suman: 4 × 10 = 40.",
+      "fuentes": [
+        "os_lentes"
+      ]
+    },
+    {
+      "id": "poco_aumento",
+      "sale": {
+        "paso": "aumento2"
+      },
+      "titulo": "¿Por qué aumenta tan poco?",
+      "que_paso": "Este aparato aumenta menos que el otro microscopio, pero cabe el animal completo.",
+      "por_que": "Está hecho para ver cosas enteras: deja mucho espacio debajo de la lente y enfoca una parte más gruesa.",
+      "regla": "Ninguna lente lo hace todo. La que muestra detalles más pequeños deja menos espacio y enfoca una capa más delgada.",
+      "fuentes": [
+        "wiki_estereo",
+        "fsu_estereo"
+      ]
+    }
+  ]
+}

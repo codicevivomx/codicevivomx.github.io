@@ -1,0 +1,94 @@
+{
+  "id": "amatl",
+  "nombre": "Dos vasos",
+  "modelo": {},
+  "partes": [],
+  "controles": [],
+  "cuidado": {},
+  "errores": [],
+  "resultado": {},
+  "prueba": {},
+  "variables": [
+    {
+      "id": "ancho_mL",
+      "inicial": 0
+    },
+    {
+      "id": "angosto_mL",
+      "inicial": 0
+    }
+  ],
+  "derivadas": [
+    {
+      "id": "volumen",
+      "formula": "ancho_mL + angosto_mL"
+    },
+    {
+      "id": "altura_angosto",
+      "formula": "angosto_mL / 10"
+    }
+  ],
+  "guia": [
+    {
+      "id": "llenar",
+      "titulo": "Echa agua",
+      "texto": "Echa 100 mL de agua en el vaso ancho: su base mide 50 cm² y el agua sube 2 cm.",
+      "se_cumple": "volumen == 100"
+    },
+    {
+      "id": "verter",
+      "titulo": "Pásala",
+      "texto": "Pasa toda el agua al vaso angosto y mira hasta dónde llega.",
+      "se_cumple": "angosto_mL == 100"
+    }
+  ],
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿Cabe más agua en un vaso alto?",
+      "texto": "Dos vasos: uno ancho y bajito, otro angosto y alto. Con la misma agua, uno se ve casi vacío y el otro casi lleno. ¿Dónde hay más?"
+    },
+    "predicciones": [
+      {
+        "id": "cantidad",
+        "antes_de": "verter",
+        "pregunta": "Vas a pasar toda el agua al vaso angosto. ¿Qué crees que pase?",
+        "opciones": [
+          {
+            "texto": "Habrá más agua",
+            "si": "volumen > 100"
+          },
+          {
+            "texto": "Habrá la misma agua, más alta",
+            "si": "volumen == 100 y altura_angosto > 2"
+          },
+          {
+            "texto": "Habrá menos agua",
+            "si": "volumen < 100"
+          }
+        ],
+        "porque": "El agua solo cambió de forma: siguen siendo 100 mL."
+      },
+      {
+        "id": "altura",
+        "antes_de": "verter",
+        "pregunta": "La base del angosto mide 10 cm². ¿A qué altura llegará el agua?",
+        "resultado": "altura_angosto",
+        "unidad": "cm",
+        "tolerancia": 0.5,
+        "porque": "La base es 5 veces más chica, así que el agua sube 5 veces más."
+      }
+    ]
+  },
+  "coleccion": [
+    {
+      "id": "misma_agua",
+      "nombre": "La misma agua, otra altura",
+      "pista": "Pasa el agua de un vaso a otro"
+    },
+    {
+      "id": "vaso_vacio",
+      "nombre": "Sin agua no hay altura",
+      "pista": "¿Qué foto sale antes de echar agua?"
+    }
+  ]
+}

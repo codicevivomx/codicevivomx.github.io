@@ -20,12 +20,30 @@
 //   - micrométrico: un dedo gira la rueda a la derecha del ocular, hacia arriba = plano de arriba.
 //   - tocar una parte de una célula en el ocular dice su nombre, a un lado y con una línea (comun/etiqueta.js). Nada
 //     se deshace con un toque.
+// Tres motores del kit (docs/receta-conectar-pieza.md), con sus datos en comun/datos.js: Tlamatini (misterio, predicción y
+// comparación, con los pasos de Guíame), Amatl (el cuaderno) y Caquiztli (los sonidos). Abierta desde una unidad
+// (?unidad=…) no salen el misterio, la predicción ni el cuaderno: eso lo lleva la unidad.
 // La vista se acerca sola a la laminilla cuando llevas el gotero o el papel a la platina y regresa al soltar.
-import { instalarAvisos, proteger, reportar } from "../../kit/aviso-error.js";
+import { instalarAvisos, proteger } from "../../kit/aviso-error.js";
 import { contexto2d } from "../../kit/lienzo-seguro.js";
 import { PARAM, pasoCelula, crearPorta, echarGota, pasoPorta, concentracionEn, frente } from "./osmosis.js";
 import { CAMPO_40X, crearCelulas, pintarCampo, reduccionPorFoco, parteEn, puntoDe, fueraDe } from "./ocular.js";
 import { crearEtiqueta } from "./etiqueta.js";
+import { TLAMATINI, CUADERNO } from "./datos.js";
+import * as ajustes from "../../kit/ajustes.js";
+import { crearGuiame, crearTlamatini } from "../../kit/guiame.js";
+import { crearCuaderno } from "../../kit/cuaderno.js";
+import { crearSonido } from "../../kit/caquiztli.js";
+import { alternarSonido, sonidoActivo } from "../../kit/sonido.js";
+
+// Caquiztli: la célula todavía no tiene eventos propios en kit/sonidos/eventos.js (pedido a A); usa los de las tiras de pH,
+// que son los mismos objetos: la gota que cae, el gotero que se asienta y una tira de papel.
+const SO = crearSonido({ pieza: "ph" });
+// No hay botón de sonido: manda el volumen de Ajustes (0 = en silencio). El navegador solo deja sonar después de un toque.
+let tocada = false;
+const sonidoComoAjustes = () => { if (tocada && sonidoActivo() !== ajustes.leer("volumen") > 0) alternarSonido(); };
+for (const ev of ["pointerup", "keydown"]) addEventListener(ev, () => { tocada = true; sonidoComoAjustes(); }, { once: true, capture: true });
+ajustes.alCambiar(sonidoComoAjustes, "volumen");
 
 export const NIVELES = ["ligera", "alta", "deluxe"];
 export const Z_LLEVAR = 14;                  // altura de la punta del gotero mientras se lleva (el vidrio está en z = 1.2)
@@ -60,6 +78,7 @@ const HTML = /* html */ `
 <footer class="abajo">
   <p id="pista" aria-live="polite">Cargando…</p>
   <p id="lectura" class="lectura"></p>
+  <button id="b-guardar" type="button">Guardar página</button>
   <details class="alternativos" id="alternativos">
     <summary>Controles alternativos</summary>
     <div class="mandos">
@@ -72,15 +91,12 @@ const HTML = /* html */ `
     </div>
   </details>
 </footer>
-<dialog id="cuaderno">
-  <h2>Mi cuaderno</h2>
-  <p class="suave">Lo que guardas aquí se queda en este aparato.</p>
-  <div id="paginas"></div>
-  <div class="botones">
-    <button id="b-guardar" type="button" class="principal">Guardar esta página</button>
-    <button id="b-cerrar" type="button">Cerrar</button>
-  </div>
-</dialog>`;
+<section id="pasos" class="guia" aria-live="polite" hidden>
+  <p id="paso-num" class="guia-num"></p>
+  <p id="paso-texto"></p>
+  <div id="paso-acciones"></div>
+  <span id="pasos-barra-txt" hidden></span><i id="pasos-relleno" hidden></i><span id="pasos-pastilla" hidden></span>
+</section>`;
 
 const $ = (id) => /** @type {any} */ (document.getElementById(id));
 const reloj = () => performance.now() / 1000;
@@ -97,12 +113,32 @@ export async function iniciar(piel, { version }) {
   // direcciones del look-dev siguen a la mano para comparar: ?tema=clara · ?tema=oscuro (ver interfaz.css)
   const tema = q.get("tema") || "propuesta";
   if (["oscuro", "propuesta"].includes(tema)) document.body.dataset.tema = tema;
+  // abierta desde una unidad en una pantalla baja (?unidad=lo-vivo-de-cerca): en lugar del cuaderno hay un regreso, y lo
+  // que pasa (despegada, recuperada) se deja en el almacén para que la unidad lo lea al volver. Lista cerrada de unidades.
+  const UNIDAD = { "lo-vivo-de-cerca": { url: "../../unidad-lo-vivo-de-cerca/index.html", clave: "cv-unidad-lo-vivo-celula-v1" } }[q.get("unidad") || ""] || null;
+  if (UNIDAD) { $("b-cuaderno").hidden = true; $("b-guardar").hidden = true; }
+  if (UNIDAD && window.parent === window) {               // en el marco de la unidad el regreso ya está en su barra
+    const a = document.createElement("a"); a.id = "volver-unidad"; a.className = "volver-unidad"; a.href = UNIDAD.url; a.textContent = "Volver a la unidad";
+    $("b-cuaderno").after(a);
+  }
+  let avisado = "";
+  function avisarUnidad(f) {
+    const k = `${+!!f.despegada}${+!!f.recuperada}`;
+    if (!UNIDAD || k === avisado) return;
+    avisado = k;
+    try { localStorage.setItem(UNIDAD.clave, JSON.stringify({ despegada: !!f.despegada, recuperada: !!f.recuperada })); } catch { /* sin almacén: la unidad ofrece seguir de todos modos */ }
+  }
   const BLANDO = q.get("blando") !== "0";                 // lienzos pintados en el procesador (kit/lienzo-seguro.js)
   // sin elegir: alta, o ligera en un equipo débil (4 núcleos o menos, o 4 GB o menos): baja lo que se ve, no lo que se hace
   const debil = (navigator.hardwareConcurrency || 8) <= 4 || (/** @type {any} */ (navigator).deviceMemory || 8) <= 4;
   let calidad = q.get("calidad") || (() => { try { return localStorage.getItem("cv-sub-calidad"); } catch { return null; } })() || (debil ? "ligera" : "alta");
   if (!NIVELES.includes(calidad)) calidad = "alta";
   $("calidad").value = calidad;
+
+  // el misterio sale desde que se abre, mientras cargan los renders
+  const T = crearTlamatini(TLAMATINI.tlamatini, { cambio: () => evaluarGuia(), alGuardar: (r) => guardarPagina(r) });
+  let conGuia = false;
+  if (!UNIDAD) T.misterio({ alInvestigar: () => { conGuia = true; if (listo) empezarGuia(); } });
 
   // ---------------------------------------------------------------- estado
   const { celulas, central } = crearCelulas(20261222, PARAM.n);
@@ -138,11 +174,11 @@ export async function iniciar(piel, { version }) {
     const k = d("sal") <= d("llave") ? "sal" : "llave";
     return d(k) < 34 ? k : null;
   };
-  function alFrasco(cual, animado = true) {
+  function alFrasco(cual, animado = true, avisar = true) {
     const a = reposo(cual);
     gotero.vuelve = animado ? { de: { x: gotero.x, y: gotero.y, z: gotero.z }, a, t0: reloj(), cual } : null;
     if (!animado) Object.assign(gotero, a, { enFrasco: cual });
-    if (gotero.tipo !== cual || gotero.gotas < 10) decir(cual === "sal" ? "Gotero lleno de agua con sal." : "Gotero lleno de agua de la llave.");
+    if (avisar && (gotero.tipo !== cual || gotero.gotas < 10)) decir(cual === "sal" ? "Gotero lleno de agua con sal." : "Gotero lleno de agua de la llave.", 2.2);
     gotero.tipo = cual; gotero.gotas = 10; gotero.apretando = false;
   }
   // tomar el gotero de un frasco: el que se traía se queda en el suyo (cada uno se llena al volver a su frasco)
@@ -157,8 +193,10 @@ export async function iniciar(piel, { version }) {
   // ---------------------------------------------------------------- física (cada cuadro)
   function paso(dt) {
     t += dt;
-    entrada = Math.min(1, entrada + dt / 1.6);
+    if (!document.getElementById("misterio")) entrada = Math.min(1, entrada + dt / 1.6);   // el cambio de objetivo se ve al cerrar el misterio
+    const tocaba = papel.puesto;
     papel.puesto = papelToca();
+    if (papel.puesto && !tocaba) SO.suena("tira.sale");
     porta.papel.puesto = papel.puesto;
     flujo = pasoPorta(porta, dt);
     for (const c of celulas) {
@@ -170,7 +208,7 @@ export async function iniciar(piel, { version }) {
       const v = gotero.vuelve, u = Math.min(1, (real - v.t0) / 0.45), e = suave(u);
       gotero.x = v.de.x + (v.a.x - v.de.x) * e; gotero.y = v.de.y + (v.a.y - v.de.y) * e;
       gotero.z = v.de.z + (v.a.z - v.de.z) * e + Math.sin(u * Math.PI) * 18;
-      if (u >= 1) { gotero.enFrasco = v.cual; gotero.vuelve = null; }
+      if (u >= 1) { gotero.enFrasco = v.cual; gotero.vuelve = null; SO.suena("gotero.asienta"); }
     }
     // apretar: el dedo quieto sobre el bulbo, fuera de los frascos (tiempo real del dedo, no el simulado)
     if (arrastre?.que === "gotero" && !sobreFrasco()) {
@@ -183,7 +221,7 @@ export async function iniciar(piel, { version }) {
     for (let i = caidas.length - 1; i >= 0; i--) {
       const g = caidas[i]; g.vz += 2400 * dt; g.z -= g.vz * dt;               // mm/s²: cae 13 mm en ~0.1 s
       if (g.z <= g.hasta) {
-        caidas.splice(i, 1);
+        caidas.splice(i, 1); SO.suena("gota.cae");
         if (g.orilla) echarGota(porta, g.c); else { manchas.push({ x: g.x, y: g.y, z: g.hasta, r: 2.2 + Math.random() * 0.8 }); if (manchas.length > 24) manchas.shift(); }
       }
     }
@@ -349,8 +387,10 @@ export async function iniciar(piel, { version }) {
     "cargar-sal": () => { tomar("sal"); decir("Vas a usar el gotero del agua con sal."); },
     "cargar-llave": () => { tomar("llave"); decir("Vas a usar el gotero del agua de la llave."); },
     "gota": () => {
+      // con los botones no hay cómo «soltar» el gotero: vacío, regresa solo a su frasco y se llena
+      if (gotero.gotas <= 0) { gotero.gotas = 10; decir("El gotero regresó a su frasco y se llenó. Toca otra vez para echar la gota."); return; }
       gotero.vuelve = null; gotero.enFrasco = null; gotero.x = ORILLA_IZQ - 1; gotero.y = 0; gotero.z = Z_LLEVAR; soltarGota();
-      const cual = gotero.tipo; setTimeout(proteger(() => { if (!arrastre && !gotero.enFrasco && !gotero.vuelve) { const g = gotero.gotas; alFrasco(cual); gotero.gotas = g; } }, "regresar el gotero"), 700);
+      const cual = gotero.tipo; setTimeout(proteger(() => { if (!arrastre && !gotero.enFrasco && !gotero.vuelve) { const g = gotero.gotas; alFrasco(cual, true, false); gotero.gotas = g; /* regresa sin llenarse y sin decir «lleno» */ } }, "regresar el gotero"), 700);
     },
     "papel": () => { if (!papel.enPila) papelALaPila(); else Object.assign(papel, { x: ORILLA_DER + 0.2, y: -1, z: Z_PAPEL, enPila: false }); },
     "foco-arriba": () => ponerFoco(foco - 0.1),
@@ -366,12 +406,12 @@ export async function iniciar(piel, { version }) {
 
   // ---------------------------------------------------------------- textos
   let dicho = null, dichoHasta = 0;
-  function decir(txt) { dicho = txt; dichoHasta = reloj() + 4; }
+  function decir(txt, seg = 4) { dicho = txt; dichoHasta = reloj() + seg; }   // lo que se acaba de hacer; luego vuelve la guía
   function pista() {
     if (dicho && reloj() < dichoHasta) return dicho;
     const cel = central.fis, cFuera = concentracionEn(porta, MIRA_MM);
     if (entrada < 1) return "Cambiando del objetivo 10× al objetivo 40×…";
-    if (cel.recuperada) return "La vacuola volvió a llenar la célula y la empuja contra la pared. Guarda la página en tu cuaderno.";
+    if (cel.recuperada) return "La vacuola volvió a llenar la célula y la empuja contra la pared. " + (UNIDAD ? "Ya puedes volver a la unidad." : "Guarda la página en tu cuaderno.");
     if (cel.despegada && cFuera > 0.6) return "Plasmólisis: la membrana se despegó de la pared, que no se encogió. Ahora pon agua de la llave por la misma orilla.";
     if (papel.puesto && porta.papel.mojado >= 1) return "El papel ya está empapado y no jala: arrástralo fuera y toma otro.";
     if (flujo > 0) return "El papel jala: el agua corre bajo el cubreobjetos. Mira el ocular.";
@@ -385,6 +425,7 @@ export async function iniciar(piel, { version }) {
     const p = pista();
     if (p !== ultimaPista) { $("pista").textContent = p; ultimaPista = p; }
     const cFuera = concentracionEn(porta, MIRA_MM), f = central.fis;
+    avisarUnidad(f); alPasar(f);
     const pct = `${porciento(f.V)} %`;
     if (pct !== ultimoPct) { $("pct").textContent = pct; ultimoPct = pct; }
     const l = `Junto a la célula: ${cFuera > 0.6 ? "agua con sal" : cFuera > 0.2 ? "agua con un poco de sal" : "agua de la llave"} · gotero: ${gotero.gotas} gotas de ${gotero.tipo === "sal" ? "agua con sal" : "agua de la llave"}` + (f.minV < 0.995 ? ` · mínimo ${porciento(f.minV)} %` : "");
@@ -392,37 +433,44 @@ export async function iniciar(piel, { version }) {
     etiqueta.seguir(reduccionPorFoco(foco) > 2.5);          // se quita sola a los 5 s o al desenfocar
   }
 
-  // ---------------------------------------------------------------- cuaderno (localStorage «cv-cuaderno», mientras A hace kit/cuaderno.js)
-  function leerCuaderno() { try { return JSON.parse(localStorage.getItem("cv-cuaderno") || "[]"); } catch { return []; } }
-  function mostrarCuaderno() {
-    const cont = $("paginas"); cont.textContent = "";
-    const pags = leerCuaderno();
-    if (!pags.length) { const p = document.createElement("p"); p.className = "suave"; p.textContent = "Todavía no guardas ninguna página."; cont.append(p); }
-    for (const g of pags.slice().reverse()) {
-      const d = document.createElement("div"); d.className = "pagina";
-      const img = document.createElement("img"); img.src = g.dibujo; img.alt = "Lo que veías por el ocular";
-      const p = document.createElement("p");
-      const medida = g.ahora == null ? "" : ` Protoplasto ${g.ahora} %${g.minimo < g.ahora || g.plasmolisis ? ` · mínimo ${g.minimo} %` : ""}.`;
-      const cuando = new Date(g.fecha).toLocaleString("es-MX");                 // termina en «p.m.»: no lleva otro punto
-      p.textContent = `${g.titulo} · ${cuando}${cuando.endsWith(".") ? "" : "."}${medida} Partes que tocaste: ${g.partes.length ? g.partes.join(", ") : "ninguna"}. ${g.plasmolisis ? "Plasmólisis: sí." : "Plasmólisis: todavía no."} ${g.recuperada ? "Le regresaste el agua: sí." : ""}`;
-      d.append(img, p); cont.append(d);
-    }
-    if (!$("cuaderno").open) $("cuaderno").showModal();
+  // ---------------------------------------------------------------- Amatl: el cuaderno (en este aparato; las páginas de antes las copia él)
+  const C = crearCuaderno({ pieza: "sub-celula-vegetal", nombre: "Célula de cebolla", coleccion: CUADERNO.coleccion, aviso: (txt) => decir(txt, 2.5) });
+  const medidas = () => {
+    const f = central.fis;
+    return [["Protoplasto", `${porciento(f.V)} %`], ["Mínimo", `${porciento(f.minV)} %`], ["Partes que tocaste", [...tocadas].join(", ") || "ninguna"],
+      ["Plasmólisis", f.despegada ? "sí" : "todavía no"], ...(f.recuperada ? [["Le regresaste el agua", "sí"]] : [])];
+  };
+  // r: lo que comparó Tlamatini, si se guarda desde ahí
+  async function guardarPagina(r) {
+    const pag = await C.guardar({ tipo: "foto", titulo: "Célula de cebolla", imagen: ocular, alt: "Lo que veías por el ocular",
+      datos: [...(r ? [["Mi predicción", r.predijiste], ["Lo que pasó", r.paso || "No se alcanzó a ver"]] : []), ...medidas()] });
+    if (pag) SO.suena("tabla.anota");
+    return pag;
   }
-  function guardarPagina() {
-    const c = document.createElement("canvas"); c.width = c.height = 192;
-    const g = c.getContext("2d");
-    g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, 192, 192);
-    g.drawImage(ocular, 0, 0, 192, 192);
-    const pags = leerCuaderno(), f = central.fis;
-    pags.push({ pieza: "sub-celula-vegetal", titulo: "Célula de cebolla", fecha: Date.now(), dibujo: c.toDataURL("image/jpeg", 0.72),
-      partes: [...tocadas], plasmolisis: f.despegada, recuperada: f.recuperada, ahora: porciento(f.V), minimo: porciento(f.minV), gotas: porta.gotas });
-    try { localStorage.setItem("cv-cuaderno", JSON.stringify(pags.slice(-12))); } catch (err) { reportar(err, "guardar en el cuaderno"); }
-    mostrarCuaderno();
+  $("b-cuaderno").addEventListener("click", proteger(() => C.abrir(), "cuaderno"));
+  $("b-guardar").addEventListener("click", proteger(() => guardarPagina(null), "guardar"));
+
+  // ---------------------------------------------------------------- Tlamatini: predice, prueba y compara, con los pasos de Guíame
+  const GUIA = crearGuiame({ listo: "", pasos: T.conPasos([
+    { id: "sal", titulo: "Agua con sal", texto: "", hecho: (s) => s.despegada },
+    { id: "llave", titulo: "Agua de la llave", texto: "", hecho: (s) => s.recuperada }]) });
+  // la tarjeta solo sale para predecir y comparar, nunca con una pieza en la mano; mientras se practica, la guía es la pista
+  const verTarjeta = () => {
+    const x = GUIA.G.activa ? GUIA.pasos[GUIA.G.paso] : null, oculta = !(x && (x.pide || x.acciones)) || !!arrastre;
+    if ($("pasos").hidden !== oculta) $("pasos").hidden = oculta;
+  };
+  function evaluarGuia() { const f = central.fis; GUIA.evaluar({ V: f.V, minimo: f.minV, despegada: f.despegada, recuperada: f.recuperada }); verTarjeta(); }
+  function empezarGuia() { GUIA.reiniciar(true); evaluarGuia(); }
+  let cambioAntes = "";
+  function alPasar(f) {                                   // en cada cuadro: solo actúa cuando algo cambió
+    if (GUIA.G.activa) verTarjeta();
+    const k = `${+f.despegada}${+f.recuperada}`;
+    if (k === cambioAntes) return;
+    cambioAntes = k; evaluarGuia();
+    if (UNIDAD) return;
+    if (f.recuperada) C.hallazgo("recuperada", { imagen: ocular, alt: "La célula llena otra vez", datos: medidas() });
+    else if (f.despegada) C.hallazgo("despegada", { imagen: ocular, alt: "La célula con lo de adentro despegado de su pared", datos: medidas() });
   }
-  $("b-cuaderno").addEventListener("click", proteger(mostrarCuaderno, "cuaderno"));
-  $("b-guardar").addEventListener("click", proteger(guardarPagina, "guardar"));
-  $("b-cerrar").addEventListener("click", () => $("cuaderno").close());
 
   // ---------------------------------------------------------------- ciclo
   const estadoEscena = () => ({
@@ -453,9 +501,11 @@ export async function iniciar(piel, { version }) {
   medirOcular(); piel.medir();
   requestAnimationFrame(cuadro);
   listo = true;
+  if (conGuia) empezarGuia();
 
   // gancho de las pruebas (pruebas/probar-look-dev.mjs): estado y dónde poner el dedo, en px de la página
   /** @type {any} */ (window).__sub = {
+    C, T, GUIA,
     listo: () => listo && entrada >= 1 && piel.lista(),
     completo: () => listo && entrada >= 1 && (piel.completa ? piel.completa() : piel.lista()),
     peorCaso: (si) => { peorCaso = !!si; },

@@ -53,6 +53,16 @@ Lo que se agregó en separación (23 dic), para mesas con varios instrumentos:
 10. El agua es una sola para los tres niveles (la malla de ligera): así ni el volumen ni el nivel dependen de la calidad.
 11. En deluxe, lo tejido y los granos van en `calca` (sin tinta): si no, quedan en una mancha café.
 
+Lo que se agregó al hacerla más rápida (23 dic; causa y medidas en `docs/fidelidad/separacion-rapida.md`):
+
+12. Orden de la red: portada y datos, luego el código, y el modelo cuando ya bajó el código de la página. Así baja mientras el código se prepara.
+13. Lo que se usa después se pide después: el código del mechero va con `import()` en la segunda etapa, y esa etapa se arma con el dedo
+    levantado, para no detener el giro.
+14. Ningún cuadro antes de que la mesa esté lista. Un cuadro a medias compila materiales y deja ocupada la tarjeta gráfica.
+15. Las piezas de la página que no cambian por dentro se juntan con `juntar()` del kit. En deluxe también se esconde su contorno junto.
+16. En ligera, en una mesa con muchas piezas, cada una lleva menos triángulos que en su propia página. El agua se copia entera (de su forma
+    sale el volumen) y las orillas se dejan fijas (`-slb`): si no, las cifras del vaso y «GAS LP» se deforman.
+
 **Decidido el 22 dic:** el aire que tiembla va en ligera y alta; en deluxe queda apagado, pendiente de A.
 
 ## Qué código propio se borra
