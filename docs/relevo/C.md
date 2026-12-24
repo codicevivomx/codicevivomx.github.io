@@ -24,7 +24,7 @@ C: tiene 27 GB libres (turno.mjs). Orden de Chrome en la PC: E, D («base lista�
 | | Qué | Comando |
 |---|---|---|
 | ~~P1a~~ | Separación, errores y motores | **pasó:** 33 bien, 0 fallas (24 dic, 16:17, `6154d18f`). Nueve capturas vistas a tamaño completo |
-| P1b | Separación, guía a 412: formada en la fila (`SOLO=guia`) | en `conectar/separacion`: `SOLO=errores,guia ANCHO=412 node plantilla/modelos/separacion/fuentes/captura-separacion.mjs` |
+| P1b | Separación, guía a 412 | primera corrida (24 dic, 16:44): 6 bien, 7 fallas, todas de la prueba: esperaba los nombres viejos de la predicción (`predice_queda`). La práctica avanzó bien 24 de 47 pasos; los otros 23 no corrieron. Prueba corregida en `36b3d306`; formada otra vez con `SOLO=ajustes,guia FOTOS=1 ANCHO=412` |
 | P2 | Balanza, prueba corta | `git switch conectar/balanza`; `CALIDAD=ligera SOLO=monedas,fisica,errores ANCHO=412 node plantilla/modelos/balanza/fuentes/captura-balanza.mjs` |
 | P3 | Balanza, lo demás | igual, con `SOLO=guia,tecnica` |
 | P4 | Cuadros por segundo de la flama, recorrido completo, sin tarjeta | poner `docs/carriles/C-pendiente/medir-flama.mjs` en una carpeta vacía y correr `node docs/carriles/C-pendiente/sesion-chrome.mjs <biblioteca-C-sep> <esa carpeta> 2` |
@@ -33,6 +33,7 @@ C: tiene 27 GB libres (turno.mjs). Orden de Chrome en la PC: E, D («base lista�
 - Flama (`e46ea1d7`): el rótulo de la llave alineado a la izquierda; y de «prende» al final, con el piso de nitidez 0.42 y los paneles lisos.
 - Separación (`6154d18f`): ya se vieron un «¿Por qué?» abierto (mojar el papel, primera parte) y cinco errores (rebosar, salpicar, brincar, cápsula rota, tarja). Sin ver: los otros ocho errores, que no toman captura, los demás «¿Por qué?» y la guía completa. Detalles de interfaz en el pedido 30. En el error de la tarja, la balanza tapa el lavabo en «Ver todo» a 412: el alumno lee el aviso pero casi no ve qué pasó.
 - Aviso de D (24 dic, 16:25), sin ver en Chrome: (a) separación, al esconderse la barra del navegador: 2 cuadros vacíos en la base; `conectar/separacion` ya mide dentro del ciclo, falta contarlos ahí con `probar-cuadro-vacio.mjs` (de la base de D). (b) Estado en dos renglones: «Controles alternativos» ya baja con las vistas en separación (`89d4786b`); en el mechero de la base se le pasó la regla a D. La entrada nueva del mechero no tiene ese choque: las vistas van dentro de «Más».
+- Separación, por mirar en las capturas de la guía: en el paso 25 la tarjeta de la predicción tapa casi toda la mesa, y «¿Por qué mojar el papel?» sigue a la vista cuando ya se va a evaporar.
 - «Deluxe» guardado en Ajustes abría en alta (aviso de G): corregido en separación (`98696f08`) y mechero (`f656fa80`). Sin ver en Chrome: guardar deluxe, volver a abrir y mirar cuál queda elegida. El mechero de la base de D conserva la versión anterior.
 - Balanza (`4757558b`): el paquete armado con la base de D, los nombres de práctica y muestra sin cortar, el espacio de «Mi cuaderno», los textos del «¿Por qué?» y las prácticas de sólido y polvo completas.
 - Todo: ningún celular real.
