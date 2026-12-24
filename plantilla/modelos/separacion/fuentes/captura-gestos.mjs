@@ -68,7 +68,12 @@ const E = (campo) => S(`E.${campo}`);
 const ST = () => S("estado()");
 const P = (que) => S(`pantalla("${que}")`);
 const PC = (c) => S(`pantallaControl("${c}")`);
-const C = (js) => evalua(`(() => { const c = __separacion.contenidos(); ${js}; return true; })()`);
+// 24 dic: los contenidos son de la mesa de Ollin. Aquí se pone lo que un paso anterior habría dejado; con «caliente», también el recipiente a esa temperatura
+const PON = (k, { agua = 0, sal = 0, arena = 0, caliente = null } = {}) => evalua(`(() => { const { OL } = __separacion.mesa(), id = { A: "vasoA", P: "papel", B: "vasoB", C: "capsula" }["${k}"], t = ${caliente};
+  OL.poner(id, { agua_g: ${agua}, disuelto_g: { sal: ${agua ? sal : 0} }, solido_g: { arena: ${arena}, sal: ${agua ? 0 : sal} }, ...(t === null ? {} : { temperatura_C: t }) });
+  if (t !== null) { OL.fuente(id, { potencia_W: (t - OL.ver(id).temperatura_C) * 51 * 0.84 / (OL.dtMs / 1000) }); OL.darPasos(1); OL.fuente(id, { potencia_W: 0 }); }
+  OL.darPasos(1); return true; })()`);
+const VACIAR = (k) => evalua(`(__separacion.mesa().tirar("${k}"), true)`);
 const errores = async (e) => (await S("sesion()")).errores[e] || 0;
 const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent");
 const vib = () => S("vibraciones()");
@@ -231,7 +236,7 @@ if (va("vasoA")) {
 
 // ---------------------------------------------------------------- inclinar · el filtrado a la cápsula
 if (va("vasoB")) {
-  await reinicia({ ...FILTRO, tela: "tripie", capsula: "tripie", filtrado_ok: true }); await C("c.A.partes = {}; c.A.disuelto = {}; c.A.solidos = {}; c.B.agregar('agua', 46); c.B.disuelto.sal = 9.5"); await vista("evaporar");
+  await reinicia({ ...FILTRO, tela: "tripie", capsula: "tripie", filtrado_ok: true }); await VACIAR("A"); await PON("B", { agua: 46, sal: 9.5 }); await vista("evaporar");
   await grabar("gesto-5-filtrado-a-capsula", async () => {
     let pos = await D.llevar("B", "vaso_filtrado");
     anota("filtrado · arrastrar el vaso hasta la cápsula", !!pos && (await S("manos().B.k")) === 1);
@@ -300,7 +305,7 @@ if (va("collarin")) {
 
 // ---------------------------------------------------------------- pellizcar · las pinzas y la cápsula
 if (va("pinzas")) {
-  await reinicia({ tela: "tripie", capsula: "tripie" }); await C("c.C.temperatura = 90; c.C.cristales.sal = 9.4"); await vista("pinzas");
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await PON("C", { caliente: 90, sal: 9.4 }); await vista("pinzas");
   { const a = await PC("pinzas"), b = await P("borde"); await D.baja(0, a.x, a.y); await w(50); await D.linea(0, a, b, 16); await D.sube(600); }
   anota("pinzas · arrastrarlas a la cápsula las deja abiertas en el borde (todavía no la sujetan)", (await E("pinzas")) === "junto", { pinzas: await E("pinzas") });
   await vista("llevar");
