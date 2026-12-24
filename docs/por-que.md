@@ -16,7 +16,7 @@ qué pasó, por qué y la regla. **Ninguna pieza está conectada.**
 - En el cel, mechero y separación tienen otra fila sobre los botones («Prepárate», «Controles alternativos», la lectura de los
   brazos). Al abrir el panel esa fila se quita y regresa al cerrar; con «Prepárate» o «Controles alternativos» desplegado, el
   botón espera. El renglón de ayuda (`#pista`) se quita mientras el botón está a la vista.
-- **Excepción, seguridad:** `huele_a_gas` sale abierto, con la instrucción completa, y se anuncia como alerta sin mover el foco.
+- **Excepción, seguridad:** `huele_a_gas` sale abierto, con la instrucción completa (aprobada el 23 dic; el mechero debe usar esas mismas palabras), y se anuncia como alerta sin mover el foco.
   La lista `SEGURIDAD` está en el componente, para que nadie la olvide al conectar.
 - Si el JSON no se puede leer, no sale nada y la práctica sigue.
 
@@ -31,11 +31,15 @@ qué pasó, por qué y la regla. **Ninguna pieza está conectada.**
 
 2. **Avisarle lo que pasa.** En `crearGuiame`: `alCambiarPaso: (n) => PQ.guia(pasos, n)`, con la misma lista de pasos. Donde la
    pieza cuenta cada error (`alEntrar` de `vigilarErrores` o junto a `sesion.error(id)`): `PQ.ocurrio("error", id)`. Al
-   reiniciar la práctica: `PQ.limpiar()`.
+   reiniciar la práctica: `PQ.limpiar()`. Si algún texto tiene `casos`, pasa también el estado: `crearPorQue({ pieza, estado: () => estado() })`.
 3. **Armar y probar.** `npm run armar`, la suite de la pieza y `probar-por-que.mjs`. En esa suite se quita la pieza de «ninguna está
    conectada», y el servidor de la suite de la pieza debe servir también `contenido/`. La copia para USB debe llevar esa carpeta.
 
 **Fuera de `.zona-conocer`** (una unidad con pasos propios): `crearPorQue({ pieza, en })`; el detalle está en la receta, §4.
+
+**Un texto que depende de lo que pasó** (`casos`, desde el 23 dic): `"casos": [{ "si": "<condición>", "que_paso": "…", "por_que": "…" }]`. Sale el
+primero que se cumple con el `estado` de la pieza; sin `estado`, el texto general. Lo usa `cuanto_recuperaste` (separación): no dice «un poco
+menos» si recuperó casi toda la sal.
 
 ## «sale» que la pieza todavía no avisa
 

@@ -1,8 +1,7 @@
 {
-  "conectado": false,
   "misterios": [
     {
-      "pieza": "mechero", "nombre": "Mechero de Bunsen", "archivo": "plantilla/datos-instrumentos/mechero.json",
+      "pieza": "mechero", "conectado": false, "nombre": "Mechero de Bunsen", "archivo": "plantilla/datos-instrumentos/mechero.json",
       "misterio": {
         "titulo": "¿Dónde quema más una flama?",
         "texto": "Una flama azul esconde otra más chica adentro, con forma de cono. Si metes un alambre con unas pinzas, en un punto se pone rojo de tan caliente. ¿Dónde está ese punto?"
@@ -40,7 +39,7 @@
       ]
     },
     {
-      "pieza": "separacion", "nombre": "Separación de mezclas", "archivo": "plantilla/datos-instrumentos/separacion.json",
+      "pieza": "separacion", "conectado": false, "nombre": "Separación de mezclas", "archivo": "plantilla/datos-instrumentos/separacion.json",
       "misterio": {
         "titulo": "¿Cómo sacas la sal del agua?",
         "texto": "Revuelves sal en agua y deja de verse, pero sigue ahí. En Guerrero Negro, Baja California Sur, la sacan del agua de mar con el sol y el viento. ¿Cómo la sacarías tú?"
@@ -67,7 +66,7 @@
       ]
     },
     {
-      "pieza": "balanza", "nombre": "Balanza de triple brazo", "archivo": "plantilla/datos-instrumentos/balanza.json",
+      "pieza": "balanza", "conectado": false, "nombre": "Balanza de triple brazo", "archivo": "plantilla/datos-instrumentos/balanza.json",
       "misterio": {
         "titulo": "¿Cuánto pesan diez pesos?",
         "texto": "Traes diez pesos en la bolsa. Puede ser una moneda de diez o diez monedas de un peso. Con las dos compras lo mismo. ¿También pesan lo mismo?"
@@ -81,13 +80,17 @@
             { "texto": "Diez monedas de un peso juntas", "si": "masa_muestra * 10 > 10.4" },
             { "texto": "Las dos cosas pesan igual", "si": "masa_muestra * 10 entre 10.3 y 10.4" }
           ],
-          "porque": "Una moneda de un peso tiene casi 4 gramos: diez juntas son casi 40. La de diez pesos tiene poco más de 10. Valer más no es pesar más.",
-          "en_la_pieza": "La de diez marca 10.3 g. La de un peso marca casi 4 g (tiene 3.95); por diez son 39.5 g.",
+          "porque": "La masa de una moneda de un peso es de casi 4 gramos: diez juntas, casi 40. La de diez pesos, poco más de 10. Valer más no es tener más masa.",
+          "en_la_pieza": "La masa de la de diez es 10.3 g. La de un peso, casi 4 g (3.95); por diez son 39.5 g.",
           "al_comparar": { "masa_muestra": 3.95 }
         }
       ],
-      "pasos_nuevos": ["moneda_10", "moneda_1"],
-      "nota": "La guía de hoy deja pesar cualquier cosa. Hace falta una práctica corta: pesar una moneda de $10 y luego una de $1 (las dos ya están en la pieza).",
+      "donde": "practicas.monedas.guia",
+      "pasos_nuevos": [
+        { "id": "moneda_10", "titulo": "Moneda de $10", "texto": "Lleva la moneda de diez pesos con el dedo hasta el centro del platillo.", "textos": [{ "si": "muestra == moneda_10", "texto": "Desliza las pesas, de la grande a la chica, hasta que el fiel quede en la raya del cero. Lo que suman es la masa de la moneda." }], "apunta": "balanza_platillo", "se_cumple": "muestra == moneda_10 y en_cero durante 1 s" },
+        { "id": "moneda_1", "titulo": "Moneda de $1", "texto": "Regresa la moneda de diez a la mesa y lleva una de un peso al platillo.", "textos": [{ "si": "muestra == moneda_1", "texto": "Desliza la pesa más chica hasta que el fiel quede en la raya del cero. Lee la masa de esta moneda." }], "apunta": "balanza_platillo", "se_cumple": "muestra == moneda_1 y en_cero durante 1 s" }
+      ],
+      "nota": "La guía de hoy deja pesar cualquier cosa. Hace falta una práctica corta, «Pesar dos monedas»: estos dos pasos y al final los de siempre, «quitar» y «guardar».",
       "sep": { "id": "qui-2", "procesos": [2] },
       "datos": [
         ["La moneda de $10 tiene 10.329 g", ["banxico_10"]],
@@ -95,7 +98,7 @@
       ]
     },
     {
-      "pieza": "estereoscopio", "nombre": "Microscopio estereoscópico", "archivo": "plantilla/interactivos/estereoscopio/estereoscopio.json",
+      "pieza": "estereoscopio", "conectado": false, "nombre": "Microscopio estereoscópico", "archivo": "plantilla/interactivos/estereoscopio/estereoscopio.json",
       "misterio": {
         "titulo": "¿De qué color es una hormiga?",
         "texto": "En el piso, una hormiga parece un puntito negro. Este aparato la hace ver 20 veces más grande. Tiene una luz arriba y otra abajo. ¿Con cuál verás sus colores?"
@@ -126,8 +129,12 @@
           "al_comparar": { "aumento": 4, "campo_mm": 5 }
         }
       ],
-      "pasos_nuevos": ["luz_abajo"],
-      "nota": "Hace falta un paso al principio, antes de «placa»: prender solo la luz de abajo con la placa de cristal. Hoy eso cuenta como el error «silueta»; en ese paso no debe contar.",
+      "donde": "guia, antes de «placa»",
+      "pasos_nuevos": [
+        { "id": "luz_abajo", "titulo": "Luz de abajo", "corto": "Abajo", "texto": "Toca la placa (el disco de la base donde va la muestra) hasta dejar la de cristal.", "textos": [{ "si": "placa == cristal", "texto": "Toca el botón «LUZ ABAJO», al frente de la base: la luz sube por el cristal." }], "apunta": "estereo_interruptor_abajo", "se_cumple": "placa == cristal y luz_abajo y no luz_arriba" },
+        { "id": "apaga_abajo", "titulo": "Apaga la de abajo", "corto": "Apagar", "texto": "Apaga la luz de abajo con el mismo botón, al frente de la base.", "apunta": "estereo_interruptor_abajo", "se_cumple": "no luz_abajo" }
+      ],
+      "nota": "Con solo la luz de abajo, hoy cuenta el error «silueta». En «luz_abajo», en su comparación y en «apaga_abajo» no debe contar. «apaga_abajo» va para que la placa blanca no cause el error «placa_opaca».",
       "sep": { "id": "bio-8", "procesos": [], "nota": "Ningún proceso de este contenido pide ver animales completos con poco aumento. Ya lo teníamos anotado en docs/siguientes-piezas.md." },
       "datos": [
         ["La luz de abajo atraviesa lo delgado; la de arriba rebota en lo que no deja pasar luz", ["wiki_estereo", "fsu_estereo"]],
@@ -137,7 +144,7 @@
       "duda": "El largo de la hormiga (8 mm) es estimado: la foto no trae escala. Al alumno no se le dice."
     },
     {
-      "pieza": "ph", "nombre": "Indicador de pH", "archivo": "plantilla/datos-instrumentos/ph.json",
+      "pieza": "ph", "conectado": true, "nombre": "Indicador de pH", "archivo": "plantilla/datos-instrumentos/ph.json",
       "misterio": {
         "titulo": "¿Quién gana: el vinagre o el bicarbonato?",
         "texto": "Al juntarlos sale espuma, como en los volcanes de la feria de ciencias. El vinagre es un ácido. El bicarbonato es lo contrario: una base. Cuando se acaba la espuma, ¿quién ganó?"
@@ -152,7 +159,7 @@
             { "texto": "8: gana el bicarbonato", "si": "lectura_vaso >= 8" }
           ],
           "porque": "El ácido y la base se van gastando uno al otro. Eso se llama neutralizar. Las burbujas son un gas que se forma y se va.",
-          "en_la_pieza": "Con 10 gotas de vinagre y 20 de bicarbonato, la tira marca 6.",
+          "en_la_pieza": "Con 10 gotas de vinagre y 20 de bicarbonato, la tira marca 6 (cálculo de la pieza).",
           "al_comparar": { "lectura_vaso": 6 }
         }
       ],
@@ -161,10 +168,11 @@
         ["El vinagre tiene un pH de 2.9", ["libre_ph"]],
         ["El bicarbonato en agua tiene un pH cercano a 8.3", ["pubchem_bicarbonato"]],
         ["Un ácido con bicarbonato da agua, una sal y un gas (dióxido de carbono)", ["os_neutralizar"]]
-      ]
+      ],
+      "duda": "El 6 de la mezcla es un cálculo de la pieza, no una medida. La pregunta solo dice «entre 3 y 8»."
     },
     {
-      "pieza": "probeta", "nombre": "Probeta", "archivo": "plantilla/datos-instrumentos/probeta.json",
+      "pieza": "probeta", "conectado": true, "nombre": "Probeta", "archivo": "plantilla/datos-instrumentos/probeta.json",
       "misterio": {
         "titulo": "¿Cómo mides una piedra?",
         "texto": "Una caja se mide con una regla. Pero una piedra está chueca por todos lados. Solo tienes agua y una probeta, que es un tubo con rayas. ¿Cómo sabrías cuánto espacio ocupa?"
@@ -178,7 +186,7 @@
             { "texto": "Subirá a 59", "si": "nivel entre 54 y 66" },
             { "texto": "Subirá a 74", "si": "nivel > 66" }
           ],
-          "porque": "La piedra ocupa un lugar y empuja el agua hacia arriba. El agua sube según lo que ocupa la piedra, no según lo que pesa.",
+          "porque": "La piedra ocupa un lugar y empuja el agua hacia arriba. El agua sube según lo que ocupa la piedra, no según su masa.",
           "en_la_pieza": "El agua sube de 50 a 59 mL: la piedra ocupa 9 mL.",
           "al_comparar": { "nivel": 59 }
         }
@@ -191,7 +199,7 @@
       "duda": "La piedra (24 g y 9 mL) es un ejemplo de la pieza, no una piedra que hayamos medido."
     },
     {
-      "pieza": "dinamometro", "nombre": "Dinamómetro", "archivo": "plantilla/datos-instrumentos/peso-y-masa.json",
+      "pieza": "dinamometro", "conectado": true, "nombre": "Dinamómetro", "archivo": "plantilla/datos-instrumentos/peso-y-masa.json",
       "misterio": {
         "titulo": "Mismo tamaño, ¿mismo peso?",
         "texto": "Dos cilindros de metal son del mismo tamaño. Uno es de aluminio. El otro es de latón, un metal dorado. Si los cargas con los ojos cerrados, ¿sabrías cuál es cuál?"
@@ -230,7 +238,7 @@
       "duda": "El tamaño de los cilindros es un ejemplo de la pieza; sus masas salen de ese tamaño y de la densidad."
     },
     {
-      "pieza": "termometro", "nombre": "Termómetro", "archivo": "plantilla/datos-instrumentos/termometro.json",
+      "pieza": "termometro", "conectado": true, "nombre": "Termómetro", "archivo": "plantilla/datos-instrumentos/termometro.json",
       "misterio": {
         "titulo": "¿Hasta dónde se calienta el agua?",
         "texto": "Dejas una olla destapada en la lumbre. El agua hierve y hierve. Si la dejas más y más tiempo, ¿llegará a 200 grados?"
@@ -244,9 +252,9 @@
             { "texto": "A 100 exactos", "si": "ebullicion entre 99 y 101" },
             { "texto": "Después de pasar de 100", "si": "ebullicion > 101" }
           ],
-          "porque": "En un lugar alto, el aire aprieta menos el agua. Por eso hierve a menos grados. En la playa hierve a 100.",
-          "en_la_pieza": "El agua hierve a 93 °C.",
-          "al_comparar": { "ebullicion": 93 }
+          "porque": "En un lugar alto, el aire aprieta menos el agua. Por eso hierve a menos grados. En la playa hierve cerca de 100.",
+          "en_la_pieza": "El agua hierve a unos 92 °C, igual que en el mechero. El número sale de la altura del lugar elegido en Ajustes; sin elegir, la Ciudad de México. Si el lugar está cerca del nivel del mar, esta pregunta no sale.",
+          "al_comparar": { "ebullicion": 92.4 }
         },
         {
           "id": "sigue", "antes_de": "anotar", "compara_tras": "concluir",
@@ -257,8 +265,8 @@
             { "texto": "Empezará a bajar", "si": "temperatura_del_agua < ebullicion - 0.5" }
           ],
           "porque": "Al hervir, el calor ya no sube la temperatura: convierte el agua en vapor. Por eso el agua de esa olla nunca llega a 200 grados.",
-          "en_la_pieza": "El termómetro sube hasta 93 °C y ahí se queda mientras el agua hierve.",
-          "al_comparar": { "temperatura_del_agua": 93, "ebullicion": 93 }
+          "en_la_pieza": "El agua sube hasta unos 92 °C y ahí se queda mientras hierve. Cerca del mar, hasta cerca de 100.",
+          "al_comparar": { "temperatura_del_agua": 92.4, "ebullicion": 92.4 }
         }
       ],
       "sep": { "id": "fis-4", "procesos": [1, 2] },
@@ -267,7 +275,7 @@
         ["En lugares altos hierve a menos de 100 °C: a unos 3000 m, cerca de 90 °C", ["os_hervir", "vinas"]],
         ["La Ciudad de México está a 2,240 m sobre el nivel del mar", ["wiki_cdmx"]]
       ],
-      "duda": "Los 93 °C exactos son un cálculo de la pieza, sin medición publicada. La pregunta solo dice «antes de 100», y eso sí tiene fuente."
+      "duda": "Los 92.4 °C son un cálculo con la altura del lugar (atmósfera estándar y tabla de vapor), no una medida. La pregunta solo dice «antes de 100», y eso sí tiene fuente."
     }
   ],
   "fuentes": {

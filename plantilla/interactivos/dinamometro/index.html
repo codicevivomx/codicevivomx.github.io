@@ -14,6 +14,9 @@
 <!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio de la práctica -->
 <link rel="stylesheet" href="../kit/demo.css">
 <link rel="stylesheet" href="../kit/tema.css">
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../kit/cuaderno.css">
+<link rel="stylesheet" href="../kit/tlamatini.css">
 <link rel="stylesheet" href="dinamometro.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -22,6 +25,7 @@
 </script>
 <!-- armado:inicio entrada="dinamometro.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/dinamometro.js">
+<link rel="modulepreload" href="armado/parte-KZV7QXFI.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./dinamometro.js" : "./armado/dinamometro.js");</script>
 <!-- armado:fin -->
 </head>
@@ -148,6 +152,7 @@
         <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
         <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>
       </div>
+      <div id="resumen-cuaderno" class="prueba-botones"></div>
       <button id="resumen-cerrar" class="cerrar" type="button" aria-label="Cerrar el resumen">×</button>
     </div>
   </section>

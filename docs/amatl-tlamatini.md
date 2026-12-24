@@ -10,6 +10,7 @@
 | Qué guarda | `tipo` | Ejemplo |
 |---|---|---|
 | Dibujo | `dibujo` | lo que trazó con el dedo |
+| Red | `red` | quién se come a quién, con flechas de tres trazos: completa, a rayas y de puntos (`C.red`) |
 | Foto del ocular | `foto` | el campo a 40× |
 | Medición | `medicion` | Masa: 43.4 g |
 | Clasificación | `clasificacion` | los grupos que armó y con qué característica lo decidió |
@@ -56,6 +57,7 @@ Va en el `.json` de la pieza. Sin la clave `tlamatini`, Guíame es exactamente e
 - Si ninguna opción se cumplió, lo dice y no inventa un resultado.
 - Si el alumno ya hizo el experimento, no se le pide adivinar.
 - Con `"repetible": true` y sin `antes_de`, la predicción va fuera de Guíame y se repite cuantas veces quiera el alumno (`T.repetir`).
+- Con `"no_se_sabe": true` (o una condición), la comparación dice «todavía no se sabe» y no marca acierto ni error (`coincide: null`).
 - Lo mal escrito no sale en pantalla: queda en `T.sinEntender` y `T.faltan`, y la suite de la pieza debe exigirlos vacíos.
 
 **Recordar (opcional).** Con `recordar`, lo predicho y su resultado quedan en este aparato (`cv-tlamatini:<pieza>`) y siguen al recargar.
@@ -72,7 +74,10 @@ esperabas, y así se descubre» y no se anota como error.
 3. Que las opciones no se encimen y cubran lo que puede pasar.
 4. `porque`: una o dos frases, con su fuente en la ficha si lleva un dato.
 
-## 4. Cómo se conectará cada pieza (no está hecho)
+## 4. Cómo se conecta cada pieza
+
+Conectadas el 23 dic 2026: pH, probeta, dinamómetro y termómetro. Faltan mechero, separación, balanza y estereoscopio (carril C).
+Los misterios se escriben en `contenido/misterios/misterios.json` y `revisar.mjs --piezas` los copia al archivo de cada pieza.
 
 **Cuaderno, igual en todas:**
 

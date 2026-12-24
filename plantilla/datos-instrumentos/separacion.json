@@ -261,5 +261,35 @@
     ]
   },
   "orden_guiame": null,
-  "arranque_guia": { "nota": "Guíame empieza con todo en su lugar: pesas en cero, frascos tapados, probeta vacía, papel filtro plano, anillo arriba, tela en la mesa y el mechero apagado" }
+  "arranque_guia": { "nota": "Guíame empieza con todo en su lugar: pesas en cero, frascos tapados, probeta vacía, papel filtro plano, anillo arriba, tela en la mesa y el mechero apagado" },
+
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿Cómo sacas la sal del agua?",
+      "texto": "Revuelves sal en agua y deja de verse, pero sigue ahí. En Guerrero Negro, Baja California Sur, la sacan del agua de mar con el sol y el viento. ¿Cómo la sacarías tú?"
+    },
+    "predicciones": [
+      {
+        "id": "capsula",
+        "antes_de": "pasar",
+        "compara_tras": "secar",
+        "pregunta": "El agua que pasó por el papel se ve limpia. La vas a calentar hasta que se acabe. ¿Qué quedará en el platito de porcelana?",
+        "opciones": [
+          {
+            "texto": "Nada: la sal se quedó en el papel, con la arena",
+            "si": "costra_g < 0.1"
+          },
+          {
+            "texto": "Sal revuelta con un poco de arena",
+            "si": "costra_g >= 0.1 y filtrado_turbio"
+          },
+          {
+            "texto": "Solo sal",
+            "si": "costra_g >= 0.1 y no filtrado_turbio"
+          }
+        ],
+        "porque": "La sal disuelta está en pedacitos tan chicos que pasan por el papel. La arena no pasa. Luego el agua se va como vapor y la sal se queda."
+      }
+    ]
+  }
 }

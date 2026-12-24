@@ -22,7 +22,8 @@ import { crearSonido } from "../kit/caquiztli.js";
 const SON = crearSonido({ pieza: "probeta" });
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { crearLiquido, crearChorro, verter } from "../kit/liquido.js";
@@ -605,12 +606,22 @@ function empezarDe(arr) {
   ERRORES?.reiniciar();
   cambio();
 }
+// Tlamatini (misterio y predicciones) y Amatl (cuaderno): docs/amatl-tlamatini.md
+let T = null, C = null;
+function prepararMotores() {
+  C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
+  T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "probeta", cambio,
+    alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
+}
+const misterio = () => T.misterio({ alInvestigar: () => abrirGuia(true) });
 function prepararKit() {
   LECTURA = L.errores.filter((e) => e.al_responder && e.f);
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
   sesion = crearSesion("probeta-sesion-v1", contados);
   window.__sesion = sesion;
   ERRORES = vigilarErrores(L.errores.filter((e) => !e.al_responder), { sesion, alEntrar: alEntrarError });
+  prepararMotores();
+  L.guiame = T.conPasos(L.guiame);
   GUIAME = crearGuiame({
     pasos: L.guiame, sesion, arranque: L.arranqueGuia, aplicar: (a) => empezarDe(a),
     responder: (variable, v) => responder(v),
@@ -983,8 +994,8 @@ function cuadro(t) {
   sincronizarUI(s);
   actualizarModelo(t, dt);
   if (E.modo === "normal" && vistaNormal === "escala" && !orbitado && !viaje) ponerCamara(poseVista("escala"));
-  // en la lectura de cerca, un paso que se hace en la mesa (verter, inclinar, la piedra) regresa solo a la mesa
-  if (E.modo === "ocular" && guiaActual && CONTROLES_3D.has(guiaActual.control)) { if (!tCerrar) tCerrar = t + 1800; else if (t >= tCerrar) cerrarOcular(); sucio = true; }
+  // en la lectura de cerca, un paso que se hace en la mesa (verter, inclinar, la piedra) o que se lee en la tarjeta regresa solo a la mesa
+  if (E.modo === "ocular" && guiaActual && (CONTROLES_3D.has(guiaActual.control) || !guiaActual.control)) { if (!tCerrar) tCerrar = t + 1800; else if (t >= tCerrar) cerrarOcular(); sucio = true; }
   else tCerrar = 0;
   const pista = E.pistaGotero > t ? "gotero" : null;
   const control = guiaActual?.control || pista;
@@ -994,7 +1005,7 @@ function cuadro(t) {
   const sel = guiaActual && GUIA_HTML[E.modo === "ocular" ? "ocular" : "normal"][guiaActual.control];
   if (sel) document.querySelector(sel)?.classList.add("guiada");
   $("o-pista-guia").textContent = guiaActual ? guiaActual.texto : pistaLectura(s);
-  if (oCampo) campoOcular(E.modo === "ocular" ? guiaActual : null);
+  if (oCampo) campoOcular(E.modo === "ocular" && guiaActual?.control ? guiaActual : null);
   // en la mesa, el campo para escribir de un paso que se lee de cerca no se muestra (la tarjeta crece y tapa la mesa en cel)
   if (guiaActual) $("paso-acciones").hidden = !!guiaActual.pide && E.modo === "normal" && !$("paso-acciones").querySelector("button:not([type=submit])");
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
@@ -1057,7 +1068,7 @@ function iniciar() {
         { dibujo: "girar", titulo: "Gíralo y acércate", texto: "Arrastra con un dedo para darle la vuelta. Con dos dedos lo acercas o lo alejas. Si te pierdes, toca dos veces o «Ver todo»." },
         { dibujo: "mover", titulo: "Se usa con tu mano", texto: "Deja el dedo sobre el vaso con agua: se inclina y vierte en la probeta. Arrastra la boca de la probeta para inclinarla." },
         { dibujo: "guia", titulo: "¿Primera vez? Toca «Guíame»", texto: "Te dice qué pieza tocar, paso a paso, y una flecha te la señala." },
-      ] });
+      ], alCerrar: misterio });
     });
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
@@ -1123,7 +1134,7 @@ $("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
 $("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
-$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); T.olvidar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
 addEventListener("keydown", (e) => {
@@ -1137,6 +1148,7 @@ window.__probeta = {
   campoDebe: () => vigia.debe(),
   E, G, estado, abrirOcular, cerrarOcular, inclinar, ponerDePie, revisar, protector, sostenerVaso, verterYa, goteroEmpezar, goteroSacar, goteroSoltar,
   unaGota, meterSolido, moverOjos, responder, abrirGuia, abrirCajon, abrirFoto, abrirRespuesta, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
+  tlamatini: () => T, cuaderno: () => C,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), seleccion: () => RES?.actual()?.nombre || null,
   fichas: () => FICHAS.length,

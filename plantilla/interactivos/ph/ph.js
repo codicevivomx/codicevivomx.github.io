@@ -24,7 +24,8 @@ const SON = crearSonido({ pieza: "ph" });
 
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { crearLiquido, materialMancha, mojar, pasoMancha, secarMancha } from "../kit/liquido.js";
@@ -786,6 +787,14 @@ function textoHasta7(s) {
   return "Toca tu respuesta abajo de la carta para anotarla.";
 }
 const resolver = (c, s) => (c === "gotero" ? (s.gotero_fuera !== "nada" ? `gotero_${s.gotero_fuera}` : null) : c);
+// Tlamatini (misterio y predicciones) y Amatl (cuaderno): docs/amatl-tlamatini.md
+let TL = null, C = null;
+function prepararMotores() {
+  C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
+  TL = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "ph", cambio,
+    alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
+}
+const misterio = () => TL.misterio({ alInvestigar: () => abrirGuia(true) });
 function prepararKit() {
   LECTURA = L.errores.filter((e) => e.al_responder && e.f);
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
@@ -798,6 +807,8 @@ function prepararKit() {
     else p.control = () => fijo;
     if (p.id === "hasta_7") p.texto = textoHasta7;
   }
+  prepararMotores();
+  L.guiame = TL.conPasos(L.guiame);
   GUIAME = crearGuiame({
     pasos: L.guiame, sesion, arranque: L.arranqueGuia, aplicar: (a) => empezarDe(a),
     listo: "Mediste como en el laboratorio: una tira nueva para cada sustancia, una sola gota y comparando enseguida. Y neutralizaste el vinagre con bicarbonato.",
@@ -1363,7 +1374,7 @@ function iniciar() {
         { dibujo: "girar", titulo: "Gíralo y acércate", texto: "Arrastra con un dedo para darle la vuelta a la mesa. Con dos dedos la acercas o la alejas. Si te pierdes, toca dos veces o «Ver todo»." },
         { dibujo: "mover", titulo: "Se usa con tu mano", texto: "Toca el envase blanco para sacar una tira. Toca un frasco para sacar su gotero y tócalo para dejar caer una gota." },
         { dibujo: "guia", titulo: "¿Primera vez? Toca «Guíame»", texto: "Te dice qué pieza tocar, paso a paso, y una flecha te la señala." },
-      ] });
+      ], alCerrar: misterio });
     });
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
@@ -1399,7 +1410,7 @@ $("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
 $("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
-$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); TL.olvidar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
 addEventListener("keydown", (e) => {
@@ -1413,6 +1424,7 @@ window.__ph = {
   campoDebe: () => vigia.debe(),
   E, G, T, P, TIRA, FR, VC, estado, empezarDe, abrirCerca, cerrarCerca, anotar, nuevaTira, tirarTira, sacarGotero, regresarGotero, medirVaso, unaGotaDe, ponerEnCarta,
   abrirGuia, abrirTabla, abrirCajon, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso, ordenar,
+  tlamatini: () => TL, cuaderno: () => C,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), seleccion: () => RES?.actual()?.nombre || null,
   fichas: () => FICHAS.length,

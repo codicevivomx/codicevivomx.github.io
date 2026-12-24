@@ -763,5 +763,56 @@
       "anillo de dioptrías ± 5 (ficha AmScope SE306R; la del VE-S1 no lo dice)",
       "distancia entre los ojos a los 12–14 años (60 mm)"
     ]
+  },
+
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿De qué color es una hormiga?",
+      "texto": "En el piso, una hormiga parece un puntito negro. Este aparato la hace ver 20 veces más grande. Tiene una luz arriba y otra abajo. ¿Con cuál verás sus colores?"
+    },
+    "predicciones": [
+      {
+        "id": "luz",
+        "antes_de": "luz_abajo",
+        "compara_tras": "luz_abajo",
+        "pregunta": "Vas a prender solo la luz de abajo. ¿Cómo se verá la hormiga?",
+        "opciones": [
+          {
+            "texto": "Negra, como una sombra",
+            "si": "luz_abajo y no luz_arriba y muestra == hormiga"
+          },
+          {
+            "texto": "Con todos sus colores",
+            "si": "luz_arriba"
+          },
+          {
+            "texto": "Transparente, como en una radiografía",
+            "si": "luz_abajo y no luz_arriba y muestra == hoja"
+          }
+        ],
+        "porque": "Su cuerpo tapa la luz que viene de abajo. Para ver sus colores, la luz debe llegar de arriba y rebotar hasta tus ojos."
+      },
+      {
+        "id": "aumento",
+        "antes_de": "aumento4",
+        "compara_tras": "afina",
+        "pregunta": "A 20 aumentos, la hormiga cabe completa en el círculo. Si la pones a 40, ¿qué verás?",
+        "opciones": [
+          {
+            "texto": "La hormiga completa, más grande",
+            "si": "aumento == 4 y campo_mm >= 8"
+          },
+          {
+            "texto": "Lo mismo que antes",
+            "si": "aumento == 2"
+          },
+          {
+            "texto": "Solo una parte, más grande",
+            "si": "aumento == 4 y campo_mm < 8"
+          }
+        ],
+        "porque": "Al doble de aumento, en el círculo cabe la mitad de ancho. Ves más detalle, pero menos hormiga."
+      }
+    ]
   }
 }

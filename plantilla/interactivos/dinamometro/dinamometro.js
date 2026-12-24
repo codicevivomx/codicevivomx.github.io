@@ -25,7 +25,8 @@ const S = crearSonido({ pieza: "dinamometro" });
 reflejarEnPagina();
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { campoRespuesta } from "../kit/respuesta.js";
@@ -469,6 +470,14 @@ const DINAMICOS = new Set(["cero", "colgar", "al_platillo", "equilibrar", "leer_
 const VISTA_PASO = { cero_cerca: "completa", cero: "dinamometro", colgar: "completa", ver_cerca: "completa", al_platillo: "completa",
   equilibrar: "balanza", cerca_balanza: "completa", regresar: "completa", colgar_laton: "completa", ver_cerca2: "completa",
   al_platillo2: "completa", equilibrar2: "balanza", cerca_balanza2: "completa", quitar: "completa", guardar: "balanza" };
+// Tlamatini (misterio y predicciones) y Amatl (cuaderno): docs/amatl-tlamatini.md
+let T = null, C = null;
+function prepararMotores() {
+  C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
+  T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "dinamometro", cambio,
+    alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
+}
+const misterio = () => T.misterio({ alInvestigar: () => abrirGuia(true) });
 function prepararKit() {
   LECTURA = L.errores.filter((e) => e.al_responder && e.f);
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
@@ -480,6 +489,8 @@ function prepararKit() {
     p.control = DINAMICOS.has(p.id) ? (s) => controlDinamico(p.id, s) : () => (CONSECUENCIA.cero > performance.now() ? controlDinamico("cero", estado()) : fijo);
   }
   let pasoAntes = -1;
+  prepararMotores();
+  L.guiame = T.conPasos(L.guiame);
   GUIAME = crearGuiame({
     pasos: L.guiame, sesion, arranque: L.arranqueGuia, aplicar: (a) => empezarDe(a),
     responder: (variable, v) => responder(variable, v),
@@ -985,7 +996,7 @@ function iniciar() {
         { dibujo: "girar", titulo: "Gíralo y acércate", texto: "Arrastra con un dedo para darle la vuelta a la mesa. Con dos dedos la acercas o la alejas. Si te pierdes, toca dos veces o «Ver todo»." },
         { dibujo: "mover", titulo: "Se usa con tu mano", texto: "Arrastra un cilindro hasta el gancho del dinamómetro o hasta el platillo de la balanza. Toca el tubo para leerlo de cerca." },
         { dibujo: "guia", titulo: "¿Primera vez? Toca «Guíame»", texto: "Te dice qué pieza tocar, paso a paso, y una flecha te la señala." },
-      ] });
+      ], alCerrar: misterio });
     });
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
@@ -1015,7 +1026,7 @@ $("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
 $("prueba-cerrar").addEventListener("click", () => { PRUEBA?.abrir(false); mostrarCampoReto(); });
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
-$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); T.olvidar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
 addEventListener("keydown", (e) => {
@@ -1031,6 +1042,7 @@ window.__dinamometro = {
   campoDebe: () => vigia.debe(),
   E, OB, DISCO, FIEL, estado, empezarDe, ponerEn, aMesa, todoAMesa, moverCero, jalar, soltarJalon, moverPesa, responder,
   abrirGuia, abrirTabla, abrirCajon, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
+  tlamatini: () => T, cuaderno: () => C,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), seleccion: () => RES?.actual()?.nombre || null,
   fichas: () => FICHAS.length, vista: () => vistaNormal, guiasListas: () => GUIAS_LISTAS, viajando: () => !!viaje,

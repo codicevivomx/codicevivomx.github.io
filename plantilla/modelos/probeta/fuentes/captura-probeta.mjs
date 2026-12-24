@@ -17,6 +17,7 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -30,7 +31,7 @@ mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
 const srv = createServer((q, r) => {
   const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = u.startsWith("/probeta/") ? join(PAGINA, u.slice(9)) : join(SITIO, u);
+  const f = u.startsWith("/probeta/") ? join(PAGINA, u.slice(9)) : join(SITIO, /^\/(interfaz|pagina)\//.test(u) ? ".." : "", u);      // la interfaz 1.0 y su letra viven junto a interactivos/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
@@ -288,6 +289,7 @@ async function revisarPaso0(n, ancho) {
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-${String(g.paso + 1).padStart(2, "0")}-${g.id}.png`);
 }
 async function hastaQue(cond, ms = 15000) { for (let t = 0; t < ms; t += 100) { if (await cond()) return true; await w(100); } return false; }
+const TLA = pruebaTlamatini({ evalua, gancho: "__probeta", anota, foto: (n) => foto(`${n}.png`) });
 async function guiaCompleta(ancho, alto) {
   REV = crearRevisor({ cdp, evalua, gancho: "__probeta", campos: ["#campo"] });   // 10 dic: el revisor en los tres anchos, todos con DPR 3
   await guiaCompleta0(ancho, alto);
@@ -323,6 +325,7 @@ async function guiaCompleta0(ancho, alto) {
   await hastaQue(async () => (await E("modo")) === "normal", 4000);
   await revisarPaso(7, ancho);
   { const p = await T('pantalla("probeta")'); await arrastrar(p.x, p.y, -110, 30); }
+  await TLA.predice("nivel", 2, `${ancho}: `);
   await revisarPaso(8, ancho);
   { const s = await T('pantalla("solido")'), b = await T('pantalla("boca")'); await arrastrar(s.x, s.y, b.x - s.x, b.y - s.y, 16); await w(1400); }
   await revisarPaso(9, ancho);
@@ -341,6 +344,7 @@ async function guiaCompleta0(ancho, alto) {
   await hastaQue(async () => (await paso()) === "leer2", 4000);
   await revisarPaso(12, ancho);
   await escribirGuia(9, "#o-campo");
+  await TLA.compara("nivel", 1, { nombre: `${ancho}: `, guardar: true });
   await hastaQue(async () => (await paso()) === "vaciar", 3000);
   if ((await E("modo")) === "ocular") await evalua("__probeta.cerrarOcular()");
   await w(600);
@@ -353,14 +357,20 @@ async function guiaCompleta0(ancho, alto) {
   await tocarProbeta("base");
   await w(800);
   const g = await T("guia()");
-  anota(`${ancho}: Guíame completa con toques reales (15 pasos, sin derramar)`, g.paso === g.de && !(await E("derramado")), { g, derramado: await E("derramado"), err: (await T("sesion()")).errores });
+  anota(`${ancho}: Guíame completa con toques reales (17 pasos, sin derramar)`, g.paso === g.de && !(await E("derramado")), { g, derramado: await E("derramado"), err: (await T("sesion()")).errores });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-lista.png`);
 }
 if (va("guia")) {
   await guiaCompleta(412, 915);
-  anota("Guíame cuenta los 15 pasos en la evidencia", (await T("sesion()")).pasos >= 15);
+  anota("Guíame cuenta los 17 pasos en la evidencia", (await T("sesion()")).pasos >= 17);
 }
 if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) await guiaCompleta(a, h);
+// ---------------------------------------------------------------- el misterio (Tlamatini) y el cuaderno (Amatl)
+if (va("tlamatini")) {
+  await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio
+  await evalua("document.getElementById('empezar').click()");
+  await TLA.misterio("cel-misterio");
+}
 
 // ---------------------------------------------------------------- lectura de cerca: paralaje, controles alternativos, lectura real
 if (va("lectura")) {

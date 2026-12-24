@@ -25,7 +25,7 @@
         "error": "fuga"
       },
       "titulo": "Huele a gas: ¿qué hago?",
-      "que_paso": "Avísale a tu maestro y no prendas ni apagues luces ni aparatos. Cierra la llave solo si es seguro, y sal del salón.",
+      "que_paso": "No enciendas nada ni toques apagadores. Si puedes sin riesgo, cierra la llave. Avisa a tu maestro y sal. Él se encarga de ventilar.",
       "por_que": "Está saliendo gas sin quemarse. Una chispa puede encenderlo, hasta la de un apagador. Por eso no se toca ninguno.",
       "regla": "El gas LP y el natural no huelen solos: les ponen ese olor para que notes una fuga. Con los dos se hace lo mismo.",
       "fuentes": [

@@ -198,5 +198,35 @@
   "fuentes": {
     "datos": "../modelos/probeta/datos.json (ficha Corning 3022-100, ISO 4788:2005, manuales UAEH, UNAM y Unison)",
     "pendientes": ["Medir en una probeta real: marca más baja, mm entre 10 y 100 mL, medida de la base y posición del protector.", "Confirmar qué trae impreso (la leyenda del modelo se armó con los datos de la ficha).", "Medir en la escuela el volumen de una piedra chica y de las canicas.", "Medir cuántas gotas da el gotero de la escuela por mL (se usan 20).", "Fotos reales del menisco, de frente y desde arriba."]
+  },
+
+  "tlamatini": {
+    "misterio": {
+      "titulo": "¿Cómo mides una piedra?",
+      "texto": "Una caja se mide con una regla. Pero una piedra está chueca por todos lados. Solo tienes agua y una probeta, que es un tubo con rayas. ¿Cómo sabrías cuánto espacio ocupa?"
+    },
+    "predicciones": [
+      {
+        "id": "nivel",
+        "antes_de": "piedra",
+        "compara_tras": "leer2",
+        "pregunta": "El agua llega a la raya de 50. Vas a meter una piedra que pesa 24 gramos. ¿Hasta dónde llegará el agua?",
+        "opciones": [
+          {
+            "texto": "Se quedará en 50",
+            "si": "nivel < 54"
+          },
+          {
+            "texto": "Subirá a 59",
+            "si": "nivel entre 54 y 66"
+          },
+          {
+            "texto": "Subirá a 74",
+            "si": "nivel > 66"
+          }
+        ],
+        "porque": "La piedra ocupa un lugar y empuja el agua hacia arriba. El agua sube según lo que ocupa la piedra, no según su masa."
+      }
+    ]
   }
 }

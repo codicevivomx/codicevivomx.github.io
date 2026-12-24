@@ -17,6 +17,7 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
 import { crearRevisor, leerPNG } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -30,7 +31,7 @@ mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
 const srv = createServer((q, r) => {
   const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = u.startsWith("/ph/") ? join(PAGINA, u.slice(4)) : join(SITIO, u);
+  const f = u.startsWith("/ph/") ? join(PAGINA, u.slice(4)) : join(SITIO, /^\/(interfaz|pagina)\//.test(u) ? ".." : "", u);      // la interfaz 1.0 y su letra viven junto a interactivos/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
@@ -303,6 +304,7 @@ async function revisarPaso0(n, ancho, id) {
   anota(`${ancho}: paso ${n} «${id}» — ${v.cerca ? "de cerca, texto completo" : "la pieza a la vista, la flecha sobre ella y el texto completo"}`, ok, ok ? {} : { ...v, g });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-${String(n).padStart(2, "0")}-${id}.png`);
 }
+const TLA = pruebaTlamatini({ evalua, gancho: "__ph", anota, foto: (n) => foto(`${n}.png`) });
 const clasDe = (n) => (n < 7 ? "acido" : n === 7 ? "neutro" : "basico");
 async function aLaMesa() { await hastaQue(async () => (await E("modo")) === "normal", 4000); if ((await E("modo")) !== "normal") await evalua("document.getElementById('o-volver').click()"); await w(700); await quieto(); }
 async function gotasHasta(campo, meta, ms = 40000) {  // dedo sostenido en el gotero hasta que el vaso tenga meta gotas
@@ -342,6 +344,7 @@ async function guiaCompleta0(ancho, alto) {
   await revisarPaso(17, ancho, "sacar3"); await tocarEn("frasco:vinagre");
   await revisarPaso(18, ancho, "vinagre_al_vaso"); await gotasHasta("vaso_vinagre_gotas", 10);
   await revisarPaso(19, ancho, "regresar3"); await tocarEn("frasco:vinagre");
+  await TLA.predice("mezcla", 0, `${ancho}: `);
   await revisarPaso(20, ancho, "sacar4"); await tocarEn("frasco:bicarbonato");
   await revisarPaso(21, ancho, "bicarbonato_al_vaso"); await gotasHasta("vaso_bicarbonato_gotas", 20);
   await revisarPaso(22, ancho, "regresar4"); await tocarEn("frasco:bicarbonato");
@@ -352,6 +355,7 @@ async function guiaCompleta0(ancho, alto) {
   await revisarPaso(26, ancho, "comparar3"); await cartaA(await E("ph_de_la_tira"));
   await revisarPaso(27, ancho, "leer_vaso"); await anotarCon(clasDe(await E("ph_de_la_tira")));
   const lecturas = [await E("lectura_vaso")];
+  await TLA.compara("mezcla", 1, { nombre: `${ancho}: `, guardar: true });
   await aLaMesa();
   // «hasta que marque 7» se repite: cada vez, el texto pide solo lo que sigue y la flecha va a esa pieza
   const textos7 = [];
@@ -376,14 +380,20 @@ async function guiaCompleta0(ancho, alto) {
   { const p = await P("tapa"); await toque(p.x, p.y); await quieto(); }
   await w(800);
   const g = await T("guia()");
-  anota(`${ancho}: Guíame completa con toques reales (29 pasos, sin errores)`, (g.paso === g.de || (!g.activa && (await T("sesion()")).pasos > s0)) && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
+  anota(`${ancho}: Guíame completa con toques reales (31 pasos, sin errores)`, (g.paso === g.de || (!g.activa && (await T("sesion()")).pasos > s0)) && Object.values((await T("sesion()")).errores).every((x) => x === 0), { g, err: (await T("sesion()")).errores });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-lista.png`);
 }
 if (va("guia")) {
   await guiaCompleta(412, 915);
-  anota("Guíame cuenta los 29 pasos en la evidencia", (await T("sesion()")).pasos >= 28, { pasos: (await T("sesion()")).pasos });
+  anota("Guíame cuenta los 31 pasos en la evidencia", (await T("sesion()")).pasos >= 30, { pasos: (await T("sesion()")).pasos });
 }
 if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) await guiaCompleta(a, h);
+// ---------------------------------------------------------------- el misterio (Tlamatini) y el cuaderno (Amatl)
+if (va("tlamatini")) {
+  await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio
+  await evalua("document.getElementById('empezar').click()");
+  await TLA.misterio("cel-misterio");
+}
 // ---------------------------------------------------------------- la carta de cerca: teclado, la tabla y Material
 if (va("carta")) {
   await cel();

@@ -2,6 +2,7 @@
 //     node contenido/por-que/revisar.mjs             revisa
 //     node contenido/por-que/revisar.mjs --pagina    además rehace LEER.md, la página para leerlos en el celular
 import { readFileSync, writeFileSync } from "node:fs";
+import { compilar } from "../../plantilla/interactivos/kit/condicion.js";
 const leer = (r) => readFileSync(new URL(r, import.meta.url), "utf8"), json = (r) => JSON.parse(leer(r));
 const DATOS = "../../plantilla/datos-instrumentos/", PAG = "../../plantilla/interactivos/", TOPE = 160;
 const deJson = (d) => ({ pasos: [d.guia, ...Object.values(d.practicas || {}).map((p) => p?.guia || [])].flat().map((g) => g.id), errores: d.errores.map((e) => e.id) });
@@ -25,6 +26,12 @@ for (const [pieza, hay] of Object.entries(PIEZAS)) {
     const di = (t) => mal.push(`${pieza}.${m.id}: ${t}`);
     n++; if (m.verificar) dudas++;
     pagina += `\n### ${n}. ${m.titulo}\n\n${m.que_paso}\n\n**¿Por qué?** ${m.por_que}\n\n**La regla:** ${m.regla}\n`;
+    // «casos»: el mismo momento dicho según lo que de verdad pasó; el primero que se cumple cambia esos textos
+    for (const c of m.casos || []) {
+      if (!compilar(c.si)) di(`no se entiende «${c.si}»`);
+      for (const [k, t] of Object.entries(c)) if (k !== "si" && (!["titulo", "que_paso", "por_que", "regla"].includes(k) || !t || t.length > TOPE)) di(`caso «${c.si}»: ${k} no vale`);
+      pagina += `\n*Si ${c.si}:* ${c.que_paso} **¿Por qué?** ${c.por_que}\n`;
+    }
     if (vistos.has(m.id)) di("id repetido"); vistos.add(m.id);
     for (const k of ["titulo", "que_paso", "por_que", "regla"]) if (!m[k]) di(`falta ${k}`); else if (m[k].length > TOPE) di(`${k} mide ${m[k].length} (máximo ${TOPE})`);
     if (!Object.keys(m.sale || {}).length) di("no dice cuándo sale");

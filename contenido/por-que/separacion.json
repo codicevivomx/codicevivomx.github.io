@@ -119,10 +119,27 @@
       "sale": {
         "paso": "calcular"
       },
-      "titulo": "¿Por qué no salió 100 %?",
-      "que_paso": "Pusiste 10 g de sal y recuperaste un poco menos.",
-      "por_que": "La sal no desapareció: un poco se quedó en el papel, en el vaso o en la varilla.",
+      "titulo": "¿Recuperaste toda la sal?",
+      "que_paso": "Pusiste 10 g de sal. Compáralos con los que recuperaste.",
+      "por_que": "La sal no desaparece al disolverse. Si falta, se quedó en el papel, en el vaso o en la varilla.",
       "regla": "Casi siempre se pierde algo en el camino. Si te da más de 100 %, algo sobra: agua, si no quedó bien seca, o arena.",
+      "casos": [
+        {
+          "si": "recuperacion entre 98 y 100.5",
+          "que_paso": "Pusiste 10 g de sal y recuperaste casi toda.",
+          "por_que": "La sal no desapareció al disolverse: pasó con el agua por el papel y se quedó en la cápsula."
+        },
+        {
+          "si": "recuperacion < 98",
+          "que_paso": "Pusiste 10 g de sal y recuperaste menos.",
+          "por_que": "La sal no desapareció: la que falta se quedó en el papel, en el vaso o en la varilla."
+        },
+        {
+          "si": "recuperacion > 100.5",
+          "que_paso": "Pusiste 10 g de sal y la balanza marcó más de 10.",
+          "por_que": "No apareció sal nueva: algo más se quedó en la cápsula. Puede ser agua, si no quedó bien seca, o arena."
+        }
+      ],
       "fuentes": [
         "os_mezclas",
         "labster",

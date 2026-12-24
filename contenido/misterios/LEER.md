@@ -1,7 +1,9 @@
-# Misterios · borradores para aprobar
+# Misterios · aprobados el 23 dic 2026
 
-8 piezas, 12 preguntas. Para alumnos de 12 a 15 años. **Ninguno está conectado.**
-Contesta con el número: «1 sí», «3 cambia…». ✔ es lo que de verdad pasa en la pieza; el alumno no ve la marca.
+8 piezas, 12 preguntas. Para alumnos de 12 a 15 años. ✔ es lo que de verdad pasa en la pieza; el alumno no ve la marca.
+
+- **Ya salen en:** Indicador de pH, Probeta, Dinamómetro, Termómetro.
+- **Listos, falta conectarlos (carril C):** Mechero de Bunsen, Separación de mezclas, Balanza de triple brazo, Microscopio estereoscópico.
 
 ## 1. Mechero de Bunsen
 
@@ -75,9 +77,9 @@ Traes diez pesos en la bolsa. Puede ser una moneda de diez o diez monedas de un 
 - Diez monedas de un peso juntas ✔
 - Las dos cosas pesan igual
 
-Al comparar lee: «Una moneda de un peso tiene casi 4 gramos: diez juntas son casi 40. La de diez pesos tiene poco más de 10. Valer más no es pesar más.»
+Al comparar lee: «La masa de una moneda de un peso es de casi 4 gramos: diez juntas, casi 40. La de diez pesos, poco más de 10. Valer más no es tener más masa.»
 
-En la pieza: La de diez marca 10.3 g. La de un peso marca casi 4 g (tiene 3.95); por diez son 39.5 g.
+En la pieza: La masa de la de diez es 10.3 g. La de un peso, casi 4 g (3.95); por diez son 39.5 g.
 
 **SEP** · Química, p. 69: Las propiedades extensivas e intensivas, como una forma de identificar sustancias y materiales de uso común, así como el aprovechamiento en actividades humanas.
 - Reconoce la importancia del uso de instrumentos de medición para identificar y diferenciar propiedades de sustancias y materiales cotidianos.
@@ -87,7 +89,10 @@ En la pieza: La de diez marca 10.3 g. La de un peso marca casi 4 g (tiene 3.95);
 - La moneda de $10 tiene 10.329 g: [Banco de México, moneda de 10 pesos](https://www.banxico.org.mx/billetes-y-monedas/moneda-10-pesos-familia-c-cir.html)
 - La moneda de $1 tiene 3.95 g: [Banco de México, moneda de 1 peso](https://www.banxico.org.mx/billetes-y-monedas/moneda-1-peso-familia-c-circu.html)
 
-**Para conectarlo:** La guía de hoy deja pesar cualquier cosa. Hace falta una práctica corta: pesar una moneda de $10 y luego una de $1 (las dos ya están en la pieza).
+**Para conectarlo:** La guía de hoy deja pesar cualquier cosa. Hace falta una práctica corta, «Pesar dos monedas»: estos dos pasos y al final los de siempre, «quitar» y «guardar».
+
+- **Moneda de $10** (`moneda_10`): Lleva la moneda de diez pesos con el dedo hasta el centro del platillo. Después: Desliza las pesas, de la grande a la chica, hasta que el fiel quede en la raya del cero. Lo que suman es la masa de la moneda.
+- **Moneda de $1** (`moneda_1`): Regresa la moneda de diez a la mesa y lleva una de un peso al platillo. Después: Desliza la pesa más chica hasta que el fiel quede en la raya del cero. Lee la masa de esta moneda.
 
 ## 4. Microscopio estereoscópico
 
@@ -126,7 +131,10 @@ En la pieza: A 20 aumentos caben 10 mm; a 40, solo 5 mm. La hormiga mide unos 8 
 
 **Ojo:** El largo de la hormiga (8 mm) es estimado: la foto no trae escala. Al alumno no se le dice.
 
-**Para conectarlo:** Hace falta un paso al principio, antes de «placa»: prender solo la luz de abajo con la placa de cristal. Hoy eso cuenta como el error «silueta»; en ese paso no debe contar.
+**Para conectarlo:** Con solo la luz de abajo, hoy cuenta el error «silueta». En «luz_abajo», en su comparación y en «apaga_abajo» no debe contar. «apaga_abajo» va para que la placa blanca no cause el error «placa_opaca».
+
+- **Luz de abajo** (`luz_abajo`): Toca la placa (el disco de la base donde va la muestra) hasta dejar la de cristal. Después: Toca el botón «LUZ ABAJO», al frente de la base: la luz sube por el cristal.
+- **Apaga la de abajo** (`apaga_abajo`): Apaga la luz de abajo con el mismo botón, al frente de la base.
 
 ## 5. Indicador de pH
 
@@ -142,7 +150,7 @@ Al juntarlos sale espuma, como en los volcanes de la feria de ciencias. El vinag
 
 Al comparar lee: «El ácido y la base se van gastando uno al otro. Eso se llama neutralizar. Las burbujas son un gas que se forma y se va.»
 
-En la pieza: Con 10 gotas de vinagre y 20 de bicarbonato, la tira marca 6.
+En la pieza: Con 10 gotas de vinagre y 20 de bicarbonato, la tira marca 6 (cálculo de la pieza).
 
 **SEP** · Química, p. 72: Propiedades de ácidos y bases, reacciones de neutralización y modelo de Arrhenius.
 - Distingue las propiedades de ácidos y bases en su entorno a partir de indicadores e interpreta la escala de acidez y basicidad.
@@ -153,6 +161,8 @@ En la pieza: Con 10 gotas de vinagre y 20 de bicarbonato, la tira marca 6.
 - El vinagre tiene un pH de 2.9: [LibreTexts (Barstow College), The pH Scale](https://chem.libretexts.org/Courses/Barstow_Community_College/Survey_of_Chemistry_and_Physics/02%3A_Structure_of_Matter/2.06%3A_Solutions/2.6.02%3A_Acids_and_Bases/2.6.2.01%3A_The_pH_Scale)
 - El bicarbonato en agua tiene un pH cercano a 8.3: [PubChem, bicarbonato de sodio: pH](https://pubchem.ncbi.nlm.nih.gov/compound/516892)
 - Un ácido con bicarbonato da agua, una sal y un gas (dióxido de carbono): [OpenStax, Chemistry 2e, 4.2 Classifying Chemical Reactions](https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions)
+
+**Ojo:** El 6 de la mezcla es un cálculo de la pieza, no una medida. La pregunta solo dice «entre 3 y 8».
 
 ## 6. Probeta
 
@@ -166,7 +176,7 @@ Una caja se mide con una regla. Pero una piedra está chueca por todos lados. So
 - Subirá a 59 ✔
 - Subirá a 74
 
-Al comparar lee: «La piedra ocupa un lugar y empuja el agua hacia arriba. El agua sube según lo que ocupa la piedra, no según lo que pesa.»
+Al comparar lee: «La piedra ocupa un lugar y empuja el agua hacia arriba. El agua sube según lo que ocupa la piedra, no según su masa.»
 
 En la pieza: El agua sube de 50 a 59 mL: la piedra ocupa 9 mL.
 
@@ -229,9 +239,9 @@ Dejas una olla destapada en la lumbre. El agua hierve y hierve. Si la dejas más
 - A 100 exactos
 - Después de pasar de 100
 
-Al comparar lee: «En un lugar alto, el aire aprieta menos el agua. Por eso hierve a menos grados. En la playa hierve a 100.»
+Al comparar lee: «En un lugar alto, el aire aprieta menos el agua. Por eso hierve a menos grados. En la playa hierve cerca de 100.»
 
-En la pieza: El agua hierve a 93 °C.
+En la pieza: El agua hierve a unos 92 °C, igual que en el mechero. El número sale de la altura del lugar elegido en Ajustes; sin elegir, la Ciudad de México. Si el lugar está cerca del nivel del mar, esta pregunta no sale.
 
 **Cuando el agua ya esté hirviendo, vas a dejar la flama igual. ¿Qué hará el termómetro?**
 
@@ -241,7 +251,7 @@ En la pieza: El agua hierve a 93 °C.
 
 Al comparar lee: «Al hervir, el calor ya no sube la temperatura: convierte el agua en vapor. Por eso el agua de esa olla nunca llega a 200 grados.»
 
-En la pieza: El termómetro sube hasta 93 °C y ahí se queda mientras el agua hierve.
+En la pieza: El agua sube hasta unos 92 °C y ahí se queda mientras hierve. Cerca del mar, hasta cerca de 100.
 
 **SEP** · Física, p. 66: Estados de agregación de la materia.
 - Experimenta e interpreta los modelos atómicos y de partículas al proponer hipótesis que expliquen los tres estados de la materia, sus propiedades físicas como la temperatura de fusión, ebullición, densidad, entre otros.
@@ -253,4 +263,4 @@ En la pieza: El termómetro sube hasta 93 °C y ahí se queda mientras el agua h
 - En lugares altos hierve a menos de 100 °C: a unos 3000 m, cerca de 90 °C: [OpenStax, Chemistry 2e, 10.3 Phase Transitions](https://openstax.org/books/chemistry-2e/pages/10-3-phase-transitions); [J. M. Viñas, Punto de ebullición y altitud (Divulgameteo)](https://www.divulgameteo.es/archivos/articulos/misarticulos/Punto-ebulllicion-altitud-134.pdf)
 - La Ciudad de México está a 2,240 m sobre el nivel del mar: [Wikipedia (en), Mexico City: altitud](https://en.wikipedia.org/wiki/Mexico_City)
 
-**Ojo:** Los 93 °C exactos son un cálculo de la pieza, sin medición publicada. La pregunta solo dice «antes de 100», y eso sí tiene fuente.
+**Ojo:** Los 92.4 °C son un cálculo con la altura del lugar (atmósfera estándar y tabla de vapor), no una medida. La pregunta solo dice «antes de 100», y eso sí tiene fuente.

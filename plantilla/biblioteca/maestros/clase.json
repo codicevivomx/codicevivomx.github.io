@@ -191,7 +191,7 @@
         "Distinguir temperatura y calor."
       ],
       "revisar": [
-        "En el celular el agua hierve a 93 °C (Ciudad de México, valor sin fuente primaria): el maestro debe dar el de su localidad.",
+        "En el celular el agua hierve a unos 92 °C (Ciudad de México) o a lo que toca por la altura del lugar elegido en Ajustes. Es un cálculo: compararlo con el agua de verdad.",
         "En el celular el agua tarda unos 8 min en hervir; con el mechero y el vaso de la escuela puede tardar más."
       ] },
     "dinamometro": { "duracion": "25 min, antes de la práctica en el laboratorio.",
@@ -382,7 +382,7 @@
       ],
       "revisar": [
         "Los colores de la carta del celular son aproximados: compararlos con la carta del envase de la escuela.",
-        "El pH del jabón y del bicarbonato es de ejemplo, y cuántas gotas neutralizan el vinagre depende del de la escuela: medirlos.",
+        "El pH del jabón y del bicarbonato es de ejemplo. El 6 de la mezcla es un cálculo de la pieza: cuántas gotas neutralizan el vinagre depende del de la escuela. Medirlos.",
         "Cloro, amoniaco y destapacaños solo los maneja el maestro; esta clase no los usa."
       ] },
     "mechero": { "duracion": "25 min, antes de la práctica en el laboratorio.",
@@ -400,7 +400,7 @@
       ],
       "laboratorio": [
         "Encender el mechero real con el maestro al lado: ya saben el orden (collarín cerrado, cerillo, gas) y por qué.",
-        "Vigilar: abrir el gas antes del cerillo, calentar dentro del cono y tocar el tubo caliente.",
+        "Vigilar: abrir el gas antes del cerillo, calentar dentro del cono y tocar el tubo caliente. Si huele a gas, nadie enciende nada ni toca apagadores: sacar al grupo, ventilar y seguir el protocolo de la escuela.",
         "Comparar las dos flamas debajo de una cápsula de porcelana: la amarilla la tizna de hollín; la azul, no."
       ],
       "preguntas": [
