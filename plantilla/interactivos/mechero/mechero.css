@@ -6,6 +6,8 @@
 .preparar, .m-alternativos { position: absolute; top: calc(var(--arriba) + 178px); z-index: 4; color: var(--tinta); }
 .preparar { left: 10px; max-width: calc(50vw - 16px); }
 .m-alternativos { right: 10px; }
+/* si el letrero de estado se va a dos renglones, las vistas bajan (kit/demo.css) y estos dos bajan con ellas */
+@media (max-width: 599px) { .preparar, .m-alternativos { top: max(calc(var(--arriba) + 178px), calc(var(--barra-abajo, 0px) + 56px)); } }
 .preparar summary, .m-alternativos summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px;
   padding: 0 12px; border-radius: var(--r-control); font: 600 var(--t-chica) var(--ui); background: var(--v-denso); border: 0;
   color: var(--v-tinta); box-shadow: var(--v-sombra); }

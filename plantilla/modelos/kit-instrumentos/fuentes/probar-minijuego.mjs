@@ -12,6 +12,7 @@ const INTER = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..",
 const base = mkdtempSync(join(tmpdir(), "mini-")), raiz = join(base, "plantilla", "interactivos"), id = "mini-prueba";
 cpSync(join(INTER, "kit"), join(raiz, "kit"), { recursive: true }); mkdirSync(salida, { recursive: true });
 for (const d of ["vendor", "fuentes"]) cpSync(join(INTER, "microscopio-demo", d), join(raiz, "microscopio-demo", d), { recursive: true });
+for (const d of ["interfaz", "pagina/fuentes"]) cpSync(join(INTER, "..", d), join(base, "plantilla", d), { recursive: true });
 cpSync(join(INTER, "sala-sonidos", "candidatos"), join(raiz, "sala-sonidos", "candidatos"), { recursive: true });
 writeFileSync(join(base, "package.json"), '{ "type": "module" }\n'); generar({ id, raiz, nombre: "Resorte", tipo: "simulador" });
 const cambia = (/** @type {string} */ f, /** @type {(t: string) => string} */ h) => { const r = join(raiz, id, f), t = readFileSync(r, "utf8"), n = h(t); if (n === t) throw new Error(`no cambió ${f}`); writeFileSync(r, n); };

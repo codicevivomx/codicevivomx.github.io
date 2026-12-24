@@ -7,7 +7,7 @@ import { abrirChrome } from "./chrome-temporal.mjs";
 import { rutaServida } from "./ruta-servida.mjs";
 // comprimir: el texto (html, js, css, json, svg) sale con gzip si el navegador lo acepta, como en GitHub Pages. Solo lo
 // pide quien mide la carga; las suites siguen como siempre.
-export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, comprimir = false }) {
+export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, comprimir = false, sinFijar = [] }) {
   puerto += +(process.env.TURNO_DESFASE || 0);                 // turno.mjs: el segundo turno no comparte puerto con el primero
   const TEXTO = /\.(html|js|mjs|css|json|svg)$/, gz = new Map();
   mkdirSync(salida, { recursive: true });
@@ -41,12 +41,23 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, compr
     if (m.method === "Network.loadingFailed" && !m.params.canceled) consola.push("RED " + m.params.errorText);
     if (m.method === "Network.responseReceived" && m.params.response.status >= 400) consola.push("HTTP " + m.params.response.status + " " + m.params.response.url);
   });
-  const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  const manda = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  // Los dedos se levantan uno por uno, como lo hace una persona. Ojo: tras un gesto de dos dedos, si la prueba cambia de
+  // página en el mismo Chrome, ya solo llega clic de ratón. Pasa hasta en páginas vacías (24 dic, probar-toque-repetido.mjs): abre otro Chrome.
+  let dedos = /** @type {any[]} */ ([]);
+  const cdp = async (method, params = {}) => {
+    if (method === "Input.dispatchTouchEvent" && !sinFijar.includes("dedos")) {
+      if (params.type === "touchEnd" && !params.touchPoints?.length) while (dedos.length > 1) { dedos = dedos.slice(0, -1); await manda(method, { ...params, touchPoints: dedos }); }
+      dedos = params.type === "touchCancel" ? [] : params.touchPoints || [];
+    }
+    return manda(method, params);
+  };
   const evalua = async (expr) => { const r = (await cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true })).result; if (r.exceptionDetails) throw new Error(expr.slice(0, 80) + " → " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text)); return r.result.value; };
   await cdp("Runtime.enable"); await cdp("Page.enable"); await cdp("Network.enable");
   // la máquina de GitHub pide «reducir movimiento» y la PC no: aquí se fija una vez, con animaciones, y todas prueban lo mismo en los dos lados.
   // La suite que revisa la página quieta lo pide ella (Emulation.setEmulatedMedia con «reduce») y al terminar regresa a «no-preference».
-  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  // «sinFijar»: solo para probar-toques-navegar.mjs, que busca qué ajuste («media», «dedos») le quita el dedo a la página.
+  if (!sinFijar.includes("media")) await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
   let MOVIL = true;
   const A = { w, cdp, evalua, consola,
     async foto(a) { const r = await cdp("Page.captureScreenshot", { format: "png" }); writeFileSync(join(salida, a), Buffer.from(r.result.data, "base64")); console.log("captura", join(salida, a)); },
