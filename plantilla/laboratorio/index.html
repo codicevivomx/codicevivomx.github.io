@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- El laboratorio: se llega por el salón (una sola vez, se puede saltar) y los temas se eligen en la cartelera.
+     ?tema=<id> abre uno · ?maestro va directo a la cartelera · ?llegada la vuelve a poner. Los datos salen de datos.js; los clips se graban con graba.mjs y cuatro/plato/. -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d1015">
+<title>Amoxtli · Laboratorio</title>
+<link rel="icon" href="../biblioteca/icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../pagina/fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../interfaz/piezas.css">
+<link rel="stylesheet" href="laboratorio.css">
+<script src="../interfaz/iconos.js"></script>
+<script type="module" src="laboratorio.js"></script>
+</head>
+<body>
+<main class="ax lab" id="lab" data-tema="oscuro">
+  <h1 class="solo">Laboratorio de ciencias</h1>
+  <div class="escena" id="escena"></div>
+  <canvas class="orilla" id="orilla" aria-hidden="true"></canvas>
+  <header class="arriba" id="arriba">
+    <p class="cuenta" id="cuenta"></p>
+    <button type="button" class="boton sobre" id="abre-lista">Buscar</button>
+    <button type="button" class="boton sobre" id="abre-maestro" aria-pressed="false">Soy maestro</button>
+  </header>
+  <section class="abajo" id="abajo">
+    <div class="letrero" id="letrero" aria-live="polite"></div>
+    <nav class="tira" id="tira" aria-label="Temas"></nav>
+  </section>
+  <section class="lista superficie" id="lista" role="dialog" aria-modal="true" aria-labelledby="lista-t" hidden></section>
+  <section class="llegada" id="llegada" aria-label="Llegada al laboratorio" hidden></section>
+</main>
+</body>
+</html>

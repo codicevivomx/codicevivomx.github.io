@@ -68,6 +68,13 @@ const ESCENAS = {
   async "mesa-clasifica"() { const V = await mesa(); await pieza("../../../pagina/modelos/estereoscopio.glb", { quitar: ["estereo_tapa_objetivos", "funda_doblada", "funda_puesta"], giro: -0.5 }); tapa("#19A394", [{ x: 0, z: 0, ax: 0.12, az: 0.14, alto: 0.08 }, { x: 0, z: 0, ax: 0.06, az: 0.08, alto: 0.38 }], {}); return V; },
   async "mesa-vacunas"() { const V = await mesa(); await pieza(I + "microscopio-demo/microscopio-deluxe.glb", { quitar: MICRO, giro: 0.75 }); tapa("#19A394", [{ x: 0, z: 0, ax: 0.12, az: 0.15, alto: 0.12 }, { x: 0, z: -0.02, ax: 0.05, az: 0.06, alto: 0.56 }], { hacia: -1 }); return V; },
   async "mesa-tenochtitlan"() { const V = await mesa(), T = crearTemplo({ ancho: 0.46, tinta, modelo: await trae("../../../pagina/modelos/templo.glb") }), g = new THREE.Group(); T.obra.fill?.(1); for (let i = 0; i < 8; i++) T.obra[i] = 1; g.add(T.grupo); g.position.set(0, PISO, 1.36); g.rotation.y = 0.45; E.add(g); tapa("#d8327f", [{ x: 0, z: 0, ax: 0.2, az: 0.2, alto: 0.1 }, { x: 0, z: 0, ax: 0.1, az: 0.1, alto: 0.25 }], { z: 1.36, lado: 0.86 }); return V; },
+  // ---- la llegada: todo el salón y, sin corte, hasta el ocular del microscopio (ahí se abre la primera cartelera)
+  async llegada() {
+    await ESCENAS.salon(); const o = new THREE.Vector3(); E.updateMatrixWorld(true); E.getObjectByName("micro_ocular").getWorldPosition(o);
+    const de = { x: -0.02, y: -0.72, z: 0.9, w: 2.7, h: 1.75, az: 0.12, el: 0.2 }, a = { x: o.x, y: o.y, z: o.z, w: 0.2, h: 0.24, az: 0.3, el: 0.3 };
+    const va = (q) => (q = Math.min(1, Math.max(0, q)), q * q * q * (q * (q * 6 - 15) + 10));      // primero voltea hacia el microscopio y luego se acerca
+    return { dura: 5.5, centrada: true, camara(t) { const q = (t - 0.9) / 4.4, r = Object.fromEntries(Object.keys(de).map((n) => [n, de[n] + (a[n] - de[n]) * va(q * 1.45)])); for (const n of ["w", "h"]) r[n] = de[n] * (a[n] / de[n]) ** va(q); return r; } };
+  },
   // ---- el salón de la portada, con sus alumnos
   async salon() {
     const { crearSalon } = await import("../../../pagina/salon.js"); salon = await crearSalon({ E, perfil, cargador, R, C, actores: [], manguera: () => new THREE.Group() }); salon.prender(1);
@@ -84,7 +91,7 @@ let V = null, vida = 0;
 function camara(t) {
   const c = V.camara ? V.camara(t) : { x: V.mira[0], y: V.mira[1], z: V.mira[2], w: V.w, h: V.h, az: V.az + V.vaiven * Math.sin(t / V.dura * Math.PI * 2), el: V.el }, W = innerWidth, H = innerHeight, f = Math.tan(THREE.MathUtils.degToRad(10)), parado = H > W, k = parado ? 0.56 : 0.86;      // k: qué parte de la altura ocupa la escena; lo demás es para el letrero
   const d = Math.max(c.h / 2 / f / k, c.w / 2 / f / (W / H) / 0.94); C.position.set(c.x + Math.sin(c.az) * Math.cos(c.el) * d, c.y + Math.sin(c.el) * d, c.z + Math.cos(c.az) * Math.cos(c.el) * d); C.lookAt(c.x, c.y, c.z);
-  C.aspect = W / H; C.near = Math.max(0.05, d * 0.1); C.far = d + 9; C.setViewOffset(W, H, parado ? 0 : -W * 0.17, parado ? H * 0.15 : 0, W, H); C.updateMatrixWorld(); uSolVista.value.copy(SOL).transformDirection(C.matrixWorldInverse);
+  C.aspect = W / H; C.near = Math.max(0.05, d * 0.1); C.far = d + 9; C.setViewOffset(W, H, parado || V.centrada ? 0 : -W * 0.17, parado && !V.centrada ? H * 0.15 : 0, W, H); C.updateMatrixWorld(); uSolVista.value.copy(SOL).transformDirection(C.matrixWorldInverse);
 }
 function paso(dt) { vida += dt; uTiempo.value = vida; camara(vida); for (const f of sigue) f(dt, vida); }
 window.__plato = {

@@ -15,7 +15,7 @@ node_modules/
 # Excepción: los MP4 ligeros (720p, ~9 MB) que el reproductor de retos usa en celular
 !assets/video/*.mp4
 # Excepción: los clips cortos de las carteleras del laboratorio (F)
-!plantilla/laboratorio/cuatro/clips/*.mp4
+!plantilla/laboratorio/**/clips/*.mp4
 
 # Configuración local de Claude Code
 .claude/settings.local.json
