@@ -307,7 +307,7 @@ números, corre en node) y la pieza los declara en `tacto.json`.
 |---|---|
 | Tipos | `meter`, `posar`, `colgar`, `pinzar` y `enroscar`; todos se declaran en `encajes` de `tacto.json` |
 | Tolerancia | `tol_mm`; en pantalla de toque crece 1.5 veces, sin pasar de `tol_max_mm` |
-| Acomodo | solo al bajar y dentro de la tolerancia, poco a poco, como en un embudo. No jala de lejos ni brinca |
+| Acomodo | solo al bajar y dentro de la tolerancia, poco a poco, como en un embudo. No jala de lejos ni brinca. Soltado desde arriba perdona lo mismo que bajado con la mano (24 dic) |
 | Holgura | queda con el descuadre que traía, hasta `holgura_mm`. `alEncajar` lo dice en `descuadre_m` |
 | Si no entra | sigue en la mano y `alNegar` da el motivo: `desalineado`, `chueco` u `ocupado`; una tapa apretada da `enroscado` |
 | Rosca | `vueltas` y `paso_mm`. Se gira con el dedo sobre ella; sube y baja con su rosca. Apretada no se puede tomar |

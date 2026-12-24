@@ -33,6 +33,7 @@ Si el modelo no carga, sale la mano de siempre y la consola dice por qué.
 
 | Campo | Qué es |
 |---|---|
+| `color` | Opcional, con `"propio"`: un color parejo para un `.glb` sin materiales (`"6F9BE8"`). Si la escena no tiene luces, el kit pone las suyas |
 | `aspecto` | `"holograma"`: el brillo azul de hoy, con sus estilos. `"propio"`: los materiales del `.glb`. También aparece, se desvanece, se pone roja con el peligro y se hace transparente bajo el dedo |
 | `escala`, `giro` | para acomodar el modelo: muñeca en el origen, dedos hacia +Y, palma hacia −Z, pulgar hacia +X, en metros. `giro` en grados |
 | `posturas` | qué pose del modelo dibuja cada postura de Maitl. Las cuatro últimas son los nombres que usan hoy mechero, balanza y separación |

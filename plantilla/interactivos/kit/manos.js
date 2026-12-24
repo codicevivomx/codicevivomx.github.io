@@ -205,6 +205,7 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
       const poses = D.poses || nodo?.userData?.poses;
       if (malla.isSkinnedMesh && poses) esqueleto(g.scene, poses);
       else if (!propio) { mat.defines = { SIMPLE: "" }; mat.needsUpdate = true; }   // mano 1: shader barato
+      if (propio) ponerLuz();
       raiz.add(g.scene); escena.add(raiz); escena.add(chispas);
       M.lista = true;
       if (quiere) { const q = quiere; quiere = null; mostrar(q.pose, q.peso); }
@@ -240,9 +241,16 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
     }
     geo.setAttribute("normalS", new THREE.BufferAttribute(a, 3));
   }
+  // las escenas del kit no tienen luces (Tlahcuilo y npr.js pintan con su propio sol): sin una, los materiales normales de un
+  // .glb salen negros (24 dic). Va con la escena, no con la mano, para que el sol no gire con la muñeca; si ya hay, no se toca
+  function ponerLuz() {
+    let hay = false; escena.traverse((o) => { if (o.isLight) hay = true; }); if (hay) return;
+    const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(-0.6, 1, 0.7); escena.add(new THREE.HemisphereLight(0xffffff, 0x8593a6, 1.6), sol);
+  }
   // un material del .glb que además aparece, se va, se pone rojo y nunca tapa el dedo, como la mano de siempre
   function conVida(m) {
     const c = m.clone(); c.transparent = true;
+    if (D.color && c.color) { c.color.set(`#${D.color}`); if ("metalness" in c) { c.metalness = 0; c.roughness = 0.75; } }   // un .glb sin materiales llega como metal blanco
     c.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { uVida: U.uVida, uAparece: U.uAparece, uDedo: U.uDedo, uHueco: U.uHueco, uRojo: U.uRojo });
       s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uVida, uAparece, uHueco, uRojo; uniform vec2 uDedo;")

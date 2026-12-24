@@ -8,7 +8,8 @@
       "posturas": { "pellizco": "pellizcar", "puño": "apretar", "palma": "recorrer", "aros": "aros", "mango": "mango", "dos_dedos": "pellizcar", "punta": "pellizcar", "lapiz": "cerillo", "girar": "girar" }
     },
     "solida": {
-      "nota": "La misma mano con los materiales de su .glb, sin holograma: el ejemplo para un modelo propio.",
+      "nota": "La misma mano como guante de nitrilo, sin holograma: el ejemplo para un modelo propio.",
+      "color": "6F9BE8",
       "url": { "ligera": "manos/mano2.glb", "alta": "manos/mano2.glb" },
       "aspecto": "propio",
       "posturas": { "pellizco": "pellizcar", "puño": "apretar", "palma": "recorrer", "aros": "aros", "mango": "mango", "dos_dedos": "pellizcar", "punta": "pellizcar", "lapiz": "cerillo", "girar": "girar" }
