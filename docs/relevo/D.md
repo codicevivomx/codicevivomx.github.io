@@ -1,6 +1,25 @@
 # Relevo del chat D (motores e integración) · 24 dic 2026 · ronda 4
 
-## Encargo vigente: `Documents/amoxtli-reunion/ENCARGO.md` (24 dic, mañana)
+## Encargo vigente: `Documents/amoxtli-reunion/FABRICA.md` (24 dic, tarde), con ENCARGO-TARDE, JUGABILIDAD y PERSONAJES
+
+**Siguiente paso: el primero que no diga «hecho».**
+
+| Paso | Estado |
+|---|---|
+| 1 · Base: Maitl 1.7.0 y las manos (sin la interfaz 1.0), «Entrar a la célula» y lo de B | Unida (`4ef82e4a`, `03fa1219`). **Falta «base lista»:** la mesa de agarres de Maitl falla en la batería de Chrome a 360 y 1280 (los toques no se registran); sola, sí responde. En diagnóstico |
+| 2 · Ollin, volumen que desplaza un objeto (para E) | Hecho: fluidos 1.0.0 (`98c6f8da`) |
+| 3 · Un solo momento, `P.pausar` y `P.seguir` | Hecho y probado sin Chrome (`2cc0114f`, `probar-momento.mjs`). Falta oírlo y verlo en la probeta (E) |
+| 4 · `kit/minijuego.js` | Escrito; falta correr `probar-minijuego.mjs` en Chrome |
+| 5 · Dentro de la flama (para C) | Hecho: térmico 1.6.0, `cono_m` y `M.enFlama` (`1dbade25`) |
+| 6 · Arreglos chicos | Hecho: `revisar:reglas` ve paneles escritos en JS y letra con serifas; la prensa hidráulica no cuenta; se borraron `plantilla-pieza/pieza.js` y `pieza.json`, con permiso de FABRICA.md; reglas 7, 14 y 15 en `CLAUDE.md` |
+| 7 · Recibir las ramas `conectar/<pieza>`, una por una | Espera a la base. También Maitl 1.8 y 1.9 de A (freno del agua, contacto, mano transparente) y el módulo de ósmosis de B |
+| 8 · El molde copia la probeta y ofrece la banda de predicción | Espera a que Gato apruebe la probeta |
+
+**No entró a la base:** interfaz 1.0, entrada nueva del mechero (etapa 1), balanza a medias (`1f9a69e2`) y El canal.
+
+**Encargo anterior (mañana), cerrado:**
+
+## Encargo de la mañana: `Documents/amoxtli-reunion/ENCARGO.md`
 
 GitHub es solo respaldo: subir con `[skip ci]`, sin esperar corridas ni arreglar rojos. **Siguiente paso: el primero que no diga «hecho».**
 
@@ -14,8 +33,6 @@ GitHub es solo respaldo: subir con `[skip ci]`, sin esperar corridas ni arreglar
 | Reunión: `amoxtli-reunion/D.md` | Hecho: tres ideas, opinión de A, C y E (B, F y G no estaban) y la pieza más cerca. `RESUMEN.md` lo escribió B |
 | Lectura en el molde (prueba de E, `703c4805`, copiada sin cambios) | Cada pieza nace con `contenido/lectura/<id>.json`; probado sin Chrome. En Chrome: en celular se lee todo; en PC y proyector salieron letras chicas y pasos pálidos. Corregido: tanda 13, se lee todo en los cuatro tamaños y las cuatro piezas pasan |
 | Reporte final | Hecho, 24 dic. Sigue lo que Gato decida: aprobar las piezas modelo (de ahí sale el aspecto del molde), permiso para borrar dos archivos y los pendientes de abajo |
-
-**Para Gato:** `plantilla-pieza/pieza.js` y `plantilla-pieza/pieza.json` ya no se usan (los reemplazó el molde). No los borré; falta su permiso.
 
 **No se une hasta que Gato apruebe:** la interfaz de A, el diseño nuevo del mechero ni «Entrar a la célula». Tampoco la balanza a medias (`1f9a69e2`).
 
