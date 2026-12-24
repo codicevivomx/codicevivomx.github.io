@@ -43,6 +43,69 @@ export const PIELES = {
       c.globalCompositeOperation = "source-over"; const t = c.createLinearGradient(0, b, 0, b + 7 * e); t.addColorStop(0, "#dff1ff"); t.addColorStop(1, "#5a76a8"); c.fillStyle = t; for (let i = 0; i < n; i++) { c.beginPath(); c.roundRect(i * s - 8 * e, b - 1 * e, 16 * e, 8 * e, 2.5 * e); c.fill(); }
     },
   },
+  // el agua de la probeta: ondas, burbujas que suben y revientan, y gotas que brincan bajo el dedo
+  agua: {
+    fondo: ["#0f6fb0f2", "#04203ffa"], tension: 330, freno: 1.7,
+    dibuja(c, E) {
+      const { W, e, T } = E, y = (x, d = 0) => E.y + E.alto(x) * (1 - d * 0.4) + e * (4 * Math.sin(x / e * 0.014 + T * (1.1 - d * 0.3) + d * 2) + 2.4 * Math.sin(x / e * 0.037 - T * 1.7 + d * 4)) - d * 9 * e;
+      c.fillStyle = "#6fd6ff30"; c.beginPath(); c.moveTo(0, E.y + 40 * e); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, y(x, 1)); c.lineTo(W, E.y + 40 * e); c.fill(); suelo(c, E, y, this.fondo);
+      const g = c.createLinearGradient(0, E.y - 10 * e, 0, E.y + 70 * e); g.addColorStop(0, "#9be9ff80"); g.addColorStop(1, "#9be9ff00"); c.fillStyle = g; c.beginPath(); c.moveTo(0, E.y + 70 * e); for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, y(x)); c.lineTo(W, E.y + 70 * e); c.fill();
+      for (let i = 0; i < 34; i++) {      // sube cada vez más grande y bamboleándose; arriba deja un anillo
+        const X = azar(i) * W, k = suave(E.calor(X) * 1.6), u = (T * (0.16 + 0.12 * azar(i + 40)) * (1 + k) + azar(i + 70)) % 1, R = (2.2 + 6 * azar(i + 20)) * e * (0.7 + 0.5 * u), x = X + Math.sin(u * 15 + i) * 6 * e, v = mezcla(E.y + 150 * e, y(x), Math.min(1, u / 0.86));
+        if (u < 0.86) { c.globalAlpha = tope(u * 6) * mezcla(0.4, 1, tope(1 - (v - E.y) / (60 * e))); c.fillStyle = "#d9f6ff26"; c.strokeStyle = "#dff7ffc8"; c.lineWidth = 1.5 * e; c.beginPath(); c.arc(x, v + R, R, 0, TAU); c.fill(); c.stroke(); c.fillStyle = "#fff"; c.beginPath(); c.arc(x - R * 0.35, v + R * 0.65, R * 0.22, 0, TAU); c.fill(); }
+        else { const q = (u - 0.86) / 0.14; c.globalAlpha = 1 - q; c.strokeStyle = "#f2fcff"; c.lineWidth = 2 * e; c.beginPath(); c.ellipse(x, v, R * (1 + 2.4 * q), R * 0.4 * (1 + 1.6 * q), 0, 0, TAU); c.stroke(); }
+      }
+      c.globalAlpha = 1; for (let i = 0; i < 40; i++) { const x = azar(i + 5) * W, k = suave(E.calor(x) * 1.8 - 0.25); if (k < 0.02) continue; const u = (T * (0.9 + 0.5 * azar(i + 11)) + azar(i + 90)) % 1, h = (34 + 60 * azar(i + 31)) * e * k; c.fillStyle = "#c9f3ff"; c.beginPath(); c.arc(x + (u - 0.5) * 34 * e * (azar(i + 3) - 0.5), y(x) - h * 4 * u * (1 - u), (1.6 + 2.2 * azar(i + 8)) * e * (1 - u * 0.4), 0, TAU); c.fill(); }
+      c.strokeStyle = "#eafaff"; c.lineWidth = 2.6 * e; c.lineJoin = "round"; c.beginPath(); for (let x = -4; x <= W + 8; x += 6) c.lineTo(x, y(x)); c.stroke();
+    },
+  },
+  // una greca escalonada de piedra pintada: cada pieza se hunde con el dedo y se enciende; adorno, no copia de un edificio
+  greca: {
+    fondo: ["#0f4c8cf0", "#061a38fa"], tension: 200, freno: 3.6,
+    dibuja(c, E) {
+      const { W, e, T } = E, m = 7 * e, ancho = 10 * m, n = Math.ceil(W / ancho) + 1, F = ["......####", "......#..#", ".....##..#", "....##.#.#", "...##..#.#", "..##.....#", ".##......#", "##########"], b = E.y + 2 * e; suelo(c, E, () => b, this.fondo, W);
+      for (let i = 0; i < n; i++) {
+        const x0 = i * ancho - ((n * ancho - W) / 2), cx = x0 + ancho / 2, k = suave(E.calor(tope(cx, 0, W)) * 1.6), v = b + E.alto(tope(cx, 0, W)) * 1.5, brilla = tope(0.16 + 0.84 * Math.max(k, suave(Math.sin(T * 0.9 - i * 0.42) * 3 - 2)));
+        c.fillStyle = "#04122a"; c.fillRect(x0 + 0.5 * e, v - 8 * m + 5 * e, ancho - e, 8 * m); c.fillStyle = color([18, 78, 150], [28, 116, 205], brilla); c.fillRect(x0 + 0.5 * e, v - 8 * m, ancho - e, 8 * m); c.fillStyle = "#ffffff30"; c.fillRect(x0 + 0.5 * e, v - 8 * m, ancho - e, 1.6 * e);
+        const f = new Path2D(); F.forEach((r, j) => { for (let q = 0; q < 10; q++) if (r[q] === "#") f.rect(x0 + q * m, v + (j - 8) * m, m + 0.4, m + 0.4); }); c.save(); c.shadowColor = "#ffcf4d"; c.shadowBlur = brilla > 0.3 ? 16 * e * brilla : 0; c.fillStyle = i % 2 ? color([176, 42, 44], [255, 92, 62], brilla) : color([206, 220, 236], [255, 246, 214], brilla); c.fill(f); c.restore();
+      }
+      c.fillStyle = "#d33a35"; c.fillRect(0, b + 6 * e, W, 5 * e); c.fillStyle = "#eef4fb"; c.fillRect(0, b + 13 * e, W, 2.4 * e);
+      for (let i = 0; i < 16; i++) { const x = (azar(i) * W + T * (9 + 9 * azar(i + 4)) * e) % (W + 60 * e) - 30 * e, y = b + (34 + 84 * azar(i + 9)) * e, l = (18 + 26 * azar(i + 2)) * e; c.strokeStyle = "#8fd0ff"; c.globalAlpha = 0.16 + 0.12 * Math.sin(T * 1.6 + i); c.lineWidth = 2 * e; c.lineCap = "round"; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y); c.stroke(); } c.globalAlpha = 1;
+    },
+  },
+  // la orilla del canal: tule que se dobla y regresa, flores que flotan y peces abajo
+  canal: {
+    fondo: ["#0f7f6cec", "#04302ff8"], tension: 240, freno: 1.5,
+    dibuja(c, E) {
+      const { W, e, T } = E, y = (x) => E.y + E.alto(x) * 0.5 + e * (3 * Math.sin(x / e * 0.012 + T * 0.8) + 1.6 * Math.sin(x / e * 0.041 - T * 1.3));
+      const mata = (i, n, fondo) => { const x = (i + azar(i + 40 * fondo)) / n * W, k = E.calor(x), l = (fondo ? 74 : 58) * (0.55 + 0.75 * azar(i + 7)) * e * (1 + 0.1 * k), d = (Math.sin(T * 0.9 + x / e * 0.012) * 7 + Math.sin(T * 2.3 + i) * 2 + (azar(i + 3) - 0.5) * 24) * e + E.lado(x) * 2.6 + Math.sin(T * 9 + i) * 5 * e * k, b = y(x) + 10 * e, px = x + d, py = b - l, w = (fondo ? 2.4 : 3.2) * e;
+        c.fillStyle = fondo ? color([22, 122, 88], [52, 168, 96], azar(i + 11)) : color([70, 190, 78], [178, 236, 84], tope(azar(i + 11) * 0.8 + k * 0.4)); c.beginPath(); c.moveTo(x - w, b); c.quadraticCurveTo(x - w * 0.6, b - l * 0.55, px, py); c.quadraticCurveTo(x + w * 1.2, b - l * 0.5, x + w, b); c.fill();
+        if (!fondo && i % 6 === 2) { const a = Math.atan2(px - x, l) * 1.35; c.save(); c.translate(px, py); c.rotate(a); c.fillStyle = "#a4552b"; c.beginPath(); c.roundRect(-3.4 * e, -6 * e, 6.8 * e, 24 * e, 3.4 * e); c.fill(); c.fillStyle = "#d98a4e"; c.beginPath(); c.roundRect(-1.9 * e, -3 * e, 2 * e, 16 * e, e); c.fill(); c.restore(); } };
+      const n = Math.ceil(W / (9 * e)); for (let i = 0; i < n; i++) mata(i, n, 1); for (let i = 0; i < n; i++) mata(i, n, 0); suelo(c, E, y, this.fondo);
+      for (let i = 0; i < 7; i++) { const s = azar(i) > 0.5 ? 1 : -1, u = (T * (0.018 + 0.02 * azar(i + 5)) + azar(i + 8)) % 1, x = mezcla(-40, W / e + 40, s > 0 ? u : 1 - u) * e, v = E.y + (48 + 70 * azar(i + 12)) * e + Math.sin(T + i) * 4 * e, col = Math.sin(T * 7 + i) * 4 * e; c.fillStyle = i % 3 ? "#7ff0c44d" : "#ffb45e73"; c.beginPath(); c.ellipse(x, v, 11 * e, 4.4 * e, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(x - s * 9 * e, v); c.lineTo(x - s * 19 * e, v - 5 * e + col); c.lineTo(x - s * 19 * e, v + 5 * e + col); c.fill(); }
+      c.strokeStyle = "#c9ffe9"; c.lineWidth = 2.2 * e; c.beginPath(); for (let x = -4; x <= W + 8; x += 8) c.lineTo(x, y(x)); c.stroke();
+      for (let i = 0, m = Math.max(4, Math.round(W / (95 * e))); i < m; i++) {      // una hoja redonda; en algunas, una flor que se abre con el dedo
+        const x = ((i + 0.25 + 0.5 * azar(i + 21)) / m) * W, v = y(x) + 6 * e, k = suave(E.calor(x) * 1.5), a = E.lado(x) * 0.012; c.save(); c.translate(x, v); c.rotate(a); c.fillStyle = "#1f8f4c"; c.beginPath(); c.ellipse(0, 2 * e, 24 * e, 7.5 * e, 0, 0, TAU); c.fill(); c.fillStyle = "#58cf63"; c.beginPath(); c.ellipse(0, 0, 24 * e, 7 * e, 0, 0.12, TAU - 0.12); c.lineTo(0, 0); c.fill();
+        if (i % 2 === 0) for (const [q, tinte] of [[1.25, "#ff6fb5"], [0.75, "#ffa9d6"], [0.28, "#fff0f8"]]) for (const l of [-1, 1]) { c.save(); c.translate(0, -2 * e); c.rotate(l * q * (0.62 + 0.38 * k)); c.fillStyle = tinte; c.beginPath(); c.ellipse(0, -10 * e, 4.6 * e, 11 * e, 0, 0, TAU); c.fill(); c.restore(); } c.restore();
+      }
+    },
+  },
+  // una fila de anticuerpos en guardia: los virus caen y ellos los atrapan
+  vacunas: {
+    fondo: ["#0b6f74f0", "#052a33fa"], tension: 300, freno: 2.2,
+    dibuja(c, E) {
+      const { W, e, T } = E, s = 34 * e, n = Math.ceil(W / s) + 1, y = (x) => E.y + 26 * e + E.alto(x) + 3 * e * Math.sin(x / e * 0.011 + T * 0.7), Vs = [], tocado = new Float32Array(n); suelo(c, E, y, this.fondo);
+      for (let i = 0; i < Math.max(5, Math.round(W / (150 * e))); i++) {      // cada virus cae, queda atrapado, se encoge y vuelve a empezar en otro lugar
+        const p = T * (0.13 + 0.05 * azar(i + 3)) + azar(i + 60), v = Math.floor(p), u = p - v, j = Math.floor(azar(i * 7 + v * 13) * (n - 1)), x = (j + 0.5) * s, cae = tope(u / 0.52), R = 13 * e * (1 - suave((u - 0.8) / 0.2)), alto = y(x) - 47 * e; if (u > 0.5) { const g = suave((u - 0.5) / 0.06) * (1 - suave((u - 0.86) / 0.14)); tocado[j] = Math.max(tocado[j], g); tocado[j + 1] = Math.max(tocado[j + 1], g); } Vs.push([x + Math.sin(u * 11 + i) * 13 * e * (1 - cae), mezcla(E.y - 170 * e, alto, cae * cae * (1.6 - 0.6 * cae)) + (u > 0.52 ? Math.sin((u - 0.52) * 90) * 4 * e * Math.exp(-(u - 0.52) * 22) : 0), R, T * 0.5 + i, tope(u * 9)]);
+      }
+      for (let i = 0; i < n; i++) {
+        const x = i * s, b = y(x) + 6 * e, k = Math.max(suave(E.calor(x) * 1.4), tocado[i]), lado = tocado[i] ? (tocado[i - 1] > 0.02 ? -1 : 1) * tocado[i] * 0.2 : 0, a = lado + Math.sin(T * 1.1 + i * 0.7) * 0.05 + E.lado(x) * 0.012; c.save(); c.translate(x, b); c.rotate(a); c.lineCap = "round"; const abre = 0.62 - 0.12 * k;
+        for (const [w, t1, t2] of [[11, "#04252c", "#04252c"], [7.4, color([214, 246, 250], [255, 255, 255], k), color([64, 214, 200], [255, 214, 92], k)]]) { c.lineWidth = w * e; c.strokeStyle = t1; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -24 * e); c.stroke(); c.strokeStyle = t2; for (const l of [-1, 1]) { c.beginPath(); c.moveTo(0, -24 * e); c.lineTo(l * Math.sin(abre) * 23 * e, -24 * e - Math.cos(abre) * 23 * e); c.stroke(); } } c.restore();
+      }
+      for (const [x, v, R, g, o] of Vs) { if (R < 0.6 * e) continue; c.globalAlpha = o; c.save(); c.translate(x, v); c.rotate(g); c.strokeStyle = "#ffd0a8"; c.lineWidth = 2.2 * e * R / (13 * e); for (let q = 0; q < 10; q++) { const a = q / 10 * TAU; c.beginPath(); c.moveTo(Math.cos(a) * R, Math.sin(a) * R); c.lineTo(Math.cos(a) * R * 1.38, Math.sin(a) * R * 1.38); c.stroke(); c.fillStyle = q % 2 ? "#ffd23f" : "#ff3d6e"; c.beginPath(); c.arc(Math.cos(a) * R * 1.45, Math.sin(a) * R * 1.45, R * 0.2, 0, TAU); c.fill(); } c.fillStyle = "#ff7a3d"; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fill(); c.rotate(-g); c.fillStyle = "#ffb27d"; c.beginPath(); c.arc(-R * 0.3, -R * 0.35, R * 0.34, 0, TAU); c.fill(); c.restore(); } c.globalAlpha = 1;
+      for (let i = 0; i < 12; i++) { const x = (azar(i) * W + T * (4 + 7 * azar(i + 20)) * e) % (W + 60 * e) - 30 * e, v = E.y + (62 + 80 * azar(i + 60)) * e + 5 * e * Math.sin(T * 0.8 + i); c.fillStyle = "#6ff0e01c"; c.strokeStyle = "#a9fff438"; c.lineWidth = 1.4 * e; c.beginPath(); c.arc(x, v, (6 + 12 * azar(i + 40)) * e, 0, TAU); c.fill(); c.stroke(); }
+    },
+  },
 };
 
 export function crearOrilla(lienzo, { quieto = false } = {}) {

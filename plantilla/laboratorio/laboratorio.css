@@ -3,7 +3,7 @@
 html, body { height: 100%; background: #0d1015; overflow: hidden; -webkit-text-size-adjust: 100%; }
 @property --abre { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .lab { position: fixed; inset: 0; overflow: hidden; --aire: clamp(16px, 3vw, 60px); --luz: #fff; background: #0d1015; }
-.lab[data-piel="celula"] { --luz: #ffc2f6; } .lab[data-piel="flama"] { --luz: #a5e6ff; }
+.lab[data-piel="celula"] { --luz: #ffc2f6; } .lab[data-piel="flama"] { --luz: #a5e6ff; } .lab[data-piel="agua"] { --luz: #b4ecff; } .lab[data-piel="greca"] { --luz: #ffd98a; } .lab[data-piel="canal"] { --luz: #c6f79a; } .lab[data-piel="vacunas"] { --luz: #9ff5ea; }
 .solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .escena { position: absolute; inset: 0; touch-action: pan-y; }
@@ -40,5 +40,5 @@ html, body { height: 100%; background: #0d1015; overflow: hidden; -webkit-text-s
   .arriba { padding-top: 18px; } .ax .lista { inset: 24px max(24px, 50vw - 640px * var(--e)); }
   .abajo { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding: var(--s4) 0 26px; } .tira { flex-wrap: wrap; justify-content: end; max-width: calc(336px * var(--e) + 2 * var(--s2) + 2 * var(--aire)); overflow: visible; } .cuadrito { flex-basis: calc(112px * var(--e)); }
 }
-@media (max-width: 380px) { .arriba .boton { padding-inline: 13px; font-size: 16px; } .cuenta { white-space: nowrap; font-size: 13px; } .cuenta b { font-size: 24px; } }
+@media (max-width: 380px) { .arriba .boton { padding-inline: 11px; font-size: 15px; white-space: nowrap; } .cuenta { white-space: nowrap; font-size: 13px; } .cuenta b { font-size: 24px; } }
 @media (prefers-reduced-motion: reduce) { .lab * { animation: none !important; transition: none !important; } }

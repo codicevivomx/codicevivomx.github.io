@@ -7,13 +7,17 @@ const el = (tag, clase, texto) => { const e = document.createElement(tag); if (c
 const guarda = { lee(k) { try { return localStorage.getItem(k); } catch { return null; } }, pon(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* sin permiso para guardar: solo se repite la llegada */ } } };
 const GRADO = { 1: "1.º", 2: "2.º", 3: "3.º" }, clip = (n) => new URL(`${n}-${vertical.matches ? "v" : "h"}`, new URL("clips/", import.meta.url)).href;
 
-// ---- las carteleras. nuevo: la práctica que se ve en la imagen; mientras no esté en esta rama, se abre la del catálogo
+// ---- las carteleras. pieza: cuál abre si el tema tiene varias (si no, la primera). nuevo: la práctica que se ve en la imagen; mientras no esté en esta rama, se abre la del catálogo
 const CARTELERAS = {
   "bio-8": { corto: "Célula", clip: "celula", piel: "celula", nuevo: ["Entrar a la célula", "interactivos/entrar-celula/"] },
   "qui-10": { corto: "Flama", clip: "flama", piel: "flama", foco: "50% 66%", nuevo: ["Dentro de la flama", "interactivos/sub-flama/"] },
+  "qui-2": { corto: "Probeta", clip: "probeta", piel: "agua", pieza: "probeta" },
+  "historia": { corto: "Ciudad", clip: "../cuatro/clips/tenochtitlan", piel: "greca", foco: "50% 57%" },
+  "bio-7": { corto: "Canal", clip: "canal", piel: "canal", pregunta: "¿Quién vive en el canal?", nuevo: ["El canal", "interactivos/el-canal/"] },
+  "bio-9": { corto: "Vacunas", clip: "vacunas", piel: "vacunas" },
 };
 const D = await cargarTemas(), T = Object.entries(CARTELERAS).map(([id, c]) => ({ ...D.todos.find((t) => t.id === id), ...c }));
-await Promise.all(T.map(async (t) => { const p = t.instrumentos[0]; t.abre = p && { titulo: p.titulo, ruta: p.ruta, tiempo: p.tiempo }; if (t.nuevo) { const r = P + t.nuevo[1]; if (await fetch(r, { method: "HEAD" }).then((x) => x.ok, () => false)) t.abre = { titulo: t.nuevo[0], ruta: r }; } }));
+await Promise.all(T.map(async (t) => { const p = t.usa = t.instrumentos.find((i) => i.id === t.pieza) || t.instrumentos[0]; t.abre = p && { titulo: p.titulo, ruta: p.ruta, tiempo: p.tiempo }; if (t.nuevo) { const r = P + t.nuevo[1]; if (await fetch(r, { method: "HEAD" }).then((x) => x.ok, () => false)) t.abre = { titulo: t.nuevo[0], ruta: r }; } }));
 let maestro = url.has("maestro") || guarda.lee("amoxtli-maestro") === "1", tema = T.find((t) => t.id === url.get("tema")) || T[0];
 
 // ---------------------------------------------------------------- lo que se ve
@@ -29,7 +33,7 @@ function toma(nombre) {
 function poner(c) { const antes = capa; capa = c; $("escena").append(c); void c.offsetWidth; c.classList.add("puesta"); if (antes) setTimeout(() => { antes.querySelectorAll("video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); }); antes.remove(); }, quieto ? 0 : 560); }
 
 function letrero(t) {
-  const f = el("div", "fila"), de = el("p", "de", `${t.materia} ${GRADO[t.grado]}`), ficha = t.instrumentos[0]?.ficha;
+  const f = el("div", "fila"), de = el("p", "de", `${t.materia} ${GRADO[t.grado]}`), ficha = t.usa?.ficha;
   if (t.abre) { const a = el("a", "boton principal", "Abrir"); a.href = t.abre.ruta; a.setAttribute("aria-label", `Abrir ${t.abre.titulo}`); f.append(a, el("span", "de", [t.abre.titulo, t.abre.tiempo].filter(Boolean).join(", "))); } else f.append(el("span", "falta", "En construcción"));
   if (maestro && ficha) { const a = el("a", "boton sobre", "Ficha de clase"); a.href = ficha; f.append(a); }
   $("letrero").replaceChildren(de, el("h2", "", t.pregunta), f);
