@@ -5,6 +5,15 @@ Dos cosas en una carpeta:
 1. **`escenario.js`**, reutilizable: la mesa de la portada, de noche, con una lámpara colgada que se lleva a donde se toca. Cómo usarlo está en su encabezado; `uso-minimo.html` lo hace con el mechero.
 2. **`index.html`**, una muestra: «¿De qué color es?». Buscas tres matraces con luz verde, dices de qué color es el de en medio y lo compruebas con luz blanca. Solo los primeros 20 segundos y la sorpresa.
 
+**Estado (24 dic, tarde):** el escenario está listo para usarse. El juego de colores (`index.html`) se guarda tal cual: nadie lo sigue por ahora.
+
+## Para usarlo de fondo (C, mechero)
+
+- Trae solo dos archivos de `prototipos/f-laboratorio-oscuro`: `escenario.js` y `uso-minimo.html`, que ya trae el mechero con su flama encendida. Lo demás del escenario (la mesa, las texturas) ya vive en `plantilla/pagina/`.
+- La luz la da la flama: `encender(false, true)` apaga la lámpara, `vestir(objeto)` pinta un modelo para esta luz, `brillo()` da el halo y `avanzar(dt)` lo mueve todo.
+- En PC, a 433 px: unos 12,000 triángulos y menos de 1 ms por cuadro. En un celular de verdad no se ha medido.
+- Pide three.js. «Dentro de la flama» dibuja sin three.js, así que ahí no entra directo: usa una imagen fija del escenario, como hoy usa `laboratorio.webp`.
+
 No es una pieza: no está en el catálogo ni tiene ficha de clase. En `curriculo.json` no hay hoy un contenido de luz y color; la SEP sí lo tuvo en Física de 2.º (plan 2017).
 
 ## Qué es real y qué es modelo
