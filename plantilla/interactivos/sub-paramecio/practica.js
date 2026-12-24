@@ -517,6 +517,7 @@ export async function iniciar(piel) {
   new ResizeObserver(proteger(() => {
     if (!alternativos.open) document.body.style.setProperty("--alto-trabajo", trabajo.offsetHeight + "px");
     medirOcular(); piel.medir();
+    if (listoEn) { pintarOcular(); piel.pintar(estadoEscena()); }   // este aviso llega después de pintar: sin esto, el cuadro saldría vacío
   }, "medir")).observe(document.body);
   medirOcular(); piel.medir();
   requestAnimationFrame(cuadro);
