@@ -15,7 +15,7 @@ void main() {
   float so = mix(vL1.r, vL1.g, uAv) * max(dot(vN, uSol), 0.); vec3 c = al * (SOL * so * (k < .4 ? vec3(1.30, 1.18, 1.0) : vec3(.96)) + b * vec3(.86, .78, 1.0) + vec3(1., .42, .12) * vL1.a * vL1.a * 40. * uFuego * par); if (k > .72) c *= vec3(.70, .58, .78);
   c *= .84 + .36 * c1; c = tono(c * uExp); a *= .92; sale = vec4(cod(aireA(c, dist, V, k)) * a, a); }
 #elif defined(CIELO)
-void main() { vec3 d = normalize(vD4.xyz / vD4.w - uOjo); sale = vec4(cod(cieloA(vec3(d.xy, max(d.z, -.004)))), 1.); }
+void main() { vec3 d = normalize(vD4.xyz / vD4.w - uOjo); sale = vec4(cod(cieloA(vec3(d.xy, max(d.z, -.004)))), 1.); sale.rgb = mix(vec3(.52, .43, .42), sale.rgb, smoothstep(-.12, -.05, d.z)); /* bajo el horizonte sólo asoma por rendijas entre piezas: sombra, no cielo */ }
 #else
 struct Bro { vec2 d; float id, cer; };
 Bro lee(vec2 p, float T, float o) { vec2 u = p / T + o; u = (floor(u * 1024.) + .5) / 1024.; vec3 a = textureGrad(uPincel, u, vec2(0.), vec2(0.)).rgb; Bro b; b.d = (a.rg - .5) * .3125 * T; b.id = a.b; b.cer = texture(uCerda, u).r; return b; }
@@ -25,6 +25,7 @@ void main() {
 #ifdef TALLA
   funde();
 #endif
+  if (vMat == 11 && abs(vP.x) < 62. && abs(vP.y) < 60.) { sale = vec4(.47, .40, .43, 1.); return; }      // suelo de la isla visto por una rendija bajo el templo: sombra
   vec3 V = vP - uOjo; float dist = length(V); V /= dist; vec3 N = normalize(vN); if (vMat == 1) { float q = smoothstep(.14, .36, dist * uPx / .30); N = normalize(mix(N, vec3(-.71, 0., .71), q)); borra = 1. + 7. * q; }      // peldaños de dos píxeles: vale la luz del conjunto, sin muaré
   int m = vMat; float ga = vD.x, gr = vD.y, se = vD.z; if (N.z > .95 && (vMat == 0 || vMat == 16)) { ga = 0.; gr = .5; }
 #ifdef COPA
@@ -35,7 +36,7 @@ void main() {
   bool muro = abs(N.z) < .55 && m != 1; bool suelo = m == 7 || m == 11 || (m == 17 && N.z > .7); vec2 M = m == 25 ? vP.yx : suelo ? vP.xy : vM; vec2 p = muro ? M.yx : M, gs = vec2(1., 0.);
   if (suelo) { float z = texture(uRuido, vP.xy / 41.).r; gs = z > .56 ? vec2(.42, .908) : z < .43 ? vec2(.72, -.694) : gs; p = vec2(dot(M, gs), dot(M, vec2(-gs.y, gs.x))); }      // en el piso la mano cambia de rumbo por manchas: no son tablas
   float foco = max(max(exp(-dot(vP - vec3(-12., 0., 40.), vP - vec3(-12., 0., 40.)) / 700.), exp(-dot(vP - vec3(-51., 16., 1.8), vP - vec3(-51., 16., 1.8)) / 9.)), exp(-dot(vP - vec3(-56.6, 25., 1.5), vP - vec3(-56.6, 25., 1.5)) / 14.));
-  float Tq = dist * uPx * uTrazo * (1.20 - .42 * foco); if (m == 1) Tq = min(Tq, 9.); if (suelo) Tq *= 1.40;
+  float Tq = dist * uPx * uTrazo * (1.20 - .42 * foco); if (m == 1) Tq = min(Tq, 9.); if (suelo) Tq *= 1.40; else Tq *= mix(1., .50, smoothstep(60., 170., dist));
 #ifdef TALLA
   Tq *= .72;
 #endif
@@ -55,7 +56,7 @@ void main() {
   if (m == 3) a = mix(uPal[21], uPal[5] * (.75 + .6 * id), franjaAzul(vM + vec2(d.x * .10 + (cer - .5) * .05, 0.), .02 + fwidth(vM.x) * .7));
   if (m == 0 || m == 1 || m == 16 || m == 17) { a = mix(a, a * vec3(1.05, .93, .78), smoothstep(.45, .7, r1) * .8); a = mix(a, a * vec3(.86, .93, 1.04), step(.82, r2)); a = mix(a, vec3(.42, .36, .30), smoothstep(.5, 1., ga) * smoothstep(.35, .75, id) * .6); if (m != 1) { float hilo = texture(uGrietas, vec2(mc.x / 6.1, mc.y / 34. + se)).g; a *= 1. - .30 * hilo * gc; a *= mix(vec3(.80, .74, .72), vec3(1.), smoothstep(0., .22, gc)); } }
   if (m == 2) a *= .72 + .60 * id;
-  if (m == 1) { float cl = h1(floor(se * 128. + .5)), lej = smoothstep(.18, .52, fwidth(vM.y) / .557), hu = smoothstep(.5, .9, N.z), y = abs(abs(vP.y) - 9.); a *= (.78 + .40 * mix(cl, texture(uCerda, vec2(vM.x / 14., se * 7.)).r, .5)) * (1. + .62 * lej); a = mix(a, a * vec3(1.05, 1., .92), lej); a = mix(a, vec3(.46, .38, .33), exp(-y * y / 14.) * .32 * id); junta = (hu > .5 ? 1. - smoothstep(.0, .5, gr) : 1. - smoothstep(0., .20 + .12 * id, gr)) * (1. - lej); a *= 1. + .16 * (1. - hu) * smoothstep(.7, 1., gr) * (1. - lej); }
+  if (m == 1) { float cl = h1(floor(se * 128. + .5)), lej = smoothstep(.18, .52, fwidth(vM.y) / .557), hu = smoothstep(.5, .9, N.z), y = abs(abs(vP.y) - 9.); a *= (.78 + .40 * mix(cl, texture(uCerda, vec2(vM.x / 14., se * 7.)).r, .5)) * (1. + .34 * lej); a = mix(a, a * vec3(1.05, 1., .92), lej); a = mix(a, vec3(.46, .38, .33), exp(-y * y / 14.) * .32 * id); junta = (hu > .5 ? 1. - smoothstep(.0, .5, gr) : 1. - smoothstep(0., .20 + .12 * id, gr)) * (1. - lej); a *= 1. + .16 * (1. - hu) * smoothstep(.7, 1., gr) * (1. - lej); }
   if (m == 7 || (m == 17 && N.z > .7)) { vec2 q = m == 7 ? Pc.xy : Pc.xy + 3.; vec3 l = texture(uLaja, q / 6.).rgb; float cq = 1. - smoothstep(30., 130., dist); a *= mix(1., .74 + .46 * l.g, cq); a = mix(a, a * vec3(.90, .94, 1.04), l.b * .6); junta = (1. - smoothstep(.10, .40, texture(uLaja, (m == 7 ? vP.xy : vP.xy + 3.) / 6.).r)) * cq * (.45 + .5 * id); float zo = texture(uRuido, Pc.xy / 83.).r; a = mix(a, a * vec3(1.16, .92, .74), smoothstep(.45, .75, zo) * .8); a = mix(a, a * vec3(.80, .90, 1.16), smoothstep(.45, .2, zo) * .7); a *= mix(vec3(1.), r2 > .66 ? vec3(1.22, 1.0, .84) : r2 > .33 ? vec3(1.0) : vec3(.82, .85, 1.04), .8); }
   if (m == 23 || m == 24) { vec3 e = escama(vM); float vi = smoothstep(1.0, 1.1, abs(vM.x)); a = mix((m == 23 ? uPal[5] : uPal[6]) * (.65 + .8 * e.y), uPal[21], vi); junta = e.x * (1. - vi) * .8; }
   if (m == 9 || m == 8) a *= .6 + .8 * id;
