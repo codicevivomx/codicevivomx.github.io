@@ -11,7 +11,8 @@ const PAGINAS = [
     antes: `(async()=>{document.getElementById("empezar").click();for(let i=0;i<200&&!__clasifica.listo();i++)await new Promise((r)=>setTimeout(r,100));const c=__clasifica,d=Object.keys(c.lugar());c.irA("grupos");d.slice(0,8).forEach((o)=>c.poner(o,1));c.irA("grupos")})()` },
   { id: "vacunas", url: "vacunas/index.html?captura=1", listo: "!!window.__vacunas&&!!document.getElementById('empezar')", lista: "#mesa", botones: ["#b-cuaderno"],
     antes: `(async()=>{document.getElementById("empezar").click();for(let i=0;i<200&&!__vacunas.listo();i++)await new Promise((r)=>setTimeout(r,100));__vacunas.irA("brote")})()` },
-  { id: "unidad", url: "unidad-lo-vivo-de-cerca/index.html?captura=1", listo: "!!window.__unidad", lista: "", botones: ["#seguir"], antes: `document.querySelector(".mas").open=true` },
+  { id: "unidad", url: "unidad-lo-vivo-de-cerca/index.html?captura=1", listo: "!!window.__unidad", lista: "", botones: ["#seguir"], antes: `document.getElementById("paso").style.minHeight="1100px"` },      // un panel largo: «Seguir» pegado abajo
+  { id: "unidad-viaja", url: "unidad-lo-vivo-de-cerca/index.html?captura=1", listo: "!!window.__unidad", lista: "", botones: ["#seguir"], viaja: true, antes: `document.querySelector(".mas").open=true;document.getElementById("mando").style.position="static"` },      // «Seguir» se va con la página: tocarlo ahí solo la frena
 ].filter((p) => !process.env.SOLO || p.id === process.env.SOLO);
 let total = 0;
 if (process.env.SIN) await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `addEventListener("pointerup",(e)=>e.stopImmediatePropagation(),true)` });
@@ -22,8 +23,8 @@ for (const P of PAGINAS) for (const [ancho, alto] of [[360, 640], [390, 844]]) {
   await A.evalua(`document.querySelector(".kit-bienvenida")?.remove();window.__L=${P.lista ? `document.querySelector("${P.lista}")` : "document.scrollingElement"};__L.style.scrollBehavior="auto";window.__n=0;window.__otros=[];window.__bajo=null;
     // en cada cuadro se anota si la lista se movió: así se sabe, en el momento exacto del toque, si iba con impulso y sobre qué cayó el dedo
     let y0=__L.scrollTop,t0=-1e9;const mira=()=>{if(__L.scrollTop!==y0){y0=__L.scrollTop;t0=performance.now()}requestAnimationFrame(mira)};mira();
-    addEventListener("pointerdown",(e)=>{__bajo={movia:performance.now()-t0<50,enBoton:!!window.__B&&__B.contains(e.target)}},true);
-    addEventListener("click",(e)=>{const b=e.target.closest("button,summary,a[href],input,label");if(b&&b!==window.__B)__otros.push(b.id||b.className||b.tagName)},true)`);
+    addEventListener("pointerdown",(e)=>{__bajo={movia:performance.now()-t0<50&&__L.scrollTop>1&&__L.scrollTop<__L.scrollHeight-__L.clientHeight-1,enBoton:!!window.__B&&__B.contains(e.target)}},true);
+    addEventListener("click",(e)=>{const b=e.target.closest("button,summary,a[href],input,label");if(b&&b!==window.__B)__otros.push((b.id||b.className||b.tagName)+(e.isTrusted?"":" (nuestro)"))},true)`);
   const cabe = await A.evalua("__L.scrollHeight-__L.clientHeight"), n = `${P.id} ${ancho} × ${alto}`;
   if (cabe < 60) { console.log(`  --  ${n}: no se desliza (${cabe} px), no aplica`); continue; }
   // el botón fijo a la vista, y un punto de la lista que no caiga en él; el botón solo cuenta: no hace su trabajo, para repetir igual
@@ -43,14 +44,14 @@ for (const P of PAGINAS) for (const [ancho, alto] of [[360, 640], [390, 844]]) {
     const x = p ? p.x : ancho / 2, y = p ? p.y : quien.ly;
     await A.puntero("abajo", x, y); await A.w(60); await A.puntero("arriba", x, y); await A.w(260);
     // el tiro no vale si la lista ya se había detenido, o si el botón se movió antes de que llegara el dedo: se repite
-    const bajo = await A.evalua("__bajo"); if (!bajo.movia || (enBoton && !bajo.enBoton)) { cuenta.fuera++; k--; await A.evalua(`document.querySelectorAll("dialog[open]").forEach((d)=>d.close())`); continue; }
+    const bajo = await A.evalua("__bajo"); if (!bajo.movia || enBoton !== bajo.enBoton) { cuenta.fuera++; k--; await A.evalua(`document.querySelectorAll("dialog[open]").forEach((d)=>d.close())`); continue; }
     const r = await A.evalua(`(async()=>{const a=__L.scrollTop;await new Promise((r)=>setTimeout(r,60));return{n:__n,otros:[...__otros],dialogo:!!document.querySelector("dialog[open]"),sigue:__L.scrollTop!==a}})()`);
-    const ok = enBoton ? r.n === 1 && !r.otros.length : r.n === 0 && !r.otros.length && !r.dialogo && !r.sigue;
+    const ok = enBoton && !P.viaja ? r.n === 1 && !r.otros.length : r.n === 0 && !r.otros.length && !r.dialogo && !r.sigue;
     cuenta[enBoton ? "boton" : "frenar"][ok ? 0 : 1]++; if (!ok) console.log("     ", enBoton ? "botón" : "frenar", k, JSON.stringify(r));
     if (r.dialogo) await A.evalua(`document.querySelectorAll("dialog[open]").forEach((d)=>d.close())`);
   }
   const mal = cuenta.boton[1] + cuenta.frenar[1]; total += mal; if (cuenta.boton[0] + cuenta.boton[1] < VECES || cuenta.frenar[0] + cuenta.frenar[1] < VECES) { total++; console.log(`  MAL ${n}: no se juntaron los ${VECES * 2} toques con la lista en movimiento (${cuenta.fuera} no valieron)`); }
-  console.log(`  ${mal ? "MAL" : "ok "} ${n}: «${quien.id}» respondió ${cuenta.boton[0]} de ${VECES} con un toque; frenar fuera del botón no abrió nada ${cuenta.frenar[0]} de ${VECES} (tiros que no valieron: ${cuenta.fuera})`);
+  console.log(`  ${mal ? "MAL" : "ok "} ${n}: «${quien.id}» ${P.viaja ? "va viajando y tocarlo solo frena" : "respondió con un toque"}: ${cuenta.boton[0]} de ${VECES}; frenar fuera del botón no abrió nada ${cuenta.frenar[0]} de ${VECES} (tiros que no valieron: ${cuenta.fuera})`);
   await A.foto(`${P.id}-${ancho}.png`);
 }
 A.cerrar(); console.log(total ? `${total} MAL` : "TODO BIEN"); process.exit(total ? 1 : 0);

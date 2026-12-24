@@ -4,18 +4,20 @@
 //
 //   toqueFirme(document.getElementById("escena"), document.getElementById("mesa"));      // zona con botones, y la lista que se desliza
 //
+// `fijo` es para un botón que a ratos se queda pegado a la orilla y a ratos se va con la página: mientras viaja, el toque solo la detiene.
 // Si el dedo bajó y subió en el mismo lugar y el «click» no llega en ESPERA, se da aquí. Nunca se dan dos por un toque.
 const ESPERA = 120, QUIETO_PX = 12, LARGO = 500, BOTON = "button, summary, a[href]";
 
-/** @param {HTMLElement} zona @param {HTMLElement | null} [lista] lo que se desliza: sus botones quedan como siempre */
-export function toqueFirme(zona, lista = null) {
+/** @param {HTMLElement} zona @param {HTMLElement | null} [lista] lo que se desliza: sus botones quedan como siempre
+ *  @param {() => boolean} [fijo] si el botón está quieto en la pantalla en este momento */
+export function toqueFirme(zona, lista = null, fijo = () => true) {
   /** @type {{ b: HTMLElement, id: number, x: number, y: number, t: number } | null} */
   let abajo = null;
   let pendiente = 0, dado = false;
   zona.addEventListener("pointerdown", (e) => {
     const en = /** @type {Element} */ (e.target), b = /** @type {HTMLElement | null} */ (en.closest(BOTON));
     dado = false;                                                       // un dedo nuevo: el «click» que llegue ya es suyo
-    abajo = b && e.pointerType === "touch" && e.isPrimary && !lista?.contains(b) ? { b, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
+    abajo = b && e.pointerType === "touch" && e.isPrimary && !lista?.contains(b) && fijo() ? { b, id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
   }, true);
   zona.addEventListener("pointercancel", () => { abajo = null; }, true);
   zona.addEventListener("pointerup", (e) => {

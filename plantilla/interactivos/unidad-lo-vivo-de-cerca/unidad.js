@@ -440,7 +440,8 @@ function ir(i, enfocar = true) {
   sesion.pasos(1);
 }
 $("seguir").addEventListener("click", () => mando?.hacer());
-toqueFirme($("mando"));      // «Seguir» se queda fijo abajo: responde aunque la página todavía se deslice
+// «Seguir» pegado a la orilla de abajo responde aunque la página todavía se deslice; si va viajando con ella, el toque solo la detiene
+toqueFirme($("mando"), null, () => $("mando").getBoundingClientRect().bottom >= innerHeight - 2);
 addEventListener("keydown", (e) => {
   const t = /** @type {HTMLElement} */ (e.target);
   if (!marco.hidden) { if (e.key === "Escape") cerrarMarco(); return; }

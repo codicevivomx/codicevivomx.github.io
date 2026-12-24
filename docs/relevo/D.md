@@ -4,11 +4,11 @@
 
 | Punto | Estado |
 |---|---|
-| 1. «Mi cuaderno» en Chrome; ver si Vacunas y la unidad fallan igual | Pruebas escritas (`probar-cuaderno-toques`, `probar-toque-firme`); __FIRME__ |
+| 1. «Mi cuaderno» en Chrome; ver si Vacunas y la unidad fallan igual | Pruebas escritas (`probar-cuaderno-toques`, `probar-toque-firme`); faltaba leer la última tanda |
 | 2 y 3. Reglas de Gato al inicio de `CLAUDE.md` y documentos corregidos | Hecho: `89bef833`, y la regla 13 en `4b4e8392` |
 | 4. Columna «Aprobada por Gato» | Hecho. Sale de `docs/aprobadas-por-gato.json`, que pide fecha y sus palabras. Hoy, todas en «no» |
 | 5. Rojos de GitHub | Tabla abajo |
-| 6. Unir lo terminado de C | Unido hasta `8b31032d`, más su prueba de «¿Por qué?». __C__ |
+| 6. Unir lo terminado de C | Unido hasta `8b31032d`, más su prueba de «¿Por qué?». Faltaba la última tanda en la PC |
 | 7. `npm run revisar:reglas` | Hecho y en GitHub. Lo viejo está en `reglas-pendientes.json`, que solo baja |
 
 **No se une hasta que Gato apruebe:** la interfaz de A, el diseño nuevo del mechero ni «Entrar a la célula». Tampoco la balanza a medias (`1f9a69e2`).
@@ -34,7 +34,24 @@
 | F · `diseno/pagina` `2978b5e8` | Pendiente. En `plantilla/interfaz` gana F |
 | G | No entra |
 
+## Rojos de la ronda 4 en GitHub (#366, `46ac36c6`: 39 bien, 8 suites en rojo)
+
+| Suite | Qué falla | Qué es | Quién |
+|---|---|---|---|
+| `por-que` | Botón del gas tapado a 360 px | Real. Arreglado por E; en verde en su rama (#372) | E, listo |
+| `termometro` | Botones de la comparación no libres y paso «apagar» | Real. Arreglado por E; en verde en su rama (#372) | E, listo |
+| `clasifica` | Comparar y árbol de consulta | B dice que lo arregló en `49b708ba`, ya unido. Falta verlo en GitHub | B |
+| `paramecio-1` | Letreros encimados, etiqueta del macronúcleo, la mesa salta 23.4 px | Real, igual en la PC | B |
+| `maitl-intencion` | El revólver no pasa del segundo objetivo | Real, igual en la PC: tras girar, la vista lo deja detrás de los botones | A |
+| `unidad-3` | En proyector, el misterio enseña dos botones con acento | Real, de diseño. También rojo en la rama de B | B |
+| `f-interfaz` | El muestrario no pasa su revisión de pantallas | También rojo en la rama de B. F cambió ese archivo en `2978b5e8`, que falta unir | F |
+| `unidad-1` | El microscopio no avisa que ya se enfocó | **Sin causa todavía.** Pasa en la PC; en GitHub, a veces | B, con A |
+
+Ninguna se agregó a `fallas-conocidas.json`.
+
 ## Los cuatro rojos del PR #103
+
+En la corrida #366 `demo-2`, `mechero-2` y `separacion-2` salieron en verde. `paramecio-1` sigue rojo, por lo de arriba.
 
 Ninguno se repitió en la PC, ni con el Chrome limitado a 2 núcleos. Las causas salen de leer el código; **falta verlas pasar en GitHub**.
 

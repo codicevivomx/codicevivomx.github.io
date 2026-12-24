@@ -50,7 +50,7 @@ const abrir = async (ruta, lista) => { await cdp("Page.navigate", { url: "about:
 const foto = async (nombre) => { await w(300); const f = await cdp("Page.captureScreenshot", { format: "webp", quality: 80 }); writeFileSync(join(SALIDA, `${nombre}.webp`), Buffer.from(f.result.data, "base64")); };
 const punto = (sel) => js(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || !b.getClientRects().length) return null; const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; return { x, y, libre: b.contains(document.elementFromPoint(x, y)) }; })()`);
 const dedo = (type, p) => cdp("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: p.x, y: p.y }] });
-const tocar = async (sel) => { const p = await punto(sel); if (!p?.libre) throw new Error(`tapado o no está: ${sel}`); await dedo("touchStart", p); await dedo("touchEnd", p); await w(60); };
+const tocar = async (sel) => { const p = await punto(sel); if (!p?.libre) { await foto("se-detuvo"); throw new Error(`tapado o no está: ${sel}${p ? " · encima: " + (await js(`(()=>{const e=document.elementFromPoint(${p.x},${p.y});return e?(e.id||e.className||e.tagName)+"":"fuera de la pantalla"})()`)) : ""}`); } await dedo("touchStart", p); await dedo("touchEnd", p); await w(60); };
 const tecla = async (key, vk, text) => { await cdp("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", key, code: key, windowsVirtualKeyCode: vk, text }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: vk }); await w(60); };
 const estado = () => js("__porque.PQ.estado()");
 const texto = () => js(`document.querySelector(".porque-texto").textContent`);

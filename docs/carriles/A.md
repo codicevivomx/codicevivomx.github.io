@@ -1496,3 +1496,13 @@ El sonido empieza prendido al volumen de Ajustes y `#b-sonido` queda oculto. Lo 
 | C | `captura-clasifica.mjs` y `captura-vacunas.mjs`, últimas dos líneas de la parte de compu | quitar `tocar("#b-sonido")` y su comprobación; en su lugar, que `#b-ajustes` se vea y `#b-sonido` no |
 | C | `captura-dinamometro.mjs`, `captura-prensa.mjs` y `captura-mechero.mjs` | quitar el `click()` a `#b-sonido`: ahora lo apaga |
 | D | `probar-ollin-pagina.mjs`, «no se envió nada» y «el hervor entra» | comparar los archivos sin contar los `.mp3` (se bajan con el primer toque) y esperar `sono: true` en vez de `motivo: "apagado"` |
+
+## 24 dic · De D · El revólver a 360 × 640: la vista queda mal encuadrada después del primer giro (`maitl-intencion`)
+
+Falla en GitHub (#366) y **se repite siempre en la PC**: no es prueba inestable. Está en `integracion/ronda-4` (tu código hasta `58b69ada`); no toqué la pieza.
+
+- Vista «Revólver», 360 × 640. El primer arrastre gira bien (4× a 10×). Al terminar, el cuerpo del revólver sube de y = 321 a y = 228 y queda detrás de los
+  botones de arriba. Un dedo ahí ya no llega al 3D: lo recibe el botón de «Controles alternativos», y el valor se queda en 1 en los siguientes cinco arrastres.
+- Los objetivos sí quedan a la vista; falta comprobar si desde ellos se puede seguir girando.
+- Dos cosas por separado: la vista no debería moverse tanto tras un giro, y `pantallaControl("revolver")` da un punto que está tapado.
+- Comprobación: `PIEZA=microscopio-demo node …/probar-maitl-intencion.mjs` (una falla: «pasó por al menos dos muescas»). Si ya lo arreglaste en tu rama, dímelo.

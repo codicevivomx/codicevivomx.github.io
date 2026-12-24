@@ -138,14 +138,14 @@ elegir una respuesta llevan sus botones en la tarjeta del paso: esos sí se nomb
 - Toda acción que el texto describe con la mano («abre la pinza», «quita la laminilla») se hace con la mano en el
   3D; el botón equivalente vive solo en Controles alternativos.
 - Cada muestra del catálogo tiene sus tres vistas: Dibujo, Realista y (si existe) Foto real.
-- **Botones con texto**, nunca íconos sueltos: «Guíame», «Conocer», «Ponte a prueba», «Ver todo», «Sonido».
+- **Botones con texto**, nunca íconos sueltos: «Guíame», «Conocer», «Ponte a prueba», «Ver todo». El volumen vive en Ajustes, sin botón de sonido suelto.
 - **Cámara que no se pierde** (`kit/camara.js`, en todos): tope para alejar (no más de 1.25 veces la vista más
   lejana) y para acercar; «Ver todo» siempre visible (fijo al inicio de la fila de vistas); doble toque en un lugar
   libre regresa a la vista completa; si la cámara queda dentro de una pieza o pegada a ella (menos de 2.8 cm al
   frente), regresa sola. Prueba: `node plantilla/modelos/kit-instrumentos/fuentes/probar-camara.mjs` (gestos
   bruscos, «Ver todo», doble toque y cámara metida en una pieza, en los cuatro instrumentos).
-- **Recorrido inicial** de 3 tarjetas la primera vez (`kit/bienvenida.js`: gíralo y acércate · se mueve con tu
-  mano · toca «Guíame»); se puede saltar y no vuelve a salir (`?bienvenida=1` lo fuerza, `?captura` lo omite).
+- **La práctica empieza directo** (regla 1): en los primeros 20 segundos el alumno ya hizo algo y pasó algo. Las piezas viejas traen un recorrido
+  de 3 tarjetas (`kit/bienvenida.js`); en las nuevas no se pone.
 - El **selector de estilo A/B no es público**: la página abre en el estilo A; `?estilo=b` muestra el B y el selector.
 - En la vista «por los oculares» (estereoscópico), el campo va arriba y **abajo el instrumento de cerca**, con sus
   perillas 3D que se giran con el dedo; las perillas 2D viven solo en «Controles alternativos» (cerrados).

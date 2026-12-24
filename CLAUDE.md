@@ -19,6 +19,12 @@ Aprobadas por Gato el 24 dic 2026. Si otro documento del repositorio contradice 
     - **Un detalle que sorprende:** pH, termómetro, estereoscopio, prensas, Vacunas, paramecio.
     - **Impecable** (da gusto usarlo): probeta, balanza, peso y masa, Clasifica, cuaderno, ajustes, buscador, páginas del maestro. Se entiende en 5 segundos, todo se lee, responde al instante, buen tacto y sonido, una buena pregunta y corto. No es permiso para verse simple.
     - Máximo un woow grande por unidad, y solo si explica el tema. La misma interfaz moderna en los tres.
+14. **Los sellos de Amoxtli.** Son parte de cómo enseñamos, no adorno:
+    - **El fuego es la curiosidad.** Con la pregunta aparece una brasa; al descubrir la respuesta se vuelve flama. Va siempre. No son puntos, rachas ni premios.
+    - **El porqué.** Después de la sorpresa, dos frases que la explican. Va siempre.
+    - **Por dentro.** Entrar a lo que no se puede ver, con el aviso de dónde empieza el modelo. Solo si explica el tema.
+    - **El tlacuache** lleva el fuego a los humanos, como en mitos de varios pueblos de México. Vive en la página y aparece en momentos contados; no interrumpe las prácticas. Diseño original. La versión que se cuente dice de qué pueblo es y su fuente.
+    Mientras Gato no apruebe cómo se ven la brasa y el tlacuache, solo se proponen; no se ponen en las piezas.
 
 Tu encargo vigente está en `docs/relevo/<tu letra>.md` y en el último mensaje de Gato. Si se contradicen, gana el mensaje.
 

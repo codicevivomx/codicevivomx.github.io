@@ -1644,3 +1644,12 @@ Salen igual en tu rama (GitHub #360, `b24d65e5`) y en la ronda 4; no son de la m
   no caben en un renglón, se parten en dos y crecen hacia arriba, sobre el letrero de atrás.
 - **La mesa salta 23.4 px** durante la práctica. Es justo un renglón de `#pista` (18 px × 1.3): probablemente un texto pasa de dos renglones a tres y empuja la mesa.
 - Comprobación: `probar-paramecio.mjs <carpeta> 360`. Lo demás de tu rama pasó en la PC: Clasifica 42, Vacunas 36, unidad 23, célula 28 (a 360 o 390 px).
+
+## 24 dic · De D · Toque firme en Vacunas y la unidad (toqué dos archivos tuyos, por encargo del coordinador)
+
+- **La falla:** con la lista en movimiento, el botón fijo no respondía. Sin el arreglo, 0 de 6 en Clasifica, Vacunas (360 px) y la unidad.
+- **El arreglo, una sola copia** (`kit/toque-firme.js`): se conecta en `comun/carcasa.js` (Clasifica y Vacunas) y en `unidad.js` para «Seguir», solo cuando está pegado
+  abajo. Si va viajando con la página, el toque nada más la detiene.
+- Prueba: `probar-toque-firme.mjs`. En Vacunas a 390 × 844 la lista casi no se desliza (29 px), así que ahí no aplica.
+- **`unidad-1`:** pasa completa en la PC a 360 px. En GitHub falló en tu #360 y en la ronda 4 (#366), y pasó en la rama de E (#372). Falta tu #373 para saber si es la
+  máquina lenta o algo real.
