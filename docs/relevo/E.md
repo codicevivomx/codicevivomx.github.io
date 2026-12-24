@@ -71,7 +71,12 @@ Resultados del 23 dic, todo bien, con las capturas vistas:
 | `probar-motores` de la unidad de B, sin cambiarle nada | todo bien |
 | `lint`, `tipos`, `armar:revisar`, `revisar:duenos`, `revisar:motores`, `revisar:sonido` | todo bien |
 
-Las otras cuatro piezas reales no se repitieron aquí: les toca en GitHub, al subir.
+**GitHub, corrida 336 (`05b170e7`):** en rojo por una sola falla, en `separacion-2`; «¿Por qué?» completo y lo demás, bien.
+
+- La falla: «vaciar_sal: llevarlo al vaso y ladearlo despacio lo vacía», dos veces seguidas en la misma corrida.
+- No viene de este cambio: la página carga `armado/separacion.js`, idéntico al de la corrida 325, donde pasó. También falló en la
+  332 (`unidades/lo-vivo-motores`, sin Tlamatini 1.2.0). Pasó en la 317, 325, 329 (`main`), 330 y 333.
+- Causa sin encontrar. No la agregué a `fallas-conocidas.json`: le toca a su dueño.
 
 ## Sin comprobar
 
