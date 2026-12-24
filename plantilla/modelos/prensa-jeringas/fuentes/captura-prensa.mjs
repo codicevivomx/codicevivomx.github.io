@@ -173,7 +173,8 @@ if (va("arranque")) {
   { const r = await realces(); anota("sin guía no hay bordes rojos en la mesa", r.length === 0, r); }
   const info = await T("info()");
   anota("presupuesto (§16): ≤ 120 mil triángulos y ≤ 200 llamadas en la vista completa", info.tri <= 120000 && info.llamadas <= 200, info);
-  for (const v of ["chico", "regla_grande", "arquimedes", "repuestos"]) { await vista(v); await foto(`cel-vista-${v}.png`); }
+  for (const v of ["chico", "regla_grande", "arquimedes", "repuestos"]) { await vista(v); await foto(`cel-vista-${v}.png`);
+    if (v === "regla_grande") { const p = await P("regla"); anota("la pestaña «Regla» enseña la regla, también antes de moverla", !!p && p.x > 0 && p.x < 390 && p.y > 0 && p.y < 844, { p }); } }
   await abrir(1280, 720, false);
   await foto("pc-inicio.png");
 }

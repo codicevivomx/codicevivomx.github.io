@@ -205,6 +205,7 @@ const ENC = crearEncuadre({ camara, mallas: () => tocables, zonaLibre: () => zon
 const poseCompleta = (parte = null) => ENC.pose({ dir: parte ? DIR_ARQ : camara.aspect < 1 ? [-0.32, 0.62, 1] : [0.12, 0.6, 1], parte });
 function poseVista(n) {
   if (n === "completa") { const p = poseCompleta(); if (p) return p; }
+  if (n === "regla_grande" && E.regla_en !== "entre") n = "regla";          // junto a la chica, de tan cerca la regla quedaba fuera del cuadro
   if (n === "arquimedes") { const p = poseCompleta(CAJA_ARQ); if (p) return p; }   // el soporte entero: la pinza de arriba no se corta
   const [t, d, tam, cel] = VISTAS[n] || VISTAS.completa, tt = V3(...t);
   // las vistas que siguen a una pieza que se mueve
