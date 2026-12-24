@@ -3,8 +3,12 @@
    Paneles claros translúcidos sobre el 3D, una sola familia tipográfica (Instrument Sans),
    añil para la acción principal y lo activo; grana solo para la guía y los avisos (pigmentos de los códices). */
 /* La fuente, la paleta y las variables base (--ui, --arriba, --abajo…) viven en tema.css (núcleo). */
-html, body { margin: 0; height: 100%; }
-body { overflow: hidden; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+/* Un instrumento ocupa la pantalla y no se desplaza. Una página larga que solo quiere los botones y paneles del kit
+   (p. ej. una unidad) pone class="pagina-larga" en su <body> y se desplaza como cualquier página. */
+html, body { margin: 0; }
+html, body:not(.pagina-larga) { height: 100%; }
+body { -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+body:not(.pagina-larga) { overflow: hidden; }
 #app { position: fixed; inset: 0; }
 [hidden] { display: none !important; }
 h1, h2 { font-family: var(--ui); font-weight: 700; margin: 0; letter-spacing: -.015em; }

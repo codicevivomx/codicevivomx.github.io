@@ -2050,7 +2050,8 @@ function iniciar() {
       actualizarModelo(); sucio3d = true;
     }
     if (viaje) sucio3d = true;
-    if (TLA.cuadro(t)) { sucio3d = true; if (!TLA.cambiando) marcarNivel(); }      // cambio de nivel: entra en un cuadro sin dedo
+    if (TLA.cuadro(t)) { sucio3d = true; actualizarModelo(); if (!TLA.cambiando) marcarNivel(); }      // (a media transición Tlahcuilo vuelve a prender las calcas del nivel que entra: se apagan las etiquetas de las laminillas que no tocan)
+    //      // cambio de nivel: entra en un cuadro sin dedo
     if (E.modo === "ocular" && guiaActual.control && realces[guiaActual.control] && t - tPulso > 66) {   // el realce coral pulsa (≈ 15 cuadros/s)
       tPulso = t;
       realces[guiaActual.control].material.uniforms.uGrosor.value = 0.0016 + 0.0012 * (0.5 + 0.5 * Math.sin(t / 220));
