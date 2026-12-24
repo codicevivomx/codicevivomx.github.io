@@ -280,7 +280,9 @@ async function hastaQue(cond, ms = 15000) { for (let t = 0; t < ms; t += 100) { 
 // blindaje (kit-instrumentos/fuentes/blindaje.mjs): en la pasada de 390 × 844 @3, cada paso revisa que la vista 3D no
 // quedó vacía, que #campo no quedó en negro y que no salió ningún aviso de error en pantalla
 let REV = null;
-async function revisarPaso(...a) { const r = await revisarPaso0(...a); if (REV) await REV.revisar(`paso ${a[0]}`); return r; }
+// las fotos y el revisor no le gastan al alumno sus 30 s: al terminar de revisar, la tira queda recién mojada (en GitHub se vencía sola, corrida #344)
+const aTiempo = () => evalua("__ph.TIRA.muestra && (__ph.TIRA.tMojada = performance.now())");
+async function revisarPaso(...a) { const r = await revisarPaso0(...a); if (REV) await REV.revisar(`paso ${a[0]}`); await aTiempo(); return r; }
 async function revisarPaso0(n, ancho, id) {
   await hastaQue(async () => (await T("guia()")).id === id, 6000);
   await w(700);
@@ -310,7 +312,7 @@ async function gotasHasta(campo, meta, ms = 40000) {  // dedo sostenido en el go
   await hastaQue(async () => (await E(campo)) >= meta, ms);
   await puntero("arriba", p.x, p.y); await quieto();
 }
-async function compararYAnotar() { await cartaA(await E("ph_de_la_tira")); await anotarCon(clasDe(await E("ph_de_la_tira"))); }
+async function compararYAnotar() { await aTiempo(); await cartaA(await E("ph_de_la_tira")); await anotarCon(clasDe(await E("ph_de_la_tira"))); }
 async function guiaCompleta(ancho, alto) {
   // 9 dic: los tres anchos con DPR 3 y el revisor en los tres (lecciones: Guíame completo a 360/390/412 @3)
   REV = crearRevisor({ cdp, evalua, gancho: "__ph", campos: ["#campo"] });
@@ -349,7 +351,20 @@ async function guiaCompleta0(ancho, alto) {
   await revisarPaso(23, ancho, "tira3"); await tocarEn("envase");
   await revisarPaso(24, ancho, "medir_vaso"); await tocarEn("pipeta"); await quieto(30000);
   await revisarPaso(25, ancho, "cerca3"); await tocarEn("tira");
-  await revisarPaso(26, ancho, "comparar3"); await cartaA(await E("ph_de_la_tira"));
+  await revisarPaso(26, ancho, "comparar3");
+  if (ancho === 412) {                                // el alumno se tarda más de 30 s: la guía lo lleva a repetir la medida y no se queda atorada
+    const pide = async (re, f) => { const bien = await hastaQue(async () => re.test(await evalua("document.getElementById('paso-texto').textContent")), 5000); if (!bien) textos.push(await evalua("document.getElementById('paso-texto').textContent")); await f(); };
+    const textos = [];
+    await evalua("__ph.TIRA.tMojada -= 35000");
+    await pide(/más de 30 segundos.*Volver a la mesa/, aLaMesa);
+    await pide(/ya se corrió: arrástrala al bote/, () => arrastrarDe("tira", "bote"));
+    await pide(/sale una tira nueva/, () => tocarEn("envase"));
+    await pide(/gotero de plástico/, async () => { await tocarEn("pipeta"); await quieto(30000); });
+    await pide(/Toca la tira para verla de cerca/, () => tocarEn("tira"));
+    await pide(/junto al color de la carta/, aTiempo);
+    anota("Guíame: con la tira vencida pide repetir la medida, un toque a la vez, y regresa a comparar", !textos.length && (await T("guia()")).id === "comparar3", { textos });
+  }
+  await cartaA(await E("ph_de_la_tira"));
   await revisarPaso(27, ancho, "leer_vaso"); await anotarCon(clasDe(await E("ph_de_la_tira")));
   const lecturas = [await E("lectura_vaso")];
   await aLaMesa();

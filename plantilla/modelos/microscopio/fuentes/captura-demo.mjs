@@ -368,7 +368,9 @@ if (va("muestras")) {
   await evalua("__demo.abrirOcular(true)"); await w(400);
   await tocarCajon("cebolla");
   for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "normal"; i++) await w(300);
-  await w(300);
+  // el aviso llega un momento después de salir del ocular (y dura 4 s): se espera a verlo, no 300 ms
+  const dice = async (re) => { for (let i = 0; i < 30 && !re.test(await evalua("document.getElementById(\"paso-nota\").textContent + document.getElementById(\"aviso-texto\").textContent")); i++) await w(100); };
+  await dice(/Cambia la laminilla/);
   const g1 = JSON.parse(await evalua("JSON.stringify({ modo: __demo.modo(), pendiente: __demo.E.pendiente, nota: document.getElementById(\"paso-nota\").textContent + document.getElementById(\"aviso-texto\").textContent, pista: __demo.guia() })"));
   res.push({ prueba: "Guíame en el ocular: sale y avisa «Cambia la laminilla»", ...g1, ok: g1.modo === "normal" && g1.pendiente === "cebolla" && /Cambia la laminilla/.test(g1.nota) && g1.pista === "pinza" });
   await evalua("__demo.quitarLaminilla()"); await w(200); await evalua("__demo.ponerLaminilla()");
@@ -378,7 +380,7 @@ if (va("muestras")) {
   await evalua("__demo.quitarLaminilla()"); await w(400);
   await tocarEl("#o-poner-lam");
   for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "normal"; i++) await w(300);
-  await w(300);
+  await dice(/Pon la laminilla/);
   const g2 = JSON.parse(await evalua("JSON.stringify({ modo: __demo.modo(), nota: document.getElementById(\"paso-nota\").textContent, lam: __demo.E.laminilla })"));
   await evalua("__demo.ponerLaminilla()");
   for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "ocular"; i++) await w(300);

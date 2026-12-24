@@ -59,6 +59,7 @@ for (const [ancho, alto] of ANCHOS) {
     const a = (p || await pts())[cual], b = { x: a.x + dx, y: a.y + dy };
     await A.puntero("abajo", a.x, a.y); await mover(a, b, 8); await A.puntero("arriba", b.x, b.y);
   };
+  const ponerCalidad = (n) => A.evalua(`(() => { const b = document.querySelector('[data-calidad="${n}"]'), s = document.getElementById("calidad"); if (b) b.click(); else { s.value = "${n}"; s.dispatchEvent(new Event("change")); } })()`);
   const tope = (v) => Math.max(-70, Math.min(70, v));
   // alcanza al paramecio: cada perilla del carro, lo que falte (a lo más 70 px por arrastre)
   const alcanzar = async () => {
@@ -180,6 +181,10 @@ for (const [ancho, alto] of ANCHOS) {
     await A.evalua(`(() => { const m = document.getElementById("escena"), y0 = m.getBoundingClientRect().top; window.__salto = 0; window.__vigia = setInterval(() => { window.__salto = Math.max(window.__salto, Math.abs(m.getBoundingClientRect().top - y0)); }, 40); return true; })()`);
     ok(await seguirHasta("__sub.estado().seguido", 40000, "seguirlo 8 s"), "con las dos perillas del carro se le sigue 8 segundos sin perderlo");
     await foto("05-seguido");
+    // sin tarjeta de video, en «alta» el reloj de la página puede ir a menos de la mitad del de pared y ningún plazo alcanza para los latidos
+    // (corrida #344): ahí la práctica se hace en «ligera», como la vería ese aparato. La física es la misma
+    { const a = (await est()).t; await A.w(3000); const va = ((await est()).t - a) / 3;
+      if (va < 0.5) { console.log(`  la página va a ${va.toFixed(2)} de su reloj: la práctica sigue en «ligera»`); await ponerCalidad("ligera"); await A.w(500); } }
     // tocar sus partes (se mueve: el punto se pide y se toca enseguida)
     // Como se mueve, un toque puede caer junto a la parte: igual que el alumno, se vuelve a tocar (hasta 8 veces).
     for (const [parte, nombre] of [["vacuola", "Vacuola contráctil"], ["macro", "Macronúcleo"], ["surco", "Surco oral"]]) {
@@ -274,7 +279,7 @@ for (const [ancho, alto] of ANCHOS) {
     await foto("13-cuaderno");
     await boton("#b-cerrar");
     for (const nivel of ["ligera", "deluxe"]) {
-      await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "${nivel}"; s.dispatchEvent(new Event("change")); })()`);
+      await ponerCalidad(nivel);
       await hasta("__sub.completo()", 8000, "el nivel " + nivel);
       await seguirHasta("__sub.estado().visto && Math.hypot(__sub.estado().falta.x, __sub.estado().falta.y) < 14", 20000, "alcanzarlo en " + nivel);
       await A.w(300);
@@ -285,7 +290,7 @@ for (const [ancho, alto] of ANCHOS) {
       ok(lt.n === 5 && !lt.mal.length, `en ${nivel} también se leen los letreros de los frascos${lt.mal.length ? " (" + lt.mal.join("; ") + ")" : ""}`);
       await foto(`14-${nivel}`);
     }
-    await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "ligera"; s.dispatchEvent(new Event("change")); })()`);
+    await ponerCalidad("ligera");
     await hasta("__sub.completo()", 8000, "ligera");
     // SIN_MEDIR=1: durante la construcción relámpago no se miden cuadros por segundo ni procesador frenado (queda en docs/medidas-pendientes.md)
     let fps = NaN;

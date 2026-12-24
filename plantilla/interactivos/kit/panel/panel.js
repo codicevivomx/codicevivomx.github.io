@@ -84,6 +84,10 @@
   ];
   const ORDEN = ["Maitl", "Ollin", "Tlahcuilo", "Tlamatini", "Caquiztli", "Amatl"];
   /** @type {Record<string, { versiones: Set<string>, copias: number }>} */ const conectados = {};
+  // por qué un motor no va en esta pieza: lo declara ella en su motores.json (el mismo que lee «npm run revisar:motores»)
+  /** @type {Record<string, string>} */ let razones = {};
+  const RAIZ = new URL("../", KIT).href, carpeta = location.href.startsWith(RAIZ) ? location.href.slice(RAIZ.length).split("/")[0] : "";
+  if (carpeta) fetch(RAIZ + carpeta + "/motores.json").then((r) => (r.ok ? r.json() : {})).then((/** @type {any} */ d) => { razones = d.no_aplica || {}; }).catch(() => { /* sin archivo: sale «no conectado» */ });
 
   /** Ollin: sus eventos por M.cuando y la temperatura que la propia pieza lee con M.ver; el panel no le pide nada al mundo. */
   function oirOllin(M, a) {
@@ -140,7 +144,7 @@
   const suma = (c) => Object.values(c.ms).reduce((a, x) => a + x, 0);
   function estado() {
     const uno = (q) => ({ media: media((c) => c.ms[q] || 0), peor: peor((c) => c.ms[q] || 0) });
-    const motores = ORDEN.map((q) => ({ motor: q, conectado: !!conectados[q], version: conectados[q] ? [...conectados[q].versiones].join(" · ") || null : null, copias: conectados[q]?.copias || 0, ...uno(q) }));
+    const motores = ORDEN.map((q) => ({ motor: q, conectado: !!conectados[q], version: conectados[q] ? [...conectados[q].versiones].join(" · ") || null : null, copias: conectados[q]?.copias || 0, razon: conectados[q] ? "" : String(razones[q] || ""), ...uno(q) }));
     const total = { media: media(suma), peor: peor(suma) }, lista = [...avisos].map(([k, n]) => (n > 1 ? `${k} (${n} veces)` : k));
     for (const m of motores) {
       if (m.conectado && !m.version) lista.push(`${m.motor}: no declara su versión`);
@@ -150,38 +154,63 @@
     return { cuadros: cuadros.length, motores, pagina: uno(PAGINA), total, hueco: media((c) => c.hueco), tope: TOPE_MS, eventos: eventos.slice(), avisos: lista };
   }
 
-  // ---------------------------------------------------------------- la ventana (en su propia sombra: no toca el estilo de la pieza)
+  // ---------------------------------------------------------------- la ventana (interfaz 1.0, en su propia sombra: no toca el estilo de la pieza)
+  // Dos tamaños: la hoja completa y un renglón. En celular empieza en el renglón. Los dos se ponen solos donde menos tapan.
   function pintar() {
     const caja = document.createElement("div"); caja.id = "panel-motores";
-    const r = caja.attachShadow({ mode: "open" });
-    r.innerHTML = `<style>
-      :host { position: fixed; left: 8px; bottom: 8px; z-index: 2147482000; font: 12px/1.35 system-ui, sans-serif; color: #f2f4f7; }
-      section { box-sizing: border-box; width: min(330px, calc(100vw - 16px)); max-height: 46vh; overflow: auto; background: #14181f; border: 1px solid #4a5361; border-radius: 10px; padding: 0 10px 8px; }
-      button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid #4a5361; border-radius: 10px; background: #14181f; color: inherit; font: 600 13px system-ui, sans-serif; cursor: pointer; }
-      header { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; background: #14181f; padding: 4px 0; } header button { border: 0; }
-      h2, h3 { margin: 0; font-size: 13px; } h3 { margin-top: 8px; color: #b9c2cf; font-size: 12px; }
-      table { width: 100%; border-collapse: collapse; } td, th { padding: 2px 4px 2px 0; text-align: left; vertical-align: top; font-weight: 400; } th { color: #b9c2cf; }
-      .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .no { color: #98a2b0; } .mal { color: #ffb4a8; } ul { margin: 2px 0 0; padding: 0; list-style: none; } small { color: #b9c2cf; }
-      [hidden] { display: none; }
-    </style><button id="abrir" type="button" hidden>Motores</button><section aria-label="Panel de motores, modo técnico"><header><h2>Panel de motores</h2><button id="cerrar" type="button">Ocultar</button></header><div id="todo"></div></section>`;
+    const r = caja.attachShadow({ mode: "open" }), UI = new URL("../../interfaz/", KIT).href;
+    r.innerHTML = `<link rel="stylesheet" href="${UI}fundamentos.css"><link rel="stylesheet" href="${UI}piezas.css"><style>
+      :host { position: fixed; left: 8px; top: 8px; z-index: 2147482000; }
+      .ax { font-size: var(--t-chica); line-height: 1.35; }
+      #abrir { max-width: calc(100vw - 16px); padding: 0 var(--s3); font-size: var(--t-chica); white-space: nowrap; }
+      section { width: min(390px, calc(100vw - 16px)); max-height: 52vh; overflow: auto; padding: 0 var(--s3) var(--s3) !important; }
+      header { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1; padding: var(--s1) 0; background: var(--hoja); }
+      h2, h3 { font-size: var(--t-chica); font-weight: 750; } h3 { margin-top: var(--s3) !important; }
+      table { width: 100%; border-collapse: collapse; } td, th { padding: 3px 6px 3px 0; text-align: left; vertical-align: top; font-weight: 450; }
+      .n { text-align: right; white-space: nowrap; } th, .no, small { color: var(--tinta-2); font-size: inherit; } .mal { color: var(--peligro); font-weight: 650; }
+    </style><div class="ax" data-tema="oscuro" data-nitido><button id="abrir" class="boton sobre" type="button" aria-label="Abrir el panel de motores"></button>
+      <section class="superficie" aria-label="Panel de motores, modo técnico"><header><h2>Panel de motores</h2><button id="cerrar" class="boton" type="button">Reducir</button></header><div id="todo"></div></section></div>`;
     const $ = (id) => /** @type {HTMLElement} */ (r.getElementById(id)), sec = /** @type {HTMLElement} */ (r.querySelector("section"));
-    const ver = (si) => { sec.hidden = !si; $("abrir").hidden = si; if (si) refrescar(); };
-    oir.call($("cerrar"), "click", () => ver(false)); oir.call($("abrir"), "click", () => ver(true));
+    const ver = (si) => { sec.hidden = !si; $("abrir").hidden = si; refrescar(); acomodar(true); };
+    oir.call($("cerrar"), "click", () => { ver(false); $("abrir").focus(); }); oir.call($("abrir"), "click", () => { ver(true); $("cerrar").focus(); });
     // un toque en el panel no es un toque en la pieza
     for (const e of ["pointerdown", "pointermove", "pointerup", "wheel", "touchstart", "click", "keydown"]) oir.call(caja, e, (ev) => ev.stopPropagation(), { passive: true });
+
+    // cuánto estorba tapar un punto: un control, mucho; un texto o una tarjeta, menos; la escena, nada
+    const CONTROL = "button, a, input, select, textarea, summary, label, [role=button], [role=slider]", G = 16;
+    function estorbo(x, y) {
+      const e = document.elementFromPoint(x, y); if (!e || e.matches("html, body, main, canvas, iframe")) return 0;
+      return e.closest(CONTROL) ? 100 : [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue?.trim()) ? 20 : 1;
+    }
+    function acomodar(siempre) {
+      const W = innerWidth, H = innerHeight, b = caja.getBoundingClientRect(), nx = Math.ceil(b.width / G), ny = Math.ceil(b.height / G);
+      caja.style.pointerEvents = "none";                      // se mira lo que hay debajo del panel
+      const memo = new Map(), celda = (i, j) => { const k = i * 1000 + j; if (!memo.has(k)) memo.set(k, estorbo(Math.min(W - 1, i * G + G / 2), Math.min(H - 1, j * G + G / 2))); return memo.get(k); };
+      const costo = (x, y) => { let s = 0; for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) s += celda(Math.floor(x / G) + i, Math.floor(y / G) + j); return s; };
+      const aqui = costo(b.left, b.top);
+      if (siempre || aqui >= 20) {                              // ya le cayó encima un texto o un control: se busca otro lugar
+        let mejor = { x: b.left, y: b.top, c: siempre ? Infinity : aqui };
+        for (let y = H - b.height - 8; y >= 8; y -= G) for (const x of [8, W - b.width - 8, (W - b.width) / 2]) { const c = costo(x, y); if (c < mejor.c) mejor = { x, y, c }; }
+        caja.style.left = Math.max(8, mejor.x) + "px"; caja.style.top = Math.max(8, mejor.y) + "px";
+      }
+      caja.style.pointerEvents = "";
+    }
     const esc = (x) => String(x).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
     const fila = (n, v, x) => `<tr><td>${n}</td><td>${v}</td><td class="n${x.media > TOPE_MS ? " mal" : ""}">${x.media.toFixed(2)}</td><td class="n${x.peor > TOPE_MS ? " mal" : ""}">${x.peor.toFixed(1)}</td></tr>`;
     function refrescar() {
+      const e = estado(), t = ahora(), n = e.avisos.length;
+      $("abrir").textContent = `Motores ${e.motores.filter((m) => m.conectado).length} de ${e.motores.filter((m) => !m.razon).length} · ${e.total.media.toFixed(1)} ms · ${n} ${n === 1 ? "aviso" : "avisos"}`;
       if (sec.hidden) return;
-      const e = estado(), t = ahora();
       $("todo").innerHTML = `<table><tr><th>Motor</th><th>Versión</th><th class="n">ms</th><th class="n">peor</th></tr>` +
-        e.motores.map((m) => (m.conectado ? fila(m.motor, m.version ? esc(m.version) : '<span class="no">sin versión</span>', m) : `<tr class="no"><td>${m.motor}</td><td colspan="3">no conectado</td></tr>`)).join("") +
+        e.motores.map((m) => (m.conectado ? fila(m.motor, m.version ? esc(m.version) : '<span class="no">sin versión</span>', m) : `<tr class="no"><td>${m.motor}</td><td colspan="3">${m.razon ? "no aplica: " + esc(m.razon) : "no conectado"}</td></tr>`)).join("") +
         fila("Página", '<span class="no">su propio código</span>', e.pagina) + fila("<b>Total</b>", `<b>de ${TOPE_MS} ms</b>`, e.total) + `</table>
         <small>ms de procesador por cuadro, media de ${e.cuadros} cuadros. Entre cuadros: ${e.hueco.toFixed(1)} ms. No mide la tarjeta gráfica.</small>
         <h3>Últimos eventos</h3><ul>${e.eventos.slice(-6).reverse().map((x) => `<li>${esc(x.quien)}: ${esc(x.que)}${x.veces > 1 ? ` ×${x.veces}` : ""} <small>hace ${Math.round((t - x.t) / 1000)} s</small></li>`).join("") || '<li class="no">ninguno todavía</li>'}</ul>
         <h3>Avisos</h3><ul>${e.avisos.map((x) => `<li class="mal">${esc(x)}</li>`).join("") || '<li class="no">ninguno</li>'}</ul>`;
     }
-    document.body.append(caja); refrescar(); cada(refrescar, 500);
+    document.body.append(caja); ver(innerWidth >= 700);
+    for (const l of r.querySelectorAll("link")) oir.call(l, "load", () => acomodar(true));      // con su hoja de estilos cambia de tamaño
+    oir.call(window, "resize", () => acomodar(true)); cada(() => { refrescar(); acomodar(false); }, 500);
   }
   if (document.body) pintar(); else oir.call(document, "DOMContentLoaded", pintar);
   /** @type {any} */ (window).__panel = { puerta, estado };
