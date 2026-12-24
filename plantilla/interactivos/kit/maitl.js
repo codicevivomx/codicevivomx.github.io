@@ -57,6 +57,7 @@ import { orbitar } from "./camara.js";
 import { vibrar } from "./sonido.js";
 import { movimientoReducido } from "./ajustes.js";
 import { paraAgarre } from "./tacto.js";
+export { MAITL as VERSION } from "./versiones.js";          // cambios: docs/maitl-cambios.md
 
 const CSS = `
 .maitl-altura { position: relative; margin: 0 auto; width: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; user-select: none; -webkit-user-select: none; touch-action: none; }

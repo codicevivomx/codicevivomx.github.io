@@ -123,6 +123,9 @@ TLA = crearTlahcuilo({ manifiesto, renderer, escena, camara, calidad: CAL,
 // cada cuadro:  if (TLA.cuadro(t)) { actualizarModelo(); }      mientras cambia: TLA.cambiando
 ```
 
+**Ejemplo mínimo:** `plantilla/interactivos/tlahcuilo/` (una página, tres niveles, un control que mueve la platina). Cópialo para
+empezar una pieza.
+
 **No programes:** tu propia carga de `.glb`, contornos, materiales o sombras por nivel, ni `if (nivel === "deluxe")`
 que cambie una **interacción**: los tres niveles hacen lo mismo y solo cambia cómo se ven.
 
@@ -189,8 +192,17 @@ S.mueve("macro.gira", delta, rapido);                 // un mando: suena mientra
 S.seguir("flama.arde", deOllin(OL, "mechero", "potencia_W"), { curva: [0, 0, 250, 1] });   // sigue al número de Ollin
 ```
 
+**El sonido obedece solo al volumen de Ajustes** (Gato, 23 dic): con 0, silencio; con más, suena desde el primer toque. No hay
+botón de sonido. En el `index.html` va el de Ajustes, y el kit le pone el ícono y lo abre con el volumen a la vista:
+
+```html
+<button id="b-ajustes" class="sonido-btn" type="button" aria-label="Ajustes" hidden></button>
+```
+
+Una pieza que todavía trae `#b-sonido` sigue sirviendo: el kit lo oculta y pone el de Ajustes en su lugar.
+
 **No programes:** nombres de archivo de audio, `new Audio()`, volumen, quién suena cuando coinciden dos sonidos, ni
-el botón de sonido (es de `kit/ajustes.js`).
+un botón de prender y apagar el sonido.
 
 **Errores comunes:** evento usado sin declarar (falla `revisar-caquiztli.mjs`) · etiqueta fuera del vocabulario de
 `kit/caquiztli-nucleo.js` · un continuo con cronómetro propio en vez de `S.seguir` con el número que también se
@@ -222,10 +234,16 @@ boton.addEventListener("click", () => C.abrir());     // o crearCuaderno({ boton
 de `renderer.render`, en el mismo cuadro) · falta `alt` en la imagen · no esperar el `await`: `guardar` devuelve
 `null` si no se pudo y ya lo dijo por `aviso`, no lo repitas ni lo trates como error · llamar `hallazgo` con un `id`
 que no está en `coleccion` · poner «Mi cuaderno» donde ya hay otro botón fijo (en el microscopio lo tapaba el de
-sonido en cel: se revisa en 360 px) · descubrimientos que se guardan solos también en `?captura=`: su aviso tapa los
+Ajustes en cel: se revisa en 360 px) · descubrimientos que se guardan solos también en `?captura=`: su aviso tapa los
 de la suite. `kit/cuaderno.js` y `kit/guiame.js` son de E: se usan, no se editan.
 
 ---
+
+## Versiones
+
+`kit/versiones.js` dice la versión de Maitl, Tlahcuilo y Caquiztli; cada puerta la da como `VERSION`. Qué cambió y qué tiene que
+hacer una pieza que ya lo usaba: `docs/maitl-cambios.md`, `docs/tlahcuilo-cambios.md`, `docs/caquiztli-cambios.md`.
+`npm run revisar:versiones` falla si el número y el registro no coinciden.
 
 ## Orden y cierre
 
