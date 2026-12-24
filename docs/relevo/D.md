@@ -17,9 +17,9 @@
 
 **Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. Falta correr `probar-toques-navegar.mjs`: diez caminos para ver cuándo pasa (del 8 al 10, los dos cambios del probador que señaló A). Si solo pasa en la prueba, se corre un Chrome por mesa (`MESA=`); un celular real lo confirma.
 
-**Toque perdido, resuelto (24 dic, 16:23):** era de la prueba. Soltaba los dos dedos en el mismo instante; al cambiar de página, Chrome ya solo entregaba clic de ratón. Si se levantan uno y luego otro, como una persona, el toque llega (camino 11). Arreglo en `probador.mjs`: suelta uno por uno, para todas las suites que lo usan; se quitó el arreglo anterior, que no servía. **Falta confirmarlo:** `bateria-base.mjs toques2 mesas360 camara mesas1280 gestos` está en la fila; con eso en verde se avisa «base lista». Un celular real no se ha probado.
+**Toque perdido, resuelto (24 dic, 16:23):** era de la prueba. Soltaba los dos dedos en el mismo instante; al cambiar de página, Chrome ya solo entregaba clic de ratón. Si se levantan uno y luego otro, como una persona, el toque llega (camino 11). Arreglo en `probador.mjs`: suelta uno por uno, para todas las suites que lo usan; se quitó el arreglo anterior, que no servía. **Falta confirmarlo:** `bateria-base.mjs toques2 mesas360 camara mesas1280 gestos mechero` está en la fila; con eso en verde se avisa «base lista». Un celular real no se ha probado.
 
-**Pasan con Maitl 1.10.2 (16:23):** balanza, mechero, microscopio, «Entrar a la célula» y objetos del microscopio. **Defectos vistos en captura, no detienen la base:** microscopio en PC, la frase de ayuda cae sobre la caja de laminillas y no se lee (A); mechero a 360, «Prepárate» y «Controles alternativos» tapan los botones de vista cuando el letrero de estado ocupa dos renglones (C).
+**Pasan con Maitl 1.10.2 (16:23):** balanza, mechero, microscopio, «Entrar a la célula» y objetos del microscopio. **Defectos vistos en captura, no detienen la base:** microscopio en PC, la frase de ayuda cae sobre la caja de laminillas y no se lee (A); mechero a 360, «Prepárate» y «Controles alternativos» tapan los botones de vista cuando el letrero de estado ocupa dos renglones (corregido en `mechero.css` con el arreglo de C; sin ver, va en el mismo turno: `mechero`).
 
 **Capturas vistas de esas mesas (páginas de prueba de A, no de alumnos):** funcionan, pero en PC los enlaces se enciman con «De arriba», el aviso queda bajo el panel, y a 360 px el control de altura tapa la lista. Para A.
 
@@ -35,9 +35,11 @@
 
 **Ramas que esperan su prueba en Chrome y la «base lista» para unirse:**
 
-- C: `conectar/separacion` (`6154d18f`) y `conectar/balanza` (`4757558b`). Al unir: agregar sus `mesa.js` a `CONECTADAS` en `probar-ollin.mjs`; si choca `contenido/misterios/LEER.md`, rehacerlo con `revisar.mjs --pagina`.
+- C: `conectar/separacion` (`89d4786b`, reemplaza a `6154d18f`; trae su arreglo de cuadros vacíos y de botones encimados: contarlo con `vacioSep`) y `conectar/balanza` (`4757558b`). Al unir: agregar sus `mesa.js` a `CONECTADAS` en `probar-ollin.mjs`; si choca `contenido/misterios/LEER.md`, rehacerlo con `revisar.mjs --pagina`.
 - G: `conectar/dinamometro` y `conectar/prensa-jeringas`. Después pasan a Ollin el aire que se aplasta y la fricción del émbolo. `freno_kg_s` 0.6 está sin fuente: verificar.
 - B: `conectar/sub-celula-vegetal` y «Entrar a la célula». Las gotas bajo el cubreobjetos ya son otro módulo de Ollin (`laminilla.js`, de B), probado en node. **Decidido por Gato (24 dic):** en «Entrar a la célula» basta una gota; en célula vegetal y paramecio se pone una y se puede agregar otra; el grosor de 0.1 mm sigue en «verificar». En el centro (11 mm: la célula vegetal) basta si el agua mide hasta 0.15 mm de grosor; con 0.2 mm la encoge a medias. A 4 mm de la orilla («Entrar a la célula») basta hasta con 0.3 mm.
+
+**Pedido 30 de C, espera a la probeta aprobada (es aspecto):** la cruz de los cajones largos cae sobre los números, «Ver todo» parece siempre elegida y el título de la pieza no lleva fondo (`kit/demo.css`).
 
 **Cuadros vacíos (reporte de C):** al bajar la calidad salían 2 y ahora 0 en las diez piezas (`kit/calidad.js`, `probar-cuadro-vacio.mjs`). Al esconderse la barra del navegador siguen saliendo 2 en todas las piezas viejas: su ResizeObserver borra el lienzo después de pintar. En el molde ya está corregido; en las viejas, cada dueño.
 
