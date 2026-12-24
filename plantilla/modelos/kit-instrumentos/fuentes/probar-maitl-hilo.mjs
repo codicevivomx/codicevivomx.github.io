@@ -64,6 +64,14 @@ console.log("== 5 · declarado en tacto.json, como control (en cm)");
   for (let i = 0; i < 120; i++) C.paso(1 / 60); ok(Math.abs(C.valor("hilo") - 10) < 0.05, "y llega"); const n = ev.length; C.soltar("hilo"); C.poner("hilo", 24.7, { motivo: "reinicio" }); ok(C.valor("hilo") === 24.7 && ev.length === n, "el reinicio lo regresa sin avisos");
   let err = ""; try { leerTacto({ version: 1, pieza: "x", controles: [{ ...hilo, medio_cm: 0 }] }); } catch (x) { err = x.message; } ok(/medio_cm/.test(err), "un dato que no sirve no carga, y dice cuál");
 }
+console.log("== 5b · el control, dentro de un tubo (pedido de E)");
+{
+  const d = { id: "hilo", tipo: "cuelga", min: 1, max: 24.7, masa_g: 24, medio_cm: 2, radio_cm: 1.08, tubo: { radio_cm: 1.32, boca_cm: 22.4 } }, lee = (o) => leerTacto({ version: 1, pieza: "probeta", controles: [{ ...d, ...o }] }), ev = [], C = crearControles(lee({}).controles, { alContacto: (c) => ev.push(c) });
+  C.tomar("hilo"); let max = 0; for (let i = 0; i < 240; i++) { C.empujar("hilo", -0.2); C.ladear("hilo", i % 40 < 20 ? 0.6 : -0.6); C.medio("hilo", { sumergido: 0 }); C.paso(1 / 60); if (C.valor("hilo") < 20) max = Math.max(max, Math.abs(C.estado("hilo").giro)); }
+  ok(max > 0.01 && max < 0.08, `dentro del tubo se mece poco (${max.toFixed(3)} rad)`); ok(ev.some((c) => c.que === "topa" && c.con === "tubo"), "y avisa cuando topa con el vidrio");
+  ok(Math.abs(C.valor("hilo") - 2) < 0.05 && ev.some((c) => c.que === "fondo"), `llega al fondo del tubo, no a su min (${C.valor("hilo").toFixed(2)} cm)`); ok(C.revisar().length === 0, "revisar() sale limpio");
+  let n = 0; for (const o of [{ tubo: { radio_cm: 1, boca_cm: 22 } }, { tubo: { radio_cm: 1.3 } }, { tubo: { radio_cm: 1.3, boca_cm: 22, x: 1 } }]) try { lee(o); } catch { n++; } ok(n === 3, "un tubo que no le queda, sin boca o con una clave de más no carga");
+}
 console.log("== 6 · igual a cualquier ritmo, y con 20000 gestos al azar");
 {
   const fin = [30, 60, 120].map((hz) => { const { H } = con(); baja(H, 0.25, 0.6, 1 / hz); deja(H, 0.2, 1 / hz); return H.y; }); ok(Math.max(...fin) - Math.min(...fin) < 1.5e-3, `a 30, 60 y 120 cuadros termina igual (${fin.map((v) => (v * 1000).toFixed(1)).join(", ")} mm)`);

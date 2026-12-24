@@ -27,7 +27,8 @@
 //  · Seguro: `seguro: "tornillo"` traba el control mientras ese otro esté en su tope máximo (apretado). Empujarlo
 //    trabado da un alTrabado por agarre.
 //  · Rosca: avance_mm = valor (grados) / 360 × paso_mm.
-//  · Cuelga (24 dic): { id, tipo: "cuelga", min, max, masa_g, medio_cm, volumen_ml?, radio_cm?, fondo? }, todo en cm. `fondo`: qué hay en su min ("probeta"), si ahí toca algo. Es algo que cuelga de un hilo
+//  · Cuelga (24 dic): { id, tipo: "cuelga", min, max, masa_g, medio_cm, volumen_ml?, radio_cm?, fondo?, tubo? }, todo en cm. `fondo`: qué hay en su min ("probeta"), si ahí toca algo.
+//    `tubo: { radio_cm, boca_cm, fondo_cm? }`: baja por dentro de un tubo; ahí se mece menos y topa con el vidrio (aviso "topa"). Es algo que cuelga de un hilo
 //    (kit/maitl-hilo.js): empujar() mueve la mano y el objeto la sigue con su peso, se frena en el agua y se mece.
 //      C.medio(id, { sumergido: 0…1 }) cada cuadro, si hay agua · C.ladear(id, dx) lo mece · C.limites(id, min, max) · C.cortar(id): cae
 //      C.estado(id) → { valor (cm), rapidez (cm/s, con signo), giro (rad), tomado, tope, sumergido, tension (0–1), flojo (0–1), meta }
@@ -51,7 +52,7 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
   /** @param {any} d */
   function colgar(d) {
     const h = { sum: 0, tope: 0, valor: 0, H: /** @type {any} */ (null) }, ini = limitar(fin(d.valor) ? d.valor : d.max, d.min, d.max);
-    h.H = crearHilo({ id: d.id, masa_g: d.masa_g, volumen_ml: d.volumen_ml ?? undefined, medio_m: d.medio_cm / 100, radio_m: (d.radio_cm ?? d.medio_cm * 0.54) / 100, hilo_m: (d.hilo_cm ?? 12) / 100, fondo: d.fondo ?? null, y: ini / 100, limites: { y: [d.min / 100, d.max / 100] }, bajo: () => h.sum, alContacto: (/** @type {any} */ c) => llamar(alContacto, c) });
+    h.H = crearHilo({ id: d.id, masa_g: d.masa_g, volumen_ml: d.volumen_ml ?? undefined, medio_m: d.medio_cm / 100, radio_m: (d.radio_cm ?? d.medio_cm * 0.54) / 100, hilo_m: (d.hilo_cm ?? 12) / 100, fondo: d.fondo ?? (d.tubo ? "tubo" : null), tubo: d.tubo ? { x: 0, radio_m: d.tubo.radio_cm / 100, boca_m: d.tubo.boca_cm / 100, fondo_m: (d.tubo.fondo_cm ?? 0) / 100 } : null, y: ini / 100, limites: { y: [d.min / 100, d.max / 100] }, bajo: () => h.sum, alContacto: (/** @type {any} */ c) => llamar(alContacto, c) });
     h.valor = ini; HILOS.set(d.id, h);
   }
   const llamar = (/** @type {any} */ f, /** @type {any[]} */ ...a) => { try { return f?.(...a); } catch (err) { console.warn("maitl-controles:", err); return undefined; } };
