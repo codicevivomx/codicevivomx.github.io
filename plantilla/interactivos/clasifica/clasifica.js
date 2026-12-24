@@ -1,10 +1,10 @@
+/* global ic */
 // «Clasifica y discute» (Biología 1.°, bio-5): observar organismos reales, encontrar con qué se nutren, se relacionan y
 // se reproducen, agruparlos por nutrición y reproducción, proponer un árbol de parentesco, contrastarlo con uno de
 // consulta y acomodar un caso difícil. Actividad 2D con el kit (Guíame, Ponte a prueba, evidencia, sonidos, blindaje):
 // no hay modelo nuevo; las fotos son las del microscopio y el estereoscópico (más 4 nuevas) en el visor de mosaicos.
 // Datos: clasifica.json (copia de plantilla/datos-instrumentos/clasifica.json). Tarjetas pintadas: tarjetas/<id>.webp.
-import { bienvenida } from "../kit/bienvenida.js";
-import { alternarSonido, vibrar } from "../kit/sonido.js";
+import { vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
 const SON = crearSonido({ pieza: "clasifica" });
 import { cargarDatos } from "../kit/datos.js";
@@ -16,7 +16,9 @@ import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit
 import { visorMosaico } from "../kit/visor-mosaico.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, contexto2d } from "../kit/lienzo-seguro.js";
+import { acento, conectarCarcasa, decir, sinBrinco } from "../sub-celula-vegetal/comun/carcasa.js";
 instalarAvisos("clasifica");
+conectarCarcasa({ alSonar: () => SON.suena("tarjeta.pone") });
 
 const $ = (id) => document.getElementById(id);
 const CAPTURA = new URLSearchParams(location.search).get("captura");
@@ -105,9 +107,11 @@ function aciertos() {
 const estado = () => ({ ...E });
 
 // ---------------------------------------------------------------- avisos y consecuencias
-function aviso(t, ms = AVISO_MS) { $("aviso-texto").textContent = t; $("aviso").hidden = false; clearTimeout(tAviso); tAviso = setTimeout(limpiarAvisos, ms); cambio(); }
-function limpiarAvisos() { $("aviso").hidden = true; cambio(); }
-function alEntrarError(e) { aviso(e.consecuencia, 7000); SON.suena("error.avisa", { fuerza: 0.4 }); vibrar(30); pintarTodo(); }
+function aviso(t, ms = AVISO_MS, tipo = "") { sinBrinco(() => { $("aviso-texto").textContent = t; $("aviso").className = `aviso ${tipo}`; $("aviso").hidden = false; }); clearTimeout(tAviso); tAviso = setTimeout(limpiarAvisos, ms); cambio(); }
+function limpiarAvisos() { sinBrinco(() => { $("aviso").hidden = true; }); cambio(); }
+// lo que se dice al equivocarse: corto; la tarjeta marcada dice el motivo
+const DICE = { por_aspecto: "Parece planta, pero no tiene clorofila.", fuera_criterio: "Esa no cumple el criterio del grupo.", forzar_caso: "La euglena no cabe ahí: también come." };
+function alEntrarError(e) { aviso(DICE[e.id] || e.consecuencia, 6000, "otra"); SON.suena("error.avisa", { fuerza: 0.4 }); vibrar(30); pintarTodo(); }
 
 // ---------------------------------------------------------------- tarjetas y ficha
 const nombreDe = (id) => POR[id].nombre;
@@ -120,11 +124,10 @@ function pintarRejilla() {
   const r = $("rejilla"); r.replaceChildren();
   for (const o of [...ORG, ...(E.euglena_llego ? [EUG] : [])]) {
     const b = document.createElement("button"); b.type = "button"; b.className = "carta"; b.dataset.id = o.id;
-    const marcas = FUNCIONES.map(([f]) => resp[o.id][f] === true ? "✓" : "·").join(" ");
     const hecho = FUNCIONES.every(([f]) => resp[o.id][f] === true);
     b.setAttribute("aria-label", `${o.nombre}${hecho ? ": ya contestada" : ""}`);
     const n = document.createElement("span"); n.className = "carta-nombre"; n.textContent = o.nombre;
-    const m = document.createElement("span"); m.className = "carta-marcas"; m.textContent = hecho ? rasgos(o) : `${marcas}${observados.has(o.id) ? " · observada" : ""}`;
+    const m = document.createElement("span"); m.className = "carta-marcas"; if (hecho) m.textContent = rasgos(o); else m.append(...FUNCIONES.map(([f]) => Object.assign(document.createElement("i"), { className: resp[o.id][f] === true ? "si" : "" })));
     b.append(img(o.id, "carta-img"), n, m);
     if (hecho) b.classList.add("hecha");
     b.addEventListener("click", () => abrirFicha(o.id));
@@ -134,12 +137,12 @@ function pintarRejilla() {
 function orden3(id, k) { let h = 0; for (const c of id + k) h = (h * 31 + c.charCodeAt(0)) % 997; return [[0, 1, 2], [1, 0, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [2, 1, 0]][h % 6]; }
 function abrirFicha(id) {
   fichaDe = id; const o = POR[id];
-  $("fo-nombre").textContent = o.nombre; $("fo-cientifico").textContent = `${o.cientifico} · ${o.instrumento === "estereoscopio" ? "estereoscópico" : "microscopio"}, ${o.foto.aumento}`;
+  $("fo-nombre").textContent = o.nombre; $("fo-cientifico").textContent = o.cientifico;
   $("fo-tarjeta").src = `tarjetas/${id}.webp`; $("fo-tarjeta").alt = `Tarjeta pintada de ${o.nombre.toLowerCase()}`;
   $("fo-tarjeta").hidden = false; $("fo-visor").hidden = true; $("fo-zoom").hidden = true; $("fo-observar").hidden = false;
   const c = o.foto.credito;
-  $("fo-credito").innerHTML = "";
-  $("fo-credito").append(`Foto real: «${c.titulo}», ${c.autor} · `, Object.assign(document.createElement("a"), { href: c.licencia_url, textContent: c.licencia, target: "_blank", rel: "noopener" }), " · ", Object.assign(document.createElement("a"), { href: c.enlace, textContent: "Wikimedia", target: "_blank", rel: "noopener" }));
+  $("fo-credito").innerHTML = ""; $("fo-credito").hidden = true;
+  $("fo-credito").append(`Con el ${o.instrumento === "estereoscopio" ? "estereoscópico" : "microscopio"}, ${o.foto.aumento}. Foto: «${c.titulo}», ${c.autor} · `, Object.assign(document.createElement("a"), { href: c.licencia_url, textContent: c.licencia, target: "_blank", rel: "noopener" }), " · ", Object.assign(document.createElement("a"), { href: c.enlace, textContent: "Wikimedia", target: "_blank", rel: "noopener" }));
   pintarPreguntas();
   $("ficha-org").hidden = false; $("v-tarjetas").hidden = true;
   $("mesa").scrollTop = 0;
@@ -151,7 +154,7 @@ function cerrarFicha() {
 }
 function observar() {
   const o = POR[fichaDe];
-  $("fo-tarjeta").hidden = true; $("fo-visor").hidden = false; $("fo-zoom").hidden = false; $("fo-observar").hidden = true;
+  $("fo-tarjeta").hidden = true; $("fo-visor").hidden = false; $("fo-zoom").hidden = false; $("fo-observar").hidden = true; $("fo-credito").hidden = false;
   VISOR ||= visorMosaico($("fo-lienzo"), { menos: $("fo-menos"), mas: $("fo-mas"), nivel: $("fo-nivel"), alCambiar: () => { vigia(); cambio(); } });
   VISOR.abrir(o.foto.mosaico);
   $("fo-lienzo").setAttribute("aria-label", `Foto real de ${o.nombre.toLowerCase()} con zoom: acerca con dos dedos o con + y −`);
@@ -161,21 +164,22 @@ function observar() {
 }
 function pintarPreguntas() {
   const o = POR[fichaDe], caja = $("fo-preguntas"); caja.replaceChildren();
-  for (const [f, titulo] of FUNCIONES) {
+  for (const [f, titulo] of FUNCIONES) {                     // una a la vez: las contestadas quedan arriba, en un renglón
     const sec = document.createElement("section"); sec.className = "fo-pregunta"; sec.dataset.funcion = f;
     const h = document.createElement("h3"); h.textContent = titulo; sec.append(h);
     const r = resp[o.id][f];
     if (r === true) {
-      const p = document.createElement("p"); p.className = "fo-bien"; p.textContent = `✓ ${o[f].estructura}`; sec.append(p);
+      const p = document.createElement("p"); p.className = "fo-bien"; p.innerHTML = ic("bien"); p.append(o[f].estructura); sec.append(p); h.remove();
     } else {
       const g = document.createElement("div"); g.className = "fo-opciones"; g.setAttribute("role", "group"); g.setAttribute("aria-label", titulo);
       for (const k of orden3(o.id, f)) {
-        const b = document.createElement("button"); b.type = "button"; b.className = "boton opcion"; b.textContent = o[f].opciones[k];
+        const b = document.createElement("button"); b.type = "button"; b.className = "opcion"; b.append(Object.assign(document.createElement("span"), { textContent: o[f].opciones[k] }));
         b.addEventListener("click", () => contestar(f, k));
         g.append(b);
       }
       sec.append(g);
-      if (r === false) { const p = document.createElement("p"); p.className = "fo-mal"; p.setAttribute("role", "alert"); p.textContent = "No es esa: fíjate en la foto con zoom y en lo que sabes de este ser vivo."; sec.append(p); }
+      if (r === false) { const p = document.createElement("p"); p.className = "fo-mal"; p.setAttribute("role", "alert"); p.textContent = "Todavía no. Fíjate en la foto."; sec.append(p); }
+      caja.append(sec); break;
     }
     caja.append(sec);
   }
@@ -186,7 +190,7 @@ function contestar(f, k) {
   sesion.anotar("fichas", { id: o.id, funcion: f, ok });
   if (ok) { SON.suena("respuesta.bien"); vibrar(10); } else { SON.suena("respuesta.mal", { fuerza: 0.25 }); vibrar(20); }
   recalcular(); pintarPreguntas(); pintarRejilla(); pintarGrupos(); cambio();
-  if (FUNCIONES.every(([q]) => resp[o.id][q] === true)) aviso(`${o.nombre}: se nutre, se relaciona y se reproduce. ${rasgos(o)}.`, 4000);
+  if (FUNCIONES.every(([q]) => resp[o.id][q] === true)) aviso(`${o.nombre}: ${rasgos(o).toLowerCase()}.`, 3000);
 }
 
 // ---------------------------------------------------------------- grupos
@@ -201,7 +205,7 @@ function chip(id) {
     const v = revisarCarta(id);
     if (!v.ok && !v.sin) {
       b.classList.add("no-cumple", ...(v.aspecto ? ["volteada"] : []));
-      const m = document.createElement("small"); m.className = "chip-motivo"; m.textContent = v.aspecto ? `No cumple el criterio · ${o.nutricion.estructura}` : `No cumple el criterio · ${v.motivo.replace(/^No cumple: /, "")}`;
+      const m = document.createElement("small"); m.className = "chip-motivo"; m.textContent = v.aspecto ? `No cumple: ${minus(o.nutricion.estructura)}` : v.motivo;
       t.append(m);
     }
   }
@@ -216,30 +220,28 @@ function pintarGrupos() {
   const su = $("sueltas"); su.replaceChildren();
   const sueltas = [...ORG, ...(E.euglena_llego ? [EUG] : [])].filter((o) => lugar[o.id] === "mesa");
   for (const o of sueltas) su.append(chip(o.id));
-  if (!sueltas.length) { const p = document.createElement("p"); p.className = "sueltas-vacia"; p.textContent = selCarta ? "Toca aquí para regresarla a la fila" : "Todas las tarjetas están en un grupo."; su.append(p); }
+  if (!sueltas.length) { const p = document.createElement("p"); p.className = "sueltas-vacia"; p.textContent = selCarta ? "Toca aquí para regresarla a la fila" : "Todas tienen grupo."; su.append(p); }
   su.dataset.charola = "mesa"; su.classList.toggle("destino", !!selCarta && lugar[selCarta] !== "mesa");
   const ch = $("charolas"); ch.replaceChildren();
-  const nutres = [["ninguno", "Elige…"], ...L.datos.criterios.nutre.filter(([v]) => v !== "ambas" || E.euglena_llego)];
+  const nutres = [["ninguno", "¿Cómo se nutre?"], ...L.datos.criterios.nutre.filter(([v]) => v !== "ambas" || E.euglena_llego)];
   for (const c of charolas) {
     const s = document.createElement("section"); s.className = "charola"; s.dataset.n = c.n;
-    const h = document.createElement("h3"); h.textContent = `Grupo ${c.n}`;
     const crit = document.createElement("div"); crit.className = "criterio";
-    const l1 = document.createElement("label"); l1.textContent = "Se nutre: ";
-    const s1 = document.createElement("select"); s1.id = `crit-${c.n}-nutre`; opciones(s1, nutres, c.nutre);
+    const l1 = document.createElement("label"); l1.textContent = `Grupo ${c.n}`;
+    const s1 = document.createElement("select"); s1.id = `crit-${c.n}-nutre`; s1.setAttribute("aria-label", `Grupo ${c.n}: cómo se nutre`); opciones(s1, nutres, c.nutre);
     s1.addEventListener("change", () => { c.nutre = s1.value; SON.suena("criterio.cambia"); recalcular(); pintarGrupos(); cambio(); });
     l1.append(s1);
-    const l2 = document.createElement("label"); l2.textContent = "Se reproduce: ";
+    const l2 = document.createElement("label"); l2.textContent = "y se reproduce"; l2.hidden = c.nutre === "ninguno";
     const s2 = document.createElement("select"); s2.id = `crit-${c.n}-repro`; opciones(s2, L.datos.criterios.reproduce, c.reproduce);
     s2.addEventListener("change", () => { c.reproduce = s2.value; SON.suena("criterio.cambia"); recalcular(); pintarGrupos(); cambio(); });
     l2.append(s2);
     crit.append(l1, l2);
     const cu = document.createElement("div"); cu.className = "charola-cuerpo"; cu.dataset.charola = c.n;
     for (const o of [...ORG, EUG]) if (lugar[o.id] === c.n) cu.append(chip(o.id));
-    if (!cu.children.length) { const p = document.createElement("p"); p.className = "charola-nota"; p.textContent = "Vacío"; cu.append(p); }
     const pon = document.createElement("button"); pon.type = "button"; pon.className = "boton poner"; pon.textContent = "Poner aquí"; pon.dataset.poner = c.n;
     pon.hidden = !selCarta || lugar[selCarta] === c.n;
     pon.addEventListener("click", () => poner(selCarta, c.n));
-    s.append(h, crit, cu, pon);
+    s.append(crit, cu, pon);
     ch.append(s);
   }
   $("b-otro-grupo").hidden = charolas.length >= MAX_CHAROLAS;
@@ -286,11 +288,11 @@ addEventListener("pointerup", soltar);
 addEventListener("pointercancel", (ev) => { if (arrastre?.fantasma) arrastre.fantasma.remove(); arrastre = null; });
 
 // ---------------------------------------------------------------- árbol
-const FILA = 34, X_HOJA = 150, PASO_X = 16;
+const FILA = 36, X_HOJA = 150, PASO_X = 16;
 function dibujarArbol(raiz, { marcas = null } = {}) {
   const hs = hojas(raiz), H = hs.length * FILA, W = X_HOJA + PASO_X * Math.max(1, altura(raiz)) + 10;
   const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.setProperty("--alto", String(H)); svg.style.aspectRatio = `${W} / ${H}`; svg.setAttribute("aria-hidden", "true");
   const y = {}; hs.forEach((h, i) => { y[h] = i * FILA + FILA / 2; });
   const el = (t, a) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
   hs.forEach((h) => {
@@ -334,19 +336,18 @@ function pintarArbol() {
   $("b-unir").disabled = selArbol.length !== 2 || E.comparado;
   $("b-separar").disabled = !(selArbol.length === 1 && !bosque[selArbol[0]]?.hoja) || E.comparado;
   $("arbol-pestanas").hidden = !E.comparado;
-  document.querySelectorAll("#arbol-pestanas button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.arbol === verArbol)));
-  $("arbol-nota").textContent = E.comparado ? "Compara tu árbol con el de consulta: ✓ = su pariente más cercano coincide." : E.arbol_completo ? "¡Árbol completo! Toca «Comparar» (abajo) para ver el de consulta." : "Toca dos (tarjetas o ramas) y luego «Unir»: júntalos si crees que son parientes cercanos.";
-  const c = $("comparacion"); c.hidden = !cmp; c.replaceChildren();
+  elegida("#arbol-pestanas button", (x) => x.dataset.arbol === verArbol);
+  const c = $("comparacion"); c.hidden = !cmp || verArbol !== "tuyo"; c.replaceChildren();
   if (cmp) {
-    const h = document.createElement("p"); h.className = "cmp-total"; h.textContent = `${cmp.n} de 12 con su pariente más cercano bien.`; c.append(h);
-    if (E.prediccion) { const p = document.createElement("p"); p.textContent = `Predijiste que los hongos son más parientes de ${E.prediccion === "animales" ? "los animales" : "las plantas"}: el árbol de consulta dice que de los animales${E.prediccion === "animales" ? " (¡acertaste!)" : ""}.`; c.append(p); }
+    const h = document.createElement("p"); h.className = "cmp-total"; h.textContent = `${cmp.n} de 12 con su pariente más cercano`; c.append(h);
+    if (E.prediccion) { const p = document.createElement("p"); p.textContent = `Los hongos son más parientes de los animales${E.prediccion === "animales" ? ": acertaste" : ", no de las plantas"}.`; c.append(p); }
     const ul = document.createElement("ul"); ul.className = "cmp-lista";
     for (const x of cmp.lista.filter((q) => !q.ok)) {
       const li = document.createElement("li"); const otros = x.ref.filter((q) => q !== x.id);
-      li.textContent = `✗ ${nombreDe(x.id)}: en el de consulta, su pariente más cercano es ${otros.length > 3 ? "todo el grupo de los eucariontes (está aparte)" : otros.map(nombreDe).join(" y ")}. ${x.id === "spirogyra" ? "" : ""}`;
+      li.textContent = `${nombreDe(x.id)}: va con ${otros.length > 3 ? "todos los demás, pero aparte" : otros.map(nombreDe).join(" y ")}.`;
       ul.append(li);
     }
-    c.append(ul);
+    if (ul.childElementCount) { const d = document.createElement("details"); d.append(Object.assign(document.createElement("summary"), { textContent: "Ver en qué cambia" }), ul); c.append(d); }
   }
   $("arbol-fuente").hidden = !E.comparado;
   $("arbol-fuente").textContent = `Árbol de consulta simplificado de: ${L.datos.fuentes.arbol.map((t) => t.split(".")[0] + t.match(/\(\d{4}\)/)?.[0]).join("; ")}.`;
@@ -369,7 +370,7 @@ function comparar() {
   E.comparado = true; recalcular();
   const r = aciertos();
   sesion.anotar("arbol", { aciertos: r.n, prediccion: E.prediccion });
-  SON.suena("arbol.compara"); aviso(`${r.n} de 12 con su pariente más cercano bien.`, 4000);
+  SON.suena("arbol.compara"); 
   pintarArbol(); cambio();
 }
 
@@ -398,7 +399,7 @@ async function dibujoGrupos() {
   const L_ = 96, G = 8, T = 34, N = 6, filasDe = (g) => Math.ceil(g.van.length / N), c = document.createElement("canvas");
   c.width = N * (L_ + G) + G; c.height = grupos.reduce((s, g) => s + T + filasDe(g) * (L_ + G), G);
   const g = contexto2d(c); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = getComputedStyle(document.body).color; g.font = "600 20px system-ui, sans-serif"; g.textBaseline = "middle";
+  g.fillStyle = getComputedStyle(document.body).color; g.font = "600 20px Inter, system-ui, sans-serif"; g.textBaseline = "middle";
   let y = G;
   for (const gr of grupos) {
     g.fillText(`Grupo ${gr.c.n}`, G, y + T / 2, c.width - 2 * G);
@@ -413,8 +414,7 @@ async function guardarPagina(r = null) {
   return C.guardar({ tipo: "dibujo", titulo: n ? `Así clasifiqué a ${n} seres vivos` : "Mi árbol de parentesco", imagen, alt: `Mis grupos: ${gruposHechos().map(({ c, van }) => `grupo ${c.n}, ${van.map((o) => o.nombre).join(", ")}`).join("; ")}`, datos });
 }
 function pintarCuaderno() {
-  $("cuaderno-fila").hidden = E.vista === "tarjetas";
-  $("b-guardar").disabled = !gruposHechos().length && !E.comparado;
+  $("b-guardar").hidden = E.vista === "tarjetas" || (!gruposHechos().length && !E.comparado);
 }
 // el cuaderno avisa sin borrar lo que ya se está leyendo (la explicación de un error, el resultado del árbol): se agrega al final
 function avisoCuaderno(t) {
@@ -426,24 +426,43 @@ function hallar(s) { for (const h of HALLAZGOS) if (!h.ya && h.f(s)) { h.ya = tr
 // ---------------------------------------------------------------- vistas, pintado general y la flecha
 function irA(v) {
   E.vista = v; selCarta = null;
-  document.querySelectorAll("#vistas button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === v)));
+  elegida("#vistas button", (b) => b.dataset.vista === v);
   $("v-tarjetas").hidden = v !== "tarjetas" || !!fichaDe; $("ficha-org").hidden = v !== "tarjetas" || !fichaDe;
   $("v-grupos").hidden = v !== "grupos"; $("v-arbol").hidden = v !== "arbol";
   $("mesa").scrollTop = 0;
   pintarTodo(); cambio();
 }
 function pintarTodo() { if (!L) return; pintarRejilla(); pintarGrupos(); pintarArbol(); }
-function textoEstado() {
-  if (!L) return "";
-  if (E.vista === "tarjetas") return `${E.n_observados} de 12 observados · ${E.n_marcados} contestados`;
-  if (E.vista === "grupos") return `${E.n_en_grupo} de 12 en grupos${E.n_fuera ? ` · ${E.n_fuera} no cumplen` : ""}`;
-  return E.arbol_completo ? (E.comparado ? `Árbol: ${E.aciertos} de 12 bien` : "Árbol completo") : `${bosque.length} piezas sueltas · ${E.n_uniones} ${E.n_uniones === 1 ? "unión" : "uniones"}`;
+const elegida = (sel, cual) => document.querySelectorAll(sel).forEach((b) => { const si = cual(b); b.setAttribute("aria-selected", String(si)); b.tabIndex = si ? 0 : -1; });
+function textoEstado() { return E.vista === "tarjetas" ? `${E.n_marcados} de 12` : E.vista === "grupos" ? `${E.n_en_grupo - E.n_fuera} de 12` : E.comparado ? `${E.aciertos} de 12` : `${E.n_uniones} de 11`; }
+// UNA instrucción: sale del estado, así nunca se queda atrás. Con la guía abierta la dice ella
+const contestada = (id) => FUNCIONES.every(([f]) => resp[id][f] === true);
+function queSigue() {
+  const cuantas = E.euglena_llego ? 13 : 12;
+  if (E.vista === "tarjetas") {
+    if (fichaDe) return contestada(fichaDe) ? "Listo. Ciérrala y abre otro." : observados.has(fichaDe) ? "Acércate con dos dedos y contesta." : "Míralo de cerca.";
+    return E.n_marcados >= cuantas ? "Ya los conoces a todos. Agrúpalos." : E.n_marcados ? "Abre otro ser vivo." : "Toca un ser vivo para verlo de cerca.";
+  }
+  if (E.vista === "grupos") {
+    if (selCarta) return `¿En qué grupo va ${POR[selCarta].nombre.toLowerCase()}?`;
+    if (charolas.every((c) => c.nutre === "ninguno")) return "Elige cómo se nutre cada grupo.";
+    if (E.n_fuera) return "Una no cumple: cámbiala de grupo.";
+    return E.n_en_grupo === 12 ? "Los doce cumplen. Ahora, su árbol." : "Toca una tarjeta y ponla en su grupo.";
+  }
+  if (E.comparado) return verArbol === "tuyo" ? "✓ coincide con el árbol de los libros." : "Así los agrupan los científicos.";
+  if (E.arbol_completo) return "¡Completo! Compáralo.";
+  return selArbol.length === 2 ? "¿Son parientes? Únelos." : selArbol.length ? "Ahora toca a su pariente." : "Toca dos parientes cercanos.";
 }
 function principal() {
-  const b = $("b-principal");
-  if (E.vista === "tarjetas") { b.textContent = "Ir a Grupos"; b.disabled = false; }
-  else if (E.vista === "grupos") { b.textContent = "Ir al Árbol"; b.disabled = false; }
-  else { b.textContent = E.comparado ? (verArbol === "tuyo" ? "Consulta" : "Tu árbol") : "Comparar"; b.disabled = !E.arbol_completo; }
+  const b = $("b-principal"), arbol = E.vista === "arbol", guia = GUIAME?.G.activa;
+  b.textContent = E.vista === "tarjetas" ? "Ir a Grupos" : arbol ? "Comparar" : "Ir al Árbol";
+  b.disabled = arbol && !E.arbol_completo;
+  b.hidden = arbol && (!E.arbol_completo || E.comparado);
+  $("b-unir").hidden = !arbol || E.arbol_completo; $("b-separar").hidden = !arbol || E.comparado;
+  $("b-guia").hidden = !!guia;
+  // el acento: solo lo que toca hacer ahora
+  const listo = E.vista === "tarjetas" ? !fichaDe && E.n_marcados >= 12 : arbol ? E.arbol_completo && !E.comparado : E.n_en_grupo === 12 && !E.n_fuera && !selCarta;
+  acento([b, $("b-unir"), $("fo-observar")], guia ? null : fichaDe && E.vista === "tarjetas" ? $("fo-observar") : arbol && selArbol.length === 2 ? $("b-unir") : listo ? b : null);
 }
 // a qué elemento apunta la flecha de Guíame
 function blanco(control) {
@@ -483,7 +502,7 @@ function blanco(control) {
       if (selArbol.length === 2) return $("b-unir");
       // una rama sin elegir que ya se vea (la flecha no jala la lista mientras el alumno elige)
       const rm = $("mesa").getBoundingClientRect(), libres = [...document.querySelectorAll('.raiz[aria-pressed="false"]')];
-      return libres.find((e) => { const r = e.getBoundingClientRect(); return r.top >= rm.top + 52 && r.bottom <= rm.bottom - 4; }) || libres[0];
+      return libres.find((e) => { const r = e.getBoundingClientRect(); return r.top >= rm.top + 14 && r.bottom <= rm.bottom - 4; }) || libres[0];
     }
     case "comparar": return E.vista !== "arbol" ? pest("arbol") : $("b-principal");
     case "euglena": {
@@ -496,9 +515,8 @@ function blanco(control) {
 }
 const SENAL = document.createElement("div");
 SENAL.className = "kit-senal"; SENAL.hidden = true; SENAL.setAttribute("aria-hidden", "true");
-SENAL.innerHTML = '<svg viewBox="0 0 40 48"><path d="M20 4v30M8 24l12 14 12-14"/></svg>';
 function colocarSenal() {
-  const el = guiaActual && !$("pasos").classList.contains("minimizada") ? blanco(guiaActual.control) : null;
+  const el = guiaActual ? blanco(guiaActual.control) : null;
   document.querySelectorAll(".guiado").forEach((x) => { if (x !== el) x.classList.remove("guiado"); });
   if (!el || !el.getClientRects().length) { SENAL.hidden = true; ultimoBlanco = null; return; }
   el.classList.add("guiado");
@@ -506,30 +524,13 @@ function colocarSenal() {
   // la mesa se desplaza sola hacia lo señalado cuando cambia el blanco o cuando algo lo movió (la foto terminó de cargar);
   // si el alumno fue quien desplazó la mesa, no se le jala
   const r0 = el.getBoundingClientRect(), movio = el === ultimoBlanco && mesa.scrollTop === posBlanco.scroll && Math.abs(r0.top - posBlanco.top) > 2;
-  if (mesa.contains(el) && (el !== ultimoBlanco || movio) && (r0.top < rm.top + 52 || r0.bottom > rm.bottom - 4)) mesa.scrollTop += r0.top - rm.top - 70;
+  if (mesa.contains(el) && (el !== ultimoBlanco || movio) && (r0.top < rm.top + 14 || r0.bottom > rm.bottom - 8)) mesa.scrollTop += r0.top - rm.top - 24;
   ultimoBlanco = el;
   posBlanco = { scroll: mesa.scrollTop, top: el.getBoundingClientRect().top };
   const r = el.getBoundingClientRect(), re = $("escena").getBoundingClientRect();
-  const visible = !mesa.contains(el) || (r.bottom > rm.top + 20 && r.top < rm.bottom);
+  const visible = !mesa.contains(el) || (r.top > rm.top - 4 && r.top < rm.bottom - 12);
   SENAL.hidden = !visible;
   SENAL.style.left = `${r.left + r.width / 2 - re.left}px`; SENAL.style.top = `${r.top - re.top + 2}px`;
-}
-function acomodarMesa() {
-  const re = $("escena").getBoundingClientRect(), v = $("vistas").getBoundingClientRect(), p = $("pasos"), ac = document.querySelector(".acciones").getBoundingClientRect();
-  if (matchMedia("(min-aspect-ratio: 1/1)").matches) {           // PC: la mesa a la izquierda, bajo el título
-    const b = document.querySelector(".barra").getBoundingClientRect();
-    $("mesa").style.top = `${b.bottom - re.top + 52}px`; $("mesa").style.bottom = "16px"; $("aviso").style.bottom = ""; return;
-  }
-  // cel: el aviso va abajo, sobre las acciones (arriba tapaba las pestañas que señala la flecha) y la mesa se encoge
-  const av = $("aviso"); av.style.bottom = `${re.bottom - ac.top + 8}px`;
-  let top = v.bottom - re.top + 8;
-  if (!p.hidden && !p.classList.contains("minimizada")) top = Math.max(top, p.getBoundingClientRect().bottom - re.top + 56);   // deja lugar a la flecha
-  // al irse un aviso la mesa crece; si estaba hasta abajo, el tope del scroll bajaba y todo se recorría bajo el dedo: se rellena lo que falta
-  const m = $("mesa"), antes = m.scrollTop;
-  m.style.top = `${top}px`; m.style.bottom = `${(av.hidden ? re.bottom - ac.top : re.bottom - av.getBoundingClientRect().top) + 6}px`;
-  m.style.setProperty("--relleno", "0px");
-  const falta = antes - (m.scrollHeight - m.clientHeight);
-  if (falta > 0) { m.style.setProperty("--relleno", `${falta}px`); m.scrollTo({ top: antes, behavior: "instant" }); }
 }
 
 // ---------------------------------------------------------------- Guíame, errores, reto y cada cambio
@@ -541,27 +542,27 @@ function evaluar() {
   recalcular();
   const s = estado();
   ERRORES.revisar(s);
-  GUIAME.evaluar(s);
+  sinBrinco(() => {
+    GUIAME.evaluar(s); decir(GUIAME.G.activa ? "" : queSigue()); principal();
+  });
   hallar(s); pintarCuaderno();
   const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
   guiaActual = a ? { control: typeof a.control === "function" ? a.control(s) : a.control, id: a.paso.id } : null;
   if (a?.paso.id === "caso" && !E.euglena_llego) llegaEuglena();
   if (PRUEBA?.reto.activo) PRUEBA.revisar(s);
   $("estado").textContent = textoEstado();
-  principal();
-  acomodarMesa();
   colocarSenal();
 }
 function llegaEuglena() {
   if (E.euglena_llego) return;
   E.euglena_llego = true;
-  aviso("Llegó un caso difícil: la euglena. Está en «Grupos», en la fila de tarjetas sin grupo.", 6000);
+  aviso("Llegó un caso difícil: la euglena.", 3500);
   SON.suena("euglena.llega"); pintarTodo(); cambio();
 }
 function responder(variable, v) {
   if (variable === "respuesta_limites") {
     const ops = L.guiame.find((p) => p.id === "limites").pide.opciones;
-    if (v !== ops[0]) { SON.suena("respuesta.mal", { fuerza: 0.3 }); return "No exactamente: la euglena no está mal estudiada ni es cosa del color; es que ningún criterio la describe completa."; }
+    if (v !== ops[0]) { SON.suena("respuesta.mal", { fuerza: 0.3 }); return "Todavía no. Piensa: ¿algún criterio la describe completa?"; }
     E.respuesta_limites = 1; SON.suena("respuesta.bien"); cambio(); return true;
   }
   return true;
@@ -572,7 +573,6 @@ function abrirGuia(v = true) {
   if (v) empezarDe(L.arranqueGuia);
   GUIAME.reiniciar(v);
   $("pasos").hidden = !v;
-  $("b-guia").setAttribute("aria-pressed", String(v));
   if (v) irA("tarjetas");
   cambio();
 }
@@ -594,13 +594,34 @@ const vigia = vigilarNegro({ nombre: "la foto real de la ficha", lienzo: () => $
   debeVerse: () => !$("fo-visor").hidden && $("fo-lienzo").dataset.listo === "1" && $("fo-lienzo").getBoundingClientRect().width > 0,
   detalle: () => `${fichaDe} · lado ${$("fo-lienzo").width}×${$("fo-lienzo").height}` });
 
+// un paso, una acción (estándar §3): el texto pide lo mismo que señala el punto, primero la pestaña si no está abierta
+const PESTANA = { observar: "tarjetas", marcar_levadura: "tarjetas", marcar_nopal: "tarjetas", marcar_hormiga: "tarjetas", criterio: "grupos", agrupar: "grupos", caso: "grupos", unir: "arbol", completar: "arbol", comparar: "arbol" };
+const NOMBRE = { tarjetas: "Seres vivos", grupos: "Grupos", arbol: "Árbol" };
+function textoPaso(id, base) {
+  const v = PESTANA[id];
+  if (v && E.vista !== v) return `Toca «${NOMBRE[v]}», arriba.`;
+  const ficha = (quien, nombre) => (fichaDe === quien ? "Contesta: ¿cómo vive?" : fichaDe ? "Cierra esta ficha." : `Toca ${nombre}.`);
+  const dos = () => (selArbol.length === 2 ? "Toca «Unir»." : null);
+  switch (id) {
+    case "observar": return fichaDe === "levadura" ? "Mira la foto real." : fichaDe ? "Cierra esta ficha." : "Toca la levadura.";
+    case "marcar_levadura": return ficha(fichaDe || "levadura", "la levadura");
+    case "marcar_nopal": return ficha("nopal", "el nopal");
+    case "marcar_hormiga": return ficha("hormiga", "la hormiga");
+    case "criterio": return "Grupo 1: elige «Hace su alimento con luz».";
+    case "agrupar": return selCarta && !charolas.some((x) => x.nutre === POR[selCarta].nutricion.tipo) ? "Ningún grupo le queda: elige cómo se nutre otro." : selCarta ? `¿Dónde va ${POR[selCarta].nombre.toLowerCase()}?` : E.n_fuera ? "Esa no cumple: cámbiala de grupo." : "Toca una tarjeta y ponla en su grupo.";
+    case "unir": return dos() || (selArbol.length ? "Ahora, el ser humano." : "Toca la hormiga.");
+    case "completar": return dos() || "Une de dos en dos, hasta que quede un solo árbol.";
+    case "comparar": return "Compáralo con el de los libros.";
+    case "caso": return selCarta === "euglena" ? "¿Cabe en algún grupo?" : "La euglena usa la luz, pero también come. Tócala.";
+    default: return base;
+  }
+}
 // la predicción la pregunta y la compara Tlamatini; aquí solo se anota en la evidencia, como siempre
 function anotarPrediccion() {
   const p = L.guiame.find((x) => x.id === "predice_hongos"), responde = p.responder;
   p.responder = (variable, v) => {
     E.prediccion = /animales/i.test(v) ? "animales" : "plantas";
     sesion.anotar("prediccion", { dijo: E.prediccion, acerto: E.prediccion === "animales" });
-    aviso("Anotado. Lo comprobarás al comparar tu árbol con el de consulta.", 3500);
     return responde(variable, v);
   };
 }
@@ -608,6 +629,7 @@ function prepararKit() {
   C = crearCuaderno({ pieza: "clasifica", nombre: "Clasifica y discute", coleccion: L.datos.coleccion, aviso: avisoCuaderno });
   HALLAZGOS = L.datos.coleccion.map((c) => ({ id: c.id, f: compilar(c.cuando), ya: false }));
   TLA = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, cambio, alGuardar: guardarPagina });
+  for (const p of L.guiame) { const base = p.texto; p.texto = () => textoPaso(p.id, typeof base === "function" ? base(estado()) : base); }
   L.guiame = TLA.conPasos(L.guiame);
   anotarPrediccion();
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
@@ -616,7 +638,7 @@ function prepararKit() {
   GUIAME = crearGuiame({
     pasos: L.guiame, sesion, arranque: L.arranqueGuia, aplicar: () => {},
     responder: (variable, v) => responder(variable, v),
-    listo: "Observaste, encontraste lo que todos tienen, clasificaste, propusiste parentescos y los contrastaste. Y viste que toda clasificación tiene alcances y límites.",
+    listo: "Clasificaste, armaste su árbol y viste que toda clasificación tiene límites.",
     alListo: () => { if (!tListo) { GUIAS_LISTAS++; tListo = setTimeout(() => { tListo = 0; if (GUIAME.G.paso >= L.guiame.length) abrirGuia(false); }, AVISO_MS); } },
     alCambiarPaso: (k) => {
       if (k === pasoAntes) return; pasoAntes = k;
@@ -624,10 +646,9 @@ function prepararKit() {
       if (/^(predice|compara)_/.test(id) || id === "limites") SENAL.hidden = true;
     },
   });
-  GUIAME.llenarLista();
   const retos = L.retos.map((r) => retoDeDatos(r, {
     empezar: () => { if (GUIAME.G.activa) abrirGuia(false); },
-    alEmpezar: (x) => { aviso(`¡Reto! ${x.datos.texto}`); empezarDe(x.datos.arranque); irA("grupos"); },
+    alEmpezar: (x) => { aviso("¡Reto! Agrupa a los doce, arma su árbol y compáralo."); empezarDe(x.datos.arranque); irA("grupos"); },
     bien: (ms) => `Los 12 clasificados, su árbol y ${E.aciertos} parientes bien en ${Math.round(ms / 60000)} min.`,
     fueraDeTiempo: "Se acabó el tiempo. Revisa los criterios de cada grupo y une primero a los más parecidos por dentro, no por fuera.",
   }));
@@ -642,7 +663,7 @@ let iniciado = false;
 function iniciar() {
   if (iniciado) return;
   iniciado = true;
-  $("b-sonido").hidden = false; $("portada").hidden = true; $("escena").hidden = false;
+  $("portada").hidden = true; $("escena").hidden = false;
   $("escena").append(SENAL);
   datosPrevios.then((datos) => {
     L = datos; window.__clasifica.L = L;
@@ -658,21 +679,16 @@ function iniciar() {
     irA("tarjetas");
     new ResizeObserver(() => cambio()).observe($("escena"));
     const ro = new ResizeObserver(() => cambio());
-    for (const x of ["pasos", "aviso", "ficha-org", "v-tarjetas", "v-grupos", "v-arbol"]) ro.observe($(x));
+    for (const x of ["ficha-org", "v-tarjetas", "v-grupos", "v-arbol"]) ro.observe($(x));
     $("mesa").addEventListener("scroll", () => colocarSenal(), { passive: true });
     document.dispatchEvent(new Event("clasifica-listo"));
-    // primero el misterio; el recorrido de la primera visita, solo si entra por su cuenta (nunca los dos a la vez)
-    TLA.misterio({ alInvestigar: () => abrirGuia(true), alExplorar: () => bienvenida({ clave: "clasifica-bienvenida-v1", tarjetas: [
-      { dibujo: "mover", titulo: "Observa de cerca", texto: "Toca una tarjeta y «Observar con zoom»: es una foto real por el microscopio o el estereoscópico. Acércate con dos dedos." },
-      { dibujo: "girar", titulo: "Agrupa y une", texto: "En «Grupos» pon a cada ser vivo en un grupo con su criterio; en «Árbol» une a los que creas parientes." },
-      { dibujo: "guia", titulo: "¿Primera vez? Toca «Guíame»", texto: "Te dice qué tocar, paso a paso, y una flecha te lo señala." },
-    ] }) });
+    TLA.misterio({ alInvestigar: () => abrirGuia(true) });      // por su cuenta: entra directo; la instrucción de abajo dice qué sigue
   }).catch((e) => { reportar(e, "datos"); });
 }
 
 // botones
 $("empezar").addEventListener("click", iniciar);
-document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => { SON.suena("vista.cambia"); irA(b.dataset.vista); }));
+$("vistas").addEventListener("elegida", (e) => { SON.suena("vista.cambia"); irA(e.target.dataset.vista); });
 $("fo-cerrar").addEventListener("click", () => { cerrarFicha(); pintarRejilla(); cambio(); });
 $("fo-observar").addEventListener("click", observar);
 $("b-otro-grupo").addEventListener("click", () => { if (charolas.length < MAX_CHAROLAS) charolas.push(nuevaCharola(charolas.length + 1)); pintarGrupos(); cambio(); });
@@ -680,20 +696,16 @@ $("aparte").querySelector(".poner").addEventListener("click", () => poner(selCar
 $("sueltas").addEventListener("click", (e) => { if (e.target === $("sueltas") || e.target.classList.contains("sueltas-vacia")) { if (selCarta && lugar[selCarta] !== "mesa") poner(selCarta, "mesa"); } });
 $("b-unir").addEventListener("click", unir);
 $("b-separar").addEventListener("click", separar);
-document.querySelectorAll("#arbol-pestanas button").forEach((b) => b.addEventListener("click", () => { verArbol = b.dataset.arbol; pintarArbol(); cambio(); }));
+$("arbol-pestanas").addEventListener("elegida", (e) => { verArbol = e.target.dataset.arbol; pintarArbol(); cambio(); });
 $("b-principal").addEventListener("click", () => {
   if (E.vista === "tarjetas") irA("grupos");
   else if (E.vista === "grupos") irA("arbol");
-  else if (!E.comparado) comparar();
-  else { verArbol = verArbol === "tuyo" ? "consulta" : "tuyo"; pintarArbol(); cambio(); }
+  else comparar();
 });
 $("b-guardar").addEventListener("click", async () => { const b = $("b-guardar"); if (b.getAttribute("aria-busy")) return; b.setAttribute("aria-busy", "true"); $("aviso").hidden = true; try { await guardarPagina(); } finally { b.removeAttribute("aria-busy"); } });
 $("b-cuaderno").addEventListener("click", () => C?.abrir());
 $("b-guia").addEventListener("click", () => abrirGuia(!GUIAME?.G.activa));
 $("pasos-cerrar").addEventListener("click", () => abrirGuia(false));
-$("pasos-barra").addEventListener("click", () => { const v = !$("pasos").classList.contains("desplegada"); $("pasos").classList.toggle("desplegada", v); $("pasos-barra").setAttribute("aria-expanded", String(v)); cambio(); });
-$("pasos-min").addEventListener("click", () => { $("pasos").classList.add("minimizada"); cambio(); });
-$("pasos-pastilla").addEventListener("click", () => { $("pasos").classList.remove("minimizada"); cambio(); });
 $("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
 $("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
 $("b-resumen").addEventListener("click", () => abrirResumen(true));
@@ -701,7 +713,6 @@ $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
 $("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
-$("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && fichaDe) { cerrarFicha(); pintarRejilla(); cambio(); } });
 if (CAPTURA) document.documentElement.classList.add("captura");
 
