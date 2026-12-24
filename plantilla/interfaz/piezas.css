@@ -1,5 +1,5 @@
-/* PIEZAS de la interfaz de Amoxtli. Las dos direcciones usan el mismo HTML y se comportan igual: solo cambia cómo se ven y dónde se apoyan.
-   Regla del vidrio: .sobre (se toca encima de la escena) es vidrio en las dos. .superficie (se lee) es vidrio en A y hoja lisa en B.
+/* INTERFAZ DE AMOXTLI 1.0.0 · PIEZAS. Su HTML está en piezas.js.
+   Regla del vidrio: .sobre (se toca encima de la escena) es vidrio. .superficie (se lee) es una hoja lisa.
    Dentro de una .superficie nada es vidrio: los controles son huecos (--hueco). Así nunca hay vidrio sobre vidrio.
    Cada estado tiene su clase es-… para poder enseñarlo quieto; el navegador lo pone solo con :hover, :active y :focus-visible. */
 .ax, .ax * { box-sizing: border-box; } .ax :where(p, h2, h3, ol, ul, dl, dd, figure) { margin: 0; padding: 0; } .ax :where(ol, ul) { list-style: none; } .ax [hidden] { display: none !important; }
@@ -8,14 +8,12 @@
 .ax :focus { outline: none; } .ax :focus-visible, .ax .es-foco { outline: 3px solid var(--foco); outline-offset: 3px; box-shadow: 0 0 0 3px var(--foco-aro), 0 0 0 9px color-mix(in srgb, var(--foco-aro) 60%, transparent) !important; }
 
 /* ------------------------------------------------ superficies */
-.ax .sobre, .ax[data-direccion="a"] .superficie { position: relative; color: var(--v-tinta); background: var(--v-brillo), var(--v-cuerpo); -webkit-backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); box-shadow: var(--v-sombra);
+.ax .sobre { position: relative; color: var(--v-tinta); background: var(--v-brillo), var(--v-cuerpo); -webkit-backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); backdrop-filter: blur(var(--v-desenfoque)) saturate(1.5); box-shadow: var(--v-sombra);
   --hueco: var(--v-hueco); --hueco-2: var(--v-hueco-2); --tinta: var(--v-tinta); --tinta-2: var(--v-tinta-2); }
-.ax[data-nitido] .sobre, .ax[data-nitido] .superficie { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-.sobre::before, .ax[data-direccion="a"] .superficie::before { content: ""; position: absolute; inset: 0; z-index: 1; padding: 1.4px; border-radius: inherit; pointer-events: none; background: var(--v-luz); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.ax[data-nitido] .sobre { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.ax .sobre::before { content: ""; position: absolute; inset: 0; z-index: 1; padding: 1.4px; border-radius: inherit; pointer-events: none; background: var(--v-luz); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .superficie { border-radius: var(--r-tarjeta); padding: var(--s4); }
-.ax[data-direccion="a"] .superficie { background: linear-gradient(#ffffff2b, #fff0 64px), var(--v-cuerpo); }
-.ax[data-direccion="a"] .superficie.densa { background: linear-gradient(#ffffff2b, #fff0 64px), var(--v-denso); }
-.ax[data-direccion="b"] .superficie { position: relative; background: var(--hoja); color: var(--tinta); box-shadow: 0 0 0 1px color-mix(in srgb, var(--raya) 60%, transparent); --hueco: var(--hoja-2); --hueco-2: var(--hoja-3); }
+.ax .superficie { position: relative; background: var(--hoja); color: var(--tinta); box-shadow: 0 0 0 1px color-mix(in srgb, var(--raya) 60%, transparent); --hueco: var(--hoja-2); --hueco-2: var(--hoja-3); }
 .ax .sobre { border-radius: var(--r-control); }
 
 /* ------------------------------------------------ botones: se comprimen y regresan; la luz corre hacia el dedo (--x, --y) */
@@ -31,7 +29,8 @@
 .boton[aria-busy="true"] { cursor: progress; } .boton[aria-busy="true"] > .ic { display: none; }
 .boton[aria-busy="true"]::before, .girando { content: ""; position: static; width: calc(20px * var(--e)); height: calc(20px * var(--e)); padding: 0; flex: none; border-radius: 50%; background: none; border: calc(2.5px * var(--e)) solid currentColor; border-right-color: transparent; -webkit-mask: none; mask: none; animation: gira .9s linear infinite; } @keyframes gira { to { rotate: 1turn; } }
 .boton.principal { background: var(--acento); color: var(--acento-tinta); font-weight: 700; padding-inline: var(--s5); min-height: calc(56px * var(--e)); } .boton.principal:hover, .boton.principal.es-encima { background: color-mix(in srgb, var(--acento) 88%, #fff); } .boton.principal:active, .boton.principal.es-presionada { background: var(--acento-hondo); }
-.ax[data-direccion="a"] .boton.principal:not(:disabled) { box-shadow: inset 0 1.5px 0 #ffffff80, inset 0 -1px 0 #ffffff2e, inset 0 0 0 1px #ffffff1f, 0 12px 28px -12px var(--acento-hondo); }
+/* varios íconos en un solo vidrio: el vidrio es del grupo, no de cada uno */
+.grupo { display: flex; } .grupo .boton { width: calc(50px * var(--e)); background: none; } .grupo .boton:hover { background: var(--hueco); } .grupo .boton + .boton { margin-left: calc(-4px * var(--e)); }
 .boton.icono { padding: 0; width: var(--toque); } .boton.regresar { padding: 0 var(--s4) 0 var(--s3); }
 
 /* ------------------------------------------------ lo que toca ahora: una señal sobre el instrumento, en el acento */
@@ -50,9 +49,8 @@
 .guia .nota { display: flex; gap: var(--s2); align-items: center; font-weight: 600; }
 .guia[data-estado="hecho"] .hecho { display: inline-flex; } .hecho { display: none; align-items: center; align-self: center; gap: var(--s1); margin-left: var(--s2); font-weight: 700; color: var(--tinta); } .hecho .ic { width: calc(18px * var(--e)); height: calc(18px * var(--e)); }
 .guia[data-estado="mini"] { padding: var(--s1) 0 var(--s1) var(--s4); } .guia[data-estado="mini"] :is(.num, .texto, .nota, .pie, .avance) { display: none; } .guia[data-estado="mini"] .cabeza { align-items: center; margin: 0 var(--s1) 0 0; } .guia[data-estado="mini"] h2 { font-size: var(--t-texto); } .guia[data-estado="mini"] .baja .ic { rotate: 180deg; }
-.ax[data-direccion="a"] .guia[data-estado="mini"] { border-radius: 999px; }
-/* en B el número del paso es lo primero que se ve, hasta el fondo del salón */
-.ax[data-direccion="b"] .guia:not([data-estado="mini"]) { padding-top: var(--s3); } .ax[data-direccion="b"] .guia .num b { font-size: var(--t-grande); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-right: .1em; } .ax[data-direccion="b"] .guia .avance { position: absolute; inset: 0 0 auto; border-radius: 0; height: calc(4px * var(--e)); }
+/* el número del paso es lo primero que se ve, hasta el fondo del salón */
+.ax .guia:not([data-estado="mini"]) { padding-top: var(--s3); } .ax .guia .num b { font-size: var(--t-grande); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-right: .1em; } .ax .guia .avance { position: absolute; inset: 0 0 auto; border-radius: 0; height: calc(4px * var(--e)); }
 
 /* ------------------------------------------------ avisos: cada uno tiene su figura, su palabra y su trazo. El color solo acompaña */
 .aviso { display: grid; grid-template-columns: auto 1fr auto; gap: 0 var(--s3); align-items: center; padding: var(--s3) var(--s2) var(--s3) var(--s4); border-radius: var(--r-tarjeta); background: var(--hoja); color: var(--tinta); box-shadow: var(--v-sombra); }
@@ -100,7 +98,7 @@
 
 .ax .pestana:is(:focus-visible, .es-foco) { outline-offset: -4px; box-shadow: inset 0 0 0 1px var(--foco-aro), inset 0 0 0 6px var(--foco-aro) !important; }
 /* ------------------------------------------------ pestañas y selector de calidad: lo elegido va en tinta */
-.pestanas { display: flex; gap: 2px; padding: var(--s1); max-width: 100%; overflow-x: auto; scrollbar-width: none; border-radius: var(--r-control); } .pestanas:not(.sobre) { background: var(--hueco, var(--hoja-2)); } .ax[data-direccion="b"] .pestanas { border-radius: calc(18px * var(--e)); }
+.pestanas { display: flex; gap: 2px; padding: var(--s1); max-width: 100%; overflow-x: auto; scrollbar-width: none; border-radius: var(--r-control); } .pestanas:not(.sobre) { background: var(--hueco, var(--hoja-2)); } .ax .pestanas { border-radius: calc(18px * var(--e)); }
 .pestana { position: relative; flex: 1 0 auto; display: grid; justify-items: center; align-content: center; min-height: calc(46px * var(--e)); min-width: calc(46px * var(--e)); padding: 0 var(--s3); border: 0; border-radius: var(--r-control); background: none; font-size: calc(16px * var(--e)); font-weight: 600; white-space: nowrap; cursor: pointer; transition: scale var(--largo) var(--resorte), background-color var(--rapido); }
 .pestana:hover, .pestana.es-encima { background: var(--hueco, var(--hoja-3)); } .pestana:active, .pestana.es-presionada { scale: .94 .9; transition-duration: .07s; } .pestana[aria-selected="true"], .pestana[aria-checked="true"] { background: var(--tinta); color: var(--tinta-reves); font-weight: 700; } .pestana:disabled { cursor: default; color: var(--tinta-2); text-decoration: line-through; scale: 1; }
 .pestana[aria-busy="true"]::after { content: ""; position: absolute; inset: auto 22% 6px; height: 3px; border-radius: 9px; background: currentColor; animation: corre 1s ease-in-out infinite alternate; } @keyframes corre { from { scale: .2 1; } }
