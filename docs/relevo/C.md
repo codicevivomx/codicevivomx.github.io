@@ -1,4 +1,4 @@
-# Relevo del carril C (24 dic 2026, 05:57)
+# Relevo del carril C (24 dic 2026, 06:30)
 
 ## Encargo vigente: el grande de la mañana (24 dic, 04:58)
 Texto completo: `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`. Gato duerme: no esperar respuestas; lo que solo él decide se anota.
@@ -6,14 +6,19 @@ GitHub es solo respaldo: commits con `[skip ci]`, sin esperar corridas ni arregl
 
 | Paso | Qué | Estado |
 |---|---|---|
-| 1 | Mechero, etapa 1 (entrada y primeros 20 segundos) | código en `cd830a36` y portada de Blender en `c6770750`. Pruebas en la PC: arranque y motores, manos (falla solo cuadros sin tarjeta: 27 sin mano, 20 con mano; pide 30) y Guíame completa a 360. Arreglo de cuadros SIN COMMIT en `mechero/luz.js` y `mechero.js` (la mesa y la pared se pintan aparte a la mitad de puntos): falta verlo y medirlo |
-| 2 | Propuestas en `docs/propuestas/`: separacion, balanza, estereoscopio, prensa-hidraulica y prensa-jeringas | subidas en `c99ef262` |
-| 3 | Prototipo en rama nueva `prototipos/C-flama`: entrar a la flama, del cono de adentro a la zona más caliente | visto en Chrome en cuatro vueltas (360, 433, PC y proyector); falta la quinta; carpeta `plantilla/interactivos/sub-flama/` (aquí queda sin commit a propósito: va solo en su rama) |
-| 4 | Reunión: `C:\Users\Gato\Documents\amoxtli-reunion\C.md` | escrito con A, D, E, F y G; falta B: si aparece y nadie ha hecho `RESUMEN.md`, hacerlo |
+| 1 | Mechero, etapa 1 (entrada y primeros 20 segundos) | **subido:** `cd830a36`, portada de Blender `c6770750`, cuadros `62edb928`. Falta que Gato la pruebe |
+| 2 | Propuestas en `docs/propuestas/`: separacion, balanza, estereoscopio, prensa-hidraulica y prensa-jeringas | **subidas:** `c99ef262` |
+| 3 | Prototipo «Dentro de la flama» | **subido** en la rama `prototipos/C-flama`, seis vueltas. Aquí `plantilla/interactivos/sub-flama/` queda sin commit a propósito: va solo en su rama (`LEEME.md` tiene fuentes, vueltas y pedidos) |
+| 4 | Reunión: `C:\Users\Gato\Documents\amoxtli-reunion\C.md` | **escrito** con los seis; `RESUMEN.md` lo hizo B |
 
-**Siguiente paso exacto:** con turno, medir los cuadros sin tarjeta (`captura-mechero.mjs`, SOLO=manos ANCHO=412) y ver que el mechero se vea igual a 360 y PC;
-después correr
-manos (ANCHO=412, cuadros) · zonas,extras,ancho · niveles,errores. Después **no** seguir con la etapa 2 del mechero: Gato la prueba primero.
+Pruebas en la PC (24 dic, 06:07 a 06:20): arranque y motores 27 de 27 · manos 17 de 17 (49 cuadros por segundo sin tarjeta de video, 35 con la mano) ·
+zonas, extras y ancho 46 de 46 · Guíame a 390, 12 de 12, y a 360, 14 pasos de 14. Fallaron tres cosas y ya tienen arreglo, SIN COMMIT hasta verlo en Chrome:
+el alambre salía casi blanco en vez de al rojo (`brilloAlambre` en `mechero.js`, falla real); Guíame a 1552 buscaba «Práctica», que ahora vive en «Más»,
+y a 412 no esperaba el chasquido del alambre en las preguntas del misterio (las dos eran de la prueba, `captura-mechero.mjs`).
+Turno formado a las 06:21 con: prototipo a 433 y 360 (`nitidez.js` solo se ha probado en node) · niveles · guia 1552 · guia 412.
+
+**Siguiente paso exacto:** ver ese turno; si pasa, subir `mechero.js`, su armado y `captura-mechero.mjs`. Después, reporte final y esperar a Gato. **No** seguir con la etapa 2 del mechero ni conectar el prototipo hasta que él pruebe la etapa 1.
+Si pide seguir: etapa 2 del mechero (las prácticas todavía tienen el ritmo de antes: mucha lista y poca sorpresa).
 
 ## Quién soy
 - Carril C: mechero, separación, termómetro, balanza y demás piezas de química. Responde en español de México, corto.

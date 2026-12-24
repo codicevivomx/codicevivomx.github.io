@@ -318,5 +318,7 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
   hasta el azul (`mechero/entrada.js`). Después sale el misterio. Lo demás vive en «Más». Capturas y dos clips: `docs/carriles/C-capturas/etapa1/`.
 - La portada es la misma toma con la que empieza la página: `portada.mjs` le pide a la página su escena y `portada.py` la hace en Blender.
 - Receta que sirve a otras piezas: la escena de la página se guarda en un archivo y Blender la usa tal cual; así portada y 3D no se separan.
+- Receta de cuadros que sirve a otras piezas: lo que llena la pantalla y es suave (mesa y pared) se pinta aparte a la mitad de puntos y se pone de fondo;
+  los objetos y los textos siguen a todos sus puntos (`pintarAtras` en `mechero/luz.js`). Sin tarjeta de video: de 27 a 49 cuadros, y de 20 a 35 con la mano.
 - La etapa 2 (las prácticas) no empieza hasta que Gato pruebe la 1. Hay otro laboratorio oscuro, el de F: Gato escoge uno.
 - Prototipo aparte, en su rama `prototipos/C-flama`: `sub-flama`, entrar al cono de la flama.
