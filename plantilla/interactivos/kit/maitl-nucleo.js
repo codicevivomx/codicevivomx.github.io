@@ -68,6 +68,10 @@
 //    0.18 s con 1 kg). Es un resorte con amortiguamiento crítico resuelto exacto: no rebota, no se pasa y da lo mismo
 //    a 30 que a 120 cuadros. Sin masa, el objeto va pegado a la mano, como antes. objeto.ladeo = { x, z } (radianes,
 //    hasta 4°) es cuánto se inclina contra el arranque y el frenado: solo para pintarlo.
+//  · Agua (24 dic; kit/maitl-agua.js): `aguas: () => [{ id, x, z, radio, y, fondo?, de? }]`. Lo que entra se frena: en la mano va más
+//    lento y con más retraso; suelto, cae hasta su rapidez límite. El nivel lo dice la página (Ollin); Maitl no lo mueve.
+//  · Contacto (24 dic; kit/maitl-contacto.js): alContacto(c, obj) da en un solo aviso qué tocó qué, dónde y con qué fuerza:
+//    "cae", "apoya", "topa", "entra_agua", "hundido" y "sale_agua". Es para que imagen y sonido respondan a lo mismo.
 //  · Rapidez: alCaer(obj, { …, rapidez }) y alPoner(obj, sup, { rapidez }) dicen a cuántos m/s tocó. El daño lo decide
 //    la pieza u Ollin.
 //  · Lo soltado se queda donde cae. Con `inventario`, mover un objeto con colocar() o cancelar(donde) sin decir por
@@ -115,6 +119,8 @@
 //   rayo: { o: [x, y, z], d: [x, y, z] } (el dedo visto desde la cámara) · N.mano · N.objeto(id) · N.estado() · N.revisar()
 import { solido, tocan, cadaParte, juntas, acostada, girarAcostada, cabe, apoyoEn, bajoDe, masCerca } from "./formas.js";
 import { retraso_s } from "./tacto.js";
+import { crearFreno, sumergido } from "./maitl-agua.js";
+import { contacto } from "./maitl-contacto.js";
 const fin = (v) => typeof v === "number" && Number.isFinite(v);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const G = 9.81;
@@ -124,15 +130,15 @@ const CAIDA = 0.5, T_TUMBA = 0.25, V_VUELCA = 1, V_RESBALA = 0.25, T_FUERA = 0.6
 const V_ACOMODA = 0.3, TOL_PUNTA = 0.015, T_ATORADA = 0.4, HOLGURA = 0.002;   // m/s en que la herramienta se acomoda a lo que prendió · m · s sin avanzar · m entre la mano y el aire caliente
 
 export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limites = { x: [-0.5, 0.5], z: [-0.3, 0.3], yMax: 0.4 },
-  superficies = () => [], zonas = () => [], obstaculos = () => [], desvios = () => [], encajes = () => [], ayuda = 1, fijos = () => [], condiciones = {}, plano = () => 0.12, puede = () => true, condicion = () => null,
+  superficies = () => [], zonas = () => [], obstaculos = () => [], desvios = () => [], encajes = () => [], aguas = () => [], ayuda = 1, fijos = () => [], condiciones = {}, plano = () => 0.12, puede = () => true, condicion = () => null,
   velocidad = 1.2, velocidadY = 0.5, cerca = 0.012, rasante = 0.02, inventario = null,
-  alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alEncajar, alSalirEncaje, alRosca, alTomarControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
+  alTomar, alPoner, alSoltar, alCaer, alSalirse, alAvisar, alCorregir, alNegar, alEntrar, alSalir, alRodear, alTocarMal, alApretar, alEncajar, alSalirEncaje, alRosca, alContacto, alTomarControl, alSoltarControl } = /** @type {Record<string, any>} */ ({})) {
   const O = new Map(), TABLERO = Array.isArray(mesa.x) && Array.isArray(mesa.z) ? mesa : null;
   for (const o of objetos) {
     if (O.has(o.id)) throw new Error(`Maitl: el objeto «${o.id}» está dos veces`);
     const pie = o.forma ? solido({ id: o.id, forma: o.forma }) : null, rumbo = (fin(o.rumbo) ? o.rumbo : 0) * Math.PI / 180;
     if (pie) pie.de = o;                                // su tapa y su hueco reciben lo que diga o.acepta
-    O.set(o.id, { id: o.id, pie, reposo: o.reposo || "de_pie", rumbo, tumbo: { k: 0, rumbo }, casa: Array.isArray(o.casa) ? o.casa : [o.x || 0, o.y ?? mesa.y, o.z || 0], acomoda: true, dentro: null, agarres: Array.isArray(o.agarres) ? o.agarres : [], herramienta: o.herramienta || null, noTocar: Array.isArray(o.no_tocar) ? o.no_tocar : [], cierre: 0, encaje: /** @type {any} */ (null), guia: /** @type {any} */ (null), entra: /** @type {any} */ (null), chueco: /** @type {any} */ (null), rosca: 0, dir: [0, 0, 0], desde_: typeof o.desde === "function" ? o.desde : null, x: o.x || 0, y: o.y ?? mesa.y, z: o.z || 0, radio: o.radio ?? 0.02, estado: "quieto", vy: 0, sobre: o.sobre ?? null, desde: 0,
+    O.set(o.id, { id: o.id, pie, reposo: o.reposo || "de_pie", rumbo, tumbo: { k: 0, rumbo }, casa: Array.isArray(o.casa) ? o.casa : [o.x || 0, o.y ?? mesa.y, o.z || 0], acomoda: true, dentro: null, agarres: Array.isArray(o.agarres) ? o.agarres : [], herramienta: o.herramienta || null, noTocar: Array.isArray(o.no_tocar) ? o.no_tocar : [], cierre: 0, encaje: /** @type {any} */ (null), guia: /** @type {any} */ (null), entra: /** @type {any} */ (null), chueco: /** @type {any} */ (null), agua: /** @type {any} */ (undefined), hondo: false, freno: /** @type {any} */ (null), rozando: 0, rosca: 0, dir: [0, 0, 0], desde_: typeof o.desde === "function" ? o.desde : null, x: o.x || 0, y: o.y ?? mesa.y, z: o.z || 0, radio: o.radio ?? 0.02, estado: "quieto", vy: 0, sobre: o.sobre ?? null, desde: 0,
       f: pie, material: o.material ?? null,
       masa: typeof o.masa === "function" ? o.masa : fin(o.masa_g) ? o.masa_g : null, vx: 0, vz: 0, ladeo: { x: 0, z: 0 }, px: o.x || 0, py: o.y ?? mesa.y, pz: o.z || 0 });
   }
@@ -158,6 +164,26 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     let g = typeof o.masa === "function" ? llamar(o.masa, o) : o.masa; if (!fin(g) || !(g > 0)) return null;
     for (const q of O.values()) if (q.dentro && q.dentro.id === o.id) g += masaDe(q) || 0;
     return g;
+  }
+  // ---- el agua (24 dic): `aguas: () => [{ id, x, z, radio, y, fondo?, de? }]`; `y` es el nivel de ahora y `de`, el recipiente que la lleva
+  /** qué parte del objeto está bajo el agua, y en cuál. Deja su freno en o.freno. @param {any} o */
+  function bajoAgua(o, l) {
+    for (const a of l) {
+      if (!a || !(a.radio > 0) || !fin(a.y) || a.de === o.id || Math.hypot(o.x + cx(o) - a.x, o.z + cz(o) - a.z) > a.radio) continue;
+      const alto = o.f ? o.f.alto : 0.04; if (o.y + alto <= (fin(a.fondo) ? a.fondo : -Infinity)) continue;
+      const u = sumergido(o.y, alto, a.y); if (!(u > 0)) continue;
+      const g = masaDe(o) ?? 50; if (!o.freno || o.freno.g !== g || o.freno.tubo !== a.radio) o.freno = { g, tubo: a.radio, F: crearFreno({ masa_g: g, radio_m: Math.min(o.radio, a.radio * 0.95), volumen_ml: g / 2.5, tubo_m: a.radio }) };   // sin volumen declarado, el de algo de 2.5 g/mL
+      return { u, a };
+    }
+    return null;
+  }
+  const avisaContacto = (que, o, con, rapidez, y = o.y) => { if (alContacto) llamar(alContacto, contacto({ que, quien: o.id, con, x: o.x + cx(o), y, z: o.z + cz(o), rapidez, masa_g: masaDe(o), t: N.t }), o); };
+  /** entró, se hundió completo o salió: un aviso de cada cosa. @param {any} o @param {number} v rapidez, m/s */
+  function mojar(o, l, v) {
+    const q = l.length ? bajoAgua(o, l) : null;
+    if (q && !o.agua) { o.agua = q.a.id ?? "agua"; avisaContacto("entra_agua", o, o.agua, v, q.a.y); }
+    if (q && q.u >= 1 && !o.hondo) { o.hondo = true; avisaContacto("hundido", o, o.agua, v, q.a.y); } else if (o.hondo && (!q || q.u < 0.9)) o.hondo = false;
+    if (!q && o.agua) { const con = o.agua; o.agua = null; avisaContacto("sale_agua", o, con, v); }
   }
   // la página movió algo del inventario: solo vale al reiniciar la mesa o al rescatar lo que se salió
   function anotarSalto(o, motivo, de) {
@@ -708,7 +734,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     N.mano = null; N.puestas++; o.tumbo.k = 0; o.f = o.pie; if (m) quedaHerramienta(m);
     asentar(o, s_, rapidez);
     if (sup && sup.encaje) entrar(o, sup.encaje, rapidez); else o.guia = o.entra = o.chueco = null;
-    llamar(alPoner, o, sup || null, { rapidez });
+    llamar(alPoner, o, sup || null, { rapidez }); avisaContacto("apoya", o, sup ? sup.id : "mesa", rapidez);
   }
   // el gesto de soltar: pegado a una superficie válida, se deja ahí; si no, cae (y la página decide qué le pasa)
   function soltar() {
@@ -767,7 +793,10 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     }
     return r;
   }
+  let AGUAS = NADA;
   function avanzar(dt) {
+    AGUAS = lista(aguas);
+    for (const o of O.values()) if (o.agua === undefined || (AGUAS.length || o.agua) && o.estado !== "cae" && !(N.mano && N.mano.id === o.id)) { const q = AGUAS.length ? bajoAgua(o, AGUAS) : null; o.agua = q ? q.a.id ?? "agua" : null; o.hondo = !!q && q.u >= 1; }       // lo que ya estaba ahí no avisa
     N.t += dt;
     let movio = false;
     const sups = lista(superficies);
@@ -830,7 +859,10 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
         const x = o.x + cx(o), z = o.z + cz(o), ux = x - limitar(x, mesa.x[0], mesa.x[1]), uz = z - limitar(z, mesa.z[0], mesa.z[1]), l = Math.hypot(ux, uz);
         if (l > 0) { o.x = desdeX(o.x + ux / l * V_RESBALA * dt, o.x); o.z = desdeZ(o.z + uz / l * V_RESBALA * dt, o.z); }
       }
-      o.vy -= G * dt; o.y += o.vy * dt; o.vcae = -o.vy;      // con qué rapidez cae en este paso (para vigilar saltos)
+      const mojado = AGUAS.length ? bajoAgua(o, AGUAS) : null;
+      if (mojado) { o.vy = o.freno.F.frena(o.vy - G * Math.max(0.15, o.freno.F.peso(mojado.u)) * dt, mojado.u, dt); o.y += o.vy * dt; } else { o.vy -= G * dt; o.y += o.vy * dt; }
+      if (AGUAS.length || o.agua) mojar(o, AGUAS, -o.vy);
+      o.vcae = -o.vy;      // con qué rapidez cae en este paso (para vigilar saltos)
       let ap;
       if (o.f) {
         // cae sobre lo que tenía abajo al empezar el cuadro. Si otro objeto que caía junto con él ya se asentó y lo
@@ -842,12 +874,12 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
         continue;
       }
       if (o.y <= ap.y) {
-        const rapidez = Math.sqrt(2 * G * Math.max(0, o.desde));            // la de una caída libre desde esa altura (no la del cuadro)
+        const libre_ = Math.sqrt(2 * G * Math.max(0, o.desde)), rapidez = o.agua ? Math.min(libre_, o.vcae) : libre_;            // la de una caída libre desde esa altura (no la del cuadro); en el agua, la que llevaba
         o.y = ap.y; o.vy = 0; o.estado = "quieto"; o.sobre = ap.sup ? ap.sup.id : "mesa";
         const donde = ap.sup ? { ...ap.sup } : null; asentar(o, donde, o.silencio ? 0 : rapidez); ap = { y: o.y, sup: donde };
         if (donde && donde.encaje) entrar(o, donde.encaje, rapidez); else o.guia = o.entra = o.chueco = null;
         if (o.silencio) o.silencio = false;                                // cayó por un cancelar(): sin avisos
-        else llamar(alCaer, o, { altura: o.desde, sup: ap.sup || null, valida: valida(o, ap.sup), rapidez });
+        else { llamar(alCaer, o, { altura: o.desde, sup: ap.sup || null, valida: valida(o, ap.sup), rapidez }); avisaContacto("cae", o, ap.sup ? ap.sup.id : "mesa", rapidez); }
       }
     }
     const m = N.mano;
@@ -867,10 +899,10 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       if (o.entra === e.id && !baja) alza = e.y - puntoE(e, o)[1];           // un poco abajo de su gancho: sube hasta él
       if (o.chueco === e.id) negar(m, o, "chueco");
     }
-    const tx = DES.x, tz = DES.z, dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz), av = velocidad * dt, xAntes = o.x, yAntes = o.y, zAntes = o.z;
+    const tx = DES.x, tz = DES.z, dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz), enAgua = AGUAS.length ? bajoAgua(o, AGUAS) : null, lento = enAgua ? 1 - 0.4 * Math.min(1, enAgua.u * 4) : 1, av = velocidad * lento * dt, xAntes = o.x, yAntes = o.y, zAntes = o.z;
     // peso: con masa, el objeto no va pegado a la mano; la alcanza con un retraso (resorte de amortiguamiento crítico,
     // resuelto exacto para este dt: w = 3.89 / retraso da 90 % del camino en ese tiempo, sin pasarse)
-    const gO = masaDe(o), g_ = gO !== null && m.con ? gO + (masaDe(O.get(m.con)) || 0) : gO, ret = g_ === null ? 0 : retraso_s(g_), vx0 = o.vx, vz0 = o.vz;
+    const gO = masaDe(o), g_ = gO !== null && m.con ? gO + (masaDe(O.get(m.con)) || 0) : gO, ret = (g_ === null ? 0 : retraso_s(g_)) / lento, vx0 = o.vx, vz0 = o.vz;
     const S = o.f ? cercanos(o, av + 0.01) : NADA, alto = o.f ? o.f.alto : 0;
     // si algo quedó metido en el objeto (la página lo movió ahí, o cayó donde iba la mano), eso no lo atora: se le deja
     // salir, y la mano lo saca por arriba a su velocidad (no puede dejarlo ahí dentro)
@@ -900,6 +932,11 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       const libre = avance(o, x0, z0, x1, z1, o.y, sups, S);
       o.x = x0 + (x1 - x0) * libre; o.z = z0 + (z1 - z0) * libre;
       if (libre < 1) {
+        if (alContacto && !o.rozando && o.f) {         // topó de lado: un aviso por golpe, con la rapidez que llevaba
+          const v = Math.hypot(x1 - x0, z1 - z0) / dt, k = Math.min(1, libre + 0.002 / Math.max(1e-6, Math.hypot(x1 - x0, z1 - z0))), qx = x0 + (x1 - x0) * k, qz = z0 + (z1 - z0) * k, con = S.find((q) => !q.pasa && tocan(o.f, qx, o.y, qz, q));
+          if (con && v > 0.02) avisaContacto("topa", o, con.id ?? "algo", v, o.y + alto / 2);
+        }
+        o.rozando = 0.15;
         o.vx = 0; o.vz = 0;                            // topó: pierde el vuelo
         // si se puede librar por arriba (cabe bajo el tope de altura y no hay nada encima), sube a velocidad de mano y
         // cruza; si no, resbala por su lado con lo que quedaba del paso (primero en x, luego en z)
@@ -931,7 +968,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     if (meta > hasta) meta = hasta < o.y ? o.y : hasta;
     if (DES.n && meta > m.meta + 1e-6 && meta > o.y) { m.sube = meta; m.subeHasta = N.t + 1; }
     if (o.y < ap.y && !(ap.sup && (ap.sup.solido || ap.sup.encaje))) { o.y = ap.y; movio = true; }     // solo si la página movió una superficie hasta quedar bajo el objeto
-    const dy = meta - o.y, avY = velocidadY * dt;
+    const dy = meta - o.y, avY = velocidadY * lento * dt;
     if (Math.abs(dy) > 1e-7) {
       let ny = Math.abs(dy) <= avY ? meta : o.y + Math.sign(dy) * avY;
       // la parte ancha de una cápsula puede topar con algo que su punta libró: ahí ya no baja (ni sube) más
@@ -941,6 +978,8 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
       if (ny !== o.y) { movio = true; o.y = ny; }
     }
     if (ENC.length) { const k = Math.exp(-Math.hypot(o.x - xAntes, o.y - yAntes, o.z - zAntes) / 0.012), d = o.dir; d[0] = d[0] * k + o.x - xAntes; d[1] = d[1] * k + o.y - yAntes; d[2] = d[2] * k + o.z - zAntes; }   // por dónde viene llegando
+    if (o.rozando) o.rozando = Math.max(0, o.rozando - dt);
+    if (AGUAS.length || o.agua) mojar(o, AGUAS, Math.hypot(o.x - xAntes, o.y - yAntes, o.z - zAntes) / dt);
     if (m.con) llevarHerramienta(m, o, dt, sups, S);
     // lo bajó hasta tocar: se deja si aquí se puede; si no, la mano avisa y lo sigue teniendo
     if (m.pone && d <= 1e-7 && (o.y - ap.y <= 1e-7 || topo)) {

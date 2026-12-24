@@ -7,6 +7,7 @@ historial. **Mayor:** una pieza que ya lo usa tiene que revisarse. **Menor:** cr
 
 | Fecha | Versión | Cambio | Qué hace una pieza que ya lo usaba |
 |---|---|---|---|
+| 24 dic 2026 | 1.8.0 | **Agua:** `aguas` en `crearMano` frena lo que entra, en la mano y al caer. **Hilo:** `kit/maitl-hilo.js` (`crearHilo`, `conDedo`) y el control `tipo: "cuelga"` en `tacto.json`, con `C.medio`, `C.ladear` y `C.cortar`. **Contacto:** `alContacto(c)` en `crearMano`, `crearControles` y `crearHilo`: qué tocó qué, dónde, cuándo y con qué fuerza (0–1), siempre con la misma forma (`kit/maitl-contacto.js`) | Nada. Quien quiera imagen y sonido según la fuerza, que use `alContacto` en lugar de un efecto fijo. Ejemplos abajo |
 | 24 dic 2026 | 1.7.0 | Encajes (`encajes` en `tacto.json`, o la opción `encajes`): meter, posar, colgar, pinzar y enroscar, con tolerancia y con el motivo si no entra; avisos `alEncajar`, `alSalirEncaje` y `alRosca`; `M.enroscar`; lo que tiene rosca se gira arrastrando el dedo sobre ello | Nada. Para usarlos, declararlos: receta, punto 1 |
 | 24 dic 2026 | 1.6.0 | Agarres con postura, condición y herramienta (`agarres`, `herramienta`, `no_tocar` en `tacto.json`; `condiciones`); dos dedos sobre la herramienta la aprietan; `desvios` y `alRodear` para el aire caliente; `M.puntoMano`, `M.herramienta`, `M.apretar`, `M.abrir`. `manos/manos.js` pasa a `kit/manos.js`, con catálogo de modelos | Nada: la ruta vieja de `manos.js` sigue sirviendo. `agarres` ya se revisa al cargar: si lo declaraste, sigue la receta |
 | 24 dic 2026 | 1.5.0 | Huecos y objetos acostados (`tacto.json`): `hueco`, formas en lista, `giro`, `recibe`, `reposo`, `rumbo` y `mesa`; aviso `alSalirse`. Estados nuevos en `M.nucleo`: `dentro`, `tumba`, `resbala`, `fuera` | Nada. Para usarlo, declararlo: receta, punto 1 |
@@ -16,3 +17,30 @@ historial. **Mayor:** una pieza que ya lo usa tiene que revisarse. **Menor:** cr
 | 19 dic 2026 | 1.2.0 | Tacto real: opción `tacto: leerTacto(datos)`. Con ella lo cargado pesa, lo soltado se queda donde cae y nada se atraviesa. `M.sincronizar(id, { motivo })` y `M.cancelar(donde, { motivo })` piden el motivo | Nada si no pasa `tacto`. Al pasarlo, dar el motivo cuando la página mueve algo sin la mano |
 | 16 dic 2026 | 1.1.0 | Formas y obstáculos (`forma`, `obstaculos`), flecha de altura, `M.cancelar`, `M.cerrarGesto` y controles fijos (`fijos`, `alTomarControl`, `alMoverControl`, `alSoltarControl`) | Nada. La perilla «Altura» vive solo en `alternativos` |
 | 15 dic 2026 | 1.0.0 | Primera versión: `crearMano` con un dedo que lleva, dos que mueven la cámara, zonas, condición y «Soltar» | — |
+
+## Ejemplos mínimos (1.8.0)
+
+**Algo colgado de un hilo, declarado en `tacto.json`** (en cm). Es la forma normal en una pieza:
+
+```js
+// tacto.json → "controles": [{ "id": "hilo", "tipo": "cuelga", "min": 6.6, "max": 24.7, "masa_g": 24, "medio_cm": 2, "fondo": "probeta" }]
+const CT = crearControles(leerTacto(datos).controles, { alContacto: (c) => { salpica(c.donde, c.fuerza); S.suena("gota.cae", { fuerza: c.fuerza }); } });
+CT.tomar("hilo"); CT.empujar("hilo", dy_cm); CT.ladear("hilo", dx_cm); CT.soltar("hilo");        // el dedo
+CT.medio("hilo", { sumergido });  CT.paso(dt);  const { valor, giro, tension } = CT.estado("hilo");   // cada cuadro
+```
+
+**Suelto, con cualquier dibujo:** `interactivos/maitl/ejemplos/hilo.html` (seis líneas de Maitl; lo demás es dibujo).
+
+**Agua en una pieza 3D:** una línea en `crearMano`, con el nivel que da Ollin. Lo que entra se frena, en la mano y al caer:
+
+```js
+aguas: () => [{ id: "vaso", x: 0.1, z: 0, radio: 0.035, y: nivel_m, fondo: 0.004, de: "vaso" }],
+alContacto: (c) => momento(c),        // "entra_agua", "hundido", "sale_agua", "cae", "apoya", "topa"
+```
+
+**Qué es real y qué es tacto.** El arrastre crece con la rapidez al cuadrado y el objeto pesa menos bajo el agua: eso es física. Cuánto se
+siente en el dedo está ajustado: es el tacto del prototipo de la probeta que le gustó a Gato. Ningún número que lea el alumno sale de aquí;
+el volumen y el nivel los da Ollin. La fuerza (0–1) es para imagen, sonido y vibración, no una medida. **Verificar:** falta la cita del
+arrastre de una esfera (0.47); no se le muestra al alumno.
+
+**No hace:** lo que flota. Algo más ligero que el agua se hunde despacio en lugar de flotar; eso le toca a Ollin.
