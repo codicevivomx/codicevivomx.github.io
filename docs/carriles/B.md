@@ -15,6 +15,28 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
+- **La unidad estrena los motores (23 dic, rama `unidades/lo-vivo-motores`).** Lo que faltó en cada motor; nada se
+  parchó en la unidad.
+  - **A A · Caquiztli:** (1) eventos propios en `kit/sonidos/eventos.js`: `unidad-lo-vivo-de-cerca/foto.enfoca` y
+    `…/respuesta.bien` («pantalla · tocar»), `…/pagina.guarda` («papel · golpe suave»). Hoy la unidad usa prestados los
+    de `clasifica` (`foto.observa`, `respuesta.bien`, `tarjeta.pone`). (2) Que el sonido siga solo al volumen de
+    Ajustes: arranca siempre apagado y nada más lo prende el botón de cada pieza. La unidad no tiene botón, así que lo
+    prende al primer toque si el volumen es mayor que 0. (3) La receta dice que el botón de sonido es de
+    `kit/ajustes.js`, pero ahí solo está el volumen.
+  - **A E · Tlamatini:** (4) una hoja de estilo propia para la tarjeta del misterio. Hoy vive en `demo.css`, que fija el
+    alto de la página: una página que se desplaza no la puede enlazar y la tarjeta sale sin su marco. (5) Que recuerde la
+    predicción y el resultado al recargar o al volver de otra página (a 360 la célula abre aparte); la unidad se los
+    vuelve a dar. (6) Poder leer el resultado de la comparación sin guardarlo. (7) Una línea en la receta para páginas
+    con pasos propios, sin la lista de Guíame. (8) `kit/por-que.js` fuera de `.zona-conocer`: el «¿Por qué?» de planta y
+    animal sigue siendo de la unidad.
+  - **A A · Ajustes:** (11) el botón y la pantalla de Ajustes (`ajustes-pantalla.css`) son café con letra crema: chocan con la
+    regla nueva de colores.
+  - **A E · Amatl:** (9) `cuaderno.css` trae colores crema y café: chocan con la regla nueva. Van con la base de F.
+  - **A D:** (10) **GitHub no corre la suite de la unidad**, ni la de la célula ni la del paramecio: no están en `SUITES` de
+    `suites-cambiadas.mjs`. Mi reporte anterior decía que sí, y era un error. Registrar `probar-motores.mjs` (menos de 1 min por
+    ancho), `probar-unidad.mjs` (17.5 min los tres anchos con la PC cargada; hoy, un ancho completo en unos 2 min), y las de célula y
+    paramecio con `SIN_MEDIR=1`.
+
 - **Unidad «Lo vivo de cerca», etapa 1 (22 dic, `docs/unidad-lo-vivo-de-cerca.md` §3 y §5).**
   - **A A · microscopio:** (1) un modo «sin nombre» (p. ej. `?incognita=1`): que la laminilla no diga qué es en el
     rótulo, en la guía ni en las fichas; sin eso la misión de la laminilla sin etiqueta no cabe dentro del
@@ -1479,3 +1501,30 @@ quedó cada cosa: `docs/unidad-lo-vivo-de-cerca.md`, §12.
 5. Pantalla baja = menos de 700 px de alto.
 6. Las tiras usadas se recorren al dibujarlas (`c/piel.js`), sin tocar el nodo del render.
 7. La suite abre el microscopio con `captura=frio` solo para leer dónde poner el dedo; nunca mueve nada por el gancho.
+
+### 23 dic (noche) · la unidad estrena los motores · rama `unidades/lo-vivo-motores`
+
+Sale de `origin/integracion/ronda-3` y trae `6c1cda86`. Detalle: `docs/unidad-lo-vivo-de-cerca.md`, §13.
+`npm run revisar:motores` marca la unidad con Tlamatini, Amatl y Caquiztli **conectados** (3 de 6).
+
+- **Código propio que se fue:** la tarjeta del misterio, la pregunta y la comparación de la predicción
+  (`PREDICCION`), el resumen que hacía de cuaderno y su letrero de hueco.
+- **Pruebas:**
+- `probar-unidad.mjs`: modo corto a 390, 31 de 31; recorrido completo a 360 (cebolla rosa), 80 de 80, con la
+    plasmólisis hecha de verdad y la página guardada.
+  - `probar-motores.mjs` (nueva): 23 de 23 a 360. A 390 pasó antes de los dos últimos arreglos (descubrimientos de un
+    avance viejo y el espacio del pie); no se repitió a ese ancho.
+  - `revisar:sonido`, `revisar:duenos` y `revisar:ajustes` en verde.
+  - El revólver sigue sin girar con el dedo mirando por el ocular: se usó «Girar revólver» (pedido (d) a A).
+  - Capturas abiertas a tamaño completo: misterio, predicción, etiqueta, comparación, paso 7 y cuaderno abierto.
+  - **Sin probar:** celular de verdad, el sonido con el oído (la prueba lee el registro de Caquiztli), pasos 4 a 8 a 390
+    con el recorrido completo, 412, proyector e impresión del cuaderno.
+- **Corrección:** el 23 dic (tarde) escribí que la suite completa quedaba «en GitHub». No es cierto: GitHub no corre la
+  de la unidad, la de la célula ni la del paramecio. Pedido (10) a D.
+- **Rendimiento sin medir** (`docs/medidas-pendientes.md`).
+
+**Decisiones que tomé**
+1. Sonidos prestados de `clasifica`, porque los eventos viven en el kit de A. La unidad queda atada a esos tres nombres.
+2. La unidad prende el sonido al primer toque si el volumen de Ajustes es mayor que 0: no tiene botón propio.
+3. Los dos descubrimientos se guardan solos; la página del paso 7, solo si el alumno toca «Guardar en mi cuaderno».
+4. Una vez vista la célula, la predicción ya no se puede cambiar (regla de Tlamatini).
