@@ -791,7 +791,7 @@ function creditoCorto() {                       // bajo el campo: «Foto real: a
   if (!FOTO.lista) return;
   const fs = Object.entries(FOTO.lista).filter(([k]) => k.startsWith(E.muestra + "-"));
   const pr = FOTO.lista[E.muestra + "-campo"];
-  $("o-texturas").textContent = pr ? `Foto real: ${pr.autor_corto} (${pr.licencia}) · ver crédito` : fs.length ? "Ver foto real" : "";
+  $("o-texturas").textContent = pr ? `Foto real: ${pr.autor_corto} (${pr.licencia.replace(/ \(.+\)$/, "")}) · ver crédito` : fs.length ? "Ver foto real" : "";
 }
 
 // ---------------------------------------------------------------- UI y ciclo
