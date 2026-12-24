@@ -12,13 +12,14 @@ A Gato se le avisa solo: «ya puedes probar X» o «necesito que decidas Y». Si
 | 4 | Conectar `balanza` | `conectar/balanza` | **subida:** `4757558b`, con la base b66a775f unida y armada, y marcada como conectada en `contenido/`. Cinco motores. En Chrome a 433 y 360 se jugó bien **antes** de la unión, con el código fuente. **Tlahcuilo espera:** cambia el aspecto y eso va después de la probeta aprobada. Faltan las pruebas P2 y P3; Gato todavía no recibe el «ya puedes probar» |
 | 5 | Mechero: una página con qué se logra ahí que no se logre en la flama; una sola idea y un fondo con el laboratorio oscuro de F. **No** seguir la etapa 2 | `docs/carriles/C-mechero-idea.md` | **escrita**; decide Gato |
 
-### PAUSA de lo pesado (Gato, 24 dic, 14:28). Sigue hasta que Gato avise
-La fila está parada: a C: le quedan 13 GB y su hermano está usando la PC. No se le cierra nada.
-- **Nada de Chrome, Blender ni pruebas pesadas** hasta que Gato avise. Tampoco dejar una prueba formada en la fila: se abre sola cuando le toca. No bajar el mínimo de 20 GB. **No borrar archivos.**
-- Sí: código, textos, datos y pruebas cortas en node. Gato va a reiniciar la PC más tarde.
-- Mi prueba formada (`suites-sep-bal`) la saqué de la fila a las 14:28 sin que corriera.
+### Pausa levantada (Gato, 24 dic, 16:00)
+C: tiene 27 GB libres (turno.mjs). Orden de Chrome en la PC: E, D («base lista»), F, **C (separación y balanza)**, G, A, B; si alguien no está listo, pasa el siguiente.
+- Blender sigue en pausa. Si C: baja de 20 GB: detenerse, guardar, subir y avisar. No borrar nada que Gato no haya autorizado.
+- La carpeta temporal se puede vaciar en cualquier momento. De ahí se rescató `docs/carriles/C-pendiente/w8-sin-subir.patch`: cambios de balanza, mechero y pruebas de la copia `w8` (base `00046662`) que no estaban iguales en ninguna rama. Es respaldo: no aplicarlo sin revisarlo. `vc` está limpia y subida.
+- Con permiso de Gato se quitaron nueve copias viejas (24 dic); sus ramas siguen.
+- D ya adelantó `integracion/ronda-4` a `5a31510f` (Maitl 1.10.2). Contra mis dos ramas solo chocan los `armado/`: al unir, volver a armar. Mis pruebas corren sobre la base `b66a775f`.
 
-**Pruebas que faltan, en este orden, cuando Gato avise** (desde `biblioteca-C-sep`, con turno: `CARRIL=C node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "<marca>" "<comando>"`):
+**Pruebas que faltan, en este orden** (desde `biblioteca-C-sep`, con turno: `CARRIL=C node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "<marca>" "<comando>"`):
 
 | | Qué | Comando |
 |---|---|---|
@@ -181,6 +182,6 @@ En `docs/carriles/C.md`:
   cargada: ver qué dice GitHub; si allá también falla, comparar contra `08655af3`.
 
 ## Siguiente paso exacto
-1. Mientras dure la pausa: solo lo que no pesa (ver «PAUSA de lo pesado», arriba).
-2. Cuando Gato avise: P1 y «ya puedes probar» separación; P2 y P3 y «ya puedes probar» la balanza; P4.
-3. Reporte completo de la lista de la fábrica. Por decidir de Gato: la idea del mechero, los textos nuevos de la balanza, el estilo de la mano y qué hacer con `vc` y `w8`.
+1. Pausa levantada: ver arriba.
+2. P1 y «ya puedes probar» separación; P2 y P3 y «ya puedes probar» la balanza; P4.
+3. Reporte completo de la lista de la fábrica. Por decidir de Gato: la idea del mechero, los textos nuevos de la balanza y el estilo de la mano.
