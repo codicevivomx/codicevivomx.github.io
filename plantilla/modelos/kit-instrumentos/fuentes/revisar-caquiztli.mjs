@@ -72,7 +72,7 @@ function archivos(dir, out = []) {
 const tocados = new Set();
 for (const f of archivos(INTER)) {
   const t = readFileSync(f, "utf8");
-  if (!t.includes("caquiztli.js")) continue;
+  if (!/(from|import\()\s*["'][^"']*caquiztli\.js/.test(t)) continue;      // lo importa (el panel de motores solo lo nombra)
   const piezas = [...t.matchAll(/crearSonido\(\{\s*pieza:\s*"([^"]+)"/g)].map((m) => m[1]);
   if (piezas.length !== 1) { fallas.push(`${relative(INTER, f)}: importa caquiztli.js pero no crea su sonido con una sola pieza literal`); continue; }
   for (const m of t.matchAll(/\.(suena|mueve|seguir)\(\s*"([^"]+)"/g)) {
