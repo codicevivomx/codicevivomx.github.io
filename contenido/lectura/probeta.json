@@ -1,0 +1,12 @@
+{
+  "vistas": {
+    "completa": { "toca": "[data-vista=completa]" },
+    "escala": {
+      "toca": "[data-vista=escala]",
+      "debe": [
+        { "que": "Números de la escala", "tipo": "texto", "nodo": "probeta_escala", "alto_mm": [2.2, 6], "entre_mm": [0, 208], "textos": ["10", "20", "30", "40", "50", "60", "70", "80", "90", "100"], "cuantos": 3 },
+        { "que": "Rayas de la escala", "tipo": "rayas", "nodo": "probeta_escala", "alto_mm": [0.2, 0.7], "cuantos": 20 }
+      ]
+    }
+  }
+}
