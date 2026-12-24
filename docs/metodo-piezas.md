@@ -326,4 +326,4 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - Corregido al ver las capturas: el latón y la pesa dorada salían grises; el reloj del reto tapaba nombres; la lupa tapaba botones en PC; el campo de la tabla salía cortado; el resumen contaba mal la masa calculada.
 - **Conectada no es terminada: falta que Gato la use.** Sin ver: un celular real, el sonido y lo que diga el relevo de G.
 - Espera la aprobación de la probeta, porque es aspecto: la lupa con fondo crema y el texto de ayuda gris claro.
-- Sin fuente todavía: el freno del resorte (`freno_kg_s`), marcado «verificar».
+- Sin fuente todavía: el freno del resorte (`freno_kg_s`, en los datos de Ollin). Falta calibrarlo; no se le muestra al alumno.
