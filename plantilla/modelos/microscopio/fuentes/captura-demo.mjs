@@ -65,7 +65,7 @@ async function abrir(ancho, alto, movil, consulta, dpr = movil ? 2.625 : 1, tact
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: tactil, maxTouchPoints: tactil ? 5 : 1 });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/microscopio-demo/${conCalidad(consulta)}` });
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {            // hasta 2 min: en la máquina de GitHub 30 s a veces no alcanzaban y se probaba la página a medio cargar
     if (await evalua("!!document.getElementById('cargando') && (document.getElementById('cargando').hidden || !document.getElementById('portada').hidden)")) break;
     await w(500);
   }
@@ -858,6 +858,7 @@ if (va("alternativos")) {
     await abrir(ancho, alto, movil, "index.html?captura=ocular-lejos");
     const sm = await centroEl("#alternativos summary");
     await toque(sm.x, sm.y);                                                     // clic real (mouse en PC, dedo en cel)
+    for (let i = 0; i < 40 && !(await evalua('document.getElementById("alternativos").open')); i++) await w(500);      // en una máquina lenta el clic tarda en atenderse
     const pa = await panel();
     res.push({ prueba: `${pre}: alternativos se abre visible y encima`, ...pa, ok: pa.abierto && pa.dentro && pa.encima });
     await foto(`${pre}-alternativos-abierto.png`);
