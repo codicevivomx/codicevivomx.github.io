@@ -7,10 +7,9 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
 | Paso | Estado |
 |---|---|
 | 1. Clips .mp4 | **Subidos**: los 20 de `cuatro/clips` y los nuevos de `plantilla/laboratorio/clips` |
-| 1. Salón y Cartelera, unidas | **Construidas**: `plantilla/laboratorio/`. Célula y flama vistas a 360, 433, 1366 y 1920; llegada y modo maestro, en revisión |
+| 1 y 3. Las seis carteleras | **Hechas**: `plantilla/laboratorio/`, vistas a 360, 433, 1366 y 1920. Falta ver el clip nuevo de la probeta dentro de la página |
 | Laboratorio oscuro para C | **Subido** en `prototipos/f-laboratorio-oscuro`; C avisado |
-| 2. Prototipo de personajes | **Escrito, sin ver**, en `prototipos/f-personajes` (carpeta `biblioteca-f-personajes`) |
-| 3. Probeta, ciudad, canal y vacunas | **Escritas**; faltan sus clips y verlas |
+| 2. Prototipo de personajes | **Con sus seis correcciones, vistas** a 433×831 y 1366×768, en `prototipos/f-personajes` (carpeta `biblioteca-f-personajes`). Lo que falta ver está en su `LEER.md` |
 | «De dibujo a realidad» | En pausa por orden de Gato |
 
 - Laboratorio: `?tema=<id>` abre una cartelera, `?maestro` salta la llegada y `?llegada` la repite. Un tema nuevo es una línea en `CARTELERAS` (`laboratorio.js`), un clip y una piel en `orillas.js`.
@@ -118,11 +117,14 @@ A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B
 - «Abrir» busca los prototipos de célula, flama y canal; mientras no estén en la rama, lleva a la pieza del catálogo. El canal dice «En construcción» y su clip es el del 3D actual, hasta que Gato elija estilo.
 - Personajes: rama `prototipos/f-personajes`, carpeta `plantilla/interactivos/prototipo-personajes/` (su `LEER.md`).
 
-## 24 dic 2026, 14:30: pausa de pruebas pesadas
+## 24 dic 2026, 16:15: Chrome abierto otra vez
 
-Gato paró Chrome, Blender y toda prueba pesada: a C: le quedan unos 14 GB y el mínimo es 20. **No se arranca nada pesado, no se baja el mínimo y no se borra nada hasta que él avise.** Mi captura salió de la fila; no queda ningún proceso de F.
+Gato levantó el alto (C: tiene unos 25 GB; si baja de 20, detenerse y avisar). **Blender sigue en pausa.** Orden de la fila: E, D, F, C, G, A, B.
 
-**Falta probar en Chrome, en este orden:**
-1. Personajes (`prototipos/f-personajes`): las seis correcciones del recorrido y los detalles, **todo sin ver**. La lista y la orden de captura están en su `LEER.md` y en `pruebas/orden-correcciones.json`. En node sí pasa `pruebas/probar-bajada.mjs`.
-2. Personajes: 1366×768, los cuatro alumnos, los tres estilos de mano, «Sin personaje», movimiento reducido y cuadros por segundo.
-3. Laboratorio: el clip de la probeta que va y viene, con su color nuevo. Se vio en cuadros sueltos; dentro de la página, **sin ver**.
+**Falta ver, con turno:**
+1. Personajes: el hilo del primer tubo cuando baja el tornillo, y «Sin personaje». `pruebas/orden-tornillo.json`.
+2. Laboratorio: el clip de la probeta, a 433×936, con `tema=qui-2`.
+
+**Falta un aparato de verdad:** celular (velocidad, barra del navegador que se esconde) y proyector.
+
+**Decide Gato:** aprobar personajes; cuál laboratorio oscuro se queda; el estilo del canal (de B), que cambia un clip.
