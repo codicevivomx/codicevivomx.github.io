@@ -132,25 +132,26 @@ console.log("5.6 · ebullición según la presión");
   const eb = (amb) => { const M = mundo(calib({ ambiente: amb })); M.objeto("x", { material: "vidrio", masa_g: 1, area_aire_cm2: 1 }); return M.ver("ambiente"); };
   ok(cerca(eb({ presion_kPa: 101.325 }).ebullicion_agua_C, 100.0, 0.01), "a 1.01325 bar: 100.0 °C");
   ok(cerca(eb({ presion_kPa: 78 }).ebullicion_agua_C, 92.83, 0.02), `a 0.78 bar: ${f(eb({ presion_kPa: 78 }).ebullicion_agua_C)} °C (a mano: 92.8)`);
-  const a = eb({ presion_kPa: undefined, altitud_m: 2300 });
-  ok(cerca(a.ebullicion_agua_C, 92.4, 0.1) && cerca(a.presion_kPa, 76.7, 0.1), `a 2300 m: ${f(a.presion_kPa, 1)} kPa y ${f(a.ebullicion_agua_C, 1)} °C`);
+  const a = eb({ presion_kPa: undefined, altitud_m: 2240 });
+  ok(cerca(a.ebullicion_agua_C, 92.57, 0.02) && cerca(a.presion_kPa, 77.24, 0.02), `a 2240 m: ${f(a.presion_kPa, 1)} kPa y ${f(a.ebullicion_agua_C, 1)} °C`);
   ok(cerca(presionDeAltitud_Pa(0), 101325, 100) && cerca(ebullicionAgua_C(101325), 100, 0.01), "nivel del mar: 101.3 kPa (la fórmula da 101.4) y 100.0 °C");
   ok(lanza(() => eb({ presion_kPa: undefined }), /falta la presión/), "sin presión ni altitud el mundo no se arma");
   ok(lanza(() => eb({ humedad: undefined }), /falta la humedad/), "sin humedad el mundo no se arma");
   ok(lanza(() => eb({ presion_kPa: 30 }), /fuera de lo que se simula/), "una presión fuera de rango no se arma");
   const M = mundo(); M.objeto("v", { material: "vidrio", masa_g: 50, area_aire_cm2: 60, capacidad_mL: 100, area_mojada_cm2: 0 }); M.poner("v", { agua_g: 20 });
-  M.darPasos(1); M.ambiente({ altitud_m: 2300 }); M.darPasos(1);
-  ok(cerca(M.ver("v").ebullicion_C, 92.4, 0.1) && cerca(M.estado().ambiente_ebullicion, 92.4, 0.1), "cambiar de lugar a media práctica cambia la ebullición del vaso (sin caso programado)");
+  M.darPasos(1); M.ambiente({ altitud_m: 2240 }); M.darPasos(1);
+  ok(cerca(M.ver("v").ebullicion_C, 92.57, 0.02) && cerca(M.estado().ambiente_ebullicion, 92.57, 0.02), "cambiar de lugar a media práctica cambia la ebullición del vaso (sin caso programado)");
 }
 
 console.log("Ambiente: el lugar por omisión y la tabla de lugares (sin internet)");
 {
   const t = ambienteDeLugar();
-  ok(LUGAR_POR_OMISION === "tizapan-cdmx" && t.altitud_m === 2300 && cerca(t.ebullicion_C, 92.4, 0.05) && cerca(t.presion_kPa, 76.7, 0.05), `por omisión: ${t.nombre}, ${t.altitud_m} m → ${f(t.presion_kPa, 1)} kPa → ${f(t.ebullicion_C, 1)} °C`);
+  // a mano, con la fórmula de la NASA y Antoine del NIST: 2240 m → 77.24 kPa → 92.57 °C
+  ok(LUGAR_POR_OMISION === "ciudad-de-mexico" && t.altitud_m === 2240 && cerca(t.ebullicion_C, 92.57, 0.02) && cerca(t.presion_kPa, 77.24, 0.02), `por omisión: ${t.nombre}, ${t.altitud_m} m → ${f(t.presion_kPa, 1)} kPa → ${f(t.ebullicion_C, 1)} °C`);
   ok(CAL.ambiente.lugar === LUGAR_POR_OMISION && CAL.ambiente.altitud_m === t.altitud_m, "la calibración por omisión del motor usa ese mismo lugar");
   const M = mundo(CAL); M.objeto("v", { material: "vidrio", masa_g: 50, area_aire_cm2: 60, capacidad_mL: 100, area_mojada_cm2: 0 }); M.poner("v", { agua_g: 20 }); M.fuente("v", { potencia_W: 250, al_contenido: true });
   hasta(M, () => M.ver("v").hierve);
-  ok(cerca(M.ver("v").temperatura_liquido_C, 92.4, 0.05), `con la calibración por omisión el agua hierve a ${f(M.ver("v").temperatura_liquido_C)} °C`);
+  ok(cerca(M.ver("v").temperatura_liquido_C, 92.57, 0.02), `con la calibración por omisión el agua hierve a ${f(M.ver("v").temperatura_liquido_C)} °C`);
   // 18 dic · burbujeo (0–1, para el sonido): sale del vapor; más watts → hierve más fuerte; sin fuente vuelve a 0
   M.darPasos(40);
   const b1 = M.ver("v").burbujeo, g1 = M.ver("v").evapora_g_s;
@@ -160,11 +161,12 @@ console.log("Ambiente: el lugar por omisión y la tabla de lugares (sin internet
   M.fuente("v", { potencia_W: 0, al_contenido: true }); hasta(M, () => !M.ver("v").hierve);
   ok(M.ver("v").burbujeo === 0, "burbujeo: al dejar de hervir vuelve a 0");
   const ids = new Set(LUGARES.map((l) => l.id)), tipos = (x) => LUGARES.filter((l) => l.tipo === x).length;
-  ok(ids.size === LUGARES.length && tipos("alcaldia") === 16 && tipos("capital") === 31 && tipos("ciudad") === 30, `${LUGARES.length} lugares sin repetir: 16 alcaldías, 31 capitales y 30 ciudades más`);
+  ok(ids.size === LUGARES.length && tipos("alcaldia") === 16 && tipos("capital") === 31 && tipos("ciudad") === 30 && tipos("entidad") === 1, `${LUGARES.length} lugares sin repetir: la Ciudad de México, 16 alcaldías, 31 capitales y 30 ciudades más`);
+  ok(LUGARES.every((l) => ["entidad", "alcaldia", "capital", "ciudad"].includes(l.tipo)), "solo lugares públicos y generales: ninguna escuela ni colonia (el repositorio es público)");
   ok(LUGARES.every((l) => Number.isInteger(l.altitud_m) && l.altitud_m >= 0 && l.altitud_m <= 2800 && l.nombre && l.estado), "todas las altitudes son enteros de 0 a 2800 m (la más alta: Cuajimalpa, 2780 m)");
   ok(LUGARES.filter((l) => l.tipo === "alcaldia").every((l) => l.altitud_m >= l.altitud_min_m && l.altitud_m <= l.altitud_max_m), "la altitud de cada alcaldía cae dentro del intervalo que da INEGI para la demarcación");
-  ok(lugaresParaElegir().length === 77 && lugaresParaElegir().every((l) => !l.verificar || l.id === LUGAR_POR_OMISION), "los lugares con «verificar» no se ofrecen (Puerto Vallarta), salvo el de por omisión");
-  ok(/INEGI/.test(FUENTES_LUGARES.altitud.nombre) && /NASA/.test(FUENTES_LUGARES.presion.nombre) && /^https:/.test(FUENTES_LUGARES.presion.url), "la tabla trae sus fuentes (INEGI para la altitud, NASA para la presión)");
+  ok(lugaresParaElegir().length === 77 && lugaresParaElegir().every((l) => !l.verificar), "los lugares con «verificar» no se ofrecen (Puerto Vallarta)");
+  ok(/INEGI/.test(FUENTES_LUGARES.altitud.nombre) && /Gobierno de la Ciudad de México/.test(FUENTES_LUGARES.altitud_ciudad.nombre) && /NASA/.test(FUENTES_LUGARES.presion.nombre) && /^https:/.test(FUENTES_LUGARES.presion.url), "la tabla trae sus fuentes (INEGI y el Gobierno de la Ciudad de México para la altitud, NASA para la presión)");
   const conocidos = { "veracruz-edo-veracruz-puerto": 100.0, "mexico-toluca-de-lerdo": 91.1, "jalisco-guadalajara": 94.9, "cdmx-cuauhtemoc": 92.6 };
   ok(Object.entries(conocidos).every(([id, c]) => cerca(ambienteDeLugar(id).ebullicion_C, c, 0.06)), `ebullición: ${Object.keys(conocidos).map((id) => `${ambienteDeLugar(id).nombre} ${f(ambienteDeLugar(id).ebullicion_C, 1)}`).join(" · ")} °C`);
   ok(lanza(() => presionDeAltitud_Pa(9000), /fuera de lo que se simula/) && lanza(() => presionDeAltitud_Pa(NaN), /debe ser un número/) && lanza(() => ambienteDeLugar("atlantida"), /no hay ningún lugar/), "altitudes imposibles y lugares que no existen se rechazan");

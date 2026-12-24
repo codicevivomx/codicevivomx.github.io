@@ -253,8 +253,8 @@
             { "texto": "Después de pasar de 100", "si": "ebullicion > 101" }
           ],
           "porque": "En un lugar alto, el aire aprieta menos el agua. Por eso hierve a menos grados. En la playa hierve cerca de 100.",
-          "en_la_pieza": "El agua hierve a unos 92 °C, igual que en el mechero. El número sale de la altura del lugar elegido en Ajustes; sin elegir, la Ciudad de México. Si el lugar está cerca del nivel del mar, esta pregunta no sale.",
-          "al_comparar": { "ebullicion": 92.4 }
+          "en_la_pieza": "El agua hierve a unos 93 °C, igual que en el mechero. El número sale de la altura del lugar elegido en Ajustes; sin elegir, la Ciudad de México. Si el lugar está cerca del nivel del mar, esta pregunta no sale.",
+          "al_comparar": { "ebullicion": 92.6 }
         },
         {
           "id": "sigue", "antes_de": "anotar", "compara_tras": "concluir",
@@ -265,8 +265,8 @@
             { "texto": "Empezará a bajar", "si": "temperatura_del_agua < ebullicion - 0.5" }
           ],
           "porque": "Al hervir, el calor ya no sube la temperatura: convierte el agua en vapor. Por eso el agua de esa olla nunca llega a 200 grados.",
-          "en_la_pieza": "El agua sube hasta unos 92 °C y ahí se queda mientras hierve. Cerca del mar, hasta cerca de 100.",
-          "al_comparar": { "temperatura_del_agua": 92.4, "ebullicion": 92.4 }
+          "en_la_pieza": "El agua sube hasta unos 93 °C y ahí se queda mientras hierve. Cerca del mar, hasta cerca de 100.",
+          "al_comparar": { "temperatura_del_agua": 92.6, "ebullicion": 92.6 }
         }
       ],
       "sep": { "id": "fis-4", "procesos": [1, 2] },
@@ -275,7 +275,7 @@
         ["En lugares altos hierve a menos de 100 °C: a unos 3000 m, cerca de 90 °C", ["os_hervir", "vinas"]],
         ["La Ciudad de México está a 2,240 m sobre el nivel del mar", ["wiki_cdmx"]]
       ],
-      "duda": "Los 92.4 °C son un cálculo con la altura del lugar (atmósfera estándar y tabla de vapor), no una medida. La pregunta solo dice «antes de 100», y eso sí tiene fuente."
+      "duda": "Los 92.6 °C son un cálculo con la altura del lugar (atmósfera estándar y tabla de vapor), no una medida. La pregunta solo dice «antes de 100», y eso sí tiene fuente."
     }
   ],
   "fuentes": {

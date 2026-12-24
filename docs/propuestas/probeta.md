@@ -14,7 +14,7 @@
 - **Cuaderno:** el dibujo de los dos niveles, su liga y la resta: 59 − 50 = 9 mL.
 
 ## Tres fotos
-1. **Al abrir:** probeta grande sobre fondo oscuro, agua que brilla en la orilla, números oscuros sobre una franja clara y la piedra colgando.
+1. **Al abrir:** probeta grande sobre fondo oscuro, agua que brilla en la orilla, números blancos y grandes, y la piedra colgando sobre la boca.
 2. **A los 20 segundos:** la piedra entró, el agua se mece y se detiene en 59. La liga de la predicción quedó arriba o abajo, a la vista.
 3. **En la sorpresa:** dos probetas juntas. La del tornillo, más pesado, tiene el agua más abajo.
 

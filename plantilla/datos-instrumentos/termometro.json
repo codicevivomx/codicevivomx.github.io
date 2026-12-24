@@ -30,7 +30,7 @@
     { "id": "temperatura_del_bulbo", "nombre": "Temperatura real del bulbo", "unidad": "°C", "min": -10, "max": 110, "inicial": 23, "nota": "lo que rodea al bulbo: aire, agua, el vidrio del vaso si lo toca, o un dedo", "lo_cambia": "la calcula la página (ver «fisica»)" },
     { "id": "lectura", "nombre": "Temperatura que marca la columna", "unidad": "°C", "min": -10, "max": 110, "paso": 0.1, "inicial": 23, "lo_cambia": "la calcula la página: se acerca a temperatura_del_bulbo poco a poco (ver «fisica»)" },
     { "id": "temperatura_del_agua", "nombre": "Temperatura del agua del vaso", "unidad": "°C", "min": 0, "max": 100, "inicial": 23, "lo_cambia": "la flama la sube hasta ebullicion; sin flama baja hacia el aire; con hielo se queda en 0 °C mientras se funde" },
-    { "id": "ebullicion", "nombre": "Temperatura a la que hierve el agua en el lugar elegido", "unidad": "°C", "inicial": 92.4, "nota": "la da Ollin (kit/ollin/lugares.js) con el lugar de Ajustes, igual que en el mechero; 92.4 es el lugar de por omisión (2 300 m). Es un cálculo con la altitud (atmósfera estándar y tabla de vapor), no una medición. En la playa, cerca de 100" },
+    { "id": "ebullicion", "nombre": "Temperatura a la que hierve el agua en el lugar elegido", "unidad": "°C", "inicial": 92.6, "nota": "la da Ollin (kit/ollin/lugares.js) con el lugar de Ajustes, igual que en el mechero; 92.6 es el lugar de por omisión, la Ciudad de México (2 240 m). Es un cálculo con la altitud (atmósfera estándar y tabla de vapor), no una medición. En la playa, cerca de 100" },
     { "id": "ambiente", "nombre": "Temperatura del aire", "unidad": "°C", "inicial": 23, "verificar": true },
     { "id": "inmersion_mm", "nombre": "Cuánto está sumergido", "unidad": "mm", "min": 0, "max": 80, "inicial": 0, "lo_cambia": "bajar o subir el termómetro con la pinza (control bajar); es lo que queda bajo el nivel del agua" },
     { "id": "toca", "nombre": "El bulbo toca", "tipo": "estado", "valores": ["nada", "fondo"], "inicial": "nada", "lo_cambia": "bajarlo hasta el fondo del vaso lo vuelve fondo" },
@@ -84,7 +84,7 @@
   ],
   "fisica": [
     { "id": "respuesta_termica", "formula": "la lectura se acerca a temperatura_del_bulbo poco a poco: cada 3 s recorre la mitad de lo que le falta (ilustrativo; el tiempo real no está publicado)" },
-    { "id": "calentar", "formula": "con flama: temperatura_del_agua = 110 − (110 − T0) × e^(−t / 5 min), tope en ebullicion; sin flama se enfría hacia el aire en ≈ 25 min", "nota": "ilustrativo: de 23 °C a 92.4 °C en ≈ 8 min; el volumen no cambia la rapidez (falta medirlo con el vaso y la flama de la escuela)" },
+    { "id": "calentar", "formula": "con flama: temperatura_del_agua = 110 − (110 − T0) × e^(−t / 5 min), tope en ebullicion; sin flama se enfría hacia el aire en ≈ 25 min", "nota": "ilustrativo: de 23 °C a 92.6 °C en ≈ 8 min; el volumen no cambia la rapidez (falta medirlo con el vaso y la flama de la escuela)" },
     { "id": "error_por_inmersion", "formula": "si inmersion_mm < 76: marca de menos 2 °C × (76 − inmersion_mm) ÷ 76 × (agua − aire) ÷ (100 − aire)", "nota": "es de inmersión parcial: está hecho para sumergirse hasta la línea de 76 mm. En el vaso de 250 mL con 200 mL caben ≈ 57 mm: el error queda abajo de 0.6 °C" },
     { "id": "error_por_tocar", "formula": "si toca == fondo y hay flama: el bulbo está a la temperatura del agua + 6 °C (mide el vidrio caliente)" },
     { "id": "dedo", "formula": "con un dedo en el bulbo, el bulbo va hacia 34 °C" },
@@ -187,7 +187,7 @@
       { "id": "hielo", "nombre": "Hielo con agua", "temperatura_C": 0, "nota": "punto de fusión del agua" },
       { "id": "ambiente", "nombre": "Agua de la llave", "temperatura_C": 20, "verificar": true, "nota": "depende del día: medirla" },
       { "id": "tibia", "nombre": "Agua tibia", "temperatura_C": 40, "verificar": true },
-      { "id": "hirviendo", "nombre": "Agua hirviendo", "temperatura_C": 92.4, "nota": "en la Ciudad de México, unos 92 °C (cálculo de Ollin con la altitud); en la playa, cerca de 100 °C" },
+      { "id": "hirviendo", "nombre": "Agua hirviendo", "temperatura_C": 92.6, "nota": "en la Ciudad de México, unos 93 °C (cálculo de Ollin con la altitud); en la playa, cerca de 100 °C" },
       { "id": "mezcla", "nombre": "Mezcla de agua caliente y fría", "temperatura_C": null, "nota": "equilibrio térmico: queda en un valor intermedio (ver calorímetro)" }
     ],
     "lecturas_reales": [

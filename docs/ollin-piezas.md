@@ -70,8 +70,8 @@ const D = crearDonde(caja, { alCambiar: (a) => M.ambiente({ altitud_m: a.altitud
 
 Pinta «¿Dónde estás?» con 77 lugares (alcaldías de la CDMX, capitales y ciudades), «Otra altitud…», la temperatura
 del salón y «Usar mi ubicación» (opcional; solo la altitud, calculada en el aparato, sin guardar ni enviar).
-Por omisión: Tizapán, CDMX, ≈ 2300 m → 92.4 °C. `D.valor()` da `{ id, nombre, altitud_m, presion_kPa, ebullicion_C,
-temperatura_C, origen }`. Sin el selector, el mundo usa el lugar de `calibracion.json` (el mismo Tizapán).
+Por omisión: Ciudad de México, 2240 m → 92.6 °C. `D.valor()` da `{ id, nombre, altitud_m, presion_kPa, ebullicion_C,
+temperatura_C, origen }`. Sin el selector, el mundo usa el lugar de `calibracion.json` (también la Ciudad de México).
 Ejemplo completo: `plantilla/interactivos/ollin/`.
 
 ## Peligro para la mano
@@ -86,7 +86,7 @@ Para preguntar antes de tocar: `M.peligroEn("capsula")`. Todo el detalle: [ollin
 2. Las unidades van en el nombre (`_g`, `_C`, `_cm2`, `_mL`, `_W`, `_m`).
 3. No hay valores por omisión para la física. Si falta un dato, la mesa no se arma y el error lo nombra
    («falta un dato: porcelana.calor_especifico»). No pongas un número creíble: pídelo a A en tu archivo de carril.
-4. El agua **no** hierve a 100 °C en todos lados: sale de la presión del lugar (92.4 °C a 2300 m). Lee `ebullicion_C`.
+4. El agua **no** hierve a 100 °C en todos lados: sale de la presión del lugar (92.6 °C a 2240 m). Lee `ebullicion_C`.
 5. Si sale `ollin_falla`, un objeto quedó aislado (`en_cuarentena`): muestra el aviso y pasa `M.reporte()` a A.
 
 ## Fuerzas y óptica (21 dic 2026): cómo se conectarán

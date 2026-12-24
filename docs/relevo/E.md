@@ -11,11 +11,13 @@ Encargo: `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`. Todo se sube con 
 
 | Paso | Estado | Lo que sigue |
 |---|---|---|
-| 1a. Prueba de lectura | Escrita y subida, **sin correr**: `revisar-lectura.mjs` y `contenido/lectura/` | Correr `--prueba` con turno, corregir, avisar a D |
-| 1b. Revisión de atractivo | Faltan las capturas (van en el mismo turno) | Verlas una por una y escribir `docs/revision-atractivo.md`, cada pieza según su nivel (regla 13) |
-| 2. Propuestas | **Hecho:** `docs/propuestas/` probeta, ph, peso-y-masa y termometro-rediseno | — |
-| 3. Prototipo de la probeta | Empezado | `plantilla/interactivos/prototipo-probeta/`, rama `prototipos/e-probeta` (se guarda con un índice aparte, sin cambiar de rama la carpeta) |
-| 4. Reunión | Falta | Escribir `amoxtli-reunion/E.md`; si ya están los otros seis, `RESUMEN.md` |
+| 1a. Prueba de lectura | **Hecha y demostrada.** Rechaza la probeta de hoy (1.03 a 1) y lo cortado por la orilla; aprueba el caso bueno en los cuatro tamaños. Con y sin tarjeta gráfica da lo mismo en la probeta. D ya la tiene para el molde | — |
+| 1b. Revisión de atractivo | **Hecha:** `docs/revision-atractivo.md` | — |
+| 2. Propuestas | **Hechas:** `docs/propuestas/` probeta, ph, peso-y-masa y termometro-rediseno | — |
+| 3. Prototipo de la probeta | **Hecho:** cinco vueltas; sus textos y números se leen en los cuatro tamaños. Falta que Gato lo use | `plantilla/interactivos/prototipo-probeta/`, rama `prototipos/e-probeta` (se guarda con un índice aparte, sin cambiar de rama la carpeta) |
+| 4. Reunión | **Hecha:** `amoxtli-reunion/E.md`. El resumen lo escribió B | — |
+
+**Siguiente paso:** esperar a Gato. Decide: si sigue la probeta nueva, el nivel de peso y masa, una sola prensa, el nivel de la unidad, los tamaños mínimos de letra y si se quitan las tarjetas de bienvenida.
 
 GitHub: la corrida de `a1bb5ace` se canceló al subir `bdb0dcde` (1169 bien y 0 mal en lo que alcanzó). La de `bdb0dcde` seguía corriendo a las 04:20; ya no se consulta.
 
@@ -40,7 +42,7 @@ Probó pH, probeta, peso y masa (dinamómetro) y termómetro. Sus razones: **fal
 ## Cómo quedó
 
 - **Una sola fuente:** los misterios se editan en `contenido/misterios/misterios.json`; `revisar.mjs --piezas` los copia a cada pieza.
-- **Hervor:** sale de Ollin y del lugar elegido en Ajustes. Sin elegir, 92.4 °C (Ciudad de México), igual que el mechero. En la playa, «cerca de 100».
+- **Hervor:** sale de Ollin y del lugar elegido en Ajustes. Sin elegir, 92.6 °C (Ciudad de México), igual que el mechero. En la playa, «cerca de 100».
 - **Toda página con Tlamatini enlaza `kit/tlamatini.css`.** Sin él, el misterio sale con el estilo viejo.
 - **La unidad de B no necesita cambios:** lo nuevo es opcional.
 - **Termómetro:** mientras se lee una predicción o su comparación, el reloj ya no corre acelerado. Antes el vaso se secaba y se estrellaba.
