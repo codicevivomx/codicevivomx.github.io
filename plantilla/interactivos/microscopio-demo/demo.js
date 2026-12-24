@@ -381,7 +381,8 @@ function irA(nombre, inmediato = false) {
   orbitado = false;
   vistaNormal = nombre;
   document.querySelectorAll("#vistas button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === nombre)));
-  viajar(poseVista(nombre), inmediato ? 0 : 850);
+  if (nombre === "mesa") CAM?.limites();              // la mesa se ve de más lejos: el tope sube antes de ir y baja al volver
+  viajar(poseVista(nombre), inmediato ? 0 : 850, () => { if (E.modo === "normal") CAM?.limites(); });
 }
 function viajar(pose, dur, alTerminar) {
   if (viaje?.alTerminar) { const f = viaje.alTerminar; viaje = null; f(); }   // un viaje nuevo no deja colgado al anterior
@@ -2146,7 +2147,7 @@ function iniciar() {
   controles.addEventListener("start", () => { orbitado = true; });
   // kit v3: la cámara no se pierde (límites, doble toque → vista completa, rescate si queda dentro o pegada a una pieza)
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA("completa"),
-    lejos: () => Math.max(...Object.keys(VISTAS).map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
+    lejos: () => Math.max(...Object.keys(VISTAS).filter((n) => n !== "completaMesa" && (n !== "mesa" || vistaNormal === "mesa")).map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
     activo: () => E.modo === "normal" && !viaje && !gesto && !E.ojo, libre: (ev) => !controlEn(ev) && !(E.conocer && parteEn(ev)) });
   irA("completa", true);
   conectarToques();

@@ -5,19 +5,23 @@
 //
 // Cada motor entra por su conector (kit/pieza/<motor>.js) y la pieza importa solo los que usa: una actividad de tarjetas no baja three.
 // Un conector es una función (P) => { nombre, y lo que necesite de: estado(), poner(id, v, motivo), control(c), tope(id), accion(id), evaluar(s),
-// reinicio(), abre(), urge(), paso(ms), dibujar(t), listo (promesa), revisar() }. «propio.js» de una pieza es un conector más.
+// momento(m), pausa(si), reinicio(), abre(), urge(), paso(ms), dibujar(t), listo (promesa), revisar() }. «propio.js» de una pieza es un conector más.
 //
 // Ganchos de la página: [data-accion="<id>"] botones · [data-lectura="<id>"] textos que cambian · input[data-control="<id>"] deslizadores ·
 // #lienzo #cargando #nivel-sel #nivel-estado (Tlahcuilo) · #pasos y lo de adentro (Guíame) · #barra (cuaderno y Ajustes) · #aviso.
 //
 // La regla: el estado (E) cambia en UN lugar, cambiar(). Lo que mide un aparato no se guarda: se lee de Ollin en estado().
+//
+// Un solo momento: lo que PASA (tocó el agua, topó con el fondo) se avisa una vez, con su fuerza, y todos responden en el mismo cuadro.
+//   P.momento({ que: "entra_al_agua", donde: "tubo1", fuerza: 0.7 })      lo dice quien lo sabe: Ollin y Maitl solos; una pieza, desde propio.js
+//   "momentos": { "entra_al_agua": { "suena": "solido.entra", "vibra": 14, "fuerte": 40 } }      «fuerte»: el dato de Ollin que ya es fuerza 1
 import { instalarAvisos, proteger, reportar } from "./aviso-error.js";
 import { crearAjustes } from "./ajustes-pantalla.js";
 import { leerDatos } from "./datos.js";
 import { compilar } from "./condicion.js";
 import { llenar } from "./pieza/datos.js";
 
-const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "propio"];
+const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "minijuegos", "propio"];
 
 /** @param {{ id: string, datos: any, motores?: ((P: any) => any)[] }} o */
 export function crearPieza({ id, datos, motores = [] }) {
@@ -27,7 +31,8 @@ export function crearPieza({ id, datos, motores = [] }) {
   /** @type {any[]} */ let conectores = [];
   const cada = (/** @type {string} */ que, /** @type {any[]} */ ...a) => { for (const c of conectores) c[que]?.(...a); };
   const $ = (/** @type {string} */ x) => /** @type {any} */ (document.getElementById(x));
-  let conCiclo = false, abierta = false, firma = "";
+  let conCiclo = false, abierta = false, firma = "", pausada = false, vuelta = 0, antes = 0;
+  const MOMENTOS = datos.momentos || {}, COLA = /** @type {any[]} */ ([]);
 
   const P = {
     id, datos, L, E, problemas, $, llenar, motores: /** @type {Record<string, any>} */ ({}),
@@ -46,10 +51,24 @@ export function crearPieza({ id, datos, motores = [] }) {
       const { min = -Infinity, max = Infinity } = limites[que] || {};
       P.cambiar(que, typeof v === "number" ? Math.min(max, Math.max(min, v)) : v, motivo);
     },
+    /**
+     * Pasó algo: qué, dónde y con qué fuerza (0 a 1). Todos los motores lo reciben en este mismo cuadro y en el mismo orden; si al
+     * responder uno avisa otro momento, ese espera a que todos hayan oído el primero.
+     */
+    momento(/** @type {{ que: string, donde?: any, fuerza?: number }} */ { que, donde = "", fuerza = MOMENTOS[que]?.fuerza ?? 0.5 }) {
+      if (pausada) return;
+      COLA.push(Object.freeze({ que, donde, fuerza: fuerza > 0 ? Math.min(1, fuerza) : 0, cuando: performance.now(), datos: MOMENTOS[que] || {} }));
+      if (COLA.length > 1) return;
+      try { for (let k = 0; k < COLA.length && k < 32; k++) cada("momento", COLA[k]); } finally { COLA.length = 0; }      // 32: dos que se contestan sin fin no traban la página
+    },
+    /** todo se detiene donde está: ni avanza el tiempo, ni dibuja, ni suena. Al seguir, ese rato no existió para nadie */
+    pausar() { if (pausada) return; pausada = true; cancelAnimationFrame(vuelta); cada("pausa", true); },
+    seguir() { if (!pausada) return; pausada = false; antes = 0; cada("pausa", false); if (conCiclo && abierta) vuelta = requestAnimationFrame(ciclo); },
+    get enPausa() { return pausada; },
     decir(/** @type {string} */ t) { const a = $("aviso"); if (a) a.textContent = t; },
     /** algo pudo cambiar: se relee el estado y se avisa a quien lo mira, solo si de verdad cambió o si alguien cuenta el tiempo */
     cambio(forzar = false) {
-      if (!abierta) return;
+      if (!abierta || pausada) return;
       const s = P.estado(), f = Object.entries(s).map(([k, v]) => (k === "__t" ? "" : typeof v === "number" ? v.toFixed(4) : String(v))).join("|");
       if (!forzar && f === firma && !conectores.some((c) => c.urge?.())) return;
       firma = f;
@@ -100,16 +119,15 @@ export function crearPieza({ id, datos, motores = [] }) {
   document.addEventListener("input", proteger((/** @type {any} */ e) => { const q = e.target.dataset?.control; if (q) { P.poner(q, +e.target.value); P.cambio(); } }, "mover un deslizador"));
 
   // el ciclo: el tiempo solo se le pasa a los motores; una actividad sin 3D ni simulación no gasta batería dibujando
-  let antes = 0;
   const cuadro = proteger((/** @type {number} */ t) => {
     const ms = antes ? t - antes : 0; antes = t;
     cada("paso", ms); P.cambio(); cada("dibujar", t);
   }, "dibujar");
-  const ciclo = (/** @type {number} */ t) => { requestAnimationFrame(ciclo); cuadro(t); };
+  const ciclo = (/** @type {number} */ t) => { vuelta = requestAnimationFrame(ciclo); cuadro(t); };
 
   /** @type {any} */ (P).listo = Promise.all(conectores.map((c) => c.listo)).then(() => {
     abierta = true; if ($("cargando")) $("cargando").hidden = true;
-    P.cambio(true); if (conCiclo) requestAnimationFrame(ciclo);
+    P.cambio(true); if (conCiclo && !pausada) vuelta = requestAnimationFrame(ciclo);
     cada("abre"); /** @type {any} */ (P).abierta = true;
   }, (err) => { if ($("cargando")) $("cargando").hidden = true; reportar(err, "abrir la pieza"); });
   /** @type {any} */ (window).__pieza = P;                             // para las pruebas y el panel de motores

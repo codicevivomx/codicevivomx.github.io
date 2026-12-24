@@ -36,11 +36,16 @@ Solo en el aparato, y solo dos cosas: que ya lo vio, para no invitarlo otra vez,
   "invita": "¿Por qué subió menos?",
   "idea": "El agua se aparta según lo que ocupa el objeto, no según lo que pesa.",
   "pasos": ["compara_nivel_tornillo"],
-  "cuando": "dif_t2 > 1",
-  "archivo": "./mini/agua-se-aparta.js"
+  "cuando": "dif_t2 > 1"
 }]
 ```
-`cuando` es opcional y se escribe como en la guía. El archivo se baja hasta que el alumno toca el botón.
+`cuando` es opcional y se escribe como en la guía. Dónde está el archivo se dice en el `.js` de la pieza, para que el armado lo lleve aparte y se baje
+hasta que el alumno toca el botón:
+```js
+conMinijuegos({ "agua-se-aparta": () => import("./mini/agua-se-aparta.js") })      // al final de «motores»
+```
+En la página: `kit/minijuego.css`, un lugar `data-minijuego` junto al texto del paso y otro `data-minijuegos` dentro de «¿Por qué?».
+Cuando el alumno falla, la pieza avisa con `P.mini.fallo()`; con dos en el mismo paso sale la invitación.
 
 ## Qué entrega el minijuego
 ```js
@@ -52,9 +57,9 @@ export function montar(caja, { terminar, quieto, calidad, momento }) {
 `momento` es el aviso común: así suena y vibra igual que la pieza. Un minijuego no lee ni cambia el estado del simulador.
 
 ## Qué pide `kit/minijuego.js`
-- `crearMinijuegos(P)`: lee la lista, decide cuándo invitar y pone el botón donde diga la pieza.
+- `conMinijuegos(archivos)`, un conector del molde: lee la lista, decide cuándo invitar y pone el botón donde diga la pieza.
 - `P.mini.abrir(id)`: resuelve con `{ termino: true | false }`.
-- `P.pausar()` y `P.seguir()` en `kit/pieza.js`. **Hoy no existen,** y son lo único que hay que agregar al molde.
+- `P.pausar()` y `P.seguir()` en `kit/pieza.js`: detienen todo y lo siguen igual.
 
 ## Cómo se comprueba
 1. Abrir a media acción, con la piedra a medio bajar, y volver: el estado es idéntico, número por número.

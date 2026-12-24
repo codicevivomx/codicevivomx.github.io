@@ -1,0 +1,18 @@
+/* global ic */
+import { instalarAvisos } from "../kit/aviso-error.js";
+instalarAvisos("entrar-celula");
+// Lo único que carga al abrir: la imagen fija y un botón. El 3D (three, el microscopio y la foto) se pide al tocar «Empezar».
+for (const e of document.querySelectorAll("[data-ic]")) e.outerHTML = ic(/** @type {HTMLElement} */ (e).dataset.ic);
+const b = /** @type {HTMLButtonElement} */ (document.getElementById("b-haz")), haz = /** @type {HTMLElement} */ (document.getElementById("haz"));
+let pedido = null;
+function empezar() {
+  return pedido ||= (async () => {
+    b.setAttribute("aria-busy", "true"); b.disabled = true;
+    try { const m = await import("./entrar.js"); await m.empezar(); b.removeEventListener("click", empezar); } catch (err) {
+      console.error("entrar:", err); haz.textContent = "Este aparato no pudo abrir el 3D. La práctica con el microscopio sí funciona."; b.hidden = true;
+      const a = document.createElement("a"); a.className = "boton principal"; a.href = "../sub-celula-vegetal/c/"; a.textContent = "Ir a la práctica"; b.after(a);
+    } finally { b.removeAttribute("aria-busy"); b.disabled = false; }
+  })();
+}
+b.addEventListener("click", empezar);
+/** @type {any} */ (globalThis).__entrar = { empezar, estado: () => ({ etapa: "portada" }) };

@@ -87,6 +87,7 @@ export const conTlahcuilo = (manifiesto) => (/** @type {any} */ P) => {
 
   return {
     nombre: "Tlahcuilo", TLA, CAL, vista: { queToca, enPantalla }, evaluar: mover,
+    momento() { sucio = true; },                                       // lo que se ve de un momento (olas, salpicadura) lo dibuja la pieza; aquí solo se pide el cuadro
     listo: TLA.empezar().then(marcarNivel),
     dibujar(/** @type {number} */ t) {
       if (TLA.cuadro(t)) { sucio = true; if (!TLA.cambiando) marcarNivel(); }

@@ -66,15 +66,16 @@ const FUERA = [
   // las piezas hechas con el molde (docs/molde.md): cada una trae su prueba y aquí entra sola
   ...delMolde(join(RAIZ, "plantilla", "interactivos")).map((id) => ({ suite: K(`probar-${id}.mjs`), nombre: `pieza-${id}`, cuando: new RegExp(`^plantilla/interactivos/(${id}/|kit/pieza[./])`) })),
   { suite: K("probar-pieza-nueva.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|revisar-piezas|probar-pieza-nueva)\.mjs$)|interactivos\/kit\/pieza[./])/ },
+  { suite: K("probar-momento.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-momento\.mjs$|interactivos\/kit\/(pieza[./]|ollin\/(nucleo|fluidos)\.js$))/ },
   { suite: K("probar-molde.mjs"), nombre: "molde", cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|probar-molde)\.mjs$)|interactivos\/kit\/pieza[./])/ },
 ].filter((x) => existsSync(join(RAIZ, x.suite)));
 // 22 dic 2026 (carril D): suites que pasan de 30 min se corren en tandas, cada una con su Chrome nuevo (env TANDA=1..n)
 const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2, [SUITES["microscopio-demo"]]: 4, ...Object.fromEntries(FUERA.filter((x) => x.anchos).map((x) => [x.suite, ANCHOS.length])) };          // la del microscopio ya traía sus 4 tandas (16 dic)
 const args = process.argv.slice(2), todas = args.includes("--todas"), correr = args.includes("--correr");
 const base = args[args.indexOf("--base") + 1];
-const OLLIN_D = [K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs"), K("probar-ollin-paginas-d.mjs")];        // 21 dic, carril D: mecánica y óptica (node) y sus dos páginas de prueba (Chrome)
+const OLLIN_D = [K("probar-ollin-fuerzas.mjs"), K("probar-ollin-fluidos.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs"), K("probar-ollin-paginas-d.mjs")];        // 21 dic, carril D: mecánica y óptica (node) y sus dos páginas de prueba (Chrome)
 const TODAS = () => [OLLIN, CALOR, OLLIN_PAGINA, ...OLLIN_D, ...KIT, ...Object.values(SUITES), ...FUERA.map((x) => x.suite)];
-const NODE = [OLLIN, CALOR, K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs"), K("probar-encontrada.mjs"), K("probar-sin-reloj.mjs"), ...FUERA.filter((x) => x.node).map((x) => x.suite)];      // sin Chrome y de segundos: van juntas en un trabajo
+const NODE = [OLLIN, CALOR, K("probar-ollin-fuerzas.mjs"), K("probar-ollin-fluidos.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs"), K("probar-encontrada.mjs"), K("probar-sin-reloj.mjs"), ...FUERA.filter((x) => x.node).map((x) => x.suite)];      // sin Chrome y de segundos: van juntas en un trabajo
 function suitesDe(archivos) {
   const s = new Set();
   for (const a of archivos) {

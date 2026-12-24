@@ -81,7 +81,24 @@ export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica =
   // el sonido
   const s = d.sonidos || {}, pide = [s.mueve, s.tope, s.muesca, s.accion].flatMap((x) => Object.values(x || {})).concat(lista(s.hechos).map((h) => h.suena));
   for (const e of new Set(pide)) if (!eventos[`${id}/${e}`]) mal(`sonidos: «${id}/${e}» no está en kit/sonidos/eventos.js`);
-  if (d.sonidos && !pide.length) mal("sonidos: no suena nada");
+  const momentos = Object.entries(d.momentos || {});
+  for (const [que, m] of momentos) {
+    if (m.suena && !eventos[`${id}/${m.suena}`]) mal(`momentos: «${id}/${m.suena}» no está en kit/sonidos/eventos.js`);
+    if (m.fuerte !== undefined && !(m.fuerte > 0)) mal(`momentos: «fuerte» de «${que}» debe ser mayor que cero`);
+    if (m.fuerza !== undefined && !(m.fuerza >= 0 && m.fuerza <= 1)) mal(`momentos: «fuerza» de «${que}» va de 0 a 1`);
+  }
+  for (const g of lista(d.guia)) for (const k of Object.keys(g).filter((x) => x.startsWith("al_") && x !== "al_empezar")) {
+    if (!momentos.some(([que]) => `al_${que}` === k)) mal(`guia: «${k}» no es un momento de esta pieza`);
+    for (const v of Object.keys(g[k])) if (!variables.some((x) => x.id === v)) mal(`guia: «${k}» cambia «${v}», que no está en "variables"`);
+  }
+  const mini = lista(d.minijuegos), pasosDe = lista(d.guia).map((g, i) => g.id || `paso${i + 1}`);
+  for (const m of mini) {
+    if (!/^[a-z0-9-]+$/.test(m.id || "")) mal(`minijuegos: «${m.id}» no sirve de id (minúsculas, números y guiones)`);
+    texto(m.invita, `minijuegos.${m.id}.invita`); texto(m.idea, `minijuegos.${m.id}.idea`); if (m.cuando) conoce(m.cuando, `minijuegos.${m.id}`);
+    for (const p of lista(m.pasos)) if (!pasosDe.includes(p)) mal(`minijuegos: «${m.id}» pide el paso «${p}», que no existe`);
+  }
+  if (new Set(mini.map((m) => m.id)).size !== mini.length) mal("minijuegos: hay dos con el mismo id");
+  if (d.sonidos && !pide.length && !momentos.some(([, m]) => m.suena)) mal("sonidos: no suena nada");
   for (const h of lista(s.hechos)) conoce(h.cuando, "sonidos.hechos");
 
   // la receta: pregunta, predicción, qué se hace, por qué, vida real y cuaderno
