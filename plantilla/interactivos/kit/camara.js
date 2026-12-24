@@ -364,7 +364,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     const r = lienzo.getBoundingClientRect(), f = medirMarco() || { a: 0, b: r.height };
     for (const sel of evitar) for (const el of document.querySelectorAll(sel)) {
       if (el.hidden || el.closest("[hidden]")) continue;
-      const q = el.getBoundingClientRect(); if (!q.width || !q.height || q.bottom <= r.top || q.top >= r.bottom) continue;
+      const q = el.getBoundingClientRect(); if (!q.width || !q.height || q.bottom <= r.top || q.top >= r.bottom || q.left >= r.right || q.right <= r.left) continue;   // en PC vive en la hoja derecha, fuera del lienzo: no estorba
       if ((q.top + q.bottom) / 2 < r.top + r.height / 2) f.a = Math.max(f.a, q.bottom - r.top + 6); else f.b = Math.min(f.b, q.top - r.top - 6);
     }
     return f.b - f.a < r.height * 0.3 ? { a: 0, b: r.height } : f;
