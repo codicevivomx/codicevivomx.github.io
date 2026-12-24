@@ -1464,6 +1464,9 @@ quedó cada cosa: `docs/unidad-lo-vivo-de-cerca.md`, §12.
     revólver» de Perillas (pedido (d) a A). Mientras, la barra de la unidad se lo dice al alumno.
   - Capturas vistas a tamaño completo: paso 3 a 360 (foto y pregunta juntas), microscopio enfocado a 10×, célula a
     360 en su página, proyector 1920 × 1080 del paso 3.
+- **Paramecio** (390, `SIN_MEDIR=1`, 3.9 min): **44 de 44**. Capturas vistas: la etiqueta dentro del ocular y la tira
+  de papel completa. La etiqueta que vi en captura fue «Macronúcleo»; «Surco oral» en particular no la vi en pantalla
+  (la regla que la mete al círculo es la misma para todas). A 360 y 412 no se corrió: queda para GitHub.
 - **Rendimiento sin medir** (regla de la construcción relámpago): `docs/medidas-pendientes.md`. Sin cambio en
   triángulos, llamadas de dibujo ni texturas; la página pesa 48 KB más una foto de 127 KB. Las suites de célula y
   paramecio aceptan `SIN_MEDIR=1`.
