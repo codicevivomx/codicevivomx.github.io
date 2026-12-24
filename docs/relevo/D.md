@@ -34,7 +34,7 @@
 
 - C: `conectar/separacion` (`6154d18f`) y `conectar/balanza` (`4757558b`). Al unir: agregar sus `mesa.js` a `CONECTADAS` en `probar-ollin.mjs`; si choca `contenido/misterios/LEER.md`, rehacerlo con `revisar.mjs --pagina`.
 - G: `conectar/dinamometro` y `conectar/prensa-jeringas`. Después pasan a Ollin el aire que se aplasta y la fricción del émbolo. `freno_kg_s` 0.6 está sin fuente: verificar.
-- B: `conectar/sub-celula-vegetal` y «Entrar a la célula». Las gotas bajo el cubreobjetos serán otro módulo de Ollin; se lo propuse a B.
+- B: `conectar/sub-celula-vegetal` y «Entrar a la célula». Las gotas bajo el cubreobjetos ya son otro módulo de Ollin (`laminilla.js`, de B), probado en node. **No se conecta hasta que Gato decida** si una sola gota debe bastar para encoger la célula.
 
 **Cuadros vacíos (reporte de C):** al bajar la calidad salían 2 y ahora 0 en las diez piezas (`kit/calidad.js`, `probar-cuadro-vacio.mjs`). Al esconderse la barra del navegador siguen saliendo 2 en todas las piezas viejas: su ResizeObserver borra el lienzo después de pintar. En el molde ya está corregido; en las viejas, cada dueño.
 

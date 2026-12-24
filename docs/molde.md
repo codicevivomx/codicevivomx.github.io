@@ -96,6 +96,7 @@ En el `.js`: `conMinijuegos({ "mi-juego": () => import("./mini/mi-juego.js") })`
 | Lentes y enfoque | `[optica]` | `{}` |
 | Agua que sube al meter algo | `[fluidos]`, con `dtMs: 5` | no lleva |
 | Agua que entra o sale de una célula | `[osmosis]` | no lleva |
+| Gotas y papel bajo el cubreobjetos | `[laminilla]`, antes de `osmosis`; sin conectar hasta que Gato decida lo de una gota | no lleva |
 
 - La evidencia de errores y «Ponte a prueba» no están conectados.
 - La predicción que se queda en la escala y su distancia al resultado: sale de la probeta cuando Gato la apruebe.

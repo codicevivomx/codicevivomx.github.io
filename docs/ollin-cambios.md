@@ -4,6 +4,7 @@ Una fila por cambio que mueve la huella de regresión de `probar-ollin.mjs` o la
 
 | Fecha | Versión | Cambio | Huella de la práctica de 8000 pasos |
 |---|---|---|---|
+| 24 dic 2026 | laminilla 1.0.0 | Carril D, escrito por B. **Módulo nuevo** `kit/ollin/laminilla.js`: el agua bajo el cubreobjetos, las gotas y el papel. Cuánto cabe sale del tamaño del vidrio: casi una gota de 50 µL. Con las gotas de antes da lo mismo que el cálculo que ya usan las piezas. Ninguna pieza lo usa. Por verificar: el grosor de 0.1 mm, y leer completas las fuentes de la gota. Prueba: `probar-ollin-laminilla.mjs` | No cambia |
 | 24 dic 2026 | ósmosis 1.0.0 | Carril D, escrito por B. **Módulo nuevo** `kit/ollin/osmosis.js`: el volumen de una célula según lo que hay afuera, y la vacuola del paramecio. Da lo mismo que el cálculo que ya usaba la célula vegetal. Sin ver en una página. Prueba: `probar-ollin-osmosis.mjs` | No cambia |
 | 24 dic 2026 | térmico 1.6.1 · datos 1.3.0 | Carril D, reportes de C. Lo «disuelto» que se pone en un recipiente sin líquido queda sólido (antes se quedaba disuelto para siempre). La porcelana ya tiene calor específico: 830 J/(kg·K), «verificar» | la misma |
 | 24 dic 2026 | fluidos 1.0.1 | Carril D, reporte de E. La primera `base_cm` ya no cuenta como movimiento: sin darla al declarar, la rapidez arrancaba desde muy arriba y una entrada de 37 cm/s salía como 263 | la misma |
