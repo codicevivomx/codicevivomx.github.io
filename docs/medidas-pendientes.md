@@ -50,6 +50,7 @@ después alta y deluxe. **Nada de esta lista está medido: no se da por bueno.**
 |---|---|---|---|---|
 | A · `motores/microscopio-pendientes` | `plantilla/interactivos/microscopio-demo/` (también con `?incognita=1&muestra=mejilla&guia=enfocar`) | ligera; después alta y deluxe | Cuadros por segundo girando la vista y moviendo la platina, durante un cambio de nivel (ligera → alta → deluxe): la página vuelve a acomodar el modelo en cada cuadro de la transición (300 ms) | El de la pieza: 30 cuadros por segundo en cel de gama baja con ligera; sin cuadros de más de 50 ms durante la transición |
 | A · `motores/microscopio-pendientes` | la misma, por el ocular, laminilla de cebolla a 40× | deluxe | Cada cuánto la calidad automática cambia la resolución del campo (676 ↔ 507 px en 390 px de ancho) mientras se enfoca: en la prueba pasó a medio barrido con la tarjeta de la PC | Que no cambie más de una vez por barrido de enfoque ni se note un brinco |
+| A · `motores/microscopio-seis` | `plantilla/interactivos/microscopio-demo/` sin `?captura=` (con misterio y Guíame de 17 pasos) y por el ocular | ligera; después alta y deluxe | Cuadros por segundo moviendo el tornillo grande y el chico (cada cuadro con cambios llama a Ollin: `aOllin` + `darPasos(1)`); arranque (la página carga ahora el núcleo de Ollin, la óptica y el cuaderno); tiempo de «Al cuaderno» (copia el campo a JPEG de 1024 px) | los de la pieza: 30 cuadros por segundo en ligera; arranque sin subir más de 10 % contra `integracion/ronda-2` |
 
 ## Cuentas sin turno (23 dic, rama `motores/microscopio-pendientes`)
 
@@ -110,3 +111,10 @@ Para medir célula y paramecio basta correr sus suites **sin** `SIN_MEDIR=1` (`s
   192 KB de código que ya viene, en parte, con el inicio. No hay un tope de descarga fijado para esta página.
 - **Texturas:** 3 en memoria en el inicio y 9 en el salón. No hay un tope fijado.
 - De `probar-pagina` y `probar-salon` del 23 dic; «destapado» y «atardecer», de capturas sueltas del mismo día.
+
+## Cuentas sin turno (23 dic, rama `motores/microscopio-seis`)
+
+Sin modelos ni texturas nuevas (mismos paquetes de arriba). El código de la página al abrir (`armado/demo.js`) pasó de
+1,110,707 a 1,166,723 bytes sin comprimir (55 KB más): entran el núcleo de Ollin con el módulo de óptica y su tabla, el cuaderno
+(`kit/cuaderno.js`), la ficha del instrumento y `tlamatini.json`. `kit/cuaderno.css` es una hoja más al abrir.
+Llamadas de dibujo y triángulos: sin cambio (no se tocó el 3D). **Rendimiento sin medir.**

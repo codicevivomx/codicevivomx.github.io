@@ -31,18 +31,19 @@ try {
     // ---- inicio (§2, §8, §12, §13)
     await abrir("captura=1"); await A.w(1200); await A.foto(`${id}-inicio.png`);
     const ini = JSON.parse(await A.evalua(`JSON.stringify((() => {
-      const bs = [...document.querySelectorAll("#app button")].filter((b) => { const r = b.getBoundingClientRect(); return !b.hidden && r.width > 2 && r.height > 2 && getComputedStyle(b).visibility !== "hidden" && b.id !== "b-sonido"; });
+      const bs = [...document.querySelectorAll("#app button")].filter((b) => { const r = b.getBoundingClientRect(); return !b.hidden && r.width > 2 && r.height > 2 && getComputedStyle(b).visibility !== "hidden" && b.id !== "b-sonido" && b.id !== "b-ajustes"; });
       const sinTexto = bs.filter((b) => !b.textContent.trim()).map((b) => b.id || b.className);
       const cortados = bs.filter((b) => b.scrollWidth > b.clientWidth + 1 && getComputedStyle(b).overflow !== "visible").map((b) => b.id || b.textContent.trim());
       // palabra partida a media palabra: un botón cuyo texto ocupa más renglones que palabras
       const partidos = bs.filter((b) => { const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const re = /\\S+/g; let m; while ((m = re.exec(n.data))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const ys = new Set([...r.getClientRects()].map((q) => Math.round(q.top))); if (ys.size > 1) return true; } } return false; }).map((b) => b.textContent.trim());
       const v = document.querySelector("#vistas button");
       const s = document.getElementById("b-sonido");
-      return { sinTexto, cortados, partidos, verTodo: v ? v.textContent.trim() : null, sonido: s ? s.dataset.activo : null, sonidoVisible: !!s && !s.hidden,
+      const aj = document.getElementById("b-ajustes"), visto = (e) => !!e && e.getBoundingClientRect().height > 0;
+      return { sinTexto, cortados, partidos, verTodo: v ? v.textContent.trim() : null, sonido: visto(s) ? "con botón propio" : "false", sonidoVisible: visto(aj),
         estiloB: !!document.querySelector("[data-estilo=b]:not([hidden]), #selector-estilo:not([hidden])"), avisos: (window.__avisosError || []).length, tieneAvisos: Array.isArray(window.__avisosError),
         ficha: !document.getElementById("ficha").hidden, pista: (document.getElementById("pista") || {}).textContent || "" };
     })())`));
-    pon(2, ini.sonido === "false" && !ini.ficha, `arranca en «Usar» (ficha cerrada: ${!ini.ficha}) y con el sonido apagado (${ini.sonido}); toques, física y errores con consecuencia: los cubre su suite`);
+    pon(2, ini.sonido === "false" && !ini.ficha, `arranca en «Usar» (ficha cerrada: ${!ini.ficha}) y sin botón de sonido, solo Ajustes (${ini.sonido === "false"}); toques, física y errores con consecuencia: los cubre su suite`);
 
     // ---- bienvenida (§12)
     await abrir("captura=1&bienvenida=1"); await A.w(1500);

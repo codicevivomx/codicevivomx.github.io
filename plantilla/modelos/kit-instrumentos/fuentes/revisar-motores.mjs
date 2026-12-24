@@ -12,7 +12,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 const RAIZ = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos"), KIT = join(RAIZ, "kit");
 const lee = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
-const EJEMPLOS = ["amatl", "maitl", "ollin", "por-que", "sala-sonidos", "ajustes"];   // páginas de prueba de los motores, no piezas
+const EJEMPLOS = ["amatl", "maitl", "ollin", "por-que", "sala-sonidos", "ajustes", "tlahcuilo"];   // páginas de prueba de los motores, no piezas
 // la página que se usa, cuando no es <pieza>/index.html (pedido 13 de B): en la célula, index.html es el prototipo viejo
 const PAGINA = /** @type {Record<string, string>} */ ({ "sub-celula-vegetal": "c" });
 const MOTORES = ["Maitl", "Ollin", "Tlahcuilo", "Tlamatini", "Caquiztli", "Amatl"];

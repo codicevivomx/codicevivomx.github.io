@@ -45,7 +45,7 @@ const EN_PAGINA = `(() => {
   C.boton = (n) => { const r = document.querySelector('#nivel-sel [data-nivel="' + n + '"]').getBoundingClientRect(); return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2 }); };
   C.cajas = () => {
     const c = (e) => { const r = e.getBoundingClientRect(); return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }; };
-    const sel = document.getElementById("nivel-sel"), son = document.getElementById("b-sonido"), est = document.getElementById("nivel-estado");
+    const sel = document.getElementById("nivel-sel"), son = document.getElementById("b-ajustes"), est = document.getElementById("nivel-estado");
     return JSON.stringify({ sel: c(sel), son: c(son), est: est.textContent ? c(est) : null, ancho: innerWidth, botones: [...sel.querySelectorAll("button")].map(c), texto: est.textContent });
   };
   return true;

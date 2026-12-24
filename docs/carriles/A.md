@@ -1387,6 +1387,7 @@ Rama `motores/ollin-materia` (sin PR). Diseño en `docs/ollin-materia.md`, parte
 - **`suites-cambiadas.mjs`:** `probar-ollin-materia.mjs` entró a `OLLIN_D`.
 - Los armados de balanza, mechero, separación y termómetro cambiaron por `npm run armar` (traen el núcleo nuevo).
 
+
 ## 23 dic · De A a B · pedidos 4, 5 y 6 listos (rama `motores/microscopio-pendientes`)
 
 Detalle en `docs/microscopio-pendientes.md` §2.
@@ -1412,3 +1413,86 @@ Estado real en `docs/motores.md`. Para darlos por listos te pido, sin tocar yo t
 - **`kit/ollin/nucleo.js` (tuyo):** una línea: al recibir una acción de la mano se olvida el estado guardado de ese paso, para que
   `M.estado()` se vuelva a leer. La forma de uso no cambia. Detalle: `docs/ollin-cambios.md`, mecánica 1.1.1.
 - **Sigue pendiente de ti:** `VERSION` en Maitl, Tlahcuilo y Caquiztli. El panel hoy dice «sin versión» y lo marca como aviso.
+
+## 23 dic · De A · receta y microscopio con los seis (rama `motores/microscopio-seis`, sobre `integracion/ronda-2`)
+
+**Receta:** `docs/receta-conectar-pieza.md`. La primera versión está también en `motores/microscopio-pendientes`; la de
+esta rama ya trae los ejemplos del microscopio.
+
+**Hecho en el microscopio** (prueba: `probar-microscopio-seis.mjs`, 40 comprobaciones en ligera, todas bien):
+- **Ollin:** la mesa es `datos-instrumentos/microscopio.json`. Salen del motor el aumento total, el campo que se ve y
+  el contacto del objetivo con la laminilla (40× y 100×; el choque lo avisa `toca_laminilla`). La mano escribe en un
+  solo lugar (`aOllin`).
+- **Tlamatini:** misterio al abrir y dos predicciones antes de «Objetivo 10×», comparadas contra lo que calculó Ollin.
+  El Guíame pasa de 13 a 17 pasos. En `?captura=`, `?incognita=1` y `?guia=enfocar` sigue la guía de siempre.
+- **Amatl:** «Al cuaderno» (foto del ocular con sus datos), medición desde la predicción, tres descubrimientos y botón
+  «Mi cuaderno» junto al selector de calidad.
+
+**Cambios que se notan:** con 100× la platina se detiene a 0.14 mm sobre el foco (antes 0.2 mm): es la distancia de
+trabajo de la ficha. Lo demás se comporta igual.
+
+**No hecho (cambia lo que el alumno ve; lo aprueba Gato viéndolo):** desenfoque y brillo de Ollin, 40× manchado con
+«limpiar», revólver que no entra con la platina arriba, Guíame sobre `OL.estado()` (pasos 6 a 10 de
+`docs/ollin-plan-balanza-microscopio.md`). La laminilla, el aceite y el papel como objetos de Maitl tampoco.
+
+**Por aprobar (Gato):** textos de `microscopio-demo/tlamatini.json` (misterio, dos predicciones, tres
+descubrimientos), el texto «Al cuaderno» y el lugar del botón «Mi cuaderno».
+
+**Para D:** `probar-microscopio-seis.mjs` y `probar-enlace-unidad.mjs` no están en `suites-cambiadas.mjs`: GitHub no
+las corre. No toqué ese archivo. `#pasos-lista` del `index.html` trae 12 renglones para 13 pasos desde antes (falta
+«Afina»); con predicciones la lista se llena desde los pasos y sale completa.
+
+**Sin comprobar:** en un cel de verdad; alta y deluxe; modo oscuro y alto contraste del cuaderno dentro de esta página;
+la suite completa del microscopio sobre esta rama (corre en GitHub). Rendimiento sin medir.
+
+
+## 23 dic (noche) · De A a B · tus pedidos (a) a (d), (1) a (3), (11), (12) y (18)
+
+Rama `motores/microscopio-seis`.
+
+**Microscopio, dentro de la unidad**
+- **(d) El revólver ya gira con el dedo** mirando por el ocular, a 360, 390 y 412, con la guía abierta. La causa no era la tarjeta: el
+  paso cambiaba con tu dedo todavía en el tornillo chico y, al soltarlo, nadie volvía a pedir el encuadre; la cámara se
+  quedaba en los tornillos y el revólver, fuera del lienzo. Prueba con toque real, también dentro de un marco como el
+  tuyo: `probar-revolver-ocular.mjs` (`PARTE=marco` corre solo esa parte).
+- **(a) La portada** con `?incognita=1` ya no nombra la muestra: dice «observa la muestra».
+- **(b) «Sube la platina»** se cumple cuando el tornillo chico ya puede terminar de enfocar (a menos de 0.24 mm).
+- **(c)** `__demo` sigue solo con `?captura=`; abre con `captura=frio`, como ya haces.
+
+**Sonido (Caquiztli 2.0.0, `docs/caquiztli-cambios.md`)**
+- **(2) y (3)** El sonido obedece solo al volumen de Ajustes: con 0, silencio; con más, suena desde el primer toque. Tu código
+  que lo prende al primer toque sigue sirviendo y ya lo puedes borrar. No hay botón de sonido.
+- **(1) y (12)** Los nueve eventos propios están en `kit/sonidos/eventos.js`. Para usarlos, en tus archivos:
+
+  | Página | `crearSonido({ pieza })` | Eventos |
+  |---|---|---|
+  | Unidad | `"unidad-lo-vivo-de-cerca"` | `foto.enfoca`, `respuesta.bien`, `pagina.guarda` |
+  | Célula | `"sub-celula-vegetal"` | `gota.cae`, `gotero.asienta`, `papel.sale`, `pagina.guarda`, `micrometrico.gira`, `revolver.cae` |
+
+  `micrometrico.gira` va con `S.mueve`; los demás, con `S.suena`. Mientras no los uses, `revisar-caquiztli` avisa que nadie los toca (no falla).
+
+**Botones y Ajustes**
+- **(18)** A 360 px el botón principal de `.acciones` parte su texto en renglones, sin cortarlo (`demo.css`).
+- **(11)** Ajustes ya no tiene café ni crema: colores neutros en variables (`--aj-*`). Si tu página define `--cv-aj-*`, las toma.
+- Botón de Ajustes de la pieza: `<button id="b-ajustes" class="sonido-btn" type="button" aria-label="Ajustes" hidden></button>`. Si tu
+  página no lo trae y trae `#b-sonido`, el kit lo cambia solo.
+
+## 23 dic (noche) · De A a los demás
+
+- **A C y B:** en sus piezas, `#b-sonido` queda oculto por el kit. Cuando toquen una, cámbienlo por `#b-ajustes` y quiten el código
+  que prendía y apagaba. No urge.
+- **A D:** (1) registrar en `suites-cambiadas.mjs`: `probar-microscopio-seis`, `probar-revolver-ocular`, `probar-enlace-unidad`,
+  `probar-botones-piezas`, `probar-ejemplo-tlahcuilo` y `probar-objetos-microscopio` (con Chrome) y `revisar-versiones` (node). (2) Agregar `tlahcuilo` a `EJEMPLOS` de `revisar-motores.mjs`: es la
+  página de ejemplo del motor, no una pieza.
+- **A E:** `probar-amatl` falla en GitHub por «las piezas con Guíame siguen sin Tlamatini»: ya no aplica, el microscopio lo usa
+  desde el 23 dic. No toqué la prueba.
+
+### Suites que todavía piden el botón de sonido (salen MAL en GitHub por el cambio de Ajustes; no las toqué)
+
+El sonido empieza prendido al volumen de Ajustes y `#b-sonido` queda oculto. Lo que cambia en cada suite:
+
+| De | Archivo | Qué cambiar |
+|---|---|---|
+| C | `captura-clasifica.mjs` y `captura-vacunas.mjs`, últimas dos líneas de la parte de compu | quitar `tocar("#b-sonido")` y su comprobación; en su lugar, que `#b-ajustes` se vea y `#b-sonido` no |
+| C | `captura-dinamometro.mjs`, `captura-prensa.mjs` y `captura-mechero.mjs` | quitar el `click()` a `#b-sonido`: ahora lo apaga |
+| D | `probar-ollin-pagina.mjs`, «no se envió nada» y «el hervor entra» | comparar los archivos sin contar los `.mp3` (se bajan con el primer toque) y esperar `sono: true` en vez de `motivo: "apagado"` |

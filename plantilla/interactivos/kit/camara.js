@@ -37,7 +37,7 @@ import { sacarPunto } from "./formas.js";
 
 const DIRS = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0.35, 0).normalize(), new THREE.Vector3(-0.3, 0.4, 1).normalize()];
 
-const ARRIBA = ["#vistas", ".barra", "#pasos", "#b-sonido"], ABAJO = [".acciones", "#pista", ".zona-conocer", "#reto-reloj", "#kit-reto-campo", "#pasos"];
+const ARRIBA = ["#vistas", ".barra", "#pasos", "#b-ajustes"], ABAJO = [".acciones", "#pista", ".zona-conocer", "#reto-reloj", "#kit-reto-campo", "#pasos"];
 const TARJETA = ["#pasos"];                         // lo que puede estar arriba o abajo: cuenta de UN solo lado (donde cae su centro)
 
 /** @param {Record<string, any>} opciones */

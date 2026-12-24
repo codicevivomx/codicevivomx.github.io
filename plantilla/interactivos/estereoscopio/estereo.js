@@ -12,7 +12,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar, usarGrano, juntar } from "../kit/npr.js";
-import { alternarSonido, sonidoActivo, vibrar, luzLED } from "../kit/sonido.js";
+import { sonidoActivo, vibrar, luzLED } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina } from "../kit/ajustes.js";
 // 17 dic · Caquiztli (docs/sonido.md §0): la pieza dice qué pasó y el motor elige el sonido por material y acción
@@ -557,7 +557,7 @@ function salirRecorrido(volver = true) {
 function zonaLibre() {
   const r = renderer.domElement.getBoundingClientRect();
   let arriba = 0;
-  for (const el of [$("vistas"), document.querySelector(".barra"), $("b-sonido")]) {
+  for (const el of [$("vistas"), document.querySelector(".barra"), $("b-ajustes")]) {
     const b = el.getBoundingClientRect();
     if (b.height && b.bottom < r.top + r.height * 0.6) arriba = Math.max(arriba, b.bottom - r.top + 8);
   }
@@ -919,7 +919,7 @@ let iniciado = false;
 function iniciar() {
   if (iniciado) return;
   iniciado = true;
-  $("b-sonido").hidden = false; $("portada").hidden = true; $("escena").hidden = false;
+  $("b-ajustes").hidden = false; $("portada").hidden = true; $("escena").hidden = false;
   $("lienzo").appendChild(renderer.domElement);
   ajustar();
   const alMedir = () => { ajustar(); if (E.modo === "ocular") { ponerCerca(); return; } CAM?.limites(); if (!orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); };
@@ -990,7 +990,6 @@ $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
 $("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
-$("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
 addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("cajon").hidden) abrirCajon(false); else if (E.modo === "ocular") cerrarOcular(); } });
 
 // solo para capturas y pruebas automáticas

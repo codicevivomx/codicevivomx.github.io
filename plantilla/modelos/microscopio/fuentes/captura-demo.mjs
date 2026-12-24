@@ -228,6 +228,9 @@ await evalua("__demo.irA(\"luz\", true)"); res.push({ ...(await probar("interrup
 await pasoGuia("luz prendida (el 4× ya estaba: se marca solo)");
 await evalua("__demo.irA(\"completa\", true)"); await w(400); await foto("cel-guia-3.png");
 await evalua("__demo.irA(\"tornillos\", true)"); res.push({ ...(await probar("macro", [0, -100], "E.platina")), vista: "guíame" });
+// 23 dic: el paso se cumple cuando el tornillo chico ya puede terminar de enfocar; el grande se sigue girando con el dedo
+for (let k = 0; k < 6 && (await evalua("__demo.paso()")) === 2; k++) { await probar("macro", [0, -60], "E.platina"); await w(700); }
+res.push({ prueba: "guíame: «Sube la platina» se cumple girando el tornillo grande con el dedo", platina: await evalua("__demo.E.platina"), ok: (await evalua("__demo.paso()")) === 3 });
 await pasoGuia("platina cerca del foco");
 await foto("cel-guia-4.png");
 await evalua("__demo.E.platina = -0.0002; __demo.abrirGuia && 0");     // como si se hubiera afinado con el macro
@@ -809,17 +812,24 @@ if (va("usabilidad")) {
   res.push({ ...(await probarPerilla("diafragma", "circulo", "E.diafragma")), prueba: "alternativos: perilla Diafragma en círculo" });
   res.push({ prueba: "alternativos: sin deslizadores", ok: (await evalua("document.querySelectorAll('#alternativos input[type=range]').length")) === 0 });   // el de «Dibujo ↔ Realista» no es un control del microscopio
   await foto("cel-alternativos-tras-perillas.png");
-  // 5) sonido (arranca silenciado; el AudioContext nace al tocar el botón) y vibración
-  await abrir(412, 915, true, "index.html?captura=inicio");
+  // 5) sonido: obedece solo al volumen de Ajustes (23 dic). Con 0, callado; con más, suena desde el primer toque. Vibración
   const sonidos = async () => JSON.parse(await evalua("JSON.stringify(window.__sonidos || [])"));
-  const btn = async () => JSON.parse(await evalua("JSON.stringify({ label: document.getElementById('b-sonido').getAttribute('aria-label'), activo: document.getElementById('b-sonido').dataset.activo, visible: !document.getElementById('b-sonido').hidden })"));
-  res.push({ prueba: "sonido: arranca silenciado, botón visible", ...(await btn()), ok: (await btn()).label === "Activar sonido" && (await btn()).visible });
+  const volumen = async (v) => {                                             // con el dedo: botón de Ajustes, barra y «Listo»
+    await tocarSel("#b-ajustes"); for (let i = 0; i < 40 && !(await evalua('!!document.querySelector(".cv-aj.abierto [data-vol]")')); i++) await w(100); await w(400);
+    const antes = JSON.parse(await evalua(`JSON.stringify((() => { const r = document.querySelector(".cv-aj [data-vol]"), c = r.getBoundingClientRect(); return { valor: +r.value, visible: c.height > 0 && c.top >= 0 && c.bottom <= innerHeight }; })())`));
+    await evalua(`(() => { const r = document.querySelector(".cv-aj [data-vol]"); r.value = "${v}"; r.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`); await w(300);
+    await foto(`cel-ajustes-volumen-${v}.png`);
+    await tocarSel(".cv-aj-listo"); await w(500);
+    return antes;
+  };
+  await abrir(412, 915, true, "index.html?captura=inicio");
+  await evalua(`localStorage.setItem("codice-ajustes", JSON.stringify({ v: 1, volumen: 0 }))`);
+  await abrir(412, 915, true, "index.html?captura=inicio");
+  res.push({ prueba: "sonido: no hay botón de sonido; en su lugar está Ajustes", ok: await evalua('!document.getElementById("b-sonido") && document.getElementById("b-ajustes").getBoundingClientRect().height >= 44') });
   await evalua("__demo.irA('luz', true)"); await w(300); await probar("interruptor", "toque", "E.luz");
-  res.push({ prueba: "sonido: silenciado no suena", sonidos: await sonidos(), ok: (await sonidos()).length === 0 });
-  await foto("cel-sonido-silenciado.png");
-  await tocarSel("#b-sonido"); await w(300);
-  res.push({ prueba: "sonido: al tocar → «Silenciar» y zumbido del LED (luz ya prendida)", ...(await btn()), sonidos: await sonidos(), ok: (await btn()).label === "Silenciar" && (await sonidos()).includes("zumbido") });
-  await foto("cel-sonido-activo.png");
+  res.push({ prueba: "sonido: con el volumen en 0 no suena", sonidos: await sonidos(), ok: (await sonidos()).length === 0 });
+  const v0 = await volumen(0.6);
+  res.push({ prueba: "sonido: Ajustes abre con el volumen a la vista (0) y al subirlo suena: zumbido del LED (luz ya prendida)", ...v0, sonidos: await sonidos(), ok: v0.visible && v0.valor === 0 && (await sonidos()).includes("zumbido") });
   await probar("interruptor", "toque", "E.luz"); await probar("interruptor", "toque", "E.luz");
   res.push({ prueba: "sonido: clic del interruptor", ok: (await sonidos()).filter((x) => x === "microscopio/interruptor.cambia").length === 2 });
   await evalua("window.__vibraciones = []");
@@ -842,13 +852,15 @@ if (va("usabilidad")) {
   const pm2 = await puntoDe("macro"); await arrastrar(pm2.x, pm2.y, 0, -60, 6, 500);
   res.push({ prueba: "sonido: crujido al chocar con 40× (+ aviso en pantalla)", aviso: await evalua("document.getElementById('aviso').textContent"), ok: (await sonidos()).includes("microscopio/objetivo.cruje") && !(await evalua("document.getElementById('aviso').hidden")) });
   await foto("cel-choque-40x.png");
-  await tocarSel("#b-sonido"); await w(300);                               // con sonido: abre el panelito (volumen y «Silenciar»)
-  res.push({ prueba: "sonido: tocar «Sonido» con sonido abre el volumen (no apaga)", ...(await btn()), ok: (await btn()).label === "Silenciar"
-    && await evalua('!document.getElementById("volumen").parentElement.hidden') });
-  await tocarSel("#volumen-silenciar"); await w(300);
-  res.push({ prueba: "sonido: volver a silenciar", ...(await btn()), ok: (await btn()).label === "Activar sonido" });
-  await vista(412, 915, true, "index.html?captura=ocular", "cel-sonido-ocular.png");
-  res.push({ prueba: "sonido: botón visible en el ocular", ok: (await btn()).visible && JSON.parse(await evalua("JSON.stringify(document.getElementById('b-sonido').getBoundingClientRect().top >= 0)")) });
+  await evalua("__demo.irA('luz', true)"); await w(300);
+  await volumen(0); await evalua("window.__sonidos = []"); await probar("interruptor", "toque", "E.luz");
+  res.push({ prueba: "sonido: con el volumen otra vez en 0, se calla", sonidos: await sonidos(), ok: (await sonidos()).length === 0 });
+  await evalua('localStorage.removeItem("codice-ajustes"); localStorage.removeItem("codice-volumen")');
+  await abrir(412, 915, true, "index.html?captura=inicio");
+  await evalua("__demo.irA('luz', true)"); await w(300); await probar("interruptor", "toque", "E.luz");
+  res.push({ prueba: "sonido: sin tocar nada en Ajustes (60 %), suena desde el primer toque", sonidos: await sonidos(), ok: (await sonidos()).some((x) => x.startsWith("microscopio/interruptor") || x === "interruptor") });
+  await vista(412, 915, true, "index.html?captura=ocular", "cel-ajustes-ocular.png");
+  res.push({ prueba: "Ajustes: botón visible en el ocular", ok: await evalua('(() => { const r = document.getElementById("b-ajustes").getBoundingClientRect(); return r.height >= 44 && r.top >= 0 && r.right <= innerWidth; })()') });
 }
 // ---------------------------------------------------------------- «Controles alternativos»: PC con mouse (clic, arrastre, rueda) y cel
 if (va("alternativos")) {

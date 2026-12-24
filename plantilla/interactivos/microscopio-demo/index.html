@@ -9,6 +9,7 @@
 <title>Microscopio · demo · Códice Vivo</title>
 <meta name="description" content="Conoce las partes del microscopio óptico, manéjalo como el de verdad y mira células de cebolla por el ocular.">
 <link rel="stylesheet" href="../kit/demo.css">
+<link rel="stylesheet" href="../kit/cuaderno.css">
 <link rel="stylesheet" href="../kit/tema.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -23,15 +24,28 @@
 .nivel-sel button.en-uso { text-decoration: underline; text-underline-offset: 3px; }
 .nivel-estado { font-size: 12px; padding: 0 6px 0 4px; opacity: .8; white-space: nowrap; }
 .nivel-estado:empty { display: none; }
-.barra-fila:has(.nivel-sel) { margin-top: 16px; }   /* libra el botón de sonido, que va fijo arriba a la derecha */
+/* ?incognita=1 (unidades): la portada tampoco dice qué muestra es. La clase se pone antes de pintar (guion junto a la portada) */
+.sin-nombre { display: none; }
+body.incognita .con-nombre { display: none; }
+body.incognita .sin-nombre { display: inline; }
+/* con algo en la mano, «Soltar» toma el lugar del botón principal */
+.acciones #b-soltar { grid-column: 1 / -1; }
+.acciones #b-soltar[hidden], .acciones:has(#b-soltar:not([hidden])) #b-ocular, .vistas button[hidden] { display: none; }
+/* Amatl: «Mi cuaderno» junto al selector (ubicación por aprobar). En el primer renglón no cabe en cel: ahí va, fijo, el botón de Ajustes */
+.cuaderno-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px; background: rgba(127,127,127,.14); color: inherit; cursor: pointer; }
+.cuaderno-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.barra-fila:has(.nivel-sel) { margin-top: 16px; }   /* libra el botón de Ajustes, que va fijo arriba a la derecha */
 /* ?incognita=1 (unidades): fuera lo que dice qué muestra es (Señalar nombra las partes; las preguntas y la foto real, la muestra) */
 body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto { display: none !important; }
 </style>
 <!-- armado:inicio entrada="demo.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/demo.js">
-<link rel="modulepreload" href="armado/parte-BEQKSZRD.js">
+<link rel="modulepreload" href="armado/parte-6LVEHIZY.js">
+<link rel="modulepreload" href="armado/parte-URNO6XJS.js">
 <link rel="modulepreload" href="armado/parte-FGFWPUYC.js">
-<link rel="modulepreload" href="armado/parte-CRTUBL35.js">
+<link rel="modulepreload" href="armado/parte-5MLTWOY7.js">
+<link rel="modulepreload" href="armado/parte-IUMBPBR6.js">
+<link rel="modulepreload" href="armado/parte-BEQKSZRD.js">
 <link rel="modulepreload" href="armado/parte-S6NIMWNS.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./demo.js" : "./armado/demo.js");</script>
 <!-- armado:fin -->
@@ -40,12 +54,13 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
 <main id="app">
 
   <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
+  <script>if (/[?&]incognita=1(&|$)/.test(location.search)) document.body.classList.add("incognita");</script>
   <section id="portada" class="portada">
     <img src="portada.webp" alt="Microscopio óptico compuesto con luz LED" width="720" height="1008">
     <div class="portada-texto">
       <p class="sobre">Códice Vivo · demo</p>
       <h1>El microscopio</h1>
-      <p>Manéjalo como el de verdad: gira los tornillos, el revólver y las perillas con el dedo, prende la luz y mira células de cebolla.</p>
+      <p>Manéjalo como el de verdad: gira los tornillos, el revólver y las perillas con el dedo, prende la luz y <span class="con-nombre">mira células de cebolla</span><span class="sin-nombre">observa la muestra</span>.</p>
       <button id="empezar" class="boton principal" type="button">Empezar</button>
       <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
     </div>
@@ -63,6 +78,7 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
       <!-- Tlahcuilo (etapa 1): selector de nivel a la vista, en su propio renglón, para revisar ligera y alta sin parámetros en la dirección -->
       <div class="barra-fila">
         <div id="nivel-sel" class="nivel-sel" role="group" aria-label="Calidad del dibujo"><button type="button" data-nivel="auto" aria-pressed="true">Auto</button><button type="button" data-nivel="ligera" aria-pressed="false">Ligera</button><button type="button" data-nivel="alta" aria-pressed="false">Alta</button><button type="button" data-nivel="deluxe" aria-pressed="false">Deluxe</button></div>
+        <button id="b-cuaderno" class="cuaderno-btn" type="button" aria-haspopup="dialog" aria-label="Mi cuaderno" title="Mi cuaderno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6z"/><path d="M6 3.5v17M3.5 8h2.5M3.5 12h2.5M3.5 16h2.5"/><path d="M10 9h5M10 12.5h5"/></svg></button>
         <span id="nivel-estado" class="nivel-estado" aria-live="polite"></span>
       </div>
     </header>
@@ -78,6 +94,7 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
       <button type="button" data-vista="revolver">Revólver</button>
       <button type="button" data-vista="platina">Platina</button>
       <button type="button" data-vista="luz">Luz</button>
+      <button id="v-mesa" type="button" data-vista="mesa" hidden>Mesa</button>
     </nav>
     <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
     <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
@@ -135,6 +152,7 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
       <button id="b-conocer" class="boton conocer" type="button" aria-pressed="false" aria-label="Conocer: tocar una parte muestra qué es">Conocer</button>
       <button id="b-prueba" class="boton conocer" type="button" aria-label="Ponte a prueba: preguntas y reto">Ponte a prueba</button>
       <button id="b-ocular" class="boton principal" type="button">Mirar por el ocular</button>
+      <button id="b-soltar" class="boton principal" type="button" hidden>Soltar</button>
     </nav>
   </section>
 
@@ -154,6 +172,7 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
         <button id="o-centrar" class="o-btn" type="button" aria-label="Centrar muestra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5"/></svg><span>Centrar</span></button>
         <button id="o-senalar" class="o-btn" type="button" aria-pressed="false" aria-label="Señalar: nombres de lo que se ve"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="2.2"/><path d="M7.6 15.4l4.4-4.4h3"/><rect x="14.5" y="7.5" width="7" height="7" rx="2"/></svg><span>Señalar</span></button>
         <button id="o-verfoto" class="o-btn" type="button" aria-haspopup="dialog" aria-label="Ver foto real" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="M8.5 6.5l1.5-2.5h4l1.5 2.5"/><circle cx="12" cy="13" r="3.6"/></svg><span>Foto real</span></button>
+        <button id="o-cuaderno" class="o-btn" type="button" aria-label="Guardar en mi cuaderno lo que se ve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6z"/><path d="M6 3.5v17M3.5 8h2.5M3.5 12h2.5M3.5 16h2.5"/><path d="M12.5 9v6M9.5 12h6"/></svg><span>Al cuaderno</span></button>
       <details id="alternativos" class="alternativos">
         <summary class="o-btn" aria-label="Controles alternativos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 12l3.6-3.6"/><path d="M12 2.5v2M21.5 12h-2M4.5 12h-2"/></svg><span>Perillas</span></summary>
         <div class="mandos">
@@ -163,6 +182,8 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
             <button id="o-revolver" class="boton" type="button">Girar revólver</button>
             <button id="o-luz" class="boton" type="button">Prender luz</button>
             <button id="o-lam-mano" class="boton" type="button">Quitar la laminilla</button>
+            <button id="o-aceite" class="boton" type="button">Gota de aceite</button>
+            <button id="o-papel" class="boton" type="button">Limpiar la lente</button>
           </div>
         </div>
       </details>
@@ -244,11 +265,8 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
     </div>
   </section>
 
-  <!-- sonido: arranca silenciado; siempre visible (vista normal y ocular) -->
-  <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-      <path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="raya" d="M3.5 3.5l17 17" /></svg>
-  </button>
+  <!-- Ajustes: lo llena kit/ajustes-boton.js; siempre visible (vista normal y ocular). El sonido sigue a su volumen -->
+  <button id="b-ajustes" class="sonido-btn" type="button" aria-label="Ajustes" hidden></button>
 
   <div id="cortina" class="cortina" hidden></div>
 

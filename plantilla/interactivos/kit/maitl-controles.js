@@ -29,6 +29,7 @@
 //  · Rosca: avance_mm = valor (grados) / 360 × paso_mm.
 // Los números de sensación son DE PRUEBA y viven en kit/datos/materiales-tacto.json («controles»).
 import TABLA from "./datos/materiales-tacto.json" with { type: "json" };
+export { MAITL as VERSION } from "./versiones.js";          // cambios: docs/maitl-cambios.md
 
 const fin = (/** @type {any} */ v) => typeof v === "number" && Number.isFinite(v);
 const limitar = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v));

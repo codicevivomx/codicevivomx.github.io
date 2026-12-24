@@ -450,8 +450,9 @@ html.entrando .escena { pointer-events: none; }
   place-items: center; border-radius: 12px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta);
   box-shadow: var(--sombra); cursor: pointer; touch-action: manipulation; }
 .sonido-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.sonido-btn[data-activo="false"] .ondas { display: none; }
-.sonido-btn[data-activo="true"] .raya { display: none; }
+/* 23 dic (Gato): el sonido obedece solo al volumen de Ajustes. Las piezas que aún traen #b-sonido no lo muestran; en su
+   lugar va el de Ajustes (kit/ajustes-boton.js), con la misma forma y sitio */
+#b-sonido.sonido-btn, #b-sonido[hidden] + #b-ajustes { display: none !important; }
 .sonido-btn:active { transform: scale(.96); }
 #app:has(#ocular:not([hidden])) .sonido-btn { right: 12px; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .12);
   color: #eeece6; box-shadow: none; }
@@ -681,12 +682,13 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 @media (min-aspect-ratio: 1/1) { .kit-bienvenida { place-items: center; } }
 .acciones { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .acciones > .boton:not(.principal) { white-space: normal; line-height: 1.15; font-size: 13.5px; letter-spacing: -.01em; padding: 4px 4px; text-wrap: balance; overflow-wrap: anywhere; }
+/* 23 dic (pedido de B): en cel el principal también va en un cuarto del ancho y cortaba su texto («Consulta», «Ir a la
+   Balanza»): parte en renglones, entre palabras. El del ocular no: ocupa todo el renglón */
+@media (max-width: 599px) { .acciones > .boton.principal:not(#b-ocular) { white-space: normal; line-height: 1.15; font-size: 13.5px; letter-spacing: -.01em; padding: 4px 4px; text-wrap: balance; } }
 @media (min-aspect-ratio: 1/1) { .acciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* sonido: ícono con su palabra */
+/* Ajustes: ícono con su palabra */
 .sonido-btn { width: auto; min-width: 44px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--ui); }
-.sonido-btn::after { content: "Sonido"; }
-.sonido-btn[data-activo="true"]::after { content: "Con sonido"; }
-/* el botón de sonido con texto: a la orilla cuando no hay miniatura del ocular (no tapa el título) */
+/* el botón de Ajustes con texto: a la orilla cuando no hay miniatura del ocular (no tapa el título) */
 @media (max-width: 899px) { #app:not(:has(.mini)) .sonido-btn, body:not(:has(.mini)) > .sonido-btn { right: 12px; } }
 /* kit v3: los botones de la fila del ocular nunca cortan su texto («Foto r…»): dos renglones y letra un poco menor */
 .o-fila .o-btn span { overflow: visible; text-overflow: clip; white-space: normal; word-break: keep-all; overflow-wrap: normal;
@@ -698,15 +700,8 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 .foto-zoom button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid currentColor; background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
 .foto-zoom button:disabled { opacity: .35; cursor: default; }
 .foto-zoom span { min-width: 76px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
-/* volumen (kit/sonido.js): panelito debajo del botón de sonido; se abre al prender el sonido o al tocar «Sonido» y se
-   cierra al tocar fuera (no se queda tapando nada) */
-.volumen { position: fixed; z-index: 31; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: 16px;
-  background: var(--panel, #fff); color: var(--tinta, #1b1b1f); font: 600 13px var(--ui, system-ui); box-shadow: 0 4px 18px rgba(0, 0, 0, .18); }
-.volumen[hidden] { display: none; }
-.volumen input { width: 110px; accent-color: currentColor; }
-.volumen button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-/* cel angosto: el botón de sonido solo con su ícono (con texto tapaba el título); su nombre va en aria-label */
-@media (max-width: 479px) { .sonido-btn { padding: 0; width: 44px; justify-content: center; } .sonido-btn::after { content: none; } .sonido-btn[data-activo="true"]::after { content: none; }
+/* cel angosto: el botón de Ajustes solo con su ícono (con texto tapaba el título); su nombre queda para el lector de pantalla */
+@media (max-width: 479px) { .sonido-btn { padding: 0; width: 44px; justify-content: center; gap: 0; } .sonido-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* microscopio (con el mini ocular a la derecha): una fila más abajo, junto a «Laminilla», para no tocar el título */
   #app:has(.mini):not(:has(#ocular:not([hidden]))) .sonido-btn { top: calc(var(--arriba) + 80px); } }
 /* aulas (11 dic): tableta (768 × 1024 y 1024 × 768) y pizarra digital (1920 × 1080).

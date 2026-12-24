@@ -17,7 +17,8 @@ cel, PC, proyector y USB sin internet.
 ## 2. Usar (como en la vida real)
 - Modo «Usar» por defecto: tocar/arrastrar mueve la pieza, nunca abre fichas.
 - Manipulación directa en el 3D con física (inercia, topes, encaje) y zonas de agarre invisibles generosas.
-- Sonido (sintetizado o foley corto) y vibración en cada acción importante. Arranca silenciado.
+- Sonido (sintetizado o foley corto) y vibración en cada acción importante. Obedece solo al volumen de Ajustes: con 0, silencio;
+  con más, suena desde el primer toque (Gato, 23 dic). Sin botón de sonido en la pieza.
 - Los errores tienen consecuencias visibles (y sonido), nunca un simple «incorrecto».
 
 ## 3. Guíame
@@ -726,9 +727,9 @@ Se borra cuando B cambie su import.
   ruido agudo (crujido y salpicadura en banda de 1–3.5 kHz).
 - Sin ráfagas: cada sonido tiene su intervalo mínimo (`listo(nombre, ms)`: trinquete 45 ms, interruptor 90, vidrio 200…)
   y nunca suenan más de 8 a la vez.
-- Volumen: empieza en 60 % y se recuerda (`localStorage` «codice-volumen»). Al prender el sonido, o al tocar «Sonido»
-  con el sonido prendido, se abre un panelito debajo del botón (barra de volumen y «Silenciar»); se cierra al tocar fuera,
-  con Esc o a los 6 s. En cel angosto (< 480 px) el botón va solo con su ícono; en el microscopio, una fila más abajo.
+- Volumen: empieza en 60 % y se recuerda (`localStorage` «codice-volumen»). Se cambia en Ajustes, y
+  el botón de la pieza es el de Ajustes, que abre con el volumen a la vista (23 dic; antes había un botón «Sonido» con su
+  panelito). En cel angosto (< 480 px) el botón va solo con su ícono; en el microscopio, una fila más abajo.
 - Prueba: `probar-sonido.mjs` (`SITIO=…`): igualados (el más fuerte ≤ 2.5 × el más suave), nada pasa de RMS 0.35 a 100 %.
 
 ### Kit v4 (9 dic): mesa de varios modelos, arrastre a un destino y piezas 2D

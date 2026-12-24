@@ -16,7 +16,7 @@
 | «Movimiento reducido» fijado una vez en `probador.mjs` | Hecho y comprobado con una sonda. Las suites con Chrome propio no lo heredan |
 | E · `motores/por-que` `4eb2d88e` | Unida y probada en la PC. E tiene arreglos sin subir para sus rojos de GitHub: traerlos cuando suba |
 | B · `unidades/lo-vivo-motores` `b24d65e5` | Unida y probada en la PC. Roja en `paramecio-1` (360 px): letreros encimados y la mesa salta; ya venía en su rama, avisado en `docs/carriles/B.md` |
-| A · `motores/microscopio-seis`, solo hasta `58b69ada` | Pendiente. Lo que sigue es la interfaz del kit y espera a Gato |
+| A · `motores/microscopio-seis`, solo hasta `58b69ada` | Unida; revisiones sin navegador en verde, faltan las de Chrome. Lo que sigue es la interfaz del kit y espera a Gato |
 | C · `piezas/quimica-completa` | Pendiente. Usar lo último que haya subido |
 | F · `diseno/pagina` `2978b5e8` | Pendiente. En `plantilla/interfaz` gana F |
 | G | No entra |

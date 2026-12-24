@@ -7,6 +7,7 @@
 <title>Sala de sonidos · Códice Vivo</title>
 <meta name="description" content="Página del taller: oír los candidatos de sonido de cada objeto de las piezas y elegir uno.">
 <link rel="stylesheet" href="../kit/tema.css">
+<link rel="stylesheet" href="../kit/ajustes-pantalla.css">
 <link rel="stylesheet" href="sala.css">
 <script src="../kit/aviso-error.js" type="module"></script>
 <script src="../kit/tema.js"></script>
@@ -17,7 +18,7 @@
   <header class="cabeza">
     <h1>Sala de sonidos</h1>
     <p class="intro">Por cada objeto, toca un candidato para oírlo y marca el que se queda. Los golpes suenan distinto cada vez (varias tomas, tono y volumen un poco cambiados); los que giran o deslizan se prueban arrastrando el dedo por su barra: más rápido, más fuerte.</p>
-    <button id="b-sonido" class="boton principal" type="button" aria-pressed="false">Prender sonido</button>
+    <div id="ajustes"></div>
     <p id="avance" class="avance" aria-live="polite"></p>
   </header>
   <nav id="piezas" class="piezas" aria-label="Piezas"></nav>

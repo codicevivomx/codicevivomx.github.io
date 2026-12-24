@@ -65,7 +65,8 @@ try {
   ok(guardado.claves.every((k) => PERMITIDAS.includes(k)) && guardado.sesion === 0 && guardado.galletas === "", `en el aparato solo quedan los ajustes (${guardado.claves.join(", ") || "nada"}); nada en sessionStorage ni cookies`);
   ok(!/lat|lon|coord|precis|accura/i.test(JSON.stringify(guardado.ajustes)), "la ubicación no se guarda: en los ajustes no hay latitud, longitud ni coordenadas");
   ok(guardado.ajustes.altitud === 1500 && guardado.ajustes.ciudad === null, `se recuerda la altitud escrita a mano (1500 m), no la que dio la ubicación (${JSON.stringify({ ciudad: guardado.ajustes.ciudad, altitud: guardado.ajustes.altitud })})`);
-  ok(despues.length === antes.length && despues.every((u) => u.startsWith("http://localhost:")), `no se envió nada: ${despues.length} archivos, todos de la propia página, ninguno nuevo al elegir lugar o usar la ubicación`);
+  const sinSonidos = (l) => l.filter((u) => !/\.mp3(\?|$)/.test(u)).length;      // los sonidos se bajan con el primer toque (A, 23 dic)
+  ok(sinSonidos(despues) === sinSonidos(antes) && despues.every((u) => u.startsWith("http://localhost:")), `no se envió nada: ${despues.length} archivos, todos de la propia página, ninguno nuevo al elegir lugar o usar la ubicación`);
 
   console.log("4. El agua hierve a la temperatura del lugar");
   await elegir("tizapan-cdmx"); await tocar("#reiniciar"); await tocar("#parrilla");
@@ -75,11 +76,11 @@ try {
   ok(v.hierve && Math.abs(v.T - v.eb) < 1e-6 && Math.abs(v.eb - 92.4) < 0.1 && v.fallas === 0, `en Tizapán hierve a ${v.T.toFixed(2)} °C a los ${(v.t / 60).toFixed(1)} min de mundo (no a 100)`);
   ok(/92\.4 °C/.test(await ev(`document.querySelector("#mensaje").textContent`)) && /92\.4 °C/.test(await ev(`document.querySelector("#l-agua").textContent`)), `la página lo dice: «${await ev(`document.querySelector("#mensaje").textContent`)}»`);
   await A.foto("ollin-hierve.png");
-  // 18 dic · Caquiztli: el hervor sigue al «burbujeo» de Ollin (qué tan fuerte hierve, 0–1) (sin audio en la suite: se anota lo que habría sonado)
+  // 18 dic · Caquiztli: el hervor sigue al «burbujeo» de Ollin (qué tan fuerte hierve, 0–1) (el sonido nace prendido desde el 23 dic: se anota que sonó)
   {
     await A.w(300);
     const reg = await ev(`window.__caquiztli.registro().filter((r) => r.evento === "ollin/vaso.hierve")`);
-    ok(reg.length >= 1 && reg[0].motivo === "apagado" && reg[0].nivel > 0.05 && reg[0].nivel <= 1, `sonido: el hervor entra cuando Ollin dice que hierve, con su fuerza (${JSON.stringify(reg.slice(0, 2))})`);
+    ok(reg.length >= 1 && reg[0].sono === true && reg[0].nivel > 0.05 && reg[0].nivel <= 1, `sonido: el hervor entra cuando Ollin dice que hierve, con su fuerza (${JSON.stringify(reg.slice(0, 2))})`);
     await tocar("#parrilla");
     for (let k = 0; k < 6 && (await ev(`__ollin.mundo().ver("vaso").hierve`)); k++) { await tocar("#adelantar"); await hasta(`!__ollin.mundo().adelantando`, 15000); }
     await A.w(400);

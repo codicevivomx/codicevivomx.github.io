@@ -410,8 +410,9 @@ console.log("Peligro: la temperatura cerca de la mano (interfaz para Tlamatini)"
   // aquí a propósito, para que A revise que pasa sus datos por la calibración y no escribe números propios.
   // 23 dic: el termómetro (E) lee de lugares.js y ambiente.js a cuántos grados hierve el agua, como el mechero; ahí no escribe números propios.
   // 20 dic: la pantalla de Ajustes de B (y su prueba) lee ollin/lugares.js para la lista de ciudades; no simula nada.
+  // 23 dic: el microscopio (A): su mesa es datos-instrumentos/microscopio.json y la óptica sale de ese archivo, sin números propios.
   // 24 dic: el panel de motores (modo técnico) envuelve crearMundo para medirlo y oír sus eventos; no simula nada.
-  const CONECTADAS = ["kit/panel/panel.js", "mechero/quemador.js", "termometro/termometro.js", "kit/ajustes-pantalla.js", "ajustes/pruebas/probar-ajustes-pantalla.mjs"], norm = (p) => p.replace(/\\/g, "/");
+  const CONECTADAS = ["kit/panel/panel.js", "mechero/quemador.js", "microscopio-demo/demo.js", "termometro/termometro.js", "kit/ajustes-pantalla.js", "ajustes/pruebas/probar-ajustes-pantalla.mjs"], norm = (p) => p.replace(/\\/g, "/");
   const nuevas = usan.map(norm).filter((p) => !CONECTADAS.includes(p));
   ok(nuevas.length === 0, `piezas conectadas a Ollin: ${usan.map(norm).join(", ") || "ninguna"}; sin anotar aquí: ${nuevas.join(", ") || "ninguna"}`);
 }

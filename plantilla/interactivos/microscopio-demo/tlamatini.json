@@ -1,0 +1,30 @@
+{
+  "nota": "Tlamatini y Amatl del microscopio (docs/amatl-tlamatini.md, docs/receta-conectar-pieza.md). TEXTOS POR APROBAR (Gato). Las condiciones se comparan contra lo que calcula Ollin: micro_campo_mm y micro_aumento_total salen de M.ver(\"micro\") y M.estado(). El 4.5 es el campo con el objetivo de 4× (número de campo 18 mm ÷ 4, ficha del modelo de referencia). antes_de y compara_tras son los id de PASOS_TODOS en demo.js.",
+  "misterio": {
+    "titulo": "¿Por qué al acercarte más ves menos?",
+    "texto": "Con el objetivo de 4× ves un pedazo grande de la muestra. Al pasar al de 10× todo se ve más grande… pero algo cambia en lo que alcanzas a ver. ¿Qué será?"
+  },
+  "predicciones": [
+    {
+      "id": "campo", "antes_de": "obj10", "compara_tras": "enfocar10",
+      "pregunta": "Vas a cambiar del objetivo de 4× al de 10×. ¿Qué pasará con lo que alcanzas a ver?",
+      "opciones": [
+        { "texto": "Veré un pedazo más grande de la muestra", "si": "micro_campo_mm > 4.5" },
+        { "texto": "Veré un pedazo más chico, con todo más grande", "si": "micro_campo_mm < 4.5" },
+        { "texto": "Veré el mismo pedazo", "si": "micro_campo_mm == 4.5" }
+      ],
+      "porque": "El campo que ves mide 18 mm entre el aumento del objetivo: con 4× son 4.5 mm y con 10×, 1.8 mm. Más aumento, menos campo."
+    },
+    {
+      "id": "aumento", "antes_de": "obj10", "compara_tras": "enfocar10",
+      "pregunta": "El ocular aumenta 10 veces y el objetivo que sigue, otras 10. ¿Cuántos aumentos habrá en total?",
+      "resultado": "micro_aumento_total", "unidad": "aumentos", "tolerancia": 0,
+      "porque": "Los aumentos se multiplican: 10 del objetivo por 10 del ocular son 100."
+    }
+  ],
+  "coleccion": [
+    { "id": "primera_nitida", "nombre": "Mi primera muestra enfocada", "pista": "Enfoca cualquier laminilla hasta verla nítida" },
+    { "id": "cuatrocientos", "nombre": "A 400 aumentos", "pista": "Enfoca con el objetivo de 40×, solo con el tornillo chico" },
+    { "id": "inmersion", "nombre": "Con aceite de inmersión", "pista": "El objetivo de 100× necesita una gota de aceite" }
+  ]
+}

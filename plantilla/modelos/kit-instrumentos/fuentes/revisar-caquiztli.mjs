@@ -70,10 +70,14 @@ function archivos(dir, out = []) {
   return out;
 }
 const tocados = new Set();
+// los otros módulos de la misma carpeta (microscopio-demo/objetos.js) reciben el sonido de su pieza: se revisan con ella
+const RE_PIEZA = /crearSonido\(\{\s*pieza:\s*"([^"]+)"/g, deCarpeta = {};
+for (const f of archivos(INTER)) { const t = readFileSync(f, "utf8"); if (t.includes("caquiztli.js")) for (const m of t.matchAll(RE_PIEZA)) (deCarpeta[dirname(f)] ||= new Set()).add(m[1]); }
 for (const f of archivos(INTER)) {
   const t = readFileSync(f, "utf8");
-  if (!/(from|import\()\s*["'][^"']*caquiztli\.js/.test(t)) continue;      // lo importa (el panel de motores solo lo nombra)
-  const piezas = [...t.matchAll(/crearSonido\(\{\s*pieza:\s*"([^"]+)"/g)].map((m) => m[1]);
+  const suyas = [...(deCarpeta[dirname(f)] || [])], ajeno = !/(from|import\()\s*["'][^"']*caquiztli\.js/.test(t);      // lo importa (el panel de motores solo lo nombra)
+  if (ajeno && (suyas.length !== 1 || !/\bS\.(suena|mueve|seguir)\(/.test(t))) continue;
+  const piezas = ajeno ? suyas : [...t.matchAll(RE_PIEZA)].map((m) => m[1]);
   if (piezas.length !== 1) { fallas.push(`${relative(INTER, f)}: importa caquiztli.js pero no crea su sonido con una sola pieza literal`); continue; }
   for (const m of t.matchAll(/\.(suena|mueve|seguir)\(\s*"([^"]+)"/g)) {
     const ev = piezas[0] + "/" + m[2];
