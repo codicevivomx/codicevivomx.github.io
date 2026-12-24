@@ -30,7 +30,7 @@ export function crearPieza({ id, datos, motores = [] }) {
   let conCiclo = false, abierta = false, firma = "";
 
   const P = {
-    id, datos, L, E, problemas, $, llenar,
+    id, datos, L, E, problemas, $, llenar, motores: /** @type {Record<string, any>} */ ({}),
     /** lo que ven Guíame, Tlamatini, la colección y las lecturas: E + lo que dice cada motor + las derivadas */
     estado() { const s = { ...E }; for (const c of conectores) Object.assign(s, c.estado?.()); return L.derivar(s); },
     /** EL ÚNICO lugar donde cambia el estado; quien quiera cambiarlo llama a poner() */
@@ -90,7 +90,7 @@ export function crearPieza({ id, datos, motores = [] }) {
   if ($("barra")) crearAjustes({ boton: $("barra") });
   for (const m of motores) { const c = m(P); if (c) conectores.push({ nombre: "propio", ...c }); }
   conectores.sort((a, b) => ORDEN.indexOf(a.nombre) - ORDEN.indexOf(b.nombre));
-  /** @type {any} */ (P).motores = Object.fromEntries(conectores.map((c) => [c.nombre, c]));
+  P.motores = Object.fromEntries(conectores.map((c) => [c.nombre, c]));
   for (const c of conectores) c.conectar?.();                          // ya están todos: aquí se buscan entre sí (P.motores)
   conCiclo = conectores.some((c) => c.paso || c.dibujar) || L.guiame.some((/** @type {any} */ p) => p.cadaCuadro);
 

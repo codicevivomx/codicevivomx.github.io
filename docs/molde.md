@@ -53,6 +53,14 @@ Con más detalle, cada conector (`kit/pieza/<motor>.js`) explica sus datos en su
 ## Lo que todavía no hace
 
 - La cámara es fija: sin girar ni acercar.
-- El único módulo de Ollin que conecta el comando es mecánica. Otro se conecta cambiando un renglón del `.js` de la pieza.
+- El comando solo conecta el módulo de fuerzas de Ollin. Para otro, cambia en el `.js` de la pieza lo que va en `conOllin`:
+
+| Tema | `modulos` | `calibracion` |
+|---|---|---|
+| Fuerzas, balanza, prensa | `[mecanica]` | `calibracion-mecanica.json` |
+| Calor, hervor, gas | `[termico]` | `calibracion.json` |
+| Mezclas y pH | `[termico, materia]` | `{ ...calibracion.json, ...calibracion-materia.json }` |
+| Lentes y enfoque | `[optica]` | `{}` |
+
 - La evidencia de errores y «Ponte a prueba» no están conectados.
 - La brasa, la flama y el tlacuache (regla 14) no están: esperan a que Gato apruebe cómo se ven.
