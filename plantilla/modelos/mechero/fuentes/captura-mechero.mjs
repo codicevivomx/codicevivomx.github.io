@@ -1404,7 +1404,7 @@ if (va("tubo")) { pasoVisto = "grupo tubo";
   for (let i = 0, t0 = Date.now(); Date.now() - t0 < 240000 && !hierve; i++) { await llevar({ x: dedo.x + (i % 2 ? -26 : 26), y: dedo.y }, 3, 40); if (i % 4 === 3) hierve = await Q("tubo_hierve"); }
   anota("tubo: moviéndolo de lado a lado en la flama, el agua hierve sin brincar", hierve && (await errores("tubo_quieto")) === antes, { hierve, c: await Q("tubo_c"), e: (await M("sesion()")).errores });
   { const c = await Q("tubo_c"), teb = await M('mq().mundo.ver("ambiente").ebullicion_agua_C');
-    anota("tubo: hierve al punto de ebullición del lugar (Ciudad de México, no a 100) y el aviso explica por qué", Math.abs(c - teb) < 1.5 && teb > 92 && teb < 93 && /Ciudad de México hierve a unos 92 °C/.test(await aviso()), { c, teb, aviso: await aviso() }); }
+    anota("tubo: hierve al punto de ebullición del lugar (Ciudad de México, no a 100) y el aviso explica por qué", Math.abs(c - teb) < 1.5 && teb > 92 && teb < 93 && /Ciudad de México hierve a unos 93 °C/.test(await aviso()), { c, teb, aviso: await aviso() }); }
   { const a = await P("tubo_fondo"), b = await P("tubo");
     anota("tubo: la mano no tapa el tubo ni el agua (lo protagonista)", !(await M(`tapaMano(${a.x}, ${a.y})`)) && !(await M(`tapaMano(${b.x}, ${b.y})`)), { a, b, agarre: await M("agarrePantalla()") }); }
   await foto("cel-tubo-hierve.png");

@@ -1,14 +1,20 @@
 {
-  "version": "1.0.0",
-  "fecha": "2026-12-16",
-  "por_omision": "tizapan-cdmx",
-  "nota": "Altitud de cada lugar para calcular la presión y el punto de ebullición sin internet. altitud_m es la de la localidad cabecera según INEGI (un punto de referencia, no el promedio de la ciudad); en las alcaldías, altitud_min_m y altitud_max_m son el intervalo de toda la demarcación. Un lugar con «verificar» no se ofrece en el selector, salvo el de por omisión.",
+  "version": "1.1.0",
+  "fecha": "2026-12-24",
+  "por_omision": "ciudad-de-mexico",
+  "nota": "Altitud de cada lugar para calcular la presión y el punto de ebullición sin internet. altitud_m es la de la localidad cabecera según INEGI (un punto de referencia, no el promedio de la ciudad); en las alcaldías, altitud_min_m y altitud_max_m son el intervalo de toda la demarcación. La Ciudad de México (el lugar por omisión) lleva la altitud general de la ciudad, aproximada: su fuente es «altitud_ciudad». Un lugar con «verificar» no se ofrece en el selector.",
   "fuentes": {
     "altitud": {
       "nombre": "INEGI. Censo de Población y Vivienda 2020. Principales resultados por localidad (ITER), columna ALTITUD",
       "url": "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/datosabiertos/iter/iter_00_cpv2020_csv.zip",
       "definicion": "«Altura a la que se encuentra una localidad, respecto al nivel medio del mar, expresada en metros.» (diccionario de datos del ITER)",
       "leida": "2026-12-16"
+    },
+    "altitud_ciudad": {
+      "nombre": "Gobierno de la Ciudad de México, «About Mexico City»",
+      "url": "https://mexicocity.cdmx.gob.mx/e/about/about-mexico-city/?lang=en",
+      "dice": "«the altitude is 2,240 meters (7,350 ft), although many parts of the city are somewhat higher»",
+      "leida": "2026-12-24"
     },
     "intervalo_alcaldias": {
       "nombre": "INEGI, Compendio de información geográfica municipal 2010 (un PDF por delegación)",
@@ -24,7 +30,7 @@
     }
   },
   "lugares": [
-    {"id":"tizapan-cdmx","nombre":"Tizapán, Álvaro Obregón","tipo":"escuela","estado":"Ciudad de México","altitud_m":2300,"aproximada":true,"verificar":"Altitud dada por Gato (≈ 2300 m). Ninguna fuente abierta da la de Tizapán; INEGI (ITER 2020) da 2309 m a la localidad «Álvaro Obregón», de la que forma parte. La diferencia mueve la ebullición 0.03 °C."},
+    {"id":"ciudad-de-mexico","nombre":"Ciudad de México","tipo":"entidad","estado":"Ciudad de México","altitud_m":2240,"aproximada":true},
     {"id":"cdmx-alvaro-obregon","nombre":"Álvaro Obregón","tipo":"alcaldia","estado":"Ciudad de México","altitud_m":2309,"altitud_min_m":2200,"altitud_max_m":3700},
     {"id":"cdmx-azcapotzalco","nombre":"Azcapotzalco","tipo":"alcaldia","estado":"Ciudad de México","altitud_m":2244,"altitud_min_m":2200,"altitud_max_m":2300},
     {"id":"cdmx-benito-juarez","nombre":"Benito Juárez","tipo":"alcaldia","estado":"Ciudad de México","altitud_m":2238,"altitud_min_m":2200,"altitud_max_m":2300},

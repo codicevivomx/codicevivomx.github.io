@@ -29,7 +29,7 @@ Un commit por paso, cada uno con su suite en verde. El orden va de lo que menos 
 4. **Ollin, la flama.** Una sola regla: el tipo de flama, el gas suelto, la llamarada y el apagado se leen de
    `M.ver("mechero")` y `M.cuando(…)`. Se hace en `quemador.js`, así que llega a separación y termómetro a la vez.
 5. **Ollin, el agua del tubo.** Tubo de borosilicato con su agua: calentar, hervir y enfriar salen de la mesa. Hierve a
-   92.4 °C en la CDMX, no a 100.
+   92.6 °C en la CDMX, no a 100.
 6. **Ollin, metal y porcelana.** Primero el alambre (el nicromo ya tiene dato). Pinzas y cápsula, solo cuando sus
    materiales lo tengan (ver riesgos).
 7. **Cierre.** Mono, las tres suites, medida en el cel de Gato y la receta escrita con lo que cambió en el camino.
@@ -125,7 +125,7 @@ de burbujas, vaho y vapor, que ahora dependen del punto de ebullición.
 
 | | Antes | Ciudad de México | Veracruz |
 |---|---|---|---|
-| Temperatura del hervor | 98 a 100 °C, fija | 92.4 °C | 100.0 °C |
+| Temperatura del hervor | 98 a 100 °C, fija | 92.6 °C | 100.0 °C |
 | Hierve, llave a la mitad | ≈ 12 s | 35.4 s | 38.7 s |
 | Hierve, llave al tope | ≈ 12 s | 20.8 s | sin tabla |
 | Se seca, llave al tope | nunca | 111 s | 113 s |
@@ -166,5 +166,5 @@ hollín y el brinco del agua (Ollin no los simula todavía), los textos y las pr
 
 1. **A:** cómo entra el aire que tiembla en el dibujo de Tlahcuilo.
 2. **Gato:** si el gas suelto se junta según cuánto se abrió la llave (tabla del paso 4) o sigue contando segundos.
-3. **Gato:** si el agua del tubo espera su tiempo real o se adelanta, y si está bien que hierva a 92.4 °C (CDMX).
+3. **Gato:** si el agua del tubo espera su tiempo real o se adelanta, y si está bien que hierva a 92.6 °C (CDMX).
 4. **D:** si acepta los datos de porcelana y acero inoxidable cuando C los traiga con fuente.

@@ -26,7 +26,7 @@ Probó pH, probeta, peso y masa (dinamómetro) y termómetro. Sus razones: **fal
 ## Cómo quedó
 
 - **Una sola fuente:** los misterios se editan en `contenido/misterios/misterios.json`; `revisar.mjs --piezas` los copia a cada pieza.
-- **Hervor:** sale de Ollin y del lugar elegido en Ajustes. Sin elegir, 92.4 °C (Ciudad de México), igual que el mechero. En la playa, «cerca de 100».
+- **Hervor:** sale de Ollin y del lugar elegido en Ajustes. Sin elegir, 92.6 °C (Ciudad de México), igual que el mechero. En la playa, «cerca de 100».
 - **Toda página con Tlamatini enlaza `kit/tlamatini.css`.** Sin él, el misterio sale con el estilo viejo.
 - **La unidad de B no necesita cambios:** lo nuevo es opcional.
 - **Termómetro:** mientras se lee una predicción o su comparación, el reloj ya no corre acelerado. Antes el vaso se secaba y se estrellaba.

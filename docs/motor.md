@@ -1644,7 +1644,7 @@ Hoy `version: 1` en un módulo no dice qué pasa cuando algo cambia. Cinco cosas
 | **API de piezas** (§4) | mayor.menor | `1.0` | las piezas y sus suites |
 | Núcleo y cada módulo | mayor.menor.parche | `termico 1.0.0` | reportes de falla |
 | **Cada tabla de datos** | número + fecha | `termico.json` 1 (15 dic 2026) | reportes; fichas de las piezas |
-| **Calibración** | fecha + escuela + instrumentos | `2027-01-20 · Técnica 11` | reportes; validación (§14) |
+| **Calibración** | fecha + escuela + instrumentos | `2027-01-20 · la escuela` | reportes; validación (§14) |
 
 **Reglas**
 
@@ -1987,7 +1987,7 @@ de C o esperan a que una pieza use el motor.
    se junta junto a la boca y se dispersa con τ = `gas_ventila_s` (4 s, supuesto). **Llamarada** (19 dic, térmico 1.3.0): cabe en el mismo modelo. Al
    prender, si el gas suelto ocupa 2.1 % o más (límite inferior del propano) de `flama.llamarada.volumen_L` (1 L junto a
    la boca, supuesto «verificar»), sale el evento `llamarada` con la fracción como dato y ese gas se quema. Con la
-   llave abierta sin prender se equilibra en 6.2 % en Tizapán (4.7 % al nivel del mar); con menos de un tercio de llave
+   llave abierta sin prender se equilibra en 6.2 % en la Ciudad de México (4.7 % al nivel del mar); con menos de un tercio de llave
    no pasa de 2.1 %. Es un
    evento: no tiene tamaño ni calor, y solo la prende la flama del propio quemador (un cerillo que pasa por la nube
    sin prender el mechero, todavía no). `M.ver("mechero").gas_inflamable` dice si prender ahora daría llamarada.
@@ -2017,14 +2017,14 @@ El punto de ebullición no es una constante: sale de la presión, y la presión 
   16 dic: `grc.nasa.gov/www/k-12/airplane/atmosmet.html`. Es la atmósfera «de libro»: el clima del día la mueve cerca
   de ±1 kPa (±0.3 °C en la ebullición). Una presión medida con barómetro manda: se da con `presion_kPa`.
 - **Presión → ebullición:** Antoine del NIST al revés (§1.4), el mismo tramo que usa el térmico.
-- **Por omisión: Tizapán, Álvaro Obregón, CDMX, ≈ 2300 m → 76.7 kPa → el agua hierve a 92.4 °C.** Los 2300 m los dio
-  Gato; ninguna fuente abierta da la altitud de Tizapán (INEGI da 2309 m a la localidad «Álvaro Obregón», de la que
-  forma parte; la diferencia mueve la ebullición 0.03 °C). Queda marcado «verificar» en la tabla.
+- **Por omisión: Ciudad de México, 2240 m → 77.2 kPa → el agua hierve a 92.6 °C.** Es la altitud general de la ciudad
+  (Gobierno de la Ciudad de México, «About Mexico City», leída el 24 dic 2026). Va como aproximada: muchas partes están
+  más altas. Quien quiera más precisión elige su alcaldía o escribe la altitud.
 - **Tabla de lugares** (`kit/ollin/datos/lugares.json`, viaja con la página, sin internet): las 16 alcaldías de la
   CDMX, las 31 capitales de los estados y 30 ciudades más. Altitud: INEGI, Censo 2020, resultados por localidad
   (ITER), columna ALTITUD (la del punto de referencia de la localidad, no el promedio de la ciudad). Las alcaldías
-  traen además el intervalo de toda la demarcación (INEGI, Compendio 2010): Álvaro Obregón va de 2200 a 3700 m, así
-  que dentro de una misma alcaldía la ebullición cambia hasta 5 °C. **Puerto Vallarta quedó fuera del selector:**
+  traen además el intervalo de toda la demarcación (INEGI, Compendio 2010): Tlalpan va de 2200 a 3900 m, así que
+  dentro de una misma alcaldía la ebullición cambia casi 6 °C. **Puerto Vallarta quedó fuera del selector:**
   el archivo de INEGI le da 101 m y es una ciudad costera («verificar»).
 - **Selector «¿Dónde estás?»** (`kit/ollin/donde.js` y `donde.css`): lista agrupada, «Otra altitud…», temperatura del
   salón y la lectura «aquí el agua hierve a …». Avisa a la página con `alCambiar`, y la página llama

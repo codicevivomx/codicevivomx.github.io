@@ -244,7 +244,7 @@ Dejas una olla destapada en la lumbre. El agua hierve y hierve. Si la dejas más
 
 Al comparar lee: «En un lugar alto, el aire aprieta menos el agua. Por eso hierve a menos grados. En la playa hierve cerca de 100.»
 
-En la pieza: El agua hierve a unos 92 °C, igual que en el mechero. El número sale de la altura del lugar elegido en Ajustes; sin elegir, la Ciudad de México. Si el lugar está cerca del nivel del mar, esta pregunta no sale.
+En la pieza: El agua hierve a unos 93 °C, igual que en el mechero. El número sale de la altura del lugar elegido en Ajustes; sin elegir, la Ciudad de México. Si el lugar está cerca del nivel del mar, esta pregunta no sale.
 
 **Cuando el agua ya esté hirviendo, vas a dejar la flama igual. ¿Qué hará el termómetro?**
 
@@ -254,7 +254,7 @@ En la pieza: El agua hierve a unos 92 °C, igual que en el mechero. El número s
 
 Al comparar lee: «Al hervir, el calor ya no sube la temperatura: convierte el agua en vapor. Por eso el agua de esa olla nunca llega a 200 grados.»
 
-En la pieza: El agua sube hasta unos 92 °C y ahí se queda mientras hierve. Cerca del mar, hasta cerca de 100.
+En la pieza: El agua sube hasta unos 93 °C y ahí se queda mientras hierve. Cerca del mar, hasta cerca de 100.
 
 **SEP** · Física, p. 66: Estados de agregación de la materia.
 - Experimenta e interpreta los modelos atómicos y de partículas al proponer hipótesis que expliquen los tres estados de la materia, sus propiedades físicas como la temperatura de fusión, ebullición, densidad, entre otros.
@@ -266,4 +266,4 @@ En la pieza: El agua sube hasta unos 92 °C y ahí se queda mientras hierve. Cer
 - En lugares altos hierve a menos de 100 °C: a unos 3000 m, cerca de 90 °C: [OpenStax, Chemistry 2e, 10.3 Phase Transitions](https://openstax.org/books/chemistry-2e/pages/10-3-phase-transitions); [J. M. Viñas, Punto de ebullición y altitud (Divulgameteo)](https://www.divulgameteo.es/archivos/articulos/misarticulos/Punto-ebulllicion-altitud-134.pdf)
 - La Ciudad de México está a 2,240 m sobre el nivel del mar: [Wikipedia (en), Mexico City: altitud](https://en.wikipedia.org/wiki/Mexico_City)
 
-**Ojo:** Los 92.4 °C son un cálculo con la altura del lugar (atmósfera estándar y tabla de vapor), no una medida. La pregunta solo dice «antes de 100», y eso sí tiene fuente.
+**Ojo:** Los 92.6 °C son un cálculo con la altura del lugar (atmósfera estándar y tabla de vapor), no una medida. La pregunta solo dice «antes de 100», y eso sí tiene fuente.
