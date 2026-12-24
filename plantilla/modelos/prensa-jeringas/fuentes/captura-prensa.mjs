@@ -230,6 +230,7 @@ if (va("errores")) {
   // doblada
   await limpio(LISTO); await vista("completa");
   let pm = null, bm = null;
+  await hastaQue(async () => !(await T("viajando()")), 4000);      // como en los demás casos: primero termina de acomodarse la cámara
   { const p = pm = await P("manguera"); if (p) { bm = await evalua(`__prensa.bajo(${p.x}, ${p.y})?.control ?? null`); await arrastrar(p.x, p.y, 40, 0, 8); } await quieto(); }
   anota("arrastrar la manguera de lado la dobla: el agua no pasa; se cuenta", (await E("manguera")) === "doblada" && (await errores("manguera_doblada")) === 1, { pm, bm, manguera: await E("manguera") });
   await foto("cel-error-doblada.png");

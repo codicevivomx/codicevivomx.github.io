@@ -20,6 +20,7 @@ import { crearSenal } from "../kit/senal.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { leer as leerAjuste } from "../kit/ajustes.js";
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
@@ -404,7 +405,8 @@ function crearPintor(cargador) {
     },
     alCambiar: rearmar,
   });
-  TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+  // el enlace manda; si no trae calidad, la guardada en Ajustes (la calidad no conoce «deluxe»: su base es alta)
+  TLA.eleccion = (new URLSearchParams(location.search).get("calidad") || leerAjuste("calidad")) === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
   renderer.domElement.addEventListener("webglcontextlost", () => TLA.contextoPerdido());
   renderer.domElement.addEventListener("webglcontextrestored", () => { TLA.contextoDevuelto(); cambio(); });
 }
@@ -1227,10 +1229,17 @@ function controlDe(o) {
   }
   return null;
 }
+// la manguera mide unos 4 px de lejos: conectada, se agarra aunque el dedo caiga a 18 px de ella
+function cercaManguera(ev) {
+  if (E.punta !== "grande" || !MANG.curva) return null;
+  let dm = 18, punto = null;
+  for (let k = 4; k <= 36; k++) { const m = MANG.curva.getPoint(k / 40), p = aPantalla(m), d = Math.hypot(p.x - ev.clientX, p.y - ev.clientY); if (d < dm) { dm = d; punto = m; } }
+  return punto && { control: "manguera", punto, objeto: null };
+}
 function bajoElDedo(ev) {
   rayo(ev);
   const hs = rc.intersectObjects([...tocables, ...zonas], false).filter((h) => visibleDe(h.object) || zonas.includes(h.object) && visibleDe(h.object.parent));
-  if (!hs.length) return null;
+  if (!hs.length) return cercaManguera(ev);
   // la punta de la manguera y los apoyos de los émbolos ganan si están a menos de 2 cm del primer impacto (son chicos)
   const primero = hs[0].distance;
   const pref = ["punta", "embolo_chico", "embolo_salida", "carga", "plato", "cilindro"];
@@ -1242,6 +1251,7 @@ function bajoElDedo(ev) {
   const directo = hs.map((h) => controlDe(h.object)).find(Boolean);
   const chico = cercanoEnPantalla(ev, CHICOS, directo === "manguera" ? 12 : 28);
   if (chico) return chico;
+  const mg = directo ? null : cercaManguera(ev); if (mg) return mg;
   for (const h of hs) { const c = controlDe(h.object); if (c) return { control: c, punto: h.point, objeto: h.object }; }
   return cercanoEnPantalla(ev, GRANDES);
 }
