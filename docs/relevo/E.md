@@ -37,7 +37,11 @@ Turnos: una prueba pesada a la vez. Blender sigue en pausa. Si C: baja de 20 GB,
 | Desde arriba, la liga tenía las puntas quebradas | Se dibuja por ángulo |
 | El dibujo no descansaba por las burbujas pegadas | Ya no cuentan; la luz se aquieta sin brincar |
 
-**Segunda corrida, formada en la fila:** cuatro tamaños, teclado (`TECLADO=si`), «reducir movimiento» (`QUIETO=si`), `calidad=ligera` y lectura. **Hasta que pase y se mire, todo lo de la tabla está sin ver en la práctica.**
+**Segunda corrida (17:04, commit `d06298b9`):** todo lo de la tabla visto en captura y bien. Pasan los cuatro tamaños, el teclado, `calidad=ligera` y la
+lectura completa. Desde cero, el agua se ve a los 5 s. Falló una cosa: con «reducir movimiento» el dibujo no descansaba.
+
+**Tercera corrida, formada en la fila (sin ver):** eso, el aviso que tapaba la liga al tocar su número, y «Mi cuaderno», que en proyector rozaba el segundo tubo.
+También graba la piedra entrando rápido al agua, para verla cuadro por cuadro, y hace la práctica sin tarjeta gráfica.
 
 **Nadie lo ha comprobado:** el sonido, un celular de verdad, y los cuadros por segundo en un equipo sin tarjeta.
 

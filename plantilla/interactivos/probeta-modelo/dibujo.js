@@ -25,7 +25,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   // ---- dónde queda cada cosa: el hueco libre entre los textos, y de ahí la cámara
   function medir() {
     W = innerWidth; H = innerHeight; const ancha = W >= 900, d = P.$("dice").getBoundingClientRect(), b = ["sigue", "sigue2"].map(P.$).filter((x) => !x.hidden).map((x) => x.getBoundingClientRect().top), f = P.$("ficha0").hidden ? 0 : P.$("ficha0").offsetHeight + 10;
-    hueco = ancha ? { ox: W * 0.62, oy: 0, arriba: 12, abajo: H - 12 - f } : { ox: W / 2, oy: 0, arriba: d.bottom - 10, abajo: Math.min(H - 14, ...b.map((x) => x - 10)) - f }; hueco.oy = (hueco.arriba + hueco.abajo) / 2; despierta();
+    hueco = ancha ? { ox: W * 0.595, oy: 0, arriba: 12, abajo: H - 12 - f } : { ox: W / 2, oy: 0, arriba: d.bottom - 10, abajo: Math.min(H - 14, ...b.map((x) => x - 10)) - f }; hueco.oy = (hueco.arriba + hueco.abajo) / 2; despierta();
   }
   function ajustar() {
     const r = devicePixelRatio || 1, d = (Q.nivel === "alta" ? Math.max(1.6, Math.min(r, Q.dpr())) : Math.min(r, Q.dpr())) * (Q.nivel === "ligera" ? 0.75 : 1);
@@ -125,9 +125,9 @@ export const conDibujo = () => (/** @type {any} */ P) => {
     dibujar(ahora) {
       const dt = Math.min(0.05, (ahora - antes) / 1000 || 0.016); antes = ahora; if (!W) return;
       const T = tubos(), v = paso(), m = meta(T, v), nuevo = !cam || quieto();
-      const vivo = nuevo || Math.abs(m.k - k) > 0.05 || Math.abs(m.y - /** @type {any} */ (cam).y) > 0.003 || Math.abs(m.x - /** @type {any} */ (cam).x) > 0.003 || Math.abs(P.E.ojos - alto) > 0.03 || burbujas.some((b) => b.espera <= 0) || gotas.length
+      const vivo = !cam || Math.abs(m.k - k) > 0.05 || Math.abs(m.y - /** @type {any} */ (cam).y) > 0.003 || Math.abs(m.x - /** @type {any} */ (cam).x) > 0.003 || Math.abs(P.E.ojos - alto) > 0.03 || burbujas.some((b) => b.espera <= 0) || gotas.length
         || T.some((t) => Math.abs(t.c.vy) > 0.01 || Math.abs(t.c.giro) > 0.002 || Math.max(...ola(t.id).o.map(Math.abs)) > 0.0015) || (!quieto() && (v.flecha || v.ojo || v.elige || (v.marca && !P.motores.mano?.toco)));
-      if (vivo && !(quieto() && cam && !sucio && !burbujas.length && Math.abs(m.k - k) < 0.05)) ocupado = ahora;
+      if (vivo) ocupado = ahora;
       sucio = ahora - ocupado < 1000; if (!sucio) return;
       ritmo += ((vivo ? 1 : 0) - ritmo) * (1 - Math.exp(-dt * 5)); reloj += dt * ritmo;      // la luz del agua se va quedando quieta; al volver sigue donde iba, sin brincar
       if (nuevo) { cam = { x: m.x, y: m.y }; k = m.k; alto = P.E.ojos; } else { const c = /** @type {any} */ (cam), a = 1 - Math.exp(-dt * (app.dataset.calma ? 2.2 : 5)), b = 1 - Math.exp(-dt * (P.motores.mano?.enOjo ? 22 : 4)); c.x += (m.x - c.x) * a; c.y += (m.y - c.y) * a; k += (m.k - k) * a; alto += (P.E.ojos - alto) * b; }
