@@ -4,7 +4,7 @@
 //     node plantilla/modelos/prensa-jeringas/fuentes/captura-prensa.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\prensa-capturas)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ (por defecto plantilla/interactivos/) · CALIDAD=ligera|media|alta
-//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras
+//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras | niveles | tlamatini
 // Imprime una línea por prueba («ok …» o «FALLA …») y al final «N de M pruebas bien». Tope: 25 min.
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (la punta al vaso, llenar, sacar el aire, conectar,
 // al tope, la pesa al platillo, empujar), cada error con su consecuencia y su conteo, Guíame completa (40 pasos) con toques y
@@ -17,6 +17,9 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { PIEZAS } from "./armar-paquetes.mjs";
+import { huellaDe, NIVELES } from "../../kit-instrumentos/fuentes/juntar-paquetes.mjs";
+import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 import { rutaServida } from "../../kit-instrumentos/fuentes/ruta-servida.mjs";
@@ -148,6 +151,8 @@ async function leerN() { await hastaQue(() => T("discoQuieto()"), 10000); return
   const igual = (a, b) => { try { return readFileSync(a).equals(readFileSync(b)); } catch { return false; } };
   const malas = COPIAS.filter(([de, a]) => !igual(de, join(PAGINA, a))).map(([, a]) => a);
   anota("la página trae copias idénticas de los datos, la portada y los 4 .glb", malas.length === 0, { malas });
+  const H = JSON.parse(readFileSync(join(PAGINA, "niveles.json"), "utf8")).huellas, viejos = NIVELES.filter((n) => H[n] !== huellaDe(PIEZAS, n));
+  anota("los paquetes de los tres niveles salen de los modelos de hoy (si no: node armar-paquetes.mjs)", !viejos.length, { viejos });
 }
 
 // SONDA="expresión": abre el cel, evalúa y sale (para depurar)
@@ -290,6 +295,7 @@ async function guiaCompleta(ancho, alto) {
   const r = REV.resumen(); REV = null;
   anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 20, r);
 }
+const TLA = pruebaTlamatini({ evalua, gancho: "__prensa", anota, foto: (n) => foto(`${n}.png`) });
 async function guiaCompleta0(ancho, alto) {
   await abrir(ancho, alto, true, undefined, 3);
   const listas0 = await T("guiasListas()");
@@ -310,10 +316,12 @@ async function guiaCompleta0(ancho, alto) {
   await paso("leer_chica"); await escribir(await regla(5));
   await paso("regla"); await arrastrarDe("regla", "entre");
   await paso("leer_grande"); await escribir(await regla(20));
+  await TLA.predice("recorrido", 1, `${ancho}: `);
   await paso("empujar"); await deslizar("embolo_chico", 0, 44, 45);
   await paso("leer_grande2"); await escribir(await regla(20));
   await paso("leer_chica2"); await escribir(await regla(5));
   await paso("comparar"); await elegir("Chico: recorre");
+  await TLA.compara("recorrido", 2, { nombre: `${ancho}: `, guardar: ancho === 390 });
   await paso("regresar"); await deslizar("embolo_chico", 5, 40, 40);
   await paso("quitar"); await arrastrarDe("carga", "mesa_carga");
   await paso("desconectar"); await arrastrarDe("punta", "mesa_punta");
@@ -326,8 +334,10 @@ async function guiaCompleta0(ancho, alto) {
   await paso("cuanto"); await elegir("Menos");
   await paso("colgar"); await arrastrarDe("cilindro", "gancho", 20);
   await paso("peso_aire"); await escribir(await leerN());
+  await TLA.predice("en_el_agua", 1, `${ancho}: `);
   await paso("sumergir"); await deslizar("pinza", await T("pinzaSumergida()"), 30, 40);
   await paso("peso_agua"); await escribir(await leerN());
+  await TLA.compara("en_el_agua", 2, { nombre: `${ancho}: ` });
   await paso("empuje"); await escribir(+((await E("lect_aire_N")) - (await E("lect_agua_N"))).toFixed(2));
   await paso("aparatos");
   for (const a of await T("L.datos.resultado.aparatos")) for (let k = 0; k < (a.principio === "Pascal" ? 1 : 2); k++) {
@@ -368,7 +378,7 @@ if (va("guia")) {
   anota("la tabla anota las cuatro lecturas y los dos recorridos", /bajó \d+/.test(filas) && /subió \d+/.test(filas), { filas });
   await foto("cel390-tabla.png");
 }
-if (va("anchos")) for (const [a, h] of [[360, 800], [412, 915]]) await guiaCompleta(a, h);
+if (va("anchos")) for (const [a, h] of JSON.parse(process.env.ANCHOS || "[[360,800],[412,915]]")) await guiaCompleta(a, h);
 
 // ---------------------------------------------------------------- Conocer
 if (va("conocer")) {
@@ -446,6 +456,35 @@ if (va("extras")) {
   await foto("cel-alternativos.png");
   await evalua("document.getElementById('b-sonido').click()"); await w(300);
   anota("el botón de sonido lo prende", await evalua("__prensa.sonido()"));
+}
+
+// ---------------------------------------------------------------- Tlamatini y Amatl: el misterio al abrir y el cuaderno
+if (va("tlamatini")) { await abrir(433, 960, true, "?bienvenida=0"); await evalua("document.getElementById('empezar').click()"); await TLA.misterio("cel-misterio"); }
+
+// ---------------------------------------------------------------- Tlahcuilo: la misma práctica en los tres niveles (cel de 433 px)
+if (va("niveles")) {
+  for (const n of NIVELES) {
+    await abrir(433, 960, true, `?captura=1&calidad=${n}`);
+    await hastaQue(async () => (await T("tla().nivel")) === n && !(await T("tla().cambiando")), 12000); await w(400);
+    anota(`${n}: la mesa se dibuja en su nivel`, (await T("tla().nivel")) === n, { nivel: await T("tla().nivel"), historia: (await T("tla().historia")).map((h) => `${h.que} ${h.nivel || ""}`) });
+    await foto(`nivel-${n}-mesa.png`);
+    await limpio(LISTO); await vista("chico"); await foto(`nivel-${n}-jeringas.png`);
+    const h0 = await T("estado().h_salida_mm"); await deslizar("embolo_chico", 0, 44, 45);
+    const sube = (await T("estado().h_salida_mm")) - h0;
+    anota(`${n}: con el dedo se empuja y la pesa sube 15.8 mm`, Math.abs(sube - 15.8) < 1.2 && (await E("carga_en")) === "platillo", { sube: +sube.toFixed(1) });
+    await foto(`nivel-${n}-empujado.png`);
+    await limpio({ colgado: true }); await vista("pinza"); await deslizar("pinza", await T("pinzaSumergida()"), 30, 40);
+    const N = await leerN();
+    anota(`${n}: el cilindro dentro del agua marca 0.41 N`, Math.abs(N - 0.41) < 0.015, { N });
+    await vista("vaso_arq"); await foto(`nivel-${n}-agua.png`);
+  }
+  await abrir(433, 960, true, "?captura=1"); await limpio({ ...LISTO, embolo_chico_mL: 3, agua_chica_mL: 3, agua_salida_mL: 7 });
+  const antes = await T("estado()");
+  for (const n of ["ligera", "deluxe", "alta"]) {
+    await evalua(`(__prensa.tla().elegir("${n}"), true)`); await hastaQue(async () => (await T("tla().nivel")) === n && !(await T("tla().cambiando")), 12000);
+    const s = await T("estado()");
+    anota(`cambiar a ${n} a media práctica no mueve nada`, (await T("tla().nivel")) === n && s.carga_en === "platillo" && Math.abs(s.h_salida_mm - antes.h_salida_mm) < 0.01 && Math.abs(s.h_chico_mm - antes.h_chico_mm) < 0.01, { nivel: await T("tla().nivel"), h: s.h_salida_mm });
+  }
 }
 
 console.log("\n" + res.filter((r) => r.ok).length + " de " + res.length + " pruebas bien");

@@ -1,8 +1,8 @@
 // Prensa hidráulica de jeringas (fis-6), hecha con el kit (../kit/), como la separación y el dinamómetro. En la mesa: la base
-// de madera con la jeringa chica (5 mL) y la grande (20 mL) en sus abrazaderas (prensa-jeringas.glb), la manguera (la dibuja
-// esta página como tubo flexible), un vaso con agua azul para llenar (vaso.glb), el trapo, la pesa de 100 g, la regla y las
-// jeringas de 10 y 50 mL de repuesto, acostadas. Atrás a la derecha, para Arquímedes: el soporte (soporte.glb) con el
-// dinamómetro (dinamometro.glb) colgado de su pinza, otro vaso con 200 mL de agua y el cilindro de aluminio.
+// de madera con la jeringa chica (5 mL) y la grande (20 mL) en sus abrazaderas, la manguera (la dibuja esta página como tubo
+// flexible), un vaso con agua azul para llenar, el trapo, la pesa de 100 g, la regla y las jeringas de 10 y 50 mL de repuesto,
+// acostadas. Atrás a la derecha, para Arquímedes: el soporte con el dinamómetro colgado de su pinza, otro vaso con 200 mL de
+// agua y el cilindro de aluminio. Todos los modelos llegan juntos en mesa-{nivel}.glb (Tlahcuilo).
 // Datos (partes, controles, Guíame, errores, preguntas y retos): prensa-jeringas.json, copia de
 // plantilla/datos-instrumentos/prensa-jeringas.json, leído por ../kit/datos.js.
 //
@@ -18,29 +18,37 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { crearCamara } from "../kit/camara.js";
 import { crearSenal } from "../kit/senal.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
-import { sonar, alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { crearSonido } from "../kit/caquiztli.js";
+import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
+import { crearHallazgos } from "../mechero/hallazgos.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { campoRespuesta } from "../kit/respuesta.js";
-import { crearResorte } from "../kit/movimiento.js";
+import { leerTacto } from "../kit/tacto.js";
+import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
+import { crearTlahcuilo } from "../kit/tlahcuilo.js";
+import { conTintaLimpia } from "../separacion/tinta-deluxe.js";
+import { crearFuerzas } from "./fuerzas.js";
+import niveles from "./niveles.json" with { type: "json" };
+import tactoDatos from "./tacto.json" with { type: "json" };
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
-import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
+import { crearCalidad, contornosChicos } from "../kit/calidad.js";
 import { crearEncuadre } from "../encuadre-piezas/encuadre.js";
-import { preparar, tocar as suena } from "../sonidos-piezas/sonidos.js";   // émbolo, burbuja, manguera y trapo: cada uno su sonido
-preparar(["embolo", "burbuja", "manguera", "trapo"]);
 instalarAvisos("prensa-jeringas");
+// Caquiztli: la página dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js)
+const SON = crearSonido({ pieza: "prensa", paso: () => (GUIAME?.G.activa ? L.guiame[GUIAME.G.paso]?.titulo ?? null : null) });
 
 const $ = (id) => document.getElementById(id);
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const suave = (k) => k * k * (3 - 2 * k);
 const CAPTURA = new URLSearchParams(location.search).get("captura");
-const MODELOS = ["prensa-jeringas", "dinamometro", "soporte", "vaso"];
-const modelosPrevios = MODELOS.map((n) => fetch(`${n}.glb`).then((r) => { if (!r.ok) throw new Error(`modelo ${n}`); return r.arrayBuffer(); }));
+const mesaPrevia = fetch(niveles.niveles.ligera.archivo).then((r) => { if (!r.ok) throw new Error("modelo de la mesa"); return r.arrayBuffer(); });
 const datosPrevios = cargarDatos("prensa-jeringas.json");
 const bienvenida = (o) => import("../kit/bienvenida.js").then((m) => m.bienvenida(o)).catch((err) => reportar(err, "bienvenida"));
 
@@ -48,10 +56,10 @@ const bienvenida = (o) => import("../kit/bienvenida.js").then((m) => m.bienvenid
 // Las jeringas: mm de escala por mL (π d² ÷ 4 con los Ø leídos), radio exterior, punta (local al barril: su pivote es la raya
 // de 0), largo del sello al apoyo, cilindro y hasta dónde está graduada (prensa-jeringas/datos.json).
 const JER = {
-  5: { mm: 8.214, ro: 0.00685, punta: -0.0142, apoyo: 0.0848, cil: 0.0738, grad: 6, b: "barril_chico", e: "embolo_chico", a: "agua_chica", area: 1.217 },
-  10: { mm: 5.036, ro: 0.00865, punta: -0.0142, apoyo: 0.0963, cil: 0.0853, grad: 12, b: "barril_diez", e: "embolo_diez", a: "agua_diez", area: 1.986 },
-  20: { mm: 3.167, ro: 0.010775, punta: -0.0137, apoyo: 0.1134, cil: 0.1024, grad: 24, b: "barril_grande", e: "embolo_grande", a: "agua_grande", area: 3.157 },
-  50: { mm: 1.514, ro: 0.01545, punta: -0.0138, apoyo: 0.116, cil: 0.105, grad: 60, b: "barril_cincuenta", e: "embolo_cincuenta", a: "agua_cincuenta", area: 6.605 },
+  5: { d: 12.45, mm: 8.214, ro: 0.00685, punta: -0.0142, apoyo: 0.0848, cil: 0.0738, grad: 6, b: "barril_chico", e: "embolo_chico", a: "agua_chica", area: 1.217 },
+  10: { d: 15.9, mm: 5.036, ro: 0.00865, punta: -0.0142, apoyo: 0.0963, cil: 0.0853, grad: 12, b: "barril_diez", e: "embolo_diez", a: "agua_diez", area: 1.986 },
+  20: { d: 20.05, mm: 3.167, ro: 0.010775, punta: -0.0137, apoyo: 0.1134, cil: 0.1024, grad: 24, b: "barril_grande", e: "embolo_grande", a: "agua_grande", area: 3.157 },
+  50: { d: 29, mm: 1.514, ro: 0.01545, punta: -0.0138, apoyo: 0.116, cil: 0.105, grad: 60, b: "barril_cincuenta", e: "embolo_cincuenta", a: "agua_cincuenta", area: 6.605 },
 };
 const PRE = "prensa_jeringas_";
 const Z0 = 0.06, X_CHICA = -0.022, X_GRANDE = 0.052, Z_RESP = -0.02, Y_ABRAZ = 0.1465;
@@ -60,6 +68,7 @@ const VOL_MANGUERA = 3.0;                            // mL: ≈ 24 cm de manguer
 const RAPIDEZ_MAX = 60;                              // mm/s: más rápido es «de golpe» (verificar)
 const DESCENTRADA = 0.008;                           // m del centro del platillo
 const PATM = 101.3, FRICCION_N = 5.5;                // kPa · N (fricción del émbolo de salida: verificar)
+const cabe = (k) => (JER[k].cil - 0.007) * 1000 / JER[k].mm;   // mL: hasta dónde llega el émbolo sin salirse de su barril
 const MASA_CARGA = 0.11;                             // kg: pesa de 100 g + platillo de 10 g (verificar el platillo)
 const VASO = { x: -0.115, z: 0.118 };                 // vaso con agua azul (para llenar)
 const TRAPO_BASE = V3(0, 0, 0.096);                  // trapo extendido al frente de la base
@@ -67,7 +76,7 @@ const CARGA_MESA = V3(0.078, 0, 0.082), PLATO_MESA = V3(0.15, 0.003, 0.018);
 const REGLA_X = { chica: -0.072, entre: 0.013 };
 const SOPORTE = { x: 0.205, z: -0.125 };             // eje del dinamómetro (y del vaso de Arquímedes)
 const M_POR_N = 0.02, GANCHO0 = 0.1 - 0.262, GANCHO_L = 0.016;
-const PESO_AL_N = 0.65, EMPUJE_AL_N = 0.2405, VOL_CIL = 24.54e-6, AREA_VASO = 3.26e-3;   // dinamometro.json · vaso.json
+const MASA_AL_G = 66.3, EMPUJE_AL_N = 0.2405, VOL_CIL = 24.54e-6, AREA_VASO = 3.26e-3;   // dinamometro.json · vaso.json
 const TABLA_VASO = [[0, 0.0026], [25, 0.01084], [50, 0.01852], [75, 0.02619], [100, 0.03387], [125, 0.04154], [150, 0.04922], [175, 0.05689], [200, 0.06457], [225, 0.07224], [250, 0.07992]];
 function nivelVaso(mL) {
   for (let i = 1; i < TABLA_VASO.length; i++) if (mL <= TABLA_VASO[i][0]) { const [a, ya] = TABLA_VASO[i - 1], [b, yb] = TABLA_VASO[i]; return ya + (yb - ya) * (mL - a) / (b - a); }
@@ -106,13 +115,18 @@ function pulso(v, ms = 1600) { E[v] = true; clearTimeout(pulsos[v]); pulsos[v] =
 const S = () => E.jeringa_salida;
 const conectada = () => E.punta === "grande" && (E.manguera === "bien" || E.manguera === "floja") && E.salida_en === "abrazadera";
 const conPesa = () => E.carga_en === "platillo" && E.plato_en === S() && E.salida_en === "abrazadera";
-function presionKPa() { return ((conPesa() ? MASA_CARGA * 9.8 : 0) + FRICCION_N) / (JER[S()].area * 1e-4) / 1000; }
-function lecturaN() {
-  if (!E.colgado) return 0;
-  let l = PESO_AL_N - EMPUJE_AL_N * E.fraccion_sumergida;
-  if (E.toca_fondo) l *= limitar(1 - DIN.hundido / 0.008, 0, 1);   // el fondo lo sostiene: marca menos
-  return l;
-}
+// Ollin (fuerzas.js): lo que pasa con el agua de las jeringas y con el resorte del dinamómetro
+const F = crearFuerzas({
+  jeringas: Object.fromEntries(Object.entries(JER).map(([k, j]) => [k, { d_mm: j.d, cabe_mL: cabe(k) }])),
+  cilindro: { masa_g: MASA_AL_G, empuje_N: EMPUJE_AL_N }, patm_kPa: PATM, friccion_N: FRICCION_N,
+  alTope(lado, rapidez) { if (lado > 0) { SON.suena("resorte.tope", { fuerza: limitar(0.35 + rapidez / 600, 0, 1) }); vibrar(25); } },
+  alFallar: (err) => reportar(err, "ollin"),
+});
+/** a Ollin: qué hay en las dos jeringas y en el platillo (si nada cambió, no hace nada) */
+function alAgua() { F.prensa({ jeringa: S(), chica_mL: E.agua_chica_mL + E.aire_mL, salida_mL: E.agua_salida_mL + E.aire_salida_mL, carga_g: E.carga_en === "platillo" ? MASA_CARGA * 1000 : 0 }); return F.ver(); }
+/** a Ollin: si cuelga el cilindro, cuánto está dentro del agua y cuánto le falta para tocar el fondo */
+const alResorte = () => ({ colgado: E.colgado, sumergido: E.fraccion_sumergida, baja_m: DIN.tubo ? pinzaY() + DIN.TUBO_DY + DIN.IND0 + GANCHO0 - (DIN.alto - DIN.SOLAPE) - (DIN.vasoY + 0.0026) : 1 });
+const lecturaN = () => F.dina().lectura_N;
 function estado() {
   const s = {};
   for (const k of Object.keys(INICIAL)) s[k] = E[k];
@@ -121,9 +135,12 @@ function estado() {
 const FORMULAS = {
   mm_por_mL_salida: (s) => JER[s.jeringa_salida]?.mm || 3.167,
   h_salida_mm: (s) => (s.agua_salida_mL + s.aire_salida_mL) * (JER[s.jeringa_salida]?.mm || 3.167),
-  area_salida_cm2: (s) => JER[s.jeringa_salida]?.area || 3.157,
-  fuerza_salida_N: (s) => (s.carga_en === "platillo" ? MASA_CARGA * 9.8 : 0),
-  presion_kPa: (s) => (s.carga_en === "platillo" ? MASA_CARGA * 9.8 / (JER[s.jeringa_salida].area * 1e-4) / 1000 : 0),
+  // de Ollin
+  area_salida_cm2: () => (alAgua(), F.area()),
+  fuerza_salida_N: () => alAgua().fuerza_carga_N,
+  presion_kPa: () => alAgua().presion_kPa,
+  multiplica: () => alAgua().ventaja,
+  fuerza_entrada_ideal_N: () => alAgua().fuerza_dedo_N,
   bajo_chico_mm: () => (P.h_conectar ? (P.h_conectar.chico - E.embolo_chico_mL * JER[5].mm) : 0),
   subio_grande_mm: () => (P.h_conectar ? ((E.agua_salida_mL + E.aire_salida_mL) * JER[S()].mm - P.h_conectar.salida) : 0),
   lectura_N: () => lecturaN(),
@@ -133,9 +150,11 @@ const FORMULAS = {
 // ---------------------------------------------------------------- escena
 // calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución, el suavizado, las texturas y el contorno
 // de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
+let TLA = null;                                      // Tlahcuilo: el dibujo de la mesa en sus tres niveles (crearPintor)
 const CAL = crearCalidad({ alCambiar: (p, Q) => {
   renderer.setPixelRatio(Q.dpr());
-  if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
+  TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad");     // cambia de malla y de material, sin recargar
+  if (escena.children.length) tintaPropia();
   ajustar(); cambio();
 } });
 const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true, preserveDrawingBuffer: CAPTURA === "portada" });
@@ -297,16 +316,14 @@ function gancho() {                                   // gancho de alambre: de l
   return g;
 }
 // Arquímedes: soporte con su pinza, dinamómetro colgado, vaso con 200 mL y el cilindro de aluminio
-const DIN = { tubo: null, indicador: null, resorte: null, cil: null, gancho: null, IND0: 0, TUBO_DY: 0, SOLAPE: 0, alto: 0.05, casa: V3(), vasoY: 0, hundido: 0, anim: null, PIZA0: 0.46 };
-const DISCO = crearResorte({ frecuencia: 1.9, amortiguamiento: 0.2, min: -0.2, max: 5.4, alTope: (f) => { sonar.tope(f); vibrar(25); } });
-let tQuietoD = 0, discoQuieto = true;
-const yDisco = () => (DIN.tubo ? DIN.tubo.getWorldPosition(V3()).y + DIN.IND0 - M_POR_N * DISCO.x : 0.3);
+const DIN = { tubo: null, indicador: null, resorte: null, cil: null, gancho: null, IND0: 0, TUBO_DY: 0, SOLAPE: 0, alto: 0.05, casa: V3(), vasoY: 0, anim: null };
+F.arquimedes(alResorte());
+const yDisco = () => (DIN.tubo ? DIN.tubo.getWorldPosition(V3()).y + DIN.IND0 - M_POR_N * lecturaN() : 0.3);
 function prepararArquimedes(gD, gS, vasoA) {
-  gS.position.set(SOPORTE.x, 0, SOPORTE.z); escena.add(gS);
-  N.soporte_anillo.visible = false;
+  gS.position.set(SOPORTE.x, 0, SOPORTE.z);
   DIN.gancho = gancho(); escena.add(DIN.gancho);
   DIN.tubo = N.dinamometro_tubo; DIN.indicador = N.dinamometro_indicador; DIN.resorte = N.dinamometro_resorte;
-  gD.position.set(SOPORTE.x, 0, SOPORTE.z); escena.add(gD);
+  gD.position.set(SOPORTE.x, 0, SOPORTE.z);
   gD.updateMatrixWorld(true);
   const bArg = new THREE.Box3().setFromObject(N.dinamometro_argolla);
   DIN.TUBO_DY = -GANCHO_L - (bArg.max.y - DIN.tubo.position.y) + 0.002;   // del punto de la pinza al origen del tubo
@@ -321,40 +338,90 @@ function prepararArquimedes(gD, gS, vasoA) {
   const bBase = new THREE.Box3();
   N.soporte_base.traverse((o) => { let x = o; while (x && x !== N.soporte_base) { if (x === N.soporte_varilla) return; x = x.parent; } if (o.isMesh) bBase.expandByObject(o, true); });
   DIN.vasoY = bBase.max.y;
-  vasoA.position.set(SOPORTE.x, DIN.vasoY, SOPORTE.z); escena.add(vasoA);
+  vasoA.position.set(SOPORTE.x, DIN.vasoY, SOPORTE.z);
   DIN.casa.set(Math.max(bBase.max.x + 0.03, SOPORTE.x + 0.085), 0, SOPORTE.z + 0.07);
   DIN.cil.position.copy(DIN.casa);
   partes.soporte_pinza = N.soporte_pinza;
 }
-function pinzaY() { return E.altura_pinza_m; }
+function pinzaY() { return E.altura_pinza_m + cede("pinza") * 0.0004; }
 function puntoGancho() {                              // punto más bajo del gancho del dinamómetro
-  return V3(SOPORTE.x, pinzaY() + DIN.TUBO_DY + DIN.IND0 + GANCHO0 - M_POR_N * DISCO.x, SOPORTE.z);
+  return V3(SOPORTE.x, pinzaY() + DIN.TUBO_DY + DIN.IND0 + GANCHO0 - M_POR_N * lecturaN(), SOPORTE.z);
 }
 function nivelArq() { return DIN.vasoY + nivelVaso(200) + VOL_CIL * E.fraccion_sumergida / AREA_VASO; }
 
-function prepararModelos([gP, gD, gS, gV]) {
-  for (const g of [gP, gD, gS]) g.traverse((o) => { if (o.name) N[o.name] = o; });
-  escena.add(gP);
+// Tlahcuilo: los nodos existen desde el principio y la página trabaja con ellos (los mueve, los cambia de lugar, les pone zonas de toque y
+// marcas); las mallas y los materiales los cuelga él, nivel por nivel. Aquí va solo lo que depende de las mallas de cada nivel.
+const nodoDe = (o) => { for (; o; o = o.parent) if (TLA.nodos[o.name] === o) return o; return null; };
+// grosores del §14: base 1.1 mm, piezas 0.8–1.0, vidrio y lo chico 0.6–0.7
+const GROSOR = { [PRE + "base"]: 0.0011, [PRE + "abrazadera_grande"]: 0.0008, [PRE + "plato"]: 0.0008, [PRE + "carga"]: 0.0007, [PRE + "regla"]: 0.0006, [PRE + "trapo"]: 0.0008 };
+// realces de la guía: qué nodos (y, en el émbolo chico, solo su apoyo coral)
+const REALCE = { trapo: [PRE + "trapo"], embolo_chico: [PRE + "embolo_chico"], embolo_salida_10: [PRE + "embolo_diez"], embolo_salida_20: [PRE + "embolo_grande"], embolo_salida_50: [PRE + "embolo_cincuenta"],
+  carga: [PRE + "carga"], plato: [PRE + "plato"], regla: [PRE + "regla"], cilindro: ["dinamometro_cilindro"], pinza: ["soporte_pinza", "soporte_pinza_mariposa"] };
+const AGUAS = [5, 10, 20, 50].map((k) => PRE + JER[k].a), LIQUIDO = { vaso_llenado_liquido: "2F7FD0", vaso_arquimedes_liquido: "BFE0F2" };
+const PROPIAS = [];                                  // lo que dibuja la página: el gancho de alambre
+function crearPintor(cargador) {
+  for (const c of Object.keys(REALCE)) realces[c] = { material: materialRealce(), mallas: [] };
+  TLA = crearTlahcuilo({
+    manifiesto: niveles, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, previo: { ligera: mesaPrevia }, pedirCuadro: cambio,
+    leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => ok(g.scene), mal)),
+    ocupado: () => !!gesto || !!viaje,               // no cambia de nivel con un dedo abajo
+    grosor: (o) => GROSOR[nodoDe(o)?.name] || 0.0007,
+    cuerpoDe: nodoDe,                                // cada nodo se mueve aparte
+    alArmar(V) {                                     // el agua de cada vaso, de su color
+      for (const [n, hex] of Object.entries(LIQUIDO)) V.percha(n).traverse((o) => {
+        if (!o.isMesh || o.material.userData.cv_tipo !== "liquido") return;
+        o.material = o.material.clone(); o.material.name = n; Object.assign(o.material.userData, { cv_hex: hex, cv_opacidad: 0.62 });
+      });
+    },
+    alVestir(V) {
+      V.datos.realces = {};
+      for (const o of V.mallas) {
+        const n = nodoDe(o)?.name, tipo = o.material.userData?.tipo;
+        if (AGUAS.includes(n)) o.renderOrder = -1;   // el agua se dibuja antes que su barril de vidrio
+        if (tipo !== "toon" && tipo !== "metal" && tipo !== "coral") continue;
+        for (const [c, ns] of Object.entries(REALCE)) if (ns.includes(n) && !(c === "embolo_chico" && tipo !== "coral")) {
+          const m = contorno(o, 0.0016, realces[c].material); m.visible = false; m.renderOrder = 2; (V.datos.realces[c] ||= []).push(m);
+        }
+      }
+    },
+    alCambiar: rearmar,
+  });
+  TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+  renderer.domElement.addEventListener("webglcontextlost", () => TLA.contextoPerdido());
+  renderer.domElement.addEventListener("webglcontextrestored", () => { TLA.contextoDevuelto(); cambio(); });
+}
+// lo que se toca y lo que se realza, con las mallas del nivel que se ve
+function rearmar() {
+  const V = TLA.vestidos[TLA.nivel]; if (!V) return;
+  tocables.length = 0; tocables.push(...V.mallas, ...PROPIAS, ...(MANG.tubo ? [MANG.tubo] : []));
+  for (const [c, x] of Object.entries(realces)) x.mallas = V.datos.realces[c] || [];
+  const sel = RES?.actual()?.nombre; if (sel) { RES.quitar(); RES.seleccionar(sel); }
+  tintaPropia(); cambio();
+}
+// en deluxe la tinta se dibuja en pantalla para toda la escena: lo que dibuja la página guarda su contorno
+function tintaPropia() {
+  contornosChicos(escena, CAL.p.contornoMin);
+  if (TLA?.nivel === "deluxe") for (const o of PROPIAS) for (const h of o.children) if (h.userData.cvContorno) h.visible = false;
+}
+
+function prepararModelos() {
+  Object.assign(N, TLA.nodos);
+  const gP = N.prensa_jeringas;
   for (const [k, j] of Object.entries(JER)) { B[k] = N[PRE + j.b]; EM[k] = N[PRE + j.e]; AG[k] = N[PRE + j.a]; }
-  // la manguera rígida del .glb no se usa (la dibuja la página); su burbuja tampoco
-  N[PRE + "manguera"].visible = false;
   // los repuestos: la pose acostada del .glb es su lugar en la mesa
   gP.updateMatrixWorld(true);
   for (const k of [10, 50]) { P.lugarMesa[k] = { p: B[k].position.clone(), q: B[k].quaternion.clone() }; }
   P.lugarMesa[20] = { p: P.lugarMesa[10].p.clone().setY(JER[20].ro + 0.0018), q: P.lugarMesa[10].q.clone() };
   // vasos: el de agua azul (llenar) y el de Arquímedes, con su propio líquido
-  const vasoLl = gV, vasoA = gV.clone(true);
-  const liq = (g, nombre, hex) => { g.traverse((o) => { if (o.isMesh && /liquido/.test(o.parent?.name || o.name)) o.material = mat(nombre, hex, "liquido", 0, 0.62); if (/vaso_(arena|sal)/.test(o.name)) o.visible = false; }); };
-  vasoLl.name = "vaso_llenado"; vasoA.name = "vaso_arquimedes";
-  liq(vasoLl, "agua_azul_vaso", "2F7FD0"); liq(vasoA, "agua_vaso_arq", "BFE0F2");
-  vasoLl.position.set(VASO.x, 0, VASO.z); escena.add(vasoLl);
+  const vasoLl = N.vaso_llenado, vasoA = N.vaso_arquimedes;
+  vasoLl.position.set(VASO.x, 0, VASO.z);
   pz.vasoLl = vasoLl; pz.vasoA = vasoA;
-  pz.liqLl = vasoLl.getObjectByName("vaso_liquido"); pz.liqA = vasoA.getObjectByName("vaso_liquido");
+  pz.liqLl = N.vaso_llenado_liquido; pz.liqA = N.vaso_arquimedes_liquido;
   vasoLl.updateMatrixWorld(true);
-  VASO_ALTO = new THREE.Box3().setFromObject(vasoLl.getObjectByName("vaso_cuerpo")).max.y;
+  VASO_ALTO = new THREE.Box3().setFromObject(N.vaso_llenado_cuerpo).max.y;
   pz.liqAlto = new THREE.Box3().setFromObject(pz.liqLl).max.y - 0.0026;
   partes.vaso_llenado = vasoLl; partes.vaso_arquimedes = vasoA;
-  prepararArquimedes(gD, gS, vasoA);
+  prepararArquimedes(N.dinamometro, N.soporte, vasoA);
   hacerManguera();
   // zonas de toque generosas (lo chico): el apoyo de cada émbolo, la pesa, el platillo, la pinza del soporte
   for (const k of [5, 10, 20, 50]) zonaToque(new THREE.CylinderGeometry(JER[k].ro + 0.006, JER[k].ro + 0.006, 0.02, 12), k === 5 ? "embolo_chico" : `embolo_${k}`, EM[k], V3(0, JER[k].apoyo - 0.006, 0));
@@ -363,48 +430,29 @@ function prepararModelos([gP, gD, gS, gV]) {
   zonaToque(new THREE.BoxGeometry(0.03, 0.03, 0.05), "pinza", N.soporte_pinza, V3(0, 0, 0.08));
   zonaToque(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 10), "tubo_din", DIN.tubo, V3(0, -0.06, 0));
   zonaToque(new THREE.CylinderGeometry(0.018, 0.018, DIN.alto, 10), "cilindro", DIN.cil, V3(0, DIN.alto / 2, 0));
-  // materiales NPR del kit y contornos (grosores del §14: base 1.1 mm, piezas 0.8–1.0, vidrio y lo chico 0.6–0.7)
-  const GROSOR = { [PRE + "base"]: 0.0011, [PRE + "abrazadera_grande"]: 0.0008, [PRE + "plato"]: 0.0008, [PRE + "carga"]: 0.0007, [PRE + "regla"]: 0.0006, [PRE + "trapo"]: 0.0008 };
-  const mallas = [];
-  for (const g of [gP, gD, gS, DIN.gancho, vasoLl, vasoA]) g.traverse((o) => { if (o.isMesh && o.material?.visible !== false && !mallas.includes(o)) mallas.push(o); });
-  for (const o of mallas) {
-    if (!o.material.isShaderMaterial && !o.material.userData?.tipo) o.material = materialNPR(o.material);
-    tocables.push(o);
-    const tipo = o.material.userData?.tipo;
-    let r = o; while (r && !GROSOR[r.name]) r = r.parent;
-    if (tipo === "toon" || tipo === "metal" || tipo === "coral") contorno(o, r ? GROSOR[r.name] : 0.0007);
-  }
-  // los vidrios del agua: se dibujan antes que el barril
-  for (const k of [5, 10, 20, 50]) AG[k].traverse((o) => { if (o.isMesh) o.renderOrder = -1; });
+  DIN.gancho.traverse((o) => { if (o.isMesh) PROPIAS.push(o); });
+  for (const o of PROPIAS) contorno(o, 0.0007);
+  rearmar();
   hacerPiezas();
   prepararRealces();
 }
 
-// realces de la guía (contorno de color) y marcas para la flecha
+// marcas para la flecha de la guía (los realces los viste cada nivel: crearPintor)
 function prepararRealces() {
-  const conContorno = (clave, raices, filtro = () => true) => {
-    realces[clave] ||= { material: materialRealce(), mallas: [] };
-    for (const raiz of raices) raiz.traverse((o) => {
-      if (!o.isMesh || o.material?.visible === false || o.material?.side === THREE.BackSide) return;
-      const t = o.material.userData?.tipo;
-      if (t !== "toon" && t !== "metal" && t !== "coral" || !filtro(o)) return;
-      const c = contorno(o, 0.0016, realces[clave].material); c.visible = false; c.renderOrder = 2; realces[clave].mallas.push(c);
-    });
-  };
   const marca = (padre, pos, tam = [0.02, 0.03, 0.02]) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(...tam), new THREE.MeshBasicMaterial({ visible: false }));
     m.position.copy(pos); m.raycast = () => {}; padre.add(m); return m;
   };
-  conContorno("trapo", [N[PRE + "trapo"]]); apuntes.trapo = [marca(N[PRE + "trapo"], V3(0, 0.006, 0), [0.05, 0.01, 0.04])];
-  conContorno("embolo_chico", [EM[5]], (o) => o.material.userData.tipo === "coral"); apuntes.embolo_chico = [marca(EM[5], V3(0, JER[5].apoyo, 0), [0.016, 0.01, 0.016])];
-  for (const k of [10, 20, 50]) { conContorno(`embolo_salida_${k}`, [EM[k]], (o) => o.position && o.parent === EM[k]); apuntes[`embolo_salida_${k}`] = [marca(EM[k], V3(0, JER[k].apoyo, 0), [0.02, 0.01, 0.02])]; }
-  conContorno("carga", [N[PRE + "carga"]]); apuntes.carga = [marca(N[PRE + "carga"], V3(0, 0.02, 0), [0.022, 0.03, 0.022])];
-  conContorno("plato", [N[PRE + "plato"]], (o) => o.parent === N[PRE + "plato"] || o === N[PRE + "plato"]); apuntes.plato = [marca(N[PRE + "plato"], V3(0, 0.002, 0), [0.04, 0.006, 0.04])];
-  conContorno("regla", [N[PRE + "regla"]]); apuntes.regla = [marca(N[PRE + "regla"], V3(0, 0.08, 0), [0.025, 0.12, 0.004])];
+  apuntes.trapo = [marca(N[PRE + "trapo"], V3(0, 0.006, 0), [0.05, 0.01, 0.04])];
+  apuntes.embolo_chico = [marca(EM[5], V3(0, JER[5].apoyo, 0), [0.016, 0.01, 0.016])];
+  for (const k of [10, 20, 50]) { apuntes[`embolo_salida_${k}`] = [marca(EM[k], V3(0, JER[k].apoyo, 0), [0.02, 0.01, 0.02])]; }
+  apuntes.carga = [marca(N[PRE + "carga"], V3(0, 0.02, 0), [0.022, 0.03, 0.022])];
+  apuntes.plato = [marca(N[PRE + "plato"], V3(0, 0.002, 0), [0.04, 0.006, 0.04])];
+  apuntes.regla = [marca(N[PRE + "regla"], V3(0, 0.08, 0), [0.025, 0.12, 0.004])];
   for (const k of [10, 50]) apuntes[`jeringa_${k}`] = [marca(B[k], V3(0, 0.03, 0), [0.02, 0.05, 0.02])];
   for (const k of [10, 20, 50]) apuntes[`salida_${k}`] = [marca(B[k], V3(0, 0.04, 0), [0.02, 0.06, 0.02])];
-  conContorno("cilindro", [DIN.cil]); apuntes.cilindro = [marca(DIN.cil, V3(0, 0.028, 0), [0.026, 0.05, 0.026])];
-  conContorno("pinza", [N.soporte_pinza]); apuntes.pinza = [marca(N.soporte_pinza, V3(0, 0, 0.06), [0.02, 0.02, 0.06])];
+  apuntes.cilindro = [marca(DIN.cil, V3(0, 0.028, 0), [0.026, 0.05, 0.026])];
+  apuntes.pinza = [marca(N.soporte_pinza, V3(0, 0, 0.06), [0.02, 0.02, 0.06])];
   apuntes.ver_chica = [marca(B[5], V3(-0.02, 0.04, -0.018), [0.03, 0.02, 0.004])];
   apuntes.ver_grande_marca = {};
   for (const k of [10, 20, 50]) apuntes.ver_grande_marca[k] = marca(B[k], V3(0, 0.025, 0), [0.024, 0.04, 0.024]);
@@ -433,7 +481,7 @@ function colocarJeringas() {
   const pon = (j, vol, agua) => {
     const e = EM[j];
     if (e.parent !== B[j]) return;                    // ya está fuera de su barril
-    e.position.y = vol * JER[j].mm / 1000;
+    e.position.y = vol * JER[j].mm / 1000 + (j === 5 ? cede("embolo_chico") : j === k ? cede("embolo_salida") : 0) * 0.0004;
     AG[j].scale.y = Math.max(0.0001, agua / 5);
     AG[j].visible = agua > 0.01;
   };
@@ -468,30 +516,65 @@ function colocarPlatoYCarga() {
 }
 
 // ---------------------------------------------------------------- el agua: cuánto se mueve al empujar o jalar
+// Maitl: los dos émbolos y la pinza del soporte (tacto.json). Un solo lugar mueve cada uno: el dedo, los «Controles alternativos»
+// y el reinicio pasan por CT; lo que de verdad avanzó lo dicen el agua y Ollin, y CT se queda con eso
+const TACTO = leerTacto(tactoDatos), vibraControl = limitarVibracion(vibrar);
+let armando = false, empuje = {};                    // empuje: { dt, dedo } del movimiento en curso
+const CT = crearControles(Object.values(TACTO.controles), {
+  alCambiar(id, v) {
+    if (armando) return;
+    if (id === "embolo_chico") recorrerChico(v - E.embolo_chico_mL);
+    else if (id === "embolo_salida") recorrerSalida(v - E.agua_salida_mL - E.aire_salida_mL);
+    else { SON.mueve("pinza.desliza", v - E.altura_pinza_m, 0.25); E.altura_pinza_m = v; cambio(); }
+  },
+  alTope(id, lado, { rapidez } = {}) {
+    vibraControl(VIBRA.tope);
+    if (id !== "pinza") SON.suena("embolo.tope", { fuerza: limitar(0.25 + (rapidez || 0) * (id === "embolo_chico" ? JER[5].mm : JER[S()].mm) / 250, 0.25, 0.8) });
+  },
+});
+const cede = (id) => CT.estado(id).cede;             // cuánto se dobla el control contra su tope (−1…1)
+const doblada = () => E.punta === "grande" && E.manguera === "doblada";
+function alDia(id, v) { armando = true; CT.poner(id, v, { motivo: "reinicio" }); armando = false; }
+/** Lleva el control a donde lo pide el dedo, dentro de los topes de este momento. */
+function llevar(id, pide, valor, min, max) {
+  if (CT.valor(id) !== valor()) { armando = true; CT.limites(id, min, Math.max(max, valor())); armando = false; alDia(id, valor()); }
+  if (id !== "pinza" && doblada()) { min = valor() - 1e-6; max = valor() + 1e-6; }      // no pasa el agua: el émbolo no se mueve
+  CT.limites(id, min, Math.max(max, valor()));
+  CT.empujar(id, pide - CT.valor(id));
+  if (Math.abs(CT.valor(id) - valor()) > 1e-7) alDia(id, limitar(valor(), min, Math.max(max, valor())));
+}
+// el roce del émbolo: suena mientras se mueve y vibra cada medio mL (más fuerte si levanta la pesa)
+function rozar(mm, de, a) {
+  SON.mueve("embolo.desliza", mm, 60);
+  if (Math.floor(de * 2) !== Math.floor(a * 2)) vibraControl(conPesa() && conectada() ? 18 : 6);
+}
 // Δ < 0: empujar (sale lo de abajo: primero agua, luego aire) · Δ > 0: jalar (entra lo que haya en la punta)
 function moverChico(objetivo, { dt = 0, dedo = true, puedeSalir = true } = {}) {
   if (E.embolo_chico_fuera) return;
-  const maxAntesDeSalir = (JER[5].cil - 0.007) * 1000 / JER[5].mm;
   // 11 dic (Gato, en su cel): el émbolo se zafaba sin querer. Ahora se detiene en el tope y solo sale si se sigue jalando
   // con ganas (2 mL más allá); y el que salió se vuelve a meter arrastrándolo a su jeringa (meterEmbolo)
-  let v = limitar(objetivo, 0, conectada() ? 6.1 : maxAntesDeSalir + 2.5);
-  if (v > maxAntesDeSalir + 2 && puedeSalir) { sacarEmbolo(5); return; }
-  if (v > maxAntesDeSalir) { if (v > maxAntesDeSalir + 0.6) avisoUna("tope_chico", "Tope. Para sacar el émbolo, suéltalo y vuelve a jalar.", 2600); v = maxAntesDeSalir; }
-  let d = v - E.embolo_chico_mL;
-  if (Math.abs(d) < 1e-5) return;
-  const antes = E.embolo_chico_mL;
+  const max = conectada() ? 6.1 : cabe(5), suelto = !conectada() && !doblada();
+  if (suelto && objetivo > max + 2 && puedeSalir) { sacarEmbolo(5); return; }
+  if (suelto && objetivo > max + 0.6) avisoUna("tope_chico", "Tope. Para sacar el émbolo, suéltalo y vuelve a jalar.", 2600);
+  if (doblada() && Math.abs(objetivo - E.embolo_chico_mL) > 0.3) avisoUna("doblada", "La manguera está doblada: el agua no pasa y el émbolo no baja. Arrástrala de lado para enderezarla.", 4500);
+  empuje = { dt, dedo };
+  llevar("embolo_chico", objetivo, () => E.embolo_chico_mL, 0, max);
+}
+function recorrerChico(d) {
+  const antes = E.embolo_chico_mL, { dt, dedo } = empuje;
+  if (Math.abs(d) < 1e-9) return;
   if (conectada()) d = moverConectado(d);
   else if (E.punta === "vaso") d = moverAlVaso(d);
   else d = moverAlAire(d);
   E.embolo_chico_mL = limitar(antes + d, 0, 9);
   // rapidez del sello (mm/s), con el dedo
   if (dedo && dt > 0) {
-    const r = Math.abs(d) * JER[5].mm / (dt / 1000);
-    E.rapidez_mm_s = E.rapidez_mm_s * 0.5 + r * 0.5;
+    const v = Math.abs(d) * JER[5].mm / (dt / 1000);
+    E.rapidez_mm_s = E.rapidez_mm_s * 0.5 + v * 0.5;
     if (d < 0) E.rapidez_max_mm_s = Math.max(E.rapidez_max_mm_s, E.rapidez_mm_s);
   }
   redondear();
-  if (Math.abs(d) > 0.02 && Math.floor(antes * 2) !== Math.floor(E.embolo_chico_mL * 2)) { suena("embolo", { gan: 0.5, tono: 0.9 + Math.random() * 0.25, ms: 420 }); vibrar(conPesa() && conectada() ? 18 : 6); }
+  rozar(d * JER[5].mm, antes, E.embolo_chico_mL);
   cambio();
 }
 // los volúmenes, redondeados a 0.0001 mL: las condiciones del archivo comparan con == 0
@@ -527,15 +610,13 @@ function moverAlAire(d) {
   return d;
 }
 function moverConectado(d) {
-  const k = S(), j = JER[k];
-  if (E.manguera === "doblada") { avisoUna("doblada", "La manguera está doblada: el agua no pasa y el émbolo no baja. Arrástrala de lado para enderezarla.", 4500); return 0; }
+  alAgua();
   if (d < 0) {
     const pos0 = E.embolo_chico_mL;
     let q = -d, hecho = 0;
     // con aire en la chica y algo que levantar, el aire se aplasta antes de que el agua se mueva (ley de Boyle)
     if (E.aire_mL > 0) {
-      const aplasta = E.aire_mL * (1 - PATM / (PATM + presionKPa()));
-      const falta = Math.max(0, aplasta - P.comprimido), x = Math.min(q, falta);
+      const falta = Math.max(0, E.aire_mL * F.aplasta() - P.comprimido), x = Math.min(q, falta);
       P.comprimido += x; q -= x; hecho += x;
       if (conPesa()) pulso("e_aire");
       if (q <= 0) return d;
@@ -545,52 +626,50 @@ function moverConectado(d) {
     // de golpe: la pesa brinca y se cae
     if (conPesa() && E.rapidez_mm_s > RAPIDEZ_MAX) { golpe(); }
     // la pesa en la orilla: el émbolo de salida se atora a la mitad de su camino
-    if (conPesa() && !E.carga_centrada && P.h_conectar && FORMULAS.subio_grande_mm() > 6) { pulso("e_descentrada", 2500); sonar.tope(0.4); return -hecho; }
-    const cabe = j.grad + 2 - (E.agua_salida_mL + E.aire_salida_mL);
-    q = Math.min(q, Math.max(0, cabe));
-    const agua = Math.min(q, E.agua_chica_mL); E.agua_chica_mL -= agua; E.agua_salida_mL += agua;
-    let resto = q - agua;
-    const aire = Math.min(resto, Math.max(0, E.aire_mL - P.comprimido)); E.aire_mL -= aire; E.aire_salida_mL += aire; resto -= aire;
+    if (conPesa() && !E.carga_centrada && P.h_conectar && FORMULAS.subio_grande_mm() > 6) { if (!E.e_descentrada) SON.suena("embolo.tope", { fuerza: 0.4 }); pulso("e_descentrada", 2500); return -hecho; }
+    // pasa primero el agua y luego el aire que no está aplastado; Ollin dice cuánto cabe del otro lado
+    alAgua();
+    q = -F.empujar(-Math.min(q, E.agua_chica_mL + Math.max(0, E.aire_mL - P.comprimido)));
+    const agua = Math.min(q, E.agua_chica_mL), aire = q - agua;
+    E.agua_chica_mL -= agua; E.agua_salida_mL += agua; E.aire_mL -= aire; E.aire_salida_mL += aire;
     if (E.agua_chica_mL <= 0.001 && E.aire_mL <= P.comprimido + 1e-6) { E.aire_salida_mL += E.aire_mL - P.comprimido; E.aire_mL = 0; P.comprimido = 0; }
-    return -(hecho + q - resto);
+    return -(hecho + q);
   }
-  // jalar: el agua regresa de la jeringa de salida (su émbolo baja); si ya no hay, el émbolo no sube más
-  P.comprimido = 0;
-  const hay = E.agua_salida_mL + E.aire_salida_mL;
-  const x = Math.min(d, Math.max(0, hay - 0.02));
-  const aire = Math.min(x, E.aire_salida_mL); E.aire_salida_mL -= aire; E.aire_mL += aire;
+  // jalar: primero se estira el aire aplastado; luego el agua regresa de la jeringa de salida (su émbolo baja) mientras haya
+  const suelta = Math.min(d, P.comprimido); P.comprimido -= suelta;
+  const x = F.empujar(d - suelta), aire = Math.min(x, E.aire_salida_mL);
+  E.aire_salida_mL -= aire; E.aire_mL += aire;
   E.agua_salida_mL -= x - aire; E.agua_chica_mL += x - aire;
-  if (x < d) avisoUna("vacio", "Ya no hay agua que regresar de la jeringa de salida: el émbolo no sube más.", 3000);
-  return x;
+  if (x < d - suelta - 1e-6) avisoUna("vacio", "Ya no hay agua que regresar de la jeringa de salida: el émbolo no sube más.", 3000);
+  return suelta + x;
 }
 function moverSalida(objetivo, { puedeSalir = true } = {}) {                     // el émbolo de la jeringa de salida, con el dedo
-  const k = S(), j = JER[k];
+  const k = S(), extra = 16 / JER[k].mm;            // sale si se jala 16 mm más allá del tope (como el chico)
   if (E.embolo_salida_fuera) return;
-  const actual = E.agua_salida_mL + E.aire_salida_mL, maxAntesDeSalir = (j.cil - 0.007) * 1000 / j.mm;
-  const extra = 16 / j.mm;                          // sale si se jala 16 mm más allá del tope (como el chico)
-  let v = limitar(objetivo, 0, maxAntesDeSalir + extra * 1.25);
-  if (v > maxAntesDeSalir + extra && puedeSalir && E.salida_en !== "abrazadera" && E.agua_salida_mL <= 0.05) { sacarEmbolo(k); return; }
-  v = Math.min(v, maxAntesDeSalir);
-  let d = v - actual;
-  if (Math.abs(d) < 1e-5) return;
+  if (objetivo > cabe(k) + extra && puedeSalir && E.salida_en !== "abrazadera" && E.agua_salida_mL <= 0.05) { sacarEmbolo(k); return; }
+  llevar("embolo_salida", objetivo, () => E.agua_salida_mL + E.aire_salida_mL, 0, cabe(k));
+}
+function recorrerSalida(d) {
+  const antes = E.agua_salida_mL + E.aire_salida_mL;
+  if (Math.abs(d) < 1e-9) return;
   if (E.salida_en === "vaso" || !conectada()) {
     if (d < 0) {                                     // empujar: sale el agua (al vaso si está encima)
-      const q = Math.min(-d, actual), agua = Math.min(q, E.agua_salida_mL);
+      const q = Math.min(-d, antes), agua = Math.min(q, E.agua_salida_mL);
       E.agua_salida_mL -= agua; E.aire_salida_mL = Math.max(0, E.aire_salida_mL - (q - agua));
       if (E.salida_en === "vaso") P.vaso_mL += agua; else if (agua > 0.05) E.charco = true;
-    } else {
-      if (E.salida_en === "abrazadera" && E.punta === "grande" && E.manguera === "floja") { pulso("e_jalar_grande"); }
-      E.aire_salida_mL += d;                          // entra aire por la boquilla abierta
-    }
-  } else if (E.manguera === "doblada") { return; }
-  else if (d > 0) {                                  // jalar el grande con la manguera puesta: jala el agua de la chica
-    if (E.manguera === "floja") { pulso("e_jalar_grande"); E.aire_salida_mL += d; }
-    else { const x = Math.min(d, E.agua_chica_mL + E.aire_mL); const a = Math.min(x, E.agua_chica_mL); E.agua_chica_mL -= a; E.aire_mL -= x - a; E.agua_salida_mL += x; E.embolo_chico_mL -= x; }
-  } else {                                           // empujarlo: el agua regresa a la chica (su émbolo sube)
-    const x = Math.min(-d, E.agua_salida_mL); E.agua_salida_mL -= x; E.agua_chica_mL += x; E.embolo_chico_mL += x;
+    } else E.aire_salida_mL += d;                    // entra aire por la boquilla abierta
+  } else if (d > 0 && E.manguera === "floja") { pulso("e_jalar_grande"); E.aire_salida_mL += d; }     // la manguera floja deja entrar aire
+  else {
+    // con la manguera puesta, lo que gana una jeringa lo pierde la otra (Ollin): jalar el grande jala el agua de la chica y al revés
+    alAgua();
+    const x = -F.empujar(-Math.max(d, -E.agua_salida_mL));             // lo que entró a la de salida (negativo: lo que salió)
+    const agua = x > 0 ? Math.min(x, E.agua_chica_mL) : x;
+    E.agua_chica_mL -= agua; E.aire_mL -= x - agua; E.agua_salida_mL += agua; E.aire_salida_mL += x - agua;
+    E.embolo_chico_mL -= x;
   }
   redondear();
-  suena("embolo", { gan: 0.4, tono: 1.1, ms: 420 });
+  const a = E.agua_salida_mL + E.aire_salida_mL;
+  rozar((a - antes) * JER[S()].mm, antes, a);
   cambio();
 }
 function sacarEmbolo(k) {
@@ -602,7 +681,7 @@ function sacarEmbolo(k) {
   const destino = k === 5 ? V3(0.04, 0.017, 0.066) : V3(0.058, 0.019, 0.09);
   e.quaternion.setFromEuler(new THREE.Euler(0, 0, Math.PI / 2));
   animar(e, destino, 520, 0.03);
-  suena("manguera", { gan: 0.8, tono: 0.8 }); vibrar(15);
+  SON.suena("embolo.sale", { fuerza: 0.5 }); vibrar(15);
   cambio();
 }
 // el émbolo que salió vuelve a su barril (arrastrándolo a la boca de su jeringa)
@@ -611,22 +690,21 @@ function meterEmbolo(k) {
   if (e.parent === B[k]) return;
   OBJ_ANIM.delete(e); B[k].add(e); e.position.set(0, 0, 0); e.quaternion.identity();
   if (k === 5) { E.embolo_chico_fuera = false; E.embolo_chico_mL = 0; } else E.embolo_salida_fuera = false;
-  suena("manguera", { gan: 0.7, tono: 1.15 }); vibrar(10);
+  SON.suena("embolo.entra"); vibrar(10);
   cambio();
 }
-let burbujaT = 0;
 function soltarBurbujas(mL) {
   const n = Math.min(pz.burbujas.length, Math.max(1, Math.round(mL * 4)));
   let i = 0;
   for (const b of pz.burbujas) { if (i >= n) break; if (b.v) continue; b.v = 1; b.m.visible = true; b.m.position.set(VASO.x + (Math.random() - 0.5) * 0.006, 0.012 + i * 0.004, VASO.z + (Math.random() - 0.5) * 0.006); i++; }
-  if (performance.now() - burbujaT > 250) { suena("burbuja", { gan: 0.7, tono: 0.9 + Math.random() * 0.3, ms: 250 }); burbujaT = performance.now(); }
+  SON.suena("aire.burbuja", { fuerza: 0.7 });
 }
 function zafar() {
   E.punta = "mesa"; E.manguera = "suelta"; E.charco = true;
   E.agua_chica_mL = Math.max(0, E.agua_chica_mL - 1.2); E.embolo_chico_mL = E.agua_chica_mL + E.aire_mL;
   P.h_conectar = null; P.manguera_agua = Math.max(0, P.manguera_agua - 1);
   pulso("e_zafada", 2500);
-  sonar.tope(0.8); vibrar(40);
+  SON.suena("manguera.zafa"); vibrar(40);
   if (E.carga_en === "platillo") caerPesa();
   terminarGesto();
 }
@@ -640,10 +718,10 @@ function caerPesa() {
   E.carga_en = "mesa"; P.carga_off.set(0, 0, 0);
   const c = N[PRE + "carga"]; escena.attach(c);
   animar(c, CARGA_MESA.clone().add(V3(-0.02, 0, -0.01)), 520, 0.04);
-  setTimeout(() => sonar.tope(0.9), 450); vibrar(35);
+  setTimeout(() => SON.suena("pesa.cae"), 450); vibrar(35);
 }
 let gesto = null;
-function terminarGesto() { if (gesto) { gesto = null; controles.enabled = true; E.agarrado = false; } }
+function terminarGesto() { if (gesto) { CT.soltar(gesto.control); gesto = null; controles.enabled = true; E.agarrado = false; } }
 
 // ---------------------------------------------------------------- acciones (con el dedo o con «Controles alternativos»)
 function ponerPunta(donde, conexion = "floja") {
@@ -652,11 +730,11 @@ function ponerPunta(donde, conexion = "floja") {
     if (E.salida_en !== "abrazadera") return "La jeringa de salida no está en su abrazadera.";
     E.punta = "grande"; E.manguera = conexion; P.comprimido = 0;
     P.h_conectar = { chico: E.embolo_chico_mL * JER[5].mm, salida: (E.agua_salida_mL + E.aire_salida_mL) * JER[S()].mm };
-    suena("manguera"); vibrar(20);
+    SON.suena("manguera.conecta"); vibrar(20);
   } else {
     if (antes === "grande" && E.manguera === "doblada") E.manguera = "bien";
     E.punta = donde; E.manguera = "suelta"; P.h_conectar = null;
-    if (donde === "vaso") sonar.gota(0.6); else sonar.vidrio();
+    SON.suena(donde === "vaso" ? "punta.agua" : "manguera.saca", { fuerza: 0.6 });
   }
   MANG.arrastre = null;
   cambio();
@@ -666,13 +744,14 @@ function alTope() {
   if (E.punta !== "grande") return "Primero pon la punta de la manguera en la boquilla de la jeringa de salida.";
   if (E.manguera === "doblada") return "Primero endereza la manguera.";
   if (E.manguera === "bien") return true;
-  E.manguera = "bien"; suena("manguera", { tono: 1.2 }); vibrar(25); cambio();
+  E.manguera = "bien"; SON.suena("manguera.tope"); vibrar(25); cambio();
   return true;
 }
 function doblar(si = E.manguera !== "doblada") {
   if (E.punta !== "grande") return "La manguera se dobla cuando está conectada a las dos jeringas.";
-  if (si) { P.conexion = E.manguera; E.manguera = "doblada"; sonar.crujido?.(); }
-  else { E.manguera = P.conexion === "floja" ? "floja" : "bien"; suena("manguera", { gan: 0.6 }); }
+  if (si) { P.conexion = E.manguera; E.manguera = "doblada"; }
+  else { E.manguera = P.conexion === "floja" ? "floja" : "bien"; }
+  SON.suena("manguera.dobla", { fuerza: 0.7 });
   vibrar(15); cambio();
   return true;
 }
@@ -682,14 +761,14 @@ function ponerTrapo(donde) {
     const ok = E.agua_chica_mL <= 0.05 && E.agua_salida_mL <= 0.05 && E.punta !== "grande";
     animar(tr, V3(0.0, 0.07, 0.03), 300, 0.04);
     setTimeout(() => { animar(tr, TRAPO_BASE, 380, 0.03); }, 380);
-    sonar.vidrio();
+    SON.mueve("trapo.frota", 1, 1);
     if (E.charco) E.charco = false;
     if (!ok) { cambio(); return E.trapo_en === "mesa" ? (E.trapo_en = "base", true) : "Así se secan las gotas de afuera. Para guardarlas, primero vacía las jeringas."; }
     E.jeringas_secas = true; E.trapo_en = "base"; cambio();
     return true;
   }
-  if (donde === "charco") { E.charco = false; animar(tr, V3(0.02, 0.0125, 0.03), 300, 0.03); setTimeout(() => animar(tr, TRAPO_BASE, 380, 0.03), 380); E.trapo_en = "base"; suena("trapo"); cambio(); return true; }
-  E.trapo_en = donde; animar(tr, donde === "base" ? TRAPO_BASE : P.trapoMesa, 380, 0.03); suena("trapo", { gan: 0.5, tono: 1.2 }); cambio();
+  if (donde === "charco") { E.charco = false; animar(tr, V3(0.02, 0.0125, 0.03), 300, 0.03); setTimeout(() => animar(tr, TRAPO_BASE, 380, 0.03), 380); E.trapo_en = "base"; SON.mueve("trapo.frota", 1, 1); cambio(); return true; }
+  E.trapo_en = donde; animar(tr, donde === "base" ? TRAPO_BASE : P.trapoMesa, 380, 0.03); SON.mueve("trapo.frota", 0.5, 1); cambio();
   return true;
 }
 function ponerCarga(donde, off = V3()) {
@@ -697,12 +776,12 @@ function ponerCarga(donde, off = V3()) {
     if (E.plato_en !== S() || E.salida_en !== "abrazadera") return "Primero pon el platillo en el émbolo de la jeringa de salida.";
     E.carga_en = "platillo"; P.carga_off.copy(off).setY(0);
     E.carga_centrada = Math.hypot(off.x, off.z) <= DESCENTRADA;
-    sonar.pesa(); vibrar(20);
+    SON.suena("pesa.asienta"); vibrar(20);
   } else {
     E.carga_en = "mesa"; P.carga_off.set(0, 0, 0); E.carga_centrada = true;
     const c = N[PRE + "carga"]; if (c.parent !== escena) escena.attach(c);
     animar(c, CARGA_MESA, 420, 0.03);
-    sonar.pesa();
+    SON.suena("pesa.asienta", { fuerza: 0.7 });
   }
   cambio();
   return true;
@@ -710,10 +789,10 @@ function ponerCarga(donde, off = V3()) {
 function ponerPlato(donde) {
   if (donde !== "mesa" && (E.salida_en !== "abrazadera" || donde !== S())) return "El platillo va en el émbolo de la jeringa que está en la abrazadera.";
   if (E.carga_en === "platillo") return "Primero quita la pesa del platillo.";
-  E.plato_en = donde; sonar.pesa(); vibrar(12); cambio();
+  E.plato_en = donde; SON.suena("platillo.asienta"); vibrar(12); cambio();
   return true;
 }
-function ponerRegla(donde) { E.regla_en = donde; animar(N[PRE + "regla"], V3(REGLA_X[donde], 0.0122, -0.0182), 360, 0.01); sonar.vidrio(); cambio(); return true; }
+function ponerRegla(donde) { E.regla_en = donde; animar(N[PRE + "regla"], V3(REGLA_X[donde], 0.0122, -0.0182), 360, 0.01); SON.suena("regla.asienta", { fuerza: 0.6 }); cambio(); return true; }
 // cambiar la jeringa de salida: la nueva a la abrazadera; la de antes, acostada en el lugar de la nueva; el platillo, a la mesa
 function cambiarJeringa(k) {
   if (k === S()) return true;
@@ -732,7 +811,7 @@ function cambiarJeringa(k) {
   const kk = (JER[k].ro + 0.0004) / (JER[20].ro + 0.0004);
   B[k].quaternion.identity(); animar(B[k], V3(X_GRANDE, Z0, Z_RESP + 0.02 * kk), 520, 0.06);
   B[vieja].quaternion.copy(P.lugarMesa[vieja].q); animar(B[vieja], P.lugarMesa[vieja].p, 520, 0.05);
-  sonar.pinza(); vibrar(20);
+  SON.suena("jeringa.encaja"); vibrar(20);
   cambio();
   return true;
 }
@@ -742,29 +821,26 @@ function salidaAlVaso() {
   if (E.salida_en === "vaso") return true;
   E.salida_en = "vaso";
   animar(B[S()], V3(VASO.x, VASO_ALTO - 0.004 - JER[S()].punta, VASO.z), 560, 0.05);
-  sonar.vidrio(); cambio();
+  SON.suena("jeringa.vaso"); cambio();
   return true;
 }
 function colgar(si) {
   if (si === E.colgado) return true;
-  E.colgado = si; discoQuieto = false;
+  E.colgado = si;
   if (!si) { E.fraccion_sumergida = 0; E.toca_fondo = false; }
+  F.colgar(alResorte());
   DIN.anim = { de: DIN.cil.position.clone(), t0: performance.now(), dur: si ? 320 : 420 };
-  if (si) { sonar.pinza(); vibrar(20); } else sonar.vidrio();
+  if (si) { SON.suena("cilindro.cuelga", { fuerza: 0.7 }); vibrar(20); } else SON.suena("cilindro.mesa");
   cambio();
   return true;
 }
-function moverPinza(y) {
-  E.altura_pinza_m = limitar(y, 0.24, 0.46);
-  discoQuieto = false;
-  cambio();
-}
+const moverPinza = (y) => llevar("pinza", y, () => E.altura_pinza_m, 0.24, 0.46);
 function responderAparato(id) {
   const ap = L.datos.resultado.aparatos.find((a) => a.id === id);
   const sig = { undefined: "Pascal", Pascal: "Arquímedes", "Arquímedes": "Pascal" };
   P.aparatos[id] = sig[P.aparatos[id]];
   E.aparatos_bien = L.datos.resultado.aparatos.filter((a) => P.aparatos[a.id] === a.principio).length;
-  suena("embolo", { gan: 0.6, ms: 300 });
+  SON.suena("respuesta.bien", { fuerza: 0.6 });
   if (E.aparatos_bien === 6) { aviso("¡Bien! Pascal: un líquido encerrado empuja igual por todos lados. Arquímedes: el agua (o el aire) empuja hacia arriba lo que se mete en ella.", 5000); }
   else if (Object.keys(P.aparatos).length === 6 && ap) avisoUna("aparatos", "Revisa los que tienen el color que no va: ¿empuja un líquido encerrado (Pascal) o el agua o el aire de alrededor (Arquímedes)?", 4000);
   pintarAparatos();
@@ -782,17 +858,17 @@ function responder(variable, v) {
   const reto = !!PRUEBA?.reto.activo;
   if (variable.startsWith("lect_") && variable.endsWith("_N")) {
     if (!E.colgado) return "Primero cuelga el cilindro del gancho.";
-    if (!discoQuieto) return "El disco todavía sube y baja: espera a que se quede quieto para leer.";
+    if (!F.dina().quieto) return "El disco todavía sube y baja: espera a que se quede quieto para leer.";
     const real = lecturaN();
     if (variable === "lect_agua_N" && E.fraccion_sumergida < 1) return "El cilindro no está todo dentro del agua: baja un poco más la pinza.";
     if (Math.abs(v - real) > 0.05 + 1e-9) { sesion.anotar("respuestas", { que: variable, v, real: +real.toFixed(3) }); return "No coincide: cuenta las rayitas desde el 0 de la escala de newtons; cada una vale 0.1 N."; }
-    E[variable] = v; sesion.anotar("respuestas", { que: variable, v, real: +real.toFixed(3) });
+    E[variable] = v; sesion.anotar("respuestas", { que: variable, v, real: +real.toFixed(3) }); SON.suena("respuesta.bien");
     aviso(`¡Bien! Marca ${v} N.`, 2500); cambio(); return true;
   }
   if (variable === "empuje_resp_N") {
     const esp = E.lect_aire_N && E.lect_agua_N ? E.lect_aire_N - E.lect_agua_N : EMPUJE_AL_N;
     if (Math.abs(v - esp) > 0.03 + 1e-9) return `Revisa la resta: ${E.lect_aire_N || "lo del aire"} − ${E.lect_agua_N || "lo del agua"}.`;
-    E.empuje_resp_N = v; E.empuje_leido = true;
+    E.empuje_resp_N = v; E.empuje_leido = true; SON.suena("respuesta.bien"); alCuaderno();
     aviso(`¡Eso! El agua empuja el cilindro hacia arriba con unos ${v} N: lo mismo que pesa el agua que el cilindro hace a un lado.`, 5000);
     cambio(); return true;
   }
@@ -806,7 +882,7 @@ function responder(variable, v) {
     E[variable] = Math.round(v);
     if (E.lect_chica_antes && E.lect_chica_despues) E.medido_chico_mm = E.lect_chica_antes - E.lect_chica_despues;
     if (E.lect_grande_antes && E.lect_grande_despues) E.medido_grande_mm = E.lect_grande_despues - E.lect_grande_antes;
-    suena("embolo", { gan: 0.6, ms: 300 }); vibrar(10);
+    SON.suena("respuesta.bien"); vibrar(10); alCuaderno();
     if (!$("tabla").hidden) abrirTabla(true);
     cambio(); return true;
   }
@@ -839,7 +915,7 @@ const yaAvisado = {};
 function aviso(t, ms = AVISO_MS) { $("aviso-texto").textContent = t; $("aviso").hidden = false; clearTimeout(tAviso); tAviso = setTimeout(limpiarAvisos, ms); cambio(); }
 function avisoUna(clave, t, ms) { const ahora = performance.now(); if (ahora - (yaAvisado[clave] || 0) < 4000) return; yaAvisado[clave] = ahora; aviso(t, ms); }
 function limpiarAvisos() { $("aviso").hidden = true; cambio(); }
-function alEntrarError(e) { aviso(e.consecuencia, 6500); vibrar(30); cambio(); }
+function alEntrarError(e) { aviso(e.consecuencia, 6500); SON.suena("error.avisa", { fuerza: 0.3 }); vibrar(30); cambio(); }
 
 // ---------------------------------------------------------------- hitos de Guíame (lo que se hizo, aunque luego cambie)
 function revisarHitos() {
@@ -857,12 +933,21 @@ function revisarHitos() {
 
 // ---------------------------------------------------------------- Guíame, Conocer, prueba y evidencia (kit)
 let GUIAME = null, RES = null, PRUEBA = null, sesion = null, ERRORES = null, guiaActual = null, tListo = 0, GUIAS_LISTAS = 0;
+/** los controles, donde los deja el arranque, sin avisos ni sonidos */
+function alPrincipio() {
+  armando = true;
+  for (const [id, v, min, max] of [["embolo_chico", E.embolo_chico_mL, 0, cabe(5)], ["embolo_salida", E.agua_salida_mL + E.aire_salida_mL, 0, cabe(S())], ["pinza", E.altura_pinza_m, 0.24, 0.46]]) {
+    CT.soltar(id); CT.limites(id, min, max); CT.poner(id, v, { motivo: "reinicio" });
+  }
+  armando = false;
+}
 function empezarDe(arr) {
   const { nota, ...a } = arr || {};
   for (const k of Object.keys(pulsos)) clearTimeout(pulsos[k]);
   terminarGesto();
   OBJ_ANIM.clear();
   Object.assign(E, { ...INICIAL, conocer: E.conocer }, a);
+  alPrincipio();
   Object.assign(P, { manguera_agua: 0, comprimido: 0, conexion: "bien", vaso_mL: 200, repuesto: { 10: "mesa", 20: "abrazadera", 50: "mesa" }, h_conectar: null, subidas: {}, aparatos: {}, repuestoMl: { 10: 5, 20: 5, 50: 5 } });
   P.carga_off.set(0, 0, 0);
   P.lugarMesa = { ...P.lugarMesa0 };
@@ -875,7 +960,7 @@ function empezarDe(arr) {
   if (E.jeringa_salida !== 20) { P.repuesto[20] = "mesa"; P.repuesto[E.jeringa_salida] = "abrazadera"; P.lugarMesa[20] = { p: P.lugarMesa0[E.jeringa_salida].p.clone().setY(JER[20].ro + 0.0018), q: P.lugarMesa0[E.jeringa_salida].q.clone() }; }
   if (E.agua_chica_mL > 0 || E.aire_mL > 0) P.manguera_agua = VOL_MANGUERA;
   if (E.punta === "grande") P.h_conectar = { chico: E.embolo_chico_mL * JER[5].mm, salida: (E.agua_salida_mL + E.aire_salida_mL) * JER[S()].mm };
-  DIN.cil.position.copy(DIN.casa); DIN.anim = null; DISCO.poner(0); discoQuieto = true;
+  DIN.cil.position.copy(DIN.casa); DIN.anim = null; F.arquimedes(alResorte());
   pz.charco.visible = false;
   for (const b of pz.burbujas) { b.v = 0; b.m.visible = false; }
   MANG.arrastre = null; MANG.clave = "";
@@ -883,7 +968,29 @@ function empezarDe(arr) {
   mostrarCampoReto();
   cambio();
 }
+// Tlamatini (misterio y predicciones) y Amatl (cuaderno): docs/amatl-tlamatini.md
+let T = null, C = null, hallar = (_s) => {};
+function prepararMotores() {
+  C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
+  hallar = crearHallazgos({ C, lienzo: renderer.domElement, alt: "La mesa con la prensa de jeringas y, atrás, el dinamómetro", reglas: {
+    fuerza_por_camino: [(s) => s.comparar_ok, (s) => [["El chico bajó", `${s.medido_chico_mm} mm`], ["El grande subió", `${s.medido_grande_mm} mm`]]],
+    aire_se_aplasta: [(s) => s.e_aire, () => [["Qué pasó", "El émbolo chico bajó y el grande casi no subió"]]],
+    agua_empuja: [(s) => s.empuje_leido, (s) => [["En el aire", `${s.lect_aire_N} N`], ["En el agua", `${s.lect_agua_N} N`]]],
+  } });
+  T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "prensa-jeringas", cambio,
+    alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
+}
+const misterio = () => T.misterio({ alInvestigar: () => abrirGuia(true) });
+// lo que midió bien va solo a su cuaderno; la misma medición no se repite
+const guardadas = {};
+function alCuaderno() {
+  const guarda = (id, titulo, datos) => { const k = JSON.stringify(datos); if (guardadas[id] === k) return; guardadas[id] = k; C.guardar({ tipo: "medicion", titulo, datos }); };
+  if (E.medido_chico_mm > 0 && E.medido_grande_mm > 0) guarda("recorridos", "Prensa: cuánto recorre cada émbolo", [["El chico (5 mL) bajó", `${E.medido_chico_mm} mm`], ["El grande (20 mL) subió", `${E.medido_grande_mm} mm`], ["Bajó ÷ subió", (E.medido_chico_mm / E.medido_grande_mm).toFixed(1)]]);
+  if (E.empuje_leido) guarda("empuje", "Cuánto empuja el agua al cilindro", [["En el aire", `${E.lect_aire_N} N`], ["En el agua", `${E.lect_agua_N} N`], ["Empuje", `${E.empuje_resp_N} N`]]);
+}
 function prepararKit() {
+  prepararMotores();
+  L.guiame = T.conPasos(L.guiame);
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
   sesion = crearSesion("prensa-sesion-v1", contados);
   ERRORES = vigilarErrores(L.errores, { sesion, alEntrar: alEntrarError });
@@ -1163,6 +1270,7 @@ function conectarToques() {
     if (c === "embolo_chico") { gesto.v0 = E.embolo_chico_mL; gesto.mpp = mPorPx(EM[5].getWorldPosition(V3())); }
     if (c === "embolo_salida") { gesto.v0 = E.agua_salida_mL + E.aire_salida_mL; gesto.mpp = mPorPx(EM[S()].getWorldPosition(V3())); }
     if (c === "pinza") { gesto.v0 = E.altura_pinza_m; gesto.mpp = mPorPx(N.soporte_pinza.getWorldPosition(V3())); }
+    if (CT.ids.includes(c)) CT.tomar(c);
     E.agarrado = true;
     controles.enabled = false;
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
@@ -1204,6 +1312,7 @@ function conectarToques() {
   const soltar = (ev) => {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto; gesto = null; controles.enabled = true; E.agarrado = false;
+    CT.soltar(g.control);
     if (g.conocer) { if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) < 8 && E.conocer) { const p = parteEn(ev); if (p) ficha(p); } cambio(); return; }
     if (!g.movio) { tocar(g, ev); cambio(); return; }
     if (g.control === "punta") soltarPunta(ev);
@@ -1380,7 +1489,9 @@ function textoEstado() {
   const m = { suelta: E.punta === "vaso" ? "punta en el vaso" : "manguera suelta", floja: "manguera floja", bien: "manguera al tope", doblada: "manguera doblada" }[E.manguera];
   return `${chica} · ${m} · salida de ${S()} mL`;
 }
+let estabaQuieto = true;
 function fisica(t, dt) {
+  CT.paso(Math.min(0.05, dt / 1000));
   // objetos que viajan
   for (const [o, a] of OBJ_ANIM) {
     const k = Math.min(1, (t - a.t0) / a.dur), e = suave(k);
@@ -1397,32 +1508,32 @@ function fisica(t, dt) {
   for (const b of pz.burbujas) if (b.v) { b.m.position.y += dt * 0.00009; b.m.position.x += Math.sin(t / 90 + b.m.id) * 0.00004; if (b.m.position.y > nivelVaso(P.vaso_mL) - 0.001) { b.v = 0; b.m.visible = false; } }
   pz.charco.visible = E.charco;
   // dinamómetro: la pinza, el disco que oscila, el cilindro colgado y cuánto está dentro del agua
-  const h = Math.min(0.05, dt / 1000);
   N.soporte_pinza.position.y = pinzaY();
   DIN.gancho.position.set(SOPORTE.x, pinzaY(), SOPORTE.z);
   DIN.tubo.position.y = pinzaY() + DIN.TUBO_DY;
-  // cilindro: dónde quedaría su base
-  const base = puntoGancho().y - (DIN.alto - DIN.SOLAPE), fondo = DIN.vasoY + 0.0026;
+  // cuánto del cilindro está dentro del agua, según dónde lo tiene el resorte
+  const fondo = DIN.vasoY + 0.0026, base = () => Math.max(fondo, puntoGancho().y - (DIN.alto - DIN.SOLAPE));
   if (E.colgado) {
-    DIN.hundido = Math.max(0, fondo - base);
-    E.toca_fondo = DIN.hundido > 0.0002;
-    const b = Math.max(base, fondo);
+    const antes = E.fraccion_sumergida, b = base();
     for (let i = 0; i < 2; i++) E.fraccion_sumergida = limitar((nivelArq() - b) / DIN.alto, 0, 1);
     E.fraccion_sumergida = Math.round(E.fraccion_sumergida * 1000) / 1000;
+    if (!antes && E.fraccion_sumergida) SON.suena("cilindro.agua", { fuerza: 0.6 });
   }
-  DISCO.objetivo = lecturaN();
-  DISCO.paso(h);
-  DIN.indicador.position.y = DIN.IND0 - M_POR_N * DISCO.x;
-  DIN.resorte.scale.y = Math.max(0.3, (0.0456 + M_POR_N * DISCO.x) / 0.0456);
-  if (DISCO.quieto(0.004)) { if (!discoQuieto && t - tQuietoD > 300) { discoQuieto = true; cambio(); } } else { tQuietoD = t; discoQuieto = false; }
-  const meta = E.colgado ? V3(SOPORTE.x, Math.max(base, fondo), SOPORTE.z) : DIN.casa;
+  const sostiene = F.colgar(alResorte()), toca = sostiene > 0.01;     // N que carga el fondo del vaso
+  if (toca && !E.toca_fondo) { SON.suena("cilindro.fondo", { fuerza: 0.5 }); vibraControl(VIBRA.tope); }
+  E.toca_fondo = toca;
+  F.cuadro(dt);
+  DIN.indicador.position.y = DIN.IND0 - M_POR_N * lecturaN();
+  DIN.resorte.scale.y = Math.max(0.3, (0.0456 + M_POR_N * lecturaN()) / 0.0456);
+  const quieto = F.dina().quieto; if (quieto !== estabaQuieto) { estabaQuieto = quieto; cambio(); }
+  const meta = E.colgado ? V3(SOPORTE.x, base(), SOPORTE.z) : DIN.casa;
   if (gesto?.control === "cilindro" && gesto.movio) { /* lo lleva el dedo */ }
   else if (DIN.anim) { const k = Math.min(1, (t - DIN.anim.t0) / DIN.anim.dur); DIN.cil.position.lerpVectors(DIN.anim.de, meta, suave(k)); DIN.cil.position.y += Math.sin(k * Math.PI) * 0.02; if (k >= 1) DIN.anim = null; }
   else DIN.cil.position.copy(meta);
   revisarHitos();
 }
 function moviendose() {
-  return OBJ_ANIM.size > 0 || !!viaje || !!DIN.anim || !discoQuieto || Math.abs(DISCO.v) > 1e-4 || pz.burbujas.some((b) => b.v) || !!gesto;
+  return OBJ_ANIM.size > 0 || !!viaje || !!DIN.anim || !F.dina().quieto || pz.burbujas.some((b) => b.v) || !!gesto || CT.ids.some((id) => cede(id) !== 0);
 }
 let tAnt = 0;
 function cuadro(t) {
@@ -1443,6 +1554,7 @@ function cuadro(t) {
     if (p && (Math.abs(p.p.distanceTo(p.t) - d) / d > 0.04 || p.t.distanceTo(controles.target) > 0.02)) viajar(p, 380);
   }
   if (L && moviendose()) sucio = true;
+  if (TLA?.cuadro(t)) sucio = true;                  // cambio de nivel: entra en un cuadro sin dedo
   if (!sucio) return;
   sucio = false;
   if (!B[5]) { renderer.render(escena, camara); return; }
@@ -1465,7 +1577,8 @@ function cuadro(t) {
   uAtenuar.value = RES?.actual() ? 1 : 0;
   camara.updateMatrixWorld();
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
-  renderer.render(escena, camara);
+  if (TLA?.nivel) TLA.dibujar(); else renderer.render(escena, camara);
+  if (!E.conocer && !REC.activo) hallar(estado());
   CAL.cuadro(t);
   vista3d(t);
   SENAL?.colocar();
@@ -1494,35 +1607,30 @@ function iniciar() {
   irA("completa", true);
   conectarToques();
   armarMandos();
-  Promise.all([Promise.all(modelosPrevios), datosPrevios]).then(([bufs, datos]) => {
+  crearPintor(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
+  Promise.all([TLA.empezar(), datosPrevios]).then(([, datos]) => {
     // la página da las fórmulas que el archivo deja en texto libre (la_calcula: "pagina")
     L = datos;
     const derivarArchivo = L.derivar;
-    L.derivar = (s) => { const t = derivarArchivo(s); for (const [k, f] of Object.entries(FORMULAS)) t[k] = f(t); t.multiplica = t.area_salida_cm2 / JER[5].area; t.fuerza_entrada_ideal_N = t.fuerza_salida_N / t.multiplica; return t; };
+    L.derivar = (s) => { const t = derivarArchivo(s); for (const [k, f] of Object.entries(FORMULAS)) t[k] = f(t); return t; };
     window.__prensa.L = L;
     FICHAS = L.datos.partes.map((p) => ({ nodo: p.nodo, f: [p.nombre, p.para_que, p.como, p.error] }));
-    const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    return Promise.all(bufs.map((b) => new Promise((ok, mal) => cargador.parse(b, "", (g) => ok(g.scene), mal)))).then((gs) => {
-      prepararModelos(gs);
-      DIN.PINZA0 = N.soporte_pinza.position.y;
-      P.lugarMesa0 = { ...P.lugarMesa };
-      P.trapoMesa = N[PRE + "trapo"].position.clone();
-      for (const f of FICHAS) partes[f.nodo] ||= N[f.nodo] || escena.getObjectByName(f.nodo);
-      prepararRotulos();
-      prepararKit();
-      empezarDe(null);
-      $("cargando").hidden = true;
-      irA("completa", true);
-      limitarTexturas(escena, CAL.p.texturas);
-      if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);
-      cambio();
-      document.dispatchEvent(new Event("prensa-jeringas-listo"));
-      if (!CAPTURA) bienvenida({ clave: "prensa-bienvenida-v1", tarjetas: [
-        { dibujo: "girar", titulo: "Gírala y acércate", texto: "Arrastra con un dedo para darle la vuelta a la mesa. Con dos dedos la acercas o la alejas. Si te pierdes, toca dos veces o «Ver todo»." },
-        { dibujo: "mover", titulo: "Se usa con tu mano", texto: "Arrastra la punta de la manguera, el apoyo coral del émbolo, la pesa o la regla, como en el laboratorio." },
-        { dibujo: "guia", titulo: "¿Primera vez? Toca «Guíame»", texto: "Te dice qué pieza tocar, paso a paso, y una flecha te la señala." },
-      ] });
-    });
+    prepararModelos();
+    P.lugarMesa0 = { ...P.lugarMesa };
+    P.trapoMesa = N[PRE + "trapo"].position.clone();
+    for (const f of FICHAS) partes[f.nodo] ||= N[f.nodo] || escena.getObjectByName(f.nodo);
+    prepararRotulos();
+    prepararKit();
+    empezarDe(null);
+    $("cargando").hidden = true;
+    irA("completa", true);
+    cambio();
+    document.dispatchEvent(new Event("prensa-jeringas-listo"));
+    bienvenida({ clave: "prensa-bienvenida-v1", tarjetas: [
+      { dibujo: "girar", titulo: "Gírala y acércate", texto: "Arrastra con un dedo para darle la vuelta a la mesa. Con dos dedos la acercas o la alejas. Si te pierdes, toca dos veces o «Ver todo»." },
+      { dibujo: "mover", titulo: "Se usa con tu mano", texto: "Arrastra la punta de la manguera, el apoyo coral del émbolo, la pesa o la regla, como en el laboratorio." },
+      { dibujo: "guia", titulo: "¿Primera vez? Toca «Guíame»", texto: "Te dice qué pieza tocar, paso a paso, y una flecha te la señala." },
+    ], alCerrar: misterio });
   }).catch((e) => { $("cargando").textContent = "No se pudo cargar la mesa."; reportar(e, "prensa-jeringas"); });
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { reportar(err, "prensa-jeringas"); sucio = true; } });
 }
@@ -1547,7 +1655,7 @@ $("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
 $("prueba-cerrar").addEventListener("click", () => { PRUEBA?.abrir(false); mostrarCampoReto(); });
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
-$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); T.olvidar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("tabla").hidden) abrirTabla(false); });
@@ -1558,11 +1666,12 @@ const GANCHO = window.__prensa = {
   sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
   E, P, estado, empezarDe, responder, abrirGuia, abrirTabla, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
   moverChico, moverSalida, ponerPunta, alTope, doblar, ponerTrapo, ponerCarga, ponerPlato, ponerRegla, cambiarJeringa, salidaAlVaso, colgar, moverPinza, responderAparato,
-  lecturaRegla, lecturaN, discoQuieto: () => discoQuieto,
+  lecturaRegla, lecturaN, discoQuieto: () => F.dina().quieto,
+  tlamatini: () => T, cuaderno: () => C, ollin: () => F.mundos(), tla: () => TLA, maitl: () => ({ estados: Object.fromEntries(CT.ids.map((id) => [id, CT.estado(id)])), revisar: CT.revisar() }),
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), seleccion: () => RES?.actual()?.nombre || null,
   fichas: () => FICHAS.length, vista: () => vistaNormal, guiasListas: () => GUIAS_LISTAS, viajando: () => !!viaje,
-  quieto: () => !viaje && OBJ_ANIM.size === 0 && !DIN.anim && !gesto && discoQuieto,
+  quieto: () => !viaje && OBJ_ANIM.size === 0 && !DIN.anim && !gesto && F.dina().quieto,
   info: () => ({ tri: renderer.info.render.triangles, llamadas: renderer.info.render.calls }),
   // dónde tocar (pantalla) cada control: punta, embolo_chico, embolo_salida, carga, plato, regla, trapo, cilindro, pinza, jeringa_<k>, salida, manguera
   puntoQue(p, sirve) {
@@ -1625,7 +1734,7 @@ const GANCHO = window.__prensa = {
     return { ...this.pantalla(que), dy: -(v - actual) * JER[k].mm / 1000 / mpp };
   },
   // la altura de la pinza que deja el cilindro todo dentro del agua, 6 mm arriba del fondo
-  pinzaSumergida() { const meta = DIN.vasoY + 0.0026 + 0.006; return meta + (DIN.alto - DIN.SOLAPE) - (DIN.TUBO_DY + DIN.IND0 + GANCHO0) + M_POR_N * (PESO_AL_N - EMPUJE_AL_N); },
+  pinzaSumergida() { const meta = DIN.vasoY + 0.0026 + 0.006; return meta + (DIN.alto - DIN.SOLAPE) - (DIN.TUBO_DY + DIN.IND0 + GANCHO0) + M_POR_N * (MASA_AL_G / 1000 * 9.80665 - EMPUJE_AL_N); },
   // ¿se ve lo que pide el paso? (estándar §3): la pieza dentro del lienzo, tocable ahí, sin nada encima y la flecha sobre ella
   aLaVista() {
     const c = guiaActual?.control;
