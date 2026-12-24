@@ -19,13 +19,14 @@ vec3 oscurece(vec3 c, float k) { return c * mix(vec3(1.), vec3(.50, .43, .36), k
 void main() {
   vec3 d = normalize(vD4.xyz / vD4.w - uOjo); vec3 c = cieloC(vec3(d.xy, max(d.z, .002))); float t; vec4 s = sierraDe(d, t);
   if (t > 0.) { vec3 h = horizonteDe(d); h = h * h * 2.2; float niev = smoothstep(.76, .86, s.b); vec3 a = mix(vec3(.12, .15, .11), vec3(.20, .17, .14), smoothstep(.25, .8, s.b)); a = mix(a, vec3(.85), niev); vec3 r = a * (SOL * s.r * .95 + vec3(.26, .34, .52)); float f = 1. - exp(-s.g * 80. * .020); r = mix(r, h * vec3(.80, .84, 1.0), f); c = mix(c, r, t); }
-  sale = vec4(agx(c * uExp), 1.);
+  sale = vec4(agx(c * uExp), 1.); sale.rgb = mix(vec3(.33, .27, .25), sale.rgb, smoothstep(-.12, -.05, d.z)); /* bajo el horizonte sólo asoma por rendijas entre piezas: sombra, no cielo */
 }
 #else
 void main() {
 #ifdef TALLA
   funde();
 #endif
+  if (vMat == 11 && abs(vP.x) < 62. && abs(vP.y) < 60.) { sale = vec4(.20, .19, .21, 1.); return; }      // suelo de la isla visto por una rendija bajo el templo: sombra
   vec3 V = vP - uOjo; float dist = length(V); V /= dist; vec3 N = normalize(vN); if (vMat == 1) { float q = smoothstep(.14, .36, dist * uPx / .30); N = normalize(mix(N, vec3(-.71, 0., .71), q)); borra = 1. + 7. * q; }      // peldaños de dos píxeles: vale la luz del conjunto, sin muaré
   float px = dist * uPx, cerca = 1. - smoothstep(12., 60., dist), medio = 1. - smoothstep(60., 260., dist);
   float ga = vD.x, gr = vD.y, se = vD.z; int m = vMat; if (N.z > .95 && (vMat == 0 || vMat == 16)) { ga = 0.; gr = .5; } mat3 F = marco(N); Luz L = luzEn(vec2(0.), vec2(0.));
@@ -53,7 +54,7 @@ void main() {
     if (m != 1) { float hilo = texture(uGrietas, vec2(vM.x / 6.1, vM.y / 34. + se * .7)).g; float baja = smoothstep(.15, 1., gr) * smoothstep(.10, .55, r1 + .25); a = oscurece(a, clamp(hilo * 1.5 * baja * (.35 + .65 * abs(N.z - 1.)), 0., .55)); float pie = 1. - smoothstep(0., .30, gr + (r2 - .5) * .25); a = mix(a, a * vec3(.80, .74, .64), pie * .55); }
     a = oscurece(a, (1. - L.ao) * .55);
     // canto gastado: asoma la piedra
-    float canto = smoothstep(.55, .95, ga) * smoothstep(.40, .66, r2 * .6 + r3 * .55 + ga * .12); roca = canto * (m == 10 ? .3 : m == 1 ? .30 : .85) * medio;
+    float canto = smoothstep(.55, .95, ga) * smoothstep(.40, .66, r2 * .6 + r3 * .55 + ga * .12); roca = canto * (m == 10 ? .3 : m == 1 ? .30 : .85) * medio * mix(.15, 1., smoothstep(.05, .30, abs(dot(N, V))));
   }
   if (m == 1) { // peldaño: huella pulida al centro, ángulo sucio y cada hilada con su tono
     float cl = h1(floor(se * 128. + .5)), lejos = smoothstep(.18, .52, fwidth(vM.y) / .557), hu = smoothstep(.5, .9, N.z), y = abs(abs(vP.y) - 9.), uso = exp(-y * y / 14.); a *= .90 + .16 * cl; a = mix(a, vec3(.42, .38, .33), uso * .38 * (.5 + .8 * r2)); rug = mix(.9, .45, uso * hu);
@@ -80,6 +81,7 @@ void main() {
   if (m == 15) { a = vec3(.05, .035, .025); }
   // hollín arriba de los braseros y alrededor del vano de las capillas
   if (vP.z > 34. && (cal)) { float q = L.fuego; a = mix(a, a * vec3(.42, .36, .32), clamp(q * .35 - .06, 0., .45) * smoothstep(.3, .7, r2 + .2)); }
+  nt.xy *= smoothstep(.02, .28, abs(dot(N, V)));      // visto casi de canto, el relieve fino sólo sería ruido
   vec3 n = normalize(F * vec3(nt.xy, 1.)); float nl = max(dot(n, uSol), 0.), ng = max(dot(N, uSol), 0.); float s = L.sol * nl * smoothstep(-.02, .10, dot(N, uSol)); if (N.z > .7) s *= 1. + 1.05 * smoothstep(20., 90., dist) * (1. - smoothstep(.25, .6, ng));      // un piso áspero con sol rasante devuelve más luz que una superficie lisa
   float cu = .72 + .28 * L.ao; vec3 cie = L.cielo * vec3(.66, .80, 1.08) * mix(vec3(1.), vec3(1.30, 1.0, .80), piso * .9) * cu * (1. + .45 * (dot(n, vec3(0., 0., 1.)) - N.z));
   float par = .82 + .18 * sin(uT * 7.3 + vP.y) * sin(uT * 4.1 + vP.x * .7); vec3 fue = vec3(1., .42, .13) * L.fuego * uFuego * par;
