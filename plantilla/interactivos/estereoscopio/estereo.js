@@ -21,7 +21,14 @@ const S = crearSonido({ pieza: "estereoscopio" });
 reflejarEnPagina();
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
+import { leerTacto } from "../kit/tacto.js";
+import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
+import { crearMundo } from "../kit/ollin/nucleo.js";
+import { optica } from "../kit/ollin/optica.js";
+import TACTO from "./tacto.json" with { type: "json" };
+import OPTICA from "./optica.json" with { type: "json" };
 import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
@@ -45,14 +52,18 @@ const CAPTURA = new URLSearchParams(location.search).get("captura");
 const modeloPrevio = fetch("estereoscopio.glb").then((r) => { if (!r.ok) throw new Error("modelo"); return r.arrayBuffer(); });
 const datosPrevios = cargarDatos("estereoscopio.json");
 
-// ---------------------------------------------------------------- óptica real (estereoscopio.json, «verificar» en fuentes)
-const WD = 55.4;                 // mm: altura de los objetivos sobre lo que se enfoca (distancia de trabajo del modelo)
+// ---------------------------------------------------------------- Ollin: la óptica (optica.json, «verificar» en sus fuentes)
+// La mano mueve la altura y la torreta; Ollin dice cuánto aumenta, qué tanto campo se ve, a qué altura enfoca y si está en foco.
+const FICHA = OPTICA.optica, OL = crearMundo({ modulos: [optica], calibracion: {}, semilla: 1 });
+OL.optico("estereo", FICHA);
+const LENTES = Object.fromEntries(FICHA.objetivos.map((o, i) => { OL.optico("estereo", { objetivo: i }); OL.darPasos(1); const v = OL.ver("estereo"); return [o.aumento, { i, campo: v.campo_mm, prof: v.profundidad_campo_um / 1000, total: v.aumento_total }]; }));
+const WD = FICHA.objetivos[0].distancia_trabajo_mm;      // mm: altura de los objetivos sobre lo que se enfoca (distancia de trabajo del modelo)
 const MM_VUELTA = 18;            // mm de subida por vuelta de las perillas
-const PROF = { 2: 2.0, 4: 0.8 }; // profundidad de foco (mm) a 20× y 40×
+const PROF = { 2: LENTES[2].prof, 4: LENTES[4].prof };   // profundidad de foco (mm) a 20× y 40×
 const GIRO_4X = Math.PI / 2;     // los dos pares de lentes de la torreta están a 90°: 2× a 0°, 4× a +90°
 // focos LED (ficha VE-S1); el blanco neutro es suposición: la ficha no da el tono
 const LED_ON = new THREE.Color("#fbfdff"), LED_OFF = new THREE.Color("#c3c8cd"), LUZ_ABAJO = "#f6f9ff";
-const CAMPO = (aum) => 20 / aum; // mm: número de campo del ocular (20 mm) ÷ objetivo
+const CAMPO = (aum) => LENTES[aum]?.campo ?? FICHA.ocular.campo_mm / aum;   // mm
 
 const E = {
   aumento: 2, altura: 72, ipd: 70, dioptria: 2.5, luz_arriba: false, luz_abajo: false, placa: "blanca", muestra: "hormiga", lupa: 1,
@@ -63,12 +74,16 @@ const INICIAL = { ...E };
 let L = null;                    // datos del instrumento (kit/datos.js)
 
 // estado para las condiciones del archivo de datos (variables + lo que calcula la página)
+let mesaOL = "", VE = /** @type {any} */ ({});
+function aOllin(top) {                                    // la mano → el mundo: subir los objetivos es alejar de ellos la muestra
+  const k = `${E.aumento}|${E.altura}|${top}|${E.luz_arriba}`;
+  if (k !== mesaOL) { mesaOL = k; OL.optico("estereo", { objetivo: LENTES[E.aumento].i, platina_um: (top + WD - E.altura) * 1000, lampara: E.luz_arriba ? 1 : 0 }); OL.darPasos(1); VE = { ...OL.ver("estereo") }; }
+  return VE;
+}
 function estado() {
-  const m = MUESTRAS[E.muestra], hf = E.altura - WD, prof = PROF[E.aumento];
-  const top = m.capas[m.capas.length - 1];
-  const enfocado_der = Math.abs(hf - top) <= prof / 2;
-  const s = { ...E, enfocado_der, enfocado: enfocado_der && Math.abs(E.dioptria) <= 0.5, foco_mm: hf };
-  return L ? L.derivar(s) : s;
+  const m = MUESTRAS[E.muestra], top = m.capas[m.capas.length - 1], v = aOllin(top);
+  const s = { ...E, enfocado_der: v.en_foco, enfocado: v.en_foco && Math.abs(E.dioptria) <= 0.5, foco_mm: top - v.desenfoque_um / 1000 };
+  return L ? Object.assign(L.derivar(s), { aumento_total: v.aumento_total, campo_mm: v.campo_mm }) : s;
 }
 
 // ---------------------------------------------------------------- escena
@@ -240,12 +255,13 @@ const EJE_OCULAR = new THREE.Vector3(0, Math.SQRT1_2, Math.SQRT1_2);
 function actualizarModelo() {
   if (!partes.estereo_cabezal) return;
   partes.estereo_cabezal.position.y = BASE.estereo_cabezal.p.y + (E.altura - WD) / 1000;
-  const giro = -(E.altura / MM_VUELTA) * Math.PI * 2;
+  const cede = (id) => CT.estado(id).cede;            // Maitl: en su tope, cada pieza cede un poco contra el dedo y regresa
+  const giro = -(E.altura / MM_VUELTA) * Math.PI * 2 - cede("enfoque") * 0.07;
   partes.estereo_perilla_der.rotation.x = giro; partes.estereo_perilla_izq.rotation.x = giro;
-  partes.estereo_selector.rotation.y = E.selVis;
-  const th = anguloTubo(E.ipd);
+  partes.estereo_selector.rotation.y = E.selVis + cede("selector") * 0.07;
+  const th = anguloTubo(E.ipd) + cede("tubos") * 0.012;
   partes.estereo_tubo_der.rotation.y = th; partes.estereo_tubo_izq.rotation.y = -th;
-  partes.estereo_anillo_dioptrias.quaternion.copy(BASE.estereo_anillo_dioptrias.q).multiply(new THREE.Quaternion().setFromAxisAngle(EJE_OCULAR, E.dioptria / 5 * 2.6));
+  partes.estereo_anillo_dioptrias.quaternion.copy(BASE.estereo_anillo_dioptrias.q).multiply(new THREE.Quaternion().setFromAxisAngle(EJE_OCULAR, E.dioptria / 5 * 2.6 + cede("dioptrias") * 0.08));
   partes.estereo_platina.rotation.x = E.placaGiro;
   for (const [n, on] of [["estereo_luz_arriba", E.luz_arriba], ["estereo_luz_abajo", E.luz_abajo]]) mats[n]?.color.copy(on ? LED_ON : LED_OFF);
   if (mats.placa) mats.placa.uniforms.uColor.value.set({ blanca: "#f4f1e8", negra: "#26272c", cristal: E.luz_abajo ? LUZ_ABAJO : "#c9d3d6" }[E.placa]);
@@ -266,24 +282,45 @@ function aviso(t, ms = AVISO_MS) {
 }
 function limpiarAvisos() { $("aviso").hidden = true; $("o-aviso").hidden = true; }
 
-let ultimoDiente = 0;
-function moverAltura(d) {
-  const a = limitar(E.altura + d, 30, 80);
-  if (a === E.altura) return;
-  const k = Math.floor(a / MM_VUELTA * 24);          // un diente del trinquete cada 1/24 de vuelta
-  if (k !== ultimoDiente) { ultimoDiente = k; vibrar(4); }
-  S.mueve("enfoque.gira", a - E.altura, 25);   // de corrido, según la velocidad del dedo (rápido: 25 mm/s)
-  E.altura = a; GUIAME?.G.activa && (GUIAME.G.usado.enfoque = true); cambio();
+// Maitl: las cuatro piezas que se giran o se deslizan (tacto.json). Topes, muescas de la torreta y cuánto ceden los decide el motor;
+// el dedo, las perillas en pantalla y el reinicio mueven el mismo valor. alCambiar es el único lugar donde cambian en E.
+const vibra = limitarVibracion(vibrar), DE_CONTROL = { enfoque: "altura", tubos: "ipd", dioptrias: "dioptria" };
+const ROCE = { enfoque: ["enfoque.gira", 25], tubos: ["tubos.desliza", 30], dioptrias: ["dioptrias.gira", 8] };   // suenan de corrido, según la velocidad del dedo
+let ultimoDiente = 0, selAnim = null, callado = false;
+const CT = crearControles(leerTacto(TACTO).controles, {
+  alCambiar(id, v) {
+    if (id === "selector") {
+      E.selVis = v * GIRO_4X;
+      if (!selAnim && !callado) { const a = v > 0.5 ? 4 : 2; if (a !== E.aumento) { E.aumento = a; E.lupa = 1; } }
+    } else {
+      const k = DE_CONTROL[id], d = v - E[k]; E[k] = v;
+      if (!callado) S.mueve(ROCE[id][0], d, ROCE[id][1]);
+      if (id === "enfoque" && !callado) {
+        const n = Math.floor(v / MM_VUELTA * 24);          // un diente del trinquete cada 1/24 de vuelta
+        if (n !== ultimoDiente) { ultimoDiente = n; vibra(4); }
+        GUIAME?.G.activa && (GUIAME.G.usado.enfoque = true);
+      }
+    }
+    cambio();
+  },
+  alTope(id) { if (id !== "selector") vibra(VIBRA.tope); },     // la torreta ya avisa con el clic de su muesca
+  alMuesca() { S.suena("selector.encaja"); vibra(VIBRA.muesca); },
+});
+/** los controles, donde dice el estado (al abrir, en el reto y al soltar por un pellizco): sin sonido ni vibración */
+function sincronizarControles(de = E) {
+  const q = { enfoque: de.altura, tubos: de.ipd, dioptrias: de.dioptria, selector: de.aumento === 4 ? 1 : 0 };
+  callado = true; selAnim = null; E.aumento = de.aumento;
+  for (const id of CT.ids) { CT.soltar(id); CT.poner(id, q[id], { motivo: "reinicio" }); }
+  callado = false; E.selVis = q.selector * GIRO_4X; cambio();
 }
-// los tubos y el anillo de dioptrías suenan de corrido mientras se mueven (cada uno con su roce)
-function moverIpd(d) { const a = E.ipd; E.ipd = limitar(E.ipd + d, 55, 75); S.mueve("tubos.desliza", E.ipd - a, 30); cambio(); }
-function moverDioptria(d) { const a = E.dioptria; E.dioptria = limitar(E.dioptria + d, -5, 5); S.mueve("dioptrias.gira", E.dioptria - a, 8); cambio(); }
-let selAnim = null;
+sincronizarControles();
+const moverControl = (id, d) => { if (CT.estado(id).tomado) CT.empujar(id, d); else CT.poner(id, CT.valor(id) + d); };
+const moverAltura = (d) => moverControl("enfoque", d), moverIpd = (d) => moverControl("tubos", d), moverDioptria = (d) => moverControl("dioptrias", d);
+// con un toque o con su botón, la torreta gira sola hasta la otra muesca
 function cambiarAumento(a = E.aumento === 2 ? 4 : 2) {
   if (a === E.aumento) return;
   E.aumento = a; E.lupa = 1;
-  selAnim = { t0: performance.now(), de: E.selVis, a: a === 4 ? GIRO_4X : 0 };
-  setTimeout(() => { S.suena("selector.encaja"); vibrar(10); }, 260);
+  selAnim = { t0: performance.now(), de: CT.valor("selector"), a: a === 4 ? 1 : 0 };
   cambio();
 }
 function luz(cual, v = !E["luz_" + cual]) {
@@ -308,13 +345,15 @@ function revisarLuz() {
   let sit = "";
   if (E.luz_abajo && !E.luz_arriba && E.placa !== "cristal") sit = "placa_opaca";
   else if (E.luz_abajo && !E.luz_arriba && m.opaca) sit = "silueta";
-  if (sit && sit !== ultimaSituacion) {
+  if (sit && sit !== ultimaSituacion && !pideLuzAbajo()) {
     sesion.error(sit);
     aviso(sit === "silueta" ? `Con la luz de abajo, ${m.corto.toLowerCase() === "chía" ? "la chía" : "la muestra"} no deja pasar luz: solo ves su sombra negra. Prende la luz de arriba.`
       : "La placa blanca o negra no deja pasar la luz de abajo: el campo queda oscuro. Usa la placa de cristal o la luz de arriba.");
   }
   ultimaSituacion = sit;
 }
+// en ese paso de la guía la luz de abajo se prende a propósito, para comparar: no es un error
+const pideLuzAbajo = () => !!GUIAME?.G.activa && ["luz_abajo", "compara_luz", "luz_regresa"].includes(GUIAME.pasos[GUIAME.G.paso]?.id);
 function limpiarOcular() { E.mancha = false; E.limpio = true; aviso("Listo: oculares limpios con papel para lentes."); cambio(); }
 function tocarLente() { E.mancha = true; E.limpio = false; sesion.error("mancha"); aviso("¡Ups! El dedo deja grasa en la lente: todo se ve con una mancha borrosa. Límpiala con papel para lentes."); cambio(); }
 function ponerFunda() {
@@ -376,7 +415,7 @@ function pintarCampo() {
   pintadas++;
   if (E.mancha) { cg.fillStyle = "rgba(225,215,190,.22)"; cg.beginPath(); cg.ellipse(cx - D * 0.12, cy + D * 0.08, D * 0.22, D * 0.16, 0.5, 0, Math.PI * 2); cg.fill(); }
   vigia();
-  $("ocular-info").textContent = `${E.aumento * 10} aumentos${E.lupa > 1.05 ? ` · foto acercada ${E.lupa.toFixed(1)} veces` : ""} · campo de ${CAMPO(E.aumento)} mm · ${E.ojo === "ninguno" ? "los dos ojos" : `ojo ${E.ojo === "izq" ? "izquierdo" : "derecho"} tapado`}`;
+  $("ocular-info").textContent = `${LENTES[E.aumento].total} aumentos${E.lupa > 1.05 ? ` · foto acercada ${E.lupa.toFixed(1)} veces` : ""} · campo de ${CAMPO(E.aumento)} mm · ${E.ojo === "ninguno" ? "los dos ojos" : `ojo ${E.ojo === "izq" ? "izquierdo" : "derecho"} tapado`}`;
 }
 // vigía (kit/lienzo-seguro.js): si hay luz sobre algo que debe verse y el campo quedó negro, avisa en pantalla (una vez)
 // y vuelve a pintar. Solo revisa cuando el fondo es claro: placa blanca o de cristal con la luz de arriba, o una muestra
@@ -458,6 +497,17 @@ function capaBorrosa(g, m, k, modo, esc, blur, brillo) {
 
 // ---------------------------------------------------------------- Guíame, Conocer, prueba y evidencia (kit)
 let GUIAME = null, RES = null, PRUEBA = null, sesion = null;
+// Tlamatini (el misterio y las dos predicciones, dentro de Guíame) y Amatl (el cuaderno y lo que se descubre)
+let T = null, C = null;
+const misterio = () => T.misterio({ alInvestigar: () => abrirGuia(true) });
+const anotados = new Set();
+function anotar(s) {                                     // lo que se descubre mirando: una vez, con lo que se ve por los oculares
+  if (E.modo !== "ocular" || !s.enfocado_der || !fotoLista(E.muestra) || E.mancha) return;
+  const m = MUESTRAS[E.muestra], hoy = E.luz_arriba && s.un_circulo && s.enfocado ? (E.aumento === 4 ? "cuarenta" : "color") : !E.luz_arriba && E.luz_abajo && E.placa === "cristal" && m.opaca ? "sombra" : "";
+  if (!hoy || anotados.has(hoy)) return;
+  anotados.add(hoy);
+  C.hallazgo(hoy, { imagen: CAMPO_EL, alt: `${m.nombre} por los oculares`, datos: [["Muestra", m.nombre], ["Aumento", `${s.aumento_total}×`], ["Campo", `${s.campo_mm} mm`], ["Luz", E.luz_arriba ? "de arriba" : "de abajo"]] });
+}
 // en los oculares la flecha va sobre la pieza 3D; además se marca el botón equivalente de la fila (los que se ven)
 // (el aumento no: se cambia solo girando el selector en 3D; su botón vive en «Controles alternativos»)
 // (las luces tampoco: se prenden con los interruptores del aparato; sus botones también viven en «Controles alternativos»)
@@ -466,12 +516,17 @@ let guiaActual = null, tListo = 0;
 function prepararKit() {
   sesion = crearSesion("estereoscopio-sesion-v1", L.resumenErrores.map(([id]) => id));
   window.__sesion = sesion;
-  const pasos = L.pasos.map((p) => ({
+  C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden && $("o-aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
+  T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "estereoscopio", cambio,
+    alGuardar: (r) => C.guardar({ tipo: "foto", titulo: r.pregunta, ...(E.modo === "ocular" ? { imagen: CAMPO_EL, alt: "Lo que se veía por los oculares" } : {}), datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
+  const pasos = T.conPasos(L.pasos.map((p) => ({
     ...p,
     acciones: p.id === "limpia" ? [["Papel para lentes", limpiarOcular], ["Con el dedo", tocarLente], ["Ponerle la funda", ponerFunda]] : null,
     // apagar: la flecha va a la luz que sigue prendida
-    control: p.id === "apaga" ? () => (E.luz_arriba || !E.luz_abajo ? "interruptor_arriba" : "interruptor_abajo") : p.control,
-  }));
+    control: p.id === "apaga" ? () => (E.luz_arriba || !E.luz_abajo ? "interruptor_arriba" : "interruptor_abajo")
+      : p.id === "luz_abajo" ? () => (E.placa !== "cristal" ? "placa" : !E.luz_abajo ? "interruptor_abajo" : "interruptor_arriba")
+      : p.id === "luz_regresa" ? () => (E.luz_arriba ? "interruptor_abajo" : "interruptor_arriba") : p.control,
+  })));
   GUIAME = crearGuiame({
     pasos, sesion,
     listo: "Usaste el estereoscópico como en el laboratorio y lo dejaste limpio, apagado y tapado.",
@@ -491,7 +546,7 @@ function prepararKit() {
       empezar() {
         if (GUIAME.G.activa) abrirGuia(false);
         Object.assign(E, { ...INICIAL, ...reto.arranque, modo: E.modo, conocer: false });
-        E.selVis = E.aumento === 4 ? GIRO_4X : 0;
+        sincronizarControles();
         luzLED(false); ponerMuestra(reto.arranque.muestra);
       },
       alEmpezar() { aviso("¡Reto! Enfoca la chía a 40× en menos de 90 segundos."); cambio(); },
@@ -507,6 +562,7 @@ function abrirResumen(v = true) {
 function abrirGuia(v = true) {
   clearTimeout(tListo); tListo = 0;
   limpiarAvisos();
+  if (v && E.muestra !== "hormiga") ponerMuestra("hormiga");      // la guía y sus predicciones hablan de la hormiga
   GUIAME.reiniciar(v);
   $("pasos").hidden = !v;
   $("b-guia").setAttribute("aria-pressed", String(v));
@@ -595,13 +651,15 @@ function nodoEn(ev) {
   const paso = guiaActual?.control && GUIAME?.G.activa ? Object.keys(CONTROL_DE_NODO).filter((k) => CONTROL_DE_NODO[k] === guiaActual.control) : null;
   return ordenarToques(cands, paso)?.id ?? n ?? null;
 }
+// cuánto avanza cada control por px de dedo: hacia arriba baja la cabeza; de lado, los tubos, el anillo y la torreta
+const POR_PX = { enfoque: (dx, dy) => -dy * 0.05, tubos: (dx, dy, lado) => dx * 0.05 * lado, dioptrias: (dx) => dx * 0.02, selector: (dx) => dx / 60 };
 let gesto = null, DEDOS = null;
 // lo que mueve un gesto en una pieza: si un segundo dedo llega antes de 0.4 s, se regresa (era un pellizco, no la perilla)
-const MOVIBLES = ["altura", "ipd", "dioptria"];
+const MOVIBLES = ["altura", "ipd", "dioptria", "aumento"];
 function soltarPorDosDedos(el) {
   const g = gesto;
-  gesto = null;
-  if (performance.now() - g.t < 400) { Object.assign(E, g.antes); if (g.giro) cambiarAumento(); }
+  gesto = null; CT.soltar(g.control);
+  if (performance.now() - g.t < 400) sincronizarControles({ ...E, ...g.antes });
   try { el.releasePointerCapture(g.id); } catch { /* ya no la tenía */ }
   controles.enabled = E.modo === "normal" || E.modo === "ocular";
   cambio();
@@ -624,6 +682,7 @@ function conectarToques() {
     gesto = { nodo: n, control: CONTROL_DE_NODO[n], x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, id: ev.pointerId, movio: false,
       t: performance.now(), antes: foto(E, MOVIBLES), tipo: ev.pointerType };
     controles.enabled = false;
+    if (POR_PX[gesto.control]) { selAnim = null; CT.tomar(gesto.control); }
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
   }, { capture: true });
   el.addEventListener("pointermove", (ev) => {
@@ -633,20 +692,19 @@ function conectarToques() {
     if (Math.hypot(ev.clientX - gesto.x0, ev.clientY - gesto.y0) > 6) gesto.movio = true;
     if (!gesto.movio) return;
     const lado = gesto.nodo.endsWith("izq") ? -1 : 1;
-    if (gesto.control === "enfoque") moverAltura(-dy * 0.05);
-    else if (gesto.control === "tubos") moverIpd(dx * 0.05 * lado);
-    else if (gesto.control === "dioptrias") moverDioptria(dx * 0.02);
-    else if (gesto.control === "selector" && Math.abs(ev.clientX - gesto.x0) > 40 && !gesto.giro) { gesto.giro = true; cambiarAumento(); }
+    const paso = POR_PX[gesto.control]?.(dx, dy, lado);
+    if (paso) CT.empujar(gesto.control, paso);
   });
   const soltar = (ev) => {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto; gesto = null; controles.enabled = E.modo === "normal" || E.modo === "ocular";
+    if (g.control) CT.soltar(g.control);
     if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
     if (g.conocer) { const p = parteEn(ev); if (p && E.conocer) ficha(p); return; }
     tocarControl(g.control);
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { gesto = null; controles.enabled = E.modo === "normal" || E.modo === "ocular"; } });
+  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { if (gesto.control) CT.soltar(gesto.control); gesto = null; controles.enabled = E.modo === "normal" || E.modo === "ocular"; } });
 }
 function tocarControl(c) {
   if (c === "selector") cambiarAumento();
@@ -811,7 +869,7 @@ function sincronizarUI() {
   creditoCorto();
   if (perillas.enfoque) sincronizarPerillas();
 }
-let tAnt = 0;
+let tAnt = 0, cedio = 0;
 function cuadro(t) {
   const dt = Math.min(50, t - (tAnt || t)); tAnt = t;
   if (CAM && (E.modo === "normal" || E.modo === "ocular")) CAM.revisar(t);
@@ -824,11 +882,13 @@ function cuadro(t) {
     sucio = true;
   } else if ((E.modo === "normal" || E.modo === "ocular") && controles?.update()) sucio = true;
   if (selAnim) {
-    const k = Math.min(1, (t - selAnim.t0) / 420);
-    E.selVis = selAnim.de + (selAnim.a - selAnim.de) * suave(k);
+    const s = selAnim, k = limitar((t - s.t0) / 420, 0, 1);
+    CT.poner("selector", s.de + (s.a - s.de) * suave(k));
     if (k >= 1) selAnim = null;
     sucio = true;
-  }
+  } else CT.paso(dt / 1000);
+  const cedeAhora = CT.ids.reduce((n, id) => n + Math.abs(CT.estado(id).cede), 0);
+  if (cedeAhora !== cedio) { cedio = cedeAhora; sucio = true; }
   if (placaAnim) {                               // la placa se levanta, se voltea (o se cambia) y se vuelve a asentar
     const k = Math.min(1, (t - placaAnim.t0) / 600);
     E.placaGiro = Math.sin(k * Math.PI) * 0.6;
@@ -843,6 +903,7 @@ function cuadro(t) {
   if (GUIAME) {
     GUIAME.evaluar(s);
     guiaActual = GUIAME.G.activa ? guiaDelPaso(s) : null;
+    ponerTarjeta();
     encuadrarPaso();
     revisarReto(s);
   }
@@ -857,7 +918,7 @@ function cuadro(t) {
   $("o-pista-guia").textContent = guiaActual ? guiaActual.texto : pistaOcular(s);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0011 + 0.0006 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
-  if (E.modo === "ocular") pintarCampo();
+  if (E.modo === "ocular") { pintarCampo(); if (C) anotar(s); }
   camara.updateMatrixWorld();
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
   if (CAL.p.lejos !== Infinity) detalleLejano(escena, camara, CAL.p.lejos);
@@ -869,6 +930,14 @@ function cuadro(t) {
     RES?.colocar();
     if (RES?.actual()) sucio = true;             // el contorno pulsa
   }
+}
+// por los oculares, un paso que se contesta (predecir, comparar, limpiar) trae su tarjeta: las respuestas van en ella, bajo el campo
+function ponerTarjeta() {
+  const p = GUIAME.G.activa ? GUIAME.pasos[GUIAME.G.paso] : null, t = $("pasos"), aqui = E.modo === "ocular" && !!(p?.acciones || p?.pide);
+  const casa = aqui ? $("ocular-pista").parentElement : $("escena");
+  if (t.parentElement === casa) return;
+  t.classList.toggle("en-ocular", aqui); t.classList.remove("minimizada", "desplegada");
+  if (aqui) casa.appendChild(t); else casa.insertBefore(t, casa.querySelector(".acciones"));
 }
 // paso nuevo de Guíame (o cambio de vista): la cámara va a la pieza que hay que tocar. Solo al cambiar: después, el
 // alumno gira la cámara como quiera.
@@ -947,7 +1016,7 @@ function iniciar() {
       $("cargando").hidden = true;
       cambio();
       document.dispatchEvent(new Event("estereo-listo"));
-      bienvenida({ clave: "estereoscopio-bienvenida-v1", pieza: "una perilla, el selector o los tubos de los oculares" });
+      bienvenida({ clave: "estereoscopio-bienvenida-v1", pieza: "una perilla, el selector o los tubos de los oculares", alCerrar: misterio });
       setTimeout(() => fetch("fotos/creditos.json").then((r) => r.json()).then((j) => { FOTO.lista = j.fotos; cambio(); }).catch((err) => reportar(err, "créditos de las fotos")), 1200);
     }, sinModelo);
   }).catch(sinModelo);
@@ -988,7 +1057,7 @@ $("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
 $("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
-$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); T.olvidar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("cajon").hidden) abrirCajon(false); else if (E.modo === "ocular") cerrarOcular(); } });
 
@@ -999,9 +1068,11 @@ window.__estereo = {
   campoDebe: () => vigia.debe(),
   pintadas: () => pintadas,
   partes: () => partes,
+  CT, OL, tlamatini: () => T, cuaderno: () => C, sincronizarControles,
   E, estado, abrirOcular, cerrarOcular, ponerMuestra, cambiarAumento, luz, cambiarPlaca, moverAltura, moverIpd, moverDioptria,
   abrirGuia, abrirCajon, abrirFoto, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, control: guiaActual?.control || null }),
+  paso: () => { const p = GUIAME?.G.activa && GUIAME.pasos[GUIAME.G.paso]; return p ? { id: p.id, control: guiaActual?.control || null, tlamatini: p.tlamatini || null } : null; },
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
   prueba: () => PRUEBA, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), seleccion: () => RES?.actual()?.nombre || null,
   pantallaControl(c) {                          // centro en pantalla de un control (pruebas con toques reales)
