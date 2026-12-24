@@ -11,7 +11,39 @@
 - **Pesado aquí** es todo lo que usa la tarjeta de video, abre Chrome o Blender, o arma geometría: `ciudad.py`, `vuelo.py`, `choques.py`, `visto.py`, `volar.py`, `arcilla.py`, `empaca_vuelo.py`, `captura.mjs` y los videos. Uno tras otro, nunca en paralelo. Medidas como ligeras (menos de 10 s y 0.3 GB), pero en la vuelta van igual dentro del turno: `prueba-dibujo.mjs` y `prueba-sombras.mjs`. Ligero: editar, `node --check`, `ruta.py`, `prueba-abre.mjs` y `agua/prueba.mjs`.
 - **Por qué:** el 24 dic, de 00:18 a 00:26, un video con `volar.py` guardó en memoria lo de cada cuadro. Dos copias llegaron a 22 GB cada una, llenaron memoria y disco y afectaron a D y a la fila de todos.
 
-## Encargo vigente (Gato, 24 dic; tal cual)
+## Encargo vigente (Gato, 24 dic, 03:30; tal cual)
+
+> G · Ya hay medidas del celular de Gato. Cambia el orden
+>
+> Lee C:\Users\Gato\Documents\autopsia-celular-gato.md y cópialo a docs/. Salió de tu página (729b5597), sin errores de la tarjeta.
+>
+> Qué dice:
+> - Procesador: menos de 1 ms. Todo es costo por píxel.
+> - Lago: el agua en sí, 26 ms en deluxe; el reflejo, solo 1.5.
+> - Canal: agua, material, hojas y sombra, unos 18 a 22 ms cada uno.
+> - Ciudad, plaza y templo: material, 28 a 38; luego sombra, 14 a 23.
+> - Brillo: nada. No lo toques.
+> - Las ganancias se traslapan: mide siempre el conjunto.
+>
+> Nuevo orden:
+> 1. Trucos 5 y 15: deluxe nunca arriba de la pantalla, menos puntos en movimiento con buen reescalado, y 2 muestras. Calculo que esto solo deja deluxe entre 18 y 27 ms si se mueve a 2 puntos por punto. Compruébalo.
+> 2. Sombra del sol horneada en lo quieto. Se adelanta de la etapa 3: es lo que lleva alta a 60, y quita el mapa cercano que se rehace 12 veces por segundo. Empieza por canal y ciudad, y compara contra la actual.
+> 3. Material por distancia: de lejos, sin esas lecturas de verdad.
+> 4. Agua: por qué cuesta 26 ms casi sin reflejo. Revisa sombra, fondo y muestras.
+> 5. Hojas del canal: menos tarjetas encimadas y dobles de lejos.
+> Los trucos 11 y 12 bajan de prioridad. Sigue con «sin saltos» en paralelo.
+>
+> Las metas no cambian: alta 60; deluxe 60 y nunca menos de 45. Ningún truco entra si se nota.
+>
+> Corrige la autopsia: #inicio no se oculta al terminar, porque su display:flex le gana a [hidden].
+>
+> Autorizado: Chrome con más de 20.5 GB libres y al menos 4 GB de memoria libre; detenlo si C: baja a 20.2. Blender sigue con 22.
+>
+> Cuando tengas los puntos 1 y 2, sube y avisa: Gato vuelve a medir con la misma prueba. Mismos permisos: solo historia/estilos-3d.
+
+Las medidas están en [autopsia-celular-gato.md](../autopsia-celular-gato.md). Lo que ese encargo no cambia sigue valiendo del anterior, que va enseguida.
+
+## Encargo anterior de rendimiento (Gato, 24 dic; tal cual)
 > G · Rendimiento sin bajar la calidad. La plaza espera
 >
 > Lee completa C:\Users\Gato\Documents\guia-rendimiento-3d.md y cópiala a docs/. Trae el diagnóstico de tu vuelo, las metas, 21 trucos y el método. Compruébala: si algo está mal, dilo con tu medida.
@@ -38,7 +70,7 @@
 - **Dónde va:** guía en `docs/guia-rendimiento-3d.md`; medidas, hipótesis y fracasos en `docs/bitacora-rendimiento-dia-claro.md`; página en `T/dia-claro/autopsia.html`; pruebas en `T/dia-claro/fuentes/mide.js` (las corre `captura.mjs` con `autopsia:`, `saltos:` y `agua:`).
 - El respaldo ya está hecho (abajo).
 - **Estado (24 dic, 03:05):** la autopsia está subida; pasó la prueba sin navegador y sus sombreadores compilan, pero falta abrirla en Chrome. Las etapas 1 y 2 están escritas con interruptores, sin probar y fuera del repo: en la carpeta temporal `r/taller/` y en `D:\respaldo-amoxtli-G\rendimiento-en-curso`. El guion del turno es `r/turno6.sh`.
-- **Freno:** C: tiene 20.8 GB libres y `pesado.py` pide 22 para arrancar. No bajar ese tope para pasar.
+- **Topes de disco:** Chrome (solo `captura.mjs`) con `pesado.py --chrome`: arranca con más de 20.5 GB y al menos 4 GB de memoria libre, y se detiene si C: baja a 20.2. Todo lo demás, Blender incluido, sigue pidiendo 22.
 - **Error mío:** corrí `prueba-dibujo.mjs` y una compilación de sombreadores sin turno (21 s entre las dos). Las dos van con turno y dentro de `pesado.py`.
 
 ## En espera (Gato, 24 dic; tal cual): pulir el modelado

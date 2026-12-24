@@ -42,7 +42,7 @@ node captura.mjs <carpeta> prueba:390:844 …      en Chrome: pide turno
 $V fijas.py <carpeta>                            img/ y cuadros/, con las fotos de Chrome
 ```
 
-**Todo esto es pesado, menos `prueba-abre.mjs`:** va con turno del semáforo y dentro de `pesado.py`, un paso a la vez. No arranca sin turno y se detiene solo antes de 6 GB de memoria o de bajar a 20 GB de disco. Se comprueba con `python probar-pesado.py`.
+**Todo esto es pesado, menos `prueba-abre.mjs`:** va con turno del semáforo y dentro de `pesado.py`, un paso a la vez. No arranca sin turno y se detiene solo antes de 6 GB de memoria o de bajar a 20 GB de disco. Se comprueba con `python probar-pesado.py`. Para Chrome, `pesado.py --chrome node captura.mjs …`: arranca con más de 20.5 GB de disco y 4 GB de memoria libre, y se detiene en 20.2.
 
 ```
 CARRIL=G node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs <marca> "python historia/tenochtitlan/dia-claro/fuentes/pesado.py <programa> …"
