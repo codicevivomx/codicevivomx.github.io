@@ -5,6 +5,7 @@ Carril A. Diseño aprobado por Gato el 19 dic (decisiones en §7). Se construye 
 **Estado (19 dic): etapa 1 construida** (§4): `kit/tacto.js`, `kit/datos/materiales-tacto.json`, núcleo y mano; estrenada
 en la página de prueba (`interactivos/maitl/tacto.json`) y en los controles del microscopio
 (`microscopio-demo/tacto.json`). Lo que quedó fuera de la etapa 1 está al final de §4.
+**Estado (24 dic): etapas 1, 2 y 3 construidas** (Maitl 1.5.0). Siguen la 4 y la 5; plan en §9.
 Parte de la auditoría de C (`docs/auditoria-tacto.md`, rama `instrumentos/piezas`, 048461e) y de sus cinco decisiones de
 Gato del 18 dic.
 
@@ -50,8 +51,9 @@ falta o no sirve detiene la carga con un mensaje claro, como en Ollin: nunca un 
     "capsula": {
       "material": "porcelana",
       "masa_g": 85,                       // o "masa": "ollin" si la pieza ya usa Ollin (cuerpo + contenido)
-      "forma": [ { "tipo": "cilindro", "radio": 0.04, "alto": 0.03, "hueco": { "radio": 0.036, "fondo": 0.004 } } ],
+      "forma": [ { "tipo": "cilindro", "radio": 0.04, "alto": 0.03, "hueco": { "radio": 0.036, "piso": 0.004 } } ],   // piso: su grueso; sin piso, el hoyo atraviesa
       "reposo": "de_pie",                 // de_pie | acostado | cualquiera (cómo queda al soltarlo)
+      "recibe": ["muestra"],              // qué puede quedar dentro o encima; true = cualquier cosa
       "agarres": [
         { "id": "borde", "en": [0.04, 0.03, 0], "postura": "pellizco", "con": "mano", "si": "fria" },
         { "id": "borde_pinzas", "en": [0.04, 0.03, 0], "postura": "aros", "con": "pinzas_crisol" }
@@ -267,6 +269,22 @@ números, corre en node) y la pieza los declara en `tacto.json`.
 - No se hizo: unir los controles fijos del núcleo (`fijos`, el «alejado») con los declarados; `?tacto=1` no dibuja
   los controles.
 
+**Cómo quedó la etapa 3 (24 dic, Maitl 1.5.0).** Todo se declara en `tacto.json`; lo que no lo declara se comporta como antes.
+
+| De §3c | Cómo quedó |
+|---|---|
+| Huecos | `hueco: { radio }` o `{ ancho, fondo }`, con `piso`. Lo que cabe entra, descansa en el piso, viaja con su recipiente y le suma peso. Lo que no cabe se queda en la orilla |
+| Formas compuestas | una lista de cajas, cilindros y cápsulas, cada una con su lugar (`en`); las cajas se giran con `giro`, en grados |
+| Quién recibe a quién | `recibe` en objetos y fijos: una lista de ids, o `true`. Sin él, dejar algo encima se niega, como antes |
+| Reposo | `acostado` se tumba en 0.25 s hacia donde quepa, empezando por su `rumbo`. Dentro de un hueco se queda de pie. `cualquiera` solo se tumba si cayó a más de 1 m/s |
+| Mal apoyado | si su centro queda fuera de lo que lo sostiene, resbala hacia ese lado y cae |
+| Fuera de la mesa | `mesa: { x, z }` es el tablero. Lo que cae fuera regresa a su casa (o junto, si está ocupada) y avisa con `alSalirse` |
+| Costo | 0.08 ms por paso con 46 figuras (tope 0.1) |
+
+- **Ejemplo**: `interactivos/maitl/mesas/?mesa=huecos`. Se dibuja con las formas declaradas, así que lo que se ve es lo que choca.
+- **Pruebas**: `probar-maitl-huecos.mjs` (lógica, con mono de 30 000 gestos) y `probar-maitl-mesas.mjs` (con dedos, cinco pantallas).
+- **No se hizo**: rodar, que un recipiente se vuelque con lo que lleva dentro, ni inclinar para vaciar (es un gesto de la pieza).
+
 ## 5. Orden de migración de las piezas
 
 Criterio: primero lo que más se nota con menos riesgo, y las piezas que comparten código van juntas. A construye Maitl
@@ -345,3 +363,42 @@ Sin decisión todavía; se sigue con esto y se cambia si Gato dice otra cosa:
   y vacunas del sonido viejo.
 - **Modelos**: varias mesas necesitan objetos nuevos (franela, bote, caja de vidrio roto, charolas, jarra, hielera).
   Es trabajo de arte, no de motor.
+
+## 9. Plan de las etapas 3, 4 y 5 (24 dic, encargo de Gato: terminar Maitl antes del 17 de enero)
+
+Parte de lo que pide C para la balanza y el mechero (`docs/plan-mano-maitl.md`, rama `piezas/quimica-completa`). Una etapa a la
+vez, cada una con su versión, sus pruebas en node, un ejemplo en `interactivos/maitl/` y su parte en `receta-conectar-pieza.md`.
+
+| # | Etapa | Qué trae | Qué desbloquea |
+|---|---|---|---|
+| 1.5.0 | **3 · Huecos y objetos acostados** | formas compuestas, cajas giradas y huecos; lo que está dentro de un vaso viaja con él; lo que no se para solo queda acostado; lo mal apoyado resbala y cae; lo que sale de la mesa regresa a su lugar | balanza completa (crisol con muestra), dinamómetro (charola), probeta y pH (vasos y frascos); en el mechero, papel, gradilla y tubo sobre la mesa |
+| 1.6.0 | **4 · Agarres, herramientas y `kit/manos.js`** | por dónde se toma cada cosa y con qué postura; tomar con pinzas; condición por agarre («caliente, solo con pinzas»); la mano rodea el aire caliente; la mano se cambia sin tocar las piezas | mechero: combustión y tubo; balanza: crisol caliente; pH: pinzas de punta. F puede probar su mano de personaje |
+| 1.7.0 | **5 · Encajes** | meter, posar, colgar, pinzar y enroscar, con tolerancia en mm y grados y aviso de por qué no entra | mechero: tubo en la gradilla; dinamómetro: argolla en el gancho; separación; laminilla del microscopio con holgura |
+
+**Orden.** El de la numeración: una herramienta lleva cosas con hueco, y un encaje necesita saber qué postura trae la mano. C puede
+empezar la balanza ya; con la 1.5.0 no le falta nada, salvo el crisol caliente.
+
+**Reglas de Gato (24 dic), para las tres:**
+
+- Lo que se suelta se queda donde cae. Si sale de la mesa, regresa a su lugar, con aviso.
+- Un dedo mueve el objeto; dos mueven la cámara sin soltarlo. Excepción: un gesto que use dos dedos, como apretar pinzas, se queda con
+  ellos solo mientras los dos dedos hayan caído sobre la herramienta.
+- La mano rodea la columna de aire caliente: se desvía por la orilla y sigue, no se queda detenida.
+- `kit/manos.js` acepta otro modelo y otro aspecto como dato; ninguna pieza se edita para cambiarlos.
+
+Esto responde las dos preguntas de C a Gato: la muestra soltada fuera del platillo se queda donde cae, y con algo en la mano dos dedos sí
+mueven la cámara. A la tercera: las etapas 4 y 5 las construye A, y `manos.js` pasa al kit en la 4.
+
+**Riesgos y cómo se cuidan**
+
+| Riesgo | Cuidado |
+|---|---|
+| Romper el microscopio, que ya carga laminilla, gotero y papel | lo nuevo se declara; sin declararlo todo queda igual. Sus suites corren al cerrar cada etapa |
+| Que un objeto quede encimado, flotando o perdido con tantas formas | el mono del núcleo revisa todo después de cada gesto, con huecos, acostados y caídas de la mesa |
+| El costo en el cel | tope de 0.1 ms por paso con 40 sólidos, medido en la prueba |
+| Mover `manos.js` mientras C lo usa en tres piezas | la ruta vieja sigue sirviendo y apunta al kit; C cambia su importación cuando quiera |
+| Dos dedos: ¿pinzas o cámara? | decide dónde cayeron los dedos, no cuánto se mueven; se prueba con dedos simulados a 360, 390 y 412 px |
+| Que se sienta mal aunque las pruebas pasen | ninguna prueba dice cómo se siente: Gato firma la hoja de tacto en su cel |
+
+**Fuera de este plan:** mesa común con surtidores y botes (etapa 6), rodar (solo el termómetro lo pide), objetos flexibles (manguera) y
+`raspar` del cerillo, que es un gesto con velocidad y se queda en `cerillo.js`.

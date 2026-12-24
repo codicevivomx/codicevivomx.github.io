@@ -53,12 +53,31 @@ mesa, limites, superficies, zonas, puede, condicion })` de `kit/maitl.js`; ejemp
 Lo que descansa en algo que la página mueve (la laminilla en la platina, el gotero en su frasco) va encajado: `M.encajar(id)` y
 `desde: () => ({ x, y, z })` en el objeto; al tomarlo sale de ahí. Ejemplo: `microscopio-demo/objetos.js`.
 
+**Huecos, cosas acostadas y la orilla de la mesa** (Maitl 1.5.0; `maitl/mesas/huecos.json` y `maitl/mesas/mesas.js`, cópialos):
+
+```json
+"mesa": { "x": [-0.2, 0.2], "z": [-0.14, 0.16] },
+"objetos": {
+  "vaso": { "material": "vidrio", "masa_g": 105, "recibe": ["canica", "termometro"],
+            "forma": { "tipo": "cilindro", "radio": 0.034, "alto": 0.09, "hueco": { "radio": 0.031, "piso": 0.004 } } },
+  "termometro": { "material": "vidrio", "masa_g": 20, "forma": { "tipo": "capsula", "radio": 0.004, "alto": 0.16 }, "reposo": "acostado", "rumbo": 4 } }
+```
+
+- `hueco`: lo de adentro descansa en el piso y viaja con su recipiente. Sin `piso`, el hoyo atraviesa (la tabla de una gradilla).
+- `forma` puede ser una lista, cada parte con su `en: [x, y, z]`; las cajas llevan `giro` en grados.
+- `recibe`: ids que puede tener dentro o encima, o `true`. También va en los `fijos`.
+- `reposo`: `de_pie` (por omisión), `acostado` (tubo, termómetro, cerillo) o `cualquiera` (se tumba solo si cae fuerte).
+- `mesa`: el tablero. Da `limites` un poco más grandes que él; lo que se suelte fuera cae y regresa a su `casa`.
+  `alSalirse(obj)` es para dar el aviso; si regresa `false`, tu página lo acomoda.
+
 **No programes:** topes con `Math.min/max` a mano, clics de muesca, inercia, vibraciones sueltas, «imanes» que jalen
 el objeto a su lugar, ni otro camino para teclado o controles alternativos.
 
 **Errores comunes:** `min`/`max` en otra unidad que la del estado · dos dueños del aviso de tope (vibra o suena
 doble) · topes que dependen del estado escritos fijos (usa `CT.limites(id, min, max)`) · reiniciar sin `CT.poner`,
-y el control se queda con el valor viejo · olvidar `CT.revisar()` en la prueba (devuelve lo mal declarado).
+y el control se queda con el valor viejo · olvidar `CT.revisar()` en la prueba (devuelve lo mal declarado) · vaso
+sin `recibe`: niega lo que le pongas · nodo con el origen en el centro: la forma se mide desde la base (usa `base`) · acostar tú
+el modelo: lo pinta Maitl con el nodo de pie · `casa` de dos cosas en el mismo lugar.
 
 ## 2. Ollin · lo que pasa
 

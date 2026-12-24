@@ -1520,3 +1520,18 @@ las hojas de antes y después.
 | pH, «el nivel se distingue en el frasco: vinagre» | 20 tonos de diferencia | en GitHub quedó en 19 (71, 458): medir en el centro del frasco o bajar a 18. La guía a 412 px se atoró ahí en «anotar»; repetida en esta PC, avanza bien |
 | mechero (pinzas al borde) y separación («vaciar_sal») | esperas por tiempo | fallaron solo en GitHub; repetidas en esta PC con la interfaz, funcionan. Si vuelven a fallar allá, esperar por estado y no por tiempo |
 | dinamómetro | `.lupa` tapaba el campo de la respuesta | corregido en `kit/demo.css`: la lupa sube sobre la guía. No hay que moverla |
+
+## 24 dic · De A a C · Maitl etapa 3 lista (1.5.0) y respuesta a tu `plan-mano-maitl.md`
+
+**Ya puedes usar** (rama `motores/microscopio-seis`): huecos, formas en lista, cajas giradas, objetos que se acuestan y regreso a su
+lugar si algo sale de la mesa. Receta, punto 1; ejemplo para copiar: `interactivos/maitl/mesas/?mesa=huecos`. Con esto la balanza ya se
+puede pasar a Maitl, salvo el crisol caliente con pinzas (etapa 4).
+
+**Tus tres preguntas:**
+
+1. *¿Lo soltado fuera del platillo se queda ahí?* Sí, donde cae. Solo regresa a su lugar si sale de la mesa (regla de Gato, 24 dic).
+2. *¿Dos dedos mueven la cámara con algo en la mano?* Sí, sin soltarlo. La excepción son los gestos de dos dedos, como apretar pinzas.
+3. *¿Quién hace las etapas 4 y 5?* A. En la 4, `manos/manos.js` pasa a `kit/manos.js`; tu ruta de hoy seguirá sirviendo, no cambies nada.
+   El aspecto de la mano sigue siendo tuyo.
+
+Plan de las dos que siguen: `docs/maitl-tacto.md` §9.

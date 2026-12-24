@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "pieza": "maitl_huecos",
+  "nota": "Ejemplo de la etapa 3: huecos, formas compuestas y objetos que no se paran solos. Medidas en metros y gramos, de objetos comunes de laboratorio escolar; no son las de una marca.",
+  "mesa": { "x": [-0.2, 0.2], "z": [-0.14, 0.16] },
+  "inventario": [
+    { "id": "vaso", "zona": "trabajo", "casa": [-0.1, 0, 0.05] },
+    { "id": "canica", "zona": "trabajo", "casa": [-0.02, 0, 0.04] },
+    { "id": "cubo", "zona": "trabajo", "casa": [0.03, 0, 0.06] },
+    { "id": "termometro", "zona": "trabajo", "casa": [-0.08, 0, 0.135] },
+    { "id": "tubo", "zona": "trabajo", "casa": [-0.13, 0.008, -0.08] },
+    { "id": "botella", "zona": "trabajo", "casa": [0.0, 0, -0.03] }
+  ],
+  "objetos": {
+    "vaso": { "material": "vidrio", "masa_g": 105, "forma": { "tipo": "cilindro", "radio": 0.034, "alto": 0.09, "hueco": { "radio": 0.031, "piso": 0.004 } }, "recibe": ["canica", "cubo", "termometro"] },
+    "canica": { "material": "vidrio", "masa_g": 6, "forma": { "tipo": "cilindro", "radio": 0.008, "alto": 0.016 } },
+    "cubo": { "material": "madera", "masa_g": 4, "forma": { "tipo": "caja", "ancho": 0.02, "alto": 0.02, "fondo": 0.02, "giro": 20 } },
+    "termometro": { "material": "vidrio", "masa_g": 20, "forma": { "tipo": "capsula", "radio": 0.004, "alto": 0.16 }, "reposo": "acostado", "rumbo": 4 },
+    "tubo": { "material": "vidrio", "masa_g": 25, "forma": { "tipo": "capsula", "radio": 0.0085, "alto": 0.12 }, "reposo": "acostado" },
+    "botella": { "material": "plastico", "masa_g": 60, "forma": [ { "tipo": "cilindro", "radio": 0.022, "alto": 0.07 }, { "tipo": "cilindro", "radio": 0.008, "alto": 0.03, "en": [0, 0.07, 0] } ], "reposo": "cualquiera" }
+  },
+  "fijos": [
+    { "id": "gradilla", "material": "madera", "en": [-0.13, 0, -0.08], "recibe": ["tubo"], "forma": [
+      { "tipo": "caja", "ancho": 0.1, "alto": 0.008, "fondo": 0.05 },
+      { "tipo": "caja", "ancho": 0.1, "alto": 0.008, "fondo": 0.05, "en": [0, 0.06, 0], "hueco": { "radio": 0.013 } },
+      { "tipo": "caja", "ancho": 0.006, "alto": 0.06, "fondo": 0.05, "en": [-0.047, 0.004, 0] },
+      { "tipo": "caja", "ancho": 0.006, "alto": 0.06, "fondo": 0.05, "en": [0.047, 0.004, 0] } ] },
+    { "id": "charola", "material": "plastico", "en": [0.13, 0, 0.02], "recibe": true, "forma": { "tipo": "caja", "ancho": 0.11, "alto": 0.02, "fondo": 0.16, "giro": 8, "hueco": { "ancho": 0.1, "fondo": 0.15, "piso": 0.003 } } },
+    { "id": "ladrillo", "material": "piedra", "en": [0.1, 0, -0.1], "recibe": true, "forma": { "tipo": "caja", "ancho": 0.08, "alto": 0.035, "fondo": 0.04, "giro": -15 } }
+  ]
+}
