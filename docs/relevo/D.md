@@ -45,3 +45,9 @@ El PR lo abre Gato. Título y descripción: `docs/pr-D.md`.
 - `npm run armar` después de cada mezcla, y agregar por nombre los `armado/parte-*.js` nuevos.
 - En la PC no hay Python: los arreglos por programa, con node.
 - F tiene cambios sin subir en la página: su `armado/` va a chocar. Que traiga la ronda 3 y corra `npm run armar`.
+
+## Inestables en la #344 (fallaron una vez y pasaron al repetir, no ponen en rojo)
+
+- **`clasifica`, «Mi cuaderno»:** volvió a fallar a la primera, con el cuaderno sin abrir. Esperar más **no** era la causa completa: falta ver por qué
+  a veces el toque no lo abre (C, con D).
+- `paramecio-3` (latidos y vacuola), `demo-1` («Poner laminilla» regresa solo), `ph` (pasos 27 y 28) y `probeta` («justo_37»).
