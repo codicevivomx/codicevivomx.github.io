@@ -16,8 +16,8 @@ export function lugar(id) {
   if (!l) throw new Error(`Ollin: no hay ningún lugar «${id}» en la tabla`);
   return l;
 }
-/** Los que se ofrecen para elegir: los que tienen fuente, y el de por omisión (aunque su altitud sea aproximada). */
-export function lugaresParaElegir() { return LUGARES.filter((l) => !l.verificar || l.id === LUGAR_POR_OMISION); }
+/** Los que se ofrecen para elegir: los que tienen fuente. */
+export function lugaresParaElegir() { return LUGARES.filter((l) => !l.verificar); }
 /**
  * Lo que el laboratorio necesita de un lugar de la tabla.
  * @param {string} [id]
