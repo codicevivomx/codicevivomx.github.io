@@ -2686,3 +2686,6 @@ contados en la evidencia» (separación) y «fuera de la flama el alambre se enf
   ya no cabe en dos. Crece hacia arriba y su orilla alcanza al botón «¿Por qué?». Pasa con Guíame y sin Guíame.
 - En la misma captura, el botón «¿Por qué?» queda encima del platillo de la balanza, que es lo que el paso 1 pide mirar.
 - El mechero pasa bien esa parte a 360 px.
+- **El misterio de separación estaba dos veces** en `separacion.json` (el tuyo y el que aprobó Gato, de E): lo dejé así al unir, por error. El alumno siempre vio
+  el de E, porque es el último. Quité el que no se veía; tu predicción de los gramos sigue en `8b31032d` si quieres proponerla. Tu prueba ahora
+  compara contra el texto del archivo, y `npm run revisar:piezas` falla si un dato trae una clave dos veces.

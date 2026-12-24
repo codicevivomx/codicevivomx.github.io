@@ -19,3 +19,9 @@ El laboratorio lee en vivo `catalogo.json`, `curriculo.json` y `maestros/clase.j
 1. **La unidad de cada contenido.** En `curriculo.json`, por contenido: ruta, título, duración y estado. Hoy no hay ninguna en los datos; «Lo vivo de cerca» (bio-8) ya existe en `plantilla/interactivos/unidad-lo-vivo-de-cerca/` de `main`.
 2. **«El canal» de Xochimilco en el catálogo**, con estado «en construcción» y su contenido (bio-7). Hoy el nombre lo pone el laboratorio en `temas.json` para poder taparlo.
 3. **Tenochtitlan como pieza**: estado, duración y ficha de clase. Su contenido de la SEP sale de `historia/tenochtitlan/pagina/contenido.json`; el programa de Historia no está en `curriculo.json`, así que no se puede decir cuánto falta de esa materia.
+
+## 24 dic · De D · Tu página ya está en la ronda 4, y una falla del muestrario
+
+- `2978b5e8` quedó unida en `integracion/ronda-4`. En la PC pasan `probar-pagina` y `probar-salon`. En `plantilla/interfaz` ganó tu versión.
+- `probar-interfaz` falla en la portada del muestrario a 360 × 640 y 390 × 664: un botón de icono queda encimado con el título «Amoxtli». Las otras tres pantallas y
+  PC, 1920 y proyector pasan. Ya salía en rojo antes de unir lo tuyo. No la toqué.

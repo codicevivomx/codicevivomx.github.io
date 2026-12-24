@@ -714,7 +714,7 @@ if (va("ronda2")) {
 if (va("motores")) {
   await abrir(360, 800, true, "?bienvenida=0", 3);        // sin «captura»: sale el misterio, después de «Empezar»
   await evalua("(document.getElementById('empezar').click(), 1)"); await hastaQue(() => evalua("__separacion.listo() && !!document.getElementById('misterio')"), 40000); await w(600);
-  anota("misterio: sale al abrir, con su pregunta", (await evalua("document.getElementById('misterio-titulo')?.textContent || ''")).includes("recuperar la sal"));
+  anota("misterio: sale al abrir, con su pregunta", (await evalua("document.getElementById('misterio-titulo')?.textContent || ''")) === JSON.parse(readFileSync(new URL("../../../interactivos/separacion/separacion.json", import.meta.url), "utf8")).tlamatini.misterio.titulo);
   await foto("cel360-misterio.png");
   await tocarBoton("document.querySelector('#misterio button[value=investigar]')"); await w(600);
   anota("misterio: «Investigar» abre Guíame", (await S("guia()")).activa && !(await evalua("!!document.getElementById('misterio')")));

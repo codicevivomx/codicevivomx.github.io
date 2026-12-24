@@ -7,10 +7,10 @@ GitHub es solo respaldo: subir con `[skip ci]`, sin esperar corridas ni arreglar
 | Paso | Estado |
 |---|---|
 | Reglas 1 a 14 en `CLAUDE.md`, documentos corregidos, columna «Aprobada por Gato», `revisar:reglas` | Hecho |
-| Toque firme en Clasifica, Vacunas y la unidad | Hecho; falta la última corrida (tanda 9: `probar-toque-firme`) |
-| Unir C hasta `8b31032d` | Hecho; faltan en la PC mechero, separación y «¿Por qué?» (tanda 9) |
-| Unir F `2978b5e8` | Hecho (`ad5e70ba`); faltan en la PC `probar-interfaz`, `probar-pagina` y `probar-salon` (tanda 9) |
-| Molde por dentro (`docs/molde.md`) | Hecho y probado sin Chrome (`1eba3e56`); falta `probar-molde.mjs` en Chrome (tanda 9) |
+| Toque firme en Clasifica, Vacunas y la unidad | Hecho: 6 de 6 en las tres páginas, y frenar la lista fuera del botón no abre nada |
+| Unir C hasta `8b31032d` | Hecho. En la PC pasan mechero (28) y Clasifica (26). Separación traía el misterio dos veces por mi mezcla: corregido, falta repetir su prueba (tanda 10) |
+| Unir F `2978b5e8` | Hecho (`ad5e70ba`). Pasan `probar-pagina` y `probar-salon`; `probar-interfaz` falla en la portada del muestrario en celular (avisado a F) |
+| Molde por dentro (`docs/molde.md`) | Hecho y probado sin Chrome (`1eba3e56`); en Chrome, las cuatro piezas completan su práctica; se corrigieron 6 detalles y falta repetir (tanda 10) |
 | Reunión: `amoxtli-reunion/D.md` | Mis tres ideas, escritas. Falta opinar de los demás y decir qué pieza está más cerca |
 | Reporte final | Falta |
 
@@ -49,7 +49,7 @@ GitHub es solo respaldo: subir con `[skip ci]`, sin esperar corridas ni arreglar
 | `paramecio-1` | Letreros encimados, etiqueta del macronúcleo, la mesa salta 23.4 px | Real, igual en la PC | B |
 | `maitl-intencion` | El revólver no pasa del segundo objetivo | Real, igual en la PC: tras girar, la vista lo deja detrás de los botones | A |
 | `unidad-3` | En proyector, el misterio enseña dos botones con acento | Real, de diseño. También rojo en la rama de B | B |
-| `f-interfaz` | El muestrario no pasa su revisión de pantallas | También rojo en la rama de B. F cambió ese archivo en `2978b5e8`, ya unido; falta verlo | F |
+| `f-interfaz` | El muestrario no pasa su revisión de pantallas | Real: en la portada a 360 y 390 px un botón de icono se encima con el título. Sigue igual con lo último de F | F |
 | `unidad-1` | El microscopio no avisa que ya se enfocó | **Sin causa todavía.** Pasa en la PC; en GitHub, a veces | B, con A |
 
 Ninguna se agregó a `fallas-conocidas.json`.
