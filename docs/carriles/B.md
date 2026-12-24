@@ -1594,3 +1594,18 @@ Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dent
   juntaba con «Tu texto no se guarda»; ahora sale solo, también con prueba.
 - **Sin probar:** celular de verdad, sonido con el oído y proyector.
 - **Rendimiento sin medir.** Sin triángulos; `armado/vacunas.js` pasa de 126 a 143 KB.
+
+### 23 dic (noche) · cierre de las cuatro piezas y diseño de «El canal» · rama `unidades/lo-vivo-motores`
+
+- **`motores.json` en las cuatro.** Maitl, Ollin y Tlahcuilo no aplican en la unidad, Clasifica ni Vacunas: quedan 3 de 3. En la célula solo
+  Tlahcuilo no aplica: queda 3 de 5, con Maitl y Ollin pendientes. El paramecio sigue en 0 de 6: no entró en este encargo.
+- **Al día con `integracion/ronda-3`** (Tlamatini y Amatl 1.1.0). La unidad y la célula cargan ahora `kit/tlamatini.css`: sin ella, la tarjeta
+  del misterio salía sin marco.
+- **Interfaz:** F no ha entregado `docs/adoptar-interfaz.md`. No se tocó ningún color.
+- **«El canal»:** investigación y diseño en `docs/el-canal.md`. Solo texto.
+
+**Pedidos que salen de «El canal»** (ninguno urge: la pieza espera a Gato)
+- (19) **D · Ollin:** ¿cabe un módulo chico de redes (nodos, flechas, qué se queda sin comida), sin poblaciones?
+- (20) **E · Tlamatini:** una comparación cuyo resultado sea «no se sabe», sin marcar acierto ni error. **Amatl:** una página para una red dibujada.
+- (21) **A · Maitl:** el gesto «unir A con B», con teclado. **Tlahcuilo:** ¿ya dibuja animales con huesos y muchas plantas en una sola llamada?
+- (22) **G · agua:** los canales de hoy tienen 1.5 m de hondo en promedio y de 4 a 6 m de ancho (FAO). Haría falta la vista desde abajo del agua.
