@@ -1190,7 +1190,7 @@ function sincronizarUI(s) {
   const m = MUESTRAS[E.muestra];
   const que = m ? FORMAS[m.id].corto + (E.recipiente ? " en vidrio de reloj" : "") : E.recipiente ? "Vidrio de reloj" : "Platillo vacío";
   $("estado").textContent = `${que} · ${textoFiel(s)}`;
-  $("b-laminilla").textContent = `Muestra: ${m ? FORMAS[m.id].corto : "ninguna"}`;
+  $("b-laminilla").textContent = m ? FORMAS[m.id].corto : "Muestra"; $("b-laminilla").setAttribute("aria-label", `Muestra: ${m ? FORMAS[m.id].corto : "ninguna"}`);      // con «Muestra: Pi…» no se leía
   $("o-laminilla-txt").textContent = m ? FORMAS[m.id].corto : "Muestra";
   $("o-suma").setAttribute("aria-pressed", String(E.suma));
   if (perillas.mover_10) sincronizarPerillas();

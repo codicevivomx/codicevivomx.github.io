@@ -59,7 +59,7 @@
 
 /* al nivel del mechero (16 dic): selector de práctica y «Calidad» (manos holograma), iguales a los del mechero */
 .practica-sel { display: inline-flex; align-items: center; min-width: 0; flex: 0 1 auto; font-size: var(--t-chica); }
-.practica-sel select { font: inherit; min-width: 0; width: 100%; max-width: 12.5em; min-height: 44px; padding: 0 .5em; border-radius: var(--r-chico); border: 1px solid var(--borde); background: var(--hoja); color: inherit; }
+.practica-sel select { font: inherit; min-width: 0; width: 100%; max-width: 16em; text-overflow: ellipsis; min-height: 44px; padding: 0 .5em; border-radius: var(--r-chico); border: 1px solid var(--borde); background: var(--hoja); color: inherit; }
 .m-calidad { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 0 4px; }
 .b-dos { display: flex; gap: 8px; }
 .b-dos .boton { flex: 1 1 0; min-width: 0; }
@@ -74,3 +74,4 @@
 @media (min-width: 1600px) { .balanza .maitl-soltar { left: calc(50% - 230px); min-height: 56px; } }
 /* 24 dic: el aviso va a todo lo ancho en el cel (menos renglones): caía sobre las pesas y se quedaba con el dedo */
 @media (max-aspect-ratio: 1/1) { .escena .aviso { right: 16px; } }
+#resumen-cuaderno { margin-bottom: 8px; }
