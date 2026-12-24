@@ -87,14 +87,15 @@ export function crearParamecio(r, x, y) {
 }
 
 // dt en s; c: solutos del agua junto a él; lev: levadura junto a él (0‥1); met: metilcelulosa junto a él (0‥1).
-// Regresa true si la vacuola de adelante latió.
-export function pasoParamecio(p, c, lev, dt, r, met = 0) {
+// Regresa true si la vacuola de adelante latió. deOllin: el agua que entra y las vacuolas ya las llevó el módulo de ósmosis de Ollin
+// (la práctica las copia en p.vac); aquí solo quedan la comida y el nado.
+export function pasoParamecio(p, c, lev, dt, r, met = 0, deOllin = false) {
   p.t += dt;
   p.frenado = Math.min(1, met / PARAM.metilFrena);        // 0 nada libre · 1 frenado del todo
   const rapidez = p.v * (PARAM.rapidezLibre + (PARAM.rapidez - PARAM.rapidezLibre) * p.frenado);
   let latio = false;
   const J = Math.max(0, K * (PARAM.n - c));               // agua que entra por segundo, medida en «vacuolas llenas» de cada una
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 2 && !deOllin; i++) {
     const v = p.vac[i];
     if (v.sistole > 0) { v.sistole = Math.max(0, v.sistole - dt / PARAM.sistole); if (v.sistole === 0) v.lleno = 0; continue; }
     v.lleno += J * dt;
