@@ -1,4 +1,4 @@
-# Relevo del carril C (24 dic 2026, 07:03)
+# Relevo del carril C (24 dic 2026, 12:25)
 
 ## Encargo vigente: el grande de la mañana (24 dic, 04:58)
 Texto completo: `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`. Gato duerme: no esperar respuestas; lo que solo él decide se anota.
@@ -14,8 +14,13 @@ GitHub es solo respaldo: commits con `[skip ci]`, sin esperar corridas ni arregl
 Pruebas en la PC (24 dic, 06:07 a 07:02), sin fallas al final: arranque y motores 27 · manos 17 (sin tarjeta de video: 49 cuadros por segundo, 35 con la
 mano) · zonas, extras y ancho 46 · niveles 18 · errores (con niveles, 39) · Guíame a 1552, 13; a 390, 12; a 412, 15; a 360, 14 pasos de 14.
 Prototipo en Chrome a 360, 433, PC y proyector: con tarjeta, nitidez completa; sin tarjeta, 40 cuadros afuera y 18 adentro. Nada se ha medido en un celular.
-Sin correr después de los últimos cambios: tubo, fisica, posturas, flama, seguro y conocer del mechero; y separación, termómetro y balanza completas.
+Sin correr después de los últimos cambios: fisica, posturas, flama, seguro y conocer del mechero; y separación, termómetro y balanza completas.
 Por ver en la etapa 2: si la flama se metió al tubo, la mancha roja del tubo caliente tiene el corte muy marcado (`brillo` en `quemador.js`).
+
+**Lugar por omisión nuevo (12:05 a 12:20):** Ciudad de México, 2240 m, 92.6 °C («unos 93 °C»). Ya está en `piezas/quimica-completa` (`ac664f00`) y en
+`prototipos/C-flama` (`13943d00`). El nombre anterior no se escribe en ningún lado. Grupo tubo en Chrome: 16 bien, 0 fallas. Con `sub-flama/` suelta aquí (y en
+su rama), `probar-ollin.mjs` marca 1 MAL: no la tiene en su lista de piezas conectadas. `piezas/separacion-rapida` sigue con el lugar anterior: no se tocó,
+todo su trabajo ya está en `piezas/quimica-completa`; ponerla al día espera el sí de Gato. No subir nada desde esa carpeta antes.
 
 **Siguiente paso exacto:** el encargo de la mañana está completo; esperar a Gato. **No** seguir con la etapa 2 del mechero ni conectar el prototipo hasta que él pruebe la etapa 1.
 Si pide seguir: etapa 2 del mechero (las prácticas todavía tienen el ritmo de antes: mucha lista y poca sorpresa).
