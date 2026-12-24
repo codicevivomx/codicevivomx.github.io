@@ -1,0 +1,150 @@
+// «El canal» (prototipo, carril B, 24 dic 2026): los primeros 20 segundos. Orilla → superficie → fondo, sin cortes, con una
+// sola cámara. Abajo hay que encontrar a quien te está viendo: un ajolote del color del fondo.
+import * as THREE from "three";
+import { crearSonido } from "../kit/caquiztli.js";
+import { crearCalidad } from "../kit/calidad.js";
+import { crearAjustes } from "../kit/ajustes-pantalla.js";
+import { movimientoReducido } from "../kit/ajustes.js";
+import { crearEscena, suelo, AJOLOTE } from "./escena.js";
+import { FUENTES } from "./datos.js";
+
+const $ = (id) => /** @type {any} */ (document.getElementById(id)), Q_URL = new URLSearchParams(location.search);
+const limita = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mezcla = (a, b, k) => a + (b - a) * k, suave = (a, b, x) => { const t = limita((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const SO = crearSonido({ pieza: "termometro" }), GOTEO = crearSonido({ pieza: "ph" }), reducido = () => movimientoReducido();   // todavía no hay sonidos propios del canal: ver los pedidos a Caquiztli
+$("fuentes").replaceChildren(...FUENTES.map(([t, d, u]) => { const li = document.createElement("li"), b = document.createElement("b"), a = document.createElement("a"); b.textContent = t; a.textContent = d; a.href = u; a.target = "_blank"; a.rel = "noopener"; li.append(b, a); return li; }));
+
+// ---------------------------------------------------------------- estado
+let etapa = "portada";                                           // portada · orilla · busca · halla · visto
+let nivel = "alta", W = 1, H = 1, R, E, p = 0, pMeta = 0, soltado = true, reloj = 0, buscando = 0, quieto = 0, hallado = -1, aviso = "", avisoT = 0, salpico = false, tic = 0;
+const cam = new THREE.PerspectiveCamera(60, 1, 0.5, 9000), ojo = new THREE.Vector3(), meta = new THREE.Vector3(), mira = { yaw: 0, pitch: 0, vy: 0, vp: 0 }, FINAL = new THREE.Vector3(), CARA = new THREE.Vector3();
+const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), dir = (v, yaw, pitch) => v.set(-Math.sin(yaw) * Math.cos(pitch), Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch));
+
+// el camino de la orilla al fondo: avance, x, y, z, giro, inclinación. z = 0 es la superficie
+const CAMINO = [[0, -62, -150, 88, 0.07, -0.13], [0.2, -52, -112, 60, 0.05, -0.10], [0.4, -36, -64, 21, 0.03, -0.035], [0.52, -24, -34, 0, 0.02, 0.02], [0.63, -14, -6, -23, 0, 0.30], [0.78, -5, 32, -58, -0.01, 0.36], [0.9, -1, 64, -92, 0, 0.12], [1, 0, 84, -110, 0, -0.06]];
+const LLEGA = CAMINO[CAMINO.length - 1], SUPERFICIE = 0.52;
+/** curva suave por los puntos del camino (Hermite) */
+function camino(q, k) { let i = 1; while (i < CAMINO.length - 1 && q > CAMINO[i][0]) i++; const a = CAMINO[i - 1], b = CAMINO[i], z = CAMINO[i - 2] || a, y = CAMINO[i + 1] || b, h = b[0] - a[0], t = limita((q - a[0]) / h), m0 = i > 1 ? ((b[k] - z[k]) / (b[0] - z[0])) * h : 0, m1 = i < CAMINO.length - 1 ? ((y[k] - a[k]) / (y[0] - a[0])) * h : 0, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * m0 + (3 * t2 - 2 * t3) * b[k] + (t3 - t2) * m1; }
+
+function poner(et) {
+  etapa = et; document.body.dataset.etapa = et; $("b-regresar").hidden = !(et === "busca" || et === "visto"); $("chapa").hidden = et !== "visto"; guiar();
+}
+/** una sola instrucción y, si hace falta, un solo botón */
+function guiar() {
+  const [t, b, principal = true, chico = ""] = {
+    portada: ["Algo te está viendo desde el agua.", "Empezar"], orilla: p > 0.3 ? ["", ""] : ["Desliza hacia abajo para entrar al agua.", "Entrar", false],
+    busca: [aviso || "Alguien te está viendo. Búscalo.", buscando > 9 ? "Dame una pista" : "", false], halla: ["", ""],
+    visto: ["Era un ajolote.", "Verlo otra vez", false, "Es del color del fondo y casi no se mueve. Por eso cuesta verlo."],
+  }[etapa];
+  if ($("haz").textContent !== t) $("haz").textContent = t; $("haz").hidden = !t; $("porque").textContent = chico; $("porque").hidden = !chico;
+  $("b-haz").hidden = !b; if (b) $("b-haz").textContent = b; $("b-haz").classList.toggle("principal", principal); $("b-haz").classList.toggle("sobre", !principal);
+}
+function avisar(t) { aviso = t; avisoT = reloj + 3.2; guiar(); }
+
+// ---------------------------------------------------------------- arranque: el 3D se pide al tocar «Empezar»
+const Q = crearCalidad({ alCambiar: () => { if (R && Q.nivel === "ligera" && nivel !== "ligera") { nivel = "ligera"; marcarNivel(); levantar(); } } });
+nivel = ["ligera", "alta", "deluxe"].includes(Q_URL.get("calidad") || "") ? /** @type {string} */ (Q_URL.get("calidad")) : Q.nivel === "ligera" ? "ligera" : "alta";
+const dpr = () => Math.min(devicePixelRatio || 1, { ligera: 1, alta: Q.nivel === "media" ? 1.5 : 2, deluxe: 2.5 }[nivel]);
+export async function empezar() {
+  R = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: nivel !== "ligera", powerPreference: "high-performance" }); levantar();
+  const g = new THREE.Vector3(Math.cos(AJOLOTE.rumbo), Math.sin(AJOLOTE.rumbo), 0); CARA.set(AJOLOTE.x, AJOLOTE.y, E.donde.ajolote.z).addScaledVector(g, 2.6); CARA.z += 0.9;
+  FINAL.copy(CARA).addScaledVector(g.applyAxisAngle(v1.set(0, 0, 1), 0.62), 23); FINAL.z += 6.5;
+  poner("orilla"); requestAnimationFrame(ciclo); $("lienzo").classList.add("listo"); $("fija").classList.add("se-va"); setTimeout(() => { $("fija").hidden = true; }, 600);
+}
+/** arma el lugar y lo pinta una vez arriba y una abajo, para que nada se compile a medio camino */
+function levantar() {
+  const vieja = E; E = crearEscena(nivel); ajustar(); if (vieja) { for (const k of ["uAlza", "uAbre", "uLodo", "uCola"]) E.ajolote[k].value = vieja.ajolote[k].value; vieja.soltar(); }
+  const b = E.uBur.uSalta.value, l = E.uPol.uSalta.value; E.uBur.uSalta.value = E.uPol.uSalta.value = 0.5; R.setViewport(0, 0, 8, 8); for (const z of [60, -60]) { cam.position.set(0, 0, z); cam.lookAt(0, 200, z); E.anima(0, 0, cam.position); E.pinta(R, cam); } E.uBur.uSalta.value = b; E.uPol.uSalta.value = l; R.setViewport(0, 0, W, H);
+}
+function ajustar() {
+  W = innerWidth; H = innerHeight; R.setPixelRatio(dpr()); R.setSize(W, H, false); cam.aspect = W / H; cam.fov = W > H ? 50 : 64; cam.setViewOffset(W, H, 0, Math.round(H * (W > H ? 0.05 : 0.07)), W, H); cam.updateProjectionMatrix();
+  E.medir(W * dpr(), H * dpr(), (H * dpr()) / (2 * Math.tan((cam.fov * Math.PI) / 360)));
+}
+addEventListener("resize", () => { if (R) ajustar(); });
+
+// ---------------------------------------------------------------- el ciclo
+let tAntes = 0; const hold = Q_URL.has("captura");
+function ciclo(ms) { const dt = Math.min(0.05, (ms - tAntes) / 1000 || 0.016); tAntes = ms; if (!hold) paso(dt); Q.cuadro(ms); if (!document.hidden || hold) requestAnimationFrame(ciclo); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && R) { tAntes = performance.now(); requestAnimationFrame(ciclo); } });
+const de = { ojo: new THREE.Vector3(), yaw: 0, pitch: 0 };
+/** @param {number} dt @param {boolean} [mudo] */
+function paso(dt, mudo = false) {
+  reloj += dt; const u = E.ajolote;
+  if (etapa === "orilla") {
+    if (p > 0.34) { soltado = true; pMeta = 1; } const x = pMeta - p, v = soltado ? 0.155 : 2.2 * Math.abs(x) + 0.03; p += Math.sign(x) * Math.min(Math.abs(x), dt * v * (soltado ? mezcla(0.45, 1, suave(1, 0.86, p)) : 1));
+    ojo.set(camino(p, 1), camino(p, 2), camino(p, 3)); if (!reducido()) ojo.z += Math.sin(reloj * 0.8) * 0.9 * (1 - suave(0.3, 0.5, p)); mira.yaw = camino(p, 4) + (reducido() ? 0 : Math.sin(reloj * 0.21) * 0.012); mira.pitch = camino(p, 5);
+    if (!salpico && p >= SUPERFICIE) { salpico = true; E.uBur.uSalta.value = 1e-3; E.uBur.uDonde.value.set(ojo.x, ojo.y, -12); E.U.uOnda.value.set(ojo.x, ojo.y, 0); SO.suena("termometro.sumerge"); }
+    if (p > 0.3 && !$("haz").hidden) guiar(); if (p >= 0.9995) { p = 1; meta.copy(ojo); buscando = quieto = 0; aviso = ""; poner("busca"); }
+  } else if (etapa === "busca") {
+    if (soltado) { mira.yaw += mira.vy * dt; mira.pitch = limita(mira.pitch + mira.vp * dt, -1.1, 1.2); const k = Math.exp(-dt * 4.5); mira.vy *= k; mira.vp *= k; }
+    ojo.lerp(meta, 1 - Math.exp(-dt * 2.6)); const b0 = buscando; buscando += dt; if (b0 <= 9 && buscando > 9) guiar(); if (aviso && reloj > avisoT) { aviso = ""; guiar(); }
+    // si no lo encuentran, se delata: mueve apenas una branquia
+    if (buscando > 5 && Math.floor(buscando / 4.5) !== Math.floor(b0 / 4.5)) tic = 1; tic = Math.max(0, tic - dt * 1.1); u.uTic.value = Math.sin(tic * Math.PI) * 0.8;
+    const d = v2.copy(E.donde.ajolote).sub(ojo).normalize().angleTo(dir(v1, mira.yaw, mira.pitch)); quieto = d < 0.085 && soltado && buscando > 1 ? quieto + dt : 0; if (quieto > 1.1) hallar();
+  } else if (etapa === "halla" || etapa === "visto") {
+    const t = (hallado += dt), k = suave(0, 3.1, t); if (etapa === "halla") { ojo.copy(de.ojo).lerp(FINAL, k); ojo.z += Math.sin(k * Math.PI) * 7; v1.copy(CARA).sub(ojo).normalize(); const y = Math.atan2(-v1.x, v1.y), q = Math.asin(v1.z), j = suave(0, 1.6, t); mira.yaw = mezcla(de.yaw, y, j); mira.pitch = mezcla(de.pitch, q, j); }
+    else if (soltado) { v1.copy(CARA).sub(ojo).normalize(); const j = 1 - Math.exp(-dt * 1.4); mira.yaw += (Math.atan2(-v1.x, v1.y) - mira.yaw) * j; mira.pitch += (Math.asin(v1.z) - mira.pitch) * j; }
+    u.uTic.value = 0; u.uAbre.value = suave(1.5, 3, t) * (1 + 0.1 * Math.sin(Math.max(0, t - 1.5) * 3.2) * Math.exp(-Math.max(0, t - 1.5))); u.uAlza.value = suave(1.2, 2.9, t); u.uLodo.value = mezcla(1, 0.16, suave(1.3, 4, t)); u.uCola.value = suave(1, 2, t) * suave(5, 3, t) * 1.4;
+    if (t >= 1.2 && E.uPol.uSalta.value === 0) { E.uPol.uSalta.value = 1e-3; GOTEO.suena("gota.cae"); } if (etapa === "halla" && t > 3.3) poner("visto");
+  }
+  for (const x of [E.uBur, E.uPol]) if (x.uSalta.value > 0) x.uSalta.value += dt; E.U.uOnda.value.z += dt;
+  E.U.uFaro.value = etapa === "orilla" ? suave(0.8, 1, p) : mezcla(1, 0.72, etapa === "visto" ? 1 : 0);
+  if (!mudo) pintar();
+}
+function pintar() {
+  cam.position.copy(ojo); if (ojo.z < -3 && !reducido()) { cam.position.x += Math.sin(reloj * 0.5) * 0.35; cam.position.z += Math.sin(reloj * 0.7) * 0.3; } dir(v1, mira.yaw, mira.pitch); E.U.uMira.value.copy(v1); cam.up.set(0, 0, 1); cam.lookAt(v2.copy(cam.position).add(v1)); cam.updateMatrixWorld();
+  E.anima(reloj, Math.min(0.05, 0.016), cam.position); E.pinta(R, cam);
+  { const o = etapa === "orilla" ? 1 - suave(0.2, 0.3, p) : 1; for (const x of [$("haz"), $("b-haz")]) { x.style.opacity = String(o); x.style.visibility = o === 0 ? "hidden" : ""; } }
+  const s = $("senal"), ver = etapa === "orilla" && p < 0.03; s.hidden = !ver;
+}
+
+// ---------------------------------------------------------------- lo que hace el dedo
+function fundido(f) { $("velo").classList.add("puesto"); setTimeout(() => { f(); setTimeout(() => $("velo").classList.remove("puesto"), 60); }, 380); }
+function entrar() { if (etapa !== "orilla") return; if (reducido()) fundido(() => { p = pMeta = 1; salpico = true; }); else { soltado = true; pMeta = 1; } }
+function hallar() {
+  if (etapa !== "busca") return; de.ojo.copy(ojo); mira.yaw = Math.atan2(Math.sin(mira.yaw), Math.cos(mira.yaw)); de.yaw = mira.yaw; de.pitch = mira.pitch; mira.vy = mira.vp = 0; hallado = 0; E.uPol.uSalta.value = 0; poner("halla");
+  if (reducido()) fundido(() => { hallado = 3.2; ojo.copy(FINAL); de.ojo.copy(FINAL); });
+}
+function dormir() { hallado = -1; const u = E.ajolote; u.uAbre.value = u.uAlza.value = u.uCola.value = u.uTic.value = 0; u.uLodo.value = 1; E.uPol.uSalta.value = 0; E.uBur.uSalta.value = 0; salpico = false; aviso = ""; mira.vy = mira.vp = 0; }
+function salir() { if (etapa !== "busca" && etapa !== "visto") return; fundido(() => { dormir(); p = pMeta = 0; poner("orilla"); }); }
+/** se puede nadar un poco: dentro del agua, sin tocar fondo ni orillas y sin meterse en la cara de nadie */
+function nadar(d, v) {
+  meta.addScaledVector(v, d); for (let i = 0; i < 4; i++) { meta.x = limita(meta.x, -120, 120); meta.y = limita(meta.y, 0, 300); meta.z = limita(meta.z, suelo(meta.x, meta.y) + 17, -12); for (const o of [E.donde.ajolote, ...E.donde.palos]) { const l = meta.distanceTo(o); if (l < 34) meta.addScaledVector(v1.copy(meta).sub(o).setZ(Math.abs(meta.z - o.z) + 4).normalize(), 34 - l + 0.1); } }
+}
+function tocar(x, y) {
+  if (etapa === "orilla") { entrar(); return; } if (etapa !== "busca") return;
+  const lista = [["ajolote", E.donde.ajolote], ...E.donde.palos.map((o) => ["palo", o]), ["pez", E.cardumen]]; let mejor = null, menor = Math.max(46, Math.min(W, H) * 0.09);
+  for (const [q, o] of lista) { v1.copy(o).project(cam); if (v1.z > 1) continue; const l = Math.hypot((v1.x * 0.5 + 0.5) * W - x, (0.5 - v1.y * 0.5) * H - y) * (q === "ajolote" ? 0.8 : 1); if (l < menor && o.distanceTo(ojo) < 190) { menor = l; mejor = [q, o]; } }
+  if (mejor?.[0] === "ajolote") { hallar(); return; }
+  if (mejor) { avisar(mejor[0] === "palo" ? "Ese sí es un palo. Sigue buscando." : "Es un pez, y no te hace caso. Mira más abajo."); GOTEO.suena("gota.cae"); return; }
+  nadar(34, v1.set((x / W) * 2 - 1, 1 - (y / H) * 2, 0.5).unproject(cam).sub(cam.position).normalize().clone());
+}
+const dedos = new Map(); let pellizco = 0, toque = null; const L = $("lienzo");
+L.addEventListener("pointerdown", (ev) => { L.setPointerCapture(ev.pointerId); dedos.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); soltado = false; mira.vy = mira.vp = 0; toque = dedos.size === 1 ? { x: ev.clientX, y: ev.clientY, t: performance.now() } : null; pellizco = 0; });
+L.addEventListener("pointermove", (ev) => {
+  const d = dedos.get(ev.pointerId); if (!d) return; const dx = ev.clientX - d.x, dy = ev.clientY - d.y; d.x = ev.clientX; d.y = ev.clientY; if (toque && Math.hypot(d.x - toque.x, d.y - toque.y) > 9) toque = null;
+  if (dedos.size > 1) { const [a, b] = [...dedos.values()], l = Math.hypot(a.x - b.x, a.y - b.y); if (pellizco) empujar(l / pellizco); pellizco = l; return; }
+  if (etapa === "orilla") { if (!reducido()) pMeta = limita(pMeta + dy / (H * 0.75)); else if (dy > 4) entrar(); return; } if (toque || (etapa !== "busca" && etapa !== "visto")) return;
+  const k = (cam.fov * Math.PI) / 180 / H, a = etapa === "visto" ? 0.35 : 1; mira.yaw += dx * k * a; mira.pitch = limita(mira.pitch + dy * k * a, -1.1, 1.2); mira.vy = mezcla(mira.vy, dx * k * 60, 0.4); mira.vp = mezcla(mira.vp, dy * k * 60, 0.4);
+});
+const alSoltar = (ev) => { if (!dedos.delete(ev.pointerId)) return; soltado = !dedos.size; pellizco = 0; if (toque && ev.type === "pointerup" && performance.now() - toque.t < 700) tocar(ev.clientX, ev.clientY); toque = null; if (etapa === "orilla" && soltado && pMeta > 0.1) pMeta = 1; };
+L.addEventListener("pointerup", alSoltar); L.addEventListener("pointercancel", alSoltar);
+function empujar(k) { if (etapa === "orilla") { if (reducido()) entrar(); else pMeta = limita(pMeta + Math.abs(Math.log(k)) * 0.4); } else if (etapa === "busca") nadar(limita(Math.log(k) * 90, -40, 40), dir(new THREE.Vector3(), mira.yaw, mira.pitch)); }
+L.addEventListener("wheel", (ev) => { ev.preventDefault(); if (etapa === "orilla") { if (ev.deltaY > 0) entrar(); } else empujar(Math.exp(-ev.deltaY * 0.0016)); }, { passive: false });
+L.addEventListener("keydown", (ev) => {
+  const k = ev.key, g = 0.12; if (etapa === "orilla" && (k === "Enter" || k === " " || k === "ArrowDown")) entrar(); else if (k === "Escape") salir(); else if (etapa === "busca" && (k === "Enter" || k === " ")) tocar(W / 2, H * 0.43); else if (etapa === "busca" && (k === "+" || k === "-")) empujar(k === "+" ? 1.4 : 1 / 1.4);
+  else if (etapa === "busca" && k.startsWith("Arrow")) { if (k === "ArrowLeft") mira.yaw += g; if (k === "ArrowRight") mira.yaw -= g; if (k === "ArrowUp") mira.pitch = limita(mira.pitch + g, -1.1, 1.2); if (k === "ArrowDown") mira.pitch = limita(mira.pitch - g, -1.1, 1.2); } else return; ev.preventDefault();
+});
+/** la pista voltea la vista hacia él; si ya lo tiene enfrente, el ajolote se delata y se acerca */
+function pista() { const v = v1.copy(E.donde.ajolote).sub(ojo).normalize(), y = Math.atan2(-v.x, v.y); let dy = y - mira.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const dp = Math.asin(v.z) - mira.pitch; mira.vy = dy * 4.5; mira.vp = dp * 4.5; tic = 1; avisar("Uno de estos palos respira."); }
+$("b-haz").addEventListener("click", () => { if (etapa === "orilla") entrar(); else if (etapa === "busca") pista(); else if (etapa === "visto") salir(); });
+$("b-regresar").addEventListener("click", salir);
+const A = crearAjustes({}); $("b-ajustes").addEventListener("click", () => A.abrir()); const dlg = $("d-datos"); $("b-datos").addEventListener("click", () => dlg.showModal()); $("b-cerrar").addEventListener("click", () => dlg.close()); dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
+function marcarNivel() { for (const b of $("calidad").children) b.setAttribute("aria-checked", String(b.dataset.nivel === nivel)); } marcarNivel();
+$("calidad").addEventListener("click", (ev) => { const n = ev.target.closest("[data-nivel]")?.dataset.nivel; if (!n || n === nivel) return; nivel = n; marcarNivel(); if (R) levantar(); });
+$("b-datos").hidden = $("b-ajustes").hidden = false;
+
+/** @type {any} */ (globalThis).__canal = {
+  estado: () => ({ etapa, p, ojo: ojo.toArray(), yaw: mira.yaw, pitch: mira.pitch, hallado, buscando, nivel, abre: E?.ajolote.uAbre.value ?? 0, tri: E?.triangulos(), dibuja: R ? { llamadas: R.info.render.calls, triangulos: R.info.render.triangles } : null }),
+  poner: (o) => { if ("p" in o) { p = pMeta = o.p; salpico = p > SUPERFICIE; } if (o.etapa) poner(o.etapa); if (o.etapa === "busca") { ojo.set(LLEGA[1], LLEGA[2], LLEGA[3]); meta.copy(ojo); mira.yaw = LLEGA[4]; mira.pitch = LLEGA[5]; buscando = 0; } if ("yaw" in o) mira.yaw = o.yaw; if ("pitch" in o) mira.pitch = o.pitch; },
+  donde: (q) => { v1.copy(q === "palo" ? E.donde.palos[0] : E.donde.ajolote).project(cam); return [(v1.x * 0.5 + 0.5) * W, (0.5 - v1.y * 0.5) * H]; }, dormir, hallar, paso, empezar,
+};

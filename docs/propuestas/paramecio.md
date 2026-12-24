@@ -37,6 +37,6 @@ bomba. *El porqué:* las dos frases de arriba. *Tlacuache:* no aparece.
 | Dibujo y latidos | Amatl | Nada |
 
 **7. Datos que necesitan fuente:** latidos por minuto en agua dulce y con sal (hoy, «simulado»; verificar) y que el poro avienta el agua hacia afuera, con foto o video.
-El sentido del cambio y la rapidez de nado ya la tienen.
+El sentido del cambio y la rapidez de nado ya la tienen. También falta la de los riñones, antes de decirlo en pantalla.
 
 **8. Costo: mediano.** El cerebro, las fotos y las pruebas ya existen. Lo nuevo es dibujar el acercamiento a la bomba y quitar la mesa.
