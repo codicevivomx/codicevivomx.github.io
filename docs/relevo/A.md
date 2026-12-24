@@ -45,6 +45,9 @@ Manda `amoxtli-reunion/FABRICA.md`; el detalle, en `ENCARGO-TARDE.md` y `JUGABIL
 - Vidrio sobre lienzo transparente: confirmado leyendo `kit/npr.js` (dos pasadas que conservan el alfa del fondo: sin fondo no hay qué teñir y el brillo se suma a la
   página). Propuesta: `fondo` opaco como opción, apagada en lo viejo; primero en el molde (`kit/pieza/tlahcuilo.js`, avisar a D) y luego pieza por pieza.
 - Contorno a tramos en ligera: `TOPE` en `npr.js` solo limita por arriba; falta un mínimo en pixeles. En deluxe, `uMin` 0.75 de `kit/tinta.js` con pocos pixeles: ver en celular.
+**Lienzo vacío al esconderse la barra del navegador** (aviso de D; prueba `probar-cuadro-vacio.mjs` en `integracion/ronda-4`): puesto en `agua.html`, `volumen.html` y
+`mano-clara.html`, **sin ver**. Falta en `soplar.html`, las mesas y la prueba de Maitl, el ejemplo de Tlahcuilo y revisarlo en el microscopio.
+**Mesas de Maitl juntas en un Chrome:** corregidas, nunca se han visto pasar seguidas; D investiga si es de la prueba. «En la mano» a 360 y 390 se arregló en `8f16b336`.
 **Copias temporales** (no borrar sin permiso de Gato): `wt-prueba`, `wt-nueva`, `wt-obj` y `wt-e3`, en `AppData/Local/Temp/claude/s/244424731381/scratchpad/`.
 ## Probado
 - Lógica de Maitl 1.7.0 en node: núcleo, huecos, agarres y encajes, bien.
