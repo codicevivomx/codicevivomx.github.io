@@ -1,0 +1,48 @@
+// El acabado de El canal: la escena se pinta en una hoja aparte (color y distancia) y de ahí pasa a la pantalla con un estilo.
+// Tres estilos de la MISMA escena, para que Gato elija uno (24 dic 2026). No es una opción para el alumno: se ve con ?estilo=.
+//   vivo       el 3D de siempre, con color vivo;
+//   pintado    pinceladas: cada zona toma el color parejo de su vecindad más tranquila y conserva sus orillas;
+//   ilustrado  tonos planos y una línea oscura y suave donde una cosa tapa a otra, como la portada de Amoxtli.
+import * as THREE from "three";
+
+export const ESTILOS = ["vivo", "pintado", "ilustrado"];
+const BASE = /* glsl */ `varying vec2 vU; uniform sampler2D tCol, tZ, tRuido; uniform vec2 uP; uniform float uT, uGrano, uCerca, uLejos, uAbajo;
+float ruido(vec2 p) { vec2 i = floor(p), f = p - i; return texture2D(tRuido, (i + f * f * (3. - 2. * f) + .5) / 256.).r; }
+float hondo(vec2 u) { float z = texture2D(tZ, u).r * 2. - 1.; return 2. * uCerca * uLejos / (uLejos + uCerca - z * (uLejos - uCerca)); }
+float lum(vec3 c) { return dot(c, vec3(.30, .59, .11)); }
+vec3 vivo(vec3 c, float k) { float l = lum(c); return max(vec3(0.), mix(vec3(l), c, k)); }
+vec3 remata(vec3 c) { vec2 q = vU - vec2(.5, .52); return clamp(c * (1. - dot(q, q) * .42), 0., 1.); } `;
+const FRAG = {
+  vivo: `${BASE} void main() { vec3 c = texture2D(tCol, vU).rgb, b = vec3(0.); for (int i = 0; i < 12; i++) { float a = float(i) * 2.4, r = 2. + float(i) * 2.2; b += max(vec3(0.), texture2D(tCol, vU + vec2(cos(a), sin(a)) * r * uGrano * uP).rgb - .72); }
+    c = vivo(c, 1.22); c = mix(c, c * c * (3. - 2. * c), .35) + b * .06; gl_FragColor = vec4(remata(c), 1.); }`,
+  // ocho gajos alrededor de cada punto, girados según la dirección de la forma: gana el más parejo (Kuwahara)
+  pintado: `${BASE} uniform float uRadio; void main() {
+    vec2 w = vU / uP / uGrano, temblor = (vec2(ruido(w * .045), ruido(w * .045 + 31.)) - .5) * 5.; vec2 u0 = vU + temblor * uGrano * uP;
+    vec2 e = uP * uGrano * 2.2; float gx = 0., gy = 0., gxy = 0.; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec2 u = u0 + vec2(i, j) * e * 1.6; float x = lum(texture2D(tCol, u + vec2(e.x, 0.)).rgb) - lum(texture2D(tCol, u - vec2(e.x, 0.)).rgb), y = lum(texture2D(tCol, u + vec2(0., e.y)).rgb) - lum(texture2D(tCol, u - vec2(0., e.y)).rgb); gx += x * x; gy += y * y; gxy += x * y; }
+    float an = .5 * atan(2. * gxy, gx - gy) + 1.5708, fuerza = sqrt((gx - gy) * (gx - gy) + 4. * gxy * gxy) / (gx + gy + 1e-4); an = mix(ruido(w * .02) * 3.1416, an, smoothstep(.1, .5, fuerza)); vec2 d = vec2(cos(an), sin(an)), n = vec2(-d.y, d.x);
+    float R = uRadio * uGrano, largo = 1.5; vec3 suma = vec3(0.); float peso = 0.;
+    for (int k = 0; k < 8; k++) { float a0 = float(k) * .7854; vec3 m = vec3(0.), s = vec3(0.); float q = 0.;
+      for (int i = 1; i <= 4; i++) for (int j = -1; j <= 1; j++) { float r = R * float(i) * .25, a = a0 + float(j) * .30; vec2 o = d * cos(a) * r * largo + n * sin(a) * r / largo; vec3 c = texture2D(tCol, u0 + o * uP).rgb; float h = 1. / (1. + float(i) * .35); m += c * h; s += c * c * h; q += h; }
+      m /= q; s = abs(s / q - m * m); float v = 1. / (1e-4 + pow(lum(s) * 900., 3.)); suma += m * v; peso += v; }
+    vec3 c = suma / peso; float cerda = ruido(vec2(dot(w, d) * .10, dot(w, n) * .85) + 7.) * .6 + ruido(vec2(dot(w, d) * .22, dot(w, n) * 1.7)) * .4, carga = ruido(w * .03 + 3.);
+    c = vivo(c, 1.34); c = mix(c, c * c * (3. - 2. * c), .28); c *= 1. + (cerda - .5) * (.13 + .10 * carga); c += (vec3(.03, .012, -.02) * (carga - .5) + vec3(-.014, .0, .03) * (cerda - .5)) * 1.6; gl_FragColor = vec4(remata(c), 1.); }`,
+  ilustrado: `${BASE} uniform mat4 uInv; void main() {
+    vec2 w = vU / uP / uGrano, tem = (vec2(ruido(w * .06), ruido(w * .06 + 17.)) - .5) * 1.6; vec2 u0 = vU + tem * uGrano * uP; float z0 = hondo(u0);
+    vec3 m = vec3(0.); float q = 0.; vec3 c0 = texture2D(tCol, u0).rgb; for (int i = 0; i < 20; i++) { float a = float(i) * 2.4, r = 1.1 * sqrt(float(i) + .5) * 1.7; vec2 u = u0 + vec2(cos(a), sin(a)) * r * uGrano * uP; vec3 c = texture2D(tCol, u).rgb; float h = exp(-dot(c - c0, c - c0) * 40.); m += c * h; q += h; } m /= q;
+    float l = lum(m), n = 9., b = l * n, piso = floor(b), sube = smoothstep(.42, .58, b - piso), l2 = (piso + sube) / n; vec3 c = m * mix(1., (l2 + .015) / (l + .015), mix(.72, .34, uAbajo)); c = vivo(c, 1.42); c = mix(c, c * c * (3. - 2. * c), .30);
+    float g = 1.15 + .55 * ruido(w * .05 + 5.), raya = 0., tinta = 0.; for (int i = 0; i < 8; i++) { float a = float(i) * .7854; vec2 o = vec2(cos(a), sin(a)) * g * uGrano * uP; float z1 = hondo(u0 + o), z2 = hondo(u0 - o); raya = max(raya, smoothstep(.030, .10, (min(z1, 9000.) - z0) / z0 + min(0., (z2 - z0) / z0))); vec4 k = texture2D(tCol, u0 + o); tinta = max(tinta, smoothstep(.10, .26, abs(lum(k.rgb) - l))); }
+    float cerca = exp(-z0 / mix(1500., 330., uAbajo)); vec4 lugar = uInv * vec4(vec3(u0, texture2D(tZ, u0).r) * 2. - 1., 1.); float bajoElAgua = (1. - uAbajo) * smoothstep(-.2, -1.5, lugar.z / lugar.w);   // desde arriba no se entinta lo que está sumergido
+    float linea = clamp(raya * .95 + tinta * mix(.34, .10, uAbajo), 0., 1.) * (1. - bajoElAgua) * (.18 + .82 * cerca); vec3 tono = mix(vec3(.05, .055, .09), c * .30, .42); c = mix(c, tono, linea * .86); gl_FragColor = vec4(remata(c), 1.); }`,
+};
+/** @param {string} estilo */
+export function crearAcabado(estilo, ruido) {
+  let hoja = /** @type {THREE.WebGLRenderTarget | null} */ (null); const esc = new THREE.Scene(), cam = new THREE.Camera();
+  const u = { tCol: { value: null }, tZ: { value: null }, tRuido: { value: ruido }, uP: { value: new THREE.Vector2() }, uT: { value: 0 }, uGrano: { value: 1 }, uCerca: { value: 1 }, uLejos: { value: 9000 }, uAbajo: { value: 0 }, uRadio: { value: 7 }, uInv: { value: new THREE.Matrix4() } };
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: /** @type {any} */ (u), vertexShader: "varying vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader: FRAG[estilo] || FRAG.vivo, depthTest: false, depthWrite: false })); q.frustumCulled = false; esc.add(q);
+  return {
+    medir(w, h, dpr, poco) { hoja?.dispose(); hoja = new THREE.WebGLRenderTarget(Math.round(w), Math.round(h), { samples: poco ? 0 : 4, depthTexture: new THREE.DepthTexture(Math.round(w), Math.round(h), THREE.UnsignedIntType) }); u.tCol.value = hoja.texture; u.tZ.value = hoja.depthTexture; u.uP.value.set(1 / w, 1 / h); u.uGrano.value = dpr; },
+    /** @param {(R: THREE.WebGLRenderer) => void} escena */
+    pinta(R, c, t, escena) { u.uT.value = t; u.uCerca.value = c.near; u.uLejos.value = c.far; u.uAbajo.value = c.position.z < 0 ? 1 : 0; c.updateMatrixWorld(); u.uInv.value.multiplyMatrices(c.matrixWorld, c.projectionMatrixInverse); R.setRenderTarget(hoja); escena(R); R.setRenderTarget(null); R.render(esc, cam); },
+    soltar() { hoja?.dispose(); q.geometry.dispose(); q.material.dispose(); },
+  };
+}

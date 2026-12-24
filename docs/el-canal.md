@@ -312,6 +312,21 @@ Las opciones que se compararon:
 9. Que alguien que estudie el canal revise la red antes de publicarla.
 10. Tres artículos de pago leídos solo en resumen: [AYALA], [NICHO] y [PVA].
 
+## 12 bis. Vegetación (24 dic 2026)
+
+Gato pidió vegetación más rica. Solo entran especies registradas en Xochimilco:
+
+| Planta | Cómo se dibuja | Fuente |
+|---|---|---|
+| Ahuejote (*Salix bonplandiana*) | Alto y angosto, en la orilla | [IIES], [FLORA-1], [FLORA-2] |
+| Tule (*Typha*) | Varas con su espiga café | [TULE] |
+| Lirio acuático (*Eichhornia crassipes*) | Peciolos inflados, flor lila, raíces que cuelgan como plumas. Es **invasora**: si se le nombra, se dice | [FLORA-1], [LIRIO] |
+| Ninfa amarilla (*Nymphaea mexicana*) | Hojas redondas con una entrada, moradas por abajo; flor amarilla | [FLORA-1], [FLORA-2] |
+| Cola de zorro (*Ceratophyllum demersum*) | Sumergida: matas con coronas de hojas finas, más juntas en la punta | [MACRÓFITAS] |
+
+**Verificar antes de publicar:** qué tan juntas crecen hoy en un canal con filtro, y si la ninfa y el lirio florecen en la época que se muestra. Un refugio de ajolotes con filtro
+detiene el lirio: si la escena es ese canal, hay que decidir si el lirio va de este lado o del otro.
+
 ## 13. Fuentes
 
 Consultadas el 23 de diciembre de 2026. Leído: **C** = el documento, al menos en las partes citadas · **R** = solo el resumen · **O** = a través de otra fuente · **B** = solo el resultado de un buscador.
@@ -347,3 +362,8 @@ Consultadas el 23 de diciembre de 2026. Leído: **C** = el documento, al menos e
 | [GACETA] | Gaceta UNAM, prácticas agrícolas ancestrales. [Página](https://www.gaceta.unam.mx/el-ayer-y-el-hoy-de-las-practicas-agricolas-ancestrales/) | C |
 | [SUELO] | *Terra Latinoamericana* 35(2): 149-160 (2017). [Redalyc 57350494006](https://www.redalyc.org/articulo.oa?id=57350494006) | C |
 | [SEP] | SEP (2024), Programa Sintético de la Fase 6, p. 63-65. [PDF](https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf) | C |
+| [FLORA-1] | Tesis, UNAM, flora de Xochimilco. [PDF](https://ru.dgb.unam.mx/bitstream/20.500.14330/TES01000702846/3/0702846.pdf) | B |
+| [FLORA-2] | Tesis, UNAM, flora de Xochimilco. [PDF](https://ru.dgb.unam.mx/bitstream/20.500.14330/TES01000021486/3/0021486.pdf) | B |
+| [MACRÓFITAS] | Tesis, UNAM, FES Zaragoza (2008), metales pesados en el agua y en tres macrófitas de Xochimilco (Apatlaco y Cuemanco). [PDF](https://ru.dgb.unam.mx/bitstream/20.500.14330/TES01000635985/3/0635985_A1.pdf) | B |
+| [TULE] | *Bitácora*, UNAM, inventario de 1983-84. [PDF](https://journals.unam.mx/index.php/bitacora/article/download/26214/67646/224102) | B |
+| [LIRIO] | Mongabay Latam (2022), lirio acuático, planta invasora en México. [Página](https://es.mongabay.com/2022/09/lirio-acuatico-planta-invasora-en-mexico/) | B |

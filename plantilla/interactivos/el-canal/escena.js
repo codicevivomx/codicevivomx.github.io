@@ -3,6 +3,8 @@
 import * as THREE from "three";
 import { COMUN, FS, SOL, texturaRuido } from "./sombras.js";
 import { crearAjolote } from "./ajolote.js";
+import { crearPlantas } from "./plantas.js";
+import { crearAcabado, ESTILOS } from "./estilos.js";
 
 const mezcla = (a, b, k) => a + (b - a) * k, suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const ORILLA = -112;                                       // la chinampa desde donde se mira
@@ -16,9 +18,9 @@ export function suelo(x, y) {
 // quién está dónde. El ajolote queda a la vista desde que se llega, entre palos del mismo largo y del mismo color
 export const AJOLOTE = { x: 15, y: 196, rumbo: Math.PI + 0.42 }, PALOS = [[-30, 176, 0.35, 30, 2.5], [47, 214, -0.5, 26, 2.1], [2, 236, 0.15, 44, 3], [-62, 226, 1.1, 38, 2.6], [84, 176, 0.9, 32, 2.4], [-20, 128, 2.6, 21, 1.6]];
 
-export function crearEscena(nivel) {
+export function crearEscena(nivel, estilo = "vivo") {
   const poco = nivel === "ligera", S = new THREE.Scene(), mundo = new THREE.Group(); S.add(mundo); let semilla = 7; const az = (a = 0, b = 1) => { semilla = (semilla * 16807) % 2147483647; return a + (b - a) * (semilla / 2147483647); };
-  const U = { tRuido: { value: texturaRuido() }, uT: { value: 0 }, uEspejo: { value: 1 }, uFaro: { value: 0 }, uSol: { value: SOL }, uMira: { value: new THREE.Vector3(0, 1, 0) }, uAlto: { value: 900 }, uPx: { value: new THREE.Vector2(1, 1) }, uOnda: { value: new THREE.Vector3(0, 0, 9) }, tEspejo: { value: null } };
+  const U = { tRuido: { value: texturaRuido() }, uT: { value: 0 }, uEspejo: { value: 1 }, uFaro: { value: 0 }, uSol: { value: SOL }, uMira: { value: new THREE.Vector3(0, 1, 0) }, uAlto: { value: 900 }, uPx: { value: new THREE.Vector2(1, 1) }, uOnda: { value: new THREE.Vector3(0, 0, 9) }, tEspejo: { value: null }, uEstilo: { value: Math.max(0, ESTILOS.indexOf(estilo)) } }, ACABA = crearAcabado(estilo, U.tRuido.value);
   const mat = (v, f, mas = {}, o = {}) => new THREE.ShaderMaterial({ uniforms: { ...U, ...mas }, vertexShader: v, fragmentShader: COMUN + f, ...o }), DOS = { side: THREE.DoubleSide }; let tri = 0;
   const pon = (g, m, padre = mundo, n = 1) => { const x = n > 1 ? new THREE.InstancedMesh(g, m, n) : new THREE.Mesh(g, m); x.frustumCulled = false; padre.add(x); tri += ((g.index ? g.index.count : g.attributes.position.count) / 3) * n * (g.instanceCount && g.instanceCount !== Infinity ? g.instanceCount : 1); return x; };
 
@@ -64,6 +66,8 @@ export function crearEscena(nivel) {
     for (let i = 0; i < 90 * q; i++) { const x = az(-120, 120), y = az(90, 330); if (Math.hypot(x - AJOLOTE.x, y - AJOLOTE.y) < 24) continue; hoja(x, y, az(2, 9), az(0.6, 1.4), az(0.25, 0.6), 0.6); }                               // hojitas en el fondo
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.setAttribute("aLugar", new THREE.InstancedBufferAttribute(new Float32Array(L), 4)); g.setAttribute("aForma", new THREE.InstancedBufferAttribute(new Float32Array(F), 4)); g.instanceCount = L.length / 4; pon(g, mat(FS.tiraV, FS.tira, {}, DOS)); }
 
+  crearPlantas({ mat, pon: (g, m, p, n) => pon(g, m, p, n), az, poco, suelo, orilla: ORILLA });
+
   // la garza blanca, de pie en lo bajito y quieta
   { const g = new THREE.Group(), x = -207, y = 318; g.position.set(x, y, suelo(x, y)); g.rotation.z = -0.55; g.scale.setScalar(1.04); mundo.add(g); const b = nueva(), n = nueva(), p = nueva();
     tubo([[-27, 0, 41], [-16, 0, 48], [0, 0, 55], [10, 0, 59], [15, 0, 61]], (k) => { const r = Math.sin(Math.PI * Math.pow(k, 0.8) * 0.93 + 0.12); return [Math.max(0.3, 7.6 * r), Math.max(0.3, 6.4 * r)]; }, 14, 12, b); tubo([[12, 0, 60], [18, 0, 63], [16, 0, 71], [10, 0, 77], [11, 0, 86], [16, 0, 91], [20, 0, 91.5]], (k) => mezcla(3.4, 1.35, Math.min(1, k * 1.5)) * (k > 0.86 ? 1 + 0.45 * Math.sin(((k - 0.86) / 0.14) * 2.6) : 1), 26, 9, b);
@@ -92,7 +96,7 @@ export function crearEscena(nivel) {
     S, U, ajolote: ajo.u, uBur, uPol, cardumen, triangulos: () => Math.round(tri),
     donde: { ajolote: new THREE.Vector3(AJOLOTE.x, AJOLOTE.y, suelo(AJOLOTE.x, AJOLOTE.y) + 1.4), palos: PALOS.map(([x, y]) => new THREE.Vector3(x, y, suelo(x, y) + 1.5)) },
     /** @param {number} w @param {number} h píxeles de verdad */
-    medir(w, h, alto) { const k = poco ? 0.34 : 0.5; if (espejo) espejo.dispose(); espejo = new THREE.WebGLRenderTarget(Math.round(w * k), Math.round(h * k), { samples: poco ? 0 : 2 }); U.tEspejo.value = espejo.texture; U.uPx.value.set(1 / w, 1 / h); U.uAlto.value = alto; },
+    medir(w, h, alto) { const k = poco ? 0.34 : 0.5; if (espejo) espejo.dispose(); espejo = new THREE.WebGLRenderTarget(Math.round(w * k), Math.round(h * k), { samples: poco ? 0 : 2 }); U.tEspejo.value = espejo.texture; U.uPx.value.set(1 / w, 1 / h); U.uAlto.value = alto; ACABA.medir(w, h, w / innerWidth, poco); },
     /** @param {number} t @param {THREE.Vector3} ojo @param {number} viaje de 0 a 1: los peces pasan por la luz y se van al fondo, y la vista los sigue */
     anima(t, dt, ojo, viaje) {
       U.uT.value = t; domo.position.set(ojo.x, ojo.y, 0);
@@ -101,7 +105,8 @@ export function crearEscena(nivel) {
       va.lerp(pv.copy(cardumen).sub(antes).divideScalar(Math.max(dt, 0.016)).clampLength(0, 90), 0.2); antes.copy(cardumen);
       pez.forEach((p, i) => { const g = t * 0.16 + p.d * 0.5, x = Math.cos(g) * 30 * p.r, y = Math.sin(g) * 17 * p.r, rumbo = Math.atan2(Math.cos(g) * 2.7 + va.y, -Math.sin(g) * 4.8 + va.x); pv.set(cardumen.x + x, cardumen.y + y, Math.min(-5, cardumen.z + p.z + Math.sin(t * 0.5 + p.f) * 2)); eu.set(0, Math.sin(t * 0.4 + p.f) * 0.12, rumbo + Math.sin(t * 9 + p.f) * 0.13); qq.setFromEuler(eu); mm.compose(pv, qq, sv.setScalar(p.s)); peces.setMatrixAt(i, mm); }); peces.instanceMatrix.needsUpdate = true;
     },
-    pinta(R, cam) {
+    pinta(R, cam) { ACABA.pinta(R, cam, U.uT.value, () => this.pintaCruda(R, cam)); },
+    pintaCruda(R, cam) {
       const z = cam.position.z; if (Math.abs(z) >= LENTE) { this.vista(R, cam); return; }
       const parte = (lado, alto) => { tapa.visible = true; orla.visible = false; uRaya.uLado.value = lado; R.render(hoja, cam); cam.position.z = alto; this.vista(R, cam); };
       uRaya.uLinea.value = 0.5 - 0.56 * z / LENTE; R.autoClear = false; R.clear(); parte(-1, Math.max(z, 0.9)); R.clearDepth(); parte(1, Math.min(z, -0.9));
@@ -109,9 +114,9 @@ export function crearEscena(nivel) {
     },
     vista(R, cam) {
       const abajo = cam.position.z < 0; motas.visible = cam.position.z < 6; burbujas.visible = uBur.uSalta.value > 0 && uBur.uSalta.value < 3.4; polvo.visible = uPol.uSalta.value > 0 && uPol.uSalta.value < 11;
-      if (!abajo) { const v = [motas.visible, burbujas.visible, polvo.visible]; agua.visible = ajo.malla.visible = motas.visible = burbujas.visible = polvo.visible = false; mundo.scale.z = -1; U.uEspejo.value = -1; R.setRenderTarget(espejo); R.clear(); R.render(S, cam); R.setRenderTarget(null); mundo.scale.z = 1; U.uEspejo.value = 1; agua.visible = ajo.malla.visible = true; [motas.visible, burbujas.visible, polvo.visible] = v; }
+      if (!abajo) { const v = [motas.visible, burbujas.visible, polvo.visible]; agua.visible = ajo.malla.visible = motas.visible = burbujas.visible = polvo.visible = false; const hoja0 = R.getRenderTarget(); mundo.scale.z = -1; U.uEspejo.value = -1; R.setRenderTarget(espejo); R.clear(); R.render(S, cam); R.setRenderTarget(hoja0); mundo.scale.z = 1; U.uEspejo.value = 1; agua.visible = ajo.malla.visible = true; [motas.visible, burbujas.visible, polvo.visible] = v; }
       R.render(S, cam);
     },
-    soltar() { S.traverse((x) => { const m = /** @type {any} */ (x); m.geometry?.dispose(); m.material?.dispose(); }); espejo?.dispose(); tapa.geometry.dispose(); tapa.material.dispose(); orla.material.dispose(); U.tRuido.value.dispose(); },
+    soltar() { S.traverse((x) => { const m = /** @type {any} */ (x); m.geometry?.dispose(); m.material?.dispose(); }); espejo?.dispose(); ACABA.soltar(); tapa.geometry.dispose(); tapa.material.dispose(); orla.material.dispose(); U.tRuido.value.dispose(); },
   };
 }

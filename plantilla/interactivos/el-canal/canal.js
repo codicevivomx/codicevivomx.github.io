@@ -15,6 +15,7 @@ $("fuentes").replaceChildren(...FUENTES.map(([t, d, u]) => { const li = document
 
 // ---------------------------------------------------------------- estado
 let etapa = "portada";                                           // portada · orilla · busca · halla · visto
+const ESTILO = Q_URL.get("estilo") || "vivo";              // solo para comparar: Gato elige uno y los otros se quitan
 let nivel = "alta", W = 1, H = 1, R, E, p = 0, pMeta = 0, soltado = true, reloj = 0, buscando = 0, quieto = 0, hallado = -1, aviso = "", avisoT = 0, salpico = false, tic = 0;
 const cam = new THREE.PerspectiveCamera(60, 1, 0.5, 9000), ojo = new THREE.Vector3(), meta = new THREE.Vector3(), mira = { yaw: 0, pitch: 0, vy: 0, vp: 0 }, FINAL = new THREE.Vector3(), CARA = new THREE.Vector3();
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), dir = (v, yaw, pitch) => v.set(-Math.sin(yaw) * Math.cos(pitch), Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch));
@@ -52,7 +53,7 @@ export async function empezar() {
 }
 /** arma el lugar y lo pinta una vez arriba y una abajo, para que nada se compile a medio camino */
 function levantar() {
-  const vieja = E; E = crearEscena(nivel); ajustar(); if (vieja) { for (const k of ["uAlza", "uAbre", "uLodo", "uCola"]) E.ajolote[k].value = vieja.ajolote[k].value; vieja.soltar(); }
+  const vieja = E; E = crearEscena(nivel, ESTILO); ajustar(); if (vieja) { for (const k of ["uAlza", "uAbre", "uLodo", "uCola"]) E.ajolote[k].value = vieja.ajolote[k].value; vieja.soltar(); }
   const b = E.uBur.uSalta.value, l = E.uPol.uSalta.value; E.uBur.uSalta.value = E.uPol.uSalta.value = 0.5; R.setViewport(0, 0, 8, 8); for (const z of [60, 1, -60]) { cam.position.set(0, 0, z); cam.lookAt(0, 200, z); E.anima(0, 0, cam.position, 0); E.pinta(R, cam); } E.uBur.uSalta.value = b; E.uPol.uSalta.value = l; R.setViewport(0, 0, W, H);
 }
 function ajustar() {
