@@ -418,3 +418,14 @@ Desde `integracion/ronda-1`, un commit de mezcla por rama: `motores/microscopio-
   lecturas iguales a 350 ms: la máquina no dibujó un cuadro en ese lapso). Empezaron a la misma hora; el mismo código de pieza
   pasó en #279, #282 y #283. Quedan en `fallas-conocidas.json` como intermitentes de máquina lenta (dueño C). Las corridas #295 y
   #296 las canceló mi siguiente push (la #296 alcanzó a repetir la de separación).
+
+## Integración · ronda 3 · rama `integracion/ronda-3` (cierre de motores, 24 dic 2026)
+
+Desde `integracion/ronda-2` (congelada: va en el PR de Gato), un commit de mezcla por rama: `motores/por-que`,
+`piezas/quimica-completa` (trae separacion-rapida), `motores/microscopio-pendientes`, `unidades/lo-vivo-vuelta-2`.
+
+- **Choques.** `turno.mjs` y `probar-turno.mjs` (por-que traía una copia anterior del semáforo): queda el de D. `armado/`: `npm run
+  armar`. `docs/carriles/A.md`: ambos lados. `docs/medidas-pendientes.md` lo crearon cuatro ramas: quedan las cuatro listas, cada
+  una con su subtítulo (¿Por qué?, química y separación rápida, microscopio, unidad segunda vuelta).
+- En local: armado al día, lint, tipos, dueños, niveles, manifiesto, sonido, ajustes y las suites de node, bien. `por-que` entra a la
+  matriz de GitHub (27 trabajos). **Rendimiento sin medir.** Sin abrir todavía cada pieza en los tres niveles en esta ronda.
