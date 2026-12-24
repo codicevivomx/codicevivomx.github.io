@@ -11,13 +11,13 @@ import { crearControles } from "../kit/maitl-controles.js";
 import { crearSonido, callar } from "../kit/caquiztli.js";
 import { crearCuaderno } from "../kit/cuaderno.js";
 import { instalarAvisos } from "../kit/aviso-error.js";
-import { ic } from "../../interfaz/iconos.js";
 import TACTO from "./tacto.json" with { type: "json" };
 import DATOS from "./sub-flama.json" with { type: "json" };
 import { altoCono, calentar, POTENCIA_MAX } from "./zonas.js";
 import { crearDibujo } from "./dibujo.js";
 
 instalarAvisos("Dentro de la flama");
+const ic = /** @type {any} */ (globalThis).__ic;
 const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
 const mezcla = (a, b, t) => a + (b - a) * t, tope = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), suave = (t) => { t = tope(t); return t * t * (3 - 2 * t); };
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -42,10 +42,10 @@ function dice(titulo, texto) {
 }
 function poner(f) {
   fase = f; tFase = 0; tMovio = 0; $("abajo").classList.remove("pista");
-  $("paso-entrar").hidden = f !== "afuera"; $("paso-gas").hidden = f !== "pregunta"; $("paso-final").hidden = f !== "final";
+  $("paso-entrar").hidden = f !== "afuera"; $("paso-gas").hidden = f !== "pregunta"; $("modelo").hidden = f !== "dentro" && f !== "pregunta"; $("paso-final").hidden = f !== "final";
   $("lectura").hidden = f !== "dentro" && f !== "pregunta"; $("salir").hidden = f !== "dentro" && f !== "pregunta"; $("regresar").hidden = !$("salir").hidden;
   for (const id of ["m-dentro", "m-punta"]) $(id).hidden = f !== "final"; $("rayas").style.display = f === "final" ? "" : "none";
-  if (f === "afuera") dice("El cerillo está dentro de la flama.", "¿Por qué no se prende?");
+  if (f === "afuera") dice("¿Por qué no se prende este cerillo?", "Está en medio de la flama.");
   if (f === "dentro") { dice("Aquí adentro no hay fuego.", "Solo gas que sube y todavía no arde."); navigator.vibrate?.(15); }
   if (f === "pregunta") dice("¿Cómo prendes el cerillo?", "¿Con más gas o con menos? Pruébalo.");
   if (f === "prendio") dice("¡Con menos gas se prendió!", "");
@@ -75,7 +75,7 @@ let mudo = false; $("sonido").onclick = () => { mudo = !mudo; callar(mudo); $("s
 addEventListener("keydown", (e) => { if (e.target instanceof HTMLInputElement) return; const s = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0; if (!s) { if (e.key === "Escape") salir(); return; } e.preventDefault(); if (fase === "afuera" && s > 0) entrar(); else moverGas(C.valor("gas") + 4 * s); });
 
 // ---------------------------------------------------------------- dónde queda libre la pantalla para la flama
-let libre = { cx: 0, cy: 0, alto: 1, ancho: 1 }, va = null, escala = Math.min(devicePixelRatio || 1, 2), pasos = 44;
+let libre = { cx: 0, cy: 0, alto: 1, ancho: 1 }, va = null, escala = Math.min(Math.max(devicePixelRatio || 1, 1.5), 2), pasos = 44;
 function medir() {
   const W = innerWidth, Hp = innerHeight;
   if (W >= 1800) document.body.dataset.tamano = "proyector"; else delete document.body.dataset.tamano;
@@ -90,15 +90,15 @@ addEventListener("resize", medir);
 let ojo = [0, 3, 16], ejes = new Float32Array(9), tan = 0.3, desp = [0, 0], radio = 16;
 function camara(dt) {
   if (!va) va = { ...libre, y0: -1.3, y1: 6.9 };
-  const k = 1 - Math.exp(-dt * 5), fin = tPrendio >= 0, meta = { ...libre, y0: fin ? -1.5 : -1.3, y1: fin ? 4.9 : 6.9 };
+  const k = 1 - Math.exp(-dt * 5), fin = tPrendio >= 0, meta = { ...libre, y0: fin ? (innerWidth < 700 ? -2.3 : -1.5) : -1.3, y1: fin ? 4.7 : 6.9 };
   for (const c in meta) va[c] = mezcla(va[c], meta[c], k);
   const s = suave(x), asp = innerWidth / innerHeight, t0 = 0.3, alto = va.y1 - va.y0, yc = (va.y0 + va.y1) / 2;
-  const lejos = Math.max(alto / (2 * t0 * va.alto * 0.96), 4.4 / (2 * t0 * va.ancho * 0.96));
-  radio = Math.exp(mezcla(Math.log(lejos), Math.log(0.60), s)); const y = mezcla(yc + lejos * 0.045, 0.24, suave(x * 1.05)), g = giro * s;
+  const lejos = Math.max(alto / (2 * t0 * va.alto * 0.96), 5.7 / (2 * t0 * va.ancho * 0.96));
+  radio = Math.exp(mezcla(Math.log(lejos), Math.log(0.62), s)); const y = mezcla(yc + lejos * 0.045, 0.3, suave(x * 1.05)), g = giro * s;
   ojo = [Math.sin(g) * radio, y, Math.cos(g) * radio];
   if (dentro() > 0.5 && !quieto) { const v = 0.004 + 0.012 * tope((2.8 - H) / 1.3) * (tPrendio < 0 ? 1 : 0); ojo[0] += Math.sin(T * 23) * v; ojo[1] += Math.sin(T * 31 + 1) * v * 0.6; }
   tan = mezcla(t0, tope(0.80 / Math.min(asp, 1), 0.80, 1.3), s);
-  const m = [0, mezcla(yc, 2.0, s), 0], f = m.map((v, i) => v - ojo[i]), n = Math.hypot(...f); for (let i = 0; i < 3; i++) f[i] /= n;
+  const m = [0, mezcla(yc, asp < 1 ? 1.85 : 1.55, s), 0], f = m.map((v, i) => v - ojo[i]), n = Math.hypot(...f); for (let i = 0; i < 3; i++) f[i] /= n;
   const rl = Math.hypot(f[0], f[2]), d = [-f[2] / rl, 0, f[0] / rl], u = [d[1] * f[2] - d[2] * f[1], d[2] * f[0] - d[0] * f[2], d[0] * f[1] - d[1] * f[0]];
   ejes.set([...d, ...u, -f[0], -f[1], -f[2]]); desp = [va.cx, va.cy];
 }
@@ -109,12 +109,13 @@ function enPantalla(p) {
 }
 function marcas() {
   if (fase !== "final") return;
-  const e = parseFloat(getComputedStyle(document.body).getPropertyValue("--e")) || 1;
+  const e = parseFloat(getComputedStyle(document.body).getPropertyValue("--e")) || 1, angosta = innerWidth < 700, bajo = enPantalla([0, -0.35, 0])[1];
   for (const [id, r, p, lado, sube] of /** @type {[string, string, number[], number, number][]} */ ([["m-dentro", "r-dentro", [-0.45, Math.min(H, 1.2) * 0.35, 0], -1, 70], ["m-punta", "r-punta", [0.12, H + 0.12, 0], 1, 6]])) {
-    const [px, py] = enPantalla(p), c = $(id), w = c.offsetWidth, h = c.offsetHeight, hueco = 58 * e;
-    const cx = lado < 0 ? Math.max(px - hueco - w, 8) : Math.min(px + hueco, innerWidth - w - 8), cy = py + sube * e - h / 2;
-    c.style.transform = ""; c.style.left = cx + "px"; c.style.top = cy + "px";
-    $(r).setAttribute("d", `M${px} ${py}L${lado < 0 ? cx + w : cx} ${cy + h / 2}`);
+    const [px, py] = enPantalla(p), c = $(id), w = c.offsetWidth, h = c.offsetHeight, hueco = 110 * e;
+    // en el celular van abajo, a los lados del tubo, y la raya sube; en lo ancho, a los lados de la flama
+    const cx = angosta ? (lado < 0 ? 8 : innerWidth - w - 8) : px + lado * hueco - (lado < 0 ? w : 0), cy = angosta || lado < 0 ? bajo : py + sube * e - h / 2;
+    c.style.left = cx + "px"; c.style.top = cy + "px";
+    $(r).setAttribute("d", `M${px} ${py}L${angosta ? cx + w * (lado < 0 ? 0.8 : 0.4) : lado < 0 ? cx + w : cx} ${angosta ? cy : cy + h / 2}`);
   }
 }
 
@@ -134,11 +135,11 @@ function cuadro(ms) {
     if (tFase > 9 && v > 50) dice("Prueba con menos gas.", "Baja la llave y mira la punta del cono.");
     calor = calentar(calor, H, dt); if (calor >= 1) { tPrendio = 0; poner("prendio"); S.suena("cerillo.prende"); navigator.vibrate?.([30, 40, 70]); C.soltar("gas"); }
   }
-  if (tPrendio >= 0) { const t = tPrendio; tPrendio += dt; if (t < 1.7 && tPrendio >= 1.7) viajar(0, 2.6); if (t < 4.1 && tPrendio >= 4.1) poner("final"); }
+  if (tPrendio >= 0) { const t = tPrendio; tPrendio += dt; if (t < 0.9 && tPrendio >= 0.9) viajar(0, 2.4); if (t < 3.2 && tPrendio >= 3.2) poner("final"); }
   camara(dt);
   D.pintar({ ojo, ejes, desp, uTan: tan, uT: T % 1000, uFase: fase3, uH: H, uSube: sube, uPasos: pasos, uDentro: dentro(), uPrendio: tPrendio >= 0 && tPrendio < 1.6 && !quieto ? 1 : 0, uTi: Math.max(tPrendio, 0),
     uDestello: tPrendio < 0 ? 0 : Math.exp(-tPrendio * 3.4) * suave(tPrendio * 14), uArde: tPrendio < 0 ? 0 : suave(tPrendio / 0.8), uQuema: tPrendio < 0 ? 0 : suave(tPrendio / 1.6) });
-  if (tPrendio > 5 && !guardado) { guardado = true; const c = document.createElement("canvas"), l = Math.min(lienzo.width, lienzo.height); c.width = c.height = 640; c.getContext("2d")?.drawImage(lienzo, (desp[0] + 1) / 2 * lienzo.width - l / 2, tope((1 - desp[1]) / 2 * lienzo.height - l / 2, 0, lienzo.height - l), l, l, 0, 0, 640, 640);
+  if (tPrendio > 4.2 && !guardado) { guardado = true; const c = document.createElement("canvas"), l = Math.min(lienzo.width, lienzo.height); c.width = c.height = 640; c.getContext("2d")?.drawImage(lienzo, (desp[0] + 1) / 2 * lienzo.width - l / 2, tope((1 - desp[1]) / 2 * lienzo.height - l / 2, 0, lienzo.height - l), l, l, 0, 0, 640, 640);
     cuaderno.hallazgo("pared", { imagen: c, alt: "La flama ya bajita: la punta del cono azul toca la cabeza del cerillo, que arde.", datos: [["Dentro del cono", "300 a 350 °C"], ["En la punta", "1200 a 1500 °C"]] }).catch(() => {}); }
   marcas(); lectura();
   // si el equipo no alcanza, menos puntos y menos pasos; nunca menos funciones

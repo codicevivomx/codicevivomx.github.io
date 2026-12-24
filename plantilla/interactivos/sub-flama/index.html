@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="sub-flama.css">
 <link rel="preload" href="../mechero/laboratorio.webp" as="image">
 <script src="../kit/arranque.js"></script>
+<script src="../../interfaz/iconos.js"></script>
+<script>window.__ic = ic;</script>
 <script type="module" src="flama.js"></script>
 </head>
 <body class="ax" data-tema="oscuro">
@@ -22,13 +24,13 @@
   <button id="sonido" class="boton sobre icono" type="button" aria-pressed="false" aria-label="Quitar el sonido"></button>
 </header>
 <div id="columna">
-  <section id="dice" aria-live="polite"><h1 id="titulo">El cerillo está dentro de la flama.</h1><p id="texto">¿Por qué no se prende?</p></section>
+  <section id="dice" aria-live="polite"><h1 id="titulo">¿Por qué no se prende este cerillo?</h1><p id="texto">Está en medio de la flama.</p></section>
   <div id="abajo">
     <div id="paso-entrar"><button id="entrar" class="boton principal" type="button"></button><p class="nota">o desliza hacia arriba</p></div>
     <div id="paso-gas" hidden>
       <div class="desliza sobre ahora"><label for="gas">Llave del gas</label><output id="cuanto" for="gas"></output><input id="gas" type="range" min="15" max="100" step="1" value="62" style="--v:.553"><span aria-hidden="true">Menos</span><span aria-hidden="true">Más</span></div>
-      <p class="nota">Modelo: los puntos son gas. No están a escala.</p>
     </div>
+    <p id="modelo" class="nota" hidden>Modelo: los puntos son gas, no van a escala.</p>
     <div id="paso-final" hidden>
       <p id="porque"><strong>¿Por qué?</strong> El gas no arde dentro del cono: empieza a arder en la pared azul. Al bajarle, la punta, que es lo más caliente, llegó hasta el cerillo.</p>
       <div class="botones"><button id="otra" class="boton principal" type="button"></button><span id="mi-cuaderno"></span></div>

@@ -26,22 +26,22 @@ float capa(float d0, float d1, float g, float dt) { float q = d1 - d0;
   return abs(q) < 1e-3 ? exp(-d0 * d0 / (g * g)) * dt : dt * g * .886 * (tanh(1.16 * d1 / g) - tanh(1.16 * d0 / g)) / q; }
 float dCono(vec3 p) {
   float k = R0 / uH, rh = sqrt(dot(p.xz, p.xz) + .012);
-  float onda = (sin(p.y * 6. - uFase * 2.6 + p.x * 4.) * .024 + sin(p.y * 13. - uFase * 5. + p.z * 6.) * .011) * smoothstep(.1, 1.3, p.y);
+  float onda = (sin(p.y * 3.1 - uFase * 2.2 + p.x * 2.) * .011 + sin(p.y * 8. - uFase * 5. + p.z * 5.) * .004) * smoothstep(.1, 1.3, p.y);
   return (rh - R0 + p.y * k + onda) / sqrt(1. + k * k);
 }
 float altoEnv() { return 1.2 + 1.8 * uH; }
 float dEnv(vec3 p) {
   float s = clamp(p.y / altoEnv(), 0., 1.), W = 1.5;
-  float r = s < .22 ? mix(1.03, W, smoothstep(0., .22, s)) : W * pow(max(1. - (s - .22) / .78, 0.), .6);
+  float r = (1.03 + .62 * smoothstep(-.06, .3, s)) * pow(max(1. - s * s * (.35 + .65 * s), 0.), .62);
   vec2 q = p.xz + vec2(sin(p.y * 1.3 - uT * 7.), cos(p.y * 1.1 - uT * 6.)) * .14 * s * s;
-  return length(q) - r * (1. + .05 * sin(p.y * 3. - uT * 11. + p.x * 2.) * s);
+  return length(q) - r * (1. + .05 * sin(p.y * 3. - uT * 11. + p.x * 2.) * s) + max(p.y - altoEnv(), 0.);
 }
 vec3 cuarto(vec3 d) {                                         // lo que refleja el metal: cuarto oscuro con una ventana a cada lado
   float a = atan(d.x, d.z);
-  return vec3(.010, .014, .026) + vec3(.30, .38, .52) * (smoothstep(.16, .04, abs(a - .95)) + .45 * smoothstep(.10, .03, abs(a + 1.25))) * smoothstep(-.5, .2, d.y + .3);
+  return vec3(.010, .014, .026) + vec3(.30, .38, .52) * (smoothstep(.34, .0, abs(a - .95)) + .5 * smoothstep(.26, .0, abs(a + 1.25))) * smoothstep(-.5, .2, d.y + .3);
 }
 vec3 fuegoEn(vec3 p, float dt) {                              // la flama del cerillo ya prendido
-  float b = HY - .35, alto = 3.6 * uArde, s = (p.y - b) / max(alto, .01); if (s < 0. || s > 1.) return vec3(0.);
+  float b = HY - .35, alto = 4.0 * uArde, s = (p.y - b) / max(alto, .01); if (s < 0. || s > 1.) return vec3(0.);
   p.x += (sin(uT * 7. - s * 4.) * .16 + sin(uT * 12. - s * 9.) * .06) * s * s;
   float r = .62 * pow(s + .03, .32) * pow(1. - s, .62) * 1.25, q = length(p.xz) / max(r, .01);
   float e = exp(-q * q * 1.9) * smoothstep(0., .07, s) * smoothstep(1., .7, s);
@@ -67,22 +67,22 @@ void main() {
   float T = 1e4; int que = 0; vec3 n = vec3(0.);
   float A = dot(d.xz, d.xz), B = dot(o.xz, d.xz), C;
   { C = dot(o.xz, o.xz) - 1.16 * 1.16; float h = B * B - A * C; if (h > 0.) { float t = (-B - sqrt(h)) / A, y = o.y + d.y * t; if (t > 0. && y < 0.) { T = t; que = 1; n = vec3((o.xz + d.xz * t) / 1.16, 0.).xzy; } } }
-  { float t = -o.y / d.y; vec2 p = o.xz + d.xz * t; float r = length(p); if (t > 0. && t < T && r < 1.16) { T = t; que = r > 1. ? 2 : 3; n = vec3(0., sign(o.y), 0.); } }
+  { float t = -o.y / d.y; vec2 p = o.xz + d.xz * t; float r = length(p); if (t > 0. && t < T && r < 1.16) { que = r > 1. ? 2 : 3; T = r > 1. ? t : (-B + sqrt(max(B * B - A * (dot(o.xz, o.xz) - 1.), 0.))) / A; n = vec3(0., sign(o.y), 0.); } }
   { vec3 oc = (o - vec3(0., HY, 0.)) / CAB, dd = d / CAB; float a = dot(dd, dd), b = dot(oc, dd), c = dot(oc, oc) - 1., h = b * b - a * c;
     if (h > 0.) { float t = (-b - sqrt(h)) / a; if (t > 0. && t < T) { T = t; que = 4; n = normalize((oc + dd * t) / CAB); } } }
-  { vec3 c0 = vec3(0., -1., 0.), m = vec3(.17, HY - .28 + 1., .17), iv = 1. / d, k = abs(iv) * vec3(.17, HY - .28 + 1., .17), t1 = -iv * (o - c0) - k, t2 = -iv * (o - c0) + k;
+  { vec3 c0 = vec3(0., -1., 0.), iv = 1. / d, k = abs(iv) * vec3(.135, HY - .30 + 1., .135), t1 = -iv * (o - c0) - k, t2 = -iv * (o - c0) + k;
     float tn = max(max(t1.x, t1.y), t1.z), tf = min(min(t2.x, t2.y), t2.z); if (tn < tf && tn > 0. && tn < T) { T = tn; que = 5; n = -sign(d) * step(t1.yzx, t1.xyz) * step(t1.zxy, t1.xyz); } }
-  { vec3 oc = o - vec3(2.55, .09, 0.); float b = dot(oc, d), h = b * b - dot(oc, oc) + .075; if (h > 0.) { float t = -b - sqrt(h); if (t > 0. && t < T) { T = t; que = 6; n = normalize(oc + d * t); } } }
+  { vec3 oc = o - vec3(2.5, .06, 0.); float b = dot(oc, d), h = b * b - dot(oc, oc) + .05; if (h > 0.) { float t = -b - sqrt(h); if (t > 0. && t < T) { T = t; que = 6; n = normalize(oc + d * t); } } }
   if (que > 0) {
     vec3 p = o + d * T;
-    if (que == 1) { col = cuarto(reflect(d, n)) + alumbra(p, n, d, vec3(.10, .105, .12)) * .8 + vec3(.05, .30, .62) * exp(p.y * 1.5) * .5; col *= 1. - .5 * smoothstep(0., -14., p.y); }
+    if (que == 1) { col = cuarto(reflect(d, n)) * 1.5 + vec3(.075, .088, .115) * (.25 + .75 * pow(max(dot(n, -d), 0.), 1.6)) * (.93 + .07 * sin(p.y * 90.)) + vec3(.03, .20, .44) * exp(p.y * 1.9) * (.25 + .75 * pow(abs(n.x), 1.5)) * .8 + vec3(.9, .4, .1) * uArde * exp(p.y * .6) * .10 * (.3 + n.z); col *= 1. - .7 * smoothstep(0., -9., p.y); }
     else if (que == 2) col = vec3(.16, .42, .62) * .75 + vec3(1., .5, .2) * uArde * .2;
-    else if (que == 3) col = mix(vec3(.004, .012, .025), vec3(.02, .08, .14), smoothstep(.4, 1., length(p.xz)));
+    else if (que == 3) col = vec3(.03, .13, .24) * exp(p.y * 2.2) + vec3(.004, .010, .02);
     else if (que == 4) {
-      vec2 g = vec2(atan(n.x, n.z) * 3., p.y * 9.); float gr = ruido(g * 3.) * .6 + ruido(g * 7.) * .4;
-      vec3 rojo = mix(vec3(.46, .035, .03), vec3(.80, .10, .06), gr), negro = vec3(.025, .02, .02) + vec3(1., .28, .04) * smoothstep(.56, .8, gr) * .8 * uArde;
-      n = normalize(n + (gr - .5) * .55 * vec3(sin(g.x * 5.), cos(g.y * 3.), cos(g.x * 4.)));
-      col = alumbra(p, n, d, mix(rojo, negro, uQuema));
+      vec2 g = vec2(atan(n.x, n.z) * 3., p.y * 9.); float gr = ruido(g * 3.) * .35 + ruido(g * 8.) * .35 + ruido(g * 19.) * .30;
+      vec3 rojo = mix(vec3(.40, .02, .02), vec3(.98, .15, .09), smoothstep(.25, .75, gr)), negro = vec3(.022, .018, .018) + vec3(1., .25, .03) * smoothstep(.60, .78, gr) * .7 * uArde;
+      n = normalize(n + (gr - .5) * 1.1 * vec3(sin(g.x * 5.), cos(g.y * 3.), cos(g.x * 4.)));
+      col = alumbra(p, n, d, mix(rojo, negro, uQuema)) + rojo * .55 * (1. - uQuema) * (1. - uDentro);
     } else if (que == 5) {
       float v = ruido(vec2((abs(n.x) > .5 ? p.z : p.x) * 30., p.y * 2.2));
       vec3 madera = mix(vec3(.50, .34, .19), vec3(.78, .60, .38), v), negra = vec3(.03, .025, .022);
@@ -90,10 +90,10 @@ void main() {
     } else col = alumbra(p, n, d, vec3(.72, .74, .8)) + pow(max(dot(reflect(d, n), normalize(vec3(-.5, .7, .6))), 0.), 40.) * .8;
   }
   // ---- el alfiler: delgado, se pinta por cuánto cubre
-  { vec2 a = o.yz - vec2(.06, 0.), b = d.yz; float t = -dot(a, b) / dot(b, b), x = o.x + d.x * t, dis = length(a + b * t), px = t * 1.2 * uTan / uR.y, r = .055;
-    if (t > 0. && t < T && abs(x) < 2.6 && abs(x) > .17) col = mix(col, vec3(.34, .40, .48) + vec3(.1, .35, .6) * exp(-abs(abs(x) - 1.) * 2.), (1. - smoothstep(r - px, r + px, dis)) ); }
+  { vec2 a = o.yz - vec2(.06, 0.), b = d.yz; float t = -dot(a, b) / dot(b, b), x = o.x + d.x * t, dis = length(a + b * t), px = t * 1.4 * uTan / uR.y, r = .034 * smoothstep(-2.75, -2.2, x);
+    if (t > 0. && t < T && x < 2.4 && x > -2.75 && abs(x) > .135) col = mix(col, vec3(.42, .47, .55) * (.55 + .9 * smoothstep(.03, -.03, dot(a + b * t, vec2(-1., 0.)))) + vec3(.1, .35, .6) * exp(-abs(abs(x) - 1.) * 2.), (1. - smoothstep(r - px, r + px, dis)) ); }
   // ---- la luz que se suma en el camino
-  float lim = 1.85, yM = max(altoEnv(), (HY + 3.6) * step(.01, uArde)) + .1, t0 = 0., t1 = T; vec3 luz = vec3(0.);
+  float lim = 1.85, yM = max(altoEnv(), (HY + 4.) * step(.01, uArde)) + .1, t0 = 0., t1 = T; vec3 luz = vec3(0.);
   C = dot(o.xz, o.xz) - lim * lim; float h = B * B - A * C;
   if (h > 0.) {
     t0 = max(0., (-B - sqrt(h)) / A); t1 = min(T, (-B + sqrt(h)) / A);
@@ -102,12 +102,12 @@ void main() {
       float t = t0; vec3 p = o + d * t; float c0 = dCono(p), e0 = dEnv(p), He = altoEnv();
       for (float i = 0.; i < 80.; i++) {
         if (i >= uPasos || t >= t1) break;
-        float dt = min(clamp(min(abs(c0), abs(e0) + .12) * .7 + .05, .05, .4), t1 - t); t += dt; p = o + d * t;
+        float dt = min(clamp(min(abs(c0), abs(e0) + .12) * .7 + .05, .05, .4), t1 - t); if (uArde > .01) dt = min(dt, .08 + .4 * max(length(p.xz) - .75, 0.)); t += dt; p = o + d * t;
         float c1 = dCono(p), e1 = dEnv(p), s = p.y / He, sc = clamp(p.y / uH, 0., 1.), base = smoothstep(-.03, .10, p.y);
         float hebra = .82 + .36 * sin(atan(p.x, p.z) * 9. + sin(p.y * 2. - uFase) * 1.4) * uDentro * (1. - sc);
-        luz += mix(vec3(.10, .52, 1.), vec3(.42, .92, 1.), sc) * capa(c0, c1, .042, dt) * base * (3.6 + 4.6 * sc * sc) * hebra;
-        luz += vec3(.10, .42, .95) * capa(c0 - .05, c1 - .05, .17, dt) * base * (.35 + .5 * sc);                         // el resplandor pegado a la pared
-        luz += mix(vec3(.10, .20, 1.), vec3(.32, .20, .95), smoothstep(.2, .9, s)) * capa(e0 + .16, e1 + .16, .20, dt) * smoothstep(-.02, .1, s) * smoothstep(1., .45, s) * .62;
+        luz += mix(vec3(.10, .52, 1.), vec3(.42, .92, 1.), sc) * capa(c0, c1, .042, dt) * base * mix(1.9 + 5.2 * sc * sc, 2.5 + 6. * sc * sc, uDentro) * hebra;
+        luz += vec3(.10, .42, .95) * capa(c0 - .05, c1 - .05, .17, dt) * base * (.17 + .5 * sc);                         // el resplandor pegado a la pared
+        luz += mix(vec3(.10, .20, 1.), vec3(.32, .20, .95), smoothstep(.2, .9, s)) * capa(e0 + .16, e1 + .16, .20, dt) * smoothstep(-.02, .1, s) * smoothstep(1., .45, s) * .52;
         if (c1 > 0. && e1 < 0.) luz += vec3(.05, .10, .42) * dt * .30 * smoothstep(1., .3, s);
         if (uArde > .01) luz += fuegoEn(p, dt);
         c0 = c1; e0 = e1;
@@ -117,7 +117,8 @@ void main() {
   // halo en el aire y el destello al prender
   { float m = clamp(uH * .8 + 1., 0., 6.); vec3 w = vec3(0., m, 0.) - o; float t = max(dot(w, d), 0.); vec3 c = o + d * t; float b2 = dot(c.xz, c.xz) + pow(max(abs(c.y - m) - m, 0.), 2.);
     luz += vec3(.03, .10, .36) * .34 / (1.3 + b2) * (1. - uDentro) + vec3(.45, .20, .05) * uArde * .30 / (1. + b2); }
-  { vec3 w = vec3(0., HY + .3, 0.) - o; float t = max(dot(w, d), 0.); vec3 c = o + d * t - vec3(0., HY + .3, 0.); luz += mix(vec3(1., .55, .2), vec3(1., .9, .7), uDestello) * uDestello * (1.1 / (.10 + dot(c, c)) + .5); }
+  { vec3 w = vec3(0., HY + .3, 0.) - o; float t = max(dot(w, d), 0.); vec3 c = o + d * t - vec3(0., HY + .3, 0.); luz += mix(vec3(1., .55, .2), vec3(1., .9, .7), uDestello) * uDestello * (.30 / (.05 + dot(c, c)) + .03); }
+  if (que >= 4) luz *= mix(.30, 1., uDentro);                    // lo de adentro de la flama se lee: su luz de enfrente lo tapa menos
   col += luz;
   col = 1. - exp(-col * 1.25); col = pow(col, vec3(.86));
   sale = vec4(col + (azar(gl_FragCoord.xy + fract(uT) * 61.) - .5) / 160., 1.);
@@ -133,28 +134,28 @@ void main() {
   if (s.w < 0.) {                                              // chispas del cerillo al prender
     float t = uTi * 1.6 - s.z * .35, v = 2.2 + 3.4 * s.x; vec3 dir = normalize(vec3(cos(s.y), .5 + 1.4 * fract(s.z * 7.7), sin(s.y)));
     p = vec3(0., HY + .25, 0.) + dir * v * t * exp(-t * .8) - vec3(0., 1.7, 0.) * t * t; float u = t - .05; p0 = vec3(0., HY + .25, 0.) + dir * v * u * exp(-u * .8) - vec3(0., 1.7, 0.) * u * u;
-    al = uPrendio * step(0., t) * smoothstep(1.1, .2, t); vCol = mix(vec3(1., .35, .06), vec3(1., .9, .6), smoothstep(.6, 0., t)) * 1.6; g = .017;
+    al = uPrendio * step(0., t) * smoothstep(1.1, .2, t); vCol = mix(vec3(1., .35, .06), vec3(1., .9, .6), smoothstep(.6, 0., t)) * 1.6; g = .012;
   } else {
     float yw = uH * (1. - s.x / R0), y = mod(uSube * s.w + s.z * 9.5, 9.5) - .5, e = y - yw;
-    p = sitio(y, s.x, s.y, yw); p0 = sitio(y - .07 - .035 * uH, s.x, s.y, yw);
+    p = sitio(y, s.x, s.y, yw); p0 = sitio(y - .05 - .03 * uH, s.x, s.y, yw);
     float luzP = exp(-max(e, 0.) * 7.) * smoothstep(-.10, .02, e);
     al = uDentro * smoothstep(-.5, .1, y) * smoothstep(.5, 0., e) * (.62 + 1.6 * luzP);
-    vCol = mix(vec3(.78, .84, .92) * .62, vec3(.75, .97, 1.) * 1.5, luzP); g = .0115 + .014 * luzP;
+    vCol = mix(vec3(.78, .84, .92) * .62, vec3(.75, .97, 1.) * 1.5, luzP); g = .0062 + .009 * luzP;
   }
   vec3 dd = p - uO; float t = clamp(-dot(uO.xz, dd.xz) / max(dot(dd.xz, dd.xz), 1e-4), 0., 1.); vec3 c = uO + dd * t;       // ¿lo tapa el cerillo?
   if (s.w > 0. && t < 1. && length(c.xz) < .29 && c.y < HY + .4) al = 0.;
   vec4 A = pro(p), B = pro(p0); if (A.w < .04 || B.w < .04) al = 0.;
   vec2 asp = vec2(uR.x / uR.y, 1.), u = A.xy / A.w, v = B.xy / B.w, dir = (u - v) * asp; float l = length(dir); dir = l > 1e-5 ? dir / l : vec2(0., 1.);
-  float gr = max(g / (A.w * uTan), 1.6 / uR.y); vec2 lado = vec2(-dir.y, dir.x);
+  float gr = clamp(g / (A.w * uTan), 1.5 / uR.y, .0065); vec2 lado = vec2(-dir.y, dir.x);
   vec2 q = mix(v * asp - dir * gr, u * asp + dir * gr, a.y * .5 + .5) + lado * a.x * gr;
-  gl_Position = al < .01 ? vec4(2., 2., 2., 1.) : vec4(q / asp + uDesp, 0., 1.); vA = al * smoothstep(.04, .3, A.w);
+  gl_Position = al < .01 ? vec4(2., 2., 2., 1.) : vec4(q / asp + uDesp, 0., 1.); vA = al * smoothstep(.12, .7, A.w);
 }`;
 const FRAG_G = `#version 300 es
 precision mediump float; in float vA; in vec3 vCol; in vec2 vP; out vec4 sale;
-void main() { float x = 1. - vP.x * vP.x, y = smoothstep(-1., .6, vP.y) * smoothstep(1., .75, vP.y); sale = vec4(vCol * vA * x * x * y, 1.); }`;
+void main() { float x = 1. - vP.x * vP.x, y = smoothstep(-1., .8, vP.y) * smoothstep(1., .55, vP.y); sale = vec4(vCol * vA * x * x * y, 1.); }`;
 
 /** @param {HTMLCanvasElement} lienzo @param {{ fondo: string, gas?: number }} o */
-export function crearDibujo(lienzo, { fondo, gas = 1100 }) {
+export function crearDibujo(lienzo, { fondo, gas = 1900 }) {
   const gl = /** @type {WebGL2RenderingContext} */ (lienzo.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" }));
   if (!gl) return null;
   const armar = (/** @type {string} */ v, /** @type {string} */ fr) => {
