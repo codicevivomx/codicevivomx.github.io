@@ -6,11 +6,11 @@ A Gato se le avisa solo: «ya puedes probar X» o «necesito que decidas Y». Si
 
 | Paso | Qué | Rama | Estado |
 |---|---|---|---|
-| 1 | La mano de los personajes: caricatura de cinco dedos, cuatro tonos de piel, manga de bata y de ropa, postura de sostener un hilo, tres transparencias | `prototipos/c-manos` (carpeta `biblioteca-C-sep`) | **en curso** |
-| 2 | Dentro de la flama como minijuego completo; más de 30 cuadros adentro sin tarjeta; el salto de la flama del mechero al girar | `prototipos/C-flama` | sigue |
+| 1 | La mano de los personajes: caricatura de cinco dedos, cuatro tonos de piel, manga de bata y de ropa, postura de sostener un hilo, tres transparencias | `prototipos/c-manos` (carpeta `biblioteca-C-sep`) | **en curso:** `2facd102`, ya conectada a los enganches de A; falta verla en Chrome y medirla |
+| 2 | Dentro de la flama como minijuego completo; más de 30 cuadros adentro sin tarjeta; el salto de la flama del mechero al girar | `prototipos/C-flama` | **en curso, sin subir:** minijuego sobre `kit/minijuego.js` de D, pasos más baratos y sin salto; falta Chrome. En el mechero, el cambio de calidad iba después de pintar (cuadro vacío): corregido, falta comprobarlo |
 | 3 | Conectar `separacion` a los seis motores | `conectar/separacion`, desde la «base lista» de D | espera la base |
 | 4 | Conectar `balanza` | `conectar/balanza` | después |
-| 5 | Mechero: una página con qué se logra ahí que no se logre en la flama; una sola idea y un fondo con el laboratorio oscuro de F. **No** seguir la etapa 2 | `piezas/quimica-completa` | al final |
+| 5 | Mechero: una página con qué se logra ahí que no se logre en la flama; una sola idea y un fondo con el laboratorio oscuro de F. **No** seguir la etapa 2 | `docs/carriles/C-mechero-idea.md` | **escrita**; decide Gato |
 
 - El mechero **ya no es pieza modelo y Gato no lo aprobó**: no le ve tanto sentido, la flama saltó un instante al girar y el fondo es muy sencillo. Modelos: la probeta (E) y dentro de la flama (C).
 - El aspecto de las piezas viejas no se toca hasta que Gato apruebe la probeta. Conectar motores, sí.
