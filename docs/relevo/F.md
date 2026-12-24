@@ -8,10 +8,10 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
 |---|---|
 | 1. Cuatro pruebas del laboratorio | **Terminadas.** Gato elige una; el reporte está abajo |
 | 2. Propuestas | **Listas**: `docs/propuestas/escenario-*.md` y `panel-tlacuache.md` |
-| 3. Prototipo «laboratorio oscuro» | Rama `prototipos/f-laboratorio-oscuro`, vueltas 1 a 4 corregidas. Falta mirar la 5 |
+| 3. Prototipo «laboratorio oscuro» | **Cinco vueltas dadas**, en `prototipos/f-laboratorio-oscuro`. Gato lo prueba |
 | 4. Reunión | **Lista**: `F.md` escrito y B ya hizo `RESUMEN.md` |
 
-**Siguiente:** revisar `%TEMP%/lab/o5` (prototipo, vuelta 5) y reporte final a Gato. Los commits llevan `[skip ci]`.
+**Siguiente:** nada hasta que Gato decida: 1) cuál de las cuatro pruebas; 2) cuál de los dos laboratorios oscuros se queda, el de F o el de la entrada del mechero de C; 3) cuál manera de contar al tlacuache; 4) si alguna idea de `RESUMEN.md` se construye. Los commits llevan `[skip ci]`.
 
 La carpeta `plantilla/interactivos/laboratorio-oscuro/` sale aquí sin seguimiento a propósito: vive en su propia rama. **No agregarla a `diseno/pagina`.**
 
@@ -26,7 +26,7 @@ A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B
 | Prueba | Pesa al abrir, celular / proyector | Toques a un tema (maestro) | Provisional | Para completarla |
 |---|---|---|---|---|
 | 1. Cartelera viva | 0.8 a 1.4 MB / 0.9 a 2.6 MB, según el tema | 1 en la tira; 2 por «Soy maestro» | Vacunas (foto chica) | Una toma por cada tema nuevo. Es la más corta |
-| 3. La mesa que cambia | 0.4 MB / sin medir | 2 | Clasifica, Vacunas y Tenochtitlan | Decidir qué objeto real lleva cada tema sin equipo |
+| 3. La mesa que cambia | 0.4 MB / 0.5 MB | 2 | Clasifica, Vacunas y Tenochtitlan | Decidir qué objeto real lleva cada tema sin equipo |
 | 2. Viaje de tamaños | 0.6 MB / 0.7 MB | 1 en la parada; 2 por «Soy maestro» | Ninguno; Clasifica va aparte | Modelos o fotos entre 0.3 mm y 30 cm, y entre 1 m y 80 m: hoy hay dos huecos |
 | 4. El salón vivo | 2.5 MB / 4.2 MB | 2 | Mezclas y Tenochtitlan | Animar a los alumnos usando cada equipo. Es la más cara |
 
