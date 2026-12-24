@@ -14,18 +14,27 @@
 ## Encargo vigente: la fábrica (Gato, 24 dic, ~12:30, con su agregado de las 12:41). Manda sobre todo lo de abajo
 Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (punto 5: la casa al amanecer). Sin subagentes, sin main, sin PR, sin forzar y sin borrar.
 
-| Paso de la G | Dónde está | Estado (14:30) |
-|---|---|---|
-| 1 · Conectar `dinamometro` | rama local `conectar/dinamometro`, carpeta `D:/respaldo-amoxtli-G/conectar` | Seis motores, ya sobre `4f16d15d` de D. En Chrome: niveles, toques y errores, 36 de 36. Al ver las fotos corregí el vidrio blanco, las rayas cortadas en ligera y el contorno de la mesa en deluxe: falta verlo. Sigue `D:/respaldo-amoxtli-G/chrome-1.sh` (fotos de antes y después, y los demás grupos) y `chrome-2.sh` (la guía a 433 y 360) |
-| 2 · Conectar `prensa-jeringas` | rama local `conectar/prensa-jeringas`, carpeta `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores; el empuje del agua ya sale de `M.sumergible`. `probar-fuerzas` 46 bien. Falta todo Chrome (`probar-prensa.sh`) |
-| 3 · Tres mejoras de la casa | `prototipos/G-casa`, carpeta `D:/respaldo-amoxtli-G/casa` | Escrito. Primer amanecer visto (13:40): gran cambio, pero «Esta casa» quedaba en sombra; corregido en `casa.py` (sol de octubre, 105° y 12°). Falta comparar tres alturas (`sol:octubre`, `octubre_alto`, `octubre_bajo`, con `ver:800`), renderizar completo, empacar y revisar |
-| Repetir la medida del vuelo | `historia/tenochtitlan/dia-claro` | Guion listo: `D:/respaldo-amoxtli-G/vuelo.sh` (saltos en los tres niveles y autopsia, a solas) |
-| 4 · Práctica chica con el molde | — | Espera a que exista el molde |
+> **PAUSA (Gato, 24 dic, ~14:30): no arrancar Chrome, Blender ni nada pesado hasta que él avise.** La PC está en uso y no se le cierra nada. El mínimo de 20 GB no se baja y no se borran archivos. Mientras: código, textos, datos y pruebas cortas en node. Él reinicia la PC más tarde. No tengo ninguna espera en la fila.
 
-- **No subir** las dos ramas `conectar/` hasta que D avise el hash de la «base lista»: se pasan encima, se rearma, se prueba y se suben con `[skip ci]`.
-- **Ollin no trae** el aire que se aplasta (Boyle) ni la fricción del émbolo: se calculan en `prensa-jeringas/fuerzas.js` y falta pedirlo a D. El freno del resorte (`freno_kg_s`) es «de prueba».
+| Paso | Rama (subida) y carpeta | Hecho y comprobado | SIN VER en Chrome o Blender |
+|---|---|---|---|
+| 1 · `dinamometro` | `conectar/dinamometro` · `D:/respaldo-amoxtli-G/conectar` | Seis motores. `probar-fuerzas` 39 bien. En Chrome, antes del último arreglo: niveles, toques y errores, 36 de 36 | El arreglo del dibujo (vidrio blanco, rayas cortadas en ligera, contorno de la mesa en deluxe) y el cambio a la base nueva de D. Tampoco: arranque, tarjetas, extras, conocer, prueba, Tlamatini, y la guía completa a 433, 390 y 360 |
+| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores; el empuje del agua sale de `M.sumergible`. `probar-fuerzas` 46 bien | **Toda la conexión**: ninguna prueba en Chrome todavía |
+| 3 · Tres mejoras de la casa | `prototipos/G-casa` · `D:/respaldo-amoxtli-G/casa` | Escritas. La cámara de la página es la misma de Blender (diferencia menor a 1e-15) | La página nueva completa y el sol corregido. Solo vi vistas chicas de noviembre, junio y enero (13:40), con «Esta casa» en sombra. **La página de esa rama no se abre bien:** le faltan sus imágenes; la que funciona es `917bd21c` |
+| Medida del vuelo | `historia/tenochtitlan/dia-claro` | No hay registro de cuál interrumpió A: se repite la final completa | Falta correrla |
+| 4 · Práctica chica con el molde | — | — | Espera a que Gato apruebe la probeta y D cierre el molde |
+
+**Cuando Gato avise, en este orden** (guiones en `D:/respaldo-amoxtli-G/`; formar Blender con `--exclusivo` y todo con `timeout 7200`):
+1. Casa: `soles2.sh` (tres alturas del sol, 3 min). Elegir y renderizar `aire:1600 bajada:1080:0:143 capas:1600`, luego `empaca.py` y `mira.mjs`.
+2. Dinamómetro y prensa: `chrome-1.sh` (fotos de antes y después, y seis grupos) y `chrome-2.sh` (la guía a 433, 360 y 390).
+3. Prensa: `probar-prensa.sh prensa-jeringas <grupos> <carpeta>`; primero niveles, toques y errores; al final, la guía a 433.
+4. Vuelo: `vuelo.sh`, a solas (saltos en los tres niveles y autopsia).
+
+- Las dos ramas `conectar/` salen de `4f16d15d` de `integracion/ronda-4`, antes de la «base lista». Ya están publicadas: lo nuevo de D se une encima, sin forzar.
+- **Ollin no trae** el aire que se aplasta (Boyle) ni la fricción del émbolo: se calculan en `prensa-jeringas/fuerzas.js`. El freno del resorte (`freno_kg_s`) es «de prueba».
 - **Textos nuevos que aprueba Gato:** misterio, dos predicciones y tres descubrimientos de la prensa.
-- **14:18, disco de 24 a 13 GB:** `pagefile.sys` creció a 30 GB mientras corría mi Blender, con un juego abierto. `pesado.py` ya mira esa reserva antes de arrancar y mientras corre. Con menos de 20 GB libres nadie toma turno.
+- **Textos viejos que mencionan la escuela:** «Falta la foto real del montaje hecho en la escuela con sus jeringas» y «hay que verificarlas con las de la escuela» (prensa); «Falta la foto real del dinamómetro y la balanza de la escuela con el mismo objeto» (dinamómetro). No los cambié.
+- **14:18, disco de 24 a 13 GB:** `pagefile.sys` creció a 30 GB mientras corría mi Blender; la PC ya iba al límite de su memoria. `pesado.py` ya mira esa reserva antes de arrancar y mientras corre.
 - **Error mío:** `revisar-lectura.mjs` abre Chrome. Lo corrí a las 12:55 sin turno; avisé a D. Ese revisor va siempre con turno.
 
 ## Encargo de la mañana (Gato, 24 dic, ~04:57) (terminado)
