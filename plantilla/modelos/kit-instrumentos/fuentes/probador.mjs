@@ -42,8 +42,8 @@ export async function arrancar({ raiz, puerto = 8011, salida, gpu = false, compr
     if (m.method === "Network.responseReceived" && m.params.response.status >= 400) consola.push("HTTP " + m.params.response.status + " " + m.params.response.url);
   });
   const manda = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-  // Nadie levanta dos dedos en el mismo instante. Si la prueba lo hace, al cambiar de página Chrome ya no entrega «touchstart» ni «pointerdown», solo
-  // clic de ratón (24 dic, probar-toques-navegar.mjs: caminos 3, 11 y 12). Aquí se levantan uno por uno, para todas las pruebas.
+  // Los dedos se levantan uno por uno, como lo hace una persona. Ojo: esto NO arregla el toque que se pierde al cambiar de página (24 dic,
+  // probar-toque-repetido.mjs lo mide).
   let dedos = /** @type {any[]} */ ([]);
   const cdp = async (method, params = {}) => {
     if (method === "Input.dispatchTouchEvent" && !sinFijar.includes("dedos")) {
