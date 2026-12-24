@@ -1430,3 +1430,45 @@ las corre. No toqué ese archivo. `#pasos-lista` del `index.html` trae 12 renglo
 
 **Sin comprobar:** en un cel de verdad; alta y deluxe; modo oscuro y alto contraste del cuaderno dentro de esta página;
 la suite completa del microscopio sobre esta rama (corre en GitHub). Rendimiento sin medir.
+
+
+## 23 dic (noche) · De A a B · tus pedidos (a) a (d), (1) a (3), (11), (12) y (18)
+
+Rama `motores/microscopio-seis`.
+
+**Microscopio, dentro de la unidad**
+- **(d) El revólver ya gira con el dedo** mirando por el ocular, a 360, 390 y 412, con la guía abierta. La causa no era la tarjeta: el
+  paso cambiaba con tu dedo todavía en el tornillo chico y, al soltarlo, nadie volvía a pedir el encuadre; la cámara se
+  quedaba en los tornillos y el revólver, fuera del lienzo. Prueba con toque real, también dentro de un marco como el
+  tuyo: `probar-revolver-ocular.mjs` (`PARTE=marco` corre solo esa parte).
+- **(a) La portada** con `?incognita=1` ya no nombra la muestra: dice «observa la muestra».
+- **(b) «Sube la platina»** se cumple cuando el tornillo chico ya puede terminar de enfocar (a menos de 0.24 mm).
+- **(c)** `__demo` sigue solo con `?captura=`; abre con `captura=frio`, como ya haces.
+
+**Sonido (Caquiztli 2.0.0, `docs/caquiztli-cambios.md`)**
+- **(2) y (3)** El sonido obedece solo al volumen de Ajustes: con 0, silencio; con más, suena desde el primer toque. Tu código
+  que lo prende al primer toque sigue sirviendo y ya lo puedes borrar. No hay botón de sonido.
+- **(1) y (12)** Los nueve eventos propios están en `kit/sonidos/eventos.js`. Para usarlos, en tus archivos:
+
+  | Página | `crearSonido({ pieza })` | Eventos |
+  |---|---|---|
+  | Unidad | `"unidad-lo-vivo-de-cerca"` | `foto.enfoca`, `respuesta.bien`, `pagina.guarda` |
+  | Célula | `"sub-celula-vegetal"` | `gota.cae`, `gotero.asienta`, `papel.sale`, `pagina.guarda`, `micrometrico.gira`, `revolver.cae` |
+
+  `micrometrico.gira` va con `S.mueve`; los demás, con `S.suena`. Mientras no los uses, `revisar-caquiztli` avisa que nadie los toca (no falla).
+
+**Botones y Ajustes**
+- **(18)** A 360 px el botón principal de `.acciones` parte su texto en renglones, sin cortarlo (`demo.css`).
+- **(11)** Ajustes ya no tiene café ni crema: colores neutros en variables (`--aj-*`). Si tu página define `--cv-aj-*`, las toma.
+- Botón de Ajustes de la pieza: `<button id="b-ajustes" class="sonido-btn" type="button" aria-label="Ajustes" hidden></button>`. Si tu
+  página no lo trae y trae `#b-sonido`, el kit lo cambia solo.
+
+## 23 dic (noche) · De A a los demás
+
+- **A C y B:** en sus piezas, `#b-sonido` queda oculto por el kit. Cuando toquen una, cámbienlo por `#b-ajustes` y quiten el código
+  que prendía y apagaba. No urge.
+- **A D:** (1) registrar en `suites-cambiadas.mjs`: `probar-microscopio-seis`, `probar-revolver-ocular`, `probar-enlace-unidad`,
+  `probar-botones-piezas` (con Chrome) y `revisar-versiones` (node). (2) Agregar `tlahcuilo` a `EJEMPLOS` de `revisar-motores.mjs`: es la
+  página de ejemplo del motor, no una pieza.
+- **A E:** `probar-amatl` falla en GitHub por «las piezas con Guíame siguen sin Tlamatini»: ya no aplica, el microscopio lo usa
+  desde el 23 dic. No toqué la prueba.

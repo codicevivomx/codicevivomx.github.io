@@ -21,10 +21,16 @@ const DONDE = `(() => { const p = __demo.pantallaControl("revolver"), lz = docum
   return JSON.stringify({ p: p && { x: Math.round(p.x), y: Math.round(p.y) }, bajo: !e ? null : e === lz ? "lienzo" : (e.id || e.className || e.tagName),
     lienzo: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], tarjeta: [Math.round(t.left), Math.round(t.top), Math.round(t.right), Math.round(t.bottom)] }); })()`;
 const CASOS = [["guía corta de la unidad", "&incognita=1&muestra=charco&guia=enfocar"], ["guía completa", ""]];
-const quieto = async () => { for (let i = 0; i < 100 && (await A.evalua("__demo.viajando()")); i++) await A.w(50); await A.w(400); };
+// la página decide el encuadre al DIBUJAR: si un cuadro se traba más que la espera, «no viaja» solo quiere decir que aún no
+// empieza (23 dic: así falló una de 24, a 412 × 760, con la cámara todavía en los tornillos). Primero, tres cuadros dibujados.
+let peorCuadro = 0;
+const cuadros = async () => { const ms = await A.evalua("new Promise((r) => { const t0 = performance.now(); let n = 0; const f = () => (++n >= 3 ? r(performance.now() - t0) : requestAnimationFrame(f)); requestAnimationFrame(f); })"); peorCuadro = Math.max(peorCuadro, ms); };
+const quieto = async () => { await cuadros(); for (let i = 0; i < 100 && (await A.evalua("__demo.viajando()")); i++) await A.w(50); await A.w(400); await cuadros(); };
 try {
   // los tres anchos, a pantalla completa y con menos alto (dentro del marco de una unidad la página mide menos)
-  for (const [ancho, alto] of process.env.PARTE === "marco" ? [] : [[360, 740], [360, 620], [390, 844], [390, 700], [412, 915], [412, 760]]) {
+  // SOLO=412x760 deja un tamaño; VECES=6 lo repite (para buscar una falla que sale a veces)
+  const TAM = [[360, 740], [360, 620], [390, 844], [390, 700], [412, 915], [412, 760]].filter(([a, b]) => !process.env.SOLO || process.env.SOLO === `${a}x${b}`);
+  for (const [ancho, alto] of process.env.PARTE === "marco" ? [] : Array.from({ length: +(process.env.VECES || 1) }, () => TAM).flat()) {
     for (const [nombre, extra] of CASOS) {
       console.log(`== ${ancho} × ${alto} · ${nombre}`);
       await A.abrir(`microscopio-demo/index.html?captura=1${extra}`, { ancho, alto, dpr: 3, listo: LISTO }); await A.w(900);
@@ -53,7 +59,7 @@ try {
   }
   // ------------------------------------------------------------ como en la unidad: dentro de un marco, con la portada y
   // siguiendo la guía corta SOLO con el dedo (el gancho __demo solo se lee). Es el recorrido de probar-unidad.mjs (B).
-  for (const [ancho, alto] of [[360, 640], [390, 844], [412, 915]]) {
+  for (const [ancho, alto] of process.env.SOLO ? [] : [[360, 640], [390, 844], [412, 915]]) {
     console.log(`== ${ancho} × ${alto} · dentro de un marco, siguiendo la guía corta con el dedo`);
     await A.abrir("microscopio-demo/index.html", { ancho, alto, dpr: 3, listo: `!!document.getElementById("empezar")` });
     await A.evalua(`(() => { document.documentElement.style.cssText = "height:100%"; document.body.style.cssText = "margin:0;height:100%;overflow:hidden;display:flex;flex-direction:column";
@@ -104,7 +110,8 @@ try {
     ok(!!giro && giro.despues !== giro.antes && giro.gestos > 0, `y el revólver gira con el dedo (${JSON.stringify(giro)})`);
     await A.foto(`marco-${ancho}-despues.png`);
   }
-  const errores = [];
+  const errores = A.consola.filter((x) => /^(ERROR|HTTP)/.test(x) && !/favicon/.test(x));
+  console.log(`  (los tres cuadros más lentos tardaron ${Math.round(peorCuadro)} ms)`);
   ok(!errores.length, "sin errores en la página" + (errores.length ? ": " + errores.slice(0, 3).join(" | ") : ""));
 } finally {
   for (const l of A.consola.filter((x) => !/favicon/.test(x)).slice(0, 8)) console.log("consola:", l);
