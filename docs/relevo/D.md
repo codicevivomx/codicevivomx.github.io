@@ -13,9 +13,9 @@
 | Paso | Estado |
 |---|---|
 | Pedido 17 de C: las pruebas encuentran `/interfaz/`, `/pagina/` y `/contenido/` | Hecho: `kit-instrumentos/fuentes/ruta-servida.mjs`, dueño único |
-| «Movimiento reducido» fijado una vez en `probador.mjs` | Hecho. Las suites con Chrome propio no lo heredan |
-| E · `motores/por-que` `4eb2d88e` | Unida |
-| B · `unidades/lo-vivo-motores` `b24d65e5` | Sigue |
+| «Movimiento reducido» fijado una vez en `probador.mjs` | Hecho y comprobado con una sonda. Las suites con Chrome propio no lo heredan |
+| E · `motores/por-que` `4eb2d88e` | Unida y probada en la PC. E tiene arreglos sin subir para sus rojos de GitHub: traerlos cuando suba |
+| B · `unidades/lo-vivo-motores` `b24d65e5` | Unida y probada en la PC. Roja en `paramecio-1` (360 px): letreros encimados y la mesa salta; ya venía en su rama, avisado en `docs/carriles/B.md` |
 | A · `motores/microscopio-seis`, solo hasta `58b69ada` | Pendiente. Lo que sigue es la interfaz del kit y espera a Gato |
 | C · `piezas/quimica-completa` | Pendiente. Usar lo último que haya subido |
 | F · `diseno/pagina` `2978b5e8` | Pendiente. En `plantilla/interfaz` gana F |
@@ -30,7 +30,7 @@ Ninguno se repitió en la PC, ni con el Chrome limitado a 2 núcleos. Las causas
 | `demo-2` | La página abre el ocular cuando acaban de llegar las texturas; la suite esperaba 2 s fijos y tocaba «Controles alternativos» sin que estuviera a la vista | Espera a que el ocular esté a la vista |
 | `mechero-2` | El aviso «Aquí está agrietada» dura 3 s y se leía después de soltar | Se mira mientras pasa el dedo |
 | `separacion-2` | El papel tarda en volver al platillo y el dedo caía donde ya no estaba | Espera a que llegue y suelta cuando la sal cayó |
-| `paramecio-1` | La etiqueta del macronúcleo llega tarde | La primera parte la corrige B (`c1447e57`); falta «y lo sigue mientras nada» |
+| `paramecio-1` | La etiqueta dura 5 s de reloj y la suite tomaba una foto entre sus dos comprobaciones | Lo corrigió B (`c1447e57` y `b24d65e5`) |
 
 ## Qué falta del rescate
 
@@ -39,8 +39,10 @@ Panel de motores (reducir en el cel, unidad y prensa), pH (repetir la medida si 
 
 ## Después de las mezclas
 
-1. Pedidos para D de A, C y E en sus `docs/carriles`.
-2. «Mi cuaderno» de Clasifica: buscar la causa sin alargar la espera. En la versión de B el botón pasó a la barra de arriba.
+1. Pedidos para D. Hechos: 10 (`.glb` comprimidos en `medir-arranque`), 12 y 13 (térmico 1.5.0: llamarada sin tope y `M.derramar`), 11 y el registro de suites de A y C en `suites-cambiadas.mjs`, 17.
+   Al unir C: quitar sus dos `shortcut:` (`quemador.js`, `tubo.js`).
+2. «Mi cuaderno» de Clasifica: causa sin encontrar. **Descartado:** que el toque se pierda con la página ocupada (hasta 1.2 s, abre 50 de 50).
+   En la versión de B el botón ya no está en la mesa que se desplaza, sino fijo en la barra de arriba.
 3. Tabla de `revisar:motores`.
 4. **El molde:** plan de una página para Gato. No se construye sin su visto bueno. Base: `pieza:nueva` y `plantilla-pieza/`.
 5. Rendimiento sin medir; celular real y sonidos, sin probar.

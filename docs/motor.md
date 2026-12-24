@@ -1985,12 +1985,13 @@ de C o esperan a que una pieza use el motor.
    sigue «verificar». Desde el 18 dic (térmico 1.2.0) sí hay **gas**: `gas_g_s` = `gasto_max_g_s` × llave / 90 (de
    calibración, 0.0216 g/s = 1 kW de propano, «verificar» T8), `gas_sale` 0–1 y `gas_suelto_g`: lo que sale sin arder
    se junta junto a la boca y se dispersa con τ = `gas_ventila_s` (4 s, supuesto). **Llamarada** (19 dic, térmico 1.3.0): cabe en el mismo modelo. Al
-   prender, si el gas suelto ocupa entre 2.1 % y 9.5 % (límites del propano) de `flama.llamarada.volumen_L` (1 L junto a
+   prender, si el gas suelto ocupa 2.1 % o más (límite inferior del propano) de `flama.llamarada.volumen_L` (1 L junto a
    la boca, supuesto «verificar»), sale el evento `llamarada` con la fracción como dato y ese gas se quema. Con la
    llave abierta sin prender se equilibra en 6.2 % en Tizapán (4.7 % al nivel del mar); con menos de un tercio de llave
    no pasa de 2.1 %. Es un
    evento: no tiene tamaño ni calor, y solo la prende la flama del propio quemador (un cerillo que pasa por la nube
    sin prender el mechero, todavía no). `M.ver("mechero").gas_inflamable` dice si prender ahora daría llamarada.
+   Desde el 24 dic (térmico 1.5.0) no hay tope arriba: con más de 9.5 % (límite superior) el centro de la nube no arde, pero su orilla sí.
 4. **Todavía no se simula** (declarado en `limites` del módulo): hervor violento (§2.7), hollín, daño por temperatura,
    capa del fondo, hielo, `suspendido`. `M.ver()` regresa `hollin_mg: null` y `daño: "ninguno"`.
 5. **Solubilidad de la sal: solo el punto con fuente** (36.0 g por 100 g a 25 °C), constante con la temperatura. El de

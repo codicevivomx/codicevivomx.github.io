@@ -183,6 +183,15 @@ console.log("5.7 · mezclar, las tres cuentas de §2.2, radiación y evaporar en
   N.darPasos(1);
   ok(cerca(N.ver("b").temperatura_liquido_C, 50, 1e-9) && N.ver("a").seco, `100 g a 80 °C + 100 g a 20 °C = ${N.ver("b").temperatura_liquido_C.toFixed(6)} °C (50.0)`);
 
+  // 24 dic, pedido 13 de C: lo que se derrama sale de la mesa con su calor y queda asentado; lo que se queda no cambia de temperatura
+  const D = mundo();
+  D.objeto("tubo", { material: "vidrio", masa_g: 14, area_aire_cm2: 75, capacidad_mL: 24, area_mojada_cm2: 0 });
+  D.poner("tubo", { agua_g: 8, disuelto_g: { sal: 0.8 }, temperatura_C: 90 }); D.darPasos(1); const d0 = { ...D.ver("tubo") };
+  D.derramar("tubo", { masa_g: 2.2 }); D.darPasos(1); const d1 = { ...D.ver("tubo") };
+  ok(cerca(d0.liquido_g - d1.liquido_g, 2, 1e-3) && cerca(d1.temperatura_liquido_C, d0.temperatura_liquido_C, 0.05) && peor(D) < 1e-9, `derramar 2.2 g: salen ${f(d0.liquido_g - d1.liquido_g, 3)} g de agua y 0.2 de sal, lo que queda sigue a ${f(d1.temperatura_liquido_C, 1)} °C y los libros cierran`);
+  D.derramar("tubo", { masa_g: 500 }); D.darPasos(2);
+  ok(D.ver("tubo").seco && peor(D) < 1e-9 && lanza(() => D.derramar("tubo", { masa_g: -1 }), /masa_g/), "derramar más de lo que hay lo vacía (no inventa agua); una masa negativa se rechaza");
+
   // (1) vaso de vidrio (16.8 J/K, 100 °C) y su agua (41.86 J/K, 20 °C), G = 6 W/K, a los 10 s
   const A = mundo();
   A.objeto("vaso", { material: "vidrio", masa_g: 20, area_aire_cm2: 50, capacidad_mL: 50, area_mojada_cm2: 120, temperatura_C: 100 });
@@ -334,6 +343,11 @@ console.log("Llamarada (19 dic): prender con gas suelto");
   M.flama("mechero", { llave_grados: 20, collarin_grados: 20 }); M.darPasos(400); const poco = M.ver("mechero");
   M.flama("mechero", { encendida: true }); M.darPasos(1);
   ok(poco.gas_inflamable === false && poco.gas_fraccion < L.limite_inferior && ev.length === 0, `llave apenas abierta: el gas no llega al límite inferior (${f(poco.gas_fraccion * 100, 1)} %) y no hay llamarada`);
+  // 24 dic, pedido 12 de C: con el cuarto lleno de gas (arriba de 9.5 %) la orilla de la nube también prende
+  const mucho = structuredClone(CAL); mucho.termico.flama.llamarada.volumen_L = 0.2; ({ M, ev } = hacer(mucho));
+  M.flama("mechero", { llave_grados: 90, collarin_grados: 45 }); M.darPasos(400); const lleno = { ...M.ver("mechero") };
+  M.flama("mechero", { encendida: true }); M.darPasos(1);
+  ok(lleno.gas_fraccion > L.limite_superior && lleno.gas_inflamable === true && ev.length === 1 && M.ver("mechero").gas_suelto_g === 0, `arriba del límite superior (${f(lleno.gas_fraccion * 100, 1)} % de gas) también hay llamarada: prende por la orilla`);
   const sin = structuredClone(CAL); delete sin.termico.flama.llamarada; ({ M, ev } = hacer(sin));
   M.flama("mechero", { llave_grados: 90, collarin_grados: 45 }); M.darPasos(200); M.flama("mechero", { encendida: true }); M.darPasos(1);
   ok(ev.length === 0 && M.ver("mechero").gas_fraccion === null && M.ver("mechero").gas_inflamable === null, "sin flama.llamarada en la calibración no hay llamarada y la fracción se lee null");
@@ -474,7 +488,7 @@ console.log("Módulo de juguete (regla N5): entra sin tocar el núcleo");
 }
 
 console.log("Determinismo, guardar y cargar");
-let HUELLA = ""; const HUELLA_REF = "25d8ee2e2cbb0857";
+let HUELLA = ""; const HUELLA_REF = "aec9d1cebe2d41f7";
 {
   const guion = guionDePrueba;
   const TOTAL = PASOS_PRACTICA, op = { depurar: false };
@@ -515,7 +529,8 @@ console.log("Mono del motor: acciones al azar, nada truena y los libros cuadran"
     const r = azar();
     try {
       if (r < 0.14) M.poner(de(rec), azar() < 0.5 ? { agua_g: azar() * 30, temperatura_C: azar() * 90 } : { etanol_g: azar() * 5, disuelto_g: { sal: azar() * 3 }, solido_g: { arena: azar() * 4, sal: azar() * 4 } });
-      else if (r < 0.28) M.verter(de(rec), de(rec), { masa_g: azar() * 60 });
+      else if (r < 0.27) M.verter(de(rec), de(rec), { masa_g: azar() * 60 });
+      else if (r < 0.28) M.derramar(de(rec), { masa_g: azar() * 20 });
       else if (r < 0.4) M.contacto(de(obj), de(obj), azar() < 0.5 ? { area_cm2: azar() * 30 } : { conductancia_W_K: azar() * 50 });
       else if (r < 0.48) M.soltar(de(obj), de(obj));
       else if (r < 0.62) M.mover(de(obj), azar() < 0.15 ? null : p());
