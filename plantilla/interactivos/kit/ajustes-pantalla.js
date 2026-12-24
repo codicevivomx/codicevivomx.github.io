@@ -223,6 +223,7 @@ export function crearAjustes(op = {}) {
     if (grupo && TXT.grupos[grupo]) grupoCel = grupo === "clase" ? "ver" : grupo;
     devolverFoco = document.activeElement;
     pintar(); velo.hidden = false; panel.hidden = false;
+    if (grupo === "mano") abrirRenglon("volumen");             // callar la pieza: un toque y deslizar
     requestAnimationFrame(() => panel.classList.add("abierto"));
     const objetivo = grupo && lista.querySelector(`.cv-aj-grupo[data-g="${grupo}"] .cv-aj-renglon`);
     /** @type {HTMLElement|null} */ (objetivo || panel.querySelector(".cv-aj-renglon"))?.focus({ preventScroll: true });

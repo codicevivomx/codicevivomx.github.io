@@ -28,15 +28,17 @@
 .sin-nombre { display: none; }
 body.incognita .con-nombre { display: none; }
 body.incognita .sin-nombre { display: inline; }
-/* Amatl: «Mi cuaderno» junto al selector (ubicación por aprobar). En el primer renglón no cabe en cel: ahí va, fijo, el botón de sonido */
+/* Amatl: «Mi cuaderno» junto al selector (ubicación por aprobar). En el primer renglón no cabe en cel: ahí va, fijo, el botón de Ajustes */
 .cuaderno-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px; background: rgba(127,127,127,.14); color: inherit; cursor: pointer; }
 .cuaderno-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.barra-fila:has(.nivel-sel) { margin-top: 16px; }   /* libra el botón de sonido, que va fijo arriba a la derecha */
+.barra-fila:has(.nivel-sel) { margin-top: 16px; }   /* libra el botón de Ajustes, que va fijo arriba a la derecha */
 /* ?incognita=1 (unidades): fuera lo que dice qué muestra es (Señalar nombra las partes; las preguntas y la foto real, la muestra) */
 body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto { display: none !important; }
 </style>
 <!-- armado:inicio entrada="demo.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/demo.js">
+<link rel="modulepreload" href="armado/parte-5MLTWOY7.js">
+<link rel="modulepreload" href="armado/parte-IUMBPBR6.js">
 <link rel="modulepreload" href="armado/parte-BEQKSZRD.js">
 <link rel="modulepreload" href="armado/parte-FGFWPUYC.js">
 <link rel="modulepreload" href="armado/parte-CRTUBL35.js">
@@ -255,11 +257,8 @@ body.incognita #o-senalar, body.incognita #b-prueba, body.incognita #o-verfoto {
     </div>
   </section>
 
-  <!-- sonido: arranca silenciado; siempre visible (vista normal y ocular) -->
-  <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-      <path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="raya" d="M3.5 3.5l17 17" /></svg>
-  </button>
+  <!-- Ajustes: lo llena kit/ajustes-boton.js; siempre visible (vista normal y ocular). El sonido sigue a su volumen -->
+  <button id="b-ajustes" class="sonido-btn" type="button" aria-label="Ajustes" hidden></button>
 
   <div id="cortina" class="cortina" hidden></div>
 

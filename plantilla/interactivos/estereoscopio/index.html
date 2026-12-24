@@ -20,6 +20,7 @@
 </script>
 <!-- armado:inicio entrada="estereo.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/estereo.js">
+<link rel="modulepreload" href="armado/parte-IUMBPBR6.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./estereo.js" : "./armado/estereo.js");</script>
 <!-- armado:fin -->
 </head>
@@ -195,10 +196,7 @@
     </div>
   </section>
 
-  <button id="b-sonido" class="sonido-btn" type="button" aria-label="Activar sonido" data-activo="false" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-      <path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="raya" d="M3.5 3.5l17 17" /></svg>
-  </button>
+  <button id="b-ajustes" class="sonido-btn" type="button" aria-label="Ajustes" hidden></button>
 
 </main>
 <script>

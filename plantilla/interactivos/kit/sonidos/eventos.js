@@ -191,4 +191,15 @@ export const EVENTOS = {
   "vacunas/respuesta.bien": "pantalla · tocar",
   "vacunas/respuesta.mal": "pantalla · aviso",
   "vacunas/error.avisa": "pantalla · aviso",
+  // unidad «Lo vivo de cerca» (B)
+  "unidad-lo-vivo-de-cerca/foto.enfoca": "pantalla · tocar",
+  "unidad-lo-vivo-de-cerca/respuesta.bien": "pantalla · tocar",
+  "unidad-lo-vivo-de-cerca/pagina.guarda": "papel · golpe suave",
+  // célula vegetal (B): la mesa de la plasmólisis
+  "sub-celula-vegetal/gota.cae": "agua · gotear",
+  "sub-celula-vegetal/gotero.asienta": "vidrio · golpe suave",
+  "sub-celula-vegetal/papel.sale": "papel · golpe suave",
+  "sub-celula-vegetal/pagina.guarda": "papel · golpe suave",
+  "sub-celula-vegetal/micrometrico.gira": "metal · girar",
+  "sub-celula-vegetal/revolver.cae": "metal · clic",
 };

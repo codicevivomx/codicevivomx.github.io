@@ -3,7 +3,8 @@
 // tomas, la variación de tono y volumen y el roce según la velocidad del dedo son los de verdad. La elección se
 // guarda en este aparato (localStorage «codice-sonidos-elegidos», que kit/sonido.js lee: las piezas la usan al
 // momento) y se descarga como elecciones.json para dejarla en kit/sonidos/ (ahí la usan todos).
-import { alternarSonido, sonidoActivo, probarSonido, roce } from "../kit/sonido.js";
+import { alternarSonido, probarSonido, roce } from "../kit/sonido.js";
+import { crearAjustes } from "../kit/ajustes-pantalla.js";
 
 const CLAVE = "codice-sonidos-elegidos", $ = (id) => document.getElementById(id);
 const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE) || "{}") || {}; } catch { return {}; } };
@@ -14,12 +15,8 @@ const idDe = (clave) => "o-" + clave.replace(/[^a-z0-9]+/gi, "-");
 // lo que vale hoy para un objeto: lo elegido aquí, o lo ya publicado en kit/sonidos/elecciones.json, o el actual
 const vigente = (clave) => elegidos[clave] ?? publicadas[clave] ?? DATOS.objetos[clave].actual ?? null;
 
-function prender() {
-  if (!sonidoActivo()) alternarSonido();
-  const b = $("b-sonido"); b.setAttribute("aria-pressed", String(sonidoActivo())); b.textContent = sonidoActivo() ? "Sonido prendido" : "Prender sonido";
-  return sonidoActivo();
-}
-$("b-sonido").addEventListener("click", () => { alternarSonido(); const b = $("b-sonido"); b.setAttribute("aria-pressed", String(sonidoActivo())); b.textContent = sonidoActivo() ? "Sonido prendido" : "Prender sonido"; });
+const prender = () => alternarSonido();   // cuenta como el primer toque; false = el volumen de Ajustes está en 0
+crearAjustes({ boton: $("ajustes") });
 
 function pintarAvance() {
   if (!DATOS) return;

@@ -1,23 +1,25 @@
-// Sonidos de los instrumentos. Arrancan apagados: el AudioContext se crea la primera vez que se toca el botón de sonido
-// (los navegadores solo dejan sonar después de un toque).
+// Sonidos de los instrumentos. Mandan los Ajustes del aparato y nada más (23 dic, Gato): con volumen 0, silencio; con más
+// de 0, suena desde el primer toque en la página (antes del primer toque los navegadores no dejan sonar). No hay botón de
+// sonido: el botón que se ve es el de Ajustes (kit/ajustes-boton.js), que abre con el volumen a la vista.
 // Kit v3: biblioteca de sonidos reales CC0 en kit/sonidos/ (fuente y licencia de cada uno: sonidos/creditos.json). Se
 // bajan al prender el sonido (≈ 100 KB en total); mientras llegan, o si alguno falta, suena el sintetizado de antes.
 // Ninguna información depende solo del sonido: cada sonido acompaña algo que también se ve (movimiento o aviso).
 // 8 dic (pensado para audífonos a volumen alto): todo pasa por una sola salida que baja los agudos (repisa −8 dB desde
 // 2.5 kHz y paso bajo de 5 kHz) y un compresor-limitador; cada sonido real se iguala por su volumen medido al bajarlo
 // (RMS máximo en ventanas de 30 ms); ningún sonido se repite en ráfaga (intervalo mínimo por sonido y ≤ 8 a la vez);
-// control de volumen junto al botón de sonido, empieza en 60 % y se recuerda.
+// el volumen empieza en 60 % y se recuerda.
 // 17 dic: el volumen se guarda en kit/ajustes.js (almacén del aparato); si otra pestaña o la pantalla de ajustes lo
 // cambia, aquí se oye al momento.
 import * as ajustes from "./ajustes.js";
-let ctx = null, maestro = null, salida = null, ruido = null, zumbido = null, activo = false, luzPrendida = false;
+import { ponerBotonAjustes } from "./ajustes-boton.js";
+let ctx = null, maestro = null, salida = null, ruido = null, zumbido = null, activo = false, luzPrendida = false, tocada = false;
 let volumen = ajustes.leer("volumen");
 export const volumenActual = () => volumen;
 const curva = (v) => v * v * 1.1;                      // el oído oye el volumen en escala logarítmica: 60 % ≈ −9 dB
 function aplicarVolumen(v) {
   volumen = Math.min(1, Math.max(0, v));
   if (salida) salida.gain.setTargetAtTime(curva(volumen), ctx.currentTime, 0.03);
-  const r = /** @type {HTMLInputElement | null} */ (document.getElementById("volumen")); if (r && +r.value !== Math.round(volumen * 100)) r.value = String(Math.round(volumen * 100));
+  comoAjustes();
 }
 export function ponerVolumen(v) {
   aplicarVolumen(v);
@@ -27,29 +29,49 @@ ajustes.alCambiar((c) => aplicarVolumen(c.valor), "volumen");
 
 export const sonidoActivo = () => activo;
 
-export function alternarSonido() {
-  if (!ctx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
-    ctx = new AC();
-    maestro = ctx.createGain();
-    maestro.gain.value = 0;
-    const repisa = ctx.createBiquadFilter(), bajo = ctx.createBiquadFilter(), comp = ctx.createDynamicsCompressor();
-    repisa.type = "highshelf"; repisa.frequency.value = 2500; repisa.gain.value = -8;          // agudos más suaves
-    bajo.type = "lowpass"; bajo.frequency.value = 5000; bajo.Q.value = 0.6;                     // nada chillón arriba de 5 kHz
-    comp.threshold.value = -20; comp.knee.value = 10; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.2;
-    salida = ctx.createGain(); salida.gain.value = curva(volumen);
-    maestro.connect(repisa).connect(bajo).connect(comp).connect(salida).connect(ctx.destination);
-    const n = ctx.sampleRate, b = ctx.createBuffer(1, n, n), d = b.getChannelData(0);    // 1 s de ruido blanco
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    ruido = b;
-  }
-  activo = !activo;
-  if (activo) { ctx.resume?.(); pedirMuestras(); }
+// Deja el sonido como dicen los Ajustes: suena si la página ya se tocó y el volumen es mayor que 0.
+function comoAjustes() {
+  const quiere = tocada && volumen > 0;
+  if (quiere) crearSalida();
+  if (quiere && ctx?.state === "suspended") ctx.resume();
+  if (quiere === activo || (quiere && !ctx)) return activo;
+  activo = quiere;
+  if (activo) pedirMuestras();
   maestro.gain.setTargetAtTime(activo ? 1 : 0, ctx.currentTime, 0.015);
   actualizarZumbido();
   for (const k of Object.keys(bucles)) actualizarBucle(k);
+  const viejo = document.getElementById("b-sonido"); if (viejo) viejo.dataset.activo = String(activo);   // piezas que aún lo traen (oculto)
   return activo;
+}
+/** De cuando cada pieza tenía su botón. Ya no alterna: cuenta como el primer toque y devuelve si suena. */
+export function alternarSonido() { tocada = true; return comoAjustes(); }
+function crearSalida() {
+  if (ctx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  ctx = new AC();
+  maestro = ctx.createGain();
+  maestro.gain.value = 0;
+  const repisa = ctx.createBiquadFilter(), bajo = ctx.createBiquadFilter(), comp = ctx.createDynamicsCompressor();
+  repisa.type = "highshelf"; repisa.frequency.value = 2500; repisa.gain.value = -8;          // agudos más suaves
+  bajo.type = "lowpass"; bajo.frequency.value = 5000; bajo.Q.value = 0.6;                     // nada chillón arriba de 5 kHz
+  comp.threshold.value = -20; comp.knee.value = 10; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.2;
+  salida = ctx.createGain(); salida.gain.value = curva(volumen);
+  maestro.connect(repisa).connect(bajo).connect(comp).connect(salida).connect(ctx.destination);
+  const n = ctx.sampleRate, b = ctx.createBuffer(1, n, n), d = b.getChannelData(0);    // 1 s de ruido blanco
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  ruido = b;
+}
+// el primer toque: con el dedo cuenta al levantarlo (antes, el navegador no deja); con el mouse o una tecla, al apretar.
+// En captura y desde aquí: cuando la página atiende su toque, el sonido ya está listo.
+if (typeof window !== "undefined" && window.addEventListener) {
+  const EV = ["pointerdown", "pointerup", "keydown", "click"];
+  const alTocar = (/** @type {any} */ ev) => {
+    if (ev.type === "pointerdown" && ev.pointerType !== "mouse") return;
+    if (!ev.isTrusted) return;                          // un toque de guion no cuenta: el navegador tampoco lo acepta
+    tocada = true; comoAjustes();
+  };
+  for (const e of EV) window.addEventListener(e, alTocar, { capture: true, passive: true });
 }
 
 // ---- sonidos reales (muestras)
@@ -435,52 +457,12 @@ export function vibrar(ms = 10) {
   try { navigator.vibrate?.(ms); } catch { /* sin vibración */ }
 }
 
-// ---- control de volumen: al prender el sonido (o al tocar «Sonido» con el sonido prendido) se abre un panelito debajo
-// del botón con la barra de volumen y «Silenciar»; se cierra al tocar fuera o a los 6 s sin usarlo (así no tapa nada).
-// Se crea solo si la página tiene #b-sonido; la página sigue prendiendo y apagando con su propio clic.
-let panelAbierto = false, cierre = 0;
-function abrirPanel(v) {
-  panelAbierto = v; clearTimeout(cierre);
-  if (v) cierre = setTimeout(() => abrirPanel(false), 6000);
-  mostrarVolumen();
+// ---- el botón de Ajustes, en el lugar del de sonido (kit/ajustes-boton.js); al soltar el volumen se oye cómo quedó
+const probarVolumen = () => { if (listo("prueba-volumen", 250)) muestra("clic", { gan: 0.7 }); };
+if (typeof document !== "undefined") {
+  const poner = () => { ponerBotonAjustes(probarVolumen); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", poner); else poner();
 }
-function mostrarVolumen() {
-  const b = document.getElementById("b-sonido"), p = document.getElementById("volumen")?.parentElement;
-  if (!b || !p) return;
-  const ver = activo && panelAbierto && !b.hidden;
-  p.hidden = !ver;
-  if (!ver) return;
-  const c = b.getBoundingClientRect(), ancho = p.offsetWidth || 220;
-  p.style.top = `${Math.round(c.bottom + 6)}px`;
-  p.style.left = `${Math.round(Math.max(8, Math.min(innerWidth - ancho - 8, c.right - ancho)))}px`;
-}
-function crearVolumen() {
-  const b = document.getElementById("b-sonido");
-  if (!b || document.getElementById("volumen")) return;
-  const p = document.createElement("div"), et = document.createElement("label"), r = document.createElement("input"), callar = document.createElement("button");
-  p.className = "volumen"; p.hidden = true; p.setAttribute("role", "group"); p.setAttribute("aria-label", "Sonido");
-  et.textContent = "Volumen"; et.htmlFor = "volumen";
-  r.type = "range"; r.id = "volumen"; r.min = "0"; r.max = "100"; r.step = "5"; r.value = String(Math.round(volumen * 100));
-  r.setAttribute("aria-label", "Volumen del sonido");
-  r.addEventListener("input", () => { ponerVolumen(+r.value / 100); abrirPanel(true); });
-  r.addEventListener("change", () => { if (listo("prueba-volumen", 250)) muestra("clic", { gan: 0.7 }); });   // un clic para oír cómo quedó
-  callar.type = "button"; callar.id = "volumen-silenciar"; callar.textContent = "Silenciar";
-  callar.addEventListener("click", () => b.click());          // con el panel abierto, el clic del botón apaga (lo hace la página)
-  p.append(et, r, callar);
-  b.after(p);
-  // el clic del botón: apagado → la página lo prende y se abre el panel · prendido sin panel → solo abre el panel
-  // (no apaga) · prendido con panel → la página lo apaga y se cierra
-  b.addEventListener("click", (ev) => {
-    if (activo && !panelAbierto) { ev.stopImmediatePropagation(); ev.preventDefault(); abrirPanel(true); return; }
-    if (activo && panelAbierto) { abrirPanel(false); return; }
-    setTimeout(() => abrirPanel(activo), 0);
-  }, true);
-  addEventListener("pointerdown", (ev) => { const o = /** @type {Node} */ (ev.target); if (panelAbierto && !p.contains(o) && !b.contains(o)) abrirPanel(false); }, true);
-  addEventListener("keydown", (ev) => { if (ev.key === "Escape" && panelAbierto) abrirPanel(false); });
-  new MutationObserver(mostrarVolumen).observe(b, { attributes: true, attributeFilter: ["hidden", "data-activo"] });
-  addEventListener("resize", mostrarVolumen);
-}
-if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", crearVolumen); else crearVolumen(); }
 // para las pruebas: lo más fuerte (RMS en ventanas de 2048 muestras) que sale mientras dura `ms`, ya con filtro, compresor y volumen
 export function medirSalida(ms = 600) {
   if (!ctx) return Promise.resolve(0);

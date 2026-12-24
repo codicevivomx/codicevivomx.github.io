@@ -33,7 +33,7 @@ import { crearPerilla, girarPerilla } from "../kit/perillas.js";
 // arranque ligero: el paquete ligera empieza a bajar en cuanto carga la página (mientras se lee la portada), no al tocar «Empezar»
 const modeloPrevio = fetch(manifiesto.niveles.ligera.archivo).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
 modeloPrevio.catch(() => {});
-import { alternarSonido, sonidoActivo, luzLED, vibrar } from "../kit/sonido.js";
+import { luzLED, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
 import { reflejarEnPagina, leer as leerAjuste } from "../kit/ajustes.js";
 import { leerTacto } from "../kit/tacto.js";
@@ -657,7 +657,7 @@ const DIR_PARTE = {                        // desde dónde se mira cada parte en
 function zonaLibre() {
   const r = renderer.domElement.getBoundingClientRect();
   let arriba = 0;
-  for (const el of [$("vistas"), document.querySelector(".barra"), $("mini"), $("b-sonido")]) {
+  for (const el of [$("vistas"), document.querySelector(".barra"), $("mini"), $("b-ajustes")]) {
     const b = el.getBoundingClientRect();
     if (b.height && b.left < r.right - 1 && b.bottom < r.top + r.height * 0.6) arriba = Math.max(arriba, b.bottom - r.top + 8);
   }
@@ -1974,7 +1974,7 @@ function marcoMeta() {
     return q.width && q.height && q.right > x0 && q.left < x1 && q.bottom > r.top && q.top < r.bottom ? q : null;
   };
   let a = 0, b = r.height;
-  const arriba = E.modo === "ocular" ? [] : [$("vistas"), document.querySelector(".barra"), $("mini"), $("b-sonido"), $("pasos")];
+  const arriba = E.modo === "ocular" ? [] : [$("vistas"), document.querySelector(".barra"), $("mini"), $("b-ajustes"), $("pasos")];
   const abajo = E.modo === "ocular" ? [document.querySelector(".o-barra")]
     : [document.querySelector(".acciones"), $("pista"), document.querySelector(".zona-conocer"), $("reto-reloj"), $("pasos")];   // la guía, arriba o abajo
   for (const el of arriba) { const q = sobre(el); if (q && q.top - r.top < r.height * 0.5) a = Math.max(a, q.bottom - r.top + 6); }
@@ -2059,7 +2059,7 @@ function iniciar() {
     if (b) { TLA.elegir(b.dataset.nivel).then(marcarNivel, marcarNivel); marcarNivel(); }
   });
   tInicio = performance.now();
-  $("b-sonido").hidden = false;
+  $("b-ajustes").hidden = false;
   $("portada").hidden = true;
   $("escena").hidden = false;
   $("lienzo").appendChild(renderer.domElement);
@@ -2246,13 +2246,6 @@ $("o-vertodo").addEventListener("click", () => {
   seguirPista(!SEGUIR.on);
 });
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
-// sonido: el AudioContext se crea al tocar este botón (arranca silenciado)
-$("b-sonido").addEventListener("click", () => {
-  const v = alternarSonido();
-  $("b-sonido").dataset.activo = String(v);
-  $("b-sonido").setAttribute("aria-label", v ? "Silenciar" : "Activar sonido");
-  luzLED(E.luz);
-});
 
 // Solo para capturas y pruebas automáticas: ?captura=… (arranca sin la portada)
 const captura = new URLSearchParams(location.search).get("captura");
