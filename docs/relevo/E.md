@@ -60,6 +60,10 @@ No se cambia cómo se ven. `revisar:motores` hoy: termómetro 3 de 6, pH 2 de 6.
 Cuidado con las muescas de Maitl: `"muescas": { "en": [0] }` jala el control desde cualquier distancia, no solo de cerca. En la probeta resolvía sola la
 lectura con los ojos. En el termómetro no se pone en los ojos: se encaja al soltar cerca.
 
+**Termómetro, defecto que vio D a 412 px:** con el letrero de estado en dos renglones, «Controles alternativos» se encima en los botones de vista. Va en
+`termometro.css`, después de la regla de `.t-alternativos`, y se prueba a 360, 412 y 433 px (en el mechero ya le funcionó a C):
+`@media (max-width: 599px) { .t-alternativos { top: max(calc(var(--arriba) + 178px), calc(var(--barra-abajo, 0px) + 56px)); } }`
+
 Lo de abajo es de encargos anteriores.
 
 Lo mío: `kit/guiame.js` (Tlamatini), `kit/cuaderno.js` y `kit/cuaderno-red.js` (Amatl), `kit/interfaz.css` y `.js`,
