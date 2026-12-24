@@ -11,23 +11,58 @@
 - **Pesado aquí** es todo lo que usa la tarjeta de video, abre Chrome o Blender, o arma geometría: `ciudad.py`, `vuelo.py`, `choques.py`, `visto.py`, `volar.py`, `arcilla.py`, `empaca_vuelo.py`, `captura.mjs` y los videos. Uno tras otro, nunca en paralelo. Medidas como ligeras (menos de 10 s y 0.3 GB), pero en la vuelta van igual dentro del turno: `prueba-dibujo.mjs` y `prueba-sombras.mjs`. Ligero: editar, `node --check`, `ruta.py`, `prueba-abre.mjs` y `agua/prueba.mjs`.
 - **Por qué:** el 24 dic, de 00:18 a 00:26, un video con `volar.py` guardó en memoria lo de cada cuadro. Dos copias llegaron a 22 GB cada una, llenaron memoria y disco y afectaron a D y a la fila de todos.
 
-## Encargo vigente (Gato, 24 dic; tal cual)
-> G · Vuelo aprobado: la ruta y la toma continua se quedan. Es espectacular
+## Encargo vigente (Gato, 24 dic; tal cual; sustituye a los anteriores sobre el vuelo)
+> G · Pulir el modelado hasta que quede perfecto
 >
-> Ajustes, sin rehacer la ruta:
-> 1. Segundos 2 a 9: el templo se achica porque el lente abre mientras avanzas. Que nunca se vea más chico que en el cuadro anterior. Acorta el agua vacía unos 2 segundos y pasa cerca de algo: tules, otra canoa o aves con fuente.
-> 2. Usa ese tiempo en la subida (13 a 16): más despacio, con una pausa corta cuando se descubre la ciudad entera y el templo al fondo.
-> 3. En el canal casi no se ve hacia dónde vas. Si la geometría lo permite, deja asomar el templo una vez entre los árboles; si no, no lo muevas de su lugar.
-> 4. Plaza (20 a 24): pasa más bajo y cerca del templo redondo o del juego de pelota, con sus sombras en primer plano. Sin inventar edificios ni poner personas.
-> 5. Cierre: la cola de la serpiente sale desteñida con bultos claros; la escalinata parece camuflaje, así que baja el contraste entre piedras; y hay una franja gris en el borde de la plataforma, abajo a la derecha.
-> 6. Nubes: a la derecha hay varias iguales en fila, y a la izquierda, capas parejas. Rómpelas.
+> La ruta del vuelo está aprobada como toma continua. Este mensaje sustituye a los anteriores sobre el vuelo; si ya empezaste esos ajustes, consérvalos. Todavía no escribas guías ni skills.
 >
-> Termina en este orden: comprueba el tope de triángulos al voltear en deluxe; deja la descarga en 7.5 MB o menos, contados en millones de bytes; repite pruebas y cuadros en Chrome; y sube la rama aunque falten los ajustes, para que Gato la pruebe en su celular. Luego haz los ajustes y vuelve a subir.
+> MÉTODO
+> Una zona a la vez, en este orden. Cada una termina cuando su cuadro, a tamaño completo, aguanta junto a su imagen de referencias-dia-claro, en horizontal y a 390 px. En cada vuelta escribe el defecto que más la aleja de la referencia, corrígelo y compara. Al cerrar una zona, sube y enséñame antes, después y referencia. No pases a la siguiente sin la aprobación de Gato; mientras contesta, prepara la que sigue sin cambiar la entregada.
 >
-> Un solo proceso pesado a la vez, con turno, tope de 6 GB y más de 20 GB de disco libre.
-> Mismos permisos: solo historia/estilos-3d. Sin main, sin force, sin PR. Actualiza docs/relevo/G.md. Reporta corto, con el video nuevo.
+> ZONA 1 · PLAZA (la más débil)
+> - Los edificios chicos parecen arcilla: dales el mismo nivel que al templo. Cal con capas, cantos gastados, juntas, peldaños, vanos y sombra de contacto.
+> - Piso de losas que se lea desde arriba, con juntas, desagües y desgaste por donde se camina; hoy son manchas.
+> - Se ve muy vacía. Revisa qué edificios del recinto tienen fuente y ubicación y agrega solo esos; lo demás es supuesto y se anota. Sin personas.
+> - La orilla contra la tierra es un corte recto: resuelve ese borde y quita el verde borroso.
+>
+> ZONA 2 · CIUDAD DESDE ARRIBA
+> - Más tipos de casa según tus fuentes: alturas, patios, techos, vigas, puertas, escaleras y orientación. Que no se reconozca la repetición.
+> - Las casas de nobles son cajas huecas: dales puertas, pórticos y patios.
+> - Que los canales se lean con agua que refleja el cielo.
+> - Vida sin personas: petates, ollas, leña, huertos y chinampas donde haya fuente.
+> - Cal con tonos distintos entre casas y sombra entre ellas; hoy es un solo blanco.
+>
+> ZONA 3 · CANAL
+> - Muros largos y vacíos: puertas, vigas, escalones, reparaciones y objetos apoyados.
+> - La orilla parece ladrillo: que se lea como varas o troncos. Estacas irregulares, no cuadradas.
+> - Pasto y plantas en grupos, con transición de tierra a agua. En el celular, el agua cercana queda verde plana.
+>
+> ZONA 4 · ÁRBOLES, TECHOS Y CIELO
+> - Árboles con ramas, huecos y hojas de tamaño creíble; hoy son bolas.
+> - Zacate con grosor, orilla despareja y capas; hoy parece sombrilla.
+> - Nubes: rompe las capas parejas de la izquierda y las iguales en fila de la derecha.
+>
+> ZONA 5 · LAGO
+> - Los embarcaderos se ven como rectángulos negros.
+> - La canoa necesita línea de contacto con el agua y madera mojada abajo.
+>
+> ZONA 6 · PIE DEL TEMPLO
+> - Escalinata: el patrón parece camuflaje. Franja gris en el borde de la plataforma, abajo a la derecha.
+> - Cuerpo de la serpiente: que no se angoste de golpe tras la cabeza y las escamas no se estiren. Cola desteñida. En la cabeza chica junto a la escalera, la orilla izquierda está rota.
+>
+> CÁMARA, al terminar la zona 2
+> - Segundos 2 a 9: el templo no debe achicarse; recorta unos 2 segundos de agua vacía.
+> - Subida, 13 a 16: más lenta, con una pausa al descubrir la ciudad.
+> - Plaza, 20 a 24: más bajo y cerca de un edificio con sombra en primer plano.
+>
+> LÍMITES
+> El detalle va donde la cámara pasa cerca. Topes: 150,000 triángulos, 200 llamadas y 8 MB. Si una zona no puede quedar bien con ellos, no la recortes en silencio: enséñame las dos versiones y cuánto cuesta. Lo que no tenga fuente se anota como supuesto. Sin personas, sin imágenes de IA, sin créditos de Higgsfield.
+>
+> GUARDA TU TRABAJO: la carpeta de obra es temporal y puede borrarse. Antes de empezar, dime qué hay ahí que no se pueda rehacer y cómo lo respaldarías, sin subir archivos pesados al repo.
+>
+> Un solo proceso pesado a la vez y con turno, 6 GB como máximo y más de 20 GB de disco libre. Permisos: solo historia/estilos-3d. Sin main, sin force, sin PR. Mantén docs/relevo/G.md al día. Reporta corto, una zona por reporte.
 
-Siguen del encargo anterior: 150,000 triángulos y 200 llamadas en cualquier momento, tres niveles, sin personas, sin créditos, lo que no tenga fuente es supuesto, sin nombre de la escuela. Los encargos anteriores (dos cuadros, agua, maqueta mínima y el vuelo) están cumplidos.
+Siguen de antes: tres niveles, sin nombre de la escuela y lo de «Decisiones vigentes». Los encargos anteriores están cumplidos o sustituidos.
 
 ## Hecho y falta (T = `historia/tenochtitlan/`)
 1. HECHO y guardado, no tocar: A, B y C en `T/estilos-3d/`; agua en `T/agua/`; maqueta mínima en `T/maqueta-minima/`.
@@ -35,7 +70,8 @@ Siguen del encargo anterior: 150,000 triángulos y 200 llamadas en cualquier mom
 3. HECHO: el vuelo, 27.2 s, una sola toma, por ocho partes, con pausa, regreso, mirar alrededor y vistas fijas. Página: `T/dia-claro/index.html`. Cuadros: `T/dia-claro/cuadros/vuelo-*`.
 4. HECHO: **Gato aprobó la ruta y la toma continua (24 dic).** No volver a preguntarlo.
    Subido el 24 dic para probar en celular: 148,228 triángulos como máximo volteando en deluxe y 7.31 millones de bytes; pruebas y cuadros en Chrome, en verde.
-5. FALTA: los seis ajustes del encargo vigente; rendimiento (`docs/medidas-pendientes.md`) y un celular real.
+5. EMPEZADO y conservado sin subir: ajustes de cámara, nubes, escalinata, cola de la serpiente y franja gris. Están solo en la copia de trabajo `<temporal>/a/historia/tenochtitlan/dia-claro/` (18 archivos distintos a los de la rama). Falta verlos en imagen. Van en las zonas 4, 5 y 6 y en «Cámara»; no meterlos antes. No copiar encima el `LEEME.md` de esa copia.
+   FALTA: las seis zonas, en orden; rendimiento (`docs/medidas-pendientes.md`) y un celular real.
 6. PENDIENTE DE SU OK para borrar, ya sin uso: en `T/dia-claro/`, `datos/lago.*`, `datos/pie.*`, `datos/nubes-*`, `letra/` y los cuatro cuadros viejos de `cuadros/` (`lago-*`, `pie-*`).
 
 ## Mensajes de Gato pendientes (tal cual; solo quité renglones vacíos)
@@ -71,7 +107,7 @@ Siguen del encargo anterior: 150,000 triángulos y 200 llamadas en cualquier mom
 - Sin turno: `node prueba-abre.mjs` 2 s, `node ../../agua/prueba.mjs` 0.2 s, `python probar-pesado.py` 12 s.
 - Con turno y `pesado.py`: `node prueba-sombras.mjs` 20 s y `node prueba-dibujo.mjs 0`, `1`, `2` y `3`, una tras otra. También todo lo de Python del renglón anterior.
 - Con turno, desde la raíz: `CARRIL=G node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs captura-dia-claro "<comando>"` (`--estado` muestra la fila). Los cuadros, las pruebas de mandos y el peso, menos de 2 min: `node captura.mjs <carpeta> foto:0:1600:900 prueba:390:844 cuenta:390:844:alta red:390:844`. Luego `fijas.py <carpeta>` hace `img/` y `cuadros/`.
-- `<obra>` = `~/AppData/Local/Temp/claude/s/949373840823/scratchpad/obra` (temporal; si se borró, se rehace con esos mismos comandos). `cabeza-norte-fina.npz` sale de esculturas.py; el comando exacto no quedó anotado.
+- `<obra>` = `~/AppData/Local/Temp/claude/s/949373840823/scratchpad/obra` (temporal; si se borró, se rehace con esos mismos comandos). Las cabezas finas y `ondulante.npz` salen de `esculturas.py <obra>` (Python de Blender). Las tallas ligeras (`e-*.npz`, 3.5 MB) se hicieron con `simplifica.py` y gltfpack 1.3.0, pero ningún programa de la rama las escribe: la receta solo quedó en una conversación.
 
 ## Pedidos con otros chats
 Ninguno abierto. D integra los cambios de `turno.mjs` y pasa primero si necesita la PC.
@@ -81,4 +117,4 @@ Ninguno abierto. D integra los cambios de `turno.mjs` y pasa primero si necesita
 - No leer enteros: `datos.json` (328 KB), `maqueta.py`, `construir-datos.mjs`, `estilos-3d/datos/`, `plan.md` (149 líneas; buscar con grep) ni la conversación anterior.
 
 ## Siguiente paso exacto
-Terminar los seis ajustes del encargo vigente y volver a subir, con video nuevo. Para mover la cámara: `ruta.py` → `choques.py` → `visto.py` → `empaca_vuelo.py` → pruebas → `captura.mjs` con turno → `fijas.py`. No empezar la ciudad completa.
+Esperar el OK de Gato al respaldo de la carpeta temporal y hacerlo. Luego, zona 1 (plaza): cuadros del «antes», defecto más grande contra las referencias 4 y 5, corregir y comparar en horizontal y a 390 px. No pasar a la zona 2 sin su aprobación.
