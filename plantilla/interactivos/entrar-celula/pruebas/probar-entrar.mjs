@@ -63,6 +63,8 @@ for (const ancho of ANCHOS) {
   { const pg = JSON.parse(await A.evalua("__entrar.C.paginas().then((p) => JSON.stringify(p.map((x) => ({ h: x.hallazgo, foto: !!x.imagen }))))")); revisa(N("los tres descubrimientos quedan en el cuaderno, con foto"), pg.length === 3 && pg.every((x) => x.h && x.foto), JSON.stringify(pg)); }
   revisa(N("Maitl, Tlamatini y Amatl sin nada raro"), (await A.evalua("__entrar.revisar().join(' · ')")) === "", await A.evalua("__entrar.revisar().join(' · ')"));
   await toca("#b-haz"); s = await espera((x) => x.etapa === "sale", 3000); s = await espera((x) => x.etapa === "viaje" && x.p === 0, 30000); revisa(N("sale por el lente al microscopio"), s.etapa === "viaje" && s.p === 0 && s.e === 0); await foto(`${ancho}-e-regreso`);
+  revisa(N("al regresar, cierra con la vida real"), (await A.evalua('document.getElementById("haz").textContent')).includes("pepino")); await pantalla(N("regreso"));
+  { const r = JSON.parse(await A.evalua("JSON.stringify(__caquiztli.registro())")), son = (q) => r.some((x) => JSON.stringify(x).includes(q)); revisa(N("suenan los tres momentos: enfocar, entrar al agua y la gota"), son("micro.gira") && son("termometro.sumerge") && son("ph/gota.cae"), `${r.length} en el registro`); }
   await toca("#b-cuaderno"); await A.w(500); revisa(N("«Cuaderno» abre con lo encontrado"), await A.evalua('document.querySelectorAll("dialog.cv-amatl[open] article").length') >= 3); await foto(`${ancho}-g-cuaderno`); await toca("dialog.cv-amatl [data-a=cerrar]"); await A.w(300);
   // otra vez, con botones y teclado
   await toca("#b-haz"); s = await espera((x) => x.etapa === "campo"); revisa(N("«Acercar» también llega"), s.etapa === "campo" && s.nitido); await A.evalua('document.getElementById("lienzo").focus()');
