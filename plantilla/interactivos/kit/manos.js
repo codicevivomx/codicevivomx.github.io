@@ -9,9 +9,10 @@
 // de la muñeca a las puntas (0.25 s); al soltar se deshace en partículas azules que suben y se apagan. Acompaña al
 // gesto del alumno (no lo hace por él): la página la pone en la pieza que se está moviendo y le dice qué tan bien va.
 //
-// Modelo: plantilla/modelos/manos/fuentes/mano.py → manos/mano.glb (25 KB): una mano derecha con 7 poses (shape keys: pellizcar, recorrer, girar, apretar y, por objeto, aros de las pinzas de crisol, mango de la pinza de madera y cerillo)
+// Modelo: plantilla/modelos/manos/fuentes/mano.py → manos/mano.glb (25 KB): una mano con 7 poses (shape keys: pellizcar, recorrer, girar, apretar y, por objeto, aros de las pinzas de crisol, mango de la pinza de madera y cerillo)
 // y, por pose, el punto de agarre (extras cv_<pose>, en el sistema de la mano: muñeca en el origen, dedos hacia +Y,
-// palma hacia −Z, pulgar hacia +X).
+// palma hacia −Z, pulgar hacia +X). OJO: con esos ejes la malla es una mano IZQUIERDA (medido el 24 dic en mano.glb y mano2.glb). No se
+// tocan las mallas: crearManos pone la derecha en espejo. Con el dorso a la vista y los dedos arriba, la derecha lleva el pulgar a la izquierda.
 // Mano 2 (encargo «calidad de la mano»): modelos/manos/fuentes/mano2.py → manos/mano2.glb (74 KB, 6 500 vértices, uñas,
 // nudillos y pliegues) con esqueleto de 16 huesos; sus poses van en los extras (poses.<pose>.<hueso> = giro en el sistema
 // de la mano) y aquí se mezclan con los mismos pesos suavizados (transición suave). La página usa mano2.glb y, en calidad
@@ -38,7 +39,7 @@
 //   MANO.soltar()                          // se deshace en partículas
 //   MANO.demo({ pose, ms, cuadro(k) })     // la mano hace sola la acción una vez (Guíame); cuadro(k) la coloca, k 0…1
 //   MANO.paso(dt) en el ciclo → true si hay que dibujar · MANO.encendida / MANO.encender(v) (interruptor de «Calidad»)
-//   crearManos({ …, lado: "izq" })        // la mano izquierda: la misma malla en espejo
+//   crearManos({ …, lado: "izq" })        // la mano izquierda (la malla tal cual). Sin lado es la derecha: la misma malla en espejo
 //   MANO.ponerEstilo("suave" | "cristal" | "holograma") (se guarda con kit/ajustes.js, estiloMano; con «Preparar para proyector» la mano no sale)
 //
 // Ronda 2 (Gato, en su cel): la mano sigue al dedo con posición y giro suavizados (≈ 40 ms, colocar() da la meta);
@@ -154,7 +155,8 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
     blending: THREE.AdditiveBlending, side: THREE.BackSide, defines: { HALO: "" } });
   // «solido»: primero la mano escribe solo su profundidad; así el borde de un dedo no se ve a través de otro
   const matD = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: true, colorWrite: false, side: THREE.FrontSide });
-  const raiz = new THREE.Group(); raiz.name = "mano_holograma"; raiz.visible = false; raiz.scale.set(lado === "izq" ? -escala : escala, escala, escala);   // izquierda: en espejo (three voltea las caras solo)
+  const raiz = new THREE.Group(); raiz.name = "mano_holograma"; raiz.visible = false; raiz.scale.set(lado === "izq" ? escala : -escala, escala, escala);   // la malla es una izquierda: la derecha va en espejo (three voltea las caras solo)
+  const ESPEJO = lado === "izq" ? 1 : -1;                // lo que viene en el sistema de la malla y depende del lado (ejes de postura, el lado del pulgar) se refleja en x
   const M = { lista: false, visible: false, encendida: leerEncendida(), poseActual: null, modelo: () => Object.keys(MODELOS).find((k) => MODELOS[k] === D), cargar, mostrar, pose, colocar, intensidad,
     destello, parpadeo, dedo, hayQueVer, soltar, demo, cortarDemo, paso, encender, agarre, orientar, orientarDesde, orientarEje, peligro, raiz, enDemo: () => !!dem, estilo: leerEstilo(), ponerEstilo,
     puntoAgarre: () => (M.lista ? agarre().clone().multiply(raiz.scale).applyQuaternion(raiz.quaternion).add(raiz.position) : null),
@@ -306,11 +308,12 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
     metaP.copy(punto).sub(agarre().clone().multiply(raiz.scale).applyQuaternion(metaQ));
     if (pegar || dem) { raiz.quaternion.copy(metaQ); raiz.position.copy(metaP); pegar = false; }   // al aparecer (y en la demo) va directo
   }
-  // la mano llega desde abajo a la derecha de la pantalla, con el dorso hacia quien mira; `giro` (rad) la rota de frente
+  // la mano llega desde abajo y por su lado de la pantalla (la derecha por la derecha, la izquierda por la izquierda), con el dorso hacia
+  // quien mira; `giro` (rad) la rota de frente (en la izquierda, en espejo)
   const qO = new THREE.Quaternion(), mO = new THREE.Matrix4(), eX = new THREE.Vector3(), eY = new THREE.Vector3(), eZ = new THREE.Vector3();
   function orientar(camara, giro = 0) {
     camara.updateMatrixWorld(); mO.extractRotation(camara.matrixWorld); mO.extractBasis(eX, eY, eZ);   // derecha, arriba, hacia quien mira
-    const a = 0.6 + giro, y = eY.clone().multiplyScalar(Math.cos(a)).addScaledVector(eX, -Math.sin(a));
+    const a = 0.6 + giro, y = eY.clone().multiplyScalar(Math.cos(a)).addScaledVector(eX, ESPEJO * Math.sin(a));
     const x = y.clone().cross(eZ);
     return qO.setFromRotationMatrix(mO.makeBasis(x, y, eZ));
   }
@@ -330,9 +333,10 @@ export function crearManos({ escena, renderer, cargador, url, calidad = "alta", 
   const marco = (m, a, b) => { eX.copy(a).normalize(); eY.copy(b).addScaledVector(eX, -b.dot(eX)).normalize(); return m.makeBasis(eX, eY, eZ.crossVectors(eX, eY)); };
   // Con `lado` (el cerillo: el palito atravesado entre las yemas): el eje va fijo y lo que se prueba en los dos sentidos
   // es el lado del pulgar sobre `lado`.
-  const LADO = new THREE.Vector3(1, 0, 0), vB = new THREE.Vector3();
+  const LADO = new THREE.Vector3(ESPEJO, 0, 0), vB = new THREE.Vector3(), vEje = new THREE.Vector3();
   function orientarEje(camara, eje, desde, dorso, lado = null) {
-    const eh = ejesPose[M.poseActual]; if (!eh || !desde) return orientarDesde(camara, desde || eje);
+    const e0 = ejesPose[M.poseActual]; if (!e0 || !desde) return orientarDesde(camara, desde || eje);
+    const eh = vEje.set(e0.x * ESPEJO, e0.y, e0.z);      // el eje de la postura viene en el sistema de la malla: en la mano en espejo va reflejado
     marco(mH, eh, lado ? LADO : ABAJO).transpose();
     let mejor = -2;
     // con `lado` (el cerillo: eje = hacia dónde aprietan las yemas, lado = el palito) la muñeca sale de esos dos: se prueban
