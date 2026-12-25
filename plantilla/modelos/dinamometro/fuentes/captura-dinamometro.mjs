@@ -4,7 +4,7 @@
 //     node plantilla/modelos/dinamometro/fuentes/captura-dinamometro.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\dinamometro-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ (por defecto plantilla/interactivos/).
-//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras
+//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras | niveles
 // Revisa: arranque sin errores, toques reales en el 3D (colgar, leer de cerca, la tuerca, jalar, al platillo, las pesitas
 // y la lupa), cada error con su consecuencia y su conteo, Guíame completa con toques y respuestas escritas (prueba del
 // alumno nuevo: flecha y contorno visibles, nada cortado), Conocer, Ponte a prueba, los dos retos y la evidencia.
@@ -16,6 +16,8 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { PIEZAS } from "./armar-paquetes.mjs";
+import { huellaDe, NIVELES } from "../../kit-instrumentos/fuentes/juntar-paquetes.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
@@ -147,6 +149,8 @@ async function equilibrar() {                        // como un alumno: la grand
   const igual = (a, b) => { try { return readFileSync(a).equals(readFileSync(b)); } catch { return false; } };
   const malas = COPIAS.filter(([de, a]) => !igual(de, join(PAGINA, a))).map(([, a]) => a);
   anota("la página trae copias idénticas de los datos, la portada y los 3 .glb", malas.length === 0, { malas });
+  const H = JSON.parse(readFileSync(join(PAGINA, "niveles.json"), "utf8")).huellas, viejos = NIVELES.filter((n) => H[n] !== huellaDe(PIEZAS, n));
+  anota("los paquetes de los tres niveles salen de los modelos de hoy (si no: node armar-paquetes.mjs)", !viejos.length, { viejos });
 }
 
 if (va("arranque")) {
@@ -246,7 +250,7 @@ if (va("errores")) {
   await evalua("__dinamometro.empezarDe({ en_platillo: 'aluminio' }); __dinamometro.irPaso(8)"); await quieto();
   r = await escribir("60");
   anota("leer la balanza sin equilibrio: no se acepta, se cuenta y la flecha va a la pesa que falta", /aguja/.test(r) && (await errores("sin_equilibrio")) === 1 && /jinete_/.test((await T("guia()")).control), { r, c: (await T("guia()")).control });
-  await evalua("__dinamometro.moverPesa('jinete_100', 63, false); __dinamometro.moverPesa('jinete_10', 3.3)"); await quieto();
+  await evalua("__dinamometro.moverPesa('jinete_100', 63.88, false); __dinamometro.moverPesa('jinete_10', 3.3)"); await quieto();
   await hastaQue(async () => !!(await E("fiel_quieto")), 8000);
   r = await escribir("66.3");
   anota("pesa entre dos muescas: no se acepta y se cuenta", /muescas/.test(r) && (await errores("entre_muescas")) === 1, { r });
@@ -290,8 +294,9 @@ async function revisarPaso0(n, ancho, idp) {
   for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100);
   const vis = conFlecha ? await T("aLaVista()") : null;
   const aLaVista = !vis || (vis.dentro && vis.tocable && vis.libre && vis.flecha === true);
-  const ok = g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false && aLaVista;
-  anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis });
+  const mal = await encimados();
+  const ok = mal.length === 0 && g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false && aLaVista;
+  anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis, mal });
   await foto(`cel${ancho}-guia-${String(n).padStart(2, "0")}-${idp}.png`);
 }
 const TLA = pruebaTlamatini({ evalua, gancho: "__dinamometro", anota, foto: (n) => foto(`${n}.png`) });
@@ -402,6 +407,14 @@ if (va("conocer")) {
 }
 
 // ---------------------------------------------------------------- Ponte a prueba, los dos retos y la evidencia
+// nada tapa nada: el aviso, el reloj del reto, los nombres, la lupa y las tarjetas
+function encimados() { return evalua(`(() => { const r = (e) => e && !e.closest("[hidden]") && getComputedStyle(e).display !== "none" ? e.getBoundingClientRect() : null;
+  const c = [["aviso", "#aviso"], ["reloj", "#reto-reloj"], ["campo", "#reto-campo"], ["paso", "#pasos"], ["lupa", "#lupa"]].flatMap(([n, s]) => { const q = r(document.querySelector(s)); return q && q.width ? [[n, q]] : []; });
+  document.querySelectorAll(".rotulo").forEach((e) => { const q = r(e); if (q && q.width) c.push(["«" + e.textContent + "»", q]); });
+  const mal = [];
+  for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) { const [a, p] = c[i], [b, q] = c[j]; 
+    if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1) mal.push(a + " y " + b); }
+  return mal; })()`); }
 if (va("prueba")) {
   await cel();
   await evalua("__dinamometro.prueba().abrir(true)"); await w(400);
@@ -419,6 +432,7 @@ if (va("prueba")) {
   const empezar = async () => { await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Empezar reto|Repetir reto/.test(b.textContent))?.click()"); await w(900); };
   await empezar();
   anota("reto 1 (peso del hierro): arranca con el dinamómetro corrido y el campo para escribir", (await T("reto()")) === "peso_hierro" && (await E("cero_mm")) === -2.4 && !(await evalua("document.getElementById('reto-campo').hidden")));
+  { const mal = await encimados(); anota("reto 1: nada se encima (reloj, campo, nombres, aviso)", mal.length === 0, { mal }); }
   await foto("cel-reto-1.png");
   for (let k = 0; k < 8 && !(await T("estado()")).cero_ok; k++) { const c = await E("cero_mm"), p = await P("cero"); await arrastrar(p.x, p.y, c * 45, 0, 10); await quieto(); }
   await arrastrarDe("obj:hierro", "punto_gancho"); await tocarEn("tubo");
@@ -430,7 +444,8 @@ if (va("prueba")) {
   await evalua("[...document.querySelectorAll('#prueba-cuerpo button')].find((b) => /Siguiente reto/.test(b.textContent))?.click()"); await w(300);
   anota("al lograrlo, «Siguiente reto» lleva a «la masa sin balanza»", (await T("reto()")) === "masa_sin_balanza");
   await empezar();
-  await vista("completa"); await hastaQue(async () => !(await T("viajando()")), 3000); await foto("cel-reto-2.png");
+  await vista("completa"); await hastaQue(async () => !(await T("viajando()")), 3000); { const mal = await encimados(); anota("reto 2: nada se encima (reloj, campo, nombres, aviso)", mal.length === 0, { mal }); } anota("reto 2: se leen los cuatro nombres, también «100 g»", (await evalua("[...document.querySelectorAll('.rotulo:not(.escala)')].filter((e) => !e.hidden).length")) === 4); await foto("cel-reto-2.png");
+  await vista("balanza"); { const mal = await encimados(); anota("reto 2 con la balanza: la lupa no tapa el campo ni el reloj", mal.length === 0, { mal }); } await foto("cel-reto-2-balanza.png"); await vista("completa");
   await arrastrarDe("obj:pesa_100", "punto_gancho"); await tocarEn("tubo");
   const peso = Math.round((await T("estado()")).lectura_N * 20) / 20;
   await escribir(Math.round(peso / 9.8 * 1000), "#reto-campo");
@@ -445,6 +460,25 @@ if (va("prueba")) {
 }
 
 // ---------------------------------------------------------------- compu (mouse), Material y tabla fuera de Guíame
+// ---------------------------------------------------------------- dos dedos, uno sobre una pieza: acerca la cámara; ni toca, ni descuelga, ni cambia de vista
+if (va("pellizco")) {
+  await cel();
+  for (const que of ["tubo","obj:hierro","jinete_100"]) {
+    await limpio(); await evalua("(__dinamometro.ponerEn('hierro', 'gancho'), true)"); await quieto();
+    await vista("completa"); await evalua("document.querySelector('#aviso button')?.click()"); await hastaQue(async () => !(await T("viajando()")), 3000);
+    const lee = async () => JSON.stringify({ vista: await T("vista()"), colgado: await E("colgado"), jinete: await E("jinete_100"), aviso: await aviso() }), antes = await lee(), d0 = await T("camaraKit().distancia()"), p = await P(que);
+    if (!p) { anota(`pellizco sobre ${que}: se encontró dónde poner el dedo`, false); continue; }
+    const s = p.x > VP.w / 2 ? -1 : 1, pts = (d) => [{ x: p.x, y: p.y, id: 0 }, { x: p.x + s * d, y: p.y + 24, id: 1 }];
+    await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(0).slice(0, 1) }); await w(70);      // un dedo cae primero, como en la mano
+    await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(60) });
+    for (let k = 1; k <= 8; k++) { await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pts(60 + 10 * k) }); await w(30); }
+    await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await w(900);
+    const luego = await lee(), d1 = await T("camaraKit().distancia()");
+    anota(`pellizco sobre ${que}: acerca y no mueve nada más`, luego === antes && d1 < d0 * 0.9, { antes, luego, acerca: +(d1 / d0).toFixed(2) });
+    await foto(`cel-pellizco-${que.replace(/\W/g, "-")}.png`);
+  }
+}
+
 if (va("extras")) {
   await abrir(1280, 720, false);
   await arrastrarDe("obj:hierro", "punto_gancho");
@@ -467,6 +501,29 @@ if (va("extras")) {
   await evalua("__dinamometro.abrirTabla(false)");
   await evalua("document.getElementById('b-sonido').click()"); await w(300);
   anota("el botón de sonido lo prende", await evalua("__dinamometro.sonido()"));
+}
+
+// ---------------------------------------------------------------- Tlahcuilo: la misma práctica en los tres niveles (cel de 433 px)
+if (va("niveles")) {
+  for (const n of NIVELES) {
+    await abrir(433, 960, true, `?captura=1&calidad=${n}`);
+    await hastaQue(async () => (await T("tla().nivel")) === n && !(await T("tla().cambiando")), 12000); await w(400);
+    anota(`${n}: la mesa se dibuja en su nivel`, (await T("tla().nivel")) === n, { nivel: await T("tla().nivel"), historia: (await T("tla().historia")).map((h) => `${h.que} ${h.nivel || ""}`) });
+    await foto(`nivel-${n}-mesa.png`);
+    await arrastrarDe("obj:laton", "punto_gancho"); await tocarEn("tubo"); await w(900);
+    anota(`${n}: con el dedo se cuelga el latón y marca 2.03 N`, (await E("colgado")) === "laton" && Math.abs((await T("DISCO.x")) - 2.03) < 0.01, { x: await T("DISCO.x") });
+    await foto(`nivel-${n}-disco.png`);
+    await vista("completa"); await arrastrarDe("obj:laton", "platillo"); await vista("balanza"); await equilibrar();
+    anota(`${n}: con el dedo se equilibra la balanza`, (await T("estado()")).en_equilibrio === true, { g: (await T("estado()")).lectura_balanza });
+    await foto(`nivel-${n}-balanza.png`);
+  }
+  await abrir(433, 960, true, "?captura=1"); await arrastrarDe("obj:hierro", "punto_gancho");
+  const antes = await T("estado()");
+  for (const n of ["ligera", "deluxe", "alta"]) {
+    await evalua(`(__dinamometro.tla().elegir("${n}"), true)`); await hastaQue(async () => (await T("tla().nivel")) === n && !(await T("tla().cambiando")), 12000);
+    const s = await T("estado()");
+    anota(`cambiar a ${n} a media práctica no mueve nada`, (await T("tla().nivel")) === n && s.colgado === "hierro" && Math.abs(s.lectura_N - antes.lectura_N) < 0.01, { nivel: await T("tla().nivel"), N: s.lectura_N });
+  }
 }
 
 console.log("\n" + res.filter((r) => r.ok).length + " de " + res.length + " pruebas bien");
