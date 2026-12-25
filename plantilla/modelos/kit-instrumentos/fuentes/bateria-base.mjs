@@ -15,6 +15,7 @@ const T = {
   gestos: [kit("probar-maitl-gestos.mjs"), [INTER, "$"]], hilo: [kit("probar-maitl-hilo-pagina.mjs"), ["$"]], mano: [kit("probar-mano-clara-pagina.mjs"), ["$"]], soplar: [kit("probar-maitl-soplar-pagina.mjs"), ["$"]],
   sonido: [kit("probar-sonido.mjs"), [], { SALIDA: "$" }], paneles: [kit("probar-paneles-lectura.mjs"), ["$"]], molde: [kit("probar-molde.mjs"), ["$"]], minijuego: [kit("probar-minijuego.mjs"), ["$"]], vacio: [kit("probar-cuadro-vacio.mjs"), [INTER, "$"]], vacioSep: [kit("probar-cuadro-vacio.mjs"), [INTER, "$", "separacion"]],
   tlahcuilo: [kit("probar-tlahcuilo.mjs"), [INTER, "$"]], ollin: [kit("probar-ollin-pagina.mjs"), [INTER, "$"]], perfiles: [kit("probar-perfiles.mjs"), []],
+  manos: [kit("probar-manos-lado.mjs"), ["$"]],
   camara: [kit("probar-camara.mjs"), [INTER, "$"]], intencion: [kit("probar-maitl-intencion.mjs"), [], { SALIDA: "$" }],
   objetos: [join(M, "microscopio/fuentes/probar-objetos-microscopio.mjs"), [], { SOLO: "360x740" }], entrar: [join(INTER, "entrar-celula/pruebas/probar-entrar.mjs"), ["$", "390"]],
   balanza: [join(M, "balanza/fuentes/captura-balanza.mjs"), ["$"], { SOLO: "arranque,toques" }], mechero: [join(M, "mechero/fuentes/captura-mechero.mjs"), ["$"], { SOLO: "arranque,motores" }],
