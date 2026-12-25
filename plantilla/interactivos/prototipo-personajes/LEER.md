@@ -42,7 +42,7 @@ Vistas en Chrome a 433×831 y 1366×768, en tiras cuadro por cuadro. **Falta un 
 
 Detalles que quedan: unas rayitas grises en el faldón de la bata y, en celular, el meñique del saludo de `chongo` toca la orilla y, a media vuelta, las yemas de las dos manos se rozan un instante.
 
-Velocidad en esta PC: 199 a 201 cuadros por segundo a 433 y 187 a 201 a 1366×768. No dice nada de un celular sencillo.
+Velocidad en esta PC (25 dic, 05:30): 189 a 193 cuadros por segundo al elegir y 188 a 193 adentro, a 433 y a 1366×768; el peor cuadro, 15 ms. No dice nada de un celular sencillo.
 
 En node, sin Chrome: `pruebas/probar-bajada.mjs`. Tiras: `pruebas/captura-personajes.mjs` con `orden-historia.json`, `orden-tornillo.json`, `orden-2.json` u `orden-correcciones.json`.
 
@@ -69,7 +69,7 @@ Vista en Chrome a 360, 433, 1366 y 1920.
 Gato eligió la A. Las otras dos y la página que las comparaba quedaron en `df31c0b1`.
 
 - **Cabello:** `modelos/fuentes/cabello.mjs`. Cada mechón es un tubo aparte que acaba en punta; ninguno se funde con el de junto. Va en su propio archivo, `alumnos-cabello.glb`, porque al comprimir el cuerpo se simplifican los triángulos y los mechones perdían la punta.
-- **Banda de `rizos`:** es una cinta hecha vuelta por vuelta; cortada de un volumen, su orilla salía dentada.
+- **Banda de `rizos`:** es una cinta hecha vuelta por vuelta; cortada de un volumen, su orilla salía dentada. Al ponérsela, lo de atrás pasa por encima del cabello (`alza` en `gestos.js`); en uno o dos cuadros asoma la punta de un rizo.
 - **Tejidos:** `detalles.js` los dibuja una vez al cargar (0.1 s) en una textura por capas. Antes se calculaban en cada punto de la pantalla: tardaba en abrir y de lejos se veía cuadrícula.
 - **Botones de la bata:** el círculo se recorta en el sombreador, no en la malla.
 - **Manos de adentro:** `piel.js` cambia cómo se pintan las de C, sin tocar su archivo: sin línea oscura, con la misma luz y la misma piel que afuera.
