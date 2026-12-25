@@ -22,8 +22,8 @@ export function suelo(x, y) {
   const t0 = adentro(x, y), t = t0 + (ruido2(x / 23 + 5, y / 23) * 8 + ruido2(x / 8, y / 8 + 3) * 3.5) * suave(60, 20, Math.abs(t0)), o = arruga(x, y);
   if (t <= 0) return 4 + 26 * suave(0, 34, -t) + o + (ruido2(x / 13, y / 13 + 9) * 1.8 + ruido2(x / 41, y / 37) * 4) * suave(6, 60, -t);
   // el lodo no es parejo: lomas y hoyos; donde está echado el ajolote se aplanó, con un borde que él mismo empujó
-  const c = Math.cos(AJOLOTE.rumbo), s = Math.sin(AJOLOTE.rumbo), X = x - AJOLOTE.x, Y = y - AJOLOTE.y, l = Math.hypot((X * c + Y * s + 5.5) / 15, (Y * c - X * s) / 7.6), plano = 1 - suave(0.95, 1.75, l), borde = 0.55 * Math.exp(-Math.pow((l - 1.42) / 0.24, 2));
-  const lomas = (ruido2(x / 21, y / 17) * 2.3 + ruido2(x / 9.5 + 7, y / 8.5) * 1.05) * suave(20, 90, t);
+  const c = Math.cos(AJOLOTE.rumbo), s = Math.sin(AJOLOTE.rumbo), X = x - AJOLOTE.x, Y = y - AJOLOTE.y, l = Math.hypot((X * c + Y * s + 5.5) / 15, (Y * c - X * s) / 7.6), plano = 1 - suave(0.95, 1.75, l), borde = 0.34 * Math.exp(-Math.pow((l - 1.5) / 0.42, 2));
+  const lomas = (ruido2(x / 21, y / 17) * 2.3 + ruido2(x / 9.5 + 7, y / 8.5) * 1.05) * suave(20, 90, t) * (0.22 + 0.78 * suave(1.5, 4.2, l));
   return -150 * suave(-14, 128, t) + (o * suave(0, 60, t) + lomas) * (1 - plano) + borde * suave(20, 90, t) + 1.2;
 }
 // quién está dónde. El ajolote queda a la vista desde que se llega, entre palos del mismo largo y del mismo color
