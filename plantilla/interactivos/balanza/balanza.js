@@ -1,5 +1,5 @@
-// Balanza granataria de triple brazo, hecha con el kit (../kit/), como el estereoscópico. Modelo: balanza.glb
-// (../../modelos/balanza/fuentes/balanza.py; OHAUS Triple Beam 750-S0, sin marca), nodos «balanza_*» con el pivote en su
+// Balanza granataria de triple brazo, hecha con el kit (../kit/), como el estereoscópico. Modelo: balanza-{nivel}.glb
+// (niveles.json; ../../modelos/balanza/fuentes/balanza.py; OHAUS Triple Beam 750-S0, sin marca), nodos «balanza_*» con el pivote en su
 // eje (glTF: Y arriba, el frente hacia +Z). Datos (partes, controles, Guíame, cuidado, errores, muestras, preguntas y
 // retos): balanza.json, copia de plantilla/datos-instrumentos/balanza.json, leído por ../kit/datos.js.
 //
@@ -16,7 +16,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
 import { crearSonido } from "../kit/caquiztli.js";
-import { reflejarEnPagina } from "../kit/ajustes.js";
+import { leer as ajuste, reflejarEnPagina } from "../kit/ajustes.js";
 // 17 dic · Caquiztli: la pieza dice qué pasó y el motor elige el sonido (kit/sonidos/eventos.js)
 const S = crearSonido({ pieza: "balanza" });
 reflejarEnPagina();
@@ -41,6 +41,10 @@ import { crearMano } from "../kit/maitl.js";
 import { leerTacto } from "../kit/tacto.js";
 import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
 import tacto from "./tacto.json" with { type: "json" };
+// 25 dic: cómo se ve la balanza en cada nivel es de Tlahcuilo; qué baja cada uno está en niveles.json
+import { crearTlahcuilo } from "../kit/tlahcuilo.js";
+import { conTintaLimpia } from "../separacion/tinta-deluxe.js";
+import NIVELES from "./niveles.json" with { type: "json" };
 // al nivel del mechero (16 dic): manos holograma, el mismo límite de calor y el aire que tiembla sobre lo caliente
 import { crearManos } from "../manos/manos.js";
 import { CALOR, TIBIO } from "../mechero/quemador.js";
@@ -61,7 +65,7 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const suave = (k) => k * k * (3 - 2 * k);
 const redondo = (v, p) => Math.round(v / p) * p;
 const CAPTURA = new URLSearchParams(location.search).get("captura");
-const modeloPrevio = fetch("balanza.glb").then((r) => { if (!r.ok) throw new Error("modelo"); return r.arrayBuffer(); });
+const modeloPrevio = fetch(NIVELES.niveles.ligera.archivo).then((r) => { if (!r.ok) throw new Error("modelo"); return r.arrayBuffer(); });
 const datosPrevios = cargarDatos("balanza.json");
 
 // ---------------------------------------------------------------- medidas del modelo (balanza.json → movimientos)
@@ -129,8 +133,11 @@ function revisarOrden(c) {
 // ---------------------------------------------------------------- escena
 // calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo 3D y de la lectura de cerca,
 // el suavizado, las texturas y el contorno de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
+/** @type {any} */
+let TLA = null;
 const CAL = crearCalidad({ alCambiar: (p, Q) => {
   renderer.setPixelRatio(Q.dpr()); TEMBLOR.activo = Q.nivel !== "ligera";
+  TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad");     // cambia de malla y de material, sin recargar
   if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
   ajustar(); cambio();
 } });
@@ -138,7 +145,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: tr
 renderer.setPixelRatio(CAL.dpr());
 renderer.setClearColor(0x000000, 0);
 const escena = new THREE.Scene();
-const TEMBLOR = crearTemblor(renderer); TEMBLOR.activo = CAL.nivel !== "ligera";   // el aire sobre el crisol caliente (en ligera, sin temblor)
+const TEMBLOR = crearTemblor(renderer, (e, c) => (TLA?.nivel ? TLA.dibujar(e, c) : renderer.render(e, c))); TEMBLOR.activo = CAL.nivel !== "ligera";   // el aire sobre el crisol caliente (en ligera, sin temblor). En deluxe se queda: el Guíame pide esperar a que deje de temblar
 const manoDe = (lado) => crearManos({ escena, renderer, cargador: new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), url: CAL.nivel === "ligera" ? "../manos/mano.glb" : "../manos/mano2.glb", particulas: CAL.nivel === "ligera" ? 50 : 120, lado });
 const MANO = manoDe("der"), MANO_IZQ = manoDe("izq");
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
@@ -205,23 +212,45 @@ function parteDe(o) {
 }
 function nodoDe(o) { while (o) { if (CONTROL_DE_NODO[o.name]) return o.name; o = o.parent; } return null; }
 
-function prepararModelo(escenaGltf) {
-  escenaGltf.traverse((o) => { if (o.name.startsWith("balanza")) partes[o.name] = o; });
-  raiz = partes.balanza;
+// Tlahcuilo: los nodos existen desde el principio y la página trabaja con ellos; las mallas y los materiales los cuelga él, nivel por nivel.
+// Aquí solo va lo que depende de las mallas de cada nivel. Las muestras, el tapete y el paño los hace la página y son los mismos en los tres.
+const delNivel = (o) => { for (; o; o = o.parent) if (o.userData.cvNivel) return o.userData.cvNivel; return null; };
+function crearPintor(cargador) {
   for (const c of new Set(Object.values(CONTROL_DE_NODO))) realces[c] = { material: materialRealce(), mallas: [] };
-  const mallas = [];
-  escenaGltf.traverse((o) => { if (o.isMesh) mallas.push(o); });
-  for (const o of mallas) {
-    const nombre = parteDe(o), nodo = nodoDe(o);
-    o.material = materialNPR(o.material);
-    tocables.push(o);
-    const tipo = o.material.userData.tipo;
-    if (nombre && (tipo === "toon" || tipo === "metal" || tipo === "coral")) {
-      contorno(o, grosorDe(o, { balanza_base: 0.0011, balanza_platillo: 0.001 }));
-      const c = nodo && CONTROL_DE_NODO[nodo];
-      if (c) { const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; realces[c].mallas.push(r); }
-    }
-  }
+  const T = crearTlahcuilo({
+    manifiesto: NIVELES, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, previo: { ligera: modeloPrevio }, pedirCuadro: cambio,
+    leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => ok(g.scene), mal)),
+    ocupado: () => !!gesto || !!viaje || !!carga3d || !!M?.sostiene(),
+    grosor: (o) => (parteDe(o) ? grosorDe(o, { balanza_base: 0.0011, balanza_platillo: 0.001 }) : 0),
+    cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
+    sinJuntar: (o) => !delNivel(o),
+    alVestir(V) {
+      Object.assign(V.datos, { tocables: [...V.mallas], realces: {} });
+      for (const o of V.mallas) {
+        const c = parteDe(o) && CONTROL_DE_NODO[nodoDe(o)];
+        if (c && ["toon", "metal", "coral"].includes(o.material.userData.tipo)) { const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; (V.datos.realces[c] ||= []).push(r); }
+      }
+    },
+    alCambiar: rearmar,
+  });
+  Object.assign(partes, T.nodos);
+  return T;
+}
+/** lo que se toca y lo que se realza, con las mallas del nivel que se ve */
+function rearmar() {
+  if (!TLA?.nivel) return;
+  const d = TLA.vestidos[TLA.nivel].datos, deRealce = new Set(Object.values(realces).map((r) => r.material)), conCasco = TLA.nivel !== "deluxe";
+  tocables.length = 0; tocables.push(...d.tocables);
+  for (const [c, r] of Object.entries(realces)) { for (const m of r.mallas) m.visible = false; r.mallas = d.realces[c] || []; }
+  const sel = RES?.actual()?.nombre; if (sel) { RES.quitar(); RES.seleccionar(sel); }
+  // en deluxe la tinta se dibuja en pantalla para toda la escena: lo que hace la página guarda su contorno
+  escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o) && !deRealce.has(o.material)) o.visible = conCasco; });
+  if (conCasco) contornosChicos(escena, CAL.p.contornoMin);
+  cambio();
+}
+
+function prepararModelo() {
+  raiz = partes.balanza;
   const invisible = new THREE.MeshBasicMaterial({ visible: false });
   for (const [n, r] of ZONAS) { const z = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), invisible); z.userData.nodo = n; partes[n].add(z); zonas.push(z); }
   for (const n of Object.keys(partes)) BASE[n] = { p: partes[n].position.clone(), q: partes[n].quaternion.clone() };
@@ -1249,6 +1278,7 @@ function cuadro(t) {
   if (MANO.paso(dt / 1000)) sucio = true;
   if (MANO_IZQ.paso(dt / 1000)) sucio = true;
   if (guiaActual?.cadaCuadro) sucio = true;       // «… durante N s»: el kit la evalúa en cada cuadro
+  if (TLA?.cuadro(t)) sucio = true;               // cambio de nivel: entra en un cuadro sin dedo
   if (!sucio) return;
   sucio = false;
   const s = estado();
@@ -1315,25 +1345,28 @@ function iniciar() {
   irA("completa", true);
   conectarToques(); conectarCampo(); crearConsola();
   const sinModelo = (e) => { $("cargando").textContent = "No se pudo cargar la balanza."; registrarError(e); };
-  Promise.all([modeloPrevio, datosPrevios]).then(([buf, datos]) => {
+  datosPrevios.then((datos) => {
     L = datos;
     MUESTRAS = Object.fromEntries(L.resultado.muestras.filter((m) => m.masa_g != null && FORMAS[m.id]).map((m) => [m.id, m]));
     RECIPIENTE = L.resultado.recipiente;
     window.__balanza.L = L;
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(buf, "", (g) => {
-      escena.add(g.scene);
-      prepararModelo(g.scene);
+    TLA = crearPintor(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
+    TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" || ajuste("calidad") === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+    renderer.domElement.addEventListener("webglcontextlost", () => TLA.contextoPerdido());
+    renderer.domElement.addEventListener("webglcontextrestored", () => { TLA.contextoDevuelto(); cambio(); });
+    return TLA.empezar().then(() => {
+      prepararModelo();
       crearMuestras();
       prepararKit();
+      rearmar();
       $("cargando").hidden = true;
       cambio();
       limitarTexturas(escena, CAL.p.texturas);
-      if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       if (MANO.encendida) setTimeout(() => { MANO.cargar(); MANO_IZQ.cargar(); }, 800);   // después del arranque: no pesa en él
       document.dispatchEvent(new Event("balanza-listo"));
       bienvenida({ clave: "balanza-bienvenida-v1", pieza: "una pesa, la perilla del cero o una muestra",
         alCerrar: () => T.misterio({ alInvestigar: () => { elegirPractica("monedas"); abrirGuia(true); } }) });
-    }, sinModelo);
+    });
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
 }
@@ -1388,7 +1421,7 @@ addEventListener("keydown", (e) => {
 // solo para capturas y pruebas automáticas
 window.__balanza = {
   // blindaje (pruebas): sonda de la vista 3D recién dibujada y si el campo debe verse en este momento
-  sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
+  tla: () => TLA, sonda3d: () => { TLA.dibujar(escena, camara); return vista3d(performance.now(), true).ultima; },
   campoDebe: () => vigia.debe(),
   E, estado, abrirOcular, cerrarOcular, ponerMuestra, quitarMuestra, ponerRecipiente, moverPesa, moverCero, cargar, limpiarPlatillo, responder,
   abrirGuia, abrirCajon, abrirFoto, abrirRespuesta, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,
