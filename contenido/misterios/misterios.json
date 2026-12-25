@@ -66,7 +66,7 @@
       ]
     },
     {
-      "pieza": "balanza", "conectado": false, "nombre": "Balanza de triple brazo", "archivo": "plantilla/datos-instrumentos/balanza.json",
+      "pieza": "balanza", "conectado": true, "nombre": "Balanza de triple brazo", "archivo": "plantilla/datos-instrumentos/balanza.json",
       "misterio": {
         "titulo": "¿Cuánto pesan diez pesos?",
         "texto": "Traes diez pesos en la bolsa. Puede ser una moneda de diez o diez monedas de un peso. Con las dos compras lo mismo. ¿También pesan lo mismo?"

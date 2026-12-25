@@ -7,7 +7,7 @@
 <link rel="preload" as="image" href="portada.webp" fetchpriority="high">
 <link rel="preload" as="fetch" href="balanza.glb" crossorigin>
 <link rel="preload" as="fetch" href="balanza.json" crossorigin>
-<title>Balanza granataria · demo · Códice Vivo</title>
+<title>Balanza granataria · demo · Amoxtli</title>
 <meta name="description" content="Conoce las partes de la balanza granataria de triple brazo, ajusta el cero y pesa monedas, una piedra y sal como en el laboratorio.">
 <!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio de la balanza -->
 <link rel="stylesheet" href="../kit/demo.css">
@@ -15,6 +15,9 @@
 <!-- interfaz 1.0 «Tinta y vidrio» (docs/adoptar-interfaz.md); el puente se quita cuando el kit la adopte -->
 <link rel="stylesheet" href="../../interfaz/fundamentos.css">
 <link rel="stylesheet" href="../../interfaz/puente.css">
+<link rel="stylesheet" href="../kit/por-que.css">
+<link rel="stylesheet" href="../kit/cuaderno.css">
+<link rel="stylesheet" href="../kit/tlamatini.css">
 <link rel="stylesheet" href="balanza.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -23,8 +26,9 @@
 </script>
 <!-- armado:inicio entrada="balanza.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/balanza.js">
-<link rel="modulepreload" href="armado/parte-CKGGQFDH.js">
+<link rel="modulepreload" href="armado/parte-XZBDL3TU.js">
 <link rel="modulepreload" href="armado/parte-NIOKTJPF.js">
+<link rel="modulepreload" href="armado/parte-GE6O5ZWJ.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./balanza.js" : "./armado/balanza.js");</script>
 <!-- armado:fin -->
 </head>
@@ -35,7 +39,7 @@
   <section id="portada" class="portada">
     <img src="portada.webp" alt="Balanza granataria de triple brazo con su platillo, sus tres pesas corredizas y el fiel" width="720" height="900">
     <div class="portada-texto">
-      <p class="sobre">Códice Vivo · demo</p>
+      <p class="sobre">Amoxtli · demo</p>
       <h1>La balanza granataria</h1>
       <p>Mide la masa con tres pesas que se deslizan: ajusta el cero, pesa una moneda, una piedra o sal, y suma los tres brazos.</p>
       <button id="empezar" class="boton principal" type="button">Empezar</button>
@@ -52,12 +56,13 @@
         <label class="practica-sel">
           <select id="practica" aria-label="Práctica">
             <option value="solido">Pesar un sólido</option>
+            <option value="monedas">Pesar dos monedas</option>
             <option value="polvo">Pesar un polvo</option>
             <option value="caliente">Pesar algo que estuvo al fuego</option>
           </select>
         </label>
         <div class="tema-sel" role="group" aria-label="Estilo"><button type="button" data-tema="a">A</button><button type="button" data-tema="b">B</button></div>
-        <button id="b-laminilla" class="laminilla-btn" type="button" aria-haspopup="dialog">Muestra: ninguna</button>
+        <button id="b-laminilla" class="laminilla-btn" type="button" aria-haspopup="dialog">Muestra</button>
       </div>
     </header>
     <nav id="vistas" class="vistas" aria-label="Acercar a">
@@ -201,6 +206,7 @@
       <h2 id="resumen-titulo">Resumen de la sesión</h2>
       <dl id="resumen-lista" class="resumen-lista"></dl>
       <p class="cajon-nota">Se guarda solo en este dispositivo, sin nombre ni datos personales.</p>
+      <div id="resumen-cuaderno" class="prueba-botones"></div>
       <div class="prueba-botones">
         <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
         <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>
