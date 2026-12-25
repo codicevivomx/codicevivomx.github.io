@@ -291,6 +291,7 @@ let controles;
 const VISTAS = {     // acercamientos: hacia dónde mira, desde qué dirección y cuánto debe caber (m)
   completa: { t: [0, 0.13, 0], d: [1, 0.95, 1], tam: 0.2 },
   completaMesa: { t: [0.01, 0.105, 0.04], d: [1, 0.95, 1], tam: 0.235 },     // en PC la caja y el papel siempre se ven: caben enteros (se había perdido al unir la base)
+  completaCel: { t: [0, 0.15, 0], d: [1, 0.95, 1], caja: [0.2, 0.33] },     // en cel el microscopio cabe del ocular a la base en la franja libre: las pestañas y la tarjeta le tapaban el ocular (25 dic)
   tornillos: { t: [0.03, 0.085, -0.05], d: [1, 0.3, 0.55], tam: 0.14 },
   revolver: { t: [0, 0.155, 0.005], d: [0.35, 0.3, 1], tam: 0.1 },
   platina: { t: [0.015, 0.115, 0], d: [0.5, 1.1, 1], tam: 0.12 },
@@ -312,8 +313,8 @@ function distCaja(w, h) {
 }
 function poseVista(nombre) {
   const lz = renderer.domElement, ancha = lz.clientWidth > lz.clientHeight;      // por el lienzo, no por camara.aspect: en cel la franja libre también es más ancha que alta
-  const v = VISTAS[nombre === "completa" && CON_OBJETOS && ancha ? "completaMesa" : nombre], t = new THREE.Vector3(...v.t);
-  return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(v.tam)), t };
+  const v = VISTAS[nombre !== "completa" ? nombre : !ancha ? "completaCel" : CON_OBJETOS ? "completaMesa" : nombre], t = new THREE.Vector3(...v.t);
+  return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), v.caja ? distCaja(...v.caja) : distPara(v.tam)), t };
 }
 // el microscopio de lado bajo el ocular: caben completos todos sus controles (del revólver al interruptor), mida lo que
 // mida el celular (kit v3: ningún mensaje pide tocar algo que no se ve)
@@ -2021,7 +2022,7 @@ function ajustar() {
 // como si el lienzo midiera solo esa franja (setViewOffset): lo que queda fuera es fondo, nunca el microscopio.
 // En PC la tarjeta de Guíame vive a la izquierda: contada arriba, el microscopio salía chico y las laminillas cortadas. Ahí cuenta de
 // lado (i: el ancho que ocupa) y la mesa se centra en el hueco de su derecha, igual que en kit/camara.js (25 dic).
-const MARCO = { a: 0, b: 0, i: 0, ta: 0, tb: 0, ti: 0, t: 0 }, HUECO = 1.35;
+const MARCO = { a: 0, b: 0, i: 0, ta: 0, tb: 0, ti: 0, t: 0 }, HUECO = 1.35, FRANJA_MIN = 90;
 function marcoMeta() {
   const r = renderer.domElement.getBoundingClientRect();
   if (!r.height || !r.width || E.ojo) return null;
@@ -2035,13 +2036,16 @@ function marcoMeta() {
   const tj = E.modo !== "ocular" && r.width > r.height && $("pasos") && !$("pasos").hidden ? $("pasos").getBoundingClientRect() : null;
   if (tj && tj.width && tj.height && tj.bottom > r.top && tj.top < r.bottom && tj.left - r.left < r.width * 0.2) { const x = tj.right - r.left + 12; if (x > 0 && r.width - x >= Math.max(320, r.width * 0.45)) i = x; }
   const pasos = i ? null : $("pasos");
-  const arriba = E.modo === "ocular" ? [] : [$("vistas"), document.querySelector(".barra"), $("mini"), $("b-ajustes"), pasos];
+  const arriba = E.modo === "ocular" ? [] : [$("vistas"), document.querySelector(".barra"), $("mini"), $("b-ajustes")];
   const abajo = E.modo === "ocular" ? [document.querySelector(".o-barra")]
-    : [document.querySelector(".acciones"), $("pista"), document.querySelector(".zona-conocer"), $("reto-reloj"), pasos];   // la guía, arriba o abajo
+    : [document.querySelector(".acciones"), $("pista"), document.querySelector(".zona-conocer"), $("reto-reloj")];
   for (const el of arriba) { const q = sobre(el); if (q && q.top - r.top < r.height * 0.5) a = Math.max(a, q.bottom - r.top + 6); }
   for (const el of abajo) { const q = sobre(el); if (q && q.bottom - r.top > r.height * 0.5) b = Math.min(b, q.top - r.top - 6); }
-  if (b - a < r.height * 0.3) { a = 0; b = r.height; }
-  if (i) { const alto = Math.min(b - a, (r.width - i) / HUECO), m = (a + b) / 2; a = m - alto / 2; b = m + alto / 2; }      // el hueco de lado es casi cuadrado: la franja se baja para que quepan los lados
+  // la tarjeta de la guía cuenta de un solo lado, el que deje más hueco: en 360 px pasa de la mitad, contaba arriba y abajo y no dejaba franja (25 dic)
+  const g = E.modo === "ocular" ? null : sobre(pasos);
+  if (g) { const bajo = g.bottom - r.top + 6, sobreElla = g.top - r.top - 6; if (b - bajo >= sobreElla - a) a = Math.max(a, bajo); else b = Math.min(b, sobreElla); }
+  if (b - a < FRANJA_MIN) { a = 0; b = r.height; }      // solo si de verdad no queda franja
+  if (i) { const f = Math.min(b - a, (r.width - i) / HUECO), m = (a + b) / 2; a = m - f / 2; b = m + f / 2; }      // el hueco de lado es casi cuadrado: la franja se baja para que quepan los lados
   return { a, b, i };
 }
 function proyectar() {
@@ -2158,7 +2162,7 @@ function iniciar() {
   controles.addEventListener("start", () => { orbitado = true; });
   // kit v3: la cámara no se pierde (límites, doble toque → vista completa, rescate si queda dentro o pegada a una pieza)
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA("completa"),
-    lejos: () => Math.max(...Object.keys(VISTAS).filter((n) => n !== "completaMesa" && (n !== "mesa" || vistaNormal === "mesa")).map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
+    lejos: () => Math.max(...Object.keys(VISTAS).filter((n) => n !== "completaMesa" && n !== "completaCel" && (n !== "mesa" || vistaNormal === "mesa")).map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
     activo: () => E.modo === "normal" && !viaje && !gesto && !E.ojo, libre: (ev) => !controlEn(ev) && !(E.conocer && parteEn(ev)) });
   irA("completa", true);
   conectarToques();

@@ -858,3 +858,10 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 /* PC y proyector: el aviso va entre el título y «Ajustes», no encima del título */
 @media (min-aspect-ratio: 1/1) and (min-width: 1280px) { .escena .aviso { left: 340px; right: 650px; width: auto; } }
 @media (min-aspect-ratio: 1/1) and (min-width: 1600px) { .escena .aviso { left: 440px; right: 810px; } }
+/* 25 dic: en un cel bajito (360 × 640, y menos dentro de una unidad) la tarjeta de Guíame no dejaba dónde ver el microscopio. Mientras está
+   abierta, las pestañas se van (la guía acerca sola) y la tarjeta suelta su barra (arriba ya dice «Paso 1 de 13»); minimizada o cerrada, regresan */
+@media (max-width: 599px) and (max-height: 680px) and (orientation: portrait) {
+  #app:has(.laminilla-btn):has(.pasos:not([hidden]):not(.minimizada)) .vistas { display: none; }
+  #app:has(.laminilla-btn) .pasos:not([data-lado="abajo"]):not(.minimizada) { top: calc(var(--barra-abajo, 0px) + 8px); }
+  #app:has(.laminilla-btn) .pasos:not(.minimizada) .pasos-barra { display: none; }
+}
