@@ -2705,4 +2705,4 @@ contados en la evidencia» (separación) y «fuera de la flama el alambre se enf
     Propuesta: no tocar las mallas; invertir el signo de `raiz.scale` en `crearManos`, un solo lugar. El punto de agarre ya sigue ese signo; los ejes de las posturas (`cv_*_eje`) y `LADO`, en `orientarEje`, no lo siguen: hay que reflejarlos.
     Después hay que volver a ver cada pieza con mano, porque el pulgar cambia de lado en todos los agarres. F ya intercambió los lados en su prototipo: si se corrige el kit, F quita su intercambio.
 32. **A D, `kit/paneles.js`: un aviso tapa la instrucción de Guíame (24 dic, visto en la balanza a 412).** `acomodarAviso` solo respeta `.paso-texto` cuando la tarjeta trae `data-tlamatini`; en los demás pasos el aviso cae sobre el texto.
-    En la balanza se resolvió con la clase `lectura` en `#paso-texto`, sin tocar el kit. Si se confirma en Chrome, conviene quitar esa condición en el kit para todas las piezas.
+    **Resuelto por D en la base (`605896a9`):** los avisos respetan el texto de todo paso.
