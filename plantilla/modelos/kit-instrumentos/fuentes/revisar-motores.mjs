@@ -9,7 +9,7 @@
 // No pone en rojo: es un tablero. En GitHub escribe la tabla en el resumen de la corrida (GITHUB_STEP_SUMMARY).
 // Autoprueba al final: si el mechero deja de salir con Tlahcuilo, Ollin y Caquiztli conectados (o el microscopio con Maitl), el revisor está roto y falla.
 import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 const RAIZ = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos"), KIT = join(RAIZ, "kit");
 const lee = (f) => { try { return readFileSync(f, "utf8"); } catch { return ""; } };
@@ -30,10 +30,14 @@ function leerPagina(dir) {
   const html = lee(join(dir, "index.html"));
   const entradas = [...html.matchAll(/entrada="([^"]+\.js)"|<script[^>]+type="module"[^>]+src="([^"]+\.js)"/g)].map((m) => m[1] || m[2]).filter((e) => !/^https?:/.test(e));
   const vistos = new Set(), cola = entradas.map((e) => resolve(dir, e)), kit = [];
+  const casa = join(RAIZ, relative(RAIZ, dir).split(sep)[0]);
   let codigo = "";
   const mira = (/** @type {string} */ s, /** @type {string} */ desde) => {
     codigo += "\n" + s;
-    for (const m of s.matchAll(/import\s+(?:([^"']*?)\s+from\s+)?["'](\.[^"']+)["']/g)) {
+    // los que se piden al tocar algo, import("./x.js"): también son código de la página. Los de los comentarios (tipos) no cuentan,
+    // ni los de otra pieza: separación pide la flama del mechero y no por eso está conectada a su motor
+    const alTocar = [...s.replace(/\/\*[^]*?\*\//g, "").matchAll(/(\{[^{}]*\}\s*=\s*await\s+)?\bimport\(\s*["'](\.[^"']+)["']\s*\)([^;\n]{0,120})/g)].map((m) => ["", `${m[1] || ""} ${m[3]}`, m[2]]).filter((m) => [KIT, casa].some((c) => resolve(desde, m[2]).startsWith(c + sep)));
+    for (const m of [...s.matchAll(/import\s+(?:([^"']*?)\s+from\s+)?["'](\.[^"']+)["']/g), ...alTocar]) {
       const dest = resolve(desde, m[2]);
       if (dest.startsWith(KIT)) { const archivo = relative(KIT, dest).replace(/\\/g, "/"); kit.push({ archivo, nombres: m[1] || "" }); if (/^pieza\/|^pieza\.js$/.test(archivo)) cola.push(dest); }      // el molde: sus conectores se siguen por dentro
       else if (/\.js$/.test(dest)) cola.push(dest);
