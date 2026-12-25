@@ -2,7 +2,7 @@
 import { ic } from "../interfaz/iconos.js";
 import { movimientoReducido } from "../interactivos/kit/ajustes.js";
 
-const $ = (id) => document.getElementById(id), quieto = movimientoReducido(), ancha = matchMedia("(min-width: 900px) and (min-aspect-ratio: 1/1)");
+const $ = (id) => document.getElementById(id), quieto = movimientoReducido(), ancha = matchMedia("(min-width: 640px) and (min-aspect-ratio: 1/1)");
 const tope = (v) => Math.min(1, Math.max(0, v)), suave = (v) => { v = tope(v); return v * v * (3 - 2 * v); };
 const FUNDE = 70, PASO = 90;                                   // en centésimas de pantalla, como en muestra.css
 const TRAMOS = [0, 3, 6.5, 12.5, 19];                          // en qué segundo del clip empieza cada paso; los pone fuentes/graba-probeta.mjs
@@ -11,19 +11,21 @@ const [noche, agua] = $("cielo").children, prueba = document.querySelector(".pru
 $("arriba").innerHTML = ic("regresar"); $("regresa").innerHTML = ic("regresar");
 
 // ---- los clips se piden cuando el acto ya casi llega: lo primero que baja es la portada
-function pide(v) { if (v.src) return; const c = v.dataset.clip, t = v === dentro ? (ancha.matches ? "h" : "v") : ancha.matches ? "pc" : "cel"; v.poster ||= c.endsWith("-") ? `${c}${t}.webp` : ""; v.src = c.endsWith("-") ? `${c}${t}.mp4` : c; v.preload = "auto"; }
+function pide(v) { let c = v.dataset.clip; if (v.src || !c) return; if (c.endsWith("-")) c += (v === dentro ? (ancha.matches ? "h" : "v") : ancha.matches ? "pc" : "cel") + ".mp4"; v.poster = c.replace(/mp4$/, "webp"); v.preload = "auto"; v.src = c; }
 ancha.addEventListener("change", () => { for (const v of [prueba, dentro]) { v.removeAttribute("src"); v.removeAttribute("poster"); pide(v); } paso = -1; mira(); });
 const anda = (v, si) => { if (!v.src) return; if (si && !quieto) v.play().catch(() => {}); else v.pause(); };
 
 // ---- los cinco pasos son una sola toma: al avanzar sigue corriendo; si se brinca, se funde
-let paso = -1, fin = 0, salto = 0;
+let paso = -1, fin = 0, salto = 0, vez = 0;
+/** lleva la toma a un segundo y avisa cuando ya se ve ese cuadro */
+const lleva = (t, luego) => { const va = () => { prueba.addEventListener("seeked", luego, { once: true }); prueba.currentTime = t; }; if (prueba.readyState) va(); else prueba.addEventListener("loadedmetadata", va, { once: true }); };
 function cambia(i) {
   const antes = paso; paso = i; LIS.forEach((l, k) => l.classList.toggle("puesto", k === i)); MARCAS.forEach((m, k) => m.classList.toggle("ya", k <= i));
-  dentro.classList.toggle("puesta", i === 4); anda(dentro, i === 4); prueba.classList.toggle("puesta", i < 4); clearTimeout(salto); if (i === 4) { prueba.pause(); return; }
+  dentro.classList.toggle("puesta", i === 4); anda(dentro, i === 4); prueba.classList.toggle("puesta", i < 4); clearTimeout(salto); if (i === 4) { vez++; prueba.pause(); return; }
   fin = TRAMOS[i + 1] - 0.15; const t = prueba.currentTime, sigue = !quieto && i === antes + 1 && TRAMOS[i] - t < 1.2 && t < fin;
-  const va = () => { prueba.classList.add("puesta"); anda(prueba, true); };
+  const yo = ++vez, va = () => { if (yo !== vez) return; prueba.classList.add("puesta"); anda(prueba, true); };
   if (sigue || (antes < 0 && i === 0 && !quieto)) return va();
-  prueba.classList.remove("puesta"); salto = setTimeout(() => { prueba.currentTime = quieto ? fin : TRAMOS[i]; prueba.addEventListener("seeked", va, { once: true }); }, antes < 0 ? 0 : 260);
+  prueba.classList.remove("puesta"); salto = setTimeout(() => lleva(quieto ? fin : TRAMOS[i], va), antes < 0 ? 0 : 260);
 }
 prueba.addEventListener("timeupdate", () => { if (prueba.currentTime >= fin) prueba.pause(); });
 

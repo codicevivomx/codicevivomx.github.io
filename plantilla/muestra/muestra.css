@@ -1,6 +1,6 @@
 /* Muestra de Amoxtli. Un solo fondo (#cielo) que se va tiñendo al bajar y actos que se funden en su lugar: ninguna sección trae su propia caja de color,
    así no hay raya que cortar (docs/interfaz.md, «Nada de cortes duros»). --v: cuánto se ve cada acto; lo pone muestra.js. Colores y botones: ../interfaz/ */
-:root { --funde: 70lvh; }
+:root { --funde: 70lvh; --barra: 60px; }
 /* la portada se queda quieta un tramo más: ahí se hace de noche encima de ella */
 #viaje { min-height: calc(max(100lvh, 540px) + 190lvh + var(--funde)); } #viaje:has(#lienzo[hidden]) { min-height: calc(max(100lvh, 540px) + var(--funde)); }
 #cielo { position: fixed; inset: 0; height: 100lvh; z-index: 1; pointer-events: none; } #cielo i { position: absolute; inset: 0; opacity: 0; }
@@ -35,18 +35,18 @@
 #velo { position: fixed; inset: 0; z-index: 20; background: #0c1224; opacity: 0; pointer-events: none; transition: opacity .4s; } #velo.puesto { opacity: 1; }
 #practica { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: #fff; overflow: hidden; } #practica::backdrop { background: none; }
 #practica iframe, #practica::before { content: ""; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .6s; } #practica::before { background: #0a1220; }
-#practica iframe { top: calc(60px + env(safe-area-inset-top)); height: calc(100% - 60px - env(safe-area-inset-top)); } #practica.lista iframe, #practica.lista::before { opacity: 1; }
+#practica iframe { top: calc(var(--barra) + env(safe-area-inset-top)); height: calc(100% - var(--barra) - env(safe-area-inset-top)); } #practica.lista iframe, #practica.lista::before { opacity: 1; }
 #regresa { position: absolute; z-index: 2; left: 12px; top: calc(8px + env(safe-area-inset-top)); } #aviso-p { position: absolute; left: 20px; right: 20px; bottom: max(96px, env(safe-area-inset-bottom)); text-align: center; font-weight: 650; text-shadow: 0 1px 8px #0a1220; } .lista #aviso-p { display: none; }
-.abierta { overflow: hidden; } .abierta .capa2 { opacity: 0; } .capa2 { transition: opacity .4s; }
+.abierta body { overflow: hidden; } .abierta .capa2 { opacity: 0; } .capa2 { transition: opacity .4s; }
 
 /* ---------------------------------------------------------------- PC y proyector: la escena de un lado y el texto del otro, como en la portada */
-@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+@media (min-width: 640px) and (min-aspect-ratio: 1/1) {
   .acto.ax { --e: 1.05; } .acto .capa2 { padding: 0 var(--aire); justify-content: center; align-items: flex-start; height: 100svh; }
   .dibujo { width: auto; height: 100%; -webkit-mask-image: linear-gradient(90deg, #000 62%, #0000 99%); mask-image: linear-gradient(90deg, #000 62%, #0000 99%); }
   #curiosidad .capa2 { padding-left: calc(100lvh * .73 + 2vw); } #curiosidad .boceto { position: absolute; right: var(--aire); bottom: 22px; }
-  .dice h2 { font-size: clamp(44px, 4.6vw, 96px); } .dice p, .dice li p { font-size: calc(21px * var(--e)); max-width: 26em; } #como .dice { width: min(40%, 34em); } #como h2 { font-size: calc(20px * var(--e)); } .dice h3 { font-size: clamp(42px, 4.2vw, 88px); } #como .capa2 { gap: 34px; }
-  .prueba { inset: 0; height: 100%; aspect-ratio: auto; -webkit-mask-image: linear-gradient(90deg, #0000 24%, #000 52%); mask-image: linear-gradient(90deg, #0000 24%, #000 52%); } .dentro { -webkit-mask-image: linear-gradient(90deg, #0000 16%, #000 66%); mask-image: linear-gradient(90deg, #0000 16%, #000 66%); }
+  .dice h2 { font-size: clamp(28px, min(4.6vw, 9vh), 96px); } .dice p, .dice li p { font-size: calc(21px * var(--e)); max-width: 26em; } #como .dice { width: min(40%, 34em); } #como h2 { font-size: calc(20px * var(--e)); } .dice h3 { font-size: clamp(28px, min(4.2vw, 8.5vh), 88px); } #como .capa2 { gap: 34px; }
+  .prueba { inset: var(--barra) 0 0; height: calc(100% - var(--barra)); aspect-ratio: auto; -webkit-mask: linear-gradient(90deg, #0000 24%, #000 52%), linear-gradient(#0000, #000 14%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000 24%, #000 52%), linear-gradient(#0000, #000 14%); mask-composite: intersect; } .dentro { -webkit-mask-image: linear-gradient(90deg, #0000 16%, #000 66%); mask-image: linear-gradient(90deg, #0000 16%, #000 66%); }
   #abre { padding-inline: 1.8em; } #arriba, #regresa { left: 18px; }
 }
-@media (min-width: 1700px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax { --e: 1.4; } .acto .boceto { font-size: 20px; } #practica iframe { top: 84px; height: calc(100% - 84px); } } @media (min-width: 2500px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax { --e: 1.85; } #practica iframe { top: 108px; height: calc(100% - 108px); } }
+@media (min-width: 1700px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax { --e: 1.4; } .acto .boceto { font-size: 20px; } :root { --barra: 84px; } } @media (min-width: 2500px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax { --e: 1.85; } :root { --barra: 108px; } }
 @media (prefers-reduced-motion: reduce) { .dice li, .dice li.puesto { translate: 0 0; transition: opacity .2s; } }

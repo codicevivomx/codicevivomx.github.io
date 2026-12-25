@@ -22,7 +22,7 @@ Reemplaza `clips/tlacuache.webp` y `clips/tlacuache.mp4` con el mismo nombre. Si
 
 ## Sin fuente
 
-«Se cuenta que un tlacuache fue por el fuego y lo compartió»: **verificar** la fuente antes de mostrarlo a alumnos.
+«En varios pueblos de México se cuenta que un tlacuache fue por el fuego y lo compartió»: **verificar** antes de mostrarlo a alumnos. Candidatas, encontradas por búsqueda y **aún sin leer**: Alfredo López Austin, *Los mitos del tlacuache* (UNAM); *Revista Digital Universitaria* de la UNAM, vol. 25 núm. 3 (dice que el relato cambia según el lugar o el pueblo); cuaderno del tlacuache de la CNDH (`hist.cndh.org.mx`, `tlacuache_esp.pdf`), donde lo lleva en la cola, como en el dibujo. En la versión wixárika lo lleva en la bolsa: no mezclarlas.
 
 ## Atajos conocidos
 
