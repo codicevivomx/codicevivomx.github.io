@@ -53,6 +53,10 @@
 
 - **Chrome de las pruebas, callado (orden de Gato, 24 dic):** `abrirChrome` agrega siempre `--mute-audio` en `chrome-temporal.mjs`; también `taller/fuentes/captura.sh` y `herramientas-heroe.sh`. Solo calla las bocinas. `microscopio/fuentes/empaquetar-usb.mjs` no lo lleva a propósito: es el lanzador de la escuela y dejaría sin sonido al alumno. Falta correr `probar-sonido.mjs` con el cambio.
 - **En curso (24 dic, 17:46), sin subir hasta verlo en Chrome:** los tres defectos de abajo, en `kit/demo.css` y `kit/paneles.js`, con `bateria-base.mjs sonido paneles mechero balanza` en la fila. El aviso ya pasó en 6 piezas; la × falló en la prueba y se repite esperando a que llegue a su lugar. Va también el arreglo de C para que «Prepárate» no tape el paso 1 del mechero a 360 × 640.
+- **Manos, izquierda y derecha (decisión de Gato, 24 dic):** la malla es una izquierda. Lo corrige A en `kit/manos.js`, en rama suya, sin tocar mallas y con prueba automática. D lo une cuando A avise con su commit y le dice a todos que lo tomen. Nadie más voltea manos en su pieza.
+  - En la base usan `crearManos`: mechero y separación (dos manos), balanza y la mesa «agarres» de Maitl.
+  - Al unir: `npm run armar` y `bateria-base.mjs mano agarres360 agarres390 agarres1280 mechero balanza` más la prueba nueva de A. Separación la revisa C en su rama.
+  - Después de unir: F quita su intercambio en el mismo momento en que tome el cambio, ni antes ni después; C vuelve a ver a tamaño completo cada agarre de mechero, separación y balanza.
 - **Siguiente turno, después de los paneles:** `probar-tlahcuilo.mjs` sobre `ronda-4` (no se corrió para la base). A ve en su rama «con la luz apagada, el cono se apaga» en MAL, en deluxe, y pregunta si también sale aquí.
 - Tlahcuilo 1.3.0 a 1.4.1: A lo vio en Chrome (`motores/microscopio-seis`, `b6a9a1fe`) y pide no unirlo: orilla de la piedra a escalones y azul parejo dentro de la flama.
 - Pedido de G, sin prisa: que el número no se separe de su unidad al cambiar de renglón («20 / mL») en Guíame, avisos y tarjetas de reto: espacio duro al pintar el texto, una sola función en el kit. `kit/guiame.js` es de E: se acuerda con E.
