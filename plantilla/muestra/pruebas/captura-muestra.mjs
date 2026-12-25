@@ -6,12 +6,18 @@ import { appendFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSyn
 import { arrancar } from "../../modelos/kit-instrumentos/fuentes/probador.mjs"; import { juega } from "./juega-probeta.mjs";
 const [salida, orden] = process.argv.slice(2); mkdirSync(salida, { recursive: true }); const A = await arrancar({ raiz: fileURLToPath(new URL("../../..", import.meta.url)), puerto: 8056, salida, gpu: true }), t0 = Date.now();
 const dice = (...x) => { console.log(...x); appendFileSync(join(salida, "registro.txt"), x.join(" ") + "\n"); }, jpg = async () => Buffer.from((await A.cdp("Page.captureScreenshot", { format: "jpeg", quality: 90 })).result.data, "base64");
+// La grabación: Chrome manda cada cuadro que pinta. Con fotos seguidas salía a tirones y movía los toques.
+async function graba(dir) {
+  rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true }); const p = (await (await fetch("http://127.0.0.1:9392/json")).json()).find((x) => x.type === "page"), ws = new WebSocket(p.webSocketDebuggerUrl), C = []; let id = 0;
+  const manda = (method, params = {}) => ws.send(JSON.stringify({ id: ++id, method, params })); await new Promise((r) => ws.addEventListener("open", r));
+  ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (m.method !== "Page.screencastFrame") return; manda("Page.screencastFrameAck", { sessionId: m.params.sessionId }); writeFileSync(join(dir, String(C.length).padStart(4, "0") + ".jpg"), Buffer.from(m.params.data, "base64")); C.push(m.params.metadata.timestamp * 1000); });
+  manda("Page.startScreencast", { format: "jpeg", quality: 88 }); return { C, async para() { manda("Page.stopScreencast"); await A.w(300); ws.close(); } };
+}
 async function una(T) {
   A.consola.length = 0; const w = T.w || 433, h = T.h || 936, dir = join(salida, T.n + "-cinta"); await A.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: T.quieto ? "reduce" : "no-preference" }] });
-  const C = [];
   try {
     const a0 = Date.now(); await A.abrir("plantilla/muestra/index.html" + (T.consulta || ""), { ancho: w, alto: h, movil: T.movil ?? w < 700, dpr: T.dpr || (w < 700 ? 2 : 1), listo: "!!window.__muestra" }); dice(T.n, "lista en", Date.now() - a0, "ms · primer dibujo", await A.evalua("Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0)"), "ms");
-    let corre = !!T.cinta; const toma = (async () => { if (!corre) return; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true }); while (corre) { const t = Date.now(); const j = await jpg(); writeFileSync(join(dir, String(C.length).padStart(4, "0") + ".jpg"), j); C.push(t); } })();
+    const toma = T.cinta ? await graba(dir) : null, C = toma?.C || [];
     const foto = async (n) => writeFileSync(join(salida, `${T.n}-${n}.jpg`), await jpg());
     for (const [que, a, b] of T.pasos) {
       if (que === "espera") await A.w(a * 1000);
@@ -22,11 +28,11 @@ async function una(T) {
       else if (que === "foto") await foto(a);
       else if (que === "juega") await juega(A, foto, dice);
     }
-    corre = false; await toma;
+    await toma?.para();
     if (C.length > 2) { writeFileSync(join(dir, "lista.txt"), C.map((t, i) => `file '${String(i).padStart(4, "0")}.jpg'\nduration ${(((C[i + 1] ?? t + 60) - t) / 1000).toFixed(3)}`).join("\n")); const r = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-i", join(dir, "lista.txt"), "-vf", "fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-crf", "22", "-preset", "fast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(salida, T.n + ".mp4")]); dice("  cinta:", C.length, "cuadros en", ((C.at(-1) - C[0]) / 1000).toFixed(1), "s", String(r.stderr).slice(0, 300)); }
     dice("  ", JSON.stringify(await A.evalua("JSON.stringify(__muestra.ver())")));
   } catch (e) { dice(T.n, "FALLA", e.message.slice(0, 700)); }
   if (A.consola.length) dice("  consola:", [...new Set(A.consola)].slice(0, 6).join(" | ").slice(0, 1500));
 }
-let visto = 0, ocioso = Date.now(); while (Date.now() - t0 < 480000 && Date.now() - ocioso < 50000) { const m = statSync(orden).mtimeMs; if (m !== visto) { visto = m; let L = []; try { L = JSON.parse(readFileSync(orden, "utf8")); } catch { dice("orden mal escrita"); } for (const T of L) await una(T); dice("LISTO", new Date().toISOString().slice(11, 19)); ocioso = Date.now(); } await A.w(700); }
+let visto = 0, ocioso = Date.now(); while (Date.now() - t0 < 480000 && Date.now() - ocioso < (+process.env.OCIO || 50000)) { const m = statSync(orden).mtimeMs; if (m !== visto) { visto = m; let L = []; try { L = JSON.parse(readFileSync(orden, "utf8")); } catch { dice("orden mal escrita"); } for (const T of L) await una(T); dice("LISTO", new Date().toISOString().slice(11, 19)); ocioso = Date.now(); } await A.w(700); }
 await A.cerrar?.(); process.exit(0);
