@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
 
 const RAIZ = fileURLToPath(new URL("../../../", import.meta.url)), SAL = process.argv[2], ANCHOS = (process.argv[3] || "390").split(",").map(Number), CALIDAD = process.argv[4] || "ligera";
-const ALTO = { 360: 640, 390: 844, 412: 915, 433: 936 };
+const ALTO = { 360: 640, 390: 844, 412: 915, 433: 936, 1366: 768, 1920: 1080 };
 const A = await arrancar({ raiz: RAIZ, salida: SAL, puerto: 8074, gpu: process.env.GPU !== "0" });
 let mal = 0;
 const revisa = (n, ok, d = "") => { console.log(`${ok ? "bien" : "MAL "} · ${n}${d !== "" ? " · " + d : ""}`); if (!ok) mal++; };
@@ -25,10 +25,12 @@ const responde = async (t) => { const c = JSON.parse(await A.evalua(`(()=>{const
 const pregunta = async (n) => { const r = JSON.parse(await A.evalua(`(()=>{const c=document.querySelector("#pregunta > :not([hidden])"),k=c.getBoundingClientRect(),b=[...c.querySelectorAll("button")].map((x)=>x.getBoundingClientRect());return JSON.stringify({botones:b.length,bajo:Math.round(Math.min(...b.map((x)=>x.height))),fuera:k.left<0||k.right>innerWidth||k.bottom>innerHeight,alto:+(k.height/innerHeight).toFixed(2)})})()`)); revisa(`${n}: cabe, tres botones de 44 px y no tapa el viaje`, r.botones === 3 && r.bajo >= 44 && !r.fuera && r.alto < 0.42, JSON.stringify(r)); };
 
 for (const ancho of ANCHOS) {
-  const alto = ALTO[ancho], url = `interactivos/entrar-celula/index.html?calidad=${CALIDAD}`, op = { ancho, alto, dpr: 3, movil: true, listo: "!!window.__entrar" }, N = (t) => `${ancho} · ${t}`;
+  const alto = ALTO[ancho], url = `interactivos/entrar-celula/index.html?calidad=${CALIDAD}`, op = { ancho, alto, dpr: ancho > 900 ? 1 : 3, movil: ancho <= 900, listo: "!!window.__entrar" }, N = (t) => `${ancho} · ${t}`;
   await A.abrir(url, op); await pantalla(N("portada"));
   revisa(N("el 3D no se pide hasta tocar"), !(await A.evalua('performance.getEntriesByType("resource").some(r=>/\\.glb|campo-/.test(r.name))')));
-  await toca("#b-haz"); let s = await espera((x) => x.etapa === "viaje", 60000); revisa(N("abre el microscopio"), s.etapa === "viaje"); await pantalla(N("microscopio"));
+  // el sonido: se cuenta lo que de verdad se manda a tocar (Chrome va callado en las pruebas, pero el audio corre igual)
+  await A.evalua('(()=>{window.__au={ctx:[],suenan:0};const C=window.AudioContext;window.AudioContext=class extends C{constructor(...a){super(...a);__au.ctx.push(this)}};const f=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){__au.suenan++;return f.apply(this,a)};return true})()');
+  await toca("#b-haz"); let s = await espera((x) => x.etapa === "viaje", 60000); revisa(N("abre el microscopio"), s.etapa === "viaje"); { const au = JSON.parse(await A.evalua('JSON.stringify(__au.ctx.map((c)=>c.state))')); revisa(N("el primer toque enciende el sonido"), au.includes("running"), au.join(",") || "sin audio"); } await pantalla(N("microscopio"));
   await A.arrastrar(ancho / 2, alto * 0.55, 0, -alto * 0.1, 8, 25); await A.w(500); s = await estado(); revisa(N("un arrastre corto acerca un poco y ahí se queda"), s.etapa === "viaje" && s.p > 0.05 && s.p < 0.3, s.p.toFixed(2));
   await A.arrastrar(ancho / 2, alto * 0.6, 0, -alto * 0.45, 16, 25); s = await espera((x) => x.etapa === "campo"); revisa(N("el dedo lleva al lente"), s.etapa === "campo" && s.p === 1);
   revisa(N("llega borroso"), !s.nitido); await pantalla(N("campo borroso"));
@@ -52,6 +54,7 @@ for (const ancho of ANCHOS) {
   { const [x, y] = await centro("#b-haz"); await A.arrastrar(x, y, 0, -40, 6, 25); await A.w(800); s = await estado(); revisa(N("la gota apenas movida regresa a su lugar"), s.gota.donde === "casa" && !s.pregunta && !s.modo, s.gota.donde);
     await A.arrastrar(x, y, 0, -alto * 0.55, 16, 25); s = await espera((q) => q.pregunta === "sal" && q.gota.donde === "arriba", 4000); revisa(N("llevada arriba con el dedo, pregunta antes de caer"), s.pregunta === "sal" && s.gota.donde === "arriba" && !s.modo); await foto(`${ancho}-c00-pregunta`); await pregunta(N("pregunta de la sal")); }
   await responde("Se hincha"); s = await espera((x) => x.bano > 0.35, 8000); revisa(N("la gota cae afuera y rodea antes de que el agua salga"), s.bano > 0.35 && s.V > 0.97, `rodea ${s.bano?.toFixed(2)} · V ${s.V.toFixed(2)}`); await foto(`${ancho}-c0-rodea`);
+  { const n = await A.evalua("__au.suenan"); revisa(N("la gota suena al caer"), n > 0, `${n} sonidos desde el principio`); }
   s = await espera((x) => x.V < 0.9, 20000); revisa(N("con sal, el agua sale"), s.V < 0.9 && s.modo === "sal", s.V.toFixed(2)); await foto(`${ancho}-c-sale`);
   s = await espera((x) => x.modo === "seca", 30000); revisa(N("la membrana se despega"), s.modo === "seca" && s.V < 0.6 && s.T > 0.4, `V ${s.V.toFixed(2)}`); await pantalla(N("despegada")); await foto(`${ancho}-d-seca`);
   revisa(N("compara lo que dijo y da el porqué"), /^Predijiste: Se hincha\. Afuera había más sal/.test(s.comparo), s.comparo);
