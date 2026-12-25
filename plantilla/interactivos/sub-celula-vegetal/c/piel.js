@@ -172,19 +172,22 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
       const kr = [W, H, acerca < 0.02, conLetra()].join("|");
       if (kr !== firmaRotulos) {
         firmaRotulos = kr;
-        const v0 = vista(0), puestos = [];
+        const v0 = vista(0), puestos = [], r = caja.getBoundingClientRect(), o = document.querySelector(".ocular-caja")?.getBoundingClientRect();
+        const libre = r.left - (o && o.right <= r.left + 1 ? o.right : 0);           // lo que hay libre a la izquierda de la mesa: hasta el ocular (PC) o la orilla (cel)
         for (const c of [...chips].sort((a, b) => aRender(...b.en)[1] - aRender(...a.en)[1])) {   // de abajo hacia arriba
-          c.el.hidden = acerca >= 0.02; if (c.el.hidden) continue;
+          c.el.style.display = ""; c.el.hidden = acerca >= 0.02; if (c.el.hidden) continue;
           const p = aRender(c.en[0], c.en[1], c.en[2]), x = (p[0] - v0.x) * v0.s + (c.frasco ? 1 : 0), y = (p[1] - v0.y) * v0.s;
           c.el.style.whiteSpace = "nowrap"; c.el.style.maxWidth = "none";
           const renglon = c.el.offsetHeight;                                          // lo que mide con un solo renglón
-          c.el.style.whiteSpace = ""; c.el.style.maxWidth = Math.max(44, x - 2).toFixed(0) + "px";   // si no cabe en un renglón, se parte en dos
-          c.el.style.left = Math.max(x, c.el.offsetWidth + 2).toFixed(1) + "px";
+          c.el.style.whiteSpace = ""; c.el.style.maxWidth = Math.max(44, x + libre - 4).toFixed(0) + "px";   // si no cabe en un renglón, se parte en dos
+          c.el.style.left = Math.max(x, c.el.offsetWidth + 2 - libre).toFixed(1) + "px";
           // el del frasco baja un renglón desde la esquina (si se partió en dos, crece hacia arriba para no pisar al de abajo)
           const w = c.el.offsetWidth, h = c.el.offsetHeight, der = parseFloat(c.el.style.left); let top = c.frasco ? y + 1 + renglon - h : y - h;
           for (const q of puestos) if (q.der > der - w && der > q.der - q.w && top + h > q.top - 1 && top < q.top + q.h) top = q.top - 1 - h;   // si pisa al de abajo, sube
           c.el.style.top = top.toFixed(1) + "px"; puestos.push({ der, w, h, top });
         }
+        const caben = puestos.every((q) => q.top >= 0 && q.top + q.h <= H + 1);           // mesa muy chica con letra grande: mejor ninguno que a medias (los botones ya traen los nombres)
+        for (const c of chips) c.el.style.display = caben ? "" : "none";
       }
     },
   };
