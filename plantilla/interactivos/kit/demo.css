@@ -635,7 +635,8 @@ html[data-tema="b"] .reto-op[data-res="bien"]::before { color: #6fcf97; }
   touch-action: none; cursor: ew-resize; border-radius: 12px; }
 .kit-lupa[role="img"] { cursor: default; }
 .kit-lupa:focus-visible { outline: 3px solid var(--anil); outline-offset: 2px; }
-@media (min-aspect-ratio: 1/1) { .kit-lupa { left: auto; right: 24px; width: min(460px, 44vw); bottom: 96px; } }
+@media (min-aspect-ratio: 1/1) { .kit-lupa { left: auto; right: 364px; width: min(460px, 44vw); bottom: 96px; } }      /* 340 px del panel + 24 */
+@media (min-aspect-ratio: 1/1) and (min-width: 1600px) { .kit-lupa { right: 484px; } }
 /* §15: en la barra solo va lo de la lección; lo que en la vida real es un control del instrumento (la luz) se hace en el
    3D y su botón vive en «Controles alternativos», que ocupa el mismo lugar de la barra y se abre hacia arriba */
 /* 16 dic: el panel se mide contra la barra (.acciones), no contra su botón: abierto desde el botón se salía por la derecha
@@ -812,4 +813,10 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 .aviso-x { width: 40px; height: 40px; right: 2px; }
 .pasos-barra { min-height: 40px; }
 .cajon-panel > .cerrar { z-index: 2; background: var(--papel); box-shadow: 0 0 0 1px var(--linea); }
+/* 24 dic: la × no tapa lo que se lee (la vieron C y G en celular). Arriba, el título reserva su alto; al bajar, el contenido pasa detrás de una franja
+   (kit/paneles.js pone «bajado») */
+.cajon-panel > h2 { min-height: 40px; }
+.cajon-panel { scroll-padding-top: 64px; }
+.cajon-panel.bajado::before { content: ""; position: sticky; display: block; top: -18px; z-index: 1; height: 60px; margin: -18px -16px -42px; background: var(--papel);
+  box-shadow: 0 1px 0 var(--linea); }
 .escena .aviso { padding-right: 46px; }

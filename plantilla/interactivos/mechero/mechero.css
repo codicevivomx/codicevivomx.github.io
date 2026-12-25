@@ -6,6 +6,8 @@
 .preparar, .m-alternativos { position: absolute; top: calc(var(--arriba) + 178px); z-index: 4; color: var(--tinta); }
 .preparar { left: 10px; max-width: calc(50vw - 16px); }
 .m-alternativos { right: 10px; }
+/* si el letrero de estado se va a dos renglones, las vistas bajan (kit/demo.css) y estos dos bajan con ellas */
+@media (max-width: 599px) { .preparar, .m-alternativos { top: max(calc(var(--arriba) + 178px), calc(var(--barra-abajo, 0px) + 56px)); } }
 .preparar summary, .m-alternativos summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px;
   padding: 0 12px; border-radius: var(--r-control); font: 600 var(--t-chica) var(--ui); background: var(--v-denso); border: 0;
   color: var(--v-tinta); box-shadow: var(--v-sombra); }
@@ -118,3 +120,5 @@
 #resumen-cuaderno { margin-bottom: 8px; }
 .tiempo-reloj { padding: 6px 12px; border-radius: var(--r-chico); background: var(--hoja); border: 1px solid var(--raya);
   color: var(--tinta); font: 700 var(--t-chica) var(--ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* 24 dic: en celular bajo, la lista de «Prepárate» en dos columnas: en cuatro renglones tapaba el paso 1 de Guíame (arreglo de C) */
+@media (max-width: 599px) and (max-height: 700px) { .escena .preparar-lista { grid-template-columns: 1fr 1fr; width: calc(100vw - 24px); } .escena .preparar-lista button { padding-right: 6px; } }

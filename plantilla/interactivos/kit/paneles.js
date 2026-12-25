@@ -29,7 +29,7 @@ function salirDeConocer() {
 }
 
 // ---- avisos: al primer hueco donde no tapen nada que se toca o se lee
-const ESTORBA = "button, summary, input, select, output, [role=status], [role=slider], [role=toolbar], .lectura, .estado, .barra-estado, [data-tlamatini] .paso-texto";
+const ESTORBA = "button, summary, input, select, output, [role=status], [role=slider], [role=toolbar], .lectura, .estado, .barra-estado, .paso-texto";      // 24 dic: el texto de todo paso, no solo el de Tlamatini (lo vio G a 390 px)
 function acomodarAviso(a) {
   if (!CEL() || !visible(a) || a.closest(".portada, dialog, .cajon")) return;
   const cont = a.offsetParent; if (!cont) return;
@@ -59,6 +59,7 @@ export function instalarPaneles() {
   document.addEventListener("scroll", (e) => {
     const p = /** @type {HTMLElement} */ (e.target); if (!p || !p.classList || !p.classList.contains("cajon-panel")) return;
     const x = /** @type {HTMLElement | null} */ (p.querySelector(":scope > .cerrar")); if (x) x.style.top = `${p.scrollTop + 12}px`;
+    p.classList.toggle("bajado", p.scrollTop > 0);        // demo.css pone una franja detrás del botón, para que no caiga sobre lo que se lee
   }, true);
   const armar = () => {
     const pasos = $("pasos"), banda = $("conocer-banda"), ficha = $("ficha");

@@ -6,16 +6,78 @@
 
 | Paso | Estado |
 |---|---|
-| 1 · Base: Maitl 1.7.0 y las manos (sin la interfaz 1.0), «Entrar a la célula» y lo de B | Unida (`4ef82e4a`, `03fa1219`). **Falta «base lista»:** la mesa de agarres de Maitl falla en la batería de Chrome a 360 y 1280 (los toques no se registran); sola, sí responde. En diagnóstico |
+| 1 · Base: Maitl 1.10.2 y las manos (sin la interfaz 1.0), «Entrar a la célula» y lo de B | **Lista: `dc9964d8`** (24 dic, 17:44). Avisada a A, B, C, E, F y G |
 | 2 · Ollin, volumen que desplaza un objeto (para E) | Hecho: fluidos 1.0.0 (`98c6f8da`) |
 | 3 · Un solo momento, `P.pausar` y `P.seguir` | Hecho y probado sin Chrome (`2cc0114f`, `probar-momento.mjs`). Falta oírlo y verlo en la probeta (E) |
-| 4 · `kit/minijuego.js` | Escrito; falta correr `probar-minijuego.mjs` en Chrome |
+| 4 · `kit/minijuego.js` | Hecho: pasa completo en Chrome (24 dic, 16:15). E ya puede conectarlo |
 | 5 · Dentro de la flama (para C) | Hecho: térmico 1.6.0, `cono_m` y `M.enFlama` (`1dbade25`) |
 | 6 · Arreglos chicos | Hecho: `revisar:reglas` ve paneles escritos en JS y letra con serifas; la prensa hidráulica no cuenta; se borraron `plantilla-pieza/pieza.js` y `pieza.json`, con permiso de FABRICA.md; reglas 7, 14 y 15 en `CLAUDE.md` |
-| 7 · Recibir las ramas `conectar/<pieza>`, una por una | Espera a la base. También Maitl 1.8 y 1.9 de A (freno del agua, contacto, mano transparente) y el módulo de ósmosis de B |
+| 7 · Recibir las ramas `conectar/<pieza>`, una por una | **Es lo que sigue:** una por una, cuando su dueño la haya visto en Chrome. Todavía ninguna avisada. Maitl 1.10.2 de A ya está unido (`22b02822`), solo sus archivos: la rama de A trae la interfaz 1.0 y no se une entera; Tlahcuilo 1.3.0 espera a que A lo vea en Chrome. El módulo de ósmosis de B ya está en `kit/ollin/` (`a53d9d60`), probado en node y sin ver en una página |
 | 8 · El molde copia la probeta y ofrece la banda de predicción | Espera a que Gato apruebe la probeta |
 
-**Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. En la fila: `toques.mjs`, siete caminos para ver cuándo pasa.
+**Pruebas de la base en Chrome (24 dic, 14 h):** pasan objetos, gestos, «Entrar a la célula», cámara, balanza, mechero, microscopio y las cuatro piezas del molde. Falla ya conocida: el revólver (`maitl-intencion`, de A). **Abierta:** la mesa de agarres de Maitl falla solo si antes se abrió otra mesa en el mismo Chrome; sola pasa completa. A la página no le llega el inicio del toque. Falta correr `probar-toques-navegar.mjs`: diez caminos para ver cuándo pasa (del 8 al 10, los dos cambios del probador que señaló A). Si solo pasa en la prueba, se corre un Chrome por mesa (`MESA=`); un celular real lo confirma.
+
+**BASE LISTA (24 dic, 17:44):** `dc9964d8`. Funciona en pruebas; Gato no la ha aprobado.
+
+**Toque perdido, causa aislada (17:42):** no es de los motores. Tras un gesto de dos dedos y un cambio de página en el mismo Chrome, los dedos simulados ya solo llegan como clic de ratón. Pasa igual en páginas vacías sin nada de Amoxtli (0 de 2), en lo publicado en `main` (0 de 2), con tarjeta gráfica real y con página en blanco en medio. Llega siempre con un solo dedo, sin gesto o sin cambiar de página. `probar-toque-repetido.mjs`, tandas 1 a 3.
+
+- Por eso `mesas360` y `mesas1280` (tres mesas en un solo Chrome) siguen fallando, 4 cada una. No se agregó a fallas conocidas. Cada mesa se prueba en su propio Chrome y así pasa.
+- **Sin probar en un celular real:** pellizcar en una pieza, cambiar a otra y arrastrar con un dedo.
+- **No se corrieron en este cierre:** `vacio` (solo `vacioSep`), `huecos390`, `encajes390` e `intencion` (falla conocida del revólver, de A).
+
+**Pasan con Maitl 1.10.2:** `camara`, `gestos`, `mechero` (con el arreglo de C), `huecos360` y `huecos1280`. Cada mesa pasa en su propio Chrome; las tres juntas en uno, no (ver arriba).
+
+**Defecto visto:** termómetro a 412 px, «Controles alternativos» se encima en los botones de vista (`termometro.css:24`, misma causa que el mechero). Lo arregla E en `conectar/termometro`; no se toca en la base.
+
+**Pasan con Maitl 1.10.2 (16:23):** balanza, mechero, microscopio, «Entrar a la célula» y objetos del microscopio. **Defectos vistos en captura, no detienen la base:** microscopio en PC, la frase de ayuda cae sobre la caja de laminillas y no se lee (A); mechero a 360, «Prepárate» y «Controles alternativos» tapan los botones de vista cuando el letrero de estado ocupa dos renglones (corregido en `mechero.css` con el arreglo de C; sin ver, va en el mismo turno: `mechero`).
+
+**Capturas vistas de esas mesas (páginas de prueba de A, no de alumnos):** funcionan, pero en PC los enlaces se enciman con «De arriba», el aviso queda bajo el panel, y a 360 px el control de altura tapa la lista. Para A.
+
+**Chrome otra vez abierto (24 dic, 16 h):** Gato levantó el alto; quedan 26 GB. Orden de turnos: E, **D**, F, C, G, A, B. Blender sigue en pausa. Si el disco baja de 20 GB: parar, guardar, subir y avisar.
+
+**Pruebas de Chrome que faltan, en este orden** (todo en `kit-instrumentos/fuentes/`, con turno y `--integracion`; `bateria-base.mjs` las corre por nombre dentro de un turno):
+
+| Prueba | Qué está «sin ver» |
+|---|---|
+| `probar-toques-navegar.mjs` y luego `probar-maitl-mesas.mjs` (`ANCHO=360`, `ANCHO=1280`) | La mesa de agarres después de otra. **Es lo único que detiene «base lista»** |
+| Hechas el 24 dic, 16:15, todo bien | Gestos, hilo, mano transparente, soplar, molde (cuatro piezas), minijuego y cuadros vacíos de separación |
+| `probar-camara`, balanza, mechero, microscopio, «Entrar a la célula» | Pasaron con Maitl 1.7.0; repetir una vez con 1.10.2 antes del hash |
+
+**Ramas que esperan su prueba en Chrome y la «base lista» para unirse:**
+
+- C: `conectar/separacion` (**todavía no**: va en `e638a8d3` y falta verla en Chrome; C manda el commit final. Balanza va después. Solo chocan los armados: se resuelven con `npm run armar`. Antes era `89d4786b`; trae su arreglo de cuadros vacíos y de botones encimados: contarlo con `vacioSep`) y `conectar/balanza` (`faf24ad9`). Al unir: agregar sus `mesa.js` a `CONECTADAS` en `probar-ollin.mjs`; si choca `contenido/misterios/LEER.md`, rehacerlo con `revisar.mjs --pagina`.
+- G: `conectar/dinamometro` (`5d3fb216`) y `conectar/prensa-jeringas` (`ab0a6459`): ya traen la base lista; falta verlas en Chrome sobre ella (marca `rayas-y-base`) y G manda los commits finales. La prensa agrega sonidos a `eventos.js`: hay que volver a armar todas las piezas. Después pasan a Ollin el aire que se aplasta y la fricción del émbolo. `freno_kg_s` 0.6 está sin fuente: verificar.
+- B: `conectar/sub-celula-vegetal` y «Entrar a la célula». **Ninguna rama de B todavía** (24 dic, 17:47): ya unió la base en `unidades/entrar-celula`; al estereoscopio le falta unirla y las demás esperan verse en Chrome. B cambia los imports a `kit/ollin`, pero conserva sus copias de `comun/` hasta que Gato autorice borrarlas; que no quede ninguna página usándolas. Las gotas bajo el cubreobjetos ya son otro módulo de Ollin (`laminilla.js`, de B), probado en node. **Decidido por Gato (24 dic):** en «Entrar a la célula» basta una gota; en célula vegetal y paramecio se pone una y se puede agregar otra; el grosor de 0.1 mm sigue en «verificar». En el centro (11 mm: la célula vegetal) basta si el agua mide hasta 0.15 mm de grosor; con 0.2 mm la encoge a medias. A 4 mm de la orilla («Entrar a la célula») basta hasta con 0.3 mm.
+
+**Interfaz común, `kit/demo.css` (pedido 30 de C y aviso de G, 24 dic). Nada de esto se toca antes del hash de la base:**
+
+- **Chrome de las pruebas, callado (orden de Gato, 24 dic):** `abrirChrome` agrega siempre `--mute-audio` en `chrome-temporal.mjs`; también `taller/fuentes/captura.sh` y `herramientas-heroe.sh`. Solo calla las bocinas. `microscopio/fuentes/empaquetar-usb.mjs` no lo lleva a propósito: es el lanzador de la escuela y dejaría sin sonido al alumno. Falta correr `probar-sonido.mjs` con el cambio.
+- **En curso (24 dic, 17:46), sin subir hasta verlo en Chrome:** los tres defectos de abajo, en `kit/demo.css` y `kit/paneles.js`, con `bateria-base.mjs sonido paneles mechero balanza` en la fila. El aviso ya pasó en 6 piezas; la × falló en la prueba y se repite esperando a que llegue a su lugar. Va también el arreglo de C para que «Prepárate» no tape el paso 1 del mechero a 360 × 640.
+- **Candado de Chrome (orden de Gato, 24 dic):** subido, a9f3be25. Sin turno vivo del mismo carril, `abrirChrome` no abre en esta PC. Probado directo (no abre) y formado (abre igual y no deja restos). En GitHub, «sin ver». `captura.sh` y `herramientas-heroe.sh` ya pasan por él; el segundo no se corrió, porque usa Blender y está en pausa. Lo tomaron A, B, C, E, F y G. Falta que suban: A `motores/manos-lados`; B célula vegetal y paramecio.
+- **Respaldo, sin ver en Chrome (no unir):** `respaldo/union-celula-paramecio` (f9a88ab8). `respaldo/hielo-ollin` ya quedó unido. Célula y paramecio esperan los dos commits de B con sus tres arreglos.
+- **Turno del 24 dic, 19:07:** sonido (con Chrome callado), mechero, balanza y avisos, bien. La × de los cajones dio 27 fallas de la prueba, no del cajón: corregida.
+- **Subido a `integracion/ronda-4` (24 dic, 19:45):** 605896a9 kit (× de los cajones, avisos, «Prepárate») y 8e044616 hielo de Ollin. En Chrome, con turno: `paneles` 70, página de Ollin 27, mechero 19, balanza 22 y `tlahcuilo` 89, sin fallas. El hielo dibujado, sin ver: ninguna pieza lo usa todavía. Avisados E, A y C.
+- **Pedidos de G al kit (escritos en `biblioteca-d-ollin3`, sin subir y sin ver en Chrome):** el aviso no se pone sobre la pieza que señala la flecha; a 360 px «Arquímedes» cabe en las vistas; el título de los cajones deja lugar a la ×. En la fila: `paneles` con prensa-jeringas a 360 y 390, y cuatro piezas a 433.
+- **Por decidir (lo pidió G):** en PC la lista de pasos de Guíame lleva letra de 11 px y corta los nombres (`kit/demo.css`, `.pasos-lista li`). Propuesta: solo el número, más grande, y el nombre al pasar el mouse. Cambia el aspecto de todas las piezas: no se hace sin el sí de Gato.
+- **Pellizco con un dedo sobre la pieza (lo halló G):** balanza, termómetro, estereoscopio y microscopio no preguntan por `CAM.pasando()`; avisados C, E, B y A. Leído en el código, sin probar.
+- **Después:** unir `conectar/separacion` (0ec3e12f; C la vio a 412): anotar `separacion/mesa.js` en CONECTADAS, contar cuadros vacíos y verla a 360.
+- **Manos, izquierda y derecha (decisión de Gato, 24 dic):** la malla es una izquierda. Lo corrige A en `kit/manos.js`, en rama suya, sin tocar mallas y con prueba automática. D lo une cuando A avise con su commit y le dice a todos que lo tomen. Nadie más voltea manos en su pieza.
+  - En la base usan `crearManos`: mechero y separación (dos manos), balanza y la mesa «agarres» de Maitl.
+  - Al unir: `npm run armar` y `bateria-base.mjs mano agarres360 agarres390 agarres1280 mechero balanza` más la prueba nueva de A. Separación la revisa C en su rama.
+  - Después de unir: F quita su intercambio en el mismo momento en que tome el cambio, ni antes ni después; C vuelve a ver a tamaño completo cada agarre de mechero, separación y balanza.
+- **Hielo en Ollin (pedido de E):** hecho y probado en node, **sin ver en Chrome y sin subir**. Está en la rama local `d-hielo-sin-subir` (29b54090), térmico 1.7.0. Falta: traerlo a `integracion/ronda-4`, `npm run armar`, y en el siguiente turno mechero, balanza y `probar-ollin-pagina.mjs`. Si pasa, se sube y se le avisa a E.
+  - Rearma balanza, mechero, separación y termómetro. En la práctica de 8000 pasos ningún número de antes cambia; la huella sí, por tres cuentas nuevas (docs/ollin-cambios.md).
+  - «verificar»: cuánto calor pasa del agua al hielo (450 quieta, 2000 agitada, W por m² y °C).
+- **Célula vegetal (c5b7c7e0) y paramecio (3ad542fb):** unidas sin choques en la rama local `d-union-celula-sin-subir` (7a6d3c33), **sin subir**. Sin navegador todo bien; 5 de 5 motores cada una. Falta la batería en Chrome a 360, 433 y 1280, con capturas vistas por D. B las vio a 433.
+  - Pendientes de acomodo que anotó B: «Guardar» pegado a la fila de abajo con «Con botones» abierto (las dos); «Guardar» casi toca la pista de dos renglones (paramecio); la tarjeta del paso 5 tapa medio letrero «Agua de charco» (paramecio, 433).
+  - Error de D, 24 dic: de 19:03 a 19:05 abrió dos pruebas de Chrome sin turno, encima del turno de C. Las que abren Chrome no siempre nombran `chrome-temporal`: también entran por `probador.mjs`. Avisados B y C.
+- **Tablero de motores (pedido de B):** ya cuenta lo que la pieza pide al tocar «Empezar» (194a6a64).
+- **Siguiente turno, después de los paneles:** `probar-tlahcuilo.mjs` sobre `ronda-4` (no se corrió para la base). A ve en su rama «con la luz apagada, el cono se apaga» en MAL, en deluxe, y pregunta si también sale aquí.
+- Tlahcuilo 1.3.0 a 1.4.1: A lo vio en Chrome (`motores/microscopio-seis`, `b6a9a1fe`) y pide no unirlo: orilla de la piedra a escalones y azul parejo dentro de la flama.
+- Pedido de G, sin prisa: que el número no se separe de su unidad al cambiar de renglón («20 / mL») en Guíame, avisos y tarjetas de reto: espacio duro al pintar el texto, una sola función en el kit. `kit/guiame.js` es de E: se acuerda con E.
+- Defectos, justo después de «base lista»: la × de los paneles tapa texto (visto a 390 px en Material y Resumen), y `.kit-lupa` en PC cae sobre el panel derecho (G lo vio en su propia lupa, con la misma regla; en `.kit-lupa` está sin ver).
+- Defecto, también después de «base lista» (G, visto a 390 px en el dinamómetro, pasos 6, 10 y 11): el aviso tapa el texto del paso de Guíame. `ESTORBA`, en `kit/paneles.js`, solo cuenta `[data-tlamatini] .paso-texto`; G propone agregar `.paso-texto`. Al cambiarlo, probar que al aviso le quede lugar a 360 px.
+- Aspecto, espera a la probeta aprobada: «Ver todo» parece siempre elegida, y el título de la pieza va sin fondo y se encima al instrumento de cerca.
 
 **Cuadros vacíos (reporte de C):** al bajar la calidad salían 2 y ahora 0 en las diez piezas (`kit/calidad.js`, `probar-cuadro-vacio.mjs`). Al esconderse la barra del navegador siguen saliendo 2 en todas las piezas viejas: su ResizeObserver borra el lienzo después de pintar. En el molde ya está corregido; en las viejas, cada dueño.
 
