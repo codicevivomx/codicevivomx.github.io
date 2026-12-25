@@ -1,0 +1,50 @@
+// El pie y la tarjeta de la célula y del paramecio: «Guardar» con aire arriba, abajo y a la orilla, con «Con botones» cerrado y abierto,
+// y ningún letrero de frasco a medias detrás de la tarjeta. Es una prueba de acomodo: detiene la página y pone a mano la pista más
+// larga y la tarjeta más alta. La práctica completa la revisan probar-motores.mjs y probar-paramecio.mjs.
+//   CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-pie" "node plantilla/interactivos/sub-celula-vegetal/pruebas/probar-pie.mjs <carpeta> 360,433,1366"
+import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "pie");
+const ANCHOS = [[360, 640, 3, true], [433, 961, 3, true], [1366, 768, 1, false], [1920, 1080, 1, false]].filter(([a]) => !process.argv[3] || process.argv[3].split(",").map(Number).includes(a));
+const PIEZAS = [["celula", "interactivos/sub-celula-vegetal/c/index.html"], ["paramecio", "interactivos/sub-paramecio/index.html"]];
+const PISTA = "Con sal le entra menos agua y late más despacio: 3. Guárdalo en tu cuaderno.";
+const AIRE = 7;                                            // px libres, por lo menos, alrededor de «Guardar»
+let mal = 0;
+const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; };
+const MEDIR = `(() => { const r = (x) => x.getBoundingClientRect(), g = r(document.getElementById("b-guardar")), p = document.getElementById("pista"), s = r(document.querySelector(".alternativos summary")), d = document.getElementById("alternativos"), o = r(document.getElementById("ocular"));
+  const t = document.createRange(); t.selectNodeContents(p);
+  return JSON.stringify({ texto: g.top - r(t).bottom, abajo: d.open ? r(document.querySelector(".mandos")).top - g.bottom : innerHeight - g.bottom, orilla: innerWidth - g.right, lado: g.left - s.right, ocular: Math.round(o.width), sale: document.documentElement.scrollWidth - innerWidth, crece: document.documentElement.scrollHeight - innerHeight, abierto: d.open }); })()`;
+
+for (const [ancho, alto, dpr, movil] of ANCHOS) for (const [pieza, url] of PIEZAS) {
+  const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8068 });
+  try {
+    for (const letra of ["no", "si"]) {
+      console.log(`== ${pieza} · ${ancho} px${letra === "si" ? " · letra grande" : ""}`);
+      await A.abrir(url + "?calidad=ligera&captura=1", { ancho, alto, dpr, movil, listo: "!!window.__sub && __sub.listo()" });
+      await A.evalua(`(async () => { window.requestAnimationFrame = () => 0; await new Promise((r) => setTimeout(r, 120)); if (${letra === "si"}) document.documentElement.dataset.letraGrande = "si";
+        for (const x of document.querySelectorAll("dialog[open]")) x.close(); document.getElementById("pasos").hidden = true; document.getElementById("pista").textContent = ${JSON.stringify(PISTA)};
+        const g = document.getElementById("b-guardar"); g.hidden = false; g.classList.add("principal"); await new Promise((r) => setTimeout(r, 400)); return true; })()`);
+      const n = `${ancho}-${pieza}${letra === "si" ? "-letra" : ""}`;
+      for (const abierto of [false, true]) {
+        await A.evalua(`(async () => { document.getElementById("alternativos").open = ${abierto}; await new Promise((r) => setTimeout(r, 900)); if (${abierto}) scrollTo(0, document.documentElement.scrollHeight); await new Promise((r) => setTimeout(r, 200)); return true; })()`);
+        const m = JSON.parse(await A.evalua(MEDIR));
+        ok(m.texto >= AIRE - 3 && m.abajo >= AIRE && m.orilla >= AIRE && m.lado >= AIRE && m.sale <= 0 && (abierto || m.crece <= 0) && m.ocular >= 120, `«Guardar» con aire, botones ${abierto ? "abiertos" : "cerrados"}: ${JSON.stringify(m)}`);
+        await A.foto(`${n}-${abierto ? "abierto" : "cerrado"}.png`);
+      }
+      await A.evalua(`(async () => { document.getElementById("alternativos").open = false; scrollTo(0, 0); await new Promise((r) => setTimeout(r, 500)); const s = document.getElementById("pasos");
+        document.getElementById("paso-num").textContent = "Paso 5 de 7"; document.getElementById("paso-texto").textContent = "¿Y si ahora le pones agua con un poco de sal?";
+        document.getElementById("paso-acciones").innerHTML = '<div class="kit-respuesta"><div class="kit-respuesta-ops">' + ["Late más despacio", "Late todavía más seguido", "Deja de latir"].map((t) => '<button class="boton">' + t + "</button>").join("") + "</div></div>";
+        s.hidden = false; await new Promise((r) => setTimeout(r, 500)); return true; })()`);
+      const cortados = JSON.parse(await A.evalua(`(() => { const s = document.getElementById("pasos").getBoundingClientRect(); return JSON.stringify([...document.querySelectorAll(".rotulo-frasco")].filter((x) => { const r = x.getBoundingClientRect(); return !x.hidden && getComputedStyle(x).visibility !== "hidden" && r.bottom > s.top && r.right > s.left && r.left < s.right; }).map((x) => x.textContent)); })()`));
+      ok(!cortados.length, `ningún letrero a medias detrás de la tarjeta${cortados.length ? " (" + cortados.join(", ") + ")" : ""}`);
+      await A.foto(`${n}-tarjeta.png`);
+    }
+  } catch (err) { ok(false, "la prueba tronó: " + err.message); }
+  finally { await A.cerrar(); }
+}
+console.log(mal ? `\n${mal} MAL` : "\ntodo bien");
+process.exit(mal ? 1 : 0);
