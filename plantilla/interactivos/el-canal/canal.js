@@ -1,7 +1,8 @@
 // «El canal» (prototipo, carril B, 24 dic 2026): los primeros 20 segundos. Orilla → superficie → fondo, sin cortes, con una
 // sola cámara. Abajo hay que encontrar a quien te está viendo: un ajolote del color del fondo.
 import * as THREE from "three";
-import { crearSonido } from "../kit/caquiztli.js";
+import { crearSonido, callar } from "../kit/caquiztli.js";
+import { SALIDA } from "./salida.js";
 import { crearCalidad } from "../kit/calidad.js";
 import { crearAjustes } from "../kit/ajustes-pantalla.js";
 import { leer, movimientoReducido } from "../kit/ajustes.js";
@@ -47,7 +48,7 @@ const DONDE = T.repetir("donde", { en: $("pregunta") }); let dicho = "", retrato
 let avisoC = 0; const C = crearCuaderno({ pieza: "el-canal", nombre: CUADERNO.nombre, coleccion: CUADERNO.coleccion, aviso: (/** @type {string} */ t) => { $("aviso").textContent = t; $("aviso").hidden = false; clearTimeout(avisoC); avisoC = setTimeout(() => { $("aviso").hidden = true; }, 2600); } });
 const HALLAZGOS = { ajolote: { alt: "El ajolote en el fondo del canal, volteando a verte", datos: () => [["Mide", "unos 24 cm"], ["Dónde estaba", "en el fondo"], ...(dicho ? [["Predijiste", dicho]] : []), ["Es", "un modelo"]] }, superficie: { alt: "La superficie del canal vista desde adentro del agua", datos: () => [["Es", "un modelo"]] } };
 /** la foto se toma en el mismo cuadro en que se pintó */
-function apuntar() { const id = /** @type {"ajolote" | "superficie"} */ (retrato); retrato = ""; if (!hold) C.hallazgo(id, { imagen: $("lienzo"), alt: HALLAZGOS[id].alt, datos: HALLAZGOS[id].datos() }); }
+function apuntar() { const id = /** @type {"ajolote" | "superficie"} */ (retrato); retrato = ""; if (!hold) guardando = C.hallazgo(id, { imagen: $("lienzo"), alt: HALLAZGOS[id].alt, datos: HALLAZGOS[id].datos() }); }
 
 /** una sola instrucción y, si hace falta, un solo botón. La primera vez, la pregunta toma el lugar del botón: elegir ya es entrar */
 function guiar() {
@@ -92,8 +93,11 @@ addEventListener("resize", () => { if (R) ajustar(); });
 
 // ---------------------------------------------------------------- el ciclo
 let tAntes = 0, cuadro = 0; const hold = Q_URL.has("captura");
-function ciclo(ms) { const dt = Math.min(0.05, (ms - tAntes) / 1000 || 0.016); tAntes = ms; if (!hold) paso(dt); Q.cuadro(ms); if (!document.hidden || hold) requestAnimationFrame(ciclo); }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && R) { tAntes = performance.now(); requestAnimationFrame(ciclo); } });
+// al cerrarse dentro de otra página: calla y se detiene al instante, y espera la foto que se esté guardando
+let cerrada = false, guardando = /** @type {Promise<any>} */ (Promise.resolve(true));
+SALIDA.conecta({ callar: () => { callar(true); cerrada = true; }, alCerrar: async () => (await guardando) !== null });
+function ciclo(ms) { const dt = Math.min(0.05, (ms - tAntes) / 1000 || 0.016); tAntes = ms; if (!hold) paso(dt); Q.cuadro(ms); if (!cerrada && (!document.hidden || hold)) requestAnimationFrame(ciclo); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && R && !cerrada) { tAntes = performance.now(); requestAnimationFrame(ciclo); } });
 const de = { ojo: new THREE.Vector3(), yaw: 0, pitch: 0 };
 /** @param {number} dt @param {boolean} [mudo] */
 function paso(dt, mudo = false) {

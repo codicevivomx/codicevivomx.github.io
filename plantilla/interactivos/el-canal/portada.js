@@ -1,5 +1,6 @@
 /* global ic */
 import { instalarAvisos } from "../kit/aviso-error.js";
+import { SALIDA } from "./salida.js";
 instalarAvisos("el-canal");
 // Mientras no se toca «Empezar» solo hay una imagen y un botón: el 3D se pide después.
 for (const e of document.querySelectorAll("[data-ic]")) e.outerHTML = ic(/** @type {HTMLElement} */ (e).dataset.ic);
@@ -11,4 +12,6 @@ function empezar() {
   })();
 }
 b.addEventListener("click", empezar);
+// la portada ya se ve completa: su imagen, sus letras y su botón
+Promise.all([/** @type {HTMLImageElement} */ (document.getElementById("fija")).decode().catch(() => {}), document.fonts.ready]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => SALIDA.lista())));
 /** @type {any} */ (globalThis).__canal = { empezar, estado: () => ({ etapa: "portada" }) };
