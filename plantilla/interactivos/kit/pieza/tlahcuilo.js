@@ -18,9 +18,9 @@ const CERCA_PX = 44;      // un dedo que no le atina a la malla toma el control 
 /** @param {any} manifiesto */
 export const conTlahcuilo = (manifiesto) => (/** @type {any} */ P) => {
   const lienzo = P.$("lienzo"), { camara: CAM, mueve = [] } = P.datos.cuerpo;
-  let sucio = true;
+  let sucio = true, pintado = false, ancho = 0, alto = 0;
   /** @type {any} */ let TLA = null;
-  const CAL = crearCalidad({ alCambiar: (/** @type {any} */ _p, /** @type {any} */ Q) => { renderer.setPixelRatio(Q.dpr()); medir(); TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad"); } });
+  const CAL = crearCalidad({ alCambiar: (/** @type {any} */ _p, /** @type {any} */ Q) => { renderer.setPixelRatio(Q.dpr()); medir(); TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad"); repintar(); } });
   const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true });
   renderer.setPixelRatio(CAL.dpr()); renderer.setClearColor(0x000000, 0);
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(CAM.angulo || 30, 1, 0.005, 10);
@@ -35,6 +35,9 @@ export const conTlahcuilo = (manifiesto) => (/** @type {any} */ P) => {
     if (!w || !h) return;
     renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix(); ponerCamara(); sucio = true;
   }
+  // cambiar el tamaño borra el lienzo: se vuelve a pintar ahí mismo, aunque la pieza esté en pausa, para que ningún cuadro salga vacío
+  function repintar() { if (pintado) TLA.dibujar(); }
+  function alMedir() { if (lienzo.clientWidth === ancho && lienzo.clientHeight === alto) return; ancho = lienzo.clientWidth; alto = lienzo.clientHeight; medir(); repintar(); }
   lienzo.appendChild(renderer.domElement);
   const deQueNodo = (/** @type {any} */ o) => { for (; o; o = o.parent) if (TLA.nodos[o.name] === o) return o; return null; };      // cada nodo del esqueleto se mueve aparte
   TLA = crearTlahcuilo({
@@ -66,7 +69,7 @@ export const conTlahcuilo = (manifiesto) => (/** @type {any} */ P) => {
   sel?.addEventListener("click", proteger((/** @type {any} */ e) => {
     const b = e.target.closest("button[data-nivel]"); if (b) { TLA.elegir(b.dataset.nivel).then(marcarNivel, marcarNivel); marcarNivel(); }
   }, "elegir el nivel"));
-  new ResizeObserver(proteger(medir, "medir")).observe(lienzo);
+  new ResizeObserver(proteger(alMedir, "medir")).observe(lienzo);
   medir();
 
   const rayo = new THREE.Raycaster(), punto = new THREE.Vector3();
@@ -93,7 +96,7 @@ export const conTlahcuilo = (manifiesto) => (/** @type {any} */ P) => {
       if (TLA.cuadro(t)) { sucio = true; if (!TLA.cambiando) marcarNivel(); }
       if (!sucio) return;
       sucio = false; uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
-      TLA.dibujar(); CAL.cuadro(t);
+      TLA.dibujar(); pintado = true; CAL.cuadro(t);
     },
   };
 };

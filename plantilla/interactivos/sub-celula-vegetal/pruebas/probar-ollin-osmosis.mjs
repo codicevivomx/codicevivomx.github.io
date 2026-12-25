@@ -2,7 +2,7 @@
 // Solución exacta de dV/dt = k (n/V − c): con c > 0, t = [V₀ − V + (n/c) ln((n − c V₀)/(n − c V))] / (k c); el equilibrio es V = n/c.
 //   node plantilla/interactivos/sub-celula-vegetal/pruebas/probar-ollin-osmosis.mjs
 import { crearMundo } from "../../kit/ollin/nucleo.js";
-import { osmosis } from "../comun/ollin-osmosis.js";
+import { osmosis } from "../../kit/ollin/osmosis.js";
 import { crearCelula, pasoCelula, PARAM } from "../comun/osmosis.js";
 let mal = 0; const ok = (c, t) => { if (!c) { mal++; console.log("  MAL", t); } else console.log("  ok ", t); };
 const lanza = (fn, re) => { try { fn(); } catch (e) { return re.test(e.message); } return false; };

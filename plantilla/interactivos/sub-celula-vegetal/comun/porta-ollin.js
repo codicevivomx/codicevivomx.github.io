@@ -1,7 +1,7 @@
 // El agua bajo el cubreobjetos, vista desde la práctica: traduce lo que hace la mano (gota, papel) al módulo de la laminilla de
 // Ollin y lo que él calcula a lo que se dibuja. Lo usan la célula vegetal y el paramecio. Sin cuentas propias y sin DOM.
 // Volúmenes en µL. Se pone una gota y se puede agregar otra: cuánto alcanza lo dice Ollin, no este archivo.
-import datos from "./ollin-laminilla.json" with { type: "json" };
+import datos from "../../kit/ollin/datos/laminilla.json" with { type: "json" };
 
 export const GOTA_UL = datos.gota_ul.valor;
 export const ANCHO_MM = datos.montajes.cebolla.lado_mm.valor;
