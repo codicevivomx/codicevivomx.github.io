@@ -198,7 +198,13 @@ async function llenar() {
   ({ pos } = await D.dosificar("piseta", pos, { u: 0.95, hasta: async () => (await E("agua_probeta")) >= 35,      // 24 dic: a 6 cuadros por segundo, soltando en 45 llegó a 51.4
     max: 60000, cada: 25 }));
   await D.dosificar("piseta", pos, { u: 0.4, hasta: async () => (await E("agua_probeta")) >= 49.8, max: 60000, cada: 25 });
-  await D.sube(500); return true;
+  await D.sube(500);
+  // con la PC lenta un cuadro echa de más (51.5 mL el 25 dic): se corrige como pide Guíame, a la tarja
+  for (let k = 0; k < 3 && (await E("agua_probeta")) > 50.5; k++) {
+    await camaraQuieta(); const p = await D.llevar("probeta", "probeta"); if (!p) { await D.sube(); return false; }
+    await D.dosificar("probeta", p, { u: 0.45, hasta: async () => (await E("agua_probeta")) <= 50.4, max: 20000, cada: 25 }); await D.sube(600);
+  }
+  return true;
 }
 // 14 dic (lista de realismo): el papel de pesar se lleva al vaso y se ladea; el papel filtro se dobla deslizando y se abre en
 // cono con dos dedos; la piseta se aprieta poco sobre el papel; lo demás se lleva arrastrando
