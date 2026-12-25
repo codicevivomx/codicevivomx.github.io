@@ -35,6 +35,7 @@ void main() {
   float k = max(uZ.w, mix(uZ.y, uZ.z, smoothstep(-0.5, 0.5, vM.x)) * 0.92); if (uMundo.w < 0.96 && uMundo.y < 0.0) k = max(uZ.w, uMundo.x < 0.0 ? uZ.x : uZ.z);
   gl_FragColor = vec4(c * mix(0.012, 1.0, k) * uTono, 1.0);
   #include <colorspace_fragment>
+  gl_FragColor *= smoothstep(0.013, 0.26, k);
 }`;
 const FS_PARED = /* glsl */ `varying vec3 vM; ${LUZ} ${MAPAS}
 void main() {
@@ -56,6 +57,7 @@ void main() {
   o += (0.05 * smoothstep(0.05, 0.0, abs(fract((p.x + p.y * 0.6) * 0.9 + c.x * 0.12) - 0.42) - 0.06)) * (1.0 - 0.7 * uTarde);      // el vidrio
   gl_FragColor = vec4(o * mix(0.02, 1.0, max(uZ.w, uZ.z * 0.35)), 1.0);
   #include <colorspace_fragment>
+  gl_FragColor *= smoothstep(0.013, 0.26, max(uZ.w, uZ.z * 0.35));
 }`;
 
 // el contorno es la misma forma un poco más gorda. En una esquina de caja cada cara se iba por su lado y la línea se cortaba: aquí las tres salen juntas

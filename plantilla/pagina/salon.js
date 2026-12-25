@@ -27,7 +27,7 @@ const OCASO = { llega: 2.6, dura: 9, vuelve: 4 };
 const sinCable = (g) => { const f = []; g.updateMatrixWorld(true); g.getObjectByName("micro_base").traverse((o) => { if (o.isMesh && new THREE.Box3().setFromObject(o).min.z < -0.2) f.push(o); }); f.forEach((o) => o.removeFromParent()); };
 
 /** Los instrumentos de la mesa también se prenden con su lámpara: el material del kit, con la luz del cuarto encima. */
-function aLaLuz(o, luz) { const m = o.material; if (!m.fragmentShader) return; const c = m.clone(), i = m.fragmentShader.lastIndexOf("}"); c.uniforms = { ...m.uniforms, uCuarto: luz }; c.fragmentShader = "uniform vec3 uCuarto;\n" + m.fragmentShader.slice(0, i) + "  gl_FragColor.rgb *= sqrt(uCuarto);\n}"; o.material = c; }
+function aLaLuz(o, luz) { const m = o.material; if (!m.fragmentShader) return; const c = m.clone(), i = m.fragmentShader.lastIndexOf("}"); c.uniforms = { ...m.uniforms, uCuarto: luz }; c.fragmentShader = "uniform vec3 uCuarto;\n" + m.fragmentShader.slice(0, i) + "  gl_FragColor.rgb *= sqrt(uCuarto);\n  gl_FragColor *= smoothstep(0.013, 0.26, max(uCuarto.r, uCuarto.b));\n}"; o.material = c; }
 const respira = () => new Promise((r) => setTimeout(r));      // entre pieza y pieza, para que el inicio no se trabe mientras se arma
 
 export async function crearSalon({ E, perfil, cargador, R, C, actores: estante = [], manguera }) {
@@ -109,9 +109,9 @@ export async function crearSalon({ E, perfil, cargador, R, C, actores: estante =
 
   // ---- tiempo
   const cabeza = (id, y = 0.13) => { const a = actores[id]; return a.g.localToWorld(a.alumno.donde.cabeza.clone().add(V(0, y, 0))); };
-  let t = 0, antes = "", oye = "corto", z = [0, 0, 0, 0], tarde = 0, ocaso = -1; const saludo = {};
+  let t = 0, antes = "", oye = "corto", z = [0, 0, 0, 0], meta = z, tarde = 0, ocaso = -1; const saludo = {};
   function avanzar(dt) {
-    t += dt; cuarto.avanzar(dt, t); for (const k of secretos) k.avanzar(dt); if (ocaso >= 0) { ocaso += dt; const { llega, dura, vuelve } = OCASO; tarde = limitar(Math.min(ocaso / llega, (llega + dura + vuelve - ocaso) / vuelve)); if (ocaso > llega + dura + vuelve) ocaso = -1; cuarto.prender(z, suave(tarde)); }
+    t += dt; if (z.some((v, i) => v !== meta[i])) pon(z.map((v, i) => v + limitar(meta[i] - v, -dt / 0.6, dt / 0.6))); cuarto.avanzar(dt, t); for (const k of secretos) k.avanzar(dt); if (ocaso >= 0) { ocaso += dt; const { llega, dura, vuelve } = OCASO; tarde = limitar(Math.min(ocaso / llega, (llega + dura + vuelve - ocaso) / vuelve)); if (ocaso > llega + dura + vuelve) ocaso = -1; cuarto.prender(z, suave(tarde)); }
     const c = actores.chongo; c.foco = null;
     if (c.momento === "cuenta" && antes !== "cuenta") oye = c.r(8) > 0.35 ? "corto" : "trenza";                       // casi siempre a quien tiene enfrente: así se le ve la cara
     const foco = c.momento === "cuenta" || c.momento === "hallazgo" ? c.g.worldToLocal(cabeza(oye)) : null;
@@ -123,12 +123,12 @@ export async function crearSalon({ E, perfil, cargador, R, C, actores: estante =
   }
   /** Le toca ver a alguien (una sola vez cada tanto, aunque el dedo vaya y venga). */
   function saluda(id, punto, tarda) { if (t - (saludo[id] ?? -99) < 25) return; saludo[id] = t; const a = actores[id]; a.llamar(a.g.worldToLocal(punto.clone()), tarda); }
-  /** Por dónde va el viaje, de 0 a 1. Devuelve cuánta luz hay detrás de los textos. */
-  function prender(p) {
-    const antesZ = z; z = LAMPARAS.map(([a, l]) => suave((p - a) / l)); grupo.visible = z[0] > 0; cuarto.prender(z, suave(tarde));
+  /** Por dónde va el viaje, de 0 a 1. Cada lámpara tarda al menos 0.6 s en prender o apagar, aunque se baje de golpe; «ya»: sin animar. */
+  function prender(p, ya) { meta = LAMPARAS.map(([a, l]) => suave((p - a) / l)); if (ya) pon(meta); }
+  function pon(n) {
+    const antesZ = z; z = n; grupo.visible = z[0] > 0; cuarto.prender(z, suave(tarde));
     if (z[1] > 0.4 && antesZ[1] <= 0.4 && C) saluda("trenza", C.position, 0.25);                                       // recibe a la cámara con una mirada breve
     if (z[2] > 0.4 && antesZ[2] <= 0.4) saluda("rizos", V(0.9, 0.9, 1.6), 0.2);                                         // voltea a la lámpara que se acaba de prender
-    return Math.max(z[3], 0.55 * Math.max(z[1], z[2]));
   }
   /** Se toca una manta. «asoma»: todavía no está lista · «destapa»: la maqueta; atardece un rato y luego vuelve la mañana. */
   function tocar(id) {
@@ -138,7 +138,7 @@ export async function crearSalon({ E, perfil, cargador, R, C, actores: estante =
     if (k.manta.alzada) return null; k.manta.asomar(id === "telescopio" ? 0.3 : 0.12); return "asoma";
   }
   const nuevos = [grupo, ...estante.flatMap((A) => A.ligero || [])], faltan = [];
-  avanzar(1 / 60); prender(0); if (R) for (const g of nuevos) await R.compileAsync(g, C, E);      // que no se trabe al aparecer
+  avanzar(1 / 60); prender(0, true); if (R) for (const g of nuevos) await R.compileAsync(g, C, E);      // que no se trabe al aparecer
   for (const g of nuevos) g.traverse((o) => { if (o.isMesh) faltan.push(o); });
   /** Justo antes de cada cuadro de la portada, estrena unas pocas mallas en un solo punto de la esquina: la tarjeta de video ya las tiene cuando de verdad se ven. */
   function estrenar() {
@@ -146,5 +146,5 @@ export async function crearSalon({ E, perfil, cargador, R, C, actores: estante =
     for (let i = 0; i < 3 && faltan.length && performance.now() < fin; i++) { const o = faltan.pop(), { visible, frustumCulled } = o; o.visible = true; o.frustumCulled = false; R.render(o, C); o.visible = visible; o.frustumCulled = frustumCulled; }
     R.setScissorTest(false);
   }
-  return { grupo, get tarde() { return tarde; }, estrenar, get faltan() { return faltan.length; }, avanzar, prender, actores, cabeza, secretos, tocar };
+  return { grupo, get tarde() { return tarde; }, /** cuánta luz hay detrás de los textos */ get luz() { return Math.max(z[3], 0.55 * Math.max(z[1], z[2])); }, estrenar, get faltan() { return faltan.length; }, avanzar, prender, actores, cabeza, secretos, tocar };
 }

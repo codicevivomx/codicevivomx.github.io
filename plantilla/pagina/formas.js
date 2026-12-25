@@ -14,10 +14,11 @@ export const FS = /* glsl */ `varying vec3 vN, vV, vC; uniform vec3 uSol, uLuz, 
 void main() {
   if (uGrosor > 0.0) { gl_FragColor = vec4(uTinta * min(uLuz * 1.5, vec3(1.0)), 1.0);
     #include <colorspace_fragment>
-    return; }
+    gl_FragColor *= smoothstep(0.013, 0.26, max(uLuz.r, uLuz.b)); return; }
   vec3 n = normalize(vN); float l = dot(n, uSol) * 0.5 + 0.5, r = 1.0 - max(dot(n, normalize(vV)), 0.0);
   vec3 c = mix(vC * vec3(0.56, 0.6, 0.76), vC, smoothstep(0.32, 0.38, l)); c = mix(c, min(vC * 1.16 + 0.02, vec3(1.0)), smoothstep(0.68, 0.74, l));
   c += 0.12 * smoothstep(0.7, 0.8, r) * smoothstep(0.5, 0.7, l);
   gl_FragColor = vec4(c * uLuz, 1.0);
   #include <colorspace_fragment>
+  gl_FragColor *= smoothstep(0.013, 0.26, max(uLuz.r, uLuz.b));      // sin luz se ve el fondo de la página, no un mueble negro con su raya recta
 }`;

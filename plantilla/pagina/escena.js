@@ -125,9 +125,9 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
     acomodar();
   }
   let puesto = -1;
-  function acomodar() {
-    const p = viaje.p; if (p === puesto) return; puesto = p; enfocar(); if (!salon) return;
-    const e = suave(p / 0.12); viaje.luz = salon.prender(p); viaje.lejos = p > 0.26;      // al prenderse la segunda lámpara entran los alumnos y el estante pasa a sus modelos ligeros
+  function acomodar(ya) {
+    const p = viaje.p; if (p === puesto && !ya) return; puesto = p; enfocar(); if (!salon) return;
+    const e = suave(p / 0.12); salon.prender(p, ya); viaje.luz = salon.luz; viaje.lejos = p > 0.26;      // al prenderse la segunda lámpara entran los alumnos y el estante pasa a sus modelos ligeros
     for (const A of actores) {
       const y = A.def.columna.y, [a, b] = piso(y), P = A.piedra.material.uniforms.uPiso.value; P.set(mezcla(a, salon.REPISA - 0.03, e), mezcla(b, salon.REPISA - 0.028, e));      // las columnas terminan en la repisa
       if (A.manta) { A.manta.tope = e > 0 ? mezcla(-0.6, salon.REPISA - y + 0.014, e) : -Infinity; A.manta.lejos = viaje.lejos; for (const m of A.manta.grupo.children) m.material.uniforms.uPiso.value.set(a - e, b - e); }
@@ -138,7 +138,7 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
   function avanzar(dt) { const t = performance.now(); mover(dt); cuentas += (performance.now() - t - cuentas) * 0.05; }
   let cuentas = 0;      // ms por cuadro, promedio
   function mover(dt) {
-    vida += dt; uTiempo.value = vida; viajar(dt); if (salon && viaje.p > 0.06) salon.avanzar(dt);
+    vida += dt; uTiempo.value = vida; viajar(dt); if (salon && (viaje.p > 0.06 || salon.grupo.visible)) { salon.avanzar(dt); viaje.luz = salon.luz; }
     const espera = actores.find((A) => !A.piezas && T + dt >= A.def.entra);
     if (!espera) T += dt;
     globos.empezar();
@@ -326,7 +326,7 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
   return {
     cruzar, volver, cruce, cargar, avanzar, dibujar, medir, lugares, lugaresSalon, tocar, afinar, puntero, Q, R, E, C, actores, flama: flama.malla, viaje, cargarSalon,
     /** Va directo, sin animar: para «reducir movimiento» y para las pruebas. */
-    saltar(p) { viaje.meta = p; viaje.p = salon ? p : 0; viaje.v = 0; acomodar(); },
+    saltar(p) { viaje.meta = p; viaje.p = salon ? p : 0; viaje.v = 0; acomodar(true); },
     get salon() { return salon; },
     get T() { return T; },
     /** La portada ya armada, para quien regresa: salta la entrada y solo deja caer las mantas (y que la ráfaga se lleve la de la maqueta). */
