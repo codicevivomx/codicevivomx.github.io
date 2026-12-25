@@ -122,6 +122,13 @@ export const EVENTOS = {
   "termometro/lectura.paralaje": "pantalla · aviso",
   "termometro/minuto.marca": "pantalla · tocar",
   // peso y masa · dinamómetro (C)
+  // copia de prueba del dinamómetro con el molde (24 dic): los mismos sonidos que el original, más la marca de la predicción
+  "dinamometro-molde/objeto.cuelga": "metal · estirar",
+  "dinamometro-molde/objeto.platillo": "metal · golpe suave",
+  "dinamometro-molde/objeto.mesa": "metal · golpe suave",
+  "dinamometro-molde/pesa.encaja": "metal · clic",
+  "dinamometro-molde/pesa.diente": "metal · clic",
+  "dinamometro-molde/marca.corre": "pantalla · tocar",
   "dinamometro/objeto.cuelga": "metal · estirar",
   "dinamometro/objeto.platillo": "metal · golpe suave",
   "dinamometro/objeto.mesa": "metal · golpe suave",

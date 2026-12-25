@@ -5,16 +5,16 @@
 //             "datos": [["Piedra, 24 g", "{…}"]] }                 los renglones de «Yo creía» y «Por qué» se agregan solos
 export const redondo = (/** @type {number} */ v, cada = 1) => Math.round(v / cada) * cada;
 const cifras = (/** @type {number} */ cada) => (String(cada).split(".")[1] || "").length;
-/** «le atiné», «3 mL abajo» o «2 mL arriba»: dónde quedó la marca respecto a lo que pasó */
-export function distancia(/** @type {number} */ marca, /** @type {number} */ salio, unidad = "", cada = 1) {
+/** «le atiné», «3 mL abajo» o «2 mL arriba»: dónde quedó la marca respecto a lo que pasó. Si la escala crece hacia abajo: «de menos» o «de más» */
+export function distancia(/** @type {number} */ marca, /** @type {number} */ salio, unidad = "", cada = 1, baja = false) {
   const d = redondo(marca, cada) - redondo(salio, cada);
-  return Math.abs(d) < cada / 2 ? "le atiné" : `${Math.abs(d).toFixed(cifras(cada))} ${unidad} ${d < 0 ? "abajo" : "arriba"}`.replace("  ", " ");
+  return Math.abs(d) < cada / 2 ? "le atiné" : `${Math.abs(d).toFixed(cifras(cada))} ${unidad} ${d < 0 ? (baja ? "de menos" : "abajo") : baja ? "de más" : "arriba"}`.replace("  ", " ");
 }
 
 /** lo que recibe C.guardar @param {any} P @param {any} T */
 export function hojaDe(P, T) {
   const D = P.datos, H = D.hoja || {}, s = P.estado(), PR = (D.tlamatini?.predicciones || []).filter((/** @type {any} */ p) => T.resultado(p.id));
-  const creia = PR.map((/** @type {any} */ p) => (p.marca ? [p.corto || p.pregunta, `${redondo(s[p.marca], p.cada).toFixed(cifras(p.cada || 1))} ${p.unidad || ""} (${distancia(s[p.marca], s[`salio_${p.id}`], p.unidad, p.cada)})`] : [p.corto || p.pregunta, T.resultado(p.id).predijiste]));
+  const creia = PR.map((/** @type {any} */ p) => (p.marca ? [p.corto || p.pregunta, `${redondo(s[p.marca], p.cada).toFixed(cifras(p.cada || 1))} ${p.unidad || ""} (${distancia(s[p.marca], s[`salio_${p.id}`], p.unidad, p.cada, H.sentido === "abajo" || H.escala?.sentido === "abajo")})`] : [p.corto || p.pregunta, T.resultado(p.id).predijiste]));
   return { tipo: "medicion", titulo: H.titulo || D.nombre, ...(H.columnas ? { imagen: dibujar(D, s), alt: P.llenar(H.alt || "", s) } : {}),
     datos: [...(H.datos || []).map((/** @type {any} */ [k, v]) => [k, P.llenar(v, s)]), ...creia.map((/** @type {any} */ [k, v]) => [`Yo creía · ${k}`, v]), ...(PR.length ? [["Por qué", T.resultado(PR.at(-1).id).porque]] : [])] };
 
@@ -35,7 +35,7 @@ export function hojaDe(P, T) {
       if (Math.abs(y(de) - y(n)) > 12) { for (const yy of [y(de), y(n)]) linea(x + a + 10, yy, x + a + 22, yy, "#0b6ea8", 6); linea(x + a + 22, y(de), x + a + 22, y(n), "#0b6ea8", 6); }
       letra(`${redondo(n, cada).toFixed(cifras(cada))} ${p.unidad || ""}`, x + a + 36, (y(de) + y(n)) / 2, 34, "#0b5a8a", 800, "left", 130);
       const ym = Math.min(650, Math.max(40, y(m) - 20)); linea(x - a - 14, y(m), x + a + 14, y(m), "#e07a00", 10);
-      letra(`Yo creía ${redondo(m, cada).toFixed(cifras(cada))}`, x - a - 26, ym, 32, "#9c4f00", 800, "right", 186); letra(distancia(m, n, p.unidad, cada), x - a - 26, ym + 38, 28, "#9c4f00", 700, "right", 186);
+      letra(`Yo creía ${redondo(m, cada).toFixed(cifras(cada))}`, x - a - 26, ym, 32, "#9c4f00", 800, "right", 186); letra(distancia(m, n, p.unidad, cada, baja), x - a - 26, ym + 38, 28, "#9c4f00", 700, "right", 186);
       letra(q.nombre, x, 724, 34); if (q.cuenta) letra(P.llenar(q.cuenta, s), x, 774, 36, "#0b5a8a", 800);
     });
     return c;

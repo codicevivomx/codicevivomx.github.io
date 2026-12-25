@@ -1,0 +1,655 @@
+{
+  "molde": 1,
+  "id": "dinamometro-molde",
+  "nombre": "Peso y masa",
+  "tipo": "instrumento",
+  "impresion": "impecable",
+  "practica": "un_paso",
+  "nota": "COPIA DE PRUEBA (24 dic): «Peso y masa» hecha con el molde de la práctica paso a paso, para compararla con ../dinamometro/, que no se toca. No está en ningún menú.",
+  "variables": [
+    {
+      "id": "colgado",
+      "nombre": "Qué cuelga del gancho",
+      "inicial": "nada",
+      "valores": [
+        "nada",
+        "aluminio",
+        "laton"
+      ]
+    },
+    {
+      "id": "en_platillo",
+      "nombre": "Qué hay en el platillo",
+      "inicial": "nada",
+      "valores": [
+        "nada",
+        "aluminio",
+        "laton"
+      ]
+    },
+    {
+      "id": "masa_colgado_g",
+      "inicial": 0,
+      "min": 0,
+      "max": 500
+    },
+    {
+      "id": "masa_platillo_g",
+      "inicial": 0,
+      "min": 0,
+      "max": 610
+    },
+    {
+      "id": "jinete_500",
+      "nombre": "pesita de 100 en 100 g",
+      "unidad": "g",
+      "inicial": 0,
+      "min": 0,
+      "max": 500
+    },
+    {
+      "id": "jinete_100",
+      "nombre": "pesita de 10 en 10 g",
+      "unidad": "g",
+      "inicial": 0,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "jinete_10",
+      "nombre": "pesita fina",
+      "unidad": "g",
+      "inicial": 0,
+      "min": 0,
+      "max": 10
+    },
+    {
+      "id": "marca_peso",
+      "nombre": "hasta dónde bajará el latón, en newtons",
+      "unidad": "N",
+      "inicial": 1,
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "derivadas": [
+    {
+      "id": "lectura_balanza",
+      "formula": "jinete_500 + jinete_100 + jinete_10"
+    },
+    {
+      "id": "en_muesca",
+      "formula": "jinete_500 == piso(jinete_500, 100) y jinete_100 == piso(jinete_100, 10)"
+    }
+  ],
+  "cuerpo": {
+    "fondo": {
+      "orilla": "#0a1220",
+      "centro": "#9db6d4",
+      "mesa": {
+        "color": "#7e95b3",
+        "en": [
+          0,
+          0
+        ],
+        "radio": 0.42
+      }
+    },
+    "sombra": true,
+    "oculta": [
+      "cilindro_hierro"
+    ],
+    "coloca": [
+      {
+        "nodo": "soporte",
+        "en": [
+          -0.1,
+          0,
+          0
+        ]
+      },
+      {
+        "nodo": "soporte_pinza",
+        "en": [
+          0,
+          0.4,
+          -0.11
+        ]
+      },
+      {
+        "nodo": "dinamometro",
+        "en": [
+          -0.1,
+          0,
+          0
+        ]
+      },
+      {
+        "nodo": "dinamometro_tubo",
+        "en": [
+          0,
+          0.2936,
+          0
+        ]
+      },
+      {
+        "nodo": "balanza",
+        "en": [
+          0.1,
+          0,
+          -0.03
+        ],
+        "gira_y": 90
+      }
+    ],
+    "vistas": {
+      "colgar": {
+        "caja": [
+          [
+            -0.17,
+            0,
+            -0.02
+          ],
+          [
+            -0.03,
+            0.4,
+            0.15
+          ]
+        ],
+        "hacia": [
+          0.1,
+          0.24,
+          1
+        ]
+      },
+      "escala": {
+        "caja": [
+          [
+            -0.145,
+            0.168,
+            0
+          ],
+          [
+            -0.055,
+            0.31,
+            0
+          ]
+        ],
+        "hacia": [
+          0,
+          0.03,
+          1
+        ]
+      },
+      "mesa": {
+        "caja": [
+          [
+            -0.17,
+            0,
+            -0.06
+          ],
+          [
+            0.17,
+            0.36,
+            0.16
+          ]
+        ],
+        "hacia": [
+          0.18,
+          0.5,
+          1
+        ]
+      },
+      "balanza": {
+        "caja": [
+          [
+            0.07,
+            0.085,
+            -0.262
+          ],
+          [
+            0.13,
+            0.15,
+            0.02
+          ]
+        ],
+        "hacia": [
+          1,
+          0.5,
+          0.08
+        ]
+      }
+    },
+    "mueve": [
+      {
+        "nodo": "dinamometro_indicador",
+        "con": "marca_N",
+        "va": "y",
+        "metros": -0.1,
+        "de": [
+          0,
+          5
+        ]
+      },
+      {
+        "nodo": "dinamometro_resorte",
+        "con": "marca_N",
+        "estira": "y",
+        "veces": 3.193,
+        "de": [
+          0,
+          5
+        ]
+      },
+      {
+        "nodo": "balanza_brazo",
+        "con": "aguja_grados",
+        "gira": "z",
+        "grados": 1,
+        "de": [
+          0,
+          1
+        ]
+      },
+      {
+        "nodo": "balanza_soporte_platillo",
+        "con": "aguja_grados",
+        "va": "y",
+        "metros": -0.001309,
+        "de": [
+          0,
+          1
+        ]
+      },
+      {
+        "nodo": "balanza_jinete_500g",
+        "con": "jinete_500",
+        "va": "x",
+        "metros": 0.18
+      },
+      {
+        "nodo": "balanza_jinete_100g",
+        "con": "jinete_100",
+        "va": "x",
+        "metros": 0.18
+      },
+      {
+        "nodo": "balanza_jinete_10g",
+        "con": "jinete_10",
+        "va": "x",
+        "metros": 0.18
+      }
+    ]
+  },
+  "objetos": {
+    "aluminio": {
+      "nodo": "cilindro_aluminio",
+      "nombre": "Aluminio",
+      "masa_g": 66.3,
+      "casa": [
+        -0.137,
+        0,
+        0.125
+      ]
+    },
+    "laton": {
+      "nodo": "cilindro_laton",
+      "nombre": "Latón",
+      "masa_g": 207.1,
+      "casa": [
+        -0.063,
+        0,
+        0.125
+      ]
+    }
+  },
+  "mesa": {
+    "cosas": [
+      {
+        "id": "dina",
+        "tipo": "dinamometro",
+        "con": {}
+      },
+      {
+        "id": "pesas",
+        "tipo": "balanza",
+        "con": {}
+      }
+    ],
+    "mano": [
+      {
+        "cosa": "dina",
+        "pon": {
+          "colgado_g": "masa_colgado_g"
+        }
+      },
+      {
+        "cosa": "pesas",
+        "pon": {
+          "carga_g": "masa_platillo_g",
+          "pesas_g": "jinete_500 + jinete_100 + jinete_10"
+        }
+      }
+    ],
+    "lee": {
+      "marca_N": "dina.lectura_N",
+      "disco_quieto": "dina.quieto",
+      "aguja_grados": "pesas.angulo_grados",
+      "aguja_quieta": "pesas.quieto",
+      "desequilibrio_g": "pesas.desequilibrio_g"
+    }
+  },
+  "momentos": {
+    "cuelga": {
+      "suena": "objeto.cuelga",
+      "vibra": 20
+    },
+    "al_plato": {
+      "suena": "objeto.platillo",
+      "vibra": 14
+    },
+    "a_la_mesa": {
+      "suena": "objeto.mesa"
+    }
+  },
+  "sonidos": {
+    "muesca": {
+      "jinete_500": "pesa.encaja",
+      "jinete_100": "pesa.encaja",
+      "marca_peso": "marca.corre"
+    },
+    "mueve": {
+      "jinete_10": "pesa.diente"
+    }
+  },
+  "guia": [
+    {
+      "id": "cuelga_aluminio",
+      "titulo": "Miden lo mismo. ¿Pesan lo mismo?",
+      "texto": "Cuelga el aluminio del gancho.",
+      "vista": "colgar",
+      "lleva": {
+        "que": "aluminio",
+        "a": "gancho"
+      },
+      "se_cumple": "colgado == aluminio y disco_quieto",
+      "reposo_ms": 500,
+      "textos": [
+        {
+          "si": "colgado == aluminio",
+          "titulo": "Espera a que pare",
+          "texto": "El resorte se estira hasta que jala igual que el peso.",
+          "vista": "escala"
+        }
+      ]
+    },
+    {
+      "id": "cuelga_laton",
+      "titulo": "Ahora cuelga el latón",
+      "texto": "Es el cilindro dorado.",
+      "vista": "colgar",
+      "lleva": {
+        "que": "laton",
+        "a": "gancho"
+      },
+      "se_cumple": "colgado == laton y disco_quieto",
+      "reposo_ms": 500,
+      "calma": "cuelga",
+      "textos": [
+        {
+          "si": "colgado == laton",
+          "titulo": "¿Llegará a tu marca?",
+          "texto": "Espera a que pare.",
+          "vista": "escala"
+        }
+      ]
+    },
+    {
+      "id": "al_platillo",
+      "titulo": "Pásalo a la balanza",
+      "texto": "Lleva el latón al platillo.",
+      "vista": "mesa",
+      "lleva": {
+        "que": "laton",
+        "a": "platillo"
+      },
+      "se_cumple": "en_platillo == laton",
+      "reposo_ms": 700
+    },
+    {
+      "id": "equilibra",
+      "titulo": "Equilibra la balanza",
+      "texto": "Desliza las pesitas hasta que la aguja quede en el centro.",
+      "vista": "balanza",
+      "pesitas": true,
+      "se_cumple": "abs(desequilibrio_g) < 0.25 y en_muesca y aguja_quieta",
+      "reposo_ms": 600,
+      "textos": [
+        {
+          "si": "abs(desequilibrio_g) < 0.25 y en_muesca",
+          "titulo": "¡Ahí está!",
+          "texto": "Espera a que la aguja pare."
+        },
+        {
+          "si": "desequilibrio_g < -0.2",
+          "titulo": "Te pasaste",
+          "texto": "La aguja bajó: regresa la última pesita que moviste."
+        },
+        {
+          "si": "jinete_500 < 200",
+          "texto": "Empieza por la de en medio, de 100 en 100, mientras la aguja siga arriba."
+        },
+        {
+          "si": "jinete_500 == 200",
+          "titulo": "Ya falta poco",
+          "texto": "Mueve despacio la pesita fina, la de adelante."
+        }
+      ]
+    },
+    {
+      "id": "fin",
+      "titulo": "Masa y peso no son lo mismo",
+      "texto": "La masa es cuánta materia hay. El peso es cuánto la jala la Tierra. En la Luna pesaría menos, con la misma masa.",
+      "vista": "mesa",
+      "boton": "Guardar en mi cuaderno",
+      "boton_hace": "guardar",
+      "boton_2": "Otra vez"
+    }
+  ],
+  "tlamatini": {
+    "misterio": {
+      "titulo": "Miden lo mismo. ¿Pesan lo mismo?",
+      "texto": "Dos cilindros de metal del mismo tamaño: uno de aluminio y otro de latón."
+    },
+    "predicciones": [
+      {
+        "id": "peso",
+        "antes_de": "cuelga_laton",
+        "pregunta": "¿Hasta dónde bajará el latón?",
+        "corto": "Peso del latón",
+        "resultado": "marca_N",
+        "unidad": "N",
+        "tolerancia": 0.15,
+        "cada": 0.1,
+        "marca": "marca_peso",
+        "marca_ayuda": "Arrástrala, o toca la escala donde creas que llegará.",
+        "porque": "Ocupan el mismo espacio, pero el latón tiene más masa. Se dice que es más denso.",
+        "predice": {
+          "titulo": "¿Hasta dónde bajará el latón?",
+          "texto": "El aluminio pesa {marca_N:2} N. El latón es del mismo tamaño. Deja aquí tu marca.",
+          "vista": "escala"
+        },
+        "compara": {
+          "titulo": "Pesa {salio_peso:1} N. ¡El triple!",
+          "texto": "Creíste {lejos_peso:1} N de menos. Ocupan el mismo espacio, pero el latón tiene más masa.",
+          "vista": "escala",
+          "distancia": "marca_peso",
+          "boton": "¿Y su masa?",
+          "textos": [
+            {
+              "si": "lejos_peso < 0.05",
+              "titulo": "¡Le atinaste! {salio_peso:1} N",
+              "texto": "Pesa el triple que el aluminio. Ocupan el mismo espacio, pero el latón tiene más masa."
+            },
+            {
+              "si": "arriba_peso",
+              "texto": "Creíste {lejos_peso:1} N de más. Ocupan el mismo espacio, pero el latón tiene más masa."
+            }
+          ]
+        }
+      },
+      {
+        "id": "masa",
+        "antes_de": "al_platillo",
+        "compara_tras": "equilibra",
+        "pregunta": "¿Cuánta masa tendrá el latón?",
+        "corto": "Masa del latón",
+        "porque": "Con el triple de masa, el triple de peso: la Tierra jala cada kilogramo con casi 10 newtons.",
+        "opciones": [
+          {
+            "texto": "También el triple",
+            "si": "lectura_balanza > 160"
+          },
+          {
+            "texto": "La misma: son del mismo tamaño",
+            "si": "lectura_balanza < 100"
+          },
+          {
+            "texto": "El doble",
+            "si": "lectura_balanza entre 100 y 160"
+          }
+        ],
+        "predice": {
+          "titulo": "¿Cuánta masa tendrá?",
+          "texto": "La balanza compara con sus pesitas. El aluminio tiene 66 g.",
+          "vista": "mesa"
+        },
+        "compara": {
+          "titulo": "{lectura_balanza:0} g: también el triple",
+          "texto": "Con el triple de masa, la Tierra lo jala con el triple de fuerza: casi 1 N por cada 100 g.",
+          "vista": "balanza",
+          "pesitas_vistas": true,
+          "boton": "Seguir",
+          "textos": [
+            {
+              "si": "acerto_masa",
+              "titulo": "Lo viste venir: {lectura_balanza:0} g"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "coleccion": [
+    {
+      "id": "mismo_tamano",
+      "nombre": "Mismo tamaño, distinto peso",
+      "pista": "Pesa el cilindro de aluminio y el de latón",
+      "cuando": "hecho_compara_peso",
+      "datos": [
+        [
+          "Latón",
+          "{salio_peso:1} N"
+        ]
+      ]
+    },
+    {
+      "id": "casi_diez",
+      "nombre": "Cada kilogramo pesa casi 10 newtons",
+      "pista": "Pesa el latón y luego mide su masa",
+      "cuando": "hecho_compara_masa",
+      "datos": [
+        [
+          "Masa",
+          "{lectura_balanza:0} g"
+        ],
+        [
+          "Peso",
+          "{salio_peso:1} N"
+        ]
+      ]
+    }
+  ],
+  "hoja": {
+    "titulo": "Peso y masa del latón",
+    "alt": "La escala del dinamómetro: el latón bajó hasta {salio_peso:1} N y mi marca estaba en {marca_peso:1} N.",
+    "escala": {
+      "min": 0,
+      "max": 5,
+      "cada": 0.1,
+      "numeros": 1,
+      "sentido": "abajo"
+    },
+    "columnas": [
+      {
+        "prediccion": "peso",
+        "nombre": "Latón",
+        "antes": 0,
+        "cuenta": "{lectura_balanza:0} g de masa"
+      }
+    ],
+    "datos": [
+      [
+        "Aluminio",
+        "66 g · 0.65 N"
+      ],
+      [
+        "Latón",
+        "{lectura_balanza:0} g · {salio_peso:1} N"
+      ]
+    ]
+  },
+  "receta": {
+    "gancho": "En el primer toque el resorte se estira y rebota.",
+    "sorpresa": "Miden lo mismo y uno pesa el triple.",
+    "vida_real": "Por eso una llave de latón se siente más pesada que una de aluminio del mismo tamaño."
+  },
+  "acciones": [],
+  "recorrido": [
+    {
+      "lleva": {
+        "colgado": "aluminio"
+      }
+    },
+    {
+      "predice": 1
+    },
+    {
+      "lleva": {
+        "colgado": "laton"
+      }
+    },
+    {
+      "predice": "También el triple"
+    },
+    {
+      "lleva": {
+        "en_platillo": "laton"
+      }
+    },
+    {
+      "lleva": {
+        "jinete_500": 200,
+        "jinete_10": 7.1
+      }
+    }
+  ],
+  "fuentes": [
+    {
+      "dato": "g = 9.8 m/s²",
+      "fuente": "OpenStax, Física universitaria vol. 1, 3.5 (leído; el mismo del dinamómetro original)"
+    },
+    {
+      "dato": "Masa de los cilindros: 66.3 g y 207.1 g",
+      "fuente": "Cuenta: Ø 25 × 50 mm por la densidad de OpenStax, tabla 14.1 (2.70 y 8.44 g/cm³). El tamaño es el del modelo; pesar los de la escuela sigue pendiente"
+    },
+    {
+      "dato": "Dinamómetro de 5 N con rayas de 0.1 N",
+      "fuente": "Ficha del Eisco PH0033C (leída; ver dinamometro.json)"
+    },
+    {
+      "dato": "Balanza de tres brazos: 500, 100 y 10 g, a 0.1 g",
+      "fuente": "OHAUS 750-S0 (ver balanza.json)"
+    }
+  ]
+}

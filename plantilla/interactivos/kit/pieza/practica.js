@@ -4,6 +4,7 @@
 // "practica": "un_paso" · los pasos salen de "guia" y de "tlamatini"; quién acertó y el porqué los lleva el motor (crearTlamatini).
 // Un paso: titulo, texto y «textos» según lo que pasa [{ si, titulo, texto }] · avanza con se_cumple + reposo_ms, o con «boton» ·
 //   al_empezar { variable: valor } · al_<momento> { … } · «calma»: el momento ante el que la interfaz se aparta, una vez · boton_2: empezar otra vez ·
+//   "vista": desde dónde se mira, de "cuerpo.vistas"; un renglón de «textos» puede cambiarla ·
 //   boton_hace "guardar": la hoja del cuaderno (kit/pieza/hoja.js). Lo demás que traiga un paso (qué se puede jalar, dónde va una flecha) lo lee
 //   quien dibuja, en P.motores.Tlamatini.v.
 // Una predicción trae «predice» y «compara», que son pasos, y se contesta de una de dos formas:
@@ -34,11 +35,12 @@ export const conPractica = () => (/** @type {any} */ P) => {
   });
   const FORMULA = Object.fromEntries(PR.filter((/** @type {any} */ p) => p.marca).map((/** @type {any} */ p) => [p.id, entiende(p.resultado, `predicción ${p.id}`)]));
 
-  let i = 0, desde = 0, dicho = "", huboCalma = false, guardado = false, reloj = 0;
+  let i = 0, desde = 0, dicho = "", huboCalma = false, guardado = false, reloj = 0, vista = "";
   const actual = () => LISTA[i], pon = (/** @type {any} */ o) => { for (const [k, v] of Object.entries(o || {})) P.poner(k, v); };
 
   function escribir(/** @type {any} */ s) {
-    const v = actual().v, x = v.textos.find((/** @type {any} */ q) => q.f?.(s)) || {}, titulo = P.llenar(x.titulo || v.titulo || "", s), texto = P.llenar(x.texto || v.texto || "", s), todo = [titulo, texto, i, guardado].join("|");
+    const v = actual().v, x = v.textos.find((/** @type {any} */ q) => q.f?.(s)) || {}; vista = x.vista || v.vista || "";
+    const titulo = P.llenar(x.titulo || v.titulo || "", s), texto = P.llenar(x.texto || v.texto || "", s), todo = [titulo, texto, i, guardado].join("|");
     if (todo === dicho) return;
     dicho = todo; P.$("titulo").textContent = titulo; P.$("texto").textContent = texto;
     const a = P.$("sigue"), b = P.$("sigue2"), ya = guardado && v.boton_hace === "guardar";
@@ -84,7 +86,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
 
   return {
     nombre: "Tlamatini", T, LISTA, responder, guardar, otraVez,
-    get v() { return actual().v; }, get id() { return actual().id; }, get prediccion() { return actual().p; },
+    get v() { return actual().v; }, get id() { return actual().id; }, /** desde dónde se mira (cuerpo.vistas) */ get vista() { return vista; }, get prediccion() { return actual().p; },
     pasoActual: () => actual().v.titulo, pasoId: () => actual().id, urge: () => true,
     /** una ayuda corta en el lugar del texto; el siguiente cambio del paso la quita @param {string} t */
     pista(t) { P.$("texto").textContent = t; avisar("alTexto"); },
@@ -99,7 +101,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
       if (!v.f(s)) { desde = 0; return; }
       const t = performance.now(); desde ||= t; if (t - desde >= (v.reposo_ms || 0)) sigue();
     },
-    abre() { entra(0); },
+    abre() { app.dataset.listo = "si"; entra(0); },
     revisar: () => [...problemas, ...T.faltan, ...T.sinEntender].map((x) => `Tlamatini: ${x}`),
   };
 };
