@@ -129,3 +129,12 @@ Llamadas de dibujo y triángulos: sin cambio (no se tocó el 3D). **Rendimiento 
 Con los objetos en la mesa y la interfaz 1.0 (mismo día): `armado/demo.js` pesa 1213861 bytes; `kit/demo.css`, 64317 bytes, y la letra
 Inter suma 48368 bytes a cada pieza. **Medir en cel de gama baja:** cuadros por segundo con el vidrio translúcido (`backdrop-filter`)
 sobre el 3D mientras se gira la vista, y el arranque con la letra nueva. **Rendimiento sin medir.**
+
+## Dinamómetro conectado a los seis motores (G)
+
+| Página | Nivel | Qué medir | Tope |
+|---|---|---|---|
+| `plantilla/interactivos/dinamometro/` | ligera | arranque; cuadros al girar y mientras oscila el resorte | menos de 5 s · 30 cps o más |
+| `plantilla/interactivos/dinamometro/` | alta y deluxe | cuadros al girar, tiempo del cambio de nivel y tinta en un celular real | sin tope fijado |
+
+Revisado sin medir: la mesa trae 17,981 triángulos en ligera, 25,161 en alta y 28,059 en deluxe, en 52 partes y sin texturas (contados en los `.glb`, sin los contornos). Pesa 126, 155 y 167 KB. Código armado: 1,041 KB, 303 KB comprimido.
