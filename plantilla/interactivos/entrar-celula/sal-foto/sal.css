@@ -1,0 +1,12 @@
+/* Prueba: la sal sobre la foto real. Colores y botones: interfaz 1.0. */
+html, body { height: 100%; margin: 0; overflow: hidden; background: #05070b; }
+#app { position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; color: var(--tinta); }
+#lienzo { display: block; width: 100%; height: 100%; min-height: 0; }
+.chapa { position: absolute; left: 50%; top: max(var(--s3), env(safe-area-inset-top)); translate: -50% 0; box-sizing: border-box; width: max-content; max-width: calc(100vw - 24px); margin: 0; padding: var(--s2) var(--s4); border-radius: var(--r-tarjeta); background: #0a0d12e6; color: #fff; text-align: center; line-height: 1.3; font-size: var(--t-texto); }
+.chapa b { display: block; font-weight: 750; } .chapa span { font-size: var(--t-chica); }
+.chapa.modelo { background: #ffd34d; color: #1c1400; }
+.abajo { display: grid; justify-items: center; align-content: end; gap: var(--s3); padding: var(--s3) var(--s4) max(var(--s3), env(safe-area-inset-bottom)); text-align: center; min-height: calc(210px * var(--e)); box-sizing: border-box; }
+.haz { margin: 0; max-width: 24em; font-size: var(--t-titulo); font-weight: 750; letter-spacing: -.018em; line-height: 1.22; text-wrap: balance; } .haz[hidden] { display: none; }
+.porque { margin: 0; max-width: 27em; font-size: var(--t-texto); line-height: 1.35; text-wrap: balance; animation: asoma .5s; } .porque[hidden] { display: none; } @keyframes asoma { from { opacity: 0; } }
+.boton { min-width: min(100%, calc(320px * var(--e))); min-height: calc(56px * var(--e)); }
+.credito { margin: 0; font-size: calc(13px * var(--e)); color: var(--tinta-2); } .credito a { color: inherit; text-underline-offset: 2px; }
