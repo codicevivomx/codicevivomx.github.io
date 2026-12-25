@@ -222,6 +222,7 @@ function crearPintor(cargador) {
     leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => ok(g.scene), mal)),
     ocupado: () => !!gesto || !!viaje,               // no cambia de nivel con un dedo abajo
     grosor: () => 0.0006,
+    rayasFinas: true,                                // en ligera se perdían rayas de las escalas, justo donde hay que leer (24 dic)
     cuerpoDe: (o) => { for (; o; o = o.parent) if (TLA.nodos[o.name] === o) return o; return null; },      // cada nodo se mueve aparte
     alArmar(V) {                                     // el hierro y el latón: el mismo cilindro con otro color
       for (const [id, [nombre, hex, gris, tipo]] of Object.entries(COLOR)) TLA_nodo(V, `cilindro_${id}`, (o) => {
