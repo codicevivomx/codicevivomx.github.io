@@ -17,7 +17,7 @@ Rama `prueba/molde-dinamometro`. **Es una prueba:** el original no se toca y nin
 
 **En espera:**
 
-- Célula vegetal y paramecio: B pide no unir hasta que Gato apruebe la mesa. Entonces va `conectar/sub-paramecio` `bff3040f`, que reemplaza a `b5e1fb5d`; antes de ronda 4, correr 360, 433 y PC.
+- **Célula vegetal y paramecio: en ronda 4, `592ab1d7`** (`bff3040f` + `4c94bf0a` de B). Acomodo aprobado por Gato; aspecto sin aprobar. Visto ya unido: acomodo en 360, 433, 1366 y 1920 con las dos letras, y las dos prácticas completas a 360 y 433. Pendiente: punto azul sobre «Agua con sal» (360, letra grande; B, `conectar/mesa-letreros`). Lo decide Gato: acostado 740×360 el pie tapa la mesa; a 433 con los botones abiertos la tarjeta sale con medio ocular fuera.
 - Protección del kit de líquidos (`f147ce00`): en ronda 4 desde el 25 dic, `5960fe3b`. Vista en Chrome en la probeta (con y sin ella se ve igual) y el pH; en separación, sin ver.
 - **Probeta anterior, inclinada:** el agua sí está, pero es casi del color del vidrio y no se distingue. Es contraste, no cálculo, y la prueba solo mira el ángulo. La probeta nueva de E no se inclina: si la reemplaza en el menú, esa parte se pierde; lo decide Gato.
 - Separación de ronda 4 se atora a 360 en el paso «sal» (el panel de la balanza tapa el frasco); venía de antes. La rama nueva de C pasa los 47 pasos a 360.
@@ -36,7 +36,9 @@ Rama `prueba/molde-dinamometro`. **Es una prueba:** el original no se toca y nin
 - **Pendiente de G:** en la prensa de jeringas, si el primer dedo cae en una pieza, dos dedos no acercan.
 - **Motores de A sin el agua 3D (`44a361bd`): en ronda 4, `c5f811b7`.** Maitl 2.3.0 y Tlahcuilo 1.5.5; `rayasFinas` apagada salvo que la pieza la pida. Diez piezas a 433 en los tres niveles, antes y después: 29 de 30 capturas idénticas. Sin ver: 360, PC y celular real. El agua 3D sigue fuera.
 - **«Soltar» y «¿Por qué…?»: en ronda 4, `e7c98015`.** Cerrado se esconde; abierto, «Soltar» sube encima. La pieza dice su altura con `--soltar-abajo`, no con `bottom`. Visto con la balanza de C a 360, 412, 433 y 1366 (`probar-soltar-porque.mjs`).
-- **Siguiente:** unir, cuando sus dueños avisen, `conectar/balanza` (C), y `conectar/prensa-jeringas` y `conectar/dinamometro` (G, ya sobre `1f995ad9`). A pasa el microscopio a la cámara del kit: en PC sale chico y las laminillas se cortan abajo.
+- **Siguiente:** ya unidas en local (carpeta temporal `r4`, `39e6e24d`), sin subir: balanza `ae8b7a1a` (C), dinamómetro `e8e76689` y prensa `203d92e2` (G), pH y termómetro `6182563b` (E), y en el kit: regresar de los minijuegos a la izquierda, «Ver todo» sin elegir del color de la fila, ayuda gris escondida de cerca y flecha de Guíame de lado. Su prueba está en la fila. Suben cuando pasen y su dueño vea las capturas, marcadas «sin aprobar por Gato»; al subir, unir antes `592ab1d7`. Microscopio (A): esperar su commit final, en rama sin el agua 3D.
+- **Permiso de Gato (25 dic):** los arreglos de acomodo que haga el dueño, sin cambiar aspecto ni textos y con las pruebas pasadas, entran a ronda 4 sin preguntarle; solo se le avisa. Aspecto, textos y formas nuevas de usar algo se le preguntan.
+- **Al unir:** buscar marcas de git (`<<<<<<<`) en todo; las revisiones no las ven en los CSS (25 dic, casi pasa en `kit/tema.css`).
 - **`motores/microscopio-seis` de A no se une hasta que A lo pida:** falta comparar las dos aguas en la misma vista (433 y PC, con tiempo por cuadro) y ver `rayasFinas` en ligera en termómetro, separación, mechero, pH y microscopio.
 - **Pendiente de A:** en deluxe, con la mesa completa en celular, la tinta sale tan gruesa que casi tapa el termómetro (ya pasaba antes del cambio del vidrio).
 
