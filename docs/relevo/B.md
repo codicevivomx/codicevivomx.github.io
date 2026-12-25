@@ -15,6 +15,8 @@
 
 - **25 dic, tarde:** 1) franja y punto azul, primero; 2) la prueba chica de la sal sobre la foto real; 3) la página puede subir sola al ocular al salir la comparación (una vez, suave, nunca con el dedo puesto). La propuesta de la mesa está en `Documents\amoxtli-reunion\mesa-celula`. Después: medir el arranque de 2.4 s + 0.6 s al primer toque de `#b-haz` en «Entrar a la célula» (lo reportó F). El celular acostado y el ocular a medias a 433 no se tocan hasta que Gato decida.
 
+- **25 dic, noche (la vigente):** el orden es 1) la demo: arranque de la célula y título; 2) Tlahcuilo en el estereoscopio, con antes y después; 3) los motores de la célula. La maqueta, después. Tlahcuilo «cerca» y «mundo» solo por escrito, hasta que Gato vea el diseño de Yollotl.
+
 ## Estado por rama
 Aprobado por Gato: solo el estilo «vivo» y la luz del canal. Lo demás está sin aprobar.
 
@@ -27,9 +29,12 @@ Aprobado por Gato: solo el estilo «vivo» y la luz del canal. Lo demás está s
 | El canal | `prototipos/b-el-canal-motores` y `prototipos/b-el-canal` · `e000204a` (las dos iguales) | Prueba completa en Chrome a 360, 433, 1366 y 1920 sin fallas ni avisos. Enviado a F el 24 dic. Gato aprobó el ajolote (no se cambia más) y la pregunta, y el 25 dic los troncos | Un cel de verdad («atrás» ya pasó). El color de las branquias es supuesto |
 | Mesa de célula y paramecio | En `integracion/ronda-4` · `592ab1d7` (unida por D) | Gato aprobó solo el **acomodo** (25 dic) | El aspecto, sin aprobar |
 | Punto azul de la mesa | `conectar/mesa-letreros` · `b24ca909` | Visto en 7 pantallas: ya no tapa letreros. D lo compara contra lo de hoy antes de subirlo | Lo que diga D |
-| Corte entre lo negro y la mesa | `conectar/mesa-aspecto` · `397944b5` | Visto antes de juntarlo con lo del punto azul; juntos, sin ver | Que Gato apruebe el aspecto. No unir |
-| La página sube al ocular | `conectar/celula-sube-ocular` | 360 y 433 bien, menos un caso: 360 con letra grande y botones cerrados, la tarjeta tapa 21 px del ocular. Propuesto: esconder el título mientras esa tarjeta esté abierta | Que Gato decida. No unir |
-| Sal sobre la foto real | `prueba/sal-sobre-foto` (`entrar-celula/sal-foto/`, con su `LEEME.md`) | Prueba chica, **una sola vuelta**; no aprueba la dirección. Foto CC BY 4.0: se puede modificar con crédito. La foto ya es de células en plasmólisis. Existe un video real CC0 (Gabe Classon) | Que Gato la vea |
+| Corte entre lo negro y la mesa | `conectar/mesa-aspecto` · `397944b5` | **Aprobado por Gato el 25 dic**, con los tres cambios en PC. D lo une si pasan las dos prácticas | No pulir más |
+| La página sube al ocular | `conectar/celula-sube-ocular` · en `f6eb4959` más cambios sin subir en `wt-sub` | Gato aprobó esconder título, cuaderno y ajustes solo en cel chico con letra grande y con la tarjeta abierta | Ver en Chrome que regresan siempre (girar, cambiar de letra); luego avisar a D |
+| Sal sobre la foto real | `prueba/sal-sobre-foto` · `f82929d1` | Gato aprobó la **dirección** (25 dic). Video real CC0 de Gabe Classon, 2017: anotado en su `LEEME.md`, no se mete todavía | La maqueta va después. No construir más |
+| Arranque de la célula | `unidades/entrar-celula-arranque` (sin subir, `wt-arr`) | Compila los sombreadores antes del primer cuadro | Medir en frío, antes y después, y con CPU 6x; algo a la vista en menos de medio segundo |
+| Tlahcuilo en el estereoscopio | `conectar/estereoscopio-tlahcuilo` (sin subir, `wt-et`) | Tres niveles sobre la misma forma; tono `#1B2433` y `#F1F4F9` en un solo archivo, `tono.js` | Verlo en Chrome y mandar antes y después a Gato |
+| Estrella verde del canal | `prototipos/b-el-canal-motores` (sin subir, `wt-mot`) | La hoja de ninfa cruzaba el agua al mecerse y cambiaba de luz de golpe | Verlo en Chrome y dar el commit a F |
 
 Rendimiento sin medir en todas. El 0.1 mm sigue en «verificar».
 **Base:** `integracion/ronda-4` (la lleva D). **Tlacuache y brasa:** en ninguna pieza de B.
