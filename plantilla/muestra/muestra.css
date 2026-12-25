@@ -39,7 +39,7 @@
 .escenas, .toma, .toma > * { position: absolute; inset: 0; width: 100%; height: 100%; } .escenas { pointer-events: auto; touch-action: pan-y; } .toma { opacity: 0; transition: opacity .6s; } .toma.puesta { opacity: 1; } .toma > * { object-fit: cover; }
 .toma::after { content: ""; position: absolute; inset: calc(100% - 80px) 0 -60%; background: linear-gradient(#0a122000, #0a1220 80px); }      /* si la escena sube, abajo termina en azul y no en raya */
 .toma video { opacity: 0; transition: opacity .55s; } .toma video.va { opacity: 1; }
-.escenas::after { content: ""; position: absolute; inset: 0 0 auto; height: 112px; background: linear-gradient(#0a1220c4, #0a12207a 46%, #0a122000); }
+.escenas::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(112px * var(--e)); background: linear-gradient(#0a1220c4, #0a12207a 46%, #0a122000); }
 .orilla { position: absolute; inset: auto 0 0; width: 100%; pointer-events: none; transition: opacity .28s; } .orilla.cambia { opacity: 0; }
 .carteles h2 { position: absolute; left: 72px; top: calc(8px + env(safe-area-inset-top)); color: #fff; font-weight: 750; font-size: 28px; line-height: var(--toque); letter-spacing: -.025em; text-shadow: 0 1px 10px #0a1220; }
 .abajo { position: absolute; inset: auto 0 calc(100lvh - 100svh); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding-bottom: max(16px, env(safe-area-inset-bottom)); color: #fff; transition: opacity .4s; } .abierta :is(.abajo, .carteles h2) { opacity: 0; } .carteles h2 { transition: opacity .4s; }
