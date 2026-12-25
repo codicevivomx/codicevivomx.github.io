@@ -1,4 +1,5 @@
 /* termómetro: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
+body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía en letra chica (3.3 a 1) */
 .ficha::before { content: "Parte del termómetro"; }
 
 /* lectura de cerca: la escala junto a la punta de la columna y la tabla (no es un campo redondo) */
