@@ -384,6 +384,7 @@ function crearPintor(cargador) {
     leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => ok(g.scene), mal)),
     ocupado: () => !!gesto || !!viaje,               // no cambia de nivel con un dedo abajo
     grosor: (o) => GROSOR[nodoDe(o)?.name] || 0.0007,
+    rayasFinas: true,                                // en ligera se perdían rayas de las escalas, justo donde hay que leer (24 dic)
     cuerpoDe: nodoDe,                                // cada nodo se mueve aparte
     alArmar(V) {                                     // el agua de cada vaso, de su color
       for (const [n, hex] of Object.entries(LIQUIDO)) V.percha(n).traverse((o) => {

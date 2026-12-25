@@ -238,7 +238,7 @@ números, corre en node) y la pieza los declara en `tacto.json`.
 | De §3d | Cómo quedó |
 |---|---|
 | Fricción | Por dato. Con 1 se detiene al soltarlo; con 0 sigue con la rapidez del dedo y se frena en `libre_s`. Igual a 30 que a 120 cuadros |
-| Muescas | El valor se pega a la muesca hasta que el dedo la vence. Un aviso por muesca, también si se pasan varias de un jalón. Al soltar, la más cercana lo jala |
+| Muescas | El valor se pega a la muesca hasta que el dedo la vence. Un aviso por muesca, también si se pasan varias de un jalón. Al soltar, la más cercana lo jala, esté donde esté; con `alcance`, solo si está a esa distancia |
 | Topes | `duros`: un aviso por llegada y otro al dejarlo, siempre en pareja; el control cede (la página pinta 2°) y regresa. `blandos`: pasa un poco y regresa. `sin`: vuelta continua |
 | Forzado | Un aviso por llegada al empujar contra el tope duro más de `forzado` (dato del control, o 25 % del recorrido) |
 | Seguro | Traba el control mientras el otro esté en su tope máximo; un aviso `trabado` por agarre |
