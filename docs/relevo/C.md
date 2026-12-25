@@ -65,6 +65,9 @@ Detalles a 360 sin corregir (acomodo; esperan a la probeta aprobada): el soporte
 - La prueba de separación con FOTOS=1 calentaba la cápsula sin esperar (`pesar_caliente`): corregida, sin correr.
 - Conservar `alLado()` (separación) y `junto()` (mechero) hasta que D avise.
 
+**P4, flama por dentro, 25 dic, 11:27** (`e46ea1d7`, 360 × 800, sin tarjeta gráfica, una corrida). Cuadros por segundo: afuera 19, dentro 22, al bajar el gas 33, al final 36. **La meta de más de 30 no se cumple afuera ni dentro.** Dentro ya usa el piso de nitidez (0.42) y la orilla del cerillo se ve pixelada: bajarlo más no es salida. Dos capturas vistas; los textos se leen. Sin medir en un celular real. No se cambia hasta que Gato la pruebe.
+**En espera de D** (11:28): la franja quieta con el dedo puesto y la tarjeta de lado, unidas con `conectar/mechero-pinzas`. No mover esa rama ni quitar `alLado()` y `junto()` hasta su commit.
+
 Sigue (lo de 360 y PC ya está): mechero a 360 y PC (`SOLO=guia,guia2`), agarre de sus pinzas con la cuenta de `TOMA`, aros para A, balanza cuando D suba su kit, cuadros por segundo de la flama y reporte.
 - **Mano izquierda del cerillo** (`db034b23`, `mechero/cerillo.js`, la usan separación y mechero): traía un giro de −1.2 que compensaba el lado equivocado; con el kit corregido entraba por la derecha y no agarraba la caja. Ahora usa la postura «cerillo» con el eje vertical y la muñeca del lado del alumno (`IZQ`). Vista en las dos piezas, y desde arriba en la comparación: no toca el tripié.
 - La segunda mitad con esa mano: 14 de 14. Dos fallas eran de las pruebas (la caja todavía bajaba; la postura vieja) y se repiten.
