@@ -39,7 +39,7 @@
       ]
     },
     {
-      "pieza": "separacion", "conectado": false, "nombre": "Separación de mezclas", "archivo": "plantilla/datos-instrumentos/separacion.json",
+      "pieza": "separacion", "conectado": true, "nombre": "Separación de mezclas", "archivo": "plantilla/datos-instrumentos/separacion.json",
       "misterio": {
         "titulo": "¿Cómo sacas la sal del agua?",
         "texto": "Revuelves sal en agua y deja de verse, pero sigue ahí. En Guerrero Negro, Baja California Sur, la sacan del agua de mar con el sol y el viento. ¿Cómo la sacarías tú?"
