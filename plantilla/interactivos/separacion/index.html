@@ -7,7 +7,7 @@
 <link rel="preload" as="image" href="portada.webp" fetchpriority="high">
 <link rel="preload" as="fetch" href="separacion.json" crossorigin>
 <link rel="preload" as="fetch" href="sustancias.json" crossorigin>
-<title>Separación de mezclas · demo · Códice Vivo</title>
+<title>Separación de mezclas · demo · Amoxtli</title>
 <meta name="description" content="Separa arena, sal y agua como en el laboratorio: pesa, mide, disuelve, filtra con papel, evapora en la cápsula con el mechero y pesa la sal que recuperaste.">
 <!-- carcasa común de los instrumentos (kit): estilos y tema; luego lo propio de la separación -->
 <link rel="stylesheet" href="../kit/demo.css">
@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="../../interfaz/puente.css">
 <link rel="stylesheet" href="../kit/por-que.css">
 <link rel="stylesheet" href="../kit/cuaderno.css">
+<link rel="stylesheet" href="../kit/tlamatini.css">
 <link rel="stylesheet" href="separacion.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -25,10 +26,11 @@
 </script>
 <!-- armado:inicio entrada="separacion.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/separacion.js">
-<link rel="modulepreload" href="armado/parte-B64G3W4X.js">
-<link rel="modulepreload" href="armado/parte-6AQMJUAD.js">
+<link rel="modulepreload" href="armado/parte-DY56HQYR.js">
+<link rel="modulepreload" href="armado/parte-ICCGY6ED.js">
+<link rel="modulepreload" href="armado/parte-OY7L6SMX.js">
 <link rel="modulepreload" href="armado/parte-NIOKTJPF.js">
-<link rel="modulepreload" href="armado/parte-TIUIJ2FY.js">
+<link rel="modulepreload" href="armado/parte-HCZEDSLJ.js">
 <link rel="modulepreload" href="armado/parte-RZWW5G3R.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./separacion.js" : "./armado/separacion.js");</script>
 <!-- armado:fin -->
@@ -43,7 +45,7 @@
          Si el aviso se pierde (ya estaba guardado), separacion.js lo pide solo -->
     <script>document.querySelector('link[href="armado/separacion.js"]')?.addEventListener("load", () => document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "fetch", href: "mesa-ligera.glb", crossOrigin: "" })));</script>
     <div class="portada-texto">
-      <p class="sobre">Códice Vivo · demo · Química 3.° · qui-3</p>
+      <p class="sobre">Amoxtli · demo · Química 3.°</p>
       <h1>Separa una mezcla</h1>
       <p class="pregunta">Revolviste arena y sal en agua. ¿Cómo recuperas cada una?</p>
       <p>Pesa, mide y disuelve; filtra con papel y evapora en la cápsula. Al final, pesa la sal que recuperaste.</p>

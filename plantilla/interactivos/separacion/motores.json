@@ -1,0 +1,15 @@
+{
+  "que_hace": {
+    "Ollin": "Lleva una sola cuenta del agua, la sal y la arena: disuelve, calienta, hierve, evapora, deja los cristales, enfría y mueve el fiel de la balanza.",
+    "Maitl": "Da el tacto de las tres pesas, el anillo del soporte, la llave del gas y el collarín: tope, muesca y aviso. Vasos, piseta, cuchara y pinzas siguen con los gestos del kit.",
+    "Tlahcuilo": "Carga y dibuja la mesa y el fuego en tres niveles de calidad.",
+    "Caquiztli": "Da los sonidos de cada paso: vidrio, agua, papel, hervor y flama.",
+    "Tlamatini": "Abre con el misterio, pide las predicciones y las compara con lo que pasó.",
+    "Amatl": "Guarda en el cuaderno la mezcla, el filtrado y la sal recuperada."
+  },
+  "supuestos": {
+    "nota": "Se usan para calcular y no se le dicen al alumno. Verificar.",
+    "tela_W": "La tela de alambre caliente le sigue dando a la cápsula hasta 80 W, que bajan en unos 60 s, después de apagar.",
+    "areas": "Masas y áreas de los vasos y la cápsula: de los modelos del kit."
+  }
+}
