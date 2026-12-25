@@ -37,12 +37,14 @@ for (const [ancho, alto, letra] of /** @type {[number, number, boolean][]} */ ([
 }
 if (!SOLO || SOLO === "manda") {
 console.log("== manda el alumno · 433");
-await prepara(433, 900); await dedo("touchStart", [[200, 500]]); await compara(); await A.w(900); let v = await lee(VE); ok(v.y > 40 && v.e === "esperando", `con el dedo en la pantalla espera (${v.e})`);
+// el dedo va en la instrucción: sobre la mesa podría tomar un gotero, y con una pieza en la mano la tarjeta no sale
+const PISTA = "(() => { const r = document.getElementById(\"pista\").getBoundingClientRect(); return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; })()";
+await prepara(433, 900); const aqui = await lee(PISTA); await dedo("touchStart", [aqui]); await compara(); await A.w(900); let v = await lee(VE); ok(v.y > 40 && v.e === "esperando", `con el dedo en la pantalla espera (${v.e})`);
 await dedo("touchEnd", []); await A.w(1500); v = await lee(VE); ok(juntos(v), "al levantar el dedo, sube");
 await prepara(433, 900); await compara(); await A.w(330 + 60); let en = await lee(VE);
 for (let k = 0; k < 20 && en.e !== "subiendo"; k++) { await A.w(20); en = await lee(VE); }
 await dedo("touchStart", [[200, 300]]); const p1 = (await lee(VE)).y; await A.w(700); v = await lee(VE); await dedo("touchEnd", []); await A.w(900); const p2 = await lee(VE); ok(en.e === "subiendo" && Math.abs(v.y - p1) <= 2 && Math.abs(p2.y - p1) <= 2, `si la toca a media subida, se queda ahí (${p1} → ${p2.y}, ${p2.e})`);
-await prepara(433, 900); await dedo("touchStart", [[200, 700]]); await compara(); await dedo("touchEnd", []); await dedo("touchStart", [[200, 300]]); for (let k = 1; k <= 6; k++) { await dedo("touchMove", [[200, 300 + k * 8]]); await A.w(16); } await dedo("touchEnd", []); await A.w(1500); v = await lee(VE); ok(v.e !== "llegó", `si la mueve antes, ya no sube sola (${v.e}, ${v.y} px)`);
+await prepara(433, 900); const [ax, ay] = await lee(PISTA); await dedo("touchStart", [[ax, ay]]); await compara(); await dedo("touchEnd", []); await dedo("touchStart", [[ax, ay - 200]]); for (let k = 1; k <= 6; k++) { await dedo("touchMove", [[ax, ay - 200 + k * 8]]); await A.w(16); } await dedo("touchEnd", []); await A.w(1500); v = await lee(VE); ok(v.sale && v.e !== "llegó", `si la mueve antes, ya no sube sola (${v.e}, ${v.y} px)`);
 await prepara(433, 900, { quieto: true }); await compara(); const q = await mira(900); v = await lee(VE); ok(juntos(v) && new Set(q).size <= 2, `con movimiento reducido llega de una vez (${[...new Set(q)].join(" → ")})`);
 await prepara(1366, 768, { abiertos: false }); await compara(); await A.w(700); v = await lee(VE); ok(v.y === 0 && v.arriba >= 0, `en PC no se mueve (${v.e})`);
 }
