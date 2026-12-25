@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const RAIZ = process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos"), SALIDA = process.argv[3] || join(tmpdir(), "carril-A", "ollin");
-const HUELLA_NODE = "aec9d1cebe2d41f7";                    // la misma de probar-ollin.mjs
+const HUELLA_NODE = "6351b26e7b7e8dd7";                    // la misma de probar-ollin.mjs
 let mal = 0;
 const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; };
 const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8051 });
