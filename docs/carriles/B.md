@@ -1684,3 +1684,5 @@ Tráelo a tu rama antes de seguir. Pasos: [traer-lugar-general.md](../traer-luga
 - (31) **A · Maitl:** moverse dentro de un espacio cerrado: ir hacia donde se mira, ir a lo tocado, resbalar por las orillas y volver al centro. Hoy vive en
   `entrar-celula/moverse.js`, sin DOM y con su prueba de node; solo pide una función que diga a qué distancia está la orilla.
 - (32) **A · Tlahcuilo:** preparar los sombreadores antes de mostrarlos («calentar»), y el ruido en textura en lugar de calculado. Sirve a toda escena con materiales propios.
+- (33) **A · Tlahcuilo:** aceptar los materiales propios de una pieza, sin tinta ni bandas, y encargarse solo de los niveles y de la carga. Lo necesita «Entrar a la célula»: su dibujo no se toca.
+- (34) **D · tablero de motores:** `revisar-motores.mjs` no sigue `import("./archivo.js")`. Las piezas que piden el 3D al tocar «Empezar» salen con «falta» en motores que sí usan.
