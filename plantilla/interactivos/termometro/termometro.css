@@ -92,8 +92,18 @@ body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía
 }
 /* PC y proyector: el aviso va entre el título y «Ajustes», no encima del título */
 @media (min-aspect-ratio: 1/1) and (min-width: 1280px) { .escena .aviso { left: 340px; right: 650px; width: auto; } }
+/* los botones de la lectura medían 9.5 px (contenido/lectura los revisa) */
+.o-fila .o-btn span { font-size: 12.5px; letter-spacing: 0; }
+/* PC: letra de 14 px o más */
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (max-width: 1599px) {
+  .laminilla-btn, .sonido-btn span, .pista, .paso-num, .o-fila .o-btn span, .acciones > .boton:not(.principal), .acciones .boton.conocer, #o-pista-guia { font-size: 14px; }
+  .escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 14px; }
+  .escena .ficha .ficha-lineas dd { font-size: 15px; }
+  .t-alternativos summary { font-size: 14px; }
+}
 /* proyector: lo que faltaba por crecer (medía de 11 a 15 px y de lejos no se leía) */
 @media (min-width: 1600px) {
+  .o-fila .o-btn span { font-size: 18px; }
   .escena .aviso { left: 440px; right: 810px; font-size: 20px; }
   .etiqueta { font-size: 22px; }
   .conocer-banda { font-size: 20px; }
