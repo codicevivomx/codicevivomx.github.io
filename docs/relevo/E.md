@@ -43,8 +43,14 @@ lectura completa. Desde cero, el agua se ve a los 5 s. Falló una cosa: con «re
 **Tercera corrida (17:54, commit `d8d303f7`, ya con la base lista de D):** 433, PC y proyector pasan y se vieron en captura; «reducir movimiento» también. La piedra
 entrando rápido se grabó en vivo: sube el agua junto con ella y nada salta. Las gotas que salpican van en el SVG y no salen en esa grabación.
 
-**Sin tarjeta gráfica:** 5 cuadros por segundo en calidad ligera, y un toque no se registró. Cambios formados en la fila (**sin ver**): si va lento, el agua se
-dibuja con menos puntos, y un toque de hasta 0.8 s cuenta.
+**Cuarta corrida (18:39, commit `79759a77`, ya en silencio):** sin tarjeta gráfica la práctica llega al final, a 9 cuadros por segundo (antes 5 y se atoraba); el agua se
+ve más suave y los números, nítidos. Con tarjeta pasa todo menos la apertura: 16 s. Había un juego usando la tarjeta y el procesador; con la PC libre fueron 5 s tres
+veces, con el mismo `agua.js`. Repetir con la PC libre. En una PC lenta puede tardar más de 5 s: sale «Preparando el agua».
+
+**La medición de «la calma»** se corrigió en la prueba (preguntaba tarde en equipos lentos); falta correrla.
+
+**Copia para que Gato la abra aunque la carpeta esté en otra rama:** `npx serve -l 8105 node_modules/.probeta-gato` y `/plantilla/interactivos/probeta-modelo/`. Es una
+copia del commit de abajo, fuera de git; al corregir la pieza hay que rehacerla.
 
 **Nadie lo ha comprobado:** el sonido, un celular de verdad, y un equipo con tarjeta gráfica modesta.
 
