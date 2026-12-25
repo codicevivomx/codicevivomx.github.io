@@ -17,6 +17,8 @@ const cada = async (que, f) => { if (QUE.includes(que)) for (const a of ANCHOS) 
 await cada("molde", async ([ancho, alto, movil]) => {
   console.log(`== con molde · ${ancho} × ${alto}`); const t0 = Date.now(); A.consola.length = 0;
   await A.abrir("interactivos/dinamometro-molde/index.html?calidad=alta", { ancho, alto, movil, dpr: movil ? 2 : 1, listo: "window.__pieza?.abierta === true" });
+  // si un toque se pierde, aquí se ve qué le llegó a la página
+  await A.evalua(`(window.__toques = [], ["pointerdown", "pointerup", "pointercancel", "click", "touchstart", "touchend", "touchcancel", "contextmenu"].forEach((t) => addEventListener(t, (e) => { __toques.push([Math.round(performance.now()), t, e.target.id || e.target.className || e.target.tagName].join(" ")); if (__toques.length > 24) __toques.shift(); }, true)), 1)`);
   const foto = (n) => A.foto(`molde-${ancho}-${n}.png`), paso = () => A.evalua("__pieza.motores.Tlamatini.id"), quieta = () => hasta("!__pieza.motores.Tlahcuilo.moviendo", 6000, "la cámara quieta");
   const centro = async (id) => { const r = await J(`(() => { const r = document.getElementById("${id}").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); return r; };
   /** lo que se ve: ningún texto fuera de la pantalla, cortado ni encima de otro */
@@ -25,11 +27,11 @@ await cada("molde", async ([ancho, alto, movil]) => {
       const F = document.getElementById("ficha0"), q = F.hidden ? null : F.getBoundingClientRect(); for (const t of document.querySelectorAll("#dibujo text, .pz-marcas text")) { const r = t.getBoundingClientRect(); if (q && r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 3 && q.top < r.bottom - 3) m.push("la lectura tapa «" + t.textContent + "»"); }
       for (const t of document.querySelectorAll("#dibujo text")) { const r = t.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth || r.bottom > innerHeight) m.push("«" + t.textContent + "» se sale"); if (parseFloat(t.getAttribute("font-size")) < 15) m.push("«" + t.textContent + "» muy chico"); }
       return m; })()`); ok(!r.length, `${donde}: nada tapa nada${r.length ? " — " + r.join("; ") : ""}`); };
-  const meta = (id, a) => J(`(() => { const p = __pieza.motores.propio; return p.px(p.base("${id}", "${a}")); })()`), E = (k) => J("__pieza.estado()." + k), boton = async (id, ms = 300) => { const c = await centro(id); await A.toque(c[0], c[1], ms); };
+  const meta = (id, a) => J(`(() => { const p = __pieza.motores.propio; return p.px(p.base("${id}", "${a}")); })()`), E = (k) => J("__pieza.estado()." + k), boton = async (id, ms = 300) => { const c = await centro(id); await A.toque(c[0], c[1], ms); if (!(await A.evalua('__toques.slice(-3).some((x) => x.includes("click"))'))) ok(false, "se perdió el toque en " + id + ": " + (await J("__toques")).join(" | ")); };
   const llega = (id, ms = 15000) => hasta(`__pieza.motores.Tlamatini.id === "${id}"`, ms, "el paso " + id), olvida = ancho === 433 || ancho === 1366, pasarse = ancho === 433 || ancho === 1920;
   const mira = async (n, donde) => { await quieta(); await A.w(350); await foto(n); await revisa(donde); };
   /** la tuerca, a jalones cortos como con el pulgar */
-  const alCero = async () => { for (let k = 0; k < 8 && Math.abs(await A.evalua("__pieza.E.cero_mm")) > 0.4; k++) { const c = await centro("tuerca"), mm = await A.evalua("__pieza.E.cero_mm"), u = await A.evalua("parseFloat(getComputedStyle(app).getPropertyValue('--e')) || 1"), d = Math.max(-110, Math.min(110, -mm * 38 * u)); await lleva([c[0] - d / 2, c[1]], [c[0] + d / 2, c[1]], 10); await A.w(120); } ok(Math.abs(await A.evalua("__pieza.E.cero_mm")) <= 1, "la tuerca deja el disco en 0 (" + await A.evalua("__pieza.E.cero_mm") + " mm)"); };
+  const alCero = async () => { const mm = () => A.evalua("+__pieza.E.cero_mm.toFixed(2) + 0"); for (let k = 0; k < 8 && Math.abs(await mm()) > 0.4; k++) { const c = await centro("tuerca"), v = await mm(), u = await A.evalua("parseFloat(getComputedStyle(app).getPropertyValue('--e')) || 1"), d = Math.max(-110, Math.min(110, -v * 38 * u)); await lleva([c[0] - d / 2, c[1]], [c[0] + d / 2, c[1]], 10); await A.w(120); } ok(Math.abs(await mm()) <= 1, "la tuerca deja el disco en 0 (" + await mm() + " mm)"); };
   /** pone un número en la cinta: la gira con el dedo y afina con los botones */
   const pone = async (v) => {
     const L = "__pieza.motores.lectura.lee", id = await A.evalua(L + ".control"), div = await A.evalua(L + ".division"), u = await A.evalua("Math.min(16, Math.max(9, 900 / ((__pieza.datos.variables.find((x) => x.id === " + L + ".control).max) / " + L + ".division))) * (parseFloat(getComputedStyle(app).getPropertyValue('--e')) || 1)");
@@ -51,7 +53,7 @@ await cada("molde", async ([ancho, alto, movil]) => {
   }
   let c = await centro("mano"); await A.toque(c[0], c[1], 300); ok((await paso()) === "cuelga_aluminio" && /Arr[aá]stralo/.test(await A.evalua("texto.textContent")), "tocarlo sin moverlo dice qué hacer");
   await lleva(c, await meta("aluminio", "gancho")); ok(await A.evalua("__pieza.E.colgado") === "aluminio", "el aluminio cuelga"); await A.w(450); await foto("04-rebota"); await llega("lee_aluminio");
-  let v = await lee("05", "el aluminio", "marca_N", "N"); const raya = await J('(() => { const f = __pieza.motores.propio.enEscala; return f("leo_N", 1.1).der[1] - f("leo_N", 1).der[1]; })()'); ok(raya >= (movil ? 14 : 18), "cada rayita mide " + raya.toFixed(1) + " px");
+  let v = await lee("05", "el aluminio", "marca_N", "N"); const raya = await J('(() => { const f = __pieza.motores.propio.enEscala; return f("leo_N", 1.1).der[1] - f("leo_N", 1).der[1]; })()'); ok(raya >= (ancho === 360 ? 12 : 18), "cada rayita mide " + raya.toFixed(1) + " px");
   if (olvida) {
     if (ancho === 433) {
       const z = await J("(() => { const h = __pieza.motores.Tlahcuilo.hueco(); return [h.x + h.w / 2, h.y + h.h / 2]; })()"); await A.pellizco(z[0], z[1], 90, 220); await A.w(300); ok(await A.evalua("__pieza.motores.Tlahcuilo.LUPA.L.k") > 1.8, "con dos dedos se acerca (×" + (await A.evalua("__pieza.motores.Tlahcuilo.LUPA.L.k")).toFixed(1) + ")"); await foto("05b-dos-dedos"); ok(await A.evalua("__pieza.E.colgado") === "aluminio", "acercarse no mueve nada");

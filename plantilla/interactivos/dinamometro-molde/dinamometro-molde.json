@@ -471,7 +471,8 @@
         0,
         0,
         0.1
-      ]
+      ],
+      "radio": 0.03
     }
   },
   "mesa": {
@@ -599,7 +600,7 @@
     {
       "id": "lee_aluminio",
       "titulo": "¿Cuánto marca?",
-      "texto": "Busca el disco rojo en la escala y pon aquí su número. Con dos dedos te acercas más.",
+      "texto": "Mira el centro del disco rojo y pon aquí su número.",
       "vista": "cerca",
       "lee": {
         "control": "leo_N",
@@ -656,7 +657,7 @@
     {
       "id": "lee_laton",
       "titulo": "¿Cuánto marca?",
-      "texto": "Busca el disco rojo en la escala y pon aquí su número.",
+      "texto": "Mira el centro del disco rojo y pon aquí su número.",
       "vista": "cerca",
       "lee": {
         "control": "leo_N",

@@ -115,9 +115,8 @@ export default (/** @type {any} */ P) => {
         if (!lleva) h += `<path class="meta-sombra" stroke-width="${f1(7 * E)}" stroke-dasharray="0.1 ${f1(13 * E)}" d="${d}"/><path class="camino" stroke-width="${f1(5 * E)}" stroke-dasharray="0.1 ${f1(13 * E)}" stroke-dashoffset="${f1(quieto() ? 0 : -t / 22 % (13 * E))}" d="${d}"/>`;
         h += `<circle class="meta-sombra" cx="${f1(b[0])}" cy="${f1(b[1])}" r="${f1(r)}" stroke-width="${f1(8 * E)}"/><circle class="meta" cx="${f1(b[0])}" cy="${f1(b[1])}" r="${f1(r)}" stroke-width="${f1(4 * E)}"/>`;
       }
-      if (q.a === "gancho" || !lleva) for (const id of Object.keys(OBJ)) if (lugarDe(id) === "mesa" && lleva?.que !== id) { const p = TL().px(...OBJ[id].casa); h += `<text x="${f1(p[0])}" y="${f1(p[1] + 26 * E)}" text-anchor="middle" font-size="${f1(16 * E)}" stroke-width="${f1(5 * E)}">${OBJ[id].corto || OBJ[id].nombre}</text>`; }
+      if (q.a === "gancho" || !lleva) for (const id of Object.keys(OBJ)) if (lugarDe(id) === "mesa" && lleva?.que !== id) { const [cx, , cz] = OBJ[id].casa, p = TL().px(cx, 0, cz + (OBJ[id].radio || 0.0125)); h += `<text x="${f1(p[0])}" y="${f1(p[1] + 20 * E)}" text-anchor="middle" font-size="${f1(16 * E)}" stroke-width="${f1(5 * E)}">${OBJ[id].corto || OBJ[id].nombre}</text>`; }
     }
-    if (vista === "fina") for (let g = 0; g <= 10; g++) { const q = enFina(g, -0.0095); if (q[0] > z0.x + 14 * E && q[0] < z0.x + z0.w - 14 * E) h += `<text x="${f1(q[0])}" y="${f1(q[1] + 26 * E)}" text-anchor="middle" font-size="${f1(20 * E)}" stroke-width="${f1(5 * E)}">${g}${g === 0 ? " g" : ""}</text>`; }
     const pes = vista === "balanza"; pesita.hidden = !v.pesitas || TL().viajando;
     if (pes && !TL().viajando) {
       const P3 = Object.keys(BRAZOS).map((id) => ({ id, p: enPesita(id) })), z = TL().hueco(), id = activa || queFalta(), p = P3.find((x) => x.id === id)?.p || [0, 0], ys = P3.map((x) => x.p[1]);

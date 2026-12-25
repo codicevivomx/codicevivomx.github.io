@@ -17,7 +17,7 @@ import { compilar } from "../condicion.js";
 import { arrastra } from "./marca.js";
 
 const NS = "http://www.w3.org/2000/svg", LEIDO_MS = 1500, SE_MUEVE_A_LA = 2, HOLGURA = 0.6;      // media rayita, y un poco: una aguja justo a la mitad vale por los dos lados
-const f1 = (/** @type {number} */ v) => v.toFixed(1), cifras = (/** @type {number} */ d) => (String(d).split(".")[1] || "").length;
+const f1 = (/** @type {number} */ v) => v.toFixed(1), alA = (/** @type {string} */ que) => (que.startsWith("el ") ? `al ${que.slice(3)}` : `a ${que}`), cifras = (/** @type {number} */ d) => (String(d).split(".")[1] || "").length;
 /** ¿esa lectura es la rayita más cercana? @param {number} puesto @param {number} real @param {number} division */
 export const seLee = (puesto, real, division) => Number.isFinite(real) && Math.abs(puesto - real) <= HOLGURA * division + 1e-9;
 
@@ -28,7 +28,7 @@ export const conLectura = () => (/** @type {any} */ P) => {
   caja.id = "lector"; caja.hidden = true; num.className = "pz-lee-num"; menos.type = mas.type = "button"; menos.textContent = "−"; mas.textContent = "+"; menos.className = mas.className = "pz-lee-boton"; cinta.className = "pz-lee-cinta"; cinta.tabIndex = 0; cinta.setAttribute("role", "slider");
   svg.setAttribute("class", "pz-marcas pz-lectura"); svg.setAttribute("aria-hidden", "true"); caja.append(menos, num, mas, cinta); app.insertBefore(svg, P.$("dice")); app.insertBefore(caja, P.$("dice"));
   const guardado = /** @type {Record<string, number>} */ ({}), fallas = /** @type {Record<string, number>} */ ({});
-  /** @type {any} */ let lee = null, escala = null, estado = "lee", puesto = 0, real = 0, veces = 0, desde = 0, lejos = false, escrito = "", pintado = "", rep = 0;
+  /** @type {any} */ let lee = null, escala = null, estado = "lee", puesto = 0, real = 0, veces = 0, desde = 0, lejos = false, primera = true, escrito = "", pintado = "", rep = 0;
   const T = () => P.motores.Tlamatini, CT = () => P.motores.Maitl.CT, S = () => P.motores.Caquiztli?.S, quieto = () => document.documentElement.dataset.movimientoReducido === "si" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const e = () => parseFloat(getComputedStyle(app).getPropertyValue("--e")) || 1;
   const rayita = (/** @type {number} */ x) => { const { min, max } = V[lee.control]; return Math.min(max, Math.max(min, +(Math.round(x / lee.division) * lee.division).toFixed(cifras(lee.division)))); };
@@ -63,7 +63,7 @@ export const conLectura = () => (/** @type {any} */ P) => {
   function revisa() {
     if (!lee || estado === "bien") return;
     real = cuanto(); puesto = rayita(P.E[lee.control]); P.poner(lee.control, puesto); desde = performance.now();
-    if (seLee(puesto, real, lee.division)) { estado = "bien"; guardado[lee.guarda] = puesto; lejos = false; suena("bien"); }
+    if (seLee(puesto, real, lee.division)) { estado = "bien"; primera = false; guardado[lee.guarda] = puesto; lejos = false; suena("bien"); }
     else {
       estado = "falla"; veces++; fallas[`fallas_${lee.guarda}`] = (fallas[`fallas_${lee.guarda}`] || 0) + 1; suena("mira");
       const q = escala?.enEscala(lee.control, puesto)?.der, z = P.motores.Tlahcuilo?.hueco?.(); lejos = !!lee.vista_lejos && !!q && !!z && (q[1] < z.y + 8 || q[1] > z.y + z.h - 8 || q[0] < z.x || q[0] > z.x + z.w);
@@ -84,10 +84,10 @@ export const conLectura = () => (/** @type {any} */ P) => {
   function pintaEscala(/** @type {number} */ ahora) {
     let h = "";
     if (lee && escala && estado !== "lee") {
-      const E = e(), u = quieto() ? 1 : Math.min(1, (ahora - desde) / 450), k = u * u * (3 - 2 * u), r = escala.enEscala(lee.control, real), m = escala.enEscala(lee.control, puesto), bien = estado === "bien";
+      const E = e(), u = quieto() ? 1 : Math.min(1, (ahora - desde) / 450), k = u * u * (3 - 2 * u), r = escala.enEscala(lee.control, real), m = escala.enEscala(lee.control, puesto), bien = estado === "bien", z = P.motores.Tlahcuilo?.hueco?.(), seVe = (/** @type {any} */ q) => q && (!z || (q.der[1] > z.y && q.der[1] < z.y + z.h && q.izq[0] > z.x - 20 && q.der[0] < z.x + z.w + 20));      // lo que quedó detrás de un botón no se dibuja
       const linea = (/** @type {any} */ q, /** @type {string} */ c, /** @type {number} */ g) => { const dx = q.der[0] - q.izq[0], dy = q.der[1] - q.izq[1], l = Math.hypot(dx, dy) || 1, s = 6 * E, a = [q.izq[0] - dx / l * s, q.izq[1] - dy / l * s], b = [q.der[0] + dx / l * s, q.der[1] + dy / l * s], d = `M${f1(a[0])} ${f1(a[1])}L${f1(a[0] + (b[0] - a[0]) * k)} ${f1(a[1] + (b[1] - a[1]) * k)}`; h += `<path class="sombra" stroke-width="${f1((g + 4) * E)}" d="${d}"/><path class="${c}" stroke-width="${f1(g * E)}" d="${d}"/>`; return { b, n: [dx / l, dy / l] }; };
-      if (r && !bien) linea(r, "real", 5);
-      if (m) {
+      if (seVe(r) && !bien) linea(r, "real", 5);
+      if (seVe(m)) {
         const { b, n } = linea(m, bien ? "bien" : "banda", 6), t = puesto.toFixed(cifras(lee.division)), a = Math.max(56, 24 + t.length * 13) * E, al = 40 * E, cx = Math.min(innerWidth - a / 2 - 8, b[0] + n[0] * (a / 2 + 4 * E)), cy = b[1] + n[1] * (al / 2 + 4 * E);
         h += `<rect class="${bien ? "asa bien" : "asa"}" x="${f1(cx - a / 2)}" y="${f1(cy - al / 2)}" width="${f1(a)}" height="${f1(al)}" rx="${f1(al / 2)}"/><text class="cifra" x="${f1(cx)}" y="${f1(cy + 7.6 * E)}" font-size="${f1(21 * E)}">${t}</text>`;
       }
@@ -99,12 +99,13 @@ export const conLectura = () => (/** @type {any} */ P) => {
     nombre: "lectura", revisa, get estado_() { return estado; }, get lee() { return lee; },
     conectar() { escala = Object.values(P.motores).find((/** @type {any} */ c) => c.enEscala); },
     estado: () => ({ ...guardado, ...fallas }),
-    reinicio() { for (const o of [guardado, fallas]) for (const k of Object.keys(o)) delete o[k]; },
+    reinicio() { for (const o of [guardado, fallas]) for (const k of Object.keys(o)) delete o[k]; primera = true; },
     alEntrar(/** @type {any} */ v) { lee = v.lee || null; estado = "lee"; veces = 0; lejos = false; pintado = ""; clearTimeout(rep); if (lee) P.poner(lee.control, lee.empieza ?? V[lee.control].min, "reinicio"); caja.hidden = !lee; },
     /** lo que dice el paso mientras se lee; null: lo que trae escrito */
     dice(/** @type {any} */ v) {
-      if (!v.lee || estado === "lee") return null;
-      if (estado === "bien") return { titulo: `Sí: ${dicho(puesto)}`, texto: lee.bien || `Es la rayita más cercana a ${lee.que}.`, boton: "" };
+      if (!v.lee) return null;
+      if (estado === "lee") return primera ? { texto: `${v.texto} ${matchMedia("(pointer: coarse)").matches ? "Con dos dedos" : "Con la rueda del ratón"} te acercas más.` } : null;
+      if (estado === "bien") return { titulo: `Sí: ${dicho(puesto)}`, texto: lee.bien || `Es la rayita más cercana ${alA(lee.que)}.`, boton: "" };
       const d = lado(), vista = lejos ? lee.vista_lejos : undefined;
       if (sigueLaCinta()) return { titulo: d ? `Tu marca está ${d}` : "¡Ahí es!", texto: d ? `Ahora se mueve contigo: gira la cinta y llévala hasta ${lee.que}.` : "Mira qué número es y tócalo.", vista };
       return { titulo: `Tu marca quedó ${d}`, texto: `La línea azul es ${lee.que}. Cada rayita vale ${dicho(lee.division)}. Inténtalo otra vez.`, vista };
