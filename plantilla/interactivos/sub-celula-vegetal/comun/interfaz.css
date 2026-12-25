@@ -89,6 +89,8 @@ dialog#cuaderno { padding: var(--s4); } #cuaderno .suave { color: var(--tinta-2)
   body.con-alternativos .mandos .boton { min-height: clamp(44px, 5.6dvh, 48px * var(--e)); padding-block: 2px; }
   body.con-alternativos #calidad { overflow: hidden; margin: var(--s3) 0; } body.con-alternativos #calidad .pestana { min-height: clamp(44px, 5.2dvh, 46px * var(--e)); }
   body.con-alternativos .alternativos .rot { float: left; margin: var(--s3) var(--s4) 0 0; line-height: calc(clamp(44px, 5.2dvh, 46px * var(--e)) + 2 * var(--s1)); }
+  /* «Modo clase» en una pantalla baja: mientras los botones están abiertos, la mesa y el pie bajan un poco su letra para que quepan */
+  @media (max-height: 1000px) { html[data-modo-clase="si"] body.ax.con-alternativos { --e: 1.12; } }
   .mandos { grid-template-columns: repeat(3, 1fr); } .rotulo-frasco { font-size: calc(14px * var(--e)); }
   #pasos { inset: auto var(--s4) var(--s4) auto; width: min(46vw, 46rem); border-radius: var(--r-tarjeta); padding: var(--s5); }
 }
