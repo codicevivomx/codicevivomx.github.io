@@ -263,7 +263,7 @@ if (va("motores")) {
   for (const [id, n, clas] of [["limon", 2, "acido"], ["vinagre", 3, "acido"], ["agua", 7, "neutro"], ["bicarbonato", 8, "basico"], ["agua_jabonosa", 10, "basico"]]) { await evalua(`__ph.nuevaTira(); __ph.unaGotaDe("${id}")`); await w(2300); await quieto(); await evalua(`__ph.abrirCerca(); __ph.ponerEnCarta(${n}); __ph.anotar("${clas}"); __ph.cerrarCerca(); __ph.tirarTira()`); await w(900); }
   await evalua("for (const id of ['limon', 'vinagre', 'agua', 'bicarbonato', 'agua_jabonosa']) __ph.ordenar(id); __ph.abrirTabla(false)");
   await tocarEn("frasco:vinagre"); for (let k = 0; k < 4; k++) { const p = await P("gotero"); await toque(p.x, p.y); await w(200); } await tocarEn("frasco:vinagre");
-  await tocarEn("frasco:bicarbonato"); { const p = await P("gotero"); await puntero("abajo", p.x, p.y); const ve = /** @type {any[]} */ ([]); for (let k = 0; k < 9; k++) { await w(220); await foto(`cel433-burb-${k}.png`); ve.push(JSON.parse(await evalua("JSON.stringify(__ph.vasoCerca())"))); } anota("mientras burbujea, la cámara se acerca al vaso y hay burbujas y espuma", ve.some((x) => x.vista === "vaso" && x.vivas > 5 && x.espuma > 0.05), ve.at(-1)); await puntero("arriba", p.x, p.y); } await w(600); await foto("cel433-burbujas.png"); { let volvio = false; for (let k = 0; k < 60 && !volvio; k++) { await w(250); volvio = (await evalua("__ph.vasoCerca().vista")) === "completa"; } anota("al terminar la reacción, la cámara regresa sola a toda la mesa", volvio); }      // cuadro por cuadro (regla 15)
+  await tocarEn("frasco:bicarbonato"); { const p = await P("gotero"); await puntero("abajo", p.x, p.y); const ve = /** @type {any[]} */ ([]); for (let k = 0; k < 9; k++) { await w(220); await foto(`cel433-burb-${k}.png`); ve.push(JSON.parse(await evalua("JSON.stringify(__ph.vasoCerca())"))); } anota("mientras burbujea, la cámara se acerca al vaso y hay burbujas y espuma", ve.some((x) => x.vista === "vaso" && x.vivas > 5 && x.espuma > 0.05), ve.at(-1)); await puntero("arriba", p.x, p.y); } await w(600); await foto("cel433-burbujas.png"); { let volvio = false; for (let k = 0; k < 60 && !volvio; k++) { await w(250); volvio = (await evalua("__ph.vasoCerca().vista")) === "completa"; } await quieto(); anota("al terminar la reacción, la cámara regresa sola a toda la mesa", volvio); }      // cuadro por cuadro (regla 15)
   anota("Ollin: la página lee el pH y las burbujas del mundo", (await evalua("__ph.mundo().fallas")) === 0 && (await evalua("Math.abs(__ph.mundo().ver('vaso').ph - __ph.ph('mezcla'))")) < 1e-9 && (await evalua("__ph.mundo().ver('vaso').burbujas_mol_s")) > 0, { vaso: await evalua("JSON.stringify(__ph.mundo().ver('vaso'))") }); await tocarEn("frasco:bicarbonato");
   await w(1200); const pags = JSON.parse(await evalua("__ph.cuaderno().paginas().then((l) => JSON.stringify(l.map((q) => ({ h: q.hallazgo || null, foto: !!q.imagen, d: q.datos }))))"));
   anota("Amatl: quedan las burbujas y la escala en orden, con su imagen", ["burbujas", "escala_en_orden"].every((h) => pags.some((q) => q.h === h && q.foto && q.d.length)), { pags });
@@ -341,7 +341,7 @@ const aTiempo = () => evalua("__ph.TIRA.muestra && (__ph.TIRA.tMojada = performa
 async function revisarPaso(...a) { const r = await revisarPaso0(...a); if (REV) await REV.revisar(`paso ${a[0]}`); await aTiempo(); return r; }
 async function revisarPaso0(n, ancho, id) {
   await hastaQue(async () => (await T("guia()")).id === id, 6000);
-  await w(700);
+  await w(700); for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100); await w(300);
   const g = await T("guia()");
   const v = JSON.parse(await evalua(`JSON.stringify((() => {
     const t = document.getElementById("paso-texto"), card = document.getElementById("pasos").getBoundingClientRect();
@@ -457,7 +457,7 @@ if (va("guia")) {
   await guiaCompleta(412, 915);
   anota("Guíame cuenta los 31 pasos en la evidencia", (await T("sesion()")).pasos >= 30, { pasos: (await T("sesion()")).pasos });
 }
-if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) await guiaCompleta(a, h);
+if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) if (!process.env.ANCHO || +process.env.ANCHO === a) await guiaCompleta(a, h);
 // ---------------------------------------------------------------- el misterio (Tlamatini) y el cuaderno (Amatl)
 if (va("tlamatini")) {
   await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio
