@@ -177,7 +177,7 @@ async function camaraQuieta() {          // con la PC lenta (alta, SwiftShader) 
 const ultimoToque = {};
 async function tocarC(c) { const p = await PC(c); if (!p) return false; Object.assign(ultimoToque, { c, p, gesto: await S("gesto()"), bajo: await S(`bajo(${p.x}, ${p.y})`) }); await toque(p.x, p.y); ultimoToque.soltado = await S("ultimoGesto()"); ultimoToque.rayos1 = await S(`rayos(${p.x}, ${p.y})`); return true; }
 // el dedo del alumno para los gestos reales (llevar e inclinar, apretar, raspar, girar, pellizcar)
-const D = crearDedos({ cdp, S, PC, P, w });
+const D = crearDedos({ cdp, S, PC, P, w, raton: () => !MOVIL });
 // la cuchara: cucharadas del frasco al papel; la última apenas inclinada, y se endereza cuando el fiel sube a la raya
 async function echar(c) {
   for (let k = 0; k < 7 && (await E("papel_g")) < 9.9; k++) {
@@ -218,6 +218,7 @@ async function vaciarPapel(campo) {
 }
 async function doblarPapel() {
   for (let i = 0; i < 2 && (await E("dobleces")) < 2; i++) { const p = await PC("papel_filtro"); await arrastrar(p.x - 30, p.y, 70, 0, 8); }
+  if (!MOVIL) { await boton("a-doblar"); return (await E("dobleces")) >= 3; }
   const p = await PC("papel_filtro");
   await D.baja(0, p.x - 12, p.y); await w(60); await D.baja(1, p.x + 12, p.y); await w(60);
   for (let k = 1; k <= 6; k++) { await D.mueven([[0, p.x - 12 - 8 * k, p.y], [1, p.x + 12 + 8 * k, p.y]]); await w(30); }
@@ -323,6 +324,9 @@ async function otroCerillo() {
   if ((await E("llave")) > 0) await llaveA(0, 0);
   await hastaQue(async () => !(await E("huele_a_gas")), 45000); await w(300); await camaraQuieta(); await D.sacar(); await D.raspar("cerillo"); await w(300); return arrastrarA("cerillo", "boca", 16);
 }
+// PC con ratón: no hay dos dedos; las pinzas van por «Controles alternativos», como el alumno
+const boton = async (id) => {
+  const t = await textoPaso(); if (await S("guia()").then((g) => g.activa)) anota(`PC con ratón: el paso dice cómo hacerlo sin dos dedos (${id})`, /Controles alternativos/.test(t), { t }); await evalua(`(document.getElementById("alternativos").open = true, document.getElementById("${id}").click(), 1)`); await w(500); await evalua("(document.getElementById('alternativos').open = false, 1)"); return true; };
 const PAPEL_LLENO = 26;      // mL que ocupa el papel (líquido y arena) al soltar el vaso: lo que sigue cayendo no lo rebasa
 const ACCIONES = [
   ["pesa10", () => pesaA("pesa_10", 10)],
@@ -369,8 +373,11 @@ const ACCIONES = [
   ["secar", () => hastaQue(async () => (await ST()).capsula_mL < 0.05, 60000)],
   ["compara_capsula", async () => { leido.queda = await textoPaso(); await foto("cel-guiame-compara.png"); return seguir(); }],
   ["pinzas", async () => { await w(600); return arrastrarA("pinzas", "borde", 18); }],
-  ["apretar", async () => { AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); }],          // los dos dedos se quedan cerrados
-  ["azulejo", async () => { if (!AG) AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); AG = await D.llevarPellizco(AG, await P("azulejo"), { pasos: 18 }); await D.abrir(AG, 120); AG = null; }],
+  ["apretar", async () => { if (!MOVIL) return boton("a-pinzas"); AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); }],          // los dos dedos se quedan cerrados
+  ["azulejo", async () => {
+    // con FOTOS, la cápsula llega caliente: si ya se enfrió esperando, «Que se enfríe» se cumple solo y no hay qué ver
+    if (process.env.FOTOS) await evalua("(() => { const { OL } = __separacion.mesa(); OL.fuente('capsula', { potencia_W: (95 - OL.ver('capsula').temperatura_C) * 51 * 0.84 / (OL.dtMs / 1000) }); OL.darPasos(1); OL.fuente('capsula', { potencia_W: 0 }); OL.darPasos(1); return true; })()");
+    if (!MOVIL) return boton("a-capsula"); if (!AG) AG = await D.pellizcar(await P("centro_capsula"), { d0: 100, d1: 50 }); AG = await D.llevarPellizco(AG, await P("azulejo"), { pasos: 18 }); await D.abrir(AG, 120); AG = null; }],
   ["enfriar", () => hastaQue(async () => (await ST()).capsula_c < 40, 60000)],
   ["capsula_platillo2", () => arrastrarA("capsula", "platillo", 18)],
   ["pesa100c", async () => { const s = await ST(); await pesaA("pesa_100", Math.floor((s.carga - s.jinete_500) / 10) * 10); }],
@@ -385,10 +392,10 @@ let AG = null;                 // el pellizco en curso (pasos «apretar» y «az
 const SIN_FLECHA = new Set(["esperar", "hervir", "secar", "enfriar", "calcular", "explicar", "predice_capsula", "compara_capsula"]);   // pasos de esperar, de escribir o de leer
 
 // ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3, aLaVista en cada paso y el revisor
-if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filter(([a]) => !process.env.ANCHO || +process.env.ANCHO === a)) {
+if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915], [1552, 762]].filter(([a]) => (process.env.ANCHO ? +process.env.ANCHO === a : a < 1000))) {   // 1552: PC con ratón, solo si se pide
   const R = crearRevisor({ cdp, evalua, gancho: "__separacion", campos: [] });
   const anotaG = (t, ok, x) => anota(`${t} [${AN} × ${AL} @3]`, ok, x), fotoG = AN === 412 ? foto : (a) => foto(a.replace(/^cel-/, `cel${AN}-`));
-  await abrir(AN, AL, true, undefined, 3);
+  await abrir(AN, AL, AN < 1000, undefined, AN < 1000 ? 3 : 1);
   await evalua("__separacion.abrirGuia(true)"); await w(1200);
   const paso = () => S("guia()");
   anotaG("Guíame arranca con la mesa lista y nada pesado", (await paso()).id === "pesa10" && (await E("sal_inicial_g")) === 0, await paso());

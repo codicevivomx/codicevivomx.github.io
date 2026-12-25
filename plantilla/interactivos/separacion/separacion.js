@@ -128,10 +128,12 @@ function carga() {
   return 0;
 }
 let CERILLO = null;
+const RATON = !matchMedia("(any-pointer: coarse)").matches;      // PC sin pantalla táctil: no hay dos dedos; el texto manda a «Controles alternativos»
+const ABRE_CONO = RATON ? "Ábrelo en cono con «Doblar el papel», en «Controles alternativos»." : "Ábrelo en cono: pon dos dedos sobre el papel y sepáralos.";
 function estado() {
   const lectura = E.jinete_500 + E.jinete_100 + E.jinete_10, c = carga(), des = c - lectura;
   const vacia = E.masa_vacia, final = E.masa_final, rec = E.sal_inicial_g > 0 ? ((final - vacia) / E.sal_inicial_g) * 100 : 0;
-  return { ...E, cerillo_afuera: CERILLO?.CER.fase === "afuera", gas: gasF(), lectura, carga: c, desequilibrio: des, en_cero: E.raya && E.fiel_quieto,
+  return { ...E, raton: RATON, cerillo_afuera: CERILLO?.CER.fase === "afuera", gas: gasF(), lectura, carga: c, desequilibrio: des, en_cero: E.raya && E.fiel_quieto,
     tallo_toca: E.altura_anillo >= TALLO[0] && E.altura_anillo <= TALLO[1],
     mezcla_mL: cA?.volumen || 0, papel_mL: cP?.volumen || 0, papel_nivel_mL: nivelPapel(), goteo_mL: Math.max(0, (cP?.volumen || 0) - retenido()), filtrado_mL: cB?.volumen || 0, capsula_mL: cC?.volumen || 0,
     capsula_c: cC?.temperatura ?? 20, costra_g: cC?.costra() || 0, sal_recuperada: final - vacia, recuperacion: rec };
@@ -214,11 +216,22 @@ function verTodo() {
 }
 const otraPose = (p) => !!p && (Math.abs(p.p.distanceTo(p.t) / camara.position.distanceTo(controles.target) - 1) > 0.04 || p.t.distanceTo(controles.target) > 0.02);
 let tAjusteTodo = 0;
+// en PC, si la tarjeta de Guíame ocupa casi todo el alto, el marco del kit ya no la cuenta y la pieza quedaba detrás (la masa de
+// la cápsula, 25 dic): la vista se centra en el hueco de la derecha y se aleja un poco para caber ahí
+function alLado(p) {
+  const t = $("pasos"); if (innerWidth < innerHeight || !t || t.hidden) return p;
+  const q = t.getBoundingClientRect(), r = renderer.domElement.getBoundingClientRect(), M = CAM?.medirMarco();
+  if (!M || !q.height || r.top + M.a >= q.bottom) return p;
+  const dir = p.p.clone().sub(p.t).multiplyScalar(1.3), lado = V3(0, 1, 0).cross(dir).normalize();
+  const mPorPx = 2 * dir.length() * Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) / (M.b - M.a);
+  const c = p.t.clone().addScaledVector(lado, -mPorPx * (q.right - r.left) / 2);
+  return { p: c.clone().add(dir), t: c };
+}
 function poseVista(n) {
   if (n === "completa") { const p = verTodo(); if (p) return p; }
   const [t, d, tam, cel] = VISTAS[n] || VISTAS.completa, tt = V3(...t);
   if (n === "embudo" || n === "verter") tt.y = E.altura_anillo - 0.09 + (n === "verter" ? 0.02 : 0);
-  return { p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt };
+  return alLado({ p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt });
 }
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); camara.updateMatrixWorld(); }   // al día antes del siguiente dibujo: aPantalla() y el dedo la leen
 // un solo mando sobre la cámara (12 dic, Gato: en el mechero hacía zoom y lo deshacía sin parar): el tope de alejar del kit
@@ -946,7 +959,7 @@ function tocarTela() {
 }
 function tocarCapsula() {
   if (E.capsula === "rota" || E.pinzas === "en_capsula") return;
-  if (E.pinzas === "junto") { aviso("Las pinzas ya están en el borde: pon dos dedos sobre la cápsula y ciérralos para apretarlas.", 3600); return; }
+  if (E.pinzas === "junto") { aviso(RATON ? "Las pinzas ya están en el borde: apriétalas con «Tomar con las pinzas», en «Controles alternativos»." : "Las pinzas ya están en el borde: pon dos dedos sobre la cápsula y ciérralos para apretarlas.", 3600); return; }
   if (capsulaQuema()) { romperCapsula("e_mano"); return; }
   if (E.capsula === "azulejo" || E.capsula === "mesa") {
     if (E.en_platillo !== "nada") { aviso("El platillo está ocupado: vacía primero el papel."); return; }
@@ -976,7 +989,7 @@ function abrirCono(g) {
 }
 function soltarDoblar(g, ev) {
   if (g.abierto || E.dobleces >= 3) return;
-  if (E.dobleces === 2) { aviso("Ábrelo en cono: pon dos dedos sobre el papel y sepáralos.", 3200); return; }
+  if (E.dobleces === 2) { aviso(ABRE_CONO, 3200); return; }
   if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) >= 45) tocarPapelFiltro(); else aviso("Desliza el dedo de una orilla del papel a la otra para doblarlo.", 3200);
 }
 // la cápsula con la mano (fría): del azulejo al platillo, del platillo a la tela o al azulejo
@@ -1590,7 +1603,7 @@ function conectarToques() {
     if (c === "papel_pesar") { if (E.papel_g > 10.1) tocarPapelPesar(); else if (puedeMano("papel")) aviso("Lleva el papel hasta el vaso de la mezcla y ládealo despacio para vaciarlo.", 3200); }
     else if (c === "probeta") tocarProbeta();
     else if (c === "agitador") { if (E.agitador === "vaso" && E.papel_en_embudo && cA.volumen >= 1) aviso("Saca el agitador de la mezcla y llévalo al pico del vaso, con la punta sobre el papel.", 3200); else tocarAgitador(); }
-    else if (c === "papel_filtro") { if (!E.papel_en_embudo) aviso(E.dobleces < 2 ? "Desliza el dedo de una orilla del papel a la otra para doblarlo." : E.dobleces === 2 ? "Ábrelo en cono: pon dos dedos sobre el papel y sepáralos." : "Lleva el cono de papel hasta el embudo y suéltalo adentro.", 3200); }
+    else if (c === "papel_filtro") { if (!E.papel_en_embudo) aviso(E.dobleces < 2 ? "Desliza el dedo de una orilla del papel a la otra para doblarlo." : E.dobleces === 2 ? ABRE_CONO : "Lleva el cono de papel hasta el embudo y suéltalo adentro.", 3200); }
     else if (c === "embudo") { if (!E.papel_en_embudo) aviso(E.dobleces < 3 ? "Primero dobla el papel filtro en cuatro y ábrelo en cono." : "Lleva el cono de papel hasta el embudo y suéltalo adentro.", 3200); }
     else if (c === "piseta") { if (E.papel_en_embudo) aviso("Lleva la piseta sobre el papel y apriétala poco: unas gotas lo pegan al embudo.", 3200); else tocarPiseta(); }
     else if (c === "tela") { if (E.tela !== "tripie") aviso("Lleva la tela de alambre y déjala centrada sobre el tripié.", 3000); }

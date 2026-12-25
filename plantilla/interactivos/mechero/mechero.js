@@ -125,7 +125,7 @@ function verTodo(objetos) { return junto(verTodoAlto(objetos)); }
 // 24 dic (Gato, en la PC): la tarjeta de Guíame tapaba lo alto del soporte. Si algo de la mesa cae bajo ella, la escena se
 // recorre a la derecha lo justo, sin salirse del lienzo. Se mide en la pose que se va a usar, no en la de ahora
 const cajaPieza = new THREE.Box3(), vEsquina = new THREE.Vector3();
-function junto(p) {
+function junto(p, veces = 5) {
   const t = $("pasos"); if (!p || innerWidth < innerHeight || !t || t.hidden) return p;
   const q = t.getBoundingClientRect(), r = renderer.domElement.getBoundingClientRect(), c = camara.clone();
   c.position.copy(p.p); c.lookAt(p.t); c.updateMatrixWorld();
@@ -140,6 +140,8 @@ function junto(p) {
     derecha = Math.max(derecha, x1);
     if (y0 < q.bottom + 8 && x0 < q.right + 12) falta = Math.max(falta, q.right + 12 - x0);
   }
+  // no cabe a la derecha de la tarjeta (25 dic: tapaba la flama en «¿Por qué?» de la combustión): se aleja un poco y se vuelve a medir
+  if (veces && falta > r.right - 30 - derecha + 1) return junto(alcanzable({ ...p, p: p.t.clone().addScaledVector(p.p.clone().sub(p.t), 1.12) }), veces - 1);
   const dx = Math.min(falta, r.right - 30 - derecha); if (dx < 1) return p;
   const lado = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 0);
   const ppm = (p.t.clone().addScaledVector(lado, 0.01).project(c).x - p.t.clone().project(c).x) / 2 * r.width / 0.01;

@@ -1556,6 +1556,7 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
       if (await llega("compara_fondo_amarilla")) { await fotoG("compara"); anotaG("Compara: el fondo quedó negro, como predijo", /Tu idea se cumplió/.test(await textoPaso()), await textoPaso()); await seguir(); }
       if (await llega("c_porque")) {
         await revisar("c_porque"); await fotoG("porque");
+        if (!MOV) { const b = await P("boca"), t = await evalua("JSON.stringify(document.getElementById('pasos').getBoundingClientRect())").then(JSON.parse); anotaG("«¿Por qué?»: la tarjeta no tapa la flama", b.x > t.right + 8 || b.y > t.bottom + 8, { boca: b, tarjeta: [t.left, t.top, t.right, t.bottom].map(Math.round) }); }
         const boton = async (k) => JSON.parse(await evalua(`JSON.stringify(document.querySelectorAll('#pasos .kit-respuesta-ops .boton')[${k}]?.getBoundingClientRect() || null)`));
         const b0 = await boton(0); if (b0) await toque(b0.x + b0.width / 2, b0.y + b0.height / 2);
         anotaG("«¿por qué?»: la respuesta equivocada no avanza y da una pista", (await paso()).id === "c_porque" && /aire|collar|ox/i.test(await evalua("document.querySelector('#pasos .kit-respuesta-nota')?.textContent || ''")), { b0 });

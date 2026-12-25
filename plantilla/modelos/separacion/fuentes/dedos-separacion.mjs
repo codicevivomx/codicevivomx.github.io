@@ -7,11 +7,12 @@
 //   const pos = await D.llevar("A", "vaso_mezcla");            // deja el dedo abajo, ya en el sitio
 //   await D.dosificar("A", pos, { u: 0.6, hasta: async () => … });   // inclina, espera y endereza
 //   await D.sube();
-export function crearDedos({ cdp, S, PC, P, w }) {
-  const abajo = new Map();
+// raton(): en PC, un solo dedo es el ratón
+export function crearDedos({ cdp, S, PC, P, w, raton = () => false }) {
+  const abajo = new Map(); let ultimo = { x: 0, y: 0 };
   // ts (s): la hora del dedo, puesta aquí y no por Chrome: con la PC cargada los toques llegan amontonados y, con la hora de
   // llegada, un dedo lento parecería «de golpe». Los gestos rápidos (raspar, de golpe) mandan la suya: CDP tarda más que un dedo
-  const enviar = (type, ts) => cdp("Input.dispatchTouchEvent", { timestamp: ts || Date.now() / 1000, type, touchPoints: type === "touchEnd" ? [] : [...abajo].map(([id, p]) => ({ x: p.x, y: p.y, id })) });
+  const enviar = (type, ts) => (ultimo = abajo.get(0) || ultimo, raton()) ? cdp("Input.dispatchMouseEvent", { timestamp: ts || Date.now() / 1000, type: { touchStart: "mousePressed", touchMove: "mouseMoved", touchEnd: "mouseReleased" }[type], ...ultimo, button: "left", buttons: type === "touchEnd" ? 0 : 1, clickCount: 1 }) : cdp("Input.dispatchTouchEvent", { timestamp: ts || Date.now() / 1000, type, touchPoints: type === "touchEnd" ? [] : [...abajo].map(([id, p]) => ({ x: p.x, y: p.y, id })) });
   const EJE = { piseta: "y" };
   const D = {
     abajo, sinTomar: null,
