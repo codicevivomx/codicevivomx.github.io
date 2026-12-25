@@ -174,3 +174,11 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - E tiene un cambio más en `piezas/probeta-modelo` (`32b6b25e`), sin ver en Chrome. Se trae cuando avise que pasó; la muestra usa `d2c136c2`.
 - **Personajes** (`prototipos/f-personajes` `509af2ca`): la manga de la bata ya no atraviesa la mano y la correa ya no asoma por dentro de los lentes; visto en el visor. En Chrome, **sin ver**; la carga, **sin medir**.
 - **Siguiente:** turno formado con la cinta de la muestra y, en seguida, los personajes (frío, elegir, caras, atrás y dentro). Luego, medir en frío la versión de antes (`df31c0b1`).
+
+## 25 dic 2026, 03:20: carga medida, trabones de la muestra y personajes corregidos
+
+- **Personajes, carga en frío** (Chrome, tarjeta sin nada guardado): listos en 7.7 s a 1366×768 y en 4.6 s a 433×936. El agua termina de prepararse a los 27 y 21 s, mientras se elige y se viste. Lo de antes tardó 4 min 47 s una vez; con el mismo método, **sin medir**.
+- **Personajes** (`prototipos/f-personajes` `ee407280`): cabello de atrás desde la coronilla, lentes redondos, dientes blancos, tela de la bata más lisa y el hilo de la piedra ya no empieza en el aire. `probar-bata` y `probar-agarre` pasan en los cuatro con este modelo. En Chrome, **sin ver**.
+- **Muestra** (`diseno/muestra` `aba8bdcb`): la primera vez se trababa 1.7 s al llegar al salón (los instrumentos ligeros no se preparaban antes) y 4 s al salir de la práctica (se volvía a preparar). Los dos están corregidos y **sin ver**. La hoja del salón sube entera. Trae la probeta `32b6b25e` de E, jugada completa a 360. E ya quitó la raya de la mesa en un commit posterior: se trae cuando avise que pasó en Chrome.
+- **Turno formado:** mide y graba la muestra, luego fotos y video de los personajes. Falta después: el video de la silla de ruedas, calidad ligera, 360 y proyector, y la medida de lo de antes.
+- **Siguiente:** mirar los dos videos cuadro por cuadro y mandarlos a Gato.
