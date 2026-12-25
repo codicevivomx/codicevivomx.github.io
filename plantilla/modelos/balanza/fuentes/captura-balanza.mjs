@@ -692,6 +692,8 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
     await puntero("abajo", m.x, m.y); await w(60); for (let k = 1; k <= 8; k++) { await puntero("mover", m.x + (pl.x - m.x) * k / 16, m.y + (pl.y - m.y) * k / 16); await w(35); } await w(350);
     const h = await H();
     anota("mano: la piedra se toma a mano llena (pose «apretar»)", h.visible && h.pose === "apretar", h);
+    const bajo = await evalua("(() => { const s = document.querySelector('.maitl-soltar'); if (!s || s.hidden) return 'no salió «Soltar»'; const r = s.getBoundingClientRect(); return [...document.querySelectorAll('button')].filter((b) => b !== s && b.checkVisibility({ visibilityProperty: true }) && (({ left, right, top, bottom }) => left < r.right && right > r.left && top < r.bottom && bottom > r.top)(b.getBoundingClientRect())).map((b) => b.textContent.trim()).join(' · '); })()");
+    anota("«Soltar» no se encima en otro botón", bajo === "", { bajo });
     await foto("mano-piedra.png"); await puntero("arriba", m.x, m.y); await B("soltar()"); await w(700); await evalua("__balanza.quitarMuestra()"); await pon({ platillo_limpio: true }); }
   // ---- de la pesa grande a la chica
   await evalua('__balanza.ponerMuestra("piedra")'); await vista("brazos");
@@ -708,7 +710,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
   { let l = null;                                 // un punto de la mesa, junto a la balanza, sin nada encima
     for (const p of [[-0.3, 0, 0.27], [0.3, 0, 0.28], [0, 0, 0.3], [-0.38, 0, 0.12], [0.38, 0, 0.12]]) {
       const q = await B(`pantallaDe(${JSON.stringify(p)})`);
-      if (await evalua(`document.elementFromPoint(${q.x}, ${q.y})?.tagName === 'CANVAS' && !__balanza.nodoEn(${q.x}, ${q.y})`)) { l = [q.x, q.y]; break; }
+      if (await evalua(`[[0, 0], [0, 28], [0, -28], [28, 0], [-28, 0]].every(([a, b]) => document.elementFromPoint(${q.x} + a, ${q.y} + b)?.tagName === 'CANVAS') && !__balanza.nodoEn(${q.x}, ${q.y})`)) {      // lejos de los botones: a 6 px de uno, el toque es del botón l = [q.x, q.y]; break; }
     }
     if (!l) { anota("hay un punto libre de la mesa junto a la balanza", false); l = await libre(); }
     const e0 = await errores("recargarse");
