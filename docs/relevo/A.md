@@ -34,6 +34,10 @@ Las cuatro copias temporales ya están en GitHub: `respaldo/a-wt-{e3,nueva,obj,p
   lista de tareas y «Controles alternativos» tapa el aviso. En el microscopio a 1280, «Arrastra un tornillo o una perilla…» cae sobre la caja de laminillas.
 - D: el dedo perdido tras cambiar de página **sigue sin causa** (D se corrigió: soltar los dedos uno por uno no lo arregla; no copiar ese cambio). Firme: solo pasa
   tras un gesto de dos dedos y cambiar de página; con una página en blanco en medio, no. Cada mesa en su Chrome pasa. D sigue investigando; falta saber si le pasaría a un alumno.
+- F: en `kit/manos.js` la malla que sale con lado «der» sería una mano izquierda (en `mano2.glb` y los personajes el pulgar va a +X con dedos a +Y y palma a −Z; no
+  revisó `mano.glb`). **Sin comprobar por mí.** Cambiarlo cambia las manos de las piezas que ya las usan: **lo decide Gato.** F lo intercambia en su prototipo
+  (`prototipos/f-personajes`, `323657cb`, `probar-lado.mjs`); si se corrige en el kit, avisarle.
+- G: rayas de escala que se pierden en ligera → Tlahcuilo 1.4.2 (`rayasFinas`, `03daee62`), **sin ver**; G lo prueba en su prensa y `probar-tlahcuilo` está en la fila.
 - E: el agua de su probeta tardó 135 s en abrir con Chrome sin caché (compilación). `probar-agua-volumen` completa tarda 0.4 min: `kit/agua.js` no lo hereda aquí.
 ## Encargo vigente: la fábrica (24 dic, tarde)
 Manda `amoxtli-reunion/FABRICA.md`; el detalle, en `ENCARGO-TARDE.md` y `JUGABILIDAD.md`. GitHub solo como respaldo: `[skip ci]`.
