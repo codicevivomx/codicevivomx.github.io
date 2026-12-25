@@ -596,7 +596,7 @@ export function rayasFinas(malla, proporcion = 6) {
   }
   if (!pos.length) return null;
   // qué tan juntas están las rayas (la mediana de la distancia de cada una a su vecina): cuando en pantalla quedan a menos
-  // de unos 4 px, las líneas llenarían el espacio como una franja, así que se desvanecen (aviso de G, 24 dic)
+  // de unos 2.5 px, las líneas llenarían el espacio como una franja, así que se desvanecen (aviso de G, 24 dic)
   const nL = pos.length / 6, salto = Math.max(1, Math.ceil(nL / 600)), cerca = [];
   for (let a = 0; a < nL; a += salto) { let d2 = Infinity; for (let b = 0; b < nL; b++) { if (b === a) continue; const dx = pos[a * 6] + pos[a * 6 + 3] - pos[b * 6] - pos[b * 6 + 3], dy = pos[a * 6 + 1] + pos[a * 6 + 4] - pos[b * 6 + 1] - pos[b * 6 + 4], dz = pos[a * 6 + 2] + pos[a * 6 + 5] - pos[b * 6 + 2] - pos[b * 6 + 5], q = dx * dx + dy * dy + dz * dz; if (q > 1e-12 && q < d2) d2 = q; } if (d2 < Infinity) cerca.push(Math.sqrt(d2) / 2); }
   cerca.sort((a, b) => a - b); const separa = cerca.length ? cerca[cerca.length >> 1] : 0, vM = new THREE.Vector3(), vT = new THREE.Vector2();
@@ -605,7 +605,7 @@ export function rayasFinas(malla, proporcion = 6) {
   l.name = "cv_rayas"; l.userData.cvRayas = true; l.renderOrder = malla.renderOrder; l.onBeforeRender = (/** @type {any} */ r, _e, /** @type {any} */ cam) => {
     let px = 99; if (separa) { const e = l.matrixWorld.elements, esc = Math.hypot(e[0], e[1], e[2]), alto = r.getDrawingBufferSize(vT).y / 2 * cam.projectionMatrix.elements[5];
       px = separa * esc * alto / (cam.isPerspectiveCamera ? Math.max(1e-6, -vM.setFromMatrixPosition(l.matrixWorld).applyMatrix4(cam.matrixWorldInverse).z) : 1); }
-    mat.opacity = Math.min(1, Math.max(0, (px - 3) / 2)); l.userData.cvPx = px;
+    mat.opacity = Math.min(1, Math.max(0, (px - 2) / 0.6)); l.userData.cvPx = px;
     mat.colorWrite = mat.opacity > 0 && malla.material?.visible !== false;      // si la pieza esconde el grabado por su material, las líneas también
   };
   malla.add(l); return l;
