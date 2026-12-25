@@ -129,4 +129,12 @@ A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B
 
 **Decide Gato:** aprobar personajes; el estilo de mano transparente (recomendado: suave); cuál laboratorio oscuro se queda; el estilo del canal (de B), que cambia un clip.
 
-**Siguiente:** nada hasta que Gato pruebe los personajes o dé otro encargo.
+## 24 dic 2026, 21:55: orden vigente de Gato
+
+1. **Personajes primero**, por código y sin Blender: textura (tres para elegir: `prototipo-personajes/aspectos.html`), **esperar su elección**, lugar y movimientos; al final, video desde elegir hasta la cara. Las manos de adentro no se rehacen, se queda «suave» y se quita ese botón. No está aprobado.
+2. **Después, la muestra** (rama nueva `diseno/muestra`; no es urgente, debe quedar muy bien). Referencia de orden, no de diseño: `Documents/amoxtli-reunion/muestra`. Primero solo portada, paso al tlacuache y «Cómo funciona», con video en cel; luego esperar su visto bueno. No se publica.
+   - **Regla nueva para todo Amoxtli, por escribir en `docs/interfaz.md` y avisar a D:** nada de cortes duros. Todo cambio de color, sección, imagen o página se difumina; se entra a una práctica sin negro ni brinco y se regresa al mismo lugar.
+   - **Botones:** principal azul (uno por pantalla), secundario de vidrio oscuro, redondo con ícono. Regresar arriba a la izquierda; cuaderno y ajustes arriba a la derecha.
+   - **Canal (B):** `prototipos/b-el-canal` `9c94dd9e`, el último visto; esperar el commit que mande de `b-el-canal-motores`. **Célula (B):** `unidades/entrar-celula` `fc1d5e25`, sin ver. **Flama (C):** `prototipos/C-flama` `e46ea1d7`, `sub-flama/index.html`; se abre con `__P.mini.abrir("dentro-de-la-flama")`, que avisa al cerrar; conviene armarla. **Probeta (E):** falta su respuesta.
+   - Ninguna avisa al cerrar por mensaje: la muestra lleva su propio botón, sin encimarlo con los de la pieza. Ninguna está aprobada por Gato ni probada en un celular real.
+   - **Falta:** el archivo del banner del tlacuache con la flama recortada; no está en las ramas ni en esa carpeta.
