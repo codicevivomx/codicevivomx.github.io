@@ -103,7 +103,7 @@ function paso(dt, mudo = false) {
 function pintar() {
   cam.position.copy(ojo); if (ojo.z < -3 && !reducido()) { cam.position.x += Math.sin(reloj * 0.5) * 0.35; cam.position.z += Math.sin(reloj * 0.7) * 0.3; } dir(v1, mira.yaw, mira.pitch); E.U.uMira.value.copy(v1); cam.up.set(0, 0, 1); cam.lookAt(v2.copy(cam.position).add(v1)); cam.updateMatrixWorld();
   E.U.uQuieta.value = reducido() ? 1 : 0; E.anima(marea, cuadro, cam.position, etapa === "orilla" ? p : 1, reducido()); cuadro = 0; E.pinta(R, cam);
-  { const o = etapa === "orilla" ? 1 - suave(0.2, 0.3, p) : 1; for (const x of [$("haz"), $("b-haz")]) { x.style.opacity = String(o); x.style.visibility = o === 0 ? "hidden" : ""; } }
+  { const o = etapa === "orilla" ? 1 - suave(0.2, 0.3, p) : 1; for (const x of [$("haz"), $("b-haz")]) { x.style.opacity = String(o); x.style.visibility = o === 0 ? "hidden" : ""; } document.querySelector(".abajo")?.classList.toggle("vacio", o < 0.4 || ($("haz").hidden && $("porque").hidden && $("b-haz").hidden)); }
   const s = $("senal"), ver = etapa === "orilla" && p < 0.03; s.hidden = !ver;
 }
 

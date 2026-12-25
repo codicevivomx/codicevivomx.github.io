@@ -26,7 +26,7 @@ const FRAG = {
     float azar(vec2 p) { return fract(52.9829 * fract(dot(p, vec2(.06711056, .00583715)))); }
     void main() { vec3 go = gotas(vU); vec3 c = texture2D(tCol, clamp(vU + go.xy, 0., 1.)).rgb;
       // los rayos bajo el agua dejan una trama de puntos: se promedia con los de junto, menos donde hay una orilla
-      if (uAbajo > .5) { vec3 m = vec3(0.); for (int i = 0; i < 4; i++) m += texture2D(tCol, clamp(vU + go.xy + (vec2(i / 2, i - 2 * (i / 2)) * 2. - 1.) * vec2(1., .75) * uP, 0., 1.)).rgb; m = m * .25 - c; c += m * exp(-dot(m, m) * 60.); }
+      if (uAbajo > .5) { vec3 m = vec3(0.); float q = 0.; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec3 k = texture2D(tCol, clamp(vU + go.xy + vec2(i, j) * uP, 0., 1.)).rgb, e = k - c; float w = exp(-dot(e, e) * 90.); m += k * w; q += w; } c = m / q; }
       c += go.z * vec3(.95, 1., .96); float z = hondo(vU), g = azar(gl_FragCoord.xy), asp = uP.y / uP.x; vec2 s = uSolP.xy; float d = length((vU - s) * vec2(asp, 1.));
       // resplandor: solo lo muy claro, en dos tamaños
       vec3 b = vec3(0.); for (int i = 0; i < 26; i++) { float f = (float(i) + g) / 26., a = float(i) * 2.39996 + g * .2417; b += max(vec3(0.), texture2D(tCol, vU + vec2(cos(a), sin(a)) * (2. + 74. * f * f) * uGrano * uP).rgb - .80) * (1. - .6 * f); } b /= 11.;
