@@ -68,15 +68,22 @@ A escribe Yollotl y sus pruebas. D cambia el kit y conecta. F entrega su arreglo
 
 ---
 
-## Aparte: Tlahcuilo en dos modos (solo propuesta; se acuerda con B)
+## Aparte: Tlahcuilo en dos modos (propuesta de A con la opinión de B; decide Gato)
 
 | | Base común | «Cerca» · instrumentos | «Mundo» · Tenochtitlan, canal |
 |---|---|---|---|
-| Qué carga | Niveles ligera, alta y deluxe; bajar archivos; cambio con fundido | Un modelo completo, por partes con nombre | Pedazos del terreno, según la distancia; se sueltan al alejarse |
-| Qué dibuja | Colores, luz y tinta de la casa | Contorno, vidrio, escalas, sombra en la mesa | Horizonte, bruma, muchas copias de una misma cosa |
+| Qué carga | Niveles ligera, alta y deluxe; cambio con fundido; preparar todo antes de enseñarlo | Un modelo completo, por partes con nombre | Pedazos del terreno, según la distancia; se sueltan al alejarse |
+| Qué dibuja | Colores y luz de la casa. El contorno se puede apagar | Contorno, vidrio, escalas, sombra en la mesa | Horizonte, bruma, muchas copias, un solo viento para todas |
+| Medidas | Cada pieza dice su unidad y qué tan cerca y lejos mira | Metros, sobre una mesa | De un centímetro a los volcanes |
 | Cámara | — | Alrededor de la mesa | Viaja; pide por adelantado lo que sigue |
 | Rendimiento | Yollotl | Casi siempre quieto | Casi siempre en movimiento: cuida más la memoria |
 
-- Las piezas de hoy siguen igual: «cerca» es lo que ya usan.
-- La maqueta de Tenochtitlan ya carga por mosaicos y distancia (`prueba-3d/ciudad.js`). «Mundo» sale de ahí, no de cero.
-- El canal se dibuja con código y no baja modelos. Podría usar la bruma y las copias, no la carga por pedazos. Lo decide B.
+**Acordado con B**
+- **En ligera se quita detalle,** nunca la luz ni lo principal.
+- **Bruma:** la pieza pone su propia cuenta de qué hay entre el ojo y cada cosa. Una bruma fija por distancia rompería el momento en que la cámara cruza el agua del canal.
+- **Copias:** la base las reparte, varía su tono y tamaño, y pone menos en ligera. La forma de cada planta es de la pieza.
+- **No se tocan** el ajolote, los peces, el fondo, el cruce del agua ni el estilo «vivo» del canal. Su agua tampoco se comparte por ahora.
+- **«Entrar a la célula» no es ninguno de los dos modos.** No se inventa un tercero: usa los niveles, Yollotl y el viaje.
+- **Las piezas de hoy siguen igual:** «cerca» es lo que ya usan.
+
+**Por dónde empezar, cuando toque:** solo las copias, en Tenochtitlan, que ya carga por mosaicos (`prueba-3d/ciudad.js`). El canal entra después, y solo si queda igual a la vista y no más lento.
