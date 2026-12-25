@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "pieza": "termometro",
+  "nota": "Tacto del termómetro. alto: milímetros de la punta del bulbo sobre el fondo del vaso (0 toca el vidrio; 105, hasta arriba y fuera del agua). ojos: milímetros sobre la punta de la columna; 0 es a nivel. Fricción 1: la pinza y los ojos se quedan donde se sueltan. Sin muescas: la pinza corre libre por la varilla. La llave y el collarín del mechero son de mechero/tacto.json (mechero/mandos.js).",
+  "controles": [
+    { "id": "alto", "tipo": "desliza", "min": 0, "max": 105, "topes": "duros", "friccion": 1 },
+    { "id": "ojos", "tipo": "desliza", "min": -120, "max": 120, "topes": "blandos", "friccion": 1 }
+  ]
+}

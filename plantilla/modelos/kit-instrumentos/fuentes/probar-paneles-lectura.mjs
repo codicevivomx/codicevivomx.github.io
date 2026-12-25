@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos"), SALIDA = process.argv[2] || join(tmpdir(), "paneles-lectura"); mkdirSync(SALIDA, { recursive: true });
-const PIEZAS = (process.env.PIEZAS || "balanza,mechero,separacion,dinamometro,termometro,microscopio-demo").split(",");
+const PIEZAS = (process.env.PIEZAS || "balanza,mechero,separacion,dinamometro,prensa-jeringas,termometro,microscopio-demo").split(",");
 let mal = 0; const ok = (/** @type {boolean} */ si, /** @type {string} */ que) => { if (!si) mal++; console.log(`  ${si ? "ok " : "MAL"} ${que}`); };
 // renglones con alguna parte a la vista debajo de «encima». Lo que ya quedó detrás de la franja del cajón (arriba de «corte») no se ve: no cuenta. Antes se
 // contaba el renglón entero si asomaba por debajo de la franja, aunque lo que asoma no lo toca la ×
@@ -16,10 +16,13 @@ const RENGLONES = `(raiz, encima, corte) => { const x = encima.getBoundingClient
   while (t.nextNode()) { const n = t.currentNode; if (!n.data.trim() || encima.contains(n) || !n.parentElement.checkVisibility?.({ visibilityProperty: true })) continue; const r = document.createRange(); r.selectNodeContents(n);
     for (const c of r.getClientRects()) if (c.width > 1 && c.right > x.left + 1 && c.left < x.right - 1 && Math.min(c.bottom, x.bottom) > Math.max(c.top, x.top, corte) + 1) { malos.push(n.data.trim().slice(0, 40)); break; } } return malos; }`;
 let puerto = 8160;
-for (const pieza of PIEZAS) { const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: puerto++ }); for (const ancho of [360, 390]) {      // sin gestos de dos dedos: cabe un solo Chrome por pieza
+for (const pieza of PIEZAS) { const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: puerto++ }); for (const ancho of (process.env.ANCHOS || "360,390").split(",").map(Number)) {      // sin gestos de dos dedos: cabe un solo Chrome por pieza
   console.log(`== ${pieza} · ${ancho}`);
   try {
-    await A.abrir(`${pieza}/index.html?captura=1`, { ancho, alto: ancho === 360 ? 640 : 844, dpr: 2, listo: "document.readyState === 'complete' && !!window.__paneles" }); await A.w(800);
+    await A.abrir(`${pieza}/index.html?captura=1`, { ancho, alto: ancho === 360 ? 640 : ancho === 433 ? 938 : 844, dpr: 2, listo: "document.readyState === 'complete' && !!window.__paneles" }); await A.w(800);
+    // con más de cinco vistas (el microscopio) la fila se desliza a propósito: no se pide que quepan
+    const corta = await A.evalua(`(() => { const v = document.querySelector(".vistas"); if (!v || !v.checkVisibility() || v.querySelectorAll("button").length > 5) return null; const c = v.getBoundingClientRect(); return [...v.querySelectorAll("button")].filter((b) => { const r = b.getBoundingClientRect(); return r.width && (r.right > c.right + 1 || r.left < c.left - 1); }).map((b) => b.textContent.trim()); })()`);
+    if (corta) ok(!corta.length, `las vistas se leen completas sin deslizar${corta.length ? " · cortadas: " + corta.join(", ") : ""}`);
     for (const id of await A.evalua(`[...document.querySelectorAll(".cajon")].filter((c) => c.querySelector(":scope > .cajon-panel > .cerrar")).map((c) => c.id)`)) {
       const r = await A.evalua(`(async () => { const c = document.getElementById(${JSON.stringify(id)}), p = c.querySelector(".cajon-panel"), x = p.querySelector(":scope > .cerrar"), sale = [], antes = c.hidden; c.hidden = false; const falta = document.createElement("div");
         falta.innerHTML = "<p>Renglón de prueba que llega de un lado al otro del cajón para ver si el botón lo tapa al bajar.</p>".repeat(20); p.append(falta); const espera = () => new Promise((s) => setTimeout(s, 350)); await espera(); let tardo = 0;
@@ -35,8 +38,17 @@ for (const pieza of PIEZAS) { const A = await arrancar({ raiz: RAIZ, salida: SAL
     if (lista) ok(!lista.malos.length && !lista.cortados.length, `«Prepárate» abierto no tapa el paso y se lee completo${[...lista.malos, ...lista.cortados].length ? " · " + [...lista.malos, ...lista.cortados].join(" | ") : ""}`);
     for (const [largo, texto] of [["corto", "Así no se puede."], ["largo", "Esto es un aviso largo de prueba: ocupa varios renglones para ver si todavía le queda lugar en la pantalla."]]) {
       const r = await A.evalua(`(async () => { const a = document.getElementById("aviso"), t = document.getElementById("paso-texto"); a.hidden = false; const s = [...a.childNodes].find((n) => n.nodeType === 3) ?? a.querySelector("span, p") ?? a; if (s.nodeType === 3) s.data = ${JSON.stringify(texto)}; else s.textContent = ${JSON.stringify(texto)};
-        await new Promise((r) => setTimeout(r, 400)); const x = a.getBoundingClientRect(); return { malos: (${RENGLONES})(document.getElementById("pasos"), a, 0), dentro: x.top >= 0 && x.bottom <= innerHeight, alto: Math.round(x.height), y: Math.round(x.top) }; })()`);
+        await new Promise((r) => setTimeout(r, 400)); const x = a.getBoundingClientRect(); return { malos: (${RENGLONES})(document.getElementById("pasos"), a, 0), tapa: (() => { const c = document.querySelector(".kit-senal")?.__caja; return c ? Math.round(Math.max(0, Math.min(c.bottom, x.bottom) - Math.max(c.top, x.top)) * Math.max(0, Math.min(c.right, x.right) - Math.max(c.left, x.left))) : null; })(), sinHueco: __paneles.sinHueco, dentro: x.top >= 0 && x.bottom <= innerHeight, alto: Math.round(x.height), sobra: Math.round(x.height - Math.max(...[...a.childNodes].filter((n) => !n.classList?.contains("aviso-x")).map((n) => { const q = document.createRange(); q.selectNodeContents(n); return q.getBoundingClientRect().height; }))), y: Math.round(x.top) }; })()`);
       await A.foto(`${pieza}-${ancho}-aviso-${largo}.png`); ok(!r.malos.length && r.dentro && r.alto > 0, `aviso ${largo} con Guíame: no tapa el paso y cabe (y ${r.y}, alto ${r.alto})${r.malos.length ? " · " + r.malos.slice(0, 2).join(" | ") : ""}`);
+      ok(r.sobra <= 34, `aviso ${largo}: mide lo que su texto, no se estira (sobran ${r.sobra} px)`);
+      if (r.tapa !== null) { if (r.tapa && r.sinHueco) console.log(`   (aviso ${largo}: no hay hueco libre y queda sobre la pieza señalada)`); else ok(!r.tapa, `aviso ${largo}: no tapa la pieza que señala la flecha`); }
+      if (r.tapa !== null && largo === "corto") {      // la pieza se corre y queda debajo del aviso que ya estaba: se quita solo
+        const pon = (/** @type {string} */ caja, /** @type {number} */ ms) => A.evalua(`(async () => { const a = document.getElementById("aviso"), s = document.querySelector(".kit-senal"), x = a.getBoundingClientRect(), c = ${caja}, antes = s.__caja, n = __paneles.sinHueco; Object.defineProperty(s, "__caja", { configurable: true, get: () => c, set() {} }); await new Promise((r) => setTimeout(r, ${ms})); const y = a.getBoundingClientRect(), sigue = c.bottom > y.top && c.top < y.bottom; delete s.__caja; s.__caja = antes; return { sigue, sinHueco: __paneles.sinHueco - n }; })()`);
+        const q = await pon("{ left: x.left + 20, right: x.left + 60, top: x.top + 6, bottom: x.bottom - 6 }", 900);
+        if (q.sigue && q.sinHueco) console.log("   (no hay hueco libre: se queda)"); else ok(!q.sigue, "si la pieza señalada queda debajo del aviso, el aviso se quita solo");
+        const z = await pon("{ left: 0, right: innerWidth, top: 0, bottom: innerHeight }", 1600);      // llena la pantalla: nunca hay hueco
+        ok(z.sinHueco === 1, `sin hueco libre se intenta una sola vez, no cuatro por segundo (${z.sinHueco})`);
+      }
     }
   } catch (e) { ok(false, "se cortó: " + /** @type {Error} */ (e).message.slice(0, 160)); }
 } A.cerrar(); await A.w(300); }

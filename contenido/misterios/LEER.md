@@ -2,8 +2,8 @@
 
 8 piezas, 12 preguntas. Para alumnos de 12 a 15 años. ✔ es lo que de verdad pasa en la pieza; el alumno no ve la marca.
 
-- **Ya salen en:** Balanza de triple brazo, Indicador de pH, Probeta, Dinamómetro, Termómetro.
-- **Listos, falta conectarlos (carril C):** Separación de mezclas, Microscopio estereoscópico.
+- **Ya salen en:** Balanza de triple brazo, Separación de mezclas, Indicador de pH, Probeta, Dinamómetro, Termómetro.
+- **Listos, falta conectarlos (carril C):** Microscopio estereoscópico.
 - **Guardados, sin conectar:** Mechero de Bunsen.
 
 ## 1. Mechero de Bunsen

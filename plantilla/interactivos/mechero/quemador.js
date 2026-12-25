@@ -58,14 +58,15 @@ export { texturaSuave };
 // y se pone al rojo en el centro según su temperatura (telaC).
 // mesa(OL) (23 dic): lo demás que la página calienta con esta flama (el tubo de ensayo del mechero, tubo.js). Se llama antes del primer
 // paso, para declararlo en la misma mesa de Ollin; regresa { reponer() }, que se llama cuando la mesa vuelve a su principio.
-export function crearQuemador({ partes, escena, camara, lienzo, contenedor, aviso = () => {}, cambio = () => {}, activo = () => true, rodear = null, obstaculo = () => null, mesa = null }) {
+// mundo (24 dic): la página ya tiene su mesa de Ollin con la flama «mechero» (la separación): el quemador la mueve, y quien la vacía es la página.
+export function crearQuemador({ partes, escena, camara, lienzo, contenedor, aviso = () => {}, cambio = () => {}, activo = () => true, rodear = null, obstaculo = () => null, mesa = null, mundo = null }) {
   const Q = { ...INICIAL };
   // paso() le pasa a Ollin la llave, el collarín y si arde. De ahí salen el tipo de flama, cuándo se apaga la que sopla
   // (23 dic), el gas que se junta y se dispersa, y los sonidos continuos (19 dic, recetas de docs/sonido.md §0).
   // El gas que sale y el gas suelto son un mismo sonido (gas · sisear; dos continuos con el mismo archivo se pisan): suena
   // el mayor. La flama y su rugido, la potencia útil. Si paso() deja de correr, callan.
-  const OL = crearMundo({ modulos: [termico], calibracion, semilla: 1 });
-  OL.flama("mechero", { gas: "lp", llave_grados: 0, collarin_grados: 0, encendida: false });
+  const OL = mundo || crearMundo({ modulos: [termico], calibracion, semilla: 1 });
+  if (!mundo) OL.flama("mechero", { gas: "lp", llave_grados: 0, collarin_grados: 0, encendida: false });
   const MESA = mesa?.(OL) || null;
   const OL0 = OL.guardar();                             // recién armado, sin gas: a esto vuelve reiniciar()
   let tOllin = 0, soplo = false, pasado = "", fr = 0;   // fr: fracción de gas suelto junto a la boca (Ollin)
@@ -120,7 +121,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
   // el tipo de flama según Ollin (su «amarilla» aquí se llama luminosa); si algo cambió, se lo dice y da un paso para leerlo ya
   function tipo() {
     const ahora = `${Q.llave}|${Q.collarin}|${Q.encendido}`;
-    if (ahora !== pasado) { pasado = ahora; OL.flama("mechero", { llave_grados: gas() * 90, collarin_grados: Q.collarin, encendida: Q.encendido, boca_m: MESA ? puntoBoca().toArray() : undefined }); OL.darPasos(1); }
+    if (ahora !== pasado) { pasado = ahora; OL.flama("mechero", { llave_grados: gas() * 90, collarin_grados: Q.collarin, encendida: Q.encendido, boca_m: mundo ? [0, 0, 0] : MESA ? puntoBoca().toArray() : undefined }); OL.darPasos(1); }
     const t = OL.ver("mechero").tipo_de_flama; return t === "amarilla" ? "luminosa" : t;
   }
   function marcar(n) { Q[n] = true; marcas[n] = MARCA; parar(); cambio(); }
@@ -416,7 +417,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
     anim = null; animLlave = null; animAire = null; g = null; llamaradaT = -1; bola.visible = false;
     for (const n of Object.keys(marcas)) delete marcas[n];
     Object.assign(Q, INICIAL, Object.fromEntries(Object.entries(arr).filter(([k]) => k in INICIAL)));
-    telaC = 20; tFlama = Q.tubo_caliente ? 25 : 0; tFrio = 1e9; tEncendido = -1; OL.cargar(OL0); MESA?.reponer(); pasado = ""; fr = 0;
+    telaC = 20; tFlama = Q.tubo_caliente ? 25 : 0; tFrio = 1e9; tEncendido = -1; if (!mundo) OL.cargar(OL0); MESA?.reponer(); pasado = ""; fr = 0;
     if (Q.encendido && Q.llave === 0) Q.llave = 90;
     guardarCerillo();
     Q.tipo_de_flama = tipo();

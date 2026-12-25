@@ -71,7 +71,7 @@ const E = { ...MECHERO0, ...PAGINA0, ...estadoPracticas(), conocer: false };
 const gasF = () => Math.max(0, E.llave - LLAVE_0) / (90 - LLAVE_0), aireF = () => E.collarin / 90, alturaFlama = () => 0.12 + 0.88 * gasF();   // quemador.js
 const puntaCono = () => 27 * alturaFlama();                         // mm sobre la boca (dato con fuente en datos.json)
 function estado() {
-  return { ...E, gas: gasF(), aire: aireF(), altura_flama: alturaFlama(), punta_del_cono: puntaCono(),
+  return { ...E, gas: gasF(), aire: aireF(), altura_flama: alturaFlama(), punta_del_cono: puntaCono(), alambre_alto: E.alambre_rojo && E.sonda_mm > puntaCono() + 10,
     persona_lista: E.listo_cabello && E.listo_bata && E.listo_lentes, mesa_lista: E.listo_mesa, cerillo_afuera: CER.fase === "afuera" };
 }
 const pulsos = {};
@@ -125,8 +125,8 @@ function verTodo(objetos) { return junto(verTodoAlto(objetos)); }
 // 24 dic (Gato, en la PC): la tarjeta de Guíame tapaba lo alto del soporte. Si algo de la mesa cae bajo ella, la escena se
 // recorre a la derecha lo justo, sin salirse del lienzo. Se mide en la pose que se va a usar, no en la de ahora
 const cajaPieza = new THREE.Box3(), vEsquina = new THREE.Vector3();
-function junto(p) {
-  const t = $("pasos"); if (!p || innerWidth < innerHeight || !t || t.hidden) return p;
+function junto(p, veces = 5) {
+  const t = $("pasos"); if (!p || innerWidth < innerHeight || !t || t.hidden || CAM?.medirMarco()?.i) return p;      // el kit ya aparta la mesa de la tarjeta
   const q = t.getBoundingClientRect(), r = renderer.domElement.getBoundingClientRect(), c = camara.clone();
   c.position.copy(p.p); c.lookAt(p.t); c.updateMatrixWorld();
   let falta = 0, derecha = -Infinity;
@@ -140,6 +140,8 @@ function junto(p) {
     derecha = Math.max(derecha, x1);
     if (y0 < q.bottom + 8 && x0 < q.right + 12) falta = Math.max(falta, q.right + 12 - x0);
   }
+  // no cabe a la derecha de la tarjeta (25 dic: tapaba la flama en «¿Por qué?» de la combustión): se aleja un poco y se vuelve a medir
+  if (veces && falta > r.right - 30 - derecha + 1) return junto(alcanzable({ ...p, p: p.t.clone().addScaledVector(p.p.clone().sub(p.t), 1.12) }), veces - 1);
   const dx = Math.min(falta, r.right - 30 - derecha); if (dx < 1) return p;
   const lado = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 0);
   const ppm = (p.t.clone().addScaledVector(lado, 0.01).project(c).x - p.t.clone().project(c).x) / 2 * r.width / 0.01;
@@ -1043,7 +1045,7 @@ let demoVisto = "", flamaAntes = "apagada";
 const DEMOS_HECHOS = [];     // (pruebas) los pasos en los que la mano ya hizo su demostración
 const centro = (n) => partes[n].getWorldPosition(new THREE.Vector3());
 // las pinzas de crisol (dedos en los aros) y la pinza de madera (el puño en el mango): practicas.js dice cómo está la pieza
-const qPostura = (m) => { const o = PR.postura(m.post); return MANO.orientarEje(camara, o.eje, o.desde, o.dorso); };
+const qPostura = (m) => { const o = PR.postura(m.post); MANO.abrir(m.post === "pinzas" ? PR.abreAros() : 0); return MANO.orientarEje(camara, o.eje, o.desde, o.dorso); };
 const DEMOS_PASO = { sacar: CERILLO.demos.sacar, cerillo: CERILLO.demos.raspar };
 const DEMOS = {
   // el cerillo llega a la boca desde un costado (la mano queda afuera de la columna de la flama, la muñeca abajo y afuera)
@@ -1108,6 +1110,7 @@ function seguirMano() {
   // última guarda: el agarre nunca queda en la columna caliente (lo que se lleva ya la rodea; esto cubre lo demás)
   const d = rodear(punto);
   if (d) { punto = punto.clone().add(d); if (gesto && !gesto.conocer && performance.now() - tAvisoMano > 2500) { tAvisoMano = performance.now(); peligro(TEXTO_MANO); } }   // solo si el dedo la lleva ahí (16 dic: al prender, la flama aparecía junto a la mano quieta del cerillo y contaba error)
+  if (!m?.post) MANO.abrir(0);
   MANO.mostrar(pose); MANO.intensidad(int); MANO.colocar(punto, pose === "cerillo" ? qCerillo(punto) : m?.post ? qPostura(m) : desde ? MANO.orientarDesde(camara, desde, giro) : MANO.orientar(camara, giro));
 }
 const tPeligroVivo = () => MANO.estado().peligro;
