@@ -14,8 +14,8 @@ float hondo(vec2 u) { float z = texture2D(tZ, u).r * 2. - 1.; return 2. * uCerca
 uniform float uGota, uLinea; vec3 azar3(vec2 p) { return fract(sin(vec3(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)), dot(p, vec2(419.2, 371.9)))) * 43758.5453); }
 vec3 gotas(vec2 u) { if (uGota < 0. || uGota > 3.2) return vec3(0.); float asp = uP.y / uP.x, agua = smoothstep(uLinea + .02, uLinea - .02, u.y); vec3 r = vec3(0.);
   for (int k = 0; k < 3; k++) { float n = k == 0 ? 5. : k == 1 ? 9. : 17.; vec2 q = vec2(u.x * asp, u.y) * n;
-    for (int j = 0; j < 2; j++) { vec2 g = floor(q + float(j) * vec2(.5) + float(k) * 7.3); vec3 a = azar3(g + float(j) * 31.); if (a.z < .52) continue; float t = uGota - a.x * .30, vive = smoothstep(0., .07, t); if (t <= 0.) continue;
-      float seca = mix(smoothstep(2.6, 1.6, t), smoothstep(.35 + 1.3 * a.y, .2 + 1.2 * a.y, t), agua), ra = (.10 + .14 * a.y) * vive * (k == 2 ? .8 : 1.); vec2 c = vec2(.5) + (a.xy - .5) * .36; c.y += mix(-.13 * t * t * a.y, .035 * t * t, agua); vec2 d = fract(q + float(j) * vec2(.5) + float(k) * 7.3) - c; d.x *= 1. + .25 * sin(d.y * 14. + a.x * 6.); d.y *= mix(d.y > 0. ? .74 : 1.12, 1., agua); float l = length(d) / ra; if (l > 1.) continue;
+    for (int j = 0; j < 2; j++) { vec2 g = floor(q + float(j) * vec2(.5) + float(k) * 7.3); vec3 a = azar3(g + float(j) * 31.); if (a.z < (k == 0 ? .80 : k == 1 ? .72 : .62)) continue; float t = uGota - a.x * .30, vive = smoothstep(0., .07, t); if (t <= 0.) continue;
+      float seca = mix(smoothstep(2.6, 1.6, t), smoothstep(.35 + 1.3 * a.y, .2 + 1.2 * a.y, t), agua), ra = (.10 + .14 * a.y) * vive * (k == 2 ? .8 : 1.); vec2 c = vec2(.5) + (a.xy - .5) * .36; c.y += mix(-.045 * t * t * a.y, .035 * t * t, agua); vec2 d = fract(q + float(j) * vec2(.5) + float(k) * 7.3) - c; d.x *= 1. + .07 * sin(d.y / max(ra, .01) * 1.6 + a.x * 6.); d.y *= mix(d.y > 0. ? .74 : 1.12, 1., agua); float l = length(d) / ra; if (l > 1.) continue;
       float h = smoothstep(1., .72, l) * seca; r.xy += -d * vec2(1. / asp, 1.) * 2.2 / n * h * mix(1., .35, agua); r.z += seca * (smoothstep(.30, .05, length(d / ra - vec2(-.35, .42))) * .75 + smoothstep(.70, .97, l) * smoothstep(1., .97, l) * mix(-.22, .5, agua)); } }
   return r; }
 float lum(vec3 c) { return dot(c, vec3(.30, .59, .11)); }
@@ -24,9 +24,12 @@ vec3 remata(vec3 c) { vec2 q = vU - vec2(.5, .52); return clamp(c * (1. - dot(q,
 const FRAG = {
   vivo: `${BASE} uniform vec3 uSolP;
     float azar(vec2 p) { return fract(52.9829 * fract(dot(p, vec2(.06711056, .00583715)))); }
-    void main() { vec3 go = gotas(vU); vec3 c = texture2D(tCol, clamp(vU + go.xy, 0., 1.)).rgb + go.z * vec3(.95, 1., .96); float z = hondo(vU), g = azar(gl_FragCoord.xy), asp = uP.y / uP.x; vec2 s = uSolP.xy; float d = length((vU - s) * vec2(asp, 1.));
+    void main() { vec3 go = gotas(vU); vec3 c = texture2D(tCol, clamp(vU + go.xy, 0., 1.)).rgb;
+      // los rayos bajo el agua dejan una trama de puntos: se promedia con los de junto, menos donde hay una orilla
+      if (uAbajo > .5) { vec3 m = vec3(0.); for (int i = 0; i < 4; i++) m += texture2D(tCol, clamp(vU + go.xy + (vec2(i / 2, i - 2 * (i / 2)) * 2. - 1.) * vec2(1., .75) * uP, 0., 1.)).rgb; m = m * .25 - c; c += m * exp(-dot(m, m) * 60.); }
+      c += go.z * vec3(.95, 1., .96); float z = hondo(vU), g = azar(gl_FragCoord.xy), asp = uP.y / uP.x; vec2 s = uSolP.xy; float d = length((vU - s) * vec2(asp, 1.));
       // resplandor: solo lo muy claro, en dos tamaños
-      vec3 b = vec3(0.); for (int i = 0; i < 26; i++) { float f = (float(i) + g) / 26., a = float(i) * 2.39996 + g * 2.; b += max(vec3(0.), texture2D(tCol, vU + vec2(cos(a), sin(a)) * (2. + 74. * f * f) * uGrano * uP).rgb - .80) * (1. - .6 * f); } b /= 11.;
+      vec3 b = vec3(0.); for (int i = 0; i < 26; i++) { float f = (float(i) + g) / 26., a = float(i) * 2.39996 + g * .2417; b += max(vec3(0.), texture2D(tCol, vU + vec2(cos(a), sin(a)) * (2. + 74. * f * f) * uGrano * uP).rgb - .80) * (1. - .6 * f); } b /= 11.;
       // rayos entre los árboles: de cada punto hacia el sol, cuánto camino queda libre
       float haz = 0.; if (uAbajo < .5 && uSolP.z > .5) { vec2 paso = (s - vU) / 30., u = vU + paso * g; float k = 1.; for (int i = 0; i < 30; i++) { float v = length((u - s) * vec2(asp, 1.)); haz += smoothstep(5000., 7500., hondo(u)) * smoothstep(.20, .02, v) * k; k *= .975; u += paso; } haz = haz / 30. * exp(-d * 2.3) * smoothstep(-.1, .1, vU.y - s.y + .42); }
       vec3 f = vec3(1., .62, .28) * haz * 1.55 + b * mix(vec3(1., .74, .46), vec3(.80, 1., .74), uAbajo) * .85; c = 1. - (1. - min(c, vec3(1.))) * (1. - min(f, vec3(.9)));
