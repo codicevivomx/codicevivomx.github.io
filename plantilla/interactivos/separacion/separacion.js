@@ -41,7 +41,7 @@ import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.j
 import { crearTlahcuilo } from "../kit/tlahcuilo.js";
 import nivelesMesa from "./niveles.json" with { type: "json" };
 import nivelesFuego from "./fuego/niveles.json" with { type: "json" };
-import { INICIAL as MECHERO0, LLAVE_0, CALOR, TIBIO, conGas } from "../mechero/valores.js";   // el quemador completo (con Ollin) llega con el fuego: aquí no estorba al arranque
+import { INICIAL as MECHERO0, LLAVE_0, CALOR, TIBIO, conGas, giroMuneca } from "../mechero/valores.js";   // el quemador completo (con Ollin) llega con el fuego: aquí no estorba al arranque
 import { crearCerillo } from "../mechero/cerillo.js";   // el cerillo del mechero: sacarlo, rasparlo en la lija, las dos manos (16 dic)
 import { crearInclinar, crearPellizco, crearFino } from "../kit/gestos.js";
 import { elegirToque, aPantalla as enPantalla, pxPorMetro, MIN_PX } from "../kit/toques.js";
@@ -578,7 +578,7 @@ function posturaDe(g) {
   if (g.inclina === "probeta") return ["apretar", mundoDe(raices.probeta, 0, 0.1, 0)];
   if (g.inclina === "cuchara") return ["pellizcar", mundoDe(pz.cuchara)];
   if (g.inclina === "papel") return ["pellizcar", mundoDe(pz.papel_pesar, 0.022, 0.002, 0.022)];
-  if (g.giro) return ["girar", partes[g.giro === "gas" ? "mechero_llave_palanca" : "mechero_collarin"].getWorldPosition(V3()), THREE.MathUtils.degToRad(g.giro === "gas" ? E.llave : E.collarin)];
+  if (g.giro) return ["girar", partes[g.giro === "gas" ? "mechero_llave_palanca" : "mechero_collarin"].getWorldPosition(V3()), giroMuneca(g.giro === "gas" ? E.llave : E.collarin)];
   if (PESAS[c]) return ["pellizcar", partes[PESAS[c].nodo].getWorldPosition(V3()).add(V3(0, 0.012, 0))];
   if (g.pell || g.lleva || c === "pinzas") return ["aros", mundoDe(raices.pinzas, PINZAS_AROS, 0.005, 0), 0, qPinzas];
   if (c === "agitador") return ["pellizcar", mundoDe(raices.agitador, 0, 0.15, 0)];
@@ -638,7 +638,7 @@ function demoPieza() {
   const p = posturaDe({ control: guiaActual.control, movio: true, ...DEMO_GESTO[guiaActual.control] });
   if (!p) return null;
   const de = p[1].clone(), sube = p[0] === "girar" ? 0 : 0.03;
-  return { pose: p[0], ms: 1700, cuadro: (k) => MANO.colocar(de.clone().add(V3(0, sube * Math.sin(k * Math.PI), 0)), p[3] ? p[3]() : MANO.orientar(camara, (p[2] || 0) + (p[0] === "girar" ? suave(k) * Math.PI / 2 : 0))) };
+  return { pose: p[0], ms: 1700, cuadro: (k) => MANO.colocar(de.clone().add(V3(0, sube * Math.sin(k * Math.PI), 0)), p[3] ? p[3]() : MANO.orientar(camara, (p[2] || 0) + (p[0] === "girar" ? suave(k) * Math.PI / 4 : 0))) };
 }
 const DEMO_GESTO = { vaso_mezcla: { inclina: "A" }, vaso_filtrado: { inclina: "B" }, probeta: { inclina: "probeta" }, frasco_sal: { inclina: "cuchara" }, frasco_arena: { inclina: "cuchara" },
   papel_pesar: { inclina: "papel" }, gas: { giro: "gas" }, aire: { giro: "aire" }, tela: { tela: true }, capsula: { pell: true } };

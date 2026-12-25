@@ -246,6 +246,7 @@ export function crearQuemador({ partes, escena, camara, lienzo, contenedor, avis
         // la mano toma el cerillo por la cola (1 cm más allá): si el dedo lo lleva por encima de la flama, mano y cerillo la rodean
         const d = rodear?.(golpe.clone().sub(cabeza.clone().multiplyScalar(1.45).applyQuaternion(qMano)));
         if (d) golpe.add(d);
+        golpe.y = Math.max(golpe.y, poseMano().y);   // cerca de la caja ese plano pasa bajo la mesa: la mano no la atraviesa
         ponerCerillo(golpe, qMano); Q.cerillo = "encendido_lejos"; g.movio = true; cambio();
       }
     }

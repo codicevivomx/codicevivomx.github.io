@@ -195,7 +195,7 @@ export function crearCerillo({ partes, escena, camara, E, MQ, MANO, aPantalla, r
   const enCaja = (x, y, z) => partes.mechero_caja_cerillos.localToWorld(new THREE.Vector3(x, y, z));
   // 18 dic, una postura por objeto (Gato: «la mano toma cada cosa como en la vida real»). El cerillo va atravesado entre
   // las yemas del pulgar, el índice y el medio, tomado por la cola; la muñeca queda del lado de afuera de la flama
-  const MUNECA = new THREE.Vector3(0.3, -0.12, 0.95).normalize(), ARRIBA = new THREE.Vector3(0, 1, 0), IZQ = new THREE.Vector3(-0.8, -0.25, 0.9);   // IZQ: la muñeca izquierda, del lado del alumno; así libra el tripié
+  const MUNECA = new THREE.Vector3(0.65, 0.12, 0.75).normalize(), ARRIBA = new THREE.Vector3(0, 1, 0), IZQ = new THREE.Vector3(-0.8, -0.25, 0.9);   // IZQ: la muñeca izquierda, del lado del alumno; así libra el tripié
   function qCerillo() {
     // la muñeca llega siempre del lado del alumno y de abajo (MUNECA, fija): con la dirección radial a la boca, al pasar junto
     // al tubo la mano brincaba de un lado al otro, y con el cerillo apuntando a la boca salía por la izquierda (18 dic)

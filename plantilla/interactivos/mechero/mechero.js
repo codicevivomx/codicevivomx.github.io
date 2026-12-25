@@ -34,7 +34,7 @@ import { crearTlahcuilo } from "../kit/tlahcuilo.js";
 import { conTintaLimpia } from "../separacion/tinta-deluxe.js";
 import manifiesto from "./niveles.json" with { type: "json" };
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave, LLAVE_0, CALOR } from "./quemador.js";
-import { conGas } from "./valores.js";
+import { conGas, giroMuneca } from "./valores.js";
 import { crearCerillo } from "./cerillo.js";
 import { crearMandos, TACTO } from "./mandos.js";
 import { candidatosDe, ordenarToques } from "../kit/toques.js";
@@ -1030,12 +1030,12 @@ const DEMOS = {
     const fin = b.clone().addScaledVector(lado, 0.032).add(new THREE.Vector3(0, -0.012, 0));
     return { pose: "cerillo", ms: 1800, cuadro: (k) => { const p = a.clone().lerp(fin, suave(k)); MANO.colocar(p, qCerillo(p)); } }; },
   manguera: () => { const e = ejeManguera3d(); return { pose: "recorrer", ms: 2000, cuadro: (k) => MANO.colocar(enEje(e, 0.15 + 0.8 * suave(k)).add(vArriba), MANO.orientar(camara)) }; },
-  gas: () => ({ pose: "girar", ms: 1500, cuadro: (k) => MANO.colocar(centro("mechero_llave_palanca"), MANO.orientar(camara, suave(k) * Math.PI / 2)) }),
+  gas: () => ({ pose: "girar", ms: 1500, cuadro: (k) => MANO.colocar(centro("mechero_llave_palanca"), MANO.orientar(camara, giroMuneca(90 * suave(k)))) }),
   // el alambre: la mano toma la pinza y lo baja hasta justo arriba de la punta del cono (la pieza no se mueve: solo enseña)
   // 16 dic (técnica segura): la mano toma la nuez de la pinza en el soporte, de lado y a 12 cm de la flama, y la baja por la varilla
   sonda: () => { const de = nuezMundo(), baja = Math.max(0, E.sonda_mm - puntaCono() - 4) / 1000;
     return { pose: "pellizcar", ms: 1800, cuadro: (k) => MANO.colocar(de.clone().add(vM.set(0, -baja * suave(k), 0)), MANO.orientarDesde(camara, desdeAfuera(de))) }; },
-  aire: () => ({ pose: "girar", ms: 1500, cuadro: (k) => MANO.colocar(centro("mechero_collarin"), MANO.orientar(camara, suave(k) * Math.PI / 2)) }),
+  aire: () => ({ pose: "girar", ms: 1500, cuadro: (k) => MANO.colocar(centro("mechero_collarin"), MANO.orientar(camara, giroMuneca(90 * suave(k)))) }),
 };
 function demoDelPaso() {
   const clave = guiaActual ? guiaActual.id + ":" + guiaActual.control : "";
@@ -1077,7 +1077,7 @@ function seguirMano() {
     int = E.en_punto_caliente ? 1 : E.tipo_de_flama === "azul" ? 0.4 + 0.6 * Math.max(0, 1 - Math.abs(E.sonda_mm - puntaCono() - 4) / 60) : 0.3;
   } else if (g?.giro) {
     pose = "girar"; punto = dedoEn(g.ux, g.uy, centro(g.giro === "gas" ? "mechero_llave_palanca" : "mechero_collarin"));   // donde el dedo la toma
-    giro = THREE.MathUtils.degToRad(g.giro === "gas" ? E.llave : E.collarin);
+    giro = giroMuneca(g.giro === "gas" ? E.llave : E.collarin);
     int = E.encendido ? MQ.calor() : 0.3;
   } else if (PR?.id && (m = PR.mano())) { pose = m.pose; punto = m.punto; desde = m.desde; int = m.int; }
   manoOcupada = !!pose;

@@ -30,6 +30,8 @@
 .m-alternativos .boton { width: 100%; }
 .m-alternativos .boton:disabled { opacity: .45; }
 .escena.enfoque .m-alternativos, .escena.enfoque .preparar { display: none; }
+/* en «Conocer» no se mueve nada: su banda queda libre (en PC y proyector «Controles alternativos» la tapaba) */
+@media (min-aspect-ratio: 1/1) { #app:has(.conocer-banda:not([hidden])) .m-alternativos { display: none; } }
 /* subir y bajar el alambre (control alternativo del arrastre) */
 .m-altura { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px; border-radius: var(--r-control);
   background: var(--hoja-2); color: var(--tinta); }

@@ -222,13 +222,11 @@ export function crearPracticas(ctx) {
   // hacia dónde queda el dorso. Gesto real (lecciones 14):
   //  · pinzas de crisol: como tijeras, el pulgar en un aro y el medio en el otro, la palma hacia abajo y los dedos hacia las
   //    puntas; se abren y cierran separando esos dos dedos
-  //  · pinza de madera: el puño cerrado en el extremo del mango (lejos del resorte: si se aprieta, suelta el tubo), el
-  //    pulgar hacia el tubo y el dorso arriba; la muñeca gira para inclinar el tubo
-  function postura(que) {
-    const o = que === "pinzas" ? raices.pinzas : partes.tubo_pinza; o.updateMatrixWorld(true);
+  //  · pinza de madera: no usa postura propia; ver desdePinza
+  function postura() {
+    const o = raices.pinzas; o.updateMatrixWorld(true);
     const x = V3(1, 0, 0).transformDirection(o.matrixWorld), y = V3(0, 1, 0).transformDirection(o.matrixWorld), z = V3(0, 0, 1).transformDirection(o.matrixWorld);
-    if (que === "pinzas") return { eje: z, desde: x.negate().addScaledVector(y, 0.3), dorso: y };
-    return { eje: x.negate(), desde: z.multiplyScalar(-1).addScaledVector(y, -0.5), dorso: y };
+    return { eje: z, desde: x.negate().addScaledVector(y, 0.3), dorso: y };
   }
   function colocar() {
     const Q = P.Q;
@@ -258,6 +256,10 @@ export function crearPracticas(ctx) {
     }
   }
   function pinzaMangoMundo() { const pz = partes.tubo_pinza; pz.updateMatrixWorld(true); return pz.localToWorld(V3(0.165, 0.002, 0)); }
+  // pinza de madera: el extremo del mango entre el pulgar y los dedos, lejos del resorte (si se aprieta, suelta el tubo). El brazo
+  // sigue al mango: entra por la derecha y lejos de la flama (con el puño atravesado, 25 dic, entraba por el fondo o por la izquierda).
+  // A ras de la mesa entra por encima de ella; en alto, desde abajo
+  function desdePinza() { return V3(1, 0, 0).transformDirection(partes.tubo_pinza.matrixWorld).setY(0.2 - 0.5 * limitar((pinzaMangoMundo().y - 0.03) / 0.1, 0, 1)); }
   const bocaTubo = () => tuboFondo.clone().addScaledVector(tuboEje, 0.15);
 
   // ---------------------------------------------------------------- el hollín y las gotas
@@ -622,7 +624,7 @@ export function crearPracticas(ctx) {
       if (g?.lleva === "pinzas" || Q.pinzas === "en_capsula") return { pose: "aros", post: "pinzas", punto: pinzasMangoMundo(), desde: MANGO.clone().setY(-0.25), int: Q.capsula_en_flama ? 1 : 0.5 };
     }
     if (P.id === "tubo" && partes.tubo_pinza) {
-      if (g?.lleva === "pinza" || Q.pinza === "en_tubo") return { pose: "mango", post: "pinza", punto: pinzaMangoMundo(), desde: partes.tubo_pinza.localToWorld(V3(1, 0, 0)).sub(partes.tubo_pinza.position).normalize().setY(-0.3), int: Q.tubo_hierve ? 1 : Q.tubo_en_flama ? 0.7 : 0.4 };
+      if (g?.lleva === "pinza" || Q.pinza === "en_tubo") return { pose: "pellizcar", punto: pinzaMangoMundo(), desde: desdePinza(), int: Q.tubo_hierve ? 1 : Q.tubo_en_flama ? 0.7 : 0.4 };
     }
     return null;
   }
@@ -680,13 +682,13 @@ export function crearPracticas(ctx) {
     if (id === "c_azul" || id === "c_hollin") { const a = pinzasMangoMundo(), b = MQ.puntoBoca().clone().add(V3(0, 0.03, 0)).add(tomaMano); return { pose: "aros", post: "pinzas", ms: 1800, desde: MANGO.clone().setY(-0.25), de: a, a: b }; }
     if (id === "c_dejar" || id === "c_dejar2") { const a = pinzasMangoMundo(), b = V3().copy(LUGAR.azulejo).setY(0.006).add(tomaMano); return { pose: "aros", post: "pinzas", ms: 1800, desde: MANGO.clone().setY(-0.25), de: a, a: b }; }
     if (id === "c_limpiar") { const c = capPos.clone().setY(capPos.y + 0.036); return { pose: "recorrer", ms: 2000, desde: V3(0.1, 0.6, 1), de: c.clone().add(V3(-0.02, 0, 0)), a: c.clone().add(V3(0.02, 0, 0)), vaiven: 3 }; }
-    if (id === "t_tomar") { const a = pinzaMangoMundo(), b = tuboFondo.clone().addScaledVector(tuboEje, 0.12).addScaledVector(MANGO, 0.165); return { pose: "mango", post: "pinza", ms: 1800, desde: MANGO.clone().setY(-0.3), de: a, a: b }; }
-    if (id === "t_sacar") { const a = pinzaMangoMundo(); return { pose: "mango", post: "pinza", ms: 1600, desde: MANGO.clone().setY(-0.3), de: a, a: a.clone().add(V3(0, 0.09, 0)) }; }
+    if (id === "t_tomar") { const a = pinzaMangoMundo(), b = tuboFondo.clone().addScaledVector(tuboEje, 0.12).addScaledVector(MANGO, 0.165); return { pose: "pellizcar", ms: 1800, desde: MANGO.clone().setY(0.2), de: a, a: b }; }
+    if (id === "t_sacar") { const a = pinzaMangoMundo(); return { pose: "pellizcar", ms: 1600, desde: MANGO.clone().setY(-0.3), de: a, a: a.clone().add(V3(0, 0.09, 0)) }; }
     // inclinar: el dedo lleva el fondo del tubo a un lado (la muñeca gira la pinza); regresar: derecho, a su hueco
     if (id === "t_inclinar") { const c = tuboFondo.clone().addScaledVector(tuboEje, 0.12), d = camara.getWorldDirection(V3()).setY(0).normalize(), der = V3(-d.z, 0, d.x);
       return { pose: "recorrer", ms: 1800, desde: V3(0.2, -0.3, 1), de: tuboFondo.clone(), a: c.addScaledVector(der, -0.085).add(V3(0, -0.085, 0)) }; }
-    if (id === "t_regresar") { const a = pinzaMangoMundo(), b = P.tuboCasa.clone().add(V3(0, 0.12, 0)).addScaledVector(MANGO, 0.165); return { pose: "mango", post: "pinza", ms: 2000, desde: MANGO.clone().setY(-0.3), de: a, a: b }; }
-    if (id === "t_flama" || id === "t_mover") { const a = pinzaMangoMundo(), b = MQ.puntoBoca().clone().add(V3(0, 0.03, 0)).addScaledVector(MANGO, 0.2); return { pose: "mango", post: "pinza", ms: 2000, desde: MANGO.clone().setY(-0.3), de: a, a: b, vaiven: id === "t_mover" ? 3 : 0 }; }
+    if (id === "t_regresar") { const a = pinzaMangoMundo(), b = P.tuboCasa.clone().add(V3(0, 0.12, 0)).addScaledVector(MANGO, 0.165); return { pose: "pellizcar", ms: 2000, desde: MANGO.clone().setY(-0.3), de: a, a: b }; }
+    if (id === "t_flama" || id === "t_mover") { const a = pinzaMangoMundo(), b = MQ.puntoBoca().clone().add(V3(0, 0.03, 0)).addScaledVector(MANGO, 0.2); return { pose: "pellizcar", ms: 2000, desde: MANGO.clone().setY(-0.3), de: a, a: b, vaiven: id === "t_mover" ? 3 : 0 }; }
     return null;
   }
 

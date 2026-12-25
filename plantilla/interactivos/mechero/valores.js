@@ -1,6 +1,8 @@
 // Lo que el quemador comparte con las páginas que lo usan y no necesita el resto de su código (separación lo lee al abrir).
 export const CALOR = { quema: 49, aviso: 44 };   // la piel se quema desde 49 °C; desde 44 °C ya se siente caliente y se avisa
 export const TIBIO = "Todavía se siente caliente: espera a que se enfríe un poco más.";
+// la mano al girar la llave o el collarín (0 a 90°): gira la muñeca; el brazo solo se mece 45° y nunca entra por arriba
+export const giroMuneca = (grados) => (grados / 2 - 22.5) * Math.PI / 180;
 export const LLAVE_0 = 8;           // ° de la palanca sin gas (verificar con la llave de la escuela)
 // s que arde un cerillo. CALIBRACIÓN: no hay fuente firme (23 dic); da tiempo de hacerlo bien. Al alumno solo se le dice «unos segundos»
 export const VIDA_CERILLO = 18;

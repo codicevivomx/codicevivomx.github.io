@@ -25,6 +25,8 @@
 .m-pesa button { width: 44px; height: 44px; border: 0; border-radius: var(--r-chico); background: var(--hoja-3); color: var(--tinta); font: 700 18px var(--ui); cursor: pointer; }
 .m-pesa span { text-align: center; font: 700 var(--t-chica)/1.2 var(--ui); }
 .escena.enfoque .m-alternativos { display: none; }
+/* en «Conocer» no se mueve nada: su banda queda libre (en PC y proyector «Controles alternativos» la tapaba) */
+@media (min-aspect-ratio: 1/1) { #app:has(.conocer-banda:not([hidden])) .m-alternativos { display: none; } }
 
 /* los tres brazos de la balanza: lo que marca cada pesa (abajo a la izquierda, en la fila de «Controles alternativos») */
 .brazos { position: absolute; left: 10px; bottom: calc(var(--abajo) + 86px); z-index: 4; margin: 0; padding: 6px 12px; border-radius: var(--r-chico);
