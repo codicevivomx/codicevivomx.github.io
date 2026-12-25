@@ -93,7 +93,15 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     camara.updateProjectionMatrix();
     cambio();
   }
+  // con un dedo sobre una pieza la franja no se mueve: la mesa se corría bajo el dedo y una llave que se giraba rebotaba (25 dic, C: el letrero de
+  // estado del mechero pasó de dos renglones a uno). Al levantar el último dedo, la franja alcanza suave su lugar
+  const enPieza = new Set();
+  if (marco) {
+    lienzo.addEventListener("pointerdown", (ev) => { if (ev.isPrimary) enPieza.clear(); if (!libre(ev)) enPieza.add(ev.pointerId); }, { capture: true });
+    for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (/** @type {any} */ ev) => { enPieza.delete(ev.pointerId); if (!enPieza.size) cambio(); }, true);
+  }
   function seguirMarco(t) {
+    if (enPieza.size && M.b) { if (Math.abs(camara.aspect - M.aspecto) > 1e-6) proyectar(); return; }
     if (t - M.t > 160) { M.t = t; const m = medirMarco(); if (m) { if (!M.b) { M.a = m.a; M.b = m.b; M.i = m.i; } M.ta = m.a; M.tb = m.b; M.ti = m.i; } }
     const cerca = (x, y) => Math.abs(x - y) < 0.5;
     const a = cerca(M.a, M.ta) ? M.ta : M.a + (M.ta - M.a) * 0.22, b = cerca(M.b, M.tb) ? M.tb : M.b + (M.tb - M.b) * 0.22, i = cerca(M.i, M.ti) ? M.ti : M.i + (M.ti - M.i) * 0.22;
