@@ -1,4 +1,5 @@
 // node probar-perfiles.mjs — regresión del perfil temporal de Chrome (chrome-temporal.mjs, lecciones 15).
+// Abre Chrome: en la PC compartida se corre con turno.mjs (el candado lo revisa probar-candado-chrome.mjs, sin Chrome).
 // Corre mini suites que abren Chrome con el ayudante: una termina bien, una truena con una excepción, una se corta a la
 // mitad (taskkill /F al node, sin aviso) y una que no debe correr por falta de disco. Comprueba que no queda ningún
 // cdp-* de ellas ni su Chrome vivo, que un cdp-* de hace 3 h se borra al empezar y que ningún script abre Chrome por
@@ -43,16 +44,17 @@ async function limpio(nombre, r, espera = 20000) {   // el guardián revisa cada
 
 // 1. ningún script abre Chrome por su cuenta (un solo dueño)
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const sueltos = [];
+// empaquetar-usb.mjs no es una prueba: escribe el lanzador que abre la pieza en la PC del maestro
+const sueltos = [], DUENOS = ["chrome-temporal.mjs", "probar-perfiles.mjs", "probar-candado-chrome.mjs", "empaquetar-usb.mjs"];
 (function rec(d) {
   for (const n of readdirSync(d)) {
     const p = join(d, n);
     if (n === "node_modules" || n === "vendor" || n === "armado") continue;
     if (statSync(p).isDirectory()) rec(p);
-    else if (/\.(mjs|cjs|js)$/.test(n) && !["chrome-temporal.mjs", "probar-perfiles.mjs"].includes(n) && /--user-data-dir/.test(readFileSync(p, "utf8"))) sueltos.push(p);
+    else if (/\.(mjs|cjs|js|sh)$/.test(n) && !DUENOS.includes(n) && /--user-data-dir|chrome\.exe|\$\{?CHROME\b/.test(readFileSync(p, "utf8"))) sueltos.push(p);
   }
 })(RAIZ);
-revisa(!sueltos.length, "nadie abre Chrome con su propio --user-data-dir" + (sueltos.length ? ": " + sueltos.join(", ") : ""));
+revisa(!sueltos.length, "nadie abre Chrome por su cuenta" + (sueltos.length ? ": " + sueltos.join(", ") : ""));
 
 // 2. un cdp-* de hace 3 h se borra al empezar; la suite que termina bien no deja nada
 const viejo = join(tmpdir(), "cdp-prueba-viejo"); mkdirSync(join(viejo, "Default"), { recursive: true });
