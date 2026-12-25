@@ -60,6 +60,8 @@ export function crearAcabado(estilo, ruido) {
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: /** @type {any} */ (u), vertexShader: "varying vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader: FRAG[estilo] || FRAG.vivo, depthTest: false, depthWrite: false })); q.frustumCulled = false; esc.add(q);
   return {
     medir(w, h, dpr, poco) { hoja?.dispose(); hoja = new THREE.WebGLRenderTarget(Math.round(w), Math.round(h), { samples: poco ? 0 : 4, depthTexture: new THREE.DepthTexture(Math.round(w), Math.round(h), THREE.UnsignedIntType) }); u.tCol.value = hoja.texture; u.tZ.value = hoja.depthTexture; u.uP.value.set(1 / w, 1 / h); u.uGrano.value = dpr; },
+    /** manda a compilar todo a la vez, sin trabar la página @param {THREE.WebGLRenderer} R @param {any} c @param {THREE.Scene[]} escenas */
+    async compila(R, c, escenas) { R.setRenderTarget(hoja); const v = escenas.map((s) => R.compileAsync(s, c)); R.setRenderTarget(null); v.push(R.compileAsync(esc, cam)); await Promise.all(v); },
     /** @param {(R: THREE.WebGLRenderer) => void} escena */
     pinta(R, c, t, escena, lente) { u.uT.value = t; u.uGota.value = lente.t; u.uLinea.value = lente.linea; u.uCerca.value = c.near; u.uLejos.value = c.far; u.uAbajo.value = c.position.z < 0 ? 1 : 0; c.updateMatrixWorld(); u.uInv.value.multiplyMatrices(c.matrixWorld, c.projectionMatrixInverse); vs.copy(SOL).multiplyScalar(4000).add(c.position).project(c); u.uSolP.value.set(vs.x * .5 + .5, vs.y * .5 + .5, vs.z < 1 && Math.abs(vs.x) < 1.6 ? 1 : 0); R.setRenderTarget(hoja); escena(R); R.setRenderTarget(null); R.render(esc, cam); },
     soltar() { hoja?.dispose(); q.geometry.dispose(); q.material.dispose(); },

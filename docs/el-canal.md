@@ -336,7 +336,8 @@ Lo que se dibujó al pulir el estilo «vivo». «Ilustrado» queda guardado y «
 | Conchas de caracol en el fondo (*Physella acuta*) | Nativo, con registros recientes; el muestreo incluyó canales de Xochimilco [MOLUSCOS] | Que viva hoy en ese canal y el tamaño de la concha (se dibujó de cerca de 1 cm) |
 | Corteza del ahuejote gris y reseca; hojas largas, de hasta 15 cm | [AHUEJOTE] | Las grietas y las raíces que agarran la orilla se dibujaron sin medida |
 | Garza: pico y ojo amarillos, patas negras | [GARZA] | Nada |
-| Ajolote sin párpados que parpadeen y con pliegues en el costado | — | Cuántos pliegues: verificar |
+| Ajolote sin párpados que parpadeen, con 11 pliegues en el costado | [PACE, p. 38]: 11 pliegues entre las costillas | — |
+| Ajolote: cabeza de 4.3 cm de largo y 3.8 de ancho; cola aplanada de 2.6 cm de alto; garganta, vientre y puntas de los dedos crema | [PACE, p. 38] | Que voltee a ver a quien lo mira es un gesto de la pieza, no una conducta medida |
 | Mexclapiques en grupo, con aletas muy atrás y barras tenues | Tamaño: [GOODEIDOS] | Forma de las barras, si nadan en grupo en el canal y cómo se asustan: verificar |
 | Piedritas en el lodo | — | Verificar que las haya en un canal de chinampa |
 | Burbujitas en los tallos y algas en los troncos | — | Verificar cuáles algas; no se nombran en pantalla |

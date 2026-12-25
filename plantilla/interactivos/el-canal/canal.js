@@ -18,7 +18,7 @@ $("fuentes").replaceChildren(...FUENTES.map(([t, d, u]) => { const li = document
 let etapa = "portada";                                           // portada · orilla · busca · halla · visto
 const ESTILO = Q_URL.get("estilo") || "vivo";              // solo para comparar: Gato elige uno y los otros se quitan
 let nivel = "alta", W = 1, H = 1, R, E, p = 0, pMeta = 0, soltado = true, reloj = 0, marea = 0, buscando = 0, quieto = 0, hallado = -1, aviso = "", avisoT = 0, salpico = false, tic = 0;
-const cam = new THREE.PerspectiveCamera(60, 1, 0.5, 9000), ojo = new THREE.Vector3(), meta = new THREE.Vector3(), mira = { yaw: 0, pitch: 0, vy: 0, vp: 0 }, FINAL = new THREE.Vector3(), CARA = new THREE.Vector3();
+const cam = new THREE.PerspectiveCamera(60, 1, 0.5, 9000), ojo = new THREE.Vector3(), meta = new THREE.Vector3(), mira = { yaw: 0, pitch: 0, vy: 0, vp: 0 }, FINAL = new THREE.Vector3(), CARA = new THREE.Vector3(), AQUI = new THREE.Vector3();      // AQUI: a dónde se apunta para que quepa de la cabeza a la cola
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), dir = (v, yaw, pitch) => v.set(-Math.sin(yaw) * Math.cos(pitch), Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch));
 
 // el camino de la orilla al fondo: avance, x, y, z, giro, inclinación. z = 0 es la superficie
@@ -49,14 +49,19 @@ const dpr = () => Math.min(devicePixelRatio || 1, { ligera: 1, alta: Q.nivel ===
 export async function empezar() {
   if (!sonidoActivo() && leer("volumen") > 0) alternarSonido();      // el navegador solo deja sonar después de un toque: este
   SO.seguir("agua.hierve", () => { const s = E ? E.uBur.uSalta.value : 0; return s > 0 && etapa !== "portada" ? 0.85 * suave(0, 0.12, s) * Math.exp(-s * 1.15) * suave(4, 2.6, s) : 0; });      // las burbujas que quedan alrededor al entrar, y luego el silencio de abajo
-  R = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: nivel !== "ligera", powerPreference: "high-performance" }); levantar();
+  R = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: nivel !== "ligera", powerPreference: "high-performance" }); arma(); await E.compila(R, cam); calienta();
   const g = new THREE.Vector3(Math.cos(AJOLOTE.rumbo), Math.sin(AJOLOTE.rumbo), 0); CARA.set(AJOLOTE.x, AJOLOTE.y, E.donde.ajolote.z).addScaledVector(g, 1.9); CARA.z += 0.7;
-  FINAL.copy(CARA).addScaledVector(g.applyAxisAngle(v1.set(0, 0, 1), 0.36), W > H ? 14.5 : 18); FINAL.z += 5.6;
+  encuadra();
   poner("orilla"); requestAnimationFrame(ciclo); $("lienzo").classList.add("listo"); $("fija").classList.add("se-va"); setTimeout(() => { $("fija").hidden = true; }, 600);
 }
+/** de tres cuartos: se ven la cabeza, las branquias de los dos lados, el lomo, las patas y la cola */
+function encuadra() { const g = new THREE.Vector3(Math.cos(AJOLOTE.rumbo), Math.sin(AJOLOTE.rumbo), 0), a = W > H; AQUI.copy(CARA).addScaledVector(g, a ? -4.6 : -3.4); AQUI.z += 0.2; FINAL.copy(CARA).addScaledVector(g.applyAxisAngle(new THREE.Vector3(0, 0, 1), 0.85), a ? 16 : 17.5); FINAL.z += a ? 5.4 : 7; }
 /** arma el lugar y lo pinta una vez arriba y una abajo, para que nada se compile a medio camino */
-function levantar() {
+function levantar() { arma(); calienta(); }
+function arma() {
   const vieja = E; E = crearEscena(nivel, ESTILO); ajustar(); if (vieja) { for (const k of ["uAlza", "uAbre", "uLodo", "uCola", "uGira", "uPaso"]) E.ajolote[k].value = vieja.ajolote[k].value; vieja.soltar(); }
+}
+function calienta() {
   const b = E.uBur.uSalta.value, l = E.uPol.uSalta.value; E.uBur.uSalta.value = E.uPol.uSalta.value = 0.5; R.setViewport(0, 0, 8, 8); for (const z of [60, 1, -60]) { cam.position.set(0, 0, z); cam.lookAt(0, 200, z); E.anima(0, 0, cam.position, 0); E.pinta(R, cam); } E.uBur.uSalta.value = b; E.uPol.uSalta.value = l; R.setViewport(0, 0, W, H);
 }
 function ajustar() {
@@ -86,9 +91,9 @@ function paso(dt, mudo = false) {
     if (buscando > 5 && Math.floor(buscando / 4.5) !== Math.floor(b0 / 4.5)) tic = 1; tic = Math.max(0, tic - dt * 1.1); u.uTic.value = Math.sin(tic * Math.PI) * 0.8;
     const d = v2.copy(E.donde.ajolote).sub(ojo).normalize().angleTo(dir(v1, mira.yaw, mira.pitch)); quieto = d < 0.085 && soltado && buscando > 1 ? quieto + dt : 0; if (quieto > 1.1) hallar();
   } else if (etapa === "halla" || etapa === "visto") {
-    const t = (hallado += dt), k = suave(0, 2.3, t); if (etapa === "halla") { ojo.copy(de.ojo).lerp(FINAL, k); ojo.z += Math.sin(k * Math.PI) * 7; v1.copy(CARA).sub(ojo).normalize(); const y = Math.atan2(-v1.x, v1.y), q = Math.asin(v1.z), j = suave(0, 1.6, t); mira.yaw = mezcla(de.yaw, y, j); mira.pitch = mezcla(de.pitch, q, j); }
-    else if (soltado) { v1.copy(CARA).sub(ojo).normalize(); const j = 1 - Math.exp(-dt * 1.4); mira.yaw += (Math.atan2(-v1.x, v1.y) - mira.yaw) * j; mira.pitch += (Math.asin(v1.z) - mira.pitch) * j; }
-    u.uTic.value = 0; u.uAbre.value = suave(2.7, 3.7, t) * (1 + 0.1 * Math.sin(Math.max(0, t - 2.7) * 3.2) * Math.exp(-Math.max(0, t - 2.7))); u.uAlza.value = suave(2.5, 3.6, t); u.uGira.value = suave(2.9, 4.4, t) * (0.27 + 0.035 * Math.sin(t * 0.7)); u.uPaso.value = suave(3.3, 4.3, t); u.uLodo.value = mezcla(1, 0.16, suave(2.6, 5, t)); u.uCola.value = suave(2.4, 3, t) * suave(6, 4, t) * 1.4;
+    const t = (hallado += dt), k = suave(0, 2.3, t); if (etapa === "halla") { ojo.copy(de.ojo).lerp(FINAL, k); ojo.z += Math.sin(k * Math.PI) * 7; v1.copy(AQUI).sub(ojo).normalize(); const y = Math.atan2(-v1.x, v1.y), q = Math.asin(v1.z), j = suave(0, 1.6, t); mira.yaw = mezcla(de.yaw, y, j); mira.pitch = mezcla(de.pitch, q, j); }
+    else if (soltado) { v1.copy(AQUI).sub(ojo).normalize(); const j = 1 - Math.exp(-dt * 1.4); mira.yaw += (Math.atan2(-v1.x, v1.y) - mira.yaw) * j; mira.pitch += (Math.asin(v1.z) - mira.pitch) * j; }
+    u.uTic.value = 0; u.uAbre.value = suave(2.7, 3.7, t) * (1 + 0.1 * Math.sin(Math.max(0, t - 2.7) * 3.2) * Math.exp(-Math.max(0, t - 2.7))); u.uAlza.value = suave(2.5, 3.6, t); u.uGira.value = suave(2.9, 4.4, t) * (0.30 + 0.05 * Math.sin(t * 0.7) + 0.10 * suave(0.35, 0.8, Math.sin(t * 0.43 - 1.2))); u.uPaso.value = suave(3.3, 4.3, t); u.uLodo.value = mezcla(1, 0.16, suave(2.6, 5, t)); u.uCola.value = suave(2.4, 3, t) * suave(6, 4, t) * 1.4;
     if (t >= 2.5 && E.uPol.uSalta.value === 0) { E.uPol.uSalta.value = 1e-3; SO.suena("agua.chasquea"); } if (etapa === "halla" && t > 4) poner("visto");
   }
   for (const x of [E.uBur, E.uPol]) if (x.uSalta.value > 0) x.uSalta.value += dt; E.U.uOnda.value.z += dt; if (E.lente.t >= 0) E.lente.t += dt; cuadro = dt;

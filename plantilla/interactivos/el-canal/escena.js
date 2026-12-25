@@ -22,7 +22,7 @@ export function suelo(x, y) {
   const t0 = adentro(x, y), t = t0 + (ruido2(x / 23 + 5, y / 23) * 8 + ruido2(x / 8, y / 8 + 3) * 3.5) * suave(60, 20, Math.abs(t0)), o = arruga(x, y);
   if (t <= 0) return 4 + 26 * suave(0, 34, -t) + o + (ruido2(x / 13, y / 13 + 9) * 1.8 + ruido2(x / 41, y / 37) * 4) * suave(6, 60, -t);
   // el lodo no es parejo: lomas y hoyos; donde está echado el ajolote se aplanó, con un borde que él mismo empujó
-  const c = Math.cos(AJOLOTE.rumbo), s = Math.sin(AJOLOTE.rumbo), X = x - AJOLOTE.x, Y = y - AJOLOTE.y, l = Math.hypot((X * c + Y * s + 5.5) / 15, (Y * c - X * s) / 5.6), plano = 1 - suave(0.95, 1.75, l), borde = 0.55 * Math.exp(-Math.pow((l - 1.42) / 0.24, 2));
+  const c = Math.cos(AJOLOTE.rumbo), s = Math.sin(AJOLOTE.rumbo), X = x - AJOLOTE.x, Y = y - AJOLOTE.y, l = Math.hypot((X * c + Y * s + 5.5) / 15, (Y * c - X * s) / 7.6), plano = 1 - suave(0.95, 1.75, l), borde = 0.55 * Math.exp(-Math.pow((l - 1.42) / 0.24, 2));
   const lomas = (ruido2(x / 21, y / 17) * 2.3 + ruido2(x / 9.5 + 7, y / 8.5) * 1.05) * suave(20, 90, t);
   return -150 * suave(-14, 128, t) + (o * suave(0, 60, t) + lomas) * (1 - plano) + borde * suave(20, 90, t) + 1.2;
 }
@@ -47,7 +47,8 @@ export function crearEscena(nivel, estilo = "vivo") {
 
   // cielo, suelo y agua
   const domo = pon(new THREE.SphereGeometry(5200, 24, 16), mat(FS.simpleV, FS.domo, {}, { side: THREE.BackSide, depthWrite: false })); domo.renderOrder = -5;
-  { const xs = [], ys = [], n = poco ? 70 : 128, ny = poco ? 88 : 168; for (let i = 0; i <= n; i++) { const k = (i / n) * 2 - 1; xs.push(Math.sign(k) * (Math.abs(k) * 210 + Math.pow(Math.abs(k), 5) * 2400)); } for (let i = 0; i <= ny; i++) { const k = i / ny; ys.push(-330 + k * 700 + Math.pow(k, 5) * 3600); }
+  { const xs = [], ys = [], n0 = poco ? 70 : 128, ny0 = poco ? 88 : 168; for (let i = 0; i <= n0; i++) { const k = (i / n0) * 2 - 1; xs.push(Math.sign(k) * (Math.abs(k) * 210 + Math.pow(Math.abs(k), 5) * 2400)); } for (let i = 0; i <= ny0; i++) { const k = i / ny0; ys.push(-330 + k * 700 + Math.pow(k, 5) * 3600); }
+    for (let d = -16; d <= 16; d += 2) { xs.push(AJOLOTE.x + 5 + d + 0.013); ys.push(AJOLOTE.y + 2 + d + 0.013); } xs.sort((a, b) => a - b); ys.sort((a, b) => a - b); const n = xs.length - 1, ny = ys.length - 1;      // más fino donde está echado: el lodo le llega a la panza y a los dedos en todas las calidades
     const P = [], T = [], I = []; for (const y of ys) for (const x of xs) { P.push(x, y, suelo(x, y)); T.push(0, 0); } for (let i = 0; i < ny; i++) for (let j = 0; j < n; j++) { const q = i * (n + 1) + j, w = q + n + 1; I.push(q, q + 1, w, q + 1, w + 1, w); } pon(armar({ P, T, I }), mat(FS.simpleV, FS.suelo, { uAcostado: { value: new THREE.Vector4(AJOLOTE.x, AJOLOTE.y, Math.cos(AJOLOTE.rumbo), Math.sin(AJOLOTE.rumbo)) } })); }
   const agua = pon(new THREE.PlaneGeometry(11000, 11000), mat(FS.aguaV, FS.agua, {}, { ...DOS, transparent: true, depthWrite: false }), S); agua.renderOrder = 5;
 
@@ -97,7 +98,7 @@ export function crearEscena(nivel, estilo = "vivo") {
   const rozan = puntos(poco ? 46 : 130, () => [az2(-34, 34), az2(-34, 34), az2(-26, 26), Math.pow(az2(), 2) * 0.16 + 0.05, az2() < 0.22 ? 1 : 0], FS.rozaV, FS.roza, {}, { blending: THREE.AdditiveBlending }); rozan.renderOrder = 8;
   const uBur = { uSalta: { value: 0 }, uDonde: { value: new THREE.Vector3(0, 0, -20) } }, uPol = { uSalta: { value: 0 }, uDonde: { value: new THREE.Vector3() } };
   const burbujas = puntos(poco ? 70 : 190, () => [az(-19, 19), az(3, 36), az(-14, 8), Math.pow(az(), 3.4) * 1.5 + 0.16, az()], FS.burbujaV, FS.burbuja, uBur, {}); burbujas.renderOrder = 9;
-  const polvo = puntos(poco ? 60 : 130, () => { const s = az(-15, 8), c = Math.cos(AJOLOTE.rumbo), n = Math.sin(AJOLOTE.rumbo), l = az(-3, 3); return (az2() < 0.34 ? [c * (-0.9 + az2(-0.7, 0.7)) - n * (3.4 + az2(-0.8, 0.8)), n * (-0.9 + az2(-0.7, 0.7)) + c * (3.4 + az2(-0.8, 0.8)), az2(0, 0.5), 0, az2()] : [c * s - n * l, n * s + c * l, az(0, 1.6), 1, az()]); }, FS.polvoV, FS.polvo, uPol, {}); polvo.renderOrder = 7; uPol.uDonde.value.set(AJOLOTE.x, AJOLOTE.y, suelo(AJOLOTE.x, AJOLOTE.y));
+  const polvo = puntos(poco ? 60 : 130, () => { const s = az(-15, 8), c = Math.cos(AJOLOTE.rumbo), n = Math.sin(AJOLOTE.rumbo), l = az(-3, 3); if (az2() < 0.16) { const x = az2(-3.4, -2), y = az2(3.2, 4.4); return [c * x - n * y, n * x + c * y, az2(0, 0.3), 0, az2()]; } const x = -11 + s * 0.45, y = l * 0.7 - 1.6; return [c * x - n * y, n * x + c * y, az(0, 1.2), 1, az()]; }, FS.polvoV, FS.polvo, uPol, {}); polvo.renderOrder = 7; uPol.uDonde.value.set(AJOLOTE.x, AJOLOTE.y, suelo(AJOLOTE.x, AJOLOTE.y));
 
   const ajo = crearAjolote(U); { const g = new THREE.Group(); g.position.set(AJOLOTE.x, AJOLOTE.y, suelo(AJOLOTE.x, AJOLOTE.y) - PISO); g.rotation.z = AJOLOTE.rumbo; g.add(ajo.malla); mundo.add(g); tri += ajo.triangulos; }
 
@@ -122,6 +123,7 @@ export function crearEscena(nivel, estilo = "vivo") {
       PZ.anima(t, dt, cardumen, susto, deQue, calma);
     },
     pinta(R, cam) { GOTA.linea = cam.position.z >= LENTE ? -1 : cam.position.z <= -LENTE ? 2 : 0.5 - 0.56 * cam.position.z / LENTE; ACABA.pinta(R, cam, U.uT.value, () => this.pintaCruda(R, cam), GOTA); },
+    compila(R, cam) { return ACABA.compila(R, cam, [S, hoja]); },
     pintaCruda(R, cam) {
       const z = cam.position.z; if (Math.abs(z) >= LENTE) { this.vista(R, cam); return; }
       const parte = (lado, alto) => { tapa.visible = true; orla.visible = false; uRaya.uLado.value = lado; R.render(hoja, cam); cam.position.z = alto; this.vista(R, cam); };
