@@ -36,6 +36,8 @@ html[data-tema="a"] .portada, html[data-tema="a"] .escena { background: #fafafa;
 html[data-tema="a"] .boton { border-radius: 10px; box-shadow: none; }
 html[data-tema="a"] .boton.principal { box-shadow: none; }
 html[data-tema="a"] .vistas { background: #f4f4f5; border-color: transparent; box-shadow: none; }
+/* «Ver todo» sin elegir toma el color de su barra (sólido: la fila se desliza debajo); en blanco parecía elegido junto al que sí lo estaba */
+html[data-tema="a"] .vistas button[data-vista="completa"][aria-pressed="false"] { background: #f4f4f5; color: var(--tinta-2); box-shadow: none; }
 html[data-tema="a"] .vistas button[aria-pressed="true"] { background: #fff; color: #18181b; box-shadow: 0 0 0 1px #e4e4e7; }
 html[data-tema="a"] .ficha, html[data-tema="a"] .pasos { box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06); }
 html[data-tema="a"] .o-zona-mandos { background: #fafafa; }
@@ -56,6 +58,7 @@ html[data-tema="b"] .boton.principal, html[data-tema="b"] .ocular .boton.princip
 html[data-tema="b"] .ocular .o-barra .boton.principal { background: #f4f4f5; color: #14161b; box-shadow: none; }
 html[data-tema="b"] .boton[aria-pressed="true"] { background: #323844; color: #fff; border-color: transparent; }
 html[data-tema="b"] .vistas { background: rgba(31,35,43,.9); }
+html[data-tema="b"] .vistas button[data-vista="completa"][aria-pressed="false"] { background: #1f232b; color: var(--tinta-2); box-shadow: none; }
 html[data-tema="b"] .vistas button[aria-pressed="true"] { background: #323844; color: #fff; }
 html[data-tema="b"] .pasos-lista li { background: rgba(255,255,255,.06); }
 html[data-tema="b"] .pasos-lista li[data-estado="hecho"] { background: #f4f4f5; color: #14161b; }
