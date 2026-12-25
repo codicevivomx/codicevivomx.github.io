@@ -69,7 +69,7 @@ await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage
 
 let MOVIL = true, VP = { w: 390, h: 844 };
 async function foto(archivo) {
-  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.5 } });
+  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: VP.w >= 1024 ? 1 : 0.5 } });
   writeFileSync(join(SALIDA, archivo.replace(/\.png$/, ".webp")), Buffer.from(r.result.data, "base64"));
 }
 async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = 3) {
@@ -388,11 +388,27 @@ if (va("anchos")) for (const [a, h] of JSON.parse(process.env.ANCHOS || "[[360,8
 
 // ---------------------------------------------------------------- Conocer
 if (va("conocer")) {
-  await cel();
-  await evalua("__prensa.modoConocer(true)"); await vista("completa");
-  const p = await P("carga"); await toque(p.x, p.y); await w(900);
-  anota("Conocer: tocar la pesa abre su ficha (no la mueve)", (await T("seleccion()")) && (await E("carga_en")) === "mesa", { sel: await T("seleccion()") });
-  await foto("cel-ficha.png");
+  // cada pieza abre SU ficha, también si el dedo cae a 3 px de la pesa o a 5 de la regla (25 dic: la pesa abría la de la base y la prueba lo daba por bueno)
+  const J = "prensa_jeringas_", camaraQuieta = async () => { let a = "", n = 0; await hastaQue(async () => { const b = JSON.stringify((await T("encuadre()")).cam); n = b === a ? n + 1 : 0; a = b; return n >= 4; }, 6000); };
+  for (const [a, h] of [[390, 844], [1366, 768]]) {
+    await abrir(a, h, a < 600);
+    const mal = [], abre = [];
+    for (const [que, nodo, dx] of [["carga", J + "carga", 0], ["carga", J + "carga", a < 600 ? 8 : 14], ["embolo_chico", J + "embolo_chico", 0], ["plato", J + "plato", 0], ["punta", J + "manguera", 0], ["regla", J + "regla", 0], ["orilla de la regla", J + "regla", -5], ["trapo", J + "trapo", 0],
+      ["cilindro", "dinamometro_cilindro", 0], ["jeringa_10", J + "barril_diez", 0], ["jeringa_50", J + "barril_cincuenta", 0], ["base", J + "base", 0]]) {
+      await evalua("__prensa.modoConocer(false)"); await evalua("__prensa.modoConocer(true)"); await vista("completa"); await camaraQuieta();
+      // la base: un punto suyo que no quede junto a nada chico
+      const p = que === "base" ? await evalua(`(() => { const c = __prensa.pantalla("carga"); for (let y = c.y - 160; y < c.y; y += 4) for (let x = c.x - 160; x < c.x + 40; x += 4) if (document.elementFromPoint(x, y)?.tagName === "CANVAS" && __prensa.parteBajo(x, y) === "prensa_jeringas_base") return { x, y }; return null; })()`)
+        : /regla/.test(que) ? await evalua(`(() => { const c = __prensa.pantalla("regla"), xs = []; for (let k = -40; k <= 40; k++) if (__prensa.parteBajo(c.x + k, c.y, true) === "prensa_jeringas_regla") xs.push(c.x + k); return xs.length ? { x: ${que === "regla"} ? xs[xs.length >> 1] : xs[0], y: c.y, ancho: xs.length } : null; })()`) : await P(que);   // la regla que se ve: su centro y su orilla izquierda
+      if (!p) { mal.push(que + ": no se encuentra"); continue; }
+      await toque(p.x + dx, p.y); await w(500);
+      const sel = await T("seleccion()"); abre.push(que + (dx ? "+" + dx : "")); if (sel !== nodo) mal.push(`${que}${dx ? "+" + dx : ""} → ${sel}`);
+      if (que === "carga" && !dx) await foto(`${a < 600 ? "cel" : "pc"}-ficha.png`);
+    }
+    anota(`Conocer a ${a} × ${h}: cada pieza abre su propia ficha y nada se mueve`, !mal.length && abre.length === 12 && (await E("carga_en")) === "mesa" && (await E("punta")) === "mesa", { mal, abre: abre.length, punta: await E("punta") });
+    const ms = await evalua(`(() => { const p = __prensa.pantalla("carga"), t = performance.now(); for (let k = 0; k < 20; k++) __prensa.parteBajo(p.x + 14, p.y); return +((performance.now() - t) / 20).toFixed(1); })()`);
+    anota(`${a} × ${h}: buscar la ficha tarda menos de 60 ms`, ms < 60, { ms });
+  }
+  await cel(); await evalua("__prensa.modoConocer(true)"); await w(400);
   await evalua("__prensa.abrirRecorrido()"); await w(1300);
   const n = await T("fichas()");
   for (let k = 1; k < n; k++) { await evalua(`__prensa.irParte(${k})`); await w(1100); if (k % 4 === 0 || k === n - 1) await foto(`cel-recorrido-${k + 1}.png`); }
@@ -477,6 +493,25 @@ if (va("pellizco")) {
 }
 
 if (va("extras")) {
+  // «Conocer» en cel, PC y proyector: nada tapa su banda ni sus botones (25 dic: la tapaba «Controles alternativos»)
+  for (const [a, h] of [[433, 960], [1366, 768], [1920, 1080]]) {
+    await abrir(a, h, a < 600); await evalua("__prensa.modoConocer(true)"); await vista("completa"); await w(700);
+    const tapa = await evalua(`(() => { const b = document.getElementById("conocer-banda"), mal = new Set(); let n = 0;
+      for (const e of [b.querySelector("span"), ...b.querySelectorAll("button")]) { const r = e.getBoundingClientRect(); if (!r.width) { mal.add("no se ve: " + e.textContent); continue; }
+        for (let i = 0; i <= 8; i++) for (const y of [0.25, 0.5, 0.75]) { const q = document.elementFromPoint(r.left + 2 + (r.width - 4) * i / 8, r.top + r.height * y); n++; if (!q || !b.contains(q)) mal.add(e.textContent.slice(0, 24) + " ← " + (q?.id || q?.textContent?.slice(0, 24) || "nada")); } }
+      return { n, mal: [...mal] }; })()`);
+    anota(`Conocer a ${a} × ${h}: nada tapa la banda`, tapa.n > 50 && !tapa.mal.length, tapa);
+    await foto(`conocer-${a}.png`);
+    await evalua("__prensa.modoConocer(false)"); await w(300);
+    anota(`${a} × ${h}: al volver a Usar regresa «Controles alternativos»`, await evalua("document.getElementById('alternativos').checkVisibility()"));
+  }
+  // en PC y proyector están los seis nombres de la mesa (la jeringa de 20 mL está montada y no lleva)
+  for (const [a, h] of [[1366, 768], [1920, 1080]]) {
+    await abrir(a, h, false); await vista("completa"); await w(700);
+    const n = await evalua(`[...document.querySelectorAll("#rotulos .rotulo")].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => e.textContent)`), mal = await encimados();
+    anota(`${a} × ${h}: los seis nombres de la mesa se ven y nada se encima`, n.join() === "Agua azul,Trapo,Pesa 100 g,10 mL,50 mL,Aluminio" && !mal.length, { n, mal });
+    await foto(`pc-nombres-${a}.png`);
+  }
   await abrir(1280, 720, false);
   await vista("punta"); await arrastrarDe("punta", "vaso");
   anota("compu: con el mouse la punta va al vaso", (await E("punta")) === "vaso");

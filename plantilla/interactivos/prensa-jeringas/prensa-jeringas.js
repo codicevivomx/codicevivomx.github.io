@@ -1153,6 +1153,22 @@ const ALIAS = {
 const esFicha = (n) => FICHAS.some((f) => f.nodo === n);
 function parteDe(o) { while (o) { const n = ALIAS[o.name] || o.name; if (esFicha(n)) return n; o = o.parent; } return null; }
 function parteEn(ev) { rayo(ev); const h = rc.intersectObjects(tocables, false).find((x) => visibleDe(x.object)); return h ? parteDe(h.object) : null; }
+// Conocer con el dedo: la pesa mide 15 px en la mesa completa y, por fallarle poco, se abría «Base con abrazaderas» (25 dic).
+// Si el dedo cae justo en una pieza, esa es; si cae en la base de atrás o en la mesa, gana lo que tenga más cerca de la yema
+function parteTocada(ev) {
+  const justo = parteEn(ev);
+  if (justo && justo !== PRE + "base") return justo;
+  for (const r of justo ? [6] : [6, 11, 16]) {          // en cada anillo gana la pieza que más toca. Sobre la base, solo 6 px: con más, en un cel ya no se podía tocar la base
+    const votos = {};
+    for (let a = 0; a < 8; a++) { const q = parteEn({ clientX: ev.clientX + r * Math.cos(a * Math.PI / 4), clientY: ev.clientY + r * Math.sin(a * Math.PI / 4) }); if (q && q !== PRE + "base") votos[q] = (votos[q] || 0) + 1; }
+    const gana = Object.keys(votos).sort((x, y) => votos[y] - votos[x])[0]; if (gana) return gana;
+  }
+  if (justo) return justo;
+  const c = (cercanoEnPantalla(ev, CHICOS) || cercaManguera(ev))?.control;
+  if (!c) return null;
+  if (c === "punta" || c === "manguera") return PRE + "manguera";
+  return parteDe(c === "embolo_chico" ? EM[5] : c === "embolo_salida" ? EM[S()] : objetoDe(c));
+}
 function ficha(n, f = FICHAS.find((x) => x.nodo === n)) {
   if (!f) return;
   partes[f.nodo] ||= N[f.nodo] || escena.getObjectByName(f.nodo);
@@ -1343,7 +1359,7 @@ function conectarToques() {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto; gesto = null; controles.enabled = true; E.agarrado = false;
     CT.soltar(g.control);
-    if (g.conocer) { if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) < 8 && E.conocer) { const p = parteEn(ev); if (p) ficha(p); } cambio(); return; }
+    if (g.conocer) { if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) < 8 && E.conocer) { const p = parteTocada(ev); if (p) ficha(p); } cambio(); return; }
     if (!g.movio) { tocar(g, ev); cambio(); return; }
     if (g.control === "punta") soltarPunta(ev);
     else if (["carga", "plato", "trapo", "cilindro", "jeringa_10", "jeringa_20", "jeringa_50", "salida", "regla"].includes(g.control) || g.control.startsWith("embolo_suelto_")) soltarObjeto(g.control, ev, g);
@@ -1501,7 +1517,7 @@ function colocarRotulos() {
   for (const x of ROTULOS) {
     const p = ver ? x.f() : null, q = p?.project(camara);
     let dentro = q && q.z < 1 && Math.abs(q.x) < 1.02 && Math.abs(q.y) < 1.02;
-    if (dentro) { x.x = r.left - b.left + (q.x + 1) / 2 * r.width; x.y = r.top - b.top + (1 - q.y) / 2 * r.height; if (x.y > b.height - 92) dentro = false; }   // no sobre los botones de abajo
+    if (dentro) { x.x = r.left - b.left + (q.x + 1) / 2 * r.width; x.y = r.top - b.top + (1 - q.y) / 2 * r.height; if (innerWidth < innerHeight && x.y > b.height - 92) dentro = false; }   // no sobre los botones de abajo; en PC van a un lado y con esto faltaban cuatro nombres (25 dic)
     x.el.hidden = !dentro;
   }
   // 11 dic (Gato): los rótulos se encimaban («Pesa 100 g» bajo «10 mL») y se cortaban en la orilla. Se acomodan de arriba
@@ -1748,6 +1764,7 @@ const GANCHO = window.__prensa = {
     return p;
   },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
+  parteBajo: (x, y, justa) => (justa ? parteEn : parteTocada)({ clientX: x, clientY: y }),
   encuadre: () => { const p = poseCompleta(), z = zonaLibre(); return { caja: ENC.caja().map((v) => v.map((n) => +n.toFixed(3))), pose: p && p.p.distanceTo(p.t), zona: [z.arriba, z.abajo, z.r.width, z.r.height], n: tocables.length, cam: camara.position.toArray().map((n) => +n.toFixed(3)), t: controles.target.toArray().map((n) => +n.toFixed(3)), pp: p && p.p.toArray().map((n) => +n.toFixed(3)), vista: vistaNormal, off: camara.view };  },
   pantallaDe: (que) => (que === "boca_chica" ? aPantalla(B[5].localToWorld(V3(0, JER[5].cil, 0))) : que === "boca_salida" ? aPantalla(B[S()].localToWorld(V3(0, JER[S()].cil, 0))) : null),
   // dónde soltar la pesa agarrada en (x, y) para que quede centrada en el platillo (con el desfase con que se agarró)
