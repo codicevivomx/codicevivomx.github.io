@@ -2,12 +2,13 @@
 // Mismo modelo, misma pose y misma luz: solo cambia cómo se pinta. Pide alumnos-textura.glb (generador con ASPECTOS=1), que trae hacia
 // dónde corre el cabello y qué pieza de tela es cada parte. Todo se calcula en la posición de reposo: la textura no resbala al moverse.
 import * as THREE from "three";
+import { CIERRA } from "./bata.js";
 
 export const ASPECTOS = { mano: { n: 0, nombre: "Hecha a mano" }, pincel: { n: 1, nombre: "A pincel" }, plasti: { n: 2, nombre: "Plastilina" } };
 
 const COMUN = /* glsl */ `
 varying vec3 vP, vNr; varying vec4 vC; varying vec2 vH;
-uniform vec3 uPaleta[11], uIris, uSolV, uSolC, uFondo; uniform vec4 uOjos, uCejas, uBoca, uRasgos; uniform vec2 uGesto; uniform float uBata;
+uniform vec3 uPaleta[11], uIris, uSolV, uSolC, uFondo; uniform vec4 uOjos, uCejas, uBoca, uRasgos; uniform vec2 uGesto, uManga;
 float hs(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float rd(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
   return mix(mix(mix(hs(i), hs(i + vec3(1,0,0)), f.x), mix(hs(i + vec3(0,1,0)), hs(i + vec3(1,1,0)), f.x), f.y), mix(mix(hs(i + vec3(0,0,1)), hs(i + vec3(1,0,1)), f.x), mix(hs(i + vec3(0,1,1)), hs(i + vec3(1,1,1)), f.x), f.y), f.z); }
@@ -95,7 +96,7 @@ Pinta pinta(vec3 p, vec2 vh) {
   else if (parte == 6 || parte == 7) { S.rug = .55; S.c = base * vec3(.80, .84, .90); if (parte == 7) { float t = mix(.5 + .5 * sin((p.y * 1.4 + p.x) * 900.), .5, se(.002, .005, w)); S.c *= .75 + .3 * t; S.h = .0012 * t; S.rug = .9; } }
   else if (parte == 8) { S.rug = .32; }
   if (parte == 1) {      // el cabello: hebras finas dentro de mechones, y cada mechón con su tono
-    vec3 q = vec3(vh * 2.6, vC.a * 1.6), z = vec3(p * 9.); float junta = se(.72, .97, length(vh)), a = mix(.45, rd(vec3(vh * 3.2, 1.) + z * .35), junta), b = rd(vec3(vh * 7.5, 5.) + z * .5), c = rd(vec3(vh * 20., 9.) + z * .7), f1 = se(.0034, .0012, w) * junta, f2 = se(.0011, .0004, w) * junta;
+    vec3 z = vec3(p * 9.); float lar = length(vh), junta = se(.30, .92, lar); vh /= max(lar, .2); float a = mix(.45, rd(vec3(vh * 3.2, 1.) + z * .35), junta), b = rd(vec3(vh * 7.5, 5.) + z * .5), c = rd(vec3(vh * 20., 9.) + z * .7), f1 = se(.0034, .0012, w) * junta, f2 = se(.0011, .0004, w) * junta;
     S.c = base * (.66 + .50 * a + .55 * (b - .5) * f1 + .45 * (c - .5) * f2) + base.r * vec3(.10, .035, .01) * se(.5, .9, a); S.h = .0034 * a + .0010 * b * f1 + .0003 * c * f2; S.rug = .50; S.pelusa = .12; }
 #elif ASPECTO == 1
   { vec3 n = abs(vNr); vec2 v = n.y > n.x && n.y > n.z ? p.xz : n.x > n.z ? p.zy : p.xy; vec2 e = mat2(.83, -.56, .56, .83) * (v + .012 * vec2(rd(p * 14.), rd(p * 14. + 5.))), t = parte == 0 ? vec2(.058, .020) : vec2(.092, .030); if (parte == 1) { e = vec2(vC.a * .30 + p.y * .4, atan(vh.y, vh.x) * .034 + p.x * .2); t = vec2(.075, .011); }
@@ -107,7 +108,7 @@ Pinta pinta(vec3 p, vec2 vh) {
     vec3 i = floor(p / .046 + 20.), huella = vec3(0.); float m = 0.;      // una que otra huella, muy leve
     for (int k = 0; k < 8; k++) { vec3 o = i + vec3(k & 1, (k >> 1) & 1, k >> 2); if (hs(o) > .24) continue; vec3 c = (o - 20. + .5 * vec3(hs(o + 3.), hs(o + 5.), hs(o + 8.))) * .046, d = p - c; float l = length(d * vec3(1., .72, 1.)); vec3 e = d + .017 * normalize(vec3(hs(o + 1.) - .5, hs(o + 2.) - .5, hs(o + 4.) - .5)); m += se(.019, .006, l) * sin(length(e * vec3(1., .7, 1.)) * 2150. + 7. * rd(p * 45.)); }
     S.h += .00020 * m * se(.0024, .0009, w) * (cara ? .5 : 1.);
-    if (parte == 1) { float a = rd(vec3(vh * 2.7, 1.) + p * 3.), b = rd(vec3(vh * 7., 4.) + p * 4.); float junta = se(.72, .97, length(vh)); S.h += (.0056 * a + .0016 * b * se(.0040, .0014, w)) * junta; S.c *= .84 + .3 * mix(.45, a, junta); }
+    if (parte == 1) { float a = rd(vec3(vh * 2.7, 1.) + p * 3.), b = rd(vec3(vh * 7., 4.) + p * 4.); float junta = se(.30, .92, length(vh)); S.h += (.0056 * a + .0016 * b * se(.0040, .0014, w)) * junta; S.c *= .84 + .3 * mix(.45, a, junta); }
     if (parte == 3) { float k = canal(u.x, .0175, w); S.h += .0046 * k; S.c *= .80 + .24 * k; }
     if (parte == 2) { float k = canal(u.x + .3 * u.y, .024, w); S.h += .0014 * k; }
     if (parte == 4) S.h -= .0030 * se(.0032, .0, abs(u.x)); if (parte == 10) S.c *= .80; if (parte == 6 || parte == 7 || parte == 8) S.rug = .42; }
@@ -120,17 +121,32 @@ Pinta pinta(vec3 p, vec2 vh) {
 vec3 abulta(vec3 n, float h, float cara) { float hx = pinta(vP + dFdx(vP), vH + dFdx(vH)).h - h, hy = pinta(vP + dFdy(vP), vH + dFdy(vH)).h - h; vec3 a = dFdx(-vViewPosition), b = dFdy(-vViewPosition), r1 = cross(b, n), r2 = cross(n, a); float d = dot(a, r1) * cara, lim = abs(d); vec3 g = sign(d) * (hx * r1 + hy * r2); float l = length(g); if (l > lim * 1.6) g *= lim * 1.6 / l; return normalize(lim * n - g); }
 `;
 
-/** Viste a un alumno de crearAlumno() con un aspecto. Devuelve una función que se lo pone (así se compara el mismo cuerpo en la misma pose). */
-export function crearAspecto(al, aspecto, luz) {
+/** Viste a un alumno de crearAlumno() con un aspecto. Devuelve una función que se lo pone (así se compara el mismo cuerpo en la misma pose).
+ *  viste: { uBata, uManga, uCierra } cuando la bata se pone y se quita · piezas: { malla: { uAncla, uK, uMueve } } para lo que aparece aparte · suelta: la bata fuera del esqueleto (bata.js) */
+export function crearAspecto(al, aspecto, luz, viste = null, piezas = {}) {
+  const hechos = Object.fromEntries(Object.entries(piezas).map(([n, E]) => [n, material(al, aspecto, luz, viste, E, "PIEZA")])), m = material(al, aspecto, luz, viste, null, ""), abotona = viste && material(al, aspecto, luz, viste, null, "ABOTONA");
+  for (const n in al.mallas) for (const [i, malla] of al.mallas[n].entries()) { malla.castShadow = malla.receiveShadow = i > 0; if (!i) malla.visible = false; }      // la primera es la línea negra: se apaga
+  const pon = () => { for (const n in al.mallas) al.mallas[n][1].material = hechos[n] || (n === "bata" && abotona) || m; }; pon.suelta = () => material(al, aspecto, luz, viste, null, "SUELTA"); return pon;
+}
+function material(al, aspecto, luz, viste, pieza, clase) {
   const m = new THREE.MeshPhysicalMaterial({ roughness: 0.8, metalness: 0, sheen: 1, clearcoat: 1, clearcoatRoughness: 0.06, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, envMapIntensity: luz.ambiente ?? 1 });
-  const U = al.uniformes, u = { uPaleta: U.uPaleta, uIris: U.uIris, uOjos: U.uOjos, uCejas: U.uCejas, uBoca: U.uBoca, uGesto: U.uGesto, uRasgos: U.uRasgos, uSolV: luz.uSolV, uSolC: luz.uSolC, uFondo: luz.uFondo, uBata: { value: al.mallas.bata ? 1 : 0 } };
-  m.defines.ASPECTO = ASPECTOS[aspecto].n; m.customProgramCacheKey = () => "aspecto" + aspecto;
+  const U = al.uniformes, u = { uPaleta: U.uPaleta, uIris: U.uIris, uOjos: U.uOjos, uCejas: U.uCejas, uBoca: U.uBoca, uGesto: U.uGesto, uRasgos: U.uRasgos, uSolV: luz.uSolV, uSolC: luz.uSolC, uFondo: luz.uFondo, uBata: { value: al.mallas.bata ? 1 : 0 }, uManga: { value: new THREE.Vector2().setScalar(al.mallas.bata ? -9 : 9) }, uCierra: { value: 0 }, ...viste, ...pieza };
+  m.defines.ASPECTO = ASPECTOS[aspecto].n; if (clase) m.defines[clase] = 1; m.customProgramCacheKey = () => "aspecto" + aspecto + clase;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = "attribute vec4 color; varying vec3 vP, vNr; varying vec4 vC; varying vec2 vH; uniform float uBata;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
-  vP = position; vNr = normal; vC = color; vH = uv; { float q = color.r * 255. / 16.; if (q > 1.5 && q < 2.5 && position.y > .30 && position.y < .68) transformed -= normal * .010 * uBata; }`);
+    s.vertexShader = "attribute vec4 color; varying vec3 vP, vNr; varying vec4 vC; varying vec2 vH; uniform float uBata, uCierra;\n#ifdef PIEZA\nuniform vec3 uAncla, uMueve; uniform float uK;\n#endif\n#ifdef SUELTA\nattribute vec3 reposo;\n#endif\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+  vP = position; vNr = normal; vC = color; vH = uv; { float q = color.r * 255. / 16.; if (q > 1.5 && q < 2.5 && position.y > .30 && position.y < .68) transformed -= normal * .010 * uBata; }
+#ifdef SUELTA
+  vP = reposo;
+#endif
+#ifdef PIEZA
+  transformed = mix(uAncla, transformed, uK) + uMueve;
+#endif
+#ifdef ABOTONA
+  ${CIERRA}
+#endif`);
     const mete = (t, a, b) => { if (!t.includes(a)) throw new Error("three cambió: falta " + a); return t.replace(a, b); }; let f = s.fragmentShader;
-    f = mete(f, "void main() {", COMUN + "\nvoid main() {\n  if (uBata > .5 && int(vC.b * 255. / 16. + .5) == 1) discard;\n  Pinta S = pinta(vP, vH);");
+    f = mete(f, "void main() {", COMUN + "\nvoid main() {\n  if (int(vC.b * 255. / 16. + .5) == 1) { vec3 q = vec3(abs(vP.x), vP.yz), B = q - vec3(.094, .562, -.004); float t = max(dot(B, vec3(.5, -.866, 0.)), .132 + dot(B - vec3(.066, -.1143, 0.), vec3(.364, -.910, .243)) * step(.128, dot(B, vec3(.5, -.866, 0.)))); if (t > (vP.x > 0. ? uManga.x : uManga.y) + .012) discard; }\n  Pinta S = pinta(vP, vH);");
     f = mete(f, "#include <color_fragment>", "diffuseColor.rgb = max(S.c, vec3(0.));");
     f = mete(f, "#include <roughnessmap_fragment>", "float roughnessFactor = S.rug;");
     f = mete(f, "#include <normal_fragment_maps>", "normal = abulta(normal, S.h, faceDirection);");
@@ -152,6 +168,5 @@ export function crearAspecto(al, aspecto, luz) {
 }`);
     s.fragmentShader = f;
   };
-  for (const n in al.mallas) for (const [i, malla] of al.mallas[n].entries()) { malla.castShadow = malla.receiveShadow = i > 0; if (!i) malla.visible = false; }      // la primera es la línea negra: se apaga
-  return () => { for (const n in al.mallas) al.mallas[n][1].material = m; };
+  return m;
 }

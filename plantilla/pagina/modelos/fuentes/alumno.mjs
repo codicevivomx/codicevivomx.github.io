@@ -149,7 +149,7 @@ if (COMPLETO) {
   const mangaBata = arruga(une(0.02, tramo(HOMBRO, CODO, 0.055, 0.05), tramo(CODO, suma(MUNECA, DA, 0.004), 0.049, 0.043)), (x, y, z) => { const d = hypot(x - CODO[0], y - CODO[1], z); return (FINO ? 0.0052 : 0.003) * exp(-((d / (FINO ? 0.062 : 0.045)) ** 2)) * onda(y, FINO ? 118 : 150, x * 40); });
   const frente = (x, y) => { let z = 0.2; while (z > 0.05 && doblada(fuera)(x, y, z) > 0) z -= 0.0005; return z; }, botones = une(0, ...[0.475, 0.42, 0.365].map((y) => elipsoide([-0.034, y, FINO ? frente(-0.034, y) + 0.002 : 0.104 + (0.475 - y) * 0.09], [0.0075, 0.0075, 0.005]))), bolsillo = comun(0.004, engorda(doblada(fuera), 0.006), caja([0.082, 0.345, 0.1], [0.032, 0.03, 0.07], 0.012));
   mangaBata.tela = 4; bolsillo.tela = 5; bata.tela = 6; botones.tela = 7;
-  EXTRAS.bata = [[bata, "bata", ["raiz", "pecho", "muslo_i", "muslo_d"], [[-0.18, 0.19, -0.16], [0.18, 0.66, 0.16]], 0.0092], [comun(0.002, solapa, (x, y) => Math.max(0.44 - y, y - 0.6)), "bata", ["pecho"], [[0, 0.42, 0], [0.12, 0.62, 0.14]], 0.0072, "par"], [mangaBata, "bata", ["clavicula", "brazo", "antebrazo"], [[0.02, 0.27, -0.09], [0.3, 0.65, 0.13]], 0.0105, "par"], [bolsillo, "bata", ["raiz"], [[0.03, 0.3, 0.04], [0.13, 0.39, 0.16]], 0.0085, "par"], [botones, "pantalon", ["raiz", "pecho"], [[-0.05, 0.35, 0.08], [-0.02, 0.49, 0.13]], 0.0045]];
+  EXTRAS.bata = [[bata, "bata", ["raiz", "pecho", "muslo_i", "muslo_d"], [[-0.18, 0.19, -0.16], [0.18, 0.66, 0.16]], 0.0092], [comun(0.002, solapa, (x, y) => Math.max(0.44 - y, y - 0.6)), "bata", ["pecho"], [[0, 0.42, 0], [0.12, 0.62, 0.14]], FINO ? 0.0058 : 0.0072, "par"], [mangaBata, "bata", ["clavicula", "brazo", "antebrazo"], [[0.02, 0.27, -0.09], [0.3, 0.65, 0.13]], 0.0105, "par"], [bolsillo, "bata", ["raiz"], [[0.03, 0.3, 0.04], [0.13, 0.39, 0.16]], FINO ? 0.0060 : 0.0085, "par"], [botones, "pantalon", ["raiz", "pecho"], [[-0.05, 0.35, 0.08], [-0.02, 0.49, 0.13]], 0.0045]];
 }
 
 // ---------------------------------------------------------------- piezas: [forma, parte, huesos, caja, lado del cuadro]
@@ -219,6 +219,11 @@ function pieza(M, [f, parte, huesos, c, paso, par], todo) {
     }
   }
 }
+/** Donde se juntan dos mechones el dato brincaba de un punto al siguiente y se veían triángulos: aquí se reparte entre los vecinos y queda una unión suave. */
+function peina(M) {
+  const n = M.p.length / 3, pares = new Set(); for (let i = 0; i < M.i.length; i += 3) for (let k = 0; k < 3; k++) { const a = M.i[i + k], b = M.i[i + (k + 1) % 3]; pares.add(a < b ? a * n + b : b * n + a); }
+  for (let v = 0; v < 8; v++) { const s = new Float64Array(n * 4); for (const e of pares) { const a = Math.floor(e / n), b = e % n; for (const [x, y] of [[a, b], [b, a]]) { s[4 * x] += M.t[2 * y]; s[4 * x + 1] += M.t[2 * y + 1]; s[4 * x + 2] += M.c[4 * y + 3]; s[4 * x + 3]++; } } for (let i = 0; i < n; i++) { const c = s[4 * i + 3]; if (!c) continue; M.t[2 * i] = (M.t[2 * i] + s[4 * i]) / (c + 1); M.t[2 * i + 1] = (M.t[2 * i + 1] + s[4 * i + 1]) / (c + 1); M.c[4 * i + 3] = (M.c[4 * i + 3] + s[4 * i + 2]) / (c + 1); } }
+}
 const nueva = () => ({ p: [], n: [], c: [], j: [], w: [], i: [], t: [] });
 const dos = (f) => une(0, f, espejo(f));
 const TODO = une(0, cara, cuello, sudadera, dos(mangas), bolsa, capucha, cintura, dos(muneca), pantalon, dos(dobladillo), dos(tenis), dos(suela), dos(mano), ...dedos.map(dos));
@@ -258,6 +263,7 @@ if (!isMainThread) {
     w.on("message", ([i, M]) => { if (i >= 0) hechas[i] = M; if (sig < TAREAS.length) w.postMessage(sig++); else { w.terminate(); ok(); } });
   })));
   TAREAS.forEach(([n], i) => { const A = mallas[n] ||= nueva(), M = hechas[i], b = A.p.length / 3; for (const k of ["p", "n", "c", "j", "w", "t"]) for (const v of M[k]) A[k].push(v); for (const v of M.i) A.i.push(b + v); });
+  if (FINO) for (const n in mallas) if (n.startsWith("pelo")) peina(mallas[n]);
   escribir(salida, mallas);
   for (const [n, m] of Object.entries(mallas)) console.log(n, m.i.length / 3, "triángulos");
 }

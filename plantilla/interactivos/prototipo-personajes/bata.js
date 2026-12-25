@@ -55,7 +55,7 @@ export function crearBata(al, malla, material) {
   function libre0(an, ra, y, x, o) { const bajo = limitar((0.62 - y) / 0.4), f = suave((Math.abs(an) - 1.1) / 1.2), an2 = an * (1 - 0.42 * o * f), ra2 = ra * (1 + 0.40 * o * f * (0.4 + 0.6 * bajo)); b.set(Math.sin(an2) * ra2 - Math.sin(an) * ra, 0, -Math.cos(an2) * ra2 + Math.cos(an) * ra).applyQuaternion(al.mundo.pecho); return b; }
   function prepara() {
     for (const l of ["i", "d"]) { const B = brazos[l], S = lado(l); B.h = al.donde["brazo_" + l]; B.c = al.donde["antebrazo_" + l]; B.m = al.donde["mano_" + l]; B.qb = al.mundo["brazo_" + l]; B.qa = al.mundo["antebrazo_" + l]; B.y = (B.y || V()).copy(al.lados[l].da).applyQuaternion(al.mundo["mano_" + l]);
-      const H = [S * HOMBRO.x, HOMBRO.y, HOMBRO.z]; cuerpo(-1, ...H, Math.atan2(H[0], -(H[2] - 0.002)), Math.hypot(H[0], H[2] - 0.002), hueco[l], false); if (E.entra[l]) { camino(l, E.d[l], 0, 0, w); jala[l].copy(w).sub(hueco[l]); if (E.puesta[l] >= 1 && E.d[l] <= 0) jala[l].set(0, 0, 0); } }
+      const H = [S * HOMBRO.x, HOMBRO.y, HOMBRO.z]; cuerpo(-1, ...H, Math.atan2(H[0], -(H[2] - 0.002)), Math.hypot(H[0], H[2] - 0.002), hueco[l], false); if (E.entra[l]) { camino(l, E.d[l], 0, 0, w); jala[l].copy(w).sub(hueco[l]).multiplyScalar(E.entra[l]); if (E.puesta[l] >= 1 && E.d[l] <= 0) jala[l].set(0, 0, 0); } }
   }
   /** Dónde está ahora un punto de la bata que en reposo está en (x, y, z). Con esto las manos tocan justo lo que agarran. */
   function punto(x, y, z, sale = V()) { prepara(); return cuerpo(-1, x, y, z, Math.atan2(x, -(z - 0.002)), Math.hypot(x, z - 0.002), sale); }
@@ -64,8 +64,8 @@ export function crearBata(al, malla, material) {
     for (let i = 0; i < n; i++) {
       const x = P.getX(i), y = P.getY(i), z = P.getZ(i), S = manga[i]; if (f < 1) {
         if (S) { const l = S > 0 ? "i" : "d", t = dato[3 * i], ca = dato[3 * i + 1], cb = dato[3 * i + 2];
-          if (E.entra[l]) camino(l, t + Math.max(0, E.d[l]), ca, cb, p);
-          else { p.copy(hueco[l]); const c = Math.max(0, t), an = Math.atan2(cb, ca), ra = Math.hypot(ca, cb) * 0.62; s.set(S * Math.cos(an) * ra * 0.8, 0, Math.sin(an) * ra).applyQuaternion(E.giro); p.add(s); p.y -= c * 0.97 - Math.min(0, t); p.x += E.mece.x * c * (0.5 + 2.2 * c); p.z += E.mece.z * c * (0.5 + 2.2 * c); s.set(S * 0.012 * suave(c / 0.1), 0, 0).applyQuaternion(E.giro); p.add(s); } }
+          if (E.entra[l] >= 1) camino(l, t + Math.max(0, E.d[l]), ca, cb, p);
+          else { p.copy(hueco[l]); const c = Math.max(0, t), an = Math.atan2(cb, ca), ra = Math.hypot(ca, cb) * 0.62; s.set(S * Math.cos(an) * ra * 0.8, 0, Math.sin(an) * ra).applyQuaternion(E.giro); p.add(s); p.y -= c * 0.97 - Math.min(0, t); p.x += E.mece.x * c * (0.5 + 2.2 * c); p.z += E.mece.z * c * (0.5 + 2.2 * c); s.set(S * 0.012 * suave(c / 0.1), 0, 0).applyQuaternion(E.giro); p.add(s); if (E.entra[l]) p.lerp(camino(l, t + Math.max(0, E.d[l]), ca, cb, a), E.entra[l]); } }
         else cuerpo(i, x, y, z, dato[3 * i], dato[3 * i + 1], p);
       }
       if (f > 0) { puesta(i, x, y, z, a); if (f < 1) p.lerp(a, f); else p.copy(a); }

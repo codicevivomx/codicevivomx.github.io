@@ -10,7 +10,7 @@ const MAPAS = ["frente", "luz", "sol", "cielo", "arboles", "patio"], ZO = 2.709;
 /** De metros del cuarto a medidas de alumno. */
 export const aqui = (x, y, z) => V(x / S, (y - PISO) / S, (z - ZO) / S);
 export const ALTO_MESA = (MESA - PISO) / S, ORILLA = -0.62, SOL = V(-1.5, 1.75, 1.7).normalize();
-export const PERCHERO = V(-1.80, 0, -0.42), GANCHO = 0.735;      // junto a las batas de la pared, lejos de los demás
+export const PERCHERO = V(-1.80, 0, -0.42), GANCHO = 0.735, GANCHO_BAJO = 0.515;      // junto a las batas de la pared, lejos de los demás
 
 /** carga(nombre): la imagen horneada como textura · renderer: sin él (pruebas en node) no hay reflejos */
 export async function crearLugar({ cargador, renderer = null, carga = (n) => new THREE.TextureLoader().loadAsync(new URL(`../../pagina/horneado/${n}.webp`, import.meta.url).href) }) {
@@ -37,7 +37,7 @@ export async function crearLugar({ cargador, renderer = null, carga = (n) => new
   const burbuja = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 12, 8), new THREE.MeshStandardMaterial({ color: "#d8f1ff", roughness: 0.1, transparent: true, opacity: 0.85 })); grupo.add(burbuja);
 
   // ---- el perchero, que se mueve cuando algo se cuelga o se descuelga
-  const perchero = new THREE.Group(); perchero.position.copy(PERCHERO); grupo.add(perchero); { const c = "#8fa6c9", g = mergeGeometries([torno([[0, 0], [0.13, 0], [0.125, 0.014], [0.03, 0.026], [0, 0.028]], "#4d5f80", 0, 0, 0, 28), palo(V(0, 0.02, 0), V(0, 0.98, 0), 0.011, c, 14), bola(0, 0.99, 0, 0.02, "#3D7DE0", 16), ...[[0.07, 0], [-0.035, 0.06], [-0.035, -0.06]].flatMap(([x, z]) => [palo(V(0, GANCHO + 0.03, 0), V(x, GANCHO, z), 0.007, c, 10), palo(V(x, GANCHO, z), V(x * 1.25, GANCHO + 0.028, z * 1.25), 0.007, c, 10), bola(x * 1.25, GANCHO + 0.032, z * 1.25, 0.011, "#3D7DE0", 12)]), ...[[0.05, 0.02], [-0.04, 0.05]].flatMap(([x, z]) => [palo(V(0, 0.90, 0), V(x, 0.885, z), 0.006, c, 10), bola(x, 0.887, z, 0.009, "#3D7DE0", 12)])]); const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.15 })); o.castShadow = o.receiveShadow = true; perchero.add(o); }
+  const perchero = new THREE.Group(); perchero.position.copy(PERCHERO); grupo.add(perchero); { const c = "#8fa6c9", g = mergeGeometries([torno([[0, 0], [0.13, 0], [0.125, 0.014], [0.03, 0.026], [0, 0.028]], "#4d5f80", 0, 0, 0, 28), palo(V(0, 0.02, 0), V(0, 0.98, 0), 0.011, c, 14), bola(0, 0.99, 0, 0.02, "#3D7DE0", 16), ...[[0.07, 0, GANCHO], [0.018, 0.068, GANCHO], [-0.07, 0, GANCHO], [0.07, 0, GANCHO_BAJO], [0.018, 0.068, GANCHO_BAJO], [-0.07, 0, GANCHO_BAJO]].flatMap(([x, z, y]) => [palo(V(0, y + 0.03, 0), V(x, y, z), 0.007, c, 10), palo(V(x, y, z), V(x * 1.25, y + 0.028, z * 1.25), 0.007, c, 10), bola(x * 1.25, y + 0.032, z * 1.25, 0.011, "#3D7DE0", 12)]), ...[[0.05, 0.02], [-0.04, 0.05]].flatMap(([x, z]) => [palo(V(0, 0.90, 0), V(x, 0.885, z), 0.006, c, 10), bola(x, 0.887, z, 0.009, "#3D7DE0", 12)])]); const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.15 })); o.castShadow = o.receiveShadow = true; perchero.add(o); }
   const vaiven = { x: 0, z: 0, vx: 0, vz: 0 };
 
   // ---- luz: sol tibio de la izquierda, cielo frío de la derecha; las mismas de la comparación de texturas
