@@ -97,3 +97,12 @@ Anotados por indicación de Gato. No se empiezan antes.
 | B y G | Que una pieza pueda traer sus propios materiales |
 | B y G | Un contorno más ligero |
 | B y G | El fondo que se ve a través del vidrio |
+
+## Trabajo que sigue con la pieza quieta
+
+Lo leyó G en el código del dinamómetro y la prensa, por indicación de Gato. No se ha medido cuánto gasta. Ya no dibujan (0 dibujos en 3 s), pero siguen trabajando:
+
+- En cada cuadro, antes de salir: `CAM.revisar`, `controles.update`, `TLA.cuadro` y `moviendose`.
+- La prensa rehace `poseCompleta()` cada 600 ms en «Ver todo».
+- Relojes del kit que no paran: `paneles.js:62`, `sonido.js:227` (50 ms), `caquiztli.js:92` (100 ms) y `prueba.js:124`.
+- «Conocer» con una ficha abierta dibuja siempre, porque el contorno late. Mientras tanto tampoco entra el cuadro nítido.
