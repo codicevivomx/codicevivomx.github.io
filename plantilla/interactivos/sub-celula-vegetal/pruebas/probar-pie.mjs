@@ -3,6 +3,7 @@
 // larga y la tarjeta más alta. La práctica completa la revisan probar-motores.mjs y probar-paramecio.mjs.
 //   CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-pie" "node plantilla/interactivos/sub-celula-vegetal/pruebas/probar-pie.mjs <carpeta> 360,433,1366"
 import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
+import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,8 +12,13 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "pie");
 const ANCHOS = [[360, 640, 3, true], [433, 961, 3, true], [1366, 768, 1, false], [1920, 1080, 1, false]].filter(([a]) => !process.argv[3] || process.argv[3].split(",").map(Number).includes(a));
 const PIEZAS = [["celula", "interactivos/sub-celula-vegetal/c/index.html"], ["paramecio", "interactivos/sub-paramecio/index.html"]];
-const PISTA = "Con sal le entra menos agua y late más despacio: 3. Guárdalo en tu cuaderno.";
+const PISTA = "Con sal late más despacio: 10 por minuto. Guárdalo en tu cuaderno.";
 const AIRE = 7;                                            // px libres, por lo menos, alrededor de «Guardar»
+// todas las pistas, sacadas del código (la práctica no siempre pasa por todas): con dos renglones la mesa no se mueve bajo el dedo
+const PISTAS = { celula: "sub-celula-vegetal/comun/practica.js", paramecio: "sub-paramecio/practica.js" }, pistasDe = (/** @type {string} */ k) => {
+  const c = readFileSync(join(RAIZ, "interactivos", PISTAS[/** @type {"celula"} */ (k)]), "utf8"), trozo = c.slice(c.indexOf("// echar algo bajo") < 0 ? c.indexOf("function ahora()") : c.indexOf("// echar algo bajo"), c.indexOf("function textos()")) + (c.match(/decir\(.*$/gm) || []).join("\n");
+  return [...new Set([...trozo.matchAll(/"([^"\n]*)"|`((?:\$\{[^}]*\}|[^`\n])*)`/g)].map((m) => (m[1] || m[2] || "").replace(/\$\{k === [^}]*\}/g, "del agua de la llave").replace(/\$\{NOMBRE[^}]*\}/g, "metilcelulosa").replace(/\$\{[^}]*\}/g, "10")))].filter((t) => t.length > 11 && / /.test(t) && /[.:?…]$/.test(t));
+};
 let mal = 0;
 const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; };
 const MEDIR = `(() => { const r = (x) => x.getBoundingClientRect(), g = r(document.getElementById("b-guardar")), p = document.getElementById("pista"), s = r(document.querySelector(".alternativos summary")), d = document.getElementById("alternativos"), o = r(document.getElementById("ocular"));
@@ -33,6 +39,11 @@ for (const [ancho, alto, dpr, movil] of ANCHOS) for (const [pieza, url] of PIEZA
         for (const x of document.querySelectorAll("dialog[open]")) x.close(); document.getElementById("pasos").hidden = true; document.getElementById("pista").textContent = ${JSON.stringify(PISTA)};
         const g = document.getElementById("b-guardar"); g.hidden = false; g.classList.add("principal"); await new Promise((r) => setTimeout(r, 400)); return true; })()`);
       const n = `${ancho}-${pieza}${letra === "si" ? "-letra" : ""}`;
+      if (letra === "no") {
+        const lista = pistasDe(pieza), r = JSON.parse(await A.evalua(`(() => { const p = document.getElementById("pista"), antes = p.textContent, alto = parseFloat(getComputedStyle(p).lineHeight), e = document.getElementById("escena").getBoundingClientRect(); const largas = ${JSON.stringify(lista)}.filter((t) => { p.textContent = t; return p.getBoundingClientRect().height > alto * 2 + 1; }); p.textContent = antes; return JSON.stringify({ largas, izq: e.left, der: innerWidth - e.right }); })()`));
+        ok(lista.length >= 8 && !r.largas.length, `las ${lista.length} pistas caben en dos renglones${r.largas.length ? ": " + r.largas.join(" | ") : ""}`);
+        if (movil) ok(r.izq < 0.5 && r.der < 0.5, `la mesa llega a las dos orillas (${r.izq.toFixed(1)} y ${r.der.toFixed(1)} px)`);
+      }
       for (const abierto of [false, true]) {
         await A.evalua(`(async () => { document.getElementById("alternativos").open = ${abierto}; await new Promise((r) => setTimeout(r, 900)); if (${abierto}) scrollTo(0, document.documentElement.scrollHeight); await new Promise((r) => setTimeout(r, 200)); return true; })()`);
         const m = JSON.parse(await A.evalua(MEDIR));

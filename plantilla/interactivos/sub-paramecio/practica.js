@@ -442,7 +442,7 @@ export async function iniciar(piel) {
     if (comidas() < 3) return echar("levadura", "Dale de comer: levadura teñida en la orilla izquierda.");
     if (medida.diluida == null) return echar("destilada", "¡Ya comió! Ahora agua destilada: ¿late más seguido?");
     if (medida.sal == null) return echar("sal", `Con agua más diluida late ${medida.diluida} veces por minuto. Prueba con sal.`);
-    return [`Con sal le entra menos agua y late más despacio: ${medida.sal}. Guárdalo en tu cuaderno.`, null];
+    return [`Con sal late más despacio: ${medida.sal} por minuto. Guárdalo en tu cuaderno.`, null];
   }
   const frenados = () => metilEn(0) >= PARAM.metilFrena * 0.9;   // la metilcelulosa ya llegó al centro del cubreobjetos
   // ¿se ve alguno, aunque sea una punta? El cuerpo, como un tramo de su largo con su medio ancho, contra el círculo del campo.

@@ -32,8 +32,8 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: var(--t-texto); font-weight: 7
 .perilla { --giro: 110px; width: calc(48px * var(--e)); height: calc(116px * var(--e)); flex: 0 1 calc(116px * var(--e)); min-height: 48px; border: 1px solid var(--rueda-orilla); border-radius: var(--r-chico); touch-action: none; cursor: ns-resize; overflow: hidden;
   background: repeating-linear-gradient(180deg, var(--rueda) 0 5px, var(--rueda-raya) 5px 7px, var(--rueda) 7px 10px) 0 var(--giro) / 100% 10px; box-shadow: inset 9px 0 10px -6px var(--rueda-luz), inset -10px 0 12px -6px var(--rueda-sombra); }
 
-/* ------------------------------------------------ donde se trabaja: la mesa llega a las orillas; cede antes que la instrucción */
-.escena { position: relative; justify-self: center; width: min(100%, (100dvh - 384px * var(--e)) * 4 / 3); min-width: min(100%, 240px); aspect-ratio: 4 / 3; background: var(--mesa); touch-action: none; }   /* sin recorte: los letreros usan el espacio libre a su izquierda */
+/* ------------------------------------------------ donde se trabaja: la mesa llega a las dos orillas; si falta alto, se recorta lo de arriba (c/piel.js) y nunca se angosta */
+.escena { position: relative; --alto-mesa: clamp(180px, 100dvh - 384px * var(--e), 75vw); justify-self: center; width: min(100%, var(--alto-mesa) * 1.7); height: var(--alto-mesa); background: var(--mesa); touch-action: none; }   /* sin recorte: los letreros usan el espacio libre a su izquierda */
 .escena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .escena .senal { z-index: 2; pointer-events: none; }
 /* lo que dice cada frasco, con letra de la página (la del render no se lee en un cel). Los acomoda c/piel.js */
@@ -74,13 +74,13 @@ dialog#cuaderno { padding: var(--s4); } #cuaderno .suave { color: var(--tinta-2)
 .al-lado.carro { width: calc(52px * var(--e)); } .al-lado.carro .perilla { height: calc(80px * var(--e)); flex-basis: calc(80px * var(--e)); }
 .al-lado.carro .perilla-x { width: calc(52px * var(--e)); height: calc(48px * var(--e)); flex: 0 0 calc(48px * var(--e)); cursor: ew-resize; background: repeating-linear-gradient(90deg, var(--rueda) 0 5px, var(--rueda-raya) 5px 7px, var(--rueda) 7px 10px) var(--giro) 0 / 10px 100%; box-shadow: inset 0 9px 10px -6px var(--rueda-luz), inset 0 -10px 12px -6px var(--rueda-sombra); }
 .con-carro { gap: var(--s2); padding-inline: var(--s2); } .con-carro .al-lado:not(.carro) { width: calc(64px * var(--e)); } .con-carro .ocular-marco { height: min(100%, 100vw - 150px * var(--e)); }
-@media (max-height: 700px) and (max-width: 480px) { body[data-pieza="paramecio"] .escena { width: min(100%, 300px); } }   /* cel bajito: manda el ocular, donde se le sigue */
+@media (max-height: 700px) and (max-width: 480px) { body[data-pieza="paramecio"] .escena { --alto-mesa: 225px; } }   /* cel bajito: manda el ocular, donde se le sigue */
 
 /* ------------------------------------------------ PC y proyector: se mira a la izquierda, se trabaja a la derecha */
 @media (min-width: 820px) and (min-aspect-ratio: 5/4) {
   body { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.12fr); }
   .barra { grid-area: 1 / 1 / 2 / 3; } .trabajo { display: contents; } .ocular-caja { grid-area: 2 / 1 / 4 / 2; border-radius: 0 calc(30px * var(--e)) 0 0; padding: var(--s4); gap: var(--s4); }
-  .escena { grid-area: 2 / 2 / 3 / 3; align-self: center; width: min(100%, (100dvh - 206px * var(--e)) * 4 / 3); }
+  .escena { grid-area: 2 / 2 / 3 / 3; align-self: center; width: min(100%, (100dvh - 206px * var(--e)) * 4 / 3); height: auto; aspect-ratio: 4 / 3; }
   .abajo { grid-area: 3 / 2 / 4 / 3; border-radius: calc(26px * var(--e)) 0 0 0; padding: var(--s4) var(--s5) var(--s3); } #pista { font-size: var(--t-titulo); min-height: 2.6em; }
   .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 130px * var(--e)); } .con-carro .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 180px * var(--e)); }
   body:has(#pasos:not([hidden])) .abajo > * { visibility: hidden; }                 /* aquí la tarjeta no tapa el pie completo: se aparta, y queda una sola instrucción */

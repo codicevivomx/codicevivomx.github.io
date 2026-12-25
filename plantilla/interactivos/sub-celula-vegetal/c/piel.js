@@ -42,7 +42,8 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
   function vista(a = acerca) {
     const A = E.capas["base-accion"], e = a * a * (3 - 2 * a);
     const w = E.ancho * Math.pow(A.w / E.ancho, e), k = (E.ancho - w) / (E.ancho - A.w || 1);
-    return { x: A.x * k, y: A.y * k, s: W / w };           // px de pantalla = (px del render − x, y) · s
+    const sobra = Math.max(0, w * E.alto / E.ancho - H * w / W);      // mesa menos alta que el render: se recorta arriba (el tubo), no la orilla donde están los frascos y el papel
+    return { x: A.x * k, y: A.y * k + sobra * (1 - 0.35 * e), s: W / w };           // px de pantalla = (px del render − x, y) · s
   }
   const aRender = (x, y, z) => [E.origen[0] + x * E.ex[0] + y * E.ey[0] + z * E.ez[0], E.origen[1] + x * E.ex[1] + y * E.ey[1] + z * E.ez[1]];
 
