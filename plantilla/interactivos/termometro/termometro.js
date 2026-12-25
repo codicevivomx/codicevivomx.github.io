@@ -35,6 +35,9 @@ import { dibujarLectura } from "./lectura.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { contexto2d, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
+import { crearTlahcuilo } from "../kit/tlahcuilo.js";
+import { conTintaLimpia } from "../separacion/tinta-deluxe.js";
+import NIVELES from "./niveles.json" with { type: "json" };
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave } from "../mechero/quemador.js";
 import { conGas } from "../mechero/valores.js";
 import { crearMandos } from "../mechero/mandos.js";
@@ -56,8 +59,7 @@ const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const suave = (k) => k * k * (3 - 2 * k);
 const CAPTURA = new URLSearchParams(location.search).get("captura");
-const MODELOS = ["termometro", "soporte", "vaso", "mechero"];
-const modelosPrevios = MODELOS.map((n) => fetch(`${n}.glb`).then((r) => { if (!r.ok) throw new Error(`modelo ${n}`); return r.arrayBuffer(); }));
+const mesaPrevia = fetch(NIVELES.niveles.ligera.archivo).then((r) => { if (!r.ok) throw new Error("los modelos de la mesa"); return r.arrayBuffer(); });
 const datosPrevios = cargarDatos("termometro.json");
 
 // ---------------------------------------------------------------- medidas (termometro.json → movimientos y fisica)
@@ -117,7 +119,10 @@ const hirviendo = () => calentando() && E.temperatura_del_agua >= E.ebullicion -
 // ---------------------------------------------------------------- escena
 // calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo 3D y de la lectura de cerca,
 // el suavizado, las texturas y el contorno de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
+/** @type {any} Tlahcuilo: el dueño de cómo se ve la mesa y toda la escena */
+let TLA = null;
 const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad");     // cambia de malla y de material, sin recargar
   renderer.setPixelRatio(Q.dpr());
   if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
   ajustar(); cambio();
@@ -200,35 +205,61 @@ function cajaPropia(nodo) {                       // la caja de las mallas del n
 }
 const tipoDe = (o) => o.material?.userData?.tipo;
 
-function prepararModelos(gs) {
-  const [gT, gS, gV, gM] = gs;
-  for (const g of gs) { escena.add(g); g.traverse((o) => { if (/^(termometro|soporte|vaso|mechero)/.test(o.name)) partes[o.name] = o; }); }
-  for (const c of Object.keys(REALCE)) realces[c] = { material: materialRealce(), mallas: [] };
-  const mallas = [];
-  for (const g of gs) g.traverse((o) => { if (o.isMesh) mallas.push(o); });
-  for (const o of mallas) {
-    const m0 = o.material, nombre = nombreDe(o);
-    o.material = materialNPR(m0);
-    const tipo = tipoDe(o);
-    if (tipo === "flama") {                       // el kit aún no tiene flama: emisiva, aditiva, sin sombra
-      o.material = new THREE.MeshBasicMaterial({ color: "#" + m0.userData.cv_hex, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false });
-      o.material.userData.tipo = "flama";
-      o.raycast = () => {};
-      continue;
-    }
-    if (tipo === "liquido") {                     // ni líquido: el agua translúcida la pone la página
-      o.material.transparent = true; o.material.depthWrite = false; o.material.uniforms.uOpacidad.value = 0.5;
-      o.renderOrder = 1; o.raycast = () => {};
-      continue;
-    }
-    tocables.push(o);
-    if (nombre && (tipo === "toon" || tipo === "metal" || tipo === "coral")) contorno(o, grosorDe(o, { soporte_base: 0.0011, soporte_varilla: 0.0011, mechero_base: 0.0011 }));
-    for (const [c, ns] of Object.entries(REALCE)) {
-      const de = tipo === "vidrio" ? null : ns.find((n) => { let p = o; while (p) { if (p.name === n) return true; p = p.parent; } return false; });
-      if (!de) continue;
-      const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; r.userData.nodo = de; realces[c].mallas.push(r);
-    }
-  }
+// Tlahcuilo: los nodos existen desde el principio y la página trabaja con ellos; las mallas y los materiales los cuelga él, nivel por nivel.
+// Aquí solo va lo que depende de las mallas de cada nivel
+const SUELTO = /_(liquido|arena|sal)$/, propios = /** @type {any[]} */ ([]);
+const delNivel = (o) => { for (; o; o = o.parent) if (o.userData.cvNivel) return o.userData.cvNivel; return null; };
+for (const c of Object.keys(REALCE)) realces[c] = { material: materialRealce(), mallas: [] };
+function copiaMaterial(o, uniforms) { const m0 = o.material, m = m0.clone(); m.uniforms = { ...m0.uniforms, ...uniforms }; m.userData = { ...m0.userData }; o.material = m; }      // lo que comparte con los demás (sol, atenuar) se sigue compartiendo
+// el vaso de precipitados, transparente hasta el borde (docs/fidelidad.md: arriba del agua se veía blanco lechoso). El kit da 0.32 a todo vidrio
+// y el material es uno por nombre: con las dos paredes encimadas daba ~0.5 de blanco. El vaso lleva el suyo, más claro
+const OPACIDAD_VASO = 0.14, GRUESOS = { soporte_base: 0.0011, soporte_varilla: 0.0011, mechero_base: 0.0011 };
+function crearPintor(cargador) {
+  const T = crearTlahcuilo({
+    manifiesto: NIVELES, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, previo: { ligera: mesaPrevia }, pedirCuadro: cambio,
+    leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
+    ocupado: () => !!gesto || !!viaje,
+    grosor: (o, n) => (SUELTO.test(n) ? 0 : grosorDe(o, GRUESOS)),
+    cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
+    calca: (o) => /_tela_alambre$/.test(o.material.name),                          // en deluxe, sin tinta: el tejido quedaba en una mancha
+    sinJuntar: (o) => !delNivel(o) || SUELTO.test(nombreDe(o) || ""),
+    alVestir(V) {
+      Object.assign(V.datos, { tocables: [], realces: {} });
+      for (const o of V.mallas) {
+        const n = nombreDe(o) || "", tipo = tipoDe(o);
+        if (tipo === "flama" || SUELTO.test(n)) {
+          o.raycast = () => {};
+          if (n === "vaso_liquido" && o.material.uniforms?.uOpacidad) { copiaMaterial(o, { uOpacidad: { value: 0.5 } }); o.material.transparent = true; o.material.depthWrite = false; o.renderOrder = 1; }      // el agua translúcida la pone la página
+          continue;
+        }
+        if (n === "vaso_cuerpo" && tipo === "vidrio" && o.material.uniforms?.uOpacidad) copiaMaterial(o, { uOpacidad: { value: OPACIDAD_VASO } });
+        V.datos.tocables.push(o);
+        for (const [c, ns] of Object.entries(REALCE)) {
+          const de = tipo === "vidrio" ? null : ns.find((x) => { let p = o; while (p) { if (p.name === x) return true; p = p.parent; } return false; });
+          if (!de) continue;
+          const r = contorno(o, 0.0017, realces[c].material); r.visible = false; r.renderOrder = 2; r.userData.nodo = de; (V.datos.realces[c] ||= []).push(r);
+        }
+      }
+    },
+    alCambiar: rearmar,
+  });
+  Object.assign(partes, T.nodos);
+  return T;
+}
+/** lo que se toca y lo que se realza, con las mallas del nivel que se ve */
+function rearmar() {
+  if (!TLA?.nivel) return;
+  const d = TLA.vestidos[TLA.nivel].datos, deRealce = new Set(Object.values(realces).map((r) => r.material)); tocables.length = 0; tocables.push(...d.tocables, ...propios);
+  for (const [c, r] of Object.entries(realces)) { for (const m of r.mallas) m.visible = false; r.mallas = d.realces[c] || []; }
+  const sel = RES?.actual()?.nombre; if (sel) { RES.quitar(); RES.seleccionar(sel); }
+  // en deluxe la tinta se dibuja en pantalla para toda la escena: lo que hace la página (estuche, mano, hielo) guarda su contorno
+  const conCasco = TLA.nivel !== "deluxe"; escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o) && !deRealce.has(o.material)) o.visible = conCasco; });
+  if (conCasco) contornosChicos(escena, CAL.p.contornoMin);
+  cambio();
+}
+
+function prepararModelos() {
+  const gS = partes.soporte, gV = partes.vaso, gM = partes.mechero;
   for (const n of Object.keys(partes)) BASE[n] = { p: partes[n].position.clone(), q: partes[n].quaternion.clone() };
   // el soporte sobre la mesa; el anillo bajado a su altura
   gS.updateMatrixWorld(true);
@@ -258,7 +289,7 @@ function prepararModelos(gs) {
   estuche = new THREE.Group(); estuche.name = "estuche";
   const matE = materialNPR({ name: "estuche_t", userData: { cv_tipo: "toon", cv_hex: "2F4A6B" } }), matF = materialNPR({ name: "estuche_fondo", userData: { cv_tipo: "toon", cv_hex: "D9D2C3" } });
   for (const [w, h, d, x, y, z, m] of [[0.33, 0.004, 0.034, 0, 0.002, 0, matE], [0.322, 0.001, 0.026, 0, 0.0045, 0, matF], [0.33, 0.014, 0.004, 0, 0.007, 0.015, matE], [0.33, 0.014, 0.004, 0, 0.007, -0.015, matE], [0.004, 0.014, 0.034, 0.163, 0.007, 0, matE], [0.004, 0.014, 0.034, -0.163, 0.007, 0, matE]]) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); if (m === matE) contorno(b, 0.0006); estuche.add(b); tocables.push(b);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); if (m === matE) contorno(b, 0.0006); estuche.add(b); propios.push(b);
   }
   estuche.position.copy(ESTUCHE);
   escena.add(estuche);
@@ -1078,6 +1109,7 @@ let tAnt = 0;
 function cuadro(t) {
   const dt = Math.min(100, t - (tAnt || t)); tAnt = t;   // tope de 100 ms: en un celular lento (menos de 20 cuadros/s) el experimento no corre más despacio
   if (CAM && E.modo === "normal") CAM.revisar(t);
+  if (TLA?.cuadro(t)) sucio = true;                                             // cambio de nivel: entra en un cuadro sin dedo
   if (hirviendo()) S.suena("agua.hierve", { fuerza: 0.45 });   // la flama y el gas los lleva el mechero (quemador.js)
   if (MQ && $("respuesta").hidden) { if (MQ.paso(dt / 1000)) sucio = true; if (GIROS.paso(dt / 1000)) sucio = true; sincronizarMechero(); }
   CT.paso(dt / 1000);
@@ -1121,7 +1153,7 @@ function cuadro(t) {
   else {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
-    renderer.render(escena, camara);
+    if (TLA?.nivel) TLA.dibujar(escena, camara); else renderer.render(escena, camara);
     verHervor(s);
     CAL.cuadro(t);
     vista3d(t);
@@ -1151,41 +1183,26 @@ function iniciar() {
   irA("completa", true);
   conectarToques(); conectarCampo();
   const sinModelo = (e) => { $("cargando").textContent = "No se pudo cargar el montaje."; registrarError(e); };
-  Promise.all([Promise.all(modelosPrevios), datosPrevios]).then(([bufs, datos]) => {
+  TLA = crearPintor(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
+  TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" || ajuste("calidad") === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+  renderer.domElement.addEventListener("webglcontextlost", () => TLA.contextoPerdido());
+  renderer.domElement.addEventListener("webglcontextrestored", () => { TLA.contextoDevuelto(); cambio(); });
+  Promise.all([TLA.empezar(), datosPrevios]).then(([, datos]) => {
     L = datos;
     window.__termometro.L = L;
     FICHAS = L.datos.partes.map((p) => ({ key: p.id_ficha || p.nodo, nodo: p.nodo, f: [p.nombre, p.para_que, p.como, p.error], punto: p.punto }));
     TEMPS = { llave: L.resultado.muestras.find((m) => m.id === "ambiente").temperatura_C, tibia: L.resultado.muestras.find((m) => m.id === "tibia").temperatura_C, hielo: 0 };
-    const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    return Promise.all(bufs.map((b) => new Promise((ok, mal) => cargador.parse(b, "", (g) => ok(g.scene), mal)))).then((gs) => {
-      prepararModelos(gs);
-      prepararKit();
-      empezarDe(null);
-      $("cargando").hidden = true;
-      irA("completa", true);
-      cambio();
-      aclararVaso();
-      limitarTexturas(escena, CAL.p.texturas);
-      if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
-      document.dispatchEvent(new Event("termometro-listo"));
-      bienvenida({ clave: "termometro-bienvenida-v1", pieza: "el termómetro", alCerrar: misterio });
-    });
+    prepararModelos();
+    prepararKit();
+    rearmar();
+    empezarDe(null);
+    $("cargando").hidden = true;
+    irA("completa", true);
+    cambio();
+    document.dispatchEvent(new Event("termometro-listo"));
+    bienvenida({ clave: "termometro-bienvenida-v1", pieza: "el termómetro", alCerrar: misterio });
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
-}
-// el vaso de precipitados, transparente hasta el borde (docs/fidelidad.md: arriba del agua se veía blanco lechoso). El
-// kit da 0.32 a todo vidrio (la probeta, 0.42) y el material es uno por nombre: con las dos paredes encimadas daba ~0.5
-// de blanco. El vaso lleva su propio material, más claro, que sigue compartiendo la luz y el atenuado del kit.
-const OPACIDAD_VASO = 0.14;
-function aclararVaso() {
-  escena.traverse((o) => {
-    if (!o.isMesh || o.material?.userData?.tipo !== "vidrio" || o.userData.cvVasoClaro || !o.material.uniforms?.uOpacidad) return;
-    let p = o; while (p && !/^vaso/.test(p.name || "")) p = p.parent;
-    if (!p) return;
-    const m = o.material.clone();
-    m.uniforms = { ...o.material.uniforms, uOpacidad: { value: OPACIDAD_VASO } }; m.userData = { ...o.material.userData };
-    o.material = m; o.userData.cvVasoClaro = true;
-  });
 }
 function registrarError(err) { reportar(err, "termómetro"); }      // aviso en pantalla, una vez por error (kit/aviso-error.js)
 
@@ -1247,7 +1264,7 @@ addEventListener("keydown", (e) => {
 // solo para capturas y pruebas automáticas
 window.__termometro = {
   // blindaje (pruebas): sonda de la vista 3D recién dibujada y si el campo debe verse en este momento
-  sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
+  tla: () => TLA, sonda3d: () => { TLA.dibujar(escena, camara); return vista3d(performance.now(), true).ultima; },
   campoDebe: () => vigia.debe(),
   E, estado, abrirOcular, cerrarOcular, sujetar, guardarEnEstuche, dejarEnOrilla, servir, llenar, mechero, moverAlto, moverOjos, esperarMinuto,
   responder, avisar, elegir, abrirGuia, abrirCajon, abrirFoto, abrirRespuesta, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso,

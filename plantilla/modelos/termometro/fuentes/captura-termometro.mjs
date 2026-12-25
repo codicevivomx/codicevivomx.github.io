@@ -4,7 +4,7 @@
 //     (por defecto %TEMP%\carril-C\termometro-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ y microscopio-demo/ (por defecto plantilla/interactivos/).
 //      La página /termometro/ siempre se sirve desde el repo; lo demás, desde SITIO.
-//      SOLO=grupo[,grupo]: arranque | toques | motores (Maitl, Amatl y el letrero en dos renglones) | fisica | errores | guia | lectura | conocer | prueba | extras
+//      SOLO=grupo[,grupo]: arranque | niveles (Tlahcuilo) | toques | motores (Maitl, Amatl y el letrero en dos renglones) | fisica | errores | guia | lectura | conocer | prueba | extras
 // Revisa: arranque sin errores, toques reales en el 3D (bajar, sacar, servir, encender, dedo en el bulbo; la cámara no gira
 // con el dedo en un control), la física (la columna tarda, el agua hierve y se queda quieta, el hielo), cada error con su
 // consecuencia y su conteo, Guíame completa con el archivo de datos, la lectura de cerca con sus controles alternativos,
@@ -17,6 +17,8 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { PAQUETES } from "./armar-paquetes.mjs";
+import { huella } from "../../kit-instrumentos/fuentes/juntar-modelos.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
@@ -152,6 +154,21 @@ if (va("arranque")) {
   for (const v of ["columna", "bulbo", "mechero"]) { await vista(v); await foto(`cel-vista-${v}.png`); }
   await abrir(1280, 720, false);
   await foto("pc-inicio.png");
+}
+
+// ---------------------------------------------------------------- Tlahcuilo: los tres niveles, sin recargar y sin perder nada
+if (va("niveles")) {
+  const N = JSON.parse(readFileSync(join(PAGINA, "niveles.json"), "utf8")), viejas = Object.keys(N.niveles).filter((n) => N.huellas[n] !== huella(PAQUETES.mesa, n));
+  anota("los paquetes de los tres niveles son de los modelos de hoy (si no: armar-paquetes.mjs)", viejas.length === 0, { viejas });
+  await abrir(433, 872, true); await pon({ alto: 30 }); await asentar(); await quieto();
+  const como = async () => JSON.stringify([await E("sujeto"), await E("alto"), Math.round(await E("volumen_del_vaso")), await E("cerillo"), await E("llave"), await lee()]), antes = await como(), se = /** @type {Record<string, any>} */ ({});
+  for (const n of ["ligera", "alta", "deluxe"]) {
+    await evalua(`(__termometro.tla().elegir("${n}"), true)`); const llego = await hastaQue(async () => evalua(`__termometro.tla().nivel === "${n}" && !__termometro.tla().cambiando`), 60000); await w(1200);
+    const p = await T('pantalla("termo")'); se[n] = { llego, tocable: await evalua(`__termometro.bajo(${p.x}, ${p.y})?.control === "termo"`) }; const v0 = consola.length;
+    for (const v of ["completa", "mechero"]) { await vista(v); await w(700); await foto(`cel433-${n}-${v}.png`); }
+    se[n].avisos = consola.length - v0;
+  }
+  anota("ligera, alta y deluxe entran sin recargar y se sigue tocando igual", Object.values(se).every((x) => x.llego && x.tocable && !x.avisos), se); anota("al cambiar de nivel no se pierde nada", (await como()) === antes, { antes, luego: await como() });
 }
 
 // ---------------------------------------------------------------- toques reales en el 3D (cel)
