@@ -112,7 +112,7 @@ export default (/** @type {any} */ P) => {
     if (h !== escrito) { escrito = h; svg.innerHTML = h; }
     // la lectura: aparece cuando ya se puede leer, junto al disco; o la suma de las tres pesitas
     let x = "", en = [0, 0];
-    if (vista === "escala" && P.E.colgado !== "nada" && S.disco_quieto && !TL().viajando) { x = `<b>${S.marca_N.toFixed(2)} N</b>${OBJ[P.E.colgado].nombre}`; const q2 = TL().px(D.x - D.radio, D.tubo - D.porN * S.marca_N, 0); en = [q2[0] - 82 * E, q2[1] - 26 * E]; }
+    if (vista === "escala" && P.E.colgado !== "nada" && S.disco_quieto && !TL().viajando) { x = `<b>${S.marca_N.toFixed(2)} N</b>${OBJ[P.E.colgado].nombre}`; const q2 = TL().px(D.x - D.radio, D.tubo - D.porN * S.marca_N, 0); en = [q2[0] - 110 * E, q2[1] - 26 * E]; }
     else if (pes && !TL().viajando) { x = `<b>${S.lectura_balanza.toFixed(1)} g</b>${P.E.jinete_100} + ${P.E.jinete_500} + ${P.E.jinete_10.toFixed(1)}`; const z = TL().hueco(), y = Math.max(...Object.keys(BRAZOS).map((id) => enPesita(id)[1])); en = [z.x + z.w / 2, Math.min(z.y + z.h - 66 * E, y + 84 * E)]; }
     if (ficha.hidden === !!x) ficha.hidden = !x; if (x && x !== ultima) { ultima = x; ficha.innerHTML = x; } if (x) Object.assign(ficha.style, { left: f1(Math.max(56 * E, en[0])) + "px", top: f1(en[1]) + "px" });
   }

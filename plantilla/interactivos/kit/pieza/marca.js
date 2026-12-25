@@ -64,7 +64,10 @@ export const conMarca = () => (/** @type {any} */ P) => {
       const crece = 1 + 0.35 * k, letras = redondea(p, valor).toFixed(dec(p)), a = Math.max(56, 24 + letras.length * 13) * E * crece, b = 44 * E * crece, x = Math.min(innerWidth - a - 8, x1 + 8 * E), y = y1 + ya, c = x + a / 2;
       if (compara && T().T.resultado(p.id)) {
         const s = escala.enEscala(p.marca, P.estado()[`salio_${p.id}`]), u = mueve ? Math.min(1, (ahora - desde) / 500) : 1; const d = s ? s.der[1] - y : 0;
-        if (s && Math.abs(d) > b / 2 + 4) { const n = Math.sign(d), ini = y + n * (b / 2 + 2), fin = ini + (s.der[1] - ini) * u; h += `<path class="falta" stroke-width="${f1(4 * E)}" d="M${f1(c)} ${f1(ini)}V${f1(fin)}M${f1(c - 8 * E)} ${f1(fin - n * 8 * E)}L${f1(c)} ${f1(fin)}L${f1(c + 8 * E)} ${f1(fin - n * 8 * E)}"/>`; }
+        if (s && Math.abs(d) > 10 * E) {                                 // si no cabe debajo del número, va a su lado: nunca un muñón de flecha
+          const n = Math.sign(d), lado = Math.abs(d) < b / 2 + 26 * E, ini = lado ? y : y + n * (b / 2 + 2), fin = ini + (s.der[1] - ini) * u, cx = lado ? Math.min(innerWidth - 12 * E, x + a + 15 * E) : c, p8 = Math.min(8 * E, Math.abs(d) / 2);
+          h += `<path class="falta" stroke-width="${f1(4 * E)}" d="M${f1(cx)} ${f1(ini)}V${f1(fin)}M${f1(cx - p8)} ${f1(fin - n * p8)}L${f1(cx)} ${f1(fin)}L${f1(cx + p8)} ${f1(fin - n * p8)}"/>`;
+        }
       }
       h += `<rect class="asa" x="${f1(x)}" y="${f1(y - b / 2)}" width="${f1(a)}" height="${f1(b)}" rx="${f1(b / 2)}"/><text class="cifra" x="${f1(c)}" y="${f1(y + 7.6 * E)}" font-size="${f1(21 * E)}">${letras}</text>`;
       if (act) {
