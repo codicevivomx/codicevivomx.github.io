@@ -14,7 +14,7 @@
 // Quien dibuja dice dónde está la escala, lo mismo que para las marcas: enEscala(control, valor) → { izq, der }, las dos orillas en px, o null.
 // Agrega al estado: «<guarda>» y «fallas_<guarda>» (cuántas veces no coincidió; no se le muestra como error).
 import { compilar } from "../condicion.js";
-import { arrastra } from "./marca.js";
+import { alTocar, arrastra } from "./marca.js";
 
 const NS = "http://www.w3.org/2000/svg", LEIDO_MS = 1500, SE_MUEVE_A_LA = 2, HOLGURA = 0.6;      // media rayita, y un poco: una aguja justo a la mitad vale por los dos lados
 const f1 = (/** @type {number} */ v) => v.toFixed(1), alA = (/** @type {string} */ que) => (que.startsWith("el ") ? `al ${que.slice(3)}` : `a ${que}`), cifras = (/** @type {number} */ d) => (String(d).split(".")[1] || "").length;
@@ -45,10 +45,10 @@ export const conLectura = () => (/** @type {any} */ P) => {
   function movio() { if (lejos) lejos = false; if (sigueLaCinta()) puesto = rayita(P.E[lee.control]); T().evaluar(P.estado()); }
   function paso(/** @type {number} */ n) { if (!lee || estado === "bien") return; P.poner(lee.control, rayita(rayita(P.E[lee.control]) + n * lee.division)); movio(); }
   for (const [b, n] of /** @type {[HTMLButtonElement, number][]} */ ([[menos, -1], [mas, 1]])) {      // un toque, una rayita; si se deja puesto, sigue
-    const para = () => { clearTimeout(rep); rep = 0; };
-    b.addEventListener("pointerdown", () => { para(); const otra = (/** @type {number} */ ms) => { rep = window.setTimeout(() => { paso(n); otra(70); }, ms); }; otra(420); });
+    let siguio = false; const para = () => { clearTimeout(rep); rep = 0; };
+    b.addEventListener("pointerdown", () => { para(); siguio = false; const otra = (/** @type {number} */ ms) => { rep = window.setTimeout(() => { siguio = true; paso(n); otra(70); }, ms); }; otra(420); });
     for (const t of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(t, para);
-    b.addEventListener("click", () => paso(n)); addEventListener("pz-cancela", para);
+    alTocar(b, () => { if (!siguio) paso(n); siguio = false; }); addEventListener("pz-cancela", para);
   }
   arrastra(cinta, {
     toma() { if (lee && estado !== "bien") CT().tomar(lee.control); },

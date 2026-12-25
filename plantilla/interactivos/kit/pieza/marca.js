@@ -21,6 +21,22 @@ export function arrastra(el, { toma, mueve, suelta, toca, cancela }) {
   addEventListener("blur", fin);                                         // un «pointerup» que no llega no deja el dedo pegado
 }
 
+/** un toque en un botón: cuenta al levantar el dedo, sin esperar el «click». Si el dedo acaba de deslizar algo, el navegador se guarda ese «click» y
+ * el botón parecía muerto (visto en Chrome, 25 dic). El «click» que sí llegue después no cuenta dos veces, ni aunque el botón ya sea otro. El teclado y el
+ * lector de pantalla siguen por «click». @param {HTMLElement} el @param {() => void} f */
+export function alTocar(el, f) {
+  /** @type {any} */ let d = null;
+  el.addEventListener("pointerdown", (/** @type {any} */ e) => { d = e.button ? null : { id: e.pointerId }; });
+  el.addEventListener("pointerup", (/** @type {any} */ e) => {
+    if (d?.id !== e.pointerId) return; d = null; if (/** @type {any} */ (el).disabled) return;
+    const r = el.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    const calla = (/** @type {any} */ c) => { if (c.detail && Math.hypot(c.clientX - e.clientX, c.clientY - e.clientY) < 12) { c.stopImmediatePropagation(); c.preventDefault(); quita(); } }, quita = () => { removeEventListener("click", calla, true); removeEventListener("pointerdown", quita, true); };
+    addEventListener("click", calla, true); addEventListener("pointerdown", quita, true); window.setTimeout(quita, 700); f();
+  });
+  el.addEventListener("pointercancel", () => { d = null; }); addEventListener("pz-cancela", () => { d = null; });
+  el.addEventListener("click", () => f());
+}
+
 export const conMarca = () => (/** @type {any} */ P) => {
   const PR = (P.datos.tlamatini?.predicciones || []).filter((/** @type {any} */ p) => p.marca), V = Object.fromEntries((P.datos.variables || []).map((/** @type {any} */ v) => [v.id, v]));
   const app = P.$("app"), svg = document.createElementNS(NS, "svg"), zona = document.createElement("div");

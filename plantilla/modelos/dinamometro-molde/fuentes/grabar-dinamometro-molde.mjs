@@ -14,15 +14,17 @@ mkdirSync(CUADROS, { recursive: true });
 const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8073, gpu: true }), J = async (x) => JSON.parse(await A.evalua(`JSON.stringify(${x})`));
 const errores = [], hasta = async (c, ms, que) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await A.evalua(c).catch(() => false)) return; await A.w(60); } throw new Error("no llegó: " + que); };
 // lo que sale por la bocina se graba aparte, sin cambiarlo; y el dedo se dibuja encima de todo
-await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { const con = AudioNode.prototype.connect; AudioNode.prototype.connect = function (a, ...r) { if (a instanceof AudioDestinationNode && !window.__graba) { const s = this.context.createMediaStreamDestination(), g = new MediaRecorder(s.stream, { audioBitsPerSecond: 160000 }); window.__trozos = []; g.ondataavailable = (e) => window.__trozos.push(e.data); g.onstart = () => { window.__audioDesde = Date.now(); }; window.__graba = g; con.call(this, s); g.start(1000); } return con.call(this, a, ...r); };
+await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { window.__cuando = []; for (const [k, q] of [["__sonidos", "suena"], ["__vibraciones", "vibra"]]) { const l = window[k] = []; l.push = function (x) { window.__cuando.push([Date.now(), q, x]); return Array.prototype.push.call(l, x); }; } const con = AudioNode.prototype.connect; AudioNode.prototype.connect = function (a, ...r) { if (a instanceof AudioDestinationNode && !window.__graba) { const s = this.context.createMediaStreamDestination(), g = new MediaRecorder(s.stream, { audioBitsPerSecond: 160000 }); window.__trozos = []; g.ondataavailable = (e) => window.__trozos.push(e.data); g.onstart = () => { window.__audioDesde = Date.now(); }; window.__graba = g; con.call(this, s); g.start(1000); } return con.call(this, a, ...r); };
   addEventListener("DOMContentLoaded", () => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#ffffff66;border:3px solid #fff;box-shadow:0 0 0 2px #0008;z-index:99999;pointer-events:none;opacity:0;transition:opacity .18s"; document.body.append(d);
     const pon = (e) => { d.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)"; d.style.opacity = 1; }; for (const t of ["pointerdown", "pointermove"]) addEventListener(t, pon, true); for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => { d.style.opacity = 0; }, true); }); })();` });
 await A.abrir("interactivos/dinamometro-molde/index.html?calidad=alta", { ancho: 433, alto: 961, movil: true, dpr: 2, listo: "window.__pieza?.abierta === true" });
 
 const cuadros = [], marcas = [], t0 = Date.now(); let vivo = true;
-(async () => {                                                            // cuadros seguidos, cada uno con su hora
-  while (vivo) { const t = Date.now(), r = await A.cdp("Page.captureScreenshot", { format: "jpeg", quality: 82, optimizeForSpeed: true }).catch(() => null); if (r?.result) { const f = `c${String(cuadros.length).padStart(5, "0")}.jpg`; writeFileSync(join(CUADROS, f), Buffer.from(r.result.data, "base64")); cuadros.push({ t: (t + Date.now()) / 2, f }); } }
-})();
+A.escuchar((m) => {                                                       // cada cuadro que Chrome pinta, con su hora
+  if (m.method !== "Page.screencastFrame") return; A.cdp("Page.screencastFrameAck", { sessionId: m.params.sessionId }); if (!vivo) return;
+  const f = `c${String(cuadros.length).padStart(5, "0")}.jpg`; writeFileSync(join(CUADROS, f), Buffer.from(m.params.data, "base64")); cuadros.push({ t: m.params.metadata.timestamp * 1000, f });
+});
+await A.cdp("Page.startScreencast", { format: "jpeg", quality: 80, maxWidth: 866, maxHeight: 1922, everyNthFrame: 2 });
 const marca = (n) => marcas.push({ n, t: Date.now() }), paso = () => A.evalua("__pieza.motores.Tlamatini.id"), llega = (id, ms = 20000) => hasta(`__pieza.motores.Tlamatini.id === "${id}"`, ms, id), quieta = () => hasta("!__pieza.motores.Tlahcuilo.moviendo", 6000, "la cámara");
 /** lo que tarda un alumno en leer lo que dice la pantalla: unas 3 palabras por segundo, y un momento para mirar */
 const lee = async (extra = 900) => { await quieta(); const n = await A.evalua('(titulo.textContent + " " + texto.textContent).trim().split(/\\s+/).length'); await A.w(n * 330 + extra); };
@@ -50,13 +52,14 @@ try {
   const desliza = async (id, a, ms) => { const p = await J(`__pieza.motores.propio.enPesita("${id}")`), [l, m, de] = await J(`[__pieza.motores.propio.largoPx(), __pieza.motores.propio.BRAZOS.${id}.max, __pieza.E.${id}]`); await lleva(p, [p[0] + (a - de) / m * l, p[1]], ms); };
   await desliza("jinete_500", 200, 1300); await A.w(1100); await desliza("jinete_10", 5.4, 1000); await A.w(900); await desliza("jinete_10", 7.1, 900); await llega("lee_masa", 40000); marca("lee-masa"); await lee(1300); v = await deVerdad("jinete_10"); await pone(v); await toca("#sigue"); await llega("compara_masa"); marca("compara-masa"); await lee(2600); await toca("#sigue"); await llega("fin"); marca("fin"); await lee(1800); await toca("#sigue"); await A.w(2600);
 } catch (e) { errores.push(String(e.message || e)); console.log("  MAL se cortó en", await paso().catch(() => "?"), e.message); }
-marca("termina"); vivo = false; const seg = (Date.now() - t0) / 1000; await A.w(200);
-const audio = await A.evalua(`new Promise((ok) => { const g = window.__graba; if (!g) return ok(""); g.onstop = () => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1]); f.readAsDataURL(new Blob(window.__trozos)); }; g.stop(); })`), desde = await A.evalua("window.__audioDesde || 0"), vibra = await J("window.__vibraciones || []");
+marca("termina"); vivo = false; await A.cdp("Page.stopScreencast"); const seg = (Date.now() - t0) / 1000; await A.w(200);
+const audio = await A.evalua(`new Promise((ok) => { const g = window.__graba; if (!g) return ok(""); g.onstop = () => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1]); f.readAsDataURL(new Blob(window.__trozos)); }; g.stop(); })`), desde = await A.evalua("window.__audioDesde || 0"), vibra = await J("window.__vibraciones || []"), cuando = await J("window.__cuando");
 if (audio) writeFileSync(join(SALIDA, "audio.webm"), Buffer.from(audio, "base64"));
 ok2(!A.consola.filter((x) => /ERROR|error|HTTP/.test(x)).length, "sin errores en la consola " + A.consola.slice(0, 3).join(" | ")); ok2(!!audio, "el sonido se grabó"); ok2(vibra.length > 3, `vibró ${vibra.length} veces`); A.cerrar();
 function ok2(c, t) { console.log(c ? "  ok " : "  MAL", t); if (!c) errores.push(t); }
 
 writeFileSync(join(SALIDA, "lista.txt"), cuadros.map((c, k) => `file 'cuadros/${c.f}'\nduration ${Math.max(0.005, ((cuadros[k + 1]?.t ?? c.t + 200) - c.t) / 1000).toFixed(4)}`).join("\n"));
+writeFileSync(join(SALIDA, "sonidos.json"), JSON.stringify(cuando.map(([t, q, x]) => ({ s: +((t - cuadros[0].t) / 1000).toFixed(2), [q]: x }))).replaceAll("},", "},\n"));
 writeFileSync(join(SALIDA, "marcas.json"), JSON.stringify(marcas.map((m) => ({ n: m.n, s: +((m.t - cuadros[0].t) / 1000).toFixed(2) })), null, 1));
 const corre = (...a) => { const r = spawnSync("ffmpeg", ["-y", "-v", "error", ...a], { cwd: SALIDA, encoding: "utf8" }); if (r.status) { errores.push("ffmpeg"); console.log("  MAL ffmpeg", (r.stderr || "").slice(0, 400)); } };
 const corrido = desde ? (desde - cuadros[0].t) / 1000 : 0;

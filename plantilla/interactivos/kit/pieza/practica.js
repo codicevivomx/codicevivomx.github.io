@@ -21,6 +21,7 @@
 // Avisa a los demás conectores, si los tienen: alEntrar(v, id) antes de escribir el paso, dice(v, s) si quiere cambiar lo escrito, boton(v) si el botón es suyo, alPaso(v, id) al entrar a un paso, alTexto() cuando cambia lo escrito (el hueco para dibujar es otro).
 import { compilar } from "../condicion.js";
 import { crearTlamatini } from "../guiame.js";
+import { alTocar } from "./marca.js";
 import { hojaDe, redondo } from "./hoja.js";
 
 const CALMA_MS = 3600, AVISO_MS = 2600;
@@ -60,7 +61,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
   function opciones() {
     const caja = P.$("opciones"); if (!caja) return;
     const o = actual().v.opciones || []; caja.hidden = !o.length;
-    caja.replaceChildren(...o.map((/** @type {string} */ t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => responder(t)); return b; }));
+    caja.replaceChildren(...o.map((/** @type {string} */ t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; alTocar(b, () => responder(t)); return b; }));
   }
   function entra(/** @type {number} */ n) {
     i = n; desde = 0; const { v, motor, p } = actual(); for (const x of v.desvia) x.desde = 0;
@@ -95,8 +96,8 @@ export const conPractica = () => (/** @type {any} */ P) => {
     guardado = true; escribir(P.estado());                                // se ve al tocar; si no se pudo, el botón regresa
     if (!(await C.guardar(hojaDe(P, T)))) { guardado = false; escribir(P.estado()); }
   }
-  P.$("sigue").addEventListener("click", () => { const v = actual().v; if (v.boton_hace === "guardar") guardar(); else if (!pregunta("boton", v)) sigue(); });
-  P.$("sigue2").addEventListener("click", otraVez);
+  alTocar(P.$("sigue"), () => { const v = actual().v; if (v.boton_hace === "guardar") guardar(); else if (!pregunta("boton", v)) sigue(); });
+  alTocar(P.$("sigue2"), otraVez);
 
   // el aviso: se ve un rato y se va. «Guardado» no tapa nada: lo dice el botón del cuaderno, que se pone verde
   const nota = P.$("aviso");
