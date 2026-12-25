@@ -28,6 +28,8 @@ const MEDIR = `(() => { const r = (x) => x.getBoundingClientRect(), g = r(docume
 const LETREROS = `(() => { const e = document.getElementById("escena").getBoundingClientRect(), o = document.querySelector(".ocular-caja").getBoundingClientRect(), izq = o.right <= e.left + 1 ? o.right : 0, c = [...document.querySelectorAll(".rotulo-frasco")].filter((x) => x.getClientRects().length).map((x) => { const r = x.getBoundingClientRect(); return { n: x.textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }), mal = [];
   c.forEach((a, i) => { if (a.l < izq - 0.5 || a.r > e.right + 0.5 || a.t < e.top - 0.5 || a.b > e.bottom + 0.5) mal.push(a.n + " se sale"); for (const b of c.slice(i + 1)) if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5) mal.push(a.n + " encima de " + b.n); });
   return JSON.stringify({ n: c.length, mal }); })()`;
+const ORILLAS = `(() => { const e = document.getElementById("escena").getBoundingClientRect(), d = document.querySelector("#escena canvas").getBoundingClientRect(), o = document.querySelector(".ocular-caja").getBoundingClientRect(), i = o.right <= e.left + e.width / 2 ? o.right : 0, n = (x) => Math.round(x * 10) / 10;
+  return JSON.stringify({ izq: n(e.left - i), der: n(innerWidth - e.right), dibujoIzq: n(d.left - i), dibujoDer: n(innerWidth - d.right) }); })()`;
 
 for (const [ancho, alto, dpr, movil] of ANCHOS) for (const [pieza, url] of PIEZAS) {
   const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8068 });
@@ -40,10 +42,12 @@ for (const [ancho, alto, dpr, movil] of ANCHOS) for (const [pieza, url] of PIEZA
         const g = document.getElementById("b-guardar"); g.hidden = false; g.classList.add("principal"); await new Promise((r) => setTimeout(r, 400)); return true; })()`);
       const n = `${ancho}-${pieza}${letra === "si" ? "-letra" : ""}`;
       if (letra === "no") {
-        const lista = pistasDe(pieza), r = JSON.parse(await A.evalua(`(() => { const p = document.getElementById("pista"), antes = p.textContent, alto = parseFloat(getComputedStyle(p).lineHeight), e = document.getElementById("escena").getBoundingClientRect(); const largas = ${JSON.stringify(lista)}.filter((t) => { p.textContent = t; return p.getBoundingClientRect().height > alto * 2 + 1; }); p.textContent = antes; return JSON.stringify({ largas, izq: e.left, der: innerWidth - e.right }); })()`));
+        const lista = pistasDe(pieza), r = JSON.parse(await A.evalua(`(() => { const p = document.getElementById("pista"), antes = p.textContent, alto = parseFloat(getComputedStyle(p).lineHeight); const largas = ${JSON.stringify(lista)}.filter((t) => { p.textContent = t; return p.getBoundingClientRect().height > alto * 2 + 1; }); p.textContent = antes; return JSON.stringify({ largas }); })()`));
         ok(lista.length >= 8 && !r.largas.length, `las ${lista.length} pistas caben en dos renglones${r.largas.length ? ": " + r.largas.join(" | ") : ""}`);
-        ok((r.izq < 0.5 || !movil) && r.der < 0.5, `la mesa llega a ${movil ? "las dos orillas" : "la orilla derecha"} (${movil ? r.izq.toFixed(1) + " y " : ""}${r.der.toFixed(1)} px)`);
       }
+      // la mesa llega a sus dos orillas con letra normal y con letra grande (25 dic: solo se medía con la normal, y a 360 con la grande quedaba una franja a cada lado).
+      // Se mide el dibujo, no solo su caja. En PC la orilla izquierda es la del ocular
+      const o = JSON.parse(await A.evalua(ORILLAS)); ok([o.izq, o.der, o.dibujoIzq, o.dibujoDer].every((x) => Math.abs(x) < 0.5), `la mesa y su dibujo llegan a las dos orillas ${JSON.stringify(o)}`);
       for (const abierto of [false, true]) {
         await A.evalua(`(async () => { document.getElementById("alternativos").open = ${abierto}; await new Promise((r) => setTimeout(r, 900)); if (${abierto}) scrollTo(0, document.documentElement.scrollHeight); await new Promise((r) => setTimeout(r, 200)); return true; })()`);
         const m = JSON.parse(await A.evalua(MEDIR));
