@@ -58,6 +58,7 @@
 - **Turno del 24 dic, 19:07:** sonido (con Chrome callado), mechero, balanza y avisos, bien. La × de los cajones dio 27 fallas de la prueba, no del cajón: corregida.
 - **En la fila:** cajones, página de Ollin (hielo), mechero, balanza y Tlahcuilo, desde la copia aparte (f473a3bb kit, f2ece074 hielo). Si pasan, se suben a `integracion/ronda-4`.
 - **Pedidos de G al kit (escritos en `biblioteca-d-ollin3`, sin subir y sin ver en Chrome):** el aviso no se pone sobre la pieza que señala la flecha; a 360 px «Arquímedes» cabe en las vistas; el título de los cajones deja lugar a la ×. Falta correr `paneles` con prensa-jeringas a 360, 390 y 433.
+- **Por decidir (lo pidió G):** en PC la lista de pasos de Guíame lleva letra de 11 px y corta los nombres (`kit/demo.css`, `.pasos-lista li`). Propuesta: solo el número, más grande, y el nombre al pasar el mouse. Cambia el aspecto de todas las piezas: no se hace sin el sí de Gato.
 - **Pellizco con un dedo sobre la pieza (lo halló G):** balanza, termómetro, estereoscopio y microscopio no preguntan por `CAM.pasando()`; avisados C, E, B y A. Leído en el código, sin probar.
 - **Después:** unir `conectar/separacion` (0ec3e12f; C la vio a 412): anotar `separacion/mesa.js` en CONECTADAS, contar cuadros vacíos y verla a 360.
 - **Manos, izquierda y derecha (decisión de Gato, 24 dic):** la malla es una izquierda. Lo corrige A en `kit/manos.js`, en rama suya, sin tocar mallas y con prueba automática. D lo une cuando A avise con su commit y le dice a todos que lo tomen. Nadie más voltea manos en su pieza.
