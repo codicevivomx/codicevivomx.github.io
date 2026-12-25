@@ -7,7 +7,8 @@ import { writeFileSync } from "node:fs";
 import { Worker, isMainThread, parentPort } from "node:worker_threads";
 import { fileURLToPath } from "node:url";
 import { esfera, elipsoide, tramo, mechon, caja, anillo, une, quita, comun, espejo, engorda, arruga, coloca, malla, limitar } from "./volumen.mjs";
-const COMPLETO = !!process.env.PERSONAJES;
+//     PERSONAJES=1 ASPECTOS=1 node …/alumno.mjs <salida>          → además, más fino y con datos para la textura: color b = qué pieza de tela, a = qué tan a la punta del mechón; TEXCOORD_0 = hacia dónde corre el cabello
+const COMPLETO = !!process.env.PERSONAJES, FINO = COMPLETO && !!process.env.ASPECTOS;
 export const PARTE = { piel: 0, pelo: 1, ropa: 2, puno: 3, pantalon: 4, tenis: 5, suela: 6, cordon: 7, extra: 8 };
 const { sin, cos, atan2, hypot, exp, PI } = Math;
 const suma = (a, b, t = 1) => a.map((v, i) => v + b[i] * t), cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unidad = (a) => { const l = hypot(...a); return a.map((v) => v / l); };
@@ -68,6 +69,10 @@ const casco = (e = 1) => elipsoide([0, 0.79, -0.014], [0.176 * e, 0.162 * e, 0.1
 const hebras = (n, h) => (x, y, z) => { const a = atan2(z + 0.02, x); return h * onda(a, n, 3 * y) * limitar((0.96 - y) * 9); };
 const abre = (y = 0.7, r = [0.148, 0.128, 0.16], z = 0.165) => elipsoide([0, y, z], r);              // el hueco de la cara
 const melena = (puntos, radios, k = 0.012) => mechon(puntos, radios, k);
+// en fino, el cabello de encima no es un casco liso: son mechones que caen de la raya (o que van al chongo)
+const sobre = (a, t, s = 1) => [s * 0.172 * cos(a) * sin(t), 0.79 + 0.157 * cos(a) * cos(t), -0.014 + 0.163 * sin(a)], pasosDe = (n, a, b, f) => Array.from({ length: n }, (_, i) => f(a + (b - a) * i / (n - 1)));
+const cascoRaya = !FINO ? casco(0.985) : une(0.007, casco(0.955), ...[1, -1].flatMap((s) => [-1.2, -0.92, -0.62, -0.32, -0.03, 0.25, 0.52, 0.8].map((a, i) => melena(pasosDe(6, 0.02, 1.95, (t) => sobre(a + 0.05 * sin(t * 3 + i * 2 + s), t, s)), [0.006, 0.021, 0.027, 0.028, 0.026, 0.018], 0.008))));
+const cascoChongo = !FINO ? casco() : une(0.007, casco(0.965), ...Array.from({ length: 19 }, (_, i) => { const a = i / 19 * 2 * PI; return melena(pasosDe(6, 0.24, 1.95, (t) => { const b = a + 0.07 * sin(t * 2.6 + i * 1.7); return [0.174 * sin(t) * cos(b), 0.79 + 0.16 * cos(t), -0.014 + 0.166 * sin(t) * sin(b)]; }), [0.009, 0.02, 0.028, 0.031, 0.029, 0.02], 0.008); }));
 const PEINADOS = {
   // rizos: bolitas revueltas sobre la cabeza, más grandes arriba
   rizos: {
@@ -87,7 +92,7 @@ const PEINADOS = {
   // raya en medio y trenza atrás
   trenza: {
     partes: [
-      [arruga(quita(0.022, casco(0.985), abre(0.682, [0.146, 0.136, 0.16]), elipsoide([0, 0.62, -0.02], [0.13, 0.085, 0.11])), (x, y, z) => hebras(15, 0.0022)(x, y, z) - 0.006 * exp(-((x / 0.006) ** 2)) * limitar((y - 0.86) * 20)), "cabeza", [[-0.2, 0.62, -0.21], [0.2, 1.0, 0.2]], 0.0105],
+      [arruga(quita(0.022, cascoRaya, abre(0.682, [0.146, 0.136, 0.16]), elipsoide([0, 0.62, -0.02], [0.13, 0.085, 0.11])), (x, y, z) => hebras(15, 0.0022)(x, y, z) - 0.006 * exp(-((x / 0.006) ** 2)) * limitar((y - 0.86) * 20)), "cabeza", [[-0.2, 0.62, -0.21], [0.2, 1.0, 0.2]], 0.0105],
       ...[1, -1].map((s) => [mechon([[s * 0.012, 0.938, 0.05], [s * 0.062, 0.903, 0.12], [s * 0.128, 0.835, 0.108], [s * 0.163, 0.755, 0.05], [s * 0.158, 0.69, 0.012]], [0.012, 0.026, 0.026, 0.02, 0.004], 0.01), "cabeza", [[s > 0 ? -0.02 : -0.2, 0.67, -0.03], [s > 0 ? 0.2 : 0.02, 0.98, 0.17]], 0.0095]),
       ...Array.from({ length: 7 }, (_, i) => { const y = 0.7 - i * 0.034, s = i % 2 ? 1 : -1, r = 0.037 - 0.0022 * i; return [elipsoide([s * 0.011, y, -0.158 - 0.012 * Math.min(i, 3)], [r, 0.027, r * 0.86]), "cabeza", [[-0.07, 0.42, -0.26], [0.07, 0.75, -0.09]], 0.0115]; }),
       [mechon([[0, 0.452, -0.19], [0.006, 0.425, -0.195], [0, 0.385, -0.185]], [0.014, 0.024, 0.003], 0.008), "cabeza", [[-0.05, 0.36, -0.24], [0.05, 0.48, -0.14]], 0.0095],
@@ -97,7 +102,7 @@ const PEINADOS = {
   // chongo alto, fleco de lado y la frente despejada
   chongo: {
     partes: [
-      [une(0.012, arruga(quita(0.026, casco(), abre(0.7, [0.15, 0.142, 0.165]), elipsoide([0, 0.62, -0.05], [0.12, 0.085, 0.13])), hebras(17, 0.003)),
+      [une(0.012, arruga(quita(0.026, cascoChongo, abre(0.7, [0.15, 0.142, 0.165]), elipsoide([0, 0.62, -0.05], [0.12, 0.085, 0.13])), hebras(17, 0.003)),
         mechon([[0.156, 0.79, 0.04], [0.165, 0.735, 0.036], [0.157, 0.68, 0.05]], [0.018, 0.013, 0.003], 0.006),
         mechon([[-0.156, 0.79, 0.036], [-0.165, 0.74, 0.032], [-0.158, 0.695, 0.044]], [0.016, 0.011, 0.003], 0.006)), "cabeza", [[-0.2, 0.62, -0.2], [0.2, 1.0, 0.2]], 0.0105],
       // el fleco va en mechones sueltos: entre uno y otro queda su línea de tinta
@@ -138,9 +143,10 @@ if (COMPLETO) {
   // la bata: abierta al frente, abajo hueca, con su manga hasta la muñeca
   const abierta = (x, y, z) => z < 0 ? 1 : Math.abs(x) - (0.017 + 0.1 * Math.max(0, 0.42 - y) + 0.42 * Math.max(0, y - 0.5)), falda = (g) => (x, y, z) => { const k = limitar((0.47 - y) / 0.26), a = 0.124 + 0.036 * k - g, b = 0.106 + 0.03 * k - g; return (hypot(x / a, (z - 0.002) / b) - 1) * b; };
   const fuera = une(0.03, engorda(torso, 0.018), comun(0.01, falda(0), (x, y) => Math.max(0.215 - y, y - 0.47))), dentro = une(0.03, engorda(torso, 0.006), comun(0.004, falda(0.012), (x, y) => Math.max(0.2 - y, y - 0.47)));
-  const bata = arruga(quita(0.006, fuera, dentro, abierta), (x, y, z) => 0.0022 * exp(-(((y - 0.27) / 0.06) ** 2)) * sin(atan2(z, x) * 11)), solapa = (x, y, z) => comun(0.003, engorda(torso, 0.026), caja([0.052 + 0.32 * (y - 0.53), y, 0.08], [0.02 * limitar((y - 0.445) / 0.08) + 0.001, 0.2, 0.09], 0.001))(x, y, z);
-  const mangaBata = arruga(une(0.02, tramo(HOMBRO, CODO, 0.055, 0.05), tramo(CODO, suma(MUNECA, DA, 0.004), 0.049, 0.043)), (x, y, z) => { const d = hypot(x - CODO[0], y - CODO[1], z); return 0.003 * exp(-((d / 0.045) ** 2)) * onda(y, 150, x * 40); });
+  const bata = arruga(quita(0.006, fuera, dentro, abierta), (x, y, z) => FINO ? 0.0062 * limitar((0.45 - y) / 0.2) * sin(atan2(z, x) * 9 + 1.2 * sin(y * 14)) + 0.003 * exp(-(((y - 0.45) / 0.045) ** 2)) * sin(y * 130 + atan2(z, x) * 5) : 0.0022 * exp(-(((y - 0.27) / 0.06) ** 2)) * sin(atan2(z, x) * 11)), solapa = (x, y, z) => comun(0.003, engorda(torso, 0.026), caja([0.052 + 0.32 * (y - 0.53), y, 0.08], [0.02 * limitar((y - 0.445) / 0.08) + 0.001, 0.2, 0.09], 0.001))(x, y, z);
+  const mangaBata = arruga(une(0.02, tramo(HOMBRO, CODO, 0.055, 0.05), tramo(CODO, suma(MUNECA, DA, 0.004), 0.049, 0.043)), (x, y, z) => { const d = hypot(x - CODO[0], y - CODO[1], z); return (FINO ? 0.0052 : 0.003) * exp(-((d / (FINO ? 0.062 : 0.045)) ** 2)) * onda(y, FINO ? 118 : 150, x * 40); });
   const botones = une(0, ...[0.475, 0.42, 0.365].map((y) => elipsoide([-0.034, y, 0.104 + (0.475 - y) * 0.09], [0.0075, 0.0075, 0.005]))), bolsillo = comun(0.004, engorda(fuera, 0.006), caja([0.082, 0.345, 0.1], [0.032, 0.03, 0.07], 0.012));
+  mangaBata.tela = 4; bolsillo.tela = 5; bata.tela = 6; botones.tela = 7;
   EXTRAS.bata = [[bata, "bata", ["raiz", "pecho", "muslo_i", "muslo_d"], [[-0.18, 0.19, -0.16], [0.18, 0.66, 0.16]], 0.0092], [comun(0.002, solapa, (x, y) => Math.max(0.44 - y, y - 0.6)), "bata", ["pecho"], [[0, 0.42, 0], [0.12, 0.62, 0.14]], 0.0072, "par"], [mangaBata, "bata", ["clavicula", "brazo", "antebrazo"], [[0.02, 0.27, -0.09], [0.3, 0.65, 0.13]], 0.0105, "par"], [bolsillo, "bata", ["raiz"], [[0.03, 0.3, 0.04], [0.13, 0.39, 0.16]], 0.0085, "par"], [botones, "pantalon", ["raiz", "pecho"], [[-0.05, 0.35, 0.08], [-0.02, 0.49, 0.13]], 0.0045]];
 }
 
@@ -182,7 +188,19 @@ function pesos(huesos, x, y, z) {
 }
 
 // ---------------------------------------------------------------- armado
+mangas.tela = 1; bolsa.tela = 2; capucha.tela = 3;
+/** Hacia dónde corre el cabello en un punto: ángulo alrededor de su mechón o de su rizo (así las hebras siguen la forma) y qué tan a la punta va. */
+function hebra(f, x, y, z) {
+  if (f.curvas) {
+    let mejor = null; for (const C of f.curvas) for (let i = 1; i < C.P.length; i++) { const a = C.P[i - 1], b = C.P[i], d = b.map((v, e) => v - a[e]), t = limitar(((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2)), q = [x - a[0] - d[0] * t, y - a[1] - d[1] * t, z - a[2] - d[2] * t], l = hypot(...q) - C.R[i - 1] - (C.R[i] - C.R[i - 1]) * t; if (!mejor || l < mejor.l) mejor = { l, C, i, t, q }; }
+    const { C, i, t, q } = mejor; if (!C.N) { C.N = []; let n = null; for (let k = 1; k < C.P.length; k++) { const d = unidad(C.P[k].map((v, e) => v - C.P[k - 1][e])); n ||= cruz(d, Math.abs(d[1]) < 0.8 ? [0, 1, 0] : [1, 0, 0]); n = unidad(n.map((v, e) => v - d[e] * (n[0] * d[0] + n[1] * d[1] + n[2] * d[2]))); C.N[k] = [n, cruz(d, n)]; } }
+    const [n, m] = C.N[i], c = q[0] * n[0] + q[1] * n[1] + q[2] * n[2], s = q[0] * m[0] + q[1] * m[1] + q[2] * m[2], h = hypot(c, s) || 1; return [c / h, s / h, (i - 1 + t) / (C.P.length - 1)];
+  }
+  if (f.bolas) { let m = null; f.bolas.forEach((b, i) => { const l = hypot(x - b[0], y - b[1], z - b[2]) - b[3]; if (!m || l < m.l) m = { l, b, i }; }); const e = unidad([sin(m.i * 12.9), cos(m.i * 7.3), sin(m.i * 3.1 + 1)]), q = unidad([x - m.b[0], y - m.b[1], z - m.b[2]]), a = 2 * Math.acos(limitar(q[0] * e[0] + q[1] * e[1] + q[2] * e[2], -1, 1)); return [cos(a), sin(a), 0.5]; }
+  const a = atan2(z + 0.014, y - 0.75); return [cos(a), sin(a), 0.5];
+}
 function pieza(M, [f, parte, huesos, c, paso, par], todo) {
+  if (FINO) paso *= parte === "pelo" || parte === "piel" ? 0.72 : 0.8;
   for (const l of par ? ["i", "d"] : [""]) {
     const g = l === "d" ? espejo(f) : f, H = l ? huesos.map((h) => (h in INDICE ? h : `${h}_${l}`)) : huesos;
     let k = c || (() => { const a = suma(MUNECA, [-0.1, -0.2, -0.1]), b = suma(MUNECA, [0.16, 0.06, 0.15]); return [a, b]; })();
@@ -192,20 +210,21 @@ function pieza(M, [f, parte, huesos, c, paso, par], todo) {
     for (let v = 0; v < m.p.length; v += 3) {
       const [x, y, z] = [m.p[v], m.p[v + 1], m.p[v + 2]], [nx, ny, nz] = [m.n[v], m.n[v + 1], m.n[v + 2]];
       const cerca = f === mangas ? dos(f) : todo; let ao = 0; for (const [h, w] of [[0.012, 0.3], [0.03, 0.35], [0.06, 0.35]]) ao += w * limitar(1 - cerca(x + nx * h, y + ny * h, z + nz * h) / h);
-      M.c.push(PARTES[parte] * 16, Math.round(255 * (1 - limitar(ao))), 0, 255);
+      const q0 = FINO && parte === "pelo" ? hebra(f, x, y, z) : null; if (FINO) M.t.push(q0 ? q0[0] : 0, q0 ? q0[1] : 0);
+      M.c.push(PARTES[parte] * 16, Math.round(255 * (1 - limitar(ao))), FINO ? (f.tela || 0) * 16 : 0, q0 ? Math.round(255 * limitar(q0[2])) : 255);
       const w = pesos(H, x, y, z); while (w.length < 4) w.push([0, 0]);
       const q = w.map(([, p]) => Math.round(p * 255)); q[0] += 255 - q.reduce((a, s) => a + s, 0); M.j.push(...w.map(([i]) => i)); M.w.push(...q);
     }
   }
 }
-const nueva = () => ({ p: [], n: [], c: [], j: [], w: [], i: [] });
+const nueva = () => ({ p: [], n: [], c: [], j: [], w: [], i: [], t: [] });
 const dos = (f) => une(0, f, espejo(f));
 const TODO = une(0, cara, cuello, sudadera, dos(mangas), bolsa, capucha, cintura, dos(muneca), pantalon, dos(dobladillo), dos(tenis), dos(suela), dos(mano), ...dedos.map(dos));
 
 function escribir(ruta, mallas) {
   const trozos = [], vistas = [], acc = []; let n = 0;
   const mete = (arr, comp, tipo, objetivo, norma, conMin) => {
-    const b = Buffer.from(arr.buffer, arr.byteOffset, arr.byteLength), k = { SCALAR: 1, VEC3: 3, VEC4: 4, MAT4: 16 }[tipo];
+    const b = Buffer.from(arr.buffer, arr.byteOffset, arr.byteLength), k = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[tipo];
     vistas.push({ buffer: 0, byteOffset: n, byteLength: b.length, ...(objetivo ? { target: objetivo } : {}) });
     const a = { bufferView: vistas.length - 1, componentType: comp, count: arr.length / k, type: tipo, ...(norma ? { normalized: true } : {}) };
     if (conMin) { a.min = [9, 9, 9]; a.max = [-9, -9, -9]; for (let i = 0; i < arr.length; i++) { a.min[i % 3] = Math.min(a.min[i % 3], arr[i]); a.max[i % 3] = Math.max(a.max[i % 3], arr[i]); } }
@@ -215,7 +234,7 @@ function escribir(ruta, mallas) {
   HUESOS.forEach(([, padre], i) => { if (padre) (nodos[INDICE[padre]].children ||= []).push(i); });
   const inv = new Float32Array(HUESOS.flatMap(([, , p]) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -p[0], -p[1], -p[2], 1])), ibm = mete(inv, 5126, "MAT4");
   const meshes = Object.entries(mallas).map(([nombre, M]) => ({ name: nombre, primitives: [{ material: 0, indices: mete(new Uint32Array(M.i), 5125, "SCALAR", 34963), attributes: {
-    POSITION: mete(new Float32Array(M.p), 5126, "VEC3", 34962, false, true), NORMAL: mete(new Float32Array(M.n), 5126, "VEC3", 34962), COLOR_0: mete(new Uint8Array(M.c), 5121, "VEC4", 34962, true), JOINTS_0: mete(new Uint8Array(M.j), 5121, "VEC4", 34962), WEIGHTS_0: mete(new Uint8Array(M.w), 5121, "VEC4", 34962, true) } }] }));
+    POSITION: mete(new Float32Array(M.p), 5126, "VEC3", 34962, false, true), NORMAL: mete(new Float32Array(M.n), 5126, "VEC3", 34962), COLOR_0: mete(new Uint8Array(M.c), 5121, "VEC4", 34962, true), ...(FINO ? { TEXCOORD_0: mete(new Float32Array(M.t), 5126, "VEC2", 34962) } : {}), JOINTS_0: mete(new Uint8Array(M.j), 5121, "VEC4", 34962), WEIGHTS_0: mete(new Uint8Array(M.w), 5121, "VEC4", 34962, true) } }] }));
   const base = nodos.length; meshes.forEach((m, i) => nodos.push({ name: m.name, mesh: i, skin: 0 }));
   const json = { asset: { version: "2.0", generator: "alumno.mjs" }, scene: 0, scenes: [{ nodes: [0, ...meshes.map((_, i) => base + i)] }], nodes: nodos, meshes, skins: [{ joints: HUESOS.map((_, i) => i), inverseBindMatrices: ibm, skeleton: 0 }], materials: [{ name: "alumno" }], accessors: acc, bufferViews: vistas, buffers: [{ byteLength: n }] };
   let j = Buffer.from(JSON.stringify(json)); j = Buffer.concat([j, Buffer.alloc((4 - j.length % 4) % 4, 32)]); const bin = Buffer.concat(trozos), cab = (a, b) => { const x = Buffer.alloc(8); x.writeUInt32LE(a, 0); x.writeUInt32LE(b, 4); return x; }, ini = Buffer.alloc(12);
@@ -236,7 +255,7 @@ if (!isMainThread) {
     const w = new Worker(new URL(import.meta.url)); w.on("error", mal);
     w.on("message", ([i, M]) => { if (i >= 0) hechas[i] = M; if (sig < TAREAS.length) w.postMessage(sig++); else { w.terminate(); ok(); } });
   })));
-  TAREAS.forEach(([n], i) => { const A = mallas[n] ||= nueva(), M = hechas[i], b = A.p.length / 3; for (const k of ["p", "n", "c", "j", "w"]) for (const v of M[k]) A[k].push(v); for (const v of M.i) A.i.push(b + v); });
+  TAREAS.forEach(([n], i) => { const A = mallas[n] ||= nueva(), M = hechas[i], b = A.p.length / 3; for (const k of ["p", "n", "c", "j", "w", "t"]) for (const v of M[k]) A[k].push(v); for (const v of M.i) A.i.push(b + v); });
   escribir(salida, mallas);
   for (const [n, m] of Object.entries(mallas)) console.log(n, m.i.length / 3, "triángulos");
 }
