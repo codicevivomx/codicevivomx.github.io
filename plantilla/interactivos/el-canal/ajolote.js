@@ -53,7 +53,7 @@ export function crearAjolote(uniformes) {
       tubo(curva3(b0, nudo, f), (k) => (mezcla(0.145, 0.085, k) + 0.016 * Math.exp(-Math.pow((k - 0.5) * 9, 2))) * Math.sqrt(Math.max(0.001, 1 - Math.pow(Math.max(0, k - 0.82) / 0.18, 2))), s, 2, { M: 7, N: 9, peso: () => 1 }); }
     for (let i = desde; i < pos.length / 3; i++) dato[i * 4 + 3] = ex; }
   // ojos chicos, sin párpados que se noten
-  for (const l of [1, -1]) { const base = pos.length / 3, c = V(cx(1.75), l * 1.43, 1.74), r = 0.255, eje = V(0.5, l * 0.8, 0.33).normalize(), e1 = V(0, 0, 1).cross(eje).normalize(), e2 = eje.clone().cross(e1); for (let i = 0; i <= 14; i++) for (let j = 0; j <= 18; j++) { const a = (i / 14) * Math.PI, b = (j / 18) * 6.2832, n = eje.clone().multiplyScalar(Math.cos(a)).addScaledVector(e1, Math.sin(a) * Math.cos(b)).addScaledVector(e2, Math.sin(a) * Math.sin(b)); punto(c.x + n.x * r, c.y + n.y * r, c.z + n.z * r, 1.75, 3, i / 14, 0); }
+  for (const l of [1, -1]) { const base = pos.length / 3, c = V(cx(1.75), l * 1.43, 1.74), r = 0.255, eje = V(0.66, l * 0.64, 0.38).normalize(), e1 = V(0, 0, 1).cross(eje).normalize(), e2 = eje.clone().cross(e1); for (let i = 0; i <= 14; i++) for (let j = 0; j <= 18; j++) { const a = (i / 14) * Math.PI, b = (j / 18) * 6.2832, n = eje.clone().multiplyScalar(Math.cos(a)).addScaledVector(e1, Math.sin(a) * Math.cos(b)).addScaledVector(e2, Math.sin(a) * Math.sin(b)); punto(c.x + n.x * r, c.y + n.y * r, c.z + n.z * r, 1.75, 3, i / 14, 0); }
     for (let i = 0; i < 14; i++) for (let j = 0; j < 18; j++) { const a = base + i * 19 + j, b = a + 19; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
 
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("aPlega", new THREE.Float32BufferAttribute(plega, 3)); g.setAttribute("aD", new THREE.Float32BufferAttribute(dato, 4)); g.setIndex(idx); g.computeVertexNormals();
@@ -77,7 +77,7 @@ void main() { vec3 P = vP, N = normalize(vN), V = normalize(P - cameraPosition);
   float m = mix(nube(qb * 1.35 + 3.), nube(qa * 1.35 + 3.), lomo), f = mix(nube(qb * 4.2), nube(qa * 4.2), lomo), g = mix(ruido(qb * 9.), ruido(qa * 9.), lomo), chica = mix(ruido(qb * 4.9 + 9.), ruido(qa * 4.9 + 9.), lomo);
   vec3 col = mix(vec3(.30, .245, .15), vec3(.43, .36, .215), f);
   float mancha = smoothstep(.475, .60, m + (g - .5) * .20 + (f - .5) * .10); col = mix(col, vec3(.080, .066, .050), mancha * .84);                     // manchas grandes, de orilla deshecha
-  col = mix(col, vec3(.10, .082, .058), smoothstep(.70, .79, chica) * .62 * (1. - mancha)); col += vec3(.24, .215, .12) * smoothstep(.80, .93, mix(ruido(qb * 12.), ruido(qa * 12.), lomo)) * .55 * (.4 + .6 * mancha);      // pecas oscuras y puntitos claros
+  col = mix(col, vec3(.10, .082, .058), smoothstep(.70, .79, chica) * .62 * (1. - mancha)); col += vec3(.24, .215, .12) * smoothstep(.80, .93, mix(ruido(qb * 12.), ruido(qa * 12.), lomo)) * .32 * (.4 + .6 * mancha);      // pecas oscuras y puntitos claros
   col = mix(col, vec3(.44, .40, .30), smoothstep(-.15, -.85, vD.w) * .60 * step(vD.y, .5));                                                                                                  // la panza, más clara
   float brillo = .55, moja = 1., gr = grano(q), e = .028; vec2 dg = vec2(gr - grano(q + vec2(e, 0.)), gr - grano(q + vec2(0., e))); vec3 dn = mix(vec3(dg.x, 0., dg.y), vec3(dg, 0.), lomo);
   if (vD.y < .5) {
@@ -87,7 +87,7 @@ void main() { vec3 P = vP, N = normalize(vN), V = normalize(P - cameraPosition);
     col *= mix(1., .74, smoothstep(12., 16., s) * smoothstep(.4, .9, abs(vD.w))); float raya = smoothstep(.55, 1., sin(vL.z * 9. + vL.x * 2.6 + f * 5.)) * smoothstep(13., 16., s) * smoothstep(.35, .8, abs(vD.w)); col *= 1. - .16 * raya;      // la aleta, con sus radios
     float na = distance(vec3(vL.x, abs(vL.y), vL.z), vec3(4.72, .52, 1.27)); col *= 1. - .88 * smoothstep(.095, .055, na); col *= 1. + .16 * smoothstep(.17, .11, na) * smoothstep(.07, .11, na);                                       // las narinas
     float ce = distance(vec3(vL.x, abs(vL.y), vL.z), vec3(3.25, 1.43, 1.74)); col *= mix(.52, 1., smoothstep(.25, .40, ce));                                                                                                       // el hueco del ojo
-    N = normalize(N + dn * 3.4 * cerca + (vec3(ruido(q * 5.), ruido(q * 5. + 4.), ruido(q * 5. + 8.)) - .5) * .13); }
+    N = normalize(N + dn * 1.6 * cerca + (vec3(ruido(q * 5.), ruido(q * 5. + 4.), ruido(q * 5. + 8.)) - .5) * .13); }
   else if (vD.y < 1.5) { float fil = step(1.2, vD.y), t = clamp((vD.y - 1.3) / .15, 0., 1.); vec3 tallo = mix(col * .95, vec3(.23, .10, .075), .35 + .35 * vD.z), roja = mix(vec3(.17, .045, .048), vec3(.40, .105, .095), t * (.55 + .45 * g)); col = mix(tallo, roja, fil); brillo = mix(.4, .10, fil); moja = 1. - fil * .8;
     N = normalize(N + dn * 2. * cerca * (1. - fil)); col += vec3(.17, .035, .03) * uAbre * fil * t * .45; }
   else if (vD.y < 2.5) { col = mix(col, vec3(.40, .34, .23), .30 * vD.z * smoothstep(.2, .9, vD.z)); N = normalize(N + dn * 3. * cerca); }
@@ -97,7 +97,7 @@ void main() { vec3 P = vP, N = normalize(vN), V = normalize(P - cameraPosition);
   if (vD.y < .5 || (vD.y > 1.5 && vD.y < 2.5)) col *= mix(.40, 1., smoothstep(-.12, 1.0, piso + max(0., N.z) * .5));                                 // pegado al lodo casi no le llega luz
   vec3 base = col; col = alumbra(col, P, N, brillo * (.55 + .9 * gr));
   // piel húmeda: el brillo de arriba se rompe con el grano y la orilla se aclara
-  vec3 R = reflect(V, N); float arriba = pow(max(0., dot(R, normalize(vec3(uSol.xy * .45, .9)))), vD.y > 2.5 ? 60. : 22.), orla = pow(1. - max(0., -dot(V, N)), 3.5); col += (vec3(.72, .86, .66) * arriba * (vD.y > 2.5 ? 1.1 : .30 * (.35 + 1.3 * gr)) + vec3(.16, .25, .21) * orla * .55) * moja * exp(P.z * .0045);
+  vec3 R = reflect(V, N); float arriba = pow(max(0., dot(R, normalize(vec3(uSol.xy * .45, .9)))), vD.y > 2.5 ? 60. : 22.), orla = pow(1. - max(0., -dot(V, N)), 3.5); col += (vec3(.72, .86, .66) * arriba * (vD.y > 2.5 ? 1.1 : .46 * (.72 + .55 * gr)) + vec3(.16, .25, .21) * orla * .55) * moja * exp(P.z * .0045);
   if (vD.y > 2.5) { vec3 h = normalize(normalize(vec3(uSol.xy * .3, .95)) - V); col += vec3(1., .98, .90) * smoothstep(.985, .995, dot(N, h)) * .85; }                                                                         // la chispa del ojo
   if (vD.y > .5 && vD.y < 1.5) col += base * vec3(1.5, .5, .4) * uAbre * pow(max(0., dot(V, normalize(vec3(uSol.xy, .4)))) * .5 + .5, 2.) * .45; gl_FragColor = vec4(conAgua(col, P), 1.); }` });
   const malla = new THREE.Mesh(g, m); malla.frustumCulled = false; return { malla, u, triangulos: idx.length / 3 };

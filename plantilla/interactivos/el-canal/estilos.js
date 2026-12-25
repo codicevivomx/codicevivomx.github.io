@@ -8,7 +8,7 @@ import { SOL } from "./sombras.js";
 
 export const ESTILOS = ["vivo", "pintado", "ilustrado"];
 const BASE = /* glsl */ `varying vec2 vU; uniform sampler2D tCol, tZ, tRuido; uniform vec2 uP; uniform float uT, uGrano, uCerca, uLejos, uAbajo;
-float ruido(vec2 p) { vec2 i = floor(p), f = p - i; return texture2D(tRuido, (i + f * f * (3. - 2. * f) + .5) / 256.).r; }
+float ruido(vec2 p) { vec2 i = floor(p), f = p - i; return textureLod(tRuido, (i + f * f * (3. - 2. * f) + .5) / 256., 0.).r; }
 float hondo(vec2 u) { float z = texture2D(tZ, u).r * 2. - 1.; return 2. * uCerca * uLejos / (uLejos + uCerca - z * (uLejos - uCerca)); }
 // gotas en el lente: al salpicar se pegan arriba de la raya y escurren; abajo de ella son burbujas que se sueltan y suben
 uniform float uGota, uLinea; vec3 azar3(vec2 p) { return fract(sin(vec3(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)), dot(p, vec2(419.2, 371.9)))) * 43758.5453); }
