@@ -252,7 +252,7 @@ Ejes en three.js (Y arriba). El pivote es el origen del nodo.
 
 30. **Tipos de material nuevos:** `luz` (haz y colores: emisivo, sin sombra, aditivo), `pantalla` (recibe la mancha)
     y `rejilla` (película tornasol). Hoy se pintarían opacos.
-31. **Variables ligadas entre dos nodos** (los émbolos de la prensa comparten el volumen; los brazos de las pinzas
+31. **`kit/manos.js`: la mano «der» es una izquierda (24 dic; lo encontró F). DECIDIDO por Gato el 24 dic: lo corrige A en el kit, D lo une y C revisa sus agarres. Nadie más voltea manos.**
     comparten la apertura) y **objetos que se toman con otra pieza** (cápsula con pinzas).
 32. **Resultado dibujado en 2D** junto al 3D: lo que se ve por el espectroscopio (espectro continuo o de líneas) y la
     pantalla del multímetro, generados con los datos del JSON.
@@ -2702,5 +2702,5 @@ contados en la evidencia» (separación) y «fuera de la flama el alambre se enf
 31. **A D, `kit/manos.js`: la mano «der» es una izquierda (24 dic; lo encontró F). No cambiar hasta que Gato decida.**
     El error es de C y viene de `mano.py`: dedos a +Y, palma a −Z y pulgar a +X, con el letrero de «mano derecha». Una derecha así lleva el pulgar a −X.
     `mano2.glb`, `personaje.glb` y `personaje-ligera.glb` lo heredaron. Con `lado: "izq"` sale el espejo, que es una derecha.
-    Propuesta: no tocar las mallas; invertir el signo de `raiz.scale` en `crearManos`, un solo lugar. El punto de agarre ya sigue ese signo; falta comprobar los ejes de las posturas (`cv_*_eje`).
+    Propuesta: no tocar las mallas; invertir el signo de `raiz.scale` en `crearManos`, un solo lugar. El punto de agarre ya sigue ese signo; los ejes de las posturas (`cv_*_eje`) y `LADO`, en `orientarEje`, no lo siguen: hay que reflejarlos.
     Después hay que volver a ver cada pieza con mano, porque el pulgar cambia de lado en todos los agarres. F ya intercambió los lados en su prototipo: si se corrige el kit, F quita su intercambio.

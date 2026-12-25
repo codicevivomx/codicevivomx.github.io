@@ -191,6 +191,10 @@ En `docs/carriles/C.md`:
 2. P1 y «ya puedes probar» separación; P2 y P3 y «ya puedes probar» la balanza; P4.
 3. Reporte completo de la lista de la fábrica. Por decidir de Gato: la idea del mechero, los textos nuevos de la balanza y el estilo de la mano.
 
-- **Decide Gato:** la mano «derecha» del kit es una izquierda (error de C, lo encontró F). Propuesta en el pedido 31 de `docs/carriles/C.md`; nada cambiado.
+- **Mano izquierda y derecha: decidido por Gato (24 dic).** A invierte el signo en `kit/manos.js` (sin tocar mallas), D lo une a `integracion/ronda-4` y avisa. C no voltea nada en sus piezas. Cuando D lo una, C ve a tamaño completo cada agarre, por si el pulgar atraviesa o tapa algo, y corrige lo forzado:
+  - Mechero: cerillo, caja de cerillos con la otra mano, manguera, llave del gas, collarín, pinzas y pinza de madera.
+  - Separación: frascos y cuchara, papel de pesar, piseta (llevar y apretar), probeta, agitador, papel filtro, anillo, los dos vasos, cápsula, tela, pesas, pinzas de crisol, cerillo y caja con la otra mano, llave y collarín.
+  - Balanza: muestras, pesas, tornillo del cero, paño y mover la base con las dos manos.
+  - En mechero y separación, cada mano entra por su lado.
 - Chrome en silencio (orden de Gato, 24 dic): `--mute-audio` en `chrome-temporal.mjs`, igual que D, en `piezas/quimica-completa`, `conectar/separacion` (`e638a8d3`) y `conectar/balanza` (`faf24ad9`). Las ramas de prototipos de C no lo traen: ponerlo antes de correr algo ahí.
 - Mechero, sin ver: a 360 × 640 la lista de «Prepárate» tapaba el paso 1; ahora va en dos columnas (`8242146a`). D pone lo mismo en la base.
