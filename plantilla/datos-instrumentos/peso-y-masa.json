@@ -195,7 +195,7 @@
         "condiciones": [
           { "texto": "Poner el cero antes de medir", "se_cumple": "cero_ok" },
           { "texto": "El hierro colgado del gancho", "se_cumple": "colgado == hierro" },
-          { "texto": "Escribir su peso (± 0.05 N)", "se_cumple": "respuesta_peso == peso_N (± 0.05 N)" }
+          { "texto": "Escribir su peso (± 0.05 N)", "se_cumple": "respuesta_peso == peso_N (± 0.05 N)" }
         ], "tiempo_s": 120, "pide": { "variable": "respuesta_peso", "etiqueta": "Peso del hierro", "unidad": "N" } },
       { "id": "masa_sin_balanza", "nivel": "secundaria", "titulo": "Reto: la masa sin balanza", "texto": "Sin usar la balanza: cuelga la pesa dorada con argolla, lee su peso y calcula su masa en gramos (peso ÷ 9.8 × 1000).", "arranque": { "colgado": "nada", "en_platillo": "nada", "cero_mm": 0, "jinete_500": 0, "jinete_100": 0, "jinete_10": 0 },
         "condiciones": [
