@@ -109,7 +109,7 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
 
   // ---------------------------------------------------------------- lentes y banda: se descuelgan por la correa, se abren con las dos manos, se apoyan al frente y la correa pasa por atrás
   const ganchoL = (a, sale = V()) => { sale.set(GANCHO_LENTES.x, (bajo(a) ? LENTES_BAJO : GANCHO_LENTES.y) + 0.012, GANCHO_LENTES.z + 0.004); L.perchero.localToWorld(sale); return a.g.worldToLocal(sale); };
-  const LENTES = { S: V(0.172, 0.757, 0.022), T: V(0, 0.785, -0.196), cuelga: [1.57, 0.50, 0.72], alza: 1.30, corre: V(), baja: 0 }, BANDA = { S: V(0.160, 0.904, 0.086), T: V(0, 0.838, -0.209), cuelga: [1.57, 0.72, 0.62], alza: 0.95, corre: V(0, -0.040, 0.016), baja: 1 }, qa = new THREE.Quaternion(), giroX = V(1, 0, 0);
+  const LENTES = { S: V(0.172, 0.757, 0.022), T: V(0, 0.785, -0.196), cuelga: [1.57, 0.50, 0.72], alza: 1.30, corre: V(), baja: 0 }, BANDA = { S: V(0.154, 0.908, 0.070), T: V(0, 0.838, -0.209), cuelga: [1.57, 0.72, 0.62], alza: 0.95, corre: V(0, -0.040, 0.016), baja: 1 }, qa = new THREE.Quaternion(), giroX = V(1, 0, 0);
   const cosa = (a, k) => (k === "lentes" ? a.goggles : a.banda), dato = (k) => (k === "lentes" ? LENTES : BANDA);
   /** Cómo van cuando ya los sostienen las dos manos: del pecho a la cara, y la correa por encima de la cabeza hacia atrás. */
   function pose(a, k, t) {
