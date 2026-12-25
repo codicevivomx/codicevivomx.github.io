@@ -306,6 +306,9 @@ if (va("collarin")) {
 
 // ---------------------------------------------------------------- pellizcar · las pinzas y la cápsula
 if (va("pinzas")) {
+  // cuántos toques llegan a la página: separa «Chrome no los entregó» de «la pieza no los tomó»
+  await evalua(`(window.__toques = {}, ["touchstart", "touchend", "touchcancel", "pointerdown", "pointerup", "pointercancel"].forEach((n) => addEventListener(n, (e) => { const k = n + (e.isTrusted ? "" : "*"); __toques[k] = (__toques[k] || 0) + 1; }, true)), true)`);
+  const toques = async () => ({ ...(await evalua("(() => { const t = window.__toques; window.__toques = {}; return t; })()")), gesto: await S("gesto()") });
   await reinicia({ tela: "tripie", capsula: "tripie" }); await PON("C", { caliente: 90, sal: 9.4 }); await vista("pinzas");
   await grabar("gesto-9-pinzas-acercar", async () => { const a = await PC("pinzas"), b = await P("borde"); await D.baja(0, a.x, a.y); await w(50); await D.linea(0, a, b, 30, 50); await w(200); await D.sube(600); });
   anota("pinzas · arrastrarlas a la cápsula las deja abiertas en el borde (todavía no la sujetan)", (await E("pinzas")) === "junto", { pinzas: await E("pinzas"), gesto: await S("ultimoGesto()") });
@@ -330,6 +333,7 @@ if (va("pinzas")) {
   });
   anota("pinzas · abrir los dedos sobre el azulejo la suelta ahí, entera", (await E("capsula")) === "azulejo" && (await E("pinzas")) === "mesa" && (await errores("agarre_flojo")) === 0 && (await errores("con_la_mano")) === 0, { capsula: await E("capsula"), pinzas: await E("pinzas") });
   await foto("gesto-9-pinzas-azulejo");
+  console.log("toques hasta aquí", JSON.stringify(await toques()));
   // caza de bugs (16 dic): tomada del platillo con las pinzas deja de pesar; soltada en un lugar no válido regresa al platillo (no al tripié)
   { await reinicia({ tela: "tripie", capsula: "platillo", en_platillo: "la_capsula", pinzas: "junto" }); await vista("completa");
     const c = await P("centro_capsula"); let ag = await D.pellizcar(c, { d0: 100, d1: 50 });
@@ -337,7 +341,7 @@ if (va("pinzas")) {
     const enMano = { capsula: await E("capsula"), platillo: await E("en_platillo") };
     await D.abrir(ag, 120); await w(300);
     const alSoltar = { capsula: await E("capsula"), platillo: await E("en_platillo") };
-    anota("pinzas · tomada del platillo deja de pesar, y soltada en el aire regresa al platillo (no al tripié)", enMano.capsula === "pinzas" && enMano.platillo === "nada" && alSoltar.capsula !== "tripie" && (alSoltar.capsula === "platillo") === (alSoltar.platillo === "la_capsula"), { enMano, alSoltar });
+    anota("pinzas · tomada del platillo deja de pesar, y soltada en el aire regresa al platillo (no al tripié)", enMano.capsula === "pinzas" && enMano.platillo === "nada" && alSoltar.capsula !== "tripie" && (alSoltar.capsula === "platillo") === (alSoltar.platillo === "la_capsula"), { enMano, alSoltar, toques: await toques() });
     await evalua("document.getElementById('aviso-cerrar')?.click()"); }
   // poca presión: agarre flojo, y al llevarla se resbala
   await reinicia({ tela: "tripie", capsula: "tripie", pinzas: "junto" }); await vista("llevar");
@@ -346,7 +350,7 @@ if (va("pinzas")) {
     const c = await P("centro_capsula");
     let ag = await D.pellizcar(c, { d0: 100, d1: 80 });
     const pz = await S("pellizco()");
-    anota("pinzas · con poca presión el agarre queda flojo (y avisa)", pz.agarre === "flojo" && (await E("agarre_flojo")) && /flojo/i.test(await aviso()), { pz, aviso: await aviso() });
+    anota("pinzas · con poca presión el agarre queda flojo (y avisa)", pz.agarre === "flojo" && (await E("agarre_flojo")) && /flojo/i.test(await aviso()), { pz, aviso: await aviso(), toques: await toques() });
     ag = await D.llevarPellizco(ag, await P("azulejo"), { pasos: 18 });
     await w(300); dijo = await aviso(); await foto("gesto-9-pinzas-flojas"); await D.sube();      // se lee aquí: al terminar el video ya se cerró solo
   });

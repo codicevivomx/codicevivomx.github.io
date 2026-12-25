@@ -779,7 +779,7 @@ function colocarTodo(dt = 0) {
     // al acercarse a la cápsula se van parando y abriendo: así llegan a su lugar sin brincar
     const p = arrastre.punto, k = suave(limitar(1 - (Math.hypot(p.x - cap.position.x, p.z - cap.position.z) - 0.06) / 0.1, 0, 1));
     pin.rotation.set(0, Math.PI, 0); pin.quaternion.slerp(TOMA.q, k);
-    pin.position.copy(p).add(V3(0.085, 0, 0)).lerp(sitioPinzas(), k); abrirPinzas(0.14 * k);
+    pin.position.copy(p).sub(arrastre.toma).lerp(sitioPinzas(), k); abrirPinzas(0.14 * k);
   }
   else { pin.position.copy(LUGAR.pinzas); pin.rotation.set(0, Math.PI, 0); abrirPinzas(0); }
   // contenidos
@@ -1516,8 +1516,11 @@ function conectarToques() {
       const p = puntoEnPlano(ev, 0.03); if (p) { arrastre = { control: c, punto: p }; pz.papel_filtro.position.copy(p); E.dobleces = 3; }
       tocoAlgo();
     } else if (c === "pinzas" && E.pinzas !== "en_capsula") {
-      const y = E.capsula === "tripie" ? TELA_Y + 0.03 : 0.035, p = puntoEnPlano(ev, y);
-      if (p) arrastre = { control: c, punto: p }; tocoAlgo();
+      // el dedo las lleva de donde las tomó y suben de la mesa en los primeros 80 px: antes la punta brincaba hasta el dedo
+      const y0 = LUGAR.pinzas.y, y1 = E.capsula === "tripie" ? TELA_Y + 0.03 : 0.035;
+      gesto.toma ||= puntoEnPlano({ clientX: gesto.x0, clientY: gesto.y0 }, y0)?.sub(LUGAR.pinzas);
+      const p = puntoEnPlano(ev, y0 + (y1 - y0) * limitar(Math.hypot(ev.clientX - gesto.x0, ev.clientY - gesto.y0) / 80, 0, 1));
+      if (p && gesto.toma) arrastre = { control: c, punto: p, toma: gesto.toma }; tocoAlgo();
     } else if (gesto.dobla === "llevar") {
       const p = puntoFrente(ev, bocaEmbudo()); if (p) { arrastre = { control: c, punto: p }; pz.papel_filtro.position.copy(p); } tocoAlgo();
     } else if (gesto.mano) {
