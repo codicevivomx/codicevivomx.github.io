@@ -189,3 +189,5 @@ En `docs/carriles/C.md`:
 1. Pausa levantada: ver arriba.
 2. P1 y «ya puedes probar» separación; P2 y P3 y «ya puedes probar» la balanza; P4.
 3. Reporte completo de la lista de la fábrica. Por decidir de Gato: la idea del mechero, los textos nuevos de la balanza y el estilo de la mano.
+
+- **Decide Gato:** la mano «derecha» del kit es una izquierda (error de C, lo encontró F). Propuesta en el pedido 31 de `docs/carriles/C.md`; nada cambiado.

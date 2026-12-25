@@ -2698,3 +2698,9 @@ contados en la evidencia» (separación) y «fuera de la flama el alambre se enf
    a) `.cajon .cerrar`: al bajar en un cajón largo (Resumen), la cruz queda encima de los números de la derecha.
    b) `.vistas button[data-vista="completa"]`: siempre lleva fondo, y con la interfaz clara «Ver todo» parece elegida junto con la vista que sí lo está.
    c) El título de la pieza va sin fondo: una pieza alta (la varilla del soporte) pasa por detrás de las letras.
+
+31. **A D, `kit/manos.js`: la mano «der» es una izquierda (24 dic; lo encontró F). No cambiar hasta que Gato decida.**
+    El error es de C y viene de `mano.py`: dedos a +Y, palma a −Z y pulgar a +X, con el letrero de «mano derecha». Una derecha así lleva el pulgar a −X.
+    `mano2.glb`, `personaje.glb` y `personaje-ligera.glb` lo heredaron. Con `lado: "izq"` sale el espejo, que es una derecha.
+    Propuesta: no tocar las mallas; invertir el signo de `raiz.scale` en `crearManos`, un solo lugar. El punto de agarre ya sigue ese signo; falta comprobar los ejes de las posturas (`cv_*_eje`).
+    Después hay que volver a ver cada pieza con mano, porque el pulgar cambia de lado en todos los agarres. F ya intercambió los lados en su prototipo: si se corrige el kit, F quita su intercambio.
