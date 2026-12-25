@@ -2012,12 +2012,14 @@ function ajustar() {
   renderer.setSize(w, h);
   sucio3d = true;                                   // cambiar el tamaño borra el lienzo WebGL
   const m = marcoMeta();
-  MARCO.a = MARCO.ta = m ? m.a : 0; MARCO.b = MARCO.tb = m ? m.b : h; MARCO.t = performance.now();
+  MARCO.a = MARCO.ta = m ? m.a : 0; MARCO.b = MARCO.tb = m ? m.b : h; MARCO.i = MARCO.ti = m ? m.i : 0; MARCO.t = performance.now();
   proyectar();
 }
 // §12: la pieza se encuadra en la franja libre del lienzo (sin barras, guía, ficha ni botones encima). La cámara mira
 // como si el lienzo midiera solo esa franja (setViewOffset): lo que queda fuera es fondo, nunca el microscopio.
-const MARCO = { a: 0, b: 0, ta: 0, tb: 0, t: 0 };
+// En PC la tarjeta de Guíame vive a la izquierda: contada arriba, el microscopio salía chico y las laminillas cortadas. Ahí cuenta de
+// lado (i: el ancho que ocupa) y la mesa se centra en el hueco de su derecha, igual que en kit/camara.js (25 dic).
+const MARCO = { a: 0, b: 0, i: 0, ta: 0, tb: 0, ti: 0, t: 0 }, HUECO = 1.35;
 function marcoMeta() {
   const r = renderer.domElement.getBoundingClientRect();
   if (!r.height || !r.width || E.ojo) return null;
@@ -2027,19 +2029,24 @@ function marcoMeta() {
     const x0 = r.left + r.width * 0.3, x1 = r.right - r.width * 0.3;           // solo estorba lo que cae sobre la franja central (la pieza)
     return q.width && q.height && q.right > x0 && q.left < x1 && q.bottom > r.top && q.top < r.bottom ? q : null;
   };
-  let a = 0, b = r.height;
-  const arriba = E.modo === "ocular" ? [] : [$("vistas"), document.querySelector(".barra"), $("mini"), $("b-ajustes"), $("pasos")];
+  let a = 0, b = r.height, i = 0;
+  const tj = E.modo !== "ocular" && r.width > r.height && $("pasos") && !$("pasos").hidden ? $("pasos").getBoundingClientRect() : null;
+  if (tj && tj.width && tj.height && tj.bottom > r.top && tj.top < r.bottom && tj.left - r.left < r.width * 0.2) { const x = tj.right - r.left + 12; if (x > 0 && r.width - x >= Math.max(320, r.width * 0.45)) i = x; }
+  const pasos = i ? null : $("pasos");
+  const arriba = E.modo === "ocular" ? [] : [$("vistas"), document.querySelector(".barra"), $("mini"), $("b-ajustes"), pasos];
   const abajo = E.modo === "ocular" ? [document.querySelector(".o-barra")]
-    : [document.querySelector(".acciones"), $("pista"), document.querySelector(".zona-conocer"), $("reto-reloj"), $("pasos")];   // la guía, arriba o abajo
+    : [document.querySelector(".acciones"), $("pista"), document.querySelector(".zona-conocer"), $("reto-reloj"), pasos];   // la guía, arriba o abajo
   for (const el of arriba) { const q = sobre(el); if (q && q.top - r.top < r.height * 0.5) a = Math.max(a, q.bottom - r.top + 6); }
   for (const el of abajo) { const q = sobre(el); if (q && q.bottom - r.top > r.height * 0.5) b = Math.min(b, q.top - r.top - 6); }
-  return b - a < r.height * 0.3 ? { a: 0, b: r.height } : { a, b };
+  if (b - a < r.height * 0.3) { a = 0; b = r.height; }
+  if (i) { const alto = Math.min(b - a, (r.width - i) / HUECO), m = (a + b) / 2; a = m - alto / 2; b = m + alto / 2; }      // el hueco de lado es casi cuadrado: la franja se baja para que quepan los lados
+  return { a, b, i };
 }
 function proyectar() {
   const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight;
   if (!W || !H) return;
-  if (MARCO.a <= 0.5 && Math.abs(MARCO.b - H) <= 0.5) { camara.clearViewOffset(); camara.aspect = W / H; }
-  else { const hf = Math.max(1, MARCO.b - MARCO.a); camara.aspect = W / hf; camara.setViewOffset(W, hf, 0, -MARCO.a, W, H); }
+  if (MARCO.a <= 0.5 && MARCO.i <= 0.5 && Math.abs(MARCO.b - H) <= 0.5) { camara.clearViewOffset(); camara.aspect = W / H; }
+  else { const hf = Math.max(1, MARCO.b - MARCO.a); camara.aspect = W / hf; camara.setViewOffset(W, hf, -MARCO.i / 2, -MARCO.a, W, H); }
   camara.updateProjectionMatrix();
 }
 // 23 dic (falla que encontró B en la unidad): mirando por el ocular en cel, al llegar a «Objetivo 10×» el revólver
@@ -2055,7 +2062,7 @@ function asegurarGuiado() {
   if (E.modo !== "ocular" || viaje || gesto || dedosAbajo > 0 || !guiaActual.control) return;
   const claveAseg = `${encuadreDe}|${guiaActual.control}`;
   if (aseguradoDe === claveAseg) return;
-  if (Math.abs(MARCO.a - MARCO.ta) > 0.5 || Math.abs(MARCO.b - MARCO.tb) > 0.5) return;       // el marco aún se acomoda
+  if (Math.abs(MARCO.a - MARCO.ta) > 0.5 || Math.abs(MARCO.b - MARCO.tb) > 0.5 || Math.abs(MARCO.i - MARCO.ti) > 0.5) return;       // el marco aún se acomoda
   const z = zonas.find((x) => x.userData.control === guiaActual.control && x.getWorldPosition(vAseg).x >= 0) || zonas.find((x) => x.userData.control === guiaActual.control);
   const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight;
   if (!z || W < 120 || H < 120) return;
@@ -2070,11 +2077,12 @@ function asegurarGuiado() {
   viajar({ p: camara.position.clone().add(d), t: controles.target.clone().add(d) }, 250);
 }
 function seguirMarco(t, dt) {      // se mide cada 150 ms (sin forzar el diseño en cada cuadro) y se acerca suave
-  if (t - MARCO.t > 150) { MARCO.t = t; cuidarTarjeta(); const m = marcoMeta(); if (m) { MARCO.ta = m.a; MARCO.tb = m.b; } asegurarGuiado(); }
+  if (t - MARCO.t > 150) { MARCO.t = t; cuidarTarjeta(); const m = marcoMeta(); if (m) { MARCO.ta = m.a; MARCO.tb = m.b; MARCO.ti = m.i; } asegurarGuiado(); }
   const k = Math.min(1, dt / 140), cerca = (x, y) => Math.abs(x - y) < 0.5;
   const a = cerca(MARCO.a, MARCO.ta) ? MARCO.ta : MARCO.a + (MARCO.ta - MARCO.a) * k;
   const b = cerca(MARCO.b, MARCO.tb) ? MARCO.tb : MARCO.b + (MARCO.tb - MARCO.b) * k;
-  if (a !== MARCO.a || b !== MARCO.b) { MARCO.a = a; MARCO.b = b; proyectar(); sucio3d = true; }
+  const i = cerca(MARCO.i, MARCO.ti) ? MARCO.ti : MARCO.i + (MARCO.ti - MARCO.i) * k;
+  if (a !== MARCO.a || b !== MARCO.b || i !== MARCO.i) { MARCO.a = a; MARCO.b = b; MARCO.i = i; proyectar(); sucio3d = true; }
 }
 
 // estado inicial, siempre igual: 4×, luz apagada, platina abajo, vista completa en 3/4
