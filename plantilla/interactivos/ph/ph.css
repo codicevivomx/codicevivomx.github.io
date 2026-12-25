@@ -48,3 +48,10 @@ body:has(#etiqueta:not([hidden])) .rotulos { visibility: hidden; }
 @media (orientation: landscape) and (min-width: 820px) {
   .t-campo { width: min(calc(100vh - 150px), 54vw, 600px); }
 }
+/* en PC los nombres de los pasos salían cortados («2 Goter…»): solo el número, como en el mechero; el texto del paso está arriba */
+@media (min-width: 600px) {
+  .pasos-lista li { flex: 1 0 calc(100% / 8 - 6px); font-size: 0; }
+  .pasos-lista li::before { font-size: 13px; content: counter(paso); }
+  .pasos-lista li[data-estado="hecho"]::before { content: "✓"; }
+}
+@media (min-width: 1600px) { .pasos-lista li::before { font-size: 18px; } }
