@@ -14,6 +14,8 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 - `index.html` lo escribe `fuentes/arma.mjs`: toma `../pagina/index.html` tal cual y le mete `partes.html`. **Se edita `partes.html`, no `index.html`.**
 - Un solo fondo (`#cielo`) se tiñe al bajar y los actos se funden en su lugar. Ninguna sección tiene caja de color: no hay raya.
 - «Cómo funciona» es una sola toma (`clips/probeta-cel.mp4`, `-pc.mp4`) que avanza al bajar. Se graba con `fuentes/graba-probeta.mjs`, jugando la probeta de E con un dedo. Si E cambia la pieza, se vuelve a grabar.
+- El salón de la portada se prende poco a poco al bajar (`aLaLuz`, en `../pagina/salon.js`): muebles, alumnos, vidrio y grabados nacen con la misma luz. Es el único cambio a la portada aprobada, junto con la hoja del salón, que sube entera.
+- Los fundidos tardan al menos 0.2 s: si un cuadro se traba, la luz no brinca. El dibujo del tlacuache se pinta una vez, invisible, mientras se ve la portada (`tibia`).
 - El botón abre la práctica completa en un marco: lo de atrás se queda hasta que la práctica ya se ve, y al regresar se vuelve al mismo lugar y el clip sigue donde iba.
 - La práctica se carga **escondida** (`prepara`) mientras se ven los pasos: la primera vez, el agua tarda más de 20 s en prepararse y su aviso tapaba un botón.
 - En celular el clip se encoge lo necesario (`--alto`) para que la piedra quepa entera entre el texto y el botón.
