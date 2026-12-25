@@ -109,6 +109,10 @@ Si una regla estorba, no se salta: se anota la duda en el archivo de carril y Ga
     Toda suite o medición abre Chrome con `abrirChrome` de `kit-instrumentos/fuentes/chrome-temporal.mjs`, nunca con
     `spawn(chrome.exe)` y su propio `--user-data-dir`. El ayudante borra el perfil siempre (fin normal, falla, Ctrl+C
     o taskkill), borra los `cdp-*` de más de 2 h y no corre con menos de 20 GB libres. `probar-perfiles.mjs` lo vigila.
+    **Con candado de turno** (orden de Gato, 24 dic 2026): en la PC compartida `abrirChrome` no abre si la prueba no corre
+    dentro de `turno.mjs` con el turno vivo; dice con qué comando formarse. En GitHub y en la nube abre sin turno. No hay
+    variable para saltárselo ni se agrega sin permiso de Gato; tampoco se copia ni se cambia en cada rama. Un guion de sh
+    toma su foto con `foto-chrome.mjs`. Lo vigila `probar-candado-chrome.mjs`, que no abre Chrome.
 
 - **Lo pesado también pide turno, aunque no abra Chrome ni Blender** (regla de Gato para el carril G, 24 dic). Un video
     hecho con Python en bucle no soltaba memoria: dos copias llegaron a 22 GB cada una, llenaron memoria y disco 8 min y
