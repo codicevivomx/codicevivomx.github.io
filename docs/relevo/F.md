@@ -182,3 +182,11 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Muestra** (`diseno/muestra` `aba8bdcb`): la primera vez se trababa 1.7 s al llegar al salón (los instrumentos ligeros no se preparaban antes) y 4 s al salir de la práctica (se volvía a preparar). Los dos están corregidos y **sin ver**. La hoja del salón sube entera. Trae la probeta `32b6b25e` de E, jugada completa a 360. E ya quitó la raya de la mesa en un commit posterior: se trae cuando avise que pasó en Chrome.
 - **Turno formado:** mide y graba la muestra, luego fotos y video de los personajes. Falta después: el video de la silla de ruedas, calidad ligera, 360 y proyector, y la medida de lo de antes.
 - **Siguiente:** mirar los dos videos cuadro por cuadro y mandarlos a Gato.
+
+## 25 dic 2026, 04:35: video de personajes mandado; la muestra se regraba
+
+- **Personajes** (`prototipos/f-personajes` `f115f239`): video de elegir hasta la cara final y seis tiras, vistos cuadro por cuadro y mandados a Gato. Carga en frío a 1366×768: **antes 266 s, ahora 7.5 y 7.7 s**. Vistos también los cuatro de cerca, y 360 y 1920. **Por aprobar.**
+- **Fluidez al elegir:** 40 cuadros por segundo de los 3 a los 6 s, igual en ligera y alta; el agua acabó de prepararse a los 6.8 s. Parece ser eso y no el dibujo: falta la segunda medida, ya sin agua preparándose.
+- **Muestra** (`diseno/muestra` `49075bfd`): la práctica ya entra y sale fundida (visto). De la portada al salón la luz cambiaba en un cuadro y se asomaban dos rayas; ahora cada lámpara tarda al menos 0.6 s y los muebles nacen del color del fondo. **Sin ver en Chrome.**
+- **Turno formado** (04:26): muestra en cel (`cinta8`), fluidez, silla de ruedas, `rizos` y `chongo` vistiéndose, y `probar-salon`.
+- **Siguiente:** mirar todo eso, mandar el video de la muestra en cel con sus tiras y esperar el visto bueno de Gato antes de las partes 4 a 6.
