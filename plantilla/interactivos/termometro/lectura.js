@@ -61,6 +61,8 @@ export function dibujarLectura(g, W, H, v, { tabla = true, px = 1 } = {}) {
   g.strokeStyle = nivel ? "#1f8a55" : coral; g.lineWidth = 2.6 * u; g.setLineDash([8 * u, 6 * u]);
   g.beginPath(); g.moveTo(ex + 22 * u, ey); g.lineTo(colx + tw * 0.2, y(v.lectura) + (y(v.lectura) - ey) * (tw * 0.2 / Math.max(1, colx - ex))); g.stroke();
   g.setLineDash([]);
+  letra(g, 22 * u, 750); g.textAlign = "right"; g.textBaseline = "middle"; g.fillStyle = tinta; g.strokeStyle = "#ffffff"; g.lineWidth = 7 * u; g.lineJoin = "round";      // el número, encima de la línea de la vista
+  for (let t = Math.ceil((centro - 7) / 10) * 10; t <= centro + 7; t += 10) if (t >= 0 && t <= 100) { g.strokeText(String(t), x0 - tw * 0.185, y(t) + u); g.fillText(String(t), x0 - tw * 0.185, y(t) + u); }
   g.fillStyle = "#fff"; g.strokeStyle = tinta; g.lineWidth = 2 * u;
   g.beginPath(); g.ellipse(ex, ey, 20 * u, 12 * u, 0, 0, Math.PI * 2); g.fill(); g.stroke();
   g.fillStyle = tinta; g.beginPath(); g.arc(ex + 5 * u, ey, 6 * u, 0, Math.PI * 2); g.fill();
