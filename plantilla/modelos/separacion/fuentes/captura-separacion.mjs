@@ -862,7 +862,7 @@ if (va("manos")) {
   anota("cerillo: guardado en su cajón, la caja en la mesa", (await E("cerillo")) === "guardado" && !(await ST()).cerillo_afuera);
   await D.sacar();
   { const h = await H(), i = await HI();
-    anota("cerillo: jalarlo lo saca del cajón; la izquierda sostiene la caja y la derecha lo toma (pose «cerillo»)", (await ST()).cerillo_afuera && (await E("cerillo")) === "guardado" && i.visible && i.pose === "apretar" && h.pose === "cerillo", { h: { visible: h.visible, pose: h.pose }, i: { visible: i.visible, pose: i.pose }, r: await S("raspar()") });
+    anota("cerillo: jalarlo lo saca del cajón; la izquierda sostiene la caja y la derecha lo toma (pose «cerillo»)", (await ST()).cerillo_afuera && (await E("cerillo")) === "guardado" && i.visible && i.pose === "cerillo" && h.pose === "cerillo", { h: { visible: h.visible, pose: h.pose }, i: { visible: i.visible, pose: i.pose }, r: await S("raspar()") });
     anota("cerillo: ya afuera, la cámara se acerca a la lija", (await S("vista()")) === "raspar", { vista: await S("vista()") }); }
   await foto("cerillo-afuera.png");
   await D.raspar("cerillo", { ms: 1100, pasos: 22 });

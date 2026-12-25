@@ -723,7 +723,7 @@ if (va("ronda2")) {
   await reinicia(LISTO); await vista("completa");
   await sacar();
   const c1 = await cer(), izq = await HI();
-  anota("sacar: jalarlo a lo largo de la caja lo deja afuera, apagado, y la izquierda levanta la caja", c1.fase === "afuera" && await apagado() && c1.k > 0.9 && izq.visible && izq.pose === "apretar" && izq.lado === "izq", { cer: c1, izq: { visible: izq.visible, pose: izq.pose } });
+  anota("sacar: jalarlo a lo largo de la caja lo deja afuera, apagado, y la izquierda levanta la caja", c1.fase === "afuera" && await apagado() && c1.k > 0.9 && izq.visible && izq.pose === "cerillo" && izq.lado === "izq", { cer: c1, izq: { visible: izq.visible, pose: izq.pose } });
   await w(300); await foto("ronda2-sacar.png");
   anota("sacar: al soltarlo afuera la cámara se acerca a la caja (vista «Raspar»)", await hastaQue(async () => (await M("vista()")) === "raspar" && !(await M("viajando()")), 3000), { vista: await M("vista()") });
   await rasparLija({ ms: 900 });

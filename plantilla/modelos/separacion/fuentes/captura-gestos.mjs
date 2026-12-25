@@ -259,6 +259,8 @@ if (va("cerillo")) {
   await grabar("gesto-6-raspar-cerillo", async () => {
     { const p = await PC("cerillo"); await D.baja(0, p.x, p.y); await w(60); await D.sube(); }
     anota("cerillo · un toque ya no lo prende: pide sacarlo de la caja", (await E("cerillo")) === "guardado" && /Saca/.test(await aviso()), { aviso: await aviso() });
+    // la caja baja a la mesa sola: hasta que esté quieta, con cuadros nuevos (con la PC lenta el dedo caía donde ya no estaba)
+    { let a = null, c = await S("cuadros()"); await hastaQue(async () => { const n = await S("cuadros()"); if (n < c + 3) return false; const b = JSON.stringify(await PC("cerillo")), q = b === a; a = b; c = n; return q; }, 20000); }
     await D.raspar("cerillo", { px: 70, ms: 1100, pasos: 22 });
     anota("cerillo · raspar lento no funciona (y avisa)", (await E("cerillo")) === "guardado" && /despacio/.test(await aviso()), { aviso: await aviso(), r: await S("raspar()") });
     await w(600);
