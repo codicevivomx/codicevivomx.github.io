@@ -145,7 +145,7 @@ vec3 mira(vec3 o, vec3 d) {
   }
   vec3 tinte = exp(-recorrido * vec3(.090, .022, .010)); if (recorrido > 0.) suma += paso * cuerpo(o, recorrido, k);
   if (dado) suma += paso * tinte * pinta(o, d, k, tipo);
-  else { if (!directo) suma += paso * tinte * cuarto(o + ox, d); if (directo || d.z < -.12) suma += paso * tinte * lejos(o + ox, d, directo) * (directo ? 1. : .75); }
+  else { if (!directo) suma += paso * tinte * cuarto(o + ox, d); float v = directo ? 1. : .75 * (1. - smoothstep(-.42, -.06, d.z)); if (v > 0.) suma += paso * tinte * lejos(o + ox, d, directo) * v; }      // sin corte: en la superficie se veían dos muescas
   return suma;
 }
 void main() {
