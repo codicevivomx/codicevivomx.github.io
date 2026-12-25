@@ -1,5 +1,15 @@
 # Relevo del chat D (motores e integración) · 24 dic 2026 · ronda 4
 
+## 25 dic, 17:50 · Orden vigente de Gato: la demo y la fábrica
+
+F pasa primero en la fila de Chrome (la demo, 27 o 28 dic). Fábrica: límite 17 ene, meta 10 ene. Nada de piezas ni ideas nuevas. «Listo» = visto en Chrome, sin nada escondido trabajando y jugado por Gato.
+
+1. **Límites de celular en el kit** (Gato, 25 dic): `respaldo/kit-limites`, `ce51f152`. Tope de 60 (adornos 30), lo escondido no dibuja ni suena, baja sola si va a menos de 45 por 2 s (nitidez y luego calidad), recuperar la tarjeta gráfica, `?medir`. **SIN VER EN CHROME, sin números.** Pruebas: `probar-ritmo`, `probar-sesion` (10 min, cuatro prácticas tres veces), `probar-tarjeta`. No se pueden medir aquí: celular real, Safari, calor, batería ni una pantalla de 144.
+   Falta que bajen solas la nitidez, porque la calculan por su cuenta: canal, «Entrar a la célula», célula, paramecio (B), probeta-modelo (E) y flama (C).
+2. **Balanza, dinamómetro (`f368d227`), prensa y probeta-modelo (`ec25bac7`)**: unidas en una copia local junto con pH, termómetro y los límites. Revisiones sin Chrome en verde. **SIN VER ya unidas; no están en ronda 4.** La balanza falló a 390 en el paso «altura» (360, 412 y PC pasan): se repite.
+3. **El molde con lectura:** falta que Gato juegue la copia (abajo).
+4. Esperan: manos de mechero y separación (C, su siguiente commit), punto azul de B (`b24ca909`), microscopio sin agua 3D (A), Yollotl (A, hoja en `motores/yollotl`, sin aprobar).
+
 ## 25 dic · Lo que sigue: el molde con la copia del dinamómetro
 
 Rama `prueba/molde-dinamometro`. **Es una prueba:** el original no se toca y ninguna otra pieza pasa al molde hasta que Gato juegue la copia y la apruebe.
