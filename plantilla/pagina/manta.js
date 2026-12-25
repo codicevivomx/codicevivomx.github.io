@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { uSolVista } from "../interactivos/kit/npr.js";
 import { azar, ruido, suave } from "./ritmo.js";
+import { NACE } from "./formas.js";
 
 const PASO = 1 / 120, G = -9.8, HOLGURA = 0.012, JALON = 0.72;
 const VS = /* glsl */ `
@@ -17,7 +18,7 @@ const FS = /* glsl */ `
 varying vec3 vN, vV; varying vec2 vUv; varying float vAlto;
 uniform vec3 uColor, uSol, uTinta, uLuz; uniform float uGrosor; uniform vec2 uPiso, uLado;
 void main() {
-  float a = smoothstep(uPiso.x, uPiso.y, vAlto);
+  float a = smoothstep(uPiso.x, uPiso.y, vAlto) * ${NACE("max(uLuz.r, uLuz.b)")};
   vec2 o = (vUv - 0.5) * uLado, k = abs(o) - uLado * 0.5 + 0.09;                // tela de esquinas redondas
   float orilla = 0.09 - length(max(k, 0.0)) - min(max(k.x, k.y), 0.0); if (orilla < 0.0) discard;
   if (uGrosor > 0.0) { gl_FragColor = vec4(uTinta * min(uLuz, vec3(1.0)), a); return; }

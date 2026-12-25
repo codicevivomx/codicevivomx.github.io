@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { uSolVista } from "../interactivos/kit/npr.js";
-import { caja, palo, torno, bola, pinta, V, VS, FS } from "./formas.js";
+import { caja, palo, torno, bola, pinta, V, VS, FS, NACE } from "./formas.js";
 import { ruido, suave, limitar } from "./ritmo.js";
 
 export const PISO = -1.75, S = 1.45, MESA = PISO + 0.335 * S, REPISA = -0.3, ALTA = 0.758, MUEBLE = -0.85;
@@ -35,14 +35,14 @@ void main() {
   float k = max(uZ.w, mix(uZ.y, uZ.z, smoothstep(-0.5, 0.5, vM.x)) * 0.92); if (uMundo.w < 0.96 && uMundo.y < 0.0) k = max(uZ.w, uMundo.x < 0.0 ? uZ.x : uZ.z);
   gl_FragColor = vec4(c * mix(0.012, 1.0, k) * uTono, 1.0);
   #include <colorspace_fragment>
-  gl_FragColor *= smoothstep(0.013, 0.26, k);
+  gl_FragColor *= ${NACE("k")};
 }`;
 const FS_PARED = /* glsl */ `varying vec3 vM; ${LUZ} ${MAPAS}
 void main() {
   vec2 u = deFrente(vM.xy); vec3 c = texture2D(uFrente, u).rgb * (1.0 + texture2D(uSolMapa, vec2(u.x, u.y / 3.0)).r * uSol); c = mix(c, 1.0 - 0.3 * exp((0.7 - c) / 0.3), step(0.7, c));      // lo muy claro se frena antes de quemarse
   // cada lámpara baña su pedazo de pared; al final, el cuarto entero
   float b = max(max(bano(vM.xy, vec2(0.0, 0.25), 1.25) * uZ.x * 0.8, bano(vM.xy, vec2(-1.35, 0.1), 1.35) * uZ.y), bano(vM.xy, vec2(1.35, 0.0), 1.35) * uZ.z); b = max(b, uZ.w);
-  gl_FragColor = vec4(c * mix(0.03, 1.0, b) * uTono, smoothstep(0.0, 0.18, b));
+  gl_FragColor = vec4(c * mix(0.03, 1.0, b) * uTono, ${NACE("b")});
   #include <colorspace_fragment>
 }`;
 // la ventana da a un patio: cielo, árboles y patio son tres imágenes a distinta distancia. Cada una se recorre distinto con la cámara, como al asomarse
@@ -57,7 +57,7 @@ void main() {
   o += (0.05 * smoothstep(0.05, 0.0, abs(fract((p.x + p.y * 0.6) * 0.9 + c.x * 0.12) - 0.42) - 0.06)) * (1.0 - 0.7 * uTarde);      // el vidrio
   gl_FragColor = vec4(o * mix(0.02, 1.0, max(uZ.w, uZ.z * 0.35)), 1.0);
   #include <colorspace_fragment>
-  gl_FragColor *= smoothstep(0.013, 0.26, max(uZ.w, uZ.z * 0.35));
+  gl_FragColor *= ${NACE("max(uZ.w, uZ.z * 0.35)")};
 }`;
 
 // el contorno es la misma forma un poco más gorda. En una esquina de caja cada cara se iba por su lado y la línea se cortaba: aquí las tres salen juntas

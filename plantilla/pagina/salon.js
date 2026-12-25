@@ -6,7 +6,7 @@ import { crearAlumno } from "./alumno.js";
 import { crearActor, actoMicroscopio, actoMatraz, actoBalanza, actoCuaderno } from "./actuacion.js";
 import { PERSONAS } from "./personas.js";
 import { graduar } from "./graduacion.js";
-import { caja, palo, torno, pinta, V } from "./formas.js";
+import { caja, palo, torno, pinta, V, NACE } from "./formas.js";
 import { crearCuarto, S, PISO, MESA, REPISA } from "./cuarto.js";
 import { crearSecretos } from "./secretos.js";
 import { suave, limitar, azar } from "./ritmo.js";
@@ -27,7 +27,7 @@ const OCASO = { llega: 2.6, dura: 9, vuelve: 4 };
 const sinCable = (g) => { const f = []; g.updateMatrixWorld(true); g.getObjectByName("micro_base").traverse((o) => { if (o.isMesh && new THREE.Box3().setFromObject(o).min.z < -0.2) f.push(o); }); f.forEach((o) => o.removeFromParent()); };
 
 /** Los instrumentos de la mesa también se prenden con su lámpara: el material del kit, con la luz del cuarto encima. */
-function aLaLuz(o, luz) { const m = o.material; if (!m.fragmentShader) return; const c = m.clone(), i = m.fragmentShader.lastIndexOf("}"); c.uniforms = { ...m.uniforms, uCuarto: luz }; c.fragmentShader = "uniform vec3 uCuarto;\n" + m.fragmentShader.slice(0, i) + "  gl_FragColor.rgb *= sqrt(uCuarto);\n  gl_FragColor *= smoothstep(0.013, 0.26, max(uCuarto.r, uCuarto.b));\n}"; o.material = c; }
+function aLaLuz(o, luz) { const m = o.material; if (!m.fragmentShader) return; const c = m.clone(), i = m.fragmentShader.lastIndexOf("}"); c.uniforms = { ...m.uniforms, uCuarto: luz }; c.fragmentShader = "uniform vec3 uCuarto;\n" + m.fragmentShader.slice(0, i) + "  gl_FragColor.rgb *= sqrt(uCuarto);\n  gl_FragColor" + (m.transparent ? ".a" : "") + ` *= ${NACE("max(uCuarto.r, uCuarto.b)")};\n}`; o.material = c; }
 const respira = () => new Promise((r) => setTimeout(r));      // entre pieza y pieza, para que el inicio no se trabe mientras se arma
 
 export async function crearSalon({ E, perfil, cargador, R, C, actores: estante = [], manguera }) {
@@ -111,7 +111,7 @@ export async function crearSalon({ E, perfil, cargador, R, C, actores: estante =
   const cabeza = (id, y = 0.13) => { const a = actores[id]; return a.g.localToWorld(a.alumno.donde.cabeza.clone().add(V(0, y, 0))); };
   let t = 0, antes = "", oye = "corto", z = [0, 0, 0, 0], meta = z, tarde = 0, ocaso = -1; const saludo = {};
   function avanzar(dt) {
-    t += dt; if (z.some((v, i) => v !== meta[i])) pon(z.map((v, i) => v + limitar(meta[i] - v, -dt / 0.6, dt / 0.6))); cuarto.avanzar(dt, t); for (const k of secretos) k.avanzar(dt); if (ocaso >= 0) { ocaso += dt; const { llega, dura, vuelve } = OCASO; tarde = limitar(Math.min(ocaso / llega, (llega + dura + vuelve - ocaso) / vuelve)); if (ocaso > llega + dura + vuelve) ocaso = -1; cuarto.prender(z, suave(tarde)); }
+    t += dt; if (z.some((v, i) => v !== meta[i])) { const h = Math.min(dt, 1 / 40) / 0.9; pon(z.map((v, i) => { const a = Math.sqrt(v), d = Math.sqrt(meta[i]) - a; return Math.abs(d) <= h ? meta[i] : (a + Math.sign(d) * h) ** 2; })); } cuarto.avanzar(dt, t); for (const k of secretos) k.avanzar(dt); if (ocaso >= 0) { ocaso += dt; const { llega, dura, vuelve } = OCASO; tarde = limitar(Math.min(ocaso / llega, (llega + dura + vuelve - ocaso) / vuelve)); if (ocaso > llega + dura + vuelve) ocaso = -1; cuarto.prender(z, suave(tarde)); }
     const c = actores.chongo; c.foco = null;
     if (c.momento === "cuenta" && antes !== "cuenta") oye = c.r(8) > 0.35 ? "corto" : "trenza";                       // casi siempre a quien tiene enfrente: así se le ve la cara
     const foco = c.momento === "cuenta" || c.momento === "hallazgo" ? c.g.worldToLocal(cabeza(oye)) : null;
@@ -123,7 +123,7 @@ export async function crearSalon({ E, perfil, cargador, R, C, actores: estante =
   }
   /** Le toca ver a alguien (una sola vez cada tanto, aunque el dedo vaya y venga). */
   function saluda(id, punto, tarda) { if (t - (saludo[id] ?? -99) < 25) return; saludo[id] = t; const a = actores[id]; a.llamar(a.g.worldToLocal(punto.clone()), tarda); }
-  /** Por dónde va el viaje, de 0 a 1. Cada lámpara tarda al menos 0.6 s en prender o apagar, aunque se baje de golpe; «ya»: sin animar. */
+  /** Por dónde va el viaje, de 0 a 1. Cada lámpara tarda 0.9 s en prender o apagar aunque se baje de golpe, parejo para el ojo y sin adelantar en un trabón; «ya»: sin animar. */
   function prender(p, ya) { meta = LAMPARAS.map(([a, l]) => suave((p - a) / l)); if (ya) pon(meta); }
   function pon(n) {
     const antesZ = z; z = n; grupo.visible = z[0] > 0; cuarto.prender(z, suave(tarde));
@@ -137,6 +137,9 @@ export async function crearSalon({ E, perfil, cargador, R, C, actores: estante =
     if (!k.manta.puesta) return null;
     if (k.manta.alzada) return null; k.manta.asomar(id === "telescopio" ? 0.3 : 0.12); return "asoma";
   }
+  // lo que entra con las otras lámparas se funde encima del estante, que ya está prendido
+  const encima = new Set([zonas.izq.grupo, zonas.der.grupo, zonas.fondo.grupo]), funde = (o, k) => { k ||= encima.has(o); if (o.isMesh && !o.material.transparent) { Object.assign(o.material, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }); if (k) o.renderOrder ||= 1; } for (const h of o.children) funde(h, k); };
+  funde(grupo, false);
   const nuevos = [grupo, ...estante.flatMap((A) => A.ligero || [])], faltan = [];
   avanzar(1 / 60); prender(0, true); if (R) for (const g of nuevos) await R.compileAsync(g, C, E);      // que no se trabe al aparecer
   for (const g of nuevos) g.traverse((o) => { if (o.isMesh) faltan.push(o); });
