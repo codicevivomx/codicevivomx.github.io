@@ -387,7 +387,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     ["limpiar", "guardarla", () => evalua("__balanza.limpiarPlatillo()")],
     ["guardarla", null, async () => { await w(900); const b = await B('pantallaControl("cargar")'), l = await B("pantallaLugar()"); await arrastrar(b.x, b.y, l.x - b.x, l.y - b.y, 16); await w(1500); }],
   ];
-  let todo = true;
+  let todo = true; const tapados = [];
   ids = acciones.map(([de]) => de);
   for (const [de, a, f] of acciones) {
     const antes = await paso();
@@ -398,7 +398,8 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (R && de === "leer") { await w(900); await R.revisar("paso «leer», lectura de cerca"); await foto("cel-guiame-lectura.png"); }
     if (de !== "mesa" && de !== "altura") await revisarVista(de);   // «altura» no se toca: se mira
     if (process.env.FOTOS) await foto(`cel-g-${String(ids.indexOf(de) + 1).padStart(2, "0")}-${de}.png`);      // FOTOS=1: una captura por paso
-    await f();
+    await f(); await w(300);
+    if (await evalua("(() => { const a = document.getElementById('aviso'), p = document.getElementById('paso-texto'); if (a.hidden || !p.getClientRects().length) return false; const x = a.getBoundingClientRect(), y = p.getBoundingClientRect(); return x.top < y.bottom && x.bottom > y.top; })()")) tapados.push(de);
     let ok = a ? await esperar(a, 7000) : (await paso()).paso === (await paso()).de;
     for (let t = 0; !a && !ok && t < 40; t++) { await w(100); const p = await paso(); ok = p.paso === p.de; }   // el último paso: con la PC cargada la animación tarda
     if (R) await R.revisar(`paso «${de}»`);
@@ -407,14 +408,34 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   anota("Guíame completa con el archivo de datos (16 de 16)", todo && (await paso()).paso === 16, await paso());
   anota("pasos contados en la evidencia", (await B("sesion()")).pasos === 16, { pasos: (await B("sesion()")).pasos });
   anota("Guíame: en cada paso se ve lo que hay que tocar y la flecha está encima", vistaOk.length >= 10 && vistaOk.every(Boolean), { revisados: vistaOk.length });
+  anota("Guíame: ningún aviso tapa la instrucción del paso", !tapados.length, { tapados });
   await foto("cel-guiame-listo.png");
   if (R) { const r = R.resumen(); anotaG(`blindaje ${AN} × ${AL} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 11 && r.campos >= 1, r); await evalua("localStorage.clear()"); }
 }
 
 // ---------------------------------------------------------------- 24 dic: el misterio, la práctica de las monedas y el cuaderno
+// 24 dic: dos dedos, el primero sobre una pieza: acerca la cámara; ni la toca, ni la mueve, ni guarda la balanza
+if (va("pellizco")) {
+  for (const que of ["cargar", "mover_100", "girar_cero", "poner_muestra"]) {
+    await cel(); await vista("completa"); await evalua("document.querySelector('#aviso button')?.click()"); await quieto();
+    const lee = async () => JSON.stringify({ cargada: await E("cargada"), lugar: await E("lugar"), jinete: await E("jinete_100"), muestra: await E("muestra"), agarrado: await E("agarrado"), modo: await E("modo"), aviso: await aviso() });
+    const antes = await lee(), d0 = await B("camaraKit().distancia()"), p = await B(`pantallaControl("${que}")`);
+    if (!p) { anota(`pellizco sobre ${que}: se encontró dónde poner el dedo`, false); continue; }
+    const bajo = await B(`nodoEn(${p.x}, ${p.y})`), s = p.x > 206 ? -1 : 1, pts = (d) => [{ x: p.x, y: p.y, id: 0 }, { x: p.x + s * d, y: p.y + 24, id: 1 }];
+    const dedos = (type, touchPoints) => cdp("Input.dispatchTouchEvent", { type, touchPoints });
+    await dedos("touchStart", pts(0).slice(0, 1)); await w(70); await dedos("touchStart", pts(60));
+    for (let k = 1; k <= 8; k++) { await dedos("touchMove", pts(60 + 10 * k)); await w(30); }
+    await dedos("touchEnd", []); await w(900);
+    const luego = await lee(), d1 = await B("camaraKit().distancia()");
+    anota(`pellizco sobre ${que}: acerca y no mueve nada más`, bajo && luego === antes && d1 < d0 * 0.9, { bajo, antes, luego, acerca: +(d1 / d0).toFixed(2) });
+    await foto(`cel-pellizco-${que}.png`);
+  }
+}
+
 if (va("monedas")) {
   const TLA = pruebaTlamatini({ evalua, gancho: "__balanza", anota, foto: (n) => foto(`cel-${n}.png`) });
   const paso = () => B("guia()"), hasta = async (id, ms = 9000) => { for (let t = 0; t < ms; t += 100) { if ((await paso()).id === id) return true; await w(100); } return false; };
+  await cdp("Page.navigate", { url: "about:blank" }); await cdp("Storage.clearDataForOrigin", { origin: `http://localhost:${PUERTO}`, storageTypes: "indexeddb" });   // «guia» ya guardó la primera masa, y un descubrimiento se guarda una sola vez
   await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio
   await evalua("document.getElementById('empezar').click()");
   await TLA.misterio("misterio");

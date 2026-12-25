@@ -998,6 +998,7 @@ for (const [c, marca, menor] of [["mover_500", 100, 100], ["mover_100", 10, 10],
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
+    if (CAM?.pasando()) return;                           // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara
     if (gesto?.tRec && ev.pointerId !== gesto.id) { clearTimeout(gesto.tRec); gesto.tRec = 0; }   // un segundo dedo (pellizco, giro): el primero no se está recargando
     if (E.modo !== "normal" || gesto) return;
     MANO.cortarDemo(); MANO_IZQ.cortarDemo(); MANO.dedo(ev.clientX, ev.clientY);
@@ -1041,7 +1042,7 @@ function conectarToques() {
     tocarControl(g);
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { MANO.dedo(null); if (gesto && ev.pointerId === gesto.id) { clearTimeout(gesto.tRec); E.recargado = false; FROTA.soltar(); GIRO_CERO.soltar(); if (gesto.eje) soltarPesa(gesto.control); else if (gesto.control === "girar_cero") controlesDe().soltar("girar_cero"); if (gesto.base) { llevaBase = null; E.lugar = 1; E.cargada = "guardada"; } gesto = null; controles.enabled = true; E.agarrado = "nada"; cambio(); } });
+  el.addEventListener("pointercancel", (ev) => { MANO.dedo(null); if (gesto && ev.pointerId === gesto.id) { clearTimeout(gesto.tRec); E.recargado = false; FROTA.soltar(); GIRO_CERO.soltar(); if (gesto.eje) soltarPesa(gesto.control); else if (gesto.control === "girar_cero") controlesDe().soltar("girar_cero"); if (gesto.base) { E.lugar = llevaBase.desde; E.cargada = E.lugar ? "guardada" : "en_mesa"; llevaBase = null; } gesto = null; controles.enabled = true; E.agarrado = "nada"; cambio(); } });
 }
 // recargarse en la mesa: un dedo quieto sobre ella más de 0.7 s (cerca de la balanza) hace brincar el fiel y no lo deja parar
 const ARRIBA = new THREE.Vector3(0, 1, 0), PLANO_MESA = new THREE.Plane(ARRIBA, 0), DE_ARRIBA = new THREE.Vector3(0.15, 0.8, 0.6);
