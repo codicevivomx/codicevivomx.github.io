@@ -47,7 +47,7 @@ function lugarTira(g, pos) {
 //      escala: bool, guia: bool, segundos, t }
 export function dibujarCarta(ctx, W, H, d) {
   const g = geometria(W, H);
-  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#dfe6ee"; ctx.fillRect(0, 0, W, H);      // el mismo fondo de .t-campo: transparente, revisar-lectura lo tomaba por negro
   // la carta: cartón claro con borde
   ctx.fillStyle = PAPEL_CARTA; redondo(ctx, g.m * 0.4, g.m * 0.4, W - g.m * 0.8, g.filas[1] + g.fh + g.riel + g.num * 0.6 - g.m * 0.4, 14); ctx.fill();
   ctx.strokeStyle = "rgba(29,36,51,.18)"; ctx.lineWidth = 1.5; ctx.stroke();
@@ -63,7 +63,7 @@ export function dibujarCarta(ctx, W, H, d) {
     const a = g.campos[n0 - 1], b = g.campos[n1 - 1], y = g.filas[fila] + g.fh + g.riel - g.num * 0.25;
     ctx.strokeStyle = resalta ? CORAL : "rgba(29,36,51,.35)"; ctx.lineWidth = resalta ? 3 : 1.2;
     ctx.beginPath(); ctx.moveTo(a.x0 + 2, y - g.num * 0.9); ctx.lineTo(a.x0 + 2, y - g.num * 0.6); ctx.lineTo(b.x1 - 2, y - g.num * 0.6); ctx.lineTo(b.x1 - 2, y - g.num * 0.9); ctx.stroke();
-    ctx.fillStyle = resalta ? CORAL : TINTA2; ctx.font = `${resalta ? 800 : 600} ${Math.round(g.num * 0.82)}px system-ui, sans-serif`;
+    ctx.fillStyle = resalta ? CORAL : TINTA2; ctx.font = `${resalta ? 800 : 600} ${Math.round(g.num * 0.92)}px system-ui, sans-serif`;
     ctx.fillText(texto, (a.x0 + b.x1) / 2, y + g.num * 0.25);
   };
   banda(1, 6, "ácido (menos de 7)", 0, d.escala);
@@ -78,8 +78,8 @@ export function dibujarCarta(ctx, W, H, d) {
   if (d.fantasma >= 1) {
     const l = lugarTira(g, d.fantasma);
     ctx.save(); ctx.globalAlpha = 0.9; dibujarTira(ctx, l.x, l.y, l.ancho, g.fh * 1.25, d.tira, d.papel, true); ctx.restore();
-    etiqueta(ctx, "Aquí va", l.x + l.ancho / 2, l.y + g.fh * 1.25 + g.num * 0.9, g.num * 0.8, ANIL);
-    if (d.pos >= 1 && !d.arrastre) { const k = lugarTira(g, d.pos); etiqueta(ctx, "Elegiste", k.x + k.ancho / 2, k.y + g.fh * 1.25 + g.num * 0.9, g.num * 0.8, CORAL); }
+    etiqueta(ctx, "Aquí va", l.x + l.ancho / 2, l.y + g.fh * 1.25 + g.num * 0.9, g.num * 0.92, ANIL);
+    if (d.pos >= 1 && !d.arrastre) { const k = lugarTira(g, d.pos); etiqueta(ctx, "Elegiste", k.x + k.ancho / 2, k.y + g.fh * 1.25 + g.num * 0.9, g.num * 0.92, CORAL); }
   }
   // la tira (o arrastrándose con el dedo)
   let l = lugarTira(g, d.pos);
@@ -87,7 +87,7 @@ export function dibujarCarta(ctx, W, H, d) {
   const largo = d.pos >= 1 && !d.arrastre ? g.fh * 1.25 : g.fh * 1.9;
   dibujarTira(ctx, l.x, l.y, l.ancho, largo, d.tira, d.papel, false);
   if (d.pos === 0 && !d.arrastre) {
-    ctx.fillStyle = TINTA2; ctx.font = `600 ${Math.round(g.num * 0.85)}px system-ui, sans-serif`; ctx.textAlign = "left";
+    ctx.fillStyle = TINTA; ctx.font = `600 ${Math.round(g.num * 0.92)}px system-ui, sans-serif`; ctx.textAlign = "left";
     ctx.fillText("Tu tira: arrástrala", l.x + l.ancho + g.num * 0.6, l.y + g.num * 0.9);
     ctx.fillText("junto a su color", l.x + l.ancho + g.num * 0.6, l.y + g.num * 2);
     ctx.textAlign = "center";
@@ -100,7 +100,7 @@ export function dibujarCarta(ctx, W, H, d) {
   // reloj de la tira mojada
   if (d.segundos != null && !d.tira.seca) {
     const tarde = d.segundos > 30;
-    ctx.textAlign = "right"; ctx.fillStyle = tarde ? CORAL : TINTA2; ctx.font = `${tarde ? 800 : 600} ${Math.round(g.num * 0.85)}px system-ui, sans-serif`;
+    ctx.textAlign = "right"; ctx.fillStyle = tarde ? CORAL : TINTA; ctx.font = `${tarde ? 800 : 600} ${Math.round(g.num * 0.92)}px system-ui, sans-serif`;
     ctx.textBaseline = "bottom";   // abajo a la derecha, junto a la espera de la tira: no tapa los números
     ctx.fillText(tarde ? "Más de 30 s: ya se corrió" : `Mojada hace ${Math.floor(d.segundos)} s`, W - g.m, H - g.m * 0.5);
     ctx.textBaseline = "alphabetic";
