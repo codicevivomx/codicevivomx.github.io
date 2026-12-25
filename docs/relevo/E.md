@@ -9,7 +9,7 @@ Lista, de arriba abajo, sin esperar permiso entre pasos. Detalle en `amoxtli-reu
 | Paso | Rama | Estado |
 |---|---|---|
 | 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **Lista para que Gato la pruebe** (24 dic, 18:05). No aprobada |
-| 2. Conectar termómetro | `conectar/termometro` | **En esto.** 5 de 6; sin ver en Chrome (abajo) |
+| 2. Conectar termómetro | `conectar/termometro` | **En esto.** 5 de 6; falta ver en Chrome el agua de Ollin (abajo) |
 | 3. Conectar pH | `conectar/ph`, igual | Sin empezar |
 
 - **La pieza:** `plantilla/interactivos/probeta-modelo/` (LEER.md dice qué hace cada motor). Prueba, con turno porque abre Chrome:
@@ -73,28 +73,23 @@ No se cambia cómo se ven. `revisar:motores` hoy: termómetro 3 de 6, pH 2 de 6.
 Cuidado con las muescas de Maitl: `"muescas": { "en": [0] }` jala el control desde cualquier distancia, no solo de cerca. En la probeta resolvía sola la
 lectura con los ojos. En el termómetro no se pone en los ojos: se encaja al soltar cerca.
 
-### Termómetro · `conectar/termometro` (desde la base lista de D)
+### Termómetro · `conectar/termometro` (con la base de D hasta `8e044616`)
 
-5 de 6 en el tablero (24 dic, `582c54d6`). **Sin ver en Chrome:** la prueba está formada (`SOLO=motores,toques,lectura,errores,extras captura-termometro.mjs`). Después
-faltan `guia`, `tlamatini`, `fisica`, `conocer`, `prueba` y `arranque`, en dos turnos: completa pasa de 15 minutos.
+5 de 6 en el tablero. **Visto en Chrome hasta `fea6d12c`:** 96 de 96, con el Guíame completo a 360, 390 y 412 px, el pellizco y el cuaderno.
+**Sin ver en Chrome:** el agua en Ollin, el hielo picado y «Controles alternativos» con Guíame abierto (`bc38f040`). Formado en la fila en un solo turno.
 
 | Motor | Qué hace aquí |
 |---|---|
 | Maitl | La altura en la pinza y los ojos (`tacto.json`); la llave y el collarín, con `mechero/mandos.js` de C, sin editarlo |
-| Ollin | La flama y a cuánto hierve en cada lugar. **Falta:** calentar, enfriar, evaporar y el hielo (hoy, `pasoAgua` en la página) |
+| Ollin | La flama, a cuánto hierve en cada lugar y toda el agua del vaso: calentar, enfriar, hervir, evaporar y fundir el hielo (`agua.js`) |
 | Tlahcuilo | **Falta.** Pide tres paquetes del modelo y cambia el aspecto: espera a que Gato apruebe la probeta |
 | Caquiztli, Tlamatini | Como estaban |
 | Amatl | Tres descubrimientos; uno es la curva del alumno (`hoja.js`) |
 
-También: «Controles alternativos» ya no se encima con el letrero de dos renglones (lo vio D a 412 px), y la pieza dice Amoxtli.
-
-**Pasar el agua a Ollin, cuando D avise que el hielo (térmico 1.7.0) está en `integracion/ronda-4`; no antes.** Va todo el vaso en la mesa de la flama, con el gancho
-`mesa(OL)` de `quemador.js`, como `mechero/tubo.js`. Lo que dio D:
-- `M.poner("vaso", { agua_g, hielo_g, temperatura_C })`, `trozo_hielo_cm` en el recipiente (1 = picado), `M.derramar("vaso", { masa_g, hielo_g })`; se lee `hielo_g`,
-  `temperatura_liquido_C`, `nivel_mL`; evento `se_funde`.
-- Con flama, el agua no se queda exacta en 0 °C: picado y agitando llega a 3.2 °C; en cubos de 2 cm, 14 °C a los 2 min. Usar hielo picado y que el alumno agite. El texto
-  debe decir «casi no sube». Cambian los textos y la prueba que hoy piden 0 °C exactos.
-- Cuánto calor pasa del agua al hielo es calibración de D, «verificar»: no se enseña como dato. Los 334 kJ/kg sí tienen fuente.
+- **Pruebas:** `node plantilla/modelos/termometro/fuentes/probar-agua.mjs` (sin Chrome) y `captura-termometro.mjs` con turno y `SOLO=`; lo nuevo va en `motores` y `fisica`.
+- **Todavía de la página, no de Ollin:** cuánto tarda la columna y los 6 °C de más si el bulbo toca el vidrio. Son ilustrativos.
+- **Por verificar:** masa y áreas del vaso (salen de su geometría) y cuánto calor pasa del agua al hielo (calibración de D). No se le enseñan al alumno.
+- **Cambió en la práctica:** hierve a los 5 min y medio (antes 8); con hielo y flama ya no se clava en 0 °C; moverlo revuelve el agua; para cambiar el vaso hay que cerrar el gas.
 
 Lo de abajo es de encargos anteriores.
 
