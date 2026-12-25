@@ -580,17 +580,34 @@ export function juntar(raiz, { cuerpoDe = () => null, sinJuntar = () => false } 
 /** @param {any} malla un grabado plano o su junta · @returns {any} las líneas, ya colgadas de la malla, o null si no tiene rayas delgadas */
 export function rayasFinas(malla, proporcion = 6) {
   const g = malla.geometry, p = g?.attributes?.position; if (!p || malla.children.some((/** @type {any} */ c) => c.userData.cvRayas)) return null;
-  const ix = g.index, col = g.attributes.color, n = ix ? ix.count : p.count, pos = [], cs = [], v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], ab = new THREE.Vector3(), ac = new THREE.Vector3();
+  const ix = g.index, col = g.attributes.color, n = ix ? ix.count : p.count, pos = [], cs = [], vistas = new Set(), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], ab = new THREE.Vector3(), ac = new THREE.Vector3();
   for (let t = 0; t + 2 < n; t += 3) {
     const i = [0, 1, 2].map((k) => (ix ? ix.getX(t + k) : t + k)); for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(p, i[k]);
     let L = 0, k0 = 0; for (let k = 0; k < 3; k++) { const d = v[k].distanceTo(v[(k + 1) % 3]); if (d > L) { L = d; k0 = k; } }
     const area2 = ab.subVectors(v[1], v[0]).cross(ac.subVectors(v[2], v[0])).length(); if (!(L > 0) || !(area2 > 0) || L * L < proporcion * area2) continue;      // alto = area2 / L
-    for (const k of [k0, (k0 + 1) % 3]) { pos.push(v[k].x, v[k].y, v[k].z); if (col) cs.push(col.getX(i[k]), col.getY(i[k]), col.getZ(i[k])); }
+    // la línea va por el eje de la raya, no por la diagonal del cuadro (1.4.3: la diagonal cruzaba de un renglón de pixeles
+    // al otro y engordaba la punta). El lado corto es el opuesto al vértice donde se juntan los dos largos; el eje sale de
+    // su punto medio y es paralelo al lado mediano. Los dos triángulos de un cuadro dan la misma línea: se pone una.
+    const ka = (k0 + 2) % 3, kb = k0, kc = (k0 + 1) % 3;                 // lado largo: kb→kc. El tercero es ka
+    const corto = v[ka].distanceTo(v[kb]) <= v[ka].distanceTo(v[kc]) ? [ka, kb, kc] : [ka, kc, kb];      // [a, b] lado corto, c la punta lejana
+    const m = ab.addVectors(v[corto[0]], v[corto[1]]).multiplyScalar(0.5), f = ac.subVectors(v[corto[2]], v[corto[0]]).add(m);
+    const llave = [m, f].map((q) => [q.x, q.y, q.z].map((x) => Math.round(x * 1e5)).join(",")).sort().join("|"); if (vistas.has(llave)) continue; vistas.add(llave);
+    pos.push(m.x, m.y, m.z, f.x, f.y, f.z); if (col) for (const k of [corto[0], corto[2]]) cs.push(col.getX(i[k]), col.getY(i[k]), col.getZ(i[k]));
   }
   if (!pos.length) return null;
+  // qué tan juntas están las rayas (la mediana de la distancia de cada una a su vecina): cuando en pantalla quedan a menos
+  // de unos 4 px, las líneas llenarían el espacio como una franja, así que se desvanecen (aviso de G, 24 dic)
+  const nL = pos.length / 6, salto = Math.max(1, Math.ceil(nL / 600)), cerca = [];
+  for (let a = 0; a < nL; a += salto) { let d2 = Infinity; for (let b = 0; b < nL; b++) { if (b === a) continue; const dx = pos[a * 6] + pos[a * 6 + 3] - pos[b * 6] - pos[b * 6 + 3], dy = pos[a * 6 + 1] + pos[a * 6 + 4] - pos[b * 6 + 1] - pos[b * 6 + 4], dz = pos[a * 6 + 2] + pos[a * 6 + 5] - pos[b * 6 + 2] - pos[b * 6 + 5], q = dx * dx + dy * dy + dz * dz; if (q > 1e-12 && q < d2) d2 = q; } if (d2 < Infinity) cerca.push(Math.sqrt(d2) / 2); }
+  cerca.sort((a, b) => a - b); const separa = cerca.length ? cerca[cerca.length >> 1] : 0, vM = new THREE.Vector3(), vT = new THREE.Vector2();
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); if (col) geo.setAttribute("color", new THREE.Float32BufferAttribute(cs, 3));
-  const mat = new THREE.LineBasicMaterial({ color: col ? 0xffffff : malla.material.color, vertexColors: !!col, depthWrite: false }), l = new THREE.LineSegments(geo, mat);
-  l.name = "cv_rayas"; l.userData.cvRayas = true; l.renderOrder = malla.renderOrder; l.onBeforeRender = () => { mat.colorWrite = malla.material?.visible !== false; };      // si la pieza esconde el grabado por su material, las líneas también
+  const mat = new THREE.LineBasicMaterial({ color: col ? 0xffffff : malla.material.color, vertexColors: !!col, depthWrite: false, transparent: true }), l = new THREE.LineSegments(geo, mat);
+  l.name = "cv_rayas"; l.userData.cvRayas = true; l.renderOrder = malla.renderOrder; l.onBeforeRender = (/** @type {any} */ r, _e, /** @type {any} */ cam) => {
+    let px = 99; if (separa) { const e = l.matrixWorld.elements, esc = Math.hypot(e[0], e[1], e[2]), alto = r.getDrawingBufferSize(vT).y / 2 * cam.projectionMatrix.elements[5];
+      px = separa * esc * alto / (cam.isPerspectiveCamera ? Math.max(1e-6, -vM.setFromMatrixPosition(l.matrixWorld).applyMatrix4(cam.matrixWorldInverse).z) : 1); }
+    mat.opacity = Math.min(1, Math.max(0, (px - 3) / 2)); l.userData.cvPx = px;
+    mat.colorWrite = mat.opacity > 0 && malla.material?.visible !== false;      // si la pieza esconde el grabado por su material, las líneas también
+  };
   malla.add(l); return l;
 }
 
