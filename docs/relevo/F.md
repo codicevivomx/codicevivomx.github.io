@@ -213,3 +213,13 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Personajes** (`prototipos/f-personajes` `69934f7f`): mandado también el video de la silla de ruedas. **Por aprobar.**
 - **Queda dicho a Gato:** la pirámide atraviesa la manta rosa un cuadro al armarse la portada aprobada (sin tocar); la frase del tlacuache sigue sin fuente leída; nada probado en celular real; sonido de personajes sin oír.
 - **Siguiente:** esperar el visto bueno. Después, partes 4 a 6: célula de B `unidades/entrar-celula-2` `a257a190`, canal de B `prototipos/b-el-canal-motores` `e000204a`, flama de C `prototipos/C-flama` `e46ea1d7`. Se traen carpetas, no merges.
+
+## 25 dic 2026, 13:52: visto bueno a las partes 1 a 3; escritas las 4 a 6
+
+- **Gato dio el visto bueno** a portada, tlacuache (como boceto) y «Cómo funciona». Pidió seguir con laboratorio, «En camino» y «Para maestros», el botón «Entrar a la célula», quitar el parpadeo de la manta y confirmar la fuente.
+- **Muestra** (`diseno/muestra` `e778c5a7`): todo eso está escrito, **sin ver en Chrome**. Las prácticas son copias tal cual: célula `a257a190`, canal `e000204a`, flama `e46ea1d7`, probeta `40658164`. La prueba de node de la flama pasa con mi kit; las de célula y canal abren Chrome y van con turno.
+- **Manta:** la plataforma de la maqueta sube 0.16 s antes que el primer cuerpo que levanta la tela, y la atravesaba. Ahora, como los demás instrumentos tapados, no se dibuja mientras la manta la cubre. **Sin ver.**
+- **Fuente del tlacuache:** confirmada, *El Tlacuache* 984, INAH Morelos, página 3. Anotada en `plantilla/muestra/LEER.md`.
+- **Avisado a C y D:** el «Volver» del minijuego va arriba a la izquierda y el sonido de la flama a la derecha. C lo cambia cuando D cambie el suyo.
+- **Turno formado** (13:49, después de E, A, B, D y C): las vistas en cinco tamaños, las cuatro prácticas jugadas con el dedo y el clip de personajes para «En camino».
+- **Siguiente:** mirar todo a tamaño completo, corregir, grabar el recorrido en cel y mandarlo a Gato.
