@@ -16,6 +16,8 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { PAQUETES } from "./armar-paquetes.mjs";
+import { huella } from "../../kit-instrumentos/fuentes/juntar-modelos.mjs";
 import { crearRevisor, leerPNG } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
@@ -215,6 +217,58 @@ if (va("toques")) {
   await medir("limon", 2, "acido", { foto: "cel360-limon" });
   anota("a 360: el limón se mide con toques y queda en la tabla", (await E("medido_limon")) === true);
 }
+// ---------------------------------------------------------------- los motores: la punta y la carta con Maitl, el cuaderno de Amatl, el pellizco
+if (va("niveles")) {      // Tlahcuilo: los tres niveles, sin recargar y sin perder nada
+  const N = JSON.parse(readFileSync(join(PAGINA, "niveles.json"), "utf8")), viejas = Object.keys(N.niveles).filter((n) => N.huellas[n] !== huella(PAQUETES.mesa, n));
+  anota("los paquetes de los tres niveles son de los modelos de hoy (si no: armar-paquetes.mjs)", viejas.length === 0, { viejas });
+  await abrir(433, 872, true); await quieto(); await tocarEn("envase"); await tocarEn("frasco:limon"); { const p = await P("gotero"); await toque(p.x, p.y); } await quieto();
+  const como = async () => JSON.stringify([await E("tira"), await E("ph_de_la_tira"), await E("gotero_fuera"), await evalua("__ph.mundo().ver('tira').volumen_mL")]), antes = await como(), se = /** @type {Record<string, any>} */ ({});
+  for (const n of ["ligera", "alta", "deluxe"]) {
+    await evalua(`(__ph.tla().elegir("${n}"), true)`); let llego = false; for (let k = 0; k < 300 && !llego; k++) { llego = await evalua(`__ph.tla().nivel === "${n}" && !__ph.tla().cambiando`); await w(200); } await w(1000); const v0 = consola.length;
+    for (const v of ["completa", "tira"]) { await evalua(`document.querySelector('[data-vista=${v}]').click()`); await w(1500); await foto(`cel433-${n}-${v}.png`); }
+    const p = await P("gotero"); se[n] = { llego, tocable: await evalua(`__ph.bajo?.(${p?.x}, ${p?.y})?.control === "gotero"`), avisos: consola.length - v0 };
+  }
+  anota("ligera, alta y deluxe entran sin recargar y se sigue tocando igual", Object.values(se).every((x) => x.llego && x.tocable && !x.avisos), se); anota("al cambiar de nivel no se pierde nada", (await como()) === antes, { antes, luego: await como() });
+}
+if (va("motores")) {
+  await abrir(433, 872, true, "?captura=1&cuaderno=1");
+  const M = () => T("maitl()"); anota("Maitl: los controles están bien declarados", (await M()).revisar.length === 0, { revisar: (await M()).revisar });
+  await tocarEn("envase"); await tocarEn("frasco:bicarbonato");
+  const g0 = await P("gotero"); await puntero("abajo", g0.x, g0.y); for (let k = 1; k <= 4; k++) { await puntero("mover", g0.x, g0.y + k * 4); await w(40); }
+  const m1 = await M(); await foto("cel433-punta-cerca.png"); await puntero("arriba", g0.x, g0.y + 16); await quieto();
+  anota("la punta baja con el dedo y, si no llega, no toca nada", m1.punta.valor > 0 && (await E("punta_toco")) === false && (await errores("tocar_con_la_punta")) === 0, { punta: m1.punta.valor });
+  await puntero("abajo", g0.x, g0.y); for (let k = 1; k <= 14; k++) { await puntero("mover", g0.x, g0.y + k * 10); await w(30); }
+  const m2 = await M(); await foto("cel433-punta-toca.png"); await puntero("arriba", g0.x, g0.y + 140); await quieto();
+  anota("si llega, toca una sola vez y se cuenta", m2.punta.tope === -1 && (await E("punta_toco")) === true && (await errores("tocar_con_la_punta")) === 1, { punta: m2.punta });
+  await evalua("__ph.empezarDe({ frascos_nuevos: true })"); await quieto(); await tocarEn("envase"); await tocarEn("frasco:agua"); await evalua("document.querySelector('[data-vista=tira]').click()"); await w(1100); { const p = await P("gotero"); await puntero("abajo", p.x, p.y); await w(60); await puntero("arriba", p.x, p.y); for (let k = 0; k < 8; k++) { await w(160); await foto(`cel433-moja-${k}.png`); } } await evalua("document.querySelector('[data-vista=completa]').click()"); await w(1100); await quieto(); await tocarEn("frasco:agua"); await tocarEn("tira");
+  await evalua("(window.__vibra = [], navigator.vibrate = (ms) => (window.__vibra.push(ms), true))");
+  const a = await T("pantallaCarta('tira')"), b = await T("pantallaCarta(8)"), c = await T("pantallaCarta(12)");
+  await puntero("abajo", a.x, a.y); for (let k = 1; k <= 5; k++) { await puntero("mover", a.x + (b.x - a.x) * k / 5, a.y + (b.y - a.y) * k / 5); await w(60); } for (let k = 1; k <= 12; k++) { await puntero("mover", b.x + (c.x - b.x) * k / 12, c.y); await w(90); }
+  await puntero("arriba", c.x, c.y); await w(300);
+  anota("la carta da un clic por campo al pasar la tira", (await E("posicion_en_la_carta")) === 12 && JSON.parse(await evalua("JSON.stringify(window.__vibra)")).length >= 4, { pos: await E("posicion_en_la_carta"), vibra: await evalua("JSON.stringify(window.__vibra)") });
+  await evalua("document.getElementById('o-volver').click()"); await w(700);
+  // lo que cambió de camino al pasar a Ollin: contaminar, reusar, lavar y frascos nuevos
+  const ver = async (/** @type {string} */ id) => JSON.parse(await evalua(`JSON.stringify(__ph.mundo().ver("${id}"))`));
+  await evalua("__ph.empezarDe({ frascos_nuevos: true })"); await quieto(); await tocarEn("envase"); await tocarEn("frasco:vinagre"); { const p = await P("gotero"); await toque(p.x, p.y); } await quieto(); await tocarEn("frasco:vinagre");
+  const t1 = await ver("tira"), v1 = await ver("vinagre"); anota("una gota: 0.05 mL pasan del frasco a la tira", Math.abs(t1.volumen_mL - 0.05) < 1e-9 && Math.abs(v1.volumen_mL - 19.95) < 1e-9, { tira: t1.volumen_mL, frasco: v1.volumen_mL });
+  await tocarEn("frasco:bicarbonato"); await arrastrarDe("gotero", "punto_tira"); { const p = await P("gotero"); await puntero("abajo", p.x, p.y); for (let k = 1; k <= 14; k++) { await puntero("mover", p.x, p.y + k * 10); await w(30); } await puntero("arriba", p.x, p.y + 140); } await quieto();
+  const pu = await ver("punta"), t2 = await ver("tira"); anota("reusar y tocar: la tira trae las dos sustancias y la punta se lleva de la primera", t2.mL.vinagre > 0 && t2.mL.bicarbonato > 0 && pu.mL.vinagre > 0 && (await E("tira_reusada")) === true && (await E("ph_de_la_tira")) === 0, { tira: t2.mL, punta: pu.mL });
+  await tocarEn("frasco:bicarbonato"); await quieto(); const b1 = await ver("bicarbonato"), pu2 = await ver("punta"); anota("al regresarlo, eso queda en el frasco: contaminado, y la punta limpia", b1.mL.vinagre > 0 && pu2.volumen_mL === 0 && (await T("FR.bicarbonato.contaminado")) === true, { bicarbonato: b1.mL });
+  await evalua("__ph.abrirCajon(true)"); await evalua("document.querySelector('#cajon-lista [data-accion=frascos]').click()"); await w(300); const b2 = await ver("bicarbonato"); anota("«Frascos nuevos»: 20 mL limpios", b2.volumen_mL === 20 && b2.mL.vinagre === 0 && (await E("frascos_contaminados")) === 0, { b2: b2.mL });
+  await arrastrarDe("tira", "bote"); await quieto(); anota("al tirar la tira no queda nada en ella", (await ver("tira")).volumen_mL === 0);
+  await evalua("__ph.unaGotaDe('limon')"); await w(2300); await quieto(); const va = await ver("vaso"); await evalua("__ph.abrirCajon(true)"); await evalua("document.querySelector('#cajon-lista [data-accion=lavar]').click()"); await w(300); const vb = await ver("vaso");
+  anota("lavar el vaso chico lo deja vacío y sin pH", va.mL.limon > 0 && vb.volumen_mL === 0 && vb.ph === null && vb.carbono_mol === 0, { antes: va.mL, despues: vb.volumen_mL });
+  // el cuaderno: burbujas, el vinagre neutro y la escala en orden
+  await evalua("__ph.empezarDe({ frascos_nuevos: true })"); await quieto();
+  for (const [id, n, clas] of [["limon", 2, "acido"], ["vinagre", 3, "acido"], ["agua", 7, "neutro"], ["bicarbonato", 8, "basico"], ["agua_jabonosa", 10, "basico"]]) { await evalua(`__ph.nuevaTira(); __ph.unaGotaDe("${id}")`); await w(2300); await quieto(); await evalua(`__ph.abrirCerca(); __ph.ponerEnCarta(${n}); __ph.anotar("${clas}"); __ph.cerrarCerca(); __ph.tirarTira()`); await w(900); }
+  await evalua("for (const id of ['limon', 'vinagre', 'agua', 'bicarbonato', 'agua_jabonosa']) __ph.ordenar(id); __ph.abrirTabla(false)");
+  await tocarEn("frasco:vinagre"); for (let k = 0; k < 4; k++) { const p = await P("gotero"); await toque(p.x, p.y); await w(200); } await tocarEn("frasco:vinagre");
+  await tocarEn("frasco:bicarbonato"); { const p = await P("gotero"); await puntero("abajo", p.x, p.y); const ve = /** @type {any[]} */ ([]); for (let k = 0; k < 9; k++) { await w(220); await foto(`cel433-burb-${k}.png`); ve.push(JSON.parse(await evalua("JSON.stringify(__ph.vasoCerca())"))); } anota("mientras burbujea, la cámara se acerca al vaso y hay burbujas y espuma", ve.some((x) => x.vista === "vaso" && x.vivas > 5 && x.espuma > 0.05), ve.at(-1)); await puntero("arriba", p.x, p.y); } await w(600); await foto("cel433-burbujas.png"); { let volvio = false; for (let k = 0; k < 60 && !volvio; k++) { await w(250); volvio = (await evalua("__ph.vasoCerca().vista")) === "completa"; } await quieto(); anota("al terminar la reacción, la cámara regresa sola a toda la mesa", volvio); }      // cuadro por cuadro (regla 15)
+  anota("Ollin: la página lee el pH y las burbujas del mundo", (await evalua("__ph.mundo().fallas")) === 0 && (await evalua("Math.abs(__ph.mundo().ver('vaso').ph - __ph.ph('mezcla'))")) < 1e-9 && (await evalua("__ph.mundo().ver('vaso').burbujas_mol_s")) > 0, { vaso: await evalua("JSON.stringify(__ph.mundo().ver('vaso'))") }); await tocarEn("frasco:bicarbonato");
+  await w(1200); const pags = JSON.parse(await evalua("__ph.cuaderno().paginas().then((l) => JSON.stringify(l.map((q) => ({ h: q.hallazgo || null, foto: !!q.imagen, d: q.datos }))))"));
+  anota("Amatl: quedan las burbujas y la escala en orden, con su imagen", ["burbujas", "escala_en_orden"].every((h) => pags.some((q) => q.h === h && q.foto && q.d.length)), { pags });
+  await evalua("__ph.cuaderno().abrir()"); await w(900); await foto("cel433-cuaderno.png"); await evalua("document.querySelector('.cv-amatl-cuerpo').scrollTo(0, 420)"); await w(300); await foto("cel433-cuaderno-2.png"); await evalua("document.querySelector('dialog.cv-amatl')?.close()");
+}
 // ---------------------------------------------------------------- cada error con su consecuencia y su conteo (cel)
 async function tiraCon(id, gotas = 1) {              // tira nueva con gotas de id (toques reales); deja el gotero en su frasco
   if ((await E("tira")) !== "ninguna") await arrastrarDe("tira", "bote");
@@ -244,7 +298,7 @@ if (va("errores")) {
   await tocarEn("frasco:agua");
   await evalua("__ph.empezarDe({ frascos_nuevos: true })"); await quieto();
   await tocarEn("envase"); await tocarEn("frasco:bicarbonato");
-  const pb = await P("gotero"); await arrastrar(pb.x, pb.y, 0, 60, 8); await quieto();
+  const pb = await P("gotero"); await arrastrar(pb.x, pb.y, 0, 140, 10); await quieto();
   anota("tocar con la punta: arrastrar el gotero hacia abajo toca la tira y se cuenta", (await errores("tocar_con_la_punta")) === 1 && (await E("punta_toco")) === true);
   await tocarEn("frasco:bicarbonato");
   anota("…y al regresarlo, el frasco de bicarbonato queda contaminado", (await T("FR.bicarbonato.contaminado")) === true);
@@ -287,7 +341,7 @@ const aTiempo = () => evalua("__ph.TIRA.muestra && (__ph.TIRA.tMojada = performa
 async function revisarPaso(...a) { const r = await revisarPaso0(...a); if (REV) await REV.revisar(`paso ${a[0]}`); await aTiempo(); return r; }
 async function revisarPaso0(n, ancho, id) {
   await hastaQue(async () => (await T("guia()")).id === id, 6000);
-  await w(700);
+  await w(700); for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100); await w(300);
   const g = await T("guia()");
   const v = JSON.parse(await evalua(`JSON.stringify((() => {
     const t = document.getElementById("paso-texto"), card = document.getElementById("pasos").getBoundingClientRect();
@@ -302,9 +356,11 @@ async function revisarPaso0(n, ancho, id) {
   })())`));
   // 10 dic (estándar §3): en la mesa, la cámara ya muestra la pieza del paso, el dedo la agarra ahí y la flecha cae sobre ella
   if (!v.cerca) { for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100); v.vista = await T("aLaVista()"); }
+  // un aviso que quedó encima de la pieza se quita solo en medio segundo (kit/paneles.js); con el dibujo lento de la prueba se le da más y se dice cuánto tardó
+  const bien = (/** @type {any} */ x) => !x || (x.dentro && x.tocable && x.libre && x.flecha === true), t0 = Date.now(); if (!v.cerca && !bien(v.vista)) { for (let k = 0; k < 10 && !bien(v.vista); k++) { await w(150); v.vista = await T("aLaVista()"); } if (bien(v.vista)) console.log(`   (${ancho}: en el paso ${n} la pieza quedó libre ${Date.now() - t0} ms después)`); }
   const vis = !v.vista || (v.vista.dentro && v.vista.tocable && v.vista.libre && v.vista.flecha === true);
   const ok = g.id === id && (v.cerca ? !v.cortado && v.texto.startsWith(`Paso ${g.paso + 1} de`) : v.flecha && !v.tapa && v.dentro && !v.cortado && vis);
-  anota(`${ancho}: paso ${n} «${id}» — ${v.cerca ? "de cerca, texto completo" : "la pieza a la vista, la flecha sobre ella y el texto completo"}`, ok, ok ? {} : { ...v, g });
+  anota(`${ancho}: paso ${n} «${id}» — ${v.cerca ? "de cerca, texto completo" : "la pieza a la vista, la flecha sobre ella y el texto completo"}`, ok, ok ? {} : { ...v, g, aviso: await evalua(`JSON.stringify((() => { const q = (e) => { const r = e?.getBoundingClientRect?.() || e; return r ? [r.left, r.top, r.right, r.bottom].map(Math.round) : null; }, a = document.getElementById("aviso"), s = document.querySelector(".kit-senal"); return { visto: !a.hidden, aviso: q(a), estilo: a.style.cssText, flecha: q(s), pieza: q(s.__caja), cuenta: window.__paneles, en: q(a.offsetParent) }; })())`) });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-${String(n).padStart(2, "0")}-${id}.png`);
 }
 const TLA = pruebaTlamatini({ evalua, gancho: "__ph", anota, foto: (n) => foto(`${n}.png`) });
@@ -403,7 +459,7 @@ if (va("guia")) {
   await guiaCompleta(412, 915);
   anota("Guíame cuenta los 31 pasos en la evidencia", (await T("sesion()")).pasos >= 30, { pasos: (await T("sesion()")).pasos });
 }
-if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) await guiaCompleta(a, h);
+if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) if (!process.env.ANCHO || +process.env.ANCHO === a) await guiaCompleta(a, h);
 // ---------------------------------------------------------------- el misterio (Tlamatini) y el cuaderno (Amatl)
 if (va("tlamatini")) {
   await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio
@@ -444,10 +500,14 @@ if (va("conocer")) {
   await toque(p.x, p.y); await w(900);
   anota("Conocer: tocar un frasco abre su ficha (no saca el gotero)", !!(await T("seleccion()")) && (await E("gotero_fuera")) === "nada", { sel: await T("seleccion()") });
   await foto("cel-ficha.png");
-  await evalua("__ph.abrirRecorrido()"); await w(1300);
-  await foto("cel-recorrido-1.png");
+  const elegida = async (/** @type {string} */ que) => {      // la pieza se marca, queda a la vista y su letrero no se sale (25 dic: el frasco no se marcaba y la cámara iba a la nada)
+    let v = await T("elegida()"); for (let k = 0; k < 40 && v?.viaje; k++) { await w(150); v = await T("elegida()"); } await w(300); v = await T("elegida()");
+    anota(`${que}: la pieza se marca, está a la vista y su letrero cabe`, !!v && v.mallas > 0 && v.ala && v.cabe, v || {});
+  };
+  await elegida("Conocer, tocar el frasco");
+  await evalua("__ph.abrirRecorrido()");
   const n = await T("fichas()");
-  for (let k = 1; k < n; k++) { await evalua(`__ph.irParte(${k})`); await w(1200); if (k === 3 || k === n - 1) await foto(`cel-recorrido-${k + 1}.png`); }
+  for (let k = 0; k < n; k++) { if (k) await evalua(`__ph.irParte(${k})`); await elegida(`recorrido ${k + 1}`); await foto(`cel-recorrido-${k + 1}.png`); }
   anota(`recorrido de las ${n} fichas`, n === 8 && (await evalua("document.getElementById('rec-num').textContent")) === `${n} de ${n}`);
   await abrir(1280, 720, false);
   await evalua("__ph.modoConocer(true)"); await evalua("__ph.ficha('tiras_ph_carta')"); await w(900);
