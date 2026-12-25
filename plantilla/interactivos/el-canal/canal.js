@@ -96,7 +96,7 @@ let tAntes = 0, cuadro = 0; const hold = Q_URL.has("captura");
 // al cerrarse dentro de otra página: calla y se detiene al instante, y espera la foto que se esté guardando
 let cerrada = false, guardando = /** @type {Promise<any>} */ (Promise.resolve(true));
 SALIDA.conecta({ callar: () => { callar(true); cerrada = true; }, alCerrar: async () => (await guardando) !== null });
-function ciclo(ms) { const dt = Math.min(0.05, (ms - tAntes) / 1000 || 0.016); tAntes = ms; if (!hold) paso(dt); Q.cuadro(ms); if (!cerrada && (!document.hidden || hold)) requestAnimationFrame(ciclo); }
+function ciclo(ms) { if (cerrada) return; const dt = Math.min(0.05, (ms - tAntes) / 1000 || 0.016); tAntes = ms; if (!hold) paso(dt); Q.cuadro(ms); if (!document.hidden || hold) requestAnimationFrame(ciclo); }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && R && !cerrada) { tAntes = performance.now(); requestAnimationFrame(ciclo); } });
 const de = { ojo: new THREE.Vector3(), yaw: 0, pitch: 0 };
 /** @param {number} dt @param {boolean} [mudo] */
