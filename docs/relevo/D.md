@@ -1,5 +1,21 @@
 # Relevo del chat D (motores e integración) · 24 dic 2026 · ronda 4
 
+## 25 dic · Lo que sigue: el molde con la copia del dinamómetro
+
+Rama `prueba/molde-dinamometro`. **Es una prueba:** el original no se toca y ninguna otra pieza pasa al molde hasta que Gato juegue la copia y la apruebe.
+
+- Gato aprobó la probeta con detalles; de ahí salió el molde: un paso a la vez, predicción sobre la escala, interfaz, sonido y cuaderno. El agua no se copia: pasa a Tlahcuilo.
+- Nuevo por su orden: leer la escala sin teclado, la cámara se acerca sola y con dos dedos, el cero y pasarse de 5 N como cosas que pasan. Cómo se declara: `docs/molde.md`.
+- Supuestos, dichos en `fuentes`: la masa de los cilindros (Ø 25 × 50 mm por su densidad; ningún catálogo vende ese tamaño) y cuánto se estira el resorte al pasarse.
+- Para después, porque Gato así lo pidió: «Conocer», tabla, resumen, «Ponte a prueba» y girar la mesa.
+- Pruebas: `probar-dinamometro-molde.mjs` (360, 433, 1366 y 1920) y `grabar-dinamometro-molde.mjs` (video con sonido).
+
+**En espera:**
+
+- Célula vegetal y paramecio: B ya hizo caber el proyector (`conectar/sub-paramecio` `b5e1fb5d`, reemplaza a `8b959bd4`). Falta unirlo y correr 360, 433 y PC antes de pasarlo a ronda 4. «Modo clase» en 1366 × 768, sin probar.
+- Protección del kit de líquidos: `respaldo/kit-liquido` `f147ce00`, sin ver en Chrome. Al verla pasa a ronda 4.
+- Separación espera la prueba completa de C.
+
 ## Encargo vigente: `Documents/amoxtli-reunion/FABRICA.md` (24 dic, tarde), con ENCARGO-TARDE, JUGABILIDAD y PERSONAJES
 
 **Siguiente paso: el primero que no diga «hecho».**
