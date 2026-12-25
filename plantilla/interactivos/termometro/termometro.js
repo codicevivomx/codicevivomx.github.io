@@ -927,6 +927,7 @@ function sueltaMando(g) {
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
+    if (CAM?.pasando()) return;                      // dos dedos, uno sobre una pieza: es un pellizco de la cámara (kit/camara.js), no un toque
     if (E.modo !== "normal" || gesto) return;
     const h = E.conocer ? null : bajoElDedo(ev);
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }

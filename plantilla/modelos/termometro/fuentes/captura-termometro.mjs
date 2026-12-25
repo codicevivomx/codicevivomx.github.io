@@ -259,6 +259,16 @@ if (va("motores")) {
   anota("Amatl: quedan los tres descubrimientos, con su imagen y lo que leyó el alumno", ["ojos_a_nivel", "hervor", "no_sube_mas"].every((h) => pags.some((q) => q.h === h && q.foto && q.d.length)), { pags });
   await evalua("__termometro.elegir('se_queda_igual')"); await w(400); anota("la curva no se guarda dos veces", (await evalua("__termometro.cuaderno().paginas().then((l) => l.length)")) === pags.length);
   await evalua("__termometro.cuaderno().abrir()"); await w(900); await foto("cel433-cuaderno.png"); await evalua("document.querySelector('.cv-amatl-cuerpo').scrollTo(0, 420)"); await w(300); await foto("cel433-cuaderno-2.png"); await evalua("document.querySelector('dialog.cv-amatl')?.close()");
+  // dos dedos, el primero sobre una pieza: acerca la cámara y no toca nada (lo encontró G en sus piezas, 24 dic)
+  await cel();
+  for (const que of ["termo", "vaso", "caja", "palanca"]) {
+    await vista("completa"); const lee4 = async () => JSON.stringify([await E("sujeto"), await E("alto"), await E("volumen_del_vaso"), await E("cerillo"), await E("llave"), await T("vista()")]);
+    const antes = await lee4(), d0 = await T("camaraKit().distancia()"), p = await T(`pantalla("${que}")`), s = p.x > VP.w / 2 ? -1 : 1, pts = (/** @type {number} */ d) => [{ x: p.x, y: p.y, id: 0 }, { x: p.x + s * d, y: p.y + 24, id: 1 }];
+    await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(0).slice(0, 1) }); await w(70); await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(60) });
+    for (let k = 1; k <= 8; k++) { await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pts(60 + 10 * k) }); await w(30); }
+    await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await w(900);
+    const luego = await lee4(), d1 = await T("camaraKit().distancia()"); anota(`pellizco con un dedo sobre «${que}»: acerca y no toca nada`, luego === antes && d1 < d0 * 0.9, { antes, luego, acerca: +(d1 / d0).toFixed(2) });
+  }
   // el letrero de estado en dos renglones no encima «Controles alternativos» en las vistas (lo vio D a 412 px)
   for (const [an, al] of [[360, 800], [412, 915], [433, 872]]) {
     await abrir(an, al, true); await vista("completa");
