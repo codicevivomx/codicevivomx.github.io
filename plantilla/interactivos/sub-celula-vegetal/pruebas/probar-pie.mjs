@@ -19,13 +19,17 @@ const MEDIR = `(() => { const r = (x) => x.getBoundingClientRect(), g = r(docume
   const t = document.createRange(); t.selectNodeContents(p);
   return JSON.stringify({ texto: g.top - r(t).bottom, abajo: d.open ? r(document.querySelector(".mandos")).top - g.bottom : innerHeight - g.bottom, orilla: innerWidth - g.right, lado: g.left - s.right, ocular: Math.round(o.width), sale: document.documentElement.scrollWidth - innerWidth, crece: document.documentElement.scrollHeight - innerHeight, abierto: d.open }); })()`;
 
+const LETREROS = `(() => { const e = document.getElementById("escena").getBoundingClientRect(), c = [...document.querySelectorAll(".rotulo-frasco")].filter((x) => !x.hidden).map((x) => { const r = x.getBoundingClientRect(); return { n: x.textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }), mal = [];
+  c.forEach((a, i) => { if (a.l < e.left - 0.5 || a.r > e.right + 0.5 || a.t < e.top - 0.5 || a.b > e.bottom + 0.5) mal.push(a.n + " se sale"); for (const b of c.slice(i + 1)) if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5) mal.push(a.n + " encima de " + b.n); });
+  return JSON.stringify({ n: c.length, mal }); })()`;
+
 for (const [ancho, alto, dpr, movil] of ANCHOS) for (const [pieza, url] of PIEZAS) {
   const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8068 });
   try {
     for (const letra of ["no", "si"]) {
       console.log(`== ${pieza} · ${ancho} px${letra === "si" ? " · letra grande" : ""}`);
       await A.abrir(url + "?calidad=ligera&captura=1", { ancho, alto, dpr, movil, listo: "!!window.__sub && __sub.listo()" });
-      await A.evalua(`(async () => { window.requestAnimationFrame = () => 0; await new Promise((r) => setTimeout(r, 120)); if (${letra === "si"}) document.documentElement.dataset.letraGrande = "si";
+      await A.evalua(`(async () => { if (${letra === "si"}) document.documentElement.dataset.letraGrande = "si"; await document.fonts.ready; await new Promise((r) => setTimeout(r, 600)); window.requestAnimationFrame = () => 0; await new Promise((r) => setTimeout(r, 120));
         for (const x of document.querySelectorAll("dialog[open]")) x.close(); document.getElementById("pasos").hidden = true; document.getElementById("pista").textContent = ${JSON.stringify(PISTA)};
         const g = document.getElementById("b-guardar"); g.hidden = false; g.classList.add("principal"); await new Promise((r) => setTimeout(r, 400)); return true; })()`);
       const n = `${ancho}-${pieza}${letra === "si" ? "-letra" : ""}`;
@@ -33,6 +37,7 @@ for (const [ancho, alto, dpr, movil] of ANCHOS) for (const [pieza, url] of PIEZA
         await A.evalua(`(async () => { document.getElementById("alternativos").open = ${abierto}; await new Promise((r) => setTimeout(r, 900)); if (${abierto}) scrollTo(0, document.documentElement.scrollHeight); await new Promise((r) => setTimeout(r, 200)); return true; })()`);
         const m = JSON.parse(await A.evalua(MEDIR));
         ok(m.texto >= AIRE - 3 && m.abajo >= AIRE && m.orilla >= AIRE && m.lado >= AIRE && m.sale <= 0 && (abierto || m.crece <= 0) && m.ocular >= 120, `«Guardar» con aire, botones ${abierto ? "abiertos" : "cerrados"}: ${JSON.stringify(m)}`);
+        const l = JSON.parse(await A.evalua(LETREROS)); ok(l.n > 0 && !l.mal.length, `los ${l.n} letreros, dentro de la mesa y sin encimarse${l.mal.length ? " (" + l.mal.join("; ") + ")" : ""}`);
         await A.foto(`${n}-${abierto ? "abierto" : "cerrado"}.png`);
       }
       await A.evalua(`(async () => { document.getElementById("alternativos").open = false; scrollTo(0, 0); await new Promise((r) => setTimeout(r, 500)); const s = document.getElementById("pasos");
