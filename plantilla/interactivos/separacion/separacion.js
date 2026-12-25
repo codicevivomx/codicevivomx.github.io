@@ -217,22 +217,11 @@ function verTodo() {
 }
 const otraPose = (p) => !!p && (Math.abs(p.p.distanceTo(p.t) / camara.position.distanceTo(controles.target) - 1) > 0.04 || p.t.distanceTo(controles.target) > 0.02);
 let tAjusteTodo = 0;
-// en PC, si la tarjeta de Guíame ocupa casi todo el alto, el marco del kit ya no la cuenta y la pieza quedaba detrás (la masa de
-// la cápsula, 25 dic): la vista se centra en el hueco de la derecha y se aleja un poco para caber ahí
-function alLado(p) {
-  const t = $("pasos"); if (innerWidth < innerHeight || !t || t.hidden) return p;
-  const q = t.getBoundingClientRect(), r = renderer.domElement.getBoundingClientRect(), M = CAM?.medirMarco();
-  if (!M || M.i || !q.height || r.top + M.a >= q.bottom) return p;
-  const dir = p.p.clone().sub(p.t).multiplyScalar(1.3), lado = V3(0, 1, 0).cross(dir).normalize();
-  const mPorPx = 2 * dir.length() * Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) / (M.b - M.a);
-  const c = p.t.clone().addScaledVector(lado, -mPorPx * (q.right - r.left) / 2);
-  return { p: c.clone().add(dir), t: c };
-}
 function poseVista(n) {
   if (n === "completa") { const p = verTodo(); if (p) return p; }
   const [t, d, tam, cel] = VISTAS[n] || VISTAS.completa, tt = V3(...t);
   if (n === "embudo" || n === "verter") tt.y = E.altura_anillo - 0.09 + (n === "verter" ? 0.02 : 0);
-  return alLado({ p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt });
+  return { p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt };
 }
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); camara.updateMatrixWorld(); }   // al día antes del siguiente dibujo: aPantalla() y el dedo la leen
 // un solo mando sobre la cámara (12 dic, Gato: en el mechero hacía zoom y lo deshacía sin parar): el tope de alejar del kit
