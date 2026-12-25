@@ -10,9 +10,9 @@ Diseño para que lo apruebe Gato, 25 dic 2026. **No hay nada programado.** Dueñ
 
 | Tarea | Dónde está hoy | Qué pasa |
 |---|---|---|
-| Apagar lo que no se ve, tope de 60, adornos a 30 | Límites de D (`kit/arranque.js`, en `respaldo/kit-limites`) | Escrito, sin ver en Chrome |
+| Apagar lo que no se ve, tope de 60, adornos a 30 | Límites de D (`kit/arranque.js`, en `respaldo/kit-limites`) | Escrito, sin probar en Chrome. Quedan fuera siete relojes que siguen corriendo con la pieza escondida: `caquiztli`, `paneles`, `prueba`, `sonido`, `vacunas`, `unidad` y `pagina` |
 | Lo mismo, para la muestra | Arreglo de F (`diseno/muestra`) | Escrito; su prueba está corriendo |
-| Nitidez y calidad | `kit/calidad.js`, `kit/tlahcuilo.js`, y aparte el canal, la célula y la probeta | Varios deciden a la vez |
+| Nitidez y calidad | `kit/calidad.js` y `kit/tlahcuilo.js`. Aparte, cada una por su cuenta: canal, «Entrar a la célula», célula, paramecio, probeta-modelo y flama | Esas seis no bajan solas igual que las demás |
 | «Si nada cambia, no se dibuja» | Cada instrumento, con su propia marca | La misma idea, repetida pieza por pieza |
 | Cerrar y vaciar | D al quitar el marco, y F en la muestra | Dos versiones |
 | Medir | `kit/medir.js` (D) y el panel de motores | Dos medidores que no se hablan |
@@ -61,6 +61,8 @@ Si no cabe todo, se entregan la 1 y la 2. Mientras tanto F **no espera**: su dem
 - **Dos decidiendo a la vez** durante el cambio. Una pieza usa Yollotl completo o lo de antes, nunca la mitad.
 
 ## Quién toca qué
+
+**La puerta es `kit/yollotl.js`.** Las piezas la usan a través de `calidad.js`, sin cambiar sus llamadas. En `kit/arranque.js` se queda solo lo que debe correr antes que todo: el tope, lo escondido y la tarjeta gráfica. Las pruebas de D son la vara: Yollotl no puede salir peor.
 
 A escribe Yollotl y sus pruebas. D cambia el kit y conecta. F entrega su arreglo y borra lo suyo al final. Cada dueño prueba su pieza conectada.
 
