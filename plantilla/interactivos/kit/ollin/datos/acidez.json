@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "fecha": "2026-12-24",
+  "nota": "Tabla del módulo de acidez de Ollin, a 25 °C. Lo marcado «verificar» no se le muestra al alumno como dato. El pH y la concentración de cada sustancia son los de datos-instrumentos/sustancias.json, con sus fuentes completas ahí; probar-ollin-acidez.mjs falla si dejan de coincidir.",
+  "ka_efectiva": "AJUSTE, no es un dato: el vinagre, el limón y el jabón se tratan como un solo ácido débil (o su sal) con la Ka que hace que cada uno, solo, dé el pH de la tabla con su concentración. La Ka real del ácido acético es 1.8 × 10⁻⁵ [H] y con 5 % de acidez daría pH 2.4, no 2.9. Por eso la curva de neutralización sube un poco antes que la real. La pieza debe decir que es un modelo.",
+  "fuentes": {
+    "H": "OpenStax, Chemistry 2e (CC BY), apéndice H «Ionization Constants of Weak Acids», Ka a 25 °C, leído el 24 dic 2026: https://openstax.org/books/chemistry-2e/pages/h-ionization-constants-of-weak-acids. El renglón de HCO₃⁻ trae su fórmula como imagen: se reconoce por su lugar, justo después de H₂CO₃",
+    "K": "OpenStax, Chemistry 2e, §14.1: producto iónico del agua a 25 °C (clave [Q] de docs/motor.md §8)",
+    "N": "NIST Chemistry WebBook, CO₂, «Henry's Law constant (water solution)» a 298.15 K, leído el 24 dic 2026: https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Mask=10. De 17 valores, de 0.031 a 0.045 mol/(kg·bar); 11 dicen 0.034",
+    "S": "plantilla/datos-instrumentos/sustancias.json",
+    "verificar": "Sin fuente todavía"
+  },
+  "agua_y_carbonico": {
+    "kw": { "valor": 1e-14, "fuente": "K" },
+    "ka1": { "valor": 4.3e-7, "fuente": "H", "nota": "H₂CO₃" },
+    "ka2": { "valor": 4.7e-11, "fuente": "H", "nota": "HCO₃⁻" }
+  },
+  "co2": {
+    "disuelto_max_mol_L": { "valor": 0.034, "fuente": "N", "nota": "lo que el agua guarda bajo CO₂ puro a 1 bar; en un lugar alto guarda menos: no se simula" },
+    "tau_s": { "valor": 1.2, "fuente": "verificar", "nota": "escala para que las burbujas se vean" }
+  },
+  "sustancias": {
+    "agua": { "tipo": "nada", "ph": { "valor": 7, "fuente": "S" }, "concentracion_mol_L": { "valor": 0, "fuente": "S" } },
+    "vinagre": { "tipo": "acido", "ph": { "valor": 2.9, "fuente": "S" }, "concentracion_mol_L": { "valor": 0.83, "fuente": "S", "nota": "5 % de acidez; verificar con la etiqueta" } },
+    "limon": { "tipo": "acido", "ph": { "valor": 2.2, "fuente": "S" }, "concentracion_mol_L": { "valor": 0.76, "fuente": "S", "nota": "los tres H⁺ del ácido cítrico, como uno solo" } },
+    "agua_jabonosa": { "tipo": "sal", "ph": { "valor": 10, "fuente": "verificar" }, "concentracion_mol_L": { "valor": 0.034, "fuente": "verificar" } },
+    "bicarbonato": { "tipo": "bicarbonato", "ph": { "valor": 8.3, "fuente": "S", "nota": "aquí no se usa: sale del balance con ka1 y ka2" }, "concentracion_mol_L": { "valor": 0.23, "fuente": "verificar", "nota": "una cucharadita rasa en 250 mL" } }
+  }
+}
