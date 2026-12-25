@@ -756,6 +756,9 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
   .escena .ficha .ficha-lineas dt { font-size: 16px; }
   .escena .ficha .ficha-lineas dd { font-size: 20px; }
   .rec-num, .recorrido button:not(.cerrar) { font-size: 18px; }
+  #rotulos .rotulo { padding: 2px 8px; font-size: 18px; }
+  #rotulos .rotulo.bajo { margin-top: 30px; }
+  .escena .alternativos > summary { font-size: 18px; }
   .o-fila { width: min(100%, 760px); gap: 8px; }
   .o-btn { min-height: 72px; }
   .o-btn svg { width: 28px; height: 28px; }

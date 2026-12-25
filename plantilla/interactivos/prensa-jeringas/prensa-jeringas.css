@@ -92,3 +92,5 @@
    siguiente trazo. El aviso deja pasar los toques a la escena; solo su botón de cerrar los recibe. */
 .escena .aviso { pointer-events: none; }
 .escena .aviso button { pointer-events: auto; }
+/* proyector: las vistas miden más y la fila rozaba «Ver todo» (25 dic) */
+@media (min-width: 1600px) and (min-aspect-ratio: 1/1) { .escena .m-alternativos { top: calc(var(--arriba) + 216px); } }
