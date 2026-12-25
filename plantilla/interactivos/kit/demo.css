@@ -69,6 +69,7 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .vistas button { flex: 1 0 auto; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: transparent;
   color: var(--tinta-2); font: 600 14px var(--ui); cursor: pointer; touch-action: manipulation; white-space: nowrap; transition: background .15s, color .15s; }
 .vistas button[aria-pressed="true"] { background: var(--anil); color: #fff; }
+@media (max-width: 380px) { .vistas button { padding: 0 8px; } }   /* a 360 px «Arquímedes» salía cortada (lo vio G) */
 
 .cargando, .pista { position: absolute; left: 16px; right: 16px; text-align: center; margin: 0; pointer-events: none; color: var(--tinta-2); }
 .cargando { top: 46%; font-size: 16px; font-weight: 600; }
