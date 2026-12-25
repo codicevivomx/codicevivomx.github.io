@@ -66,7 +66,16 @@ Detalles a 360 sin corregir (acomodo; esperan a la probeta aprobada): el soporte
 - Conservar `alLado()` (separación) y `junto()` (mechero) hasta que D avise.
 
 **P4, flama por dentro, 25 dic, 11:27** (`e46ea1d7`, 360 × 800, sin tarjeta gráfica, una corrida). Cuadros por segundo: afuera 19, dentro 22, al bajar el gas 33, al final 36. **La meta de más de 30 no se cumple afuera ni dentro.** Dentro ya usa el piso de nitidez (0.42) y la orilla del cerillo se ve pixelada: bajarlo más no es salida. Dos capturas vistas; los textos se leen. Sin medir en un celular real. No se cambia hasta que Gato la pruebe.
-**En espera de D** (11:28): la franja quieta con el dedo puesto y la tarjeta de lado, unidas con `conectar/mechero-pinzas`. No mover esa rama ni quitar `alLado()` y `junto()` hasta su commit.
+**Balanza, 25 dic, 13:50.** `conectar/balanza` = `ae8b7a1a`, subida, con ronda-4 `e7c98015` unida.
+- **Funciona:** Guíame y «tecnica» a 360 y 412, 79 bien y 0 fallas; «Soltar» con «¿Por qué…?» (`probar-soltar-porque.mjs`) bien a 360, 412, 433, 1366 y 1920. Pellizco y lectura a 360, 25 bien, con la base anterior (`1f995ad9`).
+- **Corregido:** la sal sale antes que el vidrio de reloj; guardarla cuenta aunque se tome de la parte alta de la base; Ajustes ya no tapa el cero en la lectura de cerca; «Ver todo» deja libre «¿Por qué…?».
+- **La mano** (decisión de Gato de la izquierda y la derecha): ángulos elegidos entre seis vistos. Las muestras, desde arriba; la botella, de lado; la base, la izquierda por su lado y la derecha desde arriba; la perilla, por la izquierda y con vaivén (antes la muñeca daba vueltas completas).
+- **Acomodo sin corregir** (espera a la probeta aprobada): a 360, en «Controles alternativos», los dos últimos botones salen un poco cortados; con «¿Por qué…?» abierto, «Soltar» tapa unas monedas; en PC, con Guíame, la balanza sale chica.
+- **Sin ver:** celular real, Safari, proyector, la mano en movimiento, y varias capturas de Guíame de la última corrida.
+
+**Mechero y separación, 25 dic.** La fuga de gas falsa la corrigió D en el kit (`0c70bd62`): ya no sale en Guíame. `conectar/mechero-pinzas` = `d2d1bc5b`, ya en ronda-4: se quitaron `junto()` y `alLado()`. Falta: repetir «franja» y `guia2`, ver los agarres con la mano corregida en las dos piezas y el vidrio de la probeta de cerca.
+
+~~En espera de D~~ (ya llegó) (11:28): la franja quieta con el dedo puesto y la tarjeta de lado, unidas con `conectar/mechero-pinzas`. No mover esa rama ni quitar `alLado()` y `junto()` hasta su commit.
 
 Sigue (lo de 360 y PC ya está): mechero a 360 y PC (`SOLO=guia,guia2`), agarre de sus pinzas con la cuenta de `TOMA`, aros para A, balanza cuando D suba su kit, cuadros por segundo de la flama y reporte.
 - **Mano izquierda del cerillo** (`db034b23`, `mechero/cerillo.js`, la usan separación y mechero): traía un giro de −1.2 que compensaba el lado equivocado; con el kit corregido entraba por la derecha y no agarraba la caja. Ahora usa la postura «cerillo» con el eje vertical y la muñeca del lado del alumno (`IZQ`). Vista en las dos piezas, y desde arriba en la comparación: no toca el tripié.
