@@ -27,7 +27,7 @@
 import { instalarAvisos, proteger } from "../../kit/aviso-error.js";
 import { contexto2d } from "../../kit/lienzo-seguro.js";
 import { PARAM } from "./osmosis.js";
-import { laminilla } from "./ollin-laminilla.js";
+import { laminilla } from "../../kit/ollin/laminilla.js";
 import { crearPortaOllin } from "./porta-ollin.js";
 import { CAMPO_40X, crearCelulas, pintarCampo, reduccionPorFoco, parteEn, puntoDe, fueraDe } from "./ocular.js";
 import { crearEtiqueta } from "./etiqueta.js";
@@ -39,7 +39,7 @@ import { crearCuaderno } from "../../kit/cuaderno.js";
 import { crearSonido } from "../../kit/caquiztli.js";
 import { alternarSonido, sonidoActivo, vibrar } from "../../kit/sonido.js";
 import { crearMundo, DT_MS } from "../../kit/ollin/nucleo.js";
-import { osmosis } from "./ollin-osmosis.js";
+import { osmosis } from "../../kit/ollin/osmosis.js";
 import { leerTacto } from "../../kit/tacto.js";
 import { crearControles, limitarVibracion, VIBRA } from "../../kit/maitl-controles.js";
 import { crearMesaMano } from "./mesa-maitl.js";

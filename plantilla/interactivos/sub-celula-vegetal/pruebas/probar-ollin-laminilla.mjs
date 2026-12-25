@@ -1,8 +1,8 @@
 // Ollin · módulo de la laminilla (comun/ollin-laminilla.js). En node, sin navegador ni turno.
 //   node plantilla/interactivos/sub-celula-vegetal/pruebas/probar-ollin-laminilla.mjs
 import { crearMundo } from "../../kit/ollin/nucleo.js";
-import { laminilla } from "../comun/ollin-laminilla.js";
-import { osmosis } from "../comun/ollin-osmosis.js";
+import { laminilla } from "../../kit/ollin/laminilla.js";
+import { osmosis } from "../../kit/ollin/osmosis.js";
 import { crearPorta, echarGota, pasoPorta, concentracionEn, PARAM } from "../comun/osmosis.js";
 let mal = 0; const ok = (c, t) => { if (!c) mal++; console.log(c ? "  ok " : "  MAL", t); };
 const lanza = (fn, re) => { try { fn(); } catch (e) { return re.test(e.message); } return false; };

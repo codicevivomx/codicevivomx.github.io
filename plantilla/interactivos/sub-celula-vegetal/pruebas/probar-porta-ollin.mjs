@@ -1,8 +1,8 @@
 // La práctica completa sin pantalla: gota, papel y célula, con el mismo puente que usa la página (comun/porta-ollin.js).
 //   node plantilla/interactivos/sub-celula-vegetal/pruebas/probar-porta-ollin.mjs
 import { crearMundo, DT_MS } from "../../kit/ollin/nucleo.js";
-import { laminilla } from "../comun/ollin-laminilla.js";
-import { osmosis } from "../comun/ollin-osmosis.js";
+import { laminilla } from "../../kit/ollin/laminilla.js";
+import { osmosis } from "../../kit/ollin/osmosis.js";
 import { crearPortaOllin } from "../comun/porta-ollin.js";
 let mal = 0; const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; };
 function mesa() {

@@ -1,8 +1,8 @@
 // El agua del paramecio sin pantalla: metilcelulosa, levadura, destilada y pizca de sal, una gota de cada una (comun/porta-ollin.js).
 //   node plantilla/interactivos/sub-paramecio/pruebas/probar-agua-ollin.mjs
 import { crearMundo, DT_MS } from "../../kit/ollin/nucleo.js";
-import { laminilla } from "../../sub-celula-vegetal/comun/ollin-laminilla.js";
-import { osmosis } from "../../sub-celula-vegetal/comun/ollin-osmosis.js";
+import { laminilla } from "../../kit/ollin/laminilla.js";
+import { osmosis } from "../../kit/ollin/osmosis.js";
 import { crearPortaOllin } from "../../sub-celula-vegetal/comun/porta-ollin.js";
 import { PARAM, LIQUIDOS } from "../paramecio.js";
 let mal = 0; const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; };

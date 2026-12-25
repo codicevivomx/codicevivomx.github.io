@@ -23,7 +23,7 @@
 //     se deshace con un toque.
 import { instalarAvisos, proteger } from "../kit/aviso-error.js";
 import { contexto2d } from "../kit/lienzo-seguro.js";
-import { laminilla } from "../sub-celula-vegetal/comun/ollin-laminilla.js";
+import { laminilla } from "../kit/ollin/laminilla.js";
 import { crearPortaOllin, ANCHO_MM } from "../sub-celula-vegetal/comun/porta-ollin.js";
 import { PARAM, LIQUIDOS, azar, crearParamecio, pasoParamecio } from "./paramecio.js";
 import { CAMPO_40X, crearFondo, pintarCampo, reduccionPorFoco, parteEn, puntoDe, alCuerpo, delCuerpo } from "./ocular.js";
@@ -31,7 +31,7 @@ import { crearEtiqueta } from "../sub-celula-vegetal/comun/etiqueta.js";
 import { barra, pie, lado, conectar } from "../sub-celula-vegetal/comun/pantalla.js";
 import { sonidoDeMesa } from "../sub-celula-vegetal/comun/suena.js";
 import { crearMesaMano } from "../sub-celula-vegetal/comun/mesa-maitl.js";
-import { osmosis } from "../sub-celula-vegetal/comun/ollin-osmosis.js";
+import { osmosis } from "../kit/ollin/osmosis.js";
 import { crearMundo, DT_MS } from "../kit/ollin/nucleo.js";
 import { leerTacto } from "../kit/tacto.js";
 import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
