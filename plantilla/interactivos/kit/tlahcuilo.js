@@ -280,7 +280,8 @@ export function crearTlahcuilo(op) {
       // se dibujaba encima y la teñía (cuadro 26, «Mejilla azul de metileno» sobre papel verdoso)
       else if (o.isMesh && calcaSuelta(o) && !o.material.depthWrite) o.renderOrder = Math.max(o.renderOrder, 0.5);
     });
-    // ligera: las rayas delgadas de las escalas llevan una línea para no perderse entre pixeles (kit/npr.js, rayasFinas)
+    // ligera: las rayas delgadas de las escalas llevan una línea para no perderse entre pixeles (kit/npr.js, rayasFinas, que deja fuera
+    // lo que no es marca de escala: los brillos a lo largo del vidrio y los trazos sueltos)
     if (V.nivel === "ligera") { const planos = []; for (const p of V.perchas.values()) p.traverse((o) => { if (o.isMesh && o.material.isMeshBasicMaterial && o.material.visible !== false && (o.userData.cvJunta || o.material.userData?.tipo === "plano")) planos.push(o); }); for (const o of planos) rayasFinas(o); }
     V.led = null;
     for (const o of V.mallas) if (o.material.userData?.tipo === "led") V.led = o.material;
