@@ -1348,11 +1348,13 @@ function unaGotaDe(id) {                              // controles alternativos:
 // ---------------------------------------------------------------- rótulos de las piezas (nombres sobre la mesa)
 const ROTULOS = [];
 function prepararRotulos() {
-  const lista = [...ORDEN.map((id) => [NOMBRE[id], new THREE.Vector3(FR[id].x, 0, FRASCO_Z + 0.026)]), ["Vaso chico", new THREE.Vector3(VASO.x, 0, VASO.z + 0.021)],
+  const cima = new THREE.Box3().setFromObject(FR.limon.bulbo).max.y;
+  // 25 dic: el 2.º y el 4.º van arriba de su frasco; abajo no caben los cinco y tapaban el color de la tira y la escala
+  const lista = [...ORDEN.map((id, i) => [NOMBRE[id], i % 2 ? new THREE.Vector3(FR[id].x, cima, FRASCO_Z) : new THREE.Vector3(FR[id].x, 0, FRASCO_Z + 0.026), i % 2 === 1]), ["Vaso chico", new THREE.Vector3(VASO.x, 0, VASO.z + 0.021)],
     ["Tiras", new THREE.Vector3(ENVASE.x, 0, ENVASE.z + 0.022)], ["Bote", new THREE.Vector3(BOTE.x, 0, BOTE.z + 0.03)]];
-  for (const [t, p] of lista) {
+  for (const [t, p, arriba] of lista) {
     const el = document.createElement("span"); el.className = "rotulo"; el.textContent = t; el.setAttribute("aria-hidden", "true");
-    $("rotulos").append(el); ROTULOS.push({ el, p });
+    $("rotulos").append(el); ROTULOS.push({ el, p, arriba });
   }
 }
 function colocarRotulos() {
@@ -1374,8 +1376,8 @@ function colocarRotulos() {
   const puestos = [];
   for (const x of ROTULOS.filter((k) => !k.el.hidden).sort((p, q) => p.y - q.y || p.x - q.x)) {
     const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 16;
-    let cx = Math.min(Math.max(x.x, w / 2 + 4), b.width - w / 2 - 4), y = x.y;
-    for (let k = 0; k < 8; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = choca.y + choca.h + 3; }
+    let cx = Math.min(Math.max(x.x, w / 2 + 4), b.width - w / 2 - 4), y = x.arriba ? x.y - h - 6 : x.y;
+    for (let k = 0; k < 8; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = x.arriba ? choca.y - h - 3 : choca.y + choca.h + 3; }
     puestos.push({ cx, y, w, h });
     x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
   }
