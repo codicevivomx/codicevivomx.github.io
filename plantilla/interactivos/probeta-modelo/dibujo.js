@@ -11,7 +11,7 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v)), f1 = (/** @type {numbe
 export const conDibujo = () => (/** @type {any} */ P) => {
   const lienzo = P.$("agua"), marcas = P.$("marcas"), app = P.$("app"), agua = crearAgua(lienzo, { alListo() { app.dataset.agua = "lista"; yo.despierta(); }, alFallar() { app.dataset.agua = "lista"; P.$("sin3d").hidden = false; } });
   const quieto = () => document.documentElement.dataset.movimientoReducido === "si" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W = 0, H = 0, k = 40, cam = /** @type {{ x: number, y: number } | null} */ (null), alto = 0, antes = 0, ocupado = 0, desdePaso = 0, reloj = 40, ritmo = 1, sucio = true, abierto = false;
+  let W = 0, H = 0, k = 40, cam = /** @type {{ x: number, y: number } | null} */ (null), alto = 0, antes = 0, ocupado = 0, desdePaso = 0, reloj = 40, ritmo = 1, chico = 1, lentos = 0, sucio = true, abierto = false;
   let hueco = { ox: 0, oy: 0, arriba: 0, abajo: 0 }, burbujas = /** @type {any[]} */ ([]), gotas = /** @type {any[]} */ ([]);
   const olas = /** @type {Record<string, { o: number[], v: number[] }>} */ ({}), ola = (id) => (olas[id] ||= { o: [0, 0, 0], v: [0, 0, 0] }), tiembla = /** @type {Record<string, number>} */ ({});
   const Q = crearCalidad({ alCambiar: () => ajustar() });
@@ -28,7 +28,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
     hueco = ancha ? { ox: W * 0.595, oy: 0, arriba: 12, abajo: H - 12 - f } : { ox: W / 2, oy: 0, arriba: d.bottom - 10, abajo: Math.min(H - 14, ...b.map((x) => x - 10)) - f }; hueco.oy = (hueco.arriba + hueco.abajo) / 2; despierta();
   }
   function ajustar() {
-    const r = devicePixelRatio || 1, d = (Q.nivel === "alta" ? Math.max(1.6, Math.min(r, Q.dpr())) : Math.min(r, Q.dpr())) * (Q.nivel === "ligera" ? 0.75 : 1);
+    const r = devicePixelRatio || 1, d = (Q.nivel === "alta" ? Math.max(1.6, Math.min(r, Q.dpr())) : Math.min(r, Q.dpr())) * (Q.nivel === "ligera" ? 0.75 * chico : 1);
     const w = Math.round(innerWidth * d), h = Math.round(innerHeight * d), gira = innerWidth !== W, cambia = lienzo.width !== w || lienzo.height !== h;
     if (cambia) { lienzo.width = w; lienzo.height = h; }                    // tocar el tamaño vacía el lienzo: solo si cambió, y se vuelve a dibujar aquí mismo
     agua?.pasos(Q.nivel === "ligera" ? 30 : Q.nivel === "media" ? 48 : 90); medir(); marcas.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -123,7 +123,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
     entra() { desdePaso = performance.now(); despierta(); }, tiembla(id) { tiembla[id] = performance.now(); despierta(); }, reinicio() { burbujas = []; gotas = []; for (const id of Object.keys(olas)) delete olas[id]; cam = null; },
     abre() { ajustar(); abierto = true; },
     dibujar(ahora) {
-      const dt = Math.min(0.05, (ahora - antes) / 1000 || 0.016); antes = ahora; if (!W) return;
+      const tardo = ahora - antes, dt = Math.min(0.05, tardo / 1000 || 0.016); antes = ahora; if (!W) return;
       const T = tubos(), v = paso(), m = meta(T, v), nuevo = !cam || quieto();
       const vivo = !cam || Math.abs(m.k - k) > 0.05 || Math.abs(m.y - /** @type {any} */ (cam).y) > 0.003 || Math.abs(m.x - /** @type {any} */ (cam).x) > 0.003 || Math.abs(P.E.ojos - alto) > 0.03 || burbujas.some((b) => b.espera <= 0) || gotas.length
         || T.some((t) => Math.abs(t.c.vy) > 0.01 || Math.abs(t.c.giro) > 0.002 || Math.max(...ola(t.id).o.map(Math.abs)) > 0.0015) || (!quieto() && (v.flecha || v.ojo || v.elige || (v.marca && !P.motores.mano?.toco)));
@@ -135,6 +135,8 @@ export const conDibujo = () => (/** @type {any} */ P) => {
       agua?.dibuja({ centro: [hueco.ox, hueco.oy], k, dist: OJO_CM, t: quieto() ? 40 : reloj, ojo: [/** @type {any} */ (cam).x, /** @type {any} */ (cam).y], alto, tubos: T.map((t) => ({ x: t.x, nivel: t.c.mL * CM_POR_ML, tipo: FIGURA[t.c.figura], y: t.c.y, ola: ola(t.id).o, giro: t.c.giro })),
         burbujas: burbujas.filter((b) => b.y < O().COSAS[b.id].mL * CM_POR_ML - b.r).map((b) => ({ ...b, tubo: T.findIndex((t) => t.id === b.id) })) });
       pinta(T, v, ahora); Q.cuadro?.(ahora);
+      // equipo sin tarjeta: si en calidad ligera sigue lento, el agua se dibuja con menos puntos. Los números van aparte y no pierden nitidez
+      if (Q.nivel === "ligera" && chico > 0.45) { lentos = tardo > 45 ? lentos + 1 : Math.max(0, lentos - 1); if (lentos >= 6) { lentos = 0; chico = Math.max(0.45, chico * 0.7); ajustar(); } }
     },
     revisar: () => (agua ? [] : ["este equipo no tiene WebGL 2"]),
   };

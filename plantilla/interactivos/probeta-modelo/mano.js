@@ -16,7 +16,7 @@ export const conMano = () => (/** @type {any} */ P) => {
     let d = null;
     el.addEventListener("pointerdown", (e) => { if (d) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp }; try { el.setPointerCapture(e.pointerId); } catch { /* sin captura: igual sirve */ } toma?.(e); V().despierta(); });
     el.addEventListener("pointermove", (e) => { if (!d || d.id !== e.pointerId) return; mueve?.(e.clientX - d.x, e.clientY - d.y); d.x = e.clientX; d.y = e.clientY; V().despierta(); });
-    const fin = (e) => { if (!d || (e.pointerId !== undefined && d.id !== e.pointerId)) return; const q = d; d = null; const corto = Math.hypot(q.x - q.x0, q.y - q.y0) < 7 && e.timeStamp - q.t < 450; if (corto && e.type === "pointerup") toca?.(q.x, q.y); suelta?.(corto); };
+    const fin = (e) => { if (!d || (e.pointerId !== undefined && d.id !== e.pointerId)) return; const q = d; d = null; const corto = Math.hypot(q.x - q.x0, q.y - q.y0) < 7 && e.timeStamp - q.t < 800; if (corto && e.type === "pointerup") toca?.(q.x, q.y); suelta?.(corto); };
     for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(t, fin); addEventListener("blur", fin);
   }
   /** un toque sobre la probeta: qué hay ahí */

@@ -8,8 +8,8 @@ Lista, de arriba abajo, sin esperar permiso entre pasos. Detalle en `amoxtli-reu
 
 | Paso | Rama | Estado |
 |---|---|---|
-| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **En esto.** Corrió completa a 433, 360 y PC; las correcciones están formadas para verse (abajo) |
-| 2. Conectar termómetro | `conectar/termometro`, desde la «base lista» de D | Sin empezar. No se cambia su aspecto |
+| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **Lista para que Gato la pruebe** (24 dic, 18:05). No aprobada |
+| 2. Conectar termómetro | `conectar/termometro`, desde la «base lista» de D (`dc9964d8`) | Sin empezar. No se cambia su aspecto |
 | 3. Conectar pH | `conectar/ph`, igual | Sin empezar |
 
 - **La pieza:** `plantilla/interactivos/probeta-modelo/` (LEER.md dice qué hace cada motor). Prueba, con turno porque abre Chrome:
@@ -40,10 +40,13 @@ Turnos: una prueba pesada a la vez. Blender sigue en pausa. Si C: baja de 20 GB,
 **Segunda corrida (17:04, commit `d06298b9`):** todo lo de la tabla visto en captura y bien. Pasan los cuatro tamaños, el teclado, `calidad=ligera` y la
 lectura completa. Desde cero, el agua se ve a los 5 s. Falló una cosa: con «reducir movimiento» el dibujo no descansaba.
 
-**Tercera corrida, formada en la fila (sin ver):** eso, el aviso que tapaba la liga al tocar su número, y «Mi cuaderno», que en proyector rozaba el segundo tubo.
-También graba la piedra entrando rápido al agua, para verla cuadro por cuadro, y hace la práctica sin tarjeta gráfica.
+**Tercera corrida (17:54, commit `d8d303f7`, ya con la base lista de D):** 433, PC y proyector pasan y se vieron en captura; «reducir movimiento» también. La piedra
+entrando rápido se grabó en vivo: sube el agua junto con ella y nada salta. Las gotas que salpican van en el SVG y no salen en esa grabación.
 
-**Nadie lo ha comprobado:** el sonido, un celular de verdad, y los cuadros por segundo en un equipo sin tarjeta.
+**Sin tarjeta gráfica:** 5 cuadros por segundo en calidad ligera, y un toque no se registró. Cambios formados en la fila (**sin ver**): si va lento, el agua se
+dibuja con menos puntos, y un toque de hasta 0.8 s cuenta.
+
+**Nadie lo ha comprobado:** el sonido, un celular de verdad, y un equipo con tarjeta gráfica modesta.
 
 **Falta un motor por completar:** `revisar:motores` marca 5 de 6. El agua la dibuja `agua.js`, de la pieza, y no Tlahcuilo. A trabaja en el agua compartida y ya sabe lo de la compilación.
 
