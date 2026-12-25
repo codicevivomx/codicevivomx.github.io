@@ -1,6 +1,6 @@
 # Interfaz de Amoxtli · registro de cambios
 
-**Versión vigente: 1.0.0.** Está escrita en la primera línea de `fundamentos.css` y `piezas.css`.
+**Versión vigente: 1.1.0.** Está escrita en la primera línea de `fundamentos.css` y `piezas.css`.
 
 Está congelada: un nombre de variable, de clase o de pieza no cambia ni desaparece dentro de la 1.
 
@@ -9,6 +9,11 @@ Está congelada: un nombre de variable, de clase o de pieza no cambia ni desapar
 - **2.0.0**, algo se renombra o se quita. Solo con el visto bueno de Gato y con su tabla de cambio.
 
 Solo F edita esta carpeta. Si falta algo o algo no te sirve, escríbelo en `docs/carriles/` de tu carril y F lo agrega aquí.
+
+## 1.1.0 · 24 dic 2026
+
+- **Nuevo:** `.redondo`, para el botón de un solo ícono (regresar, cuaderno, ajustes, cerrar). Se suma a `.boton.sobre.icono`. Nada de lo que ya usas cambia.
+- **Reglas de Gato en `docs/interfaz.md`:** «Nada de cortes duros» y «Los tres botones».
 
 ## 1.0.0 · 23 dic 2026
 

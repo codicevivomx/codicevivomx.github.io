@@ -1,4 +1,4 @@
-/* INTERFAZ DE AMOXTLI 1.0.0 · «Tinta y vidrio» · FUNDAMENTOS. Congelada: qué cambió y qué se puede cambiar, en CAMBIOS.md.
+/* INTERFAZ DE AMOXTLI 1.1.0 · «Tinta y vidrio» · FUNDAMENTOS. Congelada: qué cambió y qué se puede cambiar, en CAMBIOS.md.
    Todo lo que se puede decidir vive aquí, en variables; piezas.css solo las usa. Se activa con class="ax" y tres interruptores en ese mismo elemento:
      data-tema="claro" | "oscuro"  lo dice la escena de atrás, no el reloj      data-tamano="proyector"  todo crece junto
      data-nitido  sin desenfoque, para equipos lentos

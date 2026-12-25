@@ -139,3 +139,12 @@ A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B
    - **Cerrar igual en todas (B):** `kit/cierre.js` 1.0.0, en `unidades/entrar-celula` `60c07f0d`; probado en Node, falta en Chrome dentro de un marco. `esperarLista(marco)` antes de poner el `src` (hasta 8 s); `pedirCierre(marco)` da `{contesto, guardado}` en 3 s como máximo. «Atrás» del celular lo atiende la muestra. Los commits de canal y célula para la muestra aún no llegan.
    - Hoy ninguna avisa al cerrar por su cuenta: la muestra lleva su propio botón, sin encimarlo con los de la pieza. El canal, la célula y la flama no están aprobados por Gato, y ninguna de las cuatro está probada en un celular real.
    - **Falta:** el archivo del banner del tlacuache con la flama recortada; no está en las ramas ni en esa carpeta.
+
+## 24 dic 2026, 22:50: última orden de Gato y dónde va
+
+Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y decir «reporte final» cuando lo sea. Mientras se espera Chrome: lugar, bata y después la muestra. Todo con difuminados y marcado «sin ver».
+
+- **Texturas:** avance mandado; la vuelta final está formada en la fila de Chrome. Las tres se conservan hasta que Gato elija.
+- **Lugar, bata y página conectada** (`prototipos/f-personajes` `afc2c1e1`): escritos y medidos, **sin ver** en Chrome. Falta: lentes, cabello, sonido, calidad ligera y el video final.
+- **Regla de cortes duros y los tres botones:** escritas en `docs/interfaz.md`; interfaz 1.1.0 suma `.redondo`.
+- **Muestra** (`diseno/muestra`): se arma sobre el commit de la probeta de E y toma de esta rama `plantilla/pagina`, `plantilla/interfaz` y `plantilla/laboratorio`. Primero portada, tlacuache y «Cómo funciona».
