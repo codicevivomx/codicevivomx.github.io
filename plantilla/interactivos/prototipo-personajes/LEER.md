@@ -58,4 +58,6 @@ Lo de esta sección se miró en el visor de `pruebas/` (sin sombras ni luz de ve
 
 Pruebas, desde `pruebas/`: `node probar-agarre.mjs <quién> [lentes|pelo]` y `node probar-bata.mjs <quién>`. Topes de agarre: 2 cm de la mano a la pieza, 7 cm de salto por cuadro y 1 cm al fijarse. El de los lentes y la banda empezó en 1.5 cm; se subió a 2 porque la banda llega a 1.9 (los lentes, a 1.3). El contacto se mide hasta 0.22 s después de fijarse; luego la mano ya se abre.
 
-Falta: sonido, calidad ligera, video final y verlo todo en Chrome. Los tres aspectos siguen aquí hasta que Gato elija.
+**Sonido** (`oye.js`, sin oír todavía): roce de tela que sigue a las manos, tres broches, la correa o la liga y el perchero. Los archivos los elige Caquiztli. `node probar-oye.mjs` pasa. `revisar-caquiztli.mjs` marca una falla de antes en `probeta.js` (crea dos sonidos en un archivo) y avisa de cuatro eventos que sí se tocan, desde `oye.js`.
+
+Falta: oírlo, calidad ligera, video final y verlo todo en Chrome. Los tres aspectos siguen aquí hasta que Gato elija.

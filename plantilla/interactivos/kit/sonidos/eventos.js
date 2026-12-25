@@ -194,6 +194,12 @@ export const EVENTOS = {
   "vacunas/respuesta.bien": "pantalla · tocar",
   "vacunas/respuesta.mal": "pantalla · aviso",
   "vacunas/error.avisa": "pantalla · aviso",
+  // personajes que se visten (F)
+  "personaje/cosa.toca": "pantalla · tocar",
+  "personaje/tela.roza": "tela · frotar",
+  "personaje/broche.cierra": "plastico · clic",
+  "personaje/correa.ajusta": "hule · golpe suave",
+  "personaje/percha.suelta": "metal · golpe suave",
   // unidad «Lo vivo de cerca» (B)
   "unidad-lo-vivo-de-cerca/foto.enfoca": "pantalla · tocar",
   "unidad-lo-vivo-de-cerca/respuesta.bien": "pantalla · tocar",

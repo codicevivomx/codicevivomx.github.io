@@ -6,6 +6,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { crearVestidor, COMO } from "./vestidor.js";
 import { crearMisManos } from "./mis-manos.js";
 import { crearProbeta } from "./probeta.js";
+import { crearOye } from "./oye.js";
+import { crearSonido } from "../kit/caquiztli.js";
 import { suave, limitar, mezcla } from "../../pagina/ritmo.js";
 
 const $ = (id) => /** @type {any} */ (document.getElementById(id)), q = new URLSearchParams(location.search), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, app = $("app");
@@ -18,7 +20,7 @@ const renderer = new THREE.WebGLRenderer({ canvas: $("tres"), antialias: Q.p.ant
 const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), C = new THREE.PerspectiveCamera(26, 1, 0.05, 12);
 /** El laboratorio lleva tono de foto; las manos de adentro conservan el suyo. */
 function pintaAfuera() { renderer.toneMapping = THREE.NeutralToneMapping; renderer.render(vest.escena, C); renderer.toneMapping = THREE.NoToneMapping; }
-let manos = null, etapa = "carga", quien = null, turno = 0;
+let manos = null, etapa = "carga", quien = null, turno = 0; const S = crearSonido({ pieza: "personaje" }), oye = crearOye(S);
 const vest = await crearVestidor({ renderer, cargador, quieto, aspecto: ["mano", "pincel", "plasti"].find((x) => x === q.get("aspecto")) || "mano" }); manos = await crearMisManos({ renderer, cargador, calidad: Q.nivel, quieto });
 renderer.toneMapping = THREE.NeutralToneMapping; const compila = renderer.compileAsync(vest.escena, C); renderer.toneMapping = THREE.NoToneMapping; await compila;      // todas las versiones a la vez, sin trabar la espera
 
@@ -66,7 +68,7 @@ function elige(previo = null) {
 }
 function ponPie() { const sin = boton("Sin personaje", "sobre", () => entra(null)); pie(...(quien ? [boton("Quiero ser yo", "principal", () => prepara()), sin] : [sin])); if (quien) $("pie").firstChild.textContent = "Seré yo"; }
 function saluda(id) {
-  const nuevo = quien !== id; if (quien && nuevo) vest.pasa(vest.A[quien], "platica"); quien = id; vest.foco(id); vest.pasa(vest.A[id], "saluda"); proto.suena.suena("protector.cambia", { fuerza: 0.25 }); navigator.vibrate?.(8);
+  const nuevo = quien !== id; if (quien && nuevo) vest.pasa(vest.A[quien], "platica"); quien = id; vest.foco(id); vest.pasa(vest.A[id], "saluda"); S.suena("cosa.toca", { fuerza: 0.25 }); navigator.vibrate?.(8);
   for (const t of toques) t.b.setAttribute("aria-pressed", String(t.elegido())); if (nuevo) ponPie();
 }
 
@@ -80,7 +82,7 @@ async function prepara() {
   const cosas = [["pelo", "Cabello", () => vest.donde.pelo(a)], ["bata", "Bata", () => vest.donde.bata(a)], ["lentes", "Lentes", () => vest.donde.lentes(a)]];
   const pinta = () => { const faltan = cosas.filter(([k]) => !a.hechos[k]); a.siguiente = faltan[0]?.[0]; ponToques(faltan.map(([k, nombre, punto]) => ({ nombre, punto, hace: () => toca(k) }))); };
   let cola = Promise.resolve();
-  function toca(k) { if (a.hechos[k]) return; a.hechos[k] = 1; pinta(); cola = cola.then(async () => { if (mio !== turno) return; vest.pasa(a, k); dice("Prepárate", "Toca la pantalla para ir más rápido."); proto.suena.suena("protector.cambia", { fuerza: 0.4 }); if (quieto && k === "bata") espera(0.4).then(disuelve); await hasta(() => mio !== turno || a.t >= vest.dura(a, k)); if (mio !== turno) return; dice("Prepárate", llegas); if (Object.keys(a.hechos).length === 3 && k === ultimo()) { vest.pasa(a, "listo"); dice("¡Listo!"); await espera(vest.DURA.listo); if (mio === turno) mirar(); } else vest.pasa(a, "atento"); }); orden.push(k); }
+  function toca(k) { if (a.hechos[k]) return; a.hechos[k] = 1; pinta(); cola = cola.then(async () => { if (mio !== turno) return; vest.pasa(a, k); dice("Prepárate", "Toca la pantalla para ir más rápido."); S.suena("cosa.toca", { fuerza: 0.4 }); if (quieto && k === "bata") espera(0.4).then(disuelve); await hasta(() => mio !== turno || a.t >= vest.dura(a, k)); if (mio !== turno) return; dice("Prepárate", llegas); if (Object.keys(a.hechos).length === 3 && k === ultimo()) { vest.pasa(a, "listo"); dice("¡Listo!"); await espera(vest.DURA.listo); if (mio === turno) mirar(); } else vest.pasa(a, "atento"); }); orden.push(k); }
   const orden = [], ultimo = () => orden.at(-1); await hasta(() => mio !== turno || !a.viaje); if (mio !== turno) return; vest.pasa(a, "atento"); dice("Prepárate", llegas); pinta();
 }
 // un toque en cualquier parte apura lo que está haciendo: el mismo movimiento, más rápido
@@ -131,7 +133,7 @@ addEventListener("resize", medida); let t0 = 0, dprAntes = 0;
 function cuadro(ahora) {
   requestAnimationFrame(cuadro); const dt = Math.min(0.05, (ahora - t0) / 1000 || 0.016); t0 = ahora; reloj += dt; for (let i = esperas.length; i--;) if (esperas[i][0]()) esperas.splice(i, 1)[0][1]();
   for (let i = animas.length; i--;) { const a = animas[i]; a.t = Math.min(1, a.t + dt / a.dura); a.hace(a.t); if (a.t >= 1) { animas.splice(i, 1); a.r(); } }
-  if (Q.dpr() !== dprAntes) { dprAntes = Q.dpr(); medida(); } if (etapa === "dentro") { manos.paso(dt); renderer.render(manos.escena, manos.camara); } else { mueve(dt); vest.paso(dt, C); if (ventana) asoma(); pintaAfuera(); if (toques.length) sigueToques(); } Q.cuadro?.(ahora);
+  if (Q.dpr() !== dprAntes) { dprAntes = Q.dpr(); medida(); } if (etapa === "dentro") { manos.paso(dt); renderer.render(manos.escena, manos.camara); } else { mueve(dt); vest.paso(dt, C); oye(etapa === "prepara" && !quieto ? vest.A[quien] : null, dt); if (ventana) asoma(); pintaAfuera(); if (toques.length) sigueToques(); } Q.cuadro?.(ahora);
 }
 const antes = guarda.lee(); medida(); elige(vest.IDS.includes(antes) ? antes : null); Object.assign(cam, encuadre()); requestAnimationFrame(cuadro); $("carga").classList.add("va"); setTimeout(() => $("carga").remove(), 600);
 document.fonts?.ready.then(medida);

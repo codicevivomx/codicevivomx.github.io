@@ -10,9 +10,9 @@ import { LARGO } from "./bata.js";
 
 const LADOS = [1, -1], de = (l) => (l > 0 ? "i" : "d"), entre = (t, a, b) => suave((t - a) / (b - a)), Y = V(0, 1, 0), PINZA = 0.072, NEUTRO = new THREE.Quaternion();
 /** Los momentos de la bata, en segundos: descolgarla (0 a 2.4), ponérsela (2.4 a 5.2), acomodarla y abrocharla (5.2 a 7.6). */
-const B = { llega: 1.05, sale: 1.5, frente: 2.3, entra1: 2.75, sale1: 3.45, atras: 4.2, entra2: 4.35, sale2: 5.15, hombros: 5.85, botones: [6.05, 6.45, 6.85], fin: 7.6 };
+export const B = { llega: 1.05, sale: 1.5, frente: 2.3, entra1: 2.75, sale1: 3.45, atras: 4.2, entra2: 4.35, sale2: 5.15, hombros: 5.85, botones: [6.05, 6.45, 6.85], fin: 7.6 };
 /** Los de los lentes (y la banda): descolgarlos, traerlos al frente, abrir la correa, a la cara, la correa atrás y ajustarla. */
-const C = { llega: 0.80, sale: 1.05, frente: 1.48, abre: 1.70, cara: 2.22, atras: 2.72, fin: 3.45 }, CH = { fin: 3.60 }, TR = { fin: 3.45 };
+export const C = { llega: 0.80, sale: 1.05, frente: 1.48, abre: 1.70, cara: 2.22, atras: 2.72, fin: 3.45 }; const CH = { fin: 3.60 }, TR = { fin: 3.45 };
 export const DURA = { bata: B.fin, lentes: C.fin, listo: 0.9 };
 
 export function crearGestos({ L, quieto, IDS, A, camara0 }) {
