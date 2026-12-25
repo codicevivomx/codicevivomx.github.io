@@ -48,7 +48,7 @@ Son metas, no promesas: dependen de la fila de Chrome.
 |---|---|---|
 | **1. Lo indispensable** | Apagar lo escondido, tope de 60, abrir, cerrar y vaciar. Probado en una pieza | 4 ene |
 | 2. En todas | D lo conecta a los instrumentos; F cambia su arreglo por este y borra lo repetido | 10 ene |
-| 3. Calidad en un solo lugar | Se quita lo repetido de `calidad.js`, Tlahcuilo y las piezas. Incluye el cuadro nítido para leer escalas en ligera | 14 ene |
+| 3. Calidad en un solo lugar | Se quita lo repetido de `calidad.js`, Tlahcuilo y las piezas. Toma como suyo el cuadro nítido para leer escalas en ligera (`kit/reposo-nitido.js`), que se prueba y se une antes; al final queda una sola copia | 14 ene |
 | 4. Medida en el panel | Quién se pasó y cuándo | 17 ene |
 
 Si no cabe todo, se entregan la 1 y la 2. Mientras tanto F **no espera**: su demo sale con lo suyo.
@@ -87,3 +87,13 @@ A escribe Yollotl y sus pruebas. D cambia el kit y conecta. F entrega su arreglo
 - **Las piezas de hoy siguen igual:** «cerca» es lo que ya usan.
 
 **Por dónde empezar, cuando toque:** solo las copias, en Tenochtitlan, que ya carga por mosaicos (`prueba-3d/ciudad.js`). El canal entra después, y solo si queda igual a la vista y no más lento.
+
+## Pedidos a Tlahcuilo para después de Yollotl
+
+Anotados por indicación de Gato. No se empiezan antes.
+
+| Quién | Qué pide |
+|---|---|
+| B y G | Que una pieza pueda traer sus propios materiales |
+| B y G | Un contorno más ligero |
+| B y G | El fondo que se ve a través del vidrio |
