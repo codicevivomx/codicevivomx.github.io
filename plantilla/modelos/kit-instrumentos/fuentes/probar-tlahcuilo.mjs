@@ -422,9 +422,12 @@ try {
     ok(d.cascos === 0, `deluxe no lleva cascos de contorno (${d.cascos}): la tinta va en pantalla`);
     ok(d.tinta > 400, `la pasada de tinta pinta en el color de la tinta (${d.tinta} pixeles de ${d.total})`);
     ok(d.cono > 0, `con la luz prendida el cono de luz se ve (fuerza ${d.cono})`);
-    let p = await control("interruptor"); await A.toque(p.x, p.y, 500); await A.w(300);
+    // en deluxe con la PC cargada (cientos de ms por cuadro) el toque tarda en llegar: se espera a que la luz cambie, no un tiempo fijo
+    let p = await control("interruptor"); await A.toque(p.x, p.y, 500); const apago = await hasta("!__demo.E.luz", 6000); await A.w(300);
+    ok(apago, "el toque al interruptor apaga la luz en deluxe (hasta 6 s)");
     ok((await j("__tla.deluxe()")).cono === 0, "con la luz apagada, el cono se apaga");
-    p = await control("interruptor"); await A.toque(p.x, p.y, 500); await quieto(); await A.w(300);   // el balancín termina de moverse antes de anotar el estado
+    p = await control("interruptor"); await A.toque(p.x, p.y, 500); const prendio = await hasta("__demo.E.luz && Math.abs(__tlahcuilo.nodos.micro_interruptor.rotation.y) > 0.2", 6000); await quieto(); await A.w(300);
+    ok(prendio, "otro toque la prende y el balancín queda en su lugar (hasta 6 s)");
     const ed = await estado();
     await A.evalua(`__tlahcuilo.eleccion = "alta"; __tlahcuilo.poner("alta", "prueba").then(() => true)`); await quieto(); await A.w(200);
     mismo(ed, await estado(), "bajar de deluxe a alta no toca la práctica");

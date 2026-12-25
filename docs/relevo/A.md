@@ -22,26 +22,25 @@
 - Respaldos de las copias temporales: `respaldo/a-wt-{e3,nueva,obj,prueba}-24dic`.
 - Candado de Chrome de D (`2585a106`): no se copia a mano, no se cambia y no se salta. Chrome abre callado (`--mute-audio`); las pruebas de sonido siguen midiendo.
 ## Agua de E (`piezas/probeta-modelo`, `kit/agua-recipiente.js`)
-- Ronda 3 (`303a799a`), 10 fotos vistas a tamaño completo el 25 dic (`carril-A/agua-E3/`). Iguales en color, vidrio, menisco, superficie y escala: 1-abre,
-  2-arriba, 3-altura y 5-oro. Cambios que E atribuye a pedidos de Gato (sin confirmar con él): sin el vaso borroso del fondo, pico de servir, pirita en racimo.
-- **No se une todavía.** Falta: (1) repetir 4-cuelgan (salió el respaldo en líneas, y «Preparando el agua» tapa las etiquetas de 40 g); (2) igualar la velocidad
-  en oro y pirita: 6.7 ms contra 2.9 con la PC cargada; que E mida con la PC quieta, las dos seguidas. Pedido a E el 25 dic, 00:50.
-- Sin ver: el movimiento (ola y golpes), 360, PC y la ronda 2.
-- Cuando pase: traer `agua-recipiente.js` y `niveles.json`, exportarlo en `kit/tlahcuilo.js`, fila 1.5.0 en `docs/tlahcuilo-cambios.md`.
-- **Igualar mi `kit/agua.js` a los números de E** (cm, luz lineal), sin el resplandor del cuarto: agua 1.333, vidrio 1.50, Schlick; absorción
-  `exp(-recorrido·(0.090, 0.022, 0.010))`; cuerpo `(0.010, 0.078, 0.125)·(1 − exp(-0.55·recorrido))·(0.42 + 1.15·exp(-0.42·hondo))·(0.86 + 0.55·red de luz)`;
-  superficie `(0.16, 0.40, 0.52)·(0.35 + 0.65·smoothstep(0.35, 1, r/R))·(1 − 0.8·|d.y|)`; menisco 0.10 cm con `exp(-dist/0.13)`; final `c/(1 + 0.35·c)` y gamma 2.2;
-  ola `ω² = 981·κ/R` con κ 1.84 y 3.83, amortiguado 3.4 y 4.6 por segundo, tope 0.16 cm; golpes en cm/s: al entrar 3.2 lado, 1.8 fondo, −6.2 anillo; al tocar
-  1.2 y −1.6 − 0.6; al salir −1.2.
+- **Ya está en mi rama:** Tlahcuilo 1.5.0, `19b0efcc`. Solo ese archivo, idéntico al de E (`40658164`); `niveles.json` es de su pieza. Se importa directo,
+  no desde `kit/tlahcuilo.js` (cargaría three). Si E corrige algo adentro, manda el commit y se vuelve a copiar.
+- Revisado por mí en fotos de la probeta: 433, 360 y PC, mesa difuminada, y la piedra entrando (resumen de 10 cuadros y 3 sueltos). El banco de E da el mismo
+  tiempo por cuadro que la versión anterior. Observación sin exigir: la ola del golpe casi no se nota. Capturas en `carril-A/agua-E3`, `E4`, `E6`, `E-entra`.
+- **Falta igualar mi `kit/agua.js` a los números de E** (hoy la mía sale azul brillante y la suya azul hondo), con la mesa difuminada y sin el resplandor
+  del cuarto. Números (cm, luz lineal): agua 1.333, vidrio 1.50, Schlick; absorción `exp(-recorrido·(0.090, 0.022, 0.010))`; cuerpo
+  `(0.010, 0.078, 0.125)·(1 − exp(-0.55·recorrido))·(0.42 + 1.15·exp(-0.42·hondo))·(0.86 + 0.55·red de luz)`; superficie
+  `(0.16, 0.40, 0.52)·(0.35 + 0.65·smoothstep(0.35, 1, r/R))·(1 − 0.8·|d.y|)`; menisco 0.10 cm con `exp(-dist/0.13)`; final `c/(1 + 0.35·c)` y gamma 2.2;
+  ola `ω² = 981·κ/R` con κ 1.84 y 3.83, amortiguado 3.4 y 4.6 por segundo, tope 0.16 cm; golpes en cm/s: al entrar 3.2 lado, 1.8 fondo, −6.2 anillo;
+  al tocar 1.2 y −1.6 − 0.6; al salir −1.2.
+
 ## Manos
-- Izquierda y derecha corregidas en el kit por orden de Gato: `c4301075` (Maitl 2.0.0), unido por D en ronda-4 (`6db23b3d`). `probar-manos-lado` TODO BIEN;
-  vistas 19 de 24 capturas entre D y yo, 5 sin ver. F quitó su intercambio; C revisa sus agarres.
-- **En curso, sin commit, en `biblioteca-a-manos` sobre `4631376e`:** `M.abrir(metros por lado, 0 a 0.03)` para que los dedos sigan los aros de las pinzas que
-  se abren (pedido de C: en el mechero los aros se separan 10 mm por lado y la postura «aros» era fija). Solo la mano con huesos (`mano2.glb`); la ligera
-  necesita Blender, en pausa. Ejemplo `lados.html?pose=aros&abre=10` y parte «abrir» en `probar-manos-lado.mjs`. Ficha en la fila (registro `logs/lados5.log`).
-  Falta: ver las capturas `aros-*`, fila y versión en `docs/maitl-cambios.md` (en esa rama sería 2.1.0; en `microscopio-seis` 2.1.0 ya es la unión: al
-  juntarlas, renumerar), commit, subir y avisar a C (apertura = `pr().abiertas() × 2 / 0.14`, de 0 a 0.010 m) y a D.
+- Izquierda y derecha corregidas: `c4301075` (Maitl 2.0.0). `MANO.abrir(metros)` para las pinzas que se abren: `ec8fd3f2` (Maitl 2.2.0), rama
+  `motores/manos-lados`; D ya unió las dos a `integracion/ronda-4`. `probar-manos-lado` TODO BIEN (45). Al pedir 10 mm por lado, pulgar y medio se separan 18.6 mm.
+- Sin ver: por la palma con los dedos abiertos y dentro del mechero (lo ve C al conectarlo; también lo usará en separación). La mano de ligera (`mano.glb`)
+  no se abre: necesita Blender, en pausa.
+- 2.1.0 quedó libre para el alcance en muescas, que vive en `motores/microscopio-seis`; D no lo une hasta que se lo pida.
 - La mano holograma se dibuja bajo los aros de metal: es estilo de C y cambia el aspecto; lo ve Gato antes.
+
 ## Fábrica (lista de A) y lo que no se ha visto
 1. Freno del agua, hilo y contacto (Maitl 1.8.0 a 1.10.2): visto a 360, 433 y PC en la página del hilo. Sin ver: `aguas` en una pieza 3D, `cuelga` con `tubo`.
 2. Mano transparente (1.9.0): visto a 433 y PC. Sin ver: a 360 y dentro de una pieza.
@@ -51,13 +50,16 @@
 5. Ayudar a quien se atore: abierto.
 - Rayas finas (1.4.3, `ae01149a`): G las vio a 360 y 433 (no hay banda negra y aparecen poco a poco). A 360 quedan justo en el umbral (2.61 px). Yo, sin ver.
 - `muescas.alcance` (Maitl 1.11.0) y `kit/viaje.js` (partes 1, 4 y 6 de B): probados en node, sin ver en una pieza. Faltan las partes 2, 3 y 5 de B.
-## Pruebas
-- `probar-sonido` en la rama unida: 24 de 24, con Chrome callado.
-- **Falla abierta:** `probar-tlahcuilo` en mi rama, 88 bien y 1 mal: «con la luz apagada, el cono se apaga» (deluxe, el cono queda en 0.61). En la base pasa
-  (89 de 89). Sin repetir después de `c650769e`. Si sigue, probar con el `maitl-controles.js` de la base para aislar mi cambio de alcance.
-- `probar-agua-volumen --gpu` no ha corrido en la rama unida. Comando:
-  `node $T "probar-tlahcuilo|probar-agua-volumen" "node $K/probar-tlahcuilo.mjs && node $K/probar-agua-volumen.mjs --gpu"`.
+## Pruebas (rama unida, 25 dic)
+- `probar-sonido` 24 de 24. `probar-agua-volumen --gpu` TODO BIEN (vistas 3 de 43 capturas). `probar-tlahcuilo` TODO BIEN (91) a las 05:55.
+- La falla del interruptor en deluxe era de la prueba: con la PC cargada deluxe dibuja a cientos de ms por cuadro y el toque tarda más que la espera fija.
+  Ahora espera hasta 6 s a que la luz cambie. Nada tapaba el control (bajo el dedo está el lienzo).
 - Pendientes: `probar-maitl-hilo-pagina`; las mesas de Maitl juntas en un solo Chrome nunca han pasado seguidas (D investiga).
+## Decisión pedida a Gato (25 dic, sin respuesta)
+- B avisó que Gato no quiere el microscopio crema con contorno café en ninguna pieza. El contorno es `TINTA = "#3A2716"` en `kit/tlahcuilo.js` (sepia aprobado
+  el 20 dic); la crema es el color del paquete de C (`FFF4D6`). Cambian todas las piezas con Tlahcuilo: no tocar hasta que Gato lo diga directo.
+- Pedido 33 de B: que Tlahcuilo acepte materiales propios de cada pieza; y en ligera el contorno casi duplica el tiempo por cuadro en «Entrar a la célula».
+
 ## Avisos por atender
 - D: en mis mesas de ejemplo se enciman en PC «Huecos / Encajes» con «De arriba», y a 360 el control de altura con la lista; en el microscopio a 1280 un aviso
   cae sobre la caja de laminillas (ahora `demo.js` es el de la base: volver a mirar).
@@ -90,6 +92,6 @@
 - Manos: `node $T "probar-manos-lado" "node $K/probar-manos-lado.mjs"` (capturas en `carril-A/manos-lado/`).
 - Registros: `AppData/Local/Temp/claude/s/788534637141/scratchpad/logs/`. Capturas: `AppData/Local/Temp/carril-A/`.
 ## Siguiente paso
-1. Leer el resultado de la ficha de manos, ver sus capturas, cerrar `abrir` y avisar a C y a D.
-2. Cuando E mande la foto 4 repetida y los tiempos con la PC quieta: decidir si su agua se une.
-3. Igualar `kit/agua.js` a los números de E y repetir `probar-tlahcuilo|probar-agua-volumen`.
+1. Igualar `kit/agua.js` a los números de E y comparar lado a lado en Chrome (`probar-agua-volumen`); arreglar la orilla a escalones de la piedra.
+2. Esperar la decisión de Gato sobre la tinta y la crema.
+3. Avisos de D sobre mis mesas de ejemplo y el microscopio (arriba).
