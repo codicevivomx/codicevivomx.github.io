@@ -1,10 +1,6 @@
 /* termómetro: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
-body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía en letra chica (3.3 a 1) */
 .ficha::before { content: "Parte del termómetro"; }
-/* lo que queda sobre la escena lleva fondo: detrás pasan la pinza, la malla o los frascos y no se leía */
-.barra h1 { width: fit-content; margin-left: -8px; padding: 1px 8px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 88%, transparent); }
-.pista { width: fit-content; margin: 0 auto; padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 92%, transparent); }
-.escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 12px; }
+@media (max-width: 1599px) { .escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 12px; } }
 .pista[hidden] { display: none; }
 
 /* lectura de cerca: la escala junto a la punta de la columna y la tabla (no es un campo redondo) */
@@ -83,13 +79,10 @@ body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía
   .escena:has(#pasos:not([hidden])) .t-alternativos { top: calc(var(--arriba) + 178px); bottom: auto; }
   .escena .t-alternativos[open] .mandos, .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; bottom: auto; max-height: calc(100vh - 450px); overflow: auto; }
 }
-/* PC y proyector: el aviso va entre el título y «Ajustes», no encima del título */
-@media (min-aspect-ratio: 1/1) and (min-width: 1280px) { .escena .aviso { left: 340px; right: 650px; width: auto; } }
 /* los botones de la lectura medían 9.5 px (contenido/lectura los revisa) */
 .o-fila .o-btn span { font-size: 12.5px; letter-spacing: 0; }
 /* PC: letra de 14 px o más */
 @media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (max-width: 1599px) {
-  .laminilla-btn, .sonido-btn span, .pista, .paso-num, .acciones > .boton:not(.principal), .acciones .boton.conocer { font-size: 14px; }
   .o-fila .o-btn span, #o-pista-guia { font-size: 14.5px; }
   .escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 14px; }
   .escena .ficha .ficha-lineas dd { font-size: 15px; }
@@ -98,15 +91,6 @@ body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía
 /* proyector: lo que faltaba por crecer (medía de 11 a 15 px y de lejos no se leía) */
 @media (min-width: 1600px) {
   .o-fila .o-btn span { font-size: 18px; }
-  .escena .aviso { left: 440px; right: 810px; font-size: 20px; }
-  .etiqueta { font-size: 22px; }
-  .conocer-banda { font-size: 20px; }
-  .conocer-banda button { min-height: 52px; font-size: 18px; }
-  .escena .ficha::before { font-size: 16px; }
-  .escena .ficha h2 { font-size: 28px; }
-  .escena .ficha .ficha-lineas dt { font-size: 16px; }
-  .escena .ficha .ficha-lineas dd { font-size: 20px; }
-  .rec-num, .recorrido button:not(.cerrar) { font-size: 18px; }
   .escena .t-alternativos, .escena:has(#pasos:not([hidden])) .t-alternativos { top: calc(var(--arriba) + 216px); }
   .escena .t-alternativos[open] .mandos, .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { max-height: calc(100vh - 540px); }
   .alternativos summary, .t-lectura .alternativos summary { font-size: 18px; }
