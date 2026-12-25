@@ -1010,8 +1010,8 @@ function pintarCampo() {
   const W = Math.round((r.width || 640) * dpr), H = Math.round((r.height || 440) * dpr);
   if (CAMPO_EL.width !== W || CAMPO_EL.height !== H) { CAMPO_EL.width = W; CAMPO_EL.height = H; }
   const s = estado();
-  geoCampo = dibujarLectura(cg, W, H, datosLectura(s));
-  geoCampo.dpr = W / (r.width || 640);
+  const px = W / (r.width || 640); geoCampo = dibujarLectura(cg, W, H, datosLectura(s), { px });
+  geoCampo.dpr = px;
   $("ocular-info").textContent = `La columna marca ${s.lectura.toFixed(1)} grados. Tus ojos están ${textoOjos()}. ${E.anotaciones.length} lecturas en tu tabla; minuto ${Math.floor(E.minuto)}.`;
 }
 const textoOjos = () => (Math.abs(E.ojos) <= 5 ? "a la altura de la punta" : `${Math.abs(Math.round(E.ojos))} mm ${E.ojos > 0 ? "arriba" : "abajo"} de la punta`);
@@ -1071,9 +1071,9 @@ function abrirFoto(v = true) {
   $("foto-tarjeta").hidden = !v;
   if (!v) return;
   const ms = L.resultado.muestras.filter((m) => m.temperatura_C != null), m = ms[REAL.i % ms.length], c = $("foto-lectura");
-  dibujarLectura(c.getContext("2d"), c.width, c.height, { lectura: m.temperatura_C, ojos: 0 }, { tabla: false });
+  dibujarLectura(c.getContext("2d"), c.width, c.height, { lectura: m.temperatura_C, ojos: 0 }, { tabla: false, px: c.width / (c.clientWidth || 320) });
   $("foto-pie").textContent = `${m.nombre}: ${m.temperatura_C} °C`;
-  $("foto-nota").textContent = (m.nota ? m.nota.charAt(0).toUpperCase() + m.nota.slice(1) + ". " : "") + L.resultado.lectura.como_se_lee;
+  $("foto-nota").textContent = (m.nota && !m.verificar ? m.nota.charAt(0).toUpperCase() + m.nota.slice(1) + ". " : "") + L.resultado.lectura.como_se_lee;
   $("foto-otra").textContent = `Otra lectura (${(REAL.i % ms.length) + 1}/${ms.length})`;
 }
 

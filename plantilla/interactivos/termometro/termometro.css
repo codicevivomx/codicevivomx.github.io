@@ -2,11 +2,14 @@
 .ficha::before { content: "Parte del termómetro"; }
 
 /* lectura de cerca: la escala junto a la punta de la columna y la tabla (no es un campo redondo) */
-.t-campo { width: min(94vw, calc((58vh - 120px) * 1.45)); aspect-ratio: 16 / 11; border-radius: 18px; background: #f4f1e8; }
+.t-campo { width: 94vw; aspect-ratio: auto; height: clamp(240px, calc(100vh - 366px), 660px); height: clamp(240px, calc(100dvh - 366px), 660px); border-radius: 18px; background: #f5f8fc; }
+/* el dibujo toma el lugar que sobraba: los botones y la instrucción quedan juntos abajo */
+.t-lectura .o-zona-campo { flex: none; }
+.t-lectura .o-zona-mandos { justify-content: flex-end; }
 .t-campo canvas { touch-action: none; cursor: ns-resize; }
-.t-lectura .o-zona-mandos { justify-content: center; gap: 8px; }
+.t-lectura .o-zona-mandos { gap: 8px; }
 .t-lectura .o-fila { flex-wrap: wrap; width: min(100%, 470px); }
-.t-lectura .o-btn { flex: 1 1 30%; }
+.t-lectura .o-btn { flex: 1 1 30%; font-size: 13.5px; }
 .o-fila .o-btn[aria-pressed="true"] { background: #eeece6; color: #17181c; }
 
 /* controles con − / + (ojos y altura del termómetro) */
@@ -50,14 +53,17 @@
 .t-real canvas { display: block; width: 100%; height: auto; border-radius: 12px; }
 
 @media (orientation: landscape) and (min-width: 820px) {
-  .t-campo { width: min(calc((100vh - 110px) * 1.45), 54vw); }
+  .t-campo { width: min(calc((100vh - 170px) * 1.45), 54vw); height: auto; aspect-ratio: 16 / 11; }
+  .t-lectura .o-zona-campo { flex: 0 0 56%; }
+  .t-lectura .o-zona-mandos { justify-content: center; }
 }
 
 /* 9 dic: en la lectura de cerca, − / + y «Ojos a nivel» plegados en «Controles alternativos» (se abren hacia arriba) */
 .t-lectura .o-barra { grid-template-columns: 1fr; }
 .t-lectura .alternativos { flex: none; align-self: center; }
+.t-lectura .alternativos summary { color: var(--tinta); font-size: 14px; }
 .t-lectura .alternativos[open] .mandos { top: auto; bottom: calc(100% + 8px); max-height: 56vh; }
-.t-lectura .mandos .ocular-nota { margin: 0; font-size: 13px; line-height: 1.35; color: #c9c4b6; }
+.t-lectura .mandos .ocular-nota { margin: 0; font-size: 13px; line-height: 1.35; color: #c3cfdf; }
 .t-campo.guiada { box-shadow: 0 0 0 3px var(--coral); }
 /* 10 dic: con Guíame abierto la tarjeta del paso ocupa ese lugar: «Controles alternativos» baja junto a los botones y abre hacia arriba */
 .escena:has(#pasos:not([hidden])) .t-alternativos { top: auto; bottom: calc(var(--abajo) + 86px); }
