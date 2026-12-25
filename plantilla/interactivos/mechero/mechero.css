@@ -117,6 +117,10 @@ body.mechero { background: #0a0d13; --coral: #6fd0ff; --coral-osc: #a9e2ff; }   
 .raspando .escena .aviso button { pointer-events: none; }
 #app .escena:has(#preparar:not([hidden])) .aviso, #app .escena:has(.porque-boton:not([hidden])) .aviso, #app .escena:has(#tiempo:not([hidden])) .aviso { bottom: calc(var(--abajo) + 116px); }
 #app .escena:has(#preparar[open]) .aviso { bottom: calc(var(--abajo) + 348px) !important; }      /* la lista de «Prepárate» abierta mide 236 px: el aviso va encima de ella */
+@media (max-width: 599px) and (max-height: 700px) {      /* celular bajito: en dos columnas, para no tapar el paso de Guíame */
+  .escena .preparar-lista { grid-template-columns: 1fr 1fr; width: calc(100vw - 24px); } .escena .preparar-lista button { padding-right: 6px; }
+  #app .escena:has(#preparar[open]) .aviso { bottom: calc(var(--abajo) + 250px) !important; }
+}
 #app .pasos { top: calc(var(--arriba) + 54px); background: var(--v-denso); -webkit-backdrop-filter: none; backdrop-filter: none; }
 #app .pasos[data-lado="abajo"] { top: auto; bottom: calc(var(--abajo) + 64px); }
 #app .paso-texto { font-size: 16px; }
