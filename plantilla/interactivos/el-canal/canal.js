@@ -53,7 +53,7 @@ export async function empezar() {
 }
 /** arma el lugar y lo pinta una vez arriba y una abajo, para que nada se compile a medio camino */
 function levantar() {
-  const vieja = E; E = crearEscena(nivel, ESTILO); ajustar(); if (vieja) { for (const k of ["uAlza", "uAbre", "uLodo", "uCola"]) E.ajolote[k].value = vieja.ajolote[k].value; vieja.soltar(); }
+  const vieja = E; E = crearEscena(nivel, ESTILO); ajustar(); if (vieja) { for (const k of ["uAlza", "uAbre", "uLodo", "uCola", "uGira", "uPaso"]) E.ajolote[k].value = vieja.ajolote[k].value; vieja.soltar(); }
   const b = E.uBur.uSalta.value, l = E.uPol.uSalta.value; E.uBur.uSalta.value = E.uPol.uSalta.value = 0.5; R.setViewport(0, 0, 8, 8); for (const z of [60, 1, -60]) { cam.position.set(0, 0, z); cam.lookAt(0, 200, z); E.anima(0, 0, cam.position, 0); E.pinta(R, cam); } E.uBur.uSalta.value = b; E.uPol.uSalta.value = l; R.setViewport(0, 0, W, H);
 }
 function ajustar() {
@@ -84,7 +84,7 @@ function paso(dt, mudo = false) {
   } else if (etapa === "halla" || etapa === "visto") {
     const t = (hallado += dt), k = suave(0, 2.3, t); if (etapa === "halla") { ojo.copy(de.ojo).lerp(FINAL, k); ojo.z += Math.sin(k * Math.PI) * 7; v1.copy(CARA).sub(ojo).normalize(); const y = Math.atan2(-v1.x, v1.y), q = Math.asin(v1.z), j = suave(0, 1.6, t); mira.yaw = mezcla(de.yaw, y, j); mira.pitch = mezcla(de.pitch, q, j); }
     else if (soltado) { v1.copy(CARA).sub(ojo).normalize(); const j = 1 - Math.exp(-dt * 1.4); mira.yaw += (Math.atan2(-v1.x, v1.y) - mira.yaw) * j; mira.pitch += (Math.asin(v1.z) - mira.pitch) * j; }
-    u.uTic.value = 0; u.uAbre.value = suave(2.7, 3.7, t) * (1 + 0.1 * Math.sin(Math.max(0, t - 2.7) * 3.2) * Math.exp(-Math.max(0, t - 2.7))); u.uAlza.value = suave(2.5, 3.6, t); u.uLodo.value = mezcla(1, 0.16, suave(2.6, 5, t)); u.uCola.value = suave(2.4, 3, t) * suave(6, 4, t) * 1.4;
+    u.uTic.value = 0; u.uAbre.value = suave(2.7, 3.7, t) * (1 + 0.1 * Math.sin(Math.max(0, t - 2.7) * 3.2) * Math.exp(-Math.max(0, t - 2.7))); u.uAlza.value = suave(2.5, 3.6, t); u.uGira.value = suave(2.9, 4.4, t) * (0.27 + 0.035 * Math.sin(t * 0.7)); u.uPaso.value = suave(3.3, 4.3, t); u.uLodo.value = mezcla(1, 0.16, suave(2.6, 5, t)); u.uCola.value = suave(2.4, 3, t) * suave(6, 4, t) * 1.4;
     if (t >= 2.5 && E.uPol.uSalta.value === 0) { E.uPol.uSalta.value = 1e-3; SO.suena("agua.chasquea"); } if (etapa === "halla" && t > 4) poner("visto");
   }
   for (const x of [E.uBur, E.uPol]) if (x.uSalta.value > 0) x.uSalta.value += dt; E.U.uOnda.value.z += dt;
@@ -105,7 +105,7 @@ function hallar() {
   if (etapa !== "busca") return; de.ojo.copy(ojo); mira.yaw = Math.atan2(Math.sin(mira.yaw), Math.cos(mira.yaw)); de.yaw = mira.yaw; de.pitch = mira.pitch; mira.vy = mira.vp = 0; hallado = 0; E.uPol.uSalta.value = 0; poner("halla");
   if (reducido()) fundido(() => { hallado = 3.9; ojo.copy(FINAL); de.ojo.copy(FINAL); });
 }
-function dormir() { hallado = -1; const u = E.ajolote; u.uAbre.value = u.uAlza.value = u.uCola.value = u.uTic.value = 0; u.uLodo.value = 1; E.uPol.uSalta.value = 0; E.uBur.uSalta.value = 0; salpico = false; aviso = ""; mira.vy = mira.vp = 0; }
+function dormir() { hallado = -1; const u = E.ajolote; u.uAbre.value = u.uAlza.value = u.uCola.value = u.uTic.value = u.uGira.value = u.uPaso.value = 0; u.uLodo.value = 1; E.uPol.uSalta.value = 0; E.uBur.uSalta.value = 0; salpico = false; aviso = ""; mira.vy = mira.vp = 0; }
 function salir() { if (etapa !== "busca" && etapa !== "visto") return; fundido(() => { dormir(); p = pMeta = 0; poner("orilla"); }); }
 /** se puede nadar un poco: dentro del agua, sin tocar fondo ni orillas y sin meterse en la cara de nadie */
 function nadar(d, v) {
@@ -146,6 +146,6 @@ $("b-datos").hidden = $("b-ajustes").hidden = false;
 
 /** @type {any} */ (globalThis).__canal = {
   estado: () => ({ etapa, p, ojo: ojo.toArray(), yaw: mira.yaw, pitch: mira.pitch, hallado, buscando, nivel, abre: E?.ajolote.uAbre.value ?? 0, tri: E?.triangulos(), dibuja: R ? { llamadas: R.info.render.calls, triangulos: R.info.render.triangles } : null }),
-  poner: (o) => { if ("p" in o) { p = pMeta = o.p; salpico = p > SUPERFICIE; } if (o.etapa) poner(o.etapa); if (o.etapa === "busca") { ojo.set(LLEGA[1], LLEGA[2], LLEGA[3]); meta.copy(ojo); mira.yaw = LLEGA[4]; mira.pitch = LLEGA[5]; buscando = 0; } if ("yaw" in o) mira.yaw = o.yaw; if ("pitch" in o) mira.pitch = o.pitch; },
+  poner: (o) => { if ("p" in o) { p = pMeta = o.p; salpico = p > SUPERFICIE; } if (o.etapa) poner(o.etapa); if (o.etapa === "busca") { ojo.set(LLEGA[1], LLEGA[2], LLEGA[3]); meta.copy(ojo); mira.yaw = LLEGA[4]; mira.pitch = LLEGA[5]; buscando = 0; } if (o.ojo) { ojo.set(...o.ojo); meta.copy(ojo); const v = v1.set(...o.a).sub(ojo).normalize(); mira.yaw = Math.atan2(-v.x, v.y); mira.pitch = Math.asin(v.z); } if ("yaw" in o) mira.yaw = o.yaw; if ("pitch" in o) mira.pitch = o.pitch; },
   donde: (q) => { v1.copy(q === "palo" ? E.donde.palos[0] : E.donde.ajolote).project(cam); return [(v1.x * 0.5 + 0.5) * W, (0.5 - v1.y * 0.5) * H]; }, dormir, hallar, paso, empezar,
 };
