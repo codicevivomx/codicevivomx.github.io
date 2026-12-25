@@ -92,10 +92,14 @@
 - Manos: `node $T "probar-manos-lado" "node $K/probar-manos-lado.mjs"` (capturas en `carril-A/manos-lado/`).
 - Registros: `AppData/Local/Temp/claude/s/788534637141/scratchpad/logs/`. Capturas: `AppData/Local/Temp/carril-A/`.
 ## Siguiente paso
-1. **Para pedir a D la unión** (hoy va encima de ronda-4 `623fec26`; Maitl 2.3.0, Tlahcuilo 1.5.3): igualar mi agua a la de E en `ejemplos/dos-aguas.html`
-   (`comparar-aguas.mjs --gpu`; capturas en `carril-A/dos-aguas`). Hoy la mía se ve peor (la piedra sumergida sale más angosta, con orilla a puntitos y
-   una mancha abajo) y va más lenta (1.2–1.5 ms contra 0.3–0.4). Y ver `rayasFinas` en ligera a 433 y PC en termómetro, pH y microscopio, y en
-   separación y mechero cuando D avise. `alcance` de las muescas es opcional: no cambia ninguna pieza sola.
-   Pendiente de D para mí: en deluxe a 433 con la mesa completa la tinta de pantalla sale muy gruesa (`kit/tinta.js`); sin ver.
+1. **Unido por D el 25 dic** (`integracion/ronda-4` `c5f811b7`): todo lo mío menos el agua 3D, desde `motores/microscopio-seis-sin-agua` `44a361bd`
+   (Maitl 2.3.0, Tlahcuilo 1.5.5: `agua-recipiente.js` de E, `viaje.js`, `rayasFinas` apagada salvo que la pieza pida `rayasFinas: true`).
+   **Fuera, solo en `motores/microscopio-seis`:** `kit/agua.js`, `fondo.js`, `volumen.js`, sus ejemplos y pruebas. Al traer ronda-4 la unión los quiere
+   borrar: se restauran con `git checkout HEAD -- …` antes del commit (también `docs/tlahcuilo-cambios.md` y el comentario de `kit/tlahcuilo.js`).
+   Para que entren: igualar a la de E en `ejemplos/dos-aguas.html` (`comparar-aguas.mjs --gpu`). Hoy la mía se ve peor (piedra sumergida más angosta,
+   orilla a puntitos, mancha abajo: toma lo sumergido de una captura y los rayos de la orilla caen en su canto) y va más lenta (1.2–1.5 ms contra 0.3–0.4).
+   La copia de la interfaz 1.0 (`kit/interfaz/`, `copiar-interfaz.mjs`) ya no está en esta rama; sigue en `respaldo/a-interfaz-1.0-24dic`.
+   **Sigue:** microscopio en PC al marco del kit (`kit/camara.js`; guía: `probar-tarjeta-lado.mjs`): hoy sale chico y las laminillas se cortan abajo.
+   De Tlahcuilo: tinta de pantalla muy gruesa en deluxe a 433 con la mesa completa; contorno del vidrio a rayas en separación ligera a 433.
 2. Esperar la decisión de Gato sobre la tinta y la crema.
 3. Avisos de D sobre mis mesas de ejemplo y el microscopio (arriba).
