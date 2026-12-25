@@ -40,6 +40,7 @@ body:has(#etiqueta:not([hidden])) .rotulos { visibility: hidden; }
 .esc-campo { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; }
 .esc-campo b { width: 100%; text-align: center; padding: 6px 0; border-radius: 4px; background: var(--c); color: #fff; font: 800 12px var(--ui);
   text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+.esc-campo:nth-child(n+2):nth-child(-n+9) b { color: #000; text-shadow: none; }      /* del 2 al 9 el fondo es claro: en blanco, el 6 daba 1.6 a 1 */
 .esc-campo small { font: 700 12px/1.1 var(--ui); color: var(--tinta); writing-mode: vertical-rl; transform: rotate(180deg); }
 .tabla-sub { margin: 6px 0 0; font: 800 15px var(--ui); color: var(--tinta); }
 .tabla-orden { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -58,8 +59,22 @@ body:has(#etiqueta:not([hidden])) .rotulos { visibility: hidden; }
 @media (min-width: 1600px) { .pasos-lista li::before { font-size: 18px; } }
 /* PC y proyector: el aviso va entre el título y «Ajustes», no encima del título */
 @media (min-aspect-ratio: 1/1) and (min-width: 1280px) { .escena .aviso { left: 340px; right: 650px; width: auto; } }
+/* los botones de la lectura medían 9.5 px (contenido/lectura los revisa) */
+.o-fila .o-btn span { font-size: 12.5px; letter-spacing: 0; }
+/* PC: letra de 14 px o más */
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (max-width: 1599px) {
+  .laminilla-btn, .sonido-btn span, .pista, .paso-num, .o-fila .o-btn span, .acciones > .boton:not(.principal), .acciones .boton.conocer, #o-pista-guia { font-size: 14px; }
+  .escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 14px; }
+  .escena .ficha .ficha-lineas dd { font-size: 15px; }
+  .rotulo, .esc-campo b, .carta-ilustrativa { font-size: 14px; }
+  .rotulo.bajo { margin-top: 21px; }
+  .tabla-ph { font-size: 15px; }
+}
 /* proyector: lo que faltaba por crecer (medía de 11 a 15 px y de lejos no se leía) */
 @media (min-width: 1600px) {
+  .o-fila .o-btn span, .esc-campo b, .esc-campo small, .carta-ilustrativa { font-size: 18px; }
+  .tabla-ph, .tabla-panel .cajon-nota { font-size: 20px; }
+  .tabla-sub { font-size: 22px; }
   .escena .aviso { left: 440px; right: 810px; font-size: 20px; }
   .etiqueta { font-size: 22px; }
   .conocer-banda { font-size: 20px; }
