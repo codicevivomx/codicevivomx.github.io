@@ -84,3 +84,8 @@ body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía
 @media (min-width: 1600px) { .pasos-lista li::before { font-size: 18px; } }
 /* en Conocer no se usan, y en PC tapaban «Volver a Usar» */
 #app:has(.conocer-banda:not([hidden])) .t-alternativos { display: none; }
+/* en PC la tarjeta de Guíame va a la izquierda: «Controles alternativos» se queda arriba, y su lista no llega a los botones (tapaba «Ponte a prueba») */
+@media (min-aspect-ratio: 1/1) {
+  .escena:has(#pasos:not([hidden])) .t-alternativos { top: calc(var(--arriba) + 178px); bottom: auto; }
+  .escena .t-alternativos[open] .mandos, .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; bottom: auto; max-height: calc(100vh - 430px); overflow: auto; }
+}

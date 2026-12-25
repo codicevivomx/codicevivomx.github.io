@@ -624,6 +624,11 @@ if (va("extras")) {
   anota("botones ▲ ▼ de «Controles alternativos» mueven 5 mm", (await E("alto")) === a1 + 5);
   await evalua("__termometro.abrirGuia(true)"); await w(1400);
   await foto("pc-guiame.png");
+  const encima = () => evalua(`(() => { const q = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()), r = (e) => e.getBoundingClientRect(), m = q("#alternativos summary, #alternativos .mandos"), b = q("#escena button, #vistas button, .conocer-banda span").filter((e) => !e.closest("#alternativos"));
+    return b.filter((e) => m.some((x) => { const A = r(e), B = r(x); return A.right > B.left + 1 && A.left < B.right - 1 && A.bottom > B.top + 1 && A.top < B.bottom - 1; })).map((e) => e.textContent.trim()); })()`);      // 25 dic: en PC tapaba «Ponte a prueba» y «Volver a Usar»
+  { const abierto = await encima(); await evalua("document.getElementById('alternativos').open = false"); await w(150); const cerrado = await encima(); await evalua("__termometro.abrirGuia(false)"); await evalua("__termometro.modoConocer(true)"); await w(500); await foto("pc-conocer.png"); const conocer = await encima();
+    anota("compu: «Controles alternativos» no tapa ningún botón, con Guíame (abierto y cerrado) ni en Conocer", ![...abierto, ...cerrado, ...conocer].length, { abierto, cerrado, conocer });
+    await evalua("__termometro.modoConocer(false)"); await evalua("document.getElementById('alternativos').open = true"); await evalua("__termometro.abrirGuia(true)"); await w(900); }
   anota("compu: la tarjeta de Guíame no tapa el termómetro en su estuche", await evalua("(() => { const t = document.getElementById('pasos').getBoundingClientRect(), b = __termometro.pantalla('termo'); return !(b.x > t.left && b.x < t.right && b.y > t.top && b.y < t.bottom); })()"));
 }
 
