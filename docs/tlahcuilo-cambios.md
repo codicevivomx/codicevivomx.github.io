@@ -5,6 +5,8 @@ vive en `kit/versiones.js` y la puerta la da como `VERSION`; `npm run revisar:ve
 Las versiones empezaron a contarse el 23 dic 2026: las filas de antes se reconstruyeron del historial. **Mayor:** una pieza que ya
 lo usa tiene que revisarse. **Menor:** crece y nada se rompe. Ejemplo mínimo: `plantilla/interactivos/tlahcuilo/`.
 
+**En esta rama (`motores/microscopio-seis-sin-agua`) no vienen `kit/agua.js`, `kit/fondo.js` ni `kit/volumen.js`,** ni sus ejemplos y pruebas: el agua 3D todavía se ve peor y va más lenta que `kit/agua-recipiente.js` (comparadas en la misma vista el 25 dic). Siguen en `motores/microscopio-seis`. Las filas 1.3.0, 1.4.1, 1.5.1 y 1.5.3 hablan de ellos y aquí no aplican; las secciones de abajo tampoco.
+
 | Fecha | Versión | Cambio | Qué hace una pieza que ya lo usaba |
 |---|---|---|---|
 | 25 dic 2026 | 1.5.4 | **Visto en Chrome con y sin las líneas, a 433 y PC, en termómetro, microscopio y separación (3 pares de 44 a tamaño completo).** Tras el filtro las líneas casi no cambian nada: no estorban, pero tampoco se nota mejora en estas piezas. `rayasFinas` (ligera) solo pone línea a marcas de hasta 15 mm y que vengan en grupo: ocho o más de largo parecido en la misma malla. Los brillos a lo largo del vidrio y la columna de mercurio ya no la llevan (en el termómetro a 433 parecían marcas junto a los grados; aviso de D). `ver-rayas-finas.mjs` toma cada vista con y sin las líneas | Nada |
@@ -22,31 +24,3 @@ lo usa tiene que revisarse. **Menor:** crece y nada se rompe. Ejemplo mínimo: `
 | 21 dic 2026 | 1.1.0 | Nivel `deluxe` con tinta en pantalla y cono de luz (`luz` en el manifiesto, `T.luz`); subida y bajada solas; la página dibuja con `T.dibujar(escena, camara)` | Cambiar `renderer.render` por `T.dibujar`. Sin `deluxe` en el manifiesto, igual que antes |
 | 21 dic 2026 | 1.0.0 | Primera versión: esqueleto desde el manifiesto, niveles ligera y alta, `T.empezar`, `T.cuadro`, `T.poner`, `T.elegir` | — |
 
-## Agua que dobla (1.3.0)
-
-```js
-const F = crearFondo({ renderer, escena, camara });                       // kit/fondo.js: una para toda la pieza
-const A = crearAgua({ fondo: F, radio: 0.0129, nivel: nivel_m });          // kit/agua.js, en metros
-nodoDelVaso.add(A.nodo);  F.sin(vidrio);                                   // el vidrio lo pone la pieza (renderOrder 5) y no sale en la captura
-alContacto: (c) => A.golpe(c),                                             // el aviso de Maitl, tal cual
-A.nivel(nivel_m);  A.paso(dt);  F.capturar();  renderer.render(escena, camara);        // cada cuadro, en este orden
-```
-
-Sirve para recipientes redondos y derechos. Para inclinar o verter sigue `kit/liquido.js`. Ejemplo:
-`interactivos/tlahcuilo/ejemplos/agua.html`.
-
-## Volúmenes que se atraviesan (1.3.0)
-
-```js
-const V = crearVolumen({ fondo: F, ...FLAMA, escala: 0.0065 });            // kit/volumen.js. FLAMA o VAPOR; escala: metros del radio del tubo
-V.nodo.position.set(0, 0.15, 0);  escena.add(V.nodo);
-V.paso(dt);  F.capturar();  renderer.render(escena, camara);               // cada cuadro
-V.u.uAlto.value = 3;  V.fuerza(0);  V.adentro();                           // cambia el cono · se va suave · 0–1, qué tan adentro está la cámara
-```
-
-Una receta propia es un objeto con `caja`, `u` y `glsl` (arriba de `kit/volumen.js`). Ejemplo:
-`interactivos/tlahcuilo/ejemplos/volumen.html` (con `?que=vapor`, el vapor).
-
-**De dónde sale:** el agua, del dibujo de E para la probeta; la flama, de «Dentro de la flama», de C. **Es un modelo:** la luz del agua y los
-colores de la flama están dibujados para que se entiendan; la forma en que el agua dobla la luz (índice 1.333) sí es la ley de Snell.
-**Verificar:** la cita del índice. No se le muestra al alumno.
