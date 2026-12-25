@@ -41,6 +41,16 @@ C: tiene 27 GB libres (turno.mjs). Orden de Chrome en la PC: E, D («base lista�
 - Mechero: la cápsula se toma igual de acostado (`ponerPinzas` y `capBorde` en `practicas.js`). Corregirlo con la misma cuenta (`TOMA` en separacion.js) cuando separación se vea bien.
 
 **Separación, 25 dic, 06:35.** Con `b803782a`: Guíame a 360 hasta el agua 6 de 6 y pasos 23 a 47, 14 de 14; capturas vistas a tamaño completo (falta el paso 40, que no toma captura). El vidrio nuevo quita el nivel falso de la probeta vacía. Los avisos de E a 360 no tapan nada en esos pasos.
+
+**Separación, 25 dic, 08:50: Guíame completo a 360.** `conectar/separacion` = `e32cb355`, subida; errores, 23 bien y 0 fallas (09:09), trece capturas vistas. Pasos 1 a 23, 10 bien y 0 fallas; pasos 23 a 47, 14 bien y 0 fallas. Capturas vistas a tamaño completo; el paso 40 no toma captura: sin ver. Lo corregido desde las 06:35:
+- `db034b23` y `5a912903`: la mano izquierda del cerillo entra por su lado y sostiene la caja también en la demostración.
+- `0d0c2947`: une ronda-4 `5960fe3b` (líquidos de D).
+- `e093d54b`: Guíame se atoraba en el paso 7 si la probeta quedaba con menos de 49.5 mL.
+- `92235025`: al verter, la arena se quedaba en el vaso (solo salía con la última gota). Ahora resbala al papel con los últimos 10 mL (dato «verificar»): 9.96 g en el papel y 0 en el vaso. Lo cuida `probar-mesa.mjs` y Guíame.
+
+Detalles a 360 sin corregir (acomodo; esperan a la probeta aprobada): el soporte pasa detrás del título (8 a 10); la tarjeta de Guíame tapa la flama (31), la sal (36), casi toda la mesa (25) y un aro de las pinzas (38 y 39); «Brazos» tapa frascos (2 y 4); «Controles alternativos» tapa el vaso (15 y 17) y la piseta (6); el aviso de error tapa el vaso mientras se vierte.
+
+Sigue: mechero a 360 y PC (`SOLO=guia,guia2`), agarre de sus pinzas con la cuenta de `TOMA`, aros para A, balanza cuando D suba su kit, cuadros por segundo de la flama y reporte.
 - **Mano izquierda del cerillo** (`db034b23`, `mechero/cerillo.js`, la usan separación y mechero): traía un giro de −1.2 que compensaba el lado equivocado; con el kit corregido entraba por la derecha y no agarraba la caja. Ahora usa la postura «cerillo» con el eje vertical y la muñeca del lado del alumno (`IZQ`). Vista en las dos piezas, y desde arriba en la comparación: no toca el tripié.
 - La segunda mitad con esa mano: 14 de 14. Dos fallas eran de las pruebas (la caja todavía bajaba; la postura vieja) y se repiten.
 - Acomodo a 360, sin corregir: en el paso 31 la tarjeta de Guíame tapa casi toda la flama cuando hay que verla volverse azul; en el 36 tapa la sal de la que habla.
