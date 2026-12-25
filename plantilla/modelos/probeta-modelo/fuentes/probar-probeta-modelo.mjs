@@ -20,7 +20,9 @@ const paso = () => js("__pieza.motores.Tlamatini.id"), estado = () => js("__piez
 const espera = async (/** @type {string} */ cond, ms = 9000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await evalua(cond)) return true; await w(60); } return false; };
 const caja = (/** @type {string} */ s) => js(`(() => { const e = document.querySelector("${s}"), r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: e.hidden ? 0 : r.width, h: r.height, izq: r.left, der: r.right }; })()`);
 for (const t of CUALES) {
-  const foto = async (/** @type {string} */ n) => writeFileSync(join(SALIDA, `${t}-${n}.webp`), Buffer.from((await cdp("Page.captureScreenshot", { format: "webp", quality: 88 })).result.data, "base64"));
+  // en cada foto: si el agua no estuviera lista en ese paso, ¿su aviso taparía un botón, una ficha o el texto? Se prende y se apaga en el mismo instante
+  const tapados = /** @type {string[]} */ ([]);
+  const foto = async (/** @type {string} */ n) => { const q = await js(`(() => { const a = document.getElementById("app"), e = document.getElementById("espera"), v = a.dataset.agua; delete a.dataset.agua; const r = e.getBoundingClientRect(), mal = ["sigue", "sigue2", "ficha0", "ficha1", "dice"].filter((id) => { const x = document.getElementById(id), s = x.getBoundingClientRect(); return !x.hidden && s.width && r.left < s.right && s.left < r.right && r.top < s.bottom && s.top < r.bottom; }); if (v) a.dataset.agua = v; return mal; })()`); if (q.length) tapados.push(n + ": " + q.join(" y ")); writeFileSync(join(SALIDA, `${t}-${n}.webp`), Buffer.from((await cdp("Page.captureScreenshot", { format: "webp", quality: 88 })).result.data, "base64")); };
   const t0 = Date.now(), quita = () => { const c = A.consola.splice(0); for (const x of c) console.log("      consola:", x.slice(0, 500)); return c.length; };
   const deja = async (/** @type {string} */ id, ms = 9000) => { const si = await espera(`__pieza.motores.Tlamatini.id === "${id}"`, ms); anota(si, `${t} · llega a «${id}»${si ? "" : ` (está en ${await paso()})`}`); if (!si) { await foto(`atorado-${id}`); quita(); throw new Error("atorado"); } return si; };
   /** baja lo que cuelga por tramos, como una mano, hasta que quede cubierto. pasos: qué tan rápido */
@@ -55,6 +57,7 @@ for (const t of CUALES) {
   await evalua("__pieza.motores.Amatl.C.abrir()"); await w(900); await foto("16-cuaderno"); await evalua("document.querySelector('dialog[open]')?.close()");
   await w(3500); anota(await evalua("!__pieza.motores.Tlahcuilo.dibujando"), `${t} · cuando nada se mueve, deja de dibujar`);
   const entran = (await js("window.__m")).filter((/** @type {any} */ m) => m[0] === "entra_al_agua"); console.log("      momentos:", JSON.stringify(await js("window.__m")).slice(0, 600)); if (!TECLADO) anota(entran.length >= 2 && entran[1][2] > entran[0][2] * 1.3, `${t} · despacio y rápido avisan distinta fuerza (${entran.map((/** @type {any} */ m) => m[2]).join(" y ")})`);
+  anota(!tapados.length, `${t} · «Preparando el agua» no taparía nada en ningún paso ${tapados.join(" · ")}`);
   await evalua("document.getElementById('sigue2').click()"); await deja("predice_nivel_piedra"); anota(quita() === 0, `${t} · sin avisos en la consola (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   } catch (e) { quita(); anota(false, `${t} · ${String(/** @type {any} */ (e).message).slice(0, 300)}`); }
 }
