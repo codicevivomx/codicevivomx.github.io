@@ -2,15 +2,24 @@
 
 Carpeta `biblioteca-e`, puerto 8005. 24 dic 2026.
 
-## Encargo vigente: la fábrica (24 dic, orden única de Gato)
+## Encargo vigente (24 dic, 21:20, mensaje de Gato)
 
-Lista, de arriba abajo, sin esperar permiso entre pasos. Detalle en `amoxtli-reunion\`: FABRICA.md (manda), ENCARGO-TARDE.md y JUGABILIDAD.md.
+Gato jugó la probeta: **«Queda aprobada con detalles: ya es la base del molde.»** Sus detalles: el pico para servir, la pirita que parezca mineral y no toque el vidrio, y el vaso
+borroso del fondo (reconocible o fuera). Después: pasar el agua a Tlahcuilo sin que se vea peor ni más lenta, comparando la misma vista; una muestra para que alguien la pruebe
+en su cel; y terminar termómetro y pH. Pidió imágenes, rama y commit. D saca el molde de la probeta: no mover de lugar `practica.js`, `mano.js`, `probeta-modelo.css` ni `hoja.js`.
 
-| Paso | Rama | Estado |
+| Qué | Rama | Estado |
 |---|---|---|
-| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **Lista para que Gato la pruebe.** No aprobada. Con la base de D (`eee95612`) pasa y se vio a 433 y 360; sin tarjeta, 13 cuadros por segundo |
-| 2. Conectar termómetro | `conectar/termometro` | **Lista para que Gato la pruebe.** 5 de 6 (abajo) |
-| 3. Conectar pH | `conectar/ph`, desde `integracion/ronda-4` | **En esto** |
+| Probeta | `piezas/probeta-modelo` | **6 de 6. Aprobada con detalles; los tres ya corregidos y vistos en Chrome** a 433, 360 y PC (`1deec34b`). Falta que Gato los vea. El agua no se une hasta que A la acepte |
+| Termómetro | `conectar/termometro` | **6 de 6. Vista en Chrome** con sus tres niveles, toques y errores (`952f0b20`). Faltan por correr con ese cambio: Guíame, lectura, conocer, prueba y extras |
+| pH | `conectar/ph` | **6 de 6.** Vistos los tres niveles y el ámbar. **SIN VER** (`3f1c3ac2`): el letrero de los frascos, las burbujas y la cámara que se acerca al vaso. Faltan: guía, anchos, conocer, prueba y extras |
+
+**El agua en Tlahcuilo:** `kit/agua-recipiente.js` (dueño: A), sin three. La pieza pone sus figuras (`figuras.js`) y sus niveles (`niveles.json`). D aprobó que el tablero lo cuente
+como segunda puerta de Tlahcuilo. La fila de `tlahcuilo-cambios.md` y la versión las pone A al unir.
+**Termómetro y pH en Tlahcuilo, sin Blender:** `armar-paquetes.mjs` de cada uno junta modelos ya hechos con `kit-instrumentos/fuentes/juntar-modelos.mjs` (el empacador de C, pasado al kit).
+En esas dos páginas los .glb sueltos ya no se piden, pero siguen ahí: no se borran sin permiso de Gato.
+**Dónde trabajo:** la probeta y el termómetro están abiertos en `node_modules/.wt-probeta` y `.wt-termometro` (copias de trabajo de git, dentro de esta carpeta); el pH, en la carpeta.
+**Muestra para el cel:** `node_modules/.probeta-muestra` (la arma un guion temporal; son los mismos archivos de la rama con la página en la raíz).
 
 - **La pieza:** `plantilla/interactivos/probeta-modelo/` (LEER.md dice qué hace cada motor). Prueba, con turno porque abre Chrome:
   `node plantilla/modelos/probeta-modelo/fuentes/probar-probeta-modelo.mjs <carpeta> 360,433,pc,proyector`. Lectura: `revisar-lectura.mjs probeta-modelo`.
@@ -53,8 +62,6 @@ veces, con el mismo `agua.js`. Repetir con la PC libre. En una PC lenta puede ta
 copia del commit de abajo, fuera de git; al corregir la pieza hay que rehacerla.
 
 **Nadie lo ha comprobado:** el sonido, un celular de verdad, y un equipo con tarjeta gráfica modesta.
-
-**Falta un motor por completar:** `revisar:motores` marca 5 de 6. El agua la dibuja `agua.js`, de la pieza, y no Tlahcuilo. A trabaja en el agua compartida y ya sabe lo de la compilación.
 
 **Al armar:** `node plantilla/modelos/kit-instrumentos/fuentes/armar.mjs probeta-modelo`. Sin el nombre rehace también los armados de otros, que en esta rama vienen atrasados.
 
