@@ -28,7 +28,7 @@ export const conLectura = () => (/** @type {any} */ P) => {
   caja.id = "lector"; caja.hidden = true; num.className = "pz-lee-num"; menos.type = mas.type = "button"; menos.textContent = "−"; mas.textContent = "+"; menos.className = mas.className = "pz-lee-boton"; cinta.className = "pz-lee-cinta"; cinta.tabIndex = 0; cinta.setAttribute("role", "slider");
   svg.setAttribute("class", "pz-marcas pz-lectura"); svg.setAttribute("aria-hidden", "true"); caja.append(menos, num, mas, cinta); app.insertBefore(svg, P.$("dice")); app.insertBefore(caja, P.$("dice"));
   const guardado = /** @type {Record<string, number>} */ ({}), fallas = /** @type {Record<string, number>} */ ({});
-  /** @type {any} */ let lee = null, escala = null, estado = "lee", puesto = 0, real = 0, veces = 0, desde = 0, lejos = false, primera = true, escrito = "", pintado = "", rep = 0;
+  /** @type {any} */ let lee = null, escala = null, estado = "lee", puesto = 0, real = 0, veces = 0, desde = 0, lejos = false, primera = true, alcance = 0, escrito = "", pintado = "", rep = 0;
   const T = () => P.motores.Tlamatini, CT = () => P.motores.Maitl.CT, S = () => P.motores.Caquiztli?.S, quieto = () => document.documentElement.dataset.movimientoReducido === "si" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const e = () => parseFloat(getComputedStyle(app).getPropertyValue("--e")) || 1;
   const rayita = (/** @type {number} */ x) => { const { min, max } = V[lee.control]; return Math.min(max, Math.max(min, +(Math.round(x / lee.division) * lee.division).toFixed(cifras(lee.division)))); };
@@ -42,7 +42,14 @@ export const conLectura = () => (/** @type {any} */ P) => {
     const dx = a.der[0] - b.der[0], dy = a.der[1] - b.der[1]; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "a la derecha" : "a la izquierda") : dy > 0 ? "más abajo" : "más arriba";
   }
 
-  function movio() { if (lejos) lejos = false; if (sigueLaCinta()) puesto = rayita(P.E[lee.control]); T().evaluar(P.estado()); }
+  /** de cerca, cuánto se alcanza a ver para cada lado de la aguja. Se mide con la cámara quieta y sin la lupa, y sirve mientras dure el paso */
+  function mide() {
+    const TL = P.motores.Tlahcuilo; if (alcance || !TL?.hueco || TL.moviendo || TL.LUPA?.cerca || T().vista !== T().v.vista) return;
+    const { min, max } = V[lee.control], a = escala?.enEscala(lee.control, min), b = escala?.enEscala(lee.control, max), z = TL.hueco(); if (!a || !b) return;
+    const dx = Math.abs(a.der[0] - b.der[0]), dy = Math.abs(a.der[1] - b.der[1]); alcance = ((dy > dx ? z.h : z.w) / 2 - 26 * e()) / (Math.max(dx, dy) / (max - min));
+  }
+  const quedaLejos = () => !!lee.vista_lejos && alcance > 0 && Math.abs(puesto - real) > alcance;
+  function movio() { if (sigueLaCinta()) { puesto = rayita(P.E[lee.control]); lejos = quedaLejos(); } else lejos = false; T().evaluar(P.estado()); }
   function paso(/** @type {number} */ n) { if (!lee || estado === "bien") return; P.poner(lee.control, rayita(rayita(P.E[lee.control]) + n * lee.division)); movio(); }
   for (const [b, n] of /** @type {[HTMLButtonElement, number][]} */ ([[menos, -1], [mas, 1]])) {      // un toque, una rayita; si se deja puesto, sigue
     let siguio = false; const para = () => { clearTimeout(rep); rep = 0; };
@@ -66,7 +73,7 @@ export const conLectura = () => (/** @type {any} */ P) => {
     if (seLee(puesto, real, lee.division)) { estado = "bien"; primera = false; guardado[lee.guarda] = puesto; lejos = false; suena("bien"); }
     else {
       estado = "falla"; veces++; fallas[`fallas_${lee.guarda}`] = (fallas[`fallas_${lee.guarda}`] || 0) + 1; suena("mira");
-      const q = escala?.enEscala(lee.control, puesto)?.der, z = P.motores.Tlahcuilo?.hueco?.(); lejos = !!lee.vista_lejos && !!q && !!z && (q[1] < z.y + 8 || q[1] > z.y + z.h - 8 || q[0] < z.x || q[0] > z.x + z.w);
+      lejos = quedaLejos(); P.motores.Tlahcuilo?.LUPA?.regresa();      // que se vean las dos marcas
     }
     P.cambio(true);
   }
@@ -100,7 +107,7 @@ export const conLectura = () => (/** @type {any} */ P) => {
     conectar() { escala = Object.values(P.motores).find((/** @type {any} */ c) => c.enEscala); },
     estado: () => ({ ...guardado, ...fallas }),
     reinicio() { for (const o of [guardado, fallas]) for (const k of Object.keys(o)) delete o[k]; primera = true; },
-    alEntrar(/** @type {any} */ v) { lee = v.lee || null; estado = "lee"; veces = 0; lejos = false; pintado = ""; clearTimeout(rep); if (lee) P.poner(lee.control, lee.empieza ?? V[lee.control].min, "reinicio"); caja.hidden = !lee; },
+    alEntrar(/** @type {any} */ v) { lee = v.lee || null; estado = "lee"; veces = 0; alcance = 0; lejos = false; pintado = ""; clearTimeout(rep); if (lee) P.poner(lee.control, lee.empieza ?? V[lee.control].min, "reinicio"); caja.hidden = !lee; },
     /** lo que dice el paso mientras se lee; null: lo que trae escrito */
     dice(/** @type {any} */ v) {
       if (!v.lee) return null;
@@ -112,7 +119,7 @@ export const conLectura = () => (/** @type {any} */ P) => {
     },
     boton(/** @type {any} */ v) { if (!v.lee) return false; revisa(); return true; },
     evaluar() { if (lee && estado === "bien" && performance.now() - desde > LEIDO_MS) T().sigue(); },
-    dibujar(/** @type {number} */ t) { if (lee) pintaCinta(); pintaEscala(t); },
+    dibujar(/** @type {number} */ t) { if (lee) { mide(); pintaCinta(); } pintaEscala(t); },
     revisar: () => [...problemas, ...(escala || !PASOS.length ? [] : ["leer: nadie dice dónde está la escala (enEscala)"]), ...PASOS.filter((/** @type {any} */ g) => !P.motores.Maitl?.CT.ids.includes(g.lee.control)).map((/** @type {any} */ g) => `leer ${g.id}: «${g.lee.control}» no está en tacto.json`)],
   };
 };

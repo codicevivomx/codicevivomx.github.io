@@ -58,7 +58,8 @@ if (audio) writeFileSync(join(SALIDA, "audio.webm"), Buffer.from(audio, "base64"
 ok2(!A.consola.filter((x) => /ERROR|error|HTTP/.test(x)).length, "sin errores en la consola " + A.consola.slice(0, 3).join(" | ")); ok2(!!audio, "el sonido se grabó"); ok2(vibra.length > 3, `vibró ${vibra.length} veces`); A.cerrar();
 function ok2(c, t) { console.log(c ? "  ok " : "  MAL", t); if (!c) errores.push(t); }
 
-writeFileSync(join(SALIDA, "lista.txt"), cuadros.map((c, k) => `file 'cuadros/${c.f}'\nduration ${Math.max(0.005, ((cuadros[k + 1]?.t ?? c.t + 200) - c.t) / 1000).toFixed(4)}`).join("\n"));
+cuadros.sort((a, b) => a.t - b.t);                                        // Chrome a veces los entrega en desorden
+writeFileSync(join(SALIDA, "lista.txt"), cuadros.map((c, k) => `file 'cuadros/${c.f}'\nduration ${(((cuadros[k + 1]?.t ?? c.t + 200) - c.t) / 1000).toFixed(6)}`).join("\n"));
 writeFileSync(join(SALIDA, "sonidos.json"), JSON.stringify(cuando.map(([t, q, x]) => ({ s: +((t - cuadros[0].t) / 1000).toFixed(2), [q]: x }))).replaceAll("},", "},\n"));
 writeFileSync(join(SALIDA, "marcas.json"), JSON.stringify(marcas.map((m) => ({ n: m.n, s: +((m.t - cuadros[0].t) / 1000).toFixed(2) })), null, 1));
 const corre = (...a) => { const r = spawnSync("ffmpeg", ["-y", "-v", "error", ...a], { cwd: SALIDA, encoding: "utf8" }); if (r.status) { errores.push("ffmpeg"); console.log("  MAL ffmpeg", (r.stderr || "").slice(0, 400)); } };
