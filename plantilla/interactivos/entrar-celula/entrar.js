@@ -3,7 +3,8 @@
 // Dos escenas y una sola cámara. El cambio de una a otra ocurre con el ojo pegado al lente, cuando las dos pintan
 // exactamente lo mismo (campo.js). Lo que pasa adentro lo decide Ollin (agua-ollin.js): aquí no hay ninguna animación grabada del agua.
 import * as THREE from "three";
-import { crearSonido } from "../kit/caquiztli.js";
+import { crearSonido, callar } from "../kit/caquiztli.js";
+import { SALIDA } from "./salida.js";
 import { crearCalidad } from "../kit/calidad.js";
 import { crearAjustes } from "../kit/ajustes-pantalla.js";
 import { leer, movimientoReducido } from "../kit/ajustes.js";
@@ -146,7 +147,7 @@ function dejarla() { pregunta = ""; caeCuando = false; $("pregunta").hidden = tr
 /** al terminar: lo que dijo y el porqué; y el descubrimiento, con la foto de lo que está viendo */
 function comparar(/** @type {string} */ id) { const r = PREDICE[id].mirar({ V: agua.o.V, minimo: agua.o.minimo }), p = TLAMATINI.tlamatini.predicciones.find((x) => x.id === id); comparo = `${r ? `Predijiste: ${r.predijiste}. ` : ""}${p?.porque ?? ""}`; retrato = id === "sal" ? "despegada" : "llena"; }
 function pintarGota() { const s = $("gota"), cae = solto < 0.32, ve = hayGota() || !!pregunta || cae; if (s.hidden === ve) s.hidden = !ve; if (!ve) return; const p = MANO.ver(), a = MANO.donde === "casa" ? 0 : 1; s.classList.toggle("va", !!a); s.classList.toggle("espera", MANO.donde === "arriba"); s.style.transform = `translate(${p.x.toFixed(1)}px, ${(p.y + (cae ? 1400 * solto * solto : 0)).toFixed(1)}px)`; s.style.opacity = cae ? String(1 - solto / 0.32) : ""; }                     // al soltarla cae y se pierde de vista: sigue la de la escena
-function apuntar() { const id = retrato; retrato = ""; if (!hold) C.hallazgo(id, { imagen: $("lienzo"), alt: "Lo que veías adentro de la célula", datos: [["Tamaño de lo de adentro", `${Math.round(agua.o.V * 100)} % del que tiene llena`], ["Es", "un modelo, acelerado"]] }); }
+function apuntar() { const id = retrato; retrato = ""; if (!hold) guardando = C.hallazgo(id, { imagen: $("lienzo"), alt: "Lo que veías adentro de la célula", datos: [["Tamaño de lo de adentro", `${Math.round(agua.o.V * 100)} % del que tiene llena`], ["Es", "un modelo, acelerado"]] }); }
 
 // ---------------------------------------------------------------- el agua: la decide Ollin
 function ponerGota(sal) {
@@ -220,8 +221,11 @@ function senalar() {
 // ---------------------------------------------------------------- el ciclo
 let tAntes = 0, reloj = 0, tEntra = 0;
 const hold = Q_URL.has("captura");                               // las pruebas mueven el tiempo a mano (__entrar.paso)
-function ciclo(ms) { const dt = Math.min(0.05, (ms - tAntes) / 1000 || 0.016); tAntes = ms; if (!hold) paso(dt); Q.cuadro(ms); if (!document.hidden || hold) requestAnimationFrame(ciclo); }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && R) { tAntes = performance.now(); requestAnimationFrame(ciclo); } });
+// al cerrarse dentro de otra página: calla y se detiene al instante, y espera la foto que se esté guardando
+let cerrada = false, guardando = /** @type {Promise<any>} */ (Promise.resolve(true));
+SALIDA.conecta({ callar: () => { callar(true); cerrada = true; }, alCerrar: async () => (await guardando) !== null });
+function ciclo(ms) { const dt = Math.min(0.05, (ms - tAntes) / 1000 || 0.016); tAntes = ms; if (!hold) paso(dt); Q.cuadro(ms); if (!cerrada && (!document.hidden || hold)) requestAnimationFrame(ciclo); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && R && !cerrada) { tAntes = performance.now(); requestAnimationFrame(ciclo); } });
 
 /** @param {number} dt @param {boolean} [mudo] sin dibujar (pruebas) */
 function paso(dt, mudo = false) {

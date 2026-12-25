@@ -1,5 +1,6 @@
 /* global ic */
 import { instalarAvisos } from "../kit/aviso-error.js";
+import { SALIDA } from "./salida.js";
 instalarAvisos("entrar-celula");
 // Lo único que carga al abrir: la imagen fija y un botón. El 3D (three, el microscopio y la foto) se pide al tocar «Empezar».
 for (const e of document.querySelectorAll("[data-ic]")) e.outerHTML = ic(/** @type {HTMLElement} */ (e).dataset.ic);
@@ -15,4 +16,6 @@ function empezar() {
   })();
 }
 b.addEventListener("click", empezar);
+// la portada ya se ve completa: su imagen, sus letras y su botón
+Promise.all([/** @type {HTMLImageElement} */ (document.getElementById("fija")).decode().catch(() => {}), document.fonts.ready]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => SALIDA.lista())));
 /** @type {any} */ (globalThis).__entrar = { empezar, estado: () => ({ etapa: "portada" }) };
