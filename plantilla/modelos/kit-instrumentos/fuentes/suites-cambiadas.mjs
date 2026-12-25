@@ -67,6 +67,7 @@ const FUERA = [
   ...delMolde(join(RAIZ, "plantilla", "interactivos")).map((id) => ({ suite: K(`probar-${id}.mjs`), nombre: `pieza-${id}`, cuando: new RegExp(`^plantilla/interactivos/(${id}/|kit/pieza[./])`) })),
   { suite: K("probar-pieza-nueva.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|revisar-piezas|probar-pieza-nueva)\.mjs$)|interactivos\/kit\/pieza[./])/ },
   { suite: K("probar-momento.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-momento\.mjs$|interactivos\/kit\/(pieza[./]|ollin\/(nucleo|fluidos)\.js$))/ },
+  { suite: K("probar-liquido.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-liquido\.mjs$|interactivos\/kit\/liquido\.js$)/ },
   { suite: K("probar-cuadro-vacio.mjs"), nombre: "cuadro-vacio", cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/(probar-cuadro-vacio|vigia-cuadros)\.mjs$|interactivos\/kit\/calidad\.js$)/ },
   { suite: K("probar-minijuego.mjs"), nombre: "minijuego", cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-minijuego\.mjs$|interactivos\/kit\/(minijuego\.(js|css)|pieza\.js)$)/ },
   { suite: K("probar-molde.mjs"), nombre: "molde", cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|probar-molde)\.mjs$)|interactivos\/kit\/pieza[./])/ },
