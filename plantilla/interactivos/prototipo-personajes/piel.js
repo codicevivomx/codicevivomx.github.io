@@ -9,9 +9,9 @@ const NUEVO = /* glsl */ `
   vec3 K = uCapa[uParte < 2 ? ${CAPA.piel} : uParte == 2 ? ${CAPA.canal} : uParte == 3 ? ${CAPA.punto} : ${CAPA.bata}] * vec3(uEscala, uEscala, 1.0); vec2 q; vec3 fN = abs(vO);
   if (uParte < 2) q = (fN.x > fN.y && fN.x > fN.z ? vP.zy : fN.y > fN.z ? vP.xz : vP.xy) / K.xy; else { float n = max(1.0, floor(0.24 / K.x + 0.5)); q = vec2(atan(vP.x, vP.z * 1.22) * 0.15915 * n, vP.y / K.y); }
   vec2 a1 = dFdx(q), b1 = dFdy(q); a1.x -= floor(a1.x + 0.5); b1.x -= floor(b1.x + 0.5); vec4 d = textureGrad(uDetalle, vec3(q, float(uParte < 2 ? ${CAPA.piel} : uParte == 2 ? ${CAPA.canal} : uParte == 3 ? ${CAPA.punto} : ${CAPA.bata})), a1, b1);
-  vec2 pend = (d.rg * 2.0 - 1.0) * K.z; vec3 q0 = dFdx(-vVista), q1 = dFdy(-vVista), p1 = cross(q1, n), p0 = cross(n, q0); a1 *= K.xy; b1 *= K.xy; vec3 Tq = p1 * a1.x + p0 * b1.x, Bq = p1 * a1.y + p0 * b1.y; float dd = max(dot(Tq, Tq), dot(Bq, Bq));
+  vec2 pend = (d.rg * 2.0 - 1.0) * K.z * (uParte == 4 ? 0.45 : 1.0); vec3 q0 = dFdx(-vVista), q1 = dFdy(-vVista), p1 = cross(q1, n), p0 = cross(n, q0); a1 *= K.xy; b1 *= K.xy; vec3 Tq = p1 * a1.x + p0 * b1.x, Bq = p1 * a1.y + p0 * b1.y; float dd = max(dot(Tq, Tq), dot(Bq, Bq));
   if (uParte != 1 && uParte != 5 && dd > 0.0) n = normalize(n - (Tq * pend.x + Bq * pend.y) * (gl_FrontFacing ? 1.0 : -1.0) / sqrt(dd));
-  base *= uParte == 0 ? 0.95 + 0.10 * d.b : uParte == 2 ? 0.80 + 0.40 * d.b : uParte == 3 ? 0.90 + 0.34 * d.b : uParte == 4 ? 0.98 + 0.05 * d.b : 1.0;
+  base *= uParte == 0 ? 0.95 + 0.10 * d.b : uParte == 2 ? 0.80 + 0.40 * d.b : uParte == 3 ? 0.90 + 0.34 * d.b : uParte == 4 ? 0.99 + 0.02 * d.b : 1.0;
   // la luz de afuera: sol tibio, cielo frío del otro lado y el cuarto alrededor
   float ao = mix(1.0, vC.x, 0.85), nl = dot(n, uSol), ndv = max(dot(n, v), 0.0), r = 1.0 - ndv, l = nl * 0.5 + 0.5; vec3 SOLC = vec3(1.0, 0.791, 0.565) * 0.923, FRIO = vec3(0.262, 0.527, 1.0) * 0.764;
   vec3 c = base * ((SOLC * max(nl, 0.0) + FRIO * max(dot(n, normalize(vec3(0.72, 0.38, -0.36))), 0.0)) * mix(0.72, 1.0, ao) + mix(vec3(0.13, 0.17, 0.24), vec3(0.44, 0.50, 0.60), smoothstep(-0.7, 0.9, n.y)) * ao * ao);

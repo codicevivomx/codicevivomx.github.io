@@ -53,6 +53,6 @@ export async function crearMisManos({ renderer, cargador, calidad, quieto = fals
       m.M.paso(dt); m.YO?.brazo(eje.copy(m.p).addScaledVector(de, 0.5)); m.YO?.paso(dt, m.M);
     }
   }
-  return { escena, camara, viste, paso, pon(p) { P = p; }, etapa(e) { E = e; desde = t; if (e === "presenta") for (const m of manos) { m.p.set((P?.cam.x || 0) / 100 + 0.1 * m.s, -0.2, 0.02); m.v.set(0, 0, 0); m.M.mostrar(m.YO ? "base" : "recorrer"); m.postura = ""; } }, estilo(n) { estilo = n; for (const m of manos) m.YO?.estilo(n); },
+  return { escena, camara, viste, paso, pon(p) { P = p; return E === "agua" && /^(liga|baja)/.test(p.fase) && manos.some((m) => m.s > 0 && Math.abs(m.p.x - p.T.x / 100) < 0.012); }, etapa(e) { E = e; desde = t; if (e === "presenta") for (const m of manos) { m.p.set((P?.cam.x || 0) / 100 + 0.1 * m.s, -0.2, 0.02); m.v.set(0, 0, 0); m.M.mostrar(m.YO ? "base" : "recorrer"); m.postura = ""; } }, estilo(n) { estilo = n; for (const m of manos) m.YO?.estilo(n); },
     clara: () => manos.map((m) => m.M.estado().clara), manos: () => manos, HILO, get persona() { return persona; } };
 }

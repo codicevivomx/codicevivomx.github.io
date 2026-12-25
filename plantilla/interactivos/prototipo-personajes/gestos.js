@@ -185,7 +185,7 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
     if (a.banda || !a.recoge) return; const M = a.melena, en = a.estado === "pelo", F = a.id === "chongo" ? CH.fin : TR.fin; if (a.peinado) return;
     if (en && t >= (quieto ? 0.5 : F)) { peinado(a); return; }
     // la liga, en la muñeca derecha hasta que hace falta
-    const w = a.al.mundo.mano_d, da = e1.copy(a.al.lados.d.da).applyQuaternion(w); a.liga.position.copy(a.al.donde.mano_d).addScaledVector(da, 0.004); a.liga.quaternion.setFromUnitVectors(Y, da); let r = 0.040; a.liga.visible = true; if (!en || quieto) { a.liga.scale.setScalar(r); return; }
+    const w = a.al.mundo.antebrazo_d, da = e1.copy(a.al.lados.d.da).applyQuaternion(w); a.liga.position.copy(a.al.donde.mano_d).addScaledVector(da, 0.004); a.liga.quaternion.setFromUnitVectors(Y, da); let r = 0.040; a.liga.visible = true; if (!en || quieto) { a.liga.scale.setScalar(r); return; }
     melena(a, t); const ch = a.id === "chongo"; a.suelto.pon(0); M.S.malla.visible = t < (ch ? 3.10 : 2.60); M.A.malla.visible = ch ? M.E.encoge > 0.02 : M.E.trenza > 0;
     const k = ch ? entre(t, 1.06, 1.40) : entre(t, 2.02, 2.34); if (k > 0) { const p = pellizco(a, -1, e2), base = ch ? M.cola(0, v).clone() : M.cola(0.77, v).clone(); if (ch) M.nudo(base, 0, 0, 0.004); const q1 = Math.min(1, k * 2), q3 = Math.max(0, k * 2 - 1); a.liga.position.lerp(p, suave(q1)).lerp(base, suave(q3)); const eje = ch ? M.eje(v2) : v2.copy(M.cola(0.72, v3)).sub(M.cola(0.82, v)).normalize(); qa.setFromUnitVectors(Y, eje); a.liga.quaternion.slerp(qa, suave(q3)); r = mezcla(0.040, ch ? 0.040 : 0.021, suave(q3)); } a.liga.scale.setScalar(r); a.liga.visible = t < (ch ? 2.62 : 2.42); M.cuadro();
   }

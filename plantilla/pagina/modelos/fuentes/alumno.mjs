@@ -115,7 +115,7 @@ const PEINADOS = {
 // ---------------------------------------------------------------- accesorios: [forma, parte, hueso, caja, paso]
 const aro = (x, r, g, z) => (a, b, c) => { const d = hypot(hypot(a - x, b - 0.748) - r, c - z + 1.6 * (a * a)) - g; return d; };
 // en fino, de tubo liso: con la rejilla salían con bultos
-const LISO = { plano: 1, lados: 10, largos: 44 }, aroDe = (x) => Array.from({ length: 15 }, (_, i) => { const g = i / 14 * 2 * PI, a = x + 0.043 * Math.cos(g); return [a, 0.748 + 0.043 * Math.sin(g), 0.17 - 1.6 * a * a]; });
+const LISO = { plano: 1, lados: 9, largos: 40 }, aroDe = (x) => Array.from({ length: 15 }, (_, i) => { const g = i / 14 * 2.05 * PI, a = x + 0.043 * Math.cos(g); return [a, 0.748 + 0.043 * Math.sin(g), 0.17 - 1.6 * a * a]; });
 const EXTRAS = {
   lentes: FINO ? [[haz(...[1, -1].flatMap((s) => [mecha(aroDe(s * 0.0565), Array(15).fill(0.0052), LISO), mecha([[s * 0.0985, 0.757, 0.153], [s * 0.132, 0.760, 0.100], [s * 0.160, 0.762, 0.045], [s * 0.170, 0.758, -0.010]], Array(4).fill(0.0042), { ...LISO, largos: 14 })]), mecha([[-0.016, 0.752, 0.1700], [0, 0.757, 0.1715], [0.016, 0.752, 0.1700]], Array(3).fill(0.0046), { ...LISO, largos: 6 })), "extra", "cabeza"]] : [[une(0.004, aro(0.0565, 0.043, 0.0052, 0.17), aro(-0.0565, 0.043, 0.0052, 0.17), tramo([-0.014, 0.755, 0.17], [0.014, 0.755, 0.17], 0.005)), "extra", "cabeza", [[-0.115, 0.69, 0.13], [0.115, 0.81, 0.185]], 0.0068],
     ...[1, -1].map((s) => [tramo([s * 0.1, 0.758, 0.152], [s * 0.164, 0.76, 0.01], 0.0045), "extra", "cabeza", [[s > 0 ? 0.08 : -0.18, 0.74, -0.01], [s > 0 ? 0.18 : -0.08, 0.78, 0.17]], 0.0062])],
@@ -254,6 +254,6 @@ if (!isMainThread) {
   })));
   TAREAS.forEach(([n], i) => { const A = mallas[n] ||= nueva(), M = hechas[i], b = A.p.length / 3; for (const k of ["p", "n", "c", "j", "w", "t"]) for (const v of M[k]) A[k].push(v); for (const v of M.i) A.i.push(b + v); });
   // en fino el cabello va en su propio archivo: al comprimir, el cuerpo se simplifica y los mechones no
-  const esPelo = ([n]) => FINO && n.startsWith("pelo"), T = Object.entries(mallas); escribir(salida, Object.fromEntries(T.filter((x) => !esPelo(x)))); if (FINO) escribir(salida.replace(/\.glb$/, "-cabello.glb"), Object.fromEntries(T.filter(esPelo)));
+  const esPelo = ([n]) => FINO && (n.startsWith("pelo") || n === "lentes"), T = Object.entries(mallas); escribir(salida, Object.fromEntries(T.filter((x) => !esPelo(x)))); if (FINO) escribir(salida.replace(/\.glb$/, "-cabello.glb"), Object.fromEntries(T.filter(esPelo)));
   for (const [n, m] of Object.entries(mallas)) console.log(n, m.i.length / 3, "triángulos");
 }

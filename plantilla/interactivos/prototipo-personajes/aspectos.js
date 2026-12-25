@@ -14,7 +14,7 @@ float se(float a, float b, float x) { return smoothstep(a, b, x); }
 float ovalo(vec3 p, vec3 c, vec3 r) { vec3 q = (p - c) / r; float k = length(q); return k * (k - 1.) / length(q / r); }
 float orilla(vec3 p, float w) {
   vec3 q = (p - vec3(0., .79, -.014)) / vec3(.176, .162, .168); float cara = ovalo(p, vec3(0., uFilo[0].y, .165), uFilo[1]), casco = (uFilo[0].x - length(q)) * .165, nuca = ovalo(p, vec3(0., uFilo[2].xy), uFilo[3]);
-  float h = textureLod(uDetalle, vec3(atan(p.y - uFilo[0].y, p.x) * 3.2, cara * 5. , 6.), max(0., log2(w / .0004))).b; return se(-.0012 - w, .0012 + w, min(min(cara + .0075, nuca + .004), casco + .0030) - .0075 * h);
+  float h = textureLod(uDetalle, vec3(atan(p.y - uFilo[0].y, p.x) * 3.2, cara * 5. , 6.), max(0., log2(w / .0004))).b; return se(-.0012 - w, .0012 + w, min(min(cara + .0045, nuca + .004), casco + .0025) - .0055 * h);
 }
 
 // ---- por dónde corre la tela: x, la vuelta alrededor del cuerpo, la manga o la pierna (de -.5 a .5) · y, a lo largo · z, cuánto mide la vuelta, en alturas de alumno
@@ -62,7 +62,7 @@ Cara rostro(vec3 p, vec3 piel, vec3 pelo, float aa) {
   R.c = mix(R.c, piel * vec3(.95, .56, .52), f * .55 * exp(-pow(max(-s - .1, 0.) / .55, 2.)) * se(1.25, .9, abs(u)));                             // los labios
   R.h += .0014 * exp(-pow((s + .55) / .35, 2.)) * se(1.2, .8, abs(u));
   R.c = mix(R.c, piel * vec3(.26, .11, .11), f * se(-b, b, min(s, ori) + .20 * se(-.3, .6, ori)) * step(abs(u), 1.06)); float v = f * se(-b, b, s) * se(.15, .4, ab);
-  R.c = mix(R.c, vec3(.13, .018, .028), v); float ly = (yy - aba - .1) / (ab * .42 + .01), lx = (x - uCejas.w) / (uBoca.x * .72); R.c = mix(R.c, vec3(.62, .13, .13), v * se(-b, b, (1. - length(vec2(lx, ly))) * .8)); R.c = mix(R.c, vec3(1.08, 1.04, .98), v * se(1.2, 1.8, ab) * (1. - red) * se(-b, b, yy - (cu * (u2 * .75 - .45) - .62)));
+  R.c = mix(R.c, vec3(.13, .018, .028), v); float ly = (yy - aba - .1) / (ab * .42 + .01), lx = (x - uCejas.w) / (uBoca.x * .72); R.c = mix(R.c, vec3(.62, .13, .13), v * se(-b, b, (1. - length(vec2(lx, ly))) * .8)); R.c = mix(R.c, vec3(1.08, 1.04, .98), v * se(1.2, 1.8, ab) * se(.95, .55, red) * se(-b, b, yy - (cu * (u2 * .75 - .45) - .62)));
   return R;
 }
 
@@ -92,7 +92,7 @@ const PINTA = /* glsl */ `
   else if (parte == 6) { S.rug = .55; S.c = base * vec3(.80, .84, .90); pend = vec2(0.); }
   else if (parte == 7) { S.c = base * vec3(.80, .84, .90) * (.75 + .3 * k); S.rug = .9; }
   else if (parte == 8) { S.rug = .32; pend = vec2(0.); }
-  else if (parte == 10) { S.c *= .755 + .05 * k + .03 * (g.b - .5); S.rug = .88; S.pelusa = .45; pend += onda * .0021; vec2 l = vec2(u.x * u.z, u.y); float q = tela == 4 ? puntada(l.x, l.y - .238, w) : tela == 6 ? puntada(l.x, p.y - .226, w) : tela == 5 ? puntada(p.x, p.y - .366, w) : 0.; S.c = mix(S.c, vec3(.42, .55, .74), q * .8); }
+  else if (parte == 10) { S.c *= .755 + .05 * k + .03 * (g.b - .5); S.rug = .88; S.pelusa = .45; pend = pend * .55 + onda * .0021; vec2 l = vec2(u.x * u.z, u.y); float q = tela == 4 ? puntada(l.x, l.y - .238, w) : tela == 6 ? puntada(l.x, p.y - .226, w) : tela == 5 ? puntada(p.x, p.y - .366, w) : 0.; S.c = mix(S.c, vec3(.42, .55, .74), q * .8); }
   else {      // mezclilla: diagonal azul y blanca, gastada en la rodilla, con doble costura a los lados
     float gasta = .45 * g.b + .55 * exp(-pow((p.y - .205) / .05, 2.)) * se(-.01, .05, p.z), x = u.x * u.z, q; S.c = mix(base * (.62 + .30 * k), base * 1.25 + vec3(.10, .12, .15), .16 * k + .16 * d.a + .38 * gasta); S.rug = .92; S.pelusa = .25;
     if (parte == 4) { x = abs(x); S.c *= (1. - .35 * se(.0024, .0, abs(x - .0085))) * mix(1., 1.08, se(.0085, .0065, x)); q = max(puntada(u.y, x - .0052, w), puntada(u.y + .004, x - .0024, w)); } else q = puntada(x, p.y - .096, w); S.c = mix(S.c, vec3(.80, .50, .20), q * .9); }

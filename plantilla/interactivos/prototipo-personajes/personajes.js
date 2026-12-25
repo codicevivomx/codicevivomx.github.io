@@ -16,7 +16,7 @@ const esperas = [], hasta = (ya) => new Promise((r) => { esperas.push([ya, r]); 
 if (innerWidth >= 1700) app.dataset.tamano = "proyector";
 
 const marca = (n) => performance.mark(n); marca("código");      // para medir la carga (pruebas/captura-personajes.mjs, ?frio)
-const proto = crearProbeta({ alCuadro: (p) => { manos?.pon(p); }, alFinal: () => salir() }), Q = proto.calidad;
+const proto = crearProbeta({ alCuadro: (p) => manos?.pon(p), alFinal: () => salir() }), Q = proto.calidad;
 const renderer = new THREE.WebGLRenderer({ canvas: $("tres"), antialias: Q.p.antialias, alpha: true, powerPreference: "high-performance" }); renderer.setClearColor(0, 0); renderer.autoClear = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), C = new THREE.PerspectiveCamera(26, 1, 0.05, 12);
 /** El laboratorio lleva tono de foto; las manos de adentro conservan el suyo. */
