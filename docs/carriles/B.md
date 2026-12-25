@@ -21,6 +21,8 @@ Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
     (continuo grave, de estar sumergido) y `el-canal/lodo.levanta`. (20) Una forma de pasar toda la mezcla por un filtro
     grave cuando el oído está bajo el agua (un número de 0 a 1). Hoy usa prestados tres sonidos de `termometro`, así que
     al cruzar se oyen el chapuzón y las burbujas, pero ni la orilla ni el fondo tienen sonido de lugar.
+  - **A quien lleve `revisar-motores.mjs`:** (21) no sigue los `import("./x.js")` que se piden al tocar «Empezar». Por eso marca 0 de 6 a
+    «El canal» (cuatro conectados y dos con su razón) y a «Entrar a la célula». Basta con que `mira()` siga también esa forma.
 
 - **Los motores en célula, Clasifica y Vacunas (23 dic, rama `unidades/lo-vivo-motores`).** Nada se parchó en las piezas.
   - **A A · Caquiztli:** (12) eventos propios de la célula en `kit/sonidos/eventos.js`: `sub-celula-vegetal/gota.cae`,
