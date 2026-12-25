@@ -28,13 +28,18 @@ export default (/** @type {any} */ P) => {
   };
   const px = (/** @type {any} */ p) => TL().px(p.x, p.y, p.z);
 
+  /** algo deja el gancho: el resorte se encoge en ese momento, no cuando llega a la mesa */
+  function descuelga() {
+    if (topo) { topo = false; P.poner("cero_mm", P.E.cero_mm + SE_ESTIRA_MM, "reinicio"); }      // el resorte pasó de su límite: ya no regresa al 0
+    P.poner("colgado", "nada"); P.poner("masa_colgado_g", 0);
+  }
+  /** se soltó sin llegar: regresa a donde estaba */
+  function regresa() { const { que, en, del } = lleva; lleva = null; P.poner("en_mano", 0); O[que].de = en; O[que].t0 = performance.now(); if (del) pon(que, "gancho"); TL().pedir(); }
+
   /** el único que cuelga, pone en el platillo o regresa a la mesa: el dedo y el teclado pasan por aquí */
   function pon(/** @type {string} */ id, /** @type {string} */ lugar) {
     const { masa_g } = OBJ[id];
-    if (P.E.colgado !== "nada" && (P.E.colgado === id) === (lugar !== "gancho")) {                 // algo deja el gancho
-      if (topo) { topo = false; P.poner("cero_mm", P.E.cero_mm + SE_ESTIRA_MM, "reinicio"); }      // el resorte pasó de su límite: ya no regresa al 0
-      P.poner("colgado", "nada"); P.poner("masa_colgado_g", 0);
-    }
+    if (P.E.colgado !== "nada" && (P.E.colgado === id) === (lugar !== "gancho")) descuelga();
     if (P.E.en_platillo === id && lugar !== "platillo") { P.poner("en_platillo", "nada"); P.poner("masa_platillo_g", 0); }
     if (lugar === "gancho") { P.poner("colgado", id); P.poner("masa_colgado_g", masa_g); P.momento({ que: "cuelga", donde: id, fuerza: masa_g / 400 }); }
     else if (lugar === "platillo") { P.poner("en_platillo", id); P.poner("masa_platillo_g", masa_g); P.momento({ que: "al_plato", donde: id, fuerza: masa_g / 250 }); }
@@ -42,20 +47,21 @@ export default (/** @type {any} */ P) => {
   }
 
   /** lo que pide el paso, y la otra carga que se puede colgar aunque nadie la pida («tambien») */
-  const pide = (/** @type {number} */ k) => { const v = TM().v, q = k ? v.tambien && { que: v.tambien, a: "gancho" } : v.lleva; return q && lugarDe(q.que) !== q.a && !(topo && P.E.colgado !== q.que) ? q : null; };      // si topó, primero se quita lo que cuelga
+  const pide = (/** @type {number} */ k) => { if (lleva) return lleva.k === k ? lleva : null; const v = TM().v, q = k ? v.tambien && { que: v.tambien, a: "gancho" } : v.lleva; return q && lugarDe(q.que) !== q.a && !(topo && P.E.colgado !== q.que) ? q : null; };      // si topó, primero se quita lo que cuelga
   [mano, mano2].forEach((el, k) => arrastra(el, {
-    toma() { const q = pide(k); if (!q || lleva) return; lleva = { ...q, k, en: nodoDe(q.que).position.clone() }; TL().pedir(); },
+    toma() { const q = pide(k); if (!q || lleva) return; lleva = { ...q, k, en: nodoDe(q.que).position.clone() }; P.poner("en_mano", 1); TL().pedir(); },
     mueve(/** @type {number} */ dx, /** @type {number} */ dy) {
       if (lleva?.k !== k) return;
       const c = TL().camara, a = px(lleva.en), der = v3.setFromMatrixColumn(c.matrixWorld, 0).clone(), arr = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1), b = px(lleva.en.clone().addScaledVector(der, 0.02)), porPx = 0.02 / Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1]));
-      lleva.en.addScaledVector(der, dx * porPx).addScaledVector(arr, -dy * porPx); lleva.en.y = Math.max(0, lleva.en.y); TL().pedir();      // no atraviesa la mesa
+      lleva.en.addScaledVector(der, dx * porPx).addScaledVector(arr, -dy * porPx); lleva.en.y = Math.max(0, lleva.en.y); TL().pedir(); lleva.va = (lleva.va || 0) + Math.hypot(dx, dy);
+      if (lleva.va > 12 * e() && P.E.colgado === lleva.que) { lleva.del = true; descuelga(); }      // no atraviesa la mesa
     },
     suelta(/** @type {boolean} */ corto) {
-      if (lleva?.k !== k) return; const { que, a, en } = lleva, p = px(en), m = px(base(que, a)); lleva = null; O[que].de = en; O[que].t0 = performance.now();
-      if (!corto && Math.hypot(p[0] - m[0], p[1] - m[1]) < CERCA_PX * e()) pon(que, a);
-      else TM().pista(corto ? `Arrástralo ${A[a]}.` : `Suéltalo más cerca ${A[a].replace(/^al /, "del ").replace(/^a la /, "de la ")}.`);
+      if (lleva?.k !== k) return; const { que, a, en } = lleva, p = px(en), m = px(base(que, a));
+      if (!corto && Math.hypot(p[0] - m[0], p[1] - m[1]) < CERCA_PX * e()) { lleva = null; P.poner("en_mano", 0); O[que].de = en; O[que].t0 = performance.now(); pon(que, a); return; }
+      regresa(); TM().pista(corto ? `Arrástralo ${A[a]}.` : `Suéltalo más cerca ${A[a].replace(/^al /, "del ").replace(/^a la /, "de la ")}.`);
     },
-    cancela() { if (lleva?.k !== k) return; const { que, en } = lleva; lleva = null; O[que].de = en; O[que].t0 = performance.now(); TL().pedir(); },
+    cancela() { if (lleva?.k !== k) return; regresa(); },
   }));
   [mano, mano2].forEach((el, k) => el.addEventListener("keydown", (/** @type {KeyboardEvent} */ ev) => { const q = pide(k); if (q && (ev.key === "Enter" || ev.key === " " || ev.key === "ArrowUp")) { ev.preventDefault(); O[q.que].de = nodoDe(q.que).position.clone(); O[q.que].t0 = performance.now(); pon(q.que, q.a); } }));
 

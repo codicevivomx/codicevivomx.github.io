@@ -95,6 +95,12 @@
       "inicial": 0,
       "min": 0,
       "max": 10
+    },
+    {
+      "id": "en_mano",
+      "inicial": 0,
+      "min": 0,
+      "max": 1
     }
   ],
   "derivadas": [
@@ -998,7 +1004,7 @@
         "que": "aluminio",
         "a": "mesa"
       },
-      "se_cumple": "colgado == nada y disco_quieto",
+      "se_cumple": "colgado == nada y en_mano == 0 y disco_quieto",
       "reposo_ms": 700,
       "ve_a": "descubre_cero"
     },
@@ -1032,7 +1038,7 @@
         "que": "pesa_1kg",
         "a": "mesa"
       },
-      "se_cumple": "colgado == nada y disco_quieto",
+      "se_cumple": "colgado == nada y en_mano == 0 y disco_quieto",
       "reposo_ms": 700,
       "ve_a": "arregla_cero"
     },

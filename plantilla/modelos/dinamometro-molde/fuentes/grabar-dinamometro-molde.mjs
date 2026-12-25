@@ -64,6 +64,12 @@ writeFileSync(join(SALIDA, "sonidos.json"), JSON.stringify(cuando.map(([t, q, x]
 writeFileSync(join(SALIDA, "marcas.json"), JSON.stringify(marcas.map((m) => ({ n: m.n, s: +((m.t - cuadros[0].t) / 1000).toFixed(2) })), null, 1));
 const corre = (...a) => { const r = spawnSync("ffmpeg", ["-y", "-v", "error", ...a], { cwd: SALIDA, encoding: "utf8" }); if (r.status) { errores.push("ffmpeg"); console.log("  MAL ffmpeg", (r.stderr || "").slice(0, 400)); } };
 const corrido = desde ? (desde - cuadros[0].t) / 1000 : 0;
-corre("-f", "concat", "-safe", "0", "-i", "lista.txt", ...(audio ? ["-itsoffset", corrido.toFixed(3), "-i", "audio.webm"] : []), "-vf", "fps=30,scale=720:-2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-pix_fmt", "yuv420p", ...(audio ? ["-c:a", "aac", "-b:a", "128k"] : []), "-movflags", "+faststart", "video.mp4");
+corre("-f", "concat", "-safe", "0", "-i", "lista.txt", ...(audio ? ["-itsoffset", corrido.toFixed(3), "-i", "audio.webm"] : []), "-vf", "fps=30,scale=720:-2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-pix_fmt", "yuv420p", ...(audio ? ["-af", "aresample=async=1:first_pts=0", "-c:a", "aac", "-b:a", "128k"] : []), "-movflags", "+faststart", "video.mp4");
+// ¿se oyó cada sonido cuando pasó? el pico de la grabación, justo después de pedirlo
+if (audio) {
+  const pcm = spawnSync("ffmpeg", ["-v", "error", "-i", "video.mp4", "-ac", "1", "-ar", "8000", "-f", "f32le", "-"], { cwd: SALIDA, maxBuffer: 1e9 }).stdout, d = new Float32Array(pcm.buffer.slice(pcm.byteOffset, pcm.byteOffset + (pcm.length & ~3))), G = {};
+  for (const [t, q, x] of cuando) if (q === "suena") { const s = (t - cuadros[0].t) / 1000; let m = 1e-5; for (let i = Math.max(0, Math.round((s - 0.05) * 8000)); i < (s + 0.35) * 8000; i++) m = Math.max(m, Math.abs(d[i] || 0)); (G[x] ||= []).push(20 * Math.log10(m)); }
+  for (const [k, v] of Object.entries(G)) { const mudos = v.filter((b) => b < -45).length; ok2(!mudos, `${k}: ${v.length} veces, de ${Math.min(...v).toFixed(0)} a ${Math.max(...v).toFixed(0)} dB${mudos ? ` — ${mudos} no se oyeron` : ""}`); }
+}
 console.log(`     ${cuadros.length} cuadros en ${seg.toFixed(0)} s (${(cuadros.length / seg).toFixed(1)} por segundo) · el audio empieza en ${corrido.toFixed(1)} s`);
 console.log(errores.length ? `\n${errores.length} MAL` : "\nTODO BIEN"); process.exit(errores.length ? 1 : 0);
