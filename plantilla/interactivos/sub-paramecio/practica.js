@@ -516,11 +516,12 @@ export async function iniciar(piel) {
     document.body.classList.toggle("con-alternativos", alternativos.open);
     if (alternativos.open) alternativos.scrollIntoView({ block: "end", behavior: "smooth" });
   }, "controles alternativos"));
-  new ResizeObserver(proteger(() => {
+  const vigia = new ResizeObserver(proteger(() => {
     if (!alternativos.open) document.body.style.setProperty("--alto-trabajo", trabajo.offsetHeight + "px");
     medirOcular(); piel.medir();
     if (listoEn) { pintarOcular(); piel.pintar(estadoEscena()); }   // este aviso llega después de pintar: sin esto, el cuadro saldría vacío
-  }, "medir")).observe(document.body);
+  }, "medir"));
+  vigia.observe(document.body); vigia.observe($("escena"));   // en PC, «Con botones» achica la mesa sin cambiar el tamaño de la página
   medirOcular(); piel.medir();
   requestAnimationFrame(cuadro);
   listo = true;
