@@ -66,6 +66,12 @@ Detalles a 360 sin corregir (acomodo; esperan a la probeta aprobada): el soporte
 - Conservar `alLado()` (separación) y `junto()` (mechero) hasta que D avise.
 
 **P4, flama por dentro, 25 dic, 11:27** (`e46ea1d7`, 360 × 800, sin tarjeta gráfica, una corrida). Cuadros por segundo: afuera 19, dentro 22, al bajar el gas 33, al final 36. **La meta de más de 30 no se cumple afuera ni dentro.** Dentro ya usa el piso de nitidez (0.42) y la orilla del cerillo se ve pixelada: bajarlo más no es salida. Dos capturas vistas; los textos se leen. Sin medir en un celular real. No se cambia hasta que Gato la pruebe.
+**Al día, 25 dic, 17:35.** `conectar/mechero-separacion-manos` = `399e6746` (sustituye a `8e7dde1e`); D lo une en su siguiente tanda, corre las guías completas y le enseña a Gato el antes y el después (`docs/carriles/C-capturas/manos-antes-despues`).
+- Pinza de madera: en `8e7dde1e` no se veía que la mano la sostuviera (lo vio D; C la había dado por buena). Ahora es la postura `mango` con el brazo a lo largo del mango. Vista quieta y llevando el tubo; mechero 41/0 (posturas, tubo, guia2). En el paso 5, al llevar el tubo, el brazo pasa por delante de la flama en pantalla.
+- Separación, celular sin Guíame: el aviso va abajo, a lo ancho, y ya no tapa la llave; al pesar, tapa por un momento el pie de la probeta. Gestos 17/0.
+- «Conocer»: vista, no tapa a 360, 433, 1366 ni 1920.
+- Flama con el «Volver» de D: completa a 360, 433, 1366 y 1920, consola limpia. Falta que D suba `ef492154`; entonces comitear `sub-flama.css` en `prototipos/C-flama` junto con su kit y avisar a D y a F.
+
 **Manos de mechero y separación, 25 dic, 16:40.** `conectar/mechero-separacion-manos` = `8e7dde1e` (sale de `ae8b7a1a`), subida; D avisado para unirla.
 - Cerillo: ya no baja de la mesa y el brazo entra por la derecha; con la caja, cada mano por su lado. Llave y collarín: gira la muñeca (`giroMuneca` en `mechero/valores.js`), el brazo solo se mece 45°. Pinza de madera: pulgar y dedos en la punta del mango, en lugar del puño, que obligaba a entrar por el fondo o por la izquierda (`desdePinza`).
 - «Controles alternativos» tapaba la banda de «Conocer» en 1366 y 1920; se esconde solo en pantalla horizontal. La regla final está en la fila, sin ver.
