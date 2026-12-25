@@ -34,7 +34,9 @@ Rama `prueba/molde-dinamometro`. **Es una prueba:** el original no se toca y nin
 - **Pinzas del mechero de C (`30293224`): en el mismo commit.**
 - **Mechero de C (`d2d1bc5b`) y dos arreglos del kit: en ronda 4, `1f995ad9`.** El paso del alambre ya se ve de cerca (360 y PC). Acercar con dos dedos se dibuja al momento (`change` en `kit/camara.js`, `probar-pellizco.mjs`): antes no, en dinamómetro, estereoscopio, mechero y separación. «¿Por qué…?» se esconde mientras se ve «Soltar» (`kit/por-que.css`): sin ver, porque ninguna pieza de ronda 4 tiene los dos; se ve en la balanza de C.
 - **Pendiente de G:** en la prensa de jeringas, si el primer dedo cae en una pieza, dos dedos no acercan.
-- **Siguiente: `motores/microscopio-seis-sin-agua` de A (`bae82797`), revisada sin Chrome.** D pidió antes de unir: `rayasFinas` apagada salvo que la pieza la pida (casi no mejora y deja un trazo falso en el microscopio), y quitar o explicar `kit/interfaz/`, copia que nadie carga.
+- **Motores de A sin el agua 3D (`44a361bd`): en ronda 4, `c5f811b7`.** Maitl 2.3.0 y Tlahcuilo 1.5.5; `rayasFinas` apagada salvo que la pieza la pida. Diez piezas a 433 en los tres niveles, antes y después: 29 de 30 capturas idénticas. Sin ver: 360, PC y celular real. El agua 3D sigue fuera.
+- **«Soltar» y «¿Por qué…?»: en ronda 4, `e7c98015`.** Cerrado se esconde; abierto, «Soltar» sube encima. La pieza dice su altura con `--soltar-abajo`, no con `bottom`. Visto con la balanza de C a 360, 412, 433 y 1366 (`probar-soltar-porque.mjs`).
+- **Siguiente:** unir, cuando sus dueños avisen, `conectar/balanza` (C), y `conectar/prensa-jeringas` y `conectar/dinamometro` (G, ya sobre `1f995ad9`). A pasa el microscopio a la cámara del kit: en PC sale chico y las laminillas se cortan abajo.
 - **`motores/microscopio-seis` de A no se une hasta que A lo pida:** falta comparar las dos aguas en la misma vista (433 y PC, con tiempo por cuadro) y ver `rayasFinas` en ligera en termómetro, separación, mechero, pH y microscopio.
 - **Pendiente de A:** en deluxe, con la mesa completa en celular, la tinta sale tan gruesa que casi tapa el termómetro (ya pasaba antes del cambio del vidrio).
 
