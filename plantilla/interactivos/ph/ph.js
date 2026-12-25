@@ -541,7 +541,7 @@ function tirarTira() {                               // al bote
     const s = new THREE.Mesh(new THREE.BoxGeometry(0.007, TIRA_LARGO * 0.8, 0.0004), mat("tira_usada", TIRA.hex || CARTA_C.papel_seco));
     const a = Math.random() * Math.PI * 2;
     s.position.set(BOTE.x + Math.cos(a) * BOTE.r * 0.35, TIRA_LARGO * 0.42, BOTE.z + Math.sin(a) * BOTE.r * 0.35);
-    s.rotation.set(0, -a, 0.28); s.raycast = () => {}; escena.add(s); tirasBote.push(s);
+    s.rotation.set(0, -a, -0.28); s.raycast = () => {}; escena.add(s); tirasBote.push(s);
     tiraNodo.visible = false;
   }, 560);
   Object.assign(E, { tira: "ninguna", tira_de: "nada", gotas_en_la_tira: 0, tiempo_mojada_s: 0, ph_de_la_tira: 0, posicion_en_la_carta: 0, sumergio: false, tira_reusada: false, zona_tocada: false, respondio: false });
