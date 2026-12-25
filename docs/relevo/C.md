@@ -66,6 +66,13 @@ Detalles a 360 sin corregir (acomodo; esperan a la probeta aprobada): el soporte
 - Conservar `alLado()` (separación) y `junto()` (mechero) hasta que D avise.
 
 **P4, flama por dentro, 25 dic, 11:27** (`e46ea1d7`, 360 × 800, sin tarjeta gráfica, una corrida). Cuadros por segundo: afuera 19, dentro 22, al bajar el gas 33, al final 36. **La meta de más de 30 no se cumple afuera ni dentro.** Dentro ya usa el piso de nitidez (0.42) y la orilla del cerillo se ve pixelada: bajarlo más no es salida. Dos capturas vistas; los textos se leen. Sin medir en un celular real. No se cambia hasta que Gato la pruebe.
+**Manos de mechero y separación, 25 dic, 16:40.** `conectar/mechero-separacion-manos` = `8e7dde1e` (sale de `ae8b7a1a`), subida; D avisado para unirla.
+- Cerillo: ya no baja de la mesa y el brazo entra por la derecha; con la caja, cada mano por su lado. Llave y collarín: gira la muñeca (`giroMuneca` en `mechero/valores.js`), el brazo solo se mece 45°. Pinza de madera: pulgar y dedos en la punta del mango, en lugar del puño, que obligaba a entrar por el fondo o por la izquierda (`desdePinza`).
+- «Controles alternativos» tapaba la banda de «Conocer» en 1366 y 1920; se esconde solo en pantalla horizontal. La regla final está en la fila, sin ver.
+- Pruebas: mechero 56/0 (posturas, manos, tubo, guia2), separación 51/0 (gestos), termómetro 38/0 (arranque, motores, toques; usa el mismo `quemador.js`). Suites completas: no corridas. Cuadros con la mano, sin tarjeta: 28 en una corrida y 31 en la siguiente (pide 30): va al límite.
+- Sin ver: celular real, Safari, proyector, vidrio de la probeta de cerca, y los agarres de esta tanda en PC.
+- Flama, en local y sin subir (`sub-flama.css`): `#sonido` a la derecha y, en PC, el paso final a la izquierda (lo vio F). Entra junto con el «Volver» a la izquierda de D (`ef492154`, sin subir). `kit/minijuego.*` de esta carpeta es una copia de ese commit, solo para probar: no comitearla.
+
 **Balanza, 25 dic, 13:50.** `conectar/balanza` = `ae8b7a1a`, subida, con ronda-4 `e7c98015` unida.
 - **Funciona:** Guíame y «tecnica» a 360 y 412, 79 bien y 0 fallas; «Soltar» con «¿Por qué…?» (`probar-soltar-porque.mjs`) bien a 360, 412, 433, 1366 y 1920. Pellizco y lectura a 360, 25 bien, con la base anterior (`1f995ad9`).
 - **Corregido:** la sal sale antes que el vidrio de reloj; guardarla cuenta aunque se tome de la parte alta de la base; Ajustes ya no tapa el cero en la lectura de cerca; «Ver todo» deja libre «¿Por qué…?».
