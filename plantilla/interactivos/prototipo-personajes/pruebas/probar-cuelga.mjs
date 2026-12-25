@@ -1,5 +1,6 @@
 // Lo colgado del perchero: no se mueve porque el alumno camine, no brinca al tomarlo y no cuesta en cada cuadro. Sin Chrome: node probar-cuelga.mjs
-import { THREE, cargador, textura } from "./visor.mjs"; import { crearVestidor } from "../vestidor.js"; import { normales } from "../suelto.js";
+import { THREE, cargador, textura } from "./visor.mjs";
+const { crearVestidor } = await import("../vestidor.js"), { normales } = await import("../suelto.js");      // después del visor, que dice dónde está three
 const base = new URL("../../../pagina/horneado/", import.meta.url).href, vest = await crearVestidor({ cargador: cargador(), carga: async (n) => textura(`${base}${n}.webp`) }), c = new THREE.PerspectiveCamera(26, 0.5, 0.1, 30), anda = (n) => { for (let i = 0; i < n; i++) vest.paso(1 / 60, c); };
 let mal = 0; const ver = (ok, que) => { console.log(ok ? "bien" : "MAL ", que); if (!ok) mal++; };
 const puntos = (o) => { o.malla.updateWorldMatrix(true, false); const p = o.malla.geometry.attributes.position, s = []; for (let i = 0; i < p.count; i += 7) s.push(new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(o.malla.matrixWorld)); return s; }, dif = (a, b) => Math.max(...a.map((p, i) => p.distanceTo(b[i]))) * 100;
