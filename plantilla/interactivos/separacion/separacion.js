@@ -1063,7 +1063,7 @@ function prepararKit() {
   let verEtapa = null;
   const pasos = conGas(L.guiame.map((p) => ({ ...p, acciones: p.id === "revisar" ? [["Filtrar otra vez", refiltrar]] : p.acciones,
     // con agua de más el texto pide la probeta: la flecha también (seguía en la piseta, 24 dic)
-    control: p.id === "agua" ? () => (SOBRA_AGUA() && !E.echando ? "probeta" : "piseta") : p.control })));
+    control: p.id === "agua" ? () => ((SOBRA_AGUA() || E.probeta === "en_tarja") && !E.echando ? "probeta" : "piseta") : p.control })));
   GUIAME = crearGuiame({
     pasos, sesion, responder: (variable, v) => responder(variable, v),
     listo: "Separaste la mezcla como en el laboratorio: la arena se quedó en el papel (no se disuelve) y la sal, en la cápsula (no se evapora).",
