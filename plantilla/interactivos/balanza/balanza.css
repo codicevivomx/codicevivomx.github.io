@@ -73,5 +73,10 @@
 @media (min-aspect-ratio: 1/1) { .balanza .maitl-soltar { bottom: 20px; left: calc(50% - 170px); } }
 @media (min-width: 1600px) { .balanza .maitl-soltar { left: calc(50% - 230px); min-height: 56px; } }
 /* 24 dic: el aviso va a todo lo ancho en el cel (menos renglones): caía sobre las pesas y se quedaba con el dedo */
-@media (max-aspect-ratio: 1/1) { .escena .aviso { right: 16px; } }
+@media (max-aspect-ratio: 1/1) {
+  .escena .aviso { right: 16px; }
+  .barra-fila { margin-right: -48px; } .barra-fila .laminilla-btn { flex: none; }      /* «Muestra» salía cortado: el renglón llega a la orilla, debajo de Ajustes, y encoge la lista */
+}
+@media (max-width: 599px) { .balanza .escena:has(#pasos[hidden]) .aviso { top: max(calc(var(--arriba) + 178px), calc(var(--barra-abajo, 0px) + 60px)); } }      /* con el estado en dos renglones tapaba las vistas */
+.balanza .pista { width: fit-content; max-width: calc(100% - 24px); box-sizing: border-box; margin-inline: auto; padding: 6px 10px; border-radius: var(--r-chico); color: var(--tinta-2); background: var(--v-denso); }      /* se encimaba en la balanza y no se leía */
 #resumen-cuaderno { margin-bottom: 8px; }

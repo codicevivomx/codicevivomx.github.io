@@ -397,6 +397,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (de === "p10") { await w(600); anota("«en_cero» no se cumple antes de equilibrar", (await paso()).id === "p10"); await foto("cel-guiame-p10.png"); }
     if (R && de === "leer") { await w(900); await R.revisar("paso «leer», lectura de cerca"); await foto("cel-guiame-lectura.png"); }
     if (de !== "mesa" && de !== "altura") await revisarVista(de);   // «altura» no se toca: se mira
+    if (process.env.FOTOS) await foto(`cel-g-${String(ids.indexOf(de) + 1).padStart(2, "0")}-${de}.png`);      // FOTOS=1: una captura por paso
     await f();
     let ok = a ? await esperar(a, 7000) : (await paso()).paso === (await paso()).de;
     for (let t = 0; !a && !ok && t < 40; t++) { await w(100); const p = await paso(); ok = p.paso === p.de; }   // el último paso: con la PC cargada la animación tarda
