@@ -198,3 +198,11 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Muestra** (`diseno/muestra` `659602d4`): en `cinta8` el salón todavía se prendía casi en un cuadro y los alumnos entraban como siluetas negras. Ahora la luz sube pareja en 0.9 s, no se adelanta si hay un trabón y todo nace de su propia luz. **Sin ver en Chrome.** `probar-salon` pasó con la versión anterior.
 - **Turno formado** (05:01, va después de E y A): muestra en cel (`cinta9`), PC y proyector; fluidez; banda; video de personajes y de la silla con el código nuevo; `probar-salon`.
 - **Siguiente:** mirar `cinta9` cuadro por cuadro, mandar a Gato el video de la muestra en cel con sus tiras y esperar su visto bueno antes de las partes 4 a 6.
+
+## 25 dic 2026, 06:05: fluidez medida; la muestra, a un detalle de mandarse
+
+- **Personajes** (`prototipos/f-personajes` `69934f7f`): al elegir, **189 a 193 cuadros por segundo** en Chrome, en esta PC (antes 45 a 53); adentro, 188 a 193. Vistos en tiras con el código nuevo: de elegir hasta la cara final (`trenza`) y la silla de ruedas. La banda de `rizos` ya es lisa y pasa por encima del cabello; en uno o dos cuadros asoma la punta de un rizo. **Por aprobar.** Sin ver en celular; sonido sin oír.
+- **Muestra** (`diseno/muestra` `c174f496`): vista completa en cel (`cinta10`), PC y proyector, con la práctica jugada hasta el final. El salón se prende parejo, sin puntos blancos ni vidrio negro. El clip de «Cómo funciona» está regrabado con la probeta de E sin la raya de la mesa. `probar-salon` pasa.
+- **Lo que faltaba:** al oscurecer hacia el tlacuache la página se trababa 0.27 s y la luz brincaba, porque ahí se pintaba el dibujo por primera vez. Ahora se pinta antes, invisible, durante la portada. **Sin ver en Chrome.**
+- **Turno formado** (06:02, después de E, A y C): `cinta11`, la muestra completa en cel.
+- **Siguiente:** comprobar en `cinta11` que ya no brinca, mandar a Gato el video de la muestra, sus tiras y el de la silla de ruedas, y esperar su visto bueno antes de las partes 4 a 6.
