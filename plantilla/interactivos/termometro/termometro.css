@@ -75,3 +75,12 @@ body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía
 @media (max-width: 599px) { .escena:has(#pasos:not([hidden])) .t-alternativos { bottom: calc(var(--abajo) + 142px); } }   /* arriba de los cuatro botones, no encima (lo vio D) */
 .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
 .escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) .t-alternativos { display: none; }   /* no encima de la ficha (se cierra con su ×) */
+/* en PC los nombres de los pasos salían cortados («2 Goter…»): solo el número, como en el mechero; el texto del paso está arriba */
+@media (min-width: 600px) {
+  .pasos-lista li { flex: 1 0 calc(100% / 8 - 6px); font-size: 0; }
+  .pasos-lista li::before { font-size: 13px; content: counter(paso); }
+  .pasos-lista li[data-estado="hecho"]::before { content: "✓"; }
+}
+@media (min-width: 1600px) { .pasos-lista li::before { font-size: 18px; } }
+/* en Conocer no se usan, y en PC tapaban «Volver a Usar» */
+#app:has(.conocer-banda:not([hidden])) .t-alternativos { display: none; }
