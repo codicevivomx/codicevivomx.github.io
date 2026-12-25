@@ -307,8 +307,8 @@ if (va("collarin")) {
 // ---------------------------------------------------------------- pellizcar · las pinzas y la cápsula
 if (va("pinzas")) {
   await reinicia({ tela: "tripie", capsula: "tripie" }); await PON("C", { caliente: 90, sal: 9.4 }); await vista("pinzas");
-  { const a = await PC("pinzas"), b = await P("borde"); await D.baja(0, a.x, a.y); await w(50); const m = { x: a.x + (b.x - a.x) * 0.7, y: a.y + (b.y - a.y) * 0.7 }; await D.linea(0, a, m, 11); await w(300); await foto("gesto-9-pinzas-acercar"); await D.linea(0, m, b, 5); await D.sube(600); }
-  anota("pinzas · arrastrarlas a la cápsula las deja abiertas en el borde (todavía no la sujetan)", (await E("pinzas")) === "junto", { pinzas: await E("pinzas") });
+  await grabar("gesto-9-pinzas-acercar", async () => { const a = await PC("pinzas"), b = await P("borde"); await D.baja(0, a.x, a.y); await w(50); await D.linea(0, a, b, 30, 50); await w(200); await D.sube(600); });
+  anota("pinzas · arrastrarlas a la cápsula las deja abiertas en el borde (todavía no la sujetan)", (await E("pinzas")) === "junto", { pinzas: await E("pinzas"), gesto: await S("ultimoGesto()") });
   { const m = await S("pinzasMide()"); anota("pinzas · junto: la punta llega al borde de la cápsula y están abiertas", m.mm < 8 && m.abre > 0.1 && m.a[0] !== null && m.b[0] !== null, m); }
   await foto("gesto-9-pinzas-junto"); await vista("llevar");
   { const c = await P("centro_capsula"); await D.baja(0, c.x - 20, c.y); await w(1200); await D.sube(); }

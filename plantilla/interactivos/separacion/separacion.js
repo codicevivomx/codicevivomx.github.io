@@ -595,9 +595,11 @@ function manoGesto() {
   if (c) { MANO.mostrar("cerillo"); MANO.intensidad(c.int); MANO.colocar(c.punto.clone(), CERILLO.qCerillo()); return; }
   const p = g && !g.conocer && !g.cer && (g.movio || g.pell) ? posturaDe(g) : null;
   if (!p) { if (MANO.visible && performance.now() > tRoja) MANO.soltar(); return; }
+  if (p[0] === "aros") MANO.abrir(-PINZAS_AROS * partes.pinzas_brazo_b.rotation.y);     // los dedos se separan lo mismo que los aros
   MANO.mostrar(p[0]); MANO.intensidad(0.7); MANO.colocar(p[1], p[3] ? p[3]() : MANO.orientar(camara, p[2] || 0));
 }
 function manoPiseta(tp, Ip) {
+  MANO.abrir(0);
   const logro = (E.agua_probeta >= 49.5 && E.agua_probeta <= 50.5) || E.papel_mojado;
   if (logro && !logroAntes) MANO.destello();
   logroAntes = logro;
