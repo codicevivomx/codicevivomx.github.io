@@ -8,7 +8,7 @@ import { PERSONAS } from "../../pagina/personas.js";
 import { suave, limitar, ruido, mezcla } from "../../pagina/ritmo.js";
 import { V, caja, palo, torno, pinta } from "../../pagina/formas.js";
 import { crearLugar, ALTO_MESA, SOL } from "./lugar.js";
-import { crearAspecto } from "./aspectos.js";
+import { crearAspecto, cargaAlumnos } from "./aspectos.js";
 import { crearBata } from "./bata.js";
 import { crearAro, crearCristal, crearMelena, crearLiga } from "./suelto.js";
 import { crearGestos } from "./gestos.js";
@@ -24,9 +24,9 @@ const PASOS = { trenza: [[-0.62, -0.36]], rizos: [[-0.02, -0.06], [-0.66, -0.26]
 /** Lo que aparece aparte (el cabello recogido, los lentes): encogido hacia «ancla» y corrido. */
 const pieza = (ancla = V()) => ({ uAncla: { value: ancla }, uK: { value: 1 }, uMueve: { value: V() } });
 
-export async function crearVestidor({ renderer = null, cargador, quieto = false, aspecto = "mano", carga }) {
-  const escena = new THREE.Scene(), [gltf, L] = await Promise.all([cargador.loadAsync(new URL("alumnos-textura.glb", import.meta.url).href), crearLugar({ cargador, renderer, ...(carga && { carga }) })]); escena.add(L.grupo); escena.background = new THREE.Color("#5f7fae"); escena.environment = L.entorno; escena.environmentIntensity = 0.75;
-  const luz = { uSolV: { value: V() }, uSolC: { value: L.sol.color.clone().multiplyScalar(L.sol.intensity) }, uFondo: { value: new THREE.Color("#3f5870") } };
+export async function crearVestidor({ renderer = null, cargador, quieto = false, carga }) {
+  const escena = new THREE.Scene(), [gltf, L] = await Promise.all([cargaAlumnos(cargador), crearLugar({ cargador, renderer, ...(carga && { carga }) })]); escena.add(L.grupo); escena.background = new THREE.Color("#5f7fae"); escena.environment = L.entorno; escena.environmentIntensity = 0.75;
+  const luz = { uSolV: { value: V() }, uSolC: { value: L.sol.color.clone().multiplyScalar(L.sol.intensity) } };
   const barniz = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.1, clearcoat: 0.3 }), arma = (padre, formas) => { const m = new THREE.Mesh(mergeGeometries(formas), barniz); m.castShadow = m.receiveShadow = true; padre.add(m); return m; };
 
   // ---- el banco, que se queda en su lugar cuando se levantan
@@ -40,7 +40,7 @@ export async function crearVestidor({ renderer = null, cargador, quieto = false,
     const g = new THREE.Group(); g.scale.setScalar(P.alto); g.add(al.grupo); escena.add(g);
     const a = { id, al, g, recoge, silla: null, y0: 0, sienta: id === "corto" || id === "chongo", sentado: id === "corto" || id === "chongo" ? 1 : 0, giro: 0, vg: 0, metaGiro: 0, estado: "platica", t: 0, hechos: {}, viaje: null, fase: 0, rapidez: 1 };
     const nuca = V(0, P.pelo === "chongo" ? 0.93 : 0.74, P.pelo === "chongo" ? -0.04 : -0.15), Z = { goggles: pieza(V(0, 0.75, 0.12)) }; if (recoge) { Z[`pelo_suelto_${P.pelo}`] = pieza(P.pelo === "rizos" ? V(0, 0.9, 0.06) : nuca); Z[`pelo_atado_${P.pelo}`] = pieza(P.pelo === "rizos" ? V(0, 0.80, 0) : nuca); }
-    a.viste = { uBata: { value: 0 }, uManga: { value: new THREE.Vector2(9, 9) }, uCierra: { value: 0 }, uAsiento: { value: id === "corto" ? 0.256 : 0 } }; al.viste = a.viste; const ponte = crearAspecto(al, aspecto, luz, a.viste, Z); ponte(); for (const n in al.mallas) for (const m of al.mallas[n]) m.userData.alumno = al;
+    a.viste = { uBata: { value: 0 }, uManga: { value: new THREE.Vector2(9, 9) }, uCierra: { value: 0 }, uAsiento: { value: id === "corto" ? 0.256 : 0 } }; al.viste = a.viste; const ponte = crearAspecto(al, luz, a.viste, Z); ponte(); for (const n in al.mallas) for (const m of al.mallas[n]) m.userData.alumno = al;
     const suelta = (n) => { const m = al.mallas[n][1], E = Z[n]; return { E, k: 1, pon(k) { E.uK.value = k * (n === "pelo_atado_rizos" ? 1.1 : 1); m.visible = k > 0.03; }, ver(si) { m.visible = si; } }; };      // la diadema va por fuera de los rizos, no hundida entre ellos
     if (recoge) { a.suelto = suelta(`pelo_suelto_${P.pelo}`); a.atado = suelta(`pelo_atado_${P.pelo}`); } a.lentes = suelta("goggles"); a.goggles = crearAro(al, al.mallas.goggles[1], ponte.suelta(), V(0, 0.755, 0.112), 0.30); a.cristal = crearCristal(); al.grupo.add(a.cristal);
     if (P.pelo === "rizos") a.banda = crearAro(al, al.mallas.pelo_atado_rizos[1], ponte.suelta(), V(0, 0.910, 0.143), 0.36, { e: 1.07, hasta: 9, crece: 1.1, ancla: V(0, 0.80, 0) }); else if (recoge) { a.melena = crearMelena(al, al.mallas[`pelo_suelto_${P.pelo}`][1], al.mallas[`pelo_atado_${P.pelo}`][1], ponte.suelta(), P.pelo); a.liga = crearLiga(P.pelo === "chongo" ? "#3D7DE0" : "#9fd6ea"); al.grupo.add(a.liga); } a.puesta = al.mallas.bata[1]; a.bata = crearBata(al, a.puesta, ponte.suelta()); a.bata.E.asiento = a.viste.uAsiento.value;

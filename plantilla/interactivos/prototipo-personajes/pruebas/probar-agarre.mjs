@@ -4,8 +4,8 @@ const base = new URL("../../../pagina/horneado/", import.meta.url).href, [quien,
 const vest = await crearVestidor({ cargador: cargador(), carga: async (n) => textura(`${base}${n}.webp`) }), { G } = vest, { C, CH, TR } = G, a = vest.A[quien], fallas = [];
 for (const que of solo ? [solo] : ["lentes", ...(a.recoge ? ["pelo"] : [])]) {
   vest.desviste(a); vest.modo("elige", quien); vest.modo("prepara", quien); a.conBata = true; a.viaje = null; a.g.position.set(G.sitio(a).x, 0, G.sitio(a).z); a.giro = a.metaGiro = G.sitio(a).giro; vest.pasa(a, "atento"); for (let i = 0; i < 40; i++) vest.paso(1 / 60, cam); vest.pasa(a, que);
-  const aro = que === "lentes" ? a.goggles : a.banda, M = a.melena, mallas = aro ? [aro.malla] : [M.S.malla, M.A.malla], antes = new Map(), p = V(), q = V(), toca = {}; let salto = [0, 0], fin = 0;
-  const cerca = (l) => { G.pellizco(a, l, p); let d = 9; for (const m of mallas) if (m.visible) { const P = m.geometry.attributes.position; for (let k = 0; k < P.count; k++) d = Math.min(d, q.fromBufferAttribute(P, k).distanceTo(p)); } return d; }, mide = (n, s, d) => { if (!toca[n] || d > toca[n][0]) toca[n] = [d, s]; };
+  const aro = que === "lentes" ? a.goggles : a.banda, M = a.melena, mallas = aro ? [aro.malla] : [M.S.malla, M.A.malla], antes = new Map(), p = V(), q = V(), toca = {}, tri = new THREE.Triangle(); let salto = [0, 0], fin = 0;
+  const cerca = (l) => { G.pellizco(a, l, p); let d = 9; for (const m of mallas) if (m.visible) { const P = m.geometry.attributes.position, I = m.geometry.index; for (let k = 0; k < I.count; k += 3) { tri.setFromAttributeAndIndices(P, I.getX(k), I.getX(k + 1), I.getX(k + 2)); d = Math.min(d, tri.closestPointToPoint(p, q).distanceTo(p)); } } return d; }, mide = (n, s, d) => { if (!toca[n] || d > toca[n][0]) toca[n] = [d, s]; };
   const hasta = aro ? C.fin : quien === "chongo" ? CH.fin : TR.fin; let ultima = null;
   for (let i = 0; i <= hasta * 60 + 12; i++) {
     const s = i / 60; vest.paso(1 / 60, cam);

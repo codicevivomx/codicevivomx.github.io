@@ -21,7 +21,7 @@ const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), C = new THR
 /** El laboratorio lleva tono de foto; las manos de adentro conservan el suyo. */
 function pintaAfuera() { renderer.toneMapping = THREE.NeutralToneMapping; renderer.render(vest.escena, C); renderer.toneMapping = THREE.NoToneMapping; }
 let manos = null, etapa = "carga", quien = null, turno = 0; const S = crearSonido({ pieza: "personaje" }), oye = crearOye(S);
-const vest = await crearVestidor({ renderer, cargador, quieto, aspecto: ["mano", "pincel", "plasti"].find((x) => x === q.get("aspecto")) || "mano" }); manos = await crearMisManos({ renderer, cargador, calidad: Q.nivel, quieto });
+const vest = await crearVestidor({ renderer, cargador, quieto }); manos = await crearMisManos({ renderer, cargador, calidad: Q.nivel, quieto });
 renderer.toneMapping = THREE.NeutralToneMapping; const compila = renderer.compileAsync(vest.escena, C); renderer.toneMapping = THREE.NoToneMapping; await compila;      // todas las versiones a la vez, sin trabar la espera
 
 // ---------------------------------------------------------------- la cámara de afuera: a dónde mira, qué tan lejos y qué hueco de la pantalla usa

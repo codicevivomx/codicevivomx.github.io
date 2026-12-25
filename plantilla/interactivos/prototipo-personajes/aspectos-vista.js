@@ -1,4 +1,4 @@
-// La comparación de texturas: un solo cuerpo y una sola pose; en cada hueco de la pantalla se pinta con otro aspecto.
+// Los alumnos de cerca y de cuerpo completo, quietos o en movimiento, para revisar su textura. (Aquí se compararon las tres: están en df31c0b1.)
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -6,10 +6,11 @@ import { crearAlumno } from "../../pagina/alumno.js";
 import { NEUTRA, MANO, pon, crearActor } from "../../pagina/actuacion.js";
 import { suave } from "../../pagina/ritmo.js";
 import { PERSONAS } from "../../pagina/personas.js";
-import { ASPECTOS, crearAspecto } from "./aspectos.js";
+import { crearAspecto, cargaAlumnos } from "./aspectos.js";
 import { caja, palo, pinta } from "../../pagina/formas.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
+const ASPECTOS = { mano: { n: 0, nombre: "Hecha a mano" } };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), q = new URLSearchParams(location.search), todos = q.has("todos"), solo = q.get("solo"), una = q.get("vista"), lienzo = document.getElementById("tres"), letras = document.getElementById("letras");
 const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: "high-performance" }); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.setScissorTest(true);
 const escena = new THREE.Scene();
@@ -23,10 +24,10 @@ const PANEL = (c, k, x, y, z, w, h) => { const m = new THREE.Mesh(new THREE.Plan
 { const cielo = new THREE.Scene(); cielo.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: "varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "varying vec3 d; void main() { vec3 n = normalize(d); float t = n.y * .5 + .5; vec3 c = mix(vec3(.10, .14, .20), vec3(.50, .62, .80), smoothstep(.1, .95, t)); c += vec3(.34, .22, .10) * smoothstep(.1, 1., -n.x) + vec3(.02, .12, .28) * smoothstep(.1, 1., n.x); gl_FragColor = vec4(c, 1.0); }" })));
   cielo.add(PANEL("#fff0d8", 9, -8, 5, 7, 5, 6), PANEL("#a9d2ff", 5, 9, 4, 1, 3, 7), PANEL("#ffffff", 2.2, 0, 10, 2, 9, 5)); escena.environment = new THREE.PMREMGenerator(renderer).fromScene(cielo, 0.03).texture; escena.environmentIntensity = 0.75; }
 { const p = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI / 2; p.push([-1.5 - 0.7 * Math.sin(a), 0.7 - 0.7 * Math.cos(a)]); } const F = [[4, 0], [-1.5, 0], ...p, [-2.2, 5]], g = new THREE.BufferGeometry(), pos = [], ix = []; F.forEach(([z, y], i) => { pos.push(-9, y, z, 9, y, z); if (i) { const b = 2 * i; ix.push(b - 2, b - 1, b, b - 1, b + 1, b); } }); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#5b6472", roughness: 0.92, side: THREE.DoubleSide })); m.receiveShadow = true; escena.add(m); }
-const luz = { uSolV: { value: V() }, uSolC: { value: sol.color.clone().multiplyScalar(sol.intensity) }, uFondo: { value: new THREE.Color("#3f5870") } };
+const luz = { uSolV: { value: V() }, uSolC: { value: sol.color.clone().multiplyScalar(sol.intensity) } };
 
 // ---- quién sale y cómo está parado
-const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("alumnos-textura.glb"), IDS = todos ? ["chongo", "trenza", "rizos", "corto"] : [PERSONAS[q.get("quien")] ? q.get("quien") : "trenza"], L = [];
+const gltf = await cargaAlumnos(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)), IDS = todos ? ["chongo", "trenza", "rizos", "corto"] : [PERSONAS[q.get("quien")] ? q.get("quien") : "trenza"], L = [];
 const brazo = (B, l, mano, dedos, dorso, cierra, codo, hombro = 0) => { B.mano.set(mano[0] * l, mano[1], mano[2]); B.dedos.set(dedos[0] * l, dedos[1], dedos[2]); B.dorso.set(dorso[0] * l, dorso[1], dorso[2]); B.codo.set(codo[0] * l, codo[1], codo[2]); B.hombro = hombro; Object.assign(B.cierra, cierra); };
 for (const [i, id] of IDS.entries()) {
   const Pe = PERSONAS[id], sienta = id === "corto", conBata = !todos || i % 2 === 1, suelto = Pe.pelo !== "corto", al = crearAlumno(gltf, { ...Pe, extras: [...(Pe.extras || []).filter((x) => x !== "goggles"), ...(suelto ? ["pelo_suelto_" + Pe.pelo] : []), ...(conBata && !sienta ? ["bata"] : [])] }), g = new THREE.Group(); g.add(al.grupo); g.scale.setScalar(todos ? Pe.alto : 1); escena.add(g);
@@ -44,7 +45,7 @@ for (const [i, id] of IDS.entries()) {
     const neg = "#2f3947", az = "#3D7DE0", metal = "#b9c6d3", rueda = (x) => [pinta(new THREE.TorusGeometry(0.158, 0.011, 12, 48).rotateY(Math.PI / 2).translate(x, 0.165, -0.035), neg), pinta(new THREE.TorusGeometry(0.128, 0.0045, 8, 40).rotateY(Math.PI / 2).translate(x * 1.09, 0.165, -0.035), metal), ...Array.from({ length: 9 }, (_, k) => { const a = k * Math.PI * 2 / 9; return palo(V(x, 0.165, -0.035), V(x, 0.165 + 0.155 * Math.sin(a), -0.035 + 0.155 * Math.cos(a)), 0.0028, metal); })];
     const F = [...rueda(0.158), ...rueda(-0.158), caja(0, 0.236, 0, 0.25, 0.026, 0.2, az), caja(0, 0.37, -0.118, 0.24, 0.2, 0.018, az), ...[1, -1].flatMap((s) => [palo(V(s * 0.125, 0.24, -0.118), V(s * 0.125, 0.5, -0.13), 0.008, metal, 12), palo(V(s * 0.125, 0.5, -0.13), V(s * 0.125, 0.505, -0.18), 0.011, neg, 12), palo(V(s * 0.11, 0.236, 0.1), V(s * 0.075, 0.05, 0.19), 0.007, metal, 12), caja(s * 0.06, 0.042, 0.2, 0.09, 0.012, 0.09, neg)])];
     silla = new THREE.Mesh(mergeGeometries(F), new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.1, clearcoat: 0.3 })); silla.castShadow = silla.receiveShadow = true; g.add(silla); }
-  L.push({ id, g, al, actor, x: todos ? [-1.02, -0.35, 0.35, 1.04][i] : 0, giro: todos ? [0.3, 0.12, -0.12, -0.38][i] : sienta ? 0.55 : 0.30, viste: Object.fromEntries(Object.keys(ASPECTOS).map((k) => [k, crearAspecto(al, k, luz)])) });
+  L.push({ id, g, al, actor, x: todos ? [-1.02, -0.35, 0.35, 1.04][i] : 0, giro: todos ? [0.3, 0.12, -0.12, -0.38][i] : sienta ? 0.55 : 0.30, viste: Object.fromEntries(Object.keys(ASPECTOS).map((k) => [k, crearAspecto(al, luz)])) });
   g.position.x = L.at(-1).x;
 }
 

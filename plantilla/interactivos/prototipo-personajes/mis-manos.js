@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { crearManos, ESTILOS, registrarMano } from "../kit/manos.js";
 import { crearPersonaje, MANO_PERSONAJE } from "../manos/personaje.js";
 import { uSolVista } from "../kit/npr.js";
+import { vistePiel } from "./piel.js";
 
 registrarMano("personaje", MANO_PERSONAJE);
 for (const e of Object.values(ESTILOS)) e.muneca ??= [0, 0.07];      // las manos de siempre se desvanecen en la muñeca: aquí se alcanzaba a ver dónde acaba el brazo
@@ -16,7 +17,7 @@ export async function crearMisManos({ renderer, cargador, calidad, quieto = fals
   function viste(id) {
     if (persona !== undefined && !persona === !id) { persona = id; for (const m of manos) m.YO?.persona(id); return listas; }
     for (const m of manos) m.M.raiz.removeFromParent(); persona = id;
-    manos = ["der", "izq"].map((lado) => { const YO = id ? crearPersonaje({ renderer, persona: id, prenda: "bata", estilo }) : null, M = crearManos({ escena, renderer, cargador, lado, particulas: 0, escala: TAMANO, ...(YO ? { modelo: "personaje", calidad, vestir: YO.vestir } : {}) }); M.hayQueVer(loQueSeVe, camara); return { M, YO, s: lado === "der" ? 1 : -1, p: V(0, -0.3, 0), v: V(), postura: "", q: new THREE.Quaternion() }; });
+    manos = ["der", "izq"].map((lado) => { const YO = id ? crearPersonaje({ renderer, persona: id, prenda: "bata", estilo }) : null, M = crearManos({ escena, renderer, cargador, lado, particulas: 0, escala: TAMANO, ...(YO ? { modelo: "personaje", calidad, vestir: vistePiel(YO) } : {}) }); M.hayQueVer(loQueSeVe, camara); return { M, YO, s: lado === "der" ? 1 : -1, p: V(0, -0.3, 0), v: V(), postura: "", q: new THREE.Quaternion() }; });
     return listas = Promise.all(manos.map((m) => m.M.cargar()));
   }
   const postura = (m, n) => { if (m.postura === n) return; m.postura = n; m.M.pose(m.YO ? n : { hilo: "pellizcar", base: "recorrer" }[n] || n); };

@@ -4,9 +4,7 @@ const { sqrt, min, max, hypot, abs } = Math;
 export const limitar = (x, a = 0, b = 1) => min(b, max(a, x));
 const mezcla = (a, b, t) => a + (b - a) * t;
 
-// f.curvas y f.bolas: por dónde va cada mechón y dónde está cada rizo. Sobreviven al unir y al arrugar, para saber hacia dónde corre el cabello
-export const esfera = ([a, b, c], r) => Object.assign((x, y, z) => hypot(x - a, y - b, z - c) - r, { bolas: [[a, b, c, r]] });
-const lleva = (nueva, ...de) => { for (const k of ["curvas", "bolas"]) { const l = de.flatMap((f) => f[k] || []); if (l.length) nueva[k] = l; } return nueva; };
+export const esfera = ([a, b, c], r) => (x, y, z) => hypot(x - a, y - b, z - c) - r;
 export const elipsoide = ([a, b, c], [p, q, s]) => (x, y, z) => {
   x -= a; y -= b; z -= c; const k0 = hypot(x / p, y / q, z / s), k1 = hypot(x / (p * p), y / (q * q), z / (s * s));
   return k1 < 1e-9 ? -min(p, q, s) : k0 * (k0 - 1) / k1;
@@ -24,7 +22,7 @@ export const mechon = (puntos, radios, k = 0.004, pasos = 5) => {
     P.push([0, 1, 2].map((e) => 0.5 * (2 * b[e] + (c[e] - a[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * t ** 3))); R.push(mezcla(radios[i], radios[i + 1], t));
   }
   P.push(puntos.at(-1)); R.push(radios.at(-1));
-  return Object.assign(une(k, ...P.slice(1).map((p, i) => tramo(P[i], p, R[i], R[i + 1]))), { curvas: [{ P, R }] });
+  return une(k, ...P.slice(1).map((p, i) => tramo(P[i], p, R[i], R[i + 1])));
 };
 /** Caja de medio lado h y orilla redonda r; giro en radianes alrededor de X, Y, Z. */
 export const caja = ([a, b, c], h, r, giro = [0, 0, 0]) => { const q = girado(giro), H = h.map((v) => v - r); return (x, y, z) => { const p = q(x - a, y - b, z - c), dx = abs(p[0]) - H[0], dy = abs(p[1]) - H[1], dz = abs(p[2]) - H[2]; return hypot(max(dx, 0), max(dy, 0), max(dz, 0)) + min(max(dx, dy, dz), 0) - r; }; };
@@ -35,12 +33,12 @@ function girado([gx, gy, gz]) {                              // de mundo a pieza
   return (x, y, z) => { let t = x * cz - y * sz; y = x * sz + y * cz; x = t; t = x * cy + z * sy; z = z * cy - x * sy; x = t; t = y * cx - z * sx; return [x, t, y * sx + z * cx]; };
 }
 const minSuave = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * 0.25; };
-export const une = (k, ...f) => lleva((x, y, z) => { let d = f[0](x, y, z); for (let i = 1; i < f.length; i++) d = k ? minSuave(d, f[i](x, y, z), k) : min(d, f[i](x, y, z)); return d; }, ...f);
-export const quita = (k, f, ...g) => lleva((x, y, z) => { let d = f(x, y, z); for (const h of g) d = -minSuave(-d, h(x, y, z), k); return d; }, f);
+export const une = (k, ...f) => (x, y, z) => { let d = f[0](x, y, z); for (let i = 1; i < f.length; i++) d = k ? minSuave(d, f[i](x, y, z), k) : min(d, f[i](x, y, z)); return d; };
+export const quita = (k, f, ...g) => (x, y, z) => { let d = f(x, y, z); for (const h of g) d = -minSuave(-d, h(x, y, z), k); return d; };
 export const comun = (k, f, g) => (x, y, z) => -minSuave(-f(x, y, z), -g(x, y, z), k);
 export const espejo = (f) => (x, y, z) => f(-x, y, z);
 export const engorda = (f, r) => (x, y, z) => f(x, y, z) - r;
-export const arruga = (f, g) => lleva((x, y, z) => f(x, y, z) - g(x, y, z), f);      // g: relieve en metros
+export const arruga = (f, g) => (x, y, z) => f(x, y, z) - g(x, y, z);      // g: relieve en metros
 /** Mueve una forma hecha en su propio espacio. M: columnas X, Y, Z (unitarias) y origen O. */
 export const coloca = (f, X, Y, Z, O) => (x, y, z) => { x -= O[0]; y -= O[1]; z -= O[2]; return f(x * X[0] + y * X[1] + z * X[2], x * Y[0] + y * Y[1] + z * Y[2], x * Z[0] + y * Z[1] + z * Z[2]); };
 

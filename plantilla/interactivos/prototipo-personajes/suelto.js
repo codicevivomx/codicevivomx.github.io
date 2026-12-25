@@ -35,7 +35,7 @@ export function crearAro(al, malla, material, C, fondo, { e = 1, hasta = 0.136, 
 export function crearCristal() {
   const g = new THREE.BufferGeometry(), p = [], ix = []; for (const s of [1, -1]) { const o = p.length / 3; p.push(s * 0.053, 0.752, 0.150 - 1.7 * 0.053 ** 2); for (let i = 0; i < 28; i++) { const a = i / 28 * 2 * Math.PI, x = s * 0.053 + 0.049 * Math.cos(a); p.push(x, 0.752 + 0.049 * Math.sin(a), 0.150 - 1.7 * x * x); ix.push(o, o + 1 + i, o + 1 + (i + 1) % 28); } }
   g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: "#cfeeff", transparent: true, opacity: 0.22, roughness: 0.06, metalness: 0, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false })); m.visible = false; m.frustumCulled = false; return m;
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#cfeeff", transparent: true, opacity: 0.22, roughness: 0.06, metalness: 0, side: THREE.DoubleSide, depthWrite: false })); m.visible = false; m.frustumCulled = false; return m;
 }
 
 // ---------------------------------------------------------------- el cabello largo

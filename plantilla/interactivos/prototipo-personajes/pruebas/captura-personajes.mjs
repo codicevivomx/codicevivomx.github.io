@@ -11,7 +11,7 @@ const dice = (...x) => { console.log(...x); appendFileSync(join(salida, "registr
 async function una(T) {
   A.consola.length = 0; const w = T.w || 433, h = T.h || 936, movil = T.movil ?? w < 700; await A.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: T.quieto ? "reduce" : "no-preference" }] });
   try {
-    await A.abrir(`plantilla/interactivos/prototipo-personajes/?${T.consulta || ""}`, { ancho: w, alto: h, movil, dpr: T.dpr || 1, listo: "!!window.__perso" }); let i = 0, info = [];
+    const antes = Date.now(); await A.abrir(`plantilla/interactivos/prototipo-personajes/?${T.consulta || ""}`, { ancho: w, alto: h, movil, dpr: T.dpr || 1, listo: "!!window.__perso" }); let i = 0, info = [`abre en ${((Date.now() - antes) / 1000).toFixed(1)} s`];
     for (const [js, dura, cada = 0.25] of T.pasos) {
       if (js) { const r = await A.evalua(`(async()=>{${js}})()`); if (r != null) info.push(r); } if (!dura) continue; const n = Math.round(dura / cada);
       if (T.vivo) { await A.w(dura * 1000); writeFileSync(join(salida, `${T.n}-${String(i++).padStart(3, "0")}.jpg`), await foto()); continue; }

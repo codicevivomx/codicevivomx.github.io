@@ -3,7 +3,7 @@ import assert from "node:assert"; import { THREE, cargador, textura } from "./vi
 const base = new URL("../../../pagina/horneado/", import.meta.url).href, solo = process.argv[2], V = () => new THREE.Vector3(), cam = new THREE.PerspectiveCamera(26, 1, 0.1, 30); cam.position.set(-1.4, 0.8, 4);
 const vest = await crearVestidor({ cargador: cargador(), carga: async (n) => textura(`${base}${n}.webp`) }), { G } = vest, B = G.B;
 for (const id of solo ? [solo] : vest.IDS) {
-  const a = vest.A[id]; vest.modo("prepara", id); a.conBata = true; let t = 0; while (a.viaje && t < 8) { vest.paso(1 / 60, cam); t += 1 / 60; } const llego = t; vest.pasa(a, "atento"); for (let i = 0; i < 40; i++) vest.paso(1 / 60, cam);
+  const a = vest.A[id]; vest.modo("elige", id); vest.modo("prepara", id); a.conBata = true; let t = 0; while (a.viaje && t < 8) { vest.paso(1 / 60, cam); t += 1 / 60; } const llego = t; vest.pasa(a, "atento"); for (let i = 0; i < 40; i++) vest.paso(1 / 60, cam);
   vest.pasa(a, "bata"); const E = a.bata.E, p = V(), h = V(), m = a.bata.malla.geometry.attributes.position, antes = new Float32Array(m.count * 3); const rep = a.bata.malla.geometry.attributes.reposo; let base = 0; for (let k = 0; k < m.count; k++) if (Math.abs(rep.getY(k) - a.al.reposo.pecho.y) < 0.07 && Math.hypot(rep.getX(k) / 0.088, rep.getZ(k) / 0.072) < 1) base++;      // el forro ya está por dentro desde el modelo
   let salto = [0, 0], dentro = [0, 0], toca = {}, giro = [0, 0], g0 = null;
   const mide = (n, d) => { toca[n] = Math.max(toca[n] ?? 0, d); };
