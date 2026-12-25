@@ -35,18 +35,21 @@ export function instalarRotulos({ cada = 120 } = {}) {
     }
     R.vistos = cajas.length; R.corridos = 0; R.escondidos = 0;
     if (!cajas.length) return;
-    const primero = [];
-    for (const c of cajas) if (els.get(c.id).matches(".elegida, .del-paso, [data-elegida]")) primero.push(c.id);
+    // la ayuda de abajo ocupa su lugar: un rótulo encima no dejaba leer ninguno de los dos («Peso y masa» a 360, 25 dic)
+    const p = document.getElementById("pista"), rp = p?.textContent.trim() && p.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ? p.getBoundingClientRect() : null, fijos = rp ? ["pista"] : [];
+    if (rp) cajas.unshift({ id: "pista", x: rp.left + rp.width / 2, y: rp.top, w: rp.width, h: rp.height });
+    const primero = [...fijos];
+    for (const c of cajas) if (els.get(c.id)?.matches(".elegida, .del-paso, [data-elegida]")) primero.push(c.id);
     if (toque && t - toque.t < 4000) {                     // la pieza tocada: el rótulo más cercano al dedo (≤ 90 px)
       let mejor = null, d0 = 90;
-      for (const c of cajas) { const d = Math.hypot(c.x - toque.x, c.y - 20 - toque.y); if (d < d0) { d0 = d; mejor = c.id; } }
+      for (const c of cajas) if (els.has(c.id)) { const d = Math.hypot(c.x - toque.x, c.y - 20 - toque.y); if (d < d0) { d0 = d; mejor = c.id; } }
       if (mejor && !primero.includes(mejor)) primero.push(mejor);
     }
     // su lugar; si choca, uno, dos o tres renglones más abajo (nunca hacia arriba: ahí está la pieza)
     const lug = acomodar(cajas, { zona: { x0: z.left + 2, y0: z.top, x1: z.right - 2, y1: z.bottom }, primero, margen: 2,
       lugares: (c) => [0, 1, 2, 3].map((n) => ({ x: c.x - c.w / 2, y: c.y + n * (c.h + 3) })) });
     for (const c of cajas) {
-      const el = els.get(c.id), l = lug[c.id];
+      const el = els.get(c.id), l = lug[c.id]; if (!el) continue;
       el.classList.toggle("kit-encimado", !l);
       if (!l) { R.escondidos++; continue; }
       const dx = Math.round(l.x - (c.x - c.w / 2)), dy = Math.round(l.y - c.y);

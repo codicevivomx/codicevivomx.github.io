@@ -47,7 +47,7 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 .lienzo canvas { display: block; }
 
 .barra { position: absolute; top: 0; left: 0; right: 136px; padding: var(--arriba) 16px 0; pointer-events: none; }
-.barra h1 { font-size: 24px; line-height: 1.1; }
+.barra h1 { font-size: 24px; line-height: 1.1; width: fit-content; margin-left: -8px; padding: 1px 8px; border-radius: 10px; background: color-mix(in srgb, var(--papel) 82%, transparent); }   /* 25 dic: la escena pasa por detrás (lo vio E) */
 .estado { display: inline-block; margin: 8px 0 0; padding: 6px 12px; border-radius: 999px; background: var(--panel);
   border: 1px solid var(--linea); font-size: 14px; font-weight: 600; color: var(--tinta-2);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-variant-numeric: tabular-nums; }
@@ -73,7 +73,8 @@ button:focus-visible { outline: 3px solid rgba(168, 50, 62, .55); outline-offset
 
 .cargando, .pista { position: absolute; left: 16px; right: 16px; text-align: center; margin: 0; pointer-events: none; color: var(--tinta-2); }
 .cargando { top: 46%; font-size: 16px; font-weight: 600; }
-.pista { bottom: calc(var(--abajo) + 80px); font-size: 13px; color: var(--tinta-3); }
+.pista { bottom: calc(var(--abajo) + 80px); width: fit-content; margin: 0 auto; padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--papel) 90%, transparent); font-size: 13px; color: var(--tinta-2); }
+.pista:empty { display: none; }
 /* arranque rápido (kit/arranque.js): mientras baja el modelo 3D, la imagen de la portada ocupa su lugar */
 .entrada-previa { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; transition: opacity .2s; }
 .entrada-previa img { max-height: 52%; max-width: 80%; width: auto; height: auto; opacity: .5; }
@@ -694,7 +695,7 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 @media (max-width: 899px) { #app:not(:has(.mini)) .sonido-btn, body:not(:has(.mini)) > .sonido-btn { right: 12px; } }
 /* kit v3: los botones de la fila del ocular nunca cortan su texto («Foto r…»): dos renglones y letra un poco menor */
 .o-fila .o-btn span { overflow: visible; text-overflow: clip; white-space: normal; word-break: keep-all; overflow-wrap: normal;
-  font-size: 10px; line-height: 1.05; letter-spacing: -.02em; text-align: center; }
+  font-size: 12.5px; line-height: 1.05; letter-spacing: -.01em; text-align: center; }
 /* foto real en mosaico (kit/visor-mosaico.js): toma la forma de la foto; abajo, − / nivel / + */
 .foto-marco canvas { display: block; max-width: 100%; border-radius: 12px; background: #111; touch-action: none; cursor: grab; }
 .foto-zoom { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -4px 0 8px; }
@@ -738,7 +739,6 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
   .paso-nota { font-size: 20px; }
   .paso-acciones .boton { min-height: 56px; padding: 0 20px; font-size: 22px; }
   .pasos-lista { gap: 6px; }
-  .pasos-lista li { flex: 1 0 calc(25% - 6px); padding: 6px 4px; font-size: 16px; }   /* 4 por renglón: caben los nombres */
   .kit-respuesta-campo, .kit-respuesta-nota { font-size: 20px; }
   .kit-respuesta-valor { min-height: 56px; font-size: 24px; }
   /* por el ocular */
@@ -746,6 +746,16 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
   .pista-boton { min-height: 56px; font-size: 20px; }
   .o-barra .boton { min-height: 64px; font-size: 22px; }
   .ocular-info { font-size: 20px; }
+  /* 25 dic: lo que faltaba por crecer; medía de 11 a 15 px y de lejos no se leía (lo vio E) */
+  .escena .aviso { font-size: 20px; }
+  .etiqueta { font-size: 22px; }
+  .conocer-banda { font-size: 20px; }
+  .conocer-banda button { min-height: 52px; font-size: 18px; }
+  .escena .ficha::before { font-size: 16px; }
+  .escena .ficha h2 { font-size: 28px; }
+  .escena .ficha .ficha-lineas dt { font-size: 16px; }
+  .escena .ficha .ficha-lineas dd { font-size: 20px; }
+  .rec-num, .recorrido button:not(.cerrar) { font-size: 18px; }
   .o-fila { width: min(100%, 760px); gap: 8px; }
   .o-btn { min-height: 72px; }
   .o-btn svg { width: 28px; height: 28px; }
@@ -821,3 +831,24 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 .cajon-panel.bajado::before { content: ""; position: sticky; display: block; top: -18px; z-index: 1; height: 60px; margin: -18px -16px -42px; background: var(--papel);
   box-shadow: 0 1px 0 var(--linea); }
 .escena .aviso { padding-right: 46px; }
+/* 25 dic: del ancho de una tableta en adelante los nombres de los pasos salían cortados («2 Goter…»): solo el número, y el paso de ahora se lee completo arriba */
+@media (min-width: 600px) {
+  .pasos-lista li { flex: 0 0 calc(100% / 8 - 6px); font-size: 0; }
+  .pasos-lista li::before { font-size: 14px; content: counter(paso); }
+  .pasos-lista li[data-estado="hecho"]::before { content: "✓"; }
+}
+@media (min-width: 1600px) { .pasos-lista li::before { font-size: 18px; } }
+/* con seis botones o más en la fila de la lectura, a 360 las palabras salían cortadas («cuaderr», «Perilla»): dos renglones de tres, con el dibujo al lado */
+@media (max-width: 599px) {
+  .o-fila:has(> :nth-child(6 of :not([hidden]))) { flex-wrap: wrap; }
+  .o-fila:has(> :nth-child(6 of :not([hidden]))) > * { flex: 1 0 calc(33% - 6px); }
+  .o-fila:has(> :nth-child(6 of :not([hidden]))) .o-btn { grid-auto-flow: column; justify-content: center; align-items: center; gap: 6px; min-height: 44px; }
+}
+/* PC: nada de lo que se lee mide menos de 14 px (contenido/lectura/LEER.md; lo midió E) */
+@media (min-width: 600px) and (max-width: 1599px) {
+  .laminilla-btn, .sonido-btn, .pista, .paso-num, .paso-nota, .prueba-num, .acciones > .boton:not(.principal), .acciones .boton.conocer, .acciones .alt-mesa > summary { font-size: 14px; }
+  .o-fila .o-btn span { font-size: 14px; }
+}
+/* PC y proyector: el aviso va entre el título y «Ajustes», no encima del título */
+@media (min-aspect-ratio: 1/1) and (min-width: 1280px) { .escena .aviso { left: 340px; right: 650px; width: auto; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 1600px) { .escena .aviso { left: 440px; right: 810px; } }
