@@ -214,10 +214,16 @@ function crearPintor(cargador) {
     cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
     sinJuntar: (o) => !delNivel(o) || /_(liquido|gota|tira|zona)$/.test(nodoDe(o)),
     alVestir(V) {
-      Object.assign(V.datos, { tocables: [], realces: {} });
+      Object.assign(V.datos, { tocables: [], realces: {}, etiquetas: {} });
       for (const o of V.mallas) {
         const n = nodoDe(o), tipo = o.material.userData?.tipo, id = n.match(/^frasco_(.+)_(frasco|liquido|tapa|bulbo|gota)$/)?.[1];
         if (/_(liquido|gota)$/.test(n)) { o.raycast = () => {}; if (n.endsWith("_liquido") && V.nivel !== "ligera") o.removeFromParent(); continue; }      // el líquido es uno solo: el de ligera
+        if (/etiqueta$/.test(o.material.name)) V.datos.etiquetas[id] = o;
+        if (/vidrio_ambar$/.test(o.material.name)) {                              // el ámbar se pinta encima, no tiñe lo de atrás: el lienzo es transparente y sobre la página se veía sin color
+          const brillo = o.children.find((h) => h.material === o.material.userData.brillo); brillo?.removeFromParent();
+          o.material = materialNPR({ name: "frasco_ambar", userData: { cv_tipo: "vidrio", cv_hex: String(o.material.userData.hex).replace("#", "") } });
+        }
+        if (V.nivel === "ligera" && tipo === "vidrio") for (const h of [...o.children]) if (h.userData.cvContorno) h.removeFromParent();      // a menos puntos, la silueta del vidrio salía en rayitas
         const zona = n === "tiras_ph_zona", tira = zona || n === "tiras_ph_tira"; if (tira) o.material = zona ? matZona : matCuerpo;
         V.datos.tocables.push(o);
         const c = tira ? "tira" : /etiqueta$/.test(o.material.name) ? "frasco_" + id : /_(tapa|bulbo)$/.test(n) && (tipo === "toon" || tipo === "metal") ? "gotero_" + id : "";
@@ -299,7 +305,7 @@ function prepararModelos() {
   // etiquetas escritas
   for (const id of ORDEN) {
     const f = FR[id], cajas = [];
-    for (const o of TLA.vestidos.ligera.mallas) if (/etiqueta$/.test(o.material.name) && nodoDe(o) === `frasco_${id}_frasco`) cajas.push(o);
+    cajas.push(TLA.vestidos.ligera.datos.etiquetas[id]);
     f.raiz.updateMatrixWorld(true);
     const b = new THREE.Box3(); cajas.forEach((c) => b.expandByObject(c));
     const alto = b.isEmpty() ? 0.024 : (b.max.y - b.min.y) * 0.92, yc = b.isEmpty() ? 0.03 : (b.max.y + b.min.y) / 2;
@@ -688,10 +694,12 @@ function burbujear(t) {
   const hay = vivas > 0 || espuma > 0.02; burbujas.count = hay ? BURB.length + ESPUMA : 0; if (!hay) { espuma = 0; return; }
   burbujas.instanceMatrix.needsUpdate = true; sucio = true; if (vivas) tBurbuja = performance.now();
 }
+/** ¿la cámara sigue donde la puso esa vista? (tocar una pieza no cuenta como mover la cámara) */
+const enVista = (/** @type {string} */ n) => { const p = poseVista(n); return vistaNormal === n && (!!viaje || (camara.position.distanceTo(p.p) < 0.02 && controles.target.distanceTo(p.t) < 0.01)); };
 /** mientras hay reacción la cámara se acerca al vaso, si el alumno estaba viendo toda la mesa; al terminar, regresa */
 function mirarVaso(t) {
-  if (VC.m.burbujas * 5.5e6 > 3) { tReaccion = t; if (!cercaVaso && vistaNormal === "completa" && !orbitado && E.modo === "normal" && !REC.activo) { cercaVaso = true; irA("vaso"); } }
-  else if (cercaVaso && t - tReaccion > 2200 && !G.activo && !G.gota) { cercaVaso = false; if (vistaNormal === "vaso" && !orbitado) irA("completa"); }
+  if (VC.m.burbujas * 5.5e6 > 3) { tReaccion = t; if (!cercaVaso && enVista("completa") && E.modo === "normal" && !REC.activo) { cercaVaso = true; irA("vaso"); } }
+  else if (cercaVaso && t - tReaccion > 2200 && !G.activo && !G.gota) { cercaVaso = false; if (enVista("vaso")) irA("completa"); }
 }
 
 // ---------------------------------------------------------------- física: tiempo de la tira, gotas seguidas, CO₂
