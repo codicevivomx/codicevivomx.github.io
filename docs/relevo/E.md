@@ -91,6 +91,21 @@ y 412 px y nada encimado. **Lista para que Gato la pruebe.** D la une cuando se 
 - **Por verificar:** masa y áreas del vaso (salen de su geometría) y cuánto calor pasa del agua al hielo (calibración de D). No se le enseñan al alumno.
 - **Cambió en la práctica:** hierve a los 5 min y medio (antes 8); con hielo y flama ya no se clava en 0 °C; moverlo revuelve el agua; para cambiar el vaso hay que cerrar el gas.
 
+### pH · `conectar/ph` (desde `integracion/ronda-4`)
+
+4 de 6 en el tablero. **Sin ver en Chrome:** la prueba está formada (`SOLO=motores,toques,errores,carta captura-ph.mjs`). Faltan `arranque`, `guia`, `anchos`, `tlamatini`, `conocer`, `prueba`.
+
+| Motor | Qué hace aquí |
+|---|---|
+| Maitl | La punta del gotero (baja con el dedo; solo ensucia si de verdad toca) y la tira sobre la carta, con un clic por campo (`tacto.json`). Llevar el gotero y la tira sigue siendo arrastre de la página: la mano de Maitl pide «Soltar» y cambiaría la práctica |
+| Ollin | **Módulo escrito, sin conectar:** `kit/ollin/acidez.js` (8b1eebac), con `probar-ollin-acidez.mjs`. D lo revisa primero; después `ph.js` solo lee el pH y `quimica.js` se queda para la prueba |
+| Tlahcuilo | **Falta.** Igual que el termómetro: cambia el aspecto y espera a la probeta |
+| Caquiztli, Tlamatini | Como estaban |
+| Amatl | Tres descubrimientos: las burbujas, el vinagre neutro y la escala en orden (`hoja.js`) |
+
+- **Del kit, los arregla D; no tocarlos aquí:** la imagen atrasada al acercarse, `#pista` y «Soltar» sobre «¿Por qué…?». Esperar su commit.
+- **Al conectar la acidez:** el aviso de modelo de la pieza debe decir que las Ka de vinagre, limón y jabón son un ajuste. Con el modelo, 10 gotas de vinagre marcan 7 a las 42 de bicarbonato (`ph.json` dice 37: revisarlo).
+
 Lo de abajo es de encargos anteriores.
 
 Lo mío: `kit/guiame.js` (Tlamatini), `kit/cuaderno.js` y `kit/cuaderno-red.js` (Amatl), `kit/interfaz.css` y `.js`,
