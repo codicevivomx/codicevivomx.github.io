@@ -209,29 +209,30 @@ if (va("vasoA")) {
   await reinicia(FILTRO); await vista("verter");
   await D.sostener("vaso_mezcla", 2000);
   anota("vaso · el dedo quieto ya no lo inclina", Math.abs((await ST()).mezcla_mL - 60) < 12 && (await ST()).papel_mL < 3 && (await S("manos().A.k")) === 0, { mezcla: (await ST()).mezcla_mL });
-  const m0 = (await ST()).mezcla_mL;
+  const m0 = (await ST()).mezcla_mL, igual = (v) => Math.abs(v - m0) < 0.05;      // el agua también se evapora un poquito
+  const cuenta = async () => ({ mano: await S("manos().A"), agua: (await S("liquidos()")).A });
   await grabar("gesto-4-vaso-mezcla", async () => {
     let pos = await D.llevar("A", "vaso_mezcla");
-    anota("vaso · arrastrarlo al embudo: el pico queda en el agitador de guía", !!pos && (await S("manos().A.k")) === 1 && (await ST()).mezcla_mL === m0);
+    anota("vaso · arrastrarlo al embudo: el pico queda en el agitador de guía", !!pos && (await S("manos().A.k")) === 1 && igual((await ST()).mezcla_mL), await cuenta());
     if (!pos) { await D.sube(); return; }
     pos = await D.inclinar("A", pos, 0.28); await w(500);
-    const nada = (await ST()).mezcla_mL === m0;
+    const nada = igual((await ST()).mezcla_mL), c28 = await cuenta();
     // inclinación chica: sale poco y se detiene sola; más inclinación: sale más
     pos = await D.inclinar("A", pos, 0.42); await w(1200); const s1 = m0 - (await ST()).mezcla_mL;
-    await w(800); const s1b = m0 - (await ST()).mezcla_mL;
+    await w(800); const s1b = m0 - (await ST()).mezcla_mL, c42 = await cuenta();
     pos = await D.inclinar("A", pos, 0.6); await w(1200); const s2 = m0 - (await ST()).mezcla_mL;
     await foto("gesto-4-vaso-mezcla");
     pos = await D.enderezar("A", pos); await D.sube(300);
-    anota("vaso · antes del borde no sale; el flujo depende del ángulo (a más inclinación sale más, y quieto deja de salir)", nada && s1 > 0.5 && s1b - s1 < 1 && s2 > s1 + 2, { nada, a42: +s1.toFixed(1), quieto: +(s1b - s1).toFixed(1), a60: +s2.toFixed(1) });
+    anota("vaso · antes del borde no sale; el flujo depende del ángulo (a más inclinación sale más, y quieto deja de salir)", nada && s1 > 0.5 && s1b - s1 < 1 && s2 > s1 + 2, { nada, a42: +s1.toFixed(1), quieto: +(s1b - s1).toFixed(1), a60: +s2.toFixed(1), c28, c42 });
     anota("vaso · con cuidado no rebasa el papel ni salpica", (await errores("rebasar_el_papel")) === 0 && (await errores("salpicar")) === 0, { nivel: (await ST()).papel_nivel_mL });
   });
   // de golpe: se derrama de más (rebasa el papel)
-  await reinicia(FILTRO); await vista("verter");
+  await reinicia(FILTRO); await vista("verter"); const r0 = await errores("rebasar_el_papel");
   await grabar("gesto-4-vaso-de-golpe", async () => {
     const pos = await D.llevar("A", "vaso_mezcla"); if (pos) await D.golpe("A", pos, 125);
-    await hastaQue(async () => (await errores("rebasar_el_papel")) > 0, 6000); await foto("gesto-4-vaso-de-golpe"); await D.sube();
+    await hastaQue(async () => (await errores("rebasar_el_papel")) > r0, 6000); await foto("gesto-4-vaso-de-golpe"); await D.sube();
   });
-  anota("vaso · inclinarlo de golpe derrama de más: rebasa el papel, el filtrado sale turbio y se cuenta", (await errores("rebasar_el_papel")) >= 1 && await hastaQue(() => E("filtrado_turbio"), 4000), { aviso: await aviso() });
+  anota("vaso · inclinarlo de golpe derrama de más: rebasa el papel, el filtrado sale turbio y se cuenta", (await errores("rebasar_el_papel")) > r0 && await hastaQue(() => E("filtrado_turbio"), 4000), { aviso: await aviso() });
 }
 
 // ---------------------------------------------------------------- inclinar · el filtrado a la cápsula
@@ -308,7 +309,7 @@ if (va("pinzas")) {
   await reinicia({ tela: "tripie", capsula: "tripie" }); await PON("C", { caliente: 90, sal: 9.4 }); await vista("pinzas");
   { const a = await PC("pinzas"), b = await P("borde"); await D.baja(0, a.x, a.y); await w(50); await D.linea(0, a, b, 16); await D.sube(600); }
   anota("pinzas · arrastrarlas a la cápsula las deja abiertas en el borde (todavía no la sujetan)", (await E("pinzas")) === "junto", { pinzas: await E("pinzas") });
-  await vista("llevar");
+  await foto("gesto-9-pinzas-junto"); await vista("llevar");
   { const c = await P("centro_capsula"); await D.baja(0, c.x - 20, c.y); await w(1200); await D.sube(); }
   anota("pinzas · un solo dedo no aprieta (y la cápsula caliente no se rompe: dice cómo)", (await E("pinzas")) === "junto" && (await E("capsula")) === "tripie" && /dos dedos/.test(await aviso()), { aviso: await aviso() });
   await evalua("document.getElementById('aviso-cerrar')?.click()");

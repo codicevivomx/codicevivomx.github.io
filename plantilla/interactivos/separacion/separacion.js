@@ -185,7 +185,7 @@ const VISTAS = {
   mechero: [[0.31, 0.08, -0.1], [0.3, 0.45, 1], 0.19, 0.2],
   collarin: [[0.22, 0.06, -0.03], [0.2, 0.2, 1], 0.075],
   llave: [[0.40, 0.08, -0.21], [0.05, 1, 0.75], 0.075, 0.08],         // desde arriba: el mango gira en el plano de la mesa
-  pinzas: [[0.3, 0.12, 0.07], [0.15, 0.5, 1], 0.2, 0.21],
+  pinzas: [[0.34, 0.12, 0.07], [0.15, 0.5, 1], 0.2, 0.21],
   azulejo: [[-0.13, 0.12, 0.08], [0.1, 0.5, 1], 0.2, 0.22],
   llevar: [[0.03, 0.1, 0.08], [0.05, 0.75, 1], 0.24, 0.3],          // del tripié al azulejo: las dos cosas a la vista
   residuos: [[0.0, 0.11, -0.09], [0.08, 0.75, 1], 0.17, 0.2],
@@ -577,7 +577,7 @@ function posturaDe(g) {
   if (g.inclina === "papel") return ["pellizcar", mundoDe(pz.papel_pesar, 0.022, 0.002, 0.022)];
   if (g.giro) return ["girar", partes[g.giro === "gas" ? "mechero_llave_palanca" : "mechero_collarin"].getWorldPosition(V3()), THREE.MathUtils.degToRad(g.giro === "gas" ? E.llave : E.collarin)];
   if (PESAS[c]) return ["pellizcar", partes[PESAS[c].nodo].getWorldPosition(V3()).add(V3(0, 0.012, 0))];
-  if (g.pell || g.lleva || c === "pinzas") return ["aros", mundoDe(raices.pinzas, -0.06, 0.005, 0), 0, qPinzas];
+  if (g.pell || g.lleva || c === "pinzas") return ["aros", mundoDe(raices.pinzas, -0.11, 0.005, 0), 0, qPinzas];
   if (c === "agitador") return ["pellizcar", mundoDe(raices.agitador, 0, 0.15, 0)];
   if (c === "anillo") return ["apretar", mundoDe(partes.soporte_anillo, 0.03, 0, 0.11)];
   if (c === "papel_filtro") return ["pellizcar", pz.papel_filtro.getWorldPosition(V3()).add(V3(0, 0.01, 0))];
@@ -771,9 +771,9 @@ function colocarTodo(dt = 0) {
   const pin = raices.pinzas;
   if (E.pinzas === "en_capsula" || E.pinzas === "junto") {
     // junto: abiertas, con las puntas a un lado del borde; en_capsula: cerradas sobre él
-    const cp = cap.position, dir = V3(1, 0, 0.6).normalize(), lejos = E.pinzas === "junto" ? 0.014 : 0;
-    pin.position.set(cp.x + dir.x * (0.04 + 0.085 + lejos), cp.y + 0.032 + lejos * 0.4, cp.z + dir.z * (0.04 + 0.085 + lejos));
-    pin.rotation.set(0, Math.atan2(dir.z, -dir.x) + Math.PI, E.pinzas === "junto" ? -0.04 : -0.12);
+    const lejos = E.pinzas === "junto" ? 0.014 : 0;
+    pin.rotation.set(0, Math.atan2(DIR_PINZAS.z, -DIR_PINZAS.x), E.pinzas === "junto" ? -0.04 : -0.12);      // las puntas (+x) hacia la cápsula; los aros, hacia el alumno
+    pin.position.copy(bordeCapsula()).addScaledVector(DIR_PINZAS, lejos).sub(V3(0.12, 0, 0).applyEuler(pin.rotation));
   } else if (arrastre?.control === "pinzas" && arrastre.punto) { pin.position.copy(arrastre.punto).add(V3(0.085, 0, 0)); pin.rotation.set(0, Math.PI, 0); }
   else { pin.position.copy(LUGAR.pinzas); pin.rotation.set(0, Math.PI, 0); }
   // contenidos
@@ -1271,8 +1271,9 @@ const planoArr = new THREE.Plane(), pArr = V3();
 function puntoEnPlano(ev, y) { rayo(ev); planoArr.set(V3(0, 1, 0), -y); return rc.ray.intersectPlane(planoArr, pArr) ? pArr.clone() : null; }
 function mPorPxVertical(p) { const a = aPantalla(p), b = aPantalla(p.clone().add(V3(0, 0.05, 0))); return 0.05 / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)); }
 function cercaDe(ev, mundo, px) { const p = aPantalla(mundo); return Math.hypot(ev.clientX - p.x, ev.clientY - p.y) <= px; }
+const DIR_PINZAS = V3(0.6, 0, 0.8);
 function bordeCapsula() {           // el punto del borde de la cápsula más cercano a las pinzas (de frente a la derecha)
-  const c = raices.capsula.position; return V3(c.x + 0.034, c.y + 0.03, c.z + 0.02);
+  return raices.capsula.position.clone().addScaledVector(DIR_PINZAS, 0.039).add(V3(0, 0.03, 0));
 }
 let gesto = null, ULTIMO = null;          // ULTIMO: el último gesto soltado (para las pruebas)
 // ---- gestos reales (kit/gestos.js): cada acción con el movimiento de la mano
