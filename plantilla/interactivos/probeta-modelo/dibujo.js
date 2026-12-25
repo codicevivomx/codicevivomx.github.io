@@ -14,7 +14,7 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v)), f1 = (/** @type {numbe
 
 export const conDibujo = () => (/** @type {any} */ P) => {
   const lienzo = P.$("agua"), marcas = P.$("marcas"), app = P.$("app"), Q = crearCalidad({ alCambiar: () => { agua?.calidad(Q.nivel); ajustar(); } });
-  const agua = crearAguaRecipiente(lienzo, { recipiente: RECIPIENTE, figuras, niveles: NIVELES.niveles, nivel: Q.nivel, alListo() { app.dataset.agua = "lista"; listoEn = performance.now(); yo.despierta(); }, alFallar() { app.dataset.agua = "lista"; P.$("sin3d").hidden = false; } });
+  const agua = crearAguaRecipiente(lienzo, { recipiente: RECIPIENTE, figuras, niveles: NIVELES.niveles, nivel: Q.nivel, alListo() { yo.despierta(); }, alFallar() { app.dataset.agua = "lista"; P.$("sin3d").hidden = false; } });
   const quieto = () => document.documentElement.dataset.movimientoReducido === "si" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W = 0, H = 0, k = 40, cam = /** @type {{ x: number, y: number } | null} */ (null), alto = 0, antes = 0, ocupado = 0, desdePaso = 0, reloj = 40, ritmo = 1, listoEn = 0, sucio = true, abierto = false;
   let hueco = { ox: 0, oy: 0, arriba: 0, abajo: 0 }, burbujas = /** @type {any[]} */ ([]), gotas = /** @type {any[]} */ ([]);
@@ -87,7 +87,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
       for (let m = 2; m <= 100; m++) { const y = m * CM_POR_ML; if (!dentro(y) || (m % 10 === 0 && !(dentro(y - 0.3) && dentro(y + 0.3)))) continue; if (m % 10 === 0) d10 += arco(t, y, -1.12, 0.02); else if (m % 5 === 0) d5 += arco(t, y, -1.12, -0.3); else d1 += arco(t, y, -1.12, -0.58); }
       for (let m = 10; m <= 100; m += 10) { const y = m * CM_POR_ML; if (!dentro(y - 0.3) || !dentro(y + 0.3)) continue; const p = px(t.x + 0.14, y, 1.4); cifras += `<text x="${f1(p[0])}" y="${f1(p[1] + k * 0.23)}" font-size="${f1(k * 0.63)}" stroke-width="${f1(k * (liga !== null && Math.abs(liga - m) < 2 ? 0.15 : 0.07))}"${m === 100 ? ` textLength="${f1(k * 0.98)}" lengthAdjust="spacingAndGlyphs"` : ""}>${m}</text>`; }
     }
-    const queda = !agua ? 0 : !agua.listo ? 1 : quieto() ? 0 : 1 - (ahora - listoEn) / 600;      // el boceto se va mientras el agua entra
+    const queda = !agua ? 0 : app.dataset.agua !== "lista" ? 1 : quieto() ? 0 : 1 - (ahora - listoEn) / 600;      // el boceto se va mientras el agua entra
     h = (queda > 0 ? `<g opacity="${queda.toFixed(2)}">${T.map(boceto).join("")}</g>` : "") + `<path class="raya" stroke-width="${f1(k * 0.036)}" d="${d1}"/><path class="raya" stroke-width="${f1(k * 0.044)}" d="${d5}"/><path class="raya" stroke-width="${f1(k * 0.056)}" d="${d10}"/>`;
     T.forEach((t, i) => {
       const lado = T.length > 1 && i ? 1 : -1, nivel = t.c.mL * CM_POR_ML, liga = ligaDe(t.id);
@@ -141,6 +141,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
       ritmo += ((vivo ? 1 : 0) - ritmo) * (1 - Math.exp(-dt * 5)); reloj += dt * ritmo;      // la luz del agua se va quedando quieta; al volver sigue donde iba, sin brincar
       if (nuevo) { cam = { x: m.x, y: m.y }; k = m.k; alto = P.E.ojos; } else { const c = /** @type {any} */ (cam), a = 1 - Math.exp(-dt * (app.dataset.calma ? 2.2 : 5)), b = 1 - Math.exp(-dt * (P.motores.mano?.enOjo ? 22 : 4)); c.x += (m.x - c.x) * a; c.y += (m.y - c.y) * a; k += (m.k - k) * a; alto += (P.E.ojos - alto) * b; }
       mueve(dt, T);
+      const lista = !agua || agua.listoPara(T.map((t) => FIGURA[t.c.figura])); if (lista !== (app.dataset.agua === "lista")) { if (lista) { app.dataset.agua = "lista"; listoEn = ahora; } else delete app.dataset.agua; }
       agua?.dibuja({ centro: [hueco.ox, hueco.oy], k, dist: OJO_CM, t: quieto() ? 40 : reloj, ojo: [/** @type {any} */ (cam).x, /** @type {any} */ (cam).y], alto, recipientes: T.map((t) => ({ x: t.x, nivel: t.c.mL * CM_POR_ML, tipo: FIGURA[t.c.figura], y: t.c.y, ola: ola(t.id).o, giro: t.c.giro })),
         burbujas: burbujas.filter((b) => b.y < O().COSAS[b.id].mL * CM_POR_ML - b.r).map((b) => ({ ...b, en: T.findIndex((t) => t.id === b.id) })) });
       pinta(T, v, ahora); Q.cuadro?.(ahora);
