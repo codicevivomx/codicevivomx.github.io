@@ -37,21 +37,21 @@ export async function crearVestidor({ renderer = null, cargador, quieto = false,
   for (const id of IDS) {
     const P = PERSONAS[id], recoge = P.pelo !== "corto", al = crearAlumno(gltf, { ...P, extras: [...(P.extras || []).filter((x) => x !== "goggles"), ...(recoge ? [`pelo_suelto_${P.pelo}`, `pelo_atado_${P.pelo}`] : []), "goggles", "bata"] });
     const g = new THREE.Group(); g.scale.setScalar(P.alto); g.add(al.grupo); escena.add(g);
-    const a = { id, al, g, recoge, silla: null, y0: 0, sienta: id === "corto" || id === "chongo", sentado: id === "corto" || id === "chongo" ? 1 : 0, giro: 0, vg: 0, metaGiro: 0, estado: "platica", desde: 0, hechos: {}, viaje: null, fase: 0, rapidez: 1 };
+    const a = { id, al, g, recoge, silla: null, y0: 0, sienta: id === "corto" || id === "chongo", sentado: id === "corto" || id === "chongo" ? 1 : 0, giro: 0, vg: 0, metaGiro: 0, estado: "platica", t: 0, hechos: {}, viaje: null, fase: 0, rapidez: 1 };
     const nuca = V(0, P.pelo === "chongo" ? 0.93 : 0.74, P.pelo === "chongo" ? -0.04 : -0.15), Z = { goggles: pieza(V(0, 0.75, 0.12)) }; if (recoge) { Z[`pelo_suelto_${P.pelo}`] = pieza(P.pelo === "rizos" ? V(0, 0.9, 0.06) : nuca); Z[`pelo_atado_${P.pelo}`] = pieza(P.pelo === "rizos" ? V(0, 0.80, 0) : nuca); }
-    a.viste = { uBata: { value: 0 }, uManga: { value: new THREE.Vector2(9, 9) }, uCierra: { value: 0 } }; al.viste = a.viste; const ponte = crearAspecto(al, aspecto, luz, a.viste, Z); ponte(); for (const n in al.mallas) for (const m of al.mallas[n]) m.userData.alumno = al;
+    a.viste = { uBata: { value: 0 }, uManga: { value: new THREE.Vector2(9, 9) }, uCierra: { value: 0 }, uAsiento: { value: id === "corto" ? 0.256 : 0 } }; al.viste = a.viste; const ponte = crearAspecto(al, aspecto, luz, a.viste, Z); ponte(); for (const n in al.mallas) for (const m of al.mallas[n]) m.userData.alumno = al;
     const suelta = (n) => { const m = al.mallas[n][1], E = Z[n]; return { E, k: 1, pon(k) { E.uK.value = k * (n === "pelo_atado_rizos" ? 1.1 : 1); m.visible = k > 0.03; }, ver(si) { m.visible = si; } }; };      // la diadema va por fuera de los rizos, no hundida entre ellos
-    if (recoge) { a.suelto = suelta(`pelo_suelto_${P.pelo}`); a.atado = suelta(`pelo_atado_${P.pelo}`); } a.lentes = suelta("goggles"); a.puesta = al.mallas.bata[1]; a.bata = crearBata(al, a.puesta, ponte.suelta());
+    if (recoge) { a.suelto = suelta(`pelo_suelto_${P.pelo}`); a.atado = suelta(`pelo_atado_${P.pelo}`); } a.lentes = suelta("goggles"); a.puesta = al.mallas.bata[1]; a.bata = crearBata(al, a.puesta, ponte.suelta()); a.bata.E.asiento = a.viste.uAsiento.value;
     if (id === "corto") {      // su silla, la misma del salón; las ruedas giran con lo que avanza
       const neg = "#2f3947", az = "#3D7DE0", metal = "#b9c6d3", rueda = (x) => [pinta(new THREE.TorusGeometry(0.158, 0.011, 10, 44).rotateY(Math.PI / 2).translate(x, 0, 0), neg), pinta(new THREE.TorusGeometry(0.128, 0.0045, 8, 36).rotateY(Math.PI / 2).translate(x * 1.09, 0, 0), metal), ...Array.from({ length: 9 }, (_, i) => { const q = i * Math.PI * 2 / 9; return palo(V(x, 0, 0), V(x, 0.152 * Math.cos(q), 0.152 * Math.sin(q)), 0.0026, "#cfdae4", 6); }), pinta(new THREE.CylinderGeometry(0.02, 0.02, 0.022, 16).rotateZ(Math.PI / 2).translate(x, 0, 0), az)];
       a.silla = new THREE.Group(); g.add(a.silla); a.ruedas = LADOS.map((s) => { const r = new THREE.Group(); r.position.set(0, 0.169, -0.035); arma(r, rueda(s * 0.158)); a.silla.add(r); return r; });
       arma(a.silla, [caja(0, 0.236, 0.0, 0.25, 0.026, 0.2, neg), caja(0, 0.37, -0.128, 0.24, 0.2, 0.018, az), ...LADOS.flatMap((s) => [palo(V(s * 0.125, 0.24, -0.128), V(s * 0.125, 0.5, -0.14), 0.008, metal, 12), palo(V(s * 0.125, 0.5, -0.14), V(s * 0.125, 0.505, -0.19), 0.011, neg, 12), palo(V(s * 0.11, 0.236, 0.1), V(s * 0.075, 0.05, 0.19), 0.007, metal, 12), caja(s * 0.06, 0.044, 0.2, 0.09, 0.012, 0.09, neg), pinta(new THREE.TorusGeometry(0.026, 0.009, 8, 18).rotateY(Math.PI / 2).translate(s * 0.115, 0.035, 0.12), neg)])]);
     }
-    a.actor = crearActor(al, { sigue: () => ({ nombre: "vive", dura: 1e9 }), vive(actor, _s, _m, M) { a.actor ||= actor; G.vive(a, T - a.desde, M, T); } }, { semilla: 2 + 3.3 * IDS.indexOf(id), fase: IDS.indexOf(id) * 0.7 }); A[id] = a; desviste(a);
+    a.actor = crearActor(al, { sigue: () => ({ nombre: "vive", dura: 1e9 }), vive(actor, _s, _m, M) { a.actor ||= actor; G.vive(a, a.t, M, T); } }, { semilla: 2 + 3.3 * IDS.indexOf(id), fase: IDS.indexOf(id) * 0.7 }); A[id] = a; desviste(a);
   }
 
   // ---------------------------------------------------------------- mandos
-  const pasa = (a, estado) => { a.estado = estado; a.desde = T; a.dt0 = 0; };
+  const pasa = (a, estado) => { a.estado = estado; a.t = 0; a.rapidez = 1; };
   function lentesPuestos(a, si) { a.lentes.ver(si); a.lentes.on = si; a.al.uniformes.uRasgos.value.z = si ? 1 : 0; if (a.al.mallas.lentes) a.al.mallas.lentes[1].visible = !si; }
   function desviste(a) { a.hechos = {}; a.suelto?.pon(1); a.atado?.pon(0); lentesPuestos(a, false); G.sinBata(a); }
   function viste(a) { a.hechos = { pelo: 1, bata: 1, lentes: 1 }; a.suelto?.pon(0); a.atado?.pon(1); lentesPuestos(a, true); a.lentes.E.uMueve.value.set(0, 0, 0); G.conBata(a); }
@@ -83,15 +83,15 @@ export async function crearVestidor({ renderer = null, cargador, quieto = false,
   function ojo(a, fuera = V()) { fuera.set(0.0555 - 0.0045, 0.1335 - 0.0055, 0.149).applyQuaternion(a.al.mundo.cabeza).add(a.al.donde.cabeza); return a.g.localToWorld(fuera); }
   const p0 = V(), p1 = V();
   function camina(a, dt) {
-    const v = a.viaje, frena = Math.min(1, (v.largo - v.s) / 0.28 + 0.12), arranca = a.sienta && !a.silla ? limitar((T - a.desde - 0.45) / 0.35) : 1; v.v += ((a.silla ? 0.95 : 0.88) * frena * arranca * a.rapidez - v.v) * (1 - Math.exp(-dt * 7)); const antes = v.s; v.s = Math.min(v.largo, v.s + v.v * dt); a.g.position.copy(v.c.getPointAt(v.s / v.largo)); v.c.getTangentAt(Math.min(1, v.s / v.largo), p1);
+    const v = a.viaje, frena = Math.min(1, (v.largo - v.s) / 0.28 + 0.12), arranca = a.sienta && !a.silla ? limitar((a.t - 0.45) / 0.35) : 1; v.v += ((a.silla ? 0.95 : 0.88) * frena * arranca - v.v) * (1 - Math.exp(-dt * 7)); const antes = v.s; v.s = Math.min(v.largo, v.s + v.v * dt); a.g.position.copy(v.c.getPointAt(v.s / v.largo)); v.c.getTangentAt(Math.min(1, v.s / v.largo), p1);
     const rumbo = Math.atan2(p1.x, p1.z), queda = v.largo - v.s, da = (x) => Math.atan2(Math.sin(x), Math.cos(x)); a.metaGiro = a.giro + da((queda < 0.26 ? v.giro : arranca > 0 ? rumbo : a.giro) - a.giro); a.fase += (v.s - antes) / 0.30 * Math.PI; if (a.ruedas) for (const r of a.ruedas) r.rotation.x += (v.s - antes) / 0.169 / PERSONAS[a.id].alto;
     if (queda < 0.004) { a.viaje = null; a.metaGiro = a.giro + da(v.giro - a.giro); }
   }
   function paso(dt, cam) {
     camara = cam; T += dt; L.paso(dt, cam); luz.uSolV.value.copy(SOL).transformDirection(cam.matrixWorldInverse);
     for (const id of IDS) {
-      const a = A[id]; if (a.viaje) camina(a, dt); if (!a.silla) a.sentado = mezcla(a.sentado, a.sienta && !a.viaje && Math.hypot(a.g.position.x - CASA[id][0], a.g.position.z - CASA[id][1]) < 0.02 && modoAhora !== "prepara" ? 1 : a.sienta && (a.estado !== "va" || T - a.desde > 0.08) && modoAhora === "prepara" && a.estado !== "platica" ? 0 : a.sentado, 1 - Math.exp(-dt * 6));
-      for (let r = dt; r > 0; r -= 0.008) { const h = Math.min(r, 0.008); a.vg += (62 * (a.metaGiro - a.giro) - 14 * a.vg) * h; a.giro += a.vg * h; } a.g.rotation.y = a.giro; a.g.updateMatrixWorld(true); a.actor.avanzar(dt, null); G.tras(a, T - a.desde, dt);
+      const a = A[id], dl = dt * a.rapidez; a.t += dl; if (a.viaje) camina(a, dl); if (!a.silla) a.sentado = mezcla(a.sentado, a.sienta && !a.viaje && Math.hypot(a.g.position.x - CASA[id][0], a.g.position.z - CASA[id][1]) < 0.02 && modoAhora !== "prepara" ? 1 : a.sienta && (a.estado !== "va" || a.t > 0.08) && modoAhora === "prepara" && a.estado !== "platica" ? 0 : a.sentado, 1 - Math.exp(-dt * 6));
+      for (let r = dl; r > 0; r -= 0.008) { const h = Math.min(r, 0.008); a.vg += (62 * (a.metaGiro - a.giro) - 14 * a.vg) * h; a.giro += a.vg * h; } a.g.rotation.y = a.giro; a.g.updateMatrixWorld(true); a.actor.avanzar(dl, null); G.tras(a, a.t, dl);
     }
   }
   modo("elige", null);

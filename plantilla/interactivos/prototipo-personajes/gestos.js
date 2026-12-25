@@ -33,8 +33,8 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
 
   // ---------------------------------------------------------------- la bata
   const estado = (a) => (a.tela ||= { pos: V(), antes: V(), vel: V(), mece: V(), vm: V(), cola: V(), vc: V(), cad: V(), cadAntes: V(), con: "gancho", suelto: 0, giro: 0 });
-  function sinBata(a) { const E = a.bata.E, S = estado(a); a.puesta.visible = false; a.viste.uBata.value = 0; a.viste.uManga.value.set(9, 9); a.viste.uCierra.value = 0; S.con = "gancho"; S.nuevo = true; Object.assign(E, { junta: 1, ancho: 1, cierra: 0, fin: 0 }); for (const l of ["i", "d"]) { E.abre[l] = 0; E.puesta[l] = 0; E.d[l] = LARGO; E.entra[l] = 0; } a.bata.malla.visible = false; }
-  function conBata(a) { a.bata.malla.visible = false; a.puesta.visible = true; a.viste.uBata.value = 1; a.viste.uManga.value.set(-9, -9); a.viste.uCierra.value = 1; estado(a).con = "cuerpo"; }
+  function sinBata(a) { const E = a.bata.E, S = estado(a); a.actor.firme = 1; E.baja = E.recarga = 0; E.toma.i.k = E.toma.d.k = 0; a.puesta.visible = false; a.viste.uBata.value = 0; a.viste.uManga.value.set(9, 9); a.viste.uCierra.value = 0; S.con = "gancho"; S.nuevo = true; Object.assign(E, { junta: 1, ancho: 1, cierra: 0, fin: 0 }); for (const l of ["i", "d"]) { E.abre[l] = 0; E.puesta[l] = 0; E.d[l] = LARGO; E.entra[l] = 0; } a.bata.malla.visible = false; }
+  function conBata(a) { a.actor.firme = 1; a.bata.malla.visible = false; a.puesta.visible = true; a.viste.uBata.value = 1; a.viste.uManga.value.set(-9, -9); a.viste.uCierra.value = 1; estado(a).con = "cuerpo"; }
 
   function bata(a, t, P) {
     const E = a.bata.E, S = estado(a), H = gancho(a, v2).clone(), sil = !!a.silla;
@@ -47,9 +47,10 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
 
     // ---- mano derecha: descuelga, pasa la bata a la izquierda, entra por su manga y luego sostiene la orilla
     const D = (k, f) => hacia(P, -1, k, f), I = (k, f) => hacia(P, 1, k, f), pin = MANO.pinza, casi = { ...MANO.pinza, ind: 0.25, med: 0.35, pul: 0.35, abre: 0.3 }, y0 = a.y0;
-    const ALTA = [0.86, 0.42, 0.18], ARR = [0.1, 0.35, 1], FR = v.set(-0.180, 0.585 + y0, 0.120).clone();      // la sostiene a su derecha, de canto: nunca le tapa el cuerpo ni la cara
-    D(entre(t, 0.35, 0.85), () => pellizca(P, -1, v.copy(H).add(v3.set(0.035, 0.012, 0.045)), ALTA, ARR, casi, [0.6, -0.8, 0.1], 0.12));
-    D(entre(t, 0.8, B.llega - 0.03), () => pellizca(P, -1, H, ALTA, ARR, t > B.llega - 0.06 ? pin : casi, [0.6, -0.8, 0.1], 0.16));
+    const toma = (l, x, y, z, k) => { const T = E.toma[de(l)]; T.k = k; T.p.set(x * l, y, z); }; E.toma.i.k = E.toma.d.k = 0; a.actor.firme = 1.9;
+    const ALTA = [0.86, 0.42, 0.18], ARR = [0.1, 0.35, 1], FR = V(-0.180, 0.585 + y0, 0.120);      // la sostiene a su derecha, de canto: nunca le tapa el cuerpo ni la cara
+    D(entre(t, 0.28, 0.72), () => pellizca(P, -1, v.copy(H).add(v3.set(0.035, 0.012, 0.045)), ALTA, ARR, casi, [0.6, -0.8, 0.1], 0.12));
+    D(entre(t, 0.66, 0.90), () => pellizca(P, -1, H, ALTA, ARR, t > B.llega - 0.10 ? pin : casi, [0.6, -0.8, 0.1], 0.16));
     D(entre(t, B.llega + 0.1, B.sale), () => pellizca(P, -1, v.copy(H).add(v3.set(0.05, 0.055, 0.05)), [0.78, 0.45, 0.42], ARR, pin, [0.7, -0.7, 0], 0.2));
     D(entre(t, B.sale - 0.05, B.frente), () => pellizca(P, -1, FR, [0.05, 0.62, 0.78], [0.75, 0.5, -0.2], pin, [0.9, -0.5, -0.4], 0.08));
     // la mano baja a la sisa y desde ahí se estira: la tela le corre por el brazo
@@ -57,15 +58,17 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
       D(entre(t, B.entra1, B.sale1), () => brazo(a, P, -1, [0.205, 0.500, 0.205], [0.25, -0.12, 0.95], [0.35, 0.92, 0], t < B.sale1 - 0.1 ? MANO.puno : MANO.abierta, [0.75, -0.65, -0.2], 0.12)); }
     D(entre(t, B.sale1 + 0.1, B.atras), () => brazo(a, P, -1, [0.095, 0.50, 0.165], [-0.45, 0.70, 0.45], [0.6, 0.2, 0.75], pin, [0.95, -0.35, 0.05], 0.06));
     // ---- mano izquierda: recibe el cuello, lo pasa por el hombro, busca su manga por atrás
-    const cuello = v2.copy(FR).lerp(v3.set(-0.110, 0.628 + y0, 0.062), entre(t, B.entra1 + 0.1, B.sale1)).lerp(v3.set(-0.075, 0.640 + y0, 0.045), entre(t, B.sale1 - 0.05, B.sale1 + 0.35)).clone();
+    const cuello = v2.copy(FR).lerp(v3.set(-0.115, 0.618 + y0, 0.095), entre(t, B.entra1 + 0.1, B.sale1 + 0.05)).clone();
     I(entre(t, B.sale + 0.05, B.frente - 0.12), () => pellizca(P, 1, cuello, [-0.80, 0.45, 0.30], [0.3, 0.2, 0.9], t > B.frente - 0.2 ? pin : casi, [0.75, -0.6, 0.35], 0.06));
-    if (t > B.sale1 + 0.35) { I(entre(t, B.sale1 + 0.35, B.entra2 - 0.06), () => { const h = v.copy(a.bata.hueco.i); pellizca(P, 1, h, [0.15, -0.62, -0.72], [0.9, 0.2, -0.2], MANO.puno, [0.75, 0.05, -0.7], 0.04); });
+    // suelta el cuello cuando la bata ya se sostiene en el otro hombro, abre el brazo por fuera y busca la manga atrás
+    if (t > B.sale1 + 0.16) { I(entre(t, B.sale1 + 0.16, B.sale1 + 0.46), () => brazo(a, P, 1, [0.195, 0.500, 0.105], [0.10, 0.10, 0.99], [0.6, 0.8, 0], MANO.suelta, [0.95, -0.2, -0.3], 0.05));
+      I(entre(t, B.sale1 + 0.38, B.entra2 - 0.08), () => { const h = v.copy(a.bata.hueco.i); pellizca(P, 1, h, [-0.22, -0.48, -0.84], [0.9, 0.1, -0.3], MANO.puno, [0.9, 0.15, -0.55], 0.04); });
       I(entre(t, B.entra2, B.entra2 + 0.45), () => brazo(a, P, 1, [0.225, 0.355, -0.085], [0.30, -0.90, -0.15], [0.9, 0.2, -0.1], MANO.puno, [0.6, 0.0, -0.9], 0.02)); I(entre(t, B.entra2 + 0.35, B.sale2), () => brazo(a, P, 1, [0.245, 0.465, 0.155], [0.35, -0.20, 0.90], [0.3, 0.95, 0], t < B.sale2 - 0.1 ? MANO.puno : MANO.abierta, [0.75, -0.65, -0.2], 0.10)); }
     // ---- las dos: jalan las solapas, acomodan el cuello y abrochan de arriba abajo
-    if (t > B.sale2) { const k = entre(t, B.sale2, B.sale2 + 0.25), jala = Math.sin(limitar((t - B.sale2 - 0.2) / 0.5) * Math.PI), i = B.botones.findLastIndex((x) => t > x - 0.12), n = B.botones.length, alto = [0.505, 0.445, 0.385], aprieta = i >= 0 ? Math.sin(limitar((t - B.botones[i]) / 0.28) * Math.PI) : 0;
-      for (const l of LADOS) { hacia(P, l, k, () => { a.bata.punto(0.040 * l, 0.545 + 0.018 * jala, 0.088, v); pellizca(P, l, v.add(v3.set(0, 0, 0.010 + 0.018 * jala)), [-0.42, 0.80, -0.25], [0.55, 0.15, 0.85], pin, [0.95, -0.35, 0.15], 0.10 + 0.22 * jala); });
-        if (i >= 0) hacia(P, l, entre(t, B.botones[0] - 0.12, B.botones[0] + 0.05), () => { const y = mezcla(alto[Math.max(0, i - 1)], alto[i], entre(t, B.botones[i] - 0.12, B.botones[i] + 0.04)); a.bata.punto(0.016 * l, y, 0.108, v); pellizca(P, l, v.add(v3.set(0.004 * l, 0.004 * (l > 0 ? aprieta : -aprieta), 0.012)), [-0.80, 0.30, -0.20], [0.35, 0.30, 0.90], pin, [0.95, -0.30, 0.1], 0.04); });
-        hacia(P, l, entre(t, B.fin - 0.5, B.fin - 0.1), () => brazo(a, P, l, [0.150, 0.345, 0.075], [-0.05, -0.92, 0.35], [0.95, 0.05, 0.1], MANO.suelta, [0.6, -0.2, -0.8])); }
+    if (t > B.sale2) { const k = entre(t, B.sale2 - 0.05, B.sale2 + 0.28), jala = Math.sin(limitar((t - B.sale2 - 0.2) / 0.5) * Math.PI), i = B.botones.findLastIndex((x, j) => t > x - (j ? 0.12 : 0.24)), n = B.botones.length, alto = [0.505, 0.445, 0.385], aprieta = i >= 0 ? Math.sin(limitar((t - B.botones[i]) / 0.28) * Math.PI) : 0;
+      for (const l of LADOS) { hacia(P, l, k, () => { a.bata.punto(0.040 * l, 0.545 + 0.018 * jala, 0.088, v); toma(l, 0.040, 0.545, 0.088, entre(t, B.sale2 + 0.26, B.sale2 + 0.38) * (1 - entre(t, B.botones[0] - 0.2, B.botones[0] - 0.08))); pellizca(P, l, v.add(v3.set(0, 0, 0.004 + 0.018 * jala)), [-0.42, 0.80, -0.25], [0.55, 0.15, 0.85], pin, [0.95, -0.35, 0.15], 0.10 + 0.22 * jala); });
+        if (i >= 0) hacia(P, l, entre(t, B.botones[0] - 0.24, B.botones[0] - 0.04), () => { const y = mezcla(alto[Math.max(0, i - 1)], alto[i], entre(t, B.botones[i] - 0.12, B.botones[i] + 0.04)); a.bata.punto(0.016 * l, y, 0.108, v); if (t > B.botones[0] - 0.06) toma(l, 0.016, y, 0.108, entre(t, B.botones[0] - 0.04, B.botones[0] + 0.05) * (1 - entre(t, B.fin - 0.55, B.fin - 0.45))); pellizca(P, l, v.add(v3.set(0.004 * l, 0.004 * (l > 0 ? aprieta : -aprieta), 0.004)), [-0.80, 0.30, -0.20], [0.35, 0.30, 0.90], pin, [0.95, -0.30, 0.1], 0.04); });
+        hacia(P, l, entre(t, B.fin - 0.5, B.fin - 0.1), () => (sil ? brazo(a, P, l, [0.115, 0.400, 0.13], [-0.1, -0.2, 0.95], [0.25, 0.95, 0], MANO.suelta) : brazo(a, P, l, [0.165, 0.345, 0.075], [-0.05, -0.92, 0.35], [0.95, 0.05, 0.1], MANO.suelta, [0.6, -0.2, -0.8]))); }
       S.i = i; void n; }
   }
   /** La tela, después de mover el cuerpo: cuelga de lo que la sostiene y llega un poquito tarde. */
@@ -77,9 +80,9 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
     if (en) {
       const pd = pellizco(a, -1, v2), k = entre(t, B.llega + 0.05, B.llega + 0.18); E.pos.lerp(pd, k); if (t > B.llega + 0.12 && !S.jalon) { S.jalon = true; L.empuja(0.55, 0.16); }
       const pi = pellizco(a, 1, v4); E.pos.lerp(pi, entre(t, B.frente - 0.15, B.frente + 0.1)); const cu = a.al.mundo.pecho, nuca = v2.set(0, 0.628, -0.052).sub(a.al.reposo.pecho).applyQuaternion(cu).add(a.al.donde.pecho);
-      const pasa = entre(t, B.sale1 + 0.12, B.atras); if (pasa > 0) { const ang = mezcla(Math.atan2(E.pos.x, E.pos.z), -Math.PI, pasa); if (!S.r0) S.r0 = 1; const r = mezcla(Math.hypot(E.pos.x - nuca.x, E.pos.z), 0.075, Math.min(1, pasa * 2)); E.pos.set(mezcla(Math.sin(ang) * r, nuca.x, pasa ** 3), mezcla(E.pos.y, nuca.y + 0.012 * Math.sin(pasa * Math.PI), pasa), mezcla(Math.cos(ang) * r, nuca.z, pasa ** 3)); }
-      giro = mezcla(mezcla(yaw, 1.50, entre(t, B.sale - 0.1, B.frente)), 1.15, entre(t, B.entra1, B.sale1)); giro = mezcla(giro, 0, entre(t, B.sale1, B.atras)) + a.actor.X.cuerpo.gira * entre(t, B.sale1, B.atras);
-      E.junta = 1 - 0.25 * entre(t, B.sale, B.frente) - 0.75 * entre(t, B.entra1 + 0.3, B.atras); E.entra.d = entre(t, B.entra1 - 0.10, B.entra1 + 0.06); E.d.d = LARGO * (1 - entre(t, B.entra1, B.sale1 + 0.1)); E.entra.i = entre(t, B.entra2 - 0.10, B.entra2 + 0.06); E.d.i = LARGO * (1 - entre(t, B.entra2, B.sale2)); E.puesta.d = entre(t, B.sale1 + 0.05, B.atras); E.puesta.i = entre(t, B.entra2 + 0.35, B.sale2 + 0.1);
+      const pasa = entre(t, B.sale1 + 0.12, B.atras); let rodea = 0; if (pasa > 0) { const ang = mezcla(Math.atan2(E.pos.x, E.pos.z), -Math.PI, pasa); if (!S.r0) S.r0 = 1; const r = mezcla(Math.hypot(E.pos.x - nuca.x, E.pos.z), 0.125, Math.min(1, pasa * 2)); E.pos.set(mezcla(Math.sin(ang) * r, nuca.x, pasa ** 3), mezcla(E.pos.y, nuca.y + 0.012 * Math.sin(pasa * Math.PI), pasa), mezcla(Math.cos(ang) * r, nuca.z, pasa ** 3)); rodea = ang + Math.PI; }      // siempre de cara a la espalda: así el lado suelto viene detrás y nunca cruza por enfrente
+      giro = mezcla(mezcla(yaw, 1.50, entre(t, B.sale - 0.1, B.frente)), 1.75, entre(t, B.entra1, B.sale1)); if (pasa > 0) giro = mezcla(giro, rodea + a.actor.X.cuerpo.gira * pasa, entre(t, B.sale1 + 0.12, B.sale1 + 0.34));
+      E.junta = 1 - 0.25 * entre(t, B.sale, B.frente) - 0.75 * entre(t, B.entra1 + 0.3, B.atras); E.entra.d = entre(t, B.entra1 - 0.10, B.entra1 + 0.06); E.d.d = LARGO * (1 - entre(t, B.entra1, B.sale1 + 0.1)); E.entra.i = entre(t, B.entra2 - 0.10, B.entra2 + 0.06); E.d.i = LARGO * (1 - entre(t, B.entra2, B.sale2)); E.recarga = entre(t, B.sale1 + 0.02, B.sale1 + 0.32); E.baja = entre(t, B.sale1 + 0.1, B.atras) * (1 - entre(t, B.entra2 + 0.25, B.sale2)); for (const l of LADOS) if (E.toma[de(l)].k) pellizco(a, l, E.toma[de(l)].a); E.puesta.d = entre(t, B.sale1 + 0.05, B.atras); E.puesta.i = entre(t, B.entra2 + 0.35, B.sale2 + 0.1);
       const c = S.i === undefined ? 0 : B.botones.reduce((s, b) => s + entre(t, b, b + 0.26) / 3, 0); E.cierra = c; const ab = entre(t, B.sale - 0.1, B.entra1) * (1 - 0.55 * entre(t, B.sale2, B.hombros)) * (1 - entre(t, B.botones[0] - 0.1, B.botones[1])); E.abre.i = E.abre.d = ab; E.fin = entre(t, B.fin - 0.35, B.fin - 0.05);
       a.viste.uBata.value = entre(t, B.sale1, B.sale2); a.viste.uManga.value.set(E.entra.i > 0.9 ? (E.d.i < 0.004 ? -9 : E.d.i) : 9, E.entra.d > 0.9 ? (E.d.d < 0.004 ? -9 : E.d.d) : 9);
     }

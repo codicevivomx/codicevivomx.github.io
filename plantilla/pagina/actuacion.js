@@ -31,7 +31,7 @@ export function crearActor(alumno, acto, { semilla = 1, fase = 0 } = {}) {
   (function junta(m, x, b, peso, camino) {
     for (const k in x) {
       const p = PESO[k] || peso, v = x[k];
-      if (typeof v === "number") canales.push({ m, x, b, k, v: 0, w: (/^mira/.test(k) ? PESO.mira : p)[0], z: (/^mira/.test(k) ? PESO.mira : p)[1] });
+      if (typeof v === "number") canales.push({ m, x, b, k, v: 0, brazo: camino.startsWith("brazo"), w: (/^mira/.test(k) ? PESO.mira : p)[0], z: (/^mira/.test(k) ? PESO.mira : p)[1] });
       else junta(m[k], v, b[k], p, camino + k);
     }
   })(meta, X, base, PESO.cuerpo, "");
@@ -54,8 +54,8 @@ export function crearActor(alumno, acto, { semilla = 1, fase = 0 } = {}) {
       meta.cara.miraX = mira.x; meta.cara.miraY = mira.y;
     }
     if (primera) { primera = false; for (const c of canales) c.x[c.k] = c.m[c.k]; }
-    const pasos = Math.max(1, Math.ceil(dt * 120 - 1e-6)), h = dt / pasos;
-    for (let i = 0; i < pasos; i++) for (const c of canales) { c.v += (c.w * c.w * (c.m[c.k] - c.x[c.k]) - 2 * c.z * c.w * c.v) * h; c.x[c.k] += c.v * h; }
+    const pasos = Math.max(1, Math.ceil(dt * 120 - 1e-6)), h = dt / pasos, firme = A.firme || 1;      // firme: los brazos llegan más pronto (cuando la mano tiene que tocar algo)
+    for (let i = 0; i < pasos; i++) for (const c of canales) { const w = c.brazo ? c.w * firme : c.w; c.v += (w * w * (c.m[c.k] - c.x[c.k]) - 2 * c.z * w * c.v) * h; c.x[c.k] += c.v * h; }
     // lo que siempre está vivo, encima de la actuación
     const P = X, f = 0.23 + 0.03 * azar(semilla + 5), aire = Math.sin(t * f * Math.PI * 2 + semilla * 2 + 0.6 * ruido(t * 0.2, semilla)), guarda = [P.cuerpo.aire, P.cuerpo.y, P.cabeza.x, P.cabeza.z, P.cara.cierreI, P.cara.cierreD, P.brazoI.hombro, P.brazoD.hombro, P.copete.x, P.copete.z, P.cuerpo.ladea];
     P.cuerpo.aire += aire; P.brazoI.hombro += 0.045 * aire; P.brazoD.hombro += 0.045 * aire; P.cuerpo.y += 0.0012 * aire; const suelto = momento.suelto ?? 1;

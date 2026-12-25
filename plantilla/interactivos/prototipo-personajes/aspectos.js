@@ -2,7 +2,7 @@
 // Mismo modelo, misma pose y misma luz: solo cambia cómo se pinta. Pide alumnos-textura.glb (generador con ASPECTOS=1), que trae hacia
 // dónde corre el cabello y qué pieza de tela es cada parte. Todo se calcula en la posición de reposo: la textura no resbala al moverse.
 import * as THREE from "three";
-import { CIERRA } from "./bata.js";
+import { CIERRA, ASIENTO } from "./bata.js";
 
 export const ASPECTOS = { mano: { n: 0, nombre: "Hecha a mano" }, pincel: { n: 1, nombre: "A pincel" }, plasti: { n: 2, nombre: "Plastilina" } };
 
@@ -130,11 +130,11 @@ export function crearAspecto(al, aspecto, luz, viste = null, piezas = {}) {
 }
 function material(al, aspecto, luz, viste, pieza, clase) {
   const m = new THREE.MeshPhysicalMaterial({ roughness: 0.8, metalness: 0, sheen: 1, clearcoat: 1, clearcoatRoughness: 0.06, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, envMapIntensity: luz.ambiente ?? 1 });
-  const U = al.uniformes, u = { uPaleta: U.uPaleta, uIris: U.uIris, uOjos: U.uOjos, uCejas: U.uCejas, uBoca: U.uBoca, uGesto: U.uGesto, uRasgos: U.uRasgos, uSolV: luz.uSolV, uSolC: luz.uSolC, uFondo: luz.uFondo, uBata: { value: al.mallas.bata ? 1 : 0 }, uManga: { value: new THREE.Vector2().setScalar(al.mallas.bata ? -9 : 9) }, uCierra: { value: 0 }, ...viste, ...pieza };
+  const U = al.uniformes, u = { uPaleta: U.uPaleta, uIris: U.uIris, uOjos: U.uOjos, uCejas: U.uCejas, uBoca: U.uBoca, uGesto: U.uGesto, uRasgos: U.uRasgos, uSolV: luz.uSolV, uSolC: luz.uSolC, uFondo: luz.uFondo, uBata: { value: al.mallas.bata ? 1 : 0 }, uManga: { value: new THREE.Vector2().setScalar(al.mallas.bata ? -9 : 9) }, uCierra: { value: 0 }, uAsiento: { value: 0 }, ...viste, ...pieza };
   m.defines.ASPECTO = ASPECTOS[aspecto].n; if (clase) m.defines[clase] = 1; m.customProgramCacheKey = () => "aspecto" + aspecto + clase;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = "attribute vec4 color; varying vec3 vP, vNr; varying vec4 vC; varying vec2 vH; uniform float uBata, uCierra;\n#ifdef PIEZA\nuniform vec3 uAncla, uMueve; uniform float uK;\n#endif\n#ifdef SUELTA\nattribute vec3 reposo;\n#endif\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+    s.vertexShader = "attribute vec4 color; varying vec3 vP, vNr; varying vec4 vC; varying vec2 vH; uniform float uBata, uCierra, uAsiento;\n#ifdef PIEZA\nuniform vec3 uAncla, uMueve; uniform float uK;\n#endif\n#ifdef SUELTA\nattribute vec3 reposo;\n#endif\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
   vP = position; vNr = normal; vC = color; vH = uv; { float q = color.r * 255. / 16.; if (q > 1.5 && q < 2.5 && position.y > .30 && position.y < .68) transformed -= normal * .010 * uBata; }
 #ifdef SUELTA
   vP = reposo;
@@ -144,6 +144,9 @@ function material(al, aspecto, luz, viste, pieza, clase) {
 #endif
 #ifdef ABOTONA
   ${CIERRA}
+#endif`).replace("#include <skinning_vertex>", `#include <skinning_vertex>
+#ifdef ABOTONA
+  if (int(color.b * 255. / 16. + .5) != 4) ${ASIENTO}
 #endif`);
     const mete = (t, a, b) => { if (!t.includes(a)) throw new Error("three cambió: falta " + a); return t.replace(a, b); }; let f = s.fragmentShader;
     f = mete(f, "void main() {", COMUN + "\nvoid main() {\n  if (int(vC.b * 255. / 16. + .5) == 1) { vec3 q = vec3(abs(vP.x), vP.yz), B = q - vec3(.094, .562, -.004); float t = max(dot(B, vec3(.5, -.866, 0.)), .132 + dot(B - vec3(.066, -.1143, 0.), vec3(.364, -.910, .243)) * step(.128, dot(B, vec3(.5, -.866, 0.)))); if (t > (vP.x > 0. ? uManga.x : uManga.y) + .012) discard; }\n  Pinta S = pinta(vP, vH);");
