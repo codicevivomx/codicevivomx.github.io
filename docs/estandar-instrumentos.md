@@ -171,6 +171,10 @@ Lo que falla solo en un celular no se ve en la PC ni en la consola. Todo instrum
   `.catch(() => {})` callado, salvo donde hay un respaldo que sí funciona (sonidos sintetizados).
 - **Arranque** (`kit/arranque.js`, script normal y primero en la página): avisa aunque los módulos no carguen o el
   navegador sea viejo, y rellena lo que falta en celulares de hace unos años (`roundRect`, `Array.at`).
+- **Lo que no se ve no dibuja** (25 dic, `kit/arranque.js`): dentro de un marco escondido, transparente o fuera de la
+  pantalla, la pieza se detiene y se calla; al verse, sigue. Recién abierta tiene 40 cuadros lentos para armar su primera
+  imagen. Al quitar el marco suelta la tarjeta gráfica. Quien necesite saberlo escucha `vista` (`detail.seVe`) en
+  `window`. La página que la contiene no pone más de un marco con pieza a la vez. Prueba: `probar-ritmo.mjs`.
 - **Lienzos 2D seguros** (`kit/lienzo-seguro.js`). Formas seguras:
   - las mezclas que leen lo ya pintado (`lighten`, `multiply`, `screen`, `difference`, `soft-light`…) solo en
     lienzos «blandos» (`lienzoBlando`: se pintan en el procesador, igual en todos los cel) o con modo seguro de
