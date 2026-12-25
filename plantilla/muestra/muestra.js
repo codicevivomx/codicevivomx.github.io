@@ -77,7 +77,9 @@ function abre(url) {
   m.cargo.then(async () => {
     // lista: la pieza ya abrió y su dibujo ya se ve. Hasta entonces se queda la escena de atrás
     while (abierta === yo) { const w = m.contentWindow, app = m.contentDocument?.getElementById("app"), ya = w.__pieza?.abierta && (app?.dataset.agua || !m.contentDocument.getElementById("sin3d")?.hidden), T = performance.now() - t0; if (ya || (T > 5000 && w.__pieza?.abierta)) break; if (T > 20000 || (!app && T > 4000)) { clearTimeout(lento); return dice(navigator.onLine ? "No se pudo abrir. Regresa e intenta otra vez." : "No hay internet. Regresa e intenta otra vez."); } await new Promise((r) => setTimeout(r, 80)); }
-    clearTimeout(lento); if (abierta === yo) { dice(""); P.classList.add("lista"); m.focus(); }
+    // su primer dibujo traba medio segundo y se comía el fundido: se dibuja casi transparente y se funde cuando ya van tres cuadros seguidos sin trabarse
+    P.classList.add("asoma"); for (let bien = 0, a = performance.now(), t1 = a + 1500; bien < 3 && a < t1;) { await new Promise(requestAnimationFrame); const b = performance.now(); bien = b - a < 45 ? bien + 1 : 0; a = b; }
+    clearTimeout(lento); P.classList.remove("asoma"); if (abierta === yo) { dice(""); P.classList.add("lista"); m.focus(); }
   });
 }
 function cierra() {
