@@ -58,7 +58,7 @@ function guiar() {
     dentro: { "": ["Estás dentro de la vacuola. Toca algo para acercarte.", "Echar agua con sal afuera"], sal: [agua.sale ? "Afuera hay más sal. El agua de la célula se sale." : "", ""], seca: ["La célula se encogió. Su pared, que es dura, se quedó en su lugar.", "Echar agua sola afuera"], agua: [agua.sale ? "El agua regresa a la vacuola." : "", ""], llena: ["Llena otra vez: la membrana toca la pared.", "Salir de la célula"] }[agua.modo],
   }[etapa];
   if ($("haz").textContent !== t) $("haz").textContent = t; $("haz").hidden = !t;
-  $("b-haz").hidden = !b; $("b-haz").textContent = b; $("b-haz").classList.toggle("principal", principal); $("b-haz").classList.toggle("sobre", !principal);
+  $("b-haz").hidden = !b; $("b-haz").textContent = b; $("b-haz").classList.toggle("principal", principal); $("b-haz").classList.toggle("sobre", !principal); $("b-haz").classList.toggle("con-gota", hayGota());
   const c = etapa === "dentro" && !pregunta ? comparo : ""; if ($("comparo").textContent !== c) $("comparo").textContent = c; $("comparo").hidden = !c; situarGota();
 }
 
