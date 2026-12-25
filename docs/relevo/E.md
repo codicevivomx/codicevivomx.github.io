@@ -1,6 +1,98 @@
 # Relevo · carril E
 
-Rama `motores/por-que` (carpeta `biblioteca-e`, puerto 8005). `motores/amatl` queda congelada. 24 dic 2026.
+Carpeta `biblioteca-e`, puerto 8005. 24 dic 2026.
+
+## Encargo vigente: la fábrica (24 dic, orden única de Gato)
+
+Lista, de arriba abajo, sin esperar permiso entre pasos. Detalle en `amoxtli-reunion\`: FABRICA.md (manda), ENCARGO-TARDE.md y JUGABILIDAD.md.
+
+| Paso | Rama | Estado |
+|---|---|---|
+| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **Lista para que Gato la pruebe.** No aprobada. Con la base de D (`eee95612`) pasa y se vio a 433 y 360; sin tarjeta, 13 cuadros por segundo |
+| 2. Conectar termómetro | `conectar/termometro` | **Lista para que Gato la pruebe.** 5 de 6 (abajo) |
+| 3. Conectar pH | `conectar/ph`, desde `integracion/ronda-4` | **En esto** |
+
+- **La pieza:** `plantilla/interactivos/probeta-modelo/` (LEER.md dice qué hace cada motor). Prueba, con turno porque abre Chrome:
+  `node plantilla/modelos/probeta-modelo/fuentes/probar-probeta-modelo.mjs <carpeta> 360,433,pc,proyector`. Lectura: `revisar-lectura.mjs probeta-modelo`.
+- **Prueba corta, sin Chrome ni turno:** `node plantilla/modelos/probeta-modelo/fuentes/probar-numeros.mjs` (niveles, fuerza, el ojo, condiciones). TODO BIEN.
+- **Avisar a Gato** cuando se pueda jugar completa, con la rama y cómo se abre. La probeta vieja no se borra.
+- **Sin versionar a propósito:** `interactivos/prototipo-probeta/` y `contenido/lectura/prototipo-probeta.json` viven en `prototipos/e-probeta`. No agregarlos.
+- **Con otros:** A hará el agua compartida a partir de `probeta-modelo/agua.js`. D avisa cuando `kit/minijuego.js` se pueda usar y cuando esté la «base lista».
+- **Otras ramas mías, ya subidas:** `motores/por-que`, `prototipos/e-probeta`. `motores/amatl`, congelada.
+
+### Pruebas en Chrome (24 dic, tarde; Gato levantó el alto)
+
+Turnos: una prueba pesada a la vez. Blender sigue en pausa. Si C: baja de 20 GB, detenerse y avisar.
+
+**Primera corrida (16:02, 433, 360 y PC, con tarjeta):** la práctica llega al final en los tres. Lo que salió mal y ya está cambiado en el código:
+
+| Falla vista | Cambio |
+|---|---|
+| La primera vez tardaba más de 2 min en verse el agua: Windows copia cada función en cada llamada | `agua.js` reescrito: compila en unos 4 s sin congelar la página, con el aviso «Preparando el agua» |
+| La pirita parecía madera | Reflejo de metal y rayas finas. Visto suelto, no en la práctica |
+| A 360, tocar en 56 dejaba la liga en 52 | La liga se pone donde se toca. Tocar su número sin moverla ya no cuenta como predicción |
+| A 360, las fichas «40 g» se encimaban | Texto más corto y se separan lo justo |
+| El botón y las fichas tapaban la piedra y el tornillo por abajo | El hilo baja solo hasta poco después de cubrir el objeto |
+| En PC, «Mi cuaderno» quedaba sobre el segundo tubo | La probeta se recorre a la izquierda |
+| Desde arriba, la liga tenía las puntas quebradas | Se dibuja por ángulo |
+| El dibujo no descansaba por las burbujas pegadas | Ya no cuentan; la luz se aquieta sin brincar |
+
+**Segunda corrida (17:04, commit `d06298b9`):** todo lo de la tabla visto en captura y bien. Pasan los cuatro tamaños, el teclado, `calidad=ligera` y la
+lectura completa. Desde cero, el agua se ve a los 5 s. Falló una cosa: con «reducir movimiento» el dibujo no descansaba.
+
+**Tercera corrida (17:54, commit `d8d303f7`, ya con la base lista de D):** 433, PC y proyector pasan y se vieron en captura; «reducir movimiento» también. La piedra
+entrando rápido se grabó en vivo: sube el agua junto con ella y nada salta. Las gotas que salpican van en el SVG y no salen en esa grabación.
+
+**Cuarta corrida (18:39, commit `79759a77`, ya en silencio):** sin tarjeta gráfica la práctica llega al final, a 9 cuadros por segundo (antes 5 y se atoraba); el agua se
+ve más suave y los números, nítidos. Con tarjeta pasa todo menos la apertura: 16 s. Había un juego usando la tarjeta y el procesador; con la PC libre fueron 5 s tres
+veces, con el mismo `agua.js`. Repetir con la PC libre. En una PC lenta puede tardar más de 5 s: sale «Preparando el agua».
+
+**La medición de «la calma»** se corrigió en la prueba (preguntaba tarde en equipos lentos); falta correrla.
+
+**Copia para que Gato la abra aunque la carpeta esté en otra rama:** `npx serve -l 8105 node_modules/.probeta-gato` y `/plantilla/interactivos/probeta-modelo/`. Es una
+copia del commit de abajo, fuera de git; al corregir la pieza hay que rehacerla.
+
+**Nadie lo ha comprobado:** el sonido, un celular de verdad, y un equipo con tarjeta gráfica modesta.
+
+**Falta un motor por completar:** `revisar:motores` marca 5 de 6. El agua la dibuja `agua.js`, de la pieza, y no Tlahcuilo. A trabaja en el agua compartida y ya sabe lo de la compilación.
+
+**Al armar:** `node plantilla/modelos/kit-instrumentos/fuentes/armar.mjs probeta-modelo`. Sin el nombre rehace también los armados de otros, que en esta rama vienen atrasados.
+
+### Plan de los pasos 2 y 3 (leído el código; no empezado: esperan la «base lista» de D)
+
+No se cambia cómo se ven. `revisar:motores` hoy: termómetro 3 de 6, pH 2 de 6.
+
+| Motor | Termómetro | pH |
+|---|---|---|
+| Maitl | `tacto.json`: la altura en la pinza (hoy `moverAlto`: tope a mano y clic cada 5 mm) y los ojos (`conectarCampo`). El dedo, los botones y el teclado pasan por el mismo control. El mechero lo trae `quemador.js`, que es de C: preguntarle antes | El gotero y la tira se agarran con la mano: revisar primero los encajes de Maitl 1.7 |
+| Ollin | Ya | `quimica.js` calcula en la pieza: ver con D si su química cubre gotas y mezcla |
+| Tlahcuilo | `niveles.json` y tres paquetes del modelo. **Pesa:** no antes del aviso de Gato | Igual |
+| Tlamatini, Caquiztli | Ya | Ya |
+| Amatl | Falta `"coleccion"` en su .json | Igual |
+
+Cuidado con las muescas de Maitl: `"muescas": { "en": [0] }` jala el control desde cualquier distancia, no solo de cerca. En la probeta resolvía sola la
+lectura con los ojos. En el termómetro no se pone en los ojos: se encaja al soltar cerca.
+
+### Termómetro · `conectar/termometro` (con la base de D hasta `8e044616`)
+
+5 de 6 en el tablero. **Visto en Chrome y en verde** (24 dic, 21:04, `a259135a`): el agua de Ollin, el hielo, el pellizco, el cuaderno, el Guíame completo a 360, 390
+y 412 px y nada encimado. **Lista para que Gato la pruebe.** D la une cuando se apruebe la probeta.
+
+| Motor | Qué hace aquí |
+|---|---|
+| Maitl | La altura en la pinza y los ojos (`tacto.json`); la llave y el collarín, con `mechero/mandos.js` de C, sin editarlo |
+| Ollin | La flama, a cuánto hierve en cada lugar y toda el agua del vaso: calentar, enfriar, hervir, evaporar y fundir el hielo (`agua.js`) |
+| Tlahcuilo | **Falta.** Pide tres paquetes del modelo y cambia el aspecto: espera a que Gato apruebe la probeta |
+| Caquiztli, Tlamatini | Como estaban |
+| Amatl | Tres descubrimientos; uno es la curva del alumno (`hoja.js`) |
+
+- **Pruebas:** `node plantilla/modelos/termometro/fuentes/probar-agua.mjs` (sin Chrome) y `captura-termometro.mjs` con turno y `SOLO=`; lo nuevo va en `motores` y `fisica`.
+- **Todavía de la página, no de Ollin:** cuánto tarda la columna y los 6 °C de más si el bulbo toca el vidrio. Son ilustrativos.
+- **Por verificar:** masa y áreas del vaso (salen de su geometría) y cuánto calor pasa del agua al hielo (calibración de D). No se le enseñan al alumno.
+- **Cambió en la práctica:** hierve a los 5 min y medio (antes 8); con hielo y flama ya no se clava en 0 °C; moverlo revuelve el agua; para cambiar el vaso hay que cerrar el gas.
+
+Lo de abajo es de encargos anteriores.
+
 Lo mío: `kit/guiame.js` (Tlamatini), `kit/cuaderno.js` y `kit/cuaderno-red.js` (Amatl), `kit/interfaz.css` y `.js`,
 `kit/tlamatini.css`, `kit/por-que.js`, `contenido/por-que/`, `contenido/misterios/`, `interactivos/amatl/`, `probar-amatl.mjs`,
 `probar-por-que.mjs`, `tlamatini-pieza.mjs`. Historial y pedidos: [../carriles/E.md](../carriles/E.md).

@@ -215,6 +215,34 @@ if (va("toques")) {
   await medir("limon", 2, "acido", { foto: "cel360-limon" });
   anota("a 360: el limón se mide con toques y queda en la tabla", (await E("medido_limon")) === true);
 }
+// ---------------------------------------------------------------- los motores: la punta y la carta con Maitl, el cuaderno de Amatl, el pellizco
+if (va("motores")) {
+  await abrir(433, 872, true, "?captura=1&cuaderno=1");
+  const M = () => T("maitl()"); anota("Maitl: los controles están bien declarados", (await M()).revisar.length === 0, { revisar: (await M()).revisar });
+  await tocarEn("envase"); await tocarEn("frasco:bicarbonato");
+  const g0 = await P("gotero"); await puntero("abajo", g0.x, g0.y); for (let k = 1; k <= 4; k++) { await puntero("mover", g0.x, g0.y + k * 4); await w(40); }
+  const m1 = await M(); await foto("cel433-punta-cerca.png"); await puntero("arriba", g0.x, g0.y + 16); await quieto();
+  anota("la punta baja con el dedo y, si no llega, no toca nada", m1.punta.valor > 0 && (await E("punta_toco")) === false && (await errores("tocar_con_la_punta")) === 0, { punta: m1.punta.valor });
+  await puntero("abajo", g0.x, g0.y); for (let k = 1; k <= 14; k++) { await puntero("mover", g0.x, g0.y + k * 10); await w(30); }
+  const m2 = await M(); await foto("cel433-punta-toca.png"); await puntero("arriba", g0.x, g0.y + 140); await quieto();
+  anota("si llega, toca una sola vez y se cuenta", m2.punta.tope === -1 && (await E("punta_toco")) === true && (await errores("tocar_con_la_punta")) === 1, { punta: m2.punta });
+  await evalua("__ph.empezarDe({ frascos_nuevos: true })"); await quieto(); await tocarEn("envase"); await tocarEn("frasco:agua"); { const p = await P("gotero"); await toque(p.x, p.y); } await quieto(); await tocarEn("frasco:agua"); await tocarEn("tira");
+  await evalua("(window.__vibra = [], navigator.vibrate = (ms) => (window.__vibra.push(ms), true))");
+  const a = await T("pantallaCarta('tira')"), b = await T("pantallaCarta(8)"), c = await T("pantallaCarta(12)");
+  await puntero("abajo", a.x, a.y); for (let k = 1; k <= 5; k++) { await puntero("mover", a.x + (b.x - a.x) * k / 5, a.y + (b.y - a.y) * k / 5); await w(60); } for (let k = 1; k <= 12; k++) { await puntero("mover", b.x + (c.x - b.x) * k / 12, c.y); await w(90); }
+  await puntero("arriba", c.x, c.y); await w(300);
+  anota("la carta da un clic por campo al pasar la tira", (await E("posicion_en_la_carta")) === 12 && JSON.parse(await evalua("JSON.stringify(window.__vibra)")).length >= 4, { pos: await E("posicion_en_la_carta"), vibra: await evalua("JSON.stringify(window.__vibra)") });
+  await evalua("document.getElementById('o-volver').click()"); await w(700);
+  // el cuaderno: burbujas, el vinagre neutro y la escala en orden
+  await evalua("__ph.empezarDe({ frascos_nuevos: true })"); await quieto();
+  for (const [id, n, clas] of [["limon", 2, "acido"], ["vinagre", 3, "acido"], ["agua", 7, "neutro"], ["bicarbonato", 8, "basico"], ["agua_jabonosa", 10, "basico"]]) { await evalua(`__ph.nuevaTira(); __ph.unaGotaDe("${id}")`); await w(2300); await quieto(); await evalua(`__ph.abrirCerca(); __ph.ponerEnCarta(${n}); __ph.anotar("${clas}"); __ph.cerrarCerca(); __ph.tirarTira()`); await w(900); }
+  await evalua("for (const id of ['limon', 'vinagre', 'agua', 'bicarbonato', 'agua_jabonosa']) __ph.ordenar(id); __ph.abrirTabla(false)");
+  await tocarEn("frasco:vinagre"); for (let k = 0; k < 4; k++) { const p = await P("gotero"); await toque(p.x, p.y); await w(200); } await tocarEn("frasco:vinagre");
+  await tocarEn("frasco:bicarbonato"); { const p = await P("gotero"); await sostener(p.x, p.y, 2600); } await w(600); await foto("cel433-burbujas.png"); await tocarEn("frasco:bicarbonato");
+  await w(1200); const pags = JSON.parse(await evalua("__ph.cuaderno().paginas().then((l) => JSON.stringify(l.map((q) => ({ h: q.hallazgo || null, foto: !!q.imagen, d: q.datos }))))"));
+  anota("Amatl: quedan las burbujas y la escala en orden, con su imagen", ["burbujas", "escala_en_orden"].every((h) => pags.some((q) => q.h === h && q.foto && q.d.length)), { pags });
+  await evalua("__ph.cuaderno().abrir()"); await w(900); await foto("cel433-cuaderno.png"); await evalua("document.querySelector('.cv-amatl-cuerpo').scrollTo(0, 420)"); await w(300); await foto("cel433-cuaderno-2.png"); await evalua("document.querySelector('dialog.cv-amatl')?.close()");
+}
 // ---------------------------------------------------------------- cada error con su consecuencia y su conteo (cel)
 async function tiraCon(id, gotas = 1) {              // tira nueva con gotas de id (toques reales); deja el gotero en su frasco
   if ((await E("tira")) !== "ninguna") await arrastrarDe("tira", "bote");
@@ -244,7 +272,7 @@ if (va("errores")) {
   await tocarEn("frasco:agua");
   await evalua("__ph.empezarDe({ frascos_nuevos: true })"); await quieto();
   await tocarEn("envase"); await tocarEn("frasco:bicarbonato");
-  const pb = await P("gotero"); await arrastrar(pb.x, pb.y, 0, 60, 8); await quieto();
+  const pb = await P("gotero"); await arrastrar(pb.x, pb.y, 0, 140, 10); await quieto();
   anota("tocar con la punta: arrastrar el gotero hacia abajo toca la tira y se cuenta", (await errores("tocar_con_la_punta")) === 1 && (await E("punta_toco")) === true);
   await tocarEn("frasco:bicarbonato");
   anota("…y al regresarlo, el frasco de bicarbonato queda contaminado", (await T("FR.bicarbonato.contaminado")) === true);

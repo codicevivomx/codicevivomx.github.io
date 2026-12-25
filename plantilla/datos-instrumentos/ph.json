@@ -211,6 +211,11 @@
     "pendientes": ["Colores reales de la carta del envase de la escuela.", "pH medido del jabón, del bicarbonato y del agua de la llave de la escuela.", "Cuántas gotas de bicarbonato neutralizan 10 gotas del vinagre de la escuela (medirlo y ajustar la Ka efectiva).", "Fotos reales de las tiras."]
   },
 
+  "coleccion": [
+    { "id": "burbujas", "nombre": "Vinagre y bicarbonato hacen gas", "pista": "Junta los dos en el vaso chico" },
+    { "id": "vinagre_neutro", "nombre": "Un ácido que dejó de serlo", "pista": "Lleva el vinagre hasta el 7" },
+    { "id": "escala_en_orden", "nombre": "De lo más ácido a lo más básico", "pista": "Mide las cinco sustancias y ponlas en orden" }
+  ],
   "tlamatini": {
     "misterio": {
       "titulo": "¿Quién gana: el vinagre o el bicarbonato?",

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "pieza": "ph",
+  "nota": "Tacto del pH. carta: junto a qué campo está la tira (1 a 14), con un clic en cada campo. punta: milímetros de la punta del gotero sobre lo de abajo; en 0 lo toca. Su recorrido cambia (la tira está más cerca que el agua del vaso chico): lo pone ph.js con CT.limites. Llevar el gotero y la tira por la mesa sigue siendo arrastre de la página: con la mano de Maitl el objeto se queda agarrado y pide «Soltar», y eso cambia la práctica.",
+  "controles": [
+    { "id": "carta", "tipo": "desliza", "min": 1, "max": 14, "topes": "duros", "muescas": { "cada": 1 }, "friccion": 1 },
+    { "id": "punta", "tipo": "desliza", "min": 0, "max": 80, "topes": "duros", "friccion": 1 }
+  ]
+}

@@ -34,8 +34,12 @@ import { indiceSustancias, colorDePH, mezclarColores } from "../kit/mezcla.js";
 import { crearQuimica, phDeTira } from "./quimica.js";
 import { dibujarCarta, geometria, campoMasCercano, mezclarHex, NOMBRE_COLOR } from "./carta.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
-import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+import { contexto2d, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
+import { leerTacto } from "../kit/tacto.js";
+import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
+import datosTacto from "./tacto.json" with { type: "json" };
+import { hojaEscala } from "./hoja.js";
 instalarAvisos("ph");
 
 const $ = (id) => document.getElementById(id);
@@ -370,16 +374,32 @@ function goteroApretar(t = performance.now()) {      // dedo en el gotero: la go
 }
 function goteroSoltar() { G.activo = false; cambio(); }
 function goteroCancelar() { if (G.gota && G.gota.fase === "crece") { G.gota = null; FR[G.id].gota.visible = false; } G.activo = false; G.pend = 0; }
+// Maitl (kit/maitl-controles.js, tacto.json). «punta»: cuánto le falta a la punta para tocar lo de abajo, en mm; baja con el dedo y el contacto
+// es su tope. «carta»: el campo junto al que va la tira, con un clic en cada uno; el dedo y las flechas mueven el mismo.
+const vibraMano = limitarVibracion(vibrar);
+let calladaCarta = false;
+const CT = crearControles(leerTacto(datosTacto).controles, {
+  alCambiar(id) { if (id === "punta") cambio(); },
+  alTope(id, lado) { if (id === "punta" && lado < 0) tocoLaPunta(); else if (id === "carta" && !calladaCarta) vibraMano(VIBRA.tope); },
+  alMuesca(id) { if (id === "carta" && !calladaCarta) vibraMano(VIBRA.muesca); },
+});
+/** cuánto puede bajar la punta desde donde está (m) */
+const recorridoPunta = () => metaGotero(G.id, "fuera", E.gotero_sobre).y - metaGotero(G.id, "bajo", E.gotero_sobre).y;
+function tomarPunta() { const mm = recorridoPunta() * 1000; CT.limites("punta", 0, mm); CT.poner("punta", mm, { motivo: "reinicio" }); CT.tomar("punta"); }
+/** cuánto ha bajado, en m; 0 si nadie la baja */
+const bajada = () => (gesto?.modo === "bajar" ? recorridoPunta() - CT.valor("punta") / 1000 : 0);
+/** px de pantalla por mm hacia arriba, donde está el gotero */
+function pxPorMm() { const p = FR[G.id].tapa.getWorldPosition(new THREE.Vector3()), a = aPantalla(p), b = aPantalla(p.clone().setY(p.y + 0.02)); return Math.max(0.4, Math.hypot(a.x - b.x, a.y - b.y) / 20); }
 function goteroBajar(v) {                            // arrastrar hacia abajo: la punta toca la tira o el líquido del vaso
   if (!goteroListo() && G.pose !== "bajo") return;
-  if (v) {
-    moverGotero(G.id, "bajo", E.gotero_sobre, 260);
-    E.punta_toco = true;
-    const sobre = E.gotero_sobre;
-    if (sobre === "el_vaso" && VC.m.volumen > 0) { G.sucio = VC.m.clonar(); G.sucio = G.sucio.sacar(0.1); }
-    else if (sobre === "la_tira") { if (TIRA.muestra) G.sucio = TIRA.muestra.clonar(); G.sucio ||= Q.mezcla({ agua: 0.01 }); G.sucio.tinte = TIRA.hex || CARTA_C.papel_seco; mojarTira(E.gotero_fuera, 1); }
-    vibrar(20);
-  } else moverGotero(G.id, "fuera", E.gotero_sobre, 260);
+  if (v) { moverGotero(G.id, "bajo", E.gotero_sobre, 260); tocoLaPunta(); } else moverGotero(G.id, "fuera", E.gotero_sobre, 260);
+}
+function tocoLaPunta() {                             // se lleva un poco de lo que tocó
+  E.punta_toco = true;
+  const sobre = E.gotero_sobre;
+  if (sobre === "el_vaso" && VC.m.volumen > 0) { G.sucio = VC.m.clonar(); G.sucio = G.sucio.sacar(0.1); }
+  else if (sobre === "la_tira") { if (TIRA.muestra) G.sucio = TIRA.muestra.clonar(); G.sucio ||= Q.mezcla({ agua: 0.01 }); G.sucio.tinte = TIRA.hex || CARTA_C.papel_seco; mojarTira(E.gotero_fuera, 1); }
+  vibrar(20);
 }
 function goteroEnOtro(otro) {                        // el gotero se metió en otro frasco: lo contamina
   const id = G.id, f = FR[otro];
@@ -567,7 +587,7 @@ function actualizarModelo(t, dt) {
     if (G.id === id && G.de && G.k <= 1) {
       G.k = Math.min(1, (t - G.t0) / G.dur);
       f.tapa.position.copy(caminoGotero(G.de, G.a, G.k));
-      if (G.pose === "fuera" && G.k >= 1) f.tapa.position.copy(metaGotero(id, "fuera", E.gotero_sobre));      // la tira se movió
+      if (G.pose === "fuera" && G.k >= 1) { f.tapa.position.copy(metaGotero(id, "fuera", E.gotero_sobre)); f.tapa.position.y -= bajada(); }      // la tira se movió, o el dedo lo baja
       if (G.k >= 1 && G.pose === "cerrado") { G.de = null; G.id = null; }
     }
     const aprieta = G.id === id && G.gota?.fase === "crece" ? 1 - 0.4 * Math.sin(Math.min(1, (t - G.gota.t0) / 140) * Math.PI) : 1;
@@ -697,6 +717,7 @@ function anotar(clas) {
   aviso(E.tira_de === "mezcla" ? (fila.ph === 7 ? `¡Marca 7: neutralizaste el vinagre! (${E.vaso_bicarbonato_gotas} gotas de bicarbonato)` : `Anotado: la mezcla marca ${fila.ph}, ${nombreClas}. ${fila.ph < 7 ? "Agrega más bicarbonato." : ""}`)
     : `Anotado: ${DEL[E.tira_de]} marca ${fila.ph}, ${nombreClas}.`, 3500);
   SON.suena("tabla.anota"); vibrar(10);
+  if (E.tira_de === "mezcla" && fila.ph === 7) hallaNeutro();
   if (reto) {
     const id = PRUEBA.actual().id;
     if (id === "neutralizar" && fila.ph >= 7 && E.tira_de === "mezcla") PRUEBA.revisar(estado(), { final: true });
@@ -804,6 +825,19 @@ function repetirMedida(de, s) {
 const resolver = (c, s) => (c === "gotero" ? (s.gotero_fuera !== "nada" ? `gotero_${s.gotero_fuera}` : null) : c);
 // Tlamatini (misterio y predicciones) y Amatl (cuaderno): docs/amatl-tlamatini.md
 let TL = null, C = null;
+// en las capturas de la prueba no se guarda solo: su aviso taparía los que ella revisa. «&cuaderno=1» lo prende
+const GUARDA = !CAPTURA || new URLSearchParams(location.search).has("cuaderno"), hallados = new Set();
+function hallar(id, extra) { if (!GUARDA || !C || hallados.has(id)) return; hallados.add(id); C.hallazgo(id, extra()); }
+/** la foto del vaso chico, recortada; va justo después de pintar, en el mismo cuadro */
+function fotoVaso() {
+  const l = renderer.domElement, r = l.getBoundingClientRect(), k = l.width / r.width, p = aPantalla(new THREE.Vector3(VASO.x, VASO.alto * 0.6, VASO.z)), q = aPantalla(new THREE.Vector3(VASO.x + 0.045, VASO.alto * 0.6, VASO.z));
+  const lado = Math.min(l.width, l.height, Math.hypot(p.x - q.x, p.y - q.y) * 2 * k), c = document.createElement("canvas"); c.width = c.height = 640;
+  contexto2d(c).drawImage(l, limitar((p.x - r.left) * k - lado / 2, 0, l.width - lado), limitar((p.y - r.top) * k - lado / 2, 0, l.height - lado), lado, lado, 0, 0, 640, 640); return c;
+}
+const medidas = () => ORDEN.filter((id) => E.tabla[id]).map((id) => ({ nombre: NOMBRE[id], ph: E.tabla[id].ph }));
+const hallaEscala = () => hallar("escala_en_orden", () => ({ imagen: hojaEscala(CARTA_C.colores, medidas()), alt: "La escala del 1 al 14 con las cinco sustancias en su número", datos: medidas().sort((a, b) => a.ph - b.ph).map((m) => [m.nombre, `pH ${m.ph}`]) }));
+const hallaNeutro = () => hallar("vinagre_neutro", () => ({ imagen: hojaEscala(CARTA_C.colores, [...medidas(), { nombre: "Vaso chico", ph: 7 }]), alt: "La escala del 1 al 14 con el vaso chico en el 7", datos: [["Vinagre", `${E.vaso_vinagre_gotas} gotas`], ["Bicarbonato", `${E.vaso_bicarbonato_gotas} gotas`], ["Vaso chico", "pH 7"]] }));
+const hallaBurbujas = () => hallar("burbujas", () => ({ imagen: fotoVaso(), alt: "El vaso chico con burbujas", datos: [["Vinagre", `${E.vaso_vinagre_gotas} gotas`], ["Bicarbonato", `${E.vaso_bicarbonato_gotas} gotas`]] }));
 function prepararMotores() {
   C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
   TL = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "ph", cambio,
@@ -1031,7 +1065,7 @@ function conectarToques() {
       if (gesto.control === "gotero") {
         goteroCancelar();
         gesto.modo = dy > 0 && Math.abs(dy) > 1.4 * Math.abs(dx) ? "bajar" : "mover";
-        if (gesto.modo === "bajar") goteroBajar(true);
+        if (gesto.modo === "bajar") { tomarPunta(); gesto.y = gesto.y0; }
         else { plano.set(new THREE.Vector3(0, 1, 0), -0.1); G.de = null; }
       }
       if (gesto.control === "tira" && E.tira !== "ninguna" && !T.de) {
@@ -1040,7 +1074,8 @@ function conectarToques() {
       }
     }
     if (!gesto.movio) return;
-    if (gesto.control === "gotero" && gesto.modo === "mover") {
+    if (gesto.control === "gotero" && gesto.modo === "bajar") { CT.empujar("punta", (gesto.y - ev.clientY) / pxPorMm()); gesto.y = ev.clientY; cambio(); }
+    else if (gesto.control === "gotero" && gesto.modo === "mover") {
       rayo(ev); if (rc.ray.intersectPlane(plano, pArr)) { const f = FR[gesto.id]; f.tapa.position.copy(tapaPara(gesto.id, pArr.clone().setY(0.1))); cambio(); }
     } else if (gesto.control === "tira" && T.arr) {
       rayo(ev); if (rc.ray.intersectPlane(plano, pArr)) { tiraNodo.position.set(pArr.x - TIRA_LARGO * 0.5, 0.025, pArr.z); tiraNodo.quaternion.identity(); cambio(); }
@@ -1050,7 +1085,7 @@ function conectarToques() {
     if (!gesto || ev.pointerId !== gesto.pid) return;
     const g = gesto; gesto = null; controles.enabled = true;
     if (g.control === "gotero") {
-      if (g.modo === "bajar") { goteroBajar(false); cambio(); return; }
+      if (g.modo === "bajar") { CT.soltar("punta"); if (G.id) moverGotero(G.id, "fuera", E.gotero_sobre, 260); cambio(); return; }
       if (g.modo === "mover") { soltarGotero(ev.clientX, ev.clientY); cambio(); return; }
       goteroSoltar();
     }
@@ -1131,7 +1166,7 @@ function conectarCarta() {
   CAMPO_EL.addEventListener("pointermove", (ev) => {
     if (!g || ev.pointerId !== g.id) return;
     if (!g.movio && Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) g.movio = true;
-    if (g.movio && g.tira && E.tira !== "anotada") { arrastreCarta = enCanvas(ev); cambio(); }
+    if (g.movio && g.tira && E.tira !== "anotada") { arrastreCarta = enCanvas(ev); const n = campoMasCercano(geoCarta, arrastreCarta.x, arrastreCarta.y); if (n >= 1) moverCarta(n); cambio(); }
   });
   const fin = (ev) => {
     if (!g || ev.pointerId !== g.id) return;
@@ -1144,8 +1179,13 @@ function conectarCarta() {
   };
   CAMPO_EL.addEventListener("pointerup", fin); CAMPO_EL.addEventListener("pointercancel", fin);
   CAMPO_EL.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); ponerEnCarta(limitar((E.posicion_en_la_carta || (e.key === "ArrowRight" ? 0 : 15)) + (e.key === "ArrowRight" ? 1 : -1), 1, 14)); }
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const va = e.key === "ArrowRight" ? 1 : -1; if (E.posicion_en_la_carta) moverCarta(E.posicion_en_la_carta + va); else moverCarta(va > 0 ? 1 : 14); ponerEnCarta(Math.round(CT.valor("carta"))); }
   });
+}
+/** la tira pasa junto al campo n: un clic, aunque salte de una fila a la otra */
+function moverCarta(n) {
+  const de = Math.round(CT.valor("carta")); if (Math.abs(n - de) > 1) { calladaCarta = true; CT.poner("carta", n < de ? n + 1 : n - 1, { motivo: "reinicio" }); calladaCarta = false; }
+  CT.poner("carta", n);
 }
 function ponerEnCarta(n) {
   if (E.tira === "anotada" || n === E.posicion_en_la_carta) return;
@@ -1216,6 +1256,7 @@ function ordenar(id) {
     const bien = [...ORDEN].sort((a, b) => S[a].ph - S[b].ph);
     E.orden_correcto = E.orden.every((x, i) => x === bien[i]);
     sesion.anotar("orden", { bien: E.orden_correcto, orden: [...E.orden] });
+    if (E.orden_correcto) hallaEscala();
     if (PRUEBA?.reto.activo && PRUEBA.actual().id === "cinco") { abrirTabla(false); PRUEBA.revisar(estado(), { final: true }); cambio(); return; }
   }
   abrirTabla(true); cambio();
@@ -1340,6 +1381,7 @@ function cuadro(t) {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
+    if (burbujas.count > 5) hallaBurbujas();
     CAL.cuadro(t);
     vista3d(t);
     SENAL?.colocar();
@@ -1508,6 +1550,7 @@ window.__ph = {
     const c = geoCarta.campos[n - 1]; return { x: r.left + c.cx / k, y: r.top + (c.rielY + geoCarta.fh * 0.5) / k };
   },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
+  maitl: () => ({ carta: CT.estado("carta"), punta: CT.estado("punta"), revisar: CT.revisar() }),
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
