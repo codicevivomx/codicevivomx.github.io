@@ -134,7 +134,17 @@ async function frotar(x, y, idas = 5, a = 30) {
 }
 const libre = () => evalua("(() => { const r = document.getElementById('lienzo').getBoundingClientRect(); for (let y = r.top + r.height * 0.45; y < r.bottom - 40; y += 16) for (let x = r.left + 24; x < r.right - 24; x += 16) { const el = document.elementFromPoint(x, y); if (el?.tagName === 'CANVAS' && !__balanza.nodoEn(x, y)) return [x, y]; } return null; })()");
 // «agáchate»: arrastrar hacia arriba en un espacio vacío hasta ver el fiel de frente (como lo pide el paso «altura»)
-async function agacharse() { for (let k = 0; k < 4 && !(await S("a_la_altura")); k++) { const l = await libre(); if (!l) return false; await arrastrar(l[0], l[1], 0, -Math.min(220, l[1] - 70), 14); } return S("a_la_altura"); }
+// si no llega, imprime cada intento (dónde halló lugar vacío) y qué hizo la cámara: [ms, paso, vista, viajando, a la altura, grados sobre el fiel]
+async function agacharse() {
+  await evalua(`(() => { const B = __balanza, t0 = performance.now(); let ult = ""; window.__agacha = []; window.__agachaT = setInterval(() => {
+    const c = B.cam(), q = [B.guia().id, B.vista(), B.viajando(), B.estado().a_la_altura, Math.round(Math.atan2(c[1] - 0.108, Math.hypot(c[0] - 0.203, c[2] - 0.02)) * 180 / Math.PI)], h = q.join();
+    if (h !== ult) { ult = h; window.__agacha.push([Math.round(performance.now() - t0), ...q]); } }, 40); })()`);
+  const intentos = [];
+  for (let k = 0; k < 4 && !(await S("a_la_altura")); k++) { const l = await libre(); intentos.push(l); if (!l) break; await arrastrar(l[0], l[1], 0, -Math.min(220, l[1] - 70), 14); }
+  const ok = await S("a_la_altura"), traza = await evalua("(clearInterval(window.__agachaT), JSON.stringify(window.__agacha))");
+  if (!ok) console.log("   no llegó a la altura; lugares vacíos:", JSON.stringify(intentos), "cámara:", traza);
+  return ok;
+}
 const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent");
 
 // ---------------------------------------------------------------- los datos de la página son los del carril
