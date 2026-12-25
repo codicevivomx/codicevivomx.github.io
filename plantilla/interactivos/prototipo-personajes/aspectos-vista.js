@@ -60,7 +60,7 @@ function huecos() {
     else { const c = Math.round(W / n), m = Math.round(H * 0.56); S.push([k, "cuerpo", i * c, 0, c, m], [k, "cara", i * c, m, c, H - m]); pone((i + 0.5) * c, 12); } }); return S;
 }
 // a pantalla completa y en vertical el acercamiento va por el ancho de la cabeza; «cerca» (0 a 1) lleva la cámara del cuerpo a la cara
-const ENTERA = { cuerpo: { mira: V(-0.02, 0.50, 0), alto: 1.2, ancho: 0.62 }, cara: { mira: V(-0.005, 0.715, 0), alto: 0.60, ancho: 0.39 } }; let cerca = null, giraMas = 0;
+const ENTERA = { cuerpo: { mira: V(-0.02, 0.50, 0), alto: 1.2, ancho: 0.62 }, cara: { mira: V(-0.050, 0.70, 0), alto: 0.62, ancho: 0.51 } }; let cerca = null, giraMas = 0;
 const encuadra = (v) => { if (!una) return v === "cuerpo" && innerWidth < innerHeight ? { mira: V(-0.02, 0.555, 0), alto: 1.27, ancho: 0.60 } : VISTA[v]; const k = cerca ?? (v === "cara" ? 1 : 0), a = ENTERA.cuerpo, b = ENTERA.cara; return { mira: a.mira.clone().lerp(b.mira, k), alto: a.alto + (b.alto - a.alto) * k, ancho: a.ancho + (b.ancho - a.ancho) * k }; };
 let S = []; function pintaTodo() {
   const H = innerHeight; for (const l of L) l.g.rotation.y = l.giro + vuelta + giraMas;

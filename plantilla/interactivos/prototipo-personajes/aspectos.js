@@ -163,7 +163,8 @@ function material(al, aspecto, luz, viste, pieza, clase) {
   int parte = int(vC.r * 255. / 16. + .5); float nl = dot(normal, uSolV); vec3 V = normalize(vViewPosition);
   if (parte == 0) reflectedLight.directDiffuse += diffuseColor.rgb * uSolC * vec3(.13, .036, .022) * exp(-pow((nl - .04) / .26, 2.)) * ao * (1. - S.ojo);      // la luz se mete tantito en la piel
 #if ASPECTO != 2
-  if (parte == 1) { vec2 g = vH.x * vec2(dFdx(vH.y), dFdy(vH.y)) - vH.y * vec2(dFdx(vH.x), dFdy(vH.x)); vec3 T = dFdx(-vViewPosition) * -g.y + dFdy(-vViewPosition) * g.x; float l = length(T); if (l > 1e-9) { T /= l; vec3 H = normalize(uSolV + V); float c = dot(normalize(T + normal * .22), H), q = pow(max(0., 1. - c * c), 34.); reflectedLight.directSpecular += (diffuseColor.rgb * 1.5 + vec3(.05, .045, .05)) * uSolC * .30 * q * smoothstep(-.1, .5, nl) * ao; } }
+  if (parte == 1) { vec3 A = dFdx(vP), B = dFdy(vP), F = vP - vec3(0., .96, -.03); float a2 = dot(A, A), ab = dot(A, B), b2 = dot(B, B), fa = dot(A, F), fb = dot(B, F); vec3 T = (dFdx(-vViewPosition) * (fa * b2 - fb * ab) + dFdy(-vViewPosition) * (fb * a2 - fa * ab)) / max(a2 * b2 - ab * ab, 1e-24); T -= normal * dot(T, normal); float l = length(T);      // hacia dónde cae: lejos de la coronilla. Medido con vH cambiaba de golpe en cada triángulo
+    if (l > 1e-9) { T /= l; vec3 H = normalize(uSolV + V); float c = dot(normalize(T + normal * .22), H), q = pow(max(0., 1. - c * c), 34.); reflectedLight.directSpecular += (diffuseColor.rgb * 1.5 + vec3(.05, .045, .05)) * uSolC * .30 * q * smoothstep(-.1, .5, nl) * ao; } }
 #endif
 #if ASPECTO == 1
   float orilla = 1. - max(dot(normalize(vNormal) * faceDirection, V), 0.); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, uFondo * .9, .55 * smoothstep(.62, 1., orilla + .25 * (rd(vP * 120.) - .5)));

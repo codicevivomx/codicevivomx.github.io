@@ -71,7 +71,7 @@ const abre = (y = 0.7, r = [0.148, 0.128, 0.16], z = 0.165) => elipsoide([0, y, 
 const melena = (puntos, radios, k = 0.012) => mechon(puntos, radios, k);
 // en fino, el cabello de encima no es un casco liso: son mechones que caen de la raya (o que van al chongo)
 const sobre = (a, t, s = 1) => [s * 0.172 * cos(a) * sin(t), 0.79 + 0.157 * cos(a) * cos(t), -0.014 + 0.163 * sin(a)], pasosDe = (n, a, b, f) => Array.from({ length: n }, (_, i) => f(a + (b - a) * i / (n - 1)));
-const cascoRaya = !FINO ? casco(0.985) : une(0.007, casco(0.955), ...[1, -1].flatMap((s) => [-1.2, -0.92, -0.62, -0.32, -0.03, 0.25, 0.52, 0.8].map((a, i) => melena(pasosDe(6, 0.02, 1.95, (t) => sobre(a + 0.05 * sin(t * 3 + i * 2 + s), t, s)), [0.006, 0.021, 0.027, 0.028, 0.026, 0.018], 0.008))));
+const cascoRaya = !FINO ? casco(0.985) : une(0.007, casco(0.955), comun(0.008, casco(0.985), (x) => Math.abs(x) - 0.011), ...[1, -1].flatMap((s) => [-1.2, -0.92, -0.62, -0.32, -0.03, 0.25, 0.52, 0.8].map((a, i) => melena(pasosDe(6, 0.02, 1.95, (t) => sobre(a + 0.05 * sin(t * 3 + i * 2 + s), t, s)), [0.006, 0.021, 0.027, 0.028, 0.026, 0.018], 0.008))));
 const cascoChongo = !FINO ? casco() : une(0.007, casco(0.965), ...Array.from({ length: 19 }, (_, i) => { const a = i / 19 * 2 * PI; return melena(pasosDe(6, 0.24, 1.95, (t) => { const b = a + 0.07 * sin(t * 2.6 + i * 1.7); return [0.174 * sin(t) * cos(b), 0.79 + 0.16 * cos(t), -0.014 + 0.166 * sin(t) * sin(b)]; }), [0.009, 0.02, 0.028, 0.031, 0.029, 0.02], 0.008); }));
 const PEINADOS = {
   // rizos: bolitas revueltas sobre la cabeza, más grandes arriba
