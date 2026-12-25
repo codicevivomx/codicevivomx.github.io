@@ -424,7 +424,7 @@ try {
     ok(d.cono > 0, `con la luz prendida el cono de luz se ve (fuerza ${d.cono})`);
     let p = await control("interruptor"); await A.toque(p.x, p.y, 500); await A.w(300);
     ok((await j("__tla.deluxe()")).cono === 0, "con la luz apagada, el cono se apaga");
-    p = await control("interruptor"); await A.toque(p.x, p.y, 500);
+    p = await control("interruptor"); await A.toque(p.x, p.y, 500); await quieto(); await A.w(300);   // el balancín termina de moverse antes de anotar el estado
     const ed = await estado();
     await A.evalua(`__tlahcuilo.eleccion = "alta"; __tlahcuilo.poner("alta", "prueba").then(() => true)`); await quieto(); await A.w(200);
     mismo(ed, await estado(), "bajar de deluxe a alta no toca la práctica");

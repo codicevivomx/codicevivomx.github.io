@@ -18,6 +18,8 @@
 //   T.tinta("#3A2716")                         la tinta del contorno, en vivo
 //
 // El manifiesto (un solo archivo por pieza) dice qué baja cada nivel: cambiar un paquete por otro es cambiar su renglón.
+// El agua tiene dos puertas y cada una se importa de su archivo: kit/agua.js (escenas 3D, con three) y kit/agua-recipiente.js (un recipiente
+// redondo en piezas que no cargan three; por eso no se exporta desde aquí).
 import * as THREE from "three";
 import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil, rayasFinas } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
