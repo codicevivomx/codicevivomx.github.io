@@ -577,7 +577,7 @@ function posturaDe(g) {
   if (g.inclina === "papel") return ["pellizcar", mundoDe(pz.papel_pesar, 0.022, 0.002, 0.022)];
   if (g.giro) return ["girar", partes[g.giro === "gas" ? "mechero_llave_palanca" : "mechero_collarin"].getWorldPosition(V3()), THREE.MathUtils.degToRad(g.giro === "gas" ? E.llave : E.collarin)];
   if (PESAS[c]) return ["pellizcar", partes[PESAS[c].nodo].getWorldPosition(V3()).add(V3(0, 0.012, 0))];
-  if (g.pell || g.lleva || c === "pinzas") return ["aros", mundoDe(raices.pinzas, -0.11, 0.005, 0), 0, qPinzas];
+  if (g.pell || g.lleva || c === "pinzas") return ["aros", mundoDe(raices.pinzas, PINZAS_AROS, 0.005, 0), 0, qPinzas];
   if (c === "agitador") return ["pellizcar", mundoDe(raices.agitador, 0, 0.15, 0)];
   if (c === "anillo") return ["apretar", mundoDe(partes.soporte_anillo, 0.03, 0, 0.11)];
   if (c === "papel_filtro") return ["pellizcar", pz.papel_filtro.getWorldPosition(V3()).add(V3(0, 0.01, 0))];
@@ -770,12 +770,12 @@ function colocarTodo(dt = 0) {
   // pinzas: en la mesa, siguiendo al dedo o tomando la cápsula del borde
   const pin = raices.pinzas;
   if (E.pinzas === "en_capsula" || E.pinzas === "junto") {
-    // junto: abiertas, con las puntas a un lado del borde; en_capsula: cerradas sobre él
-    const lejos = E.pinzas === "junto" ? 0.014 : 0;
+    // junto: abiertas, con las puntas en el borde; en_capsula: cerradas sobre él (flojas, a medio cerrar)
+    abrirPinzas(E.pinzas === "junto" ? 0.14 : E.agarre_flojo ? 0.05 : 0);
     pin.rotation.set(0, Math.atan2(DIR_PINZAS.z, -DIR_PINZAS.x), E.pinzas === "junto" ? -0.04 : -0.12);      // las puntas (+x) hacia la cápsula; los aros, hacia el alumno
-    pin.position.copy(bordeCapsula()).addScaledVector(DIR_PINZAS, lejos).sub(V3(0.12, 0, 0).applyEuler(pin.rotation));
-  } else if (arrastre?.control === "pinzas" && arrastre.punto) { pin.position.copy(arrastre.punto).add(V3(0.085, 0, 0)); pin.rotation.set(0, Math.PI, 0); }
-  else { pin.position.copy(LUGAR.pinzas); pin.rotation.set(0, Math.PI, 0); }
+    pin.position.copy(bordeCapsula()).sub(V3(PINZAS_PUNTA, 0, 0).applyEuler(pin.rotation));
+  } else if (arrastre?.control === "pinzas" && arrastre.punto) { pin.position.copy(arrastre.punto).add(V3(0.085, 0, 0)); pin.rotation.set(0, Math.PI, 0); abrirPinzas(0); }
+  else { pin.position.copy(LUGAR.pinzas); pin.rotation.set(0, Math.PI, 0); abrirPinzas(0); }
   // contenidos
   const suelta = E.sal_suelta_g;
   solidoVisible(partes.vasoA_sal, suelta > 0.02 ? Math.cbrt(suelta / 10) : 0, "uniforme");
@@ -1305,6 +1305,10 @@ function puntoEnPlano(ev, y) { rayo(ev); planoArr.set(V3(0, 1, 0), -y); return r
 function mPorPxVertical(p) { const a = aPantalla(p), b = aPantalla(p.clone().add(V3(0, 0.05, 0))); return 0.05 / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)); }
 function cercaDe(ev, mundo, px) { const p = aPantalla(mundo); return Math.hypot(ev.clientX - p.x, ev.clientY - p.y) <= px; }
 const DIR_PINZAS = V3(0.4, 0, 0.917);
+// medido en pinzas.glb (25 dic): la punta está a 85 mm del remache y entra 4 mm por el borde; los aros, a 140 mm. Con 120 y 110 las
+// puntas quedaban abajo del borde, sin tocar la cápsula, y la mano afuera de los aros
+const PINZAS_PUNTA = 0.081, PINZAS_AROS = -0.1405;
+function abrirPinzas(t) { if (partes.pinzas_brazo_a) { partes.pinzas_brazo_a.rotation.y = -t / 2; partes.pinzas_brazo_b.rotation.y = t / 2; } }   // como en el mechero
 function bordeCapsula() {           // el punto del borde de la cápsula más cercano a las pinzas (de frente a la derecha)
   return raices.capsula.position.clone().addScaledVector(DIR_PINZAS, 0.039).add(V3(0, 0.03, 0));
 }
@@ -2122,6 +2126,9 @@ window.__separacion = {
   raspar: () => ({ hecho: CERILLO.RASPA.hecho, vMax: +CERILLO.RASPA.vMax.toFixed(2), vLija: +CERILLO.RASPA.vLija.toFixed(2), fase: CERILLO.CER.fase }), giros: () => ({ gas: { tope: GIROS.gas.tope, girado: Math.round(GIROS.gas.girado) }, aire: { tope: GIROS.aire.tope, girado: Math.round(GIROS.aire.girado) } }),
   vibraciones: () => (window.__vibraciones || []).length,
   ultimoGesto: () => ULTIMO,
+  // de la punta de las pinzas al borde de la cápsula (mm) y cuánto están abiertas (rad)
+  pinzasMide: () => { const v = V3(), p = raices.pinzas; p.updateMatrixWorld(true); let x = -Infinity; for (const n of ["pinzas_brazo_a", "pinzas_brazo_b"]) partes[n].traverse((/** @type {any} */ o) => { if (!o.isMesh || o.material?.visible === false) return; const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); const l = p.worldToLocal(v.clone()).x; if (l > x) x = l; } });
+    return { mm: +(p.localToWorld(V3(x, 0.0014, 0)).distanceTo(bordeCapsula()) * 1000).toFixed(1), abre: +(partes.pinzas_brazo_b.rotation.y * 2).toFixed(3) }; },
   gesto: () => gesto && { control: gesto.control || null, conocer: !!gesto.conocer, id: gesto.id },
   orbita: () => ({ enabled: controles.enabled, punteros: controles._pointers?.length ?? null, estado: controles.state ?? controles._state ?? null }),
   liquidos: () => Object.fromEntries(Object.entries({ A: LA, B: LB, P: LP, C: LC }).map(([k, q]) => [k, { v: +q.volumen.toFixed(2), cap: +q.cap.toFixed(2), total: +q.total.toFixed(1), inc: +q.inclinacion.toFixed(2) }])),

@@ -383,7 +383,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   const paso = () => S("guia()");
   anotaG("Guíame arranca con la mesa lista y nada pesado", (await paso()).id === "pesa10" && (await E("sal_inicial_g")) === 0, await paso());
   await fotoG("cel-guiame-1.png");
-  // DESDE=tela (solo para depurar): salta a la evaporación con la filtración y la primera pesada hechas
+  // DESDE=tela (la guía a 360 en dos turnos): salta a la evaporación con la filtración y la primera pesada hechas
   if (process.env.DESDE === "tela") {
     const k = ACCIONES.findIndex(([d]) => d === "tela");
     await evalua(`__separacion.irPaso(${k})`);
@@ -422,9 +422,10 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     else if (["esperar", "hervir", "secar", "enfriar"].includes(de)) { const v = await S("aLaVista()"); if (v && v.flecha !== null) { conFlecha.push(de); anotaG(`Guíame: en el paso de esperar «${de}» no hay flecha que invite a tocar`, false, v); } }   // 17 dic (M5)
     await camaraQuieta();
     // 13 dic: al apretar las pinzas la cámara se acerca a la cápsula (antes quedaba la vista de toda la mesa y no cabían dos dedos)
-    if (de === "apretar") { const c = await P("centro_capsula"), q = await P("borde"), r = Math.hypot(q.x - c.x, q.y - c.y); anotaG("paso «Apretar las pinzas»: la cámara se acerca a la cápsula", r >= 45, { radio_px: Math.round(r) }); }
+    if (de === "apretar") { const [x0, , x1] = (await S("aLaVista()")).pieza, r = (x1 - x0) / 2;      // el ancho de la cápsula: el borde de las pinzas ahora mira a la cámara y sale corto
+      anotaG("paso «Apretar las pinzas»: la cámara se acerca a la cápsula", r >= 45, { radio_px: Math.round(r) }); }
     if (AN === 360) { await quieta5(de); quietos++; }
-    if (de === "tela") anotaG("«¿Por qué?»: al cambiar de etapa se quita la pregunta de la anterior", !(await evalua("[...document.querySelectorAll('.zona-conocer button')].some((b) => b.offsetParent && /mojar/.test(b.textContent))")));
+    if (de === "tela" && !process.env.DESDE) anotaG("«¿Por qué?»: al cambiar de etapa se quita la pregunta de la anterior", !(await evalua("[...document.querySelectorAll('.zona-conocer button')].some((b) => b.offsetParent && /mojar/.test(b.textContent))")));
     if (de === "clasificar") { const g = () => evalua("__separacion.contenidos().A.sedimento()"), a = await g(), ok = await hastaQue(async () => (await g()) > 6, 8000); await w(200); anotaG("«Mira el vaso»: la arena baja y se ve en el fondo", ok, { al_llegar_g: a, ahora_g: await g() }); }
     if (process.env.FOTOS) await fotoG(`cel-g-${String(k + 1).padStart(2, "0")}-${de}.png`);
     if (de === "agua") {                                   // 24 dic: con agua de más el texto pide la probeta y la flecha seguía en la piseta
@@ -448,8 +449,8 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   anotaG(`Guíame completo con el archivo de datos (${n} de ${n})`, todo && ((await paso()).paso === n || (await S("sesion()")).pasos === n), await paso());
   anotaG(`en cada paso de tocar, la pieza se ve y la flecha cae en ella (${vistos} pasos)`, todo && !vistaMal.length, { vistaMal });
   anotaG("en los pasos de esperar no hay flecha", todo && !conFlecha.length, { conFlecha });
-  if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= 40 && !inquietas.length, { inquietas, avanzaron });
-  anotaG("pasos contados en la evidencia, sin errores", (await S("sesion()")).pasos === n && Object.values((await S("sesion()")).errores).every((v) => !v), { s: await S("sesion()") });
+  if (AN === 360) anotaG(`la cámara se queda quieta sin tocar nada en cada paso (${quietos} pasos)`, quietos >= (process.env.DESDE ? 20 : 40) && !inquietas.length, { inquietas, avanzaron });
+  anotaG("pasos contados en la evidencia, sin errores", (await S("sesion()")).pasos === (process.env.DESDE ? n - ids.indexOf(process.env.DESDE) : n) && Object.values((await S("sesion()")).errores).every((v) => !v), { s: await S("sesion()") });
   anotaG("Compara: quedó solo sal, como predijo", /Predijiste: Solo sal\.\s*Pasó: Solo sal\.\s*Tu idea se cumplió/.test(leido.queda || ""), { ...leido });
   anotaG("recupera entre 90 y 100 % de la sal", (await ST()).recuperacion >= 90 && (await ST()).recuperacion <= 101, {   /* dos lecturas de ±0.05 g sobre 10 g pueden dar hasta +1 % (salió 100.1 a 412 px) */ rec: (await ST()).recuperacion });
   await fotoG("cel-guiame-listo.png");
