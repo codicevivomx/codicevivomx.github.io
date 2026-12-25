@@ -10,17 +10,17 @@ import { caja, palo, pinta } from "../../pagina/formas.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), q = new URLSearchParams(location.search), todos = q.has("todos"), solo = q.get("solo"), lienzo = document.getElementById("tres"), letras = document.getElementById("letras");
-const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: "high-performance" }); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.setScissorTest(true);
+const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: "high-performance" }); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.setScissorTest(true);
 const escena = new THREE.Scene();
 
 // ---- la luz: sol tibio de la izquierda, cielo frío del otro lado
-const SOL = V(-1.5, 1.75, 1.7), sol = new THREE.DirectionalLight("#ffdcb0", 3.3); sol.position.copy(SOL).multiplyScalar(2); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = 5; sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.006; const a0 = todos ? 1.75 : 0.75; Object.assign(sol.shadow.camera, { left: -a0, right: a0, top: a0, bottom: -a0, near: 0.5, far: 9 }); sol.target.position.set(0, 0.5, 0); escena.add(sol, sol.target);
-const frio = new THREE.DirectionalLight("#86bdff", 2.1); frio.position.set(2.2, 1.5, -1.1); escena.add(frio);
+const SOL = V(-1.5, 1.75, 1.7), sol = new THREE.DirectionalLight("#ffe6c6", 2.9); sol.position.copy(SOL).multiplyScalar(2); sol.castShadow = true; sol.shadow.mapSize.setScalar(todos ? 1024 : 512); sol.shadow.radius = 3.6; sol.shadow.bias = -0.0008; sol.shadow.normalBias = 0.012;      // mapa chico a propósito: así la orilla de la sombra sale suave const a0 = todos ? 1.75 : 0.75; Object.assign(sol.shadow.camera, { left: -a0, right: a0, top: a0, bottom: -a0, near: 0.5, far: 9 }); sol.target.position.set(0, 0.5, 0); escena.add(sol, sol.target);
+const frio = new THREE.DirectionalLight("#8cc0ff", 2.4); frio.position.set(2.2, 1.5, -1.1); escena.add(frio);
 const PANEL = (c, k, x, y, z, w, h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); return m; };
 { const cielo = new THREE.Scene(); cielo.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: "varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "varying vec3 d; void main() { vec3 n = normalize(d); float t = n.y * .5 + .5; vec3 c = mix(vec3(.10, .14, .20), vec3(.50, .62, .80), smoothstep(.1, .95, t)); c += vec3(.34, .22, .10) * smoothstep(.1, 1., -n.x) + vec3(.02, .12, .28) * smoothstep(.1, 1., n.x); gl_FragColor = vec4(c, 1.0); }" })));
-  cielo.add(PANEL("#fff0d8", 9, -8, 5, 7, 5, 6), PANEL("#a9d2ff", 5, 9, 4, 1, 3, 7), PANEL("#ffffff", 2.2, 0, 10, 2, 9, 5)); escena.environment = new THREE.PMREMGenerator(renderer).fromScene(cielo, 0.03).texture; escena.environmentIntensity = 0.62; }
-{ const p = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI / 2; p.push([-1.5 - 0.7 * Math.sin(a), 0.7 - 0.7 * Math.cos(a)]); } const F = [[4, 0], [-1.5, 0], ...p, [-2.2, 5]], g = new THREE.BufferGeometry(), pos = [], ix = []; F.forEach(([z, y], i) => { pos.push(-9, y, z, 9, y, z); if (i) { const b = 2 * i; ix.push(b - 2, b - 1, b, b - 1, b + 1, b); } }); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#4a6d92", roughness: 0.92, side: THREE.DoubleSide })); m.receiveShadow = true; escena.add(m); }
-const luz = { uSolV: { value: V() }, uSolC: { value: sol.color.clone().multiplyScalar(sol.intensity) }, uFondo: { value: new THREE.Color("#4a6d92") } };
+  cielo.add(PANEL("#fff0d8", 9, -8, 5, 7, 5, 6), PANEL("#a9d2ff", 5, 9, 4, 1, 3, 7), PANEL("#ffffff", 2.2, 0, 10, 2, 9, 5)); escena.environment = new THREE.PMREMGenerator(renderer).fromScene(cielo, 0.03).texture; escena.environmentIntensity = 0.75; }
+{ const p = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI / 2; p.push([-1.5 - 0.7 * Math.sin(a), 0.7 - 0.7 * Math.cos(a)]); } const F = [[4, 0], [-1.5, 0], ...p, [-2.2, 5]], g = new THREE.BufferGeometry(), pos = [], ix = []; F.forEach(([z, y], i) => { pos.push(-9, y, z, 9, y, z); if (i) { const b = 2 * i; ix.push(b - 2, b - 1, b, b - 1, b + 1, b); } }); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#5b6472", roughness: 0.92, side: THREE.DoubleSide })); m.receiveShadow = true; escena.add(m); }
+const luz = { uSolV: { value: V() }, uSolC: { value: sol.color.clone().multiplyScalar(sol.intensity) }, uFondo: { value: new THREE.Color("#3f5870") } };
 
 // ---- quién sale y cómo está parado
 const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("alumnos-textura.glb"), IDS = todos ? ["chongo", "trenza", "rizos", "corto"] : [PERSONAS[q.get("quien")] ? q.get("quien") : "trenza"], L = [];
@@ -39,21 +39,21 @@ for (const [i, id] of IDS.entries()) {
   g.position.x = L.at(-1).x;
 }
 
-// ---- los huecos: en vertical, cuerpos arriba y caras abajo; en horizontal, cada aspecto con su cuerpo y su cara
+// ---- los huecos: en vertical, un renglón por aspecto con su cuerpo y su cara; en horizontal, una columna
 const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 30); let vuelta = 0;
-const VISTA = { cuerpo: { mira: V(-0.02, 0.51, 0), alto: 1.2, ancho: 0.62 }, cara: { mira: V(-0.025, 0.755, 0), alto: 0.60, ancho: 0.60 }, todos: { mira: V(0, 0.54, 0), alto: 1.3, ancho: 2.75 } };
+const VISTA = { cuerpo: { mira: V(-0.02, 0.485, 0), alto: 1.1, ancho: 0.60 }, cara: { mira: V(-0.03, 0.735, 0), alto: 0.56, ancho: 0.52 }, todos: { mira: V(0, 0.54, 0), alto: 1.3, ancho: 2.75 } };
 function huecos() {
   const W = innerWidth, H = innerHeight, K = Object.keys(ASPECTOS).filter((k) => !solo || k === solo), n = K.length, S = []; letras.replaceChildren();
   K.forEach((k, i) => { const pone = (x, y) => { const p = document.createElement("p"); p.innerHTML = `<b>${"ABC"[ASPECTOS[k].n]}</b>`; p.append(ASPECTOS[k].nombre); p.style.left = x + "px"; p.style.top = y + "px"; letras.append(p); };
     if (todos) { const h = H / n; S.push([k, "todos", 0, i * h, W, h]); pone(W > H ? 110 : 66, i * h + 12); }
-    else if (W < H) { const c = W / n, m = H * 0.52; S.push([k, "cuerpo", i * c, 0, c, m], [k, "cara", i * c, m, c, H - m]); pone((i + 0.5) * c, 14); }
-    else { const c = W / n, a = c * 0.42; S.push([k, "cuerpo", i * c, 0, a, H], [k, "cara", i * c + a, 0, c - a, H]); pone((i + 0.5) * c, 16); } }); return S;
+    else if (W < H) { const h = Math.round(H / n), a = Math.round(W * 0.44); S.push([k, "cuerpo", 0, i * h, a, h], [k, "cara", a, i * h, W - a, h]); pone(64, i * h + 10); }
+    else { const c = Math.round(W / n), m = Math.round(H * 0.56); S.push([k, "cuerpo", i * c, 0, c, m], [k, "cara", i * c, m, c, H - m]); pone((i + 0.5) * c, 12); } }); return S;
 }
 let S = []; function pintaTodo() {
   const H = innerHeight; for (const l of L) l.g.rotation.y = l.giro + vuelta;
   let antes = null; for (const [k, v, x, y, w, h] of S) {
     if (k !== antes) { for (const l of L) l.viste[k](); renderer.shadowMap.needsUpdate = true; antes = k; }
-    const { mira, alto, ancho } = VISTA[v], t = Math.tan(cam.fov * Math.PI / 360), al = Math.max(alto, ancho * h / w); cam.aspect = w / h; cam.position.set(mira.x, mira.y + 0.045 * al / t, mira.z + al / 2 / t + 0.15); cam.lookAt(mira); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); luz.uSolV.value.copy(SOL).transformDirection(cam.matrixWorldInverse);
+    const { mira, alto, ancho } = v === "cuerpo" && innerWidth < innerHeight ? { mira: V(-0.02, 0.555, 0), alto: 1.27, ancho: 0.60 } : VISTA[v], t = Math.tan(cam.fov * Math.PI / 360), al = Math.max(alto, ancho * h / w); cam.aspect = w / h; cam.position.set(mira.x, mira.y + 0.045 * al / t, mira.z + al / 2 / t + 0.15); cam.lookAt(mira); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); luz.uSolV.value.copy(SOL).transformDirection(cam.matrixWorldInverse);
     renderer.setViewport(x, H - y - h, w, h); renderer.setScissor(x, H - y - h, w, h); renderer.render(escena, cam);
   }
 }
