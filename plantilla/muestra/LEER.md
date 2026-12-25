@@ -4,9 +4,9 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 
 | Parte | Estado |
 |---|---|
-| Portada aprobada, tal cual | escrita, **sin ver** |
-| Tlacuache, la curiosidad | escrita, **sin ver**; el dibujo es un **boceto** y va a cambiar |
-| «Cómo funciona», con la probeta de verdad | escrita, **sin ver**; falta grabar el clip |
+| Portada aprobada, tal cual | vista en Chrome a 360, 433, 1366 y 1920; **por aprobar** |
+| Tlacuache, la curiosidad | vista igual; el dibujo es un **boceto** y va a cambiar |
+| «Cómo funciona», con la probeta de verdad | vista igual, con la práctica jugada completa adentro; **por aprobar** |
 | Laboratorio, En camino, Para maestros | falta: después del visto bueno de lo de arriba |
 
 ## Cómo está hecha
@@ -14,7 +14,9 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 - `index.html` lo escribe `fuentes/arma.mjs`: toma `../pagina/index.html` tal cual y le mete `partes.html`. **Se edita `partes.html`, no `index.html`.**
 - Un solo fondo (`#cielo`) se tiñe al bajar y los actos se funden en su lugar. Ninguna sección tiene caja de color: no hay raya.
 - «Cómo funciona» es una sola toma (`clips/probeta-cel.mp4`, `-pc.mp4`) que avanza al bajar. Se graba con `fuentes/graba-probeta.mjs`, jugando la probeta de E con un dedo. Si E cambia la pieza, se vuelve a grabar.
-- El botón abre la práctica completa en un marco: lo de atrás se queda hasta que la práctica ya se ve, y al regresar se vuelve al mismo lugar.
+- El botón abre la práctica completa en un marco: lo de atrás se queda hasta que la práctica ya se ve, y al regresar se vuelve al mismo lugar y el clip sigue donde iba.
+- La práctica se carga **escondida** (`prepara`) mientras se ven los pasos: la primera vez, el agua tarda más de 20 s en prepararse y su aviso tapaba un botón.
+- En celular el clip se encoge lo necesario (`--alto`) para que la piedra quepa entera entre el texto y el botón.
 
 ## Cambiar el dibujo del tlacuache
 

@@ -21,8 +21,10 @@ const anda = (v, si) => { if (!v.src) return; if (si && !quieto) v.play().catch(
 let paso = -1, fin = 0, salto = 0, vez = 0;
 /** lleva la toma a un segundo y avisa cuando ya se ve ese cuadro */
 const lleva = (t, luego) => { const va = () => { prueba.addEventListener("seeked", luego, { once: true }); prueba.currentTime = t; }; if (prueba.readyState) va(); else prueba.addEventListener("loadedmetadata", va, { once: true }); };
+// preparar el agua tarda la primera vez: empieza mientras se ven los pasos
+const alista = () => { clearTimeout(prepara.t); prepara.t = setTimeout(() => prepara($("abre").dataset.practica), 900); };
 function cambia(i) {
-  clearTimeout(prepara.t); prepara.t = setTimeout(() => prepara($("abre").dataset.practica), 900);      // preparar el agua tarda la primera vez: empieza mientras se ven los pasos
+  alista();
   const antes = paso; paso = i; LIS.forEach((l, k) => l.classList.toggle("puesto", k === i)); MARCAS.forEach((m, k) => m.classList.toggle("ya", k <= i));
   dentro.classList.toggle("puesta", i === 4); anda(dentro, i === 4); prueba.classList.toggle("puesta", i < 4); clearTimeout(salto); if (i === 4) { vez++; prueba.pause(); return; }
   fin = TRAMOS[i + 1] - 0.15; const t = prueba.currentTime, sigue = !quieto && i === antes + 1 && TRAMOS[i] - t < 1.2 && t < fin;
@@ -77,7 +79,7 @@ function abre(url) {
 }
 function cierra() {
   const yo = abierta; if (!yo) return; abierta = null; P.classList.remove("lista"); document.documentElement.classList.remove("abierta");
-  setTimeout(() => { yo.m.remove(); P.close(); yo.foco?.focus?.({ preventScroll: true }); mira(); }, quieto ? 200 : 600);
+  setTimeout(() => { yo.m.remove(); P.close(); yo.foco?.focus?.({ preventScroll: true }); mira(); if (paso === 4) anda(dentro, true); else if (prueba.currentTime < fin) anda(prueba, true); alista(); }, quieto ? 200 : 600);
 }
 addEventListener("popstate", cierra); $("regresa").onclick = () => history.back(); P.addEventListener("cancel", (e) => { e.preventDefault(); history.back(); }); $("abre").onclick = (e) => abre(e.currentTarget.dataset.practica);
 if (history.state?.practica) history.replaceState(null, "");      // si se recargó con la práctica abierta, se empieza en la página
