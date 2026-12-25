@@ -616,7 +616,8 @@ function aparienciaDe(m, tinte) {
 }
 
 // ---------------------------------------------------------------- cada cuadro: lo que se mueve
-let tSonido = 0, tBurbuja = 0, tEspuma = 0, tReaccion = 0, espuma = 0, vivas = 0, cercaVaso = false;
+let tSonido = 0, tBurbuja = 0, tEspuma = 0, tReaccion = 0, espuma = 0, vivas = 0, cercaVaso = false, mirado = false, tCerca = 0;
+const alTocar = new THREE.Vector3();
 SON.seguir("mezcla.burbujea", () => (performance.now() - tBurbuja < 300 ? 0.6 : 0));   // efervescencia: suena mientras se ven burbujas
 function actualizarModelo(t, dt) {
   if (!tiraNodo) return;
@@ -694,8 +695,10 @@ function burbujear(t) {
 const enVista = (/** @type {string} */ n) => vistaNormal === n && !orbitado;
 /** mientras hay reacción la cámara se acerca al vaso, si el alumno estaba viendo toda la mesa; al terminar, regresa */
 function mirarVaso(t) {
-  if (VC.m.burbujas * 5.5e6 > 3) { tReaccion = t; if (!cercaVaso && enVista("completa") && E.modo === "normal" && !REC.activo) { cercaVaso = true; irA("vaso"); } }
-  else if (cercaVaso && t - tReaccion > 2200 && !G.activo && !G.gota) { cercaVaso = false; if (enVista("vaso")) irA("completa"); }
+  const hay = VC.m.burbujas * 5.5e6 > 3; if (hay) tReaccion = t; else mirado = false;
+  if (hay && !cercaVaso && !mirado && enVista("completa") && E.modo === "normal" && !REC.activo) { cercaVaso = true; tCerca = t; irA("vaso"); return; }
+  // con Guíame, solo un vistazo: el paso que sigue señala una pieza que está fuera de esta vista
+  if (cercaVaso && !G.activo && !G.gota && (t - tReaccion > 2200 || (guiaActual && t - tCerca > 2800))) { cercaVaso = false; mirado = hay; if (enVista("vaso")) irA("completa"); }
 }
 
 // ---------------------------------------------------------------- física: tiempo de la tira, gotas seguidas, CO₂
@@ -1402,7 +1405,7 @@ function cuadro(t) {
     camara.position.lerpVectors(viaje.p0, viaje.p1, e);
     const meta = new THREE.Vector3().lerpVectors(viaje.q0, viaje.q1, e);
     controles.target.copy(meta); camara.lookAt(meta);
-    if (k >= 1) viaje = null;
+    if (k >= 1) { viaje = null; if (alTocar.lengthSq()) alTocar.copy(camara.position); }
     sucio = true;
   } else if (E.modo === "normal" && controles?.update()) sucio = true;
   if (L && fisica(dt, t)) sucio = true;
@@ -1457,7 +1460,9 @@ function iniciar() {
   new ResizeObserver(cambio).observe(CAMPO_EL);
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.08, maxDistance: 2.4, maxPolarAngle: 1.45, rotateSpeed: 0.8 });
-  { const de = new THREE.Vector3(); controles.addEventListener("start", () => { de.copy(camara.position); }); controles.addEventListener("change", () => { if (viaje) { if (de.lengthSq()) de.copy(camara.position); } else if (de.lengthSq() && camara.position.distanceTo(de) > 0.004) orbitado = true; }); controles.addEventListener("end", () => { de.set(0, 0, 0); }); }      // tocar una pieza no es mover la cámara
+  // tocar una pieza no es mover la cámara: cuenta solo si, con el dedo puesto, se movió y no fue un viaje
+  controles.addEventListener("start", () => { alTocar.copy(camara.position); }); controles.addEventListener("end", () => { alTocar.set(0, 0, 0); });
+  controles.addEventListener("change", () => { if (!viaje && alTocar.lengthSq() && camara.position.distanceTo(alTocar) > 0.004) orbitado = true; });
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA("completa"),
     lejos: () => Math.max(...["completa", "frascos"].map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
@@ -1612,7 +1617,7 @@ window.__ph = {
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
   camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
   objetivo: () => controles.target.toArray(), viajando: () => !!viaje, vista: () => vistaNormal,
-  quieto: () => !viaje && !G.gota && G.k >= 1 && !T.de && !T.espera && P.fase === "casa",
+  quieto: () => !viaje && !cercaVaso && !G.gota && G.k >= 1 && !T.de && !T.espera && P.fase === "casa",
   orilla: () => orillaDe([...ORDEN.map((id) => FR[id].liq), VC.liq]),
   // la raya del nivel de un frasco en pantalla: su orilla de atrás, que asoma arriba de la etiqueta
   nivelEn(id) { camara.updateMatrixWorld(); const r = 0.0155, a = Math.PI - 0.55; return aPantalla(new THREE.Vector3(FR[id].x + r * Math.sin(a), FR[id].liq.nivel, FRASCO_Z + r * Math.cos(a))); },
