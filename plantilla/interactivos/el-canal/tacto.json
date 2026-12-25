@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "pieza": "el-canal",
+  "nota": "Tacto del canal. entrar: qué tanto se ha metido la vista al agua (0 = orilla, 1 = fondo). giro y alto: hacia dónde se mira, en radianes; alto tiene topes para no quedar de cabeza. Con fricción 0.15 la mirada sigue un poco al soltarla y se detiene en menos de un segundo.",
+  "controles": [
+    { "id": "entrar", "tipo": "desliza", "min": 0, "max": 1, "topes": "duros", "friccion": 1 },
+    { "id": "giro", "tipo": "giro", "topes": "sin", "friccion": 0.15 },
+    { "id": "alto", "tipo": "giro", "min": -1.1, "max": 1.2, "topes": "duros", "friccion": 0.15 }
+  ]
+}

@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="../../interfaz/fundamentos.css">
 <link rel="stylesheet" href="../../interfaz/piezas.css">
 <link rel="stylesheet" href="../kit/ajustes-pantalla.css">
+<link rel="stylesheet" href="../kit/cuaderno.css">
+<link rel="stylesheet" href="../kit/tlamatini.css">
 <link rel="stylesheet" href="../entrar-celula/entrar.css">
 <link rel="stylesheet" href="canal.css">
 <script src="../kit/arranque.js"></script>
@@ -28,22 +30,26 @@
   <header class="arriba">
     <button id="b-regresar" class="boton icono sobre" type="button" aria-label="Salir del agua" hidden><i data-ic="regresar"></i></button>
     <p id="chapa" class="chapa sobre" hidden>Mide unos 24 cm</p>
+    <button hidden id="b-cuaderno" class="boton icono sobre" type="button" aria-label="Cuaderno" aria-haspopup="dialog"><i data-ic="cuaderno"></i></button>
     <button hidden id="b-datos" class="boton icono sobre" type="button" aria-label="De dónde sale" aria-haspopup="dialog"><i data-ic="porque"></i></button>
     <button hidden id="b-ajustes" class="boton icono sobre" type="button" aria-label="Ajustes" aria-haspopup="dialog"><i data-ic="ajustes"></i></button>
   </header>
 
   <i id="senal" class="senal-3d baja" hidden></i>
 
+  <p id="aviso" class="aviso-chico" role="status" hidden></p>
+
   <section class="abajo" aria-label="Qué hacer">
     <p id="haz" class="haz" aria-live="polite">Algo te está viendo desde el agua.</p>
     <p id="porque" class="porque" hidden></p>
+    <div id="pregunta" class="pregunta" hidden></div>
     <button id="b-haz" class="boton principal" type="button">Empezar</button>
   </section>
 
   <dialog id="d-datos" class="datos superficie" aria-labelledby="t-datos">
     <div class="datos-cabeza"><h2 id="t-datos">De dónde sale</h2><button id="b-cerrar" class="boton icono" type="button" aria-label="Cerrar"><i data-ic="cerrar"></i></button></div>
     <h3>Es real</h3>
-    <p>El tamaño y el color del ajolote, lo poco que se mueve, y lo ancho y lo hondo del canal.</p>
+    <p>El tamaño y el color del ajolote, que vive en el fondo, lo poco que se mueve, y lo ancho y lo hondo del canal.</p>
     <h3>Es un modelo</h3>
     <p>Todo lo que ves está dibujado por computadora. No es un canal en particular ni una foto.</p>
     <h3>Está ilustrado</h3>
