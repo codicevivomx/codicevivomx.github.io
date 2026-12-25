@@ -48,7 +48,7 @@ En node, sin Chrome: `pruebas/probar-bajada.mjs`. Tiras: `pruebas/captura-person
 
 ## Vestirse, 24 y 25 dic
 
-Visto en Chrome a 433×936 con `trenza`, de elegir hasta la cara final, en tiras. **Sin ver en Chrome:** la silla de ruedas y los otros dos vistiéndose. Tampoco en un celular.
+Visto en Chrome a 433×936 con `trenza`, de elegir hasta la cara final, en tiras. Vistos también la silla de ruedas (1366×768), `rizos` y `chongo` vistiéndose. **Sin ver** en un celular.
 
 - **Lentes:** los descuelga, los toma con las dos manos, se los pone y ajusta la correa. `suelto.js` es la pieza suelta; termina justo donde queda la fija.
 - **Cabello:** se junta, se tuerce o se trenza y se ve la liga. `chongo` se voltea para peinarse de espaldas; `rizos` se pone su banda con las dos manos.
@@ -56,7 +56,7 @@ Visto en Chrome a 433×936 con `trenza`, de elegir hasta la cara final, en tiras
 - **Entrar y salir por el ojo:** lo de adentro se asoma por la pupila; ya no hay párpado ni pantalla oscura.
 - **Primera abierta, en frío, en esta PC a 1366×768:** antes 266 s (4 min 26 s); ahora 7.5 y 7.7 s. A 433 px, 4.6 y 5.1 s. El agua se sigue preparando de 21 a 27 s mientras uno se viste.
 
-Pruebas, desde `pruebas/`: `node probar-agarre.mjs <quién> [lentes|pelo]` y `node probar-bata.mjs <quién>`. Topes de agarre: 2 cm de la mano a la pieza, 7 cm de salto por cuadro y 1 cm al fijarse. El de los lentes y la banda empezó en 1.5 cm; se subió a 2 porque la banda llega a 1.9 (los lentes, a 1.3). El contacto se mide hasta 0.22 s después de fijarse; luego la mano ya se abre.
+Pruebas, desde `pruebas/`: `node probar-agarre.mjs <quién> [lentes|pelo]` y `node probar-bata.mjs <quién>`. Topes de agarre: 2 cm de la mano a la pieza, 7 cm de salto por cuadro y 1 cm al fijarse. El de los lentes y la banda empezó en 1.5 cm; se subió a 2 porque la banda llegaba a 1.9 (los lentes, a 1.3; la banda, hoy a 1.7). `node probar-cuelga.mjs`: lo colgado no se mece porque el alumno camine, no brinca al tomarlo y cuesta menos de 1 ms por cuadro. El contacto se mide hasta 0.22 s después de fijarse; luego la mano ya se abre.
 
 **Sonido** (`oye.js`, sin oír todavía): roce de tela que sigue a las manos, tres broches, la correa o la liga y el perchero. Los archivos los elige Caquiztli. `node probar-oye.mjs` pasa. `revisar-caquiztli.mjs` marca una falla de antes en `probeta.js` (crea dos sonidos en un archivo) y avisa de cuatro eventos que sí se tocan, desde `oye.js`.
 
@@ -69,6 +69,7 @@ Vista en Chrome a 360, 433, 1366 y 1920.
 Gato eligió la A. Las otras dos y la página que las comparaba quedaron en `df31c0b1`.
 
 - **Cabello:** `modelos/fuentes/cabello.mjs`. Cada mechón es un tubo aparte que acaba en punta; ninguno se funde con el de junto. Va en su propio archivo, `alumnos-cabello.glb`, porque al comprimir el cuerpo se simplifican los triángulos y los mechones perdían la punta.
+- **Banda de `rizos`:** es una cinta hecha vuelta por vuelta; cortada de un volumen, su orilla salía dentada.
 - **Tejidos:** `detalles.js` los dibuja una vez al cargar (0.1 s) en una textura por capas. Antes se calculaban en cada punto de la pantalla: tardaba en abrir y de lejos se veía cuadrícula.
 - **Botones de la bata:** el círculo se recorta en el sombreador, no en la malla.
 - **Manos de adentro:** `piel.js` cambia cómo se pintan las de C, sin tocar su archivo: sin línea oscura, con la misma luz y la misma piel que afuera.
