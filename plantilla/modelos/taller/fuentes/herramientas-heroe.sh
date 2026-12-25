@@ -14,7 +14,7 @@ mkdir -p "$SALIDA"
 URL="file:///$(cygpath -m "$FUENTES/texturas-heroe.html" 2>/dev/null || echo "$FUENTES/texturas-heroe.html")"
 for modo in color mr; do
   q=""; [ "$modo" = mr ] && q="?mr"
-  "$CHROME" --headless=new --hide-scrollbars --window-size=1024,1024 --force-device-scale-factor=1 \
+  "$CHROME" --headless=new --mute-audio --hide-scrollbars --window-size=1024,1024 --force-device-scale-factor=1 \
     --virtual-time-budget=3000 --user-data-dir="$(mktemp -d)" \
     --screenshot="$(cygpath -w "$SALIDA/heroe-$modo-1024.png" 2>/dev/null || echo "$SALIDA/heroe-$modo-1024.png")" "$URL$q" 2>/dev/null
 done
