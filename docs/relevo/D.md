@@ -18,11 +18,13 @@ Rama `prueba/molde-dinamometro`. **Es una prueba:** el original no se toca y nin
 **En espera:**
 
 - Célula vegetal y paramecio: B pide no unir hasta que Gato apruebe la mesa. Entonces va `conectar/sub-paramecio` `bff3040f`, que reemplaza a `b5e1fb5d`; antes de ronda 4, correr 360, 433 y PC.
-- Protección del kit de líquidos: `respaldo/kit-liquido` `f147ce00`, sin ver en Chrome. Al verla pasa a ronda 4.
+- Protección del kit de líquidos: `respaldo/kit-liquido` `f147ce00`, ya mezclada sobre `20720966` en una carpeta temporal y con turno para verla (pH, termómetro, probeta y separación). Al verla pasa a ronda 4.
 - Separación espera la prueba completa de C; su arreglo de las pinzas (`conectar/separacion` `1caa4f57`) está sin ver en Chrome.
 - Maitl 2.2.0 de A (`ec8fd3f2`, `MANO.abrir`) ya está en ronda 4 (25 dic). A lo vio en Chrome; D repitió lo que no usa Chrome.
 - Amatl 1.4.0 de E (`e72cf54a`, recortar la foto en cuadro) también, en `ac4b40d1`. E lo vio en Chrome; la mezcla con Maitl 2.2.0 no se ha abierto en Chrome.
 - Avisos de E (`5ac27297`: el aviso se quita solo de la pieza que señala la flecha), en `5dcbfe3e`. Visto por E en pH, termómetro, balanza y dinamómetro; sin ver en mechero, separación, prensa de jeringas y microscopio.
+- Termómetro (`0c15620a`) y pH (`9e8d3b4b`) de E, en `20720966`, con los seis motores cada uno. Vistos por E en Chrome; Gato no los ha visto ni aprobado. Sin ver: proyector, celular real y Safari.
+- **Kit, cuatro pendientes de lectura (los halló E; cambian todas las piezas, van juntos y vistos en Chrome):** `--tinta-3` de `kit/tema.css` da 3.3 a 1 en letra de 12 y 13 px; `.pista` y `.barra h1` sin fondo sobre la escena; en horizontal `.pasos-lista` deja solo el número; `h1` no está en `ESTORBA` y un aviso puede taparlo.
 
 ## Encargo vigente: `Documents/amoxtli-reunion/FABRICA.md` (24 dic, tarde), con ENCARGO-TARDE, JUGABILIDAD y PERSONAJES
 
