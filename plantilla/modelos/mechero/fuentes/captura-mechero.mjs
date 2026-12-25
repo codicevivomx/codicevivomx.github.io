@@ -94,6 +94,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/mechero/index.html${conCalidad(consulta)}` });
   for (let i = 0; i < 80; i++) { if (await evalua("!!window.__mechero && (__mechero.listo() || !document.getElementById('portada').hidden)").catch(() => false)) break; await w(400); }
   await w(1500);
+  if (process.env.FRENO) await cdp("Emulation.setCPUThrottlingRate", { rate: +process.env.FRENO });      // como un celular lento
   await pulso();
 }
 const cel = () => abrir(412, 915, true);
@@ -1497,6 +1498,18 @@ if (va("motores")) {
 // ---------------------------------------------------------------- Guíame de las prácticas 2 y 3 a 360/390/412 con DPR 3
 // (lecciones 1: completo con toques reales en los tres anchos; cada paso con la pieza a la vista, la flecha encima y la
 // demostración de la mano cuando el dedo está libre; el revisor de blindaje en cada paso)
+// 25 dic: tomar la llave mientras la cámara todavía se acerca. El dedo, quieto; si la cámara sigue, la palanca gira sola (y puede reabrir el gas)
+if (va("viaje")) {
+  await abrir(360, 800, true, undefined, 3); await reinicia({ ...LISTO, llave: 60, collarin: 24, encendido: true }); await evalua("(__mechero.irA('completa'), 1)"); await w(1500);
+  const cuando = async (vista) => {
+    await evalua(`(__mechero.irA("${vista}"), 1)`); await w(150);
+    const p = await P("palanca"), viajaba = await M("viajando()"); await puntero("abajo", p.x, p.y); const v0 = await E("llave"), tomo = (await M("gesto()"))?.control;
+    for (let i = 0; i < 12; i++) { await puntero("mover", p.x + (i % 2 ? 7 : 8), p.y); await w(70); }
+    const v = await E("llave"), sigue = await M("viajando()"); await puntero("arriba", p.x + 8, p.y); await w(1500); return { vista, viajaba, tomo, sigue, antes: v0, despues: v, al_soltar: await E("llave"), encendido: await E("encendido") };
+  };
+  const ida = await cuando("llave"); await evalua("(__mechero.irA('completa'), 1)"); await w(1500); const otra = await cuando("collarin");
+  anota("con el dedo quieto en la llave, la cámara no la gira", [ida, otra].every((x) => x.viajaba && x.tomo === "gas" && Math.abs(x.despues - x.antes) < 25), { ida, otra });
+}
 if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
   for (const id of ["combustion", "tubo"]) {
     if (fueraDePantalla.length) anota("antes del Guíame: el dedo nunca sale de la pantalla (grupos seguro, combustión y tubo)", false, fueraDePantalla.splice(0).slice(0, 6));
@@ -1592,7 +1605,10 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
     if (id === "tubo" && await llega("compara_hervor", 9000)) {
       await fotoG("compara"); anotaG("Compara: predijo 100 °C y aquí hirvió a menos", /Predijiste: A 100 °C\. Pasó: A menos de 100 °C\./.test(await textoPaso()), await textoPaso()); await seguir(); }
     const fin = id === "combustion" ? "c_apagar" : "t_apagar";
-    if (await llega(fin, 9000)) { await revisar(fin, { demo: true }); await llaveA(0, 0); }
+    if (await llega(fin, 9000)) { await revisar(fin, { demo: true });
+      // cuadro por cuadro: [ms, llave, encendido, cámara viajando, dedo puesto]; sale en la falla de «sin errores»
+      await evalua("(window.__traza = [], (function f(t) { const m = __mechero, u = [Math.round(t), +m.E.llave.toFixed(0), +m.E.encendido, +m.viajando(), +!!m.gesto()]; if (u.slice(1).join() !== window.__traza.at(-1)?.slice(1).join()) window.__traza.push(u); if (window.__traza.length < 120) requestAnimationFrame(f); })(0), 1)");
+      await llaveA(0, 0); }
     const n = await M("L.guiame.length");
     const ok = await hastaQue(async () => (await paso()).paso === n, 6000);
     anotaG(`Guíame completa con toques reales (${n} de ${n})`, ok, { paso: await paso(), pasos });
@@ -1600,7 +1616,7 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
     anotaG("la flecha apunta a lo que la mano agarra (aros, mango de la pinza, fondo del tubo) en cada paso", flechas.length >= 2 && flechas.every(Boolean), { revisados: flechas.length, malos: malos.filter((x) => x.fa) });
     anotaG("en cada paso se ve la pieza y la flecha está encima", vistas.length >= 4 && vistas.every(Boolean), { revisados: vistas.length, malos: malos.filter((x) => x.v) });
     anotaG("la mano demuestra cada gesto nuevo con el dedo libre", demos.length >= 4 && demos.every(Boolean), { revisados: demos.length, malos: malos.filter((x) => x.demo === false) });
-    anotaG("sin errores contados en la evidencia", Object.values((await M("sesion()")).errores).every((v) => !v), { ...(await M("sesion()")).errores, giros });
+    anotaG("sin errores contados en la evidencia", Object.values((await M("sesion()")).errores).every((v) => !v), { ...(await M("sesion()")).errores, giros, traza: (await M("E.huele_a_gas")) || (await errores("fuga")) ? await evalua("JSON.stringify(window.__traza)") : "" });
     await fotoG("listo");
     const r = R.resumen();
     anotaG("blindaje: la vista 3D no queda vacía y no sale ningún aviso de error", r.fallas.length === 0, r);
