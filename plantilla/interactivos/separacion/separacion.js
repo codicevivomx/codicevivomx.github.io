@@ -426,9 +426,6 @@ function crearPintor(manifiesto, cargador, mas) {
           if (n.endsWith("_liquido") && V.nivel !== "ligera") o.removeFromParent();     // el agua es una sola: la de ligera (aguaDe)
           continue;
         }
-        // el vidrio del kit tiñe lo dibujado atrás, pero no el lienzo vacío: el borde de la mesa pintaba un nivel de agua falso en la
-        // probeta vacía. Así tiñe también donde no hay nada (propuesto a D para kit/npr.js)
-        if (tipo === "vidrio" && o.material.blendDst === THREE.SrcColorFactor) Object.assign(o.material, { blendSrc: THREE.OneMinusDstAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor });
         // vasos más claros (el vidrio del kit, encimado, se veía lechoso; como en el termómetro y la probeta)
         if (/^vaso[AB]_cuerpo$/.test(n) && tipo === "vidrio" && o.material.uniforms?.uOpacidad) copiaMaterial(o, { uOpacidad: { value: OPACIDAD_VASO } });
         if (/^vaso[AB]_arena$/.test(n)) {

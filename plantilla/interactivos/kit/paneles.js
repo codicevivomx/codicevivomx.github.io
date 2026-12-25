@@ -29,9 +29,9 @@ function salirDeConocer() {
 }
 
 // ---- avisos: al primer hueco donde no tapen nada que se toca o se lee
-const ESTORBA = "button, summary, input, select, output, [role=status], [role=slider], [role=toolbar], .lectura, .estado, .barra-estado, .paso-texto";      // 24 dic: el texto de todo paso, no solo el de Tlamatini (lo vio G a 390 px)
+const ESTORBA = "h1, button, summary, input, select, output, [role=status], [role=slider], [role=toolbar], .lectura, .estado, .barra-estado, .paso-texto, .pasos-lista";      // 24 dic: el texto de todo paso, no solo el de Tlamatini (lo vio G a 390 px)
 function acomodarAviso(a) {
-  if (!CEL() || !visible(a) || a.closest(".portada, dialog, .cajon")) return;
+  if (!visible(a) || a.closest(".portada, dialog, .cajon")) return;      // 25 dic: también en PC (en la prensa tapaba el letrero de estado, que es largo)
   const cont = a.offsetParent; if (!cont) return;
   a.style.top = a.style.bottom = "";                        // desde su lugar de siempre
   const c = cont.getBoundingClientRect(), r0 = a.getBoundingClientRect();

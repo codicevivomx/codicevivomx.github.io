@@ -1,9 +1,6 @@
 /* termómetro: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
-body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía en letra chica (3.3 a 1) */
 .ficha::before { content: "Parte del termómetro"; }
-/* lo que queda sobre la escena lleva fondo: detrás pasan la pinza, la malla o los frascos y no se leía */
-.barra h1 { width: fit-content; margin-left: -8px; padding: 1px 8px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 88%, transparent); }
-.pista { width: fit-content; margin: 0 auto; padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 92%, transparent); }
+@media (max-width: 1599px) { .escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 12px; } }
 .pista[hidden] { display: none; }
 
 /* lectura de cerca: la escala junto a la punta de la columna y la tabla (no es un campo redondo) */
@@ -75,17 +72,26 @@ body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía
 @media (max-width: 599px) { .escena:has(#pasos:not([hidden])) .t-alternativos { bottom: calc(var(--abajo) + 142px); } }   /* arriba de los cuatro botones, no encima (lo vio D) */
 .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
 .escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) .t-alternativos { display: none; }   /* no encima de la ficha (se cierra con su ×) */
-/* en PC los nombres de los pasos salían cortados («2 Goter…»): solo el número, como en el mechero; el texto del paso está arriba */
-@media (min-width: 600px) {
-  .pasos-lista li { flex: 1 0 calc(100% / 8 - 6px); font-size: 0; }
-  .pasos-lista li::before { font-size: 13px; content: counter(paso); }
-  .pasos-lista li[data-estado="hecho"]::before { content: "✓"; }
-}
-@media (min-width: 1600px) { .pasos-lista li::before { font-size: 18px; } }
 /* en Conocer no se usan, y en PC tapaban «Volver a Usar» */
 #app:has(.conocer-banda:not([hidden])) .t-alternativos { display: none; }
 /* en PC la tarjeta de Guíame va a la izquierda: «Controles alternativos» se queda arriba, y su lista no llega a los botones (tapaba «Ponte a prueba») */
 @media (min-aspect-ratio: 1/1) {
   .escena:has(#pasos:not([hidden])) .t-alternativos { top: calc(var(--arriba) + 178px); bottom: auto; }
-  .escena .t-alternativos[open] .mandos, .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; bottom: auto; max-height: calc(100vh - 430px); overflow: auto; }
+  .escena .t-alternativos[open] .mandos, .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; bottom: auto; max-height: calc(100vh - 450px); overflow: auto; }
+}
+/* los botones de la lectura medían 9.5 px (contenido/lectura los revisa) */
+.o-fila .o-btn span { font-size: 12.5px; letter-spacing: 0; }
+/* PC: letra de 14 px o más */
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (max-width: 1599px) {
+  .o-fila .o-btn span, #o-pista-guia { font-size: 14.5px; }
+  .escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 14px; }
+  .escena .ficha .ficha-lineas dd { font-size: 15px; }
+  .t-alternativos summary { font-size: 14px; }
+}
+/* proyector: lo que faltaba por crecer (medía de 11 a 15 px y de lejos no se leía) */
+@media (min-width: 1600px) {
+  .o-fila .o-btn span { font-size: 18px; }
+  .escena .t-alternativos, .escena:has(#pasos:not([hidden])) .t-alternativos { top: calc(var(--arriba) + 216px); }
+  .escena .t-alternativos[open] .mandos, .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { max-height: calc(100vh - 540px); }
+  .alternativos summary, .t-lectura .alternativos summary { font-size: 18px; }
 }

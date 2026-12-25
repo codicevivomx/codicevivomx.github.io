@@ -1510,6 +1510,18 @@ if (va("viaje")) {
   const ida = await cuando("llave"); await evalua("(__mechero.irA('completa'), 1)"); await w(1500); const otra = await cuando("collarin");
   anota("con el dedo quieto en la llave, la cámara no la gira", [ida, otra].every((x) => x.viajaba && x.tomo === "gas" && Math.abs(x.despues - x.antes) < 25), { ida, otra });
 }
+// 25 dic: la fuga al apagar. Con el dedo en la llave, el letrero de arriba cambia de alto (dos renglones → uno) y la franja libre se mueve:
+// la mesa no debe correrse bajo el dedo ni girar la llave sola
+if (va("franja")) {
+  await abrir(360, 800, true, undefined, 3); await evalua("__mechero.practica(\"combustion\")"); await w(1500); await evalua("__mechero.abrirGuia(true)"); await w(5000);
+  await evalua("(__mechero.irA(\"llave\"), 1)"); await w(1500);
+  const p = await P("llave_punta"), marco = () => M("camaraKit().marco()"), v0 = await E("llave"); await puntero("abajo", p.x, p.y); await w(60); await puntero("mover", p.x + 1, p.y); await w(300);
+  const v1 = await E("llave"), m1 = await marco(), tomo = (await M("gesto()"))?.control;
+  await evalua("(document.querySelector(\"#estado\").style.minHeight = \"90px\", 1)"); await w(1200);
+  for (let i = 0; i < 6; i++) { await puntero("mover", p.x + 1 + i % 2, p.y); await w(60); }
+  const v2 = await E("llave"), m2 = await marco(); await puntero("arriba", p.x + 1, p.y); await w(900); const m3 = await marco();
+  anota("con el dedo en la llave, un cambio del letrero no mueve la mesa ni gira la llave", tomo === "gas" && Math.abs(v2 - v1) < 4 && Math.abs(m2.a - m1.a) < 1, { tomo, llave: [v0, v1, v2], marco: [m1, m2], al_soltar: m3 });
+}
 if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
   for (const id of ["combustion", "tubo"]) {
     if (fueraDePantalla.length) anota("antes del Guíame: el dedo nunca sale de la pantalla (grupos seguro, combustión y tubo)", false, fueraDePantalla.splice(0).slice(0, 6));
