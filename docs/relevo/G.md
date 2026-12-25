@@ -11,7 +11,27 @@
 - **Pesado aquí** es todo lo que usa la tarjeta de video, abre Chrome o Blender, o arma geometría: `ciudad.py`, `vuelo.py`, `choques.py`, `visto.py`, `volar.py`, `arcilla.py`, `empaca_vuelo.py`, `captura.mjs` y los videos. Uno tras otro, nunca en paralelo. Medidas como ligeras (menos de 10 s y 0.3 GB), pero en la vuelta van igual dentro del turno: `prueba-dibujo.mjs` y `prueba-sombras.mjs`. Ligero: editar, `node --check`, `ruta.py`, `prueba-abre.mjs` y `agua/prueba.mjs`.
 - **Por qué:** el 24 dic, de 00:18 a 00:26, un video con `volar.py` guardó en memoria lo de cada cuadro. Dos copias llegaron a 22 GB cada una, llenaron memoria y disco y afectaron a D y a la fila de todos.
 
-## Encargo vigente: la fábrica (Gato, 24 dic, ~12:30, con su agregado de las 12:41). Manda sobre todo lo de abajo
+## Prioridades vigentes (Gato, 25 dic, ~17:45; tal cual). Mandan sobre todo lo de abajo
+> Prioridades, en este orden. Lo demás espera, salvo lo que ya estén terminando.
+> 1. DEMO (F): rendimiento, piedra jugable y tlacuache en cuatro escenas. Meta: 27 o 28 dic. F pasa primero en la fila de Chrome.
+> 2. FÁBRICA, límite 17 ene, meta 10 ene:
+> - D: une dinamómetro, prensa, balanza y probeta-modelo en ronda-4; después, el molde con lectura.
+> - C: conecta Tlahcuilo a la balanza.
+> - B: conecta Tlahcuilo al estereoscopio. Luego, qué motores le sirven a «Entrar a la célula» sin cambiar lo que me gustó; los que no, con su razón.
+> - A: Yollotl, primero el diseño en una hoja.
+> - E: revisa que la probeta, el pH y el termómetro respondan sin retraso al dedo.
+> - G: cuando el molde esté aprobado, harás una práctica nueva solo con él. No empieces todavía.
+> 3. Nada de piezas ni ideas nuevas hasta terminar esto.
+>
+> «Listo» significa: visto en Chrome, sin nada escondido trabajando, y jugado por mí. Digan siempre qué falta y qué no probaron.
+
+**Qué me toca a mí con eso:**
+- **La práctica nueva con el molde: no se empieza** hasta que Gato apruebe el molde. Al hacerla: medir cuánto tardo y qué tuve que programar aparte.
+- **Lo que ya estaba terminando:** apoyar a D con el dinamómetro y la prensa. Revisar a tamaño completo sus capturas ya unidas; cuando pase su commit, pedir la flecha de lado (dinamómetro, pasos 5 y 15; prensa, 29 y 32), ajustar las dos pruebas de guía y un solo turno corto, **después de F**.
+- **En espera:** la casa (también espera Blender), el vuelo, Tenochtitlan y pulir el modelado. No formar turnos para eso.
+- **«Nada escondido trabajando» en mis dos piezas:** quietas no dibujan (0 en 3 s; medido el 25 dic). Leído en el código, sin medir su gasto: en cada cuadro siguen revisando la cámara y si algo se mueve, y el kit tiene relojes propios (paneles, sonido). «Conocer» con una ficha abierta dibuja siempre, porque el contorno late. Sin medir: con el sonido prendido, con la pestaña en segundo plano y en un celular.
+
+## Encargo anterior: la fábrica (Gato, 24 dic, ~12:30, con su agregado de las 12:41). Sigue valiendo en lo que no contradiga lo de arriba
 Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (punto 5: la casa al amanecer). Sin subagentes, sin main, sin PR, sin forzar y sin borrar.
 
 > **Se levantó el alto (Gato, 24 dic, ~16:00), solo para Chrome. Blender sigue en pausa hasta que él avise.** Una prueba pesada a la vez, con turno y en este orden: E, D, F, C, **G (dinamómetro y prensa)**, A, B. Si C: baja de 20 GB: detenerse, guardar, subir y avisar. No borrar nada ni cerrar programas ajenos.
@@ -89,7 +109,7 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 - **Del kit, pedido a D:** «Ver todo» parece siempre elegido (fondo blanco fijo, `demo.css:624`); la ayuda gris no se esconde al acercar, porque `b228cbef` no está en ronda-4; la búsqueda de la ficha exige puntería exacta en otras piezas.
 - **De otros, avisado a D:** separación tiene «Controles alternativos» en el mismo lugar que la prensa, sin la regla que lo esconde en «Conocer»; el mechero, a la misma altura. No los vi en Chrome.
 - **Rayas de A (`rayasFinas: true`), vistas en Chrome con y sin ellas, 14 vistas a 433 y PC:** se quedan encendidas en las dos. La regla de la prensa, sus vasos y la barra de decigramos de la balanza ya salen completos. En la escala de newtons no cambian nada: sus rayas ya se veían.
-- **Sin resolver, los números en ligera:** a 390, en los pasos 5 y 15 del dinamómetro («Lee la escala»), los números salen rotos y el «1» casi desaparece. «Leer de cerca» lleva a esa misma vista, no a una más cercana. Ya pasaba antes de esta base. A lo tomó: un cuadro nítido en `kit/tlahcuilo.js` cuando la vista queda quieta, apagado si la pieza no lo pide; todavía sin escribir. Medido con `taller/lugar/reposo.mjs`: en los pasos de lectura del dinamómetro y en la vista de cerca de la prensa hay 0 dibujos en 3 s. En «Conocer» con una ficha abierta el contorno late y dibuja siempre.
+- **Sin resolver, los números en ligera:** a 390, en los pasos 5 y 15 del dinamómetro («Lee la escala»), los números salen rotos y el «1» casi desaparece. «Leer de cerca» lleva a esa misma vista, no a una más cercana. Ya pasaba antes de esta base. A lo tomó: un cuadro nítido en `kit/tlahcuilo.js` cuando la vista queda quieta, apagado si la pieza no lo pide. Escrito y sin probar en `respaldo/a-nitidez-25dic` (`99d7face`); No usarlo todavía: A lo mete en Yollotl, etapa 3, con meta 14 ene si Gato aprueba el diseño. **Pendiente hasta entonces: a 390 en ligera, los números del dinamómetro no se leen.** Medido con `taller/lugar/reposo.mjs`: en los pasos de lectura del dinamómetro y en la vista de cerca de la prensa hay 0 dibujos en 3 s. En «Conocer» con una ficha abierta el contorno late y dibuja siempre.
 - **Flecha de lado (pedida a D):** en los pasos de lectura, la flecha tapaba las rayas entre el 0 y el disco. D ya la tiene en su carpeta: `apuntar(objetos, { lado: "izquierda" })`. Cuando pase el commit: unir, pedirla en los pasos 5 y 15 del dinamómetro y 29 y 32 de la prensa, ajustar las dos pruebas de guía (exigen la punta sobre la silueta) y verlo en Chrome.
 - **D ya unió en su carpeta** `e8e76689` y `203d92e2` (sin subir). Me avisa dónde quedan las capturas con todo unido para revisarlas. El contorno del disco (`f368d227`) va después, junto con la flecha.
 - **Al unir las dos ramas entre sí** chocan `docs/medidas-pendientes.md` y `docs/metodo-piezas.md`: se quedan los dos textos.
