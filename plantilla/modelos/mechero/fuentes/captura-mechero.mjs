@@ -426,6 +426,10 @@ if (va("errores")) {
   anota("realismo «cambiarla»: llevar la nueva hasta las boquillas la deja puesta", !(await E("manguera_agrietada")), { aviso: await aviso() });
 }
 
+// ¿el botón «¿Por qué?» cerrado queda sobre la pieza que pide el paso? A 360 px va en la orilla que la cámara no cuenta, y en
+// separación tapó la piseta (24 dic): el dedo abría la tarjeta en vez de tomar la pieza
+const tapada = ([x0, y0, x1, y1]) => evalua(`(() => { const q = document.querySelector(".cv-porque:not(.abierto, .urge) .porque-boton")?.getBoundingClientRect(); return !!q?.width && ${x0} < q.right && ${x1} > q.left && ${y0} < q.bottom && ${y1} > q.top; })()`);
+
 // ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3 y el revisor
 if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
   const R = crearRevisor({ cdp, evalua, gancho: "__mechero", campos: [] });
@@ -448,7 +452,8 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
     await w(300);
     const v = await M("aLaVista()");
     if (!v) return;
-    const ok = v.dentro && v.tocable && v.libre && v.flecha === true;
+    v.tapada = await tapada(v.pieza);
+    const ok = v.dentro && v.tocable && v.libre && !v.tapada && v.flecha === true;
     vistaOk.push(ok);
     if (!ok) anotaG(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v);
   };
@@ -1501,7 +1506,7 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
       for (let t = 0; t < 40 && (await M("viajando()")); t++) await w(100);
       await w(300);
       const v = await M("aLaVista()");
-      if (v) { const ok = v.dentro && v.tocable && v.libre && v.flecha === true; vistas.push(ok); if (!ok) malos.push({ n, v }); }
+      if (v) { v.tapada = await tapada(v.pieza); const ok = v.dentro && v.tocable && v.libre && !v.tapada && v.flecha === true; vistas.push(ok); if (!ok) malos.push({ n, v }); }
       const fa = await M("flechaEnAncla()"); if (fa) { flechas.push(fa.d < 45); if (fa.d >= 45) malos.push({ n, fa }); }
       if (demo) { const ok = await hastaQue(async () => (await M("demosHechos()")).includes(n), 2500); demos.push(ok); if (!ok) malos.push({ n, demo: false, hechos: await M("demosHechos()") }); await hastaQue(async () => !(await M("mano()")).demo, 4000); }
       await R.revisar(`${id} «${n}»`);
