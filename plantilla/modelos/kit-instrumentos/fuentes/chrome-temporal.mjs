@@ -51,7 +51,7 @@ export function abrirChrome(args, opciones = {}) {
     for (const s of ["SIGINT", "SIGTERM", "SIGHUP", "SIGBREAK"]) process.on(s, () => process.exit(130));
   }
   const perfil = mkdtempSync(join(tmpdir(), "cdp-"));
-  const ch = spawn(CHROME, [`--user-data-dir=${perfil}`, ...args], { stdio: "ignore", ...opciones });
+  const ch = spawn(CHROME, [`--user-data-dir=${perfil}`, "--mute-audio", ...args], { stdio: "ignore", ...opciones });
   abiertos.push({ ch, perfil });
   // guardián: si node muere sin pasar por «exit», mata a Chrome y borra el perfil (si el perfil ya no está, la salida
   // normal ya limpió y no mata nada: el pid de Chrome pudo reusarse)
