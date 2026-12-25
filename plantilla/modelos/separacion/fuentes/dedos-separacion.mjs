@@ -14,7 +14,7 @@ export function crearDedos({ cdp, S, PC, P, w }) {
   const enviar = (type, ts) => cdp("Input.dispatchTouchEvent", { timestamp: ts || Date.now() / 1000, type, touchPoints: type === "touchEnd" ? [] : [...abajo].map(([id, p]) => ({ x: p.x, y: p.y, id })) });
   const EJE = { piseta: "y" };
   const D = {
-    abajo,
+    abajo, sinTomar: null,
     async baja(id, x, y) { abajo.set(id, { x, y }); await enviar("touchStart"); },
     async mueve(id, x, y, ts) { abajo.set(id, { x, y }); await enviar("touchMove", ts); },
     async mueven(pts) { for (const [id, x, y] of pts) abajo.set(id, { x, y }); await enviar("touchMove"); },
@@ -40,7 +40,10 @@ export function crearDedos({ cdp, S, PC, P, w }) {
       pos = { x: p.x + 8 * (c0.a.x - c0.de.x) / d0, y: p.y + 8 * (c0.a.y - c0.de.y) / d0 };
       await D.mueve(0, pos.x, pos.y); await w(60);
       let cam = await S(`camino("${m}")`);
-      if (!cam.fase) return null;                      // la página no lo dejó tomar (avisó por qué)
+      if (!cam.fase) {                                 // la página no lo dejó tomar (avisó por qué): queda anotado para el reporte
+        D.sinTomar = { m, p, pos, c0, cam, gesto: await S("gesto()"), ultimo: await S("ultimoGesto()"), bajo: await S(`bajo(${p.x}, ${p.y})`) };
+        return null;
+      }
       const vx = cam.a.x - cam.de.x, vy = cam.a.y - cam.de.y, largo = Math.max(40, Math.hypot(vx, vy)), n = Math.ceil(largo * 1.15 / 9);
       for (let k = 1; k <= n && cam.fase === "llevar"; k++) {
         pos = { x: pos.x + vx / Math.hypot(vx, vy) * 9, y: pos.y + vy / Math.hypot(vx, vy) * 9 };

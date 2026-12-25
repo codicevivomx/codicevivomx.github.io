@@ -427,12 +427,14 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (process.env.FOTOS) await fotoG(`cel-g-${String(k + 1).padStart(2, "0")}-${de}.png`);
     if (process.env.HASTA === de) { cortado = true; break; }
     const s0 = (await S("sesion()")).pasos;
+    D.sinTomar = null;
     const antesDe = await instante(), hizo = await f(), alAcabar = await instante();
   // 23 dic: al terminar, la tarjeta se cierra sola a los AVISO_MS (alListo) y guia() vuelve a paso 0. En una máquina lenta la
   // prueba la leía ya cerrada y la daba por atorada. Vale también «cerrada y con el paso contado en la evidencia», que no caduca.
     const ok = await hastaQue(async () => { const p = await paso(); return sig ? pasado(p, sig) : p.paso >= p.de || (!p.activa && (await S("sesion()")).pasos > s0); }, 12000);
     await R.revisar(`paso «${de}»`);
-    if (!ok) { todo = false; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), toque: ultimoToque, hizo, antesDe, alAcabar, a_los_12_s: await instante(), e: await ST(), aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent") }); await fotoG(`cel-falla-${de}.png`); break; }
+    // el segundo intento es solo un dato (¿fue pasajero?): el paso ya cuenta como falla
+    if (!ok) { todo = false; const sinTomar = D.sinTomar, st = await ST(), otraVez = sinTomar ? await f() : null; anotaG(`Guíame: paso «${de}»`, false, { paso: await paso(), toque: ultimoToque, hizo, sinTomar, otraVez, antesDe, alAcabar, a_los_12_s: await instante(), e: st, aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent") }); await fotoG(`cel-falla-${de}.png`); break; }
   }
   if (cortado) continue;
   const n = await S("L.guiame.length");
