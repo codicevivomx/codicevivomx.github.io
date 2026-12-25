@@ -9,12 +9,16 @@ Rama `prueba/molde-dinamometro`. **Es una prueba:** el original no se toca y nin
 - Supuestos, dichos en `fuentes`: la masa de los cilindros (Ø 25 × 50 mm por su densidad; ningún catálogo vende ese tamaño) y cuánto se estira el resorte al pasarse.
 - Para después, porque Gato así lo pidió: «Conocer», tabla, resumen, «Ponte a prueba» y girar la mesa.
 - Pruebas: `probar-dinamometro-molde.mjs` (360, 433, 1366 y 1920) y `grabar-dinamometro-molde.mjs` (video con sonido).
+- Visto en Chrome (25 dic, 02:31): 360 y PC pasan. A 433 faltaba que se vieran las dos marcas cuando la del alumno queda muy lejos: corregido en `4950739d`.
+- Al tomar una carga colgada, el resorte se encoge en ese momento y no al dejarla en la mesa (`bebc0e3c`). **Sin ver:** esos dos arreglos; van en el turno que está en la fila (video, 1366 y 433).
+- Un toque rápido después de arrastrar no llegaba al botón: el navegador no manda el clic. `alTocar` en `kit/pieza/marca.js` lo cuenta al levantar el dedo.
 
 **En espera:**
 
-- Célula vegetal y paramecio: B ya hizo caber el proyector (`conectar/sub-paramecio` `b5e1fb5d`, reemplaza a `8b959bd4`). Falta unirlo y correr 360, 433 y PC antes de pasarlo a ronda 4. «Modo clase» en 1366 × 768, sin probar.
+- Célula vegetal y paramecio: B pide no unir hasta que Gato apruebe la mesa. Entonces va `conectar/sub-paramecio` `bff3040f`, que reemplaza a `b5e1fb5d`; antes de ronda 4, correr 360, 433 y PC.
 - Protección del kit de líquidos: `respaldo/kit-liquido` `f147ce00`, sin ver en Chrome. Al verla pasa a ronda 4.
-- Separación espera la prueba completa de C.
+- Separación espera la prueba completa de C; su arreglo de las pinzas (`conectar/separacion` `1caa4f57`) está sin ver en Chrome.
+- Maitl 2.2.0 de A (`ec8fd3f2`, `MANO.abrir`) ya está en ronda 4 (25 dic). A lo vio en Chrome; D repitió lo que no usa Chrome.
 
 ## Encargo vigente: `Documents/amoxtli-reunion/FABRICA.md` (24 dic, tarde), con ENCARGO-TARDE, JUGABILIDAD y PERSONAJES
 
