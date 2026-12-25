@@ -55,7 +55,7 @@ vec3 lejos(vec3 o, vec3 d, bool fina) {
   // la mesa: piedra oscura y pulida, con la luz que sale del pie de cada recipiente
   float cerca = smoothstep(FONDO, 0., p.z), grano = fina ? ruido(p * vec3(2.2, 1., 2.2)) * .5 + ruido(p * vec3(9., 1., 9.)) * .5 : .5; vec3 m = vec3(.013, .020, .031) * (.75 + .5 * grano) + c * mix(.42, .16, cerca) * (.8 + .4 * grano);
   for (int k = 0; k < uTubos; k++) { vec2 q = vec2(p.x - uTubo[k].x, p.z) * vec2(.16, .10); m += vec3(.030, .085, .115) * exp(-dot(q, q)) * (.8 + .4 * grano); }
-  return m;
+  return mix(c, m, smoothstep(FONDO, -12., p.z));      // al fondo la mesa se pierde en la pared: ninguna raya recta los separa
 }
 // lo que se refleja o se dobla: las lámparas y las paredes de cerca. Barato: se puede llamar varias veces. El fondo (lejos) solo se mira al final
 vec3 cuarto(vec3 o, vec3 d) {
