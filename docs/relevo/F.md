@@ -148,3 +148,11 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Lugar, bata y página conectada** (`prototipos/f-personajes` `afc2c1e1`): escritos y medidos, **sin ver** en Chrome. Falta: lentes, cabello, sonido, calidad ligera y el video final.
 - **Regla de cortes duros y los tres botones:** escritas en `docs/interfaz.md`; interfaz 1.1.0 suma `.redondo`.
 - **Muestra** (`diseno/muestra`): se arma sobre el commit de la probeta de E y toma de esta rama `plantilla/pagina`, `plantilla/interfaz` y `plantilla/laboratorio`. Primero portada, tlacuache y «Cómo funciona».
+
+## 24 dic 2026, 23:45: dónde va cada cosa
+
+- **Texturas: reporte final enviado** (`prototipos/f-personajes` `df31c0b1`). Recomendada: A, hecha a mano. A B (a pincel) le falta que la pincelada siga la forma: en la bata parece papel arrugado. Las manos de adentro conservan su contorno oscuro en las tres. Se espera la elección de Gato; no se borra ninguna.
+- **Personajes** (`prototipos/f-personajes` `2ac58341`): lugar, bata, lentes, cabello, banda, entrar y salir por la pupila, y sonido. Pasan `probar-agarre`, `probar-bata` y `probar-oye` en los cuatro alumnos. **Sin ver en Chrome** desde los arreglos y **sin oír**. La primera abierta tardaba 4 min 47 s; el arreglo falta medirlo. Tomas formadas en la fila: `personajes-pagina`.
+- **Muestra** (`diseno/muestra` `2cd0a72f`): portada, tlacuache como boceto y «Cómo funciona», **sin ver**. Su turno graba la probeta y toma 360, 433, PC, proyector y movimiento reducido. Después: corregir, video en cel y esperar el visto bueno de Gato.
+- **Para las partes 4 a 6 de la muestra:** canal de B, `prototipos/b-el-canal-motores` `e000204a`, carpeta `plantilla/interactivos/el-canal/`; B dice 98 revisiones en verde, sin probar «atrás» ni un celular. La célula de B todavía no: espera su commit.
+- **Siguiente:** ver las dos tomas a tamaño completo y corregir; luego calidad ligera y el video de personajes desde elegir hasta la cara.
