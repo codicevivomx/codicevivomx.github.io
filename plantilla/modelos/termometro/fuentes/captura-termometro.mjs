@@ -624,6 +624,8 @@ if (va("extras")) {
   anota("botones ▲ ▼ de «Controles alternativos» mueven 5 mm", (await E("alto")) === a1 + 5);
   await evalua("__termometro.abrirGuia(true)"); await w(1400);
   await foto("pc-guiame.png");
+  const lejos = await evalua("(() => { const f = document.querySelector('.kit-senal').getBoundingClientRect(), c = __termometro.pantalla('caja'); return Math.round(Math.hypot(f.left + f.width / 2 - c.x, f.bottom - c.y)); })()");
+  anota("compu: en el paso 1 la flecha no cae sobre la caja de cerillos", lejos > 60, { px: lejos });
   const encima = () => evalua(`(() => { const q = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()), r = (e) => e.getBoundingClientRect(), m = q("#alternativos summary, #alternativos .mandos"), b = q("#escena button, #vistas button, .conocer-banda span").filter((e) => !e.closest("#alternativos"));
     return b.filter((e) => m.some((x) => { const A = r(e), B = r(x); return A.right > B.left + 1 && A.left < B.right - 1 && A.bottom > B.top + 1 && A.top < B.bottom - 1; })).map((e) => e.textContent.trim()); })()`);      // 25 dic: en PC tapaba «Ponte a prueba» y «Volver a Usar»
   { const abierto = await encima(); await evalua("document.getElementById('alternativos').open = false"); await w(150); const cerrado = await encima(); await evalua("__termometro.abrirGuia(false)"); await evalua("__termometro.modoConocer(true)"); await w(500); await foto("pc-conocer.png"); const conocer = await encima();

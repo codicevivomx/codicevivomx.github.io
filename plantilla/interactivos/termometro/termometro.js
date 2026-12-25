@@ -848,6 +848,10 @@ function encuadrarPaso() {
 function mallasFlecha(g) {
   const ms = realces[g.control]?.mallas;
   if (!ms) return null;
+  if (VISTA_PASO[g.id] === "estuche") {      // acostado en su estuche se señala la tapa azul: en medio, la flecha caía sobre la caja de cerillos, que está justo atrás (lo vio D)
+    const tapa = ms.filter((m) => { for (let o = m; o; o = o.parent) if (o === partes.termometro_tapa) return true; return false; });
+    return tapa.length ? tapa : ms;
+  }
   if (g.control !== "cerillo") return ms;
   const nodo = g.id !== "cerillo" && E.cerillo !== "guardado" ? "mechero_cerillo" : "mechero_caja_cerillos";
   const unas = ms.filter((m) => m.userData.nodo === nodo);
