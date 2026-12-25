@@ -223,3 +223,13 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Avisado a C y D:** el «Volver» del minijuego va arriba a la izquierda y el sonido de la flama a la derecha. C lo cambia cuando D cambie el suyo.
 - **Turno formado** (13:49, después de E, A, B, D y C): las vistas en cinco tamaños, las cuatro prácticas jugadas con el dedo y el clip de personajes para «En camino».
 - **Siguiente:** mirar todo a tamaño completo, corregir, grabar el recorrido en cel y mandarlo a Gato.
+
+## 25 dic 2026, 15:10: muestra completa vista en cel y PC; se corrige el color de los clips
+
+- **Muestra** (`diseno/muestra` `e347c50f`): laboratorio, «En camino» y «Para maestros» vistos en 360, 433, PC y proyector. Probeta, célula, canal y flama jugadas completas con toques simulados; regresan a su cartelera. `probar-salon`, `probar-canal` y `probar-entrar` pasan. La pirámide ya no atraviesa la manta.
+- **Color de los clips:** estaban guardados en rango completo y Chrome los pintaba con los negros aplastados (la pared de la flama mide 9, 20, 40 y se veía 0, 0, 18). Convertidos todos al rango normal, y `graba.mjs` y `graba-probeta.mjs` ya graban así. **Sin ver en Chrome.** Los clips de `plantilla/laboratorio/` en esta rama (`diseno/pagina`) siguen como estaban: se traen de `diseno/muestra` cuando se vean bien.
+- **Clip del canal:** era de una versión anterior; se vuelve a grabar con `e000204a` en este turno.
+- **Flama:** a mi copia le faltaba su fondo, `mechero/laboratorio.webp` (de ahí el 404). Ya está; **sin ver**.
+- **Al abrir la célula** la página se ocupa unos 3 s en esta PC. En pantalla no se congela: la escena de atrás sigue y se funde. El aviso «Abriendo la práctica…» sale ahora aunque la página esté ocupada; **sin ver**.
+- **Turno formado** (15:04, después de A, D, B, C, E y G): canal, vistas, flama, canal en PC y recorrido en cel.
+- **Siguiente:** mirar esa vuelta, mandar el video en cel a Gato y traer juntos «Volver» de D y el sonido de C cuando los suban.
