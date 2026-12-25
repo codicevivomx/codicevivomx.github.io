@@ -51,7 +51,9 @@ const como = { vivo: false, va(p) { if (p !== paso) cambia(p); else if (this.viv
 function cartelera({ a, f }) {
   const caja = f.querySelector(".escenas"), lis = [...f.querySelectorAll("ol > li")], tira = f.querySelector(".tira"), abajo = f.querySelector(".abajo"), orilla = crearOrilla(f.querySelector(".orilla"), { quieto });
   const ruta = (li) => new URL(`../laboratorio/${li.dataset.clip}-${ancha.matches ? "h" : "v"}`, document.baseURI).href; let i = -1, toma = null, vivo = false, x0 = null;
-  const mide = () => { const e = parseFloat(getComputedStyle(a).getPropertyValue("--e")) || 1; orilla.medir({ arriba: abajo.getBoundingClientRect().top - f.getBoundingClientRect().top - 22 * e, alto: f.offsetHeight, e }); };
+  const mide = () => { const e = parseFloat(getComputedStyle(a).getPropertyValue("--e")) || 1; orilla.medir({ arriba: abajo.getBoundingClientRect().top - f.getBoundingClientRect().top - 22 * e, alto: f.offsetHeight, e });
+    // «data-baja»: hasta dónde llega lo que importa de la escena, en vertical y en horizontal. Si la orilla lo taparía, la escena sube
+    const b = lis[i].dataset.baja?.split(" ")[+ancha.matches], W = f.offsetWidth, H = f.offsetHeight, R = Math.max(H, W / (ancha.matches ? 16 / 9 : 0.5)); toma.style.top = b ? Math.min(0, abajo.offsetTop - 90 * e - (H - R) / 2 - b * R) + "px" : ""; };
   function pon(k) {
     const li = lis[i = k], antes = toma; toma = crearToma(ruta(li), { quieto, clase: "toma" }); caja.append(toma); void toma.offsetWidth; toma.classList.add("puesta");
     if (antes) setTimeout(() => { antes.querySelectorAll("video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); }); antes.remove(); }, quieto ? 0 : 640);
@@ -69,7 +71,7 @@ function cartelera({ a, f }) {
 }
 for (const x of actos) x.guion = x.a.id === "como" ? como : x.a.classList.contains("carteles") ? cartelera(x) : null;
 /** va a un paso de un acto; dentro del mismo acto la escena se funde sola */
-const baja = (a, k = 0) => scrollTo({ top: a.getBoundingClientRect().top + scrollY + actos[0].f.offsetHeight * (FUNDE + 6 + PASO * k) / 100, behavior: "instant" });
+const lugar = (a, k = 0) => a.getBoundingClientRect().top + scrollY + actos[0].f.offsetHeight * (FUNDE + 6 + PASO * k) / 100, baja = (a, k) => scrollTo({ top: lugar(a, k), behavior: "instant" });
 
 // ---- al bajar: cuánto se ve cada acto y de qué color va el fondo
 let pedido = 0, abierta = null;
@@ -141,4 +143,4 @@ function cierra() {
 }
 addEventListener("popstate", cierra); $("regresa").onclick = () => history.back(); P.addEventListener("cancel", (e) => { e.preventDefault(); history.back(); }); document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-practica]"); if (b) abre(b.dataset.practica); });
 if (history.state?.practica) history.replaceState(null, "");      // si se recargó con la práctica abierta, se empieza en la página
-mira(); window.__muestra = { mira, viaja, abre, baja: (id, k) => baja($(id), k), ver: () => ({ paso, t: +prueba.currentTime.toFixed(2), actos: actos.map(({ f }) => f.style.getPropertyValue("--v")), abierta: !!abierta }) };
+mira(); window.__muestra = { mira, viaja, abre, baja: (id, k) => baja($(id), k), lugar: (id, k) => lugar($(id), k), ver: () => ({ paso, t: +prueba.currentTime.toFixed(2), actos: actos.map(({ f }) => f.style.getPropertyValue("--v")), abierta: !!abierta }) };

@@ -1,6 +1,6 @@
 // Capturas y video de la muestra, en vivo y con el dedo de verdad. Abre Chrome: con turno.
 //   CARRIL=F node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs captura-muestra "node plantilla/muestra/pruebas/captura-muestra.mjs <salida> <orden.json>"
-// orden.json: [{ n, w, h, movil, dpr, quieto, cinta: true, pasos: [["baja", pantallas, seg] | ["ve", centésimas desde el acto, "id"] | ["js", código] | ["toca", selector] | ["espera", seg] | ["foto", nombre] | ["juega"]] }]
+// orden.json: [{ n, w, h, movil, dpr, quieto, cinta: true, pasos: [["baja", pantallas, seg] | ["hacia", "id", paso, seg] | ["ve", centésimas desde el acto, "id"] | ["js", código] | ["toca", selector] | ["espera", seg] | ["foto", nombre] | ["juega"]] }]
 // Adentro de la práctica abierta: ["en", selector] lo toca (con «a >>> b» entra a una raíz aparte) · ["punto", x, y] toca en partes de la pantalla · ["punto", código] toca donde diga · ["arrastra", x0, y0, x1, y1, seg] · ["jala", selector, dx, dy, seg] desde ese control · ["hasta", código, seg] espera a que se cumpla
 // Si el archivo cambia en los 50 s siguientes, corre lo nuevo sin soltar el turno (tope 8 min).
 import { appendFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
@@ -34,6 +34,7 @@ async function una(T) {
       if (que === "espera") await A.w(a * 1000);
       else if (que === "js") { const r = await A.evalua(`(async()=>{${a}})()`); if (r != null) dice("  ", typeof r === "string" ? r : JSON.stringify(r)); }
       else if (que === "baja") await A.evalua(`(async()=>{const y=scrollY,d=${a}*innerHeight,T=${(b || 1) * 1000},t0=performance.now();await new Promise(r=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/T);scrollTo({top:y+d*(p*p*(3-2*p)),behavior:"instant"});p<1?requestAnimationFrame(f):r()};f()});return 1})()`);
+      else if (que === "hacia") await A.evalua(`(async()=>{const y=scrollY,Y=__muestra.lugar("${a}",${b}),T=${(c || 1.4) * 1000},t0=performance.now();await new Promise(r=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/T);scrollTo({top:y+(Y-y)*(p*p*(3-2*p)),behavior:"instant"});p<1?requestAnimationFrame(f):r()};f()});return 1})()`);
       else if (que === "ve") await A.evalua(`(()=>{const e=document.getElementById("${b || ""}"),l=document.querySelector(".fija").offsetHeight/100;scrollTo({top:(e?e.getBoundingClientRect().top+scrollY:0)+${a}*l,behavior:"instant"});return 1})()`);
       else if (que === "toca") { const r = JSON.parse(await A.evalua(`(()=>{const r=document.querySelector(${JSON.stringify(a)}).getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2])})()`)); await A.toque(r[0], r[1], 100); }
       else if (que === "foto") await foto(a);
