@@ -9,7 +9,7 @@ import { arrancar } from "../../kit-instrumentos/fuentes/probador.mjs";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".."), SALIDA = process.argv[2] || join(tmpdir(), "carril-D", "dinamometro-molde");
 const ANCHOS = [[360, 640, true], [433, 961, true], [1366, 768, false], [1920, 1080, false]].filter(([a]) => !process.argv[3] || process.argv[3].split(",").includes(String(a))), QUE = (process.argv[4] || "molde,hoy").split(",");
 let mal = 0; const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; };
-const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8071 }), J = async (x) => JSON.parse(await A.evalua(`JSON.stringify(${x})`));
+const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8071, gpu: true }), J = async (x) => JSON.parse(await A.evalua(`JSON.stringify(${x})`));
 const hasta = async (c, ms, que) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await A.evalua(c).catch(() => false)) return true; await A.w(80); } ok(false, "no llegó: " + que); return false; };
 const lleva = async (a, b, n = 14) => { await A.puntero("abajo", a[0], a[1]); for (let k = 1; k <= n; k++) { await A.puntero("mover", a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n); await A.w(16); } await A.puntero("arriba", b[0], b[1]); };
 
@@ -36,13 +36,13 @@ if (QUE.includes("molde")) for (const [ancho, alto, movil] of ANCHOS) {
   await hasta('__pieza.motores.Tlamatini.id === "equilibra"', 8000, "la balanza"); await quieta(); await A.w(500); await foto("09-balanza"); await revisa("en la balanza");
   const desliza = async (id, a) => { const p = await J(`__pieza.motores.propio.enPesita("${id}")`), l = await A.evalua("__pieza.motores.propio.largoPx()"), m = await A.evalua(`__pieza.motores.propio.BRAZOS.${id}.max`), de = await A.evalua(`__pieza.E.${id}`); await lleva(p, [p[0] + (a - de) / m * l, p[1]]); await A.w(300); return A.evalua(`__pieza.E.${id}`); };
   ok(await desliza("jinete_500", 200) === 200, "la pesita de en medio encaja en 200"); await A.w(500); await foto("10-casi"); const fina = await desliza("jinete_10", 7.1); ok(Math.abs(fina - 7.1) < 0.25, `la fina queda en ${fina} g con el dedo`);
-  if (await hasta('__pieza.motores.Tlamatini.id === "compara_masa"', 12000, "el equilibrio")) { await quieta(); await A.w(400); await foto("11-masa-compara"); await revisa("al comparar la masa"); c = await centro("sigue"); await A.toque(c[0], c[1], 300); await quieta(); await A.w(300); await foto("12-fin"); await revisa("al final");
+  if (await hasta('__pieza.motores.Tlamatini.id === "compara_masa"', 40000, "el equilibrio")) { await quieta(); await A.w(400); await foto("11-masa-compara"); await revisa("al comparar la masa"); c = await centro("sigue"); await A.toque(c[0], c[1], 300); await quieta(); await A.w(300); await foto("12-fin"); await revisa("al final");
     c = await centro("sigue"); await A.toque(c[0], c[1], 900); ok(await A.evalua("sigue.textContent") === "Guardado", "se guarda en el cuaderno"); await foto("13-guardado"); }
   ok(!A.consola.filter((x) => /ERROR|error|HTTP/.test(x)).length, "sin errores en la consola " + A.consola.slice(0, 3).join(" | ")); console.log(`     ${Math.round((Date.now() - t0) / 1000)} s`);
 }
 if (QUE.includes("hoy")) for (const [ancho, alto, movil] of ANCHOS) {
   console.log(`== el de hoy · ${ancho} × ${alto}`); const foto = (n) => A.foto(`hoy-${ancho}-${n}.png`), D = "window.__dinamometro";
-  await A.abrir("interactivos/dinamometro/index.html?calidad=alta", { ancho, alto, movil, dpr: movil ? 2 : 1, listo: `${D}?.listo() === true` }); await A.w(600); await foto("01-abre");
+  await A.abrir("interactivos/dinamometro/index.html?calidad=alta", { ancho, alto, movil, dpr: movil ? 2 : 1, listo: `!!${D}` }); await A.w(600); await foto("01-abre"); await A.evalua('document.getElementById("empezar").click()'); await hasta(`${D}.listo() && ${D}.guiasListas()`, 40000, "el de hoy listo"); await A.w(2500); await foto("01b-empieza");
   await A.evalua('document.querySelector("#misterio button[value=investigar]")?.click()'); if (!(await A.evalua(`${D}.guia().activa`))) await A.evalua(`${D}.abrirGuia(true)`); await hasta(`${D}.quieto()`, 8000, "quieta"); await foto("02-guiame");
   await A.evalua(`(${D}.abrirGuia(false), ${D}.ponerEn("laton", "gancho"), ${D}.irA("dinamometro"), 1)`); await hasta(`${D}.quieto()`, 12000, "el disco quieto"); await A.w(300); await foto("03-lee-peso");
   await A.evalua(`(${D}.ponerEn("laton", "platillo"), ${D}.moverPesa("jinete_500", 200), ${D}.moverPesa("jinete_10", 7.1), ${D}.irA("balanza"), 1)`); await hasta(`${D}.quieto()`, 12000, "la aguja quieta"); await A.w(300); await foto("04-lee-masa");

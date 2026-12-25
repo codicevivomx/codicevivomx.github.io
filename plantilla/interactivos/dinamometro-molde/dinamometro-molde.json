@@ -160,26 +160,46 @@
           0.1,
           0.24,
           1
-        ]
+        ],
+        "pc": {
+          "caja": [
+            [
+              -0.17,
+              0,
+              -0.06
+            ],
+            [
+              0.17,
+              0.4,
+              0.15
+            ]
+          ],
+          "hacia": [
+            0.12,
+            0.3,
+            1
+          ]
+        }
       },
       "escala": {
         "caja": [
           [
             -0.145,
-            0.168,
-            0
+            0.04,
+            -0.013
           ],
           [
             -0.055,
             0.31,
-            0
+            0.013
           ]
         ],
         "hacia": [
           0,
-          0.03,
+          0.01,
           1
-        ]
+        ],
+        "angulo": 8
       },
       "mesa": {
         "caja": [
@@ -217,7 +237,26 @@
           1,
           0.5,
           0.08
-        ]
+        ],
+        "pc": {
+          "caja": [
+            [
+              0.03,
+              0,
+              -0.262
+            ],
+            [
+              0.17,
+              0.19,
+              0.165
+            ]
+          ],
+          "hacia": [
+            1,
+            0.42,
+            0.1
+          ]
+        }
       }
     },
     "mueve": [
@@ -422,8 +461,8 @@
       "texto": "Desliza las pesitas hasta que la aguja quede en el centro.",
       "vista": "balanza",
       "pesitas": true,
-      "se_cumple": "abs(desequilibrio_g) < 0.25 y en_muesca y aguja_quieta",
-      "reposo_ms": 600,
+      "se_cumple": "abs(desequilibrio_g) < 0.25 y en_muesca y abs(aguja_grados) < 0.08",
+      "reposo_ms": 800,
       "textos": [
         {
           "si": "abs(desequilibrio_g) < 0.25 y en_muesca",

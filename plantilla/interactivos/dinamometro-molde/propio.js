@@ -99,6 +99,12 @@ export default (/** @type {any} */ P) => {
       const P3 = Object.keys(BRAZOS).map((id) => ({ id, p: enPesita(id) })), z = TL().hueco(), id = activa || queFalta(), p = P3.find((x) => x.id === id)?.p || [0, 0], ys = P3.map((x) => x.p[1]);
       caja(pesita, z.x, Math.min(...ys) - 34 * E, z.x + z.w, Math.max(...ys) + 34 * E); decir(pesita, `${P.L.datos?.variables?.find((/** @type {any} */ x) => x.id === id)?.nombre || "Pesita"}: ${P.E[id]} gramos. Flechas para moverla`);
       if (v.pesitas && Math.abs(S.desequilibrio_g) >= 0.25) h += `<circle class="meta-sombra" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(23 * E + late(2))}" stroke-width="${f1(8 * E)}"/><circle class="toma" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(23 * E + late(2))}" stroke-width="${f1(4 * E)}"/>`;
+      // los números del brazo que toca, en grande y abajo de la regla: los del modelo no se leen en un celular
+      if (v.pesitas) {
+        const { max } = BRAZOS[id], de = max / 5, brazo = N()[BRAZOS[id].nodo].parent, f = N()[BRAZOS.jinete_10.nodo].position, en = (/** @type {number} */ g) => { const q = brazo.localToWorld(v3.set(0.035 + 0.18 * g / max, f.y, f.z)); return TL().px(q.x, q.y, q.z); };
+        for (let g = 0; g <= max; g += de) { const q = en(g); h += `<text x="${f1(q[0])}" y="${f1(q[1] + 50 * E)}" text-anchor="middle" font-size="${f1(16 * E)}" stroke-width="${f1(5 * E)}">${g}</text>`; }
+        const a = en(P.E[id]); h += `<path class="meta-sombra" stroke-width="${f1(8 * E)}" d="M${f1(a[0])} ${f1(a[1] + 25 * E)}v${f1(8 * E)}"/><path class="aqui" stroke-width="${f1(4 * E)}" d="M${f1(a[0])} ${f1(a[1] + 25 * E)}v${f1(8 * E)}"/>`;
+      }
       // la aguja, de cerca: en el modelo se mueve menos de un centímetro
       const R = 46 * E, x = z.x + z.w - R - 6 * E, y = Math.max(z.y + R + 10 * E, Math.min(...ys) - 92 * E), dy = -limita(S.aguja_grados / 1.3, -1, 1) * R * 0.62, bien = Math.abs(S.desequilibrio_g) < 0.25;
       h += `<circle class="lente${bien ? " bien" : ""}" cx="${f1(x)}" cy="${f1(y)}" r="${f1(R)}" stroke-width="${f1(5 * E)}"/><path class="lente-centro" stroke-width="${f1(3 * E)}" d="M${f1(x + R * 0.2)} ${f1(y)}h${f1(R * 0.55)}M${f1(x + R * 0.42)} ${f1(y - R * 0.55)}h${f1(R * 0.24)}M${f1(x + R * 0.42)} ${f1(y + R * 0.55)}h${f1(R * 0.24)}"/><path class="lente-aguja" stroke-width="${f1(5 * E)}" d="M${f1(x - R * 0.78)} ${f1(y)}L${f1(x + R * 0.12)} ${f1(y + dy)}"/><text x="${f1(x - R - 10 * E)}" y="${f1(y + 6 * E)}" text-anchor="end" font-size="${f1(16 * E)}" stroke-width="${f1(5 * E)}">La aguja, de cerca</text>`;
@@ -107,7 +113,7 @@ export default (/** @type {any} */ P) => {
     // la lectura: aparece cuando ya se puede leer, junto al disco; o la suma de las tres pesitas
     let x = "", en = [0, 0];
     if (vista === "escala" && P.E.colgado !== "nada" && S.disco_quieto && !TL().viajando) { x = `<b>${S.marca_N.toFixed(2)} N</b>${OBJ[P.E.colgado].nombre}`; const q2 = TL().px(D.x - D.radio, D.tubo - D.porN * S.marca_N, 0); en = [q2[0] - 82 * E, q2[1] - 26 * E]; }
-    else if (pes && !TL().viajando) { x = `<b>${S.lectura_balanza.toFixed(1)} g</b>${P.E.jinete_100} + ${P.E.jinete_500} + ${P.E.jinete_10.toFixed(1)}`; const z = TL().hueco(), y = Math.max(...Object.keys(BRAZOS).map((id) => enPesita(id)[1])); en = [z.x + z.w / 2, Math.min(z.y + z.h - 66 * E, y + 74 * E)]; }
+    else if (pes && !TL().viajando) { x = `<b>${S.lectura_balanza.toFixed(1)} g</b>${P.E.jinete_100} + ${P.E.jinete_500} + ${P.E.jinete_10.toFixed(1)}`; const z = TL().hueco(), y = Math.max(...Object.keys(BRAZOS).map((id) => enPesita(id)[1])); en = [z.x + z.w / 2, Math.min(z.y + z.h - 66 * E, y + 84 * E)]; }
     if (ficha.hidden === !!x) ficha.hidden = !x; if (x && x !== ultima) { ultima = x; ficha.innerHTML = x; } if (x) Object.assign(ficha.style, { left: f1(Math.max(56 * E, en[0])) + "px", top: f1(en[1]) + "px" });
   }
 

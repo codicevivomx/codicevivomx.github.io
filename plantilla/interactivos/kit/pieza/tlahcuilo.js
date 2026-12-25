@@ -9,7 +9,8 @@
 //   hueco que dejan los textos, para que sus rayas negras se lean aunque la interfaz sea oscura
 //
 // Un paso a la vez (kit/pieza/practica.js): en vez de «camara», «vistas». Cada paso dice la suya ("vista": "escala"), y también un renglón de «textos».
-//   "vistas": { "mesa": { "caja": [[x0, y0, z0], [x1, y1, z1]], "hacia": [0, 0.3, 1] } }      lo que debe caber, en metros, y desde dónde se mira
+//   "vistas": { "mesa": { "caja": [[x0, y0, z0], [x1, y1, z1]], "hacia": [0, 0.3, 1] } }      lo que debe caber, en metros, y desde dónde se mira; "angulo": 8 la
+//   ve de frente y de lejos, para leer una escala sin paralaje; "pc": { "caja", "hacia" } cambia lo que se ve en pantallas anchas
 // La cámara viaja sola y lo encuadra en el hueco que dejan los textos y los botones: nada tapa nada, en ningún tamaño de pantalla.
 // shortcut: sin órbita ni zoom del alumno; cuando una pieza lo pida, crearCamara de kit/camara.js entra aquí y sirve a todas
 import * as THREE from "three";
@@ -58,13 +59,13 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
     const abajo = Math.min(H - 14, ...["opciones", "sigue", "sigue2", "cargando"].map((x) => { const q = r(x); return q ? q.top - 12 : H; })), y = (d ? d.bottom - 14 : 0);
     return { x: 14, y, w: W - 28, h: Math.max(120, abajo - y) };
   }
-  function buscaPose(/** @type {any} */ v) {
-    const z = hueco(), [a, b] = v.caja.map((/** @type {number[]} */ x) => new THREE.Vector3(...x)), hacia = new THREE.Vector3(...v.hacia).normalize(), centro = a.clone().add(b).multiplyScalar(0.5);
-    const lado = new THREE.Vector3(0, 1, 0).cross(hacia).normalize(), arriba = hacia.clone().cross(lado), ty = Math.tan((CAM.angulo || 30) * Math.PI / 360), tx = ty * z.w / z.h; let d = 0;
+  function buscaPose(/** @type {any} */ v0) {
+    const v = v0.pc && lienzo.clientWidth >= 900 ? { ...v0, ...v0.pc } : v0, angulo = v.angulo || CAM.angulo || 30, z = hueco(), [a, b] = v.caja.map((/** @type {number[]} */ x) => new THREE.Vector3(...x)), hacia = new THREE.Vector3(...v.hacia).normalize(), centro = a.clone().add(b).multiplyScalar(0.5);
+    const lado = new THREE.Vector3(0, 1, 0).cross(hacia).normalize(), arriba = hacia.clone().cross(lado), ty = Math.tan(angulo * Math.PI / 360), tx = ty * z.w / z.h; let d = 0;
     for (let k = 0; k < 8; k++) { const p = new THREE.Vector3(k & 1 ? a.x : b.x, k & 2 ? a.y : b.y, k & 4 ? a.z : b.z).sub(centro), f = p.dot(hacia); d = Math.max(d, f + Math.abs(p.dot(lado)) / tx, f + Math.abs(p.dot(arriba)) / ty); }
-    return { centro, hacia, d, z };
+    return { centro, hacia, angulo, cabe: d * ty, z };
   }
-  const entre = (/** @type {any} */ a, /** @type {any} */ b, /** @type {number} */ k) => ({ centro: a.centro.clone().lerp(b.centro, k), hacia: a.hacia.clone().lerp(b.hacia, k).normalize(), d: a.d + (b.d - a.d) * k, z: Object.fromEntries(Object.keys(b.z).map((x) => [x, a.z[x] + (b.z[x] - a.z[x]) * k])) });
+  const entre = (/** @type {any} */ a, /** @type {any} */ b, /** @type {number} */ k) => ({ centro: a.centro.clone().lerp(b.centro, k), hacia: a.hacia.clone().lerp(b.hacia, k).normalize(), angulo: a.angulo + (b.angulo - a.angulo) * k, cabe: a.cabe + (b.cabe - a.cabe) * k, z: Object.fromEntries(Object.keys(b.z).map((x) => [x, a.z[x] + (b.z[x] - a.z[x]) * k])) });
   /** va a la vista que pide el paso; si solo cambió el hueco, se reacomoda igual de suave */
   function mirar(deUna = false) {
     const v = VISTAS && (VISTAS[P.motores.Tlamatini?.vista] || Object.values(VISTAS)[0]); if (!v || !lienzo.clientWidth) return;
@@ -77,7 +78,7 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
   function ponerCamara() {
     if (VISTAS) {
       if (!pose) return;
-      const { centro, hacia, d, z } = pose; camara.setViewOffset(z.w, z.h, -z.x, -z.y, lienzo.clientWidth, lienzo.clientHeight);      // se encuadra en el hueco y se pinta la pantalla entera
+      const { centro, hacia, angulo, cabe, z } = pose, d = cabe / Math.tan(angulo * Math.PI / 360); camara.fov = angulo; camara.setViewOffset(z.w, z.h, -z.x, -z.y, lienzo.clientWidth, lienzo.clientHeight);      // se encuadra en el hueco y se pinta la pantalla entera
       camara.position.copy(centro).addScaledVector(hacia, d); camara.lookAt(centro); camara.updateMatrixWorld();
       if (luz) { const W = lienzo.clientWidth, H = lienzo.clientHeight; luz.material.uniforms.uM.value.set((z.x + z.w / 2) / W * 2 - 1, 1 - (z.y + z.h / 2) / H * 2, Math.max(z.w, 0.8 * z.h) / W * 1.15, z.h / H * 1.05); }
       return;

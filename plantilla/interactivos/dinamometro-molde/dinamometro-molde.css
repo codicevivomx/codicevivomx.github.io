@@ -3,6 +3,7 @@
 #dibujo path, #dibujo circle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 #dibujo text { font-family: Inter, system-ui, sans-serif; font-weight: 700; fill: #fff; paint-order: stroke; stroke: #0a1220; stroke-linejoin: round; font-variant-numeric: tabular-nums; }
 #dibujo .raya { stroke: #fff; stroke-linecap: butt; }
+#dibujo .aqui { stroke: #ff9f1c; }
 #dibujo .raya.orilla { stroke: #0a1220; }
 #dibujo .meta, #dibujo .toma, #dibujo .camino { stroke: #ff9f1c; }
 #dibujo .meta-sombra { stroke: #0a1220; opacity: .55; }
