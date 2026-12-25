@@ -126,7 +126,7 @@ function verTodo(objetos) { return junto(verTodoAlto(objetos)); }
 // recorre a la derecha lo justo, sin salirse del lienzo. Se mide en la pose que se va a usar, no en la de ahora
 const cajaPieza = new THREE.Box3(), vEsquina = new THREE.Vector3();
 function junto(p, veces = 5) {
-  const t = $("pasos"); if (!p || innerWidth < innerHeight || !t || t.hidden) return p;
+  const t = $("pasos"); if (!p || innerWidth < innerHeight || !t || t.hidden || CAM?.medirMarco()?.i) return p;      // el kit ya aparta la mesa de la tarjeta
   const q = t.getBoundingClientRect(), r = renderer.domElement.getBoundingClientRect(), c = camara.clone();
   c.position.copy(p.p); c.lookAt(p.t); c.updateMatrixWorld();
   let falta = 0, derecha = -Infinity;

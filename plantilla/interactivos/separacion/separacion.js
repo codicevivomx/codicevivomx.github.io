@@ -221,7 +221,7 @@ let tAjusteTodo = 0;
 function alLado(p) {
   const t = $("pasos"); if (innerWidth < innerHeight || !t || t.hidden) return p;
   const q = t.getBoundingClientRect(), r = renderer.domElement.getBoundingClientRect(), M = CAM?.medirMarco();
-  if (!M || !q.height || r.top + M.a >= q.bottom) return p;
+  if (!M || M.i || !q.height || r.top + M.a >= q.bottom) return p;
   const dir = p.p.clone().sub(p.t).multiplyScalar(1.3), lado = V3(0, 1, 0).cross(dir).normalize();
   const mPorPx = 2 * dir.length() * Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) / (M.b - M.a);
   const c = p.t.clone().addScaledVector(lado, -mPorPx * (q.right - r.left) / 2);
