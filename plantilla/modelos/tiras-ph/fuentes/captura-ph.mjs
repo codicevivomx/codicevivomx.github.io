@@ -356,6 +356,8 @@ async function revisarPaso0(n, ancho, id) {
   })())`));
   // 10 dic (estándar §3): en la mesa, la cámara ya muestra la pieza del paso, el dedo la agarra ahí y la flecha cae sobre ella
   if (!v.cerca) { for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100); v.vista = await T("aLaVista()"); }
+  // un aviso que quedó encima de la pieza se quita solo en medio segundo (kit/paneles.js); con el dibujo lento de la prueba se le da más y se dice cuánto tardó
+  const bien = (/** @type {any} */ x) => !x || (x.dentro && x.tocable && x.libre && x.flecha === true), t0 = Date.now(); if (!v.cerca && !bien(v.vista)) { for (let k = 0; k < 10 && !bien(v.vista); k++) { await w(150); v.vista = await T("aLaVista()"); } if (bien(v.vista)) console.log(`   (${ancho}: en el paso ${n} la pieza quedó libre ${Date.now() - t0} ms después)`); }
   const vis = !v.vista || (v.vista.dentro && v.vista.tocable && v.vista.libre && v.vista.flecha === true);
   const ok = g.id === id && (v.cerca ? !v.cortado && v.texto.startsWith(`Paso ${g.paso + 1} de`) : v.flecha && !v.tapa && v.dentro && !v.cortado && vis);
   anota(`${ancho}: paso ${n} «${id}» — ${v.cerca ? "de cerca, texto completo" : "la pieza a la vista, la flecha sobre ella y el texto completo"}`, ok, ok ? {} : { ...v, g, aviso: await evalua(`JSON.stringify((() => { const q = (e) => { const r = e?.getBoundingClientRect?.() || e; return r ? [r.left, r.top, r.right, r.bottom].map(Math.round) : null; }, a = document.getElementById("aviso"), s = document.querySelector(".kit-senal"); return { visto: !a.hidden, aviso: q(a), estilo: a.style.cssText, flecha: q(s), pieza: q(s.__caja), cuenta: window.__paneles, en: q(a.offsetParent) }; })())`) });
