@@ -2,7 +2,7 @@
 // cinco frascos gotero atrás (gotero.glb: vinagre, limón, agua, agua con jabón y agua con bicarbonato), al frente el
 // azulejo blanco donde va la tira, el envase de tiras, la carta de colores (tiras-ph.glb), el vaso chico con su gotero de
 // plástico (para neutralizar) y el bote. Datos (partes, controles, Guíame, errores, preguntas y retos): ph.json, copia de
-// plantilla/datos-instrumentos/ph.json, leído por ../kit/datos.js. Los pH salen de quimica.js con sustancias.json.
+// plantilla/datos-instrumentos/ph.json, leído por ../kit/datos.js. Los pH salen de Ollin (mezclas.js).
 //
 // Se usa con la mano: tocar el envase saca una tira; tocar un frasco saca su gotero y lo pone sobre la tira (o sobre el
 // vaso chico si no hay tira); tocar el gotero deja caer una gota (sostenerlo: gotas seguidas); la tira se colorea desde
@@ -31,7 +31,7 @@ import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit
 import { crearLiquido, materialMancha, mojar, pasoMancha, secarMancha } from "../kit/liquido.js";
 import { conOrilla, orillaDe } from "../separacion/orilla.js";
 import { indiceSustancias, colorDePH, mezclarColores } from "../kit/mezcla.js";
-import { crearQuimica, phDeTira } from "./quimica.js";
+import { crearMezclas, phDeTira } from "./mezclas.js";
 import { dibujarCarta, geometria, campoMasCercano, mezclarHex, NOMBRE_COLOR } from "./carta.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { contexto2d, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
@@ -220,7 +220,7 @@ function prepararModelos([gT, gG]) {
     r.position.set(FRASCO_X[i], 0, FRASCO_Z); r.userData.nombre = `frasco_${id}`; r.userData.id = id;
     p.gotero_tapa.userData.nombre = `gotero_${id}`;
     escena.add(r);
-    FR[id] = { m: Q.mezcla({ [id]: FRASCO_ML }), raiz: r, tapa: p.gotero_tapa, bulbo: p.gotero_bulbo, gota: p.gotero_gota, liquido: p.gotero_liquido, x: FRASCO_X[i], contaminado: false, tinte: null,
+    FR[id] = { m: Q.R[id], raiz: r, tapa: p.gotero_tapa, bulbo: p.gotero_bulbo, gota: p.gotero_gota, liquido: p.gotero_liquido, x: FRASCO_X[i], contaminado: false, tinte: null,
       tapa0: p.gotero_tapa.position.clone(), punta: -p.gotero_gota.position.y, nodos: p };
     zonaToque(new THREE.CylinderGeometry(0.021, 0.021, 0.085, 10), `frasco_${id}`, r, new THREE.Vector3(0, 0.0425, 0));
     zonaToque(new THREE.CylinderGeometry(0.011, 0.011, 0.05, 10), `gotero_${id}`, p.gotero_tapa, new THREE.Vector3(0, 0.012, 0));
@@ -359,7 +359,7 @@ function regresarGotero(id = G.id, rapido = false) {
   if (!id) return;
   const f = FR[id];
   if (G.sucio) {                                    // la punta tocó algo: se lo lleva al frasco
-    f.m.sumar(G.sucio, 0.1); f.contaminado = true; f.tinte = G.sucio.tinte || f.tinte; G.sucio = null;
+    Q.pasar("punta", id, 1); f.contaminado = true; f.tinte = G.sucio.tinte || f.tinte; G.sucio = null;
     contar();
   }
   if (rapido) { f.tapa.position.copy(f.tapa0); G.k = 1; G.pose = "cerrado"; G.de = null; G.id = null; }
@@ -397,15 +397,15 @@ function goteroBajar(v) {                            // arrastrar hacia abajo: l
 function tocoLaPunta() {                             // se lleva un poco de lo que tocó
   E.punta_toco = true;
   const sobre = E.gotero_sobre;
-  if (sobre === "el_vaso" && VC.m.volumen > 0) { G.sucio = VC.m.clonar(); G.sucio = G.sucio.sacar(0.1); }
-  else if (sobre === "la_tira") { if (TIRA.muestra) G.sucio = TIRA.muestra.clonar(); G.sucio ||= Q.mezcla({ agua: 0.01 }); G.sucio.tinte = TIRA.hex || CARTA_C.papel_seco; mojarTira(E.gotero_fuera, 1); }
+  if (sobre === "el_vaso" && VC.m.volumen > 0) { Q.pasar("vaso", "punta", 0.1); G.sucio = { tinte: null }; }
+  else if (sobre === "la_tira") { if (TIRA.muestra) Q.pasar("tira", "punta", 0.02); G.sucio = { tinte: TIRA.hex || CARTA_C.papel_seco }; mojarTira(E.gotero_fuera, 1); }
   vibrar(20);
 }
 function goteroEnOtro(otro) {                        // el gotero se metió en otro frasco: lo contamina
   const id = G.id, f = FR[otro];
   G.otro = otro; moverGotero(id, "otro", E.gotero_sobre, 500);
   setTimeout(() => {
-    f.m.sumar(FR[id].m.clonar(), 0.3); f.contaminado = true; contar();
+    Q.pasar(id, otro, 0.3); f.contaminado = true; contar();
     E.gotero_cambiado = true; SON.suena("gotero.asienta"); cambio();
     setTimeout(() => { if (G.id === id && G.pose === "otro") { E.gotero_cambiado = false; moverGotero(id, "cerrado"); E.gotero_fuera = "nada"; E.gotero_sobre = "nada"; } }, 2600);
   }, 520);
@@ -423,10 +423,9 @@ function caeGota(id) {                               // del gotero de un frasco:
   const de = f.gota.getWorldPosition(new THREE.Vector3());
   const sobre = E.gotero_sobre, a = sobre === "la_tira" ? puntoTira() : new THREE.Vector3(de.x, sobreVaso(), de.z);
   soltarGota(id, de, a, () => {
-    const gota = f.m.sacar(GOTA);
-    if (sobre === "la_tira") { mojarTira(id, 1, gota); SON.suena("gota.cae"); }
+    if (sobre === "la_tira") { mojarTira(id, 1); SON.suena("gota.cae"); }
     else {
-      VC.m.sumar(gota, GOTA);
+      Q.pasar(id, "vaso", GOTA);
       if (id === "vinagre") E.vaso_vinagre_gotas++;
       else if (id === "bicarbonato") { E.vaso_bicarbonato_gotas++; E.gotas_desde_lectura++; }
       SON.suena("gota.cae", { fuerza: 0.7 });
@@ -453,7 +452,7 @@ function nuevaTira() {                               // el envase: sale una tira
     return;
   }
   E.envase_cerrado = false; SON.suena("envase.abre");
-  Object.assign(TIRA, { muestra: null, hex: null, hex2: null, mancha: false, tMojada: 0, gotas: 0 });
+  Object.assign(TIRA, { muestra: null, ph: null, hex: null, hex2: null, mancha: false, tMojada: 0, gotas: 0 }); Q.llenar("tira");
   Object.assign(E, { tira: "seca", tira_de: "nada", gotas_en_la_tira: 0, tiempo_mojada_s: 0, ph_de_la_tira: 0, posicion_en_la_carta: 0, sumergio: false, tira_reusada: false, zona_tocada: false, respondio: false, respuesta: "nada" });
   E.fantasma = 0; E.escala = 0;
   secarMancha(matZona); secarMancha(matCuerpo); pintarMancha(matZona, CARTA_C.papel_seco); pintarMancha(matCuerpo, CARTA_C.papel_seco);
@@ -465,21 +464,20 @@ function nuevaTira() {                               // el envase: sale una tira
 function cerrarEnvase() { if (E.envase_cerrado) return; E.envase_cerrado = true; SON.suena("envase.cierra"); vibrar(6); cambio(); }
 function pintarMancha(m, hex) { m.uniforms.uSeco.value.set("#" + hex); m.userData.hex = hex; }
 // la gota cae en la tira: su color (el de la carta para su pH) avanza desde la punta; una segunda sustancia la mezcla
-function mojarTira(id, n = 1, gota = null) {
+function mojarTira(id, n = 1) {
   if (E.tira === "ninguna") return;
-  const muestra = gota || FR[id]?.m.clonar() || VC.m.clonar();
-  const de = id === "mezcla" ? "mezcla" : id;
-  const ph = muestra.ph();
+  const de = id, ph = (id === "mezcla" ? VC.m : FR[id].m).ph();      // el papel toma el color de lo que le cae, en ese momento
   const hex = colorDePH(ph, CARTA_C);
   if (TIRA.muestra && E.tira_de !== de) {             // otra sustancia en una tira usada
     TIRA.hex2 = hex; E.tira_reusada = true; E.tiras_reusadas++;
     mojar(matZona, puntoTira(), mezclarHex(TIRA.hex, hex, 0.5), { radio: ZONA_LARGO * 1.3, dur: 1.2 });
   } else if (!TIRA.muestra) {
-    TIRA.muestra = muestra; TIRA.hex = hex; TIRA.tMojada = performance.now();
+    TIRA.muestra = Q.R.tira; TIRA.ph = ph; TIRA.hex = hex; TIRA.tMojada = performance.now();
     E.tira_de = de; E.tira = "mojada";
     if (de === "mezcla") E.tiras_vaso++;
     mojar(matZona, puntoTira(), hex, { radio: ZONA_LARGO * 1.05, dur: 1.5 });
   }
+  Q.pasar(id === "mezcla" ? "vaso" : id, "tira", n * GOTA);
   TIRA.gotas += n; E.gotas_en_la_tira = TIRA.gotas;
   if (TIRA.gotas > 3 && !E.tira_reusada) {           // chorro: se empapa, el color se corre por el papel y escurre
     mojar(matCuerpo, puntoTira(), hex, { radio: Math.min(TIRA_LARGO * 0.6, 0.006 * (TIRA.gotas - 2)), dur: 1.2 });
@@ -489,8 +487,7 @@ function mojarTira(id, n = 1, gota = null) {
   actualizarLecturaTira();
 }
 function actualizarLecturaTira() {
-  const ph = TIRA.muestra?.ph();
-  E.ph_de_la_tira = !TIRA.muestra || E.tira_reusada || TIRA.gotas > 3 || TIRA.mancha ? 0 : phDeTira(ph);
+  E.ph_de_la_tira = !TIRA.muestra || E.tira_reusada || TIRA.gotas > 3 || TIRA.mancha ? 0 : phDeTira(TIRA.ph);
 }
 function tirarTira() {                               // al bote
   if (E.tira === "ninguna") return;
@@ -506,7 +503,7 @@ function tirarTira() {                               // al bote
   }, 560);
   Object.assign(E, { tira: "ninguna", tira_de: "nada", gotas_en_la_tira: 0, tiempo_mojada_s: 0, ph_de_la_tira: 0, posicion_en_la_carta: 0, sumergio: false, tira_reusada: false, zona_tocada: false, respondio: false });
   E.fantasma = 0; E.escala = 0; charco.visible = false;
-  Object.assign(TIRA, { muestra: null, hex: null, hex2: null, mancha: false, gotas: 0 });
+  Object.assign(TIRA, { muestra: null, ph: null, hex: null, hex2: null, mancha: false, gotas: 0 }); Q.llenar("tira");
   if (G.id && E.gotero_sobre === "la_tira" && E.gotero_fuera !== "nada") moverGotero(G.id, "fuera", "el_vaso");
   SON.suena("tira.sale"); cambio();
 }
@@ -556,7 +553,7 @@ function sigPipeta() {
     pipeta.updateMatrixWorld(true);
     const de = pipeta.localToWorld(new THREE.Vector3(0, -0.001, 0));
     P.fase = "gota";
-    soltarGota("pipeta", de, puntoTira(), () => { mojarTira("mezcla", 1, VC.m.sacar(GOTA)); SON.suena("gota.cae"); vibrar(4); sigPipeta(); cambio(); }, colorDe(VC.m));
+    soltarGota("pipeta", de, puntoTira(), () => { mojarTira("mezcla", 1); SON.suena("gota.cae"); vibrar(4); sigPipeta(); cambio(); }, colorDe(VC.m));
     return;
   }
   P.de = { p: pipeta.position.clone(), q: pipeta.quaternion.clone() }; P.a = posePipeta(sig); P.fase = sig; P.t0 = performance.now();
@@ -659,7 +656,7 @@ function fisica(dt, t) {
   }
   if (G.gota || (G.de && G.k < 1) || G.activo) mueve = true;
   // el CO₂ del vaso chico
-  if (VC.m.volumen > 0) { VC.m.paso(dt / 1000); if (VC.m.burbujas > 0) mueve = true; }
+  Q.cuadro(dt); if (VC.m.burbujas > 0) mueve = true;
   if (T.de || T.arr || P.fase !== "casa" || viaje) mueve = true;
   if (E.fantasma && t > E.fantasmaHasta) { E.fantasma = 0; mueve = true; }
   if (E.escala && t > E.escalaHasta) { E.escala = 0; mueve = true; }
@@ -702,7 +699,7 @@ function anotar(clas) {
   if (s.ph_de_la_tira === 0) { SON.suena("error.avisa", { fuerza: 0.4 }); return TIRA.mancha ? "La tira tiene la mancha del dedo: no se puede leer. Usa una nueva." : E.tira_reusada ? "La tira tiene dos sustancias: no coincide con ningún campo. Usa una nueva." : "La tira está empapada y corrida: no se puede leer. Usa una nueva con una sola gota."; }
   const malos = ORDEN_LECTURA.map((id) => LECTURA.find((e) => e.id === id)).filter((e) => e && e.f(s));
   for (const e of malos) sesion.error(e.id);
-  const real = TIRA.muestra.ph();
+  const real = TIRA.ph;
   sesion.anotar("lecturas", { sustancia: E.tira_de, leido: E.posicion_en_la_carta, real: +real.toFixed(2), dif: E.posicion_en_la_carta - phDeTira(real), clas, reto: reto ? PRUEBA.actual().id : null });
   if (malos.some((e) => e.id === "color_equivocado")) { E.fantasma = s.ph_de_la_tira; E.fantasmaHasta = performance.now() + 9000; }
   if (malos.some((e) => e.id === "clasificar_mal")) { E.escala = 1; E.escalaHasta = performance.now() + 7000; }
@@ -739,10 +736,10 @@ function empezarDe(arr) {
   const { nota, frascos_nuevos, ...a } = arr || {};
   if (E.modo === "ocular") cerrarCerca();
   Object.assign(E, base(), a);
-  for (const id of ORDEN) { const f = FR[id]; f.m.vaciar().agregar(id, FRASCO_ML); f.contaminado = false; f.tinte = null; f.tapa.position.copy(f.tapa0); f.gota.visible = false; f.bulbo.scale.set(1, 1, 1); }
+  for (const id of ORDEN) { const f = FR[id]; Q.llenar(id, id, FRASCO_ML); f.contaminado = false; f.tinte = null; f.tapa.position.copy(f.tapa0); f.gota.visible = false; f.bulbo.scale.set(1, 1, 1); }
   Object.assign(G, { id: null, pose: "cerrado", k: 1, de: null, activo: false, pend: 0, gota: null, sucio: null, otro: null });
-  VC.m.vaciar(); if (E.vaso_vinagre_gotas > 0) VC.m.agregar("vinagre", E.vaso_vinagre_gotas * GOTA);
-  Object.assign(TIRA, { muestra: null, hex: null, hex2: null, mancha: false, tMojada: 0, gotas: 0 });
+  Q.llenar("vaso", "vinagre", (E.vaso_vinagre_gotas || 0) * GOTA); Q.llenar("punta");
+  Object.assign(TIRA, { muestra: null, ph: null, hex: null, hex2: null, mancha: false, tMojada: 0, gotas: 0 }); Q.llenar("tira");
   secarMancha(matZona); secarMancha(matCuerpo); pintarMancha(matZona, CARTA_C.papel_seco); pintarMancha(matCuerpo, CARTA_C.papel_seco);
   T.de = null; T.arr = null; T.espera = false; T.pose = "envase"; tiraNodo.visible = false; charco.visible = false;
   for (const s of tirasBote) escena.remove(s); tirasBote.length = 0;
@@ -1280,8 +1277,8 @@ function abrirCajon(v = true) {
     boton("gota-vaso", "Una gota del vaso chico", "En la tira, con el gotero de plástico.", medirVaso),
     boton("tirar", "Tirar la tira al bote", "Cada sustancia lleva una tira nueva.", tirarTira),
     boton("cerrar", "Cerrar el envase de tiras", E.envase_cerrado ? "Ya está cerrado." : "Que no les entre humedad.", cerrarEnvase),
-    boton("frascos", "Frascos nuevos", E.frascos_contaminados ? `${E.frascos_contaminados} contaminado(s): avisa a tu maestra o maestro.` : "Los cinco, limpios y llenos.", () => { for (const id of ORDEN) { FR[id].m.vaciar().agregar(id, FRASCO_ML); FR[id].contaminado = false; FR[id].tinte = null; } contar(); SON.suena("frascos.repone"); cambio(); }),
-    boton("lavar", "Lavar el vaso chico", "Lo deja vacío y limpio.", () => { VC.m.vaciar(); E.vaso_vinagre_gotas = 0; E.vaso_bicarbonato_gotas = 0; E.gotas_desde_lectura = 0; SON.suena("vaso.lava", { fuerza: 0.6 }); cambio(); }),
+    boton("frascos", "Frascos nuevos", E.frascos_contaminados ? `${E.frascos_contaminados} contaminado(s): avisa a tu maestra o maestro.` : "Los cinco, limpios y llenos.", () => { for (const id of ORDEN) { Q.llenar(id, id, FRASCO_ML); FR[id].contaminado = false; FR[id].tinte = null; } contar(); SON.suena("frascos.repone"); cambio(); }),
+    boton("lavar", "Lavar el vaso chico", "Lo deja vacío y limpio.", () => { Q.llenar("vaso"); E.vaso_vinagre_gotas = 0; E.vaso_bicarbonato_gotas = 0; E.gotas_desde_lectura = 0; SON.suena("vaso.lava", { fuerza: 0.6 }); cambio(); }),
   );
   $("cajon-cerrar").focus();
 }
@@ -1412,11 +1409,11 @@ function iniciar() {
   conectarToques(); conectarCarta();
   const sinModelo = (e) => { $("cargando").textContent = "No se pudo cargar la mesa."; registrarError(e); };
   Promise.all([Promise.all(modelosPrevios), datosPrevios, sustanciasPrevias, cartaPrevia]).then(([bufs, datos, sus, tiras]) => {
-    L = datos; S = indiceSustancias(sus); Q = crearQuimica(S); CARTA_C = tiras.carta_de_colores;
+    L = datos; S = indiceSustancias(sus); Q = crearMezclas(ORDEN); for (const id of ORDEN) Q.llenar(id, id, FRASCO_ML); CARTA_C = tiras.carta_de_colores;
     window.__ph.L = L;
     PAGINA0 = { ...E };
     FICHAS = L.datos.partes.map((p) => ({ key: p.nodo, nodo: p.nodo, f: [p.nombre, p.para_que, p.como, p.error] }));
-    VC.m = Q.mezcla();
+    VC.m = Q.R.vaso;
     const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     return Promise.all(bufs.map((b) => new Promise((ok, mal) => cargador.parse(b, "", (g) => ok(g.scene), mal)))).then((gs) => {
       prepararModelos(gs);
@@ -1550,7 +1547,7 @@ window.__ph = {
     const c = geoCarta.campos[n - 1]; return { x: r.left + c.cx / k, y: r.top + (c.rielY + geoCarta.fh * 0.5) / k };
   },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
-  maitl: () => ({ carta: CT.estado("carta"), punta: CT.estado("punta"), revisar: CT.revisar() }),
+  mundo: () => Q.mundo, maitl: () => ({ carta: CT.estado("carta"), punta: CT.estado("punta"), revisar: CT.revisar() }),
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
