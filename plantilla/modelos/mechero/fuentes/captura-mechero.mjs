@@ -1296,7 +1296,7 @@ if (va("posturas")) {
   await practica("tubo"); await reinicia(PRACT); await w(600);
   await bajar(await P("pinza")); await llevar({ x: dedo.x + 6, y: dedo.y - 14 }, 6); await w(900);
   { const m = await M("mano()"), z = await M("pr().pinza3d()"), dm = await M(`manoA(${JSON.stringify(z.mango)})`), dq = await M(`manoA(${JSON.stringify(z.quijada)})`);
-    anota("la pinza de madera se toma por el extremo del mango, lejos del resorte", m.pose === "pellizcar" && dm < 0.012 && dq > 0.08, { pose: m.pose, alMango_mm: Math.round(dm * 1000), aLaQuijada_mm: Math.round(dq * 1000), z, ag: await M("agarreMundo()"), h: await M("manoHuesos()") }); }
+    anota("la pinza de madera se toma por el extremo del mango, lejos del resorte", m.pose === "mango" && dm < 0.012 && dq > 0.08, { pose: m.pose, alMango_mm: Math.round(dm * 1000), aLaQuijada_mm: Math.round(dq * 1000), z, ag: await M("agarreMundo()"), h: await M("manoHuesos()") }); }
   await fotoP("pinza-de-madera-puno-en-el-mango"); await subir();
   // cerillo: entre las yemas, por la cola; la cabeza libre
   await practica("encender").catch(() => {}); await reinicia({ ...LISTO }); await w(500);

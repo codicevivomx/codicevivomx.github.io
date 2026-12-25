@@ -96,6 +96,9 @@
 .escena .aviso button { pointer-events: auto; }
 /* con Guíame en el celular, el aviso tapaba la instrucción: va abajo, arriba de «¿Por qué?» y de los brazos */
 @media (max-width: 599px) { .escena:has(#pasos:not([hidden])) .aviso { top: auto; bottom: calc(var(--abajo) + 210px); } }
+/* sin Guíame, arriba caía sobre la llave del gas y la mano justo al cerrarla: va abajo, a lo ancho, donde está la pista */
+@media (max-width: 599px) { .escena:has(#pasos[hidden]) .aviso { top: auto; right: 12px; left: 12px; bottom: calc(var(--abajo) + 76px); }
+  .escena:has(#pasos[hidden]):has(.brazos:not([hidden])) .aviso { bottom: calc(var(--abajo) + 190px); } }
 .raspando .escena .aviso button { pointer-events: none; }   /* raspando, el aviso deja pasar el trazo (como en el mechero) */
 
 /* 24 dic (Gato): las cuatro etapas y solo los pasos de una (prepararEtapas). El número sale de data-n: los pasos escondidos no
