@@ -69,9 +69,11 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
   /** va a la vista que pide el paso; si solo cambió el hueco, se reacomoda igual de suave */
   function mirar(deUna = false) {
     const v = VISTAS && (VISTAS[P.motores.Tlamatini?.vista] || Object.values(VISTAS)[0]); if (!v || !lienzo.clientWidth) return;
-    meta = buscaPose(v); nombreVista = P.motores.Tlamatini?.vista || "";
+    const nueva = buscaPose(v), otra = (P.motores.Tlamatini?.vista || "") !== nombreVista;
+    if (meta && !otra && !deUna && ["x", "y", "w", "h"].every((k) => Math.abs(nueva.z[k] - meta.z[k]) < 1)) return;      // cambió el texto, no el lugar que deja
+    meta = nueva; nombreVista = P.motores.Tlamatini?.vista || "";
     const quieto = document.documentElement.dataset.movimientoReducido === "si" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!pose || deUna || quieto) { pose = meta; viaje = null; ponerCamara(); } else viaje = { de: pose, t0: performance.now() };
+    if (!pose || deUna || quieto) { pose = meta; viaje = null; ponerCamara(); } else viaje = { de: pose, t0: performance.now(), otra: otra || !!viaje?.otra };
     sucio = true;
   }
   // la pose de la cámara se escribe solo aquí (revisar:duenos, C2)
@@ -149,7 +151,7 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
 
   return {
     nombre: "Tlahcuilo", TLA, CAL, escena, camara, vista: { queToca, enPantalla }, evaluar(/** @type {any} */ s) { mover(s); if (VISTAS && (P.motores.Tlamatini?.vista || "") !== nombreVista) mirar(); },
-    alPaso() { mirar(); }, alTexto() { if (pose) mirar(); }, pedir() { sucio = true; }, get viajando() { return !!viaje; }, get sucio() { return sucio; }, hueco,
+    alPaso() { mirar(); }, alTexto() { if (pose) mirar(); }, pedir() { sucio = true; }, /** va a otra vista: nada que tocar todavía. Si solo se reacomoda, se puede seguir tocando */ get viajando() { return !!viaje?.otra; }, get moviendo() { return !!viaje; }, get sucio() { return sucio; }, hueco,
     /** un punto del mundo, en px de la ventana */
     px(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) { const r = lienzo.getBoundingClientRect(); punto.set(x, y, z).project(camara); return [r.left + (punto.x + 1) / 2 * r.width, r.top + (1 - punto.y) / 2 * r.height]; },
     momento() { sucio = true; },                                       // lo que se ve de un momento (olas, salpicadura) lo dibuja la pieza; aquí solo se pide el cuadro

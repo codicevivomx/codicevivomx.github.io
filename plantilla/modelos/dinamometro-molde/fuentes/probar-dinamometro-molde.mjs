@@ -7,16 +7,17 @@ import { fileURLToPath } from "node:url";
 import { arrancar } from "../../kit-instrumentos/fuentes/probador.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".."), SALIDA = process.argv[2] || join(tmpdir(), "carril-D", "dinamometro-molde");
-const ANCHOS = [[360, 640, true], [433, 961, true], [1366, 768, false], [1920, 1080, false]].filter(([a]) => !process.argv[3] || process.argv[3].split(",").includes(String(a))), QUE = (process.argv[4] || "molde,hoy").split(",");
+const ANCHOS = [[433, 961, true], [1366, 768, false], [360, 640, true], [1920, 1080, false]].filter(([a]) => !process.argv[3] || process.argv[3].split(",").includes(String(a))), QUE = (process.argv[4] || "molde,hoy").split(",");
 let mal = 0; const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; };
 const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8071, gpu: true }), J = async (x) => JSON.parse(await A.evalua(`JSON.stringify(${x})`));
 const hasta = async (c, ms, que) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await A.evalua(c).catch(() => false)) return true; await A.w(80); } ok(false, "no llegó: " + que); return false; };
 const lleva = async (a, b, n = 14) => { await A.puntero("abajo", a[0], a[1]); for (let k = 1; k <= n; k++) { await A.puntero("mover", a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n); await A.w(16); } await A.puntero("arriba", b[0], b[1]); };
 
-if (QUE.includes("molde")) for (const [ancho, alto, movil] of ANCHOS) {
+const cada = async (que, f) => { if (QUE.includes(que)) for (const a of ANCHOS) try { await f(a); } catch (e) { ok(false, `${que} · ${a[0]}: se cortó: ${String(e.message || e).slice(0, 200)}`); } };      // un tamaño que falla no se lleva a los demás
+await cada("molde", async ([ancho, alto, movil]) => {
   console.log(`== con molde · ${ancho} × ${alto}`); const t0 = Date.now(); A.consola.length = 0;
   await A.abrir("interactivos/dinamometro-molde/index.html?calidad=alta", { ancho, alto, movil, dpr: movil ? 2 : 1, listo: "window.__pieza?.abierta === true" });
-  const foto = (n) => A.foto(`molde-${ancho}-${n}.png`), paso = () => A.evalua("__pieza.motores.Tlamatini.id"), quieta = () => hasta("!__pieza.motores.Tlahcuilo.viajando", 6000, "la cámara quieta");
+  const foto = (n) => A.foto(`molde-${ancho}-${n}.png`), paso = () => A.evalua("__pieza.motores.Tlamatini.id"), quieta = () => hasta("!__pieza.motores.Tlahcuilo.moviendo", 6000, "la cámara quieta");
   const centro = async (id) => { const r = await J(`(() => { const r = document.getElementById("${id}").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); return r; };
   /** lo que se ve: ningún texto fuera de la pantalla, cortado ni encima de otro */
   const revisa = async (donde) => { const r = await J(`(() => { const E = ["titulo","texto","ficha0","opciones","sigue","sigue2","barra"].map((i) => document.getElementById(i)).filter((e) => e && !e.hidden && !e.closest("[hidden]") && e.textContent.trim() && getComputedStyle(e.closest("#dice") || e).opacity > 0.5).map((e) => { const r = e.getBoundingClientRect(); return { i: e.id, x: r.left, y: r.top, d: r.right, b: r.bottom }; }), m = [];
@@ -39,12 +40,12 @@ if (QUE.includes("molde")) for (const [ancho, alto, movil] of ANCHOS) {
   if (await hasta('__pieza.motores.Tlamatini.id === "compara_masa"', 40000, "el equilibrio")) { await quieta(); await A.w(400); await foto("11-masa-compara"); await revisa("al comparar la masa"); c = await centro("sigue"); await A.toque(c[0], c[1], 300); await quieta(); await A.w(300); await foto("12-fin"); await revisa("al final");
     c = await centro("sigue"); await A.toque(c[0], c[1], 900); ok(await A.evalua("sigue.textContent") === "Guardado", "se guarda en el cuaderno"); await foto("13-guardado"); }
   ok(!A.consola.filter((x) => /ERROR|error|HTTP/.test(x)).length, "sin errores en la consola " + A.consola.slice(0, 3).join(" | ")); console.log(`     ${Math.round((Date.now() - t0) / 1000)} s`);
-}
-if (QUE.includes("hoy")) for (const [ancho, alto, movil] of ANCHOS) {
+});
+await cada("hoy", async ([ancho, alto, movil]) => {
   console.log(`== el de hoy · ${ancho} × ${alto}`); const foto = (n) => A.foto(`hoy-${ancho}-${n}.png`), D = "window.__dinamometro";
   await A.abrir("interactivos/dinamometro/index.html?calidad=alta", { ancho, alto, movil, dpr: movil ? 2 : 1, listo: `!!${D}` }); await A.w(600); await foto("01-abre"); await A.evalua('document.getElementById("empezar").click()'); await hasta(`${D}.listo() && ${D}.guiasListas()`, 40000, "el de hoy listo"); await A.w(2500); await foto("01b-empieza");
   await A.evalua('document.querySelector("#misterio button[value=investigar]")?.click()'); if (!(await A.evalua(`${D}.guia().activa`))) await A.evalua(`${D}.abrirGuia(true)`); await hasta(`${D}.quieto()`, 8000, "quieta"); await foto("02-guiame");
   await A.evalua(`(${D}.abrirGuia(false), ${D}.ponerEn("laton", "gancho"), ${D}.irA("dinamometro"), 1)`); await hasta(`${D}.quieto()`, 12000, "el disco quieto"); await A.w(300); await foto("03-lee-peso");
   await A.evalua(`(${D}.ponerEn("laton", "platillo"), ${D}.moverPesa("jinete_500", 200), ${D}.moverPesa("jinete_10", 7.1), ${D}.irA("balanza"), 1)`); await hasta(`${D}.quieto()`, 12000, "la aguja quieta"); await A.w(300); await foto("04-lee-masa");
-}
+});
 console.log(mal ? `\n${mal} MAL` : "\nTODO BIEN"); A.cerrar(); process.exit(mal ? 1 : 0);
