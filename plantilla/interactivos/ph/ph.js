@@ -72,6 +72,7 @@ const E = {
 let PAGINA0 = null;
 let L = null, S = {}, Q = null, CARTA_C = null;
 const FR = {};                                       // por sustancia: { m, raiz, tapa, bulbo, gota, liq, contaminado, tinte, x }
+const BURB = Array.from({ length: 36 }, () => ({ t0: 0, dur: 1, a: 0, r: 0, s: 1 })), ESPUMA = 26, M4 = new THREE.Matrix4();      // el burbujeo
 const VC = { m: null, liq: null };                   // el vaso chico
 const TIRA = { muestra: null, hex: null, hex2: null, mancha: false, tMojada: 0, gotas: 0 };
 
@@ -105,6 +106,7 @@ function distPara(tam) {
 function poseVista(n) {
   const fija = (t, d, tam, cel) => { const tt = new THREE.Vector3(...t); return { p: tt.clone().addScaledVector(new THREE.Vector3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt }; };
   if (n === "frascos") return fija([0, 0.045, -0.055], [0, 0.42, 1], 0.115, 0.105);
+  if (n === "vaso") return fija([VASO.x, 0.028, VASO.z], [0, 0.55, 1], 0.05, 0.042);
   if (n === "tira") return fija([0.01, 0.005, 0.06], [0, 1.25, 1], 0.085, 0.08);
   return fija([0, camara.aspect < 1 ? 0.012 : 0.02, 0.03], [0, 0.95, 1], 0.17, 0.142);
 }
@@ -239,7 +241,10 @@ function prepararModelos([gT, gG]) {
   charco = new THREE.Mesh(new THREE.CircleGeometry(0.012, 24), new THREE.MeshBasicMaterial({ color: "#c9b46a", transparent: true, opacity: 0.45, depthWrite: false }));
   charco.rotation.x = -Math.PI / 2; charco.visible = false; charco.raycast = () => {}; escena.add(charco);
   // burbujas del vaso chico (CO₂)
-  burbujas = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0008, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85 }), 28);
+  // claras por dentro y azules en la orilla: así se ven sobre el vaso claro
+  burbujas = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0008, 14, 10), new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+    vertexShader: "varying vec3 n, v; void main() { vec4 p = modelViewMatrix * instanceMatrix * vec4(position, 1.); n = normalMatrix * mat3(instanceMatrix) * normal; v = -p.xyz; gl_Position = projectionMatrix * p; }",
+    fragmentShader: "varying vec3 n, v; void main() { vec3 N = normalize(n), V = normalize(v); float o = smoothstep(.35, .92, 1. - abs(dot(N, V))), b = smoothstep(.86, .97, dot(N, normalize(V + vec3(-.5, .7, .3)))); gl_FragColor = vec4(mix(vec3(.93, .98, 1.), vec3(.10, .36, .56), o) + b, mix(.42, .95, max(o, b))); }" }), BURB.length + ESPUMA);
   burbujas.count = 0; burbujas.raycast = () => {}; burbujas.renderOrder = 2; vaso.add(burbujas);
   // materiales NPR del kit y contornos
   const mallas = [];
@@ -573,7 +578,7 @@ function aparienciaDe(m, tinte) {
 }
 
 // ---------------------------------------------------------------- cada cuadro: lo que se mueve
-let tSonido = 0, tBurbuja = 0;
+let tSonido = 0, tBurbuja = 0, tEspuma = 0, tReaccion = 0, espuma = 0, vivas = 0, cercaVaso = false;
 SON.seguir("mezcla.burbujea", () => (performance.now() - tBurbuja < 300 ? 0.6 : 0));   // efervescencia: suena mientras se ven burbujas
 function actualizarModelo(t, dt) {
   if (!tiraNodo) return;
@@ -629,18 +634,28 @@ function actualizarModelo(t, dt) {
   } else if (P.fase === "casa" && !P.de) { const c = posePipeta("casa"); pipeta.position.copy(c.p); pipeta.quaternion.copy(c.q); }
   // el vaso chico: nivel, color y burbujas de CO₂
   VC.liq.volumen = VC.m.volumen; VC.liq.actualizar(); VC.liq.pintar(aparienciaDe(VC.m));
-  const rate = VC.m.burbujas, n = Math.min(28, Math.round(rate * 4e6));
-  burbujas.count = n;
-  if (n) {
-    const sup = Math.max(0.003, sobreVaso()), m4 = new THREE.Matrix4();
-    for (let i = 0; i < n; i++) {
-      const fase = ((t / 900 + i * 0.137) % 1), a = i * 2.39996, r = 0.0035 + (i % 5) * 0.0014;
-      m4.makeTranslation(Math.cos(a) * r, 0.002 + (sup - 0.003) * fase, Math.sin(a) * r);
-      burbujas.setMatrixAt(i, m4);
-    }
-    burbujas.instanceMatrix.needsUpdate = true;
-    tBurbuja = performance.now();
-  }
+  burbujear(t);
+}
+
+// el burbujeo: cuántas nacen lo dice Ollin (CO₂ que sale por segundo). Cada una nace chica abajo, crece al subir y se deshace en la superficie;
+// las que quedan arriba hacen una espuma que se va yendo. Nadie desaparece a medio camino
+function burbujear(t) {
+  const n = Math.min(BURB.length, Math.round(VC.m.burbujas * 5.5e6)), dt = Math.min(0.1, Math.max(0, (t - tEspuma) / 1000)); tEspuma = t; espuma += (n / BURB.length - espuma) * (1 - Math.exp(-dt / (n / BURB.length > espuma ? 0.7 : 1.6)));
+  vivas = 0; const sup = Math.max(0.003, sobreVaso()), pon = (i, x, y, z, s) => { M4.makeScale(s, s, s).setPosition(x, y, z); burbujas.setMatrixAt(i, M4); };
+  BURB.forEach((b, i) => {
+    if (b.t0 && t >= b.t0 + b.dur) b.t0 = 0;
+    if (!b.t0 && i < n) Object.assign(b, { t0: t + Math.random() * 450, dur: 750 + Math.random() * 600, a: Math.random() * 6.283, r: 0.0086 * Math.sqrt(Math.random()), s: 0.75 + 0.75 * Math.random() });
+    const k = b.t0 ? (t - b.t0) / b.dur : -1; if (k <= 0) { pon(i, 0, 0, 0, 0); return; }
+    vivas++; pon(i, Math.cos(b.a + k * 0.7) * b.r, 0.0018 + (sup - 0.0022) * Math.pow(k, 1.4), Math.sin(b.a + k * 0.7) * b.r, b.s * (0.35 + 0.65 * k) * Math.min(1, k * 6) * Math.min(1, (1 - k) * 12));
+  });
+  for (let j = 0; j < ESPUMA; j++) { const a = j * 2.39996, r = 0.0094 * Math.sqrt((j * 0.618) % 1), s = limitar(espuma * ESPUMA * 1.3 - j, 0, 1); pon(BURB.length + j, Math.cos(a) * r, sup + 0.0002, Math.sin(a) * r, s * (0.7 + 0.35 * ((j * 0.37) % 1))); }
+  const hay = vivas > 0 || espuma > 0.02; burbujas.count = hay ? BURB.length + ESPUMA : 0; if (!hay) { espuma = 0; return; }
+  burbujas.instanceMatrix.needsUpdate = true; sucio = true; if (vivas) tBurbuja = performance.now();
+}
+/** mientras hay reacción la cámara se acerca al vaso, si el alumno estaba viendo toda la mesa; al terminar, regresa */
+function mirarVaso(t) {
+  if (VC.m.burbujas * 5.5e6 > 3) { tReaccion = t; if (!cercaVaso && vistaNormal === "completa" && !orbitado && E.modo === "normal" && !REC.activo) { cercaVaso = true; irA("vaso"); } }
+  else if (cercaVaso && t - tReaccion > 2200 && !G.activo && !G.gota) { cercaVaso = false; if (vistaNormal === "vaso" && !orbitado) irA("completa"); }
 }
 
 // ---------------------------------------------------------------- física: tiempo de la tira, gotas seguidas, CO₂
@@ -656,7 +671,7 @@ function fisica(dt, t) {
   }
   if (G.gota || (G.de && G.k < 1) || G.activo) mueve = true;
   // el CO₂ del vaso chico
-  Q.cuadro(dt); if (VC.m.burbujas > 0) mueve = true;
+  Q.cuadro(dt); mirarVaso(t); if (VC.m.burbujas > 0) mueve = true;
   if (T.de || T.arr || P.fase !== "casa" || viaje) mueve = true;
   if (E.fantasma && t > E.fantasmaHasta) { E.fantasma = 0; mueve = true; }
   if (E.escala && t > E.escalaHasta) { E.escala = 0; mueve = true; }
@@ -825,6 +840,7 @@ let TL = null, C = null;
 // en las capturas de la prueba no se guarda solo: su aviso taparía los que ella revisa. «&cuaderno=1» lo prende
 const GUARDA = !CAPTURA || new URLSearchParams(location.search).has("cuaderno"), hallados = new Set();
 function hallar(id, extra) { if (!GUARDA || !C || hallados.has(id)) return; hallados.add(id); C.hallazgo(id, extra()); }
+const gotas = (/** @type {number} */ n) => `${n} ${n === 1 ? "gota" : "gotas"}`;
 /** la foto del vaso chico, recortada; va justo después de pintar, en el mismo cuadro */
 function fotoVaso() {
   const l = renderer.domElement, r = l.getBoundingClientRect(), k = l.width / r.width, p = aPantalla(new THREE.Vector3(VASO.x, VASO.alto * 0.6, VASO.z)), q = aPantalla(new THREE.Vector3(VASO.x + 0.045, VASO.alto * 0.6, VASO.z));
@@ -833,8 +849,8 @@ function fotoVaso() {
 }
 const medidas = () => ORDEN.filter((id) => E.tabla[id]).map((id) => ({ nombre: NOMBRE[id], ph: E.tabla[id].ph }));
 const hallaEscala = () => hallar("escala_en_orden", () => ({ imagen: hojaEscala(CARTA_C.colores, medidas()), alt: "La escala del 1 al 14 con las cinco sustancias en su número", datos: medidas().sort((a, b) => a.ph - b.ph).map((m) => [m.nombre, `pH ${m.ph}`]) }));
-const hallaNeutro = () => hallar("vinagre_neutro", () => ({ imagen: hojaEscala(CARTA_C.colores, [...medidas(), { nombre: "Vaso chico", ph: 7 }]), alt: "La escala del 1 al 14 con el vaso chico en el 7", datos: [["Vinagre", `${E.vaso_vinagre_gotas} gotas`], ["Bicarbonato", `${E.vaso_bicarbonato_gotas} gotas`], ["Vaso chico", "pH 7"]] }));
-const hallaBurbujas = () => hallar("burbujas", () => ({ imagen: fotoVaso(), alt: "El vaso chico con burbujas", datos: [["Vinagre", `${E.vaso_vinagre_gotas} gotas`], ["Bicarbonato", `${E.vaso_bicarbonato_gotas} gotas`]] }));
+const hallaNeutro = () => hallar("vinagre_neutro", () => ({ imagen: hojaEscala(CARTA_C.colores, [...medidas(), { nombre: "Vaso chico", ph: 7 }]), alt: "La escala del 1 al 14 con el vaso chico en el 7", datos: [["Vinagre", gotas(E.vaso_vinagre_gotas)], ["Bicarbonato", gotas(E.vaso_bicarbonato_gotas)], ["Vaso chico", "pH 7"]] }));
+const hallaBurbujas = () => hallar("burbujas", () => ({ imagen: fotoVaso(), alt: "El vaso chico con burbujas", datos: [["Vinagre", gotas(E.vaso_vinagre_gotas)], ["Bicarbonato", gotas(E.vaso_bicarbonato_gotas)]] }));
 function prepararMotores() {
   C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
   TL = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "ph", cambio,
@@ -1378,7 +1394,7 @@ function cuadro(t) {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
-    if (burbujas.count > 5) hallaBurbujas();
+    if (vivas > 9 && !viaje) hallaBurbujas();
     CAL.cuadro(t);
     vista3d(t);
     SENAL?.colocar();
