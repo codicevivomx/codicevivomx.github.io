@@ -84,7 +84,11 @@ dialog#cuaderno { padding: var(--s4); } #cuaderno .suave { color: var(--tinta-2)
   .abajo { grid-area: 3 / 2 / 4 / 3; border-radius: calc(26px * var(--e)) 0 0 0; padding: var(--s4) var(--s5) var(--s3); } #pista { font-size: var(--t-titulo); min-height: 2.6em; }
   .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 130px * var(--e)); } .con-carro .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 180px * var(--e)); }
   body:has(#pasos:not([hidden])) .abajo > * { visibility: hidden; }                 /* aquí la tarjeta no tapa el pie completo: se aparta, y queda una sola instrucción */
-  body.con-alternativos { grid-template-rows: auto minmax(calc(210px * var(--e)), 1fr) auto; }
+  /* con los botones abiertos cabe todo sin desplazar: su alto sale del alto de la pantalla (nunca menos de 44 px) y la calidad va en un solo renglón */
+  body.con-alternativos { grid-template-rows: auto minmax(calc(195px * var(--e)), 1fr) auto; }
+  body.con-alternativos .mandos .boton { min-height: clamp(44px, 5.6dvh, 48px * var(--e)); padding-block: 2px; }
+  body.con-alternativos #calidad { overflow: hidden; margin: var(--s3) 0; } body.con-alternativos #calidad .pestana { min-height: clamp(44px, 5.2dvh, 46px * var(--e)); }
+  body.con-alternativos .alternativos .rot { float: left; margin: var(--s3) var(--s4) 0 0; line-height: calc(clamp(44px, 5.2dvh, 46px * var(--e)) + 2 * var(--s1)); }
   .mandos { grid-template-columns: repeat(3, 1fr); } .rotulo-frasco { font-size: calc(14px * var(--e)); }
   #pasos { inset: auto var(--s4) var(--s4) auto; width: min(46vw, 46rem); border-radius: var(--r-tarjeta); padding: var(--s5); }
 }
