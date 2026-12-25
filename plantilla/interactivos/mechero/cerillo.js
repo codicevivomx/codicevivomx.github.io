@@ -195,7 +195,7 @@ export function crearCerillo({ partes, escena, camara, E, MQ, MANO, aPantalla, r
   const enCaja = (x, y, z) => partes.mechero_caja_cerillos.localToWorld(new THREE.Vector3(x, y, z));
   // 18 dic, una postura por objeto (Gato: «la mano toma cada cosa como en la vida real»). El cerillo va atravesado entre
   // las yemas del pulgar, el índice y el medio, tomado por la cola; la muñeca queda del lado de afuera de la flama
-  const MUNECA = new THREE.Vector3(0.3, -0.12, 0.95).normalize(), ARRIBA = new THREE.Vector3(0, 1, 0);
+  const MUNECA = new THREE.Vector3(0.3, -0.12, 0.95).normalize(), ARRIBA = new THREE.Vector3(0, 1, 0), IZQ = new THREE.Vector3(-0.8, -0.25, 0.9);   // IZQ: la muñeca izquierda, del lado del alumno; así libra el tripié
   function qCerillo() {
     // la muñeca llega siempre del lado del alumno y de abajo (MUNECA, fija): con la dirección radial a la boca, al pasar junto
     // al tubo la mano brincaba de un lado al otro, y con el cerillo apuntando a la boca salía por la izquierda (18 dic)
@@ -217,9 +217,9 @@ export function crearCerillo({ partes, escena, camara, E, MQ, MANO, aPantalla, r
   // la izquierda sostiene la caja mientras está en alto
   function izquierda(M) {
     if (CER.k > 0.05 && !MANO().enDemo()) {
-      M.mostrar("apretar"); M.intensidad(0.4);
-      M.colocar(enCaja(-0.021, 0.0075, 0), M.orientar(camara, -1.2));   // la toma por el extremo izquierdo
-    } else if (M.visible && CER.k <= 0.05) M.soltar();                   // la caja ya está en la mesa: la suelta
+      M.mostrar("cerillo"); M.intensidad(0.4); M.abrir(0.004);
+      M.colocar(enCaja(-0.018, 0.0075, 0), M.orientarEje(camara, ARRIBA, IZQ, ARRIBA));   // por el extremo izquierdo: el pulgar abajo y los dedos arriba, sin tapar la lija
+    } else if (M.visible && CER.k <= 0.05) { M.abrir(0); M.soltar(); }                   // la caja ya está en la mesa: la suelta
   }
   function pasoChispa(dt) {
     if (tChispa <= 0) return false;
