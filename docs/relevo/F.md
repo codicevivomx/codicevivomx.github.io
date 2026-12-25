@@ -156,3 +156,12 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Muestra** (`diseno/muestra` `2cd0a72f`): portada, tlacuache como boceto y «Cómo funciona», **sin ver**. Su turno graba la probeta y toma 360, 433, PC, proyector y movimiento reducido. Después: corregir, video en cel y esperar el visto bueno de Gato.
 - **Para las partes 4 a 6 de la muestra:** canal de B, `prototipos/b-el-canal-motores` `e000204a`, carpeta `plantilla/interactivos/el-canal/`; B dice 98 revisiones en verde, sin probar «atrás» ni un celular. La célula de B todavía no: espera su commit.
 - **Siguiente:** ver las dos tomas a tamaño completo y corregir; luego calidad ligera y el video de personajes desde elegir hasta la cara.
+
+## 25 dic 2026, 00:30: Gato eligió la textura A
+
+- **Orden vigente:** se queda la A, hecha a mano; B y C salen de lo que sigue y quedan en `df31c0b1`. Primero la muestra en Chrome; después los personajes. Correcciones en A: cabello en hebras finas, con puntas delgadas y menos brillo; sin el pedazo raro de atrás; botones redondos; tela de la bata sin cuadrícula; manos de adentro sin contorno y con la piel de afuera.
+- **Carga:** medirla en frío antes (`df31c0b1`) y después. No pasar los personajes a Gato si tardan más de 10 s en la PC.
+- **Personajes** (`prototipos/f-personajes`): las cinco correcciones están escritas. `probar-agarre` y `probar-bata` pasan en los cuatro. El cabello se vio en el visor sin Chrome; textura, botones, tela y manos, **sin ver**.
+- **Muestra** (`diseno/muestra` `0e3b3ff0`): corre en Chrome en PC, proyector y con movimiento reducido. Corregido después y **sin ver**: los pasos 3 y 4 mostraban el principio del clip, la raya de arriba en PC y el hilo sobre el texto en cel. Su turno está formado en la fila.
+- **Para las partes 4 a 6 de la muestra** (después del visto bueno): célula de B, `unidades/entrar-celula` `2ba2b1ea`; no usar `unidades/entrar-celula-2`. Canal de B, `prototipos/b-el-canal-motores` `e000204a`. Flama de C, `prototipos/C-flama` `e46ea1d7`.
+- **Siguiente:** mirar las tomas de la muestra a tamaño completo, corregir y mandar video en cel y tiras; luego medir la carga de los personajes y verlos en Chrome.
