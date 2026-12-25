@@ -74,7 +74,7 @@ export function armarEsqueleto(/** @type {Manifiesto} */ manifiesto) {
 /**
  * @param {{ manifiesto: Manifiesto, renderer: any, escena: any, camara: any, calidad: any, leer: (datos: ArrayBuffer) => Promise<any>,
  *   base?: string, previo?: Record<string, Promise<ArrayBuffer>>, ocupado?: () => boolean, grosor?: (malla: any, nodo: string) => number, calca?: (malla: any, nodo: string) => boolean,
- *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean, sol?: any, pedirCuadro?: () => void,
+ *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean, sol?: any, rayasFinas?: boolean, pedirCuadro?: () => void,
  *   alArmar?: (V: any) => void, alVestir?: (V: any) => void, alCambiar?: (nivel: string, V: any, antes: string | null) => void,
  *   traer?: (url: string) => Promise<ArrayBuffer>, nav?: any, almacen?: any, ahora?: () => number }} op
  */
@@ -281,8 +281,9 @@ export function crearTlahcuilo(op) {
       else if (o.isMesh && calcaSuelta(o) && !o.material.depthWrite) o.renderOrder = Math.max(o.renderOrder, 0.5);
     });
     // ligera: las rayas delgadas de las escalas llevan una línea para no perderse entre pixeles (kit/npr.js, rayasFinas, que deja fuera
-    // lo que no es marca de escala: los brillos a lo largo del vidrio y los trazos sueltos)
-    if (V.nivel === "ligera") { const planos = []; for (const p of V.perchas.values()) p.traverse((o) => { if (o.isMesh && o.material.isMeshBasicMaterial && o.material.visible !== false && (o.userData.cvJunta || o.material.userData?.tipo === "plano")) planos.push(o); }); for (const o of planos) rayasFinas(o); }
+    // lo que no es marca de escala: los brillos a lo largo del vidrio y los trazos sueltos). Apagado si la pieza no lo pide con rayasFinas: true:
+    // en el microscopio dejaba a la vista un trazo de la pinza que no se debe ver, y en las demás no se notaba mejora (25 dic)
+    if (V.nivel === "ligera" && op.rayasFinas) { const planos = []; for (const p of V.perchas.values()) p.traverse((o) => { if (o.isMesh && o.material.isMeshBasicMaterial && o.material.visible !== false && (o.userData.cvJunta || o.material.userData?.tipo === "plano")) planos.push(o); }); for (const o of planos) rayasFinas(o); }
     V.led = null;
     for (const o of V.mallas) if (o.material.userData?.tipo === "led") V.led = o.material;
     // la sombra sobre la mesa (kit/sombra.js): la proyecta lo que se ve del instrumento, no sus contornos ni sus luces
