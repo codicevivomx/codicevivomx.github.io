@@ -328,7 +328,7 @@ L.addEventListener("keydown", (ev) => {
 });
 let vAntes = 18;
 $("r-enfoque").addEventListener("input", (ev) => {
-  const v = Number(ev.target.value), d = Math.abs(v - 62); ev.target.style.setProperty("--v", String(v / 100)); SO_MICRO.mueve("micro.gira", (v - vAntes) / 100); vAntes = v; focoMeta = d < 3 ? 0 : (d / 62) * 13;
+  const v = Number(ev.target.value), d = Math.abs(v - 62); ev.target.style.setProperty("--v", String(v / 100)); SO_MICRO.mueve("micro.gira", (v - vAntes) / 100, 1.5); vAntes = v; focoMeta = d < 3 ? 0 : (d / 62) * 13;
 });
 $("r-enfoque").addEventListener("change", () => { if (focoMeta < 1.6) { focoMeta = 0; nitido = true; poner("campo"); L.focus({ preventScroll: true }); } });
 $("r-enfoque").style.setProperty("--v", "0.18"); focoMeta = foco = 9.2;
