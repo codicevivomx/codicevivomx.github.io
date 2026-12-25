@@ -394,9 +394,10 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
   const vistaMal = [];
   const revisarVista = async (n) => {
     await camaraQuieta();
+    await hastaQue(async () => !(await S("aLaVista()"))?.tapada, 1500);      // el botón «¿Por qué?» se aparta solo
     const v = await S("aLaVista()");
     if (!v) return;
-    const ok = v.dentro && v.tocable && v.libre && v.flecha === true;
+    const ok = v.dentro && v.tocable && v.libre && !v.tapada && v.flecha === true;
     if (!ok) { vistaMal.push(n); anotaG(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v); }
   };
   // 12 dic (Gato: en el mechero la cámara hacía zoom y lo deshacía sin parar): sin tocar nada, la cámara se queda quieta

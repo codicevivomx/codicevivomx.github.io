@@ -1158,6 +1158,36 @@ function mallasFlecha(c) {
   return ms;
 }
 
+// a 360 px «¿Por qué?» va en la orilla, donde la cámara no lo cuenta: si cae sobre la pieza del paso, el dedo lo abre en vez de
+// tomar la pieza (la piseta al mojar el papel, 24 dic). Entonces se pasa a la otra orilla, si ahí no la tapa también.
+function cajaDePieza(c) {        // [x0, y0, x1, y1] en px de la ventana
+  const r = renderer.domElement.getBoundingClientRect(), q = V3(), k = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const m of mallasFlecha(c)) {
+    const bb = m.geometry?.boundingBox || (m.geometry?.computeBoundingBox(), m.geometry?.boundingBox); if (!bb || bb.isEmpty()) continue;
+    m.updateWorldMatrix(true, false);
+    for (let i = 0; i < 8; i++) {
+      q.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld).project(camara);
+      const x = r.left + (q.x + 1) / 2 * r.width, y = r.top + (1 - q.y) / 2 * r.height;
+      k[0] = Math.min(k[0], x); k[1] = Math.min(k[1], y); k[2] = Math.max(k[2], x); k[3] = Math.max(k[3], y);
+    }
+  }
+  return k;
+}
+function botonPorque() {         // el botón cerrado, si se ve
+  const q = document.querySelector(".cv-porque:not(.abierto, .urge) .porque-boton")?.getBoundingClientRect();
+  return q?.width ? [q.left, q.top, q.right, q.bottom] : null;
+}
+const encima = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+const ANGOSTO = matchMedia("(max-width: 380px) and (max-aspect-ratio: 1/1)");
+let tPorque = 0;
+function apartarPorque(t) {
+  if (t - tPorque < 300 || !ANGOSTO.matches || viaje || gesto || !realces[guiaActual?.control]) return;
+  tPorque = t;
+  const b = botonPorque(); if (!b) return;
+  const caja = cajaDePieza(guiaActual.control), r = renderer.domElement.getBoundingClientRect(), suma = r.left + r.right;
+  if (encima(caja, b) && !encima(caja, [suma - b[2], b[1], suma - b[0], b[3]])) $("escena").classList.toggle("porque-der");
+}
+
 // ---------------------------------------------------------------- Conocer y recorrido
 function ficha(n, f = FICHAS.find((x) => x.nodo === n)) {
   if (!f) return;
@@ -1856,6 +1886,7 @@ function cuadro(t) {
     const p = verTodo();
     if (otraPose(p)) viajar(p, 380);
   }
+  apartarPorque(t);
   if (!sucio) return;
   sucio = false;
   if (raices.balanza) colocarTodo(dt);
@@ -2068,23 +2099,12 @@ window.__separacion = {
   aLaVista(c = guiaActual?.control) {
     if (!c || !realces[c]) return null;
     const p = this.pantallaControl(c), r = renderer.domElement.getBoundingClientRect();
-    const ms = mallasFlecha(c);
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    const q = V3();
-    for (const m of ms) {
-      const bb = m.geometry?.boundingBox || (m.geometry?.computeBoundingBox(), m.geometry?.boundingBox); if (!bb || bb.isEmpty()) continue;
-      m.updateWorldMatrix(true, false);
-      for (let i = 0; i < 8; i++) {
-        q.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(m.matrixWorld).project(camara);
-        const sx = r.left + (q.x + 1) / 2 * r.width, sy = r.top + (1 - q.y) / 2 * r.height;
-        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
-      }
-    }
+    const [x0, y0, x1, y1] = cajaDePieza(c), b = botonPorque();
     const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
     const punta = f && { x: f.left + f.width / 2, y: f.bottom };
     const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
     const dentro = !!p && p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
-    return { c, dentro, tocable: !!p, libre: !!p && document.elementFromPoint(p.x, p.y) === renderer.domElement, flecha,
+    return { c, dentro, tocable: !!p, tapada: !!b && encima([x0, y0, x1, y1], b), libre: !!p && document.elementFromPoint(p.x, p.y) === renderer.domElement, flecha,
       punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: p ? Math.round(p.x) : null, y: p ? Math.round(p.y) : null };
   },
   // la escala de una pesa en pantalla: cuántos px (dx, dy) recorren de 0 al máximo

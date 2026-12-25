@@ -58,6 +58,10 @@
   .m-alternativos summary { min-height: 56px; padding: 0 18px; }
   .m-alternativos[open] .mandos { width: 400px; max-height: calc(100vh - 490px); }
 }
+/* 360 px: «¿Por qué?» a la otra orilla cuando tapa la pieza del paso (apartarPorque, en separacion.js) */
+@media (max-width: 380px) and (max-aspect-ratio: 1/1) {
+  .separacion .escena.porque-der:has(#pasos:not([hidden], .minimizada)) .zona-conocer:has(> .cv-porque:not(.abierto, .urge)):not(:has(> .conocer-banda:not([hidden]), > .ficha:not([hidden]))) { left: auto; right: 12px; }
+}
 /* 360 px: que quepan los dos de la fila */
 @media (max-width: 380px) { .m-alternativos summary { padding: 0 8px; } .brazos { max-width: calc(100% - 204px); } }
 
