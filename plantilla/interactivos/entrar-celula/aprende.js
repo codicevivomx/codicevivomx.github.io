@@ -15,7 +15,7 @@ export const TLAMATINI = {
   },
 };
 
-// Al regresar al microscopio después de ver las dos gotas. Texto propuesto: falta que Gato lo apruebe. Fuente: Li, Rizzo y Yang (2021), en datos.js.
+// Al regresar al microscopio después de ver las dos gotas. Gato aprobó este texto el 24 dic 2026. Fuente: Li, Rizzo y Yang (2021), en datos.js.
 export const VIDA_REAL = "Un pepino con sal suelta agua. Sale de sus células, igual que aquí.";
 
 export const CUADERNO = {

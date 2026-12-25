@@ -7,7 +7,7 @@ export const FOTO = {
   orilla: 1.02,                                      // la foto recortada llega 2 % más allá del círculo
   credito: "Foto: Trương Minh Khải · CC BY 4.0",
 };
-export const PROFUNDO_UM = 46;                       // grosor de la célula, de arriba abajo — verificar (la foto no lo dice)
+export const PROFUNDO_UM = 46;                       // grosor de la célula, de arriba abajo — SUPUESTO: no hay fuente (Gato, 24 dic). No se le dice al alumno como dato
 
 const CELULAS = {
   A: { color: 1, puntos: [195, 567, 225, 565, 255, 580, 300, 608, 350, 640, 400, 672, 440, 690, 465, 713, 490, 722, 512, 722, 517, 745, 540, 770, 575, 793, 605, 812, 618, 826, 605, 850, 597, 882, 570, 875, 540, 858, 480, 838, 440, 825, 420, 805, 380, 775, 330, 742, 280, 715, 235, 697, 205, 675, 183, 650, 170, 630, 175, 600] },
