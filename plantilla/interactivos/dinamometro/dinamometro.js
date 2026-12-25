@@ -207,12 +207,13 @@ function hacerGancho() {                             // gancho de alambre: de la
 // mallas y los materiales los cuelga él, nivel por nivel. Aquí va solo lo que depende de las mallas de cada nivel.
 const delNivel = (o) => { for (; o; o = o.parent) if (o.userData.cvNivel) return true; return false; };
 const dentroDe = (o, ns) => { for (; o; o = o.parent) if (ns.includes(o.name)) return true; return false; };
-const REALCE = { cero: ["dinamometro_cero"], ver_dinamometro: ["dinamometro_tubo"], ...Object.fromEntries(OBJ.map((id) => [`obj_${id}`, [`cilindro_${id}`]])),
+const REALCE = { cero: ["dinamometro_cero"], ver_dinamometro: ["dinamometro_tubo"], leer_dinamometro: ["dinamometro_indicador"], ...Object.fromEntries(OBJ.map((id) => [`obj_${id}`, [`cilindro_${id}`]])),
   ...Object.fromEntries(Object.entries(PESAS).map(([c, p]) => [c, [p.nodo]])) }, SIN_REALCE = ["dinamometro_indicador", "dinamometro_cero", "dinamometro_argolla"];
 const PROPIAS = [];                                  // lo que dibuja la página: el gancho de alambre y la pesa de 100 g
 function realzar(o, clave, lista) {
   const t = o.material.userData?.tipo;
   if (t !== "toon" && t !== "metal" && t !== "coral") return;
+  if (clave === "leer_dinamometro" && t !== "coral") return;      // solo el disco: con su varilla, el rojo quedaba pegado a las rayas
   const c = contorno(o, 0.0015, realces[clave].material); c.visible = false; c.renderOrder = 2; lista.push(c);
 }
 function crearPintor(cargador) {
@@ -1033,8 +1034,9 @@ function cuadro(t) {
   const s = estado();
   $("estado").textContent = textoEstado(s);
   const control = E.modo === "normal" ? guiaActual?.control : null;
-  for (const [c, r] of Object.entries(realces)) { const ver = control === c; for (const m of r.mallas) m.visible = ver; }
-  SENAL?.apuntar(control && !REC.activo ? apuntes[control === "ver_dinamometro" && vistaNormal === "dinamometro" ? "leer_dinamometro" : control] || realces[control]?.mallas : null);
+  const senal = control === "ver_dinamometro" && vistaNormal === "dinamometro" ? "leer_dinamometro" : control;      // de cerca se lee el disco: el contorno del resorte tapaba el 0 y sus rayas
+  for (const [c, r] of Object.entries(realces)) { const ver = senal === c; for (const m of r.mallas) m.visible = ver; }
+  SENAL?.apuntar(control && !REC.activo ? apuntes[senal] || realces[senal]?.mallas : null);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
   const lupa = vistaNormal === "balanza" && !REC.activo && E.modo === "normal";
