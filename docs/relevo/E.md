@@ -8,9 +8,9 @@ Lista, de arriba abajo, sin esperar permiso entre pasos. Detalle en `amoxtli-reu
 
 | Paso | Rama | Estado |
 |---|---|---|
-| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **Lista para que Gato la pruebe** (24 dic, 18:05). No aprobada |
-| 2. Conectar termómetro | `conectar/termometro` | **En esto.** 5 de 6; falta ver en Chrome el agua de Ollin (abajo) |
-| 3. Conectar pH | `conectar/ph`, igual | Sin empezar |
+| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **Lista para que Gato la pruebe.** No aprobada. Con la base de D (`eee95612`) pasa y se vio a 433 y 360; sin tarjeta, 13 cuadros por segundo |
+| 2. Conectar termómetro | `conectar/termometro` | **Lista para que Gato la pruebe.** 5 de 6 (abajo) |
+| 3. Conectar pH | `conectar/ph`, desde `integracion/ronda-4` | **En esto** |
 
 - **La pieza:** `plantilla/interactivos/probeta-modelo/` (LEER.md dice qué hace cada motor). Prueba, con turno porque abre Chrome:
   `node plantilla/modelos/probeta-modelo/fuentes/probar-probeta-modelo.mjs <carpeta> 360,433,pc,proyector`. Lectura: `revisar-lectura.mjs probeta-modelo`.
@@ -75,8 +75,8 @@ lectura con los ojos. En el termómetro no se pone en los ojos: se encaja al sol
 
 ### Termómetro · `conectar/termometro` (con la base de D hasta `8e044616`)
 
-5 de 6 en el tablero. **Visto en Chrome hasta `fea6d12c`:** 96 de 96, con el Guíame completo a 360, 390 y 412 px, el pellizco y el cuaderno.
-**Sin ver en Chrome:** el agua en Ollin, el hielo picado y «Controles alternativos» con Guíame abierto (`bc38f040`). Formado en la fila en un solo turno.
+5 de 6 en el tablero. **Visto en Chrome y en verde** (24 dic, 21:04, `a259135a`): el agua de Ollin, el hielo, el pellizco, el cuaderno, el Guíame completo a 360, 390
+y 412 px y nada encimado. **Lista para que Gato la pruebe.** D la une cuando se apruebe la probeta.
 
 | Motor | Qué hace aquí |
 |---|---|
