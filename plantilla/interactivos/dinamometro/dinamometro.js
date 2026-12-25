@@ -812,6 +812,7 @@ function gramosBajo(c, ev) {                           // en qué gramo de su br
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
+    if (CAM?.pasando()) return;   // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara (24 dic)
     if (E.modo !== "normal" || gesto) return;
     const h = E.conocer ? null : bajoElDedo(ev);
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, pid: ev.pointerId }; return; }
@@ -861,7 +862,13 @@ function conectarToques() {
     tocar(g);
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.pid) soltar(ev); });
+  el.addEventListener("pointercancel", (ev) => {      // un gesto cancelado (pellizco) no es un toque: suelta la pieza sin tocarla
+    if (!gesto || ev.pointerId !== gesto.pid) return;
+    if (gesto.movio) { soltar(ev); return; }
+    const c = gesto.control; gesto = null; controles.enabled = true;
+    if (c === "cero" || c?.startsWith("jinete_")) CT.soltar(c);
+    cambio();
+  });
 }
 function soltarObjeto(id, x, y) {                    // ¿dónde soltó el objeto que arrastraba?
   const o = OB[id], p = { x, y }, pc = aPantalla(o.g.position.clone().setY(o.g.position.y + o.alto));
