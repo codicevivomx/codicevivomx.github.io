@@ -327,6 +327,22 @@ Gato pidió vegetación más rica. Solo entran especies registradas en Xochimilc
 **Verificar antes de publicar:** qué tan juntas crecen hoy en un canal con filtro, y si la ninfa y el lirio florecen en la época que se muestra. Un refugio de ajolotes con filtro
 detiene el lirio: si la escena es ese canal, hay que decidir si el lirio va de este lado o del otro.
 
+## 12 ter. El detalle del prototipo: qué tiene fuente y qué falta (24 dic 2026)
+
+Lo que se dibujó al pulir el estilo «vivo». «Ilustrado» queda guardado y «pintado» descartado (Gato, 24 dic).
+
+| Qué se ve | Fuente | Verificar |
+|---|---|---|
+| Conchas de caracol en el fondo (*Physella acuta*) | Nativo, con registros recientes; el muestreo incluyó canales de Xochimilco [MOLUSCOS] | Que viva hoy en ese canal y el tamaño de la concha (se dibujó de cerca de 1 cm) |
+| Corteza del ahuejote gris y reseca; hojas largas, de hasta 15 cm | [AHUEJOTE] | Las grietas y las raíces que agarran la orilla se dibujaron sin medida |
+| Garza: pico y ojo amarillos, patas negras | [GARZA] | Nada |
+| Ajolote sin párpados que parpadeen y con pliegues en el costado | — | Cuántos pliegues: verificar |
+| Mexclapiques en grupo, con aletas muy atrás y barras tenues | Tamaño: [GOODEIDOS] | Forma de las barras, si nadan en grupo en el canal y cómo se asustan: verificar |
+| Piedritas en el lodo | — | Verificar que las haya en un canal de chinampa |
+| Burbujitas en los tallos y algas en los troncos | — | Verificar cuáles algas; no se nombran en pantalla |
+
+Nada de esto se dice en pantalla mientras diga «verificar».
+
 ## 13. Fuentes
 
 Consultadas el 23 de diciembre de 2026. Leído: **C** = el documento, al menos en las partes citadas · **R** = solo el resumen · **O** = a través de otra fuente · **B** = solo el resultado de un buscador.
@@ -356,6 +372,8 @@ Consultadas el 23 de diciembre de 2026. Leído: **C** = el documento, al menos e
 | [PARAM] | Wikipedia, *Paramecium*, ya usada en `sub-simuladores.md` como [P]; falta una fuente de más peso | C |
 | [FITO] | Fitoplancton del canal El Bordo, *TIP* (2015). [SciELO](https://www.scielo.org.mx/scielo.php?script=sci_arttext&pid=S1405-888X2015000100002) | C |
 | [GARZA] | Audubon, garza blanca. [Página](https://www.audubon.org/es/guia-de-aves/ave/garza-blanca) | C |
+| [MOLUSCOS] | Malacofauna de la Ciudad de México, *Acta Zoológica Mexicana*. [SciELO](https://scielo.org.mx/j/azm/a/5TmzgdQTbBFvf7fqpLCXcYj/?lang=en) | B |
+| [AHUEJOTE] | México Desconocido, el ahuejote. [Página](https://www.mexicodesconocido.com.mx/ahuejote.html); es divulgación, falta una de más peso | B |
 | [ADW] | Universidad de Michigan, Animal Diversity Web, *Ardea alba*. [Página](https://animaldiversity.org/accounts/Ardea_alba/) | C |
 | [FAO] | FAO, SIPAM: chinampas. [Página](https://www.fao.org/giahs/giahs-around-the-world/mexico-chinampas-agricultural-system/en) | C |
 | [IIES] | UNAM, IIES (2024), informe sobre producción y comercialización en la zona chinampera | C |

@@ -15,6 +15,13 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
+- **«El canal» (24 dic, rama `prototipos/b-el-canal`).** Nada se parchó en el kit.
+  - **A A · Caquiztli:** (19) eventos propios en `kit/sonidos/eventos.js`: `el-canal/orilla.amanece` (continuo: agua quieta y
+    aves lejos), `el-canal/agua.cruza` (entrar al agua), `el-canal/burbujas.suben` (continuo), `el-canal/fondo.calla`
+    (continuo grave, de estar sumergido) y `el-canal/lodo.levanta`. (20) Una forma de pasar toda la mezcla por un filtro
+    grave cuando el oído está bajo el agua (un número de 0 a 1). Hoy usa prestados tres sonidos de `termometro`, así que
+    al cruzar se oyen el chapuzón y las burbujas, pero ni la orilla ni el fondo tienen sonido de lugar.
+
 - **Los motores en célula, Clasifica y Vacunas (23 dic, rama `unidades/lo-vivo-motores`).** Nada se parchó en las piezas.
   - **A A · Caquiztli:** (12) eventos propios de la célula en `kit/sonidos/eventos.js`: `sub-celula-vegetal/gota.cae`,
     `…/gotero.asienta`, `…/papel.sale`, `…/pagina.guarda`, `…/micrometrico.gira` y `…/revolver.cae`. Hoy usa prestados
