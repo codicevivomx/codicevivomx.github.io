@@ -555,16 +555,16 @@ if (va("flama")) {
 }
 if (va("errores")) {
   await cel(); await evalua("document.getElementById('aviso-cerrar')?.click()");
+  // el aviso dura 7.5 s: se lee y se retrata en cuanto pasa el error, no después de enderezar (con la PC lenta ya se había quitado)
+  let dijo = ""; const pasa = async (id, archivo) => { if (!(await errores(id))) return false; dijo = await aviso(); await foto(archivo); return true; };
   // 1 · sal sin disolver al papel
   await reinicia({ ...FILTRO, sal_suelta_g: 4 }); await vista("verter");
-  await inclinarHasta("A", "vaso_mezcla", async () => (await errores("no_disolvio")) > 0, { ms: 12000 });
-  anota("1 · verter con sal sin disolver: se queda en el papel con la arena, se pierde y se cuenta", (await errores("no_disolvio")) === 1 && (await E("sal_perdida_g")) > 3 && await avisa(/sin disolver/), { aviso: await aviso() });
-  await foto("cel-error-sin-disolver.png");
+  await inclinarHasta("A", "vaso_mezcla", () => pasa("no_disolvio", "cel-error-sin-disolver.png"), { ms: 12000 });
+  anota("1 · verter con sal sin disolver: se queda en el papel con la arena, se pierde y se cuenta", (await errores("no_disolvio")) === 1 && (await E("sal_perdida_g")) > 3 && /sin disolver/.test(dijo), { aviso: dijo });
   // 2 · rebasar el papel
-  await reinicia(FILTRO); await vista("verter");
-  await inclinarHasta("A", "vaso_mezcla", async () => (await errores("rebasar_el_papel")) > 0 || (await ST()).mezcla_mL < 1, { u: 1, ms: 25000 });
-  anota("2 · dejar el vaso inclinado hasta rebasar el papel: pasa por fuera, el filtrado sale turbio y se cuenta", (await errores("rebasar_el_papel")) === 1 && await hastaQue(() => E("filtrado_turbio"), 4000) && await avisa(/encima del papel/), { aviso: await aviso() });
-  await foto("cel-error-rebaso.png");
+  await reinicia(FILTRO); await vista("verter"); dijo = "";
+  await inclinarHasta("A", "vaso_mezcla", async () => await pasa("rebasar_el_papel", "cel-error-rebaso.png") || (await ST()).mezcla_mL < 1, { u: 1, ms: 25000 });
+  anota("2 · dejar el vaso inclinado hasta rebasar el papel: pasa por fuera, el filtrado sale turbio y se cuenta", (await errores("rebasar_el_papel")) === 1 && await hastaQue(() => E("filtrado_turbio"), 4000) && /encima del papel/.test(dijo), { aviso: dijo });
   // 3 · romper el papel con el agitador
   await reinicia(FILTRO); await vista("verter");
   { const a = await PC("agitador"); await arrastrar(a.x, a.y, 0, 60, 10); }
@@ -625,7 +625,7 @@ if (va("errores")) {
   await foto("cel-error-resbala.png");
   // 10 · llena de más
   await reinicia(ENCENDIDO); await PON("C", { agua: 62, sal: 9.5, caliente: 90 }); await vista("capsula");
-  anota("10 · cápsula a más de dos tercios: al hervir se derrama, se pierde sal y se cuenta", await hastaQue(async () => (await errores("llena_de_mas")) === 1, 20000) && (await E("sal_perdida_g")) > 0.5, { perdida: await E("sal_perdida_g") });
+  anota("10 · cápsula a más de dos tercios: al hervir se derrama, se pierde sal y se cuenta", await hastaQue(async () => (await errores("llena_de_mas")) === 1, 20000) && await hastaQue(async () => (await E("sal_perdida_g")) > 0.5, 2000), { perdida: await E("sal_perdida_g") });
   await foto("cel-error-llena.png");
   // 11 · pesar caliente
   await reinicia({ tela: "tripie", capsula: "tripie" }); await PON("C", { caliente: 180 }); await vista("pinzas");
