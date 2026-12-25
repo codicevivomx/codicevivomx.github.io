@@ -492,8 +492,54 @@ console.log("Módulo de juguete (regla N5): entra sin tocar el núcleo");
   ok(lanza(() => crearMundo({ modulos: [termico, { ...juguete(), interfaz: 99 }], calibracion: calib() }).armar(), /interfaz/), "un módulo de otra versión de la interfaz no entra");
 }
 
+console.log("Hielo (1.7.0): 334 kJ/kg, a 0 °C mientras se funde, y después sube");
+{
+  const CV = termico.datos.materiales.vidrio.calor_especifico.valor, MAT = "vidrio";
+  const vaso = (q, op = {}, trozo = 1) => { const M = mundo(calib(), op); M.objeto("vaso", { material: MAT, masa_g: 100, area_aire_cm2: 150, capacidad_mL: 400, area_superficie_cm2: 38, area_mojada_cm2: 150, trozo_hielo_cm: trozo }); M.poner("vaso", q); M.agitar("vaso", 1); return M; };
+  const v = (M) => M.ver("vaso");
+  // a mano, sin pérdidas: lo que pierden el agua y el vaso (que empieza a 20 °C) lo gana el hielo
+  const A = vaso({ agua_g: 200, temperatura_C: 23, hielo_g: 20 }); let se = 0; A.cuando("se_funde", () => se++); A.darPasos(12000);
+  const esp = (200 * 4.186 * 23 + 100 * CV / 1000 * 20 - 20 * 334) / (220 * 4.186 + 100 * CV / 1000);
+  ok(cerca(v(A).temperatura_liquido_C, esp, 0.01) && v(A).hielo_g === 0 && cerca(v(A).agua_g, 220, 1e-9) && se === 1, `200 g a 23 °C con 20 g de hielo: ${f(v(A).temperatura_liquido_C)} °C (a mano ${f(esp)}); avisa una vez que se acabó`);
+  const B = vaso({ agua_g: 100, temperatura_C: 20, hielo_g: 100 }); B.darPasos(12000);
+  const fun = (100 * 4.186 * 20 + 100 * CV / 1000 * 20) / 334;
+  ok(cerca(v(B).temperatura_liquido_C, 0, 0.01) && cerca(100 - v(B).hielo_g, fun, 0.05), `si sobra hielo se queda en 0 °C y se funden ${f(100 - v(B).hielo_g)} g (a mano ${f(fun)})`);
+  const C = vaso({ agua_g: 100, temperatura_C: 0, hielo_g: 50, hielo_C: -18 }); C.darPasos(12000);
+  const hel = (50 * 2.09 * 18 - 100 * CV / 1000 * 20) / 334;
+  ok(cerca(v(C).temperatura_liquido_C, 0, 0.02) && cerca(v(C).hielo_g - 50, hel, 0.05), `el hielo a −18 °C hace crecer hielo: ${f(v(C).hielo_g - 50)} g (a mano ${f(hel)})`);
+  // con calor: la energía que entra se va en fundir; mientras haya bastante hielo el agua no sube de 3 °C, y luego sube sola
+  const D = vaso({ agua_g: 150, temperatura_C: 0, hielo_g: 100 }); D.fuente("vaso", { potencia_W: 250 }); const nivel = v(D).nivel_mL; let alta = 0, salto = 0, ta = v(D).temperatura_liquido_C, ga = 100;
+  while (v(D).hielo_g > 40) { D.darPasos(1); const o = v(D); alta = Math.max(alta, o.temperatura_liquido_C); if (o.hielo_g > ga + 1e-9 && o.temperatura_liquido_C > 0.01) salto = 9; ga = o.hielo_g; }
+  const lim = 250 / (2000 * 6 * 0.04 / (917 * 0.01) * (1 + 40 / 210));      // a mano: la diferencia que hace falta para pasar 250 W al hielo que queda
+  ok(alta < lim && cerca(v(D).nivel_mL, nivel, 1e-6), `250 W, agitando y con hielo picado: con más de 40 g de hielo llega a ${f(alta)} °C (a mano, menos de ${f(lim)}), y el nivel no cambia al fundirse`);
+  ta = v(D).temperatura_liquido_C; while (D.t_s < 400) { D.darPasos(1); const t = v(D).temperatura_liquido_C; salto = Math.max(salto, Math.abs(t - ta)); ta = t; }
+  ok(v(D).hielo_g === 0 && ta > 30 && salto < 0.05, `se acaba el hielo y sube a ${f(ta, 1)} °C, sin saltos (el paso más grande, ${salto.toFixed(3)} °C)`);
+  const Q = (100 * 334 + 250 * 4.186 * ta + 100 * CV / 1000 * (D.ver("vaso").temperatura_C - 20)) / 1000;
+  ok(cerca(Q, 250 * D.t_s / 1000, 0.02), `y la cuenta cierra: ${f(Q)} kJ guardados contra ${f(250 * D.t_s / 1000)} kJ que entraron`);
+  const quieto = vaso({ agua_g: 200, temperatura_C: 23, hielo_g: 50 }, {}, 2); quieto.agitar("vaso", 0); const mov = vaso({ agua_g: 200, temperatura_C: 23, hielo_g: 50 }, {}, 2); quieto.darPasos(600); mov.darPasos(600);
+  ok(v(quieto).hielo_g > v(mov).hielo_g + 5 && v(quieto).hielo_g > 30, `no desaparece de golpe: a los 30 s quedan ${f(v(quieto).hielo_g, 1)} g quieto y ${f(v(mov).hielo_g, 1)} g agitando`);
+  const S = vaso({ hielo_g: 80, hielo_C: -10, temperatura_C: 20 }); S.fuente("vaso", { potencia_W: 200 }); let max = 0, min = 99; for (let k = 0; k < 1500; k++) { S.darPasos(1); max = Math.max(max, v(S).temperatura_liquido_C); min = Math.min(min, v(S).temperatura_liquido_C); }
+  ok(max < 12 && min >= -10.001 && v(S).hielo_g < 80, `solo hielo, sin agua: empieza a fundirse sin picos (de ${f(min, 1)} a ${f(max, 1)} °C)`);
+  // sacarlo, verter y lo que no se puede
+  const E = vaso({ agua_g: 100, temperatura_C: 10, hielo_g: 40 }); E.derramar("vaso", { masa_g: 1e6, hielo_g: 1e6 }); E.darPasos(1);
+  ok(v(E).hielo_g === 0 && v(E).agua_g === 0 && peor(E) < 1e-9, "vaciar el vaso con todo y hielo, y el libro cierra");
+  ok(lanza(() => vaso({ hielo_g: 5, hielo_C: 3 }).armar(), /no puede pasar de 0/) && lanza(() => vaso({ solido_g: { agua: 5 } }).armar(), /hielo_g/), "hielo a más de 0 °C o como «sólido»: error con nombre");
+  const G = vaso({ agua_g: 100, temperatura_C: 10, hielo_g: 40, disuelto_g: { sal: 5 } }); G.darPasos(1);
+  ok(/0 °C/.test(v(G).no_se_simula || "") && vaso({ agua_g: 100, hielo_g: 40, temperatura_C: 5 }).ver("vaso").no_se_simula === null, "con sal lo dice: ahí funde bajo 0 °C y no se simula");
+  // revoltijo al azar con guardado a la mitad
+  let r = 7; const az = () => (r = (r * 48271) % 2147483647) / 2147483647; let falla = 0, H = vaso({ agua_g: 120, temperatura_C: 15, hielo_g: 30 });
+  for (let k = 0; k < 400; k++) {
+    const q = az();
+    if (q < 0.2) H.poner("vaso", { hielo_g: az() * 30, hielo_C: -20 * az() }); else if (q < 0.4) H.poner("vaso", { agua_g: az() * 40, temperatura_C: az() * 95 }); else if (q < 0.55) H.derramar("vaso", { masa_g: az() * 80, hielo_g: az() * 20 });
+    else if (q < 0.8) H.fuente("vaso", { potencia_W: az() * 900 - 200 }); else H.agitar("vaso", az());
+    H.darPasos(1 + ((az() * 60) | 0)); const o = v(H); if (!(o.temperatura_liquido_C > -60 && o.temperatura_liquido_C < 110 && o.hielo_g >= 0 && o.agua_g >= 0) || H.fallas) falla++;
+    if (k === 200) { const txt = H.guardar(), J = vaso({ agua_g: 120, temperatura_C: 15, hielo_g: 30 }); J.cargar(txt); if (J.huella() !== H.huella()) falla += 1000; H = J; }
+  }
+  ok(falla === 0 && peor(H) < 1e-9, `400 acciones al azar con hielo: ${falla} fallas, libros en ${peor(H).toExponential(1)}`);
+}
+
 console.log("Determinismo, guardar y cargar");
-let HUELLA = ""; const HUELLA_REF = "aec9d1cebe2d41f7";
+let HUELLA = ""; const HUELLA_REF = "6351b26e7b7e8dd7";
 {
   const guion = guionDePrueba;
   const TOTAL = PASOS_PRACTICA, op = { depurar: false };
