@@ -12,6 +12,7 @@
 
 .acto { position: relative; z-index: 2; margin-top: calc(-100lvh - var(--funde)); height: calc(100lvh + 3 * var(--funde)); pointer-events: none; } .acto.ultimo { height: calc(100lvh + var(--funde) + 5 * 90lvh); }
 .fija { position: sticky; top: 0; height: 100lvh; overflow: hidden; opacity: var(--v, 0); transition: opacity .2s linear, visibility 0s; } .fija.lejos { visibility: hidden; transition-delay: 0s, .2s; }      /* el .2s: si un cuadro tarda, no se ve un brinco */
+.fija.tibia { position: fixed; inset: 0; visibility: visible; opacity: .004; transition: none; }
 .capa2 { position: relative; height: max(100svh, 540px); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: calc(76px + env(safe-area-inset-top)) var(--aire) max(18px, env(safe-area-inset-bottom)); color: #fff; }
 .acto video { position: absolute; transition: opacity .5s; }
 .dice h2 { font-weight: 750; font-size: clamp(32px, 9vw, 42px); line-height: 1.06; letter-spacing: -.03em; text-wrap: balance; } .dice p { margin-top: 10px; color: #dde5f0; font-size: clamp(18px, 4.6vw, 20px); line-height: 1.38; text-wrap: pretty; }

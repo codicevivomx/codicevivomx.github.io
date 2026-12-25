@@ -17,8 +17,11 @@ function pide(v) { let c = v.dataset.clip; if (v.dataset.pedido || !c) return; i
 ancha.addEventListener("change", () => { for (const v of [prueba, dentro]) { delete v.dataset.pedido; v.removeAttribute("src"); v.removeAttribute("poster"); pide(v); } paso = -1; mira(); });
 const anda = (v, si) => { if (!v.src) return; if (si && !quieto) v.play().catch(() => {}); else v.pause(); };
 
+// el dibujo se pinta una vez, sin que se vea, mientras está la portada: la primera vez el navegador se traba un cuarto de segundo, y pasaba a media bajada
+const tibia = ({ f, videos: [v] }) => { const va = () => { if (f.dataset.ve === "si") return; f.classList.add("tibia"); anda(v, true); setTimeout(() => { f.classList.remove("tibia"); anda(v, f.dataset.ve === "si"); }, 500); }; if (v.readyState > 2) va(); else v.addEventListener("canplay", va, { once: true }); };
+
 // el salón y los clips se bajan en cuanto la portada termina de armarse, sin esperar a que se deslice: la primera vez se trababa a medio camino
-const adelanta = setInterval(() => { const P = window.__pagina; if (!P?.completa || P.T < 10.4) return; clearInterval(adelanta); P.cargarSalon().catch(() => {}).then(() => { for (const { videos } of actos) for (const v of videos) pide(v); }); }, 400);
+const adelanta = setInterval(() => { const P = window.__pagina; if (!P?.completa || P.T < 10.4) return; clearInterval(adelanta); P.cargarSalon().catch(() => {}).then(() => { for (const { videos } of actos) for (const v of videos) pide(v); tibia(actos[0]); }); }, 400);
 
 // ---- los cinco pasos son una sola toma: al avanzar sigue corriendo; si se brinca, se funde
 let paso = -1, fin = 0, salto = 0, vez = 0;
