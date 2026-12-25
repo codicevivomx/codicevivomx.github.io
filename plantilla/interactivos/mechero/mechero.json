@@ -651,6 +651,12 @@
       "id": "caliente",
       "titulo": "El punto más caliente",
       "texto": "Arrastra el alambre hacia abajo hasta justo arriba de la punta del cono azul de adentro: ahí se pone al rojo.",
+      "textos": [
+        {
+          "si": "alambre_alto",
+          "texto": "Ya se puso al rojo, pero falta lo más caliente: bájalo un poco más, hasta la punta del cono azul."
+        }
+      ],
       "control": "sonda",
       "se_cumple": "en_punto_caliente durante 2 s"
     },

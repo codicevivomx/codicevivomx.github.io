@@ -109,11 +109,14 @@ function volumenBajo(w, h, cx, cz) {
 // para graduaciones; si se da, calibra la geometría para que, derecho, el nivel coincida con ella: la malla es un poco
 // más chica que el recipiente real) · raiz: el nodo cuyas coordenadas usa la tabla (por defecto el que se llama como el
 // líquido sin «_liquido»). Crear el líquido con el recipiente derecho.
+/** dónde está la malla ahora mismo. Una malla fija (matrixAutoUpdate = false) three no la pone al día aunque su vaso ya se haya movido, hasta que
+ *  se pinta: el nivel se calculaba con el vaso de antes y salía toda el agua (separación, 24 dic; la causa la halló C) */
+function alDia(malla) { malla.updateWorldMatrix(true, false); if (!malla.matrixAutoUpdate && malla.parent) malla.matrixWorld.multiplyMatrices(malla.parent.matrixWorld, malla.matrix); }
 export function crearLiquido(nodo, { contenido = null, tabla = null, raiz = null } = {}) {
   let malla = nodo.isMesh ? nodo : null;
   if (!malla) nodo.traverse((o) => { if (!malla && o.isMesh) malla = o; });
   if (!malla) throw new Error(`${nodo.name}: no tiene malla`);
-  malla.updateWorldMatrix(true, false);
+  alDia(malla);
   const mat = materialLiquido();
   malla.material = mat.frente;
   malla.renderOrder = -1;                         // antes que el vidrio (renderOrder 0), después del fondo
@@ -135,7 +138,7 @@ export function crearLiquido(nodo, { contenido = null, tabla = null, raiz = null
     set volumen(v) { if (contenido) throw new Error("con contenido, el volumen cambia con agregar/sacar"); L._manual = v; },
     // recalcula el mundo si se movió, el nivel si cambió el volumen, y la apariencia
     actualizar(forzar = false) {
-      malla.updateWorldMatrix(true, false);
+      alDia(malla);
       const m = malla.matrixWorld, movido = forzar || !m.equals(ultima);
       if (movido) { ultima.copy(m); mundo(); }
       const v = L.volumen;

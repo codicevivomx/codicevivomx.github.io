@@ -35,6 +35,8 @@ export function instalarRotulos({ cada = 120 } = {}) {
     }
     R.vistos = cajas.length; R.corridos = 0; R.escondidos = 0;
     if (!cajas.length) return;
+    // la ayuda de abajo: el rótulo que caería encima se esconde, y solo ese («Peso y masa» a 360, 25 dic). No entra al acomodo: ahí un choque los quita todos
+    const p = document.getElementById("pista"), rp = p?.textContent.trim() && p.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ? p.getBoundingClientRect() : null;
     const primero = [];
     for (const c of cajas) if (els.get(c.id).matches(".elegida, .del-paso, [data-elegida]")) primero.push(c.id);
     if (toque && t - toque.t < 4000) {                     // la pieza tocada: el rótulo más cercano al dedo (≤ 90 px)
@@ -46,7 +48,7 @@ export function instalarRotulos({ cada = 120 } = {}) {
     const lug = acomodar(cajas, { zona: { x0: z.left + 2, y0: z.top, x1: z.right - 2, y1: z.bottom }, primero, margen: 2,
       lugares: (c) => [0, 1, 2, 3].map((n) => ({ x: c.x - c.w / 2, y: c.y + n * (c.h + 3) })) });
     for (const c of cajas) {
-      const el = els.get(c.id), l = lug[c.id];
+      const el = els.get(c.id), l0 = lug[c.id], l = l0 && rp && l0.x < rp.right && l0.x + c.w > rp.left && l0.y < rp.bottom && l0.y + c.h > rp.top ? null : l0;
       el.classList.toggle("kit-encimado", !l);
       if (!l) { R.escondidos++; continue; }
       const dx = Math.round(l.x - (c.x - c.w / 2)), dy = Math.round(l.y - c.y);

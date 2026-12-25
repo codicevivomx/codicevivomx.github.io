@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "pieza": "separacion",
+  "nota": "Controles de la separación que se mueven sin cargarlos: las tres pesas de la balanza (gramos) y el anillo del soporte (metros sobre la mesa). La llave y el collarín del mechero los declara mechero/tacto.json.",
+  "inventario": [],
+  "objetos": {},
+  "controles": [
+    { "id": "pesa_500", "tipo": "desliza", "min": 0, "max": 500, "topes": "duros", "muescas": { "cada": 100 }, "friccion": 1 },
+    { "id": "pesa_100", "tipo": "desliza", "min": 0, "max": 100, "topes": "duros", "muescas": { "cada": 10 }, "friccion": 1 },
+    { "id": "pesa_10", "tipo": "desliza", "min": 0, "max": 10, "topes": "duros", "friccion": 1 },
+    { "id": "anillo", "tipo": "desliza", "min": 0.15, "max": 0.4, "topes": "duros", "friccion": 1 }
+  ]
+}

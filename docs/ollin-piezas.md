@@ -136,6 +136,6 @@ Lo mismo para las cinco, en este orden:
 
 ## Lo que todavía no hay
 
-Hollín, daño por temperatura, hervor violento, hielo (el gas, el gas suelto y la llamarada ya están: térmico 1.2.0 y 1.3.0); el inspector `?ollin=1`,
+Hollín, daño por temperatura, hervor violento (el hielo ya está: térmico 1.7.0; el gas, el gas suelto y la llamarada ya están: térmico 1.2.0 y 1.3.0); el inspector `?ollin=1`,
 `balanceTexto`, `kit/grafica.js` y `kit/fenomenos.js`. Materiales sin dato (no se arman): porcelana, tela de asbesto,
 latón, nicromo, acero inoxidable. Azúcar: se puede disolver «en la tabla», pero no ponerse (falta su calor específico).

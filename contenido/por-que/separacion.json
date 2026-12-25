@@ -1,7 +1,7 @@
 {
   "pieza": "separacion",
   "nombre": "Separación de mezclas",
-  "conectado": false,
+  "conectado": true,
   "momentos": [
     {
       "id": "la_sal_no_desaparece",

@@ -303,6 +303,18 @@ export const uSolVista = { value: new THREE.Vector3() };     // dirección del s
 // la capa del tono del vidrio pesada sobre el color codificado (23 dic): 1 corregida, 0 como hasta el 22 dic (para comparar:
 // VELO=0 en hoja-tlahcuilo.mjs). Medido en el gotero: el aceite pasó de (191, 194, 150) a (142, 136, 64); Blender, (166, 151, 63).
 export const uVeloLienzo = { value: 1 };
+/** El vidrio tiñe lo dibujado atrás, pero el lienzo vacío no tiene nada que teñir: la orilla de la mesa pintaba un nivel de agua falso en una probeta
+ *  vacía (25 dic, lo halló C en separación). Con la página clara también tiñe el fondo. Con la página oscura se queda como antes: saldría blanco.
+ *  Se llama antes de pintar cada vidrio (kit/tlahcuilo.js) porque una pieza puede pasar de clara a oscura
+ *  Solo en la imagen final: las capturas del fondo (el agua que dobla la luz, de A) necesitan saber dónde está vacío y leen el alfa
+ *  @param {any} mat @param {any} renderer */
+export function vidrioSobreVacio(mat, renderer) {
+  if (mat.blendDst !== THREE.SrcColorFactor) return;                  // la segunda pasada (brillos) y los vidrios que la pieza pinta encima no cambian
+  const rt = renderer.getRenderTarget(), final = !rt || rt.texture.name === "pantalla";      // «pantalla»: la de la tinta de deluxe (kit/tinta.js)
+  const oscuro = !final || document.body.dataset.tema === "oscuro" || document.documentElement.dataset.tema === "b";
+  mat.blendSrc = oscuro ? THREE.ZeroFactor : THREE.OneMinusDstAlphaFactor;
+  mat.blendSrcAlpha = oscuro ? THREE.ZeroFactor : THREE.OneFactor; mat.blendDstAlpha = oscuro ? THREE.OneFactor : THREE.ZeroFactor;
+}
 export const uAtenuar = { value: 0 };                         // 0: normal · 1: atenuado (compartido por todos los materiales)
 const cache = new Map();
 export const LED_ON = new THREE.Color("#fff3c4"), LED_OFF = new THREE.Color("#c9c2ae");
