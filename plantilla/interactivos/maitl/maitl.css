@@ -1,4 +1,6 @@
 /* Página de prueba de Maitl (kit/maitl.js). Lo común viene de kit/demo.css y kit/tema.css. */
+/* ronda-4 todavía no trae la interfaz 1.0: aquí se dan los tres valores que esta hoja toma de ella */
+.maitl { --e: 1; --acento: var(--coral); --hoja-der: 0px; }
 html, body, #app { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
 .maitl .barra { right: 16px; }
 .maitl .barra h1 { font-size: calc(20px * var(--e)); margin: 0; }

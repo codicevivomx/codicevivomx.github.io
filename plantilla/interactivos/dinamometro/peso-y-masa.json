@@ -225,5 +225,56 @@
       "Cuánto se corre el cero de un resorte después de una sobrecarga (la página usa 1 mm: ilustrativo).",
       "Qué contenido de Física de 2.º (Fase 6) nombra masa y peso con esas palabras."
     ]
+  },
+
+  "tlamatini": {
+    "misterio": {
+      "titulo": "Mismo tamaño, ¿mismo peso?",
+      "texto": "Dos cilindros de metal son del mismo tamaño. Uno es de aluminio. El otro es de latón, un metal dorado. Si los cargas con los ojos cerrados, ¿sabrías cuál es cuál?"
+    },
+    "predicciones": [
+      {
+        "id": "peso_laton",
+        "antes_de": "colgar_laton",
+        "compara_tras": "peso_laton",
+        "pregunta": "El cilindro de aluminio pesó 0.65 newtons. El de latón es del mismo tamaño. ¿Cuánto pesará?",
+        "opciones": [
+          {
+            "texto": "Casi lo mismo",
+            "si": "lectura_N < 1"
+          },
+          {
+            "texto": "Como el doble",
+            "si": "lectura_N entre 1 y 1.6"
+          },
+          {
+            "texto": "Como el triple",
+            "si": "lectura_N > 1.6"
+          }
+        ],
+        "porque": "Ocupan el mismo espacio, pero el latón tiene más masa. Se dice que es más denso."
+      },
+      {
+        "id": "masa_laton",
+        "antes_de": "al_platillo2",
+        "compara_tras": "masa_laton",
+        "pregunta": "El latón pesó como el triple que el aluminio. Ahora vas a medir su masa en la balanza. ¿Cuánta tendrá?",
+        "opciones": [
+          {
+            "texto": "También como el triple",
+            "si": "masa_platillo_g > 160"
+          },
+          {
+            "texto": "La misma: son del mismo tamaño",
+            "si": "masa_platillo_g < 100"
+          },
+          {
+            "texto": "Como el doble",
+            "si": "masa_platillo_g entre 100 y 160"
+          }
+        ],
+        "porque": "Con el triple de masa, el triple de peso. La Tierra jala cada kilogramo con la misma fuerza: casi 10 newtons."
+      }
+    ]
   }
 }

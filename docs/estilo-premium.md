@@ -1,4 +1,7 @@
-# Estilo premium · Códice Vivo
+# Estilo premium · Amoxtli
+
+Primero van las [reglas de Gato](../CLAUDE.md). Corregido el 24 dic: la página usa la interfaz 1.0 y el objeto, sus colores reales. Las láminas premium que ya
+existen siguen como estaban, con la paleta vieja.
 
 Guía para cualquier lámina premium: una figura interactiva que explica un objeto técnico real
 pieza por pieza. Sale de lo aprendido en la maqueta del motor con empuje vectorial y en el gato
@@ -24,7 +27,7 @@ Una lámina premium explica más que una 2.5D normal:
 - **Qué enseña cada parte**: si una pieza no enseña nada, se simplifica. Si enseña algo, se puede
   seleccionar, resaltar y leer.
 
-### Conexión con el tema (lo que la hace de Códice Vivo)
+### Conexión con el tema (lo que la hace de Amoxtli)
 - La lámina pertenece a un tema y enseña lo que el examen pregunta. La lectura en vivo usa los
   mismos números del contenido (ej. la prensa: 50 N → 1 250 N, sube 2 cm).
 - Si el tema tiene una trampa (paso 4), la lámina la hace visible (ej. el pistón grande sube
@@ -43,38 +46,30 @@ Una lámina premium explica más que una 2.5D normal:
 - Al menos **80 piezas** con nombre propio en una lámina grande; una chica puede tener 40-80.
 - Al menos **una vista hacia adentro**: corte, despiece o las dos. Con una sola vista exterior
   todavía no es premium. En el motor fue lo primero que hubo que pedir a mano.
-- Detalles que solo tiene este objeto: tornillería, bridas, soldaduras, rótulos grabados,
-  unidades reales. Nada genérico.
+- Detalles que tiene el objeto real: uniones, bridas, soldaduras, rótulos grabados,
+  unidades reales. Nada genérico y nada de adorno.
 - Si el objeto funciona (bombea, arranca, fluye), su funcionamiento también se anima por fases.
   Que se encienda y se apague no basta (ver §3).
 
 ## 2. Estilo
 
-### Página: siempre estilo fusión
-Fondo, letra, botones y paneles usan los tokens de la fusión (referencia:
-plantilla/interactivos/principio-de-arquimedes/v2/, mientras no estén en piezas compartidas).
-Claro u oscuro según el sistema (`prefers-color-scheme`).
+### Página: interfaz 1.0
+Fondo, letra, botones y paneles salen de `plantilla/interfaz/` (ver [adoptar-interfaz.md](adoptar-interfaz.md)). Sin crema, papel, café ni sepia.
 
-### Objeto: dos paletas, Papel y Metal
-Un selector **Papel / Metal** junto a Corte / 3D cambia solo los materiales del objeto. Abre en
-Papel. Abrir o cerrar el 3D no cambia la paleta.
-
-| Paleta | Materiales | Claro | Oscuro |
-|---|---|---|---|
-| Papel | tonos de la fusión: papel, tinta café, verde agua, rúbrica, dorado | sobre `--bg #F6F1E6` | sobre `--bg #17120D` |
-| Metal | gris de máquina + cobre | gris `#444A51`, cobre `#B3633E` | gris `#1D2125`, cobre `#3D1F13` (revisar: puede verse lodoso) |
+### Objeto: sus colores reales
+Los materiales salen de la foto del objeto (metal, cobre, hule, vidrio). No hay paleta «Papel» ni selector para cambiarla.
 
 Reglas:
-- Los fluidos usan `--agua-*` (aceite, agua). La fuerza o acción principal usa `--rubrica`.
+- Los fluidos llevan su color real. La fuerza o acción principal usa el acento de la interfaz.
 - **El efecto se diseña dos veces.** En oscuro, una luz o un brillo se **suma** (mezcla `screen`).
-  En claro se **resta** como tinta: color saturado, núcleo pálido. Un brillo aditivo sobre papel
+  En claro se **resta**: color saturado, núcleo pálido. Un brillo aditivo sobre fondo claro
   desaparece o mancha.
 - El resaltado de selección reasigna tokens; no pinta encima. Lo no seleccionado se apaga un tono.
 - Ningún color literal fuera de los tokens.
 
 ### Letra
-- **EB Garamond** en títulos y en el número grande en vivo (ej. F₂).
-- **Sans del sistema** en fichas y pies de figura, a 13-15 px, interlineado 1.5, ~65 caracteres
+- La letra de la interfaz 1.0 en títulos, botones y en el número grande en vivo (ej. F₂).
+- La misma letra en fichas y pies de figura, a 13-15 px, interlineado 1.5, ~65 caracteres
   por línea.
 - **Monoespaciada** (`ui-monospace, Consolas`) solo para lecturas pequeñas y telemetría
   (la esquina de la lámina). Cifras en `tabular-nums` para que no bailen.
@@ -94,8 +89,7 @@ Accesibilidad: la lectura se repite en `aria-valuetext`. Los anuncios van en un
 el kit los usa (en el motor borró el contenido).
 
 ### Botones
-- Píldoras de la fusión (`border-radius: 999px`), borde suave; el principal relleno en verde agua
-  o rúbrica, los demás con borde.
+- Los de la interfaz 1.0 (`P.boton`): uno principal y los demás en segundo plano.
 - **La etiqueta dice lo que hará el botón ahora**: Bombear → Soltar; Despiezar ↔ Montar.
 - Puede llevar una lámpara de estado (apagada / encendida / parpadeando mientras es transitorio).
 - Los botones de conjunto llevan número: 01, 02…
@@ -146,7 +140,7 @@ el kit los usa (en el motor borró el contenido).
 
 ### Peso
 - **Primera vista ligera: ≤ 300 KB al abrir** (figura fija SVG, textos y controles). Así cumple el
-  presupuesto de Códice Vivo aunque la maqueta completa pese más.
+  presupuesto de Amoxtli aunque la maqueta completa pese más.
 - **La parte pesada se carga al pedirla** (3D, WebGL grande, maqueta completa), con el peso a la
   vista en el botón («Abrir maqueta completa · 1.9 MB») para que el usuario decida si la baja con
   datos o con Wi-Fi.
@@ -175,7 +169,7 @@ Además:
 - Las partículas tienen tope (~24) y se recicla la más vieja.
 
 ### Pruebas
-- Captura a 390 × 900 en claro y en oscuro, y en Papel y en Metal.
+- Captura a 360 y 433 px, PC y proyector, en claro y en oscuro.
 - Verificar que `scrollWidth === innerWidth`.
 - Medición de fps con Chrome sin ventana, 390 px y CPU 4× (en la carpeta temporal, no en el repo).
   Ojo: la CPU lenta no simula la tarjeta gráfica; por eso existe el vigilante.
@@ -200,8 +194,8 @@ Además:
 - [ ] El sonido (si hay) empieza apagado y no da errores sin `AudioContext`.
 
 **Estilo**
-- [ ] Página en fusión; objeto con Papel / Metal, revisado en claro y en oscuro.
-- [ ] Los efectos están diseñados para cada modo (tinta en claro, luz en oscuro).
+- [ ] Página con la interfaz 1.0; objeto con sus colores reales, revisado en claro y en oscuro.
+- [ ] Los efectos están diseñados para cada modo (claro y oscuro).
 - [ ] Ningún color literal fuera de los tokens.
 - [ ] Las etiquetas de los botones cambian con el estado.
 

@@ -29,9 +29,7 @@ const espera = async (e, ms = 6000) => { for (let t = 0; t < ms; t += 100) { if 
 try {
   for (const p of PIEZAS) {
     console.log(`== ${p}`);
-    await A.abrir(`${p}/index.html?captura=1`, { ancho: 360, alto: 740, dpr: 3, listo: `!!window.__avisosInstalados && !!document.querySelector(".acciones")` });
-    if (!await espera(`!document.getElementById("escena").hidden`, 4000)) await A.evalua(`document.getElementById("empezar").click()`);   // clasifica y vacunas se quedan en la portada
-    await espera(`!document.getElementById("escena").hidden`, 20000); await A.w(1500);
+    await A.abrir(`${p}/index.html?captura=1`, { ancho: 360, alto: 740, dpr: 3, listo: `!!document.querySelector(".acciones") && !document.getElementById("escena").hidden` }); await A.w(1500);
     const c = await j(CAJA);
     ok(!c.sonido && c.ajustes && c.alto >= 44, `sin botón de sonido; el de Ajustes se ve (${Math.round(c.alto)} px, «${c.nombre}»)`);
     ok(c.ajustes && !c.choca.length, `no se encima con nada ${JSON.stringify(c.choca)}`);
@@ -53,7 +51,7 @@ try {
       await A.toque(l[0], l[1], 400); ok(await espera(`document.querySelector(".cv-aj").hidden`, 1500), "«Listo» la cierra");
     }
   }
-  const errores = [...new Set(A.consola.filter((x) => /^(ERROR|HTTP)/.test(x) && !/favicon\.ico/.test(x)))];
+  const errores = [...new Set(A.consola.filter((x) => /^(ERROR|HTTP)/.test(x)))];
   ok(!errores.length, `sin errores en las páginas ${errores.slice(0, 4).join(" | ")}`);
 } finally { A.cerrar(); }
 console.log(mal ? `\n${mal} MAL` : "\nTODO BIEN");

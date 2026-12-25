@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Entrar a la célula · Amoxtli</title>
+<meta name="description" content="Acércate al lente del microscopio, elige una célula de cebolla y entra en ella.">
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../../interfaz/piezas.css">
+<link rel="stylesheet" href="../kit/ajustes-pantalla.css">
+<link rel="stylesheet" href="../sub-celula-vegetal/comun/kit-interfaz.css">
+<link rel="stylesheet" href="entrar.css">
+<script src="../kit/arranque.js"></script>
+<script defer src="../../interfaz/iconos.js"></script>
+<script defer src="../../interfaz/piezas.js"></script>
+<script type="importmap">
+{ "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
+</script>
+<!-- armado:inicio entrada="portada.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
+<link rel="modulepreload" href="armado/portada.js">
+<link rel="modulepreload" href="armado/parte-KHBKTGED.js">
+<script type="module">import(/[?&]fuente\b/.test(location.search) ? "./portada.js" : "./armado/portada.js");</script>
+<!-- armado:fin -->
+</head>
+<body class="ax" data-tema="claro" data-etapa="portada">
+<main id="app">
+  <picture><source media="(min-aspect-ratio: 1/1)" srcset="portada-ancha.webp"><img id="fija" class="fija" src="portada.webp" alt="Un microscopio visto de cerca por su ocular" fetchpriority="high"></picture>
+  <canvas id="lienzo" class="lienzo" tabindex="0" aria-label="Microscopio en 3D. Desliza hacia arriba para acercarte al lente."></canvas>
+  <div id="velo" class="velo"></div>
+
+  <header class="arriba">
+    <button id="b-regresar" class="boton icono sobre" type="button" aria-label="Regresar" hidden><i data-ic="regresar"></i></button>
+    <p id="chapa" class="chapa sobre" hidden></p>
+    <button hidden id="b-datos" class="boton icono sobre" type="button" aria-label="De dónde sale" aria-haspopup="dialog"><i data-ic="porque"></i></button>
+    <button hidden id="b-ajustes" class="boton icono sobre" type="button" aria-label="Ajustes" aria-haspopup="dialog"><i data-ic="ajustes"></i></button>
+  </header>
+
+  <i id="senal" class="senal-3d" hidden></i>
+  <div id="nombres" class="nombres" aria-hidden="true"><span hidden></span><span hidden></span></div>
+  <p id="letrero" class="letrero" role="status" hidden><b>Desde aquí es un modelo.</b> El microscopio no lo muestra así.</p>
+
+  <section class="abajo" aria-label="Qué hacer">
+    <p id="haz" class="haz" aria-live="polite">Entra a una célula de cebolla.</p>
+    <label id="enfoque" class="desliza sobre" hidden><span>Enfoque</span><output hidden></output><input id="r-enfoque" data-uni="" type="range" min="0" max="100" value="18" aria-label="Enfoque"></label>
+    <button id="b-haz" class="boton principal" type="button">Empezar</button>
+    <p id="credito" class="credito" hidden></p>
+  </section>
+
+  <dialog id="d-datos" class="datos superficie" aria-labelledby="t-datos">
+    <div class="datos-cabeza"><h2 id="t-datos">De dónde sale</h2><button id="b-cerrar" class="boton icono" type="button" aria-label="Cerrar"><i data-ic="cerrar"></i></button></div>
+    <h3>Es real</h3>
+    <p>El campo es una foto a 400×. La forma de la célula se trazó sobre ella, y su morado se midió ahí mismo.</p>
+    <h3>Es un modelo</h3>
+    <p>El interior. El agua entra y sale según un cálculo de ósmosis, con el tiempo acelerado. Las gotitas son señales, no moléculas. La gota que cae es mucho más grande de lo que se ve aquí.</p>
+    <h3>Son colores ilustrativos</h3>
+    <p>La pared, el citoplasma, el núcleo y los rayos de luz: sin teñir, casi no tienen color. El azul y los puntos blancos señalan el agua con sal, que es transparente.</p>
+    <h3>Falta comprobar</h3>
+    <p>Lo profunda que es la célula, el ancho exacto del campo y qué tan rápido corre el citoplasma.</p>
+    <h3>Fuentes</h3>
+    <ul id="fuentes" class="fuentes"></ul>
+    <h3 id="t-calidad">Calidad del dibujo</h3>
+    <div id="calidad" class="pestanas" role="radiogroup" aria-labelledby="t-calidad">
+      <button type="button" role="radio" class="pestana" data-nivel="ligera">Ligera</button><button type="button" role="radio" class="pestana" data-nivel="alta">Alta</button><button type="button" role="radio" class="pestana" data-nivel="deluxe">Deluxe</button>
+    </div>
+  </dialog>
+</main>
+</body>
+</html>

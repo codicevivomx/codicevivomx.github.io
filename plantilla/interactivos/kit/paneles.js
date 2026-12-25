@@ -11,7 +11,7 @@
 const $ = (id) => document.getElementById(id);
 const CEL = () => innerWidth < 600;
 const visible = (e) => !!e && !e.hidden && e.getClientRects().length > 0;
-const cuenta = { guia: 0, conocer: 0, avisos: 0 };
+const cuenta = { guia: 0, conocer: 0, avisos: 0, sinHueco: 0 };
 
 const guiaAbierta = () => { const p = $("pasos"); return visible(p) && !p.classList.contains("minimizada"); };
 const enConocer = () => visible($("conocer-banda")) || $("b-conocer")?.getAttribute("aria-pressed") === "true";
@@ -29,23 +29,28 @@ function salirDeConocer() {
 }
 
 // ---- avisos: al primer hueco donde no tapen nada que se toca o se lee
-const ESTORBA = "button, summary, input, select, output, [role=status], [role=slider], [role=toolbar], .lectura, .estado, .barra-estado";
+const ESTORBA = "button, summary, input, select, output, [role=status], [role=slider], [role=toolbar], .lectura, .estado, .barra-estado, .paso-texto";      // 24 dic: el texto de todo paso, no solo el de Tlamatini (lo vio G a 390 px)
 function acomodarAviso(a) {
   if (!CEL() || !visible(a) || a.closest(".portada, dialog, .cajon")) return;
   const cont = a.offsetParent; if (!cont) return;
-  a.style.top = "";                                         // desde su lugar de siempre
+  a.style.top = a.style.bottom = "";                        // desde su lugar de siempre
   const c = cont.getBoundingClientRect(), r0 = a.getBoundingClientRect();
   const cosas = [...cont.querySelectorAll(ESTORBA)].filter((e) => !a.contains(e) && !e.closest(".aviso") && visible(e) && !e.closest("[hidden]"))
     .map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0 && r.right > r0.left && r.left < r0.right);
-  const choca = (y) => cosas.some((r) => r.bottom > y - 4 && r.top < y + r0.height + 4);
-  if (!choca(r0.top)) return;
+  // 24 dic (lo vio G): la pieza que señala la flecha también estorba, junto con la flecha. Si con ella no queda hueco, se busca sin ella: un botón importa más
+  const senal = /** @type {any} */ (document.querySelector(".kit-senal")), pieza = visible(senal) ? [senal.__caja, senal.getBoundingClientRect()].filter((r) => r && r.right > r0.left && r.left < r0.right && r.bottom > r.top) : [];
   const tope = c.bottom - r0.height - 8;
-  for (let d = 8; d <= c.height; d += 8) {
-    for (const y of [r0.top + d, r0.top - d]) {
-      if (y < c.top + 4 || y > tope || choca(y)) continue;
-      a.style.top = `${Math.round(y - c.top)}px`; cuenta.avisos++;
-      return;
+  for (const estorban of pieza.length ? [[...cosas, ...pieza], cosas] : [cosas]) {
+    const choca = (y) => estorban.some((r) => r.bottom > y - 4 && r.top < y + r0.height + 4);
+    if (!choca(r0.top)) return;
+    for (let d = 8; d <= c.height; d += 8) {
+      for (const y of [r0.top + d, r0.top - d]) {
+        if (y < c.top + 4 || y > tope || choca(y)) continue;
+        a.style.top = `${Math.round(y - c.top)}px`; a.style.bottom = "auto"; cuenta.avisos++;      // «auto»: el que se fija desde abajo (la prensa) se estiraba
+        return;
+      }
     }
+    if (estorban !== cosas) cuenta.sinHueco++;
   }
 }
 
@@ -59,6 +64,7 @@ export function instalarPaneles() {
   document.addEventListener("scroll", (e) => {
     const p = /** @type {HTMLElement} */ (e.target); if (!p || !p.classList || !p.classList.contains("cajon-panel")) return;
     const x = /** @type {HTMLElement | null} */ (p.querySelector(":scope > .cerrar")); if (x) x.style.top = `${p.scrollTop + 12}px`;
+    p.classList.toggle("bajado", p.scrollTop > 0);        // demo.css pone una franja detrás del botón, para que no caiga sobre lo que se lee
   }, true);
   const armar = () => {
     const pasos = $("pasos"), banda = $("conocer-banda"), ficha = $("ficha");
@@ -71,29 +77,15 @@ export function instalarPaneles() {
       antes = { guia: guiaAbierta(), conocer: enConocer(), ficha: visible(ficha) };
     };
     const mo = new MutationObserver(revisar);
-    // interfaz 1.0: el número del paso, grande («Paso 3 de 17»). El texto de #paso-num lo sigue escribiendo guiame.js y
-    // queda para el lector de pantalla; lo que se ve es esta copia, que solo cambia cuando cambia el texto
-    const num = $("paso-num");
-    if (num && pasos?.contains(num)) {
-      const cifra = document.createElement("p"); cifra.className = "paso-cifra"; cifra.setAttribute("aria-hidden", "true");
-      num.classList.add("solo-lector"); num.after(cifra);
-      let puestoYa = null;
-      const pintar = () => {
-        const t = num.textContent.trim(); if (t === puestoYa) return;
-        puestoYa = t;
-        const m = t.match(/^(\D*)(\d+)\D+(\d+)/), b = document.createElement("b"); b.textContent = m ? m[2] : t;
-        cifra.replaceChildren(...(m ? [m[1], b, t.slice(m[1].length + m[2].length)] : [b]));
-        pasos.style.setProperty("--avance", String(m ? (+m[2] - 1) / +m[3] : 1));
-      };
-      new MutationObserver(pintar).observe(num, { childList: true, characterData: true, subtree: true });
-      pintar();
-    }
     for (const e of [pasos, banda, ficha, $("b-conocer")]) if (e) mo.observe(e, { attributes: true, attributeFilter: ["hidden", "class", "aria-pressed"] });
     // avisos: los que ya existen y los que la pieza agregue después
     const vigilar = (a) => { if (a.__paneles) return; a.__paneles = true; new MutationObserver(() => acomodarAviso(a)).observe(a, { attributes: true, attributeFilter: ["hidden"], childList: true, characterData: true, subtree: true }); acomodarAviso(a); };
     document.querySelectorAll(".aviso").forEach(vigilar);
+    // la tarjeta crece al predecir o comparar, y el aviso que ya estaba quedaba encima de sus botones (en los demás pasos se toca el 3D: ahí no se mueve)
+    if ($("paso-acciones")) new MutationObserver(() => pasos?.dataset.tlamatini && document.querySelectorAll(".aviso").forEach(acomodarAviso)).observe($("paso-acciones"), { childList: true });
     new MutationObserver((ms) => { for (const m of ms) for (const n of /** @type {Iterable<any>} */ (m.addedNodes)) if (n.nodeType === 1) { if (n.matches?.(".aviso")) vigilar(n); n.querySelectorAll?.(".aviso").forEach(vigilar); } })
       .observe(document.body, { childList: true, subtree: true });
+    document.addEventListener("kit-senal", () => document.querySelectorAll(".aviso").forEach(acomodarAviso));   // el paso cambió con el aviso a la vista
     addEventListener("resize", () => { revisar(); document.querySelectorAll(".aviso").forEach(acomodarAviso); });
     revisar();
   };

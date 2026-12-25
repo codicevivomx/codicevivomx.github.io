@@ -185,6 +185,15 @@ console.log("5.7 · mezclar, las tres cuentas de §2.2, radiación y evaporar en
   N.darPasos(1);
   ok(cerca(N.ver("b").temperatura_liquido_C, 50, 1e-9) && N.ver("a").seco, `100 g a 80 °C + 100 g a 20 °C = ${N.ver("b").temperatura_liquido_C.toFixed(6)} °C (50.0)`);
 
+  // 24 dic, pedido 13 de C: lo que se derrama sale de la mesa con su calor y queda asentado; lo que se queda no cambia de temperatura
+  const D = mundo();
+  D.objeto("tubo", { material: "vidrio", masa_g: 14, area_aire_cm2: 75, capacidad_mL: 24, area_mojada_cm2: 0 });
+  D.poner("tubo", { agua_g: 8, disuelto_g: { sal: 0.8 }, temperatura_C: 90 }); D.darPasos(1); const d0 = { ...D.ver("tubo") };
+  D.derramar("tubo", { masa_g: 2.2 }); D.darPasos(1); const d1 = { ...D.ver("tubo") };
+  ok(cerca(d0.liquido_g - d1.liquido_g, 2, 1e-3) && cerca(d1.temperatura_liquido_C, d0.temperatura_liquido_C, 0.05) && peor(D) < 1e-9, `derramar 2.2 g: salen ${f(d0.liquido_g - d1.liquido_g, 3)} g de agua y 0.2 de sal, lo que queda sigue a ${f(d1.temperatura_liquido_C, 1)} °C y los libros cierran`);
+  D.derramar("tubo", { masa_g: 500 }); D.darPasos(2);
+  ok(D.ver("tubo").seco && peor(D) < 1e-9 && lanza(() => D.derramar("tubo", { masa_g: -1 }), /masa_g/), "derramar más de lo que hay lo vacía (no inventa agua); una masa negativa se rechaza");
+
   // (1) vaso de vidrio (16.8 J/K, 100 °C) y su agua (41.86 J/K, 20 °C), G = 6 W/K, a los 10 s
   const A = mundo();
   A.objeto("vaso", { material: "vidrio", masa_g: 20, area_aire_cm2: 50, capacidad_mL: 50, area_mojada_cm2: 120, temperatura_C: 100 });
@@ -336,6 +345,11 @@ console.log("Llamarada (19 dic): prender con gas suelto");
   M.flama("mechero", { llave_grados: 20, collarin_grados: 20 }); M.darPasos(400); const poco = M.ver("mechero");
   M.flama("mechero", { encendida: true }); M.darPasos(1);
   ok(poco.gas_inflamable === false && poco.gas_fraccion < L.limite_inferior && ev.length === 0, `llave apenas abierta: el gas no llega al límite inferior (${f(poco.gas_fraccion * 100, 1)} %) y no hay llamarada`);
+  // 24 dic, pedido 12 de C: con el cuarto lleno de gas (arriba de 9.5 %) la orilla de la nube también prende
+  const mucho = structuredClone(CAL); mucho.termico.flama.llamarada.volumen_L = 0.2; ({ M, ev } = hacer(mucho));
+  M.flama("mechero", { llave_grados: 90, collarin_grados: 45 }); M.darPasos(400); const lleno = { ...M.ver("mechero") };
+  M.flama("mechero", { encendida: true }); M.darPasos(1);
+  ok(lleno.gas_fraccion > L.limite_superior && lleno.gas_inflamable === true && ev.length === 1 && M.ver("mechero").gas_suelto_g === 0, `arriba del límite superior (${f(lleno.gas_fraccion * 100, 1)} % de gas) también hay llamarada: prende por la orilla`);
   const sin = structuredClone(CAL); delete sin.termico.flama.llamarada; ({ M, ev } = hacer(sin));
   M.flama("mechero", { llave_grados: 90, collarin_grados: 45 }); M.darPasos(200); M.flama("mechero", { encendida: true }); M.darPasos(1);
   ok(ev.length === 0 && M.ver("mechero").gas_fraccion === null && M.ver("mechero").gas_inflamable === null, "sin flama.llamarada en la calibración no hay llamarada y la fracción se lee null");
@@ -396,16 +410,20 @@ console.log("Peligro: la temperatura cerca de la mano (interfaz para Tlamatini)"
   ver(INTER);
   // 19 dic: C conectó el quemador del mechero (PR #76; por ahora solo para el sonido). Una pieza nueva conectada se anota
   // aquí a propósito, para que A revise que pasa sus datos por la calibración y no escribe números propios.
+  // 23 dic: el termómetro (E) lee de lugares.js y ambiente.js a cuántos grados hierve el agua, como el mechero; ahí no escribe números propios.
   // 20 dic: la pantalla de Ajustes de B (y su prueba) lee ollin/lugares.js para la lista de ciudades; no simula nada.
+  // 24 dic: C conectó el agua del tubo (mechero/tubo.js: masa, calor y hervor salen de Ollin); aviso a A en docs/carriles/C.md, pedido 20.
   // 23 dic: el microscopio (A): su mesa es datos-instrumentos/microscopio.json y la óptica sale de ese archivo, sin números propios.
-  const CONECTADAS = ["mechero/quemador.js", "microscopio-demo/demo.js", "kit/ajustes-pantalla.js", "ajustes/pruebas/probar-ajustes-pantalla.mjs"], norm = (p) => p.replace(/\\/g, "/");
+  // 24 dic: el panel de motores (modo técnico) envuelve crearMundo para medirlo y oír sus eventos; no simula nada.
+  // 24 dic: el conector del molde (kit/pieza/ollin.js, D) arma la mesa con los datos y la calibración que le da cada pieza; sin números propios.
+  const CONECTADAS = ["kit/pieza/ollin.js", "kit/panel/panel.js", "mechero/quemador.js", "mechero/tubo.js", "microscopio-demo/demo.js", "termometro/termometro.js", "kit/ajustes-pantalla.js", "ajustes/pruebas/probar-ajustes-pantalla.mjs"], norm = (p) => p.replace(/\\/g, "/");
   const nuevas = usan.map(norm).filter((p) => !CONECTADAS.includes(p));
   ok(nuevas.length === 0, `piezas conectadas a Ollin: ${usan.map(norm).join(", ") || "ninguna"}; sin anotar aquí: ${nuevas.join(", ") || "ninguna"}`);
 }
 
 console.log("Datos que faltan: la mesa no se arma (nunca un valor inventado)");
 {
-  ok(lanza(() => { const M = mundo(); M.objeto("c", { material: "porcelana", masa_g: 85, area_aire_cm2: 60 }); M.armar(); }, /falta un dato: porcelana\.calor_especifico/), "porcelana sin calor específico con fuente → no se arma");
+  ok(lanza(() => { const M = mundo(); M.objeto("c", { material: "laton", masa_g: 85, area_aire_cm2: 60 }); M.armar(); }, /falta un dato: laton\.calor_especifico/), "latón sin calor específico con fuente → no se arma");
   ok(lanza(() => { const M = mundo(); M.objeto("c", { material: "vidrio", masa_g: 85, area_aire_cm2: 60, capacidad_mL: 50, area_mojada_cm2: 10 }); M.poner("c", { solido_g: { azucar: 5 } }); M.armar(); }, /falta un dato: azucar\.c_solido/), "azúcar sin calor específico → no se puede poner");
   ok(lanza(() => { const M = mundo(); M.objeto("c", { material: "vidrio", masa_g: 85, area_aire_cm2: 60, capacidad_mL: 50, area_mojada_cm2: 10 }); M.poner("c", { mercurio_g: 5 }); M.armar(); }, /no está en la tabla/), "una sustancia fuera de la tabla no se simula");
   ok(lanza(() => crearMundo({ modulos: [termico], calibracion: null }), /falta la calibración/), "sin calibración no hay mundo");
@@ -474,8 +492,54 @@ console.log("Módulo de juguete (regla N5): entra sin tocar el núcleo");
   ok(lanza(() => crearMundo({ modulos: [termico, { ...juguete(), interfaz: 99 }], calibracion: calib() }).armar(), /interfaz/), "un módulo de otra versión de la interfaz no entra");
 }
 
+console.log("Hielo (1.7.0): 334 kJ/kg, a 0 °C mientras se funde, y después sube");
+{
+  const CV = termico.datos.materiales.vidrio.calor_especifico.valor, MAT = "vidrio";
+  const vaso = (q, op = {}, trozo = 1) => { const M = mundo(calib(), op); M.objeto("vaso", { material: MAT, masa_g: 100, area_aire_cm2: 150, capacidad_mL: 400, area_superficie_cm2: 38, area_mojada_cm2: 150, trozo_hielo_cm: trozo }); M.poner("vaso", q); M.agitar("vaso", 1); return M; };
+  const v = (M) => M.ver("vaso");
+  // a mano, sin pérdidas: lo que pierden el agua y el vaso (que empieza a 20 °C) lo gana el hielo
+  const A = vaso({ agua_g: 200, temperatura_C: 23, hielo_g: 20 }); let se = 0; A.cuando("se_funde", () => se++); A.darPasos(12000);
+  const esp = (200 * 4.186 * 23 + 100 * CV / 1000 * 20 - 20 * 334) / (220 * 4.186 + 100 * CV / 1000);
+  ok(cerca(v(A).temperatura_liquido_C, esp, 0.01) && v(A).hielo_g === 0 && cerca(v(A).agua_g, 220, 1e-9) && se === 1, `200 g a 23 °C con 20 g de hielo: ${f(v(A).temperatura_liquido_C)} °C (a mano ${f(esp)}); avisa una vez que se acabó`);
+  const B = vaso({ agua_g: 100, temperatura_C: 20, hielo_g: 100 }); B.darPasos(12000);
+  const fun = (100 * 4.186 * 20 + 100 * CV / 1000 * 20) / 334;
+  ok(cerca(v(B).temperatura_liquido_C, 0, 0.01) && cerca(100 - v(B).hielo_g, fun, 0.05), `si sobra hielo se queda en 0 °C y se funden ${f(100 - v(B).hielo_g)} g (a mano ${f(fun)})`);
+  const C = vaso({ agua_g: 100, temperatura_C: 0, hielo_g: 50, hielo_C: -18 }); C.darPasos(12000);
+  const hel = (50 * 2.09 * 18 - 100 * CV / 1000 * 20) / 334;
+  ok(cerca(v(C).temperatura_liquido_C, 0, 0.02) && cerca(v(C).hielo_g - 50, hel, 0.05), `el hielo a −18 °C hace crecer hielo: ${f(v(C).hielo_g - 50)} g (a mano ${f(hel)})`);
+  // con calor: la energía que entra se va en fundir; mientras haya bastante hielo el agua no sube de 3 °C, y luego sube sola
+  const D = vaso({ agua_g: 150, temperatura_C: 0, hielo_g: 100 }); D.fuente("vaso", { potencia_W: 250 }); const nivel = v(D).nivel_mL; let alta = 0, salto = 0, ta = v(D).temperatura_liquido_C, ga = 100;
+  while (v(D).hielo_g > 40) { D.darPasos(1); const o = v(D); alta = Math.max(alta, o.temperatura_liquido_C); if (o.hielo_g > ga + 1e-9 && o.temperatura_liquido_C > 0.01) salto = 9; ga = o.hielo_g; }
+  const lim = 250 / (2000 * 6 * 0.04 / (917 * 0.01) * (1 + 40 / 210));      // a mano: la diferencia que hace falta para pasar 250 W al hielo que queda
+  ok(alta < lim && cerca(v(D).nivel_mL, nivel, 1e-6), `250 W, agitando y con hielo picado: con más de 40 g de hielo llega a ${f(alta)} °C (a mano, menos de ${f(lim)}), y el nivel no cambia al fundirse`);
+  ta = v(D).temperatura_liquido_C; while (D.t_s < 400) { D.darPasos(1); const t = v(D).temperatura_liquido_C; salto = Math.max(salto, Math.abs(t - ta)); ta = t; }
+  ok(v(D).hielo_g === 0 && ta > 30 && salto < 0.05, `se acaba el hielo y sube a ${f(ta, 1)} °C, sin saltos (el paso más grande, ${salto.toFixed(3)} °C)`);
+  const Q = (100 * 334 + 250 * 4.186 * ta + 100 * CV / 1000 * (D.ver("vaso").temperatura_C - 20)) / 1000;
+  ok(cerca(Q, 250 * D.t_s / 1000, 0.02), `y la cuenta cierra: ${f(Q)} kJ guardados contra ${f(250 * D.t_s / 1000)} kJ que entraron`);
+  const quieto = vaso({ agua_g: 200, temperatura_C: 23, hielo_g: 50 }, {}, 2); quieto.agitar("vaso", 0); const mov = vaso({ agua_g: 200, temperatura_C: 23, hielo_g: 50 }, {}, 2); quieto.darPasos(600); mov.darPasos(600);
+  ok(v(quieto).hielo_g > v(mov).hielo_g + 5 && v(quieto).hielo_g > 30, `no desaparece de golpe: a los 30 s quedan ${f(v(quieto).hielo_g, 1)} g quieto y ${f(v(mov).hielo_g, 1)} g agitando`);
+  const S = vaso({ hielo_g: 80, hielo_C: -10, temperatura_C: 20 }); S.fuente("vaso", { potencia_W: 200 }); let max = 0, min = 99; for (let k = 0; k < 1500; k++) { S.darPasos(1); max = Math.max(max, v(S).temperatura_liquido_C); min = Math.min(min, v(S).temperatura_liquido_C); }
+  ok(max < 12 && min >= -10.001 && v(S).hielo_g < 80, `solo hielo, sin agua: empieza a fundirse sin picos (de ${f(min, 1)} a ${f(max, 1)} °C)`);
+  // sacarlo, verter y lo que no se puede
+  const E = vaso({ agua_g: 100, temperatura_C: 10, hielo_g: 40 }); E.derramar("vaso", { masa_g: 1e6, hielo_g: 1e6 }); E.darPasos(1);
+  ok(v(E).hielo_g === 0 && v(E).agua_g === 0 && peor(E) < 1e-9, "vaciar el vaso con todo y hielo, y el libro cierra");
+  ok(lanza(() => vaso({ hielo_g: 5, hielo_C: 3 }).armar(), /no puede pasar de 0/) && lanza(() => vaso({ solido_g: { agua: 5 } }).armar(), /hielo_g/), "hielo a más de 0 °C o como «sólido»: error con nombre");
+  const G = vaso({ agua_g: 100, temperatura_C: 10, hielo_g: 40, disuelto_g: { sal: 5 } }); G.darPasos(1);
+  ok(/0 °C/.test(v(G).no_se_simula || "") && vaso({ agua_g: 100, hielo_g: 40, temperatura_C: 5 }).ver("vaso").no_se_simula === null, "con sal lo dice: ahí funde bajo 0 °C y no se simula");
+  // revoltijo al azar con guardado a la mitad
+  let r = 7; const az = () => (r = (r * 48271) % 2147483647) / 2147483647; let falla = 0, H = vaso({ agua_g: 120, temperatura_C: 15, hielo_g: 30 });
+  for (let k = 0; k < 400; k++) {
+    const q = az();
+    if (q < 0.2) H.poner("vaso", { hielo_g: az() * 30, hielo_C: -20 * az() }); else if (q < 0.4) H.poner("vaso", { agua_g: az() * 40, temperatura_C: az() * 95 }); else if (q < 0.55) H.derramar("vaso", { masa_g: az() * 80, hielo_g: az() * 20 });
+    else if (q < 0.8) H.fuente("vaso", { potencia_W: az() * 900 - 200 }); else H.agitar("vaso", az());
+    H.darPasos(1 + ((az() * 60) | 0)); const o = v(H); if (!(o.temperatura_liquido_C > -60 && o.temperatura_liquido_C < 110 && o.hielo_g >= 0 && o.agua_g >= 0) || H.fallas) falla++;
+    if (k === 200) { const txt = H.guardar(), J = vaso({ agua_g: 120, temperatura_C: 15, hielo_g: 30 }); J.cargar(txt); if (J.huella() !== H.huella()) falla += 1000; H = J; }
+  }
+  ok(falla === 0 && peor(H) < 1e-9, `400 acciones al azar con hielo: ${falla} fallas, libros en ${peor(H).toExponential(1)}`);
+}
+
 console.log("Determinismo, guardar y cargar");
-let HUELLA = ""; const HUELLA_REF = "25d8ee2e2cbb0857";
+let HUELLA = ""; const HUELLA_REF = "6351b26e7b7e8dd7";
 {
   const guion = guionDePrueba;
   const TOTAL = PASOS_PRACTICA, op = { depurar: false };
@@ -516,7 +580,8 @@ console.log("Mono del motor: acciones al azar, nada truena y los libros cuadran"
     const r = azar();
     try {
       if (r < 0.14) M.poner(de(rec), azar() < 0.5 ? { agua_g: azar() * 30, temperatura_C: azar() * 90 } : { etanol_g: azar() * 5, disuelto_g: { sal: azar() * 3 }, solido_g: { arena: azar() * 4, sal: azar() * 4 } });
-      else if (r < 0.28) M.verter(de(rec), de(rec), { masa_g: azar() * 60 });
+      else if (r < 0.27) M.verter(de(rec), de(rec), { masa_g: azar() * 60 });
+      else if (r < 0.28) M.derramar(de(rec), { masa_g: azar() * 20 });
       else if (r < 0.4) M.contacto(de(obj), de(obj), azar() < 0.5 ? { area_cm2: azar() * 30 } : { conductancia_W_K: azar() * 50 });
       else if (r < 0.48) M.soltar(de(obj), de(obj));
       else if (r < 0.62) M.mover(de(obj), azar() < 0.15 ? null : p());
@@ -532,6 +597,29 @@ console.log("Mono del motor: acciones al azar, nada truena y los libros cuadran"
   let finitos = true; for (const id of obj) { const v = M.ver(id); for (const x of Object.values(v)) if (typeof x === "number" && !(x - x === 0)) finitos = false; }
   ok(M.fallas === 0 && M.descartes === 0, `${hechas} acciones al azar en ${M.paso} pasos (${f(M.t_s / 60, 0)} min de mundo): ${M.fallas} fallas, ${rechazadas} rechazadas antes de entrar`);
   ok(finitos && peor(M) < 1e-9, `todo lo que se ve es un número y los libros cuadran (${peor(M).toExponential(1)})`);
+}
+
+console.log("Sal «disuelta» sin agua (térmico 1.6.1, reporte de C)");
+{
+  const M = mundo(); M.objeto("capsula", { material: "porcelana", masa_g: 85, area_aire_cm2: 60, capacidad_mL: 75, area_mojada_cm2: 30 });
+  M.poner("capsula", { disuelto_g: { sal: 2 } }); M.darPasos(2); let v = M.ver("capsula");
+  ok(v.solido_g.sal > 1.999 && v.disuelto_g.sal === 0, `sin agua queda sólida (${v.solido_g.sal.toFixed(3)} g)`);
+  M.poner("capsula", { agua_g: 20 }); M.darPasos(20 * 600); v = M.ver("capsula"); ok(v.disuelto_g.sal > 0.5 && Math.abs(v.disuelto_g.sal + v.solido_g.sal - 2) < 1e-9, `con agua se vuelve a disolver (${v.disuelto_g.sal.toFixed(2)} g) y no se pierde nada`);
+}
+console.log("Dentro de la flama azul (térmico 1.6.0, pedido 24 de C)");
+{
+  const B = [0, 0.14, 0], en = (/** @type {any} */ M, /** @type {number} */ r, /** @type {number} */ y) => M.enFlama("mechero", [r, B[1] + y, 0]);
+  const arma = (/** @type {number} */ llave, collarin = 60) => { const M = mundo(); M.flama("mechero", { boca_m: B, llave_grados: llave, collarin_grados: collarin, encendida: true }); M.darPasos(1); return M; };
+  const M = arma(60), alto = M.ver("mechero").cono_m;
+  ok(M.ver("mechero").tipo_de_flama === "azul" && cerca(alto, 0.025, 0.003), `con la llave a dos tercios el cono mide ${f(alto * 1000, 1)} mm`);
+  ok(arma(90).ver("mechero").cono_m > alto && arma(40).ver("mechero").cono_m < alto, "más gas, cono más alto; menos gas, más bajo");
+  const c = en(M, 0, 0.006); ok(c.zona === "cono" && c.temperatura_C.join() === "300,350" && !c.prende && c.honda_m > 0, "adentro del cono: 300 a 350 °C y nada prende");
+  const p = en(M, 0, alto); ok(p.zona === "punta" && p.temperatura_C.join() === "1200,1500" && p.prende, "en la punta: 1200 a 1500 °C");
+  const w = en(M, 0.00532 * (1 - 0.006 / alto), 0.006); ok(w.zona === "pared" && w.prende && w.temperatura_C === null, "la pared prende; su temperatura no tiene fuente y no se inventa");
+  ok(en(M, 0.012, 0.02).zona === "envoltura" && en(M, 0.012, 0.02).temperatura_C === null && en(M, 0.09, 0.02).zona === "fuera" && en(M, 0, -0.01).zona === "fuera", "envoltura, fuera y debajo de la boca");
+  ok(en(arma(90), 0, 0.02).zona === "cono" && en(arma(26), 0, 0.02).prende, "el cerillo a 2 cm de la boca: con mucho gas sigue adentro; con poco, la punta baja y lo alcanza");
+  const A = arma(60, 5); ok(A.ver("mechero").cono_m === null && en(A, 0, 0.006).zona === "fuera", "la flama amarilla no tiene cono");
+  const antes = M.huella(); en(M, 0, 0.01); ok(M.huella() === antes, "preguntar no cambia nada");
 }
 
 console.log("Costo de un paso (mesa de 3 recipientes, tela y pinza; informativo)");

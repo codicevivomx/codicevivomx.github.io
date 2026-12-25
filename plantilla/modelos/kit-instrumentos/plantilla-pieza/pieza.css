@@ -1,0 +1,44 @@
+/* PROVISIONAL (24 dic): se cambia cuando Gato apruebe las dos piezas modelo. __NOMBRE__ · interfaz por variables: colores, fuente y márgenes salen de kit/tema.css (--crema, --papel, --tinta,
+   --linea, --ui, --arriba, --abajo…). Aquí no se escribe ningún color ni fuente a mano: así los temas y el alto
+   contraste de Ajustes cambian la pieza sin tocarla. Todos los controles a la vista, sin deslizar, desde 360 px. */
+html, body { height: 100%; margin: 0; }
+.pz-pagina { display: grid; grid-template-rows: auto minmax(210px, 1fr) auto; gap: 8px; min-height: 100dvh; box-sizing: border-box; padding: var(--arriba) 12px var(--abajo);
+  background: var(--crema); color: var(--tinta); font-family: var(--ui); }
+.pz-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pz-barra h1 { flex: 1; margin: 0; font-size: 16px; line-height: 1.15; }
+#barra { display: flex; gap: 6px; }
+.pz-fila { display: flex; align-items: center; gap: 6px; flex-basis: 100%; }
+.nivel-sel { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--anil-suave); }
+.nivel-sel button { min-height: 44px; min-width: 52px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: var(--tinta-2); font: 600 13px var(--ui); cursor: pointer; }
+.nivel-sel button[aria-pressed="true"] { background: var(--papel); color: var(--tinta); box-shadow: 0 0 0 1px var(--linea); }
+.nivel-sel button.en-uso { text-decoration: underline; text-underline-offset: 3px; }
+.nivel-estado { font-size: 13px; color: var(--tinta-2); white-space: nowrap; }
+.pz-vista { position: relative; display: flex; flex-direction: column; min-height: 0; }
+#lienzo { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 12px; background: var(--papel); box-shadow: 0 0 0 1px var(--linea); touch-action: none; cursor: grab; }
+#lienzo canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.pz-cargando { position: absolute; inset: 40% 0 auto; margin: 0; text-align: center; font-size: 14px; color: var(--tinta-2); pointer-events: none; }
+.pz-lectura, .pz-aviso { margin: 4px 0 0; min-height: 1.3em; font-size: 14px; line-height: 1.3; }
+.pz-aviso { color: var(--tinta-2); }
+.pz-lado { display: grid; gap: 8px; align-content: end; }
+.pz-desliza { width: 100%; min-height: 44px; margin: 0; accent-color: var(--tinta); touch-action: pan-y; }
+.pz-grupo { display: flex; gap: 6px; }
+.pz-grupo .boton { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 6px; font-size: 14px; line-height: 1.15; white-space: normal; }
+/* en las piezas grandes la tarjeta de Guíame flota sobre el 3D; aquí va en la página */
+.pz-lado .pasos { position: static; width: auto; padding: 10px 12px; }
+.pz-lado .pasos-lista { display: flex; width: 100%; }
+@media (max-height: 700px) { .pz-lado .pasos-lista { display: none; } }
+@media (min-aspect-ratio: 1/1) {
+  .pz-pagina { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(320px, 36%); column-gap: 20px; }
+  .pz-barra { grid-column: 1 / -1; } .pz-barra h1 { font-size: 22px; }
+  .pz-fila { flex-basis: auto; }
+  .pz-lado { align-content: center; }
+  .nivel-sel button, .nivel-estado { font-size: 14px; }
+  .pz-lado .pasos-lista { flex-wrap: wrap; } .pz-lado .pasos-lista li { flex: 1 1 auto; padding: 4px 8px; font-size: 14px; }
+}
+.pz-lado .paso-num { font-size: 14px; }
+/* el proyector del salón */
+@media (min-width: 1600px) {
+  .pz-barra h1 { font-size: 34px; } #barra button, #barra button span, .nivel-sel button, .nivel-estado { font-size: 24px; } .nivel-sel button { min-height: 56px; padding: 0 14px; }
+  .pz-lectura, .pz-aviso, .pz-cargando { font-size: 26px; } .pz-grupo .boton { min-height: 64px; font-size: 24px; }
+  .pz-lado .pasos :is(.paso-num, p, li, button) { font-size: 24px; line-height: 1.3; }
+}

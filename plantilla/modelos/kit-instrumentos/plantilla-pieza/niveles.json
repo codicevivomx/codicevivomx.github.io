@@ -1,0 +1,18 @@
+{
+  "nota": "Tlahcuilo (docs/tlahcuilo.md): qué baja cada nivel de __NOMBRE__. Los tres .glb son figuras de ejemplo que escribió «npm run pieza:nueva» (sin Blender): al llegar los modelos reales se cambia el «archivo» de cada nivel, se ajustan los topes al de la pieza y se corre «node plantilla/modelos/kit-instrumentos/fuentes/revisar-manifiesto.mjs --escribir __ID__». El esqueleto no se edita a mano.",
+  "niveles": {
+    "ligera": { "archivo": "__ID__-ligera.glb", "pintura": "ligera" },
+    "alta": { "archivo": "__ID__-alta.glb", "pintura": "alta" },
+    "deluxe": { "archivo": "__ID__-deluxe.glb", "pintura": "deluxe" }
+  },
+  "topes": {
+    "ligera": { "kb": 190, "triangulos": 60000 },
+    "alta": { "kb": 280, "triangulos": 120000 },
+    "deluxe": { "kb": 600, "triangulos": 250000 }
+  },
+  "esqueleto": {
+    "de": "__ID__-deluxe.glb",
+    "prefijo": "__ID___",
+    "nodos": []
+  }
+}

@@ -34,6 +34,7 @@ function cuadro(ms) { M.cuadro(ms); pintar(M.ver("vaso")); }
 | `M.objeto(id, props)` | declara un cuerpo. `material`, `masa_g`, `area_aire_cm2`; si es recipiente: `capacidad_mL`, `area_mojada_cm2` (obligatoria) y `area_superficie_cm2`; opcionales `temperatura_C`, `emisividad`, `h_aire_W_m2K` |
 | `M.poner(id, { agua_g, etanol_g, disuelto_g: { sal }, solido_g: { sal, arena }, temperatura_C })` | agrega al recipiente; sale del estante |
 | `M.verter(de, a, { masa_g })` | líquido y lo disuelto, en proporción; la energía viaja con la masa |
+| `M.derramar(id, { masa_g })` | lo mismo, pero sale de la mesa (un brinco, un derrame): va al ambiente con su calor, asentado como «derramar» |
 | `M.contacto(a, b, { area_cm2, tipo })` o `{ conductancia_W_K }` · `M.soltar(a, b)` | se tocan · ya no |
 | `M.mover(id, [x, y, z])` · `M.mover(id, null)` | dónde está (m) · fuera de la mesa |
 | `M.flama(id, { llave_grados, collarin_grados, encendida, boca_m })` | lo que no se da, se queda como estaba |
@@ -135,6 +136,6 @@ Lo mismo para las cinco, en este orden:
 
 ## Lo que todavía no hay
 
-Hollín, daño por temperatura, hervor violento, hielo (el gas, el gas suelto y la llamarada ya están: térmico 1.2.0 y 1.3.0); el inspector `?ollin=1`,
+Hollín, daño por temperatura, hervor violento (el hielo ya está: térmico 1.7.0; el gas, el gas suelto y la llamarada ya están: térmico 1.2.0 y 1.3.0); el inspector `?ollin=1`,
 `balanceTexto`, `kit/grafica.js` y `kit/fenomenos.js`. Materiales sin dato (no se arman): porcelana, tela de asbesto,
 latón, nicromo, acero inoxidable. Azúcar: se puede disolver «en la tabla», pero no ponerse (falta su calor específico).

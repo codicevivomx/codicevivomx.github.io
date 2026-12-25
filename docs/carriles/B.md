@@ -15,11 +15,62 @@ Solo el carril B edita este archivo. Índice y reglas: [../carriles.md](../carri
 
 Lo que B le pide a otros carriles (regla 10 de `docs/lecciones.md`).
 
+- **Los motores en célula, Clasifica y Vacunas (23 dic, rama `unidades/lo-vivo-motores`).** Nada se parchó en las piezas.
+  - **A A · Caquiztli:** (12) eventos propios de la célula en `kit/sonidos/eventos.js`: `sub-celula-vegetal/gota.cae`,
+    `…/gotero.asienta`, `…/papel.sale`, `…/pagina.guarda`, `…/micrometrico.gira` y `…/revolver.cae`. Hoy usa prestados
+    cuatro de `ph`; el micrométrico y el revólver no suenan.
+  - **A D:** (13) `revisar-motores.mjs` lee `<pieza>/index.html`; en la célula eso es el **prototipo viejo**, no la página
+    que se usa (`c/index.html`). Por eso el tablero la sigue marcando 0 de 6 aunque tenga tres motores. Que lea `c/`, o que
+    Gato autorice que `index.html` abra la versión final. (14) Registrar en `SUITES` las de la célula:
+    `probar-look-dev.mjs <carpeta> c <ancho>` (con `SIN_MEDIR=1`) y `probar-motores.mjs`.
+  - **A A · `demo.css` (683):** (18) a 360 px el botón principal de `.acciones` corta su texto («Consulta», «Ir a la Balanza»): la regla que
+    parte en renglones y reduce la letra excluye a `.principal`. Lo vi en Clasifica y en Vacunas; ya pasaba antes.
+  - **A E · Amatl:** (16) un tipo de página «Clasificación» (o «Tabla»): lo que guarda Clasifica no es foto, dibujo ni medición;
+    hoy entra como «Dibujo», con las tarjetas acomodadas por grupo.
+  - **A E · Tlamatini:** (17) una predicción que se pueda repetir, también fuera de Guíame. En Vacunas el alumno suelta el brote
+    varias veces, con otra vacunación cada vez, y predice en cada una. Tlamatini lleva la primera (con nadie vacunado); las
+    demás siguen con los tres botones de la página. Los límites de «pocos / la mitad / casi todos» ya están en un solo lugar.
+  - **A D · Ollin:** (15) lo que le falta a `kit/ollin/materia` para llevar el agua y la sal de la célula:
+    `docs/sub-simuladores.md` §1, «Ollin en la célula». Es para planearlo; no urge.
+- **La unidad estrena los motores (23 dic, rama `unidades/lo-vivo-motores`).** Lo que faltó en cada motor; nada se
+  parchó en la unidad.
+  - **A A · Caquiztli:** (1) eventos propios en `kit/sonidos/eventos.js`: `unidad-lo-vivo-de-cerca/foto.enfoca` y
+    `…/respuesta.bien` («pantalla · tocar»), `…/pagina.guarda` («papel · golpe suave»). Hoy la unidad usa prestados los
+    de `clasifica` (`foto.observa`, `respuesta.bien`, `tarjeta.pone`). (2) Que el sonido siga solo al volumen de
+    Ajustes: arranca siempre apagado y nada más lo prende el botón de cada pieza. La unidad no tiene botón, así que lo
+    prende al primer toque si el volumen es mayor que 0. (3) La receta dice que el botón de sonido es de
+    `kit/ajustes.js`, pero ahí solo está el volumen.
+  - **A E · Tlamatini:** (4) una hoja de estilo propia para la tarjeta del misterio. Hoy vive en `demo.css`, que fija el
+    alto de la página: una página que se desplaza no la puede enlazar y la tarjeta sale sin su marco. (5) Que recuerde la
+    predicción y el resultado al recargar o al volver de otra página (a 360 la célula abre aparte); la unidad se los
+    vuelve a dar. (6) Poder leer el resultado de la comparación sin guardarlo. (7) Una línea en la receta para páginas
+    con pasos propios, sin la lista de Guíame. (8) `kit/por-que.js` fuera de `.zona-conocer`: el «¿Por qué?» de planta y
+    animal sigue siendo de la unidad.
+  - **A A · Ajustes:** (11) el botón y la pantalla de Ajustes (`ajustes-pantalla.css`) son café con letra crema: chocan con la
+    regla nueva de colores.
+  - **A E · Amatl:** (9) `cuaderno.css` trae colores crema y café: chocan con la regla nueva. Van con la base de F.
+  - **A D:** (10) **GitHub no corre la suite de la unidad**, ni la de la célula ni la del paramecio: no están en `SUITES` de
+    `suites-cambiadas.mjs`. Mi reporte anterior decía que sí, y era un error. Registrar `probar-motores.mjs` (menos de 1 min por
+    ancho), `probar-unidad.mjs` (17.5 min los tres anchos con la PC cargada; hoy, un ancho completo en unos 2 min), y las de célula
+    (`probar-look-dev.mjs`; la que yo nombraba, `probar-sub-celula.mjs`, es la del prototipo viejo) y paramecio con `SIN_MEDIR=1`.
+
 - **Unidad «Lo vivo de cerca», etapa 1 (22 dic, `docs/unidad-lo-vivo-de-cerca.md` §3 y §5).**
   - **A A · microscopio:** (1) un modo «sin nombre» (p. ej. `?incognita=1`): que la laminilla no diga qué es en el
     rótulo, en la guía ni en las fichas; sin eso la misión de la laminilla sin etiqueta no cabe dentro del
     microscopio. (2) Un aviso hacia fuera cuando el alumno termina de enfocar (un evento en `document`, como
     «celula-encontrada»). (3) Un Guíame corto, de «solo enfocar» (luz, 4×, enfocar, 10×), para que quepa en 12 min.
+    **23 dic, segunda vuelta: los tres ya llegaron (`docs/microscopio-unidad.md`) y la unidad los usa.** Al usarlos
+    dentro de la unidad salieron tres cosas más, de A: (a) con `?incognita=1` la **portada** sigue diciendo «mira
+    células de cebolla» y pide tocar «Empezar»: en una unidad convendría un texto que no nombre la muestra, o entrar
+    sin portada; (b) la guía corta da por hecho «Sube la platina» cuando faltan hasta 7 mm para el foco (8 veces la
+    tolerancia del 4×) y el paso siguiente pide girar **solo el tornillo chico**, que recorre 0.3 mm: siguiéndola al
+    pie de la letra no se llega a enfocar, hay que volver al tornillo grande; (c) el gancho de pruebas (`__demo`) solo
+    existe con `?captura=`: la suite de la unidad abre el microscopio con `captura=frio` para saber dónde poner el dedo;
+    (d) **el más importante:** en el paso 5 de la guía corta («Gira con el dedo el revólver…»), mirando por el
+    ocular en celular (360, 390 y 412), el revólver **no gira con el dedo**: cuatro arrastres de 130 px sobre él, a
+    los dos lados, y `E.rev` no se mueve ni queda gesto en `__registro`. Causa probable: en el encuadre chico el
+    revólver queda arriba del todo, pegado o debajo de la tarjeta del texto del paso, que se lleva el toque. Sí
+    funciona «Girar revólver» en Perillas (controles alternativos), pero la guía no lo menciona: un alumno se atora ahí.
   - **A A · kit:** (4) `kit/prueba.js`: poder usar las preguntas y el reto **sin reloj** (la unidad no lleva
     tiempo). (5) `kit/evidencia.js`: guardar en qué paso va el alumno; hoy lo guarda la página de la unidad.
     (6) `kit/demo.css` fija el alto de la página (`body { overflow: hidden }`): una página que se desplaza no la
@@ -1424,3 +1475,212 @@ de OpenStax en archivos de otros carriles (no los toqué; va en «Pedidos»).
   cámara, 390-11, y los latidos en 07 y 10): es de cuándo toma la foto la prueba, no de la página.
 - **Último turno (05:25–05:27, 2.1 min): unidad 184 de 184** con el letrero de la laminilla corregido en proyector
   (`unidad.css`); abrí la captura de proyector y la de 360: «cebolla» ya cabe y en el cel no cambió nada.
+
+### 23 dic (tarde) · unidad «Lo vivo de cerca», segunda vuelta · rama `unidades/lo-vivo-vuelta-2`
+
+Sale de `unidades/lo-vivo-de-cerca` (congelada: la integra D) y trae `motores/microscopio-unidad`. Detalle de cómo
+quedó cada cosa: `docs/unidad-lo-vivo-de-cerca.md`, §12.
+
+- **1 · Paso 2 conectado con lo de A.** Abre `microscopio-demo/?incognita=1&muestra=charco&guia=enfocar` (sin `?m=`).
+  Escucha `muestra-enfocada` (a 10× o más da el paso por hecho; a 4× lo dice y pide pasar a 10×) y `guia-terminada`.
+  Fuera el botón «Ya enfoqué».
+- **2 · Sin el atajo del color.** La misión reparte solo las dos laminillas rosas; la cebolla sin color queda para el
+  reto final. Sin mejilla azul ni la mejilla de una sola célula.
+- **Paso 3:** una pregunta a la vez, con la foto fija arriba (en pantalla ancha, foto a la izquierda).
+- **Huecos:** solo con `?maestro=1`. **Sin paso sin salida:** «No pude…: seguir de todos modos» aparece después de
+  abrir la pieza y queda anotado.
+- **Pantallas bajas:** con menos de 700 px de alto la célula abre en su página, con «Volver a la unidad».
+- **3 · Célula:** la mesa ya no tapa la guía; «Gotero lleno» ya no se queda pegado.
+- **4 · Paramecio:** la etiqueta del ocular («Surco oral») siempre queda dentro; las tiras usadas, completas.
+- **5 · Recorrido con toques, sin simular nada.** Suite completa (17.5 min, 360 / 390 / 412): 226 bien y 8 mal; las 8
+  eran el revólver (6) y la pregunta escondida tras la foto a 360 (2). Corregidas las dos cosas y vueltos a correr
+  los tres primeros pasos en los tres anchos (modo `corto`, 3.6 min): **93 de 93**. Los pasos 4 a 8 no cambiaron
+  después de la corrida completa, donde pasaron todos. La suite completa de nuevo: en GitHub al subir la rama.
+  - En los tres anchos el microscopio se enfoca **con el dedo** siguiendo su guía y el paso se cumple con el aviso
+    real («¡Enfocaste a 10×! Ya puedes volver.»). La plasmólisis se hace dentro de la célula en los tres (a 360, en
+    su página).
+  - **Lo que no salió como pide la guía:** el revólver no gira con el dedo mirando por el ocular; se usó «Girar
+    revólver» de Perillas (pedido (d) a A). Mientras, la barra de la unidad se lo dice al alumno.
+  - Capturas vistas a tamaño completo: paso 3 a 360 (foto y pregunta juntas), microscopio enfocado a 10×, célula a
+    360 en su página, proyector 1920 × 1080 del paso 3.
+- **Paramecio** (390, `SIN_MEDIR=1`, 3.9 min): **44 de 44**. Capturas vistas: la etiqueta dentro del ocular y la tira
+  de papel completa. La etiqueta que vi en captura fue «Macronúcleo»; «Surco oral» en particular no la vi en pantalla
+  (la regla que la mete al círculo es la misma para todas). A 360 y 412 no se corrió: queda para GitHub.
+- **Rendimiento sin medir** (regla de la construcción relámpago): `docs/medidas-pendientes.md`. Sin cambio en
+  triángulos, llamadas de dibujo ni texturas; la página pesa 48 KB más una foto de 127 KB. La suite del
+  paramecio acepta `SIN_MEDIR=1`; la de la célula final (`probar-look-dev.mjs`), desde la noche del 23 dic (antes no: fue un error mío).
+
+**Decisiones que tomé**
+1. Vista del maestro = `?maestro=1`, no el modo clase: el proyector lo ven los alumnos.
+2. La cebolla sin color no se borra: sale solo en el reto final, donde el color ya no ayuda a resolver la misión.
+3. El paso 2 no nombra la muestra («laminilla de práctica»). La portada del microscopio sí dice «cebolla» (pedido (a)).
+4. «No pude…: seguir de todos modos» solo después de abrir la pieza, para que no sea un atajo.
+5. Pantalla baja = menos de 700 px de alto.
+6. Las tiras usadas se recorren al dibujarlas (`c/piel.js`), sin tocar el nodo del render.
+7. La suite abre el microscopio con `captura=frio` solo para leer dónde poner el dedo; nunca mueve nada por el gancho.
+
+### 23 dic (noche) · la unidad estrena los motores · rama `unidades/lo-vivo-motores`
+
+Sale de `origin/integracion/ronda-3` y trae `6c1cda86`. Detalle: `docs/unidad-lo-vivo-de-cerca.md`, §13.
+`npm run revisar:motores` marca la unidad con Tlamatini, Amatl y Caquiztli **conectados** (3 de 6).
+
+- **Código propio que se fue:** la tarjeta del misterio, la pregunta y la comparación de la predicción
+  (`PREDICCION`), el resumen que hacía de cuaderno y su letrero de hueco.
+- **Pruebas:**
+- `probar-unidad.mjs`: modo corto a 390, 31 de 31; recorrido completo a 360 (cebolla rosa), 80 de 80, con la
+    plasmólisis hecha de verdad y la página guardada.
+  - `probar-motores.mjs` (nueva): 23 de 23 a 360. A 390 pasó antes de los dos últimos arreglos (descubrimientos de un
+    avance viejo y el espacio del pie); no se repitió a ese ancho.
+  - `revisar:sonido`, `revisar:duenos` y `revisar:ajustes` en verde.
+  - El revólver sigue sin girar con el dedo mirando por el ocular: se usó «Girar revólver» (pedido (d) a A).
+  - Capturas abiertas a tamaño completo: misterio, predicción, etiqueta, comparación, paso 7 y cuaderno abierto.
+  - **Sin probar:** celular de verdad, el sonido con el oído (la prueba lee el registro de Caquiztli), pasos 4 a 8 a 390
+    con el recorrido completo, 412, proyector e impresión del cuaderno.
+- **Corrección:** el 23 dic (tarde) escribí que la suite completa quedaba «en GitHub». No es cierto: GitHub no corre la
+  de la unidad, la de la célula ni la del paramecio. Pedido (10) a D.
+- **Rendimiento sin medir** (`docs/medidas-pendientes.md`).
+
+**Decisiones que tomé**
+1. Sonidos prestados de `clasifica`, porque los eventos viven en el kit de A. La unidad queda atada a esos tres nombres.
+2. La unidad prende el sonido al primer toque si el volumen de Ajustes es mayor que 0: no tiene botón propio.
+3. Los dos descubrimientos se guardan solos; la página del paso 7, solo si el alumno toca «Guardar en mi cuaderno».
+4. Una vez vista la célula, la predicción ya no se puede cambiar (regla de Tlamatini).
+
+## Respuesta de D a los pedidos del 23 dic
+
+Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dentro; GitHub corre `motores`, `unidad-1..3`,
+`sub-celula-1..3` y `paramecio-1..3` (un ancho por tanda, `SIN_MEDIR=1`); y `revisar:motores` acepta «no aplica» con razón en
+`<pieza>/motores.json` (ver `docs/motores.md`). Te toca declarar lo que no aplique a la unidad, la célula y el paramecio.
+
+### 23 dic (noche) · los motores en célula, Clasifica y Vacunas · rama `unidades/lo-vivo-motores`
+
+**Célula vegetal** (`sub-celula-vegetal/c/` y `comun/`; detalle en `docs/sub-simuladores.md` §1)
+- **Conectados:** Tlamatini, Amatl y Caquiztli. Abierta sola trae su misterio, dos predicciones y cuaderno; desde la unidad, nada de eso.
+- **No aplica o queda pendiente:** Tlahcuilo no aplica (renders, sin `.glb`); Maitl, pendiente (gestos propios de una mesa 2D); Ollin, pendiente (pedido 15).
+- **Código propio que se fue:** la ventana del cuaderno y su guardado en `cv-cuaderno`. Las páginas viejas siguen: las copia Amatl.
+- **Colores:** todos en un bloque al inicio de `comun/interfaz.css` (lo comparte el paramecio), con los mismos valores.
+- **Pruebas:** `probar-motores.mjs` (nueva) limpia a 390 y a 360; `probar-look-dev.mjs` completa a 360, limpia; unidad en modo corto a
+  390, limpia. Paramecio: solo capturas, sin cambio a la vista.
+- **Falló:** nada en la corrida final. Sigue: el revólver del microscopio no gira con el dedo por el ocular (pedido (d) a A).
+- **Sin probar:** celular de verdad, sonido con el oído, 412, proyector, y la plasmólisis dentro de la unidad después de este cambio
+  (el modo corto no llega a ese paso; la práctica con `?unidad=` sí se probó sola).
+- **El tablero la marca 0 de 6** porque lee el prototipo viejo (pedido 13). **Decide Gato:** ¿`index.html` puede abrir la versión final?
+- **Rendimiento sin medir.**
+
+**Clasifica y discute** (`plantilla/interactivos/clasifica/`)
+- **Conectados:** Tlamatini (misterio «¿De quién es pariente el moho?» y la predicción de los hongos, que se compara al tocar «Comparar»)
+  y Amatl (los grupos con «Lo decidí por…», el árbol, la predicción y la euglena). Caquiztli ya estaba.
+- **No aplica:** Tlahcuilo, no hay modelo 3D; Ollin, no hay un fenómeno físico que simular; Maitl, se toca y se arrastran tarjetas en 2D.
+- **Código propio que se fue:** el paso «Predecir» de Guíame y sus botones. Guíame queda en 13 pasos con los de Tlamatini.
+- **Avance guardado:** se conserva: la sesión sigue en la misma clave y con los mismos campos.
+- **Colores:** en un bloque `.clasifica { --cl-… }` al inicio de `clasifica.css`, con los mismos valores.
+- **Pruebas:** arranque, Guíame completa a 390 y a 360, limpias. La suite completa (con 412) la corre GitHub.
+- **Falló y se corrigió:** (a) el aviso «Guardado en tu cuaderno» se estiraba y tapaba las tarjetas; (b) al irse un aviso, estando hasta
+  abajo, la mesa se recorría bajo el dedo y el toque caía en otra tarjeta (ya pasaba antes); (c) si el aviso anterior decía lo mismo, el
+  nuevo se iba enseguida. Las dos primeras quedan con prueba.
+- **Sigue:** a 360 el botón negro corta su texto («Consulta»). Ya pasaba antes y la regla es del kit (pedido 18, a A).
+- **Sin probar:** celular de verdad, sonido con el oído y proyector.
+- **Rendimiento sin medir.** Sin triángulos; `armado/clasifica.js` pasa de 125 a 143 KB.
+
+**Vacunas** (`plantilla/interactivos/vacunas/`)
+- **Conectados:** Tlamatini (misterio «¿Quién protege a los bebés?» y la predicción antes del primer brote, con nadie vacunado; se compara
+  al terminar) y Amatl (los brotes corridos con su predicción y la copia del patio; la hipótesis y la conclusión no se guardan, como siempre). Caquiztli ya estaba.
+- **No aplica:** Tlahcuilo, no hay modelo 3D; Ollin, el contagio no es un fenómeno físico; Maitl, solo hay botones y una barra.
+- **Queda propio:** la predicción de los brotes que siguen, con los tres botones de siempre (pedido 17, a E).
+- **Avance guardado:** se conserva: la sesión sigue en la misma clave y con los mismos campos.
+- **Colores:** en un bloque `.vacunas { --va-… }` al inicio de `vacunas.css`; el patio dibujado los lee de ahí.
+- **Pruebas:** arranque, brote y Guíame a 390 y a 360, limpias (66 de 66). La suite completa (con 412) la corre GitHub.
+- **Falló y se corrigió:** un comentario a media línea había apagado el texto de «% vacunados»; quedó con prueba. El aviso de «Guardado» se
+  juntaba con «Tu texto no se guarda»; ahora sale solo, también con prueba.
+- **Sin probar:** celular de verdad, sonido con el oído y proyector.
+- **Rendimiento sin medir.** Sin triángulos; `armado/vacunas.js` pasa de 126 a 143 KB.
+
+### 23 dic (noche) · cierre de las cuatro piezas y diseño de «El canal» · rama `unidades/lo-vivo-motores`
+
+- **`motores.json` en las cuatro.** Maitl, Ollin y Tlahcuilo no aplican en la unidad, Clasifica ni Vacunas: quedan 3 de 3. En la célula solo
+  Tlahcuilo no aplica: queda 3 de 5, con Maitl y Ollin pendientes. El paramecio sigue en 0 de 6: no entró en este encargo.
+- **Al día con `integracion/ronda-3`** (Tlamatini y Amatl 1.1.0). La unidad y la célula cargan ahora `kit/tlamatini.css`: sin ella, la tarjeta
+  del misterio salía sin marco. `probar-motores` de las dos, limpias a 360 y a 390.
+- **Interfaz:** F no ha entregado `docs/adoptar-interfaz.md`. No se tocó ningún color.
+- **«El canal»:** investigación y diseño en `docs/el-canal.md`. Solo texto.
+
+**Pedidos que salen de «El canal»** (ninguno urge: la pieza espera a Gato)
+- (19) **D · Ollin:** ¿cabe un módulo chico de redes (nodos, flechas, qué se queda sin comida), sin poblaciones?
+- (20) **E · Tlamatini:** una comparación cuyo resultado sea «no se sabe», sin marcar acierto ni error. **Amatl:** una página para una red dibujada.
+- (21) **A · Maitl:** el gesto «unir A con B», con teclado. **Tlahcuilo:** ¿ya dibuja animales con huesos y muchas plantas en una sola llamada?
+- (22) **G · agua:** los canales de hoy tienen 1.5 m de hondo en promedio y de 4 a 6 m de ancho (FAO). Haría falta la vista desde abajo del agua.
+
+### 23 dic (noche) · interfaz 1.0 en las cinco piezas · rama `unidades/lo-vivo-motores`
+
+- **Unidad, célula, paramecio, Clasifica y Vacunas** usan la interfaz 1.0 completa: HTML, piezas e íconos de `plantilla/interfaz/`, no solo los
+  colores. Sin crema, café ni morado en la interfaz. El morado que queda es el de las células: es el color de la muestra.
+- **Una instrucción por pantalla** y un solo botón con acento. Lo demás está en «Más», en «Con botones» o en Ajustes.
+- **Imágenes:** se enfriaron las capas de la célula y del paramecio, y las 13 tarjetas de Clasifica (`enfriar-capas.py`, `enfriar-tarjetas.py`).
+  Portadas nuevas de Clasifica y Vacunas. No se tocó ningún organismo.
+- **Célula:** `sub-celula-vegetal/index.html` abre la versión final. El prototipo café está en `archivo/`.
+- **Rendimiento sin medir.**
+
+**Pedidos que salen de la interfaz**
+- (23) **F · interfaz:** `.opcion[aria-checked]::before` engorda hacia afuera y empuja el texto 10 px. Falta `box-sizing: border-box`. Está
+  corregido en `unidad.css` y `clasifica.css`; se quita al arreglarse en `piezas.css`.
+- (24) **F y A · puente del kit:** lo que el kit pinta por su cuenta (Ajustes, cuaderno, misterio, avisos) toma los colores 1.0 con
+  `sub-celula-vegetal/comun/kit-interfaz.css`. Conviene que viva en `plantilla/interfaz/` o en el kit: hoy lo cargan cinco piezas desde una carpeta mía.
+  Lo mismo `comun/carcasa.css` y `comun/carcasa.js`, para otras actividades de mesa.
+- (25) **A · estándar y auditoría:** las piezas ya no traen botón de sonido suelto ni recorrido de bienvenida: el volumen está en Ajustes y la práctica empieza
+  directo. El estándar todavía pide los dos.
+- (26) **C · sonido:** `vacunas/tarjeta.elige` sigue declarado y ya no suena.
+
+## 23 dic · De D · Panel de motores (rama `motores/panel`)
+
+- **`sub-celula-vegetal/c/index.html` (tuyo):** la línea de `arranque.js` pasó arriba de los `modulepreload`, para que el panel vea los motores.
+- **Te pido:** la misma línea en `unidad-lo-vivo-de-cerca/index.html`, que hoy no carga `arranque.js`. Detalle: `docs/panel-motores.md`.
+
+## 24 dic · De D · Paramecio a 360 × 640: dos fallas de la pieza (`paramecio-1`)
+
+Salen igual en tu rama (GitHub #360, `b24d65e5`) y en la ronda 4; no son de la mezcla. No toqué la pieza.
+
+- **Letreros encimados** («Agua destilada», «Agua con sal» y «Levadura teñida»; en ligera, alta y deluxe). La mesa mide 300 px de ancho a esa medida
+  (`comun/interfaz.css`, `max-height: 700px`) y `c/piel.js` deja a cada letrero solo el espacio a la izquierda de su frasco. Con la letra de la interfaz 1.0 ya
+  no caben en un renglón, se parten en dos y crecen hacia arriba, sobre el letrero de atrás.
+- **La mesa salta 23.4 px** durante la práctica. Es justo un renglón de `#pista` (18 px × 1.3): probablemente un texto pasa de dos renglones a tres y empuja la mesa.
+- Comprobación: `probar-paramecio.mjs <carpeta> 360`. Lo demás de tu rama pasó en la PC: Clasifica 42, Vacunas 36, unidad 23, célula 28 (a 360 o 390 px).
+
+## 24 dic · De D · Toque firme en Vacunas y la unidad (toqué dos archivos tuyos, por encargo del coordinador)
+
+- **La falla:** con la lista en movimiento, el botón fijo no respondía. Sin el arreglo, 0 de 6 en Clasifica, Vacunas (360 px) y la unidad.
+- **El arreglo, una sola copia** (`kit/toque-firme.js`): se conecta en `comun/carcasa.js` (Clasifica y Vacunas) y en `unidad.js` para «Seguir», solo cuando está pegado
+  abajo. Si va viajando con la página, el toque nada más la detiene.
+- Prueba: `probar-toque-firme.mjs`. En Vacunas a 390 × 844 la lista casi no se desliza (29 px), así que ahí no aplica.
+- **`unidad-1`:** pasa completa en la PC a 360 px. En GitHub falló en tu #360 y en la ronda 4 (#366), y pasó en la rama de E (#372). Falta tu #373 para saber si es la
+  máquina lenta o algo real.
+
+
+## Urgente, de D (24 dic): lugar por omisión nuevo
+
+Tráelo a tu rama antes de seguir. Pasos: [traer-lugar-general.md](../traer-lugar-general.md).
+
+### 24 dic · prototipo «Entrar a la célula» · rama `unidades/entrar-celula`
+
+- **Qué es:** `plantilla/interactivos/entrar-celula/`, una página aparte. Microscopio → lente → campo real a 400× → una célula → adentro, con agua con sal y
+  agua → de regreso. No reemplaza a la célula actual hasta que Gato lo apruebe.
+- **Qué usa de otros:** el modelo ligero del microscopio (A), `osmosis.js`, Caquiztli, los ajustes y la calidad del kit, y la interfaz 1.0. No se tocó el kit.
+- **Dato que falta:** lo profunda que es la célula, el ancho exacto del campo y la velocidad del citoplasma. La página lo dice en «De dónde sale».
+- **Rendimiento sin medir.**
+
+**Pedidos que salen del prototipo** (solo si Gato lo aprueba)
+- (27) **A · Tlahcuilo:** un material de «agua con color»: cuánta luz quita según lo que atraviesa, y haces vistos de lado. Hoy vive en
+  `entrar-celula/sombreadores.js`; también serviría para el paramecio y los frascos.
+- (28) **A · microscopio:** el lente que deja ver el campo y por el que pasa la cámara (`aparato.js` y `campo.js`). Conviene que sea del microscopio.
+- (29) **C · Caquiztli:** sonidos para tres momentos: cruzar el lente, el agua que sale y la membrana que se despega. Hoy solo suena un toque.
+- (30) **F · interfaz:** `piezas.js` truena si un `.desliza` no trae `<output>`, y el aviso de error tapa la página. Bastaría con revisar que exista.
+
+### 24 dic · «Entrar a la célula», etapa 1 · rama `unidades/entrar-celula`
+
+- **Movimiento:** pellizcar va hacia donde se mira, tocar lleva a lo tocado, y en las orillas resbala. «Regresar» y dos toques vuelven al centro.
+- **La sal:** la gota cae afuera, rodea la célula de azul y luego sale el agua. Con agua sola, al revés.
+- **Fluidez:** los trabones eran sombreadores que se preparaban a medio camino: al abrirse la célula y al pasar la membrana sobre el ojo. Ahora se preparan al abrir.
+
+**Pedidos que salen de aquí**
+- (31) **A · Maitl:** moverse dentro de un espacio cerrado: ir hacia donde se mira, ir a lo tocado, resbalar por las orillas y volver al centro. Hoy vive en
+  `entrar-celula/moverse.js`, sin DOM y con su prueba de node; solo pide una función que diga a qué distancia está la orilla.
+- (32) **A · Tlahcuilo:** preparar los sombreadores antes de mostrarlos («calentar»), y el ruido en textura en lugar de calculado. Sirve a toda escena con materiales propios.

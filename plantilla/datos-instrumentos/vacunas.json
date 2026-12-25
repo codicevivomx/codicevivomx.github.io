@@ -25,6 +25,7 @@
       "id": "bacteria",
       "nombre": "Bacteria",
       "ejemplo": "La del yogur (Lactobacillus): no enferma; la del cólera (Vibrio cholerae) sí",
+      "corto": { "tamano": "De 1 a 10 micrómetros", "estructura": "Una célula completa, sin núcleo", "reproduccion": "Sola: se parte en dos", "se_trata": "Con antibióticos, algunas" },
       "tamano": "De 1 a 10 micrómetros (µm) de largo: la del yogur, unas 2 a 10 µm. Se ve con el microscopio óptico a 1000×.",
       "estructura": "Es una célula completa: pared, membrana, citoplasma con ribosomas y su material genético suelto, sin núcleo.",
       "reproduccion": "Sola: se parte en dos (bipartición). En buenas condiciones, cada 20 a 30 minutos.",
@@ -35,6 +36,7 @@
       "id": "virus",
       "nombre": "Virus",
       "ejemplo": "El del sarampión (Morbillivirus)",
+      "corto": { "tamano": "De 10 a 100 veces más chico que una bacteria", "estructura": "No es una célula: material genético en una cubierta", "reproduccion": "Entra a una célula y la obliga a copiarlo", "se_trata": "Se previene con vacunas; el antibiótico no le hace nada" },
       "tamano": "La mayoría mide entre 20 y 300 nanómetros (nm): unas 10 a 100 veces más chico que una bacteria. El microscopio óptico no lo distingue; se ve con el electrónico.",
       "estructura": "No es una célula: material genético dentro de una cubierta de proteínas (cápside); algunos, como el del sarampión, con una envoltura.",
       "reproduccion": "No puede solo: entra a una célula y la obliga a fabricar copias del virus.",
@@ -103,10 +105,10 @@
   "controles": [],
   "cuidado": { "antes": [], "despues": [], "seguridad": [] },
   "guia": [
-    { "id": "bacteria", "titulo": "La bacteria", "texto": "Toca la tarjeta de la bacteria: cuánto mide, cómo es y cómo se reproduce.", "control": "ficha_bacteria", "se_cumple": "vio_bacteria_ficha" },
-    { "id": "virus", "titulo": "El virus", "texto": "Toca la tarjeta del virus. Compara: ¿es una célula? ¿puede reproducirse solo?", "control": "ficha_virus", "se_cumple": "vio_virus_ficha" },
-    { "id": "ver_bacteria", "titulo": "Al microscopio", "texto": "Toca «Laminilla de yogur» y busca las bacterias con el microscopio.", "control": "ver_bacteria", "se_cumple": "vio_bacteria" },
-    { "id": "ver_virus", "titulo": "¿Y el virus?", "texto": "Toca «Muestra de saliva» y busca el virus con el microscopio.", "control": "ver_virus", "se_cumple": "intento_virus" },
+    { "id": "bacteria", "titulo": "La bacteria", "texto": "Toca la bacteria.", "control": "ficha_bacteria", "se_cumple": "vio_bacteria_ficha" },
+    { "id": "virus", "titulo": "El virus", "texto": "Ahora toca el virus. ¿En qué cambia?", "control": "ficha_virus", "se_cumple": "vio_virus_ficha" },
+    { "id": "ver_bacteria", "titulo": "Al microscopio", "texto": "Busca bacterias en la laminilla de yogur.", "control": "ver_bacteria", "se_cumple": "vio_bacteria" },
+    { "id": "ver_virus", "titulo": "¿Y el virus?", "texto": "Ahora busca un virus en la muestra de saliva.", "control": "ver_virus", "se_cumple": "intento_virus" },
     { "id": "electronico", "titulo": "Microscopio electrónico", "texto": "Toca «Verlo con microscopio electrónico».", "control": "electronico", "se_cumple": "vio_electronico" },
     { "id": "hipotesis", "titulo": "Tu hipótesis", "texto": "¿Por qué se propaga tan rápido el sarampión?", "control": null, "se_cumple": "hipotesis_lista", "pide_respuesta": { "variable": "hipotesis", "etiqueta": "Porque…", "opciones": ["Cada enfermo contagia a varios", "El microbio se multiplica rápido", "La gente está muy junta"] } },
     { "id": "soltar", "titulo": "Suelta el brote", "texto": "Con nadie vacunado: ¿cuántos se enfermarán? Toca tu predicción (después, «Soltar el brote»).", "control": "soltar", "se_cumple": "corridas >= 1" },
@@ -119,6 +121,15 @@
   "orden_guiame": ["bacteria", "virus", "ver_bacteria", "ver_virus", "electronico", "hipotesis", "soltar", "vacunar", "detener", "contrastar", "balanza", "concluir"],
   "arranque_guia": { "nota": "Guíame empieza de cero: nadie vacunado, ningún brote, tarjetas sin poner" },
   "arranque_usar": { "nota": "igual que Guíame" },
+  "tlamatini": {
+    "misterio": {"titulo": "¿Quién protege a los bebés?", "texto": "Un niño llega enfermo de sarampión al patio de la escuela. Ahí hay bebés que todavía no pueden vacunarse. ¿Se puede evitar que se enfermen? Averígualo soltando el brote."},
+    "predicciones": [{"id": "nadie", "antes_de": "soltar", "pregunta": "Con nadie vacunado: ¿cuántos del patio se enfermarán?", "opciones": [{"texto": "Pocos", "si": "ultimo_pct <= 20"},{"texto": "Como la mitad", "si": "ultimo_pct > 20 y ultimo_pct <= 65"},{"texto": "Casi todos", "si": "ultimo_pct > 65"}], "porque": "Una enfermedad se propaga rápido porque cada enfermo contagia a varios."}]
+  },
+  "coleccion": [
+    {"id": "virus", "nombre": "El virus no se ve con el microscopio óptico", "pista": "Búscalo en la muestra de saliva", "cuando": "intento_virus"},
+    {"id": "detenido", "nombre": "Con casi todos vacunados, el brote se apaga", "pista": "Sube la vacunación y suelta el brote", "cuando": "detuvo"},
+    {"id": "bebes", "nombre": "Quien se vacuna protege a quien no puede", "pista": "Averigua por qué no se enfermaron los bebés", "cuando": "contraste_ok"}
+  ],
   "errores": [
     { "id": "virus_microscopio", "etiqueta": "Buscar el virus con el microscopio óptico", "cuando": "busco_virus", "cuenta_como_error": false, "consecuencia": "No aparece: se ven células de la boca, pero el virus es demasiado pequeño para el microscopio óptico (casi todos miden menos de 0.2 µm). La bacteria sí se ve.", "se_corrige": "Los virus se ven con el microscopio electrónico. No cuenta como error: es parte de la indagación." },
     { "id": "antibiotico_virus", "etiqueta": "Tratar con antibiótico una enfermedad viral", "cuando": "antibiotico", "consecuencia": "No cambia nada: el brote sigue igual. El antibiótico ataca la pared y los ribosomas de las bacterias; el virus del sarampión no tiene.", "se_corrige": "Contra el sarampión, la vacuna. El antibiótico solo sirve para infecciones por bacterias (y lo receta un médico)." },

@@ -1,6 +1,6 @@
 # Ollin · módulo de mecánica: fuerzas (diseño corto, 21 dic 2026)
 
-Carril D. Módulo `mecanica` 1.1.0 en `plantilla/interactivos/kit/ollin/mecanica.js`, con su tabla
+Carril D. Módulo `mecanica` 1.1.1 en `plantilla/interactivos/kit/ollin/mecanica.js`, con su tabla
 `datos/mecanica.json` y su calibración en `datos/calibracion-mecanica.json` (aparte desde el 22 dic 2026, para que las
 piezas de calor no la carguen). Cubre tres instrumentos: **balanza de
 tres brazos**, **dinamómetro** y **prensa de jeringas**. Diseño general: [motor.md](motor.md) §8.2 y §8.3. Ninguna pieza

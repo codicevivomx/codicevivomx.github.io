@@ -76,7 +76,7 @@
       { "texto": "Guarda la tela plana, sin doblarla.", "se_cumple": "tela_guardada" }
     ],
     "seguridad": [
-      "El tripié y la tela calientes se ven igual que fríos: no los toques.",
+      "El metal caliente puede verse igual que el frío. Aunque no esté rojo, quema: no lo toques después de calentar.",
       "Coloca el mechero apagado y enciéndelo ya en su lugar; nunca lo cargues encendido.",
       "No muevas el tripié con la cápsula encima."
     ]
@@ -104,7 +104,7 @@
     "preguntas": [
       { "nivel": "secundaria", "pregunta": "¿Para qué sirve la tela de alambre?", "opciones": ["Para adornar", "Para repartir el calor de la flama", "Para colar líquidos"], "correcta": 1, "porque": "Sin ella el calor llega en un solo punto y el material se puede estrellar." },
       { "nivel": "secundaria", "pregunta": "¿Dónde va el mechero?", "opciones": ["A un lado del tripié", "Debajo, al centro del triángulo", "Encima de la tela"], "correcta": 1, "porque": "La flama sube por el hueco y calienta el centro de la tela." },
-      { "nivel": "secundaria", "pregunta": "Apagaste hace un minuto. ¿Puedes tocar la tela?", "opciones": ["Sí, ya no hay flama", "No: sigue caliente aunque se vea igual", "Sí, si es rápido"], "correcta": 1, "porque": "El metal guarda el calor varios minutos y no cambia de color." }
+      { "nivel": "secundaria", "pregunta": "Apagaste hace un minuto. ¿Puedes tocar la tela?", "opciones": ["Sí, ya no hay flama", "No: sigue caliente aunque se vea igual", "Sí, si es rápido"], "correcta": 1, "porque": "El metal guarda el calor varios minutos y quema aunque ya no se vea rojo." }
     ],
     "retos": [
       { "id": "montaje", "nivel": "secundaria", "texto": "Arma el montaje para evaporar: todo en el mismo eje y en orden.", "condiciones": ["tela puesta antes que la cápsula", "descentrado <= 10", "mechero a menos de 10 mm del eje", "sin tocar nada caliente"], "tiempo_s": 90, "usa": ["capsula", "mechero"] }

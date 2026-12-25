@@ -94,7 +94,7 @@ let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa",
 const cambio = () => { sucio = true; };
 
 const VISTAS = {
-  completa: { t: [0, 0.116, 0.005], d: [0.85, 0.55, 1], tam: 0.157 },   // 24 dic: un poco más arriba, la esquina de la base tocaba la pista. §14: el instrumento llena la franja libre (antes 0.18: se veía chico junto al microscopio)
+  completa: { t: [0, 0.125, 0.005], d: [0.85, 0.55, 1], tam: 0.155 },   // §14: el instrumento llena la franja libre (antes 0.18: se veía chico junto al microscopio)
   enfoque: { t: [0.03, 0.16, -0.035], d: [1, 0.35, 0.45], tam: 0.08 },
   oculares: { t: [0, 0.2, 0.07], d: [0.35, 0.55, 1], tam: 0.08 },
   platina: { t: [0, 0.05, 0.02], d: [0.25, 1.1, 1], tam: 0.08 },
@@ -248,7 +248,7 @@ function actualizarModelo() {
   partes.estereo_anillo_dioptrias.quaternion.copy(BASE.estereo_anillo_dioptrias.q).multiply(new THREE.Quaternion().setFromAxisAngle(EJE_OCULAR, E.dioptria / 5 * 2.6));
   partes.estereo_platina.rotation.x = E.placaGiro;
   for (const [n, on] of [["estereo_luz_arriba", E.luz_arriba], ["estereo_luz_abajo", E.luz_abajo]]) mats[n]?.color.copy(on ? LED_ON : LED_OFF);
-  if (mats.placa) mats.placa.uniforms.uColor.value.set({ blanca: "#f3f5f8", negra: "#26272c", cristal: E.luz_abajo ? LUZ_ABAJO : "#c9d3d6" }[E.placa]);
+  if (mats.placa) mats.placa.uniforms.uColor.value.set({ blanca: "#f4f1e8", negra: "#26272c", cristal: E.luz_abajo ? LUZ_ABAJO : "#c9d3d6" }[E.placa]);
   for (const [n, on] of [["estereo_interruptor_arriba", E.luz_arriba], ["estereo_interruptor_abajo", E.luz_abajo]])
     partes[n].position.z = BASE[n].p.z - (on ? 0.0012 : 0);
   for (const n of ["estereo_pinza_der", "estereo_pinza_izq"]) partes[n].rotation.z = E.pinzas ? (n.endsWith("der") ? -0.18 : 0.18) : 0;
@@ -330,7 +330,7 @@ const CAMPO_EL = $("campo"), cg = contexto2d(CAMPO_EL, true);
 const ojoIzq = lienzoBlando(8), ojoDer = lienzoBlando(8);
 const capa = lienzoBlando(8);
 let ladoOjo = 0, pintadas = 0;                                     // pintadas: campos completos (las pruebas esperan uno nuevo)
-const FONDO = { blanca: "#eceff3", negra: "#141418", cristal: "#5d6366" };
+const FONDO = { blanca: "#efece3", negra: "#141418", cristal: "#5d6366" };
 function pintarCampo() {
   const r = CAMPO_EL.getBoundingClientRect(), dpr = CAL.dprCampo();   // máximo 2 px por px de CSS (1 en calidad ligera)
   const W = Math.round((r.width || 640) * dpr), H = Math.round((r.height || 440) * dpr);
@@ -791,7 +791,7 @@ function creditoCorto() {                       // bajo el campo: «Foto real: a
   if (!FOTO.lista) return;
   const fs = Object.entries(FOTO.lista).filter(([k]) => k.startsWith(E.muestra + "-"));
   const pr = FOTO.lista[E.muestra + "-campo"];
-  $("o-texturas").textContent = pr ? `Foto real: ${pr.autor_corto} (${pr.licencia.replace(/ \(.+\)$/, "")}) · ver crédito` : fs.length ? "Ver foto real" : "";
+  $("o-texturas").textContent = pr ? `Foto real: ${pr.autor_corto} (${pr.licencia}) · ver crédito` : fs.length ? "Ver foto real" : "";
 }
 
 // ---------------------------------------------------------------- UI y ciclo

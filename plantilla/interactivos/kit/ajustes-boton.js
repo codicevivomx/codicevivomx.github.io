@@ -6,7 +6,7 @@
 //   · página que ya tiene su botón de Ajustes (crearAjustes) o ningún lugar: no se pone nada.
 // La pantalla (kit/ajustes-pantalla.js y su hoja) se baja hasta que se toca el botón: no pesa al abrir la pieza.
 // Abre en «Mano y sonido» con el volumen a la vista: callar la pieza es un toque y deslizar.
-const ICONO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h7.6M17.4 8H20M4 16h2.6M12.4 16H20"/><circle cx="14.5" cy="8" r="2.6"/><circle cx="9.5" cy="16" r="2.6"/></svg>';
+const ICONO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="13" cy="17" r="2" /></svg>';
 
 /** @type {Promise<any> | null} */
 let pantalla = null;

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1216">
+<title>Amoxtli · Laboratorio de ciencias</title>
+<meta name="description" content="Un laboratorio de ciencias para secundaria que se usa con las manos, sin instalar nada y sin registro.">
+<link rel="icon" href="../biblioteca/icono-amoxtli.png" type="image/png">
+<link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../interfaz/piezas.css">
+<link rel="stylesheet" href="pagina.css">
+<script src="textos.js"></script>
+<script type="importmap">
+{ "imports": { "three": "../interactivos/microscopio-demo/vendor/three.module.min.js", "three/addons/": "../interactivos/microscopio-demo/vendor/addons/" } }
+</script>
+<!-- armado:inicio entrada="pagina.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
+<link rel="modulepreload" href="armado/pagina.js">
+<link rel="modulepreload" href="armado/parte-VKSAZFY6.js">
+<script type="module">import(/[?&]fuente\b/.test(location.search) ? "./pagina.js" : "./armado/pagina.js");</script>
+<!-- armado:fin -->
+</head>
+<body>
+<main class="viaje ax" id="viaje" data-tema="oscuro">
+<div class="inicio" id="inicio">
+  <img id="foto" alt="" hidden><canvas id="lienzo" aria-hidden="true"></canvas>
+  <script>/* quien ya vino hoy ve de inmediato la portada armada: es una foto que guardó su propio aparato, mientras llega el 3D */
+  try { (function (g, f) { if (g && g.foto && g.veces && g.dia === new Date().toDateString() && g.w === innerWidth && Math.abs(g.h - innerHeight) < 3 && !/[?&]prueba/.test(location.search) && !matchMedia("(prefers-reduced-motion: reduce)").matches) { f.onload = function () { performance.mark("foto"); }; f.src = g.foto; f.hidden = false; } })(JSON.parse(localStorage.getItem("amoxtli-portada")), document.getElementById("foto")); } catch (e) { /* sin foto: espera al 3D */ }</script>
+  <span class="marca sobre" aria-hidden="true"></span>
+  <div class="capa" id="capa">
+    <h1 data-texto="titulo"></h1>
+    <div class="mandos sobre" id="mandos" hidden>
+      <button type="button" id="pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M9 6v12M15 6v12"/><path class="i-seguir" d="M8 5.5v13L18.5 12z"/></svg></button>
+      <button type="button" id="sonido" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10v4h3l4.5 3.6V6.4L7.5 10z"/><g class="i-ondas"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><circle class="pt" cx="19.5" cy="12" r="1.55"/></g><path class="i-mudo" d="M16 9.8l4.4 4.4M20.4 9.8 16 14.2"/></svg></button>
+    </div>
+    <button type="button" class="boton sobre" id="completa" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 8.6A7.6 7.6 0 1 0 19.6 12M19.4 4.4v4.4H15"/><circle class="pt" cx="12" cy="12" r="1.55"/></svg><span data-texto="completa"></span></button>
+    <div class="escenario" id="escenario"><p class="nombre sobre" id="nombre" aria-hidden="true"></p><a class="nombre sobre historia" id="historia" href="../../historia/tenochtitlan/pagina/" data-mundo="templo" data-texto="historia"></a></div>
+    <div class="hojas">
+      <section class="hoja" id="hoja-inicio"><h2 data-texto="frase"></h2><p data-texto="informacion"></p>
+        <nav class="entradas" id="entradas"><a class="boton sobre" href="../interactivos/microscopio-demo/" data-mundo="microscopio" data-texto="celula"></a><a class="boton sobre" href="../interactivos/mechero/" data-mundo="mechero" data-texto="flama"></a><a class="boton sobre" href="../../historia/tenochtitlan/pagina/" data-mundo="templo" data-texto="tenochtitlan"></a></nav></section>
+      <section class="hoja ax" id="hoja-salon" data-tema="claro" inert><div class="superficie"><div><h2 data-texto="salonFrase"></h2><p data-texto="salonInformacion"></p></div><ol id="indicaciones"></ol></div></section>
+    </div>
+    <div class="acciones">
+      <a class="boton principal entrar" href="../biblioteca/" data-texto="boton">Entrar al laboratorio</a>
+      <button type="button" class="boton sobre paso" id="paso" hidden><span class="rotulo" aria-hidden="true"><span class="ida" data-texto="verSalon"></span><span class="vuelta" data-texto="volver"></span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 11.5 12 18l6.5-6.5"/><circle class="pt" cx="12" cy="6.5" r="1.55"/></svg></button>
+    </div>
+  </div>
+</div>
+</main>
+<div class="mundo" id="mundo" aria-hidden="true"></div>
+<div class="ax" data-tema="claro"><dialog class="dialogo superficie" id="espera" aria-labelledby="espera-t"><h2 class="tit" id="espera-t"></h2><p id="espera-p" data-texto="noAbreAyuda"></p><div class="barra-pie"><button type="button" class="boton" id="espera-no" data-texto="volver"></button><button type="button" class="boton principal" id="espera-si" data-texto="intentar"></button></div></dialog></div>
+<script>document.querySelectorAll("[data-texto]").forEach(function (e) { e.textContent = TEXTOS[e.dataset.texto]; });
+document.getElementById("entradas").setAttribute("aria-label", TEXTOS.entradas);
+TEXTOS.indicaciones.forEach(function (t) { document.getElementById("indicaciones").appendChild(document.createElement("li")).textContent = t; });</script>
+</body>
+</html>

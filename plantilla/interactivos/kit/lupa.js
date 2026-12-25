@@ -16,7 +16,7 @@ const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function crearLupa({ contenedor, titulo = "", etiqueta = titulo, min = 0, max = 10, ventana = 1.2, menor = 0.1, media = 0.5, mayor = 1, unidad = "",
   valor, alMover = null, pasoTecla = menor, arrastre = "escala", dibujar = null,
-  colores = { tinta: "#0d1015", regla: "#cbd3df", marca: "#2f4bff", titulo: "#465160" } }) {
+  colores = { tinta: "#1c2333", regla: "#d9d7d0", marca: "#d9694f", titulo: "#3d4558" } }) {
   const el = document.createElement("canvas");
   el.className = "kit-lupa"; el.hidden = true;
   el.setAttribute("role", alMover ? "slider" : "img"); el.setAttribute("aria-label", etiqueta);

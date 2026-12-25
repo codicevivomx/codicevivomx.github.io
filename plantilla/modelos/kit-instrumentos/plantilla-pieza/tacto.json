@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "pieza": "__ID__",
+  "nota": "Maitl: lo que se agarra en __NOMBRE__. El control lleva el mismo id que su variable del estado. El recorrido es DE EJEMPLO: cámbialo por el del aparato real.",
+  "controles": [
+    { "id": "__CONTROL__", "tipo": "giro", "min": __MIN__, "max": __MAX__, "topes": "duros", "friccion": 1 }
+  ]
+}

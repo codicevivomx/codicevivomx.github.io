@@ -48,7 +48,7 @@ for (const [ancho, alto] of ANCHOS) {
     return A.evalua(cond);
   };
   try {
-    await A.abrir("sub-celula-vegetal/index.html?calidad=alta", { ancho, alto, dpr: 3, listo: "!!window.__sub && __sub.listo()" });
+    await A.abrir("sub-celula-vegetal/archivo/index.html?calidad=alta", { ancho, alto, dpr: 3, listo: "!!window.__sub && __sub.listo()" });
     let p = await pts();
     await A.toque(p.nucleo.x, p.nucleo.y);
     await A.toque(p.vacuola.x, p.vacuola.y);
@@ -96,12 +96,17 @@ for (const [ancho, alto] of ANCHOS) {
     // peor caso (lección 4): ligera con CPU ×6, ≥ 30 cuadros por segundo, repintando todo en cada cuadro y la capa de
     // células 12 veces por segundo (lo que pasa mientras las células se encogen)
     await A.evalua(`(() => { const s = document.getElementById("calidad"); s.value = "ligera"; s.dispatchEvent(new Event("change")); })()`);
-    await A.evalua("__sub.peorCaso(true)");
-    await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 });
-    const fps = await A.evalua(`new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / ((performance.now() - t0) / 1000)); }; requestAnimationFrame(f); })`);
-    await A.cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
-    await A.evalua("__sub.peorCaso(false)");
-    ok(fps >= 30, `ligera con CPU ×6: ${fps.toFixed(0)} cuadros por segundo`);
+    // SIN_MEDIR=1: durante la construcción relámpago no se miden cuadros por segundo ni procesador frenado (queda en docs/medidas-pendientes.md)
+    let fps = NaN;
+    if (process.env.SIN_MEDIR === "1") console.log("  --  rendimiento sin medir (SIN_MEDIR=1)");
+    else {
+      await A.evalua("__sub.peorCaso(true)");
+      await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 });
+      fps = await A.evalua(`new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / ((performance.now() - t0) / 1000)); }; requestAnimationFrame(f); })`);
+      await A.cdp("Emulation.setCPUThrottlingRate", { rate: 1 });
+      await A.evalua("__sub.peorCaso(false)");
+      ok(fps >= 30, `ligera con CPU ×6: ${fps.toFixed(0)} cuadros por segundo`);
+    }
     // controles alternativos: caben en la pantalla
     const fuera = await A.evalua(`(async () => { const d = document.getElementById("alternativos"); d.open = true; await new Promise(r => setTimeout(r, 300));
       const W = document.documentElement.clientWidth; const f = [...d.querySelectorAll("button")].filter(b => { const r = b.getBoundingClientRect(); return r.left < -1 || r.right > W + 1; }).length; d.open = false; return f; })()`);

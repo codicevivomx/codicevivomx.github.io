@@ -4,38 +4,37 @@
 
 /* portada: la pregunta de ciencia y los procesos del programa (lección 7) */
 .portada .pregunta { font-weight: 700; }
-.sep-procesos { margin: 6px 0 10px; font: 13px/1.4 var(--ui); color: var(--tinta-2); }
-.sep-procesos summary { cursor: pointer; font-weight: 600; color: var(--anil); }
+.sep-procesos { margin: 6px 0 10px; font: var(--t-chica)/1.4 var(--ui); color: var(--tinta-2); }
+.sep-procesos summary { display: flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
 .sep-procesos p { margin: 6px 0 0; }
-.sep-procesos .nota { font-size: 12px; color: var(--tinta-3); }
+.sep-procesos .nota { font-size: var(--t-chica); }
 
 /* «Controles alternativos» (derecha), debajo de las vistas */
 .m-alternativos { position: absolute; top: calc(var(--arriba) + 178px); right: 10px; z-index: 4; color: var(--tinta); }
-.m-alternativos summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 36px;
-  padding: 6px 14px; border-radius: 999px; font: 600 13px var(--ui); background: var(--papel); border: 1px solid var(--linea);
-  color: var(--tinta-2); box-shadow: var(--sombra); }
+.m-alternativos summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px;
+  padding: 0 12px; border-radius: var(--r-control); font: 600 var(--t-chica) var(--ui); background: var(--v-denso); border: 0;
+  color: var(--v-tinta); box-shadow: var(--v-sombra); }
 .m-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; left: auto; bottom: auto; transform: none;
-  width: min(78vw, 300px); max-height: 56vh; overflow: auto; background: var(--papel); border-color: var(--linea); box-shadow: var(--sombra); }
+  width: min(78vw, 300px); max-height: 56vh; overflow: auto; background: var(--hoja); border-color: var(--raya); border-radius: var(--r-tarjeta); box-shadow: none; }
 .m-alternativos .boton { width: 100%; }
 .m-alternativos .boton:disabled { opacity: .45; }
-.m-pesa { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px; border-radius: 14px;
-  background: var(--papel); border: 1px solid var(--linea); color: var(--tinta); }
-.m-pesa button { width: 44px; height: 40px; border: 0; border-radius: 10px; background: var(--anil-suave); color: var(--anil); font: 700 18px var(--ui); cursor: pointer; }
-.m-pesa span { text-align: center; font: 700 12px/1.2 var(--ui); }
+.m-pesa { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px; border-radius: var(--r-control);
+  background: var(--hoja-2); color: var(--tinta); }
+.m-pesa button { width: 44px; height: 44px; border: 0; border-radius: var(--r-chico); background: var(--hoja-3); color: var(--tinta); font: 700 18px var(--ui); cursor: pointer; }
+.m-pesa span { text-align: center; font: 700 var(--t-chica)/1.2 var(--ui); }
 .escena.enfoque .m-alternativos { display: none; }
 
 /* los tres brazos de la balanza: lo que marca cada pesa (abajo a la izquierda, en la fila de «Controles alternativos») */
-.brazos { position: absolute; left: 10px; bottom: calc(var(--abajo) + 86px); z-index: 4; margin: 0; padding: 6px 12px; border-radius: 12px;
-  background: var(--papel); border: 1px solid var(--linea); box-shadow: var(--sombra); color: var(--tinta); font: 600 14px var(--ui);
+.brazos { position: absolute; left: 10px; bottom: calc(var(--abajo) + 86px); z-index: 4; margin: 0; padding: 6px 12px; border-radius: var(--r-chico);
+  background: var(--hoja); border: 1px solid var(--raya); color: var(--tinta); font: 600 var(--t-chica) var(--ui);
   font-variant-numeric: tabular-nums; pointer-events: none; max-width: calc(100% - 196px); }
-.brazos span { color: var(--tinta-3); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-.brazos b { color: var(--anil); }
-.brazos i { display: block; font: 500 12px var(--ui); color: var(--tinta-2); }
-.brazos.tiembla i { color: var(--coral); }
+.brazos span { color: var(--tinta-2); }
+.brazos i { display: block; font: 500 var(--t-chica) var(--ui); color: var(--tinta-2); }
+.brazos.tiembla i { color: var(--otra); }
 
 /* consecuencia de un error grave (cápsula rota): la escena se apaga un momento */
 .escena.rota::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-  box-shadow: inset 0 0 70px 20px rgba(160, 40, 40, .45); animation: rota 1.2s ease-out forwards; }
+  box-shadow: inset 0 0 70px 20px color-mix(in srgb, var(--peligro) 45%, transparent); animation: rota 1.2s ease-out forwards; }
 @keyframes rota { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .escena.rota::after { animation-duration: .01s; } }
 
@@ -44,21 +43,40 @@
 .escena:has(#pasos:not([hidden])) .m-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
 .escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) .m-alternativos { display: none; }
 
+/* 23 dic: en PC, con Guíame, quedaba encima de «Resumen». Va arriba de las dos filas de botones del panel */
+@media (min-aspect-ratio: 1/1) {
+  .escena:has(#pasos:not([hidden])) .m-alternativos { bottom: 200px; }
+  .escena:has(#pasos:not([hidden])):has(.cv-porque.abierto) .m-alternativos { visibility: hidden; }
+  .m-alternativos[open] .mandos { max-height: calc(100vh - 410px); overflow: auto; }   /* abierto, tampoco tapa esos botones */
+}
+/* proyector: lo propio de la página crece como lo del kit, y el botón baja porque ahí las vistas ocupan más */
+@media (min-width: 1600px) {
+  body.separacion { --t-chica: 20px; }
+  .m-alternativos { top: 222px; }
+  .m-alternativos summary { min-height: 56px; padding: 0 18px; }
+  .m-alternativos[open] .mandos { width: 400px; max-height: calc(100vh - 490px); }
+}
+/* 360 px: que quepan los dos de la fila */
+@media (max-width: 380px) { .m-alternativos summary { padding: 0 8px; } .brazos { max-width: calc(100% - 204px); } }
+
 /* 11 dic (Gato, en su cel): al dejar el dedo sobre un frasco el celular no debe seleccionar texto ni abrir su menú */
 .escena, .escena canvas { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
 /* la lectura de los brazos y la pista caían en el mismo lugar: con la lectura a la vista, la pista se quita */
 .escena:has(#brazos:not([hidden])) #pista { visibility: hidden; }
+/* 23 dic (Gato): el texto gris no se leía sobre el mechero. Lleva fondo de papel, como en la página del mechero */
+.separacion .pista { width: fit-content; max-width: calc(100% - 24px); box-sizing: border-box; margin-inline: auto; padding: 6px 10px; border-radius: var(--r-chico); color: var(--tinta-2); background: var(--v-denso); }
+#resumen-cuaderno { margin-bottom: 8px; }
 /* «Calidad» (15 dic): el interruptor de las manos holograma */
-.m-calidad { display: flex; flex-direction: column; gap: 4px; padding: 4px; font: 12px/1.3 var(--ui); }
-.m-calidad label { display: flex; align-items: center; gap: 8px; min-height: 40px; font: 600 14px var(--ui); cursor: pointer; }
-.m-calidad input { width: 20px; height: 20px; accent-color: var(--anil); }
-.nivel-sel { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: rgba(127,127,127,.14); }
-.nivel-sel button { min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: 600 13px var(--ui); cursor: pointer; }
-.nivel-sel button[aria-pressed="true"] { background: #fff; color: #3A2716; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+.m-calidad { display: flex; flex-direction: column; gap: 4px; padding: 4px; font: var(--t-chica)/1.3 var(--ui); }
+.m-calidad label { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 600 var(--t-chica) var(--ui); cursor: pointer; }
+.m-calidad input { width: 20px; height: 20px; accent-color: var(--tinta); }
+.nivel-sel { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--r-control); background: var(--hoja-2); }
+.nivel-sel button { min-height: 44px; min-width: 44px; padding: 0 6px; border: 0; border-radius: var(--r-chico); background: transparent; color: inherit; font: 600 var(--t-chica) var(--ui); cursor: pointer; }
+.nivel-sel button[aria-pressed="true"] { background: var(--tinta); color: var(--tinta-reves); }
 .nivel-sel button.en-uso { text-decoration: underline; text-underline-offset: 3px; }
 .nivel-estado:empty { display: none; }
-.m-calidad select { min-height: 40px; padding: 0 8px; font: 600 14px var(--ui); border: 1px solid #c9c2b4; border-radius: 8px; background: #fff; }
+.m-calidad select { min-height: 44px; padding: 0 8px; font: 600 var(--t-chica) var(--ui); border: 1px solid var(--borde); border-radius: var(--r-chico); background: var(--hoja); color: var(--tinta); }
 
 /* 12:40 (Gato, en su cel): cerrado, el panel seguía maquetado y salía ~150 px por la derecha: la página quedaba más ancha
    que la pantalla y se desplazaba de lado. Cerrado no existe. */
@@ -70,9 +88,20 @@
 .escena .aviso button { pointer-events: auto; }
 .raspando .escena .aviso button { pointer-events: none; }   /* raspando, el aviso deja pasar el trazo (como en el mechero) */
 
-/* 16 dic (mono de A, 360 px): con la lista de los 45 pasos abierta, la lectura de los brazos y «Controles alternativos»
-   quedaban encima y la tarjeta bajaba hasta los botones. Nueve por fila (5 filas, no 8) y la tarjeta por encima. */
+/* 24 dic (Gato): las cuatro etapas y solo los pasos de una (prepararEtapas). El número sale de data-n: los pasos escondidos no
+   cuentan en counter(). Mismo dibujo que «Calidad» (.nivel-sel): lo elegido en tinta, la etapa de ahora subrayada */
+.separacion .paso-num[data-etapa]::before { content: attr(data-etapa) " · "; }
+.etapas { display: flex; width: 100%; margin: 0 0 6px; box-sizing: border-box; }
+.etapas button { flex: 1 1 auto; }
+.separacion .pasos-lista li { flex: 0 0 44px; box-sizing: border-box; height: 44px; padding: 0; line-height: 44px; font-size: 0; }
+.separacion .pasos-lista li::before { font-size: var(--t-chica); content: attr(data-n); }
+.separacion .pasos-lista li[data-estado="hecho"]::before { content: "✓"; }
+
+/* 16 dic (mono de A, 360 px): con la lista de pasos abierta, la lectura de los brazos y «Controles alternativos»
+   quedaban encima. La tarjeta va por encima y, en un cel bajito, la lista se desliza en vez de bajar hasta los botones. */
 @media (max-aspect-ratio: 1/1) {
   .separacion .pasos.desplegada { z-index: 5; }
-  .separacion .pasos-lista li { flex-basis: calc(100% / 9 - 4px); }
+  .separacion .pasos .etapas { display: none; width: calc(100% + 76px); }
+  .separacion .pasos.desplegada .etapas { display: flex; }
+  .separacion .pasos-lista { max-height: calc(100dvh - 470px); overflow-y: auto; }
 }

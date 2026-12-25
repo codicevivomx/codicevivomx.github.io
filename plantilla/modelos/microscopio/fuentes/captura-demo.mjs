@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
+import { rutaServida } from "../../kit-instrumentos/fuentes/ruta-servida.mjs";
 
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "microscopio-demo");
 // carril A (docs/metodo-paralelo.md): puerto 8001 y su propia carpeta temporal; PUERTO cambia el servidor (y el de Chrome)
@@ -28,8 +29,7 @@ const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "microscopio-demo-c
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json" };
 const srv = createServer((q, r) => {
-  const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = join(DEMO, "..", u);     // se sirve plantilla/interactivos/: la página en /microscopio-demo/ y el kit común en /kit/
+  const f = rutaServida(join(DEMO, ".."), q.url);     // se sirve plantilla/interactivos/: la página en /microscopio-demo/ y el kit común en /kit/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 4500000);   // 75 min (con el grupo «blindaje»; antes 45): la suite completa (con «laminillas») pasa de 20
@@ -65,10 +65,14 @@ async function abrir(ancho, alto, movil, consulta, dpr = movil ? 2.625 : 1, tact
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: tactil, maxTouchPoints: tactil ? 5 : 1 });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/microscopio-demo/${conCalidad(consulta)}` });
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {            // hasta 2 min: en la máquina de GitHub 30 s a veces no alcanzaban y se probaba la página a medio cargar
     if (await evalua("!!document.getElementById('cargando') && (document.getElementById('cargando').hidden || !document.getElementById('portada').hidden)")) break;
     await w(500);
   }
+  // con ?captura=… la página quita «Cargando», pide las texturas y hasta entonces abre el ocular o la ficha. En una máquina lenta eso pasa de los 2 s:
+  // la prueba medía «Perillas» todavía oculto (0, 0) y tocaba la esquina (demo-2, corrida #352). Se espera a la vista que se pidió
+  const pide = /captura=(ocular|ficha)/.exec(consulta)?.[1];
+  for (let i = 0; pide && i < 240 && (await evalua(`document.getElementById("${pide}").hidden`)); i++) await w(250);
   await w(2000);
 }
 async function vista(ancho, alto, movil, consulta, archivo) { await abrir(ancho, alto, movil, consulta); await foto(archivo); }
@@ -371,7 +375,9 @@ if (va("muestras")) {
   await evalua("__demo.abrirOcular(true)"); await w(400);
   await tocarCajon("cebolla");
   for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "normal"; i++) await w(300);
-  await w(300);
+  // el aviso llega un momento después de salir del ocular (y dura 4 s): se espera a verlo, no 300 ms
+  const dice = async (re) => { for (let i = 0; i < 30 && !re.test(await evalua("document.getElementById(\"paso-nota\").textContent + document.getElementById(\"aviso-texto\").textContent")); i++) await w(100); };
+  await dice(/Cambia la laminilla/);
   const g1 = JSON.parse(await evalua("JSON.stringify({ modo: __demo.modo(), pendiente: __demo.E.pendiente, nota: document.getElementById(\"paso-nota\").textContent + document.getElementById(\"aviso-texto\").textContent, pista: __demo.guia() })"));
   res.push({ prueba: "Guíame en el ocular: sale y avisa «Cambia la laminilla»", ...g1, ok: g1.modo === "normal" && g1.pendiente === "cebolla" && /Cambia la laminilla/.test(g1.nota) && g1.pista === "pinza" });
   await evalua("__demo.quitarLaminilla()"); await w(200); await evalua("__demo.ponerLaminilla()");
@@ -381,7 +387,7 @@ if (va("muestras")) {
   await evalua("__demo.quitarLaminilla()"); await w(400);
   await tocarEl("#o-poner-lam");
   for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "normal"; i++) await w(300);
-  await w(300);
+  await dice(/Pon la laminilla/);
   const g2 = JSON.parse(await evalua("JSON.stringify({ modo: __demo.modo(), nota: document.getElementById(\"paso-nota\").textContent, lam: __demo.E.laminilla })"));
   await evalua("__demo.ponerLaminilla()");
   for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "ocular"; i++) await w(300);
@@ -667,7 +673,7 @@ if (va("usabilidad")) {
   MOVIL = true;
   const centro = async (sel) => JSON.parse(await evalua(`JSON.stringify((() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })())`));
   const tocarSel = async (sel) => { await evalua(`document.querySelector(${JSON.stringify(sel)})?.scrollIntoView({ block: "nearest" })`); const c = await centro(sel); await toque(c.x, c.y); };   // el cajón es largo: se trae a la vista lo que se toca
-  // §12 Guíame en cel (412 px): hoja compacta sobre los botones (hasta 3 renglones, «Pasos» despliega la cuadrícula), pastilla al
+  // §12 Guíame en cel (412 px): tarjeta compacta (2 renglones, barra «n/12» que despliega la cuadrícula), pastilla al
   // minimizar, y en los 13 pasos la tarjeta no tapa el control guiado ni su flecha
   {
     await abrir(412, 915, true, "index.html?captura=inicio"); await camaraQuieta();
@@ -680,8 +686,8 @@ if (va("usabilidad")) {
     const desp = await evalua("document.getElementById(\"pasos-lista\").getBoundingClientRect().height");
     await foto("cel-guia-desplegada.png");
     await tocarSel("#pasos-barra"); await w(300);
-    res.push({ prueba: "Guíame cel: hoja compacta (≤ 3 renglones, «Pasos» despliega los 13 pasos)", ...comp, desplegada: desp,
-      ok: comp.renglones <= 3 && comp.lista === 0 && comp.barra === "1/13" && desp > 20 && comp.alto < 190 });
+    res.push({ prueba: "Guíame cel: tarjeta compacta (≤ 2 renglones, barra «1/13» que despliega los 13 pasos)", ...comp, desplegada: desp,
+      ok: comp.renglones <= 2 && comp.lista === 0 && comp.barra === "1/13" && desp > 20 && comp.alto < 150 });
     await tocarSel("#pasos-min"); await w(300);
     const mini = JSON.parse(await evalua(`JSON.stringify({ pastilla: document.getElementById("pasos-pastilla").textContent, alto: Math.round(document.getElementById("pasos").getBoundingClientRect().height), mini: __demo.tarjeta().mini })`));
     await foto("cel-guia-pastilla.png");
@@ -715,11 +721,11 @@ if (va("usabilidad")) {
         return { paso: __demo.tarjeta().paso, ctl, flecha: !f.hidden, lado: __demo.tarjeta().lado, mini: __demo.tarjeta().mini, choca,
           enPantalla: !g || (g.top > 0 && g.bottom < innerHeight) }; })())`));
       pasos.push(r);
-      if (r.choca || r.lado !== "abajo" || r.mini) await foto(`cel-guia-paso-${k + 1}.png`);
+      if (r.choca || r.lado !== "arriba" || r.mini) await foto(`cel-guia-paso-${k + 1}.png`);
     }
     res.push({ prueba: "Guíame cel 412 px: en los 13 pasos la tarjeta no tapa el control guiado ni su flecha", pasos: pasos.map((r, k) => `${k + 1}:${r.ctl || "-"}${r.flecha ? "↗" : ""}/${r.lado}${r.mini ? "·mini" : ""}${r.choca ? "·TAPA" : ""}`).join(" "),
       ok: pasos.every((r, k) => r.paso === k && !r.choca && r.enPantalla) });
-    // si la tarjeta le cae encima al control guiado, se va arriba; si ahí también, pastilla. El encuadre (§12)
+    // si la tarjeta le cae encima al control guiado, se va al borde de abajo; si ahí también, pastilla. El encuadre (§12)
     // casi siempre lo evita solo, así que aquí el choque se simula: la flecha dice estar donde está la tarjeta.
     const choque = async (fija) => {
       await evalua(`(() => { const E = __demo.E; E.luz = true; __demo.cambio(); })()`); await w(300);
@@ -731,19 +737,18 @@ if (va("usabilidad")) {
       return { lado: r.lado, mini: r.mini };
     };
     const c1 = await choque(true);
-    await foto("cel-guia-choque-arriba.png");
+    await foto("cel-guia-choque-abajo.png");
     const c2 = await choque(false);
     await foto("cel-guia-choque-pastilla.png");
     await evalua("delete document.getElementById(\"flecha-n\").getBoundingClientRect");
-    res.push({ prueba: "Guíame cel: si tapa el control se va arriba; si arriba también, se vuelve pastilla", arriba: c1, ambos: c2,
-      ok: c1.lado === "arriba" && !c1.mini && c2.mini });
-    // PC (interfaz 1.0): una franja al pie de la escena, sin tapar la hoja de la derecha; «Pasos» despliega la cuadrícula
+    res.push({ prueba: "Guíame cel: si tapa el control se va abajo; si abajo también, se vuelve pastilla", abajo: c1, ambos: c2,
+      ok: c1.lado === "abajo" && !c1.mini && c2.mini });
+    // PC sin cambios: sin barra, sin minimizar, con la cuadrícula de pasos a la vista
     await abrir(1280, 720, false, "index.html?captura=inicio"); await w(500);
     await evalua("document.getElementById(\"b-guia\").click()"); await w(500);
-    await evalua("document.getElementById(\"pasos-barra\").click()"); await w(300);
-    const pc = JSON.parse(await evalua(`JSON.stringify((() => { const q = document.getElementById("pasos").getBoundingClientRect(), a = document.querySelector(".acciones").getBoundingClientRect();
-      return { pie: Math.round(innerHeight - q.bottom), hueco: Math.round(a.left - q.right), lista: document.getElementById("pasos-lista").getBoundingClientRect().height, ancho: Math.round(q.width) }; })())`));
-    res.push({ prueba: "Guíame en PC: franja al pie, junto a la hoja de la derecha, y «Pasos» despliega la cuadrícula", ...pc, ok: pc.pie === 0 && pc.hueco >= 0 && pc.lista > 20 && pc.ancho > 600 });
+    const pc = JSON.parse(await evalua(`JSON.stringify({ barra: getComputedStyle(document.getElementById("pasos-barra")).display, min: getComputedStyle(document.getElementById("pasos-min")).display,
+      lista: document.getElementById("pasos-lista").getBoundingClientRect().height, ancho: Math.round(document.getElementById("pasos").getBoundingClientRect().width) })`));
+    res.push({ prueba: "Guíame en PC sin cambios (cuadrícula visible, sin barra ni minimizar)", ...pc, ok: pc.barra === "none" && pc.min === "none" && pc.lista > 20 });
     await evalua("document.getElementById(\"b-guia\").click()"); await w(300);
   }
   const inicio = async () => JSON.parse(await evalua(`JSON.stringify({ rev: __demo.E.rev, revVis: __demo.E.revVis, luz: __demo.E.luz, platina: __demo.E.platina, estado: document.getElementById("estado").textContent,
@@ -871,6 +876,7 @@ if (va("alternativos")) {
     await abrir(ancho, alto, movil, "index.html?captura=ocular-lejos");
     const sm = await centroEl("#alternativos summary");
     await toque(sm.x, sm.y);                                                     // clic real (mouse en PC, dedo en cel)
+    for (let i = 0; i < 40 && !(await evalua('document.getElementById("alternativos").open')); i++) await w(500);      // en una máquina lenta el clic tarda en atenderse
     const pa = await panel();
     res.push({ prueba: `${pre}: alternativos se abre visible y encima`, ...pa, ok: pa.abierto && pa.dentro && pa.encima });
     await foto(`${pre}-alternativos-abierto.png`);
@@ -1161,7 +1167,7 @@ if (va("laminillas")) {
       const reto = JSON.parse(await evalua(`JSON.stringify((() => { const d = document.querySelector('[data-guia=${m}]'), p = d.querySelector('.reto-porque');
         return { res: [...d.querySelectorAll('.reto-op')].map((b) => b.dataset.res || ""), porque: p.hidden ? null : p.textContent, renglones: p.hidden ? 0 : Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)) }; })())`));
       res.push({ prueba: `guía ${m} ${movil ? "cel" : "PC"} ${tema}`, ...info, reto,
-        ok: info.tarjetas.join("|") === "Qué es|Qué buscar|Truco|Error común|Mini reto" && info.vacias === 0 && info.renglones.every((n) => n <= 3) && reto.res.includes("bien") && reto.res.includes("mal") && !!reto.porque && reto.renglones <= 3 });   // 23 dic: con la interfaz 1.0 la letra es de 15 px (antes 13.5) y cabe en tres renglones
+        ok: info.tarjetas.join("|") === "Qué es|Qué buscar|Truco|Error común|Mini reto" && info.vacias === 0 && info.renglones.every((n) => n <= 2) && reto.res.includes("bien") && reto.res.includes("mal") && !!reto.porque && reto.renglones <= 2 });
       if (m === "cebolla") await foto(`${movil ? "cel" : "pc"}-guia-cebolla${tema === "#b" ? "-b" : ""}.png`);
       if (["yogur", "maguey"].includes(m) && tema === "#a") await foto(`${movil ? "cel" : "pc"}-guia-${m}.png`);
     }

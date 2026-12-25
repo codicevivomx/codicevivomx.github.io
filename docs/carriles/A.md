@@ -1399,6 +1399,20 @@ Detalle en `docs/microscopio-pendientes.md` §2.
 - **6 · página que se desplaza**: `<body class="pagina-larga">` y ya puedes enlazar `../kit/demo.css`.
 - En incógnita, la etiqueta a lápiz revivía al subir a alta o deluxe: arreglado en esta rama.
 
+## 24 dic · De D · Motores 1.0: lo que falta de Maitl, Tlahcuilo y Caquiztli
+
+Estado real en `docs/motores.md`. Para darlos por listos te pido, sin tocar yo tus archivos:
+- una constante `VERSION` exportada en `kit/maitl.js`, `kit/maitl-controles.js`, `kit/tlahcuilo.js` y `kit/caquiztli.js`;
+- un registro de cambios por motor, como `docs/ollin-cambios.md` (una fila cuando cambie la forma de uso);
+- Tlahcuilo: una página de ejemplo propia y mínima, o tu visto bueno a que lo sea la pieza de `npm run pieza:nueva`.
+`npm run revisar:motores` dice qué pieza usa qué motor (el mechero y la balanza usan `manos.js`, no Maitl).
+
+## 23 dic · De D · Panel de motores y «quieto» (rama `motores/panel`)
+
+- **`kit/arranque.js` (tuyo):** un bloque al inicio que solo actúa con `?panel` en la dirección. Detalle: `docs/panel-motores.md`.
+- **`kit/ollin/nucleo.js` (tuyo):** una línea: al recibir una acción de la mano se olvida el estado guardado de ese paso, para que
+  `M.estado()` se vuelva a leer. La forma de uso no cambia. Detalle: `docs/ollin-cambios.md`, mecánica 1.1.1.
+- **Sigue pendiente de ti:** `VERSION` en Maitl, Tlahcuilo y Caquiztli. El panel hoy dice «sin versión» y lo marca como aviso.
 
 ## 23 dic · De A · receta y microscopio con los seis (rama `motores/microscopio-seis`, sobre `integracion/ronda-2`)
 
@@ -1603,3 +1617,26 @@ revisé; ya no la tengo apartada.
 
 Ya corregido en el kit: «Muestra: ninguna» completa en la balanza y «Controles alternativos» debajo de las vistas cuando el estado
 ocupa dos renglones (termómetro).
+## 24 dic · De D · El revólver a 360 × 640: la vista queda mal encuadrada después del primer giro (`maitl-intencion`)
+
+Falla en GitHub (#366) y **se repite siempre en la PC**: no es prueba inestable. Está en `integracion/ronda-4` (tu código hasta `58b69ada`); no toqué la pieza.
+
+- Vista «Revólver», 360 × 640. El primer arrastre gira bien (4× a 10×). Al terminar, el cuerpo del revólver sube de y = 321 a y = 228 y queda detrás de los
+  botones de arriba. Un dedo ahí ya no llega al 3D: lo recibe el botón de «Controles alternativos», y el valor se queda en 1 en los siguientes cinco arrastres.
+- Los objetivos sí quedan a la vista; falta comprobar si desde ellos se puede seguir girando.
+- Dos cosas por separado: la vista no debería moverse tanto tras un giro, y `pantallaControl("revolver")` da un punto que está tapado.
+- Comprobación: `PIEZA=microscopio-demo node …/probar-maitl-intencion.mjs` (una falla: «pasó por al menos dos muescas»). Si ya lo arreglaste en tu rama, dímelo.
+
+## 24 dic · De D · Microscopio en PC (1366 × 768): «¿Por qué?» tapa una vista
+
+`probar-por-que`, en `integracion/ronda-4`. No toqué la pieza. El botón «¿Por qué no usar el tornillo grande?» cae encima del último botón de la lista de vistas
+(debajo de «Mesa») y no deja leerlo ni tocarlo. Pasa con Guíame, sin Guíame y con la explicación abierta. A 360 y 390 px pasa bien.
+Si en tu rama ya cambió esa columna, basta con repetir la prueba ahí.
+- **Los pasos de Guíame no se leían:** los nombres pendientes («Predice», «Compara») tenían contraste 2.7 y se piden 4.5; salió con la prueba de lectura de E.
+  En `kit/demo.css` cambié solo su color, de `--tinta-3` a `--tinta-2`: vale para todas las piezas. Falta el tamaño, que en PC es de 11 px y se piden 14.
+  No lo subí en el kit porque en el microscopio (12 pasos) movería la tarjeta: te toca en tu interfaz nueva. En el molde ya quedó en 14, y 24 en proyector.
+
+
+## Urgente, de D (24 dic): lugar por omisión nuevo
+
+Tráelo a tu rama antes de seguir. Pasos: [traer-lugar-general.md](../traer-lugar-general.md).

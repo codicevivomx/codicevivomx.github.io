@@ -1,0 +1,136 @@
+// Kit · el molde por dentro (docs/molde.md). Convierte los DATOS de una pieza en una pieza que abre. No decide cómo se ve:
+// busca ganchos en la página y los llena; si un gancho no está, esa parte no se muestra y lo demás sigue.
+//
+//   crearPieza({ id: "mi-pieza", datos, motores: [conTlahcuilo(niveles), conMaitl(tacto), conOllin({ modulos, calibracion }), conCaquiztli(), conAmatl(), conTlamatini()] });
+//
+// Cada motor entra por su conector (kit/pieza/<motor>.js) y la pieza importa solo los que usa: una actividad de tarjetas no baja three.
+// Un conector es una función (P) => { nombre, y lo que necesite de: estado(), poner(id, v, motivo), control(c), tope(id), accion(id), evaluar(s),
+// momento(m), pausa(si), reinicio(), abre(), urge(), paso(ms), dibujar(t), listo (promesa), revisar() }. «propio.js» de una pieza es un conector más.
+//
+// Ganchos de la página: [data-accion="<id>"] botones · [data-lectura="<id>"] textos que cambian · input[data-control="<id>"] deslizadores ·
+// #lienzo #cargando #nivel-sel #nivel-estado (Tlahcuilo) · #pasos y lo de adentro (Guíame) · #barra (cuaderno y Ajustes) · #aviso.
+//
+// La regla: el estado (E) cambia en UN lugar, cambiar(). Lo que mide un aparato no se guarda: se lee de Ollin en estado().
+//
+// Un solo momento: lo que PASA (tocó el agua, topó con el fondo) se avisa una vez, con su fuerza, y todos responden en el mismo cuadro.
+//   P.momento({ que: "entra_al_agua", donde: "tubo1", fuerza: 0.7 })      lo dice quien lo sabe: Ollin y Maitl solos; una pieza, desde propio.js
+//   "momentos": { "entra_al_agua": { "suena": "solido.entra", "vibra": 14, "fuerte": 40 } }      «fuerte»: el dato de Ollin que ya es fuerza 1
+import { instalarAvisos, proteger, reportar } from "./aviso-error.js";
+import { crearAjustes } from "./ajustes-pantalla.js";
+import { leerDatos } from "./datos.js";
+import { compilar } from "./condicion.js";
+import { llenar } from "./pieza/datos.js";
+
+const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "minijuegos", "propio"];
+
+/** @param {{ id: string, datos: any, motores?: ((P: any) => any)[] }} o */
+export function crearPieza({ id, datos, motores = [] }) {
+  instalarAvisos(id);
+  const L = leerDatos(datos), E = { ...L.inicial }, problemas = /** @type {string[]} */ ([]);
+  const limites = Object.fromEntries((datos.variables || []).map((/** @type {any} */ v) => [v.id, v]));
+  /** @type {any[]} */ let conectores = [];
+  const cada = (/** @type {string} */ que, /** @type {any[]} */ ...a) => { for (const c of conectores) c[que]?.(...a); };
+  const $ = (/** @type {string} */ x) => /** @type {any} */ (document.getElementById(x));
+  let conCiclo = false, abierta = false, firma = "", pausada = false, vuelta = 0, antes = 0;
+  const MOMENTOS = datos.momentos || {}, COLA = /** @type {any[]} */ ([]);
+
+  const P = {
+    id, datos, L, E, problemas, $, llenar, motores: /** @type {Record<string, any>} */ ({}),
+    /** lo que ven Guíame, Tlamatini, la colección y las lecturas: E + lo que dice cada motor + las derivadas */
+    estado() { const s = { ...E }; for (const c of conectores) Object.assign(s, c.estado?.()); return L.derivar(s); },
+    /** EL ÚNICO lugar donde cambia el estado; quien quiera cambiarlo llama a poner() */
+    cambiar(/** @type {string} */ que, /** @type {any} */ v, motivo = "") {
+      const antes = E[que]; if (antes === v) return;
+      E[que] = v; cada("control", { id: que, v, antes, motivo });
+      if (!conCiclo) P.cambio();
+    },
+    /** pide un valor: si es de un control que se siente (Maitl), pasa por él; si no, se respeta su «min» y «max» */
+    poner(/** @type {string} */ que, /** @type {any} */ v, motivo = "") {
+      if (!(que in E)) { reportar(new Error(`«${que}» no está en "variables"`), "poner"); return; }
+      for (const c of conectores) if (c.poner?.(que, v, motivo)) return;
+      const { min = -Infinity, max = Infinity } = limites[que] || {};
+      P.cambiar(que, typeof v === "number" ? Math.min(max, Math.max(min, v)) : v, motivo);
+    },
+    /**
+     * Pasó algo: qué, dónde y con qué fuerza (0 a 1). Todos los motores lo reciben en este mismo cuadro y en el mismo orden; si al
+     * responder uno avisa otro momento, ese espera a que todos hayan oído el primero.
+     */
+    momento(/** @type {{ que: string, donde?: any, fuerza?: number }} */ { que, donde = "", fuerza = MOMENTOS[que]?.fuerza ?? 0.5 }) {
+      if (pausada) return;
+      COLA.push(Object.freeze({ que, donde, fuerza: fuerza > 0 ? Math.min(1, fuerza) : 0, cuando: performance.now(), datos: MOMENTOS[que] || {} }));
+      if (COLA.length > 1) return;
+      try { for (let k = 0; k < COLA.length && k < 32; k++) cada("momento", COLA[k]); } finally { COLA.length = 0; }      // 32: dos que se contestan sin fin no traban la página
+    },
+    /** todo se detiene donde está: ni avanza el tiempo, ni dibuja, ni suena. Al seguir, ese rato no existió para nadie */
+    pausar() { if (pausada) return; pausada = true; cancelAnimationFrame(vuelta); cada("pausa", true); },
+    seguir() { if (!pausada) return; pausada = false; antes = 0; cada("pausa", false); if (conCiclo && abierta) vuelta = requestAnimationFrame(ciclo); },
+    get enPausa() { return pausada; },
+    decir(/** @type {string} */ t) { const a = $("aviso"); if (a) a.textContent = t; },
+    /** algo pudo cambiar: se relee el estado y se avisa a quien lo mira, solo si de verdad cambió o si alguien cuenta el tiempo */
+    cambio(forzar = false) {
+      if (!abierta || pausada) return;
+      const s = P.estado(), f = Object.entries(s).map(([k, v]) => (k === "__t" ? "" : typeof v === "number" ? v.toFixed(4) : String(v))).join("|");
+      if (!forzar && f === firma && !conectores.some((c) => c.urge?.())) return;
+      firma = f;
+      for (const l of LECTURAS) {
+        const t = llenar((l.textos.find((/** @type {any} */ x) => x.f?.(s)) || l).texto, s);
+        for (const e of document.querySelectorAll(`[data-lectura="${l.id}"]`)) if (e.textContent !== t) e.textContent = t;
+      }
+      for (const e of /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll("input[data-control]"))) if (document.activeElement !== e) e.value = String(E[e.dataset.control || ""]);
+      cada("evaluar", s);
+    },
+    reiniciar() {
+      for (const v of datos.variables || []) P.poner(v.id, v.inicial, "reinicio");
+      cada("reinicio"); P.cambio(true);
+    },
+    /** lo que hace un botón: lo declara "acciones"; «reiniciar» ya existe */
+    hacer(/** @type {string} */ cual) {
+      const a = ACCIONES.get(cual);
+      if (cual === "reiniciar") P.reiniciar();
+      else if (a?.suma) P.poner(a.cambia, E[a.cambia] + a.suma);
+      else if (a?.pone) for (const [k, v] of Object.entries(a.pone)) P.poner(k, v);
+      if (a?.dice) P.decir(llenar(a.dice, P.estado()));
+      cada("accion", cual, a); P.cambio();
+    },
+    /** lo que la pieza trae mal, dicho en palabras. Vacío: todo se entendió y todo botón hace algo */
+    revisar() {
+      const r = [...problemas, ...L.faltan.filter((/** @type {string} */ x) => x.includes(":")).map((/** @type {string} */ x) => `falta en los datos: ${x}`), ...L.sinEntender.map((/** @type {string} */ x) => `no se entiende: ${x}`)];
+      for (const c of conectores) r.push(...(c.revisar?.() || []));
+      for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-accion]"))) {
+        const x = b.dataset.accion || ""; if (x !== "reiniciar" && !ACCIONES.has(x) && !conectores.some((c) => c.acciones?.includes(x))) r.push(`el botón «${b.textContent?.trim()}» pide «${x}», que nadie hace`);
+      }
+      return r;
+    },
+  };
+
+  const ACCIONES = new Map((datos.acciones || []).map((/** @type {any} */ a) => [a.id, a]));
+  const LECTURAS = (datos.lecturas || []).map((/** @type {any} */ l) => ({ ...l, textos: (l.textos || []).map((/** @type {any} */ x) => ({ texto: x.texto, f: compilar(x.si) })) }));
+
+  if ($("barra")) crearAjustes({ boton: $("barra") });
+  // se guarda el mismo objeto: copiarlo congelaría sus «get» en su primer valor
+  for (const m of motores) { const c = m(P); if (c) { c.nombre ??= "propio"; conectores.push(c); } }
+  conectores.sort((a, b) => ORDEN.indexOf(a.nombre) - ORDEN.indexOf(b.nombre));
+  P.motores = Object.fromEntries(conectores.map((c) => [c.nombre, c]));
+  for (const c of conectores) c.conectar?.();                          // ya están todos: aquí se buscan entre sí (P.motores)
+  conCiclo = conectores.some((c) => c.paso || c.dibujar) || L.guiame.some((/** @type {any} */ p) => p.cadaCuadro);
+
+  document.addEventListener("click", proteger((/** @type {any} */ e) => {
+    const b = e.target.closest?.("[data-accion]"); if (b && !b.disabled) P.hacer(b.dataset.accion);
+  }, "tocar un botón"));
+  document.addEventListener("input", proteger((/** @type {any} */ e) => { const q = e.target.dataset?.control; if (q) { P.poner(q, +e.target.value); P.cambio(); } }, "mover un deslizador"));
+
+  // el ciclo: el tiempo solo se le pasa a los motores; una actividad sin 3D ni simulación no gasta batería dibujando
+  const cuadro = proteger((/** @type {number} */ t) => {
+    const ms = antes ? t - antes : 0; antes = t;
+    cada("paso", ms); P.cambio(); cada("dibujar", t);
+  }, "dibujar");
+  const ciclo = (/** @type {number} */ t) => { vuelta = requestAnimationFrame(ciclo); cuadro(t); };
+
+  /** @type {any} */ (P).listo = Promise.all(conectores.map((c) => c.listo)).then(() => {
+    abierta = true; if ($("cargando")) $("cargando").hidden = true;
+    P.cambio(true); if (conCiclo && !pausada) vuelta = requestAnimationFrame(ciclo);
+    cada("abre"); /** @type {any} */ (P).abierta = true;
+  }, (err) => { if ($("cargando")) $("cargando").hidden = true; reportar(err, "abrir la pieza"); });
+  /** @type {any} */ (window).__pieza = P;                             // para las pruebas y el panel de motores
+  return P;
+}

@@ -11,6 +11,7 @@
     "k_e_kg_s_m2_Pa": 5e-8,
     "k_d_1_s": 0.05,
     "contacto_W_m2K": { "apoyado": 100, "pinza": 50 },
+    "hielo": { "quieto_W_m2K": 450, "agitado_W_m2K": 2000, "trozo_cm": 2 },
     "caliente_C": { "entra": 50, "sale": 45 },
     "casi_seco_mL": { "entra": 2, "sale": 5 },
     "ebullicion_violenta": { "margen_C": 25, "histeresis_C": 2, "agitacion_min": 0.2 },
@@ -21,11 +22,13 @@
       "gasto_max_g_s": 0.0216,
       "gas_ventila_s": 4,
       "llamarada": { "volumen_L": 1, "limite_inferior": 0.021, "limite_superior": 0.095 },
-      "zona": { "radio_m": 0.03, "alto_min_m": 0.02, "alto_max_m": 0.12, "franja_m": 0.01 }
+      "zona": { "radio_m": 0.03, "alto_min_m": 0.02, "alto_max_m": 0.12, "franja_m": 0.01 },
+      "cono": { "radio_m": 0.00532, "rapidez_max": 7.4, "pared_m": 0.0008, "punta_m": 0.003 }
     }
   },
   "peligro": { "aviso_C": 44, "rojo_C": 49, "histeresis_C": 2, "radio_m": 0.05 },
   "notas": {
+    "termico.flama.cono": "de C (sub-flama): boca de 5.6 mm de radio; rapidez_max es la del gas entre el paso de la llama con la llave abierta. Supuesto, «verificar»: da los 25 mm del mechero de la página con la llave a dos tercios. pared_m y punta_m: del dibujo.",
     "ambiente.altitud_m": "Ciudad de México, 2240 m (altitud general de la ciudad; fuente en lugares.json, «altitud_ciudad»). Con la atmósfera estándar: 77.2 kPa y el agua hierve a 92.6 °C.",
     "ambiente.temperatura_C": "de prueba; lo pone el alumno o la medición T9",
     "ambiente.humedad": "de prueba; medición T9",
@@ -40,6 +43,7 @@
     "termico.k_e_kg_s_m2_Pa": "5e-8 de prueba (T3 destapado menos tapado)",
     "termico.k_d_1_s": "0.05 de prueba (qué tan rápido se disuelve)",
     "termico.contacto_W_m2K": "de prueba",
+    "termico.hielo": "cuánto calor pasa del agua al hielo por superficie. 450 con el agua quieta: orden de magnitud de la convección natural en un cubo de 2 cm; 2000 bien agitada. Supuestos, «verificar» (T6: hielo pesado, agua medida y cronómetro). trozo_cm: lado del cubo; hielo picado, 1 o menos (trozo_hielo_cm en el recipiente)",
     "termico.ebullicion_violenta": "ilustrativo (no es física, es cuándo avisar): el aviso para Tlamatini entra cuando al líquido quieto de un recipiente de boca angosta le faltan 25 °C para hervir (unos 10 s antes, a medio gas); moverlo (agitar ≥ 0.2) lo quita. docs/referencias/calor.md §5",
     "termico.flama": "zona de prueba. Cortes del tipo de flama (19 dic): un solo par para Ollin y la pieza, los de mechero/quemador.js: luminosa con collarín < 0.25, azul hasta 0.85 y, con más aire, calada si el gas es < 0.4 o sopla si es más. Sin fuente: «verificar» con el mechero de la escuela (docs/motor.md §6, riesgo 1)",
     "termico.flama.factor_calada": "0.15: la flama calada arde dentro del tubo, junto a la boquilla; a lo que está sobre la boca le llega poco calor (15 % de la azul con el mismo gas). Supuesto de prueba, «verificar»",

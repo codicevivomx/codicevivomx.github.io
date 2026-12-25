@@ -1,0 +1,10 @@
+// Contraste de verdad: los textos van sobre vidrio y sobre 3D, así que no basta con leer la hoja de estilos.
+// Se esconden las letras, se fotografía lo que quedó detrás y se compara con su color, píxel por píxel.
+/** A: el navegador de probador.mjs. Devuelve { selector: contraste } con el peor 2 % de lo que hay detrás de cada texto. */
+export async function contraste(A, selectores) {
+  const datos = await A.evalua(`(()=>{const r=${JSON.stringify(selectores)}.flatMap(q=>[...document.querySelectorAll(q)].filter(e=>e.offsetWidth&&!e.closest('[inert]')&&getComputedStyle(e).visibility!=='hidden').map(e=>{const g=document.createRange();g.selectNodeContents(e);const b=g.getBoundingClientRect();return {q,c:getComputedStyle(e).color,x:b.x,y:b.y,w:b.width,h:b.height}}));const s=document.createElement('style');s.id='sin-letras';s.textContent='*{color:transparent!important;transition:none!important}svg{opacity:0}li::before{color:transparent!important}';document.head.append(s);return JSON.stringify(r)})()`);
+  await A.w(120); const foto = (await A.cdp("Page.captureScreenshot", { format: "png" })).result.data;
+  return JSON.parse(await A.evalua(`(async()=>{document.getElementById('sin-letras').remove();const R=${datos},i=new Image();i.src='data:image/png;base64,${foto}';await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);
+    const k=i.width/innerWidth,l=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,L=(r,a,b)=>.2126*l(r)+.7152*l(a)+.0722*l(b),out={};
+    for(const e of R){const x=Math.max(0,Math.floor(e.x*k)),y=Math.max(0,Math.floor(e.y*k)),w=Math.min(i.width-x,Math.ceil(e.w*k)),h=Math.min(i.height-y,Math.ceil(e.h*k));if(w<2||h<2)continue;const d=g.getImageData(x,y,w,h).data,t=L(...e.c.match(/[\\d.]+/g).map(Number)),v=[];for(let p=0;p<d.length;p+=16){const b=L(d[p],d[p+1],d[p+2]);v.push((Math.max(t,b)+.05)/(Math.min(t,b)+.05))}v.sort((a,b)=>a-b);const m=+v[Math.floor(v.length*.02)].toFixed(1);out[e.q]=Math.min(out[e.q]??99,m)}return JSON.stringify(out)})()`));
+}

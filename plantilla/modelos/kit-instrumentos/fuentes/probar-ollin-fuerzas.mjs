@@ -22,7 +22,7 @@ const cerca = (a, b, tol) => Math.abs(a - b) <= tol;
 const lanza = (fn, re) => { try { fn(); } catch (e) { return re.test(e.message); } return false; };
 const calib = (din = {}, bal = {}) => { const c = structuredClone(CAL); Object.assign(c.mecanica.dinamometro, din); Object.assign(c.mecanica.balanza, bal); return c; };
 const mundo = (c = CAL, op = {}) => crearMundo({ modulos: [mecanica], calibracion: c, depurar: true, ...op });
-const HUELLA_TERMICO = "25d8ee2e2cbb0857";          // docs/ollin-cambios.md, térmico 1.4.0: este encargo no la puede mover
+const HUELLA_TERMICO = "6351b26e7b7e8dd7";          // docs/ollin-cambios.md, térmico 1.7.0: este encargo no la puede mover
 
 console.log("1. El oscilador de libro (docs/motor.md §8.2: m = 0.100 kg, k = 10 N/m, b = 0.2 kg/s)");
 {
@@ -63,6 +63,10 @@ console.log("2. Dinamómetro de 5 N (calibración de prueba: 50 N/m)");
   M.darPasos(1);
   const d = M.ver("d");
   ok(d.lectura_N === 0 && d.quieto && d.tope === 0, "sin carga marca 0 N y está quieto");
+  // «quieto» no puede ser cierto con la lectura de antes: ni en M.ver ni en M.estado(), sin dar ni un paso
+  M.estado(); M.dinamometro("d", { colgado_g: 66.3 });
+  ok(!M.ver("d").quieto && M.estado().d_quieto === false && d.lectura_N === 0, "recién colgado, antes del paso siguiente, ya no dice «quieto»");
+  M.dinamometro("d", { colgado_g: 0 }); ok(M.ver("d").quieto && M.estado().d_quieto === true, "si la mano se arrepiente en ese rato, sigue quieto");
   M.dinamometro("d", { colgado_g: 66.3 }); M.darPasos(1);
   ok(!M.ver("d").quieto && ev.at(-1)?.evento === "se_mueve", "al colgar el cilindro el indicador se mueve (evento se_mueve)");
   let pico = 0; while (ev.at(-1)?.evento !== "se_aquieta" && M.t_s < 10) { M.darPasos(1); pico = Math.max(pico, M.ver("d").lectura_N); }
@@ -106,7 +110,10 @@ console.log("3. Balanza de tres brazos (calibración de prueba: 0.65°/g, tope �
   ok(cerca(b.angulo_grados, 0.01885, 1e-9) && cerca(b.desequilibrio_g, 0.029, 1e-12) && cerca(b.torque_mN_m, 0.0213295, 1e-7), `reposo en ${b.angulo_grados.toFixed(5)}° (a mano 0.01885) con torque ${b.torque_mN_m.toFixed(5)} mN·m (0.02133: 9.80665 × 0.075 m × 0.029 g)`);
   ok(b.en_cero, "a 0.029 g de la raya (menos de media raya de 0.05 g) el fiel se da por en cero: la moneda de $10 se lee 10.3 g, como en balanza.json");
   // pesas en 10.2 g: 0.129 g de más → 0.129 × 0.65 = 0.08385°: quieto, pero fuera de la raya
-  M.balanza("b", { pesas_g: 10.2 }); M.darPasos(400); M.ver("b");
+  M.balanza("b", { pesas_g: 10.2 }); ok(M.ver("b").quieto === false && !b.en_cero && M.estado().b_en_cero === false, "al mover una pesa, el fiel deja de estar «en cero» en ese mismo momento");
+  M.darPasos(400); M.balanza("b", { pesas_g: 10.2 }); ok(M.ver("b").quieto, "volver a pedir lo mismo (una pieza que lo manda cada cuadro) no lo mueve");
+  { const h = M.huella(), q = M.ver("b").quieto; M.balanza("b", { golpe_grados_s: 5 }); ok(q && !M.ver("b").quieto && M.huella() === h, "un golpe pendiente también lo quita, sin tocar la huella"); }
+  M.darPasos(400); M.ver("b");
   ok(b.quieto && !b.en_cero && cerca(b.angulo_grados, 0.08385, 1e-9), `con 10.2 g queda quieto en ${b.angulo_grados.toFixed(5)}° (a mano 0.08385), fuera de la raya: todavía no se puede leer`);
   // ajuste de cero: vacía y con la perilla corrida 0.5 g → 0.5 × 0.65 = 0.325°; regresarla lo deja en 0
   M.balanza("b", { carga_g: 0, pesas_g: 0, cero_g: 0.5 }); M.darPasos(400); M.ver("b");
@@ -214,7 +221,7 @@ console.log("6. Determinismo, guardar y cargar");
   ok(D.huella() === A.huella(), "guardar a medias, cargar en otra mesa y seguir: misma huella");
   ok(A.fallas === 0 && A.descartes === 0, "ningún paso descartado");
   const v = A.version;
-  ok(v.api === "1.0" && v.modulos.mecanica === "1.1.0" && /^1\.0\.0 \(2026-12-21\)$/.test(v.datos.mecanica), `M.version: API ${v.api}, mecanica ${v.modulos.mecanica}, datos ${v.datos.mecanica}`);
+  ok(v.api === "1.0" && v.modulos.mecanica === "1.1.1" && /^1\.0\.0 \(2026-12-21\)$/.test(v.datos.mecanica), `M.version: API ${v.api}, mecanica ${v.modulos.mecanica}, datos ${v.datos.mecanica}`);
 }
 
 console.log("7. Convivencia con el térmico (su huella no se mueve)");

@@ -9,7 +9,7 @@ del mechero hacía zoom y lo deshacía sin parar porque «Ver todo» de la pieza
 | Sistema | Dueño (kit/) | Qué hace la pieza | Qué no hace |
 |---|---|---|---|
 | **Cámara** | `camara.js` (`crearCamara`) | da sus mallas, `lejos()`, `volver()`, `activo()`, `libre(ev)`; mueve la cámara solo por su cauce: `ponerCamara()`, `viajar()` y el paso del viaje en el cuadro (y `ponerCam()` para pruebas) | proyección (`setViewOffset`, `fov`, `zoom`), navegación (`zoomToCursor`, paneo, botones del mouse, toques), topes fuera de crear los controles o de `viajar()` |
-| **Toques** | `toques.js` (`elegirToque`, `ordenarToques`, `crearRescate`) | dice qué hay bajo el dedo | decidir por su cuenta entre varias piezas encimadas |
+| **Toques** | `toques.js` (`elegirToque`, `ordenarToques`, `crearRescate`); `toque-firme.js`, los botones fijos junto a una lista que se desliza | dice qué hay bajo el dedo | decidir por su cuenta entre varias piezas encimadas |
 | **Gestos** | `gestos.js` (raspar, verter, pellizcar…) y `dedos.js` (dos dedos son de la cámara) | le pasa los eventos y lee el resultado | reconocer gestos a mano; agarrar un control con el segundo dedo |
 | **Agarre** (llevar un objeto con la mano) | `maitl.js` (`crearMano`; la lógica, en `maitl-nucleo.js`) | da objetos, superficies, zonas, el plano de trabajo y la condición; lee los avisos (estándar §17.11) | soltar el objeto por su cuenta, regresarlo a su lugar, mover la cámara con dos dedos ni pintar su sombra o su aro |
 | **Sonido** | `sonido.js` + `sonidos/catalogo.json` y `elecciones.json` | `declararSonidos(…)`, `sonarObjeto("<pieza>/<objeto>")` | crear su `AudioContext` ni reproducir archivos sueltos |

@@ -140,7 +140,7 @@ try {
   caso("lupa: el lienzo mide lo que su caja (sin pasar de DPR 2)", lupa.el.width === Math.round(rl.width * Math.min(devicePixelRatio, 2)) && rl.width === 360 && rl.height === 74, `${lupa.el.width}×${lupa.el.height}`);
   const px = (x, y) => lupa.el.getContext("2d").getImageData(Math.round(x), Math.round(y), 1, 1).data;
   const m0 = lupa.xDe(E.fina);
-  caso("lupa: la marca cae sobre su valor y la regla está pintada", cerca(m0.x, rl.left + rl.width / 2, 1) && px(rl.width / 2, 74 * 0.62 - 20)[2] > 180 && px(30, 74 * 0.62)[3] === 255, `${m0.x.toFixed(1)}`);
+  caso("lupa: la marca cae sobre su valor y la regla está pintada", cerca(m0.x, rl.left + rl.width / 2, 1) && px(rl.width / 2, 74 * 0.62 - 20)[0] > 180 && px(30, 74 * 0.62)[3] === 255, `${m0.x.toFixed(1)}`);
   await arrastrar(lupa.el, { x: rl.left + 180, y: rl.top + 40 }, { x: rl.left + 180 - geo.ppu * 0.3, y: rl.top + 40 });
   caso("lupa: arrastrar la escala 0.3 a la izquierda sube 0.3 g y al soltar redondea a la raya", cerca(E.fina, 3.7, 1e-9) && mov.at(-1) === true && mov.includes(false), E.fina);
   lupa.el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));

@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");   // plantilla/: las piezas usan ../../interfaz/
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "sub-paramecio");
 const QUE = (process.argv[3] || "ocular,interfaz,mesa").split(",");
 const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8062 });
@@ -26,7 +26,7 @@ try {
   }
   if (QUE.includes("interfaz")) {
     for (const [nombre, ancho, alto, movil, dpr, calidad] of [["cel", 412, 915, true, 3, "deluxe"], ["cel-alta", 412, 915, true, 3, "alta"], ["cel-ligera", 412, 915, true, 3, "ligera"], ["proyector", 1280, 720, false, 1.5, "deluxe"]]) {
-      await A.abrir(`sub-paramecio/index.html?calidad=${calidad}&semilla=11`, { ancho, alto, movil, dpr, listo: LISTO });
+      await A.abrir(`interactivos/sub-paramecio/index.html?calidad=${calidad}&semilla=11`, { ancho, alto, movil, dpr, listo: LISTO });
       const GOTAS = (n) => `(async () => { const b = (h) => document.querySelector('[data-hacer="' + h + '"]').click(); for (let i = 0; i < ${n}; i++) { b("gota"); await new Promise((r) => setTimeout(r, 900)); } b("papel"); return true; })()`;
       await A.evalua(GOTAS(8));                            // primero la metilcelulosa (el gotero empieza en su frasco)
       await hasta("__sub.estado().frenados", 60000);
@@ -40,7 +40,7 @@ try {
     }
   }
   if (QUE.includes("mesa")) {
-    await A.abrir("sub-paramecio/index.html?calidad=deluxe&semilla=11", { ancho: 1280, alto: 720, movil: false, dpr: 2, listo: LISTO });
+    await A.abrir("interactivos/sub-paramecio/index.html?calidad=deluxe&semilla=11", { ancho: 1280, alto: 720, movil: false, dpr: 2, listo: LISTO });
     const r = JSON.parse(await A.evalua(`JSON.stringify(document.querySelector("#escena").getBoundingClientRect())`));
     const c = await A.cdp("Page.captureScreenshot", { format: "png", clip: { x: r.x, y: r.y, width: r.width, height: r.height, scale: 1 } });
     writeFileSync(join(SALIDA, "mesa.png"), Buffer.from(c.result.data, "base64")); console.log("captura", join(SALIDA, "mesa.png"));

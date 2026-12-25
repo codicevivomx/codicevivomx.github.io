@@ -64,7 +64,7 @@ export function crearMundo(op) {
     if (mod.interfaz !== INTERFAZ) throw new Error(`Ollin: el módulo «${mod.id}» usa la interfaz ${mod.interfaz} y este núcleo la ${INTERFAZ}`);
     for (const r of mod.requiere || []) { const k = modulos.findIndex((q) => q.id === r); if (k < 0 || k > m) throw new Error(`Ollin: «${mod.id}» requiere el módulo «${r}» antes que él`); }
   }
-  const dtMs = op.dtMs || DT_MS, dtS = dtMs / 1000;       // dtMs distinto de 50: SOLO para la prueba de convergencia (§5.8)
+  const dtMs = op.dtMs || DT_MS, dtS = dtMs / 1000;       // otro que no sea 50: la prueba de convergencia (§5.8), y mundos solo de mecánica o fluidos, que avanzan con su solución exacta
 
   // ---------------------------------------------------------------- definición (antes de armar)
   /** @type {{ id: string, deposito: boolean, clase: string, props: any, de: number }[]} */
@@ -520,7 +520,7 @@ export function crearMundo(op) {
     M[nombre] = (/** @type {any[]} */ ...args) => {
       if (!armado) { acc.definir?.({ entidad, indice, entidades: ents, tiene: (/** @type {string} */ id) => iDe.has(id) }, ...args); pendientes.push([m, nombre, args]); return M; }
       const v = acc.preparar(ctxs[m], ...args);                 // valida y pasa a números; si los datos están mal, lanza aquí, hacia la página
-      bitacora.push({ paso: pasoN, mod: m, acc: nombre, v: Array.from(v) });
+      bitacora.push({ paso: pasoN, mod: m, acc: nombre, v: Array.from(v) }); planoPaso = -1;      // M.estado() se vuelve a leer: la mano acaba de pedir algo
       return M;
     };
   }

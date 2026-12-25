@@ -17,6 +17,7 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -30,7 +31,7 @@ mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
 const srv = createServer((q, r) => {
   const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = u.startsWith("/probeta/") ? join(PAGINA, u.slice(9)) : join(SITIO, u);
+  const f = u.startsWith("/probeta/") ? join(PAGINA, u.slice(9)) : join(SITIO, /^\/(interfaz|pagina)\//.test(u) ? ".." : "", u);      // la interfaz 1.0 y su letra viven junto a interactivos/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
@@ -139,6 +140,16 @@ async function sacarConGotero(p, ms) {               // dedo en el gotero y arra
   await puntero("abajo", p.x, p.y);
   for (let k = 1; k <= 8; k++) { await puntero("mover", p.x, p.y + k * 8); await w(30); }
   await w(ms); await puntero("arriba", p.x, p.y + 64); await w(600);
+}
+// como el alumno que mira y corrige: gota a gota hacia arriba, el gotero hacia abajo. En una máquina lenta el dedo se levanta tarde y se
+// pasa de 37.3 (corrida #344): con una sola corrección no siempre alcanzaba
+async function ajustarA37() {
+  for (let k = 0; k < 20; k++) {
+    const n = await S("nivel"); if (n >= 36.8 && n <= 37.2) return;
+    const g = await T("pantallaGoteroCampo()");
+    if (n > 37.2) await sacarConGotero(g, 150); else await toque(g.x, g.y);
+    await w(1200);
+  }
 }
 if (va("toques")) {
   await cel();
@@ -288,6 +299,7 @@ async function revisarPaso0(n, ancho) {
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-${String(g.paso + 1).padStart(2, "0")}-${g.id}.png`);
 }
 async function hastaQue(cond, ms = 15000) { for (let t = 0; t < ms; t += 100) { if (await cond()) return true; await w(100); } return false; }
+const TLA = pruebaTlamatini({ evalua, gancho: "__probeta", anota, foto: (n) => foto(`${n}.png`) });
 async function guiaCompleta(ancho, alto) {
   REV = crearRevisor({ cdp, evalua, gancho: "__probeta", campos: ["#campo"] });   // 10 dic: el revisor en los tres anchos, todos con DPR 3
   await guiaCompleta0(ancho, alto);
@@ -318,11 +330,12 @@ async function guiaCompleta0(ancho, alto) {
   { const g = await T("pantallaGoteroCampo()"); await puntero("abajo", g.x, g.y); await hastaQue(async () => (await S("nivel")) >= 49.85, 30000); await puntero("arriba", g.x, g.y); await w(1500); }
   if ((await S("nivel")) > 50.2) { const g = await T("pantallaGoteroCampo()"); await sacarConGotero(g, 400); await w(1600); }
   await revisarPaso(6, ancho);
-  anota(`${ancho}: el campo para escribir sale en la escala de cerca`, await evalua("!document.getElementById('o-campo').hidden"));
+  anota(`${ancho}: el campo para escribir sale en la escala de cerca`, await hastaQue(() => evalua("!document.getElementById('o-campo').hidden"), 6000));
   await escribirGuia(r1(await S("nivel")), "#o-campo");
   await hastaQue(async () => (await E("modo")) === "normal", 4000);
   await revisarPaso(7, ancho);
   { const p = await T('pantalla("probeta")'); await arrastrar(p.x, p.y, -110, 30); }
+  await TLA.predice("nivel", 2, `${ancho}: `);
   await revisarPaso(8, ancho);
   { const s = await T('pantalla("solido")'), b = await T('pantalla("boca")'); await arrastrar(s.x, s.y, b.x - s.x, b.y - s.y, 16); await w(1400); }
   await revisarPaso(9, ancho);
@@ -341,6 +354,7 @@ async function guiaCompleta0(ancho, alto) {
   await hastaQue(async () => (await paso()) === "leer2", 4000);
   await revisarPaso(12, ancho);
   await escribirGuia(9, "#o-campo");
+  await TLA.compara("nivel", 1, { nombre: `${ancho}: `, guardar: true });
   await hastaQue(async () => (await paso()) === "vaciar", 3000);
   if ((await E("modo")) === "ocular") await evalua("__probeta.cerrarOcular()");
   await w(600);
@@ -353,14 +367,20 @@ async function guiaCompleta0(ancho, alto) {
   await tocarProbeta("base");
   await w(800);
   const g = await T("guia()");
-  anota(`${ancho}: Guíame completa con toques reales (15 pasos, sin derramar)`, g.paso === g.de && !(await E("derramado")), { g, derramado: await E("derramado"), err: (await T("sesion()")).errores });
+  anota(`${ancho}: Guíame completa con toques reales (17 pasos, sin derramar)`, g.paso === g.de && !(await E("derramado")), { g, derramado: await E("derramado"), err: (await T("sesion()")).errores });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-lista.png`);
 }
 if (va("guia")) {
   await guiaCompleta(412, 915);
-  anota("Guíame cuenta los 15 pasos en la evidencia", (await T("sesion()")).pasos >= 15);
+  anota("Guíame cuenta los 17 pasos en la evidencia", (await T("sesion()")).pasos >= 17);
 }
 if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) await guiaCompleta(a, h);
+// ---------------------------------------------------------------- el misterio (Tlamatini) y el cuaderno (Amatl)
+if (va("tlamatini")) {
+  await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio
+  await evalua("document.getElementById('empezar').click()");
+  await TLA.misterio("cel-misterio");
+}
 
 // ---------------------------------------------------------------- lectura de cerca: paralaje, controles alternativos, lectura real
 if (va("lectura")) {
@@ -448,7 +468,7 @@ if (va("prueba")) {
   { const p = await T('pantalla("vaso")'); await puntero("abajo", p.x, p.y); await hastaQue(async () => (await E("agua")) >= 33); await puntero("arriba", p.x, p.y); await w(1200); }
   { const p = await T('pantalla("probeta")'); await toque(p.x, p.y); await w(600); }
   { const g = await T("pantallaGoteroCampo()"); await puntero("abajo", g.x, g.y); await hastaQue(async () => (await S("nivel")) >= 36.85, 40000); await puntero("arriba", g.x, g.y); await w(1500); }
-  if ((await S("nivel")) > 37.3) { const g = await T("pantallaGoteroCampo()"); await sacarConGotero(g, 300); await w(1500); }
+  await ajustarA37();
   await foto("cel-reto-37-cerca.png");
   let r = await escribir(r1(await S("nivel")));
   const r1d = (await T("sesion()")).retos;
@@ -459,7 +479,7 @@ if (va("prueba")) {
   { const p = await T('pantalla("vaso")'); await puntero("abajo", p.x, p.y); await hastaQue(async () => (await E("agua")) >= 33); await puntero("arriba", p.x, p.y); await w(1200); }
   { const p = await T('pantalla("probeta")'); await toque(p.x, p.y); await w(600); }
   { const g = await T("pantallaGoteroCampo()"); await puntero("abajo", g.x, g.y); await hastaQue(async () => (await S("nivel")) >= 36.85, 40000); await puntero("arriba", g.x, g.y); await w(1500); }
-  if ((await S("nivel")) > 37.3) { const g = await T("pantallaGoteroCampo()"); await sacarConGotero(g, 300); await w(1500); }
+  await ajustarA37();
   await evalua("document.getElementById('o-nivel').click()"); await w(300);
   r = await escribir(r1(await S("nivel")));
   const r2 = (await T("sesion()")).retos;

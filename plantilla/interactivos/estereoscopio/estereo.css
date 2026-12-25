@@ -2,17 +2,18 @@
 .ficha::before { content: "Parte del estereoscópico"; }
 
 /* por los oculares se ven dos círculos (uno por ojo): el campo es ancho, no redondo */
-.e-campo { width: min(94vw, calc((58vh - 146px) * 1.45)); aspect-ratio: 16 / 11; border-radius: var(--r-tarjeta); background: #000; }
+.e-campo { width: min(94vw, calc((58vh - 146px) * 1.45)); aspect-ratio: 16 / 11; border-radius: 22px; background: #050506; }
 .e-campo canvas { touch-action: none; }
 /* lupa de la foto real: abajo a la izquierda del campo, chica, sin tapar el círculo */
-.e-lupa { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 18px;
-  background: rgb(13 16 21 / .82); color: #fff; font-size: calc(13px * var(--e)); font-weight: 600; line-height: 1; }
+.e-lupa { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
+  background: rgba(20, 20, 24, .78); color: #f2efe8; font-size: 12px; font-weight: 600; line-height: 1; }
 .e-lupa[hidden] { display: none; }
-.e-lupa button { width: calc(44px * var(--e)); height: calc(44px * var(--e)); border: 0; border-radius: 15px; background: rgba(255, 255, 255, .1); color: inherit; font-size: calc(20px * var(--e)); line-height: 1; cursor: pointer; }
+.e-lupa button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
 .e-lupa button:disabled { opacity: .35; cursor: default; }
 .e-lupa span { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
 .e-ocular .o-zona-mandos { justify-content: center; gap: 10px; }
 .e-consola { justify-content: center; gap: 18px; }
+.o-fila .o-btn[aria-pressed="true"] { background: #eeece6; color: #17181c; }
 
 @media (orientation: landscape) and (min-width: 820px) {
   .e-campo { width: min(calc((100vh - 110px) * 1.45), 54vw); }
@@ -21,19 +22,21 @@
 /* kit v3: por los oculares, la imagen arriba y abajo el estereoscópico de cerca (3D que se mueve con el dedo) */
 .e-ocular .o-zona-mandos { justify-content: flex-start; gap: 0; }
 .e-ocular .o-3d { position: relative; flex: 1 1 auto; min-height: 0; }
-.e-credito { border: 0; background: none; color: inherit; font: inherit; font-size: calc(12.5px * var(--e)); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; padding: 4px 8px; }
+.e-credito { border: 0; background: none; color: inherit; font: inherit; font-size: 11px; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
 .e-credito:empty, .e-credito:has(span:empty) { display: none; }
-/* el crédito de la foto es un botón: siempre a la vista (la clase .o-texturas del kit lo escondía) y con 44 px de alto para el dedo */
-.e-credito.o-texturas { visibility: visible; height: auto; min-height: calc(44px * var(--e)); line-height: 1.3; margin: -4px auto -8px; display: block; }
+/* el crédito de la foto es un botón: siempre a la vista (la clase .o-texturas del kit lo escondía) y con 40 px de alto para el dedo */
+.e-credito.o-texturas { visibility: visible; height: auto; min-height: 40px; line-height: 16px; margin: -2px auto -14px; display: block; }
 .e-credito.o-texturas:has(span:empty) { display: none; }
-.e-ocular .o-btn span { white-space: normal; overflow: visible; line-height: 1.1; }
+.e-ocular .o-btn span { white-space: normal; overflow: visible; line-height: 1.1; font-size: 10.5px; }
 
+/* «Ver todo» del 3D de cerca: siempre a la vista, arriba a la izquierda del lienzo */
+.o-vertodo { position: absolute; z-index: 3; top: 6px; left: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--linea, #d8d4c8);
+  background: var(--papel, #fff); color: var(--tinta, #17181c); font: 600 13px var(--ui); box-shadow: 0 1px 4px rgba(0, 0, 0, .15); }
 .e-ocular .o-3d .lienzo-o { position: absolute; inset: 0; touch-action: none; }
-/* la fila de botones de los oculares cabe en 360 px: cuatro botones iguales, texto en dos renglones si hace falta
-   (24 dic: la letra venía de cuando eran siete, 9.5 px; ahora 13 y crece con la pantalla) */
+/* la fila de botones de los oculares cabe en 360 px: siete botones iguales, texto en dos renglones si hace falta */
 .e-ocular .o-fila { gap: 4px; width: 100%; padding: 0 6px; box-sizing: border-box; }
 .e-ocular .o-fila > .o-btn, .e-ocular .o-fila > .alternativos { flex: 1 1 0; min-width: 0; padding-left: 1px; padding-right: 1px; }
-.e-ocular .o-fila .o-btn span { font-size: calc(13px * var(--e)); letter-spacing: -.01em; overflow-wrap: normal; word-break: keep-all; }
+.e-ocular .o-fila .o-btn span { font-size: 9.5px; letter-spacing: -.02em; overflow-wrap: normal; word-break: keep-all; }
 
 /* 10 dic: «Cambiar a 2×» pasó a «Controles alternativos» (el aumento se cambia girando el selector en 3D) */
 .e-ocular .alternativos .mandos > .boton { width: 100%; margin-top: 6px; }
@@ -42,3 +45,13 @@
 .e-ocular .alternativos .alt-luces > .boton { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; }
 /* aulas (11 dic): en una tableta vertical el botón de sonido quedaba montado sobre la orilla del marco de los oculares */
 @media (min-width: 600px) and (max-aspect-ratio: 1/1) { .e-ocular .o-zona-campo { padding-top: 72px; } }
+/* aulas (11 dic): con el dedo en tableta y pizarra, la lupa de la foto (− / +) y «Ver todo» del 3D de cerca miden 40 px */
+@media (min-width: 600px) { .e-lupa button { width: 40px; height: 40px; } .o-vertodo { min-height: 40px; } }
+/* pizarra digital y proyector (desde 1600 px de ancho): letra y botones de los oculares más grandes (ver kit/demo.css) */
+@media (min-width: 1600px) {
+  .e-ocular .o-fila .o-btn span { font-size: 16px; letter-spacing: 0; }
+  .o-vertodo { min-height: 52px; padding: 0 18px; font-size: 18px; }
+  .e-lupa { font-size: 18px; }
+  .e-lupa button { width: 52px; height: 52px; font-size: 24px; }
+  .e-credito { font-size: 16px; }
+}

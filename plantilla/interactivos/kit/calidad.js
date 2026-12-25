@@ -82,9 +82,6 @@ export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location
   function aplicar(inicial = false) {
     const p = PARAMETROS[Q.nivel];
     ajustarMosaico({ holgura: p.holgura, cuadros: p.cuadros });
-    // en ligera los botones van sin vidrio (data-nitido de la interfaz 1.0): desenfocar lo de atrás cuesta en cada cuadro del 3D
-    const raiz = globalThis.document?.documentElement;
-    if (raiz) { raiz.toggleAttribute("data-ligera", Q.nivel === "ligera"); raiz.dispatchEvent(new CustomEvent("nitidez")); }
     if (!inicial) try { alCambiar?.(p, Q); } catch (err) { console.warn("calidad:", err); }
   }
   function poner(nivel, razon = "") {
@@ -96,6 +93,10 @@ export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location
     const i = NIVELES.indexOf(Q.nivel);
     return i > 0 ? poner(NIVELES[i - 1], razon) : false;
   }
+  // Cambiar de nivel cambia el tamaño del lienzo, y eso lo borra. Las piezas llaman cuadro() después de pintar: hecho ahí mismo, ese
+  // cuadro salía vacío (el salto que vio Gato en su celular; lo midió C el 24 dic). Se aplica entre un cuadro y el siguiente, que ya
+  // pinta con el tamaño nuevo. Con requestAnimationFrame no basta: si la pieza pidió antes su cuadro, llegaría otra vez tarde.
+  const entreCuadros = (/** @type {() => void} */ f) => { setTimeout(f, 0); };
   // un cuadro dibujado de verdad (no los del ciclo en reposo). Solo cuenta cuadros seguidos: una pausa no es lentitud.
   function cuadro(t = performance.now()) {
     const dt = t - ultimo; ultimo = t;
@@ -106,8 +107,8 @@ export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location
     Q.cps = Math.round(1000 / mediana);
     intervalos = [];
     if (Q.forzada || t - tBajo < ESPERA_TRAS_BAJAR) return;
-    if (mediana > MUY_LENTO_MS && Q.nivel !== "ligera") { tBajo = t; poner("ligera", `${Q.cps} cuadros por segundo`); }
-    else if (mediana > LENTO_MS) { tBajo = t; bajar(`${Q.cps} cuadros por segundo`); }
+    if (mediana > MUY_LENTO_MS && Q.nivel !== "ligera") { tBajo = t; const cps = Q.cps; entreCuadros(() => poner("ligera", `${cps} cuadros por segundo`)); }
+    else if (mediana > LENTO_MS) { tBajo = t; const cps = Q.cps; entreCuadros(() => bajar(`${cps} cuadros por segundo`)); }
   }
   aplicar(true);
   globalThis.__calidad = Q;                      // para las pruebas (medir-arranque.mjs)

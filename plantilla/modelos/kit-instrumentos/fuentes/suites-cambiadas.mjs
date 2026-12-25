@@ -10,9 +10,11 @@
 // Una pieza cambió (su página o su modelo) → su suite. Cambió el kit, three o el probador → las suites del kit.
 // En la PC de Gato se corre con turno.mjs (semáforo); en GitHub no hace falta: la máquina es solo para esto.
 import { execFileSync, spawn } from "node:child_process";
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { delMolde } from "./revisar-piezas.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const M = (m, f) => `plantilla/modelos/${m}/fuentes/${f}`, K = (f) => M("kit-instrumentos", f);
@@ -27,15 +29,55 @@ const SUITES = {
 };
 const MODELO = { microscopio: "microscopio-demo", "tiras-ph": "ph" };       // carpeta de modelos/ → pieza, cuando no se llaman igual
 const OLLIN = K("probar-ollin.mjs"), OLLIN_PAGINA = K("probar-ollin-pagina.mjs"), CALOR = K("probar-referencias-calor.mjs");                                         // el motor: en node, sin Chrome
-const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs"), K("probar-amatl.mjs")];
+const KIT = [K("probar-kit.mjs"), K("probar-camara.mjs"), K("probar-navegacion.mjs"), K("probar-agarre.mjs"), K("probar-alternativos.mjs"), K("probar-amatl.mjs"), K("probar-por-que.mjs"), K("probar-pagina-larga.mjs"), K("probar-panel.mjs"), K("probar-encontrada.mjs"), K("probar-sin-reloj.mjs")];
 
+// 23 dic 2026 (pedidos de B y de F): suites que viven junto a su página y no en modelos/. Reciben la carpeta de capturas como primer
+// argumento. Las de tres anchos (360, 390 y 412) van una tanda por ancho, para no frenar cada subida; todas con SIN_MEDIR=1 (en la
+// máquina de GitHub no se mide rendimiento). Una suite que todavía no llegó a la rama (la página de F) no se lista: entra sola al llegar.
+const I = (p, f) => `plantilla/interactivos/${p}/pruebas/${f}`, ANCHOS = [360, 390, 412];
+const FUERA = [
+  { suite: I("unidad-lo-vivo-de-cerca", "probar-motores.mjs"), nombre: "unidad-motores", cuando: /^plantilla\/interactivos\/unidad-lo-vivo-de-cerca\// },
+  { suite: I("unidad-lo-vivo-de-cerca", "probar-unidad.mjs"), cuando: /^plantilla\/interactivos\/unidad-lo-vivo-de-cerca\//, anchos: true },
+  // la célula que se usa es c/ (pedido 14 de B); probar-sub-celula.mjs es la del prototipo viejo y ya no se corre aquí
+  { suite: I("sub-celula-vegetal", "probar-look-dev.mjs"), nombre: "celula", args: ["c"], cuando: /^plantilla\/interactivos\/sub-celula-vegetal\//, anchos: true },
+  { suite: I("sub-celula-vegetal", "probar-motores.mjs"), nombre: "celula-motores", cuando: /^plantilla\/interactivos\/sub-celula-vegetal\// },
+  // las del microscopio que pide A; la de los seis motores entra sola cuando llegue su rama
+  { suite: "plantilla/modelos/microscopio/fuentes/probar-enlace-unidad.mjs", nombre: "micro-enlace", cuando: /^plantilla\/(interactivos\/microscopio-demo|modelos\/microscopio)\// },
+  { suite: "plantilla/modelos/microscopio/fuentes/probar-microscopio-seis.mjs", nombre: "micro-seis", cuando: /^plantilla\/(interactivos\/microscopio-demo|modelos\/microscopio)\// },
+  // 24 dic, pedidos de A: revólver y objetos del microscopio, los botones de todas las piezas, el ejemplo de Tlahcuilo y las versiones de los motores
+  { suite: "plantilla/modelos/microscopio/fuentes/probar-revolver-ocular.mjs", nombre: "micro-revolver", cuando: /^plantilla\/(interactivos\/(microscopio-demo|kit)|modelos\/microscopio)\// },
+  { suite: "plantilla/modelos/microscopio/fuentes/probar-objetos-microscopio.mjs", nombre: "micro-objetos", cuando: /^plantilla\/(interactivos\/(microscopio-demo|kit)|modelos\/microscopio)\// },
+  { suite: K("probar-botones-piezas.mjs"), nombre: "botones-piezas", cuando: /^plantilla\/interactivos\/(kit\/|[^/]+\/(index\.html|[^/]+\.css)$)/ },
+  { suite: K("probar-ejemplo-tlahcuilo.mjs"), nombre: "tlahcuilo-ejemplo", cuando: /^plantilla\/interactivos\/(tlahcuilo|kit)\// },
+  { suite: K("revisar-versiones.mjs"), node: true, cuando: /^(plantilla\/interactivos\/kit\/|docs\/[\w-]+-cambios\.md$)/ },
+  // 24 dic, D: «Mi cuaderno» abre con un solo toque aunque la lista se esté deslizando
+  { suite: K("probar-cuaderno-toques.mjs"), nombre: "cuaderno-toques", cuando: /^plantilla\/interactivos\/(clasifica\/|kit\/(toque-firme|cuaderno)\.js$)/ },
+  { suite: K("probar-toque-firme.mjs"), nombre: "toque-firme", cuando: /^plantilla\/interactivos\/(clasifica\/|vacunas\/|unidad-lo-vivo-de-cerca\/|sub-celula-vegetal\/comun\/|kit\/toque-firme\.js$)/ },
+  // 24 dic, pedidos 11 y 13 de C: la mano del mechero y sus cuentas de gas y de tubo (estas dos, en node)
+  { suite: K("probar-maitl-intencion.mjs"), nombre: "maitl-intencion", cuando: /^plantilla\/interactivos\/(mechero\/(tacto\.json|mandos\.js)$|kit\/maitl)/ },
+  { suite: "plantilla/modelos/mechero/fuentes/probar-gas.mjs", node: true, cuando: /^plantilla\/interactivos\/(mechero\/(quemador|valores)\.js|kit\/ollin\/(termico\.js|datos\/calibracion\.json))$/ },
+  { suite: "plantilla/modelos/mechero/fuentes/probar-tubo.mjs", node: true, cuando: /^plantilla\/interactivos\/(mechero\/(tubo|quemador)\.js|kit\/ollin\/(termico\.js|datos\/calibracion\.json))$/ },
+  { suite: I("sub-paramecio", "probar-paramecio.mjs"), cuando: /^plantilla\/interactivos\/sub-paramecio\//, anchos: true },
+  { suite: "plantilla/pagina/pruebas/probar-pagina.mjs", nombre: "f-pagina", cuando: /^plantilla\/pagina\// },
+  { suite: "plantilla/pagina/pruebas/probar-salon.mjs", nombre: "f-salon", cuando: /^plantilla\/pagina\// },
+  { suite: "plantilla/pagina/pruebas/probar-ritmo.mjs", node: true, cuando: /^plantilla\/pagina\// },
+  { suite: "plantilla/interfaz/pruebas/probar-interfaz.mjs", nombre: "f-interfaz", cuando: /^plantilla\/interfaz\// },
+  { suite: "plantilla/interfaz/pruebas/probar-contraste.mjs", node: true, cuando: /^plantilla\/interfaz\// },
+  // las piezas hechas con el molde (docs/molde.md): cada una trae su prueba y aquí entra sola
+  ...delMolde(join(RAIZ, "plantilla", "interactivos")).map((id) => ({ suite: K(`probar-${id}.mjs`), nombre: `pieza-${id}`, cuando: new RegExp(`^plantilla/interactivos/(${id}/|kit/pieza[./])`) })),
+  { suite: K("probar-pieza-nueva.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|revisar-piezas|probar-pieza-nueva)\.mjs$)|interactivos\/kit\/pieza[./])/ },
+  { suite: K("probar-momento.mjs"), node: true, cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-momento\.mjs$|interactivos\/kit\/(pieza[./]|ollin\/(nucleo|fluidos)\.js$))/ },
+  { suite: K("probar-cuadro-vacio.mjs"), nombre: "cuadro-vacio", cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/(probar-cuadro-vacio|vigia-cuadros)\.mjs$|interactivos\/kit\/calidad\.js$)/ },
+  { suite: K("probar-minijuego.mjs"), nombre: "minijuego", cuando: /^plantilla\/(modelos\/kit-instrumentos\/fuentes\/probar-minijuego\.mjs$|interactivos\/kit\/(minijuego\.(js|css)|pieza\.js)$)/ },
+  { suite: K("probar-molde.mjs"), nombre: "molde", cuando: /^plantilla\/(modelos\/kit-instrumentos\/(plantilla-pieza\/|fuentes\/(pieza-nueva|probar-molde)\.mjs$)|interactivos\/kit\/pieza[./])/ },
+].filter((x) => existsSync(join(RAIZ, x.suite)));
 // 22 dic 2026 (carril D): suites que pasan de 30 min se corren en tandas, cada una con su Chrome nuevo (env TANDA=1..n)
-const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2, [SUITES["microscopio-demo"]]: 4 };          // la del microscopio ya traía sus 4 tandas (16 dic)
+const TANDAS = { [SUITES.mechero]: 2, [SUITES.separacion]: 2, [SUITES["microscopio-demo"]]: 4, ...Object.fromEntries(FUERA.filter((x) => x.anchos).map((x) => [x.suite, ANCHOS.length])) };          // la del microscopio ya traía sus 4 tandas (16 dic)
 const args = process.argv.slice(2), todas = args.includes("--todas"), correr = args.includes("--correr");
 const base = args[args.indexOf("--base") + 1];
-const OLLIN_D = [K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs"), K("probar-ollin-paginas-d.mjs")];        // 21 dic, carril D: mecánica y óptica (node) y sus dos páginas de prueba (Chrome)
-const TODAS = () => [OLLIN, CALOR, OLLIN_PAGINA, ...OLLIN_D, ...KIT, ...Object.values(SUITES)];
-const NODE = [OLLIN, CALOR, K("probar-ollin-fuerzas.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs")];      // sin Chrome y de segundos: van juntas en un trabajo
+const OLLIN_D = [K("probar-ollin-fuerzas.mjs"), K("probar-ollin-fluidos.mjs"), K("probar-ollin-osmosis.mjs"), K("probar-ollin-laminilla.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs"), K("probar-ollin-paginas-d.mjs")];        // 21 dic, carril D: mecánica y óptica (node) y sus dos páginas de prueba (Chrome)
+const TODAS = () => [OLLIN, CALOR, OLLIN_PAGINA, ...OLLIN_D, ...KIT, ...Object.values(SUITES), ...FUERA.map((x) => x.suite)];
+const NODE = [OLLIN, CALOR, K("probar-ollin-fuerzas.mjs"), K("probar-ollin-fluidos.mjs"), K("probar-ollin-osmosis.mjs"), K("probar-ollin-laminilla.mjs"), K("probar-ollin-optica.mjs"), K("probar-ollin-materia.mjs"), K("probar-encontrada.mjs"), K("probar-sin-reloj.mjs"), ...FUERA.filter((x) => x.node).map((x) => x.suite)];      // sin Chrome y de segundos: van juntas en un trabajo
 function suitesDe(archivos) {
   const s = new Set();
   for (const a of archivos) {
@@ -44,15 +86,19 @@ function suitesDe(archivos) {
     if (/^plantilla\/interactivos\/(kit|microscopio-demo\/vendor)\//.test(a) || /^plantilla\/modelos\/kit-instrumentos\/fuentes\/(probador|probar-)/.test(a)) KIT.forEach((x) => s.add(x));
     if (/^plantilla\/interactivos\/(kit\/)?ollin\//.test(a)) { s.add(OLLIN); s.add(CALOR); s.add(OLLIN_PAGINA); OLLIN_D.forEach((x) => s.add(x)); }
     if ((m = a.match(/^plantilla\/interactivos\/([^/]+)\//)) && SUITES[m[1]]) s.add(SUITES[m[1]]);
+    for (const x of FUERA) if (x.cuando.test(a)) s.add(x.suite);
     if ((m = a.match(/^plantilla\/modelos\/([^/]+)\//)) && SUITES[MODELO[m[1]] || m[1]]) s.add(SUITES[MODELO[m[1]] || m[1]]);
     if ((m = a.match(/^plantilla\/modelos\/kit-instrumentos\/fuentes\/(probar-[\w-]+\.mjs)$/))) s.add(K(m[1]));
   }
-  return [...s];
+  // una prueba del kit que cambió pero no está registrada no tiene trabajo en la matriz: se dice, no se manda a correr
+  return [...s].filter((x) => TODAS().includes(x) || (console.log("sin registrar (GitHub no la corre): " + x), false));
 }
 // autoprueba: una pieza, su modelo, el kit, y un cambio solo de docs (nada)
 {
   const t = suitesDe(["plantilla/interactivos/mechero/mechero.js", "plantilla/modelos/tiras-ph/fuentes/x.py", "docs/plan.md"]);
   if (t.length !== 2 || !t.includes(SUITES.mechero) || !t.includes(SUITES.ph)) throw new Error("suitesDe: " + t);
+  const u = suitesDe(["plantilla/interactivos/unidad-lo-vivo-de-cerca/unidad.js"]);
+  if (existsSync(join(RAIZ, I("unidad-lo-vivo-de-cerca", "probar-unidad.mjs"))) && (u.length !== 3 || u.filter((x) => x.includes("unidad-lo-vivo-de-cerca/pruebas/")).length !== 2)) throw new Error("suitesDe: la unidad: " + u);
   if (!suitesDe(["plantilla/interactivos/kit/camara.js"]).includes(K("probar-navegacion.mjs")) || suitesDe(["docs/plan.md"]).length) throw new Error("suitesDe: kit/docs");
 }
 
@@ -66,7 +112,7 @@ else {
   console.log(`${cambios.length} archivos cambiados desde ${base.slice(0, 8)}`);
 }
 // los trabajos de la matriz: las de node juntas, cada suite de Chrome sola y las largas por tanda
-const nombreDe = (x) => basename(x, ".mjs").replace(/^(captura|probar)-/, "");
+const nombreDe = (x) => FUERA.find((y) => y.suite === x)?.nombre || basename(x, ".mjs").replace(/^(captura|probar)-/, "");
 function trabajosDe(suites) {
   const t = [], node = suites.filter((x) => NODE.includes(x));
   if (node.length) t.push({ nombre: "ollin-node", pasos: node.map((suite) => ({ suite, tanda: 0 })) });
@@ -95,11 +141,13 @@ const CONOCIDAS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta
 const RENDIMIENTO = /cuadros por segundo|\bcps\b|\bfps\b/i;
 const HOY = new Date().toISOString().slice(0, 10);
 const conocida = (suite, falla, hoy = HOY) => CONOCIDAS.find((c) => basename(suite) === c.suite && falla.includes(c.falla) && hoy <= c.limite) || null;
-// corre una suite y cuenta: «ok …» y «MAL …» (probar-*), «FALLA …» (captura-*) o «PRUEBA {…"ok":false}» (microscopio)
+// corre una suite y cuenta: «ok …» (o «bien …», la página de F) y «MAL …» (probar-*), «FALLA …» (captura-*) o «PRUEBA {…"ok":false}» (microscopio)
 function correrSuite(suite, tanda) {
   return new Promise((listo) => {
     const t0 = Date.now(), fallas = [], largas = [], pulso = []; let bien = 0, resto = "", cola = "";
-    const h = spawn(process.execPath, [join(RAIZ, suite)], { cwd: join(RAIZ, dirname(suite)), env: tanda ? { ...process.env, TANDA: String(tanda) } : process.env });
+    const fuera = FUERA.find((x) => x.suite === suite);          // junto a su página: carpeta de capturas y, por tanda, su ancho
+    const extra = fuera ? [join(tmpdir(), "suites", nombreDe(suite)), ...(fuera.args || []), ...(fuera.anchos && tanda ? [String(ANCHOS[tanda - 1])] : [])] : [];
+    const h = spawn(process.execPath, [join(RAIZ, suite), ...extra], { cwd: fuera ? RAIZ : join(RAIZ, dirname(suite)), env: { ...process.env, ...(tanda ? { TANDA: String(tanda) } : {}), ...(fuera ? { SIN_MEDIR: "1" } : {}) } });
     const tope = setTimeout(() => { fallas.push("pasó de 40 minutos y se detuvo"); h.kill(); }, 40 * 60000);
     const lee = (trozo) => {
       process.stdout.write(trozo); resto += trozo; cola = (cola + trozo).slice(-3000); const r = resto.split(/\r?\n/); resto = r.pop() || "";
@@ -109,7 +157,7 @@ function correrSuite(suite, tanda) {
           if (p && p.ok === true) bien++; else if (p && p.ok === false) { fallas.push(String(p.prueba).slice(0, 300)); largas.push(l.slice(7, 2500)); }
           continue;
         }
-        const m = l.match(/^\s*(ok|MAL|FALLA)\s(.*)$/); if (!m) continue; if (m[1] === "ok") bien++; else { fallas.push(m[2].trim().slice(0, 300)); largas.push(m[2].trim().slice(0, 2500)); } }
+        const m = l.match(/^\s*(ok|bien|MAL|FALLA)\s(.*)$/); if (!m) continue; if (m[1] === "ok" || m[1] === "bien") bien++; else { fallas.push(m[2].trim().slice(0, 300)); largas.push(m[2].trim().slice(0, 2500)); } }
     };
     h.stdout.setEncoding("utf8").on("data", lee); h.stderr.setEncoding("utf8").on("data", (x) => { process.stderr.write(x); cola = (cola + x).slice(-3000); });
     h.on("close", (sale, senal) => {

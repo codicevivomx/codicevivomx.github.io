@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "fecha": "2026-12-24",
+  "nota": "Tabla del módulo de fluidos de Ollin (cuánta agua mueve un objeto al meterlo). Fórmulas y límites: docs/ollin-fluidos.md.",
+  "fuentes": {
+    "C": "NIST, constantes CODATA 2022, physics.nist.gov/cgi-bin/cuu/Value?gn («9.806 65 m s-2», «(exact)»)",
+    "N": "NIST Chemistry WebBook, propiedades de fluidos, agua (C7732185), isobara de 0.1 MPa (abierta el 24 dic 2026): 999.10 a 15 °C, 998.21 a 20 °C, 997.05 a 25 °C, 995.65 a 30 °C"
+  },
+  "constantes": {
+    "g_m_s2": { "valor": 9.80665, "fuente": "C" },
+    "agua_kg_m3": { "valor": 998.21, "unidad": "kg/m³ a 20 °C y 0.1 MPa", "fuente": "N", "nota": "de 15 a 30 °C cambia 0.35 %: el empuje de una piedra de 10 mL cambia 0.0003 N" }
+  }
+}

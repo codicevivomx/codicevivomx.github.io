@@ -76,7 +76,7 @@ function mostrar() {
     caja.setAttribute("role", "alert");
     // estilos aquí mismo: el aviso tiene que verse aunque la hoja de estilos sea lo que falló
     caja.style.cssText = "position:fixed;left:8px;right:8px;top:8px;z-index:2147483000;max-width:560px;margin:0 auto;padding:10px 12px;" +
-      "background:#fff;color:#0d1015;border:2px solid #0d1015;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.35);" +
+      "background:#ffffff;color:#14161b;border:2px solid #c62828;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.35);" +
       "font:14px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;";
     const t = document.createElement("strong");
     t.textContent = "Algo falló en este dispositivo. Toma captura de pantalla y mándala.";

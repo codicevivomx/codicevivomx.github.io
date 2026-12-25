@@ -4,6 +4,10 @@ Lo que todo instrumento u objeto interactivo debe llevar y cumplir (microscopio,
 probeta…). Nace del microscopio. Se lee junto con `docs/metodo-piezas.md` (cómo se produce cada pieza) y
 `docs/microscopio-tutorial.md` (el primer caso completo).
 
+**Primero van las [reglas de Gato](../CLAUDE.md).** Si algo de aquí las contradice, ganan ellas. Corregido el 24 dic: sin crema, papel, cantos
+gastados ni tornillos por obligación.
+Este estándar es el piso de todas las piezas. Cuánto debe impresionar cada una lo dice la regla 13: woow grande, un detalle que sorprende o impecable.
+
 **Ventaja que defendemos** (comparado con BioNetwork, LabXchange, Labster): el instrumento se mueve con la mano,
 como el real; los errores tienen consecuencias; la guía es interactiva (no texto); español y escuelas mexicanas;
 cel, PC, proyector y USB sin internet.
@@ -134,14 +138,14 @@ elegir una respuesta llevan sus botones en la tarjeta del paso: esos sí se nomb
 - Toda acción que el texto describe con la mano («abre la pinza», «quita la laminilla») se hace con la mano en el
   3D; el botón equivalente vive solo en Controles alternativos.
 - Cada muestra del catálogo tiene sus tres vistas: Dibujo, Realista y (si existe) Foto real.
-- **Botones con texto**, nunca íconos sueltos: «Guíame», «Conocer», «Ponte a prueba», «Ver todo», «Sonido».
+- **Botones con texto**, nunca íconos sueltos: «Guíame», «Conocer», «Ponte a prueba», «Ver todo». El volumen vive en Ajustes, sin botón de sonido suelto.
 - **Cámara que no se pierde** (`kit/camara.js`, en todos): tope para alejar (no más de 1.25 veces la vista más
   lejana) y para acercar; «Ver todo» siempre visible (fijo al inicio de la fila de vistas); doble toque en un lugar
   libre regresa a la vista completa; si la cámara queda dentro de una pieza o pegada a ella (menos de 2.8 cm al
   frente), regresa sola. Prueba: `node plantilla/modelos/kit-instrumentos/fuentes/probar-camara.mjs` (gestos
   bruscos, «Ver todo», doble toque y cámara metida en una pieza, en los cuatro instrumentos).
-- **Recorrido inicial** de 3 tarjetas la primera vez (`kit/bienvenida.js`: gíralo y acércate · se mueve con tu
-  mano · toca «Guíame»); se puede saltar y no vuelve a salir (`?bienvenida=1` lo fuerza, `?captura` lo omite).
+- **La práctica empieza directo** (regla 1): en los primeros 20 segundos el alumno ya hizo algo y pasó algo. Las piezas viejas traen un recorrido
+  de 3 tarjetas (`kit/bienvenida.js`); en las nuevas no se pone.
 - El **selector de estilo A/B no es público**: la página abre en el estilo A; `?estilo=b` muestra el B y el selector.
 - En la vista «por los oculares» (estereoscópico), el campo va arriba y **abajo el instrumento de cerca**, con sus
   perillas 3D que se giran con el dedo; las perillas 2D viven solo en «Controles alternativos» (cerrados).
@@ -186,14 +190,14 @@ Lo que falla solo en un celular no se ve en la PC ni en la consola. Todo instrum
   captura dice qué falló y en qué equipo.
 
 ## 14. Acabado común (9 dic)
-Todos los modelos se ven hechos por la misma mano. La referencia es el **microscopio con la pasada de detalle del
-5 dic** (`microscopio-detalle.glb`). Un modelo «liso y plano» (cajas y cilindros limpios, sin nada chico) no pasa.
+Todos los modelos se ven hechos por la misma mano, y cada uno con los colores y las partes del objeto real. Un modelo «liso y plano»
+(cajas y cilindros limpios, sin nada chico) no pasa, pero el detalle sale de la foto de referencia, no de una lista de adornos.
 
 **Dónde vive cada cosa** (para no buscar la textura donde no está):
-- La **textura pintada** (grano de papel, manchas suaves y orilla de pincel en la sombra) está en los **renders de
+- La **textura pintada** (orilla de pincel en la sombra) está en los **renders de
   Blender**: portada y capturas de revisión, con los materiales de `plantilla/modelos/kit/npr.py`.
 - El **3D en vivo** de la página usa `kit/npr.js`: 3 tonos sin textura, igual para todos. Ahí el acabado lo dan la
-  geometría chica, los cantos gastados, los grabados y el contorno. No se le pone textura a un solo instrumento: si
+  geometría chica, los biseles, los grabados y el contorno. No se le pone textura a un solo instrumento: si
   se quiere grano en vivo, se cambia `npr.js` para todos (decisión de Gato).
 - **Grano en vivo, a prueba** (9 dic): solo en el estereoscópico y solo con `?grano=1` (`usarGrano()` de `npr.js`,
   variante `GRANO` del sombreador: manchas suaves y orilla de pincel en lo mate, ruido por código, sin texturas; no
@@ -203,6 +207,9 @@ Todos los modelos se ven hechos por la misma mano. La referencia es el **microsc
 **Lo que debe tener todo modelo:**
 1. **Materiales `cv_*`**: cada material del `.glb` lleva extras `cv_tipo`, `cv_hex` y `cv_gris`, y sale de la paleta
    de la familia. Sin texturas de imagen ni UV en el `.glb` (`export_texcoords=False`).
+
+   La tabla registra lo que usan los modelos de hoy; no es la receta de los nuevos. El crema es el color real del microscopio y se queda ahí:
+   otro objeto lleva el suyo. Los valores de `papel` y los materiales `*_gastado` ya no se piden; se quitan cuando se rehaga cada modelo.
 
    | Material | `cv_hex` | `cv_tipo` | En Blender (portada) |
    |---|---|---|---|
@@ -216,26 +223,24 @@ Todos los modelos se ven hechos por la misma mano. La referencia es el **microsc
    | `grabado_negro` · `grabado_blanco` · `grabado_crema` | 1C1C21 · F1F0EA · CDBE98 | plano | emisión plana (nítidos) |
    | `lente` · `led` · vidrio · líquido | 16263D · FFE9B0 · … | plano · led · vidrio · liquido | — |
 
-   Un color nuevo se agrega a esta tabla; no se inventa un crema o un negro parecido.
-2. **Textura del cuerpo**: lo mate (crema, negro, hule) lleva `papel` > 0 en Blender; metal, coral y grabados, 0.
-   Los cuerpos pintados llevan **cantos gastados**: las caras del bisel que miran hacia arriba pasan a
-   `crema_gastado` (función `gastar` de `estereoscopio/fuentes/modelar.py`); las crestas de lo que se agarra, a
-   `negro_gastado`.
+   Un color nuevo sale de la foto del objeto real y se agrega a esta tabla; no se inventa un negro o un metal parecido.
+2. **Superficie del cuerpo**: metal, vidrio, plástico, hule y madera se distinguen entre sí por su brillo y su sombra. Sin grano de papel y sin
+   cantos gastados de adorno: el desgaste va solo si el objeto real de la foto lo tiene.
 3. **Contorno** (casco invertido, del color oscuro de la pieza, solo en `toon`, `metal` y `coral`):
    **1.1 mm** en el cuerpo (base, brazo o columna, cabeza), **0.8–1.0 mm** en las demás piezas, **0.6–0.7 mm** en
    vidrio delgado y piezas de menos de 2 cm. El realce de la guía va en 1.6–1.8 mm. Mismos números en la página
    (`contorno(o, GROSOR[o.name] || 0.0008)`) y en la portada (`npr.agregar_contorno`).
 4. **Nivel de detalle**, lo que tiene el objeto real y se ve a un palmo:
-   - tornillos de cabeza abombada con ranura donde hay tapas y uniones (mínimo 4 a la vista);
+   - tornillos y uniones **donde el objeto real los tiene**, con su forma real; sin mínimo y nunca de adorno;
    - hule donde el real lo trae: patas, copas de ocular, anillos antiderrapantes, cable **si el real se enchufa**
      (el estereoscópico es de pilas: no lleva);
    - grabados reales y nítidos, hechos malla: aumentos, escalas, «WF10X/20», marcas de + y −;
-   - logo «amoxtli» grabado al frente de la base, en `grabado_crema`;
+   - logo «amoxtli» grabado al frente de la base, en un color que se lea sobre ella;
    - biseles en todo (ningún filo de 90°) y solo lo que se toca al ~120 %;
    - nada de esto cambia nombres de nodos ni pivotes, ni rompe §11 (nada se traspasa).
    Presupuesto: instrumento grande ≤ 30 000 triángulos y ≤ 170 KB el `.glb` comprimido; material de vidrio ≤ 60 KB.
 5. **Portada** = render de Blender en 3/4 (`revision.DIR_TALLER`), fondo transparente, 720 px de ancho, webp, con
-   los materiales pintados y los contornos. Nunca una captura de la página (sale plana, sin grano).
+   los materiales pintados y los contornos. Nunca una captura de la página (sale plana).
 6. **Encuadre**: en la vista completa el instrumento ocupa al menos dos tercios del alto de la franja libre del
    celular (390 × 844).
 
@@ -243,11 +248,11 @@ Todos los modelos se ven hechos por la misma mano. La referencia es el **microsc
 1. `node plantilla/modelos/kit-instrumentos/fuentes/captura-acabado.mjs <carpeta>`: abre todos los instrumentos en
    390 × 844 y deja `acabado-todo.png` y `acabado-cerca.png`, uno junto al otro.
 2. Se pone la portada nueva junto a la del microscopio.
-3. Se responde, mirando las tres: ¿el contorno se ve del mismo grosor que el del microscopio? ¿el cuerpo tiene
-   cantos más claros? ¿de cerca hay al menos tornillos, hule y un grabado? ¿la portada tiene grano y manchas? ¿el
-   instrumento llena el cuadro como los demás? Si alguna es «no», no pasa.
+3. Se responde, mirando las tres: ¿el contorno se ve del mismo grosor que el del microscopio? ¿los colores y
+   las partes son los de la foto real? ¿se distingue cada material? ¿de cerca hay detalle del objeto real? ¿el instrumento llena el cuadro como
+   los demás? ¿la captura sola da ganas de abrirla? Si alguna es «no», no pasa.
 
-Estado al 9 dic: microscopio (referencia) y estereoscópico cumplen. Las piezas del carril C (balanza, termómetro,
+Estado al 9 dic (con la regla de entonces; los cantos gastados y los tornillos que «faltan» ya no se piden): microscopio (referencia) y estereoscópico cumplen. Las piezas del carril C (balanza, termómetro,
 probeta, dinamómetro, tiras de pH) cumplen 1 y 5 (materiales `cv_*` y portada pintada de Blender). Les falta: en la
 página, el contorno va parejo en 0.7 mm (punto 3); la balanza no tiene cantos gastados, tornillos a la vista ni logo
 (2 y 4); y el soporte y el mechero del termómetro, cantos gastados. El vidrio (termómetro, probeta, vaso) no lleva
@@ -262,8 +267,8 @@ El alumno debe poder ir al laboratorio de su escuela y reconocer el instrumento 
    foto libre de ese modelo exacto, se usa una del mismo diseño y se dice. Proporciones, partes, escalas, materiales
    y datos salen de ahí; lo que no se pudo leer se marca «verificar» (lección 9).
 2. **Todo con el mismo detalle, aunque sea accesorio.** El mechero, el soporte, el vaso, los cilindros, el gotero o
-   las tiras llevan el mismo cuidado que el instrumento principal: cantos gastados, tornillos, grabados, materiales
-   `cv_*` y contorno del §14. Un accesorio pobre hace que todo se vea de juguete.
+   las tiras llevan el mismo cuidado que el instrumento principal: las partes y los colores del objeto real, grabados,
+   materiales `cv_*` y contorno del §14. Un accesorio pobre hace que todo se vea de juguete.
 3. **Cada control funciona como el real**, con su gesto y su consecuencia:
    - el mechero se abre con su llave de gas, se enciende con el cerillo y se regula con el anillo del aire: llama
      amarilla y temblorosa con el aire cerrado, azul con cono interior con el aire abierto;
@@ -330,7 +335,7 @@ Cómo se conecta una pieza:
 | Triángulos por GLB | ≤ 40 000 | antes de los contornos |
 
 **El detalle va en normales y texturas pequeñas, no en geometría.** Un tornillo o un grabado es una textura de
-normales de 256–512 px; un canto gastado es el bisel del §14, no más segmentos. Una pieza que necesita más triángulos
+normales de 256–512 px; un canto suave es el bisel del §14, no más segmentos. Una pieza que necesita más triángulos
 para verse bien se revisa primero: casi siempre sobran en lo que no se ve.
 
 **Medirlo:**

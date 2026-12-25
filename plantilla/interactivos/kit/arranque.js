@@ -10,6 +10,14 @@
 //      (nunca una pantalla vacía); se quita sola cuando el instrumento entra (cuando «#cargando» se oculta).
 (function () {
   "use strict";
+  // Panel de motores (modo técnico, docs/panel-motores.md): solo con «?panel» en la dirección. Sin eso no se pide ni un byte de él.
+  // Va con el código fuente («?fuente»), que es donde se puede poner el cronómetro en la puerta de cada motor.
+  if (/[?&]panel\b/.test(location.search)) {
+    if (!/[?&]fuente\b/.test(location.search)) history.replaceState(history.state, "", location.search + "&fuente" + location.hash);
+    document.write("<script src=\"" + /** @type {HTMLScriptElement} */ (document.currentScript).src.replace(/arranque\.js.*$/, "panel/panel.js") + "\"></script>");
+  }
+  // páginas sin portada ni aviso-error.js (la unidad, la prensa hidráulica): de aquí solo quieren el panel
+  if (/** @type {HTMLScriptElement} */ (document.currentScript).hasAttribute("data-solo-panel")) return;
   var avisados = (window.__avisosError = window.__avisosError || []), vistos = {};
   function mostrar(t) {
     if (window.__avisosInstalados) return;                    // ya se encarga el kit
@@ -22,7 +30,7 @@
       if (!c) {
         c = document.createElement("div"); c.id = "aviso-error"; c.setAttribute("role", "alert");
         c.style.cssText = "position:fixed;left:8px;right:8px;top:8px;z-index:2147483000;max-width:560px;margin:0 auto;padding:10px 12px;" +
-          "background:#fff;color:#0d1015;border:2px solid #0d1015;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.35);" +
+          "background:#ffffff;color:#14161b;border:2px solid #c62828;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.35);" +
           "font:14px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;word-break:break-word;";
         document.body.appendChild(c);
       }
@@ -145,22 +153,6 @@
     if (window.ResizeObserver) new ResizeObserver(pon).observe(b);
     window.addEventListener("resize", pon);
   }
-  // interfaz 1.0 (23 dic): la guía es una hoja apoyada justo arriba de la fila de botones, mida lo que mida (--acciones-alto),
-  // y lo que va arriba de la guía sabe cuánto mide (--pasos-alto)
-  function medirPie() {
-    var a = /** @type {HTMLElement | null} */ (document.querySelector(".escena .acciones")), g = el("pasos"), v = el("vistas"), app = el("app") || document.body;
-    if (!a) return;
-    var pon = function () {
-      var alto = a.offsetHeight; if (!alto) return;
-      app.style.setProperty("--acciones-alto", alto + "px");
-      app.style.setProperty("--pasos-alto", (g ? g.offsetHeight : 0) + "px");
-      if (v) app.style.setProperty("--vistas-abajo", Math.round(v.getBoundingClientRect().bottom) + "px");      // los chips van debajo de las vistas, tengan las filas que tengan
-    };
-    pon();
-    if (window.ResizeObserver) { var o = new ResizeObserver(pon); o.observe(a); if (g) o.observe(g); if (v) o.observe(v); }
-    window.addEventListener("resize", pon);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", medirPie); else medirPie();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", medirBarra); else medirBarra();
   window.__portada = portadaSinEstorbos;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", portadaSinEstorbos); else portadaSinEstorbos();
