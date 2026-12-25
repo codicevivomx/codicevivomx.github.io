@@ -124,3 +124,8 @@ Probado en Chrome el 24 dic: mesas de Maitl con dedos en 360, 390, 412, 1280 y 1
 de la prueba (el mono dejaba abierto «Controles alternativos» y tapaba la pesa); ya corregida, se repitió con 2000 gestos y pasó, menos
 la cuenta de «cuántas cosas tomó el mono», que con menos gestos no se alcanza y con 6000 sí. No se repitió completa.
 Sin probar: un celular real, alta y deluxe con algo en la mano, y rendimiento.
+
+## Manos, izquierda y derecha (24 dic, 20:00)
+- Hecho por orden de Gato en `C:\Users\Gato\Documents\biblioteca-a-manos`, rama `motores/manos-lados`, commit `c4301075` (Maitl 2.0.0). Avisados D (une a ronda-4), F y C. Prueba `probar-manos-lado.mjs`: TODO BIEN; vistas 15 de 24 capturas, sin ver 9 de PC y 360.
+- Rayas finas (Tlahcuilo 1.4.3, `ae01149a`): G las prueba en la prensa; falta su resultado de «si brincan al acercar» y los valores de `cvPx`.
+- Candado de Chrome de D tomado en las dos carpetas. Pendiente: `probar-sonido` con Chrome callado; el pellizco con el segundo dedo tardío en el microscopio (aviso de D, arreglo de G en `d11ff796`); la falla del cono en deluxe es de esta rama (en la base pasa).
