@@ -206,3 +206,10 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Lo que faltaba:** al oscurecer hacia el tlacuache la página se trababa 0.27 s y la luz brincaba, porque ahí se pintaba el dibujo por primera vez. Ahora se pinta antes, invisible, durante la portada. **Sin ver en Chrome.**
 - **Turno formado** (06:02, después de E, A y C): `cinta11`, la muestra completa en cel.
 - **Siguiente:** comprobar en `cinta11` que ya no brinca, mandar a Gato el video de la muestra, sus tiras y el de la silla de ruedas, y esperar su visto bueno antes de las partes 4 a 6.
+
+## 25 dic 2026, 06:20: los dos videos, mandados
+
+- **Muestra** (`diseno/muestra` `a3c879a8`): el paso al tlacuache ya no brinca (`cinta11`: la luz baja pareja; antes saltaba 34 niveles en un cuadro, ahora 12 como mucho en toda la cinta). Vista completa en tiras y mandada a Gato: video en cel y seis tiras. **Por aprobar.** Primer dibujo en 0.8 a 0.9 s y lista en 2.7 a 2.8 s, en esta PC.
+- **Personajes** (`prototipos/f-personajes` `69934f7f`): mandado también el video de la silla de ruedas. **Por aprobar.**
+- **Queda dicho a Gato:** la pirámide atraviesa la manta rosa un cuadro al armarse la portada aprobada (sin tocar); la frase del tlacuache sigue sin fuente leída; nada probado en celular real; sonido de personajes sin oír.
+- **Siguiente:** esperar el visto bueno. Después, partes 4 a 6: célula de B `unidades/entrar-celula-2` `a257a190`, canal de B `prototipos/b-el-canal-motores` `e000204a`, flama de C `prototipos/C-flama` `e46ea1d7`. Se traen carpetas, no merges.
