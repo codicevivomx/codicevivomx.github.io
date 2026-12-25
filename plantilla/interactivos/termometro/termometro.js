@@ -33,12 +33,11 @@ import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { dibujarLectura } from "./lectura.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
-import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+import { contexto2d, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave } from "../mechero/quemador.js";
 import { conGas } from "../mechero/valores.js";
 import { crearMandos } from "../mechero/mandos.js";
-import { crearHallazgos } from "../mechero/hallazgos.js";
 import { leerTacto } from "../kit/tacto.js";
 import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
 import datosTacto from "./tacto.json" with { type: "json" };
@@ -659,12 +658,19 @@ function empezarDe(arr) {
 }
 function sincronizarMechero() { if (MQ) for (const k of Object.keys(MECHERO0)) E[k] = MQ.Q[k]; }
 // Tlamatini (misterio y predicciones) y Amatl (cuaderno): docs/amatl-tlamatini.md
-let T = null, C = null, hallar = null, curvaGuardada = false;
+let T = null, C = null, vioHervor = false, curvaGuardada = false;
 // en las capturas de la prueba no se guarda solo: su aviso taparía los que ella revisa. «&cuaderno=1» lo prende
 const GUARDA = !CAPTURA || new URLSearchParams(location.search).has("cuaderno");
 const grados = (v) => `${v.toFixed(1)} °C`;
 /** el alumno leyó bien: la primera vez queda como descubrimiento */
 function leyoBien(s, v) { if (GUARDA && s.ojos_a_nivel) C.hallazgo("ojos_a_nivel", { imagen: hojaLectura(s.lectura), alt: `La columna marca ${grados(s.lectura)}, vista a la altura de su punta`, datos: [["Leíste", grados(v)], ["Marcaba", grados(s.lectura)]] }); }
+/** hierve y la columna ya se detuvo: la foto del vaso. Va justo después de pintar, en el mismo cuadro */
+function verHervor(s) {
+  if (!GUARDA || vioHervor || !C || !(s.hirviendo && s.bulbo_dentro && s.estable)) return; vioHervor = true;
+  const l = renderer.domElement, r = l.getBoundingClientRect(), k = l.width / r.width, p = aPantalla(new THREE.Vector3(0, telaY + 0.03, 0)), lado = Math.min(l.width, l.height, pxPorMm() * 230 * k), c = document.createElement("canvas"); c.width = c.height = 640;
+  const x = limitar((p.x - r.left) * k - lado / 2, 0, l.width - lado), y = limitar((p.y - r.top) * k - lado * 0.6, 0, l.height - lado); contexto2d(c).drawImage(l, x, y, lado, lado, 0, 0, 640, 640);
+  C.hallazgo("hervor", { imagen: c, alt: "El vaso hirviendo con el termómetro dentro", datos: [["Marcó", grados(s.lectura)], ["Minuto", String(Math.floor(E.minuto))]] });
+}
 /** al concluir: su curva, con lo que él anotó, y qué pasó al hervir */
 function guardarCurva() {
   const p = E.anotaciones; if (!GUARDA || curvaGuardada || p.length < 5) return; curvaGuardada = true;
@@ -675,7 +681,6 @@ function prepararMotores() {
   C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
   T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "termometro", cambio,
     alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
-  hallar = GUARDA ? crearHallazgos({ C, lienzo: renderer.domElement, alt: "El vaso hirviendo con el termómetro dentro", reglas: { hervor: [(s) => s.hirviendo && s.bulbo_dentro && s.estable, (s) => [["Marcó", grados(s.lectura)], ["Minuto", String(Math.floor(E.minuto))]]] } }) : null;
 }
 const misterio = () => T.misterio({ alInvestigar: () => abrirGuia(true) });
 function prepararKit() {
@@ -1122,7 +1127,7 @@ function cuadro(t) {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
-    hallar?.(s);
+    verHervor(s);
     CAL.cuadro(t);
     vista3d(t);
     SENAL?.colocar();
