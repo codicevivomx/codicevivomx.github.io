@@ -437,6 +437,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (AN === 360) { await quieta5(de); quietos++; }
     if (de === "tela" && !process.env.DESDE) anotaG("«¿Por qué?»: al cambiar de etapa se quita la pregunta de la anterior", !(await evalua("[...document.querySelectorAll('.zona-conocer button')].some((b) => b.offsetParent && /mojar/.test(b.textContent))")));
     if (de === "clasificar") { const g = () => evalua("__separacion.contenidos().A.sedimento()"), a = await g(), ok = await hastaQue(async () => (await g()) > 6, 8000); await w(200); anotaG("«Mira el vaso»: la arena baja y se ve en el fondo", ok, { al_llegar_g: a, ahora_g: await g() }); }
+    if (de === "revisar") { const g = await evalua("[__separacion.contenidos().P.solidos.arena || 0, __separacion.contenidos().A.solidos.arena || 0]"); anotaG("al terminar de filtrar, la arena está en el papel y no en el vaso", g[0] > 9 && g[1] < 0.5, { papel_g: g[0], vaso_g: g[1] }); }
     if (process.env.FOTOS) await fotoG(`cel-g-${String(k + 1).padStart(2, "0")}-${de}.png`);
     if (de === "agua") {                                   // 24 dic: con agua de más el texto pide la probeta y la flecha seguía en la piseta
       const pon = (mL) => evalua(`(__separacion.E.agua_probeta = ${mL}, __separacion.irPaso(${antes.paso}), 1)`), ctl = async () => (await paso()).control;

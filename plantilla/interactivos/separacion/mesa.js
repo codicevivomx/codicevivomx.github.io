@@ -23,6 +23,7 @@ const COSAS = {
 const RECIPIENTES = { A: "vasoA", P: "papel", B: "vasoB", C: "capsula", F: "fuera" };
 const GIRO = 12;                               // rad/s del agitador: unas dos vueltas por segundo, la agitación completa de Ollin
 const SOBRE_LA_BOCA = 0.062, LEJOS = [-0.4, 0, 0.2];      // m: el fondo de la cápsula sobre la tela · el azulejo
+const RESBALA_ML = 10;                          // con esto o menos en el vaso, la arena del fondo se va con el agua (verificar)
 // lo que la tela de alambre guarda y le sigue dando a la cápsula al apagar: 35 g de hierro (0.45 J/g·K) unos 300 °C arriba del agua que hierve (verificar)
 const TELA_W = 80, TELA_S = 60;
 
@@ -53,6 +54,10 @@ export function crearMesa(S) {
     },
     /** gramos de un sólido que pasan de un recipiente a otro (la arena que se cuela, la sal que quedó sin disolver) */
     colar(/** @type {string} */ de, /** @type {string} */ a, /** @type {string} */ que, /** @type {number} */ g) { if (g > 0) OL.pasar(RECIPIENTES[de], RECIPIENTES[a], { solido_g: { [que]: g } }); },
+    /** la arena asentada resbala con lo último que sale del vaso de la mezcla: con menos de RESBALA_ML, el doble de la parte de agua que salió */
+    resbala(/** @type {number} */ antes_mL, /** @type {number} */ salio_mL) {
+      if (antes_mL < RESBALA_ML) this.colar("A", "P", "arena", (c.A.solidos.arena || 0) * Math.min(1, 2 * salio_mL / antes_mL));
+    },
     /** el agitador da vueltas dentro de la mezcla (o ya no) */
     revolver(/** @type {boolean} */ si) { if (si === revuelve) return; revuelve = si; OL.revolver("vasoA", { giro_rad_s: si ? GIRO : 0 }); OL.agitar("vasoA", si ? 1 : 0); },
     /** cada cuadro: dónde está la cápsula (sobre la tela o no), si hay flama debajo y cuántas veces más rápido corre el tiempo */

@@ -19,6 +19,12 @@ const solo = mezclar(false), agitando = mezclar(true);
 dato("disolver · sin agitar", solo.toFixed(0), "s · agitando (15 veces más rápido)", agitando.toFixed(1), "s · arena flotando", c.A.suspendido.toFixed(2));
 assert.ok(agitando < 9 && solo > 100); casi(total("sal"), 10, 1e-6, "sal"); assert.ok(c.A.suspendido > 0.5);
 assert.ok(cuadros(() => c.A.suspendido < 0.02) < 20, "la arena se asienta");
+// verter poco a poco y parar antes de la última gota: la arena resbala al papel, no se queda en el vaso
+{ const f = OL.guardar();
+  while (c.A.volumen > 0.9) { const v = c.A.volumen; if (v > 11) casi(c.P.solidos.arena || 0, 0, 0.3, "arena al empezar a verter"); c.P.agregar(c.A.sacar(0.3)); m.resbala(v, 0.3); c.B.agregar(c.P.sacar(0.3, { solidos: "ninguno" })); m.paso(DT, QUIETA); OL.darPasos(1); }
+  dato("verter hasta", c.A.volumen.toFixed(2), "mL · arena en el papel", c.P.solidos.arena, "· en el vaso", c.A.solidos.arena);
+  assert.ok(c.P.solidos.arena > 9.5 && c.A.solidos.arena < 0.3, "la arena se quedó en el vaso"); casi(total("arena"), 10, 1e-6, "arena");
+  m.paso(DT, QUIETA); OL.cargar(f); for (const k in c) void c[k].volumen; OL.darPasos(1); }
 // filtrar: el papel detiene la arena y deja pasar la sal disuelta
 while (c.A.volumen > 0.3) { c.P.agregar(c.A.sacar(2)); c.B.agregar(c.P.sacar(1.9, { solidos: "ninguno" })); cuadros(() => true); m.paso(DT, QUIETA); OL.darPasos(1); }
 dato("filtrado", c.B.volumen.toFixed(1), "mL · sal", m.sal("B").toFixed(2), "g · arena en el papel", (c.P.solidos.arena || 0).toFixed(2), "· en el filtrado", c.B.solidos.arena || 0);

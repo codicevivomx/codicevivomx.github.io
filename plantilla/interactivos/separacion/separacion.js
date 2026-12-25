@@ -1831,9 +1831,10 @@ function verterDesde(cual, pose, c, Lq, dt) {
   if (ex > 0.01 && pose.giro > 0.05) {
     // sale más mientras más pasa del borde (más inclinado), hasta 14 mL/s: se alcanza a enderezar; de golpe, sale todo lo que sobra
     const q = Math.min(ex, (pose.golpe > 0 ? 90 : Math.min(14, 4 + 3 * ex)) * dt);
-    const parte = c.sacar(q);
+    const habia = c.volumen, parte = c.sacar(q);
     pose.flujo = true;
     if (cual === "A") {
+      MESA.resbala(habia, q);
       // sin el agitador de guía: el chorro cae de golpe y salpica; la sal sin disolver se queda en el papel con la arena
       if (E.sal_suelta_g > 0.3) { pulso("e_no_disolvio"); MESA.colar("A", "P", "sal", E.sal_suelta_g); E.sal_suelta_g = 0; }
       if (E.agitador !== "guia") {
