@@ -48,6 +48,8 @@ export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica =
   // un paso a la vez (kit/pieza/practica.js): lo que ese conector agrega al estado
   const UN_PASO = d.practica === "un_paso", PR = lista(d.tlamatini?.predicciones);
   if (UN_PASO) { for (const g of lista(d.guia)) nombres.add(`hecho_${g.id}`); for (const p of PR) for (const k of ["hecho_predice", "hecho_compara", ...(p.marca ? ["salio", "lejos", "arriba"] : ["acerto"])]) nombres.add(`${k}_${p.id}`); }
+  const DESVIOS = UN_PASO ? lista(d.desvios) : []; for (const g of DESVIOS) nombres.add(`hecho_${g.id}`);
+  for (const g of [...lista(d.guia), ...DESVIOS]) if (g.lee?.guarda) { nombres.add(g.lee.guarda); nombres.add(`fallas_${g.lee.guarda}`); }
   const valores = new Set([...variables.map((v) => v.inicial), ...lista(d.acciones).flatMap((a) => Object.values(a.pone || {})), ...variables.flatMap((v) => lista(v.valores))].filter((v) => typeof v === "string"));
   const conoce = (/** @type {any} */ t, /** @type {string} */ donde) => {
     if (!hayTexto(t) || !compilar(t)) { mal(`${donde}: no se entiende «${t}»`); return; }
@@ -66,7 +68,7 @@ export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica =
   const nodos = new Set(lista(niveles?.esqueleto?.nodos).map((n) => n.n)), nodo = (/** @type {any} */ n, /** @type {string} */ donde) => { if (niveles?.esqueleto && !nodos.has(n)) mal(`${donde}: el modelo no tiene «${n}»`); };
   for (const m of lista(d.cuerpo?.mueve)) { nodo(m.nodo, "cuerpo.mueve"); if (!nombres.has(m.con)) mal(`cuerpo.mueve: «${m.con}» no existe`); if ([m.gira, m.va, m.estira].filter(Boolean).length !== 1 || !Number.isFinite(m.gira ? m.grados : m.estira ? m.veces : m.metros)) mal(`cuerpo.mueve ${m.nodo}: usa «gira» con «grados», «va» con «metros» o «estira» con «veces»`); }
   for (const c of lista(d.cuerpo?.coloca)) nodo(c.nodo, "cuerpo.coloca"); for (const x of lista(d.cuerpo?.oculta)) nodo(x, "cuerpo.oculta");
-  const VISTAS = d.cuerpo?.vistas; for (const [k, v] of Object.entries(VISTAS || {})) if (v.caja?.flat().filter(Number.isFinite).length !== 6 || v.hacia?.filter(Number.isFinite).length !== 3) mal(`vista «${k}»: necesita «caja» [[x, y, z], [x, y, z]] y «hacia» [x, y, z]`);
+  const VISTAS = d.cuerpo?.vistas; for (const [k, v] of Object.entries(VISTAS || {})) if (v.caja?.flat().filter(Number.isFinite).length !== 6 || v.hacia?.filter(Number.isFinite).length !== 3) mal(`vista «${k}»: necesita «caja» [[x, y, z], [x, y, z]] y «hacia» [x, y, z]`); else if (v.sigue && (!nombres.has(v.sigue.con) || v.sigue.metros?.filter(Number.isFinite).length !== 3)) mal(`vista «${k}»: «sigue» necesita «con» (algo que exista) y «metros» [x, y, z]`);
   for (const g of lista(d.gestos)) { if (g.nodo) nodo(g.nodo, "gestos"); if (!controles.some((c) => c.id === g.control)) mal(`gestos: «${g.control}» no está en tacto.json`); }
   if (lista(d.gestos).length > 1 && lista(d.gestos).some((g) => !g.nodo)) mal("gestos: con dos o más, cada uno necesita su «nodo»");
   const cosas = new Set(lista(d.mesa?.cosas).map((c) => c.id));
@@ -84,7 +86,7 @@ export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica =
   if (!mueveAlgo) mal("no hay nada que mover: el alumno solo leería (regla 1)");
 
   // el sonido
-  const s = d.sonidos || {}, pide = [s.mueve, s.tope, s.muesca, s.accion].flatMap((x) => Object.values(x || {})).concat(lista(s.hechos).map((h) => h.suena));
+  const s = d.sonidos || {}, pide = [s.mueve, s.tope, s.muesca, s.accion].flatMap((x) => Object.values(x || {})).concat(lista(s.hechos).map((h) => h.suena), Object.values(s.lectura || {}));
   for (const e of new Set(pide)) if (!eventos[`${id}/${e}`]) mal(`sonidos: «${id}/${e}» no está en kit/sonidos/eventos.js`);
   const momentos = Object.entries(d.momentos || {});
   for (const [que, m] of momentos) {
@@ -92,7 +94,7 @@ export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica =
     if (m.fuerte !== undefined && !(m.fuerte > 0)) mal(`momentos: «fuerte» de «${que}» debe ser mayor que cero`);
     if (m.fuerza !== undefined && !(m.fuerza >= 0 && m.fuerza <= 1)) mal(`momentos: «fuerza» de «${que}» va de 0 a 1`);
   }
-  for (const g of lista(d.guia)) for (const k of Object.keys(g).filter((x) => x.startsWith("al_") && x !== "al_empezar")) {
+  for (const g of lista(d.guia)) for (const k of Object.keys(g).filter((x) => x.startsWith("al_") && x !== "al_empezar" && x !== "al_salir")) {
     if (!momentos.some(([que]) => `al_${que}` === k)) mal(`guia: «${k}» no es un momento de esta pieza`);
     for (const v of Object.keys(g[k])) if (!variables.some((x) => x.id === v)) mal(`guia: «${k}» cambia «${v}», que no está en "variables"`);
   }
@@ -115,11 +117,27 @@ export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica =
       if (VISTAS) for (const x of [g, ...lista(g.textos)]) if (x.vista ? !VISTAS[x.vista] : x === g) mal(`${donde}: la vista «${x.vista || ""}» no está en cuerpo.vistas`);
       if (g.se_cumple) conoce(g.se_cumple, donde);
       if (sale && !g.se_cumple && !g.boton) mal(`${donde}: de aquí no se sale: falta "se_cumple" o "boton"`);
+      for (const x of [...lista(g.desvia), ...lista(g.al_salir)]) { conoce(x.si, `${donde}, desvío`); if (!DESVIOS.some((q) => q.id === x.ve_a)) mal(`${donde}: se desvía a «${x.ve_a}», que no está en "desvios"`); }
+      if (g.lee) leer(g, donde);
       if (g.boton_hace && g.boton_hace !== "guardar") mal(`${donde}: «${g.boton_hace}» no es algo que haga el botón`);
       if (g.calma && !Object.keys(d.momentos || {}).includes(g.calma)) mal(`${donde}: "calma" pide el momento «${g.calma}», que no existe`);
       for (const k of Object.keys(g.al_empezar || {})) if (!variables.some((v) => v.id === k)) mal(`${donde}: al empezar cambia «${k}», que no está en "variables"`);
     };
+    /** leer la escala: con qué se pone, contra qué se compara y cómo se llama lo leído */
+    function leer(/** @type {any} */ g, /** @type {string} */ donde) {
+      const l = g.lee, v = variables.find((x) => x.id === l.control);
+      if (!v || !controles.some((c) => c.id === l.control)) mal(`${donde}: para leer, «${l.control}» debe estar en "variables" y en tacto.json`); else if (!hayTexto(v.nombre)) mal(`${donde}: «${l.control}» necesita "nombre", lo que se lee en voz alta`);
+      conoce(l.valor, `${donde}, lo que marca`); if (!(l.division > 0)) mal(`${donde}: falta "division", la rayita más chica`); if (!hayTexto(l.que)) mal(`${donde}: falta "que", lo que señala en la escala`);
+      if (!/^[a-zA-Z_]\w*$/.test(l.guarda || "")) mal(`${donde}: falta "guarda", el nombre de su lectura`); if (!g.boton) mal(`${donde}: para leer hace falta "boton", con el que se revisa`);
+      if (l.vista_lejos && !VISTAS?.[l.vista_lejos]) mal(`${donde}: la vista «${l.vista_lejos}» no está en cuerpo.vistas`);
+      for (const t of [g.titulo, g.texto]) if (String(t).includes(`{${l.guarda}`) || String(t).includes(`{${l.valor}`)) mal(`${donde}: el texto ya dice el número que hay que leer`);
+    }
     for (const g of lista(d.guia)) paso(g, `paso ${g.id}`);
+    const deLaGuia = [...lista(d.guia).map((g) => g.id), ...PR.flatMap((p) => [`predice_${p.id}`, `compara_${p.id}`])], llegan = new Set([...lista(d.guia), ...DESVIOS].flatMap((g) => [...lista(g.desvia), ...lista(g.al_salir), g]).map((x) => x.ve_a));
+    for (const g of DESVIOS) {
+      paso(g, `desvío ${g.id}`); if (deLaGuia.includes(g.id)) mal(`desvío ${g.id}: hay un paso con ese nombre`); if (!llegan.has(g.id)) mal(`desvío ${g.id}: ningún paso lleva aquí`);
+      if (g.ve_a !== "regresa" && !deLaGuia.includes(g.ve_a) && !DESVIOS.some((q) => q.id === g.ve_a)) mal(`desvío ${g.id}: "ve_a" debe ser otro desvío, un paso o "regresa" (dice «${g.ve_a}»)`);
+    }
     for (const p of PR) {
       paso(p.predice, `predicción ${p.id}, «predice»`, false); paso(p.compara, `predicción ${p.id}, «compara»`);
       if (!!p.marca === !!lista(p.opciones).length) mal(`predicción ${p.id}: se contesta con "marca" o con "opciones", una de las dos`);

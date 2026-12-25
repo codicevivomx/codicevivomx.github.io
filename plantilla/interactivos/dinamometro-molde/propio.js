@@ -4,7 +4,8 @@ import * as THREE from "three";
 import { contorno, materialNPR } from "../kit/npr.js";
 import { arrastra } from "../kit/pieza/marca.js";
 
-const D = { x: -0.1, tubo: 0.2936, radio: 0.0125, porN: 0.02, gancho: 0.162, pinza: 0.4 }, ALTO = 0.0556, CERCA_PX = 95, VUELO_MS = 380;
+// 8 cm más alto que el original: así la pesa de 1 kg estira el resorte hasta su tope sin tocar la base
+const D = { x: -0.1, tubo: 0.3736, radio: 0.0125, porN: 0.02, gancho: 0.162, pinza: 0.48 }, ALTO = 0.0556, SE_ESTIRA_MM = 5, TUERCA_PX_MM = 38, CERCA_PX = 95, VUELO_MS = 380;
 const BRAZOS = { jinete_100: { nodo: "balanza_jinete_100g", max: 100, paso: 10 }, jinete_500: { nodo: "balanza_jinete_500g", max: 500, paso: 100 }, jinete_10: { nodo: "balanza_jinete_10g", max: 10, paso: 0.1 } };
 const f1 = (/** @type {number} */ v) => v.toFixed(1), suave = (/** @type {number} */ k) => k * k * (3 - 2 * k), limita = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v));
 
@@ -14,13 +15,14 @@ export function dorado(V) {
 }
 
 export default (/** @type {any} */ P) => {
-  const OBJ = P.datos.objetos, TL = () => P.motores.Tlahcuilo, TM = () => P.motores.Tlamatini, N = () => TL().TLA.nodos, app = P.$("app"), svg = P.$("dibujo"), mano = P.$("mano"), pesita = P.$("pesita"), ficha = P.$("ficha0");
+  const OBJ = P.datos.objetos, TL = () => P.motores.Tlahcuilo, TM = () => P.motores.Tlamatini, N = () => TL().TLA.nodos, app = P.$("app"), svg = P.$("dibujo"), mano = P.$("mano"), mano2 = P.$("mano2"), tuerca = P.$("tuerca"), pesita = P.$("pesita"), ficha = P.$("ficha0");
   const quieto = () => document.documentElement.dataset.movimientoReducido === "si" || matchMedia("(prefers-reduced-motion: reduce)").matches, e = () => parseFloat(getComputedStyle(app).getPropertyValue("--e")) || 1;
   const O = Object.fromEntries(Object.keys(OBJ).map((id) => [id, { lugar: "mesa", de: /** @type {any} */ (null), t0: 0 }])), v3 = new THREE.Vector3();
-  /** @type {any} */ let lleva = null; let S = /** @type {any} */ ({}), escrito = "", ultima = "";
+  /** @type {any} */ let lleva = null; let S = /** @type {any} */ ({}), topo = false, escrito = "", ultima = "";
+  const HECHOS = /** @type {Record<string, any>} */ ({}), nodoDe = (/** @type {string} */ id) => HECHOS[id] || N()[OBJ[id].nodo], altoDe = (/** @type {string} */ id) => OBJ[id].alto || ALTO, A = /** @type {Record<string, string>} */ ({ gancho: "al gancho", platillo: "al platillo", mesa: "a la mesa" });
   const lugarDe = (/** @type {string} */ id) => (P.E.colgado === id ? "gancho" : P.E.en_platillo === id ? "platillo" : "mesa");
   const base = (/** @type {string} */ id, lugar = lugarDe(id)) => {
-    if (lugar === "gancho") return new THREE.Vector3(D.x, D.tubo - D.gancho - D.porN * (S.marca_N || 0) - ALTO, 0);
+    if (lugar === "gancho") return new THREE.Vector3(D.x, D.tubo - D.gancho - D.porN * (S.disco_N || 0) - altoDe(id), 0);
     if (lugar === "platillo") { const p = N().balanza_platillo.getWorldPosition(new THREE.Vector3()); return p.setY(p.y + 0.0032); }
     return new THREE.Vector3(...OBJ[id].casa);
   };
@@ -29,27 +31,37 @@ export default (/** @type {any} */ P) => {
   /** el único que cuelga, pone en el platillo o regresa a la mesa: el dedo y el teclado pasan por aquí */
   function pon(/** @type {string} */ id, /** @type {string} */ lugar) {
     const { masa_g } = OBJ[id];
-    if (P.E.colgado === id && lugar !== "gancho") { P.poner("colgado", "nada"); P.poner("masa_colgado_g", 0); }
+    if (P.E.colgado !== "nada" && (P.E.colgado === id) === (lugar !== "gancho")) {                 // algo deja el gancho
+      if (topo) { topo = false; P.poner("cero_mm", P.E.cero_mm + SE_ESTIRA_MM, "reinicio"); }      // el resorte pasó de su límite: ya no regresa al 0
+      P.poner("colgado", "nada"); P.poner("masa_colgado_g", 0);
+    }
     if (P.E.en_platillo === id && lugar !== "platillo") { P.poner("en_platillo", "nada"); P.poner("masa_platillo_g", 0); }
-    if (lugar === "gancho") { P.poner("colgado", id); P.poner("masa_colgado_g", masa_g); P.momento({ que: "cuelga", donde: id, fuerza: masa_g / 250 }); }
+    if (lugar === "gancho") { P.poner("colgado", id); P.poner("masa_colgado_g", masa_g); P.momento({ que: "cuelga", donde: id, fuerza: masa_g / 400 }); }
     else if (lugar === "platillo") { P.poner("en_platillo", id); P.poner("masa_platillo_g", masa_g); P.momento({ que: "al_plato", donde: id, fuerza: masa_g / 250 }); }
     else P.momento({ que: "a_la_mesa", donde: id, fuerza: masa_g / 500 });
   }
 
-  arrastra(mano, {
-    toma() { const q = TM().v.lleva; if (!q || lugarDe(q.que) === q.a) return; const n = N()[OBJ[q.que].nodo]; lleva = { ...q, en: n.position.clone() }; TL().pedir(); },
+  /** lo que pide el paso, y la otra carga que se puede colgar aunque nadie la pida («tambien») */
+  const pide = (/** @type {number} */ k) => { const v = TM().v, q = k ? v.tambien && { que: v.tambien, a: "gancho" } : v.lleva; return q && lugarDe(q.que) !== q.a && !(topo && P.E.colgado !== q.que) ? q : null; };      // si topó, primero se quita lo que cuelga
+  [mano, mano2].forEach((el, k) => arrastra(el, {
+    toma() { const q = pide(k); if (!q || lleva) return; lleva = { ...q, k, en: nodoDe(q.que).position.clone() }; TL().pedir(); },
     mueve(/** @type {number} */ dx, /** @type {number} */ dy) {
-      if (!lleva) return;
+      if (lleva?.k !== k) return;
       const c = TL().camara, a = px(lleva.en), der = v3.setFromMatrixColumn(c.matrixWorld, 0).clone(), arr = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1), b = px(lleva.en.clone().addScaledVector(der, 0.02)), porPx = 0.02 / Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1]));
       lleva.en.addScaledVector(der, dx * porPx).addScaledVector(arr, -dy * porPx); lleva.en.y = Math.max(0, lleva.en.y); TL().pedir();      // no atraviesa la mesa
     },
     suelta(/** @type {boolean} */ corto) {
-      if (!lleva) return; const { que, a, en } = lleva, p = px(en), m = px(base(que, a)); lleva = null; O[que].de = en; O[que].t0 = performance.now();
+      if (lleva?.k !== k) return; const { que, a, en } = lleva, p = px(en), m = px(base(que, a)); lleva = null; O[que].de = en; O[que].t0 = performance.now();
       if (!corto && Math.hypot(p[0] - m[0], p[1] - m[1]) < CERCA_PX * e()) pon(que, a);
-      else TM().pista(corto ? `Arrástralo hasta el ${a}.` : `Acércalo más al ${a} y suéltalo ahí.`);
+      else TM().pista(corto ? `Arrástralo ${A[a]}.` : `Suéltalo más cerca ${A[a].replace(/^al /, "del ").replace(/^a la /, "de la ")}.`);
     },
-  });
-  mano.addEventListener("keydown", (/** @type {KeyboardEvent} */ ev) => { const q = TM().v.lleva; if (q && (ev.key === "Enter" || ev.key === " " || ev.key === "ArrowUp")) { ev.preventDefault(); O[q.que].de = N()[OBJ[q.que].nodo].position.clone(); O[q.que].t0 = performance.now(); pon(q.que, q.a); } });
+    cancela() { if (lleva?.k !== k) return; const { que, en } = lleva; lleva = null; O[que].de = en; O[que].t0 = performance.now(); TL().pedir(); },
+  }));
+  [mano, mano2].forEach((el, k) => el.addEventListener("keydown", (/** @type {KeyboardEvent} */ ev) => { const q = pide(k); if (q && (ev.key === "Enter" || ev.key === " " || ev.key === "ArrowUp")) { ev.preventDefault(); O[q.que].de = nodoDe(q.que).position.clone(); O[q.que].t0 = performance.now(); pon(q.que, q.a); } }));
+
+  // la tuerca del cero: su orilla va con el dedo. A la izquierda sube el disco, a la derecha lo baja
+  arrastra(tuerca, { toma() { CT().tomar("cero_mm"); }, mueve(/** @type {number} */ dx) { CT().empujar("cero_mm", dx / (TUERCA_PX_MM * e())); }, suelta(/** @type {boolean} */ corto) { CT().soltar("cero_mm"); if (corto) TM().pista("Gírala: arrastra el dedo hacia un lado."); }, cancela() { CT().soltar("cero_mm"); } });
+  tuerca.addEventListener("keydown", (/** @type {KeyboardEvent} */ ev) => { const n = /** @type {Record<string, number>} */ ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 })[ev.key]; if (n) { ev.preventDefault(); P.poner("cero_mm", P.E.cero_mm + n * 0.5); } });
 
   // las pesitas: se toma la que esté más cerca del dedo; si varias quedan juntas, la que toca mover
   const CT = () => P.motores.Maitl.CT;
@@ -67,6 +79,7 @@ export default (/** @type {any} */ P) => {
     },
     mueve(/** @type {number} */ dx) { if (activa) CT().empujar(activa, dx / largoPx() * BRAZOS[activa].max); },
     suelta(/** @type {boolean} */ corto) { if (!activa) return; CT().soltar(activa); activa = null; if (corto) TM().pista("Deslízala a lo largo de su brazo."); },
+    cancela() { if (activa) CT().soltar(activa); activa = null; },
   });
   pesita.addEventListener("keydown", (/** @type {KeyboardEvent} */ ev) => {
     const n = /** @type {Record<string, number>} */ ({ ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 })[ev.key]; if (!n) return;
@@ -76,24 +89,35 @@ export default (/** @type {any} */ P) => {
   function caja(/** @type {HTMLElement} */ el, /** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1) { const w = Math.max(56 * e(), x1 - x0), h = Math.max(56 * e(), y1 - y0); Object.assign(el.style, { transform: `translate(${f1((x0 + x1 - w) / 2)}px, ${f1((y0 + y1 - h) / 2)}px)`, width: f1(w) + "px", height: f1(h) + "px" }); }
   const decir = (/** @type {HTMLElement} */ el, /** @type {string} */ t) => { if (el.getAttribute("aria-label") !== t) el.setAttribute("aria-label", t); };
 
+  /** un punto del brazo de la pesita fina, a tantos gramos; «alto»: arriba o abajo del centro de la regla */
+  const enFina = (/** @type {number} */ g, /** @type {number} */ alto) => { const n = N().balanza_jinete_10g, q = n.parent.localToWorld(new THREE.Vector3(0.035 + 0.018 * g, n.position.y + alto, n.position.z)); return px(q); };
+
   function dibujar(/** @type {number} */ t) {
-    const v = TM().v, E = e(), late = (/** @type {number} */ a) => (quieto() ? 0 : Math.sin(t / 260) * a), vista = TM().vista, enTubo = vista === "escala" || vista === "colgar"; let h = "";
+    const v = TM().v, E = e(), late = (/** @type {number} */ a) => (quieto() ? 0 : Math.sin(t / 260) * a), vista = TM().vista, enTubo = ["escala", "colgar", "cerca", "cero"].includes(vista), z0 = TL().hueco(); let h = "";
     if (enTubo) {                                                        // la escala, en grande: los números del modelo no se alcanzan a leer
       const y = (/** @type {number} */ n) => D.tubo - D.porN * n, uno = TL().px(D.x, y(0), D.radio)[1] - TL().px(D.x, y(1), D.radio)[1], paso = Math.abs(uno), letra = Math.min(22 * E, Math.max(16 * E, paso * 0.5)), de = paso < letra * 1.15 ? 5 : 1; let r = "";
-      for (let n = 0; n <= 5; n += de) { const p = TL().px(D.x - D.radio, y(n), 0); r += `M${f1(p[0] - 3 * E)} ${f1(p[1])}h${f1(-9 * E)}`; h += `<text x="${f1(p[0] - 17 * E)}" y="${f1(p[1] + letra * 0.36)}" text-anchor="end" font-size="${f1(letra)}" stroke-width="${f1(4 * E)}">${n}${n === 0 ? " N" : ""}</text>`; }
+      for (let n = 0; n <= 5; n += de) { const p = TL().px(D.x - D.radio, y(n), 0); if (p[1] < z0.y + 6 * E || p[1] > z0.y + z0.h - 6 * E) continue; r += `M${f1(p[0] - 3 * E)} ${f1(p[1])}h${f1(-9 * E)}`; h += `<text x="${f1(p[0] - 17 * E)}" y="${f1(p[1] + letra * 0.36)}" text-anchor="end" font-size="${f1(letra)}" stroke-width="${f1(4 * E)}">${n}${n === 0 ? " N" : ""}</text>`; }
       h = `<path class="raya orilla" stroke-width="${f1(5 * E)}" d="${r}"/><path class="raya" stroke-width="${f1(2.4 * E)}" d="${r}"/>` + h;
     }
-    const q = v.lleva && lugarDe(v.lleva.que) !== v.lleva.a ? v.lleva : null; mano.hidden = !q || TL().viajando;
+    const q = pide(0), q2 = pide(1); mano.hidden = !q || TL().viajando; mano2.hidden = !q2 || TL().viajando;
+    tuerca.hidden = !v.tuerca || TL().viajando;
+    if (!tuerca.hidden) {
+      const a = TL().px(D.x, D.tubo + 0.0745, 0), r = Math.abs(TL().px(D.x + 0.0115, D.tubo + 0.0745, 0)[0] - a[0]), g = r + 24 * E + late(5); caja(tuerca, a[0] - r - 60 * E, a[1] - 34 * E, a[0] + r + 60 * E, a[1] + 34 * E); decir(tuerca, "Tuerca del cero. Flechas para girarla");
+      let d = ""; for (const n of [-1, 1]) d += `M${f1(a[0] + n * g)} ${f1(a[1])}h${f1(n * 22 * E)}m${f1(-n * 9 * E)} ${f1(-9 * E)}l${f1(n * 9 * E)} ${f1(9 * E)}l${f1(-n * 9 * E)} ${f1(9 * E)}`;
+      h += `<path class="meta-sombra" stroke-width="${f1(9 * E)}" d="${d}"/><path class="toma" stroke-width="${f1(5 * E)}" d="${d}"/>`;
+    }
+    if (q2) { const n = nodoDe(q2.que).position, a = TL().px(n.x, n.y + altoDe(q2.que), n.z), b = TL().px(n.x, n.y, n.z), r = Math.abs(TL().px(n.x + 0.032, n.y, n.z)[0] - b[0]); caja(mano2, b[0] - r, a[1] - 8 * E, b[0] + r, b[1] + 8 * E); decir(mano2, `${OBJ[q2.que].nombre}: Enter para colgarla`); }
     if (q) {
-      const n = N()[OBJ[q.que].nodo].position, a = TL().px(n.x, n.y + 0.025, n.z), b = px(base(q.que, q.a).setY(base(q.que, q.a).y + (q.a === "gancho" ? ALTO : 0))), r = 20 * E + late(3), alto = Math.abs(TL().px(n.x, n.y, n.z)[1] - TL().px(n.x, n.y + 0.06, n.z)[1]);
-      caja(mano, a[0] - 26 * E, a[1] - alto * 0.7, a[0] + 26 * E, a[1] + alto * 0.6); decir(mano, `${OBJ[q.que].nombre}: Enter para llevarlo al ${q.a}`);
+      const n = nodoDe(q.que).position, a = TL().px(n.x, n.y + 0.025, n.z), b = px(base(q.que, q.a).setY(base(q.que, q.a).y + (q.a === "gancho" ? altoDe(q.que) : 0))), r = 20 * E + late(3), alto = Math.abs(TL().px(n.x, n.y, n.z)[1] - TL().px(n.x, n.y + 0.06, n.z)[1]);
+      caja(mano, a[0] - 26 * E, a[1] - alto * 0.7, a[0] + 26 * E, a[1] + alto * 0.6); decir(mano, `${OBJ[q.que].nombre}: Enter para llevarlo ${A[q.a]}`);
       if (!TL().viajando) {
         const cx = Math.max(24 * E, Math.min(a[0], b[0]) - 46 * E), d = `M${f1(a[0])} ${f1(a[1] - alto * 0.62)}Q${f1(q.a === "gancho" ? cx : (a[0] + b[0]) / 2)} ${f1(q.a === "gancho" ? (a[1] + b[1]) / 2 : Math.min(a[1], b[1]) - 60 * E)} ${f1(b[0])} ${f1(b[1])}`;
         if (!lleva) h += `<path class="meta-sombra" stroke-width="${f1(7 * E)}" stroke-dasharray="0.1 ${f1(13 * E)}" d="${d}"/><path class="camino" stroke-width="${f1(5 * E)}" stroke-dasharray="0.1 ${f1(13 * E)}" stroke-dashoffset="${f1(quieto() ? 0 : -t / 22 % (13 * E))}" d="${d}"/>`;
         h += `<circle class="meta-sombra" cx="${f1(b[0])}" cy="${f1(b[1])}" r="${f1(r)}" stroke-width="${f1(8 * E)}"/><circle class="meta" cx="${f1(b[0])}" cy="${f1(b[1])}" r="${f1(r)}" stroke-width="${f1(4 * E)}"/>`;
       }
-      if (q.a === "gancho" || !lleva) for (const id of Object.keys(OBJ)) if (lugarDe(id) === "mesa" && lleva?.que !== id) { const p = TL().px(...OBJ[id].casa); h += `<text x="${f1(p[0])}" y="${f1(p[1] + 26 * E)}" text-anchor="middle" font-size="${f1(16 * E)}" stroke-width="${f1(5 * E)}">${OBJ[id].nombre}</text>`; }
+      if (q.a === "gancho" || !lleva) for (const id of Object.keys(OBJ)) if (lugarDe(id) === "mesa" && lleva?.que !== id) { const p = TL().px(...OBJ[id].casa); h += `<text x="${f1(p[0])}" y="${f1(p[1] + 26 * E)}" text-anchor="middle" font-size="${f1(16 * E)}" stroke-width="${f1(5 * E)}">${OBJ[id].corto || OBJ[id].nombre}</text>`; }
     }
+    if (vista === "fina") for (let g = 0; g <= 10; g++) { const q = enFina(g, -0.0095); if (q[0] > z0.x + 14 * E && q[0] < z0.x + z0.w - 14 * E) h += `<text x="${f1(q[0])}" y="${f1(q[1] + 26 * E)}" text-anchor="middle" font-size="${f1(20 * E)}" stroke-width="${f1(5 * E)}">${g}${g === 0 ? " g" : ""}</text>`; }
     const pes = vista === "balanza"; pesita.hidden = !v.pesitas || TL().viajando;
     if (pes && !TL().viajando) {
       const P3 = Object.keys(BRAZOS).map((id) => ({ id, p: enPesita(id) })), z = TL().hueco(), id = activa || queFalta(), p = P3.find((x) => x.id === id)?.p || [0, 0], ys = P3.map((x) => x.p[1]);
@@ -112,24 +136,30 @@ export default (/** @type {any} */ P) => {
     if (h !== escrito) { escrito = h; svg.innerHTML = h; }
     // la lectura: aparece cuando ya se puede leer, junto al disco; o la suma de las tres pesitas
     let x = "", en = [0, 0];
-    if (vista === "escala" && P.E.colgado !== "nada" && S.disco_quieto && !TL().viajando) { x = `<b>${S.marca_N.toFixed(2)} N</b>${OBJ[P.E.colgado].nombre}`; const q2 = TL().px(D.x - D.radio, D.tubo - D.porN * S.marca_N, 0); en = [q2[0] - 110 * E, q2[1] - 26 * E]; }
-    else if (pes && !TL().viajando) { x = `<b>${S.lectura_balanza.toFixed(1)} g</b>${P.E.jinete_100} + ${P.E.jinete_500} + ${P.E.jinete_10.toFixed(1)}`; const z = TL().hueco(), y = Math.max(...Object.keys(BRAZOS).map((id) => enPesita(id)[1])); en = [z.x + z.w / 2, Math.min(z.y + z.h - 66 * E, y + 84 * E)]; }
+    const leido = OBJ[P.E.colgado]?.leido && S[OBJ[P.E.colgado].leido];      // SU lectura; antes de que la haga no se le dice ningún número
+    if (vista === "escala" && !v.lee && Number.isFinite(leido) && S.disco_quieto && !TL().viajando) { x = `<b>${leido.toFixed(1)} N</b>${OBJ[P.E.colgado].nombre}`; const q2 = TL().px(D.x - D.radio, D.tubo - D.porN * S.disco_N, 0); en = [q2[0] - 110 * E, q2[1] - 26 * E]; }
+    else if (pes && Number.isFinite(S.fina_leida) && !TL().viajando) { x = `<b>${S.masa_leida.toFixed(1)} g</b>${P.E.jinete_500} + ${P.E.jinete_100} + ${S.fina_leida.toFixed(1)}`; const z = TL().hueco(), y = Math.max(...Object.keys(BRAZOS).map((id) => enPesita(id)[1])); en = [z.x + z.w / 2, Math.min(z.y + z.h - 66 * E, y + 84 * E)]; }
     if (ficha.hidden === !!x) ficha.hidden = !x; if (x && x !== ultima) { ultima = x; ficha.innerHTML = x; } if (x) Object.assign(ficha.style, { left: f1(Math.max(56 * E, en[0])) + "px", top: f1(en[1]) + "px" });
   }
 
   return {
     nombre: "propio", pon, base, px, OBJ, BRAZOS, enPesita, largoPx,
     /** dónde está la escala, para la marca (kit/pieza/marca.js) @param {string} _que @param {number} valor */
-    enEscala(_que, valor) { const vista = TM().vista; if (vista !== "escala" && vista !== "colgar") return null; const y = D.tubo - D.porN * valor; return { izq: TL().px(D.x - D.radio, y, 0), der: TL().px(D.x + D.radio, y, 0) }; },
+    enEscala(que, valor) { const vista = TM().vista; if (que === "leo_g") return vista === "fina" ? { izq: enFina(valor, -0.009), der: enFina(valor, 0.007) } : null; if (!["escala", "colgar", "cerca"].includes(vista)) return null; const y = D.tubo - D.porN * valor; return { izq: TL().px(D.x - D.radio, y, 0), der: TL().px(D.x + D.radio, y, 0) }; },
     conectar() {                                                         // el gancho de alambre, de la pinza a la argolla: el modelo no lo trae
       const g = new THREE.Group(), m = materialNPR({ name: "gancho_alambre", userData: { cv_tipo: "metal", cv_hex: "C3C4C8", cv_gris: 0.55 } });
       const varilla = new THREE.Mesh(new THREE.CylinderGeometry(0.0011, 0.0011, 0.0112, 10), m), curva = new THREE.Mesh(new THREE.TorusGeometry(0.0035, 0.0011, 8, 20, Math.PI * 1.3), m);
       varilla.position.y = -0.0056; curva.position.y = -0.014; curva.rotation.set(0, Math.PI / 2, Math.PI * 0.85); g.add(varilla, curva); g.position.set(D.x, D.pinza, 0); TL().escena.add(g); for (const o of [varilla, curva]) contorno(o, 0.0006);
+      // la pesa de 1 kg: fierro, Ø 60 × 49 mm (7.2 g/cm³), con su argolla. El modelo de C no la trae
+      const p = new THREE.Group(), fe = materialNPR({ name: "pesa_fierro", userData: { cv_tipo: "toon", cv_hex: "4A5160", cv_gris: 0.3 } }), pieza = (/** @type {any} */ geo, /** @type {number} */ y, mat = fe) => { const o = new THREE.Mesh(geo, mat); o.position.y = y; p.add(o); return o; };
+      const partes = [pieza(new THREE.CylinderGeometry(0.03, 0.03, 0.043, 40), 0.0215), pieza(new THREE.CylinderGeometry(0.026, 0.03, 0.005, 40), 0.0455), pieza(new THREE.CylinderGeometry(0.0035, 0.0045, 0.008, 16), 0.052, m), pieza(new THREE.TorusGeometry(0.0062, 0.0014, 10, 28), 0.0612, m)];
+      p.position.set(.../** @type {[number, number, number]} */ (OBJ.pesa_1kg.casa)); TL().escena.add(p); for (const o of partes) contorno(o, 0.0008); HECHOS.pesa_1kg = p;
     },
     evaluar(/** @type {any} */ s) {
       S = s; const t = performance.now();
+      if (s.disco_topa > 0 && P.E.colgado !== "nada" && !topo) { topo = true; P.momento({ que: "topa", donde: P.E.colgado, fuerza: 0.9 }); }
       for (const id of Object.keys(OBJ)) {
-        const o = O[id], n = N()[OBJ[id].nodo], lugar = lugarDe(id);
+        const o = O[id], n = nodoDe(id), lugar = lugarDe(id);
         if (lleva?.que === id) { n.position.copy(lleva.en); continue; }
         if (o.lugar !== lugar) { if (t - o.t0 > 60) { o.de = n.position.clone(); o.t0 = t; } o.lugar = lugar; }
         const meta = base(id); if (!o.de) { n.position.copy(meta); continue; }

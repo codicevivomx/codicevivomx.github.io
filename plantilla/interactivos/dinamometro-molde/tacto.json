@@ -45,6 +45,39 @@
         "cada": 0.1
       },
       "friccion": 1
+    },
+    {
+      "id": "cero_mm",
+      "tipo": "desliza",
+      "min": -8,
+      "max": 8,
+      "topes": "duros",
+      "muescas": {
+        "cada": 0.5
+      },
+      "friccion": 1
+    },
+    {
+      "id": "leo_N",
+      "tipo": "desliza",
+      "min": 0,
+      "max": 5,
+      "topes": "duros",
+      "muescas": {
+        "cada": 0.1
+      },
+      "friccion": 1
+    },
+    {
+      "id": "leo_g",
+      "tipo": "desliza",
+      "min": 0,
+      "max": 10,
+      "topes": "duros",
+      "muescas": {
+        "cada": 0.1
+      },
+      "friccion": 1
     }
   ]
 }

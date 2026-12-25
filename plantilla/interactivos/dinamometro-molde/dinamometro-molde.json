@@ -14,7 +14,8 @@
       "valores": [
         "nada",
         "aluminio",
-        "laton"
+        "laton",
+        "pesa_1kg"
       ]
     },
     {
@@ -31,7 +32,7 @@
       "id": "masa_colgado_g",
       "inicial": 0,
       "min": 0,
-      "max": 500
+      "max": 1200
     },
     {
       "id": "masa_platillo_g",
@@ -70,6 +71,30 @@
       "inicial": 1,
       "min": 0,
       "max": 5
+    },
+    {
+      "id": "cero_mm",
+      "nombre": "tuerca del cero",
+      "unidad": "mm",
+      "inicial": 6,
+      "min": -8,
+      "max": 8
+    },
+    {
+      "id": "leo_N",
+      "nombre": "Lo que marca el dinamómetro, en newtons",
+      "unidad": "N",
+      "inicial": 0,
+      "min": 0,
+      "max": 5
+    },
+    {
+      "id": "leo_g",
+      "nombre": "Lo que marca la pesita fina, en gramos",
+      "unidad": "g",
+      "inicial": 0,
+      "min": 0,
+      "max": 10
     }
   ],
   "derivadas": [
@@ -80,6 +105,14 @@
     {
       "id": "en_muesca",
       "formula": "jinete_500 == piso(jinete_500, 100) y jinete_100 == piso(jinete_100, 10)"
+    },
+    {
+      "id": "disco_N",
+      "formula": "min(marca_N, 5.4)"
+    },
+    {
+      "id": "masa_leida",
+      "formula": "jinete_500 + jinete_100 + fina_leida"
     }
   ],
   "cuerpo": {
@@ -112,7 +145,7 @@
         "nodo": "soporte_pinza",
         "en": [
           0,
-          0.4,
+          0.48,
           -0.11
         ]
       },
@@ -128,7 +161,7 @@
         "nodo": "dinamometro_tubo",
         "en": [
           0,
-          0.2936,
+          0.3736,
           0
         ]
       },
@@ -151,8 +184,8 @@
             -0.02
           ],
           [
-            -0.03,
-            0.4,
+            0.035,
+            0.48,
             0.15
           ]
         ],
@@ -170,7 +203,7 @@
             ],
             [
               0.17,
-              0.4,
+              0.48,
               0.15
             ]
           ],
@@ -185,12 +218,12 @@
         "caja": [
           [
             -0.145,
-            0.04,
+            0.12,
             -0.013
           ],
           [
             -0.055,
-            0.31,
+            0.39,
             0.013
           ]
         ],
@@ -210,7 +243,7 @@
           ],
           [
             0.17,
-            0.36,
+            0.44,
             0.16
           ]
         ],
@@ -257,12 +290,88 @@
             0.1
           ]
         }
+      },
+      "cero": {
+        "caja": [
+          [
+            -0.128,
+            0.3466,
+            -0.013
+          ],
+          [
+            -0.072,
+            0.4586,
+            0.013
+          ]
+        ],
+        "hacia": [
+          0,
+          0.01,
+          1
+        ],
+        "angulo": 8
+      },
+      "cerca": {
+        "caja": [
+          [
+            -0.121,
+            0.3516,
+            -0.013
+          ],
+          [
+            -0.079,
+            0.3956,
+            0.013
+          ]
+        ],
+        "sigue": {
+          "con": "disco_N",
+          "metros": [
+            0,
+            -0.02,
+            0
+          ]
+        },
+        "hacia": [
+          0,
+          0.01,
+          1
+        ],
+        "angulo": 8
+      },
+      "fina": {
+        "caja": [
+          [
+            0.112,
+            0.09,
+            -0.021
+          ],
+          [
+            0.124,
+            0.124,
+            0.021
+          ]
+        ],
+        "sigue": {
+          "con": "jinete_10",
+          "metros": [
+            0,
+            0,
+            -0.018
+          ]
+        },
+        "hacia": [
+          1,
+          0.22,
+          0
+        ],
+        "angulo": 8
       }
     },
     "mueve": [
       {
         "nodo": "dinamometro_indicador",
-        "con": "marca_N",
+        "con": "disco_N",
         "va": "y",
         "metros": -0.1,
         "de": [
@@ -272,7 +381,7 @@
       },
       {
         "nodo": "dinamometro_resorte",
-        "con": "marca_N",
+        "con": "disco_N",
         "estira": "y",
         "veces": 3.193,
         "de": [
@@ -317,6 +426,16 @@
         "con": "jinete_10",
         "va": "x",
         "metros": 0.18
+      },
+      {
+        "nodo": "dinamometro_cero",
+        "con": "cero_mm",
+        "gira": "y",
+        "grados": 190,
+        "de": [
+          0,
+          5
+        ]
       }
     ]
   },
@@ -329,7 +448,8 @@
         -0.137,
         0,
         0.125
-      ]
+      ],
+      "leido": "peso_aluminio"
     },
     "laton": {
       "nodo": "cilindro_laton",
@@ -339,6 +459,18 @@
         -0.063,
         0,
         0.125
+      ],
+      "leido": "peso_laton"
+    },
+    "pesa_1kg": {
+      "nombre": "Pesa de 1 kg",
+      "corto": "1 kg",
+      "masa_g": 1000,
+      "alto": 0.0668,
+      "casa": [
+        0,
+        0,
+        0.1
       ]
     }
   },
@@ -359,7 +491,8 @@
       {
         "cosa": "dina",
         "pon": {
-          "colgado_g": "masa_colgado_g"
+          "colgado_g": "masa_colgado_g",
+          "cero_mm": "cero_mm"
         }
       },
       {
@@ -375,7 +508,8 @@
       "disco_quieto": "dina.quieto",
       "aguja_grados": "pesas.angulo_grados",
       "aguja_quieta": "pesas.quieto",
-      "desequilibrio_g": "pesas.desequilibrio_g"
+      "desequilibrio_g": "pesas.desequilibrio_g",
+      "disco_topa": "dina.tope"
     }
   },
   "momentos": {
@@ -389,23 +523,49 @@
     },
     "a_la_mesa": {
       "suena": "objeto.mesa"
+    },
+    "topa": {
+      "suena": "resorte.tope",
+      "vibra": 35
     }
   },
   "sonidos": {
     "muesca": {
       "jinete_500": "pesa.encaja",
       "jinete_100": "pesa.encaja",
-      "marca_peso": "marca.corre"
+      "marca_peso": "marca.corre",
+      "cero_mm": "tuerca.diente",
+      "leo_N": "marca.corre",
+      "leo_g": "marca.corre"
     },
     "mueve": {
       "jinete_10": "pesa.diente"
+    },
+    "lectura": {
+      "bien": "lectura.bien",
+      "mira": "lectura.mira"
     }
   },
   "guia": [
     {
-      "id": "cuelga_aluminio",
+      "id": "pregunta",
       "titulo": "Miden lo mismo. ¿Pesan lo mismo?",
-      "texto": "Cuelga el aluminio del gancho.",
+      "texto": "Uno es de aluminio y el otro de latón. Mídelos con el dinamómetro.",
+      "vista": "colgar",
+      "boton": "Acercarme al dinamómetro"
+    },
+    {
+      "id": "cero",
+      "titulo": "¿El disco rojo está en el 0?",
+      "texto": "Si no, gira la tuerca negra de arriba.",
+      "vista": "cero",
+      "tuerca": true,
+      "boton": "Ya está en 0"
+    },
+    {
+      "id": "cuelga_aluminio",
+      "titulo": "Cuelga el aluminio",
+      "texto": "Llévalo hasta el gancho.",
       "vista": "colgar",
       "lleva": {
         "que": "aluminio",
@@ -415,10 +575,46 @@
       "reposo_ms": 500,
       "textos": [
         {
+          "si": "colgado == pesa_1kg",
+          "titulo": "¿Aguantará 1 kg?",
+          "texto": "La escala llega a 5 N.",
+          "vista": "escala"
+        },
+        {
           "si": "colgado == aluminio",
           "titulo": "Espera a que pare",
           "texto": "El resorte se estira hasta que jala igual que el peso.",
           "vista": "escala"
+        }
+      ],
+      "tambien": "pesa_1kg",
+      "desvia": [
+        {
+          "si": "colgado == pesa_1kg y disco_topa > 0.5",
+          "ve_a": "quita_pesa",
+          "reposo_ms": 1600
+        }
+      ]
+    },
+    {
+      "id": "lee_aluminio",
+      "titulo": "¿Cuánto marca?",
+      "texto": "Busca el disco rojo en la escala y pon aquí su número. Con dos dedos te acercas más.",
+      "vista": "cerca",
+      "lee": {
+        "control": "leo_N",
+        "valor": "marca_N",
+        "division": 0.1,
+        "unidad": "N",
+        "que": "el disco rojo",
+        "guarda": "peso_aluminio",
+        "vista_lejos": "escala"
+      },
+      "boton": "Eso marca",
+      "al_salir": [
+        {
+          "si": "abs(cero_mm) > 1",
+          "ve_a": "quita_aluminio"
         }
       ]
     },
@@ -436,12 +632,42 @@
       "calma": "cuelga",
       "textos": [
         {
+          "si": "colgado == pesa_1kg",
+          "titulo": "¿Aguantará 1 kg?",
+          "texto": "La escala llega a 5 N.",
+          "vista": "escala"
+        },
+        {
           "si": "colgado == laton",
           "titulo": "¿Llegará a tu marca?",
           "texto": "Espera a que pare.",
           "vista": "escala"
         }
+      ],
+      "tambien": "pesa_1kg",
+      "desvia": [
+        {
+          "si": "colgado == pesa_1kg y disco_topa > 0.5",
+          "ve_a": "quita_pesa",
+          "reposo_ms": 1600
+        }
       ]
+    },
+    {
+      "id": "lee_laton",
+      "titulo": "¿Cuánto marca?",
+      "texto": "Busca el disco rojo en la escala y pon aquí su número.",
+      "vista": "cerca",
+      "lee": {
+        "control": "leo_N",
+        "valor": "marca_N",
+        "division": 0.1,
+        "unidad": "N",
+        "que": "el disco rojo",
+        "guarda": "peso_laton",
+        "vista_lejos": "escala"
+      },
+      "boton": "Eso marca"
     },
     {
       "id": "al_platillo",
@@ -462,7 +688,7 @@
       "vista": "balanza",
       "pesitas": true,
       "se_cumple": "abs(desequilibrio_g) < 0.25 y en_muesca y abs(aguja_grados) < 0.08",
-      "reposo_ms": 800,
+      "reposo_ms": 900,
       "textos": [
         {
           "si": "abs(desequilibrio_g) < 0.25 y en_muesca",
@@ -486,6 +712,22 @@
       ]
     },
     {
+      "id": "lee_masa",
+      "titulo": "¿Cuánto marca la pesita fina?",
+      "texto": "La flecha señala su número. Cada rayita vale 0.1 g.",
+      "vista": "fina",
+      "lee": {
+        "control": "leo_g",
+        "valor": "jinete_10",
+        "division": 0.1,
+        "unidad": "g",
+        "que": "la flecha de la pesita",
+        "guarda": "fina_leida",
+        "bien": "Falta sumar las otras dos pesitas."
+      },
+      "boton": "Eso marca"
+    },
+    {
       "id": "fin",
       "titulo": "Masa y peso no son lo mismo",
       "texto": "La masa es cuánta materia hay. El peso es cuánto la jala la Tierra. En la Luna pesaría menos, con la misma masa.",
@@ -506,7 +748,7 @@
         "antes_de": "cuelga_laton",
         "pregunta": "¿Hasta dónde bajará el latón?",
         "corto": "Peso del latón",
-        "resultado": "marca_N",
+        "resultado": "peso_laton",
         "unidad": "N",
         "tolerancia": 0.15,
         "cada": 0.1,
@@ -515,7 +757,7 @@
         "porque": "Ocupan el mismo espacio, pero el latón tiene más masa. Se dice que es más denso.",
         "predice": {
           "titulo": "¿Hasta dónde bajará el latón?",
-          "texto": "El aluminio pesa {marca_N:2} N. El latón es del mismo tamaño. Deja aquí tu marca.",
+          "texto": "El aluminio marcó {peso_aluminio:1} N. El latón es del mismo tamaño. Deja aquí tu marca.",
           "vista": "escala"
         },
         "compara": {
@@ -535,12 +777,13 @@
               "texto": "Creíste {lejos_peso:1} N de más. Ocupan el mismo espacio, pero el latón tiene más masa."
             }
           ]
-        }
+        },
+        "compara_tras": "lee_laton"
       },
       {
         "id": "masa",
         "antes_de": "al_platillo",
-        "compara_tras": "equilibra",
+        "compara_tras": "lee_masa",
         "pregunta": "¿Cuánta masa tendrá el latón?",
         "corto": "Masa del latón",
         "porque": "Con el triple de masa, el triple de peso: la Tierra jala cada kilogramo con casi 10 newtons.",
@@ -564,7 +807,7 @@
           "vista": "mesa"
         },
         "compara": {
-          "titulo": "{lectura_balanza:0} g: también el triple",
+          "titulo": "{masa_leida:0} g: también el triple",
           "texto": "Con el triple de masa, la Tierra lo jala con el triple de fuerza: casi 1 N por cada 100 g.",
           "vista": "balanza",
           "pesitas_vistas": true,
@@ -572,7 +815,7 @@
           "textos": [
             {
               "si": "acerto_masa",
-              "titulo": "Lo viste venir: {lectura_balanza:0} g"
+              "titulo": "Lo viste venir: {masa_leida:0} g"
             }
           ]
         }
@@ -600,11 +843,39 @@
       "datos": [
         [
           "Masa",
-          "{lectura_balanza:0} g"
+          "{masa_leida:0} g"
         ],
         [
           "Peso",
           "{salio_peso:1} N"
+        ]
+      ]
+    },
+    {
+      "id": "limite",
+      "nombre": "Todo instrumento tiene un límite",
+      "pista": "¿Qué pasa si cuelgas de más?",
+      "cuando": "hecho_quita_pesa",
+      "datos": [
+        [
+          "Escala",
+          "Hasta 5 N"
+        ],
+        [
+          "Colgué",
+          "1 kg, casi 10 N"
+        ]
+      ]
+    },
+    {
+      "id": "desde_cero",
+      "nombre": "Si no empieza en 0, mide mal",
+      "pista": "Mira el disco cuando no cuelga nada",
+      "cuando": "hecho_descubre_cero",
+      "datos": [
+        [
+          "Marcaba sin nada",
+          "0.3 N de más"
         ]
       ]
     }
@@ -624,17 +895,21 @@
         "prediccion": "peso",
         "nombre": "Latón",
         "antes": 0,
-        "cuenta": "{lectura_balanza:0} g de masa"
+        "cuenta": "{masa_leida:0} g de masa"
       }
     ],
     "datos": [
       [
         "Aluminio",
-        "66 g · 0.65 N"
+        "66 g · leí {peso_aluminio:1} N"
       ],
       [
         "Latón",
-        "{lectura_balanza:0} g · {salio_peso:1} N"
+        "{masa_leida:1} g · leí {peso_laton:1} N"
+      ],
+      [
+        "Los cilindros",
+        "Son supuestos: 25 × 50 mm, con la densidad de cada metal"
       ]
     ]
   },
@@ -646,9 +921,16 @@
   "acciones": [],
   "recorrido": [
     {
+      "toca": "cero_mm",
+      "hasta": 0
+    },
+    {
       "lleva": {
         "colgado": "aluminio"
       }
+    },
+    {
+      "lee": "peso_aluminio"
     },
     {
       "predice": 1
@@ -657,6 +939,9 @@
       "lleva": {
         "colgado": "laton"
       }
+    },
+    {
+      "lee": "peso_laton"
     },
     {
       "predice": "También el triple"
@@ -671,6 +956,9 @@
         "jinete_500": 200,
         "jinete_10": 7.1
       }
+    },
+    {
+      "lee": "fina_leida"
     }
   ],
   "fuentes": [
@@ -679,8 +967,8 @@
       "fuente": "OpenStax, Física universitaria vol. 1, 3.5 (leído; el mismo del dinamómetro original)"
     },
     {
-      "dato": "Masa de los cilindros: 66.3 g y 207.1 g",
-      "fuente": "Cuenta: Ø 25 × 50 mm por la densidad de OpenStax, tabla 14.1 (2.70 y 8.44 g/cm³). El tamaño es el del modelo; pesar los de la escuela sigue pendiente"
+      "dato": "SUPUESTO · Masa de los cilindros: 66.3 g y 207.1 g",
+      "fuente": "Calculada, no medida: Ø 25 × 50 mm (tamaño del modelo) por la densidad de OpenStax, tabla 14.1 (2.70 y 8.44 g/cm³). Ningún catálogo encontrado vende ese tamaño: los escolares de Eisco PH0112A miden 50 × 12.5 mm (buscado el 25 dic 2026). Cambia si se pesan unos reales"
     },
     {
       "dato": "Dinamómetro de 5 N con rayas de 0.1 N",
@@ -689,6 +977,80 @@
     {
       "dato": "Balanza de tres brazos: 500, 100 y 10 g, a 0.1 g",
       "fuente": "OHAUS 750-S0 (ver balanza.json)"
+    },
+    {
+      "dato": "SUPUESTO · Un resorte pasado de su límite queda 5 mm estirado (0.25 N)",
+      "fuente": "Que un resorte pasado de su límite elástico no regrese: OpenStax, Física universitaria vol. 1, 12.4. Cuánto queda, lo elegimos para que se note"
+    },
+    {
+      "dato": "Dinamómetro con ajuste de cero",
+      "fuente": "Fichas de Eisco en School Specialty 2022551 y Fisher S88333 (vistas en el buscador el 25 dic 2026)"
+    }
+  ],
+  "desvios": [
+    {
+      "id": "quita_aluminio",
+      "titulo": "Regrésalo a la mesa",
+      "texto": "Y fíjate en el disco rojo.",
+      "vista": "colgar",
+      "lleva": {
+        "que": "aluminio",
+        "a": "mesa"
+      },
+      "se_cumple": "colgado == nada y disco_quieto",
+      "reposo_ms": 700,
+      "ve_a": "descubre_cero"
+    },
+    {
+      "id": "descubre_cero",
+      "titulo": "No cuelga nada. ¿Y el disco?",
+      "texto": "Lo que ya marcaba se sumó a tu lectura. Gira la tuerca hasta el 0 y mide otra vez.",
+      "textos": [
+        {
+          "si": "abs(cero_mm) <= 1",
+          "titulo": "Ahora sí, en 0",
+          "texto": "Vuelve a medir el aluminio."
+        },
+        {
+          "si": "cero_mm < 0",
+          "texto": "Lo que le falta para el 0 se restó de tu lectura. Gira la tuerca hasta el 0 y mide otra vez."
+        }
+      ],
+      "vista": "cero",
+      "tuerca": true,
+      "se_cumple": "abs(cero_mm) <= 1 y disco_quieto",
+      "reposo_ms": 1000,
+      "ve_a": "cuelga_aluminio"
+    },
+    {
+      "id": "quita_pesa",
+      "titulo": "¡Se pasó de 5 N!",
+      "texto": "El disco topó abajo: aquí ya no se puede leer. Quita la pesa.",
+      "vista": "colgar",
+      "lleva": {
+        "que": "pesa_1kg",
+        "a": "mesa"
+      },
+      "se_cumple": "colgado == nada y disco_quieto",
+      "reposo_ms": 700,
+      "ve_a": "arregla_cero"
+    },
+    {
+      "id": "arregla_cero",
+      "titulo": "Ya no regresa al 0",
+      "texto": "El resorte se quedó un poco estirado. Gira la tuerca hasta el 0.",
+      "textos": [
+        {
+          "si": "abs(cero_mm) <= 1",
+          "titulo": "Ahora sí, en 0",
+          "texto": "Ya puedes seguir midiendo."
+        }
+      ],
+      "vista": "cero",
+      "tuerca": true,
+      "se_cumple": "abs(cero_mm) <= 1 y disco_quieto",
+      "reposo_ms": 1000,
+      "ve_a": "regresa"
     }
   ]
 }

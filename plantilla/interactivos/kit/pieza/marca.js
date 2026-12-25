@@ -9,13 +9,15 @@
 const NS = "http://www.w3.org/2000/svg", TOCO_PX = 7, TOCO_MS = 800;
 const f1 = (/** @type {number} */ v) => v.toFixed(1);
 
-/** Un dedo sobre un elemento. mueve(dx, dy) en px desde el último aviso; «toca» si casi no se movió. @param {HTMLElement | SVGElement} el @param {any} o */
-export function arrastra(el, { toma, mueve, suelta, toca }) {
+/** Un dedo sobre un elemento. mueve(dx, dy) en px desde el último aviso; «toca» si casi no se movió. @param {HTMLElement | SVGElement} el @param {any} o
+ * cancela(): el segundo dedo se puso para acercarse (kit/pieza/lupa.js); lo tomado regresa como estaba. Sin ella se avisa suelta(true) */
+export function arrastra(el, { toma, mueve, suelta, toca, cancela }) {
   /** @type {any} */ let d = null;
   el.addEventListener("pointerdown", (/** @type {any} */ e) => { if (d) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp }; try { el.setPointerCapture(e.pointerId); } catch { /* sin captura: igual sirve */ } toma?.(e); });
   el.addEventListener("pointermove", (/** @type {any} */ e) => { if (!d || d.id !== e.pointerId) return; mueve?.(e.clientX - d.x, e.clientY - d.y, e); d.x = e.clientX; d.y = e.clientY; });
   const fin = (/** @type {any} */ e) => { if (!d || (e.pointerId !== undefined && d.id !== e.pointerId)) return; const q = d; d = null; const corto = Math.hypot(q.x - q.x0, q.y - q.y0) < TOCO_PX && e.timeStamp - q.t < TOCO_MS; if (corto && e.type === "pointerup") toca?.(q.x, q.y); suelta?.(corto); };
   for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(t, fin);
+  addEventListener("pz-cancela", () => { if (!d) return; d = null; if (cancela) cancela(); else suelta?.(true); });
   addEventListener("blur", fin);                                         // un «pointerup» que no llega no deja el dedo pegado
 }
 
@@ -25,7 +27,7 @@ export const conMarca = () => (/** @type {any} */ P) => {
   svg.setAttribute("class", "pz-marcas"); svg.setAttribute("aria-hidden", "true"); zona.className = "pz-zona"; zona.tabIndex = 0; zona.setAttribute("role", "slider"); zona.hidden = true;
   const antes = P.$("dice"); app.insertBefore(svg, antes); app.insertBefore(zona, antes);      // debajo de los textos: nunca los tapa
   /** @type {any} */ let escala = null;
-  let toco = false, enNumero = false, puso = false, escrito = "", desde = 0, brinco = -1e9, cual = "";
+  let antesDe = 0, toco = false, enNumero = false, puso = false, escrito = "", desde = 0, brinco = -1e9, cual = "";
   const T = () => P.motores.Tlamatini, CT = () => P.motores.Maitl.CT, quieto = () => document.documentElement.dataset.movimientoReducido === "si" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const e = () => parseFloat(getComputedStyle(app).getPropertyValue("--e")) || 1, cadaDe = (/** @type {any} */ p) => p.cada || 1, dec = (/** @type {any} */ p) => (String(cadaDe(p)).split(".")[1] || "").length;
   const redondea = (/** @type {any} */ p, /** @type {number} */ v) => { const { min, max } = V[p.marca]; return Math.min(max, Math.max(min, +(Math.round(v / cadaDe(p)) * cadaDe(p)).toFixed(dec(p)))); };
@@ -39,13 +41,14 @@ export const conMarca = () => (/** @type {any} */ P) => {
   const dejar = (/** @type {any} */ p) => { const v = redondea(p, P.E[p.marca]); P.poner(p.marca, v); toco = false; T().responder(v); };
 
   arrastra(zona, {
-    toma(/** @type {any} */ ev) { const p = activa(); if (!p) return; toco = true; puso = false; enNumero = !!numero && ev.clientX > numero.x && ev.clientX < numero.x + numero.a && ev.clientY > numero.y && ev.clientY < numero.y + numero.b; CT().tomar(p.marca); if (!enNumero) { const v = regla(p)?.en(ev.clientX, ev.clientY); if (v !== undefined) { CT().poner(p.marca, redondea(p, v)); puso = true; } } },
+    toma(/** @type {any} */ ev) { const p = activa(); if (!p) return; antesDe = P.E[p.marca]; toco = true; puso = false; enNumero = !!numero && ev.clientX > numero.x && ev.clientX < numero.x + numero.a && ev.clientY > numero.y && ev.clientY < numero.y + numero.b; CT().tomar(p.marca); if (!enNumero) { const v = regla(p)?.en(ev.clientX, ev.clientY); if (v !== undefined) { CT().poner(p.marca, redondea(p, v)); puso = true; } } },
     mueve(/** @type {number} */ dx, /** @type {number} */ dy) { const p = activa(), r = p && regla(p); if (r) CT().empujar(p.marca, r.mueve(dx, dy)); },
     suelta(/** @type {boolean} */ corto) {
       const p = activa(); if (!p) return; CT().soltar(p.marca);
       if (corto && !puso) { toco = false; brinco = performance.now(); cual = p.marca; T().pista(p.marca_ayuda || "Arrástrala, o toca la escala donde creas que llegará."); return; }      // tocar el número sin moverlo no cuenta como predicción
       dejar(p);
     },
+    cancela() { const p = activa(); if (!p) return; CT().soltar(p.marca); P.poner(p.marca, antesDe, "reinicio"); toco = puso = false; },
   });
   zona.addEventListener("keydown", (ev) => {
     const p = activa(), n = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[ev.key]; if (!p) return;
@@ -55,7 +58,7 @@ export const conMarca = () => (/** @type {any} */ P) => {
   /** @type {{ x: number, y: number, a: number, b: number } | null} */ let numero = null;
   function dibujar(/** @type {number} */ ahora) {
     const v = T().v, p0 = activa(), E = e(), mueve = !quieto(); let h = ""; numero = null;
-    for (const p of PR) {
+    if (!v.lee) for (const p of PR) {                                     // al leer, en la escala solo está lo que marca
       const act = p === p0, compara = v.distancia === p.marca; if (!act && !T().T.prediccion(p.id) && T().T.prediccion(p.id) !== 0) continue;
       const valor = P.E[p.marca], q = escala.enEscala(p.marca, valor); if (!q) continue;
       const k = cual === p.marca && mueve ? Math.max(0, 1 - (ahora - brinco) / 380) : 0, ya = Math.sin(k * 19) * 4 * k, [x0, y0] = q.izq, [x1, y1] = q.der, raya = `M${f1(x0 - 5 * E)} ${f1(y0 + ya)}L${f1(x1 + 5 * E)} ${f1(y1 + ya)}`;
