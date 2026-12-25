@@ -21,6 +21,8 @@ const pantalla = async (n) => {
   revisa(`${n}: una instrucción, un acento, botones de 44 px`, r.ancho <= 0 && r.acentos <= 1 && r.texto <= 70 && !r.chicos.length && r.abajo >= 0, JSON.stringify(r));
 };
 const foto = (n) => A.foto(`${n}.png`);
+const responde = async (t) => { const c = JSON.parse(await A.evalua(`(()=>{const b=[...document.querySelectorAll("#pregunta button")].find((x)=>x.getClientRects().length&&x.textContent.trim()===${JSON.stringify(t)});if(!b)return "null";const r=b.getBoundingClientRect();return JSON.stringify([r.x+r.width/2,r.y+r.height/2])})()`)); if (!c) { revisa(`no está «${t}»`, false); return; } await A.toque(c[0], c[1], 150); };
+const pregunta = async (n) => { const r = JSON.parse(await A.evalua(`(()=>{const c=document.querySelector("#pregunta > :not([hidden])"),k=c.getBoundingClientRect(),b=[...c.querySelectorAll("button")].map((x)=>x.getBoundingClientRect());return JSON.stringify({botones:b.length,bajo:Math.round(Math.min(...b.map((x)=>x.height))),fuera:k.left<0||k.right>innerWidth||k.bottom>innerHeight,alto:+(k.height/innerHeight).toFixed(2)})})()`)); revisa(`${n}: cabe, tres botones de 44 px y no tapa el viaje`, r.botones === 3 && r.bajo >= 44 && !r.fuera && r.alto < 0.42, JSON.stringify(r)); };
 
 for (const ancho of ANCHOS) {
   const alto = ALTO[ancho], url = `interactivos/entrar-celula/index.html?calidad=${CALIDAD}`, op = { ancho, alto, dpr: 3, movil: true, listo: "!!window.__entrar" }, N = (t) => `${ancho} · ${t}`;
@@ -45,11 +47,20 @@ for (const ancho of ANCHOS) {
   await toca("#b-regresar"); s = await espera((x) => lejos(x, casa) < 5, 6000); revisa(N("«Regresar» devuelve al centro, sin salir"), lejos(s, casa) < 5 && s.etapa === "dentro", lejos(s, casa).toFixed(1));
   await A.pellizco(ancho / 2, alto * 0.42, 60, 220); s = await estado(); revisa(N("pellizcar avanza hacia donde se mira"), lejos(s, casa) > 8, lejos(s, casa).toFixed(0) + " µm");
   await A.toque(ancho / 2, alto * 0.3, 60); await A.toque(ancho / 2, alto * 0.3, 100); s = await espera((x) => lejos(x, casa) < 5, 6000); revisa(N("dos toques devuelven al centro"), lejos(s, casa) < 5, lejos(s, casa).toFixed(1));
-  await toca("#b-haz"); s = await espera((x) => x.bano > 0.35, 8000); revisa(N("la gota cae afuera y rodea antes de que el agua salga"), s.bano > 0.35 && s.V > 0.97, `rodea ${s.bano?.toFixed(2)} · V ${s.V.toFixed(2)}`); await foto(`${ancho}-c0-rodea`);
+  // la gota, con el dedo: si apenas se mueve regresa; llevada arriba, pregunta; al contestar, cae
+  { const aire = await A.evalua('(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById("b-haz")); return Math.min(...[...r.getClientRects()].map((x) => x.left)) - document.querySelector("#gota > i").getBoundingClientRect().right; })()'); revisa(N("la gota no toca las letras del botón"), aire >= 5, aire); }
+  { const [x, y] = await centro("#b-haz"); await A.arrastrar(x, y, 0, -40, 6, 25); await A.w(800); s = await estado(); revisa(N("la gota apenas movida regresa a su lugar"), s.gota.donde === "casa" && !s.pregunta && !s.modo, s.gota.donde);
+    await A.arrastrar(x, y, 0, -alto * 0.55, 16, 25); s = await espera((q) => q.pregunta === "sal" && q.gota.donde === "arriba", 4000); revisa(N("llevada arriba con el dedo, pregunta antes de caer"), s.pregunta === "sal" && s.gota.donde === "arriba" && !s.modo); await foto(`${ancho}-c00-pregunta`); await pregunta(N("pregunta de la sal")); }
+  await responde("Se hincha"); s = await espera((x) => x.bano > 0.35, 8000); revisa(N("la gota cae afuera y rodea antes de que el agua salga"), s.bano > 0.35 && s.V > 0.97, `rodea ${s.bano?.toFixed(2)} · V ${s.V.toFixed(2)}`); await foto(`${ancho}-c0-rodea`);
   s = await espera((x) => x.V < 0.9, 20000); revisa(N("con sal, el agua sale"), s.V < 0.9 && s.modo === "sal", s.V.toFixed(2)); await foto(`${ancho}-c-sale`);
   s = await espera((x) => x.modo === "seca", 30000); revisa(N("la membrana se despega"), s.modo === "seca" && s.V < 0.6 && s.T > 0.4, `V ${s.V.toFixed(2)}`); await pantalla(N("despegada")); await foto(`${ancho}-d-seca`);
-  await toca("#b-haz"); s = await espera((x) => x.modo === "llena", 40000); revisa(N("con agua, regresa"), s.modo === "llena" && s.V > 0.99, s.V.toFixed(2));
+  revisa(N("compara lo que dijo y da el porqué"), /^Predijiste: Se hincha\. Afuera había más sal/.test(s.comparo), s.comparo);
+  await toca("#b-haz"); s = await espera((x) => x.pregunta === "agua" && x.gota.donde === "arriba", 4000); revisa(N("con el botón la gota sube sola y pregunta"), s.pregunta === "agua"); await pregunta(N("pregunta del agua"));
+  await responde("Se vuelve a llenar"); s = await espera((x) => x.modo === "llena", 40000); revisa(N("con agua, regresa"), s.modo === "llena" && s.V > 0.99, s.V.toFixed(2)); await A.w(400); await pantalla(N("llena")); await foto(`${ancho}-d2-llena`);
+  { const pg = JSON.parse(await A.evalua("__entrar.C.paginas().then((p) => JSON.stringify(p.map((x) => ({ h: x.hallazgo, foto: !!x.imagen }))))")); revisa(N("los tres descubrimientos quedan en el cuaderno, con foto"), pg.length === 3 && pg.every((x) => x.h && x.foto), JSON.stringify(pg)); }
+  revisa(N("Maitl, Tlamatini y Amatl sin nada raro"), (await A.evalua("__entrar.revisar().join(' · ')")) === "", await A.evalua("__entrar.revisar().join(' · ')"));
   await toca("#b-haz"); s = await espera((x) => x.etapa === "sale", 3000); s = await espera((x) => x.etapa === "viaje" && x.p === 0, 30000); revisa(N("sale por el lente al microscopio"), s.etapa === "viaje" && s.p === 0 && s.e === 0); await foto(`${ancho}-e-regreso`);
+  await toca("#b-cuaderno"); await A.w(500); revisa(N("«Cuaderno» abre con lo encontrado"), await A.evalua('document.querySelectorAll("dialog.cv-amatl[open] article").length') >= 3); await foto(`${ancho}-g-cuaderno`); await toca("dialog.cv-amatl [data-a=cerrar]"); await A.w(300);
   // otra vez, con botones y teclado
   await toca("#b-haz"); s = await espera((x) => x.etapa === "campo"); revisa(N("«Acercar» también llega"), s.etapa === "campo" && s.nitido); await A.evalua('document.getElementById("lienzo").focus()');
   for (const t of ["keyDown", "keyUp"]) await A.cdp("Input.dispatchKeyEvent", { type: t, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });

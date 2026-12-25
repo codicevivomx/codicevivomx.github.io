@@ -436,7 +436,7 @@ Desde `integracion/ronda-2` (congelada: va en el PR de Gato), un commit de mezcl
   (materia sigue en 0.1.0); a Maitl, Tlahcuilo, Caquiztli, Tlamatini y Amatl les falta `VERSION` y registro (pedido a A y E).
 - **`npm run revisar:motores`** (`revisar-motores.mjs`): tabla de piezas por motores sacada del código (sigue los import de cada
   página y busca sus datos). Corre en GitHub y escribe en el resumen. Hoy: 15 piezas, ninguna con los seis, dos con tres.
-- **`npm run pieza:nueva -- <id>`** (`pieza-nueva.mjs` + `plantilla-pieza/`): pieza mínima con los seis motores, tres niveles
+- (24 dic: hoy es el molde, ver `docs/molde.md`) - **`npm run pieza:nueva -- <id>`** (`pieza-nueva.mjs` + `plantilla-pieza/`): pieza mínima con los seis motores, tres niveles
   (escribe sus .glb sin Blender), interfaz con las variables de `tema.css`, Guíame de dos pasos, misterio con predicción, cuaderno
   y su prueba. Comprobado: generador en node 37 de 37; pieza de ejemplo en carpeta temporal, por el semáforo, 29 de 29 (38 con
   las del generador); capturas vistas en ligera, alta y deluxe; `revisar:motores` le da 6 de 6. **Rendimiento sin medir.**
@@ -482,3 +482,37 @@ Tres sondas en el mechero con el tiempo virtual de Chrome (CDP `Emulation.setVir
 - **Siguiente paso**: comprobarlo en GitHub (que la suite imprima segundos simulados contra reales), y que las esperas de
   captura-mechero y captura-separacion sean en tiempo simulado (`hastaQue` sobre el reloj de la pieza), no en segundos de pared.
   Si hace falta un gancho en la pieza para leer su reloj, es un pedido a C.
+
+## Panel de motores y «quieto» (23 dic 2026, rama `motores/panel`)
+
+- **Panel:** `docs/panel-motores.md`. Se enciende con `?panel`; ningún motor ni pieza trae código suyo. Prueba: `probar-panel.mjs`.
+- **«quieto» de la mecánica (1.1.1):** deja de ser cierto en cuanto la mano pide algo, sin esperar al paso siguiente.
+- **Reloj controlado:** en pausa.
+
+## Cierre de la ronda 3 (23 dic 2026)
+
+- **Entró:** main (PR #102 ya fusionado), `unidades/lo-vivo-motores` 53b2d30a, `motores/por-que` 29536f5d y `diseno/pagina` cc6938f4. En
+  `turno.mjs` y `probar-turno.mjs` quedó la versión de D; `medidas-pendientes.md` conserva todas las listas.
+- **A la ronda 4:** lo nuevo de A (`motores/microscopio-seis`), de C (`piezas/quimica-completa`) y de B, que seguían con cosas sin subir.
+- **`revisar:motores` lee la célula final** (`sub-celula-vegetal/c`), también el código que va dentro del HTML. Da 3 de 6.
+- **De D a F · dos pedidos atendidos y cuatro archivos tuyos que toqué:**
+  - `f-pagina` y `f-salon` corren en GitHub, y `armar:revisar` ya cubre `plantilla/pagina`. Al activarlo salió que tu `armado/` no tenía el
+    kit mezclado: quedó rearmado.
+  - Con el kit al día se rompía el vidrio del microscopio y del estereoscopio: tu `globo.js` y `kit/npr.js` declaraban los dos `uCentro`.
+    En `globo.js` ahora se llama `uCentroGlobo`; nada cambia a la vista.
+  - `probar-pagina.mjs` y `probar-salon.mjs` fallaban en GitHub en «la pausa detiene todo» y «vuelve a caer». Causa comprobada
+    repitiéndolo en la PC: esa máquina (Windows Server) pide «reducir movimiento», así que la página abría en pausa y el botón la
+    echaba a andar. Ahora las pruebas dicen al empezar que hay movimiento, y las esperas cuentan segundos de la página (avanza 0.05 s por
+    cuadro como mucho), no de reloj. Lo que comprueban es lo mismo.
+  - Tráete `integracion/ronda-3` antes de seguir y corre `npm run armar`: tu `armado/` va a chocar.
+- **De D a C:** `captura-clasifica.mjs`, «Mi cuaderno»: en GitHub 600 ms no alcanzaban; ahora espera a ver las páginas. Misma condición.
+- **Ojo todos:** en GitHub, toda suite que no lo diga corre con «reducir movimiento» prendido. Una animación puede no haberse probado ahí
+  aunque la suite salga en verde. No lo cambié en `probador.mjs` para no mover las demás suites al cierre: va en la ronda 4.
+- **De D a F · el vidrio de tu página:** el kit nuevo pinta el vidrio en dos capas que viste Tlahcuilo; tu página solo ponía una y la probeta y la
+  laminilla desaparecían. Ahora `globo.js` tiene `pintar()`, que conserva tu vidrio de una capa; la usan `globo.js` y `salon.js`, y
+  `probar-pagina.mjs` lo comprueba. Si pintas otro modelo, usa `pintar()` y no `materialNPR()`.
+- **De D a A · `captura-demo.mjs`:** en GitHub la página del microscopio a veces tarda más de 30 s y la prueba seguía a medio cargar. Ahora espera hasta
+  2 min, y a que «Controles alternativos» abra. Lo que comprueba es lo mismo.
+- **De D a B · `probar-paramecio.mjs`:** los plazos cuentan el reloj de la página (0.05 s por cuadro como mucho), con tope real de 4 veces.
+  «Lo sigue mientras nada» se mide desde dentro de la página: la etiqueta dura 5 s de reloj y las fotos de la prueba se los comían. Tocar una
+  parte se intenta hasta 8 veces (antes 3), porque nada mientras baja el dedo.

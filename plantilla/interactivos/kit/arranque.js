@@ -10,6 +10,14 @@
 //      (nunca una pantalla vacía); se quita sola cuando el instrumento entra (cuando «#cargando» se oculta).
 (function () {
   "use strict";
+  // Panel de motores (modo técnico, docs/panel-motores.md): solo con «?panel» en la dirección. Sin eso no se pide ni un byte de él.
+  // Va con el código fuente («?fuente»), que es donde se puede poner el cronómetro en la puerta de cada motor.
+  if (/[?&]panel\b/.test(location.search)) {
+    if (!/[?&]fuente\b/.test(location.search)) history.replaceState(history.state, "", location.search + "&fuente" + location.hash);
+    document.write("<script src=\"" + /** @type {HTMLScriptElement} */ (document.currentScript).src.replace(/arranque\.js.*$/, "panel/panel.js") + "\"></script>");
+  }
+  // páginas sin portada ni aviso-error.js (la unidad, la prensa hidráulica): de aquí solo quieren el panel
+  if (/** @type {HTMLScriptElement} */ (document.currentScript).hasAttribute("data-solo-panel")) return;
   var avisados = (window.__avisosError = window.__avisosError || []), vistos = {};
   function mostrar(t) {
     if (window.__avisosInstalados) return;                    // ya se encarga el kit
@@ -22,7 +30,7 @@
       if (!c) {
         c = document.createElement("div"); c.id = "aviso-error"; c.setAttribute("role", "alert");
         c.style.cssText = "position:fixed;left:8px;right:8px;top:8px;z-index:2147483000;max-width:560px;margin:0 auto;padding:10px 12px;" +
-          "background:#fff8e6;color:#3a2a10;border:2px solid #b3541e;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.35);" +
+          "background:#ffffff;color:#14161b;border:2px solid #c62828;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.35);" +
           "font:14px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;word-break:break-word;";
         document.body.appendChild(c);
       }

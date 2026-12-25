@@ -2,6 +2,7 @@
 // 360, 390 px y 16:9, con toques y teclado; y, sin conectarlo, puesto un momento en las cinco piezas reales para ver que no
 // tape nada (REAL=no lo salta; SOLO=mechero corre solo esa pieza). En la PC de Gato, con el semáforo:
 //   CARRIL=E PUERTO=8005 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-por-que" "node plantilla/modelos/kit-instrumentos/fuentes/probar-por-que.mjs [carpeta de capturas]"
+import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, readdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,8 +22,11 @@ const textos = Object.fromEntries(PIEZAS.map((p) => [p, JSON.parse(readFileSync(
 {
   const todos = Object.values(textos).flat(), src = ["kit/por-que.js", "por-que/por-que-prueba.js", "por-que/index.html"].map((f) => readFileSync(join(INTER, f), "utf8")).join("\n");
   ok(todos.every((m) => ![m.que_paso, m.por_que, m.regla].some((t) => src.includes(t))), "ningún texto está copiado en el código", todos.length);
+  const r = spawnSync(process.execPath, [join(RAIZ, "contenido", "por-que", "revisar.mjs")], { encoding: "utf8" });
+  ok(r.status === 0, "contenido/por-que/revisar.mjs: textos completos, y quien hace bien un paso nunca lee que se equivocó", r.stdout.trim());
   const usan = readdirSync(INTER).filter((p) => !["kit", "por-que"].includes(p)).filter((p) => readdirSync(join(INTER, p)).some((f) => /\.(js|html)$/.test(f) && /kit\/por-que/.test(readFileSync(join(INTER, p, f), "utf8"))));
-  ok(usan.length === 0, "ninguna pieza está conectada", usan.join());
+  const YA = ["mechero", "separacion"];           // las conectó C (23 dic); cada pieza nueva se agrega aquí
+  ok(usan.every((p) => YA.includes(p)), "solo están conectadas las piezas acordadas", usan.join());
 }
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".webp": "image/webp", ".glb": "model/gltf-binary" };
@@ -46,7 +50,8 @@ const abrir = async (ruta, lista) => { await cdp("Page.navigate", { url: "about:
 const foto = async (nombre) => { await w(300); const f = await cdp("Page.captureScreenshot", { format: "webp", quality: 80 }); writeFileSync(join(SALIDA, `${nombre}.webp`), Buffer.from(f.result.data, "base64")); };
 const punto = (sel) => js(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || !b.getClientRects().length) return null; const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; return { x, y, libre: b.contains(document.elementFromPoint(x, y)) }; })()`);
 const dedo = (type, p) => cdp("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: p.x, y: p.y }] });
-const tocar = async (sel) => { const p = await punto(sel); if (!p?.libre) throw new Error(`tapado o no está: ${sel}`); await dedo("touchStart", p); await dedo("touchEnd", p); await w(60); };
+const tocar = async (sel) => { let p = await punto(sel); for (let i = 0; !p?.libre && i < 15; i++) { await w(100); p = await punto(sel); }      // una hoja que se está cerrando todavía lo tapa: hasta 1.5 s
+  if (!p?.libre) { await foto("se-detuvo"); throw new Error(`tapado o no está: ${sel}${p ? " · encima: " + (await js(`(()=>{const e=document.elementFromPoint(${p.x},${p.y});return e?(e.id||e.className||e.tagName)+"":"fuera de la pantalla"})()`)) : ""}`); } await dedo("touchStart", p); await dedo("touchEnd", p); await w(60); };
 const tecla = async (key, vk, text) => { await cdp("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", key, code: key, windowsVirtualKeyCode: vk, text }); await cdp("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: vk }); await w(60); };
 const estado = () => js("__porque.PQ.estado()");
 const texto = () => js(`document.querySelector(".porque-texto").textContent`);
@@ -117,12 +122,34 @@ async function manos(W, H) {
   ok((await js(`document.querySelector(".cv-porque [role=status]").textContent`)).includes(m2.por_que), "lector: se anuncia el escalón");
   await tecla("Escape", 27); ok(!(await estado()).abierto && await js(`document.activeElement.className`) === "porque-boton", "Escape cierra y el foco vuelve al botón");
   // guía: lo ya hecho no cuenta; si se cumplen varios, sale el último; al repetir, se limpia
-  const g = await js(`(async () => { const P = __porque.PQ, ps = [{ id: "aire" }, { id: "gas" }, { id: "azul" }], r = []; P.limpiar(); P.guia(ps, 1); await P.listo; r.push(P.estado().id); P.guia(ps, 1); P.guia(ps, 3); await P.listo; await 0; r.push(P.estado().id); P.guia(ps, 0); r.push(P.estado().id); return r; })()`);
-  ok(g[0] === null && g[1] === "amarilla_o_azul" && g[2] === null, "Guíame: lo que ya estaba hecho no saca botón, varios a la vez sacan uno", g.join());
+  await abrir("por-que/?pieza=balanza", "!!window.__porque");
+  const g = await js(`(async () => { const P = __porque.PQ, ps = [{ id: "ajustar" }, { id: "p500" }, { id: "p10" }], r = []; P.limpiar(); P.guia(ps, 1); await P.listo; r.push(P.estado().id); P.guia(ps, 1); P.guia(ps, 3); await P.listo; await 0; r.push(P.estado().id); P.guia(ps, 0); r.push(P.estado().id); return r; })()`);
+  ok(g[0] === null && g[1] === "palanca" && g[2] === null, "Guíame: lo que ya estaba hecho no saca botón, varios a la vez sacan uno", g.join());
+}
+
+// ---- un momento con «casos» dice lo que de verdad pasó: si casi no faltó sal, no dice que faltó
+async function segunLoQuePaso() {
+  console.log("\nsegún lo que pasó"); await abrir("por-que/?pieza=separacion", "!!window.__porque");
+  const r = await js(`(async () => { const { crearPorQue } = await import("../kit/por-que.js"), r = []; for (const x of [99.2, 100.1, 91, 104, null]) { const en = document.createElement("div"); document.body.append(en); const P = crearPorQue({ pieza: "separacion", en, ...(x === null ? {} : { estado: () => ({ recuperacion: x }) }) }); await P.listo; const ps = [{ id: "calcular" }]; P.guia(ps, 0); P.guia(ps, 1); await P.listo; await 0; en.querySelector(".porque-boton").click(); r.push(en.querySelector(".porque-texto").textContent); en.remove(); } return r; })()`);
+  ok(/casi toda/.test(r[0]) && /casi toda/.test(r[1]) && /menos/.test(r[2]) && /más de 10/.test(r[3]) && /Compáralos/.test(r[4]) && !/menos/.test(r[0] + r[1] + r[4]), "la sal recuperada: casi toda, menos o de más, según lo que marcó", r.join(" | "));
+}
+
+// ---- quien hace bien todos los pasos de una pieza nunca lee un texto que salga por un error suyo
+async function bienHecho() {
+  console.log("\ntodos los pasos bien hechos"); await pantalla(390, 844, true);
+  for (const p of PIEZAS) {
+    const d = p === "microscopio" ? null : JSON.parse(readFileSync(p === "estereoscopio" ? join(INTER, p, `${p}.json`) : join(RAIZ, "plantilla", "datos-instrumentos", `${p}.json`), "utf8"));
+    const listas = d ? [d.guia, ...Object.values(d.practicas || {}).map((x) => x?.guia)].filter(Boolean).map((l) => l.map((x) => ({ id: x.id, titulo: x.titulo })))
+      : [[...readFileSync(join(INTER, "microscopio-demo", "demo.js"), "utf8").matchAll(/titulo: "([^"]+)", (?:corto: "[^"]+", )?texto/g)].map((x) => ({ titulo: x[1] }))];
+    await abrir(`por-que/?pieza=${p}`, "!!window.__porque");
+    const salen = await js(`(async () => { const P = __porque.PQ, r = []; await P.listo; for (const l of ${JSON.stringify(listas)}) { P.guia(l, 0); for (let n = 1; n <= l.length; n++) { P.guia(l, n); await P.listo; await 0; r.push(P.estado().id); } P.limpiar(); } return [...new Set(r)].filter(Boolean); })()`);
+    const deben = textos[p].filter((m) => m.sale.paso).map((m) => m.id), malos = salen.filter((x) => !deben.includes(x)), faltan = deben.filter((x) => !salen.includes(x));
+    ok(!malos.length && !faltan.length, `${p}: al hacerlo bien sale lo de sus pasos, y nada de un error`, [...malos.map((x) => `sobra ${x}`), ...faltan.map((x) => `falta ${x}`)].join() || salen.length);
+  }
 }
 
 // ---- en las piezas de verdad, puesto solo por esta prueba: la cámara lo toma en cuenta y no queda encima de nada
-const REALES = { microscopio: ["microscopio-demo", "error", "choque"], estereoscopio: ["estereoscopio", "error", "placa_opaca"], balanza: ["balanza", "error", "sin_cero"], mechero: ["mechero", "error", "fuga"], separacion: ["separacion", "error", "no_disolvio"] };
+const REALES = { microscopio: ["microscopio-demo", "error", "choque"], estereoscopio: ["estereoscopio", "error", "placa_opaca"], balanza: ["balanza", "error", "sin_cero"], mechero: ["mechero", "error", "fuga"], separacion: ["separacion", "error", "salpicar"] };
 async function reales(W, H, movil = true) {
   console.log(`\nen las piezas · ${W} px`); await pantalla(W, H, movil);
   for (const [p, [ruta, campo, valor]] of Object.entries(REALES)) {
@@ -132,7 +159,9 @@ async function reales(W, H, movil = true) {
     await js(`document.getElementById("empezar").click()`); await hasta(`!document.getElementById("escena").hidden && document.getElementById("cargando").hidden`, `${p} arranca`, 900);
     await js(`document.getElementById("b-guia").click()`); await w(1800); await foto(`real-${p}-${W}-0`);
     await js(`(async () => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../kit/por-que.css"; const c = new Promise((r) => { l.onload = r; }); document.head.append(l); await c;
-      const m = await import("../kit/por-que.js"); window.__porque = { PQ: m.crearPorQue({ pieza: "${p}" }) }; await __porque.PQ.ocurrio("${campo}", "${valor}"); })()`);
+      const m = await import("../kit/por-que.js"), suyo = window.__mechero ?? window.__separacion;   // 24 dic: si la página ya trae el suyo, se prueba ese; dos a la vez se estorban
+      for (let i = 0; suyo && !suyo.porque() && i < 100; i++) await new Promise((r) => setTimeout(r, 50));
+      window.__porque = { PQ: suyo?.porque() ?? m.crearPorQue({ pieza: "${p}" }) }; await __porque.PQ.ocurrio("${campo}", "${valor}"); })()`);
     const encima = () => js(`(() => { const c = document.querySelector(".cv-porque").getBoundingClientRect(), malos = [];
       for (const s of ["#pasos", ".acciones", ".barra", "#vistas", "#b-sonido", "#pista", "#brazos", "#preparar > summary", "#preparar[open] > div", "#alternativos > summary", "#mini"]) { const e = document.querySelector(s); if (!e || e.closest("[hidden]") || getComputedStyle(e).visibility === "hidden") continue; const q = e.getBoundingClientRect(); if (q.height && q.width && c.left < q.right && c.right > q.left && c.top < q.bottom && c.bottom > q.top) malos.push(s); }
       if (c.left < 0 || c.right > innerWidth || c.top < 0 || c.bottom > innerHeight) malos.push("fuera");
@@ -165,7 +194,7 @@ try {
   if (!process.env.SOLO || process.env.SOLO === "unidad") { await enUnaPagina(360, 640); await enUnaPagina(390, 844); }
   if (!process.env.SOLO) {
   await recorrido("cel-360", 360, 640, true); await recorrido("cel-390", 390, 844, true); await recorrido("16:9", 1366, 768, false);
-  await manos(360, 640); await manos(390, 844);
+  await manos(360, 640); await manos(390, 844); await segunLoQuePaso(); await bienHecho();
   }
   ok(consola.length === 0, "sin errores en la consola", consola.slice(0, 3).join(" | "));
   if (process.env.REAL !== "no") { await reales(360, 640); await reales(390, 844); await reales(1366, 768, false); }

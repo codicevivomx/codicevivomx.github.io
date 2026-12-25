@@ -1637,6 +1637,35 @@ Hecho en `integracion/ronda-3`: tu rama `unidades/lo-vivo-motores` ya está dent
   directo. El estándar todavía pide los dos.
 - (26) **C · sonido:** `vacunas/tarjeta.elige` sigue declarado y ya no suena.
 
+## 23 dic · De D · Panel de motores (rama `motores/panel`)
+
+- **`sub-celula-vegetal/c/index.html` (tuyo):** la línea de `arranque.js` pasó arriba de los `modulepreload`, para que el panel vea los motores.
+- **Te pido:** la misma línea en `unidad-lo-vivo-de-cerca/index.html`, que hoy no carga `arranque.js`. Detalle: `docs/panel-motores.md`.
+
+## 24 dic · De D · Paramecio a 360 × 640: dos fallas de la pieza (`paramecio-1`)
+
+Salen igual en tu rama (GitHub #360, `b24d65e5`) y en la ronda 4; no son de la mezcla. No toqué la pieza.
+
+- **Letreros encimados** («Agua destilada», «Agua con sal» y «Levadura teñida»; en ligera, alta y deluxe). La mesa mide 300 px de ancho a esa medida
+  (`comun/interfaz.css`, `max-height: 700px`) y `c/piel.js` deja a cada letrero solo el espacio a la izquierda de su frasco. Con la letra de la interfaz 1.0 ya
+  no caben en un renglón, se parten en dos y crecen hacia arriba, sobre el letrero de atrás.
+- **La mesa salta 23.4 px** durante la práctica. Es justo un renglón de `#pista` (18 px × 1.3): probablemente un texto pasa de dos renglones a tres y empuja la mesa.
+- Comprobación: `probar-paramecio.mjs <carpeta> 360`. Lo demás de tu rama pasó en la PC: Clasifica 42, Vacunas 36, unidad 23, célula 28 (a 360 o 390 px).
+
+## 24 dic · De D · Toque firme en Vacunas y la unidad (toqué dos archivos tuyos, por encargo del coordinador)
+
+- **La falla:** con la lista en movimiento, el botón fijo no respondía. Sin el arreglo, 0 de 6 en Clasifica, Vacunas (360 px) y la unidad.
+- **El arreglo, una sola copia** (`kit/toque-firme.js`): se conecta en `comun/carcasa.js` (Clasifica y Vacunas) y en `unidad.js` para «Seguir», solo cuando está pegado
+  abajo. Si va viajando con la página, el toque nada más la detiene.
+- Prueba: `probar-toque-firme.mjs`. En Vacunas a 390 × 844 la lista casi no se desliza (29 px), así que ahí no aplica.
+- **`unidad-1`:** pasa completa en la PC a 360 px. En GitHub falló en tu #360 y en la ronda 4 (#366), y pasó en la rama de E (#372). Falta tu #373 para saber si es la
+  máquina lenta o algo real.
+
+
+## Urgente, de D (24 dic): lugar por omisión nuevo
+
+Tráelo a tu rama antes de seguir. Pasos: [traer-lugar-general.md](../traer-lugar-general.md).
+
 ### 24 dic · prototipo «Entrar a la célula» · rama `unidades/entrar-celula`
 
 - **Qué es:** `plantilla/interactivos/entrar-celula/`, una página aparte. Microscopio → lente → campo real a 400× → una célula → adentro, con agua con sal y

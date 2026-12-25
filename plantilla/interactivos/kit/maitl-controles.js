@@ -27,8 +27,16 @@
 //  · Seguro: `seguro: "tornillo"` traba el control mientras ese otro esté en su tope máximo (apretado). Empujarlo
 //    trabado da un alTrabado por agarre.
 //  · Rosca: avance_mm = valor (grados) / 360 × paso_mm.
+//  · Cuelga (24 dic): { id, tipo: "cuelga", min, max, masa_g, medio_cm, volumen_ml?, radio_cm?, fondo?, tubo? }, todo en cm. `fondo`: qué hay en su min ("probeta"), si ahí toca algo.
+//    `tubo: { radio_cm, boca_cm, fondo_cm? }`: baja por dentro de un tubo; ahí se mece menos y topa con el vidrio (aviso "topa"). Es algo que cuelga de un hilo
+//    (kit/maitl-hilo.js): empujar() mueve la mano y el objeto la sigue con su peso, se frena en el agua y se mece.
+//      C.medio(id, { sumergido: 0…1 }) cada cuadro, si hay agua · C.ladear(id, dx) lo mece · C.limites(id, min, max) · C.cortar(id): cae
+//      C.estado(id) → { valor (cm), rapidez (cm/s, con signo), giro (rad), tomado, tope, sumergido, tension (0–1), flojo (0–1), meta }
+//    alContacto(c): entró al agua, se hundió, salió, topó o tocó fondo, con su fuerza (kit/maitl-contacto.js)
 // Los números de sensación son DE PRUEBA y viven en kit/datos/materiales-tacto.json («controles»).
 import TABLA from "./datos/materiales-tacto.json" with { type: "json" };
+import { crearHilo } from "./maitl-hilo.js";
+export { MAITL as VERSION } from "./versiones.js";          // cambios: docs/maitl-cambios.md
 
 const fin = (/** @type {any} */ v) => typeof v === "number" && Number.isFinite(v);
 const limitar = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v));
@@ -36,13 +44,22 @@ const FRENADO = Math.log(50);   // el control suelto se da por detenido al 2 % d
 const MAX_CLICS = 64;        // tope de avisos de muesca por empujón (un número raro del mono no cuelga la página)
 
 /** @param {Record<string, any> | any[]} declarados @param {Record<string, any>} [avisos] */
-export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alForzado, alTrabado, alCambiar, sensacion = TABLA.controles } = {}) {
+export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alForzado, alTrabado, alCambiar, alContacto, sensacion = TABLA.controles } = {}) {
   const S = /** @type {Record<string, number>} */ (/** @type {any} */ (sensacion));
   const K = /** @type {Map<string, any>} */ (new Map());
+  // lo que cuelga lo lleva kit/maitl-hilo.js; aquí solo se le habla en cm
+  const HILOS = /** @type {Map<string, any>} */ (new Map());
+  /** @param {any} d */
+  function colgar(d) {
+    const h = { sum: 0, tope: 0, valor: 0, H: /** @type {any} */ (null) }, ini = limitar(fin(d.valor) ? d.valor : d.max, d.min, d.max);
+    h.H = crearHilo({ id: d.id, masa_g: d.masa_g, volumen_ml: d.volumen_ml ?? undefined, medio_m: d.medio_cm / 100, radio_m: (d.radio_cm ?? d.medio_cm * 0.54) / 100, hilo_m: (d.hilo_cm ?? 12) / 100, fondo: d.fondo ?? (d.tubo ? "tubo" : null), tubo: d.tubo ? { x: 0, radio_m: d.tubo.radio_cm / 100, boca_m: d.tubo.boca_cm / 100, fondo_m: (d.tubo.fondo_cm ?? 0) / 100 } : null, y: ini / 100, limites: { y: [d.min / 100, d.max / 100] }, bajo: () => h.sum, alContacto: (/** @type {any} */ c) => llamar(alContacto, c) });
+    h.valor = ini; HILOS.set(d.id, h);
+  }
   const llamar = (/** @type {any} */ f, /** @type {any[]} */ ...a) => { try { return f?.(...a); } catch (err) { console.warn("maitl-controles:", err); return undefined; } };
   for (const d of Array.isArray(declarados) ? declarados : Object.values(declarados || {})) {
     if (!d || typeof d.id !== "string") throw new Error("Maitl: un control sin id");
-    if (K.has(d.id)) throw new Error(`Maitl: el control «${d.id}» está dos veces`);
+    if (K.has(d.id) || HILOS.has(d.id)) throw new Error(`Maitl: el control «${d.id}» está dos veces`);
+    if (d.tipo === "cuelga") { colgar(d); continue; }
     const topes = d.topes ?? "duros", conLimites = topes !== "sin";
     if (conLimites && !(fin(d.min) && fin(d.max) && d.min < d.max)) throw new Error(`Maitl: el control «${d.id}» tiene topes y le faltan min y max`);
     const mu = d.muescas || null, en = mu && Array.isArray(mu.en) ? mu.en.filter(fin).slice().sort((/** @type {number} */ a, /** @type {number} */ b) => a - b) : null;
@@ -130,20 +147,23 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
 
   // ---- lo que usa la página
   /** @param {string} id */
-  function tomar(id) { const k = K.get(id); if (!k) return false; k.tomado = true; k.rapidez = 0; k.acum = 0; k.rapidezDedo = 0; k.empuje = 0; k.avisoTrabado = false; return true; }
+  function tomar(id) { const h = HILOS.get(id); if (h) { h.H.tomar(); return true; } const k = K.get(id); if (!k) return false; k.tomado = true; k.rapidez = 0; k.acum = 0; k.rapidezDedo = 0; k.empuje = 0; k.avisoTrabado = false; return true; }
   /** el dedo avanzó `delta` (unidades del control). @param {string} id @param {number} delta */
   function empujar(id, delta) {
+    const h = HILOS.get(id); if (h) { if (!fin(delta)) return false; const t = h.H.tomado; h.H.arrastrar(0, delta / 100); h.H.tomado = t; return true; }
     const k = K.get(id); if (!k || !fin(delta)) return false;
     if (trabado(k)) { if (!k.avisoTrabado) { k.avisoTrabado = true; llamar(alTrabado, k.id, k.seguro); } return false; }
     const de = k.crudo; mover(k, delta, { empuja: true }); k.acum += k.crudo - de; return true;      // cuenta lo que de verdad avanzó
   }
   /** @param {string} id */
   function soltar(id) {
+    const h = HILOS.get(id); if (h) { const t = h.H.tomado; h.H.soltar(); return t; }
     const k = K.get(id); if (!k || !k.tomado) return false;
     k.tomado = false; k.empuje = 0; k.rapidez = k.friccion >= 1 || trabado(k) ? 0 : k.rapidezDedo; k.suelto = k.rapidez; k.rapidezDedo = 0; k.acum = 0; return true;
   }
   /** fija el valor (perilla de «Controles alternativos», teclado, reinicio). @param {string} id @param {number} v @param {{ motivo?: string }} [o] */
   function poner(id, v, { motivo = "" } = {}) {
+    const h = HILOS.get(id); if (h) { if (!fin(v)) return false; if (motivo === "reinicio") { h.sum = 0; h.tope = 0; h.H.poner({ y: limitar(v / 100, h.H.rango()[0], h.H.rango()[1]) }); h.valor = h.H.y * 100; } else h.H.llevar({ y: v / 100 }); return true; }      // sin reinicio, la mano va hasta ahí y el objeto la sigue
     const k = K.get(id); if (!k || !fin(v)) return false;
     const callado = motivo === "reinicio";
     if (!callado && trabado(k)) { llamar(alTrabado, k.id, k.seguro); return false; }
@@ -154,6 +174,7 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
   /** Los topes cambiaron (p. ej. el tope del macrométrico depende del objetivo). Si el control quedó fuera, se recorre
    * al tope nuevo sin avisos: quien movió el tope decide qué decirle al alumno. @param {string} id @param {number} min @param {number} max */
   function limites(id, min, max) {
+    const h = HILOS.get(id); if (h) { if (!(fin(min) && fin(max) && min < max)) return false; h.H.limites(min / 100, max / 100); return true; }
     const k = K.get(id); if (!k || k.topes === "sin" || !(fin(min) && fin(max) && min < max)) return false;
     if (k.min === min && k.max === max) return true;
     k.min = min; k.max = max;
@@ -167,6 +188,10 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
   function paso(dt) {
     if (!fin(dt) || dt <= 0) return;
     dt = Math.min(dt, 0.25);
+    for (const [id, h] of HILOS) {
+      h.H.paso(dt); const v = h.H.y * 100, t = h.H.tope; if (v !== h.valor) { h.valor = v; llamar(alCambiar, id, v); }
+      if (t !== h.tope) { if (h.tope) llamar(alDejarTope, id, h.tope); h.tope = t; if (t) llamar(alTope, id, t, { rapidez: h.H.golpe * 100 }); }
+    }
     for (const k of K.values()) {
       if (k.tomado) {
         // la rapidez del dedo, suavizada 50 ms: es la que se lleva el control al soltarlo
@@ -190,12 +215,14 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
   }
   /** @param {string} id */
   function estado(id) {
+    const h = HILOS.get(id); if (h) return { id, valor: h.valor, rapidez: h.H.vy * 100, giro: h.H.giro, tomado: h.H.tomado, tope: h.H.tope, sumergido: h.H.bajo, tension: h.H.tension, flojo: h.H.flojo, meta: h.H.meta().y * 100, cede: 0, trabado: false, muesca: null, avance_mm: null };
     const k = K.get(id); if (!k) return null;
     return { id: k.id, valor: k.valor, rapidez: k.tomado ? k.rapidezDedo : k.rapidez, tomado: k.tomado, tope: k.tope, cede: k.cede, trabado: trabado(k), muesca: muescaEn(k, k.crudo),
       avance_mm: k.paso_mm === null ? null : k.valor / 360 * k.paso_mm };
   }
   function revisar() {
     const mal = [];
+    for (const [id, h] of HILOS) if (![h.H.y, h.H.vy, h.H.giro].every(fin)) mal.push(`lo que cuelga de «${id}» tiene un número que no sirve`); else if (h.H.meta().y < h.H.rango()[0] - 0.02 - 1e-9 || h.H.meta().y > h.H.rango()[1] + 1e-9) mal.push(`la mano que lleva «${id}» se salió de sus topes (${h.H.meta().y * 100})`);
     for (const k of K.values()) {
       if (!fin(k.valor) || !fin(k.crudo) || !fin(k.rapidez) || !fin(k.cede)) mal.push(`el control «${k.id}» tiene un número que no sirve`);
       const holgura = (k.topes === "blandos" ? S.blando * k.rango : 0) + 1e-9;
@@ -204,7 +231,13 @@ export function crearControles(declarados, { alTope, alDejarTope, alMuesca, alFo
     }
     return mal;
   }
-  return { ids: [...K.keys()], tomar, empujar, soltar, poner, limites, paso, estado, revisar, valor: (/** @type {string} */ id) => K.get(id)?.valor ?? null };
+  /** Solo para lo que cuelga: el agua en que está, mecerlo y soltarle el hilo. @param {string} id @param {{ sumergido?: number }} [m] */
+  function medio(id, { sumergido = 0 } = {}) { const h = HILOS.get(id); if (!h || !fin(sumergido)) return false; h.sum = limitar(sumergido, 0, 1); return true; }
+  /** @param {string} id @param {number} dx cm */
+  function ladear(id, dx) { const h = HILOS.get(id); if (!h || !fin(dx)) return false; h.H.ladear(dx / 100); return true; }
+  /** @param {string} id */
+  function cortar(id) { const h = HILOS.get(id); if (!h) return false; h.H.cortar(); return true; }
+  return { ids: [...K.keys(), ...HILOS.keys()], medio, ladear, cortar, tomar, empujar, soltar, poner, limites, paso, estado, revisar, valor: (/** @type {string} */ id) => HILOS.get(id)?.valor ?? K.get(id)?.valor ?? null };
 }
 
 /** Cuánto vibra cada aviso de un control (catálogo de docs/maitl-tacto.md §3f), en ms. */

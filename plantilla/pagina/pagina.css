@@ -1,5 +1,4 @@
 /* Página de Amoxtli. Colores, vidrio, radios y movimiento salen de ../interfaz/ (fundamentos.css y piezas.css): aquí solo va dónde queda cada cosa y cómo se mueve.
-   Para ver la otra dirección: ?direccion=a. Para cambiarla de verdad: data-direccion en index.html.
    --p: 0 portada, 1 salón (lo pone pagina.js) · --l: cuánta luz hay · --t y --tx: cuánto lleva de camino el título, a lo alto y a lo ancho */
 :root { --noche: #0d1015; --aire: clamp(18px, 4.6vw, 88px); --luz: 50% 38%; }
 * { box-sizing: border-box; margin: 0; }
@@ -9,7 +8,7 @@ body { color: #fff; font: 400 18px/1.45 Inter, system-ui, sans-serif; overflow-x
 /* la escena se queda fija mientras se recorre la página (los altos los pone pagina.js). Mide lo que la pantalla sin barras;
    lo que se lee y se toca (.capa) mide lo que se ve con ellas: así nada queda escondido ni brinca cuando se van */
 .inicio { position: sticky; top: 0; height: max(100lvh, 540px); overflow: hidden; background: radial-gradient(90vmax 80vmax at var(--luz), #31353d 0, #191d23 48%, var(--noche) 100%); }
-#lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity .3s; } .armando #lienzo { opacity: 0; } #foto { position: absolute; inset: 0; width: 100%; height: 100%; }
 .capa { position: relative; height: max(100svh, 540px); display: grid; padding: 0 var(--aire) max(16px, env(safe-area-inset-bottom)); grid-template: "titulo mandos" 72px "escena escena" minmax(0, 1fr) "texto texto" auto "acciones acciones" auto / 1fr auto; }
 
 /* ---------------------------------------------------------------- lo que siempre está: título, pausa y sonido, botones */
@@ -21,6 +20,8 @@ body { color: #fff; font: 400 18px/1.45 Inter, system-ui, sans-serif; overflow-x
 .mandos { grid-area: mandos; align-self: center; display: flex; }
 .mandos button { display: grid; place-items: center; width: calc(50px * var(--e)); height: calc(48px * var(--e)); border: 0; border-radius: var(--r-control); color: inherit; background: none; cursor: pointer; transition: scale var(--largo) var(--resorte), background-color var(--rapido); }
 .mandos button:hover { background: var(--hueco); } .mandos button:active { scale: .92 .88; transition-duration: .07s; } .mandos button + button { margin-left: -4px; }
+/* solo para quien ya vio hoy la entrada */
+#completa { grid-area: escena; place-self: start end; z-index: 3; margin-top: 6px; } #completa[hidden], .viajando #completa { display: none; } @media (max-height: 700px) { #completa { padding: 0; width: calc(48px * var(--e)); } #completa span { display: none; } }
 .asoma { animation: asoma 1.2s; } @keyframes asoma { 0%, 100% { scale: 1; } 16% { scale: 1.02 .955; animation-timing-function: var(--resorte); } }
 .i-seguir, .i-ondas, .quieta .i-pausa, [aria-pressed="true"] .i-mudo { display: none; } .quieta .i-seguir, [aria-pressed="true"] .i-ondas { display: inline; }
 
@@ -59,18 +60,21 @@ h1 { grid-area: titulo; justify-self: start; align-self: start; position: relati
 /* ---------------------------------------------------------------- cruzar: todo lo que se lee se aparta y el otro mundo se abre desde la puerta */
 .capa > * { transition: opacity .3s; } .cruzando .capa { pointer-events: none; } .cruzando .capa > * { opacity: 0; } .cruzando .marca { opacity: 0; }
 .mundo { position: fixed; inset: 0; z-index: 9; display: none; background: center / cover no-repeat; pointer-events: none; } .mundo.abierto { display: block; }
+/* si tarda: una hoja abajo que no tapa el dibujo. Si no llega: la misma hoja al centro, con el botón para intentar otra vez */
+#espera[data-estado="abriendo"] { margin-bottom: max(24px, env(safe-area-inset-bottom)); } #espera[data-estado="abriendo"]::backdrop { background: none; } #espera[data-estado="abriendo"] :is(p, .principal) { display: none; } #espera[data-estado="abriendo"] .barra-pie { margin: 0; }
+#espera[data-estado="abriendo"][open] { display: grid; grid-template-columns: 1fr auto; align-items: center; } #espera h2 { display: flex; align-items: center; gap: var(--s3); } #espera p { margin-top: var(--s2); }
 
 /* ---------------------------------------------------------------- PC y proyector: la escena a la izquierda y el texto a la derecha; en el salón, la hoja es una franja abajo */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   :root { --luz: 32% 46%; } .viaje.ax { --e: 1.05; } .viaje .hoja.ax { --e: 1.05; }
   .capa { --franja: calc(126px * var(--e)); grid-template: ". mandos" 84px "escena titulo" minmax(0, 1.25fr) "escena texto" auto "escena ." minmax(0, .8fr) "acciones acciones" calc(126px * var(--e)) / 1.3fr 1fr; column-gap: 2vw; padding-bottom: 0; }
   .escenario { grid-row: 2 / -1; margin: -40px 0 20px calc(var(--aire) * -.6); }
-  .mandos { place-self: start end; margin-top: 18px; } h1 { align-self: end; margin: 0 0 1.6vh -.05em; font-size: clamp(88px, 10.4vw, 236px); }
+  .mandos { place-self: start end; margin-top: 18px; } #completa { grid-area: mandos; margin: 18px calc(112px * var(--e)) 0 0; } h1 { align-self: end; margin: 0 0 1.6vh -.05em; font-size: clamp(88px, 10.4vw, 236px); }
   .hoja h2 { font-size: clamp(32px, 2.9vw, 64px); } #hoja-inicio p { margin-top: .6em; max-width: 31em; } .entradas { margin-top: 1.4em; gap: 12px; } .ax .entradas .boton { flex: none; padding-inline: 1.2em; }
   .hojas { align-items: start; } #hoja-inicio { max-width: 36em; }
   .acciones { grid-column: 2; justify-self: end; align-self: center; margin: 0; grid-template-columns: auto; align-items: center; gap: 14px; } .ax .entrar { padding-inline: 1.6em; white-space: nowrap; }
   .capa > .hojas { position: static; } #hoja-salon { position: absolute; grid-area: auto; inset: auto 0 0; margin: 0; }
-  #hoja-salon .superficie { min-height: var(--franja); padding: 14px calc(var(--aire) + 400px * var(--e)) 14px var(--aire); border-radius: 0; display: grid; align-content: center; gap: 12px; } #hoja-salon .superficie::after { display: none; }
+  #hoja-salon .superficie { min-height: var(--franja); padding: 14px calc(var(--aire) + 400px * var(--e)) 14px var(--aire); display: grid; align-content: center; gap: 12px; } #hoja-salon .superficie::after { display: none; }
   #hoja-salon .superficie > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; } #hoja-salon h2 { font-size: calc(25px * var(--e)); } #hoja-salon p { margin: 0; } #hoja-salon ol { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 26px; }
   .ax .marca { top: 18px; width: calc(140px * var(--e)); height: calc(52px * var(--e)); } .ax .historia { left: clamp(128px, var(--x, 50%), 100% - 128px); top: calc(var(--y, 0px) - 58px); bottom: auto; } .ax .nombre:not(.historia) { left: var(--x, 50%); top: calc(var(--y, 0px) - 2.7em); bottom: auto; }
 }

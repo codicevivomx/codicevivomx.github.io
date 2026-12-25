@@ -5,6 +5,7 @@
 // ese volumen (tabla medida sobre la malla). Con V = 1 está pegada a la pared; con menos, se despega primero por las puntas.
 import * as THREE from "three";
 import { ABSORBE, PROFUNDO_UM } from "./datos.js";
+import { TAM } from "./mezcla-agua.js";
 import { GLSL_COMUN, GLSL_FLUJO, glslForma, FS } from "./sombreadores.js";
 
 export const NU = 96, NV = 34;
@@ -147,7 +148,7 @@ export function crearCelula3D(datos, { nivel = "alta", vecinas = [] } = {}) {
   const U = {
     tRuido: { value: texturaRuido() }, tPared: { value: textura(tP) }, tChica: { value: textura(tC) }, tDetras: { value: textura(detras, NU, 1) }, uT: { value: 0 }, uReloj: { value: 0 }, uConc: { value: 1 }, uColor: { value: datos.color },
     uTecho: { value: zc + PROFUNDO_UM / 2 }, uPiso: { value: zc - PROFUNDO_UM / 2 }, uAbsorbe: { value: new THREE.Vector3(...ABSORBE) }, uEjeX: { value: eje }, uEjeY: { value: lado }, uPasos: { value: P.pasos },
-    uFlujo: { value: 0 }, uSal: { value: 0 }, uGota: { value: new THREE.Vector4(0, 0, 0, 0) }, uBano: { value: new THREE.Vector3(0, 0, 0) }, uGolpe: { value: new THREE.Vector2() }, uPx: { value: 0.002 }, uVuelta: { value: largo }, uFuera: { value: 0 }, uMedio: { value: centro }, uEjes: { value: new THREE.Vector3(1, 1, 1) },
+    uFlujo: { value: 0 }, uSal: { value: 0 }, uGota: { value: new THREE.Vector4(0, 0, 0, 0) }, uBano: { value: new THREE.Vector3(0, 0, 0) }, uGolpe: { value: new THREE.Vector2() }, uCae: { value: new THREE.Vector2() }, uTam: { value: new THREE.Vector2(...TAM) }, tMezcla: { value: null }, uLleno: { value: 0 }, uDeshace: { value: 0 }, uHueso: { value: LARGO / 2 - 20 }, uPx: { value: 0.002 }, uVuelta: { value: largo }, uFuera: { value: 0 }, uMedio: { value: centro }, uEjes: { value: new THREE.Vector3(1, 1, 1) },
   };
   let corte = null; const FORMA = glslForma(NU, NV), grupo = new THREE.Group(), caja = new THREE.Sphere(centro.clone(), LARGO);
   const agregar = (geo, o, orden) => {

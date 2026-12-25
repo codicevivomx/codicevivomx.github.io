@@ -196,7 +196,7 @@ El gas salió antes de que llegara el cerillo y prendió de golpe.
 
 ### 24. Huele a gas: ¿qué hago?
 
-Avísale a tu maestro y no prendas ni apagues luces ni aparatos. Cierra la llave solo si es seguro, y sal del salón.
+No enciendas nada ni toques apagadores. Si puedes sin riesgo, cierra la llave. Avisa a tu maestro y sal. Él se encarga de ventilar.
 
 **¿Por qué?** Está saliendo gas sin quemarse. Una chispa puede encenderlo, hasta la de un apagador. Por eso no se toca ninguno.
 
@@ -332,10 +332,16 @@ Quedaba poca agua y la flama estaba alta. La sal empezó a brincar y una parte s
 
 **La regla:** Al final se calienta poco. La sal que brinca puede quemarte y ya no cuenta en tu resultado.
 
-### 41. ¿Por qué no salió 100 %?
+### 41. ¿Recuperaste toda la sal?
 
-Pusiste 10 g de sal y recuperaste un poco menos.
+Pusiste 10 g de sal. Compáralos con los que recuperaste.
 
-**¿Por qué?** La sal no desapareció: un poco se quedó en el papel, en el vaso o en la varilla.
+**¿Por qué?** La sal no desaparece al disolverse. Si falta, se quedó en el papel, en el vaso o en la varilla.
 
 **La regla:** Casi siempre se pierde algo en el camino. Si te da más de 100 %, algo sobra: agua, si no quedó bien seca, o arena.
+
+*Si recuperacion entre 98 y 100.5:* Pusiste 10 g de sal y recuperaste casi toda. **¿Por qué?** La sal no desapareció al disolverse: pasó con el agua por el papel y se quedó en la cápsula.
+
+*Si recuperacion < 98:* Pusiste 10 g de sal y recuperaste menos. **¿Por qué?** La sal no desapareció: la que falta se quedó en el papel, en el vaso o en la varilla.
+
+*Si recuperacion > 100.5:* Pusiste 10 g de sal y la balanza marcó más de 10. **¿Por qué?** No apareció sal nueva: algo más se quedó en la cápsula. Puede ser agua, si no quedó bien seca, o arena.

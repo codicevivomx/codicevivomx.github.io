@@ -120,7 +120,7 @@ console.log("§3 · Vidrio del tubo de ensayo (borosilicato 3.3)");
 
 console.log("§4 · Cápsula de porcelana");
 {
-  falta("aguanta ≈ 1150 °C; sin cambios bruscos", "el daño todavía no se simula y la porcelana no tiene calor específico («verificar»)");
+  falta("aguanta ≈ 1150 °C; sin cambios bruscos", "el daño todavía no se simula");
   falta("se ennegrece en la flama amarilla (6 s ilustrativo; la fuente previa dice ≈ 1 min; pendiente 2: video)", "el hollín todavía no se simula");
 }
 

@@ -1,9 +1,17 @@
 {
   "version": 1,
   "pieza": "microscopio-demo",
-  "nota": "Tacto del microscopio (docs/maitl-tacto.md). Etapa 1: solo sus controles; de aquí sale la fricción (1 = se detiene al soltarlo; un tornillo real no sigue girando solo). La laminilla, el aceite y el papel entran al inventario cuando el microscopio pase sus objetos a Maitl (fila 8 del orden de migración). min y max en las unidades del estado de demo.js (metros de platina y de carro; 0 a 1 en palancas y perillas). El tope alto del macro y del micro depende del objetivo: aquí va el mayor (4×).",
-  "inventario": [],
-  "objetos": {},
+  "nota": "Tacto del microscopio (docs/maitl-tacto.md). De los controles sale la fricción (1 = se detiene al soltarlo; un tornillo real no sigue girando solo); min y max van en las unidades del estado de demo.js (metros de platina y de carro; 0 a 1 en palancas y perillas). El tope alto del macro y del micro depende del objetivo: aquí va el mayor (4×). Los objetos (23 dic) los lleva objetos.js: casa es donde está cada uno al abrir la página (laminilla: el frente de la platina con ella abajo).",
+  "inventario": [
+    { "id": "laminilla", "zona": "trabajo", "casa": [0, 0.1102, 0.062] },
+    { "id": "gotero", "zona": "consumibles", "casa": [-0.13, 0.0405, 0.13], "nota": "casa: la boca del frasco" },
+    { "id": "papel", "zona": "limpieza", "casa": [0.008, 0.0014, 0.222] }
+  ],
+  "objetos": {
+    "laminilla": { "material": "vidrio", "masa_g": 5, "forma": { "tipo": "caja", "ancho": 0.075, "alto": 0.0012, "fondo": 0.025 }, "reposo": "acostado", "nota": "75 × 25 × 1 mm de vidrio (2.5 g/cm³) son 4.7 g, más el cubreobjetos" },
+    "gotero": { "material": "hule", "masa_g": 7, "forma": { "tipo": "cilindro", "radio": 0.003, "alto": 0.006 }, "reposo": "acostado", "nota": "goma, tapa y pipeta de vidrio; la forma es la de la punta, que es lo que entra sobre la laminilla. Masa de prueba: falta pesarlo" },
+    "papel": { "material": "papel", "masa_g": 1, "forma": { "tipo": "caja", "ancho": 0.05, "alto": 0.002, "fondo": 0.044 }, "reposo": "cualquiera", "nota": "una hoja del librito; pesa menos de 1 g y Maitl trata igual todo lo de menos de 10 g" }
+  },
   "controles": [
     { "id": "macro", "tipo": "giro", "min": -0.02, "max": 0.004, "topes": "duros", "friccion": 1, "forzado": 0.0008 },
     { "id": "micro", "tipo": "giro", "min": -0.0003, "max": 0.0003, "topes": "duros", "friccion": 1 },

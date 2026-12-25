@@ -31,6 +31,113 @@ Solo el carril E edita este archivo. Índice y reglas: [../carriles.md](../carri
 - **A F:** los colores del cuaderno y del misterio están en `--am-*` y `--tl-*`, al principio de `kit/cuaderno.css` y `kit/tlamatini.css`.
 - **Rendimiento sin medir:** [../medidas-pendientes.md](../medidas-pendientes.md).
 
+## 23 dic (noche, segundo encargo) · rama `motores/por-que`
+
+Estado al día, pedidos a otros carriles y decisiones pendientes: [../relevo/E.md](../relevo/E.md).
+
+- **«¿Por qué?»:** aplicados los 13 cambios de «sale»; una prueba cuida que quien hace bien un paso no lea que se equivocó.
+- **Amatl 1.2.0:** página «Clasificación». **Tlamatini 1.2.0:** `T.repetir`, la predicción que se repite fuera del Guíame.
+- **Misterios:** ocho borradores en [../../contenido/misterios/LEER.md](../../contenido/misterios/LEER.md), sin conectar.
+- **Aviso de gas:** ya aprobado por Gato (abajo, punto 5 del pedido a C).
+
+## 23 dic (noche, tercer encargo) · Interfaz 1.0, misterios aprobados y pedidos
+
+Qué quedó hecho y qué falta: [../relevo/E.md](../relevo/E.md).
+
+### A C · conectar mechero, separación, balanza y estereoscopio
+
+**24 dic: confirma con Gato antes de empezar.** No aprobó las cuatro piezas que ya tienen esto conectado: faltan motores, hay números que no
+se leen y aburren. El aviso de gas (punto 5) no depende de eso: sus palabras sí están aprobadas.
+
+**0. Trae `motores/por-que`.** Al unir termómetro choca una línea, `pasosGuia = …`: va primero tu `conGas(...)` y después
+`pasosGuia = T.conPasos(pasosGuia)`. Tu `lugar()` del tubo y mi `aqui()` del termómetro usan la misma regla de Ollin.
+
+**1. Los textos ya están en tus cuatro archivos,** clave `tlamatini`, en sus dos copias. Gato aprobó esos; no se editan en la pieza sino en
+`contenido/misterios/misterios.json`. En mechero y separación tú ya tenías otros: quita los tuyos de la raíz y corre
+`node contenido/misterios/revisar.mjs --piezas`. Los de tus prácticas del mechero (combustión y tubo) no han pasado con Gato: mándaselos.
+
+**2. Conecta como pH** (`ph.js`, `prepararMotores`; receta §4). En el `index.html`, los tres `<link>` de la receta. En la suite,
+`pruebaTlamatini` de `kit-instrumentos/fuentes/tlamatini-pieza.mjs`, y que su servidor dé `/interfaz/` y `/pagina/`. Al terminar, pon
+`"conectado": true` en esa pieza de `misterios.json` (y en `contenido/por-que/<pieza>.json` si ya tiene su «¿Por qué?»).
+
+**3. Balanza: práctica nueva, `practicas.monedas`.** La pregunta se hace con las monedas, y la guía de hoy deja pesar cualquier cosa. No la
+puse yo en `balanza.json` porque tu página la mostraría sin probar.
+
+```json
+"monedas": {
+  "titulo": "Pesar dos monedas",
+  "arranque": { "cargada": "en_mesa", "cero": 0, "platillo_limpio": true },
+  "pista": "Pesa una moneda de $10 y luego una de $1: ¿cuál tiene más masa?",
+  "listo": "Mediste la masa de dos monedas. Valer más no es tener más masa.",
+  "guia": [
+    {"id": "moneda_10", "titulo": "Moneda de $10", "texto": "Lleva la moneda de diez pesos con el dedo hasta el centro del platillo.", "textos": [{"si": "muestra == moneda_10", "texto": "Desliza las pesas, de la grande a la chica, hasta que el fiel quede en la raya del cero. Lo que suman es la masa de la moneda."}], "apunta": "balanza_platillo", "se_cumple": "muestra == moneda_10 y en_cero durante 1 s"},
+    {"id": "moneda_1", "titulo": "Moneda de $1", "texto": "Regresa la moneda de diez a la mesa y lleva una de un peso al platillo.", "textos": [{"si": "muestra == moneda_1", "texto": "Desliza la pesa más chica hasta que el fiel quede en la raya del cero. Lee la masa de esta moneda."}], "apunta": "balanza_platillo", "se_cumple": "muestra == moneda_1 y en_cero durante 1 s"},
+    { "id": "quitar", "titulo": "Vaciar el platillo", "texto": "Arrastra la moneda de regreso a la mesa.", "apunta": "balanza_platillo", "se_cumple": "carga == 0" },
+    { "id": "guardar", "titulo": "Pesas a cero", "texto": "Desliza las pesas de vuelta a su cero: la flecha señala la que falta.", "apunta": "balanza_jinete_10g", "se_cumple": "carga == 0 y lectura == 0" }
+  ]
+}
+```
+
+- `T.conPasos` va en la lista de esta práctica, no en la de «solido». «Investigar» abre: `elegirPractica("monedas")` y luego Guíame.
+- La comparación sale al terminar `moneda_1`: usa `masa_muestra` de la moneda de $1, por diez.
+
+**4. Estereoscopio: dos pasos nuevos en `guia`, antes de «placa».**
+
+```json
+{"id": "luz_abajo", "titulo": "Luz de abajo", "corto": "Abajo", "texto": "Toca la placa (el disco de la base donde va la muestra) hasta dejar la de cristal.", "textos": [{"si": "placa == cristal", "texto": "Toca el botón «LUZ ABAJO», al frente de la base: la luz sube por el cristal."}], "apunta": "estereo_interruptor_abajo", "se_cumple": "placa == cristal y luz_abajo y no luz_arriba"},
+{"id": "apaga_abajo", "titulo": "Apaga la de abajo", "corto": "Apagar", "texto": "Apaga la luz de abajo con el mismo botón, al frente de la base.", "apunta": "estereo_interruptor_abajo", "se_cumple": "no luz_abajo"},
+```
+
+- En `luz_abajo`, en `compara_luz` y en `apaga_abajo` no debe contar el error `silueta`: ahí la sombra es justo lo que se quiere ver.
+- `apaga_abajo` va para que al poner la placa blanca no salte `placa_opaca`.
+
+**5. Gas: las palabras aprobadas,** iguales en el aviso, en «¿Por qué?» y en los datos:
+«No enciendas nada ni toques apagadores. Si puedes sin riesgo, cierra la llave. Avisa a tu maestro y sal. Él se encarga de ventilar.»
+Cambian `GAS.huele` en tu `valores.js` y, en `mechero.json`, la regla «Si huele a gas: no enciendas cerillos ni luces…», y el `se_corrige` de
+`huele_a_gas`. No le pidas al alumno ventilar ni abrir ventanas. En `termometro.json` y en la ficha del maestro ya está.
+
+**6. Separación, «¿Por qué?».** `cuanto_recuperaste` ya no dice «un poco menos» si recuperó casi todo. Necesita el estado:
+`crearPorQue({ pieza: "separacion", estado: () => estado() })`, el mismo que le das a `GUIAME.evaluar`. Sin eso sale el texto general.
+
+**7. Tus pedidos:** el 14 (gas) y el 15 (`hallazgo()` en blanco con un lienzo 3D) están hechos; el 16 quedó avisado en la receta.
+
+### A F · piezas de la interfaz que faltan para el kit
+
+Usé solo `fundamentos.css`. Lo que me faltó lo armé con sus variables en `kit/`; cuando exista la pieza, la cambio.
+
+1. **`piezas.css` encerrada en `.ax`.** Sus clases sueltas (`.boton`, `.opcion`…) chocan con `demo.css` y no la puedo cargar en una pieza.
+2. **La tarjeta de «Predijiste / Pasó / por qué»,** con sus tres casos: se cumplió, no era lo que esperabas y todavía no se sabe.
+3. **La tarjeta del misterio** y **la colección «Por descubrir»** del cuaderno.
+4. **Una hoja de dibujo con barra** (lápiz, deshacer, tipo de línea): la usan el dibujo y la red.
+5. **Los ajustes del alumno** (letra grande, alto contraste, sin movimiento, modo clase) dentro de `fundamentos.css`; hoy los pone `kit/interfaz.css`.
+
+### A B · «El canal»
+
+- **«No se sabe»:** en la predicción, `"no_se_sabe": true` y las opciones sin `si`. La comparación lo dice y no marca acierto ni error.
+- **La red:** `C.red({ titulo, seres: [{ id, nombre }], flechas })`, de 2 a 14 seres; `C.flechas()` da lo que unió. Receta §6.
+- Tu unidad no necesita ningún cambio. Tu página del cuaderno sigue con tus colores.
+- **Con 13 o 14 seres** algunas flechas largas pasan detrás de otra caja. Con 12, solo las dos diagonales de esquina a esquina.
+- **Toqué dos archivos tuyos, un renglón cada uno:** `clasifica/index.html` y `vacunas/index.html` enlazan ya `kit/tlamatini.css`. Sin él, el
+  misterio sale con el estilo viejo. Tú ya los rehiciste en `unidades/lo-vivo-motores`: **al unir, quédate con los tuyos.**
+- **La ficha de la balanza (`clase.json`) dice 6, 7 y 9 preguntas por nivel, y la pieza trae 9, 10 y 12.** Viene así desde `main`;
+  `clase.mjs` lo marca. No lo toqué.
+- **Conserva una línea mía en `captura-clasifica.mjs` y `captura-vacunas.mjs`:** su servidor ahora da `/interfaz/` y `/pagina/`.
+- **Y las fichas del maestro** (`maestros/clase.json`), por encargo de Gato: gas en el mechero, el hervor en el termómetro y el 6 del pH.
+
+### A A
+
+- `empaquetar-usb.mjs` no copia `plantilla/interfaz/` ni la letra de `plantilla/pagina/`. Hoy no afecta al microscopio; sí a la pieza que enlace Tlamatini o Amatl.
+- `kit/ajustes-pantalla.css` trae de fábrica crema y café: el botón «Ajustes» se ve café junto a la interfaz nueva. En mi página de prueba
+  lo cambié con sus variables `--cv-aj-*`; en las piezas te toca a ti.
+
+- **Toqué tres archivos tuyos.** `kit/paneles.js`: los avisos tampoco tapan la pregunta ni «Predijiste»,
+  y al predecir o comparar se vuelven a acomodar. `revision-uso.mjs` y
+  `medir-arranque.mjs`: después de la bienvenida cierran también el misterio.
+
+### A D
+
+- `probar-ollin.mjs`: anoté `termometro/termometro.js` en `CONECTADAS`; ahora toma el hervor de Ollin.
+
 ## Archivos de otros dueños que toqué (avisos)
 
 - `eslint.config.js`: se agregó `interactivos/amatl/*.js` (aprobado por el coordinador).
@@ -130,3 +237,8 @@ Estado real en `docs/motores.md`. Para darlos por listos te pido, sin tocar yo t
   por motor, como `docs/ollin-cambios.md`;
 - que `coleccion` pueda venir de un archivo de la pieza (hoy va escrita en la llamada a `crearCuaderno`);
 - ninguna pieza real los usa todavía: solo `amatl/`. `npm run revisar:motores` lo muestra.
+
+
+## Urgente, de D (24 dic): lugar por omisión nuevo
+
+Tráelo a tu rama antes de seguir. Pasos: [traer-lugar-general.md](../traer-lugar-general.md).

@@ -18,7 +18,10 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
+import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
+import { ambienteDeLugar } from "../../../interactivos/kit/ollin/lugares.js";
+import { ambienteDeAltitud } from "../../../interactivos/kit/ollin/ambiente.js";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const PAGINA = join(AQUI, "..", "..", "..", "interactivos", "termometro");
@@ -31,7 +34,7 @@ mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
 const srv = createServer((q, r) => {
   const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = u.startsWith("/termometro/") ? join(PAGINA, u.slice(12)) : join(SITIO, u);
+  const f = u.startsWith("/termometro/") ? join(PAGINA, u.slice(12)) : join(SITIO, /^\/(interfaz|pagina)\//.test(u) ? ".." : "", u);      // la interfaz 1.0 y su letra viven junto a interactivos/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
@@ -107,6 +110,7 @@ async function ojosANivel() {
   }
   return Math.abs(await E("ojos")) <= 1;
 }
+const HIERVE = +ambienteDeLugar().ebullicion_C.toFixed(1);      // sin elegir lugar: el mismo número que el mechero
 const res = [];
 const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extra }); console.log(ok ? "ok " : "FALLA", prueba, Object.keys(extra).length ? JSON.stringify(extra) : ""); };
 const pon = (o) => evalua(`(Object.assign(__termometro.E, ${JSON.stringify(o)}), __termometro.cambio(), true)`);
@@ -202,15 +206,16 @@ if (va("toques")) {
       const q = await T('pantalla("palanca")'); await arrastrar(q.x, q.y, 8, 0, 4); await w(400);
       const v = await E("llave"); anota("3D: la llave soltada casi cerrada cae a 0 (nunca queda entre 0 y 8°)", v === 0 || v >= 8, { llave: v });
       await evalua("(__termometro.mq().ponerLlave(0), __termometro.cambio(), true)"); await w(200); }
-    // error con consecuencia: abrir el gas y encender tarde → llamarada
+    // error con consecuencia: con el cerillo prendido y lejos, abrir el gas y llegar tarde → llamarada (sin flama, el gas bloquea otro cerillo)
     await evalua("__termometro.mq().aire(0)"); await w(600);
+    const c2 = await T('pantalla("caja")'); await toque(c2.x, c2.y); await w(300);
     const l3 = await T('pantalla("palanca")'); await toque(l3.x, l3.y);
     await hastaQue(async () => (await E("gas_suelto_s")) > 3.3, 8000);
-    const c2 = await T('pantalla("caja")'); await toque(c2.x, c2.y);
+    anota("error «fuga»: gas sin flama, avisa y se cuenta", (await errores("fuga")) === 1 && /^Huele a gas/.test(await aviso()), { aviso: await aviso() });
     const k2 = await T('pantalla("cerillo")'), b2 = await T('pantalla("boca")'); await arrastrar(k2.x, k2.y, b2.x - k2.x, b2.y - k2.y, 16); await w(200);
     await foto("cel-mechero-llamarada.png");
     anota("error «gas_antes»: abrir el gas y encender tarde da una llamarada", (await errores("gas_antes")) === 1, { llam: await E("llamarada"), gs: await E("gas_suelto_s") });
-    await evalua("__termometro.mq().gas(0)"); await w(800); await vista("completa");
+    await evalua("__termometro.mq().gas(0)"); await hastaQue(async () => !(await E("huele_a_gas")), 40000); await w(300); await vista("completa");
   }
   {                                               // el dedo en el bulbo (fuera del agua)
     await evalua(`__termometro.moverAlto(105, true)`); await asentar(); await vista("bulbo");
@@ -251,13 +256,13 @@ if (va("fisica")) {
   const t3 = await E("temperatura_del_agua");
   await minutos(7);
   const t10 = await E("temperatura_del_agua");
-  anota("con flama el agua sube (≈ 8 min de 20 °C a hervir)", t3 > 40 && t3 < 75 && t10 === 93, { t3, t10 });
+  anota("con flama el agua sube (≈ 8 min de 20 °C a hervir)", t3 > 40 && t3 < 75 && t10 === HIERVE, { t3, t10 });
   await minutos(4);
-  anota("hirviendo la temperatura se queda igual aunque la flama siga", (await E("temperatura_del_agua")) === 93 && (await S("hirviendo")));
+  anota("hirviendo la temperatura se queda igual aunque la flama siga", (await E("temperatura_del_agua")) === HIERVE && (await S("hirviendo")));
   anota("hirviendo el agua se va en vapor: el nivel baja", (await E("volumen_del_vaso")) < 195 && (await E("volumen_del_vaso")) > 100, { v: await E("volumen_del_vaso") });
   await asentar();
   const lh = await lee();
-  anota("la lectura hirviendo queda un poco abajo de 93 °C (inmersión de 52 mm, no 76)", lh > 92 && lh < 93, { lh });
+  anota("la lectura hirviendo queda un poco abajo de la del agua (inmersión de 52 mm, no 76)", lh > HIERVE - 1 && lh < HIERVE, { lh });
   await w(500); await foto("cel-hierve.png");
   await evalua("__termometro.mechero(false)"); await evalua("__termometro.llenar('hielo')"); await evalua("__termometro.mechero(true)");
   await minutos(2);
@@ -321,13 +326,30 @@ if (va("errores")) {
 // se revisa (kit-instrumentos/fuentes/blindaje.mjs) que la vista 3D no quedó vacía, que la lectura de cerca no quedó en
 // negro (captura de pantalla) y que no salió ningún aviso de error; luego, como siempre, en 412 × 915.
 const anotaG = anota, fotoG = foto;
+// ---------------------------------------------------------------- el misterio (Tlamatini) y el cuaderno (Amatl)
+if (va("tlamatini")) {
+  const TLA = pruebaTlamatini({ evalua, gancho: "__termometro", anota, foto: (n) => foto(`${n}.png`) });
+  await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio
+  await evalua("document.getElementById('empezar').click()");
+  await TLA.misterio("cel-misterio");
+  // el hervor sale del lugar de Ajustes, igual que en el mechero; cerca del mar la pregunta de la altura no sale
+  for (const [ajuste, nombre, sale] of [[{}, "La Ciudad de México está muy", true], [{ ciudad: "jalisco-guadalajara" }, "Guadalajara está", true], [{ ciudad: "guerrero-acapulco-de-juarez" }, "", false], [{ altitud: 2671 }, "Tu lugar está", true]]) {
+    const { identifier } = (await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("codice-ajustes", ${JSON.stringify(JSON.stringify(ajuste))})` })).result;
+    await abrir(360, 800, true, undefined, 3);
+    const debe = +(ajuste.altitud ? ambienteDeAltitud(ajuste.altitud) : ambienteDeLugar(ajuste.ciudad)).ebullicion_C.toFixed(1);
+    await evalua("__termometro.abrirGuia(true); __termometro.irPaso(7)"); await w(900);      // 7: predice_altura, antes del cerillo
+    const v = { hierve: await E("ebullicion"), id: (await T("guia()")).id, texto: await evalua("document.getElementById('paso-texto').textContent") };
+    anota(`el hervor es el de Ollin y ${sale ? "la pregunta habla de ese lugar" : "en la playa no se pregunta por la altura"} (${ajuste.ciudad || ajuste.altitud || "sin elegir"}: ${debe} °C)`, v.hierve === debe && (sale ? v.id === "predice_altura" && v.texto.startsWith(nombre) : v.id === "cerillo" && debe > 99.5), v);
+    await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  }
+}
 // 9 dic: los tres anchos (360, 390 y 412) con DPR 3 y el revisor en los tres; las fotos sin prefijo son las de 412.
 if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
   const R = crearRevisor({ cdp, evalua, gancho: "__termometro" });
   const anota = (t, ok, x) => anotaG(`${t} [${AN} × ${AL} @3]`, ok, x), foto = AN === 412 ? fotoG : (a) => fotoG(a.replace(/^cel-/, `cel${AN}-`));
   await abrir(AN, AL, true, undefined, 3);
   await evalua("__termometro.abrirGuia(true)"); await w(1200);
-  const paso = () => T("guia()");
+  const paso = () => T("guia()"), TLA = pruebaTlamatini({ evalua, gancho: "__termometro", anota, foto: (n) => foto(`cel-${n}.png`) });
   anota("Guíame arranca con el termómetro en su estuche y el vaso vacío", (await E("sujeto")) === "mesa" && (await E("volumen_del_vaso")) === 0 && (await paso()).id === "revisar", await paso());
   await foto("cel-guiame-1.png");
   const esperar = async (idSig, ms = 6000) => { let p = await paso(); for (let t = 0; t < ms && p.id !== idSig; t += 100) { await w(100); p = await paso(); } return p.id === idSig; };
@@ -342,7 +364,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
     if (!v) return;
     const ok = v.dentro && v.tocable && v.libre && v.flecha === true;
     vistaOk.push(ok);
-    if (!ok) anota(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v);
+    if (!ok) { v.tapa = await evalua(`document.elementFromPoint(${v.x}, ${v.y})?.closest("[id]")?.id ?? ""`); await foto(`cel-guiame-falla-${n}.png`); anota(`Guíame: en el paso «${n}» se ve la pieza que hay que tocar y la flecha está sobre ella`, false, v); }
   };
   const acciones = [
     // Kit v3: el paso dice qué tocar en el objeto; tocar el termómetro lo revisa (sin pasar por «Conocer»)
@@ -352,19 +374,23 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
     ["bajar", "cerca", async () => { const p = await T('pantalla("termo")'); await arrastrar(p.x, p.y, 0, 110); if ((await S("inmersion_mm")) < 40 || (await S("toca")) !== "nada") await evalua("__termometro.moverAlto(10, true)"); /* en 390 px el mismo arrastre llega al fondo */ await foto("cel-guiame-bajar.png"); }],
     ["cerca", "ojos", async () => { const p = await T('pantalla("termo")'); await toque(p.x, p.y); await w(500); anota("Guíame «cerca»: tocar el termómetro abre la lectura de cerca (y no lo saca del agua)", !(await evalua("document.getElementById('ocular').hidden")) && (await S("inmersion_mm")) >= 40); }],
     ["ojos", "leer", async () => { await foto("cel-guiame-ojos.png"); anota("Guíame «ojos»: los ojos a nivel arrastrando en el dibujo", await ojosANivel(), { ojos: await E("ojos") }); }],
-    ["leer", "cerillo", async () => { await asentar(); await evalua("__termometro.cerrarOcular()"); await w(400); await accion(0); await w(200); await foto("cel-guiame-respuesta.png"); const v = (await lee()).toFixed(1); await evalua(`document.getElementById('respuesta-valor').value = '${v}'; document.getElementById('respuesta-ok').click()`); }],
+    ["leer", "predice_altura", async () => { await asentar(); await evalua("__termometro.cerrarOcular()"); await w(400); await accion(0); await w(200); await foto("cel-guiame-respuesta.png"); const v = (await lee()).toFixed(1); await evalua(`document.getElementById('respuesta-valor').value = '${v}'; document.getElementById('respuesta-ok').click()`); }],
+    ["predice_altura", "cerillo", () => TLA.predice("altura", 1)],
     ["cerillo", "boca", async () => { const c = await T('pantalla("caja")'); await toque(c.x, c.y); await w(300); }],
     ["boca", "gas", async () => { const k = await T('pantalla("cerillo")'), b = await T('pantalla("boca")'); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16); await foto("cel-guiame-cerillo.png"); }],
     ["gas", "azul", async () => {
-      if ((await E("cerillo")) !== "encendido_en_la_boca" && !(await E("encendido"))) {   // se consumió (arde 18 s): otro cerillo, como el alumno
+      if ((await E("cerillo")) !== "encendido_en_la_boca" && !(await E("encendido"))) {   // se consumió: otro cerillo, como el alumno
         anota("Guíame «gas» con el cerillo apagado: el texto pide otro y la flecha va a la caja", /apagó/.test(await evalua("document.getElementById('paso-texto').textContent")) && (await T("guia()")).control === "cerillo");
         const c = await T('pantalla("caja")'); await toque(c.x, c.y); await w(300); const k = await T('pantalla("cerillo")'), b = await T('pantalla("boca")'); await arrastrar(k.x, k.y, b.x - k.x, b.y - k.y, 16);
       }
       const l = await T('pantalla("palanca")'); await toque(l.x, l.y); await w(900); await foto("cel-guiame-gas.png"); }],
-    ["azul", "anotar", async () => { const a = await T('pantalla("collarin")'); await arrastrar(a.x, a.y, 100, 0); await w(400); await foto("cel-guiame-azul.png"); }],
+    ["azul", "predice_sigue", async () => { const a = await T('pantalla("collarin")'); await arrastrar(a.x, a.y, 100, 0); await w(400); await foto("cel-guiame-azul.png"); }],
+    ["predice_sigue", "anotar", () => TLA.predice("sigue", 1)],
     ["anotar", "hervir", async () => { for (let k = 0; k < 5; k++) { await asentar(); await anotarBien(); await accion(1); } await evalua("__termometro.abrirOcular()"); await w(500); await foto("cel-guiame-tabla.png"); await evalua("__termometro.cerrarOcular()"); }],
-    ["hervir", "concluir", async () => { for (let k = 0; k < 9 && !(await S("hirviendo")); k++) await minutos(1); /* hasta que hierva: si hierve de más, el agua baja (8 mL/min) */ for (let k = 0; k < 2; k++) { await asentar(); await anotarBien(); if (k === 0) await accion(1); /* tras la segunda, el paso cambia: el botón 1 ya sería «Se queda igual» */ } await foto("cel-guiame-hervir.png"); }],
-    ["concluir", "apagar", () => accion(1)],   // «Se queda igual»
+    ["hervir", "compara_altura", async () => { for (let k = 0; k < 9 && !(await S("hirviendo")); k++) await minutos(1); /* hasta que hierva: si hierve de más, el agua baja (8 mL/min) */ for (let k = 0; k < 2; k++) { await asentar(); await anotarBien(); if (k === 0) await accion(1); /* tras la segunda, el paso cambia: el botón 1 ya sería «Se queda igual» */ } await foto("cel-guiame-hervir.png"); }],
+    ["compara_altura", "concluir", () => TLA.compara("altura", 0, { guardar: true })],
+    ["concluir", "compara_sigue", () => accion(1)],   // «Se queda igual»
+    ["compara_sigue", "apagar", () => TLA.compara("sigue", 1)],
     ["apagar", "sacar", async () => { const l = await T('pantalla("palanca")'); await toque(l.x, l.y); await w(900); }],
     ["sacar", "enfriar", async () => { const p = await T('pantalla("termo")'); await arrastrar(p.x, p.y, 0, -160); if ((await S("inmersion_mm")) > 0) await evalua("__termometro.moverAlto(105, true)"); }],
     ["enfriar", "guardado", async () => { await w(400); await asentar(); }],
@@ -383,8 +409,8 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
     if (R && de === "anotar") { await evalua("__termometro.abrirOcular()"); await w(900); await R.revisar("paso «anotar», lectura de cerca con la tabla"); await evalua("__termometro.cerrarOcular()"); await w(500); }
     if (!ok) { todo = false; anota(`Guíame: paso «${de}»`, false, { paso: await paso(), e: await T("estado()") }); break; }
   }
-  anota("Guíame completa con el archivo de datos (18 de 18)", todo && (await paso()).paso === 18, await paso());
-  anota("pasos contados en la evidencia", (await T("sesion()")).pasos === 18, { pasos: (await T("sesion()")).pasos });
+  anota("Guíame completa con el archivo de datos (22 de 22)", todo && (await paso()).paso === 22, await paso());
+  anota("pasos contados en la evidencia", (await T("sesion()")).pasos === 22, { pasos: (await T("sesion()")).pasos });
   anota("Guíame: en cada paso se ve lo que hay que tocar y la flecha está encima", vistaOk.length >= 12 && vistaOk.every(Boolean), { revisados: vistaOk.length });
   anota("la tabla tiene la curva: sube y se queda quieta al hervir", (await E("lecturas_anotadas")) >= 7 && (await E("lecturas_en_ebullicion")) >= 2);
   await foto("cel-guiame-listo.png");

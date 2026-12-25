@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import "../../kit-instrumentos/fuentes/armado-al-dia.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
+import { rutaServida } from "../../kit-instrumentos/fuentes/ruta-servida.mjs";
 
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "microscopio-demo");
 // carril A (docs/metodo-paralelo.md): puerto 8001 y su propia carpeta temporal; PUERTO cambia el servidor (y el de Chrome)
@@ -28,8 +29,7 @@ const SALIDA = process.argv[2] || join(tmpdir(), "carril-A", "microscopio-demo-c
 mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json" };
 const srv = createServer((q, r) => {
-  const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = join(DEMO, "..", u);     // se sirve plantilla/interactivos/: la página en /microscopio-demo/ y el kit común en /kit/
+  const f = rutaServida(join(DEMO, ".."), q.url);     // se sirve plantilla/interactivos/: la página en /microscopio-demo/ y el kit común en /kit/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 4500000);   // 75 min (con el grupo «blindaje»; antes 45): la suite completa (con «laminillas») pasa de 20
@@ -65,10 +65,14 @@ async function abrir(ancho, alto, movil, consulta, dpr = movil ? 2.625 : 1, tact
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: tactil, maxTouchPoints: tactil ? 5 : 1 });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/microscopio-demo/${conCalidad(consulta)}` });
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 240; i++) {            // hasta 2 min: en la máquina de GitHub 30 s a veces no alcanzaban y se probaba la página a medio cargar
     if (await evalua("!!document.getElementById('cargando') && (document.getElementById('cargando').hidden || !document.getElementById('portada').hidden)")) break;
     await w(500);
   }
+  // con ?captura=… la página quita «Cargando», pide las texturas y hasta entonces abre el ocular o la ficha. En una máquina lenta eso pasa de los 2 s:
+  // la prueba medía «Perillas» todavía oculto (0, 0) y tocaba la esquina (demo-2, corrida #352). Se espera a la vista que se pidió
+  const pide = /captura=(ocular|ficha)/.exec(consulta)?.[1];
+  for (let i = 0; pide && i < 240 && (await evalua(`document.getElementById("${pide}").hidden`)); i++) await w(250);
   await w(2000);
 }
 async function vista(ancho, alto, movil, consulta, archivo) { await abrir(ancho, alto, movil, consulta); await foto(archivo); }
@@ -224,6 +228,9 @@ await evalua("__demo.irA(\"luz\", true)"); res.push({ ...(await probar("interrup
 await pasoGuia("luz prendida (el 4× ya estaba: se marca solo)");
 await evalua("__demo.irA(\"completa\", true)"); await w(400); await foto("cel-guia-3.png");
 await evalua("__demo.irA(\"tornillos\", true)"); res.push({ ...(await probar("macro", [0, -100], "E.platina")), vista: "guíame" });
+// 23 dic: el paso se cumple cuando el tornillo chico ya puede terminar de enfocar; el grande se sigue girando con el dedo
+for (let k = 0; k < 6 && (await evalua("__demo.paso()")) === 2; k++) { await probar("macro", [0, -60], "E.platina"); await w(700); }
+res.push({ prueba: "guíame: «Sube la platina» se cumple girando el tornillo grande con el dedo", platina: await evalua("__demo.E.platina"), ok: (await evalua("__demo.paso()")) === 3 });
 await pasoGuia("platina cerca del foco");
 await foto("cel-guia-4.png");
 await evalua("__demo.E.platina = -0.0002; __demo.abrirGuia && 0");     // como si se hubiera afinado con el macro
@@ -368,7 +375,9 @@ if (va("muestras")) {
   await evalua("__demo.abrirOcular(true)"); await w(400);
   await tocarCajon("cebolla");
   for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "normal"; i++) await w(300);
-  await w(300);
+  // el aviso llega un momento después de salir del ocular (y dura 4 s): se espera a verlo, no 300 ms
+  const dice = async (re) => { for (let i = 0; i < 30 && !re.test(await evalua("document.getElementById(\"paso-nota\").textContent + document.getElementById(\"aviso-texto\").textContent")); i++) await w(100); };
+  await dice(/Cambia la laminilla/);
   const g1 = JSON.parse(await evalua("JSON.stringify({ modo: __demo.modo(), pendiente: __demo.E.pendiente, nota: document.getElementById(\"paso-nota\").textContent + document.getElementById(\"aviso-texto\").textContent, pista: __demo.guia() })"));
   res.push({ prueba: "Guíame en el ocular: sale y avisa «Cambia la laminilla»", ...g1, ok: g1.modo === "normal" && g1.pendiente === "cebolla" && /Cambia la laminilla/.test(g1.nota) && g1.pista === "pinza" });
   await evalua("__demo.quitarLaminilla()"); await w(200); await evalua("__demo.ponerLaminilla()");
@@ -378,7 +387,7 @@ if (va("muestras")) {
   await evalua("__demo.quitarLaminilla()"); await w(400);
   await tocarEl("#o-poner-lam");
   for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "normal"; i++) await w(300);
-  await w(300);
+  await dice(/Pon la laminilla/);
   const g2 = JSON.parse(await evalua("JSON.stringify({ modo: __demo.modo(), nota: document.getElementById(\"paso-nota\").textContent, lam: __demo.E.laminilla })"));
   await evalua("__demo.ponerLaminilla()");
   for (let i = 0; i < 20 && (await evalua("__demo.modo()")) !== "ocular"; i++) await w(300);
@@ -805,17 +814,24 @@ if (va("usabilidad")) {
   res.push({ ...(await probarPerilla("diafragma", "circulo", "E.diafragma")), prueba: "alternativos: perilla Diafragma en círculo" });
   res.push({ prueba: "alternativos: sin deslizadores", ok: (await evalua("document.querySelectorAll('#alternativos input[type=range]').length")) === 0 });   // el de «Dibujo ↔ Realista» no es un control del microscopio
   await foto("cel-alternativos-tras-perillas.png");
-  // 5) sonido (arranca silenciado; el AudioContext nace al tocar el botón) y vibración
-  await abrir(412, 915, true, "index.html?captura=inicio");
+  // 5) sonido: obedece solo al volumen de Ajustes (23 dic). Con 0, callado; con más, suena desde el primer toque. Vibración
   const sonidos = async () => JSON.parse(await evalua("JSON.stringify(window.__sonidos || [])"));
-  const btn = async () => JSON.parse(await evalua("JSON.stringify({ label: document.getElementById('b-sonido').getAttribute('aria-label'), activo: document.getElementById('b-sonido').dataset.activo, visible: !document.getElementById('b-sonido').hidden })"));
-  res.push({ prueba: "sonido: arranca silenciado, botón visible", ...(await btn()), ok: (await btn()).label === "Activar sonido" && (await btn()).visible });
+  const volumen = async (v) => {                                             // con el dedo: botón de Ajustes, barra y «Listo»
+    await tocarSel("#b-ajustes"); for (let i = 0; i < 40 && !(await evalua('!!document.querySelector(".cv-aj.abierto [data-vol]")')); i++) await w(100); await w(400);
+    const antes = JSON.parse(await evalua(`JSON.stringify((() => { const r = document.querySelector(".cv-aj [data-vol]"), c = r.getBoundingClientRect(); return { valor: +r.value, visible: c.height > 0 && c.top >= 0 && c.bottom <= innerHeight }; })())`));
+    await evalua(`(() => { const r = document.querySelector(".cv-aj [data-vol]"); r.value = "${v}"; r.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`); await w(300);
+    await foto(`cel-ajustes-volumen-${v}.png`);
+    await tocarSel(".cv-aj-listo"); await w(500);
+    return antes;
+  };
+  await abrir(412, 915, true, "index.html?captura=inicio");
+  await evalua(`localStorage.setItem("codice-ajustes", JSON.stringify({ v: 1, volumen: 0 }))`);
+  await abrir(412, 915, true, "index.html?captura=inicio");
+  res.push({ prueba: "sonido: no hay botón de sonido; en su lugar está Ajustes", ok: await evalua('!document.getElementById("b-sonido") && document.getElementById("b-ajustes").getBoundingClientRect().height >= 44') });
   await evalua("__demo.irA('luz', true)"); await w(300); await probar("interruptor", "toque", "E.luz");
-  res.push({ prueba: "sonido: silenciado no suena", sonidos: await sonidos(), ok: (await sonidos()).length === 0 });
-  await foto("cel-sonido-silenciado.png");
-  await tocarSel("#b-sonido"); await w(300);
-  res.push({ prueba: "sonido: al tocar → «Silenciar» y zumbido del LED (luz ya prendida)", ...(await btn()), sonidos: await sonidos(), ok: (await btn()).label === "Silenciar" && (await sonidos()).includes("zumbido") });
-  await foto("cel-sonido-activo.png");
+  res.push({ prueba: "sonido: con el volumen en 0 no suena", sonidos: await sonidos(), ok: (await sonidos()).length === 0 });
+  const v0 = await volumen(0.6);
+  res.push({ prueba: "sonido: Ajustes abre con el volumen a la vista (0) y al subirlo suena: zumbido del LED (luz ya prendida)", ...v0, sonidos: await sonidos(), ok: v0.visible && v0.valor === 0 && (await sonidos()).includes("zumbido") });
   await probar("interruptor", "toque", "E.luz"); await probar("interruptor", "toque", "E.luz");
   res.push({ prueba: "sonido: clic del interruptor", ok: (await sonidos()).filter((x) => x === "microscopio/interruptor.cambia").length === 2 });
   await evalua("window.__vibraciones = []");
@@ -838,13 +854,15 @@ if (va("usabilidad")) {
   const pm2 = await puntoDe("macro"); await arrastrar(pm2.x, pm2.y, 0, -60, 6, 500);
   res.push({ prueba: "sonido: crujido al chocar con 40× (+ aviso en pantalla)", aviso: await evalua("document.getElementById('aviso').textContent"), ok: (await sonidos()).includes("microscopio/objetivo.cruje") && !(await evalua("document.getElementById('aviso').hidden")) });
   await foto("cel-choque-40x.png");
-  await tocarSel("#b-sonido"); await w(300);                               // con sonido: abre el panelito (volumen y «Silenciar»)
-  res.push({ prueba: "sonido: tocar «Sonido» con sonido abre el volumen (no apaga)", ...(await btn()), ok: (await btn()).label === "Silenciar"
-    && await evalua('!document.getElementById("volumen").parentElement.hidden') });
-  await tocarSel("#volumen-silenciar"); await w(300);
-  res.push({ prueba: "sonido: volver a silenciar", ...(await btn()), ok: (await btn()).label === "Activar sonido" });
-  await vista(412, 915, true, "index.html?captura=ocular", "cel-sonido-ocular.png");
-  res.push({ prueba: "sonido: botón visible en el ocular", ok: (await btn()).visible && JSON.parse(await evalua("JSON.stringify(document.getElementById('b-sonido').getBoundingClientRect().top >= 0)")) });
+  await evalua("__demo.irA('luz', true)"); await w(300);
+  await volumen(0); await evalua("window.__sonidos = []"); await probar("interruptor", "toque", "E.luz");
+  res.push({ prueba: "sonido: con el volumen otra vez en 0, se calla", sonidos: await sonidos(), ok: (await sonidos()).length === 0 });
+  await evalua('localStorage.removeItem("codice-ajustes"); localStorage.removeItem("codice-volumen")');
+  await abrir(412, 915, true, "index.html?captura=inicio");
+  await evalua("__demo.irA('luz', true)"); await w(300); await probar("interruptor", "toque", "E.luz");
+  res.push({ prueba: "sonido: sin tocar nada en Ajustes (60 %), suena desde el primer toque", sonidos: await sonidos(), ok: (await sonidos()).some((x) => x.startsWith("microscopio/interruptor") || x === "interruptor") });
+  await vista(412, 915, true, "index.html?captura=ocular", "cel-ajustes-ocular.png");
+  res.push({ prueba: "Ajustes: botón visible en el ocular", ok: await evalua('(() => { const r = document.getElementById("b-ajustes").getBoundingClientRect(); return r.height >= 44 && r.top >= 0 && r.right <= innerWidth; })()') });
 }
 // ---------------------------------------------------------------- «Controles alternativos»: PC con mouse (clic, arrastre, rueda) y cel
 if (va("alternativos")) {
@@ -858,6 +876,7 @@ if (va("alternativos")) {
     await abrir(ancho, alto, movil, "index.html?captura=ocular-lejos");
     const sm = await centroEl("#alternativos summary");
     await toque(sm.x, sm.y);                                                     // clic real (mouse en PC, dedo en cel)
+    for (let i = 0; i < 40 && !(await evalua('document.getElementById("alternativos").open')); i++) await w(500);      // en una máquina lenta el clic tarda en atenderse
     const pa = await panel();
     res.push({ prueba: `${pre}: alternativos se abre visible y encima`, ...pa, ok: pa.abierto && pa.dentro && pa.encima });
     await foto(`${pre}-alternativos-abierto.png`);

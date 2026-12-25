@@ -1,8 +1,9 @@
 {
-  "version": "1.1.0",
-  "fecha": "2026-12-16",
+  "version": "1.3.0",
+  "fecha": "2026-12-24",
   "nota": "Tabla del módulo térmico de Ollin. Cada valor trae su fuente (claves en «fuentes», las mismas de docs/motor.md §1.4). Un dato sin fuente abierta va con «verificar»: si además no tiene valor (null), la mesa que lo necesite no se arma. Unidades SI salvo que el nombre diga otra cosa.",
   "fuentes": {
+    "MI": "MakeItFrom, IEC 60672 tipo C 110, porcelana silícea (makeitfrom.com/material-properties/Plastic-Processed-Siliceous-Porcelain-IEC-60672-Type-C-110)",
     "N": "NIST Chemistry WebBook (webbook.nist.gov): agua ID=C7732185, etanol ID=C64175, cloruro de sodio ID=C7647145",
     "O": "OpenStax, University Physics Volume 2 (CC BY), cap. 1: tablas 1.3, 1.4 y 1.5",
     "O1": "OpenStax, University Physics Volume 1 (CC BY), tabla 14.2",
@@ -56,7 +57,7 @@
     "hierro": { "calor_especifico": { "valor": 452, "unidad": "J/(kg·K)", "fuente": "O t. 1.3 (hierro, acero)" } },
     "aluminio": { "calor_especifico": { "valor": 900, "unidad": "J/(kg·K)", "fuente": "O t. 1.3" } },
     "madera": { "calor_especifico": { "valor": 1700, "unidad": "J/(kg·K)", "fuente": "O t. 1.3" } },
-    "porcelana": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } },
+    "porcelana": { "calor_especifico": { "valor": 830, "unidad": "J/(kg·K)", "fuente": "MI", "verificar": "porcelana C 110, el tipo de la de laboratorio; la página no dice a qué temperatura. Confirmar con una ficha de laboratorio (Engineering ToolBox da 1070 a 1085, sin decir qué porcelana)" } },
     "acero_inoxidable": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } },
     "nicromo": { "calor_especifico": { "valor": 450, "unidad": "J/(kg·K)", "fuente": "R §2 (0.44–0.46 J/(g·°C) a 20 °C; sube a ≈ 0.63 a 800 °C)", "verificar": "valor tomado del fichero; el carril A no abrió la ficha de Kanthal. No cambia los tiempos del alambre (salen de τ), solo cuánta energía guarda" } },
     "laton": { "calor_especifico": { "valor": null, "verificar": "sin fuente abierta" } },
@@ -75,6 +76,9 @@
   },
   "flama": {
     "azul_punta_C": { "valor_min": 1200, "valor_max": 1500, "unidad": "°C", "fuente": "A («about 1200 °C») y F (1500 °C)" },
+    "azul_cono_C": { "valor_min": 300, "valor_max": 350, "unidad": "°C", "fuente": "F: dentro del cono de gas sin quemar" },
+    "azul_pared_C": { "valor": null, "verificar": "sin fuente abierta; la orilla sí quema la madera (University of Waterloo, Chem 13 News)" },
+    "azul_envoltura_C": { "valor": null, "verificar": "sin fuente abierta" },
     "amarilla_C": { "valor": null, "verificar": "no se encontró" }
   }
 }

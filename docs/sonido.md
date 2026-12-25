@@ -258,7 +258,7 @@ S.callar(on)                     // pausa, «Conocer», pestaña oculta
 S.quitar()
 ```
 
-Reglas de la casa que se heredan: arranca apagado; ninguna información depende solo del sonido; una sola salida con
+Reglas de la casa que se heredan: obedece solo al volumen de Ajustes (con 0, silencio; con más, suena desde el primer toque; 23 dic); ninguna información depende solo del sonido; una sola salida con
 limitador; nada truena si falta un archivo, un evento o el AudioContext.
 
 ## 5. Cómo se llegaría (cuando se apruebe; nada de esto está hecho)

@@ -22,6 +22,7 @@ import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import "./armado-al-dia.mjs";
 import { abrirChrome } from "./chrome-temporal.mjs";
+import { rutaServida } from "./ruta-servida.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "..", "..", "..", "interactivos"), REPO = join(AQUI, "..", "..", "..", "..");
 export const PRESUPUESTO = { arranque_ms: 5000, cps_ligera: 30, glb_kb: 300, textura_px: 1024, triangulos: 120000, llamadas: 200 };
@@ -43,14 +44,14 @@ const LISTA = elegidas.length ? elegidas : Object.keys(PIEZAS);
 const CALIDADES = (process.env.CALIDADES || "ligera,media,alta").split(",");
 const PUERTO = +(process.env.PUERTO || 8011), CPU = +(process.env.CPU || 6);
 
-// ---- servidor (gzip en texto, como GitHub Pages) y Chrome por software
+// ---- servidor (gzip en texto y .glb, como GitHub Pages) y Chrome por software
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".json": "application/json", ".glb": "model/gltf-binary", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg" };
 const H2 = !!process.env.H2;
 const atender = (q, r) => {
-  const f = join(RAIZ, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
+  const f = rutaServida(RAIZ, q.url);
   readFile(f, (e, d) => {
     if (e) { r.writeHead(404); r.end(); return; }
-    const gz = /\.(html|js|css|json|svg)$/.test(f);
+    const gz = /\.(html|js|css|json|svg|glb)$/.test(f);      // también los .glb: el sitio publicado los manda con gzip (comprobado el 24 dic)
     r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream", ...(gz ? { "Content-Encoding": "gzip" } : {}) });
     r.end(gz ? gzipSync(d) : d);
   });
@@ -154,6 +155,7 @@ async function medir(nombre, calidad) {
     if (!q.sin) {
       // la bienvenida (primera visita) tapa el lienzo: se salta como lo haría el alumno
       if (await ev("(() => { const b = document.getElementById('bienvenida-saltar'); if (b && b.offsetParent) { b.click(); return true; } return false; })()")) await w(800);
+      if (await ev("(() => { const b = document.querySelector('#misterio button[value=explorar]'); b?.click(); return !!b; })()")) await w(400);      // y el misterio, donde lo hay
       await ev("__gl.cuadros = []; __gl.grabando = true; window.__t0giro = performance.now(); true");
       await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: q.x, y: q.y }] });
       const t0 = Date.now();

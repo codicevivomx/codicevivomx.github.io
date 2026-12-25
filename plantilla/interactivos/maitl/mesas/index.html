@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Maitl · mesas de ejemplo · Amoxtli</title>
+<meta name="description" content="Mesas de ejemplo del agarre del kit, dibujadas desde sus datos de tacto.">
+<link rel="stylesheet" href="../../kit/demo.css">
+<link rel="stylesheet" href="../../kit/tema.css">
+<link rel="stylesheet" href="../maitl.css">
+<script src="../../kit/tema.js"></script>
+<script type="importmap">
+{ "imports": { "three": "../../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../../microscopio-demo/vendor/addons/" } }
+</script>
+<script type="module" src="mesas.js"></script>
+</head>
+<body class="maitl">
+<main id="app">
+  <section id="escena" class="escena">
+    <div id="lienzo" class="lienzo" aria-label="Mesa de ejemplo en 3D"></div>
+    <header class="barra">
+      <h1 id="titulo">Mesas de ejemplo</h1>
+      <p id="estado" class="estado" aria-live="polite">Mano libre</p>
+    </header>
+    <nav id="vistas" class="vistas" aria-label="Ver desde">
+      <button type="button" data-vista="completa" aria-pressed="true">Ver todo</button>
+      <button type="button" data-vista="lado">De lado</button>
+      <button type="button" data-vista="arriba">De arriba</button>
+      <button type="button" id="b-nuevo">Empezar de nuevo</button>
+    </nav>
+    <p id="otras" class="otras"></p>
+    <ul id="tareas" class="tareas" aria-label="Qué probar"></ul>
+    <p id="pista" class="pista" aria-live="polite">Toca un objeto para tomarlo.</p>
+    <details id="alternativos" class="alternativos">
+      <summary>Controles alternativos</summary>
+      <div id="mandos" class="mandos" role="group" aria-label="Controles alternativos"></div>
+    </details>
+  </section>
+</main>
+</body>
+</html>

@@ -1,7 +1,10 @@
-# Estilo códice — sistema de diseño
+# Estilo códice (viejo, no se usa en nada nuevo)
 
-Sistema de diseño único para todo Códice Vivo. Se hace una sola vez en `plantilla/codice/`;
-las infografías solo usan sus clases y no se rediseña por tema.
+**Desde el 24 dic 2026 esto es solo registro.** Papel, café, crema, sepia, cuero y mármol contradicen las [reglas de Gato](../CLAUDE.md) (4: interfaz moderna).
+Todo lo nuevo usa la interfaz 1.0: [interfaz.md](interfaz.md) y [adoptar-interfaz.md](adoptar-interfaz.md).
+
+Describe cómo están hechas las láminas ya publicadas, que siguen con `plantilla/codice/` hasta que Gato diga qué pasa con ellas. Sirve para
+corregirlas sin romperlas, no para hacer otras.
 
 ## Archivos
 - `plantilla/codice/codice.css` — variables, fuentes y clases compartidas.
@@ -53,8 +56,7 @@ las infografías solo usan sus clases y no se rediseña por tema.
 ## Reglas para celular
 - Primero celular. Una columna en celular; en escritorio, texto y controles a la izquierda
   y la lámina a la derecha (fija al bajar).
-- Cuero y guardas marmoleadas solo en portada/índice. Páginas de contenido: papel,
-  encabezado y láminas.
+- Las que ya existen llevan cuero y guardas en portada e índice, y papel en las páginas. No se agrega ninguna más.
 - Texturas en CSS/SVG o mosaicos WebP pequeños; nunca fotos ni base64.
 - Evitar sombras grandes, `filter` y `backdrop-filter`. Modo simple con pantallas chicas
   (≤ 480 px) y con `prefers-reduced-motion`.

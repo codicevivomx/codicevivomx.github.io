@@ -28,7 +28,7 @@ const MARCA = /<!-- armado:inicio entrada="([^"]+)"[^>]*-->[\s\S]*?<!-- armado:f
 const lf = (t) => t.replace(/\r\n/g, "\n");
 const barra = (r) => r.replace(/\\/g, "/");
 
-const piezas = readdirSync(RAIZ).filter((p) => existsSync(join(RAIZ, p, "index.html")) && MARCA.test(readFileSync(join(RAIZ, p, "index.html"), "utf8")));
+const piezas = [...readdirSync(RAIZ), "../pagina"].filter((p) => existsSync(join(RAIZ, p, "index.html")) && MARCA.test(readFileSync(join(RAIZ, p, "index.html"), "utf8")));
 const lista = pedidas.length ? pedidas : piezas;
 let viejos = 0;
 

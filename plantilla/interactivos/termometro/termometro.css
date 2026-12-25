@@ -41,6 +41,8 @@
   color: var(--tinta); font: 700 26px var(--ui); font-variant-numeric: tabular-nums; }
 .b-campo-num input:focus-visible { outline: 3px solid var(--anil); outline-offset: 1px; }
 .paso-acciones { flex-wrap: wrap; }
+/* cel: los botones usan todo el ancho de la tarjeta, como .pasos-barra. A 360 px los dos de «Guardarlo» caen en un renglón y la tarjeta no tapa el termómetro */
+@media (max-width: 599px) { .pasos:not(.minimizada) .paso-acciones { width: calc(100% + 76px); } }
 
 /* «lectura real»: por ahora el dibujo con una lectura de ejemplo (falta la foto de la escuela) */
 .t-real canvas { display: block; width: 100%; height: auto; border-radius: 12px; }

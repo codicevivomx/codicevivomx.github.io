@@ -23,7 +23,10 @@ const SON = crearSonido({ pieza: "separacion" });
 reflejarEnPagina();
 import { cargarDatos } from "../kit/datos.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
+import { crearPorQue } from "../kit/por-que.js";
+import { crearHallazgos } from "../mechero/hallazgos.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { crearLiquido, crearChorro, crearGota, solidoVisible, sedimentoAlFrente } from "../kit/liquido.js";
@@ -36,9 +39,9 @@ import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.j
 import { crearTlahcuilo } from "../kit/tlahcuilo.js";
 import nivelesMesa from "./niveles.json" with { type: "json" };
 import nivelesFuego from "./fuego/niveles.json" with { type: "json" };
-import { INICIAL as MECHERO0, LLAVE_0, CALOR, TIBIO } from "../mechero/valores.js";   // el quemador completo (con Ollin) llega con el fuego: aquí no estorba al arranque
+import { INICIAL as MECHERO0, LLAVE_0, CALOR, TIBIO, conGas } from "../mechero/valores.js";   // el quemador completo (con Ollin) llega con el fuego: aquí no estorba al arranque
 import { crearCerillo } from "../mechero/cerillo.js";   // el cerillo del mechero: sacarlo, rasparlo en la lija, las dos manos (16 dic)
-import { crearInclinar, crearGiro, crearPellizco, crearFino } from "../kit/gestos.js";
+import { crearInclinar, crearPellizco, crearFino } from "../kit/gestos.js";
 import { elegirToque, aPantalla as enPantalla, pxPorMetro, MIN_PX } from "../kit/toques.js";
 import { crearManos } from "../manos/manos.js";   // el gesto copia el movimiento real de la mano (12 dic)
 instalarAvisos("separacion");
@@ -188,15 +191,15 @@ const VISTAS = {
 };
 // «Ver todo» del kit (CAM.verTodo, 11 dic, Gato: la balanza salía cortada en su cel): toda la mesa cabe en la franja
 // libre del lienzo, sin la tarjeta ni el chip «Controles alternativos»
-const EVITAR = ["#alternativos > summary"];
+const evitar = () => (innerWidth < innerHeight ? ["#alternativos > summary"] : []);   // en PC va en el panel de la derecha, fuera del lienzo
 // shortcut: con marco, CAM.verTodo mide la mesa para la franja sin los chips de `evitar` pero la centra en el marco del kit,
 // que no los cuenta (solo ve lo del centro): lo de abajo quedaba bajo el chip «Prepárate» a 360 px (13 dic). Aquí se corre la
 // mira la mitad de la diferencia; quitar cuando el kit lo haga (pedido a A en docs/carriles/C.md).
 function verTodo() {
-  const o = { dir: VISTAS.completa[1], evitar: EVITAR }, p = CAM?.verTodo(o);
+  const o = { dir: VISTAS.completa[1], evitar: evitar() }, p = CAM?.verTodo(o);
   const M = CAM?.marco?.(); if (!p || !M || !(M.b > M.a)) return p;
   const r = renderer.domElement.getBoundingClientRect(); let a = M.a, b = M.b;
-  for (const sel of EVITAR) for (const el of document.querySelectorAll(sel)) {
+  for (const sel of evitar()) for (const el of document.querySelectorAll(sel)) {
     if (el.closest("[hidden]")) continue;
     const q = el.getBoundingClientRect(); if (!q.height || q.bottom <= r.top || q.top >= r.bottom) continue;
     if ((q.top + q.bottom) / 2 < r.top + r.height / 2) a = Math.max(a, q.bottom - r.top + 6); else b = Math.min(b, q.top - r.top - 6);
@@ -489,7 +492,7 @@ function prepararModelos() {
   prepararGestos();
 }
 // segunda etapa: el fuego (mechero, tripié, cápsula, pinzas), en cuanto la mesa ya se puede usar
-function prepararFuego(crearQuemador) {
+function prepararFuego(crearQuemador, crearMandos) {
   for (const id of ["mechero", "capsula", "tripie", "pinzas"]) raices[id] = partes[id];
   raices.tripie.position.copy(LUGAR.tripie);
   raices.mechero.position.copy(LUGAR.tripie);
@@ -508,6 +511,13 @@ function prepararFuego(crearQuemador) {
     return E.capsula === "ladeada" ? { y: cajaC.setFromObject(partes.capsula_cuerpo).min.y, abre: 0.03 } : null;
   };
   MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => !E.conocer && !REC.activo, obstaculo });
+  // la llave del gas: el dedo da vuelta alrededor de su eje, medido en el plano de la mesa (vale desde cualquier vista)
+  const angLlave = (ev) => {
+    const piv = partes.mechero_llave_palanca.getWorldPosition(V3()), c = aPantalla(piv);
+    if (Math.hypot(ev.clientX - c.x, ev.clientY - c.y) < 12) return null;
+    const p = puntoEnPlano(ev, piv.y); return p ? Math.atan2(p.z - piv.z, p.x - piv.x) * 180 / Math.PI : null;
+  };
+  GIROS = crearMandos({ MQ: () => MQ, anguloLlave: angLlave, centroCollarin: () => aPantalla(partes.mechero_collarin.getWorldPosition(V3())) });
   for (const n of ["mechero_flama_azul", "mechero_flama_cono", "mechero_flama_amarilla"]) partes[n].visible = false;
   MQ.reiniciar(E); sincronizarMechero();
   CERILLO.iniciar();
@@ -614,7 +624,7 @@ function demoDelPaso() {
   if (clave === demoVisto) return;
   demoVisto = clave;
   if (gesto || REC.activo || !guiaActual) { if (guiaActual) demoVisto = ""; return; }   // con el dedo puesto, la enseña al soltar
-  const d = guiaActual.control === "piseta" ? demoPiseta() : CERILLO.demos[{ sacar: "sacar", cerillo: "raspar" }[guiaActual.id]]?.() || demoPieza();
+  const d = guiaActual.control === "piseta" ? demoPiseta() : CERILLO.demos[{ sacar: "sacar", cerillo: "raspar" }[guiaActual.id] || (guiaActual.control === "cerillo" && E.cerillo === "guardado" && "sacar")]?.() || demoPieza();   // un paso de flama que pide otro cerillo también lo enseña
   if (d && MANO.encendida) { MANO.demo(d); DEMOS_HECHOS.push(guiaActual.id); }
 }
 // la mano va a la pieza del paso con su postura y hace el ademán una vez (no cambia nada): tomarla y moverla un poco
@@ -782,12 +792,35 @@ function colocarTodo(dt = 0) {
 let tAviso = 0;
 function aviso(t, ms = AVISO_MS) { $("aviso-texto").textContent = t; $("aviso").hidden = false; clearTimeout(tAviso); tAviso = setTimeout(limpiarAvisos, ms); cambio(); }
 function limpiarAvisos() { $("aviso").hidden = true; cambio(); }
-const YA_AVISA = new Set(["gas_antes", "tocar_caliente"]);   // quemador.js ya los avisa
+const YA_AVISA = new Set(["gas_antes", "fuga", "tocar_caliente"]);   // quemador.js ya los avisa
 function alEntrarError(e) {
   if (!YA_AVISA.has(e.id)) aviso(e.consecuencia, 7500);
   if (e.id === "con_la_mano" || e.id === "agarre_flojo") { $("escena").classList.add("rota"); setTimeout(() => $("escena").classList.remove("rota"), 1300); }
   SON.suena("error.avisa", { fuerza: 0.4 }); vibrar(30);
+  if (PORQUE_ERROR.has(e.id)) PQ.ocurrio("error", e.id);
 }
+// «¿Por qué?» (kit/por-que.js), solo cuando lo que cuenta ya pasó. Fuera quedan los textos de E que aquí todavía no son ciertos
+// (docs/carriles/C.md, pedido 14): «no_disolvio», y al terminar «guia», «verter», «hervir» y «bajar»
+const PORQUE_ERROR = new Set(["salpicar", "rebasar_el_papel", "flama_alta_al_final"]), PORQUE_PASO = new Set(["agitar", "clasificar", "mojar", "calcular", "explicar"]);
+/** @type {any} */ let PQ = null, C = null, T = null, hallar = null, pasoAntes = 0;
+function porquePaso(s) {
+  const n = GUIAME.G.activa ? GUIAME.G.paso : 0;
+  for (const p of L.guiame.slice(pasoAntes, n)) if (PORQUE_PASO.has(p.id) && !(p.id === "calcular" && s.recuperacion >= 100)) PQ.ocurrio("paso", p.id);
+  pasoAntes = n;
+}
+// ---------------------------------------------------------------- Tlamatini (misterio y predicciones) y Amatl (cuaderno)
+function prepararMotores() {
+  PQ = crearPorQue({ pieza: "separacion" });
+  C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden && $("pasos").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica ni el paso del Guíame
+  hallar = crearHallazgos({ C, lienzo: renderer.domElement, alt: "La mesa de separación en ese momento", reglas: REGLAS_HALLAZGO });
+  T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "separacion", cambio: () => { tocoAlgo(); },
+    alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
+  L.guiame = T.conPasos(L.guiame);
+}
+const REGLAS_HALLAZGO = {                        // id de la colección (separacion.json) → cuándo se encontró y qué se anota
+  heterogenea: [(s) => s.agua_mL > 0 && s.sal_inicial_g > 0 && s.arena_inicial_g > 0 && s.sal_suelta_g <= 0.05], filtrado: [(s) => s.filtrado_ok && !s.filtrado_turbio],
+  sal: [(s) => s.masa_final > 0 && s.recuperacion <= 100, (s) => [["Sal recuperada", `${s.sal_recuperada.toFixed(1)} g`]]] };
+
 // tocar la cápsula con la mano: desde CALOR.quema quema (true); desde CALOR.aviso solo avisa
 function capsulaQuema() { const c = cC?.temperatura ?? 20; if (c >= CALOR.aviso && c < CALOR.quema) aviso(TIBIO, 3200); return c >= CALOR.quema; }
 function romperCapsula(por) {
@@ -1006,20 +1039,24 @@ function empezarDe(arr) {
   }
   pz.charco.visible = false;
   CERILLO?.reiniciar(); MQ?.reiniciar(E); sincronizarMechero();
-  ERRORES?.reiniciar();
+  ERRORES?.reiniciar(); PQ?.limpiar();
 }
 function sincronizarMechero() { if (MQ) for (const k of Object.keys(MECHERO0)) E[k] = MQ.Q[k]; }
 function prepararKit() {
   const contados = L.errores.filter((e) => e.f && e.cuenta).map((e) => e.id);
   sesion = crearSesion("separacion-sesion-v1", contados);
   ERRORES = vigilarErrores(L.errores, { sesion, alEntrar: alEntrarError });
-  const pasos = L.guiame.map((p) => ({ ...p, acciones: p.id === "revisar" ? [["Filtrar otra vez", refiltrar]] : null }));
+  prepararMotores();
+  let verEtapa = null;
+  const pasos = conGas(L.guiame.map((p) => ({ ...p, acciones: p.id === "revisar" ? [["Filtrar otra vez", refiltrar]] : p.acciones })));
   GUIAME = crearGuiame({
     pasos, sesion, responder: (variable, v) => responder(variable, v),
     listo: "Separaste la mezcla como en el laboratorio: la arena se quedó en el papel (no se disuelve) y la sal, en la cápsula (no se evapora).",
     alListo: () => { if (!tListo) { GUIAS_LISTAS++; tListo = setTimeout(() => { tListo = 0; if (GUIAME.G.paso >= L.guiame.length) abrirGuia(false); }, AVISO_MS); } },
+    alCambiarPaso: (paso) => verEtapa(paso),
   });
   GUIAME.llenarLista();
+  verEtapa = prepararEtapas(pasos);
   RES = crearResaltado({ partes, parteDe, parteEn, camara, lienzo: renderer.domElement, escena: $("escena"), zonaLibre,
     titulo: () => fichaActual?.f[0] || "", activo: () => true, cambio, grosor: 0.0009 });
   const retos = L.retos.map((r) => retoDeDatos(r, {
@@ -1032,6 +1069,29 @@ function prepararKit() {
     preguntas: L.preguntas, retos, sesion, abrirResumen, vibrar, barajar: true, aplicar: (a) => empezarDe(a),
     perfecto: "¡Perfecto! Ahora demuéstralo en la mesa.", repaso: "Repasa con «Conocer las partes» o sigue con el reto.",
   });
+}
+// 24 dic (Gato): 49 números juntos no se leían. Se ven las etapas y solo los pasos de una: la del paso de ahora, o la que el
+// alumno toca para mirarla; al avanzar regresa a la suya. Los pasos y su número no cambian
+function prepararEtapas(pasos) {
+  const E4 = L.datos.etapas, lista = $("pasos-lista"), lis = /** @type {HTMLElement[]} */ ([...lista.children]);
+  const desde = E4.map((e) => pasos.findIndex((p) => p.id === e.desde)), de = (k) => desde.filter((d) => k >= d).length - 1;
+  let ultimo = -1;
+  const ver = (n) => {
+    lis.forEach((li, k) => { li.hidden = de(k) !== n; });
+    botones.forEach((b, i) => b.setAttribute("aria-pressed", String(i === n)));
+  };
+  const botones = E4.map((e, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = e.nombre; b.addEventListener("click", () => ver(i)); return b; });
+  $("pasos-etapas").replaceChildren(...botones);
+  lis.forEach((li, k) => { li.dataset.n = String(k + 1); });
+  return (paso) => {
+    if (paso === ultimo) return;
+    ultimo = paso;
+    const k = Math.min(paso, lis.length - 1), n = de(k);
+    $("paso-num").dataset.etapa = E4[n].nombre;
+    botones.forEach((b, i) => b.classList.toggle("en-uso", i === n));
+    ver(n);
+    lista.scrollTop = lis[k].offsetTop - lista.offsetTop - 48;      // cel bajito: la lista se desliza; el paso de ahora queda a la vista
+  };
 }
 function abrirGuia(v = true) {
   clearTimeout(tListo); tListo = 0;
@@ -1079,12 +1139,14 @@ function regresarCapsula() {
 }
 let encuadreDe = "";
 function encuadrarPaso() {
-  const id = guiaActual?.id || "", clave = guiaActual ? `${GUIAME.G.paso}:${id}` : "";
+  // con gas suelto, a la llave; si el paso pide otro cerillo (conGas), a la caja o a la boca
+  const id = guiaActual?.id || "", vista = id && E.huele_a_gas ? "llave" : guiaActual?.control === "cerillo" && id !== "sacar" && id !== "cerillo" ? (E.cerillo === "guardado" ? "raspar" : "mechero") : VISTA_PASO[id];
+  const clave = guiaActual ? `${GUIAME.G.paso}:${vista}` : "";
   if (clave === encuadreDe) return;
   if (gesto) return;      // con el dedo puesto la cámara no viaja (como en el mechero): encuadra al soltar
   encuadreDe = clave;
-  if (!id || REC.activo || !VISTA_PASO[id]) return;
-  irA(VISTA_PASO[id]);
+  if (REC.activo || !vista) return;
+  irA(vista);
 }
 function mallasFlecha(c) {
   const ms = realces[c]?.mallas || [];
@@ -1143,7 +1205,7 @@ function zonaLibre() {
 const rc = new THREE.Raycaster(), pt = new THREE.Vector2();
 function rayo(ev) { const r = renderer.domElement.getBoundingClientRect(); pt.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(pt, camara); }
 CERILLO = crearCerillo({ partes, escena, camara, E, MQ: () => MQ, MANO: () => MANO, aPantalla, rayo, rc, aviso, tocoAlgo,
-  quiereCaja: () => (guiaActual?.id === "sacar" || guiaActual?.id === "cerillo") && !REC.activo,
+  quiereCaja: () => guiaActual?.control === "cerillo" && !REC.activo,
   alQuedarAfuera: () => { if (vistaNormal !== "raspar" && !REC.activo) irA("raspar"); } });
 function parteEn(ev) { rayo(ev); const h = rc.intersectObjects(tocables, false).find((x) => x.object.visible !== false && visibleArriba(x.object)); return h ? parteDe(h.object) : null; }
 const visibleArriba = (o) => { for (let p = o; p; p = p.parent) if (p.visible === false) return false; return true; };
@@ -1211,7 +1273,7 @@ function bordeCapsula() {           // el punto del borde de la cápsula más ce
 let gesto = null, ULTIMO = null;          // ULTIMO: el último gesto soltado (para las pruebas)
 // ---- gestos reales (kit/gestos.js): cada acción con el movimiento de la mano
 //  inclinar: la cuchara (del frasco al papel), la piseta (a la probeta; se aprieta hacia abajo), la probeta y los dos vasos
-//  giro: la llave del gas (en el plano de la mesa) y el collarín · raspar: el cerillo · pellizcar: las pinzas · fino: la probeta
+//  giro: la llave del gas (en el plano de la mesa) y el collarín (mechero/mandos.js, en Maitl) · raspar: el cerillo · pellizcar: las pinzas · fino: la probeta
 let GI = null, GIROS = null, PELL = null, FINO = null, CAMINOS = {}, SENTIDOS = {}, agarre0 = null, llevaPell = false;
 const QUIERE = { papel_pesar: "papel", frasco_sal: "cuchara", frasco_arena: "cuchara", piseta: "piseta", probeta: "probeta", vaso_mezcla: "A", vaso_filtrado: "B" };
 const centroCapsula = () => raices.capsula.position.clone().setY(raices.capsula.position.y + 0.02);
@@ -1242,18 +1304,6 @@ function prepararGestos() {
     B: crearInclinar({ camino: CAMINOS.B, recorrido: 120, sentido: SENTIDOS.B, umbral: 0.3, golpe: 4.5,
       alLlegar: () => { poseB.a0 = anguloDeVertido("B"); SON.suena("vaso.asienta"); }, alGolpe: () => { poseB.golpe = 0.5; } }),
   };
-  // la llave del gas: el dedo da vuelta alrededor de su eje, medido en el plano de la mesa (vale desde cualquier vista)
-  const angLlave = (ev) => {
-    const piv = partes.mechero_llave_palanca.getWorldPosition(V3()), c = aPantalla(piv);
-    if (Math.hypot(ev.clientX - c.x, ev.clientY - c.y) < 12) return null;
-    const p = puntoEnPlano(ev, piv.y); return p ? Math.atan2(p.z - piv.z, p.x - piv.x) * 180 / Math.PI : null;
-  };
-  GIROS = {
-    gas: crearGiro({ angulo: angLlave, min: 0, max: 90, valor: () => MQ.Q.llave, poner: (v) => MQ.ponerLlave(v), muesca: 15 }),
-    // el collarín: media vuelta del dedo alrededor del tubo lo abre del todo (visto de frente, hacia la derecha abre)
-    aire: crearGiro({ centro: () => aPantalla(partes.mechero_collarin.getWorldPosition(V3())), min: 0, max: 90, ganancia: 1, sentido: -1, zonaMuerta: 22,
-      valor: () => MQ.Q.collarin, poner: (v) => MQ.ponerAire(v), muesca: 15 }),
-  };
   PELL = crearPellizco({ flojo: 0.25, firme: 0.7, resbala: 70,
     alAgarrar: (nivel) => {
       E.pinzas = "en_capsula"; E.agarre_flojo = nivel === "flojo"; agarre0 = { ...PELL.centro }; llevaPell = false; SON.suena("pinzas.cierra");
@@ -1276,7 +1326,7 @@ function prepararGestos() {
 }
 function soltarGestos() {
   for (const I of Object.values(GI || {})) I.soltar();
-  for (const G of Object.values(GIROS || {})) G.soltar();
+  GIROS?.gas.soltar(); GIROS?.aire.soltar();
   CERILLO.cancelar();
   PELL?.cancelar();
 }
@@ -1775,7 +1825,7 @@ function cuadro(t) {
   if (CAM) CAM.revisar(t);
   if (TLA?.cuadro(t)) { sucio = true; if (!TLA.cambiando) marcarNivel(); }      // cambio de nivel: entra en un cuadro sin dedo
   if (FUEGO?.cuadro(t)) sucio = true;
-  if (MQ) { if (MQ.paso(dt)) sucio = true; sincronizarMechero(); }
+  if (MQ) { if (MQ.paso(dt)) sucio = true; if (GIROS.paso(dt)) sucio = true; sincronizarMechero(); }
   if (L && fisica(dt, t)) sucio = true;      // la balanza, la piseta y el filtro no esperan a que cargue el mechero (antes iba dentro de «if (MQ)»)
   if (MQ) {
     if (E.encendido) { tQuieto += dt; if (tQuieto > SOLO_S) { tQuieto = 0; pulso("e_solo"); } } else tQuieto = 0;
@@ -1808,7 +1858,7 @@ function cuadro(t) {
   const s = estado();
   if (GUIAME) {
     ERRORES.revisar(s);
-    GUIAME.evaluar(s);
+    GUIAME.evaluar(s); porquePaso(s);
     const a = GUIAME.G.activa ? GUIAME.actual(s) : null;
     guiaActual = a ? { control: a.control, id: a.paso.id } : null;
     encuadrarPaso();
@@ -1816,7 +1866,7 @@ function cuadro(t) {
     if (PRUEBA?.reto.activo) PRUEBA.revisar(s);
   }
   sincronizarUI(s);
-  MQ?.dibujar(t);
+  if (MQ) { MQ.dibujar(t); GIROS.pintar(partes); }
   for (const [c, r] of Object.entries(realces)) { const ms = guiaActual?.control === c ? new Set(mallasFlecha(c)) : null; for (const m of r.mallas) m.visible = !!ms?.has(m); }
   SENAL?.apuntar(guiaActual && realces[guiaActual.control] && !REC.activo && !PASOS_ESPERA.has(guiaActual.id) ? mallasFlecha(guiaActual.control) : null);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
@@ -1824,6 +1874,7 @@ function cuadro(t) {
   camara.updateMatrixWorld();
   uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
   if (TLA) TLA.dibujar(escena, camara); else renderer.render(escena, camara);
+  hallar?.(s);
   CAL.cuadro(t);
   if (!DEDOS.size) vista3d(t);      // lee la pantalla y detiene un giro: espera a que se levante el dedo
   SENAL?.colocar(); RES?.colocar();
@@ -1882,10 +1933,10 @@ function iniciar() {
     document.dispatchEvent(new Event("separacion-listo"));
     // segunda etapa: se pide hasta aquí para no quitarle red al arranque
     // su nivel no lo decide él: arranca en ligera y sigue a la mesa (seguirMesa)
-    const baja = fetch("fuego/" + nivelesFuego.niveles.ligera.archivo).then((r) => { if (!r.ok) throw new Error("modelo del mechero"); return r.arrayBuffer(); }), codigo = import("../mechero/quemador.js");
+    const baja = fetch("fuego/" + nivelesFuego.niveles.ligera.archivo).then((r) => { if (!r.ok) throw new Error("modelo del mechero"); return r.arrayBuffer(); }), codigo = Promise.all([import("../mechero/quemador.js"), import("../mechero/mandos.js")]);
     FUEGO = crearPintor(nivelesFuego, cargador, { base: "fuego/", previo: { ligera: baja }, calidad: { nivel: "ligera", forzada: true, deteccion: null, get p() { return CAL.p; } } });
-    Promise.all([codigo, baja]).then(sinDedo).then(() => Promise.all([codigo, FUEGO.empezar()])).then(([q]) => { prepararFuego(q.crearQuemador); soloLigera(FUEGO); rearmar(); seguirMesa(); }).catch((e) => { aviso("No se pudo cargar el mechero: recarga la página."); reportar(e, "separacion"); });
-    bienvenida({ clave: "separacion-bienvenida-v1", pieza: "un frasco, la piseta o el papel filtro" });
+    Promise.all([codigo, baja]).then(sinDedo).then(() => Promise.all([codigo, FUEGO.empezar()])).then(([[q, m]]) => { prepararFuego(q.crearQuemador, m.crearMandos); soloLigera(FUEGO); rearmar(); seguirMesa(); }).catch((e) => { aviso("No se pudo cargar el mechero: recarga la página."); reportar(e, "separacion"); });
+    bienvenida({ clave: "separacion-bienvenida-v1", pieza: "un frasco, la piseta o el papel filtro", alCerrar: () => T.misterio({ alInvestigar: () => abrirGuia(true) }) });
     if (MANO.encendida) setTimeout(() => { MANO.cargar(); MANO_IZQ.cargar(); }, 800);   // después del arranque: no pesa en él
   }).catch((e) => { $("cargando").textContent = "No se pudo cargar la mesa."; reportar(e, "separacion"); });
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { reportar(err, "separacion"); sucio = true; } });
@@ -1946,7 +1997,7 @@ $("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
 $("b-resumen").addEventListener("click", () => abrirResumen(true));
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
-$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); T.olvidar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
 
@@ -1969,6 +2020,7 @@ window.__separacion = {
   campoDebe: () => false,
   E, estado, empezarDe, abrirGuia, abrirResumen, modoConocer, ficha, abrirRecorrido, irA, irParte, aviso, refiltrar, responder,
   contenidos: () => ({ A: cA, P: cP, B: cB, C: cC }),
+  tlamatini: () => T, cuaderno: () => C, porque: () => PQ,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), guiasListas: () => GUIAS_LISTAS,
@@ -2048,7 +2100,7 @@ window.__separacion = {
   liquidos: () => Object.fromEntries(Object.entries({ A: LA, B: LB, P: LP, C: LC }).map(([k, q]) => [k, { v: +q.volumen.toFixed(2), cap: +q.cap.toFixed(2), total: +q.total.toFixed(1), inc: +q.inclinacion.toFixed(2) }])),
   rayos: (x, y) => { rayo({ clientX: x, clientY: y }); return rc.intersectObjects(tocables, false).slice(0, 6).map((h) => [h.object.name || h.object.userData.nombre, nombreDe(h.object), tipoDe(h.object), +h.distance.toFixed(3), visibleArriba(h.object)]); },
   listo: () => !!GUIAME && !!MQ, cambio, sonido: sonidoActivo, mq: () => MQ,
-  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, cortadas: () => CAM.cortadas({ evitar: EVITAR }), calidad: () => CAL.nivel,
+  cam: () => camara.position.toArray().map((v) => +v.toFixed(5)), viajando: () => !!viaje, camaraKit: () => CAM, cortadas: () => CAM.cortadas({ evitar: evitar() }), calidad: () => CAL.nivel,
   orilla: () => orillaDe([LPR, LA, LB, LP, LC]),
   info: () => renderer.info.render, cuadros: () => CUADROS,
 };

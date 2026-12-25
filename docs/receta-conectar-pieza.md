@@ -2,9 +2,9 @@
 
 *De A, 23 dic 2026. Para quien hace o migra piezas (B, C, D). Versión corta: se lee sola.*
 
-Cada ejemplo está copiado de código que ya corre en `origin/integracion/ronda-2`; el archivo va junto a cada uno.
-Rutas relativas a `plantilla/interactivos/`. El microscopio (`microscopio-demo/`) será la primera pieza con los seis:
-hoy tiene Maitl (controles), Tlahcuilo y Caquiztli; le faltan Ollin, Tlamatini y Amatl (ver «Estado» al final).
+Cada ejemplo está copiado de código que ya corre; el archivo va junto a cada uno. Rutas relativas a
+`plantilla/interactivos/`. El microscopio (`microscopio-demo/`) es la primera pieza con los seis conectados (rama
+`motores/microscopio-seis`, sobre `integracion/ronda-2`); lo que todavía no le lee a Ollin está en «Estado», al final.
 
 **La regla de todas:** la pieza **declara datos y dice qué hizo la mano**; el motor decide qué pasa, cómo se ve, cómo
 suena y qué se guarda. Si tu página calcula, elige un archivo o guarda por su cuenta, está haciendo trabajo de un motor.
@@ -50,6 +50,8 @@ const CT = crearControles(TACTO.controles, {
 
 Objetos que se cargan (tubo, cápsula, laminilla): `crearMano({ camara, lienzo, escena, objetos: [{ id, nodo, base }],
 mesa, limites, superficies, zonas, puede, condicion })` de `kit/maitl.js`; ejemplo vivo en `maitl/maitl-prueba.js`.
+Lo que descansa en algo que la página mueve (la laminilla en la platina, el gotero en su frasco) va encajado: `M.encajar(id)` y
+`desde: () => ({ x, y, z })` en el objeto; al tomarlo sale de ahí. Ejemplo: `microscopio-demo/objetos.js`.
 
 **No programes:** topes con `Math.min/max` a mano, clics de muesca, inercia, vibraciones sueltas, «imanes» que jalen
 el objeto a su lugar, ni otro camino para teclado o controles alternativos.
@@ -68,13 +70,20 @@ import { crearMundo } from "../kit/ollin/nucleo.js";
 const OL = crearMundo({ modulos: [termico], calibracion, semilla: 1 });
 OL.flama("mechero", { gas: "lp", llave_grados: 0, collarin_grados: 0, encendida: false });
 
-// ollin/optica-prueba.js (óptica: la que usará el microscopio)
-const M = crearMundo({ modulos: [optica], calibracion: {}, semilla: 1 });
-M.optico("inst", ficha);                                             // ocular, objetivos, condensador
-M.cuando("toca_laminilla", (e) => avisar(`El objetivo de ${e.dato}× tocó la laminilla`));
-M.optico("inst", { objetivo, platina_um, lampara });                 // la mano movió algo
-const v = M.ver("inst");                                             // lo que se ve: aumento, campo, luz, desenfoque
+// microscopio-demo/demo.js (óptica)
+import FICHA from "../../datos-instrumentos/microscopio.json" with { type: "json" };
+const OL = crearMundo({ modulos: [optica], calibracion: {}, semilla: 1 });
+OL.optico("micro", FICHA.optica);                                    // la mesa: ocular, objetivos, condensador (con su fuente)
+function aOllin(pedida = null) {                                     // la mano → el mundo, en UN solo lugar (ahí se convierten las unidades)
+  OL.optico("micro", { objetivo: objActual(), platina_um: …, iris: E.diafragma, lampara: E.luz ? E.intensidad : 0, aceite: E.aceite });
+  OL.darPasos(1);
+  return OL.ver("micro");                                            // lo que se ve: aumento_total, campo_mm, platina_um, choca…
+}
+OL.cuando("toca_laminilla", "micro", (e) => { sesion.error("choque"); aviso(`…el ${e.dato}× tocó la laminilla.`); });
 ```
+
+El tornillo grande pide una altura **sin recortarla**; Ollin detiene la platina donde el objetivo toca y la página lee
+de vuelta `platina_um`. La tabla de objetivos (aumento total, campo) se le pregunta a Ollin una vez al arrancar.
 
 **No programes:** `temperatura +=`, «a los 6 s hierve», fórmulas de aumento o de brillo en la página, ni números
 «creíbles» cuando falta un dato (se piden a A en `docs/carriles/`). La página solo **lee**: `M.ver(id)`,
@@ -82,7 +91,10 @@ const v = M.ver("inst");                                             // lo que s
 
 **Errores comunes** (lista completa en `docs/motor.md` §16): olvidar `calibracion` · guardar `M.estado()` creyendo
 que es una copia (es siempre el mismo objeto) · condición del Guíame escrita con un toque en vez de con el estado del
-mundo · usar el reloj del navegador en vez de `M.t_s` · esconder el aviso «dejó de simularse» en lugar de reportarlo.
+mundo · usar el reloj del navegador en vez de `M.t_s` · esconder el aviso «dejó de simularse» en lugar de reportarlo ·
+reescribir en cada cuadro un valor que no cambió (en el microscopio, volver a mandar la platina al ras del tope le
+borraba a Ollin que el objetivo seguía tocando, y el siguiente empujón contaba otro choque: se manda solo si cambió) ·
+recortar en la página lo que el motor debe detener (entonces el evento nunca sale).
 `kit/ollin/` es de D: no se edita desde una pieza.
 
 ## 3. Tlahcuilo · el dibujo
@@ -113,6 +125,9 @@ TLA = crearTlahcuilo({ manifiesto, renderer, escena, camara, calidad: CAL,
 // cada cuadro:  if (TLA.cuadro(t)) { actualizarModelo(); }      mientras cambia: TLA.cambiando
 ```
 
+**Ejemplo mínimo:** `plantilla/interactivos/tlahcuilo/` (una página, tres niveles, un control que mueve la platina). Cópialo para
+empezar una pieza.
+
 **No programes:** tu propia carga de `.glb`, contornos, materiales o sombras por nivel, ni `if (nivel === "deluxe")`
 que cambie una **interacción**: los tres niveles hacen lo mismo y solo cambia cómo se ven.
 
@@ -123,7 +138,8 @@ pasarse del tope de KB o triángulos (falla `probar-tlahcuilo.mjs`) · texturas 
 
 ## 4. Tlamatini · misterio y predicciones
 
-**Declara** en el .json de la pieza (ejemplo de `amatl/amatl.json`; la primera página real es `unidad-lo-vivo-de-cerca/`):
+**Declara** en el .json de la pieza (ejemplo de `amatl/amatl.json`; la primera página real es `unidad-lo-vivo-de-cerca/`; el microscopio lo trae en
+`microscopio-demo/tlamatini.json`, con condiciones sobre lo que calcula Ollin: `"si": "micro_campo_mm < 4.5"`):
 
 ```js
 guia: [ { id: "verter", titulo: "Pásala", texto: "Pasa toda el agua al vaso angosto…", se_cumple: "angosto_mL == 100" } ],
@@ -145,11 +161,43 @@ const T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, cambio,
   alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
 L.guiame = T.conPasos(L.guiame);                      // la lista con predicciones reemplaza a la original
 T.misterio({ alInvestigar: () => abrirGuia(true) });
+// con Ollin, lo que pasó es lo que calculó el motor (microscopio-demo/demo.js):
+//   derivar: () => ({ ...OL.estado(), micro_campo_mm: aOllin().campo_mm })
 ```
+
+En el `index.html` de **toda** página con Tlamatini o Amatl, después de `demo.css` y `tema.css` (la interfaz 1.0; sin ellas se ve sin estilo):
+
+```html
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">   <!-- opcional: así el celular la pide en el primer viaje -->
+<link rel="stylesheet" href="../kit/cuaderno.css">
+<link rel="stylesheet" href="../kit/tlamatini.css">
+```
+
+El servidor de pruebas de la pieza debe dar también `/interfaz/` y `/pagina/` (viven en `plantilla/`). La prueba ya está hecha:
+`pruebaTlamatini` de `kit-instrumentos/fuentes/tlamatini-pieza.mjs` (`predice`, `compara` y `misterio`); ejemplo, `captura-ph.mjs`.
+
+**Los misterios aprobados** viven en `contenido/misterios/misterios.json` y se copian a la pieza con `node contenido/misterios/revisar.mjs --piezas`:
+no se editan en la pieza. Ya conectadas: pH, probeta, dinamómetro y termómetro.
+
+**Nadie lo sabe todavía** (desde 1.3.0): `"no_se_sabe": true` en la predicción (las opciones no llevan `si`), o una condición si solo a veces
+no se sabe. La comparación dice «todavía no se sabe» y no marca acierto ni error: `coincide` queda en `null`.
 
 **Opcional** (desde 1.1.0): `recordar: "<id de la pieza>"` en `crearTlamatini` guarda la predicción y su resultado al recargar o al volver
 de otra página · `T.resultado(id)` da `{ predijiste, paso, coincide, porque, texto }` sin guardarlo (`null`: todavía no se compara) ·
 `T.prediccion(id)` · `T.olvidar()` en «empezar de nuevo». Cambios: `docs/tlamatini-cambios.md`.
+
+**Una predicción que se repite, fuera de Guíame** (desde 1.2.0; pensada para Vacunas: un brote tras otro). En los datos, sin `antes_de`;
+`como` toma las opciones de otra, para escribir los límites una sola vez. El porqué no se hereda: puede no ser cierto en el otro caso.
+
+```js
+{ id: "brote", repetible: true, como: "nadie", pregunta: "Con esta vacunación, ¿cuántos se enfermarán?" }      // en predicciones
+const V = T.repetir("brote", { en: $("predecir") });   // pone la pregunta y, al comparar, «Predecir otra vez» y «Guardar en mi cuaderno»
+if (!V.prediccion()) return aviso("Primero predice");  // null: en esta vuelta no ha predicho
+$("predecir").disabled = true;                         // mientras corre, si es un <fieldset>, no se puede cambiar; al terminar, false
+V.mirar(E);                                            // al terminar el experimento: compara una vez y devuelve { predijiste, paso, coincide… }
+```
+
+Usa los estilos de `demo.css`. `T.resultado("brote")` da la última vuelta; las anteriores se conservan solo si se guardan en el cuaderno.
 
 **En una página con pasos propios, sin Guíame** (una unidad): dale una lista con un solo paso, el experimento, y usa los dos que le pone.
 
@@ -178,7 +226,10 @@ sirve desde la raíz del repo, para que alcance `contenido/`.
 **No programes:** quién acertó (lo compara el motor con `si` o con `resultado` ± `tolerancia`), diálogos de
 pregunta propios, ni premios o castigos por predecir mal: la predicción no cuenta como error en el Resumen.
 
-**Errores comunes:** pasos sin `id` (el microscopio los tiene en `PASOS` dentro de `demo.js`: hay que ponérselos) ·
+**Errores comunes:** una predicción se salta sola si lo que pide el paso de `compara_tras` ya se cumplía antes (el alumno ya lo vio): si es
+una práctica que se repite, su arranque debe dejar esa condición sin cumplir · pasos sin `id` (el microscopio los tiene en `PASOS` dentro de `demo.js`: hay que ponérselos) ·
+suites que recorren el Guíame por número de paso: con predicciones los pasos se recorren (el microscopio pasa de 13 a 17), así que en `?captura=` no
+entran, igual que la tarjeta del misterio, y se prueban aparte con `&misterio=1` ·
 índices de paso escritos a mano (`L.guiame[3]`): con predicciones los pasos cambian de número, usa `id` · mostrar
 misterio y bienvenida juntos (primero uno y, al cerrarlo, el otro) · `derivar` que no incluye la casilla de
 `resultado` · piezas con varias listas (mechero): `conPasos` a cada una.
@@ -202,8 +253,17 @@ S.mueve("macro.gira", delta, rapido);                 // un mando: suena mientra
 S.seguir("flama.arde", deOllin(OL, "mechero", "potencia_W"), { curva: [0, 0, 250, 1] });   // sigue al número de Ollin
 ```
 
+**El sonido obedece solo al volumen de Ajustes** (Gato, 23 dic): con 0, silencio; con más, suena desde el primer toque. No hay
+botón de sonido. En el `index.html` va el de Ajustes, y el kit le pone el ícono y lo abre con el volumen a la vista:
+
+```html
+<button id="b-ajustes" class="sonido-btn" type="button" aria-label="Ajustes" hidden></button>
+```
+
+Una pieza que todavía trae `#b-sonido` sigue sirviendo: el kit lo oculta y pone el de Ajustes en su lugar.
+
 **No programes:** nombres de archivo de audio, `new Audio()`, volumen, quién suena cuando coinciden dos sonidos, ni
-el botón de sonido (es de `kit/ajustes.js`).
+un botón de prender y apagar el sonido.
 
 **Errores comunes:** evento usado sin declarar (falla `revisar-caquiztli.mjs`) · etiqueta fuera del vocabulario de
 `kit/caquiztli-nucleo.js` · un continuo con cronómetro propio en vez de `S.seguir` con el número que también se
@@ -227,8 +287,22 @@ import DATOS from "./balanza.json" with { type: "json" };
 const C = crearCuaderno({ datos: DATOS, boton: barra, aviso });       // pieza: "…" en la llamada, si el id del cuaderno es otro
 await C.guardar({ tipo: "foto", titulo: "Cebolla a 40×", imagen: lienzo, alt: "Lo que se ve por el ocular", datos: [["Aumento", "400×"]] });
 await C.guardar({ tipo: "medicion", titulo: "Masa de la piedra", datos: [["Masa", "43.4 g"]] });
-await C.hallazgo("nucleo", { imagen: lienzo });       // una sola vez; repetirlo no cambia nada
+await C.hallazgo("nucleo", { imagen: lienzo });       // una sola vez; repetirlo no cambia nada. Con un lienzo 3D, en el mismo cuadro en que se pintó
 C.dibujar({ titulo: "Mi célula" });  C.abrir();
+C.red({ titulo: "¿Quién se come a quién?", seres: [{ id: "alga", nombre: "Alga" }, { id: "pulga", nombre: "Pulga de agua" }] });   // desde 1.3.0
+C.flechas();                                           // [{ de: "alga", a: "pulga", trazo: "aqui" }]: «aqui», «otro» o «duda»
+
+**El microscopio** (`microscopio-demo/demo.js`), con los números de Ollin:
+
+```js
+import { crearCuaderno } from "../kit/cuaderno.js";
+const C = crearCuaderno({ pieza: "microscopio-demo", nombre: "Microscopio", boton: barra, aviso,
+  coleccion: datos.coleccion });                      // [{ id: "primera_nitida", nombre: "Mi primera muestra enfocada", pista: "Enfoca…" }]
+await C.guardar({ tipo: "foto", titulo: "Epidermis de cebolla a 100×", imagen: $("campo"), alt: "Lo que se ve por el ocular…",
+  datos: [["Objetivo", "10×"], ["Aumento total", "100×"], ["Campo que se ve", "1.8 mm"]] });      // los números, de Ollin
+await C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso]] });   // desde Tlamatini
+await C.hallazgo("primera_nitida", { imagen: $("campo") });   // una sola vez; repetirlo no cambia nada
+boton.addEventListener("click", () => C.abrir());     // o crearCuaderno({ boton: contenedor }) y el kit pone «Mi cuaderno»
 ```
 
 **No programes:** `localStorage` o IndexedDB propios para páginas, tu propio `<dialog>` de cuaderno, campos de texto
@@ -238,8 +312,16 @@ C.dibujar({ titulo: "Mi célula" });  C.abrir();
 de `renderer.render`, en el mismo cuadro) · falta `alt` en la imagen · no esperar el `await`: `guardar` devuelve
 `null` si no se pudo y ya lo dijo por `aviso`, no lo repitas ni lo trates como error · llamar `hallazgo` con un `id`
 que no está en `coleccion` · no exigir `C.faltan` vacío en la suite de la pieza. Cambios: `docs/amatl-cambios.md`. `kit/cuaderno.js` y `kit/guiame.js` son de E: se usan, no se editan.
+También: poner «Mi cuaderno» donde ya hay otro botón fijo (en el microscopio lo tapaba el de Ajustes en cel: se revisa en 360 px) · descubrimientos que se
+guardan solos también en `?captura=`: su aviso tapa los de la suite.
 
 ---
+
+## Versiones
+
+`kit/versiones.js` dice la versión de Maitl, Tlahcuilo y Caquiztli; cada puerta la da como `VERSION`. Qué cambió y qué tiene que
+hacer una pieza que ya lo usaba: `docs/maitl-cambios.md`, `docs/tlahcuilo-cambios.md`, `docs/caquiztli-cambios.md`.
+`npm run revisar:versiones` falla si el número y el registro no coinciden.
 
 ## Orden y cierre
 
@@ -253,16 +335,15 @@ que no está en `coleccion` · no exigir `C.faltan` vacío en la suite de la pie
 decide cuándo pasa algo · un nombre de archivo `.glb`, `.mp3` u `.ogg` fuera de los datos · un `if` por nivel de
 calidad que cambia lo que el alumno puede hacer · dos lugares que cambian el mismo valor.
 
-## Estado (23 dic 2026)
+## Estado del microscopio (23 dic 2026, rama `motores/microscopio-seis`)
 
-| Motor | Microscopio | Ejemplo vivo mientras tanto |
+| Motor | Qué quedó conectado | Qué falta |
 |---|---|---|
-| Maitl · controles | conectado | `microscopio-demo/demo.js` |
-| Maitl · objetos en la mano | falta (laminilla, aceite, papel) | `maitl/maitl-prueba.js` |
-| Tlahcuilo | conectado, tres niveles | `microscopio-demo/demo.js` |
-| Caquiztli | conectado | `microscopio-demo/demo.js` |
-| Ollin · óptica | falta: la página aún calcula su óptica | `ollin/optica-prueba.js` |
-| Tlamatini | falta | `amatl/amatl-prueba.js` |
-| Amatl | falta | `amatl/amatl-prueba.js` |
+| Maitl | los 8 controles (`tacto.json`, `crearControles`); la laminilla, el gotero del aceite y el papel, en la mano (`objetos.js`, `crearMano`) | la funda y las otras laminillas de la caja |
+| Tlahcuilo | tres niveles con el mismo esqueleto | — |
+| Caquiztli | eventos y registro por paso | — |
+| Ollin | la mesa es la ficha; de Ollin salen el aumento total, el campo que se ve y el contacto del objetivo con la laminilla (40× y 100×); las predicciones y la foto leen de `OL.ver` | pasos 6 a 10 de `docs/ollin-plan-balanza-microscopio.md`: desenfoque y brillo de Ollin, 40× manchado con «limpiar», revólver que no entra, Guíame sobre `OL.estado()`. Cambian lo que el alumno ve: los aprueba Gato viéndolos |
+| Tlamatini | misterio al abrir y dos predicciones (una de opciones, una numérica) antes de «Objetivo 10×» | textos por aprobar (`tlamatini.json`) |
+| Amatl | foto del ocular («Al cuaderno»), medición desde la predicción, tres descubrimientos, «Mi cuaderno» | textos y lugar del botón por aprobar |
 
-Esta receta se corrige cuando el microscopio cierre con los seis: lo que cambie al conectarlo se anota aquí.
+Prueba: `plantilla/modelos/microscopio/fuentes/probar-microscopio-seis.mjs` (40 comprobaciones, ligera). Rendimiento sin medir.

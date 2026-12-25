@@ -31,6 +31,17 @@ body[data-etapa="dentro"] .haz, body[data-etapa="entra"] .haz { text-shadow: 0 1
 
 .letrero { position: absolute; left: 50%; top: 17%; translate: -50% 0; width: max-content; max-width: min(84vw, 24em); box-sizing: border-box; margin: 0; padding: var(--s3) var(--s4); border-radius: var(--r-tarjeta); background: #0a0d12d9; color: #fff; text-align: center; font-size: var(--t-texto); line-height: 1.35; pointer-events: none; animation: asoma .4s; } .letrero b { display: block; font-size: var(--t-titulo); letter-spacing: -.018em; line-height: 1.2; margin-bottom: var(--s1); } .letrero[hidden] { display: none; }
 
+/* la gota que se lleva: descansa en el botón, crece en la mano y arriba espera */
+.gota-mano { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 2; } .gota-mano[hidden] { display: none; }
+.gota-mano > i { position: absolute; width: calc(22px * var(--e)); height: calc(22px * var(--e)); margin: calc(-11px * var(--e)); border-radius: 0 50% 50%; rotate: 45deg; transition: scale .22s var(--suave); background: radial-gradient(circle at 64% 68%, #fff 0 9%, #fff0 26%), linear-gradient(135deg, #eaf8ff, #7cc7f5 60%, #3f9be0); box-shadow: 0 0 0 1px #ffffffb0, 0 3px 12px #0006; }
+.gota-mano.va > i { scale: 2.1; } .gota-mano.espera > i { animation: flota 1.8s ease-in-out infinite alternate; } @keyframes flota { to { translate: 0 calc(8px * var(--e)); } }
+body[data-etapa="dentro"] #b-haz { touch-action: none; } #b-haz.con-gota { padding-left: calc(58px * var(--e)); padding-right: calc(18px * var(--e)); }
+.pregunta { width: min(100%, calc(420px * var(--e))); text-align: left; animation: asoma .25s; } .pregunta[hidden], .pregunta > [hidden] { display: none; }
+.comparo { margin: 0; max-width: 27em; font-size: var(--t-texto); font-weight: 550; line-height: 1.35; text-wrap: balance; color: var(--tinta); text-shadow: 0 1px 12px #000a; } .comparo[hidden] { display: none; }
+.aviso-chico { position: absolute; left: 50%; top: calc(max(var(--s3), env(safe-area-inset-top)) + 60px * var(--e)); translate: -50% 0; margin: 0; padding: var(--s2) var(--s4); border-radius: 99px; background: #0a0d12d9; color: #fff; font-size: var(--t-chica); font-weight: 700; white-space: nowrap; pointer-events: none; animation: asoma .25s; } .aviso-chico[hidden] { display: none; }
+.arriba #b-cuaderno { margin-left: auto; } .arriba #b-cuaderno:not([hidden]) + #b-datos { margin-left: 0; }
+@media (prefers-reduced-motion: reduce) { .gota-mano.espera > i { animation: none; } }
+
 .datos { width: min(calc(100vw - 24px), calc(460px * var(--e))); max-height: 88dvh; overflow-y: auto; box-sizing: border-box; margin: auto; padding: var(--s4); border: 0; border-radius: var(--r-tarjeta); background: var(--hoja); color: var(--tinta); } .datos::backdrop { background: #0a0d12b8; }
 .datos-cabeza { display: flex; align-items: center; } .datos-cabeza h2 { flex: 1; margin: 0; font-size: var(--t-titulo); font-weight: 750; letter-spacing: -.018em; }
 .datos h3 { margin: var(--s4) 0 var(--s1); font-size: var(--t-texto); font-weight: 700; } .datos p { margin: 0; color: var(--tinta-2); line-height: 1.45; }

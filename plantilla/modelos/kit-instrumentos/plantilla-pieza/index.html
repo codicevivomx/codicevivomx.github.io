@@ -1,48 +1,68 @@
 <!DOCTYPE html>
-<html lang="es-MX">
+<html lang="es-MX" data-tema="a">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>__NOMBRE__ · Códice Vivo</title>
-<meta name="description" content="__NOMBRE__: pieza mínima de Códice Vivo, conectada a los seis motores del kit.">
+<title>__NOMBRE__ · Amoxtli</title>
+<meta name="description" content="__NOMBRE__ · Amoxtli.">
+<!-- PROVISIONAL (24 dic): esta página solo pone los ganchos que busca kit/pieza.js (docs/molde.md). La entrada, la pantalla y el ritmo
+     salen de las dos piezas modelo cuando Gato las apruebe; entonces cambian este archivo y el .css, no los datos. -->
 <link rel="stylesheet" href="../kit/demo.css">
 <link rel="stylesheet" href="../kit/tema.css">
 <link rel="stylesheet" href="../kit/cuaderno.css">
+<link rel="stylesheet" href="../kit/tlamatini.css">
+<link rel="stylesheet" href="../kit/minijuego.css">
 <link rel="stylesheet" href="../kit/ajustes-pantalla.css">
 <link rel="stylesheet" href="__ID__.css">
 <script src="../kit/arranque.js"></script>
+<!--si:Tlahcuilo-->
 <script type="importmap">
 { "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
 </script>
-<!-- Esta pieza carga su código fuente directo, como amatl/ y maitl/. Para pasarla a «npm run armar»: quita el <script>
-     de abajo, pon en su lugar el bloque de armado que explica la cabecera de fuentes/armar.mjs (con este mismo .js
-     como entrada), corre «npm run armar» con el id de la pieza y sube la carpeta armado/. -->
+<!--fin:Tlahcuilo-->
+<!-- armado:inicio entrada="__ID__.js" -->
 <script type="module" src="__ID__.js"></script>
+<!-- armado:fin -->
 </head>
-<body>
+<body class="pagina-larga">
 <main class="pz-pagina">
   <header class="pz-barra">
     <h1>__NOMBRE__</h1>
     <div id="barra"></div>
+<!--si:Tlahcuilo-->
     <div class="pz-fila">
-      <!-- Tlahcuilo: selector de nivel a la vista (los tres niveles hacen lo mismo; solo cambia cómo se ve) -->
       <div id="nivel-sel" class="nivel-sel" role="group" aria-label="Calidad del dibujo"><button type="button" data-nivel="auto" aria-pressed="true">Auto</button><button type="button" data-nivel="ligera" aria-pressed="false">Ligera</button><button type="button" data-nivel="alta" aria-pressed="false">Alta</button><button type="button" data-nivel="deluxe" aria-pressed="false">Deluxe</button></div>
       <span id="nivel-estado" class="nivel-estado" aria-live="polite"></span>
     </div>
+<!--fin:Tlahcuilo-->
   </header>
   <div class="pz-vista">
-    <div id="lienzo" role="img" aria-label="Una base con una perilla. Arrastra de lado para girarla."></div>
+<!--si:Tlahcuilo-->
+    <div id="lienzo" role="img" aria-label="__NOMBRE__"></div>
     <p id="cargando" class="pz-cargando">Cargando el modelo…</p>
-    <p id="lectura" class="pz-lectura" role="status"></p>
+<!--fin:Tlahcuilo-->
+    <p data-lectura="principal" class="pz-lectura" role="status"></p>
     <p id="aviso" class="pz-aviso" role="status"></p>
   </div>
   <div class="pz-lado">
+<!--si:Tlamatini-->
     <section id="pasos" class="pasos" aria-label="Guíame" hidden><p id="paso-num" class="paso-num"></p><p id="paso-texto" class="paso-texto" aria-live="polite"></p>
-      <div id="paso-acciones" class="paso-acciones" hidden></div><ol id="pasos-lista" class="pasos-lista"></ol>
+      <div id="paso-acciones" class="paso-acciones" hidden></div><div data-minijuego></div><ol id="pasos-lista" class="pasos-lista"></ol>
       <div hidden><span id="pasos-barra-txt"></span><span id="pasos-relleno"></span><span id="pasos-pastilla"></span></div></section>
-    <div class="pz-grupo" role="group" aria-label="Controles alternativos"><button type="button" class="boton" id="b-menos">Aflojar</button><button type="button" class="boton" id="b-mas">Tensar</button><button type="button" class="boton" id="b-reiniciar">Reiniciar</button></div>
-    <div class="pz-grupo" role="group" aria-label="Investigar"><button type="button" class="boton" id="b-misterio">Misterio</button><button type="button" class="boton" id="b-guia" aria-pressed="false">Guíame</button><button type="button" class="boton" id="b-anotar">Anotar</button></div>
+<!--fin:Tlamatini-->
+<!--no:Maitl-->
+    <input class="pz-desliza" type="range" data-control="__CONTROL__" min="__MIN__" max="__MAX__" step="0.1" aria-label="Más o menos">
+<!--fin:Maitl-->
+    <div class="pz-grupo" role="group" aria-label="Cambiar"><button type="button" class="boton" data-accion="menos">Menos</button><button type="button" class="boton" data-accion="mas">Más</button><button type="button" class="boton" data-accion="reiniciar">Reiniciar</button></div>
+    <div class="pz-grupo" role="group" aria-label="Investigar">
+<!--si:Tlamatini-->
+      <button type="button" class="boton" data-accion="misterio">Misterio</button><button type="button" class="boton" data-accion="guia" aria-pressed="false">Guíame</button>
+<!--fin:Tlamatini-->
+<!--si:Amatl-->
+      <button type="button" class="boton" data-accion="anotar">Anotar</button>
+<!--fin:Amatl-->
+    </div>
   </div>
 </main>
 </body>

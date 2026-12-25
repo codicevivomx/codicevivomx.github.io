@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "pieza": "maitl_encajes",
+  "nota": "Ejemplo de la etapa 5: meter un tubo en su gradilla, colgar una pesa de un gancho, posar una cápsula en su aro y enroscar una tapa. Medidas en metros y gramos, de objetos comunes de laboratorio escolar; no son las de una marca.",
+  "mesa": { "x": [-0.24, 0.24], "z": [-0.15, 0.17] },
+  "inventario": [
+    { "id": "tubo", "zona": "trabajo", "casa": [-0.2, 0.008, -0.03] },
+    { "id": "tubo_dos", "zona": "trabajo", "casa": [-0.15, 0.008, -0.03] },
+    { "id": "pesa", "zona": "trabajo", "casa": [0.05, 0, 0.1] },
+    { "id": "capsula", "zona": "trabajo", "casa": [-0.07, 0, 0.11] },
+    { "id": "tapa", "zona": "trabajo", "casa": [0.17, 0.075, 0.08] }
+  ],
+  "objetos": {
+    "tubo": { "material": "vidrio", "masa_g": 25, "forma": { "tipo": "capsula", "radio": 0.0085, "alto": 0.13 }, "reposo": "acostado", "agarres": [ { "id": "boca", "en": [0, 0.115, 0], "postura": "pellizco" } ] },
+    "tubo_dos": { "material": "vidrio", "masa_g": 25, "forma": { "tipo": "capsula", "radio": 0.0085, "alto": 0.13 }, "reposo": "acostado", "agarres": [ { "id": "boca", "en": [0, 0.115, 0], "postura": "pellizco" } ] },
+    "pesa": { "material": "metal", "masa_g": 100, "forma": [ { "tipo": "cilindro", "radio": 0.014, "alto": 0.036 }, { "tipo": "cilindro", "radio": 0.004, "alto": 0.014, "en": [0, 0.036, 0] } ], "agarres": [ { "id": "cuerpo", "en": [0, 0.018, 0.014], "postura": "pellizco" } ] },
+    "capsula": { "material": "porcelana", "masa_g": 45, "forma": { "tipo": "cilindro", "radio": 0.033, "alto": 0.026, "hueco": { "radio": 0.03, "piso": 0.004 } }, "agarres": [ { "id": "borde", "en": [0, 0.024, 0.032], "postura": "pellizco" } ] },
+    "tapa": { "material": "plastico", "masa_g": 8, "forma": { "tipo": "cilindro", "radio": 0.021, "alto": 0.014 }, "agarres": [ { "id": "orilla", "en": [0, 0.008, 0.021], "postura": "girar" } ] }
+  },
+  "fijos": [
+    { "id": "gradilla", "material": "madera", "en": [-0.175, 0, -0.03], "forma": [
+      { "tipo": "caja", "ancho": 0.1, "alto": 0.008, "fondo": 0.05 },
+      { "tipo": "caja", "ancho": 0.05, "alto": 0.008, "fondo": 0.05, "en": [-0.025, 0.055, 0], "hueco": { "radio": 0.0105 } },
+      { "tipo": "caja", "ancho": 0.05, "alto": 0.008, "fondo": 0.05, "en": [0.025, 0.055, 0], "hueco": { "radio": 0.0105 } },
+      { "tipo": "caja", "ancho": 0.005, "alto": 0.055, "fondo": 0.05, "en": [-0.0475, 0.004, 0] },
+      { "tipo": "caja", "ancho": 0.005, "alto": 0.055, "fondo": 0.05, "en": [0.0475, 0.004, 0] } ] },
+    { "id": "soporte", "material": "metal", "en": [0.03, 0, -0.08], "forma": [
+      { "tipo": "caja", "ancho": 0.09, "alto": 0.01, "fondo": 0.07 }, { "tipo": "cilindro", "radio": 0.005, "alto": 0.2, "en": [-0.03, 0.01, 0] },
+      { "tipo": "caja", "ancho": 0.07, "alto": 0.006, "fondo": 0.006, "en": [0.01, 0.17, 0] } ] },
+    { "id": "tripie", "material": "metal", "en": [-0.04, 0, 0.01], "forma": [
+      { "tipo": "cilindro", "radio": 0.034, "alto": 0.004, "en": [0, 0.07, 0], "hueco": { "radio": 0.027 } },
+      { "tipo": "cilindro", "radio": 0.0025, "alto": 0.07, "en": [0.03, 0, 0] }, { "tipo": "cilindro", "radio": 0.0025, "alto": 0.07, "en": [-0.015, 0, 0.026] }, { "tipo": "cilindro", "radio": 0.0025, "alto": 0.07, "en": [-0.015, 0, -0.026] } ] },
+    { "id": "frasco", "material": "vidrio", "en": [0.17, 0, 0.08], "forma": [ { "tipo": "cilindro", "radio": 0.03, "alto": 0.075 }, { "tipo": "cilindro", "radio": 0.017, "alto": 0.012, "en": [0, 0.075, 0] } ] }
+  ],
+  "encajes": [
+    { "id": "hoyo_uno", "tipo": "meter", "recibe": ["tubo", "tubo_dos"], "en": [-0.2, 0.063, -0.03], "tol_mm": 5, "tol_max_mm": 8, "fondo_mm": 55, "holgura_mm": 1 },
+    { "id": "hoyo_dos", "tipo": "meter", "recibe": ["tubo", "tubo_dos"], "en": [-0.15, 0.063, -0.03], "tol_mm": 5, "tol_max_mm": 8, "fondo_mm": 55, "holgura_mm": 1 },
+    { "id": "gancho", "tipo": "colgar", "recibe": { "pesa": [0, 0.048, 0] }, "en": [0.075, 0.165, -0.08], "eje": [1, 0, 0], "tol_mm": 8, "tol_grados": 45, "de": "soporte" },
+    { "id": "aro", "tipo": "posar", "recibe": ["capsula"], "en": [-0.04, 0.074, 0.01], "tol_mm": 10, "tol_max_mm": 15, "holgura_mm": 3 },
+    { "id": "rosca", "tipo": "enroscar", "recibe": ["tapa"], "en": [0.17, 0.075, 0.08], "tol_mm": 5, "tol_max_mm": 8, "holgura_mm": 0, "vueltas": 1.5, "paso_mm": 3, "de": "frasco" }
+  ]
+}

@@ -12,6 +12,11 @@
 <!-- carcasa común de los instrumentos (kit): estilos y tema; luego lo propio de la separación -->
 <link rel="stylesheet" href="../kit/demo.css">
 <link rel="stylesheet" href="../kit/tema.css">
+<!-- interfaz 1.0 «Tinta y vidrio» (docs/adoptar-interfaz.md); el puente se quita cuando el kit la adopte -->
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../../interfaz/puente.css">
+<link rel="stylesheet" href="../kit/por-que.css">
+<link rel="stylesheet" href="../kit/cuaderno.css">
 <link rel="stylesheet" href="separacion.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -20,11 +25,15 @@
 </script>
 <!-- armado:inicio entrada="separacion.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/separacion.js">
-<link rel="modulepreload" href="armado/parte-HSADQYJZ.js">
+<link rel="modulepreload" href="armado/parte-H6VNKXUF.js">
+<link rel="modulepreload" href="armado/parte-6AQMJUAD.js">
+<link rel="modulepreload" href="armado/parte-NIOKTJPF.js">
+<link rel="modulepreload" href="armado/parte-TIUIJ2FY.js">
+<link rel="modulepreload" href="armado/parte-RZWW5G3R.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./separacion.js" : "./armado/separacion.js");</script>
 <!-- armado:fin -->
 </head>
-<body class="separacion">
+<body class="separacion ax" data-tema="claro">
 <main id="app">
 
   <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
@@ -125,6 +134,7 @@
       <button id="pasos-barra" class="pasos-barra" type="button" aria-expanded="false" aria-controls="pasos-lista" aria-label="Ver los pasos">
         <span class="pasos-riel"><span id="pasos-relleno" class="pasos-relleno"></span></span><span id="pasos-barra-txt" class="pasos-barra-txt">1/44</span>
       </button>
+      <div id="pasos-etapas" class="nivel-sel etapas" role="group" aria-label="Etapas"></div>
       <ol id="pasos-lista" class="pasos-lista"></ol>
       <button id="pasos-min" class="pasos-min" type="button" aria-label="Minimizar la guía">–</button>
       <button id="pasos-cerrar" class="cerrar" type="button" aria-label="Cerrar la guía">×</button>
@@ -152,6 +162,7 @@
       <h2 id="resumen-titulo">Resumen de la sesión</h2>
       <dl id="resumen-lista" class="resumen-lista"></dl>
       <p class="cajon-nota">Se guarda solo en este dispositivo, sin nombre ni datos personales.</p>
+      <div id="resumen-cuaderno" class="prueba-botones"></div>
       <div class="prueba-botones">
         <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
         <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>

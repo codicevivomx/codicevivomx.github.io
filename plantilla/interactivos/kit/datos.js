@@ -69,7 +69,7 @@ export function leerDatos(d, { hechos = {}, formulas = {}, cuando = {}, nivel = 
   const controlDe = Object.fromEntries((d.controles || []).map((c) => [c.nodo, c.id]));
   const pasoDe = (g, i, grupo) => {
     const id = g.id || `${grupo}${i + 1}`;
-    const hecho = cumple(id, g.se_cumple, hechos[id], "paso");
+    const hecho = g.boton && !g.se_cumple && !hechos[id] ? null : cumple(id, g.se_cumple, hechos[id], "paso");      // con botón y sin condición: avanza cuando el alumno lo toca
     // «textos»: [{ si, texto }] · el primero cuya condición se cumple reemplaza a «texto» (que nunca pida algo ya hecho:
     // «si ya está en 4×, no pidas girarlo»). Sin «textos», texto sigue siendo un texto fijo.
     const alt = (g.textos || []).map((x, j) => ({ f: cumple(`${id}.textos${j + 1}`, x.si, null, "texto"), texto: x.texto })).filter((x) => x.f);
