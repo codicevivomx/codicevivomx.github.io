@@ -11,8 +11,10 @@ const [noche, agua] = $("cielo").children, prueba = document.querySelector(".pru
 $("arriba").innerHTML = ic("regresar"); $("regresa").innerHTML = ic("regresar");
 
 // ---- los clips se piden cuando el acto ya casi llega: lo primero que baja es la portada
-function pide(v) { let c = v.dataset.clip; if (v.src || !c) return; if (c.endsWith("-")) c += (v === dentro ? (ancha.matches ? "h" : "v") : ancha.matches ? "pc" : "cel") + ".mp4"; v.poster = c.replace(/mp4$/, "webp"); v.preload = "auto"; v.src = c; }
-ancha.addEventListener("change", () => { for (const v of [prueba, dentro]) { v.removeAttribute("src"); v.removeAttribute("poster"); pide(v); } paso = -1; mira(); });
+function pide(v) { let c = v.dataset.clip; if (v.dataset.pedido || !c) return; if (c.endsWith("-")) c += (v === dentro ? (ancha.matches ? "h" : "v") : ancha.matches ? "pc" : "cel") + ".mp4"; v.dataset.pedido = c; v.poster = c.replace(/mp4$/, "webp"); v.preload = "auto"; if (v !== prueba) { v.src = c; return; }
+  // esta se baja entera (menos de 1 MB): así se puede brincar a cualquier paso aunque el servidor no mande pedazos
+  const pon = (u) => { if (v.dataset.pedido !== c) return; v.src = u; if (paso >= 0) { paso = -1; pronto(); } }; fetch(c).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => pon(URL.createObjectURL(b))).catch(() => pon(c)); }
+ancha.addEventListener("change", () => { for (const v of [prueba, dentro]) { delete v.dataset.pedido; v.removeAttribute("src"); v.removeAttribute("poster"); pide(v); } paso = -1; mira(); });
 const anda = (v, si) => { if (!v.src) return; if (si && !quieto) v.play().catch(() => {}); else v.pause(); };
 
 // ---- los cinco pasos son una sola toma: al avanzar sigue corriendo; si se brinca, se funde

@@ -23,7 +23,7 @@
 /* ---------------------------------------------------------------- cómo funciona: la probeta llena la pantalla y arriba, una idea a la vez */
 .prueba, .dentro { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; opacity: 0; } .prueba.puesta, .dentro.puesta { opacity: 1; }
 /* mide lo mismo que la práctica cuando se abre: así, al entrar, la probeta ya está en su lugar */
-.prueba { inset: auto 0 calc(100lvh - 100svh); height: auto; aspect-ratio: 433 / 876; -webkit-mask-image: linear-gradient(#0000 8%, #000 34%, #000 96%, #0000); mask-image: linear-gradient(#0000 8%, #000 34%, #000 96%, #0000); } .dentro { object-position: 50% 50%; -webkit-mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); }
+.prueba { inset: auto 0 calc(100lvh - 100svh); height: auto; aspect-ratio: 433 / 876; -webkit-mask-image: linear-gradient(#0000 18%, #000 34%, #000 96%, #0000); mask-image: linear-gradient(#0000 18%, #000 34%, #000 96%, #0000); } .dentro { object-position: 50% 50%; -webkit-mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); }
 #como h2 { font-size: 19px; letter-spacing: -.01em; font-weight: 650; color: #cfe0ff; }
 .tramos { display: flex; gap: 6px; margin: 10px 0 14px; } .tramos i { flex: 1; height: 4px; border-radius: 4px; background: #ffffff38; transition: background-color .4s; } .tramos i.ya { background: #fff; }
 .dice ol { display: grid; margin: 0; padding: 0; list-style: none; } .dice li { grid-area: 1 / 1; opacity: 0; translate: 0 10px; transition: opacity .25s, translate .45s var(--suave); } .dice li.puesto { opacity: 1; translate: 0 0; transition-delay: .2s; }
@@ -41,6 +41,7 @@
 
 /* ---------------------------------------------------------------- PC y proyector: la escena de un lado y el texto del otro, como en la portada */
 @media (min-width: 640px) and (min-aspect-ratio: 1/1) {
+  :root { --barra: 0px; }      /* aquí el texto no va arriba: la práctica llena la pantalla y no queda raya */
   .acto.ax { --e: 1.05; } .acto .capa2 { padding: 0 var(--aire); justify-content: center; align-items: flex-start; height: 100svh; }
   .dibujo { width: auto; height: 100%; -webkit-mask-image: linear-gradient(90deg, #000 62%, #0000 99%); mask-image: linear-gradient(90deg, #000 62%, #0000 99%); }
   #curiosidad .capa2 { padding-left: calc(100lvh * .73 + 2vw); } #curiosidad .boceto { position: absolute; right: var(--aire); bottom: 22px; }
@@ -49,5 +50,5 @@
   #aviso-p { left: var(--aire); right: auto; bottom: 50%; text-align: left; font-size: calc(21px * var(--e)); }
   #abre { padding-inline: 1.8em; } #arriba, #regresa { left: 18px; }
 }
-@media (min-width: 1700px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax { --e: 1.4; } .acto .boceto { font-size: 20px; } :root { --barra: 84px; } } @media (min-width: 2500px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax { --e: 1.85; } :root { --barra: 108px; } }
+@media (min-width: 1700px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax { --e: 1.4; } .acto .boceto { font-size: 20px; } } @media (min-width: 2500px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax { --e: 1.85; } }
 @media (prefers-reduced-motion: reduce) { .dice li, .dice li.puesto { translate: 0 0; transition: opacity .2s; } }

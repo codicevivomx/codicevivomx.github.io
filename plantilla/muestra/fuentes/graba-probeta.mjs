@@ -3,7 +3,7 @@
 // Los pasos empiezan en los segundos de TRAMOS, los mismos de muestra.js. Se esconden los textos de la pieza: en la muestra los dice la página.
 import { spawn, spawnSync } from "node:child_process"; import { mkdirSync } from "node:fs"; import { join } from "node:path"; import { fileURLToPath } from "node:url";
 import { arrancar } from "../../modelos/kit-instrumentos/fuentes/probador.mjs";
-const salida = process.argv[2], CUALES = (process.argv[3] || "cel,pc").split(","), FPS = 24, TRAMOS = [0, 3, 6.5, 13.5, 20], TAM = { cel: { ancho: 433, alto: 876, movil: true, dpr: 1.67, w: 720 }, pc: { ancho: 1366, alto: 708, movil: false, dpr: 1.2, w: 1600 } };
+const salida = process.argv[2], CUALES = (process.argv[3] || "cel,pc").split(","), FPS = 24, TRAMOS = [0, 3, 6.5, 13.5, 20], TAM = { cel: { ancho: 433, alto: 876, movil: true, dpr: 1.67, w: 720 }, pc: { ancho: 1366, alto: 768, movil: false, dpr: 1.2, w: 1600 } };
 mkdirSync(salida, { recursive: true });
 const A = await arrancar({ raiz: fileURLToPath(new URL("../../..", import.meta.url)), puerto: 8056, salida, gpu: true });
 await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(()=>{let t=0,id=0;const Q=new Map();window.requestAnimationFrame=(f)=>{Q.set(++id,f);return id};window.cancelAnimationFrame=(i)=>Q.delete(i);const d0=Date.now();performance.now=()=>t;Date.now=()=>d0+t;window.__reloj=(ms)=>{t+=ms;const L=[...Q.values()];Q.clear();for(const f of L)f(t)};})()` });
