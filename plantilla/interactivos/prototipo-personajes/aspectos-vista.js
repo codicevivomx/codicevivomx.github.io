@@ -3,13 +3,14 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { crearAlumno } from "../../pagina/alumno.js";
-import { NEUTRA, MANO, pon } from "../../pagina/actuacion.js";
+import { NEUTRA, MANO, pon, crearActor } from "../../pagina/actuacion.js";
+import { suave } from "../../pagina/ritmo.js";
 import { PERSONAS } from "../../pagina/personas.js";
 import { ASPECTOS, crearAspecto } from "./aspectos.js";
 import { caja, palo, pinta } from "../../pagina/formas.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), q = new URLSearchParams(location.search), todos = q.has("todos"), solo = q.get("solo"), lienzo = document.getElementById("tres"), letras = document.getElementById("letras");
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), q = new URLSearchParams(location.search), todos = q.has("todos"), solo = q.get("solo"), una = q.get("vista"), lienzo = document.getElementById("tres"), letras = document.getElementById("letras");
 const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: "high-performance" }); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.setScissorTest(true);
 const escena = new THREE.Scene();
 
@@ -30,12 +31,18 @@ for (const [i, id] of IDS.entries()) {
   const P = NEUTRA(); pon(P, { cuerpo: { gira: 0.05, ladea: -0.03, x: 0.008, y: sienta ? -0.085 : 0 }, cabeza: { y: -0.06, z: 0.07, x: -0.02 }, cara: { curva: 1.35, ancho: 2.7, cejaI: 0.7, cejaD: 0.9, miraX: 0.12, miraY: 0.05, abre: 0.0 } });
   if (sienta) { const y0 = -0.085; pon(P, { pieI: { z: 0.17, y: 0.055, gira: 0.1 }, pieD: { z: 0.17, y: 0.055, gira: -0.1 } }); brazo(P.brazoI, 1, [0.115, 0.395 + y0, 0.13], [-0.1, -0.2, 0.95], [0.25, 0.95, 0], MANO.suelta, [0.9, 0.1, -0.5]); brazo(P.brazoD, -1, [0.238, 0.742 + y0, 0.08], [0.22, 1, 0.1], [0, 0.05, -1], MANO.abierta, [0.9, -0.5, 0], 0.18); }
   else { brazo(P.brazoD, -1, [0.236, 0.715, 0.10], [0.20, 1, 0.1], [0, 0.05, -1], MANO.abierta, [0.9, -0.5, 0], 0.16); brazo(P.brazoI, 1, [0.128, 0.405, 0.05], [-0.75, -0.55, 0.35], [0.7, 0, 0.6], MANO.puno, [1, 0.1, -0.35], 0.04); pon(P, { pieI: { z: 0.03, x: 0.012, gira: 0.32 } }); }
+  // en movimiento: saluda, baja la mano, voltea y se ríe. Los resortes de siempre hacen el resto
+  const vive = (A, s, _m, M) => {
+    pon(M, P); const sal = suave((2.7 - s) / 0.5), o = Math.sin(s * 11.5) * sal; M.cuerpo.ladea += 0.03 * Math.sin(s * 2.3); M.cuerpo.x += 0.010 * Math.sin(s * 2.3); M.cuerpo.y += 0.018 * Math.max(0, Math.sin(s * 9)) * Math.exp(-s * 1.8);
+    if (sal > 0.02) { M.brazoD.mano.x -= 0.014 * o; M.brazoD.dedos.x -= 0.40 * o; } else brazo(M.brazoD, -1, [0.165, 0.335 + (sienta ? 0.03 : 0), sienta ? 0.12 : 0.05], [0.05, -0.97, 0.18], [0.95, 0.05, 0.1], MANO.suelta, [0.5, -0.2, -0.9]);
+    const mira = s > 3.1 && s < 4.3 ? 1 : 0; M.cabeza.y += 0.42 * mira - 0.10 * (s > 4.3 ? 1 : 0); M.cabeza.z += s > 4.3 ? 0.10 : 0; M.cara.miraX = 0.5 * mira; M.cara.miraY = 0.1; const rie = s > 4.5 && s < 5.9; if (rie) { M.cuerpo.y += 0.008 * Math.abs(Math.sin(s * 9)); pon(M.cara, { ancho: 3.0, abre: 1.7, curva: 1.6, feliz: 0.35, cejaI: 1.2, cejaD: 1.2 }); } };
+  const actor = crearActor(al, { sigue: () => ({ nombre: "vive", dura: 1e9 }), vive }, { semilla: 3 + i });
   al.poner(P); if (al.mallas.lentes || Pe.extras?.includes("goggles")) al.uniformes.uRasgos.value.z = 0;
   let silla = null; if (sienta) {      // su silla, la misma del vestidor
     const neg = "#2f3947", az = "#3D7DE0", metal = "#b9c6d3", rueda = (x) => [pinta(new THREE.TorusGeometry(0.158, 0.011, 12, 48).rotateY(Math.PI / 2).translate(x, 0.165, -0.035), neg), pinta(new THREE.TorusGeometry(0.128, 0.0045, 8, 40).rotateY(Math.PI / 2).translate(x * 1.09, 0.165, -0.035), metal), ...Array.from({ length: 9 }, (_, k) => { const a = k * Math.PI * 2 / 9; return palo(V(x, 0.165, -0.035), V(x, 0.165 + 0.155 * Math.sin(a), -0.035 + 0.155 * Math.cos(a)), 0.0028, metal); })];
     const F = [...rueda(0.158), ...rueda(-0.158), caja(0, 0.236, 0, 0.25, 0.026, 0.2, az), caja(0, 0.37, -0.118, 0.24, 0.2, 0.018, az), ...[1, -1].flatMap((s) => [palo(V(s * 0.125, 0.24, -0.118), V(s * 0.125, 0.5, -0.13), 0.008, metal, 12), palo(V(s * 0.125, 0.5, -0.13), V(s * 0.125, 0.505, -0.18), 0.011, neg, 12), palo(V(s * 0.11, 0.236, 0.1), V(s * 0.075, 0.05, 0.19), 0.007, metal, 12), caja(s * 0.06, 0.042, 0.2, 0.09, 0.012, 0.09, neg)])];
     silla = new THREE.Mesh(mergeGeometries(F), new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.1, clearcoat: 0.3 })); silla.castShadow = silla.receiveShadow = true; g.add(silla); }
-  L.push({ id, g, al, x: todos ? [-1.02, -0.35, 0.35, 1.04][i] : 0, giro: todos ? [0.3, 0.12, -0.12, -0.38][i] : sienta ? 0.55 : 0.30, viste: Object.fromEntries(Object.keys(ASPECTOS).map((k) => [k, crearAspecto(al, k, luz)])) });
+  L.push({ id, g, al, actor, x: todos ? [-1.02, -0.35, 0.35, 1.04][i] : 0, giro: todos ? [0.3, 0.12, -0.12, -0.38][i] : sienta ? 0.55 : 0.30, viste: Object.fromEntries(Object.keys(ASPECTOS).map((k) => [k, crearAspecto(al, k, luz)])) });
   g.position.x = L.at(-1).x;
 }
 
@@ -45,18 +52,24 @@ const VISTA = { cuerpo: { mira: V(-0.02, 0.485, 0), alto: 1.1, ancho: 0.60 }, ca
 function huecos() {
   const W = innerWidth, H = innerHeight, K = Object.keys(ASPECTOS).filter((k) => !solo || k === solo), n = K.length, S = []; letras.replaceChildren();
   K.forEach((k, i) => { const pone = (x, y) => { const p = document.createElement("p"); p.innerHTML = `<b>${"ABC"[ASPECTOS[k].n]}</b>`; p.append(ASPECTOS[k].nombre); p.style.left = x + "px"; p.style.top = y + "px"; letras.append(p); };
-    if (todos) { const h = H / n; S.push([k, "todos", 0, i * h, W, h]); pone(W > H ? 110 : 66, i * h + 12); }
+    if (una) { const c = Math.round(W / n); S.push([k, una, i * c, 0, c, H]); pone((i + 0.5) * c, 14); }
+    else if (todos) { const h = H / n; S.push([k, "todos", 0, i * h, W, h]); pone(W > H ? 110 : 66, i * h + 12); }
     else if (W < H) { const h = Math.round(H / n), a = Math.round(W * 0.44); S.push([k, "cuerpo", 0, i * h, a, h], [k, "cara", a, i * h, W - a, h]); pone(64, i * h + 10); }
     else { const c = Math.round(W / n), m = Math.round(H * 0.56); S.push([k, "cuerpo", i * c, 0, c, m], [k, "cara", i * c, m, c, H - m]); pone((i + 0.5) * c, 12); } }); return S;
 }
+// a pantalla completa y en vertical el acercamiento va por el ancho de la cabeza; «cerca» (0 a 1) lleva la cámara del cuerpo a la cara
+const ENTERA = { cuerpo: { mira: V(-0.02, 0.50, 0), alto: 1.2, ancho: 0.62 }, cara: { mira: V(-0.005, 0.715, 0), alto: 0.60, ancho: 0.39 } }; let cerca = null, giraMas = 0;
+const encuadra = (v) => { if (!una) return v === "cuerpo" && innerWidth < innerHeight ? { mira: V(-0.02, 0.555, 0), alto: 1.27, ancho: 0.60 } : VISTA[v]; const k = cerca ?? (v === "cara" ? 1 : 0), a = ENTERA.cuerpo, b = ENTERA.cara; return { mira: a.mira.clone().lerp(b.mira, k), alto: a.alto + (b.alto - a.alto) * k, ancho: a.ancho + (b.ancho - a.ancho) * k }; };
 let S = []; function pintaTodo() {
-  const H = innerHeight; for (const l of L) l.g.rotation.y = l.giro + vuelta;
+  const H = innerHeight; for (const l of L) l.g.rotation.y = l.giro + vuelta + giraMas;
   let antes = null; for (const [k, v, x, y, w, h] of S) {
     if (k !== antes) { for (const l of L) l.viste[k](); renderer.shadowMap.needsUpdate = true; antes = k; }
-    const { mira, alto, ancho } = v === "cuerpo" && innerWidth < innerHeight ? { mira: V(-0.02, 0.555, 0), alto: 1.27, ancho: 0.60 } : VISTA[v], t = Math.tan(cam.fov * Math.PI / 360), al = Math.max(alto, ancho * h / w); cam.aspect = w / h; cam.position.set(mira.x, mira.y + 0.045 * al / t, mira.z + al / 2 / t + 0.15); cam.lookAt(mira); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); luz.uSolV.value.copy(SOL).transformDirection(cam.matrixWorldInverse);
+    const { mira, alto, ancho } = encuadra(v), t = Math.tan(cam.fov * Math.PI / 360), al = Math.max(alto, ancho * h / w); cam.aspect = w / h; cam.position.set(mira.x, mira.y + 0.045 * al / t, mira.z + al / 2 / t + 0.15); cam.lookAt(mira); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); luz.uSolV.value.copy(SOL).transformDirection(cam.matrixWorldInverse);
     renderer.setViewport(x, H - y - h, w, h); renderer.setScissor(x, H - y - h, w, h); renderer.render(escena, cam);
   }
 }
 function mide() { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2.5)); renderer.setSize(innerWidth, innerHeight, false); S = huecos(); pintaTodo(); }
 addEventListener("resize", mide); let x0 = null; lienzo.onpointerdown = (e) => { x0 = e.clientX; lienzo.setPointerCapture(e.pointerId); }; lienzo.onpointermove = (e) => { if (x0 === null) return; vuelta += (e.clientX - x0) * 0.01; x0 = e.clientX; requestAnimationFrame(pintaTodo); }; lienzo.onpointerup = lienzo.onpointercancel = () => { x0 = null; };
-mide(); await document.fonts?.ready; mide(); /** @type {any} */ (window).__aspectos = { gira(a) { vuelta = a; pintaTodo(); }, info: renderer.info, L };
+mide(); await document.fonts?.ready; mide(); /** @type {any} */ (window).__aspectos = { gira(a) { vuelta = a; pintaTodo(); },
+  /** Un cuadro del movimiento: el segundo t, avanzando dt. Siempre sale igual, así las tres texturas se comparan en el mismo instante. */
+  cuadro(t, dt) { for (const l of L) { l.g.updateMatrixWorld(true); l.actor.avanzar(dt, null); } giraMas = -0.75 * Math.sin(Math.min(1, Math.max(0, (t - 0.3) / 2.6)) * Math.PI) - 0.22 * Math.sin(Math.max(0, t - 3.4) * 0.9); const k = Math.min(1, Math.max(0, (t - 2.7) / 1.1)); cerca = k * k * (3 - 2 * k); pintaTodo(); }, info: renderer.info, L };
