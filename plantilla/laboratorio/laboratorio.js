@@ -1,6 +1,7 @@
 // El laboratorio: la llegada por el salón y la cartelera donde se eligen los temas.
 import { cargarTemas, buscar } from "./datos.js";
 import { crearOrilla } from "./orillas.js";
+import { crearToma } from "./toma.js";
 
 const $ = (id) => document.getElementById(id), lab = $("lab"), url = new URLSearchParams(location.search), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, vertical = matchMedia("(orientation: portrait)"), P = new URL("../", import.meta.url).href;
 const el = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }, boton = (clase, texto, hace) => { const b = el("button", clase, texto); b.type = "button"; b.onclick = hace; return b; };
@@ -22,14 +23,7 @@ let maestro = url.has("maestro") || guarda.lee("amoxtli-maestro") === "1", tema 
 
 // ---------------------------------------------------------------- lo que se ve
 const orilla = crearOrilla($("orilla"), { quieto }); let capa = null;
-/** Un clip que se repite sin que se note el salto: dos copias que se relevan. */
-function toma(nombre) {
-  const c = el("div", "capa"); if (quieto) { const i = el("img"); i.src = clip(nombre) + ".webp"; i.alt = ""; c.append(i); return c; }
-  const uno = () => { const v = el("video"); v.muted = v.playsInline = true; v.preload = "auto"; v.src = clip(nombre) + ".mp4"; v.setAttribute("aria-hidden", "true"); c.append(v); return v; };
-  let v = uno(), w = null; v.poster = clip(nombre) + ".webp"; v.className = "va"; v.play().catch(() => {}); c.anda = () => v.play().catch(() => {});
-  const vigila = () => { if (!c.isConnected) return; const fin = v.duration || 1e9; if (v.currentTime > fin - 1.6 && !w) w = uno(); if (w && v.currentTime > fin - 0.6 && !w.className) { w.className = "va"; v.className = "no"; w.play().catch(() => {}); const viejo = v; v = w; setTimeout(() => { viejo.removeAttribute("src"); viejo.load(); viejo.remove(); w = null; }, 560); } requestAnimationFrame(vigila); };
-  setTimeout(vigila); return c;
-}
+const toma = (nombre) => crearToma(clip(nombre), { quieto });
 function poner(c) { const antes = capa; capa = c; $("escena").append(c); void c.offsetWidth; c.classList.add("puesta"); if (antes) setTimeout(() => { antes.querySelectorAll("video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); }); antes.remove(); }, quieto ? 0 : 560); }
 
 function letrero(t) {

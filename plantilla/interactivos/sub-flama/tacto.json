@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "pieza": "sub-flama",
+  "nota": "Prototipo. entrar: 0 afuera, 100 dentro del cono; la página lo lleva al final cuando se suelta a medio camino. gas: % de la llave, con fricción completa: se queda donde se suelta. No baja de 15: ahí Ollin la sigue dando azul y no se apaga.",
+  "inventario": [],
+  "objetos": {},
+  "controles": [
+    { "id": "entrar", "tipo": "desliza", "min": 0, "max": 100, "topes": "duros", "friccion": 1 },
+    { "id": "gas", "tipo": "giro", "min": 15, "max": 100, "valor": 62, "topes": "duros", "friccion": 1 }
+  ]
+}

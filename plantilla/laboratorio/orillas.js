@@ -109,7 +109,7 @@ export const PIELES = {
 };
 
 export function crearOrilla(lienzo, { quieto = false } = {}) {
-  const c = lienzo.getContext("2d"), N = 72, h = new Float32Array(N), v = new Float32Array(N), k = new Float32Array(N), AIRE = 190; let piel = null, W = 1, H = 1, e = 1, arriba = 0, antes = 0, raf = 0, sola = 2.5, dedo = null;
+  const c = lienzo.getContext("2d"), N = 72, h = new Float32Array(N), v = new Float32Array(N), k = new Float32Array(N), AIRE = 190; let piel = null, meta = null, W = 1, H = 1, e = 1, arriba = 0, antes = 0, raf = 0, sola = 2.5, dedo = null;
   const lee = (A) => (x) => { const p = tope(x / W, 0, 0.9999) * (N - 1), i = p | 0; return mezcla(A[i], A[i + 1], p - i); }, E = { W, H, e, y: 0, T: 0, alto: lee(h), calor: lee(k), lado: (x) => (lee(h)(x + 12) - lee(h)(x - 12)) * 1.6 };
   function empuja(x, f, calor = 0) { const m = x / W * (N - 1), a = Math.max(2.2, 34 * e / (W / N)); for (let i = 0; i < N; i++) { const g = Math.exp(-((i - m) ** 2) / (2 * a * a)); v[i] += f * g; k[i] = Math.min(1, k[i] + calor * g); } }
   function paso(dt) { E.T += dt; const K = piel.tension; for (let r = 0; r < 2; r++) { const q = dt / 2; for (let i = 0; i < N; i++) v[i] += (K * ((h[i - 1] ?? h[i]) + (h[i + 1] ?? h[i]) - 2 * h[i]) - 16 * h[i] - piel.freno * v[i]) * q; for (let i = 0; i < N; i++) { h[i] = tope(h[i] + v[i] * q, -34 * e, 34 * e); } } for (let i = 0; i < N; i++) k[i] *= Math.exp(-dt * 0.9);
@@ -117,11 +117,13 @@ export function crearOrilla(lienzo, { quieto = false } = {}) {
   function pinta() { c.setTransform(lienzo.width / W, 0, 0, lienzo.height / H, 0, 0); c.clearRect(0, 0, W, H); piel.dibuja(c, E); }
   function cuadro(ms) { raf = requestAnimationFrame(cuadro); if (!piel || document.hidden) { antes = ms; return; } const dt = Math.min((ms - antes) / 1000, 0.05); antes = ms; if (dt > 0) { paso(dt); pinta(); } }
   const yo = {
-    /** arriba: a qué altura de la pantalla va el horizonte, en px */
-    medir(o) { arriba = o.arriba; e = o.e; const y = Math.max(0, arriba - AIRE * e), d = Math.min(devicePixelRatio || 1, 2, 1400 / innerWidth + 0.6); W = innerWidth; H = innerHeight - y; Object.assign(E, { W, H, e, y: arriba - y }); lienzo.style.height = H + "px"; const w = Math.round(W * d), q = Math.round(H * d); if (lienzo.width !== w || lienzo.height !== q) { lienzo.width = w; lienzo.height = q; } if (piel) pinta(); },
-    poner(n) { const nueva = PIELES[n]; if (nueva === piel) return; if (!piel || quieto) { piel = nueva; pinta(); if (!quieto && !raf) raf = requestAnimationFrame(cuadro); return; } lienzo.classList.add("cambia"); setTimeout(() => { piel = nueva; k.fill(0); lienzo.classList.remove("cambia"); empuja(W / 2, 150 * e, 0.4); }, 280); },
+    /** arriba: a qué altura de la pantalla va el horizonte, en px · alto: hasta dónde llega (si no se dice, la pantalla) */
+    medir(o) { arriba = o.arriba; e = o.e; const y = Math.max(0, arriba - AIRE * e), d = Math.min(devicePixelRatio || 1, 2, 1400 / innerWidth + 0.6); W = innerWidth; H = (o.alto || innerHeight) - y; Object.assign(E, { W, H, e, y: arriba - y }); lienzo.style.height = H + "px"; const w = Math.round(W * d), q = Math.round(H * d); if (lienzo.width !== w || lienzo.height !== q) { lienzo.width = w; lienzo.height = q; } if (piel) pinta(); },
+    poner(n) { const nueva = PIELES[n]; if (nueva === meta) return; meta = nueva; if (!piel || quieto) { piel = nueva; pinta(); if (!quieto && !raf) raf = requestAnimationFrame(cuadro); return; } lienzo.classList.add("cambia"); setTimeout(() => { piel = meta; k.fill(0); lienzo.classList.remove("cambia"); empuja(W / 2, 150 * e, 0.4); }, 280); },
     toca(x, y, dy) { if (quieto || !piel) return; const cerca = tope(1.25 - Math.abs(y - arriba) / (170 * e)); if (!cerca) { dedo = null; return; } empuja(x, tope(dy, -14, 14) * 9 * e * cerca + (dedo == null ? 0 : tope(x - dedo, -20, 20) * 1.5 * e * cerca), 0.22 * cerca); dedo = x; },
     paso: (dt) => { paso(dt); pinta(); },
+    /** mientras no se ve, no gasta */
+    anda(si) { if (quieto || !piel || si === !!raf) return; if (si) { antes = performance.now(); raf = requestAnimationFrame(cuadro); } else { cancelAnimationFrame(raf); raf = 0; } },
   };
   return yo;
 }

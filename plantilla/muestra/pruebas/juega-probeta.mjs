@@ -1,7 +1,7 @@
 // Juega la práctica de la probeta completa, con el dedo, dentro del marco de la muestra. La llama captura-muestra.mjs (paso «juega»).
 /** A: probador · foto(nombre) guarda lo que se ve · dice(...) escribe en el registro */
 export async function juega(A, foto, dice) {
-  const M = 'document.querySelector("#practica iframe")', js = async (x) => JSON.parse(await A.evalua(`JSON.stringify(${M}.contentWindow.eval(${JSON.stringify(x)}))`)), V = "__pieza.motores.Tlahcuilo", paso = () => js("__pieza.motores.Tlamatini.id");
+  const M = 'document.querySelector("#practica iframe.va")', js = async (x) => JSON.parse(await A.evalua(`JSON.stringify(${M}.contentWindow.eval(${JSON.stringify(x)}))`)), V = "__pieza.motores.Tlahcuilo", paso = () => js("__pieza.motores.Tlamatini.id");
   const [mx, my] = JSON.parse(await A.evalua(`(()=>{const r=${M}.getBoundingClientRect();return JSON.stringify([r.left,r.top])})()`)), dedo = (q, x, y) => A.puntero(q, x + mx, y + my);
   const llega = async (id) => { for (let i = 0; i < 90; i++) { if ((await paso()) === id) return; await A.w(100); } throw new Error(`se atora: esperaba «${id}» y está en «${await paso()}»`); };
   const medio = (s) => js(`(()=>{const r=document.querySelector("${s}").getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,document.querySelector("${s}").hidden?0:r.width]})()`), sigue = async (id) => { const [x, y] = await medio("#sigue"); await dedo("abajo", x, y); await A.w(60); await dedo("arriba", x, y); await llega(id); await A.w(1400); };

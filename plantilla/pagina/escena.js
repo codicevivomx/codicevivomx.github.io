@@ -153,8 +153,9 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
       if (A.ligero) { const tapado = !!A.manta && !A.manta.asoma, lejos = viaje.lejos || (viaje.p > 0.1 && !!A.manta && !A.manta.puesta); A.ligero.visible = lejos && s > 3 && (!tapado || !!A.def.manta.asoman); A.caja.visible = !lejos || s <= 3; if (A.def.id === "estereoscopio") for (const o of A.ligero.tinta) o.visible = viaje.p < 0.34; if (A.def.manta?.asoman) A.ligero.partes.balanza_soporte_platillo.visible = !tapado; }      // de lejos, el modelo ligero; lo que alguien destapó, desde la primera lámpara: con todo a la vista el estante pasaba del tope. Por lo mismo el estereoscopio llega al salón sin tinta: ahí no alcanza un píxel
       const st = T - A.toque, salto = brinco(st); let hunde = 0;
       if (A.maqueta) A.maqueta.filo.visible = !viaje.lejos;      // de lejos su tinta no llega a medio píxel
+      const tapada = A.manta && !A.manta.asoma;      // como los demás: lo que tapa la manta no se dibuja. La plataforma sube antes de que la tela se levante y la atravesaba un cuadro
       if (A.maqueta) for (const P of A.piezas) {
-        const t = s - P.t; P.escala = A.maqueta.obra[P.i] = t > 0 ? asienta(t, P.masa) : 0; hunde += golpe(t - mezcla(0.2, 0.3, P.masa), P.masa) * 0.5;
+        const t = s - P.t; P.escala = t > 0 ? asienta(t, P.masa) : 0; A.maqueta.obra[P.i] = tapada ? 0 : P.escala; hunde += golpe(t - mezcla(0.2, 0.3, P.masa), P.masa) * 0.5;
         if (t > 0.18 && !P.trono) { P.trono = true; alTronar?.(P.masa, A.i, !!A.manta?.puesta, true); }
       } else
       for (const P of A.piezas) {

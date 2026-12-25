@@ -7,7 +7,7 @@ export const FOTO = {
   orilla: 1.02,                                      // la foto recortada llega 2 % más allá del círculo
   credito: "Foto: Trương Minh Khải · CC BY 4.0",
 };
-export const PROFUNDO_UM = 46;                       // grosor de la célula, de arriba abajo — verificar (la foto no lo dice)
+export const PROFUNDO_UM = 46;                       // grosor de la célula, de arriba abajo — SUPUESTO: no hay fuente (Gato, 24 dic). No se le dice al alumno como dato
 
 const CELULAS = {
   A: { color: 1, puntos: [195, 567, 225, 565, 255, 580, 300, 608, 350, 640, 400, 672, 440, 690, 465, 713, 490, 722, 512, 722, 517, 745, 540, 770, 575, 793, 605, 812, 618, 826, 605, 850, 597, 882, 570, 875, 540, 858, 480, 838, 440, 825, 420, 805, 380, 775, 330, 742, 280, 715, 235, 697, 205, 675, 183, 650, 170, 630, 175, 600] },
@@ -48,5 +48,6 @@ export const FUENTES = [
   ["El citoplasma en red, pegado a la membrana", "Reuzeau y otros (1997), Protoplasma 199: 173. Leído: el resumen. Aquí la red se dibuja más gruesa de lo que es.", "https://doi.org/10.1007/BF01294505"],
   ["Los cordones que la cruzan", "Oparka y otros (1990), Planta 180: 555. Leído: el resumen.", "https://doi.org/10.1007/BF02411454"],
   ["Los hilos entre membrana y pared", "Lang-Pauluzzi (2000), Journal of Microscopy 198: 188. Leído: el resumen.", "https://doi.org/10.1046/j.1365-2818.2000.00677.x"],
+  ["El pepino con sal pierde agua", "Li, Rizzo y Yang (2021), The Expedition 11, trabajo de estudiantes de la Universidad de Columbia Británica: rebanadas de pepino 24 h en agua con distinta sal.", "https://ojs.library.ubc.ca/index.php/expedition/article/view/196119"],
   ["Las fibras cruzadas de la pared", "Zhang y otros (2016), The Plant Journal 85. Leído: el resumen.", "https://doi.org/10.1111/tpj.13102"],
 ];

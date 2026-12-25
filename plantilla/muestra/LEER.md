@@ -4,10 +4,10 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 
 | Parte | Estado |
 |---|---|
-| Portada aprobada, tal cual | vista en Chrome a 360, 433, 1366 y 1920; **por aprobar** |
-| Tlacuache, la curiosidad | vista igual; el dibujo es un **boceto** y va a cambiar |
-| «Cómo funciona», con la probeta de verdad | vista igual, con la práctica jugada completa adentro; **por aprobar** |
-| Laboratorio, En camino, Para maestros | falta: después del visto bueno de lo de arriba |
+| Portada aprobada, tal cual | **visto bueno de Gato** (25 dic) |
+| Tlacuache, la curiosidad | **visto bueno, como boceto**: el dibujo va a cambiar |
+| «Cómo funciona», con la probeta de verdad | **visto bueno**; el último paso ahora dice «Entrar a la célula» y la abre |
+| Laboratorio, En camino, Para maestros | escritas; **sin ver** |
 
 ## Cómo está hecha
 
@@ -16,6 +16,10 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 - «Cómo funciona» es una sola toma (`clips/probeta-cel.mp4`, `-pc.mp4`) que avanza al bajar. Se graba con `fuentes/graba-probeta.mjs`, jugando la probeta de E con un dedo. Si E cambia la pieza, se vuelve a grabar.
 - El salón de la portada se prende poco a poco al bajar (`aLaLuz`, en `../pagina/salon.js`): muebles, alumnos, vidrio y grabados nacen con la misma luz. Es el único cambio a la portada aprobada, junto con la hoja del salón, que sube entera.
 - Los fundidos tardan al menos 0.2 s: si un cuadro se traba, la luz no brinca. El dibujo del tlacuache se pinta una vez, invisible, mientras se ve la portada (`tibia`).
+- Las carteleras (`.carteles`) usan lo mismo que `../laboratorio/`: sus clips, su orilla viva (`orillas.js`) y su toma sin brinco (`toma.js`). Una cartelera nueva es un `<li>` en `partes.html`; si se abre, un renglón en `PRACTICAS` (`muestra.js`).
+- De dónde viene cada práctica: probeta `40658164` (E), célula `a257a190` y canal `e000204a` (B), flama `e46ea1d7` (C). Son copias tal cual: si algo falla, se avisa a su chat y se vuelve a traer.
+- Un solo toque para entrar: la página toca por el alumno el «Empezar» de la célula y del canal, y abre directo el minijuego de la flama. Al cerrarlo se regresa a la cartelera.
+- Un solo botón de regresar: mientras la práctica enseña el suyo (salir de la célula, salir del agua), el de la página se quita (`acompaña`).
 - El botón abre la práctica completa en un marco: lo de atrás se queda hasta que la práctica ya se ve, y al regresar se vuelve al mismo lugar y el clip sigue donde iba.
 - La práctica se carga **escondida** (`prepara`) mientras se ven los pasos: la primera vez, el agua tarda más de 20 s en prepararse y su aviso tapaba un botón.
 - En celular el clip se encoge lo necesario (`--alto`) para que la piedra quepa entera entre el texto y el botón.
@@ -24,12 +28,11 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 
 Reemplaza `clips/tlacuache.webp` y `clips/tlacuache.mp4` con el mismo nombre. Si solo hay imagen, quita `data-clip` en `partes.html` y corre `arma.mjs`. Al llegar el definitivo, quita también el letrero «Boceto». La flama del boceto traía recortes cuadrados: `fuentes/anima-tlacuache.mjs` la borró y puso una calculada.
 
-## Sin fuente
+## Fuente del tlacuache
 
-«En varios pueblos de México se cuenta que un tlacuache fue por el fuego y lo compartió»: **verificar** antes de mostrarlo a alumnos. Candidatas, encontradas por búsqueda y **aún sin leer**: Alfredo López Austin, *Los mitos del tlacuache* (UNAM); *Revista Digital Universitaria* de la UNAM, vol. 25 núm. 3 (dice que el relato cambia según el lugar o el pueblo); cuaderno del tlacuache de la CNDH (`hist.cndh.org.mx`, `tlacuache_esp.pdf`), donde lo lleva en la cola, como en el dibujo. En la versión wixárika lo lleva en la bolsa: no mezclarlas.
+«En varios pueblos de México se cuenta que un tlacuache fue por el fuego y lo compartió»: **confirmada**. Suplemento cultural *El Tlacuache*, núm. 984, Centro INAH Morelos, 2021, **página 3**, que transcribe un fragmento de «Las andanzas de un marsupial», en *Los mitos del tlacuache*, de Alfredo López Austin (`inah.gob.mx/images/suplementos/20210701_tlacuache_984.pdf`). Dice que el mito está muy extendido y cambia de un lugar a otro, que el tlacuache va hasta la hoguera, enciende su cola o esconde la brasa en su bolsa, y que reparte el fuego. También dice que no siempre es un tlacuache ni siempre acaba así: por eso la frase es «en varios pueblos» y no «en México». La línea que ve el público está al final de «Para maestros».
 
 ## Atajos conocidos
 
-- Al armarse la portada, la pirámide atraviesa la manta rosa durante un cuadro. Viene de la portada aprobada: no se tocó.
-- «Entrar al laboratorio» baja a «Cómo funciona» mientras no exista la parte de las carteleras.
-- Las entradas Célula, Flama y Tenochtitlan de la portada abren lo mismo que en la portada de siempre.
+- Los tres letreros de «Para maestros» y los de «En camino» son texto en `partes.html`: si cambia el catálogo, se cambian a mano.
+- «Volver» de la flama queda arriba a la derecha (así viene en `kit/minijuego.css`, de D). Ya se les pidió a D y a C pasarlo a la izquierda.

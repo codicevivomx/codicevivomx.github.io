@@ -1,0 +1,18 @@
+// Un clip de los primeros 20 segundos, cuadro por cuadro y con toques reales de Chrome; el dedo se dibuja encima.
+//   CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "grabar-canal" "node plantilla/interactivos/el-canal/pruebas/grabar-canal.mjs <carpeta> [433] [cuadros por segundo] [calidad]"
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
+const RAIZ = fileURLToPath(new URL("../../../", import.meta.url)), SAL = process.argv[2], n = Number(process.argv[3] || 433), FPS = Number(process.argv[4] || 20), CALIDAD = process.argv[5] || "alta";
+const [ancho, alto, dpr, movil] = { 360: [360, 640, 2, true], 433: [433, 936, 1.5, true], 1366: [1366, 768, 1, false], 1920: [1920, 1080, 1, false] }[n], dir = `${SAL}/canal-${n}`; mkdirSync(dir, { recursive: true });
+const A = await arrancar({ raiz: RAIZ, salida: SAL, puerto: 8076, gpu: true }); let k = 0, dedo = null;
+await A.abrir(`interactivos/el-canal/index.html?captura=1&calidad=${CALIDAD}`, { ancho, alto, dpr, movil, listo: "!!window.__canal" }); await A.evalua("__canal.empezar().then(()=>{document.getElementById('fija').hidden=true;const d=document.createElement('i');d.id='dedo-p';d.style.cssText='position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;background:#ffffff59;box-shadow:0 0 0 3px #fff,0 0 12px #000a;pointer-events:none;z-index:9;display:none';document.body.append(d);return true})");
+const cuadro = async () => { await A.evalua(`(()=>{__canal.paso(${1 / FPS});const d=document.getElementById("dedo-p"),q=${JSON.stringify(dedo)};d.style.display=q?"":"none";if(q)d.style.transform="translate("+q[0]+"px,"+q[1]+"px)";return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))})()`); const r = await A.cdp("Page.captureScreenshot", { format: "jpeg", quality: 88 }); writeFileSync(`${dir}/${String(k++).padStart(4, "0")}.jpg`, Buffer.from(r.result.data, "base64")); };
+const deja = async (s) => { for (let i = 0; i < s * FPS; i++) await cuadro(); }, manda = (tipo) => A.cdp("Input.dispatchTouchEvent", { type: tipo, touchPoints: tipo === "touchEnd" ? [] : [{ x: dedo[0], y: dedo[1], id: 0 }] }), estado = async () => JSON.parse(await A.evalua("JSON.stringify(__canal.estado())"));
+const arrastra = async (x, y, dx, dy, s) => { const m = Math.round(s * FPS); dedo = [x, y]; await manda("touchStart"); for (let i = 1; i <= m; i++) { dedo = [x + (dx * i) / m, y + (dy * i) / m]; await manda("touchMove"); await cuadro(); } await manda("touchEnd"); dedo = null; };
+await deja(1.6); await arrastra(ancho / 2, alto * 0.3, 0, alto * 0.32, 0.9); for (let i = 0; i < 24 && (await estado()).etapa !== "busca"; i++) await deja(0.5);
+await deja(1.2); await arrastra(ancho * 0.35, alto * 0.4, ancho * 0.28, alto * 0.03, 0.8); await deja(0.6); await arrastra(ancho * 0.65, alto * 0.42, -ancho * 0.36, 0, 0.9); await deja(0.4);
+if ((await estado()).etapa === "busca") { const [x, y] = await A.evalua("__canal.donde()"); dedo = [x, y]; await manda("touchStart"); await cuadro(); await cuadro(); await manda("touchEnd"); dedo = null; } await deja(7.5);
+console.log(k, "cuadros", JSON.stringify(await estado()).slice(0, 240)); const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", `${dir}/%04d.jpg`, "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "21", "-movflags", "+faststart", `${SAL}/canal-${n}.mp4`]); if (r.status) console.log(String(r.stderr));
+if (A.consola.length) console.log("consola:", A.consola.slice(0, 6).join(" | ")); await A.cerrar();

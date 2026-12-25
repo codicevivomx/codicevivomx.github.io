@@ -8,9 +8,10 @@
   radial-gradient(1.4px 1.4px at 12% 9%, #fffc, #fff0), radial-gradient(1px 1px at 27% 22%, #fff9, #fff0), radial-gradient(1.2px 1.2px at 41% 6%, #fffa, #fff0), radial-gradient(1px 1px at 58% 17%, #fff8, #fff0), radial-gradient(1.6px 1.6px at 73% 8%, #fffc, #fff0), radial-gradient(1px 1px at 88% 24%, #fff9, #fff0),
   radial-gradient(1px 1px at 6% 34%, #fff7, #fff0), radial-gradient(1.3px 1.3px at 66% 31%, #fff9, #fff0), radial-gradient(1px 1px at 94% 43%, #fff8, #fff0), radial-gradient(1px 1px at 81% 57%, #fff6, #fff0), radial-gradient(1.2px 1.2px at 52% 41%, #fff7, #fff0),
   linear-gradient(#0b1024, #1b2340 46%, #17203a 74%, #0c1018); }
+.alba { background: linear-gradient(#0a1428, #122a52 52%, #1f4f8f 88%, #2a62a8); }
 .agua { background: radial-gradient(90vmax 70vmax at 60% 62%, #10243a, #0a1220 70%); }
 
-.acto { position: relative; z-index: 2; margin-top: calc(-100lvh - var(--funde)); height: calc(100lvh + 3 * var(--funde)); pointer-events: none; } .acto.ultimo { height: calc(100lvh + var(--funde) + 5 * 90lvh); }
+.acto { position: relative; z-index: 2; margin-top: calc(-100lvh - var(--funde)); height: calc(100lvh + 3 * var(--funde)); pointer-events: none; } .acto.pasos { height: calc(100lvh + 2 * var(--funde) + var(--pasos) * 90lvh); } .acto.ultimo { height: calc(100lvh + var(--funde)); }
 .fija { position: sticky; top: 0; height: 100lvh; overflow: hidden; opacity: var(--v, 0); transition: opacity .2s linear, visibility 0s; } .fija.lejos { visibility: hidden; transition-delay: 0s, .2s; }      /* el .2s: si un cuadro tarda, no se ve un brinco */
 .fija.tibia { position: fixed; inset: 0; visibility: visible; opacity: .004; transition: none; }
 .capa2 { position: relative; height: max(100svh, 540px); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: calc(76px + env(safe-area-inset-top)) var(--aire) max(18px, env(safe-area-inset-bottom)); color: #fff; }
@@ -28,18 +29,37 @@
   -webkit-mask: linear-gradient(90deg, #0000, #0002 3%, #0009 7%, #000 12%, #000 88%, #0009 93%, #0002 97%, #0000), linear-gradient(#0000 var(--t), #0003 calc(var(--t) + 9px), #000b calc(var(--t) + 25px), #000 calc(var(--t) + 38px), #000 86%, #0000 98%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000, #0002 3%, #0009 7%, #000 12%, #000 88%, #0009 93%, #0002 97%, #0000), linear-gradient(#0000 var(--t), #0003 calc(var(--t) + 9px), #000b calc(var(--t) + 25px), #000 calc(var(--t) + 38px), #000 86%, #0000 98%); mask-composite: intersect; } .dentro { object-position: 50% 50%; -webkit-mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); }
 #como h2 { font-size: 19px; letter-spacing: -.01em; font-weight: 650; color: #cfe0ff; }
 .tramos { display: flex; gap: 6px; margin: 10px 0 14px; } .tramos i { flex: 1; height: 4px; border-radius: 4px; background: #ffffff38; transition: background-color .4s; } .tramos i.ya { background: #fff; }
-.dice ol { display: grid; margin: 0; padding: 0; list-style: none; } .dice li { grid-area: 1 / 1; opacity: 0; translate: 0 10px; transition: opacity .25s, translate .45s var(--suave); } .dice li.puesto { opacity: 1; translate: 0 0; transition-delay: .2s; }
+.acto :is(ol, ul) { display: grid; margin: 0; padding: 0; list-style: none; } .acto ol > li { grid-area: 1 / 1; opacity: 0; translate: 0 10px; transition: opacity .25s, translate .45s var(--suave); } .acto ol > li.puesto { opacity: 1; translate: 0 0; transition-delay: .2s; }
 .dice h3 { font-weight: 750; font-size: clamp(31px, 8.8vw, 40px); line-height: 1.08; letter-spacing: -.03em; } .dice li p { margin-top: 6px; }
-#abre { pointer-events: auto; } .fija[inert] #abre { pointer-events: none; }
+#abre { pointer-events: auto; transition: opacity .2s, scale .2s; } #abre.cambia { opacity: 0; } .fija[inert] * { pointer-events: none !important; }
 #arriba { position: fixed; z-index: 5; left: 12px; top: calc(8px + env(safe-area-inset-top)); animation: aparece .4s; } @keyframes aparece { from { opacity: 0; } }
+
+/* ---------------------------------------------------------------- las carteleras (como en ../laboratorio/): la escena llena la pantalla y su orilla viva la funde con el letrero */
+.carteles { --luz: #b4ecff; } .carteles[data-piel="celula"] { --luz: #ffc2f6; } .carteles[data-piel="flama"] { --luz: #a5e6ff; } .carteles[data-piel="greca"] { --luz: #ffd98a; } .carteles[data-piel="canal"] { --luz: #c6f79a; } .carteles[data-piel="vacunas"] { --luz: #9ff5ea; }
+.escenas, .toma, .toma > * { position: absolute; inset: 0; width: 100%; height: 100%; } .escenas { pointer-events: auto; touch-action: pan-y; } .toma { opacity: 0; transition: opacity .6s; } .toma.puesta { opacity: 1; } .toma > * { object-fit: cover; }
+.toma video { opacity: 0; transition: opacity .55s; } .toma video.va { opacity: 1; }
+.escenas::after { content: ""; position: absolute; inset: 0 0 auto; height: 150px; background: linear-gradient(#0a1220c4, #0a12207a 46%, #0a122000); }
+.orilla { position: absolute; inset: auto 0 0; width: 100%; pointer-events: none; transition: opacity .28s; } .orilla.cambia { opacity: 0; }
+.carteles h2 { position: absolute; left: 72px; top: calc(8px + env(safe-area-inset-top)); color: #fff; font-weight: 750; font-size: 28px; line-height: var(--toque); letter-spacing: -.025em; text-shadow: 0 1px 10px #0a1220; }
+.abajo { position: absolute; inset: auto 0 calc(100lvh - 100svh); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding-bottom: max(16px, env(safe-area-inset-bottom)); color: #fff; transition: opacity .4s; } .abierta :is(.abajo, .carteles h2) { opacity: 0; } .carteles h2 { transition: opacity .4s; }
+.abajo ol { padding: 0 var(--aire); } .abajo li { display: grid; justify-items: start; align-content: start; gap: var(--s1); } .abajo .de { font-size: var(--t-chica); font-weight: 650; color: var(--luz); } .abajo li > p:last-child, .abajo .fila p { color: #e3eaf4; font-size: 18px; line-height: 1.35; }
+.abajo h3 { font-size: clamp(33px, 4.4vw, 78px); font-weight: 780; letter-spacing: -.035em; line-height: 1.05; text-wrap: balance; } .abajo .fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s2); } .abajo li.puesto button { pointer-events: auto; }
+.falta { padding: 6px 14px; margin-bottom: 4px; border-radius: 99px; background: var(--ojo); color: #0d1015; font-weight: 700; font-size: var(--t-chica); }
+.tira { display: flex; gap: var(--s2); padding: 6px var(--aire); overflow-x: auto; scrollbar-width: none; pointer-events: auto; } .tira::-webkit-scrollbar { display: none; }
+.tira button { position: relative; flex: 1 0 calc(76px * var(--e)); max-width: calc(130px * var(--e)); height: calc(68px * var(--e)); padding: 0 8px 6px; border: 0; border-radius: var(--r-chico); display: flex; align-items: end; color: #fff; font-family: inherit; font-weight: 700; font-size: var(--t-chica); line-height: 1.1; text-align: left; cursor: pointer; background: linear-gradient(#0d101500 30%, #0d1015e0 78%), var(--foto) var(--foco, 50% 34%) / cover #1e2530; transition: box-shadow .3s; } .tira button[aria-current="true"] { box-shadow: 0 0 0 3px var(--luz); }
+
+/* ---------------------------------------------------------------- para maestros: amanece y no hay nada más que leer */
+#maestros ul { gap: 16px; margin-top: 20px; } #maestros h3 { font-size: 22px; letter-spacing: -.015em; line-height: 1.2; } #maestros li p { margin-top: 3px; font-size: 18px; } #maestros .cierre { display: grid; gap: 16px; justify-items: start; } #otra { pointer-events: auto; } .fuente { font-size: 14px; line-height: 1.4; color: #d5e2f4; max-width: 46em; }
 
 /* ---------------------------------------------------------------- entrar a una práctica: lo de atrás se queda y la práctica aparece encima, ya lista */
 #velo { position: fixed; inset: 0; z-index: 20; background: #0c1224; opacity: 0; pointer-events: none; transition: opacity .4s; } #velo.puesto { opacity: 1; }
 #practica { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: #fff; overflow: hidden; } #practica::backdrop { background: none; }
 #practica:not([open]) { display: block; visibility: hidden; pointer-events: none; }      /* cerrada pero en su lugar: la práctica se prepara ahí, sin verse */
 #practica iframe, #practica::before { content: ""; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .6s; } #practica::before { background: #0a1220; }
-#practica iframe { top: calc(var(--barra) + env(safe-area-inset-top)); height: calc(100% - var(--barra) - env(safe-area-inset-top)); } #practica.asoma iframe { opacity: .004; transition: none; } #practica.lista iframe, #practica.lista::before { opacity: 1; }
-#regresa { position: absolute; z-index: 2; left: 12px; top: calc(8px + env(safe-area-inset-top)); } #aviso-p { position: absolute; left: 20px; right: 20px; bottom: max(96px, env(safe-area-inset-bottom)); text-align: center; font-weight: 650; text-shadow: 0 1px 8px #0a1220; } .lista #aviso-p { display: none; }
+#practica iframe { top: calc(var(--barra) + env(safe-area-inset-top)); height: calc(100% - var(--barra) - env(safe-area-inset-top)); } #practica.asoma iframe.va { opacity: .004; transition: none; } #practica.lista iframe.va, #practica.lista::before { opacity: 1; }
+/* las que traen su propia escena completa: sin barra, para que no quede raya arriba; la de atrás se funde directo con ella */
+#practica.llena iframe { top: 0; height: 100%; } #practica.llena::before { display: none; } #practica.llena #regresa { top: max(12px, env(safe-area-inset-top)); }
+#regresa { position: absolute; z-index: 2; left: 12px; top: calc(8px + env(safe-area-inset-top)); transition: opacity .25s, scale .2s; } #regresa.fuera { opacity: 0; pointer-events: none; } #aviso-p { position: absolute; left: 20px; right: 20px; bottom: max(96px, env(safe-area-inset-bottom)); text-align: center; font-weight: 650; text-shadow: 0 1px 8px #0a1220; } .lista #aviso-p { display: none; }
 .abierta body { overflow: hidden; } .abierta .capa2 { opacity: 0; } .capa2 { transition: opacity .4s; }
 
 /* ---------------------------------------------------------------- PC y proyector: la escena de un lado y el texto del otro, como en la portada */
@@ -51,12 +71,14 @@
   .dice h2 { font-size: clamp(28px, min(4.6vw, 9vh), 96px); } .dice p, .dice li p { font-size: calc(21px * var(--e)); max-width: 26em; } #como .dice { width: min(40%, 34em); } #como h2 { font-size: calc(20px * var(--e)); } .dice h3 { font-size: clamp(28px, min(4.2vw, 8.5vh), 88px); } #como .capa2 { gap: 34px; }
   .prueba { inset: var(--barra) 0 -2px; width: 100%; translate: none; height: calc(100% - var(--barra) + 2px); aspect-ratio: auto; -webkit-mask: linear-gradient(90deg, #0000 28%, #000 46%, #000 74%, #0000 96%), linear-gradient(#0000, #000 14%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000 28%, #000 46%, #000 74%, #0000 96%), linear-gradient(#0000, #000 14%); mask-composite: intersect; } .dentro { -webkit-mask-image: linear-gradient(90deg, #0000 16%, #000 66%); mask-image: linear-gradient(90deg, #0000 16%, #000 66%); }
   #aviso-p { left: var(--aire); right: auto; bottom: 50%; text-align: left; font-size: calc(21px * var(--e)); }
+  .carteles h2 { left: calc(18px + var(--toque) + 16px); top: 18px; font-size: calc(30px * var(--e)); } .abajo { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-bottom: 26px; } .abajo li > p:last-child, .abajo .fila p { font-size: calc(20px * var(--e)); } .tira { padding-left: 0; } .tira button { flex-basis: calc(116px * var(--e)); height: calc(78px * var(--e)); }
+  #maestros ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 34px; } #maestros h3 { font-size: calc(25px * var(--e)); } #maestros li p { font-size: calc(20px * var(--e)); } #maestros .capa2 { gap: 44px; } .fuente { font-size: calc(15px * var(--e)); }
   #abre { padding-inline: 1.8em; } #arriba, #regresa { left: 18px; }
 }
 @media (min-width: 1700px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax { --e: 1.4; } .acto .boceto { font-size: 20px; } } @media (min-width: 2500px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax { --e: 1.85; } }
 /* cel: el nombre va junto al botón de regresar, para que la piedra quepa entera abajo del texto */
 @media not all and (min-width: 640px) and (min-aspect-ratio: 1/1) { #como .capa2 { padding-top: calc(20px + env(safe-area-inset-top)); } #como h2 { line-height: 24px; padding-left: 50px; } #como .tramos { margin-top: 22px; } }
-@media (prefers-reduced-motion: reduce) { .dice li, .dice li.puesto { translate: 0 0; transition: opacity .2s; } }
+@media (prefers-reduced-motion: reduce) { .acto ol > li, .acto ol > li.puesto { translate: 0 0; transition: opacity .2s; } }
 
 /* la hoja del salón sube entera, con sus esquinas redondas: nada corta el texto a la mitad */
 #hoja-salon { clip-path: none; } #hoja-salon .superficie { translate: 0 max(0%, calc((.985 - var(--p, 0)) * 2000%)); }

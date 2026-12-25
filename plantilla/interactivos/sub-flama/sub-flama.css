@@ -1,0 +1,48 @@
+/* Vive en su propia raíz (shadow): nada de aquí toca a la pieza que abre el minijuego */
+#flama { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: #060912; user-select: none; -webkit-user-select: none; }
+#lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#lienzo:active { cursor: grabbing; }
+#sonido { position: absolute; z-index: 3; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
+
+#columna { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(max(12px, env(safe-area-inset-top)) + var(--toque) + 10px) 16px max(14px, env(safe-area-inset-bottom)); pointer-events: none; }
+#columna::before, #columna::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; }
+#columna::before { top: 0; height: 250px; background: linear-gradient(#04060cf2 58%, #04060c00); }
+#columna::after { bottom: 0; height: 240px; background: linear-gradient(#04060c00, #04060ce6 46%); }
+#columna :is(button, a, input, .desliza) { pointer-events: auto; }
+#dice { text-align: center; text-wrap: balance; }
+h1 { margin: 0; font-size: calc(29px * var(--e)); line-height: 1.1; letter-spacing: -.025em; font-weight: 780; }
+#texto { margin-top: 6px; font-size: calc(20px * var(--e)); font-weight: 560; color: #cfdcf2; }
+#dice.entra > * { animation: entra .5s var(--suave) both; } #dice.entra > :nth-child(2) { animation-delay: .16s; }
+@keyframes entra { from { opacity: 0; transform: translateY(12px); } }
+
+#abajo { display: grid; justify-items: center; }
+#abajo > div { display: grid; justify-items: center; gap: 8px; width: 100%; max-width: calc(420px * var(--e)); animation: entra .45s var(--suave) both; }
+.nota { font-size: var(--t-chica); color: #c3cfe2; text-align: center; }
+#entrar { width: 100%; font-size: calc(20px * var(--e)); min-height: calc(60px * var(--e)); }
+#entrar .ic { animation: sube 1.5s ease-in-out infinite; }
+@keyframes sube { 50% { transform: translateY(-5px); } }
+#abajo .desliza { width: 100%; padding-bottom: 10px; text-align: left; }
+#abajo .desliza span { font-size: var(--t-chica); font-weight: 600; color: var(--v-tinta-2); margin-top: -6px; }
+#abajo .desliza span:last-child { justify-self: end; }
+#modelo { margin-top: 8px; }
+#abajo.pista .desliza { animation: late 1.3s ease-in-out infinite; }
+@keyframes late { 50% { box-shadow: 0 0 0 4px #7f92ff; } }
+#porque { font-size: var(--t-texto); line-height: 1.38; } #porque strong { display: block; color: #ffb35c; }
+#otra { justify-self: center; }
+
+/* lo que se mide, junto a su lugar en la flama */
+.marca { position: absolute; z-index: 2; left: 0; top: 0; display: grid; padding: 7px 11px 8px; border-radius: var(--r-chico); background: #0a0f1af0; box-shadow: inset 0 0 0 1.5px var(--c, #58c4ff); font-size: var(--t-chica); line-height: 1.25; white-space: nowrap; pointer-events: none; color: #dbe6f7; }
+.marca b { font-size: calc(19px * var(--e)); font-weight: 760; color: #fff; }
+#m-punta { --c: #ffb35c; }
+#rayas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke-width: 2; }
+#r-dentro { stroke: #58c4ff; } #r-punta { stroke: #ffb35c; }
+
+@media (min-width: 860px) and (min-aspect-ratio: 1/1) {
+  #columna { width: calc(470px * var(--e)); padding: 0 0 0 calc(56px * var(--e)); justify-content: center; gap: calc(30px * var(--e)); }
+  #columna::before { inset: 0 -160px 0 0; height: auto; background: linear-gradient(90deg, #04060ce8, #04060cd0 48%, #04060c70 76%, #04060c00); } #columna::after { display: none; }
+  #dice { text-align: left; } h1 { font-size: calc(44px * var(--e)); } #texto { font-size: calc(24px * var(--e)); margin-top: 12px; }
+  #abajo, #abajo > div { justify-items: start; } .nota { text-align: left; }
+}
+#respaldo { position: absolute; inset: 0 0 auto; width: 100%; height: calc(100% - 215px); object-fit: cover; }
+@media (min-width: 860px) and (min-aspect-ratio: 1/1) { #respaldo { left: 58%; width: auto; height: 100%; -webkit-mask: linear-gradient(90deg, #0000, #000 14%, #000 86%, #0000); mask: linear-gradient(90deg, #0000, #000 14%, #000 86%, #0000); } }
+#abajo #paso-final { gap: 12px; }

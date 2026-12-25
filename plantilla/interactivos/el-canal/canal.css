@@ -1,0 +1,15 @@
+/* «El canal». Lo común (escena a toda la pantalla, instrucción, botón y diálogo) viene de entrar-celula/entrar.css. */
+html, body, #app { background: #0b1512; }
+body { --sombra-pie: #07100dd9; } .haz { text-shadow: 0 1px 14px #000b; } .lienzo { touch-action: none; }
+.abajo { background: none; isolation: isolate; } .abajo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent, #07100d8c 38%, #07100dcc); opacity: 1; transition: opacity .5s; pointer-events: none; } .abajo.vacio::before { opacity: 0; }
+.porque { margin: 0; max-width: 27em; font-size: var(--t-texto); line-height: 1.4; color: #e9f2ea; text-wrap: balance; text-shadow: 0 1px 10px #000b; } .porque[hidden], .haz[hidden] { display: none; }
+#senal { left: 50%; top: 46%; } .senal-3d.baja { animation: baja 2s var(--suave) infinite; } .senal-3d.baja::after { animation: none; opacity: 0; }
+@keyframes baja { 0% { opacity: 0; translate: 0 calc(-50px * var(--e)); } 25% { opacity: 1; } 75% { opacity: 1; translate: 0 calc(50px * var(--e)); } 100% { opacity: 0; translate: 0 calc(70px * var(--e)); } }
+body[data-etapa="visto"] .haz, body[data-etapa="visto"] .porque { animation: asoma .6s; }
+@media (prefers-reduced-motion: reduce) { .senal-3d.baja { animation: none; } }
+@media (max-height: 480px) { .porque { font-size: var(--t-chica); } }
+/* la pregunta va en un renglón de tres, sobre vidrio oscuro: se lee encima del agua clara y deja ver la orilla */
+#pregunta .cv-predice { padding: var(--s3); background: #0a120fd9; color: #fff; text-align: center; } #pregunta .paso-texto { margin: 0 0 var(--s3); font-weight: 700; color: #fff; } #pregunta .paso-acciones { margin: 0; }
+#pregunta .kit-respuesta-ops { flex-wrap: nowrap; } #pregunta .kit-respuesta-ops .boton { flex: 1 1 0; min-width: 0; min-height: calc(52px * var(--e)); padding: var(--s2); justify-content: center; text-align: center; background: #ffffff26; color: #fff; } #pregunta .kit-respuesta-ops .boton::before { display: none; } #pregunta .kit-respuesta-ops .boton:is(:hover, :active) { background: #ffffff40; } #pregunta .cv-predice-dicho:empty { display: none; }
+/* en los celulares angostos la medida baja un renglón: arriba no caben los cuatro botones y ella */
+@media (max-width: 420px) { #chapa { position: absolute; top: calc(100% + var(--s2)); left: var(--s3); } }

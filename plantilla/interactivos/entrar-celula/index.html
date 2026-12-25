@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="../../interfaz/fundamentos.css">
 <link rel="stylesheet" href="../../interfaz/piezas.css">
 <link rel="stylesheet" href="../kit/ajustes-pantalla.css">
+<link rel="stylesheet" href="../kit/cuaderno.css">
+<link rel="stylesheet" href="../kit/tlamatini.css">
 <link rel="stylesheet" href="../sub-celula-vegetal/comun/kit-interfaz.css">
 <link rel="stylesheet" href="entrar.css">
 <script src="../kit/arranque.js"></script>
@@ -19,6 +21,7 @@
 </script>
 <!-- armado:inicio entrada="portada.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/portada.js">
+<link rel="modulepreload" href="armado/parte-2KFNIN7I.js">
 <link rel="modulepreload" href="armado/parte-KHBKTGED.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./portada.js" : "./armado/portada.js");</script>
 <!-- armado:fin -->
@@ -32,17 +35,23 @@
   <header class="arriba">
     <button id="b-regresar" class="boton icono sobre" type="button" aria-label="Regresar" hidden><i data-ic="regresar"></i></button>
     <p id="chapa" class="chapa sobre" hidden></p>
+    <button hidden id="b-cuaderno" class="boton icono sobre" type="button" aria-label="Cuaderno" aria-haspopup="dialog"><i data-ic="cuaderno"></i></button>
     <button hidden id="b-datos" class="boton icono sobre" type="button" aria-label="De dónde sale" aria-haspopup="dialog"><i data-ic="porque"></i></button>
     <button hidden id="b-ajustes" class="boton icono sobre" type="button" aria-label="Ajustes" aria-haspopup="dialog"><i data-ic="ajustes"></i></button>
   </header>
 
   <i id="senal" class="senal-3d" hidden></i>
   <div id="nombres" class="nombres" aria-hidden="true"><span hidden></span><span hidden></span></div>
+  <i id="gota" class="gota-mano" aria-hidden="true" hidden><i></i></i>
+  <p id="aviso" class="aviso-chico" role="status" hidden></p>
   <p id="letrero" class="letrero" role="status" hidden><b>Desde aquí es un modelo.</b> El microscopio no lo muestra así.</p>
 
   <section class="abajo" aria-label="Qué hacer">
+    <figure id="pepino" class="pepino" hidden><img alt="Una rebanada de pepino con sal: suelta gotas que hacen un charco" width="240" height="142"><figcaption>Dibujo · acelerado</figcaption></figure>
     <p id="haz" class="haz" aria-live="polite">Entra a una célula de cebolla.</p>
     <label id="enfoque" class="desliza sobre" hidden><span>Enfoque</span><output hidden></output><input id="r-enfoque" data-uni="" type="range" min="0" max="100" value="18" aria-label="Enfoque"></label>
+    <p id="comparo" class="comparo" aria-live="polite" hidden></p>
+    <div id="pregunta" class="pregunta" hidden></div>
     <button id="b-haz" class="boton principal" type="button">Empezar</button>
     <p id="credito" class="credito" hidden></p>
   </section>

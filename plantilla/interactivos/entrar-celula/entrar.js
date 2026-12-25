@@ -1,35 +1,43 @@
 // «Entrar a la célula» (prototipo, carril B, 23 dic 2026). Un solo viaje, sin cortes:
 //   microscopio → lente → campo real (foto a 400×) → una célula → adentro → y de regreso.
 // Dos escenas y una sola cámara. El cambio de una a otra ocurre con el ojo pegado al lente, cuando las dos pintan
-// exactamente lo mismo (campo.js). Lo que pasa adentro lo decide osmosis.js: aquí no hay ninguna animación grabada del agua.
+// exactamente lo mismo (campo.js). Lo que pasa adentro lo decide Ollin (agua-ollin.js): aquí no hay ninguna animación grabada del agua.
 import * as THREE from "three";
-import { crearSonido } from "../kit/caquiztli.js";
+import { crearSonido, callar } from "../kit/caquiztli.js";
+import { SALIDA } from "./salida.js";
 import { crearCalidad } from "../kit/calidad.js";
 import { crearAjustes } from "../kit/ajustes-pantalla.js";
-import { movimientoReducido } from "../kit/ajustes.js";
-import { crearCelula, pasoCelula, crearPorta, echarGota, pasoPorta, concentracionEn, PARAM as AGUA } from "../sub-celula-vegetal/comun/osmosis.js";
+import { leer, movimientoReducido } from "../kit/ajustes.js";
+import { alternarSonido, sonidoActivo } from "../kit/sonido.js";
+import { crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
+import { crearAgua } from "./agua-ollin.js";
+import { crearManoGota } from "./mano-gota.js";
+import { TLAMATINI, CUADERNO, VIDA_REAL } from "./aprende.js";
 import { FOTO, FUENTES, celulas, dentroDe } from "./datos.js";
 import { crearCampo, crearPlano } from "./campo.js";
 import { crearAparato, LENTE, EJE, PUPILA } from "./aparato.js";
 import { crearCelula3D } from "./celula3d.js";
+import { crearMezcla } from "./mezcla-agua.js";
 import { crearMovimiento } from "./moverse.js";
 
 const $ = (id) => /** @type {any} */ (document.getElementById(id)), Q_URL = new URLSearchParams(location.search);
 const limita = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mezcla = (a, b, k) => a + (b - a) * k;
 const suave = (a, b, x) => { const t = limita((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const FOV = 46, FOV_DENTRO = 74, RAPIDO = 2;                    // RAPIDO: el tiempo del agua va al doble de osmosis.js
-const SITIO_MM = 4;                                            // a cuánto de la orilla del vidrio está esta célula
-const SO = crearSonido({ pieza: "ph" });
+const FOV = 46, FOV_DENTRO = 74;
+const SO = crearSonido({ pieza: "ph" }), SO_MICRO = crearSonido({ pieza: "microscopio" }), SO_AGUA = crearSonido({ pieza: "termometro" });      // el mando de enfoque y entrar al agua ya tienen su sonido en otras piezas
 $("fuentes").replaceChildren(...FUENTES.map(([t, d, u]) => { const li = document.createElement("li"), b = document.createElement("b"), a = document.createElement("a"); b.textContent = t; a.textContent = d; a.href = u; a.target = "_blank"; a.rel = "noopener"; li.append(b, a); return li; }));
 $("credito").textContent = FOTO.credito;
 
 // ---------------------------------------------------------------- estado
+let completo = false, bajo = false;                              // completo: ya vio salir y regresar el agua · bajo: el ojo ya cruzó la pared
 let etapa = "portada";                                          // portada · viaje · campo · entra · dentro · sale
 let nivel = "alta", W = 1, H = 1, tan = 0.2, base = 0.2, D0 = 1000, sube = 0;      // sube: px que se sube la imagen para que el texto de abajo no la tape
 let R, S1, S2, plano, U, celula = null, elegida = "A", mueve = /** @type {any} */ (null), volviendo = 0;
 let p = 0, pMeta = 0, e = 0, eMeta = 0, foco = 9, focoMeta = 9, nitido = false, soltado = true;
 const vista = { x: 0, y: 0, z: 1 }, CAE = 1.25, GOTA = 10;             // lo que tarda en caer la gota (s) y su tamaño (µm: dibujada mucho más chica de lo que es)
-const agua = { cel: crearCelula(), porta: crearPorta(), modo: "", quieto: 0, flujo: 0, t: 9, cayo: true, sale: false, vDe: 1 };
+/** @type {ReturnType<typeof crearMezcla> | null} */ let mezclaAgua = null;
+const agua = { o: crearAgua(), modo: "", quieto: 0, flujo: 0, t: 9, cayo: true, sale: false, vDe: 1, lleno: 1, vista: 9 };
 const cam1 = new THREE.PerspectiveCamera(FOV, 1, 0.002, 6), cam2 = new THREE.PerspectiveCamera(FOV, 1, 0.4, 6000);
 const reducido = () => movimientoReducido();
 
@@ -39,22 +47,31 @@ function poner(et) {
   document.body.dataset.tema = oscuro ? "oscuro" : "claro";
   $("b-regresar").hidden = !(et === "campo" || et === "dentro"); $("b-regresar").setAttribute("aria-label", et === "dentro" ? "Salir de la célula" : "Regresar al microscopio");
   $("chapa").hidden = !(et === "campo" || et === "entra" || et === "dentro"); chapa();
-  $("credito").hidden = et !== "campo"; $("enfoque").hidden = !(et === "campo" && !nitido); guiar();
+  $("b-cuaderno").hidden = et !== "viaje"; $("credito").hidden = et !== "campo"; $("enfoque").hidden = !(et === "campo" && !nitido); guiar();
 }
 /** qué se está viendo: la foto manda hasta que se abre la célula */
 function chapa() { const t = etapa === "campo" || e < 0.3 ? "400× · foto real" : "Modelo · acelerado"; if ($("chapa").textContent !== t) $("chapa").textContent = t; }
 /** una sola instrucción y, si hace falta, un solo botón */
 function guiar() {
-  const [t, b, principal = true] = {
+  const [t, b, principal = true] = pregunta ? ["", ""] : {
     portada: ["Entra a una célula de cebolla.", "Empezar"],
-    viaje: ["Desliza hacia arriba para acercarte al lente.", "Acercar", false],
+    viaje: completo ? [VIDA_REAL, "Entrar otra vez", false] : ["Desliza hacia arriba para acercarte al lente.", "Acercar", false],
     campo: nitido ? ["Toca una célula morada.", ""] : ["Enfoca hasta ver las orillas.", ""],
     entra: ["", ""], sale: ["", ""],
     dentro: { "": ["Estás dentro de la vacuola. Toca algo para acercarte.", "Echar agua con sal afuera"], sal: [agua.sale ? "Afuera hay más sal. El agua de la célula se sale." : "", ""], seca: ["La célula se encogió. Su pared, que es dura, se quedó en su lugar.", "Echar agua sola afuera"], agua: [agua.sale ? "El agua regresa a la vacuola." : "", ""], llena: ["Llena otra vez: la membrana toca la pared.", "Salir de la célula"] }[agua.modo],
   }[etapa];
   if ($("haz").textContent !== t) $("haz").textContent = t; $("haz").hidden = !t;
-  $("b-haz").hidden = !b; $("b-haz").textContent = b; $("b-haz").classList.toggle("principal", principal); $("b-haz").classList.toggle("sobre", !principal);
+  $("b-haz").hidden = !b; $("b-haz").textContent = b; $("b-haz").classList.toggle("principal", principal); $("b-haz").classList.toggle("sobre", !principal); $("b-haz").classList.toggle("con-gota", hayGota());
+  const c = etapa === "dentro" && !pregunta ? comparo : ""; if ($("comparo").textContent !== c) $("comparo").textContent = c; $("comparo").hidden = !c; situarGota(); cerrarConPepino();
 }
+/** el cierre: lo que dice la frase, dibujado. Se pide hasta que hace falta, empieza al llegar y cada vuelta lo ve desde el principio */
+let vueltas = 0;
+function cerrarConPepino() {
+  const f = $("pepino"), i = /** @type {HTMLImageElement} */ (f.querySelector("img")), toca = etapa === "viaje" && completo; if (!toca) { f.hidden = true; delete f.dataset.va; return; }
+  if (f.dataset.va) return; f.dataset.va = "si"; i.onload = () => { f.hidden = !f.dataset.va; }; i.src = new URL(`pepino.svg?v=${++vueltas}${reducido() ? "#quieto" : ""}`, document.baseURI).href;
+}
+// la sombra de abajo guarda el alto de lo último que se leyó, para no encogerse mientras se desvanece
+new ResizeObserver(() => { const a = document.querySelector(".abajo"); if (a.querySelector(":scope > :not([hidden])")) a.style.setProperty("--alto", `${a.offsetHeight}px`); }).observe(document.querySelector(".abajo"));
 
 // ---------------------------------------------------------------- arranque: el 3D se pide al tocar «Empezar»
 const Q = crearCalidad({ alCambiar: () => { if (R) { if (Q.nivel === "ligera") nivel = "ligera"; ajustar(); } } });
@@ -62,6 +79,7 @@ nivel = ["ligera", "alta", "deluxe"].includes(Q_URL.get("calidad") || "") ? /** 
 const dpr = () => Math.min(devicePixelRatio || 1, { ligera: 1, alta: Q.nivel === "media" ? 1.5 : 2, deluxe: 2.5 }[nivel]);
 
 export async function empezar() {
+  if (!sonidoActivo() && leer("volumen") > 0) alternarSonido();      // el navegador solo deja sonar después de un toque: este
   R = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: nivel !== "ligera", alpha: true, powerPreference: "high-performance" });
   R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1; R.autoClear = true;
   const foto = await new THREE.TextureLoader().loadAsync(new URL(FOTO.archivos[nivel], import.meta.url).href);
@@ -73,10 +91,11 @@ export async function empezar() {
 }
 function levantar(id) {
   if (celula && elegida === id && celula.nivel === nivel) return;
-  const vieja = celula; elegida = id;
+  const vieja = celula; elegida = id; mezclaAgua?.soltar(); mezclaAgua = null; agua.lleno = 1;
   const vecinas = Object.values(celulas).filter((c) => c.id !== id).map((c) => ({ color: c.color, dentro: (x, y) => dentroDe(c.contorno, x, y) }));
   celula = Object.assign(crearCelula3D(celulas[id], { nivel, vecinas }), { nivel }); celula.grupo.visible = false; S2.add(celula.grupo); plano.recortar(id);
-  const antes = mueve; mueve = crearMovimiento(celula); if (antes && vieja.id === id) { celula.poner(agua.cel.V); mueve.en(antes.ojo); Object.assign(mueve.mira, antes.mira); } celula.id = id;
+  mezclaAgua = crearMezcla(R, nivel, celula.U.tRuido.value); mezclaAgua.paso(0.03, 1, 1); celula.U.tMezcla.value = mezclaAgua.textura(); mezclaAgua.reinicia();      // de una vez: que la primera gota no se trabe
+  const antes = mueve; mueve = crearMovimiento(celula); if (antes && vieja.id === id) { celula.poner(agua.o.V); mueve.en(antes.ojo); Object.assign(mueve.mira, antes.mira); } celula.id = id;
   if (vieja) { S2.remove(vieja.grupo); vieja.soltar(); }                    // hasta el final: así los sombreadores ya compilados se reusan
 }
 /** pinta una vez, en una esquina y detrás de la portada, todo lo que después aparece a medio camino: si se compila en ese momento, la vista se traba */
@@ -91,7 +110,7 @@ function ajustar() {
   for (const c of [cam1, cam2]) c.setViewOffset(W, H, 0, sube, W, H);
   D0 = FOTO.radioUm / tan; if (S1) S1.uL.uTan.value = tan;
 }
-addEventListener("resize", () => { if (R) ajustar(); });
+addEventListener("resize", () => { if (R) { ajustar(); situarGota(); } });
 
 // ---------------------------------------------------------------- la cámara
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), ARRIBA = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
@@ -119,24 +138,54 @@ function camaraCelula(t) {
   cam2.fov = mezcla(FOV, FOV_DENTRO, suave(0.25, 1, e)); cam2.near = mezcla(1, 0.4, suave(0.2, 0.5, e)); cam2.updateProjectionMatrix();
 }
 
-// ---------------------------------------------------------------- el agua: la decide osmosis.js
+// ---------------------------------------------------------------- la gota en la mano (Maitl), la pregunta (Tlamatini) y el cuaderno (Amatl)
+// La gota descansa en el botón. Con el dedo se lleva hacia arriba; con un toque sube sola por el mismo camino. Arriba espera la predicción y cae.
+let pregunta = "", comparo = "", caeCuando = false, retrato = "", solto = 9, arrastra = /** @type {any} */ (null), arrastro = false; const lugarGota = [0, 0];
+const MANO = crearManoGota({ casa: () => lugarGota, arriba: () => [W / 2, H * (W > H ? 0.24 : 0.2)], alLlegar: () => { if (caeCuando) soltarla(); } });
+const T = crearTlamatini(TLAMATINI.tlamatini, { cambio: () => { if (pregunta && PREDICE[pregunta].prediccion() !== null) contesto(); } });
+const PREDICE = /** @type {Record<string, any>} */ ({ sal: T.repetir("sal", { en: $("pregunta") }), agua: T.repetir("agua", { en: $("pregunta") }) });
+let avisoT = 0; const C = crearCuaderno({ pieza: "entrar-celula", nombre: CUADERNO.nombre, coleccion: CUADERNO.coleccion, aviso: (/** @type {string} */ t) => { $("aviso").textContent = t; $("aviso").hidden = false; clearTimeout(avisoT); avisoT = setTimeout(() => { $("aviso").hidden = true; }, 2600); } });
+const cual = () => (agua.modo === "" ? "sal" : agua.modo === "seca" ? "agua" : ""), hayGota = () => etapa === "dentro" && !pregunta && !!cual();
+/** dónde descansa: al inicio del botón que la nombra */
+function situarGota() { if (!hayGota()) return; const r = $("b-haz").getBoundingClientRect(); lugarGota[0] = r.left + r.height * 0.56; lugarGota[1] = r.top + r.height / 2; if (!MANO.enMano && MANO.donde !== "camino") MANO.poner("casa"); }
+function preguntar() { pregunta = cual(); caeCuando = false; [...$("pregunta").children].forEach((c, i) => { c.hidden = i !== (pregunta === "sal" ? 0 : 1); }); $("pregunta").hidden = false; guiar(); }
+function contesto() { caeCuando = true; $("pregunta").hidden = true; if (MANO.donde === "arriba") soltarla(); }
+function soltarla() { const q = pregunta; caeCuando = false; pregunta = ""; comparo = ""; solto = 0; ponerGota(q === "sal"); }
+/** se arrepintió: la pregunta se quita y la gota queda otra vez en su lugar */
+function dejarla() { pregunta = ""; caeCuando = false; $("pregunta").hidden = true; MANO.poner("casa"); guiar(); }
+/** al terminar: lo que dijo y el porqué; y el descubrimiento, con la foto de lo que está viendo */
+function comparar(/** @type {string} */ id) { const r = PREDICE[id].mirar({ V: agua.o.V, minimo: agua.o.minimo }), p = TLAMATINI.tlamatini.predicciones.find((x) => x.id === id); comparo = `${r ? `Predijiste: ${r.predijiste}. ` : ""}${p?.porque ?? ""}`; retrato = id === "sal" ? "despegada" : "llena"; }
+function pintarGota() { const s = $("gota"), cae = solto < 0.32, ve = hayGota() || !!pregunta || cae; if (s.hidden === ve) s.hidden = !ve; if (!ve) return; const p = MANO.ver(), a = MANO.donde === "casa" ? 0 : 1; s.classList.toggle("va", !!a); s.classList.toggle("espera", MANO.donde === "arriba"); s.style.transform = `translate(${p.x.toFixed(1)}px, ${(p.y + (cae ? 1400 * solto * solto : 0)).toFixed(1)}px)`; s.style.opacity = cae ? String(1 - solto / 0.32) : ""; }                     // al soltarla cae y se pierde de vista: sigue la de la escena
+/** la foto, cuadrada y centrada en lo que se mira: así llena su cuadro en el cuaderno */
+function cuadrada() { const l = $("lienzo"), w = l.width, h = l.height, s = Math.min(w, h), c = document.createElement("canvas"); c.width = c.height = Math.min(800, s); /** @type {CanvasRenderingContext2D} */ (c.getContext("2d")).drawImage(l, (w - s) / 2, limita((h - s) / 2 - (sube * h) / H, 0, h - s), s, s, 0, 0, c.width, c.height); return c; }
+let conSal = 1;                                                 // lo encogida que estaba en la foto de la sal: las dos páginas dicen lo mismo
+function apuntar() {
+  const id = retrato, pc = (/** @type {number} */ v) => `${Math.round(v * 100)} %`; retrato = ""; if (hold) return; if (id === "despegada") conSal = agua.o.V;
+  const datos = { vacuola: [["Llena", "100 %"]], despegada: [["Llena", "100 %"], ["Con sal", pc(conSal)]], llena: [["Con sal", pc(conSal)], ["Llena otra vez", pc(agua.o.V)]] }[id];
+  guardando = C.hallazgo(id, { imagen: cuadrada(), alt: "Lo que veías adentro de la célula", datos: [...datos, ["Qué se mide", "el tamaño de lo de adentro, en un modelo acelerado"]] });
+}
+
+// ---------------------------------------------------------------- el agua: la decide Ollin
 function ponerGota(sal) {
-  agua.modo = sal ? "sal" : "agua"; agua.quieto = 0; agua.t = 0; agua.cayo = false; agua.sale = false; agua.vDe = agua.cel.V; volviendo = 0; movio = false;
-  const c = celula, g = c.enEje(Math.min(c.xMax - 14, (mueve.ojo.x - c.centro.x) * c.eje.x + (mueve.ojo.y - c.centro.y) * c.eje.y + 19)); c.U.uGolpe.value.set(g.x, g.y); c.U.uBano.value.set(0, sal ? 0 : 1, sal ? 1 : 0);
+  agua.modo = sal ? "sal" : "agua"; agua.quieto = 0; agua.t = agua.vista = agua.lleno = 0; agua.cayo = false; agua.sale = false; mezclaAgua?.reinicia(); agua.vDe = agua.o.V; volviendo = 0; movio = false;
+  const c = celula, a = Math.min(c.xMax - 14, (mueve.ojo.x - c.centro.x) * c.eje.x + (mueve.ojo.y - c.centro.y) * c.eje.y + 19), g = c.enEje(a); c.U.uGolpe.value.set(g.x, g.y); c.U.uCae.value.set(a, 0); c.U.uBano.value.set(0, sal ? 0 : 1, sal ? 1 : 0);
   if (!reducido()) mueve.inclina(0, 0.82, 3.4);                            // se voltea hacia arriba, por donde se entró: de ahí cae la gota
   guiar();
 }
-/** la gota ya tocó la célula, por fuera: de aquí en adelante manda osmosis.js */
+/** la gota ya tocó la célula, por fuera: de aquí en adelante manda Ollin */
 function mojar() {
-  const sal = agua.modo === "sal"; agua.cayo = true; agua.porta.papel.puesto = true; agua.porta.papel.mojado = 0; agua.porta.charco = 0;      // papel nuevo del otro lado: jala
-  for (let i = 0; i < 4; i++) echarGota(agua.porta, sal ? AGUA.cSal : AGUA.cLlave); SO.suena("gota.cae");
+  const sal = agua.modo === "sal"; agua.cayo = true; agua.o.gota(sal); SO.suena("gota.cae");
 }
-const salado = () => limita((concentracionEn(agua.porta, SITIO_MM) - AGUA.cLlave) / (AGUA.cSal - AGUA.cLlave));
-/** cómo se ve el agua de afuera: la gota y hasta dónde rodeó a la célula (eso lo da la concentración que calcula osmosis.js) */
+const salado = () => agua.o.salado;
+/** cómo se ve el agua de afuera: la gota y hasta dónde rodeó a la célula (eso lo da la concentración que calcula Ollin) */
 function banar() {
-  const u = celula.U, k = limita(agua.t / CAE), z = celula.techo, tras = agua.t - CAE;
-  u.uGota.value.set(u.uGolpe.value.x, u.uGolpe.value.y, z + mezcla(GOTA * 7, GOTA * 0.9, k * k) - Math.max(0, tras) * 14, agua.modo && tras < 0.6 && (!reducido() || agua.cayo) ? GOTA * (1 - 0.5 * limita(tras / 0.6)) : 0);
-  const s = agua.modo === "sal" ? salado() : 1 - salado(); u.uBano.value.x = !agua.cayo ? -30 : agua.modo === "seca" || agua.modo === "llena" || s > 0.985 ? 500 : Math.max(s, suave(0, 1.4, tras) * 0.3) * (celula.LARGO + 75);
+  const u = celula.U, k = limita(agua.t / CAE), z = celula.techo, tras = agua.t - CAE, D = 1.5, cayendo = agua.modo && tras < D && (!reducido() || agua.cayo) && !(reducido() && tras > 0);
+  // cae cada vez más rápido, toca, se aplasta y se deshace: lo que pierde es lo que la mezcla recibe
+  u.uDeshace.value = suave(0, D, Math.max(0, tras)); u.uGota.value.set(u.uGolpe.value.x, u.uGolpe.value.y, z + (tras < 0 ? mezcla(GOTA * 7, GOTA * 0.9, k * k) : GOTA * (0.9 - 0.75 * suave(0, D, tras))), cayendo ? GOTA : 0);
+  const s = agua.modo === "sal" ? salado() : 1 - salado(), L = celula.LARGO + 75, listo = agua.modo === "seca" || agua.modo === "llena"; u.uBano.value.x = !agua.cayo ? -30 : listo || agua.lleno >= 1 ? 500 : Math.max(s, suave(-0.2, 1.7, tras) * 0.2) * L;
+  // cuando ya hay la misma sal en todos lados, los hilos se borran poco a poco
+  const dt = Math.max(0, Math.min(1.2, agua.t - agua.vista)); agua.vista = agua.t; if (reducido()) agua.lleno = agua.cayo ? 1 : 0; else if (agua.cayo && s > 0.95) agua.lleno = Math.min(1, agua.lleno + dt / 2.6); u.uLleno.value = agua.cayo ? suave(0, 1, agua.lleno) : 0;
+  if (agua.modo && agua.cayo && agua.lleno < 1 && dt > 0 && mezclaAgua) { mezclaAgua.paso(dt, u.uBano.value.x, tras < D * 0.8 ? GOTA * mezcla(0.35, 1.15, suave(0, 0.7, tras)) : 0); u.tMezcla.value = mezclaAgua.textura(); }
   if (!agua.modo) u.uBano.value.set(0, 0, 0);
 }
 /** la escena lleva al ojo: con sal, a la punta, donde la membrana lo rebasa y lo deja en el hueco; con agua, de regreso */
@@ -145,19 +194,18 @@ const seco = () => agua.modo === "seca" || (agua.modo === "sal" && mueve.fuera);
 const enCentro = () => mueve.viaja === "paseo" || mueve.viaja === "centro" || mueve.ojo.distanceTo(mueve.centro(seco())) < 6;
 /** de donde esté, al centro. Si en medio quedó la membrana, no la cruza: funde y aparece del otro lado */
 function alCentro() {
-  if (agua.modo === "sal" && !mueve.fuera && agua.cel.V > 0.62 || agua.modo === "agua") { pasear(); return; }
+  if (agua.modo === "sal" && !mueve.fuera && agua.o.V > 0.62 || agua.modo === "agua") { pasear(); return; }
   const p = mueve.centro(seco()); if (reducido() || seco() !== mueve.fuera) { fundido(() => { mueve.en(p); mueve.inclina(0, 0, 60); }); return; }
   mueve.ve(p, { v: 60, que: "centro" }); mueve.inclina(0, 0, 3.4); volviendo = reloj;
 }
 function correrAgua(dt) {
-  if (!agua.modo) return; agua.t += dt; const deja = reducido() ? 0 : 2.5; if (!agua.cayo) { if (agua.t < (reducido() ? 0.4 : CAE)) return; mojar(); } if (agua.t >= deja && agua.t - dt < deja) { if (!mueve.viaja && !movio) pasear(); else mueve.inclina(mueve.mira.yaw, 0, 1.6); }
-  const V0 = agua.cel.V;
-  for (let i = 0; i < 4; i++) { const h = (dt * RAPIDO) / 4; pasoPorta(agua.porta, h); pasoCelula(agua.cel, concentracionEn(agua.porta, SITIO_MM), h); }
-  const dV = (agua.cel.V - V0) / Math.max(dt, 1e-3); agua.flujo += (-dV * 14 - agua.flujo) * limita(dt * 3);
-  if (!agua.sale && Math.abs(agua.cel.V - agua.vDe) > 0.004) { agua.sale = true; guiar(); }
+  if (!agua.modo) return; agua.t += dt; const deja = reducido() ? 0 : 3.5; if (!agua.cayo) { if (agua.t < (reducido() ? 0.4 : CAE)) return; mojar(); } if (agua.t >= deja && agua.t - dt < deja) { if (!mueve.viaja && !movio) pasear(); else mueve.inclina(mueve.mira.yaw, 0, 1.6); }
+  const V0 = agua.o.V; agua.o.paso(dt);
+  const dV = (agua.o.V - V0) / Math.max(dt, 1e-3); agua.flujo += (-dV * 14 - agua.flujo) * limita(dt * 3);
+  if (!agua.sale && Math.abs(agua.o.V - agua.vDe) > 0.004) { agua.sale = true; guiar(); }
   agua.quieto = Math.abs(dV) < 0.006 ? agua.quieto + dt : 0;
-  if (agua.modo === "sal" && agua.cel.V < 0.6 && (agua.quieto > 0.6 || agua.cel.V < 0.44)) { agua.modo = "seca"; guiar(); }
-  if (agua.modo === "agua" && agua.cel.V > 0.995 && agua.quieto > 0.8) { agua.modo = "llena"; guiar(); }
+  if (agua.modo === "sal" && agua.o.V < 0.6 && (agua.quieto > 0.6 || agua.o.V < 0.44)) { agua.modo = "seca"; comparar("sal"); guiar(); }
+  if (agua.modo === "agua" && agua.o.V > 0.995 && agua.quieto > 0.8) { agua.modo = "llena"; completo = true; comparar("agua"); guiar(); }
 }
 
 // ---------------------------------------------------------------- el nombre de lo que se mira
@@ -166,7 +214,7 @@ const spans = /** @type {HTMLElement[]} */ ([...$("nombres").children]);
 let cerca = null, cercaT = 0;
 function nombrar() {
   const listo = etapa === "dentro" && e > 0.995; if (!listo) { for (const s of spans) s.hidden = true; return; }
-  const c = celula, suelta = agua.cel.V < 0.72, lista = []; if (agua.modo && agua.t < CAE + 1) { const g = c.U.uGota.value; spans[1].hidden = true; v1.set(g.x, g.y, Math.max(c.techo, g.z)); const l = v1.distanceTo(cam2.position); v1.project(cam2); v1.y += (g.w * 1.05) / (l * Math.tan((cam2.fov * Math.PI) / 360)); const s = spans[0]; s.hidden = v1.z > 1 || Math.abs(v1.x) > 0.8 || v1.y > 0.72 || v1.y < -0.4; if (!s.hidden) situar(s, agua.modo === "sal" ? "Agua con sal" : "Agua sola"); return; }
+  const c = celula, suelta = agua.o.V < 0.72, lista = []; if (agua.modo && agua.t < CAE + 1) { const g = c.U.uGota.value; spans[1].hidden = true; v1.set(g.x, g.y, Math.max(c.techo, g.z)); const l = v1.distanceTo(cam2.position); v1.project(cam2); v1.y += (g.w * 1.05) / (l * Math.tan((cam2.fov * Math.PI) / 360)); const s = spans[0]; s.hidden = v1.z > 1 || Math.abs(v1.x) > 0.8 || v1.y > 0.72 || v1.y < -0.4; if (!s.hidden) situar(s, agua.modo === "sal" ? "Agua con sal" : "Agua sola"); return; }
   lista.push(["Núcleo", c.nucleo, 0.55, c.radioNucleo]); if (!suelta) lista.push(["Citoplasma", c.medios[1], 0.95, 1.5]);
   for (const [u, v] of [[0.25, 0.5], [0.75, 0.5], [0.02, 0.6], [0.5, 0.4], [0.35, 0.55], [0.85, 0.45]]) lista.push(["Pared celular", c.sitio(u, v, 0), 1.25, 0, u, v]); if (c.U.uFuera.value) lista.push(["Vacuola", v3.copy(c.centro).addScaledVector(c.eje, c.punta() + 10).clone(), 0.8, 12]);
   let mejor = null, menor = 0.62;
@@ -189,8 +237,11 @@ function senalar() {
 // ---------------------------------------------------------------- el ciclo
 let tAntes = 0, reloj = 0, tEntra = 0;
 const hold = Q_URL.has("captura");                               // las pruebas mueven el tiempo a mano (__entrar.paso)
-function ciclo(ms) { const dt = Math.min(0.05, (ms - tAntes) / 1000 || 0.016); tAntes = ms; if (!hold) paso(dt); Q.cuadro(ms); if (!document.hidden || hold) requestAnimationFrame(ciclo); }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && R) { tAntes = performance.now(); requestAnimationFrame(ciclo); } });
+// al cerrarse dentro de otra página: calla y se detiene al instante, y espera la foto que se esté guardando
+let cerrada = false, guardando = /** @type {Promise<any>} */ (Promise.resolve(true));
+SALIDA.conecta({ callar: () => { callar(true); cerrada = true; }, alCerrar: async () => (await guardando) !== null });
+function ciclo(ms) { if (cerrada) return; const dt = Math.min(0.05, (ms - tAntes) / 1000 || 0.016); tAntes = ms; if (!hold) paso(dt); Q.cuadro(ms); if (!document.hidden || hold) requestAnimationFrame(ciclo); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && R && !cerrada) { tAntes = performance.now(); requestAnimationFrame(ciclo); } });
 
 /** @param {number} dt @param {boolean} [mudo] sin dibujar (pruebas) */
 function paso(dt, mudo = false) {
@@ -198,56 +249,57 @@ function paso(dt, mudo = false) {
   if (etapa === "viaje" || etapa === "sale") {
     if (soltado && etapa === "viaje") pMeta = pMeta > 0.3 ? 1 : pMeta;      // un jalón corto se queda donde lo dejó el dedo
     const v = etapa === "sale" ? 0.42 : 0.55, x = pMeta - p; p += Math.sign(x) * Math.min(Math.abs(x), dt * (soltado || etapa === "sale" ? v : 4 * Math.abs(x) + 0.05));
-    if (etapa === "viaje" && p >= 0.9995) { p = 1; poner("campo"); }
+    if (etapa === "viaje" && p >= 0.9995) { p = 1; completo = false; poner("campo"); }
   }
   if (etapa === "entra" || (etapa === "sale" && e > 0)) {
     const dur = etapa === "sale" ? 3 : 4.6; e = limita(e + (eMeta > e ? dt : -dt) / dur);
     if (etapa === "entra" && e > 0.3 && $("letrero").hidden && !tEntra) { $("letrero").hidden = false; tEntra = reloj; }
-    if (etapa === "entra" && e >= 1) poner("dentro");
+    if (etapa === "entra" && e >= 1) { poner("dentro"); retrato = "vacuola"; }
     if (etapa === "sale" && e <= 0) { celula.grupo.visible = false; reponer(); setTimeout(() => { pMeta = 0; }, 350); }
   }
   if (tEntra && reloj - tEntra > 4.4) { $("letrero").hidden = true; }
   if (etapa === "sale" && e === 0 && p <= 0.0005 && pMeta === 0) { p = 0; poner("viaje"); }
   if (etapa === "sale" || etapa === "viaje") { const o = p > 0.52 ? "oscuro" : "claro"; if (document.body.dataset.tema !== o) document.body.dataset.tema = o; }
   foco += (focoMeta - foco) * limita(dt * 10); U.uBorroso.value = foco < 0.3 ? 0 : foco;
-  correrAgua(dt); if (e > 0) { celula.poner(agua.cel.V); mueve.membrana(); }
+  correrAgua(dt); if (etapa === "dentro") { MANO.paso(dt); solto += dt; } if (e > 0) { celula.poner(agua.o.V); mueve.membrana(); }
   if (etapa === "dentro" || e > 0.6) {
     mueve.paso(dt, soltado);
     if (volviendo && (mueve.viaja !== "centro" || reloj - volviendo > 3.2)) { volviendo = 0; const c = mueve.centro(seco()); if (mueve.ojo.distanceTo(c) > 4 && (!mueve.viaja || mueve.viaja === "centro")) fundido(() => mueve.en(c)); }
     if (etapa === "dentro") { const l = enCentro() ? "Salir de la célula" : "Volver al centro"; if ($("b-regresar").getAttribute("aria-label") !== l) $("b-regresar").setAttribute("aria-label", l); }
   }
-  if (!mudo) pintar();
+  if (!mudo) { pintar(); if (retrato) apuntar(); }                           // la foto, en el mismo cuadro en que se pintó
 }
 function pintar() {
   if (p < 1) { camaraMicro(reloj); R.setClearColor(0x000000, 0); R.render(S1.escena, cam1); }
   else {
     const c = celula; if (e > 0) {
       c.grupo.visible = e > 0.01; plano.uAbre.value = suave(0.1, 0.42, e); plano.uLejos.value = suave(0.2, 0.6, e); banar();
-      c.U.uReloj.value = reloj; c.U.uFlujo.value = agua.flujo; c.U.uSal.value = limita((concentracionEn(agua.porta, SITIO_MM) - AGUA.cLlave) / AGUA.cSal);
+      c.U.uReloj.value = reloj; c.U.uFlujo.value = agua.flujo; c.U.uSal.value = salado() * 0.958;
     } else { plano.uAbre.value = 0; plano.uLejos.value = 0; }
-    camaraCelula(reloj); c.U.uPx.value = (2 * Math.tan((cam2.fov * Math.PI) / 360)) / (H * dpr());
+    camaraCelula(reloj); { const b = e > 0 && cam2.position.z < c.techo; if (b !== bajo) { bajo = b; if (b && etapa === "entra") SO_AGUA.suena("termometro.sumerge", { fuerza: 0.5 }); } }      // el ojo cruza la pared y queda en el agua
+    c.U.uPx.value = (2 * Math.tan((cam2.fov * Math.PI) / 360)) / (H * dpr());
     R.setClearColor(e > 0.75 ? 0xc9bccf : 0x05070b, 1); R.render(S2, cam2);
   }
-  { const o = etapa === "viaje" ? String(1 - suave(0.3, 0.45, p)) : ""; for (const x of [$("haz"), $("b-haz")]) { x.style.opacity = o; x.style.visibility = o === "0" ? "hidden" : ""; } }
-  senalar(); nombrar(); if (e > 0) chapa();
+  { const o = etapa === "viaje" ? String(1 - suave(0.3, 0.45, p)) : ""; document.querySelector(".abajo").style.setProperty("--tira", o || "1"); for (const x of [$("haz"), $("b-haz"), $("pepino")]) { x.style.opacity = o; x.style.visibility = o === "0" ? "hidden" : ""; } }
+  senalar(); nombrar(); pintarGota(); if (e > 0) chapa();
 }
 
 // ---------------------------------------------------------------- lo que hace el dedo
 /** con «reducir movimiento» no se viaja: se funde a negro y se aparece del otro lado @param {() => void} f */
 function fundido(f) { $("velo").classList.add("puesto"); setTimeout(() => { f(); setTimeout(() => $("velo").classList.remove("puesto"), 60); }, 380); }
-function acercar() { if (etapa !== "viaje") return; if (reducido()) fundido(() => { p = pMeta = 1; poner("campo"); }); else { soltado = true; pMeta = 1; } }
+function acercar() { if (etapa !== "viaje") return; if (reducido()) fundido(() => { p = pMeta = 1; completo = false; poner("campo"); }); else { soltado = true; pMeta = 1; } }
 function entrarA(id) {
   if (etapa !== "campo" || !nitido) return;
-  levantar(id); agua.cel = crearCelula(); agua.porta = crearPorta(); agua.modo = ""; agua.flujo = 0; celula.poner(1); mueve.en(mueve.centro(false)); Object.assign(mueve.mira, { yaw: 0, pitch: 0 }); volviendo = 0; tEntra = 0; eMeta = 1; SO.suena("tabla.anota");
-  if (reducido()) fundido(() => { e = 1; poner("dentro"); $("letrero").hidden = false; tEntra = reloj; }); else poner("entra");
+  levantar(id); agua.o = crearAgua(); agua.modo = ""; comparo = ""; for (const x of Object.values(PREDICE)) x.otra(); agua.flujo = 0; celula.poner(1); mueve.en(mueve.centro(false)); Object.assign(mueve.mira, { yaw: 0, pitch: 0 }); volviendo = 0; tEntra = 0; eMeta = 1; SO.suena("tabla.anota");
+  if (reducido()) fundido(() => { e = 1; poner("dentro"); retrato = "vacuola"; $("letrero").hidden = false; tEntra = reloj; }); else poner("entra");
 }
 function salir() {
-  $("letrero").hidden = true;
+  if (pregunta) dejarla(); $("letrero").hidden = true;
   if (etapa === "campo") { if (reducido()) fundido(() => { p = pMeta = 0; reponer(); poner("viaje"); }); else { poner("sale"); pMeta = 0; reponer(); } return; }
   if (etapa !== "dentro") return;
   if (reducido()) fundido(() => { e = eMeta = 0; p = pMeta = 0; celula.grupo.visible = false; reponer(); poner("viaje"); }); else { eMeta = 0; const m = mueve.mira; m.vy = m.vp = 0; m.yaw = Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw)); mueve.ve(mueve.ojo); poner("sale"); }
 }
-function reponer() { vista.x = vista.y = 0; vista.z = 1; agua.modo = ""; agua.cel = crearCelula(); agua.flujo = 0; agua.t = 9; agua.cayo = true; }
+function reponer() { vista.x = vista.y = 0; vista.z = 1; agua.modo = ""; agua.o = crearAgua(); agua.flujo = 0; agua.t = agua.vista = 9; agua.lleno = 1; agua.cayo = true; }
 
 let movio = false, ultimo = { t: -9, x: 0, y: 0 };                 // movio: el alumno ya tomó el mando desde que cayó la gota
 const dedos = new Map(); let pellizco = 0, toque = null;
@@ -289,17 +341,29 @@ L.addEventListener("keydown", (ev) => {
   else if (etapa === "dentro" && k.startsWith("Arrow")) { const mira = mueve.mira; mueve.voltea(); if (k === "ArrowLeft") mira.yaw += paso2; if (k === "ArrowRight") mira.yaw -= paso2; if (k === "ArrowUp") mira.pitch = limita(mira.pitch + paso2, -1.35, 1.35); if (k === "ArrowDown") mira.pitch = limita(mira.pitch - paso2, -1.35, 1.35); } else return;
   ev.preventDefault();
 });
+let vAntes = 18;
 $("r-enfoque").addEventListener("input", (ev) => {
-  const v = Number(ev.target.value), d = Math.abs(v - 62); ev.target.style.setProperty("--v", String(v / 100)); focoMeta = d < 3 ? 0 : (d / 62) * 13;
+  const v = Number(ev.target.value), d = Math.abs(v - 62); ev.target.style.setProperty("--v", String(v / 100)); SO_MICRO.mueve("micro.gira", (v - vAntes) / 100, 1.5); vAntes = v; focoMeta = d < 3 ? 0 : (d / 62) * 13;
 });
 $("r-enfoque").addEventListener("change", () => { if (focoMeta < 1.6) { focoMeta = 0; nitido = true; poner("campo"); L.focus({ preventScroll: true }); } });
 $("r-enfoque").style.setProperty("--v", "0.18"); focoMeta = foco = 9.2;
-$("b-haz").addEventListener("click", () => {
-  if (etapa === "viaje") acercar();
-  else if (etapa === "dentro") { if (agua.modo === "") ponerGota(true); else if (agua.modo === "seca") ponerGota(false); else if (agua.modo === "llena") salir(); }
+$("b-haz").addEventListener("click", (ev) => {
+  if (arrastro) { arrastro = false; return; }
+  if (etapa === "viaje") acercar(); else if (etapa !== "dentro") return;
+  else if (hayGota()) { if (reducido()) MANO.poner("arriba"); else MANO.sola(); preguntar(); if (!ev.detail) $("pregunta").querySelector(":scope > :not([hidden]) button")?.focus(); } else if (agua.modo === "llena") salir();
 });
+// tomar la gota del botón y llevarla con el dedo; un toque sin moverse sigue siendo un toque
+$("b-haz").addEventListener("pointerdown", (ev) => { arrastro = false; if (hayGota() && !arrastra) arrastra = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, va: false }; });
+$("b-haz").addEventListener("pointermove", (ev) => {
+  const a = arrastra; if (!a || a.id !== ev.pointerId) return;
+  if (!a.va) { if (Math.hypot(ev.clientX - a.x, ev.clientY - a.y) < 9 || !hayGota() || !MANO.tomar()) return; a.va = true; $("b-haz").setPointerCapture(ev.pointerId); }
+  MANO.dedo(ev.clientX, ev.clientY - 34);                       // un poco arriba del dedo: se ve qué se lleva
+});
+const sueltaGota = (/** @type {PointerEvent} */ ev) => { const a = arrastra; if (!a || a.id !== ev.pointerId) return; arrastra = null; if (!a.va) return; arrastro = ev.type === "pointerup"; setTimeout(() => { arrastro = false; }, 80); if (MANO.dejar() === "arriba" && hayGota()) preguntar(); };
+for (const x of ["pointerup", "pointercancel"]) $("b-haz").addEventListener(x, sueltaGota);
+$("b-cuaderno").addEventListener("click", () => C.abrir());
 /** adentro, primero vuelve al centro; ya en el centro, sale */
-function regresar() { if (etapa === "dentro" && !enCentro()) alCentro(); else salir(); }
+function regresar() { if (pregunta) dejarla(); else if (etapa === "dentro" && !enCentro()) alCentro(); else salir(); }
 $("b-regresar").addEventListener("click", regresar);
 const A = crearAjustes({}); $("b-ajustes").addEventListener("click", () => A.abrir());
 const dlg = $("d-datos"); $("b-datos").addEventListener("click", () => dlg.showModal()); $("b-cerrar").addEventListener("click", () => dlg.close()); dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
@@ -312,13 +376,13 @@ $("b-datos").hidden = $("b-ajustes").hidden = false;
 
 // para las pruebas: leer el estado y, con ?captura, mover el tiempo a mano
 /** @type {any} */ (globalThis).__entrar = {
-  estado: () => ({ ojo: mueve?.ojo.toArray(), hacia: mueve?.hacia(v3).toArray(), etapa, p, e, V: agua.cel.V, T: celula?.U.uT.value ?? 0, modo: agua.modo, nitido, nivel, elegida, yaw: mueve?.mira.yaw ?? 0, pitch: mueve?.mira.pitch ?? 0, z: vista.z, cruces: mueve?.cruces ?? 0, pared: mueve?.pared() ?? 9, fuera: !!mueve?.fuera, bano: (celula?.U.uBano.value.x ?? 0) / 170, viaja: mueve?.viaja ?? "", tri: { microscopio: S1?.triangulos, celula: celula?.triangulos() }, dibuja: R ? { llamadas: R.info.render.calls, triangulos: R.info.render.triangles } : null }),
-  poner: (o) => { if ("p" in o) p = pMeta = o.p; if ("e" in o) e = eMeta = o.e; if ("foco" in o) { focoMeta = foco = o.foco; nitido = o.foco < 1; } if ("V" in o) { agua.cel.V = o.V; } if ("modo" in o) { agua.modo = o.modo; agua.cayo = true; agua.t = 9; agua.vDe = agua.cel.V; agua.sale = true; agua.porta = crearPorta(); if (o.modo === "sal" || o.modo === "seca") agua.porta.c.fill(AGUA.cSal); celula?.U.uBano.value.set(500, o.modo === "agua" ? 1 : 0, o.modo === "sal" || o.modo === "seca" ? 1 : 0); }
-    if ("flujo" in o) agua.flujo = o.flujo; if (o.celula) levantar(o.celula); if (celula) celula.poner(agua.cel.V);
+  estado: () => ({ ojo: mueve?.ojo.toArray(), hacia: mueve?.hacia(v3).toArray(), etapa, p, e, V: agua.o.V, gota: { ...MANO.ver(), donde: MANO.donde }, pregunta, comparo, T: celula?.U.uT.value ?? 0, modo: agua.modo, nitido, nivel, elegida, yaw: mueve?.mira.yaw ?? 0, pitch: mueve?.mira.pitch ?? 0, z: vista.z, cruces: mueve?.cruces ?? 0, pared: mueve?.pared() ?? 9, fuera: !!mueve?.fuera, bano: (celula?.U.uBano.value.x ?? 0) / 170, viaja: mueve?.viaja ?? "", tri: { microscopio: S1?.triangulos, celula: celula?.triangulos() }, dibuja: R ? { llamadas: R.info.render.calls, triangulos: R.info.render.triangles } : null }),
+  poner: (o) => { if ("p" in o) p = pMeta = o.p; if ("e" in o) e = eMeta = o.e; if ("foco" in o) { focoMeta = foco = o.foco; nitido = o.foco < 1; } if ("V" in o || "modo" in o) agua.o = crearAgua({ V: o.V ?? agua.o.V, sal: o.modo === "sal" || o.modo === "seca" }); if ("modo" in o) { comparo = ""; agua.modo = o.modo; agua.cayo = true; agua.t = agua.vista = 9; agua.lleno = 1; agua.vDe = agua.o.V; agua.sale = true; celula?.U.uBano.value.set(500, o.modo === "agua" ? 1 : 0, o.modo === "sal" || o.modo === "seca" ? 1 : 0); }
+    if ("flujo" in o) agua.flujo = o.flujo; if (o.celula) levantar(o.celula); if (celula) celula.poner(agua.o.V);
     if (mueve && o.mira) { const m = o.mira; if ("avance" in m) mueve.en(m.avance === 0.17 || m.avance === 0.035 ? mueve.centro(m.avance === 0.035) : celula.enEje(celula.xMin + celula.LARGO * m.avance, -1)); if ("yaw" in m) mueve.mira.yaw = m.yaw; if ("pitch" in m) mueve.mira.pitch = m.pitch; mueve.membrana(); } if (o.etapa) poner(o.etapa); },
   /** para medir: esconde solo esa capa; con -1 las regresa; sin nada, dice cuántas son @param {number} [i] */
   capas: (i) => { const g = celula.grupo.children; if (i !== undefined) g.forEach((m, k) => { m.material.visible = k !== i; }); return g.length; },
   /** dónde se ve el núcleo, en px */
   donde: () => { v1.copy(celula.nucleo).project(cam2); return [(v1.x * 0.5 + 0.5) * W, (0.5 - v1.y * 0.5) * H]; },
-  paso, empezar,
+  paso, empezar, C, T, revisar: () => [...MANO.revisar(), ...T.faltan, ...T.sinEntender, ...C.faltan, ...agua.o.M.revisar?.() ?? []],
 };
