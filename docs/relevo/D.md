@@ -57,6 +57,10 @@
   - En la base usan `crearManos`: mechero y separación (dos manos), balanza y la mesa «agarres» de Maitl.
   - Al unir: `npm run armar` y `bateria-base.mjs mano agarres360 agarres390 agarres1280 mechero balanza` más la prueba nueva de A. Separación la revisa C en su rama.
   - Después de unir: F quita su intercambio en el mismo momento en que tome el cambio, ni antes ni después; C vuelve a ver a tamaño completo cada agarre de mechero, separación y balanza.
+- **Hielo en Ollin (pedido de E):** hecho y probado en node, **sin ver en Chrome y sin subir**. Está en la rama local `d-hielo-sin-subir` (29b54090), térmico 1.7.0. Falta: traerlo a `integracion/ronda-4`, `npm run armar`, y en el siguiente turno mechero, balanza y `probar-ollin-pagina.mjs`. Si pasa, se sube y se le avisa a E.
+  - Rearma balanza, mechero, separación y termómetro. En la práctica de 8000 pasos ningún número de antes cambia; la huella sí, por tres cuentas nuevas (docs/ollin-cambios.md).
+  - «verificar»: cuánto calor pasa del agua al hielo (450 quieta, 2000 agitada, W por m² y °C).
+- **Tablero de motores (pedido de B):** ya cuenta lo que la pieza pide al tocar «Empezar» (194a6a64).
 - **Siguiente turno, después de los paneles:** `probar-tlahcuilo.mjs` sobre `ronda-4` (no se corrió para la base). A ve en su rama «con la luz apagada, el cono se apaga» en MAL, en deluxe, y pregunta si también sale aquí.
 - Tlahcuilo 1.3.0 a 1.4.1: A lo vio en Chrome (`motores/microscopio-seis`, `b6a9a1fe`) y pide no unirlo: orilla de la piedra a escalones y azul parejo dentro de la flama.
 - Pedido de G, sin prisa: que el número no se separe de su unidad al cambiar de renglón («20 / mL») en Guíame, avisos y tarjetas de reto: espacio duro al pintar el texto, una sola función en el kit. `kit/guiame.js` es de E: se acuerda con E.
