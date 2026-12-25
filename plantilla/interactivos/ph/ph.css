@@ -4,6 +4,7 @@ body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía
 /* lo que queda sobre la escena lleva fondo: detrás pasan la pinza, la malla o los frascos y no se leía */
 .barra h1 { width: fit-content; margin-left: -8px; padding: 1px 8px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 88%, transparent); }
 .pista { width: fit-content; margin: 0 auto; padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 92%, transparent); }
+.escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 12px; }
 .pista[hidden] { display: none; }
 /* Conocer: con una pieza elegida solo se lee su nombre */
 body:has(#etiqueta:not([hidden])) .rotulos { visibility: hidden; }
@@ -13,7 +14,7 @@ body:has(#etiqueta:not([hidden])) .rotulos { visibility: hidden; }
 .rotulo.bajo { margin-top: 17px; }
 .rotulo.contaminado { background: var(--coral); color: #fff; }
 .rotulo { position: absolute; transform: translate(-50%, 2px); padding: 1px 5px; border-radius: 6px; white-space: nowrap;
-  background: rgba(255, 255, 255, .82); color: var(--tinta); font: 700 11px/1.25 var(--ui); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+  background: rgba(255, 255, 255, .82); color: var(--tinta); font: 700 12px/1.25 var(--ui); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
 
 /* la carta de cerca: la carta en dos filas y la tira abajo */
 /* los colores de la carta son inventados: se dice en pantalla (9 dic; se quita cuando llegue la foto de la carta de la escuela) */

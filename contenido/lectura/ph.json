@@ -1,0 +1,10 @@
+{
+  "vistas": {
+    "toda la mesa": { "toca": "[data-vista=completa]" },
+    "guíame": { "haz": "__ph.abrirGuia(true)" },
+    "conocer un frasco": { "haz": "__ph.abrirGuia(false), __ph.modoConocer(true), __ph.ficha('gotero_frasco')" },
+    "la tabla": { "haz": "__ph.modoConocer(false), __ph.abrirTabla(true)" },
+    "un aviso": { "haz": "__ph.abrirTabla(false), __ph.aviso('Primero moja una tira con una gota.', 20000)" },
+    "la carta": { "haz": "__ph.empezarDe({ tira: 'mojada', tira_de: 'vinagre' }), __ph.abrirCerca()" }
+  }
+}
