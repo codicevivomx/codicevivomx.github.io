@@ -1,6 +1,12 @@
 /* pH: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
 body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía en letra chica (3.3 a 1) */
 .ficha::before { content: "Pieza de la práctica"; }
+/* lo que queda sobre la escena lleva fondo: detrás pasan la pinza, la malla o los frascos y no se leía */
+.barra h1 { width: fit-content; margin-left: -8px; padding: 1px 8px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 88%, transparent); }
+.pista { width: fit-content; margin: 0 auto; padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 92%, transparent); }
+.pista[hidden] { display: none; }
+/* Conocer: con una pieza elegida solo se lee su nombre */
+body:has(#etiqueta:not([hidden])) .rotulos { visibility: hidden; }
 
 /* nombres de las piezas sobre la mesa (los frascos son iguales: el nombre se lee sin acercarse) */
 .rotulos { position: absolute; inset: 0; pointer-events: none; z-index: 2; }

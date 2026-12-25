@@ -1019,7 +1019,7 @@ const REC = { activo: false, i: 0 };
 function irParte(i) {
   REC.i = limitar(i, 0, FICHAS.length - 1);
   const f = FICHAS[REC.i];
-  if (f.nodo === "tiras_ph_tira" || f.nodo === "tiras_ph_zona") { if (E.tira === "ninguna") { tiraNodo.visible = true; T.pose = "azulejo"; const p = poseTira("azulejo"); tiraNodo.position.copy(p.p); tiraNodo.quaternion.copy(p.q); } }
+  if (f.nodo === "tiras_ph_tira" || f.nodo === "tiras_ph_zona") { if (E.tira === "ninguna") { tiraNodo.visible = true; T.pose = "azulejo"; const p = poseTira("azulejo"); tiraNodo.position.copy(p.p); tiraNodo.quaternion.copy(p.q); tiraNodo.updateMatrixWorld(true); } }      // la caja se mide enseguida: sin esto, donde estaba antes
   ultimoToque = null;
   ficha(f.nodo, f);
   $("rec-num").textContent = `${REC.i + 1} de ${FICHAS.length}`;
