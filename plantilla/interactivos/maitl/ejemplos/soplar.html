@@ -39,7 +39,7 @@ function cuadro(t) {
   if (sigue || Math.abs(w) > 0.004 || hilos.length) requestAnimationFrame(cuadro); else { w = 0; vivo = false; }
 }
 function despierta() { if (!vivo) { vivo = true; t0 = 0; requestAnimationFrame(cuadro); } }
-function medida() { W = innerWidth; H = innerHeight; const d = Math.min(2, devicePixelRatio); c.width = W * d; c.height = H * d; E = Math.min(W / 0.2, H / 0.5); despierta(); } medida(); addEventListener("resize", medida);
+function medida() { W = innerWidth; H = innerHeight; const d = Math.min(2, devicePixelRatio); c.width = W * d; c.height = H * d; E = Math.min(W / 0.2, H / 0.5); despierta(); } medida(); let medido = innerWidth + "x" + innerHeight; addEventListener("resize", () => { const m = innerWidth + "x" + innerHeight; if (m === medido) return; medido = m; medida(); });      // sin cambio de tamaño no se toca el lienzo (tocar su ancho lo borra); con cambio, el cuadro que sigue lo pinta antes de mostrarse
 /** @type {any} */ (window).__soplo = { S, get w() { return w; }, get vivo() { return vivo; } };
 </script>
 </body>

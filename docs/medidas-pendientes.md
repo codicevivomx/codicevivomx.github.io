@@ -125,3 +125,7 @@ Sin modelos ni texturas nuevas (mismos paquetes de arriba). El código de la pá
 1,110,707 a 1,166,723 bytes sin comprimir (55 KB más): entran el núcleo de Ollin con el módulo de óptica y su tabla, el cuaderno
 (`kit/cuaderno.js`), la ficha del instrumento y `tlamatini.json`. `kit/cuaderno.css` es una hoja más al abrir.
 Llamadas de dibujo y triángulos: sin cambio (no se tocó el 3D). **Rendimiento sin medir.**
+
+Con los objetos en la mesa y la interfaz 1.0 (mismo día): `armado/demo.js` pesa 1213861 bytes; `kit/demo.css`, 64317 bytes, y la letra
+Inter suma 48368 bytes a cada pieza. **Medir en cel de gama baja:** cuadros por segundo con el vidrio translúcido (`backdrop-filter`)
+sobre el 3D mientras se gira la vista, y el arranque con la letra nueva. **Rendimiento sin medir.**

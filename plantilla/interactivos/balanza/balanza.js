@@ -1055,7 +1055,12 @@ function conectarToques() {
   el.addEventListener("pointercancel", (ev) => { MANO.dedo(null); if (gesto && ev.pointerId === gesto.id) { clearTimeout(gesto.tRec); E.recargado = false; FROTA.soltar(); GIRO_CERO.soltar(); if (gesto.eje) soltarPesa(gesto.control); else if (gesto.control === "girar_cero") controlesDe().soltar("girar_cero"); if (gesto.base) { E.lugar = llevaBase.desde; E.cargada = E.lugar ? "guardada" : "en_mesa"; llevaBase = null; } gesto = null; controles.enabled = true; E.agarrado = "nada"; cambio(); } });
 }
 // recargarse en la mesa: un dedo quieto sobre ella más de 0.7 s (cerca de la balanza) hace brincar el fiel y no lo deja parar
-const ARRIBA = new THREE.Vector3(0, 1, 0), PLANO_MESA = new THREE.Plane(ARRIBA, 0), DE_ARRIBA = new THREE.Vector3(0.15, 0.8, 0.6);
+const ARRIBA = new THREE.Vector3(0, 1, 0), PLANO_MESA = new THREE.Plane(ARRIBA, 0), DE_ARRIBA = new THREE.Vector3(0.5, 0.8, 0.1), DE_LADO = new THREE.Vector3(0.9, 0.35, 0.2);
+// de dónde llega la muñeca (25 dic, elegido entre seis ángulos vistos): hacia la cámara, la mano se veía como un muñón. La base: la derecha
+// desde arriba, sin cruzar la botella; la izquierda y la perilla, por la izquierda. En la perilla la muñeca va y viene: no da vueltas completas
+const BASE_DER = new THREE.Vector3(0.3, 0.9, 0.1), BASE_IZQ = new THREE.Vector3(-0.9, 0.2, 0.3), A_LA_PERILLA = new THREE.Vector3(-0.9, 0.3, 0.2);
+const paraTomar = (id) => MANO.orientarDesde(camara, id === "botella_1l" ? DE_LADO : DE_ARRIBA);
+const manoPerilla = (vueltas) => MANO.orientarDesde(camara, A_LA_PERILLA, 0.5 * Math.sin(vueltas * Math.PI * 2));
 function vigilarRecargarse(ev) {
   rayo(ev);
   const p = rc.ray.intersectPlane(PLANO_MESA, new THREE.Vector3()), g = gesto;
@@ -1078,13 +1083,13 @@ function seguirMano() {
   let pose = null, punto = null, q = null, int = 0.7;
   if (E.modo !== "normal") { /* en la lectura de cerca no hay mano */ }
   else if (g?.eje && g.movio) { pose = "pellizcar"; punto = mundo(PESAS[g.control].nodo).add(new THREE.Vector3(0, 0.012, 0)); q = MANO.orientarDesde(camara, DE_ARRIBA); int = cerca(estado()) ? 1 : 0.6; }
-  else if (g?.control === "girar_cero" && E.agarrado === "girar_cero") { pose = "girar"; punto = mundo("balanza_tornillo_cero"); q = MANO.orientar(camara, (E.cero / G_POR_VUELTA) * Math.PI * 2); int = cerca(estado()) ? 1 : 0.6; }
-  else if (M?.sostiene()) { const id = M.sostiene(); pose = POSE_MUESTRA[id] || "pellizcar"; punto = objetos[id].position.clone().add(new THREE.Vector3(id === "vidrio_reloj" ? 0.03 : 0, altoDe(id), 0)); q = MANO.orientarDesde(camara, DE_ARRIBA); }
+  else if (g?.control === "girar_cero" && E.agarrado === "girar_cero") { pose = "girar"; punto = mundo("balanza_tornillo_cero"); q = manoPerilla(E.cero / G_POR_VUELTA); int = cerca(estado()) ? 1 : 0.6; }
+  else if (M?.sostiene()) { const id = M.sostiene(); pose = POSE_MUESTRA[id] || "pellizcar"; punto = objetos[id].position.clone().add(new THREE.Vector3(id === "vidrio_reloj" ? 0.03 : 0, altoDe(id), 0)); q = paraTomar(id); }
   else if (g?.frota && g.pf) { pose = "recorrer"; punto = pano.position.clone().setY(pano.position.y + 0.004); q = MANO.orientar(camara); int = 0.5 + 0.5 * Math.min(1, FROTA.pasadas / PASADAS); }
-  else if (g?.base && g.movio) { pose = "apretar"; punto = ladoBase(1); q = MANO.orientar(camara); }
+  else if (g?.base && g.movio) { pose = "apretar"; punto = ladoBase(1); q = MANO.orientarDesde(camara, BASE_DER); }
   else if (E.recargado && g?.mesa) { pose = "recorrer"; punto = g.mesa; q = MANO.orientar(camara); }
   const dos = pose === "apretar" && g?.base;
-  if (dos) { MANO_IZQ.mostrar("apretar"); MANO_IZQ.colocar(ladoBase(-1), MANO_IZQ.orientar(camara)); } else if (MANO_IZQ.visible) MANO_IZQ.soltar();
+  if (dos) { MANO_IZQ.mostrar("apretar"); MANO_IZQ.colocar(ladoBase(-1), MANO_IZQ.orientarDesde(camara, BASE_IZQ)); } else if (MANO_IZQ.visible) MANO_IZQ.soltar();
   if (!pose) { if (MANO.visible && !MANO.estado().peligro) MANO.soltar(); return; }
   MANO.mostrar(pose); MANO.intensidad(int); MANO.colocar(punto, q);
 }
@@ -1092,7 +1097,7 @@ function seguirMano() {
 function demoLlevar(id, regreso = false) {
   if (!objetos[id]) return null;
   const casa = (regreso ? casaDe(id) : objetos[id].position.clone()).setY(altoDe(id)), plato = centroPlatillo().clone().add(new THREE.Vector3(0, altoDe(id) + 0.01, 0)), de = regreso ? plato : casa, a = regreso ? casa : plato;
-  return { pose: POSE_MUESTRA[id] || "pellizcar", ms: 1800, cuadro: (k) => MANO.colocar(de.clone().lerp(a, suave(k)).add(new THREE.Vector3(0, 0.05 * Math.sin(k * Math.PI), 0)), MANO.orientarDesde(camara, DE_ARRIBA)) };
+  return { pose: POSE_MUESTRA[id] || "pellizcar", ms: 1800, cuadro: (k) => MANO.colocar(de.clone().lerp(a, suave(k)).add(new THREE.Vector3(0, 0.05 * Math.sin(k * Math.PI), 0)), paraTomar(id)) };
 }
 function demoPesa(c, aCero = false) {
   const p = PESAS[c], de = mundo(p.nodo).add(new THREE.Vector3(0, 0.012, 0)), eje = new THREE.Vector3(1, 0, 0).transformDirection(partes.balanza_brazo.matrixWorld);
@@ -1100,9 +1105,9 @@ function demoPesa(c, aCero = false) {
   return { pose: "pellizcar", ms: 1600, cuadro: (k) => MANO.colocar(de.clone().addScaledVector(eje, d * suave(k)), MANO.orientarDesde(camara, DE_ARRIBA)) };
 }
 const demoPano = () => { const c = centroPlatillo().clone(); return { pose: "recorrer", ms: 1900, cuadro: (k) => MANO.colocar(new THREE.Vector3(c.x + 0.04 * Math.sin(k * Math.PI * PASADAS), c.y + 0.008, c.z), MANO.orientar(camara)) }; };
-const demoCero = () => ({ pose: "girar", ms: 1600, cuadro: (k) => MANO.colocar(mundo("balanza_tornillo_cero"), MANO.orientar(camara, suave(k) * Math.PI)) });
-const demoBase = () => ({ pose: "apretar", ms: 1900, cuadro: (k) => MANO.colocar(ladoBase(1).add(new THREE.Vector3(0, 0, -LUGAR * E.lugar * suave(k))), MANO.orientar(camara)) });
-const demoGuardar = () => ({ pose: "apretar", ms: 1900, cuadro: (k) => MANO.colocar(ladoBase(1).add(new THREE.Vector3(0, 0, LUGAR * (1 - E.lugar) * suave(k))), MANO.orientar(camara)) });
+const demoCero = () => ({ pose: "girar", ms: 1600, cuadro: (k) => MANO.colocar(mundo("balanza_tornillo_cero"), manoPerilla(suave(k))) });
+const demoBase = () => ({ pose: "apretar", ms: 1900, cuadro: (k) => MANO.colocar(ladoBase(1).add(new THREE.Vector3(0, 0, -LUGAR * E.lugar * suave(k))), MANO.orientarDesde(camara, BASE_DER)) });
+const demoGuardar = () => ({ pose: "apretar", ms: 1900, cuadro: (k) => MANO.colocar(ladoBase(1).add(new THREE.Vector3(0, 0, LUGAR * (1 - E.lugar) * suave(k))), MANO.orientarDesde(camara, BASE_DER)) });
 const DEMOS_PASO = {
   guardarla: demoGuardar, cargar: demoBase, mesa: demoBase, limpio: demoPano, limpiar: demoPano, ajustar: demoCero, cero: demoCero,
   ceros: () => demoPesa(pesaQueFalta(), true), guardar: () => demoPesa(pesaQueFalta(), true), pesas: () => demoPesa(pesaQueFalta(), true),
