@@ -4,6 +4,7 @@
 // __sub.estado().falta, y entre maniobra y maniobra de la mesa lo vuelve a alcanzar.
 // Orden: en agua sola nadan a su rapidez real y no se les puede seguir → metilcelulosa (gotero y papel) → seguirlo con
 // el carro (la laminilla se mueve en la mesa y la imagen al revés) → partes → latidos → levadura → destilada → sal.
+// Se hace con el misterio de Tlamatini abierto en «Investigar»: contesta las dos predicciones y lee las dos comparaciones.
 //   desde la raíz del repo:
 //   CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-paramecio" "node plantilla/interactivos/sub-paramecio/pruebas/probar-paramecio.mjs <carpeta> 360,390,412"
 import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
@@ -13,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");   // plantilla/: las piezas usan ../../interfaz/
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "sub-paramecio");
-const TODOS = [[360, 640], [390, 844], [412, 915]];
+const TODOS = [[360, 640], [390, 844], [412, 915], [433, 961]];
 const ANCHOS = process.argv[3] ? TODOS.filter(([a]) => process.argv[3].split(",").map(Number).includes(a)) : TODOS;
 let mal = 0;
 const resumen = [];
@@ -66,10 +67,21 @@ for (const [ancho, alto] of ANCHOS) {
     if (Math.abs(e.falta.x) > 6) await girar("carroX", tope(e.falta.x), 0, p);
     if (Math.abs(e.falta.y) > 6) await girar("carroY", 0, tope(e.falta.y), p);
   };
+  // la tarjeta de Tlamatini: contesta la primera opción o lee la comparación y sigue, como el alumno
+  const comparo = [];
+  const atiende = async () => {
+    const r = JSON.parse(await A.evalua(`(() => { const s = document.getElementById("pasos"); if (s.hidden) return "null"; const b = [...s.querySelectorAll("button")].filter((x) => x.getClientRects().length), q = b.find((x) => x.textContent.trim() === "Seguir") || b[0]; if (!q) return "null";
+      const o = document.getElementById("ocular").getBoundingClientRect(), z = s.getBoundingClientRect(), r = q.getBoundingClientRect();
+      return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2, texto: document.getElementById("paso-texto").textContent, tapa: o.bottom > z.top + 24, fuera: b.some((x) => { const k = x.getBoundingClientRect(); return k.bottom > innerHeight + 0.5 || k.right > innerWidth + 0.5 || k.height < 43.5; }) }); })()`));
+    if (!r) return false;
+    if (!comparo.some((x) => x.texto === r.texto)) { comparo.push(r); await foto(`t${comparo.length}-tarjeta`); }
+    await A.toque(r.x, r.y); await A.w(300); return true;
+  };
   const seguirHasta = async (cond, ms, que) => {
     const queda = await plazo(ms);
     while (await queda()) {
       if (await A.evalua(cond)) return true;
+      if (await atiende()) continue;
       const e = await est();
       if (Math.hypot(e.falta.x, e.falta.y) > 14) await alcanzar(); else await A.w(250);
     }
@@ -99,7 +111,8 @@ for (const [ancho, alto] of ANCHOS) {
   // cada frasco tiene su gotero: se toma el del frasco que toca (sin «tipo», el que ya se traía)
   const gotas = (ms, antes, tipo) => llevar({ de: tipo ? "frasco_" + tipo : "bulbo", medio: "platina", destino: "orilla", quieto: ms, antes });
   const ponerPapel = (antes) => llevar({ de: "papel", medio: "papelPlatina", destino: "papelOrilla", antes });
-  const quitarPapel = () => llevar({ de: "papel", destino: "papelFuera" });
+  // la tira empapada va por un camino hasta las usadas: antes de tomar otra se espera a que llegue
+  const quitarPapel = async () => { await llevar({ de: "papel", destino: "papelFuera" }); await hasta("__sub.estado().papel.mojado < 1", 5000, "la tira empapada con las usadas"); };
 
   // hasta que se cumpla «cond»: gotas del frasco que toca, papel nuevo si se empapa, y entre tanto no perder al paramecio
   // «ya»: el agua junto al paramecio ya es la que se quería; entonces no se toca la mesa: solo se le sigue y se cuentan los latidos
@@ -107,10 +120,11 @@ for (const [ancho, alto] of ANCHOS) {
     const queda = await plazo(ms);
     while (await queda()) {
       if (await A.evalua(cond)) return true;
+      if (await atiende()) continue;
       if (ya && await A.evalua(ya)) { await seguirHasta(cond, 70000, "dos latidos seguidos"); continue; }
       let e = await est();
       if (e.papel.mojado >= 1) await quitarPapel();
-      if (e.charco < 4) { await gotas(3400, fotos.gotas, tipo); fotos.gotas = null; }
+      if (e.charco < 1) { await gotas(900, fotos.gotas, tipo); fotos.gotas = null; }
       e = await est();
       if (!e.papel.puesto) { await ponerPapel(fotos.papel); fotos.papel = null; }
       await (seguir ? seguirHasta : hasta)(`${cond} || __sub.estado().charco < 1 || __sub.estado().papel.mojado >= 1`, 30000, "charco o papel");
@@ -119,7 +133,10 @@ for (const [ancho, alto] of ANCHOS) {
   };
   try {
     const t0 = Date.now();
-    await A.abrir("interactivos/sub-paramecio/index.html?calidad=alta", { ancho, alto, dpr: 3, listo: "!!window.__sub && __sub.completo()" });
+    await A.abrir("interactivos/sub-paramecio/index.html?calidad=alta", { ancho, alto, dpr: 3, listo: "!!window.__sub" });
+    ok(await A.evalua(`!!document.querySelector("dialog#misterio[open]")`), "sale su propio misterio"); await foto("00-misterio");
+    { const r = JSON.parse(await A.evalua(`JSON.stringify([...document.querySelectorAll("#misterio button")].find((b) => b.textContent.trim() === "Investigar").getBoundingClientRect())`)); await A.toque(r.x + r.width / 2, r.y + r.height / 2); }
+    await hasta("__sub.completo()", 60000, "todas las capas");
     const carga = Date.now() - t0;
     await foto("01-inicio");
     let p = await pts(), e = await est();
@@ -267,13 +284,21 @@ for (const [ancho, alto] of ANCHOS) {
     const salto = Number(await A.evalua("clearInterval(window.__vigia), window.__salto"));
     ok(salto < 1, `la mesa no se movió bajo el dedo en toda la práctica (${salto.toFixed(1)} px)`);
     const boton = async (sel) => { const r = JSON.parse(await A.evalua(`JSON.stringify(document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect())`)); await A.toque(r.x + r.width / 2, r.y + r.height / 2); await A.w(200); };
-    await boton("#b-guardar");   // con la interfaz 1.0 «Guardar» está al pie y abre el cuaderno con la página nueva
-    const pag = JSON.parse(await A.evalua(`localStorage.getItem("cv-cuaderno")`) || "[]").pop();
-    const enCuaderno = await A.evalua(`document.querySelector("#paginas .pagina p").textContent`);
-    ok(pag && pag.pieza === "sub-paramecio" && pag.comidas >= 3 && pag.partes.includes("Macronúcleo") && /^data:image\/jpeg/.test(pag.dibujo), "la página del cuaderno guarda el dibujo, las partes y lo que comió");
-    ok(pag && enCuaderno.includes(`en agua de charco ${e.medida.charco}`) && enCuaderno.includes(`en agua con sal ${e.medida.sal}`), "los mismos latidos en la pantalla y en el cuaderno");
+    for (let k = 0; k < 3; k++) if (!(await atiende())) break;
+    ok(comparo.length >= 4 && comparo.filter((x) => /Predijiste:/.test(x.texto)).length === 2, `Tlamatini pidió las dos predicciones y las comparó con lo contado (${comparo.length} tarjetas)`);
+    ok(!comparo.some((x) => x.tapa || x.fuera), `las tarjetas caben, con botones de 44 px, y no tapan el ocular${comparo.some((x) => x.tapa) ? " (tapa)" : ""}${comparo.some((x) => x.fuera) ? " (fuera o chico)" : ""}`);
+    const mot = JSON.parse(await A.evalua(`JSON.stringify({ mano: __sub.MANO.revisar(), rueda: __sub.RUEDA.revisar(), t: __sub.MUNDO.t_s, gotas: window.__caquiztli ? __caquiztli.registro().filter((r) => r.evento === "ph/gota.cae" && r.sono).length : 0 })`));
+    ok(!mot.mano.length && !mot.rueda.length, `Maitl: ninguna pieza brincó de lugar y las perillas están bien declaradas ${JSON.stringify([mot.mano, mot.rueda])}`);
+    ok(mot.t > 20, `Ollin llevó el agua y las vacuolas toda la práctica (${mot.t.toFixed(0)} s)`);
+    ok(mot.gotas > 0, `Caquiztli: suenan las gotas (${mot.gotas})`);
+    await boton("#b-guardar"); await A.w(500);
+    const pag = JSON.parse(await A.evalua(`__sub.C.paginas().then((ps) => JSON.stringify(ps.filter((x) => x.tipo === "foto").map((x) => ({ d: Object.fromEntries(x.datos), foto: !!x.imagen }))[0] || null))`));
+    ok(pag && pag.foto && +pag.d["Vacuolas de alimento"] >= 3 && pag.d["Partes que tocaste"].includes("Macronúcleo"), "la página del cuaderno guarda la foto, las partes y lo que comió");
+    ok(pag && pag.d["Latidos en agua de charco"].startsWith(`${e.medida.charco} `) && pag.d["En agua con sal"].startsWith(`${e.medida.sal} `), "los mismos latidos en la pantalla y en el cuaderno");
+    ok((await A.evalua(`__sub.C.paginas().then((ps) => ps.filter((x) => x.hallazgo).length)`)) === 3, "los tres descubrimientos quedaron anotados");
+    await boton("#b-cuaderno"); await A.w(300);
     await foto("13-cuaderno");
-    await boton("#b-cerrar");
+    await boton("dialog.cv-amatl [data-a=cerrar]");
     for (const nivel of ["ligera", "deluxe"]) {
       await A.evalua(`document.querySelector('[data-calidad="${nivel}"]').click()`);
       await hasta("__sub.completo()", 8000, "el nivel " + nivel);
