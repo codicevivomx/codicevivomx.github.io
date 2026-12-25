@@ -83,7 +83,7 @@ const PAPEL_MAX = 45, CAPSULA_MAX = 80, DOS_TERCIOS = 80 * 2 / 3;   // mL (embud
 const RETIENE_ML = 4;                                // mL de agua que se queda en la arena mojada (verificar)
 const RAPIDO = 30;                                   // el tiempo corre 30 veces más rápido al hervir y al enfriar (se dice en el paso)
 const RAPIDO_FINAL = 8, CASI_SECA = 15;              // con menos de 15 mL, solo 8 veces: el alumno alcanza a bajar la flama
-const RAPIDO_AGITA = 15, AMBIENTE = 23;              // al agitar, 15 veces (se dice en el paso) · °C: hasta aquí la cápsula ya está fría (el laboratorio de Ollin, a 22)
+const RAPIDO_AGITA = 15, RAPIDO_ASIENTA = 3, AMBIENTE = 23;              // al agitar, 15 veces (se dice en el paso); al dejar de agitar, 3: la arena baja en unos 2 s, a la vista · °C: hasta aquí la cápsula ya está fría (el laboratorio de Ollin, a 22)
 // lo que gotea el papel (embudo.json → caudal): 0.6 × raíz(altura sobre el ápice, cm) mL/s, valor ilustrativo (verificar);
 // mientras se vierte corre a tiempo real (si se vacía todo de golpe, rebasa); esperando, 4 veces más rápido (se dice en el paso)
 const TABLA_PAPEL = [[0, 0.07477], [5, 0.09906], [10, 0.10537], [20, 0.11332], [30, 0.1189], [40, 0.12334], [45, 0.1265]], ESPERA_RAPIDA = 4;
@@ -1602,7 +1602,7 @@ function fisica(dt, t) {
   const enTripie = E.capsula === "tripie" && E.tela === "tripie", encendido = !!MQ?.Q.encendido, arde = enTripie && encendido, revuelve = E.revolviendo && performance.now() < tAgita;
   const normal = gesto || E.cerillo !== "guardado" || (gasF() > 0 && !encendido);
   MESA.revolver(revuelve);
-  MESA.paso(dt, { tripie: enTripie, flama: arde, veces: revuelve ? RAPIDO_AGITA : normal ? 1 : arde && cC.volumen < CASI_SECA ? RAPIDO_FINAL : arde || cC.temperatura > AMBIENTE ? RAPIDO : 1 });
+  MESA.paso(dt, { tripie: enTripie, flama: arde, veces: revuelve ? RAPIDO_AGITA : normal ? 1 : arde && cC.volumen < CASI_SECA ? RAPIDO_FINAL : arde || cC.temperatura > AMBIENTE ? RAPIDO : cA.suspendido > 0.02 ? RAPIDO_ASIENTA : 1 });
   if (!MQ) MESA.OL.cuadro(dt * 1000);                  // mientras no llega el mechero, que es quien lo mueve
   E.sal_suelta_g = cA.cristales.sal || 0; E.sal_perdida_g = MESA.perdida();
   if (cA.volumen > 0 && (E.sal_suelta_g > 0.01 || cA.suspendido > 0.001) || cC.temperatura > AMBIENTE) mueve = true;
