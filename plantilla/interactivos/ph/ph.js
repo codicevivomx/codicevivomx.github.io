@@ -2,7 +2,7 @@
 // cinco frascos gotero atrás (gotero.glb: vinagre, limón, agua, agua con jabón y agua con bicarbonato), al frente el
 // azulejo blanco donde va la tira, el envase de tiras, la carta de colores (tiras-ph.glb), el vaso chico con su gotero de
 // plástico (para neutralizar) y el bote. Datos (partes, controles, Guíame, errores, preguntas y retos): ph.json, copia de
-// plantilla/datos-instrumentos/ph.json, leído por ../kit/datos.js. Los pH salen de quimica.js con sustancias.json.
+// plantilla/datos-instrumentos/ph.json, leído por ../kit/datos.js. Los pH salen de Ollin (mezclas.js).
 //
 // Se usa con la mano: tocar el envase saca una tira; tocar un frasco saca su gotero y lo pone sobre la tira (o sobre el
 // vaso chico si no hay tira); tocar el gotero deja caer una gota (sostenerlo: gotas seguidas); la tira se colorea desde
@@ -31,19 +31,26 @@ import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit
 import { crearLiquido, materialMancha, mojar, pasoMancha, secarMancha } from "../kit/liquido.js";
 import { conOrilla, orillaDe } from "../separacion/orilla.js";
 import { indiceSustancias, colorDePH, mezclarColores } from "../kit/mezcla.js";
-import { crearQuimica, phDeTira } from "./quimica.js";
+import { crearMezclas, phDeTira } from "./mezclas.js";
 import { dibujarCarta, geometria, campoMasCercano, mezclarHex, NOMBRE_COLOR } from "./carta.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+import { crearTlahcuilo } from "../kit/tlahcuilo.js";
+import { leer as ajuste } from "../kit/ajustes.js";
+import { conTintaLimpia } from "../separacion/tinta-deluxe.js";
+import NIVELES from "./niveles.json" with { type: "json" };
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
+import { leerTacto } from "../kit/tacto.js";
+import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
+import datosTacto from "./tacto.json" with { type: "json" };
+import { hojaEscala } from "./hoja.js";
 instalarAvisos("ph");
 
 const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const suave = (k) => k * k * (3 - 2 * k);
 const CAPTURA = new URLSearchParams(location.search).get("captura");
-const MODELOS = ["tiras-ph", "gotero"];
-const modelosPrevios = MODELOS.map((n) => fetch(`${n}.glb`).then((r) => { if (!r.ok) throw new Error(`modelo ${n}`); return r.arrayBuffer(); }));
+const mesaPrevia = fetch(NIVELES.niveles.ligera.archivo).then((r) => { if (!r.ok) throw new Error("los modelos de la mesa"); return r.arrayBuffer(); });
 const datosPrevios = cargarDatos("ph.json");
 const sustanciasPrevias = fetch("sustancias.json").then((r) => r.json());
 const cartaPrevia = fetch("tiras-ph.json").then((r) => r.json());
@@ -68,6 +75,7 @@ const E = {
 let PAGINA0 = null;
 let L = null, S = {}, Q = null, CARTA_C = null;
 const FR = {};                                       // por sustancia: { m, raiz, tapa, bulbo, gota, liq, contaminado, tinte, x }
+const BURB = Array.from({ length: 36 }, () => ({ t0: 0, dur: 1, a: 0, r: 0, s: 1 })), ESPUMA = 26, M4 = new THREE.Matrix4();      // el burbujeo
 const VC = { m: null, liq: null };                   // el vaso chico
 const TIRA = { muestra: null, hex: null, hex2: null, mancha: false, tMojada: 0, gotas: 0 };
 
@@ -80,7 +88,10 @@ function estado() {
 // ---------------------------------------------------------------- escena
 // calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo 3D y de la lectura de cerca,
 // el suavizado, las texturas y el contorno de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
+/** @type {any} Tlahcuilo: el dueño de cómo se ve la mesa y toda la escena */
+let TLA = null;
 const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad");     // cambia de malla y de material, sin recargar
   renderer.setPixelRatio(Q.dpr());
   if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
   ajustar(); cambio();
@@ -101,6 +112,7 @@ function distPara(tam) {
 function poseVista(n) {
   const fija = (t, d, tam, cel) => { const tt = new THREE.Vector3(...t); return { p: tt.clone().addScaledVector(new THREE.Vector3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt }; };
   if (n === "frascos") return fija([0, 0.045, -0.055], [0, 0.42, 1], 0.115, 0.105);
+  if (n === "vaso") return fija([VASO.x + 0.004, 0.026, VASO.z], [0, 0.62, 1], 0.042, 0.036);
   if (n === "tira") return fija([0.01, 0.005, 0.06], [0, 1.25, 1], 0.085, 0.08);
   return fija([0, camara.aspect < 1 ? 0.012 : 0.02, 0.03], [0, 0.95, 1], 0.17, 0.142);
 }
@@ -120,7 +132,7 @@ function ajustar() {
 // ---------------------------------------------------------------- piezas
 const partes = {}, tocables = [], zonas = [], realces = {}, apuntes = {};
 let FICHAS = [], fichaActual = null;
-let tiraNodo = null, zonaMalla = null, cuerpoMallas = [], matZona = null, matCuerpo = null, TIRA_LARGO = 0.07, ZONA_LARGO = 0.008;
+let tiraNodo = null, matZona = null, matCuerpo = null, TIRA_LARGO = 0.07, ZONA_LARGO = 0.008;
 let envase = null, tapaEnvase = null, bote = null, tirasBote = [], vaso = null, pipeta = null, gotaMalla = null, burbujas = null, charco = null;
 const mat = (nombre, hex, tipo = "toon") => materialNPR({ name: nombre, userData: { cv_tipo: tipo, cv_hex: hex } });
 function malla(geo, m, borde = 0.0006) { const x = new THREE.Mesh(geo, m); if (borde) contorno(x, borde); return x; }
@@ -186,12 +198,59 @@ function hacerPipeta() {                             // gotero de plástico de 3
   return g;
 }
 
-function prepararModelos([gT, gG]) {
+// Tlahcuilo: los nodos existen desde el principio y la página trabaja con ellos; las mallas y los materiales los cuelga él, nivel por nivel.
+// Aquí solo va lo que depende de las mallas de cada nivel. Lo que hace la página (envase, bote, vaso chico, gotero de plástico) va en «propios»
+const propios = /** @type {any[]} */ ([]), delNivel = (o) => { for (; o; o = o.parent) if (o.userData.cvNivel) return o.userData.cvNivel; return null; };
+const nodoDe = (o) => { for (; o; o = o.parent) if (o.name && partes[o.name] === o) return o.name; return ""; };
+const realce = (/** @type {string} */ c) => (realces[c] ||= { material: materialRealce(), mallas: [], propias: [] });
+function crearPintor(cargador) {
+  // la zona y el papel de la tira cambian de color con la gota (kit: materialMancha); son los mismos en los tres niveles
+  matZona = materialMancha(CARTA_C.papel_seco); matCuerpo = materialMancha(CARTA_C.papel_seco);
+  const T = crearTlahcuilo({
+    manifiesto: NIVELES, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, previo: { ligera: mesaPrevia }, pedirCuadro: cambio,
+    leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
+    ocupado: () => !!gesto || !!viaje,
+    grosor: (o, n) => (/_(liquido|gota|tira|zona)$/.test(n) ? 0 : 0.0006),
+    cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
+    sinJuntar: (o) => !delNivel(o) || /_(liquido|gota|tira|zona)$/.test(nodoDe(o)),
+    alVestir(V) {
+      Object.assign(V.datos, { tocables: [], realces: {}, etiquetas: {} });
+      for (const o of V.mallas) {
+        const n = nodoDe(o), tipo = o.material.userData?.tipo, id = n.match(/^frasco_(.+)_(frasco|liquido|tapa|bulbo|gota)$/)?.[1];
+        if (/_(liquido|gota)$/.test(n)) { o.raycast = () => {}; if (n.endsWith("_liquido") && V.nivel !== "ligera") o.removeFromParent(); continue; }      // el líquido es uno solo: el de ligera
+        if (/etiqueta$/.test(o.material.name)) V.datos.etiquetas[id] = o;
+        if (/vidrio_ambar$/.test(o.material.name)) {                              // el ámbar se pinta encima, no tiñe lo de atrás: el lienzo es transparente y sobre la página se veía sin color
+          const brillo = o.children.find((h) => h.material === o.material.userData.brillo); brillo?.removeFromParent();
+          o.material = materialNPR({ name: "frasco_ambar", userData: { cv_tipo: "vidrio", cv_hex: String(o.material.userData.hex).replace("#", "") } });
+        }
+        if (V.nivel === "ligera" && tipo === "vidrio") for (const h of [...o.children]) if (h.userData.cvContorno) h.removeFromParent();      // a menos puntos, la silueta del vidrio salía en rayitas
+        const zona = n === "tiras_ph_zona", tira = zona || n === "tiras_ph_tira"; if (tira) o.material = zona ? matZona : matCuerpo;
+        V.datos.tocables.push(o);
+        const c = tira ? "tira" : /etiqueta$/.test(o.material.name) ? "frasco_" + id : /_(tapa|bulbo)$/.test(n) && (tipo === "toon" || tipo === "metal") ? "gotero_" + id : "";
+        if (c) { const r = contorno(o, 0.0015, realce(c).material); r.visible = false; r.renderOrder = 2; (V.datos.realces[c] ||= []).push(r); }
+      }
+    },
+    alCambiar: rearmar,
+  });
+  Object.assign(partes, T.nodos);
+  return T;
+}
+/** lo que se toca y lo que se realza, con las mallas del nivel que se ve */
+function rearmar() {
+  if (!TLA?.nivel) return;
+  const d = TLA.vestidos[TLA.nivel].datos, deRealce = new Set(Object.values(realces).map((r) => r.material)); tocables.length = 0; tocables.push(...d.tocables, ...propios);
+  for (const [c, r] of Object.entries(realces)) { for (const m of r.mallas) m.visible = false; r.mallas = [...(r.propias || []), ...(d.realces[c] || [])]; }
+  const sel = RES?.actual()?.nombre; if (sel) { RES.quitar(); RES.seleccionar(sel); }
+  // en deluxe la tinta se dibuja en pantalla para toda la escena: lo que hace la página guarda su contorno
+  const conCasco = TLA.nivel !== "deluxe"; escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o) && !deRealce.has(o.material)) o.visible = conCasco; });
+  if (conCasco) contornosChicos(escena, CAL.p.contornoMin);
+  cambio();
+}
+
+function prepararModelos() {
   // la carta y la tira (la tira se suelta de su raíz para moverla por la mesa)
-  gT.traverse((o) => { if (/^tiras_ph/.test(o.name)) partes[o.name] = o; });
-  const carta = partes.tiras_ph_carta;
+  const gT = partes.tiras_ph, carta = partes.tiras_ph_carta;
   gT.position.set(CARTA.x - carta.position.x, 0, CARTA.z - carta.position.z);
-  escena.add(gT);
   gT.updateMatrixWorld(true);
   tiraNodo = partes.tiras_ph_tira; escena.attach(tiraNodo);
   tiraNodo.userData.nombre = "tira";
@@ -200,23 +259,14 @@ function prepararModelos([gT, gG]) {
   tiraNodo.rotation.set(0, 0, 0); tiraNodo.position.set(0, 0, 0); tiraNodo.updateMatrixWorld(true);
   const ct = new THREE.Box3().setFromObject(tiraNodo), cz = new THREE.Box3().setFromObject(partes.tiras_ph_zona);
   TIRA_LARGO = ct.max.x - ct.min.x; ZONA_LARGO = Math.max(0.004, cz.max.x - cz.min.x);
-  // la zona y el papel cambian de color con la gota (kit: materialMancha)
-  matZona = materialMancha(CARTA_C.papel_seco); matCuerpo = materialMancha(CARTA_C.papel_seco);
-  tiraNodo.traverse((o) => {
-    if (!o.isMesh || (o.parent?.isMesh && o.geometry === o.parent.geometry)) return;
-    let p = o, enZona = false; while (p) { if (p === partes.tiras_ph_zona) enZona = true; p = p.parent; }
-    o.material = enZona ? matZona : matCuerpo;
-    if (enZona) zonaMalla = o; else cuerpoMallas.push(o);
-  });
   zonaToque(new THREE.BoxGeometry(TIRA_LARGO + 0.012, 0.01, 0.026), "tira", tiraNodo, new THREE.Vector3((ct.min.x + ct.max.x) / 2, 0.004, 0));
-  // los cinco frascos (copias del mismo .glb), con su etiqueta escrita y su líquido
+  // los cinco frascos (el mismo gotero, cinco veces en el paquete), con su etiqueta escrita y su líquido
   ORDEN.forEach((id, i) => {
-    const r = i === 0 ? gG : gG.clone(true);
-    const p = {}; r.traverse((o) => { if (/^gotero/.test(o.name)) p[o.name] = o; });
+    const r = partes[`frasco_${id}`], p = Object.fromEntries(["frasco", "liquido", "tapa", "bulbo", "gota"].map((n) => [`gotero_${n}`, partes[`frasco_${id}_${n}`]]));
+    p.gotero_liquido.traverse((o) => { if (o.isMesh && o.parent !== p.gotero_liquido) o.userData.suelta = true; }); { const m = /** @type {any[]} */ ([]); p.gotero_liquido.traverse((o) => { if (o.userData.suelta) m.push(o); }); if (m[0]) p.gotero_liquido.add(m[0]); }      // el líquido se queda en su nodo: el nivel no depende de la calidad
     r.position.set(FRASCO_X[i], 0, FRASCO_Z); r.userData.nombre = `frasco_${id}`; r.userData.id = id;
-    p.gotero_tapa.userData.nombre = `gotero_${id}`;
-    escena.add(r);
-    FR[id] = { m: Q.mezcla({ [id]: FRASCO_ML }), raiz: r, tapa: p.gotero_tapa, bulbo: p.gotero_bulbo, gota: p.gotero_gota, liquido: p.gotero_liquido, x: FRASCO_X[i], contaminado: false, tinte: null,
+    p.gotero_tapa.userData.nombre = `gotero_${id}`; p.gotero_gota.visible = false;
+    FR[id] = { m: Q.R[id], raiz: r, tapa: p.gotero_tapa, bulbo: p.gotero_bulbo, gota: p.gotero_gota, liquido: p.gotero_liquido, x: FRASCO_X[i], contaminado: false, tinte: null,
       tapa0: p.gotero_tapa.position.clone(), punta: -p.gotero_gota.position.y, nodos: p };
     zonaToque(new THREE.CylinderGeometry(0.021, 0.021, 0.085, 10), `frasco_${id}`, r, new THREE.Vector3(0, 0.0425, 0));
     zonaToque(new THREE.CylinderGeometry(0.011, 0.011, 0.05, 10), `gotero_${id}`, p.gotero_tapa, new THREE.Vector3(0, 0.012, 0));
@@ -235,28 +285,27 @@ function prepararModelos([gT, gG]) {
   charco = new THREE.Mesh(new THREE.CircleGeometry(0.012, 24), new THREE.MeshBasicMaterial({ color: "#c9b46a", transparent: true, opacity: 0.45, depthWrite: false }));
   charco.rotation.x = -Math.PI / 2; charco.visible = false; charco.raycast = () => {}; escena.add(charco);
   // burbujas del vaso chico (CO₂)
-  burbujas = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0008, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85 }), 28);
-  burbujas.count = 0; burbujas.raycast = () => {}; burbujas.renderOrder = 2; vaso.add(burbujas);
+  // claras por dentro y azules en la orilla: así se ven sobre el vaso claro
+  burbujas = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0008, 14, 10), new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+    vertexShader: "varying vec3 n, v; void main() { vec4 p = modelViewMatrix * instanceMatrix * vec4(position, 1.); n = normalMatrix * mat3(instanceMatrix) * normal; v = -p.xyz; gl_Position = projectionMatrix * p; }",
+    fragmentShader: "varying vec3 n, v; void main() { vec3 N = normalize(n), V = normalize(v); float o = smoothstep(.35, .92, 1. - abs(dot(N, V))), b = smoothstep(.86, .97, dot(N, normalize(V + vec3(-.5, .7, .3)))); gl_FragColor = vec4(mix(vec3(.93, .98, 1.), vec3(.10, .36, .56), o) + b, mix(.42, .95, max(o, b))); }" }), BURB.length + ESPUMA);
+  burbujas.count = 0; burbujas.raycast = () => {}; burbujas.renderOrder = 2; burbujas.frustumCulled = false;      // three mide una sola vez dónde están, cuando aún son cero, y ya no las dibujaba nunca
+  vaso.add(burbujas);
   // materiales NPR del kit y contornos
   const mallas = [];
-  for (const g of [gT, tiraNodo, ...ORDEN.map((id) => FR[id].raiz), envase, bote, vaso, pipeta]) g.traverse((o) => { if (o.isMesh && o.material?.visible !== false && !mallas.includes(o)) mallas.push(o); });
+  for (const g of [envase, bote, vaso, pipeta]) g.traverse((o) => { if (o.isMesh && o.material?.visible !== false && !mallas.includes(o)) mallas.push(o); });
   for (const o of mallas) {
     if (o.parent?.isMesh && o.geometry === o.parent.geometry) continue;
     if (o === burbujas) continue;
     if (!o.material.isShaderMaterial && !o.material.userData?.tipo) o.material = materialNPR(o.material);
     const tipo = o.material.userData?.tipo;
     if (tipo === "liquido" || o.name === "vaso_chico_liquido") continue;
-    tocables.push(o);
+    propios.push(o);
     if (tipo === "toon" && !o.children.some((c) => c.isMesh && c.geometry === o.geometry)) contorno(o, 0.0006);
   }
   // etiquetas escritas
   for (const id of ORDEN) {
-    const f = FR[id], cajas = [];
-    f.raiz.traverse((o) => { if (o.isMesh && o.material?.name === "etiqueta") cajas.push(o); });
-    f.raiz.updateMatrixWorld(true);
-    const b = new THREE.Box3(); cajas.forEach((c) => b.expandByObject(c));
-    const alto = b.isEmpty() ? 0.024 : (b.max.y - b.min.y) * 0.92, yc = b.isEmpty() ? 0.03 : (b.max.y + b.min.y) / 2;
-    const radio = b.isEmpty() ? 0.0168 : (b.max.z - b.min.z) / 2 + 0.0004;
+    const f = FR[id], alto = 0.024, yc = 0.0285, radio = 0.0168;               // sobre la etiqueta del modelo: radio 16.5 mm, de 12 a 42 mm de alto (con la tapa del gotero encima)
     const geo = new THREE.CylinderGeometry(radio, radio, alto, 24, 1, true, -0.62, 1.24);
     const r = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: rotuloTextura(ROTULO[id]), transparent: false }));
     r.position.set(0, yc, 0); r.rotation.y = 0; r.raycast = () => {};
@@ -274,12 +323,12 @@ const TABLA_GOTERO = [[0, 0.0025], [5, 0.01074], [10, 0.01831], [15, 0.02588], [
 
 function prepararRealces() {
   const conContorno = (clave, raices, filtro = () => true) => {
-    realces[clave] ||= { material: materialRealce(), mallas: [] };
+    realce(clave);
     for (const raiz of raices) raiz.traverse((o) => {
       if (!o.isMesh || (o.parent?.isMesh && o.geometry === o.parent.geometry) || o.material?.visible === false) return;
       const t = o.material.userData?.tipo;
       if (t !== "toon" && t !== "metal" && t !== "mancha" || !filtro(o)) return;
-      const c = contorno(o, 0.0015, realces[clave].material); c.visible = false; c.renderOrder = 2; realces[clave].mallas.push(c);
+      const c = contorno(o, 0.0015, realces[clave].material); c.visible = false; c.renderOrder = 2; realces[clave].propias.push(c);
     });
   };
   const marca = (padre, pos, tam = [0.02, 0.03, 0.02]) => {
@@ -290,15 +339,13 @@ function prepararRealces() {
   };
   conContorno("envase", [envase], (o) => { let p = o; while (p && p !== tapaEnvase) p = p.parent; return !p; });
   conContorno("tapa", [tapaEnvase]); apuntes.tapa = [marca(tapaEnvase, new THREE.Vector3(0, 0.006, 0), [0.03, 0.012, 0.03])]; apuntes.envase = [marca(envase, new THREE.Vector3(0, ENVASE.alto * 0.6, 0))];
-  conContorno("tira", [tiraNodo]); apuntes.tira = [marca(tiraNodo, new THREE.Vector3(TIRA_LARGO * 0.55, 0.004, 0), [TIRA_LARGO * 0.6, 0.006, 0.012])];
+  apuntes.tira = [marca(tiraNodo, new THREE.Vector3(TIRA_LARGO * 0.55, 0.004, 0), [TIRA_LARGO * 0.6, 0.006, 0.012])];
   conContorno("pipeta", [pipeta]); apuntes.pipeta = [marca(pipeta, new THREE.Vector3(0, 0.13, 0))];
   conContorno("bote", [bote]);
-  realces.vaso = { material: materialRealce(), mallas: [] }; apuntes.vaso = [marca(vaso, new THREE.Vector3(0, VASO.alto * 0.6, 0))];
+  realce("vaso"); apuntes.vaso = [marca(vaso, new THREE.Vector3(0, VASO.alto * 0.6, 0))];
   for (const id of ORDEN) {
     const f = FR[id];
-    conContorno(`frasco_${id}`, [f.raiz], (o) => o.material.name === "etiqueta");
     apuntes[`frasco_${id}`] = [marca(f.raiz, new THREE.Vector3(0, 0.03, 0))];
-    conContorno(`gotero_${id}`, [f.tapa]);
     apuntes[`gotero_${id}`] = [marca(f.tapa, new THREE.Vector3(0, 0.03, 0), [0.015, 0.03, 0.015])];
   }
 }
@@ -355,7 +402,7 @@ function regresarGotero(id = G.id, rapido = false) {
   if (!id) return;
   const f = FR[id];
   if (G.sucio) {                                    // la punta tocó algo: se lo lleva al frasco
-    f.m.sumar(G.sucio, 0.1); f.contaminado = true; f.tinte = G.sucio.tinte || f.tinte; G.sucio = null;
+    Q.pasar("punta", id, 1); f.contaminado = true; f.tinte = G.sucio.tinte || f.tinte; G.sucio = null;
     contar();
   }
   if (rapido) { f.tapa.position.copy(f.tapa0); G.k = 1; G.pose = "cerrado"; G.de = null; G.id = null; }
@@ -370,22 +417,38 @@ function goteroApretar(t = performance.now()) {      // dedo en el gotero: la go
 }
 function goteroSoltar() { G.activo = false; cambio(); }
 function goteroCancelar() { if (G.gota && G.gota.fase === "crece") { G.gota = null; FR[G.id].gota.visible = false; } G.activo = false; G.pend = 0; }
+// Maitl (kit/maitl-controles.js, tacto.json). «punta»: cuánto le falta a la punta para tocar lo de abajo, en mm; baja con el dedo y el contacto
+// es su tope. «carta»: el campo junto al que va la tira, con un clic en cada uno; el dedo y las flechas mueven el mismo.
+const vibraMano = limitarVibracion(vibrar);
+let calladaCarta = false;
+const CT = crearControles(leerTacto(datosTacto).controles, {
+  alCambiar(id) { if (id === "punta") cambio(); },
+  alTope(id, lado) { if (id === "punta" && lado < 0) tocoLaPunta(); else if (id === "carta" && !calladaCarta) vibraMano(VIBRA.tope); },
+  alMuesca(id) { if (id === "carta" && !calladaCarta) vibraMano(VIBRA.muesca); },
+});
+/** cuánto puede bajar la punta desde donde está (m) */
+const recorridoPunta = () => metaGotero(G.id, "fuera", E.gotero_sobre).y - metaGotero(G.id, "bajo", E.gotero_sobre).y;
+function tomarPunta() { const mm = recorridoPunta() * 1000; CT.limites("punta", 0, mm); CT.poner("punta", mm, { motivo: "reinicio" }); CT.tomar("punta"); }
+/** cuánto ha bajado, en m; 0 si nadie la baja */
+const bajada = () => (gesto?.modo === "bajar" ? recorridoPunta() - CT.valor("punta") / 1000 : 0);
+/** px de pantalla por mm hacia arriba, donde está el gotero */
+function pxPorMm() { const p = FR[G.id].tapa.getWorldPosition(new THREE.Vector3()), a = aPantalla(p), b = aPantalla(p.clone().setY(p.y + 0.02)); return Math.max(0.4, Math.hypot(a.x - b.x, a.y - b.y) / 20); }
 function goteroBajar(v) {                            // arrastrar hacia abajo: la punta toca la tira o el líquido del vaso
   if (!goteroListo() && G.pose !== "bajo") return;
-  if (v) {
-    moverGotero(G.id, "bajo", E.gotero_sobre, 260);
-    E.punta_toco = true;
-    const sobre = E.gotero_sobre;
-    if (sobre === "el_vaso" && VC.m.volumen > 0) { G.sucio = VC.m.clonar(); G.sucio = G.sucio.sacar(0.1); }
-    else if (sobre === "la_tira") { if (TIRA.muestra) G.sucio = TIRA.muestra.clonar(); G.sucio ||= Q.mezcla({ agua: 0.01 }); G.sucio.tinte = TIRA.hex || CARTA_C.papel_seco; mojarTira(E.gotero_fuera, 1); }
-    vibrar(20);
-  } else moverGotero(G.id, "fuera", E.gotero_sobre, 260);
+  if (v) { moverGotero(G.id, "bajo", E.gotero_sobre, 260); tocoLaPunta(); } else moverGotero(G.id, "fuera", E.gotero_sobre, 260);
+}
+function tocoLaPunta() {                             // se lleva un poco de lo que tocó
+  E.punta_toco = true;
+  const sobre = E.gotero_sobre;
+  if (sobre === "el_vaso" && VC.m.volumen > 0) { Q.pasar("vaso", "punta", 0.1); G.sucio = { tinte: null }; }
+  else if (sobre === "la_tira") { if (TIRA.muestra) Q.pasar("tira", "punta", 0.02); G.sucio = { tinte: TIRA.hex || CARTA_C.papel_seco }; mojarTira(E.gotero_fuera, 1); }
+  vibrar(20);
 }
 function goteroEnOtro(otro) {                        // el gotero se metió en otro frasco: lo contamina
   const id = G.id, f = FR[otro];
   G.otro = otro; moverGotero(id, "otro", E.gotero_sobre, 500);
   setTimeout(() => {
-    f.m.sumar(FR[id].m.clonar(), 0.3); f.contaminado = true; contar();
+    Q.pasar(id, otro, 0.3); f.contaminado = true; contar();
     E.gotero_cambiado = true; SON.suena("gotero.asienta"); cambio();
     setTimeout(() => { if (G.id === id && G.pose === "otro") { E.gotero_cambiado = false; moverGotero(id, "cerrado"); E.gotero_fuera = "nada"; E.gotero_sobre = "nada"; } }, 2600);
   }, 520);
@@ -403,10 +466,9 @@ function caeGota(id) {                               // del gotero de un frasco:
   const de = f.gota.getWorldPosition(new THREE.Vector3());
   const sobre = E.gotero_sobre, a = sobre === "la_tira" ? puntoTira() : new THREE.Vector3(de.x, sobreVaso(), de.z);
   soltarGota(id, de, a, () => {
-    const gota = f.m.sacar(GOTA);
-    if (sobre === "la_tira") { mojarTira(id, 1, gota); SON.suena("gota.cae"); }
+    if (sobre === "la_tira") { mojarTira(id, 1); SON.suena("gota.cae"); }
     else {
-      VC.m.sumar(gota, GOTA);
+      Q.pasar(id, "vaso", GOTA);
       if (id === "vinagre") E.vaso_vinagre_gotas++;
       else if (id === "bicarbonato") { E.vaso_bicarbonato_gotas++; E.gotas_desde_lectura++; }
       SON.suena("gota.cae", { fuerza: 0.7 });
@@ -433,7 +495,7 @@ function nuevaTira() {                               // el envase: sale una tira
     return;
   }
   E.envase_cerrado = false; SON.suena("envase.abre");
-  Object.assign(TIRA, { muestra: null, hex: null, hex2: null, mancha: false, tMojada: 0, gotas: 0 });
+  Object.assign(TIRA, { muestra: null, ph: null, hex: null, hex2: null, mancha: false, tMojada: 0, gotas: 0 }); Q.llenar("tira");
   Object.assign(E, { tira: "seca", tira_de: "nada", gotas_en_la_tira: 0, tiempo_mojada_s: 0, ph_de_la_tira: 0, posicion_en_la_carta: 0, sumergio: false, tira_reusada: false, zona_tocada: false, respondio: false, respuesta: "nada" });
   E.fantasma = 0; E.escala = 0;
   secarMancha(matZona); secarMancha(matCuerpo); pintarMancha(matZona, CARTA_C.papel_seco); pintarMancha(matCuerpo, CARTA_C.papel_seco);
@@ -445,21 +507,20 @@ function nuevaTira() {                               // el envase: sale una tira
 function cerrarEnvase() { if (E.envase_cerrado) return; E.envase_cerrado = true; SON.suena("envase.cierra"); vibrar(6); cambio(); }
 function pintarMancha(m, hex) { m.uniforms.uSeco.value.set("#" + hex); m.userData.hex = hex; }
 // la gota cae en la tira: su color (el de la carta para su pH) avanza desde la punta; una segunda sustancia la mezcla
-function mojarTira(id, n = 1, gota = null) {
+function mojarTira(id, n = 1) {
   if (E.tira === "ninguna") return;
-  const muestra = gota || FR[id]?.m.clonar() || VC.m.clonar();
-  const de = id === "mezcla" ? "mezcla" : id;
-  const ph = muestra.ph();
+  const de = id, ph = (id === "mezcla" ? VC.m : FR[id].m).ph();      // el papel toma el color de lo que le cae, en ese momento
   const hex = colorDePH(ph, CARTA_C);
   if (TIRA.muestra && E.tira_de !== de) {             // otra sustancia en una tira usada
     TIRA.hex2 = hex; E.tira_reusada = true; E.tiras_reusadas++;
     mojar(matZona, puntoTira(), mezclarHex(TIRA.hex, hex, 0.5), { radio: ZONA_LARGO * 1.3, dur: 1.2 });
   } else if (!TIRA.muestra) {
-    TIRA.muestra = muestra; TIRA.hex = hex; TIRA.tMojada = performance.now();
+    TIRA.muestra = Q.R.tira; TIRA.ph = ph; TIRA.hex = hex; TIRA.tMojada = performance.now();
     E.tira_de = de; E.tira = "mojada";
     if (de === "mezcla") E.tiras_vaso++;
     mojar(matZona, puntoTira(), hex, { radio: ZONA_LARGO * 1.05, dur: 1.5 });
   }
+  Q.pasar(id === "mezcla" ? "vaso" : id, "tira", n * GOTA);
   TIRA.gotas += n; E.gotas_en_la_tira = TIRA.gotas;
   if (TIRA.gotas > 3 && !E.tira_reusada) {           // chorro: se empapa, el color se corre por el papel y escurre
     mojar(matCuerpo, puntoTira(), hex, { radio: Math.min(TIRA_LARGO * 0.6, 0.006 * (TIRA.gotas - 2)), dur: 1.2 });
@@ -469,8 +530,7 @@ function mojarTira(id, n = 1, gota = null) {
   actualizarLecturaTira();
 }
 function actualizarLecturaTira() {
-  const ph = TIRA.muestra?.ph();
-  E.ph_de_la_tira = !TIRA.muestra || E.tira_reusada || TIRA.gotas > 3 || TIRA.mancha ? 0 : phDeTira(ph);
+  E.ph_de_la_tira = !TIRA.muestra || E.tira_reusada || TIRA.gotas > 3 || TIRA.mancha ? 0 : phDeTira(TIRA.ph);
 }
 function tirarTira() {                               // al bote
   if (E.tira === "ninguna") return;
@@ -480,13 +540,13 @@ function tirarTira() {                               // al bote
     // dentro del bote, recargada en la pared (asoma la punta de color)
     const s = new THREE.Mesh(new THREE.BoxGeometry(0.007, TIRA_LARGO * 0.8, 0.0004), mat("tira_usada", TIRA.hex || CARTA_C.papel_seco));
     const a = Math.random() * Math.PI * 2;
-    s.position.set(BOTE.x + Math.cos(a) * BOTE.r * 0.35, TIRA_LARGO * 0.36, BOTE.z + Math.sin(a) * BOTE.r * 0.35);
-    s.rotation.set(0, -a, 0.28); s.raycast = () => {}; escena.add(s); tirasBote.push(s);
+    s.position.set(BOTE.x + Math.cos(a) * BOTE.r * 0.35, TIRA_LARGO * 0.42, BOTE.z + Math.sin(a) * BOTE.r * 0.35);
+    s.rotation.set(0, -a, -0.28); s.raycast = () => {}; escena.add(s); tirasBote.push(s);
     tiraNodo.visible = false;
   }, 560);
   Object.assign(E, { tira: "ninguna", tira_de: "nada", gotas_en_la_tira: 0, tiempo_mojada_s: 0, ph_de_la_tira: 0, posicion_en_la_carta: 0, sumergio: false, tira_reusada: false, zona_tocada: false, respondio: false });
   E.fantasma = 0; E.escala = 0; charco.visible = false;
-  Object.assign(TIRA, { muestra: null, hex: null, hex2: null, mancha: false, gotas: 0 });
+  Object.assign(TIRA, { muestra: null, ph: null, hex: null, hex2: null, mancha: false, gotas: 0 }); Q.llenar("tira");
   if (G.id && E.gotero_sobre === "la_tira" && E.gotero_fuera !== "nada") moverGotero(G.id, "fuera", "el_vaso");
   SON.suena("tira.sale"); cambio();
 }
@@ -536,7 +596,7 @@ function sigPipeta() {
     pipeta.updateMatrixWorld(true);
     const de = pipeta.localToWorld(new THREE.Vector3(0, -0.001, 0));
     P.fase = "gota";
-    soltarGota("pipeta", de, puntoTira(), () => { mojarTira("mezcla", 1, VC.m.sacar(GOTA)); SON.suena("gota.cae"); vibrar(4); sigPipeta(); cambio(); }, colorDe(VC.m));
+    soltarGota("pipeta", de, puntoTira(), () => { mojarTira("mezcla", 1); SON.suena("gota.cae"); vibrar(4); sigPipeta(); cambio(); }, colorDe(VC.m));
     return;
   }
   P.de = { p: pipeta.position.clone(), q: pipeta.quaternion.clone() }; P.a = posePipeta(sig); P.fase = sig; P.t0 = performance.now();
@@ -556,7 +616,8 @@ function aparienciaDe(m, tinte) {
 }
 
 // ---------------------------------------------------------------- cada cuadro: lo que se mueve
-let tSonido = 0, tBurbuja = 0;
+let tSonido = 0, tBurbuja = 0, tEspuma = 0, tReaccion = 0, espuma = 0, vivas = 0, cercaVaso = false, mirado = false, tCerca = 0;
+const alTocar = new THREE.Vector3();
 SON.seguir("mezcla.burbujea", () => (performance.now() - tBurbuja < 300 ? 0.6 : 0));   // efervescencia: suena mientras se ven burbujas
 function actualizarModelo(t, dt) {
   if (!tiraNodo) return;
@@ -567,7 +628,7 @@ function actualizarModelo(t, dt) {
     if (G.id === id && G.de && G.k <= 1) {
       G.k = Math.min(1, (t - G.t0) / G.dur);
       f.tapa.position.copy(caminoGotero(G.de, G.a, G.k));
-      if (G.pose === "fuera" && G.k >= 1) f.tapa.position.copy(metaGotero(id, "fuera", E.gotero_sobre));      // la tira se movió
+      if (G.pose === "fuera" && G.k >= 1) { f.tapa.position.copy(metaGotero(id, "fuera", E.gotero_sobre)); f.tapa.position.y -= bajada(); }      // la tira se movió, o el dedo lo baja
       if (G.k >= 1 && G.pose === "cerrado") { G.de = null; G.id = null; }
     }
     const aprieta = G.id === id && G.gota?.fase === "crece" ? 1 - 0.4 * Math.sin(Math.min(1, (t - G.gota.t0) / 140) * Math.PI) : 1;
@@ -612,18 +673,32 @@ function actualizarModelo(t, dt) {
   } else if (P.fase === "casa" && !P.de) { const c = posePipeta("casa"); pipeta.position.copy(c.p); pipeta.quaternion.copy(c.q); }
   // el vaso chico: nivel, color y burbujas de CO₂
   VC.liq.volumen = VC.m.volumen; VC.liq.actualizar(); VC.liq.pintar(aparienciaDe(VC.m));
-  const rate = VC.m.burbujas, n = Math.min(28, Math.round(rate * 4e6));
-  burbujas.count = n;
-  if (n) {
-    const sup = Math.max(0.003, sobreVaso()), m4 = new THREE.Matrix4();
-    for (let i = 0; i < n; i++) {
-      const fase = ((t / 900 + i * 0.137) % 1), a = i * 2.39996, r = 0.0035 + (i % 5) * 0.0014;
-      m4.makeTranslation(Math.cos(a) * r, 0.002 + (sup - 0.003) * fase, Math.sin(a) * r);
-      burbujas.setMatrixAt(i, m4);
-    }
-    burbujas.instanceMatrix.needsUpdate = true;
-    tBurbuja = performance.now();
-  }
+  burbujear(t);
+}
+
+// el burbujeo: cuántas nacen lo dice Ollin (CO₂ que sale por segundo). Cada una nace chica abajo, crece al subir y se deshace en la superficie;
+// las que quedan arriba hacen una espuma que se va yendo. Nadie desaparece a medio camino
+function burbujear(t) {
+  const n = Math.min(BURB.length, Math.round(VC.m.burbujas * 5.5e6)), dt = Math.min(0.1, Math.max(0, (t - tEspuma) / 1000)); tEspuma = t; espuma += (n / BURB.length - espuma) * (1 - Math.exp(-dt / (n / BURB.length > espuma ? 0.7 : 1.6)));
+  vivas = 0; const sup = Math.max(0.003, sobreVaso()), pon = (i, x, y, z, s) => { M4.makeScale(s, s, s).setPosition(x, y, z); burbujas.setMatrixAt(i, M4); };
+  BURB.forEach((b, i) => {
+    if (b.t0 && t >= b.t0 + b.dur) b.t0 = 0;
+    if (!b.t0 && i < n) Object.assign(b, { t0: t + Math.random() * 450, dur: 750 + Math.random() * 600, a: Math.random() * 6.283, r: 0.0086 * Math.sqrt(Math.random()), s: 0.75 + 0.75 * Math.random() });
+    const k = b.t0 ? (t - b.t0) / b.dur : -1; if (k <= 0) { pon(i, 0, 0, 0, 0); return; }
+    vivas++; pon(i, Math.cos(b.a + k * 0.7) * b.r, 0.0018 + (sup - 0.0022) * Math.pow(k, 1.4), Math.sin(b.a + k * 0.7) * b.r, b.s * (0.35 + 0.65 * k) * Math.min(1, k * 6) * Math.min(1, (1 - k) * 12));
+  });
+  for (let j = 0; j < ESPUMA; j++) { const a = j * 2.39996, r = 0.0094 * Math.sqrt((j * 0.618) % 1), s = limitar(espuma * ESPUMA * 1.3 - j, 0, 1); pon(BURB.length + j, Math.cos(a) * r, sup + 0.0002, Math.sin(a) * r, s * (0.7 + 0.35 * ((j * 0.37) % 1))); }
+  const hay = vivas > 0 || espuma > 0.02; burbujas.count = hay ? BURB.length + ESPUMA : 0; if (!hay) { espuma = 0; return; }
+  burbujas.instanceMatrix.needsUpdate = true; sucio = true; if (vivas) tBurbuja = performance.now();
+}
+/** ¿la cámara sigue donde la puso esa vista? */
+const enVista = (/** @type {string} */ n) => vistaNormal === n && !orbitado;
+/** mientras hay reacción la cámara se acerca al vaso, si el alumno estaba viendo toda la mesa; al terminar, regresa */
+function mirarVaso(t) {
+  const hay = VC.m.burbujas * 5.5e6 > 3; if (hay) tReaccion = t; else mirado = false;
+  if (hay && !cercaVaso && !mirado && enVista("completa") && E.modo === "normal" && !REC.activo) { cercaVaso = true; tCerca = t; irA("vaso"); return; }
+  // con Guíame, solo un vistazo: el paso que sigue señala una pieza que está fuera de esta vista
+  if (cercaVaso && !G.activo && !G.gota && (t - tReaccion > 2200 || (guiaActual && t - tCerca > 2800))) { cercaVaso = false; mirado = hay; if (enVista("vaso")) irA("completa"); }
 }
 
 // ---------------------------------------------------------------- física: tiempo de la tira, gotas seguidas, CO₂
@@ -639,7 +714,7 @@ function fisica(dt, t) {
   }
   if (G.gota || (G.de && G.k < 1) || G.activo) mueve = true;
   // el CO₂ del vaso chico
-  if (VC.m.volumen > 0) { VC.m.paso(dt / 1000); if (VC.m.burbujas > 0) mueve = true; }
+  Q.cuadro(dt); mirarVaso(t); if (VC.m.burbujas > 0) mueve = true;
   if (T.de || T.arr || P.fase !== "casa" || viaje) mueve = true;
   if (E.fantasma && t > E.fantasmaHasta) { E.fantasma = 0; mueve = true; }
   if (E.escala && t > E.escalaHasta) { E.escala = 0; mueve = true; }
@@ -682,7 +757,7 @@ function anotar(clas) {
   if (s.ph_de_la_tira === 0) { SON.suena("error.avisa", { fuerza: 0.4 }); return TIRA.mancha ? "La tira tiene la mancha del dedo: no se puede leer. Usa una nueva." : E.tira_reusada ? "La tira tiene dos sustancias: no coincide con ningún campo. Usa una nueva." : "La tira está empapada y corrida: no se puede leer. Usa una nueva con una sola gota."; }
   const malos = ORDEN_LECTURA.map((id) => LECTURA.find((e) => e.id === id)).filter((e) => e && e.f(s));
   for (const e of malos) sesion.error(e.id);
-  const real = TIRA.muestra.ph();
+  const real = TIRA.ph;
   sesion.anotar("lecturas", { sustancia: E.tira_de, leido: E.posicion_en_la_carta, real: +real.toFixed(2), dif: E.posicion_en_la_carta - phDeTira(real), clas, reto: reto ? PRUEBA.actual().id : null });
   if (malos.some((e) => e.id === "color_equivocado")) { E.fantasma = s.ph_de_la_tira; E.fantasmaHasta = performance.now() + 9000; }
   if (malos.some((e) => e.id === "clasificar_mal")) { E.escala = 1; E.escalaHasta = performance.now() + 7000; }
@@ -697,6 +772,7 @@ function anotar(clas) {
   aviso(E.tira_de === "mezcla" ? (fila.ph === 7 ? `¡Marca 7: neutralizaste el vinagre! (${E.vaso_bicarbonato_gotas} gotas de bicarbonato)` : `Anotado: la mezcla marca ${fila.ph}, ${nombreClas}. ${fila.ph < 7 ? "Agrega más bicarbonato." : ""}`)
     : `Anotado: ${DEL[E.tira_de]} marca ${fila.ph}, ${nombreClas}.`, 3500);
   SON.suena("tabla.anota"); vibrar(10);
+  if (E.tira_de === "mezcla" && fila.ph === 7) hallaNeutro();
   if (reto) {
     const id = PRUEBA.actual().id;
     if (id === "neutralizar" && fila.ph >= 7 && E.tira_de === "mezcla") PRUEBA.revisar(estado(), { final: true });
@@ -718,10 +794,10 @@ function empezarDe(arr) {
   const { nota, frascos_nuevos, ...a } = arr || {};
   if (E.modo === "ocular") cerrarCerca();
   Object.assign(E, base(), a);
-  for (const id of ORDEN) { const f = FR[id]; f.m.vaciar().agregar(id, FRASCO_ML); f.contaminado = false; f.tinte = null; f.tapa.position.copy(f.tapa0); f.gota.visible = false; f.bulbo.scale.set(1, 1, 1); }
+  for (const id of ORDEN) { const f = FR[id]; Q.llenar(id, id, FRASCO_ML); f.contaminado = false; f.tinte = null; f.tapa.position.copy(f.tapa0); f.gota.visible = false; f.bulbo.scale.set(1, 1, 1); }
   Object.assign(G, { id: null, pose: "cerrado", k: 1, de: null, activo: false, pend: 0, gota: null, sucio: null, otro: null });
-  VC.m.vaciar(); if (E.vaso_vinagre_gotas > 0) VC.m.agregar("vinagre", E.vaso_vinagre_gotas * GOTA);
-  Object.assign(TIRA, { muestra: null, hex: null, hex2: null, mancha: false, tMojada: 0, gotas: 0 });
+  Q.llenar("vaso", "vinagre", (E.vaso_vinagre_gotas || 0) * GOTA); Q.llenar("punta");
+  Object.assign(TIRA, { muestra: null, ph: null, hex: null, hex2: null, mancha: false, tMojada: 0, gotas: 0 }); Q.llenar("tira");
   secarMancha(matZona); secarMancha(matCuerpo); pintarMancha(matZona, CARTA_C.papel_seco); pintarMancha(matCuerpo, CARTA_C.papel_seco);
   T.de = null; T.arr = null; T.espera = false; T.pose = "envase"; tiraNodo.visible = false; charco.visible = false;
   for (const s of tirasBote) escena.remove(s); tirasBote.length = 0;
@@ -804,6 +880,19 @@ function repetirMedida(de, s) {
 const resolver = (c, s) => (c === "gotero" ? (s.gotero_fuera !== "nada" ? `gotero_${s.gotero_fuera}` : null) : c);
 // Tlamatini (misterio y predicciones) y Amatl (cuaderno): docs/amatl-tlamatini.md
 let TL = null, C = null;
+// en las capturas de la prueba no se guarda solo: su aviso taparía los que ella revisa. «&cuaderno=1» lo prende
+const GUARDA = !CAPTURA || new URLSearchParams(location.search).has("cuaderno"), hallados = new Set();
+function hallar(id, extra) { if (!GUARDA || !C || hallados.has(id)) return; hallados.add(id); C.hallazgo(id, extra()); }
+const gotas = (/** @type {number} */ n) => `${n} ${n === 1 ? "gota" : "gotas"}`;
+/** la foto del vaso chico: el cuaderno la recorta alrededor de él; va justo después de pintar, en el mismo cuadro */
+function fotoVaso() {
+  const l = renderer.domElement, r = l.getBoundingClientRect(), p = aPantalla(new THREE.Vector3(VASO.x, VASO.alto * 0.6, VASO.z)), q = aPantalla(new THREE.Vector3(VASO.x + 0.045, VASO.alto * 0.6, VASO.z));
+  return { imagen: l, centro: [(p.x - r.left) / r.width, (p.y - r.top) / r.height], lado: Math.hypot(p.x - q.x, p.y - q.y) * 2 / Math.min(r.width, r.height) };
+}
+const medidas = () => ORDEN.filter((id) => E.tabla[id]).map((id) => ({ nombre: NOMBRE[id], ph: E.tabla[id].ph }));
+const hallaEscala = () => hallar("escala_en_orden", () => ({ imagen: hojaEscala(CARTA_C.colores, medidas()), alt: "La escala del 1 al 14 con las cinco sustancias en su número", datos: medidas().sort((a, b) => a.ph - b.ph).map((m) => [m.nombre, `pH ${m.ph}`]) }));
+const hallaNeutro = () => hallar("vinagre_neutro", () => ({ imagen: hojaEscala(CARTA_C.colores, [...medidas(), { nombre: "Vaso chico", ph: 7 }]), alt: "La escala del 1 al 14 con el vaso chico en el 7", datos: [["Vinagre", gotas(E.vaso_vinagre_gotas)], ["Bicarbonato", gotas(E.vaso_bicarbonato_gotas)], ["Vaso chico", "pH 7"]] }));
+const hallaBurbujas = () => hallar("burbujas", () => ({ ...fotoVaso(), alt: "El vaso chico con burbujas", datos: [["Vinagre", gotas(E.vaso_vinagre_gotas)], ["Bicarbonato", gotas(E.vaso_bicarbonato_gotas)]] }));
 function prepararMotores() {
   C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
   TL = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "ph", cambio,
@@ -885,21 +974,18 @@ function encuadrarPaso() {
 }
 // Conocer: las cinco copias del frasco comparten nombres; la ficha resalta la que se tocó
 let ultimoToque = null;
-function parteDe(o) { while (o) { if (FICHAS.some((f) => f.nodo === o.name) || (o.userData?.nombre && FICHAS.some((f) => f.nodo === o.userData.nombre))) return FICHAS.some((f) => f.nodo === o.name) ? o.name : o.userData.nombre; o = o.parent; } return null; }
+const FICHA_DE = { tira: "tiras_ph_tira", carta: "tiras_ph_carta" };
+/** la ficha de una malla: con Tlahcuilo cada frasco tiene su propio nombre (frasco_agua_frasco) y todos comparten ficha */
+function parteDe(o) {
+  for (; o; o = o.parent) {
+    const u = o.userData?.nombre || "", n = /^frasco_/.test(u) ? "gotero_frasco" : /^gotero_/.test(u) ? "gotero_tapa" : FICHA_DE[u] || u;
+    for (const x of [o.name, n]) if (x && FICHAS.some((f) => f.nodo === x)) return x;
+  }
+  return null;
+}
 function parteEn(ev) {
   rayo(ev);
-  const h = rc.intersectObjects([...tocables, ...zonas], false).find((x) => visibleDe(x.object));
-  if (!h) return null;
-  let o = h.object, n = null;
-  while (o && !n) {
-    if (FICHAS.some((f) => f.nodo === o.name)) n = o.name;
-    else if (/^frasco_/.test(o.userData?.nombre || "")) n = "gotero_frasco";
-    else if (/^gotero_/.test(o.userData?.nombre || "")) n = "gotero_tapa";
-    else if (FICHAS.some((f) => f.nodo === o.userData?.nombre)) n = o.userData.nombre;
-    else if (o.userData?.nombre === "tira") n = "tiras_ph_tira";
-    else if (o.userData?.nombre === "carta") n = "tiras_ph_carta";
-    if (!n) o = o.parent;
-  }
+  const h = rc.intersectObjects([...tocables, ...zonas], false).find((x) => visibleDe(x.object)), n = h && parteDe(h.object);
   if (!n) return null;
   ultimoToque = h.object;
   return n;
@@ -933,7 +1019,7 @@ const REC = { activo: false, i: 0 };
 function irParte(i) {
   REC.i = limitar(i, 0, FICHAS.length - 1);
   const f = FICHAS[REC.i];
-  if (f.nodo === "tiras_ph_tira" || f.nodo === "tiras_ph_zona") { if (E.tira === "ninguna") { tiraNodo.visible = true; T.pose = "azulejo"; const p = poseTira("azulejo"); tiraNodo.position.copy(p.p); tiraNodo.quaternion.copy(p.q); } }
+  if (f.nodo === "tiras_ph_tira" || f.nodo === "tiras_ph_zona") { if (E.tira === "ninguna") { tiraNodo.visible = true; T.pose = "azulejo"; const p = poseTira("azulejo"); tiraNodo.position.copy(p.p); tiraNodo.quaternion.copy(p.q); tiraNodo.updateMatrixWorld(true); } }      // la caja se mide enseguida: sin esto, donde estaba antes
   ultimoToque = null;
   ficha(f.nodo, f);
   $("rec-num").textContent = `${REC.i + 1} de ${FICHAS.length}`;
@@ -1031,7 +1117,7 @@ function conectarToques() {
       if (gesto.control === "gotero") {
         goteroCancelar();
         gesto.modo = dy > 0 && Math.abs(dy) > 1.4 * Math.abs(dx) ? "bajar" : "mover";
-        if (gesto.modo === "bajar") goteroBajar(true);
+        if (gesto.modo === "bajar") { tomarPunta(); gesto.y = gesto.y0; }
         else { plano.set(new THREE.Vector3(0, 1, 0), -0.1); G.de = null; }
       }
       if (gesto.control === "tira" && E.tira !== "ninguna" && !T.de) {
@@ -1040,7 +1126,8 @@ function conectarToques() {
       }
     }
     if (!gesto.movio) return;
-    if (gesto.control === "gotero" && gesto.modo === "mover") {
+    if (gesto.control === "gotero" && gesto.modo === "bajar") { CT.empujar("punta", (gesto.y - ev.clientY) / pxPorMm()); gesto.y = ev.clientY; cambio(); }
+    else if (gesto.control === "gotero" && gesto.modo === "mover") {
       rayo(ev); if (rc.ray.intersectPlane(plano, pArr)) { const f = FR[gesto.id]; f.tapa.position.copy(tapaPara(gesto.id, pArr.clone().setY(0.1))); cambio(); }
     } else if (gesto.control === "tira" && T.arr) {
       rayo(ev); if (rc.ray.intersectPlane(plano, pArr)) { tiraNodo.position.set(pArr.x - TIRA_LARGO * 0.5, 0.025, pArr.z); tiraNodo.quaternion.identity(); cambio(); }
@@ -1050,7 +1137,7 @@ function conectarToques() {
     if (!gesto || ev.pointerId !== gesto.pid) return;
     const g = gesto; gesto = null; controles.enabled = true;
     if (g.control === "gotero") {
-      if (g.modo === "bajar") { goteroBajar(false); cambio(); return; }
+      if (g.modo === "bajar") { CT.soltar("punta"); if (G.id) moverGotero(G.id, "fuera", E.gotero_sobre, 260); cambio(); return; }
       if (g.modo === "mover") { soltarGotero(ev.clientX, ev.clientY); cambio(); return; }
       goteroSoltar();
     }
@@ -1131,7 +1218,7 @@ function conectarCarta() {
   CAMPO_EL.addEventListener("pointermove", (ev) => {
     if (!g || ev.pointerId !== g.id) return;
     if (!g.movio && Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) g.movio = true;
-    if (g.movio && g.tira && E.tira !== "anotada") { arrastreCarta = enCanvas(ev); cambio(); }
+    if (g.movio && g.tira && E.tira !== "anotada") { arrastreCarta = enCanvas(ev); const n = campoMasCercano(geoCarta, arrastreCarta.x, arrastreCarta.y); if (n >= 1) moverCarta(n); cambio(); }
   });
   const fin = (ev) => {
     if (!g || ev.pointerId !== g.id) return;
@@ -1144,8 +1231,13 @@ function conectarCarta() {
   };
   CAMPO_EL.addEventListener("pointerup", fin); CAMPO_EL.addEventListener("pointercancel", fin);
   CAMPO_EL.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); ponerEnCarta(limitar((E.posicion_en_la_carta || (e.key === "ArrowRight" ? 0 : 15)) + (e.key === "ArrowRight" ? 1 : -1), 1, 14)); }
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const va = e.key === "ArrowRight" ? 1 : -1; if (E.posicion_en_la_carta) moverCarta(E.posicion_en_la_carta + va); else moverCarta(va > 0 ? 1 : 14); ponerEnCarta(Math.round(CT.valor("carta"))); }
   });
+}
+/** la tira pasa junto al campo n: un clic, aunque salte de una fila a la otra */
+function moverCarta(n) {
+  const de = Math.round(CT.valor("carta")); if (Math.abs(n - de) > 1) { calladaCarta = true; CT.poner("carta", n < de ? n + 1 : n - 1, { motivo: "reinicio" }); calladaCarta = false; }
+  CT.poner("carta", n);
 }
 function ponerEnCarta(n) {
   if (E.tira === "anotada" || n === E.posicion_en_la_carta) return;
@@ -1216,6 +1308,7 @@ function ordenar(id) {
     const bien = [...ORDEN].sort((a, b) => S[a].ph - S[b].ph);
     E.orden_correcto = E.orden.every((x, i) => x === bien[i]);
     sesion.anotar("orden", { bien: E.orden_correcto, orden: [...E.orden] });
+    if (E.orden_correcto) hallaEscala();
     if (PRUEBA?.reto.activo && PRUEBA.actual().id === "cinco") { abrirTabla(false); PRUEBA.revisar(estado(), { final: true }); cambio(); return; }
   }
   abrirTabla(true); cambio();
@@ -1239,8 +1332,8 @@ function abrirCajon(v = true) {
     boton("gota-vaso", "Una gota del vaso chico", "En la tira, con el gotero de plástico.", medirVaso),
     boton("tirar", "Tirar la tira al bote", "Cada sustancia lleva una tira nueva.", tirarTira),
     boton("cerrar", "Cerrar el envase de tiras", E.envase_cerrado ? "Ya está cerrado." : "Que no les entre humedad.", cerrarEnvase),
-    boton("frascos", "Frascos nuevos", E.frascos_contaminados ? `${E.frascos_contaminados} contaminado(s): avisa a tu maestra o maestro.` : "Los cinco, limpios y llenos.", () => { for (const id of ORDEN) { FR[id].m.vaciar().agregar(id, FRASCO_ML); FR[id].contaminado = false; FR[id].tinte = null; } contar(); SON.suena("frascos.repone"); cambio(); }),
-    boton("lavar", "Lavar el vaso chico", "Lo deja vacío y limpio.", () => { VC.m.vaciar(); E.vaso_vinagre_gotas = 0; E.vaso_bicarbonato_gotas = 0; E.gotas_desde_lectura = 0; SON.suena("vaso.lava", { fuerza: 0.6 }); cambio(); }),
+    boton("frascos", "Frascos nuevos", E.frascos_contaminados ? `${E.frascos_contaminados} contaminado(s): avisa a tu maestra o maestro.` : "Los cinco, limpios y llenos.", () => { for (const id of ORDEN) { Q.llenar(id, id, FRASCO_ML); FR[id].contaminado = false; FR[id].tinte = null; } contar(); SON.suena("frascos.repone"); cambio(); }),
+    boton("lavar", "Lavar el vaso chico", "Lo deja vacío y limpio.", () => { Q.llenar("vaso"); E.vaso_vinagre_gotas = 0; E.vaso_bicarbonato_gotas = 0; E.gotas_desde_lectura = 0; SON.suena("vaso.lava", { fuerza: 0.6 }); cambio(); }),
   );
   $("cajon-cerrar").focus();
 }
@@ -1302,12 +1395,13 @@ let tAnt = 0;
 function cuadro(t) {
   const dt = Math.min(100, t - (tAnt || t)); tAnt = t;
   if (CAM && E.modo === "normal") CAM.revisar(t);
+  if (TLA?.cuadro(t)) sucio = true;                                             // cambio de nivel: entra en un cuadro sin dedo
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
     camara.position.lerpVectors(viaje.p0, viaje.p1, e);
     const meta = new THREE.Vector3().lerpVectors(viaje.q0, viaje.q1, e);
     controles.target.copy(meta); camara.lookAt(meta);
-    if (k >= 1) viaje = null;
+    if (k >= 1) { viaje = null; if (alTocar.lengthSq()) alTocar.copy(camara.position); }
     sucio = true;
   } else if (E.modo === "normal" && controles?.update()) sucio = true;
   if (L && fisica(dt, t)) sucio = true;
@@ -1339,7 +1433,8 @@ function cuadro(t) {
   else {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
-    renderer.render(escena, camara);
+    if (TLA?.nivel) TLA.dibujar(escena, camara); else renderer.render(escena, camara);
+    if (vivas > 9 && !viaje && E.vaso_vinagre_gotas > 0) hallaBurbujas();       // con limón también burbujea, pero el descubrimiento habla del vinagre
     CAL.cuadro(t);
     vista3d(t);
     SENAL?.colocar();
@@ -1361,7 +1456,9 @@ function iniciar() {
   new ResizeObserver(cambio).observe(CAMPO_EL);
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.08, maxDistance: 2.4, maxPolarAngle: 1.45, rotateSpeed: 0.8 });
-  controles.addEventListener("start", () => { orbitado = true; });
+  // tocar una pieza no es mover la cámara: cuenta solo si, con el dedo puesto, se movió y no fue un viaje
+  controles.addEventListener("start", () => { alTocar.copy(camara.position); }); controles.addEventListener("end", () => { alTocar.set(0, 0, 0); });
+  controles.addEventListener("change", () => { if (!viaje && alTocar.lengthSq() && camara.position.distanceTo(alTocar) > 0.004) orbitado = true; });
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA("completa"),
     lejos: () => Math.max(...["completa", "frascos"].map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
@@ -1369,23 +1466,25 @@ function iniciar() {
   irA("completa", true);
   conectarToques(); conectarCarta();
   const sinModelo = (e) => { $("cargando").textContent = "No se pudo cargar la mesa."; registrarError(e); };
-  Promise.all([Promise.all(modelosPrevios), datosPrevios, sustanciasPrevias, cartaPrevia]).then(([bufs, datos, sus, tiras]) => {
-    L = datos; S = indiceSustancias(sus); Q = crearQuimica(S); CARTA_C = tiras.carta_de_colores;
+  Promise.all([datosPrevios, sustanciasPrevias, cartaPrevia]).then(([datos, sus, tiras]) => {
+    L = datos; S = indiceSustancias(sus); Q = crearMezclas(ORDEN); for (const id of ORDEN) Q.llenar(id, id, FRASCO_ML); CARTA_C = tiras.carta_de_colores;
     window.__ph.L = L;
     PAGINA0 = { ...E };
     FICHAS = L.datos.partes.map((p) => ({ key: p.nodo, nodo: p.nodo, f: [p.nombre, p.para_que, p.como, p.error] }));
-    VC.m = Q.mezcla();
-    const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    return Promise.all(bufs.map((b) => new Promise((ok, mal) => cargador.parse(b, "", (g) => ok(g.scene), mal)))).then((gs) => {
-      prepararModelos(gs);
+    VC.m = Q.R.vaso;
+    TLA = crearPintor(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
+    TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" || ajuste("calidad") === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+    renderer.domElement.addEventListener("webglcontextlost", () => TLA.contextoPerdido());
+    renderer.domElement.addEventListener("webglcontextrestored", () => { TLA.contextoDevuelto(); cambio(); });
+    return TLA.empezar().then(() => {
+      prepararModelos();
       prepararRotulos();
       prepararKit();
+      rearmar();
       empezarDe(null);
       $("cargando").hidden = true;
       irA("completa", true);
       cambio();
-      limitarTexturas(escena, CAL.p.texturas);
-      if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       document.dispatchEvent(new Event("ph-listo"));
       bienvenida({ clave: "ph-bienvenida-v1", tarjetas: [
         { dibujo: "girar", titulo: "Gíralo y acércate", texto: "Arrastra con un dedo para darle la vuelta a la mesa. Con dos dedos la acercas o la alejas. Si te pierdes, toca dos veces o «Ver todo»." },
@@ -1437,13 +1536,18 @@ addEventListener("keydown", (e) => {
 
 // solo para capturas y pruebas automáticas
 window.__ph = {
-  sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
+  vasoCerca: () => ({ vista: vistaNormal, orbitado, cercaVaso, viaje: !!viaje, vivas, espuma: +espuma.toFixed(2), burbujas: burbujas.count }), tla: () => TLA, sonda3d: () => { TLA.dibujar(escena, camara); return vista3d(performance.now(), true).ultima; },
   campoDebe: () => vigia.debe(),
   E, G, T, P, TIRA, FR, VC, estado, empezarDe, abrirCerca, cerrarCerca, anotar, nuevaTira, tirarTira, sacarGotero, regresarGotero, medirVaso, unaGotaDe, ponerEnCarta,
   abrirGuia, abrirTabla, abrirCajon, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso, ordenar,
   tlamatini: () => TL, cuaderno: () => C,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), seleccion: () => RES?.actual()?.nombre || null,
+  elegida: () => {                                // Conocer: ¿la pieza se marcó, quedó a la vista y su letrero cabe?
+    const s = RES?.actual(), r = renderer.domElement.getBoundingClientRect(), e = $("etiqueta").getBoundingClientRect(); if (!s) return null;
+    const p = RES.caja().getCenter(new THREE.Vector3()).project(camara), x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height;
+    return { nombre: s.nombre, viaje: !!viaje, mallas: s.base.length, centro: [Math.round(x), Math.round(y)], ala: x > 0 && x < r.width && y > 0 && y < r.height, letrero: [e.left, e.right].map(Math.round), cabe: e.width > 0 && e.left >= 0 && e.right <= innerWidth };
+  },
   fichas: () => FICHAS.length,
   ph: (id) => (id === "mezcla" ? VC.m.ph() : FR[id].m.ph()),
   puntoQue(p, sirve) {                            // un punto cerca de p donde el dedo sí agarra lo que se busca
@@ -1508,12 +1612,13 @@ window.__ph = {
     const c = geoCarta.campos[n - 1]; return { x: r.left + c.cx / k, y: r.top + (c.rielY + geoCarta.fh * 0.5) / k };
   },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
+  mundo: () => Q.mundo, maitl: () => ({ carta: CT.estado("carta"), punta: CT.estado("punta"), revisar: CT.revisar() }),
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
   camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
   objetivo: () => controles.target.toArray(), viajando: () => !!viaje, vista: () => vistaNormal,
-  quieto: () => !viaje && !G.gota && G.k >= 1 && !T.de && !T.espera && P.fase === "casa",
+  quieto: () => !viaje && !cercaVaso && !G.gota && G.k >= 1 && !T.de && !T.espera && P.fase === "casa",
   orilla: () => orillaDe([...ORDEN.map((id) => FR[id].liq), VC.liq]),
   // la raya del nivel de un frasco en pantalla: su orilla de atrás, que asoma arriba de la etiqueta
   nivelEn(id) { camara.updateMatrixWorld(); const r = 0.0155, a = Math.PI - 0.55; return aPantalla(new THREE.Vector3(FR[id].x + r * Math.sin(a), FR[id].liq.nivel, FRASCO_Z + r * Math.cos(a))); },
