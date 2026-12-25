@@ -30,5 +30,6 @@ Reemplaza `clips/tlacuache.webp` y `clips/tlacuache.mp4` con el mismo nombre. Si
 
 ## Atajos conocidos
 
+- Al armarse la portada, la pirámide atraviesa la manta rosa durante un cuadro. Viene de la portada aprobada: no se tocó.
 - «Entrar al laboratorio» baja a «Cómo funciona» mientras no exista la parte de las carteleras.
 - Las entradas Célula, Flama y Tenochtitlan de la portada abren lo mismo que en la portada de siempre.
