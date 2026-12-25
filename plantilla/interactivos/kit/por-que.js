@@ -49,7 +49,18 @@ export function crearPorQue({ pieza, en = document.querySelector(".zona-conocer"
     abierto = v; panel.hidden = !v; caja.classList.toggle("abierto", v); boton.setAttribute("aria-expanded", String(v));
     if (v) escalon(0, decir);
     else { voz.textContent = ""; alarma.textContent = ""; soltar(); }
+    medir();
   }
+  // hasta dónde llega el panel, para que «Soltar» (kit/maitl.js) se ponga encima y no tape la pregunta (25 dic, lo vio C en la balanza). El alto cambia
+  // con el texto. Solo cuenta si ocupa el centro de la escena, donde sale «Soltar»: en PC el panel puede ir a un lado
+  function medir() {
+    const esc = /** @type {HTMLElement | null} */ (caja.closest(".escena")); if (!esc) return;
+    const e = esc.getBoundingClientRect(), q = caja.getBoundingClientRect(), centro = (e.left + e.right) / 2;
+    if ((abierto || (urge(actual) && !boton.hidden)) && q.height && q.left < centro + 80 && q.right > centro - 80) esc.style.setProperty("--porque-alto", `${Math.round(e.bottom - q.top)}px`);
+    else esc.style.removeProperty("--porque-alto");
+  }
+  if (typeof ResizeObserver === "function") new ResizeObserver(medir).observe(caja);
+  addEventListener("resize", medir);
   function soltar() { if (espera && !abierto && !dedos.size) { const m = espera; espera = null; poner(m); } }
   function mostrar(m) {
     if (urge(m) ? m === actual && abierto : m === actual) return;
@@ -85,5 +96,7 @@ export function crearPorQue({ pieza, en = document.querySelector(".zona-conocer"
   addEventListener("pointerdown", (e) => dedos.add(e.pointerId), true);
   for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (e) => { dedos.delete(/** @type {PointerEvent} */ (e).pointerId); soltar(); }, true);
   if (en) en.append(vestir(caja, en)); else console.warn("por-que: no hay .zona-conocer; di dónde va con «en»");
-  return { listo, guia, ocurrio, limpiar, momentos: () => momentos, estado: () => ({ id: actual?.id ?? null, abierto, espera: espera?.id ?? null }) };
+  const PQ = { listo, guia, ocurrio, limpiar, momentos: () => momentos, estado: () => ({ id: actual?.id ?? null, abierto, espera: espera?.id ?? null }) };
+  /** @type {any} */ (caja).porQue = PQ;                 // para las pruebas: document.querySelector(".cv-porque").porQue
+  return PQ;
 }
