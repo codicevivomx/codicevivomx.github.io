@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- La toma de la cartelera de vacunas: los anticuerpos encuentran al virus y lo cubren. Solo la abre graba.mjs.
+     Es un dibujo, no está a escala: un anticuerpo mide unas diez veces menos que un virus como el del sarampión. -->
+<html lang="es-MX"><meta charset="utf-8"><title>Toma: vacunas</title><style>html,body{margin:0;background:#04262b}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="importmap">{ "imports": { "three": "../../interactivos/microscopio-demo/vendor/three.module.min.js" } }</script>
+<canvas id="c"></canvas><script type="module">
+import * as THREE from "three";
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), azar = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }, suave = (t) => (t = Math.min(1, Math.max(0, t)), t * t * (3 - 2 * t));
+const R = new THREE.WebGLRenderer({ canvas: document.getElementById("c"), antialias: true, preserveDrawingBuffer: true }), E = new THREE.Scene(), C = new THREE.PerspectiveCamera(30, 1, 0.1, 60), SOL = V(-0.5, 0.75, 0.55).normalize();
+/** Una sola malla con el color en cada vértice, para que todo el virus sea un dibujo y su contorno, otro. */
+function junta(L) { const P = [], N = [], K = []; for (const [g0, m, color] of L) { const g = g0.index ? g0.toNonIndexed() : g0.clone(); g.applyMatrix4(m); const p = g.attributes.position.array, n = g.attributes.normal.array, c = new THREE.Color(color); for (let i = 0; i < p.length; i++) { P.push(p[i]); N.push(n[i]); } for (let i = 0; i < p.length / 3; i++) K.push(c.r, c.g, c.b); } const g = new THREE.BufferGeometry(); for (const [k, a] of [["position", P], ["normal", N], ["color", K]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3)); return g; }
+const M = (p, eje = V(0, 1, 0), e = 1) => new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), eje), V(e, e, e));
+const VS = "attribute vec3 color; varying vec3 n, k, v; varying float h; void main() { k = color; n = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); v = normalize(cameraPosition - w.xyz); h = distance(cameraPosition, w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }";
+const FS = "varying vec3 n, k, v; varying float h; uniform vec3 sol, fondo; uniform float lejos; void main() { vec3 N = normalize(n), V = normalize(v); float d = dot(N, sol) * .5 + .5, b = mix(.5, 1., smoothstep(.40, .46, d)) + .16 * smoothstep(.76, .80, d); vec3 c = k * mix(vec3(.62, .72, 1.), vec3(1.), smoothstep(.40, .46, d)) * b; c += vec3(.35, .95, 1.) * smoothstep(.62, .9, 1. - dot(N, V)) * .5 * smoothstep(-.2, .5, N.y); c += smoothstep(.965, .975, dot(reflect(-sol, N), V)) * .55; c = mix(c, fondo, lejos); gl_FragColor = vec4(pow(c, vec3(1. / 2.2)), 1.); }";
+const pinta = (lejos) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: { sol: { value: SOL }, fondo: { value: new THREE.Color("#0a6a70") }, lejos: { value: lejos } } });
+const filo = (grosor, lejos) => new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { g: { value: grosor }, c: { value: new THREE.Color("#04161c").lerp(new THREE.Color("#0a6a70"), lejos) } }, vertexShader: "uniform float g; void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * g, 1.); }", fragmentShader: "uniform vec3 c; void main() { gl_FragColor = vec4(pow(c, vec3(1. / 2.2)), 1.); }" });
+const MAT = [0, 0.55, 0.78].map((l) => [pinta(l), filo(0.018, l)]), cosa = (g, l = 0) => { const o = new THREE.Group(); o.add(new THREE.Mesh(g, MAT[l][0]), new THREE.Mesh(g, MAT[l][1])); E.add(o); return o; };
+
+// el virus: una envoltura con dos clases de espigas
+const PUNTAS = Array.from({ length: 74 }, (_, i) => { const y = 1 - (2 * i + 1) / 74, r = Math.sqrt(1 - y * y), a = i * 2.399963; return V(Math.cos(a) * r, y, Math.sin(a) * r); });
+const virus = junta([[new THREE.IcosahedronGeometry(1, 12), new THREE.Matrix4(), "#ff7a3d"], ...PUNTAS.flatMap((p, i) => [[new THREE.CylinderGeometry(0.03, 0.04, 0.24, 8), M(p.clone().multiplyScalar(1.1), p), "#ffd0a8"], [i % 2 ? new THREE.SphereGeometry(0.092, 14, 10) : new THREE.CapsuleGeometry(0.06, 0.1, 5, 10), M(p.clone().multiplyScalar(1.25), p), i % 2 ? "#ffd23f" : "#ff3d6e"]])]);
+// el anticuerpo: una Y; por las dos puntas agarra
+const brazo = (s) => V(0.56 * s, 0.83, 0).normalize(), anti = junta([[new THREE.CapsuleGeometry(0.052, 0.26, 6, 12), M(V(0, -0.17, 0)), "#e9fbff"], ...[-1, 1].flatMap((s) => [[new THREE.CapsuleGeometry(0.052, 0.17, 6, 12), M(brazo(s).multiplyScalar(0.14), brazo(s)), "#59e6d6"], [new THREE.CapsuleGeometry(0.056, 0.07, 6, 12), M(brazo(s).multiplyScalar(0.31), brazo(s)), "#b6fff2"]])]);
+
+const vertical = innerHeight > innerWidth, centro = vertical ? V(0, 0.95, 0) : V(1.05, 0.42, 0), prota = cosa(virus), otros = [[-3.6, 2.2, -7, 1], [4.6, 2.6, -9, 1], [-1.4, 3.4, -12, 2], [3.4, -0.4, -13, 2], [-5.2, -0.2, -11, 2]].map(([x, y, z, l], i) => { const o = cosa(virus, l); o.userData = { p: V(x * (vertical ? 0.45 : 1), y, z), i }; return o; });
+const sueltos = Array.from({ length: 26 }, (_, i) => { const l = i % 3 ? 2 : 1, o = cosa(anti, l); o.userData = { p: V((azar(i) - 0.5) * (vertical ? 6 : 15), (azar(i + 30) - 0.35) * 7, -3 - azar(i + 60) * 8), i }; return o; });
+const llegan = PUNTAS.map((p, i) => ({ p, i })).filter(({ p, i }) => i % 2 && p.z * 0.76 - p.x * 0.64 > -0.4).sort((a, b) => azar(a.i) - azar(b.i)).map(({ p, i }, n) => ({ o: cosa(anti), p, de: V((azar(i + 5) - 0.5) * 9, (azar(i + 9) - 0.5) * 8, 0.4 + 1.4 * azar(i + 2)).add(p.clone().multiplyScalar(3.4)), t: 0.4 + n * 0.3, giro: azar(i + 77) * 6, i }));
+E.background = (() => { const c = document.createElement("canvas"); c.width = 8; c.height = 256; const x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, "#0b7f82"); g.addColorStop(0.55, "#075a62"); g.addColorStop(1, "#04262b"); x.fillStyle = g; x.fillRect(0, 0, 8, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+R.setSize(innerWidth, innerHeight, false); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); C.position.set(0, 0.2, vertical ? 9.4 : 7.4); C.lookAt(0, 0.2, 0);
+
+const q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), base = V(), eje = V(); let t0 = null;
+function cuadro(ms) {
+  requestAnimationFrame(cuadro); t0 ??= ms; const t = (ms - t0) / 1000; let empuje = V();
+  prota.rotation.set(0.16 * Math.sin(t * 0.5), t * 0.1, 0.1 * Math.sin(t * 0.37)); prota.updateMatrixWorld();
+  for (const a of llegan) {
+    const u = (t - a.t) / 1.5, k = u < 1 ? suave(u) ** 1.4 : 1, s = u - 0.93, rebote = s > 0 ? Math.exp(-s * 7) * Math.sin(s * 22) * 0.1 : 0; base.copy(a.p).applyQuaternion(prota.quaternion); if (s > 0) empuje.addScaledVector(base, -Math.exp(-s * 6) * Math.sin(s * 14) * 0.05);
+    const fin = eje.copy(base).multiplyScalar(1.6 + rebote); a.o.position.lerpVectors(a.de, fin, Math.max(0, k)); if (u < 0) a.o.position.y += 0.1 * Math.sin(t * 1.3 + a.i);
+    q.setFromUnitVectors(V(0, 1, 0), base.clone().negate()); q2.setFromAxisAngle(V(0.4, 0.8, 0.45).normalize(), a.giro + t * 0.9); a.o.quaternion.copy(q2).slerp(q, suave(u * 1.25)); a.o.position.add(centro);
+  }
+  prota.position.copy(centro).add(empuje); for (const a of llegan) a.o.position.add(empuje);
+  for (const o of otros) { const { p, i } = o.userData; o.position.set(p.x + 0.3 * Math.sin(t * 0.3 + i), p.y + 0.2 * Math.sin(t * 0.4 + i * 2), p.z); o.rotation.set(t * 0.1 + i, t * 0.13, 0); }
+  for (const o of sueltos) { const { p, i } = o.userData; o.position.set(p.x + 0.5 * Math.sin(t * 0.35 + i), p.y + 0.35 * Math.sin(t * 0.5 + i * 2), p.z); o.rotation.set(t * 0.5 + i, t * 0.35 + i * 2, i); }
+  R.render(E, C);
+}
+requestAnimationFrame(cuadro); window.__toma = true;
+</script></html>

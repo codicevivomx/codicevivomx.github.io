@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- Cuatro pruebas ligeras del laboratorio, para que Gato elija: ?prueba=cartelera | mesa | tamanos | salon, y &tema=<id>.
+     Los mismos 6 temas y datos en todas (../datos.js). Sin 3D en vivo: clips cortos y fotos. Cómo se graban: plato/. -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d1015">
+<title>Amoxtli · Laboratorio (cuatro pruebas)</title>
+<link rel="icon" href="../../biblioteca/icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../../pagina/fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../../interfaz/piezas.css">
+<link rel="stylesheet" href="cuatro.css">
+<script src="../../interfaz/iconos.js"></script>
+<script type="module" src="cuatro.js"></script>
+</head>
+<body>
+<main class="ax lab" id="lab" data-tema="oscuro">
+  <h1 class="solo">Laboratorio de ciencias: cuatro pruebas</h1>
+  <div class="escena" id="escena"></div>
+  <header class="arriba" id="arriba">
+    <nav class="pestanas sobre" id="menu" aria-label="Las cuatro pruebas"></nav>
+    <p class="cuenta" id="cuenta"></p>
+    <button type="button" class="boton sobre" id="abre-lista">Buscar</button>
+    <button type="button" class="boton sobre" id="abre-maestro">Soy maestro</button>
+  </header>
+  <section class="abajo" id="abajo">
+    <div class="letrero" id="letrero" aria-live="polite"></div>
+    <div class="mando" id="mando"></div>
+  </section>
+  <section class="lista superficie" id="lista" role="dialog" aria-modal="true" aria-labelledby="lista-t" hidden></section>
+</main>
+</body>
+</html>

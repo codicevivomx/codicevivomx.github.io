@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- Dos propuestas para EL LABORATORIO, dibujadas con los temas reales. ?estante (la de siempre si no se dice) o ?mesa.
+     Sin nada más: empieza en la portada armada y al tocar «Entrar al laboratorio» sigue la misma toma. ?dentro: directo. ?sin3d: como se ve sin 3D.
+     Es para elegir: la definitiva se arma en plantilla/laboratorio/ cuando Gato diga cuál. -->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1216">
+<title>Amoxtli · Laboratorio (propuesta)</title>
+<link rel="icon" href="../../biblioteca/icono-amoxtli.png" type="image/png">
+<link rel="preload" href="../../pagina/fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../../interfaz/piezas.css">
+<link rel="stylesheet" href="propuestas.css">
+<script type="importmap">
+{ "imports": { "three": "../../interactivos/microscopio-demo/vendor/three.module.min.js", "three/addons/": "../../interactivos/microscopio-demo/vendor/addons/" } }
+</script>
+<script src="../../interfaz/iconos.js"></script>
+<script type="module" src="propuestas.js"></script>
+</head>
+<body>
+<main class="ax lab" id="lab" data-tema="oscuro" data-en="portada">
+  <canvas id="lienzo" aria-hidden="true"></canvas>
+  <div class="portada" id="portada" hidden><h1 class="titulo">Laboratorio de ciencias</h1><div class="hueco" id="marco"></div><button type="button" class="boton principal" id="entrar">Entrar al laboratorio</button></div>
+  <div class="dentro" id="dentro" inert>
+    <header class="cabeza">
+      <button type="button" class="boton sobre icono" id="regresar" aria-label="Volver a la portada"></button>
+      <h1 class="titulo" id="titulo">Laboratorio</h1>
+      <button type="button" class="boton sobre" id="abre-lista">Buscar</button>
+      <button type="button" class="boton sobre" id="abre-maestro">Soy maestro</button>
+    </header>
+    <dl class="cuenta" id="cuenta"></dl>
+    <div class="vitrina" id="vitrina"></div>
+    <nav class="pie" id="pie" aria-label="Materias"><div class="pestanas sobre" role="tablist" id="materias"></div></nav>
+  </div>
+  <div class="temas" id="temas" inert></div>
+  <p class="placa sobre" id="placa" role="status"></p>
+  <aside class="hoja superficie" id="hoja" aria-labelledby="hoja-t" hidden></aside>
+  <section class="lista superficie" id="lista" aria-labelledby="lista-t" hidden></section>
+</main>
+</body>
+</html>

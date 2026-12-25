@@ -1,0 +1,52 @@
+/* Muestra de Amoxtli. Un solo fondo (#cielo) que se va tiñendo al bajar y actos que se funden en su lugar: ninguna sección trae su propia caja de color,
+   así no hay raya que cortar (docs/interfaz.md, «Nada de cortes duros»). --v: cuánto se ve cada acto; lo pone muestra.js. Colores y botones: ../interfaz/ */
+:root { --funde: 70lvh; }
+/* la portada se queda quieta un tramo más: ahí se hace de noche encima de ella */
+#viaje { min-height: calc(max(100lvh, 540px) + 190lvh + var(--funde)); } #viaje:has(#lienzo[hidden]) { min-height: calc(max(100lvh, 540px) + var(--funde)); }
+#cielo { position: fixed; inset: 0; height: 100lvh; z-index: 1; pointer-events: none; } #cielo i { position: absolute; inset: 0; opacity: 0; }
+.noche { background:
+  radial-gradient(1.4px 1.4px at 12% 9%, #fffc, #fff0), radial-gradient(1px 1px at 27% 22%, #fff9, #fff0), radial-gradient(1.2px 1.2px at 41% 6%, #fffa, #fff0), radial-gradient(1px 1px at 58% 17%, #fff8, #fff0), radial-gradient(1.6px 1.6px at 73% 8%, #fffc, #fff0), radial-gradient(1px 1px at 88% 24%, #fff9, #fff0),
+  radial-gradient(1px 1px at 6% 34%, #fff7, #fff0), radial-gradient(1.3px 1.3px at 66% 31%, #fff9, #fff0), radial-gradient(1px 1px at 94% 43%, #fff8, #fff0), radial-gradient(1px 1px at 81% 57%, #fff6, #fff0), radial-gradient(1.2px 1.2px at 52% 41%, #fff7, #fff0),
+  linear-gradient(#0b1024, #1b2340 46%, #17203a 74%, #0c1018); }
+.agua { background: radial-gradient(90vmax 70vmax at 60% 62%, #10243a, #0a1220 70%); }
+
+.acto { position: relative; z-index: 2; margin-top: calc(-100lvh - var(--funde)); height: calc(100lvh + 3 * var(--funde)); pointer-events: none; } .acto.ultimo { height: calc(100lvh + var(--funde) + 5 * 90lvh); }
+.fija { position: sticky; top: 0; height: 100lvh; overflow: hidden; opacity: var(--v, 0); } .fija.lejos { visibility: hidden; }
+.capa2 { position: relative; height: max(100svh, 540px); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: calc(76px + env(safe-area-inset-top)) var(--aire) max(18px, env(safe-area-inset-bottom)); color: #fff; }
+.acto video { position: absolute; transition: opacity .5s; }
+.dice h2 { font-weight: 750; font-size: clamp(32px, 9vw, 42px); line-height: 1.06; letter-spacing: -.03em; text-wrap: balance; } .dice p { margin-top: 10px; color: #dde5f0; font-size: clamp(18px, 4.6vw, 20px); line-height: 1.38; text-wrap: pretty; }
+
+/* ---------------------------------------------------------------- el tlacuache: el dibujo se funde con la noche en las cuatro orillas */
+.dibujo { left: 0; bottom: 0; width: 100%; aspect-ratio: 896 / 1230; object-fit: cover; -webkit-mask-image: linear-gradient(#0000, #000 24%, #000 80%, #0000 99%); mask-image: linear-gradient(#0000, #000 24%, #000 80%, #0000 99%); }
+.acto .boceto { align-self: center; font-size: 15px; color: #c3ccda; text-shadow: 0 1px 6px #0c1018; }
+
+/* ---------------------------------------------------------------- cómo funciona: la probeta llena la pantalla y arriba, una idea a la vez */
+.prueba, .dentro { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; opacity: 0; } .prueba.puesta, .dentro.puesta { opacity: 1; }
+/* mide lo mismo que la práctica cuando se abre: así, al entrar, la probeta ya está en su lugar */
+.prueba { inset: auto 0 calc(100lvh - 100svh); height: auto; aspect-ratio: 433 / 876; -webkit-mask-image: linear-gradient(#0000 8%, #000 34%, #000 96%, #0000); mask-image: linear-gradient(#0000 8%, #000 34%, #000 96%, #0000); } .dentro { object-position: 50% 50%; -webkit-mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); }
+#como h2 { font-size: 19px; letter-spacing: -.01em; font-weight: 650; color: #cfe0ff; }
+.tramos { display: flex; gap: 6px; margin: 10px 0 14px; } .tramos i { flex: 1; height: 4px; border-radius: 4px; background: #ffffff38; transition: background-color .4s; } .tramos i.ya { background: #fff; }
+.dice ol { display: grid; margin: 0; padding: 0; list-style: none; } .dice li { grid-area: 1 / 1; opacity: 0; translate: 0 10px; transition: opacity .25s, translate .45s var(--suave); } .dice li.puesto { opacity: 1; translate: 0 0; transition-delay: .2s; }
+.dice h3 { font-weight: 750; font-size: clamp(31px, 8.8vw, 40px); line-height: 1.08; letter-spacing: -.03em; } .dice li p { margin-top: 6px; }
+#abre { pointer-events: auto; } .fija[inert] #abre { pointer-events: none; }
+#arriba { position: fixed; z-index: 5; left: 12px; top: calc(12px + env(safe-area-inset-top)); animation: aparece .4s; } @keyframes aparece { from { opacity: 0; } }
+
+/* ---------------------------------------------------------------- entrar a una práctica: lo de atrás se queda y la práctica aparece encima, ya lista */
+#velo { position: fixed; inset: 0; z-index: 20; background: #0c1224; opacity: 0; pointer-events: none; transition: opacity .4s; } #velo.puesto { opacity: 1; }
+#practica { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: #fff; overflow: hidden; } #practica::backdrop { background: none; }
+#practica iframe, #practica::before { content: ""; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .6s; } #practica::before { background: #0a1220; }
+#practica iframe { top: calc(60px + env(safe-area-inset-top)); height: calc(100% - 60px - env(safe-area-inset-top)); } #practica.lista iframe, #practica.lista::before { opacity: 1; }
+#regresa { position: absolute; z-index: 2; left: 12px; top: calc(8px + env(safe-area-inset-top)); } #aviso-p { position: absolute; left: 20px; right: 20px; bottom: max(96px, env(safe-area-inset-bottom)); text-align: center; font-weight: 650; text-shadow: 0 1px 8px #0a1220; } .lista #aviso-p { display: none; }
+.abierta { overflow: hidden; } .abierta .capa2 { opacity: 0; } .capa2 { transition: opacity .4s; }
+
+/* ---------------------------------------------------------------- PC y proyector: la escena de un lado y el texto del otro, como en la portada */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .acto.ax { --e: 1.05; } .acto .capa2 { padding: 0 var(--aire); justify-content: center; align-items: flex-start; height: 100svh; }
+  .dibujo { width: auto; height: 100%; -webkit-mask-image: linear-gradient(90deg, #000 62%, #0000 99%); mask-image: linear-gradient(90deg, #000 62%, #0000 99%); }
+  #curiosidad .capa2 { padding-left: calc(100lvh * .73 + 2vw); } #curiosidad .boceto { position: absolute; right: var(--aire); bottom: 22px; }
+  .dice h2 { font-size: clamp(44px, 4.6vw, 96px); } .dice p, .dice li p { font-size: calc(21px * var(--e)); max-width: 26em; } #como .dice { width: min(40%, 34em); } #como h2 { font-size: calc(20px * var(--e)); } .dice h3 { font-size: clamp(42px, 4.2vw, 88px); } #como .capa2 { gap: 34px; }
+  .prueba { inset: 0; height: 100%; aspect-ratio: auto; -webkit-mask-image: linear-gradient(90deg, #0000 24%, #000 52%); mask-image: linear-gradient(90deg, #0000 24%, #000 52%); } .dentro { -webkit-mask-image: linear-gradient(90deg, #0000 16%, #000 66%); mask-image: linear-gradient(90deg, #0000 16%, #000 66%); }
+  #abre { padding-inline: 1.8em; } #arriba, #regresa { left: 18px; }
+}
+@media (min-width: 1700px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax { --e: 1.4; } .acto .boceto { font-size: 20px; } #practica iframe { top: 84px; height: calc(100% - 84px); } } @media (min-width: 2500px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax { --e: 1.85; } #practica iframe { top: 108px; height: calc(100% - 108px); } }
+@media (prefers-reduced-motion: reduce) { .dice li, .dice li.puesto { translate: 0 0; transition: opacity .2s; } }

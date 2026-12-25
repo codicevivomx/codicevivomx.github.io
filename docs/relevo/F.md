@@ -1,6 +1,54 @@
 # Relevo del carril F
 
-Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 23 dic 2026.
+Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
+
+## La fábrica (24 dic, `amoxtli-reunion/FABRICA.md`): dónde voy
+
+| Paso | Estado |
+|---|---|
+| 1. Clips .mp4 | **Subidos**: los 20 de `cuatro/clips` y los nuevos de `plantilla/laboratorio/clips` |
+| 1 y 3. Las seis carteleras | **Hechas**: `plantilla/laboratorio/`, vistas a 360, 433, 1366 y 1920. El clip nuevo de la probeta ya se vio dentro de la página, a 433×936, en una captura quieta |
+| Laboratorio oscuro para C | **Subido** en `prototipos/f-laboratorio-oscuro`; C avisado |
+| 2. Prototipo de personajes | **Hecho, por aprobar**, visto a 433×831 y 1366×768, en `prototipos/f-personajes` (carpeta `biblioteca-f-personajes`) |
+| «De dibujo a realidad» | En pausa por orden de Gato |
+
+- Laboratorio: `?tema=<id>` abre una cartelera, `?maestro` salta la llegada y `?llegada` la repite. Un tema nuevo es una línea en `CARTELERAS` (`laboratorio.js`), un clip y una piel en `orillas.js`.
+- «Abrir» lleva a la práctica nueva si está en la rama; si no, a la del catálogo. Hoy, sin unir, siempre la del catálogo.
+- Los clips se graban con `graba.mjs` desde los prototipos, sin tocarlos. El del canal cambia cuando Gato elija el estilo de B.
+
+## Encargo grande del 24 dic (`Documents/amoxtli-reunion/ENCARGO.md`): dónde voy
+
+| Paso | Estado |
+|---|---|
+| 1. Cuatro pruebas del laboratorio | **Terminadas.** Gato elige una; el reporte está abajo |
+| 2. Propuestas | **Listas**: `docs/propuestas/escenario-*.md` y `panel-tlacuache.md` |
+| 3. Prototipo «laboratorio oscuro» | **Cinco vueltas dadas**, en `prototipos/f-laboratorio-oscuro`. Gato lo prueba |
+| 4. Reunión | **Lista**: `F.md` escrito y B ya hizo `RESUMEN.md` |
+
+**Siguiente:** nada hasta que Gato decida: 1) cuál de las cuatro pruebas; 2) cuál de los dos laboratorios oscuros se queda, el de F o el de la entrada del mechero de C; 3) cuál manera de contar al tlacuache; 4) si alguna idea de `RESUMEN.md` se construye. Los commits llevan `[skip ci]`.
+
+La carpeta `plantilla/interactivos/laboratorio-oscuro/` sale aquí sin seguimiento a propósito: vive en su propia rama. **No agregarla a `diseno/pagina`.**
+
+## El laboratorio por temas: cuatro pruebas para elegir
+
+A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B se ve ficticia y A mezcla realismo con juguete. **No se borran y no se construye la definitiva.** Quiere ver el tema mismo, con sus piezas de verdad.
+
+- Página: `plantilla/laboratorio/cuatro/?prueba=cartelera | mesa | tamanos | salon`. Mismos 6 temas y datos (`plantilla/laboratorio/datos.js`).
+- Prueba sin navegador: `node plantilla/laboratorio/cuatro/plato/probar-cuatro.mjs`.
+- Provisionales: Vacunas en la Cartelera; Clasifica, Vacunas y Tenochtitlan en la Mesa; Mezclas y Tenochtitlan en el Salón.
+
+| Prueba | Pesa al abrir, celular / proyector | Toques a un tema (maestro) | Provisional | Para completarla |
+|---|---|---|---|---|
+| 1. Cartelera viva | 0.8 a 1.4 MB / 0.9 a 2.6 MB, según el tema | 1 en la tira; 2 por «Soy maestro» | Vacunas (foto chica) | Una toma por cada tema nuevo. Es la más corta |
+| 3. La mesa que cambia | 0.4 MB / 0.5 MB | 2 | Clasifica, Vacunas y Tenochtitlan | Decidir qué objeto real lleva cada tema sin equipo |
+| 2. Viaje de tamaños | 0.6 MB / 0.7 MB | 1 en la parada; 2 por «Soy maestro» | Ninguno; Clasifica va aparte | Modelos o fotos entre 0.3 mm y 30 cm, y entre 1 m y 80 m: hoy hay dos huecos |
+| 4. El salón vivo | 2.5 MB / 4.2 MB | 2 | Mezclas y Tenochtitlan | Animar a los alumnos usando cada equipo. Es la más cara |
+
+- Las propuestas anteriores siguen en `plantilla/laboratorio/propuestas/`; `temas.json` trae las preguntas, que Gato confirma.
+- Un tema está listo si su contenido de la SEP tiene una pieza principal en «listo». Hoy: 11 temas, 10 instrumentos, 11 contenidos y 21 en construcción.
+- Pedidos a B, en `docs/carriles/F.md`: unidad por contenido, el canal en el catálogo y Tenochtitlan como pieza.
+- «Entrar al laboratorio» de la portada **sigue llevando a la Biblioteca**.
+- `cuarto.js` y `escena.js` devuelven un dato más (`enseres`, `flama`). `probar-salon`, `probar-entradas` y `probar-maqueta` ya pasaron con ese cambio.
 
 ## Qué quedó
 
@@ -9,7 +57,7 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 23 dic 2026.
 3. **Ventana de mañana, con profundidad**: tres imágenes modeladas en Blender que se recorren distinto con la cámara. El reloj marca la hora real. El atardecer solo sale al tocar la maqueta de Tenochtitlan y luego vuelve el día.
 4. **Luz horneada** en pared, mesa, piso, repisa, cubierta y alféizar.
 5. **Visita repetida**: se ve de inmediato una foto de la portada armada y el 3D la releva. Cada visita trae otro detalle. «Ver cómo se arma» la repite completa. Se guarda solo en el aparato.
-6. **Lugar para la maqueta de G**, con tope de 3,000 triángulos: `docs/pagina/maqueta.md`.
+6. **La maqueta de G, conectada** en la portada y el salón: 2,398 triángulos. Si entrega otra: `docs/pagina/maqueta.md`.
 
 ## Dónde está cada cosa
 
@@ -20,7 +68,7 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 23 dic 2026.
 | Salón: qué se carga y cuánto dura el atardecer (`OCASO`) | `plantilla/pagina/salon.js` |
 | Escena de Blender que hornea la luz | `plantilla/pagina/horno/` (leer `LEEME.md`) |
 | Imágenes horneadas | `plantilla/pagina/horneado/` |
-| Maqueta provisional y lector de la de G | `plantilla/pagina/templo.js`, `elenco.js` |
+| Maqueta de G y la sencilla de respaldo | `plantilla/pagina/templo.js`, `elenco.js` |
 | Plan y razones | `docs/pagina/plan.md`, secciones 15 a 17 |
 
 ## Cómo trabajar
@@ -34,7 +82,7 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 23 dic 2026.
 
 - Pasan `probar-salon`, `probar-pagina`, `probar-entradas`, `probar-maqueta`, `probar-ritmo` y `armar:revisar -- ../pagina`. GitHub no corre las de la página: no están en su lista.
 - Cinco vueltas de ventana y luz, vistas a tamaño completo en 390, PC y proyector. Antes y después: `docs/pagina/ventana-y-luz.webp`.
-- Salón: 117,357 triángulos; con la maqueta de G al tope, 119,217 de 120,000. Luz y ventana: 178 KB de 600.
+- Salón, con la maqueta de G: 118,615 triángulos; el peor punto, 118,968 de 120,000. Luz y ventana: 178 KB de 600.
 - Visita repetida, en esta PC: la foto sale a los 42 ms y el 3D llega cerca de 1 s.
 
 ## Lo que no convence o falta
@@ -49,6 +97,54 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 23 dic 2026.
 ## Qué sigue
 
 1. B adopta la interfaz 1.0 y después A.
-2. G entrega `templo.glb`; se conecta cambiando una línea de `elenco.js`.
+2. Gato elige entre las cuatro pruebas y F construye el laboratorio definitivo en `plantilla/laboratorio/`.
 3. Medir cuadros por segundo en un celular sencillo cuando Gato reabra las mediciones.
 4. Que otro chat, que no hizo este trabajo, revise ventana y luz con su propia lista.
+
+## 24 dic 2026, mediodía: lugar por omisión de Ollin
+
+- `diseno/pagina` y `prototipos/f-laboratorio-oscuro` ya traen la Ciudad de México (2240 m, 92.6 °C), con los armados al día.
+- Pasaron `probar-ollin`, `probar-referencias-calor` y `probar-ollin-pagina` (Chrome).
+- Los clips de las cuatro pruebas no enseñan ni el lugar ni la temperatura: no hay que regrabarlos.
+- Lo demás sigue igual: espera las decisiones de Gato.
+
+## 24 dic 2026, tarde: seis carteleras
+
+- `plantilla/laboratorio/`: llegada (una sola vez; se repite con `?llegada`; el maestro no la ve) y carteleras de célula, flama, probeta, ciudad, canal y vacunas. Cada una tiene su clip y su orilla viva (`orillas.js`).
+- Visto a 433, 360, 1366 y 1920: sin botones chicos ni desborde, 63 a 80 cuadros por segundo en esta PC. **Sin probar** en un celular ni en un proyector de verdad.
+- El clip de la probeta va y viene sin llegar al agua: si se hundiera, enseñaría la respuesta de la predicción.
+- Escenas dibujadas, no a escala: el virus y los anticuerpos de `tomas/vacunas.html`. La greca de la ciudad es adorno, sin fuente.
+- «Abrir» busca los prototipos de célula, flama y canal; mientras no estén en la rama, lleva a la pieza del catálogo. El canal dice «En construcción» y su clip es el del 3D actual, hasta que Gato elija estilo.
+- Personajes: rama `prototipos/f-personajes`, carpeta `plantilla/interactivos/prototipo-personajes/` (su `LEER.md`).
+
+## 24 dic 2026, 20:30: lista de F terminada
+
+- **Laboratorio** (`plantilla/laboratorio/`, esta rama): seis carteleras vistas a 360, 433, 1366 y 1920.
+- **Personajes** (`prototipos/f-personajes`): historia completa vista a 433×831; a 1366×768, hasta que la piedra se hunde. Detalles y pruebas en su `LEER.md`.
+- **Manos:** el cambio de izquierda y derecha de A (`c4301075`) ya está tomado en `prototipos/f-personajes` y mi intercambio se quitó en el mismo commit (`0f0da4c7`). **No volver a voltear nada.** Esa rama sigue diciendo Maitl 1.10.0: le faltan 1.10.1 y 1.10.2.
+- **Chrome:** callado y con candado de turno en las dos carpetas (archivos de `a9f3be25`). Mi última captura abrió bien con el candado. Aquí falta `docs/lecciones.md` de ese commit.
+- **`probar-sonido`** en `prototipos/f-personajes` falla en el botón de Ajustes y en el roce del microscopio, y se cae en `__caquiztli`. En `integracion/ronda-4` pasa 24 de 24 (dato de D). Falta confirmar que sea por código viejo; no cambiar la prueba.
+
+**Falta un aparato de verdad:** celular (velocidad, barra del navegador que se esconde) y proyector. **Blender sigue en pausa.**
+
+**Decide Gato:** aprobar personajes; el estilo de mano transparente (recomendado: suave); cuál laboratorio oscuro se queda; el estilo del canal (de B), que cambia un clip.
+
+## 24 dic 2026, 21:55: orden vigente de Gato
+
+1. **Personajes primero**, por código y sin Blender: textura (tres para elegir: `prototipo-personajes/aspectos.html`), **esperar su elección**, lugar y movimientos; al final, video desde elegir hasta la cara. Las manos de adentro no se rehacen, se queda «suave» y se quita ese botón. No está aprobado.
+2. **Después, la muestra** (rama nueva `diseno/muestra`; no es urgente, debe quedar muy bien). Referencia de orden, no de diseño: `Documents/amoxtli-reunion/muestra`. Primero solo portada, paso al tlacuache y «Cómo funciona», con video en cel; luego esperar su visto bueno. No se publica.
+   - **Regla nueva para todo Amoxtli, por escribir en `docs/interfaz.md` y avisar a D:** nada de cortes duros. Todo cambio de color, sección, imagen o página se difumina; se entra a una práctica sin negro ni brinco y se regresa al mismo lugar.
+   - **Botones:** principal azul (uno por pantalla), secundario de vidrio oscuro, redondo con ícono. Regresar arriba a la izquierda; cuaderno y ajustes arriba a la derecha.
+   - **Canal (B):** `prototipos/b-el-canal` `9c94dd9e`, el último visto; esperar el commit que mande de `b-el-canal-motores`. **Célula (B):** `unidades/entrar-celula` `fc1d5e25`, sin ver. **Flama (C):** `prototipos/C-flama` `e46ea1d7`, `sub-flama/index.html`; se abre con `__P.mini.abrir("dentro-de-la-flama")`, que avisa al cerrar; conviene armarla. **Probeta (E):** `piezas/probeta-modelo` `eee95612`, `probeta-modelo/`; vista completa a 360 y 433 (E); Gato la aprobó «con detalles» (dato de E). `840b218d` trae esos detalles, sin ver: esperar el commit que E mande. Sin probar dentro de un marco; no tapar «Mi cuaderno» ni «Ajustes», arriba a la derecha.
+   - **Cerrar igual en todas (B):** `kit/cierre.js` 1.0.0, en `unidades/entrar-celula` `60c07f0d`; probado en Node, falta en Chrome dentro de un marco. `esperarLista(marco)` antes de poner el `src` (hasta 8 s); `pedirCierre(marco)` da `{contesto, guardado}` en 3 s como máximo. «Atrás» del celular lo atiende la muestra. Los commits de canal y célula para la muestra aún no llegan.
+   - Hoy ninguna avisa al cerrar por su cuenta: la muestra lleva su propio botón, sin encimarlo con los de la pieza. El canal, la célula y la flama no están aprobados por Gato, y ninguna de las cuatro está probada en un celular real.
+   - **Falta:** el archivo del banner del tlacuache con la flama recortada; no está en las ramas ni en esa carpeta.
+
+## 24 dic 2026, 22:50: última orden de Gato y dónde va
+
+Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y decir «reporte final» cuando lo sea. Mientras se espera Chrome: lugar, bata y después la muestra. Todo con difuminados y marcado «sin ver».
+
+- **Texturas:** avance mandado; la vuelta final está formada en la fila de Chrome. Las tres se conservan hasta que Gato elija.
+- **Lugar, bata y página conectada** (`prototipos/f-personajes` `afc2c1e1`): escritos y medidos, **sin ver** en Chrome. Falta: lentes, cabello, sonido, calidad ligera y el video final.
+- **Regla de cortes duros y los tres botones:** escritas en `docs/interfaz.md`; interfaz 1.1.0 suma `.redondo`.
+- **Muestra** (`diseno/muestra`): se arma sobre el commit de la probeta de E y toma de esta rama `plantilla/pagina`, `plantilla/interfaz` y `plantilla/laboratorio`. Primero portada, tlacuache y «Cómo funciona».

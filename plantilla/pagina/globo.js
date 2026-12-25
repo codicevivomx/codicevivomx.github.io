@@ -5,14 +5,14 @@ import { materialNPR, contornoTinta, juntar, uSolVista } from "../interactivos/k
 import { pose } from "./ritmo.js";
 
 const DECLARA = /* glsl */ `
-uniform float uBola, uInflado, uRadio; uniform vec3 uCentroGlobo, uMitad; uniform mat4 uAPieza, uDePieza;
+uniform float uBola, uInflado, uRadio; uniform vec3 uCentro, uMitad; uniform mat4 uAPieza, uDePieza;
 void inflar(inout vec3 p, inout vec3 n) {
-  vec3 q = (uAPieza * vec4(p, 1.0)).xyz - uCentroGlobo, m = normalize(mat3(uAPieza) * n);
+  vec3 q = (uAPieza * vec4(p, 1.0)).xyz - uCentro, m = normalize(mat3(uAPieza) * n);
   vec3 k = q / uMitad; float l = max(length(k), 1e-6); vec3 d = k / l;
   q = mix(q, d * uRadio * (0.8 + 0.2 * min(l, 1.0)), uBola);             // lo de afuera queda afuera también en la bola
   m = normalize(mix(m, d, uBola * 0.98));
   q += m * uInflado;
-  p = (uDePieza * vec4(q + uCentroGlobo, 1.0)).xyz; n = normalize(mat3(uDePieza) * m);
+  p = (uDePieza * vec4(q + uCentro, 1.0)).xyz; n = normalize(mat3(uDePieza) * m);
 }
 `;
 // cambia un renglón del sombreador del kit; si el kit cambió y ya no está, avisa en vez de dibujar mal
@@ -49,17 +49,6 @@ function area(m) {
   return t * s * s;
 }
 
-const vidrios = new Map();
-/** materialNPR, con el vidrio de la página: una sola capa translúcida. El del kit son dos capas que viste Tlahcuilo; aquí no hay Tlahcuilo y, con una sola, sobre lo oscuro no se ve. */
-export function pintar(m, perfil) {
-  const n = materialNPR(m, perfil); if (!n.defines?.VIDRIO) return n;
-  if (!vidrios.has(n)) {
-    const { VIDRIO: _, ...defines } = n.defines, { brillo: _b, ...datos } = n.userData;
-    const v = new THREE.ShaderMaterial({ vertexShader: n.vertexShader, fragmentShader: n.fragmentShader, uniforms: n.uniforms, defines, transparent: true, depthWrite: n.depthWrite, side: THREE.DoubleSide });
-    v.name = n.name; v.userData = datos; vidrios.set(n, v);
-  }
-  return vidrios.get(n);
-}
 /** Prepara un modelo. piezas: [{ n: nodo, masa, t, de: [x, y, z] metros, ancla: [x, y, z] de -1 a 1 en su caja }]. */
 export function prepararModelo(raiz, piezas, perfil, { grosor = 0.0011, sueltos = [] } = {}) {
   const porNodo = new Map();
@@ -74,7 +63,7 @@ export function prepararModelo(raiz, piezas, perfil, { grosor = 0.0011, sueltos 
   const colores = new Map();
   for (const m of mallas) {
     const c = cuerpo(m); if (!c) continue;
-    m.material = pintar(m.material, perfil);
+    m.material = materialNPR(m.material, perfil);
     const { tipo, hex } = m.material.userData;
     if (["toon", "metal", "coral"].includes(tipo) && !m.material.transparent) {
       contornoTinta(m, grosor, perfil);
@@ -95,7 +84,7 @@ export function prepararModelo(raiz, piezas, perfil, { grosor = 0.0011, sueltos 
     });
     const c = caja.getCenter(new THREE.Vector3()), s = caja.getSize(new THREE.Vector3()).multiplyScalar(0.5);
     const radio = Math.cbrt(Math.max(s.x, 0.006) * Math.max(s.y, 0.006) * Math.max(s.z, 0.006)) * 1.12;
-    P.u = { uBola: { value: 0 }, uInflado: { value: 0 }, uRadio: { value: radio * 1.3 }, uMitad: { value: s.clone().clampScalar(0.004, 9) }, uCentroGlobo: { value: c } };
+    P.u = { uBola: { value: 0 }, uInflado: { value: 0 }, uRadio: { value: radio * 1.3 }, uMitad: { value: s.clone().clampScalar(0.004, 9) }, uCentro: { value: c } };
     P.radio = radio; P.centro = c; P.mitad = s;
     P.ancla = v.fromArray(P.ancla || [0, -1, 0]).clone().multiply(s).add(c);
     P.de = new THREE.Vector3(...(P.de || [0, 0.03, 0]));

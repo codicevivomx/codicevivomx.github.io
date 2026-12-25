@@ -22,6 +22,25 @@ El muestrario se toca en `plantilla/interfaz/index.html` (abre con doble clic). 
 5. **Misma pieza, mismo lugar.** Regresar y nombre, arriba a la izquierda. Sonido y Ajustes, arriba a la derecha. Lo que toca hacer, abajo.
 6. **Nada depende solo del color.** Cada estado lleva figura y palabra.
 
+## Nada de cortes duros (Gato, 24 dic 2026, para todo Amoxtli)
+
+- **Todo cambio lleva difuminado:** de color, de sección, de imagen y de página. Nunca una raya recta entre dos fondos ni una imagen cortada contra el fondo.
+- **De una sección a otra la luz cambia poco a poco al bajar.** El fondo es uno solo y se va tiñendo; las secciones no traen cada una su caja de color.
+- **Una imagen se funde en sus cuatro orillas** (`mask-image` con degradado) o llega hasta la orilla de la pantalla. Un video o un dibujo encimado también: sin recortes cuadrados alrededor de una flama, un humo o un brillo.
+- **Al abrir una práctica se entra en ella:** crece desde donde se tocó y lo de atrás se queda hasta que la práctica ya se ve. Sin pantalla negra ni brinco. Al salir se regresa al mismo lugar.
+- **Con «menos movimiento»** se conserva el fundido (0.2 s) y se quita el viaje.
+- **Cómo se revisa:** captura a tamaño completo de cada cambio, a la mitad del camino, en 360, 433, PC y proyector. Si se puede trazar con regla dónde acaba un fondo, está mal.
+
+## Los tres botones
+
+| Formato | Para qué | Cuántos | Pieza |
+|---|---|---|---|
+| **Principal**, azul | lo que toca hacer ahora | uno por pantalla | `.boton.principal` |
+| **Secundario**, vidrio oscuro | lo demás que se puede hacer | los que hagan falta | `.boton.sobre` con `data-tema="oscuro"` |
+| **Redondo**, con ícono | regresar, cuaderno, ajustes, sonido, cerrar | en las esquinas | `.boton.sobre.icono.redondo`, 48 px, con `aria-label` |
+
+Siempre en el mismo lugar: **regresar arriba a la izquierda; cuaderno y ajustes arriba a la derecha**. No hay otro formato de botón.
+
 ## Tinta y vidrio
 
 Lo que se lee va en una hoja lisa; lo que se toca sobre la escena es vidrio. Así el texto no depende de lo que pase atrás y casi no se usa desenfoque.

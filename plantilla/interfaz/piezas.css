@@ -1,4 +1,4 @@
-/* INTERFAZ DE AMOXTLI 1.0.0 · PIEZAS. Su HTML está en piezas.js.
+/* INTERFAZ DE AMOXTLI 1.1.0 · PIEZAS. Su HTML está en piezas.js.
    Regla del vidrio: .sobre (se toca encima de la escena) es vidrio. .superficie (se lee) es una hoja lisa.
    Dentro de una .superficie nada es vidrio: los controles son huecos (--hueco). Así nunca hay vidrio sobre vidrio.
    Cada estado tiene su clase es-… para poder enseñarlo quieto; el navegador lo pone solo con :hover, :active y :focus-visible. */
@@ -31,7 +31,7 @@
 .boton.principal { background: var(--acento); color: var(--acento-tinta); font-weight: 700; padding-inline: var(--s5); min-height: calc(56px * var(--e)); } .boton.principal:hover, .boton.principal.es-encima { background: color-mix(in srgb, var(--acento) 88%, #fff); } .boton.principal:active, .boton.principal.es-presionada { background: var(--acento-hondo); }
 /* varios íconos en un solo vidrio: el vidrio es del grupo, no de cada uno */
 .grupo { display: flex; } .grupo .boton { width: calc(50px * var(--e)); background: none; } .grupo .boton:hover { background: var(--hueco); } .grupo .boton + .boton { margin-left: calc(-4px * var(--e)); }
-.boton.icono { padding: 0; width: var(--toque); } .boton.regresar { padding: 0 var(--s4) 0 var(--s3); }
+.boton.icono { padding: 0; width: var(--toque); } .ax .boton.redondo { border-radius: 50%; } .boton.regresar { padding: 0 var(--s4) 0 var(--s3); }
 
 /* ------------------------------------------------ lo que toca ahora: una señal sobre el instrumento, en el acento */
 .senal { position: absolute; z-index: 3; translate: -50% -50%; display: grid; place-items: center; width: calc(64px * var(--e)); height: calc(64px * var(--e)); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
