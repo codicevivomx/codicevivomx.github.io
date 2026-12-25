@@ -27,6 +27,7 @@ import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
 import { crearCuaderno } from "../kit/cuaderno.js";
 import { crearPorQue } from "../kit/por-que.js";
 import { crearHallazgos } from "../mechero/hallazgos.js";
+import { tomaDe, PINZAS_AROS } from "../mechero/pinzas.js";
 import { crearPrueba, retoDeDatos } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen, vigilarErrores } from "../kit/evidencia.js";
 import { crearLiquido, crearChorro, crearGota, solidoVisible, sedimentoAlFrente } from "../kit/liquido.js";
@@ -1324,17 +1325,7 @@ function puntoEnPlano(ev, y) { rayo(ev); planoArr.set(V3(0, 1, 0), -y); return r
 function mPorPxVertical(p) { const a = aPantalla(p), b = aPantalla(p.clone().add(V3(0, 0.05, 0))); return 0.05 / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)); }
 function cercaDe(ev, mundo, px) { const p = aPantalla(mundo); return Math.hypot(ev.clientX - p.x, ev.clientY - p.y) <= px; }
 const DIR_PINZAS = V3(0.4, 0, 0.917);
-// medido en pinzas.glb (25 dic): la punta está a 85 mm del remache y los aros a 140 mm
-const PINZAS_PUNTA = 0.085, PINZAS_AROS = -0.1405;
-// como las toma de verdad (y como en modelos/pinzas/fuentes/pinzas.py): una punta por dentro de la cápsula y la otra por fuera, 4 mm
-// abajo del borde, con los aros hacia arriba y hacia el alumno. Acostadas, las dos puntas quedaban por fuera y no apretaban nada
-const TOMA = (() => {
-  const s = Math.sin(0.7), c = Math.cos(0.7), t = 0.00125, h = 0.002, d = DIR_PINZAS;    // 40° de ladeo; medios: pared de 2.5 mm y agarre de 4 mm
-  const x = V3(-s * d.x, -c, -s * d.z), z = V3(c * d.x, -s, c * d.z), y = z.clone().cross(x);
-  const punta = c * h + s * t, dentro = c * t + s * h, fuera = (t + s * punta) / c;       // lo que ocupa la pared a cada lado del eje de las pinzas
-  return { q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), abre: (dentro + fuera - 0.0002) / PINZAS_PUNTA,   // cerradas ya dejan 0.6 mm; 0.4 de holgura
-    remache: V3().addScaledVector(d, 0.04 - t).add(V3(0, 0.03 - h, 0)).addScaledVector(z, (fuera - dentro) / 2).addScaledVector(x, punta - PINZAS_PUNTA).addScaledVector(y, -0.0014) };
-})();
+const TOMA = tomaDe(DIR_PINZAS);
 const sitioPinzas = () => TOMA.remache.clone().add(raices.capsula.position);
 function abrirPinzas(t) { if (partes.pinzas_brazo_a) { partes.pinzas_brazo_a.rotation.y = -t / 2; partes.pinzas_brazo_b.rotation.y = t / 2; } }   // como en el mechero
 function puntaRadio(l) {              // (pruebas) mm del eje de la cápsula a cada lado de la punta

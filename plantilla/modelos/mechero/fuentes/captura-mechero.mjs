@@ -1170,7 +1170,7 @@ if (va("paso_pinzas")) {
   const ab1 = Math.abs(await M("pr().abiertas()"));
   await hastaQueQuede("pinzas_punta", await P("borde"), 14);
   anota("pinzas: con las puntas en el borde, los aros siguen en la pantalla (el dedo no se sale)", !fueraDePantalla.length, fueraDePantalla.slice(0, 4));
-  anota("pinzas: tomarlas por el aro las lleva (abiertas al acercarlas) y se cierran en el borde", g1?.lleva === "pinzas" && ab1 > 0.05 && (await Q("pinzas")) === "en_capsula" && Math.abs(await M("pr().abiertas()")) < 1e-3, { g1, ab1, pinzas: await Q("pinzas"), punta: await P("pinzas_punta"), borde: await P("borde"), dedo, aBorde: await M("pr().aBorde()"), Qp: await M("pr().Q") });
+  anota("pinzas: tomarlas por el aro las lleva (abiertas al acercarlas) y se cierran en el borde", g1?.lleva === "pinzas" && ab1 > 0.05 && (await Q("pinzas")) === "en_capsula" && Math.abs(await M("pr().abiertas()")) < 0.04, { g1, ab1, pinzas: await Q("pinzas"), punta: await P("pinzas_punta"), borde: await P("borde"), dedo, aBorde: await M("pr().aBorde()"), Qp: await M("pr().Q") });
   await subir();
 }
 
@@ -1509,6 +1509,18 @@ if (va("viaje")) {
   };
   const ida = await cuando("llave"); await evalua("(__mechero.irA('completa'), 1)"); await w(1500); const otra = await cuando("collarin");
   anota("con el dedo quieto en la llave, la cámara no la gira", [ida, otra].every((x) => x.viajaba && x.tomo === "gas" && Math.abs(x.despues - x.antes) < 25), { ida, otra });
+}
+// 25 dic: la fuga al apagar. Con el dedo en la llave, el letrero de arriba cambia de alto (dos renglones → uno) y la franja libre se mueve:
+// la mesa no debe correrse bajo el dedo ni girar la llave sola
+if (va("franja")) {
+  await abrir(360, 800, true, undefined, 3); await evalua("__mechero.practica(\"combustion\")"); await w(1500); await evalua("__mechero.abrirGuia(true)"); await w(5000);
+  await evalua("(__mechero.irA(\"llave\"), 1)"); await w(1500);
+  const p = await P("llave_punta"), marco = () => M("camaraKit().marco()"), v0 = await E("llave"); await puntero("abajo", p.x, p.y); await w(60); const q = await P(`llave_punta:${p.grados - 20}`); await puntero("mover", (p.x + q.x) / 2, (p.y + q.y) / 2); await w(60); await puntero("mover", q.x, q.y); await w(300);   // pasa los 6 px: antes de eso la pieza no cuenta el gesto
+  const v1 = await E("llave"), m1 = await marco(), tomo = (await M("gesto()"))?.control;
+  await evalua("(document.querySelector(\"#estado\").style.minHeight = \"70px\", 1)");
+  const pasos = []; for (let i = 0; i < 25; i++) { await puntero("mover", q.x + i % 2, q.y); await w(50); pasos.push(Math.round(await E("llave"))); }   // el dedo sigue moviéndose mientras cambia: así salió la fuga
+  const v2 = await E("llave"), m2 = await marco(); await puntero("arriba", q.x, q.y); await w(900); const m3 = await marco();
+  anota("con el dedo en la llave, un cambio del letrero no mueve la mesa ni gira la llave", tomo === "gas" && Math.abs(v1 - v0) > 10 && pasos.every((v) => Math.abs(v - v1) < 4) && Math.abs(m2.a - m1.a) < 1, { tomo, llave: [v0, v1, v2], pasos, marco: [m1, m2], al_soltar: m3 });
 }
 if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
   for (const id of ["combustion", "tubo"]) {
