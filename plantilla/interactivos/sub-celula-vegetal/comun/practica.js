@@ -31,6 +31,7 @@ import { laminilla } from "../../kit/ollin/laminilla.js";
 import { crearPortaOllin } from "./porta-ollin.js";
 import { CAMPO_40X, crearCelulas, pintarCampo, reduccionPorFoco, parteEn, puntoDe, fueraDe } from "./ocular.js";
 import { crearEtiqueta } from "./etiqueta.js";
+import { crearSubida } from "./subir.js";
 import { barra, pie, lado, conectar } from "./pantalla.js";
 import { TLAMATINI, CUADERNO } from "./datos.js";
 import * as ajustes from "../../kit/ajustes.js";
@@ -458,13 +459,15 @@ export async function iniciar(piel, { version }) {
   const GUIA = crearGuiame({ listo: "", pasos: T.conPasos([
     { id: "sal", titulo: "Agua con sal", texto: "", hecho: (s) => s.despegada },
     { id: "llave", titulo: "Agua de la llave", texto: "", hecho: (s) => s.recuperada }]) });
+  const SUBE = crearSubida({ ocular, tarjeta: $("pasos"), sinAnimar: () => ajustes.movimientoReducido() }), comparadas = new Set();
   // la tarjeta solo sale para predecir y comparar, nunca con una pieza en la mano; mientras se practica, la guía es la pista
   const verTarjeta = () => {
     const x = GUIA.G.activa ? GUIA.pasos[GUIA.G.paso] : null, oculta = !(x && (x.pide || x.acciones)) || !!arrastre;
     if ($("pasos").hidden !== oculta) $("pasos").hidden = oculta;
+    if (!oculta && x.acciones && !comparadas.has(GUIA.G.paso)) { comparadas.add(GUIA.G.paso); SUBE.pide(); }   // compara: que se vea de qué habla
   };
   function evaluarGuia() { const f = central.fis; GUIA.evaluar({ V: f.V, minimo: f.minV, despegada: f.despegada, recuperada: f.recuperada }); $("paso-texto").dataset.largo = $("paso-texto").textContent.length > 90 ? "si" : ""; verTarjeta(); }
-  function empezarGuia() { GUIA.reiniciar(true); evaluarGuia(); }
+  function empezarGuia() { comparadas.clear(); GUIA.reiniciar(true); evaluarGuia(); }
   let cambioAntes = "";
   function alPasar(f) {                                   // en cada cuadro: solo actúa cuando algo cambió
     if (GUIA.G.activa) verTarjeta();
@@ -510,7 +513,7 @@ export async function iniciar(piel, { version }) {
 
   // gancho de las pruebas (pruebas/probar-look-dev.mjs): estado y dónde poner el dedo, en px de la página
   /** @type {any} */ (window).__sub = {
-    C, T, GUIA, MANO, MUNDO, RUEDA,
+    C, T, GUIA, MANO, MUNDO, RUEDA, SUBE,
     listo: () => listo && entrada >= 1 && piel.lista(),
     completo: () => listo && entrada >= 1 && (piel.completa ? piel.completa() : piel.lista()),
     peorCaso: (si) => { peorCaso = !!si; },
