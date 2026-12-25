@@ -14,7 +14,10 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: var(--t-texto); font-weight: 7
 
 .trabajo { flex: 1; min-height: 0; display: grid; grid-template: minmax(calc(130px * var(--e)), 1fr) auto / minmax(0, 1fr); }
 /* ------------------------------------------------ donde se mira */
-.ocular-caja { min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; gap: var(--s3); padding: 6px var(--s3) var(--s4); background: var(--negro); border-radius: 0 0 calc(26px * var(--e)) calc(26px * var(--e)); }
+.ocular-caja { position: relative; z-index: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; gap: var(--s3); padding: 6px var(--s3) var(--s4); background: var(--negro); }
+/* lo negro no se corta contra la mesa: se deshace en ella, como la penumbra alrededor del ocular. Pasa por debajo de los letreros, la señal y el pie */
+.ocular-caja::after { content: ""; position: absolute; pointer-events: none; inset: calc(100% - 1px) 0 auto; height: calc(54px * var(--e)); --hacia: 180deg;
+  background: linear-gradient(var(--hacia), var(--negro), #0e131cf5 9%, #131a28de 20%, #1a2438b8 32%, #222f4a8a 45%, #2b3b5c5c 58%, #35486f33 71%, #3f558214 85%, #46609200); }
 .ocular-marco { position: relative; height: min(100%, 100vw - 112px * var(--e)); aspect-ratio: 1; flex: none; }
 #ocular { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; background: #f4f6f9; touch-action: none; box-shadow: 0 0 0 5px var(--aro), 0 0 0 6.5px var(--aro-luz), 0 0 60px #8fb4ff33; }
 /* cada lienzo en su propia capa: al repintarse no obliga a recalcular las sombras de lo que lo rodea (medido el 21 dic) */
@@ -79,9 +82,13 @@ dialog#cuaderno { padding: var(--s4); } #cuaderno .suave { color: var(--tinta-2)
 /* ------------------------------------------------ PC y proyector: se mira a la izquierda, se trabaja a la derecha */
 @media (min-width: 820px) and (min-aspect-ratio: 5/4) {
   body { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.12fr); }
-  .barra { grid-area: 1 / 1 / 2 / 3; } .trabajo { display: contents; } .ocular-caja { grid-area: 2 / 1 / 4 / 2; border-radius: 0 calc(30px * var(--e)) 0 0; padding: var(--s4); gap: var(--s4); }
+  .barra { grid-area: 1 / 1 / 2 / 3; } .trabajo { display: contents; } .ocular-caja { grid-area: 2 / 1 / 4 / 2; padding: var(--s4); gap: var(--s4); }
+  .ocular-caja::after { inset: 0 auto 0 calc(100% - 1px); height: auto; width: clamp(100px, 15vw, 290px); --hacia: 90deg; }
+  .escena::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(26px * var(--e)); background: linear-gradient(#0b0e138c, #1a243847 38%, #2b3b5c17 72%, #46609200); pointer-events: none; }   /* y la barra, igual */
   .escena { grid-area: 2 / 2 / 3 / 3; place-self: stretch; width: auto; height: auto; min-height: 0; overflow: clip; }      /* llena su columna; el render se acomoda adentro (c/piel.js) */
-  .abajo { grid-area: 3 / 2 / 4 / 3; border-radius: calc(26px * var(--e)) 0 0 0; padding: var(--s4) var(--s5) var(--s3); } #pista { font-size: var(--t-titulo); min-height: 2.6em; }
+  .abajo { grid-area: 3 / 2 / 4 / 3; background: none; padding: var(--s4) var(--s5) var(--s3); }
+  .abajo::before { content: ""; position: absolute; z-index: -1; inset: 0 var(--s3) 0; border-radius: calc(26px * var(--e)) calc(26px * var(--e)) 0 0; background: var(--hoja); }   /* la hoja blanca flota sobre la penumbra */
+  #pista { font-size: var(--t-titulo); min-height: 2.6em; }
   .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 130px * var(--e)); } .con-carro .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 180px * var(--e)); }
   body:has(#pasos:not([hidden])) .abajo > * { visibility: hidden; }                 /* aquí la tarjeta no tapa el pie completo: se aparta, y queda una sola instrucción */
   /* con los botones abiertos cabe todo sin desplazar: su alto sale del alto de la pantalla (nunca menos de 44 px) y la calidad va en un solo renglón */
