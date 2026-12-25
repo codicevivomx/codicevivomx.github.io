@@ -25,8 +25,8 @@ C: tiene 27 GB libres (turno.mjs). Orden de Chrome en la PC: E, D («base lista�
 |---|---|---|
 | ~~P1a~~ | Separación, errores y motores | **pasó:** 33 bien, 0 fallas (24 dic, 16:17, `6154d18f`). Nueve capturas vistas a tamaño completo |
 | P1b | Separación, guía a 412 | **pasó** otra vez, 47 de 47, 15 bien y 0 fallas (24 dic, 18:21, `758cbe94`); 50 capturas vistas: los cuatro arreglos se ven bien y «deluxe» de Ajustes abre bien |
-| P1c | Separación: arena del paso 9 y fotos de los errores | formada con `e638a8d3`, en el mismo turno que balanza (P2). El turno cambia solo `biblioteca-C-sep` a `conectar/balanza`: no tocar esa carpeta mientras corre |
-| P2 | Balanza, prueba corta | `git switch conectar/balanza`; `CALIDAD=ligera SOLO=monedas,fisica,errores ANCHO=412 node plantilla/modelos/balanza/fuentes/captura-balanza.mjs` |
+| P1c | Separación: arena del paso 9 y los trece errores | **pasó**, 25 bien y 0 fallas (24 dic, 18:59, `e638a8d3`); 9 capturas nuevas vistas. D ya puede unirla |
+| P2 | Balanza a 412: errores, monedas y guía | física y errores pasaron (24 dic, 19:00) y sus 12 capturas están vistas. La práctica de las monedas se atoró: la prueba cambió de página mientras el cuaderno creaba su base (causa probable, sin confirmar); ahora espera. Formada otra vez con `1400d6c5`: `CALIDAD=ligera SOLO=errores,monedas,guia ANCHO=412 FOTOS=1`. Después, `SOLO=tecnica`. Mientras corre, no cambiar de rama en `biblioteca-C-sep` |
 | P3 | Balanza, lo demás | igual, con `SOLO=guia,tecnica` |
 | P4 | Cuadros por segundo de la flama, recorrido completo, sin tarjeta | poner `docs/carriles/C-pendiente/medir-flama.mjs` en una carpeta vacía y correr `node docs/carriles/C-pendiente/sesion-chrome.mjs <biblioteca-C-sep> <esa carpeta> 2` |
 
@@ -34,7 +34,8 @@ C: tiene 27 GB libres (turno.mjs). Orden de Chrome en la PC: E, D («base lista�
 - Flama (`e46ea1d7`): el rótulo de la llave alineado a la izquierda; y de «prende» al final, con el piso de nitidez 0.42 y los paneles lisos.
 - Separación (`6154d18f`): ya se vieron un «¿Por qué?» abierto (mojar el papel, primera parte) y cinco errores (rebosar, salpicar, brincar, cápsula rota, tarja). Sin ver: los otros ocho errores, que no toman captura, los demás «¿Por qué?» y la guía completa. Detalles de interfaz en el pedido 30. En el error de la tarja, la balanza tapa el lavabo en «Ver todo» a 412: el alumno lee el aviso pero casi no ve qué pasó.
 - Aviso de D (24 dic, 16:25), sin ver en Chrome: (a) separación, al esconderse la barra del navegador: 2 cuadros vacíos en la base; `conectar/separacion` ya mide dentro del ciclo, falta contarlos ahí con `probar-cuadro-vacio.mjs` (de la base de D). (b) Estado en dos renglones: «Controles alternativos» ya baja con las vistas en separación (`89d4786b`); en el mechero de la base se le pasó la regla a D. La entrada nueva del mechero no tiene ese choque: las vistas van dentro de «Más».
-- Separación, corregido y sin ver: en el paso 9 el texto dice que la arena sí se ve, pero seguía flotando y no se veía; ahora baja en unos 2 s. Queda: la tarjeta de la predicción (paso 25) tapa casi toda la mesa, la flecha cae sobre la tarjeta en los pasos 22 y 44, y la cápsula se ve muy chica en el 24.
+- Separación, detalles que quedan: la tarjeta de la predicción (paso 25) tapa casi toda la mesa; la flecha cae sobre la tarjeta en los pasos 22 y 44; la cápsula se ve muy chica en el 24; al evaporar un filtrado turbio el aviso dice «sale café» cuando todavía hay agua, y el café solo se ve al secar.
+- Balanza, corregido y sin ver (`1400d6c5`): «Muestra» salía cortado, el aviso tapaba las vistas con el estado en dos renglones y la pista se encimaba en la balanza.
 - «Deluxe» guardado en Ajustes abría en alta (aviso de G): corregido en separación (`98696f08`) y mechero (`f656fa80`). Sin ver en Chrome: guardar deluxe, volver a abrir y mirar cuál queda elegida. El mechero de la base de D conserva la versión anterior.
 - Balanza (`4757558b`): el paquete armado con la base de D, los nombres de práctica y muestra sin cortar, el espacio de «Mi cuaderno», los textos del «¿Por qué?» y las prácticas de sólido y polvo completas.
 - Todo: ningún celular real.
