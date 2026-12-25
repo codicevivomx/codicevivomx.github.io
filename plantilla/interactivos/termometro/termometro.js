@@ -233,6 +233,7 @@ function crearPintor(cargador) {
           continue;
         }
         if (n === "vaso_cuerpo" && tipo === "vidrio" && o.material.uniforms?.uOpacidad) copiaMaterial(o, { uOpacidad: { value: OPACIDAD_VASO } });
+        if (V.nivel === "ligera" && tipo === "vidrio") for (const h of [...o.children]) if (h.userData.cvContorno) h.removeFromParent();      // a menos puntos, la silueta del vidrio salía en rayitas
         V.datos.tocables.push(o);
         for (const [c, ns] of Object.entries(REALCE)) {
           const de = tipo === "vidrio" ? null : ns.find((x) => { let p = o; while (p) { if (p.name === x) return true; p = p.parent; } return false; });
