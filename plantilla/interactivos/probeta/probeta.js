@@ -32,6 +32,7 @@ import { dibujarLectura, corrimiento, MM_POR_ML } from "./lectura.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
+import { crearReposoNitido } from "../kit/reposo-nitido.js";
 // estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
 const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
 function grosorDe(o, propios) {
@@ -105,6 +106,9 @@ const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
 const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();
 let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa", orbitado = false, sucio = true;
 const cambio = () => { sucio = true; };
+// ligera, con la vista quieta: el último cuadro se repite con más puntos para que se lea la escala (esta pieza no pasa por Tlahcuilo)
+const REPOSO = crearReposoNitido({ renderer, pintar: (e, c) => renderer.render(e, c), ocupado: () => !!gesto || !!viaje, puede: () => CAL.nivel === "ligera" && !CAL.bajo && E.modo === "normal" });
+REPOSO.prender();
 
 function distPara(tam) {
   const vfov = THREE.MathUtils.degToRad(camara.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camara.aspect);
@@ -1014,7 +1018,7 @@ function cuadro(t) {
   else {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
-    renderer.render(escena, camara);
+    REPOSO.antes(); renderer.render(escena, camara); REPOSO.despues(escena, camara);
     CAL.cuadro(t);
     vista3d(t);
     SENAL?.colocar();
@@ -1144,6 +1148,7 @@ addEventListener("keydown", (e) => {
 
 // solo para capturas y pruebas automáticas
 window.__probeta = {
+  reposo: REPOSO, dibujar: () => { REPOSO.antes(); renderer.render(escena, camara); REPOSO.despues(escena, camara); },
   sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
   campoDebe: () => vigia.debe(),
   E, G, estado, abrirOcular, cerrarOcular, inclinar, ponerDePie, revisar, protector, sostenerVaso, verterYa, goteroEmpezar, goteroSacar, goteroSoltar,

@@ -21,6 +21,7 @@
 // El agua de un recipiente redondo, para piezas que no cargan three, se importa de su archivo: kit/agua-recipiente.js (por eso no se
 // exporta desde aquí). El agua para escenas 3D todavía no viene en esta rama.
 import * as THREE from "three";
+import { crearReposoNitido } from "./reposo-nitido.js";
 import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil, rayasFinas, vidrioSobreVacio } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
@@ -74,7 +75,7 @@ export function armarEsqueleto(/** @type {Manifiesto} */ manifiesto) {
 /**
  * @param {{ manifiesto: Manifiesto, renderer: any, escena: any, camara: any, calidad: any, leer: (datos: ArrayBuffer) => Promise<any>,
  *   base?: string, previo?: Record<string, Promise<ArrayBuffer>>, ocupado?: () => boolean, grosor?: (malla: any, nodo: string) => number, calca?: (malla: any, nodo: string) => boolean,
- *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean, sol?: any, rayasFinas?: boolean, pedirCuadro?: () => void,
+ *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean, sol?: any, rayasFinas?: boolean, reposoNitido?: boolean, pedirCuadro?: () => void,
  *   alArmar?: (V: any) => void, alVestir?: (V: any) => void, alCambiar?: (nivel: string, V: any, antes: string | null) => void,
  *   traer?: (url: string) => Promise<ArrayBuffer>, nav?: any, almacen?: any, ahora?: () => number }} op
  */
@@ -97,6 +98,7 @@ export function crearTlahcuilo(op) {
   let sobraMedido = false, bajoDeDeluxe = false;
 
   const T = {
+    reposo: /** @type {any} */ (null),      // el cuadro nítido en reposo: T.reposo.prender(), .apagar(), .ms (lo que tardó el primero)
     raiz, nodos, manifiesto, nivel: /** @type {string | null} */ (null), vestidos,
     /** @type {{ t: number, que: string, nivel?: string, razon?: string, ms?: number }[]} */
     historia: [],
@@ -377,13 +379,18 @@ export function crearTlahcuilo(op) {
     else sombraMesa.usar(renderer);
   }
   function dibujar(esc = escena, cam = camara) {
+    reposo.antes(); pintar(esc, cam); vigilar(ahora()); reposo.despues(esc, cam);
+  }
+  function pintar(/** @type {any} */ esc, /** @type {any} */ cam) {
     sombraAlDia(esc);
     const D = vestidos.deluxe, conTinta = !!D?.perfil.tintaPantalla && (T.nivel === "deluxe" || transicion?.sale === D);
     if (D?.cono) ponerCono(D);
     if (conTinta) (pintor ||= crearTinta(renderer, { tinta, ...ajustesTinta, pulso: movimientoReducido() ? false : ajustesTinta.pulso ?? true })).dibujar(esc, cam);
     else renderer.render(esc, cam);
-    vigilar(ahora());
   }
+  // ligera, con la vista quieta: un cuadro con más puntos para que se lean las escalas (kit/reposo-nitido.js). Apagado si la pieza no lo pide
+  const reposo = crearReposoNitido({ renderer, pintar, ocupado: op.ocupado, anota, ahora, puede: () => !soltado && T.nivel === "ligera" && !T.cambiando && !calidad?.bajo });
+  T.reposo = reposo; if (op.reposoNitido) reposo.prender();
   /** Prepara un nivel sin mostrarlo. deUnJalon: todo en este momento (el arranque); si no, por partes y sin estorbar. */
   function preparar(nivel, deUnJalon = false) {
     if (vestidos[nivel]?.listo) return Promise.resolve(vestidos[nivel]);
@@ -527,7 +534,7 @@ export function crearTlahcuilo(op) {
     anota("soltó", { nivel });
     return true;
   }
-  T.terminar = () => { soltado = true; pendiente = null; if (transicion) cerrarTransicion(); sombraMesa?.soltar(); sombraMesa = null; };
+  T.terminar = () => { soltado = true; reposo.apagar(); pendiente = null; if (transicion) cerrarTransicion(); sombraMesa?.soltar(); sombraMesa = null; };
   globalThis.__tlahcuilo = T;                    // para las pruebas (probar-tlahcuilo.mjs)
   return T;
 }

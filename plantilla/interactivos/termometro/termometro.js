@@ -221,6 +221,7 @@ function crearPintor(cargador) {
     ocupado: () => !!gesto || !!viaje,
     grosor: (o, n) => (SUELTO.test(n) ? 0 : grosorDe(o, GRUESOS)),
     cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
+    reposoNitido: true,                                                            // en ligera, con la vista quieta, los grados se leen (25 dic)
     calca: (o) => /_tela_alambre$/.test(o.material.name),                          // en deluxe, sin tinta: el tejido quedaba en una mancha
     sinJuntar: (o) => !delNivel(o) || SUELTO.test(nombreDe(o) || ""),
     alVestir(V) {
