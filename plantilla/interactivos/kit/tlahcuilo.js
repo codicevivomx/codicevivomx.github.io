@@ -21,6 +21,7 @@
 // El agua de un recipiente redondo, para piezas que no cargan three, se importa de su archivo: kit/agua-recipiente.js (por eso no se
 // exporta desde aquí). El agua para escenas 3D todavía no viene en esta rama.
 import * as THREE from "three";
+import { FRIA, TINTA_FRIA } from "./pintura.js";
 import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil, rayasFinas, vidrioSobreVacio } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
@@ -29,7 +30,7 @@ import { crearSombra, CAPA_SOMBRA } from "./sombra.js";
 export { TLAHCUILO as VERSION } from "./versiones.js";      // cambios: docs/tlahcuilo-cambios.md
 
 // La tinta del contorno (decisión de Gato, 20 dic): el sepia del códice, no negra. CAMBIARLA ES ESTA LÍNEA.
-export const TINTA = "#3A2716";
+export const TINTA = FRIA ? TINTA_FRIA : "#3A2716";
 
 // Cómo pinta cada nivel (docs/tlahcuilo.md §2 y §3). La geometría de cada uno la dice el manifiesto de la pieza.
 export const PINTURAS = {
