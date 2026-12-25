@@ -9,7 +9,7 @@ Rama `diseno/pagina` · carpeta propia, puerto 8056 · fecha: 24 dic 2026.
 | 1. Clips .mp4 | **Subidos**: los 20 de `cuatro/clips` y los nuevos de `plantilla/laboratorio/clips` |
 | 1 y 3. Las seis carteleras | **Hechas**: `plantilla/laboratorio/`, vistas a 360, 433, 1366 y 1920. El clip nuevo de la probeta ya se vio dentro de la página, a 433×936, en una captura quieta |
 | Laboratorio oscuro para C | **Subido** en `prototipos/f-laboratorio-oscuro`; C avisado |
-| 2. Prototipo de personajes | **Con sus seis correcciones, vistas** a 433×831 y 1366×768, en `prototipos/f-personajes` (carpeta `biblioteca-f-personajes`). Lo que falta ver está en su `LEER.md` |
+| 2. Prototipo de personajes | **Hecho, por aprobar**, visto a 433×831 y 1366×768, en `prototipos/f-personajes` (carpeta `biblioteca-f-personajes`) |
 | «De dibujo a realidad» | En pausa por orden de Gato |
 
 - Laboratorio: `?tema=<id>` abre una cartelera, `?maestro` salta la llegada y `?llegada` la repite. Un tema nuevo es una línea en `CARTELERAS` (`laboratorio.js`), un clip y una piel en `orillas.js`.
@@ -117,13 +117,16 @@ A Gato no lo convencieron A («El estante») ni B («La mesa de los mundos»): B
 - «Abrir» busca los prototipos de célula, flama y canal; mientras no estén en la rama, lleva a la pieza del catálogo. El canal dice «En construcción» y su clip es el del 3D actual, hasta que Gato elija estilo.
 - Personajes: rama `prototipos/f-personajes`, carpeta `plantilla/interactivos/prototipo-personajes/` (su `LEER.md`).
 
-## 24 dic 2026, 16:15: Chrome abierto otra vez
+## 24 dic 2026, 20:30: lista de F terminada
 
-Gato levantó el alto (C: tiene unos 25 GB; si baja de 20, detenerse y avisar). **Blender sigue en pausa.** Orden de la fila: E, D, F, C, G, A, B.
+- **Laboratorio** (`plantilla/laboratorio/`, esta rama): seis carteleras vistas a 360, 433, 1366 y 1920.
+- **Personajes** (`prototipos/f-personajes`): historia completa vista a 433×831; a 1366×768, hasta que la piedra se hunde. Detalles y pruebas en su `LEER.md`.
+- **Manos:** el cambio de izquierda y derecha de A (`c4301075`) ya está tomado en `prototipos/f-personajes` y mi intercambio se quitó en el mismo commit (`0f0da4c7`). **No volver a voltear nada.** Esa rama sigue diciendo Maitl 1.10.0: le faltan 1.10.1 y 1.10.2.
+- **Chrome:** callado y con candado de turno en las dos carpetas (archivos de `a9f3be25`). Mi última captura abrió bien con el candado. Aquí falta `docs/lecciones.md` de ese commit.
+- **`probar-sonido`** en `prototipos/f-personajes` falla en el botón de Ajustes y en el roce del microscopio, y se cae en `__caquiztli`. En `integracion/ronda-4` pasa 24 de 24 (dato de D). Falta confirmar que sea por código viejo; no cambiar la prueba.
 
-**Falta ver, con turno:**
-1. Personajes: palmas más separadas y «Sin personaje» sin el saludo de dos dedos. `pruebas/orden-sin.json` (formado a las 17:28).
+**Falta un aparato de verdad:** celular (velocidad, barra del navegador que se esconde) y proyector. **Blender sigue en pausa.**
 
-**Falta un aparato de verdad:** celular (velocidad, barra del navegador que se esconde) y proyector.
+**Decide Gato:** aprobar personajes; el estilo de mano transparente (recomendado: suave); cuál laboratorio oscuro se queda; el estilo del canal (de B), que cambia un clip.
 
-**Decide Gato:** aprobar personajes; cuál laboratorio oscuro se queda; el estilo del canal (de B), que cambia un clip.
+**Siguiente:** nada hasta que Gato pruebe los personajes o dé otro encargo.
