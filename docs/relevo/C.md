@@ -25,7 +25,7 @@ C: tiene 27 GB libres (turno.mjs). Orden de Chrome en la PC: E, D («base lista�
 |---|---|---|
 | ~~P1a~~ | Separación, errores y motores | **pasó:** 33 bien, 0 fallas (24 dic, 16:17, `6154d18f`). Nueve capturas vistas a tamaño completo |
 | P1b | Separación, guía a 412 | **pasó** otra vez, 47 de 47, 15 bien y 0 fallas (24 dic, 18:21, `758cbe94`); 50 capturas vistas: los cuatro arreglos se ven bien y «deluxe» de Ajustes abre bien |
-| P1c | Separación: arena del paso 9 y fotos de los errores | formada con `73ee2a46`, en el mismo turno que balanza (P2). El turno cambia solo `biblioteca-C-sep` a `conectar/balanza`: no tocar esa carpeta mientras corre |
+| P1c | Separación: arena del paso 9 y fotos de los errores | formada con `e638a8d3`, en el mismo turno que balanza (P2). El turno cambia solo `biblioteca-C-sep` a `conectar/balanza`: no tocar esa carpeta mientras corre |
 | P2 | Balanza, prueba corta | `git switch conectar/balanza`; `CALIDAD=ligera SOLO=monedas,fisica,errores ANCHO=412 node plantilla/modelos/balanza/fuentes/captura-balanza.mjs` |
 | P3 | Balanza, lo demás | igual, con `SOLO=guia,tecnica` |
 | P4 | Cuadros por segundo de la flama, recorrido completo, sin tarjeta | poner `docs/carriles/C-pendiente/medir-flama.mjs` en una carpeta vacía y correr `node docs/carriles/C-pendiente/sesion-chrome.mjs <biblioteca-C-sep> <esa carpeta> 2` |
@@ -192,3 +192,5 @@ En `docs/carriles/C.md`:
 3. Reporte completo de la lista de la fábrica. Por decidir de Gato: la idea del mechero, los textos nuevos de la balanza y el estilo de la mano.
 
 - **Decide Gato:** la mano «derecha» del kit es una izquierda (error de C, lo encontró F). Propuesta en el pedido 31 de `docs/carriles/C.md`; nada cambiado.
+- Chrome en silencio (orden de Gato, 24 dic): `--mute-audio` en `chrome-temporal.mjs`, igual que D, en `piezas/quimica-completa`, `conectar/separacion` (`e638a8d3`) y `conectar/balanza` (`faf24ad9`). Las ramas de prototipos de C no lo traen: ponerlo antes de correr algo ahí.
+- Mechero, sin ver: a 360 × 640 la lista de «Prepárate» tapaba el paso 1; ahora va en dos columnas (`8242146a`). D pone lo mismo en la base.
