@@ -30,7 +30,7 @@ const casco = (e = 1) => elipsoide([0, 0.79, -0.014], [0.176 * e, 0.162 * e, 0.1
 const base = (e, hueco, nuca, rumbo) => Object.assign(quita(0.02, casco(e), hueco, nuca), { rumbo });      // lo que se ve entre un mechón y otro
 const sobre = (d, e) => { const u = unidad(d); return [0, 1, 2].map((i) => C[i] + u[i] * (R[i] + 0.006) * e); };
 /** Un mechón que va por la cabeza de una dirección a otra, rodeando por el lado «hacia». */
-const recorre = (d0, d1, hacia, e = 1, n = 7) => pasosDe(n, 0, 1, (t) => sobre([0, 1, 2].map((i) => mezcla(d0[i], d1[i], t) + hacia[i] * sin(PI * t)), e + 0.014 * sin(PI * t)));
+const recorre = (d0, d1, hacia, e = 1, n = 7, hunde = 0) => pasosDe(n, 0, 1, (t) => sobre([0, 1, 2].map((i) => mezcla(d0[i], d1[i], t) + hacia[i] * sin(PI * t)), e + 0.014 * sin(PI * t) - hunde * (1 - t) ** 6));      // «hunde»: la raíz nace debajo de la capa de abajo; si no, de perfil la raya se ve como peine
 const CAJA = [[-0.225, 0.62, -0.225], [0.225, 1.0, 0.2]], LADOS = [1, -1];
 
 export function peinados({ copete }) {
@@ -40,14 +40,14 @@ export function peinados({ copete }) {
   // ---- trenza: raya en medio; cada lado cae y se va hacia la nuca
   P.trenza = { partes: [
     [base(0.955, caraT, elipsoide([0, 0.62, -0.02], [0.13, 0.085, 0.11]), "x"), "cabeza", CAJA, 0.021],
-    [haz(...LADOS.flatMap((s) => pasosDe(23, 0.98, -1.25, (a, i) => { const atras = (0.98 - a) / 2.23, q = az(i * 3.7 + s); return mecha(recorre([s * 0.015, cos(a), sin(a)], [s * mezcla(0.62, 0.16, atras), mezcla(-0.34, -0.42, atras) - 0.10 * q, mezcla(-0.42, -0.95, atras)], [s * mezcla(1.15, 0.5, atras), 0.10, mezcla(0.05, -0.25, atras)], 1 + 0.018 * (q - 0.4)), [0.002, 0.011, 0.016, 0.017, 0.015, 0.009, 0.0008], { plano: 0.42 }); }))), "cabeza"],
-    [haz(...LADOS.map((s) => abanico([[s * 0.010, 0.938, 0.048], [s * 0.058, 0.914, 0.120], [s * 0.126, 0.842, 0.116], [s * 0.165, 0.762, 0.066], [s * 0.163, 0.690, 0.056]], [0.006, 0.020, 0.023, 0.015, 0.001], 5, { abre: 0.35 }))), "cabeza"],
+    [haz(...LADOS.flatMap((s) => pasosDe(23, 0.98, -1.25, (a, i) => { const atras = (0.98 - a) / 2.23, q = az(i * 3.7 + s); return mecha(recorre([s * 0.015, cos(a), sin(a)], [s * mezcla(0.62, 0.16, atras), mezcla(-0.34, -0.42, atras) - 0.10 * q, mezcla(-0.42, -0.95, atras)], [s * mezcla(1.15, 0.5, atras), 0.10, mezcla(0.05, -0.25, atras)], 1 + 0.018 * (q - 0.4), 7, 0.075), [0.006, 0.013, 0.016, 0.017, 0.015, 0.009, 0.0008], { plano: 0.42 }); }))), "cabeza"],
+    [haz(...LADOS.map((s) => abanico([[s * 0.010, 0.930, 0.044], [s * 0.056, 0.903, 0.106], [s * 0.126, 0.842, 0.112], [s * 0.165, 0.762, 0.066], [s * 0.163, 0.690, 0.056]], [0.006, 0.020, 0.023, 0.015, 0.001], 5, { abre: 0.35 }))), "cabeza"],
   ], extra: [] };
   // ---- chongo: todo sube desde la orilla del cabello hasta el nudo
   const nucaC = elipsoide([0, 0.62, -0.05], [0.12, 0.085, 0.13]);
   P.chongo = { partes: [
     [base(0.965, caraC, nucaC, "y"), "cabeza", CAJA, 0.021],
-    [haz(...Array.from({ length: 40 }, (_, i) => { const b = (i + 0.5) / 40 * 2 * PI, q = az(i * 5.1), en = (t) => { const g = b + 0.10 * sin(t * 2.2 + q * 6); return [0.171 * sin(t) * cos(g), 0.79 + 0.160 * cos(t), -0.014 + 0.163 * sin(t) * sin(g)]; }; let t0 = 1.98 - 0.10 * q; while (t0 > 0.7 && (caraC(...en(t0)) < 0.006 || nucaC(...en(t0)) < 0.004)) t0 -= 0.02; return mecha(pasosDe(6, t0, 0.17, en), [0.003, 0.013, 0.019, 0.021, 0.017, 0.010], { plano: 0.42 }); })), "cabeza"],
+    [haz(...Array.from({ length: 40 }, (_, i) => { const b = (i + 0.5) / 40 * 2 * PI, q = az(i * 5.1), en = (t) => { const g = b + 0.10 * sin(t * 2.2 + q * 6); return [0.171 * sin(t) * cos(g), 0.79 + 0.160 * cos(t), -0.014 + 0.163 * sin(t) * sin(g)]; }; let t0 = 1.98 - 0.10 * q; while (t0 > 0.7 && (caraC(...en(t0)) < 0.006 || nucaC(...en(t0)) < 0.004)) t0 -= 0.02; return mecha(pasosDe(6, t0, 0.05, en), [0.003, 0.013, 0.019, 0.021, 0.017, 0.007], { plano: 0.42 }); })), "cabeza"],
     [haz(...LADOS.map((s) => abanico([[s * 0.157, 0.80, 0.042], [s * 0.168, 0.738, 0.040], [s * 0.160, 0.668, 0.054]], [0.011, 0.010, 0.003], 2, { abre: 0.25 }))), "cabeza"],
     // el fleco, de lado
     [haz(abanico([[-0.075, 0.936, 0.045], [-0.010, 0.932, 0.114], [0.070, 0.894, 0.137], [0.137, 0.822, 0.112], [0.170, 0.725, 0.062]], [0.012, 0.026, 0.026, 0.019, 0.004], 5, { abre: 0.4 }), abanico([[-0.070, 0.930, 0.060], [-0.035, 0.908, 0.130], [0.020, 0.878, 0.154], [0.088, 0.834, 0.149]], [0.010, 0.017, 0.015, 0.003], 3, { abre: 0.35 }), abanico([[-0.085, 0.930, 0.030], [-0.124, 0.888, 0.076], [-0.157, 0.820, 0.068], [-0.169, 0.735, 0.040]], [0.012, 0.020, 0.016, 0.003], 4, { abre: 0.35 })), "cabeza"],
@@ -69,10 +69,10 @@ export function peinados({ copete }) {
   /** la espalda: dos cortinas de mechones que rodean el cuello; la de atrás tapa los huecos de la de afuera */
   const espalda = (n, X, puntosDe, w) => haz(...[0, 1].flatMap((capa) => pasosDe(n - capa * 4, -X, X, (x, i) => { const q = az(i * 2.3 + capa * 17), P = puntosDe(x, q).map(([a, b, c], j) => [a * (1 - 0.05 * capa), b + (j ? 0 : -0.01 * capa), c + 0.016 * capa + 0.07 * (1 - 0.17 * j) * (a / 0.19) ** 2]); return mecha(P, w.map((v) => v * (0.9 + 0.25 * q)), { plano: 0.5, largos: 16 }); })));
   P.suelto_chongo = { partes: [
-    [espalda(22, 0.125, (x, q) => [[x * 0.12, 0.952, -0.040], [x * 0.78, 0.932 - 1.3 * x * x, -0.128], [x * 1.14, 0.84, -0.190], [x * 1.32, 0.72, -0.196], [x * 1.33, 0.60, -0.189 + 0.006 * q], [x * 1.30 + 0.014 * (q - 0.5), 0.482 + 0.045 * q, -0.176]], [0.004, 0.015, 0.018, 0.018, 0.012, 0.0006]), "cabeza"],
+    [espalda(22, 0.125, (x, q) => [[x * 0.12, 0.938, -0.040], [x * 0.78, 0.932 - 1.3 * x * x, -0.128], [x * 1.14, 0.84, -0.190], [x * 1.32, 0.72, -0.196], [x * 1.33, 0.60, -0.189 + 0.006 * q], [x * 1.30 + 0.014 * (q - 0.5), 0.482 + 0.045 * q, -0.176]], [0.004, 0.015, 0.018, 0.018, 0.012, 0.0006]), "cabeza"],
     [haz(...LADOS.map((s) => abanico([[s * 0.150, 0.83, -0.02], [s * 0.178, 0.74, 0.008], [s * 0.167, 0.64, 0.040], [s * 0.152, 0.55, 0.080], [s * 0.137, 0.482, 0.096]], [0.018, 0.024, 0.024, 0.018, 0.003], 5, { abre: 0.5 }))), "cabeza"]] };
   P.suelto_trenza = { partes: [
-    [espalda(22, 0.130, (x, q) => [[x * 0.12, 0.952, -0.040], [x * 0.78, 0.932 - 1.3 * x * x, -0.130], [x * 1.12, 0.82, -0.194], [x * 1.25 + 0.006 * sin(q * 9), 0.69, -0.198], [x * 1.22 - 0.006 * sin(q * 9), 0.56, -0.192], [x * 1.16 + 0.014 * (q - 0.5), 0.418 + 0.055 * q, -0.176]], [0.004, 0.015, 0.018, 0.018, 0.012, 0.0006]), "cabeza"],
+    [espalda(22, 0.130, (x, q) => [[x * 0.12, 0.938, -0.040], [x * 0.78, 0.932 - 1.3 * x * x, -0.130], [x * 1.12, 0.82, -0.194], [x * 1.25 + 0.006 * sin(q * 9), 0.69, -0.198], [x * 1.22 - 0.006 * sin(q * 9), 0.56, -0.192], [x * 1.16 + 0.014 * (q - 0.5), 0.418 + 0.055 * q, -0.176]], [0.004, 0.015, 0.018, 0.018, 0.012, 0.0006]), "cabeza"],
     [haz(...LADOS.map((s) => abanico([[s * 0.146, 0.832, 0.066], [s * 0.172, 0.738, 0.066], [s * 0.158, 0.640, 0.122], [s * 0.131, 0.555, 0.150], [s * 0.113, 0.470, 0.148]], [0.005, 0.021, 0.020, 0.012, 0.0015], 5, { abre: 0.45 }))), "cabeza"]] };
   P.suelto_rizos = { partes: [[haz(...[[-0.105, 0.852, 0.108, 0.03], [-0.062, 0.838, 0.142, 0.031], [-0.018, 0.846, 0.153, 0.03], [0.03, 0.836, 0.151, 0.032], [0.076, 0.844, 0.136, 0.031], [0.115, 0.85, 0.1, 0.029], [-0.04, 0.872, 0.142, 0.032], [0.052, 0.874, 0.138, 0.033], [0.005, 0.868, 0.150, 0.030]].map(([x, y, z, r], k) => rizo([x, y, z], r, k + 200))), "cabeza"]] };
   // la trenza: tres cabos que se cruzan, su liga y la punta
