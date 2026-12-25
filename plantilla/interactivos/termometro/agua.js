@@ -7,7 +7,7 @@ const VASO = { material: "borosilicato", masa_g: 98, capacidad_mL: 330, area_air
 export const RITMO = 7.5;                                 // con flama, un minuto de la práctica dura 8 s
 const PASO_S = 0.05, REPOSO = 900;                       // 45 s
 
-/** @param {any} OL la mesa de la flama  @param {{ altitud_m: number, aire_C: number }} aqui */
+/** @param {any} OL la mesa de la flama  @param {{ altitud_m: number, aire_C: number, boca?: () => number[] | undefined }} aqui  boca: dónde está la boca del mechero */
 export function crearAgua(OL, aqui) {
   let donde = /** @type {number[] | null} */ (null), limpio = /** @type {any} */ (null), revuelve = 0;
   OL.objeto("vaso", VASO);
@@ -28,7 +28,7 @@ export function crearAgua(OL, aqui) {
         if (hielo_g > 0 || !(agua_g > 0)) break;
         OL.darPasos(REPOSO); sirve = Math.min(OL.ver("vaso").ebullicion_C, sirve + temperatura_C - OL.ver("vaso").temperatura_liquido_C);
       }
-      OL.flama("mechero", { llave_grados: f.llave_grados, collarin_grados: f.collarin_grados, encendida: f.encendida }); revuelve = 0; OL.darPasos(1);
+      OL.flama("mechero", { llave_grados: f.llave_grados, collarin_grados: f.collarin_grados, encendida: f.encendida, boca_m: aqui.boca?.() }); revuelve = 0; OL.darPasos(1);
     },
     servir(agua_g, temperatura_C) { OL.poner("vaso", { agua_g, temperatura_C }); OL.darPasos(1); },
     /** subir y bajar el termómetro revuelve un poco el agua */

@@ -279,12 +279,12 @@ function prepararModelos(gs) {
   const zc = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.03, 12), invisible); zc.position.y = 0.01; zc.userData.nombre = "mechero_collarin"; partes.mechero_collarin.add(zc); zonas.push(zc);
   const zf = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), invisible); zf.position.x = 0.018; zf.userData.nombre = "mechero_cerillo"; partes.mechero_cerillo.add(zf); zonas.push(zf);
   prepararAgua();
-  const matH = materialNPR({ name: "hielo_t", userData: { cv_tipo: "vidrio", cv_hex: "EEF7FF" } });
-  for (let i = 0; i < 26; i++) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.0115, 0.0105, 0.0115), matH), a = i * 2.39996, r = 0.0235 * Math.sqrt((i % 13 + 0.5) / 13); h.rotation.set(0.5 * i, 0.7 * i, 0.3 * i); h.userData = { x: Math.cos(a) * r, z: Math.sin(a) * r, y: i < 13 ? -0.003 : -0.0125 }; h.visible = false; escena.add(h); hielos.push(h); }
+  const matH = materialNPR({ name: "hielo_t", userData: { cv_tipo: "toon", cv_hex: "F4FBFF" } });      // blanco y no de vidrio: dentro del agua no se veía
+  for (let i = 0; i < 26; i++) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.0115, 0.0105, 0.0115), matH), a = i * 2.39996, r = 0.0235 * Math.sqrt((i % 13 + 0.5) / 13); h.rotation.set(0.5 * i, 0.7 * i, 0.3 * i); h.userData = { x: Math.cos(a) * r, z: Math.sin(a) * r, y: i < 13 ? -0.003 : -0.0125 }; h.visible = false; contorno(h, 0.0003); escena.add(h); hielos.push(h); }
   // el mechero como el de verdad (../mechero/quemador.js): llave, collarín, cerillo, flamas y sus errores
   const cajaT = cajaPropia(partes.soporte_tela), obstaculo = { y: cajaT.min.y, tela: cajaT.max.y };   // la flama topa con la tela del anillo
   MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => E.modo === "normal", obstaculo: () => obstaculo,
-    mesa: (OL) => (AGUA = crearAgua(OL, { get altitud_m() { return aqui().altitud_m; }, aire_C: E.ambiente })) });
+    mesa: (OL) => (AGUA = crearAgua(OL, { get altitud_m() { return aqui().altitud_m; }, aire_C: E.ambiente, boca: () => MQ?.puntoBoca().toArray() })) });
   AGUA.poner([0, telaY, 0]);
   prepararMandos();
 }

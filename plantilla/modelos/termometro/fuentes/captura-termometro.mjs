@@ -262,7 +262,7 @@ if (va("motores")) {
   // dos dedos, el primero sobre una pieza: acerca la cámara y no toca nada (lo encontró G en sus piezas, 24 dic)
   await cel();
   for (const que of ["termo", "vaso", "caja", "palanca"]) {
-    await vista("completa"); const lee4 = async () => JSON.stringify([await E("sujeto"), await E("alto"), await E("volumen_del_vaso"), await E("cerillo"), await E("llave"), await T("vista()")]);
+    await vista("completa"); const lee4 = async () => JSON.stringify([await E("sujeto"), await E("alto"), Math.round(await E("volumen_del_vaso")), await E("cerillo"), await E("llave"), await T("vista()")]);
     const antes = await lee4(), d0 = await T("camaraKit().distancia()"), p = await T(`pantalla("${que}")`), s = p.x > VP.w / 2 ? -1 : 1, pts = (/** @type {number} */ d) => [{ x: p.x, y: p.y, id: 0 }, { x: p.x + s * d, y: p.y + 24, id: 1 }];
     await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(0).slice(0, 1) }); await w(70); await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(60) });
     for (let k = 1; k <= 8; k++) { await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pts(60 + 10 * k) }); await w(30); }
