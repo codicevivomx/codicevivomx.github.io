@@ -710,7 +710,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
   { let l = null;                                 // un punto de la mesa, junto a la balanza, sin nada encima
     for (const p of [[-0.3, 0, 0.27], [0.3, 0, 0.28], [0, 0, 0.3], [-0.38, 0, 0.12], [0.38, 0, 0.12]]) {
       const q = await B(`pantallaDe(${JSON.stringify(p)})`);
-      if (await evalua(`[[0, 0], [0, 28], [0, -28], [28, 0], [-28, 0]].every(([a, b]) => document.elementFromPoint(${q.x} + a, ${q.y} + b)?.tagName === 'CANVAS') && !__balanza.nodoEn(${q.x}, ${q.y})`)) {      // lejos de los botones: a 6 px de uno, el toque es del botón l = [q.x, q.y]; break; }
+      if (await evalua(`[[0, 0], [0, 28], [0, -28], [28, 0], [-28, 0]].every(([a, b]) => document.elementFromPoint(${q.x} + a, ${q.y} + b)?.tagName === 'CANVAS') && !__balanza.nodoEn(${q.x}, ${q.y})`)) { l = [q.x, q.y]; break; }      // lejos de los botones: a 6 px de uno, el toque es del botón
     }
     if (!l) { anota("hay un punto libre de la mesa junto a la balanza", false); l = await libre(); }
     const e0 = await errores("recargarse");
