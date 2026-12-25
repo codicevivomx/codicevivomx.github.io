@@ -16,13 +16,15 @@
 //   C.dibujar({ titulo: "Mi célula" }) · C.abrir() · C.imprimir() · await C.paginas() · C.faltan: lo mal escrito en la colección (lo revisan las pruebas)
 //
 // guardar() y hallazgo() devuelven la página, o null si no se pudo (y lo dicen por `aviso`): nunca truenan por falta de espacio.
+// centro: [x, y] (de 0 a 1, en la imagen) la recorta en cuadro alrededor de lo que se mira, sin franjas blancas; lado: qué parte del lado corto
+//   toma (1, todo). Solo para fotos: en reglas, tablas y dibujos no se pone, porque recorta. Ej.: { imagen: lienzo, centro: [0.4, 0.6], lado: 0.5 }
 // imagen: lienzo, <img> o ImageBitmap. Un lienzo WebGL se fotografía justo después de pintar, en el mismo cuadro.
 // Páginas viejas: las que la célula y el paramecio dejaron en localStorage («cv-cuaderno») se copian aquí y allá siguen; solo se quitan de
 // los dos lados cuando el alumno las borra. No se escribe en esa lista: la célula la recorta a 12.
 import { vestir } from "./interfaz.js";
 import { contexto2d } from "./lienzo-seguro.js";
 
-export const VERSION = "1.3.0";                      // cada cambio de su forma de uso: docs/amatl-cambios.md
+export const VERSION = "1.4.0";                      // cada cambio de su forma de uso: docs/amatl-cambios.md
 const VIEJO = "cv-cuaderno", TIENDA = "paginas";
 export const TIPOS = { dibujo: "Dibujo", foto: "Foto", medicion: "Medición", clasificacion: "Clasificación", red: "Red", hallazgo: "Descubrimiento" };
 /** @typedef {{ id: string, pieza: string, nombre: string, tipo: string, titulo: string, fecha: number, imagen: Blob|string|null, alt: string, datos: string[][], hallazgo?: string }} Pagina */
@@ -97,18 +99,23 @@ async function vaciar() {
 }
 
 // copia chica sobre papel blanco (lo transparente saldría negro): foto en JPEG; líneas y letras, más grande y en PNG
-/** @param {any} f @param {boolean} [lineas] */
-function chica(f, lineas = false) {
-  const w = f.naturalWidth || f.width, h = f.naturalHeight || f.height;
+/** qué pedazo de una imagen de W × H se guarda: toda, o el cuadro alrededor de centro, sin salirse. @param {number} W @param {number} H @param {number[]} [centro] @param {number} [lado] */
+export function recorte(W, H, centro, lado = 1) {
+  if (!centro) return [0, 0, W, H];
+  const l = Math.min(W, H) * Math.min(1, Math.max(0.05, lado)); return [Math.min(W - l, Math.max(0, centro[0] * W - l / 2)), Math.min(H - l, Math.max(0, centro[1] * H - l / 2)), l, l];
+}
+/** @param {any} f @param {boolean} [lineas] @param {{ centro?: number[], lado?: number }} [cuadro] */
+function chica(f, lineas = false, { centro, lado } = {}) {
+  const [x, y, w, h] = recorte(f.naturalWidth || f.width, f.naturalHeight || f.height, centro, lado);
   if (!w || !h) throw new Error("la imagen está vacía");
   const k = Math.min(1, (lineas ? 1800 : 1024) / Math.max(w, h)), c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
-  const g = contexto2d(c); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(f, 0, 0, c.width, c.height);
+  const g = contexto2d(c); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(f, x, y, w, h, 0, 0, c.width, c.height);
   return c;
 }
-/** @param {any} f @param {boolean} [lineas] @returns {Promise<Blob>} */
-function aFoto(f, lineas = false) {
-  const c = chica(f, lineas);
+/** @param {any} f @param {boolean} [lineas] @param {{ centro?: number[], lado?: number }} [cuadro] @returns {Promise<Blob>} */
+function aFoto(f, lineas = false, cuadro) {
+  const c = chica(f, lineas, cuadro);
   return new Promise((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error("no se pudo copiar la imagen"))), lineas ? "image/png" : "image/jpeg", 0.85));
 }
 
@@ -124,13 +131,13 @@ export function crearCuaderno({ datos, pieza = datos?.id, nombre = datos?.nombre
   /** @type {ReturnType<typeof import("./cuaderno-red.js").crearRed>|null} */ let RED = null;
   const enRed = () => dlg.dataset.vista === "red";
 
-  async function guardar({ tipo, titulo, imagen = null, alt = "", datos = [], hallazgo } = /** @type {Record<string, any>} */ ({})) {
+  async function guardar({ tipo, titulo, imagen = null, centro, lado, alt = "", datos = [], hallazgo } = /** @type {Record<string, any>} */ ({})) {
     if (!TIPOS[tipo] || !titulo) throw new Error(`cuaderno: hace falta titulo y un tipo de ${Object.keys(TIPOS).join(", ")}`);
     try {
       const fecha = Date.now();
       /** @type {Pagina} */
       const p = { id: hallazgo ? `h:${pieza}:${hallazgo}` : `${fecha.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, pieza, nombre, tipo, titulo, fecha,
-        imagen: imagen ? await aFoto(imagen, tipo === "red") : null, alt: alt || titulo, datos: datos.map((x) => x.map(String)), ...(hallazgo ? { hallazgo } : {}) };
+        imagen: imagen ? await aFoto(imagen, tipo === "red", { centro, lado }) : null, alt: alt || titulo, datos: datos.map((x) => x.map(String)), ...(hallazgo ? { hallazgo } : {}) };
       await poner([p]);
       if (!/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {});      // que un cel lleno no lo borre por su cuenta (Firefox abriría una pregunta)
       decir(memoria ? "Está en tu cuaderno, pero este navegador no deja guardar: se borra al cerrar la página." : "Guardado en tu cuaderno.");
@@ -145,7 +152,7 @@ export function crearCuaderno({ datos, pieza = datos?.id, nombre = datos?.nombre
     const c = coleccion.find((x) => x.id === id);
     if (!c) throw new Error(`cuaderno: «${id}» no está en la colección de ${pieza}`);
     const f = extra.imagen;
-    if (f && (f.naturalWidth || f.width)) extra = { ...extra, imagen: chica(f) };      // ahora mismo: un lienzo 3D queda en blanco en cuanto el navegador lo pinta
+    if (f && (f.naturalWidth || f.width)) extra = { ...extra, imagen: chica(f, false, extra), centro: undefined };      // ahora mismo: un lienzo 3D queda en blanco en cuanto el navegador lo pinta
     const h = `h:${pieza}:${id}`, ya = await conBase(() => tx("readonly", (t) => t.get(h)), (m) => m.get(h)).catch(() => null);
     return ya || guardar({ titulo: c.nombre, ...extra, tipo: "hallazgo", hallazgo: id });
   }
