@@ -4,6 +4,7 @@ body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía
 /* lo que queda sobre la escena lleva fondo: detrás pasan la pinza, la malla o los frascos y no se leía */
 .barra h1 { width: fit-content; margin-left: -8px; padding: 1px 8px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 88%, transparent); }
 .pista { width: fit-content; margin: 0 auto; padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 92%, transparent); }
+.escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 12px; }
 .pista[hidden] { display: none; }
 
 /* lectura de cerca: la escala junto a la punta de la columna y la tabla (no es un campo redondo) */
