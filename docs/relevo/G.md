@@ -19,16 +19,16 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 
 | Paso | Rama (subida) y carpeta | Hecho y comprobado | SIN VER en Chrome o Blender |
 |---|---|---|---|
-| 1 · `dinamometro` | `conectar/dinamometro` · `D:/respaldo-amoxtli-G/conectar` | Seis motores y la base lista de D. En Chrome (18:28), ya con la base: guía a 390, examen y arranque, 40 de 41; la falla (dos copias distintas de los datos) quedó corregida en `a3b2cc95`. Vi a tamaño completo sus fotos. `probar-fuerzas` 39 bien | `ca472800`: la flecha llega al disco por arriba, ningún nombre queda cortado por el aviso y las unidades no se separan. Tampoco he visto la copia de datos ya corregida |
-| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores y la base lista de D. En Chrome (18:28), ya con la base: guía completa a 360, 49 de 49, y predicciones a 390, 6 de 6. Vi a tamaño completo sus fotos. `probar-fuerzas` 46 bien | `80e17692`: la flecha llega al disco del dinamómetro por arriba y ningún nombre queda cortado por el aviso |
+| 1 · `dinamometro` | `conectar/dinamometro` · `D:/respaldo-amoxtli-G/conectar` | Seis motores y la base lista de D. En Chrome (19:12), sobre `ca472800`: guía completa y extras, 34 de 34, con las fotos vistas a tamaño completo. `probar-fuerzas` 39 bien | `d11ff796`: el pellizco con un dedo sobre una pieza |
+| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores y la base lista de D. En Chrome (19:12), sobre `80e17692`: guía completa a 433, 49 de 49, y extras, 5 de 5, con las fotos vistas a tamaño completo. `probar-fuerzas` 46 bien | `4958c8b1`: el pellizco con un dedo sobre una pieza |
 | 3 · Tres mejoras de la casa | `prototipos/G-casa` · `D:/respaldo-amoxtli-G/casa` | Escritas. La cámara de la página es la misma de Blender (diferencia menor a 1e-15) | La página nueva completa, el sol corregido y los cinco errores que corregí leyendo el código (humo a saltitos, garzas que desaparecían de golpe, video leído de más, imagen sin lugar y texto del final sin dibujo vivo). Sin oír: el viento de afuera. Solo vi vistas chicas de noviembre, junio y enero (13:40), con «Esta casa» en sombra. **La página de esa rama no se abre bien:** le faltan sus imágenes; la que funciona es `917bd21c` |
 | Medida del vuelo | `historia/tenochtitlan/dia-claro` | No hay registro de cuál interrumpió A: se repite la final completa | Falta correrla |
 | 4 · Práctica chica con el molde | — | — | Espera a que Gato apruebe la probeta y D cierre el molde |
 
 **Orden de lo que falta (el paso 1 espera a que Gato libere Blender)** (guiones en `D:/respaldo-amoxtli-G/`; lo que usan y lo que dejan está en su carpeta `taller/`, así que un reinicio no los afecta; formar Blender con `--exclusivo` y todo con `timeout 7200`):
 1. Casa: `soles2.sh` (tres alturas del sol, 3 min). Elegir y renderizar `aire:1600 bajada:1080:0:143 capas:1600`, luego `empaca.py` y `mira.mjs`.
-2. Dinamómetro y prensa: `chrome-1.sh` a `chrome-4.sh` ya corrieron.
-3. `chrome-5.sh` (marca `ajustes-y-sonido`, formado a las 18:42; antes iban B, C y D): las tres pestañas de Ajustes a 433 y cuántos Chrome van callados (`taller/ajustes-433`), rayas de A 1.4.3 (`rayas-con2`, `rayas-acercar`), dinamómetro (`dina-f`) y prensa (`prensa-h` la guía a 433, `prensa-g` los extras). Salida: `taller/lugar/chrome-5.txt`.
+2. Dinamómetro y prensa: `chrome-1.sh` a `chrome-5.sh` ya corrieron.
+3. `chrome-6.sh` (marca `pellizco-y-acercar`, formado a las 19:26; antes iban B, C, D y A): el pellizco en las dos piezas (`taller/pel-dina`, `pel-prensa`), la misma prueba en la copia sin arreglo, donde debe fallar (`pel-antes`), y las rayas de A al acercar (`rayas-acercar2`). Salida: `taller/lugar/chrome-6.txt`.
 4. Vuelo: `vuelo.sh`, a solas (saltos en los tres niveles y autopsia).
 
 - Las dos ramas `conectar/` ya traen la base lista de D (`dc9964d8`). D las une cuando le mande los commits vistos en Chrome. Lo nuevo de D se une encima, sin forzar, con `taller/lugar/unir-base.sh`.
@@ -61,16 +61,22 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 - La orilla roja del trapo es su dibujo (franela amarilla con orilla roja), no una falla.
 
 **Pruebas calladas (orden de Gato, 24 dic, ~18:27): «Las pruebas en Chrome suenan en la PC y molestan. Antes de tu siguiente prueba, cállalas»**
-- `--mute-audio` está en `chrome-temporal.mjs` y en los dos guiones del taller (`captura.sh`, `herramientas-heroe.sh`), idénticos a los de D (`integracion/ronda-4`, `d90ff3f5`). Subido en mis cuatro ramas. El código de audio de las piezas no se tocó.
+- `--mute-audio` está en `chrome-temporal.mjs` y en los dos guiones del taller (`captura.sh`, `herramientas-heroe.sh`), idénticos a los de D (`integracion/ronda-4`, `d90ff3f5`). Subido en mis cuatro ramas. El código de audio de las piezas no se tocó. Comprobado en Chrome a las 19:12: en las dos piezas, 1 Chrome abierto y 1 callado; el botón de sonido lo sigue prendiendo.
 - Lo cambié con mi turno de las 18:28 ya corriendo: la parte que estaba en marcha siguió con el archivo viejo; las demás abrieron calladas.
 - Las pruebas de mis dos piezas solo comprueban que el botón prende el sonido. La que lo mide por dentro es `probar-sonido.mjs`, del kit; la corren A y D.
 
 **Lo que encontré al ver las capturas del turno de las 18:28**
-- **La flecha tapaba el disco y la escala** que hay que leer (prensa, pasos 29, 32 y 34; dinamómetro, pasos 5 y 15). Corregido, sin ver.
-- **El aviso cortaba los nombres** a la mitad. Ahora el nombre se esconde mientras dura el aviso, y la prueba ya lo cuenta como falla. Sin ver.
-- **Rayas de A, 1.4.2:** de cerca vuelven, pero en «Regla» y «Ver todo» se hacían una franja negra. A mandó otra (`f5bc41d9`, 1.4.3). Ya está en `prueba-rayas`, sin ver.
-- **Del kit, por pedir a D:** a 360 px la pestaña «Arquímedes» sale cortada; el aviso puede tapar la pieza que hay que arrastrar (prensa, paso 28); en el Resumen la × casi toca «1 min».
+- **La flecha tapaba el disco y la escala** que hay que leer (prensa, pasos 29, 32 y 34; dinamómetro, pasos 5 y 15). Corregido y visto.
+- **El aviso cortaba los nombres** a la mitad. Ahora el nombre se esconde mientras dura el aviso, y la prueba ya lo cuenta como falla. Visto.
+- **Rayas de A, 1.4.2:** de cerca vuelven, pero en «Regla» y «Ver todo» se hacían una franja negra. A mandó otra (`f5bc41d9`, 1.4.3): la franja ya no sale, pero de cerca a 360 px se vuelven a perder milímetros. Resultado y propuesta mandados a A.
+- **Del kit, ya pedido a D:** a 360 px la pestaña «Arquímedes» sale cortada; el aviso puede tapar la pieza que hay que arrastrar (prensa, paso 28); en el Resumen la × casi toca «1 min».
 - **Texto de la prensa, paso 17:** dice «2.7 veces menos» y luego «2.6 veces más área». Es redondeo de las lecturas; puede confundir. No lo cambié.
+
+**Candado de Chrome (pedido por D, 24 dic, 19:22):** `abrirChrome` ya no abre en esta PC sin turno vivo. Tomado sin cambios (`a9f3be25`) en mis cinco carpetas: `432a13fe`, `e3d0dc05`, `9dacd02d`, `0da1b418` y, sin subir, `5f63003d` en `prueba-rayas`. Su prueba termina en TODO BIEN.
+
+**Lo que encontré con el turno de las 19:12**
+- **Un pellizco para acercar contaba como toque (mis dos piezas):** con un dedo sobre la pieza, la vista brincaba o el cilindro y la pesa se descolgaban. La página no revisaba `CAM.pasando()` ni distinguía un gesto cancelado de un toque. Corregido y con prueba (`SOLO=pellizco`), sin ver.
+- **Del kit, por pedir a D:** en PC la lista de pasos de Guíame mide 11 px y corta los nombres (`kit/demo.css:243`); en un proyector no se lee.
 
 ## Encargo de la mañana (Gato, 24 dic, ~04:57) (terminado)
 Mensaje, tal cual:
