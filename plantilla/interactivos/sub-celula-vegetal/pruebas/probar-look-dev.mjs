@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");   // plantilla/: las piezas usan ../../interfaz/
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "look-dev-sub");
 const VERSIONES = (process.argv[3] || "c").split(",");
-const TODOS = [[360, 640], [390, 844], [412, 915]];
+const TODOS = [[360, 640], [390, 844], [412, 915], [433, 961]];
 const ANCHOS = process.argv[4] ? TODOS.filter(([a]) => process.argv[4].split(",").map(Number).includes(a)) : TODOS;
 let mal = 0;
 const resumen = [];
@@ -68,7 +68,7 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
   // cada frasco tiene su gotero: se toma el del frasco que toca (sin «tipo», el que ya se traía)
   const gotas = (ms, antes, tipo) => llevar({ de: tipo ? (tipo === "sal" ? "frascoSal" : "frascoLlave") : "bulbo", medio: "platina", destino: "orilla", quieto: ms, antes });
   const ponerPapel = (antes) => llevar({ de: "papel", medio: "papelPlatina", destino: "papelOrilla", antes });
-  const quitarPapel = () => llevar({ de: "papel", destino: "papelFuera" });
+  const quitarPapel = async () => { await llevar({ de: "papel", destino: "papelFuera" }); await hasta("__sub.estado().papel.mojado < 1", 5000, "la tira empapada con las usadas"); };
 
   // hasta que la célula del centro cumpla «cond»: gotas, papel nuevo si se empapa, y el gotero del frasco que toca
   const practicar = async (tipo, cond, ms) => {
@@ -77,10 +77,10 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
       if (await A.evalua(cond)) return true;
       let e = await est();
       if (e.papel.mojado >= 1) await quitarPapel();
-      if (e.charco < 4) await gotas(3400, null, tipo);
+      if (e.charco < 1) await gotas(900, null, tipo);
       e = await est();
       if (!e.papel.puesto) await ponerPapel();
-      await hasta(`${cond} || __sub.estado().charco < 1 || __sub.estado().papel.mojado >= 1`, 25000, "charco o papel");
+      await hasta(`${cond} || __sub.estado().charco < 1 || __sub.estado().papel.mojado >= 1`, 30000, "charco o papel");
     }
     return A.evalua(cond);
   };
@@ -140,7 +140,7 @@ for (const v of VERSIONES) for (const [ancho, alto] of ANCHOS) {
       e = await est(); ok(e.acerca === 1 && e.gotero.apretando, "con el gotero sobre la platina la vista se acerca sola y el dedo quieto aprieta el bulbo");
       await foto("04-gotas-de-cerca");
     });
-    e = await est(); ok(e.gotas >= 3 && e.charco > 0, `quieto en la orilla, caen gotas (${e.gotas}) y se juntan`);
+    e = await est(); ok(e.gotas >= 1 && e.gotas <= 2 && e.charco > 0, `quieto en la orilla, caen gotas (${e.gotas}) y se juntan`);
     ok(e.gotero.enFrasco === "sal" && e.gotero.cargadas === 10 && e.acerca < 0.02, "al soltarlo, el gotero regresa a su frasco, se llena y la vista vuelve a la mesa");
     await hasta(`/Jala el agua/.test(document.getElementById("pista").textContent)`, 6000, "la pista de jalar el agua");
     e = await est(); ok(e.cFuera < 0.2, "sin papel el agua con sal no llega a la célula, y lo dice");

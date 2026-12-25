@@ -1,18 +1,71 @@
-# Relevo · carril B · «Entrar a la célula», etapa 1 (24 dic 2026)
+# Relevo · carril B · la fábrica (24 dic 2026)
 
 **Quién soy:** chat B. **Carpeta:** `C:\Users\Gato\Documents\biblioteca-B`. Todo desde la raíz de esa carpeta. Sin main, sin force, sin PR.
-- **Interfaz:** rama `unidades/lo-vivo-motores`.
-- **Prototipo:** rama `unidades/entrar-celula`, que sale de la anterior.
 
-## Encargo grande de la mañana (24 dic): manda este
-Está en `C:\Users\Gato\Documents\amoxtli-reunion\ENCARGO.md`; las reglas, en `C:\Users\Gato\Documents\CLAUDE.md`. Gato duerme: no esperar respuestas.
-Subir con `[skip ci]`; no mirar corridas ni arreglar rojos de GitHub. Sin subagentes. Una marca aquí por paso:
-1. [ ] Etapa 1 de «Entrar a la célula» vista y subida. No empezar la etapa 2.
-2. [x] Propuestas en `docs/propuestas/`: paramecio, Clasifica, Vacunas y El canal (una página cada una).
-3. [ ] Prototipo de El canal, rama nueva `prototipos/b-el-canal`, carpeta `plantilla/interactivos/el-canal/`: de la orilla a entrar al agua, 20 segundos, y la sorpresa.
-4. [ ] Reunión: `amoxtli-reunion\B.md`, y `RESUMEN.md` si ya están los otros seis.
+## Aviso vigente de Gato (24 dic, 14:28): nada pesado
+No se arranca Chrome, Blender ni ninguna prueba pesada **hasta que Gato avise**. No se baja el mínimo de 20 GB de disco ni se borran archivos. Sí: código, textos, datos y
+pruebas cortas en node. Gato va a reiniciar la PC. Saqué de la fila mi turno `paramecio-estereo`: no corrió. Lo que no se ha visto en Chrome dice «sin ver».
 
-## Encargo anterior, que sigue valiendo (Gato, 24 dic)
+## Encargo vigente: `amoxtli-reunion\FABRICA.md` manda en el orden
+Detalle en `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (punto 5: la luz). Una marca por paso; cada pieza en su rama.
+
+| # | Paso | Rama | Estado | Falta en Chrome |
+|---|---|---|---|---|
+| 1 | Efecto de la sal | `unidades/entrar-celula` | Hecho y enviado a Gato: clip y ocho cuadros. **Se vio** en la grabación a 433. La etapa 2 espera su sí | La prueba corta |
+| 2 | Conectar la célula vegetal | `conectar/sub-celula-vegetal` | Maitl y Ollin conectados. Con los botones, el gotero no salía de su frasco: corregido, pasa en node | Los botones corregidos y el repintado: **sin ver** |
+| 3 | Conectar el paramecio | `conectar/sub-paramecio` (sale de la 2) | Cinco motores conectados | Todo: **sin ver** |
+| 4 | Conectar el estereoscopio | `conectar/estereoscopio` | Cinco de seis motores | Todo: **sin ver** |
+| 5 | Tres estilos del canal, misma vista | `prototipos/b-el-canal` | La orilla **se vio** en los tres. Bajo el agua no convenció: se rehicieron luz, tallos y plantas; también la tinta del ilustrado | Todo lo rehecho: **sin ver** |
+| 6 | Conectar «Entrar a la célula» sin cambiar el viaje | `unidades/entrar-celula` | Solo estudiado (abajo) | Antes y después, en la misma vista |
+
+**Base:** `integracion/ronda-4` (`1e67b3c6`). D todavía no avisa «base lista»: cuando avise, se une aquí. Si chocan los `armado/`, se corre `npm run armar`.
+**Tlacuache y brasa:** en ninguna pieza de B.
+
+### Las pruebas que faltan (con turno, cuando Gato avise)
+Cada una en su rama; `<carpeta>` es donde caen las fotos. Todas a 433 y con `CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "<nombre>" "<comando>"`.
+1. `node plantilla/interactivos/entrar-celula/pruebas/probar-entrar.mjs <carpeta> 433 ligera`
+2. `node plantilla/interactivos/el-canal/pruebas/captura-canal.mjs <carpeta> 433 01,05b,06b,07,08,09 alta <vivo|pintado|ilustrado>` (una por estilo). Es la primera vez que se compilan esos sombreadores.
+   Luego, las tres pestañas de Ajustes, y mandarle a Gato orilla y fondo de cada estilo, con una recomendación.
+3. `SIN_MEDIR=1 node plantilla/interactivos/sub-celula-vegetal/pruebas/probar-motores.mjs <carpeta> 433`
+4. `SIN_MEDIR=1 node plantilla/interactivos/sub-paramecio/pruebas/probar-paramecio.mjs <carpeta> 433`
+5. `node plantilla/interactivos/estereoscopio/pruebas/probar-motores.mjs <carpeta> 433`
+Con 3 en verde, D espera el hash de la célula para pasar la ósmosis a `kit/ollin/osmosis.js`. **Nada se ha medido en un celular.**
+
+## Qué hace cada motor en la célula vegetal
+- **Maitl:** lleva los goteros y el papel de su lugar a la laminilla y de regreso; cada gotero solo cabe en su frasco, y el micrométrico cede un poco en su tope.
+- **Ollin:** calcula el agua que entra y sale de cada célula (`comun/ollin-osmosis.js`). D lo pasa a `kit/ollin/`; entonces solo cambia la ruta, y la cambia D.
+- **Tlamatini:** el misterio y las dos predicciones. **Amatl:** el cuaderno. **Caquiztli:** gota, gotero, papel y guardar.
+- **Tlahcuilo:** no aplica: la escena son imágenes ya calculadas, no un modelo 3D (`motores.json`).
+
+## Qué hace cada motor en el paramecio
+- **Maitl:** la misma mano de la célula: goteros, papel y perillas. **Ollin:** cuánta agua entra y cada cuánto late la vacuola.
+- **Tlamatini:** el misterio, dos predicciones y dos comparaciones. **Amatl:** el cuaderno. **Caquiztli:** gota, gotero, papel y guardar.
+- **Tlahcuilo:** no aplica, por lo mismo que en la célula.
+
+## Qué hace cada motor en el estereoscopio
+- **Maitl:** enfoque, tubos, dioptrías y selector siguen al dedo; el selector asienta en su aumento. **Ollin:** aumento, campo y qué tan nítido se ve según la altura.
+- **Tlamatini:** predice y compara con la luz de abajo. **Amatl:** sus páginas. **Caquiztli:** sus sonidos.
+- **Tlahcuilo:** falta a propósito: cambiaría el aspecto de una pieza vieja, y eso espera a que Gato apruebe la probeta.
+- Dos aperturas y el tamaño del sensor están elegidos para conservar los datos de antes: «verificar».
+
+## Paso 6: «Entrar a la célula», lo ya averiguado
+- **Hoy no hay animación fija:** el tamaño sale de `comun/osmosis.js`, el cálculo viejo. Con Ollin da lo mismo (diferencia máxima de 0.0006 en node), así que el viaje no cambia.
+  D ya lo puso en `kit/ollin/osmosis.js` (`integracion/ronda-4`, `a53d9d60`). Con la «base lista» se importa de ahí en las tres piezas y se quita la copia de `comun/`.
+- **La cantidad:** módulo nuevo de Ollin, `sub-celula-vegetal/comun/ollin-laminilla.js` (rama `conectar/sub-celula-vegetal`), para las tres piezas: gotas en µL, papel, sal, levadura y metilcelulosa.
+  Pasa en node; D lo revisa y lo pasa al kit. **Ninguna pieza lo usa todavía.** Con las gotas de antes da lo mismo que `osmosis.js` (diferencia de 0.000002).
+  Bajo el vidrio caben unos 48 µL y una gota de gotero ronda 50: jalada con papel, **una sola basta**; hoy hacen falta varias. A 4 mm de la orilla: 8 µL casi no encoge, 10 a 15 a medias, 20 o más por completo.
+  **Lo decide Gato,** porque cambia lo que ve el alumno. D ya lo unió como `kit/ollin/laminilla.js` en `integracion/ronda-4`; con la «base lista» se quitan de mi rama las dos copias de `comun/` y sus pruebas.
+  **Fuentes, ya leídas completas:** la gota de 0.05 mL (Wikipedia, «Drop (unit)») es una medida redondeada, no exacta; CDC, «Preparing a Wet Mount», pone 10 µL con pipeta de laboratorio, no con gotero.
+  **Grosor:** sin fuente directa. Un artículo modela la célula con 54 µm de alto ([PMC9343428](https://pmc.ncbi.nlm.nih.gov/articles/PMC9343428/)), así que 0.1 mm sigue en «verificar». Más delgado, una gota basta con más razón; **más grueso, no siempre** (cuentas de D):
+  «Entrar a la célula» mira a 4 mm de la orilla y aguanta hasta 0.3 mm; la célula vegetal mira en el centro, a 11 mm, y solo hasta 0.15 (con 0.2 se encoge a medias; con 0.3, nada). El paramecio también mira en el centro.
+- **Maitl:** tomar, llevar y soltar la gota desde adentro, en lugar del botón. El botón se queda como alternativa.
+- **Tlamatini y Amatl:** textos y descubrimientos propuestos en `entrar-celula/aprende.js`, con prueba en node (`pruebas/probar-aprende.mjs`, pasa). `entrar.js` todavía no los usa:
+  se conectan sobre la base lista, y las preguntas salen ya adentro, antes de cada gota, sin tapar el viaje. Los textos los aprueba Gato.
+- **El viaje, para el kit:** A ya hizo tres de las seis partes (acercar a paso parejo, aviso de modelo y compilar tras la portada) en `kit/viaje.js`, `6e73fe58` de `motores/microscopio-seis`. Está sin ver: no se cambia
+  la pieza hasta comparar la misma vista en Chrome. Faltan cambiar de escena sin corte, cruzar una pared y moverse adentro.
+- Si un motor empeora el viaje o baja los cuadros, no entra y se dice.
+
+## «Entrar a la célula»: lo que sigue valiendo (Gato, 24 dic)
 A Gato le encantó «Entrar a la célula»: es la referencia de atractivo para todo Amoxtli. **No es la aprobación final.** Antes de seguir, leer
 `C:\Users\Gato\Documents\CLAUDE.md` (reglas para todos). Permiso: solo `unidades/entrar-celula`; sin PR, sin main, sin forzar.
 - **Etapa 1** (movimiento, la sal que se ve caer afuera, textos propuestos y fluidez): hecha y subida. **Detenido: Gato la prueba.**
