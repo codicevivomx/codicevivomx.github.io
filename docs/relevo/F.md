@@ -165,3 +165,12 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Muestra** (`diseno/muestra` `0e3b3ff0`): corre en Chrome en PC, proyector y con movimiento reducido. Corregido después y **sin ver**: los pasos 3 y 4 mostraban el principio del clip, la raya de arriba en PC y el hilo sobre el texto en cel. Su turno está formado en la fila.
 - **Para las partes 4 a 6 de la muestra** (después del visto bueno): célula de B, `unidades/entrar-celula` `2ba2b1ea`; no usar `unidades/entrar-celula-2`. Canal de B, `prototipos/b-el-canal-motores` `e000204a`. Flama de C, `prototipos/C-flama` `e46ea1d7`.
 - **Siguiente:** mirar las tomas de la muestra a tamaño completo, corregir y mandar video en cel y tiras; luego medir la carga de los personajes y verlos en Chrome.
+
+## 25 dic 2026, 01:45: la muestra, vista en Chrome
+
+- **Muestra** (`diseno/muestra` `2a4b80d5`): portada, tlacuache y «Cómo funciona» vistos en Chrome a 433×936, 360×740, 360×640, PC y proyector (el proyector, antes de los últimos cambios de cel). La práctica se jugó completa dentro de la muestra a 433 y 360, con toques.
+- Corregido y visto: la liga del clip queda en 56; la piedra cabe entera bajo el texto en cel; «Preparando el agua» ya no tapa botones, porque la práctica se carga escondida desde el primer paso; el clip sigue al regresar.
+- **Por resolver:** en la última grabación, un toque en «Prueba con la probeta» no abrió la práctica. En las otras cuatro corridas sí. Se repite con cada toque anotado (`k-con`, `k-sin`).
+- E tiene un cambio más en `piezas/probeta-modelo` (`32b6b25e`), sin ver en Chrome. Se trae cuando avise que pasó; la muestra usa `d2c136c2`.
+- **Personajes** (`prototipos/f-personajes` `509af2ca`): la manga de la bata ya no atraviesa la mano y la correa ya no asoma por dentro de los lentes; visto en el visor. En Chrome, **sin ver**; la carga, **sin medir**.
+- **Siguiente:** turno formado con la cinta de la muestra y, en seguida, los personajes (frío, elegir, caras, atrás y dentro). Luego, medir en frío la versión de antes (`df31c0b1`).
