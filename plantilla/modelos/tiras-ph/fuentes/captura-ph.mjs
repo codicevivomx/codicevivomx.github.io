@@ -233,6 +233,17 @@ if (va("motores")) {
   await puntero("arriba", c.x, c.y); await w(300);
   anota("la carta da un clic por campo al pasar la tira", (await E("posicion_en_la_carta")) === 12 && JSON.parse(await evalua("JSON.stringify(window.__vibra)")).length >= 4, { pos: await E("posicion_en_la_carta"), vibra: await evalua("JSON.stringify(window.__vibra)") });
   await evalua("document.getElementById('o-volver').click()"); await w(700);
+  // lo que cambió de camino al pasar a Ollin: contaminar, reusar, lavar y frascos nuevos
+  const ver = async (/** @type {string} */ id) => JSON.parse(await evalua(`JSON.stringify(__ph.mundo().ver("${id}"))`));
+  await evalua("__ph.empezarDe({ frascos_nuevos: true })"); await quieto(); await tocarEn("envase"); await tocarEn("frasco:vinagre"); { const p = await P("gotero"); await toque(p.x, p.y); } await quieto(); await tocarEn("frasco:vinagre");
+  const t1 = await ver("tira"), v1 = await ver("vinagre"); anota("una gota: 0.05 mL pasan del frasco a la tira", Math.abs(t1.volumen_mL - 0.05) < 1e-9 && Math.abs(v1.volumen_mL - 19.95) < 1e-9, { tira: t1.volumen_mL, frasco: v1.volumen_mL });
+  await tocarEn("frasco:bicarbonato"); await arrastrarDe("gotero", "punto_tira"); { const p = await P("gotero"); await puntero("abajo", p.x, p.y); for (let k = 1; k <= 14; k++) { await puntero("mover", p.x, p.y + k * 10); await w(30); } await puntero("arriba", p.x, p.y + 140); } await quieto();
+  const pu = await ver("punta"), t2 = await ver("tira"); anota("reusar y tocar: la tira trae las dos sustancias y la punta se lleva de la primera", t2.mL.vinagre > 0 && t2.mL.bicarbonato > 0 && pu.mL.vinagre > 0 && (await E("tira_reusada")) === true && (await E("ph_de_la_tira")) === 0, { tira: t2.mL, punta: pu.mL });
+  await tocarEn("frasco:bicarbonato"); await quieto(); const b1 = await ver("bicarbonato"), pu2 = await ver("punta"); anota("al regresarlo, eso queda en el frasco: contaminado, y la punta limpia", b1.mL.vinagre > 0 && pu2.volumen_mL === 0 && (await T("FR.bicarbonato.contaminado")) === true, { bicarbonato: b1.mL });
+  await evalua("__ph.abrirCajon(true)"); await evalua("document.querySelector('#cajon-lista [data-accion=frascos]').click()"); await w(300); const b2 = await ver("bicarbonato"); anota("«Frascos nuevos»: 20 mL limpios", b2.volumen_mL === 20 && b2.mL.vinagre === 0 && (await E("frascos_contaminados")) === 0, { b2: b2.mL });
+  await arrastrarDe("tira", "bote"); await quieto(); anota("al tirar la tira no queda nada en ella", (await ver("tira")).volumen_mL === 0);
+  await evalua("__ph.unaGotaDe('limon')"); await w(2300); await quieto(); const va = await ver("vaso"); await evalua("__ph.abrirCajon(true)"); await evalua("document.querySelector('#cajon-lista [data-accion=lavar]').click()"); await w(300); const vb = await ver("vaso");
+  anota("lavar el vaso chico lo deja vacío y sin pH", va.mL.limon > 0 && vb.volumen_mL === 0 && vb.ph === null && vb.carbono_mol === 0, { antes: va.mL, despues: vb.volumen_mL });
   // el cuaderno: burbujas, el vinagre neutro y la escala en orden
   await evalua("__ph.empezarDe({ frascos_nuevos: true })"); await quieto();
   for (const [id, n, clas] of [["limon", 2, "acido"], ["vinagre", 3, "acido"], ["agua", 7, "neutro"], ["bicarbonato", 8, "basico"], ["agua_jabonosa", 10, "basico"]]) { await evalua(`__ph.nuevaTira(); __ph.unaGotaDe("${id}")`); await w(2300); await quieto(); await evalua(`__ph.abrirCerca(); __ph.ponerEnCarta(${n}); __ph.anotar("${clas}"); __ph.cerrarCerca(); __ph.tirarTira()`); await w(900); }
