@@ -1300,6 +1300,24 @@ if (va("posturas")) {
   await subir();
 }
 
+// pinzas de crisol de cerca, con la mano de siempre y con la sólida (pedido de A): recién tomadas en la mesa, a 3.5 cm y con la cápsula en alto
+if (SOLO.includes("aros")) for (const mano of ["holograma", "solida"]) {
+  await abrir(412, 915, true, `?captura=1&calidad=media&mano=${mano}`, 3);
+  await practica("combustion"); await reinicia(PRACT); await w(600);
+  const deCerca = async (n) => {
+    const [p, q] = await M("pr().aros3d()"), c = p.map((v, i) => (v + q[i]) / 2), m = await M("mano()");
+    for (const [lado, d] of [["alumno", [0.1, 0.16, 0.2]], ["costado", [0.24, 0.06, -0.1]]]) {
+      await evalua(`(__mechero.mirar(${JSON.stringify(c.map((v, i) => v + d[i]))}, ${JSON.stringify(c)}), true)`); await w(700); await foto(`aros-${mano}-${n}-${lado}.png`);
+    }
+    await evalua("__mechero.irA('completa', true)"); await w(300);
+    anota(`aros de cerca · ${mano} · ${n}`, m.visible && m.pose === "aros", { alto_mm: Math.round(c[1] * 1000), aAros_mm: [await M(`manoA(${JSON.stringify(p)})`), await M(`manoA(${JSON.stringify(q)})`)].map((x) => Math.round(x * 1000)), post: await M("postura('pinzas')"), h: await M("manoHuesos()") });
+  };
+  await bajar(await M("pr().aros()")); await w(900); await deCerca("mesa");
+  await llevar({ x: dedo.x - 12, y: dedo.y - 20 }, 6); await w(900); await deCerca("tomadas");
+  await hastaQueQuede("pinzas_punta", await P("borde"), 14); await hastaQueQuede("capsula_fondo", await sobreFlama(25), 14); await w(900); await deCerca("en-alto");
+  await subir();
+}
+
 if (va("combustion")) { pasoVisto = "grupo combustion";
   await cel(); await practica("combustion"); await reinicia(PRACT); await w(600);
   const Q = (k) => M(`pr().Q.${k}`);
