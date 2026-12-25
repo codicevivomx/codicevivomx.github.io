@@ -8,6 +8,7 @@ import { uSolVista } from "../kit/npr.js";
 registrarMano("personaje", MANO_PERSONAJE);
 for (const e of Object.values(ESTILOS)) e.muneca ??= [0, 0.07];      // las manos de siempre se desvanecen en la muñeca: aquí se alcanzaba a ver dónde acaba el brazo
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), OJO = 0.7, SOL = V(-0.55, 0.9, 0.75).normalize(), CM = 1 / (Math.PI * 1.29 * 1.29), TAMANO = 0.56;
+const AL_REVES = { der: "izq", izq: "der" };      // la malla que el kit llama «der» es una mano izquierda (pulgar en +X, palma en −Z; pruebas/probar-lado.mjs). Si A lo corrige en el kit, esto se quita
 
 export async function crearMisManos({ renderer, cargador, calidad, quieto = false }) {
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(20, 1, 0.05, 3); let P = null, manos = [], persona = undefined, listas = null, t = 0, desde = 0, estilo = "suave", E = null;
@@ -16,7 +17,7 @@ export async function crearMisManos({ renderer, cargador, calidad, quieto = fals
   function viste(id) {
     if (persona !== undefined && !persona === !id) { persona = id; for (const m of manos) m.YO?.persona(id); return listas; }
     for (const m of manos) m.M.raiz.removeFromParent(); persona = id;
-    manos = ["der", "izq"].map((lado) => { const YO = id ? crearPersonaje({ renderer, persona: id, prenda: "bata", estilo }) : null, M = crearManos({ escena, renderer, cargador, lado, particulas: 0, escala: TAMANO, ...(YO ? { modelo: "personaje", calidad, vestir: YO.vestir } : {}) }); M.hayQueVer(loQueSeVe, camara); return { M, YO, s: lado === "der" ? 1 : -1, p: V(0, -0.3, 0), v: V(), postura: "", q: new THREE.Quaternion() }; });
+    manos = ["der", "izq"].map((lado) => { const YO = id ? crearPersonaje({ renderer, persona: id, prenda: "bata", estilo }) : null, M = crearManos({ escena, renderer, cargador, lado: AL_REVES[lado], particulas: 0, escala: TAMANO, ...(YO ? { modelo: "personaje", calidad, vestir: YO.vestir } : {}) }); M.hayQueVer(loQueSeVe, camara); return { M, YO, s: lado === "der" ? 1 : -1, p: V(0, -0.3, 0), v: V(), postura: "", q: new THREE.Quaternion() }; });
     return listas = Promise.all(manos.map((m) => m.M.cargar()));
   }
   const postura = (m, n) => { if (m.postura === n) return; m.postura = n; m.M.pose(m.YO ? n : { hilo: "pellizcar", base: "recorrer" }[n] || n); };
@@ -38,7 +39,7 @@ export async function crearMisManos({ renderer, cargador, calidad, quieto = fals
     for (const m of manos) {
       const l = m.s; let ajuste = 15, gira = 0;
       if (mira) {      // primero me veo las manos: suben, se voltean, se cierran y se abren
-        const u = Math.min(1, s / 0.7), palma = s >= 1.15 && s < 2.1, cx = P.vista.ox + l * (Math.min(P.W * 0.25, 190) + (palma ? -5.2 : 3) * TAMANO * P.k),      // se coloca por la palma: se corre para que la mano gire en su lugar
+        const u = Math.min(1, s / 0.7), palma = s >= 1.15 && s < 2.1, cx = P.vista.ox + l * (Math.min(P.W * 0.25, 190) + (palma ? 3 : -5.2) * TAMANO * P.k),      // se coloca por la palma: se corre para que la mano gire en su lugar
            cy = P.vista.oy + (P.vista.abajo - P.vista.arriba) * 0.14; enMundo(cx, cy, 0.02, meta); if (u < 0.05) meta.y -= 0.25; meta.y += 0.003 * Math.sin(s * 2.4 + l);
         de.set(0.34 * l, -0.93, 0.12); gira = l * (palma ? Math.PI * 0.9 : -0.25); postura(m, s > 2.15 && s < 2.5 ? "apretar" : "base");
       } else if (l > 0) {      // la derecha, con el hilo; cuando ya se hundió, se quita

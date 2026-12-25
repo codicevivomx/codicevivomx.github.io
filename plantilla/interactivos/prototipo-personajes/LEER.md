@@ -35,10 +35,11 @@ Vistas en Chrome a 433×831 y 1366×768, en tiras cuadro por cuadro. **Falta un 
 8. El hilo de la piedra ya sumergida se salía del primer tubo al bajar el tornillo: cada tubo tiene su propio tope. Visto, igual que el final del tornillo y la reacción.
 9. Al esconderse la barra del navegador, el lienzo se pinta en ese momento (aviso de D). **Sin ver:** hace falta un celular.
 
-10. Los pulgares se cruzaban al mostrar las palmas: van más separadas. **Sin ver.**
-11. «Sin personaje» entra directo a la pregunta, sin enseñar las manos (saludaban con dos dedos), y esas manos se desvanecen en la muñeca. **Sin ver.** Tiras: `orden-sin.json`.
+10. Los pulgares se cruzaban al mostrar las palmas: van más separadas. Visto.
+11. «Sin personaje» entra directo a la pregunta, sin enseñar las manos (saludaban con dos dedos), y esas manos se desvanecen en la muñeca. Visto a 433 y 1366. Tiras: `orden-sin.json`.
+12. **Izquierda y derecha estaban cambiadas:** con las uñas a la vista, los pulgares apuntaban hacia afuera. Las mallas que el kit llama «der» (`personaje`, `personaje-ligera` y `mano2`) son manos izquierdas. Aquí se intercambian (`AL_REVES` en `mis-manos.js`) y `pruebas/probar-lado.mjs` lo comprueba sin Chrome. **Sin ver** cómo quedan el pellizco y la liga. Tiras: `orden-lados.json`. El kit no se tocó: es de A.
 
-Detalle que queda: unas rayitas grises en el faldón de la bata.
+Detalles que quedan: unas rayitas grises en el faldón de la bata y, en celular, el meñique del saludo de `chongo` toca la orilla.
 
 Velocidad en esta PC: 199 a 201 cuadros por segundo a 433 y 187 a 201 a 1366×768. No dice nada de un celular sencillo.
 
