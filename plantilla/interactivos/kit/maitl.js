@@ -82,21 +82,21 @@ const CSS = `
 .maitl-altura { position: relative; margin: 0 auto; width: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; user-select: none; -webkit-user-select: none; touch-action: none; }
 .maitl-flecha[hidden], .maitl-soltar[hidden] { display: none; }
 .maitl-altura.sin-mano { opacity: .45; }
-.maitl-altura span { font: 600 13px/1.2 var(--ui, system-ui, sans-serif); color: var(--tinta, #0d1015); background: var(--v-lleno, #f6f8fb); padding: 2px 6px; border-radius: 8px; }
+.maitl-altura span { font: 600 12px/1.2 system-ui, sans-serif; color: var(--tinta-2, #3a4256); background: var(--papel, rgba(251, 248, 241, .9)); padding: 2px 6px; border-radius: 8px; }
 .maitl-flecha { position: absolute; left: 0; top: 0; z-index: 5; width: 44px; height: 68px; margin: 0; padding: 0; border: 0; background: none; pointer-events: none;
   user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; outline-offset: 2px; will-change: transform; }
 .maitl-flecha svg { position: absolute; left: 8px; top: 2px; width: 28px; height: 64px; overflow: visible; filter: drop-shadow(0 1px 3px rgba(20, 26, 40, .35)); pointer-events: none; }
-.maitl-flecha .fondo { fill: var(--v-lleno, #f6f8fb); stroke: var(--borde, #6c7889); stroke-width: 1.5; }
-.maitl-flecha .punta, .maitl-flecha .asta { fill: var(--tinta, #0d1015); }
-.maitl-flecha.sube .arriba, .maitl-flecha.baja .abajo { fill: var(--acento, #2f4bff); }
-.maitl-flecha.dentro .fondo { stroke: var(--acento, #2f4bff); stroke-width: 2.5; }
-.maitl-flecha.activa .fondo { fill: var(--hoja, #fff); stroke: var(--tinta, #0d1015); stroke-width: 2; }
-.maitl-riel { position: relative; width: 48px; height: min(170px, 30vh); border-radius: 24px; background: var(--v-lleno, #f6f8fb);
-  border: 1.5px solid var(--borde, #6c7889); box-shadow: 0 2px 10px rgba(20, 26, 40, .16); cursor: ns-resize; outline-offset: 3px; }
-.maitl-riel::before { content: ""; position: absolute; left: 50%; top: 26px; bottom: 26px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--raya, #cbd3df); }
-.maitl-marca { position: absolute; left: 6px; right: 6px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--borde, #6c7889); pointer-events: none; }
-.maitl-marca.alineada { background: var(--acento, #2f4bff); } .maitl-marca.dentro { background: var(--acento, #2f4bff); box-shadow: 0 0 8px var(--acento, #2f4bff); }
-.maitl-dedo { position: absolute; left: 2px; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: var(--tinta, #0d1015);
+.maitl-flecha .fondo { fill: var(--papel, rgba(251, 248, 241, .92)); stroke: rgba(36, 54, 94, .35); stroke-width: 1.5; }
+.maitl-flecha .punta, .maitl-flecha .asta { fill: var(--anil, #24365e); }
+.maitl-flecha.sube .arriba, .maitl-flecha.baja .abajo { fill: #e0a23a; }
+.maitl-flecha.dentro .fondo { stroke: #f2c230; stroke-width: 2.5; }
+.maitl-flecha.activa .fondo { fill: #fff; stroke: var(--anil, #24365e); stroke-width: 2; }
+.maitl-riel { position: relative; width: 48px; height: min(170px, 30vh); border-radius: 24px; background: var(--papel, rgba(251, 248, 241, .92));
+  border: 1.5px solid rgba(36, 54, 94, .28); box-shadow: 0 2px 10px rgba(20, 26, 40, .16); cursor: ns-resize; outline-offset: 3px; }
+.maitl-riel::before { content: ""; position: absolute; left: 50%; top: 26px; bottom: 26px; width: 4px; margin-left: -2px; border-radius: 2px; background: rgba(36, 54, 94, .22); }
+.maitl-marca { position: absolute; left: 6px; right: 6px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: rgba(36, 54, 94, .3); pointer-events: none; }
+.maitl-marca.alineada { background: #e0a23a; } .maitl-marca.dentro { background: #f2c230; box-shadow: 0 0 8px #f2c230; }
+.maitl-dedo { position: absolute; left: 2px; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: var(--anil, #24365e);
   box-shadow: 0 2px 6px rgba(20, 26, 40, .35); pointer-events: none; }
 .maitl-dedo::before, .maitl-dedo::after { content: ""; position: absolute; left: 50%; margin-left: -6px; border: 6px solid transparent; }
 .maitl-dedo::before { top: 5px; border-bottom-color: #fff; border-top-width: 0; } .maitl-dedo::after { bottom: 5px; border-top-color: #fff; border-bottom-width: 0; }
@@ -216,19 +216,19 @@ export function crearMano({ camara, lienzo, controles, escena, contenedor, camar
   const sinRayo = (m) => { m.raycast = () => {}; return m; };
   const matSombra = new THREE.MeshBasicMaterial({ color: 0x1c2333, transparent: true, opacity: 0.3, depthWrite: false });
   const sombra = sinRayo(new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), matSombra));
-  const matLinea = new THREE.MeshBasicMaterial({ color: 0x0d1015, transparent: true, opacity: 0.7, depthWrite: false });
+  const matLinea = new THREE.MeshBasicMaterial({ color: 0x24365e, transparent: true, opacity: 0.7, depthWrite: false });
   const linea = sinRayo(new THREE.Mesh(new THREE.CylinderGeometry(0.0007, 0.0007, 1, 6).translate(0, 0.5, 0), matLinea));
   const punto = sinRayo(new THREE.Mesh(new THREE.CircleGeometry(0.0028, 16).rotateX(-Math.PI / 2), matLinea));
   sombra.renderOrder = 2; linea.renderOrder = 3; punto.renderOrder = 3;
   ayudas.add(sombra, linea, punto);
   const geoAro = new THREE.RingGeometry(0.86, 1, 56).rotateX(-Math.PI / 2), geoHalo = new THREE.RingGeometry(0.7, 1.3, 56).rotateX(-Math.PI / 2);
   const AROS = new Map();                             // id de zona → { aro, halo, estado }
-  const COLOR = { tenue: [0x8593a6, 0.6], alineada: [0x7f90ff, 0.95], dentro: [0x2f4bff, 1] };      // el acento de la interfaz 1.0: aquí va
+  const COLOR = { tenue: [0x8fa0c4, 0.5], alineada: [0xe0a23a, 0.9], dentro: [0xffd23a, 1] };
   function aroDe(z) {
     let a = AROS.get(z.id);
     if (!a) {
       const aro = sinRayo(new THREE.Mesh(geoAro, new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide })));
-      const halo = sinRayo(new THREE.Mesh(geoHalo, new THREE.MeshBasicMaterial({ color: 0x5a70ff, transparent: true, opacity: 0.3, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })));
+      const halo = sinRayo(new THREE.Mesh(geoHalo, new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.3, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })));
       aro.renderOrder = 6; halo.renderOrder = 5; ayudas.add(aro, halo);
       a = { aro, halo, estado: null }; AROS.set(z.id, a);
     }
