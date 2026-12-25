@@ -1290,6 +1290,7 @@ function radioPx(mundo, m) { return Math.max(40, m / mPorPx(mundo)); }
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
+    if (CAM?.pasando()) return;   // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara (24 dic)
     if (gesto && ev.pointerId !== gesto.id && performance.now() - (gesto.tUlt || gesto.t0) > 1500) terminarGesto();
     if (gesto) return;
     const h = E.conocer || REC.activo ? null : bajoElDedo(ev);
@@ -1349,7 +1350,10 @@ function conectarToques() {
     cambio();
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) soltar(ev); });
+  el.addEventListener("pointercancel", (ev) => {      // un gesto cancelado (pellizco) no es un toque: suelta la pieza sin tocarla
+    if (!gesto || ev.pointerId !== gesto.id) return;
+    if (gesto.movio) soltar(ev); else { terminarGesto(); cambio(); }
+  });
 }
 function objetoDe(c) {
   if (c.startsWith("embolo_suelto_")) return EM[+c.slice(14)];

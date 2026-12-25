@@ -457,6 +457,25 @@ if (va("prueba")) {
 }
 
 // ---------------------------------------------------------------- compu, controles alternativos y sonido
+// ---------------------------------------------------------------- dos dedos, uno sobre una pieza: acerca la cámara; ni toca, ni descuelga, ni cambia de vista
+if (va("pellizco")) {
+  await cel();
+  for (const que of ["regla","embolo_chico","cilindro"]) {
+    await limpio(LISTO); await evalua("(__prensa.colgar(true), true)"); await quieto();
+    await vista("completa"); await evalua("document.querySelector('#aviso button')?.click()"); await hastaQue(async () => !(await T("viajando()")), 3000);
+    const lee = async () => JSON.stringify({ vista: await T("vista()"), colgado: await E("colgado"), chico: +(await E("embolo_chico_mL")).toFixed(2), aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso').textContent.trim()") }), antes = await lee(), d0 = await T("camaraKit().distancia()"), p = await P(que);
+    if (!p) { anota(`pellizco sobre ${que}: se encontró dónde poner el dedo`, false); continue; }
+    const s = p.x > VP.w / 2 ? -1 : 1, pts = (d) => [{ x: p.x, y: p.y, id: 0 }, { x: p.x + s * d, y: p.y + 24, id: 1 }];
+    await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(0).slice(0, 1) }); await w(70);      // un dedo cae primero, como en la mano
+    await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(60) });
+    for (let k = 1; k <= 8; k++) { await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pts(60 + 10 * k) }); await w(30); }
+    await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await w(900);
+    const luego = await lee(), d1 = await T("camaraKit().distancia()");
+    anota(`pellizco sobre ${que}: acerca y no mueve nada más`, luego === antes && d1 < d0 * 0.9, { antes, luego, acerca: +(d1 / d0).toFixed(2) });
+    await foto(`cel-pellizco-${que.replace(/\W/g, "-")}.png`);
+  }
+}
+
 if (va("extras")) {
   await abrir(1280, 720, false);
   await vista("punta"); await arrastrarDe("punta", "vaso");
