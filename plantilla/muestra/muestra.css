@@ -59,3 +59,4 @@
 
 /* la hoja del salón sube entera, con sus esquinas redondas: nada corta el texto a la mitad */
 #hoja-salon { clip-path: none; } #hoja-salon .superficie { translate: 0 max(0%, calc((.985 - var(--p, 0)) * 2000%)); }
+#hoja-salon .superficie > * { opacity: calc((var(--p, 0) - .972) * 80); }      /* se lee cuando ya casi llegó: así los botones no pasan sobre el texto */

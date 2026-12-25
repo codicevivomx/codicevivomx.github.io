@@ -17,6 +17,9 @@ function pide(v) { let c = v.dataset.clip; if (v.dataset.pedido || !c) return; i
 ancha.addEventListener("change", () => { for (const v of [prueba, dentro]) { delete v.dataset.pedido; v.removeAttribute("src"); v.removeAttribute("poster"); pide(v); } paso = -1; mira(); });
 const anda = (v, si) => { if (!v.src) return; if (si && !quieto) v.play().catch(() => {}); else v.pause(); };
 
+// el salón y los clips se bajan en cuanto la portada termina de armarse, sin esperar a que se deslice: la primera vez se trababa a medio camino
+const adelanta = setInterval(() => { const P = window.__pagina; if (!P?.completa || P.T < 10.4) return; clearInterval(adelanta); P.cargarSalon().catch(() => {}).then(() => { for (const { videos } of actos) for (const v of videos) pide(v); }); }, 400);
+
 // ---- los cinco pasos son una sola toma: al avanzar sigue corriendo; si se brinca, se funde
 let paso = -1, fin = 0, salto = 0, vez = 0;
 /** lleva la toma a un segundo y avisa cuando ya se ve ese cuadro */
