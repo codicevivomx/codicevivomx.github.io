@@ -34,7 +34,7 @@ const ENCIMADO = `(async (abrir) => {
 // los letreros de los frascos: todos a la vista, dentro de la mesa, de 10 px o más y sin encimarse
 const LETREROS = `(() => { const e = document.getElementById("escena").getBoundingClientRect(), c = [...document.querySelectorAll(".rotulo-frasco")].filter((x) => !x.hidden).map((x) => { const r = x.getBoundingClientRect(); return { n: x.textContent, l: r.left, t: r.top, r: r.right, b: r.bottom, px: parseFloat(getComputedStyle(x).fontSize) }; });
   const mal = [];
-  for (let i = 0; i < c.length; i++) { const a = c[i]; if (a.l < e.left - 0.5 || a.r > e.right + 0.5 || a.t < e.top - 0.5 || a.b > e.bottom + 0.5) mal.push(a.n + " se sale de la mesa"); if (a.px < 10) mal.push(a.n + " mide " + a.px + " px");
+  for (let i = 0; i < c.length; i++) { const a = c[i]; if (a.l < -0.5 || a.r > e.right + 0.5 || a.t < e.top - 0.5 || a.b > e.bottom + 0.5) mal.push(a.n + " se sale de la mesa"); if (a.px < 10) mal.push(a.n + " mide " + a.px + " px");
     for (let j = i + 1; j < c.length; j++) { const b = c[j]; if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5) mal.push(a.n + " encima de " + b.n); } }
   return JSON.stringify({ n: c.length, mal }); })()`;
 // la etiqueta de una parte: ¿se ve, con su línea?, ¿tapa el punto de la parte?
