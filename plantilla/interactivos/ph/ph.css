@@ -55,3 +55,19 @@ body:has(#etiqueta:not([hidden])) .rotulos { visibility: hidden; }
   .pasos-lista li[data-estado="hecho"]::before { content: "✓"; }
 }
 @media (min-width: 1600px) { .pasos-lista li::before { font-size: 18px; } }
+/* PC y proyector: el aviso va entre el título y «Ajustes», no encima del título */
+@media (min-aspect-ratio: 1/1) and (min-width: 1280px) { .escena .aviso { left: 340px; right: 650px; width: auto; } }
+/* proyector: lo que faltaba por crecer (medía de 11 a 15 px y de lejos no se leía) */
+@media (min-width: 1600px) {
+  .escena .aviso { left: 440px; right: 810px; font-size: 20px; }
+  .etiqueta { font-size: 22px; }
+  .conocer-banda { font-size: 20px; }
+  .conocer-banda button { min-height: 52px; font-size: 18px; }
+  .escena .ficha::before { font-size: 16px; }
+  .escena .ficha h2 { font-size: 28px; }
+  .escena .ficha .ficha-lineas dt { font-size: 16px; }
+  .escena .ficha .ficha-lineas dd { font-size: 20px; }
+  .rec-num, .recorrido button:not(.cerrar) { font-size: 18px; }
+  .rotulo { padding: 2px 8px; font-size: 18px; }
+  .rotulo.bajo { margin-top: 30px; }
+}
