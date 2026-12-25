@@ -3,7 +3,7 @@
 :root { --funde: 70lvh; --barra: 60px; }
 /* la portada se queda quieta un tramo más: ahí se hace de noche encima de ella */
 #viaje { min-height: calc(max(100lvh, 540px) + 190lvh + var(--funde)); } #viaje:has(#lienzo[hidden]) { min-height: calc(max(100lvh, 540px) + var(--funde)); }
-#cielo { position: fixed; inset: 0; height: 100lvh; z-index: 1; pointer-events: none; } #cielo i { position: absolute; inset: 0; opacity: 0; }
+#cielo { position: fixed; inset: 0; height: 100lvh; z-index: 1; pointer-events: none; } #cielo i { position: absolute; inset: 0; opacity: 0; transition: opacity .2s linear; }
 .noche { background:
   radial-gradient(1.4px 1.4px at 12% 9%, #fffc, #fff0), radial-gradient(1px 1px at 27% 22%, #fff9, #fff0), radial-gradient(1.2px 1.2px at 41% 6%, #fffa, #fff0), radial-gradient(1px 1px at 58% 17%, #fff8, #fff0), radial-gradient(1.6px 1.6px at 73% 8%, #fffc, #fff0), radial-gradient(1px 1px at 88% 24%, #fff9, #fff0),
   radial-gradient(1px 1px at 6% 34%, #fff7, #fff0), radial-gradient(1.3px 1.3px at 66% 31%, #fff9, #fff0), radial-gradient(1px 1px at 94% 43%, #fff8, #fff0), radial-gradient(1px 1px at 81% 57%, #fff6, #fff0), radial-gradient(1.2px 1.2px at 52% 41%, #fff7, #fff0),
@@ -11,7 +11,7 @@
 .agua { background: radial-gradient(90vmax 70vmax at 60% 62%, #10243a, #0a1220 70%); }
 
 .acto { position: relative; z-index: 2; margin-top: calc(-100lvh - var(--funde)); height: calc(100lvh + 3 * var(--funde)); pointer-events: none; } .acto.ultimo { height: calc(100lvh + var(--funde) + 5 * 90lvh); }
-.fija { position: sticky; top: 0; height: 100lvh; overflow: hidden; opacity: var(--v, 0); } .fija.lejos { visibility: hidden; }
+.fija { position: sticky; top: 0; height: 100lvh; overflow: hidden; opacity: var(--v, 0); transition: opacity .2s linear, visibility 0s; } .fija.lejos { visibility: hidden; transition-delay: 0s, .2s; }      /* el .2s: si un cuadro tarda, no se ve un brinco */
 .capa2 { position: relative; height: max(100svh, 540px); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: calc(76px + env(safe-area-inset-top)) var(--aire) max(18px, env(safe-area-inset-bottom)); color: #fff; }
 .acto video { position: absolute; transition: opacity .5s; }
 .dice h2 { font-weight: 750; font-size: clamp(32px, 9vw, 42px); line-height: 1.06; letter-spacing: -.03em; text-wrap: balance; } .dice p { margin-top: 10px; color: #dde5f0; font-size: clamp(18px, 4.6vw, 20px); line-height: 1.38; text-wrap: pretty; }

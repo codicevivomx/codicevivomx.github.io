@@ -35,7 +35,7 @@ async function una(T) {
       else if (que === "juega") await juega(A, foto, dice);
     }
     await toma?.para();
-    if (C.length > 2) { writeFileSync(join(dir, "lista.txt"), C.map((t, i) => `file '${String(i).padStart(4, "0")}.jpg'\nduration ${(((C[i + 1] ?? t + 60) - t) / 1000).toFixed(3)}`).join("\n")); const r = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-i", join(dir, "lista.txt"), "-vf", "fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-crf", "22", "-preset", "fast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(salida, T.n + ".mp4")]); dice("  cinta:", C.length, "cuadros en", ((C.at(-1) - C[0]) / 1000).toFixed(1), "s", String(r.stderr).slice(0, 300)); }
+    if (C.length > 2) { writeFileSync(join(dir, "lista.txt"), C.map((t, i) => [t, i]).sort((a, b) => a[0] - b[0]).map(([t, i], k, O) => `file '${String(i).padStart(4, "0")}.jpg'\nduration ${(((O[k + 1]?.[0] ?? t + 60) - t) / 1000).toFixed(3)}`).join("\n")); const r = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-i", join(dir, "lista.txt"), "-vf", "fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-crf", "22", "-preset", "fast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(salida, T.n + ".mp4")]); dice("  cinta:", C.length, "cuadros en", ((C.at(-1) - C[0]) / 1000).toFixed(1), "s", String(r.stderr).slice(0, 300)); }
     dice("  ", JSON.stringify(await A.evalua("JSON.stringify(__muestra.ver())")));
   } catch (e) { dice(T.n, "FALLA", e.message.slice(0, 700)); }
   if (A.consola.length) dice("  consola:", [...new Set(A.consola)].slice(0, 6).join(" | ").slice(0, 1500));

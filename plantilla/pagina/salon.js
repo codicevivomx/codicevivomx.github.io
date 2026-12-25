@@ -27,7 +27,13 @@ const OCASO = { llega: 2.6, dura: 9, vuelve: 4 };
 const sinCable = (g) => { const f = []; g.updateMatrixWorld(true); g.getObjectByName("micro_base").traverse((o) => { if (o.isMesh && new THREE.Box3().setFromObject(o).min.z < -0.2) f.push(o); }); f.forEach((o) => o.removeFromParent()); };
 
 /** Los instrumentos de la mesa también se prenden con su lámpara: el material del kit, con la luz del cuarto encima. */
-function aLaLuz(o, luz) { const m = o.material; if (!m.fragmentShader) return; const c = m.clone(), i = m.fragmentShader.lastIndexOf("}"); c.uniforms = { ...m.uniforms, uCuarto: luz }; c.fragmentShader = "uniform vec3 uCuarto;\n" + m.fragmentShader.slice(0, i) + "  gl_FragColor.rgb *= sqrt(uCuarto);\n  gl_FragColor" + (m.transparent ? ".a" : "") + ` *= ${NACE("max(uCuarto.r, uCuarto.b)")};\n}`; o.material = c; }
+function aLaLuz(o, luz) {
+  const m = o.material, c = m.clone(), ve = NACE("max(uCuarto.r, uCuarto.b)");
+  // el vidrio multiplica lo de atrás: sin luz no lo cambia (si se apagara, quedaría negro)
+  const fin = m.defines?.VIDRIO ? `gl_FragColor.rgb = mix(vec3(1.0), gl_FragColor.rgb, ${ve});` : `gl_FragColor.rgb *= sqrt(uCuarto); gl_FragColor${m.transparent ? ".a" : ""} *= ${ve};`, con = (s) => "uniform vec3 uCuarto;\n" + s.slice(0, s.lastIndexOf("}")) + `  ${fin}\n}`;
+  if (m.fragmentShader) { c.uniforms = { ...m.uniforms, uCuarto: luz }; c.fragmentShader = con(m.fragmentShader); } else c.onBeforeCompile = (s) => { s.uniforms.uCuarto = luz; s.fragmentShader = con(s.fragmentShader); };      // los grabados planos los pinta three
+  o.material = c;
+}
 const respira = () => new Promise((r) => setTimeout(r));      // entre pieza y pieza, para que el inicio no se trabe mientras se arma
 
 export async function crearSalon({ E, perfil, cargador, R, C, actores: estante = [], manguera }) {
