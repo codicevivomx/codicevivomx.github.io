@@ -33,8 +33,10 @@ vec3 pantalla(vec3 p) { vec4 c = uVer * vec4(p, 1.); return vec3(c.xy / c.w * .5
 // cubre: cuánto tapa. La profundidad de la captura no se puede suavizar (va punto por punto), así que la orilla de un objeto saldría a
 // escalones: se miran los cuatro puntos de alrededor y, según cuántos son del objeto, tapa a medias. Lo que no tapa sigue de largo
 float orillaDe(vec2 uv, float z, float tol) { vec2 q = uv / uPunto - .5, f = fract(q), b = (floor(q) + .5) * uPunto;
-  float i00 = step(abs(hondo(b) - z), tol), i10 = step(abs(hondo(b + vec2(uPunto.x, 0.)) - z), tol), i01 = step(abs(hondo(b + vec2(0., uPunto.y)) - z), tol), i11 = step(abs(hondo(b + uPunto) - z), tol);
-  return smoothstep(.5, .92, mix(mix(i00, i10, f.x), mix(i01, i11, f.x), f.y)); }
+  // en el canto de un objeto su profundidad cambia mucho de un punto al vecino: la tolerancia crece con esa cuesta, o el canto sale a puntitos
+  vec4 h = vec4(hondo(b), hondo(b + vec2(uPunto.x, 0.)), hondo(b + vec2(0., uPunto.y)), hondo(b + uPunto)); float m = min(min(h.x, h.y), min(h.z, h.w));
+  vec4 sube = (h - m) * step(h - m, vec4(uR * .2)), i = step(abs(h - z), vec4(tol + max(max(sube.x, sube.y), max(sube.z, sube.w))));
+  return smoothstep(.2, .8, mix(mix(i.x, i.y, f.x), mix(i.z, i.w, f.x), f.y)); }
 float topa(vec3 o, vec3 d, float l, int pasos, float grueso, out vec3 c, out float cubre) {
   // solo cuenta pasar de «delante» a «detrás» y quedar justo en la superficie. Lo que pasa por detrás de una orilla no la toca: sin esto,
   // la piedra se embarraba a los lados
@@ -43,7 +45,7 @@ float topa(vec3 o, vec3 d, float l, int pasos, float grueso, out vec3 c, out flo
   for (int i = 0; i < 64; i++) { if (float(i) > float(pasos) * 1.8 || t >= l) break; t = min(l, t + (falta > 0. ? clamp(falta * .5, paso * .22, paso) : paso)); vec3 s = pantalla(o + d * t); if (s.x < 0. || s.x > 1. || s.y < 0. || s.y > 1.) return -1.;      // cerca de algo, pasos cortos
     falta = hondo(s.xy) - s.z; bool tras = falta < 0.; if (tras && libre) {
       float b = t; for (int j = 0; j < 5; j++) { float m = .5 * (a + b); vec3 q = pantalla(o + d * m); if (hondo(q.xy) < q.z) b = m; else a = m; }
-      s = pantalla(o + d * b); if (abs(hondo(s.xy) - s.z) < grueso + l / float(pasos) * .12) { vec4 k = texture2D(uFondo, s.xy); if (k.a <= .5) return -1.; c = k.rgb / k.a; cubre = smoothstep(.5, .95, k.a) * orillaDe(s.xy, s.z, 2.5 * (grueso + l / float(pasos) * .12)); if (cubre <= 0.) return -1.; return b; } }
+      s = pantalla(o + d * b); cubre = orillaDe(s.xy, s.z, 1.5 * (grueso + l / float(pasos) * .12)); if (cubre > 0.) { vec4 k = texture2D(uFondo, s.xy); if (k.a <= .5) return -1.; c = k.rgb / k.a; cubre *= smoothstep(.5, .95, k.a); if (cubre <= 0.) return -1.; return b; } }
     libre = !tras; a = t; }
   return -1.;
 }

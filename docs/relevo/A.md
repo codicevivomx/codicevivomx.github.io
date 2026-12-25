@@ -92,6 +92,10 @@
 - Manos: `node $T "probar-manos-lado" "node $K/probar-manos-lado.mjs"` (capturas en `carril-A/manos-lado/`).
 - Registros: `AppData/Local/Temp/claude/s/788534637141/scratchpad/logs/`. Capturas: `AppData/Local/Temp/carril-A/`.
 ## Siguiente paso
-1. Ver las 41 capturas que faltan de `carril-A/agua-volumen`, comparar las dos aguas en la misma vista y arreglar la orilla a escalones de la piedra.
+1. **Para pedir a D la unión** (hoy va encima de ronda-4 `623fec26`; Maitl 2.3.0, Tlahcuilo 1.5.3): igualar mi agua a la de E en `ejemplos/dos-aguas.html`
+   (`comparar-aguas.mjs --gpu`; capturas en `carril-A/dos-aguas`). Hoy la mía se ve peor (la piedra sumergida sale más angosta, con orilla a puntitos y
+   una mancha abajo) y va más lenta (1.2–1.5 ms contra 0.3–0.4). Y ver `rayasFinas` en ligera a 433 y PC en termómetro, pH y microscopio, y en
+   separación y mechero cuando D avise. `alcance` de las muescas es opcional: no cambia ninguna pieza sola.
+   Pendiente de D para mí: en deluxe a 433 con la mesa completa la tinta de pantalla sale muy gruesa (`kit/tinta.js`); sin ver.
 2. Esperar la decisión de Gato sobre la tinta y la crema.
 3. Avisos de D sobre mis mesas de ejemplo y el microscopio (arriba).
