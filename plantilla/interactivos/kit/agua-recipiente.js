@@ -3,9 +3,9 @@
 // Por eso el agua voltea lo que hay atrás y lo que está dentro se ve más ancho. Es la segunda puerta de Tlahcuilo: para piezas que no cargan
 // three. Si la pieza ya es 3D, usa kit/agua.js.
 //
-//   import N from "./niveles.json" with { type: "json" };       // { "niveles": { "ligera": { "pasos", "puntos" }, "media": …, "alta": … } }
-//   const A = crearAguaRecipiente(lienzo, { recipiente: { radio_cm: 1.29, pared_cm: 0.17, boca_cm: 22.4, pico_cm: 0.8 }, figuras, niveles: N.niveles, nivel: "alta", alListo, alFallar });
-//   A.calidad("ligera") cambia de nivel sin recargar · A.medir(ancho, alto) pone el lienzo a su tamaño
+//   const A = crearAguaRecipiente(lienzo, { recipiente: { radio_cm: 1.29, pared_cm: 0.17, boca_cm: 22.4, pico_cm: 0.8, pico_hacia: [-0.9, 0.44] }, figuras, niveles, nivel: "alta", alListo, alFallar });
+//   niveles: { ligera: { pasos, puntos }, media: …, alta: … }, de menos a más. Los trae la pieza en su niveles.json; cómo lo lee es cosa suya
+//   A.calidad("ligera") cambia de nivel sin recargar; «deluxe» usa el más alto que haya · A.medir(ancho, alto) pone el lienzo a su tamaño
 //   A.dibuja({ centro, k, dist, t, ojo, alto, recipientes: [{ x, nivel, tipo, y, ola, giro }], burbujas: [{ x, y, z, r, en }] })
 //   const o = crearOla(1.29); o.golpe(lado, fondo, anillo); o.paso(dt); o.o → la superficie que se mece
 //
@@ -29,7 +29,7 @@ uniform vec4 uTubo[2];         // x, nivel, tipo del sólido (0 nada), y del só
 uniform vec4 uOla[2];          // vaivén en x, vaivén en z, ola redonda, giro del sólido
 uniform vec4 uBurb[16];        // x, y, z, radio (z trae +100 si es del segundo recipiente)
 const float RI = ${f(R.radio_cm)}, RO = ${f(R.radio_cm + R.pared_cm)}, BOCA = ${f(R.boca_cm)}, PICO = ${f(R.pico_cm || 0)}, N_V = 1.50, N_A = 1.333;
-const vec2 HACIA = vec2(-.9003, .4353);      // a dónde apunta el pico: a la izquierda y un poco hacia quien mira
+const vec2 HACIA = normalize(vec2(${(R.pico_hacia || [-0.9, 0.435]).map(f)}));      // a dónde apunta el pico (x, z). Si no se dice: a la izquierda y un poco hacia quien mira
 `;
 const RUIDOS = /* glsl */`
 float hash(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -153,25 +153,32 @@ void main() {
   salida = vec4(c + (hash(vec3(gl_FragCoord.xy, 1.)) - .5) / 255., 1.);
 }`;
 
-/** Compila sin detener la página: mientras tanto «listo» es false y dibuja() no hace nada. alListo(ms) avisa cuándo; alFallar(), si no se pudo.
+/** Compila sin detener la página: mientras tanto «listo» es false y dibuja() no hace nada. alListo(ms) avisa cuándo (otra vez, si el celular le quitó la
+ * tarjeta al cambiar de app y se la devolvió); alFallar(), si no se pudo o si no hay WebGL 2.
  * @param {HTMLCanvasElement} lienzo  @param {Record<string, any>} opciones  @returns null si el equipo no tiene WebGL 2 */
 export function crearAguaRecipiente(lienzo, { recipiente, figuras, cuarto = CUARTO, niveles, nivel = "alta", alListo, alFallar }) {
-  const gl = lienzo.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" }); if (!gl) return null;
+  const gl = lienzo.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" }); if (!gl) { alFallar?.(); return null; }
   const FRAG = cabeza(recipiente) + RUIDOS + cuarto + AGUA + figuras.forma + NORMAL + figuras.color + RAYO;
-  const t0 = performance.now(), ext = gl.getExtension("KHR_parallel_shader_compile"), prog = gl.createProgram(), partes = [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].map(([t, x]) => { const s = /** @type {WebGLShader} */ (gl.createShader(/** @type {number} */ (t))); gl.shaderSource(s, /** @type {string} */ (x)); gl.compileShader(s); gl.attachShader(prog, s); return s; });
-  gl.bindAttribLocation(prog, 0, "a"); gl.linkProgram(prog);
+  const cual = (/** @type {string} */ id, /** @type {string} */ si) => (niveles[id] ? id : id === "deluxe" ? /** @type {string} */ (Object.keys(niveles).at(-1)) : si); nivel = cual(nivel, Object.keys(niveles)[0]);
   const NOMBRES = ["uCentro", "uEsc", "uDist", "uT", "uAlto", "uOjo", "uTubos", "uPasos", "uTubo", "uOla", "uBurb"], burb = new Float32Array(64); let U = /** @type {any} */ (null), N = niveles[nivel], chico = 1, lentos = 0;
+  let t0 = 0, ext = /** @type {any} */ (null), prog = /** @type {any} */ (null), partes = /** @type {any[]} */ ([]);
+  function arma() {
+    t0 = performance.now(); ext = gl.getExtension("KHR_parallel_shader_compile"); prog = gl.createProgram();
+    partes = [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].map(([t, x]) => { const s = /** @type {WebGLShader} */ (gl.createShader(/** @type {number} */ (t))); gl.shaderSource(s, /** @type {string} */ (x)); gl.compileShader(s); gl.attachShader(prog, s); return s; });
+    gl.bindAttribLocation(prog, 0, "a"); gl.linkProgram(prog); setTimeout(termina, 0);
+  }
   function termina() {
-    if (ext && !gl.isContextLost() && !gl.getProgramParameter(prog, ext.COMPLETION_STATUS_KHR)) { setTimeout(termina, 30); return; }
+    if (gl.isContextLost()) return;                                                                  // se perdió mientras compilaba: arma() vuelve a empezar cuando regrese
+    if (ext && !gl.getProgramParameter(prog, ext.COMPLETION_STATUS_KHR)) { setTimeout(termina, 30); return; }
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(partes.map((s) => gl.getShaderInfoLog(s)).join("\n"), gl.getProgramInfoLog(prog)); alFallar?.(); return; }
     gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     U = Object.fromEntries(NOMBRES.map((n) => [n, gl.getUniformLocation(prog, n)])); alListo?.(performance.now() - t0);
   }
-  setTimeout(termina, 0);
+  lienzo.addEventListener("webglcontextlost", (e) => { e.preventDefault(); U = null; }); lienzo.addEventListener("webglcontextrestored", arma); arma();
   return {
     get listo() { return !!U; }, get nivel() { return nivel; },
     /** otro nivel, sin recargar ni perder nada: cambian los puntos y los pasos del rayo. Después toca medir() y dibujar */
-    calidad(/** @type {string} */ id) { if (!niveles[id]) throw new Error("agua-recipiente: niveles.json no trae «" + id + "»"); if (id === nivel) return; nivel = id; N = niveles[id]; chico = 1; lentos = 0; },
+    calidad(/** @type {string} */ id) { id = cual(id, nivel); if (id === nivel) return; nivel = id; N = niveles[id]; chico = 1; lentos = 0; },
     /** el lienzo a su tamaño. Regresa si cambió: tocarlo lo vacía, así que entonces hay que dibujar en el mismo cuadro */
     medir(/** @type {number} */ ancho, /** @type {number} */ alto) {
       const d = Math.max(N.puntos_min || 0, Math.min(devicePixelRatio || 1, N.puntos)) * (N.escala || 1) * chico, w = Math.round(ancho * d), h = Math.round(alto * d), cambia = lienzo.width !== w || lienzo.height !== h;

@@ -19,7 +19,6 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   let W = 0, H = 0, k = 40, cam = /** @type {{ x: number, y: number } | null} */ (null), alto = 0, antes = 0, ocupado = 0, desdePaso = 0, reloj = 40, ritmo = 1, listoEn = 0, sucio = true, abierto = false;
   let hueco = { ox: 0, oy: 0, arriba: 0, abajo: 0 }, burbujas = /** @type {any[]} */ ([]), gotas = /** @type {any[]} */ ([]);
   const olas = /** @type {Record<string, ReturnType<typeof crearOla>>} */ ({}), ola = (id) => (olas[id] ||= crearOla(RECIPIENTE.radio_cm)), tiembla = /** @type {Record<string, number>} */ ({});
-  if (!agua) { P.$("sin3d").hidden = false; app.dataset.agua = "lista"; }
 
   const e = () => parseFloat(getComputedStyle(app).getPropertyValue("--e")) || 1, O = () => P.motores.hilos, paso = () => P.motores.Tlamatini.v;
   const tubos = () => O().visibles().map((c, i) => ({ c, id: c.id, x: i * SEPARA }));
@@ -127,7 +126,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
 
   addEventListener("resize", ajustar); document.fonts?.ready.then(() => medir());
   const yo = {
-    nombre: "Tlahcuilo", Q, medir() { fichas(tubos(), paso()); medir(); }, momento, despierta, tubos, px, mLen, ojoEn, pxOjo: () => PX_OJO * e(), get k() { return k; }, get cam() { return cam; }, get hueco() { return hueco; }, get dibujando() { return sucio; },
+    nombre: "Tlahcuilo", Q, medir() { fichas(tubos(), paso()); medir(); }, momento, despierta, tubos, px, mLen, ojoEn, pxOjo: () => PX_OJO * e(), get k() { return k; }, get cam() { return cam; }, get hueco() { return hueco; }, get dibujando() { return sucio; }, get aguaLista() { return !!agua?.listo; },
     entra() { desdePaso = performance.now(); despierta(); }, tiembla(id) { tiembla[id] = performance.now(); despierta(); }, reinicio() { burbujas = []; gotas = []; for (const id of Object.keys(olas)) delete olas[id]; cam = null; },
     abre() { ajustar(); abierto = true; },
     dibujar(ahora) {
