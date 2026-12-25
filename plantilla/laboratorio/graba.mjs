@@ -16,8 +16,8 @@ for (const T of J.tomas) for (const v of T.vistas || ["h", "v"]) {
     await A.evalua(`(async()=>{const s=document.createElement("style");s.textContent=${JSON.stringify(`${T.tapa || ".nada"}{visibility:hidden!important}`)};document.head.append(s);${T.antes || ""};for(let i=0;i<${T.previo ?? 24};i++)__reloj(${1000 / FPS});return true})()`); await A.w(200);
     const paso = (i) => A.evalua(`(async()=>{const t=${i / FPS};${T.cuadro || ""};for(let k=0;k<4;k++)__reloj(${250 / FPS});return true})()`);
     if (T.fotos) { const S = T.fotos.map((s) => Math.round(s * FPS)); for (let i = 0; i <= Math.max(...S); i++) { await paso(i); if (S.includes(i)) writeFileSync(join(J.salida, `${n}-${(i / FPS).toFixed(2)}.jpg`), await foto()); } }
-    else {
-      const f = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", String(T.crf || 27), "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(J.salida, n + ".mp4")], { stdio: ["pipe", "inherit", "inherit"] }), fin = new Promise((r) => f.on("close", r));
+    else {      // el rango «tv»: con el completo, que sale solo de los jpg, Chrome aplasta los negros y el clip no se parece a la pieza
+      const f = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-an", "-vf", "scale=out_range=tv:out_color_matrix=bt709,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "slow", "-crf", String(T.crf || 27), "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(J.salida, n + ".mp4")], { stdio: ["pipe", "inherit", "inherit"] }), fin = new Promise((r) => f.on("close", r));
       for (let i = 0; i < T.dura * FPS; i++) { await paso(i); const s = await foto(95); if (i === Math.round((T.portada || 0) * FPS)) writeFileSync(join(J.salida, n + ".jpg"), s); if (!f.stdin.write(s)) await new Promise((r) => f.stdin.once("drain", r)); } f.stdin.end(); await fin;
     }
   } catch (e) { console.log(n, "FALLA", e.message.slice(0, 500)); }

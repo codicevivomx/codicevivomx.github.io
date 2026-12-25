@@ -109,7 +109,7 @@ const PRACTICAS = {
   celula: { ruta: "entrar-celula", ...enCelula }, canal: { ruta: "el-canal", ...enCelula },
   flama: { ruta: "sub-flama", toca: "[data-mini]", juego: "dialog.cv-mini", lista: (w, d) => d.querySelector(".cv-mini-caja")?.shadowRoot?.querySelector("#lienzo, #respaldo") },
 };
-const P = $("practica"), dice = (t) => { $("aviso-p").textContent = t; }, guardadas = new Map();
+const P = $("practica"), dice = (t, tarde) => { $("aviso-p").textContent = t; $("aviso-p").classList.toggle("tarde", !!tarde); }, guardadas = new Map();
 /** la práctica cargada y sin verse; abre() la usa tal como esté. La probeta no se tira al salir: volver a prepararla trababa la página 4 s */
 function prepara(que) {
   if (abierta || guardadas.has(que)) return; const m = document.createElement("iframe"); guardadas.set(que, m); m.que = que; m.title = "Práctica"; m.allow = "autoplay; fullscreen"; m.cargo = new Promise((r) => { m.onload = r; });
@@ -117,15 +117,15 @@ function prepara(que) {
 }
 function abre(que) {
   if (abierta) return; clearTimeout(prepara.t); prepara(que); const Q = PRACTICAS[que], m = guardadas.get(que), yo = abierta = { m, Q, foco: document.activeElement }; guardadas.delete(que); for (const x of guardadas.values()) x.remove(); guardadas.clear();      // una sola a la vez: dos dibujos en 3D no caben en un celular
-  prueba.pause(); document.documentElement.classList.add("abierta"); dice(""); P.classList.remove("lista"); P.classList.toggle("llena", !Q.barra); m.classList.add("va"); P.showModal(); history.pushState({ practica: que }, "");
-  const lento = setTimeout(() => dice("Abriendo la práctica…"), 1200), t0 = performance.now();
+  prueba.pause(); document.documentElement.classList.add("abierta"); dice("Abriendo la práctica…", true); P.classList.remove("lista"); P.classList.toggle("llena", !Q.barra); m.classList.add("va"); P.showModal(); history.pushState({ practica: que }, "");
+  const t0 = performance.now();
   m.cargo.then(async () => {
     // lista: la pieza ya abrió y su dibujo ya se ve. Hasta entonces se queda la escena de atrás
-    const d = m.contentDocument, w = m.contentWindow; if (Q.toca) d?.querySelector(Q.toca)?.click();
-    while (abierta === yo) { const T = performance.now() - t0; if (d?.body && Q.lista(w, d) || (T > 5000 && d && w.__pieza?.abierta)) break; if (T > 20000 || (T > 4000 && !d?.body?.childElementCount)) { clearTimeout(lento); return dice(navigator.onLine ? "No se pudo abrir. Regresa e intenta otra vez." : "No hay internet. Regresa e intenta otra vez."); } await new Promise((r) => setTimeout(r, 80)); }
+    const d = m.contentDocument, w = m.contentWindow; if (Q.toca) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); d?.querySelector(Q.toca)?.click(); }      // al empezar ocupa la página 2 s: primero que salga dibujado el fundido y el aviso
+    while (abierta === yo) { const T = performance.now() - t0; if (d?.body && Q.lista(w, d) || (T > 5000 && d && w.__pieza?.abierta)) break; if (T > 20000 || (T > 4000 && !d?.body?.childElementCount)) { return dice(navigator.onLine ? "No se pudo abrir. Regresa e intenta otra vez." : "No hay internet. Regresa e intenta otra vez."); } await new Promise((r) => setTimeout(r, 80)); }
     // su primer dibujo traba medio segundo y se comía el fundido: se dibuja casi transparente y se funde cuando ya van tres cuadros seguidos sin trabarse
     P.classList.add("asoma"); for (let bien = 0, a = performance.now(), t1 = a + 1500; bien < 3 && a < t1;) { await new Promise(requestAnimationFrame); const b = performance.now(); bien = b - a < 45 ? bien + 1 : 0; a = b; }
-    clearTimeout(lento); P.classList.remove("asoma"); if (abierta !== yo) return; dice(""); P.classList.add("lista"); m.focus(); acompaña(yo, d); setTimeout(() => { if (abierta === yo) { yo.lista = true; mira(); } }, 700);      // ya no se ve lo de atrás: que descanse
+    P.classList.remove("asoma"); if (abierta !== yo) return; dice(""); P.classList.add("lista"); m.focus(); acompaña(yo, d); setTimeout(() => { if (abierta === yo) { yo.lista = true; mira(); } }, 700);      // ya no se ve lo de atrás: que descanse
   });
 }
 /** Un solo botón de regresar: mientras la práctica enseña el suyo (salir de la célula, salir del agua) o tiene algo abierto encima, el de la página se quita. */

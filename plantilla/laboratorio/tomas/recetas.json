@@ -53,7 +53,7 @@
    "nombre": "canal",
    "url": "interactivos/el-canal/?captura=1&calidad=deluxe",
    "listo": "!!window.__canal",
-   "tapa": "#haz,#porque,#b-haz,#b-regresar,#chapa,#b-datos,#b-ajustes,#senal,.marca,header",
+   "tapa": "body :not(canvas):not(:has(canvas))",
    "previo": 2,
    "dura": 9,
    "portada": 1,

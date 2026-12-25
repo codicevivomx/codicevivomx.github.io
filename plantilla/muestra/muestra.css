@@ -39,11 +39,11 @@
 .escenas, .toma, .toma > * { position: absolute; inset: 0; width: 100%; height: 100%; } .escenas { pointer-events: auto; touch-action: pan-y; } .toma { opacity: 0; transition: opacity .6s; } .toma.puesta { opacity: 1; } .toma > * { object-fit: cover; }
 .toma::after { content: ""; position: absolute; inset: calc(100% - 80px) 0 -60%; background: linear-gradient(#0a122000, #0a1220 80px); }      /* si la escena sube, abajo termina en azul y no en raya */
 .toma video { opacity: 0; transition: opacity .55s; } .toma video.va { opacity: 1; }
-.escenas::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(112px * var(--e)); background: linear-gradient(#0a1220c4, #0a12207a 46%, #0a122000); }
+.escenas::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(112px * var(--e)); background: linear-gradient(#0a1220d9, #0a122094 46%, #0a122000); }
 .orilla { position: absolute; inset: auto 0 0; width: 100%; pointer-events: none; transition: opacity .28s; } .orilla.cambia { opacity: 0; }
-.carteles h2 { position: absolute; left: 72px; top: calc(8px + env(safe-area-inset-top)); color: #fff; font-weight: 750; font-size: 28px; line-height: var(--toque); letter-spacing: -.025em; text-shadow: 0 1px 10px #0a1220; }
+.carteles h2 { position: absolute; left: 72px; top: calc(8px + env(safe-area-inset-top)); color: #fff; font-weight: 750; font-size: 28px; line-height: var(--toque); letter-spacing: -.025em; text-shadow: 0 0 4px #0a1220, 0 1px 12px #0a1220, 0 0 20px #0a1220; }
 .abajo { position: absolute; inset: auto 0 calc(100lvh - 100svh); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding-bottom: max(16px, env(safe-area-inset-bottom)); color: #fff; transition: opacity .4s; } .abierta :is(.abajo, .carteles h2) { opacity: 0; } .carteles h2 { transition: opacity .4s; }
-.abajo ol { padding: 0 var(--aire); } .abajo li { display: grid; justify-items: start; align-content: start; gap: var(--s1); } .abajo .de { font-size: var(--t-chica); font-weight: 650; color: var(--luz); } .abajo li > p:last-child, .abajo .fila p { color: #e3eaf4; font-size: 18px; line-height: 1.35; }
+.abajo ol { padding: 0 var(--aire); } .abajo li { display: grid; justify-items: start; align-content: start; gap: var(--s1); } .abajo .de { font-size: var(--t-chica); font-weight: 650; color: var(--luz); text-shadow: 0 0 4px #0a1220b8, 0 0 12px #0a1220b8; } .abajo li > p:last-child, .abajo .fila p { color: #e3eaf4; font-size: 18px; line-height: 1.35; }
 .abajo h3 { font-size: clamp(33px, 4.4vw, 78px); font-weight: 780; letter-spacing: -.035em; line-height: 1.05; text-wrap: balance; } .abajo .fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s2); } .abajo li.puesto button { pointer-events: auto; }
 .falta { padding: 6px 14px; margin-bottom: 4px; border-radius: 99px; background: var(--ojo); color: #0d1015; font-weight: 700; font-size: var(--t-chica); }
 .tira { display: flex; gap: var(--s2); padding: 6px var(--aire); overflow-x: auto; scrollbar-width: none; pointer-events: auto; } .tira::-webkit-scrollbar { display: none; }
@@ -60,7 +60,7 @@
 #practica iframe { top: calc(var(--barra) + env(safe-area-inset-top)); height: calc(100% - var(--barra) - env(safe-area-inset-top)); } #practica.asoma iframe.va { opacity: .004; transition: none; } #practica.lista iframe.va, #practica.lista::before { opacity: 1; }
 /* las que traen su propia escena completa: sin barra, para que no quede raya arriba; la de atrás se funde directo con ella */
 #practica.llena iframe { top: 0; height: 100%; } #practica.llena::before { display: none; } #practica.llena #regresa { top: max(12px, env(safe-area-inset-top)); }
-#regresa { position: absolute; z-index: 2; left: 12px; top: calc(8px + env(safe-area-inset-top)); transition: opacity .25s, scale .2s; } #regresa.fuera { opacity: 0; pointer-events: none; } #aviso-p { position: absolute; left: 20px; right: 20px; bottom: max(96px, env(safe-area-inset-bottom)); text-align: center; font-weight: 650; text-shadow: 0 1px 8px #0a1220; } .lista #aviso-p { display: none; }
+#regresa { position: absolute; z-index: 2; left: 12px; top: calc(8px + env(safe-area-inset-top)); transition: opacity .25s, scale .2s; } #regresa.fuera { opacity: 0; pointer-events: none; } #aviso-p { position: absolute; left: 20px; right: 20px; bottom: max(96px, env(safe-area-inset-bottom)); text-align: center; font-weight: 650; text-shadow: 0 1px 8px #0a1220; } .lista #aviso-p { display: none; } #aviso-p.tarde { animation: aparece .4s 1.2s both; }
 .abierta body { overflow: hidden; } .abierta .capa2 { opacity: 0; } .capa2 { transition: opacity .4s; }
 
 /* ---------------------------------------------------------------- PC y proyector: la escena de un lado y el texto del otro, como en la portada */
@@ -73,6 +73,7 @@
   .prueba { inset: var(--barra) 0 -2px; width: 100%; translate: none; height: calc(100% - var(--barra) + 2px); aspect-ratio: auto; -webkit-mask: linear-gradient(90deg, #0000 28%, #000 46%, #000 74%, #0000 96%), linear-gradient(#0000, #000 14%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000 28%, #000 46%, #000 74%, #0000 96%), linear-gradient(#0000, #000 14%); mask-composite: intersect; } .dentro { -webkit-mask-image: linear-gradient(90deg, #0000 16%, #000 66%); mask-image: linear-gradient(90deg, #0000 16%, #000 66%); }
   #aviso-p { left: var(--aire); right: auto; bottom: 50%; text-align: left; font-size: calc(21px * var(--e)); }
   .carteles h2 { left: calc(18px + var(--toque) + 16px); font-size: calc(30px * var(--e)); } .abajo { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-bottom: 26px; } .abajo li > p:last-child, .abajo .fila p { font-size: calc(20px * var(--e)); } .tira { padding-left: 6px; } .tira button { flex-basis: calc(116px * var(--e)); height: calc(78px * var(--e)); }
+  #laboratorio h3 { max-width: 10.5em; }
   #maestros ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 34px; } #maestros h3 { font-size: calc(25px * var(--e)); } #maestros li p { font-size: calc(20px * var(--e)); } #maestros .capa2 { gap: 44px; } .fuente { font-size: calc(15px * var(--e)); }
   #abre { padding-inline: 1.8em; } #arriba, #regresa { left: 18px; }
 }
