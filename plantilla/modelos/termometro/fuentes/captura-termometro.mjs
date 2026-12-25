@@ -145,7 +145,7 @@ if (va("arranque")) {
   await w(2000);
   anota("arranca desde la portada", await evalua("__termometro.listo() && document.getElementById('cargando').hidden"));
   anota("el kit entiende todo el archivo de datos", (await T("L.faltan")).length === 0 && (await T("L.sinEntender")).length === 0, { faltan: await T("L.faltan"), sinEntender: await T("L.sinEntender") });
-  anota("estado inicial: en la pinza, fuera del agua, vaso con 200 mL, 23 °C", (await S("sujeto")) === "pinza" && (await S("inmersion_mm")) === 0 && (await E("volumen_del_vaso")) === 200 && (await lee()) === 23);
+  anota("estado inicial: en la pinza, fuera del agua, vaso con 200 mL, 23 °C", (await S("sujeto")) === "pinza" && (await S("inmersion_mm")) === 0 && Math.round(await E("volumen_del_vaso")) === 200 && (await lee()) === 23);
   const m = await T("medidas()");
   anota("montaje: el vaso sobre la tela y la pinza en la varilla (sin traspasar)", m.telaY > 0.2 && m.telaY < 0.23 && m.pinza[1] < 0.62 && m.pinza[1] > 0.5, m);
   await foto("cel-inicio.png");
@@ -182,7 +182,7 @@ if (va("toques")) {
     await evalua("__termometro.llenar('vaciar')");
     const p = await T('pantalla("vaso")');
     for (let k = 0; k < 2; k++) await toque(p.x, p.y);
-    anota("3D: dos toques al vaso sirven 100 mL", (await E("volumen_del_vaso")) === 100, { v: await E("volumen_del_vaso"), bajo: await T(`bajo(${p.x}, ${p.y})`) });
+    anota("3D: dos toques al vaso sirven 100 mL", Math.round(await E("volumen_del_vaso")) === 100, { v: await E("volumen_del_vaso"), bajo: await T(`bajo(${p.x}, ${p.y})`) });
     await evalua("__termometro.llenar('llave')");
   }
   {                                               // el mechero como en la vida real: cerillo, gas, aire y apagar, con las manos
@@ -269,6 +269,12 @@ if (va("motores")) {
     await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await w(900);
     const luego = await lee4(), d1 = await T("camaraKit().distancia()"); anota(`pellizco con un dedo sobre «${que}»: acerca y no toca nada`, luego === antes && d1 < d0 * 0.9, { antes, luego, acerca: +(d1 / d0).toFixed(2) });
   }
+  // con Guíame abierto, «Controles alternativos» no tapa los cuatro botones ni la tarjeta del paso (lo vio D a 360 × 640)
+  for (const [an, al] of [[360, 640], [360, 800], [433, 872]]) {
+    await abrir(an, al, true); await evalua("__termometro.abrirGuia(true)"); await w(1400);
+    const c = JSON.parse(await evalua("JSON.stringify((() => { const q = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }, a = q(document.querySelector('#alternativos summary')); return { a, tapa: ['b-guia', 'b-responder', 'b-conocer', 'b-prueba', 'b-ocular', 'pasos'].filter((i) => { const b = q(document.getElementById(i)); return b[2] > b[0] && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }) }; })())"));
+    anota(`con Guíame, «Controles alternativos» no tapa nada [${an} × ${al}]`, c.tapa.length === 0, c); await foto(`cel${an}x${al}-guiame-libre.png`);
+  }
   // el letrero de estado en dos renglones no encima «Controles alternativos» en las vistas (lo vio D a 412 px)
   for (const [an, al] of [[360, 800], [412, 915], [433, 872]]) {
     await abrir(an, al, true); await vista("completa");
@@ -296,10 +302,10 @@ if (va("fisica")) {
   await w(600); const fl = await T("mq().flamaMedidas()");
   anota("la flama no pasa de la tela del anillo", fl.visible && fl.arriba <= fl.techo + 1e-6 && fl.techo > fl.boca, fl);
   await minutos(3);
-  const t3 = await E("temperatura_del_agua");
+  const t3 = await E("temperatura_del_agua"), vaso3 = await T("agua()"); await foto("cel-calentando.png");
   await minutos(7);
   const t10 = await E("temperatura_del_agua");
-  anota("con flama el agua sube (≈ 8 min de 20 °C a hervir)", t3 > 40 && t3 < 75 && t10 === HIERVE, { t3, t10 });
+  anota("con flama el agua sube: la calcula Ollin (≈ 5 min y medio de 20 °C a hervir)", t3 > 50 && t3 < 75 && t10 === HIERVE && Math.abs(vaso3.temperatura_liquido_C - t3) < 0.3, { t3, t10, ollin: vaso3.temperatura_liquido_C });
   await minutos(4);
   anota("hirviendo la temperatura se queda igual aunque la flama siga", (await E("temperatura_del_agua")) === HIERVE && (await S("hirviendo")));
   anota("hirviendo el agua se va en vapor: el nivel baja", (await E("volumen_del_vaso")) < 195 && (await E("volumen_del_vaso")) > 100, { v: await E("volumen_del_vaso") });
@@ -308,10 +314,11 @@ if (va("fisica")) {
   anota("la lectura hirviendo queda un poco abajo de la del agua (inmersión de 52 mm, no 76)", lh > HIERVE - 1 && lh < HIERVE, { lh });
   await w(500); await foto("cel-hierve.png");
   await evalua("__termometro.mechero(false)"); await evalua("__termometro.llenar('hielo')"); await evalua("__termometro.mechero(true)");
-  await minutos(2);
-  const th = await E("temperatura_del_agua");
-  await minutos(3);
-  anota("con hielo se queda en 0 °C mientras se funde; luego sube", th === 0 && (await E("temperatura_del_agua")) > 10 && (await E("hielo")) === 0, { th, despues: await E("temperatura_del_agua") });
+  await minutos(1);
+  const h1 = await E("hielo"), th = await E("temperatura_del_agua"); await foto("cel-hielo-a-medias.png");
+  await minutos(4);
+  const t5 = await E("temperatura_del_agua"), h5 = await E("hielo"); await minutos(1); const t6 = await E("temperatura_del_agua");
+  anota("con hielo y flama sube poco mientras queda hielo, y más aprisa al acabarse", h1 > 50 && h1 < 90 && th < 10 && h5 < 5 && t6 - t5 > th, { h1, th, h5, t5, t6 });
   await evalua("__termometro.mechero(false)");
 }
 
@@ -502,7 +509,7 @@ if (va("lectura")) {
   await foto("cel-vaso.png");
   anota("lista del vaso: vaciar, de la llave, tibia y con hielo, sin decir la temperatura", (await evalua("document.querySelectorAll('#cajon-lista button').length")) === 4 && !/\d+ °C/.test(await evalua("document.getElementById('cajon-lista').textContent")));
   await evalua("document.querySelector('#cajon-lista [data-muestra=hielo]').click()"); await w(300);
-  anota("elegir «hielo con agua» llena el vaso a 0 °C con hielo", (await E("temperatura_del_agua")) === 0 && (await E("hielo")) > 2.9);
+  anota("elegir «hielo con agua» llena el vaso cerca de 0 °C con hielo", (await E("temperatura_del_agua")) < 0.5 && (await E("hielo")) > 95, { t: await E("temperatura_del_agua"), g: await E("hielo") });
   await evalua("__termometro.cerrarOcular()"); await w(600);
   anota("regresa a la vista normal", (await E("modo")) === "normal");
   await vista("bulbo"); await foto("cel-hielo.png");

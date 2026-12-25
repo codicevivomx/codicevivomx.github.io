@@ -42,6 +42,7 @@ import { leerTacto } from "../kit/tacto.js";
 import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
 import datosTacto from "./tacto.json" with { type: "json" };
 import { hojaCurva, hojaLectura } from "./hoja.js";
+import { crearAgua } from "./agua.js";
 // estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
 const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
 function grosorDe(o, propios) {
@@ -65,7 +66,6 @@ const ALTO_MAX = 105;             // mm: la punta del bulbo sobre el fondo del v
 const AGARRE = 0.282;             // m desde la punta: la pinza lo toma arriba de la escala (que llega a 0.275)
 const ANILLO_Y = 0.211;           // m: el anillo se baja para que la flama azul toque la tela
 const leyendo = () => !!GUIAME?.G.activa && !!pasosGuia[GUIAME.G.paso]?.tlamatini;   // la predicción o su comparación: con el tiempo acelerado, el vaso se secaba mientras el alumno lee
-const SEG_POR_MIN = 8;            // tiempo acelerado: un minuto de la práctica = 8 s
 const MEDIA_VIDA = 3;             // s: la columna recorre la mitad de lo que le falta cada 3 s (ilustrativo)
 const DEDO_C = 34, CORTADA_C = 4;
 const AGUA_LLAVE = 20;
@@ -75,7 +75,7 @@ const ESTUCHE = new THREE.Vector3(0.13, 0, 0.13), ORILLA_Z = 0.24;
 function aqui() {
   const mano = ajuste("altitud"); let l;
   try { l = ambienteDeLugar(ajuste("ciudad") || undefined); } catch { l = ambienteDeLugar(); }      // un id que ya no está en la tabla
-  return { hierve: +(mano === null ? l : ambienteDeAltitud(mano)).ebullicion_C.toFixed(1), nombre: mano !== null ? "Tu lugar" : l.estado === "Ciudad de México" ? "" : l.nombre };
+  return { altitud_m: mano ?? l.altitud_m, hierve: +(mano === null ? l : ambienteDeAltitud(mano)).ebullicion_C.toFixed(1), nombre: mano !== null ? "Tu lugar" : l.estado === "Ciudad de México" ? "" : l.nombre };
 }
 const E = {
   alto: ALTO_MAX, sujeto: "pinza", volumen_del_vaso: 200, temperatura_del_agua: 23, hielo: 0, ...MECHERO0, hollin: false, vaso_estrellado: false,
@@ -110,10 +110,8 @@ const aguaMm = () => (E.volumen_del_vaso > 0 ? (nivelY(E.volumen_del_vaso) - NIV
 const inmersion = () => (E.sujeto === "pinza" ? +Math.max(0, aguaMm() - E.alto).toFixed(1) : 0);
 const tocaFondo = () => E.sujeto === "pinza" && E.alto <= 0.5;
 // calienta con flama azul (1), que sopla (0.5) o amarilla (0.35, y deja hollín); nada con el vaso estrellado (ilustrativo)
-const CALOR = { azul: 1, sopla: 0.5, luminosa: 0.35 };
-const calor = () => (E.volumen_del_vaso > 0 && !E.vaso_estrellado ? CALOR[E.tipo_de_flama] || 0 : 0);
-const calentando = () => calor() > 0;
-const hayFlama = () => !!CALOR[E.tipo_de_flama];
+const hayFlama = () => ["azul", "sopla", "luminosa"].includes(E.tipo_de_flama);
+const calentando = () => hayFlama() && E.volumen_del_vaso > 0 && !E.vaso_estrellado;
 const hirviendo = () => calentando() && E.temperatura_del_agua >= E.ebullicion - 0.05;
 
 // ---------------------------------------------------------------- escena
@@ -282,10 +280,12 @@ function prepararModelos(gs) {
   const zf = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), invisible); zf.position.x = 0.018; zf.userData.nombre = "mechero_cerillo"; partes.mechero_cerillo.add(zf); zonas.push(zf);
   prepararAgua();
   const matH = materialNPR({ name: "hielo_t", userData: { cv_tipo: "vidrio", cv_hex: "EEF7FF" } });
-  for (let i = 0; i < 4; i++) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.014, 0.016), matH); h.rotation.set(0.3 * i, 0.7 * i, 0.2); h.userData = { x: [-0.016, 0.014, -0.004, 0.019][i], z: [0.012, 0.01, -0.017, -0.01][i] }; h.visible = false; escena.add(h); hielos.push(h); }
+  for (let i = 0; i < 26; i++) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.0115, 0.0105, 0.0115), matH), a = i * 2.39996, r = 0.0235 * Math.sqrt((i % 13 + 0.5) / 13); h.rotation.set(0.5 * i, 0.7 * i, 0.3 * i); h.userData = { x: Math.cos(a) * r, z: Math.sin(a) * r, y: i < 13 ? -0.003 : -0.0125 }; h.visible = false; escena.add(h); hielos.push(h); }
   // el mechero como el de verdad (../mechero/quemador.js): llave, collarín, cerillo, flamas y sus errores
   const cajaT = cajaPropia(partes.soporte_tela), obstaculo = { y: cajaT.min.y, tela: cajaT.max.y };   // la flama topa con la tela del anillo
-  MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => E.modo === "normal", obstaculo: () => obstaculo });
+  MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => E.modo === "normal", obstaculo: () => obstaculo,
+    mesa: (OL) => (AGUA = crearAgua(OL, { get altitud_m() { return aqui().altitud_m; }, aire_C: E.ambiente })) });
+  AGUA.poner([0, telaY, 0]);
   prepararMandos();
 }
 
@@ -422,28 +422,21 @@ function actualizarModelo(t) {
   // el mechero (palanca, collarín, flamas, cerillo, gas) y el agua (burbujas, vapor, menisco)
   MQ.dibujar(t); GIROS.pintar(partes);
   actualizarAgua(t, sup);
-  hielos.forEach((h, i) => { h.visible = E.hielo > 0 && E.volumen_del_vaso > 0 && i < Math.ceil(E.hielo / 0.75); h.position.set(h.userData.x, sup - 0.003, h.userData.z); });
+  hielos.forEach((h, i) => { h.visible = E.hielo > 0.2; h.scale.setScalar(Math.cbrt(Math.min(1, E.hielo / HIELO_G))); h.position.set(h.userData.x, sup + h.userData.y * h.scale.y + 0.0006 * Math.sin(t / 700 + i), h.userData.z); });      // todos se hacen chicos a la vez, según lo que queda
 }
 
 // ---------------------------------------------------------------- física: el agua se calienta y la columna la sigue
-let tBulbo = 23, historia = [];
-function pasoAgua(dtMin) {
-  if (E.volumen_del_vaso <= 0) return;
-  let T = E.temperatura_del_agua;
-  if (E.hielo > 0) {                               // mientras haya hielo, el agua se queda en 0 °C
-    E.hielo = Math.max(0, E.hielo - dtMin * (calentando() ? calor() : 0.06));
-    T = 0;
-  } else if (calentando()) T = Math.min(E.ebullicion, 110 - (110 - T) * Math.exp(-dtMin * calor() / 5));
-  else T = E.ambiente + (T - E.ambiente) * Math.exp(-dtMin / 25);
-  E.temperatura_del_agua = T;
-  // hirviendo, el agua se va en vapor y el nivel baja (EVAPORA mL/min con la flama azul; cifra ilustrativa: verificar)
-  if (calentando() && E.hielo <= 0 && T >= E.ebullicion - 0.01) {
-    const antes = E.volumen_del_vaso;
-    E.volumen_del_vaso = Math.max(0, antes - EVAPORA * calor() * dtMin);
-    if (antes > 60 && E.volumen_del_vaso <= 60) aviso("Queda poca agua: se está yendo en vapor. Apaga el mechero o sirve más antes de que el vaso se quede seco.");
-  }
+// el agua es de Ollin (agua.js): aquí solo se lee. Lo que marca la columna y cuánto tarda, todavía de la página
+let tBulbo = 23, historia = [], AGUA = null, tMovio = -1e9;
+const HIELO_G = 100;
+function leerAgua() {
+  const v = AGUA.ver(), antes = E.volumen_del_vaso;
+  E.volumen_del_vaso = v.nivel_mL < 0.5 ? 0 : v.nivel_mL; E.hielo = v.hielo_g;
+  E.temperatura_del_agua = E.volumen_del_vaso <= 0 ? E.ambiente : v.hierve ? E.ebullicion : Math.min(v.temperatura_liquido_C, E.ebullicion);      // hirviendo es el mismo número, redondeado a décimas
+  if (calentando() && antes > 60 && E.volumen_del_vaso <= 60) aviso("Queda poca agua: se está yendo en vapor. Apaga el mechero o sirve más antes de que el vaso se quede seco.");
 }
-const EVAPORA = 8;
+/** un vaso limpio con esto dentro */
+function ponerAgua(mL, C, hielo_g = 0) { AGUA.llenar({ agua_g: Math.max(0, mL - hielo_g), hielo_g, temperatura_C: C }); E.volumen_del_vaso = 0; leerAgua(); }
 function objetivoBulbo() {
   const aire = E.ambiente;
   if (E.dedo_en_bulbo) return DEDO_C;
@@ -458,9 +451,10 @@ function fisica(dt, t) {
   if (pausa) return false;
   const h = dt / 1000, antes = E.real, aguaAntes = E.temperatura_del_agua;
   pasoVaso(h);
-  const segPorMin = calentando() && !leyendo() ? SEG_POR_MIN : 60;   // el tiempo solo se acelera con la flama
-  if (calentando()) E.minuto += h / segPorMin;
-  pasoAgua(h / segPorMin);
+  AGUA.aprisa(calentando() && !leyendo());          // el tiempo solo se acelera con la flama
+  AGUA.revolver(inmersion() > 0 && t - tMovio < 700 ? 1 : 0);
+  if (calentando()) E.minuto += MQ.dtMundo() / 60;
+  leerAgua();
   const obj = objetivoBulbo();
   tBulbo = obj; E.temperatura_del_bulbo = obj;
   E.real += (obj - E.real) * (1 - Math.pow(0.5, h / MEDIA_VIDA));
@@ -484,7 +478,7 @@ function esperarMinuto() {
   if (E.volumen_del_vaso <= 0) { aviso("El vaso está vacío: sirve agua primero."); return; }
   if (!calentando() && E.minuto === 0) { aviso("Enciende el mechero: la tabla cuenta desde que se enciende."); return; }
   const m0 = Math.floor(E.minuto);
-  pasoAgua(m0 + 1 - E.minuto); E.minuto = m0 + 1;
+  AGUA.saltar((m0 + 1 - E.minuto) * 60); leerAgua(); E.minuto = m0 + 1;
   tocoAlgo(); S.suena("minuto.marca");
 }
 
@@ -544,7 +538,7 @@ function ponerAlto(mm) {
   const v = +mm.toFixed(1), i0 = inmersion();
   if (v === E.alto) return;
   if (Math.floor(v / 5) !== Math.floor(E.alto / 5)) S.suena("pinza.diente", { fuerza: 0.3 });
-  E.alto = v; tocoAlgo();
+  E.alto = v; tMovio = performance.now(); tocoAlgo();
   if (i0 <= 0 && inmersion() > 0) S.suena("termometro.sumerge", { fuerza: 0.4 });   // el bulbo entra al agua
 }
 function ponerOjos(mm) { E.ojosMeta = null; E.ojos = Math.round(mm * 10) / 10; tocoAlgo(); }
@@ -575,15 +569,14 @@ function servir(mL = 50, temp = AGUA_LLAVE) {
   if (E.vaso_estrellado) { aviso("Está estrellado: no lo uses. Pon otro vaso en «Vaso»."); return; }
   if (E.volumen_del_vaso >= 250) { aviso("Ya tiene 250 mL: con más se derrama al hervir."); return; }
   const v = Math.min(250, E.volumen_del_vaso + mL), dentro = v - E.volumen_del_vaso;
-  E.temperatura_del_agua = E.volumen_del_vaso > 0 ? (E.temperatura_del_agua * E.volumen_del_vaso + temp * dentro) / v : temp;
-  E.volumen_del_vaso = v; S.suena("agua.sirve"); vibrar(8); tocoAlgo();
+  AGUA.servir(dentro, temp); leerAgua(); S.suena("agua.sirve"); vibrar(8); tocoAlgo();
 }
 function llenar(tipo) {                            // la lista «Vaso»: vaciar, o 200 mL de la llave, tibia o con hielo
   if (hayFlama()) { aviso("Apaga el mechero antes de cambiar el agua."); return; }
+  if (E.llave > 0) { aviso("Cierra la llave del gas antes de cambiar el vaso."); return; }
   E.vaso_estrellado = false; E.hollin = false; tHollin = 0;   // cambiar el agua es poner un vaso limpio
   curvaGuardada = false; E.anotaciones = []; E.minAnotado = -1; E.minuto = 0; E.lecturas_anotadas = 0; E.lecturas_en_ebullicion = 0;
-  if (tipo === "vaciar") { E.volumen_del_vaso = 0; E.hielo = 0; E.temperatura_del_agua = E.ambiente; }
-  else { E.volumen_del_vaso = 200; E.temperatura_del_agua = TEMPS[tipo]; E.hielo = tipo === "hielo" ? 3 : 0; }
+  if (tipo === "vaciar") ponerAgua(0, E.ambiente); else ponerAgua(200, TEMPS[tipo], tipo === "hielo" ? HIELO_G : 0);
   S.suena("vaso.cambia"); tocoAlgo();
 }
 // «Controles alternativos» (y pruebas): encender completo (cerillo, gas y aire → azul) o apagar; con la mano se hace en el 3D
@@ -650,10 +643,11 @@ function empezarDe(arr) {
   traslado = null; rodar = null;
   const { nota, inmersion_mm, temperaturas, ...a } = arr || {};
   Object.assign(E, base(), a);
+  const mL = E.volumen_del_vaso, C = E.temperatura_del_agua;
+  MQ?.reiniciar(E); sincronizarMechero(); if (AGUA) ponerAgua(mL, C, E.hielo);
   if (inmersion_mm !== undefined) E.alto = inmersion_mm > 0 ? +(aguaMm() - inmersion_mm).toFixed(1) : ALTO_MAX;
   E.real = E.temperatura_del_bulbo = tBulbo = objetivoBulbo(); historia = [];
   tHollin = E.hollin ? 0.5 : 0; tVacio = 0;
-  MQ?.reiniciar(E); sincronizarMechero();
   for (const e of ERRORES) e.activo = false;
 }
 function sincronizarMechero() { if (MQ) for (const k of Object.keys(MECHERO0)) E[k] = MQ.Q[k]; }
@@ -720,7 +714,7 @@ function prepararKit() {
     empezar() {
       if (GUIAME.G.activa) abrirGuia(false);
       empezarDe(RETO.arranque);
-      if (RETO.temperaturas) { E.temperatura_del_agua = RETO.temperaturas[0]; E.real = E.temperatura_del_bulbo = tBulbo = objetivoBulbo(); historia = []; }
+      if (RETO.temperaturas) { ponerAgua(200, RETO.temperaturas[0]); E.real = E.temperatura_del_bulbo = tBulbo = objetivoBulbo(); historia = []; }
       if (E.modo === "normal") irA("completa");
       cambio();
     },
@@ -761,7 +755,7 @@ function revisarReto(s, { bloqueo = null, v = null, avisar: av = false } = {}) {
     E.lecturas_bien++;
     if (E.lecturas_bien >= RETO.temperaturas.length) { const c = falta(); fin(!c, c); return; }
     E.respondio = false;                           // la lectura ya se tomó: mover los ojos ya no es leer de lado
-    E.temperatura_del_agua = RETO.temperaturas[E.lecturas_bien]; E.real = E.temperatura_del_bulbo = tBulbo = objetivoBulbo(); historia = []; E.ojos = 80;
+    ponerAgua(200, RETO.temperaturas[E.lecturas_bien]); E.real = E.temperatura_del_bulbo = tBulbo = objetivoBulbo(); historia = []; E.ojos = 80;
     aviso(`Bien. Siguiente vaso (${E.lecturas_bien + 1} de 3): los ojos vuelven arriba.`);
     return;
   }
@@ -1036,7 +1030,7 @@ function abrirCajon(v = true) {
     boton("vaciar", "Vaciar el vaso", "Tira el agua y empieza otra tabla.", E.volumen_del_vaso === 0, () => llenar("vaciar")),
     boton("llave", `${M.ambiente.nombre} (200 mL)`, "La de todos los días: ¿a cuánto estará?", false, () => llenar("llave")),
     boton("tibia", `${M.tibia.nombre} (200 mL)`, "Para practicar la lectura.", false, () => llenar("tibia")),
-    boton("hielo", `${M.hielo.nombre} (200 mL)`, "Con flama: ¿sube la temperatura mientras se funde?", false, () => llenar("hielo")),
+    boton("hielo", `${M.hielo.nombre} (200 mL)`, "Con flama: ¿cuánto sube mientras queda hielo?", false, () => llenar("hielo")),
   );
   $("cajon-cerrar").focus();
 }
@@ -1060,7 +1054,7 @@ function textoDonde(s) {
   return s.inmersion_mm > 0 ? `${Math.round(s.inmersion_mm)} mm dentro del agua` : "En la pinza, fuera del agua";
 }
 function sincronizarUI(s) {
-  $("estado").textContent = `${textoDonde(s)} · marca ${s.lectura.toFixed(1)} °C${s.calentando ? ` · min ${Math.floor(E.minuto)}` : ""}`;
+  $("estado").textContent = `${textoDonde(s)} · marca\u00a0${s.lectura.toFixed(1)}\u00a0°C${s.calentando ? ` · min ${Math.floor(E.minuto)}` : ""}`;
   $("b-laminilla").textContent = `Vaso: ${Math.round(E.volumen_del_vaso)} mL${E.hielo > 0 ? " con hielo" : ""}`;
   $("t-altura-txt").textContent = s.toca === "fondo" ? "Toca el fondo" : s.inmersion_mm > 0 ? `${Math.round(s.inmersion_mm)} mm dentro` : "Fuera del agua";
   document.querySelector(".t-altura").hidden = E.sujeto !== "pinza" || E.modo !== "normal";
@@ -1099,7 +1093,7 @@ function cuadro(t) {
   // la cámara nunca baja de la mesa (mono de A, 17 dic: con dos y tres dedos llegó a quedar abajo de la mesa)
   if (camara.position.y < 0.01) { ponerCamara({ p: camara.position.clone().setY(0.01), t: controles.target }); sucio = true; }
   if (traslado || rodar) sucio = true;
-  if (L && fisica(dt, t)) sucio = true;
+  if (L && AGUA && fisica(dt, t)) sucio = true;
   if (!sucio) return;
   sucio = false;
   const s = estado();
@@ -1318,7 +1312,7 @@ window.__termometro = {
     return { id: g.id, c: g.control, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
   },
   maitl: () => ({ alto: CT.estado("alto"), ojos: CT.estado("ojos"), revisar: CT.revisar(), mechero: GIROS?.maitl() }),
-  listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
+  agua: () => AGUA.ver(), listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
   camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
