@@ -39,7 +39,7 @@ export async function crearMisManos({ renderer, cargador, calidad, quieto = fals
     for (const m of manos) {
       const l = m.s; let ajuste = 15, gira = 0;
       if (mira) {      // primero me veo las manos: suben, se voltean, se cierran y se abren
-        const u = Math.min(1, s / 0.7), palma = s >= 1.15 && s < 2.1, cx = P.vista.ox + l * (Math.min(P.W * 0.25, 190) + (palma ? 3 : -5.2) * TAMANO * P.k),      // se coloca por la palma: se corre para que la mano gire en su lugar
+        const u = Math.min(1, s / 0.7), palma = s >= 1.15 && s < 2.1, cx = P.vista.ox + l * (Math.min(P.W * 0.25, 190) + (palma ? 3 : -4.4) * TAMANO * P.k),      // se coloca por la palma: se corre para que la mano gire en su lugar
            cy = P.vista.oy + (P.vista.abajo - P.vista.arriba) * 0.14; enMundo(cx, cy, 0.02, meta); if (u < 0.05) meta.y -= 0.25; meta.y += 0.003 * Math.sin(s * 2.4 + l);
         de.set(0.34 * l, -0.93, 0.12); gira = l * (palma ? Math.PI * 0.9 : -0.25); postura(m, s > 2.15 && s < 2.5 ? "apretar" : "base");
       } else if (l > 0) {      // la derecha, con el hilo; cuando ya se hundió, se quita
