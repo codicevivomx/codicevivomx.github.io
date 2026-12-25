@@ -57,7 +57,8 @@ ws.addEventListener("message", (e) => {
 });
 const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const evalua = async (expr) => {
-  const r = (await cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true })).result;
+  let t; const tope = new Promise((_, mal) => { t = setTimeout(() => mal(new Error("sin respuesta en 60 s: " + expr.slice(0, 120))), 60e3); });      // una promesa que nunca acaba gastaba el turno entero
+  const r = (await Promise.race([cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }), tope]).finally(() => clearTimeout(t))).result;
   if (r.exceptionDetails) throw new Error(expr.slice(0, 80) + " → " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
   return r.result.value;
 };
@@ -416,6 +417,7 @@ if (va("monedas")) {
   await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio
   await evalua("document.getElementById('empezar').click()");
   await TLA.misterio("misterio");
+  await evalua("__balanza.cuaderno().paginas().then(() => true)");      // que el cuaderno acabe de crear su base: al irse a medias, la página siguiente no podía abrirla
   await cel();
   await evalua("__balanza.elegirPractica('monedas'); __balanza.abrirGuia(true); true"); await w(1200);
   await TLA.predice("diez_pesos", 0);
