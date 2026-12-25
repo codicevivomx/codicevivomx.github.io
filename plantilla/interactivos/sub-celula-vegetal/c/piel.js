@@ -42,9 +42,9 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
   function vista(a = acerca) {
     const A = E.capas["base-accion"], e = a * a * (3 - 2 * a);
     const w = E.ancho * Math.pow(A.w / E.ancho, e), k = (E.ancho - w) / (E.ancho - A.w || 1);
-    // la mesa siempre llena su lugar. Muy ancha (PC con los botones abiertos): se conserva 80 % de la altura del render y sobra mesa a los lados;
+    // la mesa siempre llena su lugar. Muy ancha (PC con los botones abiertos): se conserva 80 % de la altura del render y sobra mesa a los lados; de cerca, el 100 %: arriba va el bulbo del gotero;
     // más alta que el render: manda la altura y se recorta a la derecha
-    const h = w * E.alto / E.ancho, s = Math.max(H / h, W / H > 1.71 ? Math.min(W / w, H / (0.8 * h)) : W / w), lado = W / s - w;
+    const h = w * E.alto / E.ancho, s = Math.max(H / h, W / H > 1.71 ? Math.min(W / w, H / ((0.8 + 0.2 * e) * h)) : W / w), lado = W / s - w;
     const sobra = Math.max(0, h - H / s);                             // mesa menos alta que el render: se recorta arriba (el tubo), no la orilla donde están los frascos y el papel
     return { x: A.x * k - (lado > 0 ? lado / 2 : lado * 0.5 * e), y: A.y * k + sobra * (1 - 0.35 * e), s };           // px de pantalla = (px del render − x, y) · s
   }
