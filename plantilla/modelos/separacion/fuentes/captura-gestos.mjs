@@ -59,7 +59,7 @@ await cdp("Runtime.enable"); await cdp("Page.enable");
 await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage.clear(); } catch {}" });
 await cdp("Emulation.setDeviceMetricsOverride", { width: AN, height: AL, deviceScaleFactor: 3, mobile: true });
 await cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/separacion/index.html?captura=1` });
+await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/separacion/index.html?captura=1${process.env.CALIDAD ? `&calidad=${process.env.CALIDAD}` : ""}` });
 for (let i = 0; i < 80; i++) { if (await evalua("!!window.__separacion && __separacion.listo()").catch(() => false)) break; await w(400); }
 await w(1500);
 
@@ -307,9 +307,9 @@ if (va("collarin")) {
 // ---------------------------------------------------------------- pellizcar · las pinzas y la cápsula
 if (va("pinzas")) {
   await reinicia({ tela: "tripie", capsula: "tripie" }); await PON("C", { caliente: 90, sal: 9.4 }); await vista("pinzas");
-  { const a = await PC("pinzas"), b = await P("borde"); await D.baja(0, a.x, a.y); await w(50); await D.linea(0, a, b, 16); await D.sube(600); }
+  { const a = await PC("pinzas"), b = await P("borde"); await D.baja(0, a.x, a.y); await w(50); const m = { x: a.x + (b.x - a.x) * 0.7, y: a.y + (b.y - a.y) * 0.7 }; await D.linea(0, a, m, 11); await w(300); await foto("gesto-9-pinzas-acercar"); await D.linea(0, m, b, 5); await D.sube(600); }
   anota("pinzas · arrastrarlas a la cápsula las deja abiertas en el borde (todavía no la sujetan)", (await E("pinzas")) === "junto", { pinzas: await E("pinzas") });
-  { const m = await S("pinzasMide()"); anota("pinzas · junto: la punta llega al borde de la cápsula y están abiertas", m.mm < 6 && m.abre > 0.1, m); }
+  { const m = await S("pinzasMide()"); anota("pinzas · junto: la punta llega al borde de la cápsula y están abiertas", m.mm < 8 && m.abre > 0.1 && m.a[0] !== null && m.b[0] !== null, m); }
   await foto("gesto-9-pinzas-junto"); await vista("llevar");
   { const c = await P("centro_capsula"); await D.baja(0, c.x - 20, c.y); await w(1200); await D.sube(); }
   anota("pinzas · un solo dedo no aprieta (y la cápsula caliente no se rompe: dice cómo)", (await E("pinzas")) === "junto" && (await E("capsula")) === "tripie" && /dos dedos/.test(await aviso()), { aviso: await aviso() });
@@ -319,7 +319,8 @@ if (va("pinzas")) {
     let ag = await D.pellizcar(c, { d0: 100, d1: 50 });
     const pz = await S("pellizco()");
     anota("pinzas · cerrar dos dedos sobre la cápsula la toma firme (clic: vibra)", (await E("pinzas")) === "en_capsula" && pz.agarre === "firme" && !(await E("agarre_flojo")) && (await vib()) > v0, { pz });
-    { const m = await S("pinzasMide()"); anota("pinzas · apretadas: la punta sigue en el borde y están cerradas", m.mm < 6 && m.abre === 0, m); }
+    { const m = await S("pinzasMide()"); const [den, fue] = m.a[0] < m.b[0] ? [m.a, m.b] : [m.b, m.a];
+      anota("pinzas · apretadas: una punta por dentro y otra por fuera, pegadas a la pared sin atravesarla", m.abre < 0.1 && den[1] <= 37.7 && den[1] > 34 && fue[0] >= 39.8 && fue[0] < 43, m); }
     await foto("gesto-9-pinzas-apretadas");
     const z = await P("azulejo");
     ag = await D.llevarPellizco(ag, z, { pasos: 18 });
@@ -340,15 +341,16 @@ if (va("pinzas")) {
     await evalua("document.getElementById('aviso-cerrar')?.click()"); }
   // poca presión: agarre flojo, y al llevarla se resbala
   await reinicia({ tela: "tripie", capsula: "tripie", pinzas: "junto" }); await vista("llevar");
+  let dijo = "";
   await grabar("gesto-9-pinzas-flojas", async () => {
     const c = await P("centro_capsula");
     let ag = await D.pellizcar(c, { d0: 100, d1: 80 });
     const pz = await S("pellizco()");
     anota("pinzas · con poca presión el agarre queda flojo (y avisa)", pz.agarre === "flojo" && (await E("agarre_flojo")) && /flojo/i.test(await aviso()), { pz, aviso: await aviso() });
     ag = await D.llevarPellizco(ag, await P("azulejo"), { pasos: 18 });
-    await w(300); await foto("gesto-9-pinzas-flojas"); await D.sube();
+    await w(300); dijo = await aviso(); await foto("gesto-9-pinzas-flojas"); await D.sube();      // se lee aquí: al terminar el video ya se cerró solo
   });
-  anota("pinzas · flojas, al llevarla la cápsula se resbala, se rompe y se cuenta", (await E("capsula")) === "rota" && (await errores("agarre_flojo")) === 1 && /resbaló/.test(await aviso()), { capsula: await E("capsula"), aviso: await aviso(), errores: (await S("sesion()")).errores });
+  anota("pinzas · flojas, al llevarla la cápsula se resbala, se rompe y se cuenta", (await E("capsula")) === "rota" && (await errores("agarre_flojo")) === 1 && /resbaló/.test(dijo), { capsula: await E("capsula"), aviso: dijo, errores: (await S("sesion()")).errores });
 }
 
 // ---------------------------------------------------------------- los «Controles alternativos» siguen funcionando

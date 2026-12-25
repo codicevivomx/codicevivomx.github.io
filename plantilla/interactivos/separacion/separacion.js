@@ -771,10 +771,14 @@ function colocarTodo(dt = 0) {
   const pin = raices.pinzas;
   if (E.pinzas === "en_capsula" || E.pinzas === "junto") {
     // junto: abiertas, con las puntas en el borde; en_capsula: cerradas sobre él (flojas, a medio cerrar)
-    abrirPinzas(E.pinzas === "junto" ? 0.14 : E.agarre_flojo ? 0.05 : 0);
-    pin.rotation.set(0, Math.atan2(DIR_PINZAS.z, -DIR_PINZAS.x), E.pinzas === "junto" ? -0.04 : -0.12);      // las puntas (+x) hacia la cápsula; los aros, hacia el alumno
-    pin.position.copy(bordeCapsula()).sub(V3(PINZAS_PUNTA, 0, 0).applyEuler(pin.rotation));
-  } else if (arrastre?.control === "pinzas" && arrastre.punto) { pin.position.copy(arrastre.punto).add(V3(0.085, 0, 0)); pin.rotation.set(0, Math.PI, 0); abrirPinzas(0); }
+    abrirPinzas(E.pinzas === "junto" ? 0.14 : TOMA.abre + (E.agarre_flojo ? 0.05 : 0));
+    pin.quaternion.copy(TOMA.q); pin.position.copy(sitioPinzas());
+  } else if (arrastre?.control === "pinzas" && arrastre.punto) {
+    // al acercarse a la cápsula se van parando y abriendo: así llegan a su lugar sin brincar
+    const p = arrastre.punto, k = suave(limitar(1 - (Math.hypot(p.x - cap.position.x, p.z - cap.position.z) - 0.06) / 0.1, 0, 1));
+    pin.rotation.set(0, Math.PI, 0); pin.quaternion.slerp(TOMA.q, k);
+    pin.position.copy(p).add(V3(0.085, 0, 0)).lerp(sitioPinzas(), k); abrirPinzas(0.14 * k);
+  }
   else { pin.position.copy(LUGAR.pinzas); pin.rotation.set(0, Math.PI, 0); abrirPinzas(0); }
   // contenidos
   const suelta = E.sal_suelta_g;
@@ -1305,10 +1309,24 @@ function puntoEnPlano(ev, y) { rayo(ev); planoArr.set(V3(0, 1, 0), -y); return r
 function mPorPxVertical(p) { const a = aPantalla(p), b = aPantalla(p.clone().add(V3(0, 0.05, 0))); return 0.05 / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)); }
 function cercaDe(ev, mundo, px) { const p = aPantalla(mundo); return Math.hypot(ev.clientX - p.x, ev.clientY - p.y) <= px; }
 const DIR_PINZAS = V3(0.4, 0, 0.917);
-// medido en pinzas.glb (25 dic): la punta está a 85 mm del remache y entra 4 mm por el borde; los aros, a 140 mm. Con 120 y 110 las
-// puntas quedaban abajo del borde, sin tocar la cápsula, y la mano afuera de los aros
-const PINZAS_PUNTA = 0.081, PINZAS_AROS = -0.1405;
+// medido en pinzas.glb (25 dic): la punta está a 85 mm del remache y los aros a 140 mm
+const PINZAS_PUNTA = 0.085, PINZAS_AROS = -0.1405;
+// como las toma de verdad (y como en modelos/pinzas/fuentes/pinzas.py): una punta por dentro de la cápsula y la otra por fuera, 4 mm
+// abajo del borde, con los aros hacia arriba y hacia el alumno. Acostadas, las dos puntas quedaban por fuera y no apretaban nada
+const TOMA = (() => {
+  const s = Math.sin(0.7), c = Math.cos(0.7), t = 0.00125, h = 0.002, d = DIR_PINZAS;    // 40° de ladeo; medios: pared de 2.5 mm y agarre de 4 mm
+  const x = V3(-s * d.x, -c, -s * d.z), z = V3(c * d.x, -s, c * d.z), y = z.clone().cross(x);
+  const punta = c * h + s * t, dentro = c * t + s * h, fuera = (t + s * punta) / c;       // lo que ocupa la pared a cada lado del eje de las pinzas
+  return { q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), abre: (dentro + fuera - 0.0002) / PINZAS_PUNTA,   // cerradas ya dejan 0.6 mm; 0.4 de holgura
+    remache: V3().addScaledVector(d, 0.04 - t).add(V3(0, 0.03 - h, 0)).addScaledVector(z, (fuera - dentro) / 2).addScaledVector(x, punta - PINZAS_PUNTA).addScaledVector(y, -0.0014) };
+})();
+const sitioPinzas = () => TOMA.remache.clone().add(raices.capsula.position);
 function abrirPinzas(t) { if (partes.pinzas_brazo_a) { partes.pinzas_brazo_a.rotation.y = -t / 2; partes.pinzas_brazo_b.rotation.y = t / 2; } }   // como en el mechero
+function puntaRadio(l) {              // (pruebas) mm del eje de la cápsula a cada lado de la punta
+  const v = V3(), o0 = raices.capsula.position, r = [Infinity, -Infinity];
+  partes["pinzas_brazo_" + l].traverse((/** @type {any} */ o) => { if (!o.isMesh || o.material?.visible === false) return; const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).sub(o0); if (v.y < 0.03) { const d = Math.hypot(v.x, v.z) * 1000; r[0] = Math.min(r[0], d); r[1] = Math.max(r[1], d); } } });
+  return r.map((n) => +n.toFixed(1));
+}
 function bordeCapsula() {           // el punto del borde de la cápsula más cercano a las pinzas (de frente a la derecha)
   return raices.capsula.position.clone().addScaledVector(DIR_PINZAS, 0.039).add(V3(0, 0.03, 0));
 }
@@ -2126,9 +2144,9 @@ window.__separacion = {
   raspar: () => ({ hecho: CERILLO.RASPA.hecho, vMax: +CERILLO.RASPA.vMax.toFixed(2), vLija: +CERILLO.RASPA.vLija.toFixed(2), fase: CERILLO.CER.fase }), giros: () => ({ gas: { tope: GIROS.gas.tope, girado: Math.round(GIROS.gas.girado) }, aire: { tope: GIROS.aire.tope, girado: Math.round(GIROS.aire.girado) } }),
   vibraciones: () => (window.__vibraciones || []).length,
   ultimoGesto: () => ULTIMO,
-  // de la punta de las pinzas al borde de la cápsula (mm) y cuánto están abiertas (rad)
+  // de la punta de las pinzas al borde de la cápsula (mm), cuánto están abiertas (rad) y entre qué radios queda cada punta abajo del borde (la pared va de 37.5 a 40)
   pinzasMide: () => { const v = V3(), p = raices.pinzas; p.updateMatrixWorld(true); let x = -Infinity; for (const n of ["pinzas_brazo_a", "pinzas_brazo_b"]) partes[n].traverse((/** @type {any} */ o) => { if (!o.isMesh || o.material?.visible === false) return; const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); const l = p.worldToLocal(v.clone()).x; if (l > x) x = l; } });
-    return { mm: +(p.localToWorld(V3(x, 0.0014, 0)).distanceTo(bordeCapsula()) * 1000).toFixed(1), abre: +(partes.pinzas_brazo_b.rotation.y * 2).toFixed(3) }; },
+    return { mm: +(p.localToWorld(V3(x, 0.0014, 0)).distanceTo(bordeCapsula()) * 1000).toFixed(1), abre: +(partes.pinzas_brazo_b.rotation.y * 2).toFixed(3), a: puntaRadio("a"), b: puntaRadio("b") }; },
   gesto: () => gesto && { control: gesto.control || null, conocer: !!gesto.conocer, id: gesto.id },
   orbita: () => ({ enabled: controles.enabled, punteros: controles._pointers?.length ?? null, estado: controles.state ?? controles._state ?? null }),
   liquidos: () => Object.fromEntries(Object.entries({ A: LA, B: LB, P: LP, C: LC }).map(([k, q]) => [k, { v: +q.volumen.toFixed(2), cap: +q.cap.toFixed(2), total: +q.total.toFixed(1), inc: +q.inclinacion.toFixed(2) }])),
