@@ -13,6 +13,8 @@
   Ajolote aprobado con detalles: no cambiar su forma ni el ángulo. Aprobados los cuatro textos de las preguntas de la célula y su etapa 2, que no detiene la muestra. No rehacer el cruce del agua, los troncos, los peces ni el fondo.
 - **Salir:** F pone el botón; cada pieza avisa con `kit/cierre.js` (1.0.0, escrito por B; lo revisa y une D, que lo conecta en el molde).
 
+- **25 dic, tarde:** 1) franja y punto azul, primero; 2) la prueba chica de la sal sobre la foto real; 3) la página puede subir sola al ocular al salir la comparación (una vez, suave, nunca con el dedo puesto). La propuesta de la mesa está en `Documents\amoxtli-reunion\mesa-celula`. Después: medir el arranque de 2.4 s + 0.6 s al primer toque de `#b-haz` en «Entrar a la célula» (lo reportó F). El celular acostado y el ocular a medias a 433 no se tocan hasta que Gato decida.
+
 ## Estado por rama
 Aprobado por Gato: solo el estilo «vivo» y la luz del canal. Lo demás está sin aprobar.
 
@@ -23,7 +25,11 @@ Aprobado por Gato: solo el estilo «vivo» y la luz del canal. Lo demás está s
 | Estereoscopio | `conectar/estereoscopio` · `81e4b007` | En verde a 433 antes de la base nueva | Repetir su prueba en la base nueva. El título se encima en «Luces» |
 | Entrar a la célula | Etapa 1: `unidades/entrar-celula` · `2ba2b1ea`. Etapa 2: `unidades/entrar-celula-2` · `a257a190` | Las dos, completas en Chrome a 360, 433, 1366 y 1920. Etapa 1 y etapa 2 enviadas a F el 25 dic: la 2 reemplaza a la 1; si la muestra sale antes, sale con la 1. Gato aprobó el final con tres arreglos, ya hechos: pepino dibujado, fotos que llenan su cuadro y franja sin quedarse vacía | Que Gato vea los tres arreglos. Un cel de verdad. Tlahcuilo no entra (de acuerdo Gato). Lo profundo de la célula es supuesto |
 | El canal | `prototipos/b-el-canal-motores` y `prototipos/b-el-canal` · `e000204a` (las dos iguales) | Prueba completa en Chrome a 360, 433, 1366 y 1920 sin fallas ni avisos. Enviado a F el 24 dic. Gato aprobó el ajolote (no se cambia más) y la pregunta, y el 25 dic los troncos | Un cel de verdad («atrás» ya pasó). El color de las branquias es supuesto |
-| Mesa de célula y paramecio en PC | `conectar/sub-paramecio` · `bff3040f` | A 1366 y 1920 con los botones abiertos cabe todo sin desplazar, también en «Modo clase» a 1366 × 768 (ahí la letra de la mesa y del pie baja mientras los botones están abiertos) | Gato todavía no la aprueba: no se une |
+| Mesa de célula y paramecio | En `integracion/ronda-4` · `592ab1d7` (unida por D) | Gato aprobó solo el **acomodo** (25 dic) | El aspecto, sin aprobar |
+| Punto azul de la mesa | `conectar/mesa-letreros` · `b24ca909` | Visto en 7 pantallas: ya no tapa letreros. D lo compara contra lo de hoy antes de subirlo | Lo que diga D |
+| Corte entre lo negro y la mesa | `conectar/mesa-aspecto` · `397944b5` | Visto antes de juntarlo con lo del punto azul; juntos, sin ver | Que Gato apruebe el aspecto. No unir |
+| La página sube al ocular | `conectar/celula-sube-ocular` | 360 y 433 bien, menos un caso: 360 con letra grande y botones cerrados, la tarjeta tapa 21 px del ocular. Propuesto: esconder el título mientras esa tarjeta esté abierta | Que Gato decida. No unir |
+| Sal sobre la foto real | `prueba/sal-sobre-foto` (`entrar-celula/sal-foto/`, con su `LEEME.md`) | Prueba chica, **una sola vuelta**; no aprueba la dirección. Foto CC BY 4.0: se puede modificar con crédito. La foto ya es de células en plasmólisis. Existe un video real CC0 (Gabe Classon) | Que Gato la vea |
 
 Rendimiento sin medir en todas. El 0.1 mm sigue en «verificar».
 **Base:** `integracion/ronda-4` (la lleva D). **Tlacuache y brasa:** en ninguna pieza de B.
