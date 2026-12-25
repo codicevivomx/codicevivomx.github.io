@@ -34,7 +34,7 @@ import { indiceSustancias, colorDePH, mezclarColores } from "../kit/mezcla.js";
 import { crearMezclas, phDeTira } from "./mezclas.js";
 import { dibujarCarta, geometria, campoMasCercano, mezclarHex, NOMBRE_COLOR } from "./carta.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
-import { contexto2d, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearTlahcuilo } from "../kit/tlahcuilo.js";
 import { leer as ajuste } from "../kit/ajustes.js";
 import { conTintaLimpia } from "../separacion/tinta-deluxe.js";
@@ -884,16 +884,15 @@ let TL = null, C = null;
 const GUARDA = !CAPTURA || new URLSearchParams(location.search).has("cuaderno"), hallados = new Set();
 function hallar(id, extra) { if (!GUARDA || !C || hallados.has(id)) return; hallados.add(id); C.hallazgo(id, extra()); }
 const gotas = (/** @type {number} */ n) => `${n} ${n === 1 ? "gota" : "gotas"}`;
-/** la foto del vaso chico, recortada; va justo después de pintar, en el mismo cuadro */
+/** la foto del vaso chico: el cuaderno la recorta alrededor de él; va justo después de pintar, en el mismo cuadro */
 function fotoVaso() {
-  const l = renderer.domElement, r = l.getBoundingClientRect(), k = l.width / r.width, p = aPantalla(new THREE.Vector3(VASO.x, VASO.alto * 0.6, VASO.z)), q = aPantalla(new THREE.Vector3(VASO.x + 0.045, VASO.alto * 0.6, VASO.z));
-  const lado = Math.min(l.width, l.height, Math.hypot(p.x - q.x, p.y - q.y) * 2 * k), c = document.createElement("canvas"); c.width = c.height = 640;
-  contexto2d(c).drawImage(l, limitar((p.x - r.left) * k - lado / 2, 0, l.width - lado), limitar((p.y - r.top) * k - lado / 2, 0, l.height - lado), lado, lado, 0, 0, 640, 640); return c;
+  const l = renderer.domElement, r = l.getBoundingClientRect(), p = aPantalla(new THREE.Vector3(VASO.x, VASO.alto * 0.6, VASO.z)), q = aPantalla(new THREE.Vector3(VASO.x + 0.045, VASO.alto * 0.6, VASO.z));
+  return { imagen: l, centro: [(p.x - r.left) / r.width, (p.y - r.top) / r.height], lado: Math.hypot(p.x - q.x, p.y - q.y) * 2 / Math.min(r.width, r.height) };
 }
 const medidas = () => ORDEN.filter((id) => E.tabla[id]).map((id) => ({ nombre: NOMBRE[id], ph: E.tabla[id].ph }));
 const hallaEscala = () => hallar("escala_en_orden", () => ({ imagen: hojaEscala(CARTA_C.colores, medidas()), alt: "La escala del 1 al 14 con las cinco sustancias en su número", datos: medidas().sort((a, b) => a.ph - b.ph).map((m) => [m.nombre, `pH ${m.ph}`]) }));
 const hallaNeutro = () => hallar("vinagre_neutro", () => ({ imagen: hojaEscala(CARTA_C.colores, [...medidas(), { nombre: "Vaso chico", ph: 7 }]), alt: "La escala del 1 al 14 con el vaso chico en el 7", datos: [["Vinagre", gotas(E.vaso_vinagre_gotas)], ["Bicarbonato", gotas(E.vaso_bicarbonato_gotas)], ["Vaso chico", "pH 7"]] }));
-const hallaBurbujas = () => hallar("burbujas", () => ({ imagen: fotoVaso(), alt: "El vaso chico con burbujas", datos: [["Vinagre", gotas(E.vaso_vinagre_gotas)], ["Bicarbonato", gotas(E.vaso_bicarbonato_gotas)]] }));
+const hallaBurbujas = () => hallar("burbujas", () => ({ ...fotoVaso(), alt: "El vaso chico con burbujas", datos: [["Vinagre", gotas(E.vaso_vinagre_gotas)], ["Bicarbonato", gotas(E.vaso_bicarbonato_gotas)]] }));
 function prepararMotores() {
   C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
   TL = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "ph", cambio,
