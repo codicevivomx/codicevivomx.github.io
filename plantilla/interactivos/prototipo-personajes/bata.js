@@ -17,7 +17,8 @@ function sienta(p, y0, k = 1) { p.y = mezcla(p.y, Math.max(p.y, y0 + (p.y - y0) 
 
 export function crearBata(al, malla, material) {
   const G = malla.geometry, P = G.attributes.position, K = G.attributes.color, J = G.attributes.skinIndex, W = G.attributes.skinWeight, n = P.count, g = new THREE.BufferGeometry(), sale = new Float32Array(n * 3);
-  g.setAttribute("position", new THREE.BufferAttribute(sale, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute("normal", G.attributes.normal.clone()); g.setAttribute("color", K); if (G.attributes.uv) g.setAttribute("uv", G.attributes.uv); g.setAttribute("reposo", P); g.setIndex(G.index);
+  g.setAttribute("position", new THREE.BufferAttribute(sale, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute("color", K); if (G.attributes.uv) g.setAttribute("uv", G.attributes.uv); g.setAttribute("reposo", P); g.setIndex(G.index);
+  // las normales van en Float32: en los 8 bits del modelo, al recalcularlas se redondean a cero y la tela sale gris
   const m = new THREE.Mesh(g, material); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.visible = false; m.userData.alumno = al; al.grupo.add(m);
   const huesos = malla.skeleton.bones.map((b) => b.name);
   // cada punto, una vez: ¿manga o cuerpo?, por dónde va del brazo y en qué ángulo alrededor

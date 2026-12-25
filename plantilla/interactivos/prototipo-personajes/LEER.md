@@ -45,3 +45,17 @@ Detalles que quedan: unas rayitas grises en el faldón de la bata y, en celular,
 Velocidad en esta PC: 199 a 201 cuadros por segundo a 433 y 187 a 201 a 1366×768. No dice nada de un celular sencillo.
 
 En node, sin Chrome: `pruebas/probar-bajada.mjs`. Tiras: `pruebas/captura-personajes.mjs` con `orden-historia.json`, `orden-tornillo.json`, `orden-2.json` u `orden-correcciones.json`.
+
+## Vestirse, 24 dic, noche (sin ver en Chrome)
+
+Lo de esta sección se miró en el visor de `pruebas/` (sin sombras ni luz de verdad), no en Chrome ni en un celular.
+
+- **Lentes:** los descuelga, los toma con las dos manos, se los pone y ajusta la correa. `suelto.js` es la pieza suelta; termina justo donde queda la fija.
+- **Cabello:** se junta, se tuerce o se trenza y se ve la liga. `chongo` se voltea para peinarse de espaldas; `rizos` se pone su banda con las dos manos.
+- **Bata:** normales en `Float32Array`; con las de 8 bits salía gris y plana en Chrome.
+- **Entrar y salir por el ojo:** lo de adentro se asoma por la pupila; ya no hay párpado ni pantalla oscura.
+- **Primera abierta:** tardaba 4 min 47 s en Chrome. La cara se calcula una vez y hay dos versiones de material, no cuatro. **Falta medirlo.**
+
+Pruebas, desde `pruebas/`: `node probar-agarre.mjs <quién> [lentes|pelo]` y `node probar-bata.mjs <quién>`. Topes de agarre: 2 cm de la mano a la pieza, 7 cm de salto por cuadro y 1 cm al fijarse. El de los lentes y la banda empezó en 1.5 cm; se subió a 2 porque la banda llega a 1.9 (los lentes, a 1.3). El contacto se mide hasta 0.22 s después de fijarse; luego la mano ya se abre.
+
+Falta: sonido, calidad ligera, video final y verlo todo en Chrome. Los tres aspectos siguen aquí hasta que Gato elija.

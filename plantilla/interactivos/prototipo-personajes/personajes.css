@@ -2,9 +2,10 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; -webkit-text-size-adjust: 100%; }
 #app { position: fixed; inset: 0; color: #f4f8ff; -webkit-user-select: none; user-select: none; touch-action: none; background: #0a1220; }
-#dentro, #manejo, #fuera, #visor, #parpado { position: absolute; inset: 0; } #manejo, #fuera { pointer-events: none; } #manejo > *, #fuera button { pointer-events: auto; }
-#agua, #marcas, #tres { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } #tres, #marcas, #visor, #parpado, #dice, #fichas { pointer-events: none !important; }
+#dentro, #manejo, #fuera, #visor { position: absolute; inset: 0; } #manejo, #fuera { pointer-events: none; } #manejo > *, #fuera button { pointer-events: auto; }
+#agua, #marcas, #tres { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } #tres, #marcas, #visor, #dice, #fichas { pointer-events: none !important; }
 [hidden] { display: none !important; }
+#manejo, #pie .boton, #toques .cosa { animation: llega .45s ease-out backwards; } @keyframes llega { from { opacity: 0; } }
 
 /* los textos se leen sobre el laboratorio: la orilla se oscurece poco a poco, sin raya */
 #fuera::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#0a1220e0, #0a1220b0 9%, #0a122058 19%, #0a122000 30%, #0a122000 74%, #0a122066 86%, #0a1220d0); pointer-events: none; }
@@ -19,9 +20,7 @@ html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; -we
 #toques .cosa:active span { scale: .94; } @keyframes late { 55%, 100% { box-shadow: 0 0 0 16px #fff0, 0 8px 22px -8px #000; } }
 #carga { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; background: #0a1220; font-weight: 650; font-size: 20px; transition: opacity .5s; } #carga.va { opacity: 0; pointer-events: none; }
 
-/* el ojo: el párpado es del color de la pupila y se abre; el visor es la orilla de los lentes, por dentro */
-@property --abre { syntax: "<number>"; inherits: false; initial-value: 0; }
-#parpado { background: #1c191f; opacity: 0; }
+/* el visor es la orilla de los lentes, por dentro */
 #visor { opacity: 0; box-shadow: inset 0 0 0 10px #bfdcea70, inset 0 0 46px 26px #bfdcea52; border-radius: 30% / 17%; scale: 1.02; } #visor::after { content: ""; position: absolute; left: 50%; bottom: -6%; width: 26%; height: 16%; translate: -50%; border-radius: 50% 50% 0 0; background: #bfdcea40; filter: blur(12px); }
 
 /* adentro: copia de prototipo-probeta/prototipo.css */

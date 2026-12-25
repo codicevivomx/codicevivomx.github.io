@@ -5,13 +5,15 @@ import { pon, MANO } from "../../pagina/actuacion.js";
 import { PERSONAS } from "../../pagina/personas.js";
 import { suave, limitar, ruido, mezcla, azar } from "../../pagina/ritmo.js";
 import { V } from "../../pagina/formas.js";
-import { PERCHERO, GANCHO, GANCHO_BAJO } from "./lugar.js";
+import { PERCHERO, GANCHO, GANCHO_BAJO, GANCHO_LENTES, LENTES_BAJO } from "./lugar.js";
 import { LARGO } from "./bata.js";
 
 const LADOS = [1, -1], de = (l) => (l > 0 ? "i" : "d"), entre = (t, a, b) => suave((t - a) / (b - a)), Y = V(0, 1, 0), PINZA = 0.072, NEUTRO = new THREE.Quaternion();
 /** Los momentos de la bata, en segundos: descolgarla (0 a 2.4), ponérsela (2.4 a 5.2), acomodarla y abrocharla (5.2 a 7.6). */
 const B = { llega: 1.05, sale: 1.5, frente: 2.3, entra1: 2.75, sale1: 3.45, atras: 4.2, entra2: 4.35, sale2: 5.15, hombros: 5.85, botones: [6.05, 6.45, 6.85], fin: 7.6 };
-export const DURA = { pelo: 1.35, bata: B.fin, lentes: 1.35, listo: 0.9 };
+/** Los de los lentes (y la banda): descolgarlos, traerlos al frente, abrir la correa, a la cara, la correa atrás y ajustarla. */
+const C = { llega: 0.80, sale: 1.05, frente: 1.48, abre: 1.70, cara: 2.22, atras: 2.72, fin: 3.45 }, CH = { fin: 3.60 }, TR = { fin: 3.45 };
+export const DURA = { bata: B.fin, lentes: C.fin, listo: 0.9 };
 
 export function crearGestos({ L, quieto, IDS, A, camara0 }) {
   const v = V(), v2 = V(), v3 = V(), v4 = V(), q = new THREE.Quaternion(); let elegido = null;
@@ -95,6 +97,99 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
     E.mece.set(S.mece.x, 0, S.mece.z).applyQuaternion(q.copy(E.giro).invert()); E.cola.copy(S.cola); a.bata.cuadro();
   }
 
+  // ---------------------------------------------------------------- lentes y banda: se descuelgan por la correa, se abren con las dos manos, se apoyan al frente y la correa pasa por atrás
+  const ganchoL = (a, sale = V()) => { sale.set(GANCHO_LENTES.x, (bajo(a) ? LENTES_BAJO : GANCHO_LENTES.y) + 0.012, GANCHO_LENTES.z + 0.004); L.perchero.localToWorld(sale); return a.g.worldToLocal(sale); };
+  const LENTES = { S: V(0.172, 0.757, 0.022), T: V(0, 0.785, -0.196), cuelga: [1.57, 0.50, 0.72], alza: 1.30, corre: V(), baja: 0 }, BANDA = { S: V(0.160, 0.904, 0.086), T: V(0, 0.838, -0.209), cuelga: [1.57, 0.72, 0.62], alza: 0.95, corre: V(0, -0.040, 0.016), baja: 1 }, qa = new THREE.Quaternion(), giroX = V(1, 0, 0);
+  const cosa = (a, k) => (k === "lentes" ? a.goggles : a.banda), dato = (k) => (k === "lentes" ? LENTES : BANDA);
+  /** Cómo van cuando ya los sostienen las dos manos: del pecho a la cara, y la correa por encima de la cabeza hacia atrás. */
+  function pose(a, k, t) {
+    const E = cosa(a, k).E, D = dato(k), k1 = entre(t, C.abre - 0.06, C.cara - 0.16), k2 = entre(t, C.cara - 0.30, C.cara), k3 = entre(t, C.cara + 0.04, C.atras), jala = Math.sin(limitar((t - C.atras - 0.06) / 0.42) * Math.PI);
+    E.pos.set(0, mezcla(0.468, 0.665, k1) + a.y0, mezcla(0.235, 0.290, k1)); E.giro.setFromAxisAngle(giroX, mezcla(0.10, 0, k1)); E.alza = mezcla(mezcla(D.cuelga[0], D.alza, k1), 0, k3); E.junta = mezcla(D.cuelga[2], 0.10, k1) * (1 - k2); E.largo = mezcla(D.cuelga[1], 1, k1) + (a.peinado && a.id === "chongo" && k === "lentes" ? 0.55 : 0.10) * Math.sin(Math.PI * limitar(k3)) + 0.035 * jala;
+    cosa(a, k).enCabeza(k2, v3.copy(D.corre).multiplyScalar(1 - (D.baja ? entre(t, C.cara + 0.10, C.atras) : 1))); return k2;
+  }
+  function poneAro(a, k, t, P) {
+    const D = dato(k), O = cosa(a, k), H = ganchoL(a, v2).clone(), sil = !!a.silla, pin = MANO.pinza, casi = { ...MANO.pinza, ind: 0.25, med: 0.35, pul: 0.35, abre: 0.3 };
+    if (quieto) { a.actor.mira(t < 0.5 ? H : camara0(a)); if (t < 0.5) pellizca(P, -1, H, [0.80, 0.45, 0.35], [0.1, 0.35, 1], pin, [0.6, -0.8, 0.1], 0.16); else alegre(P, 0.8); return; }
+    const ve = entre(t, 0.12, 0.70) * (1 - entre(t, C.sale - 0.05, C.frente)), sube = entre(t, C.abre, C.cara) * (1 - entre(t, C.atras, C.fin - 0.3)), jala = Math.sin(limitar((t - C.atras - 0.06) / 0.42) * Math.PI); a.actor.firme = 2.1;
+    P.cuerpo.gira = -0.30 * ve; P.cuerpo.ladea = (sil ? 0.20 : 0.11) * ve; P.cuerpo.inclina += 0.06 * ve - 0.03 * sube; if (!sil) { P.cuerpo.x = -0.040 * ve; P.pieI.punta = 0.5 * ve; P.pieI.y = 0.016 * ve; }
+    if (t < C.sale) { a.actor.mira(H); P.cabeza.y = -0.48 * entre(t, 0.05, 0.35); } else if (t < C.cara - 0.35) { a.actor.mira(v.copy(O.E.pos)); P.cabeza.x = 0.20; } else { P.cabeza.x = mezcla(0.10, -0.06, entre(t, C.cara, C.atras)) - 0.05 * jala + 0.34 * D.baja * (1 - entre(t, C.atras + 0.34, C.fin - 0.02));      // la banda va más arriba: agacha la cabeza para alcanzarla
+      a.actor.mira(camara0(a)); }
+    const cierra = entre(t, C.cara - 0.34, C.cara - 0.18) * (1 - entre(t, C.cara + 0.22, C.cara + 0.40)) * (k === "lentes" ? 1 : 0.7); pon(P.cara, { curva: 1.0, ancho: 2.3, cejaI: 0.6, cejaD: 0.6, cierreI: cierra, cierreD: cierra }); if (t > C.atras + 0.25) alegre(P, 0.9);
+    // la derecha la descuelga por la correa y la trae al frente; luego se pasa a su lado
+    const manoD = (kk, f) => hacia(P, -1, kk, f), manoI = (kk, f) => hacia(P, 1, kk, f), CU = [0.80, 0.42, 0.42], DO = [0.1, 0.45, 0.9], FR = v4.set(-0.006, 0.622 + a.y0, 0.226).clone();
+    manoD(entre(t, 0.22, 0.62), () => pellizca(P, -1, v.copy(H).add(v3.set(0.035, -0.004, 0.030)), CU, DO, casi, [0.6, -0.8, 0.1], 0.12)); manoD(entre(t, 0.56, C.llega - 0.04), () => pellizca(P, -1, v.copy(H).add(v3.set(0, -0.012, 0)), CU, DO, t > C.llega - 0.12 ? pin : casi, [0.6, -0.8, 0.1], 0.16));
+    manoD(entre(t, C.llega + 0.06, C.sale), () => pellizca(P, -1, v.copy(H).add(v3.set(0.03, 0.030, 0.055)), CU, DO, pin, [0.7, -0.7, 0], 0.18)); manoD(entre(t, C.sale - 0.06, C.frente - 0.02), () => pellizca(P, -1, FR, [-0.72, 0.30, 0.45], [0.35, 0.55, 0.7], pin, [0.95, -0.5, -0.1], 0.06));
+    if (t > C.sale + 0.1) {
+      const g = { p: O.E.pos.clone(), q: O.E.giro.clone(), a: O.E.alza, l: O.E.largo, j: O.E.junta }, s = { i: V(), d: V() }; pose(a, k, t + (D.baja ? 0.09 : 0.03)); for (const l of LADOS) O.punto(D.S.x * l, D.S.y, D.S.z, s[de(l)]); O.E.pos.copy(g.p); O.E.giro.copy(g.q); O.E.alza = g.a; O.E.largo = g.l; O.E.junta = g.j;
+      const alta = entre(t, C.cara - 0.2, C.atras), dd = [mezcla(-0.42, -0.20, alta), mezcla(0.80, 0.72, alta), mezcla(0.30, D.baja ? 0.22 : -0.50, alta)], od = [0.88, 0.25, 0.25], co = [0.95, -0.40, mezcla(0.1, -0.35, alta)], ho = 0.04 + (D.baja ? 0.72 : 0.26) * sube;
+      manoI(entre(t, C.sale + 0.12, C.frente - 0.02), () => pellizca(P, 1, s.i, dd, od, t > C.frente - 0.1 ? pin : casi, co, ho)); manoD(entre(t, C.frente + 0.02, C.abre), () => pellizca(P, -1, s.d, dd, od, t > C.abre - 0.06 ? pin : casi, co, ho));
+      for (const l of LADOS) hacia(P, l, entre(t, C.atras + 0.36, C.fin - 0.08), () => (sil ? brazo(a, P, l, [0.115, 0.400, 0.13], [-0.1, -0.2, 0.95], [0.25, 0.95, 0], MANO.suelta) : brazo(a, P, l, [0.165, 0.345, 0.075], [-0.05, -0.92, 0.35], [0.95, 0.05, 0.1], MANO.suelta, [0.6, -0.2, -0.8])));
+    }
+    if (k === "banda") a.suelto.pon(1 - entre(t, C.cara + 0.08, C.atras - 0.04));
+  }
+  /** Después de mover el cuerpo: van con la mano que los lleva y se quedan colgando tantito atrás. */
+  function trasAro(a, k, t, dt) {
+    const O = cosa(a, k), D = dato(k), E = O.E, S = (O.S ||= { mece: V(), vm: V(), antes: V(), nuevo: true }), en = a.estado === (k === "lentes" ? "lentes" : "pelo"), ya = k === "lentes" ? a.lentes.on : a.peinado; if (ya) { O.malla.visible = false; return; }
+    if (en && t >= (quieto ? 0.5 : C.fin)) { if (k === "lentes") lentesYa(a); else peinado(a); return; }
+    O.malla.visible = !!a.conBata || en; if (!O.malla.visible) return; const H = ganchoL(a, v), T0 = v2; if (k === "banda") H.add(v3.set(0, -0.004, -0.010));
+    E.pos.set(0, 0, 0); E.giro.setFromAxisAngle(Y, mezcla(-a.g.rotation.y, 0, en ? entre(t, C.sale, C.frente) : 0)); [E.alza, E.largo, E.junta] = D.cuelga; E.toma.i.k = E.toma.d.k = 0; let k2 = 0;
+    const pd = pellizco(a, -1, v4), toma = en && !quieto ? entre(t, C.llega - 0.02, C.llega + 0.08) : 0; H.lerp(pd, toma); if (toma > 0.5 && !S.jalon) { S.jalon = true; L.empuja(0.30, 0.10); }
+    if (S.nuevo) { S.antes.copy(H); S.nuevo = false; S.mece.set(0, 0, 0); S.vm.set(0, 0, 0); S.jalon = false; } const h = Math.max(dt, 1e-3); for (const e of ["x", "z"]) { const m = limitar(-(H[e] - S.antes[e]) / h * 0.40, -0.6, 0.6); for (let r = h; r > 0; r -= 0.008) { const p = Math.min(r, 0.008); S.vm[e] += (95 * (m - S.mece[e]) - 5.5 * S.vm[e]) * p; S.mece[e] += S.vm[e] * p; } } S.antes.copy(H);
+    E.giro.premultiply(qa.setFromAxisAngle(giroX, -S.mece.z)).premultiply(qa.setFromAxisAngle(v3.set(0, 0, 1), S.mece.x)); O.forma(D.T.x, D.T.y, D.T.z, T0); E.pos.copy(H).sub(T0);
+    if (en && !quieto && t > C.frente - 0.04) {
+      const w = entre(t, C.frente, C.abre), g = { p: E.pos.clone(), q: E.giro.clone(), a: E.alza, l: E.largo, j: E.junta }; k2 = pose(a, k, t); E.pos.lerpVectors(g.p, E.pos.clone(), w); E.giro.copy(g.q.slerp(E.giro.clone(), w)); E.alza = mezcla(g.a, E.alza, w); E.largo = mezcla(g.l, E.largo, w); E.junta = mezcla(g.j, E.junta, w);
+      const suelta = 1 - entre(t, C.atras + 0.30, C.atras + 0.40), ci = entre(t, C.frente - 0.02, C.frente + 0.06) * suelta, cd = entre(t, C.abre - 0.04, C.abre + 0.04) * suelta; let nx = V(); for (const [l, c] of [[1, ci], [-1, cd]]) if (c) nx.addScaledVector(pellizco(a, l, V()).sub(O.punto(D.S.x * l, D.S.y, D.S.z)), c * 0.5 * (1 - entre(t, C.cara, C.cara + (D.baja ? 0.45 : 0.18)))); E.pos.add(nx.clampLength(0, 0.04)); for (const [l, c] of [[1, ci], [-1, cd]]) { const M = E.toma[de(l)]; M.k = c; M.p.set(D.S.x * l, D.S.y, D.S.z); if (c) pellizco(a, l, M.a); }
+    }
+    O.cuadro();
+  }
+  /** El cristal va pegado al marco: en la mano, en el gancho o en la cara. */
+  function cristal(a) { const O = a.goggles, m = a.cristal; m.visible = a.lentes.on || O.malla.visible; if (!m.visible) return; if (a.lentes.on) O.enCabeza(1); m.quaternion.copy(O.E.giro); m.position.copy(O.E.pos).sub(v.copy(O.C).applyQuaternion(O.E.giro)); }
+  function lentesYa(a) { a.lentes.on = true; a.lentes.ver(true); a.goggles.malla.visible = false; if (a.al.mallas.lentes) a.al.mallas.lentes[1].visible = false; }
+
+  // ---------------------------------------------------------------- el cabello: se junta con las dos manos, la liga sale de la muñeca y da las vueltas
+  function peinado(a) { a.peinado = true; a.suelto?.pon(0); a.atado?.pon(1); if (a.melena) { a.melena.S.malla.visible = false; if (a.melena.A) a.melena.A.malla.visible = false; a.liga.visible = false; } if (a.banda) a.banda.malla.visible = false; }
+  function sinPeinar(a) { a.peinado = false; if (a.melena) { a.melena.S.malla.visible = false; if (a.melena.A) a.melena.A.malla.visible = false; Object.assign(a.melena.E, { junta: 0, frente: 0, vuelta: 0, trenza: 0, encoge: 0 }); a.liga.visible = true; } if (a.banda) { a.banda.malla.visible = false; if (a.banda.S) a.banda.S.nuevo = true; } a.goggles.malla.visible = false; if (a.goggles.S) a.goggles.S.nuevo = true; }
+  /** Los números del cabello en cada momento. */
+  function melena(a, t) {
+    const E = a.melena.E; if (a.id === "chongo") { E.junta = entre(t, 0.42, 1.05); E.vuelta = limitar((t - 1.42) / 1.05); E.vuelta = mezcla(E.vuelta, suave(E.vuelta), 0.3); E.encoge = entre(t, 2.34, 2.62); E.sube = entre(t, 2.46, 2.98) + 0.06 * Math.sin(Math.PI * limitar((t - 2.86) / 0.34)); }
+    else { E.junta = entre(t, 0.42, 1.0); E.frente = entre(t, 0.72, 1.30) * (1 - entre(t, 2.72, 3.14)); E.trenza = 0.66 * entre(t, 1.22, 2.05) + 0.40 * entre(t, 2.15, 2.45); }
+  }
+  const enCara = (a, x, y, z) => { v.set(x, y, z).sub(a.al.reposo.cabeza).applyQuaternion(a.al.mundo.cabeza).add(a.al.donde.cabeza); return v; };
+  function pelo(a, t, P) {
+    if (a.banda) return poneAro(a, "banda", t, P);
+    if (quieto) { if (t < 0.5) for (const l of LADOS) brazo(a, P, l, [0.175, 0.765, -0.05], [-0.45, 0.72, -0.5], [0.75, 0.25, -0.2], MANO.agarra, [0.95, -0.1, 0.1], 0.35); else alegre(P, 0.8); a.actor.mira(camara0(a)); return; }
+    const baja = (d) => { for (const l of LADOS) hacia(P, l, entre(t, d, d + 0.42), () => (a.silla ? brazo(a, P, l, [0.115, 0.400, 0.13], [-0.1, -0.2, 0.95], [0.25, 0.95, 0], MANO.suelta) : brazo(a, P, l, [0.165, 0.345, 0.075], [-0.05, -0.92, 0.35], [0.95, 0.05, 0.1], MANO.suelta, [0.6, -0.2, -0.8]))); };
+    a.actor.firme = 2.1; pon(P.cara, { curva: 0.9, ancho: 2.1, cejaI: 0.5, cejaD: 0.5 });
+    if (!a.recoge) {      // el corto se lo peina hacia atrás con las dos manos
+      const k = entre(t, 0.05, 0.42), pasa = entre(t, 0.45, 0.95) - entre(t, 0.95, 1.05) + entre(t, 1.10, 1.50); for (const l of LADOS) hacia(P, l, k, () => { enCara(a, 0.150 * l, 0.850 - 0.03 * pasa, 0.085 - 0.17 * pasa); const M = lado(P, l); M.mano.copy(v); M.dedos.set(-0.45 * l, 0.80, mezcla(-0.1, -0.5, pasa)); M.dorso.set(0.85 * l, 0.35, 0.1); M.codo.set(0.95 * l, -0.25, 0.1); M.hombro = 0.32; Object.assign(M.cierra, MANO.plana); });
+      const c = entre(t, 0.35, 0.5) * (1 - entre(t, 1.45, 1.6)); P.cabeza.x = 0.22 * k * (1 - entre(t, 1.45, 1.7)); pon(P.cara, { cierreI: c, cierreD: c }); baja(1.50); if (t > 1.55) { alegre(P, 0.9); a.actor.mira(camara0(a)); } return;
+    }
+    const M = a.melena, E = M.E; melena(a, t + 0.03); const ch = a.id === "chongo", lados = (l, j) => { const an = mezcla(1.45, ch ? 2.86 : 2.5, j), r = mezcla(0.192, ch ? 0.19 : 0.15, j); return ch ? enCara(a, l * Math.sin(an) * r, 0.80, Math.cos(an) * r - 0.012) : enCara(a, l * Math.sin(an) * r, mezcla(0.79, 0.715, j), Math.cos(an) * r - 0.01); };
+    const j = entre(t, 0.44, 1.02), T1 = [[-0.30, 0.90, -0.20], [0.90, 0.20, 0.10], [0.95, -0.20, 0.10]], AT = [[-0.62, 0.60, -0.45], [0.45, 0.50, -0.70], [0.95, 0.10, -0.25]];
+    for (const l of LADOS) hacia(P, l, entre(t, 0.04, 0.42), () => { lados(l, j); pellizca(P, l, v, T1[0], T1[1], t > 0.42 ? MANO.agarra : MANO.abierta, T1[2], 0.34); });
+    if (ch) {
+      P.cabeza.x = 0.20 * entre(t, 0.35, 0.95) * (1 - entre(t, 2.75, 3.05)); const u0 = E.vuelta, g = M.cola(Math.min(1, u0 + 0.18), V()), dere = suave(limitar(0.5 - g.x / 0.07)), gira = entre(t, 1.05, 1.30); P.pieI.y = 0.022 * Math.max(0, Math.sin((t - 0.10) * 13)) * (t < 0.6 ? 1 : 0) + 0.022 * Math.max(0, Math.sin((t - 2.75) * 13)) * (t > 2.75 && t < 3.25 ? 1 : 0); P.pieD.y = 0.022 * Math.max(0, -Math.sin((t - 0.10) * 13)) * (t < 0.6 ? 1 : 0) + 0.022 * Math.max(0, -Math.sin((t - 2.75) * 13)) * (t > 2.75 && t < 3.25 ? 1 : 0); a.metaGiro = sitio(a).giro + (t > 0.08 && t < 2.72 ? 2.30 : 0);
+      for (const l of LADOS) { const w = l > 0 ? 1 - dere : dere; hacia(P, l, gira, () => { M.nudo(v, 0.056 * l, -0.012, 0.004); v.lerp(g, w); pellizca(P, l, v, AT[0], AT[1], w > 0.5 ? MANO.pinza : MANO.agarra, AT[2], 0.26); }); if (t > 2.36) hacia(P, l, entre(t, 2.36, 2.52), () => { M.nudo(v, 0.060 * l, -0.030, 0.030); v.y = Math.min(v.y, 0.875 + a.y0); pellizca(P, l, v, AT[0], AT[1], MANO.agarra, AT[2], 0.32); }); }
+      if (t < 2.7) a.actor.mira(v.set(0.35, 0.60 + a.y0, 0.60)); baja(2.84); if (t > 2.95) { P.cabeza.y = 0.16 * Math.sin((t - 2.95) * 12) * Math.exp(-(t - 2.95) * 4); alegre(P, 0.9); a.actor.mira(camara0(a)); }
+    } else {
+      // la izquierda la trae al frente; la derecha cruza y entre las dos la trenzan hacia abajo
+      const f = entre(t, 0.72, 1.30), lleva = M.cola(0.46, V()), b = limitar(E.trenza, 0.42, 0.80), oc = Math.sin(t * 15); P.cabeza.y = 0.30 * f * (1 - entre(t, 2.6, 3.0)); P.cabeza.x = 0.20 * f * (1 - entre(t, 2.6, 3.0)); P.cabeza.z = -0.07 * f * (1 - entre(t, 2.6, 3.0)); P.cuerpo.gira = -0.10 * f * (1 - entre(t, 2.6, 3.1));
+      hacia(P, 1, entre(t, 0.74, 0.98), () => pellizca(P, 1, lleva, mezclaV(T1[0], [-0.55, 0.55, 0.25], f), mezclaV(T1[1], [0.55, 0.35, 0.75], f), MANO.agarra, [0.95, -0.45, 0.1], 0.20)); hacia(P, -1, entre(t, 0.95, 1.28), () => { M.cola(0.52, v); v.x -= 0.02; pellizca(P, -1, v, [-0.78, 0.35, 0.10], [0.35, 0.35, 0.85], MANO.pinza, [0.90, -0.60, 0.2], 0.04); });
+      const tz = entre(t, 1.20, 1.34) * (1 - entre(t, 2.58, 2.72)); for (const l of LADOS) hacia(P, l, tz, () => { M.cola(b, v); v.x += l * (0.020 + 0.010 * oc * l); v.y += 0.010 * oc * l; v.z += 0.010 * Math.max(0, -oc * l); pellizca(P, l, v, l > 0 ? [-0.55, 0.45, 0.10] : [-0.80, 0.30, 0.05], l > 0 ? [0.55, 0.35, 0.75] : [0.30, 0.40, 0.85], MANO.pinza, [0.92, -0.55, 0.15], 0.05); });
+      hacia(P, -1, entre(t, 2.62, 2.95), () => brazo(a, P, -1, [0.165, 0.345, 0.075], [-0.05, -0.92, 0.35], [0.95, 0.05, 0.1], MANO.suelta, [0.6, -0.2, -0.8])); hacia(P, 1, entre(t, 2.60, 2.72) * (1 - entre(t, 2.98, 3.20)), () => { M.cola(0.40, v); const x = Math.max(0.12, v.x); v.x = x; v.z = Math.max(-0.10, v.z); pellizca(P, 1, v, [-0.30, 0.70, -0.20], [0.85, 0.2, 0.4], MANO.plana, [0.95, -0.3, -0.2], 0.22); }); hacia(P, 1, entre(t, 2.98, 3.35), () => brazo(a, P, 1, [0.165, 0.345, 0.075], [-0.05, -0.92, 0.35], [0.95, 0.05, 0.1], MANO.suelta, [0.6, -0.2, -0.8]));
+      if (t > 0.8 && t < 2.7) a.actor.mira(M.cola(0.7, v)); else if (t >= 2.7) { alegre(P, 0.9); a.actor.mira(camara0(a)); }
+    }
+  }
+  const mezclaV = (p, q2, k) => p.map((x, i) => mezcla(x, q2[i], k)), e1 = V(), e2 = V();
+  function trasPelo(a, t) {
+    if (a.banda || !a.recoge) return; const M = a.melena, en = a.estado === "pelo", F = a.id === "chongo" ? CH.fin : TR.fin; if (a.peinado) return;
+    if (en && t >= (quieto ? 0.5 : F)) { peinado(a); return; }
+    // la liga, en la muñeca derecha hasta que hace falta
+    const w = a.al.mundo.mano_d, da = e1.copy(a.al.lados.d.da).applyQuaternion(w); a.liga.position.copy(a.al.donde.mano_d).addScaledVector(da, 0.004); a.liga.quaternion.setFromUnitVectors(Y, da); let r = 0.040; a.liga.visible = true; if (!en || quieto) { a.liga.scale.setScalar(r); return; }
+    melena(a, t); const ch = a.id === "chongo"; a.suelto.pon(0); M.S.malla.visible = t < (ch ? 3.10 : 2.60); M.A.malla.visible = ch ? M.E.encoge > 0.02 : M.E.trenza > 0;
+    const k = ch ? entre(t, 1.06, 1.40) : entre(t, 2.02, 2.34); if (k > 0) { const p = pellizco(a, -1, e2), base = ch ? M.cola(0, v).clone() : M.cola(0.77, v).clone(); if (ch) M.nudo(base, 0, 0, 0.004); const q1 = Math.min(1, k * 2), q3 = Math.max(0, k * 2 - 1); a.liga.position.lerp(p, suave(q1)).lerp(base, suave(q3)); const eje = ch ? M.eje(v2) : v2.copy(M.cola(0.72, v3)).sub(M.cola(0.82, v)).normalize(); qa.setFromUnitVectors(Y, eje); a.liga.quaternion.slerp(qa, suave(q3)); r = mezcla(0.040, ch ? 0.040 : 0.021, suave(q3)); } a.liga.scale.setScalar(r); a.liga.visible = t < (ch ? 2.62 : 2.42); M.cuadro();
+  }
+
   // ---------------------------------------------------------------- todo lo demás
   const cabezaDe = (a, b) => { v.copy(b.al.donde.cabeza); v.y += 0.13; b.g.localToWorld(v); return a.g.worldToLocal(v).clone(); };
   const GESTOS = {
@@ -123,21 +218,10 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
       if (G0) { P.cabeza.y = -0.35; } a.actor.mira(gancho(a, v).clone());
     },
     atento(a, t, P, T) { pon(P.cara, { curva: 1.1, ancho: 2.4, cejaI: 0.7, cejaD: 0.7 }); if (!a.silla) P.cuerpo.x = 0.010 * Math.sin(T * 0.9); const ve = a.siguiente && a.siguiente !== "pelo" && Math.sin(T * 0.9) > 0.1; if (ve) { P.cabeza.y = -0.38; P.cuerpo.gira = -0.08; a.actor.mira(gancho(a, v).clone()); } else { P.cabeza.y = 0.22; a.actor.mira(camara0(a)); } },
-    // shortcut: el cabello y los lentes siguen con el movimiento de antes; Gato pidió primero la bata
-    pelo(a, t, P) {
-      const sube = t < 0.95, junta = suave((t - 0.3) / 0.35), z = -0.05 - 0.05 * junta, y = PERSONAS[a.id].pelo === "chongo" ? 0.80 : 0.765;
-      if (sube) { for (const l of LADOS) brazo(a, P, l, [0.175 - 0.02 * junta, y + 0.012 * Math.sin(t * 22 + l), z], [-0.45, 0.72, -0.5], [0.75, 0.25, -0.2], a.recoge ? MANO.agarra : MANO.plana, [0.95, -0.1, 0.1], 0.35); P.cabeza.x = 0.16 * junta; P.cuerpo.y -= 0.012 * junta; pon(P.cara, { cierreI: 0.9, cierreD: 0.9, curva: 0.9, ancho: 2.0 }); }
-      else { P.cabeza.x = -0.08; P.cabeza.y = 0.3 * Math.sin((t - 0.95) * 13) * Math.exp(-(t - 0.95) * 3.5); alegre(P, 0.8); a.actor.mira(camara0(a)); }
-      if (!a.recoge) return; const k = suave((t - 0.34) / 0.3), s = limitar((t - 0.62) / 0.55), r = t < 0.62 ? 0 : 1 + Math.exp(-7 * s) * 0.32 * Math.sin(s * 15); a.suelto.pon(1 - k); a.atado.pon(limitar(r, 0, 1.4)); if (t > 1.25) { a.suelto.pon(0); a.atado.pon(1); }
-    },
-    bata,
-    lentes(a, t, P) {
-      if (t < 0.3) { P.cabeza.y = -0.4; a.actor.mira(gancho(a, v).clone()); } else if (t < 1.02) { for (const l of LADOS) brazo(a, P, l, [0.172, 0.748, 0.07], [-0.55, 0.55, 0.45], [0.8, 0, 0.35], MANO.pinza, [0.95, -0.35, 0.1], 0.3); P.cabeza.x = t > 0.74 ? -0.1 : 0.1; pon(P.cara, { cierreI: 1, cierreD: 1, curva: 0.7, ancho: 2 }); } else { alegre(P, 0.9); a.actor.mira(camara0(a)); }
-      if (t > 0.7 && !a.lentes.on) { a.lentes.on = true; a.lentes.ver(true); a.al.uniformes.uRasgos.value.z = 1; if (a.al.mallas.lentes) a.al.mallas.lentes[1].visible = false; } const r = Math.max(0, t - 0.7); a.lentes.E.uMueve.value.set(0, 0.012 * Math.exp(-9 * r) * Math.cos(r * 34), 0.016 * Math.exp(-8 * r) * Math.cos(r * 30));
-    },
+    pelo, bata, lentes: (a, t, P) => poneAro(a, "lentes", t, P),
     listo(a, t, P) { const b = a.silla ? 0 : t < 0.14 ? -0.03 * suave(t / 0.1) : 0.04 * Math.max(0, Math.sin((t - 0.14) * 9)) * Math.exp(-(t - 0.14) * 3); P.cuerpo.y += b; for (const l of LADOS) brazo(a, P, l, [0.128, 0.405, 0.05], [-0.75, -0.55, 0.35], [0.7, 0, 0.6], MANO.puno, [1, 0.1, -0.35], 0.06); P.cuerpo.inclina = -0.05; alegre(P, 0.9); a.actor.mira(camara0(a)); },
     // se queda quieto y ve a la cámara: por ahí entra uno
-    ojos(a, t, P) { pon(P.cara, { curva: 1, ancho: 2.2, cejaI: 1.1, cejaD: 1.1, cierreI: -0.08, cierreD: -0.08, miraX: 0, miraY: 0 }); P.cabeza.x = -0.02; },
+    ojos(a, t, P) { pon(P.cara, { curva: 1, ancho: 2.2, cejaI: 1.1, cejaD: 1.1, cierreI: -0.08, cierreD: -0.08, miraX: 0, miraY: 0 }); P.cabeza.x = -0.02; if (a.enMesa) for (const l of LADOS) brazo(a, P, l, [0.138, 0.378 - a.y0, 0.166], [-0.12, -0.16, 0.98], [0.1, 0.98, 0.16], MANO.suelta, [0.9, 0, -0.4]); },
     // se congela, la cara se da cuenta y al final se le va el cuerpo; luego se ríe y lo señala
     sorpresa(a, t, P) {
       const m = V(0.24, 0.5, 0.42);
@@ -152,7 +236,7 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
     const s = a.sentado; a.y0 = -0.085 * s; P.cuerpo.y = a.y0; if (s > 0) { const y = a.silla ? 0.055 : 0, z = (a.silla ? 0.17 : 0.135) * s, g = a.silla ? 0.1 : 0.2; pon(P, { pieI: { z, x: 0, y: y * s, gira: g }, pieD: { z: z - (a.silla ? 0 : 0.02 * s), x: 0, y: y * s, gira: -g } }); P.cuerpo.z = a.silla ? 0 : -0.02 * s; P.cuerpo.inclina = a.silla ? 0 : 0.03; }
     if (a.silla) for (const l of LADOS) brazo(a, P, l, [0.115, 0.395, 0.13], [-0.1, -0.2, 0.95], [0.25, 0.95, 0], MANO.suelta); GESTOS[a.estado](a, t, P, T);
   }
-  return { vive, tras: (a, t, dt) => tela(a, t, dt), sitio, sinBata, conBata, miran(id) { elegido = id; }, DURA: quieto ? { ...DURA, bata: 1.3 } : DURA, B, gancho, pellizco,
+  return { vive, tras: (a, t, dt) => { tela(a, t, dt); trasAro(a, "lentes", t, dt); cristal(a); if (a.banda) trasAro(a, "banda", t, dt); trasPelo(a, t); }, sitio, sinBata, conBata, sinPeinar, peinado, C, CH, TR, ganchoL, dura: (a, k) => (quieto ? (k === "bata" ? 1.3 : 1.2) : k === "pelo" ? (a.id === "chongo" ? CH.fin : a.id === "trenza" ? TR.fin : a.banda ? C.fin : 2.0) : DURA[k]) + 0.05, miran(id) { elegido = id; }, DURA: quieto ? { ...DURA, bata: 1.3 } : DURA, B, gancho, pellizco,
     /** Dónde van los botones de cada cosa, en el mundo. */
-    donde: { bata: (a) => a.g.localToWorld(gancho(a).add(v2.set(-0.02, -0.22, 0.05))), lentes: (a) => a.g.localToWorld(gancho(a).add(v2.set(-0.05, 0.10, 0.05))), pelo: (a) => a.g.localToWorld(V(0.16, 0.99 + a.y0, 0)) } };
+    donde: { bata: (a) => a.g.localToWorld(gancho(a).add(v2.set(-0.02, -0.22, 0.05))), lentes: (a) => a.g.localToWorld(ganchoL(a).add(v2.set(0, -0.14, 0.05))), pelo: (a) => a.g.localToWorld(V(0.16, 0.99 + a.y0, 0)) } };
 }
