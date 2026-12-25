@@ -318,6 +318,7 @@ function prepararRealces() {
   };
   apuntes.cero = [marca(tuerca, new THREE.Vector3(0, 0.004, 0), [0.022, 0.012, 0.022])];
   apuntes.ver_dinamometro = [marca(tubo, new THREE.Vector3(0, -0.04, 0), [0.026, 0.12, 0.026])];
+  apuntes.leer_dinamometro = [marca(indicador, new THREE.Vector3(0, 0.002, 0), [0.02, 0.004, 0.02])];   // de cerca, la flecha llega al disco por arriba: antes tapaba la escala que hay que leer
   for (const id of OBJ) { apuntes[`obj_${id}`] = [marca(OB[id].g, new THREE.Vector3(0, 0.03, 0), [0.026, 0.05, 0.026])]; }
   for (const [c, p] of Object.entries(PESAS)) { apuntes[c] = [marca(N[p.nodo], new THREE.Vector3(0, 0.002, 0), [0.014, 0.014, 0.012])]; }
   apuntes.ver_balanza = [marca(brazo, new THREE.Vector3(0.12, 0.012, 0), [0.2, 0.02, 0.05])];
@@ -416,9 +417,9 @@ const AVISO_MS = 4500;
 let tAviso = 0;
 function aviso(t, ms = AVISO_MS) {
   $("aviso-texto").textContent = t; $("aviso").hidden = false;
-  clearTimeout(tAviso); tAviso = setTimeout(limpiarAvisos, ms);
+  clearTimeout(tAviso); tAviso = setTimeout(limpiarAvisos, ms); sucio = true;
 }
-function limpiarAvisos() { $("aviso").hidden = true; }
+function limpiarAvisos() { $("aviso").hidden = true; sucio = true; }
 let ERRORES = null, LECTURA = [];
 const TEXTO_ERROR = {
   sobrecarga: () => "¡Tope! Jalaste más de 5 N: el disco pegó abajo y el resorte se estiró de más. Al soltarlo ya no regresa al 0: vuelve a ponerlo en cero con la tuerca de arriba.",
@@ -588,8 +589,8 @@ function prepararKit() {
   RES = crearResaltado({ partes, parteDe, parteEn, camara, lienzo: renderer.domElement, escena: $("escena"), zonaLibre,
     titulo: () => fichaActual?.f[0] || "", activo: () => E.modo === "normal", cambio, grosor: 0.0009 });
   const BIEN = {
-    peso_hierro: (ms) => `Pusiste el cero antes de medir y el hierro pesa ${E.respuesta_peso} N (${Math.round(ms / 1000)} s).`,
-    masa_sin_balanza: (ms) => `${E.respuesta_masa} g sin balanza: el peso ÷ 9.8 da los kilogramos (${Math.round(ms / 1000)} s).`,
+    peso_hierro: (ms) => `Pusiste el cero antes de medir y el hierro pesa ${E.respuesta_peso} N (${Math.round(ms / 1000)}\u00a0s).`,
+    masa_sin_balanza: (ms) => `${E.respuesta_masa} g sin balanza: el peso ÷ 9.8 da los kilogramos (${Math.round(ms / 1000)}\u00a0s).`,
   };
   const retos = L.retos.filter((r) => r.condiciones.length && r.condiciones.every((c) => c.f)).map((r) => retoDeDatos(r, {
     empezar: () => { if (GUIAME.G.activa) abrirGuia(false); irA("completa"); cambio(); },
@@ -971,6 +972,7 @@ function colocarRotulos(t) {
   // 12 dic (revisión a 360 px): «Aluminio» y «Latón» se encimaban. Los nombres se acomodan de arriba abajo: cada uno se queda
   // dentro del lienzo y baja lo necesario para no tapar a los ya puestos (como en pH y la prensa; mientras llega el del kit)
   const puestos = [], bg = ($("reto-campo").hidden || innerWidth >= 600 ? $("b-guia") : $("reto-campo")).getBoundingClientRect(), tope = bg.height ? bg.top - b.top - 4 : b.height;   // en un reto, la tarjeta del campo
+  const av = $("aviso").hidden ? null : $("aviso").getBoundingClientRect(), cubre = (cx, y, w, h) => !!av && cx + w / 2 > av.left - b.left && cx - w / 2 < av.right - b.left && y + h > av.top - b.top && y < av.bottom - b.top;   // un nombre cortado por el aviso se lee mal: mejor escondido mientras dura
   for (const x of ROTULOS.filter((k) => !k.el.hidden && k.id !== "escala").sort((p, q) => p.y - q.y || p.x - q.x)) {
     const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 16;
     let cx = Math.min(Math.max(x.x, w / 2 + 4), b.width - w / 2 - 4), y = x.y;
@@ -980,7 +982,7 @@ function colocarRotulos(t) {
     for (let k = 0; k < 8; k++) { const choca = choque(); if (!choca) break; y = choca.y + choca.h + 3; }
     puestos.push({ cx, y, w, h });
     x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
-    if (y + h > tope) x.el.hidden = true;            // nunca sobre los botones de abajo
+    if (y + h > tope || cubre(cx, y, w, h)) x.el.hidden = true;            // nunca sobre los botones de abajo ni bajo el aviso
   }
 }
 
@@ -1024,7 +1026,7 @@ function cuadro(t) {
   $("estado").textContent = textoEstado(s);
   const control = E.modo === "normal" ? guiaActual?.control : null;
   for (const [c, r] of Object.entries(realces)) { const ver = control === c; for (const m of r.mallas) m.visible = ver; }
-  SENAL?.apuntar(control && !REC.activo ? apuntes[control] || realces[control]?.mallas : null);
+  SENAL?.apuntar(control && !REC.activo ? apuntes[control === "ver_dinamometro" && vistaNormal === "dinamometro" ? "leer_dinamometro" : control] || realces[control]?.mallas : null);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
   const lupa = vistaNormal === "balanza" && !REC.activo && E.modo === "normal";
