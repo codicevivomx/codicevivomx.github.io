@@ -32,8 +32,8 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: var(--t-texto); font-weight: 7
 .perilla { --giro: 110px; width: calc(48px * var(--e)); height: calc(116px * var(--e)); flex: 0 1 calc(116px * var(--e)); min-height: 48px; border: 1px solid var(--rueda-orilla); border-radius: var(--r-chico); touch-action: none; cursor: ns-resize; overflow: hidden;
   background: repeating-linear-gradient(180deg, var(--rueda) 0 5px, var(--rueda-raya) 5px 7px, var(--rueda) 7px 10px) 0 var(--giro) / 100% 10px; box-shadow: inset 9px 0 10px -6px var(--rueda-luz), inset -10px 0 12px -6px var(--rueda-sombra); }
 
-/* ------------------------------------------------ donde se trabaja: la mesa llega a las dos orillas; si falta alto, se recorta lo de arriba (c/piel.js) y nunca se angosta */
-.escena { position: relative; --alto-mesa: clamp(180px, 100dvh - 384px * var(--e), 75vw); justify-self: center; width: min(100%, var(--alto-mesa) * 1.7); height: var(--alto-mesa); background: var(--mesa); touch-action: none; }   /* sin recorte: los letreros usan el espacio libre a su izquierda */
+/* ------------------------------------------------ donde se trabaja: la mesa llega a las dos orillas; si falta alto, se recorta lo de arriba y el render se deshace a los lados (c/piel.js); nunca se angosta */
+.escena { position: relative; --alto-mesa: clamp(180px, 100dvh - 384px * var(--e), 75vw); width: 100%; height: var(--alto-mesa); background: var(--mesa); touch-action: none; }   /* sin recorte: los letreros usan el espacio libre a su izquierda */
 .escena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .escena .senal { z-index: 2; pointer-events: none; }
 /* lo que dice cada frasco, con letra de la página (la del render no se lee en un cel). Los acomoda c/piel.js */
