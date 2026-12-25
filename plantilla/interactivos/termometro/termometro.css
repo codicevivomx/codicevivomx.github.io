@@ -1,12 +1,17 @@
 /* termómetro: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
 .ficha::before { content: "Parte del termómetro"; }
+@media (max-width: 1599px) { .escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 12px; } }
+.pista[hidden] { display: none; }
 
 /* lectura de cerca: la escala junto a la punta de la columna y la tabla (no es un campo redondo) */
-.t-campo { width: min(94vw, calc((58vh - 120px) * 1.45)); aspect-ratio: 16 / 11; border-radius: 18px; background: #f4f1e8; }
+.t-campo { width: 94vw; aspect-ratio: auto; height: clamp(240px, calc(100vh - 366px), 660px); height: clamp(240px, calc(100dvh - 366px), 660px); border-radius: 18px; background: #f5f8fc; }
+/* el dibujo toma el lugar que sobraba: los botones y la instrucción quedan juntos abajo */
+.t-lectura .o-zona-campo { flex: none; }
+.t-lectura .o-zona-mandos { justify-content: flex-end; }
 .t-campo canvas { touch-action: none; cursor: ns-resize; }
-.t-lectura .o-zona-mandos { justify-content: center; gap: 8px; }
+.t-lectura .o-zona-mandos { gap: 8px; }
 .t-lectura .o-fila { flex-wrap: wrap; width: min(100%, 470px); }
-.t-lectura .o-btn { flex: 1 1 30%; }
+.t-lectura .o-btn { flex: 1 1 30%; font-size: 13.5px; }
 .o-fila .o-btn[aria-pressed="true"] { background: #eeece6; color: #17181c; }
 
 /* controles con − / + (ojos y altura del termómetro) */
@@ -22,6 +27,8 @@
 
 /* controles alternativos del montaje (accesibilidad): sin botones en el 3D; los mismos pasos que con las manos */
 .t-alternativos { position: absolute; right: 10px; top: calc(var(--arriba) + 178px); z-index: 4; color: var(--tinta); }
+/* si el letrero de estado ocupa dos renglones, baja con las vistas en vez de encimarse (lo vio D a 412 px, 24 dic) */
+@media (max-width: 599px) { .t-alternativos { top: max(calc(var(--arriba) + 178px), calc(var(--barra-abajo, 0px) + 64px)); } }
 .t-alternativos summary { background: var(--papel); border-color: var(--linea); color: var(--tinta-2); box-shadow: var(--sombra); }
 .t-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; left: auto; bottom: auto; transform: none;
   width: min(78vw, 300px); background: var(--papel); border-color: var(--linea); box-shadow: var(--sombra); }
@@ -48,16 +55,43 @@
 .t-real canvas { display: block; width: 100%; height: auto; border-radius: 12px; }
 
 @media (orientation: landscape) and (min-width: 820px) {
-  .t-campo { width: min(calc((100vh - 110px) * 1.45), 54vw); }
+  .t-campo { width: min(calc((100vh - 170px) * 1.45), 54vw); height: auto; aspect-ratio: 16 / 11; }
+  .t-lectura .o-zona-campo { flex: 0 0 56%; }
+  .t-lectura .o-zona-mandos { justify-content: center; }
 }
 
 /* 9 dic: en la lectura de cerca, − / + y «Ojos a nivel» plegados en «Controles alternativos» (se abren hacia arriba) */
 .t-lectura .o-barra { grid-template-columns: 1fr; }
 .t-lectura .alternativos { flex: none; align-self: center; }
+.t-lectura .alternativos summary { color: var(--tinta); font-size: 14px; }
 .t-lectura .alternativos[open] .mandos { top: auto; bottom: calc(100% + 8px); max-height: 56vh; }
-.t-lectura .mandos .ocular-nota { margin: 0; font-size: 13px; line-height: 1.35; color: #c9c4b6; }
+.t-lectura .mandos .ocular-nota { margin: 0; font-size: 13px; line-height: 1.35; color: #c3cfdf; }
 .t-campo.guiada { box-shadow: 0 0 0 3px var(--coral); }
 /* 10 dic: con Guíame abierto la tarjeta del paso ocupa ese lugar: «Controles alternativos» baja junto a los botones y abre hacia arriba */
 .escena:has(#pasos:not([hidden])) .t-alternativos { top: auto; bottom: calc(var(--abajo) + 86px); }
+@media (max-width: 599px) { .escena:has(#pasos:not([hidden])) .t-alternativos { bottom: calc(var(--abajo) + 142px); } }   /* arriba de los cuatro botones, no encima (lo vio D) */
 .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
 .escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) .t-alternativos { display: none; }   /* no encima de la ficha (se cierra con su ×) */
+/* en Conocer no se usan, y en PC tapaban «Volver a Usar» */
+#app:has(.conocer-banda:not([hidden])) .t-alternativos { display: none; }
+/* en PC la tarjeta de Guíame va a la izquierda: «Controles alternativos» se queda arriba, y su lista no llega a los botones (tapaba «Ponte a prueba») */
+@media (min-aspect-ratio: 1/1) {
+  .escena:has(#pasos:not([hidden])) .t-alternativos { top: calc(var(--arriba) + 178px); bottom: auto; }
+  .escena .t-alternativos[open] .mandos, .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; bottom: auto; max-height: calc(100vh - 450px); overflow: auto; }
+}
+/* los botones de la lectura medían 9.5 px (contenido/lectura los revisa) */
+.o-fila .o-btn span { font-size: 12.5px; letter-spacing: 0; }
+/* PC: letra de 14 px o más */
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (max-width: 1599px) {
+  .o-fila .o-btn span, #o-pista-guia { font-size: 14.5px; }
+  .escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 14px; }
+  .escena .ficha .ficha-lineas dd { font-size: 15px; }
+  .t-alternativos summary { font-size: 14px; }
+}
+/* proyector: lo que faltaba por crecer (medía de 11 a 15 px y de lejos no se leía) */
+@media (min-width: 1600px) {
+  .o-fila .o-btn span { font-size: 18px; }
+  .escena .t-alternativos, .escena:has(#pasos:not([hidden])) .t-alternativos { top: calc(var(--arriba) + 216px); }
+  .escena .t-alternativos[open] .mandos, .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { max-height: calc(100vh - 540px); }
+  .alternativos summary, .t-lectura .alternativos summary { font-size: 18px; }
+}

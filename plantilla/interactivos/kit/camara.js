@@ -14,7 +14,7 @@
 //   lejos(): la distancia de la vista más lejana (m) · volver(): ir a la vista completa,
 //   activo(): la cámara es del alumno (vista normal, sin viaje) · libre(ev): bajo el dedo no hay nada que se use,
 //   marco: true → el instrumento se encuadra en la franja libre del lienzo (sin la barra, las vistas, la tarjeta de
-//     Guíame ni los botones encima; estándar §12), como ya hacía el microscopio · cambio(): pedir otro cuadro })
+//     Guíame ni los botones encima; estándar §12. En PC la tarjeta cuenta de lado: la mesa va en el hueco de la derecha), como ya hacía el microscopio · cambio(): pedir otro cuadro })
 // → { limites() (al cambiar de tamaño), revisar(t) (cada cuadro), sinMarco(), dentro(), pegada(), rescates, encuadres,
 //     objetoDe(malla) (el objeto que encuadra el doble clic), pantallaDe(objeto) → [x0, y0, x1, y1] px (pruebas),
 //     agarres, selecciones, seleccion() → nombre de lo seleccionado con doble toque o null, soltarSeleccion(),
@@ -38,13 +38,14 @@ import { sacarPunto } from "./formas.js";
 const DIRS = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0.35, 0).normalize(), new THREE.Vector3(-0.3, 0.4, 1).normalize()];
 
 const ARRIBA = ["#vistas", ".barra", "#pasos", "#b-ajustes"], ABAJO = [".acciones", "#pista", ".zona-conocer", "#reto-reloj", "#kit-reto-campo", "#pasos"];
+const HUECO = 1.35;
 const TARJETA = ["#pasos"];                         // lo que puede estar arriba o abajo: cuenta de UN solo lado (donde cae su centro)
 
 /** @param {Record<string, any>} opciones */
 export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, activo = () => true, libre = () => true, margen = 1.25, pegado = 0.028,
   marco = false, cambio = () => {}, dosDedosDePieza = () => false }) {
   // ---- encuadre en la franja libre: la cámara mira como si el lienzo midiera solo esa franja (setViewOffset)
-  const M = { a: 0, b: 0, ta: 0, tb: 0, t: -1e9, puesto: false, aspecto: 0 };
+  const M = { a: 0, b: 0, i: 0, ta: 0, tb: 0, ti: 0, t: -1e9, puesto: false, aspecto: 0 };      // i: lo que ocupa la tarjeta de Guíame a la izquierda, en PC
   function medirMarco() {
     const r = lienzo.getBoundingClientRect();
     if (!r.width || !r.height) return null;
@@ -72,27 +73,46 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
       }
       return { a, b };
     };
-    let f = franja(true);
+    // En PC la tarjeta vive a la izquierda y casi todo el alto: contada arriba, la mesa salía chica, y sin contarla quedaba detrás
+    // (25 dic, separación y mechero de C). Ahí cuenta como una franja de lado y la mesa se centra en el hueco de su derecha.
+    let i = 0; const q = r.width > r.height ? document.querySelector(TARJETA[0])?.getBoundingClientRect() : null;
+    if (q && q.width && q.height && q.bottom > r.top && q.top < r.bottom && q.left - r.left < r.width * 0.2) {
+      const x = q.right - r.left + 12; if (x > 0 && r.width - x >= Math.max(320, r.width * 0.45)) i = x;
+    }
+    let f = franja(!i);
     if (f.b - f.a < r.height * 0.3) f = franja(false);
     if (f.b - f.a < r.height * 0.3) f = franja(false, false);
-    return f.b - f.a < r.height * 0.3 ? { a: 0, b: r.height } : f;
+    if (f.b - f.a < r.height * 0.3) f = { a: 0, b: r.height };
+    // de lado, el hueco es casi cuadrado y las vistas de las piezas están medidas para una franja ancha: la franja se baja (centrada)
+    // hasta que el hueco sea `HUECO` veces más ancho que alto; si no, los lados quedaban bajo la tarjeta o fuera del lienzo
+    if (i) { const alto = Math.min(f.b - f.a, (r.width - i) / HUECO), c = (f.a + f.b) / 2; f = { a: c - alto / 2, b: c + alto / 2 }; }
+    return { ...f, i };
   }
+  // de lado solo se recorre (la mitad de la tarjeta), sin cambiar camara.aspect: con menos de 1, las piezas acomodan la mesa como en cel
   function proyectar() {
     const W = lienzo.clientWidth, H = lienzo.clientHeight;
     if (!W || !H) return;
-    if (M.a <= 0.5 && Math.abs(M.b - H) <= 0.5) { camara.clearViewOffset(); camara.aspect = W / H; M.puesto = false; }
-    else { const hf = Math.max(1, M.b - M.a); camara.aspect = W / hf; camara.setViewOffset(W, hf, 0, -M.a, W, H); M.puesto = true; }
+    if (M.a <= 0.5 && M.i <= 0.5 && Math.abs(M.b - H) <= 0.5) { camara.clearViewOffset(); camara.aspect = W / H; M.puesto = false; }
+    else { const hf = Math.max(1, M.b - M.a); camara.aspect = W / hf; camara.setViewOffset(W, hf, -M.i / 2, -M.a, W, H); M.puesto = true; }
     M.aspecto = camara.aspect;
     camara.updateProjectionMatrix();
     cambio();
   }
-  function seguirMarco(t) {
-    if (t - M.t > 160) { M.t = t; const m = medirMarco(); if (m) { if (!M.b) { M.a = m.a; M.b = m.b; } M.ta = m.a; M.tb = m.b; } }
-    const cerca = (x, y) => Math.abs(x - y) < 0.5;
-    const a = cerca(M.a, M.ta) ? M.ta : M.a + (M.ta - M.a) * 0.22, b = cerca(M.b, M.tb) ? M.tb : M.b + (M.tb - M.b) * 0.22;
-    if (a !== M.a || b !== M.b || Math.abs(camara.aspect - M.aspecto) > 1e-6) { M.a = a; M.b = b; proyectar(); }
+  // con un dedo sobre una pieza la franja no se mueve: la mesa se corría bajo el dedo y una llave que se giraba rebotaba (25 dic, C: el letrero de
+  // estado del mechero pasó de dos renglones a uno). Al levantar el último dedo, la franja alcanza suave su lugar
+  const enPieza = new Set();
+  if (marco) {
+    lienzo.addEventListener("pointerdown", (ev) => { if (ev.isPrimary) enPieza.clear(); if (!libre(ev)) enPieza.add(ev.pointerId); }, { capture: true });
+    for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (/** @type {any} */ ev) => { enPieza.delete(ev.pointerId); if (!enPieza.size) cambio(); }, true);
   }
-  function sinMarco() { M.a = 0; M.b = 0; M.t = -1e9; if (M.puesto) { camara.clearViewOffset(); M.puesto = false; } }
+  function seguirMarco(t) {
+    if (enPieza.size && M.b) { if (Math.abs(camara.aspect - M.aspecto) > 1e-6) proyectar(); return; }
+    if (t - M.t > 160) { M.t = t; const m = medirMarco(); if (m) { if (!M.b) { M.a = m.a; M.b = m.b; M.i = m.i; } M.ta = m.a; M.tb = m.b; M.ti = m.i; } }
+    const cerca = (x, y) => Math.abs(x - y) < 0.5;
+    const a = cerca(M.a, M.ta) ? M.ta : M.a + (M.ta - M.a) * 0.22, b = cerca(M.b, M.tb) ? M.tb : M.b + (M.tb - M.b) * 0.22, i = cerca(M.i, M.ti) ? M.ti : M.i + (M.ti - M.i) * 0.22;
+    if (a !== M.a || b !== M.b || i !== M.i || Math.abs(camara.aspect - M.aspecto) > 1e-6) { M.a = a; M.b = b; M.i = i; proyectar(); }
+  }
+  function sinMarco() { M.a = 0; M.b = 0; M.i = 0; M.t = -1e9; if (M.puesto) { camara.clearViewOffset(); M.puesto = false; } }
 
   const rc = new THREE.Raycaster(), v = new THREE.Vector3(), w = new THREE.Vector3(), bajo = new THREE.Vector3(), caja = new THREE.Box3();
   const C = { rescates: 0, sacadas: 0, cajasRotas: 0, dobles: 0, encuadres: 0, agarres: 0, selecciones: 0, pellizcos: 0 };
@@ -180,6 +200,8 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   }
   // bajo la mesa: la cámara quedó más abajo que lo más bajo de toda la pieza (desde ahí no se ve nada: las mallas son de una cara)
   const bajoLaMesa = () => camara.position.y < suelo - 1e-4;
+  // el pellizco mueve la cámara entre dos cuadros: la página pregunta `controles.update()`, sale «no cambió» y no se dibujaba (25 dic, lo halló C en la balanza)
+  controles.addEventListener("change", () => cambio());
   controles.addEventListener("start", () => { enGesto = true; viaje = null; tGesto = performance.now(); });
   controles.addEventListener("end", () => { enGesto = false; pos.set(1e9, 0, 0); tGesto = performance.now(); });
 
@@ -364,13 +386,13 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   // ---- «Ver todo» encuadra todo: las 8 esquinas de la caja de cada pieza, dentro de la franja libre
   const cam2 = new THREE.PerspectiveCamera(), esq = new THREE.Vector3(), cj = new THREE.Box3();
   function franjaCon(evitar = []) {
-    const r = lienzo.getBoundingClientRect(), f = medirMarco() || { a: 0, b: r.height };
+    const r = lienzo.getBoundingClientRect(), f = medirMarco() || { a: 0, b: r.height, i: 0 };
     for (const sel of evitar) for (const el of document.querySelectorAll(sel)) {
       if (el.hidden || el.closest("[hidden]")) continue;
       const q = el.getBoundingClientRect(); if (!q.width || !q.height || q.bottom <= r.top || q.top >= r.bottom || q.left >= r.right || q.right <= r.left) continue;   // en PC vive en la hoja derecha, fuera del lienzo: no estorba
       if ((q.top + q.bottom) / 2 < r.top + r.height / 2) f.a = Math.max(f.a, q.bottom - r.top + 6); else f.b = Math.min(f.b, q.top - r.top - 6);
     }
-    return f.b - f.a < r.height * 0.3 ? { a: 0, b: r.height } : f;
+    return f.b - f.a < r.height * 0.3 ? { a: 0, b: r.height, i: f.i } : f;
   }
   const esquinasDe = (objetos) => {
     const out = [];
@@ -383,7 +405,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     const todo = new THREE.Box3().setFromPoints(es), t = todo.getCenter(new THREE.Vector3());
     const u = dir ? new THREE.Vector3(...dir).normalize() : camara.position.clone().sub(controles.target).normalize();
     const W = lienzo.clientWidth, H = lienzo.clientHeight, f = franjaCon(evitar), hf = Math.max(1, f.b - f.a);
-    cam2.fov = camara.fov; cam2.aspect = W / hf; cam2.near = 0.005; cam2.far = 50; cam2.updateProjectionMatrix();
+    cam2.fov = camara.fov; cam2.aspect = Math.max(1, W - (marco ? f.i : 0)) / hf; cam2.near = 0.005; cam2.far = 50; cam2.updateProjectionMatrix();
     // el centro de lo que se ve no siempre es el centro de la caja (perspectiva): se corrige el punto que se mira
     const pose = (c) => {
       const cabe = (d) => { cam2.position.copy(c).addScaledVector(u, d); cam2.lookAt(c); cam2.updateMatrixWorld();
@@ -426,14 +448,14 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
       for (const e of esquinasDe([o])) {
         esq.copy(e).project(camara);
         const x = (esq.x + 1) / 2 * r.width, y = (1 - esq.y) / 2 * r.height;
-        if (esq.z > 1 || x < -holgura || x > r.width + holgura || y < f.a - holgura || y > f.b + holgura) { mal.push(o.name || "(sin nombre)"); break; }
+        if (esq.z > 1 || x < (marco ? f.i : 0) - holgura || x > r.width + holgura || y < f.a - holgura || y > f.b + holgura) { mal.push(o.name || "(sin nombre)"); break; }
       }
     }
     return mal;
   }
 
   limites();
-  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, bajoLaMesa, suelo: () => suelo, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b }), medirMarco, verTodo, cortadas,
+  return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, bajoLaMesa, suelo: () => suelo, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b, i: M.i }), medirMarco, verTodo, cortadas,
     mallas, objetoDe, objetoEn, pantallaDe, ir, viajando: () => !!viaje, seleccion: () => sel?.o.name ?? null, soltarSeleccion: soltarSel,
     pasando: () => pasando, conMano: (m) => { mano = m; }, conSolidos: (f, pisoY) => { solidosDe = typeof f === "function" ? f : null; pisoSolidos = typeof pisoY === "number" ? pisoY : -Infinity; } });
 }

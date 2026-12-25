@@ -1,0 +1,75 @@
+{
+  "nota": "Tlahcuilo (docs/tlahcuilo.md): qué baja cada nivel de la mesa del termómetro. Los paquetes, el esqueleto y las huellas los escribe «node plantilla/modelos/termometro/fuentes/armar-paquetes.mjs».",
+  "niveles": {
+    "ligera": {
+      "archivo": "mesa-ligera.glb",
+      "pintura": "ligera"
+    },
+    "alta": {
+      "archivo": "mesa-alta.glb",
+      "pintura": "alta"
+    },
+    "deluxe": {
+      "archivo": "mesa-deluxe.glb",
+      "pintura": "deluxe"
+    }
+  },
+  "topes": {
+    "ligera": {
+      "kb": 300,
+      "triangulos": 60000
+    },
+    "alta": {
+      "kb": 400,
+      "triangulos": 120000
+    },
+    "deluxe": {
+      "kb": 600,
+      "triangulos": 250000
+    }
+  },
+  "huellas": {
+    "ligera": "8428a9c185c6b8a5",
+    "alta": "47d49a20ae317843",
+    "deluxe": "738d8b5bbb3359c7"
+  },
+  "esqueleto": {
+    "de": "mesa-deluxe.glb",
+    "prefijo": "(termometro|soporte|vaso|mechero)",
+    "nodos": [
+      { "n": "termometro", "p": null },
+      { "n": "termometro_cuerpo", "p": "termometro" },
+      { "n": "termometro_bulbo", "p": "termometro_cuerpo", "t": [ 0, 0.007, 0 ] },
+      { "n": "termometro_columna", "p": "termometro_cuerpo", "t": [ 0, 0.015, 0.0013 ] },
+      { "n": "termometro_tapa", "p": "termometro_cuerpo", "t": [ 0, 0.305, 0 ] },
+      { "n": "soporte", "p": null },
+      { "n": "soporte_anillo", "p": "soporte", "t": [ 0, 0.24, -0.11 ] },
+      { "n": "soporte_mariposa", "p": "soporte_anillo", "t": [ 0.0127, 0, 0 ] },
+      { "n": "soporte_tela", "p": "soporte_anillo", "t": [ 0, 0.0037, 0.11 ] },
+      { "n": "soporte_base", "p": "soporte" },
+      { "n": "soporte_varilla", "p": "soporte_base", "t": [ 0, 0.021, -0.11 ] },
+      { "n": "soporte_pinza", "p": "soporte", "t": [ 0, 0.46, -0.11 ] },
+      { "n": "soporte_pinza_mariposa", "p": "soporte_pinza", "t": [ 0.0127, 0, 0 ] },
+      { "n": "vaso", "p": null },
+      { "n": "vaso_arena", "p": "vaso", "t": [ 0, 0.0026, 0 ] },
+      { "n": "vaso_cuerpo", "p": "vaso" },
+      { "n": "vaso_liquido", "p": "vaso", "t": [ 0, 0.0026, 0 ] },
+      { "n": "vaso_sal", "p": "vaso", "t": [ 0, 0.0026, 0 ] },
+      { "n": "mechero", "p": null },
+      { "n": "mechero_base", "p": "mechero" },
+      { "n": "mechero_entrada_gas", "p": "mechero_base", "t": [ 0.01, 0.028, 0 ] },
+      { "n": "mechero_esprea", "p": "mechero_base", "t": [ 0, 0.0424, 0 ] },
+      { "n": "mechero_caja_cerillos", "p": "mechero", "t": [ 0.115, 0, 0.075 ] },
+      { "n": "mechero_canon", "p": "mechero", "t": [ 0, 0.0342, 0 ] },
+      { "n": "mechero_collarin", "p": "mechero_canon", "t": [ 0, 0.0002, 0 ] },
+      { "n": "mechero_flama_amarilla", "p": "mechero_canon", "t": [ 0, 0.103, 0 ] },
+      { "n": "mechero_flama_azul", "p": "mechero_canon", "t": [ 0, 0.103, 0 ] },
+      { "n": "mechero_flama_cono", "p": "mechero_canon", "t": [ 0, 0.103, 0 ] },
+      { "n": "mechero_cerillo", "p": "mechero", "t": [ 0.115, 0.0163, 0.069 ] },
+      { "n": "mechero_llave_gas", "p": "mechero", "t": [ 0.2, 0, -0.23 ] },
+      { "n": "mechero_llave_palanca", "p": "mechero_llave_gas", "t": [ 0, 0.072, 0 ] },
+      { "n": "mechero_manguera", "p": "mechero", "t": [ 0.0205, 0.028, 0 ] },
+      { "n": "mechero_manguera_grieta", "p": "mechero_manguera", "t": [ 0.060677, -0.007721, -0.001224 ] }
+    ]
+  }
+}
