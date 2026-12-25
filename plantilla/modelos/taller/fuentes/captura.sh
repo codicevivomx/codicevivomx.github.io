@@ -8,7 +8,7 @@ set -e
 cd "$(dirname "$0")/../../../.."          # raíz del repo
 RAIZ="$(pwd)"
 TALLER="$RAIZ/plantilla/modelos/taller"
-CHROME="${CHROME:-/c/Program Files/Google/Chrome/Application/chrome.exe}"
+FOTO="$RAIZ/plantilla/modelos/kit-instrumentos/fuentes/foto-chrome.mjs"   # Chrome solo se abre con abrirChrome: este guion se corre con turno.mjs
 node -e '
 const http = require("http"), fs = require("fs"), path = require("path");
 const tipos = { ".html": "text/html", ".js": "text/javascript", ".glb": "model/gltf-binary", ".webp": "image/webp", ".png": "image/png" };
@@ -22,9 +22,9 @@ trap 'kill $SERVIDOR 2>/dev/null' EXIT
 sleep 1
 
 capturar() {   # $1 consulta extra, $2 archivo de salida
-  "$CHROME" --headless=new --mute-audio --hide-scrollbars --window-size=1600,1000 --virtual-time-budget=15000 \
-    --user-data-dir="$(mktemp -d)" --screenshot="$(cygpath -w "$2" 2>/dev/null || echo "$2")" \
-    "http://localhost:8765/plantilla/modelos/taller/ver.html?captura$1" 2>/dev/null
+  node "$FOTO" --headless=new --hide-scrollbars --window-size=1600,1000 --virtual-time-budget=15000 \
+    --screenshot="$(cygpath -w "$2" 2>/dev/null || echo "$2")" \
+    "http://localhost:8765/plantilla/modelos/taller/ver.html?captura$1"
   echo "$(basename "$2"): $(wc -c < "$2") B"
 }
 
