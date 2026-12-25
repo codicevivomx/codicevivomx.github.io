@@ -22,11 +22,17 @@ float lum(vec3 c) { return dot(c, vec3(.30, .59, .11)); }
 vec3 vivo(vec3 c, float k) { float l = lum(c); return max(vec3(0.), mix(vec3(l), c, k)); }
 vec3 remata(vec3 c) { vec2 q = vU - vec2(.5, .52); return clamp(c * (1. - dot(q, q) * .42), 0., 1.); } `;
 const FRAG = {
-  vivo: `${BASE} uniform vec3 uSolP;
+  vivo: `${BASE} uniform vec3 uSolP; uniform float uSuave;
+    // en ligera no hay varias muestras por punto: los filos en escalera se suavizan aquí, siguiendo la dirección de la orilla
+    vec3 filo(vec2 u, vec3 m) { float a = lum(texture2D(tCol, u - uP).rgb), b = lum(texture2D(tCol, u + vec2(uP.x, -uP.y)).rgb), d = lum(texture2D(tCol, u + vec2(-uP.x, uP.y)).rgb), e = lum(texture2D(tCol, u + uP).rgb), o = lum(texture2D(tCol, u).rgb), lo = min(o, min(min(a, b), min(d, e))), hi = max(o, max(max(a, b), max(d, e)));
+      if (hi - lo < max(.03, hi * .11)) return m;
+      vec2 r = vec2(d + e - a - b, a + d - b - e); r = clamp(r / (min(abs(r.x), abs(r.y)) + max((a + b + d + e) * .03125, .0078)), -6., 6.) * uP;
+      vec3 p = .5 * (texture2D(tCol, u - r * .1667).rgb + texture2D(tCol, u + r * .1667).rgb), q = p * .5 + .25 * (texture2D(tCol, u - r * .5).rgb + texture2D(tCol, u + r * .5).rgb); float l = lum(q); return l < lo || l > hi ? p : q; }
     float azar(vec2 p) { return fract(52.9829 * fract(dot(p, vec2(.06711056, .00583715)))); }
     void main() { vec3 go = gotas(vU); vec3 c = texture2D(tCol, clamp(vU + go.xy, 0., 1.)).rgb;
       // los rayos bajo el agua dejan una trama de puntos: se promedia con los de junto, menos donde hay una orilla
       if (uAbajo > .5) { vec3 m = vec3(0.); float q = 0.; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec3 k = texture2D(tCol, clamp(vU + go.xy + vec2(i, j) * uP, 0., 1.)).rgb, e = k - c; float w = exp(-dot(e, e) * 14.); m += k * w; q += w; } c = m / q; }
+      if (uSuave > .5) c = filo(clamp(vU + go.xy, 0., 1.), c);
       c += go.z * vec3(.95, 1., .96); float z = hondo(vU), g = azar(gl_FragCoord.xy), asp = uP.y / uP.x; vec2 s = uSolP.xy; float d = length((vU - s) * vec2(asp, 1.));
       // resplandor: solo lo muy claro, en dos tamaños
       vec3 b = vec3(0.); for (int i = 0; i < 26; i++) { float f = (float(i) + g) / 26., a = float(i) * 2.39996 + g * .2417; b += max(vec3(0.), texture2D(tCol, vU + vec2(cos(a), sin(a)) * (2. + 74. * f * f) * uGrano * uP).rgb - .80) * (1. - .6 * f); } b /= 11.;
@@ -56,10 +62,10 @@ const FRAG = {
 /** @param {string} estilo */
 export function crearAcabado(estilo, ruido) {
   let hoja = /** @type {THREE.WebGLRenderTarget | null} */ (null); const esc = new THREE.Scene(), cam = new THREE.Camera();
-  const u = { tCol: { value: null }, tZ: { value: null }, tRuido: { value: ruido }, uP: { value: new THREE.Vector2() }, uT: { value: 0 }, uGrano: { value: 1 }, uCerca: { value: 1 }, uLejos: { value: 9000 }, uAbajo: { value: 0 }, uGota: { value: -1 }, uLinea: { value: 0 }, uRadio: { value: 7 }, uInv: { value: new THREE.Matrix4() }, uSolP: { value: new THREE.Vector3() } }; const vs = new THREE.Vector3();
+  const u = { tCol: { value: null }, tZ: { value: null }, tRuido: { value: ruido }, uP: { value: new THREE.Vector2() }, uT: { value: 0 }, uGrano: { value: 1 }, uCerca: { value: 1 }, uLejos: { value: 9000 }, uAbajo: { value: 0 }, uGota: { value: -1 }, uLinea: { value: 0 }, uRadio: { value: 7 }, uInv: { value: new THREE.Matrix4() }, uSolP: { value: new THREE.Vector3() }, uSuave: { value: 0 } }; const vs = new THREE.Vector3();
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: /** @type {any} */ (u), vertexShader: "varying vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader: FRAG[estilo] || FRAG.vivo, depthTest: false, depthWrite: false })); q.frustumCulled = false; esc.add(q);
   return {
-    medir(w, h, dpr, poco) { hoja?.dispose(); hoja = new THREE.WebGLRenderTarget(Math.round(w), Math.round(h), { samples: poco ? 0 : 4, depthTexture: new THREE.DepthTexture(Math.round(w), Math.round(h), THREE.UnsignedIntType) }); u.tCol.value = hoja.texture; u.tZ.value = hoja.depthTexture; u.uP.value.set(1 / w, 1 / h); u.uGrano.value = dpr; },
+    medir(w, h, dpr, poco) { hoja?.dispose(); hoja = new THREE.WebGLRenderTarget(Math.round(w), Math.round(h), { samples: poco ? 0 : 4, depthTexture: new THREE.DepthTexture(Math.round(w), Math.round(h), THREE.UnsignedIntType) }); u.tCol.value = hoja.texture; u.tZ.value = hoja.depthTexture; u.uP.value.set(1 / w, 1 / h); u.uGrano.value = dpr; u.uSuave.value = poco ? 1 : 0; },
     /** manda a compilar todo a la vez, sin trabar la página @param {THREE.WebGLRenderer} R @param {any} c @param {THREE.Scene[]} escenas */
     async compila(R, c, escenas) { R.setRenderTarget(hoja); const v = escenas.map((s) => R.compileAsync(s, c)); R.setRenderTarget(null); v.push(R.compileAsync(esc, cam)); await Promise.all(v); },
     /** @param {(R: THREE.WebGLRenderer) => void} escena */

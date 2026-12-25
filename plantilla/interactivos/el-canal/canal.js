@@ -54,7 +54,7 @@ function apuntar() { const id = /** @type {"ajolote" | "superficie"} */ (retrato
 function guiar() {
   const pregunta = etapa === "orilla" && p <= 0.3 && !dicho && DONDE.prediccion() === null && !visto; $("pregunta").hidden = !pregunta;
   const [t, b, principal = true, chico = ""] = {
-    portada: ["Algo te está viendo desde el agua.", "Empezar"], orilla: p > 0.3 ? ["", ""] : ["Desliza hacia abajo para entrar al agua.", pregunta ? "" : "Entrar", false],
+    portada: ["Algo te está viendo desde el agua.", "Empezar"], orilla: p > 0.3 || pregunta ? ["", ""] : ["Desliza hacia abajo para entrar al agua.", "Entrar", false],
     busca: [aviso || "Alguien te está viendo. Búscalo.", buscando > 9 ? "Dame una pista" : "", false], halla: ["", ""],
     visto: ["Era un ajolote.", "Verlo otra vez", false, `${dicho ? `Predijiste: ${dicho.toLowerCase()}. Estaba en el fondo. ` : ""}${TLAMATINI.tlamatini.predicciones[0].porque}`],
   }[etapa];
@@ -86,7 +86,7 @@ function calienta() {
   const b = E.uBur.uSalta.value, l = E.uPol.uSalta.value; E.uBur.uSalta.value = E.uPol.uSalta.value = 0.5; R.setViewport(0, 0, 8, 8); for (const z of [60, 1, -60]) { cam.position.set(0, 0, z); cam.lookAt(0, 200, z); E.anima(0, 0, cam.position, 0); E.pinta(R, cam); } E.uBur.uSalta.value = b; E.uPol.uSalta.value = l; R.setViewport(0, 0, W, H);
 }
 function ajustar() {
-  W = innerWidth; H = innerHeight; R.setPixelRatio(dpr()); R.setSize(W, H, false); cam.aspect = W / H; cam.fov = W > H ? 50 : 64; cam.setViewOffset(W, H, 0, Math.round(H * (W > H ? 0.05 : 0.07)), W, H); cam.updateProjectionMatrix();
+  W = innerWidth; H = innerHeight; R.setPixelRatio(dpr()); R.setSize(W, H, false); cam.aspect = W / H; cam.fov = W > H ? 50 : 64; subido = -1; asoma();
   E.medir(W * dpr(), H * dpr(), (H * dpr()) / (2 * Math.tan((cam.fov * Math.PI) / 360)));
 }
 addEventListener("resize", () => { if (R) ajustar(); });
@@ -125,7 +125,11 @@ function paso(dt, mudo = false) {
   E.U.uFaro.value = etapa === "orilla" ? suave(0.8, 1, p) : 1;
   if (!mudo) pintar();
 }
+/** en pantallas anchas la escena sube un poco al hallarlo, para que el letrero no le tape la barbilla */
+let subido = -1;
+function asoma() { const s = (W > H ? 0.05 : 0.07) + (W > H && (etapa === "halla" || etapa === "visto") ? 0.055 * suave(0, 2.3, hallado) : 0); if (Math.abs(s - subido) < 1e-5) return; subido = s; cam.setViewOffset(W, H, 0, H * s, W, H); cam.updateProjectionMatrix(); }
 function pintar() {
+  asoma();
   cam.position.copy(ojo); if (ojo.z < -3 && !reducido()) { cam.position.x += Math.sin(reloj * 0.5) * 0.35; cam.position.z += Math.sin(reloj * 0.7) * 0.3; } dir(v1, mira.yaw, mira.pitch); E.U.uMira.value.copy(v1); cam.up.set(0, 0, 1); cam.lookAt(v2.copy(cam.position).add(v1)); cam.updateMatrixWorld();
   E.U.uQuieta.value = reducido() ? 1 : 0; E.anima(marea, cuadro, cam.position, etapa === "orilla" ? p : 1, reducido()); cuadro = 0; E.pinta(R, cam); if (retrato) apuntar();
   { const o = etapa === "orilla" ? 1 - suave(0.2, 0.3, p) : 1; for (const x of [$("haz"), $("pregunta"), $("b-haz")]) { x.style.opacity = String(o); x.style.visibility = o === 0 ? "hidden" : ""; } document.querySelector(".abajo")?.classList.toggle("vacio", o < 0.4 || ($("haz").hidden && $("porque").hidden && $("pregunta").hidden && $("b-haz").hidden)); }

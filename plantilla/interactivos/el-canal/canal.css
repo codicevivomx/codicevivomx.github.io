@@ -11,3 +11,5 @@ body[data-etapa="visto"] .haz, body[data-etapa="visto"] .porque { animation: aso
 /* la pregunta va en un renglón de tres, sobre vidrio oscuro: se lee encima del agua clara y deja ver la orilla */
 #pregunta .cv-predice { padding: var(--s3); background: #0a120fd9; color: #fff; text-align: center; } #pregunta .paso-texto { margin: 0 0 var(--s3); font-weight: 700; color: #fff; } #pregunta .paso-acciones { margin: 0; }
 #pregunta .kit-respuesta-ops { flex-wrap: nowrap; } #pregunta .kit-respuesta-ops .boton { flex: 1 1 0; min-width: 0; min-height: calc(52px * var(--e)); padding: var(--s2); justify-content: center; text-align: center; background: #ffffff26; color: #fff; } #pregunta .kit-respuesta-ops .boton::before { display: none; } #pregunta .kit-respuesta-ops .boton:is(:hover, :active) { background: #ffffff40; } #pregunta .cv-predice-dicho:empty { display: none; }
+/* en los celulares angostos la medida baja un renglón: arriba no caben los cuatro botones y ella */
+@media (max-width: 420px) { #chapa { position: absolute; top: calc(100% + var(--s2)); left: var(--s3); } }
