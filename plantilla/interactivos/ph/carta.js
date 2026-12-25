@@ -47,7 +47,7 @@ function lugarTira(g, pos) {
 //      escala: bool, guia: bool, segundos, t }
 export function dibujarCarta(ctx, W, H, d) {
   const g = geometria(W, H);
-  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#dfe6ee"; ctx.fillRect(0, 0, W, H);      // el mismo fondo de .t-campo: transparente, revisar-lectura lo tomaba por negro
   // la carta: cartón claro con borde
   ctx.fillStyle = PAPEL_CARTA; redondo(ctx, g.m * 0.4, g.m * 0.4, W - g.m * 0.8, g.filas[1] + g.fh + g.riel + g.num * 0.6 - g.m * 0.4, 14); ctx.fill();
   ctx.strokeStyle = "rgba(29,36,51,.18)"; ctx.lineWidth = 1.5; ctx.stroke();

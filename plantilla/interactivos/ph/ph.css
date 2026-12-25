@@ -63,10 +63,11 @@ body:has(#etiqueta:not([hidden])) .rotulos { visibility: hidden; }
 .o-fila .o-btn span { font-size: 12.5px; letter-spacing: 0; }
 /* PC: letra de 14 px o más */
 @media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (max-width: 1599px) {
-  .laminilla-btn, .sonido-btn span, .pista, .paso-num, .o-fila .o-btn span, .acciones > .boton:not(.principal), .acciones .boton.conocer, #o-pista-guia { font-size: 14px; }
+  .laminilla-btn, .sonido-btn span, .pista, .paso-num, .acciones > .boton:not(.principal), .acciones .boton.conocer { font-size: 14px; }
+  .o-fila .o-btn span, #o-pista-guia { font-size: 14.5px; }
   .escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 14px; }
   .escena .ficha .ficha-lineas dd { font-size: 15px; }
-  .rotulo, .esc-campo b, .carta-ilustrativa { font-size: 14px; }
+  .rotulo, .esc-campo b, .carta-ilustrativa { font-size: 14.5px; }
   .rotulo.bajo { margin-top: 21px; }
   .tabla-ph { font-size: 15px; }
 }
