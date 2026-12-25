@@ -40,6 +40,11 @@ C: tiene 27 GB libres (turno.mjs). Orden de Chrome en la PC: E, D («base lista�
 - Detalle a 360: en los pasos 8 a 10 el soporte pasa por detrás del título.
 - Mechero: la cápsula se toma igual de acostado (`ponerPinzas` y `capBorde` en `practicas.js`). Corregirlo con la misma cuenta (`TOMA` en separacion.js) cuando separación se vea bien.
 
+**Separación, 25 dic, 06:35.** Con `b803782a`: Guíame a 360 hasta el agua 6 de 6 y pasos 23 a 47, 14 de 14; capturas vistas a tamaño completo (falta el paso 40, que no toma captura). El vidrio nuevo quita el nivel falso de la probeta vacía. Los avisos de E a 360 no tapan nada en esos pasos.
+- **Mano izquierda del cerillo** (`db034b23`, `mechero/cerillo.js`, la usan separación y mechero): traía un giro de −1.2 que compensaba el lado equivocado; con el kit corregido entraba por la derecha y no agarraba la caja. Ahora usa la postura «cerillo» con el eje vertical y la muñeca del lado del alumno (`IZQ`). Vista en las dos piezas, y desde arriba en la comparación: no toca el tripié.
+- La segunda mitad con esa mano: 14 de 14. Dos fallas eran de las pruebas (la caja todavía bajaba; la postura vieja) y se repiten.
+- Acomodo a 360, sin corregir: en el paso 31 la tarjeta de Guíame tapa casi toda la flama cuando hay que verla volverse azul; en el 36 tapa la sal de la que habla.
+
 **Visto a 360 px en separación, sin corregir (acomodo; decidir con la probeta aprobada):** la tarjeta «Brazos» tapa la mitad de abajo del frasco de sal y el de arena (pasos 2 y 4); «Controles alternativos» tapa el pie del vaso que se arrastra (paso 15) y de la piseta (paso 6); la tarja no se ve cuando el texto manda la probeta ahí (paso 6, con agua de más).
 
 **Sin ver en Chrome:**
