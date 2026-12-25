@@ -190,3 +190,11 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Muestra** (`diseno/muestra` `49075bfd`): la práctica ya entra y sale fundida (visto). De la portada al salón la luz cambiaba en un cuadro y se asomaban dos rayas; ahora cada lámpara tarda al menos 0.6 s y los muebles nacen del color del fondo. **Sin ver en Chrome.**
 - **Turno formado** (04:26): muestra en cel (`cinta8`), fluidez, silla de ruedas, `rizos` y `chongo` vistiéndose, y `probar-salon`.
 - **Siguiente:** mirar todo eso, mandar el video de la muestra en cel con sus tiras y esperar el visto bueno de Gato antes de las partes 4 a 6.
+
+## 25 dic 2026, 05:10: la fluidez no era el agua; segundo arreglo del salón
+
+- **Corrección:** los 40 a 53 cuadros por segundo al elegir **no eran por el agua**: con el agua lista seguía igual. La bata y los lentes colgados se recalculaban enteros en cada cuadro (14 a 15 ms). Ahora se mueven de una pieza: 0.1 a 0.2 ms medidos en node. **Falta medirlo en Chrome.**
+- **Personajes** (`prototipos/f-personajes` `2386bd34`): vistos en Chrome, en tiras, la silla de ruedas completa, `rizos` y `chongo` vistiéndose. La orilla de la banda salía dentada: ya es lisa y las manos la toman (0.3 cm); en Chrome, **sin ver**.
+- **Muestra** (`diseno/muestra` `659602d4`): en `cinta8` el salón todavía se prendía casi en un cuadro y los alumnos entraban como siluetas negras. Ahora la luz sube pareja en 0.9 s, no se adelanta si hay un trabón y todo nace de su propia luz. **Sin ver en Chrome.** `probar-salon` pasó con la versión anterior.
+- **Turno formado** (05:01, va después de E y A): muestra en cel (`cinta9`), PC y proyector; fluidez; banda; video de personajes y de la silla con el código nuevo; `probar-salon`.
+- **Siguiente:** mirar `cinta9` cuadro por cuadro, mandar a Gato el video de la muestra en cel con sus tiras y esperar su visto bueno antes de las partes 4 a 6.
