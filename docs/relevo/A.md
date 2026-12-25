@@ -26,12 +26,12 @@
   no desde `kit/tlahcuilo.js` (cargaría three). Si E corrige algo adentro, manda el commit y se vuelve a copiar.
 - Revisado por mí en fotos de la probeta: 433, 360 y PC, mesa difuminada, y la piedra entrando (resumen de 10 cuadros y 3 sueltos). El banco de E da el mismo
   tiempo por cuadro que la versión anterior. Observación sin exigir: la ola del golpe casi no se nota. Capturas en `carril-A/agua-E3`, `E4`, `E6`, `E-entra`.
-- **Falta igualar mi `kit/agua.js` a los números de E** (hoy la mía sale azul brillante y la suya azul hondo), con la mesa difuminada y sin el resplandor
-  del cuarto. Números (cm, luz lineal): agua 1.333, vidrio 1.50, Schlick; absorción `exp(-recorrido·(0.090, 0.022, 0.010))`; cuerpo
-  `(0.010, 0.078, 0.125)·(1 − exp(-0.55·recorrido))·(0.42 + 1.15·exp(-0.42·hondo))·(0.86 + 0.55·red de luz)`; superficie
-  `(0.16, 0.40, 0.52)·(0.35 + 0.65·smoothstep(0.35, 1, r/R))·(1 − 0.8·|d.y|)`; menisco 0.10 cm con `exp(-dist/0.13)`; final `c/(1 + 0.35·c)` y gamma 2.2;
-  ola `ω² = 981·κ/R` con κ 1.84 y 3.83, amortiguado 3.4 y 4.6 por segundo, tope 0.16 cm; golpes en cm/s: al entrar 3.2 lado, 1.8 fondo, −6.2 anillo;
-  al tocar 1.2 y −1.6 − 0.6; al salir −1.2.
+- **Mi `kit/agua.js` ya lleva los números de E:** Tlahcuilo 1.5.1, `980a353e` (absorción, cuerpo, superficie, menisco, ola y golpes; `tinta(c, turbia)` para
+  líquidos de color). `probar-agua-volumen` TODO BIEN (22). Vistas 2 de 43 capturas a 433: clara y con la superficie verde azulada. Sin ver: PC, ligera, flama,
+  vapor, el movimiento y las dos aguas en la misma vista. Siguen a escalones la orilla de la piedra bajo el agua y la línea del fondo (regla 15).
+- **Vidrio sobre vacío (D, sale como Tlahcuilo 1.2.1 en ronda-4):** `vidrioSobreVacio` cambia la mezcla del vidrio solo en pantalla o en la captura llamada
+  «pantalla» de `kit/tinta.js`. `kit/fondo.js` necesita alfa 0 en lo vacío (`agua.js` líneas 46 y 51): no llamar «pantalla» a su textura. Al traer ronda-4,
+  correr `probar-agua-volumen` y `probar-tlahcuilo`, y renumerar mi versión encima de la de D.
 
 ## Manos
 - Izquierda y derecha corregidas: `c4301075` (Maitl 2.0.0). `MANO.abrir(metros)` para las pinzas que se abren: `ec8fd3f2` (Maitl 2.2.0), rama
@@ -92,6 +92,6 @@
 - Manos: `node $T "probar-manos-lado" "node $K/probar-manos-lado.mjs"` (capturas en `carril-A/manos-lado/`).
 - Registros: `AppData/Local/Temp/claude/s/788534637141/scratchpad/logs/`. Capturas: `AppData/Local/Temp/carril-A/`.
 ## Siguiente paso
-1. Igualar `kit/agua.js` a los números de E y comparar lado a lado en Chrome (`probar-agua-volumen`); arreglar la orilla a escalones de la piedra.
+1. Ver las 41 capturas que faltan de `carril-A/agua-volumen`, comparar las dos aguas en la misma vista y arreglar la orilla a escalones de la piedra.
 2. Esperar la decisión de Gato sobre la tinta y la crema.
 3. Avisos de D sobre mis mesas de ejemplo y el microscopio (arriba).
