@@ -48,7 +48,7 @@ void unOjo(inout Cara R, float x, float y, float l, float aa, float cierre, floa
   vec2 q = vec2(x - l * 5.55 - uOjos.x + .74, iy - .92); float luz = 1. - se(-.10 - b, .10 + b, length(max(abs(q) - vec2(.26, .36), 0.)) - .30); luz = max(luz, .55 * (1. - se(.20 - b, .30 + b, length(q - vec2(1.45, -1.75))))); R.c = mix(R.c, vec3(1.3), v * luz);
   R.ojo = max(R.ojo, v); R.h = mix(R.h, .010 * sqrt(max(0., 1. - el * .8)), v);
   R.c *= 1. - .30 * exp(-pow((ey - arriba - 1.35) / .20, 2.)) * se(3.2, 1.8, abs(ex)) * (1. - cierre) * (1. - v);                          // el pliegue de arriba
-  float cx = ex + .1, cy = y - 6.1 - ceja - uCejas.z * cx * .9 + .085 * cx * cx, pelos = textureLod(uDetalle, vec3(cx * .115 + cy * .085, cy * .05 + l * .3, 6.), max(0., log2(aa / .030))).b * 1.5; float an2 = .74 * sqrt(max(0., 1. - cx * cx / 8.4)), punta = se(8.6, 6.4, cx * cx); R.c = mix(R.c, pelo * (.55 + .6 * pelos), se(-b - .22, b + .10, an2 - abs(cy) - .30 * pelos) * .95 * punta); R.h += .0016 * se(-.2, .2, an2 - abs(cy)) * pelos * punta;
+  float cx = ex + .1, cy = y - 6.1 - ceja - uCejas.z * cx * .9 + .085 * cx * cx, pelos = textureLod(uDetalle, vec3(cx * .115 + cy * .085, cy * .05 + l * .3, 6.), max(0., log2(aa / .030))).b * 1.5; float an2 = .74 * sqrt(max(0., 1. - cx * cx / 8.4)), punta = se(8.6, 6.4, cx * cx); R.c = mix(R.c, pelo * (.72 + .3 * pelos), se(-b - .22, b + .10, an2 - abs(cy) - .30 * pelos) * .95 * punta); R.h += .0005 * se(-.2, .2, an2 - abs(cy)) * pelos * punta;
 }
 Cara rostro(vec3 p, vec3 piel, vec3 pelo, float aa) {
   Cara R; R.c = piel; R.ojo = 0.; R.h = 0.; float x = p.x * 100., y = (p.y - .735) * 100., f = se(.02, .06, p.z); if (f <= 0.) return R;
@@ -62,7 +62,7 @@ Cara rostro(vec3 p, vec3 piel, vec3 pelo, float aa) {
   R.c = mix(R.c, piel * vec3(.95, .56, .52), f * .55 * exp(-pow(max(-s - .1, 0.) / .55, 2.)) * se(1.25, .9, abs(u)));                             // los labios
   R.h += .0014 * exp(-pow((s + .55) / .35, 2.)) * se(1.2, .8, abs(u));
   R.c = mix(R.c, piel * vec3(.26, .11, .11), f * se(-b, b, min(s, ori) + .20 * se(-.3, .6, ori)) * step(abs(u), 1.06)); float v = f * se(-b, b, s) * se(.15, .4, ab);
-  R.c = mix(R.c, vec3(.13, .018, .028), v); float ly = (yy - aba - .1) / (ab * .42 + .01), lx = (x - uCejas.w) / (uBoca.x * .72); R.c = mix(R.c, vec3(.62, .13, .13), v * se(-b, b, (1. - length(vec2(lx, ly))) * .8)); R.c = mix(R.c, vec3(1.08, 1.04, .98), v * se(1.2, 1.8, ab) * se(.95, .55, red) * se(-b, b, yy - (cu * (u2 * .75 - .45) - .62)));
+  R.c = mix(R.c, vec3(.13, .018, .028), v); float ly = (yy - aba - .1) / (ab * .42 + .01), lx = (x - uCejas.w) / (uBoca.x * .72); R.c = mix(R.c, vec3(.62, .13, .13), v * se(-b, b, (1. - length(vec2(lx, ly))) * .8)); R.c = mix(R.c, vec3(1.08, 1.04, .98), v * se(.6, 1.1, ab) * se(.95, .55, red) * se(-b, b, yy - (cu * (u2 * .75 - .45) - .62)));
   return R;
 }
 

@@ -238,5 +238,5 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
   }
   return { vive, tras: (a, t, dt) => { tela(a, t, dt); trasAro(a, "lentes", t, dt); cristal(a); if (a.banda) trasAro(a, "banda", t, dt); trasPelo(a, t); }, sitio, sinBata, conBata, sinPeinar, peinado, C, CH, TR, ganchoL, dura: (a, k) => (quieto ? (k === "bata" ? 1.3 : 1.2) : k === "pelo" ? (a.id === "chongo" ? CH.fin : a.id === "trenza" ? TR.fin : a.banda ? C.fin : 2.0) : DURA[k]) + 0.05, miran(id) { elegido = id; }, DURA: quieto ? { ...DURA, bata: 1.3 } : DURA, B, gancho, pellizco,
     /** Dónde van los botones de cada cosa, en el mundo. */
-    donde: { bata: (a) => a.g.localToWorld(gancho(a).add(v2.set(-0.02, -0.22, 0.05))), lentes: (a) => a.g.localToWorld(ganchoL(a).add(v2.set(0, -0.14, 0.05))), pelo: (a) => a.g.localToWorld(V(0.16, 0.99 + a.y0, 0)) } };
+    donde: { bata: (a) => a.g.localToWorld(gancho(a).add(v2.set(-0.02, -0.40, 0.05))), lentes: (a) => a.g.localToWorld(ganchoL(a).add(v2.set(0, -0.14, 0.05))), pelo: (a) => a.g.localToWorld(V(0.16, 0.99 + a.y0, 0)) } };
 }
