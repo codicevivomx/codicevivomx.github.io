@@ -160,13 +160,15 @@ function distPara(tam) {
   const vfov = THREE.MathUtils.degToRad(camara.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camara.aspect);
   return tam / Math.sin(Math.min(vfov, hfov) / 2) * (camara.aspect < 1 ? 0.72 : 1.04);
 }
-let espacioPlatillo = null;
+// el botón «¿Por qué…?» cerrado: a 360 px, en Guíame, queda en la orilla y el marco del kit no lo cuenta; tapaba la piedra (25 dic)
+const PORQUE = ".cv-porque:not(.abierto)";
+let espacioPlatillo = null, reacomodar = false;
 function poseVista(n) {
   // «Ver todo» del kit: la balanza y las muestras de la mesa caben en la franja libre (la portada conserva su toma fija)
   if (n === "completa" && CAM && CAPTURA !== "portada" && tocables.length && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // con la lectura de cerca el lienzo está oculto (mide 0)
     // también cabe lo que se pone en el platillo: el espacio de la muestra más alta (la botella de 1 L, 254 mm)
     if (!espacioPlatillo) { espacioPlatillo = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.26, 0.17), new THREE.MeshBasicMaterial({ visible: false })); espacioPlatillo.position.y = 0.13; espacioPlatillo.raycast = () => {}; partes.balanza_platillo.add(espacioPlatillo); }
-    const p = CAM.verTodo({ objetos: [...tocables, ...Object.values(objetos), espacioPlatillo], dir: VISTAS.completa.d, evitar: ["#b-laminilla", "#aviso"] }); if (p) return p; }
+    const p = CAM.verTodo({ objetos: [...tocables, ...Object.values(objetos), espacioPlatillo], dir: VISTAS.completa.d, evitar: ["#b-laminilla", "#aviso", PORQUE] }); if (p) return p; }
   if (n === "ajuste" && CAM && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // lo más cerca en que caben los dos, en la franja libre
     const p = CAM.verTodo({ objetos: [partes.balanza_tornillo_cero, partes.balanza_fiel], dir: VISTAS.ajuste.d, margen: 0.84, evitar: ["#aviso"] }); if (p) return p; }
   const v = VISTAS[n], t = new THREE.Vector3(...v.t);
@@ -693,6 +695,7 @@ const REGLAS_HALLAZGO = {                        // id de la colección (balanza
   crisol_frio: [(s) => s.muestra === "crisol_caliente" && s.crisol_frio && s.en_cero, (s) => [["Masa", `${s.lectura.toFixed(1)} g`]]] };
 function prepararMotores() {
   PQ = crearPorQue({ pieza: "balanza", estado });
+  const boton = document.querySelector(PORQUE); if (boton) new ResizeObserver(() => { reacomodar = true; cambio(); }).observe(boton);   // sale, se va o cambia de tamaño después de mover la cámara
   C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden && $("pasos").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica ni el paso del Guíame
   hallar = crearHallazgos({ C, lienzo: renderer.domElement, alt: "La balanza en ese momento", reglas: REGLAS_HALLAZGO });
   T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "balanza", cambio,
@@ -1204,6 +1207,7 @@ function cuadro(t) {
     if (vertical !== camara.aspect < 1) { vertical = !vertical; acomodarMuestras(true); }   // al girar el cel cambian las casas
     if (E.modo === "normal" && !orbitado && !viaje) ponerCamara(poseVista(vistaNormal));
   }
+  if (reacomodar && E.modo === "normal" && !viaje && !gesto && !M?.sostiene()) { reacomodar = false; if (!orbitado && vistaNormal === "completa") viajar(poseVista("completa"), 350); }
   if (CAM && E.modo === "normal") CAM.revisar(t);
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);

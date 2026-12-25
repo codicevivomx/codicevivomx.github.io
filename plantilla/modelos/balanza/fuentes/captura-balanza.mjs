@@ -116,6 +116,7 @@ const EN_MESA = [0.16, 0.235];                        // un lugar libre de la me
 const B = (expr) => evalua(`JSON.stringify(__balanza.${expr})`).then((t) => (t === undefined ? undefined : JSON.parse(t)));
 const E = (campo) => B(`E.${campo}`);
 const S = (campo) => B(`estado().${campo}`);
+const franja = () => evalua("JSON.stringify({ es: __balanza.camaraKit().marco(), debe: __balanza.camaraKit().medirMarco() })").then(JSON.parse);
 const errores = async (e) => (await B("sesion()")).errores[e] || 0;
 const res = [];
 const anota = (prueba, ok, extra = {}) => { res.push({ prueba, ok: !!ok, ...extra }); console.log(ok ? "ok " : "FALLA", prueba, Object.keys(extra).length ? JSON.stringify(extra) : ""); };
@@ -712,7 +713,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
       const q = await B(`pantallaDe(${JSON.stringify(p)})`);
       if (await evalua(`[[0, 0], [0, 28], [0, -28], [28, 0], [-28, 0]].every(([a, b]) => document.elementFromPoint(${q.x} + a, ${q.y} + b)?.tagName === 'CANVAS') && !__balanza.nodoEn(${q.x}, ${q.y})`)) { l = [q.x, q.y]; break; }      // lejos de los botones: a 6 px de uno, el toque es del botón
     }
-    if (!l) { anota("hay un punto libre de la mesa junto a la balanza", false); l = await libre(); }
+    if (!l) { anota("hay un punto libre de la mesa junto a la balanza", false, await franja()); l = await libre(); }
     const e0 = await errores("recargarse");
     await puntero("abajo", l[0], l[1]); await w(1100);
     const rec = await E("recargado");
@@ -755,7 +756,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
   anota("mano que enseña: en el paso hace sola el gesto (llevar el vidrio)", await hastaQue(async () => (await B("demos()")).includes("vidrio"), 4000), { demos: await B("demos()") });
   await foto("polvo-1.png");
   let bien = true; orden = (await B("L.datos.practicas.polvo.guia")).map((x) => x.id);
-  const sigue = async (id, f) => { if (!bien) return; await f(); bien = await llega(id); if (!bien) anota(`práctica: debía llegar a «${id}»`, false, await paso()); };
+  const sigue = async (id, f) => { if (!bien) return; await f(); bien = await llega(id); if (!bien) anota(`práctica: debía llegar a «${id}»`, false, { ...(await paso()), aviso: await aviso(), agarre: await B("agarre()"), franja: await franja() }); };
   await w(2000);
   await sigue("pv", () => llevar("vidrio_reloj"));
   await sigue("altura", async () => { await pesas(0, 10, 8.4); await quieto(); });
