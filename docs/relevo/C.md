@@ -54,10 +54,16 @@ Detalles a 360 sin corregir (acomodo; esperan a la probeta aprobada): el soporte
 - **Separación, PC (1552 × 762):** Guíame 47 de 47, 21 bien y 0 fallas; capturas vistas, con el paso 40. Antes se atoraba en el 10 porque pedía dos dedos: con ratón, los pasos 10, 38 y 39 mandan a «Controles alternativos». En el 22 la tarjeta tapaba las pesas: `alLado()` recorre la vista cuando el kit deja de contar la tarjeta.
 - **A 360, pasos 1 a 11:** 8 bien y 0 fallas. La frase «pon dos dedos…» del segundo doblez no sale en captura: sin ver.
 - **Mechero a 360** (`164a76f0`): 34 bien y 0 fallas. **En PC:** 36 bien y 0 fallas, 25 capturas vistas; en «¿Por qué?» de «Combustión» la tarjeta ya no tapa la flama.
-- **Abierto, sin causa:** dos fugas de gas al apagar en «Combustión», vistas una sola vez con la PC muy cargada. No volvieron en las corridas siguientes. No está corregido.
+- **Fuga de gas al apagar en «Combustión»:** causa encontrada, ver abajo.
 - Acomodo en PC sin corregir (espera a la probeta aprobada): la mesa del mechero sale chica y sobra hueco; en separación el soporte pasa detrás del título en algunos pasos.
 - **Vidrio:** D ya lo tiene en el kit (`623fec26`, ronda-4) y quita el arreglo local de `alVestir` al unir.
 - Sin ver: un celular real, el proyector y el vidrio de la probeta de cerca en alta.
+
+**Pinzas del mechero y causa de la fuga, 25 dic, 11:20.** `conectar/separacion` ya está en ronda-4 (`bfc2ca93`). Lo nuevo va en `conectar/mechero-pinzas`, subida, con esa base unida.
+- **Pinzas:** toman la cápsula paradas, una punta por dentro y otra por fuera (cuenta compartida con separación en `mechero/pinzas.js`), y la mano se abre con ellas (`PR.abreAros`). Con la base unida, a 360: 29 bien; la única falla es la prueba «franja». En PC, antes de unir la base: 24 bien y 0 fallas. Los dedos entran en los aros. En PC la mesa se ve más chica que antes: revisarla cuando D suba la tarjeta de lado.
+- **Fuga, causa:** `seguirMarco()` de `kit/camara.js` mueve la vista con el dedo puesto. Al apagarse la flama cambia el alto del letrero, el eje se corre bajo el dedo y la llave gira sola. Reproducido con `SOLO=franja` en `captura-mechero.mjs`: 45° → 0° → 61° con el dedo casi quieto. También puede pasarle a un alumno. Lo arregla D en el kit; al llegar, repetir «franja» y `SOLO=guia2 ANCHO=360`.
+- La prueba de separación con FOTOS=1 calentaba la cápsula sin esperar (`pesar_caliente`): corregida, sin correr.
+- Conservar `alLado()` (separación) y `junto()` (mechero) hasta que D avise.
 
 Sigue (lo de 360 y PC ya está): mechero a 360 y PC (`SOLO=guia,guia2`), agarre de sus pinzas con la cuenta de `TOMA`, aros para A, balanza cuando D suba su kit, cuadros por segundo de la flama y reporte.
 - **Mano izquierda del cerillo** (`db034b23`, `mechero/cerillo.js`, la usan separación y mechero): traía un giro de −1.2 que compensaba el lado equivocado; con el kit corregido entraba por la derecha y no agarraba la caja. Ahora usa la postura «cerillo» con el eje vertical y la muñeca del lado del alumno (`IZQ`). Vista en las dos piezas, y desde arriba en la comparación: no toca el tripié.
