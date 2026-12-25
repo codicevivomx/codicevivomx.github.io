@@ -19,7 +19,8 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
   const img = {}, cargadas = { n: 0, nivel: "", primeras: 0 };
   let PRIMERAS = [];                                      // lo que se ve al abrir; lo demás (piezas en la mano, de cerca) llega enseguida
   let fondo = null, firmaFondo = "", pintado = 0, firmaRotulos = "";
-  const chips = [];
+  const chips = []; let letra = 0; document.fonts?.addEventListener("loadingdone", () => { letra++; });   // llegó la letra: los letreros se vuelven a medir
+  const conLetra = () => letra + (document.documentElement.dataset.letraGrande || "");
 
   // Carga en dos tiempos (red lenta): primero lo que se ve al abrir (la mesa, la laminilla, el papel, el gotero en su
   // frasco); cuando ya está, lo demás (el gotero en la mano, el acercamiento, los otros líquidos). Si alguien toma el
@@ -93,7 +94,7 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
       acerca = S.acerca;
       const g = S.gotero, p = S.papel, lam = S.laminilla || [0, 0];   // laminilla: lo que la movió el carro (mm)
       const k = [W, H, dpr, cargadas.n, acerca.toFixed(4), g.x.toFixed(2), g.y.toFixed(2), g.z.toFixed(2), g.apretando, g.lleno, g.enFrasco, g.tipo, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(1),
-        p.mojado.toFixed(3), S.charco.toFixed(3), lam[0].toFixed(3), lam[1].toFixed(3), S.caidas.length ? S.t : 0, S.manchas.length, S.usados].join("|");
+        p.mojado.toFixed(3), S.charco.toFixed(3), lam[0].toFixed(3), lam[1].toFixed(3), S.caidas.length ? S.t : 0, S.manchas.length, S.usados, conLetra()].join("|");
       if (k === firma && !S.peorCaso) return;
       // ligera: la mesa se repinta a lo más 30 veces por segundo (lo caro es pasar el lienzo a la pantalla, no dibujarlo);
       // los gestos y la física siguen a la velocidad de la pantalla
@@ -167,11 +168,12 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
         poner(ll + (g.apretando && img[ll + "-apretado"] ? "-apretado" : ""), g.x, g.y, g.z);
       }
       // los letreros de los frascos (texto de la página): solo con la mesa completa a la vista
-      const kr = [W, H, acerca < 0.02].join("|");
+      // se vuelven a medir al llegar la letra de la página (red lenta) y al pedir letra grande: con otra letra ya no caben igual
+      const kr = [W, H, acerca < 0.02, conLetra()].join("|");
       if (kr !== firmaRotulos) {
         firmaRotulos = kr;
-        const r = caja.getBoundingClientRect(), v0 = vista(0);
-        for (const c of chips) {
+        const v0 = vista(0), puestos = [];
+        for (const c of [...chips].sort((a, b) => aRender(...b.en)[1] - aRender(...a.en)[1])) {   // de abajo hacia arriba
           c.el.hidden = acerca >= 0.02; if (c.el.hidden) continue;
           const p = aRender(c.en[0], c.en[1], c.en[2]), x = (p[0] - v0.x) * v0.s + (c.frasco ? 1 : 0), y = (p[1] - v0.y) * v0.s;
           c.el.style.whiteSpace = "nowrap"; c.el.style.maxWidth = "none";
@@ -179,7 +181,9 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
           c.el.style.whiteSpace = ""; c.el.style.maxWidth = Math.max(44, x - 2).toFixed(0) + "px";   // si no cabe en un renglón, se parte en dos
           c.el.style.left = Math.max(x, c.el.offsetWidth + 2).toFixed(1) + "px";
           // el del frasco baja un renglón desde la esquina (si se partió en dos, crece hacia arriba para no pisar al de abajo)
-          c.el.style.top = (c.frasco ? y + 1 + renglon - c.el.offsetHeight : y - c.el.offsetHeight).toFixed(1) + "px";
+          const w = c.el.offsetWidth, h = c.el.offsetHeight, der = parseFloat(c.el.style.left); let top = c.frasco ? y + 1 + renglon - h : y - h;
+          for (const q of puestos) if (q.der > der - w && der > q.der - q.w && top + h > q.top - 1 && top < q.top + q.h) top = q.top - 1 - h;   // si pisa al de abajo, sube
+          c.el.style.top = top.toFixed(1) + "px"; puestos.push({ der, w, h, top });
         }
       }
     },
