@@ -62,9 +62,9 @@ document.addEventListener("click", (e) => { if (!e.target.closest?.(".entrar") |
 
 // ---- entrar a una práctica y regresar al mismo lugar. El botón «atrás» del celular también cierra
 const P = $("practica"), dice = (t) => { $("aviso-p").textContent = t; }; let guardada = null;
-/** la práctica cargada y sin verse; abre() la usa tal como esté */
+/** la práctica cargada y sin verse; abre() la usa tal como esté. Al salir no se tira: volver a prepararla trababa la página 4 s */
 function prepara(url) {
-  if (guardada || abierta) return; const m = guardada = document.createElement("iframe"); m.title = "Práctica"; m.allow = "autoplay; fullscreen"; m.cargo = new Promise((r) => { m.onload = r; });
+  if (abierta || guardada?.practica === url) return; guardada?.remove(); const m = guardada = document.createElement("iframe"); m.practica = url; m.title = "Práctica"; m.allow = "autoplay; fullscreen"; m.cargo = new Promise((r) => { m.onload = r; });
   m.src = new URL(url, document.baseURI).href; P.append(m);
 }
 function abre(url) {
@@ -79,7 +79,7 @@ function abre(url) {
 }
 function cierra() {
   const yo = abierta; if (!yo) return; abierta = null; P.classList.remove("lista"); document.documentElement.classList.remove("abierta");
-  setTimeout(() => { yo.m.remove(); P.close(); yo.foco?.focus?.({ preventScroll: true }); mira(); if (paso === 4) anda(dentro, true); else if (prueba.currentTime < fin) anda(prueba, true); alista(); }, quieto ? 200 : 600);
+  guardada = yo.m; setTimeout(() => { if (!abierta) P.close(); yo.foco?.focus?.({ preventScroll: true }); mira(); if (paso === 4) anda(dentro, true); else if (prueba.currentTime < fin) anda(prueba, true); }, quieto ? 200 : 600);
 }
 addEventListener("popstate", cierra); $("regresa").onclick = () => history.back(); P.addEventListener("cancel", (e) => { e.preventDefault(); history.back(); }); $("abre").onclick = (e) => abre(e.currentTarget.dataset.practica);
 if (history.state?.practica) history.replaceState(null, "");      // si se recargó con la práctica abierta, se empieza en la página

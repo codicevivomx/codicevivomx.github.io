@@ -56,3 +56,6 @@
 /* cel: el nombre va junto al botón de regresar, para que la piedra quepa entera abajo del texto */
 @media not all and (min-width: 640px) and (min-aspect-ratio: 1/1) { #como .capa2 { padding-top: calc(20px + env(safe-area-inset-top)); } #como h2 { line-height: 24px; padding-left: 50px; } #como .tramos { margin-top: 22px; } }
 @media (prefers-reduced-motion: reduce) { .dice li, .dice li.puesto { translate: 0 0; transition: opacity .2s; } }
+
+/* la hoja del salón sube entera, con sus esquinas redondas: nada corta el texto a la mitad */
+#hoja-salon { clip-path: none; } #hoja-salon .superficie { translate: 0 max(0%, calc((.985 - var(--p, 0)) * 2000%)); }

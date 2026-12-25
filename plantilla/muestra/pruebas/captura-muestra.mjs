@@ -5,6 +5,10 @@
 import { appendFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { arrancar } from "../../modelos/kit-instrumentos/fuentes/probador.mjs"; import { juega } from "./juega-probeta.mjs";
 const [salida, orden] = process.argv.slice(2); mkdirSync(salida, { recursive: true }); const A = await arrancar({ raiz: fileURLToPath(new URL("../../..", import.meta.url)), puerto: 8056, salida, gpu: true }), t0 = Date.now();
+// ?mide: apunta qué llamada a la tarjeta tarda más de 30 ms (en la página y en la práctica) y cuándo se piden los sombreadores. ?frio: les mete un número nuevo, para que se preparen como la primera vez
+await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `{const q=(()=>{try{return top.location.search}catch{return""}})(),G=WebGL2RenderingContext.prototype;
+if(q.includes("frio")){const s0=G.shaderSource,k=(9999+Math.random()*9e5).toFixed(3);G.shaderSource=function(s,t){const i=t.lastIndexOf("}"),v=this.getShaderParameter(s,this.SHADER_TYPE)===this.VERTEX_SHADER;s0.call(this,s,t.slice(0,i)+(v?"if(gl_Position.w<-"+k+")gl_Position.x+=1.;":"if(gl_FragCoord.x<-"+k+")discard;")+t.slice(i))}}
+if(q.includes("mide")){const L=top.__gl||=[],ya=()=>Math.round(performance.timeOrigin+performance.now()-top.performance.timeOrigin),de=location.pathname.split("/").at(-2);for(const n in Object.getOwnPropertyDescriptors(G)){const d=Object.getOwnPropertyDescriptor(G,n);if(typeof d.value!=="function")continue;const f=d.value;G[n]=function(...a){const t=performance.now(),r=f.apply(this,a),dt=performance.now()-t;if(dt>30)L.push([ya(),de,n,Math.round(dt)]);else if(n==="linkProgram")L.push([ya(),de,n]);return r}}}}` });
 const dice = (...x) => { console.log(...x); appendFileSync(join(salida, "registro.txt"), x.join(" ") + "\n"); }, jpg = async () => Buffer.from((await A.cdp("Page.captureScreenshot", { format: "jpeg", quality: 90 })).result.data, "base64");
 // La grabación: Chrome manda cada cuadro que pinta. Con fotos seguidas salía a tirones y movía los toques.
 async function graba(dir) {
@@ -16,7 +20,9 @@ async function graba(dir) {
 async function una(T) {
   A.consola.length = 0; const w = T.w || 433, h = T.h || 936, dir = join(salida, T.n + "-cinta"); await A.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: T.quieto ? "reduce" : "no-preference" }] });
   try {
+    if (T.limpia) { await A.cdp("Page.navigate", { url: "about:blank" }); await A.w(500); await A.cdp("Storage.clearDataForOrigin", { origin: "http://localhost:8056", storageTypes: "local_storage" }); }      // como la primera visita: la portada se arma
     const a0 = Date.now(); await A.abrir("plantilla/muestra/index.html" + (T.consulta || ""), { ancho: w, alto: h, movil: T.movil ?? w < 700, dpr: T.dpr || (w < 700 ? 2 : 1), listo: "!!window.__muestra" }); dice(T.n, "lista en", Date.now() - a0, "ms · primer dibujo", await A.evalua("Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0)"), "ms");
+    if (T.escala) await A.cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: T.dpr, mobile: true, scale: T.escala });      // la grabación sale en px de CSS: así sale más grande
     const toma = T.cinta ? await graba(dir) : null, C = toma?.C || [];
     const foto = async (n) => writeFileSync(join(salida, `${T.n}-${n}.jpg`), await jpg());
     for (const [que, a, b] of T.pasos) {

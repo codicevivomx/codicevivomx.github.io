@@ -137,6 +137,14 @@ export async function crearSalon({ E, perfil, cargador, R, C, actores: estante =
     if (!k.manta.puesta) return null;
     if (k.manta.alzada) return null; k.manta.asomar(id === "telescopio" ? 0.3 : 0.12); return "asoma";
   }
-  avanzar(1 / 60); prender(0); if (R) await R.compileAsync(grupo, C, E);      // que no se trabe al aparecer
-  return { grupo, get tarde() { return tarde; }, avanzar, prender, actores, cabeza, secretos, tocar };
+  const nuevos = [grupo, ...estante.flatMap((A) => A.ligero || [])], faltan = [];
+  avanzar(1 / 60); prender(0); if (R) for (const g of nuevos) await R.compileAsync(g, C, E);      // que no se trabe al aparecer
+  for (const g of nuevos) g.traverse((o) => { if (o.isMesh) faltan.push(o); });
+  /** Justo antes de cada cuadro de la portada, estrena unas pocas mallas en un solo punto de la esquina: la tarjeta de video ya las tiene cuando de verdad se ven. */
+  function estrenar() {
+    if (!faltan.length) return; const fin = performance.now() + 4; R.setScissor(0, 0, 1, 1); R.setScissorTest(true);
+    for (let i = 0; i < 3 && faltan.length && performance.now() < fin; i++) { const o = faltan.pop(), { visible, frustumCulled } = o; o.visible = true; o.frustumCulled = false; R.render(o, C); o.visible = visible; o.frustumCulled = frustumCulled; }
+    R.setScissorTest(false);
+  }
+  return { grupo, get tarde() { return tarde; }, estrenar, get faltan() { return faltan.length; }, avanzar, prender, actores, cabeza, secretos, tocar };
 }

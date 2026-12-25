@@ -28,7 +28,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   // ---- dónde queda cada cosa: el hueco libre entre los textos, y de ahí la cámara
   function medir() {
     W = innerWidth; H = innerHeight; const ancha = W >= 900, d = P.$("dice").getBoundingClientRect(), b = ["sigue", "sigue2"].map(P.$).filter((x) => !x.hidden).map((x) => x.getBoundingClientRect().top), f = P.$("ficha0").hidden ? 0 : P.$("ficha0").offsetHeight + 10;
-    hueco = ancha ? { ox: W * 0.595, oy: 0, arriba: 12, abajo: H - 12 - f } : { ox: W / 2, oy: 0, arriba: d.bottom - 10, abajo: Math.min(H - 14, ...b.map((x) => x - 10)) - f }; hueco.oy = (hueco.arriba + hueco.abajo) / 2; despierta();
+    hueco = ancha ? { ox: W * 0.595, oy: 0, arriba: 12, abajo: H - 12 - f } : { ox: W / 2, oy: 0, arriba: d.bottom - 10, abajo: Math.min(H - 14, ...b.map((x) => x - 10)) - f }; hueco.oy = (hueco.arriba + hueco.abajo) / 2; P.$("espera").style.bottom = H - hueco.abajo + 8 + "px"; despierta();      // «Preparando el agua» va arriba de los botones y las fichas
   }
   function ajustar() {
     const gira = innerWidth !== W, cambia = agua?.medir(innerWidth, innerHeight); medir(); marcas.setAttribute("viewBox", `0 0 ${W} ${H}`);

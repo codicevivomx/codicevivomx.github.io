@@ -291,7 +291,7 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
     C.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(C.matrixWorldInverse);
   }
-  const dibujar = (dt = 0) => { camara(dt); R.render(E, C); };
+  const dibujar = (dt = 0) => { camara(dt); salon?.estrenar(); R.render(E, C); };
 
   /** Dónde queda cada instrumento en la pantalla, para poner su botón: { id: { x, y, w, h } } en px del marco. */
   function lugares() {

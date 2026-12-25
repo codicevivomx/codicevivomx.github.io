@@ -13,7 +13,6 @@ html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; }
 #espera { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); translate: -50% 0; margin: 0; padding: 8px 16px; border-radius: 999px; background: #0a1220e8; white-space: nowrap; font-size: calc(17px * var(--e)); font-weight: 600; color: #7fe3ff; opacity: 0; pointer-events: none; animation: espera 1.6s .6s ease-in-out infinite alternate; }
 @keyframes espera { from { opacity: .8; } to { opacity: 1; } }
 #app[data-agua] #espera { display: none; }
-#app:has(.ficha:not([hidden])) #espera { bottom: calc(env(safe-area-inset-bottom) + 104px * var(--e)); }
 #marcas text { font-family: Inter, system-ui, sans-serif; font-weight: 700; fill: #fff; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #0a1220; stroke-linejoin: round; }
 #marcas path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 #marcas .raya { stroke: #fff; stroke-linecap: butt; }
