@@ -13,6 +13,12 @@ Rama `prueba/sal-sobre-foto`. No está conectada a nada: es para verla y decidir
 - [Red onion plasmolysis timelapse](https://commons.wikimedia.org/wiki/File:Red_onion_plasmolysis_timelapse.webm) y [Red onion plasmolysis](https://commons.wikimedia.org/wiki/File:Red_onion_plasmolysis.webm), Gabe Classon, CC0, 400×.
 - [Onion peel, hypertensive solution](https://commons.wikimedia.org/wiki/File:Onion_peel_under_a_microscope(hypertensive_solution).jpg) y su regreso al agua, Kristina Tsimlyakowa, CC BY 4.0.
 
+**Para después, sin meter todavía: «Así se ve de verdad».** Gato aprobó la dirección (25 dic 2026) y quiere el video real al final. No se construye hasta que él lo pida.
+
+- Autor: Gabe Classon. Cebolla morada en agua con sal, 400×, grabado en 2017.
+- [Completo, 2 min 12 s, 38 MB](https://commons.wikimedia.org/wiki/File:Red_onion_plasmolysis.webm) · [A 8 veces la velocidad, 9 s, 250 KB](https://commons.wikimedia.org/wiki/File:Red_onion_plasmolysis_timelapse.webm)
+- Licencia: CC0 (dominio público). Comprobada el 25 dic 2026 en las dos páginas y en [el video original](https://www.youtube.com/watch?v=pGw9rNUn3F8), donde el propio autor lo libera. No pide crédito; se lo damos igual.
+
 **Verificar.** Cuánto se encoge cada célula y en cuánto tiempo: es una escala de prueba, no una medida.
 
 **Cómo se hace.** `fuentes/`: `seg.py` separa las células, `prep.py` calcula por dónde se encogen, `contenido.py` quita la pared de lo de adentro y `hornear.py` escribe los archivos. `node pruebas/probar-modelo.mjs` revisa la cuenta; `pruebas/grabar-sal.mjs` graba el video.

@@ -65,7 +65,7 @@ function chapa(modelada) { $("chapa").classList.toggle("modelo", modelada); $("c
 function avanza(dt) {
   modelo.paso(dt);
   if (paso === "sale" && modelo.quieto()) { paso = "despegada"; pon("haz", "La pared se quedó. Lo de adentro se encogió."); pon("porque", "Afuera hay más sal que adentro, así que el agua sale de la célula. La pared es firme y no la sigue."); $("b-haz").textContent = "Echar agua de la llave"; $("b-haz").hidden = false; }
-  if (paso === "entra" && modelo.enFoto() && modelo.t > 5) { paso = "foto"; chapa(false); pon("haz", "El agua volvió a entrar."); pon("porque", "Ahora hay más sal adentro que afuera. En la foto, algunas células ya estaban un poco despegadas: así vuelven a quedar."); $("b-haz").textContent = "Echar agua con sal"; $("b-haz").hidden = false; }
+  if (paso === "entra" && modelo.enFoto() && modelo.t > 5) { paso = "foto"; chapa(false); pon("haz", "El agua volvió a entrar."); pon("porque", "Ahora hay más cosas disueltas adentro que afuera. En la foto, algunas células ya estaban un poco despegadas: así vuelven a quedar."); $("b-haz").textContent = "Echar agua con sal"; $("b-haz").hidden = false; }
 }
 function cuadro(t) { const dt = Math.min(0.05, (t - antes) / 1000); antes = t; avanza(dt); dibuja(); if (paso === "sale" || paso === "entra") requestAnimationFrame(cuadro); else anda = false; }
 function arranca() { if (anda || CAPTURA) return; anda = true; antes = performance.now(); requestAnimationFrame(cuadro); }
