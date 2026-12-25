@@ -289,7 +289,8 @@ function prepararModelos() {
   burbujas = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0008, 14, 10), new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
     vertexShader: "varying vec3 n, v; void main() { vec4 p = modelViewMatrix * instanceMatrix * vec4(position, 1.); n = normalMatrix * mat3(instanceMatrix) * normal; v = -p.xyz; gl_Position = projectionMatrix * p; }",
     fragmentShader: "varying vec3 n, v; void main() { vec3 N = normalize(n), V = normalize(v); float o = smoothstep(.35, .92, 1. - abs(dot(N, V))), b = smoothstep(.86, .97, dot(N, normalize(V + vec3(-.5, .7, .3)))); gl_FragColor = vec4(mix(vec3(.93, .98, 1.), vec3(.10, .36, .56), o) + b, mix(.42, .95, max(o, b))); }" }), BURB.length + ESPUMA);
-  burbujas.count = 0; burbujas.raycast = () => {}; burbujas.renderOrder = 2; vaso.add(burbujas);
+  burbujas.count = 0; burbujas.raycast = () => {}; burbujas.renderOrder = 2; burbujas.frustumCulled = false;      // three mide una sola vez dónde están, cuando aún son cero, y ya no las dibujaba nunca
+  vaso.add(burbujas);
   // materiales NPR del kit y contornos
   const mallas = [];
   for (const g of [envase, bote, vaso, pipeta]) g.traverse((o) => { if (o.isMesh && o.material?.visible !== false && !mallas.includes(o)) mallas.push(o); });
@@ -304,12 +305,7 @@ function prepararModelos() {
   }
   // etiquetas escritas
   for (const id of ORDEN) {
-    const f = FR[id], cajas = [];
-    cajas.push(TLA.vestidos.ligera.datos.etiquetas[id]);
-    f.raiz.updateMatrixWorld(true);
-    const b = new THREE.Box3(); cajas.forEach((c) => b.expandByObject(c));
-    const alto = b.isEmpty() ? 0.024 : (b.max.y - b.min.y) * 0.92, yc = b.isEmpty() ? 0.03 : (b.max.y + b.min.y) / 2;
-    const radio = b.isEmpty() ? 0.0168 : (b.max.z - b.min.z) / 2 + 0.0004;
+    const f = FR[id], alto = 0.024, yc = 0.0285, radio = 0.0168;               // sobre la etiqueta del modelo: radio 16.5 mm, de 12 a 42 mm de alto (con la tapa del gotero encima)
     const geo = new THREE.CylinderGeometry(radio, radio, alto, 24, 1, true, -0.62, 1.24);
     const r = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: rotuloTextura(ROTULO[id]), transparent: false }));
     r.position.set(0, yc, 0); r.rotation.y = 0; r.raycast = () => {};
@@ -694,8 +690,8 @@ function burbujear(t) {
   const hay = vivas > 0 || espuma > 0.02; burbujas.count = hay ? BURB.length + ESPUMA : 0; if (!hay) { espuma = 0; return; }
   burbujas.instanceMatrix.needsUpdate = true; sucio = true; if (vivas) tBurbuja = performance.now();
 }
-/** ¿la cámara sigue donde la puso esa vista? (tocar una pieza no cuenta como mover la cámara) */
-const enVista = (/** @type {string} */ n) => { const p = poseVista(n); return vistaNormal === n && (!!viaje || (camara.position.distanceTo(p.p) < 0.02 && controles.target.distanceTo(p.t) < 0.01)); };
+/** ¿la cámara sigue donde la puso esa vista? */
+const enVista = (/** @type {string} */ n) => vistaNormal === n && !orbitado;
 /** mientras hay reacción la cámara se acerca al vaso, si el alumno estaba viendo toda la mesa; al terminar, regresa */
 function mirarVaso(t) {
   if (VC.m.burbujas * 5.5e6 > 3) { tReaccion = t; if (!cercaVaso && enVista("completa") && E.modo === "normal" && !REC.activo) { cercaVaso = true; irA("vaso"); } }
@@ -1461,7 +1457,7 @@ function iniciar() {
   new ResizeObserver(cambio).observe(CAMPO_EL);
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.08, maxDistance: 2.4, maxPolarAngle: 1.45, rotateSpeed: 0.8 });
-  controles.addEventListener("start", () => { orbitado = true; });
+  { const de = new THREE.Vector3(); controles.addEventListener("start", () => { de.copy(camara.position); }); controles.addEventListener("change", () => { if (!viaje && de.lengthSq() && camara.position.distanceTo(de) > 0.004) orbitado = true; }); controles.addEventListener("end", () => { de.set(0, 0, 0); }); }      // tocar una pieza no es mover la cámara
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA("completa"),
     lejos: () => Math.max(...["completa", "frascos"].map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
@@ -1539,7 +1535,7 @@ addEventListener("keydown", (e) => {
 
 // solo para capturas y pruebas automáticas
 window.__ph = {
-  tla: () => TLA, sonda3d: () => { TLA.dibujar(escena, camara); return vista3d(performance.now(), true).ultima; },
+  vasoCerca: () => ({ vista: vistaNormal, orbitado, cercaVaso, viaje: !!viaje, vivas, espuma: +espuma.toFixed(2), burbujas: burbujas.count }), tla: () => TLA, sonda3d: () => { TLA.dibujar(escena, camara); return vista3d(performance.now(), true).ultima; },
   campoDebe: () => vigia.debe(),
   E, G, T, P, TIRA, FR, VC, estado, empezarDe, abrirCerca, cerrarCerca, anotar, nuevaTira, tirarTira, sacarGotero, regresarGotero, medirVaso, unaGotaDe, ponerEnCarta,
   abrirGuia, abrirTabla, abrirCajon, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso, ordenar,
