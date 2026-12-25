@@ -55,14 +55,15 @@ function acomodarAviso(a) {
 }
 
 // 25 dic (E, pH a 360 px): la mesa se acomoda un instante después de que el aviso escogió su lugar (la tarjeta cambia de alto, la cámara llega) y la
-// pieza señalada quedaba debajo. Mientras hay un aviso se mira 4 veces por segundo; se mueve solo si la pieza está debajo y ya se quedó quieta
+// pieza señalada quedaba debajo. Mientras hay un aviso se mira 4 veces por segundo; se mueve solo si la pieza está debajo y ya se quedó quieta.
+// Si no hubo hueco, no se vuelve a intentar hasta que la pieza cambie de lugar (lo pidió D)
 function cuidarAviso(a) {
   if (a.__cuida || !visible(a)) return;
-  let antes = ""; a.__cuida = setInterval(() => {
+  let antes = "", intentado = ""; a.__cuida = setInterval(() => {
     if (!visible(a)) { clearInterval(a.__cuida); a.__cuida = 0; return; }
     const s = /** @type {any} */ (document.querySelector(".kit-senal")), r = a.getBoundingClientRect(), q = visible(s) && s.__caja;
     const debajo = q && q.right > r.left && q.left < r.right && q.bottom > r.top && q.top < r.bottom ? [q.left, q.top, q.right, q.bottom].map(Math.round).join() : "";
-    if (debajo && debajo === antes) acomodarAviso(a);
+    if (!debajo) intentado = ""; else if (debajo === antes && debajo !== intentado) { intentado = debajo; acomodarAviso(a); }
     antes = debajo;
   }, 250);
 }
