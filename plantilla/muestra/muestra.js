@@ -22,6 +22,7 @@ let paso = -1, fin = 0, salto = 0, vez = 0;
 /** lleva la toma a un segundo y avisa cuando ya se ve ese cuadro */
 const lleva = (t, luego) => { const va = () => { prueba.addEventListener("seeked", luego, { once: true }); prueba.currentTime = t; }; if (prueba.readyState) va(); else prueba.addEventListener("loadedmetadata", va, { once: true }); };
 function cambia(i) {
+  clearTimeout(prepara.t); prepara.t = setTimeout(() => prepara($("abre").dataset.practica), 900);      // preparar el agua tarda la primera vez: empieza mientras se ven los pasos
   const antes = paso; paso = i; LIS.forEach((l, k) => l.classList.toggle("puesto", k === i)); MARCAS.forEach((m, k) => m.classList.toggle("ya", k <= i));
   dentro.classList.toggle("puesta", i === 4); anda(dentro, i === 4); prueba.classList.toggle("puesta", i < 4); clearTimeout(salto); if (i === 4) { vez++; prueba.pause(); return; }
   fin = TRAMOS[i + 1] - 0.15; const t = prueba.currentTime, sigue = !quieto && i === antes + 1 && TRAMOS[i] - t < 1.2 && t < fin;
@@ -58,17 +59,21 @@ $("arriba").onclick = () => viaja("");
 document.addEventListener("click", (e) => { if (!e.target.closest?.(".entrar") || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); viaja("como"); }, true);
 
 // ---- entrar a una práctica y regresar al mismo lugar. El botón «atrás» del celular también cierra
-const P = $("practica"), dice = (t) => { $("aviso-p").textContent = t; };
+const P = $("practica"), dice = (t) => { $("aviso-p").textContent = t; }; let guardada = null;
+/** la práctica cargada y sin verse; abre() la usa tal como esté */
+function prepara(url) {
+  if (guardada || abierta) return; const m = guardada = document.createElement("iframe"); m.title = "Práctica"; m.allow = "autoplay; fullscreen"; m.cargo = new Promise((r) => { m.onload = r; });
+  m.src = new URL(url, document.baseURI).href; P.append(m);
+}
 function abre(url) {
-  if (abierta) return; const m = document.createElement("iframe"), yo = abierta = { m, foco: document.activeElement }; m.title = "Práctica"; m.allow = "autoplay; fullscreen";
+  if (abierta) return; prepara(url); const m = guardada, yo = abierta = { m, foco: document.activeElement }; guardada = null;
   prueba.pause(); dentro.pause(); document.documentElement.classList.add("abierta"); dice(""); P.classList.remove("lista"); P.showModal(); history.pushState({ practica: url }, "");
   const lento = setTimeout(() => dice("Abriendo la práctica…"), 1200), t0 = performance.now();
-  m.onload = async () => {
+  m.cargo.then(async () => {
     // lista: la pieza ya abrió y su dibujo ya se ve. Hasta entonces se queda la escena de atrás
     while (abierta === yo) { const w = m.contentWindow, app = m.contentDocument?.getElementById("app"), ya = w.__pieza?.abierta && (app?.dataset.agua || !m.contentDocument.getElementById("sin3d")?.hidden), T = performance.now() - t0; if (ya || (T > 5000 && w.__pieza?.abierta)) break; if (T > 20000 || (!app && T > 4000)) { clearTimeout(lento); return dice(navigator.onLine ? "No se pudo abrir. Regresa e intenta otra vez." : "No hay internet. Regresa e intenta otra vez."); } await new Promise((r) => setTimeout(r, 80)); }
-    clearTimeout(lento); if (abierta === yo) { P.classList.add("lista"); m.focus(); }
-  };
-  m.src = new URL(url, document.baseURI).href; P.append(m);
+    clearTimeout(lento); if (abierta === yo) { dice(""); P.classList.add("lista"); m.focus(); }
+  });
 }
 function cierra() {
   const yo = abierta; if (!yo) return; abierta = null; P.classList.remove("lista"); document.documentElement.classList.remove("abierta");

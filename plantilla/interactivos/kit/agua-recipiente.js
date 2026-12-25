@@ -9,7 +9,8 @@
 //   A.dibuja({ centro, k, dist, t, ojo, alto, recipientes: [{ x, nivel, tipo, y, ola, giro }], burbujas: [{ x, y, z, r, en }] })
 //   const o = crearOla(1.29); o.golpe(lado, fondo, anillo); o.paso(dt); o.o → la superficie que se mece
 //
-// figuras: { forma, color }, el GLSL de lo que se mete al agua. forma trae  float solido(vec3 p, int tipo)  en cm desde el centro de la cosa;
+// figuras: una o varias { tipos, forma, color }. Con varias, la primera se prepara al abrir y las demás después, mientras ya se juega: pon primero lo
+// que sale en la primera escena. A.listoPara([1, 3]) dice si ya se pueden dibujar esas. Es el GLSL de lo que se mete al agua: forma trae  float solido(vec3 p, int tipo)  en cm desde el centro de la cosa;
 // color,  vec3 pinta(vec3 pm, vec3 d, int k, int tipo)  en el punto pm del recipiente k. Pueden usar ruido, fbm, alto, causticas, cuarto, aSolido
 // y normalS. tipo 0 es nada. cuarto: GLSL con  vec3 cuarto(vec3 o, vec3 d)  (lo que se refleja y se dobla) y  vec3 lejos(vec3 o, vec3 d, bool fina).
 // La cámara puede ver desde arriba (alto): la escala va en el frente y el agua en medio, así que desde arriba parece marcar más. Es la paralaje
@@ -154,30 +155,32 @@ void main() {
   salida = vec4(c + (hash(vec3(gl_FragCoord.xy, 1.)) - .5) / 255., 1.);
 }`;
 
-/** Compila sin detener la página: mientras tanto «listo» es false y dibuja() no hace nada. alListo(ms) avisa cuándo (otra vez, si el celular le quitó la
+/** Compila sin detener la página: mientras tanto «listo» es false y dibuja() no hace nada. alListo(ms) avisa cada vez que un juego de figuras queda (y otra vez, si el celular le quitó la
  * tarjeta al cambiar de app y se la devolvió); alFallar(), si no se pudo o si no hay WebGL 2.
  * @param {HTMLCanvasElement} lienzo  @param {Record<string, any>} opciones  @returns null si el equipo no tiene WebGL 2 */
 export function crearAguaRecipiente(lienzo, { recipiente, figuras, cuarto = CUARTO, niveles, nivel = "alta", alListo, alFallar }) {
   const gl = lienzo.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" }); if (!gl) { alFallar?.(); return null; }
-  const FRAG = cabeza(recipiente) + RUIDOS + cuarto + AGUA + figuras.forma + NORMAL + figuras.color + RAYO;
+  const grupos = [figuras].flat().map((g) => ({ tipos: g.tipos, FRAG: cabeza(recipiente) + RUIDOS + cuarto + AGUA + g.forma + NORMAL + g.color + RAYO, prog: /** @type {any} */ (null), U: /** @type {any} */ (null) }));
   const cual = (/** @type {string} */ id, /** @type {string} */ si) => (niveles[id] ? id : id === "deluxe" ? /** @type {string} */ (Object.keys(niveles).at(-1)) : si); nivel = cual(nivel, Object.keys(niveles)[0]);
-  const NOMBRES = ["uCentro", "uEsc", "uDist", "uT", "uAlto", "uOjo", "uTubos", "uPasos", "uTubo", "uOla", "uBurb"], burb = new Float32Array(64); let U = /** @type {any} */ (null), N = niveles[nivel], chico = 1, lentos = 0;
-  let t0 = 0, ext = /** @type {any} */ (null), prog = /** @type {any} */ (null), partes = /** @type {any[]} */ ([]);
-  function arma() {
-    t0 = performance.now(); ext = gl.getExtension("KHR_parallel_shader_compile"); prog = gl.createProgram();
-    partes = [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].map(([t, x]) => { const s = /** @type {WebGLShader} */ (gl.createShader(/** @type {number} */ (t))); gl.shaderSource(s, /** @type {string} */ (x)); gl.compileShader(s); gl.attachShader(prog, s); return s; });
-    gl.bindAttribLocation(prog, 0, "a"); gl.linkProgram(prog); setTimeout(termina, 0);
-  }
-  function termina() {
+  const NOMBRES = ["uCentro", "uEsc", "uDist", "uT", "uAlto", "uOjo", "uTubos", "uPasos", "uTubo", "uOla", "uBurb"], burb = new Float32Array(64); let N = niveles[nivel], chico = 1, lentos = 0;
+  let ext = /** @type {any} */ (null);
+  function arma(/** @type {number} */ i) {
+    const g = grupos[i], t0 = performance.now(), prog = g.prog = gl.createProgram(); ext = gl.getExtension("KHR_parallel_shader_compile");
+    const partes = [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, g.FRAG]].map(([t, x]) => { const s = /** @type {WebGLShader} */ (gl.createShader(/** @type {number} */ (t))); gl.shaderSource(s, /** @type {string} */ (x)); gl.compileShader(s); gl.attachShader(prog, s); return s; });
+    gl.bindAttribLocation(prog, 0, "a"); gl.linkProgram(prog);
+    const termina = () => {
     if (gl.isContextLost()) return;                                                                  // se perdió mientras compilaba: arma() vuelve a empezar cuando regrese
     if (ext && !gl.getProgramParameter(prog, ext.COMPLETION_STATUS_KHR)) { setTimeout(termina, 30); return; }
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(partes.map((s) => gl.getShaderInfoLog(s)).join("\n"), gl.getProgramInfoLog(prog)); alFallar?.(); return; }
-    gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    U = Object.fromEntries(NOMBRES.map((n) => [n, gl.getUniformLocation(prog, n)])); alListo?.(performance.now() - t0);
+    if (!i) gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    g.U = Object.fromEntries(NOMBRES.map((n) => [n, gl.getUniformLocation(prog, n)])); alListo?.(performance.now() - t0); if (grupos[i + 1]) arma(i + 1);
+    };
+    setTimeout(termina, i && !ext ? 8000 : 0);                                                       // sin compilación en paralelo, preguntar detiene la página: se le da tiempo
   }
-  lienzo.addEventListener("webglcontextlost", (e) => { e.preventDefault(); U = null; }); lienzo.addEventListener("webglcontextrestored", arma); arma();
+  lienzo.addEventListener("webglcontextlost", (e) => { e.preventDefault(); for (const g of grupos) g.U = null; }); lienzo.addEventListener("webglcontextrestored", () => arma(0)); arma(0);
+  const para = (/** @type {number[]} */ tipos) => grupos.find((g) => g.U && tipos.every((x) => !x || !g.tipos || g.tipos.includes(x)));
   return {
-    get listo() { return !!U; }, get nivel() { return nivel; },
+    get listo() { return !!grupos[0].U; }, listoPara: (/** @type {number[]} */ tipos) => !!para(tipos), get nivel() { return nivel; },
     /** otro nivel, sin recargar ni perder nada: cambian los puntos y los pasos del rayo. Después toca medir() y dibujar */
     calidad(/** @type {string} */ id) { id = cual(id, nivel); if (id === nivel) return; nivel = id; N = niveles[id]; chico = 1; lentos = 0; },
     /** el lienzo a su tamaño. Regresa si cambió: tocarlo lo vacía, así que entonces hay que dibujar en el mismo cuadro */
@@ -188,7 +191,7 @@ export function crearAguaRecipiente(lienzo, { recipiente, figuras, cuarto = CUAR
     /** equipo sin tarjeta: si en un nivel con «baja_puntos» sigue lento, el agua se dibuja con menos puntos. Regresa si toca volver a medir */
     lento(/** @type {number} */ ms) { if (!N.baja_puntos || chico <= 0.45) return false; lentos = ms > 45 ? lentos + 1 : Math.max(0, lentos - 1); if (lentos < 6) return false; lentos = 0; chico = Math.max(0.45, chico * 0.7); return true; },
     dibuja(/** @type {any} */ { centro, k, dist, t, ojo, alto, recipientes, burbujas }) {                // centro en px de CSS desde arriba; k: px de CSS por cm
-      if (!U) return;
+      const g = para(recipientes.map((/** @type {any} */ q) => q.tipo)); if (!g) return; const U = g.U; gl.useProgram(g.prog);
       const s = lienzo.width / lienzo.clientWidth; gl.viewport(0, 0, lienzo.width, lienzo.height);
       gl.uniform2f(U.uCentro, centro[0] * s, lienzo.height - centro[1] * s); gl.uniform1f(U.uEsc, 1 / (k * s)); gl.uniform1f(U.uDist, dist); gl.uniform1f(U.uT, t); gl.uniform1f(U.uAlto, alto || 0); gl.uniform2f(U.uOjo, ojo[0], ojo[1]);
       gl.uniform1i(U.uTubos, recipientes.length); gl.uniform1i(U.uPasos, N.pasos);
@@ -197,7 +200,7 @@ export function crearAguaRecipiente(lienzo, { recipiente, figuras, cuarto = CUAR
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     /** al quitar la pieza de la página */
-    soltar() { U = null; gl.getExtension("WEBGL_lose_context")?.loseContext(); },
+    soltar() { for (const g of grupos) g.U = null; gl.getExtension("WEBGL_lose_context")?.loseContext(); },
   };
 }
 

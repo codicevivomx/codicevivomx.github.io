@@ -22,8 +22,9 @@
 
 /* ---------------------------------------------------------------- cómo funciona: la probeta llena la pantalla y arriba, una idea a la vez */
 .prueba, .dentro { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; opacity: 0; } .prueba.puesta, .dentro.puesta { opacity: 1; }
-/* mide lo mismo que la práctica cuando se abre: así, al entrar, la probeta ya está en su lugar */
-.prueba { inset: auto 0 calc(100lvh - 100svh); height: auto; aspect-ratio: 433 / 876; -webkit-mask-image: linear-gradient(#0000 18%, #000 34%, #000 96%, #0000); mask-image: linear-gradient(#0000 18%, #000 34%, #000 96%, #0000); } .dentro { object-position: 50% 50%; -webkit-mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); }
+/* mide lo mismo que la práctica cuando se abre: así, al entrar, la probeta ya está en su lugar. En un celular bajito se encoge para que la piedra no quede detrás del texto; se asoma justo abajo de él (--t) */
+.prueba { --todo: calc(100vw * 876 / 433); --alto: min(var(--todo), (100svh - 215px) / .82); --t: calc(218px + env(safe-area-inset-top) - 100svh + var(--alto)); inset: auto auto calc(100lvh - 100svh + (var(--todo) - var(--alto)) * .1) 50%; width: auto; height: var(--alto); aspect-ratio: 433 / 876; translate: -50% 0;
+  -webkit-mask: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000), linear-gradient(#0000 var(--t), #000 calc(var(--t) + 48px), #000 86%, #0000 98%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000), linear-gradient(#0000 var(--t), #000 calc(var(--t) + 48px), #000 86%, #0000 98%); mask-composite: intersect; } .dentro { object-position: 50% 50%; -webkit-mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); }
 #como h2 { font-size: 19px; letter-spacing: -.01em; font-weight: 650; color: #cfe0ff; }
 .tramos { display: flex; gap: 6px; margin: 10px 0 14px; } .tramos i { flex: 1; height: 4px; border-radius: 4px; background: #ffffff38; transition: background-color .4s; } .tramos i.ya { background: #fff; }
 .dice ol { display: grid; margin: 0; padding: 0; list-style: none; } .dice li { grid-area: 1 / 1; opacity: 0; translate: 0 10px; transition: opacity .25s, translate .45s var(--suave); } .dice li.puesto { opacity: 1; translate: 0 0; transition-delay: .2s; }
@@ -34,6 +35,7 @@
 /* ---------------------------------------------------------------- entrar a una práctica: lo de atrás se queda y la práctica aparece encima, ya lista */
 #velo { position: fixed; inset: 0; z-index: 20; background: #0c1224; opacity: 0; pointer-events: none; transition: opacity .4s; } #velo.puesto { opacity: 1; }
 #practica { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: #fff; overflow: hidden; } #practica::backdrop { background: none; }
+#practica:not([open]) { display: block; visibility: hidden; pointer-events: none; }      /* cerrada pero en su lugar: la práctica se prepara ahí, sin verse */
 #practica iframe, #practica::before { content: ""; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .6s; } #practica::before { background: #0a1220; }
 #practica iframe { top: calc(var(--barra) + env(safe-area-inset-top)); height: calc(100% - var(--barra) - env(safe-area-inset-top)); } #practica.lista iframe, #practica.lista::before { opacity: 1; }
 #regresa { position: absolute; z-index: 2; left: 12px; top: calc(8px + env(safe-area-inset-top)); } #aviso-p { position: absolute; left: 20px; right: 20px; bottom: max(96px, env(safe-area-inset-bottom)); text-align: center; font-weight: 650; text-shadow: 0 1px 8px #0a1220; } .lista #aviso-p { display: none; }
@@ -46,7 +48,7 @@
   .dibujo { width: auto; height: 100%; -webkit-mask-image: linear-gradient(90deg, #000 62%, #0000 99%); mask-image: linear-gradient(90deg, #000 62%, #0000 99%); }
   #curiosidad .capa2 { padding-left: calc(100lvh * .73 + 2vw); } #curiosidad .boceto { position: absolute; right: var(--aire); bottom: 22px; }
   .dice h2 { font-size: clamp(28px, min(4.6vw, 9vh), 96px); } .dice p, .dice li p { font-size: calc(21px * var(--e)); max-width: 26em; } #como .dice { width: min(40%, 34em); } #como h2 { font-size: calc(20px * var(--e)); } .dice h3 { font-size: clamp(28px, min(4.2vw, 8.5vh), 88px); } #como .capa2 { gap: 34px; }
-  .prueba { inset: var(--barra) 0 -2px; height: calc(100% - var(--barra) + 2px); aspect-ratio: auto; -webkit-mask: linear-gradient(90deg, #0000 30%, #000 53%, #000 66%, #0000 92%), linear-gradient(#0000, #000 14%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000 30%, #000 53%, #000 66%, #0000 92%), linear-gradient(#0000, #000 14%); mask-composite: intersect; } .dentro { -webkit-mask-image: linear-gradient(90deg, #0000 16%, #000 66%); mask-image: linear-gradient(90deg, #0000 16%, #000 66%); }
+  .prueba { inset: var(--barra) 0 -2px; width: 100%; translate: none; height: calc(100% - var(--barra) + 2px); aspect-ratio: auto; -webkit-mask: linear-gradient(90deg, #0000 30%, #000 53%, #000 66%, #0000 92%), linear-gradient(#0000, #000 14%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000 30%, #000 53%, #000 66%, #0000 92%), linear-gradient(#0000, #000 14%); mask-composite: intersect; } .dentro { -webkit-mask-image: linear-gradient(90deg, #0000 16%, #000 66%); mask-image: linear-gradient(90deg, #0000 16%, #000 66%); }
   #aviso-p { left: var(--aire); right: auto; bottom: 50%; text-align: left; font-size: calc(21px * var(--e)); }
   #abre { padding-inline: 1.8em; } #arriba, #regresa { left: 18px; }
 }

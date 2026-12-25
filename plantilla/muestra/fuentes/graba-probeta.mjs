@@ -5,9 +5,10 @@ import { spawn, spawnSync } from "node:child_process"; import { mkdirSync } from
 import { arrancar } from "../../modelos/kit-instrumentos/fuentes/probador.mjs";
 const salida = process.argv[2], CUALES = (process.argv[3] || "cel,pc").split(","), FPS = 24, TRAMOS = [0, 3, 6.5, 13.5, 20], TAM = { cel: { ancho: 433, alto: 876, movil: true, dpr: 1.67, w: 720 }, pc: { ancho: 1366, alto: 768, movil: false, dpr: 1.2, w: 1600 } };
 mkdirSync(salida, { recursive: true });
+// el dedo va como ratón: con toques de mentiras y el reloj parado, un aviso llega con la altura equivocada y la liga brinca
 const A = await arrancar({ raiz: fileURLToPath(new URL("../../..", import.meta.url)), puerto: 8056, salida, gpu: true });
 await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(()=>{let t=0,id=0;const Q=new Map();window.requestAnimationFrame=(f)=>{Q.set(++id,f);return id};window.cancelAnimationFrame=(i)=>Q.delete(i);const d0=Date.now();performance.now=()=>t;Date.now=()=>d0+t;window.__reloj=(ms)=>{t+=ms;const L=[...Q.values()];Q.clear();for(const f of L)f(t)};})()` });
-const js = async (x) => JSON.parse(await A.evalua(`JSON.stringify(${x})`)), suave = (v) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); }, T_ = "__pieza.motores.Tlahcuilo", paso = () => js("__pieza.motores.Tlamatini.id");
+const js = async (x) => JSON.parse(await A.evalua(`JSON.stringify(${x})`)), suave = (v) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); }, dedoEn = (q, x, y) => A.cdp("Input.dispatchMouseEvent", { type: { abajo: "mousePressed", mover: "mouseMoved", arriba: "mouseReleased" }[q], x, y, button: "left", buttons: q === "arriba" ? 0 : 1, clickCount: 1 }), T_ = "__pieza.motores.Tlahcuilo", paso = () => js("__pieza.motores.Tlamatini.id");
 for (const c of CUALES) {
   const V = TAM[c], t0 = Date.now(); A.consola.length = 0;
   await A.abrir("plantilla/interactivos/probeta-modelo/index.html?calidad=alta", { ...V, listo: "!!window.__pieza" });
@@ -23,15 +24,15 @@ for (const c of CUALES) {
   /** el dedo aparece, aprieta, se mueve y se va. mueve(p) da el punto; termina cuando «ya» dice que sí */
   const arrastra = async (x, y, dura, donde, ya) => {
     Object.assign(dedo, { x, y: y + 26, o: 0, a: 1.15 }); for (let i = 1; i <= 7; i++) { dedo.o = i / 7; dedo.y = y + 26 * (1 - suave(i / 7)); await cuadro(); }
-    dedo.a = 0.9; await A.puntero("abajo", x, y); await cuadro(); await cuadro();
-    for (let i = 1; i <= dura * FPS; i++) { const [a, b] = await donde(suave(i / (dura * FPS))); Object.assign(dedo, { x: a, y: b }); await A.puntero("mover", a, b); await cuadro(); if (ya && (await ya())) break; }
-    for (let i = 0; i < 4; i++) await cuadro(); await A.puntero("arriba", dedo.x, dedo.y); dedo.a = 1.15; for (let i = 6; i >= 0; i--) { dedo.o = i / 7; await cuadro(); }
+    dedo.a = 0.9; await dedoEn("abajo", x, y); await cuadro(); await cuadro();
+    for (let i = 1; i <= dura * FPS; i++) { const [a, b] = await donde(suave(i / (dura * FPS))); Object.assign(dedo, { x: a, y: b }); await dedoEn("mover", a, b); await cuadro(); if (ya && (await ya())) break; }
+    for (let i = 0; i < 4; i++) await cuadro(); await dedoEn("arriba", dedo.x, dedo.y); dedo.a = 1.15; for (let i = 6; i >= 0; i--) { dedo.o = i / 7; await cuadro(); }
   };
   try {
     if ((await js('document.getElementById("app").dataset.agua')) !== "lista") throw new Error("no llegó el agua de verdad");
     await hasta(TRAMOS[1]);                                                                              // 1. la piedra cuelga
     { const l = await js(`(()=>{const r=document.querySelector("#marcas .asa").getBoundingClientRect(),V=${T_},q=V.tubos()[0].x;return{x:r.left+r.width/2,y:r.top+r.height/2,dy:V.px(q,56*.19128)[1]-V.px(q,__pieza.E.liga_t1*.19128)[1]}})()`); await arrastra(l.x, l.y, 1.4, (p) => [l.x, l.y + l.dy * p]); }
-    await hasta(TRAMOS[2]); if ((await paso()) !== "baja_t1") throw new Error("la liga no quedó: " + (await paso()));
+    await hasta(TRAMOS[2]); if ((await paso()) !== "baja_t1" || Math.round(await js("__pieza.E.liga_t1")) !== 56) throw new Error("la liga no quedó: " + (await paso()) + " " + (await js("__pieza.E.liga_t1")));
     { const r = await js(`(()=>{const r=document.getElementById("cuelga0").getBoundingClientRect(),k=${T_}.k;return{x:r.left+r.width/2,y:r.top+r.height/2,k}})()`); let y = r.y, antes = 0; await arrastra(r.x, r.y, 3.4, async (p) => { y += 17 * (await js(`${T_}.k`)) * (p - antes); antes = p; return [r.x + 5 * Math.sin(p * 5), y]; }, () => js("!!__pieza.estado().cubierto_t1")); }      // la cámara se acerca al bajar: cada tramo se mide con la escala de ese cuadro
     await hasta(TRAMOS[3]); if ((await paso()) !== "lee_t1") throw new Error("la piedra no quedó: " + (await paso()));
     { const o = await js(`(()=>{const V=${T_},o=V.ojoEn(V.tubos()[0]);return{x:o.x,y:o.y,dy:__pieza.E.ojos*V.pxOjo()}})()`); await arrastra(o.x, o.y, 1.3, (p) => [o.x, o.y + o.dy * p]); }
