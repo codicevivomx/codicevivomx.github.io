@@ -5,7 +5,7 @@ import { contorno, materialNPR } from "../kit/npr.js";
 import { arrastra } from "../kit/pieza/marca.js";
 
 // 8 cm más alto que el original: así la pesa de 1 kg estira el resorte hasta su tope sin tocar la base
-const D = { x: -0.1, tubo: 0.3736, radio: 0.0125, porN: 0.02, gancho: 0.162, pinza: 0.48 }, ALTO = 0.0556, SE_ESTIRA_MM = 5, TUERCA_PX_MM = 38, CERCA_PX = 95, VUELO_MS = 380;
+const D = { x: -0.1, tubo: 0.3736, radio: 0.0125, porN: 0.02, gancho: 0.162, pinza: 0.48 }, ALTO = 0.0556, SE_ESTIRA_MM = 5, TUERCA_PX_MM = 38, CERCA_PX = 95, VUELO_MS = 380, PLATILLO_M = 0.1, SUELO_M = 0.012;
 const BRAZOS = { jinete_100: { nodo: "balanza_jinete_100g", max: 100, paso: 10 }, jinete_500: { nodo: "balanza_jinete_500g", max: 500, paso: 100 }, jinete_10: { nodo: "balanza_jinete_10g", max: 10, paso: 0.1 } };
 const f1 = (/** @type {number} */ v) => v.toFixed(1), suave = (/** @type {number} */ k) => k * k * (3 - 2 * k), limita = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v));
 
@@ -28,6 +28,16 @@ export default (/** @type {any} */ P) => {
   };
   const px = (/** @type {any} */ p) => TL().px(p.x, p.y, p.z);
 
+  /** lo que se lleva va justo bajo el dedo y, al tomarlo, se acerca un poco a los ojos: así pasa por delante de todo y nunca se mete en la mesa
+   * @param {{ que: string, a: string, de0: any, f: number[] }} l */
+  function enMano({ que, a, de0, f }) {
+    const c = TL().camara, hondo = (/** @type {any} */ p) => -p.clone().applyMatrix4(c.matrixWorldInverse).z, der = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 0), arr = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1);
+    const punto = (/** @type {number} */ d) => { const q = new THREE.Vector3(0, 0, -d).applyMatrix4(c.matrixWorld), o = px(q), b = px(q.clone().addScaledVector(der, 0.02)), k = 0.02 / Math.max(0.01, Math.abs(b[0] - o[0])); return q.addScaledVector(der, (f[0] - o[0]) * k).addScaledVector(arr, (o[1] - f[1]) * k); };
+    const d0 = hondo(de0), cerca = Math.min(d0, hondo(base(que, a))) - (a === "platillo" ? PLATILLO_M : 0.04), p0 = px(de0), va = suave(limita(Math.hypot(f[0] - p0[0], f[1] - p0[1]) / (70 * e()), 0, 1)), d = d0 + (cerca - d0) * va;
+    const p = punto(d); if (p.y >= SUELO_M) return p;
+    const r = punto(d * 0.8), k = (SUELO_M * va - p.y) / Math.max(1e-6, r.y - p.y); return k > 0 ? p.addScaledVector(r.sub(p), k) : p;      // al ras de la mesa: resbala hacia quien mira
+  }
+
   /** algo deja el gancho: el resorte se encoge en ese momento, no cuando llega a la mesa */
   function descuelga() {
     if (topo) { topo = false; P.poner("cero_mm", P.E.cero_mm + SE_ESTIRA_MM, "reinicio"); }      // el resorte pasó de su límite: ya no regresa al 0
@@ -49,12 +59,11 @@ export default (/** @type {any} */ P) => {
   /** lo que pide el paso, y la otra carga que se puede colgar aunque nadie la pida («tambien») */
   const pide = (/** @type {number} */ k) => { if (lleva) return lleva.k === k ? lleva : null; const v = TM().v, q = k ? v.tambien && { que: v.tambien, a: "gancho" } : v.lleva; return q && lugarDe(q.que) !== q.a && !(topo && P.E.colgado !== q.que) ? q : null; };      // si topó, primero se quita lo que cuelga
   [mano, mano2].forEach((el, k) => arrastra(el, {
-    toma() { const q = pide(k); if (!q || lleva) return; lleva = { ...q, k, en: nodoDe(q.que).position.clone() }; P.poner("en_mano", 1); TL().pedir(); },
+    toma() { const q = pide(k); if (!q || lleva) return; lleva = { ...q, k, en: nodoDe(q.que).position.clone(), de0: nodoDe(q.que).position.clone(), f: px(nodoDe(q.que).position).slice(0, 2) }; P.poner("en_mano", 1); TL().pedir(); },
     mueve(/** @type {number} */ dx, /** @type {number} */ dy) {
       if (lleva?.k !== k) return;
-      const c = TL().camara, a = px(lleva.en), der = v3.setFromMatrixColumn(c.matrixWorld, 0).clone(), arr = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 1), b = px(lleva.en.clone().addScaledVector(der, 0.02)), porPx = 0.02 / Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1]));
-      lleva.en.addScaledVector(der, dx * porPx).addScaledVector(arr, -dy * porPx); lleva.en.y = Math.max(0, lleva.en.y); TL().pedir(); lleva.va = (lleva.va || 0) + Math.hypot(dx, dy);
-      if (lleva.va > 12 * e() && P.E.colgado === lleva.que) { lleva.del = true; descuelga(); }      // no atraviesa la mesa
+      lleva.va = (lleva.va || 0) + Math.hypot(dx, dy); lleva.f = [lleva.f[0] + dx, lleva.f[1] + dy]; lleva.en = enMano(lleva); TL().pedir();
+      if (lleva.va > 12 * e() && P.E.colgado === lleva.que) { lleva.del = true; descuelga(); }
     },
     suelta(/** @type {boolean} */ corto) {
       if (lleva?.k !== k) return; const { que, a, en } = lleva, p = px(en), m = px(base(que, a));
@@ -150,6 +159,10 @@ export default (/** @type {any} */ P) => {
 
   return {
     nombre: "propio", pon, base, px, OBJ, BRAZOS, enPesita, largoPx,
+    /** qué hay por delante de lo que se lleva (para la prueba): nada debe taparlo */
+    tapan() { if (!lleva) return null; const c = TL().camara, n = nodoDe(lleva.que), alto = altoDe(lleva.que), suyo = (/** @type {any} */ o) => { for (; o; o = o.parent) if (o === n) return true; return false; }, S = new Set(), ojo = c.getWorldPosition(new THREE.Vector3());
+      for (const y of [0.1, 0.5, 0.8]) { const p = n.getWorldPosition(new THREE.Vector3()); p.y += alto * y; const R = new THREE.Raycaster(ojo, p.clone().sub(ojo).normalize(), 0.01, p.distanceTo(ojo)); for (const h of R.intersectObject(TL().escena, true)) if (h.object.visible && !suyo(h.object)) S.add(h.object.name || h.object.type); }
+      const q = px(n.position); return { tapan: [...S], lejos: Math.hypot(q[0] - lleva.f[0], q[1] - lleva.f[1]) }; },
     /** dónde está la escala, para la marca (kit/pieza/marca.js) @param {string} _que @param {number} valor */
     enEscala(que, valor) { const vista = TM().vista; if (que === "leo_g") return vista === "fina" ? { izq: enFina(valor, -0.009), der: enFina(valor, 0.007) } : null; if (!["escala", "colgar", "cerca"].includes(vista)) return null; const y = D.tubo - D.porN * valor; return { izq: TL().px(D.x - D.radio, y, 0), der: TL().px(D.x + D.radio, y, 0) }; },
     conectar() {                                                         // el gancho de alambre, de la pinza a la argolla: el modelo no lo trae

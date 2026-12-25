@@ -10,7 +10,8 @@ Rama `prueba/molde-dinamometro`. **Es una prueba:** el original no se toca y nin
 - Para después, porque Gato así lo pidió: «Conocer», tabla, resumen, «Ponte a prueba» y girar la mesa.
 - Pruebas: `probar-dinamometro-molde.mjs` (360, 433, 1366 y 1920) y `grabar-dinamometro-molde.mjs` (video con sonido).
 - Visto en Chrome (25 dic, 02:31): 360 y PC pasan. A 433 faltaba que se vieran las dos marcas cuando la del alumno queda muy lejos: corregido en `4950739d`.
-- Al tomar una carga colgada, el resorte se encoge en ese momento y no al dejarla en la mesa (`bebc0e3c`). **Sin ver:** esos dos arreglos; van en el turno que está en la fila (video, 1366 y 433).
+- Al tomar una carga colgada, el resorte se encoge en ese momento y no al dejarla en la mesa (`bebc0e3c`). Vistos en Chrome a 433 y 1366 (25 dic, 03:13).
+- Al revisar el video, el latón desaparecía detrás del platillo mientras se llevaba, y la pesa no bajaba con el dedo. Ahora lo que se lleva va bajo el dedo y por delante de todo (`enMano` en `propio.js`; si Gato aprueba la copia, pasa al molde). **Sin ver en Chrome:** va en la fila con el video nuevo.
 - Un toque rápido después de arrastrar no llegaba al botón: el navegador no manda el clic. `alTocar` en `kit/pieza/marca.js` lo cuenta al levantar el dedo.
 
 **En espera:**
