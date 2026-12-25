@@ -1,7 +1,7 @@
 // La mano en esta pieza: pone las zonas que se agarran donde está cada cosa y le pasa el dedo a Maitl (tacto.json), que decide topes, muescas
 // y cuánto cede. Las flechas del teclado mueven lo mismo. Y lo demás que se ve también responde: el vidrio suena, el agua se mece, la liga
 // ya puesta brinca y dice por qué no se mueve.
-import { CM_POR_ML, R_FUERA } from "./agua.js";
+import { CM_POR_ML, R_FUERA } from "./dibujo.js";
 
 export const conMano = () => (/** @type {any} */ P) => {
   const CT = () => P.motores.Maitl.CT, HI = () => P.motores.hilos, V = () => P.motores.Tlahcuilo, v = () => P.motores.Tlamatini.v, hilos = [P.$("cuelga0"), P.$("cuelga1")], liga = P.$("liga"), ojo = P.$("ojo"), app = P.$("app");

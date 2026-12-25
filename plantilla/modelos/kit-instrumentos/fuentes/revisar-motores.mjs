@@ -2,6 +2,8 @@
 // Por cada página de plantilla/interactivos/ sigue los import desde su entrada (sin entrar al kit) y mira dos cosas por motor:
 //   usa      la página importa la puerta del motor (crearTlahcuilo, crearControles/crearMano, kit/ollin/, crearTlamatini, …)
 //   declara  la página trae los datos que ese motor pide (niveles.json, tacto.json, la mesa, "tlamatini", eventos, coleccion)
+// Tlahcuilo tiene dos puertas: kit/tlahcuilo.js, para piezas con three, y crearAguaRecipiente de kit/agua-recipiente.js, que no carga three:
+// así una pieza de pura agua y vidrio abre rápido en un celular. Las dos piden niveles.json.
 // conectado = usa y declara · a medias = solo una de las dos · falta = ninguna.
 // no aplica = la pieza lo declara con su razón en <pieza>/motores.json: { "no_aplica": { "Ollin": "por qué esta pieza no lo necesita" } }.
 // Sin razón (menos de 10 letras) sigue contando como falta; si el código sí usa el motor, manda el código.
@@ -57,7 +59,7 @@ function motoresDe(dir, pieza) {          // dir: la carpeta de la página; piez
   const r = {
     Maitl: [usaKit(/^maitl(-controles)?\.js$/, /crearControles|crearMano/), existsSync(join(dir, "tacto.json"))],
     Ollin: [usaKit(/^ollin\//), /crearMundo\(/.test(P.codigo)],
-    Tlahcuilo: [usaKit(/^tlahcuilo\.js$/), existsSync(join(dir, "niveles.json"))],
+    Tlahcuilo: [usaKit(/^tlahcuilo\.js$/) || usaKit(/^agua-recipiente\.js$/, /crearAguaRecipiente/), existsSync(join(dir, "niveles.json"))],
     Tlamatini: [usaKit(/^guiame\.js$/, /crearTlamatini/), /["']?tlamatini["']?\s*:/.test(P.datos + P.codigo)],
     Caquiztli: [usaKit(/^caquiztli\.js$/), !!sonido && EVENTOS.includes(`"${sonido}/`)],
     Amatl: [usaKit(/^cuaderno\.js$/), /["']?coleccion["']?\s*:/.test(P.codigo + P.datos)],

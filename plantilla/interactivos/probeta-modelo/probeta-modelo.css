@@ -4,10 +4,13 @@ html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; }
 #app { position: fixed; inset: 0; font-family: Inter, system-ui, sans-serif; color: #f4f8ff; -webkit-user-select: none; user-select: none; touch-action: none; }
 #agua, #marcas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #marcas { pointer-events: none; }
-/* mientras la tarjeta prepara el dibujo: el texto y los botones ya están; el agua entra suave */
-#agua, #marcas { transition: opacity .6s; }
-#app:not([data-agua]) :is(#agua, #marcas) { opacity: 0; }
-#espera { position: absolute; left: 0; right: 0; top: 56%; margin: 0; text-align: center; font-size: calc(17px * var(--e)); font-weight: 600; color: #7fe3ff; opacity: 0; pointer-events: none; animation: espera 1.6s .6s ease-in-out infinite alternate; }
+/* mientras la tarjeta prepara el dibujo: el texto, la escala y la liga ya sirven, sobre una probeta de líneas; el agua entra suave */
+#agua { transition: opacity .6s; }
+#app:not([data-agua]) #agua { opacity: 0; }
+#marcas .boceto { stroke: #7fa6c4; }
+#marcas .boceto-agua { fill: #2b7fa8; opacity: .55; }
+#marcas .boceto-cosa { fill: #5d6b7d; }
+#espera { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); translate: -50% 0; margin: 0; padding: 8px 16px; border-radius: 999px; background: #0a1220e8; white-space: nowrap; font-size: calc(17px * var(--e)); font-weight: 600; color: #7fe3ff; opacity: 0; pointer-events: none; animation: espera 1.6s .6s ease-in-out infinite alternate; }
 @keyframes espera { from { opacity: .35; } to { opacity: 1; } }
 #app[data-agua] #espera { display: none; }
 #marcas text { font-family: Inter, system-ui, sans-serif; font-weight: 700; fill: #fff; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #0a1220; stroke-linejoin: round; }
@@ -73,8 +76,8 @@ html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; }
   #aviso[data-ver] { transform: none; }
 }
 @media (min-width: 1600px) { #titulo { font-size: 54px; } }
-@media (min-width: 900px) { #espera { left: 40vw; right: 16vw; } }
+@media (min-width: 900px) { #espera { left: 59.5vw; } }
 html[data-movimiento-reducido="si"] #espera { animation: none; opacity: 1; }
-@media (prefers-reduced-motion: reduce) { #espera { animation: none; opacity: 1; } #agua, #marcas { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #espera { animation: none; opacity: 1; } #agua { transition: none; } }
 @media (prefers-reduced-motion: reduce) { #dice, #barra, #botones, #aviso { transition: none; } }
 html[data-movimiento-reducido="si"] :is(#dice, #barra, #botones, #aviso) { transition: none; }
