@@ -51,7 +51,7 @@ vec3 turbio(vec3 dir, float z) {
 // cada cuadrito de 3 × 3 puntos reparte sus nueve arranques: el promedio de «vivo» los junta y no queda trama
 // los rayos: se camina por el agua y se suma la luz que hay en cada tramo. Son los mismos que caen al fondo, y también se ven contra la superficie
 vec3 rayos(vec3 O, vec3 dir, float L) { float luz = 0., tramo = min(L, 340.) / 14., g; { vec2 m = mod(floor(gl_FragCoord.xy), 3.); g = (3. * mod(m.x + m.y, 3.) + mod(m.x + 2. * m.y, 3.) + .5) / 9.; } for (int i = 0; i < 14; i++) { float t = (float(i) + g) * tramo; vec3 q = O + dir * t; if (q.z < 0.) luz += haz(q) * exp(-t * .0046 + q.z * .0034) * smoothstep(8., 60., t); }
-  luz = pow(luz * tramo / 60., 1.45) * 60. / tramo; return vec3(1., .90, .62) * luz * tramo * .0056 * (.55 + 1.1 * pow(max(0., dot(dir, normalize(vec3(uSol.xy, .75)))), 2.)); }
+  luz = pow(luz * tramo / 60., 1.45) * 60.; return vec3(1., .90, .62) * luz * .0056 * (.55 + 1.1 * pow(max(0., dot(dir, normalize(vec3(uSol.xy, .75)))), 2.)); }
 // desde abajo, lo que flota visto de canto se pierde en el agua: así la superficie no deja una segunda raya en el horizonte
 float aRas(float z, float L) { return smoothstep(.17, .02, abs(z)) * smoothstep(20., 55., L); }
 vec3 conAgua(vec3 col, vec3 P) {
