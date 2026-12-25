@@ -233,3 +233,14 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Al abrir la célula** la página se ocupa unos 3 s en esta PC. En pantalla no se congela: la escena de atrás sigue y se funde. El aviso «Abriendo la práctica…» sale ahora aunque la página esté ocupada; **sin ver**.
 - **Turno formado** (15:04, después de A, D, B, C, E y G): canal, vistas, flama, canal en PC y recorrido en cel.
 - **Siguiente:** mirar esa vuelta, mandar el video en cel a Gato y traer juntos «Volver» de D y el sonido de C cuando los suban.
+
+## 25 dic 2026, 17:00: muestra completa, vista y mandada a Gato
+
+- **Muestra** (`diseno/muestra` `2c290879`): las seis partes vistas en Chrome a 360, 433, PC y proyector, con toques simulados, y el recorrido completo en cel cuadro por cuadro en los cambios. Todo entra y sale fundido. **Por aprobar** laboratorio, «En camino» y «Para maestros».
+- **Corregido en esta vuelta:** la cartelera del canal está regrabada con `e000204a`. En «Cómo funciona», al arreglar el color de los clips se había aclarado la pared y se notaba el recuadro; el clip lleva otra vez el tono aprobado (`TONO` en `graba-probeta.mjs`). En PC, el fondo de la flama ya no parece una mancha negra.
+- **Medido en esta PC:** primer dibujo 0.07 a 0.19 s (1.2 s la primera vez, en frío) y lista en 1.6 a 1.9 s. Abrir la célula tarda 2.7 s; mientras, la escena de atrás sigue y sale «Abriendo la práctica…». La flama abre en 0.06 s.
+- **Defecto visto en la portada, sin tocar:** al armarse, dos postes y el cuerpo del instrumento atraviesan la manta azul cerca de medio segundo. Es lo mismo que hacía la pirámide; el permiso de Gato era solo para la pirámide. Se le preguntó.
+- **Al salir de la flama** se alcanza a ver, fundido, el primer texto del minijuego encima del título (0.3 s). Es de la pieza de C; menor.
+- **No se cumple todavía:** «Volver» de la flama a la izquierda (falta el cambio de D y el de C, que entran juntos) y los botones redondos con ícono en célula y canal (llegan con la interfaz 1.1.0).
+- **Sin probar:** celular real. **Sin oír:** el sonido.
+- **Siguiente:** respuesta de Gato sobre la manta azul y su visto bueno. Después, traer a `diseno/pagina` los clips corregidos de `plantilla/laboratorio/` (esta rama tiene los de antes), con `graba.mjs` y `tomas/recetas.json`, y verlos en Chrome.
