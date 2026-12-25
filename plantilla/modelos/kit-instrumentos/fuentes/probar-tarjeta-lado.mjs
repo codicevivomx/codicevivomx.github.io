@@ -29,8 +29,9 @@ for (const pieza of PIEZAS) { const A = await arrancar({ raiz: RAIZ, salida: SAL
       if (ancho < 600) { ok(!v.marco.i, "en cel la tarjeta no cuenta de lado"); continue; }
       ok(!antes.i, "sin la tarjeta, la mesa va al centro"); ok(!!v.tarjeta && Math.abs(v.marco.i - (v.tarjeta.der + 12)) < 3, `con la tarjeta, la mesa va en el hueco de la derecha (${Math.round(v.marco.i)} de ${v.lienzo} px)`);
       if (v.x) ok(v.x.dentro !== false && v.x.libre !== false, `lo que hay que tocar está a la vista ${JSON.stringify(v.x).slice(0, 200)}`); else console.log("   -- el primer paso no señala una pieza");
-      await A.evalua(`(document.getElementById("b-guia")?.click(), true)`); await A.w(2500);
-      const d = await A.evalua(`${G}.camaraKit().marco()`), abierta = await A.evalua(`!document.getElementById("pasos")?.hidden`); if (!abierta) ok(d.i < 1, "al cerrar la tarjeta, la mesa regresa al centro");
+      await A.evalua(`(document.getElementById("b-guia")?.click(), true)`); await A.w(1500);
+      let d = await A.evalua(`${G}.camaraKit().marco()`); for (let k = 0; k < 20 && d.i >= 1; k++) { await A.w(400); d = await A.evalua(`${G}.camaraKit().marco()`); }      // en proyector y sin tarjeta de video van pocos cuadros por segundo
+      const abierta = await A.evalua(`!document.getElementById("pasos")?.hidden`); if (!abierta) ok(d.i < 1, "al cerrar la tarjeta, la mesa regresa al centro");
     } catch (e) { ok(false, `${pieza} ${ancho}: ${/** @type {any} */ (e).message.slice(0, 200)}`); }
   }
   const er = A.consola.filter((/** @type {string} */ x) => x.startsWith("ERROR")); ok(!er.length, "consola limpia" + (er.length ? ": " + er[0].slice(0, 200) : "")); A.cerrar(); await A.w(400);

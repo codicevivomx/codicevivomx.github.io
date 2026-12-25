@@ -38,6 +38,7 @@ import { sacarPunto } from "./formas.js";
 const DIRS = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0.35, 0).normalize(), new THREE.Vector3(-0.3, 0.4, 1).normalize()];
 
 const ARRIBA = ["#vistas", ".barra", "#pasos", "#b-ajustes"], ABAJO = [".acciones", "#pista", ".zona-conocer", "#reto-reloj", "#kit-reto-campo", "#pasos"];
+const HUECO = 1.35;
 const TARJETA = ["#pasos"];                         // lo que puede estar arriba o abajo: cuenta de UN solo lado (donde cae su centro)
 
 /** @param {Record<string, any>} opciones */
@@ -81,7 +82,11 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
     let f = franja(!i);
     if (f.b - f.a < r.height * 0.3) f = franja(false);
     if (f.b - f.a < r.height * 0.3) f = franja(false, false);
-    return f.b - f.a < r.height * 0.3 ? { a: 0, b: r.height, i } : { ...f, i };
+    if (f.b - f.a < r.height * 0.3) f = { a: 0, b: r.height };
+    // de lado, el hueco es casi cuadrado y las vistas de las piezas están medidas para una franja ancha: la franja se baja (centrada)
+    // hasta que el hueco sea `HUECO` veces más ancho que alto; si no, los lados quedaban bajo la tarjeta o fuera del lienzo
+    if (i) { const alto = Math.min(f.b - f.a, (r.width - i) / HUECO), c = (f.a + f.b) / 2; f = { a: c - alto / 2, b: c + alto / 2 }; }
+    return { ...f, i };
   }
   // de lado solo se recorre (la mitad de la tarjeta), sin cambiar camara.aspect: con menos de 1, las piezas acomodan la mesa como en cel
   function proyectar() {
