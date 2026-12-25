@@ -3,9 +3,9 @@
 // Los cristales de la pirita salen de esta tabla en los dos lados.
 /** cada cristal: centro x, y, z · medio lado · inclinación en x, y, z (grados) */
 export const CRISTALES = [
-  [0.03, -1.316, -0.03, 0.7, 4, 14, 5], [-0.04, 0, 0, 0.69, -5, 76, 4], [0.05, 1.257, -0.03, 0.63, 6, 19, -7], [0.37, -0.6, 0.43, 0.359, 18, 28, 20],
-  [-0.37, 0.66, 0.41, 0.366, -16, 14, 22], [0.4, 0.98, 0.4, 0.287, 14, 66, -20], [-0.42, -0.8, 0.46, 0.258, 24, 44, 12], [-0.42, 1.72, 0.36, 0.305, 18, 8, 22],
-  [0.46, 1.8, 0.16, 0.251, -12, 50, 16], [0.14, -1.8, 0.5, 0.269, 24, 20, -18], [0, 0.02, -0.42, 0.466, 8, 4, 8], [-0.08, 2, 0.05, 0.359, 16, 40, 12],
+  [0.03, -1.116, -0.03, 0.7, 4, 14, 5], [-0.04, 0.2, 0, 0.69, -5, 76, 4], [0.05, 1.457, -0.03, 0.63, 6, 19, -7], [0.37, -0.4, 0.43, 0.359, 18, 28, 20],
+  [-0.37, 0.86, 0.41, 0.366, -16, 14, 22], [0.4, 1.18, 0.4, 0.287, 14, 66, -20], [-0.42, -0.6, 0.46, 0.258, 24, 44, 12], [-0.42, 1.92, 0.36, 0.305, 18, 8, 22],
+  [0.46, 2, 0.16, 0.251, -12, 50, 16], [0.14, -1.6, 0.5, 0.269, 24, 20, -18], [0, 0.22, -0.42, 0.466, 8, 4, 8], [-0.08, 2.2, 0.05, 0.359, 16, 40, 12],
 ];
 /** las tres filas que llevan un punto a los ejes de un cristal */
 export function filas(/** @type {number[]} */ c) {
@@ -31,12 +31,12 @@ float tornillo(vec3 p) { float cab = max(hexagono(p - vec3(0., 2.30, 0.), .80, .
 ${CRISTALES_GLSL}
 vec3 enCristal(vec3 p, int i) { return CM[i] * (p - CP[i].xyz); }
 float cristal(vec3 p, int i) { vec3 q = abs(enCristal(p, i)) - CP[i].w; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.); }
-float pirita(vec3 p) { float lejos = max(length(p.xz) - 1.12, abs(p.y - .14) - 2.38); if (lejos > .12) return lejos; float d = 9.;      // lejos del racimo no se revisa cristal por cristal
+float pirita(vec3 p) { float lejos = max(length(p.xz) - 1.12, abs(p.y - .34) - 2.38); if (lejos > .12) return lejos; float d = 9.;      // lejos del racimo no se revisa cristal por cristal
   for (int i = uCero; i < ${n}; i++) d = min(d, cristal(p, i)); return d; }
 float junta(float a, float b, float k) { float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
 float oro(vec3 p) { return junta(junta(length(p - vec3(-.095, -.50, 0.)) - .645, length(p - vec3(.26, .21, .12)) - .562, .355), length(p - vec3(-.237, .65, -.12)) - .396, .31); }
 #endif
-float soga(int tipo) { return tipo == 1 ? 1.9 : tipo == 2 ? 2.5 : tipo == 3 ? 2.2 : .95; }         // desde qué altura del objeto sale el hilo
+float soga(int tipo) { return tipo == 1 ? 1.9 : tipo == 2 ? 2.5 : tipo == 3 ? 2.4 : .95; }         // desde qué altura del objeto sale el hilo
 #if DORADAS == 0
 float solido(vec3 p, int tipo) { return min(tipo == 1 ? piedra(p) : tornillo(p), hilo(p, soga(tipo))); }
 #else

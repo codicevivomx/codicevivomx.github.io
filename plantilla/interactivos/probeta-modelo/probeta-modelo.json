@@ -178,7 +178,7 @@
         "con": {
           "radio_cm": 1.29,
           "agua_mL": 44,
-          "base_cm": 22.55,
+          "base_cm": 22.75,
           "masa_g": 40,
           "perfil": [
             [0, 0],
@@ -197,8 +197,8 @@
             [4.68, 8.001]
           ]
         },
-        "abajo_cm": -2.2,
-        "arriba_cm": 2.48
+        "abajo_cm": -2,
+        "arriba_cm": 2.68
       },
       {
         "id": "t4",
@@ -236,7 +236,7 @@
     "mano": [
       { "cosa": "t1", "pon": { "base_cm": "hilo_t1 - 2" } },
       { "cosa": "t2", "pon": { "base_cm": "hilo_t2 - 2.56" } },
-      { "cosa": "t3", "pon": { "base_cm": "hilo_t3 - 2.2" } },
+      { "cosa": "t3", "pon": { "base_cm": "hilo_t3 - 2" } },
       { "cosa": "t4", "pon": { "base_cm": "hilo_t4 - 1.16" } }
     ],
     "lee": {
