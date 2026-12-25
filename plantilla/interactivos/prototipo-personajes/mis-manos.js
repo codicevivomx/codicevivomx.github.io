@@ -8,7 +8,6 @@ import { uSolVista } from "../kit/npr.js";
 registrarMano("personaje", MANO_PERSONAJE);
 for (const e of Object.values(ESTILOS)) e.muneca ??= [0, 0.07];      // las manos de siempre se desvanecen en la muñeca: aquí se alcanzaba a ver dónde acaba el brazo
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), OJO = 0.7, SOL = V(-0.55, 0.9, 0.75).normalize(), CM = 1 / (Math.PI * 1.29 * 1.29), TAMANO = 0.56;
-const AL_REVES = { der: "izq", izq: "der" };      // la malla que el kit llama «der» es una mano izquierda (pulgar en +X, palma en −Z; pruebas/probar-lado.mjs). Si A lo corrige en el kit, esto se quita
 
 export async function crearMisManos({ renderer, cargador, calidad, quieto = false }) {
   const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(20, 1, 0.05, 3); let P = null, manos = [], persona = undefined, listas = null, t = 0, desde = 0, estilo = "suave", E = null;
@@ -17,7 +16,7 @@ export async function crearMisManos({ renderer, cargador, calidad, quieto = fals
   function viste(id) {
     if (persona !== undefined && !persona === !id) { persona = id; for (const m of manos) m.YO?.persona(id); return listas; }
     for (const m of manos) m.M.raiz.removeFromParent(); persona = id;
-    manos = ["der", "izq"].map((lado) => { const YO = id ? crearPersonaje({ renderer, persona: id, prenda: "bata", estilo }) : null, M = crearManos({ escena, renderer, cargador, lado: AL_REVES[lado], particulas: 0, escala: TAMANO, ...(YO ? { modelo: "personaje", calidad, vestir: YO.vestir } : {}) }); M.hayQueVer(loQueSeVe, camara); return { M, YO, s: lado === "der" ? 1 : -1, p: V(0, -0.3, 0), v: V(), postura: "", q: new THREE.Quaternion() }; });
+    manos = ["der", "izq"].map((lado) => { const YO = id ? crearPersonaje({ renderer, persona: id, prenda: "bata", estilo }) : null, M = crearManos({ escena, renderer, cargador, lado, particulas: 0, escala: TAMANO, ...(YO ? { modelo: "personaje", calidad, vestir: YO.vestir } : {}) }); M.hayQueVer(loQueSeVe, camara); return { M, YO, s: lado === "der" ? 1 : -1, p: V(0, -0.3, 0), v: V(), postura: "", q: new THREE.Quaternion() }; });
     return listas = Promise.all(manos.map((m) => m.M.cargar()));
   }
   const postura = (m, n) => { if (m.postura === n) return; m.postura = n; m.M.pose(m.YO ? n : { hilo: "pellizcar", base: "recorrer" }[n] || n); };
