@@ -10,11 +10,17 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--hoja-2
 .arriba > * { pointer-events: auto; } .arriba > [hidden] { display: none; } .arriba #b-datos { margin-left: auto; }
 .chapa { margin: 0; padding: var(--s2) var(--s4); font-size: var(--t-chica); font-weight: 700; white-space: nowrap; } .chapa[hidden] { display: none; } @media (max-width: 380px) { .chapa { padding-inline: var(--s3); } }
 
-.abajo { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: var(--s3); padding: calc(var(--s5) * 2.4) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); text-align: center; pointer-events: none; background: linear-gradient(transparent, var(--sombra-pie, #eef1f6f5) 46%); transition: --sombra-pie .4s; }
-.abajo > :not(.haz, .credito) { pointer-events: auto; }
+.abajo { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: var(--s3); padding: calc(var(--s5) * 2.4) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); text-align: center; pointer-events: none; isolation: isolate; }
+/* la sombra que ayuda a leer: solo está mientras hay algo que leer, y al irse conserva su alto (--alto lo mide entrar.js) */
+.abajo::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: var(--alto, 100%); background: linear-gradient(transparent, var(--sombra-pie, #eef1f6f5) 46%); opacity: var(--tira, 1); transition: opacity .3s; }
+.abajo:not(:has(> :not([hidden])))::before { opacity: 0; }
+.abajo > :not(.haz, .credito, .pepino) { pointer-events: auto; }
 .haz { margin: 0; max-width: 24em; font-size: var(--t-titulo); font-weight: 750; letter-spacing: -.018em; line-height: 1.22; text-wrap: balance; color: var(--tinta); }
 .abajo .boton { min-width: min(100%, calc(320px * var(--e))); min-height: calc(56px * var(--e)); } .abajo .boton[hidden], .desliza[hidden] { display: none; }
 .abajo .desliza { width: min(100%, calc(360px * var(--e))); box-sizing: border-box; text-align: left; } .desliza input { grid-column: 1 / -1; }
+/* el cierre: el pepino con sal, junto a su frase */
+.pepino { margin: 0; animation: asoma .7s; } .pepino[hidden] { display: none; } .pepino img { display: block; width: min(calc(200px * var(--e)), 28dvh); height: auto; margin: 0 auto; }
+.pepino figcaption { margin-top: var(--s1); font-size: calc(13px * var(--e)); font-weight: 600; color: var(--tinta-2); }
 .credito { margin: 0; font-size: calc(13px * var(--e)); color: var(--tinta-2); }
 body[data-tema="oscuro"] { --sombra-pie: #05070bd9; }
 body[data-etapa="dentro"] .haz, body[data-etapa="entra"] .haz { text-shadow: 0 1px 12px #000a; }

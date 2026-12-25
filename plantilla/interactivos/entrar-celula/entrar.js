@@ -62,8 +62,16 @@ function guiar() {
   }[etapa];
   if ($("haz").textContent !== t) $("haz").textContent = t; $("haz").hidden = !t;
   $("b-haz").hidden = !b; $("b-haz").textContent = b; $("b-haz").classList.toggle("principal", principal); $("b-haz").classList.toggle("sobre", !principal); $("b-haz").classList.toggle("con-gota", hayGota());
-  const c = etapa === "dentro" && !pregunta ? comparo : ""; if ($("comparo").textContent !== c) $("comparo").textContent = c; $("comparo").hidden = !c; situarGota();
+  const c = etapa === "dentro" && !pregunta ? comparo : ""; if ($("comparo").textContent !== c) $("comparo").textContent = c; $("comparo").hidden = !c; situarGota(); cerrarConPepino();
 }
+/** el cierre: lo que dice la frase, dibujado. Se pide hasta que hace falta, empieza al llegar y cada vuelta lo ve desde el principio */
+let vueltas = 0;
+function cerrarConPepino() {
+  const f = $("pepino"), i = /** @type {HTMLImageElement} */ (f.querySelector("img")), toca = etapa === "viaje" && completo; if (!toca) { f.hidden = true; delete f.dataset.va; return; }
+  if (f.dataset.va) return; f.dataset.va = "si"; i.onload = () => { f.hidden = !f.dataset.va; }; i.src = new URL(`pepino.svg?v=${++vueltas}${reducido() ? "#quieto" : ""}`, document.baseURI).href;
+}
+// la sombra de abajo guarda el alto de lo último que se leyó, para no encogerse mientras se desvanece
+new ResizeObserver(() => { const a = document.querySelector(".abajo"); if (a.querySelector(":scope > :not([hidden])")) a.style.setProperty("--alto", `${a.offsetHeight}px`); }).observe(document.querySelector(".abajo"));
 
 // ---------------------------------------------------------------- arranque: el 3D se pide al tocar «Empezar»
 const Q = crearCalidad({ alCambiar: () => { if (R) { if (Q.nivel === "ligera") nivel = "ligera"; ajustar(); } } });
@@ -148,7 +156,14 @@ function dejarla() { pregunta = ""; caeCuando = false; $("pregunta").hidden = tr
 /** al terminar: lo que dijo y el porqué; y el descubrimiento, con la foto de lo que está viendo */
 function comparar(/** @type {string} */ id) { const r = PREDICE[id].mirar({ V: agua.o.V, minimo: agua.o.minimo }), p = TLAMATINI.tlamatini.predicciones.find((x) => x.id === id); comparo = `${r ? `Predijiste: ${r.predijiste}. ` : ""}${p?.porque ?? ""}`; retrato = id === "sal" ? "despegada" : "llena"; }
 function pintarGota() { const s = $("gota"), cae = solto < 0.32, ve = hayGota() || !!pregunta || cae; if (s.hidden === ve) s.hidden = !ve; if (!ve) return; const p = MANO.ver(), a = MANO.donde === "casa" ? 0 : 1; s.classList.toggle("va", !!a); s.classList.toggle("espera", MANO.donde === "arriba"); s.style.transform = `translate(${p.x.toFixed(1)}px, ${(p.y + (cae ? 1400 * solto * solto : 0)).toFixed(1)}px)`; s.style.opacity = cae ? String(1 - solto / 0.32) : ""; }                     // al soltarla cae y se pierde de vista: sigue la de la escena
-function apuntar() { const id = retrato; retrato = ""; if (!hold) guardando = C.hallazgo(id, { imagen: $("lienzo"), alt: "Lo que veías adentro de la célula", datos: [["Tamaño de lo de adentro", `${Math.round(agua.o.V * 100)} % del que tiene llena`], ["Es", "un modelo, acelerado"]] }); }
+/** la foto, cuadrada y centrada en lo que se mira: así llena su cuadro en el cuaderno */
+function cuadrada() { const l = $("lienzo"), w = l.width, h = l.height, s = Math.min(w, h), c = document.createElement("canvas"); c.width = c.height = Math.min(800, s); /** @type {CanvasRenderingContext2D} */ (c.getContext("2d")).drawImage(l, (w - s) / 2, limita((h - s) / 2 - (sube * h) / H, 0, h - s), s, s, 0, 0, c.width, c.height); return c; }
+let conSal = 1;                                                 // lo encogida que estaba en la foto de la sal: las dos páginas dicen lo mismo
+function apuntar() {
+  const id = retrato, pc = (/** @type {number} */ v) => `${Math.round(v * 100)} %`; retrato = ""; if (hold) return; if (id === "despegada") conSal = agua.o.V;
+  const datos = { vacuola: [["Llena", "100 %"]], despegada: [["Llena", "100 %"], ["Con sal", pc(conSal)]], llena: [["Con sal", pc(conSal)], ["Llena otra vez", pc(agua.o.V)]] }[id];
+  guardando = C.hallazgo(id, { imagen: cuadrada(), alt: "Lo que veías adentro de la célula", datos: [...datos, ["Qué se mide", "el tamaño de lo de adentro, en un modelo acelerado"]] });
+}
 
 // ---------------------------------------------------------------- el agua: la decide Ollin
 function ponerGota(sal) {
@@ -265,7 +280,7 @@ function pintar() {
     c.U.uPx.value = (2 * Math.tan((cam2.fov * Math.PI) / 360)) / (H * dpr());
     R.setClearColor(e > 0.75 ? 0xc9bccf : 0x05070b, 1); R.render(S2, cam2);
   }
-  { const o = etapa === "viaje" ? String(1 - suave(0.3, 0.45, p)) : ""; for (const x of [$("haz"), $("b-haz")]) { x.style.opacity = o; x.style.visibility = o === "0" ? "hidden" : ""; } }
+  { const o = etapa === "viaje" ? String(1 - suave(0.3, 0.45, p)) : ""; document.querySelector(".abajo").style.setProperty("--tira", o || "1"); for (const x of [$("haz"), $("b-haz"), $("pepino")]) { x.style.opacity = o; x.style.visibility = o === "0" ? "hidden" : ""; } }
   senalar(); nombrar(); pintarGota(); if (e > 0) chapa();
 }
 
