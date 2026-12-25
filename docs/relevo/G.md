@@ -28,8 +28,8 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 **Orden de lo que falta (el paso 1 espera a que Gato libere Blender)** (guiones en `D:/respaldo-amoxtli-G/`; lo que usan y lo que dejan está en su carpeta `taller/`, así que un reinicio no los afecta; formar Blender con `--exclusivo` y todo con `timeout 7200`):
 1. Casa: `soles2.sh` (tres alturas del sol, 3 min). Elegir y renderizar `aire:1600 bajada:1080:0:143 capas:1600`, luego `empaca.py` y `mira.mjs`.
 2. Dinamómetro y prensa: `chrome-1.sh` a `chrome-7.sh` ya corrieron. D anotó las dos ramas para unirlas, después de célula vegetal, paramecio, separación y estereoscopio.
-3. Cuando D suba el kit (redibujar al acercar, avisos y vistas a 360): unirlo en las dos ramas con `taller/lugar/unir-base.sh` (cambiar `BASE`), armar, y un turno corto con la guía, `SOLO=pellizco` y `taller/lugar/dibuja.mjs`.
-4. Vuelo: `vuelo.sh`, a solas (saltos en los tres niveles y autopsia).
+3. Unir la base de D en las dos ramas, de una sola vez. Ya subió `70e616ac` (avisos, × del Resumen y vistas a 360); falta su commit de redibujar al acercar y esconder la ayuda gris, que ya pasó en su prueba con mis dos piezas. Pasos: `taller/lugar/unir-base.sh` (cambiar `BASE`), armar, y un turno corto con la guía, `SOLO=pellizco` y `taller/lugar/dibuja.mjs`.
+4. Vuelo: medida repetida a solas (24 dic, 21:04, 2.7 min, sin errores de la tarjeta) e igual a la de la mañana. Saltos: 8 de 9 pasan; en ligera, volteando, queda el cuadro del s 19.0 en 0.37 % (tope 0.3): cambian la sombra de un árbol, orillas de sombra y unos árboles lejanos. Autopsia en la PC a 434 × 870: alta 1.9 a 2.8 ms por cuadro y deluxe 2.2 a 3.5. Eso es la PC, no el celular: las metas solo las decide la medida de Gato. Fotos y tabla en `taller/vuelo/`; vistas a tamaño completo la autopsia y el cuadro que falla.
 
 - Las dos ramas `conectar/` ya traen la base lista de D (`dc9964d8`). D las une cuando le mande los commits vistos en Chrome. Lo nuevo de D se une encima, sin forzar, con `taller/lugar/unir-base.sh`.
 - **Ollin no trae** el aire que se aplasta (Boyle) ni la fricción del émbolo: se calculan en `prensa-jeringas/fuerzas.js`. El freno del resorte (`freno_kg_s`) es «de prueba».
@@ -298,6 +298,6 @@ Esperar a Gato. Lo que solo él decide:
 Se puede hacer sin él, sin prisa:
 - El escalón de la nube a 14° (s 0.5): está pintado en `datos/cielo-a.webp`; pide volver a pintar ese cielo.
 - Las hojas sueltas de un árbol lejano a −14° (s 0.5): le falta el tronco en la lista de lo que se ve de lado.
-- El cuadro de ligera en el s 19.0, volteando: orillas de sombra.
+- El cuadro de ligera en el s 19.0, volteando (0.37 %, confirmado a las 21:04): sombra de un árbol, orillas de sombra y unos árboles lejanos.
 
 La copia de prueba es `D:\respaldo-amoxtli-G\rendimiento-en-curso-2`: lo nuevo se prueba ahí, porque Gato sirve esta carpeta en su celular.
