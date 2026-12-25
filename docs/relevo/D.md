@@ -51,6 +51,7 @@
 
 **Interfaz común, `kit/demo.css` (pedido 30 de C y aviso de G, 24 dic). Nada de esto se toca antes del hash de la base:**
 
+- **Chrome de las pruebas, callado (orden de Gato, 24 dic):** `abrirChrome` agrega siempre `--mute-audio` en `chrome-temporal.mjs`; también `taller/fuentes/captura.sh` y `herramientas-heroe.sh`. Solo calla las bocinas. `microscopio/fuentes/empaquetar-usb.mjs` no lo lleva a propósito: es el lanzador de la escuela y dejaría sin sonido al alumno. Falta correr `probar-sonido.mjs` con el cambio.
 - **En curso (24 dic, 17:46), sin subir hasta verlo en Chrome:** los tres defectos de abajo, en `kit/demo.css` y `kit/paneles.js`, con `bateria-base.mjs paneles` en la fila.
 - Tlahcuilo 1.3.0 a 1.4.1: A lo vio en Chrome (`motores/microscopio-seis`, `b6a9a1fe`) y pide no unirlo: orilla de la piedra a escalones y azul parejo dentro de la flama.
 - Pedido de G, sin prisa: que el número no se separe de su unidad al cambiar de renglón («20 / mL») en Guíame, avisos y tarjetas de reto: espacio duro al pintar el texto, una sola función en el kit. `kit/guiame.js` es de E: se acuerda con E.

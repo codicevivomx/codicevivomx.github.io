@@ -22,7 +22,7 @@ trap 'kill $SERVIDOR 2>/dev/null' EXIT
 sleep 1
 
 capturar() {   # $1 consulta extra, $2 archivo de salida
-  "$CHROME" --headless=new --hide-scrollbars --window-size=1600,1000 --virtual-time-budget=15000 \
+  "$CHROME" --headless=new --mute-audio --hide-scrollbars --window-size=1600,1000 --virtual-time-budget=15000 \
     --user-data-dir="$(mktemp -d)" --screenshot="$(cygpath -w "$2" 2>/dev/null || echo "$2")" \
     "http://localhost:8765/plantilla/modelos/taller/ver.html?captura$1" 2>/dev/null
   echo "$(basename "$2"): $(wc -c < "$2") B"
