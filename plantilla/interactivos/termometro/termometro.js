@@ -1120,7 +1120,7 @@ function cuadro(t) {
     camara.position.lerpVectors(viaje.p0, viaje.p1, e);
     const meta = new THREE.Vector3().lerpVectors(viaje.q0, viaje.q1, e);
     controles.target.copy(meta); camara.lookAt(meta);
-    if (k >= 1) { viaje = null; quitarInercia(controles); }
+    if (k >= 1) { viaje = null; quitarInercia(controles); requestAnimationFrame(() => requestAnimationFrame(() => document.dispatchEvent(new Event("kit-senal")))); }      // la pieza señalada ya está en su lugar: el aviso que haya se quita de encima (kit/paneles.js)
     sucio = true;
   } else if (E.modo === "normal" && controles?.update()) sucio = true;
   // la cámara nunca baja de la mesa (mono de A, 17 dic: con dos y tres dedos llegó a quedar abajo de la mesa)
