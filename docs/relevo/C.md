@@ -50,7 +50,16 @@ C: tiene 27 GB libres (turno.mjs). Orden de Chrome en la PC: E, D («base lista�
 
 Detalles a 360 sin corregir (acomodo; esperan a la probeta aprobada): el soporte pasa detrás del título (8 a 10); la tarjeta de Guíame tapa la flama (31), la sal (36), casi toda la mesa (25) y un aro de las pinzas (38 y 39); «Brazos» tapa frascos (2 y 4); «Controles alternativos» tapa el vaso (15 y 17) y la piseta (6); el aviso de error tapa el vaso mientras se vierte.
 
-Sigue: mechero a 360 y PC (`SOLO=guia,guia2`), agarre de sus pinzas con la cuenta de `TOMA`, aros para A, balanza cuando D suba su kit, cuadros por segundo de la flama y reporte.
+**Separación y mechero en PC con ratón, 25 dic, 10:15.** `conectar/separacion` = `bcb1e9cf`, subida.
+- **Separación, PC (1552 × 762):** Guíame 47 de 47, 21 bien y 0 fallas; capturas vistas, con el paso 40. Antes se atoraba en el 10 porque pedía dos dedos: con ratón, los pasos 10, 38 y 39 mandan a «Controles alternativos». En el 22 la tarjeta tapaba las pesas: `alLado()` recorre la vista cuando el kit deja de contar la tarjeta.
+- **A 360, pasos 1 a 11:** 8 bien y 0 fallas. La frase «pon dos dedos…» del segundo doblez no sale en captura: sin ver.
+- **Mechero a 360** (`164a76f0`): 34 bien y 0 fallas. **En PC:** 36 bien y 0 fallas, 25 capturas vistas; en «¿Por qué?» de «Combustión» la tarjeta ya no tapa la flama.
+- **Abierto, sin causa:** dos fugas de gas al apagar en «Combustión», vistas una sola vez con la PC muy cargada. No volvieron en las corridas siguientes. No está corregido.
+- Acomodo en PC sin corregir (espera a la probeta aprobada): la mesa del mechero sale chica y sobra hueco; en separación el soporte pasa detrás del título en algunos pasos.
+- **Vidrio:** D ya lo tiene en el kit (`623fec26`, ronda-4) y quita el arreglo local de `alVestir` al unir.
+- Sin ver: un celular real, el proyector y el vidrio de la probeta de cerca en alta.
+
+Sigue (lo de 360 y PC ya está): mechero a 360 y PC (`SOLO=guia,guia2`), agarre de sus pinzas con la cuenta de `TOMA`, aros para A, balanza cuando D suba su kit, cuadros por segundo de la flama y reporte.
 - **Mano izquierda del cerillo** (`db034b23`, `mechero/cerillo.js`, la usan separación y mechero): traía un giro de −1.2 que compensaba el lado equivocado; con el kit corregido entraba por la derecha y no agarraba la caja. Ahora usa la postura «cerillo» con el eje vertical y la muñeca del lado del alumno (`IZQ`). Vista en las dos piezas, y desde arriba en la comparación: no toca el tripié.
 - La segunda mitad con esa mano: 14 de 14. Dos fallas eran de las pruebas (la caja todavía bajaba; la postura vieja) y se repiten.
 - Acomodo a 360, sin corregir: en el paso 31 la tarjeta de Guíame tapa casi toda la flama cuando hay que verla volverse azul; en el 36 tapa la sal de la que habla.
