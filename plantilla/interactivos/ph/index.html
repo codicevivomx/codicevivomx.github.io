@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- arranque rápido (estándar §16): la portada, los modelos y los datos se piden primero, a la vez que el código -->
 <link rel="preload" as="image" href="portada.webp" fetchpriority="high">
-<link rel="preload" as="fetch" href="tiras-ph.glb" crossorigin>
-<link rel="preload" as="fetch" href="gotero.glb" crossorigin>
+<link rel="preload" as="fetch" href="mesa-ligera.glb" crossorigin>
 <link rel="preload" as="fetch" href="ph.json" crossorigin>
 <link rel="preload" as="fetch" href="sustancias.json" crossorigin>
 <link rel="preload" as="fetch" href="tiras-ph.json" crossorigin>
-<title>Medir el pH · demo · Códice Vivo</title>
+<title>Medir el pH · Amoxtli</title>
 <meta name="description" content="Mide el pH de vinagre, limón, agua, agua con jabón y agua con bicarbonato con tiras indicadoras y gotero, y neutraliza el vinagre con bicarbonato hasta que la tira marque 7.">
 <!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio de la práctica -->
 <link rel="stylesheet" href="../kit/demo.css">
@@ -26,6 +25,7 @@
 </script>
 <!-- armado:inicio entrada="ph.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/ph.js">
+<link rel="modulepreload" href="armado/parte-HOJFQ6HH.js">
 <link rel="modulepreload" href="armado/parte-IUMBPBR6.js">
 <link rel="modulepreload" href="armado/parte-GE6O5ZWJ.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./ph.js" : "./armado/ph.js");</script>
@@ -38,7 +38,7 @@
   <section id="portada" class="portada">
     <img src="portada.webp" alt="Tira de papel indicador junto a la carta de colores del pH, del 1 al 14" width="720" height="900">
     <div class="portada-texto">
-      <p class="sobre">Códice Vivo · demo</p>
+      <p class="sobre">Amoxtli</p>
       <h1>Medir el pH</h1>
       <p>Vinagre, limón, agua, jabón y bicarbonato: ¿cuáles son ácidos y cuáles básicos? Mídelos con tiras y gotero, sin probarlos, y neutraliza el vinagre hasta que la tira marque 7.</p>
       <button id="empezar" class="boton principal" type="button">Empezar</button>
@@ -61,6 +61,7 @@
       <button type="button" data-vista="completa" aria-pressed="true">Ver todo</button>
       <button type="button" data-vista="frascos">Frascos</button>
       <button type="button" data-vista="tira">Tira</button>
+      <button type="button" data-vista="vaso">Vaso</button>
     </nav>
     <svg id="etiqueta-linea" class="etiqueta-linea" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0" /><circle r="4" /></svg>
     <p id="etiqueta" class="etiqueta" hidden aria-hidden="true"></p>
@@ -149,6 +150,7 @@
       </table>
       <p class="cajon-nota">En la escala, cada una en su lugar:</p>
       <div id="tabla-escala" class="tabla-escala" role="img" aria-label="Escala de pH del 1 al 14 con las sustancias medidas en su número"></div>
+      <p class="cajon-nota">Es un modelo: el vinagre, el limón y el jabón están ajustados a un pH típico. El jabón va de 9 a 10, según la marca: el tuyo puede marcar otro número.</p>
       <h3 class="tabla-sub">Ordénalas</h3>
       <p id="tabla-orden-nota" class="cajon-nota" aria-live="polite"></p>
       <div id="tabla-orden" class="tabla-orden" role="group" aria-label="Toca las sustancias de la más ácida a la más básica"></div>

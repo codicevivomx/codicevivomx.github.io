@@ -21,7 +21,7 @@
 // El agua tiene dos puertas y cada una se importa de su archivo: kit/agua.js (escenas 3D, con three) y kit/agua-recipiente.js (un recipiente
 // redondo en piezas que no cargan three; por eso no se exporta desde aquí).
 import * as THREE from "three";
-import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil, rayasFinas } from "./npr.js";
+import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil, rayasFinas, vidrioSobreVacio } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
 import { crearTinta, conoDeLuz, TINTAS, TINTA_DELUXE } from "./tinta.js";
@@ -220,6 +220,7 @@ export function crearTlahcuilo(op) {
     // el reflejo de ventana se mide desde el origen de la parte (el del objeto en Blender): así las franjas cruzan igual
     // el vidrio de la laminilla, su cubreobjetos y la muestra; sin parte, desde el centro de la malla
     const alCentro = (_r, _e, _c, _g, mat) => {
+      vidrioSobreVacio(mat, _r);
       if (!mat.uniforms?.uCentro) return;                               // la silueta de la sombra usa otro material
       if (nodo) mat.uniforms.uCentro.value.setFromMatrixPosition(nodo.matrixWorld);
       else mat.uniforms.uCentro.value.copy(o.geometry.boundingBox.getCenter(centroV).applyMatrix4(o.matrixWorld));
