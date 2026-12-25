@@ -1,0 +1,9 @@
+{
+  "vistas": {
+    "todo el montaje": { "toca": "[data-vista=completa]" },
+    "guíame": { "haz": "__termometro.abrirGuia(true)" },
+    "conocer el bulbo": { "haz": "__termometro.abrirGuia(false), __termometro.modoConocer(true), __termometro.ficha('termometro_bulbo')" },
+    "el bulbo de cerca": { "haz": "__termometro.modoConocer(false), document.querySelector('[data-vista=bulbo]').click()" },
+    "leer de cerca": { "haz": "document.querySelector('nav.acciones .principal').click()" }
+  }
+}

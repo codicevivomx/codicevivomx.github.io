@@ -207,6 +207,9 @@ if (va("toques")) {
   const nb = await E("vaso_bicarbonato_gotas");
   anota("sostener el gotero de bicarbonato: gotas seguidas y burbujas", nb >= 4 && (await T("VC.m.burbujas")) > 0, { nb, burbujas: await T("VC.m.burbujas") });
   await foto("cel-burbujas.png");
+  // la cámara se acercó a ver las burbujas: los frascos vuelven a verse cuando regresa sola (lo halló D el 25 dic)
+  const t0 = Date.now(), regreso = await quieto(), ms = Date.now() - t0;
+  anota("al soltar el gotero, la cámara regresa sola a toda la mesa en menos de 6 s", regreso && ms < 6000 && (await T("vasoCerca()")).vista === "completa", { ms, ...(await T("vasoCerca()")) });
   await tocarEn("frasco:bicarbonato");
   await tocarEn("envase");
   await tocarEn("pipeta");

@@ -616,7 +616,7 @@ function aparienciaDe(m, tinte) {
 }
 
 // ---------------------------------------------------------------- cada cuadro: lo que se mueve
-let tSonido = 0, tBurbuja = 0, tEspuma = 0, tReaccion = 0, espuma = 0, vivas = 0, cercaVaso = false, mirado = false, tCerca = 0;
+let tSonido = 0, tBurbuja = 0, tEspuma = 0, tReaccion = 0, espuma = 0, vivas = 0, cercaVaso = false, mirado = false, tCerca = 0, tSuelta = 0;
 const alTocar = new THREE.Vector3();
 SON.seguir("mezcla.burbujea", () => (performance.now() - tBurbuja < 300 ? 0.6 : 0));   // efervescencia: suena mientras se ven burbujas
 function actualizarModelo(t, dt) {
@@ -697,8 +697,9 @@ const enVista = (/** @type {string} */ n) => vistaNormal === n && !orbitado;
 function mirarVaso(t) {
   const hay = VC.m.burbujas * 5.5e6 > 3; if (hay) tReaccion = t; else mirado = false;
   if (hay && !cercaVaso && !mirado && enVista("completa") && E.modo === "normal" && !REC.activo) { cercaVaso = true; tCerca = t; irA("vaso"); return; }
-  // con Guíame, solo un vistazo: el paso que sigue señala una pieza que está fuera de esta vista
-  if (cercaVaso && !G.activo && !G.gota && (t - tReaccion > 2200 || (guiaActual && t - tCerca > 2800))) { cercaVaso = false; mirado = hay; if (enVista("vaso")) irA("completa"); }
+  if (G.activo || G.gota) tSuelta = t;
+  // solo un vistazo: lo que sigue (regresar el gotero, otra tira) está fuera de esta vista. Sin Guíame se esperaba a que acabara la reacción: 9 s (25 dic)
+  if (cercaVaso && !G.activo && !G.gota && (t - tReaccion > 2200 || t - Math.max(tCerca, guiaActual ? 0 : tSuelta) > 2800)) { cercaVaso = false; mirado = hay; if (enVista("vaso")) irA("completa"); }
 }
 
 // ---------------------------------------------------------------- física: tiempo de la tira, gotas seguidas, CO₂
