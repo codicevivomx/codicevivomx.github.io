@@ -75,7 +75,7 @@ export function crearBata(al, malla, material) {
         if (S) { const l = S > 0 ? "i" : "d", t = dato[3 * i], ca = dato[3 * i + 1], cb = dato[3 * i + 2];
           if (E.entra[l] >= 1) camino(l, t + Math.max(0, E.d[l]), ca, cb, p);
           else { p.copy(hueco[l]); const c = Math.max(0, t), an = Math.atan2(cb, ca), ra = Math.hypot(ca, cb) * 0.62; s.set(S * Math.cos(an) * ra * 0.8, 0, Math.sin(an) * ra).applyQuaternion(E.giro); p.add(s); p.y -= c * 0.97 - Math.min(0, t); p.x += E.mece.x * c * (0.5 + 2.2 * c); p.z += E.mece.z * c * (0.5 + 2.2 * c); s.set(S * 0.012 * suave(c / 0.1), 0, 0).applyQuaternion(E.giro); p.add(s); if (E.asiento && E.recarga) sienta(p, E.asiento, E.recarga * 0.999); if (E.entra[l]) p.lerp(camino(l, t + Math.max(0, E.d[l]), ca, cb, a), E.entra[l]); } }
-        else cuerpo(i, x, y, z, dato[3 * i], dato[3 * i + 1], p);
+        else { cuerpo(i, x, y, z, dato[3 * i], dato[3 * i + 1], p); if (E.asiento && E.recarga) sienta(p, E.asiento, E.recarga * 0.999); }      // lo que jalan las mangas y las manos tampoco se sale por la rueda
       }
       if (f > 0) { puesta(i, x, y, z, a); if (f < 1) p.lerp(a, f); else p.copy(a); }
       sale[3 * i] = p.x; sale[3 * i + 1] = p.y; sale[3 * i + 2] = p.z;
