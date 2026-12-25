@@ -70,7 +70,10 @@ export function crearPlantas({ mat, pon, az, poco, suelo, orilla }) {
   A.forEach((p, i) => { if (i % 5 === 1) B.push(p); }); siembra(lirio(false), A.filter((_, i) => i % 5 !== 1)); siembra(lirio(true), B);
   const N = [], f = []; cuna(N, 66, 24, 13 * k, 62, 60, 0.75, 1.35); cuna(N, -96, 6, 7 * k, 34, 46, 0.7, 1.2); cuna(N, 40, 196, 13 * k, 90, 70, 0.8, 1.4); cuna(N, -70, 300, 9 * k, 60, 60, 0.8, 1.3);
   for (const p of N) { p[5] = 0; const fx = p[0] + az(-6, 6), fy = p[1] - 13 * p[3]; if (f.length < 9 && az() < 0.34 && libre(fx, fy)) f.push([fx, fy, 0, az(0.95, 1.35), az(0, 6)]); } siembra(almohada(), N); siembra(florNinfa(), f);
-  const baja = (L) => L.map(([x, y, , s, g]) => [x, y, 0.2, s, g, 0, -suelo(x, y) + 4]); siembra(hastaElFondo(0.26, [0.62, 0.42, 0.30], 7, 9), baja(N)); siembra(hastaElFondo(0.30, [0.46, 0.60, 0.24], -8, 7), baja(f));
+  // cada tallo baja hasta el lodo de donde de verdad nace, y gira si pasaría enfrente de la cara del ajolote
+  const pie = (x, y, s, g, dx, dy, k) => { const c = Math.cos(g), n = Math.sin(g), q = 4 * k * (1 - k), a = s * (dx * k + dx * 1.4 * q), b = s * (dy * k - dy * q); return [x + c * a - n * b, y + n * a + c * b]; };
+  const baja = (L, dx, dy) => L.map(([x, y, , s, g0]) => { let g = g0; for (let i = 0; i < 12 && [0.55, 0.7, 0.85, 1].some((k) => { const [a, b] = pie(x, y, s, g, dx, dy, k); return Math.hypot(a - 4, b - 189) < 30; }); i++) g = g0 + (i + 1) * 0.52; const [a, b] = pie(x, y, s, g, dx, dy, 1); return [x, y, 0.2, s, g, 0, -suelo(a, b) + 5, Math.hypot(a - 4, b - 189) < 24]; }).filter((p) => !p[7]);
+  siembra(hastaElFondo(0.26, [0.62, 0.42, 0.30], 7, 9), baja(N, 7, 9)); siembra(hastaElFondo(0.30, [0.46, 0.60, 0.24], -8, 7), baja(f, -8, 7));
   const t = []; for (const [cx, cy, n, dx, dy] of [[-214, 372, 11, 16, 44], [-228, 178, 8, 12, 40], [220, 256, 11, 14, 44], [222, 620, 8, 16, 50], [-216, 760, 8, 16, 50], [118, orilla + 9, 5, 22, 7], [-150, orilla + 8, 5, 20, 6]]) for (let i = 0; i < n * k; i++) { const x = cx + az(-dx, dx), y = cy + az(-dy, dy); t.push([x, y, suelo(x, y) + 4, az(0.72, 1.12) * (cy < 0 ? 0.62 : 1), az(0, 6.283), az(-0.09, 0.09)]); }
   siembra(tule(), t);
   // en matas sobre el fondo; lejos de quien se esconde y del camino de la vista

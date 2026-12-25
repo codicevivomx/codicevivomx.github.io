@@ -23,10 +23,13 @@ float monte(float a) {
   return max(max(popo, izta) + r, .010 + r * 2.); }
 // el cielo del amanecer, por dirección; abajo del horizonte se refleja a sí mismo
 vec3 cielo(vec3 d) {
-  float h = abs(d.z), s = max(0., dot(normalize(vec3(d.xy, h)), uSol)); vec3 c = mix(vec3(.99, .74, .55), vec3(.55, .70, .86), smoothstep(0., .34, h)); c = mix(c, vec3(.20, .36, .62), smoothstep(.25, 1., h));
-  float n = nube(d.xy / (h + .12) * 1.1 + uT * .006); c = mix(c, vec3(1., .80, .70), smoothstep(.5, .8, n) * .5 * smoothstep(.04, .2, h));
+  float h = abs(d.z), s = max(0., dot(normalize(vec3(d.xy, h)), uSol)), lado = max(0., dot(normalize(d.xy + 1e-5), normalize(uSol.xy))), alS = pow(lado, 5.);
+  vec3 bajo = mix(vec3(.86, .52, .56), vec3(1., .66, .34), alS), medio = mix(vec3(.60, .47, .66), vec3(.96, .60, .47), alS), alto = mix(vec3(.24, .30, .56), vec3(.42, .46, .70), alS);
+  vec3 c = mix(bajo, medio, smoothstep(.02, .20, h)); c = mix(c, alto, smoothstep(.15, .52, h)); c = mix(c, vec3(.15, .22, .46), smoothstep(.45, 1., h));
+  vec2 q = d.xy / (h + .10); float n = nube(q * vec2(.55, 1.5) + uT * .005), n2 = nube(q * vec2(1.3, 3.4) + 9. - uT * .004), nb = smoothstep(.50, .74, n * .7 + n2 * .3) * smoothstep(.035, .14, h) * (1. - .55 * smoothstep(.5, 1., h));
+  float filo = smoothstep(.50, .60, n * .7 + n2 * .3) * (1. - smoothstep(.60, .74, n * .7 + n2 * .3)); c = mix(c, mix(vec3(.56, .40, .56), vec3(1., .66, .46), clamp(alS + filo * .7, 0., 1.)), nb * .72); c += vec3(1., .58, .30) * filo * nb * (.12 + .38 * alS);
   float al = atan(d.x, d.y), m = monte(al); if (d.y > 0. && h < .09) { float k = smoothstep(m + .0012, m - .0012, h); vec3 g = mix(vec3(.62, .50, .56), vec3(.40, .40, .56), smoothstep(0., .055, h)); g = mix(g, vec3(.86, .74, .76), smoothstep(.043, .050, h + ruido(vec2(al * 200., h * 300.)) * .006) * .7); c = mix(c, g + vec3(.30, .16, .06) * pow(s, 40.), k * smoothstep(-.004, .02, h) * .92); }
-  return c + vec3(1., .60, .28) * pow(s, 9.) * .20 + vec3(1., .80, .52) * pow(s, 420.) * .42 + vec3(1.) * smoothstep(.9994, .9998, s); }
+  return c + vec3(.95, .46, .14) * pow(s, 14.) * .20 + vec3(1., .62, .26) * pow(s, 120.) * .22 + vec3(1., .86, .58) * pow(s, 900.) * .55 + vec3(1.) * smoothstep(.99945, .99968, s); }
 const vec3 QUITA = vec3(.0086, .0040, .0060);                 // cuánta luz quita cada centímetro: agua turbia y verde (la del canal lo es más; por medir)
 // por dónde entra el sol: el punto de la superficie que alumbra a P. El rayo se dobla al entrar (Snell) y baja a 42° de la vertical… hacia la orilla
 vec2 entrada(vec3 P) { return P.xy + vec2(-.02, 1.) * (-P.z) * 1.10; }
@@ -38,23 +41,23 @@ float red(vec2 s) { vec2 q = s * .052; q += (vec2(ruido(q * 1.2 + uT * .21), rui
 // lo que brilla el agua turbia al mirar hacia un lado, a cierta profundidad: más hacia el sol y hacia arriba, y en haces
 vec3 turbio(vec3 dir, float z) {
   float s = max(0., dot(dir, normalize(vec3(uSol.xy * .55, .72)))), a = atan(dir.x + .16, dir.z + .35), r = ruido(vec2(a * 9. + uT * .10, uT * .07)) * .6 + ruido(vec2(a * 23. - uT * .16, 4.)) * .4;
-  float alSol = max(0., dot(normalize(vec3(dir.xy, .001)), vec2(uSol.xy).xyy * vec3(1., 1., 0.))); vec3 c = mix(vec3(.050, .225, .285), vec3(.74, .90, .62), pow(s, 1.5)); c = mix(c, vec3(.32, .62, .72), .60 * pow(alSol, 3.) * smoothstep(-.45, .12, dir.z));
-  return c * exp(z * .0028) * (1. + .55 * smoothstep(.45, .85, r) * smoothstep(-.15, .7, dir.z)) + vec3(.28, .33, .18) * smoothstep(.1, 1., dir.z) * exp(z * .010); }
+  float alSol = max(0., dot(normalize(vec3(dir.xy, .001)), vec2(uSol.xy).xyy * vec3(1., 1., 0.))); vec3 c = mix(vec3(.018, .135, .205), vec3(.56, .82, .60), pow(s, 2.1)); c = mix(c, vec3(.14, .46, .56), .55 * pow(alSol, 3.) * smoothstep(-.45, .12, dir.z));
+  return c * exp(z * .0028) * (1. + .55 * smoothstep(.45, .85, r) * smoothstep(-.15, .7, dir.z)) + vec3(.20, .26, .12) * smoothstep(.2, 1., dir.z) * exp(z * .010); }
 // los rayos: se camina por el agua y se suma la luz que hay en cada tramo. Son los mismos que caen al fondo, y también se ven contra la superficie
 vec3 rayos(vec3 O, vec3 dir, float L) { float luz = 0., tramo = min(L, 340.) / 14., g = fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711, .00584)))); for (int i = 0; i < 14; i++) { float t = (float(i) + g) * tramo; vec3 q = O + dir * t; if (q.z < 0.) luz += haz(q) * exp(-t * .0046 + q.z * .0034) * smoothstep(8., 60., t); }
-  return vec3(1., .92, .74) * luz * tramo * .0037 * (.55 + 1.1 * pow(max(0., dot(dir, normalize(vec3(uSol.xy, .75)))), 2.)); }
+  luz = pow(luz * tramo / 60., 1.45) * 60. / tramo; return vec3(1., .90, .62) * luz * tramo * .0056 * (.55 + 1.1 * pow(max(0., dot(dir, normalize(vec3(uSol.xy, .75)))), 2.)); }
 vec3 conAgua(vec3 col, vec3 P) {
   vec3 O = cameraPosition, d = P - O; float D = length(d), L = 0.; vec3 dir = d / max(D, 1e-4);
   if (O.z < 0.) L = P.z < 0. ? D : D * O.z / (O.z - P.z); else if (P.z < 0.) L = D * P.z / (P.z - O.z);
-  float aire = D - L; if (aire > 1.) { float bajo = exp(-max(0., min(P.z, O.z)) / 130.); col = mix(col, mix(vec3(.90, .74, .66), vec3(1., .84, .62), pow(max(0., dot(dir, uSol)), 6.)), (1. - exp(-aire * .00052 * (.35 + bajo * (.7 + .7 * nube(P.xy * .004 + uT * .02))))) * .92); }
+  float aire = D - L; if (aire > 1.) { float bajo = exp(-max(0., min(P.z, O.z)) / 130.); col = mix(col, mix(vec3(.60, .46, .60), vec3(1., .68, .38), pow(max(0., dot(normalize(vec3(dir.xy, 0.) + 1e-5), normalize(vec3(uSol.xy, 0.)))), 7.)), (1. - exp(-aire * .00052 * (.35 + bajo * (.7 + .7 * nube(P.xy * .004 + uT * .02))))) * .86); }
   if (L > 0.) { vec3 T = exp(-QUITA * L); col = col * T + turbio(dir, min(0., min(O.z, 0.) + dir.z * min(L, 110.) * .5)) * (1. - T); if (O.z < 0.) col += rayos(O, dir, L); }
   return col; }
 // la luz que le llega a una superficie: arriba, amanecer; abajo, la que deja pasar el agua, con sus redes de luz, y el faro del alumno
 vec3 alumbra(vec3 col, vec3 P, vec3 N, float humedo) {
   vec3 V = normalize(P - cameraPosition); float D = distance(P, cameraPosition);
-  if (P.z > 0.) { float s = max(0., dot(N, uSol)); return col * (mix(vec3(.30, .34, .44), vec3(.62, .60, .66), N.z * .5 + .5) + vec3(1.15, .74, .42) * s); }
+  if (P.z > 0.) { float s = max(0., dot(N, uSol)); return col * (mix(vec3(.20, .24, .42), vec3(.50, .50, .72), N.z * .5 + .5) + vec3(1.55, .88, .40) * s + vec3(.95, .50, .20) * pow(1. - abs(dot(N, V)), 3.) * max(0., dot(V, uSol)) * .9); }
   float h = haz(P), c = red(entrada(P) + N.xy * 5.), cara = max(0., dot(N, normalize(vec3(-.01, .74, .67))));
-  vec3 l = vec3(.66, .98, 1.08) * exp(P.z * .0018) * (.46 + .60 * max(0., N.z * .5 + .5)) + vec3(2.85, 2.05, 1.40) * h * (.42 + 1.45 * c) * cara * exp(P.z * .0016); if (uEstilo > 1.5) { float b = dot(l, vec3(.33)); l *= mix(1., (floor(b * 3.2) + smoothstep(.35, .65, fract(b * 3.2))) / 3.2 / max(b, .05), P.z < 0. ? .30 : .75); }
+  vec3 l = vec3(.42, .74, .92) * exp(P.z * .0024) * (.46 + .60 * max(0., N.z * .5 + .5)) + vec3(3.35, 2.35, 1.35) * h * (.42 + 1.45 * c) * cara * exp(P.z * .0016); if (uEstilo > 1.5) { float b = dot(l, vec3(.33)); l *= mix(1., (floor(b * 3.2) + smoothstep(.35, .65, fract(b * 3.2))) / 3.2 / max(b, .05), P.z < 0. ? .30 : .75); }
   float f = smoothstep(.74, .975, dot(V, uMira)) * uFaro / (1. + D * D * .00012), k = max(0., -dot(N, V)); l += vec3(1.75, 1.56, 1.22) * f * (.25 + .85 * k);
   return col * l + vec3(1., .96, .85) * f * pow(max(0., dot(reflect(V, N), -V)), 26.) * humedo; }
 // el lodo del fondo, con hojas deshechas: el mismo color para el suelo, los troncos y quien se esconde en él
@@ -74,7 +77,7 @@ export const FS = {
   tronco: `${VE} void main() { vec3 P = deLado(vP), N = normalize(vN); float v = ruido(vec2(vU.x * 26., vU.y * 9.)) * .6 + ruido(vec2(vU.x * 60., vU.y * 22.)) * .4; vec3 col = mix(vec3(.16, .12, .09), vec3(.42, .34, .26), v); if (P.z < 0.) col = mix(col, lodo(P) * 1.08, .38 + .42 * smoothstep(-.1, .6, N.z)); col = alumbra(col, P, N, .1); ${FIN} }`,
   // hojas: cada racimo es una tarjeta con hojas de sauce; a contraluz se encienden
   hojas: `${VE} uniform sampler2D tHojas; void main() { vec4 t = texture2D(tHojas, vU); if (t.a < .45) discard; vec3 P = deLado(vP), V = normalize(P - cameraPosition); float s = pow(max(0., dot(V, uSol)), 5.);
-    float mata = ruido(floor(P.xy * .012) + floor(P.z * .02)); vec3 col = mix(mix(vec3(.03, .15, .10), vec3(.07, .20, .08), mata), mix(vec3(.26, .47, .13), vec3(.40, .56, .12), mata), t.r) * (.78 + .5 * smoothstep(100., 800., P.z)) + vec3(.92, .70, .16) * s * t.r * .55; ${FIN} }`,
+    float mata = ruido(floor(P.xy * .012) + floor(P.z * .02)); vec3 col = mix(mix(vec3(.03, .10, .13), vec3(.06, .15, .12), mata), mix(vec3(.17, .36, .15), vec3(.30, .45, .13), mata), t.r) * (.78 + .5 * smoothstep(100., 800., P.z)) + vec3(.74, .62, .14) * s * (t.r * .72 + .06); ${FIN} }`,
   // hojas largas: tule que sale del agua y plantas sumergidas que se mecen
   tiraV: `${VE} attribute vec4 aLugar, aForma; uniform float uT, uAlto; void main() { float k = position.y, a = aLugar.w, alto = aForma.x; vec2 d = vec2(cos(a), sin(a)), l = vec2(-d.y, d.x); float suave_ = aForma.w;
     float m = sin(uT * .9 + aLugar.x * .05 + aLugar.y * .03 + k * 2.4) * .16 * suave_ + sin(uT * .33 + aLugar.y * .02) * .22 * suave_; float c = (aForma.y + m) * k * k; vec3 p = vec3(aLugar.xy + d * c * alto, aLugar.z + alto * k * (1. - .28 * c * c));
@@ -88,7 +91,7 @@ export const FS = {
     float d = distance(p, uOnda.xy), a = exp(-abs(d - uOnda.z * 95.) * .035) * exp(-uOnda.z * .8) * smoothstep(0., 26., d); g += normalize(p - uOnda.xy + 1e-3) * sin(d * .22 - uOnda.z * 21.) * a * .24; return g * lejos; }
   void main() { vec3 V = normalize(vP - cameraPosition); float D = distance(vP, cameraPosition);
     if (cameraPosition.z > 0.) { vec2 g = onda(vP.xy, 1.); vec3 N = normalize(vec3(g * .28, 1.)); float F = .02 + .98 * pow(1. - max(0., -dot(V, N)), 5.); F = clamp(F * 1.35 + .06, 0., 1.); vec2 u = gl_FragCoord.xy * uPx + g * vec2(.05, .11) * smoothstep(0., 160., D); vec3 c = texture2D(tEspejo, clamp(u, .002, .998)).rgb;
-      vec3 R = reflect(V, normalize(vec3(g * .5, 1.))); c = mix(c * vec3(.90, .93, .95), c, F) + vec3(1., .80, .52) * pow(max(0., dot(R, uSol)), 320.) * 1.2; gl_FragColor = vec4(conAgua(c, vec3(vP.xy, .01)), F); return; }
+      vec3 R = reflect(V, normalize(vec3(g * .5, 1.))); c = mix(c * vec3(.90, .93, .95), c, F) + vec3(1., .72, .36) * (pow(max(0., dot(R, uSol)), 420.) * 1.5 + pow(max(0., dot(R, uSol)), 40.) * .10); gl_FragColor = vec4(conAgua(c, vec3(vP.xy, .01)), F); return; }
     vec2 g = onda(vP.xy, 1.); vec3 N = normalize(vec3(g * .9, -1.)); float co = max(0., -dot(V, N)), k = 1. - 1.769 * (1. - co * co), pasa = smoothstep(0., .16, k); vec3 T = normalize(1.33 * V + (1.33 * co - sqrt(max(0., k))) * N), c = turbio(reflect(V, vec3(0., 0., -1.)), vP.z) * 1.05 + vec3(.05, .07, .04) * smoothstep(-1., -16., cameraPosition.z);
     if (pasa > 0.) { float F = pow(1. - co, 3.), a = atan(T.x, T.y), copa = smoothstep(.02, -.02, T.z - mix(.05, .34, smoothstep(.10, .42, abs(T.x))) - .17 * nube(vec2(a * 21., 2.))); vec3 luz = mix(cielo(T), vec3(1., .86, .62), .18) * 1.12; float hoja = nube(vec2(a * 34., T.z * 24.)); vec3 arbol = mix(vec3(.09, .15, .07), vec3(.52, .60, .22), smoothstep(.38, .72, hoja) * (.35 + .65 * pow(max(0., dot(T, uSol)), 2.))); arbol = mix(arbol, luz, smoothstep(.62, .74, hoja) * .5); c = mix(c, mix(mix(luz, arbol, copa * .92), c, F), pasa); }
     vec3 quita = exp(-QUITA * D); gl_FragColor = vec4(c * quita + turbio(V, min(0., cameraPosition.z + V.z * min(D, 110.) * .5)) * (1. - mix(quita, vec3(quita.g), .8)) + rayos(cameraPosition, V, D), 1.); }`,

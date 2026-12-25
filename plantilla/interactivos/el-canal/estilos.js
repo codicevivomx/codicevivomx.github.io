@@ -4,6 +4,7 @@
 //   pintado    pinceladas: cada zona toma el color parejo de su vecindad más tranquila y conserva sus orillas;
 //   ilustrado  tonos planos y una línea oscura y suave donde una cosa tapa a otra, como la portada de Amoxtli.
 import * as THREE from "three";
+import { SOL } from "./sombras.js";
 
 export const ESTILOS = ["vivo", "pintado", "ilustrado"];
 const BASE = /* glsl */ `varying vec2 vU; uniform sampler2D tCol, tZ, tRuido; uniform vec2 uP; uniform float uT, uGrano, uCerca, uLejos, uAbajo;
@@ -13,8 +14,15 @@ float lum(vec3 c) { return dot(c, vec3(.30, .59, .11)); }
 vec3 vivo(vec3 c, float k) { float l = lum(c); return max(vec3(0.), mix(vec3(l), c, k)); }
 vec3 remata(vec3 c) { vec2 q = vU - vec2(.5, .52); return clamp(c * (1. - dot(q, q) * .42), 0., 1.); } `;
 const FRAG = {
-  vivo: `${BASE} void main() { vec3 c = texture2D(tCol, vU).rgb, b = vec3(0.); for (int i = 0; i < 12; i++) { float a = float(i) * 2.4, r = 2. + float(i) * 2.2; b += max(vec3(0.), texture2D(tCol, vU + vec2(cos(a), sin(a)) * r * uGrano * uP).rgb - .72); }
-    c = vivo(c, 1.22); c = mix(c, c * c * (3. - 2. * c), .35) + b * .06; gl_FragColor = vec4(remata(c), 1.); }`,
+  vivo: `${BASE} uniform vec3 uSolP;
+    float azar(vec2 p) { return fract(52.9829 * fract(dot(p, vec2(.06711056, .00583715)))); }
+    void main() { vec3 c = texture2D(tCol, vU).rgb; float z = hondo(vU), g = azar(gl_FragCoord.xy), asp = uP.y / uP.x; vec2 s = uSolP.xy; float d = length((vU - s) * vec2(asp, 1.));
+      // resplandor: solo lo muy claro, en dos tamaños
+      vec3 b = vec3(0.); for (int i = 0; i < 26; i++) { float f = (float(i) + g) / 26., a = float(i) * 2.39996 + g * 2.; b += max(vec3(0.), texture2D(tCol, vU + vec2(cos(a), sin(a)) * (2. + 74. * f * f) * uGrano * uP).rgb - .80) * (1. - .6 * f); } b /= 11.;
+      // rayos entre los árboles: de cada punto hacia el sol, cuánto camino queda libre
+      float haz = 0.; if (uAbajo < .5 && uSolP.z > .5) { vec2 paso = (s - vU) / 30., u = vU + paso * g; float k = 1.; for (int i = 0; i < 30; i++) { float v = length((u - s) * vec2(asp, 1.)); haz += smoothstep(5000., 7500., hondo(u)) * smoothstep(.20, .02, v) * k; k *= .975; u += paso; } haz = haz / 30. * exp(-d * 2.3) * smoothstep(-.1, .1, vU.y - s.y + .42); }
+      vec3 f = vec3(1., .62, .28) * haz * 1.55 + b * mix(vec3(1., .74, .46), vec3(.80, 1., .74), uAbajo) * .85; c = 1. - (1. - min(c, vec3(1.))) * (1. - min(f, vec3(.9)));
+      float l = lum(c); c = mix(c * mix(vec3(.90, .95, 1.10), vec3(1.05, 1., .93), smoothstep(.08, .62, l)), c, .25); c = vivo(c, 1.16); c = mix(c, c * c * (3. - 2. * c), .46); c += (g - .5) / 220.; vec2 r = vU - vec2(.5, .55); gl_FragColor = vec4(clamp(c * (1. - dot(r, r) * .55), 0., 1.), 1.); }`,
   // ocho gajos alrededor de cada punto, girados según la dirección de la forma: gana el más parejo (Kuwahara)
   pintado: `${BASE} uniform float uRadio; void main() {
     vec2 w = vU / uP / uGrano, temblor = (vec2(ruido(w * .045), ruido(w * .045 + 31.)) - .5) * 5.; vec2 u0 = vU + temblor * uGrano * uP;
@@ -37,12 +45,12 @@ const FRAG = {
 /** @param {string} estilo */
 export function crearAcabado(estilo, ruido) {
   let hoja = /** @type {THREE.WebGLRenderTarget | null} */ (null); const esc = new THREE.Scene(), cam = new THREE.Camera();
-  const u = { tCol: { value: null }, tZ: { value: null }, tRuido: { value: ruido }, uP: { value: new THREE.Vector2() }, uT: { value: 0 }, uGrano: { value: 1 }, uCerca: { value: 1 }, uLejos: { value: 9000 }, uAbajo: { value: 0 }, uRadio: { value: 7 }, uInv: { value: new THREE.Matrix4() } };
+  const u = { tCol: { value: null }, tZ: { value: null }, tRuido: { value: ruido }, uP: { value: new THREE.Vector2() }, uT: { value: 0 }, uGrano: { value: 1 }, uCerca: { value: 1 }, uLejos: { value: 9000 }, uAbajo: { value: 0 }, uRadio: { value: 7 }, uInv: { value: new THREE.Matrix4() }, uSolP: { value: new THREE.Vector3() } }; const vs = new THREE.Vector3();
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: /** @type {any} */ (u), vertexShader: "varying vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader: FRAG[estilo] || FRAG.vivo, depthTest: false, depthWrite: false })); q.frustumCulled = false; esc.add(q);
   return {
     medir(w, h, dpr, poco) { hoja?.dispose(); hoja = new THREE.WebGLRenderTarget(Math.round(w), Math.round(h), { samples: poco ? 0 : 4, depthTexture: new THREE.DepthTexture(Math.round(w), Math.round(h), THREE.UnsignedIntType) }); u.tCol.value = hoja.texture; u.tZ.value = hoja.depthTexture; u.uP.value.set(1 / w, 1 / h); u.uGrano.value = dpr; },
     /** @param {(R: THREE.WebGLRenderer) => void} escena */
-    pinta(R, c, t, escena) { u.uT.value = t; u.uCerca.value = c.near; u.uLejos.value = c.far; u.uAbajo.value = c.position.z < 0 ? 1 : 0; c.updateMatrixWorld(); u.uInv.value.multiplyMatrices(c.matrixWorld, c.projectionMatrixInverse); R.setRenderTarget(hoja); escena(R); R.setRenderTarget(null); R.render(esc, cam); },
+    pinta(R, c, t, escena) { u.uT.value = t; u.uCerca.value = c.near; u.uLejos.value = c.far; u.uAbajo.value = c.position.z < 0 ? 1 : 0; c.updateMatrixWorld(); u.uInv.value.multiplyMatrices(c.matrixWorld, c.projectionMatrixInverse); vs.copy(SOL).multiplyScalar(4000).add(c.position).project(c); u.uSolP.value.set(vs.x * .5 + .5, vs.y * .5 + .5, vs.z < 1 && Math.abs(vs.x) < 1.6 ? 1 : 0); R.setRenderTarget(hoja); escena(R); R.setRenderTarget(null); R.render(esc, cam); },
     soltar() { hoja?.dispose(); q.geometry.dispose(); q.material.dispose(); },
   };
 }
