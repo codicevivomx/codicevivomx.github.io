@@ -45,6 +45,9 @@ export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica =
   // los nombres que existen: variables, derivadas, lo que se lee de Ollin y lo que agrega Maitl
   const variables = lista(d.variables), controles = lista(tacto?.controles), nombres = new Set([...variables, ...lista(d.derivadas)].map((v) => v.id).concat(Object.keys(d.mesa?.lee || {})));
   if (controles.length) { nombres.add("en_tope"); for (const c of controles) nombres.add(`${c.id}_tope`); }
+  // un paso a la vez (kit/pieza/practica.js): lo que ese conector agrega al estado
+  const UN_PASO = d.practica === "un_paso", PR = lista(d.tlamatini?.predicciones);
+  if (UN_PASO) { for (const g of lista(d.guia)) nombres.add(`hecho_${g.id}`); for (const p of PR) for (const k of ["hecho_predice", "hecho_compara", ...(p.marca ? ["salio", "lejos", "arriba"] : ["acerto"])]) nombres.add(`${k}_${p.id}`); }
   const valores = new Set([...variables.map((v) => v.inicial), ...lista(d.acciones).flatMap((a) => Object.values(a.pone || {}))].filter((v) => typeof v === "string"));
   const conoce = (/** @type {any} */ t, /** @type {string} */ donde) => {
     if (!hayTexto(t) || !compilar(t)) { mal(`${donde}: no se entiende «${t}»`); return; }
@@ -101,12 +104,41 @@ export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica =
   if (d.sonidos && !pide.length && !momentos.some(([, m]) => m.suena)) mal("sonidos: no suena nada");
   for (const h of lista(s.hechos)) conoce(h.cuando, "sonidos.hechos");
 
+  /** un paso dice qué hacer y cómo se sale de él; una predicción trae sus dos pasos y una sola forma de contestarla */
+  function revisarPasos() {
+    const paso = (/** @type {any} */ g, /** @type {string} */ donde, sale = true) => {
+      if (!g || typeof g !== "object") { mal(`${donde}: falta`); return; }
+      texto(g.titulo, `${donde}, título`); texto(g.texto, donde);
+      for (const x of lista(g.textos)) { conoce(x.si, donde); if (x.titulo) texto(x.titulo, donde); if (x.texto) texto(x.texto, donde); if (!x.titulo && !x.texto) mal(`${donde}: un renglón de «textos» no dice nada`); }
+      if (g.se_cumple) conoce(g.se_cumple, donde);
+      if (sale && !g.se_cumple && !g.boton) mal(`${donde}: de aquí no se sale: falta "se_cumple" o "boton"`);
+      if (g.boton_hace && g.boton_hace !== "guardar") mal(`${donde}: «${g.boton_hace}» no es algo que haga el botón`);
+      if (g.calma && !Object.keys(d.momentos || {}).includes(g.calma)) mal(`${donde}: "calma" pide el momento «${g.calma}», que no existe`);
+      for (const k of Object.keys(g.al_empezar || {})) if (!variables.some((v) => v.id === k)) mal(`${donde}: al empezar cambia «${k}», que no está en "variables"`);
+    };
+    for (const g of lista(d.guia)) paso(g, `paso ${g.id}`);
+    for (const p of PR) {
+      paso(p.predice, `predicción ${p.id}, «predice»`, false); paso(p.compara, `predicción ${p.id}, «compara»`);
+      if (!!p.marca === !!lista(p.opciones).length) mal(`predicción ${p.id}: se contesta con "marca" o con "opciones", una de las dos`);
+      if (p.marca) { if (!controles.some((c) => c.id === p.marca)) mal(`predicción ${p.id}: la marca «${p.marca}» no está en tacto.json`); conoce(p.resultado, `predicción ${p.id}`); if (p.cada !== undefined && !(p.cada > 0)) mal(`predicción ${p.id}: "cada" debe ser mayor que cero`); }
+    }
+    const k = lista(d.guia).findIndex((g) => g.boton_hace === "guardar"), final = d.guia[k]?.id;
+    if (k < 0) mal("guia: ningún paso guarda en el cuaderno (\"boton_hace\": \"guardar\")");
+    else if (k < d.guia.length - 1) mal(`guia: «${final}» guarda y ahí termina; los pasos que siguen nunca salen`);
+    for (const p of PR) if (k >= 0 && (p.compara_tras || p.antes_de) === final) mal(`predicción ${p.id}: se compara después de «${final}», que es donde termina: nunca saldría`);
+    const h = d.hoja; if (!h) return;
+    for (const [, v] of lista(h.datos)) texto(v, "hoja"); if (h.alt) texto(h.alt, "hoja");
+    if (h.columnas && !(h.escala?.max > h.escala?.min && h.escala.cada > 0 && h.escala.numeros > 0)) mal("hoja: la escala necesita min, max, cada y numeros");
+    if (h.columnas && !hayTexto(h.alt)) mal("hoja: falta \"alt\", lo que dice el dibujo a quien no lo ve");
+    for (const c of lista(h.columnas)) { if (!PR.some((p) => p.id === c.prediccion && p.marca)) mal(`hoja: «${c.prediccion}» no es una predicción con marca`); if (c.cuenta) texto(c.cuenta, "hoja"); }
+  }
+
   // la receta: pregunta, predicción, qué se hace, por qué, vida real y cuaderno
   if (trae.Tlamatini) {
     const m = d.tlamatini.misterio, pasos = lista(d.guia), pr = lista(d.tlamatini.predicciones);
     if (!m) mal("tlamatini: falta el misterio"); else { texto(m.titulo, "misterio"); texto(m.texto, "misterio"); }
     if (!pasos.length) mal("guia: faltan los pasos");
-    for (const g of pasos) { texto(g.texto, `paso ${g.id}`); conoce(g.se_cumple, `paso ${g.id}`); }
+    if (UN_PASO) revisarPasos(); else for (const g of pasos) { texto(g.texto, `paso ${g.id}`); conoce(g.se_cumple, `paso ${g.id}`); }
     if (!pr.length) mal("tlamatini: falta al menos una predicción");
     for (const p of pr) {
       texto(p.pregunta, `predicción ${p.id}`); if (!hayTexto(p.porque)) mal(`predicción ${p.id}: falta el porqué (regla 14)`); else texto(p.porque, `predicción ${p.id}`);

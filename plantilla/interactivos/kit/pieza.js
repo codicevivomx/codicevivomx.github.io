@@ -21,7 +21,7 @@ import { leerDatos } from "./datos.js";
 import { compilar } from "./condicion.js";
 import { llenar } from "./pieza/datos.js";
 
-const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "minijuegos", "propio"];
+const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "marca", "minijuegos", "propio"];
 
 /** @param {{ id: string, datos: any, motores?: ((P: any) => any)[] }} o */
 export function crearPieza({ id, datos, motores = [] }) {
