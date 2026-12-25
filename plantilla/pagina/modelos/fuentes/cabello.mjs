@@ -1,7 +1,7 @@
 // cabello.mjs — los peinados finos de los alumnos: muchos mechones delgados que salen de su raíz y acaban en punta. Lo usa alumno.mjs con ASPECTOS=1.
 // Cada mechón es su propio tubo aplanado: nada se funde con el de al lado, así que no quedan pedazos raros entre dos puntas.
 // Todo en el espacio del alumno (mide 1; el centro de la cabeza está en [0, 0.79, -0.014]).
-import { elipsoide, mechon, une, quita, anillo, arruga, comun, engorda, limitar } from "./volumen.mjs";
+import { elipsoide, mechon, une, quita, anillo, arruga, limitar } from "./volumen.mjs";
 const { sin, cos, atan2, hypot, PI, max, min } = Math;
 const resta = (a, b) => a.map((v, i) => v - b[i]), punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unidad = (a) => { const l = hypot(...a) || 1; return a.map((v) => v / l); }, mezcla = (a, b, t) => a + (b - a) * t, suave = (t) => { t = limitar(t); return t * t * (3 - 2 * t); };
 const az = (n) => { const s = sin(n * 91.7 + 3.1) * 43758.5; return s - Math.floor(s); }, C = [0, 0.79, -0.014], R = [0.172, 0.157, 0.163];
@@ -32,6 +32,18 @@ const sobre = (d, e) => { const u = unidad(d); return [0, 1, 2].map((i) => C[i] 
 /** Un mechón que va por la cabeza de una dirección a otra, rodeando por el lado «hacia». */
 const recorre = (d0, d1, hacia, e = 1, n = 7, hunde = 0) => pasosDe(n, 0, 1, (t) => sobre([0, 1, 2].map((i) => mezcla(d0[i], d1[i], t) + hacia[i] * sin(PI * t)), e + 0.014 * sin(PI * t) - hunde * (1 - t) ** 6));      // «hunde»: la raíz nace debajo de la capa de abajo; si no, de perfil la raya se ve como peine
 const CAJA = [[-0.225, 0.62, -0.225], [0.225, 1.0, 0.2]], LADOS = [1, -1];
+
+/** La banda de los rizos: una cinta acostada sobre la cabeza, hecha vuelta por vuelta. Cortada de un volumen, su orilla salía dentada. */
+function banda(e = 1.115, alto = 0.021, grueso = 0.009, V = 96, L = 14) {
+  const p = [], n = [], i = [], S = [0.176 * e, 0.162 * e, 0.168 * e], lomo = (x) => Math.sign(x) * Math.abs(x) ** 0.7;
+  for (let v = 0; v < V; v++) {
+    const a = v / V * 2 * PI; let y = 0.9, r, z;
+    for (let k = 0; k < 8; k++) { r = Math.sqrt(1 - ((y - 0.79) / S[1]) ** 2); z = -0.014 + S[2] * r * sin(a); y = 0.905 + 0.0275 * suave((z - 0.02) / 0.1) - 0.24 * max(0, 0.05 - z); }
+    const x = S[0] * r * cos(a), fuera = unidad([x / S[0] ** 2, (y - 0.79) / S[1] ** 2, (z + 0.014) / S[2] ** 2]), sube = unidad(cruz(fuera, unidad([-S[0] * sin(a), 0, S[2] * cos(a)]))).map((q, _, s) => q * Math.sign(s[1]));
+    for (let l = 0; l < L; l++) { const b = l / L * 2 * PI, u = lomo(cos(b)), w = lomo(sin(b)); [x, y, z].forEach((c, k) => p.push(c + fuera[k] * grueso * u + sube[k] * alto * w)); n.push(...unidad([0, 1, 2].map((k) => fuera[k] * cos(b) / grueso + sube[k] * sin(b) / alto))); const m = (v + 1) % V * L, c = v * L, d = (l + 1) % L; i.push(c + l, c + d, m + l, c + d, m + d, m + l); }
+  }
+  return Object.assign(elipsoide([0, 0.79, -0.014], S), { hecha: { p, n, i } });
+}
 
 export function peinados({ copete }) {
   const P = {};
@@ -82,7 +94,7 @@ export function peinados({ copete }) {
   const vuelta = (k) => mecha(pasosDe(22, 0, 1, (t) => { const g = k * 2 * PI / 3 + t * 5.4, h = mezcla(-0.030, 0.040, suave(t)), r = 0.052 * Math.sqrt(max(0.02, 1 - (h / 0.056) ** 2)); return [r * cos(g), 0.99 + h, -0.034 + r * 0.95 * sin(g)]; }), pasosDe(22, 0, 1, (t) => 0.021 * (0.35 + 0.65 * suave(t / 0.2)) * (1 - 0.85 * suave((t - 0.75) / 0.25))), { plano: 0.72, largos: 40 });
   P.atado_chongo = { partes: [[Object.assign(elipsoide([0, 0.988, -0.034], [0.056, 0.047, 0.053]), { rumbo: "y" }), copete, [[-0.1, 0.92, -0.12], [0.1, 1.08, 0.06]], 0.0115], [haz(vuelta(0), vuelta(1), vuelta(2), mecha([[0.03, 1.018, -0.05], [0.058, 1.036, -0.060], [0.084, 1.030, -0.052]], [0.008, 0.006, 0.0008], { largos: 10 })), copete]],
     extra: [[anillo([0, 0.942, -0.032], [0.04, 0.04], 0.0125), copete, [[-0.08, 0.91, -0.1], [0.08, 0.97, 0.04]], 0.0095]] };
-  P.atado_rizos = { partes: [], extra: [[comun(0.004, engorda(casco(1.06), 0.012), (x, y, z) => Math.abs(y - 0.905 + 0.55 * Math.abs(z - 0.06) * (z < 0.06 ? 0.55 : -0.2)) - 0.017), "cabeza", [[-0.23, 0.74, -0.22], [0.23, 0.98, 0.2]], 0.0105]] };
+  P.atado_rizos = { partes: [], extra: [[banda(), "cabeza"]] };
   return P;
 }
 
