@@ -19,16 +19,16 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 
 | Paso | Rama (subida) y carpeta | Hecho y comprobado | SIN VER en Chrome o Blender |
 |---|---|---|---|
-| 1 · `dinamometro` | `conectar/dinamometro` · `D:/respaldo-amoxtli-G/conectar` | Seis motores y la base lista de D. En Chrome (19:12), sobre `ca472800`: guía completa y extras, 34 de 34, con las fotos vistas a tamaño completo. `probar-fuerzas` 39 bien | `d11ff796`: el pellizco con un dedo sobre una pieza |
-| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores y la base lista de D. En Chrome (19:12), sobre `80e17692`: guía completa a 433, 49 de 49, y extras, 5 de 5, con las fotos vistas a tamaño completo. `probar-fuerzas` 46 bien | `4958c8b1`: el pellizco con un dedo sobre una pieza |
+| 1 · `dinamometro` | `conectar/dinamometro` · `D:/respaldo-amoxtli-G/conectar` | Seis motores y la base lista de D. En Chrome: guía completa y extras sobre `ca472800`, 34 de 34 (19:12); pellizco y extras sobre `d11ff796`, 10 de 10 (19:46). Fotos vistas a tamaño completo. `probar-fuerzas` 39 bien | `5d9534dd` solo agrega las manos de A al kit; la pieza no las usa. Falta el arreglo del kit que redibuja al acercar (lo sube D) |
+| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores y la base lista de D. En Chrome: guía completa a 433 sobre `80e17692`, 49 de 49, y extras, 5 de 5 (19:12); pellizco y extras sobre `4958c8b1`, 8 de 8 (19:46). Fotos vistas a tamaño completo. `probar-fuerzas` 46 bien | `0ffa5ae3` solo agrega las manos de A al kit; la pieza no las usa. Falta el arreglo del kit que redibuja al acercar (lo sube D) |
 | 3 · Tres mejoras de la casa | `prototipos/G-casa` · `D:/respaldo-amoxtli-G/casa` | Escritas. La cámara de la página es la misma de Blender (diferencia menor a 1e-15) | La página nueva completa, el sol corregido y los cinco errores que corregí leyendo el código (humo a saltitos, garzas que desaparecían de golpe, video leído de más, imagen sin lugar y texto del final sin dibujo vivo). Sin oír: el viento de afuera. Solo vi vistas chicas de noviembre, junio y enero (13:40), con «Esta casa» en sombra. **La página de esa rama no se abre bien:** le faltan sus imágenes; la que funciona es `917bd21c` |
 | Medida del vuelo | `historia/tenochtitlan/dia-claro` | No hay registro de cuál interrumpió A: se repite la final completa | Falta correrla |
 | 4 · Práctica chica con el molde | — | — | Espera a que Gato apruebe la probeta y D cierre el molde |
 
 **Orden de lo que falta (el paso 1 espera a que Gato libere Blender)** (guiones en `D:/respaldo-amoxtli-G/`; lo que usan y lo que dejan está en su carpeta `taller/`, así que un reinicio no los afecta; formar Blender con `--exclusivo` y todo con `timeout 7200`):
 1. Casa: `soles2.sh` (tres alturas del sol, 3 min). Elegir y renderizar `aire:1600 bajada:1080:0:143 capas:1600`, luego `empaca.py` y `mira.mjs`.
-2. Dinamómetro y prensa: `chrome-1.sh` a `chrome-5.sh` ya corrieron.
-3. `chrome-6.sh` (marca `pellizco-y-acercar`, formado a las 19:26; antes iban B, C, D y A): el pellizco en las dos piezas (`taller/pel-dina`, `pel-prensa`), la misma prueba en la copia sin arreglo, donde debe fallar (`pel-antes`), y las rayas de A al acercar (`rayas-acercar2`). Salida: `taller/lugar/chrome-6.txt`.
+2. Dinamómetro y prensa: `chrome-1.sh` a `chrome-7.sh` ya corrieron. D anotó las dos ramas para unirlas, después de célula vegetal, paramecio, separación y estereoscopio.
+3. Cuando D suba el kit (redibujar al acercar, avisos y vistas a 360): unirlo en las dos ramas con `taller/lugar/unir-base.sh` (cambiar `BASE`), armar, y un turno corto con la guía, `SOLO=pellizco` y `taller/lugar/dibuja.mjs`.
 4. Vuelo: `vuelo.sh`, a solas (saltos en los tres niveles y autopsia).
 
 - Las dos ramas `conectar/` ya traen la base lista de D (`dc9964d8`). D las une cuando le mande los commits vistos en Chrome. Lo nuevo de D se une encima, sin forzar, con `taller/lugar/unir-base.sh`.
@@ -68,15 +68,18 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 **Lo que encontré al ver las capturas del turno de las 18:28**
 - **La flecha tapaba el disco y la escala** que hay que leer (prensa, pasos 29, 32 y 34; dinamómetro, pasos 5 y 15). Corregido y visto.
 - **El aviso cortaba los nombres** a la mitad. Ahora el nombre se esconde mientras dura el aviso, y la prueba ya lo cuenta como falla. Visto.
-- **Rayas de A, 1.4.2:** de cerca vuelven, pero en «Regla» y «Ver todo» se hacían una franja negra. A mandó otra (`f5bc41d9`, 1.4.3): la franja ya no sale, pero de cerca a 360 px se vuelven a perder milímetros. Resultado y propuesta mandados a A.
+- **Rayas de A, 1.4.2:** de cerca vuelven, pero en «Regla» y «Ver todo» se hacían una franja negra. A mandó otra (`f5bc41d9`, 1.4.3): la franja ya no sale, pero de cerca a 360 px se vuelven a perder milímetros. A tomó mi propuesta (`ae01149a`): de cerca se ven completas a 360, 390, 412 y 433 px, sin franja, y al acercar entran poco a poco. Llega con la base de D.
 - **Del kit, ya pedido a D:** a 360 px la pestaña «Arquímedes» sale cortada; el aviso puede tapar la pieza que hay que arrastrar (prensa, paso 28); en el Resumen la × casi toca «1 min».
 - **Texto de la prensa, paso 17:** dice «2.7 veces menos» y luego «2.6 veces más área». Es redondeo de las lecturas; puede confundir. No lo cambié.
 
 **Candado de Chrome (pedido por D, 24 dic, 19:22):** `abrirChrome` ya no abre en esta PC sin turno vivo. Tomado sin cambios (`a9f3be25`) en mis cinco carpetas: `432a13fe`, `e3d0dc05`, `9dacd02d`, `0da1b418` y, sin subir, `5f63003d` en `prueba-rayas`. Su prueba termina en TODO BIEN.
 
 **Lo que encontré con el turno de las 19:12**
-- **Un pellizco para acercar contaba como toque (mis dos piezas):** con un dedo sobre la pieza, la vista brincaba o el cilindro y la pesa se descolgaban. La página no revisaba `CAM.pasando()` ni distinguía un gesto cancelado de un toque. Corregido y con prueba (`SOLO=pellizco`), sin ver.
-- **Del kit, por pedir a D:** en PC la lista de pasos de Guíame mide 11 px y corta los nombres (`kit/demo.css:243`); en un proyector no se lee.
+- **Un pellizco para acercar contaba como toque (mis dos piezas):** con un dedo sobre la pieza, la vista brincaba o el cilindro y la pesa se descolgaban. La página no revisaba `CAM.pasando()` ni distinguía un gesto cancelado de un toque. Corregido y visto (`d11ff796`, `4958c8b1`); en la copia sin arreglo la prueba falla en los tres casos.
+- **Al acercar, la cámara se mueve pero la imagen no cambia.** Mi prueba solo medía la distancia y salía en verde; lo vi en las fotos. Causa: OrbitControls aplica el cambio dentro del gesto y el ciclo de la página ya no se entera. Medido a las 20:21: con la rueda fallan prensa, dinamómetro, probeta, balanza, pH y termómetro; con dos dedos centrados, el pH. Con una línea en `kit/camara.js` (escuchar «change» y llamar a `cambio()`) la prensa queda bien. C y D llegaron a lo mismo y D lo pone en el kit: no va en mis piezas.
+- **Lección:** medir la cámara no prueba lo que se ve. Se compara la foto final con otra después de pedir un cuadro nuevo.
+- **Del kit, ya pedido a D:** al acercar, el texto gris de ayuda (`#pista`) queda encima de la pieza.
+- **Del kit, ya pedido a D:** en PC la lista de pasos de Guíame mide 11 px y corta los nombres (`kit/demo.css:243`); en un proyector no se lee.
 
 ## Encargo de la mañana (Gato, 24 dic, ~04:57) (terminado)
 Mensaje, tal cual:
