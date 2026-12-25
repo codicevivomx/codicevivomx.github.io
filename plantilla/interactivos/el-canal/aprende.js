@@ -1,4 +1,4 @@
-// Lo que «El canal» le declara a Tlamatini y a Amatl. Los textos son una propuesta: los aprueba Gato.
+// Lo que «El canal» le declara a Tlamatini y a Amatl. Gato aprobó la pregunta del inicio y sus tres respuestas el 24 dic 2026.
 // Aquí no hay cálculo: Tlamatini compara con lo que mide la escena. sobre_fondo_cm = qué tan arriba del lodo está el ajolote.
 // Sin tarjeta de misterio: la portada ya hace la pregunta («Algo te está viendo desde el agua») y otra tarjeta frenaría el arranque.
 export const TLAMATINI = {

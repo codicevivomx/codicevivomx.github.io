@@ -338,8 +338,9 @@ Lo que se dibujó al pulir el estilo «vivo». «Ilustrado» queda guardado y «
 | Garza: pico y ojo amarillos, patas negras | [GARZA] | Nada |
 | Ajolote sin párpados que parpadeen, con 11 pliegues en el costado | [PACE, p. 38]: 11 pliegues entre las costillas | — |
 | Ajolote: cabeza de 4.3 cm de largo y 3.8 de ancho; cola aplanada de 2.6 cm de alto; garganta, vientre y puntas de los dedos crema | [PACE, p. 38] | Que voltee a ver a quien lo mira es un gesto de la pieza, no una conducta medida |
-| Ajolote: branquias rojo oscuro, más apagadas en la base | — | El color de las branquias en un ejemplar silvestre |
-| Ajolote: cuatro dedos adelante y cinco atrás | — | Falta leerlo en una fuente |
+| Ajolote: tres branquias por lado, cada una con muchos filamentos, como pluma | Resumen de Saito y otros, 2019 ([doi](https://doi.org/10.1016/j.ydbio.2019.04.011), PubMed 31034835): «three pairs of gill rami, and each gill ramus has multiple gill filaments»; ficha del zoológico de San Diego: «Feathery filaments» ([ficha](https://ielc.libguides.com/sdzg/factsheets/axolotl/characteristics)) | — |
+| Ajolote: branquias rojo oscuro, más apagadas en la base | — | **Supuesto:** ninguna fuente leída dice el color de las branquias en un ejemplar silvestre. No se dice en pantalla |
+| Ajolote: cuatro dedos adelante y cinco atrás | [PACE, p. 13], para los ajolotes en general | — |
 | Ajolote: ojo con un aro dorado tenue | — | El color del aro en un ejemplar silvestre |
 | Mexclapiques en grupo, con aletas muy atrás y barras tenues | Tamaño: [GOODEIDOS] | Forma de las barras, si nadan en grupo en el canal y cómo se asustan: verificar |
 | Piedritas en el lodo | — | Verificar que las haya en un canal de chinampa |
