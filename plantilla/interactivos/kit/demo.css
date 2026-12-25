@@ -621,8 +621,9 @@ html[data-tema="b"] .reto-op[data-res="bien"]::before { color: #6fcf97; }
 
 /* ---------------------------------------------------------------- kit v3: que un alumno nuevo lo use sin ayuda */
 /* «Ver todo»: siempre a la vista en la fila de vistas (aunque la fila se deslice) */
-.vistas button[data-vista="completa"] { position: sticky; left: 0; z-index: 1; background: var(--papel); color: var(--tinta);
-  box-shadow: 0 0 0 1px var(--linea), 6px 0 8px -6px rgba(0, 0, 0, .35); }
+.vistas button[data-vista="completa"] { position: sticky; left: 0; z-index: 1; background: var(--vistas-fondo, var(--papel));
+  box-shadow: 6px 0 8px -7px rgba(0, 0, 0, .3); }   /* del color de la fila: en blanco parecía elegida junto con la otra (lo vio G) */
+.escena[data-cerca] #pista { visibility: hidden; }   /* kit/camara.js: el alumno se acercó y el renglón caería sobre la pieza */
 .vistas button[data-vista="completa"][aria-pressed="true"] { background: var(--anil); color: var(--papel); }
 @media (max-aspect-ratio: 1/1) { .escena.enfoque #vistas { display: flex; } .escena.enfoque #vistas button:not([data-vista="completa"]) { display: none; }
   .escena.enfoque #vistas { right: auto; } }
