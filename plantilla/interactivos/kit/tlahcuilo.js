@@ -218,7 +218,7 @@ export function crearTlahcuilo(op) {
     // el reflejo de ventana se mide desde el origen de la parte (el del objeto en Blender): así las franjas cruzan igual
     // el vidrio de la laminilla, su cubreobjetos y la muestra; sin parte, desde el centro de la malla
     const alCentro = (_r, _e, _c, _g, mat) => {
-      vidrioSobreVacio(mat);
+      vidrioSobreVacio(mat, _r);
       if (!mat.uniforms?.uCentro) return;                               // la silueta de la sombra usa otro material
       if (nodo) mat.uniforms.uCentro.value.setFromMatrixPosition(nodo.matrixWorld);
       else mat.uniforms.uCentro.value.copy(o.geometry.boundingBox.getCenter(centroV).applyMatrix4(o.matrixWorld));

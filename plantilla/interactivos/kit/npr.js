@@ -306,10 +306,12 @@ export const uVeloLienzo = { value: 1 };
 /** El vidrio tiñe lo dibujado atrás, pero el lienzo vacío no tiene nada que teñir: la orilla de la mesa pintaba un nivel de agua falso en una probeta
  *  vacía (25 dic, lo halló C en separación). Con la página clara también tiñe el fondo. Con la página oscura se queda como antes: saldría blanco.
  *  Se llama antes de pintar cada vidrio (kit/tlahcuilo.js) porque una pieza puede pasar de clara a oscura
- *  @param {any} mat */
-export function vidrioSobreVacio(mat) {
+ *  Solo en la imagen final: las capturas del fondo (el agua que dobla la luz, de A) necesitan saber dónde está vacío y leen el alfa
+ *  @param {any} mat @param {any} renderer */
+export function vidrioSobreVacio(mat, renderer) {
   if (mat.blendDst !== THREE.SrcColorFactor) return;                  // la segunda pasada (brillos) y los vidrios que la pieza pinta encima no cambian
-  const oscuro = document.body.dataset.tema === "oscuro" || document.documentElement.dataset.tema === "b";
+  const rt = renderer.getRenderTarget(), final = !rt || rt.texture.name === "pantalla";      // «pantalla»: la de la tinta de deluxe (kit/tinta.js)
+  const oscuro = !final || document.body.dataset.tema === "oscuro" || document.documentElement.dataset.tema === "b";
   mat.blendSrc = oscuro ? THREE.ZeroFactor : THREE.OneMinusDstAlphaFactor;
   mat.blendSrcAlpha = oscuro ? THREE.ZeroFactor : THREE.OneFactor; mat.blendDstAlpha = oscuro ? THREE.OneFactor : THREE.ZeroFactor;
 }
