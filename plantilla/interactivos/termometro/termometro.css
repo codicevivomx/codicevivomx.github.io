@@ -1,6 +1,10 @@
 /* termómetro: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
 body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía en letra chica (3.3 a 1) */
 .ficha::before { content: "Parte del termómetro"; }
+/* lo que queda sobre la escena lleva fondo: detrás pasan la pinza, la malla o los frascos y no se leía */
+.barra h1 { width: fit-content; margin-left: -8px; padding: 1px 8px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 88%, transparent); }
+.pista { width: fit-content; margin: 0 auto; padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--crema) 92%, transparent); }
+.pista[hidden] { display: none; }
 
 /* lectura de cerca: la escala junto a la punta de la columna y la tabla (no es un campo redondo) */
 .t-campo { width: 94vw; aspect-ratio: auto; height: clamp(240px, calc(100vh - 366px), 660px); height: clamp(240px, calc(100dvh - 366px), 660px); border-radius: 18px; background: #f5f8fc; }

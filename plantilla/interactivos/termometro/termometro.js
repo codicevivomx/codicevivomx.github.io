@@ -233,6 +233,10 @@ function crearPintor(cargador) {
           continue;
         }
         if (n === "vaso_cuerpo" && tipo === "vidrio" && o.material.uniforms?.uOpacidad) copiaMaterial(o, { uOpacidad: { value: OPACIDAD_VASO } });
+        if (n === "termometro_cuerpo" && tipo === "vidrio") {                      // el tubo se pinta encima, no tiñe lo de atrás: sobre la página no se veía y la columna parecía colgar sola
+          o.children.find((h) => h.material === o.material.userData.brillo)?.removeFromParent();
+          o.material = materialNPR({ name: "termometro_tubo", userData: { cv_tipo: "vidrio", cv_hex: "8FB3C2" } });
+        }
         if (V.nivel === "ligera" && tipo === "vidrio") for (const h of [...o.children]) if (h.userData.cvContorno) h.removeFromParent();      // a menos puntos, la silueta del vidrio salía en rayitas
         V.datos.tocables.push(o);
         for (const [c, ns] of Object.entries(REALCE)) {
