@@ -477,7 +477,7 @@ function prepararRealces() {
   apuntes.ver_chica = [marca(B[5], V3(-0.02, 0.04, -0.018), [0.03, 0.02, 0.004])];
   apuntes.ver_grande_marca = {};
   for (const k of [10, 20, 50]) apuntes.ver_grande_marca[k] = marca(B[k], V3(0, 0.025, 0), [0.024, 0.04, 0.024]);
-  apuntes.ver_dinamometro = [marca(DIN.tubo, V3(0, -0.04, 0), [0.026, 0.1, 0.026])];
+  apuntes.ver_dinamometro = [marca(DIN.indicador, V3(0, 0.002, 0), [0.02, 0.004, 0.02])];   // la flecha llega al disco por arriba: antes tapaba la escala que hay que leer
 }
 
 // ---------------------------------------------------------------- cada jeringa en su lugar (cada cuadro)
@@ -1503,6 +1503,7 @@ function colocarRotulos() {
   // 11 dic (Gato): los rótulos se encimaban («Pesa 100 g» bajo «10 mL») y se cortaban en la orilla. Se acomodan de arriba
   // abajo: cada uno se queda dentro del lienzo y baja lo necesario para no tapar a los ya puestos
   const puestos = [], bajo = ($("reto-campo").hidden || innerWidth >= 600 ? $("b-guia") : $("reto-campo")).getBoundingClientRect(), tope = innerWidth < 600 && bajo.height ? bajo.top - b.top - 4 : b.height, alt = $("alternativos").getBoundingClientRect();
+  const av = $("aviso").hidden ? null : $("aviso").getBoundingClientRect(), cubre = (cx, y, w, h) => !!av && cx + w / 2 > av.left - b.left && cx - w / 2 < av.right - b.left && y + h > av.top - b.top && y < av.bottom - b.top;   // un nombre cortado por el aviso se lee mal: mejor escondido mientras dura
   for (const x of ROTULOS.filter((k) => !k.el.hidden).sort((p, q) => p.y - q.y)) {
     const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 18;
     let cx = limitar(x.der ? x.x + w / 2 + 6 : x.x, w / 2 + 4, b.width - w / 2 - 4), y = x.der ? x.y - h / 2 - 2 : x.y;
@@ -1510,7 +1511,7 @@ function colocarRotulos() {
     puestos.push({ cx, y, w, h });
     x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
     // nunca sobre los botones, la tarjeta del reto ni «Controles alternativos»
-    if (y + h > tope || (alt.height && cx + w / 2 > alt.left - b.left - 2 && cx - w / 2 < alt.right - b.left + 2 && y + h > alt.top - b.top - 2 && y < alt.bottom - b.top + 2)) x.el.hidden = true;
+    if (y + h > tope || cubre(cx, y, w, h) || (alt.height && cx + w / 2 > alt.left - b.left - 2 && cx - w / 2 < alt.right - b.left + 2 && y + h > alt.top - b.top - 2 && y < alt.bottom - b.top + 2)) x.el.hidden = true;
   }
 }
 

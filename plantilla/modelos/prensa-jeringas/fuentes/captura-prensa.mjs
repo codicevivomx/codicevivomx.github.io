@@ -405,7 +405,7 @@ function encimados() { return evalua(`(() => { const r = (e) => e && !e.closest(
   const c = [["aviso", "#aviso"], ["reloj", "#reto-reloj"], ["campo", "#reto-campo"], ["paso", "#pasos"], ["lupa", "#lupa"], ["alternativos", "#alternativos"]].flatMap(([n, s]) => { const q = r(document.querySelector(s)); return q && q.width ? [[n, q]] : []; });
   document.querySelectorAll(".rotulo").forEach((e) => { const q = r(e); if (q && q.width) c.push(["«" + e.textContent + "»", q]); });
   const mal = [];
-  for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) { const [a, p] = c[i], [b, q] = c[j]; if (a === "aviso" && b[0] === "«") continue;   // el aviso se va solo y no estorba al dedo
+  for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) { const [a, p] = c[i], [b, q] = c[j]; 
     if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1) mal.push(a + " y " + b); }
   return mal; })()`); }
 if (va("prueba")) {
