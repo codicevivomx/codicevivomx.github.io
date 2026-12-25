@@ -60,6 +60,9 @@
 - **Hielo en Ollin (pedido de E):** hecho y probado en node, **sin ver en Chrome y sin subir**. Está en la rama local `d-hielo-sin-subir` (29b54090), térmico 1.7.0. Falta: traerlo a `integracion/ronda-4`, `npm run armar`, y en el siguiente turno mechero, balanza y `probar-ollin-pagina.mjs`. Si pasa, se sube y se le avisa a E.
   - Rearma balanza, mechero, separación y termómetro. En la práctica de 8000 pasos ningún número de antes cambia; la huella sí, por tres cuentas nuevas (docs/ollin-cambios.md).
   - «verificar»: cuánto calor pasa del agua al hielo (450 quieta, 2000 agitada, W por m² y °C).
+- **Célula vegetal (c5b7c7e0) y paramecio (3ad542fb):** unidas sin choques en la rama local `d-union-celula-sin-subir` (7a6d3c33), **sin subir**. Sin navegador todo bien; 5 de 5 motores cada una. Falta la batería en Chrome a 360, 433 y 1280, con capturas vistas por D. B las vio a 433.
+  - Pendientes de acomodo que anotó B: «Guardar» pegado a la fila de abajo con «Con botones» abierto (las dos); «Guardar» casi toca la pista de dos renglones (paramecio); la tarjeta del paso 5 tapa medio letrero «Agua de charco» (paramecio, 433).
+  - Error de D, 24 dic: de 19:03 a 19:05 abrió dos pruebas de Chrome sin turno, encima del turno de C. Las que abren Chrome no siempre nombran `chrome-temporal`: también entran por `probador.mjs`. Avisados B y C.
 - **Tablero de motores (pedido de B):** ya cuenta lo que la pieza pide al tocar «Empezar» (194a6a64).
 - **Siguiente turno, después de los paneles:** `probar-tlahcuilo.mjs` sobre `ronda-4` (no se corrió para la base). A ve en su rama «con la luz apagada, el cono se apaga» en MAL, en deluxe, y pregunta si también sale aquí.
 - Tlahcuilo 1.3.0 a 1.4.1: A lo vio en Chrome (`motores/microscopio-seis`, `b6a9a1fe`) y pide no unirlo: orilla de la piedra a escalones y azul parejo dentro de la flama.
