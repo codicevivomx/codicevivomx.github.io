@@ -1,6 +1,8 @@
 /* Kit · minijuegos (kit/minijuego.js). Solo lo que hace falta para que cubra la pantalla, crezca desde su botón y siempre se vea «Volver»;
    lo de adentro es de cada juego. */
 .cv-mini { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #0d1015; color: #fff; }
+/* --volver: lo que ocupa la esquina de regresar, desde la orilla; crece al terminar. El texto de arriba empieza ahí: left: var(--volver) */
+.cv-mini { --volver: 72px; } .cv-mini:has(.cv-mini-volver.listo) { --volver: 152px; }
 .cv-mini::backdrop { background: transparent; }
 .cv-mini-caja { position: absolute; inset: 0; overflow: hidden; font: 500 18px/1.4 Inter, system-ui, sans-serif; }
 .cv-mini-volver { position: absolute; z-index: 5; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); min-width: 48px; min-height: 48px; padding: 0;
@@ -12,7 +14,7 @@
 .cv-mini-volver.listo { padding: 0 20px 0 12px; background: #fff; color: #0d1015; }            /* la idea ya se vio: es lo que sigue, y lo dice con su nombre */
 .cv-mini-volver.listo span { position: static; width: auto; height: auto; clip-path: none; }
 .cv-mini-volver:focus-visible { outline: 3px solid #7f90ff; outline-offset: 3px; }
-@media (min-width: 1600px) { .cv-mini-caja { font-size: 28px; } .cv-mini-volver { min-height: 72px; min-width: 72px; border-radius: 36px; font-size: 27px; } .cv-mini-volver svg { width: 36px; height: 36px; } .cv-mini-volver.listo { padding: 0 30px 0 18px; } }
+@media (min-width: 1600px) { .cv-mini { --volver: 100px; } .cv-mini:has(.cv-mini-volver.listo) { --volver: 224px; } .cv-mini-caja { font-size: 28px; } .cv-mini-volver { min-height: 72px; min-width: 72px; border-radius: 36px; font-size: 27px; } .cv-mini-volver svg { width: 36px; height: 36px; } .cv-mini-volver.listo { padding: 0 30px 0 18px; } }
 .cv-mini.crece { animation: cv-mini-crece .42s cubic-bezier(.22, .8, .3, 1); }
 @keyframes cv-mini-crece { from { clip-path: circle(22px at var(--mx) var(--my)); } to { clip-path: circle(150vmax at var(--mx) var(--my)); } }
 @media (prefers-reduced-motion: reduce) { .cv-mini.crece { animation: none; } }
