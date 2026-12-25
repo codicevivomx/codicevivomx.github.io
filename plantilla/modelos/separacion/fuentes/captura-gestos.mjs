@@ -222,12 +222,14 @@ if (va("vasoA")) {
     pos = await D.inclinar("A", pos, 0.28); await w(500);
     const nada = igual((await ST()).mezcla_mL), c28 = await cuenta();
     // inclinación chica: sale poco y se detiene sola; más inclinación: sale más
-    pos = await D.inclinar("A", pos, 0.42); await w(1200); const s1 = m0 - (await ST()).mezcla_mL;
+    pos = await D.inclinar("A", pos, 0.42);
+    { let a = -1; await hastaQue(async () => { const b = (await ST()).mezcla_mL, q = Math.abs(b - a) < 0.05; a = b; if (!q) await w(900); return q; }, 20000); }   // hasta que deje de salir (1.2 s fijos no alcanzaban con la PC lenta)
+    const s1 = m0 - (await ST()).mezcla_mL;
     await w(800); const s1b = m0 - (await ST()).mezcla_mL, c42 = await cuenta();
     pos = await D.inclinar("A", pos, 0.6); await w(1200); const s2 = m0 - (await ST()).mezcla_mL;
     await foto("gesto-4-vaso-mezcla");
     pos = await D.enderezar("A", pos); await D.sube(300);
-    anota("vaso · antes del borde no sale; el flujo depende del ángulo (a más inclinación sale más, y quieto deja de salir)", nada && s1 > 0.5 && s1b - s1 < 1 && s2 > s1 + 2, { nada, a42: +s1.toFixed(1), quieto: +(s1b - s1).toFixed(1), a60: +s2.toFixed(1), c28, c42 });
+    anota("vaso · antes del borde no sale; el flujo depende del ángulo (a más inclinación sale más, y quieto deja de salir)", nada && s1 > 0.5 && s1b - s1 < 0.1 && Math.abs(c42.agua.v - c42.agua.cap) < 1.5 && s2 > s1 + 2, { nada, a42: +s1.toFixed(1), quieto: +(s1b - s1).toFixed(1), a60: +s2.toFixed(1), c28, c42 });
     anota("vaso · con cuidado no rebasa el papel ni salpica", (await errores("rebasar_el_papel")) === 0 && (await errores("salpicar")) === 0, { nivel: (await ST()).papel_nivel_mL });
   });
   // de golpe: se derrama de más (rebasa el papel)
