@@ -1,6 +1,6 @@
 # Relevo · carril E
 
-Carpeta `biblioteca-e`, puerto 8005. Al día: 25 dic 2026, 06:20.
+Carpeta `biblioteca-e`, puerto 8005. Al día: 25 dic 2026, 08:00.
 
 ## Encargo vigente (24 dic, 21:20, mensaje de Gato)
 
@@ -11,8 +11,8 @@ en su cel; y terminar termómetro y pH. Pidió imágenes, rama y commit. D saca 
 | Qué | Rama | Estado |
 |---|---|---|
 | Probeta | `piezas/probeta-modelo` (`ec25bac7`) | **6 de 6. Aprobada con detalles; los tres corregidos y vistos en Chrome** a 433, 360 y PC. A revisó el agua, quieta y en movimiento, y la tiene en su rama. Falta que Gato vea los detalles |
-| Termómetro | `conectar/termometro` (el último) | **6 de 6.** Todos los grupos de la prueba en verde el 25 dic (105 de 105 y 29 de 29). Lo de PC, visto a las 06:19. Falta proyector, y que Gato lo vea |
-| pH | `conectar/ph` (el último) | **6 de 6.** Guíame a 360 y 390, errores, carta, conocer, prueba y extras en verde el 25 dic (51 de 51). Lo de PC, visto a las 06:19. Falta proyector, y que Gato lo vea |
+| Termómetro | `conectar/termometro` (`60726224`) | **6 de 6.** Visto en celular, PC y proyector el 25 dic. Todos los textos se leen a 360, 433 y PC (`revisar-lectura.mjs termometro`). Gato no lo ha visto |
+| pH | `conectar/ph` (pieza: `f5f09729`) | **6 de 6.** Visto en celular, PC y proyector el 25 dic. Todos los textos se leen a 360, 433 y PC (`revisar-lectura.mjs ph`). Gato no lo ha visto |
 | Avisos del kit | `motores/avisos-pieza` (`5ac27297`) | Ya en `integracion/ronda-4` (5dcbfe3e). El aviso se quita si queda sobre la pieza señalada |
 
 D ya tiene el aviso para unir termómetro y pH (25 dic, 06:25).
@@ -20,7 +20,10 @@ D ya tiene el aviso para unir termómetro y pH (25 dic, 06:25).
 **Lo que enseñaron las fotos (25 dic), con las pruebas en verde:**
 - El vidrio de Tlahcuilo tiñe lo de atrás. Sobre el lienzo transparente no se ve: el ámbar del pH y el tubo del termómetro usan `materialNPR` de tipo vidrio.
 - Al cambiar los nombres de los nodos, «Conocer» dejó de encontrar el frasco. La prueba del pH ya revisa las ocho piezas (`elegida()`).
-- El gris `--tinta-3` de `kit/tema.css` da 3.3 a 1 en letra chica. En estas dos piezas apunta a `--tinta-2`; en las demás sigue igual (es de D).
+- El gris `--tinta-3` de `kit/tema.css` da 3.3 a 1 en letra chica. En estas dos piezas apunta a `--tinta-2`. D lleva al kit esto, los tamaños de PC y proyector, el fondo del título y de la ayuda, y que un aviso no tape el título; cuando avise, quitar lo repetido de los dos CSS.
+- La cámara del pH tardaba 9.3 s en regresar del vaso; ahora 2.7 s. La prueba lo mide.
+- Antes de decir «todo pasó», correr TODOS los grupos con el último commit: el 25 dic dije eso del pH sin haber corrido cuatro.
+- **Pendiente:** en proyector la letra va de 16 a 22 px y `contenido/lectura/LEER.md` propone 24. Falta verlo en un salón.
 
 **El agua en Tlahcuilo:** `kit/agua-recipiente.js` (dueño: A), sin three. La pieza pone sus figuras (`figuras.js`) y sus niveles (`niveles.json`). D aprobó que el tablero lo cuente
 como segunda puerta de Tlahcuilo. La fila de `tlahcuilo-cambios.md` y la versión las pone A al unir.
