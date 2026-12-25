@@ -428,7 +428,7 @@ if (va("errores")) {
 
 // ¿el botón «¿Por qué?» cerrado queda sobre la pieza que pide el paso? A 360 px va en la orilla que la cámara no cuenta, y en
 // separación tapó la piseta (24 dic): el dedo abría la tarjeta en vez de tomar la pieza
-const tapada = ([x0, y0, x1, y1]) => evalua(`(() => { const q = document.querySelector(".cv-porque:not(.abierto, .urge) .porque-boton")?.getBoundingClientRect(); return !!q?.width && ${x0} < q.right && ${x1} > q.left && ${y0} < q.bottom && ${y1} > q.top; })()`);
+const tapada = ([a0, b0, a1, b1], mx = (a1 - a0) * 0.15, my = (b1 - b0) * 0.15, [x0, y0, x1, y1] = [a0 + mx, b0 + my, a1 - mx, b1 - my]) => evalua(`(() => { const q = document.querySelector(".cv-porque:not(.abierto, .urge) .porque-boton")?.getBoundingClientRect(); return !!q?.width && ${x0} < q.right && ${x1} > q.left && ${y0} < q.bottom && ${y1} > q.top; })()`);
 
 // ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3 y el revisor
 if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {

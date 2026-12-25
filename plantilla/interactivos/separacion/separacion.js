@@ -1179,7 +1179,8 @@ function botonPorque() {         // el botón cerrado, si se ve
   const q = document.querySelector(".cv-porque:not(.abierto, .urge) .porque-boton")?.getBoundingClientRect();
   return q?.width ? [q.left, q.top, q.right, q.bottom] : null;
 }
-const encima = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+// la caja de la pieza sin el 15 % de cada orilla: en las esquinas casi nunca hay pieza (el papel filtro es redondo)
+const encima = ([x0, y0, x1, y1], b) => { const mx = (x1 - x0) * 0.15, my = (y1 - y0) * 0.15; return x0 + mx < b[2] && x1 - mx > b[0] && y0 + my < b[3] && y1 - my > b[1]; };
 const ANGOSTO = matchMedia("(max-width: 380px) and (max-aspect-ratio: 1/1)");
 let tPorque = 0;
 function apartarPorque(t) {
