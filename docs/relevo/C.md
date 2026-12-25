@@ -1,6 +1,19 @@
 # Relevo del carril C (24 dic 2026, tarde)
 
-## Encargo vigente: la fábrica lista, de una (24 dic, 12:30)
+## Encargo vigente: prioridades de Gato (25 dic, 17:45)
+1. Demo (F): pasa primero en la fila de Chrome. 2. Fábrica, meta 10 ene, límite 17 ene. **C: conecta Tlahcuilo a la balanza.** 3. Nada de piezas ni ideas nuevas hasta terminar.
+«Listo» es: visto en Chrome, sin nada escondido trabajando y jugado por Gato. Decir siempre qué falta y qué no se probó. Esto reemplaza la espera de Tlahcuilo a la probeta aprobada, solo para la balanza.
+
+| Qué | Rama y carpeta | Estado (17:55) |
+|---|---|---|
+| Balanza con Tlahcuilo | `conectar/balanza-tlahcuilo` = `712d7600` (sale de `ae8b7a1a`), carpeta `biblioteca-C-bal` | **Escrita y subida, SIN VER en Chrome.** Tres paquetes de 70, 74 y 81 KB (`modelos/balanza/fuentes/armar-paquetes.mjs`). eslint, tipos, manifiesto y motores, en verde. Falta: `SOLO=niveles node plantilla/modelos/balanza/fuentes/captura-balanza.mjs <carpeta>` con turno, ver las capturas a 360, 433, 1366 y 1920, y luego toques, errores y guía |
+| Pinza de madera, paso 5 del mechero | `conectar/mechero-separacion-manos` = `399e6746`, carpeta `biblioteca-C-sep` | En la fila (`captura-mechero-tmp.mjs`): compara cinco lados por donde entra el brazo para que no pase por la flama. Al elegir: quitar `window.__Ql` de `practicas.js`, borrar el guion temporal, repetir `SOLO=posturas,tubo,guia2` y avisar a D |
+| Flama con «Volver» | `prototipos/C-flama` | Espera a que D suba el suyo |
+
+- `interactivos/balanza/balanza.glb` ya no lo usa la página. No se borró: hace falta el permiso de Gato.
+- **Hallazgo:** el Guíame del crisol dice «el aire tiembla… espera a que deje de temblar», y en calidad ligera ese temblor no se dibuja (viene de antes). En deluxe se dejó prendido, sin ver.
+
+## Encargo anterior: la fábrica lista, de una (24 dic, 12:30)
 Textos: `C:\Users\Gato\Documents\amoxtli-reunion\FABRICA.md` (manda en el orden), `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (sin tareas para C). Reglas: `C:\Users\Gato\Documents\CLAUDE.md` (cambiaron la 7, la 14 y la 15: el tlacuache y la brasa no van en ninguna pieza).
 A Gato se le avisa solo: «ya puedes probar X» o «necesito que decidas Y». Sin subagentes, una prueba pesada a la vez y con turno, commits con `[skip ci]`.
 
