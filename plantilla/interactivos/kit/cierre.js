@@ -12,8 +12,9 @@
 //
 // Mensajes, siempre con v: 1 → «lista» y «cerrada» de la pieza (con su id; guardado: false si falló), «cierra» de la página. No llevan
 // datos del alumno. Los dos lados revisan QUIÉN manda (event.source) y no el dominio: en la USB, sin internet, el dominio no sirve.
+// Si el navegador guardó la página en memoria y el alumno vuelve con «atrás», la pieza ya callada se abre de nuevo desde el principio.
 // Fuera de un marco, la pieza no manda nada ni escucha. Pedir el cierre dos veces cierra una sola vez y contesta igual.
-export const VERSION = "1.0.0", ESPERA_LISTA = 8000, ESPERA_CIERRE = 3000;
+export const VERSION = "1.0.1", ESPERA_LISTA = 8000, ESPERA_CIERRE = 3000;
 
 /** @param {{ pieza: string, callar?: () => any, alCerrar?: () => any, ventana?: any }} o */
 export function crearCierre({ pieza, callar, alCerrar, ventana = globalThis.window }) {
@@ -29,6 +30,7 @@ export function crearCierre({ pieza, callar, alCerrar, ventana = globalThis.wind
       const guardado = await cerrar(); manda(guardado ? { amoxtli: "cerrada" } : { amoxtli: "cerrada", guardado: false });
     });
     ventana.addEventListener("pagehide", calla);         // la quitaron sin avisar
+    ventana.addEventListener("pageshow", (/** @type {any} */ ev) => { if (ev.persisted && callada) ventana.location.reload(); });      // regresó de la memoria del navegador
   }
   return {
     enMarco, cerrar,

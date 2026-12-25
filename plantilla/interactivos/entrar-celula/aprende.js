@@ -1,4 +1,4 @@
-// Lo que «Entrar a la célula» le declara a Tlamatini y a Amatl (paso 6 de la fábrica). Los textos son una propuesta: los aprueba Gato.
+// Lo que «Entrar a la célula» le declara a Tlamatini y a Amatl (paso 6 de la fábrica). Gato aprobó los textos de las dos preguntas (24 dic 2026).
 // Aquí no hay cálculo: Tlamatini compara con el estado que da la ósmosis. V = volumen de lo de adentro entre el que tiene llena (1);
 // minimo = lo más encogida que ha estado. Las preguntas salen cuando el alumno ya está adentro, antes de soltar cada gota: nunca durante el viaje.
 // Sin tarjeta de misterio: la portada ya invita a entrar y otra tarjeta frenaría el arranque; la curiosidad va en la pregunta de cada gota.
