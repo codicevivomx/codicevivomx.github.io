@@ -9,7 +9,7 @@ Lista, de arriba abajo, sin esperar permiso entre pasos. Detalle en `amoxtli-reu
 | Paso | Rama | Estado |
 |---|---|---|
 | 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **Lista para que Gato la pruebe** (24 dic, 18:05). No aprobada |
-| 2. Conectar termómetro | `conectar/termometro`, desde la «base lista» de D (`dc9964d8`) | Sin empezar. No se cambia su aspecto |
+| 2. Conectar termómetro | `conectar/termometro` | **En esto.** 5 de 6; sin ver en Chrome (abajo) |
 | 3. Conectar pH | `conectar/ph`, igual | Sin empezar |
 
 - **La pieza:** `plantilla/interactivos/probeta-modelo/` (LEER.md dice qué hace cada motor). Prueba, con turno porque abre Chrome:
@@ -73,9 +73,28 @@ No se cambia cómo se ven. `revisar:motores` hoy: termómetro 3 de 6, pH 2 de 6.
 Cuidado con las muescas de Maitl: `"muescas": { "en": [0] }` jala el control desde cualquier distancia, no solo de cerca. En la probeta resolvía sola la
 lectura con los ojos. En el termómetro no se pone en los ojos: se encaja al soltar cerca.
 
-**Termómetro, defecto que vio D a 412 px:** con el letrero de estado en dos renglones, «Controles alternativos» se encima en los botones de vista. Va en
-`termometro.css`, después de la regla de `.t-alternativos`, y se prueba a 360, 412 y 433 px (en el mechero ya le funcionó a C):
-`@media (max-width: 599px) { .t-alternativos { top: max(calc(var(--arriba) + 178px), calc(var(--barra-abajo, 0px) + 56px)); } }`
+### Termómetro · `conectar/termometro` (desde la base lista de D)
+
+5 de 6 en el tablero (24 dic, `582c54d6`). **Sin ver en Chrome:** la prueba está formada (`SOLO=motores,toques,lectura,errores,extras captura-termometro.mjs`). Después
+faltan `guia`, `tlamatini`, `fisica`, `conocer`, `prueba` y `arranque`, en dos turnos: completa pasa de 15 minutos.
+
+| Motor | Qué hace aquí |
+|---|---|
+| Maitl | La altura en la pinza y los ojos (`tacto.json`); la llave y el collarín, con `mechero/mandos.js` de C, sin editarlo |
+| Ollin | La flama y a cuánto hierve en cada lugar. **Falta:** calentar, enfriar, evaporar y el hielo (hoy, `pasoAgua` en la página) |
+| Tlahcuilo | **Falta.** Pide tres paquetes del modelo y cambia el aspecto: espera a que Gato apruebe la probeta |
+| Caquiztli, Tlamatini | Como estaban |
+| Amatl | Tres descubrimientos; uno es la curva del alumno (`hoja.js`) |
+
+También: «Controles alternativos» ya no se encima con el letrero de dos renglones (lo vio D a 412 px), y la pieza dice Amoxtli.
+
+**Pasar el agua a Ollin, cuando D avise que el hielo (térmico 1.7.0) está en `integracion/ronda-4`; no antes.** Va todo el vaso en la mesa de la flama, con el gancho
+`mesa(OL)` de `quemador.js`, como `mechero/tubo.js`. Lo que dio D:
+- `M.poner("vaso", { agua_g, hielo_g, temperatura_C })`, `trozo_hielo_cm` en el recipiente (1 = picado), `M.derramar("vaso", { masa_g, hielo_g })`; se lee `hielo_g`,
+  `temperatura_liquido_C`, `nivel_mL`; evento `se_funde`.
+- Con flama, el agua no se queda exacta en 0 °C: picado y agitando llega a 3.2 °C; en cubos de 2 cm, 14 °C a los 2 min. Usar hielo picado y que el alumno agite. El texto
+  debe decir «casi no sube». Cambian los textos y la prueba que hoy piden 0 °C exactos.
+- Cuánto calor pasa del agua al hielo es calibración de D, «verificar»: no se enseña como dato. Los 334 kJ/kg sí tienen fuente.
 
 Lo de abajo es de encargos anteriores.
 
