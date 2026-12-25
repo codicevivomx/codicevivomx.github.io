@@ -89,3 +89,20 @@ body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía
   .escena:has(#pasos:not([hidden])) .t-alternativos { top: calc(var(--arriba) + 178px); bottom: auto; }
   .escena .t-alternativos[open] .mandos, .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { position: absolute; top: calc(100% + 6px); right: 0; bottom: auto; max-height: calc(100vh - 430px); overflow: auto; }
 }
+/* PC y proyector: el aviso va entre el título y «Ajustes», no encima del título */
+@media (min-aspect-ratio: 1/1) and (min-width: 1280px) { .escena .aviso { left: 340px; right: 650px; width: auto; } }
+/* proyector: lo que faltaba por crecer (medía de 11 a 15 px y de lejos no se leía) */
+@media (min-width: 1600px) {
+  .escena .aviso { left: 440px; right: 810px; font-size: 20px; }
+  .etiqueta { font-size: 22px; }
+  .conocer-banda { font-size: 20px; }
+  .conocer-banda button { min-height: 52px; font-size: 18px; }
+  .escena .ficha::before { font-size: 16px; }
+  .escena .ficha h2 { font-size: 28px; }
+  .escena .ficha .ficha-lineas dt { font-size: 16px; }
+  .escena .ficha .ficha-lineas dd { font-size: 20px; }
+  .rec-num, .recorrido button:not(.cerrar) { font-size: 18px; }
+  .escena .t-alternativos, .escena:has(#pasos:not([hidden])) .t-alternativos { top: calc(var(--arriba) + 216px); }
+  .escena .t-alternativos[open] .mandos, .escena:has(#pasos:not([hidden])) .t-alternativos[open] .mandos { max-height: calc(100vh - 540px); }
+  .alternativos summary, .t-lectura .alternativos summary { font-size: 18px; }
+}
