@@ -7,7 +7,7 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 | Portada aprobada, tal cual | **visto bueno de Gato** (25 dic) |
 | Tlacuache, la curiosidad | **visto bueno, como boceto**: el dibujo va a cambiar |
 | «Cómo funciona», con la probeta de verdad | **visto bueno**; el último paso ahora dice «Entrar a la célula» y la abre |
-| Laboratorio, En camino, Para maestros | escritas; **sin ver** |
+| Laboratorio, En camino, Para maestros | vistas en Chrome a 360, 433, PC y proyector (25 dic); **por aprobar**. Sin probar en celular real; sonido sin oír |
 
 ## Cómo está hecha
 
@@ -23,6 +23,9 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 - El botón abre la práctica completa en un marco: lo de atrás se queda hasta que la práctica ya se ve, y al regresar se vuelve al mismo lugar y el clip sigue donde iba.
 - La práctica se carga **escondida** (`prepara`) mientras se ven los pasos: la primera vez, el agua tarda más de 20 s en prepararse y su aviso tapaba un botón.
 - En celular el clip se encoge lo necesario (`--alto`) para que la piedra quepa entera entre el texto y el botón.
+
+- Los clips van en rango normal de video (`tv`, `bt709`). En rango completo Chrome aplasta los negros y el clip no se parece a la práctica.
+- El clip de «Cómo funciona» lleva a propósito el tono más oscuro que Gato aprobó: con el tono de la práctica se nota el recuadro contra el fondo de la página. Lo pone `TONO` en `graba-probeta.mjs`.
 
 ## Cambiar el dibujo del tlacuache
 
