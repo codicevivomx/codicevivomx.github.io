@@ -5,12 +5,25 @@ import { suave, limitar, mezcla } from "../../pagina/ritmo.js";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), lado = (l) => (l === "i" ? 1 : -1);
 
+/** Lo mismo que computeVertexNormals de three, directo sobre los arreglos: cinco veces más rápido, y se hace en cada cuadro. */
+export function normales(g) {
+  const p = g.attributes.position.array, s = g.attributes.normal.array, ix = g.index.array; s.fill(0);
+  for (let k = 0; k < ix.length; k += 3) {
+    const a = 3 * ix[k], b = 3 * ix[k + 1], c = 3 * ix[k + 2], bx = p[b], by = p[b + 1], bz = p[b + 2], ux = p[c] - bx, uy = p[c + 1] - by, uz = p[c + 2] - bz, vx = p[a] - bx, vy = p[a + 1] - by, vz = p[a + 2] - bz, x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+    s[a] += x; s[a + 1] += y; s[a + 2] += z; s[b] += x; s[b + 1] += y; s[b + 2] += z; s[c] += x; s[c + 1] += y; s[c + 2] += z;
+  }
+  for (let i = 0; i < s.length; i += 3) { const l = Math.sqrt(s[i] * s[i] + s[i + 1] * s[i + 1] + s[i + 2] * s[i + 2]) || 1; s[i] /= l; s[i + 1] /= l; s[i + 2] /= l; }
+  g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
+}
+/** Los puntos de reposo, ya en números sueltos: leerlos del modelo comprimido cuesta en cada cuadro. */
+export const enReposo = (P) => Float32Array.from({ length: P.count * 3 }, (_, i) => P.getComponent(Math.floor(i / 3), i % 3));
+
 /** Una copia de la malla que se mueve punto por punto. mueve(i, x, y, z, sale) dice a dónde va cada uno. */
 function libre(al, malla, material, mueve, sobra = null, P = malla.geometry.attributes.position) {
   const G = malla.geometry, n = P.count, g = new THREE.BufferGeometry(), sale = new Float32Array(n * 3), p = V();
   g.setAttribute("position", new THREE.BufferAttribute(sale, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute("color", G.attributes.color); if (G.attributes.uv) g.setAttribute("uv", G.attributes.uv); g.setAttribute("reposo", P); if (sobra) { const I = G.index, q = []; for (let k = 0; k < I.count; k += 3) { const a = I.getX(k), b = I.getX(k + 1), c = I.getX(k + 2); if (!sobra(a, b, c)) q.push(a, b, c); } g.setIndex(q); } else g.setIndex(G.index);
   const m = new THREE.Mesh(g, material); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.visible = false; m.userData.alumno = al; al.grupo.add(m);
-  return { malla: m, P, n, cuadro() { for (let i = 0; i < n; i++) { mueve(i, P.getX(i), P.getY(i), P.getZ(i), p); sale[3 * i] = p.x; sale[3 * i + 1] = p.y; sale[3 * i + 2] = p.z; } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); } };
+  const R = enReposo(P); return { malla: m, P, n, cuadro() { for (let i = 0; i < n; i++) { mueve(i, R[3 * i], R[3 * i + 1], R[3 * i + 2], p); sale[3 * i] = p.x; sale[3 * i + 1] = p.y; sale[3 * i + 2] = p.z; } normales(g); } };
 }
 /** De la pose de reposo a donde está ese hueso ahora. */
 export const conHueso = (al, h, p) => p.sub(al.reposo[h]).applyQuaternion(al.mundo[h]).add(al.donde[h]);

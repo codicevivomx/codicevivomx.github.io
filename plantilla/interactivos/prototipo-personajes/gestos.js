@@ -75,6 +75,15 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
       S.i = i; void n; }
   }
   /** La tela, después de mover el cuerpo: cuelga de lo que la sostiene y llega un poquito tarde. */
+  /** Colgada, la pieza va entera, como péndulo: doblarla punto por punto cuesta 7 ms por cuadro y solo hace falta cuando la toman. H: su gancho, en el espacio del alumno. */
+  const mR = new THREE.Matrix4(), mT = new THREE.Matrix4(), wH = V(), wV = V(), ejeZ = V(0, 0, 1);
+  /** A qué velocidad va el gancho en el cuarto, visto desde el alumno: si quien camina o se voltea es él, lo colgado no se mece. */
+  function deGancho(o, S, H, a, h) { wH.copy(H).applyMatrix4(o.malla.parent.matrixWorld); const w = (S.enCuarto ||= wH.clone()), s = wV.copy(wH).sub(w).divideScalar(h).applyAxisAngle(Y, -a.g.rotation.y); w.copy(wH); return s; }
+  function cuelga(o, S, H, libre) {
+    const m = o.malla, M = m.parent.matrixWorld; m.matrixAutoUpdate = false; m.matrixWorldNeedsUpdate = true; if (libre) { S.fija = null; m.matrix.identity(); o.cuadro(); return; }
+    mR.makeRotationFromQuaternion(qa.setFromAxisAngle(ejeZ, S.mece.x)).multiply(mT.makeRotationX(-S.mece.z)); wH.copy(H).applyMatrix4(M); if (!S.fija) { o.cuadro(); S.fija = { M: M.clone(), W: wH.clone(), R: mR.clone().invert() }; }
+    m.matrix.makeTranslation(H.x, H.y, H.z).multiply(mR).multiply(S.fija.R).multiply(mT.makeTranslation(-H.x, -H.y, -H.z)).multiply(mT.copy(M).invert()).multiply(mT.makeTranslation(wH.sub(S.fija.W))).multiply(S.fija.M);
+  }
   function tela(a, t, dt) {
     const E = a.bata.E, S = estado(a), en = a.estado === "bata"; if (S.con === "cuerpo") return;
     if (en && t >= (quieto ? 0.5 : B.fin)) { conBata(a); return; }
@@ -91,10 +100,11 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
     }
     E.giro.setFromAxisAngle(Y, giro);
     // el péndulo: la tela se queda atrás de quien la sostiene y luego se pasa tantito
-    if (S.nuevo) { S.antes.copy(E.pos); S.cadAntes.copy(a.al.donde.raiz); S.nuevo = false; S.mece.set(0, 0, 0); S.vm.set(0, 0, 0); S.cola.set(0, 0, 0); S.vc.set(0, 0, 0); S.jalon = false; }
-    const h = Math.max(dt, 1e-3); S.vel.copy(E.pos).sub(S.antes).divideScalar(h); S.antes.copy(E.pos); S.cad.copy(a.al.donde.raiz).sub(S.cadAntes).divideScalar(h); S.cadAntes.copy(a.al.donde.raiz);
+    if (S.nuevo) { S.fija = null; S.antes.copy(E.pos); S.cadAntes.copy(a.al.donde.raiz); S.nuevo = false; S.mece.set(0, 0, 0); S.vm.set(0, 0, 0); S.cola.set(0, 0, 0); S.vc.set(0, 0, 0); S.jalon = false; }
+    const h = Math.max(dt, 1e-3); S.vel.copy(E.pos).sub(S.antes).divideScalar(h); S.antes.copy(E.pos); deGancho(a.bata, S, E.pos, a, h); if (!en) S.vel.copy(wV);
+     S.cad.copy(a.al.donde.raiz).sub(S.cadAntes).divideScalar(h); S.cadAntes.copy(a.al.donde.raiz);
     for (const k of ["x", "z"]) { const m = limitar(-S.vel[k] * 0.42, -0.55, 0.55) + 0.012 * ruido(t * 1.3, k === "x" ? 2 : 7), c = limitar(-S.cad[k] * 0.16, -0.03, 0.03); for (let r = h; r > 0; r -= 0.008) { const p = Math.min(r, 0.008); S.vm[k] += (70 * (m - S.mece[k]) - 5.2 * S.vm[k]) * p; S.mece[k] += S.vm[k] * p; S.vc[k] += (90 * (c - S.cola[k]) - 7 * S.vc[k]) * p; S.cola[k] += S.vc[k] * p; } }
-    E.mece.set(S.mece.x, 0, S.mece.z).applyQuaternion(q.copy(E.giro).invert()); E.cola.copy(S.cola); a.bata.cuadro();
+    E.mece.set(S.mece.x, 0, S.mece.z).applyQuaternion(q.copy(E.giro).invert()); E.cola.copy(S.cola); cuelga(a.bata, S, E.pos, en);
   }
 
   // ---------------------------------------------------------------- lentes y banda: se descuelgan por la correa, se abren con las dos manos, se apoyan al frente y la correa pasa por atrás
@@ -134,13 +144,13 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
     O.malla.visible = !!a.conBata || en; if (!O.malla.visible) return; const H = ganchoL(a, v), T0 = v2; if (k === "banda") H.add(v3.set(0, -0.004, -0.010));
     E.pos.set(0, 0, 0); E.giro.setFromAxisAngle(Y, mezcla(-a.g.rotation.y, 0, en ? entre(t, C.sale, C.frente) : 0)); [E.alza, E.largo, E.junta] = D.cuelga; E.toma.i.k = E.toma.d.k = 0; let k2 = 0;
     const pd = pellizco(a, -1, v4), toma = en && !quieto ? entre(t, C.llega - 0.02, C.llega + 0.08) : 0; H.lerp(pd, toma); if (toma > 0.5 && !S.jalon) { S.jalon = true; L.empuja(0.30, 0.10); }
-    if (S.nuevo) { S.antes.copy(H); S.nuevo = false; S.mece.set(0, 0, 0); S.vm.set(0, 0, 0); S.jalon = false; } const h = Math.max(dt, 1e-3); for (const e of ["x", "z"]) { const m = limitar(-(H[e] - S.antes[e]) / h * 0.40, -0.6, 0.6); for (let r = h; r > 0; r -= 0.008) { const p = Math.min(r, 0.008); S.vm[e] += (95 * (m - S.mece[e]) - 5.5 * S.vm[e]) * p; S.mece[e] += S.vm[e] * p; } } S.antes.copy(H);
+    if (S.nuevo) { S.fija = null; S.antes.copy(H); S.nuevo = false; S.mece.set(0, 0, 0); S.vm.set(0, 0, 0); S.jalon = false; } const h = Math.max(dt, 1e-3); deGancho(O, S, H, a, h); for (const e of ["x", "z"]) { const m = limitar(-(en ? (H[e] - S.antes[e]) / h : wV[e]) * 0.40, -0.6, 0.6); for (let r = h; r > 0; r -= 0.008) { const p = Math.min(r, 0.008); S.vm[e] += (95 * (m - S.mece[e]) - 5.5 * S.vm[e]) * p; S.mece[e] += S.vm[e] * p; } } S.antes.copy(H);
     E.giro.premultiply(qa.setFromAxisAngle(giroX, -S.mece.z)).premultiply(qa.setFromAxisAngle(v3.set(0, 0, 1), S.mece.x)); O.forma(D.T.x, D.T.y, D.T.z, T0); E.pos.copy(H).sub(T0);
     if (en && !quieto && t > C.frente - 0.04) {
       const w = entre(t, C.frente, C.abre), g = { p: E.pos.clone(), q: E.giro.clone(), a: E.alza, l: E.largo, j: E.junta }; k2 = pose(a, k, t); E.pos.lerpVectors(g.p, E.pos.clone(), w); E.giro.copy(g.q.slerp(E.giro.clone(), w)); E.alza = mezcla(g.a, E.alza, w); E.largo = mezcla(g.l, E.largo, w); E.junta = mezcla(g.j, E.junta, w);
       const suelta = 1 - entre(t, C.atras + 0.30, C.atras + 0.40), ci = entre(t, C.frente - 0.02, C.frente + 0.06) * suelta, cd = entre(t, C.abre - 0.04, C.abre + 0.04) * suelta; let nx = V(); for (const [l, c] of [[1, ci], [-1, cd]]) if (c) nx.addScaledVector(pellizco(a, l, V()).sub(O.punto(D.S.x * l, D.S.y, D.S.z)), c * 0.5 * (1 - entre(t, C.cara, C.cara + (D.baja ? 0.45 : 0.18)))); E.pos.add(nx.clampLength(0, 0.04)); for (const [l, c] of [[1, ci], [-1, cd]]) { const M = E.toma[de(l)]; M.k = c; M.p.set(D.S.x * l, D.S.y, D.S.z); if (c) pellizco(a, l, M.a); }
     }
-    O.cuadro();
+    cuelga(O, S, H, en);
   }
   /** El cristal va pegado al marco: en la mano, en el gancho o en la cara. */
   function cristal(a) { const O = a.goggles, m = a.cristal; m.visible = a.lentes.on || O.malla.visible; if (!m.visible) return; if (a.lentes.on) O.enCabeza(1); m.quaternion.copy(O.E.giro); m.position.copy(O.E.pos).sub(v.copy(O.C).applyQuaternion(O.E.giro)); }
