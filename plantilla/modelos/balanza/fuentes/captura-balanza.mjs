@@ -414,24 +414,6 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
 }
 
 // ---------------------------------------------------------------- 24 dic: el misterio, la práctica de las monedas y el cuaderno
-// 24 dic: dos dedos, el primero sobre una pieza: acerca la cámara; ni la toca, ni la mueve, ni guarda la balanza
-if (va("pellizco")) {
-  for (const que of ["cargar", "mover_100", "girar_cero", "poner_muestra"]) {
-    await cel(); await vista("completa"); await evalua("document.querySelector('#aviso button')?.click()"); await quieto();
-    const lee = async () => JSON.stringify({ cargada: await E("cargada"), lugar: await E("lugar"), jinete: await E("jinete_100"), muestra: await E("muestra"), agarrado: await E("agarrado"), modo: await E("modo"), aviso: await aviso() });
-    const antes = await lee(), d0 = await B("camaraKit().distancia()"), p = await B(`pantallaControl("${que}")`);
-    if (!p) { anota(`pellizco sobre ${que}: se encontró dónde poner el dedo`, false); continue; }
-    const bajo = await B(`nodoEn(${p.x}, ${p.y})`), s = p.x > 206 ? -1 : 1, pts = (d) => [{ x: p.x, y: p.y, id: 0 }, { x: p.x + s * d, y: p.y + 24, id: 1 }];
-    const dedos = (type, touchPoints) => cdp("Input.dispatchTouchEvent", { type, touchPoints });
-    await dedos("touchStart", pts(0).slice(0, 1)); await w(70); await dedos("touchStart", pts(60));
-    for (let k = 1; k <= 8; k++) { await dedos("touchMove", pts(60 + 10 * k)); await w(30); }
-    await dedos("touchEnd", []); await w(900);
-    const luego = await lee(), d1 = await B("camaraKit().distancia()");
-    anota(`pellizco sobre ${que}: acerca y no mueve nada más`, bajo && luego === antes && d1 < d0 * 0.9, { bajo, antes, luego, acerca: +(d1 / d0).toFixed(2) });
-    await foto(`cel-pellizco-${que}.png`);
-  }
-}
-
 if (va("monedas")) {
   const TLA = pruebaTlamatini({ evalua, gancho: "__balanza", anota, foto: (n) => foto(`cel-${n}.png`) });
   const paso = () => B("guia()"), hasta = async (id, ms = 9000) => { for (let t = 0; t < ms; t += 100) { if ((await paso()).id === id) return true; await w(100); } return false; };
@@ -737,12 +719,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
     await foto("recargarse.png");
     await puntero("arriba", l[0], l[1]); await w(300);
     anota("al quitar la mano de la mesa el fiel se vuelve a detener", (await E("recargado")) === false && (await quieto(8000)));
-    // caza de bugs (17 dic): el dedo ancla de un pellizco no es «recargarse» (con dos dedos no cuenta el error)
-    if (MOVIL) { const e1 = await errores("recargarse");
-      await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: l[0], y: l[1], id: 1 }] }); await w(150);
-      await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: l[0], y: l[1], id: 1 }, { x: l[0] + 60, y: l[1] - 80, id: 2 }] }); await w(1100);
-      const rec2 = await E("recargado"); await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await w(400);
-      anota("un pellizco (dos dedos) no cuenta como recargarse en la mesa", rec2 === false && (await errores("recargarse")) === e1, { rec2 }); } }
+  }
   await evalua("__balanza.quitarMuestra()"); await pesas(0, 0, 0); await pon({ platillo_limpio: true });
   // ---- nada caliente: el crisol recién salido del fuego
   await pon({ crisol_c: 600, crisol_enfria: false }); await vista("completa"); await w(500);
@@ -836,6 +813,35 @@ if (va("extras")) {
   await evalua("__balanza.abrirGuia(true)"); await w(1400);
   await foto("pc-guiame.png");
   anota("compu: la tarjeta de Guíame no tapa la balanza guardada", await evalua("(() => { const t = document.getElementById('pasos').getBoundingClientRect(), b = __balanza.pantallaControl('cargar'); return !(b.x > t.left && b.x < t.right && b.y > t.top && b.y < t.bottom); })()"));
+}
+
+// ---------------------------------------------------------------- 24 dic: dos dedos, el primero sobre una pieza: acerca la cámara, se ve y no toca nada
+// Va al final y sin cambiar de página: después de un gesto de dos dedos y un cambio de página, Chrome ya no entrega bien los dedos simulados (docs/relevo/D.md)
+if (va("pellizco")) {
+  await cel();
+  const dedos = (type, touchPoints) => cdp("Input.dispatchTouchEvent", { type, touchPoints });
+  const pinta = async () => (await cdp("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 320, width: 412, height: 380, scale: 1 } })).result.data;
+  for (const que of ["cargar", "mover_100", "girar_cero", "poner_muestra"]) {
+    await vista("completa"); await evalua("document.querySelector('#aviso button')?.click()"); await quieto();
+    const lee = async () => JSON.stringify({ cargada: await E("cargada"), lugar: await E("lugar"), jinete: await E("jinete_100"), muestra: await E("muestra"), agarrado: await E("agarrado"), modo: await E("modo"), aviso: await aviso() });
+    const antes = await lee(), d0 = await B("camaraKit().distancia()"), f0 = await pinta(), p = await B(`pantallaControl("${que}")`);
+    if (!p) { anota(`pellizco sobre ${que}: se encontró dónde poner el dedo`, false); continue; }
+    const bajo = await B(`nodoEn(${p.x}, ${p.y})`), s = p.x > 206 ? -1 : 1, pts = (d) => [{ x: p.x, y: p.y, id: 0 }, { x: p.x + s * d, y: p.y + 24, id: 1 }];
+    await dedos("touchStart", pts(0).slice(0, 1)); await w(70); await dedos("touchStart", pts(60));
+    for (let k = 1; k <= 8; k++) { await dedos("touchMove", pts(60 + 10 * k)); await w(30); }
+    await dedos("touchEnd", []); await w(900);
+    const luego = await lee(), d1 = await B("camaraKit().distancia()");
+    anota(`pellizco sobre ${que}: acerca y no mueve nada más`, bajo && luego === antes && d1 < d0 * 0.9, { bajo, antes, luego, acerca: +(d1 / d0).toFixed(2) });
+    anota(`pellizco sobre ${que}: el acercamiento se dibuja`, (await pinta()) !== f0);
+    await foto(`cel-pellizco-${que}.png`);
+  }
+  await vista("completa"); const l = await libre(), e1 = await errores("recargarse");   // 17 dic: el dedo ancla de un pellizco no es «recargarse»
+  await dedos("touchStart", [{ x: l[0], y: l[1], id: 1 }]); await w(150);
+  await dedos("touchStart", [{ x: l[0], y: l[1], id: 1 }, { x: l[0] + 60, y: l[1] - 80, id: 2 }]); await w(1100);
+  const rec2 = await E("recargado"); await dedos("touchEnd", []); await w(400);
+  anota("un pellizco (dos dedos) no cuenta como recargarse en la mesa", rec2 === false && (await errores("recargarse")) === e1, { rec2 });
+  await vista("brazos"); const pz = await B('pantallaControl("mover_100")'); await arrastrar(pz.x, pz.y, 120, 0);
+  anota("después de pellizcar, la pesa se sigue moviendo con un dedo", (await E("jinete_100")) > 0, { jinete: await E("jinete_100") });
 }
 
 anota("sin errores en la consola", !consola.length && !(await evalua("(window.__errores || []).length")), { consola: consola.slice(0, 8), pagina: await evalua("JSON.stringify(window.__errores || [])") });
