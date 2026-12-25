@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "pieza": "sub-celula-vegetal",
+  "nota": "Mesa de la laminilla. Las casas salen de c/escena.json (mm de Blender) y la prueba en node revisa que coincidan. Masas estimadas por volumen (vidrio de 2.5 g/cm3 con su bulbo; tira de papel filtro de 40 x 8 mm): verificar; no se le muestran al alumno.",
+  "objetos": {
+    "gotero_sal": { "material": "vidrio", "masa_g": 6, "forma": { "tipo": "cilindro", "radio": 0.004, "alto": 0.085 } },
+    "gotero_llave": { "material": "vidrio", "masa_g": 6, "forma": { "tipo": "cilindro", "radio": 0.004, "alto": 0.085 } },
+    "papel": { "material": "papel", "masa_g": 0.03, "forma": { "tipo": "caja", "ancho": 0.04, "alto": 0.0003, "fondo": 0.008 }, "reposo": "cualquiera" }
+  },
+  "inventario": [
+    { "id": "gotero_sal", "zona": "trabajo", "casa": [-0.108, -0.119644, 0.098] },
+    { "id": "gotero_llave", "zona": "trabajo", "casa": [-0.064, -0.119644, 0.116] },
+    { "id": "papel", "zona": "consumibles", "casa": [0.072, -0.125344, 0.11] }
+  ],
+  "encajes": [
+    { "id": "frasco_sal", "tipo": "meter", "recibe": ["gotero_sal"], "en": [-0.108, -0.074644, 0.098], "tol_mm": 6, "holgura_mm": 0, "fondo_mm": 45 },
+    { "id": "frasco_llave", "tipo": "meter", "recibe": ["gotero_llave"], "en": [-0.064, -0.074644, 0.116], "tol_mm": 6, "holgura_mm": 0, "fondo_mm": 45 }
+  ],
+  "controles": [
+    { "id": "enfoque", "tipo": "giro", "min": 0, "max": 1, "topes": "duros", "friccion": 1, "forzado": 0.12, "nota": "Fracción del recorrido que se usa del micrométrico: 0 = plano de arriba, 1 = plano de abajo" }
+  ]
+}

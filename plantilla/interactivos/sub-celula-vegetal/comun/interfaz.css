@@ -32,8 +32,8 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: var(--t-texto); font-weight: 7
 .perilla { --giro: 110px; width: calc(48px * var(--e)); height: calc(116px * var(--e)); flex: 0 1 calc(116px * var(--e)); min-height: 48px; border: 1px solid var(--rueda-orilla); border-radius: var(--r-chico); touch-action: none; cursor: ns-resize; overflow: hidden;
   background: repeating-linear-gradient(180deg, var(--rueda) 0 5px, var(--rueda-raya) 5px 7px, var(--rueda) 7px 10px) 0 var(--giro) / 100% 10px; box-shadow: inset 9px 0 10px -6px var(--rueda-luz), inset -10px 0 12px -6px var(--rueda-sombra); }
 
-/* ------------------------------------------------ donde se trabaja: la mesa llega a las orillas; cede antes que la instrucción */
-.escena { position: relative; justify-self: center; width: min(100%, (100dvh - 352px * var(--e)) * 4 / 3); min-width: min(100%, 240px); aspect-ratio: 4 / 3; overflow: hidden; background: var(--mesa); touch-action: none; }
+/* ------------------------------------------------ donde se trabaja: la mesa llega a las dos orillas; si falta alto, se recorta lo de arriba (c/piel.js) y nunca se angosta */
+.escena { position: relative; --alto-mesa: clamp(180px, 100dvh - 384px * var(--e), 75vw); justify-self: center; width: min(100%, var(--alto-mesa) * 1.7); height: var(--alto-mesa); background: var(--mesa); touch-action: none; }   /* sin recorte: los letreros usan el espacio libre a su izquierda */
 .escena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .escena .senal { z-index: 2; pointer-events: none; }
 /* lo que dice cada frasco, con letra de la página (la del render no se lee en un cel). Los acomoda c/piel.js */
@@ -41,14 +41,19 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: var(--t-texto); font-weight: 7
 .rotulo-frasco.de-frasco::before { content: ""; position: absolute; right: 3px; bottom: 100%; width: 2px; height: 9px; background: var(--tinta); }
 .rotulo-frasco.de-frasco::after { content: ""; position: absolute; right: 1px; bottom: calc(100% + 7px); width: 6px; height: 6px; border-radius: 50%; background: var(--tinta); }
 
+/* con una tarjeta abierta la mesa queda a medias: los letreros se apartan, para que ninguno salga cortado */
+.rotulo-frasco { transition: opacity var(--rapido), visibility var(--rapido); } body:has(#pasos:not([hidden])) .rotulo-frasco { opacity: 0; visibility: hidden; }
+
 /* ------------------------------------------------ el pie: UNA instrucción. Aparta siempre dos renglones: la mesa no se mueve bajo el dedo */
-.abajo { flex: none; position: relative; z-index: 3; padding: var(--s3) var(--s4) max(2px, env(safe-area-inset-bottom)); background: var(--hoja); border-radius: calc(22px * var(--e)) calc(22px * var(--e)) 0 0; }
-#pista { font-weight: 650; line-height: 1.3; min-height: 2.6em; text-wrap: pretty; }
+/* «Guardar» comparte renglón con «Con botones»: la rejilla los baja juntos si la pista crece, y siempre deja aire arriba, abajo y a la orilla */
+.abajo { flex: none; position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--s2); padding: var(--s3) var(--s4) max(var(--s2), env(safe-area-inset-bottom)); background: var(--hoja); border-radius: calc(22px * var(--e)) calc(22px * var(--e)) 0 0; }
+#pista { grid-column: 1 / -1; font-weight: 650; line-height: 1.3; min-height: 2.6em; text-wrap: pretty; }
+.alternativos { grid-area: 2 / 1 / 3 / -1; min-width: 0; }
 .alternativos summary { display: flex; align-items: center; gap: var(--s2); width: fit-content; min-height: calc(44px * var(--e)); font-size: var(--t-chica); font-weight: 600; color: var(--tinta-2); cursor: pointer; list-style: none; }
 .alternativos summary::-webkit-details-marker { display: none; } .alternativos summary .ic { width: calc(20px * var(--e)); height: calc(20px * var(--e)); transition: rotate var(--normal); } .alternativos[open] summary .ic { rotate: 180deg; }
-.mandos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); } .mandos .boton { font-size: var(--t-chica); padding-inline: var(--s2); }
+.mandos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s3); } .mandos .boton { font-size: var(--t-chica); padding-inline: var(--s2); }
 .alternativos .rot { margin: var(--s3) 0 var(--s1); font-size: var(--t-chica); font-weight: 600; } .alternativos .pestanas { margin-bottom: var(--s3); }
-#b-guardar { position: absolute; right: var(--s4); bottom: max(2px, env(safe-area-inset-bottom)); min-height: calc(44px * var(--e)); padding-block: 0; font-size: var(--t-chica); } .abajo:has(#alternativos[open]) #b-guardar { bottom: auto; top: calc(var(--arriba-pista, var(--s3)) + var(--letra-pista, var(--t-texto)) * 2.6); }
+#b-guardar { grid-area: 2 / 2; align-self: start; position: relative; z-index: 1; min-height: calc(44px * var(--e)); padding: 0 var(--s4); font-size: var(--t-chica); }
 /* con los botones abiertos la página crece y se desplaza; el ocular y la mesa conservan su tamaño (--alto-trabajo lo mide practica.js) */
 body.con-alternativos { height: auto; min-height: 100dvh; } body.con-alternativos .trabajo { flex: none; height: var(--alto-trabajo, 68dvh); }
 
@@ -69,16 +74,23 @@ dialog#cuaderno { padding: var(--s4); } #cuaderno .suave { color: var(--tinta-2)
 .al-lado.carro { width: calc(52px * var(--e)); } .al-lado.carro .perilla { height: calc(80px * var(--e)); flex-basis: calc(80px * var(--e)); }
 .al-lado.carro .perilla-x { width: calc(52px * var(--e)); height: calc(48px * var(--e)); flex: 0 0 calc(48px * var(--e)); cursor: ew-resize; background: repeating-linear-gradient(90deg, var(--rueda) 0 5px, var(--rueda-raya) 5px 7px, var(--rueda) 7px 10px) var(--giro) 0 / 10px 100%; box-shadow: inset 0 9px 10px -6px var(--rueda-luz), inset 0 -10px 12px -6px var(--rueda-sombra); }
 .con-carro { gap: var(--s2); padding-inline: var(--s2); } .con-carro .al-lado:not(.carro) { width: calc(64px * var(--e)); } .con-carro .ocular-marco { height: min(100%, 100vw - 150px * var(--e)); }
-@media (max-height: 700px) and (max-width: 480px) { body[data-pieza="paramecio"] .escena { width: min(100%, 300px); } }   /* cel bajito: manda el ocular, donde se le sigue */
+@media (max-height: 700px) and (max-width: 480px) { body[data-pieza="paramecio"] .escena { --alto-mesa: 225px; } }   /* cel bajito: manda el ocular, donde se le sigue */
 
 /* ------------------------------------------------ PC y proyector: se mira a la izquierda, se trabaja a la derecha */
 @media (min-width: 820px) and (min-aspect-ratio: 5/4) {
   body { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.12fr); }
   .barra { grid-area: 1 / 1 / 2 / 3; } .trabajo { display: contents; } .ocular-caja { grid-area: 2 / 1 / 4 / 2; border-radius: 0 calc(30px * var(--e)) 0 0; padding: var(--s4); gap: var(--s4); }
-  .escena { grid-area: 2 / 2 / 3 / 3; align-self: center; width: min(100%, (100dvh - 190px * var(--e)) * 4 / 3); }
-  .abajo { --arriba-pista: var(--s4); --letra-pista: var(--t-titulo); grid-area: 3 / 2 / 4 / 3; border-radius: calc(26px * var(--e)) 0 0 0; padding: var(--s4) var(--s5) var(--s1); } #pista { font-size: var(--t-titulo); min-height: 2.6em; } #b-guardar { right: var(--s5); }
+  .escena { grid-area: 2 / 2 / 3 / 3; place-self: stretch; width: auto; height: auto; min-height: 0; overflow: clip; }      /* llena su columna; el render se acomoda adentro (c/piel.js) */
+  .abajo { grid-area: 3 / 2 / 4 / 3; border-radius: calc(26px * var(--e)) 0 0 0; padding: var(--s4) var(--s5) var(--s3); } #pista { font-size: var(--t-titulo); min-height: 2.6em; }
   .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 130px * var(--e)); } .con-carro .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 180px * var(--e)); }
+  body:has(#pasos:not([hidden])) .abajo > * { visibility: hidden; }                 /* aquí la tarjeta no tapa el pie completo: se aparta, y queda una sola instrucción */
+  /* con los botones abiertos cabe todo sin desplazar: su alto sale del alto de la pantalla (nunca menos de 44 px) y la calidad va en un solo renglón */
+  body.con-alternativos { grid-template-rows: auto minmax(calc(195px * var(--e)), 1fr) auto; }
+  body.con-alternativos .mandos .boton { min-height: clamp(44px, 5.6dvh, 48px * var(--e)); padding-block: 2px; }
+  body.con-alternativos #calidad { overflow: hidden; margin: var(--s3) 0; } body.con-alternativos #calidad .pestana { min-height: clamp(44px, 5.2dvh, 46px * var(--e)); }
+  body.con-alternativos .alternativos .rot { float: left; margin: var(--s3) var(--s4) 0 0; line-height: calc(clamp(44px, 5.2dvh, 46px * var(--e)) + 2 * var(--s1)); }
+  /* «Modo clase» en una pantalla baja: mientras los botones están abiertos, la mesa y el pie bajan un poco su letra para que quepan */
+  @media (max-height: 1000px) { html[data-modo-clase="si"] body.ax.con-alternativos { --e: 1.12; } }
   .mandos { grid-template-columns: repeat(3, 1fr); } .rotulo-frasco { font-size: calc(14px * var(--e)); }
-  body.con-alternativos .escena { width: min(100%, (100dvh - 500px * var(--e)) * 4 / 3); }
   #pasos { inset: auto var(--s4) var(--s4) auto; width: min(46vw, 46rem); border-radius: var(--r-tarjeta); padding: var(--s5); }
 }
