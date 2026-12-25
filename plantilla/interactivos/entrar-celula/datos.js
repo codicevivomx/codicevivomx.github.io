@@ -48,5 +48,6 @@ export const FUENTES = [
   ["El citoplasma en red, pegado a la membrana", "Reuzeau y otros (1997), Protoplasma 199: 173. Leído: el resumen. Aquí la red se dibuja más gruesa de lo que es.", "https://doi.org/10.1007/BF01294505"],
   ["Los cordones que la cruzan", "Oparka y otros (1990), Planta 180: 555. Leído: el resumen.", "https://doi.org/10.1007/BF02411454"],
   ["Los hilos entre membrana y pared", "Lang-Pauluzzi (2000), Journal of Microscopy 198: 188. Leído: el resumen.", "https://doi.org/10.1046/j.1365-2818.2000.00677.x"],
+  ["El pepino con sal pierde agua", "Li, Rizzo y Yang (2021), The Expedition 11, trabajo de estudiantes de la Universidad de Columbia Británica: rebanadas de pepino 24 h en agua con distinta sal.", "https://ojs.library.ubc.ca/index.php/expedition/article/view/196119"],
   ["Las fibras cruzadas de la pared", "Zhang y otros (2016), The Plant Journal 85. Leído: el resumen.", "https://doi.org/10.1111/tpj.13102"],
 ];
