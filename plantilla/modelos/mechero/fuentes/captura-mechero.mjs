@@ -203,12 +203,14 @@ async function girarLlave(grados, n = 14) {
   for (let k = 1; k <= n; k++) { const r = await P(`llave_punta:${p.grados + grados * k / n}`); q = dentro({ x: p.x + (r.x - p.x) * lejos, y: p.y + (r.y - p.y) * lejos }); await puntero("mover", q.x, q.y); await w(30); }
   await puntero("arriba", q.x, q.y); await w(500);
 }
+const giros = [];                 // cómo fue quedando la llave en los últimos giros (sale en la falla de «sin errores»)
 async function llaveA(lo, hi) {
   for (let i = 0; i < 8; i++) {
     const v = await E("llave"); if (v >= lo && v <= hi) return true;
     // a un tope se gira de más, como la mano (el tope detiene la palanca); el centro y el paralaje comen unos grados.
     // Al cerrar, solo 25° de más: con 60 el dedo salía del lienzo a 390 px y la palanca se quedaba en 30° (fuga)
     await girarLlave(hi <= 0 ? -v - 25 : lo >= 85 ? 120 - v : ((lo + hi) / 2 - v) * 0.9);
+    giros.push([+v.toFixed(1), +(await E("llave")).toFixed(1), (await M("guia()")).id]); if (giros.length > 12) giros.shift();
   }
   const v = await E("llave"); return v >= lo && v <= hi;
 }
@@ -497,7 +499,12 @@ if (va("guia")) for (const [AN, AL, MOV] of TAMANOS) {
       const ok = await aireAzul();
       if (AN === 412) anotaG("paso 7: con el tubo caliente el collarín abre hasta flama azul, sin quemar", ok && (await errores("tocar_caliente")) === 0, { collarin: await E("collarin"), t: await E("tipo_de_flama"), aviso: await aviso() });
       await w(400); await fotoG("cel-guiame-azul.png"); }],
-    ["caliente", "compara_parte_caliente", async () => { await alambreA(30); await hastaQue(() => E("alambre_rojo"), 6000); await fotoG("cel-guiame-caliente.png"); }],
+    ["caliente", "compara_parte_caliente", async () => {
+      // la punta del cono sube y baja con la llave: primero un poco arriba (ya al rojo: el texto pide bajarlo) y luego en su lugar
+      const punta = async () => (await M("estado()")).punta_del_cono;
+      await alambreA(await punta() + 16); const alto = await hastaQue(async () => (await M("estado()")).alambre_alto, 6000); await w(300);
+      anotaG("alambre al rojo arriba de la punta: el texto pide bajarlo", alto && /bájalo un poco más/.test(await textoPaso()), { mm: await E("sonda_mm"), punta: await punta(), texto: await textoPaso() });
+      await alambreA(await punta() + 4); await hastaQue(() => E("alambre_rojo"), 6000); await fotoG("cel-guiame-caliente.png"); }],
     ["apagar", "enfriar", async () => { await alambreA(170); await llaveA(0, 0); await w(900); }],
     ["enfriar", "cerrar", async () => { const b = await adelantar(); await fotoG("cel-guiame-adelantar.png"); anotaG("«enfriar» en tiempo real: sale «Adelantar el tiempo»", b); await hastaQue(async () => !(await E("tubo_caliente")), 60000); }],
     ["cerrar", null, async () => { await aireCerrado(); await w(600); }],
@@ -1593,7 +1600,7 @@ if (va("guia2")) for (const [AN, AL, MOV] of TAMANOS) {
     anotaG("la flecha apunta a lo que la mano agarra (aros, mango de la pinza, fondo del tubo) en cada paso", flechas.length >= 2 && flechas.every(Boolean), { revisados: flechas.length, malos: malos.filter((x) => x.fa) });
     anotaG("en cada paso se ve la pieza y la flecha está encima", vistas.length >= 4 && vistas.every(Boolean), { revisados: vistas.length, malos: malos.filter((x) => x.v) });
     anotaG("la mano demuestra cada gesto nuevo con el dedo libre", demos.length >= 4 && demos.every(Boolean), { revisados: demos.length, malos: malos.filter((x) => x.demo === false) });
-    anotaG("sin errores contados en la evidencia", Object.values((await M("sesion()")).errores).every((v) => !v), (await M("sesion()")).errores);
+    anotaG("sin errores contados en la evidencia", Object.values((await M("sesion()")).errores).every((v) => !v), { ...(await M("sesion()")).errores, giros });
     await fotoG("listo");
     const r = R.resumen();
     anotaG("blindaje: la vista 3D no queda vacía y no sale ningún aviso de error", r.fallas.length === 0, r);
