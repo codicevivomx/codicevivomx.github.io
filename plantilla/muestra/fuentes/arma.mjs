@@ -7,5 +7,5 @@ pon('<meta charset="utf-8">', '<meta charset="utf-8">\n<!-- Escrito por muestra/
 pon("<title>Amoxtli · Laboratorio de ciencias</title>", "<title>Amoxtli · Muestra</title>");
 pon('<link rel="stylesheet" href="pagina.css">', '<link rel="stylesheet" href="pagina.css">\n<link rel="stylesheet" href="../muestra/muestra.css">');
 pon("</main>\n", "</main>\n" + readFileSync(aqui("partes.html"), "utf8").replace(/\r\n/g, "\n"));
-pon("</body>", '<script type="module" src="../muestra/muestra.js"></script>\n</body>');
+pon("</body>", '<script src="../interfaz/iconos.js"></script>\n<script type="module" src="../muestra/muestra.js"></script>\n</body>');
 writeFileSync(aqui("index.html"), t); console.log("index.html", t.length);

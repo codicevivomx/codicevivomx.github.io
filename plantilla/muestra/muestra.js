@@ -1,11 +1,11 @@
 // Muestra: lo que pasa al bajar después de la portada, y cómo se entra y se sale de una práctica. La portada se mueve sola con su propio guion.
-import { ic } from "../interfaz/iconos.js";
+/* global ic */      // interfaz/iconos.js es un guion clásico: index.html lo pide antes
 import { movimientoReducido } from "../interactivos/kit/ajustes.js";
 
 const $ = (id) => document.getElementById(id), quieto = movimientoReducido(), ancha = matchMedia("(min-width: 640px) and (min-aspect-ratio: 1/1)");
 const tope = (v) => Math.min(1, Math.max(0, v)), suave = (v) => { v = tope(v); return v * v * (3 - 2 * v); };
 const FUNDE = 70, PASO = 90;                                   // en centésimas de pantalla, como en muestra.css
-const TRAMOS = [0, 3, 6.5, 12.5, 19];                          // en qué segundo del clip empieza cada paso; los pone fuentes/graba-probeta.mjs
+const TRAMOS = [0, 3, 6.5, 13.5, 20];                          // en qué segundo del clip empieza cada paso; los pone fuentes/graba-probeta.mjs
 const actos = [...document.querySelectorAll(".acto")].map((a) => ({ a, f: a.querySelector(".fija"), videos: [...a.querySelectorAll("video")] }));
 const [noche, agua] = $("cielo").children, prueba = document.querySelector(".prueba"), dentro = document.querySelector(".dentro"), LIS = [...document.querySelectorAll("#como li")], MARCAS = [...document.querySelectorAll(".tramos i")];
 $("arriba").innerHTML = ic("regresar"); $("regresa").innerHTML = ic("regresar");
@@ -33,9 +33,9 @@ prueba.addEventListener("timeupdate", () => { if (prueba.currentTime >= fin) pru
 let pedido = 0, abierta = null;
 function mira() {
   pedido = 0; const lv = actos[0].f.offsetHeight / 100, S = actos.map(({ a }) => { const r = a.getBoundingClientRect(); return { s: -r.top / lv, queda: r.bottom / lv - 100 }; });
-  noche.style.opacity = suave(S[0].s / FUNDE); agua.style.opacity = suave(S[1].s / FUNDE);
+  noche.style.opacity = suave(S[0].s / FUNDE / 0.6); agua.style.opacity = suave(S[1].s / FUNDE);
   actos.forEach(({ f, videos }, i) => {
-    const { s, queda } = S[i], ult = i === actos.length - 1, v = Math.min(suave((s / FUNDE - 0.4) / 0.6), ult ? 1 : suave((queda / FUNDE - 0.45) / 0.55));      // el que se va se despide antes de que llegue el otro: nunca se leen dos textos encimados
+    const { s, queda } = S[i], ult = i === actos.length - 1, v = Math.min(suave((s / FUNDE - (i ? 0.4 : 0.52)) / (i ? 0.6 : 0.48)), ult ? 1 : suave((queda / FUNDE - 0.45) / 0.55));      // el que se va se despide antes de que llegue el otro: nunca se ven dos escenas encimadas. El salón, además, ya es de noche cuando llega el tlacuache
     f.style.setProperty("--v", v.toFixed(3)); f.classList.toggle("lejos", v <= 0); f.inert = v < 0.5; if (s > -160) videos.forEach(pide);
     if (ult) { if (v > 0) { const p = Math.min(4, Math.max(0, Math.floor((s - FUNDE) / PASO))); if (p !== paso) cambia(p); else if (f.dataset.ve !== "si" && p < 4 && prueba.currentTime < fin) anda(prueba, true); } else { prueba.pause(); dentro.pause(); } }
     else if ((v > 0) !== (f.dataset.ve === "si")) videos.forEach((x) => anda(x, v > 0));
@@ -63,7 +63,7 @@ function abre(url) {
   const lento = setTimeout(() => dice("Abriendo la práctica…"), 1200), t0 = performance.now();
   m.onload = async () => {
     // lista: la pieza ya abrió y su dibujo ya se ve. Hasta entonces se queda la escena de atrás
-    while (abierta === yo) { const w = m.contentWindow, app = m.contentDocument?.getElementById("app"), ya = w.__pieza?.abierta && (app?.dataset.agua || !m.contentDocument.getElementById("sin3d")?.hidden), T = performance.now() - t0; if (ya || (T > 12000 && w.__pieza)) break; if (T > 20000 || (!app && T > 4000)) { clearTimeout(lento); return dice(navigator.onLine ? "No se pudo abrir. Regresa e intenta otra vez." : "No hay internet. Regresa e intenta otra vez."); } await new Promise((r) => setTimeout(r, 80)); }
+    while (abierta === yo) { const w = m.contentWindow, app = m.contentDocument?.getElementById("app"), ya = w.__pieza?.abierta && (app?.dataset.agua || !m.contentDocument.getElementById("sin3d")?.hidden), T = performance.now() - t0; if (ya || (T > 5000 && w.__pieza?.abierta)) break; if (T > 20000 || (!app && T > 4000)) { clearTimeout(lento); return dice(navigator.onLine ? "No se pudo abrir. Regresa e intenta otra vez." : "No hay internet. Regresa e intenta otra vez."); } await new Promise((r) => setTimeout(r, 80)); }
     clearTimeout(lento); if (abierta === yo) { P.classList.add("lista"); m.focus(); }
   };
   m.src = new URL(url, document.baseURI).href; P.append(m);
