@@ -92,7 +92,8 @@ vec2 cilindro(vec3 o, vec3 d, float r) { float a = dot(d.xz, d.xz), b = dot(o.xz
 float abre(vec3 p) { float w = clamp((p.y - BOCA) / 1.9 + 1., 0., 1.); if (w <= 0. || PICO <= 0.) return 0.; w = w * w * (3. - 2. * w); return PICO * w * w * exp(-11.4 * (1. - dot(p.xz, HACIA) / max(length(p.xz), 1e-4))); }
 float borde(vec3 p) { return BOCA - .3 * abre(vec3(p.x, BOCA, p.z)); }
 float radio(vec3 p) { return length(p.xz) - abre(p); }
-vec3 afuera(vec3 p) { if (p.y < BOCA - 1.9) return normalize(vec3(p.x, 0., p.z)); vec2 e = vec2(.01, 0.); return normalize(vec3(radio(p + e.xyy) - radio(p - e.xyy), radio(p + e.yxy) - radio(p - e.yxy), radio(p + e.yyx) - radio(p - e.yyx))); }
+vec3 afuera(vec3 p) { float r = max(length(p.xz), 1e-4), u = clamp((p.y - BOCA) / 1.9 + 1., 0., 1.); vec2 q = p.xz / r; if (u <= 0. || PICO <= 0.) return vec3(q.x, 0., q.y);
+  float w = u * u * (3. - 2. * u), c = dot(q, HACIA), a = PICO * w * w * exp(-11.4 * (1. - c)); vec2 g = q - a * 11.4 * (HACIA - c * q) / r; return normalize(vec3(g.x, -a * 12. * u * (1. - u) / (1.9 * max(w, 1e-3)), g.y)); }
 // por el rayo, dónde cruza la pared de radio r: s = 1 si viene de afuera, -1 si viene de adentro. -1: no la cruza
 float pega(vec3 o, vec3 d, float r, float s, float t, float hasta, float lejano) { for (int i = uCero; i < 64; i++) { float h = (radio(o + d * t) - r) * s; if (h < .0006) return t; if (h > lejano || t > hasta) return -1.; t += max(h * .62, .0006); } return s > 0. ? -1. : t; }
 // Un rayo, de principio a fin. Cada cosa cara (los objetos, su color, el fondo) aparece UNA sola vez en el texto: en Windows el programa se copia
@@ -110,12 +111,12 @@ vec3 mira(vec3 o, vec3 d) {
       directo = false; float labio = exp(-pow((p.y - filo + .12) / .10, 2.));                        // el labio de la boca: un aro de vidrio más grueso
       n = afuera(p); n = normalize(n + vec3(0., labio * .7 * sign(p.y - filo + .12), 0.));
       float F = fresnel(dot(-d, n), 1., N_V); suma += F * cuarto(p + ox, reflect(d, n)) + labio * vec3(.10, .15, .19); paso *= (1. - F) * vec3(.975, .992, .985);
-      d = refract(d, n, 1. / N_V); float ti = cilindro(o, d, RI).x; if (arriba) ti = pega(o, d, RI, 1., 0., 9., RO - RI + .02); vec3 dv = d;
+      d = refract(d, n, 1. / N_V); float ti = cilindro(o, d, RI).x; if (arriba) { float v = max(-dot(d, n), .05); ti = (RO - RI) / v; for (int i = uCero; i < 3; i++) ti += (radio(o + d * ti) - RI) / v; if (radio(o + d * ti) > RI + .01) ti = -1.; } vec3 dv = d;
       if (ti < 0.) { sigue = false; paso *= vec3(.82, .93, .90); }                                  // solo cruza la pared
       else {
         p = o + d * ti; n = afuera(p); agua = p.y < alto(p.xz, k); vec3 dentro = refract(d, n, N_V / (agua ? N_A : 1.));
         if (dentro == vec3(0.)) { sigue = false; o = p; d = reflect(dv, n); }
-        else { if (!agua) suma += paso * fresnel(abs(dot(dv, n)), N_V, 1.) * cuarto(p + ox, reflect(dv, n)) * .6; d = dentro; o = p + d * .0005; } }
+        else { if (!agua) suma += paso * fresnel(abs(dot(dv, n)), N_V, 1.) * cuarto(p + ox, reflect(dv, n)) * .6 * (arriba ? smoothstep(0., .15, abs(dot(dv, n))) : 1.); d = dentro; o = p + d * .0005; } }
       if (!sigue) { float te = cilindro(o, d, RO).y; if (arriba) te = pega(o, d, RO, -1., .06, 9., 1e3); o += d * te; n = -afuera(o); vec3 f = refract(d, n, N_V); d = f == vec3(0.) ? reflect(d, n) : f; }
     }
     if (sigue) {

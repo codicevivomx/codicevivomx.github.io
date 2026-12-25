@@ -37,7 +37,9 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   }
   function meta(T, v) {
     const al = hueco.abajo - hueco.arriba, ancho = W >= 900 ? W * 0.55 : W, dos = T.length > 1, junto = dos && v.cerca, marca = dos && !junto && ligaDe(T[1].id) !== null, cabe = marca ? (W - hueco.ox - 72 * e()) / 3.45 : 1e3;
-    const lejos = { k: Math.min(al / 19.8, ancho / (dos ? 8.4 : 5.4), cabe), y: 17.1 }, cerca = junto ? { k: Math.min(al / 11.6, ancho / 7.9), y: 10.05 } : { k: Math.min(al / 9.4, ancho / (dos ? 7.9 : 6.2), cabe), y: 11.1 };
+    // de lejos cabe todo: desde lo más bajo que ya está metido hasta la punta de lo que cuelga
+    const cuelgan = T.filter((t) => !t.c.dentro), techo = ALTO0 + Math.max(...(cuelgan.length ? cuelgan : T).map((t) => t.c.arriba_cm)) + 0.7, piso = Math.min(7.2, ...(dos ? T.filter((t) => t.c.dentro).map((t) => t.c.y + t.c.abajo_cm - 0.5) : []));
+    const lejos = { k: Math.min(al / (techo - piso), ancho / (dos ? 8.4 : 5.4), cabe), y: (techo + piso) / 2 }, cerca = junto ? { k: Math.min(al / 11.6, ancho / 7.9), y: 10.05 } : { k: Math.min(al / 9.4, ancho / (dos ? 7.9 : 6.2), cabe), y: 11.1 };
     const mueven = T.filter((t) => v.jala?.includes(t.id) || v.marca === "liga_" + t.id).slice(P.E.escena === "dos" ? -1 : 0), u = v.cerca ? 1 : mueven.length ? Math.min(...mueven.map((t) => limitar((ALTO0 - t.c.y) / (ALTO0 - t.c.mL * CM_POR_ML), 0, 1))) : 0, s = u * u * (3 - 2 * u);
     const kk = (lejos.k + (cerca.k - lejos.k) * s) * (app.dataset.calma && !quieto() ? 1.07 : 1), abajo = Math.min(...T.map((t) => t.c.con.agua_mL)) * CM_POR_ML;
     const cosa = v.cerca ? Math.min(...T.map((t) => t.c.y + t.c.abajo_cm)) - 0.5 + al / 2 / kk : 1e3;
