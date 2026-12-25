@@ -1,4 +1,5 @@
 /* pH: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
+body { --tinta-3: var(--tinta-2); }   /* el gris más claro del tema no se leía en letra chica (3.3 a 1) */
 .ficha::before { content: "Pieza de la práctica"; }
 
 /* nombres de las piezas sobre la mesa (los frascos son iguales: el nombre se lee sin acercarse) */

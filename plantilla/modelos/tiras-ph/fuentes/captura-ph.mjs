@@ -500,10 +500,14 @@ if (va("conocer")) {
   await toque(p.x, p.y); await w(900);
   anota("Conocer: tocar un frasco abre su ficha (no saca el gotero)", !!(await T("seleccion()")) && (await E("gotero_fuera")) === "nada", { sel: await T("seleccion()") });
   await foto("cel-ficha.png");
-  await evalua("__ph.abrirRecorrido()"); await w(1300);
-  await foto("cel-recorrido-1.png");
+  const elegida = async (/** @type {string} */ que) => {      // la pieza se marca, queda a la vista y su letrero no se sale (25 dic: el frasco no se marcaba y la cámara iba a la nada)
+    let v = await T("elegida()"); for (let k = 0; k < 40 && v?.viaje; k++) { await w(150); v = await T("elegida()"); } await w(300); v = await T("elegida()");
+    anota(`${que}: la pieza se marca, está a la vista y su letrero cabe`, !!v && v.mallas > 0 && v.ala && v.cabe, v || {});
+  };
+  await elegida("Conocer, tocar el frasco");
+  await evalua("__ph.abrirRecorrido()");
   const n = await T("fichas()");
-  for (let k = 1; k < n; k++) { await evalua(`__ph.irParte(${k})`); await w(1200); if (k === 3 || k === n - 1) await foto(`cel-recorrido-${k + 1}.png`); }
+  for (let k = 0; k < n; k++) { if (k) await evalua(`__ph.irParte(${k})`); await elegida(`recorrido ${k + 1}`); await foto(`cel-recorrido-${k + 1}.png`); }
   anota(`recorrido de las ${n} fichas`, n === 8 && (await evalua("document.getElementById('rec-num').textContent")) === `${n} de ${n}`);
   await abrir(1280, 720, false);
   await evalua("__ph.modoConocer(true)"); await evalua("__ph.ficha('tiras_ph_carta')"); await w(900);

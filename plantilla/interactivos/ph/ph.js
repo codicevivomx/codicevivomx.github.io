@@ -974,21 +974,18 @@ function encuadrarPaso() {
 }
 // Conocer: las cinco copias del frasco comparten nombres; la ficha resalta la que se tocó
 let ultimoToque = null;
-function parteDe(o) { while (o) { if (FICHAS.some((f) => f.nodo === o.name) || (o.userData?.nombre && FICHAS.some((f) => f.nodo === o.userData.nombre))) return FICHAS.some((f) => f.nodo === o.name) ? o.name : o.userData.nombre; o = o.parent; } return null; }
+const FICHA_DE = { tira: "tiras_ph_tira", carta: "tiras_ph_carta" };
+/** la ficha de una malla: con Tlahcuilo cada frasco tiene su propio nombre (frasco_agua_frasco) y todos comparten ficha */
+function parteDe(o) {
+  for (; o; o = o.parent) {
+    const u = o.userData?.nombre || "", n = /^frasco_/.test(u) ? "gotero_frasco" : /^gotero_/.test(u) ? "gotero_tapa" : FICHA_DE[u] || u;
+    for (const x of [o.name, n]) if (x && FICHAS.some((f) => f.nodo === x)) return x;
+  }
+  return null;
+}
 function parteEn(ev) {
   rayo(ev);
-  const h = rc.intersectObjects([...tocables, ...zonas], false).find((x) => visibleDe(x.object));
-  if (!h) return null;
-  let o = h.object, n = null;
-  while (o && !n) {
-    if (FICHAS.some((f) => f.nodo === o.name)) n = o.name;
-    else if (/^frasco_/.test(o.userData?.nombre || "")) n = "gotero_frasco";
-    else if (/^gotero_/.test(o.userData?.nombre || "")) n = "gotero_tapa";
-    else if (FICHAS.some((f) => f.nodo === o.userData?.nombre)) n = o.userData.nombre;
-    else if (o.userData?.nombre === "tira") n = "tiras_ph_tira";
-    else if (o.userData?.nombre === "carta") n = "tiras_ph_carta";
-    if (!n) o = o.parent;
-  }
+  const h = rc.intersectObjects([...tocables, ...zonas], false).find((x) => visibleDe(x.object)), n = h && parteDe(h.object);
   if (!n) return null;
   ultimoToque = h.object;
   return n;
@@ -1546,6 +1543,11 @@ window.__ph = {
   tlamatini: () => TL, cuaderno: () => C,
   guia: () => ({ activa: GUIAME?.G.activa, paso: GUIAME?.G.paso, de: L?.guiame.length, id: L?.guiame[GUIAME?.G.paso]?.id || null, control: guiaActual?.control || null }),
   prueba: () => PRUEBA, reto: () => PRUEBA?.actual()?.id, sesion: () => JSON.parse(JSON.stringify(sesion.datos())), seleccion: () => RES?.actual()?.nombre || null,
+  elegida: () => {                                // Conocer: ¿la pieza se marcó, quedó a la vista y su letrero cabe?
+    const s = RES?.actual(), r = renderer.domElement.getBoundingClientRect(), e = $("etiqueta").getBoundingClientRect(); if (!s) return null;
+    const p = RES.caja().getCenter(new THREE.Vector3()).project(camara), x = (p.x + 1) / 2 * r.width, y = (1 - p.y) / 2 * r.height;
+    return { nombre: s.nombre, viaje: !!viaje, mallas: s.base.length, centro: [Math.round(x), Math.round(y)], ala: x > 0 && x < r.width && y > 0 && y < r.height, letrero: [e.left, e.right].map(Math.round), cabe: e.width > 0 && e.left >= 0 && e.right <= innerWidth };
+  },
   fichas: () => FICHAS.length,
   ph: (id) => (id === "mezcla" ? VC.m.ph() : FR[id].m.ph()),
   puntoQue(p, sirve) {                            // un punto cerca de p donde el dedo sí agarra lo que se busca

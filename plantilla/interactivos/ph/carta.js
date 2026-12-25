@@ -22,7 +22,9 @@ export function mezclarHex(a, b, k) {
 // geometría de la carta para un lienzo W × H (px del canvas)
 export function geometria(W, H) {
   const m = Math.round(W * 0.045), anchoFila = W - 2 * m, fw = anchoFila / 7;
-  const fh = Math.min(fw * 0.62, H * 0.13), num = Math.max(13, fw * 0.3), riel = Math.min(fh * 1.55, H * 0.19);
+  // en el riel caben, uno debajo de otro: la tira, su letrero («Aquí va», «Elegiste») y el de ácido, neutro o básico. Si el lienzo es bajo, todo se achica parejo
+  const n0 = Math.max(13, fw * 0.3), k = Math.min(1, H / (m * 1.5 + n0 * 9.7 + fw * 0.62 * 6.56));
+  const fh = fw * 0.62 * k, num = Math.max(13, n0 * k), riel = fh * 1.33 + num * 2.3;
   const y1 = m + num * 1.6, y2 = y1 + fh + riel + num * 1.5;
   const filas = [y1, y2];
   const campos = [];
@@ -30,7 +32,7 @@ export function geometria(W, H) {
     const f = n <= 7 ? 0 : 1, i = (n - 1) % 7, x0 = m + i * fw;
     campos.push({ n, x0: x0 + fw * 0.06, x1: x0 + fw * 0.94, y0: filas[f], y1: filas[f] + fh, cx: x0 + fw / 2, rielY: filas[f] + fh });
   }
-  const esperaY = y2 + fh + riel + num * 0.4;
+  const esperaY = y2 + fh + riel + num * 2;            // con lugar para la flecha de la guía
   return { m, fw, fh, num, riel, filas, campos, espera: { cx: W / 2, y: esperaY }, alto: H };
 }
 
