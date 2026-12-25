@@ -421,7 +421,7 @@ function crearPintor(manifiesto, cargador, mas) {
         if (n === "capsula_sal" && o.material.uniforms?.uColor) { const u = { value: o.material.uniforms.uColor.value.clone() }; copiaMaterial(o, { uColor: u }); V.datos.costra.push({ u, limpia: u.value.clone() }); }
         V.datos.tocables.push(o); ponerRealces(o, n, V.datos.realces);
       }
-      for (const o of V.mallas) { o.updateMatrix(); o.matrixAutoUpdate = false; }     // no se mueven dentro de su nodo: que no se recalculen en cada cuadro
+      for (const o of V.mallas) if (!AGUA.test(nombreDe(o) || "")) { o.updateMatrix(); o.matrixAutoUpdate = false; }     // no se mueven dentro de su nodo: que no se recalculen en cada cuadro. El agua no: su nivel se mide a medio cuadro y, fija, leía el vaso de antes
     },
     alCambiar() { rearmar(); if (T === TLA) seguirMesa(); },
   });
@@ -1271,7 +1271,7 @@ const planoArr = new THREE.Plane(), pArr = V3();
 function puntoEnPlano(ev, y) { rayo(ev); planoArr.set(V3(0, 1, 0), -y); return rc.ray.intersectPlane(planoArr, pArr) ? pArr.clone() : null; }
 function mPorPxVertical(p) { const a = aPantalla(p), b = aPantalla(p.clone().add(V3(0, 0.05, 0))); return 0.05 / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)); }
 function cercaDe(ev, mundo, px) { const p = aPantalla(mundo); return Math.hypot(ev.clientX - p.x, ev.clientY - p.y) <= px; }
-const DIR_PINZAS = V3(0.6, 0, 0.8);
+const DIR_PINZAS = V3(0.4, 0, 0.917);
 function bordeCapsula() {           // el punto del borde de la cápsula más cercano a las pinzas (de frente a la derecha)
   return raices.capsula.position.clone().addScaledVector(DIR_PINZAS, 0.039).add(V3(0, 0.03, 0));
 }
