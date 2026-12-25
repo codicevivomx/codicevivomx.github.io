@@ -216,7 +216,7 @@ export function crearCerillo({ partes, escena, camara, E, MQ, MANO, aPantalla, r
   }
   // la izquierda sostiene la caja mientras está en alto
   function izquierda(M) {
-    if (CER.k > 0.05 && !MANO().enDemo()) {
+    if (CER.k > 0.05) {
       M.mostrar("cerillo"); M.intensidad(0.4); M.abrir(0.004);
       M.colocar(enCaja(-0.018, 0.0075, 0), M.orientarEje(camara, ARRIBA, IZQ, ARRIBA));   // por el extremo izquierdo: el pulgar abajo y los dedos arriba, sin tapar la lija
     } else if (M.visible && CER.k <= 0.05) { M.abrir(0); M.soltar(); }                   // la caja ya está en la mesa: la suelta

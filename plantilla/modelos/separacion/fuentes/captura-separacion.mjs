@@ -837,7 +837,7 @@ if (va("manos")) {
   pos = await D.inclinar("piseta", pos, 0.95); await w(500); const mucho = await H();
   anota("mano: se cierra más mientras más fuerte se aprieta y brilla con el agua saliendo", mucho.peso > poco.peso + 0.2 && mucho.meta > poco.meta, { poco: [poco.peso, poco.meta], mucho: [mucho.peso, mucho.meta], agua: await E("agua_probeta") });
   await foto("mano-piseta.png");
-  await D.sube(150); const suelta = await H();
+  await D.sube(0); let suelta = await H(); await hastaQue(async () => (suelta = await H()).fase !== "activa", 2000);   // en el primer cuadro después de soltar (150 ms fijos no alcanzaban con la PC lenta)
   anota("mano: al soltar la piseta se deshace en chispas", suelta.chispas && suelta.fase !== "activa", suelta);
   // Guíame: en el paso del agua la mano aprieta la piseta sola una vez
   await evalua("__separacion.abrirGuia(true)"); await w(1200);
