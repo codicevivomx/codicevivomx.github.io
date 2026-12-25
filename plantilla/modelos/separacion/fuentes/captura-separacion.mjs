@@ -193,7 +193,8 @@ async function llenar() {
   let pos = await D.llevar("piseta", "piseta"); if (!pos) { await D.sube(); return false; }
   // como dice el Guíame: fuerte hasta cerca de la raya y luego apenas (15 dic: con la mano holograma los cuadros de swiftshader
   // duran más y apretando al 95 % hasta 49.8 se pasaba de 50.5)
-  ({ pos } = await D.dosificar("piseta", pos, { u: 0.95, hasta: async () => (await E("agua_probeta")) >= 45, max: 60000, cada: 25 }));
+  ({ pos } = await D.dosificar("piseta", pos, { u: 0.95, hasta: async () => (await E("agua_probeta")) >= 35,      // 24 dic: a 6 cuadros por segundo, soltando en 45 llegó a 51.4
+    max: 60000, cada: 25 }));
   await D.dosificar("piseta", pos, { u: 0.4, hasta: async () => (await E("agua_probeta")) >= 49.8, max: 60000, cada: 25 });
   await D.sube(500); return true;
 }
@@ -426,6 +427,11 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     if (de === "tela") anotaG("«¿Por qué?»: al cambiar de etapa se quita la pregunta de la anterior", !(await evalua("[...document.querySelectorAll('.zona-conocer button')].some((b) => b.offsetParent && /mojar/.test(b.textContent))")));
     if (de === "clasificar") { const g = () => evalua("__separacion.contenidos().A.sedimento()"), a = await g(), ok = await hastaQue(async () => (await g()) > 6, 8000); await w(200); anotaG("«Mira el vaso»: la arena baja y se ve en el fondo", ok, { al_llegar_g: a, ahora_g: await g() }); }
     if (process.env.FOTOS) await fotoG(`cel-g-${String(k + 1).padStart(2, "0")}-${de}.png`);
+    if (de === "agua") {                                   // 24 dic: con agua de más el texto pide la probeta y la flecha seguía en la piseta
+      const pon = (mL) => evalua(`(__separacion.E.agua_probeta = ${mL}, __separacion.irPaso(${antes.paso}), 1)`), ctl = async () => (await paso()).control;
+      await pon(56); const conMas = await hastaQue(async () => (await ctl()) === "probeta", 3000); await w(600); await fotoG("cel-agua-de-mas.png");
+      await pon(0); anotaG("agua de más: la flecha pasa a la probeta y luego regresa a la piseta", conMas && await hastaQue(async () => (await ctl()) === "piseta", 3000)); await w(400); await camaraQuieta();
+    }
     if (process.env.HASTA === de) { cortado = true; break; }
     const s0 = (await S("sesion()")).pasos;
     D.sinTomar = null;
