@@ -81,6 +81,17 @@ for (const [ancho, alto] of ANCHOS) {
     const p = await punto("tubos"); await A.puntero("abajo", p.x, p.y); let cede = 0; for (const s of [1, -1]) for (let k = 1; k <= 30; k++) { await A.puntero("mover", p.x + s * 8 * k, p.y); await A.w(20); cede = Math.max(cede, Math.abs(await A.evalua(`__estereo.CT.estado("tubos").cede`))); } await A.puntero("arriba", p.x, p.y); await A.w(500);
     ok(cede > 0.2 && Math.abs(await A.evalua(`__estereo.CT.estado("tubos").cede`)) < 0.05, `en su tope los tubos ceden y regresan (${cede.toFixed(2)})`);
     ok((await j("__estereo.CT.revisar()")).length === 0 && await A.evalua("__estereo.E.ipd >= 55 && __estereo.E.ipd <= 75"), "los controles quedan dentro de sus topes");
+    // pellizco: un dedo cae sobre una pieza y el otro 70 ms después. Acerca la cámara; ni toca la pieza ni cambia de vista
+    for (const c of ["enfoque", "selector", "tubos"]) {
+      await A.evalua(`(() => { __estereo.irA("completa"); return true; })()`); await A.w(300); const q = await punto(c), lee = () => j(`({ E: __estereo.E, vista: __estereo.vista() })`).then(JSON.stringify);
+      const a0 = await lee(), d0 = await A.evalua("__estereo.camaraKit().distancia()"), s = q.x > ancho / 2 ? -1 : 1, pts = (d) => [{ x: q.x, y: q.y, id: 0 }, { x: q.x + s * d, y: q.y + 24, id: 1 }];
+      await A.cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(0).slice(0, 1) }); await A.w(70);
+      await A.cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(60) });
+      for (let k = 1; k <= 8; k++) { await A.cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pts(60 + 10 * k) }); await A.w(30); }
+      await A.cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await A.w(900);
+      const d1 = await A.evalua("__estereo.camaraKit().distancia()"), a1 = await lee();
+      ok(a1 === a0 && d1 < d0 * 0.92, `pellizco sobre «${c}»: acerca (${(d1 / d0).toFixed(2)}) y no mueve nada${a1 === a0 ? "" : " · " + a0 + " → " + a1}`); await foto("pellizco-" + c);
+    }
     const v = await j(`(() => { const s = __estereo.estado(), o = __estereo.OL.ver("estereo"); return { t: s.aumento_total, c: s.campo_mm, o: [o.aumento_total, o.campo_mm] }; })()`);
     ok(v.t === v.o[0] && v.c === v.o[1], `el aumento y el campo que usa la página los da Ollin (${v.t}×, ${v.c} mm)`);
     const errs = await A.evalua("JSON.stringify(window.__avisosError || [])"); ok(errs === "[]", `sin avisos de error (${errs})`);

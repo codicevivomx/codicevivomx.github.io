@@ -673,7 +673,7 @@ function conectarToques() {
   DEDOS = crearDedos(el);
   // en captura: corre antes que OrbitControls (si el dedo agarra una pieza, la cámara ni lo ve)
   el.addEventListener("pointerdown", (ev) => {
-    if (DEDOS.reenviando()) return;          // el dedo que se le pasa a OrbitControls
+    if (DEDOS.reenviando() || CAM?.pasando()) return;   // el dedo que se le pasa a OrbitControls; con dos dedos sobre una pieza, los dos son de la cámara (kit/camara.js)
     if (E.modo !== "normal" && E.modo !== "ocular") return;
     // 11 dic (cel de Gato): un segundo dedo es de la cámara. Si el primero tenía una pieza, la suelta (y si apenas
     // empezaba, la regresa) y los dos dedos acercan o alejan; si el primero giraba la vista, este no agarra nada.
