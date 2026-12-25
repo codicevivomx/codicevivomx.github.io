@@ -18,9 +18,9 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
   let E = null, caja = null, lienzo = null, ctx = null, nivel = "alta", W = 1, H = 1, dpr = 1, firma = "", acerca = 0;
   const img = {}, cargadas = { n: 0, nivel: "", primeras: 0 };
   let PRIMERAS = [];                                      // lo que se ve al abrir; lo demás (piezas en la mano, de cerca) llega enseguida
-  let fondo = null, firmaFondo = "", pintado = 0, firmaRotulos = "", mascara = "";
+  let fondo = null, firmaFondo = "", pintado = 0, firmaRotulos = "", mascara = "", senal = null, firmaPunto = "", radioPunto = 14;
   const chips = []; let letra = 0; document.fonts?.addEventListener("loadingdone", () => { letra++; });   // llegó la letra: los letreros se vuelven a medir
-  const conLetra = () => letra + (document.documentElement.dataset.letraGrande || "");
+  const conLetra = () => letra + (document.documentElement.dataset.letraGrande || "") + (document.documentElement.dataset.modoClase || "");
 
   // Carga en dos tiempos (red lenta): primero lo que se ve al abrir (la mesa, la laminilla, el papel, el gotero en su
   // frasco); cuando ya está, lo demás (el gotero en la mano, el acercamiento, los otros líquidos). Si alguien toma el
@@ -104,6 +104,12 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
       const g = S.gotero, p = S.papel, lam = S.laminilla || [0, 0];   // laminilla: lo que la movió el carro (mm)
       const k = [W, H, dpr, cargadas.n, acerca.toFixed(4), g.x.toFixed(2), g.y.toFixed(2), g.z.toFixed(2), g.apretando, g.lleno, g.enFrasco, g.tipo, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(1),
         p.mojado.toFixed(3), S.charco.toFixed(3), lam[0].toFixed(3), lam[1].toFixed(3), S.caidas.length ? S.t : 0, S.manchas.length, S.usados, conLetra()].join("|");
+      // el letrero que quede bajo el punto azul se aparta mientras el punto está ahí; los demás se quedan
+      senal ||= caja.querySelector("#senal"); const kp = senal && !senal.hidden ? senal.style.left + senal.style.top : "";
+      if (kp !== firmaPunto) {
+        firmaPunto = kp; const px = kp ? parseFloat(senal.style.left) : -1e4, py = kp ? parseFloat(senal.style.top) : -1e4;
+        for (const c of chips) { const q = c.lugar; c.el.classList.toggle("cede", !!q && Math.hypot(Math.max(q.der - q.w - px, 0, px - q.der), Math.max(q.top - py, 0, py - q.top - q.h)) < radioPunto); }
+      }
       if (k === firma && !S.peorCaso) return;
       // ligera: la mesa se repinta a lo más 30 veces por segundo (lo caro es pasar el lienzo a la pantalla, no dibujarlo);
       // los gestos y la física siguen a la velocidad de la pantalla
@@ -183,6 +189,10 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
         firmaRotulos = kr;
         const v0 = vista(0), puestos = [], r = caja.getBoundingClientRect(), o = document.querySelector(".ocular-caja")?.getBoundingClientRect();
         const libre = r.left - (o && o.right <= r.left + 1 ? o.right : 0);           // lo que hay libre a la izquierda de la mesa: hasta el ocular (PC) o la orilla (cel)
+        // el punto azul va en el bulbo del gotero, a 76 mm de la base de su frasco: ningún letrero queda debajo
+        const punto = 14 * (parseFloat(getComputedStyle(caja).getPropertyValue("--e")) || 1);
+        const bulbos = (E.frascos || []).map((t) => { const f = N["sub_frasco_" + t], b = aRender(f[0], f[1], f[2] + 76); return [(b[0] - v0.x) * v0.s, (b[1] - v0.y) * v0.s]; });
+        const tapa = (q, [bx, by]) => Math.hypot(Math.max(q.der - q.w - bx, 0, bx - q.der), Math.max(q.top - by, 0, by - q.top - q.h)) < punto, tapado = (q) => bulbos.some((b) => tapa(q, b));
         for (const c of [...chips].sort((a, b) => aRender(...b.en)[1] - aRender(...a.en)[1])) {   // de abajo hacia arriba
           c.el.style.display = ""; c.el.hidden = acerca >= 0.02; if (c.el.hidden) continue;
           const p = aRender(c.en[0], c.en[1], c.en[2]), x = (p[0] - v0.x) * v0.s + (c.frasco ? 1 : 0), y = (p[1] - v0.y) * v0.s;
@@ -191,12 +201,20 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
           c.el.style.whiteSpace = ""; c.el.style.maxWidth = Math.max(44, x + libre - 4).toFixed(0) + "px";   // si no cabe en un renglón, se parte en dos
           c.el.style.left = Math.max(x, c.el.offsetWidth + 2 - libre).toFixed(1) + "px";
           // el del frasco baja un renglón desde la esquina (si se partió en dos, crece hacia arriba para no pisar al de abajo)
-          const w = c.el.offsetWidth, h = c.el.offsetHeight, der = parseFloat(c.el.style.left); let top = c.frasco ? y + 1 + renglon - h : y - h;
+          let w = c.el.offsetWidth, h = c.el.offsetHeight, der = parseFloat(c.el.style.left), top = c.frasco ? y + 1 + renglon - h : y - h;
           for (const q of puestos) if (q.der > der - w && der > q.der - q.w && top + h > q.top - 1 && top < q.top + q.h) top = q.top - 1 - h;   // si pisa al de abajo, sube
-          c.el.style.top = top.toFixed(1) + "px"; puestos.push({ der, w, h, top });
+          c.el.style.setProperty("--cola", "0px");
+          if (c.frasco && h > renglon && tapado({ der, w, h, top })) {                // partido en dos sube hasta el punto: mejor en un renglón, corrido a la derecha; su raya sigue en la esquina de su frasco
+            c.el.style.whiteSpace = "nowrap"; c.el.style.maxWidth = "none"; const w1 = c.el.offsetWidth, corre = Math.max(0, w1 + 2 - libre - x);
+            if (corre <= 34) { w = w1; h = renglon; der = x + corre; top = y + 1; c.el.style.setProperty("--cola", corre.toFixed(1) + "px"); } else { c.el.style.whiteSpace = ""; c.el.style.maxWidth = Math.max(44, x + libre - 4).toFixed(0) + "px"; }
+          } else if (!c.frasco) for (const b of bulbos) if (tapa({ der, w, h, top }, b)) der = Math.max(w + 2 - libre, Math.min(der, b[0] - punto - 1));   // el del tarro se hace a un lado
+          c.el.style.left = der.toFixed(1) + "px"; c.el.style.top = top.toFixed(1) + "px"; puestos.push(c.lugar = { der, w, h, top });
         }
-        const caben = puestos.every((q) => q.top >= 0 && q.top + q.h <= H + 1);           // mesa muy chica con letra grande: mejor ninguno que a medias (los botones ya traen los nombres)
+        // ni el pie ni el punto azul tapan un letrero
+        const pie = document.querySelector(".abajo")?.getBoundingClientRect(), piso = pie && pie.left < r.right && pie.top > r.top ? Math.min(H, pie.top - r.top) : H;
+        const caben = puestos.every((q) => q.top >= 0 && q.top + q.h <= piso + 1);   // mesa muy chica con letra grande: mejor ninguno que a medias (los botones ya traen los nombres)
         for (const c of chips) c.el.style.display = caben ? "" : "none";
+        radioPunto = punto; firmaPunto = "-";
       }
     },
   };
