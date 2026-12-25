@@ -37,10 +37,10 @@ Vistas en Chrome a 433×831 y 1366×768, en tiras cuadro por cuadro. **Falta un 
 
 10. Los pulgares se cruzaban al mostrar las palmas: van más separadas. Visto.
 11. «Sin personaje» entra directo a la pregunta, sin enseñar las manos (saludaban con dos dedos), y esas manos se desvanecen en la muñeca. Visto a 433 y 1366. Tiras: `orden-sin.json`.
-12. **Izquierda y derecha estaban cambiadas:** con las uñas a la vista, los pulgares apuntaban hacia afuera. Las mallas que el kit llama «der» (`personaje`, `personaje-ligera` y `mano2`) son manos izquierdas. A lo corrigió en el kit (`c4301075`) y aquí ya no se intercambia nada; `pruebas/probar-lado.mjs` lo comprueba sin Chrome. De ese commit se tomó `kit/manos.js`, su ejemplo y su prueba; el número de versión y el historial siguen en Maitl 1.10.0, porque esta rama no trae 1.10.1 ni 1.10.2. Visto a 433 y 1366, con personaje y sin él: el pulgar y el índice pinzan el hilo a la vista y la izquierda pone la liga. **Sin ver** con el tornillo. Al mostrar el dorso los índices se tocaban a 433: van un poco más separadas, **sin ver**. Tiras: `orden-lados.json` y `orden-tornillo.json`.
+12. **Izquierda y derecha estaban cambiadas:** con las uñas a la vista, los pulgares apuntaban hacia afuera. Las mallas que el kit llama «der» (`personaje`, `personaje-ligera` y `mano2`) son manos izquierdas. A lo corrigió en el kit (`c4301075`) y aquí ya no se intercambia nada; `pruebas/probar-lado.mjs` lo comprueba sin Chrome. De ese commit se tomó `kit/manos.js`, su ejemplo y su prueba; el número de versión y el historial siguen en Maitl 1.10.0, porque esta rama no trae 1.10.1 ni 1.10.2. Visto a 433 y 1366, con personaje y sin él: el pulgar y el índice pinzan el hilo a la vista y la izquierda pone la liga. También con el tornillo y hasta la cara final, a 433. Vuelto a ver con el kit ya corregido. Tiras: `orden-final.json`.
 13. Los alumnos por fuera (`alumnos.glb`) no pasan por `crearManos` y sus dos manos son del lado correcto: `pruebas/probar-lado-alumnos.mjs`.
 
-Detalles que quedan: unas rayitas grises en el faldón de la bata y, en celular, el meñique del saludo de `chongo` toca la orilla.
+Detalles que quedan: unas rayitas grises en el faldón de la bata y, en celular, el meñique del saludo de `chongo` toca la orilla y, a media vuelta, las yemas de las dos manos se rozan un instante.
 
 Velocidad en esta PC: 199 a 201 cuadros por segundo a 433 y 187 a 201 a 1366×768. No dice nada de un celular sencillo.
 
