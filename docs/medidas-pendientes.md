@@ -138,3 +138,12 @@ sobre el 3D mientras se gira la vista, y el arranque con la letra nueva. **Rendi
 | `plantilla/interactivos/dinamometro/` | alta y deluxe | cuadros al girar, tiempo del cambio de nivel y tinta en un celular real | sin tope fijado |
 
 Revisado sin medir: la mesa trae 17,981 triángulos en ligera, 25,161 en alta y 28,059 en deluxe, en 52 partes y sin texturas (contados en los `.glb`, sin los contornos). Pesa 126, 155 y 167 KB. Código armado: 1,041 KB, 303 KB comprimido.
+
+## Prensa de jeringas conectada a los seis motores (G)
+
+| Página | Nivel | Qué medir | Tope |
+|---|---|---|---|
+| `plantilla/interactivos/prensa-jeringas/` | ligera | arranque; cuadros al girar y al empujar el émbolo | menos de 5 s · 30 cps o más |
+| `plantilla/interactivos/prensa-jeringas/` | alta y deluxe | cuadros al girar, tiempo del cambio de nivel y tinta en un celular real | sin tope fijado |
+
+Revisado sin medir: la mesa trae 28,490 triángulos en ligera, 35,411 en alta y 40,326 en deluxe, en 60 partes y sin texturas (contados en los `.glb`, sin los contornos). Pesa 185, 202 y 213 KB. Código armado: 1,077 KB, 315 KB comprimido.
