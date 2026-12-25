@@ -19,19 +19,19 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 
 | Paso | Rama (subida) y carpeta | Hecho y comprobado | SIN VER en Chrome o Blender |
 |---|---|---|---|
-| 1 · `dinamometro` | `conectar/dinamometro` · `D:/respaldo-amoxtli-G/conectar` | Seis motores y la base lista de D. En Chrome: guía completa y extras sobre `ca472800`, 34 de 34 (19:12); pellizco y extras sobre `d11ff796`, 10 de 10 (19:46). Fotos vistas a tamaño completo. `probar-fuerzas` 39 bien | `5d9534dd` solo agrega las manos de A al kit; la pieza no las usa. Falta el arreglo del kit que redibuja al acercar (lo sube D) |
-| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores y la base lista de D. En Chrome: guía completa a 433 sobre `80e17692`, 49 de 49, y extras, 5 de 5 (19:12); pellizco y extras sobre `4958c8b1`, 8 de 8 (19:46). Fotos vistas a tamaño completo. `probar-fuerzas` 46 bien | `0ffa5ae3` solo agrega las manos de A al kit; la pieza no las usa. Falta el arreglo del kit que redibuja al acercar (lo sube D) |
+| 1 · `dinamometro` | `conectar/dinamometro` **`4f8017b7`** · `D:/respaldo-amoxtli-G/conectar` | Seis motores y la base nueva de D (`1f995ad9`). En Chrome, 25 dic: guía, pellizco y extras 37 de 37 (12:40); nombres en PC, extras y Conocer 11 de 11 (13:09); pellizco y lectura del kit a 360, 433, 1366 y 1920, TODO BIEN. Fotos vistas a tamaño completo. `probar-fuerzas` 39 bien | Nada. Lista para que D la una |
+| 2 · `prensa-jeringas` | `conectar/prensa-jeringas` **`18673109`** · `D:/respaldo-amoxtli-G/conectar-prensa` | Seis motores y la base nueva de D (`1f995ad9`). En Chrome, 25 dic: guía completa a 433, 49 de 49, y pellizco (12:40); Conocer, nombres en PC y extras, 18 de 18 (13:48); pellizco y lectura del kit en los cuatro tamaños, TODO BIEN. Fotos vistas a tamaño completo. `probar-fuerzas` 46 bien | Nada. Lista para que D la una |
 | 3 · Tres mejoras de la casa | `prototipos/G-casa` · `D:/respaldo-amoxtli-G/casa` | Escritas. La cámara de la página es la misma de Blender (diferencia menor a 1e-15) | La página nueva completa, el sol corregido y los cinco errores que corregí leyendo el código (humo a saltitos, garzas que desaparecían de golpe, video leído de más, imagen sin lugar y texto del final sin dibujo vivo). Sin oír: el viento de afuera. Solo vi vistas chicas de noviembre, junio y enero (13:40), con «Esta casa» en sombra. **La página de esa rama no se abre bien:** le faltan sus imágenes; la que funciona es `917bd21c` |
 | Medida del vuelo | `historia/tenochtitlan/dia-claro` | No hay registro de cuál interrumpió A: se repite la final completa | Falta correrla |
 | 4 · Práctica chica con el molde | — | — | Espera a que Gato apruebe la probeta y D cierre el molde |
 
 **Orden de lo que falta (el paso 1 espera a que Gato libere Blender)** (guiones en `D:/respaldo-amoxtli-G/`; lo que usan y lo que dejan está en su carpeta `taller/`, así que un reinicio no los afecta; formar Blender con `--exclusivo` y todo con `timeout 7200`):
 1. Casa: `soles2.sh` (tres alturas del sol, 3 min). Elegir y renderizar `aire:1600 bajada:1080:0:143 capas:1600`, luego `empaca.py` y `mira.mjs`.
-2. Dinamómetro y prensa: `chrome-1.sh` a `chrome-7.sh` ya corrieron. D anotó las dos ramas para unirlas, después de célula vegetal, paramecio, separación y estereoscopio.
-3. Unir la base de D en las dos ramas, de una sola vez. Ya subió `70e616ac` (avisos, × del Resumen y vistas a 360); falta su commit de redibujar al acercar y esconder la ayuda gris, que ya pasó en su prueba con mis dos piezas. Pasos: `taller/lugar/unir-base.sh` (cambiar `BASE`), armar, y un turno corto con la guía, `SOLO=pellizco` y `taller/lugar/dibuja.mjs`.
+2. Dinamómetro y prensa: vistas con la base `1f995ad9` (`chrome-8.sh` a `chrome-13.sh`). Falta que D las una; al unir debe correr `npm run armar`, porque mis eventos de `kit/sonidos/eventos.js` dejan viejos los paquetes de otras 11 piezas.
+3. Base de D: unida el 25 dic a las 12:27 con `taller/lugar/unir-base-2.sh <carpeta> <pieza>`. Para la siguiente, cambiar `BASE`, armar con `armar-y-probar.sh` y un turno corto.
 4. Vuelo: medida repetida a solas (24 dic, 21:04, 2.7 min, sin errores de la tarjeta) e igual a la de la mañana. Saltos: 8 de 9 pasan; en ligera, volteando, queda el cuadro del s 19.0 en 0.37 % (tope 0.3): cambian la sombra de un árbol, orillas de sombra y unos árboles lejanos. Autopsia en la PC a 434 × 870: alta 1.9 a 2.8 ms por cuadro y deluxe 2.2 a 3.5. Eso es la PC, no el celular: las metas solo las decide la medida de Gato. Fotos y tabla en `taller/vuelo/`; vistas a tamaño completo la autopsia y el cuadro que falla.
 
-- Las dos ramas `conectar/` ya traen la base lista de D (`dc9964d8`). D las une cuando le mande los commits vistos en Chrome. Lo nuevo de D se une encima, sin forzar, con `taller/lugar/unir-base.sh`.
+- Las dos ramas `conectar/` traen la base `1f995ad9` de D (`integracion/ronda-4`). Lo nuevo de D se une encima, sin forzar.
 - **Ollin no trae** el aire que se aplasta (Boyle) ni la fricción del émbolo: se calculan en `prensa-jeringas/fuerzas.js`. El freno del resorte (`freno_kg_s`) es «de prueba».
 - **Textos nuevos que aprueba Gato:** misterio, dos predicciones y tres descubrimientos de la prensa.
 - **Textos viejos que mencionan la escuela:** «Falta la foto real del montaje hecho en la escuela con sus jeringas» y «hay que verificarlas con las de la escuela» (prensa); «Falta la foto real del dinamómetro y la balanza de la escuela con el mismo objeto» (dinamómetro). No los cambié.
@@ -80,6 +80,15 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 - **Lección:** medir la cámara no prueba lo que se ve. Se compara la foto final con otra después de pedir un cuadro nuevo.
 - **Del kit, ya pedido a D:** al acercar, el texto gris de ayuda (`#pista`) queda encima de la pieza.
 - **Del kit, ya pedido a D:** en PC la lista de pasos de Guíame mide 11 px y corta los nombres (`kit/demo.css:243`); en un proyector no se lee.
+
+**Lo que encontré al ver las capturas del 25 dic (las pruebas estaban en verde)**
+- **Prensa, «Conocer» en PC y proyector:** «Controles alternativos» tapaba «Toca una pieza para conocerla» y «Volver a Usar». Corregido y visto, con prueba.
+- **Nombres en PC:** el dinamómetro no mostraba ninguno y a la prensa le faltaban cuatro a 1366. Los botones de la derecha contaban como piso. Corregido y visto en las dos, con prueba.
+- **Prensa, «Conocer» con el dedo:** tocar la pesa abría «Base con abrazaderas». Con la base nueva la mesa sale más chica y la pesa mide 15 px. Ahora gana lo que quede más cerca de la yema. Mi prueba lo daba por bueno porque aceptaba cualquier ficha; ahora exige la de cada pieza, a 390 y a 1366. Mi primer arreglo se pasó de amplio (en un cel ya no se podía tocar la base); sobre la base quedan 6 px y sobre la mesa hasta 28.
+- **Las fotos de PC de mis dos pruebas salían a la mitad.** Ya salen a tamaño real.
+- **Del kit, pedido a D:** «Ver todo» parece siempre elegido (fondo blanco fijo, `demo.css:624`); la ayuda gris no se esconde al acercar, porque `b228cbef` no está en ronda-4; la búsqueda de la ficha exige puntería exacta en otras piezas.
+- **De otros, avisado a D:** separación tiene «Controles alternativos» en el mismo lugar que la prensa, sin la regla que lo esconde en «Conocer»; el mechero, a la misma altura. No los vi en Chrome.
+- **Rayas de A:** llegaron a ronda-4 a las 13:50 (`e7c98015`, Tlahcuilo 1.5.5), apagadas; la pieza las pide con `rayasFinas: true`. Siguiente paso: unir esa base en las dos ramas, pedirlas y ver las escalas en Chrome.
 
 ## Encargo de la mañana (Gato, 24 dic, ~04:57) (terminado)
 Mensaje, tal cual:
