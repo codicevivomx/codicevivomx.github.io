@@ -68,9 +68,9 @@
 .m-calidad select { min-height: 44px; padding: 0 8px; font: 600 var(--t-chica) var(--ui); border: 1px solid var(--borde); border-radius: var(--r-chico); background: var(--hoja); color: var(--tinta); }
 
 /* Maitl (24 dic): «Soltar» va en el renglón de la pista, que se esconde mientras hay algo en la mano */
-.balanza .maitl-soltar { bottom: calc(var(--abajo) + 138px); min-height: 48px; }
+.balanza .maitl-soltar { --soltar-abajo: calc(var(--abajo) + 138px); min-height: 48px; }
 .escena:has(.maitl-soltar:not([hidden])) #pista { visibility: hidden; }
-@media (min-aspect-ratio: 1/1) { .balanza .maitl-soltar { bottom: 20px; left: calc(50% - 170px); } }
+@media (min-aspect-ratio: 1/1) { .balanza .maitl-soltar { --soltar-abajo: 20px; left: calc(50% - 170px); } }
 @media (min-width: 1600px) { .balanza .maitl-soltar { left: calc(50% - 230px); min-height: 56px; } }
 /* 24 dic: el aviso va a todo lo ancho en el cel (menos renglones): caía sobre las pesas y se quedaba con el dedo */
 @media (max-aspect-ratio: 1/1) {
