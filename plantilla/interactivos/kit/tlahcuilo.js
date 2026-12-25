@@ -19,7 +19,7 @@
 //
 // El manifiesto (un solo archivo por pieza) dice qué baja cada nivel: cambiar un paquete por otro es cambiar su renglón.
 import * as THREE from "three";
-import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil } from "./npr.js";
+import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil, vidrioSobreVacio } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
 import { crearTinta, conoDeLuz, TINTAS, TINTA_DELUXE } from "./tinta.js";
@@ -218,6 +218,7 @@ export function crearTlahcuilo(op) {
     // el reflejo de ventana se mide desde el origen de la parte (el del objeto en Blender): así las franjas cruzan igual
     // el vidrio de la laminilla, su cubreobjetos y la muestra; sin parte, desde el centro de la malla
     const alCentro = (_r, _e, _c, _g, mat) => {
+      vidrioSobreVacio(mat);
       if (!mat.uniforms?.uCentro) return;                               // la silueta de la sombra usa otro material
       if (nodo) mat.uniforms.uCentro.value.setFromMatrixPosition(nodo.matrixWorld);
       else mat.uniforms.uCentro.value.copy(o.geometry.boundingBox.getCenter(centroV).applyMatrix4(o.matrixWorld));
