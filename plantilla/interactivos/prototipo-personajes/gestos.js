@@ -37,6 +37,7 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
   function conBata(a) { a.actor.firme = 1; a.bata.malla.visible = false; a.puesta.visible = true; a.viste.uBata.value = 1; a.viste.uManga.value.set(-9, -9); a.viste.uCierra.value = 1; estado(a).con = "cuerpo"; }
 
   function bata(a, t, P) {
+    if (quieto) { const l = t < 0.5 ? -1 : 0, H = gancho(a, v2).clone(); a.actor.mira(t < 0.5 ? H : camara0(a)); if (l) pellizca(P, -1, H, [0.86, 0.42, 0.18], [0.1, 0.35, 1], MANO.pinza, [0.6, -0.8, 0.1], 0.16); else alegre(P, 0.8); return; }      // corta y clara: toca su bata y ya la trae
     const E = a.bata.E, S = estado(a), H = gancho(a, v2).clone(), sil = !!a.silla;
     // el cuerpo: se va hacia el perchero, regresa, deja pasar la bata por la espalda y se sacude los hombros
     const ve = entre(t, 0.25, 0.9) * (1 - entre(t, B.sale - 0.1, B.frente - 0.1)), mete1 = entre(t, B.frente + 0.1, B.entra1 + 0.2) * (1 - entre(t, B.sale1, B.atras)), tuerce = entre(t, B.sale1 - 0.15, B.atras) * (1 - entre(t, B.sale2 - 0.35, B.sale2 + 0.15)), sac = Math.sin(limitar((t - B.sale2 - 0.12) / 0.55) * Math.PI), abro = entre(t, B.hombros, B.botones[0]) * (1 - entre(t, B.fin - 0.45, B.fin - 0.15));
@@ -74,10 +75,10 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
   /** La tela, después de mover el cuerpo: cuelga de lo que la sostiene y llega un poquito tarde. */
   function tela(a, t, dt) {
     const E = a.bata.E, S = estado(a), en = a.estado === "bata"; if (S.con === "cuerpo") return;
-    if (en && t >= B.fin) { conBata(a); return; }
+    if (en && t >= (quieto ? 0.5 : B.fin)) { conBata(a); return; }
     a.bata.malla.visible = !!a.conBata || en; if (!a.bata.malla.visible) return;
     const H = gancho(a, v), yaw = -Math.PI / 2 - a.g.rotation.y; let giro = yaw; E.pos.copy(H);
-    if (en) {
+    if (en && !quieto) {
       const pd = pellizco(a, -1, v2), k = entre(t, B.llega + 0.05, B.llega + 0.18); E.pos.lerp(pd, k); if (t > B.llega + 0.12 && !S.jalon) { S.jalon = true; L.empuja(0.55, 0.16); }
       const pi = pellizco(a, 1, v4); E.pos.lerp(pi, entre(t, B.frente - 0.15, B.frente + 0.1)); const cu = a.al.mundo.pecho, nuca = v2.set(0, 0.628, -0.052).sub(a.al.reposo.pecho).applyQuaternion(cu).add(a.al.donde.pecho);
       const pasa = entre(t, B.sale1 + 0.12, B.atras); let rodea = 0; if (pasa > 0) { const ang = mezcla(Math.atan2(E.pos.x, E.pos.z), -Math.PI, pasa); if (!S.r0) S.r0 = 1; const r = mezcla(Math.hypot(E.pos.x - nuca.x, E.pos.z), 0.125, Math.min(1, pasa * 2)); E.pos.set(mezcla(Math.sin(ang) * r, nuca.x, pasa ** 3), mezcla(E.pos.y, nuca.y + 0.012 * Math.sin(pasa * Math.PI), pasa), mezcla(Math.cos(ang) * r, nuca.z, pasa ** 3)); rodea = ang + Math.PI; }      // siempre de cara a la espalda: así el lado suelto viene detrás y nunca cruza por enfrente
@@ -151,7 +152,7 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
     const s = a.sentado; a.y0 = -0.085 * s; P.cuerpo.y = a.y0; if (s > 0) { const y = a.silla ? 0.055 : 0, z = (a.silla ? 0.17 : 0.135) * s, g = a.silla ? 0.1 : 0.2; pon(P, { pieI: { z, x: 0, y: y * s, gira: g }, pieD: { z: z - (a.silla ? 0 : 0.02 * s), x: 0, y: y * s, gira: -g } }); P.cuerpo.z = a.silla ? 0 : -0.02 * s; P.cuerpo.inclina = a.silla ? 0 : 0.03; }
     if (a.silla) for (const l of LADOS) brazo(a, P, l, [0.115, 0.395, 0.13], [-0.1, -0.2, 0.95], [0.25, 0.95, 0], MANO.suelta); GESTOS[a.estado](a, t, P, T);
   }
-  return { vive, tras: (a, t, dt) => tela(a, t, dt), sitio, sinBata, conBata, miran(id) { elegido = id; }, DURA, B, gancho, pellizco,
+  return { vive, tras: (a, t, dt) => tela(a, t, dt), sitio, sinBata, conBata, miran(id) { elegido = id; }, DURA: quieto ? { ...DURA, bata: 1.3 } : DURA, B, gancho, pellizco,
     /** Dónde van los botones de cada cosa, en el mundo. */
     donde: { bata: (a) => a.g.localToWorld(gancho(a).add(v2.set(-0.02, -0.22, 0.05))), lentes: (a) => a.g.localToWorld(gancho(a).add(v2.set(-0.05, 0.10, 0.05))), pelo: (a) => a.g.localToWorld(V(0.16, 0.99 + a.y0, 0)) } };
 }

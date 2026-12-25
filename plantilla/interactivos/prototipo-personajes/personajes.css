@@ -6,6 +6,10 @@ html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; -we
 #agua, #marcas, #tres { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } #tres, #marcas, #visor, #parpado, #dice, #fichas { pointer-events: none !important; }
 [hidden] { display: none !important; }
 
+/* los textos se leen sobre el laboratorio: la orilla se oscurece poco a poco, sin raya */
+#fuera::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#0a1220e0, #0a1220b0 9%, #0a122058 19%, #0a122000 30%, #0a122000 74%, #0a122066 86%, #0a1220d0); pointer-events: none; }
+.disuelve { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
 /* afuera: título arriba, botones abajo y los toques sobre cada cosa */
 #cabeza { position: absolute; inset: 0 0 auto; padding: calc(env(safe-area-inset-top) + 20px) 22px 0; text-align: center; transition: opacity .3s; }
 #t1 { margin: 0; font-size: clamp(30px, calc(22px + 1.9vw), 72px); line-height: 1.06; letter-spacing: -.032em; font-weight: 780; text-wrap: balance; } #t2 { margin: var(--s2) auto 0; max-width: 30em; font-size: var(--t-texto); line-height: 1.35; color: #d5deec; text-wrap: balance; }
@@ -28,7 +32,6 @@ html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; -we
 #titulo { margin: 0; font-size: calc(26px * var(--e)); line-height: 1.12; letter-spacing: -.02em; font-weight: 750; text-wrap: balance; } #texto { margin: var(--s2) 0 0; font-size: calc(17px * var(--e)); line-height: 1.38; color: #d5deec; text-wrap: pretty; } #texto b { color: #fff; }
 .ax #sigue { position: absolute; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 20px); }
 #sonido { position: absolute; right: 14px; top: calc(env(safe-area-inset-top) + 14px); width: var(--toque); height: var(--toque); border: 0; border-radius: 50%; background: #1b2942; color: #f4f8ff; cursor: pointer; padding: 0; } #sonido svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; margin: auto; } #sonido .tacha, #sonido[aria-pressed=false] .onda { display: none; } #sonido[aria-pressed=false] .tacha { display: inline; }
-.ax #estilo { position: absolute; right: 14px; top: calc(env(safe-area-inset-top) + 14px + var(--toque) + 10px); padding: 0; width: var(--toque); font-size: 12px; line-height: 1.1; min-height: var(--toque); }
 #fichas p { position: absolute; margin: 0; padding: calc(6px * var(--e)) calc(14px * var(--e)); border-radius: calc(14px * var(--e)); background: #0a1220e8; transform: translateX(-50%); text-align: center; font-size: calc(16px * var(--e)); line-height: 1.3; font-weight: 600; white-space: nowrap; } #fichas b { display: block; font-size: calc(24px * var(--e)); line-height: 1.15; }
 #sin3d { position: absolute; inset: auto 20px 40%; text-align: center; font-size: 18px; }
 @media (min-width: 900px) {

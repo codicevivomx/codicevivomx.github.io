@@ -9,7 +9,7 @@
 <title>¿Quién quieres ser? · Amoxtli (prototipo)</title>
 <script type="importmap">{ "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }</script>
 <link rel="preload" href="../../pagina/fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="alumnos.glb" as="fetch" crossorigin>
+<link rel="preload" href="alumnos-textura.glb" as="fetch" crossorigin>
 <link rel="stylesheet" href="../../interfaz/fundamentos.css">
 <link rel="stylesheet" href="../../interfaz/piezas.css">
 <link rel="stylesheet" href="personajes.css">
@@ -31,7 +31,6 @@
     <div id="fichas" hidden><p id="ficha0"></p><p id="ficha1"></p></div>
     <button id="sigue" type="button" class="boton principal" hidden></button>
     <button id="sonido" type="button" aria-pressed="true" aria-label="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="tacha" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
-    <button id="estilo" type="button" class="boton sobre" hidden></button>
     <p id="sin3d" hidden>Este equipo no puede dibujar el agua en vivo. Prueba en otro celular o computadora.</p>
   </div>
   <div id="parpado" aria-hidden="true"></div>

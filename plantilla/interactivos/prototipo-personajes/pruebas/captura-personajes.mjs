@@ -1,6 +1,6 @@
 // Tiras de la historia completa, con reloj de mentiras: cada cuadro sale en su momento exacto. Con turno:
 //   CARRIL=F node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs captura-personajes "node plantilla/interactivos/prototipo-personajes/pruebas/captura-personajes.mjs <salida> <orden.json>"
-// orden.json: [{ n: "tira", w, h, movil, quieto, id, pasos: [["js", segundos, cada]] }] · Si el archivo cambia en los 50 s siguientes, corre lo nuevo sin soltar el turno (tope 8 min).
+// orden.json: [{ n: "tira", w, h, movil, quieto, id, pasos: [["js", segundos, cada]] }] · video: true, además un .mp4 a 24 por segundo (con cada = 1/24) · Si el archivo cambia en los 50 s siguientes, corre lo nuevo sin soltar el turno (tope 8 min).
 import { appendFileSync, readFileSync, writeFileSync, statSync } from "node:fs"; import { join } from "node:path"; import { spawnSync } from "node:child_process";
 import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
 const [salida, orden] = process.argv.slice(2), A = await arrancar({ raiz: process.cwd(), puerto: 8056, salida, gpu: true }), t0 = Date.now();
@@ -17,6 +17,7 @@ async function una(T) {
       if (T.vivo) { await A.w(dura * 1000); writeFileSync(join(salida, `${T.n}-${String(i++).padStart(3, "0")}.jpg`), await foto()); continue; }
       for (let k = 0; k < n; k++) { const m = Math.max(1, Math.round(cada * 48)); await A.evalua(`(async()=>{for(let j=0;j<${m};j++){__reloj(${cada * 1000 / m});if(j%6==5)await new Promise(r=>setTimeout(r));}await new Promise(r=>setTimeout(r));return 1})()`); writeFileSync(join(salida, `${T.n}-${String(i++).padStart(3, "0")}.jpg`), await foto()); }
     }
+    if (T.video) spawnSync("ffmpeg", ["-v", "error", "-y", "-framerate", "24", "-i", join(salida, `${T.n}-%03d.jpg`), "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-crf", "19", "-preset", "fast", "-pix_fmt", "yuv420p", join(salida, `${T.n}.mp4`)]);
     if (i > 1 && T.col) spawnSync("ffmpeg", ["-v", "error", "-y", "-framerate", "1", "-i", join(salida, `${T.n}-%03d.jpg`), "-vf", `scale=${T.mini || 240}:-1,tile=${T.col}x${Math.ceil(i / T.col)}`, "-frames:v", "1", join(salida, `${T.n}.png`)]);
     dice(T.n, i, "cuadros", JSON.stringify(info), await A.evalua("JSON.stringify(__perso.ver())"));
   } catch (e) { dice(T.n, "FALLA", e.message.slice(0, 700)); }

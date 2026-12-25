@@ -1,7 +1,8 @@
 // Fotos de la comparación de texturas (aspectos.html). Con turno:
 //   CARRIL=F node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs captura-aspectos "node plantilla/interactivos/prototipo-personajes/pruebas/captura-aspectos.mjs <salida> <orden.json>"
-// orden.json: [{ n, w, h, dpr, consulta, gira, recorta: [x, y, ancho, alto], video: segundos }] · video: un .mp4 cuadro por cuadro (24 por segundo) en vez de foto · Si el archivo cambia en los 90 s siguientes, repite sin soltar el turno (tope 9 min).
-import { appendFileSync, readFileSync, statSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { spawn } from "node:child_process";
+// orden.json: [{ n, w, h, dpr, consulta, gira, recorta: [x, y, ancho, alto], video: segundos }] · video: un .mp4 cuadro por cuadro (24 por segundo) en vez de foto · Si el archivo cambia en los 90 s siguientes, repite sin soltar el turno (tope 6 min).
+// Si en <salida> hay un despues.json { salida, orden }, al acabar corre captura-personajes.mjs con eso, en el mismo turno.
+import { appendFileSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { spawn, spawnSync } from "node:child_process";
 import { arrancar } from "../../../modelos/kit-instrumentos/fuentes/probador.mjs";
 const [salida, orden] = process.argv.slice(2), A = await arrancar({ raiz: process.cwd(), puerto: 8056, salida, gpu: true }), t0 = Date.now(), dice = (...x) => { console.log(...x); appendFileSync(join(salida, "registro.txt"), x.join(" ") + "\n"); };
 async function una(T) {
@@ -16,5 +17,5 @@ async function una(T) {
   } catch (e) { dice(T.n, "FALLA", e.message.slice(0, 500)); }
   if (A.consola.length) dice("  consola:", [...new Set(A.consola)].slice(0, 5).join(" | ").slice(0, 2600));
 }
-let visto = 0, ocioso = Date.now(); while (Date.now() - t0 < 540000 && Date.now() - ocioso < 90000) { const m = statSync(orden).mtimeMs; if (m !== visto) { visto = m; let L = []; try { L = JSON.parse(readFileSync(orden, "utf8")); } catch { dice("orden mal escrita"); } for (const T of L) await una(T); dice("LISTO", new Date().toTimeString().slice(0, 8)); ocioso = Date.now(); if (!L.length) break; } await A.w(500); }
-await A.cerrar?.(); process.exit(0);
+let visto = 0, ocioso = Date.now(); while (Date.now() - t0 < 360000 && Date.now() - ocioso < 90000) { const m = statSync(orden).mtimeMs; if (m !== visto) { visto = m; let L = []; try { L = JSON.parse(readFileSync(orden, "utf8")); } catch { dice("orden mal escrita"); } for (const T of L) await una(T); dice("LISTO", new Date().toTimeString().slice(0, 8)); ocioso = Date.now(); if (!L.length) break; } await A.w(500); }
+await A.cerrar?.(); const sigue = join(salida, "despues.json"); if (existsSync(sigue)) { const s = JSON.parse(readFileSync(sigue, "utf8")); spawnSync(process.execPath, [new URL("captura-personajes.mjs", import.meta.url).pathname.replace(/^\/(?=\w:)/, ""), s.salida, s.orden], { stdio: "inherit" }); } process.exit(0);
