@@ -31,7 +31,7 @@ export function crearModelo(celulas) {
 export function medidas(c, sal = new Float32Array(16)) {
   const T = c.d.t, n = T.length - 1, ar = Math.max(T[n][0], c.ve); let i = 0; while (i < n - 1 && T[i + 1][0] > ar) i++;
   const f = Math.min(1, Math.max(0, (T[i][0] - ar) / (T[i][0] - T[i + 1][0]))), e = (j) => T[i][j] + f * (T[i + 1][j] - T[i][j]), G = [T[0][1], T[0][2], T[0][3], T[0][4]];
-  const E = [e(1), e(2), e(3), e(4)], O = G.map((g, j) => g + 0.45 * (E[j] - g));
+  const E = [e(1), e(2), e(3), e(4)], O = G.map((g, j) => g + 0.6 * (E[j] - g));
   sal.set([0.8 * (i + f) / n, Math.min(1, (1 - ar) * 25), Math.min(1.7, ar ** -0.75), Math.min(1, (1 - ar) * 8), ...c.d.c, ...c.d.eje, ...E, ...O]);
   return sal;
 }
