@@ -242,6 +242,11 @@
   "arranque_usar": { "sujeto": "pinza", "volumen_del_vaso": 200, "nota": "fuera de Guíame: el termómetro en la pinza, arriba del vaso con 200 mL de agua de la llave" },
   "orden_guiame": ["revisar", "sujetar", "agua", "bajar", "cerca", "ojos", "leer", "cerillo", "boca", "gas", "azul", "anotar", "hervir", "concluir", "apagar", "sacar", "enfriar", "guardado"],
 
+  "coleccion": [
+    { "id": "ojos_a_nivel", "nombre": "Ojos a la altura de la columna", "pista": "Lee la temperatura con los ojos a nivel" },
+    { "id": "hervor", "nombre": "A cuánto hierve aquí", "pista": "Calienta el agua hasta que hierva y mira el termómetro" },
+    { "id": "no_sube_mas", "nombre": "Hierve y ya no sube", "pista": "Anota cada minuto hasta que hierva" }
+  ],
   "tlamatini": {
     "misterio": {
       "titulo": "¿Hasta dónde se calienta el agua?",

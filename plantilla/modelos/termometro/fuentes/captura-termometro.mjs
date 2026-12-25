@@ -4,7 +4,7 @@
 //     (por defecto %TEMP%\carril-C\termometro-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ y microscopio-demo/ (por defecto plantilla/interactivos/).
 //      La página /termometro/ siempre se sirve desde el repo; lo demás, desde SITIO.
-//      SOLO=grupo[,grupo]: arranque | toques | fisica | errores | guia | lectura | conocer | prueba | extras
+//      SOLO=grupo[,grupo]: arranque | toques | motores (Maitl, Amatl y el letrero en dos renglones) | fisica | errores | guia | lectura | conocer | prueba | extras
 // Revisa: arranque sin errores, toques reales en el 3D (bajar, sacar, servir, encender, dedo en el bulbo; la cámara no gira
 // con el dedo en un control), la física (la columna tarda, el agua hierve y se queda quieta, el hielo), cada error con su
 // consecuencia y su conteo, Guíame completa con el archivo de datos, la lectura de cerca con sus controles alternativos,
@@ -233,6 +233,39 @@ if (va("toques")) {
     const lib = await evalua("(() => { for (let y = 560; y < 700; y += 20) for (let x = 30; x < 380; x += 20) { const el = document.elementFromPoint(x, y); if (el?.tagName === 'CANVAS' && !__termometro.bajo(x, y)) return [x, y]; } return null; })()");
     await arrastrar(lib[0], lib[1], 120, 0); await w(600);
     anota("arrastrar fuera de los controles gira la cámara", cam0 !== (await cam()), { lib });
+  }
+}
+
+// ---------------------------------------------------------------- los motores: el control de Maitl, el cuaderno de Amatl y lo que no se encima
+if (va("motores")) {
+  await abrir(433, 872, true, "?captura=1&cuaderno=1"); await vista("completa");
+  await evalua("(window.__vibra = [], navigator.vibrate = (ms) => (window.__vibra.push(ms), true))");
+  const M = () => T("maitl()"), m0 = await M();
+  anota("Maitl: los controles están bien declarados, también los del mechero", m0.revisar.length === 0 && m0.mechero.revisar.length === 0, { revisar: m0.revisar, mechero: m0.mechero.revisar });
+  const p = await T('pantalla("termo")'); await puntero("abajo", p.x, p.y);
+  for (let k = 1; k <= 30; k++) { await puntero("mover", p.x, p.y + k * 12); await w(20); }
+  const m1 = await M(), a1 = await E("alto");
+  await puntero("mover", p.x, p.y + 330); await w(60); const a2 = await E("alto"); await foto("cel433-fondo.png"); await puntero("arriba", p.x, p.y + 330); await w(300);
+  anota("Maitl: topa con el fondo y al regresar el dedo sube de inmediato", m1.alto.tope === -1 && a1 === 0 && a2 > 0, { tope: m1.alto.tope, a1, a2, vibra: await evalua("JSON.stringify(window.__vibra)") });
+  await evalua("__termometro.moverAlto(10)"); anota("el botón y el dedo mueven el mismo control", Math.abs((await M()).alto.valor - 10) < 0.06 && (await E("alto")) === 10);
+  await asentar(); await evalua("__termometro.abrirOcular()"); await w(600);
+  const r = JSON.parse(await evalua("JSON.stringify(document.getElementById('campo').getBoundingClientRect())")), x = r.x + r.width * 0.25, y = r.y + r.height * 0.5;
+  for (let k = 0; k < 8 && Math.abs(await E("ojos")) > 5; k++) { const o = await E("ojos"); await arrastrar(x, y, 0, Math.sign(o) * Math.min(80, Math.abs(o) * (r.height * 0.4 / 120))); }
+  await w(500); anota("los ojos encajan a nivel al soltar cerca", (await E("ojos")) === 0, { ojos: await E("ojos") }); await foto("cel433-a-nivel.png");
+  await escribir("lectura"); await w(700); await evalua("__termometro.cerrarOcular()"); await evalua("__termometro.mechero(true)");
+  for (let k = 0; k < 11; k++) { await asentar(); await escribir("lectura", "anotar"); await minutos(1); }
+  await asentar(); await w(900); await foto("cel433-hierve.png"); await evalua("__termometro.elegir('se_queda_igual')"); await w(900);
+  const pags = await evalua("__termometro.cuaderno().paginas().then((l) => JSON.stringify(l.map((q) => ({ h: q.hallazgo || null, t: q.titulo, foto: !!q.imagen, d: q.datos }))))").then(JSON.parse);
+  anota("Amatl: quedan los tres descubrimientos, con su imagen y lo que leyó el alumno", ["ojos_a_nivel", "hervor", "no_sube_mas"].every((h) => pags.some((q) => q.h === h && q.foto && q.d.length)), { pags });
+  await evalua("__termometro.elegir('se_queda_igual')"); await w(400); anota("la curva no se guarda dos veces", (await evalua("__termometro.cuaderno().paginas().then((l) => l.length)")) === pags.length);
+  await evalua("__termometro.cuaderno().abrir()"); await w(900); await foto("cel433-cuaderno.png"); await evalua("document.querySelector('.cv-amatl-cuerpo').scrollTo(0, 420)"); await w(300); await foto("cel433-cuaderno-2.png"); await evalua("document.querySelector('dialog.cv-amatl')?.close()");
+  // el letrero de estado en dos renglones no encima «Controles alternativos» en las vistas (lo vio D a 412 px)
+  for (const [an, al] of [[360, 800], [412, 915], [433, 872]]) {
+    await abrir(an, al, true); await vista("completa");
+    await evalua("document.getElementById('estado').textContent = 'En la pinza, fuera del agua · marca 23.0 °C · min 12'"); await w(500);
+    const c = JSON.parse(await evalua("JSON.stringify([['alt', '#alternativos summary'], ['vis', '#vistas'], ['est', '#estado']].map(([n, s]) => { const q = document.querySelector(s).getBoundingClientRect(); return [n, Math.round(q.left), Math.round(q.top), Math.round(q.right), Math.round(q.bottom)]; }))"));
+    const libre = (/** @type {any[]} */ q, /** @type {any[]} */ s) => q[1] >= s[3] || s[1] >= q[3] || q[2] >= s[4] || s[2] >= q[4];
+    anota(`«Controles alternativos», las vistas y el letrero no se enciman [${an}]`, libre(c[0], c[1]) && libre(c[0], c[2]) && libre(c[1], c[2]), { c }); await foto(`cel${an}-letrero.png`);
   }
 }
 

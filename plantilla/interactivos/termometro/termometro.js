@@ -37,6 +37,12 @@ import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearQuemador, INICIAL as MECHERO0, texturaSuave } from "../mechero/quemador.js";
 import { conGas } from "../mechero/valores.js";
+import { crearMandos } from "../mechero/mandos.js";
+import { crearHallazgos } from "../mechero/hallazgos.js";
+import { leerTacto } from "../kit/tacto.js";
+import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
+import datosTacto from "./tacto.json" with { type: "json" };
+import { hojaCurva, hojaLectura } from "./hoja.js";
 // estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
 const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
 function grosorDe(o, propios) {
@@ -281,6 +287,7 @@ function prepararModelos(gs) {
   // el mechero como el de verdad (../mechero/quemador.js): llave, collarín, cerillo, flamas y sus errores
   const cajaT = cajaPropia(partes.soporte_tela), obstaculo = { y: cajaT.min.y, tela: cajaT.max.y };   // la flama topa con la tela del anillo
   MQ = crearQuemador({ partes, escena, camara, lienzo: renderer.domElement, contenedor: $("escena"), aviso, cambio, activo: () => E.modo === "normal", obstaculo: () => obstaculo });
+  prepararMandos();
 }
 
 // el agua: burbujas en tres etapas, vapor, menisco y superficie; el hollín y las grietas del vaso
@@ -414,7 +421,7 @@ function actualizarModelo(t) {
   liquido.scale.y = Math.max(0.001, (nivelY(E.volumen_del_vaso) - NIVEL[0][1]) / (liquidoTope - NIVEL[0][1]));
   const sup = pisoVaso + aguaMm() * MM;
   // el mechero (palanca, collarín, flamas, cerillo, gas) y el agua (burbujas, vapor, menisco)
-  MQ.dibujar(t);
+  MQ.dibujar(t); GIROS.pintar(partes);
   actualizarAgua(t, sup);
   hielos.forEach((h, i) => { h.visible = E.hielo > 0 && E.volumen_del_vaso > 0 && i < Math.ceil(E.hielo / 0.75); h.position.set(h.userData.x, sup - 0.003, h.userData.z); });
 }
@@ -525,17 +532,24 @@ function revisarErrores(s, alResponder = false) {
 
 // ---------------------------------------------------------------- reglas (lo que la mano cambia)
 function tocoAlgo() { E.respondio = false; E.anotando = false; cambio(); }
-function moverAlto(mm, soltar = false) {
-  if (E.sujeto !== "pinza") return;
-  const v = +limitar(mm, 0, ALTO_MAX).toFixed(1);
+// Maitl (kit/maitl-controles.js, tacto.json): la altura en la pinza y los ojos. El dedo, los botones y el teclado mueven el mismo control; los
+// topes y su vibración los pone Maitl. Lo demás (un reto, el Guíame, los ojos que bajan solos) cambia E: antes de mover, el control lo toma de ahí.
+const vibraMano = limitarVibracion(vibrar);
+let alDia = false;
+const CT = crearControles(leerTacto(datosTacto).controles, {
+  alCambiar(id, v) { if (!alDia) (id === "alto" ? ponerAlto : ponerOjos)(v); },
+  alTope(id, lado) { if (id === "alto" && lado < 0) S.suena("pinza.abajo", { fuerza: 0.8 }); if (id === "alto") vibraMano(VIBRA.tope); },
+});
+function control(id) { if (Math.abs(E[id] - CT.valor(id)) > 0.06) { alDia = true; CT.poner(id, E[id], { motivo: "reinicio" }); alDia = false; } return CT; }      // E va redondeado a décimas
+function ponerAlto(mm) {
+  const v = +mm.toFixed(1), i0 = inmersion();
   if (v === E.alto) return;
   if (Math.floor(v / 5) !== Math.floor(E.alto / 5)) S.suena("pinza.diente", { fuerza: 0.3 });
-  if (v === 0 && E.alto > 0) { S.suena("pinza.abajo", { fuerza: 0.8 }); vibrar(15); }
-  const i0 = inmersion();
   E.alto = v; tocoAlgo();
   if (i0 <= 0 && inmersion() > 0) S.suena("termometro.sumerge", { fuerza: 0.4 });   // el bulbo entra al agua
-  if (soltar) cambio();
 }
+function ponerOjos(mm) { E.ojosMeta = null; E.ojos = Math.round(mm * 10) / 10; tocoAlgo(); }
+function moverAlto(mm) { if (E.sujeto === "pinza") control("alto").poner("alto", mm); }
 function sujetar() {                               // tocar el termómetro: estuche → pinza → mano → pinza; fuera del agua → estuche
   if (traslado || rodar) return;
   if (E.sujeto === "mesa") { E.guardado = false; E.en_la_orilla = false; E.alto = ALTO_MAX; trasladar("pinza"); }
@@ -568,14 +582,14 @@ function servir(mL = 50, temp = AGUA_LLAVE) {
 function llenar(tipo) {                            // la lista «Vaso»: vaciar, o 200 mL de la llave, tibia o con hielo
   if (hayFlama()) { aviso("Apaga el mechero antes de cambiar el agua."); return; }
   E.vaso_estrellado = false; E.hollin = false; tHollin = 0;   // cambiar el agua es poner un vaso limpio
-  E.anotaciones = []; E.minAnotado = -1; E.minuto = 0; E.lecturas_anotadas = 0; E.lecturas_en_ebullicion = 0;
+  curvaGuardada = false; E.anotaciones = []; E.minAnotado = -1; E.minuto = 0; E.lecturas_anotadas = 0; E.lecturas_en_ebullicion = 0;
   if (tipo === "vaciar") { E.volumen_del_vaso = 0; E.hielo = 0; E.temperatura_del_agua = E.ambiente; }
   else { E.volumen_del_vaso = 200; E.temperatura_del_agua = TEMPS[tipo]; E.hielo = tipo === "hielo" ? 3 : 0; }
   S.suena("vaso.cambia"); tocoAlgo();
 }
 // «Controles alternativos» (y pruebas): encender completo (cerillo, gas y aire → azul) o apagar; con la mano se hace en el 3D
 function mechero(v = !E.encendido) { MQ.mechero(v); sincronizarMechero(); tocoAlgo(); }
-function moverOjos(d) { E.ojosMeta = null; E.ojos = limitar(Math.round((E.ojos + d) * 10) / 10, -120, 120); tocoAlgo(); }
+function moverOjos(d) { E.ojosMeta = null; control("ojos").poner("ojos", E.ojos + d); }
 
 // la respuesta escrita: «leer» (Guíame, retos) o «anotar» (la tabla por minuto)
 const RESP = { modo: "leer" };
@@ -612,7 +626,7 @@ function responder(texto) {
       else aviso("Anotado, pero no coincide con la columna (± 1 °C): esa no cuenta. Revisa la raya de la punta.");
     }
   } else if (cerca > 0.5) { aviso("No coincide con la columna: lee el número de abajo y cuenta las rayas hasta la punta."); E.respondio = false; }
-  else aviso(`¡Bien! Marca ${v.toFixed(1)} °C.`);
+  else { aviso(`¡Bien! Marca ${v.toFixed(1)} °C.`); leyoBien(s, v); }
   cambio();
   return true;
 }
@@ -645,11 +659,23 @@ function empezarDe(arr) {
 }
 function sincronizarMechero() { if (MQ) for (const k of Object.keys(MECHERO0)) E[k] = MQ.Q[k]; }
 // Tlamatini (misterio y predicciones) y Amatl (cuaderno): docs/amatl-tlamatini.md
-let T = null, C = null;
+let T = null, C = null, hallar = null, curvaGuardada = false;
+// en las capturas de la prueba no se guarda solo: su aviso taparía los que ella revisa. «&cuaderno=1» lo prende
+const GUARDA = !CAPTURA || new URLSearchParams(location.search).has("cuaderno");
+const grados = (v) => `${v.toFixed(1)} °C`;
+/** el alumno leyó bien: la primera vez queda como descubrimiento */
+function leyoBien(s, v) { if (GUARDA && s.ojos_a_nivel) C.hallazgo("ojos_a_nivel", { imagen: hojaLectura(s.lectura), alt: `La columna marca ${grados(s.lectura)}, vista a la altura de su punta`, datos: [["Leíste", grados(v)], ["Marcaba", grados(s.lectura)]] }); }
+/** al concluir: su curva, con lo que él anotó, y qué pasó al hervir */
+function guardarCurva() {
+  const p = E.anotaciones; if (!GUARDA || curvaGuardada || p.length < 5) return; curvaGuardada = true;
+  const h = p.at(-1).t; C.hallazgo("no_sube_mas", { imagen: hojaCurva(p, h), alt: `Curva de ${p.length} lecturas: empieza en ${grados(p[0].t)} y se queda en ${grados(h)} al hervir`,
+    datos: [["Empezó en", grados(p[0].t)], ["Al hervir", grados(h)], ["Lecturas", String(p.length)]] });
+}
 function prepararMotores() {
   C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica
   T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "termometro", cambio,
     alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
+  hallar = GUARDA ? crearHallazgos({ C, lienzo: renderer.domElement, alt: "El vaso hirviendo con el termómetro dentro", reglas: { hervor: [(s) => s.hirviendo && s.bulbo_dentro && s.estable, (s) => [["Marcó", grados(s.lectura)], ["Minuto", String(Math.floor(E.minuto))]]] } }) : null;
 }
 const misterio = () => T.misterio({ alInvestigar: () => abrirGuia(true) });
 function prepararKit() {
@@ -705,6 +731,7 @@ function prepararKit() {
 }
 function elegir(o) {
   E.respuesta = o;
+  if (o === "se_queda_igual") guardarCurva();
   aviso(o === "se_queda_igual" ? "Así es: mientras hierve, el calor se usa en volver vapor el agua y la temperatura no sube." : "Mira tu tabla: los últimos puntos, ¿siguen subiendo?");
   cambio();
 }
@@ -878,16 +905,31 @@ function pxPorMm() {                              // cuántos px de pantalla sub
   const a = aPantalla(raizT.getWorldPosition(new THREE.Vector3())), b = aPantalla(raizT.localToWorld(new THREE.Vector3(0, 0.1, 0)));
   return Math.max(0.2, Math.hypot(b.x - a.x, b.y - a.y) / 100);
 }
-let gesto = null;
+let gesto = null, GIROS = null;
+// la llave y el collarín, con los mandos de Maitl del mechero (mechero/mandos.js). El collarín se gira por enfrente: su eje queda 45 px arriba de
+// donde se toca, así que sirve igual jalarlo de lado que darle la vuelta en arco
+function anguloLlave(ev) {
+  const piv = partes.mechero_llave_palanca.getWorldPosition(new THREE.Vector3()), c = aPantalla(piv), donde = new THREE.Vector3();
+  if (Math.hypot(ev.clientX - c.x, ev.clientY - c.y) < 12) return null;
+  rayo(ev); return rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -piv.y), donde) ? THREE.MathUtils.radToDeg(Math.atan2(donde.z - piv.z, donde.x - piv.x)) : null;
+}
+const prepararMandos = () => { GIROS = crearMandos({ MQ: () => MQ, anguloLlave, centroCollarin: () => { const c = aPantalla(partes.mechero_collarin.getWorldPosition(new THREE.Vector3())); return { x: c.x, y: c.y - 45 }; } }); };
+function sueltaMando(g) {
+  if (g.mando) { g.mando.soltar(); MQ.asentarLlave(); }      // la llave casi cerrada cae a 0 (si no, «apagar» no se cumplía)
+  if (g.mech) MQ.soltar();
+  if (g.y !== undefined) CT.soltar("alto");
+}
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
     if (E.modo !== "normal" || gesto) return;
     const h = E.conocer ? null : bajoElDedo(ev);
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId }; return; }
-    gesto = { ...h, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, movio: false, alto0: E.alto, ppm: h.control === "termo" ? pxPorMm() : 1, t0: performance.now() };
+    gesto = { ...h, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, movio: false, ppm: h.control === "termo" ? pxPorMm() : 1, t0: performance.now() };
     // la palanca del gas, el collarín y el cerillo encendido se arrastran (quemador.js)
-    if (h.control === "gas" || h.control === "aire" || h.control === "cerillo") gesto.mech = MQ.empezar(h.control, ev);
+    if (h.control === "gas" || h.control === "aire") { gesto.mando = GIROS[h.control]; gesto.mando.tomar(ev); }
+    else if (h.control === "cerillo") gesto.mech = MQ.empezar(h.control, ev);
+    else if (h.control === "termo" && E.sujeto === "pinza") { gesto.y = ev.clientY; control("alto").tomar("alto"); }
     if (h.bulbo && inmersion() < 14 && !traslado) { E.dedo_en_bulbo = true; }
     controles.enabled = false;
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
@@ -897,14 +939,15 @@ function conectarToques() {
     if (!gesto || gesto.conocer || ev.pointerId !== gesto.id) return;
     if (!gesto.movio && Math.hypot(ev.clientX - gesto.x0, ev.clientY - gesto.y0) > 6) { gesto.movio = true; if (E.sujeto === "pinza") E.dedo_en_bulbo = false; }
     if (!gesto.movio) return;
-    if (gesto.control === "termo" && E.sujeto === "pinza") moverAlto(gesto.alto0 - (ev.clientY - gesto.y0) / gesto.ppm);
+    if (gesto.control === "termo" && E.sujeto === "pinza" && gesto.y !== undefined) { CT.empujar("alto", (gesto.y - ev.clientY) / gesto.ppm); gesto.y = ev.clientY; }
+    if (gesto.mando) { gesto.mando.mover(ev); tocoAlgo(); }
     if (gesto.mech) { MQ.mover(ev); tocoAlgo(); }
   });
   const soltar = (ev) => {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto; gesto = null; controles.enabled = true;
     const tenia = E.dedo_en_bulbo; E.dedo_en_bulbo = false; cambio();
-    if (g.mech) { MQ.soltar(); MQ.asentarLlave(); }   // la llave casi cerrada cae a 0 (si no, «apagar» no se cumplía)
+    sueltaMando(g);
     if (g.movio || Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
     if (g.conocer) { const p = parteEn(ev); if (p && E.conocer) ficha(p); return; }
     if (tenia && performance.now() - g.t0 > 450) return;   // dedo sostenido en el bulbo: no era un toque
@@ -916,7 +959,7 @@ function conectarToques() {
     else if (MQ.tocarPieza(g.control)) tocoAlgo();
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { if (gesto.mech) MQ.soltar(); gesto = null; E.dedo_en_bulbo = false; controles.enabled = true; cambio(); } });
+  el.addEventListener("pointercancel", (ev) => { if (gesto && ev.pointerId === gesto.id) { sueltaMando(gesto); gesto = null; E.dedo_en_bulbo = false; controles.enabled = true; cambio(); } });
 }
 
 // ---------------------------------------------------------------- lectura de cerca (2D)
@@ -944,15 +987,14 @@ function conectarCampo() {                      // arrastrar arriba o abajo en e
   let g = null;
   CAMPO_EL.addEventListener("pointerdown", (ev) => {
     if (!geoCampo) return;
-    g = { id: ev.pointerId, y: ev.clientY };
+    g = { id: ev.pointerId, y: ev.clientY }; E.ojosMeta = null; control("ojos").tomar("ojos");
     try { CAMPO_EL.setPointerCapture(ev.pointerId); } catch { /* prueba */ }
   });
   CAMPO_EL.addEventListener("pointermove", (ev) => {
     if (!g || ev.pointerId !== g.id) return;
-    const d = -(ev.clientY - g.y) * geoCampo.dpr / geoCampo.ojosPx; g.y = ev.clientY;
-    moverOjos(d);
+    CT.empujar("ojos", -(ev.clientY - g.y) * geoCampo.dpr / geoCampo.ojosPx); g.y = ev.clientY;
   });
-  const fin = (ev) => { if (!g || ev.pointerId !== g.id) return; g = null; E.ojos = Math.round(E.ojos); cambio(); };
+  const fin = (ev) => { if (!g || ev.pointerId !== g.id) return; g = null; CT.soltar("ojos"); if (E.ojos !== 0 && Math.abs(E.ojos) <= 5) E.ojosMeta = 0; cambio(); };      // cerca basta: encaja a nivel
   CAMPO_EL.addEventListener("pointerup", fin); CAMPO_EL.addEventListener("pointercancel", fin);
 }
 function abrirOcular() {
@@ -1037,7 +1079,8 @@ function cuadro(t) {
   const dt = Math.min(100, t - (tAnt || t)); tAnt = t;   // tope de 100 ms: en un celular lento (menos de 20 cuadros/s) el experimento no corre más despacio
   if (CAM && E.modo === "normal") CAM.revisar(t);
   if (hirviendo()) S.suena("agua.hierve", { fuerza: 0.45 });   // la flama y el gas los lleva el mechero (quemador.js)
-  if (MQ && $("respuesta").hidden) { if (MQ.paso(dt / 1000)) sucio = true; sincronizarMechero(); }
+  if (MQ && $("respuesta").hidden) { if (MQ.paso(dt / 1000)) sucio = true; if (GIROS.paso(dt / 1000)) sucio = true; sincronizarMechero(); }
+  CT.paso(dt / 1000);
   if (calentando() && !hirviendo() && E.temperatura_del_agua > 75 && Math.random() < dt / 600) S.suena("agua.chasquea", { fuerza: 0.5 });   // antes de hervir: chasquidos suaves
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
@@ -1079,6 +1122,7 @@ function cuadro(t) {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     renderer.render(escena, camara);
+    hallar?.(s);
     CAL.cuadro(t);
     vista3d(t);
     SENAL?.colocar();
@@ -1150,7 +1194,7 @@ $("empezar").addEventListener("click", iniciar);
 document.querySelectorAll("#vistas button").forEach((b) => b.addEventListener("click", () => irA(b.dataset.vista)));
 $("b-ocular").addEventListener("click", abrirOcular);
 $("o-volver").addEventListener("click", cerrarOcular);
-$("o-nivel").addEventListener("click", () => { E.ojosMeta = null; E.ojos = 0; tocoAlgo(); });
+$("o-nivel").addEventListener("click", () => moverOjos(-E.ojos));
 $("o-anotar").addEventListener("click", () => abrirRespuesta(true, "anotar"));
 $("o-esperar").addEventListener("click", esperarMinuto);
 // controles alternativos (cerrados): lo mismo que con la mano en el 3D
@@ -1165,10 +1209,10 @@ $("foto-otra").addEventListener("click", () => { REAL.i++; abrirFoto(); });
 $("foto-cerrar").addEventListener("click", () => abrirFoto(false));
 $("b-laminilla").addEventListener("click", () => abrirCajon());
 $("cajon-cerrar").addEventListener("click", () => abrirCajon(false));
-$("t-subir").addEventListener("click", () => moverAlto(E.alto + 5, true));
-$("t-bajar").addEventListener("click", () => moverAlto(E.alto - 5, true));
+$("t-subir").addEventListener("click", () => moverAlto(E.alto + 5));
+$("t-bajar").addEventListener("click", () => moverAlto(E.alto - 5));
 document.querySelectorAll(".b-paso button").forEach((b) => b.addEventListener("click", () => {
-  if (b.dataset.ojos) moverOjos(+b.dataset.ojos * 5); else moverAlto(E.alto + +b.dataset.alto * 5, true);
+  if (b.dataset.ojos) moverOjos(+b.dataset.ojos * 5); else moverAlto(E.alto + +b.dataset.alto * 5);
 }));
 document.querySelector(".b-paso[data-control=mirar]").addEventListener("keydown", (e) => {
   if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); moverOjos(e.key === "ArrowUp" ? 5 : -5); }
@@ -1267,6 +1311,7 @@ window.__termometro = {
     const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
     return { id: g.id, c: g.control, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
   },
+  maitl: () => ({ alto: CT.estado("alto"), ojos: CT.estado("ojos"), revisar: CT.revisar(), mechero: GIROS?.maitl() }),
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo, mq: () => MQ,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
