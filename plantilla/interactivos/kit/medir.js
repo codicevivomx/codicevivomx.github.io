@@ -12,7 +12,8 @@
   function parte() {
     let p = document.getElementById("paso-num"), g = p && /** @type {HTMLElement} */ (p).offsetParent ? (p.textContent || "").trim() : "";
     let j = document.querySelector(".minijuego:not([hidden]) h2, .mj:not([hidden]) h2"), d = document.querySelector("dialog[open] h2, dialog[open] h1");
-    return titulo + (g ? " · " + g : "") + (j ? " · minijuego" : "") + (d ? " · " + (d.textContent || "").trim().slice(0, 22) : "");
+    let q = titulo; try { if (typeof window.__parte === "function") q = String(window.__parte() || titulo).slice(0, 40); } catch { /* se queda el título */ }      // una página larga dice en qué sección vas
+    return q + (g ? " · " + g : "") + (j ? " · minijuego" : "") + (d ? " · " + (d.textContent || "").trim().slice(0, 22) : "");
   }
   function lienzo() { let m = null, l = document.querySelectorAll("canvas"); for (let i = 0; i < l.length; i++) if (l[i].offsetParent && (!m || l[i].width * l[i].height > m.width * m.height)) m = l[i]; return m; }
   function queTarjeta() {
