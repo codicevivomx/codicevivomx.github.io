@@ -3,10 +3,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 const aqui = (r) => new URL("../" + r, import.meta.url); let t = readFileSync(aqui("../pagina/index.html"), "utf8").replace(/\r\n/g, "\n");
 const pon = (a, b) => { if (t.split(a).length !== 2) throw new Error("La portada cambió y ya no se encuentra: " + a); t = t.replace(a, () => b); };
-pon('<meta charset="utf-8">', '<meta charset="utf-8">\n<!-- Escrito por muestra/fuentes/arma.mjs: no lo edites a mano -->\n<meta name="robots" content="noindex">\n<base href="../pagina/">');
+pon('<meta charset="utf-8">', '<meta charset="utf-8">\n<!-- Escrito por muestra/fuentes/arma.mjs: no lo edites a mano -->\n<meta name="robots" content="noindex">\n<base href="../pagina/">\n<script src="../interactivos/kit/arranque.js" data-solo-panel></script>');      // va primero: ahí vive el ritmo de todas las piezas (tope de 60 cuadros, ?medir)
 pon("<title>Amoxtli · Laboratorio de ciencias</title>", "<title>Amoxtli · Muestra</title>");
 pon('<link rel="stylesheet" href="pagina.css">', '<link rel="stylesheet" href="pagina.css">\n<link rel="stylesheet" href="../muestra/muestra.css">');
-pon("</main>\n", "</main>\n" + readFileSync(aqui("partes.html"), "utf8").replace(/\r\n/g, "\n"));
+pon('<link rel="modulepreload" href="armado/pagina.js">', '<link rel="modulepreload" href="armado/pagina.js">\n<link rel="modulepreload" href="../muestra/muestra.js">'); pon("</main>\n", "</main>\n" + readFileSync(aqui("partes.html"), "utf8").replace(/\r\n/g, "\n"));
 // los botones de la portada no salen de la muestra, ni aunque se toquen antes de que baje muestra.js, ni en otra pestaña
 for (const [de, a, veces] of [["../interactivos/microscopio-demo/", "microscopio", 1], ["../interactivos/mechero/", "mechero", 1], ["../../historia/tenochtitlan/pagina/", "templo", 2], ["../biblioteca/", "laboratorio", 1]]) { const q = `href="${de}"`, n = t.split(q).length - 1; if (n !== veces) throw new Error(`La portada cambió: «${de}» sale ${n} veces`); t = t.replaceAll(q, () => `href="../muestra/#${a}"`); }
 pon("<body>", `<body>

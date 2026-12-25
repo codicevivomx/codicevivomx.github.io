@@ -13,20 +13,31 @@
 
 .acto { position: relative; z-index: 2; margin-top: calc(-100lvh - var(--funde)); height: calc(100lvh + 3 * var(--funde)); pointer-events: none; } .acto.pasos { height: calc(100lvh + 2 * var(--funde) + var(--pasos) * 90lvh); } .acto.ultimo { height: calc(100lvh + var(--funde)); }
 .fija { position: sticky; top: 0; height: 100lvh; overflow: hidden; opacity: var(--v, 0); transition: opacity .2s linear, visibility 0s; } .fija.lejos { visibility: hidden; transition-delay: 0s, .2s; }      /* el .2s: si un cuadro tarda, no se ve un brinco */
-.fija.tibia { position: fixed; inset: 0; visibility: visible; opacity: .004; transition: none; }
 .capa2 { position: relative; height: max(100svh, 540px); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: calc(76px + env(safe-area-inset-top)) var(--aire) max(18px, env(safe-area-inset-bottom)); color: #fff; }
 .acto video { position: absolute; transition: opacity .5s; }
 .dice h2 { font-weight: 750; font-size: clamp(32px, 9vw, 42px); line-height: 1.06; letter-spacing: -.03em; text-wrap: balance; } .dice p { margin-top: 10px; color: #dde5f0; font-size: clamp(18px, 4.6vw, 20px); line-height: 1.38; text-wrap: pretty; }
 
-/* ---------------------------------------------------------------- el tlacuache: el dibujo se funde con la noche en las cuatro orillas */
-.dibujo { left: 0; bottom: 0; width: 100%; aspect-ratio: 896 / 1230; object-fit: cover; -webkit-mask-image: linear-gradient(#0000, #000 24%, #000 80%, #0000 99%); mask-image: linear-gradient(#0000, #000 24%, #000 80%, #0000 99%); }
-.acto .boceto { align-self: center; font-size: 15px; color: #c3ccda; text-shadow: 0 1px 6px #0c1018; }
+/* ---------------------------------------------------------------- el tlacuache: cuatro pinturas que llenan la pantalla y se relevan. relato.js las mueve */
+.pinturas { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #071326; } .pinturas::after { content: ""; position: absolute; z-index: 4; inset: auto 0 0; height: 34%; background: linear-gradient(#0a101c00, #0a101ccc 78%); }
+.pintura { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: 0; visibility: hidden; transition: opacity 1.1s, visibility 0s 1.1s; will-change: transform; } .pintura.puesta { opacity: 1; visibility: visible; transition: opacity 1.1s; } .pintura img { display: block; width: 100%; height: 100%; } .pintura::before { content: ""; position: absolute; inset: -1px 0 auto; height: 20%; background: linear-gradient(#071326, #07132600); } .fuego { position: absolute; pointer-events: none; }
+.niebla { position: absolute; z-index: 3; left: -30%; width: 160%; top: 44%; height: 34%; background: radial-gradient(38% 46% at 28% 55%, #6f8fc43d, #6f8fc400), radial-gradient(30% 34% at 68% 42%, #6f8fc42e, #6f8fc400); } .niebla + .niebla { top: 58%; background: radial-gradient(34% 40% at 60% 55%, #7d9bcc33, #7d9bcc00), radial-gradient(26% 34% at 22% 60%, #7d9bcc26, #7d9bcc00); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.relato p { max-width: 11.5em; font-weight: 750; font-size: clamp(33px, 9.4vw, 46px); line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; text-shadow: 0 2px 26px #03060dd9, 0 1px 3px #03060d99; } .acto .relato > li { transition: opacity .35s, translate .7s var(--suave); } .acto .relato > li.puesto { transition: opacity .7s .45s, translate .9s .45s var(--suave); }
+.acto .boceto { align-self: center; text-align: center; font-size: 15px; line-height: 1.4; text-wrap: balance; color: #dbe3f0; text-shadow: 0 1px 6px #0c1018, 0 0 2px #0c1018; }
 
 /* ---------------------------------------------------------------- cómo funciona: la probeta llena la pantalla y arriba, una idea a la vez */
-.prueba, .dentro { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; opacity: 0; } .prueba.puesta, .dentro.puesta { opacity: 1; }
-/* mide lo mismo que la práctica cuando se abre: así, al entrar, la probeta ya está en su lugar. En un celular bajito se encoge para que la piedra no quede detrás del texto; se asoma justo abajo de él (--t) */
-.prueba { --todo: calc(100vw * 876 / 433); --alto: min(var(--todo), (100svh - 206px - env(safe-area-inset-top) - var(--todo) * .1) / .752); --pie: calc((var(--todo) - var(--alto)) * .1); --t: calc(172px + env(safe-area-inset-top) - 100svh + var(--pie) + var(--alto)); inset: auto auto calc(100lvh - 100svh + var(--pie)) 50%; width: auto; height: var(--alto); aspect-ratio: 433 / 876; translate: -50% 0;
-  -webkit-mask: linear-gradient(90deg, #0000, #0002 3%, #0009 7%, #000 12%, #000 88%, #0009 93%, #0002 97%, #0000), linear-gradient(#0000 var(--t), #0003 calc(var(--t) + 9px), #000b calc(var(--t) + 25px), #000 calc(var(--t) + 38px), #000 86%, #0000 98%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000, #0002 3%, #0009 7%, #000 12%, #000 88%, #0009 93%, #0002 97%, #0000), linear-gradient(#0000 var(--t), #0003 calc(var(--t) + 9px), #000b calc(var(--t) + 25px), #000 calc(var(--t) + 38px), #000 86%, #0000 98%); mask-composite: intersect; } .dentro { object-position: 50% 50%; -webkit-mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); }
+.dentro { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; opacity: 0; -webkit-mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); mask-image: linear-gradient(#0000 6%, #000 46%, #000 72%, #0000); } .dentro.puesta { opacity: 1; }
+.prueba { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; } .prueba canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .prueba.puesta.lista { opacity: 1; }
+/* lo que se toca: la piedra y la liga. El dedo que empieza ahí no mueve la página; el que empieza en cualquier otro lado, sí */
+.asa { position: absolute; left: 0; top: 0; z-index: 1; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; cursor: grab; will-change: transform; } .asa.tomada { cursor: grabbing; } .prueba.puesta.lista .asa { pointer-events: auto; } .asa:focus { outline: none; }
+.asa-piedra { z-index: 2; border-radius: 45%; } .asa-piedra:focus-visible { outline: 3px solid #8fd6ff; outline-offset: -6px; }
+.asa-liga { width: 0; height: 0; opacity: 0; transition: opacity .25s; } .asa-liga.ve { opacity: 1; } .prueba.puesta.lista .asa-liga:not(.ve) { pointer-events: none; }
+.asa-liga::before { content: ""; position: absolute; left: calc(-1 * var(--tubo, 90px) - 14px); width: calc(var(--tubo, 90px) + 14px + 6px + 56px * var(--e) + 14px); top: -30px; height: 60px; }
+.asa-liga b { position: absolute; left: 6px; top: calc(-22px * var(--e)); width: calc(56px * var(--e)); height: calc(44px * var(--e)); display: grid; place-items: center; border-radius: 99px; background: #ff9f1c; color: #0d1015; font-size: calc(21px * var(--e)); font-weight: 700; font-variant-numeric: tabular-nums; transition: scale .2s var(--suave); } .asa-liga.tomada b { scale: 1.12; } .asa-liga:focus-visible b { outline: 3px solid #fff; outline-offset: 2px; }
+/* hacia dónde se mueve: una flecha que se asoma tres veces cuando toca usarlo y no se ha usado */
+.asa::after { content: ""; position: absolute; opacity: 0; width: 15px; height: 15px; border: solid #ff9f1c; border-width: 4px 0 0 4px; border-radius: 2px; } .asa-liga::after { left: calc(6px + 28px * var(--e) - 9px); top: calc(-22px * var(--e) - 24px); --g: 45deg; --m: -7px; } .asa-piedra::after { left: -30px; top: 50%; width: 20px; height: 20px; border-width: 5px 0 0 5px; --g: 225deg; --m: 11px; }
+.prueba[data-paso="1"] .asa-liga:not(.usada)::after, .prueba[data-paso="2"] .asa-piedra:not(.usada)::after { opacity: 1; rotate: var(--g); animation: jala 1s 4 ease-in-out; } @keyframes jala { 50% { translate: 0 var(--m); } }
+.dice li p.dicho { color: #ffd08a; font-weight: 650; }
 #como h2 { font-size: 19px; letter-spacing: -.01em; font-weight: 650; color: #cfe0ff; }
 .tramos { display: flex; gap: 6px; margin: 10px 0 14px; } .tramos i { flex: 1; height: 4px; border-radius: 4px; background: #ffffff38; transition: background-color .4s; } .tramos i.ya { background: #fff; }
 .acto :is(ol, ul) { display: grid; margin: 0; padding: 0; list-style: none; } .acto ol > li { grid-area: 1 / 1; opacity: 0; translate: 0 10px; transition: opacity .25s, translate .45s var(--suave); } .acto ol > li.puesto { opacity: 1; translate: 0 0; transition-delay: .2s; }
@@ -70,10 +81,9 @@
 @media (min-width: 640px) and (min-aspect-ratio: 1/1) {
   :root { --barra: 0px; }      /* aquí el texto no va arriba: la práctica llena la pantalla y no queda raya */
   .acto.ax { --e: 1.05; } .acto .capa2 { padding: 0 var(--aire); justify-content: center; align-items: flex-start; height: 100svh; }
-  .dibujo { width: auto; height: 100%; -webkit-mask-image: linear-gradient(90deg, #000 62%, #0000 99%); mask-image: linear-gradient(90deg, #000 62%, #0000 99%); }
-  #curiosidad .capa2 { padding-left: calc(100lvh * .73 + 2vw); } #curiosidad .boceto { position: absolute; right: var(--aire); bottom: 22px; }
+  .relato p { max-width: min(38vw, 11.5em); font-size: clamp(30px, min(4.4vw, 9vh), 96px); } #curiosidad .boceto { position: absolute; left: var(--aire); bottom: 22px; text-align: left; }
   .dice h2 { font-size: clamp(28px, min(4.6vw, 9vh), 96px); } .dice p, .dice li p { font-size: calc(21px * var(--e)); max-width: 26em; } #como .dice { width: min(40%, 34em); } #como h2 { font-size: calc(20px * var(--e)); } .dice h3 { font-size: clamp(28px, min(4.2vw, 8.5vh), 88px); } #como .capa2 { gap: 34px; }
-  .prueba { inset: var(--barra) 0 -2px; width: 100%; translate: none; height: calc(100% - var(--barra) + 2px); aspect-ratio: auto; -webkit-mask: linear-gradient(90deg, #0000 28%, #000 46%, #000 74%, #0000 96%), linear-gradient(#0000, #000 14%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000 28%, #000 46%, #000 74%, #0000 96%), linear-gradient(#0000, #000 14%); mask-composite: intersect; } .dentro { -webkit-mask-image: linear-gradient(90deg, #0000 16%, #000 66%); mask-image: linear-gradient(90deg, #0000 16%, #000 66%); }
+  .dentro { -webkit-mask-image: linear-gradient(90deg, #0000 16%, #000 66%); mask-image: linear-gradient(90deg, #0000 16%, #000 66%); }
   #aviso-p { font-size: calc(24px * var(--e, 1)); }
   .carteles h2 { left: calc(18px + var(--toque) + 16px); font-size: calc(30px * var(--e)); } .abajo { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-bottom: 26px; } .abajo li > p:last-child, .abajo .fila p { font-size: calc(20px * var(--e)); } .tira { padding-left: 6px; } .tira button { flex-basis: calc(116px * var(--e)); height: calc(78px * var(--e)); }
   #laboratorio h3 { max-width: 10.5em; }
@@ -82,7 +92,7 @@
 }
 @media (min-width: 1700px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax, .ax:has(> #arriba) { --e: 1.4; } .acto .boceto { font-size: 20px; } } @media (min-width: 2500px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax, .ax:has(> #arriba) { --e: 1.85; } }
 /* cel: el nombre va junto al botón de regresar, para que la piedra quepa entera abajo del texto */
-@media not all and (min-width: 640px) and (min-aspect-ratio: 1/1) { #como .capa2 { padding-top: calc(20px + env(safe-area-inset-top)); } #como h2 { line-height: 24px; padding-left: 50px; } #como .tramos { margin-top: 22px; } }
+@media not all and (min-width: 640px) and (min-aspect-ratio: 1/1) { #curiosidad .capa2 { padding-top: calc(66px + env(safe-area-inset-top)); } #como .capa2 { padding-top: calc(20px + env(safe-area-inset-top)); } #como h2 { line-height: 24px; padding-left: 50px; } #como .tramos { margin-top: 22px; } }
 @media (prefers-reduced-motion: reduce) { #aviso-p::before { animation: none; } #aviso-p::after { display: none; } .acto ol > li, .acto ol > li.puesto { translate: 0 0; transition: opacity .2s; } }
 
 /* la hoja del salón sube entera, con sus esquinas redondas: nada corta el texto a la mitad */

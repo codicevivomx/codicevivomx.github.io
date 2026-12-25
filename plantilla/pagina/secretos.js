@@ -20,7 +20,7 @@ const SECRETOS = [
 export function crearSecretos({ zonas, arma, tinta }) {
   return SECRETOS.map((D, i) => {
     const Z = zonas[D.zona], caja3 = new THREE.Group(), formas = D.formas(); caja3.position.set(...D.en); caja3.rotation.y = D.giro; Z.grupo.add(caja3);
-    const pieza = arma(caja3, formas, D.zona), manta = crearManta({ n: 18, ...D.manta, giro: 0, radio: 0, piso: [-99, -98], tinta, luz: Z.luz, cuerpos: D.manta.cuerpos.map(([x, z, ax, az, alto]) => ({ x, z, ax, az, alto, escala: 1 })) });
+    const pieza = arma(caja3, formas, D.zona), manta = crearManta({ n: 18, ...D.manta, giro: 0, radio: 0, adelante: 0.01, piso: [-99, -98], tinta, luz: Z.luz, cuerpos: D.manta.cuerpos.map(([x, z, ax, az, alto]) => ({ x, z, ax, az, alto, escala: 1 })) });
     manta.tope = 0.012; manta.lejos = true; caja3.add(manta.grupo); caja3.updateWorldMatrix(true, true);      // siempre se ve de lejos: basta la malla gruesa
     const b = new THREE.Box3().setFromObject(pieza);
     return { id: D.id, especial: !!D.especial, pieza, manta, caja: b, avanzar(dt) { if (manta.lista) { manta.grupo.visible = false; return; } manta.cuadro(dt, { fuerza: 0.25, semilla: 40 + i }, !manta.alzada && manta.puesta); } };

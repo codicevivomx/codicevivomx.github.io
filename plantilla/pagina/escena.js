@@ -58,7 +58,7 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
     const raiz = new THREE.Group(); raiz.rotation.y = def.giro; raiz.visible = false; col.add(raiz);
     const manta = def.manta && crearManta({ ...def.manta, n: Q.nivel === "ligera" ? 18 : 26, radio: def.manta.radio || k.r, piso: piso(k.y), tinta: TINTA, vecinos: vecinos(def), cuerpos: def.manta.cuerpos.map((c) => ({ pieza: c.pieza, escala: 0, ...Object.fromEntries(["x", "z", "ax", "az", "alto"].map((p) => [p, c[p] * def.escala])) })) });
     if (manta) { manta.grupo.rotation.y = def.giro; col.add(manta.grupo); for (let j = 0; j < 150; j++) manta.cuadro(1 / 120, { fuerza: 0, semilla: 0 }); }
-    return { def, i, col, piedra: m, raiz, manta, piezas: null, nodos: {}, toque: -9, tronadas: 0, gesto: 0, viva: {} };
+    return { def, i, col, piedra: m, raiz, manta, corte: { value: new THREE.Vector4(0, 0, 0, 1) }, piezas: null, nodos: {}, toque: -9, tronadas: 0, gesto: 0, viva: {} };
   });
 
   // ---- modelos, uno por uno y en el orden en que salen
@@ -76,7 +76,7 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
       const alcance = new THREE.Box3().setFromObject(g), base = alcance.min.y;
       if (A.def.id === "mechero") g.add(manguera());
       g.position.y = -base; const caja = new THREE.Group(); caja.add(g); caja.scale.setScalar(A.def.escala); caja.updateMatrixWorld(true);
-      A.piezas = prepararModelo(g, A.def.piezas, perfil, { grosor: 0.0011, sueltos: A.def.sueltos });
+      A.piezas = prepararModelo(g, A.def.piezas, perfil, { grosor: 0.0011, sueltos: A.def.sueltos, asoman: A.def.manta?.asoman, corte: A.corte });
       A.piezas.forEach((P) => { A.nodos[P.n] = P; P.o.visible = false; });
       g.traverse((o) => { if (o.name && !A.nodos[o.name]) A.nodos[o.name] = { o, pos: o.position.clone() }; });
       if (A.def.id === "microscopio") A.led = materiales.led;
@@ -182,6 +182,10 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
       const e = salto.estira - hunde; A.raiz.scale.set(1 - e * 0.5, 1 + e, 1 - e * 0.5); A.raiz.position.y = salto.y;
       A.col.position.y -= hunde * 0.12;
       const llega = A.piezas[0].escala || 0; A.piedra.material.uniforms.uSombra.value.w = Math.min(1, llega) * (1 - salto.y * 9);
+      if (A.def.manta?.asoman) {      // mientras se arma, de la balanza solo se dibuja lo que la tela no alcanza; ya con la tela asentada, el resto aparece debajo
+        const c = Math.cos(A.def.giro), z = -Math.sin(A.def.giro), quita = suave((s - 1.15) / 0.35), borde = A.manta.borde + 0.006 - 0.5 * quita;
+        if (A.manta.puesta && quita < 1) A.corte.value.set(c, 0, z, -(c * A.col.position.x + z * A.col.position.z) - borde); else A.corte.value.set(0, 0, 0, 1);
+      }
       if (A.manta) {
         for (const B of A.manta.cuerpos) { const P = A.nodos[B.pieza]; B.escala = (P.escala || 0) * (1 + salto.estira * 0.4); }
         if (!A.manta.lista) A.manta.cuadro(dt, { fuerza: 0.9 * ruido(vida * 0.45, A.i) + 1.1 + rafaga * 13 * (0.6 + 0.4 * ruido(vida * 6, A.i)), semilla: A.i }, T > REPOSO && A.manta.puesta && !salto.estira);
@@ -247,9 +251,9 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
     }
   }
 
-  // ---- cámara y tamaño. fino: menos de 1 si el equipo dibuja por software y no alcanza (si lo lento son las cuentas, bajar resolución no ayuda)
+  // ---- cámara y tamaño. fino: menos de 1 si el equipo no alcanza. Con menos de 45 cuadros por segundo durante 2 segundos baja la nitidez y luego la calidad, sin avisar, y nunca vuelve a subir sola (si lo lento son las cuentas, menos nitidez no ayuda)
   let marcos = null, fino = 1; const vista = { x: 0, y: 0, ancho: 1, alto: 1, el: 0.24 };
-  function afinar() { if (Q.nivel !== "ligera" || Q.forzada || !Q.cps || Q.cps >= 30 || cuentas * Q.cps > 400 || fino < 0.65 || vida - afinado < 4) return; afinado = vida; fino -= 0.2; medir(); }
+  function afinar() { if (Q.forzada || !Q.cps || Q.cps >= 45) { afinado = vida; return; } if (vida - afinado < 2) return; afinado = vida; if (fino > 0.65 && cuentas * Q.cps <= 400) { fino -= 0.15; medir(); } else Q.bajar(`${Q.cps} cuadros por segundo`); }
   let afinado = 0;
   function medir() {
     if (!R) return;

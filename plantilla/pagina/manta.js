@@ -7,12 +7,13 @@ import { NACE } from "./formas.js";
 const PASO = 1 / 120, G = -9.8, HOLGURA = 0.012, JALON = 0.72;
 const VS = /* glsl */ `
 varying vec3 vN, vV; varying vec2 vUv; varying float vAlto;
-uniform float uGrosor;
+uniform float uGrosor, uAdelante;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vUv = uv; vAlto = (modelMatrix * vec4(position, 1.0)).y;
   mv.xyz += vN * uGrosor;
   gl_Position = projectionMatrix * mv;
+  vec4 cerca = projectionMatrix * vec4(mv.xy, mv.z + uAdelante, 1.0); gl_Position.z = cerca.z / cerca.w * gl_Position.w;      // se dibuja donde está, pero gana a lo que la roza por debajo
 }`;
 const FS = /* glsl */ `
 varying vec3 vN, vV; varying vec2 vUv; varying float vAlto;
@@ -36,7 +37,7 @@ void main() {
 }`;
 
 /** alto: desde dónde cae. luz: la del cuarto. x: cuánto se corre a un lado, para que algo asome. cuerpos: [{ x, z, ax, az, alto, escala }] en metros: bloques parados en la columna; ax y az son medio ancho y medio fondo. vecinos: [{ x, z, r, y }] otras columnas. */
-export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cuerpos, vecinos = [], radio, giro = 0.35, piso, tinta, alto = 0, luz = { value: new THREE.Color(1, 1, 1) } }) {
+export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cuerpos, vecinos = [], radio, giro = 0.35, piso, tinta, alto = 0, adelante = 0, luz = { value: new THREE.Color(1, 1, 1) } }) {
   const N = n * n, P = new Float32Array(N * 3), A = new Float32Array(N * 3), dx = lado / (n - 1), dz = fondo / (n - 1), hilos = [];
   const cg = Math.cos(giro), sg = Math.sin(giro);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -60,8 +61,8 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
   geo.setAttribute("position", new THREE.BufferAttribute(D, 3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage));
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(fino);
-  const mat = (grosor, side) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side, transparent: true,
-    uniforms: { uColor: { value: new THREE.Color(color) }, uSol: uSolVista, uTinta: { value: new THREE.Color(tinta) }, uGrosor: { value: grosor }, uLuz: luz, uPiso: { value: new THREE.Vector2(...piso) }, uLado: { value: new THREE.Vector2(lado, fondo) } } });
+  const uAdelante = { value: adelante }; const mat = (grosor, side) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side, transparent: true,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uSol: uSolVista, uTinta: { value: new THREE.Color(tinta) }, uGrosor: { value: grosor }, uAdelante, uLuz: luz, uPiso: { value: new THREE.Vector2(...piso) }, uLado: { value: new THREE.Vector2(lado, fondo) } } });
   const malla = new THREE.Mesh(geo, mat(0, THREE.DoubleSide)), filo = new THREE.Mesh(geo, mat(0.0016, THREE.BackSide));
   malla.frustumCulled = filo.frustumCulled = false; malla.renderOrder = 2; filo.renderOrder = 1;
   const grupo = new THREE.Group(); grupo.add(filo, malla);
@@ -150,13 +151,15 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
     set lejos(si) { const i = si ? grueso : fino; if (geo.index !== i) geo.setIndex(i); },
     set tope(y) { if (y !== tope && Math.max(y, tope) > bajo - 0.004) despertar(); tope = y; },                                  // la repisa del salón: la tela descansa ahí
     get puesta() { return !tiron; },
-    get asoma() { return !!tiron && tiron.t > 0.12; },          // ya se levantó: se puede ver lo de abajo
+    get borde() { let x = -Infinity; for (let j = centro - 3; j <= centro + 3; j++) x = Math.max(x, P[(j * n + n - 1) * 3]); return x; },      // hasta dónde llega de ese lado, en medio
+
+    get asoma() { return !!tiron && tiron.t > 0.2; },          // ya se levantó: se puede ver lo de abajo
     get alzada() { return !!alza; },
     /** Se levanta un poco del frente, se asoma lo de abajo y vuelve a caer. */
     asomar(sube) { if (alza || tiron) return; despertar(); alza = { t: 0, sube, de: orilla.flatMap((k) => [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]]) }; },
     get lista() { return !!tiron && tiron.t > 2; },             // ya cayó: se puede quitar
     get dormida() { return duerme; },
-    jalar(ladoX, tira = -0.1) { despertar(); if (!tiron) tiron = { t: 0, lado: ladoX, tira, de: agarre.flatMap((k) => [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]]) }; },
+    jalar(ladoX, tira = -0.1) { despertar(); uAdelante.value = Math.max(adelante, 0.045); if (!tiron) tiron = { t: 0, lado: ladoX, tira, de: agarre.flatMap((k) => [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]]) }; },
     /** reposo: ya nadie la mueve. Se asienta, se queda quieta de verdad y solo de vez en cuando le llega una brisa. */
     cuadro(dt, viento, reposo = false) {
       if (!reposo) { if (duerme) despertar(); calma = 0; }

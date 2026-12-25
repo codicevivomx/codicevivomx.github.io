@@ -8,8 +8,112 @@
 //      alumno toca «Empezar» en ese rato, el toque se recuerda: se enseña ya la pantalla del instrumento (título y controles)
 //      y se le entrega al código en cuanto llega. Mientras baja el modelo 3D, su lugar lo ocupa la imagen de la portada
 //      (nunca una pantalla vacía); se quita sola cuando el instrumento entra (cuando «#cargando» se oculta).
+//   5. El ritmo (límites para celular de Gato, 25 dic): TODO lo que pide «requestAnimationFrame» pasa por un solo ciclo.
+//      · 60 cuadros por segundo como tope, aunque la pantalla pida 120 o 144. A cada quien le llega el tiempo de siempre:
+//        el movimiento va por tiempo, no por cuadro.
+//      · Fondos y adornos, 30: «__ritmo.adorno(f)» en vez de «requestAnimationFrame(f)»; se cancela igual.
+//      · Lo que no se ve no dibuja ni suena: dentro de un marco escondido, transparente o fuera de la pantalla se detiene
+//        (el navegador ya frena una pestaña oculta, pero no eso). Quien deba saberlo escucha «vista» en window (detail.seVe).
+//   6. La tarjeta gráfica: al quitar el marco se suelta; si el celular se la quita a la página y no vuelve en 3 s, se abre
+//      de nuevo sola (una vez cada 5 min; si no basta, queda el aviso de kit/aviso-error.js).
+//   7. «?medir» (kit/medir.js): cuadros por segundo y en qué parte vas. Sin eso no se pide ni un byte de él.
 (function () {
   "use strict";
+  var aqui = /** @type {HTMLScriptElement} */ (document.currentScript);
+  function ritmo() {
+    var real = window.requestAnimationFrame, cancela = window.cancelAnimationFrame; if (!real) return;
+    var CUADRO = 1000 / 60, ENSAYO = 40, cola = /** @type {any[]} */ ([]), corren = /** @type {any[]} */ ([]), n = 0, vuelta = 0, turno = 0, antes = 0, toca = 0, corto = 0, ve = true, avisado = true, soltada = false;
+    var ventanas = /** @type {any[]} */ ([]), miras = /** @type {any[]} */ ([]), tarjetas = /** @type {any[]} */ ([]), w = /** @type {Window} */ (window);
+    /** t: la hora de este cuadro · pantalla: ms entre cuadros que da la pantalla · tope: se está saltando cuadros · cuenta: cuadros entregados */
+    var R = window.__ritmo = { t: 0, pantalla: 0, tope: false, cuenta: 0, get seVe() { return ve; }, adorno: function (/** @type {any} */ f) { return pide(f, R.t || performance.now()); } };
+
+    function entrega(/** @type {number} */ t) {
+      R.t = t; R.cuenta++; corren = cola; cola = [];
+      for (var i = 0; i < corren.length; i++) {
+        var c = corren[i]; if (!c.f) continue;
+        if (c.desde && t - c.desde < 2 * CUADRO - 3) { cola.push(c); continue; }          // adorno: uno sí y uno no
+        try { c.f.call(window, t); } catch (e) { truena(e); }
+      }
+      corren = [];
+    }
+    function truena(/** @type {any} */ e) { setTimeout(function () { throw e; }, 0); }     // como el navegador: uno que falla no detiene a los demás
+    function late(/** @type {number} */ t) {
+      vuelta = 0;
+      // la pantalla: se cuenta el promedio de los intervalos cortos; así 75, 90, 120 y 144 se reconocen y 60 nunca se salta
+      var dt = t - antes; antes = t;
+      if (dt > 3 && dt < 60) { corto = corto ? corto + (dt - corto) * 0.25 : dt; R.pantalla = corto; R.tope = corto < 15; }
+      if (!ve) return;
+      if (R.tope) { if (t < toca - 1) { sigue(); return; } toca += CUADRO; if (toca < t || toca > t + CUADRO) toca = t + CUADRO; }
+      entrega(t); sigue();
+    }
+    function sigue() {
+      if (!cola.length) return;
+      if (ve) { if (!vuelta) vuelta = real.call(window, late); }
+      else if (!turno) { if (ENSAYO > 0) { ENSAYO--; turno = setTimeout(ensaya, 250); } else avisa(false); }
+    }
+    function pide(/** @type {any} */ f, /** @type {number} */ desde) { var id = ++n; cola.push({ id: id, f: f, desde: desde }); sigue(); return id; }
+    // escondida y recién abierta tiene ENSAYO cuadros, a 4 por segundo: así arma su primera imagen y puede decir «ya estoy lista»
+    function ensaya() { turno = 0; if (!ve) { entrega(performance.now()); sigue(); } }
+    function avisa(/** @type {boolean} */ si) { if (si === avisado) return; avisado = si; window.dispatchEvent(new CustomEvent("vista", { detail: { seVe: si } })); }
+    window.requestAnimationFrame = function (f) { return pide(f, 0); };
+    window.cancelAnimationFrame = function (id) { for (var i = 0; i < cola.length; i++) if (cola[i].id === id) { cola.splice(i, 1); return; } for (i = 0; i < corren.length; i++) if (corren[i].id === id) corren[i].f = null; };
+
+    // ---- la tarjeta gráfica
+    var perdida = 0, CLAVE = "cv-3d-reabierta";
+    window.addEventListener("webglcontextlost", function () { if (!perdida && !soltada) perdida = setInterval(vuelve, 500); falta = 6; }, true);
+    window.addEventListener("webglcontextrestored", function () { clearInterval(perdida); perdida = 0; }, true);
+    var falta = 0;
+    function vuelve() {
+      if (document.hidden || !ve || --falta > 0) return;                                  // solo cuenta el tiempo a la vista: en el iPhone se pierde al cambiar de app
+      clearInterval(perdida); perdida = 0;
+      try { if (Date.now() - +(sessionStorage.getItem(CLAVE) || 0) < 3e5) return; sessionStorage.setItem(CLAVE, String(Date.now())); } catch (e) { return; }
+      location.reload();
+    }
+
+    // ---- dentro de un marco: ¿se ve?
+    try { while (w !== w.parent && w.frameElement) { ventanas.push({ marco: w.frameElement, dentro: true }); w = w.parent; } } catch (e) { /* de otro dominio: hasta ahí se sabe */ }
+    if (!ventanas.length) return;
+    /** se pregunta al marco y a todo lo que lo contiene; a mano, porque «checkVisibility» falta en celulares de hace unos años */
+    function seVe() {
+      for (var i = 0; i < ventanas.length; i++) {
+        var m = ventanas[i].marco, v = m.ownerDocument.defaultView, r = m.getBoundingClientRect();
+        if (!v || !m.isConnected) return false;
+        if (!ventanas[i].dentro || r.width < 1 || r.height < 1 || v.getComputedStyle(m).visibility !== "visible") return false;
+        for (var x = m; x && x.nodeType === 1; x = x.parentElement) if (+v.getComputedStyle(x).opacity === 0) return false;
+      }
+      return true;
+    }
+    function mira() {
+      var si; try { si = seVe(); } catch (e) { si = true; }
+      if (si === ve) return;
+      ve = si; clearTimeout(turno); turno = 0;
+      if (ve) { ENSAYO = 0; antes = 0; avisa(true); } else { cancela.call(window, vuelta); vuelta = 0; if (ENSAYO <= 0) avisa(false); }
+      sigue();
+    }
+    ventanas.forEach(function (x) {                          // fuera de la pantalla: lo dice el navegador
+      var IO = x.marco.ownerDocument.defaultView.IntersectionObserver; if (!IO) return;
+      var o = new IO(function (/** @type {any[]} */ e) { x.dentro = e[e.length - 1].isIntersecting; mira(); }, { rootMargin: "60px" }); o.observe(x.marco); miras.push(o);
+    });
+    var reloj = setInterval(mira, 120); mira();
+    // cada lienzo 3D se anota y se suelta al quitar el marco: un celular solo aguanta unos cuantos
+    var P = window.HTMLCanvasElement.prototype, saca = P.getContext;
+    P.getContext = /** @type {any} */ (function (/** @type {string} */ tipo) {
+      var c = /** @type {any} */ (saca.apply(this, /** @type {any} */ (arguments)));
+      if (c && /webgl/.test(tipo) && tarjetas.indexOf(c) < 0) { tarjetas = tarjetas.filter(function (g) { return !g.isContextLost(); }); tarjetas.push(c); }
+      return c;
+    });
+    window.addEventListener("pagehide", function (e) {
+      if (e.persisted) return;                               // el navegador la guardó entera: puede volver
+      soltada = true; clearInterval(reloj); clearInterval(perdida); miras.forEach(function (o) { o.disconnect(); }); cola = []; ve = false; ENSAYO = 0; avisa(false);
+      tarjetas.forEach(function (g) { var x = !g.isContextLost() && g.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); }); tarjetas = [];
+    });
+  }
+  try { ritmo(); } catch (e) { console.warn("ritmo:", e); }
+  // se queda prendido mientras dure la pestaña, para seguir midiendo al pasar de una pieza a otra; «?medir=0» lo apaga
+  try {
+    var m = /[?&]medir(=0)?(&|$)/.exec(location.search); if (m) { if (m[1]) sessionStorage.removeItem("cv-medir"); else sessionStorage.setItem("cv-medir", "1"); }
+    if (sessionStorage.getItem("cv-medir")) { var g = document.createElement("script"); g.src = aqui.src.replace(/arranque\.js.*$/, "medir.js"); document.head.appendChild(g); }
+  } catch (e) { /* sin almacén: no se mide */ }
   // Panel de motores (modo técnico, docs/panel-motores.md): solo con «?panel» en la dirección. Sin eso no se pide ni un byte de él.
   // Va con el código fuente («?fuente»), que es donde se puede poner el cronómetro en la puerta de cada motor.
   if (/[?&]panel\b/.test(location.search)) {

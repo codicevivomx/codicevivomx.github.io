@@ -4,32 +4,33 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 
 | Parte | Estado |
 |---|---|
-| Portada aprobada, tal cual | **visto bueno de Gato** (25 dic) |
-| Tlacuache, la curiosidad | **visto bueno, como boceto**: el dibujo va a cambiar |
-| «Cómo funciona», con la probeta de verdad | **visto bueno**; el último paso ahora dice «Entrar a la célula» y la abre |
+| Portada aprobada | **visto bueno de Gato** (25 dic). Después: ninguna pieza atraviesa su manta y se detiene cuando no se ve; por ver en movimiento |
+| Tlacuache, cuatro escenas | pedido el 25 dic; **por aprobar**. Sigue siendo boceto |
+| «Cómo funciona», se juega ahí mismo | pedido el 25 dic; **por aprobar** |
 | Laboratorio, En camino, Para maestros | vistas en Chrome a 360, 433, PC y proyector (25 dic); **por aprobar**. Sin probar en celular real; sonido sin oír |
 
 ## Cómo está hecha
 
 - `index.html` lo escribe `fuentes/arma.mjs`: toma `../pagina/index.html` tal cual y le mete `partes.html`. **Se edita `partes.html`, no `index.html`.**
 - Un solo fondo (`#cielo`) se tiñe al bajar y los actos se funden en su lugar. Ninguna sección tiene caja de color: no hay raya.
-- «Cómo funciona» es una sola toma (`clips/probeta-cel.mp4`, `-pc.mp4`) que avanza al bajar. Se graba con `fuentes/graba-probeta.mjs`, jugando la probeta de E con un dedo. Si E cambia la pieza, se vuelve a grabar.
-- El salón de la portada se prende poco a poco al bajar (`aLaLuz`, en `../pagina/salon.js`): muebles, alumnos, vidrio y grabados nacen con la misma luz. Es el único cambio a la portada aprobada, junto con la hoja del salón, que sube entera.
-- Los fundidos tardan al menos 0.2 s: si un cuadro se traba, la luz no brinca. El dibujo del tlacuache se pinta una vez, invisible, mientras se ve la portada (`tibia`).
+- «Cómo funciona» se juega con el dedo y es solo 2D (`juego-probeta.js`): imágenes del agua, el vidrio y la piedra de verdad, una por cada altura, en `clips/piedra.bin`. Las pinta `fuentes/pinta-probeta.mjs` (con turno). Si E cambia el agua o la piedra, se corre otra vez. Lo que se toca (`.asa`) detiene a la página; todo lo demás la deja bajar. Quien no juega ve bajar la piedra sola en «Descubre por qué».
+- Regla de Gato: si algo se ve como que se toca, se toca; si es video, no pide usar el dedo.
+- El salón de la portada se prende poco a poco al bajar (`aLaLuz`, en `../pagina/salon.js`): muebles, alumnos, vidrio y grabados nacen con la misma luz. Otros cambios a la portada: la hoja del salón sube entera; la balanza no se dibuja debajo de su manta mientras se arma (`corte`, en `globo.js`); y baja sola de nitidez y luego de calidad con menos de 45 cuadros por 2 s (`afinar`, en `escena.js`).
+- Los fundidos tardan al menos 0.2 s: si un cuadro se traba, la luz no brinca.
 - Las carteleras (`.carteles`) usan lo mismo que `../laboratorio/`: sus clips, su orilla viva (`orillas.js`) y su toma sin brinco (`toma.js`). Una cartelera nueva es un `<li>` en `partes.html`; si se abre, un renglón en `PRACTICAS` (`muestra.js`).
 - De dónde viene cada práctica: probeta `40658164` (E), célula `a257a190` y canal `e000204a` (B), flama `e46ea1d7` (C). Son copias tal cual: si algo falla, se avisa a su chat y se vuelve a traer.
 - Un solo toque para entrar: la página toca por el alumno el «Empezar» de la célula y del canal, y abre directo el minijuego de la flama. Al cerrarlo se regresa a la cartelera.
 - Un solo botón de regresar: mientras la práctica enseña el suyo (salir de la célula, salir del agua), el de la página se quita (`acompaña`).
 - El botón abre la práctica completa en un marco: lo de atrás se queda hasta que la práctica ya se ve, y al regresar se vuelve al mismo lugar y el clip sigue donde iba.
-- La práctica se carga **escondida** (`prepara`) mientras se ven los pasos: la primera vez, el agua tarda más de 20 s en prepararse y su aviso tapaba un botón.
-- En celular el clip se encoge lo necesario (`--alto`) para que la piedra quepa entera entre el texto y el botón.
+- **Lo que no se ve no trabaja.** Antes de abrir una práctica solo se bajan sus archivos; hay a lo más un marco, y al salir se suelta su tarjeta gráfica. La portada se detiene cuando ya es de noche. El tope de 60, los 30 de los adornos y `?medir` son de `../interactivos/kit/arranque.js` y `medir.js` (de D, `278cd6d7`).
+- Para medir en un celular: abre la muestra con `?medir`; `?medir=0` lo apaga.
 
 - Los clips van en rango normal de video (`tv`, `bt709`). En rango completo Chrome aplasta los negros y el clip no se parece a la práctica.
-- El clip de «Cómo funciona» lleva a propósito el tono más oscuro que Gato aprobó: con el tono de la práctica se nota el recuadro contra el fondo de la página. Lo pone `TONO` en `graba-probeta.mjs`.
+- Las imágenes de «Cómo funciona» llevan a propósito el tono más oscuro que Gato aprobó: con el tono de la práctica se nota el recuadro contra el fondo.
 
-## Cambiar el dibujo del tlacuache
+## Cambiar las pinturas del tlacuache
 
-Reemplaza `clips/tlacuache.webp` y `clips/tlacuache.mp4` con el mismo nombre. Si solo hay imagen, quita `data-clip` en `partes.html` y corre `arma.mjs`. Al llegar el definitivo, quita también el letrero «Boceto». La flama del boceto traía recortes cuadrados: `fuentes/anima-tlacuache.mjs` la borró y puso una calculada.
+Reemplaza `relato/C1`–`C4` (celular, 9:16) y `P1`–`P4` (PC, 16:9) con el mismo nombre y pon en `ESCENAS` (`relato.js`) dónde está su fuego y a dónde se acerca la cámara. Los textos están en `partes.html`. Al llegar las definitivas, quita también el letrero «Boceto».
 
 ## Fuente del tlacuache
 
@@ -39,3 +40,10 @@ Reemplaza `clips/tlacuache.webp` y `clips/tlacuache.mp4` con el mismo nombre. Si
 
 - Los tres letreros de «Para maestros» y los de «En camino» son texto en `partes.html`: si cambia el catálogo, se cambian a mano.
 - «Volver» de la flama queda arriba a la derecha (así viene en `kit/minijuego.css`, de D). Ya se les pidió a D y a C pasarlo a la izquierda.
+
+## Pruebas (abren Chrome: con turno)
+
+- `pruebas/probar-escondidos.mjs`: nada escondido dibuja, un solo marco, ninguna tarjeta viva al salir. Con `mide`, cuadros por segundo de cada parte con el procesador frenado 6 veces.
+- `pruebas/probar-dedo.mjs`: jala la liga y la piedra 10 veces en 433 y 360; la página no se mueve. También ve las cuatro escenas y que su texto no quede tapado.
+- `../pagina/pruebas/probar-mantas.mjs` (sin Chrome): ninguna pieza atraviesa su manta, cuadro por cuadro.
+- Ya no se usan y siguen aquí: `clips/probeta-*`, `clips/tlacuache.*`, `fuentes/graba-probeta.mjs`, `fuentes/anima-tlacuache.mjs`.

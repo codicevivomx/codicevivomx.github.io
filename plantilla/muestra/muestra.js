@@ -4,35 +4,28 @@ import { movimientoReducido } from "../interactivos/kit/ajustes.js";
 import { pedirCierre } from "../interactivos/kit/cierre.js";
 import { crearOrilla } from "../laboratorio/orillas.js";
 import { crearToma } from "../laboratorio/toma.js";
+import { crearJuego } from "./juego-probeta.js";
+import { crearRelato } from "./relato.js";
 
 const $ = (id) => document.getElementById(id), quieto = movimientoReducido(), ancha = matchMedia("(min-width: 640px) and (min-aspect-ratio: 1/1)");
 const tope = (v) => Math.min(1, Math.max(0, v)), suave = (v) => { v = tope(v); return v * v * (3 - 2 * v); };
 const FUNDE = 70, PASO = 90;                                   // en centésimas de pantalla, como en muestra.css
-const TRAMOS = [0, 3, 6.5, 13.5, 20];                          // en qué segundo del clip empieza cada paso; los pone fuentes/graba-probeta.mjs
 const actos = [...document.querySelectorAll(".acto")].map((a) => ({ a, f: a.querySelector(".fija"), videos: [...a.querySelectorAll("video")], n: +a.style.getPropertyValue("--pasos") }));
-const [noche, agua, alba] = $("cielo").children, prueba = document.querySelector(".prueba"), dentro = document.querySelector(".dentro"), LIS = [...document.querySelectorAll("#como li")], MARCAS = [...document.querySelectorAll(".tramos i")];
+const [noche, agua, alba] = $("cielo").children, dentro = document.querySelector(".dentro"), LIS = [...document.querySelectorAll("#como li")], MARCAS = [...document.querySelectorAll(".tramos i")];
 $("arriba").innerHTML = ic("regresar"); $("regresa").innerHTML = ic("regresar");
 
 // ---- los clips se piden cuando el acto ya casi llega: lo primero que baja es la portada
-function pide(v) { let c = v.dataset.clip; if (v.dataset.pedido || !c) return; if (c.endsWith("-")) c += (v === dentro ? (ancha.matches ? "h" : "v") : ancha.matches ? "pc" : "cel") + ".mp4"; v.dataset.pedido = c; v.poster = c.replace(/mp4$/, "webp"); v.preload = "auto"; if (v !== prueba) { v.src = c; return; }
-  // esta se baja entera (menos de 1 MB): así se puede brincar a cualquier paso aunque el servidor no mande pedazos
-  const pon = (u) => { if (v.dataset.pedido !== c) return; v.src = u; if (paso >= 0) { paso = -1; pronto(); } }; if (enteros[c]) return pon(enteros[c]); fetch(c).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => pon(enteros[c] = URL.createObjectURL(b))).catch(() => pon(c)); }
-const enteros = {};
+function pide(v) { let c = v.dataset.clip; if (v.dataset.pedido || !c) return; if (c.endsWith("-")) c += (ancha.matches ? "h" : "v") + ".mp4"; v.dataset.pedido = c; v.poster = c.replace(/mp4$/, "webp"); v.preload = "auto"; v.src = c; }
 /** lo contrario de pide: un celular solo puede tener unos cuantos videos preparados a la vez. Se queda su primera imagen */
-function deja(v) { if (!v.dataset.pedido) return; delete v.dataset.pedido; v.pause(); v.removeAttribute("src"); v.load(); if (v === prueba) paso = -1; }
-ancha.addEventListener("change", () => { for (const v of [prueba, dentro]) { deja(v); v.removeAttribute("poster"); } paso = -1; mira(); });
+function deja(v) { if (!v.dataset.pedido) return; delete v.dataset.pedido; v.pause(); v.removeAttribute("src"); v.load(); }
+ancha.addEventListener("change", () => { deja(dentro); dentro.removeAttribute("poster"); mira(); });
 const anda = (v, si) => { if (!v.src) return; if (si && !quieto) v.play().catch(() => {}); else v.pause(); };
 
-// el dibujo se pinta una vez, sin que se vea, mientras está la portada: la primera vez el navegador se traba un cuarto de segundo, y pasaba a media bajada
-const tibia = ({ f, videos: [v] }) => { const va = () => { if (f.dataset.ve === "si") return; f.classList.add("tibia"); setTimeout(() => f.classList.remove("tibia"), 500); }; if (v.readyState > 2) va(); else v.addEventListener("canplay", va, { once: true }); };
+// el salón y las primeras imágenes se bajan en cuanto la portada termina de armarse, sin esperar a que se deslice: la primera vez se trababa a medio camino
+const adelanta = setInterval(() => { const P = window.__pagina; if (P) pronto(); if (!P?.completa || P.T < 10.4) return; clearInterval(adelanta); P.cargarSalon().catch(() => {}).then(() => { for (const { guion } of actos) guion?.alista?.(); }); }, 400);
 
-// el salón y los clips se bajan en cuanto la portada termina de armarse, sin esperar a que se deslice: la primera vez se trababa a medio camino
-const adelanta = setInterval(() => { const P = window.__pagina; if (P) pronto(); if (!P?.completa || P.T < 10.4) return; clearInterval(adelanta); P.cargarSalon().catch(() => {}).then(() => { pide(actos[0].videos[0]); for (const { guion } of actos) guion?.alista?.(); tibia(actos[0]); }); }, 400);
-
-// ---- los cinco pasos son una sola toma: al avanzar sigue corriendo; si se brinca, se funde
-let paso = -1, fin = 0, salto = 0, vez = 0;
-/** lleva la toma a un segundo y avisa cuando ya se ve ese cuadro */
-const lleva = (t, luego) => { const va = () => { prueba.addEventListener("seeked", luego, { once: true }); prueba.currentTime = t; }; if (prueba.readyState) va(); else prueba.addEventListener("loadedmetadata", va, { once: true }); };
+// ---- los cinco pasos: la probeta se juega ahí mismo (juego-probeta.js) y el último enseña una célula por dentro
+let paso = -1;
 // mientras se ve de qué trata una práctica solo se bajan sus archivos. Abrirla escondida la dejaba dibujando todo el recorrido y trababa el celular
 const alista = (que) => { clearTimeout(alista.t); alista.t = setTimeout(() => trae(que), 900); }, traidas = new Set(), direccion = (que) => new URL(`../interactivos/${PRACTICAS[que].ruta}/index.html`, document.baseURI).href;
 async function trae(que) {
@@ -41,18 +34,20 @@ async function trae(que) {
 }
 /** el botón dice lo que abre: los primeros pasos son de la probeta y el último, de la célula */
 function rotula(b, que, texto) { if (b.dataset.practica === que) return; b.dataset.practica = que; b.classList.add("cambia"); clearTimeout(rotula.t); rotula.t = setTimeout(() => { b.textContent = texto; b.classList.remove("cambia"); }, quieto ? 0 : 200); }
+const DICEN = LIS.map((l) => l.querySelector("p")), DECIA = DICEN.map((p) => p.textContent), A0 = actos.find((x) => x.a.id === "como"), prueba = document.querySelector(".prueba");
+const juego = crearJuego(prueba, { quieto, ancha,
+  /** el hueco libre para la probeta: en el celular, entre el texto y el botón; en PC, a la derecha del texto */
+  dondeVa() { const y = (e, l) => e.getBoundingClientRect()[l] - A0.f.getBoundingClientRect().top; return ancha.matches ? { x: A0.f.clientWidth * 0.64, arriba: 14, abajo: $("abre").closest(".capa2").offsetHeight - 40 } : { x: A0.f.clientWidth / 2, arriba: y(LIS[0].parentElement, "bottom") + 4, abajo: y($("abre"), "top") - 12 }; },
+  /** al quedar la piedra en el agua, el texto dice si acertó; si la saca, vuelve a decir qué hacer */
+  alCambiar(que) { for (const k of [0, 1, 2]) { DICEN[k].textContent = que || DECIA[k]; DICEN[k].classList.toggle("dicho", !!que); } } });
+addEventListener("resize", () => juego.mide()); document.fonts?.ready.then(() => juego.mide());
 function cambia(i) {
   if (i === 4) rotula($("abre"), "celula", "Entrar a la célula"); else rotula($("abre"), "probeta", "Prueba con la probeta");
   alista($("abre").dataset.practica);
-  const antes = paso; paso = i; LIS.forEach((l, k) => l.classList.toggle("puesto", k === i)); MARCAS.forEach((m, k) => m.classList.toggle("ya", k <= i));
-  dentro.classList.toggle("puesta", i === 4); anda(dentro, i === 4); prueba.classList.toggle("puesta", i < 4); clearTimeout(salto); if (i === 4) { vez++; prueba.pause(); return; }
-  fin = TRAMOS[i + 1] - 0.15; const t = prueba.currentTime, sigue = !quieto && i === antes + 1 && TRAMOS[i] - t < 1.2 && t < fin;
-  const yo = ++vez, va = () => { if (yo !== vez) return; prueba.classList.add("puesta"); anda(prueba, true); };
-  if (sigue || (antes < 0 && i === 0 && !quieto)) return va();
-  prueba.classList.remove("puesta"); salto = setTimeout(() => lleva(quieto ? fin : TRAMOS[i], va), antes < 0 ? 0 : 260);
+  paso = i; LIS.forEach((l, k) => { l.classList.toggle("puesto", k === i); l.setAttribute("aria-hidden", k !== i); }); MARCAS.forEach((m, k) => m.classList.toggle("ya", k <= i));
+  dentro.classList.toggle("puesta", i === 4); prueba.classList.toggle("puesta", i < 4); prueba.inert = i === 4;
 }
-prueba.addEventListener("timeupdate", () => { if (prueba.currentTime >= fin) prueba.pause(); });
-const como = { vivo: false, va(p) { if (p !== paso) cambia(p); else if (this.vivo) return; else if (p === 4) anda(dentro, true); else if (prueba.currentTime < fin) anda(prueba, true); this.vivo = true; }, para() { this.vivo = false; prueba.pause(); dentro.pause(); } };
+const como = { vivo: false, alista: () => juego.baja(), acerca: () => juego.prepara(), suelta: () => juego.suelta(), va(p) { if (p === paso && this.vivo) return; if (p !== paso) cambia(p); this.vivo = true; juego.paso(p); juego.anda(p < 4); anda(dentro, p === 4); }, para() { if (!this.vivo) return; this.vivo = false; juego.anda(false); dentro.pause(); } };
 
 // ---- las carteleras: al bajar cambia la escena, su orilla viva y su letrero. Se cargan de una en una
 function cartelera({ a, f }) {
@@ -77,7 +72,7 @@ function cartelera({ a, f }) {
   const fotos = () => lis.forEach((li, j) => { const u = `url("${ruta(li)}.webp")`; tira.children[j].style.setProperty("--foto", u); });      // la misma imagen con la que empieza cada clip: así ninguna escena aparece vacía
   return { alista: fotos, va(p) { if (p !== i) pon(p); if (!vivo) { vivo = true; toma.anda(); orilla.anda(true); } }, para() { if (vivo) { vivo = false; toma.para(); orilla.anda(false); } if (toma && (!abierta || abierta.lista)) { quita(toma); toma = null; i = -1; } } };
 }
-for (const x of actos) x.guion = x.a.id === "como" ? como : x.a.classList.contains("carteles") ? cartelera(x) : null;
+for (const x of actos) x.guion = x.a.id === "como" ? como : x.a.id === "curiosidad" ? crearRelato(x.f, { quieto, ancha }) : x.a.classList.contains("carteles") ? cartelera(x) : null;
 /** va a un paso de un acto; dentro del mismo acto la escena se funde sola */
 const lugar = (a, k = 0) => a.getBoundingClientRect().top + scrollY + actos[0].f.offsetHeight * (FUNDE + 6 + PASO * k) / 100, baja = (a, k) => scrollTo({ top: lugar(a, k), behavior: "instant" });
 
@@ -89,8 +84,8 @@ function mira() {
   alba.style.opacity = suave(S.at(-1).s / FUNDE);
   actos.forEach(({ f, videos, n, guion }, i) => {
     const { s, queda } = S[i], ult = i === actos.length - 1, v = Math.min(suave((s / FUNDE - (i ? 0.4 : 0.52)) / (i ? 0.6 : 0.48)), ult ? 1 : suave((queda / FUNDE - 0.45) / 0.55));      // el que se va se despide antes de que llegue el otro: nunca se ven dos escenas encimadas. El salón, además, ya es de noche cuando llega el tlacuache
-    f.style.setProperty("--v", v.toFixed(3)); f.classList.toggle("lejos", v <= 0); f.inert = v < 0.5; videos.forEach(s > -200 && queda > -200 ? pide : deja); const si = v > 0 && !abierta;
-    if (guion) { if (si) guion.va(Math.min(n - 1, Math.max(0, Math.floor((s - FUNDE) / PASO)))); else guion.para(); } else if (si !== (f.dataset.anda === "si")) videos.forEach((x) => anda(x, si));
+    f.style.setProperty("--v", v.toFixed(3)); f.classList.toggle("lejos", v <= 0); f.inert = v < 0.5; const cerca = s > -200 && queda > -200, si = v > 0 && !abierta; videos.forEach(cerca ? pide : deja);
+    if (guion) { if (cerca) guion.acerca?.(); else guion.suelta?.(); if (si) guion.va(Math.min(n - 1, Math.max(0, Math.floor((s - FUNDE) / PASO)))); else guion.para(); } else if (si !== (f.dataset.anda === "si")) videos.forEach((x) => anda(x, si));
     f.dataset.anda = si ? "si" : "no"; f.dataset.ve = v > 0 ? "si" : "no";
   });
   $("arriba").hidden = S[0].s < FUNDE * 0.75; document.getElementById("inicio").inert = S[0].s > FUNDE * 0.5;
@@ -153,4 +148,5 @@ function suelta(m) {
 addEventListener("popstate", cierra); $("regresa").onclick = () => history.back(); P.addEventListener("cancel", (e) => { e.preventDefault(); history.back(); }); document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-practica]"); if (b) abre(b.dataset.practica); });
 if (history.state?.practica) history.replaceState(null, "");      // si se recargó con la práctica abierta, se empieza en la página
 mira(); window.__va = (q) => (VA[q] || VA.laboratorio)(); const pide1 = window.__pide || location.hash.slice(1); if (VA[pide1]) __va(pide1);
-window.__muestra = { mira, viaja, abre, baja: (id, k) => baja($(id), k), lugar: (id, k) => lugar($(id), k), ver: () => ({ paso, t: +prueba.currentTime.toFixed(2), actos: actos.map(({ f }) => f.style.getPropertyValue("--v")), abierta: !!abierta }) };
+window.__parte = () => { const i = actos.findLastIndex(({ f }) => +f.style.getPropertyValue("--v") > 0), x = actos[i]; if (!x) return "Portada"; const k = Math.floor((-x.a.getBoundingClientRect().top / (x.f.offsetHeight / 100) - FUNDE) / PASO); return x.a.querySelector("h2").textContent.trim() + (x.n > 1 ? ` · ${Math.min(x.n, Math.max(1, k + 1))} de ${x.n}` : ""); };      // para ?medir (kit/medir.js)
+window.__muestra = { mira, viaja, abre, baja: (id, k) => baja($(id), k), lugar: (id, k) => lugar($(id), k), ver: () => ({ paso, juego: juego.ver(), relato: actos[0].guion.ver(), actos: actos.map(({ f }) => f.style.getPropertyValue("--v")), abierta: !!abierta }) };

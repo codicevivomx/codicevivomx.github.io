@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { materialNPR, contornoTinta, juntar, uSolVista } from "../interactivos/kit/npr.js";
 import { pose } from "./ritmo.js";
 
-const DECLARA = /* glsl */ `
+const INFLA = /* glsl */ `
 uniform float uBola, uInflado, uRadio; uniform vec3 uCentroGlobo, uMitad; uniform mat4 uAPieza, uDePieza;
 void inflar(inout vec3 p, inout vec3 n) {
   vec3 q = (uAPieza * vec4(p, 1.0)).xyz - uCentroGlobo, m = normalize(mat3(uAPieza) * n);
@@ -20,24 +20,26 @@ function cambiar(texto, de, a) {
   if (!texto.includes(de)) throw new Error(`globo: kit/npr.js cambió y ya no trae «${de}»`);
   return texto.replace(de, a);
 }
-function inflable(m, u) {
-  const n = m.clone();
-  n.userData = m.userData;
+/** corte: { value: Vector4 } plano del mundo; lo que queda de su lado negativo no se dibuja. Solo para lo que asoma de una manta. */
+function inflable(m, u, corte) {
+  const n = m.clone(), recorta = (f) => "varying float vCorte;\n" + cambiar(f, "void main() {", "void main() { if (vCorte < 0.0) discard;"), mide = (p) => ` vCorte = dot(uCorte, modelMatrix * vec4(${p}, 1.0));`;
+  n.userData = m.userData; if (corte) { n.corte = corte; u = { ...u, uCorte: corte }; } const DECLARA = INFLA + (corte ? "uniform vec4 uCorte; varying float vCorte;\n" : "");
   if (n.isShaderMaterial) {
     n.uniforms = { ...m.uniforms, ...u };                 // los compartidos (sol, tinta, tiempo) siguen compartidos
     if (n.vertexShader.includes("objectNormal")) {
-      n.vertexShader = DECLARA + cambiar(n.vertexShader, "vec4 mv =", "inflar(transformed, objectNormal);\n  vec4 mv =");
+      n.vertexShader = DECLARA + cambiar(n.vertexShader, "vec4 mv =", `inflar(transformed, objectNormal);${corte ? mide("transformed") : ""}\n  vec4 mv =`);
     } else {
-      let v = cambiar(n.vertexShader, "vec4 mv = modelViewMatrix * vec4(position, 1.0);", "vec3 pg = position, ng = normal; inflar(pg, ng);\n  vec4 mv = modelViewMatrix * vec4(pg, 1.0);");
+      let v = cambiar(n.vertexShader, "vec4 mv = modelViewMatrix * vec4(position, 1.0);", `vec3 pg = position, ng = normal; inflar(pg, ng);${corte ? mide("pg") : ""}\n  vec4 mv = modelViewMatrix * vec4(pg, 1.0);`);
       v = cambiar(v, "normalMatrix * normal)", "normalMatrix * ng)");
       n.vertexShader = DECLARA + v;
     }
+    if (corte) n.fragmentShader = recorta(n.fragmentShader);
   } else {
     n.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
-      s.vertexShader = DECLARA + cambiar(s.vertexShader, "#include <begin_vertex>", "vec3 transformed = position, ng = normal; inflar(transformed, ng);");
+      s.vertexShader = DECLARA + cambiar(s.vertexShader, "#include <begin_vertex>", `vec3 transformed = position, ng = normal; inflar(transformed, ng);${corte ? mide("transformed") : ""}`); if (corte) s.fragmentShader = recorta(s.fragmentShader);
     };
-    n.customProgramCacheKey = () => "globo";
+    n.customProgramCacheKey = () => (corte ? "globo-corte" : "globo");
   }
   return n;
 }
@@ -50,7 +52,7 @@ function area(m) {
 }
 
 /** Prepara un modelo. piezas: [{ n: nodo, masa, t, de: [x, y, z] metros, ancla: [x, y, z] de -1 a 1 en su caja }]. */
-export function prepararModelo(raiz, piezas, perfil, { grosor = 0.0011, sueltos = [] } = {}) {
+export function prepararModelo(raiz, piezas, perfil, { grosor = 0.0011, sueltos = [], asoman = [], corte } = {}) {
   const porNodo = new Map();
   for (const p of piezas) {
     const o = raiz.getObjectByName(p.n);
@@ -95,7 +97,7 @@ export function prepararModelo(raiz, piezas, perfil, { grosor = 0.0011, sueltos 
     for (const [m, M] of P.mallas) {
       if (["flama", "luz"].includes(m.material.userData.tipo)) continue;
       const clave = m.material.uuid + M.elements.join();
-      if (!hechos.has(clave)) hechos.set(clave, inflable(m.material, { ...P.u, uAPieza: { value: M }, uDePieza: { value: M.clone().invert() } }));
+      if (!hechos.has(clave)) hechos.set(clave, inflable(m.material, { ...P.u, uAPieza: { value: M }, uDePieza: { value: M.clone().invert() } }, asoman.includes(P.n) ? corte : null));
       m.material = hechos.get(clave);
       m.frustumCulled = false;
     }

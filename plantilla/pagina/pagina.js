@@ -24,7 +24,7 @@ const vivo = () => S && !armando && !pausada && visible && !tapada && !document.
 function cuadro(ahora) {
   raf = 0; if (!vivo()) return;
   const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora;
-  if (dt > 0) { S.avanzar(dt); S.dibujar(dt); S.Q.cuadro(ahora); S.afinar(); invitar(); alumbrar(); if (!vista && S.T > REPOSO) { vista = true; apuntar(1); retratar(1); } }
+  if (dt > 0) { S.avanzar(dt); S.afinar(); S.dibujar(dt); S.Q.cuadro(ahora); invitar(); alumbrar(); if (!vista && S.T > REPOSO) { vista = true; apuntar(1); retratar(1); } }
   raf = requestAnimationFrame(cuadro);
 }
 // la tecla se asoma sola: una vez cuando le llega la ráfaga y después muy de vez en cuando, nunca al mismo paso
