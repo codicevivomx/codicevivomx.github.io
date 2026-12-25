@@ -1,4 +1,4 @@
-// COPIA de prototipo-probeta/agua.js (E, rama prototipos/e-probeta, 24 dic). Único cambio: uTope, para que el hilo acabe en la mano.
+// COPIA de prototipo-probeta/agua.js (E, rama prototipos/e-probeta, 24 dic). Cambios: uTope, para que el hilo acabe en la mano, y el rayo en una sola pasada, para que esté lista en segundos.
 // Agua y vidrio de verdad: por cada punto de la pantalla se sigue un rayo que se desvía al entrar al vidrio, al agua y al salir
 // (ley de Snell; índices 1.50 y 1.333). Por eso el agua voltea lo que hay atrás y la piedra se ve más ancha, como en una probeta real.
 // Sin three y sin modelos: un solo rectángulo. Medidas en centímetros, con y = 0 en la marca de 0 mL.
@@ -13,7 +13,7 @@ out vec4 salida;
 uniform vec2 uCentro;          // punto de la pantalla (px del lienzo, desde abajo) donde queda la cámara
 uniform float uEsc, uDist, uT; // cm por px, distancia del ojo, segundos
 uniform vec2 uOjo;             // a qué x, y mira de frente
-uniform int uTubos, uPasos;
+uniform int uTubos, uPasos, uCero;   // uCero siempre vale 0: así el compilador de Windows no desenrolla los ciclos
 uniform vec4 uTubo[2];         // x, nivel, sólido (0 nada, 1 piedra, 2 tornillo), y del sólido
 uniform vec4 uOla[2];          // vaivén en x, vaivén en z, ola redonda, giro del sólido
 uniform vec2 uTope;            // copia para los personajes: el hilo termina en la mano (cm arriba del centro; x: piedra, y: tornillo)
@@ -55,7 +55,7 @@ float tornillo(vec3 p) { float cab = max(hexagono(p - vec3(0., 2.30, 0.), .80, .
   float rosca = p.y < 1.1 ? .035 * abs(fract(p.y / .15 + atan(p.z, p.x) / 6.28318) * 2. - 1.) : 0.;
   float cuerpo = max(length(p.xz) - .46 + rosca, abs(p.y + .28) - 2.30); cuerpo = max(cuerpo, (length(p.xz) - p.y - 2.86) * .7); return min(cab, cuerpo) * .8; }
 float solido(vec3 p, int tipo) { return tipo == 1 ? min(piedra(p), hilo(p, 1.9, uTope.x)) : min(tornillo(p), hilo(p, 2.5, uTope.y)); }
-vec3 normalS(vec3 p, int tipo) { vec2 e = vec2(.004, -.004); return normalize(e.xyy * solido(p + e.xyy, tipo) + e.yyx * solido(p + e.yyx, tipo) + e.yxy * solido(p + e.yxy, tipo) + e.xxx * solido(p + e.xxx, tipo)); }
+vec3 normalS(vec3 p, int tipo) { vec3 n = vec3(0.); for (int i = uCero; i < 4; i++) { vec3 e = i == 0 ? vec3(1., -1., -1.) : i == 1 ? vec3(-1., -1., 1.) : i == 2 ? vec3(-1., 1., -1.) : vec3(1.); n += e * solido(p + e * .004, tipo); } return normalize(n); }
 // red de luz que el agua dibuja sobre lo que hay dentro
 float causticas(vec3 p) { vec3 q = vec3(p.xz * 1.7 + p.y * vec2(.35, .2), uT * .35 + p.y * .15); float a = abs(ruido(q * 1.6) - .5), b = abs(ruido(q * 2.7 + 9.) - .5); return pow(1. - min(1., (a + b) * 2.1), 3.); }
 vec3 cuerpo(vec3 p, float largo, int k) { float h = max(0., uTubo[k].y - p.y), brillo = causticas(vec3(p.x * .8, p.y * .35, p.z * .8)); return vec3(.010, .078, .125) * (1. - exp(-largo * .55)) * (.42 + 1.15 * exp(-h * .42)) * (.86 + .55 * brillo); }
@@ -74,46 +74,54 @@ vec3 pinta(vec3 pm, vec3 d, int k, int tipo) {
 
 vec2 cilindro(vec3 o, vec3 d, float r) { float a = dot(d.xz, d.xz), b = dot(o.xz, d.xz), c = dot(o.xz, o.xz) - r * r, h = b * b - a * c; if (h < 0.) return vec2(-1.); h = sqrt(h); return vec2(-b - h, -b + h) / a; }
 
-vec3 traza(vec3 o, vec3 d, int k) {
-  vec3 ox = vec3(uTubo[k].x, 0., 0.); o -= ox; vec3 suma = vec3(0.), paso = vec3(1.);
-  vec2 t = cilindro(o, d, RO); vec3 p = o + d * t.x;
-  // el labio de la boca: un aro de vidrio más grueso
-  float labio = exp(-pow((p.y - BOCA + .12) / .10, 2.));
-  if (p.y > BOCA) {                                                                              // por encima de la boca: solo lo que cuelga
-    int tipo = int(uTubo[k].z + .5); if (tipo == 0) return cuarto(o + ox, d); float s = t.x; for (int i = 0; i < uPasos; i++) { vec3 q = o + d * s; float h = solido(aSolido(q, k), tipo); if (h < .004) return pinta(q, d, k, tipo); s += h; if (s > t.y) break; } return cuarto(o + ox, d); }
-  vec3 n = normalize(vec3(p.x, 0., p.z)); n = normalize(n + vec3(0., labio * .7 * sign(p.y - BOCA + .12), 0.));
-  float F = fresnel(dot(-d, n), 1., N_V); suma += F * cuarto(p + ox, reflect(d, n)) + labio * vec3(.10, .15, .19); paso *= (1. - F) * vec3(.975, .992, .985);
-  d = refract(d, n, 1. / N_V); o = p;
-  vec2 ti = cilindro(o, d, RI);
-  if (ti.x < 0.) { vec2 te = cilindro(o, d, RO); p = o + d * te.y; n = -normalize(vec3(p.x, 0., p.z)); vec3 f = refract(d, n, N_V); return suma + paso * cuarto(p + ox, f == vec3(0.) ? reflect(d, n) : f) * vec3(.82, .93, .90); }
-  p = o + d * ti.x; n = normalize(vec3(p.x, 0., p.z)); bool agua = p.y < alto(p.xz, k); vec3 dv = d; d = refract(d, n, N_V / (agua ? N_A : 1.));
-  if (d == vec3(0.)) { d = reflect(dv, n); vec2 te = cilindro(p, d, RO); p += d * te.y; n = -normalize(vec3(p.x, 0., p.z)); vec3 f = refract(d, n, N_V); return suma + paso * cuarto(p + ox, f == vec3(0.) ? d : f); }
-  if (!agua) { float f2 = fresnel(abs(dot(dv, n)), N_V, 1.); suma += paso * f2 * cuarto(p + ox, reflect(dv, n)) * .6; }
-  o = p + d * .0005; int tipo = int(uTubo[k].z + .5); float recorrido = 0.;
-  for (int cruce = 0; cruce < 4; cruce++) {
-    float fin = cilindro(o, d, RI).y, corte = fin; bool cruza = false;
-    // ¿el rayo atraviesa la superficie antes de salir?
-    float cerca = min(abs(o.y - uTubo[k].y), abs(o.y + d.y * fin - uTubo[k].y));
-    if (cerca < .75 || (o.y - uTubo[k].y) * (o.y + d.y * fin - uTubo[k].y) < 0.) { float a = 0.; for (int i = 1; i <= 32; i++) { float b = fin * (.5 - .5 * cos(3.14159 * float(i) / 32.)); vec3 q = o + d * b; if ((q.y < alto(q.xz, k)) != agua && length(q.xz) < RI) { for (int j = 0; j < 7; j++) { float m = .5 * (a + b); vec3 w = o + d * m; if ((w.y < alto(w.xz, k)) != agua) b = m; else a = m; } corte = b; cruza = true; break; } a = b; } }
-    // burbujas
-    if (agua) for (int i = 0; i < 16; i++) { vec4 B = uBurb[i]; if (B.w <= 0. || int(B.z > 50.) != k) continue; vec3 c = vec3(B.x, B.y, B.z > 50. ? B.z - 100. : B.z), oc = o - c; float b = dot(oc, d), h = b * b - dot(oc, oc) + B.w * B.w; if (h > 0. && -b > 0. && -b < corte) { float s = -b - sqrt(h); vec3 m = (oc + d * s) / B.w; float borde = 1. - abs(dot(m, d)); suma += paso * (vec3(.55, .8, .95) * pow(borde, 3.) + vec3(1.) * pow(max(0., dot(m, normalize(vec3(-.6, .6, .55)))), 24.)); paso *= 1. - .75 * pow(borde, 2.); } }
-    if (tipo > 0) { float s = 0.; for (int i = 0; i < uPasos; i++) { vec3 q = o + d * s; float h = solido(aSolido(q, k), tipo); if (h < .006) { if (agua) recorrido += s; return suma + paso * (pinta(q, d, k, tipo) * exp(-recorrido * vec3(.090, .022, .010)) + (recorrido > 0. ? cuerpo(q, recorrido, k) : vec3(0.))); } s += h; if (s > corte) break; } }
-    if (agua) recorrido += corte;
-    p = o + d * corte;
-    if (!cruza) { o = p; break; }
-    suma += paso * vec3(.16, .40, .52) * (.35 + .65 * smoothstep(.35, 1., length(p.xz) / RI)) * (1. - .8 * abs(d.y));       // la superficie recoge la luz del cuarto, más en la orilla
-    vec2 e = vec2(.01, 0.); vec3 ns = normalize(vec3(alto(p.xz - e.xy, k) - alto(p.xz + e.xy, k), .02, alto(p.xz - e.yx, k) - alto(p.xz + e.yx, k))); if (dot(ns, d) > 0.) ns = -ns;
-    float n1 = agua ? N_A : 1., n2 = agua ? 1. : N_A; vec3 r = refract(d, ns, n1 / n2), rr = reflect(d, ns);
-    if (r == vec3(0.)) { d = rr; o = p + d * .004; continue; }                                   // por dentro, la superficie es un espejo
-    float Fs = fresnel(dot(-d, ns), n1, n2); suma += paso * Fs * cuarto(p + ox, rr); paso *= 1. - Fs; d = r; agua = !agua; o = p + d * .004;
+// Un rayo, de principio a fin. Cada cosa cara (los sólidos, su color) aparece UNA sola vez en el texto: en Windows el programa se copia entero en cada
+// llamada y, con varias copias, el agua tardaba casi tres minutos en estar lista. Si agregas algo, junta el dato y llama al final (lección de E, kit/agua-recipiente.js).
+vec3 mira(vec3 o, vec3 d) {
+  vec3 suma = vec3(0.), paso = vec3(1.); int k = -1; float t1 = 0., t2 = 0., recorrido = 0.; bool dado = false, agua = false;
+  for (int i = uCero; i < uTubos; i++) if (k < 0) { vec2 c = cilindro(o - vec3(uTubo[i].x, 0., 0.), d, RO); if (c.x > 0.) { k = i; t1 = c.x; t2 = c.y; } }
+  if (k < 0) return pared((o + d * ((-15. - o.z) / d.z)).xy, 0.);
+  vec3 ox = vec3(uTubo[k].x, 0., 0.), p = o - ox + d * t1, n; int tipo = int(uTubo[k].z + .5); o = p;
+  bool fuera = p.y > BOCA, sigue = true;                                                          // fuera: por encima de la boca, solo lo que cuelga
+  if (!fuera) {
+    float labio = exp(-pow((p.y - BOCA + .12) / .10, 2.));                                        // el labio de la boca: un aro de vidrio más grueso
+    n = normalize(vec3(p.x, 0., p.z)); n = normalize(n + vec3(0., labio * .7 * sign(p.y - BOCA + .12), 0.));
+    float F = fresnel(dot(-d, n), 1., N_V); suma += F * cuarto(p + ox, reflect(d, n)) + labio * vec3(.10, .15, .19); paso *= (1. - F) * vec3(.975, .992, .985);
+    d = refract(d, n, 1. / N_V); float ti = cilindro(o, d, RI).x; vec3 dv = d;
+    if (ti < 0.) { sigue = false; paso *= vec3(.82, .93, .90); }                                  // solo cruza la pared
+    else {
+      p = o + d * ti; n = normalize(vec3(p.x, 0., p.z)); agua = p.y < alto(p.xz, k); vec3 dentro = refract(d, n, N_V / (agua ? N_A : 1.));
+      if (dentro == vec3(0.)) { sigue = false; o = p; d = reflect(dv, n); }
+      else { if (!agua) suma += paso * fresnel(abs(dot(dv, n)), N_V, 1.) * cuarto(p + ox, reflect(dv, n)) * .6; d = dentro; o = p + d * .0005; } }
+    if (!sigue) { o += d * cilindro(o, d, RO).y; n = -normalize(vec3(o.x, 0., o.z)); vec3 f = refract(d, n, N_V); d = f == vec3(0.) ? reflect(d, n) : f; }
   }
-  n = -normalize(vec3(o.x, 0., o.z)); vec3 f = refract(d, n, agua ? N_A : 1.); if (f == vec3(0.)) f = reflect(d, n);
-  return suma + paso * cuarto(o + ox, f) * exp(-recorrido * vec3(.090, .022, .010)) + (recorrido > 0. ? paso * cuerpo(o, recorrido, k) : vec3(0.));
+  if (sigue) {
+    for (int cruce = uCero; cruce < 4; cruce++) {
+      float fin = fuera ? t2 - t1 : cilindro(o, d, RI).y, corte = fin, y0 = o.y - uTubo[k].y, y1 = o.y + d.y * fin - uTubo[k].y; bool cruza = false;
+      // ¿el rayo atraviesa la superficie antes de salir?
+      if (!fuera && (min(abs(y0), abs(y1)) < .75 || y0 * y1 < 0.)) {
+        float a = 0., b = fin; for (int i = uCero + 1; i <= 32; i++) { b = fin * (.5 - .5 * cos(3.14159 * float(i) / 32.)); vec3 q = o + d * b; if ((q.y < alto(q.xz, k)) != agua && length(q.xz) < RI) { cruza = true; break; } a = b; }
+        if (cruza) { for (int j = uCero; j < 7; j++) { float m = .5 * (a + b); vec3 w = o + d * m; if ((w.y < alto(w.xz, k)) != agua) b = m; else a = m; } corte = b; } }
+      // burbujas
+      if (agua) for (int i = uCero; i < 16; i++) { vec4 B = uBurb[i]; bool otro = B.z > 50.; if (B.w > 0. && (otro ? 1 : 0) == k) { vec3 oc = o - vec3(B.x, B.y, otro ? B.z - 100. : B.z); float b = dot(oc, d), h = b * b - dot(oc, oc) + B.w * B.w; if (h > 0. && -b > 0. && -b < corte) { vec3 m = (oc + d * (-b - sqrt(h))) / B.w; float borde = 1. - abs(dot(m, d)); suma += paso * (vec3(.55, .8, .95) * pow(borde, 3.) + vec3(1.) * pow(max(0., dot(m, normalize(vec3(-.6, .6, .55)))), 24.)); paso *= 1. - .75 * pow(borde, 2.); } } }
+      if (tipo > 0) { float s = 0.; for (int i = uCero; i < uPasos; i++) { float h = solido(aSolido(o + d * s, k), tipo); if (h < .006) { dado = true; break; } s += h; if (s > corte) break; } if (dado) { o += d * s; if (agua) recorrido += s; break; } }
+      if (agua) recorrido += corte;
+      p = o + d * corte;
+      if (!cruza) { o = p; break; }
+      suma += paso * vec3(.16, .40, .52) * (.35 + .65 * smoothstep(.35, 1., length(p.xz) / RI)) * (1. - .8 * abs(d.y));       // la superficie recoge la luz del cuarto, más en la orilla
+      vec2 e = vec2(.01, 0.); vec3 ns = normalize(vec3(alto(p.xz - e.xy, k) - alto(p.xz + e.xy, k), .02, alto(p.xz - e.yx, k) - alto(p.xz + e.yx, k))); if (dot(ns, d) > 0.) ns = -ns;
+      float n1 = agua ? N_A : 1., n2 = agua ? 1. : N_A; vec3 r = refract(d, ns, n1 / n2), rr = reflect(d, ns);
+      if (r == vec3(0.)) d = rr;                                                                   // por dentro, la superficie es un espejo
+      else { float Fs = fresnel(dot(-d, ns), n1, n2); suma += paso * Fs * cuarto(p + ox, rr); paso *= 1. - Fs; d = r; agua = !agua; }
+      o = p + d * .004;
+    }
+    if (!dado && !fuera) { n = -normalize(vec3(o.x, 0., o.z)); vec3 f = refract(d, n, agua ? N_A : 1.); d = f == vec3(0.) ? reflect(d, n) : f; }
+  }
+  vec3 fondo; if (dado) fondo = pinta(o, d, k, tipo); else fondo = cuarto(o + ox, d);
+  suma += paso * fondo * exp(-recorrido * vec3(.090, .022, .010)); if (recorrido > 0.) suma += paso * cuerpo(o, recorrido, k);
+  return suma;
 }
 void main() {
-  vec2 q = (gl_FragCoord.xy - uCentro) * uEsc; vec3 o = vec3(uOjo, uDist), d = normalize(vec3(q, -uDist)), c = vec3(0.); bool dio = false;
-  for (int k = 0; k < uTubos; k++) { vec3 oo = o - vec3(uTubo[k].x, 0., 0.); if (cilindro(oo, d, RO).x > 0.) { c = traza(o, d, k); dio = true; break; } }
-  if (!dio) c = pared((o + d * ((-15. - o.z) / d.z)).xy, 0.);
+  vec3 c = mira(vec3(uOjo, uDist), normalize(vec3((gl_FragCoord.xy - uCentro) * uEsc, -uDist)));
   c = c / (1. + c * .35); c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
   salida = vec4(c + (hash(vec3(gl_FragCoord.xy, 1.)) - .5) / 255., 1.);
 }`;

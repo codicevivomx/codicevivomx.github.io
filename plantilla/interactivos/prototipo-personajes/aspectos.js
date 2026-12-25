@@ -8,18 +8,24 @@ import { crearDetalles } from "./detalles.js";
 const COMUN = /* glsl */ `
 varying vec3 vP, vT; varying vec4 vC; varying vec2 vH;
 uniform vec3 uPaleta[11], uIris, uSolV, uSolC, uCapa[8]; uniform vec4 uOjos, uCejas, uBoca, uRasgos; uniform vec2 uGesto, uManga, uPecas[11]; uniform highp sampler2DArray uDetalle;
+uniform vec3 uFilo[4];
 float se(float a, float b, float x) { return smoothstep(a, b, x); }
+// ---- la orilla del cabello, pintada en la piel con hebras cortas: la malla sola se veía mordida. Son los mismos óvalos de cabello.mjs
+float ovalo(vec3 p, vec3 c, vec3 r) { vec3 q = (p - c) / r; float k = length(q); return k * (k - 1.) / length(q / r); }
+float orilla(vec3 p, float w) {
+  vec3 q = (p - vec3(0., .79, -.014)) / vec3(.176, .162, .168); float cara = ovalo(p, vec3(0., uFilo[0].y, .165), uFilo[1]), casco = (uFilo[0].x - length(q)) * .165, nuca = ovalo(p, vec3(0., uFilo[2].xy), uFilo[3]);
+  float h = textureLod(uDetalle, vec3(atan(p.y - uFilo[0].y, p.x) * 3.2, cara * 5. , 6.), max(0., log2(w / .0004))).b; return se(-.0012 - w, .0012 + w, min(min(cara + .0075, nuca + .004), casco + .0030) - .0075 * h);
+}
 
 // ---- por dónde corre la tela: x, la vuelta alrededor del cuerpo, la manga o la pierna (de -.5 a .5) · y, a lo largo · z, cuánto mide la vuelta, en alturas de alumno
 vec3 enTela(int parte, int tela, vec3 p) {
-  vec3 q = vec3(abs(p.x), p.yz);
+  vec3 R = vec3(atan(p.x, p.z) * .15915, p.y, parte == 0 ? .90 : .6786), q = vec3(abs(p.x), p.yz);
   if (tela == 1 || tela == 4 || ((parte == 3 || parte == 0) && q.x > .13 && p.y < .6)) {
     vec3 H = vec3(.094, .562, -.004), A = vec3(.5, -.866, 0.), K = H + A * .132, B = normalize(vec3(.36, -.9, .24)); bool alto = dot(q - K, A + B) < 0.;
     vec3 e = alto ? A : B, o = alto ? H : K, r = q - o; float t = dot(r, e); r -= e * t; vec3 a = normalize(cross(e, vec3(0., 0., 1.))), b = cross(e, a);
-    return vec3(atan(dot(r, a), dot(r, b)) * .15915, alto ? t : t + .132, .2765);
-  }
-  if (parte == 4 || parte == 9 || parte == 5) return vec3(atan(q.z - .002, q.x - .055) * .15915, p.y, .289);
-  return vec3(atan(p.x, p.z) * .15915, p.y, parte == 0 ? .90 : .6786);
+    R = vec3(atan(dot(r, a), dot(r, b)) * .15915, alto ? t : t + .132, .2765);
+  } else if (parte == 4 || parte == 9 || parte == 5) R = vec3(atan(q.z - .002, q.x - .055) * .15915, p.y, .289);
+  return R;
 }
 float puntada(float largo, float d, float w) { return (1. - se(.0009, .0009 + w * 1.2, abs(d))) * se(.0, .12, abs(fract(largo / .0105) - .5) * -1. + .33) * clamp(.0011 / w, .22, 1.); }
 
@@ -42,7 +48,7 @@ void unOjo(inout Cara R, float x, float y, float l, float aa, float cierre, floa
   vec2 q = vec2(x - l * 5.55 - uOjos.x + .74, iy - .92); float luz = 1. - se(-.10 - b, .10 + b, length(max(abs(q) - vec2(.26, .36), 0.)) - .30); luz = max(luz, .55 * (1. - se(.20 - b, .30 + b, length(q - vec2(1.45, -1.75))))); R.c = mix(R.c, vec3(1.3), v * luz);
   R.ojo = max(R.ojo, v); R.h = mix(R.h, .010 * sqrt(max(0., 1. - el * .8)), v);
   R.c *= 1. - .30 * exp(-pow((ey - arriba - 1.35) / .20, 2.)) * se(3.2, 1.8, abs(ex)) * (1. - cierre) * (1. - v);                          // el pliegue de arriba
-  float cx = ex + .1, cy = y - 6.1 - ceja - uCejas.z * cx * .9 + .085 * cx * cx, pelos = textureLod(uDetalle, vec3(cx * .115 + cy * .085, cy * .05 + l * .3, 6.), max(0., log2(aa / .030))).b * 1.5; float an2 = .74 * sqrt(max(0., 1. - cx * cx / 8.4)); R.c = mix(R.c, pelo * (.55 + .6 * pelos), se(-b - .22, b + .10, an2 - abs(cy) - .30 * pelos) * .95); R.h += .0016 * se(-.2, .2, an2 - abs(cy)) * pelos;
+  float cx = ex + .1, cy = y - 6.1 - ceja - uCejas.z * cx * .9 + .085 * cx * cx, pelos = textureLod(uDetalle, vec3(cx * .115 + cy * .085, cy * .05 + l * .3, 6.), max(0., log2(aa / .030))).b * 1.5; float an2 = .74 * sqrt(max(0., 1. - cx * cx / 8.4)), punta = se(8.6, 6.4, cx * cx); R.c = mix(R.c, pelo * (.55 + .6 * pelos), se(-b - .22, b + .10, an2 - abs(cy) - .30 * pelos) * .95 * punta); R.h += .0016 * se(-.2, .2, an2 - abs(cy)) * pelos * punta;
 }
 Cara rostro(vec3 p, vec3 piel, vec3 pelo, float aa) {
   Cara R; R.c = piel; R.ojo = 0.; R.h = 0.; float x = p.x * 100., y = (p.y - .735) * 100., f = se(.02, .06, p.z); if (f <= 0.) return R;
@@ -56,7 +62,7 @@ Cara rostro(vec3 p, vec3 piel, vec3 pelo, float aa) {
   R.c = mix(R.c, piel * vec3(.95, .56, .52), f * .55 * exp(-pow(max(-s - .1, 0.) / .55, 2.)) * se(1.25, .9, abs(u)));                             // los labios
   R.h += .0014 * exp(-pow((s + .55) / .35, 2.)) * se(1.2, .8, abs(u));
   R.c = mix(R.c, piel * vec3(.26, .11, .11), f * se(-b, b, min(s, ori) + .20 * se(-.3, .6, ori)) * step(abs(u), 1.06)); float v = f * se(-b, b, s) * se(.15, .4, ab);
-  R.c = mix(R.c, vec3(.13, .018, .028), v); float ly = (yy - aba - .1) / (ab * .42 + .01), lx = (x - uCejas.w) / (uBoca.x * .72); R.c = mix(R.c, vec3(.62, .13, .13), v * se(-b, b, (1. - length(vec2(lx, ly))) * .8)); R.c = mix(R.c, vec3(.86, .86, .84), v * se(1.2, 1.8, ab) * (1. - red) * se(-b, b, yy - (cu * (u2 * .75 - .45) - .62)));
+  R.c = mix(R.c, vec3(.13, .018, .028), v); float ly = (yy - aba - .1) / (ab * .42 + .01), lx = (x - uCejas.w) / (uBoca.x * .72); R.c = mix(R.c, vec3(.62, .13, .13), v * se(-b, b, (1. - length(vec2(lx, ly))) * .8)); R.c = mix(R.c, vec3(1.08, 1.04, .98), v * se(1.2, 1.8, ab) * (1. - red) * se(-b, b, yy - (cu * (u2 * .75 - .45) - .62)));
   return R;
 }
 
@@ -77,8 +83,8 @@ const PINTA = /* glsl */ `
   vec2 a = dFdx(t), b = dFdy(t); a.x -= n * floor(a.x / n + .5); b.x -= n * floor(b.x / n + .5);
   float n2 = max(1., floor(u.z / .16 + .5)); vec2 r2 = vec2(n2 / n, mide.y / .16); vec4 d = textureGrad(uDetalle, vec3(t, float(capa)), a, b), g = textureGrad(uDetalle, vec3(u.x * n2, u.y / .16, 7.), a * r2, b * r2);
   vec2 pend = (d.rg * 2. - 1.) * K.z, onda = (g.rg * 2. - 1.) * uCapa[7].z / .16; float k = d.b;
-  Pinta S; S.c = uPaleta[parte]; S.rug = .85; S.pelusa = 0.; S.ojo = 0.; S.brillo = 0.; float altoCara = 0.; vec3 base = S.c;
-  if (parte == 0) { S.rug = .62; S.pelusa = .22; S.c *= .95 + .10 * g.b; if (p.y < .4) S.c = mix(S.c, S.c * vec3(1.08, .80, .76), .35 * se(.25, .20, p.y)); if (abs(p.x) > .152 && p.y > .6) S.c = mix(S.c, S.c * vec3(1.12, .72, .68), .5); }
+  Pinta S; S.c = uPaleta[parte]; S.rug = .85; S.pelusa = 0.; S.ojo = 0.; S.brillo = 0.; float altoCara = 0., filo = 0.; vec3 base = S.c;
+  if (parte == 0) { S.rug = .62; S.pelusa = .22; S.c *= .95 + .10 * g.b; if (p.y < .4) S.c = mix(S.c, S.c * vec3(1.08, .80, .76), .35 * se(.25, .20, p.y)); if (abs(p.x) > .152 && p.y > .6) S.c = mix(S.c, S.c * vec3(1.12, .72, .68), .5); if (p.y > .6) filo = orilla(p, w); }
   else if (parte == 1) { S.c = base * (.48 + .92 * k) * mix(.80, 1.16, vC.a) * (.86 + .28 * fract(vC.b * 53.)) + base.r * vec3(.07, .026, .008) * se(.55, .95, k); S.rug = .74; S.pelusa = .10; S.brillo = k * d.a; pend *= .8; }      // cada mechón con su tono, más claro a la punta
   else if (parte == 2) { S.c *= .90 + .34 * k + .12 * (g.b - .5); S.rug = .95; S.pelusa = .85; pend += onda * .0008; }
   else if (parte == 3) { S.c *= .80 + .40 * k; S.rug = .95; S.pelusa = .8; }
@@ -93,11 +99,13 @@ const PINTA = /* glsl */ `
   vec2 da = a * mide, db = b * mide;
   if (boton) { float r = length(disco), hoyo = length(abs(disco) - vec2(.24)); S.c = vec3(.10, .16, .30) * (bajo ? .35 : 1.) * mix(.25, 1., se(.11, .17, hoyo)); S.rug = .3; S.pelusa = 0.; da = dFdx(disco); db = dFdy(disco); pend = bajo || r < .01 ? vec2(0.) : disco / r * (.55 * se(.62, .70, r) * se(.80, .72, r) - .9 * se(.86, 1., r)); }
 #ifndef SUELTA
-  if (parte == 0 && p.y > .6) { Cara R = rostro(p, base, uPaleta[1], max(w * 60., .02)); S.c = mix(S.c * R.c / base, R.c, R.ojo); S.ojo = R.ojo; S.rug = mix(S.rug, .12, R.ojo); S.pelusa *= 1. - R.ojo; pend *= 1. - R.ojo; altoCara = R.h; }
+  if (parte == 0 && p.y > .6) { Cara R = rostro(p, base, uPaleta[1], max(w * 60., .02)); S.c = mix(S.c * R.c / base, R.c, R.ojo); S.ojo = R.ojo; S.rug = mix(S.rug, .12, R.ojo); S.pelusa *= 1. - R.ojo; pend *= 1. - R.ojo; altoCara = R.h * (1. - filo); S.c = mix(S.c, uPaleta[1] * (.62 + .5 * g.b), filo * (1. - R.ojo)); S.rug = mix(S.rug, .74, filo); }
 #endif
 `;
 const PECAS = Array.from({ length: 11 }, (_, i) => { const az = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5; return s - Math.floor(s) - 0.5; }, x = az(i + 1) * 17; return new THREE.Vector2(x + Math.sign(x) * 1.6, -2.2 + az(i + 31) * 3); });
 
+/** La orilla de cada peinado: [qué tanto cubre el casco, a qué altura va el óvalo de la cara], radios de ese óvalo, [altura y fondo de la nuca], sus radios. Los mismos números que cabello.mjs. */
+const FILOS = Object.fromEntries(Object.entries({ trenza: [0.955, 0.682, 0, 0.146, 0.136, 0.16, 0.62, -0.02, 0, 0.13, 0.085, 0.11], chongo: [0.965, 0.70, 0, 0.15, 0.142, 0.165, 0.62, -0.05, 0, 0.12, 0.085, 0.13], corto: [0.945, 0.70, 0, 0.15, 0.158, 0.165, 0.60, -0.05, 0, 0.16, 0.12, 0.16], rizos: [0.975, 0.695, 0, 0.148, 0.128, 0.16, 0.62, -0.05, 0, 0.13, 0.09, 0.14] }).map(([n, v]) => [n, [0, 3, 6, 9].map((i) => new THREE.Vector3(...v.slice(i, i + 3)))]));
 /** El cuerpo y el cabello vienen en dos archivos; crearAlumno los espera juntos. */
 export async function cargaAlumnos(cargador) { const [g, c] = await Promise.all(["alumnos-textura", "alumnos-cabello"].map((n) => cargador.loadAsync(new URL(n + ".glb", import.meta.url).href))); g.scene.add(...c.scene.children); return g; }
 /** Viste a un alumno de crearAlumno(). Devuelve una función que le pone sus materiales.
@@ -109,7 +117,7 @@ export function crearAspecto(al, luz, viste = null, piezas = {}) {
 }
 function material(al, luz, viste, pieza = null, suelta = false) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), D = crearDetalles();
-  const U = al.uniformes, u = { uDetalle: D.mapa, uCapa: D.capas, uPecas: { value: PECAS }, uPaleta: U.uPaleta, uIris: U.uIris, uOjos: U.uOjos, uCejas: U.uCejas, uBoca: U.uBoca, uGesto: U.uGesto, uRasgos: U.uRasgos, uSolV: luz.uSolV, uSolC: luz.uSolC, uBata: { value: al.mallas.bata ? 1 : 0 }, uManga: { value: new THREE.Vector2().setScalar(al.mallas.bata ? -9 : 9) }, uCierra: { value: 0 }, uAsiento: { value: 0 }, uAbotona: { value: 0 }, uAncla: { value: new THREE.Vector3() }, uMueve: { value: new THREE.Vector3() }, uK: { value: 1 }, ...viste, ...pieza };
+  const U = al.uniformes, u = { uDetalle: D.mapa, uCapa: D.capas, uPecas: { value: PECAS }, uPaleta: U.uPaleta, uIris: U.uIris, uOjos: U.uOjos, uCejas: U.uCejas, uBoca: U.uBoca, uGesto: U.uGesto, uRasgos: U.uRasgos, uFilo: { value: FILOS[Object.keys(FILOS).find((n) => al.mallas["pelo_" + n])] }, uSolV: luz.uSolV, uSolC: luz.uSolC, uBata: { value: al.mallas.bata ? 1 : 0 }, uManga: { value: new THREE.Vector2().setScalar(al.mallas.bata ? -9 : 9) }, uCierra: { value: 0 }, uAsiento: { value: 0 }, uAbotona: { value: 0 }, uAncla: { value: new THREE.Vector3() }, uMueve: { value: new THREE.Vector3() }, uK: { value: 1 }, ...viste, ...pieza };
   if (suelta) m.defines = { ...m.defines, SUELTA: 1 }; m.customProgramCacheKey = () => "alumno" + suelta;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);

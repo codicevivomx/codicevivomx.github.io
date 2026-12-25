@@ -6,7 +6,7 @@
 import { writeFileSync } from "node:fs";
 import { Worker, isMainThread, parentPort } from "node:worker_threads";
 import { fileURLToPath } from "node:url";
-import { peinados, trenzaMalla, corre } from "./cabello.mjs";
+import { peinados, trenzaMalla, corre, mecha, haz } from "./cabello.mjs";
 import { esfera, elipsoide, tramo, mechon, caja, anillo, une, quita, comun, espejo, engorda, arruga, coloca, malla, limitar } from "./volumen.mjs";
 //     PERSONAJES=1 ASPECTOS=1 node …/alumno.mjs <salida>          → además, más fino y con datos para la textura: color b = qué pieza de tela, y en el cabello, el tono de su mechón (los peinados son los de cabello.mjs); a = qué tan a la punta; TEXCOORD_0 = ángulo alrededor del mechón
 const COMPLETO = !!process.env.PERSONAJES, FINO = COMPLETO && !!process.env.ASPECTOS;
@@ -114,8 +114,10 @@ const PEINADOS = {
 
 // ---------------------------------------------------------------- accesorios: [forma, parte, hueso, caja, paso]
 const aro = (x, r, g, z) => (a, b, c) => { const d = hypot(hypot(a - x, b - 0.748) - r, c - z + 1.6 * (a * a)) - g; return d; };
+// en fino, de tubo liso: con la rejilla salían con bultos
+const LISO = { plano: 1, lados: 10, largos: 44 }, aroDe = (x) => Array.from({ length: 15 }, (_, i) => { const g = i / 14 * 2 * PI, a = x + 0.043 * Math.cos(g); return [a, 0.748 + 0.043 * Math.sin(g), 0.17 - 1.6 * a * a]; });
 const EXTRAS = {
-  lentes: [[une(0.004, aro(0.0565, 0.043, 0.0052, 0.17), aro(-0.0565, 0.043, 0.0052, 0.17), tramo([-0.014, 0.755, 0.17], [0.014, 0.755, 0.17], 0.005)), "extra", "cabeza", [[-0.115, 0.69, 0.13], [0.115, 0.81, 0.185]], 0.0068],
+  lentes: FINO ? [[haz(...[1, -1].flatMap((s) => [mecha(aroDe(s * 0.0565), Array(15).fill(0.0052), LISO), mecha([[s * 0.0985, 0.757, 0.153], [s * 0.132, 0.760, 0.100], [s * 0.160, 0.762, 0.045], [s * 0.170, 0.758, -0.010]], Array(4).fill(0.0042), { ...LISO, largos: 14 })]), mecha([[-0.016, 0.752, 0.1700], [0, 0.757, 0.1715], [0.016, 0.752, 0.1700]], Array(3).fill(0.0046), { ...LISO, largos: 6 })), "extra", "cabeza"]] : [[une(0.004, aro(0.0565, 0.043, 0.0052, 0.17), aro(-0.0565, 0.043, 0.0052, 0.17), tramo([-0.014, 0.755, 0.17], [0.014, 0.755, 0.17], 0.005)), "extra", "cabeza", [[-0.115, 0.69, 0.13], [0.115, 0.81, 0.185]], 0.0068],
     ...[1, -1].map((s) => [tramo([s * 0.1, 0.758, 0.152], [s * 0.164, 0.76, 0.01], 0.0045), "extra", "cabeza", [[s > 0 ? 0.08 : -0.18, 0.74, -0.01], [s > 0 ? 0.18 : -0.08, 0.78, 0.17]], 0.0062])],
   // lentes de seguridad puestos: marco de una pieza que sella contra la cara, y su banda por detrás. El cristal lo pinta la cara
   goggles: [[(x, y, z) => { const a = hypot(x - 0.053, y - 0.752) - 0.052, b = hypot(x + 0.053, y - 0.752) - 0.052, h = limitar(0.5 + (b - a) / 0.05), d = b + (a - b) * h - 0.025 * h * (1 - h), f = Math.abs(z - 0.153 + 1.7 * x * x) - 0.013; return hypot(d, Math.max(0, f)) - 0.0068; }, "extra", "cabeza", [[-0.125, 0.68, 0.1], [0.125, 0.825, 0.185]], 0.0066],
