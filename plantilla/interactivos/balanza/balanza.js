@@ -440,7 +440,9 @@ function empezarLlevarBase(g) {
   llevaBase = { de: en(desde), a: en(1 - desde), desde, muestras: [] }; g.base = true;
 }
 function moverLlevarBase(ev) {
-  const { de, a, muestras } = llevaBase, dx = a.x - de.x, dy = a.y - de.y, l = Math.hypot(dx, dy) || 1, l2 = l * Math.max(l, 60);
+  const { de, a, muestras } = llevaBase, dx = a.x - de.x, dy = a.y - de.y, l = Math.hypot(dx, dy) || 1;
+  // se toma de cualquier parte de la base: con el dedo ya sobre el lugar, llegó (tomada de arriba, faltaba recorrido y se regresaba)
+  const l2 = l * Math.max(60, Math.min(l, ((a.x - gesto.x0) * dx + (a.y - gesto.y0) * dy) / l));
   const k = limitar(((ev.clientX - gesto.x0) * dx + (ev.clientY - gesto.y0) * dy) / l2, 0, 1);
   E.lugar = llevaBase.desde ? 1 - k : k; E.cargada = "bien"; muestras.push([ev.timeStamp || performance.now(), ev.clientX, ev.clientY]);
   while (muestras.length > 2 && muestras.at(-1)[0] - muestras[0][0] > 90) muestras.shift();
@@ -879,6 +881,11 @@ function bajoElDedo(ev) {
   const hb = rc.intersectObjects(tapan, false)[0];
   return hb ? { nodo: nodoDe(hb.object) } : null;
 }
+// lo que toma la mano: lo mismo que elige bajoElDedo; el vidrio con algo encima no se saca de abajo, primero sale lo de arriba
+function queToca(ev) {
+  const id = bajoElDedo(ev)?.muestra ?? null;
+  return id === "vidrio_reloj" && E.recipiente && E.muestra !== "ninguna" ? E.muestra : id;
+}
 function aPantalla(v) {
   const r = renderer.domElement.getBoundingClientRect(), q = v.clone().project(camara);
   return { x: r.left + (q.x + 1) / 2 * r.width, y: r.top + (1 - q.y) / 2 * r.height };
@@ -928,7 +935,7 @@ function crearMuestras() {
   M = crearMano({ camara, lienzo: renderer.domElement, controles, escena, contenedor: $("escena"), camaraKit: CAM, cambio, tacto: TACTO,
     masa: (id) => (id === "vidrio_reloj" ? RECIPIENTE : MUESTRAS[id]).masa_g,
     objetos: Object.entries(objetos).map(([id, nodo]) => ({ id, nodo, base: nodo.userData.base })),
-    limites: { x: [MESA.x[0] - ORILLA, MESA.x[1] + ORILLA], z: [MESA.z[0] - ORILLA, MESA.z[1] + ORILLA], yMax: 0.3 }, margenPx: 22,
+    limites: { x: [MESA.x[0] - ORILLA, MESA.x[1] + ORILLA], z: [MESA.z[0] - ORILLA, MESA.z[1] + ORILLA], yMax: 0.3 }, margenPx: 22, queToca,
     plano: () => Y_PLATILLO + 0.02,
     superficies: () => {
       if (E.lugar !== 0) return [];
@@ -1296,7 +1303,6 @@ function iniciar() {
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.12, maxDistance: 2.2, maxPolarAngle: 1.5, rotateSpeed: 0.8 });
   controles.addEventListener("start", () => { orbitado = true; });
-  controles.addEventListener("change", cambio);          // el pellizco mueve la cámara dentro del evento: sin esto no se redibujaba hasta que algo más cambiara
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA(E.lugar ? "guardada" : "completa"),
     lejos: () => { const p = poseVista(E.lugar || vistaNormal === "guardada" ? "guardada" : "completa"); return p.p.distanceTo(p.t); },   // el tope: la vista a la que regresa «Ver todo» (no la más lejana de todas)

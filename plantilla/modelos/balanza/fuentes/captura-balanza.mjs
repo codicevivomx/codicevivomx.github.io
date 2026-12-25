@@ -99,7 +99,7 @@ async function llevarA(id, destino = [-0.14, 0], { soltar = true } = {}) {
   let x = p.x, y = p.y; const mete = (v, a, b) => Math.min(b, Math.max(a, v));
   await puntero("abajo", x, y); await w(40);
   for (let k = 1; k <= 4; k++) { await puntero("mover", x += 3, y); await w(30); }
-  if (!(await B("agarre()")).mano) { await puntero("arriba", x, y); await w(400); return false; }
+  if (!(await B("agarre()")).mano) { console.log("   no se dejó tomar:", id, JSON.stringify(p), await evalua(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return JSON.stringify([e?.tagName, e?.id, String(e?.className), __balanza.nodoEn(${p.x}, ${p.y}), __balanza.E.modo, document.getElementById("aviso").hidden]); })()`)); await puntero("arriba", x, y); await w(400); return false; }
   await w(500);
   let d = 99;
   for (let k = 0; k < 40 && d > 3; k++) {
@@ -386,7 +386,7 @@ if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filt
     ["quitar", "guardar", () => llevarA("piedra", EN_MESA)],   // con el dedo, del platillo a la mesa
     ["guardar", "limpiar", () => pesas(0, 0, 0)],
     ["limpiar", "guardarla", () => evalua("__balanza.limpiarPlatillo()")],
-    ["guardarla", null, async () => { await w(900); const b = await B('pantallaControl("cargar")'), l = await B("pantallaLugar()"); await arrastrar(b.x, b.y, l.x - b.x, l.y - b.y, 16); await w(1500); }],
+    ["guardarla", null, async () => { await w(900); const b = await B('pantallaControl("cargar")'), l = await B("pantallaLugar()"); await arrastrar(b.x, b.y, l.x - b.x, l.y - b.y, 16); console.log("   guardarla:", JSON.stringify({ b, l, bajo: await B(`nodoEn(${b.x}, ${b.y})`), m: await B("pantallaMesa()"), lugar: await E("lugar"), aviso: await aviso() })); await w(1500); }],
   ];
   let todo = true; const tapados = [];
   ids = acciones.map(([de]) => de);
@@ -666,7 +666,8 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
     anota("perilla de cero: al seguir girando en el tope avisa que ya no da más (y no pasa de 1.5 g)", /tope/.test(dijo) && cero === 1.5, { dijo, cero });
     await pon({ cero: 0 }); }
   { await evalua("__balanza.abrirGuia(true)"); await w(800);
-    await pon({ cargada: "en_mesa", platillo_limpio: true, cero: 0.6 }); await pesas(0, 0, 0);
+    await pon({ cargada: "en_mesa", lugar: 0 }); await w(400);   // primero llega a la mesa: la vista se mide con la balanza ya en su sitio
+    await pon({ platillo_limpio: true, cero: 0.6 }); await pesas(0, 0, 0);
     for (let k = 0; k < 16; k++) { await evalua(`__balanza.irPaso(${k})`); await w(250); if ((await B("guia()")).id === "ajustar") break; } await w(1800);
     const m = JSON.parse(await evalua(`JSON.stringify((() => { const b = __balanza, r = document.querySelector('#lienzo canvas').getBoundingClientRect(), t = document.getElementById('pasos').getBoundingClientRect(), ac = document.querySelector('.acciones').getBoundingClientRect();
       // 18 dic: la barra solo cuenta si está encima del lienzo (a 1280 va en la columna de la derecha, x 940-1280)

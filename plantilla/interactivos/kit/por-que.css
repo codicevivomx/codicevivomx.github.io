@@ -3,6 +3,7 @@
    cerrado y encima de la escena es vidrio; abierto se lee, así que es una hoja lisa. Aquí no se escribe ningún color. */
 @import url("interfaz.css");
 .cv-porque { display: grid; min-width: 0; }
+body:has(.maitl-soltar:not([hidden])) .cv-porque:not(.abierto, .urge) { visibility: hidden; }      /* «Soltar» sale en el mismo lugar: se encimaban (25 dic, C en la balanza) */
 .porque-boton, .porque-escalones button { min-height: var(--toque); border: 0; border-radius: var(--r-control); background: var(--hoja-2); color: var(--tinta);
   font: var(--peso) var(--t-chica)/1.2 Inter, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
 .porque-boton[hidden], .porque-escalones button[hidden] { display: none; }

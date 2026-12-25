@@ -200,6 +200,8 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   }
   // bajo la mesa: la cámara quedó más abajo que lo más bajo de toda la pieza (desde ahí no se ve nada: las mallas son de una cara)
   const bajoLaMesa = () => camara.position.y < suelo - 1e-4;
+  // el pellizco mueve la cámara entre dos cuadros: la página pregunta `controles.update()`, sale «no cambió» y no se dibujaba (25 dic, lo halló C en la balanza)
+  controles.addEventListener("change", () => cambio());
   controles.addEventListener("start", () => { enGesto = true; viaje = null; tGesto = performance.now(); });
   controles.addEventListener("end", () => { enGesto = false; pos.set(1e9, 0, 0); tGesto = performance.now(); });
 
