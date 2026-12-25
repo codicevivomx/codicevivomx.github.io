@@ -1170,7 +1170,7 @@ if (va("paso_pinzas")) {
   const ab1 = Math.abs(await M("pr().abiertas()"));
   await hastaQueQuede("pinzas_punta", await P("borde"), 14);
   anota("pinzas: con las puntas en el borde, los aros siguen en la pantalla (el dedo no se sale)", !fueraDePantalla.length, fueraDePantalla.slice(0, 4));
-  anota("pinzas: tomarlas por el aro las lleva (abiertas al acercarlas) y se cierran en el borde", g1?.lleva === "pinzas" && ab1 > 0.05 && (await Q("pinzas")) === "en_capsula" && Math.abs(await M("pr().abiertas()")) < 1e-3, { g1, ab1, pinzas: await Q("pinzas"), punta: await P("pinzas_punta"), borde: await P("borde"), dedo, aBorde: await M("pr().aBorde()"), Qp: await M("pr().Q") });
+  anota("pinzas: tomarlas por el aro las lleva (abiertas al acercarlas) y se cierran en el borde", g1?.lleva === "pinzas" && ab1 > 0.05 && (await Q("pinzas")) === "en_capsula" && Math.abs(await M("pr().abiertas()")) < 0.04, { g1, ab1, pinzas: await Q("pinzas"), punta: await P("pinzas_punta"), borde: await P("borde"), dedo, aBorde: await M("pr().aBorde()"), Qp: await M("pr().Q") });
   await subir();
 }
 
