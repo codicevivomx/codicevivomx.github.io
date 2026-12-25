@@ -15,14 +15,15 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), CLAVE = "amoxtli-
 const esperas = [], hasta = (ya) => new Promise((r) => { esperas.push([ya, r]); }), espera = (s) => { const fin = reloj + s; return hasta(() => reloj >= fin); }; let reloj = 0;
 if (innerWidth >= 1700) app.dataset.tamano = "proyector";
 
+const marca = (n) => performance.mark(n); marca("código");      // para medir la carga (pruebas/captura-personajes.mjs, ?frio)
 const proto = crearProbeta({ alCuadro: (p) => { manos?.pon(p); }, alFinal: () => salir() }), Q = proto.calidad;
 const renderer = new THREE.WebGLRenderer({ canvas: $("tres"), antialias: Q.p.antialias, alpha: true, powerPreference: "high-performance" }); renderer.setClearColor(0, 0); renderer.autoClear = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), C = new THREE.PerspectiveCamera(26, 1, 0.05, 12);
 /** El laboratorio lleva tono de foto; las manos de adentro conservan el suyo. */
 function pintaAfuera() { renderer.toneMapping = THREE.NeutralToneMapping; renderer.render(vest.escena, C); renderer.toneMapping = THREE.NoToneMapping; }
 let manos = null, etapa = "carga", quien = null, turno = 0; const S = crearSonido({ pieza: "personaje" }), oye = crearOye(S);
-const vest = await crearVestidor({ renderer, cargador, quieto }); manos = await crearMisManos({ renderer, cargador, calidad: Q.nivel, quieto });
-renderer.toneMapping = THREE.NeutralToneMapping; const compila = renderer.compileAsync(vest.escena, C); renderer.toneMapping = THREE.NoToneMapping; await compila;      // todas las versiones a la vez, sin trabar la espera
+const vest = await crearVestidor({ renderer, cargador, quieto }); marca("modelos"); manos = await crearMisManos({ renderer, cargador, calidad: Q.nivel, quieto });
+renderer.toneMapping = THREE.NeutralToneMapping; const compila = renderer.compileAsync(vest.escena, C); renderer.toneMapping = THREE.NoToneMapping; marca("mandados"); await compila; marca("listos");      // todas las versiones a la vez, sin trabar la espera
 
 // ---------------------------------------------------------------- la cámara de afuera: a dónde mira, qué tan lejos y qué hueco de la pantalla usa
 const cam = { mira: V(0, 1, 0), dist: 6, el: 0.06, ox: 0, oy: 0 }; let vuelo = null;
@@ -100,7 +101,7 @@ function seVa() {
   if (dentro.hidden) return proto.apaga(); dentro.style.zIndex = 1;
   return anima(0.6, (t) => { dentro.style.opacity = 1 - suave(t); }).then(() => { if (etapa === "dentro" || etapa === "entra") return; dentro.hidden = true; dentro.style.cssText = ""; proto.apaga(); });
 }
-const alista = (id) => Promise.resolve(manos.viste(id)).then(() => renderer.compileAsync(manos.escena, manos.camara));      // así no se traba al entrar
+const alista = (id) => Promise.all([Promise.resolve(manos.viste(id)).then(() => renderer.compileAsync(manos.escena, manos.camara)), hasta(proto.aguaLista)]);      // así no se traba al entrar
 async function mirar() {
   const a = vest.A[quien], mio = ++turno; etapa = "entra"; ponToques([]); pie(); dice(""); vest.pasa(a, "ojos"); a.metaGiro = 0; const listas = alista(quien);
   if (quieto) { await listas; if (mio !== turno) return; disuelve(); return adentro(true); }

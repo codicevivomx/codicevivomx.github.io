@@ -60,4 +60,18 @@ Pruebas, desde `pruebas/`: `node probar-agarre.mjs <quién> [lentes|pelo]` y `no
 
 **Sonido** (`oye.js`, sin oír todavía): roce de tela que sigue a las manos, tres broches, la correa o la liga y el perchero. Los archivos los elige Caquiztli. `node probar-oye.mjs` pasa. `revisar-caquiztli.mjs` marca una falla de antes en `probeta.js` (crea dos sonidos en un archivo) y avisa de cuatro eventos que sí se tocan, desde `oye.js`.
 
-Falta: oírlo, calidad ligera, video final y verlo todo en Chrome. Los tres aspectos siguen aquí hasta que Gato elija.
+Falta: oírlo, calidad ligera, video final y verlo todo en Chrome.
+
+## Textura elegida: A, hecha a mano, 25 dic (sin ver en Chrome)
+
+Gato eligió la A. Las otras dos y la página que las comparaba quedaron en `df31c0b1`.
+
+- **Cabello:** `modelos/fuentes/cabello.mjs`. Cada mechón es un tubo aparte que acaba en punta; ninguno se funde con el de junto. Va en su propio archivo, `alumnos-cabello.glb`, porque al comprimir el cuerpo se simplifican los triángulos y los mechones perdían la punta.
+- **Tejidos:** `detalles.js` los dibuja una vez al cargar (0.1 s) en una textura por capas. Antes se calculaban en cada punto de la pantalla: tardaba en abrir y de lejos se veía cuadrícula.
+- **Botones de la bata:** el círculo se recorta en el sombreador, no en la malla.
+- **Manos de adentro:** `piel.js` cambia cómo se pintan las de C, sin tocar su archivo: sin línea oscura, con la misma luz y la misma piel que afuera.
+- **Agua:** se prepara mientras se elige a quién ser; antes trababa la página.
+
+**Medir la carga en frío:** en la orden de `captura-personajes.mjs`, `"consulta": "vivo&frio", "vivo": true`. Mete un número nuevo a cada sombreador, para que la tarjeta no use lo que ya tenía guardado.
+
+Regenerar los modelos: `PERSONAJES=1 ASPECTOS=1 node plantilla/pagina/modelos/fuentes/alumno.mjs <salida>/fino.glb` da `fino.glb` y `fino-cabello.glb`; se pasan por gltfpack con `-cc -kn -km -ke -kv -vpf -vtf`, y al cuerpo además `-si 0.42`.

@@ -27,7 +27,7 @@ const ALTO0 = 24.75, TEXTOS = {
 const nuevo = (x, tipo) => ({ x, tipo, y: ALTO0, vy: 0, meta: ALTO0, giro: 0, vg: 0, ml: INICIO, nivel: INICIO * CM_POR_ML, ola: [0, 0, 0], vola: [0, 0, 0], liga: INICIO + 2, tocada: false, dentro: false, listo: false });
 let tubos = [nuevo(0, 1)], fase = "liga", burbujas = [], cam = null, k = 40, vista = { ox: 0, oy: 0, arriba: 0, abajo: 0 }, ultimo = null, t0 = 0, ocupado = 0, desde = 0, llama = -1e9, W = 0, H = 0, pendiente = false;
 
-const Q = crearCalidad({ alCambiar: () => ajustar() }), agua = crearAgua(lienzo), S = crearSonido({ pieza: "probeta" }), S2 = crearSonido({ pieza: "termometro" });
+const Q = crearCalidad({ alCambiar: () => ajustar() }), agua = crearAgua(lienzo, () => { $("sin3d").hidden = false; }), S = crearSonido({ pieza: "probeta" }), S2 = crearSonido({ pieza: "termometro" });
 if (!agua) $("sin3d").hidden = false;
 
 // ---- dónde queda cada cosa: el hueco libre entre los textos, y de ahí la cámara
@@ -145,7 +145,7 @@ $("cuelga").addEventListener("keydown", (e) => { const f = flecha(e); if (f) { e
 addEventListener("resize", ajustar); document.fonts?.ready.then(() => { zona(); despierta(); });
 
 return {
-  puede: !!agua, calidad: Q, suena: S,
+  puede: !!agua, aguaLista: () => !agua || agua.lista(), calidad: Q, suena: S,
   prende() { prendida = true; tubos = [nuevo(0, 1)]; burbujas = []; cam = null; pasa("liga"); ajustar(); }, apaga() { prendida = false; },
   ver: () => ({ fase, tubos, k, cam, vista, calidad: Q.nivel }), liga: (v) => { ponLiga(v); sueltaLiga(); }, ponLiga, baja: (y) => { tubos.at(-1).meta = y; ocupado = performance.now(); despierta(); }, toca: (d) => { dedo = d; despierta(); },
 };

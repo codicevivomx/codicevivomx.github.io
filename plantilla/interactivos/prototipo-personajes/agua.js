@@ -118,17 +118,20 @@ void main() {
   salida = vec4(c + (hash(vec3(gl_FragCoord.xy, 1.)) - .5) / 255., 1.);
 }`;
 
-/** @param {HTMLCanvasElement} lienzo  @returns {{ dibuja: (e: any) => void, pasos: (n: number) => void } | null} null: el equipo no tiene WebGL 2 */
-export function crearAgua(lienzo) {
+/** @param {HTMLCanvasElement} lienzo  @returns {{ dibuja: (e: any) => void, pasos: (n: number) => void, lista: () => boolean } | null} null: el equipo no tiene WebGL 2 */
+export function crearAgua(lienzo, alFallar = () => {}) {
   const gl = lienzo.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" }); if (!gl) return null;
   const prog = gl.createProgram();
-  for (const [t, f] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const s = gl.createShader(/** @type {number} */ (t)); gl.shaderSource(s, /** @type {string} */ (f)); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; } gl.attachShader(prog, s); }
-  gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return null; } gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "a"); gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
-  const u = (n) => gl.getUniformLocation(prog, n), U = Object.fromEntries(["uCentro", "uEsc", "uDist", "uT", "uOjo", "uTubos", "uPasos", "uTubo", "uOla", "uBurb", "uTope"].map((n) => [n, u(n)])); let pasos = 48;
+  for (const [t, f] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const s = gl.createShader(/** @type {number} */ (t)); gl.shaderSource(s, /** @type {string} */ (f)); gl.compileShader(s); gl.attachShader(prog, s); }
+  gl.bindAttribLocation(prog, 0, "a"); gl.linkProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  // la tarjeta prepara el agua mientras se elige a quién ser: preguntarle antes de que acabe trababa la página completa
+  const ya = gl.getExtension("KHR_parallel_shader_compile"); let U = null, falla = false; const u = (n) => gl.getUniformLocation(prog, n);
+  function lista() { if (U || falla) return true; if (ya && !gl.getProgramParameter(prog, ya.COMPLETION_STATUS_KHR)) return false; if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); alFallar(); return falla = true; } gl.useProgram(prog); U = Object.fromEntries(["uCentro", "uEsc", "uDist", "uT", "uOjo", "uTubos", "uPasos", "uTubo", "uOla", "uBurb", "uTope"].map((n) => [n, u(n)])); return true; }
+  let pasos = 48;
   const burb = new Float32Array(64);
-  return { pasos: (n) => { pasos = n; },
-    dibuja({ centro, k, dist, t, ojo, tubos, burbujas, tope }) { gl.uniform2f(U.uTope, tope[0], tope[1]);                                     // centro en px de CSS desde arriba; k: px de CSS por cm
+  return { pasos: (n) => { pasos = n; }, lista,
+    dibuja({ centro, k, dist, t, ojo, tubos, burbujas, tope }) { if (!lista() || falla) return; gl.uniform2f(U.uTope, tope[0], tope[1]);                                     // centro en px de CSS desde arriba; k: px de CSS por cm
       const s = lienzo.width / lienzo.clientWidth; gl.viewport(0, 0, lienzo.width, lienzo.height);
       gl.uniform2f(U.uCentro, centro[0] * s, lienzo.height - centro[1] * s); gl.uniform1f(U.uEsc, 1 / (k * s)); gl.uniform1f(U.uDist, dist); gl.uniform1f(U.uT, t); gl.uniform2f(U.uOjo, ojo[0], ojo[1]);
       gl.uniform1i(U.uTubos, tubos.length); gl.uniform1i(U.uPasos, pasos);
