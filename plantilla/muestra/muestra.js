@@ -51,7 +51,7 @@ const como = { vivo: false, va(p) { if (p !== paso) cambia(p); else if (this.viv
 function cartelera({ a, f }) {
   const caja = f.querySelector(".escenas"), lis = [...f.querySelectorAll("ol > li")], tira = f.querySelector(".tira"), abajo = f.querySelector(".abajo"), orilla = crearOrilla(f.querySelector(".orilla"), { quieto });
   const ruta = (li) => new URL(`../laboratorio/${li.dataset.clip}-${ancha.matches ? "h" : "v"}`, document.baseURI).href; let i = -1, toma = null, vivo = false, x0 = null;
-  const mide = () => { const e = parseFloat(getComputedStyle(a).getPropertyValue("--e")) || 1; orilla.medir({ arriba: abajo.getBoundingClientRect().top - f.getBoundingClientRect().top - 22 * e, alto: f.offsetHeight, e });
+  const mide = () => { const e = parseFloat(getComputedStyle(a).getPropertyValue("--e")) || 1; orilla.medir({ arriba: abajo.getBoundingClientRect().top - f.getBoundingClientRect().top - 29 * e, alto: f.offsetHeight, e });
     // «data-baja»: hasta dónde llega lo que importa de la escena, en vertical y en horizontal. Si la orilla lo taparía, la escena sube
     const b = lis[i].dataset.baja?.split(" ")[+ancha.matches], W = f.offsetWidth, H = f.offsetHeight, R = Math.max(H, W / (ancha.matches ? 16 / 9 : 0.5)); toma.style.top = b ? Math.min(0, abajo.offsetTop - 90 * e - (H - R) / 2 - b * R) + "px" : ""; };
   function pon(k) {

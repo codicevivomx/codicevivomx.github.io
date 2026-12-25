@@ -27,10 +27,10 @@ async function una(T) {
     if (T.limpia) { await A.cdp("Page.navigate", { url: "about:blank" }); await A.w(500); await A.cdp("Storage.clearDataForOrigin", { origin: "http://localhost:8056", storageTypes: "local_storage" }); }      // como la primera visita: la portada se arma
     const a0 = Date.now(); await A.abrir((T.pagina || "plantilla/muestra/index.html") + (T.consulta || ""), { ancho: w, alto: h, movil: T.movil ?? w < 700, dpr: T.dpr || (w < 700 ? 2 : 1), listo: "!!(window.__muestra||window.__lab)" }); dice(T.n, "lista en", Date.now() - a0, "ms · primer dibujo", await A.evalua("Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0)"), "ms");
     if (T.escala) await A.cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: T.dpr, mobile: true, scale: T.escala });      // la grabación sale en px de CSS: así sale más grande
-    const toma = T.cinta ? await graba(dir) : null, C = toma?.C || [];
+    const toma = T.cinta ? await graba(dir) : null, C = toma?.C || []; let falla = null;
     const foto = async (n) => writeFileSync(join(salida, `${T.n}-${n}.jpg`), await jpg());
     const marco = async () => JSON.parse(await A.evalua(`(()=>{const r=${MARCO}.getBoundingClientRect();return JSON.stringify([r.left,r.top,r.width,r.height])})()`));
-    for (const [que, a, b, c, d, e] of T.pasos) {
+    try { for (const [que, a, b, c, d, e] of T.pasos) {
       if (que === "espera") await A.w(a * 1000);
       else if (que === "js") { const r = await A.evalua(`(async()=>{${a}})()`); if (r != null) dice("  ", typeof r === "string" ? r : JSON.stringify(r)); }
       else if (que === "baja") await A.evalua(`(async()=>{const y=scrollY,d=${a}*innerHeight,T=${(b || 1) * 1000},t0=performance.now();await new Promise(r=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/T);scrollTo({top:y+d*(p*p*(3-2*p)),behavior:"instant"});p<1?requestAnimationFrame(f):r()};f()});return 1})()`);
@@ -43,10 +43,10 @@ async function una(T) {
       else if (que === "arrastra") { const [x, y, W, H] = await marco(); await dedo(x + a * W, y + b * H, x + c * W, y + d * H, e); }
       else if (que === "hasta") { const t = Date.now(); while (!(await adentro(a).catch(() => false))) { if (Date.now() - t > (b || 10) * 1000) throw new Error("no llegó a: " + a); await A.w(80); } }
       else if (que === "juega") await juega(A, foto, dice);
-    }
+    } } catch (e) { falla = e; if (T.cinta) await foto("falla"); }
     await toma?.para();
     if (C.length > 2) { writeFileSync(join(dir, "lista.txt"), C.map((t, i) => [t, i]).sort((a, b) => a[0] - b[0]).map(([t, i], k, O) => `file '${String(i).padStart(4, "0")}.jpg'\nduration ${(((O[k + 1]?.[0] ?? t + 60) - t) / 1000).toFixed(3)}`).join("\n")); const r = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-i", join(dir, "lista.txt"), "-vf", "fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-crf", "22", "-preset", "fast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", join(salida, T.n + ".mp4")]); dice("  cinta:", C.length, "cuadros en", ((C.at(-1) - C[0]) / 1000).toFixed(1), "s", String(r.stderr).slice(0, 300)); }
-    dice("  ", JSON.stringify(await A.evalua("JSON.stringify(window.__muestra?.ver())")));
+    if (falla) throw falla; dice("  ", JSON.stringify(await A.evalua("JSON.stringify(window.__muestra?.ver())")));
   } catch (e) { dice(T.n, "FALLA", e.message.slice(0, 700)); }
   if (A.consola.length) dice("  consola:", [...new Set(A.consola)].slice(0, 6).join(" | ").slice(0, 1500));
 }
