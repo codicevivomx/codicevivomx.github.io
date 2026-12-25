@@ -80,11 +80,11 @@ dialog#cuaderno { padding: var(--s4); } #cuaderno .suave { color: var(--tinta-2)
 @media (min-width: 820px) and (min-aspect-ratio: 5/4) {
   body { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.12fr); }
   .barra { grid-area: 1 / 1 / 2 / 3; } .trabajo { display: contents; } .ocular-caja { grid-area: 2 / 1 / 4 / 2; border-radius: 0 calc(30px * var(--e)) 0 0; padding: var(--s4); gap: var(--s4); }
-  .escena { grid-area: 2 / 2 / 3 / 3; align-self: center; width: min(100%, (100dvh - 206px * var(--e)) * 4 / 3); height: auto; aspect-ratio: 4 / 3; }
+  .escena { grid-area: 2 / 2 / 3 / 3; place-self: stretch; width: auto; height: auto; min-height: 0; overflow: clip; }      /* llena su columna; el render se acomoda adentro (c/piel.js) */
   .abajo { grid-area: 3 / 2 / 4 / 3; border-radius: calc(26px * var(--e)) 0 0 0; padding: var(--s4) var(--s5) var(--s3); } #pista { font-size: var(--t-titulo); min-height: 2.6em; }
   .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 130px * var(--e)); } .con-carro .ocular-marco { height: auto; width: min(100cqh - 20px, 100cqw - 180px * var(--e)); }
   body:has(#pasos:not([hidden])) .abajo > * { visibility: hidden; }                 /* aquí la tarjeta no tapa el pie completo: se aparta, y queda una sola instrucción */
+  body.con-alternativos { grid-template-rows: auto minmax(calc(210px * var(--e)), 1fr) auto; }
   .mandos { grid-template-columns: repeat(3, 1fr); } .rotulo-frasco { font-size: calc(14px * var(--e)); }
-  body.con-alternativos .escena { width: min(100%, (100dvh - 500px * var(--e)) * 4 / 3); } body.con-alternativos[data-pieza="paramecio"] .escena { width: min(100%, (100dvh - 540px * var(--e)) * 4 / 3); }
   #pasos { inset: auto var(--s4) var(--s4) auto; width: min(46vw, 46rem); border-radius: var(--r-tarjeta); padding: var(--s5); }
 }

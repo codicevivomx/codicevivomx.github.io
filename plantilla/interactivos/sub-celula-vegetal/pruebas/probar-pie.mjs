@@ -42,7 +42,7 @@ for (const [ancho, alto, dpr, movil] of ANCHOS) for (const [pieza, url] of PIEZA
       if (letra === "no") {
         const lista = pistasDe(pieza), r = JSON.parse(await A.evalua(`(() => { const p = document.getElementById("pista"), antes = p.textContent, alto = parseFloat(getComputedStyle(p).lineHeight), e = document.getElementById("escena").getBoundingClientRect(); const largas = ${JSON.stringify(lista)}.filter((t) => { p.textContent = t; return p.getBoundingClientRect().height > alto * 2 + 1; }); p.textContent = antes; return JSON.stringify({ largas, izq: e.left, der: innerWidth - e.right }); })()`));
         ok(lista.length >= 8 && !r.largas.length, `las ${lista.length} pistas caben en dos renglones${r.largas.length ? ": " + r.largas.join(" | ") : ""}`);
-        if (movil) ok(r.izq < 0.5 && r.der < 0.5, `la mesa llega a las dos orillas (${r.izq.toFixed(1)} y ${r.der.toFixed(1)} px)`);
+        ok((r.izq < 0.5 || !movil) && r.der < 0.5, `la mesa llega a ${movil ? "las dos orillas" : "la orilla derecha"} (${movil ? r.izq.toFixed(1) + " y " : ""}${r.der.toFixed(1)} px)`);
       }
       for (const abierto of [false, true]) {
         await A.evalua(`(async () => { document.getElementById("alternativos").open = ${abierto}; await new Promise((r) => setTimeout(r, 900)); if (${abierto}) scrollTo(0, document.documentElement.scrollHeight); await new Promise((r) => setTimeout(r, 200)); return true; })()`);

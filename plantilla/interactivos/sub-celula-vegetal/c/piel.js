@@ -18,7 +18,7 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
   let E = null, caja = null, lienzo = null, ctx = null, nivel = "alta", W = 1, H = 1, dpr = 1, firma = "", acerca = 0;
   const img = {}, cargadas = { n: 0, nivel: "", primeras: 0 };
   let PRIMERAS = [];                                      // lo que se ve al abrir; lo demás (piezas en la mano, de cerca) llega enseguida
-  let fondo = null, firmaFondo = "", pintado = 0, firmaRotulos = "";
+  let fondo = null, firmaFondo = "", pintado = 0, firmaRotulos = "", mascara = "";
   const chips = []; let letra = 0; document.fonts?.addEventListener("loadingdone", () => { letra++; });   // llegó la letra: los letreros se vuelven a medir
   const conLetra = () => letra + (document.documentElement.dataset.letraGrande || "");
 
@@ -42,8 +42,16 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
   function vista(a = acerca) {
     const A = E.capas["base-accion"], e = a * a * (3 - 2 * a);
     const w = E.ancho * Math.pow(A.w / E.ancho, e), k = (E.ancho - w) / (E.ancho - A.w || 1);
-    const sobra = Math.max(0, w * E.alto / E.ancho - H * w / W);      // mesa menos alta que el render: se recorta arriba (el tubo), no la orilla donde están los frascos y el papel
-    return { x: A.x * k, y: A.y * k + sobra * (1 - 0.35 * e), s: W / w };           // px de pantalla = (px del render − x, y) · s
+    // la mesa siempre llena su lugar. Muy ancha (PC con los botones abiertos): se conserva 80 % de la altura del render y sobra mesa a los lados;
+    // más alta que el render: manda la altura y se recorta a la derecha
+    const h = w * E.alto / E.ancho, s = Math.max(H / h, W / H > 1.71 ? Math.min(W / w, H / (0.8 * h)) : W / w), lado = W / s - w;
+    const sobra = Math.max(0, h - H / s);                             // mesa menos alta que el render: se recorta arriba (el tubo), no la orilla donde están los frascos y el papel
+    return { x: A.x * k - (lado > 0 ? lado / 2 : lado * 0.5 * e), y: A.y * k + sobra * (1 - 0.35 * e), s };           // px de pantalla = (px del render − x, y) · s
+  }
+  /** donde el render se acaba dentro de la mesa, se deshace en ella: la sombra y el cable no se cortan en seco */
+  function orillas(v) {
+    const i = -v.x * v.s, d = (E.ancho - v.x) * v.s, a = E.ancho * v.s, m = i > 1 || d < W - 1 ? `linear-gradient(90deg, transparent ${i.toFixed(0)}px, #000 ${(i + a * 0.1).toFixed(0)}px, #000 ${(d - a * 0.15).toFixed(0)}px, transparent ${d.toFixed(0)}px)` : "";
+    if (m !== mascara) { mascara = m; lienzo.style.maskImage = m; lienzo.style.setProperty("-webkit-mask-image", m); }
   }
   const aRender = (x, y, z) => [E.origen[0] + x * E.ex[0] + y * E.ey[0] + z * E.ez[0], E.origen[1] + x * E.ex[1] + y * E.ey[1] + z * E.ez[1]];
 
@@ -104,7 +112,7 @@ export function crearPiel({ base = AQUI, rotulos = { sal: "Agua con sal", llave:
       pintado = ahora;
       firma = k;
       if (!img.base) return;
-      const v = vista();
+      const v = vista(); orillas(v);
       // el fondo (lo que no se mueve) se escala una sola vez por vista y se guarda: mientras la vista está quieta, cada
       // cuadro solo lo copia tal cual (lección 4: escalar el render grande en cada cuadro no cabe en el peor celular)
       const kf = [lienzo.width, lienzo.height, cargadas.n, acerca.toFixed(4), g.tipo, S.reposoZ ?? 6].join("|"), quieta = acerca === 0 || acerca === 1;
