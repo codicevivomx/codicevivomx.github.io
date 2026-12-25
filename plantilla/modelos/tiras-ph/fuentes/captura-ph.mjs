@@ -16,6 +16,8 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { PAQUETES } from "./armar-paquetes.mjs";
+import { huella } from "../../kit-instrumentos/fuentes/juntar-modelos.mjs";
 import { crearRevisor, leerPNG } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
@@ -216,6 +218,18 @@ if (va("toques")) {
   anota("a 360: el limón se mide con toques y queda en la tabla", (await E("medido_limon")) === true);
 }
 // ---------------------------------------------------------------- los motores: la punta y la carta con Maitl, el cuaderno de Amatl, el pellizco
+if (va("niveles")) {      // Tlahcuilo: los tres niveles, sin recargar y sin perder nada
+  const N = JSON.parse(readFileSync(join(PAGINA, "niveles.json"), "utf8")), viejas = Object.keys(N.niveles).filter((n) => N.huellas[n] !== huella(PAQUETES.mesa, n));
+  anota("los paquetes de los tres niveles son de los modelos de hoy (si no: armar-paquetes.mjs)", viejas.length === 0, { viejas });
+  await abrir(433, 872, true); await quieto(); await tocarEn("envase"); await tocarEn("frasco:limon"); { const p = await P("gotero"); await toque(p.x, p.y); } await quieto();
+  const como = async () => JSON.stringify([await E("tira"), await E("ph_de_la_tira"), await E("gotero_fuera"), await evalua("__ph.mundo().ver('tira').volumen_mL")]), antes = await como(), se = /** @type {Record<string, any>} */ ({});
+  for (const n of ["ligera", "alta", "deluxe"]) {
+    await evalua(`(__ph.tla().elegir("${n}"), true)`); let llego = false; for (let k = 0; k < 300 && !llego; k++) { llego = await evalua(`__ph.tla().nivel === "${n}" && !__ph.tla().cambiando`); await w(200); } await w(1000); const v0 = consola.length;
+    for (const v of ["completa", "tira"]) { await evalua(`document.querySelector('[data-vista=${v}]').click()`); await w(1500); await foto(`cel433-${n}-${v}.png`); }
+    const p = await P("gotero"); se[n] = { llego, tocable: await evalua(`__ph.bajo?.(${p?.x}, ${p?.y})?.control === "gotero"`), avisos: consola.length - v0 };
+  }
+  anota("ligera, alta y deluxe entran sin recargar y se sigue tocando igual", Object.values(se).every((x) => x.llego && x.tocable && !x.avisos), se); anota("al cambiar de nivel no se pierde nada", (await como()) === antes, { antes, luego: await como() });
+}
 if (va("motores")) {
   await abrir(433, 872, true, "?captura=1&cuaderno=1");
   const M = () => T("maitl()"); anota("Maitl: los controles están bien declarados", (await M()).revisar.length === 0, { revisar: (await M()).revisar });

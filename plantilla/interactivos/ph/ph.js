@@ -35,6 +35,10 @@ import { crearMezclas, phDeTira } from "./mezclas.js";
 import { dibujarCarta, geometria, campoMasCercano, mezclarHex, NOMBRE_COLOR } from "./carta.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { contexto2d, vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
+import { crearTlahcuilo } from "../kit/tlahcuilo.js";
+import { leer as ajuste } from "../kit/ajustes.js";
+import { conTintaLimpia } from "../separacion/tinta-deluxe.js";
+import NIVELES from "./niveles.json" with { type: "json" };
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { leerTacto } from "../kit/tacto.js";
 import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
@@ -46,8 +50,7 @@ const $ = (id) => document.getElementById(id);
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const suave = (k) => k * k * (3 - 2 * k);
 const CAPTURA = new URLSearchParams(location.search).get("captura");
-const MODELOS = ["tiras-ph", "gotero"];
-const modelosPrevios = MODELOS.map((n) => fetch(`${n}.glb`).then((r) => { if (!r.ok) throw new Error(`modelo ${n}`); return r.arrayBuffer(); }));
+const mesaPrevia = fetch(NIVELES.niveles.ligera.archivo).then((r) => { if (!r.ok) throw new Error("los modelos de la mesa"); return r.arrayBuffer(); });
 const datosPrevios = cargarDatos("ph.json");
 const sustanciasPrevias = fetch("sustancias.json").then((r) => r.json());
 const cartaPrevia = fetch("tiras-ph.json").then((r) => r.json());
@@ -85,7 +88,10 @@ function estado() {
 // ---------------------------------------------------------------- escena
 // calidad automática (kit/calidad.js, estándar §16): en un cel débil baja la resolución del lienzo 3D y de la lectura de cerca,
 // el suavizado, las texturas y el contorno de las piezas chicas; controles, física, sonidos, Guíame y errores son iguales en las tres
+/** @type {any} Tlahcuilo: el dueño de cómo se ve la mesa y toda la escena */
+let TLA = null;
 const CAL = crearCalidad({ alCambiar: (p, Q) => {
+  TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad");     // cambia de malla y de material, sin recargar
   renderer.setPixelRatio(Q.dpr());
   if (p.contornoMin > 0 && escena.children.length) contornosChicos(escena, p.contornoMin);
   ajustar(); cambio();
@@ -126,7 +132,7 @@ function ajustar() {
 // ---------------------------------------------------------------- piezas
 const partes = {}, tocables = [], zonas = [], realces = {}, apuntes = {};
 let FICHAS = [], fichaActual = null;
-let tiraNodo = null, zonaMalla = null, cuerpoMallas = [], matZona = null, matCuerpo = null, TIRA_LARGO = 0.07, ZONA_LARGO = 0.008;
+let tiraNodo = null, matZona = null, matCuerpo = null, TIRA_LARGO = 0.07, ZONA_LARGO = 0.008;
 let envase = null, tapaEnvase = null, bote = null, tirasBote = [], vaso = null, pipeta = null, gotaMalla = null, burbujas = null, charco = null;
 const mat = (nombre, hex, tipo = "toon") => materialNPR({ name: nombre, userData: { cv_tipo: tipo, cv_hex: hex } });
 function malla(geo, m, borde = 0.0006) { const x = new THREE.Mesh(geo, m); if (borde) contorno(x, borde); return x; }
@@ -192,12 +198,53 @@ function hacerPipeta() {                             // gotero de plástico de 3
   return g;
 }
 
-function prepararModelos([gT, gG]) {
+// Tlahcuilo: los nodos existen desde el principio y la página trabaja con ellos; las mallas y los materiales los cuelga él, nivel por nivel.
+// Aquí solo va lo que depende de las mallas de cada nivel. Lo que hace la página (envase, bote, vaso chico, gotero de plástico) va en «propios»
+const propios = /** @type {any[]} */ ([]), delNivel = (o) => { for (; o; o = o.parent) if (o.userData.cvNivel) return o.userData.cvNivel; return null; };
+const nodoDe = (o) => { for (; o; o = o.parent) if (o.name && partes[o.name] === o) return o.name; return ""; };
+const realce = (/** @type {string} */ c) => (realces[c] ||= { material: materialRealce(), mallas: [], propias: [] });
+function crearPintor(cargador) {
+  // la zona y el papel de la tira cambian de color con la gota (kit: materialMancha); son los mismos en los tres niveles
+  matZona = materialMancha(CARTA_C.papel_seco); matCuerpo = materialMancha(CARTA_C.papel_seco);
+  const T = crearTlahcuilo({
+    manifiesto: NIVELES, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, previo: { ligera: mesaPrevia }, pedirCuadro: cambio,
+    leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
+    ocupado: () => !!gesto || !!viaje,
+    grosor: (o, n) => (/_(liquido|gota|tira|zona)$/.test(n) ? 0 : 0.0006),
+    cuerpoDe: (o) => { for (; o; o = o.parent) if (partes[o.name] === o) return o; return null; },
+    sinJuntar: (o) => !delNivel(o) || /_(liquido|gota|tira|zona)$/.test(nodoDe(o)),
+    alVestir(V) {
+      Object.assign(V.datos, { tocables: [], realces: {} });
+      for (const o of V.mallas) {
+        const n = nodoDe(o), tipo = o.material.userData?.tipo, id = n.match(/^frasco_(.+)_(frasco|liquido|tapa|bulbo|gota)$/)?.[1];
+        if (/_(liquido|gota)$/.test(n)) { o.raycast = () => {}; if (n.endsWith("_liquido") && V.nivel !== "ligera") o.removeFromParent(); continue; }      // el líquido es uno solo: el de ligera
+        const zona = n === "tiras_ph_zona", tira = zona || n === "tiras_ph_tira"; if (tira) o.material = zona ? matZona : matCuerpo;
+        V.datos.tocables.push(o);
+        const c = tira ? "tira" : /etiqueta$/.test(o.material.name) ? "frasco_" + id : /_(tapa|bulbo)$/.test(n) && (tipo === "toon" || tipo === "metal") ? "gotero_" + id : "";
+        if (c) { const r = contorno(o, 0.0015, realce(c).material); r.visible = false; r.renderOrder = 2; (V.datos.realces[c] ||= []).push(r); }
+      }
+    },
+    alCambiar: rearmar,
+  });
+  Object.assign(partes, T.nodos);
+  return T;
+}
+/** lo que se toca y lo que se realza, con las mallas del nivel que se ve */
+function rearmar() {
+  if (!TLA?.nivel) return;
+  const d = TLA.vestidos[TLA.nivel].datos, deRealce = new Set(Object.values(realces).map((r) => r.material)); tocables.length = 0; tocables.push(...d.tocables, ...propios);
+  for (const [c, r] of Object.entries(realces)) { for (const m of r.mallas) m.visible = false; r.mallas = [...(r.propias || []), ...(d.realces[c] || [])]; }
+  const sel = RES?.actual()?.nombre; if (sel) { RES.quitar(); RES.seleccionar(sel); }
+  // en deluxe la tinta se dibuja en pantalla para toda la escena: lo que hace la página guarda su contorno
+  const conCasco = TLA.nivel !== "deluxe"; escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o) && !deRealce.has(o.material)) o.visible = conCasco; });
+  if (conCasco) contornosChicos(escena, CAL.p.contornoMin);
+  cambio();
+}
+
+function prepararModelos() {
   // la carta y la tira (la tira se suelta de su raíz para moverla por la mesa)
-  gT.traverse((o) => { if (/^tiras_ph/.test(o.name)) partes[o.name] = o; });
-  const carta = partes.tiras_ph_carta;
+  const gT = partes.tiras_ph, carta = partes.tiras_ph_carta;
   gT.position.set(CARTA.x - carta.position.x, 0, CARTA.z - carta.position.z);
-  escena.add(gT);
   gT.updateMatrixWorld(true);
   tiraNodo = partes.tiras_ph_tira; escena.attach(tiraNodo);
   tiraNodo.userData.nombre = "tira";
@@ -206,22 +253,13 @@ function prepararModelos([gT, gG]) {
   tiraNodo.rotation.set(0, 0, 0); tiraNodo.position.set(0, 0, 0); tiraNodo.updateMatrixWorld(true);
   const ct = new THREE.Box3().setFromObject(tiraNodo), cz = new THREE.Box3().setFromObject(partes.tiras_ph_zona);
   TIRA_LARGO = ct.max.x - ct.min.x; ZONA_LARGO = Math.max(0.004, cz.max.x - cz.min.x);
-  // la zona y el papel cambian de color con la gota (kit: materialMancha)
-  matZona = materialMancha(CARTA_C.papel_seco); matCuerpo = materialMancha(CARTA_C.papel_seco);
-  tiraNodo.traverse((o) => {
-    if (!o.isMesh || (o.parent?.isMesh && o.geometry === o.parent.geometry)) return;
-    let p = o, enZona = false; while (p) { if (p === partes.tiras_ph_zona) enZona = true; p = p.parent; }
-    o.material = enZona ? matZona : matCuerpo;
-    if (enZona) zonaMalla = o; else cuerpoMallas.push(o);
-  });
   zonaToque(new THREE.BoxGeometry(TIRA_LARGO + 0.012, 0.01, 0.026), "tira", tiraNodo, new THREE.Vector3((ct.min.x + ct.max.x) / 2, 0.004, 0));
-  // los cinco frascos (copias del mismo .glb), con su etiqueta escrita y su líquido
+  // los cinco frascos (el mismo gotero, cinco veces en el paquete), con su etiqueta escrita y su líquido
   ORDEN.forEach((id, i) => {
-    const r = i === 0 ? gG : gG.clone(true);
-    const p = {}; r.traverse((o) => { if (/^gotero/.test(o.name)) p[o.name] = o; });
+    const r = partes[`frasco_${id}`], p = Object.fromEntries(["frasco", "liquido", "tapa", "bulbo", "gota"].map((n) => [`gotero_${n}`, partes[`frasco_${id}_${n}`]]));
+    p.gotero_liquido.traverse((o) => { if (o.isMesh && o.parent !== p.gotero_liquido) o.userData.suelta = true; }); { const m = /** @type {any[]} */ ([]); p.gotero_liquido.traverse((o) => { if (o.userData.suelta) m.push(o); }); if (m[0]) p.gotero_liquido.add(m[0]); }      // el líquido se queda en su nodo: el nivel no depende de la calidad
     r.position.set(FRASCO_X[i], 0, FRASCO_Z); r.userData.nombre = `frasco_${id}`; r.userData.id = id;
-    p.gotero_tapa.userData.nombre = `gotero_${id}`;
-    escena.add(r);
+    p.gotero_tapa.userData.nombre = `gotero_${id}`; p.gotero_gota.visible = false;
     FR[id] = { m: Q.R[id], raiz: r, tapa: p.gotero_tapa, bulbo: p.gotero_bulbo, gota: p.gotero_gota, liquido: p.gotero_liquido, x: FRASCO_X[i], contaminado: false, tinte: null,
       tapa0: p.gotero_tapa.position.clone(), punta: -p.gotero_gota.position.y, nodos: p };
     zonaToque(new THREE.CylinderGeometry(0.021, 0.021, 0.085, 10), `frasco_${id}`, r, new THREE.Vector3(0, 0.0425, 0));
@@ -248,20 +286,20 @@ function prepararModelos([gT, gG]) {
   burbujas.count = 0; burbujas.raycast = () => {}; burbujas.renderOrder = 2; vaso.add(burbujas);
   // materiales NPR del kit y contornos
   const mallas = [];
-  for (const g of [gT, tiraNodo, ...ORDEN.map((id) => FR[id].raiz), envase, bote, vaso, pipeta]) g.traverse((o) => { if (o.isMesh && o.material?.visible !== false && !mallas.includes(o)) mallas.push(o); });
+  for (const g of [envase, bote, vaso, pipeta]) g.traverse((o) => { if (o.isMesh && o.material?.visible !== false && !mallas.includes(o)) mallas.push(o); });
   for (const o of mallas) {
     if (o.parent?.isMesh && o.geometry === o.parent.geometry) continue;
     if (o === burbujas) continue;
     if (!o.material.isShaderMaterial && !o.material.userData?.tipo) o.material = materialNPR(o.material);
     const tipo = o.material.userData?.tipo;
     if (tipo === "liquido" || o.name === "vaso_chico_liquido") continue;
-    tocables.push(o);
+    propios.push(o);
     if (tipo === "toon" && !o.children.some((c) => c.isMesh && c.geometry === o.geometry)) contorno(o, 0.0006);
   }
   // etiquetas escritas
   for (const id of ORDEN) {
     const f = FR[id], cajas = [];
-    f.raiz.traverse((o) => { if (o.isMesh && o.material?.name === "etiqueta") cajas.push(o); });
+    for (const o of TLA.vestidos.ligera.mallas) if (/etiqueta$/.test(o.material.name) && nodoDe(o) === `frasco_${id}_frasco`) cajas.push(o);
     f.raiz.updateMatrixWorld(true);
     const b = new THREE.Box3(); cajas.forEach((c) => b.expandByObject(c));
     const alto = b.isEmpty() ? 0.024 : (b.max.y - b.min.y) * 0.92, yc = b.isEmpty() ? 0.03 : (b.max.y + b.min.y) / 2;
@@ -283,12 +321,12 @@ const TABLA_GOTERO = [[0, 0.0025], [5, 0.01074], [10, 0.01831], [15, 0.02588], [
 
 function prepararRealces() {
   const conContorno = (clave, raices, filtro = () => true) => {
-    realces[clave] ||= { material: materialRealce(), mallas: [] };
+    realce(clave);
     for (const raiz of raices) raiz.traverse((o) => {
       if (!o.isMesh || (o.parent?.isMesh && o.geometry === o.parent.geometry) || o.material?.visible === false) return;
       const t = o.material.userData?.tipo;
       if (t !== "toon" && t !== "metal" && t !== "mancha" || !filtro(o)) return;
-      const c = contorno(o, 0.0015, realces[clave].material); c.visible = false; c.renderOrder = 2; realces[clave].mallas.push(c);
+      const c = contorno(o, 0.0015, realces[clave].material); c.visible = false; c.renderOrder = 2; realces[clave].propias.push(c);
     });
   };
   const marca = (padre, pos, tam = [0.02, 0.03, 0.02]) => {
@@ -299,15 +337,13 @@ function prepararRealces() {
   };
   conContorno("envase", [envase], (o) => { let p = o; while (p && p !== tapaEnvase) p = p.parent; return !p; });
   conContorno("tapa", [tapaEnvase]); apuntes.tapa = [marca(tapaEnvase, new THREE.Vector3(0, 0.006, 0), [0.03, 0.012, 0.03])]; apuntes.envase = [marca(envase, new THREE.Vector3(0, ENVASE.alto * 0.6, 0))];
-  conContorno("tira", [tiraNodo]); apuntes.tira = [marca(tiraNodo, new THREE.Vector3(TIRA_LARGO * 0.55, 0.004, 0), [TIRA_LARGO * 0.6, 0.006, 0.012])];
+  apuntes.tira = [marca(tiraNodo, new THREE.Vector3(TIRA_LARGO * 0.55, 0.004, 0), [TIRA_LARGO * 0.6, 0.006, 0.012])];
   conContorno("pipeta", [pipeta]); apuntes.pipeta = [marca(pipeta, new THREE.Vector3(0, 0.13, 0))];
   conContorno("bote", [bote]);
-  realces.vaso = { material: materialRealce(), mallas: [] }; apuntes.vaso = [marca(vaso, new THREE.Vector3(0, VASO.alto * 0.6, 0))];
+  realce("vaso"); apuntes.vaso = [marca(vaso, new THREE.Vector3(0, VASO.alto * 0.6, 0))];
   for (const id of ORDEN) {
     const f = FR[id];
-    conContorno(`frasco_${id}`, [f.raiz], (o) => o.material.name === "etiqueta");
     apuntes[`frasco_${id}`] = [marca(f.raiz, new THREE.Vector3(0, 0.03, 0))];
-    conContorno(`gotero_${id}`, [f.tapa]);
     apuntes[`gotero_${id}`] = [marca(f.tapa, new THREE.Vector3(0, 0.03, 0), [0.015, 0.03, 0.015])];
   }
 }
@@ -1356,6 +1392,7 @@ let tAnt = 0;
 function cuadro(t) {
   const dt = Math.min(100, t - (tAnt || t)); tAnt = t;
   if (CAM && E.modo === "normal") CAM.revisar(t);
+  if (TLA?.cuadro(t)) sucio = true;                                             // cambio de nivel: entra en un cuadro sin dedo
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
     camara.position.lerpVectors(viaje.p0, viaje.p1, e);
@@ -1393,7 +1430,7 @@ function cuadro(t) {
   else {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
-    renderer.render(escena, camara);
+    if (TLA?.nivel) TLA.dibujar(escena, camara); else renderer.render(escena, camara);
     if (vivas > 9 && !viaje) hallaBurbujas();
     CAL.cuadro(t);
     vista3d(t);
@@ -1424,23 +1461,25 @@ function iniciar() {
   irA("completa", true);
   conectarToques(); conectarCarta();
   const sinModelo = (e) => { $("cargando").textContent = "No se pudo cargar la mesa."; registrarError(e); };
-  Promise.all([Promise.all(modelosPrevios), datosPrevios, sustanciasPrevias, cartaPrevia]).then(([bufs, datos, sus, tiras]) => {
+  Promise.all([datosPrevios, sustanciasPrevias, cartaPrevia]).then(([datos, sus, tiras]) => {
     L = datos; S = indiceSustancias(sus); Q = crearMezclas(ORDEN); for (const id of ORDEN) Q.llenar(id, id, FRASCO_ML); CARTA_C = tiras.carta_de_colores;
     window.__ph.L = L;
     PAGINA0 = { ...E };
     FICHAS = L.datos.partes.map((p) => ({ key: p.nodo, nodo: p.nodo, f: [p.nombre, p.para_que, p.como, p.error] }));
     VC.m = Q.R.vaso;
-    const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    return Promise.all(bufs.map((b) => new Promise((ok, mal) => cargador.parse(b, "", (g) => ok(g.scene), mal)))).then((gs) => {
-      prepararModelos(gs);
+    TLA = crearPintor(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
+    TLA.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" || ajuste("calidad") === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
+    renderer.domElement.addEventListener("webglcontextlost", () => TLA.contextoPerdido());
+    renderer.domElement.addEventListener("webglcontextrestored", () => { TLA.contextoDevuelto(); cambio(); });
+    return TLA.empezar().then(() => {
+      prepararModelos();
       prepararRotulos();
       prepararKit();
+      rearmar();
       empezarDe(null);
       $("cargando").hidden = true;
       irA("completa", true);
       cambio();
-      limitarTexturas(escena, CAL.p.texturas);
-      if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       document.dispatchEvent(new Event("ph-listo"));
       bienvenida({ clave: "ph-bienvenida-v1", tarjetas: [
         { dibujo: "girar", titulo: "Gíralo y acércate", texto: "Arrastra con un dedo para darle la vuelta a la mesa. Con dos dedos la acercas o la alejas. Si te pierdes, toca dos veces o «Ver todo»." },
@@ -1492,7 +1531,7 @@ addEventListener("keydown", (e) => {
 
 // solo para capturas y pruebas automáticas
 window.__ph = {
-  sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
+  tla: () => TLA, sonda3d: () => { TLA.dibujar(escena, camara); return vista3d(performance.now(), true).ultima; },
   campoDebe: () => vigia.debe(),
   E, G, T, P, TIRA, FR, VC, estado, empezarDe, abrirCerca, cerrarCerca, anotar, nuevaTira, tirarTira, sacarGotero, regresarGotero, medirVaso, unaGotaDe, ponerEnCarta,
   abrirGuia, abrirTabla, abrirCajon, modoConocer, ficha, abrirRecorrido, irA, irParte, abrirResumen, aviso, ordenar,
