@@ -183,7 +183,9 @@ async function echar(c) {
   for (let k = 0; k < 7 && (await E("papel_g")) < 9.9; k++) {
     const pos = await D.llevar("cuchara", c); if (!pos) { await D.sube(); return false; }
     const falta = 10 - (await E("papel_g"));
-    await D.dosificar("cuchara", pos, { u: falta > 3 ? 0.9 : 0.4, hasta: async () => (await E("papel_g")) >= 9.94 || (await E("cuchara_g")) === 0, max: 15000, cada: 25 });
+    // lo último, apenas inclinada, como dice Guíame: con la PC lenta, a 0.4 pasó de 9.94 a 10.101 en un cuadro (25 dic)
+    const p2 = (await D.dosificar("cuchara", pos, { u: falta > 3 ? 0.9 : 0.4, hasta: async () => (await E("papel_g")) >= 9.4 || (await E("cuchara_g")) === 0, max: 15000, cada: 25 })).pos;
+    await D.dosificar("cuchara", p2, { u: 0.32, hasta: async () => (await E("papel_g")) >= 9.92 || (await E("cuchara_g")) === 0, max: 15000, cada: 25 });
     await D.sube(600);
   }
   return true;

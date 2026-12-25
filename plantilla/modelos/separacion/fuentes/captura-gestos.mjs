@@ -78,7 +78,11 @@ const errores = async (e) => (await S("sesion()")).errores[e] || 0;
 const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent");
 const vib = () => S("vibraciones()");
 async function hastaQue(f, ms = 8000) { for (let t = 0; t < ms; t += 80) { if (await f()) return true; await w(80); } return false; }
-async function camaraQuieta() { for (let t = 0; t < 40; t++) { const a = JSON.stringify(await S("cam()")); await w(150); if (!(await S("viajando()")) && a === JSON.stringify(await S("cam()"))) return; } }
+// quieta 750 ms y con cuadros nuevos: «Ver todo» se reacomoda a los 600 ms y, con la PC lenta, un cuadro tarda más de 150
+async function camaraQuieta() {
+  let a = "", n = 0; const c0 = await S("cuadros()");
+  for (let t = 0; t < 60 && !(n >= 5 && (await S("cuadros()")) > c0 + 1); t++) { await w(150); const b = JSON.stringify(await S("cam()")); n = b === a && !(await S("viajando()")) ? n + 1 : 0; a = b; }
+}
 const vista = async (n) => { await evalua(`__separacion.irA("${n}", true)`); await camaraQuieta(); };
 const reinicia = async (o = {}) => { await evalua(`(__separacion.empezarDe(${JSON.stringify(o)}), __separacion.cambio(), document.getElementById('aviso-cerrar')?.click(), true)`); await w(300); };
 const res = [];
