@@ -18,7 +18,7 @@ Una invitación a la vez. Si la ignora, no insiste en ese paso.
 ## Cómo se abre
 1. El simulador se queda quieto: deja de avanzar el tiempo, de dibujar y de sonar. **No se cierra ni se recarga.**
 2. El minijuego cubre toda la pantalla y crece desde el botón que se tocó. Con «reducir movimiento», aparece sin crecer.
-3. Arriba a la derecha hay una sola salida, siempre visible: «Volver». El botón «atrás» del celular hace lo mismo.
+3. Arriba a la izquierda, como en todo Amoxtli, hay una sola salida, siempre visible: el botón redondo de regresar. Cuando la idea ya se vio, crece y dice «Volver». El juego deja libre esa esquina (unos 72 px). El botón «atrás» del celular hace lo mismo.
 
 ## Cómo vuelve a su lugar
 - Mismo paso, mismos números, misma cámara y mismo nivel del agua. Nada cuenta como hecho por haber jugado.
