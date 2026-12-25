@@ -151,8 +151,8 @@ export function crearGestos({ L, quieto, IDS, A, camara0 }) {
   function sinPeinar(a) { a.peinado = false; if (a.melena) { a.melena.S.malla.visible = false; if (a.melena.A) a.melena.A.malla.visible = false; Object.assign(a.melena.E, { junta: 0, frente: 0, vuelta: 0, trenza: 0, encoge: 0 }); a.liga.visible = true; } if (a.banda) { a.banda.malla.visible = false; if (a.banda.S) a.banda.S.nuevo = true; } a.goggles.malla.visible = false; if (a.goggles.S) a.goggles.S.nuevo = true; }
   /** Los números del cabello en cada momento. */
   function melena(a, t) {
-    const E = a.melena.E; if (a.id === "chongo") { E.junta = entre(t, 0.42, 1.05); E.vuelta = limitar((t - 1.42) / 1.05); E.vuelta = mezcla(E.vuelta, suave(E.vuelta), 0.3); E.encoge = entre(t, 2.34, 2.62); E.sube = entre(t, 2.46, 2.98) + 0.06 * Math.sin(Math.PI * limitar((t - 2.86) / 0.34)); }
-    else { E.junta = entre(t, 0.42, 1.0); E.frente = entre(t, 0.72, 1.30) * (1 - entre(t, 2.72, 3.14)); E.trenza = 0.66 * entre(t, 1.22, 2.05) + 0.40 * entre(t, 2.15, 2.45); }
+    const E = a.melena.E; if (a.id === "chongo") { E.junta = entre(t, 0.32, 1.18); E.vuelta = limitar((t - 1.42) / 1.05); E.vuelta = mezcla(E.vuelta, suave(E.vuelta), 0.3); E.encoge = entre(t, 2.34, 2.62); E.sube = entre(t, 2.46, 2.98) + 0.06 * Math.sin(Math.PI * limitar((t - 2.86) / 0.34)); }
+    else { E.junta = entre(t, 0.26, 1.10); E.frente = entre(t, 0.72, 1.30) * (1 - entre(t, 2.72, 3.14)); E.trenza = 0.66 * entre(t, 1.22, 2.05) + 0.40 * entre(t, 2.15, 2.45); }
   }
   const enCara = (a, x, y, z) => { v.set(x, y, z).sub(a.al.reposo.cabeza).applyQuaternion(a.al.mundo.cabeza).add(a.al.donde.cabeza); return v; };
   function pelo(a, t, P) {
