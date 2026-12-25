@@ -978,7 +978,7 @@ function colocarRotulos(t) {
   }
   // 12 dic (revisión a 360 px): «Aluminio» y «Latón» se encimaban. Los nombres se acomodan de arriba abajo: cada uno se queda
   // dentro del lienzo y baja lo necesario para no tapar a los ya puestos (como en pH y la prensa; mientras llega el del kit)
-  const puestos = [], bg = ($("reto-campo").hidden || innerWidth >= 600 ? $("b-guia") : $("reto-campo")).getBoundingClientRect(), tope = bg.height ? bg.top - b.top - 4 : b.height;   // en un reto, la tarjeta del campo
+  const puestos = [], bg = ($("reto-campo").hidden || innerWidth >= 600 ? $("b-guia") : $("reto-campo")).getBoundingClientRect(), tope = innerWidth < innerHeight && bg.height ? bg.top - b.top - 4 : b.height;   // en un reto, la tarjeta del campo. Solo en vertical: en PC los botones van a un lado y con ellos de piso no salía ningún nombre (25 dic)
   const av = $("aviso").hidden ? null : $("aviso").getBoundingClientRect(), cubre = (cx, y, w, h) => !!av && cx + w / 2 > av.left - b.left && cx - w / 2 < av.right - b.left && y + h > av.top - b.top && y < av.bottom - b.top;   // un nombre cortado por el aviso se lee mal: mejor escondido mientras dura
   for (const x of ROTULOS.filter((k) => !k.el.hidden && k.id !== "escala").sort((p, q) => p.y - q.y || p.x - q.x)) {
     const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 16;

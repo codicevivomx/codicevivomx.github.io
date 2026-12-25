@@ -68,7 +68,7 @@ await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage
 
 let MOVIL = true, VP = { w: 390, h: 844 };
 async function foto(archivo) {                     // webp a la mitad (como las capturas de la balanza)
-  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.5 } });
+  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: VP.w >= 1024 ? 1 : 0.5 } });
   writeFileSync(join(SALIDA, archivo.replace(/\.png$/, ".webp")), Buffer.from(r.result.data, "base64"));
   console.log("captura", archivo.replace(/\.png$/, ".webp"));
 }
@@ -480,6 +480,15 @@ if (va("pellizco")) {
 }
 
 if (va("extras")) {
+  // en PC y proyector los cilindros llevan su nombre, y ninguno queda bajo los botones ni las vistas (25 dic: no salía ninguno)
+  for (const [a, h] of [[1366, 768], [1920, 1080]]) {
+    await abrir(a, h, false); await vista("completa"); await w(700);
+    const v = await evalua(`(() => { const ver = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }), n = [...document.querySelectorAll("#rotulos .rotulo")].filter(ver), mal = [];
+      for (const e of n) { const p = e.getBoundingClientRect(); for (const q of document.querySelectorAll(".acciones, .vistas, #pista, .barra")) { const r = q.getBoundingClientRect(); if (ver(q) && r.width && Math.min(p.right, r.right) - Math.max(p.left, r.left) > 1 && Math.min(p.bottom, r.bottom) - Math.max(p.top, r.top) > 1) mal.push(e.textContent + " y " + (q.id || q.className)); } }
+      return { nombres: n.map((e) => e.textContent), mal }; })()`);
+    anota(`${a} × ${h}: los cuatro objetos de la mesa llevan su nombre y nada los tapa`, v.nombres.length === 4 && !v.mal.length, v);
+    await foto(`pc-nombres-${a}.png`);
+  }
   await abrir(1280, 720, false);
   await arrastrarDe("obj:hierro", "punto_gancho");
   anota("compu: con el mouse se cuelga el hierro", (await E("colgado")) === "hierro");
