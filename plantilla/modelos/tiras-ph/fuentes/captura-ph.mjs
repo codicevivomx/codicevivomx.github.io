@@ -358,7 +358,7 @@ async function revisarPaso0(n, ancho, id) {
   if (!v.cerca) { for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100); v.vista = await T("aLaVista()"); }
   const vis = !v.vista || (v.vista.dentro && v.vista.tocable && v.vista.libre && v.vista.flecha === true);
   const ok = g.id === id && (v.cerca ? !v.cortado && v.texto.startsWith(`Paso ${g.paso + 1} de`) : v.flecha && !v.tapa && v.dentro && !v.cortado && vis);
-  anota(`${ancho}: paso ${n} «${id}» — ${v.cerca ? "de cerca, texto completo" : "la pieza a la vista, la flecha sobre ella y el texto completo"}`, ok, ok ? {} : { ...v, g });
+  anota(`${ancho}: paso ${n} «${id}» — ${v.cerca ? "de cerca, texto completo" : "la pieza a la vista, la flecha sobre ella y el texto completo"}`, ok, ok ? {} : { ...v, g, aviso: await evalua(`JSON.stringify((() => { const q = (e) => { const r = e?.getBoundingClientRect?.() || e; return r ? [r.left, r.top, r.right, r.bottom].map(Math.round) : null; }, a = document.getElementById("aviso"), s = document.querySelector(".kit-senal"); return { visto: !a.hidden, aviso: q(a), estilo: a.style.cssText, flecha: q(s), pieza: q(s.__caja), cuenta: window.__paneles, en: q(a.offsetParent) }; })())`) });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-${String(n).padStart(2, "0")}-${id}.png`);
 }
 const TLA = pruebaTlamatini({ evalua, gancho: "__ph", anota, foto: (n) => foto(`${n}.png`) });
