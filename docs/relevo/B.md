@@ -9,16 +9,20 @@
 - **Chrome, con turno y callado** (`--mute-audio` en `abrirChrome`). El sonido de las piezas no se toca. **Blender en pausa.** Si C: baja de 20 GB: parar, guardar, subir y avisar. No borrar nada.
 - Mirar cada captura a tamaño completo; lo no visto se escribe «sin ver». Nada en la carpeta temporal como única copia (`respaldo-temporal/`, que no se sube).
 
+- **Última orden:** «El canal» y «Entrar a la célula» van en la muestra de F, solo si pasan completas en Chrome (360, 433, PC y proyector). Gato quiere ver el ajolote final antes de que F reciba el commit del canal.
+  Ajolote aprobado con detalles: no cambiar su forma ni el ángulo. Aprobados los cuatro textos de las preguntas de la célula y su etapa 2, que no detiene la muestra. No rehacer el cruce del agua, los troncos, los peces ni el fondo.
+- **Salir:** F pone el botón; cada pieza avisa con `kit/cierre.js` (1.0.0, escrito por B; lo revisa y une D, que lo conecta en el molde).
+
 ## Estado por rama
 Aprobado por Gato: solo el estilo «vivo» y la luz del canal. Lo demás está sin aprobar.
 
 | Pieza | Rama · commit | Funciona | Falta |
 |---|---|---|---|
-| Célula vegetal | `conectar/sub-celula-vegetal` · `c5b7c7e0` | Sobre la base nueva; prueba completa a 433 en verde, capturas vistas. D ya puede unirla | 360, PC y proyector. «Guardar» queda pegado a la fila de abajo con «Con botones» abierto |
-| Paramecio | `conectar/sub-paramecio` · `3ad542fb` | Igual: en verde a 433, capturas vistas. D ya puede unirla | Lo mismo; además, «Guardar» muy cerca de la orilla y la tarjeta del paso 5 tapa medio letrero «Agua de charco» |
-| Estereoscopio | `conectar/estereoscopio` · `8224aa11` | En verde a 433 antes de la base nueva | Repetir su prueba en la base nueva. El título se encima en «Luces» |
-| Entrar a la célula | `unidades/entrar-celula` · `c4aaebf5` | En node. Cuatro de seis motores | Ver en Chrome que la gota no toque las letras del botón y que el sonido se encienda con el primer toque (antes nunca se oía). No tiene `motores.json`: Tlahcuilo sí aplica y no está conectado |
-| El canal | `prototipos/b-el-canal` · `c26839b0` | Las cinco partes programadas; sombreadores revisados sin Chrome, sin fallas | Verlo en Chrome con las últimas correcciones, medir, ver ligera e «ilustrado», `probar-canal.mjs` y el video. Sin `motores.json` |
+| Célula vegetal | `conectar/sub-celula-vegetal` · `40c8cb07` | 360 y 433 en verde, según D, ya en su base (`0fe2dc61`) | La mesa de PC, corregida en la rama del paramecio, sin ver |
+| Paramecio | `conectar/sub-paramecio` · `19f70e53` | Igual que la célula. Trae la mesa que llena su columna en PC (`comun/interfaz.css`, `c/piel.js`) | Ver la mesa en Chrome y confirmarle a D |
+| Estereoscopio | `conectar/estereoscopio` · `81e4b007` | En verde a 433 antes de la base nueva | Repetir su prueba en la base nueva. El título se encima en «Luces» |
+| Entrar a la célula | `unidades/entrar-celula` · `60c07f0d` | En node: preguntas, gota, agua y cierre | Ver en Chrome la gota y el sonido a 360, 433, PC y proyector, y el cierre dentro de un marco. Etapa 2: Tlahcuilo, tres momentos de Caquiztli, vida real y `motores.json` |
+| El canal | `prototipos/b-el-canal-motores` · `9cccb41a` (sin motores: `prototipos/b-el-canal` · `1805ba59`) | Ajolote visto a 433 y 1366 en `9c94dd9e`. Maitl, Tlamatini, Amatl y Caquiztli conectados; `motores.json` dice por qué Ollin y Tlahcuilo no | `probar-canal.mjs`, 360, proyector, lodo sin dorado y cierre en Chrome. Primer arranque en 3.8 s (meta: 3). Aviso X4008 de la tarjeta sin causa encontrada |
 
 Rendimiento sin medir en todas. El 0.1 mm sigue en «verificar».
 **Base:** `integracion/ronda-4` (la lleva D). **Tlacuache y brasa:** en ninguna pieza de B.
@@ -59,12 +63,12 @@ Rendimiento sin medir en todas. El 0.1 mm sigue en «verificar».
 ## «Entrar a la célula»: lo que sigue valiendo (Gato, 24 dic)
 A Gato le encantó «Entrar a la célula»: es la referencia de atractivo para todo Amoxtli. **No es la aprobación final.** Antes de seguir, leer
 `C:\Users\Gato\Documents\CLAUDE.md` (reglas para todos). Permiso: solo `unidades/entrar-celula`; sin PR, sin main, sin forzar.
-- **Etapa 1** (movimiento, la sal que se ve caer afuera, textos propuestos y fluidez): hecha y subida. **Detenido: Gato la prueba.**
-- **Etapa 2, solo con su sí:** los seis motores (Ollin para el agua, Maitl para enfoque y gota, Tlahcuilo para niveles, Caquiztli para los tres momentos,
+- **Etapa 1** (movimiento, la sal que se ve caer afuera, textos y fluidez): hecha y subida.
+- **Etapa 2, ya autorizada:** los seis motores (Ollin para el agua, Maitl para enfoque y gota, Tlahcuilo para niveles, Caquiztli para los tres momentos,
   Tlamatini con una predicción antes de la sal, Amatl para guardar lo que vio; si uno no aplica, la razón); cierre con la vida real (por qué un pepino
   con sal suelta agua, con fuente); y las fuentes de lo que está por verificar.
 - **No cambiar** el viaje por el lente, la foto real ni el dibujo de la célula: es lo que le encantó.
-- Los textos nuevos son propuesta de Gato, sin aprobar.
+- Gato aprobó los cuatro textos de las preguntas (sal y agua sola, con su porqué).
 
 ## Hecho
 1. **Interfaz 1.0** (`docs/adoptar-interfaz.md`, de F) en la unidad, la célula, el paramecio, Clasifica y Vacunas. Completa: HTML, piezas, íconos, imágenes y
@@ -122,10 +126,10 @@ Celular de verdad, sonido con el oído y proyector de verdad. Rendimiento sin me
 Esta hoja, `docs/lecciones.md` y la última nota de `docs/carriles/B.md`. Para «El canal», `docs/el-canal.md`.
 
 ## Falta que decida Gato
-- «Entrar a la célula»: los cuatro textos nuevos y si sigue la etapa 2.
+- El canal: la pregunta «Algo te está viendo. ¿Dónde estará?», con sus tres respuestas y su porqué.
 - Estereoscopio: textos de la guía y el título de «Luces».
 - Si se borran las copias viejas de `sub-celula-vegetal/comun/`.
 - El canal: el texto nuevo al tocar un pez.
 
 ## Siguiente paso exacto
-Ver en Chrome el canal (`prototipos/b-el-canal`) a 433 y 1366 junto a `2c6d2b30`, que es el antes; corregir y mandarle a Gato primero el ajolote. Después, el estereoscopio y «Entrar a la célula».
+Revisar a tamaño completo las capturas del turno del canal; mandarle a Gato el ajolote final y, con su visto bueno, el commit a F. Luego, el turno de la mesa de PC y «Entrar a la célula».
