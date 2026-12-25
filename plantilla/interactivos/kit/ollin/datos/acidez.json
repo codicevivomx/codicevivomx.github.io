@@ -8,6 +8,7 @@
     "K": "OpenStax, Chemistry 2e, §14.1: producto iónico del agua a 25 °C (clave [Q] de docs/motor.md §8)",
     "N": "NIST Chemistry WebBook, CO₂, «Henry's Law constant (water solution)» a 298.15 K, leído el 24 dic 2026: https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Mask=10. De 17 valores, de 0.031 a 0.045 mol/(kg·bar); 11 dicen 0.034",
     "S": "plantilla/datos-instrumentos/sustancias.json",
+    "T": "Tarun J et al., «Evaluation of pH of Bathing Soaps and Shampoos for Skin and Hair Care», Indian J Dermatol 59(5):442-444 (2014), https://doi.org/10.4103/0019-5154.139861, leído el 24 dic 2026 en PubMed Central (PMC4171909)",
     "verificar": "Sin fuente todavía"
   },
   "agua_y_carbonico": {
@@ -23,7 +24,7 @@
     "agua": { "tipo": "nada", "ph": { "valor": 7, "fuente": "S" }, "concentracion_mol_L": { "valor": 0, "fuente": "S" } },
     "vinagre": { "tipo": "acido", "ph": { "valor": 2.9, "fuente": "S" }, "concentracion_mol_L": { "valor": 0.83, "fuente": "S", "nota": "5 % de acidez; verificar con la etiqueta" } },
     "limon": { "tipo": "acido", "ph": { "valor": 2.2, "fuente": "S" }, "concentracion_mol_L": { "valor": 0.76, "fuente": "S", "nota": "los tres H⁺ del ácido cítrico, como uno solo" } },
-    "agua_jabonosa": { "tipo": "sal", "ph": { "valor": 10, "fuente": "verificar" }, "concentracion_mol_L": { "valor": 0.034, "fuente": "verificar" } },
+    "agua_jabonosa": { "tipo": "sal", "ph": { "valor": 10, "fuente": "T", "nota": "con 150 mg en 15 mL (10 g/L, como la receta de la página), 53 de 64 jabones dieron de 9.01 a 10: el 10 es la orilla alta de ese intervalo, y cambia con la marca" }, "concentracion_mol_L": { "valor": 0.034, "fuente": "verificar" } },
     "bicarbonato": { "tipo": "bicarbonato", "ph": { "valor": 8.3, "fuente": "S", "nota": "aquí no se usa: sale del balance con ka1 y ka2" }, "concentracion_mol_L": { "valor": 0.23, "fuente": "verificar", "nota": "una cucharadita rasa en 250 mL" } }
   }
 }
