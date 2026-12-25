@@ -8,7 +8,7 @@ import { suave } from "./ritmo.js";
 const $ = (id) => document.getElementById(id), T = window.TEXTOS, lienzo = $("lienzo"), marco = $("escenario"), url = new URLSearchParams(location.search);
 const quieto = movimientoReducido(), prueba = url.has("prueba");      // ?prueba: el tiempo lo mueve la suite, no el reloj
 const pop = crearPop(), raton = matchMedia("(hover: hover)").matches;
-let S, pausada = quieto, visible = true, antes = 0, raf = 0;
+let S, pausada = quieto, visible = true, tapada = false, antes = 0, raf = 0;      // tapada: lo dice quien le pone algo encima (la muestra). Lo que no se ve no dibuja
 
 // ---- quien regresa el mismo día encuentra la portada ya armada, cada vez con un detalle distinto. Se guarda solo en este aparato: el día y cuántas veces
 const HOY = new Date().toDateString(), DETALLES = ["balanza", "mechero", "estereoscopio", "probeta"]; let veces = 0;
@@ -20,7 +20,7 @@ function retratar(n) {
   c.toBlob((b) => { if (!b || b.size > 5e5) return; const f = new FileReader(); f.onload = () => apuntar(n, { foto: f.result, w, h }); f.readAsDataURL(b); }, "image/webp", 0.8);
 }
 const repite = veces > 0 && !prueba && !quieto; let armando = repite, vista = repite;
-const vivo = () => S && !armando && !pausada && visible && !document.hidden && !prueba;
+const vivo = () => S && !armando && !pausada && visible && !tapada && !document.hidden && !prueba;
 function cuadro(ahora) {
   raf = 0; if (!vivo()) return;
   const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora;
@@ -147,7 +147,7 @@ function recorrer() {
   if (!S || !ruta) return; const p = Math.min(1, Math.max(0, (scrollY - ruta.de) / ruta.largo));
   if (p > 0.004 && !S.salon) S.cargarSalon().then(recorrer, (e) => { console.error("salón:", e); caja.style.height = ""; paso.hidden = true; });
   const q = quieto ? Math.round(p) : p > 0.004 ? p : 0; S.viaje.meta = q;
-  if (pausada || quieto) { const nuevo = S.salon && !S.salon.listo; if (nuevo) { S.salon.listo = true; for (let i = 0; i < 75; i++) S.salon.avanzar(1 / 30); } S.saltar(q); S.avanzar(0); S.dibujar(); alumbrar(); }
+  if ((pausada || quieto) && !tapada) { const nuevo = S.salon && !S.salon.listo; if (nuevo) { S.salon.listo = true; for (let i = 0; i < 75; i++) S.salon.avanzar(1 / 30); } S.saltar(q); S.avanzar(0); S.dibujar(); alumbrar(); }
 }
 /** Dónde cabe el salón: todo lo que se ve arriba de la hoja que se lee, en cualquier tamaño. */
 function marcoSalon() {
@@ -194,6 +194,7 @@ async function empezar() {
   document.fonts?.ready.then(() => { guiar(); alumbrar(); medir(); });
   // vidrio sin desenfoque en equipos lentos: el desenfoque sobre 3D en movimiento es de lo que más cuesta
   setInterval(() => nitido(), 1500); nitido();
+  S.tapar = (si) => { if (si === tapada) return; tapada = si; seguir(); if (!si) recorrer(); };
   window.__pagina = S; window.__alumbra = alumbrar; await carga; pedir("microscopio"); pedir("mechero"); medir(); recorrer(); S.completa = true;
 }
 entradas();

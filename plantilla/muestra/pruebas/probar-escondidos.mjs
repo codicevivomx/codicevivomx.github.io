@@ -1,0 +1,61 @@
+// Lo que no se ve no dibuja: recorre toda la muestra como en un celular y falla si algo escondido dibuja, si hay más de un marco de práctica
+// o si al salir de una práctica queda viva su tarjeta gráfica. Abre Chrome: con turno.
+//   CARRIL=F node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs escondidos "node plantilla/muestra/pruebas/probar-escondidos.mjs <salida> [mide]"
+// mide: no vigila nada; con el procesador frenado 6 veces apunta los cuadros por segundo de cada parte, al bajar y ya quieto. RAIZ=otra copia: mide otra versión.
+import { mkdirSync, writeFileSync } from "node:fs"; import { fileURLToPath } from "node:url"; import { join } from "node:path";
+import { arrancar } from "../../modelos/kit-instrumentos/fuentes/probador.mjs";
+const [salida, modo] = process.argv.slice(2), mide = modo === "mide"; mkdirSync(salida, { recursive: true });
+const A = await arrancar({ raiz: process.env.RAIZ || fileURLToPath(new URL("../../..", import.meta.url)), puerto: 8056, salida, gpu: true }); let mal = 0;
+const ver = (ok, q) => { if (!ok) mal++; console.log((ok ? "bien  " : "FALLA ") + q); }, js = async (x) => JSON.parse((await A.evalua(`(async()=>JSON.stringify((${x})??null))()`)) ?? "null");
+
+// En la página y en cada práctica, antes de que corra nada: se cuenta cada dibujo y si en ese momento su lienzo se veía
+await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `{ const T = top, R = T.__dibuja ||= { L: [], marcos: 0, relojes: 0 }, de = window === T ? "portada" : location.pathname.split("/").at(-2);
+const entero = (e, w) => { if (!e.isConnected || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false; for (let q = e; q; q = q.parentElement || q.getRootNode().host) if (+w.getComputedStyle(q).opacity < 0.003) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < w.innerHeight && r.left < w.innerWidth; };
+/** se ve: está en la pantalla, no es transparente y nada opaco lo cubre (la noche a la portada; una práctica lista, a todo lo de atrás) */
+const seVe = (e) => { if (!entero(e, window)) return false; if (window !== T) return entero(window.frameElement, T); const D = T.document, P = D.getElementById("practica"), m = P?.querySelector("iframe.va"); if (P?.classList.contains("lista") && m && +T.getComputedStyle(m).opacity > 0.999) return false;
+  return !(D.getElementById("inicio")?.contains(e) && [...D.querySelectorAll("#cielo i")].some((i) => +T.getComputedStyle(i).opacity > 0.999)); };
+const suyo = new WeakMap(), apunta = (c) => { const r = suyo.get(c.canvas); if (!r) return; const t = Math.round(performance.now()); r.n++; if (t - r.t > 8) { r.cuadros++; r.se = seVe(r.e); if (!r.se) r.mal++; } r.t = t; };
+const g0 = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { const c = g0.call(this, t, o); if (c && !suyo.has(this)) { const r = { e: this, c, t, de, n: 0, cuadros: 0, mal: 0, se: false, tt: 0, t: -99 }; suyo.set(this, r); r.tipo = t; if (t !== "2d" || this.isConnected) R.L.push(r); } return c; };
+for (const [G, N] of [[WebGL2RenderingContext, /^draw|^clear$/], [WebGLRenderingContext, /^draw|^clear$/], [CanvasRenderingContext2D, /^(fill|stroke|fillRect|drawImage|clearRect)$/]]) for (const n of Object.getOwnPropertyNames(G.prototype)) { if (!N.test(n) || n === "drawingBufferWidth") continue; const d = Object.getOwnPropertyDescriptor(G.prototype, n); if (typeof d.value !== "function") continue; const f = d.value; G.prototype[n] = function (...a) { apunta(this); return f.apply(this, a); }; }
+const r0 = requestAnimationFrame; window.requestAnimationFrame = (f) => r0((t) => { R.relojes++; f(t); });
+if (window === T) new MutationObserver(() => { const n = document.querySelectorAll("iframe").length; if (n > R.marcos) R.marcos = n; }).observe(document, { childList: true, subtree: true }); }` });
+const LIMPIA = "(()=>{const R=__dibuja;for(const r of R.L)r.n=r.cuadros=r.mal=0;R.relojes=0;return 1})()";
+const LEE = `(()=>{const R=__dibuja;return {marcos:R.marcos,ahora:document.querySelectorAll("iframe").length,relojes:R.relojes,L:R.L.map(r=>({de:r.de,tipo:r.tipo,id:r.e.id||r.e.className,cuadros:r.cuadros,mal:r.mal,viva:r.tipo==="2d"?null:!r.c.isContextLost(),aqui:r.e.ownerDocument.defaultView===window})),videos:[...document.querySelectorAll("video")].map(v=>({c:v.className||v.parentElement.className,corre:!v.paused,con:!!v.getAttribute("src"),ve:v.checkVisibility({opacityProperty:true,visibilityProperty:true})}))}})()`;
+/** Vigila un rato: cada lienzo que dibujó sin verse, cada video que corre sin verse */
+async function vigila(donde, { seg = 1.2, asienta = 0.7 } = {}) {
+  await A.w(asienta * 1000); await A.evalua(LIMPIA); await A.w(seg * 1000); const r = await js(LEE), malos = r.L.filter((l) => l.mal > 1).map((l) => `${l.de} ${l.id || l.tipo} ${l.mal} de ${l.cuadros}`), vids = r.videos.filter((v) => v.corre && !v.ve).map((v) => v.c), con = r.videos.filter((v) => v.con).length;
+  ver(!malos.length && !vids.length && con <= 4, `${donde}: ${r.L.filter((l) => l.cuadros).map((l) => `${l.de}/${l.id || l.tipo} ${Math.round(l.cuadros / seg)}/s`).join(", ") || "nada dibuja"} · ${con} videos cargados${malos.length ? " · ESCONDIDO: " + malos.join("; ") : ""}${vids.length ? " · video escondido: " + vids : ""}`); return r;
+}
+const BAJA = (y, T) => `(async()=>{const y0=scrollY,Y=${y},t0=performance.now();let n=0,peor=0,a=t0;await new Promise(r=>{const f=()=>{const b=performance.now(),p=Math.min(1,(b-t0)/${T * 1000});n++;peor=Math.max(peor,b-a);a=b;scrollTo({top:y0+(Y-y0)*(p*p*(3-2*p)),behavior:"instant"});p<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});return [Math.round(n/((performance.now()-t0)/1000)),Math.round(peor)]})()`;
+const QUIETO = (seg) => `(async()=>{const t0=performance.now();let n=0,peor=0,a=t0;await new Promise(r=>{const f=()=>{const b=performance.now();n++;peor=Math.max(peor,b-a);a=b;b-t0<${seg * 1000}?requestAnimationFrame(f):r()};requestAnimationFrame(f)});return [Math.round(n/((performance.now()-t0)/1000)),Math.round(peor)]})()`;
+const PARTES = [["Salón", `ruta`, 0], ["Tlacuache", "curiosidad", 0], ...[1, 2, 3, 4, 5].map((k) => [`Cómo funciona ${k}`, "como", k - 1]), ...["probeta", "célula", "canal", "flama"].map((n, k) => ["Laboratorio " + n, "laboratorio", k]), ...["ciudad", "personajes", "más temas"].map((n, k) => ["En camino " + n, "camino", k]), ["Para maestros", "maestros", 0]];
+const altura = (id, k) => (id === "ruta" ? `(document.getElementById("viaje").offsetHeight-document.getElementById("inicio").offsetHeight-document.querySelector(".fija").offsetHeight*.75)` : `__muestra.lugar("${id}",${k})`);
+const MARCO = 'document.querySelector("#practica iframe.va")', lista = async (tope = 25) => { const t = Date.now(); while (!(await js('document.getElementById("practica").classList.contains("lista")'))) { if (Date.now() - t > tope * 1000) return -1; await A.w(60); } return Date.now() - t; };
+const cerrado = async () => { const t = Date.now(); while (await js('document.querySelectorAll("#practica iframe").length')) { if (Date.now() - t > 6000) return -1; await A.w(60); } return Date.now() - t; };
+const foto = async (n) => writeFileSync(join(salida, n + ".jpg"), Buffer.from((await A.cdp("Page.captureScreenshot", { format: "jpeg", quality: 88 })).result.data, "base64"));
+const toca = async (q) => { const r = await js(`(()=>{const r=document.querySelector(${JSON.stringify(q)}).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`); await A.toque(r[0], r[1], 100); };
+
+await A.abrir("plantilla/muestra/index.html", { ancho: 433, alto: 936, movil: true, dpr: 2, listo: "!!window.__muestra" });
+if (mide) {
+  await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 }); const T = []; let t = Date.now(); T.push(["Portada, armándose", "", ...(await js(QUIETO(5)))]); while (!(await js("window.__pagina?.completa&&__pagina.T>11")) && Date.now() - t < 45000) await A.w(400); await A.w(1500); T.push(["Portada, armada", "", ...(await js(QUIETO(3)))]);
+  for (const [n, id, k] of PARTES) { const b = await js(BAJA(altura(id, k), 1.4)); await A.w(500); T.push([n, b.join(" / "), ...(await js(QUIETO(2.5)))]); }
+  for (const [n, k] of [["probeta", 0], ["celula", 1], ["canal", 2], ["flama", 3]]) { await js(`(scrollTo({top:__muestra.lugar("laboratorio",${k}),behavior:"instant"}),1)`); await A.w(900); await js(`(__muestra.abre("${n}"),1)`); const ms = await lista(40); await A.w(1500); T.push([`Práctica ${n} (abre en ${(ms / 1000).toFixed(1)} s)`, "", ...(await js(QUIETO(3)))]); await js("(history.back(),1)"); await A.w(process.env.RAIZ ? 1500 : 200); if (!process.env.RAIZ) await cerrado(); }
+  console.log("procesador frenado 6x · parte | al bajar: cuadros por segundo / peor cuadro en ms | quieto: cuadros por segundo | peor cuadro en ms"); for (const x of T) console.log("  " + x.join(" | ")); await A.cerrar?.(); process.exit(0);
+}
+while (!(await js("window.__pagina?.completa&&__pagina.T>10.6"))) await A.w(300);
+await vigila("Portada");
+for (const [n, id, k] of PARTES) { await js(BAJA(altura(id, k), 0.7)); const r = await vigila(n); if (id !== "ruta") ver(!r.L.some((l) => l.tipo !== "2d" && l.cuadros), "   ahí nada en 3D trabaja"); ver(r.ahora === 0, "   sin marcos de práctica"); }
+for (const [n, k] of [["probeta", 0], ["celula", 1], ["canal", 2], ["flama", 3]]) {
+  await js(`(scrollTo({top:__muestra.lugar("laboratorio",${k}),behavior:"instant"}),1)`); await A.w(900); await toca(`#laboratorio li:nth-child(${k + 1}) [data-practica]`); await A.w(450); await foto("abriendo-" + n); const ms = await lista(); ver(ms >= 0, `${n}: abrió en ${((ms + 450) / 1000).toFixed(1)} s`); await foto("abierta-" + n);
+  const r = await vigila(`${n}, abierta`); ver(r.L.some((l) => l.de !== "portada" && l.cuadros > 5) || n === "probeta", "   y sí dibuja");
+  await js("(history.back(),1)"); const c = await cerrado(); ver(c >= 0, `${n}: su marco se quitó en ${(c / 1000).toFixed(1)} s`); const f = await vigila(`${n}, al salir`), vivas = f.L.filter((l) => l.de !== "portada" && l.viva); ver(!vivas.length, `   sin tarjetas vivas${vivas.length ? ": quedan " + vivas.map((l) => l.de + " " + (l.id || l.tipo)).join(", ") : ` (${f.L.filter((l) => l.de !== "portada" && l.tipo !== "2d").length} soltadas hasta ahora)`}`); await foto("regreso-" + n);
+}
+// con prisa: abrir, salir y abrir otra antes de que la primera termine de irse
+await js('(__muestra.abre("celula"),1)'); await lista(); await js("(history.back(),1)"); await A.w(150); await js('(__muestra.abre("probeta"),1)'); ver((await lista()) >= 0, "con prisa: la segunda también abre"); await js("(history.back(),1)"); await cerrado();
+await js('(__muestra.abre("canal"),1)'); await A.w(120); await js("(history.back(),1)"); await A.w(1500); ver((await js('document.querySelectorAll("iframe").length')) === 0 && !(await js('document.getElementById("practica").open')), "arrepentirse mientras abre: se regresa y no queda nada");
+// los botones de la portada
+await js("(scrollTo({top:0,behavior:'instant'}),1)"); const p = await vigila("De regreso en la portada"); ver(p.L.some((l) => l.de === "portada" && l.tipo !== "2d" && l.cuadros > 20), "   y vuelve a moverse");
+for (const [id, ruta] of [["microscopio", "entrar-celula"], ["mechero", "sub-flama"]]) { await toca(`#entradas [data-mundo=${id}]`); const ms = await lista(); ver(ms >= 0 && (await js(MARCO + ".contentWindow.location.pathname")).includes(ruta), `portada, ${id}: abre ${ruta}`); await vigila("   abierta desde la portada"); await js("(history.back(),1)"); await cerrado(); ver((await js("scrollY")) < 5, "   y al salir sigue en la portada"); }
+await toca("#entradas [data-mundo=templo]"); await A.w(1500); ver(Math.abs(await js('scrollY-__muestra.lugar("camino",0)')) < 5, "portada, Tenochtitlan: baja a «En camino»"); await foto("tenochtitlan"); ver((await js("location.pathname")).endsWith("/muestra/index.html"), "nunca salió de la muestra");
+const fin = await js(LEE); ver(fin.marcos === 1, `en todo el recorrido hubo a lo más ${fin.marcos} marco`); if (A.consola.length) console.log("consola:", [...new Set(A.consola)].slice(0, 6).join(" | ").slice(0, 900));
+console.log(mal ? mal + " fallas" : "TODO BIEN"); await A.cerrar?.(); process.exit(mal ? 1 : 0);

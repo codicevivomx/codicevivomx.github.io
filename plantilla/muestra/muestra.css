@@ -60,7 +60,10 @@
 #practica iframe { top: calc(var(--barra) + env(safe-area-inset-top)); height: calc(100% - var(--barra) - env(safe-area-inset-top)); } #practica.asoma iframe.va { opacity: .004; transition: none; } #practica.lista iframe.va, #practica.lista::before { opacity: 1; }
 /* las que traen su propia escena completa: sin barra, para que no quede raya arriba; la de atrás se funde directo con ella */
 #practica.llena iframe { top: 0; height: 100%; } #practica.llena::before { display: none; } #practica.llena #regresa { top: max(12px, env(safe-area-inset-top)); }
-#regresa { position: absolute; z-index: 2; left: 12px; top: calc(8px + env(safe-area-inset-top)); transition: opacity .25s, scale .2s; } #regresa.fuera { opacity: 0; pointer-events: none; } #aviso-p { position: absolute; left: 20px; right: 20px; bottom: max(96px, env(safe-area-inset-bottom)); text-align: center; font-weight: 650; text-shadow: 0 1px 8px #0a1220; } .lista #aviso-p { display: none; } #aviso-p.tarde { animation: aparece .4s 1.2s both; }
+#regresa { position: absolute; z-index: 2; left: 12px; top: calc(8px + env(safe-area-inset-top)); transition: opacity .25s, scale .2s; } #regresa.fuera { opacity: 0; pointer-events: none; } /* mientras se abre: la escena de atrás se queda quieta y oscurece, y unas ondas dicen que ya viene. Solo se mueven tamaño y opacidad: siguen parejas aunque la página esté ocupada */
+#aviso-p { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 34px; padding: 0 28px; text-align: center; font-size: clamp(20px, 5vw, 24px); font-weight: 650; text-shadow: 0 1px 10px #0a1220; background: radial-gradient(circle at 50% 50%, #0a1220d9, #0a1220a6); transition: opacity .6s; animation: aparece .45s both; } .lista #aviso-p { opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; animation: none; }
+#aviso-p::before, #aviso-p::after { content: ""; grid-area: 1 / 1; place-self: center; width: 92px; height: 92px; border-radius: 50%; border: 3px solid #8fd6ff; animation: onda 1.8s cubic-bezier(.2, .5, .4, 1) infinite; will-change: transform, opacity; } #aviso-p::after { animation-delay: -.9s; } #aviso-p.falla::before, #aviso-p.falla::after { display: none; }
+@keyframes onda { from { transform: scale(.25); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
 .abierta body { overflow: hidden; } .abierta .capa2 { opacity: 0; } .capa2 { transition: opacity .4s; }
 
 /* ---------------------------------------------------------------- PC y proyector: la escena de un lado y el texto del otro, como en la portada */
@@ -71,7 +74,7 @@
   #curiosidad .capa2 { padding-left: calc(100lvh * .73 + 2vw); } #curiosidad .boceto { position: absolute; right: var(--aire); bottom: 22px; }
   .dice h2 { font-size: clamp(28px, min(4.6vw, 9vh), 96px); } .dice p, .dice li p { font-size: calc(21px * var(--e)); max-width: 26em; } #como .dice { width: min(40%, 34em); } #como h2 { font-size: calc(20px * var(--e)); } .dice h3 { font-size: clamp(28px, min(4.2vw, 8.5vh), 88px); } #como .capa2 { gap: 34px; }
   .prueba { inset: var(--barra) 0 -2px; width: 100%; translate: none; height: calc(100% - var(--barra) + 2px); aspect-ratio: auto; -webkit-mask: linear-gradient(90deg, #0000 28%, #000 46%, #000 74%, #0000 96%), linear-gradient(#0000, #000 14%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000 28%, #000 46%, #000 74%, #0000 96%), linear-gradient(#0000, #000 14%); mask-composite: intersect; } .dentro { -webkit-mask-image: linear-gradient(90deg, #0000 16%, #000 66%); mask-image: linear-gradient(90deg, #0000 16%, #000 66%); }
-  #aviso-p { left: var(--aire); right: auto; bottom: 50%; text-align: left; font-size: calc(21px * var(--e)); }
+  #aviso-p { font-size: calc(24px * var(--e, 1)); }
   .carteles h2 { left: calc(18px + var(--toque) + 16px); font-size: calc(30px * var(--e)); } .abajo { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-bottom: 26px; } .abajo li > p:last-child, .abajo .fila p { font-size: calc(20px * var(--e)); } .tira { padding-left: 6px; } .tira button { flex-basis: calc(116px * var(--e)); height: calc(78px * var(--e)); }
   #laboratorio h3 { max-width: 10.5em; }
   #maestros ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 34px; } #maestros h3 { font-size: calc(25px * var(--e)); } #maestros li p { font-size: calc(20px * var(--e)); } #maestros .capa2 { gap: 44px; } .fuente { font-size: calc(15px * var(--e)); }
@@ -80,7 +83,7 @@
 @media (min-width: 1700px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax, .ax:has(> #arriba) { --e: 1.4; } .acto .boceto { font-size: 20px; } } @media (min-width: 2500px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax, .ax:has(> #arriba) { --e: 1.85; } }
 /* cel: el nombre va junto al botón de regresar, para que la piedra quepa entera abajo del texto */
 @media not all and (min-width: 640px) and (min-aspect-ratio: 1/1) { #como .capa2 { padding-top: calc(20px + env(safe-area-inset-top)); } #como h2 { line-height: 24px; padding-left: 50px; } #como .tramos { margin-top: 22px; } }
-@media (prefers-reduced-motion: reduce) { .acto ol > li, .acto ol > li.puesto { translate: 0 0; transition: opacity .2s; } }
+@media (prefers-reduced-motion: reduce) { #aviso-p::before { animation: none; } #aviso-p::after { display: none; } .acto ol > li, .acto ol > li.puesto { translate: 0 0; transition: opacity .2s; } }
 
 /* la hoja del salón sube entera, con sus esquinas redondas: nada corta el texto a la mitad */
 #hoja-salon { clip-path: none; } #hoja-salon .superficie { translate: 0 max(0%, calc((.985 - var(--p, 0)) * 2000%)); }

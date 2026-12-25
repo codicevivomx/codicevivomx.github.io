@@ -27,6 +27,7 @@
 <!-- armado:fin -->
 </head>
 <body>
+<script>addEventListener("click", (e) => { const x = e.target.closest?.(".entrar, [data-mundo]"); if (!x || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); const q = x.dataset.mundo || "laboratorio"; if (window.__va) __va(q); else window.__pide = q; }, true);</script>
 <main class="viaje ax" id="viaje" data-tema="oscuro">
 <div class="inicio" id="inicio">
   <img id="foto" alt="" hidden><canvas id="lienzo" aria-hidden="true"></canvas>
@@ -40,14 +41,14 @@
       <button type="button" id="sonido" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10v4h3l4.5 3.6V6.4L7.5 10z"/><g class="i-ondas"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><circle class="pt" cx="19.5" cy="12" r="1.55"/></g><path class="i-mudo" d="M16 9.8l4.4 4.4M20.4 9.8 16 14.2"/></svg></button>
     </div>
     <button type="button" class="boton sobre" id="completa" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 8.6A7.6 7.6 0 1 0 19.6 12M19.4 4.4v4.4H15"/><circle class="pt" cx="12" cy="12" r="1.55"/></svg><span data-texto="completa"></span></button>
-    <div class="escenario" id="escenario"><p class="nombre sobre" id="nombre" aria-hidden="true"></p><a class="nombre sobre historia" id="historia" href="../../historia/tenochtitlan/pagina/" data-mundo="templo" data-texto="historia"></a></div>
+    <div class="escenario" id="escenario"><p class="nombre sobre" id="nombre" aria-hidden="true"></p><a class="nombre sobre historia" id="historia" href="../muestra/#templo" data-mundo="templo" data-texto="historia"></a></div>
     <div class="hojas">
       <section class="hoja" id="hoja-inicio"><h2 data-texto="frase"></h2><p data-texto="informacion"></p>
-        <nav class="entradas" id="entradas"><a class="boton sobre" href="../interactivos/microscopio-demo/" data-mundo="microscopio" data-texto="celula"></a><a class="boton sobre" href="../interactivos/mechero/" data-mundo="mechero" data-texto="flama"></a><a class="boton sobre" href="../../historia/tenochtitlan/pagina/" data-mundo="templo" data-texto="tenochtitlan"></a></nav></section>
+        <nav class="entradas" id="entradas"><a class="boton sobre" href="../muestra/#microscopio" data-mundo="microscopio" data-texto="celula"></a><a class="boton sobre" href="../muestra/#mechero" data-mundo="mechero" data-texto="flama"></a><a class="boton sobre" href="../muestra/#templo" data-mundo="templo" data-texto="tenochtitlan"></a></nav></section>
       <section class="hoja ax" id="hoja-salon" data-tema="claro" inert><div class="superficie"><div><h2 data-texto="salonFrase"></h2><p data-texto="salonInformacion"></p></div><ol id="indicaciones"></ol></div></section>
     </div>
     <div class="acciones">
-      <a class="boton principal entrar" href="../biblioteca/" data-texto="boton">Entrar al laboratorio</a>
+      <a class="boton principal entrar" href="../muestra/#laboratorio" data-texto="boton">Entrar al laboratorio</a>
       <button type="button" class="boton sobre paso" id="paso" hidden><span class="rotulo" aria-hidden="true"><span class="ida" data-texto="verSalon"></span><span class="vuelta" data-texto="volver"></span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 11.5 12 18l6.5-6.5"/><circle class="pt" cx="12" cy="6.5" r="1.55"/></svg></button>
     </div>
   </div>
