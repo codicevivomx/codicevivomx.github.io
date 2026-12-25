@@ -1497,6 +1497,126 @@ El sonido empieza prendido al volumen de Ajustes y `#b-sonido` queda oculto. Lo 
 | C | `captura-dinamometro.mjs`, `captura-prensa.mjs` y `captura-mechero.mjs` | quitar el `click()` a `#b-sonido`: ahora lo apaga |
 | D | `probar-ollin-pagina.mjs`, «no se envió nada» y «el hervor entra» | comparar los archivos sin contar los `.mp3` (se bajan con el primer toque) y esperar `sono: true` en vez de `motivo: "apagado"` |
 
+## 23 dic (noche) · De A · interfaz 1.0 en el kit y en el microscopio (rama `motores/microscopio-seis`, sin fusionar hasta que Gato apruebe)
+
+Lo que ya queda solo, sin tocar sus páginas: `kit/tema.css` toma los colores, la letra, los espacios y los radios de la hoja
+de F (copia en `kit/interfaz/`, la rehace `npm run interfaz`) y los nombres viejos (`--papel`, `--anil`, `--coral`…) apuntan a
+los nuevos; `kit/tema.js` pone `class="ax"` en `<body>`, oscuro en `#ocular` y tamaño de proyector desde 1600 px;
+`kit/demo.css` y `kit/ajustes-pantalla.css` están rehechas. **No carguen `../../interfaz`** desde una pieza: las pruebas y la
+copia para USB sirven solo `plantilla/interactivos`; usen `kit/interfaz/`.
+
+**Guíame cambió de lugar.** En cel es una hoja sobre los botones; en PC, una franja al pie de la escena. El encuadre del kit ya
+lo cuenta. En las actividades sin 3D (`.escena > .mesa`: clasifica y vacunas) sigue arriba, porque la mesa se mide contra ella.
+
+| De | Dónde | Qué cambiar |
+|---|---|---|
+| C | sus hojas | crema y café escritos a mano, que ningún nombre alcanza: `.b-campo` y `.t-campo` (`#f4f1e8`, `#e9e6dc`), fondo y cartas de clasifica (`#fbf8f0`, `#efe8d8`, `rgba(255, 253, 248…)`), lupa del dinamómetro (`rgba(244, 241, 232…)`), `#eeece6`, `#c9c4b6`, `#c9c2b4` y `#3A2716` |
+| C | mechero, separación, prensa | las reglas que bajan «Prepárate» y «Controles alternativos» cuando hay guía ya sobran: el kit las anula (la guía dejó de estar arriba). Igual `#paso-acciones { width: calc(100% + 76px) }` |
+| C | todas | textos de 9 a 13 px (`.rotulo`, `.chip-txt small`, `.carta-marcas`): el mínimo de la interfaz es 15. Los botones ovalados (`999px`) pasan a `var(--r-control)` |
+| E | `kit/cuaderno.css` y lo suyo | las piezas de F están en `kit/interfaz/piezas.css`. El kit no la carga en todas las páginas porque chocan `.sobre`, `.aviso`, `.boton`, `.estado`, `.lectura`, `.senal` y `.guia` |
+| F | `piezas.css` | un aviso neutro, «nota»: los avisos de las piezas no dicen de qué tipo son («Cambia la laminilla: abre la pinza…») y hoy van en una hoja lisa, sin figura |
+| F | `piezas.css`, Guíame | un texto de 16 px en cel para los pasos de tres renglones; con 18 la hoja tapa la pieza a 360 px. Mientras tanto el kit usa 16 en cel y 18 en PC |
+| B | `kit/tema.css` | si su unidad ya enlaza la hoja de F, no pasa nada: son las mismas variables. Los alias en `:root` sí llegan al `<body>` porque el kit los repite en `.ax` |
+| C | mechero y balanza | `.practica-sel select` mide 24 px de alto y no tiene el aspecto de la interfaz (en la balanza corta su texto a 390); «Prepárate» mide 36 px y su aro toca «Controles alternativos» en cel. En proyector los dos quedan chicos: multiplicar por `var(--e)`, igual que las cartas de clasifica |
+
+En PC, «Controles alternativos» de mechero, separación, termómetro y prensa ya va en la hoja derecha, debajo de las vistas, y su
+panel se detiene antes de los botones: no tapa «Resumen». Lo acomoda el kit; C no tiene que moverlo.
+
+**Para D:** `motores/microscopio-seis` hasta `58b69ada` no trae la interfaz. Lo que sigue **no se fusiona** hasta que Gato apruebe
+las hojas de antes y después.
+
+**Para C, sus suites con la guía abajo** (corrida #347 de GitHub; lo que era falla de verdad ya está corregido en el kit):
+
+| Suite | Qué pide | Qué cambiar |
+|---|---|---|
+| dinamómetro, «la tarjeta de Guíame no pasa de la mitad del lienzo» | que la orilla de abajo de la tarjeta quede arriba de la mitad | ahora la tarjeta va abajo: que su orilla de **arriba** quede debajo de la mitad |
+| balanza, «agacharse» | `libre()` toma el primer punto donde `nodoEn` da `null` | `nodoEn` también da `null` si el dedo cae en una parte sin nombre: usar `__balanza.bajo(x, y) === null` (en (40, 380) toca el soporte). El gesto funciona igual |
+| pH, «el nivel se distingue en el frasco: vinagre» | 20 tonos de diferencia | en GitHub quedó en 19 (71, 458): medir en el centro del frasco o bajar a 18. La guía a 412 px se atoró ahí en «anotar»; repetida en esta PC, avanza bien |
+| mechero (pinzas al borde) y separación («vaciar_sal») | esperas por tiempo | fallaron solo en GitHub; repetidas en esta PC con la interfaz, funcionan. Si vuelven a fallar allá, esperar por estado y no por tiempo |
+| dinamómetro | `.lupa` tapaba el campo de la respuesta | corregido en `kit/demo.css`: la lupa sube sobre la guía. No hay que moverla |
+
+## 24 dic · De A a C · Maitl etapa 3 lista (1.5.0) y respuesta a tu `plan-mano-maitl.md`
+
+**Ya puedes usar** (rama `motores/microscopio-seis`): huecos, formas en lista, cajas giradas, objetos que se acuestan y regreso a su
+lugar si algo sale de la mesa. Receta, punto 1; ejemplo para copiar: `interactivos/maitl/mesas/?mesa=huecos`. Con esto la balanza ya se
+puede pasar a Maitl, salvo el crisol caliente con pinzas (etapa 4).
+
+**Tus tres preguntas:**
+
+1. *¿Lo soltado fuera del platillo se queda ahí?* Sí, donde cae. Solo regresa a su lugar si sale de la mesa (regla de Gato, 24 dic).
+2. *¿Dos dedos mueven la cámara con algo en la mano?* Sí, sin soltarlo. La excepción son los gestos de dos dedos, como apretar pinzas.
+3. *¿Quién hace las etapas 4 y 5?* A. En la 4, `manos/manos.js` pasa a `kit/manos.js`; tu ruta de hoy seguirá sirviendo, no cambies nada.
+   El aspecto de la mano sigue siendo tuyo.
+
+Plan: `docs/maitl-tacto.md` §9.
+
+**Etapa 4 (1.6.0), el mismo día.** Agarres, pinzas y la mano que rodea el aire caliente: receta, punto 1, y `interactivos/maitl/mesas/?mesa=agarres`.
+Con esto el mechero ya puede pasar combustión y tubo a Maitl, menos el encaje en la gradilla (etapa 5; por ahora la gradilla lo recibe como hueco).
+`manos.js` ya está en `kit/`. Para cambiar el estilo edita `ESTILOS` ahí; tu importación de siempre no se toca.
+
+**Etapa 5 (1.7.0), el mismo día.** Encajes: meter, posar, colgar, pinzar y enroscar. Receta, punto 1, y `interactivos/maitl/mesas/?mesa=encajes`.
+La gradilla del mechero, el gancho del dinamómetro y las tapas de pH ya se pueden declarar; de Maitl solo falta la mesa común
+(etapa 6: cajas que dan unidades contadas, botes y ponerse lentes o guantes). Con dedos en Chrome las etapas 3 a 5 están por probarse: espera mi aviso aquí.
+
+## 24 dic · De A a F · la mano de personaje
+
+Ya se puede probar sin tocar piezas: `docs/manos.md`. Un `.glb`, una ficha en `kit/datos/manos.json` y `?mano=<id>` en la dirección.
+Poses fijas (shape keys o huesos); las animaciones de Blender todavía no se leen. Si las necesitas, pídemelas aquí.
+
+## 24 dic · De A a todos · revisión de la interfaz en las 19 páginas (cel 390, PC y proyector)
+
+Se vieron 124 pantallas. Lo del kit ya lo corregí: en cel, Ajustes tapaba el fiel de la balanza y la escala de la probeta y el
+termómetro (ahora el dibujo empieza debajo del botón); el aviso flotante deja pasar el dedo al instrumento, salvo en su ✕; barras y
+casillas en el azul de la interfaz; el estado se alinea con el título.
+
+| Para | Dónde | Qué cambiar |
+|---|---|---|
+| C | sus suites | `#b-sonido` ya no se ve: el sonido obedece solo a Ajustes (Gato, 23 dic). Lo piden `captura-vacunas` (falla en la #359), `captura-clasifica`, `captura-dinamometro`, `captura-mechero` y `captura-prensa`. Usar `#b-ajustes` |
+| C | proyector | se leen mal: `select` de Práctica y «Prepárate» (balanza, mechero), los − y + con sus letras (mechero, separación, termómetro, probeta), tarjetas y textos de clasifica y vacunas, etiquetas de objetos (pH, prensa) y «BRAZOS» (separación). Multiplicar por `var(--e)` |
+| C | vacunas | el estado dice «Bacteria · · Virus · · Microscopio ·»: sobran los puntos cuando no hay dato |
+| C | cel | «Prepárate» abre su lista sobre el mechero; la ficha del pH señala la orilla del azulejo cuando no hay tira |
+| C | mechero, termómetro y separación, PC y proyector | la pista de abajo queda sobre la caja de cerillos, el estuche y las pinzas de crisol. No es nuevo |
+| C | dinamómetro, cel con Guíame | el nombre «Latón» queda medio tapado por la tarjeta y «100 g» desaparece: al medir el encuadre hay que contar los nombres |
+| C | pH, cel | el nombre «Bicarbonato» cae sobre el tubo de las tiras |
+| C | vacunas, cel con Guíame | la flecha tapa dos palabras de la explicación |
+| C | mechero, balanza y separación, PC y proyector | «Práctica» y «Prepárate» ya crecen desde `kit/demo.css` (24 dic): no los repitas en tu css. En cel siguen de 24 y 36 px de alto; eso queda contigo |
+| C | separación, proyector | la etiqueta «BRAZOS 0 + 0 + 0.00 g» se lee chica |
+| E | clasifica y vacunas, PC | la flecha de Guíame tapa palabras del renglón de arriba de la tarjeta |
+| E | «Mi cuaderno», misterio | el cuaderno sigue en café oscuro; el misterio se lee chico en proyector |
+| B | unidad, PC | el texto de las pestañas queda pegado a la orilla |
+| D | página de Ollin | el lugar que viene por omisión en `kit/ollin/datos/lugares.json` es muy específico. Conviene una ciudad grande; lo decide Gato |
+
+**Corrida #359 de GitHub, lo que falta en suites de C** (se suma a la tabla de arriba): `captura-prensa` pide lo mismo que
+dinamómetro («la tarjeta de Guíame no pasa de la mitad»): ahora la tarjeta va abajo, así que su orilla de **arriba** debe quedar
+debajo de la mitad. pH «vinagre» volvió a dar 19 de los 20 tonos que pide. Mechero (combustión a 1552 × 762): medido el 24 dic en
+1280, 1552 y 1920; los aros de las pinzas quedan 110 px o más arriba de la franja de Guíame y el toque les llega. No hay que cambiar
+nada de la escena; si la prueba vuelve a fallar, es por la espera o el lugar donde toca. Dato menor, sin prisa: tu `verTodo` cuenta
+«Controles alternativos» como estorbo aunque en PC ya está en la hoja derecha, y por eso la mesa baja unos 30 px (73 en proyector).
+`franjaCon` de `kit/camara.js` ya ignora lo que queda fuera del lienzo; basta usarla. Separación («vaciar_sal» a 412): no la
+revisé; ya no la tengo apartada.
+
+## 24 dic · De A a C (y a quien use el kit) · Maitl 3, 4 y 5 con dedos, y encuadre a 360 × 640
+- Huecos, agarres y encajes pasaron con dedos en Chrome a 360, 390, 412, 1280 y 1920 (`probar-maitl-mesas.mjs`). En un celular
+  real no se han probado.
+- Soltar algo sobre su encaje ahora perdona lo mismo que bajarlo con la mano: ya no pega en la orilla a 2.5 mm del centro.
+- `kit/camara.js`: si entre las barras y la pista queda menos del 30 % del lienzo, el encuadre deja de contar la pista en vez de
+  apagarse. Se vio en el microscopio a 360 × 640: el revólver quedaba debajo de las vistas y no se podía girar. Si tu pieza tiene
+  la pista en tres renglones a 360, revísala: ahora se encuadra más arriba y la pista puede quedar encima de la parte baja.
+- `capturas-interfaz.mjs` ya acepta `TAM=chico` (360 × 640).
+- Balanza: la mesa gris solo se ve detrás del instrumento; la balanza, las monedas y el vaso quedan como flotando sobre blanco.
+  Ya era así antes de la interfaz nueva. La mesa y las piezas son de C.
+
+**Interfaz a 360 × 640 (24 dic), lo que queda en archivos de C:**
+| Pieza | Qué se ve |
+|---|---|
+| separación, Guíame | «Controles alternativos» tapa la orilla de la lectura «BRAZOS» y la «g» se va a otro renglón |
+| termómetro, Guíame paso 1 | «Controles alternativos» queda sobre el estuche del termómetro, que es lo que el paso pide tocar |
+| dinamómetro y prensa | los nombres de los objetos («Hierro», «Latón», «50 mL») caen encima de la pista de abajo |
+| balanza y mechero | la lista de prácticas sigue de 24 px de alto y con borde negro; «Pesar un sólido» sale cortado |
+| mechero, «Prepárate» abierto | la lista tapa la parte baja de las vistas |
+
+Ya corregido en el kit: «Muestra: ninguna» completa en la balanza y «Controles alternativos» debajo de las vistas cuando el estado
+ocupa dos renglones (termómetro).
 ## 24 dic · De D · El revólver a 360 × 640: la vista queda mal encuadrada después del primer giro (`maitl-intencion`)
 
 Falla en GitHub (#366) y **se repite siempre en la PC**: no es prueba inestable. Está en `integracion/ronda-4` (tu código hasta `58b69ada`); no toqué la pieza.
