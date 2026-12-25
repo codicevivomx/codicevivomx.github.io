@@ -42,6 +42,10 @@ for (const pieza of PIEZAS) { const A = await arrancar({ raiz: RAIZ, salida: SAL
       await A.foto(`${pieza}-${ancho}-aviso-${largo}.png`); ok(!r.malos.length && r.dentro && r.alto > 0, `aviso ${largo} con Guíame: no tapa el paso y cabe (y ${r.y}, alto ${r.alto})${r.malos.length ? " · " + r.malos.slice(0, 2).join(" | ") : ""}`);
       ok(r.sobra <= 34, `aviso ${largo}: mide lo que su texto, no se estira (sobran ${r.sobra} px)`);
       if (r.tapa !== null) { if (r.tapa && r.sinHueco) console.log(`   (aviso ${largo}: no hay hueco libre y queda sobre la pieza señalada)`); else ok(!r.tapa, `aviso ${largo}: no tapa la pieza que señala la flecha`); }
+      if (r.tapa !== null && largo === "corto") {      // la pieza se corre y queda debajo del aviso que ya estaba: se quita solo
+        const q = await A.evalua(`(async () => { const a = document.getElementById("aviso"), s = document.querySelector(".kit-senal"), x = a.getBoundingClientRect(), c = { left: x.left + 20, right: x.left + 60, top: x.top + 6, bottom: x.bottom - 6 }, antes = s.__caja; Object.defineProperty(s, "__caja", { configurable: true, get: () => c, set() {} }); await new Promise((r) => setTimeout(r, 900)); const y = a.getBoundingClientRect(), sigue = c.bottom > y.top && c.top < y.bottom; delete s.__caja; s.__caja = antes; return { sigue, sinHueco: __paneles.sinHueco }; })()`);
+        if (q.sigue && q.sinHueco) console.log("   (no hay hueco libre: se queda)"); else ok(!q.sigue, "si la pieza señalada queda debajo del aviso, el aviso se quita solo");
+      }
     }
   } catch (e) { ok(false, "se cortó: " + /** @type {Error} */ (e).message.slice(0, 160)); }
 } A.cerrar(); await A.w(300); }

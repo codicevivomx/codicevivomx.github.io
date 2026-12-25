@@ -54,6 +54,19 @@ function acomodarAviso(a) {
   }
 }
 
+// 25 dic (E, pH a 360 px): la mesa se acomoda un instante después de que el aviso escogió su lugar (la tarjeta cambia de alto, la cámara llega) y la
+// pieza señalada quedaba debajo. Mientras hay un aviso se mira 4 veces por segundo; se mueve solo si la pieza está debajo y ya se quedó quieta
+function cuidarAviso(a) {
+  if (a.__cuida || !visible(a)) return;
+  let antes = ""; a.__cuida = setInterval(() => {
+    if (!visible(a)) { clearInterval(a.__cuida); a.__cuida = 0; return; }
+    const s = /** @type {any} */ (document.querySelector(".kit-senal")), r = a.getBoundingClientRect(), q = visible(s) && s.__caja;
+    const debajo = q && q.right > r.left && q.left < r.right && q.bottom > r.top && q.top < r.bottom ? [q.left, q.top, q.right, q.bottom].map(Math.round).join() : "";
+    if (debajo && debajo === antes) acomodarAviso(a);
+    antes = debajo;
+  }, 250);
+}
+
 let puesto = false;
 export function instalarPaneles() {
   if (puesto || typeof document === "undefined" || /[?&]paneles=no\b/.test(location.search)) return;
@@ -79,7 +92,7 @@ export function instalarPaneles() {
     const mo = new MutationObserver(revisar);
     for (const e of [pasos, banda, ficha, $("b-conocer")]) if (e) mo.observe(e, { attributes: true, attributeFilter: ["hidden", "class", "aria-pressed"] });
     // avisos: los que ya existen y los que la pieza agregue después
-    const vigilar = (a) => { if (a.__paneles) return; a.__paneles = true; new MutationObserver(() => acomodarAviso(a)).observe(a, { attributes: true, attributeFilter: ["hidden"], childList: true, characterData: true, subtree: true }); acomodarAviso(a); };
+    const vigilar = (a) => { if (a.__paneles) return; a.__paneles = true; new MutationObserver(() => { acomodarAviso(a); cuidarAviso(a); }).observe(a, { attributes: true, attributeFilter: ["hidden"], childList: true, characterData: true, subtree: true }); acomodarAviso(a); cuidarAviso(a); };
     document.querySelectorAll(".aviso").forEach(vigilar);
     // la tarjeta crece al predecir o comparar, y el aviso que ya estaba quedaba encima de sus botones (en los demás pasos se toca el 3D: ahí no se mueve)
     if ($("paso-acciones")) new MutationObserver(() => pasos?.dataset.tlamatini && document.querySelectorAll(".aviso").forEach(acomodarAviso)).observe($("paso-acciones"), { childList: true });
