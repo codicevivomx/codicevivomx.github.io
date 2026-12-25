@@ -18,13 +18,16 @@ Rama `prueba/molde-dinamometro`. **Es una prueba:** el original no se toca y nin
 **En espera:**
 
 - Célula vegetal y paramecio: B pide no unir hasta que Gato apruebe la mesa. Entonces va `conectar/sub-paramecio` `bff3040f`, que reemplaza a `b5e1fb5d`; antes de ronda 4, correr 360, 433 y PC.
-- Protección del kit de líquidos: `respaldo/kit-liquido` `f147ce00`, ya mezclada sobre `20720966` en una carpeta temporal y con turno para verla (pH, termómetro, probeta y separación). Al verla pasa a ronda 4.
+- Protección del kit de líquidos (`f147ce00`): en ronda 4 desde el 25 dic, `5960fe3b`. Vista en Chrome en la probeta (con y sin ella se ve igual) y el pH; en separación, sin ver.
+- **Probeta anterior, inclinada:** el agua sí está, pero es casi del color del vidrio y no se distingue. Es contraste, no cálculo, y la prueba solo mira el ángulo. La probeta nueva de E no se inclina: si la reemplaza en el menú, esa parte se pierde; lo decide Gato.
+- Separación de ronda 4 se atora a 360 en el paso «sal» (el panel de la balanza tapa el frasco); venía de antes. La rama nueva de C pasa los 47 pasos a 360.
 - Separación espera la prueba completa de C; su arreglo de las pinzas (`conectar/separacion` `1caa4f57`) está sin ver en Chrome.
 - Maitl 2.2.0 de A (`ec8fd3f2`, `MANO.abrir`) ya está en ronda 4 (25 dic). A lo vio en Chrome; D repitió lo que no usa Chrome.
 - Amatl 1.4.0 de E (`e72cf54a`, recortar la foto en cuadro) también, en `ac4b40d1`. E lo vio en Chrome; la mezcla con Maitl 2.2.0 no se ha abierto en Chrome.
 - Avisos de E (`5ac27297`: el aviso se quita solo de la pieza que señala la flecha), en `5dcbfe3e`. Visto por E en pH, termómetro, balanza y dinamómetro; sin ver en mechero, separación, prensa de jeringas y microscopio.
-- Termómetro (`0c15620a`) y pH (`9e8d3b4b`) de E, en `20720966`, con los seis motores cada uno. Vistos por E en Chrome; Gato no los ha visto ni aprobado. Sin ver: proyector, celular real y Safari.
-- **Kit, cuatro pendientes de lectura (los halló E; cambian todas las piezas, van juntos y vistos en Chrome):** `--tinta-3` de `kit/tema.css` da 3.3 a 1 en letra de 12 y 13 px; `.pista` y `.barra h1` sin fondo sobre la escena; en horizontal `.pasos-lista` deja solo el número; `h1` no está en `ESTORBA` y un aviso puede taparlo.
+- Termómetro (`0c15620a`) y pH (`9e8d3b4b`) de E, en `20720966`; la flecha del termómetro (`5a0c10da`), en `b969d4ed`. Vistos por E en Chrome; Gato no los ha visto ni aprobado. Sin ver: celular real y Safari.
+- pH de ronda 4: tres pruebas de «toques» fallan porque la cámara tarda 9.3 s en regresar tras las burbujas; venía en la rama de E, no de la unión. E ya lo corrigió, sin ver en Chrome: traerlo cuando avise.
+- **Kit, lectura en todas las piezas (lo halló E):** gris chico más oscuro, título y ayuda con fondo, solo números en la lista de pasos desde 600 px, el aviso no tapa el título y letra grande en proyector. Escrito sobre `5960fe3b` en una carpeta temporal, con `probar-lectura-kit.mjs`; **sin ver en Chrome, sin subir**. Turno formado.
 
 ## Encargo vigente: `Documents/amoxtli-reunion/FABRICA.md` (24 dic, tarde), con ENCARGO-TARDE, JUGABILIDAD y PERSONAJES
 
