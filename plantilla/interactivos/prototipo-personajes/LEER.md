@@ -6,8 +6,8 @@ Abrir: `plantilla/interactivos/prototipo-personajes/`
 
 ## Los pasos
 1. **Elegir.** Los cuatro alumnos del salón. Al tocarlos se giran y saludan. Ninguno es mejor para nada y no se pide nombre, edad ni otro dato. Lo que se elige se guarda solo en ese aparato (`amoxtli-personaje`).
-2. **Prepararse.** Se toca el cabello, la bata y los lentes, en el orden que sea. Se puede saltar. Dura unos 6 segundos si se toca seguido. Quien ya tiene el cabello corto solo se pone la bata y los lentes.
-3. **Entrar a sus ojos.** La cámara se acerca hasta la pupila sin corte; se abre el párpado y uno se ve las manos: con su tono de piel y la manga de la bata.
+2. **Prepararse.** Se toca el cabello, la bata y los lentes, en el orden que sea. Se puede saltar. Vestirse completo dura unos 20 segundos; tocar la pantalla lo apura. Quien ya tiene el cabello corto solo se pone la bata y los lentes.
+3. **Entrar a sus ojos.** La cámara entra por la pupila, donde ya se asoma la probeta, y uno se ve las manos: con su tono de piel y la manga de la bata.
 4. **La probeta.** Es una copia de la de E: poner la liga donde uno cree que llegará el agua, bajar la piedra pinzando el hilo, leer y repetir con el tornillo. La cámara se acerca a leer hasta que la piedra ya se hundió, para que la mano se vea siempre. Si uno la suelta medio hundida, termina de bajar sola.
 5. **Su cara.** La cámara sale por el ojo y se ve cómo reaccionó.
 
@@ -15,7 +15,7 @@ Quien no quiere personaje toca «Sin personaje» y entra directo, con las manos 
 
 ## Las manos
 - La forma, los dedos y las posturas son de C (`../manos/personaje.js`). Cuándo se hacen transparentes lo decide el kit (`kit/mano-clara.js`, de A): cuando quedan entre los ojos y la escala, el agua o lo que está bajo el dedo.
-- El botón redondo de la derecha cambia cómo se ven transparentes (suave, cristal u holograma). **Solo existe en esta prueba.** Recomendado: suave.
+- Transparentes se ven siempre en «suave», que eligió Gato; el botón para cambiarlo ya no existe.
 - La mano roja de peligro ya existe en el módulo de C, pero aquí no hay nada peligroso y no sale.
 
 ## Archivos
@@ -46,23 +46,25 @@ Velocidad en esta PC: 199 a 201 cuadros por segundo a 433 y 187 a 201 a 1366×76
 
 En node, sin Chrome: `pruebas/probar-bajada.mjs`. Tiras: `pruebas/captura-personajes.mjs` con `orden-historia.json`, `orden-tornillo.json`, `orden-2.json` u `orden-correcciones.json`.
 
-## Vestirse, 24 dic, noche (sin ver en Chrome)
+## Vestirse, 24 y 25 dic
 
-Lo de esta sección se miró en el visor de `pruebas/` (sin sombras ni luz de verdad), no en Chrome ni en un celular.
+Visto en Chrome a 433×936 con `trenza`, de elegir hasta la cara final, en tiras. **Sin ver en Chrome:** la silla de ruedas y los otros dos vistiéndose. Tampoco en un celular.
 
 - **Lentes:** los descuelga, los toma con las dos manos, se los pone y ajusta la correa. `suelto.js` es la pieza suelta; termina justo donde queda la fija.
 - **Cabello:** se junta, se tuerce o se trenza y se ve la liga. `chongo` se voltea para peinarse de espaldas; `rizos` se pone su banda con las dos manos.
 - **Bata:** normales en `Float32Array`; con las de 8 bits salía gris y plana en Chrome.
 - **Entrar y salir por el ojo:** lo de adentro se asoma por la pupila; ya no hay párpado ni pantalla oscura.
-- **Primera abierta:** tardaba 4 min 47 s en Chrome. La cara se calcula una vez y hay dos versiones de material, no cuatro. **Falta medirlo.**
+- **Primera abierta, en frío, en esta PC a 1366×768:** antes 266 s (4 min 26 s); ahora 7.5 y 7.7 s. A 433 px, 4.6 y 5.1 s. El agua se sigue preparando de 21 a 27 s mientras uno se viste.
 
 Pruebas, desde `pruebas/`: `node probar-agarre.mjs <quién> [lentes|pelo]` y `node probar-bata.mjs <quién>`. Topes de agarre: 2 cm de la mano a la pieza, 7 cm de salto por cuadro y 1 cm al fijarse. El de los lentes y la banda empezó en 1.5 cm; se subió a 2 porque la banda llega a 1.9 (los lentes, a 1.3). El contacto se mide hasta 0.22 s después de fijarse; luego la mano ya se abre.
 
 **Sonido** (`oye.js`, sin oír todavía): roce de tela que sigue a las manos, tres broches, la correa o la liga y el perchero. Los archivos los elige Caquiztli. `node probar-oye.mjs` pasa. `revisar-caquiztli.mjs` marca una falla de antes en `probeta.js` (crea dos sonidos en un archivo) y avisa de cuatro eventos que sí se tocan, desde `oye.js`.
 
-Falta: oírlo, calidad ligera, video final y verlo todo en Chrome.
+Falta oírlo.
 
-## Textura elegida: A, hecha a mano, 25 dic (sin ver en Chrome)
+## Textura elegida: A, hecha a mano, 25 dic
+
+Vista en Chrome a 360, 433, 1366 y 1920.
 
 Gato eligió la A. Las otras dos y la página que las comparaba quedaron en `df31c0b1`.
 
