@@ -2077,6 +2077,7 @@ function asegurarGuiado() {
   viajar({ p: camara.position.clone().add(d), t: controles.target.clone().add(d) }, 250);
 }
 function seguirMarco(t, dt) {      // se mide cada 150 ms (sin forzar el diseño en cada cuadro) y se acerca suave
+  if (gesto?.control) return;      // con el dedo en un control la mesa no se corre, aunque un letrero crezca; al soltar, alcanza su lugar (como kit/camara.js, 25 dic)
   if (t - MARCO.t > 150) { MARCO.t = t; cuidarTarjeta(); const m = marcoMeta(); if (m) { MARCO.ta = m.a; MARCO.tb = m.b; MARCO.ti = m.i; } asegurarGuiado(); }
   const k = Math.min(1, dt / 140), cerca = (x, y) => Math.abs(x - y) < 0.5;
   const a = cerca(MARCO.a, MARCO.ta) ? MARCO.ta : MARCO.a + (MARCO.ta - MARCO.a) * k;
@@ -2341,7 +2342,7 @@ if (captura) {
     sonda3d: () => { renderer.render(escena, camara); return vista3d(performance.now(), true).ultima; },
     campoDebe: (i = 1) => !!OCULARES[i].vigia?.debe(),
     muestras: () => MUESTRAS,
-    E, cambio,
+    E, cambio, marco: () => ({ a: MARCO.a, b: MARCO.b, i: MARCO.i }),
     ollin: () => ({ ...aOllin() }), obj: () => OBJ.map((o) => ({ ...o })), pasos: () => PASOS.map((p) => p.id || p.titulo), cuaderno: CUAD, fotoAlCuaderno, moverPlatina, moverMicro,
     ponerEstilo, estilo: () => ESTILO.v, vistaEstilo: () => (esFoto() ? "foto" : ESTILO.v >= 0.5 ? "realista" : "dibujo"), abrirFoto, ponerOjo, ojo: () => !!E.ojo,
     baldosas: () => OCULARES.map((oc) => (oc.campo?.dibujadas ?? 0) - (oc.campo?.precargadas ?? 0)),   // dibujadas al momento, sin la precarga (mini, grande)
