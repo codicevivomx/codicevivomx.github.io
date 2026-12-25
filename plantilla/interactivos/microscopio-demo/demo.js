@@ -290,6 +290,7 @@ let controles;
 
 const VISTAS = {     // acercamientos: hacia dónde mira, desde qué dirección y cuánto debe caber (m)
   completa: { t: [0, 0.13, 0], d: [1, 0.95, 1], tam: 0.2 },
+  completaMesa: { t: [0.01, 0.105, 0.04], d: [1, 0.95, 1], tam: 0.235 },     // en PC la caja y el papel siempre se ven: caben enteros (se había perdido al unir la base)
   tornillos: { t: [0.03, 0.085, -0.05], d: [1, 0.3, 0.55], tam: 0.14 },
   revolver: { t: [0, 0.155, 0.005], d: [0.35, 0.3, 1], tam: 0.1 },
   platina: { t: [0.015, 0.115, 0], d: [0.5, 1.1, 1], tam: 0.12 },
@@ -310,7 +311,8 @@ function distCaja(w, h) {
   return Math.max(h / 2 / t, w / 2 / (t * camara.aspect)) * 1.05;
 }
 function poseVista(nombre) {
-  const v = VISTAS[nombre], t = new THREE.Vector3(...v.t);
+  const lz = renderer.domElement, ancha = lz.clientWidth > lz.clientHeight;      // por el lienzo, no por camara.aspect: en cel la franja libre también es más ancha que alta
+  const v = VISTAS[nombre === "completa" && CON_OBJETOS && ancha ? "completaMesa" : nombre], t = new THREE.Vector3(...v.t);
   return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(v.tam)), t };
 }
 // el microscopio de lado bajo el ocular: caben completos todos sus controles (del revólver al interruptor), mida lo que
