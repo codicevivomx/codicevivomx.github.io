@@ -6,7 +6,8 @@ import * as THREE from "three";
 import { crearSonido } from "../kit/caquiztli.js";
 import { crearCalidad } from "../kit/calidad.js";
 import { crearAjustes } from "../kit/ajustes-pantalla.js";
-import { movimientoReducido } from "../kit/ajustes.js";
+import { leer, movimientoReducido } from "../kit/ajustes.js";
+import { alternarSonido, sonidoActivo } from "../kit/sonido.js";
 import { crearTlamatini } from "../kit/guiame.js";
 import { crearCuaderno } from "../kit/cuaderno.js";
 import { crearAgua } from "./agua-ollin.js";
@@ -68,6 +69,7 @@ nivel = ["ligera", "alta", "deluxe"].includes(Q_URL.get("calidad") || "") ? /** 
 const dpr = () => Math.min(devicePixelRatio || 1, { ligera: 1, alta: Q.nivel === "media" ? 1.5 : 2, deluxe: 2.5 }[nivel]);
 
 export async function empezar() {
+  if (!sonidoActivo() && leer("volumen") > 0) alternarSonido();      // el navegador solo deja sonar después de un toque: este
   R = new THREE.WebGLRenderer({ canvas: $("lienzo"), antialias: nivel !== "ligera", alpha: true, powerPreference: "high-performance" });
   R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1; R.autoClear = true;
   const foto = await new THREE.TextureLoader().loadAsync(new URL(FOTO.archivos[nivel], import.meta.url).href);
