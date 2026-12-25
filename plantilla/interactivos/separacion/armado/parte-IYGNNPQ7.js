@@ -1,4 +1,4 @@
-import{$ as Ma,$a as ze,D as de,Da as Ke,F as S,G as fe,H as Ne,I as g,P as Qe,S as $e,U as Ta,Xa as Ha,ab as Ca,ba as Ye,bb as za,ca as Je,db as Sa,e as He,ea as Ce,eb as Se,fa as ee,fb as nt,gb as rt,h as Xe,hb as Fe,ib as me,jb as pe,lb as Ue,ra as Ra,ua as Aa,va as wa,za as Ze}from"./parte-P75HOVPL.js";import"./parte-ICCGY6ED.js";import{g as F}from"./parte-OY7L6SMX.js";import"./parte-NIOKTJPF.js";var it=`
+import{$ as Ma,$a as ze,D as de,Da as Ke,F as S,G as fe,H as Ne,I as g,P as Qe,S as $e,U as Ta,Xa as Ha,ab as Ca,ba as Ye,bb as za,ca as Je,db as Sa,e as He,ea as Ce,fa as ee,gb as Se,h as Xe,hb as nt,ib as rt,jb as Fe,kb as me,lb as pe,nb as Ue,ra as Ra,ua as Aa,va as wa,za as Ze}from"./parte-UR6YQGRZ.js";import"./parte-ICCGY6ED.js";import{g as F}from"./parte-OY7L6SMX.js";import"./parte-NIOKTJPF.js";var it=`
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,st=`
 uniform float uT, uAlto, uAncho, uMezcla, uCono, uConoAlto, uBase, uSopla, uVida, uTecho, uAbre, uLineal;

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Maitl · mano izquierda y mano derecha · Amoxtli</title>
+<script type="importmap">{ "imports": { "three": "../../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../../microscopio-demo/vendor/addons/" } }</script>
+<style>
+  html, body { margin: 0; height: 100%; background: radial-gradient(120% 80% at 50% 35%, #1a3f6e, #060c18 72%); color: #eef5ff; font: 600 18px/1.35 system-ui, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; } p { position: fixed; left: 20px; right: 20px; top: 14px; margin: 0; text-align: center; text-wrap: balance; pointer-events: none; }
+  span { position: fixed; bottom: 92px; width: 50%; text-align: center; font-size: 20px; pointer-events: none; } #ni { left: 0; } #nd { left: 50%; }
+  div { position: fixed; left: 0; right: 0; bottom: 18px; display: flex; gap: 10px; justify-content: center; } button { font: inherit; min-height: 48px; padding: 0 18px; border-radius: 14px; border: 1px solid #5f86b5; background: #10294a; color: #eef5ff; } button[aria-pressed="true"] { background: #2f6bff; border-color: #8fb4ff; }
+</style>
+</head>
+<body>
+<p id="dice" aria-live="polite">Tus manos, vistas por el dorso. ¿De qué lado queda cada pulgar?</p>
+<span id="ni">Izquierda</span><span id="nd">Derecha</span>
+<div><button type="button" id="dorso" aria-pressed="true">Dorso</button><button type="button" id="palma" aria-pressed="false">Palma</button><button type="button" id="puno" aria-pressed="false">Cerrar</button></div>
+<script type="module">
+// Las dos manos del kit, lado a lado (docs/maitl-cambios.md 2.0.0): crearManos({ lado: "izq" }) y crearManos({ lado: "der" }).
+// Con el dorso a la vista y los dedos arriba, el pulgar de la derecha queda a la izquierda. Lo comprueba probar-manos-lado.mjs.
+// ?calidad=alta|ligera  ?mano=holograma|solida
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { crearManos } from "../../kit/manos.js";
+const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search), renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }), escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(32, 1, 0.01, 5);
+document.body.prepend(renderer.domElement); escena.add(new THREE.HemisphereLight(0xffffff, 0x35507a, 2.2)); const sol = new THREE.DirectionalLight(0xffffff, 2.4); sol.position.set(-0.6, 1, 0.8); escena.add(sol);
+const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), opciones = { escena, renderer, cargador, calidad: Q.get("calidad") === "ligera" ? "ligera" : "alta", modelo: Q.get("mano") || "holograma" };
+const IZQ = crearManos({ ...opciones, lado: "izq" }), DER = crearManos({ ...opciones });          // sin lado es la derecha
+const SEP = 0.075, ABAJO = new THREE.Vector3(0, -1, 0), pI = new THREE.Vector3(-SEP, 0.02, 0), pD = new THREE.Vector3(SEP, 0.02, 0); let giro = 0, puno = 0; const centro = new THREE.Vector3(0, 0.11, 0); let lejos = 0.62;
+function medida() { renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight, false); camara.aspect = innerWidth / innerHeight; camara.position.set(centro.x, centro.y, centro.z + lejos); camara.lookAt(centro); camara.updateProjectionMatrix(); camara.updateMatrixWorld(); } medida(); addEventListener("resize", medida);
+const pon = () => { for (const [id, si] of [["dorso", giro === 0], ["palma", giro !== 0], ["puno", !!puno]]) $(id).setAttribute("aria-pressed", String(si)); $("puno").textContent = puno ? "Abrir" : "Cerrar";
+  $("dice").textContent = giro ? "Ahora por la palma: los pulgares cambian de lado." : "Tus manos, vistas por el dorso. ¿De qué lado queda cada pulgar?"; IZQ.mostrar("apretar", puno); DER.mostrar("apretar", puno); };      // con peso 0 es la mano abierta
+$("dorso").onclick = () => { giro = 0; pon(); }; $("palma").onclick = () => { giro = Math.PI; pon(); }; $("puno").onclick = () => { puno = puno ? 0 : 1; pon(); };
+await Promise.all([IZQ.cargar(), DER.cargar()]); pon(); let t0 = 0;
+renderer.setAnimationLoop((t) => { const dt = Math.min(0.05, (t - t0) / 1000); t0 = t;
+  IZQ.colocar(pI, IZQ.orientarDesde(camara, ABAJO, giro)); DER.colocar(pD, DER.orientarDesde(camara, ABAJO, giro)); IZQ.paso(dt); DER.paso(dt); renderer.render(escena, camara); });
+// el encuadre: las dos manos abiertas caben completas, con aire para los letreros
+function encuadra() { const caja = new THREE.Box3(); for (const M of [IZQ, DER]) for (const p of M.puntos(9)) caja.expandByPoint(p); if (caja.isEmpty()) return; const t = caja.getSize(new THREE.Vector3()); caja.getCenter(centro); centro.z = 0;
+  const tg = Math.tan(camara.fov * Math.PI / 360); lejos = Math.max(t.y * 1.75 / (2 * tg), t.x * 1.18 / (2 * tg * camara.aspect)); medida(); }
+setTimeout(encuadra, 700); addEventListener("resize", () => setTimeout(encuadra, 50));
+// para la prueba: de qué lado de la pantalla sale el pulgar (−1 izquierda, 1 derecha) y si los dedos están más lejos de quien mira que la muñeca
+const v = new THREE.Vector3();
+function mide(M) {
+  const P = M.puntos(3).map((p) => { v.copy(p).applyMatrix4(camara.matrixWorldInverse); const z = v.z; v.copy(p).project(camara); return { x: v.x * camara.aspect, y: v.y, z }; });
+  let y0 = 9, y1 = -9; for (const p of P) { y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  const base = P.filter((p) => p.y < y0 + (y1 - y0) * 0.08), cx = base.reduce((s, p) => s + p.x, 0) / base.length, zM = base.reduce((s, p) => s + p.z, 0) / base.length;      // la muñeca: lo de más abajo
+  let a = 0, b = 0, zs = 0; for (const p of P) { zs += p.z; if (p.y > y0 + (y1 - y0) * 0.15 && p.y < y0 + (y1 - y0) * 0.6) { a = Math.max(a, cx - p.x); b = Math.max(b, p.x - cx); } }      // a media altura, lo que más sale de lado es el pulgar
+  return { pulgar: b > a ? 1 : -1, sale: +(Math.max(a, b) / Math.max(1e-9, Math.min(a, b))).toFixed(2), fondo: +((zs / P.length - zM) * 1000).toFixed(1), n: P.length, ...(({ lista, visible, pose }) => ({ lista, visible, pose }))(M.estado()) };
+}
+/** @type {any} */ (window).__lados = { IZQ, DER, mide: () => ({ izq: mide(IZQ), der: mide(DER) }), giro: () => giro };
+</script>
+</body>
+</html>
