@@ -112,7 +112,7 @@ function distPara(tam) {
 function poseVista(n) {
   const fija = (t, d, tam, cel) => { const tt = new THREE.Vector3(...t); return { p: tt.clone().addScaledVector(new THREE.Vector3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt }; };
   if (n === "frascos") return fija([0, 0.045, -0.055], [0, 0.42, 1], 0.115, 0.105);
-  if (n === "vaso") return fija([VASO.x, 0.028, VASO.z], [0, 0.55, 1], 0.05, 0.042);
+  if (n === "vaso") return fija([VASO.x + 0.004, 0.026, VASO.z], [0, 0.62, 1], 0.042, 0.036);
   if (n === "tira") return fija([0.01, 0.005, 0.06], [0, 1.25, 1], 0.085, 0.08);
   return fija([0, camara.aspect < 1 ? 0.012 : 0.02, 0.03], [0, 0.95, 1], 0.17, 0.142);
 }
@@ -540,7 +540,7 @@ function tirarTira() {                               // al bote
     // dentro del bote, recargada en la pared (asoma la punta de color)
     const s = new THREE.Mesh(new THREE.BoxGeometry(0.007, TIRA_LARGO * 0.8, 0.0004), mat("tira_usada", TIRA.hex || CARTA_C.papel_seco));
     const a = Math.random() * Math.PI * 2;
-    s.position.set(BOTE.x + Math.cos(a) * BOTE.r * 0.35, TIRA_LARGO * 0.36, BOTE.z + Math.sin(a) * BOTE.r * 0.35);
+    s.position.set(BOTE.x + Math.cos(a) * BOTE.r * 0.35, TIRA_LARGO * 0.42, BOTE.z + Math.sin(a) * BOTE.r * 0.35);
     s.rotation.set(0, -a, 0.28); s.raycast = () => {}; escena.add(s); tirasBote.push(s);
     tiraNodo.visible = false;
   }, 560);
@@ -1435,7 +1435,7 @@ function cuadro(t) {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     if (TLA?.nivel) TLA.dibujar(escena, camara); else renderer.render(escena, camara);
-    if (vivas > 9 && !viaje) hallaBurbujas();
+    if (vivas > 9 && !viaje && E.vaso_vinagre_gotas > 0) hallaBurbujas();       // con limón también burbujea, pero el descubrimiento habla del vinagre
     CAL.cuadro(t);
     vista3d(t);
     SENAL?.colocar();
@@ -1457,7 +1457,7 @@ function iniciar() {
   new ResizeObserver(cambio).observe(CAMPO_EL);
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.08, maxDistance: 2.4, maxPolarAngle: 1.45, rotateSpeed: 0.8 });
-  { const de = new THREE.Vector3(); controles.addEventListener("start", () => { de.copy(camara.position); }); controles.addEventListener("change", () => { if (!viaje && de.lengthSq() && camara.position.distanceTo(de) > 0.004) orbitado = true; }); controles.addEventListener("end", () => { de.set(0, 0, 0); }); }      // tocar una pieza no es mover la cámara
+  { const de = new THREE.Vector3(); controles.addEventListener("start", () => { de.copy(camara.position); }); controles.addEventListener("change", () => { if (viaje) { if (de.lengthSq()) de.copy(camara.position); } else if (de.lengthSq() && camara.position.distanceTo(de) > 0.004) orbitado = true; }); controles.addEventListener("end", () => { de.set(0, 0, 0); }); }      // tocar una pieza no es mover la cámara
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA("completa"),
     lejos: () => Math.max(...["completa", "frascos"].map((n) => { const p = poseVista(n); return p.p.distanceTo(p.t); })),
