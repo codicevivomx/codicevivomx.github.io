@@ -126,7 +126,7 @@ function verTodo(objetos) { return junto(verTodoAlto(objetos)); }
 // recorre a la derecha lo justo, sin salirse del lienzo. Se mide en la pose que se va a usar, no en la de ahora
 const cajaPieza = new THREE.Box3(), vEsquina = new THREE.Vector3();
 function junto(p, veces = 5) {
-  const t = $("pasos"); if (!p || innerWidth < innerHeight || !t || t.hidden) return p;
+  const t = $("pasos"); if (!p || innerWidth < innerHeight || !t || t.hidden || CAM?.medirMarco()?.i) return p;      // el kit ya aparta la mesa de la tarjeta
   const q = t.getBoundingClientRect(), r = renderer.domElement.getBoundingClientRect(), c = camara.clone();
   c.position.copy(p.p); c.lookAt(p.t); c.updateMatrixWorld();
   let falta = 0, derecha = -Infinity;
@@ -1045,7 +1045,7 @@ let demoVisto = "", flamaAntes = "apagada";
 const DEMOS_HECHOS = [];     // (pruebas) los pasos en los que la mano ya hizo su demostración
 const centro = (n) => partes[n].getWorldPosition(new THREE.Vector3());
 // las pinzas de crisol (dedos en los aros) y la pinza de madera (el puño en el mango): practicas.js dice cómo está la pieza
-const qPostura = (m) => { const o = PR.postura(m.post); return MANO.orientarEje(camara, o.eje, o.desde, o.dorso); };
+const qPostura = (m) => { const o = PR.postura(m.post); MANO.abrir(m.post === "pinzas" ? PR.abreAros() : 0); return MANO.orientarEje(camara, o.eje, o.desde, o.dorso); };
 const DEMOS_PASO = { sacar: CERILLO.demos.sacar, cerillo: CERILLO.demos.raspar };
 const DEMOS = {
   // el cerillo llega a la boca desde un costado (la mano queda afuera de la columna de la flama, la muñeca abajo y afuera)
@@ -1110,6 +1110,7 @@ function seguirMano() {
   // última guarda: el agarre nunca queda en la columna caliente (lo que se lleva ya la rodea; esto cubre lo demás)
   const d = rodear(punto);
   if (d) { punto = punto.clone().add(d); if (gesto && !gesto.conocer && performance.now() - tAvisoMano > 2500) { tAvisoMano = performance.now(); peligro(TEXTO_MANO); } }   // solo si el dedo la lleva ahí (16 dic: al prender, la flama aparecía junto a la mano quieta del cerillo y contaba error)
+  if (!m?.post) MANO.abrir(0);
   MANO.mostrar(pose); MANO.intensidad(int); MANO.colocar(punto, pose === "cerillo" ? qCerillo(punto) : m?.post ? qPostura(m) : desde ? MANO.orientarDesde(camara, desde, giro) : MANO.orientar(camara, giro));
 }
 const tPeligroVivo = () => MANO.estado().peligro;
