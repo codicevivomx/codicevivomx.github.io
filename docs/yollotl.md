@@ -1,0 +1,80 @@
+# Yollotl · el motor de rendimiento
+
+Diseño para que lo apruebe Gato, 25 dic 2026. **No hay nada programado.** Dueño: A. Lo conecta al kit: D. Meta 10 ene, límite 17 ene.
+
+## Qué es
+
+*Yollotl* es «corazón» en náhuatl (**verificar** con fuente antes de enseñarlo). Un solo lugar decide qué trabaja, a qué ritmo y con qué calidad. Las piezas dejan de decidirlo cada una. El alumno no lo ve; nosotros sí, en el panel de motores.
+
+## Qué hay hoy
+
+| Tarea | Dónde está hoy | Qué pasa |
+|---|---|---|
+| Apagar lo que no se ve, tope de 60, adornos a 30 | Límites de D (`kit/arranque.js`, en `respaldo/kit-limites`) | Escrito, sin ver en Chrome |
+| Lo mismo, para la muestra | Arreglo de F (`diseno/muestra`) | Escrito; su prueba está corriendo |
+| Nitidez y calidad | `kit/calidad.js`, `kit/tlahcuilo.js`, y aparte el canal, la célula y la probeta | Varios deciden a la vez |
+| «Si nada cambia, no se dibuja» | Cada instrumento, con su propia marca | La misma idea, repetida pieza por pieza |
+| Cerrar y vaciar | D al quitar el marco, y F en la muestra | Dos versiones |
+| Medir | `kit/medir.js` (D) y el panel de motores | Dos medidores que no se hablan |
+
+Yollotl parte de lo de D y de F. No se vuelve a escribir: se junta, se prueba y se borra lo repetido.
+
+## Las cinco partes
+
+1. **Vista: ¿quién se ve?** Cada pieza está *a la vista*, *tapada* o *cerrada*. La página puede decir «estás tapada». Tapada no dibuja, no simula y no suena; al destaparse sigue donde iba, sin brincar en el tiempo.
+2. **Ritmo.** Un solo ciclo para todos: tope de 60, adornos a 30. La pieza avisa «cambié»; si nadie avisa, no se dibuja. Los relojes sueltos también pasan por aquí.
+3. **Calidad.** El único que decide nitidez y nivel. Si hay menos de 45 cuadros por segundo durante 2 s, baja primero la nitidez, en pasos chicos y sin pasar de donde ya no se lee, y después el nivel. No vuelve a subir en esa sesión. El cambio entra sin el dedo en la pantalla y con el fundido que ya tiene Tlahcuilo.
+4. **Vida.** Una función abre y otra cierra. Toda pieza avisa igual: «lista» y «ya me fui». Al cerrar suelta el 3D, el sonido, los relojes y la memoria. La siguiente no abre hasta que la anterior terminó de irse: un solo 3D vivo.
+5. **Medida.** Una sola cuenta para `?medir` y para el panel. Dice quién se pasó con nombre, número y momento: «Separación · Ollin · 21 ms de 16 · paso 7».
+
+## Cómo se sabe que funciona
+
+| Prueba | Pasa si |
+|---|---|
+| Pieza escondida o tapada, 10 s | 0 dibujos, 0 pasos de simulación, silencio |
+| Pieza quieta, 10 s | 0 dibujos |
+| Pantalla de 120 o 144 | Nunca más de 60 por segundo |
+| Abrir y cerrar 10 piezas seguidas | Un solo 3D vivo cada vez; la memoria no sube en cada vuelta |
+| Mismo cuadro antes y después de conectar | Iguales a la vista, en ligera, alta y deluxe |
+| Bajar nitidez en movimiento | Revisado cuadro por cuadro a 433: sin salto ni cuadro vacío |
+
+**Lo que no se puede medir desde la página:** el tiempo de la tarjeta gráfica, y la memoria en iPhone. Eso se comprueba usando un celular real.
+
+## Orden y fechas
+
+Son metas, no promesas: dependen de la fila de Chrome.
+
+| Etapa | Qué entra | Meta |
+|---|---|---|
+| **1. Lo indispensable** | Apagar lo escondido, tope de 60, abrir, cerrar y vaciar. Probado en una pieza | 4 ene |
+| 2. En todas | D lo conecta a los instrumentos; F cambia su arreglo por este y borra lo repetido | 10 ene |
+| 3. Calidad en un solo lugar | Se quita lo repetido de `calidad.js`, Tlahcuilo y las piezas. Incluye el cuadro nítido para leer escalas en ligera | 14 ene |
+| 4. Medida en el panel | Quién se pasó y cuándo | 17 ene |
+
+Si no cabe todo, se entregan la 1 y la 2. Mientras tanto F **no espera**: su demo sale con lo suyo.
+
+## Qué puede salir mal
+
+- **Algo debía seguir y se apagó** (un cronómetro, una voz). Se hace una lista por pieza antes de conectarla.
+- **La pieza se ve distinta.** Se compara con capturas y se conecta una por una, para poder regresar.
+- **En la PC va bien y en el celular no.** Un celular simulado no basta. Hace falta el de Gato.
+- **Dos decidiendo a la vez** durante el cambio. Una pieza usa Yollotl completo o lo de antes, nunca la mitad.
+
+## Quién toca qué
+
+A escribe Yollotl y sus pruebas. D cambia el kit y conecta. F entrega su arreglo y borra lo suyo al final. Cada dueño prueba su pieza conectada.
+
+---
+
+## Aparte: Tlahcuilo en dos modos (solo propuesta; se acuerda con B)
+
+| | Base común | «Cerca» · instrumentos | «Mundo» · Tenochtitlan, canal |
+|---|---|---|---|
+| Qué carga | Niveles ligera, alta y deluxe; bajar archivos; cambio con fundido | Un modelo completo, por partes con nombre | Pedazos del terreno, según la distancia; se sueltan al alejarse |
+| Qué dibuja | Colores, luz y tinta de la casa | Contorno, vidrio, escalas, sombra en la mesa | Horizonte, bruma, muchas copias de una misma cosa |
+| Cámara | — | Alrededor de la mesa | Viaja; pide por adelantado lo que sigue |
+| Rendimiento | Yollotl | Casi siempre quieto | Casi siempre en movimiento: cuida más la memoria |
+
+- Las piezas de hoy siguen igual: «cerca» es lo que ya usan.
+- La maqueta de Tenochtitlan ya carga por mosaicos y distancia (`prueba-3d/ciudad.js`). «Mundo» sale de ahí, no de cero.
+- El canal se dibuja con código y no baja modelos. Podría usar la bruma y las copias, no la carga por pedazos. Lo decide B.
