@@ -17,6 +17,10 @@ html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; }
 #marcas path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 #marcas .raya { stroke: #fff; stroke-linecap: butt; }
 #marcas .banda, #marcas .flecha, #marcas .falta { stroke: #ff9f1c; }
+#marcas .flecha { animation: late .8s ease-in-out 12 alternate; }      /* unos 10 s y se queda quieta */
+@keyframes late { to { transform: translateY(6px); } }
+html[data-movimiento-reducido="si"] #marcas .flecha { animation: none; }
+@media (prefers-reduced-motion: reduce) { #marcas .flecha { animation: none; } }
 #marcas .sombra { stroke: #050a14; opacity: .45; }
 #marcas .asa { fill: #ff9f1c; }
 #marcas .cifra { fill: #0d1015; stroke: none; text-anchor: middle; }

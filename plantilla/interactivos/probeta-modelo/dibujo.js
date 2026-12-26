@@ -78,7 +78,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
 
   // ---- lo que va encima: la escala, la liga, las medidas y el ojo
   function pinta(T, v, ahora) {
-    const E = e(), frente = (x) => Math.sqrt(Math.max(0, R_FUERA * R_FUERA - x * x)), late = (n) => (quieto() ? 0 : Math.sin(ahora / 260) * n), entrando = quieto() ? 1 : limitar((ahora - desdePaso) / 500, 0, 1);
+    const E = e(), frente = (x) => Math.sqrt(Math.max(0, R_FUERA * R_FUERA - x * x)), entrando = quieto() ? 1 : limitar((ahora - desdePaso) / 500, 0, 1);
     const arco = (t, y, a, b, n = 6) => { let d = ""; const g0 = Math.asin(a / R_FUERA), g1 = Math.asin(b / R_FUERA); for (let i = 0; i <= n; i++) { const x = R_FUERA * Math.sin(g0 + ((g1 - g0) * i) / n), p = px(t.x + x, y, frente(x)); d += (i ? "L" : "M") + f1(p[0]) + " " + f1(p[1]); } return d; };
     const dentro = (y) => { const p = px(0, y, 1.4)[1]; return p > hueco.arriba + k * 0.3 && p < hueco.abajo - k * 0.3; };
     let h = "", cifras = "", d1 = "", d5 = "", d10 = "";
@@ -100,7 +100,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
           const crece = 1 + 0.35 * brinca, p = px(t.x + R_FUERA, yy), a = 56 * E * crece, b = 44 * E * crece, x = p[0] + 6;
           if (compara && Math.abs(t.c.mL - liga) > 1.5) { const q = px(t.x + R_FUERA, nivel), xx = x + a / 2, d = q[1] - p[1], y1 = p[1] + Math.sign(d) * (b / 2 + 2), y2 = y1 + (q[1] - y1) * entrando; if (Math.abs(d) > b / 2 + 4) h += `<path class="falta" stroke-width="${f1(3.5 * E)}" stroke-dasharray="${f1(1)} ${f1(8 * E)}" d="M${f1(xx)} ${f1(y1)}V${f1(y2)}"/>`; h += `<path class="falta" stroke-width="${f1(3.5 * E)}" d="M${f1(p[0] + 6)} ${f1(q[1])}H${f1(xx + 10 * E)}"/>`; }
           h += `<rect class="asa" x="${f1(x)}" y="${f1(p[1] - b / 2)}" width="${f1(a)}" height="${f1(b)}" rx="${f1(b / 2)}"/><text class="cifra" x="${f1(x + a / 2)}" y="${f1(p[1] + 7.6 * E)}" font-size="${f1(21 * E)}">${Math.round(liga)}</text>`;
-          if (activa && !P.motores.mano?.toco) { const z = p[1] - b / 2 - 12 * E - late(4), c = x + a / 2; h += `<path class="flecha" stroke-width="${f1(4 * E)}" d="M${f1(c - 9 * E)} ${f1(z)}l${f1(9 * E)} ${f1(-9 * E)}l${f1(9 * E)} ${f1(9 * E)}"/>`; }
+          if (activa && !P.motores.mano?.toco) { const z = p[1] - b / 2 - 12 * E, c = x + a / 2; h += `<path class="flecha" stroke-width="${f1(4 * E)}" d="M${f1(c - 9 * E)} ${f1(z)}l${f1(9 * E)} ${f1(-9 * E)}l${f1(9 * E)} ${f1(9 * E)}"/>`; }
         }
       }
       if (v.medida?.includes(t.id)) {                                     // de dónde a dónde subió
@@ -108,14 +108,14 @@ export const conDibujo = () => (/** @type {any} */ P) => {
         h += `<path class="medida" stroke-width="${f1(3 * E)}" d="M${f1(x - lado * 6 * E)} ${f1(a[1])}H${f1(x)}V${f1(y)}H${f1(x - lado * 6 * E)}"/>`;
         if (T.length === 1) h += `<text class="cuanto" text-anchor="end" x="${f1(x - 9 * E)}" y="${f1((a[1] + b[1]) / 2 + 8 * E)}" font-size="${f1(24 * E)}" stroke-width="3">${Math.round(t.c.mL - t.c.con.agua_mL)} mL</text>`;
       }
-      if (v.flecha && (v.flecha === t.id || (P.E.escena === "oro" && t.id === "t4" && O().COSAS.t3.sumergido > 0.99)) && t.c.sumergido === 0) { const p = px(t.x - R_FUERA, t.c.y + t.c.abajo_cm), x = Math.max(24 * E, p[0] - 26 * E), y = p[1] - 20 * E + late(5); h += `<path class="flecha" stroke-width="${f1(5 * E)}" d="M${f1(x)} ${f1(y - 34 * E)}v${f1(34 * E)}m${f1(-11 * E)} ${f1(-11 * E)}l${f1(11 * E)} ${f1(11 * E)}l${f1(11 * E)} ${f1(-11 * E)}"/>`; }
-      if (v.elige) { const p = px(t.x, nivel + 0.62), y = p[1] - 26 * E + late(4); h += `<path class="flecha" stroke-width="${f1(4.5 * E)}" d="M${f1(p[0] - 10 * E)} ${f1(y)}l${f1(10 * E)} ${f1(10 * E)}l${f1(10 * E)} ${f1(-10 * E)}"/>`; }
+      if (v.flecha && (v.flecha === t.id || (P.E.escena === "oro" && t.id === "t4" && O().COSAS.t3.sumergido > 0.99)) && t.c.sumergido === 0) { const p = px(t.x - R_FUERA, t.c.y + t.c.abajo_cm), x = Math.max(24 * E, p[0] - 26 * E), y = p[1] - 20 * E; h += `<path class="flecha" stroke-width="${f1(5 * E)}" d="M${f1(x)} ${f1(y - 34 * E)}v${f1(34 * E)}m${f1(-11 * E)} ${f1(-11 * E)}l${f1(11 * E)} ${f1(11 * E)}l${f1(11 * E)} ${f1(-11 * E)}"/>`; }
+      if (v.elige) { const p = px(t.x, nivel + 0.62), y = p[1] - 26 * E; h += `<path class="flecha" stroke-width="${f1(4.5 * E)}" d="M${f1(p[0] - 10 * E)} ${f1(y)}l${f1(10 * E)} ${f1(10 * E)}l${f1(10 * E)} ${f1(-10 * E)}"/>`; }
     });
     h += cifras;                                                          // las cifras van encima de la liga: nunca se borran
     if (v.ojo) {                                                          // el ojo del alumno: baja con el dedo y la línea de su mirada se va poniendo al ras
       const t = T[0], c = px(t.x, t.c.mL * CM_POR_ML), o = ojoEn(t), ras = Math.abs(P.E.ojos) < 0.6, r = 25 * E;
       h += `<path class="mira${ras ? " ras" : ""}" stroke-width="${f1(3 * E)}" ${ras ? "" : `stroke-dasharray="${f1(2)} ${f1(8 * E)}"`} d="M${f1(o.x - r)} ${f1(o.y)}L${f1(c[0])} ${f1(c[1])}"/><circle class="ojo${ras ? " ras" : ""}" cx="${f1(o.x)}" cy="${f1(o.y)}" r="${f1(r)}"/><g transform="translate(${f1(o.x)} ${f1(o.y)}) scale(${f1(1.25 * E)})"><path class="parpado" d="M-11 0C-6-7 6-7 11 0C6 7-6 7-11 0Z"/><circle class="pupila" cx="-3" r="3.6"/></g>`;
-      if (!ras) { const s = Math.sign(P.E.ojos), y = o.y + s * (r + 10 * E) + late(4); h += `<path class="flecha azul" stroke-width="${f1(4 * E)}" d="M${f1(o.x - 9 * E)} ${f1(y)}l${f1(9 * E)} ${f1(s * 9 * E)}l${f1(9 * E)} ${f1(-s * 9 * E)}"/>`; }
+      if (!ras) { const s = Math.sign(P.E.ojos), y = o.y + s * (r + 10 * E); h += `<path class="flecha azul" stroke-width="${f1(4 * E)}" d="M${f1(o.x - 9 * E)} ${f1(y)}l${f1(9 * E)} ${f1(s * 9 * E)}l${f1(9 * E)} ${f1(-s * 9 * E)}"/>`; }
     }
     for (const g of gotas) { const t = T.find((q) => q.id === g.id), p = px(t.x + g.x, g.y, 0.6); h += `<circle class="gota" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(g.r * k)}"/>`; }
     marcas.innerHTML = h;
@@ -135,7 +135,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
       const tardo = ahora - antes, dt = Math.min(0.05, tardo / 1000 || 0.016); antes = ahora; if (!W) return;
       const T = tubos(), v = paso(), m = meta(T, v), nuevo = !cam || quieto();
       const vivo = !cam || Math.abs(m.k - k) > 0.05 || Math.abs(m.y - /** @type {any} */ (cam).y) > 0.003 || Math.abs(m.x - /** @type {any} */ (cam).x) > 0.003 || Math.abs(P.E.ojos - alto) > 0.03 || burbujas.some((b) => b.espera <= 0) || gotas.length
-        || T.some((t) => Math.abs(t.c.vy) > 0.01 || Math.abs(t.c.giro) > 0.002 || !ola(t.id).quieta) || (!quieto() && (v.flecha || v.ojo || v.elige || (v.marca && !P.motores.mano?.toco)));
+        || T.some((t) => Math.abs(t.c.vy) > 0.01 || Math.abs(t.c.giro) > 0.002 || !ola(t.id).quieta);      // la flecha se mece sola (css): por ella no se dibuja el agua
       if (vivo) ocupado = ahora;
       sucio = ahora - ocupado < 1000; if (!sucio) return;
       ritmo += ((vivo ? 1 : 0) - ritmo) * (1 - Math.exp(-dt * 5)); reloj += dt * ritmo;      // la luz del agua se va quedando quieta; al volver sigue donde iba, sin brincar
