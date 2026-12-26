@@ -43,7 +43,15 @@ export function crearTurnos(azar = Math.random) {
  * @param {number} fuerza @param {number} [razon] tamaño pedido ÷ tamaño grabado */
 export function segunFuerza(fuerza, razon = 1) {
   const f = limitar(fuerza, 0, 1);
-  return { corte_Hz: 700 * 20 ** f, gan: 0.3 + 0.7 * f ** 0.8, tono: limitar(razon ** -0.5, 0.7, 1.5) };
+  return { corte_Hz: 700 * 25 ** f, gan: 0.3 + 0.7 * f ** 0.8, tono: limitar(razon ** -0.5, 0.7, 1.5) * (0.88 + 0.12 * f) };
+}
+
+/** Cuánto hay que subir una toma para que el filtro de un golpe suave le quite brillo y no volumen (hasta 12 veces): el vidrio casi solo tiene
+ * agudos y sin esto un toque suave no se oía. @param {Float32Array} d @param {number} sr @param {number} corte_Hz */
+export function repone(d, sr, corte_Hz) {
+  const an = 2 * Math.PI * Math.min(corte_Hz, sr * 0.45) / sr, c = Math.cos(an), al = Math.sin(an) / 1.4, a0 = 1 + al, b0 = (1 - c) / 2 / a0, a1 = -2 * c / a0, a2 = (1 - al) / a0; let antes = 0, luego = 0; const m = [0, 0, 0, 0, 0, 0];
+  for (const x of d) { antes += x * x; const y = b0 * (x + 2 * m[0] + m[1]) - a1 * m[2] - a2 * m[3], z = b0 * (y + 2 * m[2] + m[3]) - a1 * m[4] - a2 * m[5]; m[1] = m[0]; m[0] = x; m[3] = m[2]; m[2] = y; m[5] = m[4]; m[4] = z; luego += z * z; }
+  return luego > 0 ? Math.min(12, Math.sqrt(antes / luego)) : 1;
 }
 
 /** La nota del aire que queda arriba del agua: un tubo cerrado abajo suena a un cuarto de onda (c / 4L, con la corrección de la boca).
@@ -61,18 +69,19 @@ export function compartidos(grupos) {
 /** Un golpe: la toma desde su golpe, con el filtro de su fuerza. @param {BaseAudioContext} ctx @param {AudioNode} a @param {AudioBuffer} buf
  * @param {{ gan: number, corte_Hz: number, tono: number, desde: number, cuando?: number }} o */
 export function tocarGolpe(ctx, a, buf, { gan, corte_Hz, tono, desde, cuando = 0 }) {
-  const f = ctx.createBufferSource(), fil = ctx.createBiquadFilter(), g = ctx.createGain();
-  f.buffer = buf; f.playbackRate.value = tono; fil.type = "lowpass"; fil.Q.value = 0.5; fil.frequency.value = Math.min(corte_Hz, ctx.sampleRate * 0.45); g.gain.value = gan;
-  f.connect(fil).connect(g).connect(a); f.start(ctx.currentTime + cuando, desde);
+  const f = ctx.createBufferSource(), g = ctx.createGain(), fil = [0, 1].map(() => { const x = ctx.createBiquadFilter(); x.type = "lowpass"; x.Q.value = -3; x.frequency.value = Math.min(corte_Hz, ctx.sampleRate * 0.45); return x; });
+  f.buffer = buf; f.playbackRate.value = tono; g.gain.value = gan;
+  f.connect(fil[0]).connect(fil[1]).connect(g).connect(a); f.start(ctx.currentTime + cuando, desde);
   return f;
 }
 /** El chorro: agua grabada que pasa por el aire de la probeta. sigue(caudal 0…1, aire_cm): el caudal da volumen y brillo; el aire, la nota.
  * @param {BaseAudioContext} ctx @param {AudioNode} a @param {AudioBuffer} buf @param {{ gan: number, radio_cm: number }} o */
 export function crearChorro(ctx, a, buf, { gan, radio_cm }) {
   const f = ctx.createBufferSource(), sale = ctx.createGain(), seco = ctx.createBiquadFilter(), gs = ctx.createGain(); let suena = 0;
-  f.buffer = buf; f.loop = true; sale.gain.value = 0; seco.type = "lowpass"; seco.frequency.value = 1200; gs.gain.value = 0.35;
+  f.buffer = buf; f.loop = true; sale.gain.value = 0; seco.type = "lowpass"; seco.frequency.value = 1200; gs.gain.value = 0.17;
   f.connect(seco).connect(gs).connect(sale); sale.connect(a);
-  const ecos = [[1, 2.6], [3, 1.3], [5, 0.7]].map(([k, g]) => { const b = ctx.createBiquadFilter(), v = ctx.createGain(); b.type = "bandpass"; b.Q.value = 7; v.gain.value = g; f.connect(b).connect(v).connect(sale); return { k, b }; });
+  const ecos = [[1, 4], [3, 0.45], [5, 0.18]]      /* la nota manda; sus ecos solo le dan color */
+    .map(([k, g]) => { const b = ctx.createBiquadFilter(), v = ctx.createGain(); b.type = "bandpass"; b.Q.value = 7; v.gain.value = g; f.connect(b).connect(v).connect(sale); return { k, b }; });
   f.start(0, 0);
   return {
     sigue(/** @type {number} */ caudal, /** @type {number} */ aire_cm, /** @type {number} */ t = ctx.currentTime) {

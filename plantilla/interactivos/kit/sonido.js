@@ -11,7 +11,7 @@
 // 17 dic: el volumen se guarda en kit/ajustes.js (almacén del aparato); si otra pestaña o la pantalla de ajustes lo
 // cambia, aquí se oye al momento.
 import * as ajustes from "./ajustes.js";
-import { crearChorro, desdeDonde, segunFuerza, tocarGolpe } from "./caquiztli-objetos.js";
+import { crearChorro, desdeDonde, repone, segunFuerza, tocarGolpe } from "./caquiztli-objetos.js";
 import { ponerBotonAjustes } from "./ajustes-boton.js";
 let claro = null, ctx = null, maestro = null, salida = null, ruido = null, zumbido = null, activo = false, luzPrendida = false, tocada = false;
 let volumen = ajustes.leer("volumen");
@@ -274,14 +274,14 @@ function muestra(n, { gan = 1, tono: v = 1, desde = 0, dur = 0, cuando = 0, toma
 }
 // ---- por objeto (kit/caquiztli-objetos.js): n es la ruta desde interactivos/, sin .mp3
 export const bajarToma = (/** @type {string} */ n) => (ctx ? Promise.resolve(bajar(n)).then(() => !!muestras[n]) : Promise.resolve(false));
-const golpes = /** @type {Record<string, number>} */ ({});
+const golpes = /** @type {Record<string, number>} */ ({}), repuesto = /** @type {Record<string, number>} */ ({});
 /** Un golpe. Devuelve false si la toma todavía no baja. veces: notas de la misma toma, [veces la nota, segundos después]
  * @param {string} n @param {{ fuerza?: number, razon?: number, gan?: number, veces?: number[][] }} [o] */
 export function tocarToma(n, { fuerza = 1, razon = 1, gan = 0.75, veces = [[1, 0]] } = {}) {
   const buf = muestras[n]; if (!activo || !ctx || !buf) return false;
   if (voces >= MAX_VOCES) return true;
-  golpes[n] ??= desdeDonde(buf.getChannelData(0), buf.sampleRate); const s = segunFuerza(fuerza, razon), poco = 0.98 + Math.random() * 0.04;
-  for (const [nota, cuando] of veces) { voces++; tocarGolpe(ctx, claro, buf, { gan: gan * s.gan * (iguala[n] || 1), corte_Hz: s.corte_Hz, tono: s.tono * poco * nota, desde: golpes[n], cuando }).onended = () => { voces--; }; }
+  golpes[n] ??= desdeDonde(buf.getChannelData(0), buf.sampleRate); const d10 = Math.round(Math.min(1, Math.max(0, fuerza)) * 10) / 10, s = segunFuerza(d10, razon), sube = (repuesto[n + d10] ??= repone(buf.getChannelData(0), buf.sampleRate, s.corte_Hz)), poco = 0.98 + Math.random() * 0.04;
+  for (const [nota, cuando] of veces) { voces++; tocarGolpe(ctx, claro, buf, { gan: gan * s.gan * sube * (iguala[n] || 1), corte_Hz: s.corte_Hz, tono: s.tono * poco * nota, desde: golpes[n], cuando }).onended = () => { voces--; }; }
   anotar(n); return true;
 }
 const chorros = /** @type {Record<string, any>} */ ({});

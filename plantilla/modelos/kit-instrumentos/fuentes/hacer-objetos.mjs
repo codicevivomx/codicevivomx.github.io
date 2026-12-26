@@ -19,10 +19,11 @@ const CORTES = /** @type {Record<string, Array<[string, number, number]>>} */ ({
   "boton": [["vacunas-boton-b", 0, 60]],
 });
 const pcm = (/** @type {string} */ f) => { const r = spawnSync("ffmpeg", ["-v", "error", "-i", f, "-ac", "1", "-ar", String(SR), "-f", "f32le", "-"], { maxBuffer: 1 << 28 }); if (r.status !== 0) throw new Error(String(r.stderr)); return new Float32Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + (r.stdout.length & ~3))); };
+// continuo: el chorro, además sin la nota que traía su vaso (690 Hz): la nota la pone el aire de la probeta
 function escribe(/** @type {string} */ nombre, /** @type {Float32Array} */ d, continuo = false) {
   let pico = 0; for (const x of d) pico = Math.max(pico, Math.abs(x)); const g = 0.7 / (pico || 1), sale = Math.min(d.length, Math.round(SR * (continuo ? 0.01 : 0.03)));
   const o = new Float32Array(d.length + Math.round(SR * 0.05)); for (let i = 0; i < d.length; i++) o[i] = d[i] * g * Math.min(1, i / (SR * 0.001)) * Math.min(1, (d.length - i) / sale);
-  const r = spawnSync("ffmpeg", ["-y", "-v", "error", "-f", "f32le", "-ar", String(SR), "-ac", "1", "-i", "-", "-af", "highpass=f=70", "-c:a", "libmp3lame", "-b:a", "112k", "-map_metadata", "-1", join(DEST, nombre + ".mp3")], { input: Buffer.from(o.buffer) }); if (r.status !== 0) throw new Error(String(r.stderr));
+  const r = spawnSync("ffmpeg", ["-y", "-v", "error", "-f", "f32le", "-ar", String(SR), "-ac", "1", "-i", "-", "-af", continuo ? "highpass=f=70,equalizer=f=690:t=o:w=0.8:g=-9" : "highpass=f=70", "-c:a", "libmp3lame", "-b:a", "112k", "-map_metadata", "-1", join(DEST, nombre + ".mp3")], { input: Buffer.from(o.buffer) }); if (r.status !== 0) throw new Error(String(r.stderr));
 }
 mkdirSync(DEST, { recursive: true });
 /** @type {Record<string, any>} */ const de = {};

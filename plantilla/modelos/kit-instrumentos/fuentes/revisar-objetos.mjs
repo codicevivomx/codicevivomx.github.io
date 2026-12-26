@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compartidos, crearTurnos, golpeEn, grupoPara, notaDelAire, segunFuerza } from "../../../interactivos/kit/caquiztli-objetos.js";
+import { compartidos, crearTurnos, golpeEn, grupoPara, notaDelAire, repone, segunFuerza } from "../../../interactivos/kit/caquiztli-objetos.js";
 import { GRUPOS, INTERFAZ, PEDIDOS } from "../../../interactivos/kit/sonidos/objetos.js";
 
 const SON = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "interactivos", "kit", "sonidos", "objetos"), TOPE_MS = 30, SR = 44100;
@@ -34,7 +34,8 @@ for (const [ev, p] of Object.entries(PEDIDOS)) { revisa(grupoPara(p, GRUPOS), `$
 revisa(compartidos({ a: { objeto: "piedra", contra: "agua", tamano_cm: 1, tomas: ["x"] }, b: { objeto: "liga", contra: "vidrio", tamano_cm: 1, tomas: ["x"] } }).length === 1, "compartidos: no detecta un archivo con dos objetos");
 revisa(grupoPara({ objeto: "piedra", contra: "madera" }, GRUPOS) === null, "sin toma de ese objeto debe quedar el respaldo (null)");
 { const t = crearTurnos(); let rep = 0, antes = -1; const vistas = new Set(); for (let i = 0; i < 3000; i++) { const k = t("a", 4); if (k === antes) rep++; antes = k; vistas.add(k); } revisa(rep === 0 && vistas.size === 4, `turnos: ${rep} repeticiones seguidas, ${vistas.size} de 4 tomas usadas`); }
-{ const a = segunFuerza(0.1), b = segunFuerza(1); revisa(b.corte_Hz > a.corte_Hz * 8 && b.gan > a.gan, "fuerza: fuerte debe sonar más brillante que suave"); revisa(segunFuerza(0.5, 0.5).tono > 1 && segunFuerza(0.5, 2).tono < 1, "tamaño: más chico, más agudo"); }
+{ const a = segunFuerza(0.1), b = segunFuerza(1); revisa(b.corte_Hz > a.corte_Hz * 8 && b.gan > a.gan && b.tono > a.tono, "fuerza: fuerte debe sonar más brillante que suave"); revisa(segunFuerza(0.5, 0.5).tono > 1 && segunFuerza(0.5, 2).tono < 1, "tamaño: más chico, más agudo"); }
+{ const d = new Float32Array(9000).map((_, i) => Math.sin(i * 0.57)); revisa(repone(d, SR, 700) === 12 && repone(d, SR, 17000) < 1.2, "repone: un agudo filtrado debe subirse (hasta 12) y uno sin filtrar no"); }
 { let sube = true; for (let a = 22; a > 1; a--) sube &&= notaDelAire(a - 1, 1.29) > notaDelAire(a, 1.29); revisa(sube, "verter: la nota debe subir conforme se llena"); }
 const pide = Object.keys(PEDIDOS).length;
 console.log(`Sonidos por objeto: ${Object.keys(GRUPOS).length} grupos, ${Object.values(GRUPOS).flatMap((g) => g.tomas).length} tomas, ${pide} eventos que dicen su objeto. ${hayFf ? `El golpe que más tarda: ${peor.toFixed(0)} ms.` : "AVISO: sin ffmpeg no se midió el golpe."}`);
