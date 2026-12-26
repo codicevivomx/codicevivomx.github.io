@@ -10,6 +10,10 @@ F pasa primero en la fila de Chrome (la demo, 27 o 28 dic). Fábrica: límite 17
 3. **El molde con lectura:** falta que Gato juegue la copia (abajo).
 4. Esperan: manos de mechero y separación (C, su siguiente commit), punto azul de B (`b24ca909`), microscopio sin agua 3D (A), Yollotl (A, hoja en `motores/yollotl`, sin aprobar).
 
+**Para después de la mesa y las cuatro piezas:** `conectar/celula-sube-ocular` (`ed93f41b`, falta 433) y `conectar/letra-proyector` (`62028bc0`, sin ver), de B, no chocan; `conectar/mechero-separacion-manos` (`399e6746`, enseñar a Gato antes y después: la mano pasa a 9.8 cm por delante de la flama); `motores/reposo-nitido` (`0eefc638`, de A, visto en el dinamómetro). No unir: `conectar/estereoscopio-tlahcuilo` y el microscopio a 360×640 sin pestañas (esperan a Gato).
+
+**Interfaz 1.0 (congelada), sin prisa:** en `interfaz/piezas.css`, un botón con `aria-busy` y `disabled` a la vez pierde la ruedita y deja la letra gris sobre azul: que `:disabled` no aplique a `[aria-busy="true"]`. Lo halló B.
+
 ## 25 dic · Lo que sigue: el molde con la copia del dinamómetro
 
 Rama `prueba/molde-dinamometro`. **Es una prueba:** el original no se toca y ninguna otra pieza pasa al molde hasta que Gato juegue la copia y la apruebe.
