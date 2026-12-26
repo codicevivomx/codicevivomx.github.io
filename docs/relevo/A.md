@@ -1,72 +1,60 @@
-# Relevo · carril A (25 dic 2026, noche)
-## Quién soy
-- Chat A: Maitl, Tlahcuilo, Caquiztli, el microscopio y Yollotl. Español de México, corto. El asunto de cada commit termina con `[skip ci]`.
-- Manda `Documents/CLAUDE.md`, luego `amoxtli-reunion/FABRICA.md` y el último mensaje de Gato.
-- **Carpetas:** `biblioteca-a-manos` (rama `motores/blanco-frio`) y `biblioteca-maitl-2` (rama `motores/reposo-nitido`). El `node_modules` de la primera es un
-  enlace al de `biblioteca-infografias`: no borrarlo. En `biblioteca-infografias` no se trabaja; `css-prensa.txt` y `capturas-sonido/` nunca se agregan.
-## Encargo vigente (26 dic)
-- Orden de Gato: 1) blanco frío al día con ronda-4; 2) Yollotl, etapa 1 (tope 17 ene); 3) sonidos calculados (4 al 10 ene).
-- Las pruebas de Chrome que no midan velocidad se le piden al coordinador.
-- Fábrica abierta el 31 dic (margen al 3 ene) y probada el 6 ene. D pasa primero en Chrome; después C, E y B; luego G. Lo mío, al final.
-- Turnos de menos de 10 minutos y una sola cosa. Si algo falla, solo ese paso. Nada nuevo en las cinco piezas.
-- Yollotl sigue, sin detener la fábrica y sin Chrome mientras se pueda.
-- En pausa hasta el 26 feb: personajes, laboratorios oscuros, idea nueva del mechero y la casa. Nadie borra archivos.
-## Blanco frío (`motores/blanco-frio`)
-- **Aprobado por Gato** en microscopio, balanza, mechero y estereoscopio. Colores en `kit/pintura.js`.
-- Ajuste pedido: contorno de la balanza más marcado en ligera y alta (Tlahcuilo 1.11.0, `marcarContorno`). Deluxe no cambia.
-- **Lo une D** en un solo commit, después de las cinco piezas y antes de las capturas finales.
-- Al unir: conservar la línea «sal» de `balanza/muestras.js` de C (`99d4b682`). Sombra en la mesa: balanza `sol: SOL`; mechero `sol: SOL, piso: 0`.
-- Contorno de deluxe en PC sin quiebres (`kit/tinta.js`): a 1920 costó de 1 a 1.7 ms en estereoscopio y nada en microscopio. Sin medir en una PC sencilla.
-- Sin ver: celular real, proyector y Safari.
-- C acerca la cámara en «Brazos» y enciende `reposoNitido`, después de que su balanza pase y D la una.
-- Antes y después del contorno: `amoxtli-reunion/blanco-frio/contorno-antes-despues.png`, enviado a Gato el 25 dic. **Contorno aprobado por Gato el 26 dic.**
-- **Al día con ronda-4 `c10972d7` (26 dic).** D lo une al final, después de la balanza: si ronda-4 cambió, A repite: `git merge`, armados «theirs», `npm run armar` y revisiones sin Chrome.
-- Único choque de código: `kit/tinta.js` (`lado` de D con el doble detalle de PC). Van los dos; **sin ver juntos en Chrome.** La sombra en las piezas y el uso de `tono.js` en el estereoscopio los cambia D al unir.
-## Sonidos de la probeta: los seis CALCULADOS (elegidos por Gato con bocina, 26 dic)
-- **No empezar hasta terminar lo que la fábrica espera de A.** Meta: 4 al 10 ene; tope, 17 ene. Parte de `motores/caquiztli-objetos` (`5abd150c`, carpeta `biblioteca-caquiztli`; su `node_modules` es un enlace: no borrarlo).
-- Leer: `amoxtli-reunion/guia-de-sonido.md` y `guia-de-sonido-codigo.md`. Donde digan otra cosa (propuesta sin oír, base con grabaciones), gana este encargo.
-- Un solo motor, Caquiztli, y un solo AudioContext. `S.suena`, `S.mueve` y `S.seguir` no cambian. Solo la probeta: las demás piezas suenan igual que hoy.
-- Piedra al agua, piedra contra vidrio, liga, gota, verter y botón. Que suenen como lo que oyó: su salida (sin el compresor 8:1), la columna de aire que sube al llenarse y el cuarto chico.
-  La liga lleva el roce de cada raya y el «tac» al soltarla; el botón azul, su burbuja.
-- Gota calculada: varias tomas, nunca la misma dos veces seguidas. Respaldo: `sonidos-piezas/gotero.mp3` empezando en su golpe (hoy llega 55 ms tarde); cambiar de una a otra es una sola línea.
-- Medir y decidir: calcular al abrir (unos 25 KB, cerca de 1 s en PC) o guardar archivos. Si en celular traba el dibujo o pasa de 2 s, archivos. Dar tiempos y KB de las dos.
-- Fuerza, de suave a fuerte: 12 a 18 dB en piedra y vidrio; al menos 8 en liga y gota. Hoy da −1.7 en piedra al agua por `repone` y el compresor.
-- «¿Cuál es de oro?»: las dos piezas suenan igual con el mismo golpe. Sin sonido de premio ni de error. Nada suena solo.
-- Agudos: conservar la salida que oyó y dejar una sola variable para bajarlos. Gato lo prueba con audífonos antes de aprobar.
-- Prueba automática sobre la salida completa: retraso (máximo 15 ms), fuerza, oro, sin repetir toma y nada arriba de 0 dB.
-- Al final: tabla de antes y después, KB, tiempo de preparación, lo no comprobado y la página para su celular. Las grabaciones de A se quedan de respaldo.
-- Ojo al empezar: la guía pone 26 dB de rango en piedra contra vidrio y el encargo pide 18 como máximo (medir a la salida). La guía toca `mano.js` y `kit/pieza/caquiztli.js`: acordarlo antes con sus dueños.
-## Cuadro nítido en reposo (`motores/reposo-nitido`, `0eefc638`)
-- D lo une después de sus piezas. Luego Yollotl lo toma como suyo, sin dejar dos copias.
-- La prueba del termómetro se retiró de la fila el 25 dic para ceder el turno: **sin correr.** Copia lista en `biblioteca-maitl-2/node_modules/.wt-ter`.
-  Mientras el agua se enfría dibuja unas 5 veces por segundo: es probable que ahí no entre.
-- Pendiente: repintar la pieza completa (`pinta()` de D). Hasta entonces no se combina con «La aguja, de cerca».
-## Yollotl (`motores/yollotl`, `docs/yollotl.md`)
-- **Hoja aprobada por Gato el 26 dic. Solo la etapa 1, en esa rama y sin conectar.** Incluye los límites que D ya escribió; no se hacen otra vez.
-## Pendientes
-1. Cuando D dé el commit de `pintarZona(cam, lado)` y `dibujar(escena, camara, lado)`, unirlo a `tinta.js` y `tlahcuilo.js`; `lado` entra en la cuenta del doble.
-2. Microscopio: que no dibuje quieto (`demo.js`, `cuadro`). Después de la muestra.
-3. `menisco_cm` de E (`a1601de4`): no copiar hasta que Gato apruebe la probeta.
-4. Paquete de la USB: se vuelve a armar antes de entregar una (`empaquetar-usb.mjs`). El LEEME ya dice Amoxtli; el paquete no se ha rehecho.
-5. Pedidos de B y G a Tlahcuilo (materiales propios, contorno más ligero, fondo del vidrio): después de Yollotl.
-6. Agua 3D: la mía se ve peor que `kit/agua-recipiente.js` y va más lenta; vive en `motores/microscopio-seis`. Maitl etapa 6: sin empezar.
-## Sin uso, para la lista de Gato (nada borrado)
-- Copias de prueba en `biblioteca-infografias/node_modules/`: `.wt-bal`, `.wt-mec`, `.wt-est`. En `biblioteca-maitl-2/node_modules/`: `.wt-ter`. En la carpeta temporal del chat: `pro` y `yol`. No se suben.
-- `AppData/Local/Temp/carril-A/antes/`, las copias `wt-*` viejas (con respaldo en `respaldo/a-wt-*`) y las ramas de prueba.
-- `kit/interfaz/`, `copiar-interfaz.mjs` y el guion «interfaz», en las ramas que los traen. Respaldo: `respaldo/a-interfaz-1.0-24dic`.
-## Decisiones vigentes
-- Solo mi rama: sin main, sin forzar, sin PR, sin `integracion/ronda-*`. Congeladas: `motores/maitl-2`, `motores/tlahcuilo-retoques`, `motores/microscopio-unidad`.
-- No tocar: `kit/ollin/`, `suites-cambiadas.mjs`, `revisar-motores.mjs`, `bateria-base.mjs` (D); `kit/cuaderno.js`, `kit/guiame.js` (E); piezas de otros;
-  `crearGiro` de `kit/gestos.js`. El candado de Chrome no se copia, no se cambia y no se salta.
-- Una ficha por chat y una sola espera viva. Si existe `Documents/pc-ocupada.txt`, nada pesado. Blender en pausa. Si C: baja de 20 GB, detenerse y avisar.
-- Decisiones de Gato: al final del mensaje, bajo «DECISIÓN PARA GATO», con recomendación.
-## Errores que ya costaron tiempo
-- No editar fuentes de una carpeta con ficha en la fila.
-- Archivos con CRLF: editar con node y exigir una sola aparición.
-- Con `MSYS_NO_PATHCONV=1`, rutas `C:/…`, nunca `$PWD`.
-- `?fuente` abre el código sin armar: hace falta en copias con el armado en conflicto.
-- Los materiales de la balanza de C llevan `balanza_` delante: los patrones de color aceptan prefijo.
+# Relevo · carril A (26 dic 2026, cierre antes de /clear)
+Chat A: Maitl, Tlahcuilo, Caquiztli, microscopio y Yollotl. Manda `Documents/CLAUDE.md`, luego el último mensaje de Gato o del coordinador. Historia: `docs/relevo/archivo/A.md` (no leer al empezar).
+**Espera:** el siguiente encargo lo da el coordinador nuevo. No empieces nada antes.
+
+## Ramas y carpetas (todo subido)
+| Rama | Commit | Carpeta |
+|---|---|---|
+| `motores/blanco-frio` (este relevo) | revisar y unir **`9d418754`**; lo posterior solo es relevo | `Documents/biblioteca-a-manos` |
+| `motores/yollotl` | `abd56d3e` | carpeta temporal del chat (`…/788534637141/scratchpad/yol`). Si ya no está: `git worktree add` desde la rama |
+| `motores/caquiztli-objetos` | `1ad928f2` | `Documents/biblioteca-caquiztli` |
+| `motores/reposo-nitido` | `0eefc638` | `Documents/biblioteca-maitl-2` |
+
+El `node_modules` de `a-manos`, `caquiztli` y `yol` es un enlace al de `biblioteca-infografias`: no borrarlo.
+Nunca se suben: `css-prensa.txt` (`biblioteca-infografias`, ahí no se trabaja) ni `capturas-sonido/` (`biblioteca-maitl-2`).
+
+## Terminado
+- **Blanco frío**, sobre ronda-4 `536146f7`. Último arreglo: la tarjeta del fiel, blanca y con marco de tinta de 0.5 mm (`MARCO` en `kit/pintura.js`, `marcoTinta` en `kit/npr.js`, Tlahcuilo 1.11.1).
+- **Yollotl, etapa 1** (0.1.0), sin conectar: `kit/yollotl.js`. Qué hace y qué falta: `docs/yollotl.md`.
+- **Lista de cambios para los sonidos**, aceptada por D y E: `docs/propuestas/sonidos-cambios-por-dueno.md` en `motores/caquiztli-objetos`.
+
+## A medias
+1. **Blanco frío:** falta el visto bueno del coordinador. Después lo une D, que rehace los armados. No ponerlo al día otra vez salvo que D lo pida. D ya agregó en su copia las sombras de balanza y mechero y el color de grabados del estereoscopio: también hay que verlos.
+2. **Sonidos calculados, del 4 al 10 ene (tope 17).** Orden: `piezas/probeta-mide` entra a ronda-4; A sube el motor y los eventos (`liga.raya`, `liga.encaja`, `boton.toca`, `boton.entra`); A pone el puente `kit/pieza/caquiztli.js` en su propio commit y lo revisa D; A pone los diez cambios de la probeta y los revisa E. El encargo completo está en el archivo, «Sonidos de la probeta».
+3. **Yollotl, etapa 2:** no empezar. Se conecta después de abrir la fábrica.
+4. **Cuadro nítido en reposo:** en espera. No juntarlo con «La aguja, de cerca»: falta repintar la pieza completa.
+5. **Después de Yollotl:** pasar al kit la corrección de `grabado_crema` y `grabado_blanco`; pedidos de B y G a Tlahcuilo; que el microscopio quieto no dibuje. El paquete de la USB se rehace antes de entregar una.
+
+## Probado
+- **Blanco frío `9d418754`, Chrome de PC:** tarjeta del fiel en molde y balanza a 360, tres niveles, vista a tamaño completo; `probar-lupa-aguja` a 433, tres niveles, bien y 0 dibujos quieta. 12 revisiones sin Chrome bien.
+- **`57620ba1`, en la nube (coordinador):** molde a 360 y 1366, prensa 9 de 9, brazos de la balanza 13 de 13. `revisar:lectura` da 279 fallas, las mismas que ronda-4 sin blanco frío.
+- **Yollotl:** node, 44 de 44, y falla con cinco errores metidos a propósito. Chrome en la nube con la probeta: tapada 10 s, 0 dibujos y callada; 10 vueltas, 0 tarjetas vivas.
+- **Sin ver:** celular real, proyector y Safari; con la tarjeta nueva, dinamómetro, separación y PC; memoria de la tarjeta gráfica con Yollotl; termómetro con el cuadro nítido.
+- **Gato no ha oído** el tornillo, la llave, las monedas ni las dos piezas de «¿Cuál es de oro?».
+
+## Decisiones de Gato vigentes
+- Blanco frío y contorno de la balanza: aprobados. La tarjeta nueva del fiel, todavía no.
+- Yollotl: diseño aprobado, sin cambiar cómo se ve ni cómo se usa nada.
+- Sonidos: los seis calculados, solo en la probeta; un motor y un AudioContext; sin sonido de premio ni de error; «¿Cuál es de oro?» suena igual; de suave a fuerte, 12 a 18 dB en piedra y vidrio y 8 o más en liga y gota; las grabaciones quedan de respaldo.
+- Fábrica: abre el 31 dic (margen 3 ene) y se prueba el 6 ene. En Chrome pasa primero D; luego C, E y B; luego G; A al final.
+- En pausa hasta el 26 feb: personajes, laboratorios oscuros, idea nueva del mechero y la casa. Blender en pausa. Nadie borra archivos.
+- Pruebas de Chrome que no midan velocidad: al coordinador. Reportes cortos, con «DECISIÓN PARA GATO» al final.
+- No tocar: `kit/ollin/` (D), `kit/cuaderno.js` y `kit/guiame.js` (E), piezas ajenas, el candado de Chrome, `integracion/ronda-*` ni las ramas congeladas (`motores/maitl-2`, `motores/tlahcuilo-retoques`, `motores/microscopio-unidad`).
+
+## Errores que costaron tiempo
+- Retirar una ficha justo cuando arranca deja la prueba corriendo sin turno. Ya corregido en `ceder.mjs`.
+- No editar una carpeta con ficha en la fila. Una sola espera viva.
+- Pedir deluxe no es estar en deluxe: imprimir el nivel que se ve antes de dar por buena la captura.
+- Agregar una línea a `kit/versiones.js` cambia el armado de tres piezas aunque no la usen.
+- Antes de culpar a mi cambio, comparar con ronda-4 sin él.
+- Archivos con CRLF: editar con node y exigir una sola aparición. Con `MSYS_NO_PATHCONV=1`, rutas `C:/…`.
+
 ## Comandos
-- `CARRIL=A MSYS_NO_PATHCONV=1 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "<expresión>" "<comando>"`; `--estado` enseña la fila.
-- Sin turno: `npm run -s armar`; después, a la vez, `lint`, `tipos`, `revisar:versiones`, `revisar:duenos` y `armar:revisar`.
-- Fotos: `captura-pintura.mjs <pieza> [carpeta]` (`RAIZ`, `NIVELES`, `ANCHOS`, `EXTRA`, `SOLO=1`). Quedan en `AppData/Local/Temp/carril-A/`.
+- Fila: `node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs --estado`.
+- Con turno, cediendo a D, C, E y B: `MSYS_NO_PATHCONV=1 node C:/Users/Gato/Documents/amoxtli-reunion/herramientas-A/ceder.mjs "<expresión>" "<comando>"`, desde la raíz de la carpeta.
+- Al día con ronda-4, una vez y solo si lo piden: `bash …/herramientas-A/aldia.sh`.
+- Sin turno, a la vez: `npm run -s lint`, `tipos`, `revisar:versiones`, `revisar:duenos`, `armar:revisar`. Yollotl: `revisar:yollotl`.
+- Tarjeta del fiel: `captura-aguja.mjs <carpeta> ligera,alta,deluxe 360`.
+
+## Leer primero
+1. `Documents/CLAUDE.md` · 2. este relevo · 3. `docs/propuestas/sonidos-cambios-por-dueno.md` · 4. `amoxtli-reunion/guia-de-sonido.md` · 5. `docs/yollotl.md`
