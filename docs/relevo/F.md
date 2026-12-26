@@ -244,3 +244,19 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **No se cumple todavía:** «Volver» de la flama a la izquierda (falta el cambio de D y el de C, que entran juntos) y los botones redondos con ícono en célula y canal (llegan con la interfaz 1.1.0).
 - **Sin probar:** celular real. **Sin oír:** el sonido.
 - **Siguiente:** respuesta de Gato sobre la manta azul y su visto bueno. Después, traer a `diseno/pagina` los clips corregidos de `plantilla/laboratorio/` (esta rama tiene los de antes), con `graba.mjs` y `tomas/recetas.json`, y verlos en Chrome.
+
+## 25 dic 2026, 19:45: la demo, casi lista; pausas hasta el 26 de febrero
+
+- **Orden vigente (Gato):** la demo es la prioridad 1, meta 27 o 28 dic. «Listo» = visto en Chrome, sin nada escondido trabajando y jugado por él. No agregar nada más.
+- **Dónde va** (`diseno/muestra`, `aa35e806` subido; `fb811d04` y lo de encima, sin subir hasta que pase la prueba de red): rendimiento, piedra jugable, tlacuache en cuatro escenas y los diez puntos «antes de la demo» ya están hechos.
+- **Visto en Chrome:** bajar temprano (1, 3 y 6 s), tocar contra deslizar, las cuatro escenas en 360, 433, PC y proyector, canal sin la mancha verde, salón, personajes. Con pantalla de 144 nada pasa de 60 ni trabaja escondido.
+- **Lo que encontró la prueba de red, corregido y por repetir:** sin internet no se podía salir de la práctica; la flama a medio abrir pedía dos toques para regresar.
+- **Cortes duros al abrir y al salir de una práctica** (brillo de 117 a 42 y de 40 a 112 en un cuadro): corregidos, por ver.
+- **Por medir otra vez:** con el procesador frenado 6 veces, la portada (31) y el salón (16) salieron más lentos que en la corrida anterior; falta saber si fue la PC ocupada. La probeta tarda en cerrarse más que las otras.
+- **Esperan a Gato:** la célula corregida de B (`6b243c85`, arranque sin trabarse). La muestra sigue con `a257a190`, la que él pidió.
+- **En pausa hasta el 26 de febrero (Gato, 25 dic):** personajes (`prototipos/f-personajes`, `69934f7f`, completo y sin aprobar) y laboratorios oscuros (`plantilla/interactivos/laboratorio-oscuro/`, solo en esta PC, sin seguimiento). No se borra nada. Las ideas nuevas se anotan y no se construyen.
+- **Archivos sin uso, para la lista única de D** (todos en `diseno/muestra`, `plantilla/muestra/`): `clips/probeta-cel.mp4`, `clips/probeta-cel.webp`, `clips/probeta-pc.mp4`, `clips/probeta-pc.webp`, `clips/tlacuache.mp4`, `clips/tlacuache.webp`, `fuentes/graba-probeta.mjs`, `fuentes/anima-tlacuache.mjs`.
+- **No se cumple todavía:** «Volver» de la flama a la izquierda (espera el cambio de D y C).
+- **Sin probar:** celular real, Safari, sonido oído, memoria de 10 minutos (la mide D), el cruce del agua en el canal.
+- **Siguiente:** resultados del turno de Chrome, video en cel, subir y reporte. Después de la demo, el pedestal con el dibujo definitivo.
+- Las decisiones se piden al final del mensaje, bajo «DECISIÓN PARA GATO», con recomendación.
