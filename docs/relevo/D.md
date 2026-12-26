@@ -35,6 +35,8 @@ F pasa primero en la fila de Chrome (la demo, 27 o 28 dic). Fábrica: límite 17
 
 **Muestra de F entregada para que Gato la juegue** (`diseno/muestra`, 606bace7). Números de F con CPU 6x y un juego abierto en la PC: portada 29 a 36 cuadros por segundo, salón 30 a 35, prácticas 58 a 60. Portada y salón quedan bajo los 45: por repetir con la PC libre. La memoria de 10 minutos la mido yo sobre esa versión. F espera «Volver» de la flama a la izquierda (D y C).
 
+**De B, vistas en Chrome por B y sin aprobar por Gato (no unir sin su sí):** `conectar/celula-sube-ocular` 44c8a539 (ocular y tarjeta completos juntos a 433, normal y letra grande; las capturas dicen «Llena al 100 %» porque la prueba salta la espera de la ósmosis) y `conectar/letra-proyector` cb9b4e48 (1920, letra mínima 23 px). `conectar/estereoscopio-tlahcuilo` fb72d9de: solo aviso, la sombra ya usa SOL.
+
 **Para Blender, cuando se levante la pausa:** los dos topes metálicos junto a la aguja de la balanza se ven toscos de cerca (lo vio Gato).
 
 **Nombres sobre un botón (Gato, 25 dic):** primero se mueven a un lugar libre junto a su objeto; se esconden solo si no hay ninguno y salen al tocarlo; el del paso nunca se esconde. En el kit (1deb70fd), sin ver en Chrome; lo revisan `probar-nombres.mjs` (360×640 y 412×915) y el Guíame completo de pH, dinamómetro y prensa. La probeta se une sin «Mide 37 mL» ni «Ponte a prueba»: Gato aprobó que se construyan, no el resultado. Cuando las piezas pasen, se le avisa a Gato el commit exacto para jugarlas en su celular; la balanza no las detiene.
