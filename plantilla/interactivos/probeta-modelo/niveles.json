@@ -1,0 +1,8 @@
+{
+  "nota": "Tlahcuilo, sin modelos: el agua es de kit/agua-recipiente.js. Cada nivel cambia cuántos puntos tiene el dibujo y cuántos pasos da cada rayo; nunca lo que se puede hacer. puntos: tope de puntos por pixel de CSS; puntos_min: lo menos, para suavizar orillas; baja_puntos: si aun así va lento, dibuja con menos.",
+  "niveles": {
+    "ligera": { "pasos": 30, "puntos": 1, "escala": 0.75, "baja_puntos": true },
+    "media": { "pasos": 48, "puntos": 1.5 },
+    "alta": { "pasos": 90, "puntos": 2, "puntos_min": 1.6 }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "parametros": "",
+  "listo": "!!window.__pieza?.abierta",
+  "vistas": {
+    "abrir": {},
+    "baja la piedra": { "haz": "__pieza.motores.Tlamatini.marcar(56)" },
+    "desde arriba": { "haz": "__pieza.poner('hilo_t1', 8)", "espera": 4500 },
+    "a la altura del agua": { "haz": "__pieza.poner('ojos', 0)", "espera": 3000 },
+    "la piedra y su liga": { "toca": "#sigue" },
+    "el tornillo": { "toca": "#sigue" },
+    "la sorpresa": { "haz": "__pieza.poner('liga_t2', 64), __pieza.motores.Tlamatini.marcar(64), __pieza.poner('hilo_t2', 7.4)", "espera": 8000 },
+    "oro y pirita": { "toca": "#sigue" },
+    "cuál es oro": { "haz": "__pieza.poner('hilo_t3', 7), __pieza.poner('hilo_t4', 7)", "espera": 5000 },
+    "es oro": { "haz": "__pieza.poner('eleccion', 't4')", "espera": 3000 },
+    "fin": { "toca": "#sigue" }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "nota": "Qué hace cada motor en «Peso y masa», en una línea. Conectado: la práctica lo usa y se nota al jugar.",
+  "que_hace": {
+    "Ollin": "El resorte y la balanza: cuánto se estira, cómo oscila, cuándo se queda quieto y cuándo pega en su tope (fuerzas.js).",
+    "Maitl": "La tuerca del cero, el gancho que se jala y las tres pesitas: topes, muescas y vibración (tacto.json).",
+    "Tlahcuilo": "La mesa en ligera, alta y deluxe, y el cambio entre ellas sin recargar (niveles.json, mesa-*.glb).",
+    "Caquiztli": "El diente de la tuerca, el encaje de cada pesita, lo que se cuelga y el golpe del resorte en su tope, con la fuerza con que llega.",
+    "Tlamatini": "El misterio del inicio y las dos predicciones dentro de Guíame; el resultado se lee de lo que calculó Ollin.",
+    "Amatl": "Guarda solo cada objeto medido (peso, masa y su división), las predicciones y tres descubrimientos con foto."
+  },
+  "no_aplica": {}
+}

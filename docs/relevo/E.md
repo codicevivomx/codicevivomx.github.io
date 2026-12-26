@@ -1,8 +1,33 @@
 # Relevo · carril E
 
-Carpeta `biblioteca-e`, puerto 8005. Al día: 25 dic 2026, 08:00.
+Carpeta `biblioteca-e`, puerto 8005. Al día: 25 dic 2026, 21:30.
 
-## Encargo vigente (24 dic, 21:20, mensaje de Gato)
+## Encargo vigente (25 dic, noche, mensajes de Gato)
+
+1. Que probeta, pH y termómetro respondan sin retraso al dedo y sin nada escondido trabajando. **Hecho y visto en Chrome; Gato no lo ha jugado:** a 433 con el procesador ×4, todo lo medido responde en menos de 100 ms (`kit-instrumentos/fuentes/probar-dedo.mjs`). Guíame completo a 1366: pH 38 de 38, termómetro 33 de 33. Falta un celular real.
+   En la probeta van dos commits: la flecha que se queda quieta, y aparte `hilos.js` (la piedra más pegada al dedo). El segundo no se une hasta que Gato lo juegue: cambia el peso que aprobó.
+2. **La probeta nueva sustituye a la vieja en el catálogo** (opción 1 de Gato). La vieja se queda como está y no se borra. Se conserva el id «probeta»; cambian ruta, miniatura, descripción
+   y datos. Se prepara en `piezas/probeta-modelo`; lo une D. Antes: que rayas y números se lean a 360 y 433, en ligera y con el vidrio vacío.
+   - Falta en la nueva: medir un líquido (siete fichas del catálogo la recomiendan, casi todas para eso), Conocer, Ponte a prueba, errores con consecuencia y uso libre. Gato eligió agregar lo del punto 5.
+   - La ficha del maestro (`maestros/clase.json`) pide verter y el reto de 37 mL: no va con la nueva tal como está.
+   - `probeta.glb` de la carpeta vieja lo usan `plantilla/pagina/elenco.js` y `modelos/separacion/fuentes/armar-paquetes.mjs`: la carpeta se queda.
+   - Mientras tanto la vieja no sale en la muestra ni en capturas. Si el 17 de enero no la ha sustituido la nueva, se oscurecen las rayas y los números de la vieja.
+3. Las decisiones para Gato van al final del mensaje, bajo «DECISIÓN PARA GATO», con recomendación.
+4. **«Escribir con sus palabras» en el molde** (Gato, 25 dic, 21:00). Meta: 6 de enero. Va después del pH, el termómetro y lo nuevo de la probeta. **Sin empezar.**
+   Caja corta; a 360 el teclado no tapa la pregunta; se puede saltar; no se califica; se guarda solo en ese aparato, sin nombre, y no se envía. El porqué sale después, junto a lo que escribió.
+   Hasta que escriba o la salte, nada dice la respuesta: ni títulos, ni avisos, ni cuaderno, ni textos para lector de pantalla (`docs/propuestas/practica-con-el-molde.md`, ca470a3a).
+   Acordado con D (última palabra, gana sobre cualquier mensaje cruzado): archivo mío `kit/escribe.js` con su css. `abrir({ id, pregunta, porque })` da `{ texto }`, `{ salto: true }` o `{ cerrado: true }`; `cerrar()` no guarda nada. Guarda Amatl.
+   De D: la llamada en `kit/pieza/practica.js` (no el de la probeta), `respondio_<id>`, `escrito_<id>` y la revisión de los datos. No se conecta a ninguna pieza: el primer uso es la práctica de G. Al tenerlo, pasarle el commit.
+5. **Probeta, aprobado por Gato (25 dic):** «Mide 37 mL» y «Ponte a prueba» con 3 retos, en `piezas/probeta-mide` (copia en `node_modules/.wt-mide`). Gato la juega antes del cambio en el catálogo.
+   Solo anotados, no se construyen: Conocer, uso libre y los demás errores con consecuencia.
+
+### Archivos sin uso (no se borran; D junta la lista para que Gato la apruebe)
+
+En las carpetas de pH, termómetro y probeta-modelo no encontré ninguno, buscando por nombre. Sin versionar, solo en esta PC:
+- `plantilla/interactivos/prototipo-probeta/` y `contenido/lectura/prototipo-probeta.json`: copia de trabajo; lo versionado vive en `prototipos/e-probeta`.
+- `node_modules/.probeta-gato`, `.probeta-muestra`, `.termometro-gato` y `.depura.mjs`: copias para que Gato probara y un guion suelto.
+
+## Encargo anterior (24 dic, 21:20, mensaje de Gato)
 
 Gato jugó la probeta: **«Queda aprobada con detalles: ya es la base del molde.»** Sus detalles: el pico para servir, la pirita que parezca mineral y no toque el vidrio, y el vaso
 borroso del fondo (reconocible o fuera). Después: pasar el agua a Tlahcuilo sin que se vea peor ni más lenta, comparando la misma vista; una muestra para que alguien la pruebe
@@ -15,12 +40,13 @@ en su cel; y terminar termómetro y pH. Pidió imágenes, rama y commit. D saca 
 | pH | `conectar/ph` (pieza: `f5f09729`) | **6 de 6.** Visto en celular, PC y proyector el 25 dic. Todos los textos se leen a 360, 433 y PC (`revisar-lectura.mjs ph`). Gato no lo ha visto |
 | Avisos del kit | `motores/avisos-pieza` (`5ac27297`) | Ya en `integracion/ronda-4` (5dcbfe3e). El aviso se quita si queda sobre la pieza señalada |
 
-D ya tiene el aviso para unir termómetro y pH (25 dic, 06:25).
+Termómetro y pH ya están en `integracion/ronda-4` (623fec26), sin lo repetido de los dos CSS. Lo del 25 dic por la tarde va junto en `conectar/ph` (y `conectar/termometro` apunta al mismo commit): falta que D lo una.
+**Guíame completo en PC, con la cámara nueva del kit:** `SOLO=guia-pc` en `captura-ph.mjs` y `captura-termometro.mjs` (ratón, 1366 × 768). Las dos pasan. En las fotos salieron, y se corrigieron: el texto del paso 7 del pH fuera de la pantalla; nombres sobre la tira (el 2.º y el 4.º frasco lo llevan arriba); un nombre bajo la flecha se esconde (`kit/rotulos-auto.js`); y «Ver todo» parecía elegido siempre (`kit/tema.css`). Estos dos cambios del kit tocan a todas las piezas y solo se vieron en pH y termómetro.
 
 **Lo que enseñaron las fotos (25 dic), con las pruebas en verde:**
 - El vidrio de Tlahcuilo tiñe lo de atrás. Sobre el lienzo transparente no se ve: el ámbar del pH y el tubo del termómetro usan `materialNPR` de tipo vidrio.
 - Al cambiar los nombres de los nodos, «Conocer» dejó de encontrar el frasco. La prueba del pH ya revisa las ocho piezas (`elegida()`).
-- El gris `--tinta-3` de `kit/tema.css` da 3.3 a 1 en letra chica. En estas dos piezas apunta a `--tinta-2`. D lleva al kit esto, los tamaños de PC y proyector, el fondo del título y de la ayuda, y que un aviso no tape el título; cuando avise, quitar lo repetido de los dos CSS.
+- El gris `--tinta-3` de `kit/tema.css` da 3.3 a 1 en letra chica. En estas dos piezas apunta a `--tinta-2`. D lleva al kit esto, los tamaños de PC y proyector, el fondo del título y de la ayuda, y que un aviso no tape el título; lo repetido ya se quitó de los dos CSS.
 - La cámara del pH tardaba 9.3 s en regresar del vaso; ahora 2.7 s. La prueba lo mide.
 - Antes de decir «todo pasó», correr TODOS los grupos con el último commit: el 25 dic dije eso del pH sin haber corrido cuatro.
 - **Pendiente:** en proyector la letra va de 16 a 22 px y `contenido/lectura/LEER.md` propone 24. Falta verlo en un salón.

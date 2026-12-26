@@ -21,7 +21,7 @@ cambia(`${id}.json`, (t) => { const d = JSON.parse(t); d.minijuegos = [{ id: "po
 mkdirSync(join(raiz, id, "mini"));
 writeFileSync(join(raiz, id, "mini", "por-dentro.js"), `export function montar(caja, { terminar, quieto, calidad, momento }) {
   window.__mini = { vivos: (window.__mini?.vivos || 0) + 1, veces: (window.__mini?.veces || 0) + 1, quieto, calidad, cuadros: 0 };
-  caja.innerHTML = '<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><p style="position:absolute;left:24px;right:120px;top:20px;margin:0">El resorte jala igual que tú.</p><button type="button" id="ya" style="position:absolute;left:24px;bottom:32px;min-height:56px;font:600 1em Inter,sans-serif;padding:0 24px;background:#fff;color:#0d1015;border:0;border-radius:28px">Ya lo vi</button>';
+  caja.innerHTML = '<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><p id="frase" style="position:absolute;left:var(--volver);right:24px;top:20px;margin:0">El resorte jala igual que tú.</p><button type="button" id="ya" style="position:absolute;left:24px;bottom:32px;min-height:56px;font:600 1em Inter,sans-serif;padding:0 24px;background:#fff;color:#0d1015;border:0;border-radius:28px">Ya lo vi</button>';
   let r = requestAnimationFrame(function c() { window.__mini.cuadros++; r = requestAnimationFrame(c); });
   caja.querySelector("#ya").addEventListener("click", () => { momento({ que: "golpe", fuerza: 0.8 }); terminar(); });
   return { cerrar() { cancelAnimationFrame(r); window.__mini.vivos--; } };
@@ -51,7 +51,11 @@ try {
   ok(await js("(() => { const r = document.querySelector('dialog.cv-mini').getBoundingClientRect(); return r.x === 0 && r.y === 0 && r.width === innerWidth && r.height === innerHeight; })()"), "cubre toda la pantalla");
   const c0 = await js("[__mini.cuadros, __pieza.motores.Tlahcuilo.TLA.renderer?.info.render.frame ?? 0]"); await A.w(400); const c1 = await js("[__mini.cuadros, __pieza.motores.Tlahcuilo.TLA.renderer?.info.render.frame ?? 0]");
   ok(c1[0] > c0[0] && c1[1] === c0[1], "dibuja el juego y la pieza no", `juego ${c1[0] - c0[0]}, pieza ${c1[1] - c0[1]}`); await A.foto("abierto-360.png");
-  await toca("#ya"); await toca("#ya"); await toca(".cv-mini-volver"); await hasta("!__pieza.mini.abierto");
+  const VOLVER = "(() => { const b = document.querySelector('.cv-mini-volver'), q = b.getBoundingClientRect(), s = b.querySelector('span').getBoundingClientRect(); return { x: q.x, y: q.y, ancho: q.width, alto: q.height, texto: s.width > 20, nombre: b.textContent }; })()";
+  const v0 = await js(VOLVER); ok(v0.x <= 16 && v0.y <= 16 && Math.abs(v0.ancho - v0.alto) < 1 && v0.alto >= 48 && !v0.texto && v0.nombre === "Volver", "regresar: redondo, arriba a la izquierda", JSON.stringify(v0));
+  await toca("#ya"); await toca("#ya"); await A.w(200); const v1 = await js(VOLVER); ok(v1.x === v0.x && v1.texto && v1.ancho > 88, "al terminar crece ahí mismo y dice «Volver»", JSON.stringify(v1)); await A.foto("terminado-360.png");
+  ok(await js(`document.getElementById("frase").getBoundingClientRect().left >= document.querySelector(".cv-mini-volver").getBoundingClientRect().right`), "«Volver» ya crecido no tapa la frase de arriba (--volver)");
+  await toca(".cv-mini-volver"); await hasta("!__pieza.mini.abierto");
   ok((await js("__despues")) === (await js("__antes")), "al volver sigue desde el mismo instante"); ok(await js("__mini.vivos === 0 && !document.querySelector('dialog.cv-mini')"), "el juego soltó lo suyo");
   ok((await js("document.activeElement?.dataset.mini")) === "por-dentro" && (await js("document.activeElement.textContent")) === "Verlo otra vez", "el foco regresa a la invitación, que ahora dice «Verlo otra vez»");
   await hasta("__pieza.estado().quieto"); ok(true, "y el resorte termina de moverse");

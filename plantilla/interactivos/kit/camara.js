@@ -201,8 +201,14 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   // bajo la mesa: la cámara quedó más abajo que lo más bajo de toda la pieza (desde ahí no se ve nada: las mallas son de una cara)
   const bajoLaMesa = () => camara.position.y < suelo - 1e-4;
   // el pellizco mueve la cámara entre dos cuadros: la página pregunta `controles.update()`, sale «no cambió» y no se dibujaba (25 dic, lo halló C en la balanza)
-  controles.addEventListener("change", () => cambio());
-  controles.addEventListener("start", () => { enGesto = true; viaje = null; tGesto = performance.now(); });
+  controles.addEventListener("change", () => { cambio(); if (dVista !== null) acercado(); });
+  // al acercarse, el renglón gris de ayuda (#pista) caía encima de la pieza y no se leía ninguno de los dos (lo vio G): se esconde mientras la vista esté
+  // más cerca que donde empezó, y vuelve al alejarse o al elegir una vista. Girar no lo esconde. La regla está en demo.css
+  let dVista = /** @type {number | null} */ (null);
+  const marcaCerca = (/** @type {boolean} */ si) => { const e = /** @type {HTMLElement | null} */ (lienzo.closest(".escena")); if (e) e.toggleAttribute("data-cerca", si); };
+  const acercado = () => marcaCerca(dVista !== null && distancia() < dVista * 0.92), otraVista = () => { dVista = null; marcaCerca(false); };
+  document.addEventListener("click", (ev) => { if (/** @type {Element} */ (ev.target).closest?.("#vistas button")) otraVista(); });
+  controles.addEventListener("start", () => { dVista ??= distancia(); enGesto = true; viaje = null; tGesto = performance.now(); });
   controles.addEventListener("end", () => { enGesto = false; pos.set(1e9, 0, 0); tGesto = performance.now(); });
 
   // doble toque: dos toques cortos, cerca uno del otro, con un solo dedo y sin arrastrar
@@ -457,7 +463,7 @@ export function crearCamara({ camara, controles, lienzo, mallas, lejos, volver, 
   limites();
   return Object.assign(C, { limites, revisar, sinMarco, dentro, pegada, bajoLaMesa, suelo: () => suelo, posesDePrueba, libreEn, distancia, marco: () => ({ a: M.a, b: M.b, i: M.i }), medirMarco, verTodo, cortadas,
     mallas, objetoDe, objetoEn, pantallaDe, ir, viajando: () => !!viaje, seleccion: () => sel?.o.name ?? null, soltarSeleccion: soltarSel,
-    pasando: () => pasando, conMano: (m) => { mano = m; }, conSolidos: (f, pisoY) => { solidosDe = typeof f === "function" ? f : null; pisoSolidos = typeof pisoY === "number" ? pisoY : -Infinity; } });
+    redibujar: () => cambio(), pasando: () => pasando, conMano: (m) => { mano = m; }, conSolidos: (f, pisoY) => { solidosDe = typeof f === "function" ? f : null; pisoSolidos = typeof pisoY === "number" ? pisoY : -Infinity; } });
 }
 
 const esfera = new THREE.Spherical(), brazo = new THREE.Vector3();
