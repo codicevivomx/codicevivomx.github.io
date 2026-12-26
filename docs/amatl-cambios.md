@@ -6,6 +6,7 @@ servir; el segundo, si se agrega; el tercero, si solo se arregla.
 
 | Fecha | Versión | Cambio | ¿Hay que tocar las páginas? | ¿Cambia lo guardado? |
 |---|---|---|---|---|
+| 25 dic 2026 | 1.5.0 | Nuevo, encargo de Gato: tipo de página `palabras` («Con mis palabras»), lo que el alumno explica en `kit/escribe.js`. «Terminar clase» también lo borra | No | No: solo se agrega un tipo |
 | 25 dic 2026 | 1.4.0 | Nuevo, pedido 35 de B (lo vio Gato en «Entrar a la célula»): `centro: [x, y]` y `lado` en `guardar` y `hallazgo` recortan la foto en cuadro alrededor de lo que se mira, sin franjas blancas. **Sin ver en Chrome** | No. Una pieza con lienzo ancho puede quitar su recorte y mandar el centro. No ponerlo en reglas, tablas ni dibujos | No |
 | 23 dic 2026 | 1.3.0 | Interfaz 1.0: cambia cómo se ve, no cómo funciona. El tono claro u oscuro lo dice la página (`data-tema`), ya no el reloj del aparato. Nuevo, pedido por B: `C.red({ seres, flechas })`, hoja para dibujar quién se come a quién (`kit/cuaderno-red.js`, se carga al pedirla), y su tipo de página `red`. `hallazgo` copia la imagen en el momento en que se le pide: con un lienzo 3D salía en blanco | No. Los nombres `--am-*` siguen; ahora toman su valor de la interfaz | Solo lo nuevo: páginas de tipo `red` |
 | 23 dic 2026 | 1.2.0 | Nuevo, pedido por B: tipo de página `clasificacion` («Clasificación»), para lo que guarda Clasifica | No. Clasifica puede cambiar `tipo: "dibujo"` por `tipo: "clasificacion"` | No: las páginas que ya guardó como «Dibujo» siguen igual |

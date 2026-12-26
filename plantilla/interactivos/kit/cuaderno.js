@@ -1,6 +1,7 @@
 // Kit · Amatl, el cuaderno del alumno (docs/amatl-tlamatini.md): dibujos, fotos del ocular, mediciones y hallazgos, con la
 // colección de descubrimientos. Todo queda en ESTE aparato (IndexedDB «cv-amatl»): este archivo no usa red y no hay
 // ningún campo para escribir, así que no pide nombre ni datos personales. Su hoja de estilos es cuaderno.css.
+// Lo que el alumno explica con sus palabras llega de escribe.js, ya escrito, como tipo «palabras»; tampoco sale de aquí.
 //
 //   import { crearCuaderno } from "../kit/cuaderno.js";
 //   import DATOS from "./balanza.json" with { type: "json" };      // trae id, nombre y "coleccion": [{ id, nombre, pista }]
@@ -24,9 +25,9 @@
 import { vestir } from "./interfaz.js";
 import { contexto2d } from "./lienzo-seguro.js";
 
-export const VERSION = "1.4.0";                      // cada cambio de su forma de uso: docs/amatl-cambios.md
+export const VERSION = "1.5.0";                      // cada cambio de su forma de uso: docs/amatl-cambios.md
 const VIEJO = "cv-cuaderno", TIENDA = "paginas";
-export const TIPOS = { dibujo: "Dibujo", foto: "Foto", medicion: "Medición", clasificacion: "Clasificación", red: "Red", hallazgo: "Descubrimiento" };
+export const TIPOS = { dibujo: "Dibujo", foto: "Foto", medicion: "Medición", clasificacion: "Clasificación", red: "Red", hallazgo: "Descubrimiento", palabras: "Con mis palabras" };
 /** @typedef {{ id: string, pieza: string, nombre: string, tipo: string, titulo: string, fecha: number, imagen: Blob|string|null, alt: string, datos: string[][], hallazgo?: string }} Pagina */
 
 // ---------------------------------------------------------------- el almacén

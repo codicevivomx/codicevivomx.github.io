@@ -4,7 +4,7 @@
 //     node plantilla/modelos/prensa-jeringas/fuentes/captura-prensa.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\prensa-capturas)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ (por defecto plantilla/interactivos/) · CALIDAD=ligera|media|alta
-//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras | niveles | tlamatini
+//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras | niveles | tlamatini | leer (corta: solo los dos pasos donde se lee el dinamómetro)
 // Imprime una línea por prueba («ok …» o «FALLA …») y al final «N de M pruebas bien». Tope: 25 min.
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (la punta al vaso, llenar, sacar el aire, conectar,
 // al tope, la pesa al platillo, empujar), cada error con su consecuencia y su conteo, Guíame completa (40 pasos) con toques y
@@ -386,6 +386,19 @@ if (va("guia")) {
   const filas = await evalua("document.getElementById('tabla-filas').textContent + ' | ' + document.getElementById('tabla-nota').textContent");
   anota("la tabla anota las cuatro lecturas y los dos recorridos", /bajó \d+/.test(filas) && /subió \d+/.test(filas), { filas });
   await foto("cel390-tabla.png");
+}
+// los dos pasos donde se lee el dinamómetro, sin recorrer toda la guía: a 9 px por rayita de 0.1 N ya se distinguen
+if (va("leer")) for (const [a, h] of JSON.parse(process.env.ANCHOS || "[[360,800]]")) {
+  const al = async (id) => { await evalua(`__prensa.irPaso(${await evalua(`__prensa.L.guiame.findIndex((p) => p.id === "${id}")`)})`); await w(1800); for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100); await quieto(); };
+  await abrir(a, h, true, undefined, 3); await evalua("document.getElementById('b-guia').click()"); await w(1400);
+  await al("colgar"); await arrastrarDe("cilindro", "gancho", 20); anota(`${a}: el cilindro queda colgado`, await E("colgado"));
+  for (const idp of ["peso_aire", "peso_agua"]) {
+    if (idp === "peso_agua") { await al("sumergir"); await deslizar("pinza", await T("pinzaSumergida()"), 30, 40); await quieto(); }
+    await al(idp); const marca = await leerN();
+    const g = await T("guia()"), px = await T("pxPorN()"), vis = await T("aLaVista()"), giro = await evalua("document.querySelector('.kit-senal').style.getPropertyValue('--giro')");
+    anota(`${a}: «${idp}»: las rayitas del dinamómetro se distinguen, el disco está a la vista y la flecha entra de lado`, g.id === idp && px / 10 >= 9 && vis.dentro && vis.libre && vis.flecha === true && marca > 0.2 && giro === "-90deg", { giro, g: g.id, px_por_rayita: +(px / 10).toFixed(1), marca, vis });
+    const r = await cdp("Page.captureScreenshot", { format: "png" }); writeFileSync(join(SALIDA, `leer-${a}-${idp}.png`), Buffer.from(r.result.data, "base64"));
+  }
 }
 if (va("anchos")) for (const [a, h] of JSON.parse(process.env.ANCHOS || "[[360,800],[412,915]]")) await guiaCompleta(a, h);
 
