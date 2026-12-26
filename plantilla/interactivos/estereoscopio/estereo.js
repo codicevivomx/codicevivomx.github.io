@@ -202,7 +202,7 @@ function crearPintor() {
   const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   for (const c of new Set(Object.values(CONTROL_DE_NODO))) realces[c] = { material: materialRealce(), mallas: [] };
   const P = crearTlahcuilo({
-    manifiesto: NIVELES, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, pedirCuadro: cambio,
+    manifiesto: NIVELES, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, pedirCuadro: cambio, sol: SOL,      // sol: la sombra sobre la mesa, la misma del microscopio (kit/sombra.js)
     previo: { ligera: modeloPrevio, alta: modeloPrevio, deluxe: modeloPrevio },      // es el mismo archivo: no se vuelve a bajar
     leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); enfriar(g.scene); ponerLogotipo(g.scene); ok(g.scene); }, mal)),
     ocupado: () => !!gesto || !!viaje,
