@@ -1,6 +1,6 @@
 # Interfaz de Amoxtli · registro de cambios
 
-**Versión vigente: 1.2.1.** Está escrita en la primera línea de `fundamentos.css`, `piezas.css` y `ayudante.css`.
+**Versión vigente: 1.3.0.** Está escrita en la primera línea de `fundamentos.css`, `piezas.css`, `ayudante.css` y `luz.css`.
 
 Está congelada: un nombre de variable, de clase o de pieza no cambia ni desaparece dentro de la 1.
 
@@ -10,11 +10,24 @@ Está congelada: un nombre de variable, de clase o de pieza no cambia ni desapar
 
 Solo F edita esta carpeta. Si falta algo o algo no te sirve, escríbelo en `docs/carriles/` de tu carril y F lo agrega aquí.
 
-## 1.3.0 · en preparación: todavía no la tomes
+## 1.3.0 · 26 dic 2026
 
-Es la sección A7 de la guía, que Gato aprobó el 26 dic. Nada se renombra. Falta la hoja de luz que está rehaciendo el chat de diseño.
+Es «claro y oscuro», la sección A7 de la guía, que Gato aprobó el 26 dic con la orilla **media**. Nada se renombra. **No la metas en una pieza antes de abrir la fábrica.**
 
-- El ayudante sigue siendo oscuro en todas partes, y sobre una escena clara su cuerpo sube de 78 a 90 % (`--v-ayudante`). No hay que tocar nada en las piezas.
+**Cambia solo, sin tocar las piezas:**
+
+- El ayudante sigue siendo oscuro en todas partes, y sobre una escena clara su cuerpo sube de 78 a 90 % (`--v-ayudante`).
+- El aro de «logrado» se ve también en escena clara: lleva por fuera un filo verde hondo (`--v-logro`). El aro blanco del asa lleva uno de tinta (`--v-filo`), porque el asa nunca es verde. En lo oscuro quedan igual.
+
+**Entra solo si enlazas `luz.css`, después de `ayudante.css`:**
+
+- La orilla de sombra del vidrio claro. Cada pieza pone sus dos colores, `--tema-sombra` y `--tema-velo`, en el mismo elemento que lleva `.ax`.
+- `.velo`, la sombra clara o oscura que va detrás del texto.
+- `data-estado="logrado|cuidado|peligro|error"` en un botón, siempre con su ícono, y `.aviso.error`.
+- `data-luz="prendida"`, para el proyector con la luz del salón prendida.
+- En proyector la orilla de todo el vidrio crece a 2.5 px (2 si la pantalla es de un punto por píxel). Es lo único que cambia en lo oscuro.
+
+**Nuevo:** el ícono `error`, un eslabón roto; `temaDe` en `luz.js`, para una pieza cuya luz baja sin cambiar de lugar; y `pruebas/revisar-luz.js`, que mide letra y orilla sobre la foto real de la pantalla.
 
 ## 1.2.1 · 26 dic 2026
 

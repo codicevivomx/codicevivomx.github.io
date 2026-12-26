@@ -1,6 +1,6 @@
-# Adoptar la interfaz 1.2
+# Adoptar la interfaz 1.3
 
-Para quien cambia una pieza a «Tinta y vidrio». **B va primero; A, después.** Cómo se ve todo: `plantilla/interfaz/index.html`. Las reglas: [interfaz.md](interfaz.md).
+Para quien cambia una pieza a «Tinta y vidrio». **B va primero; A, después.** La 1.3.0 no se mete en ninguna pieza antes de abrir la fábrica. Cómo se ve todo: `plantilla/interfaz/index.html`. Las reglas: [interfaz.md](interfaz.md).
 
 ## 1. Qué enlazar
 
@@ -24,7 +24,17 @@ import { ayudante } from "../../interfaz/ayudantes.js";
 capa.innerHTML = ayudante("ojo", { nombre: "Sube los ojos al nivel del agua", hacia: "arriba", estado: "mueve", estilo: "position:absolute;left:0;top:0" });
 ```
 
-Créalo una vez y muévelo con `translate`: si lo rehaces en cada cuadro, el dedo lo suelta. El punto de `left` y `top` es su esquina de arriba a la izquierda. La línea del ojo va en tu SVG. Si es un control, ponle tú `role="slider"` y su valor.
+**La luz** (orilla en escena clara, velo, estados y luz del salón) va al final, después de `ayudante.css`:
+
+```html
+<link rel="stylesheet" href="../../interfaz/luz.css">
+<body class="ax" data-tema="claro" style="--tema-sombra:#24405f;--tema-velo:#eef3f9">   <!-- los dos colores de tu tema, en el mismo elemento que lleva .ax -->
+  <i class="velo" style="inset:0 0 auto;height:200px"></i>                              <!-- detrás del texto; --hacia:to top si va abajo -->
+```
+
+Los colores de cada tema están en [interfaz.md](interfaz.md), «Claro y oscuro». No uses `--sombra` ni `--luz`: ya significan otra cosa. Un botón con resultado lleva `data-estado` **y** su ícono: `P.boton("No se guardó", { icono: "error", clase: "sobre", "data-estado": "error" })`. En Ajustes, «Luz del salón prendida» pone `data-luz="prendida"` en ese mismo elemento.
+
+**De los ayudantes:** créalo una vez y muévelo con `translate`: si lo rehaces en cada cuadro, el dedo lo suelta. El punto de `left` y `top` es su esquina de arriba a la izquierda. La línea del ojo va en tu SVG. Si es un control, ponle tú `role="slider"` y su valor.
 
 `class="ax"` va en `<body>`, **nunca en `<html>`**: ahí `kit/tema.js` ya usa `data-tema="a"`.
 
@@ -50,7 +60,7 @@ Créalo una vez y muévelo con `translate`: si lo rehaces en cada cuadro, el ded
 ## 3. Tres tropiezos
 
 1. **Alias en `:root`.** Si tu pieza tiene `:root { --u-fondo: var(--crema) }`, cámbialo a `.ax { … }`. En `:root` se calcula antes de llegar a `<body>` y se queda con el color viejo.
-2. **Nombres que ya usas.** Al enlazar `piezas.css` chocan `.sobre`, `.aviso`, `.boton`, `.principal`, `.opcion`, `.opciones`, `.porque`, `.lectura`, `.guia`, `.calidad`, `.estado`, `.senal`, `.cabeza`, `.pie`, `.ayudante` y `.asa` (esta, solo junto a `.ayudante`). El más notorio: `.sobre` era el renglón chico arriba del título y ahora es vidrio. Cámbiale el nombre al tuyo antes de enlazar.
+2. **Nombres que ya usas.** Al enlazar `piezas.css` chocan `.sobre`, `.aviso`, `.boton`, `.principal`, `.opcion`, `.opciones`, `.porque`, `.lectura`, `.guia`, `.calidad`, `.estado`, `.senal`, `.cabeza`, `.pie`, `.ayudante` y `.asa` (esta, solo junto a `.ayudante`). Con `luz.css` chocan también `.velo`, que hoy usan el canal, la célula, el estereoscópico y el microscopio, y `data-estado` si lo pones en un `.boton`. El más notorio: `.sobre` era el renglón chico arriba del título y ahora es vidrio. Cámbiale el nombre al tuyo antes de enlazar.
 3. **Colores escritos a mano.** El puente no los alcanza. Busca `#f`, `rgba(` y nombres como `fondo` o `etiqueta` en tu hoja: no debe quedar crema, beige ni café.
 
 ## 4. Antes y después
@@ -74,4 +84,4 @@ Ensayo en una copia de «Lo vivo de cerca»; los archivos de B no se tocaron. Se
 
 ## 5. Antes de subir
 
-Botones de 48 px o más, un solo azul por pantalla, ningún vidrio dentro de otro, foco visible con Tab, `revisaLugar` sin fallas y la pantalla vista a 360, 433, PC y proyector. Las nueve pruebas están en [interfaz.md](interfaz.md). Si falta una pieza, pídela en tu archivo de `docs/carriles/`; no la inventes en tu carpeta.
+Botones de 48 px o más, un solo azul por pantalla, ningún vidrio dentro de otro, foco visible con Tab, `revisaLugar` y `revisaLuz` sin fallas y la pantalla vista a 360, 433, PC y proyector. Las nueve pruebas están en [interfaz.md](interfaz.md). Si falta una pieza, pídela en tu archivo de `docs/carriles/`; no la inventes en tu carpeta.

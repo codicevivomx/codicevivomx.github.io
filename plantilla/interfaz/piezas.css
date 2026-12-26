@@ -1,4 +1,4 @@
-/* INTERFAZ DE AMOXTLI 1.2.1 · PIEZAS. Su HTML está en piezas.js.
+/* INTERFAZ DE AMOXTLI 1.3.0 · PIEZAS. Su HTML está en piezas.js.
    Regla del vidrio: .sobre (se toca encima de la escena) es vidrio. .superficie (se lee) es una hoja lisa.
    Dentro de una .superficie nada es translúcido: los controles son huecos (--hueco) o, con data-nitido en la hoja, .sobre con el cuerpo lleno. Así nunca hay vidrio sobre vidrio.
    Cada estado tiene su clase es-… para poder enseñarlo quieto; el navegador lo pone solo con :hover, :active y :focus-visible. */

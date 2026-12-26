@@ -1,6 +1,6 @@
 # La interfaz de Amoxtli
 
-Base para todo: instrumentos, unidades, cuaderno, vista del maestro y Tenochtitlan. **Versión 1.2.1.** Gato eligió «Tinta y vidrio» el 23 dic 2026, aprobó la guía de diseño el 25 (umbral, ayudantes y lugares) y esa misma noche, el vidrio de las escenas claras.
+Base para todo: instrumentos, unidades, cuaderno, vista del maestro y Tenochtitlan. **Versión 1.3.0.** Gato eligió «Tinta y vidrio» el 23 dic 2026, aprobó la guía de diseño el 25 (umbral, ayudantes y lugares) y el 26, claro y oscuro en todo el proyecto, con la orilla media.
 El muestrario se toca en `plantilla/interfaz/index.html` (abre con doble clic). Para pasar una pieza a esta interfaz: [adoptar-interfaz.md](adoptar-interfaz.md). Qué puede cambiar y qué no: `plantilla/interfaz/CAMBIOS.md`.
 
 | Archivo | Qué tiene |
@@ -8,11 +8,12 @@ El muestrario se toca en `plantilla/interfaz/index.html` (abre con doble clic). 
 | `fundamentos.css` | todas las variables: color, letra, espacios, radios, vidrio, movimiento |
 | `piezas.css` · `piezas.js` | las piezas: su HTML, cómo se ven y cómo responden |
 | `ayudante.css` · `ayudantes.js` | ojo, asa de la liga, mano, lupa y flecha |
+| `luz.css` · `luz.js` | la orilla en escena clara, el velo, los estados y la luz del salón prendida; cuándo cambia el vidrio |
 | `iconos.js` | la familia de íconos |
 | `puente.css` | los nombres viejos de `kit/tema.css` con los colores nuevos, mientras se cambia una pieza |
 | `CAMBIOS.md` | versión y registro de cambios |
 | `muestrario.*` | solo la vitrina. No se copia |
-| `pruebas/` | contraste (sin Chrome), lugar de los botones, tamaños, encimes y teclado (con Chrome) |
+| `pruebas/` | contraste (sin Chrome), lugar de los botones, luz sobre foto real, tamaños, encimes y teclado (con Chrome) |
 
 ## Las seis reglas
 
@@ -61,9 +62,49 @@ Lo que se lee va en una hoja lisa; lo que se toca sobre la escena es vidrio. As�
 4. **Dentro de una hoja,** el mismo borde con el cuerpo lleno: `data-nitido` en la hoja y `.sobre` en el botón. No es vidrio sobre vidrio porque no deja ver lo de atrás.
 5. **El vidrio no se tiñe por tema.** Ya deja pasar 22 % de la escena. El color del tema va en las **sombras**: arriba, abajo, miniaturas y detrás del texto.
 
-**La receta** (`.sobre`): cuerpo translúcido (`--v-cuerpo`), desenfoque de 7 px, borde de 1.4 px que atrapa la luz arriba a la izquierda y abajo a la derecha (`--v-luz`), brillo suave arriba (`--v-brillo`) y sombra corta. En claro la sombra es azulada y un poco más firme, porque es lo único que separa un botón blanco de una pared blanca. Al tocarlo se comprime (`scale: .95 .91`) y regresa con el resorte.
+**La receta** (`.sobre`): cuerpo translúcido (`--v-cuerpo`), desenfoque de 7 px, borde de 1.5 px (`--v-luz`), brillo suave arriba (`--v-brillo`) y sombra corta. El borde se pinta distinto en lo claro y en lo oscuro: está en «Claro y oscuro». Al tocarlo se comprime (`scale: .95 .91`) y regresa con el resorte.
 
 El cuerpo no es a gusto: con 64 % en claro y 78 % en oscuro, el texto llega a 4.5 a 1 aunque atrás haya negro o blanco puros. Lo cuenta `pruebas/probar-contraste.mjs`. **Sin desenfoque:** `data-nitido`, o solo si el aparato pide menos transparencia.
+
+## Claro y oscuro
+
+**En lo oscuro el vidrio se dibuja con luz; en lo claro, con sombra.** Así se fotografía el vidrio: sobre negro se ilumina la orilla y sobre blanco se oscurece. La luz viene siempre de arriba a la izquierda. En lo claro, ahí la orilla casi se pierde, y abajo a la derecha pesa más, por fuera y por dentro. No es una línea dibujada: es el grueso del vidrio. Está en `luz.css`.
+
+**Cuándo es claro y cuándo oscuro:**
+
+1. **El texto manda.** Letra oscura, botones claros; letra blanca, botones oscuros. Todos los de la pantalla juntos: nunca dos vidrios. En el canal el texto va bajo el agua, así que son oscuros; en Tenochtitlan de día va sobre el cielo, así que son claros.
+2. **Cambia al cambiar de lugar** (de la mesa al ocular), una vez y dentro del mismo fundido. Nunca con el dedo abajo.
+3. **Si la luz baja en el mismo lugar,** pasa a oscuro por debajo de 52 % y no regresa a claro hasta pasar de 66 %. En medio se queda como estaba, y por eso no parpadea (`temaDe`). El velo se apaga junto con la escena; si no, parece niebla blanca.
+4. **Solo se oscurece lo que en la vida es oscuro:** ocular, flama, noche. Leer la balanza no.
+
+**Sombra y velo de cada tema.** Dos colores, siempre fríos: `--tema-sombra` pinta la orilla y `--tema-velo`, lo que va detrás del texto (`.velo`, que se pierde en ocho pasos).
+
+| Tema | Sombra / velo | Tema | Sombra / velo |
+|---|---|---|---|
+| Balanza | `#24405f` / `#eef3f9` | Separación* | `#14505c` / `#e9f6f8` |
+| Microscopio | `#3a3570` / `#f2f2fb` | Termómetro* | `#234a86` / `#edf3fc` |
+| Tenochtitlan de día | `#0f3553` / `#dff0fc` | Estereoscópico* | `#1f4f4a` / `#eaf5f3` |
+| Ocular | `#0b0f16` / `#0b0f16` | Jeringas* | `#1f4663` / `#ebf4fa` |
+| pH* | `#4a2f6b` / `#f5f1fb` | | |
+
+\* Solo calculado: falta verlo en su pieza.
+
+**Estados de un botón, iguales en claro y en oscuro:**
+
+| Estado | Cómo se ve | Además del color |
+|---|---|---|
+| Normal | Vidrio con su orilla | |
+| Tocado | Se encoge. En lo oscuro el dedo deja luz; en lo claro, sombra | Movimiento |
+| Elegido | Lleno: tinta en lo claro, blanco en lo oscuro | Sin orilla |
+| Apagado | Plano, sin luz ni sombra | Al lado dice qué falta |
+| Logrado | Aro verde | Palomita |
+| Cuidado | `#ff9f1c` con letra de tinta | Triángulo |
+| Peligro | `#a80d27` con letra blanca | Octágono |
+| Error de la página | Hoja y filo de tinta | Eslabón roto |
+
+El rojo se guarda para lo que lastima. Un error de la página nunca es rojo: el alumno no hizo nada mal. Una respuesta equivocada tampoco: sigue siendo «Todavía no».
+
+**Proyector con la luz del salón prendida.** El negro del proyector se vuelve gris, y las escenas claras aguantan mejor que las oscuras. En Ajustes va «Luz del salón prendida» (`data-luz="prendida"`): quita transparencias, letra gris y trazos delgados, y en lo oscuro da un aro blanco al ayudante y al azul.
 
 ## Los tres botones
 
@@ -95,7 +136,7 @@ Una señal de vidrio sobre la escena: botón redondo de 56 px, ícono de 32, tra
 - Los objetos reales (vaso, gotero, piedra) no son ayudantes.
 - La flecha que dice hacia dónde es blanca con halo oscuro; en escena clara, `#12161d` con halo blanco. Se mece cinco veces y se queda quieta.
 
-**La línea del ojo** va del borde del botón a la **orilla** del instrumento, no a su centro. Punteada: `stroke-dasharray="0.1 9"`, blanca, 3.4 px. Al llegar, sin guiones y `#5fe3ab`. Debajo lleva otra igual, `#0a1220` a 55 %, de 7 px, para que se vea sobre cualquier fondo.
+**La línea del ojo** va del borde del botón a la **orilla** del instrumento, no a su centro. Punteada: `stroke-dasharray="0.1 9"`, blanca, 3.4 px. Al llegar, sin guiones y `#5fe3ab`. Debajo lleva otra igual, `#0a1220` a 55 %, de 7 px, para que se vea sobre cualquier fondo. En escena clara, punteada con `var(--v-flecha)` y debajo `var(--v-halo)`.
 
 ## Dónde van
 
@@ -177,15 +218,44 @@ Si una falla, la pieza no avanza, pero la revisión recorre las nueve y dice tod
 - **Práctica:** cada paso al empezar, mientras se arrastra y logrado. En la probeta, además, verter con 0, 3 y 37 mL.
 - El resultado de `revisaLugar` por paso y tamaño, y lo que no se pudo probar.
 
-## Falta por diseñar
+**La luz, sobre foto real** (`pruebas/revisar-luz.js`; el ejemplo de cómo se corre está en `probar-lugar.mjs`):
 
-Lo hace el chat de diseño. Mientras, no se inventa: mesa clara, lectura de cerca, ocular, portadas en escena clara, Guíame, preguntas, Cuaderno, Ajustes, avisos y errores, minijuegos, Tenochtitlan, página pública, ficha del maestro, reporte impreso y proyector con luz prendida. Por eso el muestrario todavía enseña Guíame en PC como franja al pie, y los botones dentro de las hojas, sin borde de luz.
+- **Letra:** 4.5 a 1, o 3 a 1 si es grande, contra lo peor que tenga atrás.
+- **Orilla en lo claro:** al menos 60 % del contorno llega a 3 a 1. **En lo oscuro,** 15 %: ahí lo que se busca es el ícono blanco.
+- **Con la luz del salón prendida:** letra 3 a 1 y orilla 2 a 1. Es un cálculo con 1000 lux de proyector y 250 de salón, no una medida en un salón.
+- Un solo vidrio por pantalla y ninguna crema.
+
+## Qué le falta a cada pantalla
+
+La columna dice lo particular; los lugares de siempre están en «Dónde van».
+
+| Pantalla | Vidrio | Qué falta |
+|---|---|---|
+| Portadas | el de su texto | Pasar las claras |
+| Mesa clara | claro | Regresar; quitar pestañas y menús que no se usan en el paso |
+| Lectura de cerca | la de hoy se queda | La lente va después de abrir la fábrica, y solo si se leen los tres brazos en un celular y la pesa roja se mueve dentro |
+| Ocular | oscuro | Quitar la tarjeta blanca; Regresar; el principal es negro |
+| Guíame | el de la pieza | Un paso a la vista, sin tapar lo que pide tocar |
+| Preguntas | hoja llena con borde, abajo en celular y a la izquierda en PC | No apagar la escena: ahí está la pista |
+| Cuaderno | claro, siempre | Quitar el recuadro azul del título; Regresar en vez de «Listo»; que «Borrar» pregunte antes |
+| Ajustes | hoja llena | Un solo azul, sin pastillas, y «Luz del salón prendida» |
+| Avisos | hoja llena | Ícono y qué hacer; hoy es una barra negra |
+| Errores | hoja llena, filo de tinta | «Reintentar»; nunca rojos |
+| Minijuegos | el de su texto | «Volver» a la izquierda, sin aro azul |
+| Tenochtitlan de día | claro | Quitar dos cajas de texto y marcar la orilla |
+| Página de Tenochtitlan | oscuro | Quitar el dorado y las pastillas |
+| Página pública | oscuro | Cambiar la de inicio, que sigue en crema |
+| Ficha del maestro y reporte | ninguno al imprimir | Inter y tinta; que el menú del navegador también imprima sin botones; renglón a mano para nombre y grupo |
+| Proyector con luz | lleno | Probarlo en un salón de verdad |
+
+El muestrario todavía enseña Guíame en PC como franja al pie, y los botones dentro de las hojas, sin borde de luz.
 
 ## Propuestas, por aprobar
 
-**No son regla hasta que Gato las apruebe** (F, 25 dic 2026).
+**No son regla hasta que Gato las apruebe** (F, 25 y 26 dic 2026).
 
 - **La predicción va con la pregunta.** En la misma pantalla donde se pregunta «¿qué crees que pase?» ya se puede contestar moviendo algo. Lo que el alumno puso se conserva al avanzar.
+- **La línea del ojo, ya lograda, lleva la oscura debajo también en escena clara.** Verde sobre blanco se pierde; es lo mismo que el filo del aro.
 - **Una imagen o un clip no se estira más de 1.3 veces.** A pantalla completa, los clips se graban en 960 × 1920 (vertical) y 1920 × 1080 (horizontal), y su imagen fija mide lo mismo.
 
 ## Para usarla
