@@ -41,6 +41,16 @@ F pasa primero en la fila de Chrome (la demo, 27 o 28 dic). Fábrica: límite 17
 
 **Para Blender, cuando se levante la pausa:** los dos topes metálicos junto a la aguja de la balanza se ven toscos de cerca (lo vio Gato).
 
+## Orden vigente (Gato, 25 dic, 22:00): abrir la fábrica
+
+Meta: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. D pasa primero en Chrome; turnos de menos de 10 min y una sola cosa; si algo falla, se corre solo ese paso; nada nuevo en las cinco piezas, solo arreglos; cada pieza se sube en cuanto pase y se avisa el commit.
+
+- a) **Dinamómetro:** 65 de 65 a 360, 433 y PC; G lo ve bien. Falta repetir 360 por el cambio de los nombres. **Prensa:** 118 de 119 (la falla era de la prueba); falta repetir 360 y que G vea las capturas. **Probeta-modelo:** en la fila. pH pasó completo en PC (39 de 39); termómetro, a medias por el tope; no detienen nada.
+- b) **Balanza:** C manda el commit cuando pase su turno (candidato 99d4b682). **Estereoscopio** (fb72d9de): cuando Gato lo apruebe.
+- c) Límites del kit: sin ver en Chrome. d) Molde en reposo y aguja de cerca: sin ver en Chrome.
+- Probeta-modelo, pendiente conocido: desde arriba la boca sale con picos; E tiene el arreglo de un renglón, sin ver. No detiene la unión.
+- Copia de unión: local, e5f0b5e0 (sin subir). Cadena de pruebas: `corto.sh` en la carpeta temporal.
+
 **Nombres sobre un botón (Gato, 25 dic):** primero se mueven a un lugar libre junto a su objeto; se esconden solo si no hay ninguno y salen al tocarlo; el del paso nunca se esconde. En el kit (1deb70fd), sin ver en Chrome; lo revisan `probar-nombres.mjs` (360×640 y 412×915) y el Guíame completo de pH, dinamómetro y prensa. La probeta se une sin «Mide 37 mL» ni «Ponte a prueba»: Gato aprobó que se construyan, no el resultado. Cuando las piezas pasen, se le avisa a Gato el commit exacto para jugarlas en su celular; la balanza no las detiene.
 
 **Avance:** la pila de las piezas ya trae la mesa 397944b5 y el kit de límites, SIN la balanza (se apartó en un commit aparte; al llegar el commit bueno de C se revierte ese y se une). Molde: en reposo ya no redibuja el 3D y las señales se calman a los 8 s, sin ver. Letra de 11 px: en ronda-4 ya no sale de 600 px en adelante; el hueco de 521 a 599 px se cerró en el kit (425255fb), sin ver.
