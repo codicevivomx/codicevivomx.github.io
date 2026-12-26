@@ -33,7 +33,7 @@ mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
 const srv = createServer((q, r) => {
   const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = u.startsWith("/balanza/") ? join(PAGINA, u.slice(9)) : /^\/(interfaz|pagina|biblioteca|interactivos)\//.test(u) ? join(SITIO, "..", u) : u.startsWith("/contenido/") ? join(SITIO, "..", "..", u) : join(SITIO, u);   // «¿Por qué?» lee sus textos de contenido/
+  const f = u.startsWith("/balanza/") ? join(PAGINA, u.slice(9)) : /^\/(interfaz|pagina|biblioteca)\//.test(u) ? join(SITIO, "..", u) : /^\/(contenido|plantilla)\//.test(u) ? join(SITIO, "..", "..", u) : join(SITIO, u);   // «¿Por qué?» lee sus textos de contenido/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 900000);
@@ -881,8 +881,8 @@ if (va("brazos")) for (const [AN, AL] of [[360, 800], [433, 872]].filter(([a]) =
 if (va("maestro")) for (const [AN, AL, CEL] of [[360, 800, true], [1366, 768, false]]) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: AN, height: AL, deviceScaleFactor: CEL ? 2 : 1, mobile: CEL });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/biblioteca/maestros/clase.html?pieza=balanza` }); await w(3500);
-  const m = JSON.parse(await evalua("JSON.stringify({ titulo: document.getElementById('f-titulo').textContent, ancho: document.documentElement.scrollWidth, alto: document.documentElement.scrollHeight })"));
-  anota(`ficha del maestro a ${AN}: abre y no se sale de lado`, /balanza/i.test(m.titulo) && m.ancho <= AN, m);
+  const m = JSON.parse(await evalua("JSON.stringify({ titulo: document.getElementById('f-titulo').textContent, ancho: document.documentElement.scrollWidth, alto: document.documentElement.scrollHeight, imagen: document.getElementById('f-imagen').naturalWidth })"));
+  anota(`ficha del maestro a ${AN}: abre con su imagen y no se sale de lado`, /balanza/i.test(m.titulo) && m.ancho <= AN && m.imagen > 0, m);
   for (let y = 0, n = 1; y < m.alto && n < 9; y += AL - 40, n++) { await evalua(`scrollTo(0, ${y})`); await w(250); await foto(`maestro-${AN}-${n}.png`); }
 }
 
