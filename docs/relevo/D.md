@@ -51,6 +51,11 @@ Meta: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. D pasa primero en 
 - Probeta-modelo, pendiente conocido: desde arriba la boca sale con picos; E tiene el arreglo de un renglón, sin ver. No detiene la unión.
 - Copia de unión: local, e5f0b5e0 (sin subir). Cadena de pruebas: `corto.sh` en la carpeta temporal.
 
+**G vio prensa y dinamómetro unidos: bien, puede subirse cuando pase el Guíame a 360.** Pendientes que no detienen la unión:
+- Regla 3: prensa a 360 en ligera, pasos 29 y 32, los números del dinamómetro no se leen y el paso pide leerlos (a 433 sí). Ver si lo corrige el reposo nítido de A; si no, decide Gato.
+- Prensa, paso 26: el aviso tapa el gancho unos 5 s; en el 36 tapa el vaso. «10 mL» y «20 mL» quedan juntos y lejos de su jeringa (26 y 37).
+- Prensa, pasos 9 y 15: la flecha señala madera, no el sello (lo ve G con las flechas del dinamómetro, pasos 5 y 15).
+
 **Blanco frío (`motores/blanco-frio`):** A dice que Gato lo aprobó; falta que Gato me lo confirme a mí. NO tomarlo todavía: A ajusta el contorno de la balanza y manda el commit final. Va en un solo commit, después de las cinco piezas y antes de las capturas finales. Al unir: conservar la línea «sal» de `balanza/muestras.js` de C y conectar la sombra (balanza «sol: SOL»; mechero «sol: SOL, piso: 0»).
 
 **Nombres sobre un botón (Gato, 25 dic):** primero se mueven a un lugar libre junto a su objeto; se esconden solo si no hay ninguno y salen al tocarlo; el del paso nunca se esconde. En el kit (1deb70fd), sin ver en Chrome; lo revisan `probar-nombres.mjs` (360×640 y 412×915) y el Guíame completo de pH, dinamómetro y prensa. La probeta se une sin «Mide 37 mL» ni «Ponte a prueba»: Gato aprobó que se construyan, no el resultado. Cuando las piezas pasen, se le avisa a Gato el commit exacto para jugarlas en su celular; la balanza no las detiene.
