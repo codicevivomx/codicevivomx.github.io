@@ -290,3 +290,26 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Detenido:** `docs/interfaz.md`, `plantilla/interfaz` 1.2.0 y la portada de Flama. Gato aprobó la guía (25 dic, 23:09), pero `guia-direccion-de-arte.md` y `guia-diseno-codigo.md` viven en el proyecto de claude.ai y este chat no puede leerlo. Se los pedí.
 - **Cambia lo de los clips:** solo se graba el de Flama. Los demás esperan a que Gato la vea en su celular. Turnos de menos de 4 minutos, al final de la fila, D primero. El vigilante quedó apagado; no se grabó ningún clip.
 - **E espera la 1.2.0** para la probeta: ojo de dos estados con su línea, asa de la liga con número (activa o no), cuatro flechas que se detienen a los 10 segundos y tres respuestas apiladas en celular.
+
+## 26 dic 2026, 01:10: guía, interfaz 1.2.1, «Cómo funciona» y la portada de Flama
+
+- **Vigente en `diseno/muestra`: `ed27fe57`.** Orden del 26 dic, 00:30, en cuatro puntos; la de las 01:25 la sustituye (abajo).
+- **1. Guía:** la parte A ya vive en `docs/interfaz.md`; es el único documento que manda.
+- **2. `plantilla/interfaz` 1.2.1** (`0218b073`, E avisado): ayudantes, borde de luz del azul y botones de las orillas claros en escena clara. Vista en Chrome a 360, 433, PC y proyector. Pruebas nuevas: `probar-lugar.mjs` (con Chrome) y `probar-contraste.mjs` (sin Chrome, 106 pares).
+- **3. Portada de Flama:** el umbral es la pared azul del cono, sin orilla dibujada (`laboratorio/umbral.js`, una imagen de 25 KB). El dedo ladea la flama; «Entrar a la flama» cruza y la práctica abre ya por dentro. **Espera el visto bueno de Gato en su celular. El clip no se grabó.** Las demás portadas no se tocaron.
+- **4. «Cómo funciona»:** sin flecha naranja; el asa de la liga lleva el número y una mano invita a bajar la piedra. `probar-dedo.mjs` pasa a 433 y a 360.
+- **5. Célula (lo encontró D):** en un equipo lento se quedaba en «Sigue cargando la célula…», porque la muestra tocaba «Empezar» antes de que el botón estuviera conectado. Con la carga retrasada 1.5 s, la versión de antes falla 2 de 2 y la nueva abre 2 de 2 (`probar-escondidos.mjs <salida> tarde`). D avisado.
+- **`probar-escondidos` en la PC:** las prácticas abren y cierran limpias. La única falla era una regla vieja que no contaba con la flama en vivo; ya se cambió, y falta repetir el recorrido completo.
+- **No se cumple todavía:** los clips de probeta, célula y canal siguen estirados 2.26 veces (la regla propuesta es 1.3); los botones dentro de hojas no llevan borde de luz y `.desliza.ahora` sigue azul (los ve el chat de escenas claras).
+- **Sin probar:** celular de verdad, Safari, 10 minutos de memoria.
+- **Archivos sin uso, para la lista de D (no se borró nada):** `muestra/clips/probeta-cel`, `probeta-pc` y `tlacuache` (`.mp4` y `.webp`), `muestra/fuentes/graba-probeta.mjs` y `anima-tlacuache.mjs`, `interactivos/entrar-celula/armado/parte-AAIVBOSP.js`. Si Gato aprueba el umbral, también `laboratorio/clips/flama-v.mp4` y `flama-h.mp4`.
+- **Cómo se sacó la imagen:** `laboratorio/graba.mjs` con `tam` a doble tamaño, y con ffmpeg se cambió el fondo del laboratorio por la sombra `#050a1c`, sin tocar flama, alfiler ni tubo.
+- **Siguiente:** con el sí de Gato, grabar el clip de Flama si todavía lo quiere, y pasar las otras tres portadas a su umbral.
+
+## 26 dic 2026, 01:25: orden nueva, portada de Flama primero y luego interfaz 1.3.0
+
+- **Portada de Flama:** las 12 imágenes (quieta, con el dedo y a la mitad de la entrada, a 360, 433, PC y proyector) se vieron completas y ya las tiene Gato. `probar-umbral.mjs` pasa en los cuatro tamaños. Falta que la apruebe en su celular. **El clip se graba solo después de ese sí.**
+- **Verla en la nube:** desde la raíz del repositorio, `git checkout ed27fe57`, `python3 -m http.server 8080` y abrir `/plantilla/muestra/index.html#laboratorio`, miniatura «Flama». Comando sin probar: esta PC no tiene Python.
+- **Interfaz 1.3.0, en preparación:** el ayudante sube su cuerpo a 90 % en escena clara (`--v-ayudante`), sin renombrar nada ni pegar el bloque 3. Contraste en verde, 114 pares.
+- **Detenido:** la orilla de sombra, «el texto manda», cuidado, peligro y error, «Luz del salón prendida» y `revisaLuz`. Llegan con la `luz.css` que rehace el chat de diseño sobre la 1.2.1, cuando Gato elija la orilla.
+- **Siguiente:** 1) con el sí de Gato, el clip de Flama; 2) con la nueva `luz.css`, completar la 1.3.0 y avisar el commit a C y E.
