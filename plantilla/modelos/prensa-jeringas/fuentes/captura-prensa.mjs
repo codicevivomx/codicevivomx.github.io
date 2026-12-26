@@ -397,6 +397,8 @@ if (va("leer")) for (const [a, h] of JSON.parse(process.env.ANCHOS || "[[360,800
     await al(idp); const marca = await leerN();
     const g = await T("guia()"), px = await T("pxPorN()"), vis = await T("aLaVista()"), giro = await evalua("document.querySelector('.kit-senal').style.getPropertyValue('--giro')");
     anota(`${a}: «${idp}»: las rayitas del dinamómetro se distinguen, el disco está a la vista y la flecha entra de lado`, g.id === idp && px / 10 >= 9 && vis.dentro && vis.libre && vis.flecha === true && marca > 0.2 && giro === "-90deg", { giro, g: g.id, px_por_rayita: +(px / 10).toFixed(1), marca, vis });
+    const borde = await T("bordeTubo()"), alt = await evalua("(() => { const q = document.querySelector('#alternativos summary').getBoundingClientRect(); return [Math.round(q.left), Math.round(q.right), Math.round(q.width), Math.round(q.height)]; })()");
+    anota(`${a}: «${idp}»: «Controles alternativos» queda fuera del tubo y no tapa la escala`, alt[2] > 0 && alt[3] >= 44 && alt[0] >= borde && alt[1] <= a, { boton: alt, tubo: borde });
     const r = await cdp("Page.captureScreenshot", { format: "png" }); writeFileSync(join(SALIDA, `leer-${a}-${idp}.png`), Buffer.from(r.result.data, "base64"));
   }
 }

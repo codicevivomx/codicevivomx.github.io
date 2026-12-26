@@ -1815,6 +1815,7 @@ const GANCHO = window.__prensa = {
   donde(n) { const o = escena.getObjectByName(n); if (!o) return null; const b = new THREE.Box3().setFromObject(o); return { visible: visibleDe(o), min: b.min.toArray().map((v) => +v.toFixed(4)), max: b.max.toArray().map((v) => +v.toFixed(4)) }; },
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
   pxPorN: () => { const p = DIN.tubo.getWorldPosition(V3()), y = yDisco(); return aPantalla(V3(p.x, y - M_POR_N, p.z)).y - aPantalla(V3(p.x, y, p.z)).y; },      // cuántos pixeles de la página mide 1 N de la escala
+  bordeTubo: () => Math.round(aPantalla(DIN.tubo.getWorldPosition(V3()).setY(yDisco()).addScaledVector(V3().setFromMatrixColumn(camara.matrixWorld, 0), 0.0133)).x),      // la orilla derecha del tubo del dinamómetro (0.0133 m: el radio de sus tapas)
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
