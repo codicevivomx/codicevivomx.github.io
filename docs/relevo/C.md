@@ -1,6 +1,20 @@
 # Relevo del carril C (24 dic 2026, tarde)
 
-## La fábrica antes (Gato, 25 dic, 22:00): manda sobre lo anterior
+## Balanza aprobada para unir y sal nueva (Gato, 25 dic, 22:55): encargo vigente
+
+- **Gato aprobó unir la balanza** (`conectar/balanza-tlahcuilo`, `f5587317`). Avisado a D, que todavía no la sube a ronda-4. `eb05c36f` no entra en esa unión: sin ver.
+- **El aspecto de la sal no está aprobado** y no detiene la unión.
+- **Primero, los números de los brazos:** `reposoNitido`, vista «Brazos» y `eb05c36f`, en un solo commit ya visto a 360 y 433. Sale del commit de ronda-4 que pase D.
+- **Después, la sal, en otra rama, meta 3 ene**, para que G la use en «La sal que ya no se ve». Literal:
+  1. «Un montoncito con altura y orilla irregular, con granos visibles y caída natural. Nada de óvalo parejo ni aro alrededor.»
+  2. «Regada: granos sueltos, más juntos al centro y más separados afuera, sin disco.»
+  3. «Que se distinga del fondo por su sombra y sus granos, no por un contorno.»
+  4. «Una sola sal, compartida con G. Pónganse de acuerdo en el archivo antes de empezar.»
+  5. «Tres niveles: en ligera, menos granos, pero la misma forma.»
+- Se le enseña a Gato el antes y después a tamaño real.
+- **Propuesto a G, sin respuesta todavía:** `plantilla/interactivos/balanza/sal.js` (sin tocar `kit/`), con la forma en seco y el dibujo por instancias. Mismo formato que su `granos.js` (`ef6226cb`): x, y, z, lado. Su movimiento al disolverse se queda en su archivo.
+
+## La fábrica antes (Gato, 25 dic, 22:00): sigue valiendo para la fila
 
 Metas: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. D pasa primero en la fila; luego lo que D necesita para unir (balanza de C, probeta de E, estereoscopio de B). Turnos de menos de 10 minutos y una sola cosa; si algo falla, se corre solo el paso que falló. «Nadie agrega nada nuevo a esas cinco piezas. Solo arreglos.» La balanza entra «cuando pase a 390».
 
