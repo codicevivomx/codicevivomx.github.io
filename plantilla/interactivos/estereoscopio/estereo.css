@@ -1,5 +1,8 @@
 /* estereoscópico: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
 .ficha::before { content: "Parte del estereoscópico"; }
+/* las cinco pestañas caben enteras en celular («Luces» salía cortada a 360) */
+@media (max-width: 440px) { .vistas button { padding: 0 9px; } }
+@media (max-width: 380px) { .vistas { gap: 2px; } .vistas button { padding: 0 4px; } }
 
 /* por los oculares se ven dos círculos (uno por ojo): el campo es ancho, no redondo */
 .e-campo { width: min(94vw, calc((58vh - 146px) * 1.45)); aspect-ratio: 16 / 11; border-radius: 22px; background: #050506; }
@@ -55,3 +58,8 @@
   .e-lupa button { width: 52px; height: 52px; font-size: 24px; }
   .e-credito { font-size: 16px; }
 }
+/* la tarjeta de un paso que se contesta, vista por los oculares: bajo el campo, sin taparlo */
+.e-mandos > .pasos.en-ocular { inset: 8px 8px auto; width: auto; max-height: calc(100% - 16px); overflow-y: auto; z-index: 6; }
+#ocular-pista[hidden] { display: none; }   /* cuando la tarjeta ya trae el texto */
+/* la tarjeta es clara aunque esté dentro de los oculares: sus botones llevan letra oscura */
+.ocular .pasos.en-ocular:not([data-tlamatini]) .paso-acciones .boton { background: #fff; color: var(--tinta); border-color: var(--linea); }

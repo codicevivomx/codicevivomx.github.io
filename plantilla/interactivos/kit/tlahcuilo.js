@@ -43,6 +43,7 @@ export const PINTURAS = {
 export const NIVELES_T = ["ligera", "alta", "deluxe"];
 // Subida sola a deluxe (§4): el equipo debe pasar el filtro y, ya en alta, sobrarle tiempo en cada cuadro 2 s seguidos.
 // En deluxe, si la mediana de 2 s no llega a 50 cuadros por segundo, baja a alta y recuerda el techo.
+const SOBRA_TOPE_MS = 22;                             // pantalla de 144: con el tope de 60 los cuadros caen a 14 y 21 ms, y va bien
 const SOBRA_MS = 18.5, SOBRA_SEGUIDOS_MS = 2000, DELUXE_MS = 20, PAUSA_MS = 250;
 const TRANSICION_MS = 300, TECHO_DIAS = 7, CLAVE_TECHO = "cv-tlahcuilo-techo", TOLERANCIA = 1e-4;
 
@@ -101,7 +102,7 @@ export function crearTlahcuilo(op) {
     /** @type {{ t: number, que: string, nivel?: string, razon?: string, ms?: number }[]} */
     historia: [],
     eleccion: "auto",
-    empezar, poner, elegir, cuadro, faltan, techo, soltar, contextoPerdido, contextoDevuelto, dibujar, luz,
+    empezar, poner, elegir, cuadro, faltan, techo, soltar, contextoPerdido, contextoDevuelto, dibujar, pintarZona, luz,
     /** coloca el cono de luz de deluxe según el estado de la luz (lo hace solo T.dibujar; la hoja dibuja con sus cámaras) */
     cono() { if (vestidos.deluxe?.cono) ponerCono(vestidos.deluxe); },
     /** vuelve a dibujar la sombra de la mesa con otro renderer (la hoja comparativa, antes de cada cuadro) */
@@ -316,7 +317,7 @@ export function crearTlahcuilo(op) {
 
   // ------------------------------------------------------------ dibujar (la pieza llama a esto en vez de renderer.render)
   /** @type {any} */
-  let pintor = null;
+  let pintor = null, pintorZona = /** @type {any} */ (null);
   /** @type {Record<string, any>} */
   const ajustesTinta = { ...TINTAS[TINTA_DELUXE] };      // la variante elegida: una letra en kit/tinta.js
   const estadoLuz = { prendida: false, intensidad: 1, abertura: 1 };
@@ -333,17 +334,24 @@ export function crearTlahcuilo(op) {
   }
   let tAntes = 0, rachaDesde = 0, largos = 0, ventana = /** @type {number[]} */ ([]);
   const bajarDeDeluxe = (/** @type {number} */ m) => { bajoDeDeluxe = true; guardarTecho("alta"); poner("alta", `deluxe lento (${m.toFixed(1)} ms por cuadro)`); };
+  // Con la calidad del kit, ella mide y dice cuándo: primero la nitidez y luego esto. También si deluxe se eligió a mano (lo elegido
+  // sigue guardado; el techo solo se recuerda en automático).
+  if (calidad?.aflojar) calidad.antesDeBajar = (/** @type {string} */ razon) => {
+    if (T.nivel !== "deluxe") return false;
+    bajoDeDeluxe = true; if (T.eleccion === "auto") guardarTecho("alta");
+    poner("alta", razon).catch(() => {}); return true;
+  };
   function vigilar(t) {
     const dt = t - tAntes; tAntes = t;
     // Un cuadro larguísimo suelto es una pausa (pestaña escondida, un tirón). Tres seguidos en deluxe ya no son pausa:
     // el equipo no puede con deluxe y sin esto nunca bajaría (la mediana solo cuenta cuadros de menos de PAUSA_MS).
-    if (dt > PAUSA_MS && !T.cambiando && T.nivel === "deluxe" && T.eleccion === "auto" && !document.hidden) { if (++largos >= 3) { largos = 0; rachaDesde = t; ventana = []; bajarDeDeluxe(dt); return; } }
+    if (!calidad?.aflojar && dt > PAUSA_MS && !T.cambiando && T.nivel === "deluxe" && T.eleccion === "auto" && !document.hidden) { if (++largos >= 3) { largos = 0; rachaDesde = t; ventana = []; bajarDeDeluxe(dt); return; } }
     else largos = 0;
     if (!(dt > 0) || dt > PAUSA_MS || T.cambiando) { rachaDesde = t; ventana = []; return; }      // pausa o cambio: se empieza a contar de nuevo
-    if (T.nivel === "alta" && !sobraMedido && T.eleccion === "auto" && !calidad?.forzada && !bajoDeDeluxe && equipoDeluxe()) {
-      if (dt > SOBRA_MS) rachaDesde = t;
+    if (T.nivel === "alta" && !sobraMedido && T.eleccion === "auto" && !calidad?.forzada && !bajoDeDeluxe && !calidad?.bajo && equipoDeluxe()) {
+      if (dt > (globalThis.__ritmo?.tope ? SOBRA_TOPE_MS : SOBRA_MS)) rachaDesde = t;
       else if (t - rachaDesde >= SOBRA_SEGUIDOS_MS) { sobraMedido = true; anota("le sobra", { nivel: "alta" }); subirSola(); }
-    } else if (T.nivel === "deluxe" && T.eleccion === "auto") {
+    } else if (!calidad?.aflojar && T.nivel === "deluxe" && T.eleccion === "auto") {
       ventana.push(dt);
       if (t - rachaDesde >= SOBRA_SEGUIDOS_MS) {
         const m = ventana.sort((a, b) => a - b)[ventana.length >> 1]; ventana = []; rachaDesde = t;
@@ -383,6 +391,11 @@ export function crearTlahcuilo(op) {
     if (conTinta) (pintor ||= crearTinta(renderer, { tinta, ...ajustesTinta, pulso: movimientoReducido() ? false : ajustesTinta.pulso ?? true })).dibujar(esc, cam);
     else renderer.render(esc, cam);
     vigilar(ahora());
+  }
+  /** Otra cámara sobre el mismo lienzo, en el cuadro y con el recorte que ya puso quien llama (kit/pieza/detalle.js): ni borra ni vuelve a hacer la sombra. */
+  function pintarZona(/** @type {any} */ cam, /** @type {number} */ lado) {
+    const D = vestidos.deluxe, conTinta = !!D?.perfil.tintaPantalla && (T.nivel === "deluxe" || transicion?.sale === D);
+    if (conTinta) (pintorZona ||= crearTinta(renderer, { tinta, ...ajustesTinta, pulso: false })).dibujar(escena, cam, lado); else renderer.render(escena, cam);
   }
   /** Prepara un nivel sin mostrarlo. deUnJalon: todo en este momento (el arranque); si no, por partes y sin estorbar. */
   function preparar(nivel, deUnJalon = false) {
@@ -527,7 +540,7 @@ export function crearTlahcuilo(op) {
     anota("soltó", { nivel });
     return true;
   }
-  T.terminar = () => { soltado = true; pendiente = null; if (transicion) cerrarTransicion(); sombraMesa?.soltar(); sombraMesa = null; };
+  T.terminar = () => { soltado = true; pendiente = null; if (transicion) cerrarTransicion(); sombraMesa?.soltar(); sombraMesa = null; pintorZona?.soltar(); pintorZona = null; };
   globalThis.__tlahcuilo = T;                    // para las pruebas (probar-tlahcuilo.mjs)
   return T;
 }

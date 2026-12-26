@@ -40,6 +40,41 @@ Para quitar otro motor: `--sin ollin:"por qué no aplica"`. Sin razón, el coman
 En los textos, `{lectura_N:2}` escribe ese número con dos decimales. Las condiciones se escriben como en Guíame: `lectura_N > 0 y quieto`.
 Con más detalle, cada conector (`kit/pieza/<motor>.js`) explica sus datos en su encabezado.
 
+## Práctica paso a paso (`"practica": "un_paso"`)
+
+Es la de la probeta: un paso a la vez, arriba y en grande. En prueba, solo en la copia del dinamómetro (`dinamometro-molde`), que sirve de ejemplo.
+En el `.js`: `conPractica()`, `conMarca()` si hay predicción sobre la escala y `conLectura()` si se lee.
+
+**Leer la escala.** El alumno pone el número en una cinta que gira con el dedo; nunca se le dice antes.
+
+```json
+{ "id": "lee_aluminio", "titulo": "¿Cuánto marca?", "texto": "Busca el disco rojo.", "vista": "cerca", "boton": "Eso marca",
+  "lee": { "control": "leo_N", "valor": "marca_N", "division": 0.1, "unidad": "N", "que": "el disco rojo", "guarda": "peso_aluminio", "vista_lejos": "escala" } }
+```
+
+- `control`: una variable con `min`, `max` y `nombre`, y en `tacto.json` un control `desliza` con muescas del tamaño de la división.
+- `division`: la rayita más chica. Vale la más cercana; si la aguja quedó entre dos, valen las dos.
+- `guarda`: con ese nombre se usa SU lectura en textos, predicciones, colección y cuaderno.
+- Si no coincide, su marca aparece en la escala junto a lo que de verdad marca. Desde la segunda vez, la marca se mueve con la cinta.
+- `propio.js` dice dónde está la escala: `enEscala(control, valor)` → `{ izq, der }`. Sirve vertical u horizontal.
+
+**La cámara se acerca a leer.** Una vista puede seguir a un número: `"sigue": { "con": "marca_N", "metros": [0, -0.02, 0] }`. Además, en todas las
+vistas el alumno se acerca con dos dedos, con la rueda o con dos toques.
+
+**Una parte, de cerca.** Para lo que se mueve tan poco que de lejos no se ve (una aguja, la curva del agua, un hilo de termómetro), `cuerpo.detalles` enseña
+en un círculo el modelo de verdad, con una segunda cámara y el mismo lienzo (`kit/pieza/detalle.js`):
+
+```json
+"detalles": { "aguja": { "mira": [0.1255, 0.108, -0.2422], "desde": [0.205, 0.108, -0.2247], "radio": 0.0104, "solo": "balanza" } }
+```
+
+`radio` es cuánto se ve alrededor de ese punto, en metros. La cámara va a la altura de lo que se lee: así no engaña la perspectiva. `propio.js` dice en qué lugar de la
+pantalla va (`TL().detalle("aguja", () => ({ x, y, r }))`) y dibuja el borde y los textos. Si `real` es falso, la pieza pone su dibujo: nunca queda un círculo vacío.
+
+**Lo que puede pasar.** `desvios` son pasos que solo salen si algo pasó; no alargan el camino de los demás. Un paso manda a uno con `"desvia"`
+(mientras se hace) o `"al_salir"`: `[{ "si": "abs(cero_mm) > 1", "ve_a": "quita_aluminio" }]`. El desvío termina con `"ve_a"`: otro desvío, un paso que se
+repite, o `"regresa"`.
+
 ## Un solo momento
 
 Cuando algo pasa (la piedra toca el agua, topa con el fondo), se avisa **una vez**: qué, dónde, con qué fuerza y cuándo. Todos los motores lo reciben en
@@ -85,7 +120,8 @@ En el `.js`: `conMinijuegos({ "mi-juego": () => import("./mini/mi-juego.js") })`
 
 ## Lo que todavía no hace
 
-- La cámara es fija: sin girar ni acercar.
+- Girar la mesa. Acercarse sí se puede, con `un_paso`.
+- Con `un_paso`, los extras opcionales: «Conocer», tabla, resumen y «Ponte a prueba».
 - El comando solo conecta el módulo de fuerzas de Ollin. Para otro, cambia en el `.js` de la pieza lo que va en `conOllin`:
 
 | Tema | `modulos` | `calibracion` |

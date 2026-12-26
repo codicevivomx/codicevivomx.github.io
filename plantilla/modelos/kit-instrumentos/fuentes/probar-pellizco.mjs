@@ -1,5 +1,5 @@
 // probar-pellizco.mjs — en cel, acercarse con dos dedos se dibuja al momento, sin esperar otro cuadro (25 dic; lo halló C en la balanza: la cámara se movía y la pantalla no),
-// y «¿Por qué…?» se esconde mientras se ve «Soltar».
+// y «¿Por qué…?» se esconde mientras se ve «Soltar». De cerca, el renglón gris de ayuda no queda sobre la pieza y vuelve con «Ver todo»; y solo una vista se ve elegida (lo vio G).
 // uso, con turno: node probar-pellizco.mjs [carpeta de capturas] [raíz plantilla/interactivos]     PIEZAS=balanza,ph (puertos desde 8260)
 import { arrancar } from "./probador.mjs";
 import { mkdirSync } from "node:fs";
@@ -21,6 +21,13 @@ for (const pieza of PIEZAS) { const A = await arrancar({ raiz: RAIZ, salida: SAL
     const f2 = await pinta(), d2 = await D(); await A.foto(`${pieza}-dedos.png`); await A.cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await A.w(500);
     if (Math.abs(d2 / d1 - 1) < 0.03) console.log(`   -- el pellizco no acercó (${d0.toFixed(3)} → ${d2.toFixed(3)}): aquí no se puede medir`);
     else ok(f2 !== f1, `lo que se acercó se dibujó con los dedos puestos (${d1.toFixed(3)} → ${d2.toFixed(3)} m${quieta ? "" : "; ojo: la escena se mueve sola, no prueba nada"})`);
+    const PISTA = "(() => { const p = document.getElementById('pista'); return !!p && !!p.textContent.trim() && p.checkVisibility({ visibilityProperty: true }); })()", TODO = '.vistas button[data-vista="completa"]';
+    if (Math.abs(d2 / d1 - 1) >= 0.09) { ok(!(await A.evalua(PISTA)), "de cerca, el renglón de ayuda no queda sobre la pieza");
+      if (await A.evalua(`!!document.querySelector('${TODO}')`)) { await A.evalua(`(document.querySelector('${TODO}').click(), true)`); await A.w(1200); ok(!(await A.evalua("!!document.querySelector('.escena[data-cerca]')")), "y con «Ver todo» puede volver"); } }
+    const fondo = await A.evalua(`(() => { const t = document.querySelector('${TODO}'), o = [...document.querySelectorAll('.vistas button:not([data-vista="completa"])')].find((b) => b.checkVisibility()); if (!t || !o || !t.checkVisibility()) return null;
+      const g = (e) => getComputedStyle(e).backgroundColor, antes = [t, o].map((b) => b.getAttribute("aria-pressed")); for (const b of [t, o]) b.style.transition = "none"; t.setAttribute("aria-pressed", "false"); o.setAttribute("aria-pressed", "true"); const r = { todo: g(t), elegida: g(o) };
+      [t, o].forEach((b, i) => antes[i] === null ? b.removeAttribute("aria-pressed") : b.setAttribute("aria-pressed", antes[i])); return r; })()`);
+    if (fondo) ok(fondo.todo !== fondo.elegida, `con otra vista, «Ver todo» no parece elegida ${JSON.stringify(fondo)}`);
     const s = await A.evalua(`(() => { const b = document.querySelector(".maitl-soltar"), p = document.querySelector(".cv-porque"); if (!b || !p) return null; const h = b.hidden, v = () => getComputedStyle(p).visibility; b.hidden = true; const sin = v(); b.hidden = false; const con = v(); b.hidden = h; return { sin, con }; })()`);
     if (s) ok(s.sin === "visible" && s.con === "hidden", `«¿Por qué…?» se esconde solo con «Soltar» ${JSON.stringify(s)}`); else console.log("   -- no tiene los dos botones");
   } catch (e) { ok(false, `${pieza}: ${/** @type {any} */ (e).message.slice(0, 200)}`); }

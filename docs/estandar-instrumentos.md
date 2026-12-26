@@ -171,6 +171,17 @@ Lo que falla solo en un celular no se ve en la PC ni en la consola. Todo instrum
   `.catch(() => {})` callado, salvo donde hay un respaldo que sí funciona (sonidos sintetizados).
 - **Arranque** (`kit/arranque.js`, script normal y primero en la página): avisa aunque los módulos no carguen o el
   navegador sea viejo, y rellena lo que falta en celulares de hace unos años (`roundRect`, `Array.at`).
+- **Límites para celular** (Gato, 25 dic). Los da el kit; la pieza solo cumple lo suyo:
+  - 60 cuadros por segundo como tope aunque la pantalla pida 120 o 144, y 30 para fondos y adornos (`__ritmo.adorno(f)`
+    en vez de `requestAnimationFrame(f)`). El movimiento va por tiempo, nunca por cuadro.
+  - Si nada cambia, no se dibuja. Se revisa con `probar-ritmo.mjs <salida> quieto`.
+  - Con menos de 45 por 2 segundos baja sola la nitidez y luego la calidad, sin aviso, y no vuelve a subir. Una pieza que
+    calcula sus puntos por su cuenta los multiplica por `calidad.escala`; si no, no puede bajar.
+  - `?medir` enseña cuadros por segundo y en qué parte vas; una página larga lo dice con `window.__parte()`.
+- **Lo que no se ve no dibuja** (25 dic, `kit/arranque.js`): dentro de un marco escondido, transparente o fuera de la
+  pantalla, la pieza se detiene y se calla; al verse, sigue. Recién abierta tiene 40 cuadros lentos para armar su primera
+  imagen. Al quitar el marco suelta la tarjeta gráfica. Quien necesite saberlo escucha `vista` (`detail.seVe`) en
+  `window`. La página que la contiene no pone más de un marco con pieza a la vez. Prueba: `probar-ritmo.mjs`.
 - **Lienzos 2D seguros** (`kit/lienzo-seguro.js`). Formas seguras:
   - las mezclas que leen lo ya pintado (`lighten`, `multiply`, `screen`, `difference`, `soft-light`…) solo en
     lienzos «blandos» (`lienzoBlando`: se pintan en el procesador, igual en todos los cel) o con modo seguro de
