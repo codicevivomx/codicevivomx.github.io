@@ -7,8 +7,8 @@
 import * as THREE from "three";
 
 const VS = /* glsl */ `
-varying vec2 vUv;
-void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+varying vec2 vUvLienzo;
+void main() { vUvLienzo = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 const FS = /* glsl */ `
 uniform sampler2D tColor, tProf;
 uniform vec2 uPx;                 // 1 / tamaño de la textura
@@ -16,7 +16,9 @@ uniform vec3 uTinta;
 uniform float uCerca, uLejos, uOrto, uAltoMundo, uGrosor, uTope, uMin, uPulso, uArista, uSinMoleteado;
 uniform vec2 uAristaLejos, uPulsoLejos;      // metros por pixel entre los que la arista (y el pulso) se apagan al alejarse
 uniform mat4 uInvProy, uVistaMundo;
-varying vec2 vUv;
+uniform float uFina;              // 2: la escena viene al doble y cada pixel promedia 4 (pantallas de un punto por pixel); 1: como siempre
+varying vec2 vUvLienzo;
+vec2 vUv;                         // dónde se está leyendo: el centro de uno de esos puntos
 float azar(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float ruido(vec3 p) {
   vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -28,8 +30,9 @@ float prof(vec2 uv) { return texture2D(tProf, uv).x; }
 float zDe(float d) { return uOrto > 0.5 ? mix(uCerca, uLejos, d) : uCerca * uLejos / (uLejos - d * (uLejos - uCerca)); }
 float pendiente(float z) { return uOrto > 0.5 ? uLejos - uCerca : z * z * (uLejos - uCerca) / (uCerca * uLejos); }
 // qué tanto se quiebra la profundidad a lo largo de una dirección, a r pixeles: 0 sobre una cara plana
-float quiebre(float dc, vec2 dir, float r) { return abs(prof(vUv + dir * r * uPx) + prof(vUv - dir * r * uPx) - 2.0 * dc); }
-void main() {
+// a pixeles enteros: a medio pixel, un lado se redondea distinto del otro y un plano visto de canto parece tener bordes (puntos sueltos)
+float quiebre(float dc, vec2 dir, float r) { dir = floor(dir * r + 0.5) / r; return abs(prof(vUv + dir * r * uPx) + prof(vUv - dir * r * uPx) - 2.0 * dc); }
+vec4 entintar() {
   vec4 c = texture2D(tColor, vUv);
   float dc = prof(vUv), alto = 1.0 / uPx.y, tope = max(uMin, 0.5 * uTope * alto);
   // el grosor lo decide lo más cercano de la zona: la línea mide lo mismo por dentro y por fuera de la silueta
@@ -53,8 +56,14 @@ void main() {
   float moleteado = step(0.9, c.a) * (1.0 - step(0.995, c.a));
   t *= 1.0 - moleteado * uSinMoleteado;
   float a = c.a > 0.9 ? 1.0 : c.a;
-  gl_FragColor = vec4(c.rgb * (1.0 - t) + uTinta * t, a * (1.0 - t) + t);
-  #include <colorspace_fragment>
+  return linearToOutputTexel(vec4(c.rgb * (1.0 - t) + uTinta * t, a * (1.0 - t) + t));      // ya como se ve: así promedia el lienzo
+}
+void main() {
+  vUv = vUvLienzo;
+  if (uFina < 1.5) { gl_FragColor = entintar(); return; }
+  vec4 s = vec4(0.0);
+  for (int i = 0; i < 4; i++) { vUv = vUvLienzo + (vec2(mod(float(i), 2.0), floor(float(i) * 0.5)) - 0.5) * uPx; s += entintar(); }
+  gl_FragColor = s * 0.25;
 }`;
 
 // ---- La tinta de deluxe se elige AQUÍ, en una sola línea (23 dic). Las variantes son las de la hoja que vio Gato
@@ -72,7 +81,8 @@ export const TINTA_DELUXE = "c";      // ← cambia esta letra (antes | a | b | 
 
 /**
  * @param {any} renderer · @param {{ tinta: { value: any }, grosor?: number, tope?: number, pulso?: boolean | number, muestras?: number,
- *   arista?: number, aristaLejos?: number[], pulsoLejos?: number[], sinMoleteado?: boolean }} op
+ *   arista?: number, aristaLejos?: number[], pulsoLejos?: number[], sinMoleteado?: boolean, fina?: boolean }} op
+ *   fina: false apaga el doble detalle en pantallas de un punto por pixel (para comparar)
  *   arista: fuerza de las aristas interiores (0–1) · aristaLejos y pulsoLejos: [desde, hasta] en metros por pixel · sinMoleteado: el relieve moleteado sin tinta
  *   tinta: el color compartido de Tlahcuilo · grosor: de la silueta, en metros · tope: fracción del alto de la vista
  */
@@ -86,15 +96,19 @@ export function crearTinta(renderer, op) {
       uCerca: { value: 0.01 }, uLejos: { value: 100 }, uOrto: { value: 0 }, uAltoMundo: { value: 1 },
       uGrosor: { value: op.grosor ?? 0.0009 }, uTope: { value: op.tope ?? 0.0034 }, uMin: { value: 0.75 }, uPulso: { value: op.pulso === false ? 0 : typeof op.pulso === "number" ? op.pulso : 1 },
       uArista: { value: op.arista ?? 0.75 }, uAristaLejos: { value: new THREE.Vector2(...(op.aristaLejos ?? [1e3, 2e3])) }, uPulsoLejos: { value: new THREE.Vector2(...(op.pulsoLejos ?? [1e3, 2e3])) },
-      uSinMoleteado: { value: op.sinMoleteado ? 1 : 0 },
+      uSinMoleteado: { value: op.sinMoleteado ? 1 : 0 }, uFina: { value: 1 },
       uInvProy: { value: new THREE.Matrix4() }, uVistaMundo: { value: new THREE.Matrix4() } },
   });
   const lienzo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material), camPlana = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   lienzo.frustumCulled = false;
-  function textura(w, h) {
+  // En PC y proyector (un punto por pixel) la tinta se decidía con una sola profundidad por pixel y la línea salía dentada o a puntos.
+  // Ahí la escena se dibuja al doble y se promedia, como ya pasa en un celular. Si la calidad automática bajó la nitidez, no: sería gastar lo que quiso ahorrar.
+  const TOPE_FINA = 9e6;            // pixeles: 1920 × 1080 al doble cabe; 4K no lo necesita
+  const escala = (w, h) => (op.fina !== false && typeof devicePixelRatio === "number" && devicePixelRatio < 1.5 && renderer.getPixelRatio() >= Math.min(1, devicePixelRatio) - 0.01 && w * h * 4 <= TOPE_FINA ? 2 : 1);
+  function textura(w, h, fina) {
     if (rt && rt.width === w && rt.height === h) return rt;
     rt?.dispose();
-    rt = new THREE.WebGLRenderTarget(w, h, { samples: op.muestras ?? 4, depthTexture: new THREE.DepthTexture(w, h, THREE.FloatType), colorSpace: THREE.SRGBColorSpace }); rt.texture.name = "pantalla";      // de aquí sale la imagen final: lo lee vidrioSobreVacio (kit/npr.js)
+    rt = new THREE.WebGLRenderTarget(w, h, { samples: fina ? 0 : op.muestras ?? 4, depthTexture: new THREE.DepthTexture(w, h, THREE.FloatType), colorSpace: THREE.SRGBColorSpace }); rt.texture.name = "pantalla";      // de aquí sale la imagen final: lo lee vidrioSobreVacio (kit/npr.js)
     return rt;
   }
   return {
@@ -102,9 +116,9 @@ export function crearTinta(renderer, op) {
     /** Dibuja la escena con su tinta en el lienzo del renderer. */
     dibujar(escena, camara) {
       renderer.getDrawingBufferSize(tam);
-      const t = textura(Math.max(1, tam.x), Math.max(1, tam.y)), u = material.uniforms, antes = renderer.getRenderTarget();
+      const k = escala(tam.x, tam.y), t = textura(Math.max(1, tam.x * k), Math.max(1, tam.y * k), k > 1), u = material.uniforms, antes = renderer.getRenderTarget();
       renderer.setRenderTarget(t); renderer.clear(); renderer.render(escena, camara);
-      u.tColor.value = t.texture; u.tProf.value = t.depthTexture; u.uPx.value.set(1 / t.width, 1 / t.height);
+      u.tColor.value = t.texture; u.tProf.value = t.depthTexture; u.uPx.value.set(1 / t.width, 1 / t.height); u.uFina.value = k;
       u.uCerca.value = camara.near; u.uLejos.value = camara.far; u.uOrto.value = camara.isOrthographicCamera ? 1 : 0;
       u.uAltoMundo.value = camara.isOrthographicCamera ? (camara.top - camara.bottom) / camara.zoom : 2 * Math.tan(camara.fov * Math.PI / 360) / camara.zoom;
       u.uInvProy.value.copy(camara.projectionMatrixInverse); u.uVistaMundo.value.copy(camara.matrixWorld);
