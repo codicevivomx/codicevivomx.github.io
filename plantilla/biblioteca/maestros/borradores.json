@@ -431,15 +431,15 @@
       } },
     "separacion-de-mezclas": { "duracion": "50 min (una sesión).",
       "usos": [
-        { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno maneja el equipo; el grupo decide qué método toca y en qué orden. Ideal antes de la práctica real." },
-        { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno maneja el equipo y otro anota masas y observaciones; cambian a la mitad." },
+        { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno maneja el equipo; el grupo decide qué método toca." },
+        { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno maneja y otro anota las masas; cambian a la mitad." },
         { "modo": "Celular personal, opcional", "texto": "Solo si el maestro lo programa y lo guía." }
       ],
       "actividad": [
         "(5 min) Pregunta inicial: si se revuelven arena y sal, ¿cómo se recupera cada una?",
-        "(10 min) «Guíame» con el maestro: partes del equipo y qué propiedad aprovecha cada método. El grupo dice qué sigue.",
+        "(10 min) «Guíame» con el maestro: partes del equipo y para qué sirve cada método. El grupo dice qué sigue.",
         "(20 min) Pasan 4, un paso cada uno (4 min): disolver, filtrar, evaporar y pesar la sal recuperada. El grupo decide el paso que sigue y anota las masas.",
-        "(10 min) Cada quien calcula cuánta sal falta y el grupo explica dónde se perdió. Si trabajaron en equipos, comparan sus resultados.",
+        "(10 min) Cada quien calcula cuánta sal falta y el grupo explica dónde se perdió.",
         "(5 min) Puesta en común: mezcla homogénea o heterogénea y qué método sirve para cada una."
       ],
       "logros": {
@@ -500,8 +500,8 @@
       } },
     "tabla-periodica": { "duracion": "50 min (una sesión).",
       "usos": [
-        { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno arma un átomo o recorre la tabla; antes, el grupo predice hacia dónde aumenta la propiedad." },
-        { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno arma el átomo y otro dice grupo, periodo y electrones de valencia; cambian en cada elemento." },
+        { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno arma un átomo o recorre la tabla; el grupo predice." },
+        { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno arma el átomo y otro lo ubica en la tabla; cambian." },
         { "modo": "Celular personal, opcional", "texto": "Solo si el maestro lo programa y lo guía." }
       ],
       "actividad": [

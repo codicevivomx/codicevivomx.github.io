@@ -47,7 +47,7 @@ revisa(Object.keys(cla.fichas).join() === listos.map((p) => p.id).join() && list
     if (!pasan && k !== "biologia-bio-2") mal.push(k + ": no dice cuántos pasan");
     if (/celular|\bcel\b/i.test(JSON.stringify([d.actividad, d.evidencia, d.logros]))) mal.push(k + ": pide celular"); }
   revisa(mal.length === 0, "clases de 25 min: los turnos caben en su tiempo, dicen cuántos pasan, el grupo siempre hace algo y nadie necesita celular" + (mal.length ? ": " + mal.join(" | ") : "")); }
-revisa(/un proyector con computadora e internet<span id="f-usb" hidden> \(o su versión en USB[\s\S]*tiempo sugerido, por probar en clase/.test(readFileSync(join(BIBLIO, "maestros", "clase.html"), "utf8")), "la ficha dice que necesita internet, que el microscopio tiene versión en USB y que los minutos por alumno son un tiempo sugerido");
+revisa(/proyector, computadora e internet<span id="f-usb" hidden> \(o su USB, en Windows\)[\s\S]*tiempo sugerido, por probar en clase/.test(readFileSync(join(BIBLIO, "maestros", "clase.html"), "utf8")), "la ficha dice que necesita internet, que el microscopio tiene versión en USB y que los minutos por alumno son un tiempo sugerido");
 revisa(cla.lema === "No sustituye al laboratorio, lo aprovecha mejor.", "el lema del laboratorio real");
 // enlaces por nivel (docs/carriles/B.md, anotado por A): «niveles» = preguntas de «Ponte a prueba» por nivel, como en el archivo de datos
 { const datosDe = (p) => { const dir = join(REPO, p.ruta); return readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8"))).find((j) => j.prueba?.preguntas && j.niveles); };

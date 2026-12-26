@@ -1,5 +1,5 @@
 // hojas.mjs — ¿Cada ficha cabe en UNA hoja carta? Las de 25 min (clase.json), los borradores de 50 min (borradores.json) y la del
-// microscopio. Rápida (cerca de 1 min): se corre después de cambiar cualquier texto de una ficha. Dice cuánto espacio sobra en la hoja.
+// microscopio. Rápida (cerca de 1 min): se corre después de cambiar cualquier texto de una ficha. Dice cuánto espacio sobra en la hoja y pide 14 px de aire.
 //     node plantilla/biblioteca/pruebas/hojas.mjs [carpeta para los PDF]      (con turno: abre Chrome)
 import { createServer } from "node:http";
 import { mkdirSync, readFile, readFileSync, writeFileSync } from "node:fs";
@@ -34,19 +34,20 @@ ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (pend.h
 const cdp = (method, params = {}) => new Promise((r) => { pend.set(++n, r); ws.send(JSON.stringify({ id: n, method, params })); });
 const js = async (e) => (await cdp("Runtime.evaluate", { expression: e, awaitPromise: true, returnByValue: true })).result.result.value;
 await cdp("Page.enable"); await cdp("Emulation.setEmulatedMedia", { media: "print" });
-const mm = 96 / 25.4, mal = [];
+// la dirección publicada es más larga que la de localhost y puede ocupar un renglón más (12 px): se pide ese aire
+const mm = 96 / 25.4, mal = [], AIRE = 14;
 for (const [tipo, id, url, mv, mh] of FICHAS) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: Math.floor((215.9 - 2 * mh) * mm), height: 500, deviceScaleFactor: 1, mobile: false });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/plantilla/biblioteca/maestros/${url}` });
   let lista = false;
-  for (let i = 0; i < 80 && !lista; i++) { lista = await js(`location.href.endsWith(${JSON.stringify(url)}) && 'lista' in document.documentElement.dataset && document.fonts.status === 'loaded' && [...document.images].every((i) => i.hidden || i.complete)`); if (!lista) await w(80); }
+  for (let i = 0; i < 80 && !lista; i++) { lista = await js(`location.href.endsWith(${JSON.stringify(url)}) && document.querySelector('#f-logros li') && document.fonts.status === 'loaded' && [...document.images].every((i) => i.hidden || i.complete)`); if (!lista) await w(80); }
   const sobra = Math.round((279.4 - 2 * mv) * mm - await js("document.body.getBoundingClientRect().height"));
   const pdf = Buffer.from((await cdp("Page.printToPDF", { preferCSSPageSize: true, printBackground: true })).result.data, "base64");
   const hojas = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length, titulo = await js("document.querySelector('#f-titulo').textContent");
   if (SALIDA) writeFileSync(join(SALIDA, `${tipo}-${id}.pdf`), pdf);
-  const bien = lista && hojas === 1 && !titulo.startsWith("No se pudo");
+  const bien = lista && hojas === 1 && sobra >= AIRE && !titulo.startsWith("No se pudo");
   if (!bien) mal.push(`${tipo} ${id}`);
   console.log(`${bien ? "  ok  " : "  FALLA  "}${tipo} · ${id}: ${hojas} hoja(s), ${sobra < 0 ? "faltan" : "sobran"} unos ${Math.abs(sobra)} px${lista ? "" : " (no cargó)"}`);
 }
-console.log(mal.length ? `\n${mal.length} no caben en una hoja: ${mal.join(", ")}` : `\nTodo bien: las ${FICHAS.length} fichas caben en una hoja carta`);
+console.log(mal.length ? `\n${mal.length} no caben con aire en una hoja: ${mal.join(", ")}` : `\nTodo bien: las ${FICHAS.length} fichas caben en una hoja carta`);
 ch.kill(); srv.close(); process.exit(mal.length ? 1 : 0);

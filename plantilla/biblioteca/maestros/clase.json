@@ -124,7 +124,7 @@
       },
       "revisar": [
         "El árbol de consulta está simplificado y sus fuentes no se han revisado.",
-        "Las fotos son de especies parecidas (Wikimedia): pueden cambiarse por propias.",
+        "Las fotos son de especies parecidas (Wikimedia).",
         "Otros casos difíciles, además de la euglena."
       ] },
     "biologia-bio-9": { "duracion": "25 min, antes de la práctica con el microscopio.",
@@ -165,9 +165,9 @@
         ]
       },
       "revisar": [
-        "El brote es un modelo simplificado, no una predicción real: hay que decirlo en clase.",
+        "El brote es un modelo, no una predicción real: decirlo en clase.",
         "Tamaños, riesgos y beneficios: solo con fuente de la Secretaría de Salud o de la OMS.",
-        "Puede tocar creencias de las familias: revisarlo con el maestro antes."
+        "Puede tocar creencias de las familias: revisarlo antes."
       ]
     },
     "termometro": { "duracion": "25 min, antes de la práctica en el laboratorio.",
@@ -233,8 +233,8 @@
       "preguntas": [
         "¿Qué mide el dinamómetro y qué mide la balanza?",
         "Si sin nada colgado marca 0.1 N, ¿cómo salen todas las lecturas?",
-        "Los tres cilindros son del mismo tamaño. ¿Por qué no pesan lo mismo?",
-        "En la Luna, ¿cuál de los dos aparatos marcaría distinto con el mismo cilindro?"
+        "¿Por qué tres cilindros iguales de tamaño no pesan lo mismo?",
+        "En la Luna, ¿cuál de los dos marcaría distinto?"
       ],
       "evidencia": [
         "La tabla con el peso (N), la masa (g) y el peso ÷ masa (N/kg) de dos objetos.",
@@ -252,7 +252,7 @@
       },
       "revisar": [
         "Las masas de los cilindros (66.3, 192.9 y 207.1 g) salen de un tamaño estimado.",
-        "Si el dinamómetro de la escuela es de 5 N y si su raya de 500 g coincide con 5 N o con 4.9 N.",
+        "Si el de la escuela es de 5 N y si su raya de 500 g cae en 5 N o en 4.9 N.",
         "Que cubra «Unidades y medidas» es propuesta nuestra."
       ] },
     "prensa-hidraulica": { "duracion": "25 min, antes de la práctica en el laboratorio.",
@@ -430,7 +430,7 @@
       ],
       "actividad": [
         "(3 min) Pregunta inicial: ¿por qué la flama de la estufa es azul y la de una vela, amarilla?",
-        "(7 min) «Guíame» con el maestro hasta encender: prepararse, revisar la manguera, cerrar el collarín, el cerillo primero y luego el gas. El grupo dice qué sigue.",
+        "(7 min) «Guíame» con el maestro hasta encender: prepararse, revisar la manguera, cerrar el collarín, primero el cerillo y luego el gas. El grupo dice qué sigue.",
         "(9 min) El maestro abre el collarín hasta la flama azul. Pasan 2 (3 min cada uno): uno busca el punto más caliente, arriba del cono interno; otro apaga cerrando el gas y espera a que se enfríe. El grupo vigila la seguridad y dibuja las dos flamas.",
         "(3 min) «Ponte a prueba»: el grupo decide el orden para encender y cuál flama calienta más.",
         "(3 min) Cierre: la flama es una combustión, una reacción que desprende calor. ¿Qué entra y qué sale?"
@@ -442,7 +442,7 @@
       ],
       "preguntas": [
         "¿Por qué se prende el cerillo antes de abrir el gas?",
-        "¿Qué cambia al abrir el collarín y por qué la flama se pone azul?",
+        "¿Por qué la flama se pone azul al abrir el collarín?",
         "¿Dónde está el punto más caliente de la flama?"
       ],
       "evidencia": [
@@ -468,8 +468,8 @@
     "separacion-de-mezclas": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 7, "prepa": 9, "examen": 11 },
       "usos": [
-        { "modo": "Proyector, por turnos", "texto": "El maestro arma la mezcla y el grupo decide si es homogénea o heterogénea." },
-        { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno filtra y evapora; otro lee el paso y vigila los errores. Cambian a la mitad." }
+        { "modo": "Proyector, por turnos", "texto": "El maestro arma la mezcla y el grupo la clasifica." },
+        { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno filtra y evapora; otro vigila los errores. Cambian." }
       ],
       "actividad": [
         "(3 min) Pregunta inicial: revolviste arena y sal en agua; ¿cómo recuperas cada una?",
@@ -484,7 +484,7 @@
         "Pesar la sal recuperada y anotar por qué no salen los 10 g completos."
       ],
       "preguntas": [
-        "Lo que pasó por el papel, ¿es una mezcla homogénea o heterogénea?",
+        "Lo que pasó por el papel, ¿es homogéneo?",
         "¿Por qué la arena se queda en el papel y la sal pasa?",
         "¿Por qué no se recuperan los 10 g completos de sal?"
       ],

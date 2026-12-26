@@ -51,7 +51,8 @@ try {
     if (p.miniatura) { $("#f-imagen").src = RAIZ + p.miniatura; $("#f-imagen").hidden = false; }
 
     $("#f-sep").innerHTML = prin.map((c) => `<li><span class="borr-contenido">«${esc(sinPunto(c.contenido))}» <span class="sep-pagina">(p. ${c.pagina})</span></span>` +
-      `<span class="borr-donde">${esc(c.materia)}, ${c.grado}.° de secundaria</span></li>`).join("") +
+      // la materia y el grado ya están arriba: solo se repiten si son otros
+      (c.materia === p.materia && c.grado === p.grado ? "" : `<span class="borr-donde">${esc(c.materia)}, ${c.grado}.° de secundaria</span>`) + "</li>").join("") +
       (apoyo.length ? `<li><span class="borr-donde">También apoya: ${apoyo.map((c) => `«${esc(sinPunto(c.contenido))}» (${esc(c.materia)}, ${c.grado}.°, p. ${c.pagina})`).join("; ")}.</span></li>` : "");
 
     const pdas = prin.flatMap((c) => c.cuales.map((n) => c.procesos[n - 1]).filter(Boolean));

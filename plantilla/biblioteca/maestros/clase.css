@@ -15,9 +15,12 @@
 .clase-enlaces a span { color: var(--tinta-2); font-size: 14px; }
 .clase-enlaces a:hover, .clase-enlaces a:focus-visible { border-color: currentColor; }
 .clase-niveles[hidden] { display: none; }
+.clase-col { display: contents; }
+.clase-revisar { order: 1; } .clase-niveles, .clase-ficha > .ficha-botones, .clase-ficha > .ficha-url { order: 2; }
 @media (min-width: 760px) {
   .clase-ficha { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
   .clase-ancha { grid-column: 1 / -1; }
+  .clase-col { display: grid; gap: 36px; align-content: start; } .clase-revisar { order: 0; }
   .clase-usos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
   .clase-usos li, .clase-usos li:first-child { border-top: 0; padding-top: 0; }
 }
@@ -29,6 +32,7 @@
   .clase .borr-aviso { font-size: 8pt; }
   .clase-ficha { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6pt 14pt; }
   .clase-ancha { grid-column: 1 / -1; }
+  .clase-col { display: grid; gap: 6pt; align-content: start; } .clase-revisar { order: 0; }
   .clase .ficha-seccion { gap: 2.5pt; padding-top: 4pt; }
   .clase .ficha h2 { font-size: 10.5pt; }
   .clase .borr-sep .borr-contenido { font-size: 9.5pt; }
