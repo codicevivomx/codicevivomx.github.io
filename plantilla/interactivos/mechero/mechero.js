@@ -218,7 +218,7 @@ const bajoNodo = (o, n) => { for (; o; o = o.parent) if (o.name === n) return tr
 const delNivel = (o) => { for (; o; o = o.parent) if (o.userData.cvNivel) return o.userData.cvNivel; return null; };
 function crearPintor(cargador) {
   TLA = crearTlahcuilo({
-    manifiesto, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, previo: { ligera: modeloPrevio },
+    manifiesto, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, previo: { ligera: modeloPrevio }, sol: SOL, piso: 0,      // la sombra sobre la mesa (kit/sombra.js), a la altura de su cara
     leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); ok(g.scene); }, mal)),
     ocupado: () => !!gesto || !!viaje,
     grosor: grosorDe,

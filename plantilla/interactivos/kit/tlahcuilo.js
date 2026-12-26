@@ -15,21 +15,23 @@
 //   T.cuadro(t)                                en cada cuadro: cambios pendientes y la transición (true = hay que dibujar)
 //   T.poner("ligera" | "alta", razón)          cambia de nivel sin recargar (lo llama la calidad automática)
 //   T.elegir("auto" | "ligera" | "alta")      el selector visible de la pieza
-//   T.tinta("#3A2716")                         la tinta del contorno, en vivo
+//   T.tinta("#1B2433")                         la tinta del contorno, en vivo
 //
 // El manifiesto (un solo archivo por pieza) dice qué baja cada nivel: cambiar un paquete por otro es cambiar su renglón.
 // El agua de un recipiente redondo, para piezas que no cargan three, se importa de su archivo: kit/agua-recipiente.js (por eso no se
 // exporta desde aquí). El agua para escenas 3D todavía no viene en esta rama.
 import * as THREE from "three";
-import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil, rayasFinas, vidrioSobreVacio } from "./npr.js";
+import { MARCO, TINTA_FRIA, enSuLugar, marcarContorno } from "./pintura.js";
+import { materialNPR, contornoTinta, marcoTinta, juntar, materiales, soltarPerfil, rayasFinas, vidrioSobreVacio } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
 import { crearTinta, conoDeLuz, TINTAS, TINTA_DELUXE } from "./tinta.js";
 import { crearSombra, CAPA_SOMBRA } from "./sombra.js";
 export { TLAHCUILO as VERSION } from "./versiones.js";      // cambios: docs/tlahcuilo-cambios.md
 
-// La tinta del contorno (decisión de Gato, 20 dic): el sepia del códice, no negra. CAMBIARLA ES ESTA LÍNEA.
-export const TINTA = "#3A2716";
+// La tinta del contorno (decisión de Gato, 25 dic): gris azulado muy oscuro, no negra. Reemplaza al sepia del 20 dic.
+// CAMBIARLA ES UNA LÍNEA, en kit/pintura.js, junto al blanco frío del cuerpo: también la usan los contornos que no pasan por aquí.
+export const TINTA = TINTA_FRIA;
 
 // Cómo pinta cada nivel (docs/tlahcuilo.md §2 y §3). La geometría de cada uno la dice el manifiesto de la pieza.
 export const PINTURAS = {
@@ -75,7 +77,7 @@ export function armarEsqueleto(/** @type {Manifiesto} */ manifiesto) {
 /**
  * @param {{ manifiesto: Manifiesto, renderer: any, escena: any, camara: any, calidad: any, leer: (datos: ArrayBuffer) => Promise<any>,
  *   base?: string, previo?: Record<string, Promise<ArrayBuffer>>, ocupado?: () => boolean, grosor?: (malla: any, nodo: string) => number, calca?: (malla: any, nodo: string) => boolean,
- *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean, sol?: any, rayasFinas?: boolean, pedirCuadro?: () => void,
+ *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean, sol?: any, piso?: number, rayasFinas?: boolean, pedirCuadro?: () => void,
  *   alArmar?: (V: any) => void, alVestir?: (V: any) => void, alCambiar?: (nivel: string, V: any, antes: string | null) => void,
  *   traer?: (url: string) => Promise<ArrayBuffer>, nav?: any, almacen?: any, ahora?: () => number }} op
  */
@@ -145,7 +147,7 @@ export function crearTlahcuilo(op) {
   function faltan(nivel) { return vestidos[nivel]?.faltan ?? manifiesto.niveles[nivel]?.faltan ?? []; }
   const perfilDe = (nivel) => {
     const p = manifiesto.niveles[nivel].pintura || nivel;
-    return { id: "tla-" + nivel, ...(PINTURAS[p] || PINTURAS.ligera), tinta, vela: { value: new THREE.Vector2(1, 1) } };
+    return { id: "tla-" + nivel, instrumento: true, ...(PINTURAS[p] || PINTURAS.ligera), tinta, vela: { value: new THREE.Vector2(1, 1) } };
   };
   // Solo este nivel a la vista mientras corre fn (juntar y compilar trabajan con lo visible); después, todo como estaba
   function conSolo(V, fn) {
@@ -189,14 +191,15 @@ export function crearTlahcuilo(op) {
     // materiales y contornos: los decide Tlahcuilo con los extras cv_* del modelo, no la pieza
     for (const p of [...V.perchas.values()]) p.traverse((o) => { if (o.isMesh && !o.userData.cvContorno) V.mallas.push(o); });
     const nodoDe = (o) => { for (let p = o; p; p = p.parent) if (p.name && nodos[p.name] === p) return p.name; return ""; };
+    V.perfil.conCrema = V.mallas.some((o) => o.material.name === "crema_toon");
     for (const o of V.mallas) {
-      o.material = materialNPR(o.material, V.perfil);
+      o.material = materialNPR(enSuLugar(nodoDe(o), o.material), V.perfil);
       const tipo = o.material.userData.tipo, velo = !!o.material.userData.velo, opaco = o.material.isShaderMaterial && (!o.material.transparent || velo);
       // la tinta: silueta de lo pintado. El moleteado y los grabados van sin tinta (si no, se vuelven una mancha)
       const g = (tipo === "toon" || tipo === "metal" || tipo === "coral") && opaco && !o.material.userData.moleteado ? (op.grosor ? op.grosor(o, nodoDe(o)) : 0.0008) : 0;
       if (g > 0 && !V.perfil.tintaPantalla) {                                     // en deluxe la tinta va en pantalla, sin casco
         // un velo es una hoja delgada y abierta: con el grosor de siempre su casco sale a pedazos en ligera
-        const casco = contornoTinta(o, velo ? g * 2 : g, V.perfil);
+        const casco = conMarco(o) ? marcoTinta(o, MARCO[o.material.name], V.perfil) : contornoTinta(o, marcarContorno(nodoDe(o), velo ? g * 2 : g, V.nivel), V.perfil);
         // el casco de un velo se dibuja después de él (si no, su negro se trasluce por toda la pieza)
         if (velo && casco) { casco.material.transparent = true; casco.renderOrder = (o.renderOrder || 0) + 1; }
       }
@@ -246,9 +249,10 @@ export function crearTlahcuilo(op) {
   }
   // las calcas pintadas (no planas) no se funden con lo demás de su cuerpo: su material deja de escribir profundidad
   const calcaSuelta = (o) => !!o.userData.cvCalca && o.material?.userData?.tipo !== "plano";
+  const conMarco = (/** @type {any} */ o) => !!MARCO[o.material?.name];      // kit/pintura.js: placas pegadas a otra pieza
   function juntarTodo(V) {
     if (op.juntar === false) return;
-    const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => calcaSuelta(o) || !!op.sinJuntar?.(o) }));
+    const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => calcaSuelta(o) || conMarco(o) || !!op.sinJuntar?.(o) }));
     recogerJuntas(V); V.juntas = r;
   }
   async function juntarPorPartes(V, vivo) {
@@ -257,7 +261,7 @@ export function crearTlahcuilo(op) {
     for (const c of cuerpos) {
       await cuadroLibre(vivo);
       if (!vivo()) return;
-      const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => (cuerpoDe(o) || raiz) !== c || calcaSuelta(o) || !!op.sinJuntar?.(o) }));
+      const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => (cuerpoDe(o) || raiz) !== c || calcaSuelta(o) || conMarco(o) || !!op.sinJuntar?.(o) }));
       recogerJuntas(V);
       total.antes += r.antes; total.despues += r.despues; total.ms += r.ms;
     }
@@ -296,7 +300,7 @@ export function crearTlahcuilo(op) {
       if (!sombraMesa && V.mallas.length) {
         raiz.updateMatrixWorld(true);
         const caja = new THREE.Box3(); for (const o of V.mallas) caja.expandByObject(o);
-        sombraMesa = crearSombra({ sol: op.sol, caja }); escena.add(sombraMesa.malla);
+        sombraMesa = crearSombra({ sol: op.sol, caja, piso: op.piso }); escena.add(sombraMesa.malla);
       }
       sombraPendiente = true;
     }

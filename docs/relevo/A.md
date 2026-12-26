@@ -1,101 +1,72 @@
-# Relevo · carril A (25 dic 2026, madrugada)
+# Relevo · carril A (25 dic 2026, noche)
 ## Quién soy
-- Chat A: Maitl, Tlahcuilo, Caquiztli y el microscopio. Español de México, conciso. Cada commit termina con
-  `Co-Authored-By: Claude Code <noreply@anthropic.com>` y su asunto con `[skip ci]`.
-- **Carpeta principal:** `C:/Users/Gato/Documents/biblioteca-maitl-2` · rama `motores/microscopio-seis`.
-- **Carpeta de las manos:** `C:/Users/Gato/Documents/biblioteca-a-manos` · rama `motores/manos-lados` (su `node_modules` es un enlace: no borrarlo).
-- `biblioteca-infografias` está congelada en `motores/tlahcuilo-retoques`: no trabajar ahí; `css-prensa.txt` nunca se agrega.
+- Chat A: Maitl, Tlahcuilo, Caquiztli, el microscopio y Yollotl. Español de México, corto. El asunto de cada commit termina con `[skip ci]`.
 - Manda `Documents/CLAUDE.md`, luego `amoxtli-reunion/FABRICA.md` y el último mensaje de Gato.
-## Último mensaje de Gato (24 dic, noche)
-1. Unir la base a mi rama y que gane el aspecto de la base, con respaldo antes. **Hecho.**
-2. El agua: la de E (sin three) para recipientes en piezas sin three; la mía para escenas 3D. Mismo color, brillo y movimiento. Si en la misma vista una se ve
-   peor o va más lenta, no se une hasta igualarla.
-3. Mis cinco ajustes los hace E antes de unir (hechos, `21ef78b7`); el cambio en `revisar-motores.mjs` lo acepta D.
-4. **Sin decisiones grandes.** Revisar el agua de E en cuanto tenga fotos.
-## Estado de las ramas
-- `motores/microscopio-seis`, `c650769e`: une `integracion/ronda-4` (`4631376e`). Del aspecto quedó todo lo de la base (css, tema, paneles, ajustes, demo del
-  microscopio, `kit/maitl.js`, `kit/manos.js`). Lo mío que sigue: Tlahcuilo 1.4.3 (`agua.js`, `fondo.js`, `volumen.js`, `npr.js`, `viaje.js`), el alcance en
-  muescas (`maitl-controles.js`, `tacto.js`), los ejemplos `hilo`, `mano-clara`, `soplar` y las pruebas. Maitl 2.1.0, Tlahcuilo 1.4.3.
-- **Respaldo de la interfaz 1.0:** `respaldo/a-interfaz-1.0-24dic` (`931516a5`). Ahí quedaron también el encuadre del microscopio en PC (`completaMesa`) y la
-  tarjeta de pasos abajo, que la unión perdió.
-- Sin uso y sin borrar (falta permiso de Gato): `kit/interfaz/`, `copiar-interfaz.mjs` y el guion «interfaz» de `package.json`.
-- Respaldos de las copias temporales: `respaldo/a-wt-{e3,nueva,obj,prueba}-24dic`.
-- Candado de Chrome de D (`2585a106`): no se copia a mano, no se cambia y no se salta. Chrome abre callado (`--mute-audio`); las pruebas de sonido siguen midiendo.
-## Agua de E (`piezas/probeta-modelo`, `kit/agua-recipiente.js`)
-- **Ya está en mi rama:** Tlahcuilo 1.5.0, `19b0efcc`. Solo ese archivo, idéntico al de E (`40658164`); `niveles.json` es de su pieza. Se importa directo,
-  no desde `kit/tlahcuilo.js` (cargaría three). Si E corrige algo adentro, manda el commit y se vuelve a copiar.
-- Revisado por mí en fotos de la probeta: 433, 360 y PC, mesa difuminada, y la piedra entrando (resumen de 10 cuadros y 3 sueltos). El banco de E da el mismo
-  tiempo por cuadro que la versión anterior. Observación sin exigir: la ola del golpe casi no se nota. Capturas en `carril-A/agua-E3`, `E4`, `E6`, `E-entra`.
-- **Mi `kit/agua.js` ya lleva los números de E:** Tlahcuilo 1.5.1, `980a353e` (absorción, cuerpo, superficie, menisco, ola y golpes; `tinta(c, turbia)` para
-  líquidos de color). `probar-agua-volumen` TODO BIEN (22). Vistas 2 de 43 capturas a 433: clara y con la superficie verde azulada. Sin ver: PC, ligera, flama,
-  vapor, el movimiento y las dos aguas en la misma vista. Siguen a escalones la orilla de la piedra bajo el agua y la línea del fondo (regla 15).
-- **Vidrio sobre vacío (D, sale como Tlahcuilo 1.2.1 en ronda-4):** `vidrioSobreVacio` cambia la mezcla del vidrio solo en pantalla o en la captura llamada
-  «pantalla» de `kit/tinta.js`. `kit/fondo.js` necesita alfa 0 en lo vacío (`agua.js` líneas 46 y 51): no llamar «pantalla» a su textura. Al traer ronda-4,
-  correr `probar-agua-volumen` y `probar-tlahcuilo`, y renumerar mi versión encima de la de D.
-
-## Manos
-- Izquierda y derecha corregidas: `c4301075` (Maitl 2.0.0). `MANO.abrir(metros)` para las pinzas que se abren: `ec8fd3f2` (Maitl 2.2.0), rama
-  `motores/manos-lados`; D ya unió las dos a `integracion/ronda-4`. `probar-manos-lado` TODO BIEN (45). Al pedir 10 mm por lado, pulgar y medio se separan 18.6 mm.
-- Sin ver: por la palma con los dedos abiertos y dentro del mechero (lo ve C al conectarlo; también lo usará en separación). La mano de ligera (`mano.glb`)
-  no se abre: necesita Blender, en pausa.
-- 2.1.0 quedó libre para el alcance en muescas, que vive en `motores/microscopio-seis`; D no lo une hasta que se lo pida.
-- La mano holograma se dibuja bajo los aros de metal: es estilo de C y cambia el aspecto; lo ve Gato antes.
-
-## Fábrica (lista de A) y lo que no se ha visto
-1. Freno del agua, hilo y contacto (Maitl 1.8.0 a 1.10.2): visto a 360, 433 y PC en la página del hilo. Sin ver: `aguas` en una pieza 3D, `cuelga` con `tubo`.
-2. Mano transparente (1.9.0): visto a 433 y PC. Sin ver: a 360 y dentro de una pieza.
-3. Agua y volúmenes (Tlahcuilo 1.3.0 a 1.4.3): visto a 433 y PC el 24 dic. **Mal todavía (regla 15):** orilla de la piedra a escalones bajo el agua, muescas
-   en la superficie tras el golpe, el interior de la flama es un azul parejo, bandas tenues en la flama ligera. Primera apertura sin caché: sin medir.
-4. Mantener para soplar (1.10.0): visto a 360, 433 y PC. Sin ver: el botón aparte y dentro de una pieza.
-5. Ayudar a quien se atore: abierto.
-- Rayas finas (1.4.3, `ae01149a`): G las vio a 360 y 433 (no hay banda negra y aparecen poco a poco). A 360 quedan justo en el umbral (2.61 px). Yo, sin ver.
-- `muescas.alcance` (Maitl 1.11.0) y `kit/viaje.js` (partes 1, 4 y 6 de B): probados en node, sin ver en una pieza. Faltan las partes 2, 3 y 5 de B.
-## Pruebas (rama unida, 25 dic)
-- `probar-sonido` 24 de 24. `probar-agua-volumen --gpu` TODO BIEN (vistas 3 de 43 capturas). `probar-tlahcuilo` TODO BIEN (91) a las 05:55.
-- La falla del interruptor en deluxe era de la prueba: con la PC cargada deluxe dibuja a cientos de ms por cuadro y el toque tarda más que la espera fija.
-  Ahora espera hasta 6 s a que la luz cambie. Nada tapaba el control (bajo el dedo está el lienzo).
-- Pendientes: `probar-maitl-hilo-pagina`; las mesas de Maitl juntas en un solo Chrome nunca han pasado seguidas (D investiga).
-## Decisión pedida a Gato (25 dic, sin respuesta)
-- B avisó que Gato no quiere el microscopio crema con contorno café en ninguna pieza. El contorno es `TINTA = "#3A2716"` en `kit/tlahcuilo.js` (sepia aprobado
-  el 20 dic); la crema es el color del paquete de C (`FFF4D6`). Cambian todas las piezas con Tlahcuilo: no tocar hasta que Gato lo diga directo.
-- Pedido 33 de B: que Tlahcuilo acepte materiales propios de cada pieza; y en ligera el contorno casi duplica el tiempo por cuadro en «Entrar a la célula».
-
-## Avisos por atender
-- D: en mis mesas de ejemplo se enciman en PC «Huecos / Encajes» con «De arriba», y a 360 el control de altura con la lista; en el microscopio a 1280 un aviso
-  cae sobre la caja de laminillas (ahora `demo.js` es el de la base: volver a mirar).
-- D: en el microscopio, el pellizco con el segundo dedo tardío (arreglo de G en `conectar/dinamometro`, `d11ff796`) y el modo ocular puede quedarse quieto al acercar.
-- D: lienzo vacío al esconderse la barra del navegador: puesto en `agua.html`, `volumen.html` y `mano-clara.html`, sin ver; falta en `soplar.html` y las mesas.
-- Pedidos de G a Tlahcuilo (`docs/relevo/G.md`): fondo opaco para el vidrio, mínimo en pixeles del contorno, `uColor` en «metal pintado», tinta tras el vidrio
-  en deluxe. Cambian el aspecto de piezas viejas: esperan a que Gato apruebe la probeta.
-## Por aprobar (Gato)
-- Nada de lo mío está aprobado. La interfaz 1.0 quedó solo en el respaldo; lo que se ve ahora es la base.
-- Permiso para borrar: las copias temporales `wt-*` y lo que quedó sin uso de la interfaz 1.0.
-- Maitl etapa 6 (mesa común): sin empezar; no es de la lista de la fábrica.
+- **Carpetas:** `biblioteca-a-manos` (rama `motores/blanco-frio`) y `biblioteca-maitl-2` (rama `motores/reposo-nitido`). El `node_modules` de la primera es un
+  enlace al de `biblioteca-infografias`: no borrarlo. En `biblioteca-infografias` no se trabaja; `css-prensa.txt` y `capturas-sonido/` nunca se agregan.
+## Encargo vigente (26 dic)
+- Orden de Gato: 1) blanco frío al día con ronda-4; 2) Yollotl, etapa 1 (tope 17 ene); 3) sonidos calculados (4 al 10 ene).
+- Las pruebas de Chrome que no midan velocidad se le piden al coordinador.
+- Fábrica abierta el 31 dic (margen al 3 ene) y probada el 6 ene. D pasa primero en Chrome; después C, E y B; luego G. Lo mío, al final.
+- Turnos de menos de 10 minutos y una sola cosa. Si algo falla, solo ese paso. Nada nuevo en las cinco piezas.
+- Yollotl sigue, sin detener la fábrica y sin Chrome mientras se pueda.
+- En pausa hasta el 26 feb: personajes, laboratorios oscuros, idea nueva del mechero y la casa. Nadie borra archivos.
+## Blanco frío (`motores/blanco-frio`)
+- **Aprobado por Gato** en microscopio, balanza, mechero y estereoscopio. Colores en `kit/pintura.js`.
+- Ajuste pedido: contorno de la balanza más marcado en ligera y alta (Tlahcuilo 1.11.0, `marcarContorno`). Deluxe no cambia.
+- **Lo une D** en un solo commit, después de las cinco piezas y antes de las capturas finales.
+- Al unir: conservar la línea «sal» de `balanza/muestras.js` de C (`99d4b682`). Sombra en la mesa: balanza `sol: SOL`; mechero `sol: SOL, piso: 0`.
+- Contorno de deluxe en PC sin quiebres (`kit/tinta.js`): a 1920 costó de 1 a 1.7 ms en estereoscopio y nada en microscopio. Sin medir en una PC sencilla.
+- Sin ver: celular real, proyector y Safari.
+- C acerca la cámara en «Brazos» y enciende `reposoNitido`, después de que su balanza pase y D la una.
+- Antes y después del contorno: `amoxtli-reunion/blanco-frio/contorno-antes-despues.png`, enviado a Gato el 25 dic. **Contorno aprobado por Gato el 26 dic.**
+- **Al día con ronda-4 `c10972d7` (26 dic).** D lo une al final, después de la balanza: si ronda-4 cambió, A repite: `git merge`, armados «theirs», `npm run armar` y revisiones sin Chrome.
+- Único choque de código: `kit/tinta.js` (`lado` de D con el doble detalle de PC). Van los dos; **sin ver juntos en Chrome.** La sombra en las piezas y el uso de `tono.js` en el estereoscopio los cambia D al unir.
+## Sonidos de la probeta: los seis CALCULADOS (elegidos por Gato con bocina, 26 dic)
+- **No empezar hasta terminar lo que la fábrica espera de A.** Meta: 4 al 10 ene; tope, 17 ene. Parte de `motores/caquiztli-objetos` (`5abd150c`, carpeta `biblioteca-caquiztli`; su `node_modules` es un enlace: no borrarlo).
+- Leer: `amoxtli-reunion/guia-de-sonido.md` y `guia-de-sonido-codigo.md`. Donde digan otra cosa (propuesta sin oír, base con grabaciones), gana este encargo.
+- Un solo motor, Caquiztli, y un solo AudioContext. `S.suena`, `S.mueve` y `S.seguir` no cambian. Solo la probeta: las demás piezas suenan igual que hoy.
+- Piedra al agua, piedra contra vidrio, liga, gota, verter y botón. Que suenen como lo que oyó: su salida (sin el compresor 8:1), la columna de aire que sube al llenarse y el cuarto chico.
+  La liga lleva el roce de cada raya y el «tac» al soltarla; el botón azul, su burbuja.
+- Gota calculada: varias tomas, nunca la misma dos veces seguidas. Respaldo: `sonidos-piezas/gotero.mp3` empezando en su golpe (hoy llega 55 ms tarde); cambiar de una a otra es una sola línea.
+- Medir y decidir: calcular al abrir (unos 25 KB, cerca de 1 s en PC) o guardar archivos. Si en celular traba el dibujo o pasa de 2 s, archivos. Dar tiempos y KB de las dos.
+- Fuerza, de suave a fuerte: 12 a 18 dB en piedra y vidrio; al menos 8 en liga y gota. Hoy da −1.7 en piedra al agua por `repone` y el compresor.
+- «¿Cuál es de oro?»: las dos piezas suenan igual con el mismo golpe. Sin sonido de premio ni de error. Nada suena solo.
+- Agudos: conservar la salida que oyó y dejar una sola variable para bajarlos. Gato lo prueba con audífonos antes de aprobar.
+- Prueba automática sobre la salida completa: retraso (máximo 15 ms), fuerza, oro, sin repetir toma y nada arriba de 0 dB.
+- Al final: tabla de antes y después, KB, tiempo de preparación, lo no comprobado y la página para su celular. Las grabaciones de A se quedan de respaldo.
+- Ojo al empezar: la guía pone 26 dB de rango en piedra contra vidrio y el encargo pide 18 como máximo (medir a la salida). La guía toca `mano.js` y `kit/pieza/caquiztli.js`: acordarlo antes con sus dueños.
+## Cuadro nítido en reposo (`motores/reposo-nitido`, `0eefc638`)
+- D lo une después de sus piezas. Luego Yollotl lo toma como suyo, sin dejar dos copias.
+- La prueba del termómetro se retiró de la fila el 25 dic para ceder el turno: **sin correr.** Copia lista en `biblioteca-maitl-2/node_modules/.wt-ter`.
+  Mientras el agua se enfría dibuja unas 5 veces por segundo: es probable que ahí no entre.
+- Pendiente: repintar la pieza completa (`pinta()` de D). Hasta entonces no se combina con «La aguja, de cerca».
+## Yollotl (`motores/yollotl`, `docs/yollotl.md`)
+- **Hoja aprobada por Gato el 26 dic. Solo la etapa 1, en esa rama y sin conectar.** Incluye los límites que D ya escribió; no se hacen otra vez.
+## Pendientes
+1. Cuando D dé el commit de `pintarZona(cam, lado)` y `dibujar(escena, camara, lado)`, unirlo a `tinta.js` y `tlahcuilo.js`; `lado` entra en la cuenta del doble.
+2. Microscopio: que no dibuje quieto (`demo.js`, `cuadro`). Después de la muestra.
+3. `menisco_cm` de E (`a1601de4`): no copiar hasta que Gato apruebe la probeta.
+4. Paquete de la USB: se vuelve a armar antes de entregar una (`empaquetar-usb.mjs`). El LEEME ya dice Amoxtli; el paquete no se ha rehecho.
+5. Pedidos de B y G a Tlahcuilo (materiales propios, contorno más ligero, fondo del vidrio): después de Yollotl.
+6. Agua 3D: la mía se ve peor que `kit/agua-recipiente.js` y va más lenta; vive en `motores/microscopio-seis`. Maitl etapa 6: sin empezar.
+## Sin uso, para la lista de Gato (nada borrado)
+- Copias de prueba en `biblioteca-infografias/node_modules/`: `.wt-bal`, `.wt-mec`, `.wt-est`. En `biblioteca-maitl-2/node_modules/`: `.wt-ter`. En la carpeta temporal del chat: `pro` y `yol`. No se suben.
+- `AppData/Local/Temp/carril-A/antes/`, las copias `wt-*` viejas (con respaldo en `respaldo/a-wt-*`) y las ramas de prueba.
+- `kit/interfaz/`, `copiar-interfaz.mjs` y el guion «interfaz», en las ramas que los traen. Respaldo: `respaldo/a-interfaz-1.0-24dic`.
 ## Decisiones vigentes
-- Sin main, sin forzar, sin PR. No subir a `integracion/ronda-*` (de D). Ramas congeladas: `motores/maitl-2`, `motores/tlahcuilo-retoques`, `motores/microscopio-unidad`.
-- No tocar: `kit/ollin/`, `suites-cambiadas.mjs`, `revisar-motores.mjs`, `bateria-base.mjs` (D); `kit/cuaderno.js`, `kit/guiame.js` (E); piezas y paquetes de C;
-  `crearGiro` de `kit/gestos.js`.
-- Una prueba pesada a la vez, con turno; una ficha por chat; una sola espera viva. Si existe `Documents/pc-ocupada.txt`, nada pesado. Blender en pausa.
-- Si C: baja de 20 GB: detenerse, guardar, subir y avisar. Nada que sea copia única en la carpeta temporal. Preguntar antes de borrar.
-- Sin café, crema ni beige. Sin nombres de la escuela ni de personas.
+- Solo mi rama: sin main, sin forzar, sin PR, sin `integracion/ronda-*`. Congeladas: `motores/maitl-2`, `motores/tlahcuilo-retoques`, `motores/microscopio-unidad`.
+- No tocar: `kit/ollin/`, `suites-cambiadas.mjs`, `revisar-motores.mjs`, `bateria-base.mjs` (D); `kit/cuaderno.js`, `kit/guiame.js` (E); piezas de otros;
+  `crearGiro` de `kit/gestos.js`. El candado de Chrome no se copia, no se cambia y no se salta.
+- Una ficha por chat y una sola espera viva. Si existe `Documents/pc-ocupada.txt`, nada pesado. Blender en pausa. Si C: baja de 20 GB, detenerse y avisar.
+- Decisiones de Gato: al final del mensaje, bajo «DECISIÓN PARA GATO», con recomendación.
 ## Errores que ya costaron tiempo
-- Correr solo `lint` y `tipos`: faltan `revisar:duenos`, `revisar:sonido`, `revisar:ajustes`, `revisar:versiones` y `armar:revisar`.
-- La marca de `turno.mjs` es una expresión que debe reconocer **todos** los comandos de node de la ficha.
-- Editar fuentes de una carpeta con ficha en la fila o corriendo.
-- Los archivos tienen CRLF: editar con guiones de node que exijan una sola aparición. Un comentario `//` a media línea larga se come el resto.
-- `probar-sonido` en ramas viejas pide `SITIO=<…/plantilla/interactivos>`.
-- Mi rama vieja falló en sonido por traer la interfaz 1.0: antes de culpar a una prueba, unir la base.
-- Si la página de una prueba no carga, imprimir su consola antes de repetir.
-## Comandos (con `CARRIL=A MSYS_NO_PATHCONV=1`)
-- `T=plantilla/modelos/kit-instrumentos/fuentes/turno.mjs`, `K=plantilla/modelos/kit-instrumentos/fuentes`.
-- Sin turno: `npm run armar && npm run lint && npm run tipos && npm run revisar:duenos && npm run revisar:sonido && npm run revisar:ajustes && npm run revisar:versiones && npm run armar:revisar`.
-- Manos: `node $T "probar-manos-lado" "node $K/probar-manos-lado.mjs"` (capturas en `carril-A/manos-lado/`).
-- Registros: `AppData/Local/Temp/claude/s/788534637141/scratchpad/logs/`. Capturas: `AppData/Local/Temp/carril-A/`.
-## Siguiente paso
-1. **Para pedir a D la unión** (hoy va encima de ronda-4 `623fec26`; Maitl 2.3.0, Tlahcuilo 1.5.3): igualar mi agua a la de E en `ejemplos/dos-aguas.html`
-   (`comparar-aguas.mjs --gpu`; capturas en `carril-A/dos-aguas`). Hoy la mía se ve peor (la piedra sumergida sale más angosta, con orilla a puntitos y
-   una mancha abajo) y va más lenta (1.2–1.5 ms contra 0.3–0.4). Y ver `rayasFinas` en ligera a 433 y PC en termómetro, pH y microscopio, y en
-   separación y mechero cuando D avise. `alcance` de las muescas es opcional: no cambia ninguna pieza sola.
-   Pendiente de D para mí: en deluxe a 433 con la mesa completa la tinta de pantalla sale muy gruesa (`kit/tinta.js`); sin ver.
-2. Esperar la decisión de Gato sobre la tinta y la crema.
-3. Avisos de D sobre mis mesas de ejemplo y el microscopio (arriba).
+- No editar fuentes de una carpeta con ficha en la fila.
+- Archivos con CRLF: editar con node y exigir una sola aparición.
+- Con `MSYS_NO_PATHCONV=1`, rutas `C:/…`, nunca `$PWD`.
+- `?fuente` abre el código sin armar: hace falta en copias con el armado en conflicto.
+- Los materiales de la balanza de C llevan `balanza_` delante: los patrones de color aceptan prefijo.
+## Comandos
+- `CARRIL=A MSYS_NO_PATHCONV=1 node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "<expresión>" "<comando>"`; `--estado` enseña la fila.
+- Sin turno: `npm run -s armar`; después, a la vez, `lint`, `tipos`, `revisar:versiones`, `revisar:duenos` y `armar:revisar`.
+- Fotos: `captura-pintura.mjs <pieza> [carpeta]` (`RAIZ`, `NIVELES`, `ANCHOS`, `EXTRA`, `SOLO=1`). Quedan en `AppData/Local/Temp/carril-A/`.

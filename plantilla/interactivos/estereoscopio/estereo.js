@@ -22,7 +22,6 @@ reflejarEnPagina();
 import { cargarDatos } from "../kit/datos.js";
 import { crearTlahcuilo } from "../kit/tlahcuilo.js";
 import { conTintaLimpia } from "../separacion/tinta-deluxe.js";
-import { TONO, alFrio, enfriar } from "./tono.js";
 import { ponerLogotipo } from "./logotipo.js";
 import NIVELES from "./niveles.json" with { type: "json" };
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
@@ -227,10 +226,12 @@ const tieneFicha = (o) => { const n = L.alias[o.name] || o.name; return !!L.fich
 function crearPintor() {
   const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   for (const c of new Set(Object.values(CONTROL_DE_NODO))) realces[c] = { material: materialRealce(), mallas: [] };
+  // los letreros grabados en gris azulado; el cuerpo, los cantos y la placa ya los pone kit/pintura.js
+  const GRABADOS = /** @type {Record<string, string>} */ ({ grabado_blanco: "F2F4F8", grabado_crema: "C3CAD6" });
   const P = crearTlahcuilo({
     manifiesto: NIVELES, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, pedirCuadro: cambio, sol: SOL,      // sol: la sombra sobre la mesa, la misma del microscopio (kit/sombra.js)
     previo: { ligera: modeloPrevio, alta: modeloPrevio, deluxe: modeloPrevio },      // es el mismo archivo: no se vuelve a bajar
-    leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); enfriar(g.scene); ponerLogotipo(g.scene); ok(g.scene); }, mal)),
+    leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); g.scene.traverse((/** @type {any} */ o) => { const h = GRABADOS[o.material?.name]; if (h) o.material.userData.cv_hex = h; }); ponerLogotipo(g.scene); ok(g.scene); }, mal)),
     ocupado: () => !!gesto || !!viaje,
     grosor: (o, n) => (parteDe(o) ? GROSOR[n] || 0.0008 : 0),       // estándar §14: el mismo grosor que el microscopio (cuerpo 1.1 mm, piezas 0.8 mm)
     // cuerpo: el nodo más cercano que se mueve o que tiene ficha propia en «Conocer»; la placa y los focos cambian de color en vivo y van sueltos
@@ -240,7 +241,6 @@ function crearPintor() {
       Object.assign(V.datos, { tocables: [], realces: {}, mats: {}, botones: {} });
       for (const o of V.mallas) {
         const nodo = nodoDe(o), tipo = o.material.userData.tipo;
-        if (o.material.userData.hex === TONO.cuerpo) alFrio(o.material.uniforms);
         if (tipo === "led") {
           const m = o.material.clone(); m.color.copy(LED_OFF); m.userData = { ...o.material.userData }; o.material = m; o.userData.enVivo = true;
           for (let q = o; q; q = q.parent) if (q.name.startsWith("estereo_luz_")) { V.datos.mats[q.name] = m; break; }
@@ -260,7 +260,6 @@ function crearPintor() {
     },
     alCambiar: rearmar,
   });
-  P.tinta(TONO.contorno);
   P.eleccion = new URLSearchParams(location.search).get("calidad") === "deluxe" || ajuste("calidad") === "deluxe" ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
   renderer.domElement.addEventListener("webglcontextlost", () => P.contextoPerdido());
   renderer.domElement.addEventListener("webglcontextrestored", () => { P.contextoDevuelto(); cambio(); });
@@ -332,7 +331,7 @@ function actualizarModelo() {
   partes.estereo_anillo_dioptrias.quaternion.copy(BASE.estereo_anillo_dioptrias.q).multiply(new THREE.Quaternion().setFromAxisAngle(EJE_OCULAR, E.dioptria / 5 * 2.6 + cede("dioptrias") * 0.08));
   partes.estereo_platina.rotation.x = E.placaGiro;
   for (const [n, on] of [["estereo_luz_arriba", E.luz_arriba], ["estereo_luz_abajo", E.luz_abajo]]) mats[n]?.color.copy(on ? LED_ON : LED_OFF);
-  if (mats.placa) mats.placa.uniforms.uColor.value.set({ blanca: TONO.placa, negra: "#26272c", cristal: E.luz_abajo ? LUZ_ABAJO : "#c9d3d6" }[E.placa]);
+  if (mats.placa) mats.placa.uniforms.uColor.value.set({ blanca: "#f2f4f8", negra: "#26272c", cristal: E.luz_abajo ? LUZ_ABAJO : "#c9d3d6" }[E.placa]);
   for (const [n, on] of [["estereo_interruptor_arriba", E.luz_arriba], ["estereo_interruptor_abajo", E.luz_abajo]])
     { const b = botones[n]; if (b) b.o.position.z = b.z - (on ? 0.0012 : 0) / b.escala; }
   for (const n of ["estereo_pinza_der", "estereo_pinza_izq"]) partes[n].rotation.z = E.pinzas ? (n.endsWith("der") ? -0.18 : 0.18) : 0;

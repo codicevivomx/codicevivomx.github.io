@@ -233,7 +233,7 @@ const delNivel = (o) => { for (; o; o = o.parent) if (o.userData.cvNivel) return
 function crearPintor(cargador) {
   for (const c of new Set(Object.values(CONTROL_DE_NODO))) realces[c] = { material: materialRealce(), mallas: [] };
   const T = crearTlahcuilo({
-    manifiesto: NIVELES, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, previo: { ligera: modeloPrevio }, pedirCuadro: cambio,
+    manifiesto: NIVELES, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, previo: { ligera: modeloPrevio }, pedirCuadro: cambio, sol: SOL,      // sol: la sombra sobre la mesa (kit/sombra.js)
     leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => ok(g.scene), mal)),
     ocupado: () => !!gesto || !!viaje || !!carga3d || !!M?.sostiene(),
     grosor: (o) => (parteDe(o) ? grosorDe(o, { balanza_base: 0.0011, balanza_platillo: 0.001 }) : 0),
