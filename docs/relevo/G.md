@@ -25,8 +25,9 @@
 | Flecha de lado, dinamómetro | `arreglo/dinamometro-flecha` · `flecha` | `c3457798` | D ya la unió (`469a23fb`). Vista a 360, 390 y 1366, en ligera |
 | Flecha de lado, prensa | `arreglo/prensa-leer-360` · `prensa-360` | `6b7df9b1` | D ya la unió (`c10972d7`). Vista a 360 y 433 en 29 y 32; el 34 lo prueba D |
 | «Controles alternativos» | la misma | `986d1f6b` | D ya lo unió (`9dbf83ca`) y vio también el 34 a 360. Visto a 360 y 433 en 29 y 32, 12 de 12. Sin ver: el botón abierto |
-| Números del dinamómetro en celular (lo avisó D) | `arreglo/dinamometro-flecha` · `flecha` | `671fa14a`, subido | Vista más cerca (0.034 a 0.018) y su medida en `SOLO=flecha`: 26 de 26 a 360, 390 y 433, en ligera y foto fija. Falta el sí de Gato para que D la una |
-| Presentación | `prueba/molde-presentacion` · `presenta` | `55297b96`, subido | Vista en alta y foto fija a 360, 433, 1024, 1366 y 1920: nombre en un renglón y nombres de uno en uno. Lleva `b6c25b66` de D y no choca con `e73834fa`. Falta el sí de Gato para que D la una; al unir, rehacer los armados |
+| Números del dinamómetro en celular (lo avisó D) | `arreglo/dinamometro-flecha` · `flecha` | `671fa14a` | Aprobado por Gato (26 dic) y unido por D (`195b207c`) |
+| Presentación | `prueba/molde-presentacion` · `presenta` | `daca0e5a`, subido | Aprobada por Gato (26 dic). A 360 solo salía el último nombre, en la nube y en la PC: el tiempo contaba antes de verse. Ahora cuenta desde que se ve, y un jalón rápido no se pierde. Práctica completa a 360 en Chrome: todo bien. La une D. Sin repetir con este arreglo: 433, 1366 y 1920 |
+| Después de la fábrica (Gato, 26 dic) | sin empezar | — | Los gramos cortados del lado derecho del dinamómetro a 360 |
 
 - **Sin ver en ninguna:** celular real, movimiento y sonido.
 - **Con C, acordado:** una sola sal, la de su `kit/sal.js`, que se lleva mi `granos.js`. Los nombres de sus funciones están en `docs/propuestas/practica-con-el-molde.md`. Ya funciona en node: rama `conectar/sal`, `8115bc71`. Con mis manos y Ollin da todo bien, también en la cucharadita (`probar-juntas.mjs`). No le falta nada para mí. Sin ver en Chrome.
