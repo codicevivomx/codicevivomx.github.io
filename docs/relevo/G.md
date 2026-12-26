@@ -29,7 +29,7 @@
 | Presentación | `prueba/molde-presentacion` · `presenta` | `a47a244c`, sin subir | Vista a 433 en alta. Ya lleva `b6c25b66` de D. Falta ver 360 con el nombre en un renglón, 1366 y 1920 |
 
 - **Sin ver en ninguna:** celular real, movimiento y sonido.
-- **Con C, acordado:** una sola sal, la de su `kit/sal.js`, que se lleva mi `granos.js`. Los nombres de sus funciones están en `docs/propuestas/practica-con-el-molde.md`. Ya funciona en node: rama `conectar/sal`, `fc5b7af7`. Con mis manos y Ollin da todo bien (`probar-juntas.mjs`). Le pedí la forma de la sal dentro de la cucharadita. Sin ver en Chrome.
+- **Con C, acordado:** una sola sal, la de su `kit/sal.js`, que se lleva mi `granos.js`. Los nombres de sus funciones están en `docs/propuestas/practica-con-el-molde.md`. Ya funciona en node: rama `conectar/sal`, `8115bc71`. Con mis manos y Ollin da todo bien, también en la cucharadita (`probar-juntas.mjs`). No le falta nada para mí. Sin ver en Chrome.
 
 ## La fábrica, mucho antes (Gato, 25 dic, ~22:00; tal cual). Manda sobre las fechas de abajo
 > Para todos. Gato quiere la fábrica mucho antes. Metas: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. Esto cambia el orden de la fila de Chrome, no la calidad.

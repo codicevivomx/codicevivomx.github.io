@@ -119,7 +119,7 @@ Todo sale de `kit/sal.js`, que hace C para el 3 de enero. Esta práctica no llev
 
 | Dónde | Qué se llama |
 |---|---|
-| Cucharadita | Pedido a C: `granosEnHueco({ gramos, hueco, nivel, semilla })`. Con 4 g la sal llega a 10.3 mm de los 13.4 de fondo y toca la pared; un montón suelto dejaría hueco alrededor. Se dibuja con `crearSal` y `mojada(0)` |
+| Cucharadita | `granosEnHueco({ gramos, hueco, nivel, semilla })`, con `hueco` de 13.4 mm e y = 0 en el fondo; su `monton` va a `pinta()` sin `piso`. Con 4 g la sal casi la llena y toca la pared. Se dibuja con `crearSal` y `mojada(0)` |
 | La sal que cae | `granosQueCaen(vuelo, boca, piso, datos, { vale })`, con `vuelo` de `crearEchar()` |
 | Vaso | `crearGranosEnAgua({ nivel, radio, agua, gramos, semilla })` y su `paso(ms, { echados, quedan, giro })`; se dibuja con `crearSal` y `mojada(1)` |
 

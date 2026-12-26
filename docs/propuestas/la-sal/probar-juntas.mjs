@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { crearRevolver, crearEchar } from "./manos.js";
 const K = process.argv[2]; registerHooks({ resolve: (s, c, sigue) => sigue(s === "three" ? new URL("../microscopio-demo/vendor/three.module.min.js", K).href : s, c) }); const lee = (/** @type {string} */ f) => JSON.parse(readFileSync(new URL(K + "ollin/datos/" + f), "utf8"));
-const [{ crearMundo }, { termico }, { materia }, { mecanica }, { crearGranosEnAgua, granosQueCaen, SAL }] = await Promise.all(["ollin/nucleo.js", "ollin/termico.js", "ollin/materia.js", "ollin/mecanica.js", "sal.js"].map((f) => import(K + f)));
+const [{ crearMundo }, { termico }, { materia }, { mecanica }, { crearGranosEnAgua, granosQueCaen, granosEnHueco, SAL }] = await Promise.all(["ollin/nucleo.js", "ollin/termico.js", "ollin/materia.js", "ollin/mecanica.js", "sal.js"].map((f) => import(K + f)));
 let mal = 0; const ok = (/** @type {any} */ c, /** @type {string} */ q) => { console.log(c ? "  ok " : "  MAL", q); if (!c) mal++; }, MS = 1000 / 60, mm = (/** @type {number} */ x) => (x * 1000).toFixed(1) + " mm";
 const D = { material: "madera", masa_g: 5000, area_aire_cm2: 2000, capacidad_mL: 5000, area_superficie_cm2: 1, area_mojada_cm2: 100 };
 for (const nivel of ["ligera", "alta", "deluxe"]) {
@@ -28,4 +28,9 @@ for (const nivel of ["ligera", "alta", "deluxe"]) {
   ok(bE < 0.003, "al echar, ningún grano brinca: a lo más " + mm(bE) + " por cuadro"); ok(brinco < 0.008, "al revolver tampoco: " + mm(brinco)); ok(sE < 0.004 && sacudio < 0.004, `el bulto crece y se vacía parejo: ${mm(sE)} y ${mm(sacudio)} por cuadro`);
   ok(quedan() <= 0.001 && quedaDibujado < 0.00012, `a los ${seg.toFixed(1)} s de revolver ya no se ve: el grano más grande mide ${(quedaDibujado * 1000).toFixed(3)} mm`); ok(costo / cuadros < 2, `${(costo / cuadros).toFixed(2)} ms de cálculo por cuadro en esta PC`);
 }
+console.log("cucharadita");
+{ const hueco = 0.0134, de = (/** @type {number} */ gramos, nivel = "alta") => granosEnHueco({ gramos, hueco, nivel, semilla: 7 }), lleno = de(4);
+  const pared = (/** @type {number} */ y) => Math.sqrt(Math.max(0, hueco ** 2 - (hueco - y) ** 2)); let sale = 0, corre = 0, sube = 0, ant = lleno, alto = 0; for (let i = 0; i < lleno.cuantos; i++) alto = Math.max(alto, lleno.datos[i * 4 + 1]);
+  for (let g = 4; g >= 0; g = Math.round((g - 0.05) * 1000) / 1000) { const s = de(g); for (let i = 0; i < s.cuantos; i++) { const [x, y, z] = s.datos.subarray(i * 4, i * 4 + 3); if (Math.hypot(x, z) > pared(Math.min(y, hueco)) + 0.0006 || y > hueco) sale++; const w = ant.datos.subarray(i * 4, i * 4 + 3); if (i < ant.cuantos) { corre = Math.max(corre, Math.hypot(x - w[0], z - w[2])); sube = Math.max(sube, y - w[1]); } } if (s.cuantos > ant.cuantos) sube = 1; ant = s; }
+  ok(lleno.cuantos > 0 && alto < hueco, `con 4 g se ven ${lleno.cuantos} granos y ninguno pasa del borde: el más alto, a ${mm(alto)} de ${mm(hueco)}`); ok(!sale, "de llena a vacía, ningún grano atraviesa la cuchara" + (sale ? ": " + sale : "")); ok(corre < 0.0015 && sube < 0.0005, `al vaciarse los granos solo bajan: de lado, ${mm(corre)} a lo más`); ok(de(0).cuantos === 0, "vacía no trae ni un grano"); }
 console.log(mal ? `${mal} MAL` : "TODO BIEN"); process.exit(mal ? 1 : 0);
