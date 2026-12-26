@@ -26,7 +26,7 @@ La pieza que no ponga `objetos` suena igual que hoy. El único otro que usa el p
 | 6 | `practica.js:44` | Las respuestas suenan `boton.toca`, sean correctas o no | Hoy la correcta suena `ojos.encajan` y la otra `vidrio.toca`: el sonido dice cuál acertó. Gato pidió que no haya sonido de premio ni de error |
 | 7 | `dibujo.js:73` | La fuerza de `gota_cae` sale del tamaño y la rapidez de la gota: `Math.min(1, g.r / 0.13) * Math.min(1, -g.vy / 60)` | Hoy siempre es 0.12, así que todas suenan igual de fuerte |
 | 8 | `dibujo.js:66` | Para `gota_cae`, la ola se queda con 0.12 fijo | Si no, el cambio 7 también haría más grande la ola, y lo que se ve no debe cambiar |
-| 9 | `vierte.js:92` | Tercer dato: `{ aire: () => RECIPIENTE.boca_cm - nivel() }` | La nota sube conforme se llena. El caudal ya va bien |
+| 9 | `vierte.js:92` | Tercer dato: `{ aire: () => RECIPIENTE.boca_cm - nivel() }` | La nota sube conforme se llena. El caudal ya va bien. `RECIPIENTE` está en `dibujo.js:10` y hay que exportarlo |
 | 10 | `probeta-modelo.json`, `sonidos.objetos` | `t1` piedra y `t2` acero, con su `lleno_mL`. `t6` acero. `t3` y `t4`, el mismo material y **sin** `lleno_mL`; `t7` y `t8`, igual | En «¿Cuál es de oro?» y en las monedas el agua no empieza o no acaba a la misma altura. Con `lleno_mL`, una sonaría distinta de la otra |
 
 **No cambian:** `hilos.js` (el choque ya trae su fuerza), los textos, los pasos ni lo que se ve.
