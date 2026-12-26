@@ -1,5 +1,13 @@
 # Relevo del carril C (24 dic 2026, tarde)
 
+## La fábrica antes (Gato, 25 dic, 22:00): manda sobre lo anterior
+
+Metas: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. D pasa primero en la fila; luego lo que D necesita para unir (balanza de C, probeta de E, estereoscopio de B). Turnos de menos de 10 minutos y una sola cosa; si algo falla, se corre solo el paso que falló. «Nadie agrega nada nuevo a esas cinco piezas. Solo arreglos.» La balanza entra «cuando pase a 390».
+
+- **Balanza, `conectar/balanza-tlahcuilo` = `99d4b682`, candidato, sin unir.** A 360 pasó todo: 132 bien y 0 fallas (`5ec2fefb`) y Guíame completo (`5ddc0234`). La falla de «Pesar un polvo» era de la prueba. Sobre eso solo cambió la sal, sin ver. En la fila: errores, niveles (360 y 433) y Guíame (360, 390 y 412), salida carril-C/bal-6b.
+- Después de unir: `reposoNitido: true` y acercar «Brazos» en celular (lo pasó A como encargo de Gato). En los pasos de la pesa de 10 g se tiene que ver el fiel.
+- Anotado, sin tocar: la portada de la balanza sigue crema; en «Pesar dos monedas» la tarjeta de comparar tapa dos brazos; en Conocer la etiqueta «Pesa de 10 g» tapa parte de los brazos; en ligera no se dibuja el temblor que el Guíame del crisol pide esperar.
+
 ## Puesta al día de Gato (25 dic, 20:00): manda sobre lo anterior
 
 Literal: «C: termina la balanza con Tlahcuilo. Después, las fallas de separación. La sal que casi no se ve: dale un poco más de contraste y enséñame antes y después.» «Nadie une nada sin mi sí, salvo lo que ya le aprobé a D.» «Nadie borra archivos.»
