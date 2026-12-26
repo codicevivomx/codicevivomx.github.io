@@ -12,6 +12,12 @@
 import { acomodar, buscarLugar, trasBarrera } from "./acomodo.js";
 
 let puesto = false;
+/** Lleva un nombre a su lugar (en pixeles de su caja) sin que el navegador reacomode la página: con «left» y «top» costaba 8 de los 24 ms de cada
+ *  cuadro al girar la mesa, con el procesador frenado 6 veces (26 dic). «ancla»: su «transform» de siempre @param {any} el @param {number} x @param {number} y */
+export function llevarRotulo(el, x, y, ancla = "translate(-50%, 2px)") {
+  const t = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) ${ancla}`; if (el.__lugar === t) return;
+  if (!el.__lugar) { el.style.left = "0"; el.style.top = "0"; } el.__lugar = t; el.style.transform = t;
+}
 export function instalarRotulos({ cada = 120 } = {}) {
   if (puesto || typeof document === "undefined" || /[?&]rotulos=no\b/.test(location.search)) return;
   puesto = true;
@@ -68,8 +74,10 @@ export function instalarRotulos({ cada = 120 } = {}) {
     const encima = (b) => estorbos.some((q) => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0), puestos = new Map();
     for (const c of cajas) if (lug[c.id] && !encima(enCaja(c, lug[c.id])) && !trasBarrera(c, enCaja(c, lug[c.id]), barreras)) puestos.set(c.id, lug[c.id]);
     // los que quedaron encima de algo: primero los que mandan; cada uno, al lugar libre más a la mano junto a su objeto
+    // «#rotulos».__cuerpos = () => [{ x0, y0, x1, y1 }], en pixeles de la ventana: los aparatos sobre los que un nombre movido parecería suyo («100 g» en la balanza)
+    const cuerpos = /** @type {any} */ (cont).__cuerpos?.() || [];
     for (const c of cajas.filter((x) => lug[x.id] && !puestos.has(x.id)).sort((a, b) => Number(primero.includes(b.id)) - Number(primero.includes(a.id)))) {
-      const el = els.get(c.id), o = buscarLugar(c, { estorbos, barreras, ocupadas: cajas.filter((x) => puestos.has(x.id)).map((x) => enCaja(x, puestos.get(x.id))), otras: cajas.filter((x) => x !== c).map((x) => ({ x: x.x, y: x.y + x.h / 2 })), zona, antes: el.__kx || el.__ky ? { dx: el.__kx || 0, dy: el.__ky || 0 } : null, fuerza: primero.includes(c.id) });
+      const el = els.get(c.id), o = buscarLugar(c, { estorbos: [...estorbos, ...cuerpos], barreras, ocupadas: cajas.filter((x) => puestos.has(x.id)).map((x) => enCaja(x, puestos.get(x.id))), otras: cajas.filter((x) => x !== c).map((x) => ({ x: x.x, y: x.y + x.h / 2 })), zona, antes: el.__kx || el.__ky ? { dx: el.__kx || 0, dy: el.__ky || 0 } : null, fuerza: primero.includes(c.id) });
       if (o) puestos.set(c.id, { x: c.x - c.w / 2 + o.dx, y: c.y + o.dy });
     }
     for (const c of cajas) {

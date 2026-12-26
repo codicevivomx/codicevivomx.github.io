@@ -20,9 +20,19 @@
 (function () {
   "use strict";
   var aqui = /** @type {HTMLScriptElement} */ (document.currentScript);
+  // 8. Escribir el mismo texto no cuesta. Las piezas repiten su estado y sus botones en cada cuadro, y aunque dijeran lo mismo el navegador
+  //    reacomodaba toda la página: con el procesador frenado 6 veces, 10 de los 22 ms de cada cuadro de la balanza (26 dic). Los avisos que se
+  //    leen en voz alta sí se reescriben: repetirlos es lo que hace que se vuelvan a oír.
+  try {
+    var texto = /** @type {any} */ (Object.getOwnPropertyDescriptor(Node.prototype, "textContent"));
+    Object.defineProperty(Node.prototype, "textContent", { configurable: true, enumerable: texto.enumerable, get: texto.get, set: function (/** @type {any} */ v) {
+      var h = this.firstChild; if (h && v != null && h.nodeType === 3 && h === this.lastChild && h.data === String(v) && !(this.closest && this.closest("[role=status],[role=alert],.aviso"))) return;
+      texto.set.call(this, v);
+    } });
+  } catch (e) { /* se queda como el navegador lo hace */ }
   function ritmo() {
     var real = window.requestAnimationFrame, cancela = window.cancelAnimationFrame; if (!real) return;
-    var CUADRO = 1000 / 60, ENSAYO = 40, cola = /** @type {any[]} */ ([]), primero = /** @type {any[]} */ ([]), corren = /** @type {any[]} */ ([]), n = 0, vuelta = 0, turno = 0, antes = 0, toca = 0, corto = 0, ve = true, avisado = true, soltada = false;
+    var CUADRO = 1000 / 60, ENSAYO = 40, cola = /** @type {any[]} */ ([]), primero = /** @type {any[]} */ ([]), corren = /** @type {any[]} */ ([]), n = 0, vuelta = 0, turno = 0, antes = 0, toca = 0, corto = 0, ve = true, avisado = true, soltada = false, vista = false;
     var ventanas = /** @type {any[]} */ ([]), miras = /** @type {any[]} */ ([]), tarjetas = /** @type {any[]} */ ([]), w = /** @type {Window} */ (window);
     /** t: la hora de este cuadro · pantalla: ms entre cuadros que da la pantalla · tope: se está saltando cuadros · cuenta: cuadros entregados */
     var R = window.__ritmo = { t: 0, pantalla: 0, tope: false, cuenta: 0, get seVe() { return ve; }, adorno: function (/** @type {any} */ f) { return pide(f, R.t || performance.now()); },
@@ -91,7 +101,7 @@
       var si; try { si = seVe(); } catch (e) { si = true; }
       if (si === ve) return;
       ve = si; clearTimeout(turno); turno = 0;
-      if (ve) { ENSAYO = 0; antes = 0; avisa(true); } else { cancela.call(window, vuelta); vuelta = 0; if (ENSAYO <= 0) avisa(false); }
+      if (ve) { vista = true; ENSAYO = 0; antes = 0; avisa(true); } else { cancela.call(window, vuelta); vuelta = 0; if (ENSAYO <= 0) avisa(false); }
       sigue();
     }
     ventanas.forEach(function (x) {                          // fuera de la pantalla: lo dice el navegador
@@ -99,6 +109,9 @@
       var o = new IO(function (/** @type {any[]} */ e) { x.dentro = e[e.length - 1].isIntersecting; mira(); }, { rootMargin: "60px" }); o.observe(x.marco); miras.push(o);
     });
     var reloj = setInterval(mira, 120); mira();
+    // con internet lento carga más de lo que duran sus primeros cuadros, y a medio abrir se quedaba esperando uno para siempre («Sigue cargando…»):
+    // mientras nadie la ha visto, cada archivo que llega se los renueva
+    try { var llega = new PerformanceObserver(function () { if (ve || vista || soltada) { if (vista || soltada) llega.disconnect(); return; } ENSAYO = 40; avisa(true); sigue(); }); llega.observe({ type: "resource" }); } catch (e) { /* sin él, solo sus primeros cuadros */ }
     // cada lienzo 3D se anota y se suelta al quitar el marco: un celular solo aguanta unos cuantos
     var P = window.HTMLCanvasElement.prototype, saca = P.getContext;
     P.getContext = /** @type {any} */ (function (/** @type {string} */ tipo) {

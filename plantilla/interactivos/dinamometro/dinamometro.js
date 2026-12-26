@@ -13,6 +13,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { crearCamara } from "../kit/camara.js";
+import { llevarRotulo } from "../kit/rotulos-auto.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
@@ -960,6 +961,19 @@ const ROTULOS = [];
 function prepararRotulos() {
   for (const id of OBJ) { const el = document.createElement("span"); el.className = "rotulo"; el.textContent = CORTO[id]; $("rotulos").append(el); ROTULOS.push({ el, id }); }
   const esc = document.createElement("span"); esc.className = "rotulo escala"; esc.textContent = "Newtons (N) →"; $("rotulos").append(esc); ROTULOS.push({ el: esc, id: "escala" });
+  /** @type {any} */ ($("rotulos")).__cuerpos = () => [cajaEnPantalla(N.balanza)];      // un nombre corrido hasta la balanza parecía lo que marcaba (paso 11, a 360; lo vio G)
+}
+/** lo que ocupa un aparato en la ventana, por las esquinas de la caja de cada malla @param {any} o */
+function cajaEnPantalla(o) {
+  const r = renderer.domElement.getBoundingClientRect(), c = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }, v = new THREE.Vector3();
+  o.traverse((/** @type {any} */ m) => {
+    if (!m.isMesh) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox;
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld).project(camara); if (v.z >= 1) continue;
+      const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); c.y1 = Math.max(c.y1, y);
+    }
+  });
+  return c;
 }
 /** ¿el objeto se ve de verdad? Con la mesa girada puede quedar fuera de cuadro o detrás de la balanza, y su nombre señalaba otra cosa (lo vio G, 25 dic).
  *  Un rayo a su centro, a lo más cinco veces por segundo y solo si la cámara o los objetos cambiaron */
@@ -989,8 +1003,7 @@ function colocarRotulos(t) {
     if (!x.el.hidden) {
       const px = r.left - b.left + (q.x + 1) / 2 * r.width, py = r.top - b.top + (1 - q.y) / 2 * r.height;
       x.x = px; x.y = py;
-      x.el.style.left = `${px}px`; x.el.style.top = `${py}px`;
-      if (x.id === "escala") x.el.style.transform = "translate(-100%, -50%)";
+      if (x.id === "escala") llevarRotulo(x.el, px, py, "translate(-100%, -50%)");
     }
   }
   // 12 dic (revisión a 360 px): «Aluminio» y «Latón» se encimaban. Los nombres se acomodan de arriba abajo: cada uno se queda
@@ -1004,7 +1017,7 @@ function colocarRotulos(t) {
     if (x.id === "pesa_100" && choque()) { cx = Math.min(x.x + 10 + w / 2, b.width - w / 2 - 4); y = x.y - h; }   // la última de la fila: su nombre cabe a la derecha
     for (let k = 0; k < 8; k++) { const choca = choque(); if (!choca) break; y = choca.y + choca.h + 3; }
     puestos.push({ cx, y, w, h });
-    x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
+    llevarRotulo(x.el, cx, y);
     // si cae sobre un botón o el aviso, kit/rotulos-auto.js lo mueve a un lugar libre; se esconde solo si no hay ninguno (Gato, 25 dic)
   }
 }
