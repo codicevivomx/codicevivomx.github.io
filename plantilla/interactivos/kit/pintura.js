@@ -28,6 +28,10 @@ export function pintura(nombre, perfil) {
   if (nombre === "crema_gastado" && perfil && !perfil.conCrema) return null;      // en el mechero ese material es la caja de cerillos
   return PINTURAS.find(([r]) => r.test(nombre))?.[1] || null;
 }
+/** El grosor del contorno de una parte (metros) en ligera y alta. La balanza va más marcada: en celular se perdía contra el fondo (Gato, 25 dic).
+ * En ligera hay un punto por pixel y sus brazos, más delgados que un punto, salían punteados: de ahí el mínimo. En deluxe la tinta va en pantalla
+ * y esto no se usa. De cerca lo limita TOPE_TINTA (npr.js). @param {string} nodo @param {number} g @param {string} nivel */
+export const marcarContorno = (nodo, g, nivel) => (!/^balanza_/.test(nodo) ? g : nivel === "ligera" ? Math.max(g * 1.8, 0.0022) : g * 1.8);
 /** Lo que cambia por su lugar y no por su material: la tarjeta donde se lee el fiel era blanca sobre el poste blanco; así lleva tono y contorno.
  * @param {string} nodo @param {any} m @returns {any} */
 export const enSuLugar = (nodo, m) => (nodo === "balanza_escala_cero" && /(^|_)grabado_blanco$/.test(m.name) ? { name: "balanza_tarjeta_fiel", userData: { ...m.userData, cv_tipo: "toon", cv_parejo: 1 } } : m);

@@ -21,7 +21,7 @@
 // El agua de un recipiente redondo, para piezas que no cargan three, se importa de su archivo: kit/agua-recipiente.js (por eso no se
 // exporta desde aquí). El agua para escenas 3D todavía no viene en esta rama.
 import * as THREE from "three";
-import { TINTA_FRIA, enSuLugar } from "./pintura.js";
+import { TINTA_FRIA, enSuLugar, marcarContorno } from "./pintura.js";
 import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil, rayasFinas, vidrioSobreVacio } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
@@ -198,7 +198,7 @@ export function crearTlahcuilo(op) {
       const g = (tipo === "toon" || tipo === "metal" || tipo === "coral") && opaco && !o.material.userData.moleteado ? (op.grosor ? op.grosor(o, nodoDe(o)) : 0.0008) : 0;
       if (g > 0 && !V.perfil.tintaPantalla) {                                     // en deluxe la tinta va en pantalla, sin casco
         // un velo es una hoja delgada y abierta: con el grosor de siempre su casco sale a pedazos en ligera
-        const casco = contornoTinta(o, velo ? g * 2 : g, V.perfil);
+        const casco = contornoTinta(o, marcarContorno(nodoDe(o), velo ? g * 2 : g, V.nivel), V.perfil);
         // el casco de un velo se dibuja después de él (si no, su negro se trasluce por toda la pieza)
         if (velo && casco) { casco.material.transparent = true; casco.renderOrder = (o.renderOrder || 0) + 1; }
       }
