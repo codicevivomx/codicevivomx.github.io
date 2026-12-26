@@ -85,16 +85,23 @@ export async function empezar() {
   const foto = await new THREE.TextureLoader().loadAsync(new URL(FOTO.archivos[nivel], import.meta.url).href);
   U = crearCampo(foto); S1 = await crearAparato(R, U, { nivel });
   S2 = new THREE.Scene(); plano = crearPlano(U); S2.add(plano.malla);
-  levantar("A"); ajustar(); calentar();
+  await respiro(); levantar("A", true); ajustar(); await respiro();
+  // los sombreadores se compilan aparte y se espera a que estén: si se pinta antes, el navegador se queda trabado hasta que acaban
+  await Promise.all([R.compileAsync(S1.escena, cam1), R.compileAsync(S2, cam2), mezclaAgua.compila()]);
+  probarMezcla(); await respiro(); calentar(); await respiro();
   poner("viaje"); requestAnimationFrame(ciclo);
   $("lienzo").classList.add("listo"); $("fija").classList.add("se-va"); setTimeout(() => { $("fija").hidden = true; }, 600);
 }
-function levantar(id) {
+/** deja que la página pinte y atienda el dedo entre un trabajo y otro */
+const respiro = () => new Promise((r) => setTimeout(r, 0));
+/** una pasada del agua, de una vez: que la primera gota no se trabe */
+function probarMezcla() { mezclaAgua.paso(0.03, 1, 1); celula.U.tMezcla.value = mezclaAgua.textura(); mezclaAgua.reinicia(); }
+function levantar(id, sinProbar = false) {
   if (celula && elegida === id && celula.nivel === nivel) return;
   const vieja = celula; elegida = id; mezclaAgua?.soltar(); mezclaAgua = null; agua.lleno = 1;
   const vecinas = Object.values(celulas).filter((c) => c.id !== id).map((c) => ({ color: c.color, dentro: (x, y) => dentroDe(c.contorno, x, y) }));
   celula = Object.assign(crearCelula3D(celulas[id], { nivel, vecinas }), { nivel }); celula.grupo.visible = false; S2.add(celula.grupo); plano.recortar(id);
-  mezclaAgua = crearMezcla(R, nivel, celula.U.tRuido.value); mezclaAgua.paso(0.03, 1, 1); celula.U.tMezcla.value = mezclaAgua.textura(); mezclaAgua.reinicia();      // de una vez: que la primera gota no se trabe
+  mezclaAgua = crearMezcla(R, nivel, celula.U.tRuido.value); if (!sinProbar) probarMezcla();
   const antes = mueve; mueve = crearMovimiento(celula); if (antes && vieja.id === id) { celula.poner(agua.o.V); mueve.en(antes.ojo); Object.assign(mueve.mira, antes.mira); } celula.id = id;
   if (vieja) { S2.remove(vieja.grupo); vieja.soltar(); }                    // hasta el final: así los sombreadores ya compilados se reusan
 }

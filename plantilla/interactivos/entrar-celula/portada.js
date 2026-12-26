@@ -8,11 +8,12 @@ const b = /** @type {HTMLButtonElement} */ (document.getElementById("b-haz")), h
 let pedido = null;
 function empezar() {
   return pedido ||= (async () => {
-    b.setAttribute("aria-busy", "true"); b.disabled = true;
+    b.setAttribute("aria-busy", "true");      // sin «disabled»: la interfaz le quita la ruedita y deja la letra gris. «pedido» ya cuida que no se abra dos veces
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));      // primero se ve la ruedita; luego, el trabajo pesado
     try { const m = await import("./entrar.js"); await m.empezar(); b.removeEventListener("click", empezar); } catch (err) {
       console.error("entrar:", err); haz.textContent = "Este aparato no pudo abrir el 3D. La práctica con el microscopio sí funciona."; b.hidden = true;
       const a = document.createElement("a"); a.className = "boton principal"; a.href = "../sub-celula-vegetal/c/"; a.textContent = "Ir a la práctica"; b.after(a);
-    } finally { b.removeAttribute("aria-busy"); b.disabled = false; }
+    } finally { b.removeAttribute("aria-busy"); }
   })();
 }
 b.addEventListener("click", empezar);

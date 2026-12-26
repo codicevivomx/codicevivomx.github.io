@@ -36,6 +36,8 @@ export function crearMezcla(R, nivel, ruido) {
   const color = new THREE.Color();
   return {
     punto: u.uPunto.value, textura: () => a.texture,
+    /** compila sin trabar la página; con la hoja puesta, porque el sombreador depende de a dónde se pinta */
+    compila() { const antes = R.getRenderTarget(); R.setRenderTarget(b); const lista = R.compileAsync(S, cam); R.setRenderTarget(antes); return lista; },
     /** agua nueva: se olvida lo anterior */
     reinicia() { limpia = true; debe = 0; u.uR.value = 0; u.uT.value = 0; u.uSem.value = (u.uSem.value + 7.31) % 60; },
     /** @param {number} dt @param {number} r hasta dónde llegó (µm) @param {number} fuente tamaño de lo que cae (µm); 0 cuando ya se deshizo */
