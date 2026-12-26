@@ -483,8 +483,9 @@ function objetivoBulbo() {
   return aire + (agua - aire) * frac;
 }
 // lo último que se dibujó. El agua quieta cambia milésimas de grado para siempre (se evapora) y Ollin avanza 20 veces por segundo: sin esto
-// la mesa se redibujaba 20 veces por segundo sin que nada se viera distinto (lo midió D, 25 dic). 0.01 °C no llega a un píxel de la columna
-const visto = { real: NaN, agua: NaN, estable: false };
+// la mesa se redibujaba 20 veces por segundo sin que nada se viera distinto (lo midió D, 25 dic). En la mesa se dibuja al cambiar la décima, que es lo que dice el letrero; de cerca,
+// cada 0.01 °C, que no llega a un píxel de la columna (con 0.01 en la mesa, el agua quieta pedía un cuadro cada 14 s: lo midió A)
+const visto = { real: NaN, agua: NaN, estable: false }, fino = (/** @type {number} */ v) => Math.round(v * (E.modo === "ocular" ? 100 : 10));
 function fisica(dt, t) {
   const pausa = !$("respuesta").hidden;
   if (pausa) return false;
@@ -510,8 +511,8 @@ function fisica(dt, t) {
     if (E.ojos === E.ojosMeta) E.ojosMeta = null;
     return true;
   }
-  const cambia = !(Math.abs(E.real - visto.real) < 0.01 && Math.abs(E.temperatura_del_agua - visto.agua) < 0.01 && E.estable === visto.estable);
-  if (cambia) Object.assign(visto, { real: E.real, agua: E.temperatura_del_agua, estable: E.estable });
+  const real = fino(E.real), agua = fino(E.temperatura_del_agua), cambia = real !== visto.real || agua !== visto.agua || E.estable !== visto.estable;
+  if (cambia) Object.assign(visto, { real, agua, estable: E.estable });
   return cambia || calentando() || E.dedo_en_bulbo
     || (E.volumen_del_vaso > 0 && E.temperatura_del_agua > 85) || hayFlama();   // el vapor y la flama se mueven
 }
