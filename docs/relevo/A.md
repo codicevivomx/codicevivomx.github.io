@@ -4,7 +4,9 @@
 - Manda `Documents/CLAUDE.md`, luego `amoxtli-reunion/FABRICA.md` y el último mensaje de Gato.
 - **Carpetas:** `biblioteca-a-manos` (rama `motores/blanco-frio`) y `biblioteca-maitl-2` (rama `motores/reposo-nitido`). El `node_modules` de la primera es un
   enlace al de `biblioteca-infografias`: no borrarlo. En `biblioteca-infografias` no se trabaja; `css-prensa.txt` y `capturas-sonido/` nunca se agregan.
-## Encargo vigente (25 dic, noche)
+## Encargo vigente (26 dic)
+- Orden de Gato: 1) blanco frío al día con ronda-4; 2) Yollotl, etapa 1 (tope 17 ene); 3) sonidos calculados (4 al 10 ene).
+- Las pruebas de Chrome que no midan velocidad se le piden al coordinador.
 - Fábrica abierta el 31 dic (margen al 3 ene) y probada el 6 ene. D pasa primero en Chrome; después C, E y B; luego G. Lo mío, al final.
 - Turnos de menos de 10 minutos y una sola cosa. Si algo falla, solo ese paso. Nada nuevo en las cinco piezas.
 - Yollotl sigue, sin detener la fábrica y sin Chrome mientras se pueda.
@@ -17,7 +19,9 @@
 - Contorno de deluxe en PC sin quiebres (`kit/tinta.js`): a 1920 costó de 1 a 1.7 ms en estereoscopio y nada en microscopio. Sin medir en una PC sencilla.
 - Sin ver: celular real, proyector y Safari.
 - C acerca la cámara en «Brazos» y enciende `reposoNitido`, después de que su balanza pase y D la una.
-- Antes y después del contorno: `amoxtli-reunion/blanco-frio/contorno-antes-despues.png`, enviado a Gato el 25 dic. Falta su respuesta.
+- Antes y después del contorno: `amoxtli-reunion/blanco-frio/contorno-antes-despues.png`, enviado a Gato el 25 dic. **Contorno aprobado por Gato el 26 dic.**
+- **Al día con ronda-4 `c10972d7` (26 dic).** D lo une al final, después de la balanza: si ronda-4 cambió, A repite: `git merge`, armados «theirs», `npm run armar` y revisiones sin Chrome.
+- Único choque de código: `kit/tinta.js` (`lado` de D con el doble detalle de PC). Van los dos; **sin ver juntos en Chrome.** La sombra en las piezas y el uso de `tono.js` en el estereoscopio los cambia D al unir.
 ## Sonidos de la probeta: los seis CALCULADOS (elegidos por Gato con bocina, 26 dic)
 - **No empezar hasta terminar lo que la fábrica espera de A.** Meta: 4 al 10 ene; tope, 17 ene. Parte de `motores/caquiztli-objetos` (`5abd150c`, carpeta `biblioteca-caquiztli`; su `node_modules` es un enlace: no borrarlo).
 - Leer: `amoxtli-reunion/guia-de-sonido.md` y `guia-de-sonido-codigo.md`. Donde digan otra cosa (propuesta sin oír, base con grabaciones), gana este encargo.
@@ -38,7 +42,7 @@
   Mientras el agua se enfría dibuja unas 5 veces por segundo: es probable que ahí no entre.
 - Pendiente: repintar la pieza completa (`pinta()` de D). Hasta entonces no se combina con «La aguja, de cerca».
 ## Yollotl (`motores/yollotl`, `docs/yollotl.md`)
-- Solo diseño, con las mediciones de B, D y F. **Sin código: falta que Gato apruebe la hoja.**
+- **Hoja aprobada por Gato el 26 dic. Solo la etapa 1, en esa rama y sin conectar.** Incluye los límites que D ya escribió; no se hacen otra vez.
 ## Pendientes
 1. Cuando D dé el commit de `pintarZona(cam, lado)` y `dibujar(escena, camara, lado)`, unirlo a `tinta.js` y `tlahcuilo.js`; `lado` entra en la cuenta del doble.
 2. Microscopio: que no dibuje quieto (`demo.js`, `cuadro`). Después de la muestra.

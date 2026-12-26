@@ -395,8 +395,8 @@ if (va("leer")) for (const [a, h] of JSON.parse(process.env.ANCHOS || "[[360,800
   for (const idp of ["peso_aire", "peso_agua"]) {
     if (idp === "peso_agua") { await al("sumergir"); await deslizar("pinza", await T("pinzaSumergida()"), 30, 40); await quieto(); }
     await al(idp); const marca = await leerN();
-    const g = await T("guia()"), px = await T("pxPorN()"), vis = await T("aLaVista()");
-    anota(`${a}: «${idp}»: las rayitas del dinamómetro se distinguen, y el disco y la flecha están a la vista`, g.id === idp && px / 10 >= 9 && vis.dentro && vis.libre && vis.flecha === true && marca > 0.2, { g: g.id, px_por_rayita: +(px / 10).toFixed(1), marca, vis });
+    const g = await T("guia()"), px = await T("pxPorN()"), vis = await T("aLaVista()"), giro = await evalua("document.querySelector('.kit-senal').style.getPropertyValue('--giro')");
+    anota(`${a}: «${idp}»: las rayitas del dinamómetro se distinguen, el disco está a la vista y la flecha entra de lado`, g.id === idp && px / 10 >= 9 && vis.dentro && vis.libre && vis.flecha === true && marca > 0.2 && giro === "-90deg", { giro, g: g.id, px_por_rayita: +(px / 10).toFixed(1), marca, vis });
     const r = await cdp("Page.captureScreenshot", { format: "png" }); writeFileSync(join(SALIDA, `leer-${a}-${idp}.png`), Buffer.from(r.result.data, "base64"));
   }
 }
