@@ -21,8 +21,8 @@
 // El agua de un recipiente redondo, para piezas que no cargan three, se importa de su archivo: kit/agua-recipiente.js (por eso no se
 // exporta desde aquí). El agua para escenas 3D todavía no viene en esta rama.
 import * as THREE from "three";
-import { TINTA_FRIA, enSuLugar, marcarContorno } from "./pintura.js";
-import { materialNPR, contornoTinta, juntar, materiales, soltarPerfil, rayasFinas, vidrioSobreVacio } from "./npr.js";
+import { MARCO, TINTA_FRIA, enSuLugar, marcarContorno } from "./pintura.js";
+import { materialNPR, contornoTinta, marcoTinta, juntar, materiales, soltarPerfil, rayasFinas, vidrioSobreVacio } from "./npr.js";
 import { contornosChicos } from "./calidad.js";
 import { movimientoReducido, poner as ponerAjuste } from "./ajustes.js";
 import { crearTinta, conoDeLuz, TINTAS, TINTA_DELUXE } from "./tinta.js";
@@ -199,7 +199,7 @@ export function crearTlahcuilo(op) {
       const g = (tipo === "toon" || tipo === "metal" || tipo === "coral") && opaco && !o.material.userData.moleteado ? (op.grosor ? op.grosor(o, nodoDe(o)) : 0.0008) : 0;
       if (g > 0 && !V.perfil.tintaPantalla) {                                     // en deluxe la tinta va en pantalla, sin casco
         // un velo es una hoja delgada y abierta: con el grosor de siempre su casco sale a pedazos en ligera
-        const casco = contornoTinta(o, marcarContorno(nodoDe(o), velo ? g * 2 : g, V.nivel), V.perfil);
+        const casco = conMarco(o) ? marcoTinta(o, MARCO[o.material.name], V.perfil) : contornoTinta(o, marcarContorno(nodoDe(o), velo ? g * 2 : g, V.nivel), V.perfil);
         // el casco de un velo se dibuja después de él (si no, su negro se trasluce por toda la pieza)
         if (velo && casco) { casco.material.transparent = true; casco.renderOrder = (o.renderOrder || 0) + 1; }
       }
@@ -249,9 +249,10 @@ export function crearTlahcuilo(op) {
   }
   // las calcas pintadas (no planas) no se funden con lo demás de su cuerpo: su material deja de escribir profundidad
   const calcaSuelta = (o) => !!o.userData.cvCalca && o.material?.userData?.tipo !== "plano";
+  const conMarco = (/** @type {any} */ o) => !!MARCO[o.material?.name];      // kit/pintura.js: placas pegadas a otra pieza
   function juntarTodo(V) {
     if (op.juntar === false) return;
-    const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => calcaSuelta(o) || !!op.sinJuntar?.(o) }));
+    const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => calcaSuelta(o) || conMarco(o) || !!op.sinJuntar?.(o) }));
     recogerJuntas(V); V.juntas = r;
   }
   async function juntarPorPartes(V, vivo) {
@@ -260,7 +261,7 @@ export function crearTlahcuilo(op) {
     for (const c of cuerpos) {
       await cuadroLibre(vivo);
       if (!vivo()) return;
-      const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => (cuerpoDe(o) || raiz) !== c || calcaSuelta(o) || !!op.sinJuntar?.(o) }));
+      const r = conSolo(V, () => juntar(raiz, { cuerpoDe, sinJuntar: (o) => (cuerpoDe(o) || raiz) !== c || calcaSuelta(o) || conMarco(o) || !!op.sinJuntar?.(o) }));
       recogerJuntas(V);
       total.antes += r.antes; total.despues += r.despues; total.ms += r.ms;
     }

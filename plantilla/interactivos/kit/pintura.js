@@ -6,6 +6,7 @@ export const TINTA_FRIA = "#1B2433";
 /** luz: 1.9 pide la luz sin amarillo (npr.js); sombra: cuánto baja cada canal del lado oscuro
  * @typedef {{ hex: string, sombra?: number[], plano?: boolean }} Pintura */
 const SUAVE = [0.62, 0.67, 0.76], MARCADA = [0.5, 0.56, 0.68];      // la balanza es de barras delgadas: con la suave se perdía contra el fondo claro
+const IGUAL = [1, 1, 1];      // el mismo tono en luz y en sombra: la tarjeta del fiel es chica y se lee, no se modela
 const METAL = [0.66, 0.69, 0.74];      // la sombra de siempre es muy azul y sobre un gris neutro se leía morada
 const CUERPO = "F1F4F9", CANTO = "FBFCFE";
 /** @type {[RegExp, Pintura][]} por el nombre del material en el modelo; con o sin el nombre de la pieza delante (balanza_aluminio_mate) */
@@ -19,7 +20,7 @@ const PINTURAS = [
   [/^etiqueta_aceite$/, { hex: CANTO, sombra: SUAVE }],
   [/^(esmerilado|muestra_porcelana)$/, { hex: "EEF2F7", sombra: SUAVE }],      // la etiqueta de la laminilla y el crisol de la balanza
   [/^grabado_marca$/, { hex: "2A3242", plano: true }],
-  [/^balanza_tarjeta_fiel$/, { hex: "C6D5E8", sombra: MARCADA }],
+  [/^balanza_tarjeta_fiel$/, { hex: CUERPO, sombra: IGUAL }],
 ];
 /** @param {string} nombre @param {any} perfil @returns {Pintura | null} */
 export function pintura(nombre, perfil) {
@@ -32,6 +33,10 @@ export function pintura(nombre, perfil) {
  * En ligera hay un punto por pixel y sus brazos, más delgados que un punto, salían punteados: de ahí el mínimo. En deluxe la tinta va en pantalla
  * y esto no se usa. De cerca lo limita TOPE_TINTA (npr.js). @param {string} nodo @param {number} g @param {string} nivel */
 export const marcarContorno = (nodo, g, nivel) => (!/^balanza_/.test(nodo) ? g : nivel === "ligera" ? Math.max(g * 1.8, 0.0022) : g * 1.8);
-/** Lo que cambia por su lugar y no por su material: la tarjeta donde se lee el fiel era blanca sobre el poste blanco; así lleva tono y contorno.
+/** Placas planas pegadas a otra pieza, por el nombre de su material: el contorno de siempre queda enterrado en esa pieza. Llevan un marco de tinta
+ * de este ancho (metros), como el de las rayas impresas. En deluxe no: ahí la tinta en pantalla sí las rodea. @type {Record<string, number>} */
+export const MARCO = { balanza_tarjeta_fiel: 0.0005 };
+/** Lo que cambia por su lugar y no por su material: la tarjeta donde se lee el fiel era blanca sobre el poste blanco. Sigue blanca, sin sombra, y la
+ * separa su contorno (coordinador, 26 dic: con tono azulado se leía como la sombra del poste).
  * @param {string} nodo @param {any} m @returns {any} */
-export const enSuLugar = (nodo, m) => (nodo === "balanza_escala_cero" && /(^|_)grabado_blanco$/.test(m.name) ? { name: "balanza_tarjeta_fiel", userData: { ...m.userData, cv_tipo: "toon", cv_parejo: 1 } } : m);
+export const enSuLugar = (nodo, m) => (nodo === "balanza_escala_cero" && /(^|_)grabado_blanco$/.test(m.name) ? { name: "balanza_tarjeta_fiel", userData: { ...m.userData, cv_tipo: "toon", cv_parejo: 0 } } : m);

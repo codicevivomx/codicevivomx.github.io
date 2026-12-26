@@ -447,6 +447,16 @@ export function contornoTinta(malla, grosor, perfil) {
   return hull;
 }
 
+/** El contorno de una placa delgada pegada a otra pieza: una placa de tinta que asoma por los cuatro lados, apenas más delgada, así queda detrás de su cara.
+ * No se junta con las demás (sinJuntar): juntar() rehace los contornos con la forma de la pieza. @param {any} malla · @param {number} ancho en metros · @param {Perfil} perfil */
+export function marcoTinta(malla, ancho, perfil) {
+  const hull = contornoTinta(malla, 0, perfil), g = malla.geometry; if (!g.boundingBox) g.computeBoundingBox();
+  malla.updateWorldMatrix(true, false); const esc = malla.getWorldScale(new THREE.Vector3()), lado = g.boundingBox.getSize(new THREE.Vector3()), c = g.boundingBox.getCenter(new THREE.Vector3());
+  const m = [lado.x * esc.x, lado.y * esc.y, lado.z * esc.z], fino = m.indexOf(Math.min(...m)), [x, y, z] = m.map((v, i) => (i === fino ? v * 0.8 : v + 2 * ancho));
+  hull.geometry = new THREE.BoxGeometry(x / esc.x, y / esc.y, z / esc.z).translate(c.x, c.y, c.z); hull.material.side = THREE.FrontSide;
+  return hull;
+}
+
 // ---------------------------------------------------------------- juntar mallas (10 dic, pedido de C)
 // Cada malla es una llamada de dibujo, y otra su contorno: un instrumento de 60 mallas pasa de 100 llamadas. juntar() funde
 // en UNA malla las piezas opacas (toon, metal, coral) de cada cuerpo rígido, con el color de cada una en sus vértices, y
