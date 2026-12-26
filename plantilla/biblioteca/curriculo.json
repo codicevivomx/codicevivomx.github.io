@@ -229,7 +229,7 @@
           ],
           "piezas": [
             { "id": "balanza", "tipo": "principal", "procesos": [2], "como": "Se ajusta el cero, se mueven las tres pesas y se pesan monedas, una piedra y sal como en el laboratorio: la masa, una propiedad extensiva." },
-            { "id": "probeta", "tipo": "principal", "procesos": [2], "como": "Se leen volúmenes en el menisco a la altura de los ojos y se mide el de una piedra por desplazamiento: el volumen, una propiedad extensiva." }
+            { "id": "probeta", "tipo": "principal", "procesos": [2], "como": "Se leen volúmenes en lo más bajo de la curva, a la altura de los ojos, y se mide el de una piedra por lo que sube el agua: el volumen, una propiedad extensiva." }
           ] },
         { "id": "qui-3", "pagina": 69,
           "contenido": "Composición de las mezclas y su clasificación en homogéneas y heterogéneas, así como métodos de separación (evaporación, decantación, filtración, extracción, sublimación, cromatografía y cristalización) aplicados en diferentes contextos.",

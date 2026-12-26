@@ -309,20 +309,20 @@
         "Si la densidad (balanza y probeta juntas) cabe en este grado o se deja para otra clase."
       ] },
     "probeta": { "duracion": "25 min, antes de la práctica en el laboratorio.",
-      "niveles": { "secundaria": 7, "prepa": 9, "examen": 11 },
+      "niveles": {},
       "usos": [
-        { "modo": "Proyector", "texto": "El maestro abre la probeta en el proyector y lee con el grupo el menisco en la vista de cerca, con los ojos a nivel." },
-        { "modo": "Celular en parejas", "texto": "Uno vierte y lee; el otro revisa que los ojos estén a nivel y anota. Cambian en el reto." }
+        { "modo": "Proyector", "texto": "El grupo dice hasta dónde subirá el agua antes de meter la piedra, y luego se compara. Para empezar en medir agua, la dirección termina en ?desde=vierte_37." },
+        { "modo": "Celular en parejas", "texto": "Uno vierte y lee; el otro revisa que el ojo esté a la altura del agua y anota. Cambian en los retos." }
       ],
       "actividad": [
         "(3 min) Pregunta inicial: ¿cómo medirías el volumen de una piedra, si no tiene forma de caja?",
-        "(7 min) En el proyector, «Guíame» hasta la primera lectura: verter con el vaso, completar gota a gota y leer el menisco con los ojos a nivel.",
-        "(8 min) En parejas: el volumen de la piedra por desplazamiento (agua, nivel, la piedra resbalando con la probeta inclinada, nivel nuevo).",
-        "(4 min) Reto: 37 mL exactos, sin derramar y con los ojos a nivel.",
+        "(7 min) En el proyector: predecir con la liga, bajar la piedra, leer a la altura del agua y comparar. Después, el tornillo, que pesa más.",
+        "(8 min) En parejas: cuál de las dos piedras es de oro, y «Pon 37 mililitros» con el vaso y el gotero.",
+        "(4 min) «Ponme a prueba»: dos preguntas y medir 54 mL sin ayuda.",
         "(3 min) Cierre: ¿por qué se lee en la parte más baja de la curva?"
       ],
       "laboratorio": [
-        "Medir volúmenes de agua y de una piedra chica real: ya saben leer el menisco y meter el sólido sin romper la probeta.",
+        "Medir volúmenes de agua y de una piedra chica real: ya saben leer lo más bajo de la curva. Practicar aparte cómo meter el sólido sin romper la probeta.",
         "Vigilar: leer de lado o en la orilla del menisco, soltar el sólido de golpe y dejar la probeta en la orilla de la mesa.",
         "Juntarla con la balanza: masa entre volumen da la densidad de la piedra."
       ],
@@ -334,7 +334,7 @@
       ],
       "evidencia": [
         "Las dos lecturas (antes y después de meter la piedra) y el volumen de la piedra, en mL.",
-        "La pantalla «Resumen de la sesión» de la pareja (pasos, errores y reto), sin nombre."
+        "La hoja «Lo que ocupa cada cosa» de «Mi cuaderno», con sus predicciones, sin nombre."
       ],
       "logros": [
         "Leer el volumen en la parte más baja del menisco con los ojos a nivel.",
@@ -344,7 +344,7 @@
       ],
       "revisar": [
         "La piedra del celular mide 9 mL (valor de ejemplo): la del laboratorio dará otro.",
-        "El celular cuenta 20 gotas por mL; el gotero de la escuela puede dar otra cantidad."
+        "En el celular cada gota es de 0.1 mL, para que se note; el gotero de la escuela da otra cantidad."
       ] },
     "indicador-ph": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 8, "prepa": 10, "examen": 12 },
