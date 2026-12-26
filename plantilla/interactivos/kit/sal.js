@@ -5,6 +5,7 @@
 //
 // montoncito({ gramos, semilla, ladera, radio_max }) → { radio, alto(x, z), orilla(angulo), cima }: el bulto, con altura y orilla irregular
 // granosDeMonton({ gramos, nivel, semilla, ladera, radio_max, piso }) → { datos, cuantos, monton }: con menos gramos se quitan granos; los demás solo bajan
+// granosEnHueco({ gramos, hueco, nivel, semilla }) → { datos, cuantos, monton }: dentro de una cuchara de media esfera de radio `hueco`; y = 0 es su fondo
 // granosRegados({ gramos, radio, nivel, semilla, piso }) → { datos, cuantos }: sueltos, juntos al centro y separados afuera
 // crearGranosEnAgua({ nivel, radio, agua, gramos, semilla }) → { datos, cuantos, monton, agua, paso(ms, { echados, quedan, giro }) }
 // granosQueCaen(vuelo, boca, piso, datos, { vale }) → cuántos
@@ -14,6 +15,7 @@ import * as THREE from "three";
 import { uSolVista, uAtenuar } from "./npr.js";
 
 /** @typedef {"ligera" | "media" | "alta" | "deluxe"} Nivel */
+/** @typedef {{ radio: number, cima: number, orilla: (a: number) => number, alto: (x: number, z: number) => number, llena?: boolean }} Monton */
 export const SAL = { por_gramo: { ligera: 62, media: 62, alta: 150, deluxe: 250 }, tope: { ligera: 500, media: 500, alta: 1200, deluxe: 2000 }, lado: 0.0009,
   apretada: 1.2e6 };                                 // g/m³ de la sal suelta (verificar)
 const TAU = Math.PI * 2, C = 0.18, K = Math.sqrt(1 + C * C), SALE = 1.17;      // C: qué tan redonda la punta; SALE: lo más que la orilla se sale del radio
@@ -58,6 +60,25 @@ export function granosDeMonton({ gramos, nivel = "ligera", semilla = 7, ladera =
   return { datos, cuantos, monton };
 }
 
+/** La sal dentro de una media esfera: superficie casi plana, un poco más alta al centro, hasta la pared. Al quitar gramos baja y se cierra con la curva.
+ * shortcut: no hace copete; si se pide más de lo que cabe, se queda al ras. Hacerlo cuando una pieza use cucharas colmadas.
+ * @param {{ gramos: number, hueco: number, nivel?: Nivel, semilla?: number }} o */
+export function granosEnHueco({ gramos, hueco, nivel = "ligera", semilla = 7 }) {
+  const n = nivelDe(nivel), porG = SAL.por_gramo[n], cuantos = Math.min(SAL.tope[n], Math.round(Math.max(0, gramos) * porG)), azar = dados(semilla), datos = new Float32Array(cuantos * 4), rf = dados(semilla * 31 + 5), f = Array.from({ length: 4 }, () => rf() * TAU);
+  const hondo = (/** @type {number} */ g) => { const v = g / SAL.apretada; let a = 0, b = hueco; for (let i = 0; i < 24; i++) { const h = (a + b) / 2; if (Math.PI * h * h * (hueco - h / 3) < v) a = h; else b = h; } return g > 0 ? (a + b) / 2 : 0; };
+  const pared = (/** @type {number} */ y) => Math.sqrt(Math.max(0, y * (2 * hueco - y))), h = hondo(gramos), radio = pared(h), copa = 0.1 * radio;
+  const borde = (/** @type {number} */ a) => Math.min(hueco, h - copa * (0.5 + 0.12 * Math.sin(2 * a + f[0]) + 0.1 * Math.sin(5 * a + f[1]))), orilla = (/** @type {number} */ a) => pared(borde(a));
+  const alto = (/** @type {number} */ x, /** @type {number} */ z) => {
+    if (!radio) return 0; const a = Math.atan2(z, x), q = Math.min(1, Math.hypot(x, z) / orilla(a)), k = 1 - q * q;
+    return borde(a) * (1 - k) + (h + 0.5 * copa) * k + copa * 0.22 * k * q * (Math.sin(6 * x / radio + f[2]) + Math.sin(7 * z / radio + f[3]));
+  };
+  for (let i = 0; i < cuantos; i++) {      // cada grano llegó cuando la sal iba en ese nivel: al vaciarse solo baja
+    const a = azar() * TAU, u = azar(), lado = SAL.lado * (0.55 + 0.75 * azar() ** 1.6), d = Math.max(0, Math.min(pared(hondo(Math.min(gramos, (i + 1) / porG))) * Math.sqrt(u), orilla(a) - lado * 0.8)), x = Math.cos(a) * d, z = Math.sin(a) * d;
+    datos.set([x, alto(x, z) + lado * 0.3, z, lado], i * 4);
+  }
+  return { datos, cuantos, monton: { radio, cima: h + copa, orilla, alto, llena: true } };      // llena: el bulto llega entero a la pared y no echa sombra
+}
+
 /** @param {{ gramos: number, radio: number, nivel?: Nivel, semilla?: number, piso?: (x: number, z: number) => number }} o   radio: hasta dónde llega el más lejano */
 export function granosRegados({ gramos, radio, nivel = "ligera", semilla = 7, piso = PLANO }) {
   const n = nivelDe(nivel), cuantos = Math.min(SAL.tope[n], Math.round(Math.max(0, gramos) * SAL.por_gramo[n])), azar = dados(semilla + 101), datos = new Float32Array(cuantos * 4), f = [azar() * TAU, azar() * TAU];
@@ -76,7 +97,7 @@ export function crearGranosEnAgua({ nivel = "ligera", radio, agua, gramos = 8, s
   const nv = nivelDe(nivel), n = Math.min(SAL.tope[nv], Math.round(gramos * SAL.por_gramo[nv])), azar = dados(semilla), LADO = SAL.lado, ORILLA = radio - LADO, TOPE_Y = agua - LADO;
   const G = Array.from({ length: n }, () => ({ d: 0.35 + 0.95 * azar(), a: azar() * TAU, r: Math.sqrt(azar()), lr: 0.2 + 0.75 * Math.sqrt(azar()), ly: 0.08 + 0.86 * azar(), sube: 0.55 + 0.45 * azar(), pesa: 180 + 260 * azar(), x: 0 }));
   const datos = new Float32Array(n * 4), PASOS = 96, D = 1.3, tabla = new Float64Array(PASOS + 1);
-  let de = -1, giro = 0, cuantos = 0, monton = montoncito({ gramos: 0, semilla, ladera: 24, radio_max: ORILLA });
+  let de = -1, giro = 0, cuantos = 0, bulto = 0, monton = montoncito({ gramos: 0, semilla, ladera: 24, radio_max: ORILLA });
   /** cuánto queda si todos adelgazaron q: tabla de los primeros m granos, rehecha solo cuando se echa más */
   const rehacer = (/** @type {number} */ m) => { de = m; for (let k = 0; k <= PASOS; k++) { const q = D * k / PASOS; let v = 0; for (let i = 0; i < m; i++) { const e = G[i].d - q; if (e > 0) v += e * e * e; } tabla[k] = v; } };
   const adelgazo = (/** @type {number} */ f) => {
@@ -93,7 +114,8 @@ export function crearGranosEnAgua({ nivel = "ligera", radio, agua, gramos = 8, s
       giro = hacia(giro, e.giro * 0.7, ms, sigue ? 350 : 900); if (!e.giro && Math.abs(giro) < 0.01) giro = 0;
       const alza = suave((Math.abs(giro) - 0.8) / 4.5); let arriba = 0; for (let i = 0; i < m; i++) arriba += suave(G[i].x);
       // el bulto es lo que sigue en el fondo: se vacía conforme los granos se levantan y vuelve cuando bajan
-      monton = montoncito({ gramos: e.quedan * (1 - (m ? arriba / m : 0)), semilla, ladera: 24, radio_max: ORILLA }); cuantos = 0;
+      const meta = Math.cbrt(Math.max(0, e.quedan * (1 - (m ? arriba / m : 0)))); bulto = Math.abs(meta - bulto) < 1e-3 ? meta : hacia(bulto, meta, ms, 40);      // crece y mengua en unos 100 ms, no de golpe
+      monton = montoncito({ gramos: bulto ** 3, semilla, ladera: 24, radio_max: ORILLA }); cuantos = 0;
       for (let i = 0; i < n; i++) {
         const g = G[i], j = i * 4, lado = i < m ? Math.max(0, g.d - q) * LADO : 0; if (lado > 0) cuantos = i + 1;
         g.x = hacia(g.x, alza * g.sube, ms, alza * g.sube > g.x ? g.pesa * 1.4 : g.pesa * 2); const k = suave(g.x);
@@ -155,12 +177,12 @@ void main() {
 }`.replace("ATENUA", ATENUA);
 export const HACIA_SOMBRA = [0.67, -0.74];            // en la mesa, lejos del sol de las piezas: (-0.5, 0.78, 0.55)
 const AROS = [0, 0.14, 0.28, 0.42, 0.55, 0.67, 0.78, 0.88, 0.95, 1], VUELTA = 48;      // aros del bulto; el último más dos de sombra
-/** Los vértices del bulto: x, y, z y (opacidad, es sombra). Aparte para probarlo sin pantalla. @param {ReturnType<typeof montoncito>} m @param {(x: number, z: number) => number} piso @param {Float32Array} P @param {Float32Array} T */
+/** Los vértices del bulto: x, y, z y (opacidad, es sombra). Aparte para probarlo sin pantalla. @param {Monton} m @param {(x: number, z: number) => number} piso @param {Float32Array} P @param {Float32Array} T */
 export function llenarBulto(m, piso, P, T) {
   let i = 0; const S = HACIA_SOMBRA;
   const pon = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {number} */ a, /** @type {number} */ s) => { P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; T[i * 2] = a; T[i * 2 + 1] = s; i++; };
-  for (const q of AROS) for (let k = 0; k < VUELTA; k++) { const a = k / VUELTA * TAU, r = m.orilla(a) * q, x = Math.cos(a) * r, z = Math.sin(a) * r; pon(x, piso(x, z) + m.alto(x, z) + 0.0002, z, q >= 1 ? 0 : 1, 0); }
-  for (const [q, op] of [[0.86, 0.5], [1.03, 0.42], [1.3, 0]]) for (let k = 0; k < VUELTA; k++) { const a = k / VUELTA * TAU, r = m.orilla(a) * q, l = q > 1 ? m.cima * (q > 1.1 ? 0.9 : 0.35) : 0, x = Math.cos(a) * r + S[0] * l, z = Math.sin(a) * r + S[1] * l; pon(x, piso(x, z) + 0.00015, z, op, 1); }
+  for (const q of AROS) for (let k = 0; k < VUELTA; k++) { const a = k / VUELTA * TAU, r = m.orilla(a) * q, x = Math.cos(a) * r, z = Math.sin(a) * r; pon(x, piso(x, z) + m.alto(x, z) + 0.0002, z, q >= 1 && !m.llena ? 0 : 1, 0); }
+  for (const [q, op] of [[0.86, 0.5], [1.03, 0.42], [1.3, 0]]) for (let k = 0; k < VUELTA; k++) { const a = k / VUELTA * TAU, r = m.orilla(a) * q, l = q > 1 ? m.cima * (q > 1.1 ? 0.9 : 0.35) : 0, x = Math.cos(a) * r + S[0] * l, z = Math.sin(a) * r + S[1] * l; pon(x, piso(x, z) + 0.00015, z, m.llena ? 0 : op, 1); }
 }
 export const VERTICES = (AROS.length + 3) * VUELTA;
 export function carasDelBulto() {
@@ -183,7 +205,7 @@ export function crearSal({ nivel = "ligera", gramos = 8 } = {}) {
   for (const x of [granos, bulto]) { x.material.depthWrite = n !== "deluxe"; x.geometry.boundingBox = new THREE.Box3(); x.geometry.boundingSphere = new THREE.Sphere(); grupo.add(x); }
   return {
     grupo,
-    /** @param {Float32Array} datos @param {number} cuantos @param {ReturnType<typeof montoncito> | null} [monton] @param {(x: number, z: number) => number} [suelo] */
+    /** @param {Float32Array} datos @param {number} cuantos @param {Monton | null} [monton] @param {(x: number, z: number) => number} [suelo] */
     pinta(datos, cuantos, monton = null, suelo = PLANO) {
       const c = Math.min(cuantos, tope), caja = /** @type {any} */ (g.boundingBox).makeEmpty(), v = new THREE.Vector3(); lugar.array.set(datos.subarray(0, c * 4)); lugar.needsUpdate = true; g.instanceCount = c; granos.visible = c > 0;
       for (let i = 0; i < c; i++) if (datos[i * 4 + 3] > 0) caja.expandByPoint(v.set(datos[i * 4], datos[i * 4 + 1], datos[i * 4 + 2]));

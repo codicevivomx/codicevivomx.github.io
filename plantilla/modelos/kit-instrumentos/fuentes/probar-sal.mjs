@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 const VENDOR = new URL("../../../interactivos/microscopio-demo/vendor/", import.meta.url);
 registerHooks({ resolve: (s, c, sigue) => sigue(s === "three" ? new URL("three.module.min.js", VENDOR).href : s.startsWith("three/addons/") ? new URL("addons/" + s.slice(13), VENDOR).href : s, c) });
-const { SAL, montoncito, granosDeMonton, granosRegados, crearGranosEnAgua, granosQueCaen, llenarBulto, carasDelBulto, VERTICES, crearSal } = await import("../../../interactivos/kit/sal.js");
+const { SAL, montoncito, granosDeMonton, granosEnHueco, granosRegados, crearGranosEnAgua, granosQueCaen, llenarBulto, carasDelBulto, VERTICES, crearSal } = await import("../../../interactivos/kit/sal.js");
 
 const g = (/** @type {Float32Array} */ d, /** @type {number} */ i) => [...d.subarray(i * 4, i * 4 + 4)];
 // el montón: guarda los gramos que dice, no es redondo ni parejo, y cabe donde debe
@@ -22,6 +22,18 @@ for (const nivel of /** @type {const} */ (["ligera", "media", "alta", "deluxe"])
   assert.ok(mueve < 0.0012, `al quitar sal los granos corren ${mueve * 1000} mm`);
   assert.equal(granosDeMonton({ gramos: 0, nivel }).cuantos, 0);
 }
+{ // en la cucharadita de 5 mL: guarda sus gramos, toca la pared, nada se sale y al vaciarse los granos no corren
+  const H = 0.0134; let antes = null;
+  for (const gr of [5, 4, 3, 2, 1, 0.3]) {
+    const s = granosEnHueco({ gramos: gr, hueco: H }), m = s.monton, N = 200, p = 2 * H / N; let vol = 0;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = -H + (i + 0.5) * p, z = -H + (j + 0.5) * p, d = Math.hypot(x, z); if (d < m.orilla(Math.atan2(z, x))) vol += (m.alto(x, z) - (H - Math.sqrt(H * H - d * d))) * p * p; }
+    assert.ok(Math.abs(vol * SAL.apretada / gr - 1) < 0.08, `cucharadita: ${vol * SAL.apretada} g de ${gr}`);
+    for (let a = 0; a < 6.28; a += 0.1) { const o = m.orilla(a), y = m.alto(Math.cos(a) * o, Math.sin(a) * o); assert.ok(Math.abs(Math.hypot(o, y - H) - H) < 1e-6, "la orilla no toca la pared"); }
+    for (let i = 0; i < s.cuantos; i++) { const [x, y, z, l] = g(s.datos, i); assert.ok(Math.hypot(x, y - H, z) < H + l * 0.5 || y > H, "grano fuera de la cuchara"); if (antes) assert.ok(Math.hypot(x - antes[i * 4], z - antes[i * 4 + 2]) < 0.0015, "los granos corren al vaciar"); }
+    if (gr === 4) console.log(`cucharadita con 4 g: ${(m.cima / 1.1 * 1000).toFixed(1)} mm de hondo aprox., ${(m.radio * 1000).toFixed(1)} mm de radio arriba`); antes = s.datos;
+  }
+  assert.equal(granosEnHueco({ gramos: 0, hueco: H }).cuantos, 0); }
+{ const s = crearGranosEnAgua({ radio: 0.03, agua: 0.05 }); let r = 0, salto = 0; for (let i = 0; i < 40; i++) { s.paso(16, { echados: 0.05, quedan: 0.05, giro: 0 }); salto = Math.max(salto, s.monton.radio - r); r = s.monton.radio; } assert.ok(r > 0.003 && salto < 0.0018, `el bulto aparece de golpe: ${salto * 1000} mm`); }
 { const r = granosRegados({ gramos: 25, radio: 0.05 }), d = Array.from({ length: r.cuantos }, (_, i) => Math.hypot(g(r.datos, i)[0], g(r.datos, i)[2]));
   assert.ok(Math.max(...d) <= 0.0501); const dens = (/** @type {number} */ a, /** @type {number} */ b) => d.filter((x) => x >= a && x < b).length / (b * b - a * a);
   assert.ok(dens(0, 0.012) > 3 * dens(0.02, 0.03) && dens(0.02, 0.03) > 2 * dens(0.035, 0.05), "la regada debe ralear hacia afuera"); }
