@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "pieza": "entrar-celula",
+  "nota": "Tacto de «Entrar a la célula» (docs/maitl-tacto.md). El enfoque va de 0 a 100, como su deslizador, y se detiene al soltarlo. La gota la lleva mano-gota.js con el núcleo de Maitl: no va aquí porque el agua no es un material de la tabla.",
+  "controles": [{ "id": "enfoque", "tipo": "desliza", "min": 0, "max": 100, "topes": "duros", "friccion": 1 }]
+}

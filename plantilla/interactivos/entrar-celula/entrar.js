@@ -8,7 +8,10 @@ import { SALIDA } from "./salida.js";
 import { crearCalidad } from "../kit/calidad.js";
 import { crearAjustes } from "../kit/ajustes-pantalla.js";
 import { leer, movimientoReducido } from "../kit/ajustes.js";
-import { alternarSonido, sonidoActivo } from "../kit/sonido.js";
+import { alternarSonido, sonidoActivo, vibrar } from "../kit/sonido.js";
+import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
+import { leerTacto } from "../kit/tacto.js";
+import datosTacto from "./tacto.json" with { type: "json" };
 import { crearTlamatini } from "../kit/guiame.js";
 import { crearCuaderno } from "../kit/cuaderno.js";
 import { crearAgua } from "./agua-ollin.js";
@@ -348,9 +351,11 @@ L.addEventListener("keydown", (ev) => {
   else if (etapa === "dentro" && k.startsWith("Arrow")) { const mira = mueve.mira; mueve.voltea(); if (k === "ArrowLeft") mira.yaw += paso2; if (k === "ArrowRight") mira.yaw -= paso2; if (k === "ArrowUp") mira.pitch = limita(mira.pitch + paso2, -1.35, 1.35); if (k === "ArrowDown") mira.pitch = limita(mira.pitch - paso2, -1.35, 1.35); } else return;
   ev.preventDefault();
 });
-let vAntes = 18;
+// el mando de enfoque es un control de Maitl: él lleva el valor y sus topes, y al llegar a uno el celular vibra una vez. Se ve igual que antes
+const vibra = limitarVibracion(vibrar), CT = crearControles(leerTacto(datosTacto).controles, { alTope: () => vibra(VIBRA.tope) });
+let vAntes = 18; CT.poner("enfoque", vAntes, { motivo: "reinicio" });
 $("r-enfoque").addEventListener("input", (ev) => {
-  const v = Number(ev.target.value), d = Math.abs(v - 62); ev.target.style.setProperty("--v", String(v / 100)); SO_MICRO.mueve("micro.gira", (v - vAntes) / 100, 1.5); vAntes = v; focoMeta = d < 3 ? 0 : (d / 62) * 13;
+  CT.poner("enfoque", Number(ev.target.value)); const v = CT.valor("enfoque"), d = Math.abs(v - 62); ev.target.style.setProperty("--v", String(v / 100)); SO_MICRO.mueve("micro.gira", (v - vAntes) / 100, 1.5); vAntes = v; focoMeta = d < 3 ? 0 : (d / 62) * 13;
 });
 $("r-enfoque").addEventListener("change", () => { if (focoMeta < 1.6) { focoMeta = 0; nitido = true; poner("campo"); L.focus({ preventScroll: true }); } });
 $("r-enfoque").style.setProperty("--v", "0.18"); focoMeta = foco = 9.2;
@@ -391,5 +396,5 @@ $("b-datos").hidden = $("b-ajustes").hidden = false;
   capas: (i) => { const g = celula.grupo.children; if (i !== undefined) g.forEach((m, k) => { m.material.visible = k !== i; }); return g.length; },
   /** dónde se ve el núcleo, en px */
   donde: () => { v1.copy(celula.nucleo).project(cam2); return [(v1.x * 0.5 + 0.5) * W, (0.5 - v1.y * 0.5) * H]; },
-  paso, empezar, C, T, revisar: () => [...MANO.revisar(), ...T.faltan, ...T.sinEntender, ...C.faltan, ...agua.o.M.revisar?.() ?? []],
+  paso, empezar, C, T, CT, revisar: () => [...MANO.revisar(), ...CT.revisar(), ...T.faltan, ...T.sinEntender, ...C.faltan, ...agua.o.M.revisar?.() ?? []],
 };
