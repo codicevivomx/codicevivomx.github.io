@@ -27,3 +27,24 @@ export function acomodar(cajas, { zona, primero = [], sep = 4, margen = 3, lugar
   if (choque) for (const c of cajas) if (!manda(c)) out[c.id] = null;
   return out;
 }
+
+/**
+ * Un lugar libre junto a su objeto para el rótulo que quedó encima de algo (un botón, la ayuda, la flecha del paso). Gato, 25 dic: primero se mueve; se
+ * esconde solo si no hay lugar, y nunca el de lo que el paso pide usar ni el de lo que se acaba de tocar («fuerza»: busca más lejos y siempre da uno).
+ * c: { x (centro), y (orilla de arriba), w, h }, su lugar propio · estorbos y ocupadas: [{ x0, y0, x1, y1 }] · otras: centros [{ x, y }] de los demás
+ * rótulos: nunca queda más cerca del objeto de otro que del suyo · antes: { dx, dy } de la vez pasada, para que no brinque de un lado a otro
+ * → { dx, dy } o null
+ */
+export function buscarLugar(c, { estorbos = [], ocupadas = [], otras = [], zona, antes = null, fuerza = false }) {
+  const x0 = c.x - c.w / 2, cy = c.y + c.h / 2, toca = (b, L, m) => L.some((q) => choca(b, q, m));
+  const sirve = ({ dx, dy }, conDueno = true) => {
+    const b = { x0: x0 + dx, y0: c.y + dy, x1: x0 + dx + c.w, y1: c.y + dy + c.h };
+    if (b.x0 < zona.x0 || b.x1 > zona.x1 || b.y0 < zona.y0 || b.y1 > zona.y1 || toca(b, estorbos, 2) || toca(b, ocupadas, 2)) return false;
+    return !conDueno || otras.every((o) => Math.hypot(c.x + dx - o.x, cy + dy - o.y) > Math.hypot(dx, dy));
+  };
+  const r = c.h + 3, lado = c.w / 2 + 14, junto = [[0, 0], [0, 1], [0, 2], [1, 0], [-1, 0], [1, -1], [-1, -1], [0, -1], [1, 1], [-1, 1], [1, -2], [-1, -2], [0, -2]].map(([n, m]) => ({ dx: n * lado, dy: m * r }));
+  const cerca = [junto[0], ...(antes ? [antes] : []), ...junto.slice(1)].find((o) => sirve(o)); if (cerca || !fuerza) return cerca || null;
+  // el que no se puede esconder: en vueltas cada vez más grandes; primero sin acercarse a otro objeto y, si ni así, donde quepa
+  for (const conDueno of [true, false]) for (let d = r; d < 420; d += 12) for (let k = 0; k < 16; k++) { const g = Math.PI / 2 - k * Math.PI / 8, o = { dx: Math.cos(g) * d, dy: Math.sin(g) * d }; if (sirve(o, conDueno)) return o; }
+  return { dx: 0, dy: 0 };
+}
