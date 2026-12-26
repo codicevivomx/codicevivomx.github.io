@@ -392,7 +392,7 @@ if (va("leer")) for (const [a, h] of JSON.parse(process.env.ANCHOS || "[[360,800
   const al = async (id) => { await evalua(`__prensa.irPaso(${await evalua(`__prensa.L.guiame.findIndex((p) => p.id === "${id}")`)})`); await w(1800); for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100); await quieto(); };
   await abrir(a, h, true, undefined, 3); await evalua("document.getElementById('b-guia').click()"); await w(1400);
   await al("colgar"); await arrastrarDe("cilindro", "gancho", 20); anota(`${a}: el cilindro queda colgado`, await E("colgado"));
-  for (const idp of ["peso_aire", "peso_agua"]) {
+  for (const idp of ["peso_aire", "peso_agua", "empuje"]) {
     if (idp === "peso_agua") { await al("sumergir"); await deslizar("pinza", await T("pinzaSumergida()"), 30, 40); await quieto(); }
     await al(idp); const marca = await leerN();
     const g = await T("guia()"), px = await T("pxPorN()"), vis = await T("aLaVista()"), giro = await evalua("document.querySelector('.kit-senal').style.getPropertyValue('--giro')");

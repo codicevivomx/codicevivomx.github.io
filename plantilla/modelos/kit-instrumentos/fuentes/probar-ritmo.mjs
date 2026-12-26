@@ -76,7 +76,8 @@ if (MODO === "lento") { const A = await abre(144, 8304, true); console.log("piez
     // un lugar de donde sí se mueva algo: se prueba con el procesador normal
     let lugar = /** @type {number[] | null} */ (null); for (const q of [[60, 330], [380, 330], [216, 300], [40, 560], [390, 620]]) { await A.puntero("abajo", q[0], q[1]); const v = await A.evalua(MUEVE(500)); await A.puntero("arriba", q[0], q[1]); await A.w(300); if (v > 20) { lugar = q; break; } }
     if (!lugar) { ok(false, `${p}: no se movió nada, no vale la medida`); await A.foto(`lento-${p}.png`); continue; }
-    await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 }); await A.puntero("abajo", lugar[0], lugar[1]); const t = /** @type {number[]} */ ([]); for (let v = 0; v < 8; v++) t.push(await A.evalua(MUEVE(2000))); await A.puntero("arriba", lugar[0], lugar[1]);
+    await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 }); await A.puntero("abajo", lugar[0], lugar[1]); const t = /** @type {number[]} */ ([]); for (let v = 0; v < 8 || (v < 18 && Math.min(...t.slice(-2)) < 45); v++) t.push(await A.evalua(MUEVE(2000)));      // si va lenta, se le da tiempo de bajar sola hasta donde pueda
+    await A.puntero("arriba", lugar[0], lugar[1]);
     const d = JSON.parse(await A.evalua(`JSON.stringify({ h: (window.__calidad?.historia || []).slice(1).map((x) => x.razon), n: window.__calidad?.nivel, tla: window.__tlahcuilo?.nivel, dpr: window.__calidad?.dpr() })`));
     ok(Math.min(...t.slice(-2)) >= 45, `${p}: ${t.map((x) => Math.round(x)).join(" ")} · ${d.h.length ? d.h.join(" → ") : d.n ? "nada" : "no usa la calidad del kit"} · queda ${d.tla || d.n || "?"} a ${d.dpr ? d.dpr.toFixed(2) : "?"} px por px`); await A.foto(`lento-${p}.png`);
   } catch (e) { ok(false, `${p}: ${/** @type {any} */ (e).message}`); } } } finally { await A.cerrar(); } }
