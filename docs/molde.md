@@ -157,14 +157,15 @@ Se escribe en los datos y va con `conPresenta()` junto a `conPractica()`:
 ```json
 "guia": [{ "id": "pregunta", "usa": "dinamometro" }],
 "instrumentos": [{ "id": "dinamometro", "titulo": "Este es un dinamómetro", "texto": "Mide con qué fuerza lo jalas.", "vista": "conoce_dinamometro",
-  "gesto": { "palabra": "Jala", "en": [-0.1, 0.2, 0], "sigue": { "con": "disco_N", "metros": [0, -0.02, 0] }, "hacia": [0, -1, 0],
+  "gesto": { "palabra": "Jala", "en": [-0.1, 0.219, 0], "sigue": { "con": "disco_N", "metros": [0, -0.02, 0] }, "hacia": [0, -1, 0],
              "mueve": "jalon_N", "max": 6, "hecho": "jalon_N > 1.2", "topa": { "si": "disco_topa > 0.5", "momento": "topa", "dice": "¡Topó! Hasta aquí mide." } },
-  "partes": [{ "nombre": "Gancho", "hace": "De aquí se jala o se cuelga.", "sale": "jalon_N > 0.05", "en": [-0.092, 0.203, 0], "sigue": { "con": "disco_N", "metros": [0, -0.02, 0] } }] }]
+  "partes": [{ "nombre": "Gancho", "hace": "De aquí se jala o se cuelga.", "sale": "jalon_N > 0.05", "en": [-0.092, 0.219, 0], "sigue": { "con": "disco_N", "metros": [0, -0.02, 0] } }] }]
 ```
 
 - **`usa`** va en cada paso que pide hacer algo. La presentación entra sola antes del primero que lo usa; no se pone en la guía.
 - **`mueve`** es el número que cambia el dedo. Al soltar regresa a su lugar. Si la pieza ya sabe mover esa parte (las pesitas), se deja sin `mueve` y solo se señala.
-- **Las partes:** `en` es un punto del modelo, dos si es algo largo, o `nodo` con su nombre en el modelo.
+- **Las partes:** `en` es un punto del modelo, dos si es algo largo, o `nodo` con su nombre en el modelo. `lado` dice dónde va el nombre (`der`, `izq` o `arriba`) y `lejos` a cuántos px: se eligen para que ni el nombre ni su raya tapen números u otra parte.
+- **`gesto.en`** es el centro de lo que se toma: ahí se pone el dedo.
 - Al salir, todo regresa a como estaba. La práctica empieza igual, con o sin presentación.
 - Quien la hizo no la vuelve a ver en ese aparato, ni en otra pieza que use el mismo `id`. Quien la saltó la verá en su siguiente visita. «Terminar clase» lo borra.
 - El botón **«Conocer»** la enseña otra vez y regresa al mismo paso, sin mover nada. Se esconde mientras se lee la escala.

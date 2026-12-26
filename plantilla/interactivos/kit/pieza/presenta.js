@@ -16,6 +16,7 @@
 //     "partes": [{ "nombre": "Gancho", "hace": "De aquí se jala o se cuelga.", "sale": "jalon_N > 0.05", "en": [x, y, z], "sigue": {…}, "lado": "der" }] }]
 //   "paso": lo que quien dibuja lee del paso (por ejemplo, { "pesitas": true }).
 //   Sin «mueve», el gesto lo recibe quien ya sabe moverlo (las pesitas, en propio.js); aquí solo se señala.
+//   «lado» del nombre: "der" (si no se dice), "izq" o "arriba"; «lejos»: a cuántos px queda. Se elige para que no tape números ni otra parte.
 //   «en» de una parte puede ser un punto, dos puntos (algo largo, como una escala), o en su lugar "nodo": el nombre en el modelo.
 // Lo que se movió regresa solo a como estaba: la presentación nunca deja nada cambiado para la práctica.
 import { compilar } from "../condicion.js";
@@ -97,8 +98,9 @@ export const conPresenta = () => (/** @type {any} */ P) => {
     const q = listo && nombre ? en(nombre) : null;
     if (q) {
       if (dicho !== nombre.nombre) letrero.textContent = dicho = nombre.nombre;
-      const s = nombre.lado === "izq" ? -1 : 1, w = letrero.offsetWidth || 80 * E, r = (nombre.lejos || 30) * E, x = limita(q[0] + s * r + (s < 0 ? -w : 0), 8, innerWidth - 8 - w), d = `M${f1(q[0] + s * 3 * E)} ${f1(q[1])}H${f1(s < 0 ? x + w : x)}`;
-      letrero.style.transform = `translate(${f1(x)}px, ${f1(q[1])}px) translateY(-50%)`;
+      const sube = nombre.lado === "arriba", s = nombre.lado === "izq" ? -1 : 1, w = letrero.offsetWidth || 80 * E, r = (nombre.lejos || 30) * E, x = limita(sube ? q[0] - w / 2 : q[0] + s * r + (s < 0 ? -w : 0), 8, innerWidth - 8 - w), y = sube ? q[1] - r - (letrero.offsetHeight || 36 * E) / 2 : q[1];
+      const d = sube ? `M${f1(q[0])} ${f1(q[1] - 3 * E)}V${f1(q[1] - r)}` : `M${f1(q[0] + s * 3 * E)} ${f1(q[1])}H${f1(s < 0 ? x + w : x)}`;
+      letrero.style.transform = `translate(${f1(x)}px, ${f1(y)}px) translateY(-50%)`;
       h += `<path class="sombra" stroke-width="${f1(7 * E)}" d="${d}"/><path class="guia" stroke-width="${f1(3 * E)}" d="${d}"/><circle class="punto" cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(5 * E)}" stroke-width="${f1(2 * E)}"/>`;
     }
     if (!!letrero.dataset.ver !== !!q) { if (q) letrero.dataset.ver = "si"; else delete letrero.dataset.ver; }

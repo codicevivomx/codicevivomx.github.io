@@ -555,7 +555,7 @@
         "palabra": "Jala",
         "en": [
           -0.1,
-          0.2,
+          0.219,
           0
         ],
         "sigue": {
@@ -589,7 +589,7 @@
           "sale": "jalon_N > 0.05",
           "en": [
             -0.092,
-            0.203,
+            0.219,
             0
           ],
           "sigue": {
@@ -608,12 +608,12 @@
           "sale": "jalon_N > 0.6",
           "en": [
             [
-              -0.0875,
+              -0.0925,
               0.418,
               0
             ],
             [
-              -0.0875,
+              -0.0925,
               0.38,
               0
             ]
@@ -652,12 +652,12 @@
           "en": [
             [
               -0.1125,
-              0.3536,
+              0.3436,
               0
             ],
             [
               -0.1125,
-              0.2736,
+              0.2636,
               0
             ]
           ],
@@ -694,14 +694,16 @@
           "hace": "Muévelas y mira la aguja.",
           "sale": "abs(aguja_grados) > 0.05",
           "nodo": "balanza_jinete_500g",
-          "lejos": 40
+          "lejos": 32,
+          "lado": "arriba"
         },
         {
           "nombre": "Platillo",
           "hace": "Aquí va lo que quieres medir.",
           "sale": "abs(aguja_grados) > 0.3",
           "nodo": "balanza_platillo",
-          "lejos": 30
+          "lejos": 34,
+          "lado": "arriba"
         }
       ]
     }
