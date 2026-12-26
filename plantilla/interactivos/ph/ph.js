@@ -704,9 +704,11 @@ function mirarVaso(t) {
 }
 
 // ---------------------------------------------------------------- física: tiempo de la tira, gotas seguidas, CO₂
+/** qué se alcanza a ver del reloj de la tira: los segundos hasta 30; luego el color que se va, 8 veces por segundo; a los 70 s ya no cambia */
+const pasoTira = (/** @type {number} */ s) => (s <= LECTURA_MAX ? Math.floor(s) : Math.floor(Math.min(s, LECTURA_MAX + 40) * 8));
 function fisica(dt, t) {
   let mueve = false;
-  if (TIRA.muestra && E.tira !== "ninguna") { E.tiempo_mojada_s = (t - TIRA.tMojada) / 1000; mueve = true; }
+  if (TIRA.muestra && E.tira !== "ninguna") { const antes = E.tiempo_mojada_s; E.tiempo_mojada_s = (t - TIRA.tMojada) / 1000; mueve = pasoTira(antes) !== pasoTira(E.tiempo_mojada_s); }
   // gotas: una con un toque; con el dedo encima, cada vez más seguidas
   if (goteroListo() && !G.gota && (G.pend > 0 || (G.activo && t >= G.tSig))) {
     if (G.pend > 0) G.pend--;
@@ -1349,11 +1351,13 @@ function unaGotaDe(id) {                              // controles alternativos:
 // ---------------------------------------------------------------- rótulos de las piezas (nombres sobre la mesa)
 const ROTULOS = [];
 function prepararRotulos() {
-  const lista = [...ORDEN.map((id) => [NOMBRE[id], new THREE.Vector3(FR[id].x, 0, FRASCO_Z + 0.026)]), ["Vaso chico", new THREE.Vector3(VASO.x, 0, VASO.z + 0.021)],
+  const cima = new THREE.Box3().setFromObject(FR.limon.bulbo).max.y;
+  // 25 dic: el 2.º y el 4.º van arriba de su frasco; abajo no caben los cinco y tapaban el color de la tira y la escala
+  const lista = [...ORDEN.map((id, i) => [NOMBRE[id], i % 2 ? new THREE.Vector3(FR[id].x, cima, FRASCO_Z) : new THREE.Vector3(FR[id].x, 0, FRASCO_Z + 0.026), i % 2 === 1]), ["Vaso chico", new THREE.Vector3(VASO.x, 0, VASO.z + 0.021)],
     ["Tiras", new THREE.Vector3(ENVASE.x, 0, ENVASE.z + 0.022)], ["Bote", new THREE.Vector3(BOTE.x, 0, BOTE.z + 0.03)]];
-  for (const [t, p] of lista) {
+  for (const [t, p, arriba] of lista) {
     const el = document.createElement("span"); el.className = "rotulo"; el.textContent = t; el.setAttribute("aria-hidden", "true");
-    $("rotulos").append(el); ROTULOS.push({ el, p });
+    $("rotulos").append(el); ROTULOS.push({ el, p, arriba });
   }
 }
 function colocarRotulos() {
@@ -1366,23 +1370,26 @@ function colocarRotulos() {
   for (const x of ROTULOS) {
     const q = x.p.clone().project(camara);
     const dentro = q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05;
-    x.el.hidden = !ver || !dentro;
+    if (x.el.hidden === (ver && dentro)) x.el.hidden = !x.el.hidden;
     if (!x.el.hidden) { x.x = r.left - b.left + (q.x + 1) / 2 * r.width; x.y = r.top - b.top + (1 - q.y) / 2 * r.height; }
   }
   // 11 dic (Gato): en el cel los nombres se encimaban (Vinagre, Limón, Agua, Agua con jabón, Bicarbonato, Tiras). Se acomodan
   // de arriba abajo: cada uno se queda dentro del lienzo y baja lo necesario para no tapar a los ya puestos (como en la prensa;
   // mientras llega el acomodador del kit)
-  const puestos = [];
-  for (const x of ROTULOS.filter((k) => !k.el.hidden).sort((p, q) => p.y - q.y || p.x - q.x)) {
-    const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 16;
-    let cx = Math.min(Math.max(x.x, w / 2 + 4), b.width - w / 2 - 4), y = x.y;
-    for (let k = 0; k < 8; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = choca.y + choca.h + 3; }
+  const puestos = [], vistos = ROTULOS.filter((k) => !k.el.hidden).sort((p, q) => p.y - q.y || p.x - q.x);
+  for (const x of vistos) { x.w = x.el.offsetWidth || 60; x.h = x.el.offsetHeight || 16; }      // primero se miden todos y luego se mueven: alternar acomodaba la página una vez por nombre
+  for (const x of vistos) {
+    const { w, h } = x;
+    let cx = Math.min(Math.max(x.x, w / 2 + 4), b.width - w / 2 - 4), y = x.arriba ? x.y - h - 6 : x.y;
+    for (let k = 0; k < 8; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = x.arriba ? choca.y - h - 3 : choca.y + choca.h + 3; }
     puestos.push({ cx, y, w, h });
     llevarRotulo(x.el, cx, y);
   }
 }
 
 // ---------------------------------------------------------------- UI y ciclo
+/** escribe solo si cambió: volver a poner el mismo texto en cada cuadro obligaba a la página a acomodarse otra vez */
+const escribe = (/** @type {string} */ id, /** @type {string} */ t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
 function textoEstado(s) {
   const t = { ninguna: "Sin tira", seca: "Tira nueva, seca", mojada: `Tira con ${DEL[s.tira_de] || "una gota"}`, anotada: "Tira anotada" }[s.tira];
   const g = NOMBRE[s.gotero_fuera] ? ` · gotero de ${NOMBRE[s.gotero_fuera].toLowerCase()} fuera` : "";
@@ -1417,7 +1424,7 @@ function cuadro(t) {
     encuadrarPaso();
   }
   const s = estado();
-  $("estado").textContent = textoEstado(s);
+  escribe("estado", textoEstado(s));
   actualizarModelo(t, dt);
   // en la carta de cerca, un paso que se hace en la mesa regresa solo a la mesa
   const enMesa = guiaActual && !(PASOS_CERCA.has(guiaActual.id) && E.tira === "mojada");
@@ -1428,10 +1435,10 @@ function cuadro(t) {
   SENAL?.apuntar(control && !REC.activo ? apuntes[control] || realces[control]?.mallas : null);
   document.querySelectorAll(".guiada").forEach((el) => el.classList.remove("guiada"));
   if (E.modo === "ocular" && guiaActual && PASOS_CERCA.has(guiaActual.id) && E.posicion_en_la_carta >= 1 && E.tira === "mojada") document.querySelectorAll(".o-anotar").forEach((b) => b.classList.add("guiada"));
-  $("o-pista-guia").textContent = guiaActual ? guiaActual.texto : pistaCerca(s);
+  escribe("o-pista-guia", guiaActual ? guiaActual.texto : pistaCerca(s));
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
-  if (E.modo === "ocular") { try { pintarCarta(t); } catch (err) { reportar(err, "pintar la carta"); } vigia(); if (guiaActual || TIRA.muestra) sucio = true; }
+  if (E.modo === "ocular") { try { pintarCarta(t); } catch (err) { reportar(err, "pintar la carta"); } vigia(); if (datosCarta(t).guia && !arrastreCarta) sucio = true; }      // solo la flecha que late
   else {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
