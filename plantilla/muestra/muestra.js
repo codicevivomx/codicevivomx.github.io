@@ -38,8 +38,8 @@ const DICEN = LIS.map((l) => l.querySelector("p")), DECIA = DICEN.map((p) => p.t
 const juego = crearJuego(prueba, { quieto, ancha,
   /** el hueco libre para la probeta: en el celular, entre el texto y el botón; en PC, a la derecha del texto */
   dondeVa() { const y = (e, l) => e.getBoundingClientRect()[l] - A0.f.getBoundingClientRect().top; return ancha.matches ? { x: A0.f.clientWidth * 0.64, arriba: 14, abajo: $("abre").closest(".capa2").offsetHeight - 40 } : { x: A0.f.clientWidth / 2, arriba: y(LIS[0].parentElement, "bottom") + 4, abajo: y($("abre"), "top") - 12 }; },
-  /** al quedar la piedra en el agua, el texto dice si acertó; si la saca, vuelve a decir qué hacer */
-  alCambiar(que) { for (const k of [0, 1, 2]) { DICEN[k].textContent = que || DECIA[k]; DICEN[k].classList.toggle("dicho", !!que); } } });
+  /** al quedar la piedra en el agua, el texto dice si acertó; si la saca, vuelve a decir qué hacer. En «Descubre por qué» solo cambia si falta predecir */
+  alCambiar(que, freno) { for (const k of [0, 1, 2, 3]) { const q = k < 3 || freno ? que : ""; DICEN[k].textContent = q || DECIA[k]; DICEN[k].classList.toggle("dicho", !!q); } } });
 addEventListener("resize", () => juego.mide()); document.fonts?.ready.then(() => juego.mide());
 function cambia(i) {
   if (i === 4) rotula($("abre"), "celula", "Entrar a la célula"); else rotula($("abre"), "probeta", "Prueba con la probeta");
