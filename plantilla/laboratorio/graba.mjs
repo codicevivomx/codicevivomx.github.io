@@ -1,6 +1,6 @@
 // Graba un clip de CUALQUIER página de Amoxtli, sin tocarla: le pone un reloj de mentiras y avanza cuadro por cuadro. Siempre con el semáforo:
 //   CARRIL=F node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs graba "node plantilla/laboratorio/graba.mjs <tarea.json>"
-// tarea.json: { raiz, salida, tomas: [{ nombre, url, listo, antes, cuadro, dura, vistas: ["h","v"], fotos: [segundos], tapa, desde }] }
+// tarea.json: { raiz, salida, tomas: [{ nombre, url, listo, antes, cuadro, dura, vistas: ["h","v"], fotos: [segundos], tapa, desde, tam: [ancho, alto, nitidez] }] }
 //   antes: código al abrir (puede ser async). cuadro: código de cada cuadro, con «t» en segundos. fotos: solo esas imágenes, sin clip. tapa: qué esconder (selector).
 import { spawn } from "node:child_process"; import { readFileSync, writeFileSync } from "node:fs"; import { join } from "node:path";
 import { arrancar } from "../modelos/kit-instrumentos/fuentes/probador.mjs";
@@ -12,7 +12,7 @@ const foto = async (q = 92) => Buffer.from((await A.cdp("Page.captureScreenshot"
 for (const T of J.tomas) for (const v of T.vistas || ["h", "v"]) {
   if (solo && !solo.includes(T.nombre)) continue; const t0 = Date.now(), n = `${T.nombre}-${v}`; A.consola.length = 0;
   try {
-    const [ancho, alto, dpr] = TAM[v]; await A.abrir(T.url, { ancho, alto, movil: false, dpr, listo: T.listo || "true" }); await A.w(T.espera || 800);
+    const [ancho, alto, dpr] = T.tam || TAM[v]; await A.abrir(T.url, { ancho, alto, movil: false, dpr, listo: T.listo || "true" }); await A.w(T.espera || 800);
     await A.evalua(`(async()=>{const s=document.createElement("style");s.textContent=${JSON.stringify(`${T.tapa || ".nada"}{visibility:hidden!important}`)};document.head.append(s);${T.antes || ""};for(let i=0;i<${T.previo ?? 24};i++)__reloj(${1000 / FPS});return true})()`); await A.w(200);
     const paso = (i) => A.evalua(`(async()=>{const t=${i / FPS};${T.cuadro || ""};for(let k=0;k<4;k++)__reloj(${250 / FPS});return true})()`);
     if (T.fotos) { const S = T.fotos.map((s) => Math.round(s * FPS)); for (let i = 0; i <= Math.max(...S); i++) { await paso(i); if (S.includes(i)) writeFileSync(join(J.salida, `${n}-${(i / FPS).toFixed(2)}.jpg`), await foto()); } }

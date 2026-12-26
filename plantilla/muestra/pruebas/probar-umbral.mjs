@@ -1,0 +1,37 @@
+// La portada de Flama con su umbral, en 360, 433, PC y proyector: quieta, con el dedo encima y a la mitad de la entrada. Falla si sale la orilla dibujada, si algo tapa el cono o el cerillo, si el texto no se lee
+// (4.5 a 1 contra lo que de verdad tiene atrás), si el dedo cambia de tema, si la flama no regresa o si sigue dibujando cuando ya no se ve. En 433 además entra de verdad. Abre Chrome: con turno.
+//   CARRIL=F node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs umbral "node plantilla/muestra/pruebas/probar-umbral.mjs <salida> [360x740,433x872,1366x768,1920x1080]"
+import { spawnSync } from "node:child_process"; import { mkdirSync, readFileSync } from "node:fs"; import { join } from "node:path"; import { fileURLToPath } from "node:url";
+import { arrancar } from "../../modelos/kit-instrumentos/fuentes/probador.mjs";
+const salida = process.argv[2]; mkdirSync(salida, { recursive: true }); const A = await arrancar({ raiz: fileURLToPath(new URL("../../..", import.meta.url)), puerto: 8056, salida, gpu: true }); let mal = 0;
+const ver = (ok, q) => { if (!ok) mal++; console.log((ok ? "bien  " : "FALLA ") + q); }, js = async (x) => JSON.parse((await A.evalua(`(async()=>JSON.stringify((${x})??null))()`)) ?? "null");
+const U = 'document.querySelector("#laboratorio .umbral.puesta")', LUGAR = readFileSync(new URL("../../interfaz/pruebas/revisar-lugar.js", import.meta.url), "utf8"), TEMA = '[...document.querySelectorAll("#laboratorio .tira button")].findIndex((b)=>b.getAttribute("aria-current")==="true")';
+const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+/** lo más claro que queda atrás de una caja (sin contar el 2 % más claro, que es grano) */
+function atras(png, [x, y, w, h], d) { const r = spawnSync("ffmpeg", ["-v", "error", "-i", png, "-vf", `crop=${Math.round(w * d)}:${Math.round(h * d)}:${Math.round(x * d)}:${Math.round(y * d)}`, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], { maxBuffer: 1 << 28 }).stdout, L = []; for (let i = 0; i < r.length; i += 3 * 7) L.push(lum(r[i], r[i + 1], r[i + 2])); return L.sort((a, b) => a - b)[Math.floor(L.length * 0.98)]; }
+for (const [w, h] of (process.argv[3] || "360x740,433x872,1366x768,1920x1080").split(",").map((t) => t.split("x").map(Number))) {
+  const T = `${w}x${h}`, movil = w < 700, dpr = movil ? 2 : 1; A.consola.length = 0; await A.abrir("plantilla/muestra/index.html", { ancho: w, alto: h, movil, dpr, listo: "!!window.__muestra" }); await A.w(900);
+  await js('(__muestra.baja("laboratorio",3),1)'); await A.w(1900); await A.foto(`flama-${T}-1-quieta.png`);
+  const q = await js(`(()=>{const u=${U},o=getComputedStyle(document.querySelector("#laboratorio .orilla")).opacity,i=u?.querySelector("img").getBoundingClientRect(),c=(s)=>{const e=document.querySelector("#laboratorio li.puesto "+s),r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return[b.left,b.top,b.width,b.height,getComputedStyle(e).color.match(/\\d+/g).slice(0,3).map(Number)]};return{hay:!!u?.querySelector("canvas.va"),o,i:i&&[i.left,i.top,i.width],de:c(".de"),h3:c("h3"),lineas:Math.round(c("h3")[3]/parseFloat(getComputedStyle(document.querySelector("#laboratorio li.puesto h3")).lineHeight))}})()`);
+  ver(q.hay && q.o === "0", `${T}: la flama se dibuja en vivo y no hay orilla dibujada`); ver(q.lineas <= 2, `${T}: la pregunta va en ${q.lineas} renglones`);
+  const [ix, iy, an] = q.i, caja = (a, b, c, d, que) => ({ left: ix + a * an, right: ix + b * an, top: iy + c * an * 2, bottom: iy + d * an * 2, que }); await A.evalua(LUGAR + ";0");
+  const r = await js(`revisaLugar({protegidas:${JSON.stringify([caja(0.33, 0.67, 0.41, 0.74, "el cono con el cerillo")])},e:${w >= 1700 ? 1.4 : 1},textos:"#laboratorio li.puesto h3, #laboratorio li.puesto .de, #t-laboratorio"})`), otros = r.mal.filter((m) => !(m[0] === "sin vidrio" && /Probeta|Célula|Canal|Flama/.test(m[1])));
+  ver(!otros.length, `${T}: ${r.botones} botones en su lugar y nada tapa el cono${otros.length ? " · " + otros.map((m) => m.join(": ")).join(" | ") : ""}`);
+  await js('(document.querySelector("#laboratorio .abajo").style.visibility="hidden",1)'); await A.w(120); await A.foto(`flama-${T}-fondo.png`); await js('(document.querySelector("#laboratorio .abajo").style.visibility="",1)');
+  for (const k of ["de", "h3"]) { const [x, y, a, b, col] = q[k], f = atras(join(salida, `flama-${T}-fondo.png`), [x, y, a, b], dpr), c = (lum(...col) + 0.05) / (f + 0.05); ver(c >= 4.5, `${T}: ${k === "h3" ? "la pregunta" : "la materia"} se lee a ${c.toFixed(1)} a 1 contra lo más claro que tiene atrás`); }
+  // el dedo: la flama se ladea, no cambia de tema y luego regresa sola
+  const y = iy + 0.4 * an * 2, x = ix + an / 2; await A.puntero(movil ? "abajo" : "mover", x - 70, y); for (let k = 1; k <= 14; k++) { await A.puntero("mover", x - 70 + k * 11, y); await A.w(14); } await A.foto(`flama-${T}-2-dedo.png`); if (movil) await A.puntero("arriba", x + 84, y);
+  await A.w(700); ver((await js(TEMA)) === 3 && !(await js("__muestra.ver().abierta")), `${T}: jugar con la flama no cambia de tema ni abre la práctica`);
+  await js(`(document.documentElement.classList.add("abierta"),${U}.pose(.5),1)`); await A.w(600); await A.foto(`flama-${T}-3-entrada.png`); await js('(document.documentElement.classList.remove("abierta"),1)');
+  if (w === 433) {
+    await js('(__muestra.baja("laboratorio",1),1)'); await A.w(1500); await A.foto(`flama-${T}-hermana-celula.png`); ver((await js('getComputedStyle(document.querySelector("#laboratorio .orilla")).opacity')) === "1", `${T}: las demás portadas conservan su orilla`);
+    await js('(__muestra.baja("laboratorio",3),1)'); await A.w(1500); const d0 = await js(`${U}.dibujos`); await A.w(1000); const d1 = await js(`${U}.dibujos`); ver(d1 - d0 >= 20 && d1 - d0 <= 34, `${T}: dibuja ${d1 - d0} veces por segundo (tope 30)`);
+    await js(`(window.__u=${U},__muestra.baja("como",1),1)`); await A.w(1200); const e0 = await js("__u.dibujos"); await A.w(600); ver((await js("__u.dibujos")) === e0 && !(await js("__u.isConnected")), `${T}: fuera de la vista no dibuja y suelta la tarjeta`);
+    await js('(__muestra.baja("laboratorio",3),1)'); await A.w(1500); const b = await js('(()=>{const r=document.querySelector("#laboratorio li.puesto button").getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})()'), t0 = Date.now(); await A.toque(b[0], b[1], 60); await A.w(260); await A.foto(`flama-${T}-4-cruza.png`);
+    let va = null; for (; Date.now() - t0 < 15000;) { va = await js('(()=>{const P=document.getElementById("practica"),m=P.querySelector("iframe");return P.classList.contains("lista")?m.contentWindow.__flama.estado():null})()'); if (va) break; await A.w(60); }
+    ver(va?.x > 0.4, `${T}: con un solo botón ya va adentro de la práctica (${va ? "x " + va.x.toFixed(2) : "no abrió"}), a los ${((Date.now() - t0) / 1000).toFixed(1)} s`); await A.w(250); await A.foto(`flama-${T}-5-llega.png`); await A.w(1600); await A.foto(`flama-${T}-6-adentro.png`);
+    await js("(history.back(),1)"); await A.w(1900); ver(!(await js("__muestra.ver().abierta")) && (await js(TEMA)) === 3 && (await js(`!!${U}`)), `${T}: al salir regresa a la misma portada`); await A.foto(`flama-${T}-7-regreso.png`);
+  }
+  if (A.consola.length) { mal++; console.log("CONSOLA", [...new Set(A.consola)].slice(0, 5).join(" | ").slice(0, 900)); }
+}
+console.log(mal ? mal + " fallas" : "TODO BIEN"); await A.cerrar?.(); process.exit(mal ? 1 : 0);

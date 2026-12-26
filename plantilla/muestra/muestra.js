@@ -4,6 +4,7 @@ import { movimientoReducido } from "../interactivos/kit/ajustes.js";
 import { pedirCierre } from "../interactivos/kit/cierre.js";
 import { crearOrilla } from "../laboratorio/orillas.js";
 import { crearToma } from "../laboratorio/toma.js";
+import { crearUmbral } from "../laboratorio/umbral.js";
 import { crearJuego } from "./juego-probeta.js";
 import { crearRelato } from "./relato.js";
 
@@ -55,24 +56,24 @@ function cartelera({ a, f }) {
   const ruta = (li) => new URL(`../laboratorio/${li.dataset.clip}-${ancha.matches ? "h" : "v"}`, document.baseURI).href; let i = -1, toma = null, vivo = false, x0 = null;
   const mide = () => { const e = parseFloat(getComputedStyle(a).getPropertyValue("--e")) || 1; orilla.medir({ arriba: abajo.getBoundingClientRect().top - f.getBoundingClientRect().top - 29 * e, alto: f.offsetHeight, e });
     // «data-baja»: hasta dónde llega lo que importa de la escena, en vertical y en horizontal. Si la orilla lo taparía, la escena sube
-    const b = lis[i].dataset.baja?.split(" ")[+ancha.matches], W = f.offsetWidth, H = f.offsetHeight, R = Math.max(H, W / (ancha.matches ? 16 / 9 : 0.5)); toma.style.top = b ? Math.min(0, abajo.offsetTop - 90 * e - (H - R) / 2 - b * R) + "px" : ""; };
-  const quita = (t) => { t.para(); t.querySelectorAll("video").forEach((v) => { v.removeAttribute("src"); v.load(); }); t.remove(); };
+    const b = lis[i].dataset.baja?.split(" ")[+ancha.matches], W = f.offsetWidth, H = f.offsetHeight, R = Math.max(H, W / (ancha.matches ? 16 / 9 : 0.5)); toma.style.top = b ? Math.min(0, abajo.offsetTop - 90 * e - (H - R) / 2 - b * R) + "px" : ""; toma.mide?.(); };
+  const quita = (t) => { t.para(); t.suelta?.(); t.querySelectorAll("video").forEach((v) => { v.removeAttribute("src"); v.load(); }); t.remove(); };
   function pon(k) {
-    const li = lis[i = k], antes = toma; toma = crearToma(ruta(li), { quieto, clase: "toma" }); caja.append(toma); if (!antes) toma.style.transition = "none"; void toma.offsetWidth; toma.classList.add("puesta");
+    const li = lis[i = k], antes = toma, u = li.dataset.umbral; toma = u ? crearUmbral(new URL("../laboratorio/" + u, document.baseURI).href, { quieto, clase: "toma umbral", ancha }) : crearToma(ruta(li), { quieto, clase: "toma" }); caja.append(toma); if (!antes) toma.style.transition = "none"; void toma.offsetWidth; toma.classList.add("puesta");
     if (antes) setTimeout(quita, quieto ? 0 : 640, antes);
-    lis.forEach((l, j) => { l.classList.toggle("puesto", j === k); l.inert = j !== k; }); a.dataset.piel = li.dataset.piel; mide(); orilla.poner(li.dataset.piel); orilla.anda(vivo);
+    lis.forEach((l, j) => { l.classList.toggle("puesto", j === k); l.inert = j !== k; }); a.dataset.piel = li.dataset.piel; mide(); f.classList.toggle("sin-orilla", !!u); if (!u) orilla.poner(li.dataset.piel); orilla.anda(vivo && !u); if (u && vivo) toma.anda();
     [...tira.children].forEach((b, j) => b.setAttribute("aria-current", j === k)); const b = tira.children[k]; tira.scrollTo({ left: b.offsetLeft - tira.clientWidth / 2 + b.offsetWidth / 2, behavior: quieto ? "auto" : "smooth" });
     const p = li.querySelector("[data-practica]"); if (p) alista(p.dataset.practica);
   }
   const brinca = (k) => { if (k !== i && lis[k]) baja(a, k); };
   [...tira.children].forEach((b, k) => { b.onclick = () => brinca(k); });
-  caja.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); caja.addEventListener("pointerup", (e) => { const dx = e.clientX - x0; if (x0 != null && Math.abs(dx) > 50) brinca(i - Math.sign(dx)); x0 = null; });
+  caja.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); caja.addEventListener("pointerup", (e) => { const dx = e.clientX - x0; if (x0 != null && Math.abs(dx) > 50 && !toma?.toca) brinca(i - Math.sign(dx)); x0 = null; });
   let toco = [0, 0]; caja.addEventListener("pointerdown", (e) => { toco = [e.clientX, e.clientY]; }); caja.addEventListener("click", (e) => { if (Math.hypot(e.clientX - toco[0], e.clientY - toco[1]) < 12) lis[i]?.querySelector("[data-practica]")?.click(); });      // tocar la escena abre su práctica. Con «click», deslizar para bajar no cuenta: de eso se encarga el navegador
-  for (const q of ["pointermove", "pointerdown"]) addEventListener(q, (e) => { if (vivo && !abierta) orilla.toca(e.clientX, e.clientY, q === "pointermove" ? e.movementY || 0 : 14); }, { passive: true });
+  for (const q of ["pointermove", "pointerdown"]) addEventListener(q, (e) => { if (!vivo || abierta) return; if (toma?.toca) toma.toca(e.clientX, q === "pointerdown"); else orilla.toca(e.clientX, e.clientY, q === "pointermove" ? e.movementY || 0 : 14); }, { passive: true });
   addEventListener("resize", () => { if (toma) mide(); }); ancha.addEventListener("change", () => { if (toma) pon(i); fotos(); }); document.fonts?.ready.then(() => { if (toma) mide(); });
   const fotos = () => lis.forEach((li, j) => { const u = `url("${ruta(li)}.webp")`; tira.children[j].style.setProperty("--foto", u); });      // la misma imagen con la que empieza cada clip: así ninguna escena aparece vacía
   // al irse, la escena se quita cuando ya se desvaneció (.fija tarda .2s): antes se asomaba un instante la anterior
-  return { alista: fotos, va(p) { if (p !== i) pon(p); if (!vivo) { vivo = true; toma.anda(); orilla.anda(true); } }, para() { if (vivo) { vivo = false; toma.para(); orilla.anda(false); } if (toma && (!abierta || abierta.lista)) { setTimeout(quita, 700, toma); toma = null; i = -1; } } };
+  return { alista: fotos, va(p) { if (p !== i) pon(p); if (!vivo) { vivo = true; toma.anda(); orilla.anda(!toma.toca); } }, para() { if (vivo) { vivo = false; toma.para(); orilla.anda(false); } if (toma && (!abierta || abierta.lista)) { setTimeout(quita, 700, toma); toma = null; i = -1; } } };
 }
 for (const x of actos) x.guion = x.a.id === "como" ? como : x.a.id === "curiosidad" ? crearRelato(x.f, { quieto, ancha }) : x.a.classList.contains("carteles") ? cartelera(x) : null;
 /** va a un paso de un acto; dentro del mismo acto la escena se funde sola */
@@ -108,10 +109,16 @@ const VA = { microscopio: () => abre("celula"), mechero: () => abre("flama"), te
 // toca: su propio «Empezar», para no pedir dos toques · lista: ya se puede ver · avisa: sabe callarse y guardar antes de que se quite (kit/cierre.js) · barra: en celular va debajo del botón de regresar; las demás llenan la pantalla
 const sin3d = (d, id) => d.getElementById(id) && !d.getElementById(id).hidden;
 const enCelula = { toca: "#b-haz", lista: (w, d) => d.body.dataset.etapa !== "portada" || d.getElementById("b-haz").hidden, avisa: true };
+/** desde su portada ya se cruzó la pared: la práctica entra sola, sin pedir otra vez el mismo botón ni repetir la pregunta, y se deja ver cuando va llegando */
+async function cruzaFlama(w, d) {
+  const R = d.querySelector(".cv-mini-caja")?.shadowRoot, b = R?.querySelector("#entrar"), t = R?.querySelector("#dice"); if (!b || !w.__flama) return;
+  const hasta = async (f) => { for (const a = performance.now(); performance.now() - a < 3500 && w.__flama && !f(w.__flama.estado());) await new Promise(requestAnimationFrame); };
+  b.click(); R.querySelector("#paso-entrar").hidden = true; t.style.opacity = 0; hasta((e) => e.fase !== "afuera").then(() => { t.style.opacity = ""; }); await hasta((e) => e.x > 0.45);
+}
 const PRACTICAS = {
   probeta: { ruta: "probeta-modelo", nombre: "la probeta", barra: true, lista: (w, d) => w.__pieza?.abierta && (d.getElementById("app").dataset.agua || sin3d(d, "sin3d")) },
   celula: { ruta: "entrar-celula", nombre: "la célula", ...enCelula }, canal: { ruta: "el-canal", nombre: "el canal", ...enCelula },
-  flama: { ruta: "sub-flama", nombre: "la flama", toca: "[data-mini]", juego: "dialog.cv-mini", lista: (w, d) => d.querySelector(".cv-mini-caja")?.shadowRoot?.querySelector("#lienzo, #respaldo") },
+  flama: { ruta: "sub-flama", nombre: "la flama", toca: "[data-mini]", juego: "dialog.cv-mini", cruza: cruzaFlama, lista: (w, d) => d.querySelector(".cv-mini-caja")?.shadowRoot?.querySelector("#lienzo, #respaldo") },
 };
 const P = $("practica"), dice = (t, falla) => { const p = $("aviso-p"); if (p.textContent !== t) p.textContent = t; p.classList.toggle("falla", !!falla); }; let yendose = null;
 /** ¿De verdad falló? Algo no bajó o se descompuso, y ya van 10 s sin que llegue nada. Con internet lento siguen llegando archivos, o falta uno grande: eso no es una falla */
@@ -119,7 +126,7 @@ const fallida = (w, tropiezo) => { const R = w.performance.getEntriesByType("res
 /** Una práctica solo existe mientras está abierta, y nunca hay dos: si la anterior todavía se está yendo, se espera. Dos dibujos en 3D no caben en un celular. */
 async function abre(que) {
   if (abierta) return; clearTimeout(alista.t); const Q = PRACTICAS[que], m = document.createElement("iframe"), yo = abierta = { m, Q, foco: document.activeElement }, t0 = performance.now(); let fallo = false; m.title = "Práctica"; m.allow = "autoplay; fullscreen"; m.className = "va";
-  document.documentElement.classList.add("abierta"); P.classList.remove("lista"); P.classList.toggle("llena", !Q.barra); if (!P.open) { P.showModal(); P.focus(); } P.classList.add("abre"); history.pushState({ practica: que }, ""); mira();      // lo de atrás se detiene desde ahora
+  yo.cruza = Q.cruza && document.querySelector("#laboratorio .umbral.puesta")?.cruza(); P.classList.toggle("cruza", !!yo.cruza); document.documentElement.classList.add("abierta"); P.classList.remove("lista"); P.classList.toggle("llena", !Q.barra); if (!P.open) { P.showModal(); P.focus(); } P.classList.add("abre"); history.pushState({ practica: que }, ""); mira();      // lo de atrás se detiene desde ahora
   // con internet lento se dice que sigue cargando; «no se pudo», solo si de verdad falló. Aun así se queda pendiente: si al fin llega, se abre
   const avisa = () => { if (m.isConnected && !m.contentDocument) fallo = true; const f = !navigator.onLine ? "No hay internet. Regresa e intenta otra vez." : fallo ? "No se pudo abrir. Regresa e intenta otra vez." : ""; dice(f || (performance.now() - t0 > 8000 ? `Sigue cargando ${Q.nombre}…\nPuedes esperar o regresar.` : `Abriendo ${Q.nombre}…`), f); }; avisa(); yo.avisos = setInterval(avisa, 1000);
   await yendose; if (abierta !== yo) return;
@@ -133,6 +140,7 @@ async function abre(que) {
     while (abierta === yo) { const T = performance.now() - t1; if (d.body && Q.lista(w, d) || (T > 5000 && w.__pieza?.abierta)) break; if (!fallo && ((T > 20000 && fallida(w, tropiezo)) || (T > 4000 && !d.body?.childElementCount))) falla(); await new Promise((r) => setTimeout(r, 80)); }
     // su primer dibujo traba medio segundo y se comía el fundido: se dibuja casi transparente y se funde cuando ya van tres cuadros seguidos sin trabarse
     P.classList.add("previa"); for (let bien = 0, a = performance.now(), fin = a + 1500; bien < 3 && a < fin;) { await new Promise(requestAnimationFrame); const b = performance.now(); bien = b - a < 45 ? bien + 1 : 0; a = b; }
+    if (yo.cruza) await Q.cruza(w, d);
     P.classList.remove("previa"); if (abierta !== yo) return; clearInterval(yo.avisos); P.classList.replace("abre", "lista"); m.focus(); acompaña(yo, d); setTimeout(() => { if (abierta === yo) { yo.lista = true; mira(); } }, 700);      // ya no se ve lo de atrás: que descanse
   });
 }

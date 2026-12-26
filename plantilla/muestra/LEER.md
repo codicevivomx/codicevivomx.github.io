@@ -17,6 +17,7 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 - Regla de Gato: si algo se ve como que se toca, se toca; si es video, no pide usar el dedo.
 - El salón de la portada se prende poco a poco al bajar (`aLaLuz`, en `../pagina/salon.js`): muebles, alumnos, vidrio y grabados nacen con la misma luz. Otros cambios a la portada: la hoja del salón sube entera; la balanza no se dibuja debajo de su manta mientras se arma (`corte`, en `globo.js`); y baja sola de nitidez y luego de calidad con menos de 45 cuadros por 2 s (`../interactivos/kit/calidad.js`, de D). La tela se calcula igual pero más rápido, no se calcula antes de salir, y en pantallas de menos de 640 lleva 18 nudos por lado en vez de 26 (`manta.js`).
 - Los fundidos tardan al menos 0.2 s: si un cuadro se traba, la luz no brinca.
+- **Flama ya no lleva orilla dibujada:** su portada es el umbral (`../laboratorio/umbral.js`, `data-umbral` en su `<li>`). Parte de una sola imagen de la escena, la mueve en vivo a 30 cuadros y se ladea con el dedo. «Entrar a la flama» cruza la pared del cono y la práctica abre ya por dentro (`cruza` en `PRACTICAS`), para no pedir dos veces el mismo botón. Las demás portadas esperan a que Gato la vea en su celular.
 - Las carteleras (`.carteles`) usan lo mismo que `../laboratorio/`: sus clips, su orilla viva (`orillas.js`) y su toma sin brinco (`toma.js`). Una cartelera nueva es un `<li>` en `partes.html`; si se abre, un renglón en `PRACTICAS` (`muestra.js`).
 - De dónde viene cada práctica: probeta `40658164` (E), célula `a257a190` y canal `99ceeeaf` (B), flama `e46ea1d7` (C). Son copias tal cual: si algo falla, se avisa a su chat y se vuelve a traer.
 - Un solo toque para entrar: la página toca por el alumno el «Empezar» de la célula y del canal, y abre directo el minijuego de la flama. Al cerrarlo se regresa a la cartelera.
@@ -49,5 +50,6 @@ Reemplaza `relato/C1`–`C4` (celular, 9:16) y `P1`–`P4` (PC, 16:9) con el mis
 
 - `pruebas/probar-escondidos.mjs`: nada escondido dibuja, un solo marco, ninguna tarjeta viva al salir. Con `mide`, cuadros por segundo de cada parte con el procesador frenado 6 veces. `temprano`: bajar a los 1, 3 y 6 s, y de golpe hasta el final. `lento`: red frenada, sin internet y archivos que no llegan. `toques`: tocar abre, deslizar no.
 - `pruebas/probar-dedo.mjs`: jala la liga y la piedra 10 veces en 433 y 360; la página no se mueve. También ve las cuatro escenas y que su texto no quede tapado.
+- `pruebas/probar-umbral.mjs`: la portada de Flama en 360, 433, PC y proyector; quieta, con el dedo y a la mitad de la entrada. Mide que el texto se lea y que nada tape el cono.
 - `../pagina/pruebas/probar-mantas.mjs` (sin Chrome): ninguna pieza atraviesa su manta, cuadro por cuadro.
 - Ya no se usan y siguen aquí: `clips/probeta-*`, `clips/tlacuache.*`, `fuentes/graba-probeta.mjs`, `fuentes/anima-tlacuache.mjs`.
