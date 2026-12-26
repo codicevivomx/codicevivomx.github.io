@@ -482,13 +482,10 @@ function objetivoBulbo() {
   if (tocaFondo() && calentando()) agua = T + 6;   // mide el vidrio caliente
   return aire + (agua - aire) * frac;
 }
-// lo último que se dibujó. El agua quieta cambia milésimas de grado para siempre (se evapora) y Ollin avanza 20 veces por segundo: sin esto
-// la mesa se redibujaba 20 veces por segundo sin que nada se viera distinto (lo midió D, 25 dic). 0.01 °C no llega a un píxel de la columna
-const visto = { real: NaN, agua: NaN, estable: false };
 function fisica(dt, t) {
   const pausa = !$("respuesta").hidden;
   if (pausa) return false;
-  const h = dt / 1000;
+  const h = dt / 1000, antes = E.real, aguaAntes = E.temperatura_del_agua;
   pasoVaso(h);
   AGUA.aprisa(calentando() && !leyendo());          // el tiempo solo se acelera con la flama
   AGUA.revolver(inmersion() > 0 && t - tMovio < 700 ? 1 : 0);
@@ -510,9 +507,7 @@ function fisica(dt, t) {
     if (E.ojos === E.ojosMeta) E.ojosMeta = null;
     return true;
   }
-  const cambia = !(Math.abs(E.real - visto.real) < 0.01 && Math.abs(E.temperatura_del_agua - visto.agua) < 0.01 && E.estable === visto.estable);
-  if (cambia) Object.assign(visto, { real: E.real, agua: E.temperatura_del_agua, estable: E.estable });
-  return cambia || calentando() || E.dedo_en_bulbo
+  return Math.abs(E.real - antes) > 1e-4 || Math.abs(E.temperatura_del_agua - aguaAntes) > 1e-5 || calentando() || E.dedo_en_bulbo
     || (E.volumen_del_vaso > 0 && E.temperatura_del_agua > 85) || hayFlama();   // el vapor y la flama se mueven
 }
 function esperarMinuto() {
@@ -1098,20 +1093,18 @@ function textoDonde(s) {
   if (s.toca === "fondo") return "Tocando el fondo";
   return s.inmersion_mm > 0 ? `${Math.round(s.inmersion_mm)} mm dentro del agua` : "En la pinza, fuera del agua";
 }
-/** escribe solo si cambió: volver a poner el mismo texto en cada cuadro obligaba a la página a acomodarse otra vez */
-const escribe = (/** @type {string} */ id, /** @type {string} */ t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
 function sincronizarUI(s) {
-  escribe("estado", `${textoDonde(s)} · marca\u00a0${s.lectura.toFixed(1)}\u00a0°C${s.calentando ? ` · min ${Math.floor(E.minuto)}` : ""}`);
-  escribe("b-laminilla", `Vaso: ${Math.round(E.volumen_del_vaso)} mL${E.hielo > 0 ? " con hielo" : ""}`);
-  escribe("t-altura-txt", s.toca === "fondo" ? "Toca el fondo" : s.inmersion_mm > 0 ? `${Math.round(s.inmersion_mm)} mm dentro` : "Fuera del agua");
+  $("estado").textContent = `${textoDonde(s)} · marca\u00a0${s.lectura.toFixed(1)}\u00a0°C${s.calentando ? ` · min ${Math.floor(E.minuto)}` : ""}`;
+  $("b-laminilla").textContent = `Vaso: ${Math.round(E.volumen_del_vaso)} mL${E.hielo > 0 ? " con hielo" : ""}`;
+  $("t-altura-txt").textContent = s.toca === "fondo" ? "Toca el fondo" : s.inmersion_mm > 0 ? `${Math.round(s.inmersion_mm)} mm dentro` : "Fuera del agua";
   document.querySelector(".t-altura").hidden = E.sujeto !== "pinza" || E.modo !== "normal";
-  escribe("v-ojos", Math.abs(E.ojos) <= 5 ? "a nivel" : `${Math.abs(Math.round(E.ojos))} mm ${E.ojos > 0 ? "arriba" : "abajo"}`);
-  escribe("v-inmersion", s.toca === "fondo" ? "toca el fondo" : `${Math.round(s.inmersion_mm)} mm`);
-  escribe("a-gas", E.llave > 45 ? "Gas: cerrar" : "Gas: abrir");
-  escribe("a-aire", E.collarin > 30 ? "Aire: cerrar" : "Aire: abrir");
+  $("v-ojos").textContent = Math.abs(E.ojos) <= 5 ? "a nivel" : `${Math.abs(Math.round(E.ojos))} mm ${E.ojos > 0 ? "arriba" : "abajo"}`;
+  $("v-inmersion").textContent = s.toca === "fondo" ? "toca el fondo" : `${Math.round(s.inmersion_mm)} mm`;
+  $("a-gas").textContent = E.llave > 45 ? "Gas: cerrar" : "Gas: abrir";
+  $("a-aire").textContent = E.collarin > 30 ? "Aire: cerrar" : "Aire: abrir";
   $("a-acercar").disabled = E.cerillo !== "encendido_lejos";
   $("a-cerillo").disabled = E.cerillo !== "guardado" || E.encendido;
-  escribe("o-anotar-txt", `Anotar (min ${Math.floor(E.minuto)})`);
+  $("o-anotar-txt").textContent = `Anotar (min ${Math.floor(E.minuto)})`;
 }
 function pistaLectura(s) {
   if (E.sujeto === "mesa") return "El termómetro está en la mesa: vuelve al montaje y tócalo para ponerlo en la pinza.";
@@ -1159,10 +1152,10 @@ function cuadro(t) {
   else tCerrar = 0;
   for (const [c, r] of Object.entries(realces)) { const ver = E.modo === "normal" && guiaActual?.control === c; for (const m of r.mallas) m.visible = ver; }
   SENAL?.apuntar(E.modo === "normal" && guiaActual && !REC.activo ? mallasFlecha(guiaActual) : null);
-  const sel = guiaActual && GUIA_HTML[E.modo === "ocular" ? "ocular" : "normal"][guiaActual.control], guiada = sel ? document.querySelector(sel) : null;
-  document.querySelectorAll(".guiada").forEach((el) => { if (el !== guiada) el.classList.remove("guiada"); });
-  guiada?.classList.add("guiada");
-  escribe("o-pista-guia", guiaActual ? guiaActual.texto : pistaLectura(s));
+  document.querySelectorAll(".guiada").forEach((el) => el.classList.remove("guiada"));
+  const sel = guiaActual && GUIA_HTML[E.modo === "ocular" ? "ocular" : "normal"][guiaActual.control];
+  if (sel) document.querySelector(sel)?.classList.add("guiada");
+  $("o-pista-guia").textContent = guiaActual ? guiaActual.texto : pistaLectura(s);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
   if (E.modo === "ocular") { try { pintarCampo(); } catch (err) { reportar(err, "pintar la lectura"); } vigia(); }
