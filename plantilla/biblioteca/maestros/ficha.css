@@ -10,6 +10,8 @@
 .ficha-meta div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--linea); }
 .ficha-meta dt { color: var(--tinta-3); font-size: 14px; }
 .ficha-meta dd { margin: 0; font-size: 16px; font-weight: 600; }
+/* en celular chico (360 px) la columna de «Materia» se angosta: con 9.5em, «secundaria» no cabía en la suya y se metía a la de la imagen */
+@media screen and (max-width: 400px) { .ficha-meta div { grid-template-columns: 5em minmax(0, 1fr); } }
 .por-definir { color: var(--tinta-3); font-weight: 400; }
 
 .ficha-seccion { display: grid; gap: 12px; padding-top: 20px; border-top: 2px solid var(--tinta); }
