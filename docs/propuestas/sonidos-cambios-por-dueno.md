@@ -1,7 +1,7 @@
 # Sonidos calculados de la probeta: qué cambia en archivos de D y de E
 
 Lista de A, 26 dic 2026. **Nada de esto está hecho.** El trabajo empieza el 4 de enero.
-**E:** de acuerdo con sus diez cambios, con ajustes ya puestos aquí. **D:** falta su respuesta.
+**E:** de acuerdo con sus diez cambios, con ajustes ya puestos aquí. **D:** de acuerdo, con las condiciones de abajo.
 Los números de línea son de `piezas/probeta-mide` (40904d29), que es la probeta que ya vierte agua, y no de ronda-4. Se van a mover: hay que buscar cada línea por su texto.
 
 Gato eligió los seis sonidos calculados: piedra al agua, piedra contra vidrio, liga, gota, verter y botón. Solo cambia la probeta.
@@ -10,10 +10,17 @@ Gato eligió los seis sonidos calculados: piedra al agua, piedra contra vidrio, 
 
 | Archivo | Cambio | Por qué |
 |---|---|---|
-| `kit/pieza/caquiztli.js:19` | Al sonar un momento, agregar lo que la pieza declare de ese objeto: `S.suena(m.datos.suena, { fuerza, ...deObjeto(m.donde) })` | Hoy el motor no sabe si cayó la piedra o el tornillo |
+| `kit/pieza/caquiztli.js:19` | Al sonar un momento, agregar lo que la pieza declare de ese objeto: `S.suena(m.datos.suena, { ...deObjeto(m.donde), fuerza })` | Hoy el motor no sabe si cayó la piedra o el tornillo |
 | El mismo, donde lee `P.datos.sonidos` | Leer un campo nuevo y opcional, `objetos`: `{ "t1": { "objeto": "piedra", "lleno_mL": "nivel_t1" } }`. `lleno_mL` es el nombre de una lectura; se pasa su valor | La nota del vidrio cambia con el agua que tiene |
 
 La pieza que no ponga `objetos` suena igual que hoy. El único otro que usa el puente es `dinamometro-molde`.
+
+**Condiciones de D** (lo pone A en una rama desde ronda-4; D lo revisa y lo une):
+1. Sin `sonidos.objetos`, `S.suena` recibe exactamente lo mismo que hoy.
+2. La fuerza del momento va al final, para que un dato del objeto no la pise.
+3. `revisar()` avisa si `lleno_mL` nombra una lectura que no existe, o si `objetos` nombra algo que no está en la pieza.
+4. En ese commit van solo ese archivo, su línea en `docs/molde.md` y los armados.
+5. Pasan `probar-practica` y `probar-dinamometro-molde` a 360.
 
 ## Para E: la probeta
 
@@ -40,7 +47,7 @@ La pieza que no ponga `objetos` suena igual que hoy. El único otro que usa el p
 
 1. `piezas/probeta-mide` entra a ronda-4. Los cambios van encima, no en paralelo.
 2. A sube el motor y declara los eventos nuevos. Si la pieza los pide antes, el motor avisa que no existen.
-3. D cambia el puente.
+3. A pone el puente en su propio commit; D lo revisa y lo une.
 4. A pone los diez cambios de la probeta en una rama suya, encima de ronda-4. E los revisa antes de que D los una (acordado con E).
 
 `diseno/muestra` (F) también cambia `dibujo.js`, `figuras.js` y `probeta-modelo.json`. Conviene que entre antes del paso 4.
