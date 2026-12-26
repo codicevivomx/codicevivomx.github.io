@@ -1,6 +1,6 @@
 # Yollotl · el motor de rendimiento
 
-Diseño aprobado por Gato el 26 dic 2026. **La etapa 1 está escrita y sin conectar:** ninguna pieza la usa y no se ha visto en Chrome. Dueño: A. Lo conecta al kit: D. Límite 17 ene.
+Diseño aprobado por Gato el 26 dic 2026. **La etapa 1 está escrita y sin conectar:** ninguna pieza la usa. Pasó sus pruebas en Chrome con la probeta. **La etapa 2 espera:** se conecta después de abrir la fábrica, cuando Gato lo diga. Dueño: A. Lo conecta al kit: D. Límite 17 ene.
 
 ## Etapa 1: qué hay y qué falta
 
@@ -11,9 +11,9 @@ Diseño aprobado por Gato el 26 dic 2026. **La etapa 1 está escrita y sin conec
 | Tope de 60, adornos a 30, lo escondido, soltar la tarjeta | `kit/arranque.js` (D) | Se usa tal cual; no se copió |
 | «Lista», «cierra», «cerrada» | `kit/cierre.js` (B, D y F) | Copia idéntica a la de `diseno/muestra` |
 | Prueba sin Chrome | `npm run revisar:yollotl` | 44 revisiones bien. Con cinco fallas metidas a propósito, falla las cinco veces |
-| Prueba en Chrome con una pieza | `fuentes/probar-yollotl-pieza.mjs` | **Escrita, sin correr.** `tapada`: 10 s con 0 dibujos y callada. `vida`: abrir y cerrar 10 veces |
+| Prueba en Chrome con una pieza | `fuentes/probar-yollotl-pieza.mjs` | Corrida por el coordinador en la nube el 26 dic, sobre b568c157. `tapada`: 10 s con 0 dibujos y callada; al destaparla sigue, y se ve igual (cambia 0.005 % de los puntos). `vida`: 10 vueltas, 0 tarjetas vivas al cerrar |
 
-**Falta para cerrar la etapa:** correr esa prueba y mirar sus capturas.
+**Lo que esa prueba no dice:** la memoria que midió es la del código de la página, no la de la tarjeta gráfica. Tampoco se ha probado en un celular real ni con otra pieza.
 
 **Para la etapa 2, antes de conectar cada pieza:** estos siete relojes del kit pasan a `Y.cada`, cada uno con su dueño: `caquiztli.js`, `paneles.js`, `prueba.js` (además, el tiempo del reto usa `Y.hora`), `sonido.js`, `unidad.js`, `vacunas.js` y `pagina`. Mientras no pasen, siguen corriendo con la pieza tapada.
 
