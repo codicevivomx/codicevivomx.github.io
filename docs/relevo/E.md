@@ -20,6 +20,10 @@ Carpeta `biblioteca-e`, puerto 8005. Al día: 25 dic 2026, 21:30.
    De D: la llamada en `kit/pieza/practica.js` (no el de la probeta), `respondio_<id>`, `escrito_<id>` y la revisión de los datos. No se conecta a ninguna pieza: el primer uso es la práctica de G. Al tenerlo, pasarle el commit.
 5. **Probeta, aprobado por Gato (25 dic):** «Mide 37 mL» y «Ponte a prueba» con 3 retos, en `piezas/probeta-mide` (copia en `node_modules/.wt-mide`). Gato la juega antes del cambio en el catálogo.
    Solo anotados, no se construyen: Conocer, uso libre y los demás errores con consecuencia.
+6. **Guía de diseño, aprobada completa por Gato:** claude/guia-direccion-de-arte.md y claude/guia-diseno-codigo.md. No están en el repositorio ni en la carpeta de la reunión (busqué el 25 dic, 23:10): pedir dónde.
+   Cuando F suba plantilla/interfaz 1.2.0, en la probeta: el ojo, el asa de la liga y las flechas pasan a ser los ayudantes de F; los botones, con nuestro vidrio; y se agrega Regresar. No dibujar ayudantes propios.
+   El coordinador corre las pruebas en la nube: no pedir turno en la PC para esto.
+7. **Estado al 25 dic, 23:15:** la probeta (sin «Mide 37 mL» ni la piedra) está unida en integracion/ronda-4, f6b77770. «Mide 37 mL», en piezas/probeta-mide, espera a que Gato la juegue; no se une.
 
 ### Archivos sin uso (no se borran; D junta la lista para que Gato la apruebe)
 
