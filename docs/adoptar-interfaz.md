@@ -1,4 +1,4 @@
-# Adoptar la interfaz 1.0
+# Adoptar la interfaz 1.2
 
 Para quien cambia una pieza a «Tinta y vidrio». **B va primero; A, después.** Cómo se ve todo: `plantilla/interfaz/index.html`. Las reglas: [interfaz.md](interfaz.md).
 
@@ -13,6 +13,19 @@ Para quien cambia una pieza a «Tinta y vidrio». **B va primero; A, después.**
 
 Con eso ya cambian color y letra sin tocar el HTML. Después, pieza por pieza, enlaza `piezas.css`, `iconos.js` y `piezas.js`, y usa su HTML (`P.boton`, `P.guia`, `P.aviso`…). Al final quita `kit/tema.css` y `puente.css`.
 
+**Los ayudantes** (ojo, asa, mano, lupa, flecha) necesitan `piezas.css` y van después:
+
+```html
+<link rel="stylesheet" href="../../interfaz/piezas.css">
+<link rel="stylesheet" href="../../interfaz/ayudante.css">
+```
+```js
+import { ayudante } from "../../interfaz/ayudantes.js";
+capa.innerHTML = ayudante("ojo", { nombre: "Sube los ojos al nivel del agua", hacia: "arriba", estado: "mueve", estilo: "position:absolute;left:0;top:0" });
+```
+
+Créalo una vez y muévelo con `translate`: si lo rehaces en cada cuadro, el dedo lo suelta. El punto de `left` y `top` es su esquina de arriba a la izquierda. La línea del ojo va en tu SVG. Si es un control, ponle tú `role="slider"` y su valor.
+
 `class="ax"` va en `<body>`, **nunca en `<html>`**: ahí `kit/tema.js` ya usa `data-tema="a"`.
 
 ## 2. Variable vieja por nueva
@@ -25,10 +38,10 @@ Con eso ya cambian color y letra sin tocar el HTML. Después, pieza por pieza, e
 | `--tinta`, `--tinta-2` | igual | cambia el valor, no el nombre |
 | `--tinta-3` | `--tinta-2` | la vieja no llegaba a 4.5:1 |
 | `--linea` | `--raya`; `--borde` si es la orilla de un control | |
-| `--anil`, `--anil-osc` | `--acento`, `--acento-hondo` | solo lo que toca hacer ahora, una vez por pantalla |
+| `--anil`, `--anil-osc` | `--acento`, `--acento-hondo` | solo el botón principal, uno por pantalla |
 | `--anil` en algo elegido | `--tinta` con letra `--tinta-reves` | lo elegido va en tinta |
 | `--anil-suave` | `--hoja-3` u `--otra-suave` | |
-| `--coral` | `--acento` si guía; `--peligro` si hay riesgo de verdad | |
+| `--coral` | si guía, un ayudante; `--peligro` si hay riesgo de verdad | |
 | `--coral-osc`, `--coral-suave` | `--otra`, `--otra-suave` | «Todavía no», nunca rojo |
 | `--sombra` | `--v-sombra` | las hojas no llevan sombra |
 | `--ui` | se hereda de `.ax` (Inter) | |
@@ -37,7 +50,7 @@ Con eso ya cambian color y letra sin tocar el HTML. Después, pieza por pieza, e
 ## 3. Tres tropiezos
 
 1. **Alias en `:root`.** Si tu pieza tiene `:root { --u-fondo: var(--crema) }`, cámbialo a `.ax { … }`. En `:root` se calcula antes de llegar a `<body>` y se queda con el color viejo.
-2. **Nombres que ya usas.** Al enlazar `piezas.css` chocan `.sobre`, `.aviso`, `.boton`, `.principal`, `.opcion`, `.opciones`, `.porque`, `.lectura`, `.guia`, `.calidad`, `.estado`, `.senal`, `.cabeza` y `.pie`. El más notorio: `.sobre` era el renglón chico arriba del título y ahora es vidrio. Cámbiale el nombre al tuyo antes de enlazar.
+2. **Nombres que ya usas.** Al enlazar `piezas.css` chocan `.sobre`, `.aviso`, `.boton`, `.principal`, `.opcion`, `.opciones`, `.porque`, `.lectura`, `.guia`, `.calidad`, `.estado`, `.senal`, `.cabeza`, `.pie`, `.ayudante` y `.asa` (esta, solo junto a `.ayudante`). El más notorio: `.sobre` era el renglón chico arriba del título y ahora es vidrio. Cámbiale el nombre al tuyo antes de enlazar.
 3. **Colores escritos a mano.** El puente no los alcanza. Busca `#f`, `rgba(` y nombres como `fondo` o `etiqueta` en tu hoja: no debe quedar crema, beige ni café.
 
 ## 4. Antes y después
@@ -61,4 +74,4 @@ Ensayo en una copia de «Lo vivo de cerca»; los archivos de B no se tocaron. Se
 
 ## 5. Antes de subir
 
-Botones de 44 px o más, un solo acento por pantalla, ningún vidrio dentro de otro, foco visible con Tab y la pantalla revisada a 390 px, en PC y a 1920. Si falta una pieza, pídela en tu archivo de `docs/carriles/`; no la inventes en tu carpeta.
+Botones de 48 px o más, un solo azul por pantalla, ningún vidrio dentro de otro, foco visible con Tab, `revisaLugar` sin fallas y la pantalla vista a 360, 433, PC y proyector. Las nueve pruebas están en [interfaz.md](interfaz.md). Si falta una pieza, pídela en tu archivo de `docs/carriles/`; no la inventes en tu carpeta.
