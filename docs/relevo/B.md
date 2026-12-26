@@ -34,7 +34,7 @@ Aprobado por Gato: solo el estilo «vivo» y la luz del canal. Lo demás está s
 | Letra grande en proyector | `conectar/letra-proyector` · `62028bc0` | Un renglón, sobre 397944b5. Enviado a D | Sin ver en Chrome |
 | Sal sobre la foto real | `prueba/sal-sobre-foto` · `f82929d1` | Gato aprobó la **dirección** (25 dic). Video real CC0 de Gabe Classon, 2017: anotado en su `LEEME.md`, no se mete todavía | La maqueta va después. No construir más |
 | Arranque de la célula | `unidades/entrar-celula-arranque` · `6b243c85` | Rato trabado: 2.0 s → 0.4–0.9 s; con CPU 6x, 3.4 s → 0.7–0.9 s. La ruedita sale a los 0.35 s con CPU 6x. Enviado a F y A | La carga total no bajó. Sin repetir a 360, PC y proyector |
-| Tlahcuilo en el estereoscopio | `conectar/estereoscopio-tlahcuilo` · `60a80054` | Tres niveles y su prueba completa a 433. Antes y después en `Documents\amoxtli-reunion\estereoscopio` | Que Gato lo apruebe; no unir. «Ver todo» en cel corta el ocular izquierdo (ya estaba) |
+| Tlahcuilo en el estereoscopio | `conectar/estereoscopio-tlahcuilo` · `60a80054` | Tres niveles y su prueba completa a 433. Antes y después en `Documents\amoxtli-reunion\estereoscopio` | Que Gato lo apruebe; no unir. «Ver todo» en cel corta el ocular izquierdo (ya estaba). Cuando se una `motores/blanco-frio` (`67c49adc`, de A), quitar `tono.js` y la línea de `P.tinta` en el mismo cambio: con las dos sale azul. El 1.5 de ligera, solo si `reposoNitido` se lee igual |
 | Estrella verde del canal | `prototipos/b-el-canal-motores` · `99ceeeaf` | Desde arriba ya no sale. Lo tiene F, que regraba | Ver el cruce del agua y el clip horizontal |
 
 Rendimiento sin medir en todas. El 0.1 mm sigue en «verificar».
