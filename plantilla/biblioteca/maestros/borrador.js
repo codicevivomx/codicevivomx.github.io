@@ -42,7 +42,7 @@ try {
     $("#f-meta").innerHTML = [["Materia", esc(enLista([...new Set(cs.map((c) => c.materia))]))], ["Grado", esc(enLista([...new Set(cs.map((c) => `${c.grado}.°`))])) + " de secundaria"], ["Duración sugerida", o(d.duracion)]]
       .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
     $("#f-sep").innerHTML = cs.map((c) => `<li><span class="borr-contenido">«${esc(c.contenido.replace(/\.$/, ""))}» <span class="sep-pagina">(p. ${c.pagina})</span></span>` +
-      `<span class="borr-donde">${esc(c.materia)}, ${c.grado}.° · ${c.cuales.length === 1 ? "proceso" : "procesos"} ${esc(enLista(c.cuales.map(String)))} de ${c.procesos.length}</span></li>`).join("");
+      `<span class="borr-donde">${esc(c.materia)}, ${c.grado}.° · ${c.cuales.length ? `${c.cuales.length === 1 ? "proceso" : "procesos"} ${esc(enLista(c.cuales.map(String)))} de ${c.procesos.length}` : "ningún proceso lo nombra de forma directa"}</span></li>`).join("");
     $("#f-fuente").innerHTML = (f.documento ? `Texto oficial, sin cambios: ${esc(f.autor)}, <cite>${esc(f.documento)}</cite>, ${esc(f.edicion.toLowerCase())}. ` : "") + "Qué contenidos y procesos atiende es propuesta nuestra; la SEP no lo dice.";
     $("#f-usos").innerHTML = (d.usos?.length ? d.usos : [{ modo: "", texto: "" }]).map((u) => `<li><h3>${o(u.modo)}</h3><p>${o(u.texto)}</p></li>`).join("");
     $("#f-actividad").innerHTML = lista(d.actividad);

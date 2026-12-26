@@ -77,8 +77,8 @@ revisa(JSON.stringify(cat.filtrosVisibles) === '["materia"]', "filtros visibles:
   const DEMO = join(REPO, "plantilla", "interactivos", "microscopio-demo");
   const texto = (f) => readFileSync(join(DEMO, f), "utf8").replace(/\r\n/g, "\n"), demo = texto("demo.js"), celulas = texto("celulas.js");
   const tramo = (t, ini, fin) => { const a = t.indexOf(ini); return t.slice(a, t.indexOf(fin, a)); };
-  const pasos = [...tramo(demo, "const PASOS = [", "\n];").matchAll(/titulo: "/g)].length;
-  const objetivos = [...tramo(demo, "const OBJ = [", "\n];").matchAll(/aum: (\d+)/g)].map((m) => m[1]);
+  const pasos = [...tramo(demo, "const PASOS_TODOS = [", "\n];").matchAll(/titulo: "/g)].length;
+  const objetivos = JSON.parse(readFileSync(join(REPO, "plantilla", "datos-instrumentos", "microscopio.json"), "utf8")).optica.objetivos.map((o) => String(o.aumento));
   const muestras = [...tramo(celulas, "export const MUESTRAS = {", "\n};").matchAll(/^ {2}[a-z]+: \{/gm)].length;
   const d = micro0.datos || [];
   revisa(d.length === 3 && d[0].valor === String(pasos) && d[0].unidad === "pasos de guía" && pasos > 0, `dato real: ${pasos} pasos en la guía de la demo`);
