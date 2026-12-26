@@ -1,8 +1,33 @@
 # Relevo · carril E
 
-Carpeta `biblioteca-e`, puerto 8005. Al día: 25 dic 2026, 15:50.
+Carpeta `biblioteca-e`, puerto 8005. Al día: 25 dic 2026, 21:30.
 
-## Encargo vigente (24 dic, 21:20, mensaje de Gato)
+## Encargo vigente (25 dic, noche, mensajes de Gato)
+
+1. Que probeta, pH y termómetro respondan sin retraso al dedo y sin nada escondido trabajando. **Hecho y visto en Chrome; Gato no lo ha jugado:** a 433 con el procesador ×4, todo lo medido responde en menos de 100 ms (`kit-instrumentos/fuentes/probar-dedo.mjs`). Guíame completo a 1366: pH 38 de 38, termómetro 33 de 33. Falta un celular real.
+   En la probeta van dos commits: la flecha que se queda quieta, y aparte `hilos.js` (la piedra más pegada al dedo). El segundo no se une hasta que Gato lo juegue: cambia el peso que aprobó.
+2. **La probeta nueva sustituye a la vieja en el catálogo** (opción 1 de Gato). La vieja se queda como está y no se borra. Se conserva el id «probeta»; cambian ruta, miniatura, descripción
+   y datos. Se prepara en `piezas/probeta-modelo`; lo une D. Antes: que rayas y números se lean a 360 y 433, en ligera y con el vidrio vacío.
+   - Falta en la nueva: medir un líquido (siete fichas del catálogo la recomiendan, casi todas para eso), Conocer, Ponte a prueba, errores con consecuencia y uso libre. Gato eligió agregar lo del punto 5.
+   - La ficha del maestro (`maestros/clase.json`) pide verter y el reto de 37 mL: no va con la nueva tal como está.
+   - `probeta.glb` de la carpeta vieja lo usan `plantilla/pagina/elenco.js` y `modelos/separacion/fuentes/armar-paquetes.mjs`: la carpeta se queda.
+   - Mientras tanto la vieja no sale en la muestra ni en capturas. Si el 17 de enero no la ha sustituido la nueva, se oscurecen las rayas y los números de la vieja.
+3. Las decisiones para Gato van al final del mensaje, bajo «DECISIÓN PARA GATO», con recomendación.
+4. **«Escribir con sus palabras» en el molde** (Gato, 25 dic, 21:00). Meta: 6 de enero. Va después del pH, el termómetro y lo nuevo de la probeta. **Sin empezar.**
+   Caja corta; a 360 el teclado no tapa la pregunta; se puede saltar; no se califica; se guarda solo en ese aparato, sin nombre, y no se envía. El porqué sale después, junto a lo que escribió.
+   Hasta que escriba o la salte, nada dice la respuesta: ni títulos, ni avisos, ni cuaderno, ni textos para lector de pantalla (`docs/propuestas/practica-con-el-molde.md`, ca470a3a).
+   Acordado con D (última palabra, gana sobre cualquier mensaje cruzado): archivo mío `kit/escribe.js` con su css. `abrir({ id, pregunta, porque })` da `{ texto }`, `{ salto: true }` o `{ cerrado: true }`; `cerrar()` no guarda nada. Guarda Amatl.
+   De D: la llamada en `kit/pieza/practica.js` (no el de la probeta), `respondio_<id>`, `escrito_<id>` y la revisión de los datos. No se conecta a ninguna pieza: el primer uso es la práctica de G. Al tenerlo, pasarle el commit.
+5. **Probeta, aprobado por Gato (25 dic):** «Mide 37 mL» y «Ponte a prueba» con 3 retos, en `piezas/probeta-mide` (copia en `node_modules/.wt-mide`). Gato la juega antes del cambio en el catálogo.
+   Solo anotados, no se construyen: Conocer, uso libre y los demás errores con consecuencia.
+
+### Archivos sin uso (no se borran; D junta la lista para que Gato la apruebe)
+
+En las carpetas de pH, termómetro y probeta-modelo no encontré ninguno, buscando por nombre. Sin versionar, solo en esta PC:
+- `plantilla/interactivos/prototipo-probeta/` y `contenido/lectura/prototipo-probeta.json`: copia de trabajo; lo versionado vive en `prototipos/e-probeta`.
+- `node_modules/.probeta-gato`, `.probeta-muestra`, `.termometro-gato` y `.depura.mjs`: copias para que Gato probara y un guion suelto.
+
+## Encargo anterior (24 dic, 21:20, mensaje de Gato)
 
 Gato jugó la probeta: **«Queda aprobada con detalles: ya es la base del molde.»** Sus detalles: el pico para servir, la pirita que parezca mineral y no toque el vidrio, y el vaso
 borroso del fondo (reconocible o fuera). Después: pasar el agua a Tlahcuilo sin que se vea peor ni más lenta, comparando la misma vista; una muestra para que alguien la pruebe
