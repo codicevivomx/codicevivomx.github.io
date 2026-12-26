@@ -2,17 +2,23 @@
 
 Carpeta `biblioteca-e`, puerto 8005. Al día: 26 dic 2026.
 
-## Encargo vigente (26 dic, mensaje de Gato): gana sobre lo de abajo
+## Encargo vigente (26 dic, segundo mensaje de Gato): sustituye a los anteriores del día
 
-**En la nube, en verde:** probar-mide (`76e7349e`, a 360, 433 y 1920), probar-escribe (`eec95bdb`), termómetro guia-pc (`c54ae605`, 17 de 17) y pH (360: 38 de 38; 412: 40 de 40). D ya puede unir termómetro, pH y escribe. Falta ver en la PC el reposo del termómetro.
-**Las guías** están en `Documents/amoxtli-reunion`: guia-direccion-de-arte.md, guia-diseno-codigo.md y sistema-de-diseno-escenas-claras.md.
+Las guías están en `Documents/amoxtli-reunion`. Gato aprobó A7 (claro y oscuro); la probeta es escena oscura y su vidrio no cambia. No pedir turno en la PC: el coordinador prueba en la nube.
 
-1. Cada paso de la probeta declara qué hay que mirar: `mira_bien` en los 20 pasos y `protegidas()` en `dibujo.js`. **Hecho.**
-2. Interfaz 1.2.1 de F (0218b073, F ya la vio en Chrome) puesta en la probeta: ojo, asa, flecha y manos son sus ayudantes; botones de vidrio; Regresar. **Escrito, SIN VER EN CHROME:** `piezas/probeta-mide`, `649d941e`.
-3. Prueba del lugar: `revisaLugar` (vive en `plantilla/interfaz/pruebas/`, es de F) corre en cada foto de `probar-mide.mjs` y `probar-probeta-modelo.mjs`. **Falta correrla en la nube** a 360, 433, PC y proyector. Con todo en verde, avisar a D: la une una vez.
-4. Actualizar la página privada para que Gato la juegue y diga si entra al catálogo.
+**Probeta, `piezas/probeta-mide`, `40904d29`,** con la interfaz 1.2.1 de F (0218b073):
+- En la nube, `649d941e` pasó a 360 y 1920; a 433 falló una foto (Ajustes y Mi cuaderno juntos). Se acercaban de verdad: al guardar un descubrimiento, el botón del cuaderno crecía 14 %. Ahora crece solo su dibujo.
+- El título y el texto empiezan en la misma orilla, junto a Regresar. `probar-mide.mjs` lo mide.
+- **Falta:** repetir `probar-mide.mjs` y `probar-probeta-modelo.mjs` en 360, 433, PC y proyector. Con todo en verde: avisar a D, que la une una sola vez, y actualizar la página privada para que Gato la juegue y diga si entra al catálogo.
+- Cada paso declara `mira_bien` y `protegidas()` (`dibujo.js`) da su lugar; la prueba del lugar corre en cada foto.
 
-Los seis sonidos calculados los pone A del 4 al 10 de enero; pedirá cambios chicos y hay que acordarlos. Solo ramas propias, con [skip ci].
+**Después de abrir la fábrica, en `kit/cuaderno`:**
+1. Con el menú del navegador se imprimen los botones y el recuadro azul, porque las reglas de `cuaderno.css` solo se activan con el botón «Imprimir» (`data-cv-imprime`). Que salga la hoja limpia de las dos formas.
+2. Un renglón vacío en la hoja para escribir nombre y grupo a mano. La página no pide ni guarda ese dato.
+3. Lo que dice A7 del Cuaderno: Regresar en vez de «Listo», y borrar discreto y preguntando antes. Con la interfaz 1.3.0 de F.
+
+pH, termómetro y `escribe.js` ya están en `integracion/ronda-4` (b6c25b66); D ve en la PC el reposo de los dos.
+Los seis sonidos calculados los pone A del 4 al 10 de enero; pedirá cambios chicos y hay que acordarlos.
 
 ## Encargo anterior (25 dic, noche, mensajes de Gato)
 
