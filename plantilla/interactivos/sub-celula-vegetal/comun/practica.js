@@ -459,11 +459,13 @@ export async function iniciar(piel, { version }) {
   const GUIA = crearGuiame({ listo: "", pasos: T.conPasos([
     { id: "sal", titulo: "Agua con sal", texto: "", hecho: (s) => s.despegada },
     { id: "llave", titulo: "Agua de la llave", texto: "", hecho: (s) => s.recuperada }]) });
-  const SUBE = crearSubida({ ocular, tarjeta: $("pasos"), sinAnimar: () => ajustes.movimientoReducido() }), comparadas = new Set();
+  const SUBE = crearSubida({ ocular, tarjeta: $("pasos"), sinAnimar: () => ajustes.movimientoReducido() }), comparadas = new Set(), BARRA = /** @type {HTMLElement} */ (document.querySelector(".barra"));
+  new ResizeObserver(() => document.body.style.setProperty("--alto-barra", BARRA.offsetHeight + "px")).observe(BARRA);      // cambia al girar el cel o cambiar de letra
   // la tarjeta solo sale para predecir y comparar, nunca con una pieza en la mano; mientras se practica, la guía es la pista
   const verTarjeta = () => {
     const x = GUIA.G.activa ? GUIA.pasos[GUIA.G.paso] : null, oculta = !(x && (x.pide || x.acciones)) || !!arrastre;
     if ($("pasos").hidden !== oculta) $("pasos").hidden = oculta;
+    const compara = !oculta && !!x.acciones; if (compara !== document.body.classList.contains("compara")) { document.body.classList.toggle("compara", compara); }
     if (!oculta && x.acciones && !comparadas.has(GUIA.G.paso)) { comparadas.add(GUIA.G.paso); SUBE.pide(); }   // compara: que se vea de qué habla
   };
   function evaluarGuia() { const f = central.fis; GUIA.evaluar({ V: f.V, minimo: f.minV, despegada: f.despegada, recuperada: f.recuperada }); $("paso-texto").dataset.largo = $("paso-texto").textContent.length > 90 ? "si" : ""; verTarjeta(); }

@@ -44,6 +44,13 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: var(--t-texto); font-weight: 7
 /* con una tarjeta abierta la mesa queda a medias: los letreros se apartan, para que ninguno salga cortado */
 .rotulo-frasco { transition: opacity var(--rapido), visibility var(--rapido); } body:has(#pasos:not([hidden])) .rotulo-frasco { opacity: 0; visibility: hidden; }
 
+/* cel bajito con letra grande: la tarjeta que compara y el ocular no caben juntos. El título se va hacia arriba y regresa al cerrarla. Se corre lo pintado, sin cambiar medidas: el ocular no parpadea */
+@media (max-width: 480px) and (max-height: 700px) {
+  html[data-letra-grande="si"] :is(.barra, .trabajo) { transition: translate .28s var(--suave), visibility .28s; }
+  html[data-letra-grande="si"] body.compara:has(#pasos:not([hidden])) :is(.barra, .trabajo) { translate: 0 calc(-1 * var(--alto-barra, 0px)); }
+  html[data-letra-grande="si"] body.compara:has(#pasos:not([hidden])) .barra { visibility: hidden; }
+}
+
 /* ------------------------------------------------ el pie: UNA instrucción. Aparta siempre dos renglones: la mesa no se mueve bajo el dedo */
 /* «Guardar» comparte renglón con «Con botones»: la rejilla los baja juntos si la pista crece, y siempre deja aire arriba, abajo y a la orilla */
 .abajo { flex: none; position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--s2); padding: var(--s3) var(--s4) max(var(--s2), env(safe-area-inset-bottom)); background: var(--hoja); border-radius: calc(22px * var(--e)) calc(22px * var(--e)) 0 0; }

@@ -46,7 +46,8 @@ export function crearSubida({ ocular, tarjeta, sinAnimar }) {
   addEventListener("scroll", () => { if (Math.abs(pagina.scrollTop - mia) > 2) movio = performance.now(); }, op);
 
   return {
-    pide() { deja("esperando"); gestoViejo = dedo || performance.now() - rueda < CALMA_MS; va = requestAnimationFrame(espera); },
+    pide() { deja("esperando"); movio = performance.now();      // primero termina de salir la tarjeta (y, en cel chico con letra grande, de irse el título)
+      gestoViejo = dedo || performance.now() - rueda < CALMA_MS; va = requestAnimationFrame(espera); },
     estado: () => estado,
   };
 }
