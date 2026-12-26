@@ -18,7 +18,8 @@ for (const nivel of NIVELES) for (const ancho of (process.env.ANCHOS || "390,136
     const lista = await hasta(SIN ? `document.getElementById("cargando")?.hidden !== false` : `__tlahcuilo.nivel === "${nivel}" && !__tlahcuilo.cambiando && document.getElementById("cargando")?.hidden !== false`); await A.w(900);
     if (!lista) { mal++; console.log("MAL", n, "se quedó en", await A.evalua("__tlahcuilo.nivel")); continue; }
     await A.foto(`${n}.png`);
-    if (id === "balanza" && EXTRA !== "sombra" && !SOLO) { await A.evalua(`(${g}.irA("fiel", true), 1)`); await A.w(700); await A.foto(`${n}-fiel.png`); await A.evalua(`(${g}.irA("brazos", true), 1)`); await A.w(900); await A.foto(`${n}-brazos.png`); }
+    if (id === "balanza" && EXTRA !== "sombra" && !SOLO) { await A.evalua(`(${g}.irA("fiel", true), 1)`); await A.w(700); await A.foto(`${n}-fiel.png`); await A.evalua(`(${g}.irA("brazos", true), 1)`); await A.w(900); await A.foto(`${n}-brazos.png`);
+      await A.evalua(`(document.getElementById("b-ocular").click(), 1)`); await A.w(1500); await A.foto(`${n}-leer.png`); }
     if (id === "mechero" && EXTRA !== "sombra" && !SOLO) {
       await A.evalua(`(${g}.irA("collarin", true), 1)`); await A.w(700); await A.foto(`${n}-cerca.png`);
       await A.evalua(`(${g}.empezarDe({ listo_cabello: true, listo_bata: true, listo_lentes: true, listo_mesa: true, manguera_revisada: true, encendido: true, llave: 70, collarin: 55 }), ${g}.irA("completa", true), 1)`); await A.w(1500);

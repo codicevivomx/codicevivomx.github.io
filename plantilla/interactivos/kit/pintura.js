@@ -8,14 +8,14 @@ export const TINTA_FRIA = "#1B2433";
 const SUAVE = [0.62, 0.67, 0.76], MARCADA = [0.5, 0.56, 0.68];      // la balanza es de barras delgadas: con la suave se perdía contra el fondo claro
 const METAL = [0.66, 0.69, 0.74];      // la sombra de siempre es muy azul y sobre un gris neutro se leía morada
 const CUERPO = "F1F4F9", CANTO = "FBFCFE";
-/** @type {[RegExp, Pintura][]} por el nombre del material en el modelo */
+/** @type {[RegExp, Pintura][]} por el nombre del material en el modelo; con o sin el nombre de la pieza delante (balanza_aluminio_mate) */
 const PINTURAS = [
   [/^crema_toon$/, { hex: CUERPO, sombra: SUAVE }], [/^crema_gastado$/, { hex: CANTO, sombra: SUAVE }],
   [/(^|_)(arena_toon|gris_cuerpo)$/, { hex: CUERPO, sombra: MARCADA }], [/(^|_)(arena|gris_cuerpo)_gastado$/, { hex: CANTO, sombra: MARCADA }],
-  [/^placa_blanca$/, { hex: "F2F4F8", sombra: SUAVE }],      // la placa del estereoscopio
-  [/^aluminio_mate$/, { hex: CUERPO, sombra: MARCADA }],      // los tres brazos con números de la balanza
-  [/^zinc_niquelado$/, { hex: "CDD1D6", sombra: METAL }], [/^collarin_(niquelado|moleteado)$/, { hex: "BCBFC4", sombra: METAL }],      // base, llave del gas y collarín: el mismo metal
-  [/^aluminio_tubo$/, { hex: "CBCED2", sombra: METAL }], [/^acero_neutro$/, { hex: "999B9F", sombra: METAL }],
+  [/(^|_)placa_blanca$/, { hex: "F2F4F8", sombra: SUAVE }],      // la placa del estereoscopio
+  [/(^|_)aluminio_mate$/, { hex: CUERPO, sombra: MARCADA }],      // los tres brazos con números de la balanza
+  [/(^|_)zinc_niquelado$/, { hex: "CDD1D6", sombra: METAL }], [/(^|_)collarin_(niquelado|moleteado)$/, { hex: "BCBFC4", sombra: METAL }],      // base, llave del gas y collarín: el mismo metal
+  [/(^|_)aluminio_tubo$/, { hex: "CBCED2", sombra: METAL }], [/(^|_)acero_neutro$/, { hex: "999B9F", sombra: METAL }],
   [/^etiqueta_aceite$/, { hex: CANTO, sombra: SUAVE }],
   [/^(esmerilado|muestra_porcelana)$/, { hex: "EEF2F7", sombra: SUAVE }],      // la etiqueta de la laminilla y el crisol de la balanza
   [/^grabado_marca$/, { hex: "2A3242", plano: true }],
@@ -24,7 +24,7 @@ const PINTURAS = [
 /** @param {string} nombre @param {any} perfil @returns {Pintura | null} */
 export function pintura(nombre, perfil) {
   if (perfil && !perfil.instrumento) return null;
-  if (nombre === "grabado_blanco" && !perfil) return { hex: "DCE5F1", plano: true };      // la balanza sin Tlahcuilo: ahí no se sabe el lugar, y la tarjeta del fiel salía crema
+  if (nombre === "grabado_blanco" && !perfil) return { hex: "CFDCEC", plano: true };      // la balanza sin Tlahcuilo: ahí no se sabe el lugar, y la tarjeta del fiel salía crema
   if (nombre === "crema_gastado" && perfil && !perfil.conCrema) return null;      // en el mechero ese material es la caja de cerillos
   return PINTURAS.find(([r]) => r.test(nombre))?.[1] || null;
 }

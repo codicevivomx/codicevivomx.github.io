@@ -1,4 +1,4 @@
-import{A as aa,B as da,D as d0,E as m0,G as L0,Ja as ea,Ma as q0,Oa as Ma,Pa as wa,R as _0,Ra as b0,S as fa,Sa as p0,Ta as Ra,U as ba,Ua as h0,V as za,Va as y0,a as ma,b as F0,bb as Ta,ca as oa,da as D0,ea as xa,ga as ya,gb as ja,ha as va,hb as Sa,ia as ha,ib as H,jb as k,ka as Z0,kb as e0,la as Ea,lb as c0,ma as C0,mb as Y0,na as S0,nb as r0,ob as ra,pa as G0,pb as Ha,r as pa,u as B0,v as T0,w as X0,z as j0,za as ga}from"./parte-6UOULOUZ.js";var Ia=`
+import{A as aa,B as da,D as d0,E as m0,G as L0,Ja as ea,Ma as q0,Oa as Ma,Pa as wa,R as _0,Ra as b0,S as fa,Sa as p0,Ta as Ra,U as ba,Ua as h0,V as za,Va as y0,a as ma,b as F0,bb as Ta,ca as oa,da as D0,ea as xa,ga as ya,gb as ja,ha as va,hb as Sa,ia as ha,ib as H,jb as k,ka as Z0,kb as e0,la as Ea,lb as c0,ma as C0,mb as Y0,na as S0,nb as r0,ob as ra,pa as G0,pb as Ha,r as pa,u as B0,v as T0,w as X0,z as j0,za as ga}from"./parte-IUVGWYIT.js";var Ia=`
 float cr; float cg; float cb;
 void tinta(float r, float g, float b, float a) { cr = mix(cr, r, a); cg = mix(cg, g, a); cb = mix(cb, b, a); }
 float dentro(float d, float aa) { return smoothstep(-aa, aa, d); }
