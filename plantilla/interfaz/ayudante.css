@@ -1,4 +1,4 @@
-/* INTERFAZ DE AMOXTLI 1.2.0 · AYUDANTES: la señal de vidrio que se arrastra o se toca sobre la escena. Va después de fundamentos.css y piezas.css.
+/* INTERFAZ DE AMOXTLI 1.2.1 · AYUDANTES: la señal de vidrio que se arrastra o se toca sobre la escena. Va después de fundamentos.css y piezas.css.
    Su HTML sale de ayudantes.js. Es siempre oscuro (lleva su data-tema), también en escena clara; solo su flecha cambia con la escena.
      data-estado="quieto" | "mueve" (se asoma la flecha) | "logrado"      data-hacia="abajo" | "arriba" | "izquierda" | "derecha"
    Quien lo usa lo pone en su lugar: position: absolute y translate. Se crea una vez y luego solo se mueve; rehacerlo en cada cuadro suelta el dedo. */

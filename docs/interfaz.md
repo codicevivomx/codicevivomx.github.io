@@ -1,6 +1,6 @@
 # La interfaz de Amoxtli
 
-Base para todo: instrumentos, unidades, cuaderno, vista del maestro y Tenochtitlan. **Versión 1.2.0.** Gato eligió «Tinta y vidrio» el 23 dic 2026, aprobó la guía de diseño el 25 (umbral, ayudantes y lugares) y esa misma noche, el vidrio de las escenas claras.
+Base para todo: instrumentos, unidades, cuaderno, vista del maestro y Tenochtitlan. **Versión 1.2.1.** Gato eligió «Tinta y vidrio» el 23 dic 2026, aprobó la guía de diseño el 25 (umbral, ayudantes y lugares) y esa misma noche, el vidrio de las escenas claras.
 El muestrario se toca en `plantilla/interfaz/index.html` (abre con doble clic). Para pasar una pieza a esta interfaz: [adoptar-interfaz.md](adoptar-interfaz.md). Qué puede cambiar y qué no: `plantilla/interfaz/CAMBIOS.md`.
 
 | Archivo | Qué tiene |

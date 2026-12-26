@@ -1,6 +1,6 @@
 # Interfaz de Amoxtli · registro de cambios
 
-**Versión vigente: 1.2.0.** Está escrita en la primera línea de `fundamentos.css`, `piezas.css` y `ayudante.css`.
+**Versión vigente: 1.2.1.** Está escrita en la primera línea de `fundamentos.css`, `piezas.css` y `ayudante.css`.
 
 Está congelada: un nombre de variable, de clase o de pieza no cambia ni desaparece dentro de la 1.
 
@@ -9,6 +9,11 @@ Está congelada: un nombre de variable, de clase o de pieza no cambia ni desapar
 - **2.0.0**, algo se renombra o se quita. Solo con el visto bueno de Gato y con su tabla de cambio.
 
 Solo F edita esta carpeta. Si falta algo o algo no te sirve, escríbelo en `docs/carriles/` de tu carril y F lo agrega aquí.
+
+## 1.2.1 · 26 dic 2026
+
+- El borde de luz sale parejo en cualquier lugar de la pantalla. En los ayudantes se veían tramos el doble de gruesos, porque 1.4 px no cae en píxeles enteros. No hay que tocar nada en las piezas.
+- `revisaLugar` tolera medio píxel también en las orillas, como ya hacía con los tamaños: en proyector marcaba 19.797 contra 19.8.
 
 ## 1.2.0 · 26 dic 2026
 
