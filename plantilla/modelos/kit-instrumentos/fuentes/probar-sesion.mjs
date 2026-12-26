@@ -13,7 +13,9 @@ const nav = new WebSocket((await (await fetch(`http://127.0.0.1:${PUERTO + +(pro
 const pids = () => new Promise((r) => { const i = ++nid, oye = (/** @type {any} */ e) => { const m = JSON.parse(e.data); if (m.id === i) { nav.removeEventListener("message", oye); r(m.result.processInfo); } }; nav.addEventListener("message", oye); nav.send(JSON.stringify({ id: i, method: "SystemInfo.getProcessInfo" })); });
 async function memoria() { for (let k = 0; k < 3; k++) { await A.cdp("HeapProfiler.collectGarbage"); await A.w(400); } const m = Object.fromEntries((await A.cdp("Performance.getMetrics")).result.metrics.map((/** @type {any} */ x) => [x.name, x.value])), P = /** @type {any[]} */ (await pids());
   const mb = (/** @type {any[]} */ l) => l.length ? Math.round(+execFileSync("powershell", ["-NoProfile", "-Command", `(Get-Process -Id ${l.map((x) => x.id).join(",")} -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum`]).toString() / 1048576) : 0;
-  return { js: Math.round(m.JSHeapUsedSize / 1048576), nodos: m.Nodes, docs: m.Documents, pagina: mb(P.filter((x) => x.type === "renderer")), grafica: mb(P.filter((x) => /gpu/i.test(x.type))) }; }
+  // la tarjeta y el navegador sueltan la memoria cuando quieren: se lee cinco veces en 10 s y cuenta la más baja, que es lo que de verdad se queda
+  const pagina = [], grafica = []; for (let k = 0; k < 5; k++) { if (k) await A.w(2000); pagina.push(mb(P.filter((x) => x.type === "renderer"))); grafica.push(mb(P.filter((x) => /gpu/i.test(x.type)))); }
+  return { js: Math.round(m.JSHeapUsedSize / 1048576), nodos: m.Nodes, docs: m.Documents, pagina: Math.min(...pagina), grafica: Math.min(...grafica), lecturas: `página ${pagina.join(" ")} · tarjeta ${grafica.join(" ")}` }; }
 try {
   await A.cdp("Performance.enable"); await A.abrir("plantilla/muestra/index.html?medir", { ancho: 433, alto: 961, dpr: 2.8, listo: "!!window.__muestra" }); await A.w(9000); await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 });
   const t0 = Date.now(), M = [await memoria()]; console.log("al abrir", JSON.stringify(M[0]));
