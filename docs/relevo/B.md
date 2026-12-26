@@ -30,11 +30,12 @@ Aprobado por Gato: solo el estilo «vivo» y la luz del canal. Lo demás está s
 | Mesa de célula y paramecio | En `integracion/ronda-4` · `592ab1d7` (unida por D) | Gato aprobó solo el **acomodo** (25 dic) | El aspecto, sin aprobar |
 | Punto azul de la mesa | `conectar/mesa-letreros` · `b24ca909` | Visto en 7 pantallas: ya no tapa letreros. D lo compara contra lo de hoy antes de subirlo | Lo que diga D |
 | Corte entre lo negro y la mesa | `conectar/mesa-aspecto` · `397944b5` | **Aprobado por Gato el 25 dic**, con los tres cambios en PC. D lo une si pasan las dos prácticas | No pulir más |
-| La página sube al ocular | `conectar/celula-sube-ocular` · en `f6eb4959` más cambios sin subir en `wt-sub` | Gato aprobó esconder título, cuaderno y ajustes solo en cel chico con letra grande y con la tarjeta abierta | Ver en Chrome que regresan siempre (girar, cambiar de letra); luego avisar a D |
+| La página sube al ocular | `conectar/celula-sube-ocular` · `ed93f41b` | 360 normal y grande, vistas; el título regresa siempre. Enviado a D | 433 no se repitió con el último cambio |
+| Letra grande en proyector | `conectar/letra-proyector` · `62028bc0` | Un renglón, sobre 397944b5. Enviado a D | Sin ver en Chrome |
 | Sal sobre la foto real | `prueba/sal-sobre-foto` · `f82929d1` | Gato aprobó la **dirección** (25 dic). Video real CC0 de Gabe Classon, 2017: anotado en su `LEEME.md`, no se mete todavía | La maqueta va después. No construir más |
-| Arranque de la célula | `unidades/entrar-celula-arranque` (sin subir, `wt-arr`) | Compila los sombreadores antes del primer cuadro | Medir en frío, antes y después, y con CPU 6x; algo a la vista en menos de medio segundo |
-| Tlahcuilo en el estereoscopio | `conectar/estereoscopio-tlahcuilo` (sin subir, `wt-et`) | Tres niveles sobre la misma forma; tono `#1B2433` y `#F1F4F9` en un solo archivo, `tono.js` | Verlo en Chrome y mandar antes y después a Gato |
-| Estrella verde del canal | `prototipos/b-el-canal-motores` (sin subir, `wt-mot`) | La hoja de ninfa cruzaba el agua al mecerse y cambiaba de luz de golpe | Verlo en Chrome y dar el commit a F |
+| Arranque de la célula | `unidades/entrar-celula-arranque` · `6b243c85` | Rato trabado: 2.0 s → 0.4–0.9 s; con CPU 6x, 3.4 s → 0.7–0.9 s. La ruedita sale a los 0.35 s con CPU 6x. Enviado a F y A | La carga total no bajó. Sin repetir a 360, PC y proyector |
+| Tlahcuilo en el estereoscopio | `conectar/estereoscopio-tlahcuilo` · `60a80054` | Tres niveles y su prueba completa a 433. Antes y después en `Documents\amoxtli-reunion\estereoscopio` | Que Gato lo apruebe; no unir. «Ver todo» en cel corta el ocular izquierdo (ya estaba) |
+| Estrella verde del canal | `prototipos/b-el-canal-motores` · `99ceeeaf` | Desde arriba ya no sale. Lo tiene F, que regraba | Ver el cruce del agua y el clip horizontal |
 
 Rendimiento sin medir en todas. El 0.1 mm sigue en «verificar».
 **Base:** `integracion/ronda-4` (la lleva D). **Tlacuache y brasa:** en ninguna pieza de B.
