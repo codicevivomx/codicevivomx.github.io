@@ -4,6 +4,8 @@
 
 **Adelantado el 25 dic, sin depender de D** (Gato: «avanza con todo lo que no dependa de D»): echar, revolver, los textos y la prueba de no decir la respuesta. Está en `la-sal/`, junto a esta hoja. No es la pieza: no dibuja nada.
 
+**Los granos** (`granos.js`): 1200 dibujados, 500 en ligera. Al revolver se levantan, giran con el agua y adelgazan hasta que no se ven; si el alumno suelta antes, bajan y vuelven a hacer montón. Lo dibujado siempre suma lo que dice Ollin. Es un modelo: cada grano vale por más de cien y se ve unas tres veces más grande, y eso se avisa. Sin ver en Chrome.
+
 Química 3.º · nivel impecable · lleva a Separación.
 **Pregunta:** echas sal en agua, revuelves y desaparece. ¿La balanza también deja de notarla?
 
@@ -108,6 +110,7 @@ Sale de Separación (`399e6746`), que se queda como está. C la revisa cuando ex
 | Masas y evaporación en Ollin | 1 min | 0 |
 | Presentación del instrumento, al molde | unos 40 min, sin contar la prueba en Chrome | 0 |
 | Echar y revolver, con su prueba | unos 8 min | 59 (`manos.js`) |
+| Movimiento de los granos, con su prueba | unos 2 min | 43 (`granos.js`); podría servirle a Separación |
 | Textos y prueba de no adelantarse | unos 3 min | 0; la prueba (`secreto.js`, 20) sirve a cualquier práctica |
 
 **Qué le faltó al molde hasta ahora:** presentar el instrumento (lo hizo G el 25 dic, a prueba), llevar, equilibrar, echar, revolver, escribir con sus palabras, y la sal con la balanza en Ollin. También: mover solo la pesita fina, un botón que espera a la aguja, y revisar que ningún texto diga la respuesta antes. Al motor: disolver distinto en agua quieta y revuelta.
