@@ -49,6 +49,10 @@ Lo que escribe se queda en su cuaderno, en su dispositivo. No se manda a ningún
 5. **Escribir con sus palabras.** El molde solo tiene marca y opciones.
 6. **La sal y la balanza juntas en Ollin.** Separación ya las une en su mesa y las cuentas de arriba salieron de ahí; falta conectarlas en el molde.
 
+**Reparto que propone D (25 dic; falta el sí de Gato):** D sube al molde 1, 2, 5 y 6, porque las usarían varias piezas. G escribe 3 y 4 en `propio.js`, para medir la fábrica; si salen bien, D las pasa al molde. D empieza después de las piezas, los límites y la aguja de cerca.
+
+**La aguja y su tope:** el círculo con la aguja real sirve para el fiel, pero solo distingue dentro de ±2 g. Mientras cae la sal, la aguja estará casi siempre arriba. Con 8 g en el platillo, empieza a moverse cuando la pesita fina pasa de 6.0; de ahí se afina de poco en poco hasta 8.0. Falta verlo en Chrome.
+
 ## Registro de la fábrica
 | Etapa | Tiempo | Líneas propias de la pieza | Subió al kit |
 |---|---|---|---|
