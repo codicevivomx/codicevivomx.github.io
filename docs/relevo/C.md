@@ -1,6 +1,25 @@
 # Relevo del carril C (24 dic 2026, tarde)
 
-## ENCARGO VIGENTE (Gato, 26 dic): balanza sin atorarse, kit/sal.js y su mesa
+## ENCARGO VIGENTE (Gato, 26 dic, después de la nube): sustituye los anteriores de hoy
+
+Gato dijo SÍ a la mesa, SÍ a la sal y aprobó la guía de claro y oscuro (A7, en `Documents\amoxtli-reunion`).
+
+**Antes de abrir la fábrica**
+1. Fallas de la nube en `cc9034e3`: corregidas en **`conectar/balanza-numeros` = `859315c6`, SIN VER EN CHROME**. Avisado a D. No subir nada más ahí hasta tener resultados. Pruebas: `SOLO=brazos`, `SOLO=guia ANCHO=360`, `SOLO=monedas`.
+   - «textos: 0»: la prueba saltaba al paso 10 creyendo que era «leer». Además, al alumno se le cerraba la lectura a los 2.2 s del equilibrio aunque ya moviera otra vez la pesa: corregido.
+   - «libre: false»: con la tarjeta de Guíame alta queda menos del 30 % del alto y `kit/camara.js` encuadra sin contarla; la pesa quedaba detrás. Se corrige en la balanza (`libreDeLaTarjeta`). A otras piezas les puede pasar: es del kit.
+2. Sal: **`conectar/sal` = `62d04056`** (ya trae `859315c6`), SIN VER EN CHROME. Los datos dicen 10 g, valor de ejemplo, igual que el dibujo. Prueba nueva `SOLO=sal`: 360, 433, deluxe y PC, quieta y cuadro por cuadro (`sal-*-mov-NN.jpg`). También `SOLO=errores`, `SOLO=visibles` y `SOLO=prueba`. Gato la ve en pantalla antes de unirla. Meta: 3 ene.
+
+**Después de que entre la balanza**
+3. Su mesa, en rama aparte. En cel la balanza más grande y con menos pared vacía arriba; al leer, el fondo no compite con las escalas; los pasos conservan su acercamiento. Con ella, los botones claros de las orillas y los avisos de A7, cuando F entregue la interfaz 1.3.0. Mandar 360, 433 y PC, KB y cuadros por segundo.
+4. Números del modelo 3D que chocan con la línea del brazo de abajo (60, 80, 200): separarlos. Si pide Blender, NO hacerlo: decir qué se cambiaría y esperar.
+
+**Después de abrir la fábrica**
+5. Una lente en lugar de la página negra. Aprobada como idea; NO empezarla. Tres brazos legibles en cel y la pesa roja se mueve dentro. La lectura de hoy se queda hasta que eso pase.
+
+En calidad ligera, ningún paso pide leer los números del 3D: se leen de cerca.
+
+## Encargo anterior (Gato, 26 dic, temprano): balanza sin atorarse, kit/sal.js y su mesa
 
 Sustituye los anteriores sobre la balanza. Puntos 1 y 2 en un solo commit; 3, `kit/sal.js` («y nada más ahí», meta 3 ene); 4, una imagen de su mesa antes de programar. Nada se une sin el sí de Gato.
 
