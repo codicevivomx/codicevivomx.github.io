@@ -1,16 +1,62 @@
 # Relevo · carril E
 
-Carpeta `biblioteca-e`, puerto 8005. 24 dic 2026.
+Carpeta `biblioteca-e`, puerto 8005. Al día: 25 dic 2026, 21:30.
 
-## Encargo vigente: la fábrica (24 dic, orden única de Gato)
+## Encargo vigente (25 dic, noche, mensajes de Gato)
 
-Lista, de arriba abajo, sin esperar permiso entre pasos. Detalle en `amoxtli-reunion\`: FABRICA.md (manda), ENCARGO-TARDE.md y JUGABILIDAD.md.
+1. Que probeta, pH y termómetro respondan sin retraso al dedo y sin nada escondido trabajando. **Hecho y visto en Chrome; Gato no lo ha jugado:** a 433 con el procesador ×4, todo lo medido responde en menos de 100 ms (`kit-instrumentos/fuentes/probar-dedo.mjs`). Guíame completo a 1366: pH 38 de 38, termómetro 33 de 33. Falta un celular real.
+   En la probeta van dos commits: la flecha que se queda quieta, y aparte `hilos.js` (la piedra más pegada al dedo). El segundo no se une hasta que Gato lo juegue: cambia el peso que aprobó.
+2. **La probeta nueva sustituye a la vieja en el catálogo** (opción 1 de Gato). La vieja se queda como está y no se borra. Se conserva el id «probeta»; cambian ruta, miniatura, descripción
+   y datos. Se prepara en `piezas/probeta-modelo`; lo une D. Antes: que rayas y números se lean a 360 y 433, en ligera y con el vidrio vacío.
+   - Falta en la nueva: medir un líquido (siete fichas del catálogo la recomiendan, casi todas para eso), Conocer, Ponte a prueba, errores con consecuencia y uso libre. Gato eligió agregar lo del punto 5.
+   - La ficha del maestro (`maestros/clase.json`) pide verter y el reto de 37 mL: no va con la nueva tal como está.
+   - `probeta.glb` de la carpeta vieja lo usan `plantilla/pagina/elenco.js` y `modelos/separacion/fuentes/armar-paquetes.mjs`: la carpeta se queda.
+   - Mientras tanto la vieja no sale en la muestra ni en capturas. Si el 17 de enero no la ha sustituido la nueva, se oscurecen las rayas y los números de la vieja.
+3. Las decisiones para Gato van al final del mensaje, bajo «DECISIÓN PARA GATO», con recomendación.
+4. **«Escribir con sus palabras» en el molde** (Gato, 25 dic, 21:00). Meta: 6 de enero. Va después del pH, el termómetro y lo nuevo de la probeta. **Sin empezar.**
+   Caja corta; a 360 el teclado no tapa la pregunta; se puede saltar; no se califica; se guarda solo en ese aparato, sin nombre, y no se envía. El porqué sale después, junto a lo que escribió.
+   Hasta que escriba o la salte, nada dice la respuesta: ni títulos, ni avisos, ni cuaderno, ni textos para lector de pantalla (`docs/propuestas/practica-con-el-molde.md`, ca470a3a).
+   Acordado con D (última palabra, gana sobre cualquier mensaje cruzado): archivo mío `kit/escribe.js` con su css. `abrir({ id, pregunta, porque })` da `{ texto }`, `{ salto: true }` o `{ cerrado: true }`; `cerrar()` no guarda nada. Guarda Amatl.
+   De D: la llamada en `kit/pieza/practica.js` (no el de la probeta), `respondio_<id>`, `escrito_<id>` y la revisión de los datos. No se conecta a ninguna pieza: el primer uso es la práctica de G. Al tenerlo, pasarle el commit.
+5. **Probeta, aprobado por Gato (25 dic):** «Mide 37 mL» y «Ponte a prueba» con 3 retos, en `piezas/probeta-mide` (copia en `node_modules/.wt-mide`). Gato la juega antes del cambio en el catálogo.
+   Solo anotados, no se construyen: Conocer, uso libre y los demás errores con consecuencia.
 
-| Paso | Rama | Estado |
+### Archivos sin uso (no se borran; D junta la lista para que Gato la apruebe)
+
+En las carpetas de pH, termómetro y probeta-modelo no encontré ninguno, buscando por nombre. Sin versionar, solo en esta PC:
+- `plantilla/interactivos/prototipo-probeta/` y `contenido/lectura/prototipo-probeta.json`: copia de trabajo; lo versionado vive en `prototipos/e-probeta`.
+- `node_modules/.probeta-gato`, `.probeta-muestra`, `.termometro-gato` y `.depura.mjs`: copias para que Gato probara y un guion suelto.
+
+## Encargo anterior (24 dic, 21:20, mensaje de Gato)
+
+Gato jugó la probeta: **«Queda aprobada con detalles: ya es la base del molde.»** Sus detalles: el pico para servir, la pirita que parezca mineral y no toque el vidrio, y el vaso
+borroso del fondo (reconocible o fuera). Después: pasar el agua a Tlahcuilo sin que se vea peor ni más lenta, comparando la misma vista; una muestra para que alguien la pruebe
+en su cel; y terminar termómetro y pH. Pidió imágenes, rama y commit. D saca el molde de la probeta: no mover de lugar `practica.js`, `mano.js`, `probeta-modelo.css` ni `hoja.js`.
+
+| Qué | Rama | Estado |
 |---|---|---|
-| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **Aprobada con detalles por Gato** (24 dic; docs/aprobadas-por-gato.json). El pico, la pirita y el fondo ya se corrigieron (840b218d, 084491cf, 6b5e1a76); falta que él vea cómo quedaron. Sustituye a la vieja en el catálogo (Gato, 25 dic); la vieja no se borra |
-| 2. Conectar termómetro | `conectar/termometro`, desde la «base lista» de D (`dc9964d8`) | Sin empezar. No se cambia su aspecto |
-| 3. Conectar pH | `conectar/ph`, igual | Sin empezar |
+| Probeta | `piezas/probeta-modelo` (`ec25bac7`) | **6 de 6. Aprobada con detalles; los tres corregidos y vistos en Chrome** a 433, 360 y PC. A revisó el agua, quieta y en movimiento, y la tiene en su rama. Falta que Gato vea los detalles |
+| Termómetro | `conectar/termometro` (`60726224`) | **6 de 6.** Visto en celular, PC y proyector el 25 dic. Todos los textos se leen a 360, 433 y PC (`revisar-lectura.mjs termometro`). Gato no lo ha visto |
+| pH | `conectar/ph` (pieza: `f5f09729`) | **6 de 6.** Visto en celular, PC y proyector el 25 dic. Todos los textos se leen a 360, 433 y PC (`revisar-lectura.mjs ph`). Gato no lo ha visto |
+| Avisos del kit | `motores/avisos-pieza` (`5ac27297`) | Ya en `integracion/ronda-4` (5dcbfe3e). El aviso se quita si queda sobre la pieza señalada |
+
+Termómetro y pH ya están en `integracion/ronda-4` (623fec26), sin lo repetido de los dos CSS. Lo del 25 dic por la tarde va junto en `conectar/ph` (y `conectar/termometro` apunta al mismo commit): falta que D lo una.
+**Guíame completo en PC, con la cámara nueva del kit:** `SOLO=guia-pc` en `captura-ph.mjs` y `captura-termometro.mjs` (ratón, 1366 × 768). Las dos pasan. En las fotos salieron, y se corrigieron: el texto del paso 7 del pH fuera de la pantalla; nombres sobre la tira (el 2.º y el 4.º frasco lo llevan arriba); un nombre bajo la flecha se esconde (`kit/rotulos-auto.js`); y «Ver todo» parecía elegido siempre (`kit/tema.css`). Estos dos cambios del kit tocan a todas las piezas y solo se vieron en pH y termómetro.
+
+**Lo que enseñaron las fotos (25 dic), con las pruebas en verde:**
+- El vidrio de Tlahcuilo tiñe lo de atrás. Sobre el lienzo transparente no se ve: el ámbar del pH y el tubo del termómetro usan `materialNPR` de tipo vidrio.
+- Al cambiar los nombres de los nodos, «Conocer» dejó de encontrar el frasco. La prueba del pH ya revisa las ocho piezas (`elegida()`).
+- El gris `--tinta-3` de `kit/tema.css` da 3.3 a 1 en letra chica. En estas dos piezas apunta a `--tinta-2`. D lleva al kit esto, los tamaños de PC y proyector, el fondo del título y de la ayuda, y que un aviso no tape el título; lo repetido ya se quitó de los dos CSS.
+- La cámara del pH tardaba 9.3 s en regresar del vaso; ahora 2.7 s. La prueba lo mide.
+- Antes de decir «todo pasó», correr TODOS los grupos con el último commit: el 25 dic dije eso del pH sin haber corrido cuatro.
+- **Pendiente:** en proyector la letra va de 16 a 22 px y `contenido/lectura/LEER.md` propone 24. Falta verlo en un salón.
+
+**El agua en Tlahcuilo:** `kit/agua-recipiente.js` (dueño: A), sin three. La pieza pone sus figuras (`figuras.js`) y sus niveles (`niveles.json`). D aprobó que el tablero lo cuente
+como segunda puerta de Tlahcuilo. La fila de `tlahcuilo-cambios.md` y la versión las pone A al unir.
+**Termómetro y pH en Tlahcuilo, sin Blender:** `armar-paquetes.mjs` de cada uno junta modelos ya hechos con `kit-instrumentos/fuentes/juntar-modelos.mjs` (el empacador de C, pasado al kit).
+En esas dos páginas los .glb sueltos ya no se piden, pero siguen ahí: no se borran sin permiso de Gato.
+**Dónde trabajo:** la probeta y el termómetro están abiertos en `node_modules/.wt-probeta` y `.wt-termometro` (copias de trabajo de git, dentro de esta carpeta); el pH, en la carpeta.
+**Muestra para el cel:** `node_modules/.probeta-muestra` (la arma un guion temporal; son los mismos archivos de la rama con la página en la raíz).
 
 - **La pieza:** `plantilla/interactivos/probeta-modelo/` (LEER.md dice qué hace cada motor). Prueba, con turno porque abre Chrome:
   `node plantilla/modelos/probeta-modelo/fuentes/probar-probeta-modelo.mjs <carpeta> 360,433,pc,proyector`. Lectura: `revisar-lectura.mjs probeta-modelo`.
@@ -54,28 +100,39 @@ copia del commit de abajo, fuera de git; al corregir la pieza hay que rehacerla.
 
 **Nadie lo ha comprobado:** el sonido, un celular de verdad, y un equipo con tarjeta gráfica modesta.
 
-**Falta un motor por completar:** `revisar:motores` marca 5 de 6. El agua la dibuja `agua.js`, de la pieza, y no Tlahcuilo. A trabaja en el agua compartida y ya sabe lo de la compilación.
-
 **Al armar:** `node plantilla/modelos/kit-instrumentos/fuentes/armar.mjs probeta-modelo`. Sin el nombre rehace también los armados de otros, que en esta rama vienen atrasados.
 
-### Plan de los pasos 2 y 3 (leído el código; no empezado: esperan la «base lista» de D)
+### Termómetro · `conectar/termometro` (con la base de D hasta `8e044616`)
 
-No se cambia cómo se ven. `revisar:motores` hoy: termómetro 3 de 6, pH 2 de 6.
+6 de 6 en el tablero.
 
-| Motor | Termómetro | pH |
-|---|---|---|
-| Maitl | `tacto.json`: la altura en la pinza (hoy `moverAlto`: tope a mano y clic cada 5 mm) y los ojos (`conectarCampo`). El dedo, los botones y el teclado pasan por el mismo control. El mechero lo trae `quemador.js`, que es de C: preguntarle antes | El gotero y la tira se agarran con la mano: revisar primero los encajes de Maitl 1.7 |
-| Ollin | Ya | `quimica.js` calcula en la pieza: ver con D si su química cubre gotas y mezcla |
-| Tlahcuilo | `niveles.json` y tres paquetes del modelo. **Pesa:** no antes del aviso de Gato | Igual |
-| Tlamatini, Caquiztli | Ya | Ya |
-| Amatl | Falta `"coleccion"` en su .json | Igual |
+| Motor | Qué hace aquí |
+|---|---|
+| Maitl | La altura en la pinza y los ojos (`tacto.json`); la llave y el collarín, con `mechero/mandos.js` de C, sin editarlo |
+| Ollin | La flama, a cuánto hierve en cada lugar y toda el agua del vaso: calentar, enfriar, hervir, evaporar y fundir el hielo (`agua.js`) |
+| Tlahcuilo | Tres paquetes (`mesa-ligera`, `-alta` y `-deluxe.glb`), con `armar-paquetes.mjs` |
+| Caquiztli, Tlamatini | Como estaban |
+| Amatl | Tres descubrimientos; uno es la curva del alumno (`hoja.js`) |
 
-Cuidado con las muescas de Maitl: `"muescas": { "en": [0] }` jala el control desde cualquier distancia, no solo de cerca. En la probeta resolvía sola la
-lectura con los ojos. En el termómetro no se pone en los ojos: se encaja al soltar cerca.
+- **Pruebas:** `node plantilla/modelos/termometro/fuentes/probar-agua.mjs` (sin Chrome) y `captura-termometro.mjs` con turno y `SOLO=`; lo nuevo va en `motores` y `fisica`.
+- **Todavía de la página, no de Ollin:** cuánto tarda la columna y los 6 °C de más si el bulbo toca el vidrio. Son ilustrativos.
+- **Por verificar:** masa y áreas del vaso (salen de su geometría) y cuánto calor pasa del agua al hielo (calibración de D). No se le enseñan al alumno.
+- **Cambió en la práctica:** hierve a los 5 min y medio (antes 8); con hielo y flama ya no se clava en 0 °C; moverlo revuelve el agua; para cambiar el vaso hay que cerrar el gas.
 
-**Termómetro, defecto que vio D a 412 px:** con el letrero de estado en dos renglones, «Controles alternativos» se encima en los botones de vista. Va en
-`termometro.css`, después de la regla de `.t-alternativos`, y se prueba a 360, 412 y 433 px (en el mechero ya le funcionó a C):
-`@media (max-width: 599px) { .t-alternativos { top: max(calc(var(--arriba) + 178px), calc(var(--barra-abajo, 0px) + 56px)); } }`
+### pH · `conectar/ph` (desde `integracion/ronda-4`)
+
+6 de 6 en el tablero.
+
+| Motor | Qué hace aquí |
+|---|---|
+| Maitl | La punta del gotero (baja con el dedo; solo ensucia si de verdad toca) y la tira sobre la carta, con un clic por campo (`tacto.json`). Llevar el gotero y la tira sigue siendo arrastre de la página: la mano de Maitl pide «Soltar» y cambiaría la práctica |
+| Ollin | Conectado: `mezclas.js` lleva las sustancias a la mesa de `kit/ollin/acidez.js`; `quimica.js` queda para comparar en `probar-ollin-acidez.mjs` |
+| Tlahcuilo | Tres niveles, con burbujas y rótulos de la página |
+| Caquiztli, Tlamatini | Como estaban |
+| Amatl | Tres descubrimientos: las burbujas, el vinagre neutro y la escala en orden (`hoja.js`) |
+
+- **Del kit, los arregla D; no tocarlos aquí:** la imagen atrasada al acercarse, `#pista` y «Soltar» sobre «¿Por qué…?». Esperar su commit.
+- **La acidez:** el aviso de que vinagre, limón y jabón son un ajuste ya sale en la tabla. Por revisar: `ph.json` anota unas 37 gotas de bicarbonato para que la tira marque 7, y con Ollin el pH llega a 7 a las 42. Es una nota interna, no la ve el alumno.
 
 Lo de abajo es de encargos anteriores.
 
@@ -154,4 +211,4 @@ Celular real, Safari, Firefox y lector de pantalla. El último commit, en GitHub
 1. Esperar el nuevo encargo de Gato.
 2. Mechero, separación, balanza y estereoscopio: sin conectar hasta que Gato lo diga.
 3. `diseno/pagina` avanzó después de `9fef2aab`, que es la versión unida aquí. Al traer la nueva choca `probar-salon.mjs`, de F.
-4. En el termómetro, con Guíame abierto, «Controles alternativos» tapa parte de «Conocer» y «Ponte a prueba» en el cel. Viene de antes; no lo toqué.
+4. «Controles alternativos» del termómetro: corregido en cel y en PC; lo vigila el grupo `extras`.
