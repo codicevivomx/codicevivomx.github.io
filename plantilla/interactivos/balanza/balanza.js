@@ -805,7 +805,7 @@ function abrirGuia(v = true) {
 function guiaDelPaso(s) {
   const a = GUIAME.actual(s);
   if (!a) return null;
-  return { id: a.paso.id, control: a.control, texto: `Paso ${a.n} de ${a.de} · ${a.texto}`, cadaCuadro: a.paso.cadaCuadro };
+  return { id: a.paso.id, control: a.control, texto: `Paso ${a.n} de ${a.de} · ${a.texto}`, cadaCuadro: a.paso.cadaCuadro, pide: a.paso.pide };
 }
 function pesaQueFalta() { return ["mover_500", "mover_100", "mover_10"].find((c) => E[PESAS[c].v] > 0) || "mover_10"; }
 // Guíame (estándar §3, 10 dic): al cambiar de paso la cámara va a la vista de la pieza que hay que tocar (solo al cambiar:
