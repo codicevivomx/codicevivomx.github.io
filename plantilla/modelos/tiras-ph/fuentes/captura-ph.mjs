@@ -381,6 +381,7 @@ async function guiaCompleta(ancho, alto) {
   // 9 dic: los tres anchos con DPR 3 y el revisor en los tres (lecciones: Guíame completo a 360/390/412 @3)
   REV = crearRevisor({ cdp, evalua, gancho: "__ph", campos: ["#campo"] });
   await guiaCompleta0(ancho, alto);
+  { const f = await evalua("window.__rotulos?.fallas || []"); anota(`nombres ${ancho} × ${alto}: en todo el Guíame ninguno se queda encima de un botón, la ayuda o la flecha, y el del paso siempre se ve`, !f.length, { f }); }
   if (REV) { const r = REV.resumen(); anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
 }
 async function guiaCompleta0(ancho, alto) {

@@ -303,6 +303,7 @@ const TLA = pruebaTlamatini({ evalua, gancho: "__dinamometro", anota, foto: (n) 
 async function guiaCompleta(ancho, alto) {
   REV = crearRevisor({ cdp, evalua, gancho: "__dinamometro", campos: [".lupa"] });   // 10 dic: el revisor en los tres anchos, con DPR 3
   await guiaCompleta0(ancho, alto);
+  { const f = await evalua("window.__rotulos?.fallas || []"); anota(`nombres ${ancho} × ${alto}: en todo el Guíame ninguno se queda encima de un botón, la ayuda o la flecha, y el del paso siempre se ve`, !f.length, { f }); }
   if (REV) { const r = REV.resumen(); anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
 }
 // 10 dic (estándar §3): un paso, una acción. Los pasos que ya se cumplen se saltan solos (p. ej. «ver la balanza de cerca»

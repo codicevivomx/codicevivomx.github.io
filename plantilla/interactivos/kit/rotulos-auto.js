@@ -4,9 +4,12 @@
 // pieza con left/top en cada cuadro. La pieza no cambia nada: el kit los corre con la propiedad `translate` (que se
 // suma a su lugar) a un segundo o tercer renglón y, si aun así chocan, esconde todos menos el de la pieza TOCADA (el
 // rótulo más cercano al último toque, por 4 s) y los que la pieza marque con la clase `elegida` o `del-paso`.
+// Si a un rótulo le toca encima de un botón, de la ayuda o de la flecha del paso, primero se mueve a un lugar libre junto a su objeto; se esconde solo
+// si no hay ninguno, y entonces sale al tocar el objeto. El del objeto del paso (el que señala la flecha) y el tocado nunca se esconden (Gato, 25 dic).
 // Una pieza nueva puede usar mejor kit/etiquetas.js (crearEtiquetas), que hace lo mismo desde el principio.
-// `?rotulos=no` lo apaga (pruebas). window.__rotulos: { vistos, corridos, escondidos } de la última pasada.
-import { acomodar } from "./acomodo.js";
+// `?rotulos=no` lo apaga (pruebas). window.__rotulos: { vistos, corridos, escondidos, fallas } de la última pasada; «fallas», para las
+// pruebas: lo que se quedó más de medio segundo encima de algo, o escondido siendo del paso.
+import { acomodar, buscarLugar } from "./acomodo.js";
 
 let puesto = false;
 export function instalarRotulos({ cada = 120 } = {}) {
@@ -17,7 +20,8 @@ export function instalarRotulos({ cada = 120 } = {}) {
   document.head.append(estilo);
   let toque = null, tAnt = 0;
   addEventListener("pointerdown", (e) => { toque = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
-  const R = (window.__rotulos = { vistos: 0, corridos: 0, escondidos: 0 });
+  const R = (window.__rotulos = { vistos: 0, corridos: 0, escondidos: 0, fallas: /** @type {string[]} */ ([]) }), DESDE = new Map();
+  const falla = (/** @type {string} */ que, /** @type {boolean} */ si, /** @type {number} */ t) => { if (!si) DESDE.delete(que); else if (!DESDE.has(que)) DESDE.set(que, t); else if (t - DESDE.get(que) > 500 && !R.fallas.includes(que)) R.fallas.push(que); };
   function pasada(t) {
     requestAnimationFrame(pasada);
     if (t - tAnt < cada) return;
@@ -35,15 +39,21 @@ export function instalarRotulos({ cada = 120 } = {}) {
     }
     R.vistos = cajas.length; R.corridos = 0; R.escondidos = 0;
     if (!cajas.length) return;
-    // la ayuda de abajo: el rótulo que caería encima se esconde, y solo ese («Peso y masa» a 360, 25 dic). No entra al acomodo: ahí un choque los quita todos
+    // la ayuda de abajo («Peso y masa» a 360, 25 dic). No entra al primer acomodo: ahí un choque los quita todos
     const p = document.getElementById("pista"), rp = p?.textContent.trim() && p.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ? p.getBoundingClientRect() : null;
     // y la flecha del paso, igual: el nombre que le queda debajo se cortaba («Ag▾a» en el pH, en PC). La que viaja no: pasaría escondiéndolos
     const s = document.querySelector(".kit-senal:not([hidden]):not([data-viaja])"), rs = s?.getBoundingClientRect();
     // y los botones de abajo («Bote» quedaba encima de «Ver la carta» en el pH, a 412; lo vio E): cuenta cada botón, no toda la franja
     const bs = [...document.querySelectorAll(".acciones > *")].filter((b) => b.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((b) => b.getBoundingClientRect());
     const tapan = [rp, rs, ...bs].filter((q) => q?.width);
-    const primero = [];
+    const caja = /** @type {any} */ (s)?.__caja, estorbos = tapan.map((q) => ({ x0: q.left, y0: q.top, x1: q.right, y1: q.bottom })), primero = [], paso = [];
+    if (caja) {                                            // el del objeto del paso: el que está pegado a lo que señala la flecha
+      let mejor = null, d0 = 40;
+      for (const c of cajas) { const d = Math.hypot(Math.max(0, caja.left - c.x - c.w / 2, c.x - c.w / 2 - caja.right), Math.max(0, caja.top - c.y - c.h, c.y - caja.bottom)) + 0.1 * Math.abs(c.x - (caja.left + caja.right) / 2); if (d < d0) { d0 = d; mejor = c.id; } }
+      if (mejor) paso.push(mejor);
+    }
     for (const c of cajas) if (els.get(c.id).matches(".elegida, .del-paso, [data-elegida]")) primero.push(c.id);
+    for (const id of paso) if (!primero.includes(id)) primero.push(id);
     if (toque && t - toque.t < 4000) {                     // la pieza tocada: el rótulo más cercano al dedo (≤ 90 px)
       let mejor = null, d0 = 90;
       for (const c of cajas) { const d = Math.hypot(c.x - toque.x, c.y - 20 - toque.y); if (d < d0) { d0 = d; mejor = c.id; } }
@@ -52,9 +62,17 @@ export function instalarRotulos({ cada = 120 } = {}) {
     // su lugar; si choca, uno, dos o tres renglones más abajo (nunca hacia arriba: ahí está la pieza)
     const lug = acomodar(cajas, { zona: { x0: z.left + 2, y0: z.top, x1: z.right - 2, y1: z.bottom }, primero, margen: 2,
       lugares: (c) => [0, 1, 2, 3].map((n) => ({ x: c.x - c.w / 2, y: c.y + n * (c.h + 3) })) });
+    const zona = { x0: z.left + 2, y0: z.top, x1: z.right - 2, y1: z.bottom }, enCaja = (c, l) => ({ x0: l.x, y0: l.y, x1: l.x + c.w, y1: l.y + c.h });
+    const encima = (b) => estorbos.some((q) => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0), puestos = new Map();
+    for (const c of cajas) if (lug[c.id] && !encima(enCaja(c, lug[c.id]))) puestos.set(c.id, lug[c.id]);
+    // los que quedaron encima de algo: primero los que mandan; cada uno, al lugar libre más a la mano junto a su objeto
+    for (const c of cajas.filter((x) => lug[x.id] && !puestos.has(x.id)).sort((a, b) => Number(primero.includes(b.id)) - Number(primero.includes(a.id)))) {
+      const el = els.get(c.id), o = buscarLugar(c, { estorbos, ocupadas: cajas.filter((x) => puestos.has(x.id)).map((x) => enCaja(x, puestos.get(x.id))), otras: cajas.filter((x) => x !== c).map((x) => ({ x: x.x, y: x.y + x.h / 2 })), zona, antes: el.__kx || el.__ky ? { dx: el.__kx || 0, dy: el.__ky || 0 } : null, fuerza: primero.includes(c.id) });
+      if (o) puestos.set(c.id, { x: c.x - c.w / 2 + o.dx, y: c.y + o.dy });
+    }
     for (const c of cajas) {
-      const el = els.get(c.id), l0 = lug[c.id], l = l0 && tapan.some((q) => l0.x < q.right && l0.x + c.w > q.left && l0.y < q.bottom && l0.y + c.h > q.top) ? null : l0;
-      el.classList.toggle("kit-encimado", !l);
+      const el = els.get(c.id), l = puestos.get(c.id);
+      el.classList.toggle("kit-encimado", !l); falla(`«${el.textContent}» encima de un botón, la ayuda o la flecha`, !!l && encima(enCaja(c, l)), t); falla(`escondido el nombre del paso: «${el.textContent}»`, !l && paso.includes(c.id), t);
       if (!l) { R.escondidos++; continue; }
       const dx = Math.round(l.x - (c.x - c.w / 2)), dy = Math.round(l.y - c.y);
       if (dx || dy) R.corridos++;
