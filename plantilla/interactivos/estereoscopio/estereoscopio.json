@@ -431,46 +431,6 @@
       ]
     },
     {
-      "id": "luz_abajo",
-      "titulo": "Solo luz de abajo",
-      "corto": "Abajo",
-      "texto": "Pon la placa de cristal y deja prendida solo la luz de abajo.",
-      "apunta": "estereo_interruptor_abajo",
-      "se_cumple": "luz_abajo y no luz_arriba y placa == cristal",
-      "textos": [
-        {
-          "si": "placa != cristal",
-          "texto": "Toca la placa hasta que quede la de cristal: es la que deja pasar la luz de abajo."
-        },
-        {
-          "si": "no luz_abajo",
-          "texto": "Prende la luz de abajo con su botón, al frente de la base."
-        },
-        {
-          "si": "luz_arriba",
-          "texto": "Ahora apaga la luz de arriba y mira la hormiga."
-        }
-      ]
-    },
-    {
-      "id": "luz_regresa",
-      "titulo": "Regresa la luz de arriba",
-      "corto": "Arriba",
-      "texto": "Prende la luz de arriba y apaga la de abajo: vuelven los colores.",
-      "apunta": "estereo_interruptor_arriba",
-      "se_cumple": "luz_arriba y no luz_abajo",
-      "textos": [
-        {
-          "si": "no luz_arriba",
-          "texto": "Prende otra vez la luz de arriba: vuelven los colores."
-        },
-        {
-          "si": "luz_abajo",
-          "texto": "Apaga la luz de abajo: ya no hace falta."
-        }
-      ]
-    },
-    {
       "id": "aumento4",
       "titulo": "Sube a 4×",
       "corto": "4×",
@@ -804,6 +764,7 @@
       "distancia entre los ojos a los 12–14 años (60 mm)"
     ]
   },
+
   "tlamatini": {
     "misterio": {
       "titulo": "¿De qué color es una hormiga?",
@@ -853,22 +814,5 @@
         "porque": "Al doble de aumento, en el círculo cabe la mitad de ancho. Ves más detalle, pero menos hormiga."
       }
     ]
-  },
-  "coleccion": [
-    {
-      "id": "color",
-      "nombre": "Entera y a color",
-      "pista": "Enfoca una muestra a 20 aumentos con la luz de arriba, con los dos ojos"
-    },
-    {
-      "id": "sombra",
-      "nombre": "Solo su sombra",
-      "pista": "Mira algo que no deja pasar la luz, solo con la luz de abajo"
-    },
-    {
-      "id": "cuarenta",
-      "nombre": "El detalle a 40 aumentos",
-      "pista": "Sube a 4× y vuelve a enfocar"
-    }
-  ]
+  }
 }

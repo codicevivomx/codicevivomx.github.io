@@ -12,8 +12,6 @@
 <!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio del estereoscópico -->
 <link rel="stylesheet" href="../kit/demo.css">
 <link rel="stylesheet" href="../kit/tema.css">
-<link rel="stylesheet" href="../kit/cuaderno.css">
-<link rel="stylesheet" href="../kit/tlamatini.css">
 <link rel="stylesheet" href="estereo.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -22,9 +20,7 @@
 </script>
 <!-- armado:inicio entrada="estereo.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/estereo.js">
-<link rel="modulepreload" href="armado/parte-5MLTWOY7.js">
 <link rel="modulepreload" href="armado/parte-IUMBPBR6.js">
-<link rel="modulepreload" href="armado/parte-6PPTYRYC.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./estereo.js" : "./armado/estereo.js");</script>
 <!-- armado:fin -->
 </head>
@@ -191,7 +187,6 @@
     <div class="cajon-panel">
       <h2 id="resumen-titulo">Resumen de la sesión</h2>
       <dl id="resumen-lista" class="resumen-lista"></dl>
-      <div id="resumen-cuaderno" class="prueba-botones"></div>
       <p class="cajon-nota">Se guarda solo en este dispositivo, sin nombre ni datos personales.</p>
       <div class="prueba-botones">
         <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
