@@ -1,5 +1,18 @@
 # Relevo del carril C (24 dic 2026, tarde)
 
+## Puesta al día de Gato (25 dic, 20:00): manda sobre lo anterior
+
+Literal: «C: termina la balanza con Tlahcuilo. Después, las fallas de separación. La sal que casi no se ve: dale un poco más de contraste y enséñame antes y después.» «Nadie une nada sin mi sí, salvo lo que ya le aprobé a D.» «Nadie borra archivos.»
+
+- La mesa, la botella, la sombra de la balanza, la tarjeta del fiel, el vasito y el contorno gris azulado son de A: C solo toca la sal.
+- Balanza `conectar/balanza-tlahcuilo` = `e33d99f1`. Vista la altura del fiel a 360 y 390, y los niveles a 360, 433, 1366 y 1920. Falla abierta a 360 en «Pesar un polvo»: al quitar, el toque no tomó la sal y el vidrio se quedó en el platillo. Hipótesis sin comprobar: la mesa se recorre al cambiar el alto de la tarjeta. Prueba en la fila (tecnica, toques, errores, fisica a 360). Faltan guia, arranque, lectura, conocer, prueba, visibles, extras y pellizco.
+- La sal se cambia después de esa prueba. El «antes» son las capturas `nivel-*` de `d954d1a6` (carpeta temporal carril-C/bal-2; si se vacía, se repiten).
+
+**Fallas de separación vistas al leer el código (25 dic, sin corregir ni ver en Chrome):**
+- Agitador (`separacion.js`:753-756): el dibujo gira a 6.25 rad/s y Ollin a 12; el ángulo sale del reloj y la varilla brinca al empezar y al parar.
+- Cuchara (`separacion.js`:1698): de golpe se resta 15 % del papel y no se registra a dónde fue. Los 4 g por cucharada, el 15 % y el caudal, sin fuente: «verificar».
+- G quiere subir «revolver» al kit como datos: C de acuerdo y revisa; lo escribe quien diga D, con el sí de Gato. Separación no se cambia por eso.
+
 ## Encargo vigente: prioridades de Gato (25 dic, 17:45)
 1. Demo (F): pasa primero en la fila de Chrome. 2. Fábrica, meta 10 ene, límite 17 ene. **C: conecta Tlahcuilo a la balanza.** 3. Nada de piezas ni ideas nuevas hasta terminar.
 «Listo» es: visto en Chrome, sin nada escondido trabajando y jugado por Gato. Decir siempre qué falta y qué no se probó. Esto reemplaza la espera de Tlahcuilo a la probeta aprobada, solo para la balanza.
