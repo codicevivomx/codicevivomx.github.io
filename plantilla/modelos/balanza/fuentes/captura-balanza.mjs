@@ -97,11 +97,13 @@ async function arrastrar(x, y, dx, dy, pasos = 12) {
 async function llevarA(id, destino = [-0.14, 0], { soltar = true } = {}) {
   for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100);
   await w(300);
+  // la tarjeta del Guíame cambia de alto y la mesa se recorre suave, sin contar como viaje: se espera a que se asiente (25 dic, la sal a 360 px)
+  for (let t = 0, f = await franja(); t < 40 && f.debe && ["a", "b", "i"].some((k) => Math.abs(f.es[k] - f.debe[k]) > 1); t++) { await w(100); f = await franja(); }
   const p = await B(`pantallaMuestra("${id}")`), r = JSON.parse(await evalua("JSON.stringify(document.getElementById('lienzo').getBoundingClientRect())"));
   let x = p.x, y = p.y; const mete = (v, a, b) => Math.min(b, Math.max(a, v));
   await puntero("abajo", x, y); await w(40);
   for (let k = 1; k <= 4; k++) { await puntero("mover", x += 3, y); await w(30); }
-  if (!(await B("agarre()")).mano) { console.log("   no se dejó tomar:", id, JSON.stringify(p), await evalua(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return JSON.stringify([e?.tagName, e?.id, String(e?.className), __balanza.nodoEn(${p.x}, ${p.y}), __balanza.E.modo, document.getElementById("aviso").hidden]); })()`)); await puntero("arriba", x, y); await w(400); return false; }
+  if (!(await B("agarre()")).mano) { console.log("   no se dejó tomar:", id, JSON.stringify(p), "ahora está en", JSON.stringify(await B(`pantallaMuestra("${id}")`)), JSON.stringify(await franja()), await evalua(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return JSON.stringify([e?.tagName, e?.id, String(e?.className), __balanza.nodoEn(${p.x}, ${p.y}), __balanza.E.modo, document.getElementById("aviso").hidden]); })()`)); await puntero("arriba", x, y); await w(400); return false; }
   await w(500);
   let d = 99;
   for (let k = 0; k < 40 && d > 3; k++) {
