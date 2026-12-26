@@ -4,7 +4,9 @@
 
 Metas: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. D pasa primero en la fila; luego lo que D necesita para unir (balanza de C, probeta de E, estereoscopio de B). Turnos de menos de 10 minutos y una sola cosa; si algo falla, se corre solo el paso que falló. «Nadie agrega nada nuevo a esas cinco piezas. Solo arreglos.» La balanza entra «cuando pase a 390».
 
-- **Balanza, `conectar/balanza-tlahcuilo` = `99d4b682`, candidato, sin unir.** A 360 pasó todo: 132 bien y 0 fallas (`5ec2fefb`) y Guíame completo (`5ddc0234`). La falla de «Pesar un polvo» era de la prueba. Sobre eso solo cambió la sal, sin ver. En la fila: errores, niveles (360 y 433) y Guíame (360, 390 y 412), salida carril-C/bal-6b.
+- **Balanza, `conectar/balanza-tlahcuilo` = `f5587317`: lista para que D la una (25 dic, 22:46). Falta que Gato la juegue.** En ese commit corrió errores a 360 y niveles a 433: 26 bien, 0 fallas. Lo demás pasó en commits anteriores: Guíame 16 de 16 a 360, 390 y 412 y niveles a 360 (`99d4b682`), el resto a 360 (`5ec2fefb`, 132 bien), técnica a 390 (`d954d1a6`).
+- **Sal: cambió de aspecto, sin aprobar por Gato.** Hoja: `docs/carriles/C-capturas/balanza/sal-antes-despues.jpg`. El perfil del montón estaba volteado hacia adentro y el contorno caía encima. Descartado `37a56340` (la sal regada salía negra aunque la prueba pasaba).
+- Balanza, sin ver a tamaño completo: la ficha del maestro en su página y parte de recorrido, retos y pellizcos. Detalles nuevos anotados, sin tocar: en «Leer los brazos» el letrero «Brazo de 10 g, de cerca…» sale chico y borroso en celular; guardada se ve muy chica en celular; en el reto el reloj roza el texto de ayuda.
 - Después de unir: `reposoNitido: true` y acercar «Brazos» en celular (lo pasó A como encargo de Gato). En los pasos de la pesa de 10 g se tiene que ver el fiel.
 - Anotado, sin tocar: la portada de la balanza sigue crema; en «Pesar dos monedas» la tarjeta de comparar tapa dos brazos; en Conocer la etiqueta «Pesa de 10 g» tapa parte de los brazos; en ligera no se dibuja el temblor que el Guíame del crisol pide esperar.
 
