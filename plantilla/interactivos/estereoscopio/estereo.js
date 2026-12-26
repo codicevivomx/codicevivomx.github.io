@@ -23,6 +23,7 @@ import { cargarDatos } from "../kit/datos.js";
 import { crearTlahcuilo } from "../kit/tlahcuilo.js";
 import { conTintaLimpia } from "../separacion/tinta-deluxe.js";
 import { TONO, alFrio, enfriar } from "./tono.js";
+import { ponerLogotipo } from "./logotipo.js";
 import NIVELES from "./niveles.json" with { type: "json" };
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
 import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
@@ -153,6 +154,8 @@ function distPara(tam) {
   return tam / Math.sin(Math.min(vfov, hfov) / 2) * (camara.aspect < 1 ? 0.72 : 1.04);
 }
 function poseVista(n) {
+  // «Ver todo»: el instrumento entero, con aire, en la franja que dejan libre los botones y el letrero de abajo (kit/camara.js)
+  if (n === "completa" && CAM && tocables.length) { const p = CAM.verTodo({ objetos: tocables, dir: VISTAS.completa.d, margen: 0.93 }); if (p) return p; }
   const v = VISTAS[n], t = new THREE.Vector3(...v.t);
   return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(v.tam)), t };
 }
@@ -173,7 +176,7 @@ function ajustar() {
 }
 
 // ---------------------------------------------------------------- modelo
-const partes = {}, tocables = [], zonas = [], realces = {}, mats = {};
+const partes = {}, tocables = [], zonas = [], realces = {}, mats = {}, botones = {};
 const CONTROL_DE_NODO = {
   estereo_perilla_der: "enfoque", estereo_perilla_izq: "enfoque", estereo_selector: "selector",
   estereo_tubo_der: "tubos", estereo_tubo_izq: "tubos", estereo_ocular_der: "tubos", estereo_ocular_izq: "tubos",
@@ -201,14 +204,14 @@ function crearPintor() {
   const P = crearTlahcuilo({
     manifiesto: NIVELES, renderer: conTintaLimpia(renderer), escena, camara, calidad: CAL, pedirCuadro: cambio,
     previo: { ligera: modeloPrevio, alta: modeloPrevio, deluxe: modeloPrevio },      // es el mismo archivo: no se vuelve a bajar
-    leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); enfriar(g.scene); ok(g.scene); }, mal)),
+    leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => { limitarTexturas(g.scene, CAL.p.texturas); enfriar(g.scene); ponerLogotipo(g.scene); ok(g.scene); }, mal)),
     ocupado: () => !!gesto || !!viaje,
     grosor: (o, n) => (parteDe(o) ? GROSOR[n] || 0.0008 : 0),       // estándar §14: el mismo grosor que el microscopio (cuerpo 1.1 mm, piezas 0.8 mm)
     // cuerpo: el nodo más cercano que se mueve o que tiene ficha propia en «Conocer»; la placa y los focos cambian de color en vivo y van sueltos
     cuerpoDe: (o) => { for (; o; o = o.parent) if (o.name && (NODOS_MOVIBLES.includes(o.name) || tieneFicha(o))) return o; return null; },
     sinJuntar: (o) => !!o.userData.enVivo || !delNivel(o),
     alVestir(V) {
-      Object.assign(V.datos, { tocables: [], realces: {}, mats: {} });
+      Object.assign(V.datos, { tocables: [], realces: {}, mats: {}, botones: {} });
       for (const o of V.mallas) {
         const nodo = nodoDe(o), tipo = o.material.userData.tipo;
         if (o.material.userData.hex === TONO.cuerpo) alFrio(o.material.uniforms);
@@ -221,6 +224,10 @@ function crearPintor() {
           o.material = m; o.userData.enVivo = true; V.datos.mats.placa = m;
         }
         V.datos.tocables.push(o);
+        if (tipo === "coral" && nodo?.startsWith("estereo_interruptor_")) {      // solo se hunde el botón: su letrero va en el mismo nodo y, al prender, quedaba dentro de la base
+          o.traverse((h) => { h.userData.enVivo = true; });
+          V.datos.botones[nodo] = { o, z: o.position.z, escala: o.parent.getWorldScale(new THREE.Vector3()).z };
+        }
         const c = nodo && parteDe(o) && ["toon", "metal", "coral"].includes(tipo) && CONTROL_DE_NODO[nodo];
         if (c) { const r = contorno(o, 0.0016, realces[c].material); r.visible = false; r.renderOrder = 2; r.userData.nodo = nodo; (V.datos.realces[c] ||= []).push(r); }
       }
@@ -240,7 +247,7 @@ function rearmar() {
   const d = TLA.vestidos[TLA.nivel].datos;
   tocables.length = 0; tocables.push(...d.tocables);
   for (const n of Object.keys(mats)) delete mats[n];
-  Object.assign(mats, d.mats);
+  Object.assign(mats, d.mats); Object.assign(botones, d.botones);
   for (const [c, r] of Object.entries(realces)) { for (const m of r.mallas) m.visible = false; r.mallas = d.realces[c] || []; }
   const sel = RES?.actual()?.nombre; if (sel) { RES.quitar(); RES.seleccionar(sel); }
   cambio();
@@ -301,7 +308,7 @@ function actualizarModelo() {
   for (const [n, on] of [["estereo_luz_arriba", E.luz_arriba], ["estereo_luz_abajo", E.luz_abajo]]) mats[n]?.color.copy(on ? LED_ON : LED_OFF);
   if (mats.placa) mats.placa.uniforms.uColor.value.set({ blanca: TONO.placa, negra: "#26272c", cristal: E.luz_abajo ? LUZ_ABAJO : "#c9d3d6" }[E.placa]);
   for (const [n, on] of [["estereo_interruptor_arriba", E.luz_arriba], ["estereo_interruptor_abajo", E.luz_abajo]])
-    partes[n].position.z = BASE[n].p.z - (on ? 0.0012 : 0);
+    { const b = botones[n]; if (b) b.o.position.z = b.z - (on ? 0.0012 : 0) / b.escala; }
   for (const n of ["estereo_pinza_der", "estereo_pinza_izq"]) partes[n].rotation.z = E.pinzas ? (n.endsWith("der") ? -0.18 : 0.18) : 0;
   muestra3d && muestra3d.position.set(E.sx / 1000, 0.0028, E.sy / 1000);
 }
@@ -1050,6 +1057,7 @@ function iniciar() {
       prepararModelo();
       rearmar();
       prepararKit();
+      if (!orbitado) ponerCamara(poseVista(vistaNormal));      // ya con el instrumento: se mide de verdad
       $("cargando").hidden = true;
       cambio();
       document.dispatchEvent(new Event("estereo-listo"));
@@ -1102,6 +1110,11 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("cajon").h
 window.__estereo = {
   // blindaje (pruebas): sonda de la vista 3D recién dibujada y si el campo debe verse en este momento
   tla: () => TLA, sonda3d: () => { dibujar(); return vista3d(performance.now(), true).ultima; },
+  silueta: () => {                              // [x0, y0, x1, y1] del instrumento en pantalla, con todos sus vértices (pruebas)
+    const r = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3(), c = [Infinity, Infinity, -Infinity, -Infinity]; camara.updateMatrixWorld();
+    for (const o of tocables) { const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).project(camara); const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; c[0] = Math.min(c[0], x); c[1] = Math.min(c[1], y); c[2] = Math.max(c[2], x); c[3] = Math.max(c[3], y); } }
+    return c;
+  },
   campoDebe: () => vigia.debe(),
   pintadas: () => pintadas,
   partes: () => partes,
