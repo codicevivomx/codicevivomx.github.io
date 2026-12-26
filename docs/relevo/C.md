@@ -5,7 +5,11 @@
 Gato dijo SÍ a la mesa, SÍ a la sal y aprobó la guía de claro y oscuro (A7, en `Documents\amoxtli-reunion`).
 
 **Antes de abrir la fábrica**
-1. Fallas de la nube en `cc9034e3`: corregidas en **`conectar/balanza-numeros` = `859315c6`, SIN VER EN CHROME**. Avisado a D. No subir nada más ahí hasta tener resultados. Pruebas: `SOLO=brazos`, `SOLO=guia ANCHO=360`, `SOLO=monedas`.
+1. **Balanza lista para unir: `conectar/balanza-numeros` = `ef3398b8`** (sustituye a `859315c6` y `d2d53672`). Avisado a D; no subir más ahí sin avisarle. En Chrome de la PC: monedas 23 de 23 (10 de 10 pasos), brazos 23 de 23 (360 y 433), guía + técnica a 360 43 de 43, toques + pellizco 35 de 35. Falta que Gato la juegue.
+   - «Pesar dos monedas» se atoraba por redondeo: 3.95 − 3.9 pasaba de 0.05 y no contaba como equilibrio.
+   - Tocar una pesa contaba como girar la cámara y el encuadre ya no se acomodaba: con la comparación abierta, los brazos quedaban cortados y tras la tarjeta. Corregido.
+   - Eran de la prueba, no de la pieza: «fiel» fuera, paralaje del polvo y temblor a 46 °C.
+   - F: la interfaz 1.3.0 está en `diseno/muestra` `9a8c5a6c`; dice que Gato no la quiere en ninguna pieza antes de abrir la fábrica. Pasos en su `docs/adoptar-interfaz.md`.
    - «textos: 0»: la prueba saltaba al paso 10 creyendo que era «leer». Además, al alumno se le cerraba la lectura a los 2.2 s del equilibrio aunque ya moviera otra vez la pesa: corregido.
    - «libre: false»: con la tarjeta de Guíame alta queda menos del 30 % del alto y `kit/camara.js` encuadra sin contarla; la pesa quedaba detrás. Se corrige en la balanza (`libreDeLaTarjeta`). A otras piezas les puede pasar: es del kit.
 2. Sal: **`conectar/sal` = `62d04056`** (ya trae `859315c6`), SIN VER EN CHROME. Los datos dicen 10 g, valor de ejemplo, igual que el dibujo. Prueba nueva `SOLO=sal`: 360, 433, deluxe y PC, quieta y cuadro por cuadro (`sal-*-mov-NN.jpg`). También `SOLO=errores`, `SOLO=visibles` y `SOLO=prueba`. Gato la ve en pantalla antes de unirla. Meta: 3 ene.
