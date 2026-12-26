@@ -30,7 +30,7 @@ import { crearHallazgos } from "../mechero/hallazgos.js";
 import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
-import { FORMAS, texturaMancha } from "./muestras.js";
+import { FORMAS, SAL_BORDE, texturaMancha } from "./muestras.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
@@ -315,6 +315,7 @@ function actualizarModelo(t) {
     const regada = id === "sal" && enPlatillo && !E.recipiente;
     const enVidrio = enPlatillo && id !== "vidrio_reloj" && E.recipiente;
     if (g.userData.formas) { g.userData.formas.enVidrio.visible = enVidrio; g.userData.formas.plano.visible = !enVidrio; }
+    if (id === "sal") g.userData.formas.plano.children[0].material.uniforms.uGrosor.value = regada ? 0 : SAL_BORDE;   // regada no lleva contorno: estirado parecía un hoyo
     if (enPlatillo) g.position.set(n.x, piso - g.userData.bajo + (enVidrio ? objetos.vidrio_reloj.userData.fondo : 0), n.z);   // el platillo sube y baja con el brazo (≤ 1.7 mm): lo que tiene encima, con él
     g.scale.set(regada ? 1.9 : 1, regada ? 0.35 : 1, regada ? 1.9 : 1);
   }

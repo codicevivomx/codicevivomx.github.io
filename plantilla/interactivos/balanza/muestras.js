@@ -42,10 +42,11 @@ function piedra() {
 const VR = { R: 0.0375, f: 0.008 };
 VR.rc = (VR.R * VR.R + VR.f * VR.f) / (2 * VR.f);
 const altoVidrio = (r) => VR.rc - Math.sqrt(VR.rc * VR.rc - r * r);
+export const SAL_BORDE = 0.002;                      // m: el contorno del montón en la mesa
 // el blanco va un poco abajo del blanco: más claro, la luz lo saturaba en un amarillo parejo que se perdía con el fondo (25 dic, Gato)
 function sal() {                                    // un montón de sal (cerrado por abajo: esa cara dibuja el contorno de la orilla de enfrente): en plano y, dentro del vidrio, con la base curva
   const g = new THREE.Group(), cima = [[0, 0.011], [0.006, 0.0095], [0.014, 0.005], [0.02, 0.0012], [0.022, 0]];
-  const plano = malla(torno([...cima, [0, 0]], 28), M.sal(), 0.002);
+  const plano = malla(torno([...cima, [0, 0]], 28), M.sal(), SAL_BORDE);
   const curva = cima.map(([r, y]) => [r, y + altoVidrio(r)]);
   for (const r of [0.018, 0.013, 0.008, 0.004, 0]) curva.push([r, altoVidrio(r)]);   // la base sigue la cara del vidrio
   const enVidrio = malla(torno(curva, 28), M.sal(), 0.0012);
