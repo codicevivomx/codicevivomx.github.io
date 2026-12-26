@@ -14,6 +14,8 @@ export function crearPop() {
       if (!ctx) { ctx = new AudioContext(); sale = ctx.createGain(); sale.gain.value = 0.5; sale.connect(ctx.destination); }
       ctx.resume();
     },
+    /** lo que no se ve tampoco suena: al taparse la portada, el audio descansa sin que se apague el botón */
+    duerme(si) { if (ctx && activo) si ? ctx.suspend() : ctx.resume(); },
     /** masa: lo pesado suena grave y largo; lo ligero, agudo y corto. */
     sonar(masa, grupo = 0, tapado = false) {
       if (!activo) return;

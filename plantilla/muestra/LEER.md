@@ -15,14 +15,14 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 - Un solo fondo (`#cielo`) se tiñe al bajar y los actos se funden en su lugar. Ninguna sección tiene caja de color: no hay raya.
 - «Cómo funciona» se juega con el dedo y es solo 2D (`juego-probeta.js`): imágenes del agua, el vidrio y la piedra de verdad, una por cada altura, en `clips/piedra.bin`. Las pinta `fuentes/pinta-probeta.mjs` (con turno). Si E cambia el agua o la piedra, se corre otra vez. Lo que se toca (`.asa`) detiene a la página; todo lo demás la deja bajar. Quien no juega ve bajar la piedra sola en «Descubre por qué».
 - Regla de Gato: si algo se ve como que se toca, se toca; si es video, no pide usar el dedo.
-- El salón de la portada se prende poco a poco al bajar (`aLaLuz`, en `../pagina/salon.js`): muebles, alumnos, vidrio y grabados nacen con la misma luz. Otros cambios a la portada: la hoja del salón sube entera; la balanza no se dibuja debajo de su manta mientras se arma (`corte`, en `globo.js`); y baja sola de nitidez y luego de calidad con menos de 45 cuadros por 2 s (`afinar`, en `escena.js`).
+- El salón de la portada se prende poco a poco al bajar (`aLaLuz`, en `../pagina/salon.js`): muebles, alumnos, vidrio y grabados nacen con la misma luz. Otros cambios a la portada: la hoja del salón sube entera; la balanza no se dibuja debajo de su manta mientras se arma (`corte`, en `globo.js`); y baja sola de nitidez y luego de calidad con menos de 45 cuadros por 2 s (`../interactivos/kit/calidad.js`, de D). La tela se calcula igual pero más rápido, no se calcula antes de salir, y en pantallas de menos de 640 lleva 18 nudos por lado en vez de 26 (`manta.js`).
 - Los fundidos tardan al menos 0.2 s: si un cuadro se traba, la luz no brinca.
 - Las carteleras (`.carteles`) usan lo mismo que `../laboratorio/`: sus clips, su orilla viva (`orillas.js`) y su toma sin brinco (`toma.js`). Una cartelera nueva es un `<li>` en `partes.html`; si se abre, un renglón en `PRACTICAS` (`muestra.js`).
 - De dónde viene cada práctica: probeta `40658164` (E), célula `a257a190` y canal `e000204a` (B), flama `e46ea1d7` (C). Son copias tal cual: si algo falla, se avisa a su chat y se vuelve a traer.
 - Un solo toque para entrar: la página toca por el alumno el «Empezar» de la célula y del canal, y abre directo el minijuego de la flama. Al cerrarlo se regresa a la cartelera.
 - Un solo botón de regresar: mientras la práctica enseña el suyo (salir de la célula, salir del agua), el de la página se quita (`acompaña`).
 - El botón abre la práctica completa en un marco: lo de atrás se queda hasta que la práctica ya se ve, y al regresar se vuelve al mismo lugar y el clip sigue donde iba.
-- **Lo que no se ve no trabaja.** Antes de abrir una práctica solo se bajan sus archivos; hay a lo más un marco, y al salir se suelta su tarjeta gráfica. La portada se detiene cuando ya es de noche. El tope de 60, los 30 de los adornos y `?medir` son de `../interactivos/kit/arranque.js` y `medir.js` (de D, `278cd6d7`).
+- **Lo que no se ve no trabaja.** Antes de abrir una práctica solo se bajan sus archivos; hay a lo más un marco, y al salir se suelta su tarjeta gráfica. La portada se detiene cuando ya es de noche. El tope de 60, los 30 de los adornos y `?medir` son de `../interactivos/kit/arranque.js` y `medir.js` (de D; `arranque.js` y `calidad.js` van juntos, `6ec217d2`).
 - Para medir en un celular: abre la muestra con `?medir`; `?medir=0` lo apaga.
 
 - Los clips van en rango normal de video (`tv`, `bt709`). En rango completo Chrome aplasta los negros y el clip no se parece a la práctica.
@@ -30,7 +30,7 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 
 ## Cambiar las pinturas del tlacuache
 
-Reemplaza `relato/C1`–`C4` (celular, 9:16) y `P1`–`P4` (PC, 16:9) con el mismo nombre y pon en `ESCENAS` (`relato.js`) dónde está su fuego y a dónde se acerca la cámara. Los textos están en `partes.html`. Al llegar las definitivas, quita también el letrero «Boceto».
+Reemplaza `relato/C1`–`C4` (celular, 9:16) y `P1`–`P4` (PC, 16:9) con el mismo nombre y pon en `ESCENAS` (`relato.js`) dónde está su fuego y a dónde se acerca la cámara. El fuego del pebetero necesita cielo liso detrás: su flama pintada se tapa con ese cielo (`cieloDe`) y encima se mueve solo lo que arde. Los textos están en `partes.html`. Al llegar las definitivas, quita también el letrero «Boceto».
 
 ## Fuente del tlacuache
 

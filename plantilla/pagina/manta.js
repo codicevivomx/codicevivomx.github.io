@@ -4,7 +4,7 @@ import { uSolVista } from "../interactivos/kit/npr.js";
 import { azar, ruido, suave } from "./ritmo.js";
 import { NACE } from "./formas.js";
 
-const PASO = 1 / 120, G = -9.8, HOLGURA = 0.012, JALON = 0.72;
+const PASO = 1 / 120, G = -9.8, HOLGURA = 0.012, JALON = 0.72, SOPLO = new Float64Array(25);
 const VS = /* glsl */ `
 varying vec3 vN, vV; varying vec2 vUv; varying float vAlto;
 uniform float uGrosor, uAdelante;
@@ -43,12 +43,13 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const k = j * n + i, x = (i / (n - 1) - 0.5) * lado + corre, z = (j / (n - 1) - 0.5) * fondo;
     P.set([x * cg - z * sg, alto + 0.02 + 0.004 * ruido(i * 0.9 + j * 1.7), x * sg + z * cg], k * 3);
-    if (i < n - 1) hilos.push(k, k + 1, dx, 1); if (j < n - 1) hilos.push(k, k + n, dz, 1);
-    if (i < n - 1 && j < n - 1) { hilos.push(k, k + n + 1, Math.hypot(dx, dz), 0.3, k + 1, k + n, Math.hypot(dx, dz), 0.3); }
-    if (i < n - 2) hilos.push(k, k + 2, dx * 2, 0.06); if (j < n - 2) hilos.push(k, k + 2 * n, dz * 2, 0.06);
   }
+  // los hilos van en tandas que no comparten nudos: así el procesador resuelve varios a la vez
+  const tanda = (di, dj, i0, salto, largo, jala) => { for (let j = 0; j < n - dj; j++) for (let i = i0; i < n; i += salto) if (i + di >= 0 && i + di < n) hilos.push(j * n + i, (j + dj) * n + i + di, largo, jala); }, sesgo = Math.hypot(dx, dz);
+  tanda(1, 0, 0, 2, dx, 1); tanda(1, 0, 1, 2, dx, 1); tanda(0, 1, 0, 1, dz, 1); tanda(1, 1, 0, 1, sesgo, 0.3); tanda(-1, 1, 0, 1, sesgo, 0.3); for (let i = 0; i < 4; i++) tanda(2, 0, i, 4, dx * 2, 0.06); tanda(0, 2, 0, 1, dz * 2, 0.06);
   A.set(P);
-  const H = new Float32Array(hilos), nh = H.length / 4;
+  const nh = hilos.length / 4, HA = new Uint16Array(nh), HB = new Uint16Array(nh), HL = new Float32Array(nh), HK = new Float32Array(nh);      // por hilo: sus dos puntas, su largo y qué tanto jala
+  for (let h = 0; h < nh; h++) { HA[h] = hilos[h * 4] * 3; HB[h] = hilos[h * 4 + 1] * 3; HL[h] = hilos[h * 4 + 2]; HK[h] = hilos[h * 4 + 3]; }
   // se simula con pocos nudos y se dibuja con el doble, sobre una curva que pasa por todos: orillas y pliegues redondos
   const m = 2 * n - 1, D = new Float32Array(m * m * 3), nor = new Float32Array(m * m * 3), uv = new Float32Array(m * m * 2), idx = [];
   for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
@@ -74,10 +75,11 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
 
   function paso(viento) {
     reloj += PASO;
-    const roce = tiron ? 0.06 : 0.55, aire = 0.986 - 0.1 * suave(calma / 1.5);
+    const roce = tiron ? 0.06 : 0.55, aire = 0.986 - 0.1 * suave(calma / 1.5), corrido = reloj * 1.7, desde = Math.floor(-corrido) - 12;
+    for (let i = 0; i < 25; i++) SOPLO[i] = azar(desde + i + viento.semilla * 57);      // el mismo ruido() de ritmo.js: toda la tela cae entre unos cuantos valores, se sacan una vez por paso
     for (let k = 0; k < N; k++) {
-      const x = k * 3, y = x + 1, z = x + 2;
-      const f = viento.fuerza * (0.55 + 0.45 * ruido(P[x] * 5 - reloj * 1.7 + P[z] * 3, viento.semilla)) * suave((0.12 - P[y]) / 0.3 + 0.55);
+      const x = k * 3, y = x + 1, z = x + 2, q = P[x] * 5 - corrido + P[z] * 3, i = Math.floor(q), r = q - i, u = r * r * (3 - 2 * r), g = SOPLO[i - desde], ru = i - desde >= 0 && i - desde < 24 ? (g + (SOPLO[i - desde + 1] - g) * u) * 2 - 1 : ruido(q, viento.semilla);
+      const f = viento.fuerza * (0.55 + 0.45 * ru) * suave((0.12 - P[y]) / 0.3 + 0.55);
       const vx = (P[x] - A[x]) * aire, vy = (P[y] - A[y]) * aire, vz = (P[z] - A[z]) * aire;
       A[x] = P[x]; A[y] = P[y]; A[z] = P[z];
       P[x] += vx + f * PASO * PASO; P[y] += vy + G * PASO * PASO; P[z] += vz + f * 0.35 * PASO * PASO;
@@ -95,10 +97,9 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
       if (alza) { alza.t += PASO; const s = suave(alza.t / 0.55) - suave((alza.t - 1.9) / 0.6); if (alza.t > 2.5) alza = null; else orilla.forEach((k, i) => { const x = k * 3, o = alza.de; P[x] = o[i * 3]; P[x + 1] = o[i * 3 + 1] + alza.sube * s; P[x + 2] = o[i * 3 + 2] + alza.sube * 0.35 * Math.sin(s * Math.PI / 2); }); }
       for (const k of agarre) { const x = k * 3; P[x] += (P0[x] - P[x]) * 0.3; P[x + 2] += (P0[x + 2] - P[x + 2]) * 0.3; } }     // costura: no se resbala con las horas
     for (let it = 0; it < 4; it++) for (let h = 0; h < nh; h++) {
-      const a = H[h * 4] * 3, b = H[h * 4 + 1] * 3, L = H[h * 4 + 2];
-      const dx = P[b] - P[a], dy = P[b + 1] - P[a + 1], dz = P[b + 2] - P[a + 2], l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
-      const e = (l - L) / l * 0.5 * H[h * 4 + 3];
-      P[a] += dx * e; P[a + 1] += dy * e; P[a + 2] += dz * e; P[b] -= dx * e; P[b + 1] -= dy * e; P[b + 2] -= dz * e;
+      const a = HA[h], b = HB[h], ax = P[a], ay = P[a + 1], az = P[a + 2], bx = P[b], by = P[b + 1], bz = P[b + 2];
+      const dx = bx - ax, dy = by - ay, dz = bz - az, l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, e = (l - HL[h]) / l * 0.5 * HK[h], ex = dx * e, ey = dy * e, ez = dz * e;
+      P[a] = ax + ex; P[a + 1] = ay + ey; P[a + 2] = az + ez; P[b] = bx - ex; P[b + 1] = by - ey; P[b + 2] = bz - ez;
     }
     for (let k = 0; k < N; k++) {
       const x = k * 3, y = x + 1, z = x + 2; let toca = false;

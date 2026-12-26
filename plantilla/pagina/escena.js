@@ -56,7 +56,7 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
       uSol: uSolVista, uColor: { value: new THREE.Color("#3d4452") }, uFuego: { value: new THREE.Color("#ff8a2a") }, uFuerza: { value: 0 }, uPiso: { value: new THREE.Vector2(...piso(k.y)) }, uSombra: { value: new THREE.Vector4(0.02, -0.01, 0.95, 0) }, uRadio: { value: k.r } } }));
     m.renderOrder = -10 + k.z; col.add(m); E.add(col);
     const raiz = new THREE.Group(); raiz.rotation.y = def.giro; raiz.visible = false; col.add(raiz);
-    const manta = def.manta && crearManta({ ...def.manta, n: Q.nivel === "ligera" ? 18 : 26, radio: def.manta.radio || k.r, piso: piso(k.y), tinta: TINTA, vecinos: vecinos(def), cuerpos: def.manta.cuerpos.map((c) => ({ pieza: c.pieza, escala: 0, ...Object.fromEntries(["x", "z", "ax", "az", "alto"].map((p) => [p, c[p] * def.escala])) })) });
+    const manta = def.manta && crearManta({ ...def.manta, n: Q.nivel === "ligera" || innerWidth < 640 ? 18 : 26, radio: def.manta.radio || k.r, piso: piso(k.y), tinta: TINTA, vecinos: vecinos(def), cuerpos: def.manta.cuerpos.map((c) => ({ pieza: c.pieza, escala: 0, ...Object.fromEntries(["x", "z", "ax", "az", "alto"].map((p) => [p, c[p] * def.escala])) })) });
     if (manta) { manta.grupo.rotation.y = def.giro; col.add(manta.grupo); for (let j = 0; j < 150; j++) manta.cuadro(1 / 120, { fuerza: 0, semilla: 0 }); }
     return { def, i, col, piedra: m, raiz, manta, corte: { value: new THREE.Vector4(0, 0, 0, 1) }, piezas: null, nodos: {}, toque: -9, tronadas: 0, gesto: 0, viva: {} };
   });
@@ -135,9 +135,7 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
   }
 
   /** avanza dt segundos. El guion se detiene si el siguiente instrumento no ha bajado; lo demás sigue vivo. */
-  function avanzar(dt) { const t = performance.now(); mover(dt); cuentas += (performance.now() - t - cuentas) * 0.05; }
-  let cuentas = 0;      // ms por cuadro, promedio
-  function mover(dt) {
+  function avanzar(dt) {
     vida += dt; uTiempo.value = vida; viajar(dt); if (salon && (viaje.p > 0.06 || salon.grupo.visible)) { salon.avanzar(dt); viaje.luz = salon.luz; }
     const espera = actores.find((A) => !A.piezas && T + dt >= A.def.entra);
     if (!espera) T += dt;
@@ -188,6 +186,7 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
       }
       if (A.manta) {
         for (const B of A.manta.cuerpos) { const P = A.nodos[B.pieza]; B.escala = (P.escala || 0) * (1 + salto.estira * 0.4); }
+        if (!A.col.visible) continue;      // todavía no sale: no se calcula
         if (!A.manta.lista) A.manta.cuadro(dt, { fuerza: 0.9 * ruido(vida * 0.45, A.i) + 1.1 + rafaga * 13 * (0.6 + 0.4 * ruido(vida * 6, A.i)), semilla: A.i }, T > REPOSO && A.manta.puesta && !salto.estira);
         else A.manta.grupo.visible = false;
       }
@@ -251,14 +250,12 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
     }
   }
 
-  // ---- cámara y tamaño. fino: menos de 1 si el equipo no alcanza. Con menos de 45 cuadros por segundo durante 2 segundos baja la nitidez y luego la calidad, sin avisar, y nunca vuelve a subir sola (si lo lento son las cuentas, menos nitidez no ayuda)
-  let marcos = null, fino = 1; const vista = { x: 0, y: 0, ancho: 1, alto: 1, el: 0.24 };
-  function afinar() { if (Q.forzada || !Q.cps || Q.cps >= 45) { afinado = vida; return; } if (vida - afinado < 2) return; afinado = vida; if (fino > 0.65 && cuentas * Q.cps <= 400) { fino -= 0.15; medir(); } else Q.bajar(`${Q.cps} cuadros por segundo`); }
-  let afinado = 0;
+  // ---- cámara y tamaño. Si el equipo no alcanza, kit/calidad.js baja sola la nitidez y luego la calidad
+  let marcos = null; const vista = { x: 0, y: 0, ancho: 1, alto: 1, el: 0.24 };
   function medir() {
     if (!R) return;
     const L = lienzo.getBoundingClientRect(), K = marco.getBoundingClientRect(); ancho = L.width; alto = L.height; if (!ancho || !alto) return;
-    R.setPixelRatio(Q.dpr() * fino); R.setSize(ancho, alto, false);
+    R.setPixelRatio(Q.dpr()); R.setSize(ancho, alto, false);
     const N = marcoSalon(), r = (k) => ({ x: L.left - k.left, y: L.top - k.top, w: k.width, h: k.height }); marcos = [r(K), r(N)]; enfocar();
   }
   // de un encuadre al otro: el tamaño cambia a ritmo parejo y el centro lo acompaña, así la cámara solo retrocede
@@ -329,7 +326,7 @@ export async function crearEscena({ lienzo, marco, marcoSalon = () => marco.getB
   }
   medir();
   return {
-    cruzar, volver, cruce, cargar, avanzar, dibujar, medir, lugares, lugaresSalon, tocar, afinar, puntero, Q, R, E, C, actores, flama: flama.malla, viaje, cargarSalon,
+    cruzar, volver, cruce, cargar, avanzar, dibujar, medir, lugares, lugaresSalon, tocar, puntero, Q, R, E, C, actores, flama: flama.malla, viaje, cargarSalon,
     /** Va directo, sin animar: para «reducir movimiento» y para las pruebas. */
     saltar(p) { viaje.meta = p; viaje.p = salon ? p : 0; viaje.v = 0; acomodar(true); },
     get salon() { return salon; },

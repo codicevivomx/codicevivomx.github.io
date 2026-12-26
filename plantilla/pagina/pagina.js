@@ -24,7 +24,7 @@ const vivo = () => S && !armando && !pausada && visible && !tapada && !document.
 function cuadro(ahora) {
   raf = 0; if (!vivo()) return;
   const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora;
-  if (dt > 0) { S.avanzar(dt); S.afinar(); S.dibujar(dt); S.Q.cuadro(ahora); invitar(); alumbrar(); if (!vista && S.T > REPOSO) { vista = true; apuntar(1); retratar(1); } }
+  if (dt > 0) { S.avanzar(dt); S.dibujar(dt); S.Q.cuadro(ahora); if (S.Q.nivel !== nivel) nitido(); invitar(); alumbrar(); if (!vista && S.T > REPOSO) { vista = true; apuntar(1); retratar(1); } }
   raf = requestAnimationFrame(cuadro);
 }
 // la tecla se asoma sola: una vez cuando le llega la ráfaga y después muy de vez en cuando, nunca al mismo paso
@@ -34,7 +34,7 @@ function invitar() {
   asoma = S.T + 19 + 17 * Math.random(); if (tecla.matches(":hover, :focus-visible, :active")) return;
   tecla.classList.add("asoma"); tecla.onanimationend = () => tecla.classList.remove("asoma");
 }
-function seguir() { if (!raf && vivo()) { antes = performance.now(); raf = requestAnimationFrame(cuadro); } }
+function seguir() { pop.duerme(!visible || tapada || document.hidden); if (!raf && vivo()) { antes = performance.now(); raf = requestAnimationFrame(cuadro); } }
 
 // el nombre de la herramienta sale en una sola placa: en PC sobre ella; en el celular, debajo de la escena, donde no tapa nada
 const placa = $("nombre");
@@ -164,7 +164,7 @@ function alumbrar() {
   $("hoja-inicio").inert = p > 0.14; $("hoja-salon").inert = p < 0.86; const si = p > 0.5; if (si === abierto) return; abierto = si; paso.setAttribute("aria-label", si ? T.volver : T.verSalon);
 }
 const rotular = (b, t) => { b.title = t; b.setAttribute("aria-label", t); };
-const nitido = () => { for (const e of document.querySelectorAll(".ax")) e.toggleAttribute("data-nitido", S.Q.nivel === "ligera"); };
+let nivel = ""; const nitido = () => { nivel = S.Q.nivel; for (const e of document.querySelectorAll(".ax")) e.toggleAttribute("data-nitido", S.Q.nivel === "ligera"); };
 function poner(p) {
   pausada = p; $("pausa").classList.toggle("quieta", p); rotular($("pausa"), p ? T.seguir : T.pausar); seguir();
 }
@@ -193,7 +193,7 @@ async function empezar() {
   if (quieto || prueba) { await carga; if (quieto) S.terminar(); S.dibujar(); }
   document.fonts?.ready.then(() => { guiar(); alumbrar(); medir(); });
   // vidrio sin desenfoque en equipos lentos: el desenfoque sobre 3D en movimiento es de lo que más cuesta
-  setInterval(() => nitido(), 1500); nitido();
+  nitido();
   S.tapar = (si) => { if (si === tapada) return; tapada = si; seguir(); if (!si) recorrer(); };
   window.__pagina = S; window.__alumbra = alumbrar; await carga; pedir("microscopio"); pedir("mechero"); medir(); recorrer(); S.completa = true;
 }

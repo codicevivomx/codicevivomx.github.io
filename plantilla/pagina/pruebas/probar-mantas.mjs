@@ -19,7 +19,8 @@ const GLTF = mod(`import { GLTFLoader as G } from "${CARGA}"; import { readFileS
 export class GLTFLoader extends G { async loadAsync(u) { const b = readFileSync(fileURLToPath(u)); return this.parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), ""); } }`);
 registerHooks({ resolve: (s, c, n) => s === "three" ? { url: TRES, shortCircuit: true } : s === "three/addons/loaders/GLTFLoader.js" ? { url: GLTF, shortCircuit: true } : s.startsWith("three/addons/") ? { url: V + "addons/" + s.slice(13), shortCircuit: true } : n(s, c) });
 const nada = () => new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : nada(), apply: () => nada(), set: () => true });
-globalThis.self = globalThis.window = globalThis; globalThis.addEventListener ??= () => {}; globalThis.location ??= { search: "", href: "http://localhost/" }; globalThis.document = { createElement: () => ({ style: {}, getContext: (q) => q === "2d" ? nada() : null }), hidden: false }; globalThis.devicePixelRatio = 1; globalThis.innerWidth = 433; globalThis.innerHeight = 900;
+globalThis.self = globalThis.window = globalThis; globalThis.addEventListener ??= () => {}; globalThis.location ??= { search: "", href: "http://localhost/" }; globalThis.document = { createElement: () => ({ style: {}, getContext: (q) => q === "2d" ? nada() : null }), hidden: false }; globalThis.devicePixelRatio = 1; globalThis.innerWidth = +process.env.ANCHO || 433;      // en celular la tela lleva menos nudos: ANCHO=1366 prueba la de PC
+ globalThis.innerHeight = 900;
 const THREE = await import("three"), { crearEscena } = await import("../escena.js"), { REPOSO } = await import("../elenco.js");
 
 const W = 700, H = 700, marco = { getBoundingClientRect: () => ({ left: 0, top: 0, x: 0, y: 0, width: W, height: H }) };

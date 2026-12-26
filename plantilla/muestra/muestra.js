@@ -21,8 +21,8 @@ function deja(v) { if (!v.dataset.pedido) return; delete v.dataset.pedido; v.pau
 ancha.addEventListener("change", () => { deja(dentro); dentro.removeAttribute("poster"); mira(); });
 const anda = (v, si) => { if (!v.src) return; if (si && !quieto) v.play().catch(() => {}); else v.pause(); };
 
-// el salón y las primeras imágenes se bajan en cuanto la portada termina de armarse, sin esperar a que se deslice: la primera vez se trababa a medio camino
-const adelanta = setInterval(() => { const P = window.__pagina; if (P) pronto(); if (!P?.completa || P.T < 10.4) return; clearInterval(adelanta); P.cargarSalon().catch(() => {}).then(() => { for (const { guion } of actos) guion?.alista?.(); }); }, 400);
+// el salón y las primeras imágenes se bajan en cuanto la portada termina de armarse, sin esperar a que se deslice: la primera vez se trababa a medio camino. Quien ya bajó o le puso pausa la detiene: ahí no se espera a que se arme
+let vueltas = 0; const adelanta = setInterval(() => { const P = window.__pagina; if (P) pronto(); if (!P?.completa || (P.T < 10.4 && $("arriba").hidden && ++vueltas < 45)) return; clearInterval(adelanta); (P.T < 10.4 ? Promise.resolve() : P.cargarSalon()).catch(() => {}).then(() => { for (const { guion } of actos) guion?.alista?.(); }); }, 400);
 
 // ---- los cinco pasos: la probeta se juega ahí mismo (juego-probeta.js) y el último enseña una célula por dentro
 let paso = -1;
@@ -116,12 +116,15 @@ const P = $("practica"), dice = (t, falla) => { $("aviso-p").textContent = t; $(
 async function abre(que) {
   if (abierta) return; clearTimeout(alista.t); const Q = PRACTICAS[que], m = document.createElement("iframe"), yo = abierta = { m, Q, foco: document.activeElement }; m.title = "Práctica"; m.allow = "autoplay; fullscreen"; m.className = "va";
   document.documentElement.classList.add("abierta"); dice(`Abriendo ${Q.nombre}…`); P.classList.remove("lista"); P.classList.toggle("llena", !Q.barra); if (!P.open) P.showModal(); history.pushState({ practica: que }, ""); mira();      // lo de atrás se detiene desde ahora
-  const t0 = performance.now(); await yendose; if (abierta !== yo) return;
-  const cargo = new Promise((r) => { m.onload = r; }); m.src = direccion(que); P.append(m);
+  await yendose; if (abierta !== yo) return;
+  // 40 s sin cargar: se avisa, pero con internet lento sigue bajando y si al fin llega, se abre
+  const nada = () => dice(navigator.onLine ? "No se pudo abrir. Regresa e intenta otra vez." : "No hay internet. Regresa e intenta otra vez.", true), tarda = setTimeout(() => { if (abierta === yo) nada(); }, 40000), cargo = new Promise((r) => { m.onload = r; });
+  m.src = direccion(que); P.append(m);
   cargo.then(async () => {
+    clearTimeout(tarda); const t0 = performance.now();      // los 20 s son para armarse, no para bajar
     // lista: la pieza ya abrió y su dibujo ya se ve. Hasta entonces se queda la escena de atrás
     const d = m.contentDocument, w = m.contentWindow; if (Q.toca) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); d?.querySelector(Q.toca)?.click(); }      // al empezar ocupa la página 2 s: primero que salga dibujado el fundido y el aviso
-    while (abierta === yo) { const T = performance.now() - t0; if (d?.body && Q.lista(w, d) || (T > 5000 && d && w.__pieza?.abierta)) break; if (T > 20000 || (T > 4000 && !d?.body?.childElementCount)) { return dice(navigator.onLine ? "No se pudo abrir. Regresa e intenta otra vez." : "No hay internet. Regresa e intenta otra vez.", true); } await new Promise((r) => setTimeout(r, 80)); }
+    while (abierta === yo) { const T = performance.now() - t0; if (d?.body && Q.lista(w, d) || (T > 5000 && d && w.__pieza?.abierta)) break; if (T > 20000 || (T > 4000 && !d?.body?.childElementCount)) return nada(); await new Promise((r) => setTimeout(r, 80)); }
     // su primer dibujo traba medio segundo y se comía el fundido: se dibuja casi transparente y se funde cuando ya van tres cuadros seguidos sin trabarse
     P.classList.add("asoma"); for (let bien = 0, a = performance.now(), t1 = a + 1500; bien < 3 && a < t1;) { await new Promise(requestAnimationFrame); const b = performance.now(); bien = b - a < 45 ? bien + 1 : 0; a = b; }
     P.classList.remove("asoma"); if (abierta !== yo) return; dice(""); P.classList.add("lista"); m.focus(); acompaña(yo, d); setTimeout(() => { if (abierta === yo) { yo.lista = true; mira(); } }, 700);      // ya no se ve lo de atrás: que descanse

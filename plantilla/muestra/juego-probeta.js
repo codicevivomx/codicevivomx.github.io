@@ -90,8 +90,9 @@ export function crearJuego(caja, { quieto, ancha, dondeVa, alCambiar }) {
   }
   /** una línea pegada al frente del vidrio: por eso se curva */
   function arco(q, alto, a, b, n = 6) { const g0 = Math.asin(a / R), g1 = Math.asin(b / R); for (let i = 0; i <= n; i++) { const g = g0 + (g1 - g0) * i / n, z = R * Math.cos(g), x = enX(R * Math.sin(g), q, z), v = enY(alto, q, z); if (i) c.lineTo(x, v); else c.moveTo(x, v); } }
+  const letra = getComputedStyle(caja).fontFamily;      // una vez: preguntarlo en cada cuadro obliga a rehacer los estilos
   function escala(q, n) {
-    const { k } = q, letra = getComputedStyle(caja).fontFamily; c.strokeStyle = "#fff"; c.lineCap = "butt"; c.lineJoin = "round";
+    const { k } = q; c.strokeStyle = "#fff"; c.lineCap = "butt"; c.lineJoin = "round";
     for (const [cada, gordo, hasta, no] of [[1, 0.036, -0.58, 5], [5, 0.044, -0.3, 10], [10, 0.056, 0.02, 0]]) { c.lineWidth = gordo * k; c.beginPath(); for (let m = 30; m <= 100; m += cada) if (!no || m % no) arco(q, m * I.cm, -1.12, hasta); c.stroke(); }
     if (ligaVe > 0) {
       const v = liga * I.cm; c.globalAlpha = ligaVe; c.lineCap = "round"; c.strokeStyle = "#050a1473"; c.lineWidth = 0.2 * k; c.beginPath(); arco(q, v - 0.05, -1.45, 1.45, 14); c.stroke(); c.strokeStyle = "#ff9f1c"; c.lineWidth = 0.13 * k; c.beginPath(); arco(q, v, -1.45, 1.45, 14); c.stroke(); c.globalAlpha = 1;
@@ -99,9 +100,9 @@ export function crearJuego(caja, { quieto, ancha, dondeVa, alCambiar }) {
     if (mide > 0) {      // de dónde a dónde subió
       const x = enX(-R, q) - 14, a = enY(I.agua * I.cm, q), b = enY(n, q), e = V.e || 1; c.globalAlpha = mide; c.strokeStyle = "#7fe3ff"; c.lineWidth = 3; c.lineCap = "round"; c.beginPath(); c.moveTo(x + 7, a); c.lineTo(x, a); c.lineTo(x, a + (b - a) * mide); c.lineTo(x + 7, a + (b - a) * mide); c.stroke(); texto(`${I.sube} mL`, x - 10, (a + b) / 2, 23 * e, "#c9f4ff", "right"); c.globalAlpha = 1;
     }
-    for (let m = 30; m <= 100; m += 10) texto(m, enX(0.14, q, 1.4), enY(m * I.cm, q, 1.4), 0.63 * k, "#fff", "left", letra);
+    for (let m = 30; m <= 100; m += 10) texto(m, enX(0.14, q, 1.4), enY(m * I.cm, q, 1.4), 0.63 * k, "#fff", "left");
   }
-  function texto(t, x, v, alto, color, lado, letra = getComputedStyle(caja).fontFamily) { c.font = `700 ${alto.toFixed(1)}px ${letra}`; c.textAlign = lado; c.textBaseline = "middle"; c.lineJoin = "round"; c.strokeStyle = "#0a1220"; c.lineWidth = alto * 0.13; c.strokeText(t, x, v); c.fillStyle = color; c.fillText(t, x, v); }
+  function texto(t, x, v, alto, color, lado) { c.font = `700 ${alto.toFixed(1)}px ${letra}`; c.textAlign = lado; c.textBaseline = "middle"; c.lineJoin = "round"; c.strokeStyle = "#0a1220"; c.lineWidth = alto * 0.13; c.strokeText(t, x, v); c.fillStyle = color; c.fillText(t, x, v); }
   /** lo que se toca va siempre encima de lo que se ve */
   function asas(q) {
     const r = Math.max(1.35 * q.k, 34), a = Math.max(2.15 * q.k, 44); asaP.style.width = r * 2 + "px"; asaP.style.height = a * 2 + "px"; asaP.style.transform = `translate(${(enX(0, q) - r).toFixed(1)}px,${(enY(y, q) - a).toFixed(1)}px)`;

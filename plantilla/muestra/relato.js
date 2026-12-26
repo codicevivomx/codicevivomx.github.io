@@ -10,17 +10,20 @@ const ESCENAS = [
 const FUNDE = 1.1, LEE = 1900, tope = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), suave = (v) => { v = tope(v); return v * v * (3 - 2 * v); };      // LEE: lo menos que dura cada texto, aunque se baje de prisa
 
 const VS = "attribute vec2 p; varying vec2 s; void main(){ s=p*.5+.5; s.y=1.-s.y; gl_Position=vec4(p,0.,1.); }";
-const FS = `precision highp float; varying vec2 s; uniform sampler2D I; uniform vec4 uB, uF[2]; uniform vec2 uE; uniform float uT, uAsp, uSe;
+const FS = `precision highp float; varying vec2 s; uniform sampler2D I, S; uniform vec4 uB, uF[2]; uniform vec2 uE; uniform float uT, uAsp, uSe;
 float az(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float rv(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(az(i),az(i+vec2(1,0)),f.x),mix(az(i+vec2(0,1)),az(i+vec2(1,1)),f.x),f.y); }
 float fb(vec2 p){ return rv(p)*.55+rv(p*2.1+7.)*.28+rv(p*4.3+3.)*.17; }
 vec3 im(vec2 u){ return texture2D(I,clamp((u-uB.xy)/uB.zw,.002,.998)).rgb; }
 float lum(vec3 c){ float a=max(c.r,.001); return max(smoothstep(.50,.66,1.-c.b/a)*smoothstep(.42,.72,c.r),smoothstep(.77,.86,c.g/a)*smoothstep(.80,.95,c.r)*smoothstep(.12,.25,c.r-c.b)); }
+// cuánto de un color es fuego y no cielo
+float arde(vec3 c){ return max(smoothstep(.06,.30,c.r-c.b),smoothstep(.75,.90,c.r)*smoothstep(-.02,.05,c.r-c.b)); }
 // la misma pintura sube por dentro de la flama, en dos fases que se relevan
-// brasa: la cola que la abraza también es cálida, y ahí no se toca. En el pebetero se tapa hasta la orilla más tenue de la flama pintada: si no, quedan sus contornos sueltos
-vec4 fuego(vec2 u, vec4 f, vec3 c, float k, float es){ if(f.w<=0.) return vec4(0.); vec2 q=vec2((u.x-f.x)/f.z,(f.y-u.y)/f.w); float m=smoothstep(2.1,1.0,abs(q.x))*smoothstep(.02,.34,q.y)*smoothstep(1.55,1.05,q.y); if(m<=0.) return vec4(0.);
-  float t=uT+k*3.7, sube=smoothstep(0.,.55,q.y)*.9+.12; vec3 r=vec3(0.); float w=0.; for(int i=0;i<2;i++){ float ph=fract(t*.95+float(i)*.5), a=1.-abs(ph*2.-1.); a=a*a*(3.-2.*a)+.001; float n=fb(vec2(q.x*1.5+float(i)*9.+floor(t*.95+float(i)*.5)*3.1,q.y*2.2-t*1.7))-.5; float n2=rv(vec2(q.y*2.6-t*2.2,k*5.+float(i)*4.))-.5; vec2 z=u+vec2((n*.80+n2*.75)*f.z*smoothstep(.02,.8,q.y),(ph-.40)*f.w*.24*sube); z.y=min(z.y,max(u.y,f.y-.12*f.w)); r+=im(z)*a; w+=a; }
-  r/=w; float ti=.94+.10*sin(t*9.1)*sin(t*5.3+1.)+.10*(rv(vec2(t*4.,q.y*3.))-.5); return vec4(r*ti,m*clamp(max(lum(r),es>1.1?lum(c):max(lum(c),smoothstep(.18,.36,1.-c.b/max(c.r,.001))*smoothstep(.16,.34,c.r)))*1.25,0.,1.)); }
+// En el pebetero la flama pintada se tapa con su propio cielo (S) y encima va solo lo que arde: mezclada con el cielo salía gris, y quedaban contornos sueltos. La brasa va aparte: la cola que la abraza también es cálida, y ahí no se toca
+vec4 fuego(vec2 u, vec4 f, vec3 c, float k, float es){ if(f.w<=0.) return vec4(0.); vec2 q=vec2((u.x-f.x)/f.z,(f.y-u.y)/f.w); float m=smoothstep(2.1,1.0,abs(q.x))*smoothstep(1.55,1.05,q.y); bool br=es>1.1; m*=br?smoothstep(.02,.34,q.y):smoothstep(.02,.34,q.y+.3*smoothstep(.7,1.,abs(q.x)))*smoothstep(0.,.05,q.y); if(m<=0.) return vec4(0.);
+  float t=uT+k*3.7, sube=smoothstep(0.,.55,q.y)*.9+.12; vec3 r=vec3(0.); float w=0., al=0., ws=0.; for(int i=0;i<2;i++){ float ph=fract(t*.95+float(i)*.5), a=1.-abs(ph*2.-1.); a=a*a*(3.-2.*a)+.001; float n=fb(vec2(q.x*1.5+float(i)*9.+floor(t*.95+float(i)*.5)*3.1,q.y*2.2-t*1.7))-.5; float n2=rv(vec2(q.y*2.6-t*2.2,k*5.+float(i)*4.))-.5; vec2 z=u+vec2((n*.80+n2*.75)*f.z*smoothstep(.02,.8,q.y),(ph-.40)*f.w*.24*sube); z.y=min(z.y,max(u.y,f.y-.12*f.w)); vec3 s=im(z); float l=br?1.:arde(s)+.002; r+=s*a*l; ws+=a*l; al+=a*l; w+=a; }
+  r/=ws; float ti=.94+.10*sin(t*9.1)*sin(t*5.3+1.)+.10*(rv(vec2(t*4.,q.y*3.))-.5); if(br) return vec4(r*ti,m*clamp(max(lum(r),lum(c))*1.25,0.,1.));
+  al=min(1.,al/w*1.1); vec3 o=texture2D(S,(u-uB.xy)/uB.zw).rgb; float A=max(al,smoothstep(.015,.06,c.r-c.b-o.r+o.b)); return vec4(mix(o,r*ti,al/max(A,.001)),m*A); }
 void main(){
   vec2 u=uB.xy+s*uB.zw; vec3 c=im(u); vec4 a=fuego(u,uF[0],c,0.,uE.x), b=fuego(u,uF[1],c,1.,uE.y); vec3 o=a.rgb*a.a; float al=a.a; o=mix(o,b.rgb,b.a); al=al+b.a*(1.-al);
   // la luz del fuego vive: calienta lo que ya estaba tibio
@@ -29,19 +32,33 @@ void main(){
     for(int j=0;j<8;j++){ float h=az(vec2(float(j)*1.7+.3,float(i)+2.)), h2=az(vec2(float(j)+9.,h*7.)), v=fract(h+uT*(.10+.13*h2)); vec2 e=(u-vec2(f.x+((h2-.5)*f.z*1.3+sin(uT*(.8+h)+h*30.)*f.z*.8*v+f.z*1.4*v*v*(h-.3)),f.y-f.w*(.30+v*1.65)))*vec2(uAsp,1.); float r=(.0011+.0015*h2)*(.6+.4*uAsp); o+=vec3(1.,.50,.14)*(smoothstep(r*1.8,r*.4,length(e))+exp(-dot(e,e)/(r*r*22.))*.22)*(1.-v)*smoothstep(0.,.12,v)*(.55+.45*sin(uT*8.+h*60.))*orilla; } }
   gl_FragColor=vec4(o,al)*uSe; }`;
 
+/** el cielo de la pintura sin su flama, en 64 puntos de ancho: lo que arde se borra y se rellena desde sus orillas, con todo y su resplandor. r: el pedazo de pintura; [fx, fy, fa, fh]: la flama; x0, y0, w, h: dónde está el pedazo */
+function cieloDe(r, [fx, fy, fa, fh], x0, y0, w, h) {
+  const W = 64, H = Math.max(8, Math.round(64 * r.height / r.width)), c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(r, 0, 0, W, H);
+  const d = g.getImageData(0, 0, W, H), p = Float32Array.from(d.data), ultima = Math.min(H - 1, Math.floor((fy + fh * 0.15 - y0) / h * H)), en = (i, j) => (tope(j, 0, ultima) * W + tope(i, 0, W - 1)) * 4, borra = []; let m = [0, 0, 0], n = 0;      // ultima: abajo del fuego no hace falta cielo
+  for (let j = 0; j <= ultima; j++) for (let i = 0; i < W; i++) {
+    const qx = (x0 + (i + 0.5) / W * w - fx) / fa, qy = (fy - y0 - (j + 0.5) / H * h) / fh, k = en(i, j); if (Math.abs(qx) > 2.6 || qy > 1.8) continue; let arde = qy < 0.06 && Math.abs(qx) < 2.3;
+    if (!arde && Math.abs(qx) < 2 && qy < 1.6) for (let y = -1; y < 2; y++) for (let x = -1; x < 2; x++) { const e = en(i + x, j + y); arde ||= p[e] - p[e + 2] > 41; }
+    if (arde) borra.push([k, en(i - 1, j), en(i + 1, j), en(i, j - 1), en(i, j + 1)]); else { n++; for (let e = 0; e < 3; e++) m[e] += p[k + e]; }
+  }
+  for (const [k] of borra) for (let e = 0; e < 3; e++) p[k + e] = m[e] / n;
+  for (let v = 0; v < 160; v++) for (const [k, a, b, s, t] of borra) for (let e = 0; e < 3; e++) p[k + e] = (p[a + e] + p[b + e] + p[s + e] + p[t + e]) / 4;
+  d.data.set(p); return d;
+}
+
 /** el fuego: un lienzo chico que se pone encima de la pintura, en su mismo lugar. null si el equipo no puede: la pintura se queda sola */
 function crearFuego() {
   const l = document.createElement("canvas"), gl = l.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true }); if (!gl) return null; l.className = "fuego";
   const sh = (t, x) => { const o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); return o; }, pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, "p"); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn("fuego:", gl.getProgramInfoLog(pr)); return null; } gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const N = {}, u = (n) => (N[n] ??= gl.getUniformLocation(pr, n)), t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+  const N = {}, u = (n) => (N[n] ??= gl.getUniformLocation(pr, n)); gl.uniform1i(u("S"), 1); for (const unidad of [gl.TEXTURE1, gl.TEXTURE0]) { gl.activeTexture(unidad); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
   return {
     l, get viva() { return !gl.isContextLost(); },
     /** se cambia de pintura: solo sube a la tarjeta el pedazo donde está el fuego */
     pon(img, F, nitidez) {
       let [x0, y0, x1, y1] = [1, 1, 0, 0]; for (const [x, y, a, h, e = 1] of F) { x0 = Math.min(x0, x - Math.max(a * 3.4, h * e * 0.9)); x1 = Math.max(x1, x + Math.max(a * 3.4, h * e * 0.9)); y0 = Math.min(y0, y - h * e * 2.05); y1 = Math.max(y1, y + h * e * 0.8); } x0 = tope(x0); y0 = tope(y0); x1 = tope(x1); y1 = tope(y1);
       const W = img.naturalWidth, H = img.naturalHeight, w = (x1 - x0) * W, h = (y1 - y0) * H, k = Math.min(1, 640 / Math.max(w, h)), r = document.createElement("canvas"); r.width = Math.round(w * k); r.height = Math.round(h * k); r.getContext("2d").drawImage(img, x0 * W, y0 * H, w, h, 0, 0, r.width, r.height);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, r); r.width = 0; Object.assign(l.style, { left: x0 * 100 + "%", top: y0 * 100 + "%", width: (x1 - x0) * 100 + "%", height: (y1 - y0) * 100 + "%" }); this.mide(nitidez);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, r); if (!F[0][4]) { gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cieloDe(r, F[0], x0, y0, x1 - x0, y1 - y0)); gl.activeTexture(gl.TEXTURE0); } r.width = 0; Object.assign(l.style, { left: x0 * 100 + "%", top: y0 * 100 + "%", width: (x1 - x0) * 100 + "%", height: (y1 - y0) * 100 + "%" }); this.mide(nitidez);
       gl.uniform4f(u("uB"), x0, y0, x1 - x0, y1 - y0); gl.uniform4fv(u("uF[0]"), [...F[0].slice(0, 4), ...(F[1] || [0, 0, 0, 0]).slice(0, 4)]); gl.uniform2f(u("uE"), F[0][4] || 1, F[1]?.[4] || 1); gl.uniform1f(u("uAsp"), W / H);
     },
     mide(d) { const w = Math.round(l.offsetWidth * d), h = Math.round(l.offsetHeight * d); if (w && (l.width !== w || l.height !== h)) { l.width = w; l.height = h; gl.viewport(0, 0, w, h); } },
@@ -82,7 +99,7 @@ export function crearRelato(f, { quieto, ancha }) {
   let T0 = 0, faltaba = false;
   const anda = () => { if (vivo && !quieto && k >= 0 && !raf) { antes = performance.now(); raf = requestAnimationFrame(cuadro); } }, para = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(espera); };
   const mide = () => { W = f.clientWidth; H = f.clientHeight; if (k >= 0) encuadra(k, quieto ? 1 : tope(T / ESCENAS[k].d)); if (deQuien >= 0) fuego?.mide(Math.min(devicePixelRatio || 1, nitidez)); };
-  const suelta = () => { para(); fuego?.suelta(); fuego = null; deQuien = -1; P.forEach((_, i) => cierra(i)); k = -1; };
+  const suelta = () => { para(); clearTimeout(mira.t); fuego?.suelta(); fuego = null; deQuien = -1; P.forEach((_, i) => cierra(i)); k = -1; };
   addEventListener("resize", () => { if (P.some((p) => p.pide)) mide(); }); ancha.addEventListener("change", () => { if (!P.some((p) => p.pide)) return; suelta(); mide(); if (vivo) mira(); }); document.addEventListener("visibilitychange", anda);
   return {
     alista() { for (let j = 1; j < 5; j++) fetch(new URL(`relato/${ancha.matches ? "P" : "C"}${j}.webp`, import.meta.url), { priority: "low" }).then((r) => r.blob()).catch(() => {}); },
