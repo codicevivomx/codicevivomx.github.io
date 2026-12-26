@@ -5,7 +5,7 @@ Chat A: Maitl, Tlahcuilo, Caquiztli, microscopio y Yollotl. Manda `Documents/CLA
 ## Ramas y carpetas (todo subido)
 | Rama | Commit | Carpeta |
 |---|---|---|
-| `motores/blanco-frio` (este relevo) | revisar y unir **`9d418754`**; lo posterior solo es relevo | `Documents/biblioteca-a-manos` |
+| `motores/blanco-frio` (este relevo) | `9d418754`, ya unido en ronda-4; lo posterior solo es relevo | `Documents/biblioteca-a-manos` |
 | `motores/yollotl` | `abd56d3e` | carpeta temporal del chat (`…/788534637141/scratchpad/yol`). Si ya no está: `git worktree add` desde la rama |
 | `motores/caquiztli-objetos` | `1ad928f2` | `Documents/biblioteca-caquiztli` |
 | `motores/reposo-nitido` | `0eefc638` | `Documents/biblioteca-maitl-2` |
@@ -19,7 +19,7 @@ Nunca se suben: `css-prensa.txt` (`biblioteca-infografias`, ahí no se trabaja) 
 - **Lista de cambios para los sonidos**, aceptada por D y E: `docs/propuestas/sonidos-cambios-por-dueno.md` en `motores/caquiztli-objetos`.
 
 ## A medias
-1. **Blanco frío:** falta el visto bueno del coordinador. Después lo une D, que rehace los armados. No ponerlo al día otra vez salvo que D lo pida. D ya agregó en su copia las sombras de balanza y mechero y el color de grabados del estereoscopio: también hay que verlos.
+1. **Blanco frío: unido** por D en ronda-4 (`6cddc3f6`), con el sí de Gato, según D. Nada que hacer ahora. Después de abrir la fábrica: las pesitas de la balanza aún se ven algo cremas (anotado en el relevo de D).
 2. **Sonidos calculados, del 4 al 10 ene (tope 17).** Orden: `piezas/probeta-mide` entra a ronda-4; A sube el motor y los eventos (`liga.raya`, `liga.encaja`, `boton.toca`, `boton.entra`); A pone el puente `kit/pieza/caquiztli.js` en su propio commit y lo revisa D; A pone los diez cambios de la probeta y los revisa E. El encargo completo está en el archivo, «Sonidos de la probeta».
 3. **Yollotl, etapa 2:** no empezar. Se conecta después de abrir la fábrica.
 4. **Cuadro nítido en reposo:** en espera. No juntarlo con «La aguja, de cerca»: falta repintar la pieza completa.
@@ -33,7 +33,7 @@ Nunca se suben: `css-prensa.txt` (`biblioteca-infografias`, ahí no se trabaja) 
 - **Gato no ha oído** el tornillo, la llave, las monedas ni las dos piezas de «¿Cuál es de oro?».
 
 ## Decisiones de Gato vigentes
-- Blanco frío y contorno de la balanza: aprobados. La tarjeta nueva del fiel, todavía no.
+- Blanco frío y contorno de la balanza: aprobados. La unión con la tarjeta nueva del fiel, también, según D.
 - Yollotl: diseño aprobado, sin cambiar cómo se ve ni cómo se usa nada.
 - Sonidos: los seis calculados, solo en la probeta; un motor y un AudioContext; sin sonido de premio ni de error; «¿Cuál es de oro?» suena igual; de suave a fuerte, 12 a 18 dB en piedra y vidrio y 8 o más en liga y gota; las grabaciones quedan de respaldo.
 - Fábrica: abre el 31 dic (margen 3 ene) y se prueba el 6 ene. En Chrome pasa primero D; luego C, E y B; luego G; A al final.
