@@ -243,7 +243,7 @@ if (va("toques")) {
     }
     await B("soltar()"); await w(700); await vista("completa");
     { const o = (await B("agarre()")).objetos.find((q) => q.id === "piedra"); anota("decisión 1: lo que se suelta en la mesa se queda donde cae", Math.hypot(o.x - EN_MESA[0], o.z - EN_MESA[1]) < 0.02 && o.sobre === "mesa", o);
-      const c0 = await cam(); await llevarA("piedra", [0.45, 0.2]); const q = (await B("agarre()")).objetos.find((x) => x.id === "piedra"); anota("decisión 1: si se sale de la mesa, regresa a su lugar", Math.hypot(q.x, q.z - 0.2) < 0.13 && q.sobre === "mesa", { q, cam: c0 === (await cam()) }); }
+      const c0 = await cam(); await llevarA("piedra", [0.1, 0.37]); const q = (await B("agarre()")).objetos.find((x) => x.id === "piedra"); anota("decisión 1: si se sale de la mesa, regresa a su lugar", Math.hypot(q.x, q.z - 0.2) < 0.13 && q.sobre === "mesa", { q, cam: c0 === (await cam()) }); }
     anota("realismo «quitar»: arrastrar la piedra fuera del platillo la deja en la mesa (y el platillo queda con polvo)", (await E("muestra")) === "ninguna" && (await E("platillo_limpio")) === false);
     await vista("platillo");
     const pp = await enPantalla("poner_muestra");

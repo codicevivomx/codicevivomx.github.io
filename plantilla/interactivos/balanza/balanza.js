@@ -971,7 +971,7 @@ function crearMuestras() {
       const p = { id: "platillo", x: partes.balanza_soporte_platillo.position.x, y: Y_PLATILLO, z: 0, radio: RADIO_PLATILLO };
       return E.recipiente ? [p, { ...p, id: "vidrio_reloj", y: Y_PLATILLO + objetos.vidrio_reloj.userData.fondo, radio: 0.0375, acepta: (o) => o.id !== "vidrio_reloj" }] : [p];
     },
-    zonas: () => (E.lugar === 0 ? [{ id: "platillo", x: partes.balanza_soporte_platillo.position.x, y: Y_PLATILLO, z: 0, radio: RADIO_PLATILLO }] : []),
+    zonas: () => (E.lugar === 0 ? [{ id: "platillo", x: partes.balanza_soporte_platillo.position.x, y: Y_PLATILLO, z: 0, radio: RADIO_PLATILLO, tol: 0.025 }] : []),   // tol: la mano la lleva 2 cm arriba (plano) y ahí ya se puede soltar
     obstaculos: () => (E.lugar === 0 || E.lugar === 1 ? [{ id: "balanza", x: cajaBase.x, y: 0, z: cajaBase.z + LUGAR * E.lugar, forma: cajaBase.forma }] : []),
     activo: () => E.modo === "normal" && !E.conocer && !viaje && !carga3d && !gesto && (!!M?.sostiene() || (!!dedoEv && !!bajoElDedo(dedoEv)?.muestra)),
     puede: (o) => (!enMesa() ? "guardada" : tomarConLaMano(o.id) || "caliente"),
@@ -988,6 +988,7 @@ function crearMuestras() {
       if (motivo === "guardada") aviso("Primero lleva la balanza a la mesa, tomada de la base.");
       else if (motivo === "ocupado") aviso("Arrastra lo que está en el platillo de regreso a la mesa.", 3000);
     } });
+  acomodarMuestras(true);                              // Maitl sabe desde el principio que cada muestra está sobre la mesa
 }
 // dónde quedó lo que se soltó
 function quedo(o) {
