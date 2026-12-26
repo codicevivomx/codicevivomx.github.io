@@ -112,6 +112,7 @@ Anotados por indicación de Gato. No se empiezan antes.
 | B y G | Que una pieza pueda traer sus propios materiales |
 | B y G | Un contorno más ligero |
 | B y G | El fondo que se ve a través del vidrio |
+| D | `kit/pintura.js` no corrige `grabado_crema` (CDBE98, beige) ni `grabado_blanco`. En el estereoscopio D lo corrigió dentro de la pieza; debe pasar al kit |
 
 ## Trabajo que sigue con la pieza quieta
 
