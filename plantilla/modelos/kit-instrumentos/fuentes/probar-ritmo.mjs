@@ -3,13 +3,13 @@
 //   node probar-ritmo.mjs <salida> quieto    si nada cambia, no se dibuja (todas las piezas, 3 s quietas; tabla)
 //   node probar-ritmo.mjs <salida> marco     escondida, transparente o fuera de pantalla: 0 cuadros, 0 dibujos, callada; al verse, sigue; al quitarla, suelta la tarjeta
 //   node probar-ritmo.mjs <salida> lento     CPU frenada 6 veces: cuántos cuadros da cada pieza y qué bajó sola (usa la tarjeta de la PC)
-// RAIZ=<carpeta plantilla de otra copia> prueba esa copia; PIEZAS=a,b solo esas.
+// GUIA=1 quieto: con Guíame abierto, 12 s después (la señal ya debió dejar de moverse). RAIZ=<carpeta plantilla de otra copia> prueba esa copia; PIEZAS=a,b solo esas.
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { arrancar } from "./probador.mjs";
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = process.env.RAIZ || join(AQUI, "..", "..", ".."), SALIDA = process.argv[2] || join(process.env.TEMP || ".", "ritmo"), MODO = process.argv[3] || "tope";
 const I = "interactivos/", TODAS = { probeta: "probeta", balanza: "balanza", dinamometro: "dinamometro", prensa: "prensa-jeringas", termometro: "termometro", ph: "ph", mechero: "mechero", separacion: "separacion", estereoscopio: "estereoscopio", microscopio: "microscopio-demo", clasifica: "clasifica", vacunas: "vacunas", celula: "sub-celula-vegetal/c", paramecio: "sub-paramecio" };
-const PIEZAS = (process.env.PIEZAS || Object.keys(TODAS).join(",")).split(","), url = (/** @type {string} */ p) => `${I}${/** @type {any} */ (TODAS)[p]}/index.html`;
+const GUIA = !!process.env.GUIA, PIEZAS = (process.env.PIEZAS || Object.keys(TODAS).join(",")).split(","), url = (/** @type {string} */ p) => `${I}${/** @type {any} */ (TODAS)[p]}/index.html`;
 let mal = 0; const ok = (/** @type {any} */ c, /** @type {string} */ t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; };
 // Va antes que todo, en cada marco. HZ: la pantalla que se simula (0: la del navegador). Cuenta lo que se entrega y los cuadros con dibujo.
 const CUENTA = (/** @type {number} */ hz) => `(() => { const HZ = ${hz}, nativo = window.requestAnimationFrame.bind(window), C = window.__cuenta = { pantalla: 0, d3: 0, d2: 0, gl: [], audio: [] }; let h3 = false, h2 = false, cola = [], id = 0, vivo = false, toca = 0;
@@ -45,7 +45,7 @@ if (MODO === "tope") for (const hz of [60, 120, 144]) {
 }
 
 if (MODO === "quieto") { const A = await abre(0, 8302);
-  try { for (const p of PIEZAS) { try { await A.abrir(url(p) + "?calidad=ligera", { ancho: 433, alto: 900, listo: LISTA }); await A.evalua(ENTRA); await A.w(3500); const r = await mide(A, 3000); console.log(`  ${r.d3 + r.d2 < 1 ? "quieta" : "DIBUJA"}  ${p}: 3D ${r1(r.d3)} · 2D ${r1(r.d2)} cuadros por segundo sin tocar nada`); } catch (e) { ok(false, `${p}: ${/** @type {any} */ (e).message}`); } } } finally { await A.cerrar(); } }
+  try { for (const p of PIEZAS) { try { await A.abrir(url(p) + "?calidad=ligera", { ancho: 433, alto: 900, listo: LISTA }); await A.evalua(ENTRA); if (GUIA) await A.evalua(`(() => { const p = document.getElementById("pasos"), b = [...document.querySelectorAll("button")].find((x) => /^\\s*Guíame/.test(x.textContent) && x.offsetParent); if (p) p.hidden = false; if (b && b.getAttribute("aria-pressed") !== "true") b.click(); return 1; })()`); await A.w(GUIA ? 12000 : 3500); const r = await mide(A, 3000); console.log(`  ${r.d3 + r.d2 < 1 ? "quieta" : "DIBUJA"}  ${p}: 3D ${r1(r.d3)} · 2D ${r1(r.d2)} cuadros por segundo sin tocar nada`); } catch (e) { ok(false, `${p}: ${/** @type {any} */ (e).message}`); } } } finally { await A.cerrar(); } }
 
 if (MODO === "marco") { const A = await abre(0, 8303);
   try { for (const p of process.env.PIEZAS ? PIEZAS : ["probeta", "celula", "ph", "clasifica"]) { console.log(`== ${p}`);
