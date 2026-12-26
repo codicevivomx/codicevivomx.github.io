@@ -116,6 +116,9 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
     cuerpoDe: deQueNodo, ...(alArmar ? { alArmar } : {}), ...(P.datos.cuerpo.sombra ? { sol: SOL } : {}),
     alCambiar() { marcarNivel(); sucio = true; },
   });
+  // el celular le quitó la tarjeta gráfica (al cambiar de app) y se la devolvió: el lienzo regresa vacío y, en reposo, nadie más pediría pintarlo
+  renderer.domElement.addEventListener("webglcontextlost", () => TLA.contextoPerdido());
+  renderer.domElement.addEventListener("webglcontextrestored", () => { TLA.contextoDevuelto(); sucio = true; });
 
   for (const [id, d] of Object.entries(/** @type {Record<string, any>} */ (P.datos.cuerpo.detalles || {}))) { if (!TLA.nodos[d.solo]) P.problemas.push(`cuerpo.detalles.${id}: el modelo no tiene «${d.solo}»`); DETALLES.push(crearDetalle({ id, d, renderer, escena, TLA, sol: SOL })); }
 
