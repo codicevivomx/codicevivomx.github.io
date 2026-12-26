@@ -961,16 +961,31 @@ function prepararRotulos() {
   for (const id of OBJ) { const el = document.createElement("span"); el.className = "rotulo"; el.textContent = CORTO[id]; $("rotulos").append(el); ROTULOS.push({ el, id }); }
   const esc = document.createElement("span"); esc.className = "rotulo escala"; esc.textContent = "Newtons (N) →"; $("rotulos").append(esc); ROTULOS.push({ el: esc, id: "escala" });
 }
+/** ¿el objeto se ve de verdad? Con la mesa girada puede quedar fuera de cuadro o detrás de la balanza, y su nombre señalaba otra cosa (lo vio G, 25 dic).
+ *  Un rayo a su centro, a lo más cinco veces por segundo y solo si la cámara o los objetos cambiaron */
+const A_LA_VISTA = { clave: "", t: -1e9, si: {} }, alCentro = new THREE.Vector3();
+function aLaVista(t) {
+  const clave = [...camara.position.toArray(), ...camara.quaternion.toArray()].map((n) => n.toFixed(4)).join() + OBJ.map((id) => OB[id].lugar + !!OB[id].anim).join();
+  if (clave === A_LA_VISTA.clave || t - A_LA_VISTA.t < 200) return A_LA_VISTA.si;
+  A_LA_VISTA.clave = clave; A_LA_VISTA.t = t;
+  for (const id of OBJ) {
+    OB[id].g.getWorldPosition(alCentro).y += OB[id].alto * 0.45; const q = alCentro.project(camara);
+    A_LA_VISTA.si[id] = false; if (q.z >= 1 || Math.abs(q.x) > 0.97 || Math.abs(q.y) > 0.97) continue;
+    pt.set(q.x, q.y); rc.setFromCamera(pt, camara); const h = rc.intersectObjects(tocables, false).find((x) => visibleDe(x.object));
+    A_LA_VISTA.si[id] = !!h && toqueDe(h.object) === `obj_${id}`;
+  }
+  return A_LA_VISTA.si;
+}
 function colocarRotulos(t) {
   const r = renderer.domElement.getBoundingClientRect(), b = $("escena").getBoundingClientRect();
-  const ver = E.modo === "normal" && !REC.activo;
+  const ver = E.modo === "normal" && !REC.activo, vista = ver && orbitado ? aLaVista(t) : null;
   for (const x of ROTULOS) {
     let p = null;
     if (x.id === "escala") { if (CONSECUENCIA.escala > t) p = new THREE.Vector3(D.x - 0.016, yDisco(), D.z + 0.012); }
     else if (OB[x.id].lugar === "mesa" && !OB[x.id].anim && !(gesto?.id === x.id && gesto.modo === "mover")) p = OB[x.id].casa.clone().setZ(MESA_Z + 0.016);
     const q = p?.clone().project(camara);
     const dentro = q && q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05;
-    x.el.hidden = !ver || !dentro || (x.id !== "escala" && vistaNormal !== "completa" && !orbitado);
+    x.el.hidden = !ver || !dentro || (x.id !== "escala" && (vista ? !vista[x.id] : vistaNormal !== "completa"));
     if (!x.el.hidden) {
       const px = r.left - b.left + (q.x + 1) / 2 * r.width, py = r.top - b.top + (1 - q.y) / 2 * r.height;
       x.x = px; x.y = py;

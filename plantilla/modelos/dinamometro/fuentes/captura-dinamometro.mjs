@@ -481,6 +481,13 @@ if (va("pellizco")) {
 }
 
 if (va("extras")) {
+  // con la mesa girada, un nombre sale solo si su objeto se ve (25 dic: «Aluminio» y «Hierro» sobre la balanza, con sus cilindros fuera de cuadro)
+  await abrir(433, 961, true);
+  for (const [v, cuantos] of [["balanza", 0], ["completa", 4]]) {
+    await vista(v); await evalua("__dinamometro.ponerCam(__dinamometro.cam())"); await w(900);
+    const n = await evalua("[...document.querySelectorAll('#rotulos .rotulo')].filter((e) => !e.hidden).map((e) => e.textContent)");
+    anota(`433, «${v}» girada: ${cuantos ? "los cuatro nombres" : "ningún nombre de lo que no se ve"}`, n.length === cuantos, { n }); await foto(`cel433-girada-${v}.png`);
+  }
   // en PC y proyector los cilindros llevan su nombre, y ninguno queda bajo los botones ni las vistas (25 dic: no salía ninguno)
   for (const [a, h] of [[1366, 768], [1920, 1080]]) {
     await abrir(a, h, false); await vista("completa"); await w(700);
