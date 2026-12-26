@@ -71,7 +71,8 @@ const datosPrevios = cargarDatos("balanza.json");
 // ---------------------------------------------------------------- medidas del modelo (balanza.json → movimientos)
 const X0 = 0.035, LARGO = 0.18;          // m: donde empieza cada escala (local del brazo) y cuánto mide
 const TOPE = 1.3;                        // el fiel llega hasta ± 1.3°, igual que en Ollin (calibracion-mecanica.json): para dibujarlo
-const CERCA_G = 0.05;                    // las pesas ya están donde van, aunque el fiel siga llegando a la raya
+const CERCA_G = 0.05 + 1e-6;   // 3.95 − 3.9 da un poquito más de 0.05: en $1 decía «falta» con el fiel ya en la raya
+                                         // las pesas ya están donde van, aunque el fiel siga llegando a la raya
 const BRAZO_PLATILLO = 0.075;            // m: del filo central al soporte del platillo
 const G_POR_VUELTA = 0.3;                // la perilla de cero: 1 vuelta = 1 mm = 0.3 g
 const CEDE = 2 * Math.PI / 180;          // lo que se dobla la perilla contra su tope, como en el mechero
@@ -879,9 +880,9 @@ function acercarPesa(s) {
   const p = GUIAME.G.paso, pesar = !!guiaActual && PASO_PESAR.test(guiaActual.id) && !!PESAS[guiaActual.control];
   if (E.modo === "normal") {
     if (pesar && guiaActual.control === "mover_10" && cercaPaso !== p && enMesa() && !gesto && !M?.ocupada() && !REC.activo && !carga3d) { cercaPaso = p; abrirOcular(); cercaSola = true; }
-  } else if (!cercaSola || pesar || guiaActual?.pide || E.agarrado !== "nada" || !cerca(s)) { clearTimeout(tVolver); tVolver = 0;      // volvió a mover una pesa o ahora toca leer: no se le cierra
+  } else if (!cercaSola || pesar || guiaActual?.pide || E.agarrado !== "nada") { clearTimeout(tVolver); tVolver = 0;      // tiene una pesa en el dedo o ahora toca leer: no se le cierra
   } else if (!tVolver) {
-    aviso(practica === "monedas" && s.carga > 0 ? `¡Equilibrio! La moneda tiene ${s.lectura.toFixed(1)} g de masa.` : "¡Equilibrio! El fiel quedó en la raya.", 2400);
+    if (cerca(s)) aviso(practica === "monedas" && s.carga > 0 ? `¡Equilibrio! La moneda tiene ${s.lectura.toFixed(1)} g de masa.` : "¡Equilibrio! El fiel quedó en la raya.", 2400);
     tVolver = setTimeout(cerrarOcular, 2200);
   }
 }
