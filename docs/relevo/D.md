@@ -45,11 +45,11 @@ F pasa primero en la fila de Chrome (la demo, 27 o 28 dic). Fábrica: límite 17
 
 Meta: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. D pasa primero en Chrome; turnos de menos de 10 min y una sola cosa; si algo falla, se corre solo ese paso; nada nuevo en las cinco piezas, solo arreglos; cada pieza se sube en cuanto pase y se avisa el commit.
 
-- a) **Dinamómetro:** 65 de 65 a 360, 433 y PC; G lo ve bien. Falta repetir 360 por el cambio de los nombres. **Prensa:** 118 de 119 (la falla era de la prueba); falta repetir 360 y que G vea las capturas. **Probeta-modelo:** en la fila. pH pasó completo en PC (39 de 39); termómetro, a medias por el tope; no detienen nada.
+- a) **Dinamómetro:** 65 de 65 a 360, 433 y PC; G lo ve bien. Falta repetir 360 por el cambio de los nombres. **Prensa:** 118 de 119 (la falla era de la prueba); falta repetir 360 y que G vea las capturas. **Probeta-modelo:** 360, 433, PC y proyector, una falla: a 360 un toque lento cerca de la liga no se toma (queda en 52, no en 56). E la arregla junto con el hilo cortado y los picos de la boca; la uno con ese commit. pH pasó completo en PC (39 de 39); termómetro, a medias por el tope; no detienen nada.
 - b) **Balanza:** C manda el commit cuando pase su turno (candidato 99d4b682). **Estereoscopio** (fb72d9de): cuando Gato lo apruebe.
 - c) Límites del kit: sin ver en Chrome. d) Molde en reposo y aguja de cerca: sin ver en Chrome.
 - Probeta-modelo, pendiente conocido: desde arriba la boca sale con picos; E tiene el arreglo de un renglón, sin ver. No detiene la unión.
-- Copia de unión: local, e5f0b5e0 (sin subir). Cadena de pruebas: `corto.sh` en la carpeta temporal.
+- Copia de unión: local, e5f0b5e0 (sin subir); `aparta.sh` prepara la subida de solo las piezas que ya pasaron. Cadena de pruebas: `corto.sh` en la carpeta temporal.
 
 **G vio prensa y dinamómetro unidos: bien, puede subirse cuando pase el Guíame a 360.** Pendientes que no detienen la unión:
 - Regla 3: prensa a 360 en ligera, pasos 29 y 32, los números del dinamómetro no se leen y el paso pide leerlos (a 433 sí). Ver si lo corrige el reposo nítido de A; si no, decide Gato.
