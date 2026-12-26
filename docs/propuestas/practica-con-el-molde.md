@@ -96,6 +96,17 @@ Sale de Separación (`399e6746`), que se queda como está. C la revisa cuando ex
 - Llevar la cucharadita, ladearla y que salga según la inclinación. Cada gramo pasa por Ollin.
 - Solo se ladea sobre la boca del vaso y solo hay dos. Así nada cae fuera y nadie se pasa.
 
+## La sal es de C (Gato, 26 dic): cómo se llama desde aquí
+Todo sale de `kit/sal.js`, que hace C para el 3 de enero. Esta práctica no lleva ningún archivo de sal: `la-sal/granos.js` pasa a ese archivo y aquí queda solo como origen, **no usar**.
+
+| Dónde | Qué se llama |
+|---|---|
+| Cucharadita | `granosDeMonton({ gramos, nivel, semilla, ladera, radio_max })` cada vez que cambian los gramos que lleva; se dibuja con `crearSal` y `mojada(0)` |
+| La sal que cae | `granosQueCaen(vuelo, boca, piso, datos, { vale })`, con `vuelo` de `crearEchar()` |
+| Vaso | `crearGranosEnAgua({ nivel, radio, agua, gramos, semilla })` y su `paso(ms, { echados, quedan, giro })`; se dibuja con `crearSal` y `mojada(1)` |
+
+`crearSal({ nivel, gramos, renderer? })` da `{ grupo, pinta(datos, cuantos), mojada(k), soltar() }`. `datos` es x, y, z y lado por grano, en metros, con el piso en y = 0 y el centro en x = z = 0. Los gramos los manda siempre Ollin.
+
 ## Quién hace qué (aprobado por Gato)
 - **D, al molde:** llevar cosas a su lugar, equilibrar la balanza, y la sal con la balanza en Ollin.
 - **E, al molde:** escribir con sus palabras. Se guarda solo en ese aparato, sin nombre, y no se envía.

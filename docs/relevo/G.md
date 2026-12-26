@@ -28,7 +28,7 @@
 | Presentación | `prueba/molde-presentacion` · `presenta` | `a47a244c`, sin subir | Vista a 433 en alta. Ya lleva `b6c25b66` de D. Falta ver 360 con el nombre en un renglón, 1366 y 1920 |
 
 - **Sin ver en ninguna:** celular real, movimiento y sonido.
-- **Con C:** le propuse que `granos.js` se vaya a su `kit/sal.js` para que haya una sola sal, y le pedí los nombres de las funciones. Falta su respuesta.
+- **Con C, acordado:** una sola sal, la de su `kit/sal.js`, que se lleva mi `granos.js`. Los nombres de sus funciones están en `docs/propuestas/practica-con-el-molde.md`. Me pasa rama y commit cuando la forma funcione.
 
 ## La fábrica, mucho antes (Gato, 25 dic, ~22:00; tal cual). Manda sobre las fechas de abajo
 > Para todos. Gato quiere la fábrica mucho antes. Metas: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. Esto cambia el orden de la fila de Chrome, no la calidad.

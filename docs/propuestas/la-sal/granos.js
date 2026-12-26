@@ -1,3 +1,4 @@
+// NO USAR (26 dic): la única sal es la de kit/sal.js, de C, que se lleva este código. Aquí queda solo como origen.
 // «La sal que ya no se ve» · dónde está cada grano dibujado y de qué tamaño. Sin three ni página: se prueba con probar-granos.mjs.
 // Los gramos los manda Ollin; aquí solo se reparten entre los granos. MODELO: cada grano dibujado vale por más de cien de verdad y se ve más grande.
 // Al disolverse, todos adelgazan lo mismo por segundo (el agua les quita sal por la superficie): los chicos se acaban primero y nadie desaparece de golpe.
