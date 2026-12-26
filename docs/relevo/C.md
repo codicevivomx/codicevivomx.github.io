@@ -12,7 +12,12 @@
   4. «Una sola sal, compartida con G. Pónganse de acuerdo en el archivo antes de empezar.»
   5. «Tres niveles: en ligera, menos granos, pero la misma forma.»
 - Se le enseña a Gato el antes y después a tamaño real.
-- **Archivo propuesto, sin respuesta de G:** `plantilla/interactivos/kit/sal.js` (lo pide D; falta el sí de Gato para escribir en `kit/`), con la forma en seco y el dibujo por instancias. Mismo formato que su `granos.js` (`ef6226cb`): x, y, z, lado. Su movimiento al disolverse se queda en su archivo.
+- **Acordado con G (25 dic): un solo archivo nuevo, `plantilla/interactivos/kit/sal.js`.** Lo escribe C. D está de acuerdo. **Falta el sí de Gato para escribir en `kit/`.** G se queda con su `granos.js` (`ef6226cb`: levantarse, girar, adelgazar, caer) y usa la forma de C en vez de su cono.
+  - Forma: `montoncito({ gramos, semilla, ladera, radio_max })` → `{ radio, alto(x, z), orilla(ángulo) }`, continua con los gramos, que da Ollin. La regada, igual, con el radio del grano más lejano.
+  - Dibujo: Float32Array con x, y, z, lado (metros), cuántos usar, seca o mojada; salta los de lado 0; el giro sale del número del grano. Debajo, una base con la misma forma y orilla para que no haya huecos.
+  - Granos por gramo en ligera / alta / deluxe: 62 / 150 / 250, topes 500 / 1200 / 2000 (2000 sin medir). Los de ligera son los primeros de la misma lista.
+  - Grano de 0.9 mm de lado (de 0.35 a 1.3 veces), unas 3 veces el real: las dos piezas avisan que es un modelo.
+  - Pasarle a G el commit en cuanto la forma funcione, aunque falte la sombra.
 
 ## La fábrica antes (Gato, 25 dic, 22:00): sigue valiendo para la fila
 
