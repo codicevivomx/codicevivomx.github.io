@@ -210,7 +210,7 @@ if (va("toques")) {
   { const p = await enPantalla("mover_100"), ex = await B('pantallaControl("mover_100")');
     await puntero("abajo", p.x, p.y); await w(50);
     for (let k = 1; k <= 3; k++) { await puntero("mover", p.x + 3 * k, p.y); await w(40); }
-    const f = await B("finos()");
+    await hastaQue(async () => (await B("finos()")).mover_100.visible, 1000); const f = await B("finos()");   // sale en el siguiente cuadro
     anota("modo fino: al arrastrar una pesa cerca de su muesca sale la lupa", f.mover_100.visible && f.mover_100.cerca, { f, ex });
     await puntero("arriba", p.x + 9, p.y); await w(400);
     anota("modo fino: al soltar, la lupa se va", !(await B("finos()")).mover_100.visible); }
