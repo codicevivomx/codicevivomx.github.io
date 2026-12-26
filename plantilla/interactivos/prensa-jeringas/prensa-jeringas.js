@@ -1620,7 +1620,7 @@ function cuadro(t) {
   $("estado").textContent = textoEstado();
   const control = guiaActual?.control && !E.conocer ? guiaActual.control : null;
   for (const [c, r] of Object.entries(realces)) { const ver = control === c; for (const m of r.mallas) m.visible = ver; }
-  SENAL?.apuntar(control && !REC.activo ? mallasFlecha(control) : null);
+  SENAL?.apuntar(control && !REC.activo ? mallasFlecha(control) : null, { lado: control === "ver_dinamometro" ? "izquierda" : "arriba" });      // al leer entra de lado, como en «Peso y masa»: de arriba tapaba rayitas
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() ? 1 : 0;
   pintarEscena();
@@ -1807,8 +1807,9 @@ const GANCHO = window.__prensa = {
       x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
     }
     const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
-    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
-    const flecha = punta ? punta.x >= x0 - 14 && punta.x <= x1 + 14 && punta.y >= y0 - 44 && punta.y <= y1 + 6 : null;
+    const deLado = f && Math.abs(parseFloat(SENAL.el.style.getPropertyValue("--giro")) + 90) < 1;      // de lado, la punta es su orilla derecha, menos los 10 px que sobran en su dibujo
+    const punta = f && (deLado ? { x: f.right - 10, y: f.top + f.height / 2 } : { x: f.left + f.width / 2, y: f.bottom });
+    const flecha = !punta ? null : deLado ? punta.x >= x0 - 44 && punta.x <= x0 && punta.y >= y0 - 14 && punta.y <= y1 + 14 : punta.x >= x0 - 14 && punta.x <= x1 + 14 && punta.y >= y0 - 44 && punta.y <= y1 + 6;
     return { id: guiaActual.id, c, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
   },
   donde(n) { const o = escena.getObjectByName(n); if (!o) return null; const b = new THREE.Box3().setFromObject(o); return { visible: visibleDe(o), min: b.min.toArray().map((v) => +v.toFixed(4)), max: b.max.toArray().map((v) => +v.toFixed(4)) }; },
