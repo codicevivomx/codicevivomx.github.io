@@ -4,7 +4,7 @@
 //     node plantilla/biblioteca/pruebas/piloto.mjs [carpeta de salida]
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFile, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -154,7 +154,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   { const m = await js(ENCIMADO); revisa(m.length === 0, "usb: nada encimado ni desbordado" + (m.length ? ": " + [...new Set(m)].slice(0, 5).join(" | ") : "")); }
   await foto(`piloto-usb-${nombre}`);
 
-  // pendientes de Gato en la escuela: por urgencia, con las seis mediciones del encargo y la tabla de fotos
+  // pendientes del equipo en la escuela: por urgencia, con las seis mediciones del encargo y la tabla de fotos
   await abrir(URL_ + "escuela.html", ancho, alto, dpr, movil);
   await espera("document.querySelectorAll('.pl-fotos tbody tr').length > 0");
   revisa(await js(`(() => { const h = [...document.querySelectorAll('.pl-seccion h2')], sub = [...document.querySelectorAll('#s-medir ~ .pl-sub')].map(e => e.textContent).join('|');
@@ -212,6 +212,10 @@ for (const t of pl.pruebas) {
 { const a = await pdf(URL_ + "usb.html", "piloto-usb-impresion"); revisa(a.carta && a.paginas <= 2, `usb: la guía se imprime en carta, en ${a.paginas} hoja(s) (máximo 2)`); }
 { const a = await pdf(URL_ + "escuela.html", "piloto-escuela-impresion"); revisa(a.carta && a.paginas <= 4, `escuela: la lista se imprime en carta, en ${a.paginas} hoja(s) (máximo 4)`); }
 revisa(consola.length === 0, "consola y red sin errores" + (consola.length ? ": " + [...new Set(consola)].slice(0, 8).join(" | ") : ""));
+{ // ninguna página para maestros o autoridades nombra a una persona del equipo (repositorio público); los comentarios no se ven
+  const con = ["maestros", "dgest", "mapa", "piloto"].flatMap((c) => readdirSync(join(BIBLIO, c)).filter((f) => f.endsWith(".html")).map((f) => join(c, f))).filter((f) => /\bGato\b/.test(readFileSync(join(BIBLIO, f), "utf8").replace(/<!--[\s\S]*?-->/g, "")));
+  revisa(!con.length, "las páginas para maestros dicen «equipo de Amoxtli», sin nombres" + (con.length ? ": " + con.join(", ") : ""));
+}
 revisa(!existsSync(join(BIBLIO, "piloto", "datos")) && !readFileSync(join(BIBLIO, "index.html"), "utf8").includes("piloto/") && !readFileSync(join(BIBLIO, "piloto", "index.html"), "utf8").includes("escuela.html"), "la Biblioteca pública no enlaza el piloto, y el piloto no enlaza los pendientes de Gato");
 console.log(fallas.length ? `\n${fallas.length} falla(s)` : "\nTodo bien", "· capturas en", SALIDA);
 ch.kill(); srv.close(); process.exit(fallas.length ? 1 : 0);
