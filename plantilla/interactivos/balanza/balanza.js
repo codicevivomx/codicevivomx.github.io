@@ -151,7 +151,7 @@ const manoDe = (lado) => crearManos({ escena, renderer, cargador: new GLTFLoader
 const MANO = manoDe("der"), MANO_IZQ = manoDe("izq");
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
 const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();
-let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa", orbitado = false, sucio = true;
+let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa", orbitado = false, orbitadoAntes = false, sucio = true;
 const cambio = () => { sucio = true; };
 
 const VISTAS = {
@@ -1118,7 +1118,7 @@ for (const [c, marca, menor] of [["mover_500", 100, 100], ["mover_100", 10, 10],
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
-    if (CAM?.pasando()) return;                           // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara
+    if (CAM?.pasando()) { orbitado = true; return; }      // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara
     if (gesto?.tRec && ev.pointerId !== gesto.id) { clearTimeout(gesto.tRec); gesto.tRec = 0; }   // un segundo dedo (pellizco, giro): el primero no se está recargando
     if (E.modo !== "normal" || gesto) return;
     MANO.cortarDemo(); MANO_IZQ.cortarDemo(); MANO.dedo(ev.clientX, ev.clientY);
@@ -1129,7 +1129,7 @@ function conectarToques() {
     else if (gesto.control === "poner_muestra" && enMesa() && E.muestra === "ninguna" && !E.recipiente) { gesto.frota = true; FROTA.tomar(ev); }   // el platillo vacío se frota con el paño
     else if (gesto.control === "girar_cero" && enMesa()) { E.agarrado = "girar_cero"; tomarControl("girar_cero"); GIRO_CERO.tomar(ev); }
     else if (gesto.control === "cargar" && (E.cargada === "guardada" || enMesa()) && !carga3d) empezarLlevarBase(gesto);
-    controles.enabled = false;
+    controles.enabled = false; orbitado = orbitadoAntes;      // el dedo cayó en una pieza: no giró la cámara, y el encuadre se sigue acomodando
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
     cambio();
   });
@@ -1424,7 +1424,7 @@ function iniciar() {
   new ResizeObserver(cambio).observe(CAMPO_EL);
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.12, maxDistance: 2.2, maxPolarAngle: 1.5, rotateSpeed: 0.8 });
-  controles.addEventListener("start", () => { orbitado = true; });
+  controles.addEventListener("start", () => { orbitadoAntes = orbitado; orbitado = true; });      // avisa antes de saber si el dedo cayó en una pieza
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA(E.lugar ? "guardada" : "completa"),
     lejos: () => { const p = poseVista(E.lugar || vistaNormal === "guardada" ? "guardada" : "completa"); return p.p.distanceTo(p.t); },   // el tope: la vista a la que regresa «Ver todo» (no la más lejana de todas)

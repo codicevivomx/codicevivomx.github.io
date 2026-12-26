@@ -494,6 +494,7 @@ if (va("monedas")) {
   r = await grande("grande_1"); anota("monedas: con la de $1 la pesa grande regresa a su cero", r.ok && (await E("jinete_100")) === 0, r);
   r = await roja("chica_1"); anota("monedas: siguiendo la pantalla, la de $1 se equilibra cerca de 3.9", r.ok && Math.abs((await E("jinete_10")) - 3.95) <= 0.051, r); await enBalanza();
   { const v = await evalua("JSON.stringify([...document.querySelectorAll('#paso-acciones button')].map((b) => [b.textContent, Math.round(b.getBoundingClientRect().height)]))"); anota("monedas: al equilibrar la de $1 la lectura se cierra y se ven «Seguir» y «Guardar en mi cuaderno»", (await E("modo")) === "normal" && JSON.parse(v).length === 2 && JSON.parse(v).every((b) => b[1] >= 40), { modo: await E("modo"), v }); } await foto("cel-monedas-compara.png");
+  { await w(2500); const v = await evalua("(() => { const el = document.getElementById('lienzo'), r = el.getBoundingClientRect(), t = document.getElementById('pasos').getBoundingClientRect(), p = [[-0.03, 0.1066, 0.0176], [0.2065, 0.108, 0.0275]].map((x) => __balanza.pantallaDe(x)); return JSON.stringify({ ok: p.every((q) => q.x > r.left && q.x < r.right && q.y > t.bottom), p, tarjeta: Math.round(t.bottom), marco: __balanza.cam() }); })()").then(JSON.parse); anota("monedas: con la comparación abierta los brazos y el fiel quedan completos debajo de la tarjeta", v.ok, v); await foto("cel-monedas-compara-quieta.png"); }
   await TLA.compara("diez_pesos", 1, { guardar: true });
   await hasta("quitar"); await llevarA("moneda_1", EN_MESA); await hasta("guardar"); await pesas(0, 0, 0);
   let fin = false; for (let t = 0; t < 40 && !fin; t++) { const p = await paso(); fin = p.paso === p.de; await w(100); }
@@ -803,6 +804,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
     const c2 = await B('pantallaMuestra("crisol_caliente")');
     await toque(c2.x, c2.y); await B("soltar()"); await w(300);
     anota("entre 44 y 49 °C avisa que sigue caliente, sin quemadura", /Todavía se siente caliente/.test(await aviso()) && (await errores("tocar_caliente")) === e0 + 1, { aviso: await aviso(), c: await E("crisol_c") });
+    await pon({ crisol_c: 46, crisol_enfria: false }); await hastaQue(async () => !(await B("brasa()")), 5000);      // al tocarlo se empieza a enfriar: en la nube, más lenta, ya iba abajo de 44
     anota("a 46 °C el aire ya no tiembla ni se ve al rojo, pero pesarlo todavía mueve el fiel", (await B("brasa()")) === false && (await S("caliente")) === false && (await S("crisol_frio")) === false, { brasa: await B("brasa()"), caliente: await S("caliente"), frio: await S("crisol_frio"), muestra: await E("muestra"), c: await E("crisol_c") });
     await pon({ crisol_c: 80, crisol_enfria: true }); const t0 = Date.now();
     anota("se enfría solo: de 80 °C baja de 44 °C en menos de 15 s", (await hastaQue(async () => (await E("crisol_c")) < 44, 15000)) && (await S("crisol_frio")), { ms: Date.now() - t0, c: await E("crisol_c") }); }
@@ -829,7 +831,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
   await sigue("sal", () => escribir("18.4"));
   await sigue("ps", () => llevar("sal"));
   await sigue("restar", async () => { await pesas(0, 40, 3.4); await quieto(); });
-  if (bien) { await sinViaje(); const e0 = await errores("paralaje"); await escribir("25");
+  if (bien) { await evalua("__balanza.cerrarOcular()"); await vista("brazos"); await sinViaje(); const e0 = await errores("paralaje"); await escribir("25");      // de cerca ya se ve de frente: ahí sí se puede responder; el error es desde la balanza
     anota("práctica «polvo»: en la segunda pesada, responder viendo desde arriba no pasa (paralaje)", (await paso()).id === "restar" && (await errores("paralaje")) === e0 + 1 && /altura/.test(await evalua("document.getElementById('respuesta-nota').textContent")), { p: (await paso()).id, modo: await E("modo"), e0, e: await errores("paralaje"), cam: await B("cam()") });
     await evalua("__balanza.abrirRespuesta(false)"); await aAltura(); }
   if (bien) { await escribir("43.4"); anota("práctica «polvo»: escribir lo que marcan los brazos sin restar el vidrio no pasa", (await paso()).id === "restar" && /réstale/.test(await aviso()), { aviso: await aviso() }); }
