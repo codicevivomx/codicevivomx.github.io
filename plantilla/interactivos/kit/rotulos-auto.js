@@ -39,7 +39,9 @@ export function instalarRotulos({ cada = 120 } = {}) {
     const p = document.getElementById("pista"), rp = p?.textContent.trim() && p.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ? p.getBoundingClientRect() : null;
     // y la flecha del paso, igual: el nombre que le queda debajo se cortaba («Ag▾a» en el pH, en PC). La que viaja no: pasaría escondiéndolos
     const s = document.querySelector(".kit-senal:not([hidden]):not([data-viaja])"), rs = s?.getBoundingClientRect();
-    const tapan = [rp, rs].filter((q) => q?.width);
+    // y los botones de abajo («Bote» quedaba encima de «Ver la carta» en el pH, a 412; lo vio E): cuenta cada botón, no toda la franja
+    const bs = [...document.querySelectorAll(".acciones > *")].filter((b) => b.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((b) => b.getBoundingClientRect());
+    const tapan = [rp, rs, ...bs].filter((q) => q?.width);
     const primero = [];
     for (const c of cajas) if (els.get(c.id).matches(".elegida, .del-paso, [data-elegida]")) primero.push(c.id);
     if (toque && t - toque.t < 4000) {                     // la pieza tocada: el rótulo más cercano al dedo (≤ 90 px)
