@@ -8,7 +8,7 @@ Carpeta `biblioteca-e`, puerto 8005. Al día: 26 dic 2026.
 **Las guías** están en `Documents/amoxtli-reunion`: guia-direccion-de-arte.md, guia-diseno-codigo.md y sistema-de-diseno-escenas-claras.md.
 
 1. Cada paso de la probeta declara qué hay que mirar: `mira_bien` en los 20 pasos y `protegidas()` en `dibujo.js`. **Hecho.**
-2. Interfaz 1.2.0 de F (b5416e28, F todavía no la ha visto en Chrome) puesta en la probeta: ojo, asa, flecha y manos son sus ayudantes; botones de vidrio; Regresar. **Escrito, SIN VER EN CHROME:** `piezas/probeta-mide`, `f98386c8`.
+2. Interfaz 1.2.1 de F (0218b073, F ya la vio en Chrome) puesta en la probeta: ojo, asa, flecha y manos son sus ayudantes; botones de vidrio; Regresar. **Escrito, SIN VER EN CHROME:** `piezas/probeta-mide`, `649d941e`.
 3. Prueba del lugar: `revisaLugar` (vive en `plantilla/interfaz/pruebas/`, es de F) corre en cada foto de `probar-mide.mjs` y `probar-probeta-modelo.mjs`. **Falta correrla en la nube** a 360, 433, PC y proyector. Con todo en verde, avisar a D: la une una vez.
 4. Actualizar la página privada para que Gato la juegue y diga si entra al catálogo.
 
