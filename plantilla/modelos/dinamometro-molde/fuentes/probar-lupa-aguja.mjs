@@ -29,7 +29,7 @@ if (COSTO) {
   const med = (r) => V.filter((x) => x.r === r).map((x) => x.cps).sort((a, b) => a - b)[1]; ok(V.every((x) => x.real === x.r), "cada vuelta midió lo suyo"); ok(med(true) >= 45, `ligera, procesador frenado 6 veces: ${med(true).toFixed(1)} con el modelo, ${med(false).toFixed(1)} con la dibujada (mínimo 45)`);
 } else for (const [ancho, alto, movil] of PANTALLAS) for (const nivel of ancho === 433 || ancho === 1366 ? ["ligera", "alta", "deluxe"] : ["ligera"]) try {
   console.log(`== ${ancho} · ${nivel}`); A.consola.length = 0; await balanza(ancho, alto, movil, nivel);
-  const foto = (n) => A.foto(`lupa-${ancho}-${nivel}-${n}.png`), quieta = () => hasta(`(() => { const s = __pieza.estado(); window.__q = Math.abs(s.aguja_grados - (window.__g ?? 9)) < 1e-4 ? (window.__q || 0) + 1 : 0; window.__g = s.aguja_grados; return window.__q > 5; })()`, 20000, "la aguja quieta");
+  const foto = (n) => A.foto(`lupa-${ancho}-${nivel}-${n}.png`), quieta = async () => { await A.evalua("(window.__q = 0, window.__g = 9, 1)"); await A.w(250); return hasta(`(() => { const s = __pieza.estado(); window.__q = Math.abs(s.aguja_grados - (window.__g ?? 9)) < 1e-4 ? (window.__q || 0) + 1 : 0; window.__g = s.aguja_grados; return window.__q > 5; })()`, 20000, "la aguja quieta"); };
   // a todo lo largo: arriba, abajo, a medias y en el centro. La punta y las cinco rayitas caben siempre en el círculo
   for (const [n, p] of [["arriba", [0, 0, 0]], ["abajo", [500, 100, 10]], ["casi", [200, 0, 6.6]], ["cero", [200, 0, 7.1]]]) {
     await pesas(...p); await quieta(); await A.w(200);

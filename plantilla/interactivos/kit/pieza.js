@@ -22,6 +22,12 @@ import { compilar } from "./condicion.js";
 import { llenar } from "./pieza/datos.js";
 
 const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "presenta", "marca", "lectura", "minijuegos", "propio"];
+/** ¿se movió algo de verdad? Se mide contra lo último que se avisó: una aguja que ya casi para cruza el cero muchas veces sin que se vea, y cada cruce volvía a dibujar todo (26 dic) */
+const NADA = 5e-5;
+export const cambioAlgo = (/** @type {Record<string, any>} */ a, /** @type {Record<string, any>} */ b) => {
+  const K = Object.keys(b).filter((k) => k !== "__t"); if (K.length !== Object.keys(a).filter((k) => k !== "__t").length) return true;
+  return K.some((k) => (typeof a[k] === "number" && typeof b[k] === "number" ? !Object.is(a[k], b[k]) && !(Math.abs(a[k] - b[k]) <= NADA) : String(a[k]) !== String(b[k])));
+};
 const LATE_MS = 8000;      // lo que late una señal después del último toque o cambio
 
 /** @param {{ id: string, datos: any, motores?: ((P: any) => any)[] }} o */
@@ -32,7 +38,8 @@ export function crearPieza({ id, datos, motores = [] }) {
   /** @type {any[]} */ let conectores = [];
   const cada = (/** @type {string} */ que, /** @type {any[]} */ ...a) => { for (const c of conectores) c[que]?.(...a); };
   const $ = (/** @type {string} */ x) => /** @type {any} */ (document.getElementById(x));
-  let conCiclo = false, abierta = false, firma = "", pausada = false, vuelta = 0, antes = 0, pulso = 0, movio = 0;
+  /** el estado la última vez que cambió algo @type {Record<string, any>} */ let visto = {};
+  let conCiclo = false, abierta = false, pausada = false, vuelta = 0, antes = 0, pulso = 0, movio = 0;
   const PAUSAS = new Set();                                             // quién pidió la pausa: sigue cuando ya nadie la pide
   const MOMENTOS = datos.momentos || {}, COLA = /** @type {any[]} */ ([]);
 
@@ -73,11 +80,9 @@ export function crearPieza({ id, datos, motores = [] }) {
     /** algo pudo cambiar: se relee el estado y se avisa a quien lo mira, solo si de verdad cambió o si alguien cuenta el tiempo */
     cambio(forzar = false) {
       if (!abierta || pausada) return;
-      const s = P.estado(), f = Object.entries(s).map(([k, v]) => (k === "__t" ? "" : typeof v === "number" ? v.toFixed(4) : String(v))).join("|");
-      const nuevo = forzar || f !== firma;
+      const s = P.estado(), nuevo = forzar || cambioAlgo(visto, s);
       if (!nuevo && !conectores.some((c) => c.urge?.())) return;
-      if (nuevo) movio = performance.now();
-      firma = f;
+      if (nuevo) { movio = performance.now(); visto = { ...s }; }
       for (const l of LECTURAS) {
         const t = llenar((l.textos.find((/** @type {any} */ x) => x.f?.(s)) || l).texto, s);
         for (const e of document.querySelectorAll(`[data-lectura="${l.id}"]`)) if (e.textContent !== t) e.textContent = t;
