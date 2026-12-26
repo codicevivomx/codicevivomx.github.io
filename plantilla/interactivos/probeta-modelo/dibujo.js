@@ -16,7 +16,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   const lienzo = P.$("agua"), marcas = P.$("marcas"), app = P.$("app"), Q = crearCalidad({ alCambiar: () => { agua?.calidad(Q.nivel); ajustar(); } });
   const agua = crearAguaRecipiente(lienzo, { recipiente: RECIPIENTE, figuras, niveles: NIVELES.niveles, nivel: Q.nivel, alListo() { yo.despierta(); }, alFallar() { app.dataset.agua = "lista"; P.$("sin3d").hidden = false; } });
   const quieto = () => document.documentElement.dataset.movimientoReducido === "si" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W = 0, H = 0, k = 40, cam = /** @type {{ x: number, y: number } | null} */ (null), alto = 0, antes = 0, ocupado = 0, desdePaso = 0, reloj = 40, ritmo = 1, listoEn = 0, sucio = true, abierto = false;
+  let W = 0, H = 0, k = 40, cam = /** @type {{ x: number, y: number } | null} */ (null), alto = 0, antes = 0, ocupado = 0, desdePaso = 0, reloj = 40, ritmo = 1, listoEn = 0, sucio = true, abierto = false, tarjeta = 0;
   let hueco = { ox: 0, oy: 0, arriba: 0, abajo: 0 }, burbujas = /** @type {any[]} */ ([]), gotas = /** @type {any[]} */ ([]);
   const olas = /** @type {Record<string, ReturnType<typeof crearOla>>} */ ({}), ola = (id) => (olas[id] ||= crearOla(RECIPIENTE.radio_cm)), tiembla = /** @type {Record<string, number>} */ ({});
 
@@ -28,6 +28,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   // ---- dónde queda cada cosa: el hueco libre entre los textos, y de ahí la cámara
   function medir() {
     W = innerWidth; H = innerHeight; const ancha = W >= 900, d = P.$("dice").getBoundingClientRect(), b = [...P.$("botones").children].filter((x) => !x.hidden).map((x) => x.getBoundingClientRect().top), f = P.$("ficha0").hidden ? 0 : P.$("ficha0").offsetHeight + 10;
+    tarjeta = ancha ? d.right + 30 * e() : 0;                                // hasta dónde llega la tarjeta de la izquierda (su orilla crece 30: ::before)
     hueco = ancha ? { ox: W * 0.595, oy: 0, arriba: 12, abajo: H - 12 - f } : { ox: W / 2, oy: 0, arriba: d.bottom - 10, abajo: Math.min(H - 14, ...b.map((x) => x - 10)) - f }; hueco.oy = (hueco.arriba + hueco.abajo) / 2; P.$("espera").style.bottom = H - hueco.abajo + 8 + "px"; despierta();      // «Preparando el agua» va arriba de los botones y las fichas
   }
   function ajustar() {
@@ -37,7 +38,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   }
   function meta(T, v) {
     const al = hueco.abajo - hueco.arriba, ancho = W >= 900 ? W * 0.55 : W, dos = T.length > 1, junto = dos && v.cerca, marca = dos && !junto && ligaDe(T[1].id) !== null, cabe = marca ? (W - hueco.ox - 72 * e()) / 3.45 : 1e3;
-    if (v.mira) { const [a, b] = v.mira; return { x: dos ? SEPARA / 2 - 0.02 : v.sirve === "vaso" ? 1.7 : 0.3, k: Math.min(al / (b - a), ancho / (dos ? 7.9 : v.sirve === "vaso" ? 11.4 : 5.4)), y: (a + b) / 2 }; }      // el paso dice de qué altura a qué altura se ve
+    if (v.mira) { const [a, b] = v.mira; return { x: dos ? SEPARA / 2 - 0.02 : v.sirve === "vaso" ? 1.7 : 0.3, k: Math.min(al / (b - a), dos ? (W >= 900 ? (2 * (hueco.ox - tarjeta)) / 7.3 : W / 7.9) : ancho / (v.sirve === "vaso" ? 11.4 : 5.4)), y: (a + b) / 2 }; }      // el paso dice de qué altura a qué altura se ve
     // de lejos cabe todo: desde lo más bajo que ya está metido hasta la punta de lo que cuelga
     const cuelgan = T.filter((t) => !t.c.dentro), techo = dos ? ALTO0 + Math.max(...(cuelgan.length ? cuelgan : T).map((t) => t.c.arriba_cm)) + 0.7 : 27, piso = dos ? Math.min(7.2, Math.min(...T.map((t) => t.c.con.agua_mL)) * CM_POR_ML - 2.2, ...T.filter((t) => t.c.dentro).map((t) => t.c.y + t.c.abajo_cm - 0.5)) : 7.2;
     const lejos = { k: Math.min(al / (techo - piso), ancho / (dos ? 8.4 : 5.4), cabe), y: (techo + piso) / 2 }, cerca = junto ? { k: Math.min(al / 11.6, ancho / 7.9), y: 10.05 } : { k: Math.min(al / 9.4, ancho / (dos ? 7.9 : 6.2), cabe), y: 11.1 };

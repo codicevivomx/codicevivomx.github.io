@@ -14,9 +14,10 @@ function baja(/** @type {string} */ id, /** @type {string} */ escena, /** @type 
   let brinco = 0, antes = h.COSAS[id].mL; for (let i = 0; i < 700; i++) { h.empujar("hilo_" + id, -cm); h.paso(16); P.motores.Ollin.paso(16); brinco = Math.max(brinco, Math.abs(h.COSAS[id].mL - antes)); antes = h.COSAS[id].mL; }
   return { s: { ...P.motores.Ollin.estado(), ...h.estado() }, avisos, brinco, problemas: P.problemas };
 }
-for (const [id, escena, nivel] of [["t1", "una", 59], ["t2", "dos", 53.98], ["t3", "oro", 52.11], ["t4", "oro", 58.07]]) {
+for (const [id, escena, nivel] of [["t1", "una", 59], ["t2", "dos", 53.98], ["t3", "oro", 52.11], ["t4", "oro", 58.07], ["t6", "llave", 53], ["t7", "monedas", 50.98], ["t8", "monedas", 52.13]]) {
   const r = baja(/** @type {string} */ (id), /** @type {string} */ (escena), 0.08), s = r.s;
   anota(!r.problemas.length && Math.abs(s["nivel_" + id] - Number(nivel)) < 0.15 && s["cubierto_" + id] && s["calmado_" + id], `${id}: el agua queda en ${s["nivel_" + id].toFixed(2)}, cubierto y quieto`);
+  const cosa = D.mesa.cosas.find((/** @type {any} */ c) => c.id === id), base = D.mesa.mano.find((/** @type {any} */ m) => m.cosa === id).pon.base_cm; anota(base === `hilo_${id} - ${-cosa.abajo_cm}`, `${id}: a Ollin se le dice la misma punta que se dibuja (${base})`);
   // lo más que puede subir en un cuadro si el objeto baja 0.08 cm: donde más llena el tubo (área del tubo A, del objeto a): 0.08 · A · a / (A − a)
   const con = D.mesa.cosas.find((/** @type {any} */ c) => c.id === id).con, A = Math.PI * con.radio_cm ** 2, a = Math.max(...con.perfil.slice(1).map((/** @type {number[]} */ q, /** @type {number} */ i) => (q[1] - con.perfil[i][1]) / (q[0] - con.perfil[i][0]))), tope = 0.08 * A * a / (A - a);
   anota(r.brinco <= tope * 1.1, `${id}: el agua sube sin brincos (${r.brinco.toFixed(2)} mL de un cuadro a otro; su forma permite ${tope.toFixed(2)})`);

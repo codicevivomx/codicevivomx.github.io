@@ -445,19 +445,19 @@
       {
         "cosa": "t6",
         "pon": {
-          "base_cm": "hilo_t6 - 1"
+          "base_cm": "hilo_t6 - 2.56"
         }
       },
       {
         "cosa": "t7",
         "pon": {
-          "base_cm": "hilo_t7 - 1"
+          "base_cm": "hilo_t7 - 1.08"
         }
       },
       {
         "cosa": "t8",
         "pon": {
-          "base_cm": "hilo_t8 - 1"
+          "base_cm": "hilo_t8 - 1.08"
         }
       }
     ],
