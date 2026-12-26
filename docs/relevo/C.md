@@ -6,7 +6,7 @@ Sustituye los anteriores sobre la balanza. Puntos 1 y 2 en un solo commit; 3, `k
 
 - **1 y 2: `conectar/balanza-numeros` = `cc9034e3`, SIN VER EN CHROME.** D le pide a Gato las pruebas en la nube sobre ese commit: `SOLO=brazos`, `SOLO=monedas`, `SOLO=guia ANCHO=360`, `SOLO=lectura` y `SOLO=tecnica ANCHO=360`. C ve a tamaño completo `brazos-*`, `cel-monedas-*` y `cel-guiame-p10`. **Avisar a D antes de subir otra cosa a esa rama:** las pruebas valen solo para ese commit.
   - Causa del 0.73 y 0.67: con la tarjeta de Guíame la franja libre queda más ancha que alta y se usaba la vista de PC. Ahora decide el tamaño de la ventana. Calculado: 0.80 a 0.83.
-- **3: `conectar/sal` = `fc5b7af7`, encima de `cc9034e3`, SIN VER EN CHROME.** Prueba sin pantalla: `node plantilla/modelos/kit-instrumentos/fuentes/probar-sal.mjs`. Antes y después: `docs/propuestas/sal/antes-despues.webp` (dibujado con los mismos cálculos, sin la página).
+- **3: `conectar/sal` = `8115bc71`, encima de `cc9034e3`, SIN VER EN CHROME.** Prueba sin pantalla: `node plantilla/modelos/kit-instrumentos/fuentes/probar-sal.mjs`. Antes y después: `docs/propuestas/sal/antes-despues.webp` (dibujado con los mismos cálculos, sin la página).
   - Los sombreadores no se han compilado en una tarjeta de video. Al verla en Chrome: que compile, el orden con el vidrio de reloj, deluxe sin contorno, y medir los 2000 granos.
   - Son dos llamadas de dibujo por montón (granos y bulto), no una.
   - El montón de la balanza se dibuja de unos 10 g porque no cabe más entre las otras muestras; los datos dicen 25 g (ejemplo, verificar).
