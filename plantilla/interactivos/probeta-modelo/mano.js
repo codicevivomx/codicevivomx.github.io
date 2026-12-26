@@ -14,9 +14,10 @@ export const conMano = () => (/** @type {any} */ P) => {
   /** un dedo sobre una zona. mueve(dx, dy) en píxeles desde el último aviso; un toque que casi no se mueve también se avisa */
   function arrastra(el, { toma, mueve, suelta, toca }) {
     let d = null;
-    el.addEventListener("pointerdown", (e) => { if (d) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp }; try { el.setPointerCapture(e.pointerId); } catch { /* sin captura: igual sirve */ } toma?.(e); V().despierta(); });
-    el.addEventListener("pointermove", (e) => { if (!d || d.id !== e.pointerId) return; mueve?.(e.clientX - d.x, e.clientY - d.y); d.x = e.clientX; d.y = e.clientY; V().despierta(); });
-    const fin = (e) => { if (!d || (e.pointerId !== undefined && d.id !== e.pointerId)) return; const q = d; d = null; const corto = Math.hypot(q.x - q.x0, q.y - q.y0) < 7 && e.timeStamp - q.t < 800; if (corto && e.type === "pointerup") toca?.(q.x, q.y); suelta?.(corto); };
+    el.addEventListener("pointerdown", (e) => { if (d) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, lejos: 0, t: e.timeStamp }; try { el.setPointerCapture(e.pointerId); } catch { /* sin captura: igual sirve */ } toma?.(e); V().despierta(); });
+    el.addEventListener("pointermove", (e) => { if (!d || d.id !== e.pointerId) return; d.lejos = Math.max(d.lejos, Math.hypot(e.clientX - d.x0, e.clientY - d.y0)); mueve?.(e.clientX - d.x, e.clientY - d.y); d.x = e.clientX; d.y = e.clientY; V().despierta(); });
+    const fin = (e) => { if (!d || (e.pointerId !== undefined && d.id !== e.pointerId)) return; const q = d; d = null; const corto = q.lejos < (e.timeStamp - q.t < 800 ? 7 : 3);      // un toque es no haberse movido, dure lo que dure
+      if (corto && e.type === "pointerup") toca?.(q.x, q.y); suelta?.(corto); };
     for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(t, fin); addEventListener("blur", fin);
   }
   /** un toque sobre la probeta: qué hay ahí */
