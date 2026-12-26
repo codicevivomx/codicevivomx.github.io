@@ -4,19 +4,23 @@
 //   node medir-cosas.mjs --escribir  lo pone en probeta-modelo.json
 // Las figuras están escritas dos veces: aquí y en el dibujo (GLSL). Si cambias una, cambia la otra y vuelve a medir.
 import { readFileSync, writeFileSync } from "node:fs";
-import { CRISTALES, filas } from "../../../interactivos/probeta-modelo/figuras.js";
+import { CRISTALES, filas, GRUESA } from "../../../interactivos/probeta-modelo/figuras.js";
 const PIRITA = CRISTALES.map((c) => ({ c, R: filas(c) }));
 const fr = (x) => x - Math.floor(x), mix = (a, b, t) => a + (b - a) * t, L = Math.hypot, lim = (v, a, b) => Math.min(b, Math.max(a, v));
 const hash = (x, y, z) => { x = fr(x * .3183099 + .1) * 17; y = fr(y * .3183099 + .1) * 17; z = fr(z * .3183099 + .1) * 17; return fr(x * y * z * (x + y + z)); };
 const ruido = (x, y, z) => { const i = [x, y, z].map(Math.floor), f = [x - i[0], y - i[1], z - i[2]].map((v) => v * v * (3 - 2 * v)), h = (a, b, c) => hash(i[0] + a, i[1] + b, i[2] + c); return mix(mix(mix(h(0, 0, 0), h(1, 0, 0), f[0]), mix(h(0, 1, 0), h(1, 1, 0), f[0]), f[1]), mix(mix(h(0, 0, 1), h(1, 0, 1), f[0]), mix(h(0, 1, 1), h(1, 1, 1), f[0]), f[1]), f[2]); };
 const fbm = (x, y, z) => .5 * ruido(x, y, z) + .25 * ruido(x * 2.03 + 3, y * 2.03 + 3, z * 2.03 + 3) + .125 * ruido(x * 4.1 + 7, y * 4.1 + 7, z * 4.1 + 7) + .0625 * ruido(x * 8.2 + 1, y * 8.2 + 1, z * 8.2 + 1);
 const nn = L(.62, .30, .72), N = [.62 / nn, .30 / nn, .72 / nn], smin = (a, b, k) => { const h = lim(.5 + .5 * (b - a) / k, 0, 1); return mix(b, a, h) - k * h * (1 - h); };
+const caja = (/** @type {number[]} */ p, /** @type {number[]} */ b) => Math.max(...p.map((v, i) => Math.abs(v) - b[i]));
+const moneda = (/** @type {number} */ g) => (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const u = .891 * x - .454 * z, w = .454 * x + .891 * z, r = L(u, y); return Math.max(r - 1.10, Math.abs(w) - g, -Math.max(Math.abs(r - .66) - .27, g - .035 - Math.abs(w))); };
 /** @type {Record<string, (x: number, y: number, z: number) => number>} */
 export const FIGURAS = {
   piedra(x, y, z) { const r = [1.11, 2.02, 1.0], k0 = L(x / r[0], y / r[1], z / r[2]), k1 = L(x / r[0] ** 2, y / r[1] ** 2, z / r[2] ** 2); let d = k0 * (k0 - 1) / k1; d -= .34 * (fbm(x * .85 + 4, y * .85 + 4, z * .85 + 4) - .47) + .05 * (fbm(x * 3.1 + 2, y * 3.1 + 2, z * 3.1 + 2) - .47); const cara = x * N[0] + y * N[1] + z * N[2] - .955, h = lim(.5 + .5 * (d - cara) / .45, 0, 1); return mix(cara, d, h) + .45 * h * (1 - h); },
   tornillo(x, y, z) { const qx = Math.abs(x), qz = Math.abs(z), cab = Math.max(Math.max(Math.max(qx * .866025 + qz * .5, qz) - .8, Math.abs(y - 2.3) - .28), L(x, y - 1.65, z) - 1.12), ro = y < 1.1 ? .035 * Math.abs(fr(y / .15 + Math.atan2(z, x) / 6.28318) * 2 - 1) : 0; return Math.min(cab, Math.max(Math.max(L(x, z) - .46 + ro, Math.abs(y + .28) - 2.3), (L(x, z) - y - 2.86) * .7)); },
   pirita(x, y, z) { return Math.min(...PIRITA.map(({ c, R }) => { const v = [x - c[0], y - c[1], z - c[2]]; return Math.max(...[0, 1, 2].map((i) => Math.abs(R[0][i] * v[0] + R[1][i] * v[1] + R[2][i] * v[2]))) - c[3]; })); },
   oro(x, y, z) { return smin(smin(L(x + .095, y + .50, z) - .645, L(x - .26, y - .21, z - .12) - .562, .355), L(x + .237, y - .65, z + .12) - .396, .31); },
+  llave(x, y, z) { const r = L(x, z); return Math.min(L(L(x, y - 1.75) - .72, z) - .27, Math.max(r - .399, Math.abs(y + .75) - 1.8), Math.max(r - .52, Math.abs(y - .82) - .1), Math.max(caja([x - .62, y + 2.05, z], [.42, .42, .15]), -caja([x - .76, y + 2.05, z], [.34, .09, .3]))); },
+  moneda_oro: moneda(GRUESA[0]), moneda_cobre: moneda(GRUESA[1]),
 };
 const P = .04, mide = (/** @type {(x: number, y: number, z: number) => number} */ f) => {
   const capas = []; let R = 0;

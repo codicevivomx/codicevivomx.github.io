@@ -16,17 +16,26 @@ const n = CRISTALES.length, f = (/** @type {number} */ v) => v.toFixed(4);
 const CRISTALES_GLSL = `const vec4 CP[${n}] = vec4[${n}](${CRISTALES.map((c) => `vec4(${c.slice(0, 4).map(f)})`)});
 const mat3 CM[${n}] = mat3[${n}](${CRISTALES.map((c) => `mat3(${filas(c).flat().map(f)})`)});`;
 
+/** medio grueso de la moneda de oro y de la de cobre, en cm: con él ocupan 0.98 y 2.13 mL */
+export const GRUESA = [0.151, 0.3];
 /** el número con que cada figura llega al dibujo */
-export const FIGURA = { nada: 0, piedra: 1, tornillo: 2, pirita: 3, oro: 4 };
+export const FIGURA = { nada: 0, piedra: 1, tornillo: 2, pirita: 3, oro: 4, llave: 5, moneda_oro: 6, moneda_cobre: 7 };
 
 const forma = /* glsl */`
-float hilo(vec3 p, float desde) { return max(length(p.xz) - .022, desde - p.y); }
+float grueso() { return max(.022, uEsc * .65); }      // con pocos puntos el hilo quedaba más delgado que uno y se cortaba
+float hilo(vec3 p, float desde) { return max(length(p.xz) - grueso(), desde - p.y); }
 #if DORADAS == 0
 float piedra(vec3 p) { vec3 r = vec3(1.11, 2.02, 1.0); float k0 = length(p / r), k1 = length(p / (r * r)); float d = k0 * (k0 - 1.) / k1; d -= .34 * (fbm(p * .85 + 4.) - .47) + .05 * (fbm(p * 3.1 + 2.) - .47) + .012 * (ruido(p * 17.) - .5); float cara = dot(p, normalize(vec3(.62, .30, .72))) - .955; float h = clamp(.5 + .5 * (d - cara) / .45, 0., 1.); return (mix(cara, d, h) + .45 * h * (1. - h)) * .72; }
 float hexagono(vec3 p, float r, float h) { vec2 q = abs(p.xz); float d = max(q.x * .866025 + q.y * .5, q.y) - r; return max(d, abs(p.y) - h); }
 float tornillo(vec3 p) { float cab = max(hexagono(p - vec3(0., 2.30, 0.), .80, .28), length(p - vec3(0., 1.65, 0.)) - 1.12);
   float rosca = p.y < 1.1 ? .035 * abs(fract(p.y / .15 + atan(p.z, p.x) / 6.28318) * 2. - 1.) : 0.;
   float cuerpo = max(length(p.xz) - .46 + rosca, abs(p.y + .28) - 2.30); cuerpo = max(cuerpo, (length(p.xz) - p.y - 2.86) * .7); return min(cab, cuerpo) * .8; }
+#elif DORADAS == 2
+float caja(vec3 p, vec3 b) { vec3 q = abs(p) - b; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.); }
+float llave(vec3 p) { float aro = length(vec2(length(p.xy - vec2(0., 1.75)) - .72, p.z)) - .27, r = length(p.xz), tubo = max(r - .399, abs(p.y + .75) - 1.8), collar = max(r - .52, abs(p.y - .82) - .1), paleta = max(caja(p - vec3(.62, -2.05, 0.), vec3(.42, .42, .15)), -caja(p - vec3(.76, -2.05, 0.), vec3(.34, .09, .3)));
+  return min(min(aro, tubo), min(collar, paleta)) * .9; }
+// las dos monedas miden lo mismo de ancho y traen el mismo dibujo; la de cobre es más gruesa. Van un poco de lado, para que se note
+float moneda(vec3 p, float g) { p.xz = mat2(.891, .454, -.454, .891) * p.xz; float r = length(p.xy); vec2 q = vec2(r - 1.10, abs(p.z) - g); float d = min(max(q.x, q.y), 0.) + length(max(q, 0.)); return max(d, -max(abs(r - .66) - .27, g - .035 - abs(p.z))) * .9; }
 #else
 ${CRISTALES_GLSL}
 vec3 enCristal(vec3 p, int i) { return CM[i] * (p - CP[i].xyz); }
@@ -36,9 +45,11 @@ float pirita(vec3 p) { float lejos = max(length(p.xz) - 1.12, abs(p.y - .34) - 2
 float junta(float a, float b, float k) { float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
 float oro(vec3 p) { return junta(junta(length(p - vec3(-.095, -.50, 0.)) - .645, length(p - vec3(.26, .21, .12)) - .562, .355), length(p - vec3(-.237, .65, -.12)) - .396, .31); }
 #endif
-float soga(int tipo) { return tipo == 1 ? 1.9 : tipo == 2 ? 2.5 : tipo == 3 ? 2.4 : .95; }         // desde qué altura del objeto sale el hilo
+float soga(int tipo) { return tipo == 1 ? 1.9 : tipo == 2 ? 2.5 : tipo == 3 ? 2.4 : tipo == 5 ? 2.6 : tipo > 5 ? 1.02 : .95; }         // desde qué altura del objeto sale el hilo
 #if DORADAS == 0
 float solido(vec3 p, int tipo) { return min(tipo == 1 ? piedra(p) : tornillo(p), hilo(p, soga(tipo))); }
+#elif DORADAS == 2
+float solido(vec3 p, int tipo) { return min(tipo == 5 ? llave(p) : moneda(p, tipo == 6 ? GRUESA.x : GRUESA.y), hilo(p, soga(tipo))); }
 #else
 float solido(vec3 p, int tipo) { return min(tipo == 3 ? pirita(p) : oro(p), hilo(p, soga(tipo))); }
 #endif
@@ -46,7 +57,7 @@ float solido(vec3 p, int tipo) { return min(tipo == 3 ? pirita(p) : oro(p), hilo
 const color = /* glsl */`
 vec3 pinta(vec3 pm, vec3 d, int k, int tipo) {
   vec3 p = aSolido(pm, k), n = vec3(0., 1., 0.), c; float hundido = smoothstep(.02, -.05, pm.y - alto(pm.xz, k)), mojado = max(hundido, smoothstep(-.1, .5, uTubo[k].y - pm.y + .9) * step(uTubo[k].w, uTubo[k].y));
-  bool cuerda = p.y > soga(tipo) && length(p.xz) < .05; if (tipo != 3 || cuerda) n = normalS(p, tipo);      // la pirita saca la suya de la cara del cristal
+  bool cuerda = p.y > soga(tipo) && length(p.xz) < grueso() + .028; if (tipo != 3 || cuerda) n = normalS(p, tipo);      // la pirita saca la suya de la cara del cristal
   vec3 L1 = normalize(vec3(-.75, .45, .55)), L2 = normalize(vec3(.9, .15, .25)); float d1 = max(0., dot(n, L1)), d2 = max(0., dot(n, L2)), arriba = .5 + .5 * n.y, red = causticas(pm) * hundido;
   vec3 luz = vec3(.72, .92, 1.05) * d1 * 1.25 + vec3(1., .62, .34) * d2 * .55 + vec3(.10, .15, .22) * arriba + vec3(.035) + vec3(.55, .85, 1.) * red * (.25 + .75 * arriba) * .9;
   if (cuerda) c = vec3(.62, .55, .42) * luz * (.7 + .3 * sin((p.y * 40.) + atan(p.z, p.x) * 2.));
@@ -59,6 +70,8 @@ vec3 pinta(vec3 pm, vec3 d, int k, int tipo) {
     vec3 tinte = vec3(.93, .94, .95), base = luz * .30; float surco = 1., ancho = 40.;
 #if DORADAS == 0
     surco = p.y < 1.1 && p.y > -2.5 ? mix(.42, 1., smoothstep(.424, .456, length(p.xz))) : 1.;
+#elif DORADAS == 2
+    tinte = tipo == 5 ? vec3(.86, .74, .52) : vec3(1., .67, .20); ancho = 24.;                          // la llave, de latón; las monedas, doradas las dos
 #else
     if (tipo == 4) {                                                                            // oro nativo: amarillo encendido, abollado y pulido por el río
       vec3 e = vec3(ruido(p * 3.6), ruido(p * 3.6 + 7.), ruido(p * 3.6 + 13.)) - .5, f = vec3(ruido(p * 15.), ruido(p * 15. + 5.), ruido(p * 15. + 9.)) - .5; n = normalize(n + .45 * e + .10 * f); tinte = vec3(1., .60, .13); ancho = 5.; surco = .72 + .28 * smoothstep(-.35, .15, e.x + e.y); }
@@ -74,11 +87,12 @@ vec3 pinta(vec3 pm, vec3 d, int k, int tipo) {
       float orilla = a.x + a.y + a.z - max(a.x, max(a.y, a.z)) - min(a.x, min(a.y, a.z));
       surco = mix(1., 1.6, smoothstep(.955, .995, orilla)) * mix(.30, 1., smoothstep(0., .20, c2)); }
 #endif
-    vec3 r = reflect(d, n), amb = vec3(.030, .036, .046) + vec3(.16, .19, .23) * smoothstep(-.35, .9, r.y); vec3 reflejo = cuarto(p, r); if (tipo > 2) { reflejo = mix(reflejo, vec3(dot(reflejo, vec3(.4, .4, .2))), .7); if (tipo == 4) base = amb * 2.1; }
+    vec3 r = reflect(d, n), amb = vec3(.030, .036, .046) + vec3(.16, .19, .23) * smoothstep(-.35, .9, r.y); vec3 reflejo = cuarto(p, r); if (tipo > 2) { reflejo = mix(reflejo, vec3(dot(reflejo, vec3(.4, .4, .2))), .7); if (tipo > 3) base = amb * 2.1; }
     c = tinte * (reflejo * 1.35 + base + vec3(1., .97, .90) * pow(max(0., dot(r, L1)), ancho) * (tipo == 2 ? .8 : 1.05) + vec3(1., .80, .58) * pow(max(0., dot(r, L2)), ancho) * (tipo == 2 ? 0. : .55) + vec3(.55, .85, 1.) * red * .22) * surco; }
   return c;
 }
 
 `;
 // dos juegos, cada uno con lo suyo: la primera escena solo espera a la piedra y al tornillo; la pirita y el oro se preparan mientras el alumno juega
-export const figuras = [{ tipos: [FIGURA.piedra, FIGURA.tornillo], forma: "#define DORADAS 0\n" + forma, color }, { tipos: [FIGURA.pirita, FIGURA.oro], forma: "#define DORADAS 1\n" + forma, color }];
+export const figuras = [{ tipos: [FIGURA.piedra, FIGURA.tornillo], forma: "#define DORADAS 0\n" + forma, color }, { tipos: [FIGURA.pirita, FIGURA.oro], forma: "#define DORADAS 1\n" + forma, color },
+  { tipos: [FIGURA.llave, FIGURA.moneda_oro, FIGURA.moneda_cobre], forma: `#define DORADAS 2\nconst vec2 GRUESA = vec2(${GRUESA.map(f)});\n` + forma, color }];

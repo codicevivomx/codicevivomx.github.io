@@ -104,7 +104,7 @@ float pega(vec3 o, vec3 d, float r, float s, float t, float hasta, float lejano)
 vec3 mira(vec3 o, vec3 d) {
   vec3 suma = vec3(0.), paso = vec3(1.), ox = vec3(0.); int k = -1, tipo = 0; float t1 = 0., t2 = 0.; bool arriba = false; float recorrido = 0.; bool directo = true, dado = false, agua = false;
   for (int i = uCero; i < uTubos; i++) if (k < 0) {
-    vec3 a = o - vec3(uTubo[i].x, 0., 0.); vec2 c = cilindro(a, d, RO), g = cilindro(a, d, RO + PICO + .02); float y = a.y + d.y * g.x; bool b = PICO > 0. && g.x > 0. && y > BOCA - 2.2 && y < BOCA;
+    vec3 a = o - vec3(uTubo[i].x, 0., 0.); vec2 c = cilindro(a, d, RO), g = cilindro(a, d, RO + PICO + .02); float y = a.y + d.y * g.x, z = a.y + d.y * g.y; bool b = PICO > 0. && g.x > 0. && max(y, z) > BOCA - 2.2 && min(y, z) < BOCA;      // y: donde el rayo entra, z: donde sale. Mirando desde arriba entra por encima de la boca y baja: sin z faltaba la orilla de atrás y quedaban picos
     float h = c.x; if (b) h = pega(a, d, RO, 1., g.x, g.y, 1e3); if (h > 0.) { k = i; t1 = h; t2 = c.y; arriba = b; } }
   if (k >= 0) {
     ox = vec3(uTubo[k].x, 0., 0.); o -= ox; tipo = int(uTubo[k].z + .5);
@@ -135,7 +135,8 @@ vec3 mira(vec3 o, vec3 d) {
         if (agua) recorrido += corte;
         p = o + d * corte;
         if (!cruza) { o = p; break; }
-        suma += paso * vec3(.16, .40, .52) * (.35 + .65 * smoothstep(.35, 1., length(p.xz) / RI)) * (1. - .8 * abs(d.y));       // la superficie recoge la luz del cuarto, más en la orilla
+        float luce = (.35 + .65 * smoothstep(.35, 1., length(p.xz) / RI)) * (1. - .8 * abs(d.y)); if (MENISCO.x > .15) luce = mix(1.5 * exp(-p.z * p.z / .16), luce, smoothstep(.05, .22, abs(d.y)));      // al ras, la luz marca el filo de la curva; si no, se veía una franja plana
+        suma += paso * vec3(.16, .40, .52) * luce;       // la superficie recoge la luz del cuarto, más en la orilla
         vec2 e = vec2(.01, 0.); vec3 ns = normalize(vec3(alto(p.xz - e.xy, k) - alto(p.xz + e.xy, k), .02, alto(p.xz - e.yx, k) - alto(p.xz + e.yx, k))); if (dot(ns, d) > 0.) ns = -ns;
         float n1 = agua ? N_A : 1., n2 = agua ? 1. : N_A; vec3 r = refract(d, ns, n1 / n2), rr = reflect(d, ns);
         if (r == vec3(0.)) d = rr;                                                                   // por dentro, la superficie es un espejo

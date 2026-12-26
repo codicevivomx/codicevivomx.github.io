@@ -3,7 +3,7 @@
 // que mueve el alumno) y al soltarlo queda dicha. La marca se queda en el mundo y al final se compara sola.
 // Un paso: titulo, texto y «textos» según lo que pasa · se_cumple + reposo_ms, o boton · al_empezar {variable: valor} · al_<momento> {…} ·
 //   "no": [{ si, texto }] al tocar el botón, lo que todavía falta: se dice y no se avanza · opciones + correcta + pista: una pregunta corta ·
-//   al_empezar { x: "=y" } copia lo que vale y en ese momento · sirve "vaso" o "gotero" · mira [de, a] en cm ·
+//   al_empezar { x: "=y" } copia lo que vale y en ese momento · sirve "vaso" o "gotero" · mira [de, a] en cm · baja [tubos] lo que se mete solo, despacio ·
 //   jala [tubos] lo que se puede mover · flecha tubo · ojo · cerca · medida [tubos] · distancia tubo · antes · fichas · elige · calma
 import { compilar } from "../kit/condicion.js";
 import { crearTlamatini } from "../kit/guiame.js";
@@ -27,7 +27,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
   /** hasta dónde se puede mover cada objeto: colgado si no es su turno; ya metido, no vuelve a salir (el agua se queda donde se va a leer) */
   function topes(s) {
     const O = P.motores.hilos;
-    for (const c of O.visibles()) { const jala = actual().v.jala?.includes(c.id); if (s["cubierto_" + c.id]) O.limites("hilo_" + c.id, abajo(c), c.mL * CM - c.arriba_cm - 0.2); else O.limites("hilo_" + c.id, ...(jala ? [abajo(c), LIBRE[1]] : QUIETO)); }
+    for (const c of O.visibles()) { const jala = actual().v.jala?.includes(c.id) || actual().v.baja?.includes(c.id); if (s["cubierto_" + c.id]) O.limites("hilo_" + c.id, abajo(c), c.mL * CM - c.arriba_cm - 0.2); else O.limites("hilo_" + c.id, ...(jala ? [abajo(c), LIBRE[1]] : QUIETO)); }
   }
   function escribir(s) {
     if (falta && falta.agua !== undefined && Math.abs(falta.agua - s.agua) > 0.25) falta = null;      // ya movió el agua: el aviso de lo que faltaba se va
@@ -43,12 +43,12 @@ export const conPractica = () => (/** @type {any} */ P) => {
     v.opciones.forEach((t, k) => { const b = document.createElement("button"); b.type = "button"; b.className = "opcion"; b.textContent = t; b.disabled = !!falta?.no?.includes(k); b.addEventListener("click", () => { if (k === v.correcta) { dijo = k; falta = null; } else falta = { titulo: v.titulo, texto: v.pistas[k], no: [...(falta?.no || []), k] }; P.motores.Caquiztli.S.suena(k === v.correcta ? "ojos.encajan" : "vidrio.toca", { fuerza: 0.5 }); escribir(P.estado()); (caja.querySelector("button:not([hidden]):not(:disabled)"))?.focus({ preventScroll: true }); }); caja.append(b); });
   }
   function entra(n) {
-    i = n; desde = 0; falta = null; dijo = -1; const { v, motor } = actual(); if (v.al_empezar?.agua !== undefined) P.motores.vierte.lleno(); pon(v.al_empezar); const s = P.estado();
+    i = n; desde = 0; falta = null; dijo = -1; const { v, motor } = actual(); if (v.al_empezar?.agua !== undefined) P.motores.vierte.lleno(); pon(v.al_empezar); for (const id of v.baja || []) { P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.poner("hilo_" + id, 17.5, "reinicio"); } const s = P.estado();
     if (motor.tlamatini === "compara") motor.hecho(s);                    // aquí se compara, y una sola vez
     topes(s); escribir(s); P.motores.Tlahcuilo.entra?.();
   }
   const sigue = () => { hechos.add(actual().id); if (actual().id === "lee_t1") leido = true; if (i < LISTA.length - 1) entra(i + 1); };
-  function reiniciar() { hechos.clear(); T.olvidar(); huboCalma = leido = guardado = false; i = 0; for (const id of ["t1", "t2", "t3", "t4"]) P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.reiniciar(); entra(0); }
+  function reiniciar() { hechos.clear(); T.olvidar(); huboCalma = leido = guardado = false; i = 0; for (const id of Object.keys(P.motores.hilos.COSAS)) P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.reiniciar(); entra(0); }
 
   async function guardar() {
     const s = P.estado(), r = (id) => T.resultado(id), n = (x) => String(Math.round(x)), creia = (id) => `${n(s["liga_" + id])} (${distancia(s["liga_" + id], s["nivel_" + id])})`;
@@ -73,6 +73,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
         huboCalma = true; app.dataset.calma = "si"; setTimeout(() => { delete app.dataset.calma; }, CALMA_MS);
       }
     },
+    paso(ms) { const s = P.estado(); for (const id of actual().v.baja || []) if (!s["cubierto_" + id]) P.motores.hilos.empujar("hilo_" + id, -Math.min(ms, 50) * 0.008); else P.motores.hilos.soltar("hilo_" + id); },
     evaluar(s) {
       const { v } = actual(); topes(s); escribir(s);
       if (!v.f) return;

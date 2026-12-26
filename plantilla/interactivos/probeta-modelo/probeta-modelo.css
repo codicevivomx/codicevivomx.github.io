@@ -2,7 +2,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; }
 #app { position: fixed; inset: 0; font-family: Inter, system-ui, sans-serif; color: #f4f8ff; -webkit-user-select: none; user-select: none; touch-action: none; }
-#agua, #marcas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#agua, #traste, #marcas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #marcas { pointer-events: none; }
 /* mientras la tarjeta prepara el dibujo: el texto, la escala y la liga ya sirven, sobre una probeta de líneas; el agua entra suave */
 #agua { transition: opacity .6s; }
@@ -28,12 +28,11 @@ html[data-movimiento-reducido="si"] #marcas .flecha { animation: none; }
 #marcas .cuanto { fill: #c9f4ff; }
 #marcas .ojo { fill: #7fe3ff; } #marcas .ojo.ras { fill: #5fe3ab; } #marcas .mira.ras { stroke: #5fe3ab; }
 #marcas .parpado { stroke: #0d1015; stroke-width: 2.2; fill: #fff; } #marcas .pupila { fill: #0d1015; }
-#marcas .gota { fill: #c4ecff; opacity: .85; }
-/* el vaso y el gotero: vidrio con su luz, del mismo color que el de la probeta */
-#marcas .chorro { fill: #7cc9ef; opacity: .72; } #marcas .brillo { stroke: #f2fbff; opacity: .5; }
-#marcas .vaso-fondo { fill: #9fd0ee; opacity: .1; } #marcas .vaso-agua { fill: #2f8fc4; opacity: .62; } #marcas .vaso-nivel { stroke: #b9ecff; } #marcas .vaso-vidrio { stroke: #a9cfe6; opacity: .85; } #marcas .vaso-raya { stroke: #e6f4fd; opacity: .8; }
-#marcas .vaso-boca { fill: #bfe2f7; fill-opacity: .12; stroke: #d3ecfa; }
-#marcas .gotero-agua { fill: #58b6e6; opacity: .8; } #marcas .gotero-vidrio { stroke: #d3ecfa; opacity: .9; }
+#marcas .gota { opacity: .92; }
+/* el vaso, el gotero y el chorro van detrás de la escala. Su vidrio es una foto (vierte.js) */
+#traste { pointer-events: none; }
+#traste .chorro { fill: #6fbfe0; fill-opacity: .5; stroke: #c9efff; stroke-opacity: .75; stroke-linejoin: round; } #traste .chorro-filo { fill: none; stroke: #f4fcff; opacity: .55; stroke-linecap: round; }
+#traste .nivel { fill-opacity: .85; stroke: #c9f1ff; stroke-width: 1; stroke-opacity: .8; }
 .agarre { position: absolute; left: 0; top: 0; touch-action: none; cursor: grab; border-radius: 24px; }
 .agarre:active { cursor: grabbing; }
 .agarre:focus { outline: none; }
@@ -75,6 +74,7 @@ html[data-movimiento-reducido="si"] #marcas .flecha { animation: none; }
 
 @media (min-width: 900px) {
   #dice { right: auto; top: 50%; left: 5vw; width: 31vw; padding: 0; transform: translateY(calc(-50% - 40px * var(--e))); background: none; }
+  #app:has(.opcion) #dice { top: 34%; }      /* deja lugar a las tres respuestas */
   #dice::before { content: ""; position: absolute; z-index: -1; inset: calc(-30px * var(--e)); border-radius: calc(26px * var(--e)); background: #0a1220e8; }
   #titulo { font-size: calc(36px * var(--e)); }
   #texto { font-size: calc(19px * var(--e)); margin-top: var(--s3); }

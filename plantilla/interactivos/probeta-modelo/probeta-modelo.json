@@ -99,6 +99,30 @@
       "min": 0,
       "max": 100,
       "inicial": 0
+    },
+    {
+      "id": "hilo_t6",
+      "nombre": "Altura de la llave",
+      "unidad": "cm",
+      "min": 6.6,
+      "max": 25.15,
+      "inicial": 24.75
+    },
+    {
+      "id": "hilo_t7",
+      "nombre": "Altura de la moneda de oro",
+      "unidad": "cm",
+      "min": 6.6,
+      "max": 25.15,
+      "inicial": 24.75
+    },
+    {
+      "id": "hilo_t8",
+      "nombre": "Altura de la moneda de cobre",
+      "unidad": "cm",
+      "min": 6.6,
+      "max": 25.15,
+      "inicial": 24.75
     }
   ],
   "derivadas": [
@@ -135,6 +159,13 @@
     ],
     "vierte": [
       "t5"
+    ],
+    "llave": [
+      "t6"
+    ],
+    "monedas": [
+      "t7",
+      "t8"
     ]
   },
   "mesa": {
@@ -282,21 +313,171 @@
         },
         "abajo_cm": -1,
         "arriba_cm": 1
+      },
+      {
+        "id": "t6",
+        "tipo": "sumergible",
+        "figura": "llave",
+        "nombre": "la llave",
+        "volumen_mL": 3,
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 50,
+          "base_cm": 22.4,
+          "masa_g": 25,
+          "perfil": [
+            [0, 0],
+            [0.4, 0.27],
+            [0.8, 0.515],
+            [1.2, 0.742],
+            [1.6, 0.946],
+            [2, 1.149],
+            [2.4, 1.352],
+            [2.8, 1.554],
+            [3.2, 1.758],
+            [3.6, 2.052],
+            [4, 2.324],
+            [4.4, 2.516],
+            [4.8, 2.733],
+            [5.2, 2.984],
+            [5.28, 2.999]
+          ]
+        },
+        "abajo_cm": -2.56,
+        "arriba_cm": 2.72
+      },
+      {
+        "id": "t7",
+        "tipo": "sumergible",
+        "figura": "moneda_oro",
+        "nombre": "la moneda de la izquierda",
+        "volumen_mL": 0.98,
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 50,
+          "base_cm": 22.4,
+          "masa_g": 19,
+          "perfil": [
+            [0, 0],
+            [0.16, 0.042],
+            [0.32, 0.101],
+            [0.48, 0.169],
+            [0.64, 0.245],
+            [0.8, 0.329],
+            [0.96, 0.419],
+            [1.12, 0.511],
+            [1.28, 0.603],
+            [1.44, 0.69],
+            [1.6, 0.769],
+            [1.76, 0.841],
+            [1.92, 0.906],
+            [2.08, 0.959],
+            [2.16, 0.976]
+          ]
+        },
+        "abajo_cm": -1.08,
+        "arriba_cm": 1.08
+      },
+      {
+        "id": "t8",
+        "tipo": "sumergible",
+        "figura": "moneda_cobre",
+        "nombre": "la moneda de la derecha",
+        "volumen_mL": 2.13,
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 50,
+          "base_cm": 22.4,
+          "masa_g": 19,
+          "perfil": [
+            [0, 0],
+            [0.16, 0.086],
+            [0.32, 0.214],
+            [0.48, 0.366],
+            [0.64, 0.536],
+            [0.8, 0.72],
+            [0.96, 0.915],
+            [1.12, 1.113],
+            [1.28, 1.31],
+            [1.44, 1.501],
+            [1.6, 1.678],
+            [1.76, 1.839],
+            [1.92, 1.98],
+            [2.08, 2.093],
+            [2.16, 2.127]
+          ]
+        },
+        "abajo_cm": -1.08,
+        "arriba_cm": 1.08
       }
     ],
     "mano": [
-      { "cosa": "t1", "pon": { "base_cm": "hilo_t1 - 2" } },
-      { "cosa": "t2", "pon": { "base_cm": "hilo_t2 - 2.56" } },
-      { "cosa": "t3", "pon": { "base_cm": "hilo_t3 - 2" } },
-      { "cosa": "t4", "pon": { "base_cm": "hilo_t4 - 1.16" } },
-      { "cosa": "t5", "pon": { "agua_mL": "agua" } }
+      {
+        "cosa": "t1",
+        "pon": {
+          "base_cm": "hilo_t1 - 2"
+        }
+      },
+      {
+        "cosa": "t2",
+        "pon": {
+          "base_cm": "hilo_t2 - 2.56"
+        }
+      },
+      {
+        "cosa": "t3",
+        "pon": {
+          "base_cm": "hilo_t3 - 2"
+        }
+      },
+      {
+        "cosa": "t4",
+        "pon": {
+          "base_cm": "hilo_t4 - 1.16"
+        }
+      },
+      {
+        "cosa": "t5",
+        "pon": {
+          "agua_mL": "agua"
+        }
+      },
+      {
+        "cosa": "t6",
+        "pon": {
+          "base_cm": "hilo_t6 - 1"
+        }
+      },
+      {
+        "cosa": "t7",
+        "pon": {
+          "base_cm": "hilo_t7 - 1"
+        }
+      },
+      {
+        "cosa": "t8",
+        "pon": {
+          "base_cm": "hilo_t8 - 1"
+        }
+      }
     ],
     "lee": {
-      "nivel_t1": "t1.nivel_mL", "cubierto_t1": "t1.cubierto",
-      "nivel_t2": "t2.nivel_mL", "cubierto_t2": "t2.cubierto",
-      "nivel_t3": "t3.nivel_mL", "cubierto_t3": "t3.cubierto",
-      "nivel_t4": "t4.nivel_mL", "cubierto_t4": "t4.cubierto",
-      "nivel_t5": "t5.nivel_mL", "cubierto_t5": "t5.cubierto"
+      "nivel_t1": "t1.nivel_mL",
+      "cubierto_t1": "t1.cubierto",
+      "nivel_t2": "t2.nivel_mL",
+      "cubierto_t2": "t2.cubierto",
+      "nivel_t3": "t3.nivel_mL",
+      "cubierto_t3": "t3.cubierto",
+      "nivel_t4": "t4.nivel_mL",
+      "cubierto_t4": "t4.cubierto",
+      "nivel_t5": "t5.nivel_mL",
+      "cubierto_t5": "t5.cubierto",
+      "nivel_t6": "t6.nivel_mL",
+      "cubierto_t6": "t6.cubierto",
+      "nivel_t7": "t7.nivel_mL",
+      "cubierto_t7": "t7.cubierto",
+      "nivel_t8": "t8.nivel_mL",
+      "cubierto_t8": "t8.cubierto"
     }
   },
   "momentos": {
@@ -330,7 +511,10 @@
       "liga_t2": "liga.brinca"
     },
     "hechos": [
-      { "cuando": "abs(ojos) < 0.6", "suena": "ojos.encajan" }
+      {
+        "cuando": "abs(ojos) < 0.6",
+        "suena": "ojos.encajan"
+      }
     ]
   },
   "guia": [
@@ -577,41 +761,60 @@
     {
       "id": "prueba_llave",
       "titulo": "¿Cuánto ocupa la llave?",
-      "texto": "El agua estaba en 50. Metiste una llave y llegó a 63.",
+      "texto": "El agua estaba en 50, en la raya azul. Con la llave llegó a 53.",
       "al_empezar": {
-        "escena": "vierte",
-        "agua": 63,
+        "escena": "llave",
         "ojos": 0
       },
-      "mira": [8, 14.4],
+      "baja": [
+        "t6"
+      ],
+      "antes": true,
+      "mira": [5.2, 12.2],
       "opciones": [
-        "63 mililitros",
-        "13 mililitros",
-        "113 mililitros"
+        "53 mililitros",
+        "3 mililitros",
+        "103 mililitros"
       ],
       "correcta": 1,
       "pistas": [
-        "63 es toda el agua con la llave adentro. ¿Cuánto había antes?",
+        "53 es toda el agua con la llave adentro. ¿Cuánto había antes?",
         "",
         "La llave no se suma dos veces. ¿Cuánto subió el agua?"
       ],
       "bien": {
-        "titulo": "Sí: 13 mililitros",
-        "texto": "Lo que subió el agua es lo que ocupa la llave: de 50 a 63 hay 13."
+        "titulo": "Sí: 3 mililitros",
+        "texto": "Lo que subió el agua es lo que ocupa la llave: de 50 a 53 hay 3."
       },
       "boton": "Siguiente"
     },
     {
       "id": "prueba_monedas",
-      "titulo": "Dos monedas pesan igual. Una es de oro",
-      "texto": "Con la primera, el agua subió 1 mililitro. Con la segunda, 2. ¿Cuál puede ser la de oro?",
+      "titulo": "Una moneda es de oro. ¿Cuál?",
+      "texto": "Las dos pesan 19 gramos. La otra es de cobre, pintada de dorado. La raya azul marca dónde estaba el agua.",
       "al_empezar": {
+        "escena": "monedas",
         "ojos": 0
       },
-      "mira": [8, 14.4],
+      "baja": [
+        "t7",
+        "t8"
+      ],
+      "antes": true,
+      "mira": [6.2, 11.8],
+      "fichas": {
+        "t7": [
+          "19 g",
+          "Estaba en 50"
+        ],
+        "t8": [
+          "19 g",
+          "Estaba en 50"
+        ]
+      },
       "opciones": [
-        "La que la subió 1",
-        "La que la subió 2",
+        "La de la izquierda",
+        "La de la derecha",
         "No se puede saber: pesan igual"
       ],
       "correcta": 0,
@@ -622,7 +825,7 @@
       ],
       "bien": {
         "titulo": "Sí: la que ocupa menos",
-        "texto": "El oro junta más masa en menos espacio. Si pesan igual, la de oro sube menos el agua."
+        "texto": "La de oro ocupa 1 mililitro y la de cobre, 2. El oro junta más masa en menos lugar."
       },
       "boton": "Una más, con la mano"
     },
@@ -888,6 +1091,11 @@
     {
       "dato": "Una raya cada mililitro y 1.913 mm entre rayas: diámetro interior de 25.8 mm",
       "fuente": "Ficha de la probeta PYREX 3022-100 (Corning), en plantilla/modelos/probeta/datos.json"
+    },
+    {
+      "dato": "Dos monedas de 19 g: la de oro (19.3 g/mL) ocupa 0.98 mL y la de cobre (8.9 g/mL), 2.13. La llave de latón ocupa 3 mL. No son objetos medidos: son ejemplos con densidades de tabla",
+      "fuente": "OpenStax, Física universitaria vol. 1, 14.1, tabla de densidades",
+      "url": "https://openstax.org/books/f%C3%ADsica-universitaria-volumen-1/pages/14-1-fluidos-densidad-y-presion"
     }
   ]
 }

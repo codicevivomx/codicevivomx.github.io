@@ -31,13 +31,13 @@ export const conDibujo = () => (/** @type {any} */ P) => {
     hueco = ancha ? { ox: W * 0.595, oy: 0, arriba: 12, abajo: H - 12 - f } : { ox: W / 2, oy: 0, arriba: d.bottom - 10, abajo: Math.min(H - 14, ...b.map((x) => x - 10)) - f }; hueco.oy = (hueco.arriba + hueco.abajo) / 2; P.$("espera").style.bottom = H - hueco.abajo + 8 + "px"; despierta();      // «Preparando el agua» va arriba de los botones y las fichas
   }
   function ajustar() {
-    const gira = innerWidth !== W, cambia = agua?.medir(innerWidth, innerHeight); medir(); marcas.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const gira = innerWidth !== W, cambia = agua?.medir(innerWidth, innerHeight); medir(); for (const s of [marcas, P.$("traste")]) s.setAttribute("viewBox", `0 0 ${W} ${H}`);
     if (gira) cam = null;                                                   // la barra del navegador que se esconde no hace brincar la cámara
     if (cambia && abierto) yo.dibujar(antes);                               // cambiar el tamaño vacía el lienzo: se vuelve a dibujar aquí mismo
   }
   function meta(T, v) {
     const al = hueco.abajo - hueco.arriba, ancho = W >= 900 ? W * 0.55 : W, dos = T.length > 1, junto = dos && v.cerca, marca = dos && !junto && ligaDe(T[1].id) !== null, cabe = marca ? (W - hueco.ox - 72 * e()) / 3.45 : 1e3;
-    if (v.mira) { const [a, b] = v.mira; return { x: v.sirve === "vaso" ? 1.7 : 0.3, k: Math.min(al / (b - a), ancho / (v.sirve === "vaso" ? 11.4 : 5.4)), y: (a + b) / 2 }; }      // el paso dice de qué altura a qué altura se ve
+    if (v.mira) { const [a, b] = v.mira; return { x: dos ? SEPARA / 2 - 0.02 : v.sirve === "vaso" ? 1.7 : 0.3, k: Math.min(al / (b - a), ancho / (dos ? 7.9 : v.sirve === "vaso" ? 11.4 : 5.4)), y: (a + b) / 2 }; }      // el paso dice de qué altura a qué altura se ve
     // de lejos cabe todo: desde lo más bajo que ya está metido hasta la punta de lo que cuelga
     const cuelgan = T.filter((t) => !t.c.dentro), techo = dos ? ALTO0 + Math.max(...(cuelgan.length ? cuelgan : T).map((t) => t.c.arriba_cm)) + 0.7 : 27, piso = dos ? Math.min(7.2, Math.min(...T.map((t) => t.c.con.agua_mL)) * CM_POR_ML - 2.2, ...T.filter((t) => t.c.dentro).map((t) => t.c.y + t.c.abajo_cm - 0.5)) : 7.2;
     const lejos = { k: Math.min(al / (techo - piso), ancho / (dos ? 8.4 : 5.4), cabe), y: (techo + piso) / 2 }, cerca = junto ? { k: Math.min(al / 11.6, ancho / 7.9), y: 10.05 } : { k: Math.min(al / 9.4, ancho / (dos ? 7.9 : 6.2), cabe), y: 11.1 };
@@ -54,7 +54,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   function momento(m) {
     const w = ola(m.donde), f = m.fuerza, c = O().COSAS[m.donde]; despierta();
     if (m.que === "entra_al_agua") {
-      w.golpe(3.2 * f * (c.giro >= 0 ? 1 : -1), 1.8 * f, -6.2 * f); const n = Math.round(7 + 7 * f), r0 = { piedra: 1.08, tornillo: 0.6, pirita: 0.85, oro: 0.7 }[c.figura];
+      w.golpe(3.2 * f * (c.giro >= 0 ? 1 : -1), 1.8 * f, -6.2 * f); const n = Math.round(7 + 7 * f), r0 = { piedra: 1.08, tornillo: 0.6, pirita: 0.85, oro: 0.7, llave: 0.5, moneda_oro: 0.9, moneda_cobre: 0.9 }[c.figura];
       // entran pegadas al objeto, casi todas del lado que se ve; se van soltando de a poco y unas cuantas se quedan un buen rato
       for (let i = 0; i < n; i++) { const a = Math.random() * (i % 4 ? 3.14 : 6.28), u = 0.85 * Math.random() * (i % 3 ? 1 : -1), r = r0 * (c.figura === "tornillo" ? 1 : Math.sqrt(1 - u * u)); burbujas.push({ id: m.donde, a, x: Math.cos(a) * r, z: Math.sin(a) * r, dy: c.abajo_cm * u, y: c.y + c.abajo_cm * u, r: 0.04 + 0.055 * Math.random() ** 2, espera: i % 4 === 1 ? 6 + 8 * Math.random() : 0.5 + 2.4 * Math.random() }); }
       if (f > 0.35 && !quieto()) for (let i = 0; i < Math.round(16 * f); i++) { const l = Math.random() < 0.5 ? -1 : 1, a = 0.75 + 0.35 * Math.random(); gotas.push({ id: m.donde, x: l * a, y: c.mL * CM_POR_ML, vx: -l * (2 + 5 * Math.random()) * f, vy: (26 + 34 * Math.random()) * f, r: 0.035 + 0.05 * Math.random() }); }
@@ -112,14 +112,14 @@ export const conDibujo = () => (/** @type {any} */ P) => {
       if (v.flecha && (v.flecha === t.id || (P.E.escena === "oro" && t.id === "t4" && O().COSAS.t3.sumergido > 0.99)) && t.c.sumergido === 0) { const p = px(t.x - R_FUERA, t.c.y + t.c.abajo_cm), x = Math.max(24 * E, p[0] - 26 * E), y = p[1] - 20 * E; h += `<path class="flecha" stroke-width="${f1(5 * E)}" d="M${f1(x)} ${f1(y - 34 * E)}v${f1(34 * E)}m${f1(-11 * E)} ${f1(-11 * E)}l${f1(11 * E)} ${f1(11 * E)}l${f1(11 * E)} ${f1(-11 * E)}"/>`; }
       if (v.elige) { const p = px(t.x, nivel + 0.62), y = p[1] - 26 * E; h += `<path class="flecha" stroke-width="${f1(4.5 * E)}" d="M${f1(p[0] - 10 * E)} ${f1(y)}l${f1(10 * E)} ${f1(10 * E)}l${f1(10 * E)} ${f1(-10 * E)}"/>`; }
     });
-    h += P.motores.vierte?.pinta(px, k) || "";
+    P.motores.vierte?.pinta(px, k);
     h += cifras;                                                          // las cifras van encima de la liga: nunca se borran
     if (v.ojo) {                                                          // el ojo del alumno: baja con el dedo y la línea de su mirada se va poniendo al ras
       const t = T[0], c = px(t.x, t.c.mL * CM_POR_ML), o = ojoEn(t), ras = Math.abs(P.E.ojos) < 0.6, r = 25 * E;
       h += `<path class="mira${ras ? " ras" : ""}" stroke-width="${f1(3 * E)}" ${ras ? "" : `stroke-dasharray="${f1(2)} ${f1(8 * E)}"`} d="M${f1(o.x - r)} ${f1(o.y)}L${f1(c[0])} ${f1(c[1])}"/><circle class="ojo${ras ? " ras" : ""}" cx="${f1(o.x)}" cy="${f1(o.y)}" r="${f1(r)}"/><g transform="translate(${f1(o.x)} ${f1(o.y)}) scale(${f1(1.25 * E)})"><path class="parpado" d="M-11 0C-6-7 6-7 11 0C6 7-6 7-11 0Z"/><circle class="pupila" cx="-3" r="3.6"/></g>`;
       if (!ras && v.ojo !== "callado") { const s = Math.sign(P.E.ojos), y = o.y + s * (r + 10 * E); h += `<path class="flecha azul" stroke-width="${f1(4 * E)}" d="M${f1(o.x - 9 * E)} ${f1(y)}l${f1(9 * E)} ${f1(s * 9 * E)}l${f1(9 * E)} ${f1(-s * 9 * E)}"/>`; }
     }
-    for (const g of gotas) { const t = T.find((q) => q.id === g.id), p = px(t.x + g.x, g.y, 0.6); h += `<circle class="gota" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(g.r * k)}"/>`; }
+    for (const g of gotas) { const t = T.find((q) => q.id === g.id), p = px(t.x + g.x, g.y, 0.6); h += `<circle class="gota" fill="url(#gota-luz)" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(g.r * k)}"/>`; }
     marcas.innerHTML = h;
     const F = T.map((t, i) => ({ p: P.$("ficha" + i), x: px(t.x, 0)[0], q: v.fichas?.[t.id] })), falta = F.length > 1 ? Math.max(0, (F[0].p.offsetWidth + F[1].p.offsetWidth) / 2 + 8 - (F[1].x - F[0].x)) / 2 : 0;      // si no caben, se separan lo justo
     F.forEach(({ p, x, q }, i) => { if (!q) return; p.style.left = x + (i ? falta : -falta) + "px"; p.style.top = hueco.abajo + 6 + "px"; });
