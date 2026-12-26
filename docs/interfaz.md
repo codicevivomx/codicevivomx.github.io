@@ -88,6 +88,14 @@ Con Guíame abierto en la pantalla del microscopio, la interfaz ocupa 43 % del �
 | Fondo | casi negro, blanco, gris frío | crema, beige, papel, café, tornillos, placas |
 | Reporte | blanco, tinta y renglones para escribir | fondos o color que gasten tinta |
 
+## Propuestas, por aprobar
+
+Faltaban al hacer la muestra (F, 25 dic 2026). **No son regla hasta que Gato las apruebe.**
+
+- **Si algo se ve como que se toca, se toca.** Y al revés: un video no enseña manijas, flechas ni frases que pidan usar el dedo. Gato ya la pidió para la muestra; se propone para todo Amoxtli.
+- **La predicción va con la pregunta.** En la misma pantalla donde se pregunta «¿qué crees que pase?» ya se puede contestar moviendo algo, sin pasar a otro paso. Lo que el alumno puso se conserva al avanzar.
+- **Una imagen o un clip no se estira más de 1.3 veces.** Se mide en puntos de la pantalla, no en píxeles de CSS: un celular de 433 de ancho puede tener 1220 puntos. A pantalla completa, los clips se graban en 960 × 1920 (vertical) y 1920 × 1080 (horizontal), y su imagen fija mide lo mismo.
+
 ## Para usarla
 
 ```html

@@ -6,7 +6,7 @@ const LIGA0 = 52, R = 1.46, tope = (v, a, b) => Math.min(b, Math.max(a, v)), sua
 /** @param caja el recuadro donde vive (trae su canvas y las dos asas) · alCambiar(que) avisa lo que hay que decir */
 export function crearJuego(caja, { quieto, ancha, dondeVa, alCambiar }) {
   const lienzo = caja.querySelector("canvas"), c = lienzo.getContext("2d"), asaP = caja.querySelector(".asa-piedra"), asaL = caja.querySelector(".asa-liga");
-  let I = null, F = null, bajando = null, cortes = [], fijas = [], pared = null, W = 0, H = 0, V = null, raf = 0, antes = 0, visto = false, etapa = 0;
+  let I = null, F = null, bajando = null, cortes = [], fijas = [], pared = null, W = 0, H = 0, V = null, raf = 0, antes = 0, visto = false, etapa = -1;
   let y = 24.75, meta = 24.75, liga = LIGA0, puesta = false, solo = false, mano = null, gotas = [], burbujas = [], ligaVe = 0, mide = 0, dicho = "";
   const guarda = new Map();      // los cuadros abiertos: unos cuantos alrededor de la piedra, nunca todos
 
@@ -58,8 +58,8 @@ export function crearJuego(caja, { quieto, ancha, dondeVa, alCambiar }) {
     raf = 0; if (!visto) return; const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora; sobra += dt; const w0 = mL(y);
     const f = 1 - Math.exp(-dt / (mano === "piedra" ? 0.035 : quieto ? 0.001 : 0.32)); y += (meta - y) * f; if (Math.abs(meta - y) < 0.012) y = meta;
     const w1 = mL(y); if (!quieto && w0 <= I.agua + 0.02 && w1 > I.agua + 0.02) salpica(Math.min(1, Math.abs(meta - y) + 0.35));
-    const v1 = etapa >= 1 || puesta ? 1 : 0, m1 = etapa === 3 && cubierta() ? 1 : 0, g = quieto ? 1 : 1 - Math.exp(-dt / 0.14); ligaVe += (v1 - ligaVe) * g; mide += (m1 - mide) * g; if (Math.abs(v1 - ligaVe) < 0.01) ligaVe = v1; if (Math.abs(m1 - mide) < 0.01) mide = m1;
-    particulas(dt); pinta(); avisa(); if (y !== meta || ligaVe !== v1 || mide !== m1 || gotas.length || burbujas.length) { raf = requestAnimationFrame(cuadro); }
+    const m1 = etapa === 3 && cubierta() ? 1 : 0, g = quieto ? 1 : 1 - Math.exp(-dt / 0.14); ligaVe += (1 - ligaVe) * g; mide += (m1 - mide) * g; if (1 - ligaVe < 0.01) ligaVe = 1; if (Math.abs(m1 - mide) < 0.01) mide = m1;
+    particulas(dt); pinta(); avisa(); if (y !== meta || ligaVe !== 1 || mide !== m1 || gotas.length || burbujas.length) { raf = requestAnimationFrame(cuadro); }
   }
   function salpica(f) {
     const n = I.agua * I.cm; for (let i = 0; i < Math.round(12 * f); i++) { const l = Math.random() < 0.5 ? -1 : 1; gotas.push({ x: l * (0.75 + 0.35 * Math.random()), y: n, vx: -l * (2 + 5 * Math.random()) * f, vy: (24 + 32 * Math.random()) * f, r: 0.035 + 0.05 * Math.random() }); }
