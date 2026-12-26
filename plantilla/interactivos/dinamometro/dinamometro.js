@@ -13,6 +13,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { crearCamara } from "../kit/camara.js";
+import { llevarRotulo } from "../kit/rotulos-auto.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
@@ -960,6 +961,19 @@ const ROTULOS = [];
 function prepararRotulos() {
   for (const id of OBJ) { const el = document.createElement("span"); el.className = "rotulo"; el.textContent = CORTO[id]; $("rotulos").append(el); ROTULOS.push({ el, id }); }
   const esc = document.createElement("span"); esc.className = "rotulo escala"; esc.textContent = "Newtons (N) →"; $("rotulos").append(esc); ROTULOS.push({ el: esc, id: "escala" });
+  /** @type {any} */ ($("rotulos")).__cuerpos = () => [cajaEnPantalla(N.balanza)];      // un nombre corrido hasta la balanza parecía lo que marcaba (paso 11, a 360; lo vio G)
+}
+/** lo que ocupa un aparato en la ventana, por las esquinas de la caja de cada malla @param {any} o */
+function cajaEnPantalla(o) {
+  const r = renderer.domElement.getBoundingClientRect(), c = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }, v = new THREE.Vector3();
+  o.traverse((/** @type {any} */ m) => {
+    if (!m.isMesh) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox;
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld).project(camara); if (v.z >= 1) continue;
+      const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); c.y1 = Math.max(c.y1, y);
+    }
+  });
+  return c;
 }
 /** ¿el objeto se ve de verdad? Con la mesa girada puede quedar fuera de cuadro o detrás de la balanza, y su nombre señalaba otra cosa (lo vio G, 25 dic).
  *  Un rayo a su centro, a lo más cinco veces por segundo y solo si la cámara o los objetos cambiaron */
@@ -989,8 +1003,7 @@ function colocarRotulos(t) {
     if (!x.el.hidden) {
       const px = r.left - b.left + (q.x + 1) / 2 * r.width, py = r.top - b.top + (1 - q.y) / 2 * r.height;
       x.x = px; x.y = py;
-      x.el.style.left = `${px}px`; x.el.style.top = `${py}px`;
-      if (x.id === "escala") x.el.style.transform = "translate(-100%, -50%)";
+      if (x.id === "escala") llevarRotulo(x.el, px, py, "translate(-100%, -50%)");
     }
   }
   // 12 dic (revisión a 360 px): «Aluminio» y «Latón» se encimaban. Los nombres se acomodan de arriba abajo: cada uno se queda
@@ -1004,7 +1017,7 @@ function colocarRotulos(t) {
     if (x.id === "pesa_100" && choque()) { cx = Math.min(x.x + 10 + w / 2, b.width - w / 2 - 4); y = x.y - h; }   // la última de la fila: su nombre cabe a la derecha
     for (let k = 0; k < 8; k++) { const choca = choque(); if (!choca) break; y = choca.y + choca.h + 3; }
     puestos.push({ cx, y, w, h });
-    x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
+    llevarRotulo(x.el, cx, y);
     // si cae sobre un botón o el aviso, kit/rotulos-auto.js lo mueve a un lugar libre; se esconde solo si no hay ninguno (Gato, 25 dic)
   }
 }
@@ -1050,7 +1063,7 @@ function cuadro(t) {
   const control = E.modo === "normal" ? guiaActual?.control : null;
   const senal = control === "ver_dinamometro" && vistaNormal === "dinamometro" ? "leer_dinamometro" : control;      // de cerca se lee el disco: el contorno del resorte tapaba el 0 y sus rayas
   for (const [c, r] of Object.entries(realces)) { const ver = senal === c; for (const m of r.mallas) m.visible = ver; }
-  SENAL?.apuntar(control && !REC.activo ? apuntes[senal] || realces[senal]?.mallas : null);
+  SENAL?.apuntar(control && !REC.activo ? apuntes[senal] || realces[senal]?.mallas : null, { lado: senal === "leer_dinamometro" ? "izquierda" : "arriba" });      // al leer entra de lado: de arriba tapaba el resorte y las rayas (aprobado por Gato el 25 dic)
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
   const lupa = vistaNormal === "balanza" && !REC.activo && E.modo === "normal";
@@ -1208,10 +1221,13 @@ window.__dinamometro = {
       x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
     }
     const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
-    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
-    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    const deLado = f && Math.abs(parseFloat(SENAL.el.style.getPropertyValue("--giro")) + 90) < 1;      // de lado, la punta es su orilla derecha, menos los 10 px que sobran en su dibujo
+    const punta = f && (deLado ? { x: f.right - 10, y: f.top + f.height / 2 } : { x: f.left + f.width / 2, y: f.bottom });
+    const flecha = !punta ? null : deLado ? punta.x >= x0 - 40 && punta.x <= x0 && punta.y >= y0 - 14 && punta.y <= y1 + 14 : punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1;
     return { id: guiaActual.id, c, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
   },
+  // la orilla izquierda del tubo a la altura del disco, en pixeles de la página (0.0133 m: el radio de sus tapas en el modelo; la caja del grupo cuenta también lo que cuelga del gancho)
+  bordeTubo() { const c = indicador.getWorldPosition(new THREE.Vector3()), r = renderer.domElement.getBoundingClientRect(); c.addScaledVector(new THREE.Vector3().setFromMatrixColumn(camara.matrixWorld, 0), -0.0133 * tubo.getWorldScale(new THREE.Vector3()).x).project(camara); return Math.round(r.left + (c.x + 1) / 2 * r.width); },
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },

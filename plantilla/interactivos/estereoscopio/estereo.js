@@ -153,11 +153,37 @@ function distPara(tam) {
   const vfov = THREE.MathUtils.degToRad(camara.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camara.aspect);
   return tam / Math.sin(Math.min(vfov, hfov) / 2) * (camara.aspect < 1 ? 0.72 : 1.04);
 }
+/** la base y el letrero del cuerpo, como cajas (m, medidas en el .glb); el letrero sube y baja con el enfoque */
+function cajasLuces() {
+  const caja = (/** @type {number[]} */ m, /** @type {number[]} */ c) => { const o = new THREE.Mesh(new THREE.BoxGeometry(...m)); o.position.fromArray(c); return o; };
+  const base = caja([0.16, 0.0433, 0.2047], [0, 0.02165, -0.002]), letrero = caja([0.053, 0.0147, 0.0083], [0, 0.0357, 0.0192]);
+  partes.estereo_cabeza.updateWorldMatrix(true, false); partes.estereo_cabeza.localToWorld(letrero.position);
+  return [base, letrero];
+}
+/** «Oculares» en celular: la misma mirada, solo más lejos, hasta que los dos tubos caben a lo ancho con aire. Si ya caben (a 360), no cambia */
+function alejarATubos(/** @type {{ p: THREE.Vector3, t: THREE.Vector3 }} */ pose) {
+  const tubos = [partes.estereo_tubo_der, partes.estereo_tubo_izq], v = new THREE.Vector3(), u = pose.p.clone().sub(pose.t), d0 = u.length();
+  u.normalize(); const der = new THREE.Vector3(0, 1, 0).cross(u).normalize(), k = Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2) * camara.aspect;
+  const hace = (/** @type {number} */ margen) => {              // la distancia a la que el vértice más salido queda en `margen` de la media franja
+    let d = 0;
+    for (const o of tocables) {
+      let q = o; while (q && !tubos.includes(q)) q = q.parent;
+      if (!q) continue;
+      o.updateWorldMatrix(true, false); const P = o.geometry.attributes.position;
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).sub(pose.t); d = Math.max(d, Math.abs(v.dot(der)) / (margen * k) + v.dot(u)); }
+    }
+    return d;
+  };
+  return hace(1) <= d0 ? pose : { p: pose.t.clone().addScaledVector(u, hace(0.92)), t: pose.t };      // 0.92: siguen cabiendo con los tubos abiertos al tope (75 mm)
+}
 function poseVista(n) {
   // «Ver todo»: el instrumento entero, con aire, en la franja que dejan libre los botones y el letrero de abajo (kit/camara.js)
   if (n === "completa" && CAM && tocables.length) { const p = CAM.verTodo({ objetos: tocables, dir: VISTAS.completa.d, margen: 0.93 }); if (p) return p; }
+  // «Luces» en celular: de la mesa al letrero «20X · 40X» del cuerpo, que quedaba detrás del título. En PC no hace falta
+  if (n === "luces" && CAM && partes.estereo_cabeza && renderer.domElement.clientWidth < renderer.domElement.clientHeight) { const p = CAM.verTodo({ objetos: cajasLuces(), dir: VISTAS.luces.d, margen: 0.96 }); if (p) return p; }
   const v = VISTAS[n], t = new THREE.Vector3(...v.t);
-  return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(v.tam)), t };
+  const pose = { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(v.tam)), t };
+  return n === "oculares" && partes.estereo_tubo_der && tocables.length && renderer.domElement.clientWidth < renderer.domElement.clientHeight ? alejarATubos(pose) : pose;
 }
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); }
 function viajar(pose, dur) { if (!dur) { ponerCamara(pose); viaje = null; return; } viaje = { t0: performance.now(), dur, p0: camara.position.clone(), p1: pose.p, q0: controles.target.clone(), q1: pose.t }; }
@@ -1114,6 +1140,12 @@ window.__estereo = {
     const r = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3(), c = [Infinity, Infinity, -Infinity, -Infinity]; camara.updateMatrixWorld();
     for (const o of tocables) { const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).project(camara); const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; c[0] = Math.min(c[0], x); c[1] = Math.min(c[1], y); c[2] = Math.max(c[2], x); c[3] = Math.max(c[3], y); } }
     return c;
+  },
+  letreroLuces: () => { const [base, letrero] = cajasLuces().map((o) => CAM.pantallaDe(o)); return { base, letrero }; },      // dónde caen en la pantalla (pruebas)
+  tubosEnPantalla: () => {                      // [izquierda, derecha] de los dos tubos en la pantalla, con sus vértices (pruebas)
+    const r = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3(), c = [Infinity, -Infinity], tubos = [partes.estereo_tubo_der, partes.estereo_tubo_izq]; camara.updateMatrixWorld();
+    for (const o of tocables) { let q = o; while (q && !tubos.includes(q)) q = q.parent; if (!q) continue; const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const x = r.left + (v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).project(camara).x + 1) / 2 * r.width; c[0] = Math.min(c[0], x); c[1] = Math.max(c[1], x); } }
+    return { x: c, orilla: [r.left, r.right], distancia: camara.position.distanceTo(controles.target) };
   },
   campoDebe: () => vigia.debe(),
   pintadas: () => pintadas,

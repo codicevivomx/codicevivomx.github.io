@@ -16,6 +16,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { crearCamara } from "../kit/camara.js";
+import { llevarRotulo } from "../kit/rotulos-auto.js";
 import { crearSenal } from "../kit/senal.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
 import { crearSonido } from "../kit/caquiztli.js";
@@ -193,7 +194,7 @@ const VISTAS = {
   repuestos: [[0.11, 0.06, 0.06], [0.08, 0.7, 1], 0.15, 0.18],
   vaso_salida: [[-0.115, 0.15, 0.118], [0.1, 0.3, 1], 0.13, 0.16],   // el vaso con agua azul (VASO) y la jeringa encima
   arquimedes: [[0.22, 0.17, -0.08], [-0.15, 0.3, 1], 0.17, 0.22],
-  dinamometro: [[0.205, 0.3, -0.125], [0, 0.05, 1], 0.05, 0.055],
+  dinamometro: [[0.205, 0.3, -0.125], [0, 0.05, 1], 0.05, 0.02],      // en celular, tres veces más cerca: a 360 los números eran puntitos y el paso pide leerlos (25 dic)
   pinza: [[0.2, 0.25, -0.13], [0.05, 0.25, 1], 0.16, 0.2],
   vaso_arq: [[0.205, 0.08, -0.125], [0, 0.25, 1], 0.07, 0.08],
 };
@@ -1532,7 +1533,7 @@ function colocarRotulos() {
     let cx = limitar(x.der ? x.x + w / 2 + 6 : x.x, w / 2 + 4, b.width - w / 2 - 4), y = x.der ? x.y - h / 2 - 2 : x.y;
     for (let k = 0; k < 6; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = choca.y + choca.h + 3; }
     puestos.push({ cx, y, w, h });
-    x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
+    llevarRotulo(x.el, cx, y);
     // si cae sobre un botón, la tarjeta del reto, el aviso o «Controles alternativos», kit/rotulos-auto.js lo mueve; se esconde solo si no hay lugar (Gato, 25 dic)
   }
 }
@@ -1619,7 +1620,7 @@ function cuadro(t) {
   $("estado").textContent = textoEstado();
   const control = guiaActual?.control && !E.conocer ? guiaActual.control : null;
   for (const [c, r] of Object.entries(realces)) { const ver = control === c; for (const m of r.mallas) m.visible = ver; }
-  SENAL?.apuntar(control && !REC.activo ? mallasFlecha(control) : null);
+  SENAL?.apuntar(control && !REC.activo ? mallasFlecha(control) : null, { lado: control === "ver_dinamometro" ? "izquierda" : "arriba" });      // al leer entra de lado, como en «Peso y masa»: de arriba tapaba rayitas
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() ? 1 : 0;
   pintarEscena();
@@ -1806,12 +1807,14 @@ const GANCHO = window.__prensa = {
       x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
     }
     const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
-    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
-    const flecha = punta ? punta.x >= x0 - 14 && punta.x <= x1 + 14 && punta.y >= y0 - 44 && punta.y <= y1 + 6 : null;
+    const deLado = f && Math.abs(parseFloat(SENAL.el.style.getPropertyValue("--giro")) + 90) < 1;      // de lado, la punta es su orilla derecha, menos los 10 px que sobran en su dibujo
+    const punta = f && (deLado ? { x: f.right - 10, y: f.top + f.height / 2 } : { x: f.left + f.width / 2, y: f.bottom });
+    const flecha = !punta ? null : deLado ? punta.x >= x0 - 44 && punta.x <= x0 && punta.y >= y0 - 14 && punta.y <= y1 + 14 : punta.x >= x0 - 14 && punta.x <= x1 + 14 && punta.y >= y0 - 44 && punta.y <= y1 + 6;
     return { id: guiaActual.id, c, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
   },
   donde(n) { const o = escena.getObjectByName(n); if (!o) return null; const b = new THREE.Box3().setFromObject(o); return { visible: visibleDe(o), min: b.min.toArray().map((v) => +v.toFixed(4)), max: b.max.toArray().map((v) => +v.toFixed(4)) }; },
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
+  pxPorN: () => { const p = DIN.tubo.getWorldPosition(V3()), y = yDisco(); return aPantalla(V3(p.x, y - M_POR_N, p.z)).y - aPantalla(V3(p.x, y, p.z)).y; },      // cuántos pixeles de la página mide 1 N de la escala
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
