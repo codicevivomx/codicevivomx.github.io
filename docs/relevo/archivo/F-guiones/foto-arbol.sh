@@ -1,0 +1,4 @@
+# saca una copia del árbol de trabajo (con lo no subido) para probar sin que lo que edito después la cambie. Copia estos guiones a tu carpeta temporal: escribe en nueva/, junto a sí mismo
+S=$(cd "$(dirname "$0")" && pwd); cd /c/Users/Gato/Documents/biblioteca-f-muestra; mkdir -p $S/nueva
+git ls-files -co --exclude-standard plantilla/muestra plantilla/pagina plantilla/laboratorio plantilla/interfaz plantilla/biblioteca/icono-amoxtli.png plantilla/interactivos/sub-celula-vegetal/comun plantilla/interactivos/kit plantilla/interactivos/probeta-modelo plantilla/interactivos/entrar-celula plantilla/interactivos/el-canal plantilla/interactivos/sub-flama plantilla/interactivos/mechero plantilla/interactivos/microscopio-demo/vendor "plantilla/interactivos/*.glb" "plantilla/modelos/*.glb" plantilla/modelos/kit-instrumentos/fuentes | tar -c --ignore-failed-read -T - | tar -x -C $S/nueva
+du -sh $S/nueva | cut -f1
