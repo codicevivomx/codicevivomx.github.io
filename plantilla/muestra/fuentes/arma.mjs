@@ -5,7 +5,7 @@ const aqui = (r) => new URL("../" + r, import.meta.url); let t = readFileSync(aq
 const pon = (a, b) => { if (t.split(a).length !== 2) throw new Error("La portada cambió y ya no se encuentra: " + a); t = t.replace(a, () => b); };
 pon('<meta charset="utf-8">', '<meta charset="utf-8">\n<!-- Escrito por muestra/fuentes/arma.mjs: no lo edites a mano -->\n<meta name="robots" content="noindex">\n<base href="../pagina/">\n<script src="../interactivos/kit/arranque.js" data-solo-panel></script>');      // va primero: ahí vive el ritmo de todas las piezas (tope de 60 cuadros, ?medir)
 pon("<title>Amoxtli · Laboratorio de ciencias</title>", "<title>Amoxtli · Muestra</title>");
-pon('<link rel="stylesheet" href="pagina.css">', '<link rel="stylesheet" href="pagina.css">\n<link rel="stylesheet" href="../muestra/muestra.css">');
+pon('<link rel="stylesheet" href="pagina.css">', '<link rel="stylesheet" href="pagina.css">\n<link rel="stylesheet" href="../interfaz/ayudante.css">\n<link rel="stylesheet" href="../muestra/muestra.css">');
 pon('<link rel="modulepreload" href="armado/pagina.js">', '<link rel="modulepreload" href="armado/pagina.js">\n<link rel="modulepreload" href="../muestra/muestra.js">'); pon("</main>\n", "</main>\n" + readFileSync(aqui("partes.html"), "utf8").replace(/\r\n/g, "\n"));
 // en la muestra todavía no se entra a Tenochtitlan: que no lo prometa
 pon('<script src="textos.js"></script>', '<script src="textos.js"></script>\n<script>TEXTOS.tenochtitlan = TEXTOS.historia = "Tenochtitlan, muy\u00a0pronto";</script>');

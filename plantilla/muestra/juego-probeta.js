@@ -1,11 +1,16 @@
 // «Cómo funciona» se juega aquí mismo: el alumno pone la liga donde cree que llegará el agua, baja la piedra con el dedo y ve si acertó. La piedra no baja hasta que mueva la liga.
 // No abre nada en 3D: son imágenes de la probeta de verdad, una por altura (fuentes/pinta-probeta.mjs → clips/piedra.bin), y la escala y la liga dibujadas encima en 2D.
+// Lo que se mueve lo señalan los ayudantes de la interfaz: el asa de la liga y la mano junto a la piedra, uno a la vez.
 // Solo dibuja cuando algo cambia. El dedo que empieza en la piedra o en la liga no mueve la página; en cualquier otro lugar, sí.
+import { ayudante } from "../interfaz/ayudantes.js";
 const FRENO = "Primero pon la liga donde crees que llegará el agua.", LIGA0 = 52, R = 1.46, tope = (v, a, b) => Math.min(b, Math.max(a, v)), suave = (v) => { v = tope(v, 0, 1); return v * v * (3 - 2 * v); };
 
 /** @param caja el recuadro donde vive (trae su canvas y las dos asas) · alCambiar(que, freno) avisa lo que hay que decir; freno: tocó la piedra antes de predecir */
 export function crearJuego(caja, { quieto, ancha, dondeVa, alCambiar }) {
   const lienzo = caja.querySelector("canvas"), c = lienzo.getContext("2d"), asaP = caja.querySelector(".asa-piedra"), asaL = caja.querySelector(".asa-liga");
+  asaL.insertAdjacentHTML("beforeend", ayudante("asa", { numero: LIGA0, hacia: "arriba", nombre: "Tu liga" })); asaP.insertAdjacentHTML("beforeend", ayudante("mano", { nombre: "Baja la piedra" }));
+  const vL = asaL.lastElementChild, vP = asaP.lastElementChild, cifra = vL.querySelector("span"), esta = (v, e) => { if (v.dataset.estado !== e) v.dataset.estado = e; };
+  for (const v of [vL, vP]) { v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); }      // con el teclado y el lector se usa el asa que los trae
   let I = null, F = null, bajando = null, cortes = [], fijas = [], pared = null, W = 0, H = 0, V = null, raf = 0, antes = 0, visto = false, etapa = -1;
   let y = 24.75, meta = 24.75, liga = LIGA0, puesta = false, solo = false, mano = null, gotas = [], burbujas = [], ligaVe = 0, mide = 0, dicho = "", freno = false;
   const guarda = new Map();      // los cuadros abiertos: unos cuantos alrededor de la piedra, nunca todos
@@ -112,7 +117,8 @@ export function crearJuego(caja, { quieto, ancha, dondeVa, alCambiar }) {
   /** lo que se toca va siempre encima de lo que se ve */
   function asas(q) {
     const r = Math.max(1.35 * q.k, 34), a = Math.max(2.15 * q.k, 44); asaP.style.width = r * 2 + "px"; asaP.style.height = a * 2 + "px"; asaP.style.transform = `translate(${(enX(0, q) - r).toFixed(1)}px,${(enY(y, q) - a).toFixed(1)}px)`;
-    asaL.style.transform = `translate(${enX(R, q).toFixed(1)}px,${enY(liga * I.cm, q, 0).toFixed(1)}px)`; asaL.style.setProperty("--tubo", (enX(R, q) - enX(-R, q)).toFixed(0) + "px"); asaL.classList.toggle("ve", ligaVe > 0.5 && !(cubierta() && !solo)); const t = String(Math.round(liga)); if (asaL.firstElementChild.textContent !== t) asaL.firstElementChild.textContent = t;
+    asaL.style.transform = `translate(${enX(R, q).toFixed(1)}px,${enY(liga * I.cm, q, 0).toFixed(1)}px)`; asaL.style.setProperty("--tubo", (enX(R, q) - enX(-R, q)).toFixed(0) + "px"); asaL.classList.toggle("ve", ligaVe > 0.5 && !(cubierta() && !solo)); const t = String(Math.round(liga)); if (cifra.textContent !== t) cifra.textContent = t;
+    esta(vL, puesta ? "logrado" : etapa === 3 && !freno ? "quieto" : "mueve"); esta(vP, etapa === 2 && puesta && !asaP.matches(".usada, .tomada") ? "mueve" : "quieto");
   }
 
   // ---- el dedo. Lo que se agarra sigue al dedo desde donde se tomó, sin brincar
@@ -125,8 +131,10 @@ export function crearJuego(caja, { quieto, ancha, dondeVa, alCambiar }) {
     asa.addEventListener("wheel", (e) => { if (mano) e.preventDefault(); }, { passive: false }); asa.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (!s) return; e.preventDefault(); if (mueve.frena?.()) return; mueve.tecla(s); asa.classList.add("usada"); toca(); });
   }
   const sube = (e) => e.clientY - caja.getBoundingClientRect().top, piso = () => I.cuadros.at(-1)[0], techo = () => I.cuadros[0][0];
+  /** la flecha de la liga se mece otra vez, aunque ya se hubiera quedado quieta */
+  function llama() { vL.dataset.estado = "quieto"; void vL.offsetWidth; toca(); }
   /** sin predicción la piedra no baja: lo dice y vuelve a señalar la liga */
-  function frena() { if (puesta) { solo = false; return false; } freno = true; for (const a of asaL.getAnimations({ subtree: true })) { a.cancel(); a.play(); } toca(); return true; }
+  function frena() { if (puesta) { solo = false; return false; } freno = true; llama(); return true; }
   /** un toque que no la mueve no es predicción. Si la piedra había bajado sola, sube otra vez: se predice sin ver la respuesta */
   function predice(v) { if (!puesta && Math.round(v) === Math.round(liga)) return; if (solo) meta = techo(); puesta = true; freno = false; liga = tope(v, 40, 98); }
   agarra(asaP, "piedra", { frena, toma: (py) => { meta = y; return py - enY(y, vista(y)); }, va: (py) => { meta = altura(py); }, fin() { if (meta < piso() + 0.9) meta = piso(); }, tecla: (s) => { meta = tope(meta + s * 1.6, piso(), techo()); if (meta < 11.4 && s < 0) meta = piso(); } });
@@ -137,7 +145,7 @@ export function crearJuego(caja, { quieto, ancha, dondeVa, alCambiar }) {
     baja: () => (bajando ||= baja().catch((e) => { bajando = null; console.warn("probeta:", e.message); })), mide: mideTodo,
     prepara() { lejos = false; if (fijas.length || abriendo) return; this.baja().then(() => { if (!lejos) return abre(); }).then(() => { if (visto) this.anda(true); }).catch(() => {}); },
     /** en qué paso va la página. Nada se mueve mientras el alumno lo tiene en la mano; si no quiso jugar, en «Descubre por qué» la piedra baja sola para que se vea */
-    paso(i) { if (i === etapa) return; etapa = i; freno = false; caja.dataset.paso = i; if (!I) return; if (i === 3 && !mano && !cubierta()) { solo = true; meta = piso(); } else if (i < 3 && solo) { meta = techo(); } toca(); },
+    paso(i) { if (i === etapa) return; etapa = i; freno = false; caja.dataset.paso = i; if (i === 1 && !puesta) llama(); if (!I) return; if (i === 3 && !mano && !cubierta()) { solo = true; meta = piso(); } else if (i < 3 && solo) { meta = techo(); } toca(); },
     anda(si) { visto = si; if (si) { if (etapa === 3 && I && !mano && !cubierta()) { solo = true; meta = piso(); } toca(); } else { cancelAnimationFrame(raf); raf = 0; } },
     /** lejos de aquí no guarda imágenes abiertas: se quedan solo los archivos */
     suelta() { lejos = true; if (!abriendo) suelta(); },
