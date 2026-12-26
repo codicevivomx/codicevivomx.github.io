@@ -9,7 +9,7 @@
 // Una pieza nueva puede usar mejor kit/etiquetas.js (crearEtiquetas), que hace lo mismo desde el principio.
 // `?rotulos=no` lo apaga (pruebas). window.__rotulos: { vistos, corridos, escondidos, fallas } de la última pasada; «fallas», para las
 // pruebas: lo que se quedó más de medio segundo encima de algo, o escondido siendo del paso.
-import { acomodar, buscarLugar } from "./acomodo.js";
+import { acomodar, buscarLugar, trasBarrera } from "./acomodo.js";
 
 let puesto = false;
 export function instalarRotulos({ cada = 120 } = {}) {
@@ -46,9 +46,9 @@ export function instalarRotulos({ cada = 120 } = {}) {
     // y los botones de abajo («Bote» quedaba encima de «Ver la carta» en el pH, a 412; lo vio E): cuenta cada botón, no toda la franja
     const bs = [...document.querySelectorAll(".acciones > *")].filter((b) => b.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((b) => b.getBoundingClientRect());
     // y lo que sale por un rato: el aviso, la tarjeta del reto y los controles alternativos (antes cada pieza escondía sus nombres por su cuenta)
-    const ratos = ["aviso", "reto-campo", "alternativos"].map((i) => document.getElementById(i)).filter((b) => b?.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((b) => b?.getBoundingClientRect());
+    const ratos = ["aviso", "reto-campo", "alternativos", "lupa"].map((i) => document.getElementById(i)).filter((b) => b?.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((b) => b?.getBoundingClientRect());
     const tapan = [rp, rs, ...bs, ...ratos].filter((q) => q?.width && q.height);
-    const caja = /** @type {any} */ (s)?.__caja, estorbos = tapan.map((q) => ({ x0: q.left, y0: q.top, x1: q.right, y1: q.bottom })), primero = [], paso = [];
+    const caja = /** @type {any} */ (s)?.__caja, estorbos = tapan.map((q) => ({ x0: q.left, y0: q.top, x1: q.right, y1: q.bottom })), barreras = [rp, ...bs, ...ratos].filter((q) => q?.width && q.height).map((q) => ({ x0: q.left, y0: q.top, x1: q.right, y1: q.bottom })), primero = [], paso = [];
     if (caja) {                                            // el del objeto del paso: el que está pegado a lo que señala la flecha
       let mejor = null, d0 = 40;
       for (const c of cajas) { const d = Math.hypot(Math.max(0, caja.left - c.x - c.w / 2, c.x - c.w / 2 - caja.right), Math.max(0, caja.top - c.y - c.h, c.y - caja.bottom)) + 0.1 * Math.abs(c.x - (caja.left + caja.right) / 2); if (d < d0) { d0 = d; mejor = c.id; } }
@@ -66,10 +66,10 @@ export function instalarRotulos({ cada = 120 } = {}) {
       lugares: (c) => [0, 1, 2, 3].map((n) => ({ x: c.x - c.w / 2, y: c.y + n * (c.h + 3) })) });
     const zona = { x0: z.left + 2, y0: z.top, x1: z.right - 2, y1: z.bottom }, enCaja = (c, l) => ({ x0: l.x, y0: l.y, x1: l.x + c.w, y1: l.y + c.h });
     const encima = (b) => estorbos.some((q) => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0), puestos = new Map();
-    for (const c of cajas) if (lug[c.id] && !encima(enCaja(c, lug[c.id]))) puestos.set(c.id, lug[c.id]);
+    for (const c of cajas) if (lug[c.id] && !encima(enCaja(c, lug[c.id])) && !trasBarrera(c, enCaja(c, lug[c.id]), barreras)) puestos.set(c.id, lug[c.id]);
     // los que quedaron encima de algo: primero los que mandan; cada uno, al lugar libre más a la mano junto a su objeto
     for (const c of cajas.filter((x) => lug[x.id] && !puestos.has(x.id)).sort((a, b) => Number(primero.includes(b.id)) - Number(primero.includes(a.id)))) {
-      const el = els.get(c.id), o = buscarLugar(c, { estorbos, ocupadas: cajas.filter((x) => puestos.has(x.id)).map((x) => enCaja(x, puestos.get(x.id))), otras: cajas.filter((x) => x !== c).map((x) => ({ x: x.x, y: x.y + x.h / 2 })), zona, antes: el.__kx || el.__ky ? { dx: el.__kx || 0, dy: el.__ky || 0 } : null, fuerza: primero.includes(c.id) });
+      const el = els.get(c.id), o = buscarLugar(c, { estorbos, barreras, ocupadas: cajas.filter((x) => puestos.has(x.id)).map((x) => enCaja(x, puestos.get(x.id))), otras: cajas.filter((x) => x !== c).map((x) => ({ x: x.x, y: x.y + x.h / 2 })), zona, antes: el.__kx || el.__ky ? { dx: el.__kx || 0, dy: el.__ky || 0 } : null, fuerza: primero.includes(c.id) });
       if (o) puestos.set(c.id, { x: c.x - c.w / 2 + o.dx, y: c.y + o.dy });
     }
     for (const c of cajas) {
