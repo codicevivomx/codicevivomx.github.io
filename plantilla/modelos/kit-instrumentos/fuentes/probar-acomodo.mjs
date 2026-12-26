@@ -9,4 +9,6 @@ const otra = { x: 60, y: 540 }; o = buscarLugar(c, { estorbos: [boton], otras: [
 const pared = { x0: 0, y0: 470, x1: 360, y1: 640 }; ok(buscarLugar(c, { estorbos: [pared], zona }) === null, "sin lugar cerca, se esconde");
 o = buscarLugar(c, { estorbos: [pared], zona, fuerza: true }); ok(!!o && !toca(caja(o), pared) && dentro(caja(o)), `el del paso y el tocado siempre salen, aunque sea más lejos (${JSON.stringify(o)})`);
 o = buscarLugar(c, { estorbos: [boton], zona, antes: { dx: 44, dy: -27 } }); ok(o.dx === 44 && o.dy === -27, "si ya estaba movido y ahí sigue bien, no brinca a otro lado");
+const ayuda = { x0: 10, y0: 570, x1: 350, y1: 610 }; o = buscarLugar({ ...c, y: 572 }, { estorbos: [ayuda], barreras: [ayuda], zona: { ...zona, y1: 760 } }); ok(!o || c.y + o.dy < 570, `nunca del otro lado de la ayuda (${JSON.stringify(o)})`);
+o = buscarLugar({ ...c, y: 572 }, { estorbos: [ayuda], barreras: [ayuda], zona: { ...zona, y1: 760 }, fuerza: true }); ok(o.dy < 0, `ni el tocado (${JSON.stringify(o)})`);
 console.log(mal ? `MAL: ${mal}` : "todo bien"); process.exit(mal ? 1 : 0);

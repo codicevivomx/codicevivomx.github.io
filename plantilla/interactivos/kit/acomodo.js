@@ -28,6 +28,9 @@ export function acomodar(cajas, { zona, primero = [], sep = 4, margen = 3, lugar
   return out;
 }
 
+/** ¿el nombre quedaría al otro lado de la ayuda, un aviso o los botones? Ahí ya no está junto a su objeto («Latón» entre la ayuda y los botones, a 360 × 640)
+ *  @param {any} c su lugar propio · @param {any} b la caja donde iría · @param {any[]} barreras */
+export const trasBarrera = (c, b, barreras) => barreras.some((q) => q.y0 > c.y - 3 * (c.h + 3) - 8 && b.y0 >= q.y0 && b.x0 < q.x1 && b.x1 > q.x0);
 /**
  * Un lugar libre junto a su objeto para el rótulo que quedó encima de algo (un botón, la ayuda, la flecha del paso). Gato, 25 dic: primero se mueve; se
  * esconde solo si no hay lugar, y nunca el de lo que el paso pide usar ni el de lo que se acaba de tocar («fuerza»: busca más lejos y siempre da uno).
@@ -35,11 +38,11 @@ export function acomodar(cajas, { zona, primero = [], sep = 4, margen = 3, lugar
  * rótulos: nunca queda más cerca del objeto de otro que del suyo · antes: { dx, dy } de la vez pasada, para que no brinque de un lado a otro
  * → { dx, dy } o null
  */
-export function buscarLugar(c, { estorbos = [], ocupadas = [], otras = [], zona, antes = null, fuerza = false }) {
+export function buscarLugar(c, { estorbos = [], ocupadas = [], otras = [], barreras = [], zona, antes = null, fuerza = false }) {
   const x0 = c.x - c.w / 2, cy = c.y + c.h / 2, toca = (b, L, m) => L.some((q) => choca(b, q, m));
   const sirve = ({ dx, dy }, conDueno = true) => {
     const b = { x0: x0 + dx, y0: c.y + dy, x1: x0 + dx + c.w, y1: c.y + dy + c.h };
-    if (b.x0 < zona.x0 || b.x1 > zona.x1 || b.y0 < zona.y0 || b.y1 > zona.y1 || toca(b, estorbos, 2) || toca(b, ocupadas, 2)) return false;
+    if (b.x0 < zona.x0 || b.x1 > zona.x1 || b.y0 < zona.y0 || b.y1 > zona.y1 || toca(b, estorbos, 2) || toca(b, ocupadas, 2) || trasBarrera(c, b, barreras)) return false;
     return !conDueno || otras.every((o) => Math.hypot(c.x + dx - o.x, cy + dy - o.y) > Math.hypot(dx, dy));
   };
   const r = c.h + 3, lado = c.w / 2 + 14, junto = [[0, 0], [0, 1], [0, 2], [1, 0], [-1, 0], [1, -1], [-1, -1], [0, -1], [1, 1], [-1, 1], [1, -2], [-1, -2], [0, -2]].map(([n, m]) => ({ dx: n * lado, dy: m * r }));

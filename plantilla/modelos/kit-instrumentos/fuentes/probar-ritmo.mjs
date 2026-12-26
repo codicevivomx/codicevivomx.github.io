@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { arrancar } from "./probador.mjs";
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = process.env.RAIZ || join(AQUI, "..", "..", ".."), SALIDA = process.argv[2] || join(process.env.TEMP || ".", "ritmo"), MODO = process.argv[3] || "tope";
 const I = "interactivos/", TODAS = { probeta: "probeta", balanza: "balanza", dinamometro: "dinamometro", prensa: "prensa-jeringas", termometro: "termometro", ph: "ph", mechero: "mechero", separacion: "separacion", estereoscopio: "estereoscopio", microscopio: "microscopio-demo", clasifica: "clasifica", vacunas: "vacunas", celula: "sub-celula-vegetal/c", paramecio: "sub-paramecio" };
-const GUIA = !!process.env.GUIA, PIEZAS = (process.env.PIEZAS || Object.keys(TODAS).join(",")).split(","), url = (/** @type {string} */ p) => `${I}${/** @type {any} */ (TODAS)[p]}/index.html`;
+const GUIA = !!process.env.GUIA, PIEZAS = (process.env.PIEZAS || Object.keys(TODAS).join(",")).split(","), url = (/** @type {string} */ p) => `${I}${/** @type {any} */ (TODAS)[p] || p}/index.html`;
 let mal = 0; const ok = (/** @type {any} */ c, /** @type {string} */ t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; };
 // Va antes que todo, en cada marco. HZ: la pantalla que se simula (0: la del navegador). Cuenta lo que se entrega y los cuadros con dibujo.
 const CUENTA = (/** @type {number} */ hz) => `(() => { const HZ = ${hz}, nativo = window.requestAnimationFrame.bind(window), C = window.__cuenta = { pantalla: 0, d3: 0, d2: 0, gl: [], audio: [] }; let h3 = false, h2 = false, cola = [], id = 0, vivo = false, toca = 0;
