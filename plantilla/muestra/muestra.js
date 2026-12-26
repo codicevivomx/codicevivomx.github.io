@@ -106,9 +106,9 @@ $("arriba").onclick = () => viaja(""); $("otra").onclick = () => viaja("laborato
 const VA = { microscopio: () => abre("celula"), mechero: () => abre("flama"), templo: () => viaja("camino", 0), laboratorio: () => viaja("laboratorio") };
 
 // ---- entrar a una práctica y regresar al mismo lugar. El botón «atrás» del celular también cierra
-// toca: su propio «Empezar», para no pedir dos toques · lista: ya se puede ver · avisa: sabe callarse y guardar antes de que se quite (kit/cierre.js) · barra: en celular va debajo del botón de regresar; las demás llenan la pantalla
+// toca: su propio «Empezar», para no pedir dos toques · pronta: ese botón ya hace caso (la célula lo conecta después de su «load») · lista: ya se puede ver · avisa: sabe callarse y guardar antes de que se quite (kit/cierre.js) · barra: en celular va debajo del botón de regresar; las demás llenan la pantalla
 const sin3d = (d, id) => d.getElementById(id) && !d.getElementById(id).hidden;
-const enCelula = { toca: "#b-haz", lista: (w, d) => d.body.dataset.etapa !== "portada" || d.getElementById("b-haz").hidden, avisa: true };
+const enCelula = { toca: "#b-haz", pronta: (w) => w.__entrar || w.__canal, lista: (w, d) => d.body.dataset.etapa !== "portada" || d.getElementById("b-haz").hidden, avisa: true };
 /** desde su portada ya se cruzó la pared: la práctica entra sola, sin pedir otra vez el mismo botón ni repetir la pregunta, y se deja ver cuando va llegando */
 async function cruzaFlama(w, d) {
   const R = d.querySelector(".cv-mini-caja")?.shadowRoot, b = R?.querySelector("#entrar"), t = R?.querySelector("#dice"); if (!b || !w.__flama) return;
@@ -135,9 +135,9 @@ async function abre(que) {
   cargo.then(async () => {
     if (abierta !== yo) return; const t1 = performance.now(), falla = () => { fallo = true; avisa(); };
     // lista: la pieza ya abrió y su dibujo ya se ve. Hasta entonces se queda la escena de atrás
-    const d = m.contentDocument, w = m.contentWindow; if (!d || w.performance.getEntriesByType("navigation")[0]?.responseStatus >= 400) return falla(); yo.cargada = true; vigila(yo); let tropiezo = false; w.addEventListener("popstate", () => { if (abierta === yo && !P.classList.contains("lista")) history.back(); });      // el minijuego de la flama guarda su propio paso: si aún no se ve, un solo toque cierra los dos
-     for (const q of ["error", "unhandledrejection"]) w.addEventListener(q, () => { tropiezo = true; }); if (Q.toca) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); d.querySelector(Q.toca)?.click(); }      // al empezar ocupa la página 2 s: primero que salga dibujado el fundido y el aviso
-    while (abierta === yo) { const T = performance.now() - t1; if (d.body && Q.lista(w, d) || (T > 5000 && w.__pieza?.abierta)) break; if (!fallo && ((T > 20000 && fallida(w, tropiezo)) || (T > 4000 && !d.body?.childElementCount))) falla(); await new Promise((r) => setTimeout(r, 80)); }
+    const d = m.contentDocument, w = m.contentWindow; if (!d || w.performance.getEntriesByType("navigation")[0]?.responseStatus >= 400) return falla(); yo.cargada = true; vigila(yo); let tropiezo = false, toque = !!Q.toca; w.addEventListener("popstate", () => { if (abierta === yo && !P.classList.contains("lista")) history.back(); });      // el minijuego de la flama guarda su propio paso: si aún no se ve, un solo toque cierra los dos
+     for (const q of ["error", "unhandledrejection"]) w.addEventListener(q, () => { tropiezo = true; }); if (Q.toca) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }      // al empezar ocupa la página 2 s: primero que salga dibujado el fundido y el aviso
+    while (abierta === yo) { const T = performance.now() - t1, b = toque && (!Q.pronta || Q.pronta(w)) && d.querySelector(Q.toca); if (b) { toque = false; b.click(); } if (d.body && Q.lista(w, d) || (T > 5000 && w.__pieza?.abierta)) break; if (!fallo && ((T > 20000 && fallida(w, tropiezo)) || (T > 4000 && !d.body?.childElementCount))) falla(); await new Promise((r) => setTimeout(r, 80)); }
     // su primer dibujo traba medio segundo y se comía el fundido: se dibuja casi transparente y se funde cuando ya van tres cuadros seguidos sin trabarse
     P.classList.add("previa"); for (let bien = 0, a = performance.now(), fin = a + 1500; bien < 3 && a < fin;) { await new Promise(requestAnimationFrame); const b = performance.now(); bien = b - a < 45 ? bien + 1 : 0; a = b; }
     if (yo.cruza) await Q.cruza(w, d);

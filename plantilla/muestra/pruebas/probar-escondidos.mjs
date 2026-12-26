@@ -5,10 +5,11 @@
 // tarjeta: el celular le quita la tarjeta gráfica a la portada y al fuego del tlacuache; tienen que volver, y verse igual.
 // temprano: quien baja a los 1, 3 y 6 segundos, o de golpe hasta el final, antes de que la portada termine de armarse.
 // lento: abre prácticas con la red frenada, sin internet y con archivos que no llegan. Solo dice «no se pudo» si de verdad falló, y siempre deja regresar.
+// tarde: la célula conecta su botón 1.5 s después de cargar, como en un celular lento; tiene que abrir igual.
 // salidas: regresar a media carga y recién abierta. La página vuelve en menos de 1.5 s y nunca se congela medio segundo, aunque la práctica siga preparando su tarjeta.
 // toques: tocar una escena o una herramienta abre su práctica; deslizar encima no abre nada.
 // mide: no vigila nada; con el procesador frenado 6 veces apunta los cuadros por segundo de cada parte, al bajar y ya quieto. RAIZ=otra copia: mide otra versión (VIEJA=1 si es de antes del 25 dic, cuando la probeta se quedaba abierta).
-import { mkdirSync, writeFileSync } from "node:fs"; import { fileURLToPath } from "node:url"; import { join } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"; import { fileURLToPath } from "node:url"; import { join } from "node:path";
 import { arrancar } from "../../modelos/kit-instrumentos/fuentes/probador.mjs";
 const [salida, modo] = process.argv.slice(2), mide = modo === "mide", HZ = +process.env.HZ || 0; mkdirSync(salida, { recursive: true });
 const A = await arrancar({ raiz: process.env.RAIZ || fileURLToPath(new URL("../../..", import.meta.url)), puerto: 8056, salida, gpu: true }); let mal = 0;
@@ -40,7 +41,7 @@ async function vigila(donde, { seg = 1.2, asienta = 0.7 } = {}) {
   ver(!malos.length && !vids.length && con <= 4, `${donde}: ${r.L.filter((l) => l.cuadros).map((l) => `${l.de}/${l.id || l.tipo} ${Math.round(l.cuadros / seg)}/s`).join(", ") || "nada dibuja"} · ${con} videos cargados${malos.length ? " · ESCONDIDO: " + malos.join("; ") : ""}${vids.length ? " · video escondido: " + vids : ""}`);
   ver(!r.vivas.length, `   sin animaciones escondidas${r.vivas.length ? ": " + r.vivas.join(", ") : ""}`); if (!r.ahora) ver(!r.rel.length, `   sin relojes prendidos${r.rel.length ? ": " + r.rel.join(" | ") : ""}`); if (r.audio.length && !/ortada$|Salón/.test(donde)) ver(!r.audio.includes("running"), "   el sonido de la portada descansa");
   if (HZ && r.pantalla) ver(Math.abs(r.pantalla - HZ) < HZ * 0.15, `   la pantalla simulada sí da ${Math.round(r.pantalla)}`);
-  if (HZ) { const rapidos = r.L.filter((l) => l.cuadros / seg > (l.id === "fuego" || l.tipo === "2d" ? 34 : 64)).map((l) => `${l.id || l.tipo} ${Math.round(l.cuadros / seg)}/s`); ver(!rapidos.length, `   con ${HZ} no pasa del tope${rapidos.length ? ": " + rapidos.join(", ") : ""}`); } return r;
+  if (HZ) { const rapidos = r.L.filter((l) => l.cuadros / seg > (l.id === "fuego" || l.id === "va" || l.tipo === "2d" ? 34 : 64)).map((l) => `${l.id || l.tipo} ${Math.round(l.cuadros / seg)}/s`); ver(!rapidos.length, `   con ${HZ} no pasa del tope${rapidos.length ? ": " + rapidos.join(", ") : ""}`); } return r;
 }
 const BAJA = (y, T) => `(async()=>{const y0=scrollY,Y=${y},t0=performance.now();let n=0,peor=0,a=t0;await new Promise(r=>{const f=()=>{const b=performance.now(),p=Math.min(1,(b-t0)/${T * 1000});n++;peor=Math.max(peor,b-a);a=b;scrollTo({top:y0+(Y-y0)*(p*p*(3-2*p)),behavior:"instant"});p<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});return [Math.round(n/((performance.now()-t0)/1000)),Math.round(peor)]})()`;
 const QUIETO = (seg) => `(async()=>{const t0=performance.now();let n=0,peor=0,a=t0;await new Promise(r=>{const f=()=>{const b=performance.now();n++;peor=Math.max(peor,b-a);a=b;b-t0<${seg * 1000}?requestAnimationFrame(f):r()};requestAnimationFrame(f)});return [Math.round(n/((performance.now()-t0)/1000)),Math.round(peor)]})()`;
@@ -85,6 +86,15 @@ if (modo === "salidas") {
   }
   await acaba();
 }
+if (modo === "tarde") {
+  while (!(await js("window.__pagina?.completa&&__pagina.T>10.6"))) await A.w(300);
+  const F = new URL("../../interactivos/entrar-celula/index.html", import.meta.url), antes = readFileSync(F, "utf8"), html = antes.replace(/<script type="module">(import\(.*\));<\/script>/, '<script type="module">setTimeout(()=>$1,1500);</script>'); if (html === antes) throw new Error("la célula ya no carga con import()");
+  const p = (await (await fetch(`http://127.0.0.1:${8056 + 1336}/json`)).json()).find((x) => x.type === "page"), s = new WebSocket(p.webSocketDebuggerUrl); let n = 0, cambiados = 0; await new Promise((r) => { s.onopen = r; }); const manda = (method, params) => s.send(JSON.stringify({ id: ++n, method, params }));
+  s.onmessage = (e) => { const { method, params } = JSON.parse(e.data); if (method === "Fetch.requestPaused") { cambiados++; manda("Fetch.fulfillRequest", { requestId: params.requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "text/html; charset=utf-8" }], body: Buffer.from(html).toString("base64") }); } };
+  manda("Fetch.enable", { patterns: [{ urlPattern: "*/entrar-celula/*", resourceType: "Document" }] }); await A.w(300);
+  for (let k = 1; k <= 2; k++) { await js('(__muestra.abre("celula"),1)'); const ms = await lista(14); ver(ms >= 0 && cambiados === k, `célula con su botón tarde, vez ${k}: ${ms >= 0 ? "abre en " + (ms / 1000).toFixed(1) + " s" : "se quedó en «" + (await dice()) + "»"}`); await js("(history.back(),1)"); await cerrado(); await A.w(600); }
+  s.close(); await acaba();
+}
 if (modo === "lento") {
   while (!(await js("window.__pagina?.completa&&__pagina.T>10.6"))) await A.w(300); const red = (kb, offline = false) => A.cdp("Network.emulateNetworkConditions", { offline, latency: kb ? 400 : 0, downloadThroughput: kb ? kb * 1024 : -1, uploadThroughput: kb ? kb * 1024 : -1 }), sale = async (n) => { const t = Date.now(); await toca("#regresa"); const c = await cerrado(); ver(c >= 0 && !(await abierta()), `   ${n}: el botón de regresar funciona (${((Date.now() - t) / 1000).toFixed(1)} s) y no queda marco`); await A.w(700); };
   await A.cdp("Network.enable"); await A.cdp("Network.setCacheDisabled", { cacheDisabled: true });
@@ -112,7 +122,7 @@ if (modo === "tarjeta") {
   if (A.consola.length) console.log("consola:", [...new Set(A.consola)].slice(0, 6).join(" | ").slice(0, 900)); console.log(mal ? mal + " fallas" : "TODO BIEN"); await A.cerrar?.(); process.exit(mal ? 1 : 0);
 }
 await js('(document.getElementById("sonido").click(),1)'); const son = await vigila("Portada"); ver(son.audio[0] === "running", "   con su sonido prendido");
-for (const [n, id, k] of PARTES) { await js(BAJA(altura(id, k), 0.7)); const r = await vigila(n, { asienta: n === "Cómo funciona 4" ? 4 : 0.7 }); if (id !== "ruta") ver(!r.L.some((l) => l.tipo !== "2d" && l.cuadros && !(id === "curiosidad" && l.id === "fuego")), "   ahí nada en 3D trabaja"); if (id === "curiosidad") ver(r.L.some((l) => l.id === "fuego" && l.cuadros > 15 && l.cuadros < 45), "   su fuego se mueve, a 30 por segundo o menos"); if (id === "como") ver(!r.L.some((l) => l.cuadros), "   quieto no dibuja"); ver(r.ahora === 0, "   sin marcos de práctica"); }
+for (const [n, id, k] of PARTES) { await js(BAJA(altura(id, k), 0.7)); const r = await vigila(n, { asienta: n === "Cómo funciona 4" ? 4 : 0.7 }); if (id !== "ruta") ver(!r.L.some((l) => l.tipo !== "2d" && l.cuadros && !(id === "curiosidad" && l.id === "fuego") && !(n === "Laboratorio flama" && l.id === "va")), "   ahí nada en 3D trabaja"); if (n === "Laboratorio flama") ver(r.L.some((l) => l.id === "va" && l.cuadros > 15 && l.cuadros < 45), "   su flama se mueve, a 30 por segundo o menos"); if (id === "curiosidad") ver(r.L.some((l) => l.id === "fuego" && l.cuadros > 15 && l.cuadros < 45), "   su fuego se mueve, a 30 por segundo o menos"); if (id === "como") ver(!r.L.some((l) => l.cuadros), "   quieto no dibuja"); ver(r.ahora === 0, "   sin marcos de práctica"); }
 for (const [n, k] of [["probeta", 0], ["celula", 1], ["canal", 2], ["flama", 3]]) {
   await js(`(scrollTo({top:__muestra.lugar("laboratorio",${k}),behavior:"instant"}),1)`); await A.w(900); await toca(`#laboratorio li:nth-child(${k + 1}) [data-practica]`); await A.w(450); await foto("abriendo-" + n); const ms = await lista(); ver(ms >= 0, `${n}: abrió en ${((ms + 450) / 1000).toFixed(1)} s`);
   const r = await vigila(`${n}, abierta`); await foto("abierta-" + n); ver(r.L.some((l) => l.de !== "portada" && l.cuadros > 5) || n === "probeta", "   y sí dibuja");
