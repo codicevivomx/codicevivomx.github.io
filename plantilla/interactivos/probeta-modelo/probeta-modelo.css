@@ -35,11 +35,10 @@ html, body { margin: 0; height: 100%; background: #0a1220; overflow: hidden; }
 html[data-movimiento-reducido="si"] .ayudante .va { animation: none; }
 [hidden] { display: none !important; }
 
-/* arriba a la izquierda, Regresar: los dos primeros renglones del título le dejan su lugar */
+/* arriba a la izquierda, Regresar; el título y el texto empiezan junto a él, todos los renglones en la misma orilla */
 #regresar { position: absolute; left: 12px; top: calc(env(safe-area-inset-top) + 12px); transition: opacity .7s, scale var(--largo) var(--resorte); }
 #lado { display: contents; }
-#dice { position: absolute; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 16px) calc(var(--toque) + 28px) 24px 20px; background: linear-gradient(#0a1220 78%, #0a122000); pointer-events: none; transition: opacity .7s; }
-#dice::before { content: ""; float: left; width: var(--toque); height: var(--toque); }
+#dice { position: absolute; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 16px) calc(var(--toque) + 20px) 24px calc(var(--toque) + 24px); background: linear-gradient(#0a1220 78%, #0a122000); pointer-events: none; transition: opacity .7s; }
 #titulo { margin: 0; font-size: var(--t-titulo); line-height: 1.14; letter-spacing: -.02em; font-weight: 750; text-wrap: balance; }
 #texto { margin: var(--s2) 0 0; font-size: calc(17px * var(--e)); line-height: 1.38; color: #d5deec; text-wrap: pretty; }
 #botones { position: absolute; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 18px); display: flex; gap: var(--s2); pointer-events: none; transition: opacity .7s; }
@@ -58,12 +57,13 @@ html[data-movimiento-reducido="si"] .ayudante .va { animation: none; }
 #barra .boton { width: var(--toque); height: var(--toque); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; color: var(--v-tinta); background: var(--v-brillo), var(--v-cuerpo); box-shadow: var(--v-sombra); }
 #barra .cv-aj-boton { order: 2; }
 
-/* algo se guardó: el cuaderno se pone verde un momento, sin tapar nada */
+/* algo se guardó: el cuaderno se pone verde un momento y su dibujo crece; el botón no, porque se acercaría a Ajustes */
 #barra .cv-amatl-boton { transition: background-color .3s, color .3s, scale var(--largo) var(--resorte); }
-#barra .cv-amatl-boton[data-guardo] { background: #5fe3ab; color: #0d1015; animation: guardo .5s ease-out; }
-@keyframes guardo { 40% { transform: scale(1.14); } }
-@media (prefers-reduced-motion: reduce) { #barra .cv-amatl-boton[data-guardo] { animation: none; } }
-:root[data-movimiento-reducido="si"] #barra .cv-amatl-boton[data-guardo] { animation: none; }
+#barra .cv-amatl-boton[data-guardo] { background: #5fe3ab; color: #0d1015; }
+#barra .cv-amatl-boton[data-guardo] .ic { animation: guardo .5s ease-out; }
+@keyframes guardo { 40% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { #barra .cv-amatl-boton[data-guardo] .ic { animation: none; } }
+:root[data-movimiento-reducido="si"] #barra .cv-amatl-boton[data-guardo] .ic { animation: none; }
 
 /* la calma antes de la sorpresa: la interfaz se aparta; lo que se toca sigue ahí */
 #app[data-calma] :is(#lado, #dice, #barra, #botones, #regresar, #ayudan) { opacity: 0; }
@@ -73,7 +73,7 @@ html[data-movimiento-reducido="si"] .ayudante .va { animation: none; }
 @media (min-width: 900px) {
   /* PC y proyector: texto y botones en una sola columna, a la izquierda */
   #lado { position: absolute; left: calc(5vw - 30px * var(--e)); top: 50%; width: calc(31vw + 60px * var(--e)); display: flex; flex-direction: column; gap: calc(22px * var(--e)); padding: calc(30px * var(--e)); border-radius: calc(26px * var(--e)); background: #0a1220e8; transform: translateY(-50%); pointer-events: none; transition: opacity .7s; }
-  #dice, #botones { position: static; } #dice { padding: 0; background: none; } #dice::before { content: none; }
+  #dice, #botones { position: static; } #dice { padding: 0; background: none; }
   #botones:not(:has(> :not([hidden]))) { display: none; }
   #titulo { font-size: calc(36px * var(--e)); }
   #texto { font-size: calc(19px * var(--e)); margin-top: var(--s3); }
