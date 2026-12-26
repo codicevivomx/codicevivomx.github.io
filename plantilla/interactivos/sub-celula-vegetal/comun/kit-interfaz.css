@@ -7,7 +7,7 @@
 /* 1. ajustes del alumno */
 html[data-letra-grande="si"] .ax { --e: 1.18; }
 html[data-modo-clase="si"] .ax { --e: 1.65; --trazo: 2; }
-@media (min-width: 1600px) { .ax { --e: 1.65; --trazo: 2; } }                     /* el proyector del salón */
+@media (min-width: 1600px) { .ax, html[data-letra-grande="si"] .ax { --e: 1.65; --trazo: 2; } }                     /* el proyector del salón */
 html[data-alto-contraste="si"] .ax { --v-cuerpo: var(--v-lleno); --v-denso: var(--v-lleno); --raya: var(--tinta); --borde: var(--tinta); --tinta-2: var(--tinta); }
 html[data-movimiento-reducido="si"] .ax { --rapido: 0s; --normal: 0s; --largo: 0s; }
 html[data-movimiento-reducido="si"] :is(.ax, .ax *, .ax *::before, .ax *::after) { animation: none !important; transition: none !important; }
