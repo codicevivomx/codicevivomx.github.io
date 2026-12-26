@@ -6,19 +6,21 @@ Carpeta `biblioteca-e`, puerto 8005. Al día: 26 dic 2026.
 
 Las guías están en `Documents/amoxtli-reunion`. Gato aprobó A7 (claro y oscuro); la probeta es escena oscura y su vidrio no cambia. No pedir turno en la PC: el coordinador prueba en la nube.
 
-**Probeta, `piezas/probeta-mide`, `40904d29`,** con la interfaz 1.2.1 de F (0218b073):
-- En la nube, `649d941e` pasó a 360 y 1920; a 433 falló una foto (Ajustes y Mi cuaderno juntos). Se acercaban de verdad: al guardar un descubrimiento, el botón del cuaderno crecía 14 %. Ahora crece solo su dibujo.
-- El título y el texto empiezan en la misma orilla, junto a Regresar. `probar-mide.mjs` lo mide.
-- **Falta:** repetir `probar-mide.mjs` y `probar-probeta-modelo.mjs` en 360, 433, PC y proyector. Con todo en verde: avisar a D, que la une una sola vez, y actualizar la página privada para que Gato la juegue y diga si entra al catálogo.
-- Cada paso declara `mira_bien` y `protegidas()` (`dibujo.js`) da su lugar; la prueba del lugar corre en cada foto.
+**Probeta, `piezas/probeta-mide`, `f71ead25`,** con la interfaz 1.2.1 de F (0218b073). **Vista en Chrome** el 26 dic a 360, 433, 1366 y 1920: `probar-probeta-modelo.mjs` y `probar-mide.mjs` completas, con la prueba del lugar en cada foto.
+- La página privada de Gato ya la trae. Ahí Regresar vuelve a empezar, porque no hay portada.
+- D ya tiene el aviso para unirla una sola vez. La rama trae el cambio del catálogo (074db190) y la piedra más pegada al dedo (975c2d1d), que Gato no ha decidido.
+- **Falta:** que Gato la juegue y diga si entra al catálogo; un celular real; oír el sonido del agua.
+- Anotado: quien abre directo en «Pon 37» (`?desde=vierte_37`) llega al último paso sin haber metido la pirita ni el oro: los letreros dicen 8 y 2 mL, pero los tubos solo tienen agua.
+- Cada paso declara `mira_bien` y `protegidas()` (`dibujo.js`) da su lugar.
 
 **Después de abrir la fábrica, en `kit/cuaderno`:**
 1. Con el menú del navegador se imprimen los botones y el recuadro azul, porque las reglas de `cuaderno.css` solo se activan con el botón «Imprimir» (`data-cv-imprime`). Que salga la hoja limpia de las dos formas.
 2. Un renglón vacío en la hoja para escribir nombre y grupo a mano. La página no pide ni guarda ese dato.
-3. Lo que dice A7 del Cuaderno: Regresar en vez de «Listo», y borrar discreto y preguntando antes. Con la interfaz 1.3.0 de F.
+3. Lo que dice A7 del Cuaderno: Regresar en vez de «Listo», y borrar discreto y preguntando antes. Con la interfaz 1.3.0 de F (`diseno/muestra`, 9a8c5a6c): no entra a ninguna pieza antes de abrir la fábrica.
+4. Avisos de `npm run revisar:lectura` (los pasó D, encargo del coordinador): pH 162 y termómetro 85.
 
 pH, termómetro y `escribe.js` ya están en `integracion/ronda-4` (b6c25b66); D ve en la PC el reposo de los dos.
-Los seis sonidos calculados los pone A del 4 al 10 de enero; pedirá cambios chicos y hay que acordarlos.
+Los seis sonidos calculados los pone A del 4 al 10 de enero; ya se acordaron los diez cambios de la probeta (`docs/propuestas/sonidos-cambios-por-dueno.md`, en `motores/caquiztli-objetos`). Los pone A en su rama y E los revisa antes de que D los una.
 
 ## Encargo anterior (25 dic, noche, mensajes de Gato)
 
