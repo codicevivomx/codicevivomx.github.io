@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sonidos de la probeta · Amoxtli</title>
+<link rel="stylesheet" href="oir.css">
+<script type="module" src="oir.js"></script>
+</head>
+<body>
+<main>
+  <h1>¿Suena a lo que ves?</h1>
+  <p class="intro">Oye cada sonido antes y ahora, y marca con cuál te quedas. Usa audífonos o la bocina del celular.</p>
+  <p id="mudo" class="mudo" hidden>El volumen está en 0. <button id="b-volumen" type="button">Subir el volumen</button></p>
+  <div class="barra">
+    <fieldset id="fuerza"><legend>Fuerza</legend>
+      <label><input type="radio" name="f" value="0.12"><span>Suave</span></label>
+      <label><input type="radio" name="f" value="0.5" checked><span>Media</span></label>
+      <label><input type="radio" name="f" value="1"><span>Fuerte</span></label>
+    </fieldset>
+    <button id="todo-antes" type="button">Todo: antes</button>
+    <button id="todo-nuevo" type="button">Todo: ahora</button>
+  </div>
+  <div id="lista"></div>
+  <section class="fin"><h2>Tu decisión</h2><pre id="resumen"></pre><button id="copiar" type="button">Copiar</button><p id="aviso" role="status"></p></section>
+</main>
+</body>
+</html>

@@ -3,9 +3,9 @@
 // Si cambia la interfaz de caquiztli.js, se cambia aquí también.
 export interface Renglon { t: number; evento: string; clase: string; sonido: string | null; sono: boolean; motivo: string | null; paso?: string | null; recientes?: string[]; nivel?: number }
 export interface Sonido {
-  suena(hecho: string, o?: { fuerza?: number }): boolean;
+  suena(hecho: string, o?: { fuerza?: number; objeto?: string; contra?: string; tamano_cm?: number }): boolean;
   mueve(hecho: string, delta: number, rapido: number): boolean;
-  seguir(hecho: string, fuente: () => number, o?: { curva?: number[] }): () => void;
+  seguir(hecho: string, fuente: () => number, o?: { curva?: number[]; aire?: () => number }): () => void;
   eventos(): string[];
   eleccion(): Record<string, string | null>;
   registro(): Renglon[];

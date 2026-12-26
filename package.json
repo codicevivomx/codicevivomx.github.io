@@ -12,6 +12,7 @@
     "tipos": "tsc -p tsconfig.json && tsc -p tsconfig.estricto.json",
     "lint": "eslint .",
     "revisar:sonido": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-caquiztli.mjs",
+    "revisar:objetos": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-objetos.mjs",
     "revisar:ajustes": "node plantilla/modelos/kit-instrumentos/fuentes/probar-ajustes.mjs",
     "revisar:motores": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-motores.mjs",
     "revisar:reglas": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-reglas.mjs",

@@ -11,8 +11,9 @@
 // 17 dic: el volumen se guarda en kit/ajustes.js (almacén del aparato); si otra pestaña o la pantalla de ajustes lo
 // cambia, aquí se oye al momento.
 import * as ajustes from "./ajustes.js";
+import { crearChorro, desdeDonde, segunFuerza, tocarGolpe } from "./caquiztli-objetos.js";
 import { ponerBotonAjustes } from "./ajustes-boton.js";
-let ctx = null, maestro = null, salida = null, ruido = null, zumbido = null, activo = false, luzPrendida = false, tocada = false;
+let claro = null, ctx = null, maestro = null, salida = null, ruido = null, zumbido = null, activo = false, luzPrendida = false, tocada = false;
 let volumen = ajustes.leer("volumen");
 export const volumenActual = () => volumen;
 const curva = (v) => v * v * 1.1;                      // el oído oye el volumen en escala logarítmica: 60 % ≈ −9 dB
@@ -37,7 +38,7 @@ function comoAjustes() {
   if (quiere === activo || (quiere && !ctx)) return activo;
   activo = quiere;
   if (activo) pedirMuestras();
-  maestro.gain.setTargetAtTime(activo ? 1 : 0, ctx.currentTime, 0.015);
+  maestro.gain.setTargetAtTime(activo ? 1 : 0, ctx.currentTime, 0.015); claro.gain.setTargetAtTime(activo ? 1 : 0, ctx.currentTime, 0.015);
   actualizarZumbido();
   for (const k of Object.keys(bucles)) actualizarBucle(k);
   const viejo = document.getElementById("b-sonido"); if (viejo) viejo.dataset.activo = String(activo);   // piezas que aún lo traen (oculto)
@@ -58,6 +59,8 @@ function crearSalida() {
   comp.threshold.value = -20; comp.knee.value = 10; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.2;
   salida = ctx.createGain(); salida.gain.value = curva(volumen);
   maestro.connect(repisa).connect(bajo).connect(comp).connect(salida).connect(ctx.destination);
+  // los sonidos por objeto (caquiztli-objetos.js) no pasan por la repisa ni por el paso bajo: el brillo lo pone la fuerza del golpe
+  claro = ctx.createGain(); claro.gain.value = 0; claro.connect(comp);
   const n = ctx.sampleRate, b = ctx.createBuffer(1, n, n), d = b.getChannelData(0);    // 1 s de ruido blanco
   for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   ruido = b;
@@ -268,6 +271,25 @@ function muestra(n, { gan = 1, tono: v = 1, desde = 0, dur = 0, cuando = 0, toma
   f.connect(g).connect(maestro);
   if (dur) f.start(t, desde, dur + 0.02); else f.start(t, desde);
   return true;
+}
+// ---- por objeto (kit/caquiztli-objetos.js): n es la ruta desde interactivos/, sin .mp3
+export const bajarToma = (/** @type {string} */ n) => (ctx ? Promise.resolve(bajar(n)).then(() => !!muestras[n]) : Promise.resolve(false));
+const golpes = /** @type {Record<string, number>} */ ({});
+/** Un golpe. Devuelve false si la toma todavía no baja. veces: notas de la misma toma, [veces la nota, segundos después]
+ * @param {string} n @param {{ fuerza?: number, razon?: number, gan?: number, veces?: number[][] }} [o] */
+export function tocarToma(n, { fuerza = 1, razon = 1, gan = 0.75, veces = [[1, 0]] } = {}) {
+  const buf = muestras[n]; if (!activo || !ctx || !buf) return false;
+  if (voces >= MAX_VOCES) return true;
+  golpes[n] ??= desdeDonde(buf.getChannelData(0), buf.sampleRate); const s = segunFuerza(fuerza, razon), poco = 0.98 + Math.random() * 0.04;
+  for (const [nota, cuando] of veces) { voces++; tocarGolpe(ctx, claro, buf, { gan: gan * s.gan * (iguala[n] || 1), corte_Hz: s.corte_Hz, tono: s.tono * poco * nota, desde: golpes[n], cuando }).onended = () => { voces--; }; }
+  anotar(n); return true;
+}
+const chorros = /** @type {Record<string, any>} */ ({});
+/** El chorro de un evento: caudal 0…1 y los cm de aire que quedan arriba del agua. @param {string} clave @param {string} n @param {number} caudal @param {number} aire_cm @param {number} radio_cm */
+export function seguirChorro(clave, n, caudal, aire_cm, radio_cm) {
+  let c = chorros[clave]; const suena = activo && caudal > 0.01;
+  if (!c) { const buf = suena && ctx ? bucleDe(n) : null; if (!buf) return; c = chorros[clave] = crearChorro(ctx, claro, buf, { gan: 0.5 * (iguala[n] || 1), radio_cm }); anotar("chorro:" + clave); }
+  if (suena) { c.sigue(caudal, aire_cm); c.fin = 0; } else if (!c.fin) { c.sigue(0, aire_cm); c.fin = performance.now(); } else if (performance.now() - c.fin > 600) { c.para(); delete chorros[clave]; }
 }
 // bucles (flama, hervor): bucle("flama", true, 0.8) lo prende o le cambia el volumen; bucle("flama", false) lo apaga.
 // Con el sonido apagado no suena, pero se acuerda: al prender el sonido, entra.

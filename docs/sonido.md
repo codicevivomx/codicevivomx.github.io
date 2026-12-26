@@ -94,6 +94,25 @@ cambiar cada `sonarObjeto("p/x")` por `S.suena("x.hecho")` y cada `roceMovido("p
 Fuente del diseño: el texto del encargo (cuatro reglas, §2). No encontré un plan aparte en `Descargas\amoxtli-docs`
 (busqué «Caquiztli», «sexto motor» y «sala de sonidos»): si existe con otro nombre, hay que cotejarlo con esto.
 
+## 0.1 Primero el objeto (25 dic, Caquiztli 2.1.0) · **sin aprobar: Gato decide de oído**
+
+Encargo de Gato: «siento que no estamos logrando los sonidos». Por ahora solo cambia la probeta (`probeta-modelo`).
+
+- **El evento dice su objeto** en `kit/sonidos/objetos.js` (`PEDIDOS`): objeto, contra qué y tamaño. La fuerza va en `S.suena(…, { fuerza })`, que
+  también acepta `objeto`, `contra` y `tamano_cm` en el momento. Sin toma de ese objeto, o mientras baja, suena «material · acción» (§0).
+- **Tomas** (`GRUPOS`): cada una en su archivo, empieza en su golpe y nunca sale dos veces seguidas. Se cortan con `hacer-objetos.mjs`.
+- **Fuerza:** suave se oye apagado; fuerte, brillante. **Tamaño:** más chico que lo grabado, más agudo.
+- **Verter:** `S.seguir("agua.vierte", () => caudal, { aire: () => cm })`. `aire` son los cm que quedan arriba del agua; la nota es la de un tubo
+  cerrado de ese largo y sube al llenarse. Sin `aire`, la nota queda fija.
+- **Interfaz:** un solo toque, con otra nota para elegir, bien, todavía no y aviso (`INTERFAZ`).
+- **Salida clara:** estos sonidos no pasan por el filtro general (−8 dB desde 2.5 kHz y paso bajo de 5 kHz), que apagaba el vidrio y las gotas.
+  Las demás piezas siguen con él.
+- **Revisión:** `npm run revisar:objetos` falla si un golpe tarda más de 30 ms, si dos objetos comparten archivo o si falta un crédito CC0.
+- **Para oírlos:** `interactivos/oir-probeta/`, o un solo archivo con `empaquetar-oir.mjs`. La liga no tiene grabación: la que suena está calculada.
+- **Al conectar la probeta (E, si Gato aprueba):** pasar `aire` en `vierte.js` y usar un evento de interfaz para la respuesta equivocada de
+  `practica.js`, que hoy toca `vidrio.toca`.
+- **De dónde bajar más:** freesound y BigSoundBank piden que los programas no bajen sus audios; los baja una persona.
+
 ## 1. Qué hay hoy y por qué no alcanza
 
 Hoy el sonido vive en `kit/sonido.js` y cada pieza lo llama a mano:

@@ -1,0 +1,196 @@
+{
+ "nota": "Tomas por objeto (hacer-objetos.mjs). Todas CC0 1.0. Las de freesound salen de la sala de sonidos; «cambios» dice qué trozo del archivo de la sala se usa.",
+ "licencia": "CC0 1.0",
+ "url_licencia": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "sonidos": {
+  "piedra-agua-1": {
+   "titulo": "Rock In Water Splash-Plop 3.aif",
+   "autor": "jc144940",
+   "fuente": "https://freesound.org/people/jc144940/sounds/178732/",
+   "licencia": "CC0 1.0",
+   "cambios": "ph-tira-mojada-c.mp3, de 16 a 246 ms"
+  },
+  "piedra-agua-2": {
+   "titulo": "Water + pebble",
+   "autor": "giddster",
+   "fuente": "https://freesound.org/people/giddster/sounds/386429/",
+   "licencia": "CC0 1.0",
+   "cambios": "probeta-solido-e.mp3, de 396 a 726 ms"
+  },
+  "piedra-agua-3": {
+   "titulo": "Fishing Lure Plop Water - Game SFX (2 or 2)",
+   "autor": "el_boss",
+   "fuente": "https://freesound.org/people/el_boss/sounds/853279/",
+   "licencia": "CC0 1.0",
+   "cambios": "ph-tira-mojada-d.mp3, de 72 a 222 ms"
+  },
+  "piedra-agua-4": {
+   "titulo": "Dipping below water",
+   "autor": "adviseme333",
+   "fuente": "https://freesound.org/people/adviseme333/sounds/679404/",
+   "licencia": "CC0 1.0",
+   "cambios": "ph-tira-mojada-b.mp3, de 224 a 344 ms"
+  },
+  "piedra-vidrio-1": {
+   "titulo": "Rocks in Glass Jar.wav",
+   "autor": "170026",
+   "fuente": "https://freesound.org/people/170026/sounds/407766/",
+   "licencia": "CC0 1.0",
+   "cambios": "probeta-solido-d.mp3, de 544 a 714 ms"
+  },
+  "piedra-vidrio-2": {
+   "titulo": "Rocks in Glass Jar.wav",
+   "autor": "170026",
+   "fuente": "https://freesound.org/people/170026/sounds/407766/",
+   "licencia": "CC0 1.0",
+   "cambios": "probeta-solido-d.mp3, de 1600 a 1770 ms"
+  },
+  "piedra-vidrio-3": {
+   "titulo": "Rocks in Glass Jar.wav",
+   "autor": "170026",
+   "fuente": "https://freesound.org/people/170026/sounds/407766/",
+   "licencia": "CC0 1.0",
+   "cambios": "probeta-solido-d.mp3, de 412 a 522 ms"
+  },
+  "piedra-vidrio-4": {
+   "titulo": "Rocks in Glass Jar.wav",
+   "autor": "170026",
+   "fuente": "https://freesound.org/people/170026/sounds/407766/",
+   "licencia": "CC0 1.0",
+   "cambios": "probeta-solido-d.mp3, de 1516 a 1596 ms"
+  },
+  "dedo-vidrio-1": {
+   "titulo": "Glass Tapping",
+   "autor": "EdEddnEddie",
+   "fuente": "https://freesound.org/people/EdEddnEddie/sounds/844626/",
+   "licencia": "CC0 1.0",
+   "cambios": "termometro-bulbo-c.mp3, de 12 a 102 ms"
+  },
+  "dedo-vidrio-2": {
+   "titulo": "Glass Tapping",
+   "autor": "EdEddnEddie",
+   "fuente": "https://freesound.org/people/EdEddnEddie/sounds/844626/",
+   "licencia": "CC0 1.0",
+   "cambios": "termometro-bulbo-c.mp3, de 254 a 344 ms"
+  },
+  "dedo-vidrio-3": {
+   "titulo": "Glass Tapping",
+   "autor": "EdEddnEddie",
+   "fuente": "https://freesound.org/people/EdEddnEddie/sounds/844626/",
+   "licencia": "CC0 1.0",
+   "cambios": "termometro-bulbo-c.mp3, de 528 a 638 ms"
+  },
+  "canica-vidrio-1": {
+   "titulo": "Marble Impact",
+   "autor": "Ryanz-Official",
+   "fuente": "https://freesound.org/people/Ryanz-Official/sounds/639754/",
+   "licencia": "CC0 1.0",
+   "cambios": "probeta-solido-b.mp3, de 10 a 220 ms"
+  },
+  "canica-vidrio-2": {
+   "titulo": "Marble Impact",
+   "autor": "Ryanz-Official",
+   "fuente": "https://freesound.org/people/Ryanz-Official/sounds/639754/",
+   "licencia": "CC0 1.0",
+   "cambios": "probeta-solido-b.mp3, de 278 a 488 ms"
+  },
+  "canica-vidrio-3": {
+   "titulo": "Marble Impact",
+   "autor": "Ryanz-Official",
+   "fuente": "https://freesound.org/people/Ryanz-Official/sounds/639754/",
+   "licencia": "CC0 1.0",
+   "cambios": "probeta-solido-b.mp3, de 534 a 734 ms"
+  },
+  "liga-vidrio-1": {
+   "titulo": "Rubber stretch",
+   "autor": "ottoojala",
+   "fuente": "https://freesound.org/people/ottoojala/sounds/876909/",
+   "licencia": "CC0 1.0",
+   "cambios": "mechero-manguera-d.mp3, de 714 a 804 ms"
+  },
+  "liga-vidrio-2": {
+   "titulo": "Rubber sound",
+   "autor": "hz37",
+   "fuente": "https://freesound.org/people/hz37/sounds/792463/",
+   "licencia": "CC0 1.0",
+   "cambios": "mechero-manguera-c.mp3, de 862 a 922 ms"
+  },
+  "liga-vidrio-3": {
+   "titulo": "Rubber stretch",
+   "autor": "ottoojala",
+   "fuente": "https://freesound.org/people/ottoojala/sounds/876909/",
+   "licencia": "CC0 1.0",
+   "cambios": "mechero-manguera-d.mp3, de 502 a 562 ms"
+  },
+  "gota-agua-1": {
+   "titulo": "Water Drop",
+   "autor": "Mafon2",
+   "fuente": "https://freesound.org/people/Mafon2/sounds/371266/",
+   "licencia": "CC0 1.0",
+   "cambios": "probeta-gota-c.mp3, de 12 a 212 ms"
+  },
+  "gota-agua-2": {
+   "titulo": "Drop_PipetteDripFast_7_SFX",
+   "autor": "hanasmusic",
+   "fuente": "https://freesound.org/people/hanasmusic/sounds/841488/",
+   "licencia": "CC0 1.0",
+   "cambios": "ph-gota-b.mp3, de 6 a 156 ms"
+  },
+  "gota-agua-3": {
+   "titulo": "Fine Water Drop",
+   "autor": "qubodup",
+   "fuente": "https://freesound.org/people/qubodup/sounds/792927/",
+   "licencia": "CC0 1.0",
+   "cambios": "probeta-gota-e.mp3, de 12 a 202 ms"
+  },
+  "gota-agua-4": {
+   "titulo": "water drop 1.aif",
+   "autor": "beskhu",
+   "fuente": "https://freesound.org/people/beskhu/sounds/273870/",
+   "licencia": "CC0 1.0",
+   "cambios": "probeta-gota-b.mp3, de 0 a 130 ms"
+  },
+  "gota-agua-5": {
+   "titulo": "water drop",
+   "autor": "florianreichelt",
+   "fuente": "https://freesound.org/people/florianreichelt/sounds/683102/",
+   "licencia": "CC0 1.0",
+   "cambios": "separacion-gota-e.mp3, de 14 a 104 ms"
+  },
+  "chorro-agua-1": {
+   "titulo": "PourandRinseGlass44.wav",
+   "autor": "ahill86",
+   "fuente": "https://freesound.org/people/ahill86/sounds/206168/",
+   "licencia": "CC0 1.0",
+   "cambios": "ph-lavar-b.mp3, de 20 a 2460 ms"
+  },
+  "boton-1": {
+   "titulo": "UI Click Soft Tap",
+   "autor": "Qvantor",
+   "fuente": "https://freesound.org/people/Qvantor/sounds/878237/",
+   "licencia": "CC0 1.0",
+   "cambios": "vacunas-boton-b.mp3, de 0 a 60 ms"
+  },
+  "liga-calculada-1": {
+   "titulo": "Liga calculada",
+   "autor": "Amoxtli",
+   "fuente": "plantilla/modelos/kit-instrumentos/fuentes/hacer-objetos.mjs",
+   "licencia": "CC0 1.0",
+   "cambios": "Hecho con números, no es una grabación"
+  },
+  "liga-calculada-2": {
+   "titulo": "Liga calculada",
+   "autor": "Amoxtli",
+   "fuente": "plantilla/modelos/kit-instrumentos/fuentes/hacer-objetos.mjs",
+   "licencia": "CC0 1.0",
+   "cambios": "Hecho con números, no es una grabación"
+  },
+  "liga-calculada-3": {
+   "titulo": "Liga calculada",
+   "autor": "Amoxtli",
+   "fuente": "plantilla/modelos/kit-instrumentos/fuentes/hacer-objetos.mjs",
+   "licencia": "CC0 1.0",
+   "cambios": "Hecho con números, no es una grabación"
+  }
+ }
+}
