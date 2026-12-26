@@ -71,7 +71,8 @@ function cartelera({ a, f }) {
   for (const q of ["pointermove", "pointerdown"]) addEventListener(q, (e) => { if (vivo && !abierta) orilla.toca(e.clientX, e.clientY, q === "pointermove" ? e.movementY || 0 : 14); }, { passive: true });
   addEventListener("resize", () => { if (toma) mide(); }); ancha.addEventListener("change", () => { if (toma) pon(i); fotos(); }); document.fonts?.ready.then(() => { if (toma) mide(); });
   const fotos = () => lis.forEach((li, j) => { const u = `url("${ruta(li)}.webp")`; tira.children[j].style.setProperty("--foto", u); });      // la misma imagen con la que empieza cada clip: así ninguna escena aparece vacía
-  return { alista: fotos, va(p) { if (p !== i) pon(p); if (!vivo) { vivo = true; toma.anda(); orilla.anda(true); } }, para() { if (vivo) { vivo = false; toma.para(); orilla.anda(false); } if (toma && (!abierta || abierta.lista)) { quita(toma); toma = null; i = -1; } } };
+  // al irse, la escena se quita cuando ya se desvaneció (.fija tarda .2s): antes se asomaba un instante la anterior
+  return { alista: fotos, va(p) { if (p !== i) pon(p); if (!vivo) { vivo = true; toma.anda(); orilla.anda(true); } }, para() { if (vivo) { vivo = false; toma.para(); orilla.anda(false); } if (toma && (!abierta || abierta.lista)) { setTimeout(quita, 700, toma); toma = null; i = -1; } } };
 }
 for (const x of actos) x.guion = x.a.id === "como" ? como : x.a.id === "curiosidad" ? crearRelato(x.f, { quieto, ancha }) : x.a.classList.contains("carteles") ? cartelera(x) : null;
 /** va a un paso de un acto; dentro del mismo acto la escena se funde sola */
@@ -118,20 +119,21 @@ const fallida = (w, tropiezo) => { const R = w.performance.getEntriesByType("res
 /** Una práctica solo existe mientras está abierta, y nunca hay dos: si la anterior todavía se está yendo, se espera. Dos dibujos en 3D no caben en un celular. */
 async function abre(que) {
   if (abierta) return; clearTimeout(alista.t); const Q = PRACTICAS[que], m = document.createElement("iframe"), yo = abierta = { m, Q, foco: document.activeElement }, t0 = performance.now(); let fallo = false; m.title = "Práctica"; m.allow = "autoplay; fullscreen"; m.className = "va";
-  document.documentElement.classList.add("abierta"); P.classList.remove("lista"); P.classList.toggle("llena", !Q.barra); if (!P.open) P.showModal(); history.pushState({ practica: que }, ""); mira();      // lo de atrás se detiene desde ahora
+  document.documentElement.classList.add("abierta"); P.classList.remove("lista"); P.classList.toggle("llena", !Q.barra); if (!P.open) P.showModal(); P.classList.add("abre"); history.pushState({ practica: que }, ""); mira();      // lo de atrás se detiene desde ahora
   // con internet lento se dice que sigue cargando; «no se pudo», solo si de verdad falló. Aun así se queda pendiente: si al fin llega, se abre
   const avisa = () => { if (m.isConnected && !m.contentDocument) fallo = true; const f = !navigator.onLine ? "No hay internet. Regresa e intenta otra vez." : fallo ? "No se pudo abrir. Regresa e intenta otra vez." : ""; dice(f || (performance.now() - t0 > 8000 ? `Sigue cargando ${Q.nombre}…\nPuedes esperar o regresar.` : `Abriendo ${Q.nombre}…`), f); }; avisa(); yo.avisos = setInterval(avisa, 1000);
   await yendose; if (abierta !== yo) return;
   const cargo = new Promise((r) => { m.onload = r; });
-  m.src = direccion(que); P.append(m);
+  m.src = direccion(que); P.append(m); vigila(yo);
   cargo.then(async () => {
     if (abierta !== yo) return; const t1 = performance.now(), falla = () => { fallo = true; avisa(); };
     // lista: la pieza ya abrió y su dibujo ya se ve. Hasta entonces se queda la escena de atrás
-    const d = m.contentDocument, w = m.contentWindow; if (!d || w.performance.getEntriesByType("navigation")[0]?.responseStatus >= 400) return falla(); yo.cargada = true; let tropiezo = false; for (const q of ["error", "unhandledrejection"]) w.addEventListener(q, () => { tropiezo = true; }); if (Q.toca) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); d.querySelector(Q.toca)?.click(); }      // al empezar ocupa la página 2 s: primero que salga dibujado el fundido y el aviso
+    const d = m.contentDocument, w = m.contentWindow; if (!d || w.performance.getEntriesByType("navigation")[0]?.responseStatus >= 400) return falla(); yo.cargada = true; vigila(yo); let tropiezo = false; w.addEventListener("popstate", () => { if (abierta === yo && !P.classList.contains("lista")) history.back(); });      // el minijuego de la flama guarda su propio paso: si aún no se ve, un solo toque cierra los dos
+     for (const q of ["error", "unhandledrejection"]) w.addEventListener(q, () => { tropiezo = true; }); if (Q.toca) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); d.querySelector(Q.toca)?.click(); }      // al empezar ocupa la página 2 s: primero que salga dibujado el fundido y el aviso
     while (abierta === yo) { const T = performance.now() - t1; if (d.body && Q.lista(w, d) || (T > 5000 && w.__pieza?.abierta)) break; if (!fallo && ((T > 20000 && fallida(w, tropiezo)) || (T > 4000 && !d.body?.childElementCount))) falla(); await new Promise((r) => setTimeout(r, 80)); }
     // su primer dibujo traba medio segundo y se comía el fundido: se dibuja casi transparente y se funde cuando ya van tres cuadros seguidos sin trabarse
     P.classList.add("asoma"); for (let bien = 0, a = performance.now(), fin = a + 1500; bien < 3 && a < fin;) { await new Promise(requestAnimationFrame); const b = performance.now(); bien = b - a < 45 ? bien + 1 : 0; a = b; }
-    P.classList.remove("asoma"); if (abierta !== yo) return; clearInterval(yo.avisos); dice(""); P.classList.add("lista"); m.focus(); acompaña(yo, d); setTimeout(() => { if (abierta === yo) { yo.lista = true; mira(); } }, 700);      // ya no se ve lo de atrás: que descanse
+    P.classList.remove("asoma"); if (abierta !== yo) return; clearInterval(yo.avisos); P.classList.replace("abre", "lista"); m.focus(); acompaña(yo, d); setTimeout(() => { if (abierta === yo) { yo.lista = true; mira(); } }, 700);      // ya no se ve lo de atrás: que descanse
   });
 }
 /** Un solo botón de regresar: mientras la práctica enseña el suyo (salir de la célula, salir del agua) o tiene algo abierto encima, el de la página se quita. */
@@ -143,9 +145,21 @@ function acompaña(yo, d) {
   }, reloj = setInterval(ve, 120); ve();
 }
 function cierra() {
-  const yo = abierta; if (!yo) return; abierta = null; clearInterval(yo.avisos); P.classList.remove("lista"); $("regresa").classList.remove("fuera"); $("regresa").inert = false; document.documentElement.classList.remove("abierta"); mira();
+  const yo = abierta; if (!yo) return; abierta = null; clearInterval(yo.avisos); P.classList.remove("lista", "abre"); $("regresa").classList.remove("fuera"); $("regresa").inert = false; document.documentElement.classList.remove("abierta"); mira();
   const calla = yo.Q.avisa && yo.cargada && yo.m.isConnected ? pedirCierre(yo.m) : yo.m.contentDocument && yo.m.contentWindow.__pieza?.pausar?.(), otra = yendose;      // sin internet, el marco trae la hoja de error del navegador y no se deja leer. Que se calle y guarde de una vez, mientras se desvanece
-  yendose = (async () => { await new Promise((r) => setTimeout(r, quieto ? 200 : 600)); if (!abierta) { P.close(); yo.foco?.focus?.({ preventScroll: true }); } yo.m.classList.remove("va"); await Promise.all([calla, otra]); suelta(yo.m); })();
+  yendose = (async () => { await new Promise((r) => setTimeout(r, 600)); if (!abierta) { P.close(); yo.foco?.focus?.({ preventScroll: true }); } yo.m.classList.remove("va"); await Promise.all([calla, otra]);
+    try { yo.m.contentWindow.requestAnimationFrame = () => 0; } catch { /* la hoja de error del navegador no se deja tocar */ }      // mientras se va, ya no dibuja
+    for (const fin = performance.now() + 15000; yo.prepara?.some((f) => f()) && performance.now() < fin;) await new Promise((r) => setTimeout(r, 60));
+    suelta(yo.m); })();
+}
+/** Lo que la práctica está preparando en la tarjeta. Quitársela a medias congelaba la página entera hasta que acababa (2.8 s al salir de la probeta), así que al salir se espera sin que se note; y desde que se sale, la práctica cree que sigue sin acabar y no prepara nada más. */
+function vigila(yo) {
+  const w = yo.m.contentWindow; if (w.__vigila) return; w.__vigila = true; yo.prepara ||= [];
+  for (const { prototype: G } of [w.WebGL2RenderingContext, w.WebGLRenderingContext].filter(Boolean)) {
+    const { linkProgram, getProgramParameter } = G, LISTO = 0x91b1;      // COMPLETION_STATUS_KHR
+    G.linkProgram = function (p) { linkProgram.call(this, p); if (this.getExtension("KHR_parallel_shader_compile")) yo.prepara.push(() => getProgramParameter.call(this, p, LISTO) === false); };
+    G.getProgramParameter = function (p, q) { return (q !== LISTO || abierta === yo) && getProgramParameter.call(this, p, q); };
+  }
 }
 /** Quita el marco y suelta su tarjeta gráfica: con solo quitarlo, el navegador la deja ocupada hasta que limpia la memoria. */
 function suelta(m) {

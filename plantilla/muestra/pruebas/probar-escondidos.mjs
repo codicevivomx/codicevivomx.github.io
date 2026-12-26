@@ -5,6 +5,7 @@
 // tarjeta: el celular le quita la tarjeta gráfica a la portada y al fuego del tlacuache; tienen que volver, y verse igual.
 // temprano: quien baja a los 1, 3 y 6 segundos, o de golpe hasta el final, antes de que la portada termine de armarse.
 // lento: abre prácticas con la red frenada, sin internet y con archivos que no llegan. Solo dice «no se pudo» si de verdad falló, y siempre deja regresar.
+// salidas: regresar a media carga y recién abierta. La página vuelve en menos de 1.5 s y nunca se congela medio segundo, aunque la práctica siga preparando su tarjeta.
 // toques: tocar una escena o una herramienta abre su práctica; deslizar encima no abre nada.
 // mide: no vigila nada; con el procesador frenado 6 veces apunta los cuadros por segundo de cada parte, al bajar y ya quieto. RAIZ=otra copia: mide otra versión (VIEJA=1 si es de antes del 25 dic, cuando la probeta se quedaba abierta).
 import { mkdirSync, writeFileSync } from "node:fs"; import { fileURLToPath } from "node:url"; import { join } from "node:path";
@@ -46,7 +47,7 @@ const QUIETO = (seg) => `(async()=>{const t0=performance.now();let n=0,peor=0,a=
 const PARTES = [["Salón", `ruta`, 0], ...[1, 2, 3, 4].map((k) => [`Tlacuache ${k}`, "curiosidad", k - 1]), ...[1, 2, 3, 4, 5].map((k) => [`Cómo funciona ${k}`, "como", k - 1]), ...["probeta", "célula", "canal", "flama"].map((n, k) => ["Laboratorio " + n, "laboratorio", k]), ...["ciudad", "personajes", "más temas"].map((n, k) => ["En camino " + n, "camino", k]), ["Para maestros", "maestros", 0]];
 const altura = (id, k) => (id === "ruta" ? `(document.getElementById("viaje").offsetHeight-document.getElementById("inicio").offsetHeight-document.querySelector(".fija").offsetHeight*.75)` : `__muestra.lugar("${id}",${k})`);
 const MARCO = 'document.querySelector("#practica iframe.va")', lista = async (tope = 25) => { const t = Date.now(); while (!(await js('document.getElementById("practica").classList.contains("lista")'))) { if (Date.now() - t > tope * 1000) return -1; await A.w(60); } return Date.now() - t; };
-const cerrado = async () => { const t = Date.now(); while (await js('document.querySelectorAll("#practica iframe").length')) { if (Date.now() - t > 6000) return -1; await A.w(60); } return Date.now() - t; };
+const cerrado = async () => { const t = Date.now(); while (await js('document.querySelectorAll("#practica iframe").length')) { if (Date.now() - t > 16000) return -1; await A.w(60); } return Date.now() - t; };
 const foto = async (n) => writeFileSync(join(salida, n + ".jpg"), Buffer.from((await A.cdp("Page.captureScreenshot", { format: "jpeg", quality: 88 })).result.data, "base64"));
 const toca = async (q) => { const r = await js(`(()=>{const r=document.querySelector(${JSON.stringify(q)}).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`); await A.toque(r[0], r[1], 100); };
 
@@ -76,23 +77,32 @@ if (modo === "toques") {
   for (const k of [0, 1, 2]) { await va(await js(`__muestra.lugar("camino",${k})`)); await A.toque(216, 420, 500); ver(!(await abierta()), `En camino ${k + 1}: tocar no abre nada`); await foto("camino-" + (k + 1)); }
   await acaba();
 }
+if (modo === "salidas") {
+  for (const [n, k] of [["probeta", 0], ["celula", 1], ["canal", 2], ["flama", 3]]) for (const [q, espera] of [["a media carga", 0], ["recién abierta", 1]]) {
+    await js(`(scrollTo({top:__muestra.lugar("laboratorio",${k}),behavior:"instant"}),1)`); await A.w(900); await js(`(__muestra.abre("${n}"),1)`); if (espera) await lista(40); await A.w(espera ? 800 : 2200);
+    const [sale, traba] = await js('new Promise((ok)=>{const P=document.getElementById("practica"),t0=performance.now();let a=t0,peor=0,sale=0;const f=()=>{const b=performance.now();peor=Math.max(peor,b-a);a=b;if(!sale&&!P.open)sale=b-t0;b-t0<3500?requestAnimationFrame(f):ok([Math.round(sale),Math.round(peor)])};requestAnimationFrame(f);history.back()})');
+    const c = await cerrado(); ver(sale > 0 && sale < 1500 && traba < 500 && c >= 0, `${n}, ${q}: regresa en ${sale} ms, lo más que se detuvo la página fue ${traba} ms${c > 200 ? ` y su marco se quitó ${((c + 3500) / 1000).toFixed(1)} s después` : ""}`);
+  }
+  await acaba();
+}
 if (modo === "lento") {
   while (!(await js("window.__pagina?.completa&&__pagina.T>10.6"))) await A.w(300); const red = (kb, offline = false) => A.cdp("Network.emulateNetworkConditions", { offline, latency: kb ? 400 : 0, downloadThroughput: kb ? kb * 1024 : -1, uploadThroughput: kb ? kb * 1024 : -1 }), sale = async (n) => { const t = Date.now(); await toca("#regresa"); const c = await cerrado(); ver(c >= 0 && !(await abierta()), `   ${n}: el botón de regresar funciona (${((Date.now() - t) / 1000).toFixed(1)} s) y no queda marco`); await A.w(700); };
   await A.cdp("Network.enable"); await A.cdp("Network.setCacheDisabled", { cacheDisabled: true });
   await red(20); await js('(__muestra.abre("celula"),1)'); await A.w(1500); ver(/^Abriendo/.test(await dice()), `red de 20 KB/s: al principio dice «${await dice()}»`); await A.w(8500); ver(/^Sigue cargando/.test(await dice()), `   a los 10 s: «${await dice()}»`); await foto("lento-10"); await A.w(35000); ver(/^Sigue cargando/.test(await dice()), `   a los 45 s: «${await dice()}»`); await foto("lento-45"); await sale("a media carga");
   await red(400); await js('(__muestra.abre("probeta"),1)'); { const ms = await lista(60); ver(ms >= 0, `red de 400 KB/s: la probeta abre en ${(ms / 1000).toFixed(1)} s`); } await sale("ya abierta");
   await red(0, true); await js('(__muestra.abre("flama"),1)'); await A.w(2500); ver(/^No hay internet/.test(await dice()), `sin internet: «${await dice()}»`); await foto("lento-sin"); await sale("sin internet");
-  await red(0); await A.cdp("Network.setBlockedURLs", { urls: ["*sub-flama/index.html*", "*sub-flama/?*", "*sub-flama/"] }); await js('(__muestra.abre("flama"),1)'); await A.w(7000); ver(/^No se pudo abrir/.test(await dice()), `la página no llega: «${await dice()}» (${await js('(()=>{const m=document.querySelector("#practica iframe");return m?(m.contentDocument?"marco vacío "+m.contentDocument.URL:"hoja de error"):"sin marco"})()')})`); await sale("falló");
+  await red(0); await A.cdp("Network.setBlockedURLs", { urls: ["*sub-flama/flama.js*"] }); await js('(__muestra.abre("flama"),1)'); await A.w(7000); ver(/^Abriendo/.test(await dice()), `a medio abrir la flama: «${await dice()}»`); await sale("con un solo toque");
+  await js('(()=>{const b=document.createElement("base");b.href="/nada/plantilla/muestra/";document.head.prepend(b);__muestra.abre("flama");setTimeout(()=>b.remove(),1500);return 1})()'); await A.w(3500); ver(/^No se pudo abrir/.test(await dice()), `la página no llega: «${await dice()}» (${await js('(()=>{const m=document.querySelector("#practica iframe");return m?(m.contentDocument?"marco vacío "+m.contentDocument.URL:"hoja de error"):"sin marco"})()')})`); await sale("falló");
   await A.cdp("Network.setBlockedURLs", { urls: ["*el-canal/*.js*"] }); await js('(__muestra.abre("canal"),1)'); await A.w(24000); ver(/^No se pudo abrir/.test(await dice()), `le falta un archivo: «${await dice()}»`); await foto("lento-falla"); await sale("falló a medias");
   await A.cdp("Network.setBlockedURLs", { urls: [] }); await js('(__muestra.abre("canal"),1)'); ver((await lista()) >= 0, "de regreso el internet, abre"); await sale("al final"); await acaba();
 }
 if (mide) {
-  await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 }); const T = { push: (x) => console.log("  " + x.join(" | ")) }; let t = Date.now(); console.log("procesador frenado 6x · parte | al bajar: cuadros por segundo / peor cuadro en ms | quieto: cuadros por segundo | peor cuadro en ms");
+  await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 }); const T = { push: (x) => console.log("  " + x.join(" | ")) }; let t = Date.now(); const vara = async (q) => console.log(`  vara (${q}): ${await js('(()=>{const t=performance.now();let x=0;for(let i=0;i<4e6;i++)x+=Math.sqrt(i%97);return Math.round(performance.now()-t+x*0)})()')} ms para la misma cuenta; si cambia mucho entre corridas, la PC estaba ocupada`); await vara("al empezar"); console.log("procesador frenado 6x · parte | al bajar: cuadros por segundo / peor cuadro en ms | quieto: cuadros por segundo | peor cuadro en ms");
   T.push(["Portada, armándose", "", ...(await js(QUIETO(5)))]); while (!(await js("window.__pagina?.completa&&__pagina.T>11")) && Date.now() - t < 45000) await A.w(400); await A.w(1500); T.push(["Portada, armada", "", ...(await js(QUIETO(3)))]);
   for (const [n, id, k] of PARTES) { const b = await js(BAJA(altura(id, k), 1.4)); await A.w(500); T.push([n, b.join(" / "), ...(await js(QUIETO(2.5)))]); }
   if (!process.env.VIEJA) { await js('(__muestra.baja("como",2),1)'); await A.w(2500); const c = js(QUIETO(3.2)); for (let i = 0; i < 2; i++) { const [x, y] = await js('(()=>{const r=document.querySelector(".asa-piedra").getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()'), d = i ? -1 : 1; await A.puntero("abajo", x, y); for (let q = 1; q <= 30; q++) { await A.puntero("mover", x, y + d * q * 17); await A.w(22); } await A.puntero("arriba", x, y + d * 510); await A.w(150); } T.push(["Jalando la piedra", "", ...(await c)]); }
-  for (const [n, k] of [["probeta", 0], ["celula", 1], ["canal", 2], ["flama", 3]]) { await js(`(scrollTo({top:__muestra.lugar("laboratorio",${k}),behavior:"instant"}),1)`); await A.w(900); await js(`(__muestra.abre("${n}"),1)`); const ms = await lista(40); await A.w(1500); T.push([`Práctica ${n} (abre en ${(ms / 1000).toFixed(1)} s)`, "", ...(await js(QUIETO(3)))]); await js("(history.back(),1)"); await A.w(process.env.VIEJA ? 1500 : 200); if (!process.env.VIEJA) await cerrado(); }
-  await A.cerrar?.(); process.exit(0);
+  for (const [n, k] of [["probeta", 0], ["celula", 1], ["canal", 2], ["flama", 3]]) { await js(`(scrollTo({top:__muestra.lugar("laboratorio",${k}),behavior:"instant"}),1)`); await A.w(900); await js(`(__muestra.abre("${n}"),1)`); const ms = await lista(40); await A.w(1500); T.push([`Práctica ${n} (abre en ${(ms / 1000).toFixed(1)} s)`, "", ...(await js(QUIETO(3)))]); await js("(history.back(),1)"); await A.w(process.env.VIEJA ? 1500 : 200); if (!process.env.VIEJA) { const c = await cerrado(); T.push([`   su marco se quitó en ${(c / 1000 + 0.2).toFixed(1)} s`]); } }
+  await vara("al acabar"); await A.cerrar?.(); process.exit(0);
 }
 while (!(await js("window.__pagina?.completa&&__pagina.T>10.6"))) await A.w(300);
 if (modo === "tarjeta") {
