@@ -17,6 +17,7 @@
   - Dibujo: Float32Array con x, y, z, lado (metros), cuántos usar, seca o mojada; salta los de lado 0; el giro sale del número del grano. Debajo, una base con la misma forma y orilla para que no haya huecos.
   - Granos por gramo en ligera / alta / deluxe: 62 / 150 / 250, topes 500 / 1200 / 2000 (2000 sin medir). Los de ligera son los primeros de la misma lista.
   - Grano de 0.9 mm de lado (de 0.35 a 1.3 veces), unas 3 veces el real: las dos piezas avisan que es un modelo.
+  - Detalles de G: se pasa el nivel, no el número de granos; ladera en grados (bajo el agua usa 24°, supuesto suyo); mojada va de 0 a 1; la base recibe la forma y en la regada no hay base; centro en x = 0, z = 0. Con un poco más de gramos, cada grano se mueve poco.
   - Pasarle a G el commit en cuanto la forma funcione, aunque falte la sombra.
 
 ## La fábrica antes (Gato, 25 dic, 22:00): sigue valiendo para la fila
