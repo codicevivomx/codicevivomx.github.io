@@ -46,7 +46,8 @@
 
 - D sube al molde llevar cosas a su lugar, equilibrar la balanza y la sal con la balanza en Ollin; E, escribir con sus palabras. Los dos, meta 6 de enero, para que G llegue al 10. D dirá el 2 de enero cómo va.
 - **Datos cerrados:** el vaso, el tiempo y el caudal quedan como supuesto; el ángulo con que resbala la sal sí tiene fuente. Están en la hoja.
-- **Falla hallada en Ollin:** la sal se disuelve casi sola en agua quieta (de 8 g quedan 2.4 a los 30 s). Se le pasó a D; no se toca el motor desde aquí.
+- **Falla hallada en Ollin:** la sal se disuelve casi sola en agua quieta (de 8 g quedan 2.4 a los 30 s). D la arregla en lo del 6 de enero; no se toca el motor desde aquí.
+- **Evaporación:** con el valor general de Ollin la lectura bajaba a 7.9 a los 3.7 min. Se corrige con un dato de la pieza; a los 30 min sigue en 8.0 (node).
 
 ## Práctica elegida (Gato, 25 dic, noche; tal cual)
 > G: Gato elige «La sal que ya no se ve». No la construyas hasta que D una el molde con sus dos cambios. Mientras tanto, sin Chrome:

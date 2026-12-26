@@ -29,6 +29,9 @@ Química 3.º · nivel impecable · lleva a Separación.
 | Dato | Valor | Por qué ese |
 |---|---|---|
 | Peso del vaso de 250 mL | 97.4 g | Ningún fabricante consultado lo publica. Por sus medidas (68 × 90 mm, pared de 1.5 a 2 mm) saldrían de 83 a 103 g. Con 97.4 todo empieza en 160.0 g |
+| Total al empezar | 160.0 g: vaso 97.4, agua 50.0, agitador 12.6 | Comprobado en Ollin: 160.000, y 168.000 con la sal |
+| Agua que se evapora | Unos 0.06 g por hora | Con el valor general de Ollin, la lectura bajaba a 7.9 a los 3.7 min. En un vaso hondo el aire quieto frena el vapor (cuenta propia por difusión). La pieza pone su dato, `k_e_kg_s_m2_Pa` = 4e-9, y a los 30 min sigue en 8.0 |
+| Sal en agua quieta y revuelta, en Ollin | 0.0009 y 0.1 por segundo | La patente apoya que quieta tarda horas, pero no da ese número |
 | Tiempo en disolverse, revolviendo | Unos 80 s; a 15 veces, unos 5 s | Es lo que da Ollin. No encontré una medición con estas cantidades |
 | Qué tan rápido cae la sal | 4 g en 1.3 s muy ladeada; en 3.3 s a medio ladear | Son los números de Separación. El ángulo sí tiene fuente; el caudal no |
 | Gramos por cucharadita | 4 g, dos tercios de una rasa | Se eligió para llegar a 8 g. Es dato de la pieza (`cucharadita_g`) |
@@ -39,7 +42,7 @@ La cuchara que dibuja Separación es de 2.8 mL. Para que sea una cucharadita de 
 
 ## Falla que hay que corregir en Ollin antes de construir
 Con el nuevo orden, la sal espera en el agua mientras el alumno equilibra. En Ollin se disuelve casi sola: de 8 g quedan 2.4 a los 30 s y 0.9 al minuto. **No quedaría nada que revolver, y no es cierto:** en agua quieta tarda horas. Por difusión, en un minuto se irían unos 0.4 g (cuenta propia).
-La causa: revolver solo duplica la velocidad. Hacen falta dos valores, agua quieta y revuelta. Es del motor: se le pasó a D, sin cambiar lo que hoy hace Separación.
+La causa: revolver solo duplica la velocidad. Hacen falta dos valores, agua quieta y revuelta. **D lo hace** en lo del 6 de enero, opcional, con prueba de que Separación, mechero y termómetro queden igual.
 
 ## El agitador: cuenta desde el principio y no sale
 - Es de vidrio, de 6 mm por 20 cm: unos **12.6 g** (por sus medidas). Pesa más que la sal.
@@ -54,7 +57,7 @@ Sale de Separación (`399e6746`), que se queda como está. C la revisa cuando ex
 - El dedo lleva la varilla de verdad: avanza lo que avanza el dedo, y Ollin recibe esa misma velocidad, con tope de 12 rad/s. Con el botón, 12 rad/s durante 1.6 s.
 - El ángulo se guarda y avanza con el tiempo de cada cuadro. La punta pasa suave de 8 mm (quieta) a 12 mm (girando). **No se copian las dos fallas que halló C:** el dibujo giraba a otra velocidad que Ollin, y la varilla brincaba al empezar y al parar.
 - Si el dedo se detiene 250 ms, deja de revolver.
-- El tiempo va a 15 veces solo mientras revuelve y quede sal; luego regresa a 1. En ese rato se evaporan 0.02 g de agua: no llega a una rayita.
+- El tiempo va a 15 veces solo mientras revuelve y quede sal; luego regresa a 1.
 
 **Echar**
 - Llevar la cucharadita, ladearla y que salga según la inclinación. Cada gramo pasa por Ollin.
@@ -71,5 +74,6 @@ Sale de Separación (`399e6746`), que se queda como está. C la revisa cuando ex
 | Fuentes, cuentas y primera hoja | 4 min | 0 |
 | Acuerdo con C y D | 2 min | 0 |
 | Datos por verificar y nuevo orden | 3 min | 0 |
+| Masas y evaporación en Ollin | 1 min | 0 |
 
 **Qué le faltó al molde hasta ahora:** llevar, equilibrar, echar, revolver, escribir con sus palabras, y la sal con la balanza en Ollin. Al motor: disolver distinto en agua quieta y revuelta.
