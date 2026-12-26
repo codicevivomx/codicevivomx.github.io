@@ -18,14 +18,14 @@ float rv(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(az
 float fb(vec2 p){ return rv(p)*.55+rv(p*2.1+7.)*.28+rv(p*4.3+3.)*.17; }
 vec3 im(vec2 u){ return texture2D(I,clamp((u-uB.xy)/uB.zw,.002,.998)).rgb; }
 float lum(vec3 c){ float a=max(c.r,.001); return max(smoothstep(.50,.66,1.-c.b/a)*smoothstep(.42,.72,c.r),smoothstep(.77,.86,c.g/a)*smoothstep(.80,.95,c.r)*smoothstep(.12,.25,c.r-c.b)); }
-// cuánto de un color es fuego y no cielo
+// cuánto de un color es fuego y no cielo. Lo que se desvanece se apaga hacia el rojo, como el fuego de verdad: amarillo sobre azul daba gris verdoso
 float arde(vec3 c){ return max(smoothstep(.06,.30,c.r-c.b),smoothstep(.75,.90,c.r)*smoothstep(-.02,.05,c.r-c.b)); }
 // la misma pintura sube por dentro de la flama, en dos fases que se relevan
 // En el pebetero la flama pintada se tapa con su propio cielo (S) y encima va solo lo que arde: mezclada con el cielo salía gris, y quedaban contornos sueltos. La brasa va aparte: la cola que la abraza también es cálida, y ahí no se toca
 vec4 fuego(vec2 u, vec4 f, vec3 c, float k, float es){ if(f.w<=0.) return vec4(0.); vec2 q=vec2((u.x-f.x)/f.z,(f.y-u.y)/f.w); float m=smoothstep(2.1,1.0,abs(q.x))*smoothstep(1.55,1.05,q.y); bool br=es>1.1; m*=br?smoothstep(.02,.34,q.y):smoothstep(.02,.34,q.y+.3*smoothstep(.7,1.,abs(q.x)))*smoothstep(0.,.05,q.y); if(m<=0.) return vec4(0.);
   float t=uT+k*3.7, sube=smoothstep(0.,.55,q.y)*.9+.12; vec3 r=vec3(0.); float w=0., al=0., ws=0.; for(int i=0;i<2;i++){ float ph=fract(t*.95+float(i)*.5), a=1.-abs(ph*2.-1.); a=a*a*(3.-2.*a)+.001; float n=fb(vec2(q.x*1.5+float(i)*9.+floor(t*.95+float(i)*.5)*3.1,q.y*2.2-t*1.7))-.5; float n2=rv(vec2(q.y*2.6-t*2.2,k*5.+float(i)*4.))-.5; vec2 z=u+vec2((n*.80+n2*.75)*f.z*smoothstep(.02,.8,q.y),(ph-.40)*f.w*.24*sube); z.y=min(z.y,max(u.y,f.y-.12*f.w)); vec3 s=im(z); float l=br?1.:arde(s)+.002; r+=s*a*l; ws+=a*l; al+=a*l; w+=a; }
   r/=ws; float ti=.94+.10*sin(t*9.1)*sin(t*5.3+1.)+.10*(rv(vec2(t*4.,q.y*3.))-.5); if(br) return vec4(r*ti,m*clamp(max(lum(r),lum(c))*1.25,0.,1.));
-  al=min(1.,al/w*1.1); vec3 o=texture2D(S,(u-uB.xy)/uB.zw).rgb; float A=max(al,smoothstep(.015,.06,c.r-c.b-o.r+o.b)); return vec4(mix(o,r*ti,al/max(A,.001)),m*A); }
+  al=min(1.,al/w*1.1); r*=mix(vec3(1.,.40,.16),vec3(1.),smoothstep(.2,.97,al)); vec3 o=texture2D(S,(u-uB.xy)/uB.zw).rgb; float A=max(al,smoothstep(.015,.06,c.r-c.b-o.r+o.b)); return vec4(mix(o,r*ti,al/max(A,.001)),m*A); }
 void main(){
   vec2 u=uB.xy+s*uB.zw; vec3 c=im(u); vec4 a=fuego(u,uF[0],c,0.,uE.x), b=fuego(u,uF[1],c,1.,uE.y); vec3 o=a.rgb*a.a; float al=a.a; o=mix(o,b.rgb,b.a); al=al+b.a*(1.-al);
   // la luz del fuego vive: calienta lo que ya estaba tibio, en lo que se ve (con la pintura sola, la flama tapada se volvía a asomar)

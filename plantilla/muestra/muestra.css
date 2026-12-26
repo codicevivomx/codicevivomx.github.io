@@ -93,7 +93,7 @@
 @media (min-width: 1700px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax, .ax:has(> #arriba) { --e: 1.4; } .acto .boceto { font-size: 20px; } } @media (min-width: 2500px) and (min-aspect-ratio: 1/1) { .acto.ax, #practica.ax, .ax:has(> #arriba) { --e: 1.85; } }
 /* cel: el nombre va junto al botón de regresar, para que la piedra quepa entera abajo del texto */
 @media not all and (min-width: 640px) and (min-aspect-ratio: 1/1) { #curiosidad .capa2 { padding-top: calc(66px + env(safe-area-inset-top)); } #como .capa2 { padding-top: calc(20px + env(safe-area-inset-top)); } #como h2 { line-height: 24px; padding-left: 50px; } #como .tramos { margin-top: 22px; } }
-@media (max-width: 400px) and (max-height: 700px) { #hoja-inicio p { margin-top: 5px; font-size: 16px; line-height: 1.3; } .entradas { margin-top: 10px; } }      /* celular bajito: el texto no sube a la pirámide */
+@media (max-width: 400px) and (max-height: 700px) { #hoja-inicio p { margin-top: 5px; font-size: 15px; line-height: 1.35; text-wrap: wrap; } .entradas { margin-top: 10px; } }      /* celular bajito: el texto no sube a la pirámide */
 /* «Tenochtitlan, muy pronto» no cabe en un renglón junto a los otros dos: en celular va en dos */
 @media not all and (min-width: 900px) and (min-aspect-ratio: 1/1) { .ax .entradas [data-mundo="templo"] { width: min-content; white-space: normal; font-size: 15px; line-height: 1.12; padding-block: 4px; } }
 @media (prefers-reduced-motion: reduce) { #aviso-p::before { animation: none; } #aviso-p::after { display: none; } .acto ol > li, .acto ol > li.puesto { translate: 0 0; transition: opacity .2s; } }

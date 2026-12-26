@@ -120,7 +120,7 @@ async function abre(que) {
   if (abierta) return; clearTimeout(alista.t); const Q = PRACTICAS[que], m = document.createElement("iframe"), yo = abierta = { m, Q, foco: document.activeElement }, t0 = performance.now(); let fallo = false; m.title = "Práctica"; m.allow = "autoplay; fullscreen"; m.className = "va";
   document.documentElement.classList.add("abierta"); P.classList.remove("lista"); P.classList.toggle("llena", !Q.barra); if (!P.open) P.showModal(); history.pushState({ practica: que }, ""); mira();      // lo de atrás se detiene desde ahora
   // con internet lento se dice que sigue cargando; «no se pudo», solo si de verdad falló. Aun así se queda pendiente: si al fin llega, se abre
-  const avisa = () => { const f = !navigator.onLine ? "No hay internet. Regresa e intenta otra vez." : fallo ? "No se pudo abrir. Regresa e intenta otra vez." : ""; dice(f || (performance.now() - t0 > 8000 ? `Sigue cargando ${Q.nombre}…\nPuedes esperar o regresar.` : `Abriendo ${Q.nombre}…`), f); }; avisa(); yo.avisos = setInterval(avisa, 1000);
+  const avisa = () => { if (m.isConnected && !m.contentDocument) fallo = true; const f = !navigator.onLine ? "No hay internet. Regresa e intenta otra vez." : fallo ? "No se pudo abrir. Regresa e intenta otra vez." : ""; dice(f || (performance.now() - t0 > 8000 ? `Sigue cargando ${Q.nombre}…\nPuedes esperar o regresar.` : `Abriendo ${Q.nombre}…`), f); }; avisa(); yo.avisos = setInterval(avisa, 1000);
   await yendose; if (abierta !== yo) return;
   const cargo = new Promise((r) => { m.onload = r; });
   m.src = direccion(que); P.append(m);
@@ -144,7 +144,7 @@ function acompaña(yo, d) {
 }
 function cierra() {
   const yo = abierta; if (!yo) return; abierta = null; clearInterval(yo.avisos); P.classList.remove("lista"); $("regresa").classList.remove("fuera"); $("regresa").inert = false; document.documentElement.classList.remove("abierta"); mira();
-  const calla = yo.Q.avisa && yo.cargada && yo.m.isConnected ? pedirCierre(yo.m) : yo.m.contentWindow?.__pieza?.pausar?.(), otra = yendose;      // que se calle y guarde de una vez, mientras se desvanece
+  const calla = yo.Q.avisa && yo.cargada && yo.m.isConnected ? pedirCierre(yo.m) : yo.m.contentDocument && yo.m.contentWindow.__pieza?.pausar?.(), otra = yendose;      // sin internet, el marco trae la hoja de error del navegador y no se deja leer. Que se calle y guarde de una vez, mientras se desvanece
   yendose = (async () => { await new Promise((r) => setTimeout(r, quieto ? 200 : 600)); if (!abierta) { P.close(); yo.foco?.focus?.({ preventScroll: true }); } yo.m.classList.remove("va"); await Promise.all([calla, otra]); suelta(yo.m); })();
 }
 /** Quita el marco y suelta su tarjeta gráfica: con solo quitarlo, el navegador la deja ocupada hasta que limpia la memoria. */
