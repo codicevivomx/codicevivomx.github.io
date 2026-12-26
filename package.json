@@ -18,6 +18,7 @@
     "revisar:lectura": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-lectura.mjs",
     "revisar:piezas": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-piezas.mjs",
     "pieza:nueva": "node plantilla/modelos/kit-instrumentos/fuentes/pieza-nueva.mjs",
+    "revisar:yollotl": "node plantilla/modelos/kit-instrumentos/fuentes/probar-yollotl.mjs",
     "revisar:versiones": "node plantilla/modelos/kit-instrumentos/fuentes/revisar-versiones.mjs",
     "github": "node plantilla/modelos/kit-instrumentos/fuentes/resultado-github.mjs"
   },

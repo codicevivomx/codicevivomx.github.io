@@ -1,6 +1,21 @@
 # Yollotl · el motor de rendimiento
 
-Diseño para que lo apruebe Gato, 25 dic 2026. **No hay nada programado.** Dueño: A. Lo conecta al kit: D. Meta 10 ene, límite 17 ene.
+Diseño aprobado por Gato el 26 dic 2026. **La etapa 1 está escrita y sin conectar:** ninguna pieza la usa y no se ha visto en Chrome. Dueño: A. Lo conecta al kit: D. Límite 17 ene.
+
+## Etapa 1: qué hay y qué falta
+
+| Parte | Dónde | Estado |
+|---|---|---|
+| En la pieza: `crearYollotl` | `kit/yollotl.js` | Tapada no dibuja, sus relojes se detienen y siguen con lo que les faltaba, y al cerrar suelta lo que se le encargó |
+| En la página: `crearPuesto` | `kit/yollotl.js` | Nunca dos piezas vivas. Espera a que la que se va termine |
+| Tope de 60, adornos a 30, lo escondido, soltar la tarjeta | `kit/arranque.js` (D) | Se usa tal cual; no se copió |
+| «Lista», «cierra», «cerrada» | `kit/cierre.js` (B, D y F) | Copia idéntica a la de `diseno/muestra` |
+| Prueba sin Chrome | `npm run revisar:yollotl` | 44 revisiones bien. Con cinco fallas metidas a propósito, falla las cinco veces |
+| Prueba en Chrome con una pieza | `fuentes/probar-yollotl-pieza.mjs` | **Escrita, sin correr.** `tapada`: 10 s con 0 dibujos y callada. `vida`: abrir y cerrar 10 veces |
+
+**Falta para cerrar la etapa:** correr esa prueba y mirar sus capturas.
+
+**Para la etapa 2, antes de conectar cada pieza:** estos siete relojes del kit pasan a `Y.cada`, cada uno con su dueño: `caquiztli.js`, `paneles.js`, `prueba.js` (además, el tiempo del reto usa `Y.hora`), `sonido.js`, `unidad.js`, `vacunas.js` y `pagina`. Mientras no pasen, siguen corriendo con la pieza tapada.
 
 ## Qué es
 
