@@ -4,7 +4,7 @@
 //     (por defecto %TEMP%\carril-C\balanza-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ y microscopio-demo/ (por defecto plantilla/interactivos/).
 //      La página /balanza/ siempre se sirve desde el repo; lo demás, desde SITIO.
-//      SOLO=grupo[,grupo]: arranque | toques | fisica | errores | guia | lectura | conocer | prueba | visibles | tecnica | niveles | brazos | maestro | extras
+//      SOLO=grupo[,grupo]: arranque | toques | fisica | errores | guia | lectura | conocer | prueba | visibles | tecnica | niveles | brazos | sal | maestro | extras
 // Revisa: arranque sin errores, toques reales en el 3D (pesas, perilla, muestras, platillo; la cámara no gira con el dedo
 // en un control), el fiel (equilibrio, oscilación, topes), cada error con su consecuencia y su conteo, Guíame completa con
 // el archivo de datos, la lectura de cerca con los controles alternativos del kit, Conocer, Ponte a prueba, retos y evidencia.
@@ -307,7 +307,7 @@ if (va("errores")) {
   await vista("platillo"); await foto("cel-error-sal-regada.png");
   await evalua("__balanza.quitarMuestra()"); await evalua("__balanza.limpiarPlatillo()"); await w(900);
   await evalua("__balanza.ponerRecipiente(true)"); await evalua('__balanza.ponerMuestra("sal")'); await w(500);
-  anota("sal en el vidrio de reloj: sin error y pesa 25 + 18.4 g", (await errores("directo_al_platillo")) === 1 && Math.abs((await S("carga")) - 43.4) < 1e-6);
+  anota("sal en el vidrio de reloj: sin error y pesa 10 + 18.4 g", (await errores("directo_al_platillo")) === 1 && Math.abs((await S("carga")) - 28.4) < 1e-6);
   await foto("cel-sal-en-vidrio.png");
   await evalua("__balanza.quitarMuestra()"); await evalua("__balanza.ponerRecipiente(false)");
   await vista("completa");
@@ -641,8 +641,8 @@ if (va("prueba")) {
   await abrir(412, 915, true, "?captura=1&nivel=prepa");
   await evalua("__balanza.prueba().abrir(true)"); await w(400); await evalua('__balanza.ponerReto("sal")'); await empezar();
   anota("reto «sal» (prepa) activo", (await B("reto()")) === "sal" && (await evalua("__balanza.prueba().reto.activo")), { reto: await B("reto()") });
-  await evalua('(__balanza.ponerRecipiente(true), __balanza.ponerMuestra("sal"), true)'); await pesas(0, 40, 3.4); await quieto(); await aAltura();
-  await evalua("__balanza.responder('25')"); await w(500);
+  await evalua('(__balanza.ponerRecipiente(true), __balanza.ponerMuestra("sal"), true)'); await pesas(0, 20, 8.4); await quieto(); await aAltura();
+  await evalua("__balanza.responder('10')"); await w(500);
   anota("reto «sal»: en el vidrio de reloj y restando 18.4 g, logrado", (await B("sesion()")).retos.at(-1)?.ok === true, { reto: (await B("sesion()")).retos.at(-1) });
 }
 
@@ -827,12 +827,12 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
   if (bien) { await sinViaje(); anota("ya a la altura del fiel, el paso de leer no mueve la cámara", (await S("a_la_altura")) === true); }
   await sigue("sal", () => escribir("18.4"));
   await sigue("ps", () => llevar("sal"));
-  await sigue("restar", async () => { await pesas(0, 40, 3.4); await quieto(); });
-  if (bien) { await sinViaje(); const e0 = await errores("paralaje"); await escribir("25");
+  await sigue("restar", async () => { await pesas(0, 20, 8.4); await quieto(); });
+  if (bien) { await sinViaje(); const e0 = await errores("paralaje"); await escribir("10");
     anota("práctica «polvo»: en la segunda pesada, responder viendo desde arriba no pasa (paralaje)", (await paso()).id === "restar" && (await errores("paralaje")) === e0 + 1 && /altura/.test(await evalua("document.getElementById('respuesta-nota').textContent")));
     await evalua("__balanza.abrirRespuesta(false)"); await aAltura(); }
   if (bien) { await escribir("43.4"); anota("práctica «polvo»: escribir lo que marcan los brazos sin restar el vidrio no pasa", (await paso()).id === "restar" && /réstale/.test(await aviso()), { aviso: await aviso() }); }
-  await sigue("quitar", () => escribir("25"));
+  await sigue("quitar", () => escribir("10"));
   await sigue("guardar", async () => { await sacar("sal"); await sacar("vidrio_reloj"); });
   // la sal fue en el vidrio: el platillo sigue limpio y el último paso se cumple solo al poner las pesas en cero
   if (bien) { await pesas(0, 0, 0); bien = await hastaQue(async () => { const p = await paso(); return p.paso === p.de; }, 6000); }
@@ -929,6 +929,31 @@ if (va("brazos")) for (const [AN, AL] of [[360, 800], [433, 872]].filter(([a]) =
   await pesas(0, 80, 6.4); await quieto(); await foto(`brazos-${AN}-suma.png`);
   x = await letras("foto-lectura", "__balanza.abrirFoto()"); anota(`brazos ${AN}: «Lectura real» se lee`, bien(x), x); await foto(`brazos-${AN}-real.png`);
 }
+// ---------------------------------------------------------------- 26 dic · la sal del kit, quieta y en movimiento: sal-*.png y, cuadro por cuadro, sal-*-mov-NN.jpg
+if (va("sal")) for (const [AN, AL, CAL, CEL] of [[360, 800, "ligera", true], [433, 872, "ligera", true], [433, 872, "deluxe", true], [1366, 768, "alta", false]]) {
+  const n = `${AN}-${CAL}`, m0 = consola.length; await abrir(AN, AL, CEL, `?captura=1&calidad=${CAL}`, CEL ? 3 : 1);
+  if (CAL !== "ligera") for (let t = 0; t < 200 && (await B("tla()?.nivel")) !== CAL; t++) await w(100);
+  await vista("completa"); await sinViajeSal(); await foto(`sal-${n}-mesa.png`);
+  // graba lo que la página pinta de verdad, y en cada cuadro hasta dónde llegan los granos
+  const graba = async (nombre, accion, ms) => {
+    const cuadros = []; const oye = (e) => { const m = JSON.parse(e.data); if (m.method === "Page.screencastFrame") { cuadros.push(m.params.data); cdp("Page.screencastFrameAck", { sessionId: m.params.sessionId }); } };
+    ws.addEventListener("message", oye); await cdp("Page.startScreencast", { format: "jpeg", quality: 88, everyNthFrame: 1 });
+    const pasos = await evalua(`(() => { const L = []; const mira = () => { L.push(__balanza.sal()); if (seguir) requestAnimationFrame(mira); }; let seguir = true; ${accion}; mira(); return new Promise((ok) => setTimeout(() => { seguir = false; ok(L); }, ${ms})); })()`);
+    await cdp("Page.stopScreencast"); await w(200); ws.removeEventListener("message", oye);
+    cuadros.forEach((d, i) => writeFileSync(join(SALIDA, `sal-${n}-${nombre}-mov-${String(i).padStart(2, "0")}.jpg`), Buffer.from(d, "base64")));
+    return { cuadros: cuadros.length, pasos };
+  };
+  const brinco = (L, k) => Math.max(0, ...L.slice(1).map((x, i) => Math.abs(x[k] - L[i][k])));
+  await vista("platillo"); await sinViajeSal();
+  let g = await graba("regar", '__balanza.ponerMuestra("sal")', 4000), r = g.pasos.at(-1);
+  anota(`sal ${n}: se riega poco a poco, sin brincar`, r.radio > 38 && r.radio <= 46 && brinco(g.pasos, "radio") < 8, { de: g.pasos[0].radio, a: r.radio, brinco: brinco(g.pasos, "radio"), cuadros: g.cuadros }); await foto(`sal-${n}-regada.png`);
+  await evalua("__balanza.quitarMuestra()"); await w(2500); r = await B("sal()"); anota(`sal ${n}: al levantarla quedan granos en el platillo`, r.resto > 50, r); await foto(`sal-${n}-queda.png`);
+  g = await graba("limpiar", "__balanza.limpiarPlatillo()", 3000); r = g.pasos.at(-1); anota(`sal ${n}: con el paño se van poco a poco y no queda ni un grano`, r.resto === 0 && brinco(g.pasos, "resto") < g.pasos[0].resto * 0.3, { de: g.pasos[0].resto, brinco: brinco(g.pasos, "resto"), cuadros: g.cuadros });
+  await evalua("(__balanza.ponerRecipiente(true), true)"); await w(500); await graba("vidrio", '__balanza.ponerMuestra("sal")', 2000); await foto(`sal-${n}-vidrio.png`);
+  await vista("completa"); await sinViajeSal(); await foto(`sal-${n}-vidrio-completa.png`);
+  const malos = consola.slice(m0).filter((x) => /ERROR|error:|THREE|shader/i.test(x)); anota(`sal ${n}: el dibujo compila sin avisos`, !malos.length, malos.slice(0, 3));
+}
+async function sinViajeSal() { for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100); await w(600); }
 if (va("maestro")) for (const [AN, AL, CEL] of [[360, 800, true], [1366, 768, false]]) {
   await cdp("Emulation.setDeviceMetricsOverride", { width: AN, height: AL, deviceScaleFactor: CEL ? 2 : 1, mobile: CEL });
   await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/biblioteca/maestros/clase.html?pieza=balanza` }); await w(3500);

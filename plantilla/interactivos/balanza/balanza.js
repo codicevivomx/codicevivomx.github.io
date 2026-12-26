@@ -1579,6 +1579,11 @@ window.__balanza = {
   // pantalla, con rayos por una rejilla de 2 px sobre su caja: `silueta` (px² que ocuparía sola) y `vista` (px² donde
   // es lo primero que encuentra el rayo y no hay botones encima). El vidrio de otro objeto no tapa.
   muestras: () => Object.keys(objetos),
+  sal() {                                         // cómo va la sal: hasta dónde llega el grano más lejano (mm), cuántos hay y cuántos quedaron en el platillo
+    const de = (g) => g.children.at(-1).children[0], q = de(objetos.sal.userData.base).geometry, d = q.attributes.grano.array; let r = 0;
+    for (let i = 0; i < q.instanceCount * 4; i += 4) r = Math.max(r, Math.hypot(d[i], d[i + 2]));
+    return { radio: +(r * 1000).toFixed(1), granos: q.instanceCount, resto: resto.visible ? de(resto).geometry.instanceCount : 0 };
+  },
   revisarMuestra(id) {
     const g = objetos[id]; if (!g) return null;
     camara.updateMatrixWorld(); escena.updateMatrixWorld(true);

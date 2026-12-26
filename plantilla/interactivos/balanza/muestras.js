@@ -44,11 +44,10 @@ const VR = { R: 0.0375, f: 0.008 };
 VR.rc = (VR.R * VR.R + VR.f * VR.f) / (2 * VR.f);
 const altoVidrio = (r) => VR.rc - Math.sqrt(VR.rc * VR.rc - r * r);
 // la sal del kit (kit/sal.js): el mismo montón en la mesa y dentro del vidrio, y regada si cayó directo en el platillo.
-// shortcut: el montón se dibuja del tamaño que cabe entre las otras muestras (unos 10 g de sal suelta), aunque pese lo que
-// dicen los datos; crecerlo cuando cambien sus lugares en la mesa o la masa de ejemplo.
-const SAL_CABE = 0.0265, SAL_REGADA = 0.045;
-function sal(nivel = "ligera", gramos = 25) {
-  const g = new THREE.Group(), v = { t: 0, regada: 0, vidrio: 0 }, entero = montoncito({ gramos, radio_max: SAL_CABE }), dibuja = gramos * (entero.radio / montoncito({ gramos }).radio) ** 3;
+// Se dibuja con los gramos que dicen los datos; SAL_CABE es lo que hay entre las otras muestras (10 g justos): con más, saldría más chico de lo que pesa.
+const SAL_CABE = 0.028, SAL_REGADA = 0.045;
+function sal(nivel = "ligera", gramos = 10) {
+  const g = new THREE.Group(), v = { t: 0, regada: 0, vidrio: 0 };
   /** @type {any} */ let s = null, a = null, r = null, datos = new Float32Array(0);
   const pinta = () => {
     const piso = (x, z) => v.vidrio * altoVidrio(Math.min(VR.R, Math.hypot(x, z))), k = v.regada, alto = 1 - k;
@@ -56,7 +55,7 @@ function sal(nivel = "ligera", gramos = 25) {
       const x = datos[i] = a.datos[i] + (r.datos[i] - a.datos[i]) * k, z = datos[i + 2] = a.datos[i + 2] + (r.datos[i + 2] - a.datos[i + 2]) * k;
       datos[i + 1] = a.datos[i + 1] * alto + r.datos[i + 1] * k + piso(x, z); datos[i + 3] = a.datos[i + 3] + (r.datos[i + 3] - a.datos[i + 3]) * k;
     }
-    s.pinta(datos, a.cuantos, alto > 0 ? montoncito({ gramos: dibuja * alto ** 3, radio_max: SAL_CABE }) : null, piso);
+    s.pinta(datos, a.cuantos, alto > 0 ? montoncito({ gramos: gramos * alto ** 3, radio_max: SAL_CABE }) : null, piso);
   };
   g.userData.sal = {
     nivel(n) {
