@@ -26,7 +26,7 @@
 | Flecha de lado, prensa | `arreglo/prensa-leer-360` · `prensa-360` | `6b7df9b1` | D ya la unió (`c10972d7`). Vista a 360 y 433 en 29 y 32; el 34 lo prueba D |
 | «Controles alternativos» | la misma | `986d1f6b` | D ya lo unió (`9dbf83ca`) y vio también el 34 a 360. Visto a 360 y 433 en 29 y 32, 12 de 12. Sin ver: el botón abierto |
 | Números del dinamómetro en celular (lo avisó D) | `arreglo/dinamometro-flecha` · `flecha` | `671fa14a` | Aprobado por Gato (26 dic) y unido por D (`195b207c`) |
-| Presentación | `prueba/molde-presentacion` · `presenta` | `daca0e5a`, subido | Aprobada por Gato (26 dic). A 360 solo salía el último nombre, en la nube y en la PC: el tiempo contaba antes de verse. Ahora cuenta desde que se ve, y un jalón rápido no se pierde. Práctica completa a 360 en Chrome: todo bien. La une D. Sin repetir con este arreglo: 433, 1366 y 1920 |
+| Presentación | `prueba/molde-presentacion` · `presenta` | `daca0e5a`, subido | Aprobada por Gato (26 dic). A 360 solo salía el último nombre, en la nube y en la PC: el tiempo contaba antes de verse. Ahora cuenta desde que se ve, y un jalón rápido no se pierde. Práctica completa en Chrome a 360, 433, 1366 y 1920: todo bien; a 360 sin tarjeta gráfica (unos 8 cuadros por segundo) también salen los seis nombres. D ya la unió (`892580b6`). Falta que Gato la juegue |
 | Después de la fábrica (Gato, 26 dic) | sin empezar | — | Los gramos cortados del lado derecho del dinamómetro a 360 |
 
 - **Sin ver en ninguna:** celular real, movimiento y sonido.
