@@ -135,6 +135,7 @@ async function frotar(x, y, idas = 5, a = 30) {
 const libre = () => evalua("(() => { const r = document.getElementById('lienzo').getBoundingClientRect(); for (let y = r.top + r.height * 0.45; y < r.bottom - 40; y += 16) for (let x = r.left + 24; x < r.right - 24; x += 16) { const el = document.elementFromPoint(x, y); if (el?.tagName === 'CANVAS' && !__balanza.nodoEn(x, y)) return [x, y]; } return null; })()");
 // «agáchate»: arrastrar hacia arriba en un espacio vacío hasta ver el fiel de frente (como lo pide el paso «altura»)
 // si no llega, imprime cada intento (dónde halló lugar vacío) y qué hizo la cámara: [ms, paso, vista, viajando, a la altura, grados sobre el fiel]
+let seRegresa = false;
 async function agacharse() {
   await evalua(`(() => { const B = __balanza, t0 = performance.now(); let ult = ""; window.__agacha = []; window.__agachaT = setInterval(() => {
     const c = B.cam(), q = [B.guia().id, B.vista(), B.viajando(), B.estado().a_la_altura, Math.round(Math.atan2(c[1] - 0.108, Math.hypot(c[0] - 0.203, c[2] - 0.02)) * 180 / Math.PI)], h = q.join();
@@ -142,7 +143,9 @@ async function agacharse() {
   const intentos = [];
   for (let k = 0; k < 4 && !(await S("a_la_altura")); k++) { const l = await libre(); intentos.push(l); if (!l) break; await arrastrar(l[0], l[1], 0, -Math.min(220, l[1] - 70), 14); }
   const ok = await S("a_la_altura"), traza = await evalua("(clearInterval(window.__agachaT), JSON.stringify(window.__agacha))");
-  if (!ok) console.log("   no llegó a la altura; lugares vacíos:", JSON.stringify(intentos), "cámara:", traza);
+  // 25 dic: al llegar a la altura el paso cambiaba y la cámara se regresaba sola a «brazos»; los reintentos de aquí lo escondían
+  seRegresa = JSON.parse(traza).some((/** @type {any[]} */ q) => /^leer/.test(q[1]) && q[3]);
+  if (!ok || seRegresa) console.log("   no llegó a la altura, o se regresó; lugares vacíos:", JSON.stringify(intentos), "cámara:", traza);
   return ok;
 }
 const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent");
@@ -771,7 +774,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
   await w(2000);
   await sigue("pv", () => llevar("vidrio_reloj"));
   await sigue("altura", async () => { await pesas(0, 10, 8.4); await quieto(); });
-  await sigue("leer_v", async () => { await sinViaje(); await quieto(); if (!(await agacharse())) anota("práctica «polvo»: en el paso «altura» se puede bajar la vista con el dedo", false, { cam: await B("cam()") }); });
+  await sigue("leer_v", async () => { await sinViaje(); await quieto(); if (!(await agacharse())) anota("práctica «polvo»: en el paso «altura» se puede bajar la vista con el dedo", false, { cam: await B("cam()") }); anota("práctica «polvo»: al llegar a la altura la cámara no se regresa sola", !seRegresa); });
   if (bien) { await sinViaje(); anota("ya a la altura del fiel, el paso de leer no mueve la cámara", (await S("a_la_altura")) === true); }
   await sigue("sal", () => escribir("18.4"));
   await sigue("ps", () => llevar("sal"));
@@ -787,8 +790,8 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
   anota("práctica «Pesar un polvo» completa con Guíame (10 de 10), sin regar la sal", bien && (await errores("directo_al_platillo")) === 0, await paso());
   await foto("polvo-listo.png");
   // ---- práctica «Pesar algo que estuvo al fuego»
-  await evalua("__balanza.abrirGuia(false)"); await evalua("__balanza.elegirPractica('caliente')"); await evalua("__balanza.abrirGuia(true)"); await w(1500);
-  anota("práctica «caliente»: empieza con el crisol al rojo en el paso de esperar", (await paso()).id === "esperar" && (await E("crisol_c")) > 400 && (await paso()).de === 8, { p: await paso(), c: await E("crisol_c") });
+  await evalua("__balanza.abrirGuia(false)"); await evalua("__balanza.elegirPractica('caliente')"); const c0 = await evalua("(__balanza.abrirGuia(true), __balanza.E.crisol_c)"); await w(1500);      // al empezar: se enfría mientras la prueba espera
+  anota("práctica «caliente»: empieza con el crisol al rojo en el paso de esperar", (await paso()).id === "esperar" && c0 > 400 && (await paso()).de === 8, { p: await paso(), c0, c: await E("crisol_c") });
   await foto("caliente-1.png");
   bien = true; orden = (await B("L.datos.practicas.caliente.guia")).map((x) => x.id);
   { const e0 = await errores("tocar_caliente");
@@ -797,7 +800,7 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
   await sigue("crisol", async () => { await w(1700); await pon({ crisol_c: 60 }); });   // el resto de la espera (≈ 5 s) corre de verdad
   await sigue("pc", () => llevar("crisol_caliente"));
   await sigue("altura", async () => { await pesas(0, 30, 2.5); await quieto(); });
-  await sigue("leer", async () => { await sinViaje(); await quieto(); await agacharse(); });
+  await sigue("leer", async () => { await sinViaje(); await quieto(); await agacharse(); anota("práctica «caliente»: al llegar a la altura la cámara no se regresa sola", !seRegresa); });
   await sigue("quitar", async () => { await sinViaje(); await escribir("32.5"); });
   await sigue("guardar", () => sacar("crisol_caliente"));
   await sigue("limpiar", () => pesas(0, 0, 0));
