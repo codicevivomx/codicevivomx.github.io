@@ -21,6 +21,12 @@
 >
 > G: avanza con todo lo que no dependa de D.
 
+## Una sola sal para la balanza y «La sal» (25 dic, ~22:50; lo pasó C de parte de Gato)
+- **C escribe el archivo común** (propuesto: `kit/sal.js`, si D está de acuerdo): la forma del montoncito, con orilla irregular, el dibujo de los granos, su sombra y los tres niveles.
+- **G se queda con `granos.js`:** levantarse, girar con el agua, adelgazar y caer. Su cono perfecto se cambia por la forma de C.
+- **Acordado:** x, y, z, lado en metros; grano de 0.9 mm; por gramo, 62 en ligera, 150 en alta y 250 en deluxe (topes 500, 1200 y 2000). 2000 está sin medir.
+- C empieza cuando la balanza esté unida. Meta que dio C: 3 de enero.
+
 ## Presentar el instrumento (Gato, 25 dic, ~21:20; tal cual). En curso
 > G: primera prueba con una persona de fuera (25 dic). Jugó la copia del dinamómetro hecha con el molde y dijo que los gráficos son buenos y que está bueno, pero que falta saber cómo se llama el instrumento y cómo se usa, porque empieza dando instrucciones. Gato quiere corregirlo.
 > Diseña la presentación del instrumento para el molde, con el dinamómetro como ejemplo:
