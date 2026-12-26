@@ -54,7 +54,7 @@ function botones() {
       b = document.createElement("button"); b.type = "button"; b.className = "toque"; b.dataset.id = id;
       b.onclick = () => {
         const q = S.tocar(id); if (!q) return;
-        if (q === "brinca") pop.sonar(0.35, 0); else pop.tela();
+        if (q === "brinca") { pop.sonar(0.35, 0); window.__toca?.(id); } else pop.tela();      // __toca: la muestra abre la práctica de esa herramienta
         b.setAttribute("aria-label", nombre(id)); nombrar(id, 1800);
         if (pausada) { for (let i = 0; i < 75; i++) S.avanzar(1 / 30); S.dibujar(); }     // en pausa se ve el resultado, sin animarlo
       };

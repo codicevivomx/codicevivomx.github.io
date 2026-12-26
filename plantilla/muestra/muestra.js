@@ -67,6 +67,7 @@ function cartelera({ a, f }) {
   const brinca = (k) => { if (k !== i && lis[k]) baja(a, k); };
   [...tira.children].forEach((b, k) => { b.onclick = () => brinca(k); });
   caja.addEventListener("pointerdown", (e) => { x0 = e.clientX; }); caja.addEventListener("pointerup", (e) => { const dx = e.clientX - x0; if (x0 != null && Math.abs(dx) > 50) brinca(i - Math.sign(dx)); x0 = null; });
+  let toco = [0, 0]; caja.addEventListener("pointerdown", (e) => { toco = [e.clientX, e.clientY]; }); caja.addEventListener("click", (e) => { if (Math.hypot(e.clientX - toco[0], e.clientY - toco[1]) < 12) lis[i]?.querySelector("[data-practica]")?.click(); });      // tocar la escena abre su práctica. Con «click», deslizar para bajar no cuenta: de eso se encarga el navegador
   for (const q of ["pointermove", "pointerdown"]) addEventListener(q, (e) => { if (vivo && !abierta) orilla.toca(e.clientX, e.clientY, q === "pointermove" ? e.movementY || 0 : 14); }, { passive: true });
   addEventListener("resize", () => { if (toma) mide(); }); ancha.addEventListener("change", () => { if (toma) pon(i); fotos(); }); document.fonts?.ready.then(() => { if (toma) mide(); });
   const fotos = () => lis.forEach((li, j) => { const u = `url("${ruta(li)}.webp")`; tira.children[j].style.setProperty("--foto", u); });      // la misma imagen con la que empieza cada clip: así ninguna escena aparece vacía
@@ -111,23 +112,26 @@ const PRACTICAS = {
   celula: { ruta: "entrar-celula", nombre: "la célula", ...enCelula }, canal: { ruta: "el-canal", nombre: "el canal", ...enCelula },
   flama: { ruta: "sub-flama", nombre: "la flama", toca: "[data-mini]", juego: "dialog.cv-mini", lista: (w, d) => d.querySelector(".cv-mini-caja")?.shadowRoot?.querySelector("#lienzo, #respaldo") },
 };
-const P = $("practica"), dice = (t, falla) => { $("aviso-p").textContent = t; $("aviso-p").classList.toggle("falla", !!falla); }; let yendose = null;
+const P = $("practica"), dice = (t, falla) => { const p = $("aviso-p"); if (p.textContent !== t) p.textContent = t; p.classList.toggle("falla", !!falla); }; let yendose = null;
+/** ¿De verdad falló? Algo no bajó o se descompuso, y ya van 10 s sin que llegue nada. Con internet lento siguen llegando archivos, o falta uno grande: eso no es una falla */
+const fallida = (w, tropiezo) => { const R = w.performance.getEntriesByType("resource"); return w.performance.now() - Math.max(0, ...R.map((e) => e.responseEnd)) > 10000 && (tropiezo || R.some((e) => e.responseStatus >= 400 || (e.responseStatus === 0 && !e.decodedBodySize && e.name.startsWith(location.origin)))); };
 /** Una práctica solo existe mientras está abierta, y nunca hay dos: si la anterior todavía se está yendo, se espera. Dos dibujos en 3D no caben en un celular. */
 async function abre(que) {
-  if (abierta) return; clearTimeout(alista.t); const Q = PRACTICAS[que], m = document.createElement("iframe"), yo = abierta = { m, Q, foco: document.activeElement }; m.title = "Práctica"; m.allow = "autoplay; fullscreen"; m.className = "va";
-  document.documentElement.classList.add("abierta"); dice(`Abriendo ${Q.nombre}…`); P.classList.remove("lista"); P.classList.toggle("llena", !Q.barra); if (!P.open) P.showModal(); history.pushState({ practica: que }, ""); mira();      // lo de atrás se detiene desde ahora
+  if (abierta) return; clearTimeout(alista.t); const Q = PRACTICAS[que], m = document.createElement("iframe"), yo = abierta = { m, Q, foco: document.activeElement }, t0 = performance.now(); let fallo = false; m.title = "Práctica"; m.allow = "autoplay; fullscreen"; m.className = "va";
+  document.documentElement.classList.add("abierta"); P.classList.remove("lista"); P.classList.toggle("llena", !Q.barra); if (!P.open) P.showModal(); history.pushState({ practica: que }, ""); mira();      // lo de atrás se detiene desde ahora
+  // con internet lento se dice que sigue cargando; «no se pudo», solo si de verdad falló. Aun así se queda pendiente: si al fin llega, se abre
+  const avisa = () => { const f = !navigator.onLine ? "No hay internet. Regresa e intenta otra vez." : fallo ? "No se pudo abrir. Regresa e intenta otra vez." : ""; dice(f || (performance.now() - t0 > 8000 ? `Sigue cargando ${Q.nombre}…\nPuedes esperar o regresar.` : `Abriendo ${Q.nombre}…`), f); }; avisa(); yo.avisos = setInterval(avisa, 1000);
   await yendose; if (abierta !== yo) return;
-  // 40 s sin cargar: se avisa, pero con internet lento sigue bajando y si al fin llega, se abre
-  const nada = () => dice(navigator.onLine ? "No se pudo abrir. Regresa e intenta otra vez." : "No hay internet. Regresa e intenta otra vez.", true), tarda = setTimeout(() => { if (abierta === yo) nada(); }, 40000), cargo = new Promise((r) => { m.onload = r; });
+  const cargo = new Promise((r) => { m.onload = r; });
   m.src = direccion(que); P.append(m);
   cargo.then(async () => {
-    clearTimeout(tarda); const t0 = performance.now();      // los 20 s son para armarse, no para bajar
+    if (abierta !== yo) return; const t1 = performance.now(), falla = () => { fallo = true; avisa(); };
     // lista: la pieza ya abrió y su dibujo ya se ve. Hasta entonces se queda la escena de atrás
-    const d = m.contentDocument, w = m.contentWindow; if (Q.toca) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); d?.querySelector(Q.toca)?.click(); }      // al empezar ocupa la página 2 s: primero que salga dibujado el fundido y el aviso
-    while (abierta === yo) { const T = performance.now() - t0; if (d?.body && Q.lista(w, d) || (T > 5000 && d && w.__pieza?.abierta)) break; if (T > 20000 || (T > 4000 && !d?.body?.childElementCount)) return nada(); await new Promise((r) => setTimeout(r, 80)); }
+    const d = m.contentDocument, w = m.contentWindow; if (!d || w.performance.getEntriesByType("navigation")[0]?.responseStatus >= 400) return falla(); yo.cargada = true; let tropiezo = false; for (const q of ["error", "unhandledrejection"]) w.addEventListener(q, () => { tropiezo = true; }); if (Q.toca) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); d.querySelector(Q.toca)?.click(); }      // al empezar ocupa la página 2 s: primero que salga dibujado el fundido y el aviso
+    while (abierta === yo) { const T = performance.now() - t1; if (d.body && Q.lista(w, d) || (T > 5000 && w.__pieza?.abierta)) break; if (!fallo && ((T > 20000 && fallida(w, tropiezo)) || (T > 4000 && !d.body?.childElementCount))) falla(); await new Promise((r) => setTimeout(r, 80)); }
     // su primer dibujo traba medio segundo y se comía el fundido: se dibuja casi transparente y se funde cuando ya van tres cuadros seguidos sin trabarse
-    P.classList.add("asoma"); for (let bien = 0, a = performance.now(), t1 = a + 1500; bien < 3 && a < t1;) { await new Promise(requestAnimationFrame); const b = performance.now(); bien = b - a < 45 ? bien + 1 : 0; a = b; }
-    P.classList.remove("asoma"); if (abierta !== yo) return; dice(""); P.classList.add("lista"); m.focus(); acompaña(yo, d); setTimeout(() => { if (abierta === yo) { yo.lista = true; mira(); } }, 700);      // ya no se ve lo de atrás: que descanse
+    P.classList.add("asoma"); for (let bien = 0, a = performance.now(), fin = a + 1500; bien < 3 && a < fin;) { await new Promise(requestAnimationFrame); const b = performance.now(); bien = b - a < 45 ? bien + 1 : 0; a = b; }
+    P.classList.remove("asoma"); if (abierta !== yo) return; clearInterval(yo.avisos); dice(""); P.classList.add("lista"); m.focus(); acompaña(yo, d); setTimeout(() => { if (abierta === yo) { yo.lista = true; mira(); } }, 700);      // ya no se ve lo de atrás: que descanse
   });
 }
 /** Un solo botón de regresar: mientras la práctica enseña el suyo (salir de la célula, salir del agua) o tiene algo abierto encima, el de la página se quita. */
@@ -139,8 +143,8 @@ function acompaña(yo, d) {
   }, reloj = setInterval(ve, 120); ve();
 }
 function cierra() {
-  const yo = abierta; if (!yo) return; abierta = null; P.classList.remove("lista"); $("regresa").classList.remove("fuera"); $("regresa").inert = false; document.documentElement.classList.remove("abierta"); mira();
-  const calla = yo.Q.avisa && yo.m.isConnected ? pedirCierre(yo.m) : yo.m.contentWindow?.__pieza?.pausar?.(), otra = yendose;      // que se calle y guarde de una vez, mientras se desvanece
+  const yo = abierta; if (!yo) return; abierta = null; clearInterval(yo.avisos); P.classList.remove("lista"); $("regresa").classList.remove("fuera"); $("regresa").inert = false; document.documentElement.classList.remove("abierta"); mira();
+  const calla = yo.Q.avisa && yo.cargada && yo.m.isConnected ? pedirCierre(yo.m) : yo.m.contentWindow?.__pieza?.pausar?.(), otra = yendose;      // que se calle y guarde de una vez, mientras se desvanece
   yendose = (async () => { await new Promise((r) => setTimeout(r, quieto ? 200 : 600)); if (!abierta) { P.close(); yo.foco?.focus?.({ preventScroll: true }); } yo.m.classList.remove("va"); await Promise.all([calla, otra]); suelta(yo.m); })();
 }
 /** Quita el marco y suelta su tarjeta gráfica: con solo quitarlo, el navegador la deja ocupada hasta que limpia la memoria. */
@@ -150,6 +154,6 @@ function suelta(m) {
 }
 addEventListener("popstate", cierra); $("regresa").onclick = () => history.back(); P.addEventListener("cancel", (e) => { e.preventDefault(); history.back(); }); document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-practica]"); if (b) abre(b.dataset.practica); });
 if (history.state?.practica) history.replaceState(null, "");      // si se recargó con la práctica abierta, se empieza en la página
-mira(); window.__va = (q) => (VA[q] || VA.laboratorio)(); const pide1 = window.__pide || location.hash.slice(1); if (VA[pide1]) __va(pide1);
+mira(); window.__va = (q) => (VA[q] || VA.laboratorio)(); window.__toca = (id) => { if (id === "microscopio" || id === "mechero") __va(id); }; const pide1 = window.__pide || location.hash.slice(1); if (VA[pide1]) __va(pide1);
 window.__parte = () => { const i = actos.findLastIndex(({ f }) => +f.style.getPropertyValue("--v") > 0), x = actos[i]; if (!x) return "Portada"; const k = Math.floor((-x.a.getBoundingClientRect().top / (x.f.offsetHeight / 100) - FUNDE) / PASO); return x.a.querySelector("h2").textContent.trim() + (x.n > 1 ? ` · ${Math.min(x.n, Math.max(1, k + 1))} de ${x.n}` : ""); };      // para ?medir (kit/medir.js)
 window.__muestra = { mira, viaja, abre, baja: (id, k) => baja($(id), k), lugar: (id, k) => lugar($(id), k), ver: () => ({ paso, juego: juego.ver(), relato: actos[0].guion.ver(), actos: actos.map(({ f }) => f.style.getPropertyValue("--v")), abierta: !!abierta }) };

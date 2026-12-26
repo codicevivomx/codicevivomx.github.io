@@ -11,6 +11,7 @@ const HOJA = 0, NINFA = 1, ENVES = 2, TALLO = 3, PERLA = 4, OTRO = 5, PETALO = 6
 const V = /* glsl */ `varying vec3 vP, vN, vC; varying vec2 vU; varying float vH; attribute vec3 aC; uniform float uT;
 void main() { vU = uv; vC = aC; vec4 p = modelMatrix * instanceMatrix * vec4(position, 1.); vec3 q = instanceMatrix[3].xyz; vH = fract(sin(dot(q.xy, vec2(12.9898, 78.233))) * 43758.5453); float a = uT * (.62 + .2 * vH) + q.x * .05 + q.y * .03;
   p.z += sin(a) * .5 * step(-8., p.z); float hh = length(instanceMatrix[2].xyz) > 40. ? clamp(-position.z, 0., 1.) : clamp((-p.z - 2.) / 148., 0., 1.), cuelga = 236. * hh * (1. - hh); p.x += sin(a * .8 + p.z * .035) * cuelga * .06; p.y += cos(a * .6 + p.z * .03) * cuelga * .05; float sube = max(0., p.z - 4.); p.x += sin(a * 1.3) * sube * .03;
+  if (cameraPosition.z > 0. && uv.x < 30.) p.z += .35 * sign(modelMatrix[2][2]);               // desde arriba, las hojas nunca se hunden al mecerse: al cruzar el agua les cambiaba la luz de golpe (una estrella verde)
   if (cameraPosition.z < 0. && p.z > -1.4 && p.z < 3.) p.z = p.z * .3 - 1.;                      // vistas desde abajo, las hojas que flotan tocan el agua: no asoman a medias
   mat3 g = mat3(instanceMatrix); vP = p.xyz; vN = normalize(mat3(modelMatrix) * g * (normal / vec3(dot(g[0], g[0]), dot(g[1], g[1]), dot(g[2], g[2])))); gl_Position = projectionMatrix * viewMatrix * p; }`;
 const F = /* glsl */ `varying vec3 vP, vN, vC; varying vec2 vU; varying float vH;

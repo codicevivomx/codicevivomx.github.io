@@ -46,10 +46,12 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
   }
   // los hilos van en tandas que no comparten nudos: así el procesador resuelve varios a la vez
   const tanda = (di, dj, i0, salto, largo, jala) => { for (let j = 0; j < n - dj; j++) for (let i = i0; i < n; i += salto) if (i + di >= 0 && i + di < n) hilos.push(j * n + i, (j + dj) * n + i + di, largo, jala); }, sesgo = Math.hypot(dx, dz);
-  tanda(1, 0, 0, 2, dx, 1); tanda(1, 0, 1, 2, dx, 1); tanda(0, 1, 0, 1, dz, 1); tanda(1, 1, 0, 1, sesgo, 0.3); tanda(-1, 1, 0, 1, sesgo, 0.3); for (let i = 0; i < 4; i++) tanda(2, 0, i, 4, dx * 2, 0.06); tanda(0, 2, 0, 1, dz * 2, 0.06);
+  tanda(1, 0, 0, 2, dx, 1); tanda(1, 0, 1, 2, dx, 1); tanda(0, 1, 0, 1, dz, 1); const rectos = hilos.length / 4;
+  // los sesgados se resuelven dos veces por paso y los que dan cuerpo, una, con la fuerza que sumarían las cuatro vueltas
+  tanda(1, 1, 0, 1, sesgo, 0.51); tanda(-1, 1, 0, 1, sesgo, 0.51); const sesgados = hilos.length / 4; for (let i = 0; i < 4; i++) tanda(2, 0, i, 4, dx * 2, 0.22); tanda(0, 2, 0, 1, dz * 2, 0.22);
   A.set(P);
-  const nh = hilos.length / 4, HA = new Uint16Array(nh), HB = new Uint16Array(nh), HL = new Float32Array(nh), HK = new Float32Array(nh);      // por hilo: sus dos puntas, su largo y qué tanto jala
-  for (let h = 0; h < nh; h++) { HA[h] = hilos[h * 4] * 3; HB[h] = hilos[h * 4 + 1] * 3; HL[h] = hilos[h * 4 + 2]; HK[h] = hilos[h * 4 + 3]; }
+  const nh = hilos.length / 4, HA = new Uint16Array(nh), HB = new Uint16Array(nh), HL = new Float32Array(nh), HK = new Float32Array(nh);      // por hilo: sus dos puntas, su largo al cuadrado y qué tanto jala
+  for (let h = 0; h < nh; h++) { HA[h] = hilos[h * 4] * 3; HB[h] = hilos[h * 4 + 1] * 3; HL[h] = hilos[h * 4 + 2] ** 2; HK[h] = hilos[h * 4 + 3]; }
   // se simula con pocos nudos y se dibuja con el doble, sobre una curva que pasa por todos: orillas y pliegues redondos
   const m = 2 * n - 1, D = new Float32Array(m * m * 3), nor = new Float32Array(m * m * 3), uv = new Float32Array(m * m * 2), idx = [];
   for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
@@ -73,8 +75,9 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
   const orilla = [-2, -1, 0, 1, 2].map((i) => (n - 1) * n + centro + i);      // la orilla del frente: de ahí se levanta para asomarse
   let tiron = null, alza = null, resto = 0, reloj = 0, tope = -Infinity, calma = 0, duerme = false, sopla = false, brisa = null, bajo = 0;
 
+  const antes = new Float32Array(N * 3);
   function paso(viento) {
-    reloj += PASO;
+    reloj += PASO; const frena = suave((calma - 0.4) / 1.6); if (frena > 0) antes.set(P);      // al asentarse, los nudos atorados entre dos bordes brincaban sin fin: se frenan poco a poco hasta quedar quietos
     const roce = tiron ? 0.06 : 0.55, aire = 0.986 - 0.1 * suave(calma / 1.5), corrido = reloj * 1.7, desde = Math.floor(-corrido) - 12;
     for (let i = 0; i < 25; i++) SOPLO[i] = azar(desde + i + viento.semilla * 57);      // el mismo ruido() de ritmo.js: toda la tela cae entre unos cuantos valores, se sacan una vez por paso
     for (let k = 0; k < N; k++) {
@@ -96,9 +99,9 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
     } else {
       if (alza) { alza.t += PASO; const s = suave(alza.t / 0.55) - suave((alza.t - 1.9) / 0.6); if (alza.t > 2.5) alza = null; else orilla.forEach((k, i) => { const x = k * 3, o = alza.de; P[x] = o[i * 3]; P[x + 1] = o[i * 3 + 1] + alza.sube * s; P[x + 2] = o[i * 3 + 2] + alza.sube * 0.35 * Math.sin(s * Math.PI / 2); }); }
       for (const k of agarre) { const x = k * 3; P[x] += (P0[x] - P[x]) * 0.3; P[x + 2] += (P0[x + 2] - P[x + 2]) * 0.3; } }     // costura: no se resbala con las horas
-    for (let it = 0; it < 4; it++) for (let h = 0; h < nh; h++) {
+    for (let it = 0; it < 4; it++) for (let h = 0, m = it === 0 ? nh : it === 2 ? sesgados : rectos; h < m; h++) {
       const a = HA[h], b = HB[h], ax = P[a], ay = P[a + 1], az = P[a + 2], bx = P[b], by = P[b + 1], bz = P[b + 2];
-      const dx = bx - ax, dy = by - ay, dz = bz - az, l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, e = (l - HL[h]) / l * 0.5 * HK[h], ex = dx * e, ey = dy * e, ez = dz * e;
+      const dx = bx - ax, dy = by - ay, dz = bz - az, L = HL[h], e = HK[h] * (0.5 - L / (dx * dx + dy * dy + dz * dz + L)), ex = dx * e, ey = dy * e, ez = dz * e;
       P[a] = ax + ex; P[a + 1] = ay + ey; P[a + 2] = az + ez; P[b] = bx - ex; P[b + 1] = by - ey; P[b + 2] = bz - ez;
     }
     for (let k = 0; k < N; k++) {
@@ -124,6 +127,7 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
       if (toca && !tiron) { P[x] += (A[x] - P[x]) * 0.75; P[z] += (A[z] - P[z]) * 0.75; }     // la tela se agarra de lo que toca
       if (toca) { A[x] += (P[x] - A[x]) * roce; A[y] += (P[y] - A[y]) * roce; A[z] += (P[z] - A[z]) * roce; }
     }
+    if (frena > 0) for (let k = 0; k < N * 3; k++) P[k] += (antes[k] - P[k]) * frena;
   }
   const P0 = P.slice(); function despertar() { duerme = false; calma = 0; brisa = null; A.set(P); }
   // el punto de en medio de cuatro, a lo largo de una fila (de: dónde empieza, s: salto entre nudos, i: impar)
@@ -169,7 +173,7 @@ export function crearManta({ n = 26, lado, fondo = lado, color, x: corre = 0, cu
         const u = (reloj - brisa.t) / brisa.dura; if (u < 0) return; sopla = u < 1;
         normales(sopla ? { fuerza: 0.0055 * Math.sin(u * Math.PI) ** 2, fase: reloj * 2.1 } : null); if (!sopla) brisa = null; return;
       }
-      if (reposo) { calma += dt; viento = { ...viento, fuerza: viento.fuerza * (1 - suave(calma / 1.5)) }; if (calma > 4) { duerme = true; A.set(P); resto = 0; bajo = Infinity; for (let k = 1; k < N * 3; k += 3) bajo = Math.min(bajo, P[k]); normales(); return; } }
+      if (reposo) { calma += dt; viento = { ...viento, fuerza: viento.fuerza * (1 - suave(calma / 1.5)) }; if (calma > 2.1) { duerme = true; A.set(P); resto = 0; bajo = Infinity; for (let k = 1; k < N * 3; k += 3) bajo = Math.min(bajo, P[k]); normales(); return; } }
       resto = Math.min(resto + dt, 0.05);
       if (resto < PASO) return; while (resto >= PASO) { resto -= PASO; paso(viento); }
       normales();

@@ -37,7 +37,7 @@ function aLaLuz(o, luz) {
 const respira = () => new Promise((r) => setTimeout(r));      // entre pieza y pieza, para que el inicio no se trabe mientras se arma
 
 export async function crearSalon({ E, perfil, cargador, R, C, actores: estante = [], manguera }) {
-  const grupo = new THREE.Group(); grupo.visible = false; E.add(grupo);
+  const grupo = new THREE.Group(); grupo.visible = false; E.add(grupo); const { updateMatrixWorld } = grupo; grupo.updateMatrixWorld = (f) => { if (grupo.visible) updateMatrixWorld.call(grupo, f); };      // escondido, el salón no recalcula dónde está cada cosa (three sí lo hace)
   const tinta = perfil.tinta, base = new URL("./modelos/", import.meta.url).href, imagenes = new THREE.TextureLoader(), bajanMapas = Promise.all(MAPAS.map((n) => imagenes.loadAsync(`${new URL("./horneado/", import.meta.url).href}${n}.webp`)));
   const [alumnos, micro, balanza, matraz, estereoscopio, mechero, probeta] = await Promise.all(["alumnos", "microscopio", "balanza", "matraz", "estereoscopio", "mechero", "probeta"].map((n) => cargador.loadAsync(`${base}${n}.glb`)));
   const mapas = Object.fromEntries((await bajanMapas).map((t, i) => { t.flipY = false; t.anisotropy = 4; if (MAPAS[i] !== "sol") t.colorSpace = THREE.SRGBColorSpace; return [MAPAS[i], t]; }));

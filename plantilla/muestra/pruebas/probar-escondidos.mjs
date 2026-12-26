@@ -3,6 +3,9 @@
 //   CARRIL=F node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs escondidos "node plantilla/muestra/pruebas/probar-escondidos.mjs <salida> [mide]"
 // HZ=144: lo mismo con una pantalla de 144 (imitada); falla si algo pasa de 60 por segundo, o un adorno de 30.
 // tarjeta: el celular le quita la tarjeta gráfica a la portada y al fuego del tlacuache; tienen que volver, y verse igual.
+// temprano: quien baja a los 1, 3 y 6 segundos, o de golpe hasta el final, antes de que la portada termine de armarse.
+// lento: abre prácticas con la red frenada, sin internet y con archivos que no llegan. Solo dice «no se pudo» si de verdad falló, y siempre deja regresar.
+// toques: tocar una escena o una herramienta abre su práctica; deslizar encima no abre nada.
 // mide: no vigila nada; con el procesador frenado 6 veces apunta los cuadros por segundo de cada parte, al bajar y ya quieto. RAIZ=otra copia: mide otra versión (VIEJA=1 si es de antes del 25 dic, cuando la probeta se quedaba abierta).
 import { mkdirSync, writeFileSync } from "node:fs"; import { fileURLToPath } from "node:url"; import { join } from "node:path";
 import { arrancar } from "../../modelos/kit-instrumentos/fuentes/probador.mjs";
@@ -47,7 +50,41 @@ const cerrado = async () => { const t = Date.now(); while (await js('document.qu
 const foto = async (n) => writeFileSync(join(salida, n + ".jpg"), Buffer.from((await A.cdp("Page.captureScreenshot", { format: "jpeg", quality: 88 })).result.data, "base64"));
 const toca = async (q) => { const r = await js(`(()=>{const r=document.querySelector(${JSON.stringify(q)}).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`); await A.toque(r[0], r[1], 100); };
 
-await A.abrir("plantilla/muestra/index.html", { ancho: 433, alto: 936, movil: true, dpr: 2, listo: "!!window.__muestra" });
+const abrir = () => A.abrir("plantilla/muestra/index.html", { ancho: 433, alto: 936, movil: true, dpr: 2, listo: "!!window.__muestra" }), acaba = async () => { if (A.consola.length) console.log("consola:", [...new Set(A.consola)].slice(0, 8).join(" | ").slice(0, 1200)); console.log(mal ? mal + " fallas" : "TODO BIEN"); await A.cerrar?.(); process.exit(mal ? 1 : 0); };
+const abierta = () => js('document.getElementById("practica").open'), ruta = () => js(`${MARCO}?.contentWindow.location.pathname.split("/").at(-2)||""`), dice = () => js('document.getElementById("aviso-p").textContent.replace(/\\s+/g," ")');
+if (modo === "temprano") {
+  for (const [s, golpe] of [[1], [3], [6], [1, true], [4, true]]) {
+    await A.cdp("Page.navigate", { url: "about:blank" }); await A.w(300); await A.cdp("Storage.clearDataForOrigin", { origin: "http://localhost:8056", storageTypes: "local_storage" }); await abrir(); while ((await js("performance.now()")) < s * 1000) await A.w(30);
+    const n = golpe ? `De golpe hasta el final, a los ${s} s` : `Baja a los ${s} s`, T = await js('(document.getElementById("sonido").click(),window.__pagina?.T??-1)'); await js(BAJA(altura(golpe ? "maestros" : "curiosidad", 0), golpe ? 0.9 : 0.7)); await A.w(2500); await vigila(`${n} (la portada iba en ${T.toFixed(1)})`); await foto(`temprano-${s}${golpe ? "-golpe" : ""}-1`);
+    await js(BAJA(altura("laboratorio", 0), 0.7)); await A.w(1300); ver((await js('[...document.querySelectorAll(".tira button")].filter(b=>!b.style.getPropertyValue("--foto")).length')) === 0, "   las fotos de las carteleras están"); await foto(`temprano-${s}${golpe ? "-golpe" : ""}-2`);
+    await js("(scrollTo({top:0,behavior:'instant'}),1)"); const r = await vigila("   y al regresar a la portada"), T2 = await js("window.__pagina?.T??-1"); ver(r.L.some((l) => l.de === "portada" && l.tipo !== "2d" && l.cuadros > 20) && T2 > T, `   se sigue armando (${T2.toFixed(1)})`);
+  }
+  await acaba();
+}
+if (modo === "toques") {
+  while (!(await js("window.__pagina?.completa&&__pagina.T>10.6"))) await A.w(300);
+  const centro = (q) => js(`(()=>{const r=document.querySelector(${JSON.stringify(q)}).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`), Y = () => js("Math.round(scrollY)"), va = async (y) => { await js(`(scrollTo({top:${y},behavior:"instant"}),1)`); await A.w(900); };
+  for (const [id, q] of [["microscopio", "entrar-celula"], ["mechero", "sub-flama"]]) {
+    let malas = 0, quietas = 0; for (let i = 0; i < 5; i++) { await va(0); const [x, y] = await centro(`.toque[data-id=${id}]`); await A.arrastrar(x, y, i % 2 ? 9 : -9, -160 - i * 20, 6, 14); if (await abierta()) { malas++; await js("(history.back(),1)"); await cerrado(); } if ((await Y()) < 60) quietas++; } ver(!malas && !quietas, `portada, ${id}: deslizar encima 5 veces baja y no abre nada${malas ? ` (abrió ${malas})` : ""}${quietas ? ` (no bajó ${quietas})` : ""}`);
+    await va(0); const [x, y] = await centro(`.toque[data-id=${id}]`); await A.toque(x, y, 350); ver(await abierta(), `portada, ${id}: tocarlo abre`); if (await abierta()) { await lista(); ver((await ruta()) === q, "   " + (await ruta())); await foto("toque-" + id); await js("(history.back(),1)"); await cerrado(); await A.w(300); ver((await Y()) < 5, "   y al salir sigue en la portada"); }
+  }
+  for (const [k, q] of ["probeta-modelo", "entrar-celula", "el-canal", "sub-flama"].entries()) {
+    const y0 = await js(`__muestra.lugar("laboratorio",${k})`); await va(y0); await A.arrastrar(216, 420, 6, -150, 6, 14); const y1 = await Y(); ver(!(await abierta()) && Math.abs(y1 - y0) > 60, `cartelera ${k + 1}: deslizar para bajar no abre (se movió ${Math.round(y1 - y0)} px)`);
+    await va(y0); await A.arrastrar(300, 420, k < 3 ? -110 : 110, 4, 6, 14); ver(!(await abierta()), "   de lado cambia de escena y no abre"); await va(y0); await A.toque(216, 330, 350); ver(await abierta(), "   tocar la escena abre"); if (await abierta()) { await lista(); ver((await ruta()) === q, "   " + (await ruta())); await js("(history.back(),1)"); await cerrado(); }
+  }
+  for (const k of [0, 1, 2]) { await va(await js(`__muestra.lugar("camino",${k})`)); await A.toque(216, 420, 500); ver(!(await abierta()), `En camino ${k + 1}: tocar no abre nada`); await foto("camino-" + (k + 1)); }
+  await acaba();
+}
+if (modo === "lento") {
+  while (!(await js("window.__pagina?.completa&&__pagina.T>10.6"))) await A.w(300); const red = (kb, offline = false) => A.cdp("Network.emulateNetworkConditions", { offline, latency: kb ? 400 : 0, downloadThroughput: kb ? kb * 1024 : -1, uploadThroughput: kb ? kb * 1024 : -1 }), sale = async (n) => { const t = Date.now(); await toca("#regresa"); const c = await cerrado(); ver(c >= 0 && !(await abierta()), `   ${n}: el botón de regresar funciona (${((Date.now() - t) / 1000).toFixed(1)} s) y no queda marco`); await A.w(700); };
+  await A.cdp("Network.enable"); await A.cdp("Network.setCacheDisabled", { cacheDisabled: true });
+  await red(20); await js('(__muestra.abre("celula"),1)'); await A.w(1500); ver(/^Abriendo/.test(await dice()), `red de 20 KB/s: al principio dice «${await dice()}»`); await A.w(8500); ver(/^Sigue cargando/.test(await dice()), `   a los 10 s: «${await dice()}»`); await foto("lento-10"); await A.w(35000); ver(/^Sigue cargando/.test(await dice()), `   a los 45 s: «${await dice()}»`); await foto("lento-45"); await sale("a media carga");
+  await red(400); await js('(__muestra.abre("probeta"),1)'); { const ms = await lista(60); ver(ms >= 0, `red de 400 KB/s: la probeta abre en ${(ms / 1000).toFixed(1)} s`); } await sale("ya abierta");
+  await red(0, true); await js('(__muestra.abre("flama"),1)'); await A.w(2500); ver(/^No hay internet/.test(await dice()), `sin internet: «${await dice()}»`); await foto("lento-sin"); await sale("sin internet");
+  await red(0); await A.cdp("Network.setBlockedURLs", { urls: ["*sub-flama/index.html*", "*sub-flama/?*", "*sub-flama/"] }); await js('(__muestra.abre("flama"),1)'); await A.w(7000); ver(/^No se pudo abrir/.test(await dice()), `la página no llega: «${await dice()}»`); await sale("falló");
+  await A.cdp("Network.setBlockedURLs", { urls: ["*el-canal/*.js*"] }); await js('(__muestra.abre("canal"),1)'); await A.w(24000); ver(/^No se pudo abrir/.test(await dice()), `le falta un archivo: «${await dice()}»`); await foto("lento-falla"); await sale("falló a medias");
+  await A.cdp("Network.setBlockedURLs", { urls: [] }); await js('(__muestra.abre("canal"),1)'); ver((await lista()) >= 0, "de regreso el internet, abre"); await sale("al final"); await acaba();
+}
 if (mide) {
   await A.cdp("Emulation.setCPUThrottlingRate", { rate: 6 }); const T = { push: (x) => console.log("  " + x.join(" | ")) }; let t = Date.now(); console.log("procesador frenado 6x · parte | al bajar: cuadros por segundo / peor cuadro en ms | quieto: cuadros por segundo | peor cuadro en ms");
   T.push(["Portada, armándose", "", ...(await js(QUIETO(5)))]); while (!(await js("window.__pagina?.completa&&__pagina.T>11")) && Date.now() - t < 45000) await A.w(400); await A.w(1500); T.push(["Portada, armada", "", ...(await js(QUIETO(3)))]);
@@ -78,8 +115,5 @@ await js("(scrollTo({top:0,behavior:'instant'}),1)"); const p = await vigila("De
 for (const [id, ruta] of [["microscopio", "entrar-celula"], ["mechero", "sub-flama"]]) { await toca(`#entradas [data-mundo=${id}]`); const ms = await lista(); ver(ms >= 0 && (await js(MARCO + ".contentWindow.location.pathname")).includes(ruta), `portada, ${id}: abre ${ruta}`); await vigila("   abierta desde la portada"); await js("(history.back(),1)"); await cerrado(); ver((await js("scrollY")) < 5, "   y al salir sigue en la portada"); }
 await toca("#entradas [data-mundo=templo]"); await A.w(1500); ver(Math.abs(await js('scrollY-__muestra.lugar("camino",0)')) < 5, "portada, Tenochtitlan: baja a «En camino»"); await foto("tenochtitlan"); ver((await js("location.pathname")).endsWith("/muestra/index.html"), "nunca salió de la muestra");
 const fin = await js(LEE);
-// quien baja antes de que la portada termine de armarse
-await A.cdp("Page.navigate", { url: "about:blank" }); await A.w(300); await A.cdp("Storage.clearDataForOrigin", { origin: "http://localhost:8056", storageTypes: "local_storage" }); await A.abrir("plantilla/muestra/index.html", { ancho: 433, alto: 936, movil: true, dpr: 2, listo: "!!window.__pagina" }); while ((await js("__pagina.T")) < 2) await A.w(100);
-await js(BAJA(altura("curiosidad", 0), 0.7)); await A.w(2500); await vigila("Baja al segundo 2"); await js(BAJA(altura("laboratorio", 0), 0.7)); await A.w(900); ver((await js('[...document.querySelectorAll(".tira button")].filter(b=>!b.style.getPropertyValue("--foto")).length')) === 0, "   y las fotos de las carteleras están"); await foto("al-segundo-2"); await js("(scrollTo({top:0,behavior:'instant'}),1)"); const tarde = await vigila("   y al regresar"); ver(tarde.L.some((l) => l.de === "portada" && l.tipo !== "2d" && l.cuadros > 20), "   la portada termina de armarse");
 ver(fin.marcos === 1, `en todo el recorrido hubo a lo más ${fin.marcos} marco`); if (A.consola.length) console.log("consola:", [...new Set(A.consola)].slice(0, 6).join(" | ").slice(0, 900));
 console.log(mal ? mal + " fallas" : "TODO BIEN"); await A.cerrar?.(); process.exit(mal ? 1 : 0);

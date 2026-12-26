@@ -2,7 +2,7 @@
 window.TEXTOS = {
   titulo: "Amoxtli",
   frase: "El libro al que puedes entrar",   // provisional: Gato la confirma
-  informacion: "Gira, enfoca, mide y mezcla. Sin instalar nada y sin registro.",
+  informacion: "Un laboratorio de ciencias en tu celular. Gira, enfoca, mide y mezcla, sin instalar nada.",
   boton: "Entrar al laboratorio",
 
   // LAS TRES ENTRADAS: cada tema es un lugar al que se entra. Las tres pesan lo mismo; que los nombres sean cortos, porque van en un solo renglón
@@ -15,7 +15,6 @@ window.TEXTOS = {
   salonFrase: "Aquí se aprende haciendo",
   salonInformacion: "Cada quien arma, ajusta y observa a su paso.",
   indicaciones: [
-    "Elige una herramienta.",
     "Sigue los pasos.",
     "Repite las veces que quieras.",
   ],

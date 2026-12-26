@@ -30,7 +30,7 @@ export function crearJuego(caja, { quieto, ancha, dondeVa, alCambiar }) {
   }
   function limpia(i) { for (const [k, q] of guarda) if (Math.abs(k - i) > 7) { q.im?.close(); guarda.delete(k); } }
 
-  function suelta() { if (!fijas.length) return; for (const q of guarda.values()) q.im?.close(); guarda.clear(); for (const f of fijas) f.close(); fijas = []; pared = null; lienzo.width = lienzo.height = 0; caja.classList.remove("lista"); }
+  function suelta() { if (!fijas.length) return; for (const q of guarda.values()) q.im?.close(); guarda.clear(); for (const f of fijas) f.close(); fijas = []; pared = null; numeros.clear(); lienzo.width = lienzo.height = 0; caja.classList.remove("lista"); }
 
   // ---- la cámara: de lejos cabe todo; conforme baja la piedra se acerca a donde se lee, como en la práctica
   const vista = (v) => { const s = suave((I.cuadros[0][0] - v) / 13.45), k = V.k0 + (V.k1 - V.k0) * s, cy = V.y0 + (V.y1 - V.y0) * s; return { k, cy }; };
@@ -100,9 +100,15 @@ export function crearJuego(caja, { quieto, ancha, dondeVa, alCambiar }) {
     if (mide > 0) {      // de dónde a dónde subió
       const x = enX(-R, q) - 14, a = enY(I.agua * I.cm, q), b = enY(n, q), e = V.e || 1; c.globalAlpha = mide; c.strokeStyle = "#7fe3ff"; c.lineWidth = 3; c.lineCap = "round"; c.beginPath(); c.moveTo(x + 7, a); c.lineTo(x, a); c.lineTo(x, a + (b - a) * mide); c.lineTo(x + 7, a + (b - a) * mide); c.stroke(); texto(`${I.sube} mL`, x - 10, (a + b) / 2, 23 * e, "#c9f4ff", "right"); c.globalAlpha = 1;
     }
-    for (let m = 30; m <= 100; m += 10) texto(m, enX(0.14, q, 1.4), enY(m * I.cm, q, 1.4), 0.63 * k, "#fff", "left");
+    for (let m = 30; m <= 100; m += 10) { const im = numero(m), e = k / V.k1 / V.d, w = im.width * e, h = im.height * e; c.drawImage(im, enX(0.14, q, 1.4) - 0.1 * h, enY(m * I.cm, q, 1.4) - h / 2, w, h); }
   }
-  function texto(t, x, v, alto, color, lado) { c.font = `700 ${alto.toFixed(1)}px ${letra}`; c.textAlign = lado; c.textBaseline = "middle"; c.lineJoin = "round"; c.strokeStyle = "#0a1220"; c.lineWidth = alto * 0.13; c.strokeText(t, x, v); c.fillStyle = color; c.fillText(t, x, v); }
+  /** cada número con su orilla se dibuja una vez, al tamaño más grande, y luego solo se mueve: escribirlo en cada cuadro era lo más caro de jalar la piedra */
+  function numero(m) {
+    if (numeros.k !== V.k1 * V.d) { numeros.clear(); numeros.k = V.k1 * V.d; } let im = numeros.get(m); if (im) return im;
+    const alto = 0.63 * numeros.k; im = document.createElement("canvas"); im.height = Math.ceil(alto * 1.4); im.width = Math.ceil(alto * (0.7 * String(m).length + 0.3)); texto(m, 0.1 * im.height, im.height / 2, alto, "#fff", "left", im.getContext("2d")); numeros.set(m, im); return im;
+  }
+  const numeros = new Map();
+  function texto(t, x, v, alto, color, lado, g = c) { g.font = `700 ${alto.toFixed(1)}px ${letra}`; g.textAlign = lado; g.textBaseline = "middle"; g.lineJoin = "round"; g.strokeStyle = "#0a1220"; g.lineWidth = alto * 0.13; g.strokeText(t, x, v); g.fillStyle = color; g.fillText(t, x, v); }
   /** lo que se toca va siempre encima de lo que se ve */
   function asas(q) {
     const r = Math.max(1.35 * q.k, 34), a = Math.max(2.15 * q.k, 44); asaP.style.width = r * 2 + "px"; asaP.style.height = a * 2 + "px"; asaP.style.transform = `translate(${(enX(0, q) - r).toFixed(1)}px,${(enY(y, q) - a).toFixed(1)}px)`;
