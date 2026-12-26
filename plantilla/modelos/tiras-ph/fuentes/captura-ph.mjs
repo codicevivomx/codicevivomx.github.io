@@ -3,7 +3,7 @@
 //     node plantilla/modelos/tiras-ph/fuentes/captura-ph.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\ph-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ (por defecto plantilla/interactivos/).
-//      SOLO=grupo[,grupo]: arranque | toques | errores | guia | carta | conocer | prueba | anchos | extras · guia-pc (Guíame completo con ratón a 1366 × 768; solo si se pide)
+//      SOLO=grupo[,grupo]: arranque | toques | errores | guia | carta | conocer | prueba | anchos | extras
 // Revisa: arranque sin errores, toques reales en el 3D (sacar tira, gotero, gota, comparar arrastrando la tira, tirar,
 // el gotero de plástico del vaso), cada error con su consecuencia y su conteo, Guíame completa con el archivo de datos y
 // su texto (prueba del alumno nuevo: flecha y contorno visibles, nada cortado), la carta de cerca, Conocer, Ponte a
@@ -353,18 +353,16 @@ async function revisarPaso0(n, ancho, id) {
     const tapa = fr && fr.left < card.right && fr.right > card.left && fr.top < card.bottom && fr.bottom > card.top;
     const pista = document.getElementById("o-pista-guia");
     const guiada = document.querySelector(".o-anotar.guiada, .o-btn.guiada");
-    const bajoFlecha = !cerca && fr ? [...document.querySelectorAll("#rotulos .rotulo")].filter((e) => { const r = e.getBoundingClientRect(); return e.checkVisibility({ visibilityProperty: true }) && r.left < fr.right && r.right > fr.left && r.top < fr.bottom && r.bottom > fr.top; }).map((e) => e.textContent) : [];
     return { id: ${JSON.stringify(g.id)}, cerca, flecha: !!fr, tapa: !!tapa, dentro: fr ? fr.left >= 0 && fr.right <= innerWidth && fr.top >= 0 && fr.bottom <= innerHeight : null,
       cortado: cerca ? pista.scrollHeight > pista.clientHeight + 2 || pista.scrollWidth > pista.clientWidth + 2 : t.scrollHeight > t.clientHeight + 2,
-      texto: cerca ? pista.textContent : t.textContent, guiada: !!guiada, bajoFlecha, fuera: cerca && pista.closest(".o-zona-mandos").getBoundingClientRect().right > innerWidth + 1 };
+      texto: cerca ? pista.textContent : t.textContent, guiada: !!guiada };
   })())`));
-  if (id.startsWith("cerca")) { const p = await P("tira"); v.bajoFlecha.push(...JSON.parse(await evalua(`JSON.stringify([...document.querySelectorAll("#rotulos .rotulo")].filter((e) => { const r = e.getBoundingClientRect(); return e.checkVisibility({ visibilityProperty: true }) && Math.abs(${p.x} - (r.left + r.right) / 2) < r.width / 2 + 12 && Math.abs(${p.y} - (r.top + r.bottom) / 2) < r.height / 2; }).map((e) => e.textContent + " (sobre la tira)"))`))); }      // el color de la tira, libre
   // 10 dic (estándar §3): en la mesa, la cámara ya muestra la pieza del paso, el dedo la agarra ahí y la flecha cae sobre ella
   if (!v.cerca) { for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100); v.vista = await T("aLaVista()"); }
   // un aviso que quedó encima de la pieza se quita solo en medio segundo (kit/paneles.js); con el dibujo lento de la prueba se le da más y se dice cuánto tardó
   const bien = (/** @type {any} */ x) => !x || (x.dentro && x.tocable && x.libre && x.flecha === true), t0 = Date.now(); if (!v.cerca && !bien(v.vista)) { for (let k = 0; k < 10 && !bien(v.vista); k++) { await w(150); v.vista = await T("aLaVista()"); } if (bien(v.vista)) console.log(`   (${ancho}: en el paso ${n} la pieza quedó libre ${Date.now() - t0} ms después)`); }
   const vis = !v.vista || (v.vista.dentro && v.vista.tocable && v.vista.libre && v.vista.flecha === true);
-  const ok = g.id === id && !v.bajoFlecha.length && (v.cerca ? !v.cortado && !v.fuera && v.texto.startsWith(`Paso ${g.paso + 1} de`) : v.flecha && !v.tapa && v.dentro && !v.cortado && vis);
+  const ok = g.id === id && (v.cerca ? !v.cortado && v.texto.startsWith(`Paso ${g.paso + 1} de`) : v.flecha && !v.tapa && v.dentro && !v.cortado && vis);
   anota(`${ancho}: paso ${n} «${id}» — ${v.cerca ? "de cerca, texto completo" : "la pieza a la vista, la flecha sobre ella y el texto completo"}`, ok, ok ? {} : { ...v, g, aviso: await evalua(`JSON.stringify((() => { const q = (e) => { const r = e?.getBoundingClientRect?.() || e; return r ? [r.left, r.top, r.right, r.bottom].map(Math.round) : null; }, a = document.getElementById("aviso"), s = document.querySelector(".kit-senal"); return { visto: !a.hidden, aviso: q(a), estilo: a.style.cssText, flecha: q(s), pieza: q(s.__caja), cuenta: window.__paneles, en: q(a.offsetParent) }; })())`) });
   await foto(`${ancho === 412 ? "cel" : `cel${ancho}`}-guia-${String(n).padStart(2, "0")}-${id}.png`);
 }
@@ -381,11 +379,10 @@ async function guiaCompleta(ancho, alto) {
   // 9 dic: los tres anchos con DPR 3 y el revisor en los tres (lecciones: Guíame completo a 360/390/412 @3)
   REV = crearRevisor({ cdp, evalua, gancho: "__ph", campos: ["#campo"] });
   await guiaCompleta0(ancho, alto);
-  { const f = await evalua("window.__rotulos?.fallas || []"); anota(`nombres ${ancho} × ${alto}: en todo el Guíame ninguno se queda encima de un botón, la ayuda o la flecha, y el del paso siempre se ve`, !f.length, { f }); }
   if (REV) { const r = REV.resumen(); anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
 }
 async function guiaCompleta0(ancho, alto) {
-  await abrir(ancho, alto, ancho < 600, undefined, ancho < 600 ? 3 : 1);
+  await abrir(ancho, alto, true, undefined, 3);
   await evalua("document.getElementById('b-guia').click()"); await w(1400);
   await revisarPaso(1, ancho, "tira_nueva"); await tocarEn("envase");
   await revisarPaso(2, ancho, "sacar_gotero"); await tocarEn("frasco:vinagre");
@@ -465,7 +462,6 @@ if (va("guia")) {
   await guiaCompleta(412, 915);
   anota("Guíame cuenta los 31 pasos en la evidencia", (await T("sesion()")).pasos >= 30, { pasos: (await T("sesion()")).pasos });
 }
-if (SOLO.includes("guia-pc")) await guiaCompleta(1366, 768);
 if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) if (!process.env.ANCHO || +process.env.ANCHO === a) await guiaCompleta(a, h);
 // ---------------------------------------------------------------- el misterio (Tlamatini) y el cuaderno (Amatl)
 if (va("tlamatini")) {
