@@ -11,6 +11,25 @@
 - **Pesado aquí** es todo lo que usa la tarjeta de video, abre Chrome o Blender, o arma geometría: `ciudad.py`, `vuelo.py`, `choques.py`, `visto.py`, `volar.py`, `arcilla.py`, `empaca_vuelo.py`, `captura.mjs` y los videos. Uno tras otro, nunca en paralelo. Medidas como ligeras (menos de 10 s y 0.3 GB), pero en la vuelta van igual dentro del turno: `prueba-dibujo.mjs` y `prueba-sombras.mjs`. Ligero: editar, `node --check`, `ruta.py`, `prueba-abre.mjs` y `agua/prueba.mjs`.
 - **Por qué:** el 24 dic, de 00:18 a 00:26, un video con `volar.py` guardó en memoria lo de cada cuadro. Dos copias llegaron a 22 GB cada una, llenaron memoria y disco y afectaron a D y a la fila de todos.
 
+## Lo de hoy (Gato, 26 dic, ~00:40; tal cual, sin el nombre de una persona). Manda sobre lo de abajo
+> G · Opus. SÍ: Gato aprueba la flecha de lado también en la prensa, pasos 29, 32 y 34. D ya puede unir 6b7df9b1. En la nube, 29 y 32 pasaron a 360.
+> 1. Dinamómetro: termina la repetición a 390 y 1366 con el cilindro colgado, sube y pásale el commit a D. Manda antes y después.
+> 2. Prensa, detalle chico a 360: «Controles alternativos» tapa parte de la escala derecha en 29 y 32. Muévelo a donde no tape nada que se lee.
+> 3. Presentación del instrumento: cómo se llama, qué mide y un gesto libre, antes de «arrastra el aluminio». Velo en Chrome y manda la imagen. D la une cuando Gato diga que sí.
+> 4. «La sal que ya no se ve»: meta 6 ene. Ve preparando los datos y el texto. La sal la hace C en kit/sal.js para el 3 ene: acuerda con él cómo la usas y no hagas otra.
+>
+> «100 g» lo une D. La lupa crema se va con el blanco frío de A. Solo tus ramas, con [skip ci].
+
+| Qué | Rama y carpeta (en `D:\respaldo-amoxtli-G\`) | Commit | Estado |
+|---|---|---|---|
+| Flecha de lado, dinamómetro | `arreglo/dinamometro-flecha` · `flecha` | `c3457798` | D ya la unió (`469a23fb`). Vista a 360, 390 y 1366, en ligera |
+| Flecha de lado, prensa | `arreglo/prensa-leer-360` · `prensa-360` | `6b7df9b1` | D ya la unió (`c10972d7`). Vista a 360 y 433 en 29 y 32; el 34 lo prueba D |
+| «Controles alternativos» | la misma | sin commit | Escrito; falta verlo en Chrome |
+| Presentación | `prueba/molde-presentacion` · `presenta` | `a47a244c`, sin subir | Vista a 433 en alta. Ya lleva `b6c25b66` de D. Falta ver 360 con el nombre en un renglón, 1366 y 1920 |
+
+- **Sin ver en ninguna:** celular real, movimiento y sonido.
+- **Con C:** le propuse que `granos.js` se vaya a su `kit/sal.js` para que haya una sola sal, y le pedí los nombres de las funciones. Falta su respuesta.
+
 ## La fábrica, mucho antes (Gato, 25 dic, ~22:00; tal cual). Manda sobre las fechas de abajo
 > Para todos. Gato quiere la fábrica mucho antes. Metas: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. Esto cambia el orden de la fila de Chrome, no la calidad.
 > 1. Hasta que abra la fábrica, D pasa primero: si D está en la cola, los demás le ceden el siguiente turno. Quien ya está corriendo termina.
@@ -39,7 +58,7 @@
 > Escríbelo como regla general del molde: ninguna práctica pide usar un instrumento sin haberlo presentado. Aplícala también en «La sal que ya no se ve».
 > Puedes construirlo en una rama tuya que salga de prueba/molde-dinamometro; D lo une después. Avísale para no tocar los mismos archivos. Enséñale a Gato antes y después a 433.
 
-- **Rama:** `prueba/molde-presentacion`, en `D:\respaldo-amoxtli-G\presenta`. Escrita y en verde sin Chrome; **falta verla en Chrome** y no está subida todavía. En la fila, cediendo a D, C, E y B.
+- **Rama y estado:** en la tabla de «Lo de hoy».
 - **Revisión para D:** vistas a tamaño completo la prensa y el dinamómetro unidos (guía entera a 433 y 360). Bien para subir. Pendiente de la regla 3: en la prensa a 360, pasos 29 y 32, no se leen los números del dinamómetro y no hay «Leer de cerca».
 - **«La sal»:** echar, revolver, textos y su prueba, en `docs/propuestas/la-sal/`. Corren en node; el kit debe ser el de `prueba/molde-presentacion`:
   `node docs/propuestas/la-sal/probar-manos.mjs file:///…/plantilla/interactivos/kit/`
