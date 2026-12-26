@@ -30,7 +30,7 @@ import { crearHallazgos } from "../mechero/hallazgos.js";
 import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
-import { FORMAS, texturaMancha } from "./muestras.js";
+import { FORMAS, texturaMancha, salQueQueda } from "./muestras.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
@@ -207,7 +207,8 @@ const CONTROL_DE_NODO = {
 };
 // zonas de toque invisibles (más grandes que la pieza) para lo chico: [nodo, radio (m)]
 const ZONAS = [["balanza_jinete_500g", 0.011], ["balanza_jinete_100g", 0.011], ["balanza_jinete_10g", 0.011], ["balanza_tornillo_cero", 0.017]];
-let raiz = null, mancha = null, pano = null;
+let raiz = null, mancha = null, resto = null, salT = 0,      // resto: la sal que se queda en el platillo
+  pano = null;
 const objetos = {};                  // muestras y vidrio de reloj: id → Group
 
 function parteDe(o) {
@@ -250,6 +251,7 @@ function rearmar() {
   // en deluxe la tinta se dibuja en pantalla para toda la escena: lo que hace la página guarda su contorno
   escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o) && !deRealce.has(o.material)) o.visible = conCasco; });
   if (conCasco) contornosChicos(escena, CAL.p.contornoMin);
+  if (resto && resto.userData.de !== TLA.nivel) { resto.userData.de = TLA.nivel; resto.userData.nivel(TLA.nivel); objetos.sal.userData.sal.nivel(TLA.nivel); }
   cambio();
 }
 
@@ -263,16 +265,17 @@ function prepararModelo() {
   tapete.position.set(0.01, -0.0011, LUGAR);
   escena.add(tapete);
   // el polvo del platillo y el paño
-  mancha = new THREE.Mesh(new THREE.CircleGeometry(0.07, 40), new THREE.MeshBasicMaterial({ map: texturaMancha(false), transparent: true, depthWrite: false }));
-  mancha.rotation.x = -Math.PI / 2; mancha.renderOrder = 1; mancha.visible = false; mancha.userData.fuerte = false;
+  mancha = new THREE.Mesh(new THREE.CircleGeometry(0.07, 40), new THREE.MeshBasicMaterial({ map: texturaMancha(), transparent: true, depthWrite: false }));
+  mancha.rotation.x = -Math.PI / 2; mancha.renderOrder = 1; mancha.visible = false;
   escena.add(mancha);
+  if (MUESTRAS.sal) escena.add(resto = salQueQueda(CAL.nivel, MUESTRAS.sal.masa_g));
   pano = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.004, 0.05), materialNPR({ name: "pano", userData: { cv_tipo: "toon", cv_hex: "E8C9A0" } }));
   contorno(pano, 0.0006); pano.visible = false;
   escena.add(pano);
   // las muestras sobre la mesa, al frente
   for (const [id, f] of Object.entries(FORMAS)) {
     if (id !== "vidrio_reloj" && !MUESTRAS[id]) continue;
-    const g = new THREE.Group(), base = f.hacer();
+    const g = new THREE.Group(), base = f.hacer(CAL.nivel, MUESTRAS[id]?.masa_g);
     g.add(base); Object.assign(g.userData, base.userData, { muestra: id, base });
     g.userData.bajo = new THREE.Box3().setFromObject(g).min.y;   // se apoya por su punto más bajo (la piedra es irregular)
     g.position.set(casaDe(id).x, -g.userData.bajo, casaDe(id).z);
@@ -307,21 +310,20 @@ function actualizarModelo(t) {
   // lo que hay en el platillo
   raiz.updateMatrixWorld(true);
   const c = centroPlatillo(), piso = c.y;          // (tapa a piso() solo aquí) el pivote del platillo es el centro de su cara de arriba
-  mancha.visible = !E.platillo_limpio;
+  mancha.visible = !E.platillo_limpio && !E.mancha_fuerte;
   mancha.material.opacity = gesto?.frota ? Math.max(0.2, 1 - FROTA.pasadas / PASADAS) : 1;   // se va con cada pasada del paño
-  if (mancha.visible) {
-    if (mancha.userData.fuerte !== E.mancha_fuerte) { mancha.material.map.dispose(); mancha.material.map = texturaMancha(E.mancha_fuerte); mancha.userData.fuerte = E.mancha_fuerte; }
-    mancha.position.set(c.x, piso + 0.0002, c.z);
+  if (mancha.visible) mancha.position.set(c.x, piso + 0.0002, c.z);
+  if (resto) {                                     // la sal: montón, dentro del vidrio o regada; lo que deja se va con el paño
+    const ms = Math.min(50, t - salT), g = objetos.sal, sola = E.muestra === "sal" && !E.recipiente; salT = t;
+    const mueve = g.userData.sal.paso(ms, sola, E.muestra === "sal" && E.recipiente), va = resto.userData.paso(ms, E.mancha_fuerte ? (gesto?.frota ? 1 - FROTA.pasadas / PASADAS : 1) : 0);
+    resto.visible = !sola; if (sola) resto.position.set(g.position.x, 0, g.position.z); resto.position.y = piso;
+    if (mueve || va) cambio();
   }
   for (const [id, g] of Object.entries(objetos)) {
     const n = M?.nucleo.objeto(id); if (!n || n.estado !== "quieto") continue;   // en la mano o cayendo: la mueve Maitl
     const enPlatillo = id === "vidrio_reloj" ? E.recipiente : E.muestra === id;
-    const regada = id === "sal" && enPlatillo && !E.recipiente;
     const enVidrio = enPlatillo && id !== "vidrio_reloj" && E.recipiente;
-    if (g.userData.formas) { g.userData.formas.enVidrio.visible = enVidrio; g.userData.formas.plano.visible = !enVidrio; }
-    if (id === "sal") g.userData.formas.plano.children[0].material.visible = !regada;   // regada no lleva contorno: con aro parecía un hoyo
     if (enPlatillo) g.position.set(n.x, piso - g.userData.bajo + (enVidrio ? objetos.vidrio_reloj.userData.fondo : 0), n.z);   // el platillo sube y baja con el brazo (≤ 1.7 mm): lo que tiene encima, con él
-    g.scale.set(regada ? 1.9 : 1, regada ? 0.35 : 1, regada ? 1.9 : 1);
   }
   if (panoAnim) {
     const q = Math.min(1, (t - panoAnim) / 650);

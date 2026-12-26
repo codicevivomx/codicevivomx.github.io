@@ -3,11 +3,12 @@
 // aquí solo va su forma. Medidas en metros. El grosor de las monedas (2 mm) y las formas son estimados: no pesan.
 import * as THREE from "three";
 import { materialNPR, contorno } from "../kit/npr.js";
+import { crearSal, granosDeMonton, granosRegados, montoncito } from "../kit/sal.js";
 
 const mat = (nombre, cv_tipo, cv_hex, cv_gris = 0) => materialNPR({ name: `muestra_${nombre}`, userData: { cv_tipo, cv_hex, cv_gris } });
 const M = {
   oro: () => mat("oro", "toon", "D8B25C"), plata: () => mat("plata", "toon", "C9CBD0"), piedra: () => mat("piedra", "toon", "8D8A84"),
-  sal: () => mat("sal", "toon", "E0E2EB"), porcelana: () => mat("porcelana", "toon", "F3F1EA"), brasa: () => mat("brasa", "coral", "D9694F"),
+  porcelana: () => mat("porcelana", "toon", "F3F1EA"), brasa: () => mat("brasa", "coral", "D9694F"),
   vidrio: () => mat("vidrio", "vidrio", "D6EAF7"), agua: () => mat("agua", "toon", "9CC8E8"), tapa: () => mat("tapa", "toon", "2F6FB0"),
 };
 function malla(geo, material, borde = 0.0006) {
@@ -42,18 +43,49 @@ function piedra() {
 const VR = { R: 0.0375, f: 0.008 };
 VR.rc = (VR.R * VR.R + VR.f * VR.f) / (2 * VR.f);
 const altoVidrio = (r) => VR.rc - Math.sqrt(VR.rc * VR.rc - r * r);
-// el blanco va un poco abajo del blanco: más claro, la luz lo saturaba en un amarillo parejo que se perdía con el fondo (25 dic, Gato)
-// los perfiles van de abajo hacia arriba: al revés las caras miran hacia adentro y el contorno queda encima de la sal, no alrededor
-function sal() {                                    // un montón de sal, cerrado por abajo: en plano y, dentro del vidrio, con la base curva
-  const g = new THREE.Group(), cima = [[0, 0.011], [0.006, 0.0095], [0.014, 0.005], [0.02, 0.0012], [0.022, 0]];
-  const plano = malla(torno([...cima, [0, 0]].reverse(), 28), M.sal());
-  const curva = cima.map(([r, y]) => [r, y + altoVidrio(r)]);
-  for (const r of [0.018, 0.013, 0.008, 0.004, 0]) curva.push([r, altoVidrio(r)]);   // la base sigue la cara del vidrio
-  const enVidrio = malla(torno(curva.reverse(), 28), M.sal());
-  enVidrio.visible = false;
-  g.add(plano, enVidrio);
-  g.userData.formas = { plano, enVidrio };
+// la sal del kit (kit/sal.js): el mismo montón en la mesa y dentro del vidrio, y regada si cayó directo en el platillo.
+// shortcut: el montón se dibuja del tamaño que cabe entre las otras muestras (unos 10 g de sal suelta), aunque pese lo que
+// dicen los datos; crecerlo cuando cambien sus lugares en la mesa o la masa de ejemplo.
+const SAL_CABE = 0.0265, SAL_REGADA = 0.045;
+function sal(nivel = "ligera", gramos = 25) {
+  const g = new THREE.Group(), v = { t: 0, regada: 0, vidrio: 0 }, entero = montoncito({ gramos, radio_max: SAL_CABE }), dibuja = gramos * (entero.radio / montoncito({ gramos }).radio) ** 3;
+  /** @type {any} */ let s = null, a = null, r = null, datos = new Float32Array(0);
+  const pinta = () => {
+    const piso = (x, z) => v.vidrio * altoVidrio(Math.min(VR.R, Math.hypot(x, z))), k = v.regada, alto = 1 - k;
+    for (let i = 0; i < datos.length; i += 4) {
+      const x = datos[i] = a.datos[i] + (r.datos[i] - a.datos[i]) * k, z = datos[i + 2] = a.datos[i + 2] + (r.datos[i + 2] - a.datos[i + 2]) * k;
+      datos[i + 1] = a.datos[i + 1] * alto + r.datos[i + 1] * k + piso(x, z); datos[i + 3] = a.datos[i + 3] + (r.datos[i + 3] - a.datos[i + 3]) * k;
+    }
+    s.pinta(datos, a.cuantos, alto > 0 ? montoncito({ gramos: dibuja * alto ** 3, radio_max: SAL_CABE }) : null, piso);
+  };
+  g.userData.sal = {
+    nivel(n) {
+      s?.soltar(); s = crearSal({ nivel: n, gramos }); a = granosDeMonton({ gramos, nivel: n, radio_max: SAL_CABE }); r = granosRegados({ gramos, nivel: n, radio: SAL_REGADA }); datos = new Float32Array(a.datos.length);
+      const [granos, bulto] = s.grupo.children; granos.renderOrder = 4; bulto.renderOrder = 3;      // después del vidrio de reloj, que va abajo
+      granos.raycast = (rc, hits) => {      // regada no tiene bulto: se toca donde están sus granos
+        if (bulto.visible) return; const p = rc.ray.clone().applyMatrix4(granos.matrixWorld.clone().invert()).intersectBox(granos.geometry.boundingBox, new THREE.Vector3());
+        if (p) { p.applyMatrix4(granos.matrixWorld); hits.push({ distance: rc.ray.origin.distanceTo(p), point: p, object: granos }); }
+      };
+      g.add(s.grupo); pinta();
+    },
+    /** se acomoda sin brincar: regada y vidrio, sí o no. @returns {boolean} si sigue moviéndose */
+    paso(ms, regada, vidrio) {
+      const va = (x, meta, tarda) => (meta > x ? Math.min(meta, x + ms / tarda) : Math.max(meta, x - ms / tarda)), k = va(v.t, +regada, 420), d = va(v.vidrio, +vidrio, 160);
+      if (k === v.t && d === v.vidrio) return false;
+      v.t = k; v.regada = 1 - (1 - k) ** 2; v.vidrio = d; pinta(); return true;      // cae, se abre de prisa y se frena
+    },
+  };
+  g.userData.sal.nivel(nivel);
   return g;
+}
+/** Los granos que se quedan en el platillo al levantar la sal regada: los mismos, en su mismo sitio. */
+export function salQueQueda(nivel, gramos) {
+  const g = new THREE.Group(); /** @type {any} */ let s = null, r = null, queda = 0;
+  const pinta = () => s.pinta(r.datos, Math.round(r.cuantos * 0.35 * queda));
+  g.userData.nivel = (n) => { s?.soltar(); s = crearSal({ nivel: n, gramos }); r = granosRegados({ gramos, nivel: n, radio: SAL_REGADA }); g.add(s.grupo); pinta(); };
+  /** queda: 0–1. @returns {boolean} si sigue moviéndose */
+  g.userData.paso = (ms, meta) => { if (meta === queda) return false; queda = meta > queda ? meta : Math.max(meta, queda - ms / 350); pinta(); return true; };
+  g.userData.nivel(nivel); return g;
 }
 function crisol() {                                 // crisol de porcelana recién calentado: el fondo todavía al rojo
   const g = new THREE.Group();
@@ -98,15 +130,15 @@ export const FORMAS = {
 };
 
 // mancha de polvo sobre el platillo (se ve cuando no está limpio); `fuerte`: sal regada
-export function texturaMancha(fuerte) {
+export function texturaMancha() {
   const c = document.createElement("canvas"); c.width = c.height = 128;
   const g = c.getContext("2d");
   let s = 7;
   const azar = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let k = 0; k < (fuerte ? 520 : 150); k++) {
-    const a = azar() * Math.PI * 2, r = Math.sqrt(azar()) * (fuerte ? 56 : 50);
-    g.fillStyle = fuerte ? `rgba(250,250,246,${0.55 + azar() * 0.4})` : `rgba(120,112,98,${0.25 + azar() * 0.3})`;
-    g.beginPath(); g.arc(64 + r * Math.cos(a), 64 + r * Math.sin(a), 0.7 + azar() * (fuerte ? 1.8 : 1.2), 0, Math.PI * 2); g.fill();
+  for (let k = 0; k < 150; k++) {
+    const a = azar() * Math.PI * 2, r = Math.sqrt(azar()) * 50;
+    g.fillStyle = `rgba(120,112,98,${0.25 + azar() * 0.3})`;
+    g.beginPath(); g.arc(64 + r * Math.cos(a), 64 + r * Math.sin(a), 0.7 + azar() * 1.2, 0, Math.PI * 2); g.fill();
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
