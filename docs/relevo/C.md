@@ -5,11 +5,11 @@
 - **Gato aprobó unir la balanza** (`conectar/balanza-tlahcuilo`, `f5587317`). Avisado a D, que todavía no la sube a ronda-4. `eb05c36f` no entra en esa unión: sin ver.
 - **El aspecto de la sal no está aprobado** y no detiene la unión.
 - **Balanza ya unida en ronda-4** (`a907eb51`), marcada sin aprobar por Gato.
-- **Números de los brazos: `conectar/balanza-numeros` = `a854ee49`**, sobre ronda-4 `846f2ae7`. Capturas en `docs/carriles/C-capturas/balanza/`: `numeros-antes-despues.jpg` y `brazos-360-paso-9.jpg`.
+- **Números de los brazos: `conectar/balanza-numeros` = `e263fcef` (la página es la de `a854ee49`)**, sobre ronda-4 `846f2ae7`. Capturas en `docs/carriles/C-capturas/balanza/`: `numeros-antes-despues.jpg` y `brazos-360-paso-9.jpg`.
   - Visto en Chrome antes del último ajuste: la lectura de cerca, «Ver la suma» y «Lectura real» a 360 y 433, con 12 px o más y a la nitidez de la pantalla; «7.1 g» y los botones completos a 412; la lectura en PC; Guíame 16 de 16 a 360.
   - **SIN VER:** al cambiar de alto la tarjeta, «Brazos» se vuelve a acercar; y la prueba `SOLO=brazos` corregida (antes dejaba la balanza en su lugar de guardado y medía mal).
   - Pendiente: `reposoNitido`. D no lo sube todavía (falla un paso en el termómetro). Sin él, los números grabados en la balanza 3D siguen borrosos en ligera.
-  - Ficha del maestro vista a 360 y 1366. Para B: a 360 «secundaria» y «laboratorio.» se salen de su columna. La imagen de arriba, sin ver: la prueba no servía esa carpeta (corregido).
+  - Ficha del maestro vista a 360 y 1366. Para B: a 360 «secundaria» y «laboratorio.» se salen de su columna. La imagen de arriba, vista sola: completa, pero es la portada crema; falta verla dentro de la ficha. Avisado a B.
   - Anotado: «Lectura real» le dice al alumno «Falta la foto de una balanza de la escuela»; es un pendiente nuestro y no debería verse.
 - **Regla que pasó D, de parte de Gato (25 dic, 23:19):** lo que no mide velocidad no se forma en la PC; se sube el commit y se dice qué prueba correr en la nube.
 - **Después, la sal, en otra rama, meta 3 ene**, para que G la use en «La sal que ya no se ve». Literal:
