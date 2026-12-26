@@ -25,6 +25,15 @@
 >
 > «Listo» significa: visto en Chrome, sin nada escondido trabajando, y jugado por mí. Digan siempre qué falta y qué no probaron.
 
+## Puesta al día de Gato (25 dic, 20:00; tal cual). Manda sobre lo anterior del mismo día
+> G: en espera hasta que yo apruebe el molde. Cuando D una el dinamómetro, revisa los pasos 5 y 15.
+>
+> TODOS: en pausa hasta el 26 de febrero los personajes, los laboratorios oscuros, la idea nueva del mechero y la casa. Las ideas nuevas se anotan, no se construyen. Nadie borra archivos. Nadie une nada sin mi sí, salvo lo que ya le aprobé a D.
+
+- **Sin excepción para ideas nuevas:** tampoco se construyen mejoras del Templo Mayor.
+- **A las 20:01, D no había subido el dinamómetro unido** (`integracion/ronda-4` en `592ab1d7`).
+- **Pasos 5 y 15, qué revisar:** que los números se lean a 390 en ligera y que la flecha no tape la escala. La flecha de lado pide un cambio chico en la pieza (`lado: "izquierda"`): se le preguntó a Gato y no se hace sin su sí.
+
 ## Decisiones de Gato (25 dic, noche; tal cual lo que toca a G y a todos)
 > C, F y G: quedan en pausa hasta el 26 de febrero los personajes, los laboratorios oscuros, la idea nueva del mechero y el prototipo de la casa. No se borra nada. Las ideas nuevas se anotan y no se construyen, salvo lo que mejore célula, probeta, separación, Templo Mayor o cuaderno.
 >
@@ -33,7 +42,7 @@
 > De ahora en adelante, si necesitas una decisión de Gato, ponla al final de tu mensaje bajo «DECISIÓN PARA GATO», con tu recomendación.
 
 - **La casa queda en pausa hasta el 26 feb 2027,** aunque antes se libere Blender. Se queda como está en `prototipos/G-casa` (`9dacd02d`); al retomarla, seguir en «Orden de lo que falta», paso 1.
-- **Templo Mayor:** se pueden construir mejoras, pero no se adelanta a la demo ni a la fábrica, y Blender sigue en pausa.
+- **Templo Mayor:** en espera; la puesta al día de las 20:00 quitó la excepción. Blender sigue en pausa.
 
 ### Archivos sin uso de G, para la lista de D (25 dic; no se borró ninguno)
 Ningún archivo de código los carga: se buscó cada nombre y se leyó cómo arma el código los nombres por partes. No se probó en Chrome quitándolos.
