@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "fecha": "2026-12-24",
+  "nota": "Tabla del módulo de ósmosis de Ollin. Volumen relativo (1 = lleno, contra la pared) y concentración relativa. Todo lo marcado «verificar» es una escala de prueba: hace que el cambio se vea en segundos y nunca se le muestra al alumno como dato.",
+  "fuentes": {
+    "B": "OpenStax, Biology 2e (CC BY), §5.2 «Passive Transport»: el agua cruza la membrana hacia donde hay más solutos; la pared detiene la hinchazón (turgencia) y en un medio hipertónico la membrana se despega de la pared (plasmólisis). Clave [B] de docs/sub-simuladores.md",
+    "CV": "Vacuola contráctil: 13 µm de diámetro en promedio; en un medio con más solutos el ciclo se alarga. Clave [CV] de docs/sub-simuladores.md",
+    "verificar": "Escala de prueba, sin fuente todavía"
+  },
+  "cuerpos": {
+    "cebolla": {
+      "pared": true,
+      "permeabilidad_1_s": { "valor": 0.09, "fuente": "verificar" },
+      "solutos": { "valor": 0.5, "fuente": "verificar" },
+      "volumen_min": { "valor": 0.25, "fuente": "verificar" },
+      "despega_en": { "valor": 0.9, "fuente": "verificar", "nota": "desde aquí la separación se alcanza a ver" }
+    }
+  },
+  "vacuolas": {
+    "paramecio": {
+      "solutos": { "valor": 0.5, "fuente": "verificar" },
+      "llenado_1_s": { "valor": 0.4166666666666667, "fuente": "verificar", "nota": "1 ÷ (8 s × (0.5 − 0.2)): en agua de charco late cada 8 s. [CV] solo dice «varios segundos»" },
+      "sistole_s": { "valor": 0.35, "fuente": "verificar" }
+    }
+  }
+}

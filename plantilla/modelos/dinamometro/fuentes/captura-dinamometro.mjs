@@ -68,7 +68,7 @@ await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage
 
 let MOVIL = true, VP = { w: 390, h: 844 };
 async function foto(archivo) {                     // webp a la mitad (como las capturas de la balanza)
-  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.5 } });
+  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: VP.w >= 1024 ? 1 : 0.5 } });
   writeFileSync(join(SALIDA, archivo.replace(/\.png$/, ".webp")), Buffer.from(r.result.data, "base64"));
   console.log("captura", archivo.replace(/\.png$/, ".webp"));
 }
@@ -303,6 +303,7 @@ const TLA = pruebaTlamatini({ evalua, gancho: "__dinamometro", anota, foto: (n) 
 async function guiaCompleta(ancho, alto) {
   REV = crearRevisor({ cdp, evalua, gancho: "__dinamometro", campos: [".lupa"] });   // 10 dic: el revisor en los tres anchos, con DPR 3
   await guiaCompleta0(ancho, alto);
+  { const f = await evalua("window.__rotulos?.fallas || []"); anota(`nombres ${ancho} × ${alto}: en todo el Guíame ninguno se queda encima de un botón, la ayuda o la flecha, y el del paso siempre se ve`, !f.length, { f }); }
   if (REV) { const r = REV.resumen(); anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
 }
 // 10 dic (estándar §3): un paso, una acción. Los pasos que ya se cumplen se saltan solos (p. ej. «ver la balanza de cerca»
@@ -408,7 +409,7 @@ if (va("conocer")) {
 
 // ---------------------------------------------------------------- Ponte a prueba, los dos retos y la evidencia
 // nada tapa nada: el aviso, el reloj del reto, los nombres, la lupa y las tarjetas
-function encimados() { return evalua(`(() => { const r = (e) => e && !e.closest("[hidden]") && getComputedStyle(e).display !== "none" ? e.getBoundingClientRect() : null;
+function encimados() { return evalua(`(() => { const r = (e) => e && !e.closest("[hidden]") && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" ? e.getBoundingClientRect() : null;
   const c = [["aviso", "#aviso"], ["reloj", "#reto-reloj"], ["campo", "#reto-campo"], ["paso", "#pasos"], ["lupa", "#lupa"]].flatMap(([n, s]) => { const q = r(document.querySelector(s)); return q && q.width ? [[n, q]] : []; });
   document.querySelectorAll(".rotulo").forEach((e) => { const q = r(e); if (q && q.width) c.push(["«" + e.textContent + "»", q]); });
   const mal = [];
@@ -480,6 +481,22 @@ if (va("pellizco")) {
 }
 
 if (va("extras")) {
+  // con la mesa girada, un nombre sale solo si su objeto se ve (25 dic: «Aluminio» y «Hierro» sobre la balanza, con sus cilindros fuera de cuadro)
+  await abrir(433, 961, true);
+  for (const [v, cuantos] of [["balanza", 0], ["completa", 4]]) {
+    await vista(v); await evalua("__dinamometro.ponerCam(__dinamometro.cam())"); await w(900);
+    const n = await evalua("[...document.querySelectorAll('#rotulos .rotulo')].filter((e) => !e.hidden).map((e) => e.textContent)");
+    anota(`433, «${v}» girada: ${cuantos ? "los cuatro nombres" : "ningún nombre de lo que no se ve"}`, n.length === cuantos, { n }); await foto(`cel433-girada-${v}.png`);
+  }
+  // en PC y proyector los cilindros llevan su nombre, y ninguno queda bajo los botones ni las vistas (25 dic: no salía ninguno)
+  for (const [a, h] of [[1366, 768], [1920, 1080]]) {
+    await abrir(a, h, false); await vista("completa"); await w(700);
+    const v = await evalua(`(() => { const ver = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }), n = [...document.querySelectorAll("#rotulos .rotulo")].filter(ver), mal = [];
+      for (const e of n) { const p = e.getBoundingClientRect(); for (const q of document.querySelectorAll(".acciones, .vistas, #pista, .barra")) { const r = q.getBoundingClientRect(); if (ver(q) && r.width && Math.min(p.right, r.right) - Math.max(p.left, r.left) > 1 && Math.min(p.bottom, r.bottom) - Math.max(p.top, r.top) > 1) mal.push(e.textContent + " y " + (q.id || q.className)); } }
+      return { nombres: n.map((e) => e.textContent), mal }; })()`);
+    anota(`${a} × ${h}: los cuatro objetos de la mesa llevan su nombre y nada los tapa`, v.nombres.length === 4 && !v.mal.length, v);
+    await foto(`pc-nombres-${a}.png`);
+  }
   await abrir(1280, 720, false);
   await arrastrarDe("obj:hierro", "punto_gancho");
   anota("compu: con el mouse se cuelga el hierro", (await E("colgado")) === "hierro");

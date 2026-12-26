@@ -33,6 +33,7 @@ export function crearPieza({ id, datos, motores = [] }) {
   const cada = (/** @type {string} */ que, /** @type {any[]} */ ...a) => { for (const c of conectores) c[que]?.(...a); };
   const $ = (/** @type {string} */ x) => /** @type {any} */ (document.getElementById(x));
   let conCiclo = false, abierta = false, firma = "", pausada = false, vuelta = 0, antes = 0, pulso = 0, movio = 0;
+  const PAUSAS = new Set();                                             // quién pidió la pausa: sigue cuando ya nadie la pide
   const MOMENTOS = datos.momentos || {}, COLA = /** @type {any[]} */ ([]);
 
   const P = {
@@ -63,8 +64,8 @@ export function crearPieza({ id, datos, motores = [] }) {
       try { for (let k = 0; k < COLA.length && k < 32; k++) cada("momento", COLA[k]); } finally { COLA.length = 0; }      // 32: dos que se contestan sin fin no traban la página
     },
     /** todo se detiene donde está: ni avanza el tiempo, ni dibuja, ni suena. Al seguir, ese rato no existió para nadie */
-    pausar() { if (pausada) return; pausada = true; cancelAnimationFrame(vuelta); cada("pausa", true); },
-    seguir() { if (!pausada) return; pausada = false; antes = 0; cada("pausa", false); if (conCiclo && abierta) vuelta = requestAnimationFrame(ciclo); },
+    pausar(quien = "") { PAUSAS.add(quien); if (pausada) return; pausada = true; cancelAnimationFrame(vuelta); cada("pausa", true); },
+    seguir(quien = "") { PAUSAS.delete(quien); if (!pausada || PAUSAS.size) return; pausada = false; antes = 0; cada("pausa", false); if (conCiclo && abierta) vuelta = requestAnimationFrame(ciclo); },
     get enPausa() { return pausada; },
     /** el reloj de las señales que laten: 30 cuadros por segundo, y se queda quieto si nadie toca ni cambia nada (docs/estandar-instrumentos.md, «Límites para celular») */
     get pulso() { return Math.floor(pulso / 33) * 33; },
@@ -119,6 +120,8 @@ export function crearPieza({ id, datos, motores = [] }) {
   for (const c of conectores) c.conectar?.();                          // ya están todos: aquí se buscan entre sí (P.motores)
   conCiclo = conectores.some((c) => c.paso || c.dibujar) || L.guiame.some((/** @type {any} */ p) => p.cadaCuadro);
 
+  // en un marco que no se ve (kit/arranque.js, punto 5) se detiene entera; al verse, sigue donde estaba
+  window.addEventListener("vista", (/** @type {any} */ e) => { if (e.detail.seVe) P.seguir("vista"); else P.pausar("vista"); });
   document.addEventListener("pointerdown", () => { movio = performance.now(); }, { capture: true, passive: true });
   document.addEventListener("click", proteger((/** @type {any} */ e) => {
     const b = e.target.closest?.("[data-accion]"); if (b && !b.disabled) P.hacer(b.dataset.accion);

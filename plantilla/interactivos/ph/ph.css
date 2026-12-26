@@ -1,18 +1,22 @@
 /* pH: lo que cambia respecto a la cáscara común (../kit/demo.css y tema.css) */
 .ficha::before { content: "Pieza de la práctica"; }
+@media (max-width: 1599px) { .escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 12px; } }
+.pista[hidden] { display: none; }
+/* Conocer: con una pieza elegida solo se lee su nombre */
+body:has(#etiqueta:not([hidden])) .rotulos { visibility: hidden; }
 
 /* nombres de las piezas sobre la mesa (los frascos son iguales: el nombre se lee sin acercarse) */
 .rotulos { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .rotulo.bajo { margin-top: 17px; }
 .rotulo.contaminado { background: var(--coral); color: #fff; }
 .rotulo { position: absolute; transform: translate(-50%, 2px); padding: 1px 5px; border-radius: 6px; white-space: nowrap;
-  background: rgba(255, 255, 255, .82); color: var(--tinta); font: 700 11px/1.25 var(--ui); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+  background: rgba(255, 255, 255, .82); color: var(--tinta); font: 700 12px/1.25 var(--ui); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
 
 /* la carta de cerca: la carta en dos filas y la tira abajo */
 /* los colores de la carta son inventados: se dice en pantalla (9 dic; se quita cuando llegue la foto de la carta de la escuela) */
 .carta-ilustrativa { flex: none; margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .1);
   border: 1px solid rgba(255, 255, 255, .16); color: #eeece6; font: 700 13px/1.3 var(--ui); text-align: center; }
-.t-campo { width: min(94vw, calc(100vh - 330px), 560px); aspect-ratio: 1 / 1; border-radius: 18px; background: #e9e6dc; }
+.t-campo { width: min(94vw, calc(100vh - 330px), 560px); aspect-ratio: 1 / 1; border-radius: 18px; background: #dfe6ee; }
 .t-campo canvas { touch-action: none; cursor: grab; }
 .t-campo canvas:focus-visible { outline: 3px solid var(--anil); outline-offset: 2px; }
 .t-carta .o-zona-campo { flex: 1 1 auto; }
@@ -32,7 +36,8 @@
 .esc-campo { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; }
 .esc-campo b { width: 100%; text-align: center; padding: 6px 0; border-radius: 4px; background: var(--c); color: #fff; font: 800 12px var(--ui);
   text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
-.esc-campo small { font: 700 9px/1.1 var(--ui); color: var(--tinta); writing-mode: vertical-rl; transform: rotate(180deg); }
+.esc-campo:nth-child(n+2):nth-child(-n+9) b { color: #000; text-shadow: none; }      /* del 2 al 9 el fondo es claro: en blanco, el 6 daba 1.6 a 1 */
+.esc-campo small { font: 700 12px/1.1 var(--ui); color: var(--tinta); writing-mode: vertical-rl; transform: rotate(180deg); }
 .tabla-sub { margin: 6px 0 0; font: 800 15px var(--ui); color: var(--tinta); }
 .tabla-orden { display: flex; flex-wrap: wrap; gap: 6px; }
 .tabla-orden .boton { flex: 1 1 40%; min-height: 44px; }
@@ -40,4 +45,21 @@
 
 @media (orientation: landscape) and (min-width: 820px) {
   .t-campo { width: min(calc(100vh - 150px), 54vw, 600px); }
+}
+/* los botones de la lectura medían 9.5 px (contenido/lectura los revisa) */
+.o-fila .o-btn span { font-size: 12.5px; letter-spacing: 0; }
+/* PC: letra de 14 px o más */
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) and (max-width: 1599px) {
+  .o-fila .o-btn span, #o-pista-guia { font-size: 14.5px; }
+  .escena .ficha::before, .escena .ficha .ficha-lineas dt { font-size: 14px; }
+  .escena .ficha .ficha-lineas dd { font-size: 15px; }
+  .rotulo, .esc-campo b, .carta-ilustrativa { font-size: 14.5px; }
+  .rotulo.bajo { margin-top: 21px; }
+  .tabla-ph { font-size: 15px; }
+}
+/* proyector: lo que faltaba por crecer (medía de 11 a 15 px y de lejos no se leía) */
+@media (min-width: 1600px) {
+  .o-fila .o-btn span, .esc-campo b, .esc-campo small, .carta-ilustrativa { font-size: 18px; }
+  .tabla-ph, .tabla-panel .cajon-nota { font-size: 20px; }
+  .tabla-sub { font-size: 22px; }
 }

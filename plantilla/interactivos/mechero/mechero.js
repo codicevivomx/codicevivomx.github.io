@@ -71,7 +71,7 @@ const E = { ...MECHERO0, ...PAGINA0, ...estadoPracticas(), conocer: false };
 const gasF = () => Math.max(0, E.llave - LLAVE_0) / (90 - LLAVE_0), aireF = () => E.collarin / 90, alturaFlama = () => 0.12 + 0.88 * gasF();   // quemador.js
 const puntaCono = () => 27 * alturaFlama();                         // mm sobre la boca (dato con fuente en datos.json)
 function estado() {
-  return { ...E, gas: gasF(), aire: aireF(), altura_flama: alturaFlama(), punta_del_cono: puntaCono(),
+  return { ...E, gas: gasF(), aire: aireF(), altura_flama: alturaFlama(), punta_del_cono: puntaCono(), alambre_alto: E.alambre_rojo && E.sonda_mm > puntaCono() + 10,
     persona_lista: E.listo_cabello && E.listo_bata && E.listo_lentes, mesa_lista: E.listo_mesa, cerillo_afuera: CER.fase === "afuera" };
 }
 const pulsos = {};
@@ -121,31 +121,7 @@ const evitar = () => ["#preparar > summary", ...(innerWidth < innerHeight ? ["#a
 // shortcut: con marco, CAM.verTodo mide la mesa para la franja sin los chips de `evitar` pero la centra en el marco del kit,
 // que no los cuenta (solo ve lo del centro): lo de abajo quedaba bajo el chip «Prepárate» a 360 px (13 dic). Aquí se corre la
 // mira la mitad de la diferencia; quitar cuando el kit lo haga (pedido a A en docs/carriles/C.md).
-function verTodo(objetos) { return junto(verTodoAlto(objetos)); }
-// 24 dic (Gato, en la PC): la tarjeta de Guíame tapaba lo alto del soporte. Si algo de la mesa cae bajo ella, la escena se
-// recorre a la derecha lo justo, sin salirse del lienzo. Se mide en la pose que se va a usar, no en la de ahora
-const cajaPieza = new THREE.Box3(), vEsquina = new THREE.Vector3();
-function junto(p) {
-  const t = $("pasos"); if (!p || innerWidth < innerHeight || !t || t.hidden) return p;
-  const q = t.getBoundingClientRect(), r = renderer.domElement.getBoundingClientRect(), c = camara.clone();
-  c.position.copy(p.p); c.lookAt(p.t); c.updateMatrixWorld();
-  let falta = 0, derecha = -Infinity;
-  for (const m of todosTocables()) {
-    cajaPieza.setFromObject(m); if (cajaPieza.isEmpty()) continue;
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity;
-    for (let i = 0; i < 8; i++) {
-      vEsquina.set(i & 1 ? cajaPieza.max.x : cajaPieza.min.x, i & 2 ? cajaPieza.max.y : cajaPieza.min.y, i & 4 ? cajaPieza.max.z : cajaPieza.min.z).project(c);
-      const x = r.left + (vEsquina.x + 1) / 2 * r.width; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, r.top + (1 - vEsquina.y) / 2 * r.height);
-    }
-    derecha = Math.max(derecha, x1);
-    if (y0 < q.bottom + 8 && x0 < q.right + 12) falta = Math.max(falta, q.right + 12 - x0);
-  }
-  const dx = Math.min(falta, r.right - 30 - derecha); if (dx < 1) return p;
-  const lado = new THREE.Vector3().setFromMatrixColumn(c.matrixWorld, 0);
-  const ppm = (p.t.clone().addScaledVector(lado, 0.01).project(c).x - p.t.clone().project(c).x) / 2 * r.width / 0.01;
-  return alcanzable({ ...p, p: p.p.clone().addScaledVector(lado, -dx / ppm), t: p.t.clone().addScaledVector(lado, -dx / ppm) });
-}
-function verTodoAlto(objetos) {
+function verTodo(objetos) {
   const o = { dir: DIR_TODO, evitar: evitar(), margen: 0.85 }; if (objetos) o.objetos = objetos; else if (PR?.id) o.objetos = [...todosTocables().filter((m) => !PR.tocables.includes(m)), ...PR.marco()];
   // prácticas: lo que se mueve (pinzas, cápsula, tubo) no decide el encuadre —al moverlo (o en la demo) la cámara viajaba bajo el
   // dedo, 17 dic—; deciden las marcas fijas: dónde reposa cada cosa y dónde quedan aros y mango al usarlos
@@ -459,13 +435,16 @@ function franjaLibre() {
   }
   return { a, b: Math.max(b, a + 80), r };
 }
-// pone `c` (centro, m) con media altura `hh` y medio ancho `hw` en la franja libre, mirando desde la dirección `d`
+// pone `c` (centro, m) con media altura `hh` y medio ancho `hw` en la franja libre, mirando desde la dirección `d`. La cámara ya
+// mira solo por el marco del kit (sin la tarjeta): contando desde el lienzo entero se corregía dos veces y, en el paso del alambre,
+// la mesa quedaba chica y abajo, tras los botones (25 dic, lo vio D)
 function enFranja(c, d, hw, hh) {
-  const { a, b, r } = franjaLibre(), H = r.height || innerHeight, Hb = b - a;
-  const tv = Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2), th = tv * camara.aspect;
-  const D = Math.max(hh * H / (0.86 * Hb * tv), hw / (0.9 * th), 0.08);
+  const L = franjaLibre(), H = L.r.height || innerHeight, M = CAM?.medirMarco() || { a: 0, b: H, i: 0 }, Hm = M.b - M.a;
+  let a = Math.max(L.a, M.a), b = Math.min(L.b, M.b); if (M.i || b - a < 80) { a = M.a; b = M.b; }      // en PC la tarjeta va a un lado: no quita alto
+  const tv = Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2), th = tv * ((L.r.width || innerWidth) - M.i) / Hm;
+  const D = Math.max(hh * Hm / (0.86 * (b - a) * tv), hw / (0.9 * th), 0.08);
   const dir = new THREE.Vector3(...d).normalize(), arriba = new THREE.Vector3(0, 1, 0).addScaledVector(dir, -dir.y).normalize();
-  const t = c.clone().addScaledVector(arriba, -(H / 2 - (a + b) / 2) * 2 * D * tv / H);   // la franja no está al centro: se corre la mira
+  const t = c.clone().addScaledVector(arriba, -((M.a + M.b) / 2 - (a + b) / 2) * 2 * D * tv / Hm);   // lo que tapan los botones: se corre la mira
   return { p: t.clone().addScaledVector(dir, D), t };
 }
 // las flamas que se ven ahora (para medir dónde quedan en pantalla); la marca de la punta del cono (paso «caliente»)
@@ -1043,7 +1022,7 @@ let demoVisto = "", flamaAntes = "apagada";
 const DEMOS_HECHOS = [];     // (pruebas) los pasos en los que la mano ya hizo su demostración
 const centro = (n) => partes[n].getWorldPosition(new THREE.Vector3());
 // las pinzas de crisol (dedos en los aros) y la pinza de madera (el puño en el mango): practicas.js dice cómo está la pieza
-const qPostura = (m) => { const o = PR.postura(m.post); return MANO.orientarEje(camara, o.eje, o.desde, o.dorso); };
+const qPostura = (m) => { const o = PR.postura(m.post); MANO.abrir(m.post === "pinzas" ? PR.abreAros() : 0); return MANO.orientarEje(camara, o.eje, o.desde, o.dorso); };
 const DEMOS_PASO = { sacar: CERILLO.demos.sacar, cerillo: CERILLO.demos.raspar };
 const DEMOS = {
   // el cerillo llega a la boca desde un costado (la mano queda afuera de la columna de la flama, la muñeca abajo y afuera)
@@ -1108,6 +1087,7 @@ function seguirMano() {
   // última guarda: el agarre nunca queda en la columna caliente (lo que se lleva ya la rodea; esto cubre lo demás)
   const d = rodear(punto);
   if (d) { punto = punto.clone().add(d); if (gesto && !gesto.conocer && performance.now() - tAvisoMano > 2500) { tAvisoMano = performance.now(); peligro(TEXTO_MANO); } }   // solo si el dedo la lleva ahí (16 dic: al prender, la flama aparecía junto a la mano quieta del cerillo y contaba error)
+  if (!m?.post) MANO.abrir(0);
   MANO.mostrar(pose); MANO.intensidad(int); MANO.colocar(punto, pose === "cerillo" ? qCerillo(punto) : m?.post ? qPostura(m) : desde ? MANO.orientarDesde(camara, desde, giro) : MANO.orientar(camara, giro));
 }
 const tPeligroVivo = () => MANO.estado().peligro;

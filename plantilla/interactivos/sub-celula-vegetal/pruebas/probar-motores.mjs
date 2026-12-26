@@ -1,4 +1,4 @@
-// Prueba corta de los tres motores en la célula vegetal (Tlamatini, Amatl y Caquiztli), con toques reales. La plasmólisis se
+// Prueba corta de los motores en la célula vegetal (Maitl, Ollin, Tlamatini, Amatl y Caquiztli), con toques reales. La plasmólisis se
 // hace de verdad, con los controles alternativos. La práctica con el dedo la revisa probar-look-dev.mjs.
 //   desde la raíz del repo:
 //   CARRIL=B node plantilla/modelos/kit-instrumentos/fuentes/turno.mjs "probar-motores" "node plantilla/interactivos/sub-celula-vegetal/pruebas/probar-motores.mjs <carpeta> 390"
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");   // plantilla/: las piezas usan ../../interfaz/
 const SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "celula-motores");
-const ANCHOS = [[360, 640], [390, 844], [412, 915]].filter(([a]) => !process.argv[3] || process.argv[3].split(",").map(Number).includes(a));
+const ANCHOS = [[360, 640], [390, 844], [412, 915], [433, 961]].filter(([a]) => !process.argv[3] || process.argv[3].split(",").map(Number).includes(a));
 const URL_ = "interactivos/sub-celula-vegetal/c/index.html?calidad=ligera";
 let mal = 0;
 const ok = (c, t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; return c; };
@@ -38,10 +38,10 @@ for (const [ancho, alto] of ANCHOS) {
     for (let v = 0; v < 14; v++) {
       if (await A.evalua(cond)) return true;
       const e = JSON.parse(await A.evalua("JSON.stringify(__sub.estado())"));
-      if (e.papel.mojado >= 1) await hacer("papel");
-      if (e.charco < 14) for (let k = 0; k < 3; k++) await hacer("gota", 500);
-      if (JSON.parse(await A.evalua("JSON.stringify(__sub.estado().papel.enPila)"))) await hacer("papel");
-      await hasta(`${cond} || __sub.estado().charco < 1 || __sub.estado().papel.mojado >= 1`, 20000, "charco o papel");
+      if (e.papel.mojado >= 1) { await hacer("papel"); await hasta("__sub.estado().papel.mojado < 1", 15000, "la tira empapada con las usadas"); }
+      if (e.charco < 1) await hacer("gota", 500);   // una basta; otra solo si se acabó
+      if (JSON.parse(await A.evalua("JSON.stringify(__sub.estado().papel.enPila)"))) { await hacer("papel"); await hasta("__sub.estado().papel.puesto && __sub.estado().charco >= 1", 15000, "la gota y el papel en su lugar"); }
+      await hasta(`${cond} || __sub.estado().charco < 1 || __sub.estado().papel.mojado >= 1`, 30000, "charco o papel");
     }
     return A.evalua(cond);
   };
@@ -69,6 +69,10 @@ for (const [ancho, alto] of ANCHOS) {
     ok(await practicar("llave", "__sub.estado().recuperada"), "con agua de la llave se vuelve a llenar");
     ok(await hasta(`!document.getElementById("pasos").hidden`, 3000, "comparación") && /Tu idea se cumplió/.test(await texto("#paso-texto")), "la segunda comparación dice que la idea se cumplió"); await foto("05-compara-llave");
     await tocar("#pasos button", "Seguir"); ok(!(await tarjeta()), "al terminar no queda ninguna tarjeta");
+    // Maitl y Ollin: toda la práctica pasó por ellos
+    const m = JSON.parse(await A.evalua(`JSON.stringify({ mano: __sub.MANO.revisar(), perilla: __sub.RUEDA.revisar(), t: __sub.MUNDO.t_s })`));
+    ok(!m.mano.length && !m.perilla.length, `Maitl: ninguna pieza brincó de lugar y las perillas están bien declaradas ${JSON.stringify([m.mano, m.perilla])}`);
+    ok(m.t > 5, `Ollin: el mundo corrió toda la práctica (${m.t.toFixed(0)} s)`);
     let ps = await paginas();
     const mia = ps.filter((p) => p.tipo === "foto" && p.d["Mi predicción"]);
     ok(mia.length === 1 && mia[0].foto && mia[0].d["Lo que pasó"] && mia[0].d["Plasmólisis"] === "sí", `la comparación quedó una vez en el cuaderno, con foto (${JSON.stringify(mia[0]?.d)})`);

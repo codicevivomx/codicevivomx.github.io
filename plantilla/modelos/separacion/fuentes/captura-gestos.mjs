@@ -59,7 +59,7 @@ await cdp("Runtime.enable"); await cdp("Page.enable");
 await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage.clear(); } catch {}" });
 await cdp("Emulation.setDeviceMetricsOverride", { width: AN, height: AL, deviceScaleFactor: 3, mobile: true });
 await cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/separacion/index.html?captura=1` });
+await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/separacion/index.html?captura=1${process.env.CALIDAD ? `&calidad=${process.env.CALIDAD}` : ""}` });
 for (let i = 0; i < 80; i++) { if (await evalua("!!window.__separacion && __separacion.listo()").catch(() => false)) break; await w(400); }
 await w(1500);
 
@@ -68,12 +68,21 @@ const E = (campo) => S(`E.${campo}`);
 const ST = () => S("estado()");
 const P = (que) => S(`pantalla("${que}")`);
 const PC = (c) => S(`pantallaControl("${c}")`);
-const C = (js) => evalua(`(() => { const c = __separacion.contenidos(); ${js}; return true; })()`);
+// 24 dic: los contenidos son de la mesa de Ollin. Aquí se pone lo que un paso anterior habría dejado; con «caliente», también el recipiente a esa temperatura
+const PON = (k, { agua = 0, sal = 0, arena = 0, caliente = null } = {}) => evalua(`(() => { const { OL } = __separacion.mesa(), id = { A: "vasoA", P: "papel", B: "vasoB", C: "capsula" }["${k}"], t = ${caliente};
+  OL.poner(id, { agua_g: ${agua}, disuelto_g: { sal: ${agua ? sal : 0} }, solido_g: { arena: ${arena}, sal: ${agua ? 0 : sal} }, ...(t === null ? {} : { temperatura_C: t }) });
+  if (t !== null) { OL.fuente(id, { potencia_W: (t - OL.ver(id).temperatura_C) * 51 * 0.84 / (OL.dtMs / 1000) }); OL.darPasos(1); OL.fuente(id, { potencia_W: 0 }); }
+  OL.darPasos(1); return true; })()`);
+const VACIAR = (k) => evalua(`(__separacion.mesa().tirar("${k}"), true)`);
 const errores = async (e) => (await S("sesion()")).errores[e] || 0;
 const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso-texto').textContent");
 const vib = () => S("vibraciones()");
 async function hastaQue(f, ms = 8000) { for (let t = 0; t < ms; t += 80) { if (await f()) return true; await w(80); } return false; }
-async function camaraQuieta() { for (let t = 0; t < 40; t++) { const a = JSON.stringify(await S("cam()")); await w(150); if (!(await S("viajando()")) && a === JSON.stringify(await S("cam()"))) return; } }
+// quieta 750 ms y con cuadros nuevos: «Ver todo» se reacomoda a los 600 ms y, con la PC lenta, un cuadro tarda más de 150
+async function camaraQuieta() {
+  let a = "", n = 0; const c0 = await S("cuadros()");
+  for (let t = 0; t < 60 && !(n >= 5 && (await S("cuadros()")) > c0 + 1); t++) { await w(150); const b = JSON.stringify(await S("cam()")); n = b === a && !(await S("viajando()")) ? n + 1 : 0; a = b; }
+}
 const vista = async (n) => { await evalua(`__separacion.irA("${n}", true)`); await camaraQuieta(); };
 const reinicia = async (o = {}) => { await evalua(`(__separacion.empezarDe(${JSON.stringify(o)}), __separacion.cambio(), document.getElementById('aviso-cerrar')?.click(), true)`); await w(300); };
 const res = [];
@@ -204,34 +213,37 @@ if (va("vasoA")) {
   await reinicia(FILTRO); await vista("verter");
   await D.sostener("vaso_mezcla", 2000);
   anota("vaso · el dedo quieto ya no lo inclina", Math.abs((await ST()).mezcla_mL - 60) < 12 && (await ST()).papel_mL < 3 && (await S("manos().A.k")) === 0, { mezcla: (await ST()).mezcla_mL });
-  const m0 = (await ST()).mezcla_mL;
+  const m0 = (await ST()).mezcla_mL, igual = (v) => Math.abs(v - m0) < 0.05;      // el agua también se evapora un poquito
+  const cuenta = async () => ({ mano: await S("manos().A"), agua: (await S("liquidos()")).A });
   await grabar("gesto-4-vaso-mezcla", async () => {
     let pos = await D.llevar("A", "vaso_mezcla");
-    anota("vaso · arrastrarlo al embudo: el pico queda en el agitador de guía", !!pos && (await S("manos().A.k")) === 1 && (await ST()).mezcla_mL === m0);
+    anota("vaso · arrastrarlo al embudo: el pico queda en el agitador de guía", !!pos && (await S("manos().A.k")) === 1 && igual((await ST()).mezcla_mL), await cuenta());
     if (!pos) { await D.sube(); return; }
     pos = await D.inclinar("A", pos, 0.28); await w(500);
-    const nada = (await ST()).mezcla_mL === m0;
+    const nada = igual((await ST()).mezcla_mL), c28 = await cuenta();
     // inclinación chica: sale poco y se detiene sola; más inclinación: sale más
-    pos = await D.inclinar("A", pos, 0.42); await w(1200); const s1 = m0 - (await ST()).mezcla_mL;
-    await w(800); const s1b = m0 - (await ST()).mezcla_mL;
+    pos = await D.inclinar("A", pos, 0.42);
+    { let a = -1; await hastaQue(async () => { const b = (await ST()).mezcla_mL, q = Math.abs(b - a) < 0.05; a = b; if (!q) await w(900); return q; }, 20000); }   // hasta que deje de salir (1.2 s fijos no alcanzaban con la PC lenta)
+    const s1 = m0 - (await ST()).mezcla_mL;
+    await w(800); const s1b = m0 - (await ST()).mezcla_mL, c42 = await cuenta();
     pos = await D.inclinar("A", pos, 0.6); await w(1200); const s2 = m0 - (await ST()).mezcla_mL;
     await foto("gesto-4-vaso-mezcla");
     pos = await D.enderezar("A", pos); await D.sube(300);
-    anota("vaso · antes del borde no sale; el flujo depende del ángulo (a más inclinación sale más, y quieto deja de salir)", nada && s1 > 0.5 && s1b - s1 < 1 && s2 > s1 + 2, { nada, a42: +s1.toFixed(1), quieto: +(s1b - s1).toFixed(1), a60: +s2.toFixed(1) });
+    anota("vaso · antes del borde no sale; el flujo depende del ángulo (a más inclinación sale más, y quieto deja de salir)", nada && s1 > 0.5 && s1b - s1 < 0.1 && Math.abs(c42.agua.v - c42.agua.cap) < 1.5 && s2 > s1 + 2, { nada, a42: +s1.toFixed(1), quieto: +(s1b - s1).toFixed(1), a60: +s2.toFixed(1), c28, c42 });
     anota("vaso · con cuidado no rebasa el papel ni salpica", (await errores("rebasar_el_papel")) === 0 && (await errores("salpicar")) === 0, { nivel: (await ST()).papel_nivel_mL });
   });
   // de golpe: se derrama de más (rebasa el papel)
-  await reinicia(FILTRO); await vista("verter");
+  await reinicia(FILTRO); await vista("verter"); const r0 = await errores("rebasar_el_papel");
   await grabar("gesto-4-vaso-de-golpe", async () => {
     const pos = await D.llevar("A", "vaso_mezcla"); if (pos) await D.golpe("A", pos, 125);
-    await hastaQue(async () => (await errores("rebasar_el_papel")) > 0, 6000); await foto("gesto-4-vaso-de-golpe"); await D.sube();
+    await hastaQue(async () => (await errores("rebasar_el_papel")) > r0, 6000); await foto("gesto-4-vaso-de-golpe"); await D.sube();
   });
-  anota("vaso · inclinarlo de golpe derrama de más: rebasa el papel, el filtrado sale turbio y se cuenta", (await errores("rebasar_el_papel")) >= 1 && await hastaQue(() => E("filtrado_turbio"), 4000), { aviso: await aviso() });
+  anota("vaso · inclinarlo de golpe derrama de más: rebasa el papel, el filtrado sale turbio y se cuenta", (await errores("rebasar_el_papel")) > r0 && await hastaQue(() => E("filtrado_turbio"), 4000), { aviso: await aviso() });
 }
 
 // ---------------------------------------------------------------- inclinar · el filtrado a la cápsula
 if (va("vasoB")) {
-  await reinicia({ ...FILTRO, tela: "tripie", capsula: "tripie", filtrado_ok: true }); await C("c.A.partes = {}; c.A.disuelto = {}; c.A.solidos = {}; c.B.agregar('agua', 46); c.B.disuelto.sal = 9.5"); await vista("evaporar");
+  await reinicia({ ...FILTRO, tela: "tripie", capsula: "tripie", filtrado_ok: true }); await VACIAR("A"); await PON("B", { agua: 46, sal: 9.5 }); await vista("evaporar");
   await grabar("gesto-5-filtrado-a-capsula", async () => {
     let pos = await D.llevar("B", "vaso_filtrado");
     anota("filtrado · arrastrar el vaso hasta la cápsula", !!pos && (await S("manos().B.k")) === 1);
@@ -249,6 +261,8 @@ if (va("cerillo")) {
   await grabar("gesto-6-raspar-cerillo", async () => {
     { const p = await PC("cerillo"); await D.baja(0, p.x, p.y); await w(60); await D.sube(); }
     anota("cerillo · un toque ya no lo prende: pide sacarlo de la caja", (await E("cerillo")) === "guardado" && /Saca/.test(await aviso()), { aviso: await aviso() });
+    // la caja baja a la mesa sola: hasta que esté quieta, con cuadros nuevos (con la PC lenta el dedo caía donde ya no estaba)
+    { let a = null, c = await S("cuadros()"); await hastaQue(async () => { const n = await S("cuadros()"); if (n < c + 3) return false; const b = JSON.stringify(await PC("cerillo")), q = b === a; a = b; c = n; return q; }, 20000); }
     await D.raspar("cerillo", { px: 70, ms: 1100, pasos: 22 });
     anota("cerillo · raspar lento no funciona (y avisa)", (await E("cerillo")) === "guardado" && /despacio/.test(await aviso()), { aviso: await aviso(), r: await S("raspar()") });
     await w(600);
@@ -300,10 +314,17 @@ if (va("collarin")) {
 
 // ---------------------------------------------------------------- pellizcar · las pinzas y la cápsula
 if (va("pinzas")) {
-  await reinicia({ tela: "tripie", capsula: "tripie" }); await C("c.C.temperatura = 90; c.C.cristales.sal = 9.4"); await vista("pinzas");
-  { const a = await PC("pinzas"), b = await P("borde"); await D.baja(0, a.x, a.y); await w(50); await D.linea(0, a, b, 16); await D.sube(600); }
-  anota("pinzas · arrastrarlas a la cápsula las deja abiertas en el borde (todavía no la sujetan)", (await E("pinzas")) === "junto", { pinzas: await E("pinzas") });
-  await vista("llevar");
+  // cuántos toques llegan a la página: separa «Chrome no los entregó» de «la pieza no los tomó»
+  await evalua(`(window.__toques = {}, ["touchstart", "touchend", "touchcancel", "pointerdown", "pointerup", "pointercancel"].forEach((n) => addEventListener(n, (e) => { const k = n + (e.isTrusted ? "" : "*"); __toques[k] = (__toques[k] || 0) + 1; }, true)), true)`);
+  // los avisos se guardan al salir: con la PC lenta ya se cerraron cuando la prueba los lee
+  await evalua(`(window.__avisos = [], new MutationObserver(() => { const a = document.getElementById("aviso"), t = document.getElementById("aviso-texto").textContent; if (!a.hidden && __avisos.at(-1) !== t) __avisos.push(t); }).observe(document.getElementById("aviso"), { attributes: true, childList: true, subtree: true, characterData: true }), true)`);
+  const avisos = async () => (await evalua("window.__avisos.splice(0)")).join(" | ");
+  const toques = async () => ({ ...(await evalua("(() => { const t = window.__toques; window.__toques = {}; return t; })()")), gesto: await S("gesto()") });
+  await reinicia({ tela: "tripie", capsula: "tripie" }); await PON("C", { caliente: 90, sal: 9.4 }); await vista("pinzas");
+  await grabar("gesto-9-pinzas-acercar", async () => { const a = await PC("pinzas"), b = await P("borde"); await D.baja(0, a.x, a.y); await w(50); await D.linea(0, a, b, 30, 50); await w(200); await D.sube(600); });
+  anota("pinzas · arrastrarlas a la cápsula las deja abiertas en el borde (todavía no la sujetan)", (await E("pinzas")) === "junto", { pinzas: await E("pinzas"), gesto: await S("ultimoGesto()") });
+  { const m = await S("pinzasMide()"); anota("pinzas · junto: la punta llega al borde de la cápsula y están abiertas", m.mm < 8 && m.abre > 0.1 && m.a[0] !== null && m.b[0] !== null, m); }
+  await foto("gesto-9-pinzas-junto"); await vista("llevar");
   { const c = await P("centro_capsula"); await D.baja(0, c.x - 20, c.y); await w(1200); await D.sube(); }
   anota("pinzas · un solo dedo no aprieta (y la cápsula caliente no se rompe: dice cómo)", (await E("pinzas")) === "junto" && (await E("capsula")) === "tripie" && /dos dedos/.test(await aviso()), { aviso: await aviso() });
   await evalua("document.getElementById('aviso-cerrar')?.click()");
@@ -312,6 +333,8 @@ if (va("pinzas")) {
     let ag = await D.pellizcar(c, { d0: 100, d1: 50 });
     const pz = await S("pellizco()");
     anota("pinzas · cerrar dos dedos sobre la cápsula la toma firme (clic: vibra)", (await E("pinzas")) === "en_capsula" && pz.agarre === "firme" && !(await E("agarre_flojo")) && (await vib()) > v0, { pz });
+    { const m = await S("pinzasMide()"); const [den, fue] = m.a[0] < m.b[0] ? [m.a, m.b] : [m.b, m.a];
+      anota("pinzas · apretadas: una punta por dentro y otra por fuera, pegadas a la pared sin atravesarla", m.abre < 0.1 && den[1] <= 37.7 && den[1] > 34 && fue[0] >= 39.8 && fue[0] < 43, m); }
     await foto("gesto-9-pinzas-apretadas");
     const z = await P("azulejo");
     ag = await D.llevarPellizco(ag, z, { pasos: 18 });
@@ -321,6 +344,7 @@ if (va("pinzas")) {
   });
   anota("pinzas · abrir los dedos sobre el azulejo la suelta ahí, entera", (await E("capsula")) === "azulejo" && (await E("pinzas")) === "mesa" && (await errores("agarre_flojo")) === 0 && (await errores("con_la_mano")) === 0, { capsula: await E("capsula"), pinzas: await E("pinzas") });
   await foto("gesto-9-pinzas-azulejo");
+  console.log("toques hasta aquí", JSON.stringify(await toques()));
   // caza de bugs (16 dic): tomada del platillo con las pinzas deja de pesar; soltada en un lugar no válido regresa al platillo (no al tripié)
   { await reinicia({ tela: "tripie", capsula: "platillo", en_platillo: "la_capsula", pinzas: "junto" }); await vista("completa");
     const c = await P("centro_capsula"); let ag = await D.pellizcar(c, { d0: 100, d1: 50 });
@@ -328,19 +352,21 @@ if (va("pinzas")) {
     const enMano = { capsula: await E("capsula"), platillo: await E("en_platillo") };
     await D.abrir(ag, 120); await w(300);
     const alSoltar = { capsula: await E("capsula"), platillo: await E("en_platillo") };
-    anota("pinzas · tomada del platillo deja de pesar, y soltada en el aire regresa al platillo (no al tripié)", enMano.capsula === "pinzas" && enMano.platillo === "nada" && alSoltar.capsula !== "tripie" && (alSoltar.capsula === "platillo") === (alSoltar.platillo === "la_capsula"), { enMano, alSoltar });
+    anota("pinzas · tomada del platillo deja de pesar, y soltada en el aire regresa al platillo (no al tripié)", enMano.capsula === "pinzas" && enMano.platillo === "nada" && alSoltar.capsula !== "tripie" && (alSoltar.capsula === "platillo") === (alSoltar.platillo === "la_capsula"), { enMano, alSoltar, toques: await toques() });
     await evalua("document.getElementById('aviso-cerrar')?.click()"); }
   // poca presión: agarre flojo, y al llevarla se resbala
   await reinicia({ tela: "tripie", capsula: "tripie", pinzas: "junto" }); await vista("llevar");
+  let dijo = "";
+  await avisos();
   await grabar("gesto-9-pinzas-flojas", async () => {
     const c = await P("centro_capsula");
     let ag = await D.pellizcar(c, { d0: 100, d1: 80 });
-    const pz = await S("pellizco()");
-    anota("pinzas · con poca presión el agarre queda flojo (y avisa)", pz.agarre === "flojo" && (await E("agarre_flojo")) && /flojo/i.test(await aviso()), { pz, aviso: await aviso() });
+    const pz = await S("pellizco()"); dijo = await avisos();
+    anota("pinzas · con poca presión el agarre queda flojo (y avisa)", pz.agarre === "flojo" && (await E("agarre_flojo")) && /flojo/i.test(dijo), { pz, aviso: dijo, toques: await toques() });
     ag = await D.llevarPellizco(ag, await P("azulejo"), { pasos: 18 });
-    await w(300); await foto("gesto-9-pinzas-flojas"); await D.sube();
+    await w(300); dijo = await avisos(); await foto("gesto-9-pinzas-flojas"); await D.sube();
   });
-  anota("pinzas · flojas, al llevarla la cápsula se resbala, se rompe y se cuenta", (await E("capsula")) === "rota" && (await errores("agarre_flojo")) === 1 && /resbaló/.test(await aviso()), { capsula: await E("capsula"), aviso: await aviso(), errores: (await S("sesion()")).errores });
+  anota("pinzas · flojas, al llevarla la cápsula se resbala, se rompe y se cuenta", (await E("capsula")) === "rota" && (await errores("agarre_flojo")) === 1 && /resbaló/.test(dijo), { capsula: await E("capsula"), aviso: dijo, errores: (await S("sesion()")).errores });
 }
 
 // ---------------------------------------------------------------- los «Controles alternativos» siguen funcionando

@@ -5,12 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- arranque rápido (estándar §16): la portada, los modelos y los datos se piden primero, a la vez que el código -->
 <link rel="preload" as="image" href="portada.webp" fetchpriority="high">
-<link rel="preload" as="fetch" href="termometro.glb" crossorigin>
-<link rel="preload" as="fetch" href="soporte.glb" crossorigin>
-<link rel="preload" as="fetch" href="vaso.glb" crossorigin>
-<link rel="preload" as="fetch" href="mechero.glb" crossorigin>
+<link rel="preload" as="fetch" href="mesa-ligera.glb" crossorigin>
 <link rel="preload" as="fetch" href="termometro.json" crossorigin>
-<title>Termómetro de laboratorio · demo · Códice Vivo</title>
+<title>Termómetro de laboratorio · Amoxtli</title>
 <meta name="description" content="Mide la temperatura del agua con un termómetro de laboratorio: bájalo sin tocar el vaso, lee con los ojos a la altura de la columna y anota la curva de calentamiento hasta que hierva.">
 <!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio del termómetro -->
 <link rel="stylesheet" href="../kit/demo.css">
@@ -28,7 +25,7 @@
 <link rel="modulepreload" href="armado/termometro.js">
 <link rel="modulepreload" href="armado/parte-6B65AJ4P.js">
 <link rel="modulepreload" href="armado/parte-IUMBPBR6.js">
-<link rel="modulepreload" href="armado/parte-GE6O5ZWJ.js">
+<link rel="modulepreload" href="armado/parte-WKBJEERR.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./termometro.js" : "./armado/termometro.js");</script>
 <!-- armado:fin -->
 </head>
@@ -39,7 +36,7 @@
   <section id="portada" class="portada">
     <img src="portada.webp" alt="Termómetro de laboratorio de vidrio con líquido rojo, escala de −10 a 110 °C y tapa azul" width="720" height="900">
     <div class="portada-texto">
-      <p class="sobre">Códice Vivo · demo</p>
+      <p class="sobre">Amoxtli</p>
       <h1>El termómetro de laboratorio</h1>
       <p>Mide la temperatura del agua: baja el termómetro sin tocar el vaso, lee con los ojos a la altura de la columna y anota cada minuto hasta que hierva.</p>
       <button id="empezar" class="boton principal" type="button">Empezar</button>
@@ -175,7 +172,7 @@
       <div class="foto-marco t-real"><canvas id="foto-lectura" width="640" height="360" aria-label="Lectura real de ejemplo"></canvas></div>
       <p id="foto-nota" class="foto-nota"></p>
       <button id="foto-otra" class="boton foto-otra" type="button">Otra lectura</button>
-      <p id="foto-credito" class="foto-credito">Falta la foto del termómetro de la escuela: por ahora es el dibujo con una lectura de ejemplo.</p>
+      <p id="foto-credito" class="foto-credito">Es un dibujo con una lectura de ejemplo.</p>
       <button id="foto-cerrar" class="cerrar" type="button" aria-label="Cerrar la lectura">×</button>
     </div>
   </section>

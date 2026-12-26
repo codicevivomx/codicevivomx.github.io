@@ -207,12 +207,13 @@ function hacerGancho() {                             // gancho de alambre: de la
 // mallas y los materiales los cuelga él, nivel por nivel. Aquí va solo lo que depende de las mallas de cada nivel.
 const delNivel = (o) => { for (; o; o = o.parent) if (o.userData.cvNivel) return true; return false; };
 const dentroDe = (o, ns) => { for (; o; o = o.parent) if (ns.includes(o.name)) return true; return false; };
-const REALCE = { cero: ["dinamometro_cero"], ver_dinamometro: ["dinamometro_tubo"], ...Object.fromEntries(OBJ.map((id) => [`obj_${id}`, [`cilindro_${id}`]])),
+const REALCE = { cero: ["dinamometro_cero"], ver_dinamometro: ["dinamometro_tubo"], leer_dinamometro: ["dinamometro_indicador"], ...Object.fromEntries(OBJ.map((id) => [`obj_${id}`, [`cilindro_${id}`]])),
   ...Object.fromEntries(Object.entries(PESAS).map(([c, p]) => [c, [p.nodo]])) }, SIN_REALCE = ["dinamometro_indicador", "dinamometro_cero", "dinamometro_argolla"];
 const PROPIAS = [];                                  // lo que dibuja la página: el gancho de alambre y la pesa de 100 g
 function realzar(o, clave, lista) {
   const t = o.material.userData?.tipo;
   if (t !== "toon" && t !== "metal" && t !== "coral") return;
+  if (clave === "leer_dinamometro" && t !== "coral") return;      // solo el disco: con su varilla, el rojo quedaba pegado a las rayas
   const c = contorno(o, 0.0015, realces[clave].material); c.visible = false; c.renderOrder = 2; lista.push(c);
 }
 function crearPintor(cargador) {
@@ -222,6 +223,7 @@ function crearPintor(cargador) {
     leer: (datos) => new Promise((ok, mal) => cargador.parse(datos, "", (g) => ok(g.scene), mal)),
     ocupado: () => !!gesto || !!viaje,               // no cambia de nivel con un dedo abajo
     grosor: () => 0.0006,
+    rayasFinas: true,                                // en ligera se perdían rayas de las escalas, justo donde hay que leer (24 dic)
     cuerpoDe: (o) => { for (; o; o = o.parent) if (TLA.nodos[o.name] === o) return o; return null; },      // cada nodo se mueve aparte
     alArmar(V) {                                     // el hierro y el latón: el mismo cilindro con otro color
       for (const [id, [nombre, hex, gris, tipo]] of Object.entries(COLOR)) TLA_nodo(V, `cilindro_${id}`, (o) => {
@@ -959,16 +961,31 @@ function prepararRotulos() {
   for (const id of OBJ) { const el = document.createElement("span"); el.className = "rotulo"; el.textContent = CORTO[id]; $("rotulos").append(el); ROTULOS.push({ el, id }); }
   const esc = document.createElement("span"); esc.className = "rotulo escala"; esc.textContent = "Newtons (N) →"; $("rotulos").append(esc); ROTULOS.push({ el: esc, id: "escala" });
 }
+/** ¿el objeto se ve de verdad? Con la mesa girada puede quedar fuera de cuadro o detrás de la balanza, y su nombre señalaba otra cosa (lo vio G, 25 dic).
+ *  Un rayo a su centro, a lo más cinco veces por segundo y solo si la cámara o los objetos cambiaron */
+const A_LA_VISTA = { clave: "", t: -1e9, si: {} }, alCentro = new THREE.Vector3();
+function aLaVista(t) {
+  const clave = [...camara.position.toArray(), ...camara.quaternion.toArray()].map((n) => n.toFixed(4)).join() + OBJ.map((id) => OB[id].lugar + !!OB[id].anim).join();
+  if (clave === A_LA_VISTA.clave || t - A_LA_VISTA.t < 200) return A_LA_VISTA.si;
+  A_LA_VISTA.clave = clave; A_LA_VISTA.t = t;
+  for (const id of OBJ) {
+    OB[id].g.getWorldPosition(alCentro).y += OB[id].alto * 0.45; const q = alCentro.project(camara);
+    A_LA_VISTA.si[id] = false; if (q.z >= 1 || Math.abs(q.x) > 0.8 || Math.abs(q.y) > 0.97) continue;      // pegado a la orilla casi no se ve, y su nombre caía sobre la balanza
+    pt.set(q.x, q.y); rc.setFromCamera(pt, camara); const h = rc.intersectObjects(tocables, false).find((x) => visibleDe(x.object));
+    A_LA_VISTA.si[id] = !!h && toqueDe(h.object) === `obj_${id}`;
+  }
+  return A_LA_VISTA.si;
+}
 function colocarRotulos(t) {
   const r = renderer.domElement.getBoundingClientRect(), b = $("escena").getBoundingClientRect();
-  const ver = E.modo === "normal" && !REC.activo;
+  const ver = E.modo === "normal" && !REC.activo, vista = ver && orbitado ? aLaVista(t) : null;
   for (const x of ROTULOS) {
     let p = null;
     if (x.id === "escala") { if (CONSECUENCIA.escala > t) p = new THREE.Vector3(D.x - 0.016, yDisco(), D.z + 0.012); }
     else if (OB[x.id].lugar === "mesa" && !OB[x.id].anim && !(gesto?.id === x.id && gesto.modo === "mover")) p = OB[x.id].casa.clone().setZ(MESA_Z + 0.016);
     const q = p?.clone().project(camara);
     const dentro = q && q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05;
-    x.el.hidden = !ver || !dentro || (x.id !== "escala" && vistaNormal !== "completa" && !orbitado);
+    x.el.hidden = !ver || !dentro || (x.id !== "escala" && (vista ? !vista[x.id] : vistaNormal !== "completa"));
     if (!x.el.hidden) {
       const px = r.left - b.left + (q.x + 1) / 2 * r.width, py = r.top - b.top + (1 - q.y) / 2 * r.height;
       x.x = px; x.y = py;
@@ -978,8 +995,7 @@ function colocarRotulos(t) {
   }
   // 12 dic (revisión a 360 px): «Aluminio» y «Latón» se encimaban. Los nombres se acomodan de arriba abajo: cada uno se queda
   // dentro del lienzo y baja lo necesario para no tapar a los ya puestos (como en pH y la prensa; mientras llega el del kit)
-  const puestos = [], bg = ($("reto-campo").hidden || innerWidth >= 600 ? $("b-guia") : $("reto-campo")).getBoundingClientRect(), tope = bg.height ? bg.top - b.top - 4 : b.height;   // en un reto, la tarjeta del campo
-  const av = $("aviso").hidden ? null : $("aviso").getBoundingClientRect(), cubre = (cx, y, w, h) => !!av && cx + w / 2 > av.left - b.left && cx - w / 2 < av.right - b.left && y + h > av.top - b.top && y < av.bottom - b.top;   // un nombre cortado por el aviso se lee mal: mejor escondido mientras dura
+  const puestos = [];
   for (const x of ROTULOS.filter((k) => !k.el.hidden && k.id !== "escala").sort((p, q) => p.y - q.y || p.x - q.x)) {
     const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 16;
     let cx = Math.min(Math.max(x.x, w / 2 + 4), b.width - w / 2 - 4), y = x.y;
@@ -989,7 +1005,7 @@ function colocarRotulos(t) {
     for (let k = 0; k < 8; k++) { const choca = choque(); if (!choca) break; y = choca.y + choca.h + 3; }
     puestos.push({ cx, y, w, h });
     x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
-    if (y + h > tope || cubre(cx, y, w, h)) x.el.hidden = true;            // nunca sobre los botones de abajo ni bajo el aviso
+    // si cae sobre un botón o el aviso, kit/rotulos-auto.js lo mueve a un lugar libre; se esconde solo si no hay ninguno (Gato, 25 dic)
   }
 }
 
@@ -1032,8 +1048,9 @@ function cuadro(t) {
   const s = estado();
   $("estado").textContent = textoEstado(s);
   const control = E.modo === "normal" ? guiaActual?.control : null;
-  for (const [c, r] of Object.entries(realces)) { const ver = control === c; for (const m of r.mallas) m.visible = ver; }
-  SENAL?.apuntar(control && !REC.activo ? apuntes[control === "ver_dinamometro" && vistaNormal === "dinamometro" ? "leer_dinamometro" : control] || realces[control]?.mallas : null);
+  const senal = control === "ver_dinamometro" && vistaNormal === "dinamometro" ? "leer_dinamometro" : control;      // de cerca se lee el disco: el contorno del resorte tapaba el 0 y sus rayas
+  for (const [c, r] of Object.entries(realces)) { const ver = senal === c; for (const m of r.mallas) m.visible = ver; }
+  SENAL?.apuntar(control && !REC.activo ? apuntes[senal] || realces[senal]?.mallas : null);
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
   const lupa = vistaNormal === "balanza" && !REC.activo && E.modo === "normal";

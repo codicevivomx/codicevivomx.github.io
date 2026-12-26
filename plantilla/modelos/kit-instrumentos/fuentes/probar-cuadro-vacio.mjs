@@ -18,7 +18,7 @@ const ok = (/** @type {any} */ c, /** @type {string} */ t) => { console.log(c ? 
 
 const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8077 });
 await A.cdp("Page.addScriptToEvaluateOnNewDocument", { source: VIGIA });
-const leer = async () => JSON.parse(await A.evalua("JSON.stringify({ ...__vigia, lienzo: 0, nivel: __calidad.nivel })"));
+const leer = async () => JSON.parse(await A.evalua("JSON.stringify({ ...__vigia, lienzo: 0, nivel: __calidad.nivel, paso: __calidad.nivel + __calidad.escala })"));
 try {
   for (const p of PIEZAS) {
     console.log(`== ${p}`);
@@ -29,9 +29,9 @@ try {
       await A.evalua("__calidad.forzada = false, __calidad.poner('alta', 'prueba'), 1"); await A.w(600);
       if (!await A.evalua("__vigia.empezar()")) { ok(false, `no encontré su lienzo 3D: ${await A.evalua("__vigia.lista()")} | ${A.consola.slice(-3).join(" | ")}`); continue; }
       const niveles = [];
-      for (let k = 0; k < 2; k++) { const de = (await leer()).nivel; await A.evalua("__vigia.lento()"); for (let t = 0; t < 20 && (await leer()).nivel === de && de !== "ligera"; t++) await A.w(200); await A.w(700); niveles.push((await leer()).nivel); }
+      for (let k = 0; k < 6 && (await leer()).nivel !== "ligera"; k++) { const de = (await leer()).paso; await A.evalua("__vigia.lento()"); for (let t = 0; t < 20 && (await leer()).paso === de; t++) await A.w(200); await A.w(400); niveles.push((await leer()).paso); }
       let r = await leer();
-      ok(niveles.at(-1) === "ligera" && r.cambios > 0, `la calidad baja sola: ${niveles.join(" → ")}`);
+      ok(/^ligera/.test(niveles.at(-1) || "") && r.cambios > 0, `la calidad baja sola: ${niveles.join(" → ")}`);
       ok(r.vacios === 0, `al bajar la calidad, cuadros vacíos: ${r.vacios} (${r.cambios} cambios de tamaño)`);
       await A.evalua("__vigia.empezar()");
       for (const alto of [800, 860]) { await A.cdp("Emulation.setDeviceMetricsOverride", { width: 412, height: alto, deviceScaleFactor: 2, mobile: true }); await A.w(700); }

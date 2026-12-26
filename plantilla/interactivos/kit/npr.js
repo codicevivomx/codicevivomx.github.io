@@ -303,6 +303,18 @@ export const uSolVista = { value: new THREE.Vector3() };     // dirección del s
 // la capa del tono del vidrio pesada sobre el color codificado (23 dic): 1 corregida, 0 como hasta el 22 dic (para comparar:
 // VELO=0 en hoja-tlahcuilo.mjs). Medido en el gotero: el aceite pasó de (191, 194, 150) a (142, 136, 64); Blender, (166, 151, 63).
 export const uVeloLienzo = { value: 1 };
+/** El vidrio tiñe lo dibujado atrás, pero el lienzo vacío no tiene nada que teñir: la orilla de la mesa pintaba un nivel de agua falso en una probeta
+ *  vacía (25 dic, lo halló C en separación). Con la página clara también tiñe el fondo. Con la página oscura se queda como antes: saldría blanco.
+ *  Se llama antes de pintar cada vidrio (kit/tlahcuilo.js) porque una pieza puede pasar de clara a oscura
+ *  Solo en la imagen final: las capturas del fondo (el agua que dobla la luz, de A) necesitan saber dónde está vacío y leen el alfa
+ *  @param {any} mat @param {any} renderer */
+export function vidrioSobreVacio(mat, renderer) {
+  if (mat.blendDst !== THREE.SrcColorFactor) return;                  // la segunda pasada (brillos) y los vidrios que la pieza pinta encima no cambian
+  const rt = renderer.getRenderTarget(), final = !rt || rt.texture.name === "pantalla";      // «pantalla»: la de la tinta de deluxe (kit/tinta.js)
+  const oscuro = !final || document.body.dataset.tema === "oscuro" || document.documentElement.dataset.tema === "b";
+  mat.blendSrc = oscuro ? THREE.ZeroFactor : THREE.OneMinusDstAlphaFactor;
+  mat.blendSrcAlpha = oscuro ? THREE.ZeroFactor : THREE.OneFactor; mat.blendDstAlpha = oscuro ? THREE.OneFactor : THREE.ZeroFactor;
+}
 export const uAtenuar = { value: 0 };                         // 0: normal · 1: atenuado (compartido por todos los materiales)
 const cache = new Map();
 export const LED_ON = new THREE.Color("#fff3c4"), LED_OFF = new THREE.Color("#c9c2ae");
@@ -572,6 +584,52 @@ export function juntar(raiz, { cuerpoDe = () => null, sinJuntar = () => false } 
   }
   for (let p = raiz; p; p = p.parent) if (p.userData) delete p.userData.cvDetalles;      // kit/calidad.js detalleLejano: que rehaga su lista
   return { antes, despues, ms: Math.round(performance.now() - t0) };
+}
+
+// Rayas que no se pierden (pedido de G, 24 dic): en ligera (un punto por pixel, sin suavizado) una raya de escala más delgada que un pixel solo
+// se pinta si cae en el centro de uno, y en la regla faltaban justo las rayas que había que leer. Cada triángulo muy alargado de un grabado
+// lleva además una línea por su lado más largo: una línea mide al menos un pixel a cualquier distancia, y va por dentro de la raya (de cerca no se nota).
+/** @param {any} malla un grabado plano o su junta · @returns {any} las líneas, ya colgadas de la malla, o null si no tiene rayas delgadas */
+const GRUPO_RAYAS = 8, RAYA_MAX = 0.015;      // cuántas rayas de largo parecido (entre 0.75 y 1.33 veces) hacen una escala · lo más que mide una marca (m)
+export function rayasFinas(malla, proporcion = 6) {
+  const g = malla.geometry, p = g?.attributes?.position; if (!p || malla.children.some((/** @type {any} */ c) => c.userData.cvRayas)) return null;
+  const ix = g.index, col = g.attributes.color, n = ix ? ix.count : p.count, pos = [], cs = [], vistas = new Set(), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], ab = new THREE.Vector3(), ac = new THREE.Vector3();
+  malla.updateWorldMatrix(true, false); const mw = malla.matrixWorld.elements, escala = Math.hypot(mw[0], mw[1], mw[2]);      // el brillo a lo largo de un tubo también es un triángulo alargado, pero mide centímetros
+  for (let t = 0; t + 2 < n; t += 3) {
+    const i = [0, 1, 2].map((k) => (ix ? ix.getX(t + k) : t + k)); for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(p, i[k]);
+    let L = 0, k0 = 0; for (let k = 0; k < 3; k++) { const d = v[k].distanceTo(v[(k + 1) % 3]); if (d > L) { L = d; k0 = k; } }
+    const area2 = ab.subVectors(v[1], v[0]).cross(ac.subVectors(v[2], v[0])).length(); if (!(L > 0) || !(area2 > 0) || L * L < proporcion * area2 || L * escala > RAYA_MAX) continue;      // alto = area2 / L
+    // la línea va por el eje de la raya, no por la diagonal del cuadro (1.4.3: la diagonal cruzaba de un renglón de pixeles
+    // al otro y engordaba la punta). El lado corto es el opuesto al vértice donde se juntan los dos largos; el eje sale de
+    // su punto medio y es paralelo al lado mediano. Los dos triángulos de un cuadro dan la misma línea: se pone una.
+    const ka = (k0 + 2) % 3, kb = k0, kc = (k0 + 1) % 3;                 // lado largo: kb→kc. El tercero es ka
+    const corto = v[ka].distanceTo(v[kb]) <= v[ka].distanceTo(v[kc]) ? [ka, kb, kc] : [ka, kc, kb];      // [a, b] lado corto, c la punta lejana
+    const m = ab.addVectors(v[corto[0]], v[corto[1]]).multiplyScalar(0.5), f = ac.subVectors(v[corto[2]], v[corto[0]]).add(m);
+    const llave = [m, f].map((q) => [q.x, q.y, q.z].map((x) => Math.round(x * 1e5)).join(",")).sort().join("|"); if (vistas.has(llave)) continue; vistas.add(llave);
+    pos.push(m.x, m.y, m.z, f.x, f.y, f.z); if (col) for (const k of [corto[0], corto[2]]) cs.push(col.getX(i[k]), col.getY(i[k]), col.getZ(i[k]));
+  }
+  // solo las marcas de una escala: vienen en grupo, muchas del mismo largo. Un brillo del vidrio o un trazo suelto también son triángulos
+  // alargados, pero van solos o de a pocos; con línea parecían marcas junto a los grados (aviso de D, 25 dic)
+  { const n0 = pos.length / 6, largo = new Float32Array(n0), orden = []; for (let a = 0; a < n0; a++) { largo[a] = Math.hypot(pos[a * 6 + 3] - pos[a * 6], pos[a * 6 + 4] - pos[a * 6 + 1], pos[a * 6 + 5] - pos[a * 6 + 2]); orden.push(a); }
+    orden.sort((a, b) => largo[a] - largo[b]); const p2 = [], c2 = []; let j0 = 0, j1 = 0;
+    for (let k = 0; k < n0; k++) { const a = orden[k], L = largo[a]; while (largo[orden[j0]] < L * 0.75) j0++; while (j1 < n0 && largo[orden[j1]] <= L * 1.33) j1++; if (j1 - j0 < GRUPO_RAYAS) continue;
+      for (let q = 0; q < 6; q++) { p2.push(pos[a * 6 + q]); if (col) c2.push(cs[a * 6 + q]); } }
+    pos.length = 0; pos.push(...p2); cs.length = 0; cs.push(...c2); }
+  if (!pos.length) return null;
+  // qué tan juntas están las rayas (la mediana de la distancia de cada una a su vecina): cuando en pantalla quedan a menos
+  // de unos 2.5 px, las líneas llenarían el espacio como una franja, así que se desvanecen (aviso de G, 24 dic)
+  const nL = pos.length / 6, salto = Math.max(1, Math.ceil(nL / 600)), cerca = [];
+  for (let a = 0; a < nL; a += salto) { let d2 = Infinity; for (let b = 0; b < nL; b++) { if (b === a) continue; const dx = pos[a * 6] + pos[a * 6 + 3] - pos[b * 6] - pos[b * 6 + 3], dy = pos[a * 6 + 1] + pos[a * 6 + 4] - pos[b * 6 + 1] - pos[b * 6 + 4], dz = pos[a * 6 + 2] + pos[a * 6 + 5] - pos[b * 6 + 2] - pos[b * 6 + 5], q = dx * dx + dy * dy + dz * dz; if (q > 1e-12 && q < d2) d2 = q; } if (d2 < Infinity) cerca.push(Math.sqrt(d2) / 2); }
+  cerca.sort((a, b) => a - b); const separa = cerca.length ? cerca[cerca.length >> 1] : 0, vM = new THREE.Vector3(), vT = new THREE.Vector2();
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); if (col) geo.setAttribute("color", new THREE.Float32BufferAttribute(cs, 3));
+  const mat = new THREE.LineBasicMaterial({ color: col ? 0xffffff : malla.material.color, vertexColors: !!col, depthWrite: false, transparent: true }), l = new THREE.LineSegments(geo, mat);
+  l.name = "cv_rayas"; l.userData.cvRayas = true; l.renderOrder = malla.renderOrder; l.onBeforeRender = (/** @type {any} */ r, _e, /** @type {any} */ cam) => {
+    let px = 99; if (separa) { const e = l.matrixWorld.elements, esc = Math.hypot(e[0], e[1], e[2]), alto = r.getDrawingBufferSize(vT).y / 2 * cam.projectionMatrix.elements[5];
+      px = separa * esc * alto / (cam.isPerspectiveCamera ? Math.max(1e-6, -vM.setFromMatrixPosition(l.matrixWorld).applyMatrix4(cam.matrixWorldInverse).z) : 1); }
+    mat.opacity = Math.min(1, Math.max(0, (px - 2) / 0.6)); l.userData.cvPx = px;
+    mat.colorWrite = mat.opacity > 0 && malla.material?.visible !== false;      // si la pieza esconde el grabado por su material, las líneas también
+  };
+  malla.add(l); return l;
 }
 
 export function materialRealce(color = "#a8323e") {   // contorno grueso de color para resaltar un control

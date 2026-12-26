@@ -327,3 +327,11 @@ Desde ahora: rumbo definido, una pieza a la vez y nada entra al taller sin aprob
 - **Conectada no es terminada: falta que Gato la use.** Sin ver: un celular real, el sonido y lo que diga el relevo de G.
 - Espera la aprobación de la probeta, porque es aspecto: la lupa con fondo crema y el texto de ayuda gris claro.
 - Sin fuente todavía: el freno del resorte (`freno_kg_s`, en los datos de Ollin). Falta calibrarlo; no se le muestra al alumno.
+
+## Estado al 24 dic (carril G: prensa de jeringas conectada a los seis motores)
+- Rama `conectar/prensa-jeringas`. Ollin mueve los émbolos, el empuje del agua y el resorte; Maitl lleva los émbolos y la pinza; Tlahcuilo trae la mesa en tres niveles; hay sonido, misterio, dos predicciones y cuaderno.
+- El aire que se aplasta y la fricción del émbolo todavía se calculan en `prensa-jeringas/fuerzas.js`: D los pasa a Ollin cuando la reciba probada.
+- Corregido al ver las capturas: los bordes rojos de la guía salían siempre, desde la primera versión. La manguera se agarra mejor con el dedo.
+- **Conectada no es terminada: falta que Gato la use.** Sin ver: un celular real, el sonido y lo que diga el relevo de G.
+- Los textos del misterio, las predicciones y los descubrimientos esperan el visto bueno de Gato.
+- Al unirla hay que volver a armar todas las piezas, porque agrega sus sonidos en `kit/sonidos/eventos.js`.

@@ -94,7 +94,7 @@ export function crearTinta(renderer, op) {
   function textura(w, h) {
     if (rt && rt.width === w && rt.height === h) return rt;
     rt?.dispose();
-    rt = new THREE.WebGLRenderTarget(w, h, { samples: op.muestras ?? 4, depthTexture: new THREE.DepthTexture(w, h, THREE.FloatType), colorSpace: THREE.SRGBColorSpace });
+    rt = new THREE.WebGLRenderTarget(w, h, { samples: op.muestras ?? 4, depthTexture: new THREE.DepthTexture(w, h, THREE.FloatType), colorSpace: THREE.SRGBColorSpace }); rt.texture.name = "pantalla";      // de aquí sale la imagen final: lo lee vidrioSobreVacio (kit/npr.js)
     return rt;
   }
   return {

@@ -78,6 +78,7 @@ import { movimientoReducido } from "./ajustes.js";
 import { paraAgarre } from "./tacto.js";
 export { MAITL as VERSION } from "./versiones.js";          // cambios: docs/maitl-cambios.md
 
+// «Soltar»: la página cambia su altura con --soltar-abajo, no con `bottom`: así sigue subiendo cuando se abre «¿Por qué…?» (--porque-alto, kit/por-que.js)
 const CSS = `
 .maitl-altura { position: relative; margin: 0 auto; width: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; user-select: none; -webkit-user-select: none; touch-action: none; }
 .maitl-flecha[hidden], .maitl-soltar[hidden] { display: none; }
@@ -100,7 +101,7 @@ const CSS = `
   box-shadow: 0 2px 6px rgba(20, 26, 40, .35); pointer-events: none; }
 .maitl-dedo::before, .maitl-dedo::after { content: ""; position: absolute; left: 50%; margin-left: -6px; border: 6px solid transparent; }
 .maitl-dedo::before { top: 5px; border-bottom-color: #fff; border-top-width: 0; } .maitl-dedo::after { bottom: 5px; border-top-color: #fff; border-bottom-width: 0; }
-.maitl-soltar { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--abajo, 0px) + 18px); z-index: 5; min-width: 132px; }
+.maitl-soltar { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(var(--soltar-abajo, calc(var(--abajo, 0px) + 18px)), calc(var(--porque-alto, 0px) + 12px)); z-index: 5; min-width: 132px; }
 .maitl-soltar:active { transform: translateX(-50%) scale(.98); }
 `;
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));

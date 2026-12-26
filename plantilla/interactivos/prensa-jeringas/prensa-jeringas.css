@@ -27,18 +27,24 @@
 .m-desliza input { width: 100%; }
 .escena.enfoque .m-alternativos { display: none; }
 /* con Guíame abierto la tarjeta del paso ocupa ese lugar: la fila baja junto a los botones y su panel abre hacia arriba */
-.escena:has(#pasos:not([hidden])) .m-alternativos { top: auto; bottom: calc(var(--abajo) + 86px); }
-.escena:has(#pasos:not([hidden])) .m-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
+/* solo en vertical: en PC la tarjeta va a la izquierda y, al bajar, la fila tapaba «Tabla» */
+@media (max-aspect-ratio: 99999/100000) {
+  .escena:has(#pasos:not([hidden])) .m-alternativos { top: auto; bottom: calc(var(--abajo) + 86px); }
+  .escena:has(#pasos:not([hidden])) .m-alternativos[open] .mandos { top: auto; bottom: calc(100% + 6px); max-height: 52vh; overflow: auto; }
+}
 .escena:has(#pasos:not([hidden])):has(#ficha:not([hidden])) .m-alternativos { display: none; }
+/* en «Conocer» la fila tapaba «Toca una pieza para conocerla» y «Volver a Usar» en PC y proyector (25 dic); igual que el termómetro */
+#app:has(.conocer-banda:not([hidden])) .m-alternativos { display: none; }
 
 /* el campo de respuesta de los retos: la misma tarjeta que Guíame, sin lista de pasos */
 .reto-campo { grid-column: 1 / -1; padding: 10px 14px; background: var(--panel); border: 1px solid var(--linea); border-radius: 16px;
   box-shadow: var(--sombra); animation: subir .2s ease-out; }
 .reto-campo[hidden] { display: none; }
 .reto-campo .paso-texto { margin: 0 0 6px; font-size: 14px; line-height: 1.3; }
-.reto-reloj { bottom: calc(var(--abajo) + 176px + var(--reto-alto, 0px)); }
+/* a la derecha, justo arriba del campo: en medio y más alto tapaba la mesa */
+.reto-reloj { left: auto; right: 12px; transform: none; bottom: calc(var(--abajo) + 62px + var(--reto-alto, 0px)); }
 .reto-campo .paso-acciones { display: block; }
-@media (min-aspect-ratio: 1/1) { .reto-reloj { bottom: 56px; } }
+@media (min-aspect-ratio: 1/1) { .reto-reloj { bottom: 56px; left: calc(50% - 170px); right: auto; transform: translateX(-50%); } }
 
 /* tabla de resultados */
 .tabla-panel { display: grid; gap: 8px; max-height: min(86vh, 760px); overflow: auto; }
@@ -50,14 +56,16 @@
 #paso-acciones .kit-respuesta-campo { flex: 1 1 0; min-width: 0; }
 #paso-acciones .kit-respuesta-etiqueta { flex: 0 1 auto; min-width: 0; line-height: 1.2; }
 #paso-acciones .kit-respuesta-valor { flex: 0 0 4.2em; width: 4.2em; }
-#paso-acciones .kit-respuesta-ops { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); flex: 1 1 100%; width: 100%; }
+/* las tarjetas de Tlamatini traen sus propias opciones, de 44 px o más: estas reglas las dejaban en 39 */
+.pasos:not([data-tlamatini]) #paso-acciones .kit-respuesta-ops { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); flex: 1 1 100%; width: 100%; }
 #paso-acciones .aparatos { flex: 1 1 100%; }
-#paso-acciones .kit-respuesta-ops .boton { min-height: 38px; padding: 5px 8px; font-size: 12.5px; line-height: 1.15; text-align: left; }
+.pasos:not([data-tlamatini]) #paso-acciones .kit-respuesta-ops .boton { min-height: 44px; padding: 5px 8px; font-size: 12.5px; line-height: 1.15; text-align: left; }
 /* los seis aparatos (Pascal o Arquímedes): dos columnas de tarjetas que se tocan */
 .aparatos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 100%; }
 .aparatos .boton { min-height: 38px; padding: 3px 6px; font-size: 12px; line-height: 1.1; text-align: left; display: grid; }
 .aparatos .boton small { font-weight: 800; color: var(--anil); }
 .aparatos .boton[data-principio="Arquímedes"] small { color: var(--coral); }
+@media (min-width: 400px) { .aparatos .boton { min-height: 44px; } }
 @media (max-width: 374px) {
   .pasos .paso-texto { font-size: 14px; line-height: 1.3; margin-bottom: 0; }
   /* 23 dic: a 360 px el paso de los seis aparatos pasaba 7 px de la mitad del lienzo; se recorta aire (13 px: relleno, márgenes y
@@ -76,7 +84,7 @@
 /* 11 dic (Gato, en su cel): el aviso tapaba la barra de estado. En celular sale abajo, sobre los botones, como un aviso
    pasajero: arriba quedan a la vista el estado, las vistas y la tarjeta de Guíame */
 @media (max-width: 599px) {
-  .prensa .escena .aviso { top: auto; bottom: 142px; left: 12px; right: 12px; pointer-events: none; }
+  .prensa .escena .aviso { top: auto; bottom: calc(142px + var(--reto-alto, 0px)); left: 12px; right: 12px; height: fit-content; pointer-events: none; }
   /* el aviso no estorba al dedo: lo que queda debajo se sigue agarrando; solo su × recibe el toque */
   .prensa .escena .aviso .aviso-x { pointer-events: auto; }
 }
@@ -89,3 +97,5 @@
    siguiente trazo. El aviso deja pasar los toques a la escena; solo su botón de cerrar los recibe. */
 .escena .aviso { pointer-events: none; }
 .escena .aviso button { pointer-events: auto; }
+/* proyector: las vistas miden más y la fila rozaba «Ver todo» (25 dic) */
+@media (min-width: 1600px) and (min-aspect-ratio: 1/1) { .escena .m-alternativos { top: calc(var(--arriba) + 216px); } }
