@@ -1050,7 +1050,7 @@ function cuadro(t) {
   const control = E.modo === "normal" ? guiaActual?.control : null;
   const senal = control === "ver_dinamometro" && vistaNormal === "dinamometro" ? "leer_dinamometro" : control;      // de cerca se lee el disco: el contorno del resorte tapaba el 0 y sus rayas
   for (const [c, r] of Object.entries(realces)) { const ver = senal === c; for (const m of r.mallas) m.visible = ver; }
-  SENAL?.apuntar(control && !REC.activo ? apuntes[senal] || realces[senal]?.mallas : null);
+  SENAL?.apuntar(control && !REC.activo ? apuntes[senal] || realces[senal]?.mallas : null, { lado: senal === "leer_dinamometro" ? "izquierda" : "arriba" });      // al leer entra de lado: de arriba tapaba el resorte y las rayas (aprobado por Gato el 25 dic)
   if (RES?.actual()) RES.material.uniforms.uGrosor.value = 0.0009 + 0.0005 * (0.5 + 0.5 * Math.sin(t / 260));
   uAtenuar.value = RES?.actual() && E.modo === "normal" ? 1 : 0;
   const lupa = vistaNormal === "balanza" && !REC.activo && E.modo === "normal";
@@ -1208,10 +1208,13 @@ window.__dinamometro = {
       x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
     }
     const f = SENAL?.el && !SENAL.el.hidden ? SENAL.el.getBoundingClientRect() : null;
-    const punta = f && { x: f.left + f.width / 2, y: f.bottom };
-    const flecha = punta ? punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1 : null;
+    const deLado = f && Math.abs(parseFloat(SENAL.el.style.getPropertyValue("--giro")) + 90) < 1;      // de lado, la punta es su orilla derecha, menos los 10 px que sobran en su dibujo
+    const punta = f && (deLado ? { x: f.right - 10, y: f.top + f.height / 2 } : { x: f.left + f.width / 2, y: f.bottom });
+    const flecha = !punta ? null : deLado ? punta.x >= x0 - 40 && punta.x <= x0 && punta.y >= y0 - 14 && punta.y <= y1 + 14 : punta.x >= x0 - 12 && punta.x <= x1 + 12 && punta.y >= y0 - 40 && punta.y <= y1;
     return { id: guiaActual.id, c, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
   },
+  // la orilla izquierda del tubo a la altura del disco, en pixeles de la página (0.0133 m: el radio de sus tapas en el modelo; la caja del grupo cuenta también lo que cuelga del gancho)
+  bordeTubo() { const c = indicador.getWorldPosition(new THREE.Vector3()), r = renderer.domElement.getBoundingClientRect(); c.addScaledVector(new THREE.Vector3().setFromMatrixColumn(camara.matrixWorld, 0), -0.0133 * tubo.getWorldScale(new THREE.Vector3()).x).project(camara); return Math.round(r.left + (c.x + 1) / 2 * r.width); },
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
