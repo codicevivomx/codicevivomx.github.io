@@ -147,7 +147,7 @@ Instrumento es con lo que se mide, se mira o se prueba. Un vaso o una cucharadit
 
 1. **Una frase:** cómo se llama y qué mide.
 2. **Un gesto libre,** sin respuesta correcta. Si se pasa, topa; nada se daña.
-3. **El nombre de cada parte** sale al moverla o tocarla, uno a la vez y junto a ella. Nunca todos juntos.
+3. **El nombre de cada parte** sale al moverla o tocarla, uno a la vez y junto a ella. Nunca todos juntos. Se queda lo que toma leer el nombre y su frase (375 ms por palabra), contado desde que se ve en pantalla: en un celular lento sale más tarde, pero sale.
 4. **Después, la pregunta.** El segundo instrumento se presenta igual, más corto, justo antes de usarlo.
 
 Límites: dos renglones por pantalla, unos 15 segundos, se puede saltar y no se repite a quien ya lo hizo. No adelanta la respuesta de la práctica.

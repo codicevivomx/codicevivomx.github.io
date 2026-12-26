@@ -18,12 +18,15 @@
 //   Sin «mueve», el gesto lo recibe quien ya sabe moverlo (las pesitas, en propio.js); aquí solo se señala.
 //   «lado» del nombre: "der" (si no se dice), "izq" o "arriba"; «lejos»: a cuántos px queda. Se elige para que no tape números ni otra parte.
 //   «en» de una parte puede ser un punto, dos puntos (algo largo, como una escala), o en su lugar "nodo": el nombre en el modelo.
+// Cada nombre se queda lo que toma leerlo, contado desde que se ve en pantalla con su frase, no desde que le toca: en un celular lento sale más tarde, pero sale.
 // Lo que se movió regresa solo a como estaba: la presentación nunca deja nada cambiado para la práctica.
 import { compilar } from "../condicion.js";
 import { alTocar, arrastra } from "./marca.js";
 
-const NS = "http://www.w3.org/2000/svg", CLAVE = "cv-tlamatini:conoce", NOMBRE_MS = 1500, ULTIMO_MS = 2600, SUELTA_MS = 240, REGRESA_MS = 420, CERCA_PX = 64, TOCO_PX = 8, TOCO_MS = 600;      // con ese principio, «Terminar clase» también lo borra
+const NS = "http://www.w3.org/2000/svg", CLAVE = "cv-tlamatini:conoce", APARECE_MS = 180, PALABRA_MS = 375, ULTIMO_MS = 2600, HUECO_MS = 1000, PASO_MS = 120, SUELTA_MS = 240, REGRESA_MS = 420, CERCA_PX = 64, TOCO_PX = 8, TOCO_MS = 600;      // con ese principio, «Terminar clase» también lo borra
 const f1 = (/** @type {number} */ v) => v.toFixed(1), limita = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v));
+/** lo que toma leer el nombre y su frase: 375 ms por palabra, el lado lento de lo usual en subtítulos (160 a 180 palabras por minuto), más lo que tarda en aparecer */
+const lectura = (/** @type {any} */ p) => APARECE_MS + PALABRA_MS * `${p.nombre} ${p.hace}`.trim().split(/\s+/).length;
 const leidos = () => { try { return JSON.parse(localStorage.getItem(CLAVE) || "{}") || {}; } catch { return {}; } };
 
 export const conPresenta = () => (/** @type {any} */ P) => {
@@ -35,7 +38,8 @@ export const conPresenta = () => (/** @type {any} */ P) => {
   for (const x of [svg, zona, letrero]) app.insertBefore(x, antes);
   boton.type = "button"; boton.className = "pz-conoce-boton"; boton.textContent = "Conocer"; boton.hidden = true; P.$("barra")?.append(boton);
   /** @type {any} */ let X = null, foto = null, regresa = null, nombre = null, tocado = null;
-  let cola = /** @type {any[]} */ ([]), salieron = new Set(), movio = false, hecho = false, tomado = false, topo = false, visita = false, desde = 0, topaHasta = 0, ultimo = "", escrito = "", dicho = "";
+  let cola = /** @type {any[]} */ ([]), salieron = new Set(), movio = false, hecho = false, tomado = false, topo = false, visita = false, topando = false, ultimo = "", escrito = "", dicho = "";
+  /** cuánto lleva a la vista lo que se está leyendo; frase: lo último que se escribió en el panel */ let ojo = { que: /** @type {any} */ (null), cuadros: 0, ms: 0 }, frase = /** @type {any} */ (null), cuando = 0, mostro = /** @type {{ nombre: string, cuadros: number, ms: number, pide: number }[]} */ ([]);
   const T = () => P.motores.Tlamatini, TL = () => P.motores.Tlahcuilo, e = () => parseFloat(getComputedStyle(app).getPropertyValue("--e")) || 1, quieto = () => document.documentElement.dataset.movimientoReducido === "si" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sabe = (/** @type {string} */ id) => pide === "0" || vistos.has(id) || (pide !== "1" && !!leidos()[id]);
   const momento = (/** @type {string} */ que, /** @type {number} */ fuerza) => { if (que) P.momento({ que, donde: X?.id, fuerza }); };
@@ -49,13 +53,21 @@ export const conPresenta = () => (/** @type {any} */ P) => {
   const lejos = (/** @type {any} */ p, /** @type {number} */ x, /** @type {number} */ y) => {      // a qué distancia del dedo queda una parte
     const q = en(p); if (!q) return Infinity; const [a, b = a] = q[2] || [q], dx = b[0] - a[0], dy = b[1] - a[1], k = limita(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(a[0] + dx * k - x, a[1] + dy * k - y);
   };
-  function nombrar(/** @type {any} */ p) { nombre = p; desde = performance.now(); if (p) { salieron.add(p); cola = cola.filter((x) => x !== p); } }
+  function nombrar(/** @type {any} */ p) {
+    if (nombre && ojo.que === nombre) mostro.push({ nombre: nombre.nombre, cuadros: ojo.cuadros, ms: Math.round(ojo.ms), pide: lectura(nombre) }); ojo = { que: null, cuadros: 0, ms: 0 }; nombre = p; if (p) { salieron.add(p); cola = cola.filter((x) => x !== p); }
+  }
+  /** cuenta solo mientras se ve: el nombre (o el tope) y su frase, los dos ya dibujados. El primer cuadro no cuenta, porque a un celular lento le toma ese rato pintarlo */
+  function mirar(/** @type {boolean} */ seVe, /** @type {number} */ t) {
+    const que = topando ? X.gesto.topa : nombre; if (que !== ojo.que) ojo = { que, cuadros: 0, ms: 0 };
+    if (!que || !seVe || frase !== que) ojo.cuadros = 0; else if (ojo.cuadros++ > 1) ojo.ms += Math.min(HUECO_MS, t - cuando);
+    cuando = t;
+  }
 
   /** lo que se movió regresa suave a su lugar */
   function regresar(/** @type {Record<string, any>} */ a, /** @type {number} */ ms) {
     const de = Object.fromEntries(Object.keys(a).map((k) => [k, P.E[k]])); regresa = null;
     if (quieto()) { for (const [k, v] of Object.entries(a)) P.poner(k, v, "reinicio"); return; }
-    for (const [k, v] of Object.entries(a)) if (typeof v !== "number") P.poner(k, v, "reinicio"); regresa = { a, de, ms, t: 0 };
+    for (const [k, v] of Object.entries(a)) if (typeof v !== "number") P.poner(k, v, "reinicio"); regresa = { a, de, ms, t: 0, vio: false };
   }
   const suelta = () => { const G = X?.gesto; if (!tomado || !G) return; tomado = false; momento(G.suelta, limita(P.E[G.mueve] / G.max, 0.1, 1)); regresar({ [G.mueve]: foto[G.mueve] }, SUELTA_MS); };
   arrastra(zona, {
@@ -82,7 +94,7 @@ export const conPresenta = () => (/** @type {any} */ P) => {
   alTocar(boton, () => { if (!X && INST[ultimo]) { visita = true; T().conoce(ultimo); } });
   addEventListener("cv-amatl-vacio", () => { vistos.clear(); });            // «Terminar clase»: quien sigue no lo ha visto
 
-  function dibujar() {
+  function dibujar(/** @type {number} */ t) {
     let h = ""; const E = e(), listo = X && !TL().viajando, G = X?.gesto, g = listo && G ? en(G) : null;
     if (zona.hidden === !!(g && G.mueve)) zona.hidden = !(g && G.mueve);
     if (g && G.mueve) {
@@ -105,10 +117,12 @@ export const conPresenta = () => (/** @type {any} */ P) => {
     }
     if (!!letrero.dataset.ver !== !!q) { if (q) letrero.dataset.ver = "si"; else delete letrero.dataset.ver; }
     if (h !== escrito) { escrito = h; svg.innerHTML = h; }
+    if (X) mirar(topando ? listo : !!q, t);
   }
 
   return {
     nombre: "presenta", INST, get id() { return X?.id || ""; }, get hecho() { return hecho; }, get parte() { return nombre?.nombre || ""; }, get salieron() { return [...salieron].map((/** @type {any} */ p) => p.nombre); }, en,
+    /** los nombres que ya se leyeron: cuántos cuadros y cuánto tiempo se vieron, y cuánto pedía cada uno (pruebas) */ get mostro() { return mostro; }, /** ¿lo que toca leer ya se ve? */ get seVe() { return ojo.cuadros > 1; },
     /** ¿este paso usa algo que todavía no conoce? Lo pregunta kit/pieza/practica.js antes de entrar */
     antes: (/** @type {any} */ v) => (v.usa && INST[v.usa] && X?.id !== v.usa && !sabe(v.usa) ? v.usa : null),
     conectar() { const x = P.datos.guia?.[0]?.usa; if (INST[x] && !sabe(x)) P.$("titulo").textContent = INST[x].titulo; },      // mientras carga, ya dice lo que va a decir
@@ -118,25 +132,28 @@ export const conPresenta = () => (/** @type {any} */ P) => {
         if (Object.keys(cambio).length) regresar(cambio, REGRESA_MS); visita = false;
       }
       X = v.presenta ? INST[v.presenta] : null; if (v.usa || X) ultimo = v.usa || X.id;
-      nombre = null; cola = []; salieron = new Set(); movio = hecho = tomado = topo = false; topaHasta = 0; if (X) { if (regresa) { for (const [k, x] of Object.entries(regresa.a)) P.poner(k, x, "reinicio"); regresa = null; } foto = { ...P.E }; }
+      nombre = null; cola = []; salieron = new Set(); movio = hecho = tomado = topo = topando = false; ojo = { que: null, cuadros: 0, ms: 0 }; mostro = []; if (X) { if (regresa) { for (const [k, x] of Object.entries(regresa.a)) P.poner(k, x, "reinicio"); regresa = null; } foto = { ...P.E }; }
       boton.hidden = !!X || !INST[ultimo] || !!v.lee;                       // al leer la escala no sale: taparía números
       if (X) app.dataset.conoce = visita ? "hecho" : "libre"; else delete app.dataset.conoce;
     },
-    dice(/** @type {any} */ v) { if (!X || !v.presenta) return null; return { titulo: X.titulo, texto: performance.now() < topaHasta ? X.gesto.topa.dice : nombre ? nombre.hace : X.texto, boton: visita ? "Regresar" : hecho ? "Seguir" : "Saltar" }; },
+    dice(/** @type {any} */ v) { if (!X || !v.presenta) return null; frase = topando ? X.gesto.topa : nombre; return { titulo: X.titulo, texto: topando ? X.gesto.topa.dice : nombre ? nombre.hace : X.texto, boton: visita ? "Regresar" : hecho ? "Seguir" : "Saltar" }; },
     /** saltarla cuenta solo por hoy; haberla hecho se recuerda en este aparato */
     boton(/** @type {any} */ v) { if (v.presenta) { vistos.add(v.presenta); if (hecho) try { localStorage.setItem(CLAVE, JSON.stringify({ ...leidos(), [v.presenta]: 1 })); } catch { /* sin almacenamiento: vale hasta recargar */ } } return false; },
     paso(/** @type {number} */ ms) {
-      if (!regresa) return; regresa.t += ms; const k = Math.min(1, regresa.t / regresa.ms), u = regresa.ms === SUELTA_MS ? k * k : k * k * (3 - 2 * k), { a, de } = regresa; if (k >= 1) regresa = null;
+      if (!regresa) return; if (regresa.vio) regresa.t += Math.min(PASO_MS, ms); regresa.vio = true;      // el primer cuadro lo deja donde lo soltó: así un jalón rápido en un celular lento también cuenta, y el regreso se ve
+       const k = Math.min(1, regresa.t / regresa.ms), u = regresa.ms === SUELTA_MS ? k * k : k * k * (3 - 2 * k), { a, de } = regresa; if (k >= 1) regresa = null;
       for (const [x, v] of Object.entries(a)) if (typeof v === "number") P.poner(x, k >= 1 ? v : de[x] + (v - de[x]) * u, "reinicio");
     },
     evaluar(/** @type {any} */ s) {
-      if (!X) return; const t = performance.now(); movio ||= Object.keys(foto).some((k) => P.E[k] !== foto[k]); if (!movio) return;
+      if (!X) return; movio ||= Object.keys(foto).some((k) => P.E[k] !== foto[k]); if (!movio) return;
       if (!hecho && X.hecho?.(s)) { hecho = true; app.dataset.conoce = "hecho"; }
-      if (tomado && !topo && X.topa?.(s)) { topo = true; topaHasta = t + ULTIMO_MS; momento(X.gesto.topa.momento, 0.9); }
+      if (tomado && !topo && X.topa?.(s)) { topo = topando = true; momento(X.gesto.topa.momento, 0.9); }
+      if (topando && ojo.que === X.gesto.topa && ojo.ms >= ULTIMO_MS) topando = false;
       for (const p of X.partes) if (!salieron.has(p) && !cola.includes(p) && p.f?.(s)) cola.push(p);
-      if (cola.length && (!nombre || t - desde > NOMBRE_MS)) nombrar(cola[0]); else if (nombre && !cola.length && !tomado && t - desde > ULTIMO_MS) nombrar(null);
+      const ms = nombre && ojo.que === nombre ? ojo.ms : 0;
+      if (cola.length && (!nombre || ms >= lectura(nombre))) nombrar(cola[0]); else if (nombre && !cola.length && !tomado && ms >= Math.max(ULTIMO_MS, lectura(nombre))) nombrar(null);
     },
-    dibujar,
+    dibujar, pausa() { ojo.cuadros = 0; },
     revisar: () => [...problemas, ...(Object.keys(INST).length && !TL()?.px ? ["presentar: hace falta el dibujo (Tlahcuilo) para señalar las partes"] : [])],
   };
 };
