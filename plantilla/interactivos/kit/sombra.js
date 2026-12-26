@@ -30,7 +30,7 @@ void main() {                       // 5 × 5 a paso de 1.5 texeles (con filtro 
   gl_FragColor = vec4(vec3(s / n), 1.0);
 }`;
 
-/** @param {{ sol: any, caja: any, fuerza?: number, tam?: number }} op sol: hacia el sol, en el mundo · caja: lo que proyecta (Box3 del mundo); su piso es la mesa */
+/** @param {{ sol: any, caja: any, piso?: number, fuerza?: number, tam?: number }} op sol: hacia el sol, en el mundo · caja: lo que proyecta (Box3 del mundo) · piso: altura de la mesa; sin él, lo más bajo de la caja */
 export function crearSombra(op) {
   const tam = op.tam ?? 256, sol = op.sol.clone().normalize(), caja = op.caja;
   const centro = caja.getCenter(new THREE.Vector3()), radio = caja.getSize(new THREE.Vector3()).length() / 2;
@@ -40,7 +40,7 @@ export function crearSombra(op) {
   const uSol = new THREE.Matrix4().multiplyMatrices(camSol.projectionMatrix, camSol.matrixWorldInverse);
   // el plano: la huella de la caja más lo que la sombra se alarga (alto × lo tendido del sol) y un margen para la orilla suave
   const largo = (caja.max.y - caja.min.y) * Math.hypot(sol.x, sol.z) / Math.max(sol.y, 0.2) + radio * 0.1;
-  const x0 = caja.min.x - largo, x1 = caja.max.x + largo, z0 = caja.min.z - largo, z1 = caja.max.z + largo, y = caja.min.y;
+  const x0 = caja.min.x - largo, x1 = caja.max.x + largo, z0 = caja.min.z - largo, z1 = caja.max.z + largo, y = op.piso ?? caja.min.y;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute([x0, y, z0, x0, y, z1, x1, y, z1, x1, y, z0], 3));
   geo.setIndex([0, 1, 2, 0, 2, 3]);

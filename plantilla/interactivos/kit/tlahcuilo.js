@@ -76,7 +76,7 @@ export function armarEsqueleto(/** @type {Manifiesto} */ manifiesto) {
 /**
  * @param {{ manifiesto: Manifiesto, renderer: any, escena: any, camara: any, calidad: any, leer: (datos: ArrayBuffer) => Promise<any>,
  *   base?: string, previo?: Record<string, Promise<ArrayBuffer>>, ocupado?: () => boolean, grosor?: (malla: any, nodo: string) => number, calca?: (malla: any, nodo: string) => boolean,
- *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean, sol?: any, rayasFinas?: boolean, pedirCuadro?: () => void,
+ *   cuerpoDe?: (malla: any) => any, sinJuntar?: (malla: any) => boolean, juntar?: boolean, sol?: any, piso?: number, rayasFinas?: boolean, pedirCuadro?: () => void,
  *   alArmar?: (V: any) => void, alVestir?: (V: any) => void, alCambiar?: (nivel: string, V: any, antes: string | null) => void,
  *   traer?: (url: string) => Promise<ArrayBuffer>, nav?: any, almacen?: any, ahora?: () => number }} op
  */
@@ -298,7 +298,7 @@ export function crearTlahcuilo(op) {
       if (!sombraMesa && V.mallas.length) {
         raiz.updateMatrixWorld(true);
         const caja = new THREE.Box3(); for (const o of V.mallas) caja.expandByObject(o);
-        sombraMesa = crearSombra({ sol: op.sol, caja }); escena.add(sombraMesa.malla);
+        sombraMesa = crearSombra({ sol: op.sol, caja, piso: op.piso }); escena.add(sombraMesa.malla);
       }
       sombraPendiente = true;
     }

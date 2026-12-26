@@ -10,6 +10,7 @@ const CUERPO = "F1F4F9", CANTO = "FBFCFE";
 const PINTURAS = [
   [/^crema_toon$/, { hex: CUERPO, sombra: SUAVE }], [/^crema_gastado$/, { hex: CANTO, sombra: SUAVE }],
   [/(^|_)(arena_toon|gris_cuerpo)$/, { hex: CUERPO, sombra: MARCADA }], [/(^|_)(arena|gris_cuerpo)_gastado$/, { hex: CANTO, sombra: MARCADA }],
+  [/^placa_blanca$/, { hex: "F2F4F8", sombra: SUAVE }],      // la placa del estereoscopio
   [/^etiqueta_aceite$/, { hex: CANTO, sombra: SUAVE }],
   [/^(esmerilado|muestra_porcelana)$/, { hex: "EEF2F7", sombra: SUAVE }],      // la etiqueta de la laminilla y el crisol de la balanza
   [/^grabado_marca$/, { hex: "2A3242", plano: true }],
