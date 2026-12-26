@@ -1,8 +1,20 @@
 # Relevo · carril E
 
-Carpeta `biblioteca-e`, puerto 8005. Al día: 25 dic 2026, 21:30.
+Carpeta `biblioteca-e`, puerto 8005. Al día: 26 dic 2026.
 
-## Encargo vigente (25 dic, noche, mensajes de Gato)
+## Encargo vigente (26 dic, mensaje de Gato): gana sobre lo de abajo
+
+**En la nube, en verde:** probar-mide (`76e7349e`, a 360, 433 y 1920), probar-escribe (`eec95bdb`), termómetro guia-pc (`c54ae605`, 17 de 17) y pH (360: 38 de 38; 412: 40 de 40). D ya puede unir termómetro, pH y escribe. Falta ver en la PC el reposo del termómetro.
+**Las guías** están en `Documents/amoxtli-reunion`: guia-direccion-de-arte.md, guia-diseno-codigo.md y sistema-de-diseno-escenas-claras.md.
+
+1. Esperar la interfaz 1.2.0 de F. Mientras, cada paso de la probeta declara qué hay que mirar. **Hecho, sin ver en Chrome:** `mira_bien` en los 20 pasos y `protegidas()` en `dibujo.js`. Commit `8a17f2a3`, solo en `node_modules/.wt-mide`: no se sube todavía, porque Gato pidió un solo commit. Al terminar el punto 2, juntarlo con `git commit --amend`.
+2. Con la 1.2.0: el ojo de vidrio (no cambia el que aprobó Gato), el asa de la liga y los botones en su lugar, y Regresar. Nada tapa la escala ni el nivel. La línea del ojo llega a la orilla del tubo; hoy llega al centro (`path.mira`).
+3. Prueba del lugar en 360, 433, PC y proyector, con `revisaLugar({ protegidas: __pieza.motores.Tlahcuilo.protegidas(), e })`. Un solo commit y avisar a D, que la une una vez.
+4. Actualizar la página privada para que Gato la juegue y diga si entra al catálogo.
+
+Los seis sonidos calculados los pone A del 4 al 10 de enero; pedirá cambios chicos y hay que acordarlos. Solo ramas propias, con [skip ci].
+
+## Encargo anterior (25 dic, noche, mensajes de Gato)
 
 1. Que probeta, pH y termómetro respondan sin retraso al dedo y sin nada escondido trabajando. **Hecho y visto en Chrome; Gato no lo ha jugado:** a 433 con el procesador ×4, todo lo medido responde en menos de 100 ms (`kit-instrumentos/fuentes/probar-dedo.mjs`). Guíame completo a 1366: pH 38 de 38, termómetro 33 de 33. Falta un celular real.
    En la probeta van dos commits: la flecha que se queda quieta, y aparte `hilos.js` (la piedra más pegada al dedo). El segundo no se une hasta que Gato lo juegue: cambia el peso que aprobó.
@@ -20,7 +32,7 @@ Carpeta `biblioteca-e`, puerto 8005. Al día: 25 dic 2026, 21:30.
    De D: la llamada en `kit/pieza/practica.js` (no el de la probeta), `respondio_<id>`, `escrito_<id>` y la revisión de los datos. No se conecta a ninguna pieza: el primer uso es la práctica de G. Al tenerlo, pasarle el commit.
 5. **Probeta, aprobado por Gato (25 dic):** «Mide 37 mL» y «Ponte a prueba» con 3 retos, en `piezas/probeta-mide` (copia en `node_modules/.wt-mide`). Gato la juega antes del cambio en el catálogo.
    Solo anotados, no se construyen: Conocer, uso libre y los demás errores con consecuencia.
-6. **Guía de diseño, aprobada completa por Gato:** claude/guia-direccion-de-arte.md y claude/guia-diseno-codigo.md. No están en el repositorio ni en la carpeta de la reunión (busqué el 25 dic, 23:10): pedir dónde.
+6. **Guía de diseño, aprobada completa por Gato:** claude/guia-direccion-de-arte.md y claude/guia-diseno-codigo.md. Ya están en `Documents/amoxtli-reunion`.
    Cuando F suba plantilla/interfaz 1.2.0, en la probeta: el ojo, el asa de la liga y las flechas pasan a ser los ayudantes de F; los botones, con nuestro vidrio; y se agrega Regresar. No dibujar ayudantes propios.
    El coordinador corre las pruebas en la nube: no pedir turno en la PC para esto.
 7. **Estado al 25 dic, 23:15:** la probeta (sin «Mide 37 mL» ni la piedra) está unida en integracion/ronda-4, f6b77770. «Mide 37 mL», en piezas/probeta-mide, espera a que Gato la juegue; no se une.
