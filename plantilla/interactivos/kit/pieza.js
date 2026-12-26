@@ -21,7 +21,7 @@ import { leerDatos } from "./datos.js";
 import { compilar } from "./condicion.js";
 import { llenar } from "./pieza/datos.js";
 
-const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "marca", "lectura", "minijuegos", "propio"];
+const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "presenta", "marca", "lectura", "minijuegos", "propio"];
 const LATE_MS = 8000;      // lo que late una señal después del último toque o cambio
 
 /** @param {{ id: string, datos: any, motores?: ((P: any) => any)[] }} o */

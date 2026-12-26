@@ -14,7 +14,7 @@ const hasta = async (c, ms, que) => { const t0 = Date.now(); while (Date.now() -
 const L = "__pieza.motores.Tlahcuilo.DETALLES[0]", TL = "__pieza.motores.Tlahcuilo", G = "Math.abs(__pieza.estado().aguja_grados)";
 /** la práctica, en el paso de equilibrar con el latón en el platillo; se queda ahí aunque ya esté en equilibrio */
 async function balanza(ancho, alto, movil, nivel) {
-  await A.abrir(`interactivos/dinamometro-molde/index.html?calidad=${nivel}`, { ancho, alto, movil, dpr: movil ? 2 : 1, listo: "!!(window.__pieza && __pieza.abierta)" });
+  await A.abrir(`interactivos/dinamometro-molde/index.html?calidad=${nivel}&conoce=0`, { ancho, alto, movil, dpr: movil ? 2 : 1, listo: "!!(window.__pieza && __pieza.abierta)" });
   await A.evalua(`(() => { window.__d = 0; for (const G of [WebGL2RenderingContext]) for (const k of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) { const f = G.prototype[k]; G.prototype[k] = function (...a) { window.__d++; return f.apply(this, a); }; } })()`);
   await A.evalua(`(__pieza.motores.propio.pon("laton", "platillo"), __pieza.motores.Tlamatini.irA("equilibra"), __pieza.motores.Tlamatini.v.f = null, 1)`);
   await hasta(`!${TL}.viajando && ${TL}.TLA.nivel === "${nivel}" && !${TL}.TLA.cambiando`, 45000, "la balanza en " + nivel);

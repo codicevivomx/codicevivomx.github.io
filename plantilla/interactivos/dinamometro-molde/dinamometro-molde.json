@@ -35,6 +35,14 @@
       "max": 1200
     },
     {
+      "id": "jalon_N",
+      "nombre": "cuánto jalas del gancho",
+      "unidad": "N",
+      "inicial": 0,
+      "min": 0,
+      "max": 6
+    },
+    {
       "id": "masa_platillo_g",
       "inicial": 0,
       "min": 0,
@@ -389,6 +397,45 @@
           0
         ],
         "angulo": 8
+      },
+      "conoce_dinamometro": {
+        "caja": [
+          [
+            -0.145,
+            0.088,
+            -0.013
+          ],
+          [
+            -0.055,
+            0.44,
+            0.013
+          ]
+        ],
+        "hacia": [
+          0,
+          0.01,
+          1
+        ],
+        "angulo": 8
+      },
+      "conoce_balanza": {
+        "caja": [
+          [
+            0.06,
+            0,
+            -0.262
+          ],
+          [
+            0.14,
+            0.19,
+            0.165
+          ]
+        ],
+        "hacia": [
+          1,
+          0.42,
+          0.1
+        ]
       }
     },
     "mueve": [
@@ -498,6 +545,169 @@
       "radio": 0.03
     }
   },
+  "instrumentos": [
+    {
+      "id": "dinamometro",
+      "titulo": "Este es un dinamómetro",
+      "texto": "Mide con qué fuerza lo jalas.",
+      "vista": "conoce_dinamometro",
+      "gesto": {
+        "palabra": "Jala",
+        "en": [
+          -0.1,
+          0.219,
+          0
+        ],
+        "sigue": {
+          "con": "disco_N",
+          "metros": [
+            0,
+            -0.02,
+            0
+          ]
+        },
+        "hacia": [
+          0,
+          -1,
+          0
+        ],
+        "mueve": "jalon_N",
+        "max": 6,
+        "hecho": "jalon_N > 1.2",
+        "toma": "jala",
+        "suelta": "suelta",
+        "topa": {
+          "si": "disco_topa > 0.5",
+          "momento": "topa",
+          "dice": "¡Topó! Hasta aquí mide."
+        }
+      },
+      "partes": [
+        {
+          "nombre": "Gancho",
+          "hace": "De aquí se jala o se cuelga.",
+          "sale": "jalon_N > 0.05",
+          "en": [
+            -0.092,
+            0.219,
+            0
+          ],
+          "sigue": {
+            "con": "disco_N",
+            "metros": [
+              0,
+              -0.02,
+              0
+            ]
+          },
+          "lejos": 44
+        },
+        {
+          "nombre": "Resorte",
+          "hace": "Más fuerza, más se estira.",
+          "sale": "jalon_N > 0.6",
+          "en": [
+            [
+              -0.0925,
+              0.418,
+              0
+            ],
+            [
+              -0.0925,
+              0.38,
+              0
+            ]
+          ],
+          "sigue": {
+            "con": "disco_N",
+            "metros": [
+              0,
+              -0.01,
+              0
+            ]
+          }
+        },
+        {
+          "nombre": "Disco",
+          "hace": "Baja y señala el número.",
+          "sale": "jalon_N > 0.9",
+          "en": [
+            -0.0875,
+            0.3736,
+            0
+          ],
+          "sigue": {
+            "con": "disco_N",
+            "metros": [
+              0,
+              -0.02,
+              0
+            ]
+          }
+        },
+        {
+          "nombre": "Escala",
+          "hace": "Dice la fuerza, en newtons.",
+          "sale": "jalon_N > 1.2",
+          "en": [
+            [
+              -0.1125,
+              0.3436,
+              0
+            ],
+            [
+              -0.1125,
+              0.2636,
+              0
+            ]
+          ],
+          "lado": "izq",
+          "lejos": 66
+        }
+      ]
+    },
+    {
+      "id": "balanza",
+      "titulo": "Esta es una balanza",
+      "texto": "Mide la masa, en gramos.",
+      "vista": "conoce_balanza",
+      "paso": {
+        "pesitas": true
+      },
+      "gesto": {
+        "palabra": "Desliza",
+        "en": [
+          0.1,
+          0.116,
+          -0.02
+        ],
+        "hacia": [
+          0,
+          0,
+          -1
+        ],
+        "hecho": "abs(aguja_grados) > 0.3"
+      },
+      "partes": [
+        {
+          "nombre": "Pesitas",
+          "hace": "Muévelas y mira la aguja.",
+          "sale": "abs(aguja_grados) > 0.05",
+          "nodo": "balanza_jinete_500g",
+          "lejos": 32,
+          "lado": "arriba"
+        },
+        {
+          "nombre": "Platillo",
+          "hace": "Aquí va lo que quieres medir.",
+          "sale": "abs(aguja_grados) > 0.3",
+          "nodo": "balanza_platillo",
+          "lejos": 34,
+          "lado": "arriba"
+        }
+      ]
+    }
+  ],
   "mesa": {
     "cosas": [
       {
@@ -516,7 +726,8 @@
         "cosa": "dina",
         "pon": {
           "colgado_g": "masa_colgado_g",
-          "cero_mm": "cero_mm"
+          "cero_mm": "cero_mm",
+          "jalon_N": "jalon_N"
         }
       },
       {
@@ -551,6 +762,14 @@
     "topa": {
       "suena": "resorte.tope",
       "vibra": 35
+    },
+    "jala": {
+      "suena": "objeto.cuelga",
+      "vibra": 10
+    },
+    "suelta": {
+      "suena": "objeto.cuelga",
+      "vibra": 14
     }
   },
   "sonidos": {
@@ -573,6 +792,7 @@
   "guia": [
     {
       "id": "pregunta",
+      "usa": "dinamometro",
       "titulo": "Miden lo mismo. ¿Pesan lo mismo?",
       "texto": "Uno es de aluminio y el otro de latón. Mídelos con el dinamómetro.",
       "vista": "colgar",
@@ -580,6 +800,7 @@
     },
     {
       "id": "cero",
+      "usa": "dinamometro",
       "titulo": "¿El disco rojo está en el 0?",
       "texto": "Si no, gira la tuerca negra de arriba.",
       "vista": "cero",
@@ -588,6 +809,7 @@
     },
     {
       "id": "cuelga_aluminio",
+      "usa": "dinamometro",
       "titulo": "Cuelga el aluminio",
       "texto": "Llévalo hasta el gancho.",
       "vista": "colgar",
@@ -622,6 +844,7 @@
     },
     {
       "id": "lee_aluminio",
+      "usa": "dinamometro",
       "titulo": "¿Cuánto marca?",
       "texto": "Mira el centro del disco rojo y pon aquí su número.",
       "vista": "cerca",
@@ -644,6 +867,7 @@
     },
     {
       "id": "cuelga_laton",
+      "usa": "dinamometro",
       "titulo": "Ahora cuelga el latón",
       "texto": "Es el cilindro dorado.",
       "vista": "colgar",
@@ -679,6 +903,7 @@
     },
     {
       "id": "lee_laton",
+      "usa": "dinamometro",
       "titulo": "¿Cuánto marca?",
       "texto": "Mira el centro del disco rojo y pon aquí su número.",
       "vista": "cerca",
@@ -695,6 +920,7 @@
     },
     {
       "id": "al_platillo",
+      "usa": "balanza",
       "titulo": "Pásalo a la balanza",
       "texto": "Lleva el latón al platillo.",
       "vista": "mesa",
@@ -707,6 +933,7 @@
     },
     {
       "id": "equilibra",
+      "usa": "balanza",
       "titulo": "Equilibra la balanza",
       "texto": "Desliza las pesitas hasta que la aguja quede en el centro.",
       "vista": "balanza",
@@ -737,6 +964,7 @@
     },
     {
       "id": "lee_masa",
+      "usa": "balanza",
       "titulo": "¿Cuánto marca la pesita fina?",
       "texto": "La flecha señala su número. Cada rayita vale 0.1 g.",
       "vista": "fina",
@@ -780,6 +1008,7 @@
         "marca_ayuda": "Arrástrala, o toca la escala donde creas que llegará.",
         "porque": "Ocupan el mismo espacio, pero el latón tiene más masa. Se dice que es más denso.",
         "predice": {
+          "usa": "dinamometro",
           "titulo": "¿Hasta dónde bajará el latón?",
           "texto": "El aluminio marcó {peso_aluminio:1} N. El latón es del mismo tamaño. Deja aquí tu marca.",
           "vista": "escala"
@@ -826,6 +1055,7 @@
           }
         ],
         "predice": {
+          "usa": "balanza",
           "titulo": "¿Cuánta masa tendrá?",
           "texto": "La balanza compara con sus pesitas. El aluminio tiene 66 g.",
           "vista": "mesa"
@@ -1014,6 +1244,7 @@
   "desvios": [
     {
       "id": "quita_aluminio",
+      "usa": "dinamometro",
       "titulo": "Regrésalo a la mesa",
       "texto": "Y fíjate en el disco rojo.",
       "vista": "colgar",
@@ -1027,6 +1258,7 @@
     },
     {
       "id": "descubre_cero",
+      "usa": "dinamometro",
       "titulo": "No cuelga nada. ¿Y el disco?",
       "texto": "Lo que ya marcaba se sumó a tu lectura. Gira la tuerca hasta el 0 y mide otra vez.",
       "textos": [
@@ -1048,6 +1280,7 @@
     },
     {
       "id": "quita_pesa",
+      "usa": "dinamometro",
       "titulo": "¡Se pasó de 5 N!",
       "texto": "El disco topó abajo: aquí ya no se puede leer. Quita la pesa.",
       "vista": "colgar",
@@ -1061,6 +1294,7 @@
     },
     {
       "id": "arregla_cero",
+      "usa": "dinamometro",
       "titulo": "Ya no regresa al 0",
       "texto": "El resorte se quedó un poco estirado. Gira la tuerca hasta el 0.",
       "textos": [

@@ -12,6 +12,7 @@
 // Agrega al estado: «hecho_<paso>» y, ya comparada una predicción con marca, «salio_<id>», «lejos_<id>» (qué tan lejos quedó, redondeado a
 //   «cada») y «arriba_<id>». Con opciones, «acerto_<id>».
 // Leer la escala en un paso: "lee" (kit/pieza/lectura.js).
+// "usa": el instrumento que pide el paso. Si no se ha presentado, su presentación entra sola antes (kit/pieza/presenta.js) y regresa aquí.
 //
 // "desvios": pasos que solo salen si algo pasó (no puso el cero, colgó de más). No cuentan en el camino de todos. Se llega a uno desde un paso:
 //   "desvia": [{ "si": "colgado == pesa y topa", "ve_a": "quita_pesa", "reposo_ms": 1500 }]      mientras se está en ese paso
@@ -44,9 +45,10 @@ export const conPractica = () => (/** @type {any} */ P) => {
     return { motor: x, id: x.id, p, v: { ...lee(p[x.tlamatini] || {}, x.id), marca: x.tlamatini === "predice" ? p.marca : undefined, opciones: x.tlamatini === "predice" ? p.opciones?.map((/** @type {any} */ o) => o.texto) : undefined } };
   });
   const GUIADOS = LISTA.length; for (const d of D.desvios || []) LISTA.push({ motor: { id: d.id }, id: d.id, p: null, v: lee(d, d.id) });
+  for (const d of D.instrumentos || []) LISTA.push({ motor: { id: `conoce_${d.id}` }, id: `conoce_${d.id}`, p: null, v: { ...lee({}, d.id), ...d.paso, presenta: d.id, titulo: d.titulo, texto: d.texto, vista: d.vista, boton: "Seguir", ve_a: "regresa" } });
   const FORMULA = Object.fromEntries(PR.filter((/** @type {any} */ p) => p.marca).map((/** @type {any} */ p) => [p.id, entiende(p.resultado, `predicción ${p.id}`)]));
 
-  let i = 0, desde = 0, dicho = "", huboCalma = false, guardado = false, reloj = 0, vista = "", vuelve = 0;
+  let i = 0, desde = 0, dicho = "", huboCalma = false, guardado = false, reloj = 0, vista = "", vuelve = 0, deDonde = 0, aMedias = false;
   const actual = () => LISTA[i], pon = (/** @type {any} */ o) => { for (const [k, v] of Object.entries(o || {})) P.poner(k, v); };
 
   function escribir(/** @type {any} */ s) {
@@ -63,18 +65,23 @@ export const conPractica = () => (/** @type {any} */ P) => {
     const o = actual().v.opciones || []; caja.hidden = !o.length;
     caja.replaceChildren(...o.map((/** @type {string} */ t) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; alTocar(b, () => responder(t)); return b; }));
   }
-  function entra(/** @type {number} */ n) {
+  /** ya: regresa a un paso que dejó a medias; nada de lo que hizo se mueve ni se vuelve a comparar */
+  function entra(/** @type {number} */ n, ya = false) {
+    const nuevo = pregunta("antes", LISTA[n].v); if (nuevo) { conoce(nuevo, n, ya); return; }      // primero se presenta lo que va a usar
     i = n; desde = 0; const { v, motor, p } = actual(); for (const x of v.desvia) x.desde = 0;
-    pon(v.al_empezar); avisar("alEntrar", v, actual().id);
-    if (motor.tlamatini === "compara") {                                  // se compara aquí y una sola vez: lo que se mueva después ya no cambia lo que pasó
+    if (!ya) pon(v.al_empezar); avisar("alEntrar", v, actual().id);
+    if (motor.tlamatini === "compara" && !ya) {                                  // se compara aquí y una sola vez: lo que se mueva después ya no cambia lo que pasó
       const s = P.estado(); motor.hecho(s);
       if (p.marca) { const cada = p.cada || 1, r = +FORMULA[p.id]?.(s); salio[`salio_${p.id}`] = r; salio[`lejos_${p.id}`] = Math.abs(redondo(r, cada) - redondo(s[p.marca], cada)); salio[`arriba_${p.id}`] = redondo(s[p.marca], cada) > redondo(r, cada); }
       else salio[`acerto_${p.id}`] = T.resultado(p.id)?.coincide === true;
     }
     opciones(); escribir(P.estado()); avisar("alPaso", v, actual().id);
   }
+  /** la presentación de un instrumento; al terminar regresa a donde estaba @param {string} id @param {number} [regreso] */
+  function conoce(id, regreso = i, ya = true) { const n = LISTA.findIndex((x) => x.v.presenta === id); if (n < 0) return; deDonde = regreso; aMedias = ya; entra(n); }
   /** a otro paso por su nombre. Hacia atrás en la guía: lo de ahí en adelante se vuelve a hacer @param {string} id */
   function irA(id) {
+    if (actual().v.presenta && id === "regresa") { entra(deDonde, aMedias); return; }
     if (i < GUIADOS) vuelve = i;
     const n = id === "regresa" ? vuelve : LISTA.findIndex((x) => x.id === id); if (n < 0) return;
     if (n < GUIADOS && id !== "regresa") for (const x of LISTA.slice(n, GUIADOS)) hechos.delete(x.id);
@@ -110,7 +117,7 @@ export const conPractica = () => (/** @type {any} */ P) => {
   }).observe(nota, { childList: true });
 
   return {
-    nombre: "Tlamatini", T, LISTA, GUIADOS, responder, sigue, irA, guardar, otraVez,
+    nombre: "Tlamatini", T, LISTA, GUIADOS, responder, sigue, irA, conoce, guardar, otraVez,
     get v() { return actual().v; }, get id() { return actual().id; }, /** desde dónde se mira (cuerpo.vistas) */ get vista() { return vista; }, get prediccion() { return actual().p; },
     pasoActual: () => actual().v.titulo, pasoId: () => actual().id, urge: () => true,
     /** una ayuda corta en el lugar del texto; el siguiente cambio del paso la quita @param {string} t */
@@ -128,6 +135,6 @@ export const conPractica = () => (/** @type {any} */ P) => {
       desde ||= t; if (t - desde >= (v.reposo_ms || 0)) sigue();
     },
     abre() { app.dataset.listo = "si"; entra(0); },
-    revisar: () => [...problemas, ...T.faltan, ...T.sinEntender].map((x) => `Tlamatini: ${x}`),
+    revisar: () => [...problemas, ...(D.instrumentos?.length && !P.motores.presenta ? ["hay \"instrumentos\" y falta conPresenta()"] : []), ...T.faltan, ...T.sinEntender].map((x) => `Tlamatini: ${x}`),
   };
 };

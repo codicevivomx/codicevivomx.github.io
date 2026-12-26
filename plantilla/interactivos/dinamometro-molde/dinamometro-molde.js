@@ -6,6 +6,7 @@ import { conMaitl } from "../kit/pieza/maitl.js";
 import { conOllin } from "../kit/pieza/ollin.js";
 import { conCaquiztli } from "../kit/pieza/caquiztli.js";
 import { conPractica } from "../kit/pieza/practica.js";
+import { conPresenta } from "../kit/pieza/presenta.js";
 import { conMarca } from "../kit/pieza/marca.js";
 import { conLectura } from "../kit/pieza/lectura.js";
 import { conAmatl } from "../kit/pieza/amatl.js";
@@ -16,4 +17,4 @@ import niveles from "./niveles.json" with { type: "json" };
 import tacto from "./tacto.json" with { type: "json" };
 import propio, { dorado } from "./propio.js";
 
-crearPieza({ id: "dinamometro-molde", datos, motores: [conTlahcuilo(niveles, { alArmar: dorado }), conMaitl(tacto), conOllin({ modulos: [mecanica], calibracion, dtMs: 5 }), conCaquiztli(), conAmatl(), conPractica(), conMarca(), conLectura(), propio] });
+crearPieza({ id: "dinamometro-molde", datos, motores: [conTlahcuilo(niveles, { alArmar: dorado }), conMaitl(tacto), conOllin({ modulos: [mecanica], calibracion, dtMs: 5 }), conCaquiztli(), conAmatl(), conPractica(), conPresenta(), conMarca(), conLectura(), propio] });

@@ -93,7 +93,7 @@ export default (/** @type {any} */ P) => {
       activa = L[0].d < 70 * e() ? L[0].id : queFalta(); CT().tomar(activa);
     },
     mueve(/** @type {number} */ dx) { if (activa) CT().empujar(activa, dx / largoPx() * BRAZOS[activa].max); },
-    suelta(/** @type {boolean} */ corto) { if (!activa) return; CT().soltar(activa); activa = null; if (corto) TM().pista("Deslízala a lo largo de su brazo."); },
+    suelta(/** @type {boolean} */ corto) { if (!activa) return; CT().soltar(activa); activa = null; if (corto && !TM().v.presenta) TM().pista("Deslízala a lo largo de su brazo."); },
     cancela() { if (activa) CT().soltar(activa); activa = null; },
   });
   pesita.addEventListener("keydown", (/** @type {KeyboardEvent} */ ev) => {
@@ -110,13 +110,13 @@ export default (/** @type {any} */ P) => {
   /** @type {any} */ let CERCA = null;
   /** dónde va el círculo de la aguja, o null si no toca verlo */
   function lente() {
-    if (TM().vista !== "balanza" || !TM().v.pesitas || TL().viajando) return null;
+    if (!["balanza", "conoce_balanza"].includes(TM().vista) || !TM().v.pesitas || TL().viajando) return null;
     const E = e(), z = TL().hueco(), r = 54 * E, alto = Math.min(...Object.keys(BRAZOS).map((id) => enPesita(id)[1]));
     return { x: z.x + z.w - r - 6 * E, y: Math.max(z.y + r + 8 * E, alto - 96 * E), r };
   }
 
   function dibujar() {
-    const v = TM().v, E = e(), late = (/** @type {number} */ a) => (quieto() ? 0 : Math.sin(P.pulso / 260) * a), vista = TM().vista, enTubo = ["escala", "colgar", "cerca", "cero"].includes(vista), z0 = TL().hueco(); let h = "";
+    const v = TM().v, E = e(), late = (/** @type {number} */ a) => (quieto() ? 0 : Math.sin(P.pulso / 260) * a), vista = TM().vista, enTubo = ["escala", "colgar", "cerca", "cero", "conoce_dinamometro"].includes(vista), z0 = TL().hueco(); let h = "";
     if (enTubo) {                                                        // la escala, en grande: los números del modelo no se alcanzan a leer
       const y = (/** @type {number} */ n) => D.tubo - D.porN * n, uno = TL().px(D.x, y(0), D.radio)[1] - TL().px(D.x, y(1), D.radio)[1], paso = Math.abs(uno), letra = Math.min(22 * E, Math.max(16 * E, paso * 0.5)), de = paso < letra * 1.15 ? 5 : 1; let r = "";
       for (let n = 0; n <= 5; n += de) { const p = TL().px(D.x - D.radio, y(n), 0); if (p[1] < z0.y + 6 * E || p[1] > z0.y + z0.h - 6 * E) continue; if (p[0] < 60 * E) { h += `<rect class="numero" x="${f1(6 * E)}" y="${f1(p[1] - letra * 0.85)}" width="${f1((n ? 34 : 50) * E)}" height="${f1(letra * 1.7)}" rx="${f1(9 * E)}"/><text x="${f1((n ? 23 : 31) * E)}" y="${f1(p[1] + letra * 0.36)}" text-anchor="middle" font-size="${f1(letra)}">${n}${n === 0 ? " N" : ""}</text>`; continue; }      // muy de cerca ya no cabe afuera del tubo: se queda en la orilla
@@ -141,13 +141,13 @@ export default (/** @type {any} */ P) => {
       }
       if (q.a === "gancho" || !lleva) for (const id of Object.keys(OBJ)) if (lugarDe(id) === "mesa" && lleva?.que !== id) { const [cx, , cz] = OBJ[id].casa, p = TL().px(cx, 0, cz + (OBJ[id].radio || 0.0125)); h += `<text x="${f1(p[0])}" y="${f1(p[1] + 20 * E)}" text-anchor="middle" font-size="${f1(16 * E)}" stroke-width="${f1(5 * E)}">${OBJ[id].corto || OBJ[id].nombre}</text>`; }
     }
-    const pes = vista === "balanza"; pesita.hidden = !v.pesitas || TL().viajando;
-    if (pes && !TL().viajando) {
+    const pes = vista === "balanza", conoce = vista === "conoce_balanza"; pesita.hidden = !v.pesitas || TL().viajando;
+    if ((pes || conoce) && !TL().viajando) {
       const P3 = Object.keys(BRAZOS).map((id) => ({ id, p: enPesita(id) })), z = TL().hueco(), id = activa || queFalta(), p = P3.find((x) => x.id === id)?.p || [0, 0], ys = P3.map((x) => x.p[1]);
       caja(pesita, z.x, Math.min(...ys) - 34 * E, z.x + z.w, Math.max(...ys) + 34 * E); decir(pesita, `${P.L.datos?.variables?.find((/** @type {any} */ x) => x.id === id)?.nombre || "Pesita"}: ${P.E[id]} gramos. Flechas para moverla`);
       if (v.pesitas && Math.abs(S.desequilibrio_g) >= 0.25) h += `<circle class="meta-sombra" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(23 * E + late(2))}" stroke-width="${f1(8 * E)}"/><circle class="toma" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(23 * E + late(2))}" stroke-width="${f1(4 * E)}"/>`;
       // los números del brazo que toca, en grande y abajo de la regla: los del modelo no se leen en un celular
-      if (v.pesitas) {
+      if (v.pesitas && pes) {
         const { max } = BRAZOS[id], de = max / 5, brazo = N()[BRAZOS[id].nodo].parent, f = N()[BRAZOS.jinete_10.nodo].position, en = (/** @type {number} */ g) => { const q = brazo.localToWorld(v3.set(0.035 + 0.18 * g / max, f.y, f.z)); return TL().px(q.x, q.y, q.z); };
         for (let g = 0; g <= max; g += de) { const q = en(g); h += `<text x="${f1(q[0])}" y="${f1(q[1] + 50 * E)}" text-anchor="middle" font-size="${f1(16 * E)}" stroke-width="${f1(5 * E)}">${g}</text>`; }
         const a = en(P.E[id]); h += `<path class="meta-sombra" stroke-width="${f1(8 * E)}" d="M${f1(a[0])} ${f1(a[1] + 25 * E)}v${f1(8 * E)}"/><path class="aqui" stroke-width="${f1(4 * E)}" d="M${f1(a[0])} ${f1(a[1] + 25 * E)}v${f1(8 * E)}"/>`;
@@ -188,7 +188,7 @@ export default (/** @type {any} */ P) => {
     },
     evaluar(/** @type {any} */ s) {
       S = s; const t = performance.now();
-      if (s.disco_topa > 0 && P.E.colgado !== "nada" && !topo) { topo = true; P.momento({ que: "topa", donde: P.E.colgado, fuerza: 0.9 }); }
+      if (s.disco_topa > 0 && P.E.colgado !== "nada" && !P.E.jalon_N && !topo) { topo = true; P.momento({ que: "topa", donde: P.E.colgado, fuerza: 0.9 }); }
       for (const id of Object.keys(OBJ)) {
         const o = O[id], n = nodoDe(id), lugar = lugarDe(id);
         if (lleva?.que === id) { n.position.copy(lleva.en); continue; }
