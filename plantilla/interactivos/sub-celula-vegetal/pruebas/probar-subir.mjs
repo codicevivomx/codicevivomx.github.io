@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".."), SALIDA = process.argv[2] || join(tmpdir(), "carril-B", "subir");
-const SOLO = process.argv[3] || "";   // 360, 360l, 433, 433l (letra grande) o manda: solo esa parte
+const SOLO = process.argv[3] || "";   // 360, 360l, 433, 433l (letra grande), llave o manda: solo esa parte
 let mal = 0; const ok = (/** @type {any} */ c, /** @type {string} */ t) => { console.log(c ? "  ok " : "  MAL", t); if (!c) mal++; };
 const A = await arrancar({ raiz: RAIZ, salida: SALIDA, puerto: 8068 });
 const lee = async (/** @type {string} */ e) => JSON.parse(await A.evalua(`JSON.stringify(${e})`));
@@ -47,6 +47,14 @@ for (const [ancho, alto, letra] of /** @type {[number, number, boolean][]} */ ([
   }
   await boton("Seguir"); const ida = JSON.parse(await A.evalua(`(async () => { const l = [], t0 = performance.now(); while (performance.now() - t0 < 700) { l.push(Math.round(document.querySelector(".barra").getBoundingClientRect().bottom)); await new Promise(requestAnimationFrame); } return JSON.stringify(l); })()`));
   const t2 = await lee(TIT), guia = await lee("({ tarjeta: !document.getElementById('pasos').hidden, compara: document.body.classList.contains('compara') })"); ok(t2.fondo > 30 && t2.ve === "visible" && !guia.compara, `al cerrarla, el título está en su lugar: ${JSON.stringify([t2, guia, Math.min(...ida)])}`);
+}
+if (!SOLO || SOLO === "llave") for (const letra of [false, true]) {
+  console.log(`== la segunda comparación, agua de la llave · 433${letra ? " · letra grande" : ""}`);
+  await prepara(433, 900, { letra }); await compara(); await A.w(1500); await boton("Seguir"); await compara(); await A.w(300); await boton("Se vuelve a llenar"); await A.w(400);
+  await A.evalua("(scrollTo(0, 1e5), true)"); await A.w(500); const a = await lee(VE); await compara(true); const l = await mira(1700), v = await lee(VE);
+  ok(a.y > 40, `antes, la página estaba recorrida ${a.y} px (el ocular acababa en ${a.abajo})`); ok(juntos(v), `ocular y tarjeta juntos: ${JSON.stringify(v)}`);
+  ok(await lee(`/Paso 6/.test(document.getElementById("pasos").textContent) && document.body.classList.contains("compara")`), "es la tarjeta del paso 6"); ok(!l.slice(1).some((y, i) => y > l[i]), "sube sin regresar");
+  await A.foto(`subir-433${letra ? "-letra" : ""}-llave.png`);
 }
 if (!SOLO || SOLO === "manda") {
 console.log("== manda el alumno · 433");
