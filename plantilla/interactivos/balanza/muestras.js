@@ -7,7 +7,7 @@ import { materialNPR, contorno } from "../kit/npr.js";
 const mat = (nombre, cv_tipo, cv_hex, cv_gris = 0) => materialNPR({ name: `muestra_${nombre}`, userData: { cv_tipo, cv_hex, cv_gris } });
 const M = {
   oro: () => mat("oro", "toon", "D8B25C"), plata: () => mat("plata", "toon", "C9CBD0"), piedra: () => mat("piedra", "toon", "8D8A84"),
-  sal: () => mat("sal", "toon", "D8DBDF"), porcelana: () => mat("porcelana", "toon", "F3F1EA"), brasa: () => mat("brasa", "coral", "D9694F"),
+  sal: () => mat("sal", "toon", "E0E2EB"), porcelana: () => mat("porcelana", "toon", "F3F1EA"), brasa: () => mat("brasa", "coral", "D9694F"),
   vidrio: () => mat("vidrio", "vidrio", "D6EAF7"), agua: () => mat("agua", "toon", "9CC8E8"), tapa: () => mat("tapa", "toon", "2F6FB0"),
 };
 function malla(geo, material, borde = 0.0006) {
@@ -43,9 +43,9 @@ const VR = { R: 0.0375, f: 0.008 };
 VR.rc = (VR.R * VR.R + VR.f * VR.f) / (2 * VR.f);
 const altoVidrio = (r) => VR.rc - Math.sqrt(VR.rc * VR.rc - r * r);
 // el blanco va un poco abajo del blanco: más claro, la luz lo saturaba en un amarillo parejo que se perdía con el fondo (25 dic, Gato)
-function sal() {                                    // un montón de sal (la orilla lleva un canto de 1.2 mm: ahí se ve su contorno): en plano y, dentro del vidrio, con la base curva
-  const g = new THREE.Group(), cima = [[0, 0.011], [0.006, 0.0095], [0.014, 0.005], [0.02, 0.0022], [0.022, 0.0012], [0.022, 0]];
-  const plano = malla(torno(cima, 28), M.sal(), 0.0012);
+function sal() {                                    // un montón de sal (cerrado por abajo: esa cara dibuja el contorno de la orilla de enfrente): en plano y, dentro del vidrio, con la base curva
+  const g = new THREE.Group(), cima = [[0, 0.011], [0.006, 0.0095], [0.014, 0.005], [0.02, 0.0012], [0.022, 0]];
+  const plano = malla(torno([...cima, [0, 0]], 28), M.sal(), 0.002);
   const curva = cima.map(([r, y]) => [r, y + altoVidrio(r)]);
   for (const r of [0.018, 0.013, 0.008, 0.004, 0]) curva.push([r, altoVidrio(r)]);   // la base sigue la cara del vidrio
   const enVidrio = malla(torno(curva, 28), M.sal(), 0.0012);
