@@ -9,7 +9,7 @@ import NIVELES from "./niveles.json" with { type: "json" };
 
 const RECIPIENTE = { radio_cm: 1.29, pared_cm: 0.17, boca_cm: 22.4, pico_cm: 0.8, menisco_cm: [0.28, 0.26] };      // el menisco del agua en vidrio limpio: unos 3 mm, y se pierde en 2.7 mm (el largo capilar)
 export const CM_POR_ML = 1 / (Math.PI * RECIPIENTE.radio_cm ** 2), R_FUERA = RECIPIENTE.radio_cm + RECIPIENTE.pared_cm;
-const SEPARA = 3.95, OJO_CM = 70, ALTO0 = 24.75, AYUDA = 56, ASA = 98;      // px que mide un ayudante (interfaz/ayudante.css), y lo que pide el asa a la derecha del tubo con sus separaciones
+const SEPARA = 3.95, OJO_CM = 70, ALTO0 = 24.75, AYUDA = 56, ASA = 110;      // px que mide un ayudante (interfaz/ayudante.css), y lo que pide el asa a la derecha del tubo con sus separaciones
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v)), f1 = (/** @type {number} */ v) => v.toFixed(1);
 
 export const conDibujo = () => (/** @type {any} */ P) => {
@@ -101,7 +101,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
         const brinca = brinco("liga_" + t.id, ahora), yy = y + Math.sin(brinca * 19) * 0.09 * brinca;
         h += `<path class="sombra" stroke-width="${f1(k * 0.2)}" d="${arco(t, yy - 0.05, -1.45, 1.45, 14)}"/><path class="banda" stroke-width="${f1(k * 0.13)}" d="${arco(t, yy, -1.45, 1.45, 14)}"/>`;
         if (compara) {
-          const p = px(t.x + R_FUERA, yy), a = 82 * E, b = AYUDA * E, x = p[0] + 8 * E;
+          const p = px(t.x + R_FUERA, yy), a = 85 * E, b = AYUDA * E, x = p[0] + 8 * E;
           if (Math.abs(t.c.mL - liga) > 1.5) { const q = px(t.x + R_FUERA, nivel), xx = x + a / 2, d = q[1] - p[1], y1 = p[1] + Math.sign(d) * (b / 2 + 2), y2 = y1 + (q[1] - y1) * entrando; if (Math.abs(d) > b / 2 + 4) h += `<path class="falta" stroke-width="${f1(3.5 * E)}" stroke-dasharray="${f1(1)} ${f1(8 * E)}" d="M${f1(xx)} ${f1(y1)}V${f1(y2)}"/>`; h += `<path class="falta" stroke-width="${f1(3.5 * E)}" d="M${f1(p[0] + 6)} ${f1(q[1])}H${f1(xx + 10 * E)}"/>`; }
         }
       }
