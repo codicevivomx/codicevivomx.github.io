@@ -46,6 +46,24 @@ Regla del molde desde el 25 dic: ninguna práctica pide usar un instrumento sin 
 | El porqué | Toda la sal sigue en el vaso | Al revolver, la sal se separó en partes tan pequeñas que ya no se ven. Todas siguen en el vaso, por eso la balanza marca lo mismo. | ¿Y cómo la saco? |
 | Y ahora | ¿Cómo la sacas del agua? | Descúbrelo en Separación. | Guardar en mi cuaderno |
 
+**Lo que cambia mientras lo hace** (a revisión de Gato):
+
+| Cuándo | Título | Texto |
+|---|---|---|
+| Echa · ya vació la cucharadita | Suelta la cucharadita | La sal quedó en el fondo del vaso. |
+| Echa · falta la otra | Ahora la segunda | Mira el brazo de la balanza: ya subió. |
+| Equilibra · quedó al centro | ¡Ahí está! | Espera a que la aguja pare. |
+| Equilibra · se pasó | Te pasaste | La aguja bajó: regresa un poco la pesita. |
+| Equilibra · le falta poco | Ya falta poco | Mueve despacio la pesita fina. |
+| Predice · ayuda | — | Arrástrala, o toca la escala donde creas que quedará. |
+| Revuelve · ya no se ve | Ya no se ve. Suelta el agitador | Y no toques la balanza. |
+| Revuelve · casi | Ya casi no se ve | Un poco más. |
+| Mira · la aguja ya paró | ¿Dónde quedó la aguja? | Con una rayita de más o de menos, 0.1 g, no estaría en el centro. |
+| Compara · le atinó | ¡Le atinaste! {salio_masa:1} g | ¿Cómo lo supiste? |
+| Compara · creyó de más | (el mismo) | Creíste {lejos_masa:1} g de más. |
+
+En el menú: «Echa sal en agua, revuelve y mira la balanza.» Los nombres al conocer la balanza: Pesitas y Platillo. Lo que se guarda: «La sal que no se ve» y «La balanza nota 0.1 g».
+
 Compara y Predice los pone el molde: al quedar quieta la aguja, enseña su marca junto a lo que marcó, sin explicar. La explicación llega después de la del alumno.
 
 ## Datos con fuente
