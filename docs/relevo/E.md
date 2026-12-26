@@ -7,9 +7,9 @@ Carpeta `biblioteca-e`, puerto 8005. Al día: 26 dic 2026.
 **En la nube, en verde:** probar-mide (`76e7349e`, a 360, 433 y 1920), probar-escribe (`eec95bdb`), termómetro guia-pc (`c54ae605`, 17 de 17) y pH (360: 38 de 38; 412: 40 de 40). D ya puede unir termómetro, pH y escribe. Falta ver en la PC el reposo del termómetro.
 **Las guías** están en `Documents/amoxtli-reunion`: guia-direccion-de-arte.md, guia-diseno-codigo.md y sistema-de-diseno-escenas-claras.md.
 
-1. Esperar la interfaz 1.2.0 de F. Mientras, cada paso de la probeta declara qué hay que mirar. **Hecho, sin ver en Chrome:** `mira_bien` en los 20 pasos y `protegidas()` en `dibujo.js`. Commit `8a17f2a3`, solo en `node_modules/.wt-mide`: no se sube todavía, porque Gato pidió un solo commit. Al terminar el punto 2, juntarlo con `git commit --amend`.
-2. Con la 1.2.0: el ojo de vidrio (no cambia el que aprobó Gato), el asa de la liga y los botones en su lugar, y Regresar. Nada tapa la escala ni el nivel. La línea del ojo llega a la orilla del tubo; hoy llega al centro (`path.mira`).
-3. Prueba del lugar en 360, 433, PC y proyector, con `revisaLugar({ protegidas: __pieza.motores.Tlahcuilo.protegidas(), e })`. Un solo commit y avisar a D, que la une una vez.
+1. Cada paso de la probeta declara qué hay que mirar: `mira_bien` en los 20 pasos y `protegidas()` en `dibujo.js`. **Hecho.**
+2. Interfaz 1.2.0 de F (b5416e28, F todavía no la ha visto en Chrome) puesta en la probeta: ojo, asa, flecha y manos son sus ayudantes; botones de vidrio; Regresar. **Escrito, SIN VER EN CHROME:** `piezas/probeta-mide`, `f98386c8`.
+3. Prueba del lugar: `revisaLugar` (vive en `plantilla/interfaz/pruebas/`, es de F) corre en cada foto de `probar-mide.mjs` y `probar-probeta-modelo.mjs`. **Falta correrla en la nube** a 360, 433, PC y proyector. Con todo en verde, avisar a D: la une una vez.
 4. Actualizar la página privada para que Gato la juegue y diga si entra al catálogo.
 
 Los seis sonidos calculados los pone A del 4 al 10 de enero; pedirá cambios chicos y hay que acordarlos. Solo ramas propias, con [skip ci].
