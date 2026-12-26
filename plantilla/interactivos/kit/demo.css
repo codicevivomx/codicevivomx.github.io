@@ -836,7 +836,7 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
   box-shadow: 0 1px 0 var(--linea); }
 .escena .aviso { padding-right: 46px; }
 /* 25 dic: del ancho de una tableta en adelante los nombres de los pasos salían cortados («2 Goter…»): solo el número, y el paso de ahora se lee completo arriba */
-@media (min-width: 600px) {
+@media (min-width: 521px), (max-width: 520px) and (min-aspect-ratio: 1/1) {
   .pasos-lista li { flex: 0 0 calc(100% / 8 - 6px); font-size: 0; }
   .pasos-lista li::before { font-size: 14px; content: counter(paso); }
   .pasos-lista li[data-estado="hecho"]::before { content: "✓"; }
