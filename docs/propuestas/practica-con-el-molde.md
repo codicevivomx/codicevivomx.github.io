@@ -53,6 +53,21 @@ Lo que escribe se queda en su cuaderno, en su dispositivo. No se manda a ningún
 
 **La aguja y su tope:** el círculo con la aguja real sirve para el fiel, pero solo distingue dentro de ±2 g. Mientras cae la sal, la aguja estará casi siempre arriba. Con 8 g en el platillo, empieza a moverse cuando la pesita fina pasa de 6.0; de ahí se afina de poco en poco hasta 8.0. Falta verlo en Chrome.
 
+## Receta de echar y revolver (acordada con C el 25 dic)
+Sale de Separación (`399e6746`), que se queda como está. C la revisa cuando exista.
+
+**Revolver**
+- El dedo lleva la varilla: avanza lo que avanza el dedo, y Ollin recibe esa misma velocidad, con tope de 12 rad/s. Más rápido disuelve antes: 129 s a media vuelta por segundo, 81 s a dos vueltas (node). Con el botón, 12 rad/s durante 1.6 s.
+- El ángulo se guarda y avanza con el tiempo de cada cuadro. La punta pasa suave de 8 mm (quieta) a 12 mm (girando). **No se copia de Separación:** ahí el dibujo gira a otra velocidad que Ollin y la varilla brinca al empezar y al parar; C lo anotó en su lista.
+- Si el dedo se detiene 250 ms, deja de revolver.
+- El tiempo va a 15 veces solo mientras revuelve y quede sal; luego regresa a 1. Se dice en el paso.
+
+**Echar**
+- Se copia el gesto: llevar la cucharadita, ladearla y que salga según la inclinación.
+- No se copian las cuentas: cada gramo pasa por Ollin.
+- Solo se ladea sobre la boca del vaso, y solo hay dos cucharaditas. Así nada cae fuera y nadie se pasa; la sal disuelta ya no se podría recoger.
+- El caudal no tiene fuente: «verificar».
+
 ## Registro de la fábrica
 | Etapa | Tiempo | Líneas propias de la pieza | Subió al kit |
 |---|---|---|---|

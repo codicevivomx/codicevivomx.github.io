@@ -52,7 +52,7 @@
 - **Hecho sin construir:** fuentes, cantidades, agitador y regla de no decir la respuesta, en `docs/propuestas/practica-con-el-molde.md`. Cuentas: `D:\respaldo-amoxtli-G\taller\sal\cuentas.mjs` (node, importa la mesa de Separación sin tocarla).
 - **Espera a Gato:** si se equilibra antes de revolver (recomendado) o después.
 - **Espera a D:** el molde unido con sus dos cambios. D pide esperar además a que suba cuatro partes al molde (llevar cosas, equilibrar, texto libre, sal y balanza en Ollin). **Ese reparto es propuesta de D; falta el sí de Gato.**
-- **Espera a C:** acordar la receta de revolver; al tenerla, pasársela a D.
+- **Acordado con C (25 dic):** la receta de echar y revolver está en la hoja, y ya se le pasó a D. El acuerdo de C no es permiso para construir.
 
 ## Molde aprobado (Gato, 25 dic, 20:22; tal cual)
 > G: Gato aprobó el molde del dinamómetro (25 dic, 20:22). Todavía no empieces la práctica nueva. Espera a que D lo una con dos cambios: que no dibuje en reposo y el círculo con la aguja real. Mientras tanto, sin construir, propón en media hoja qué práctica harías para probar el molde. Tiene que servir a lo de febrero: célula, probeta, separación, Templo Mayor o cuaderno. Di qué usarías tal cual y qué crees que le falta al molde. Gato elige.
