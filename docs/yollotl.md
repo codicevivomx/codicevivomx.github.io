@@ -106,3 +106,18 @@ Lo leyó G en el código del dinamómetro y la prensa, por indicación de Gato. 
 - La prensa rehace `poseCompleta()` cada 600 ms en «Ver todo».
 - Relojes del kit que no paran: `paneles.js:62`, `sonido.js:227` (50 ms), `caquiztli.js:92` (100 ms) y `prueba.js:124`.
 - «Conocer» con una ficha abierta dibuja siempre, porque el contorno late. Mientras tanto tampoco entra el cuadro nítido.
+
+## Medido por los demás (25 dic)
+
+Lo midió cada chat en Chrome de PC, algunas veces con el procesador frenado 6 veces. Nada en un celular real.
+
+| Quién | Qué midió | Qué toma Yollotl |
+|---|---|---|
+| B, «Entrar a la célula» | Preparar los materiales antes del primer cuadro (`compileAsync`) bajó la pausa de 2.0 s a 0.4–0.9 s; con el procesador frenado, de 3.4 a 0.7–0.9 s | «Abrir» prepara todo antes de decir «lista» |
+| D | Quietos seguían dibujando: microscopio 30.7 veces por segundo, termómetro 20 (E ya lo arregló) y paramecio 13.3 | Son los primeros de la prueba «pieza quieta: 0 dibujos» |
+| D | El límite trae un aviso antes de cada cuadro (`__ritmo.antes(f)`) | Se conserva: por ahí entra el ciclo único |
+| F, muestra con un juego abierto y el procesador frenado | Nada escondido dibuja. Portada 29–36, salón 30–35, laboratorio 51–61, prácticas 58–60 cuadros por segundo | Es la vara: Yollotl no puede salir peor |
+
+## Relación con la fábrica
+
+La fábrica abre el 31 dic (margen al 3 ene) **sin esperar a Yollotl**: usa los límites de D. Yollotl entra después, pieza por pieza, y no cambia lo que las piezas ya llaman.
