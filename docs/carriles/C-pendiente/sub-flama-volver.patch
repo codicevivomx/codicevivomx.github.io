@@ -1,0 +1,21 @@
+diff --git a/plantilla/interactivos/sub-flama/sub-flama.css b/plantilla/interactivos/sub-flama/sub-flama.css
+--- a/plantilla/interactivos/sub-flama/sub-flama.css
++++ b/plantilla/interactivos/sub-flama/sub-flama.css
+@@ -2,7 +2,7 @@
+ #flama { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: #060912; user-select: none; -webkit-user-select: none; }
+ #lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+ #lienzo:active { cursor: grabbing; }
+-#sonido { position: absolute; z-index: 3; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
++#sonido { position: absolute; z-index: 3; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+ 
+ #columna { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(max(12px, env(safe-area-inset-top)) + var(--toque) + 10px) 16px max(14px, env(safe-area-inset-bottom)); pointer-events: none; }
+ #columna::before, #columna::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; }
+@@ -41,7 +41,7 @@ h1 { margin: 0; font-size: calc(29px * var(--e)); line-height: 1.1; letter-spaci
+   #columna { width: calc(470px * var(--e)); padding: 0 0 0 calc(56px * var(--e)); justify-content: center; gap: calc(30px * var(--e)); }
+   #columna::before { inset: 0 -160px 0 0; height: auto; background: linear-gradient(90deg, #04060ce8, #04060cd0 48%, #04060c70 76%, #04060c00); } #columna::after { display: none; }
+   #dice { text-align: left; } h1 { font-size: calc(44px * var(--e)); } #texto { font-size: calc(24px * var(--e)); margin-top: 12px; }
+-  #abajo, #abajo > div { justify-items: start; } .nota { text-align: left; }
++  #abajo, #abajo > div { justify-items: start; } .nota, #porque { text-align: left; } #otra { justify-self: start; }
+ }
+ #respaldo { position: absolute; inset: 0 0 auto; width: 100%; height: calc(100% - 215px); object-fit: cover; }
+ @media (min-width: 860px) and (min-aspect-ratio: 1/1) { #respaldo { left: 58%; width: auto; height: 100%; -webkit-mask: linear-gradient(90deg, #0000, #000 14%, #000 86%, #0000); mask: linear-gradient(90deg, #0000, #000 14%, #000 86%, #0000); } }

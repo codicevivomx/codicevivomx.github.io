@@ -16,6 +16,26 @@
 - **Números borrosos en ligera:** no hacer un arreglo propio. A ya lo tiene en Tlahcuilo 1.6.0 (`motores/reposo-nitido`, `0eefc638`). Cuando D lo una en ronda-4, agregar `reposoNitido: true` en `crearPintor` (balanza.js), volver a armar y verlo a 360 y 433.
 - **La sal casi no se ve** sobre el fondo blanco en ligera y en alta (viene de antes). Es aspecto: no cambiarla sin permiso de Gato.
 
+### Decisiones de Gato (25 dic, noche)
+- **En pausa hasta el 26 de febrero, sin borrar nada:** los personajes (mi parte: `prototipos/c-manos` = `482fe703`) y la idea nueva del mechero (`docs/carriles/C-mechero-idea.md`). También los laboratorios oscuros y la casa, que son de otros.
+- Las ideas nuevas se anotan y no se construyen, salvo lo que mejore célula, probeta, separación, Templo Mayor o cuaderno.
+- Las prácticas se usan en vertical; el celular acostado queda para después.
+- Nadie borra archivos sin uso. Al terminar la unión, D junta una sola lista para que Gato la apruebe.
+- Lo que necesite decisión de Gato va al final del mensaje, bajo «DECISIÓN PARA GATO», con recomendación.
+
+### Archivos sin uso (candidatos, NO borrados; para la lista de D)
+Revisado por nombre en el código, sin contar `armado/` ni textos. No se ha probado quitándolos.
+
+| Archivo | KB | Por qué |
+|---|---|---|
+| `interactivos/balanza/balanza.glb` | 65 | La página baja `balanza-{nivel}.glb` desde `712d7600`. **Todavía se usa en ronda-4** hasta que se una la balanza con Tlahcuilo. Al quitarlo hay que ajustar `modelos/balanza/fuentes/copiar-a-la-pagina.mjs` |
+| `interactivos/separacion/`: `agitador`, `balanza`, `capsula`, `embudo`, `mechero`, `pinzas`, `probeta`, `soporte`, `tripie` y `vaso` (.glb) | 425 | La página baja `mesa-{nivel}.glb` y los de `fuego/`. Los nombra el texto de `separacion.json`, y los guiones `copiar-a-la-pagina.mjs` de la balanza y del mechero escriben algunos: ajustarlos a la vez |
+
+- `interactivos/mechero/mechero.glb` (146 KB): la página ya no lo baja, pero **no se borra** (regla vigente del encargo).
+- **Sí se usan, aunque parezcan sueltos:** `mechero/capsula.glb`, `pinzas.glb` y `tubo-ensayo.glb` (los pide `practicas.js` por nombre armado).
+- Los originales de `plantilla/modelos/` no son candidatos: de ahí salen los paquetes.
+- Solo en esta PC, sin subir: `biblioteca-C/plantilla/interactivos/sub-flama/` (el único cambio sin subir es `sub-flama.css`, para el «Volver»; respaldo en `docs/carriles/C-pendiente/sub-flama-volver.patch`, sobre `e46ea1d7`) y `kit/minijuego.css` y `.js` (copias de `ef492154`, de D).
+
 ## Encargo anterior: la fábrica lista, de una (24 dic, 12:30)
 Textos: `C:\Users\Gato\Documents\amoxtli-reunion\FABRICA.md` (manda en el orden), `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (sin tareas para C). Reglas: `C:\Users\Gato\Documents\CLAUDE.md` (cambiaron la 7, la 14 y la 15: el tlacuache y la brasa no van en ninguna pieza).
 A Gato se le avisa solo: «ya puedes probar X» o «necesito que decidas Y». Sin subagentes, una prueba pesada a la vez y con turno, commits con `[skip ci]`.
