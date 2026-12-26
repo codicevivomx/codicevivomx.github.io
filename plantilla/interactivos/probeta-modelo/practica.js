@@ -2,7 +2,10 @@
 // el porqué los lleva el motor (crearTlamatini). Lo nuevo es predecir marcando sobre el instrumento: la predicción trae «marca» (el control
 // que mueve el alumno) y al soltarlo queda dicha. La marca se queda en el mundo y al final se compara sola.
 // Un paso: titulo, texto y «textos» según lo que pasa · se_cumple + reposo_ms, o boton · al_empezar {variable: valor} · al_<momento> {…} ·
-//   jala [tubos] lo que se puede mover · flecha tubo · ojo · cerca · medida [tubos] · distancia tubo · antes · fichas · elige · calma
+//   "no": [{ si, texto }] al tocar el botón, lo que todavía falta: se dice y no se avanza · opciones + correcta + pista: una pregunta corta ·
+//   al_empezar { x: "=y" } copia lo que vale y en ese momento · sirve "vaso" o "gotero" · mira [de, a] en cm · baja [tubos] lo que se mete solo, despacio ·
+//   jala [tubos] lo que se puede mover · flecha tubo · ojo · cerca · medida [tubos] · distancia tubo · antes · fichas · elige · calma ·
+//   mira_bien ["escala", "nivel", "liga"] lo que nada puede tapar en ese paso: ni botón, ni texto, ni línea (dónde queda: protegidas(), en dibujo.js)
 import { compilar } from "../kit/condicion.js";
 import { crearTlamatini } from "../kit/guiame.js";
 import { hojaDelCuaderno, distancia } from "./hoja.js";
@@ -11,47 +14,53 @@ const CM = 0.19128, LIBRE = [6.6, 25.15], QUIETO = [24.4, 25.05], CALMA_MS = 360
 
 export const conPractica = () => (/** @type {any} */ P) => {
   const D = P.datos, app = P.$("app"), T = crearTlamatini(D.tlamatini, { derivar: () => P.estado() });
-  const lee = (/** @type {any} */ v) => ({ ...v, f: v.se_cumple ? compilar(v.se_cumple) : null, textos: (v.textos || []).map((x) => ({ ...x, f: compilar(x.si) })) });
+  const lee = (/** @type {any} */ v) => ({ ...v, f: v.se_cumple ? compilar(v.se_cumple) : null, textos: (v.textos || []).map((x) => ({ ...x, f: compilar(x.si) })), no: (v.no || []).map((x) => ({ ...x, f: compilar(x.si) })) });
   const hechos = new Set(), GUIA = Object.fromEntries(D.guia.map((g) => [g.id, lee(g)]));
   const LISTA = T.conPasos(D.guia.map((g) => ({ id: g.id, hecho: () => hechos.has(g.id) }))).map((x) => {
     const p = x.tlamatini && D.tlamatini.predicciones.find((q) => x.id === `${x.tlamatini}_${q.id}`);
     return { motor: x, id: x.id, v: p ? { ...lee(p[x.tlamatini]), marca: x.tlamatini === "predice" ? p.marca : null } : GUIA[x.id] };
   });
-  let i = 0, desde = 0, dicho = "", huboCalma = false, leido = false, guardado = false;
-  const actual = () => LISTA[i], pon = (o) => { for (const [k, v] of Object.entries(o || {})) P.poner(k, v); };
+  let i = 0, desde = 0, dicho = "", huboCalma = false, leido = false, guardado = false, falta = /** @type {any} */ (null), dijo = -1;
+  const actual = () => LISTA[i], pon = (o) => { for (const [k, v] of Object.entries(o || {})) P.poner(k, typeof v === "string" && v[0] === "=" ? P.estado()[v.slice(1)] : v); };
 
   /** hasta dónde baja el hilo: un poco más abajo de quedar cubierto, para que el objeto se vea entero sobre el botón y las fichas */
   const abajo = (c) => (c.con.agua_mL + c.volumen_mL) * CM - c.arriba_cm - 0.85;
   /** hasta dónde se puede mover cada objeto: colgado si no es su turno; ya metido, no vuelve a salir (el agua se queda donde se va a leer) */
   function topes(s) {
     const O = P.motores.hilos;
-    for (const c of O.visibles()) { const jala = actual().v.jala?.includes(c.id); if (s["cubierto_" + c.id]) O.limites("hilo_" + c.id, abajo(c), c.mL * CM - c.arriba_cm - 0.2); else O.limites("hilo_" + c.id, ...(jala ? [abajo(c), LIBRE[1]] : QUIETO)); }
+    for (const c of O.visibles()) { const jala = actual().v.jala?.includes(c.id) || actual().v.baja?.includes(c.id); if (s["cubierto_" + c.id]) O.limites("hilo_" + c.id, abajo(c), c.mL * CM - c.arriba_cm - 0.2); else O.limites("hilo_" + c.id, ...(jala ? [abajo(c), LIBRE[1]] : QUIETO)); }
   }
   function escribir(s) {
-    const v = actual().v, x = v.textos.find((q) => q.f?.(s)) || {}, titulo = P.llenar(x.titulo || v.titulo, s), texto = P.llenar(x.texto || v.texto, s), todo = titulo + "|" + texto + "|" + i + guardado;
+    if (falta && falta.agua !== undefined && Math.abs(falta.agua - s.agua) > 0.25) falta = null;      // ya movió el agua: el aviso de lo que faltaba se va
+    const v = actual().v, bien = v.opciones && dijo === v.correcta, x = falta || (bien ? v.bien : v.textos.find((q) => q.f?.(s))) || {}, titulo = P.llenar(x.titulo || v.titulo, s), texto = P.llenar(x.texto || v.texto, s), todo = titulo + "|" + texto + "|" + i + guardado + dijo;
     if (todo === dicho) return; dicho = todo;
     P.$("titulo").textContent = titulo; P.$("texto").textContent = texto;
-    const a = P.$("sigue"), b = P.$("sigue2"); a.hidden = !v.boton; b.hidden = !v.boton_2; a.textContent = guardado && v.boton_hace ? "Guardado" : v.boton || ""; a.disabled = guardado && !!v.boton_hace; b.textContent = v.boton_2 || "";
+    const a = P.$("sigue"), b = P.$("sigue2"); a.hidden = !v.boton || !!v.opciones && !bien; b.hidden = !v.boton_2; opciones(v, bien); a.textContent = guardado && v.boton_hace ? "Guardado" : v.boton || ""; a.disabled = guardado && !!v.boton_hace; b.textContent = v.boton_2 || "";
     app.dataset.paso = actual().id; P.motores.Tlahcuilo.medir();
   }
+  /** una pregunta corta: la que no es se apaga y se dice por dónde pensar; sin puntos ni intentos */
+  function opciones(v, bien) {
+    const caja = P.$("botones"); for (const b of caja.querySelectorAll(".resp")) b.remove(); caja.toggleAttribute("data-fila", !!v.opciones?.every((t) => t.length <= 14)); if (!v.opciones || bien) return;      // cortas, en una fila; largas, apiladas
+    v.opciones.forEach((t, k) => { const b = document.createElement("button"); b.type = "button"; b.className = "boton sobre resp"; b.textContent = t; b.disabled = !!falta?.no?.includes(k); b.addEventListener("click", () => { if (k === v.correcta) { dijo = k; falta = null; } else falta = { titulo: v.titulo, texto: v.pistas[k], no: [...(falta?.no || []), k] }; P.motores.Caquiztli.S.suena(k === v.correcta ? "ojos.encajan" : "vidrio.toca", { fuerza: 0.5 }); escribir(P.estado()); (caja.querySelector("button:not([hidden]):not(:disabled)"))?.focus({ preventScroll: true }); }); caja.append(b); });
+  }
   function entra(n) {
-    i = n; desde = 0; const { v, motor } = actual(); pon(v.al_empezar); const s = P.estado();
+    i = n; desde = 0; falta = null; dijo = -1; const { v, motor } = actual(); if (v.al_empezar?.agua !== undefined) P.motores.vierte.lleno(); pon(v.al_empezar); for (const id of v.baja || []) { P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.poner("hilo_" + id, 17.5, "reinicio"); } const s = P.estado();
     if (motor.tlamatini === "compara") motor.hecho(s);                    // aquí se compara, y una sola vez
     topes(s); escribir(s); P.motores.Tlahcuilo.entra?.();
   }
   const sigue = () => { hechos.add(actual().id); if (actual().id === "lee_t1") leido = true; if (i < LISTA.length - 1) entra(i + 1); };
-  function reiniciar() { hechos.clear(); T.olvidar(); huboCalma = leido = guardado = false; i = 0; for (const id of ["t1", "t2", "t3", "t4"]) P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.reiniciar(); entra(0); }
+  function reiniciar() { hechos.clear(); T.olvidar(); huboCalma = leido = guardado = false; i = 0; for (const id of Object.keys(P.motores.hilos.COSAS)) P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.reiniciar(); entra(0); }
 
   async function guardar() {
     const s = P.estado(), r = (id) => T.resultado(id), n = (x) => String(Math.round(x)), creia = (id) => `${n(s["liga_" + id])} (${distancia(s["liga_" + id], s["nivel_" + id])})`;
     guardado = true; escribir(s);
     const pagina = await P.motores.Amatl.C.guardar({ tipo: "medicion", titulo: "Lo que ocupa cada cosa", imagen: hojaDelCuaderno(s, D),
       alt: `Dos probetas. Con la piedra, el agua subió de 50 a ${n(s.nivel_t1)}; con el tornillo, de 50 a ${n(s.nivel_t2)}. Una liga marca cada predicción.`,
-      datos: [["Piedra, 24 g", `${n(s.nivel_t1)} − 50 = ${n(s.nivel_t1 - 50)} mL`], ["Tornillo, 31 g", `${n(s.nivel_t2)} − 50 = ${n(s.nivel_t2 - 50)} mL`], ["Yo creía", `piedra ${creia("t1")}; tornillo ${creia("t2")}`], ["Por qué", r("nivel_tornillo")?.porque ?? ""]] });
+      datos: [...(hechos.has("ajusta_37") ? [["Medí 37 mL", `a la primera había ${n(s.primera)}`]] : []), ["Piedra, 24 g", `${n(s.nivel_t1)} − 50 = ${n(s.nivel_t1 - 50)} mL`], ["Tornillo, 31 g", `${n(s.nivel_t2)} − 50 = ${n(s.nivel_t2 - 50)} mL`], ["Yo creía", `piedra ${creia("t1")}; tornillo ${creia("t2")}`], ["Por qué", r("nivel_tornillo")?.porque ?? ""]] });
     if (!pagina) { guardado = false; escribir(P.estado()); }
   }
-  P.$("sigue").addEventListener("click", () => { const v = actual().v; if (v.boton_hace === "guardar") guardar(); else sigue(); });
-  P.$("sigue2").addEventListener("click", reiniciar);
+  P.$("sigue").addEventListener("click", () => { const v = actual().v; if (v.boton_hace === "guardar") { guardar(); return; } const s = P.estado(), no = v.no.find((q) => q.f?.(s)); if (no) { falta = { texto: P.llenar(no.texto, s), titulo: no.titulo, agua: s.agua }; escribir(s); } else sigue(); });
+  P.$("sigue2").addEventListener("click", () => { const h = actual().v.boton_2_hace; if (!h) reiniciar(); else entra(h === "repite" ? i : LISTA.findIndex((x) => x.id === h)); });
 
   return {
     nombre: "Tlamatini", T, LISTA, get v() { return actual().v; }, get id() { return actual().id; }, reiniciar,
@@ -65,13 +74,14 @@ export const conPractica = () => (/** @type {any} */ P) => {
         huboCalma = true; app.dataset.calma = "si"; setTimeout(() => { delete app.dataset.calma; }, CALMA_MS);
       }
     },
+    paso(ms) { const s = P.estado(); for (const id of actual().v.baja || []) if (!s["cubierto_" + id]) P.motores.hilos.empujar("hilo_" + id, -Math.min(ms, 50) * 0.008); else P.motores.hilos.soltar("hilo_" + id); },
     evaluar(s) {
       const { v } = actual(); topes(s); escribir(s);
       if (!v.f) return;
       if (!v.f(s)) { desde = 0; return; }
       const t = performance.now(); desde ||= t; if (t - desde >= (v.reposo_ms || 0)) sigue();
     },
-    abre() { entra(0); },
-    revisar: () => [...T.faltan, ...T.sinEntender, ...LISTA.flatMap((x) => [x.v.se_cumple && !x.v.f && `${x.id}: no se entiende «${x.v.se_cumple}»`, ...x.v.textos.map((q) => !q.f && `${x.id}: no se entiende «${q.si}»`)].filter(Boolean))],
+    abre() { const d = new URLSearchParams(location.search).get("desde"); entra(Math.max(0, LISTA.findIndex((x) => x.id === d))); },      // ?desde=vierte_37: el maestro abre directo donde lo necesita
+    revisar: () => [...T.faltan, ...T.sinEntender, ...LISTA.flatMap((x) => [x.v.se_cumple && !x.v.f && `${x.id}: no se entiende «${x.v.se_cumple}»`, ...[...x.v.textos, ...x.v.no].map((q) => !q.f && `${x.id}: no se entiende «${q.si}»`)].filter(Boolean))],
   };
 };

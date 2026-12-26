@@ -28,14 +28,14 @@ revisa(Object.keys(cla.fichas).join() === listos.map((p) => p.id).join() && list
     && d.usos?.length === 2 && d.usos.map((u) => u.modo).join() === "Proyector,Celular en parejas" && d.usos.every((u) => lleno(u.texto))
     && d.actividad?.length === 5 && d.actividad.every((t) => lleno(t) && /^\(\d+ min\) /.test(t)) && d.actividad.reduce((s, t) => s + +t.match(/^\((\d+) min\)/)[1], 0) === 25
     && d.laboratorio?.length === 3 && d.laboratorio.every(lleno) && d.preguntas?.length >= 3 && d.preguntas?.length <= 4 && d.preguntas.every((t) => lleno(t) && t.includes("?"))
-    && d.evidencia?.length === 2 && d.evidencia.every(lleno) && d.evidencia.some((t) => t.includes("Resumen de la sesión"))
+    && d.evidencia?.length === 2 && d.evidencia.every(lleno) && d.evidencia.some((t) => t.includes("Resumen de la sesión") || t.includes("«Mi cuaderno»"))
     && d.logros?.length === 4 && d.logros.every(lleno) && d.revisar?.length >= 1 && d.revisar.every(lleno);
   const mal = Object.entries(cla.fichas).filter(([, d]) => !bien(d)).map(([k]) => k);
   // «lista al fusionar»: hoy vacío (vacunas y mechero ya están listos, 11 dic); el mecanismo se conserva para las siguientes
   const fus = Object.entries(cla.alFusionar || {});
   revisa(fus.every(([k, d]) => bien(d) && cat.piezas.some((p) => p.id === k && p.estado !== "listo") && contenidosDe(k).some((c) => c.r.tipo === "principal")),
     `fichas «lista al fusionar» (${fus.length}): mismo formato, piezas que aún no están listas y con contenido principal en el mapa`);
-  revisa(mal.length === 0, "mismo formato que borradores.json (duración, usos, actividad, logros) y además laboratorio, preguntas, evidencia y revisar: 2 usos (proyector y celular en parejas), 5 pasos que suman 25 min, 3 cosas para el laboratorio, 3-4 preguntas, 2 evidencias (una, el resumen anónimo del kit), 4 logros y lo que hay que revisar" + (mal.length ? ": " + mal.join(", ") : "")); }
+  revisa(mal.length === 0, "mismo formato que borradores.json (duración, usos, actividad, logros) y además laboratorio, preguntas, evidencia y revisar: 2 usos (proyector y celular en parejas), 5 pasos que suman 25 min, 3 cosas para el laboratorio, 3-4 preguntas, 2 evidencias (una, el resumen anónimo del kit o la hoja de «Mi cuaderno»), 4 logros y lo que hay que revisar" + (mal.length ? ": " + mal.join(", ") : "")); }
 revisa(cla.lema === "No sustituye al laboratorio, lo aprovecha mejor.", "el lema del laboratorio real");
 // enlaces por nivel (docs/carriles/B.md, anotado por A): «niveles» = preguntas de «Ponte a prueba» por nivel, como en el archivo de datos
 { const datosDe = (p) => { const dir = join(REPO, p.ruta); return readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8"))).find((j) => j.prueba?.preguntas && j.niveles); };

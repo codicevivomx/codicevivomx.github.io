@@ -3,12 +3,13 @@
 // Por eso el agua voltea lo que hay atrás y lo que está dentro se ve más ancho. Es la segunda puerta de Tlahcuilo: para piezas que no cargan
 // three. Si la pieza ya es 3D, usa kit/agua.js.
 //
-//   const A = crearAguaRecipiente(lienzo, { recipiente: { radio_cm: 1.29, pared_cm: 0.17, boca_cm: 22.4, pico_cm: 0.8, pico_hacia: [-0.9, 0.44] }, figuras, niveles, nivel: "alta", alListo, alFallar });
+//   const A = crearAguaRecipiente(lienzo, { recipiente: { radio_cm: 1.29, pared_cm: 0.17, boca_cm: 22.4, pico_cm: 0.8, pico_hacia: [-0.9, 0.44], menisco_cm: [0.10, 0.13] }, figuras, niveles, nivel: "alta", alListo, alFallar });
 //   niveles: { ligera: { pasos, puntos }, media: …, alta: … }, de menos a más. Los trae la pieza en su niveles.json; cómo lo lee es cosa suya
 //   A.calidad("ligera") cambia de nivel sin recargar; «deluxe» usa el más alto que haya · A.medir(ancho, alto) pone el lienzo a su tamaño
 //   A.dibuja({ centro, k, dist, t, ojo, alto, recipientes: [{ x, nivel, tipo, y, ola, giro }], burbujas: [{ x, y, z, r, en }] })
 //   const o = crearOla(1.29); o.golpe(lado, fondo, anillo); o.paso(dt); o.o → la superficie que se mece
 //
+// menisco_cm (opcional): cuánto se trepa el agua por el vidrio y en qué ancho se le quita. Sin decirlo, 0.10 y 0.13, como siempre.
 // figuras: una o varias { tipos, forma, color }. Con varias, la primera se prepara al abrir y las demás después, mientras ya se juega: pon primero lo
 // que sale en la primera escena. A.listoPara([1, 3]) dice si ya se pueden dibujar esas. Es el GLSL de lo que se mete al agua: forma trae  float solido(vec3 p, int tipo)  en cm desde el centro de la cosa;
 // color,  vec3 pinta(vec3 pm, vec3 d, int k, int tipo)  en el punto pm del recipiente k. Pueden usar ruido, fbm, alto, causticas, cuarto, aSolido
@@ -30,6 +31,7 @@ uniform vec4 uTubo[2];         // x, nivel, tipo del sólido (0 nada), y del só
 uniform vec4 uOla[2];          // vaivén en x, vaivén en z, ola redonda, giro del sólido
 uniform vec4 uBurb[16];        // x, y, z, radio (z trae +100 si es del segundo recipiente)
 const float RI = ${f(R.radio_cm)}, RO = ${f(R.radio_cm + R.pared_cm)}, BOCA = ${f(R.boca_cm)}, PICO = ${f(R.pico_cm || 0)}, N_V = 1.50, N_A = 1.333;
+const vec2 MENISCO = vec2(${(R.menisco_cm || [0.10, 0.13]).map(f)});
 const vec2 HACIA = normalize(vec2(${(R.pico_hacia || [-0.9, 0.435]).map(f)}));      // a dónde apunta el pico (x, z). Si no se dice: a la izquierda y un poco hacia quien mira
 `;
 const RUIDOS = /* glsl */`
@@ -76,7 +78,7 @@ const AGUA = /* glsl */`
 float fresnel(float c, float n1, float n2) { float r = (n1 - n2) / (n1 + n2); r *= r; return r + (1. - r) * pow(clamp(1. - c, 0., 1.), 5.); }
 
 // ---- superficie del agua: sube junto al vidrio (menisco) y se mece
-float alto(vec2 q, int k) { float r = length(q); return uTubo[k].y + .10 * exp(-(RI - min(r, RI)) / .13) + dot(uOla[k].xy, q) / RI + uOla[k].z * cos(3.83 * r / RI); }
+float alto(vec2 q, int k) { float r = length(q); return uTubo[k].y + MENISCO.x * exp(-(RI - min(r, RI)) / MENISCO.y) + dot(uOla[k].xy, q) / RI + uOla[k].z * cos(3.83 * r / RI); }
 
 vec3 aSolido(vec3 p, int k) { p.y -= uTubo[k].w; float a = uOla[k].w, c = cos(a), s = sin(a); p.xy = mat2(c, -s, s, c) * p.xy; return p; }
 // red de luz que el agua dibuja sobre lo que hay dentro
@@ -133,7 +135,8 @@ vec3 mira(vec3 o, vec3 d) {
         if (agua) recorrido += corte;
         p = o + d * corte;
         if (!cruza) { o = p; break; }
-        suma += paso * vec3(.16, .40, .52) * (.35 + .65 * smoothstep(.35, 1., length(p.xz) / RI)) * (1. - .8 * abs(d.y));       // la superficie recoge la luz del cuarto, más en la orilla
+        float luce = (.35 + .65 * smoothstep(.35, 1., length(p.xz) / RI)) * (1. - .8 * abs(d.y)); if (MENISCO.x > .15) luce = mix(1.5 * exp(-p.z * p.z / .16), luce, smoothstep(.05, .22, abs(d.y)));      // al ras, la luz marca el filo de la curva; si no, se veía una franja plana
+        suma += paso * vec3(.16, .40, .52) * luce;       // la superficie recoge la luz del cuarto, más en la orilla
         vec2 e = vec2(.01, 0.); vec3 ns = normalize(vec3(alto(p.xz - e.xy, k) - alto(p.xz + e.xy, k), .02, alto(p.xz - e.yx, k) - alto(p.xz + e.yx, k))); if (dot(ns, d) > 0.) ns = -ns;
         float n1 = agua ? N_A : 1., n2 = agua ? 1. : N_A; vec3 r = refract(d, ns, n1 / n2), rr = reflect(d, ns);
         if (r == vec3(0.)) d = rr;                                                                   // por dentro, la superficie es un espejo

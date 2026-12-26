@@ -9,11 +9,14 @@
 <meta name="theme-color" content="#0a1220">
 <link rel="preload" href="../../pagina/fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../interfaz/fundamentos.css">
+<link rel="stylesheet" href="../../interfaz/piezas.css">
+<link rel="stylesheet" href="../../interfaz/ayudante.css">
 <link rel="stylesheet" href="../kit/interfaz.css">
 <link rel="stylesheet" href="../kit/cuaderno.css">
 <link rel="stylesheet" href="../kit/ajustes-pantalla.css">
 <link rel="stylesheet" href="probeta-modelo.css">
 <script src="../kit/arranque.js"></script>
+<script defer src="../../interfaz/iconos.js"></script>
 <!-- armado:inicio entrada="probeta-modelo.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/probeta-modelo.js">
 <link rel="modulepreload" href="armado/parte-5MLTWOY7.js">
@@ -25,14 +28,21 @@
 <body>
 <main id="app" class="ax" data-tema="oscuro">
   <canvas id="agua" aria-hidden="true"></canvas>
+  <svg id="traste" aria-hidden="true"></svg>
   <svg id="marcas" aria-hidden="true"></svg>
   <div id="cuelga0" class="agarre" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-label="Altura de la piedra" hidden></div>
   <div id="cuelga1" class="agarre" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-label="Altura del tornillo" hidden></div>
   <div id="liga" class="agarre" role="slider" tabindex="0" aria-label="Tu predicción: hasta dónde subirá el agua, en mililitros. Enter para dejarla" aria-orientation="vertical" aria-valuemin="45" aria-valuemax="80" hidden></div>
   <div id="ojo" class="agarre" role="slider" tabindex="0" aria-label="Altura de tus ojos" aria-orientation="vertical" aria-valuemin="-12" aria-valuemax="30" hidden></div>
-  <section id="dice" aria-live="polite"><h1 id="titulo">¿Hasta dónde subirá el agua?</h1><p id="texto"></p></section>
+  <div id="vaso" class="agarre" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-label="Vaso con agua: mililitros en la probeta. Con las flechas se vierte" hidden></div>
+  <div id="gotero" class="agarre" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-label="Gotero: con flecha arriba suelta gotas, con flecha abajo saca agua" hidden></div>
+  <div id="ayudan"></div>
+  <div id="lado">
+    <section id="dice" aria-live="polite"><h1 id="titulo">¿Hasta dónde subirá el agua?</h1><p id="texto"></p></section>
+    <div id="botones"><button id="sigue2" class="boton sobre" type="button" hidden></button><button id="sigue" class="boton principal" type="button" hidden></button></div>
+  </div>
   <p id="ficha0" class="ficha" hidden></p><p id="ficha1" class="ficha" hidden></p>
-  <div id="botones"><button id="sigue2" type="button" hidden></button><button id="sigue" type="button" hidden></button></div>
+  <a id="regresar" class="boton sobre icono redondo" href="../../pagina/index.html" aria-label="Regresar"></a>
   <div id="barra"></div>
   <p id="aviso" role="status"></p>
   <p id="espera" aria-hidden="true">Preparando el agua</p>

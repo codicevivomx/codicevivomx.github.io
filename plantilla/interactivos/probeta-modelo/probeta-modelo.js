@@ -12,5 +12,6 @@ import { conDibujo } from "./dibujo.js";
 import { conHilos } from "./hilos.js";
 import { conMano } from "./mano.js";
 import { conPractica } from "./practica.js";
+import { conVierte } from "./vierte.js";
 
-crearPieza({ id: "probeta-modelo", datos: DATOS, motores: [conDibujo(), conMaitl(TACTO), conHilos(), conOllin({ modulos: [fluidos], dtMs: 10 }), conCaquiztli(), conAmatl(), conPractica(), conMano()] });
+crearPieza({ id: "probeta-modelo", datos: DATOS, motores: [conDibujo(), conMaitl(TACTO), conHilos(), conOllin({ modulos: [fluidos], dtMs: 10 }), conCaquiztli(), conAmatl(), conPractica(), conVierte(), conMano()] });

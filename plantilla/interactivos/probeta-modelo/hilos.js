@@ -3,12 +3,14 @@
 // mece y hasta dónde llega el agua. Si topa con el vidrio, lo avisa Maitl con su fuerza.
 import { crearHilo } from "../kit/maitl-hilo.js";
 
+// qué tan pegada va la cosa al dedo: 61 ms detrás en el aire y 116 en el agua. Con lo del kit (11 y 7) eran 171 y 284, y se sentía tarde
+const SIGUE = { aire: 28, agua: 16 };
 const TUBO = { x: 0, radio_m: 0.0129, boca_m: 0.26, fondo_m: 0 };
 
 export const conHilos = () => (/** @type {any} */ P) => {
   const LIM = Object.fromEntries(P.datos.variables.map((v) => [v.id, [v.min / 100, v.max / 100]])), de = (/** @type {string} */ control) => COSAS[control.slice(5)];
   const COSAS = Object.fromEntries(P.datos.mesa.cosas.map((c) => {
-    const medio = -c.abajo_cm / 100, H = crearHilo({ id: c.id, masa_g: c.con.masa_g, volumen_ml: c.volumen_mL, medio_m: medio, y: P.E["hilo_" + c.id] / 100, limites: { y: LIM["hilo_" + c.id] }, tubo: TUBO, fondo: null,
+    const medio = -c.abajo_cm / 100, H = crearHilo({ id: c.id, masa_g: c.con.masa_g, volumen_ml: c.volumen_mL, medio_m: medio, y: P.E["hilo_" + c.id] / 100, limites: { y: LIM["hilo_" + c.id] }, tubo: TUBO, fondo: null, sigue: SIGUE,
       bajo: () => P.motores.Ollin.M.ver(c.id).sumergido, alContacto: (t) => { if (t.que === "topa") P.momento({ que: "topa", donde: c.id, fuerza: t.fuerza }); } });
     return [c.id, { ...c, H, y: H.y * 100, vy: 0, giro: 0, tiron: 0, mL: c.con.agua_mL, sumergido: 0, dentro: false }];
   }));

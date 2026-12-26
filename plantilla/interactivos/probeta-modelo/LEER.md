@@ -3,6 +3,9 @@
 Cuánto espacio ocupa algo que no se puede medir con una regla. Práctica de 5 a 8 minutos: predecir con una liga, bajar la piedra, leer a la
 altura del agua, comparar, repetir con un tornillo más pesado y usar lo mismo para saber cuál de dos piedras doradas es oro.
 
+Después, si se quiere: «Pon 37 mililitros» (verter con el vaso, bajar el ojo, corregir con el gotero) y «Ponme a prueba», con tres retos. El maestro
+entra directo con `?desde=vierte_37`. Su prueba es `probar-mide.mjs`.
+
 Abrir: `npx serve` en la raíz del repositorio y entrar a `/plantilla/interactivos/probeta-modelo/`.
 
 | Motor | Qué hace aquí |
