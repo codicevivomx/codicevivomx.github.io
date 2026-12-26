@@ -20,6 +20,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { proteger } from "../aviso-error.js";
+import { leer as leerAjuste } from "../ajustes.js";
 import { crearCalidad } from "../calidad.js";
 import { uSolVista } from "../npr.js";
 import { crearTlahcuilo } from "../tlahcuilo.js";
@@ -116,6 +117,8 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
     cuerpoDe: deQueNodo, ...(alArmar ? { alArmar } : {}), ...(P.datos.cuerpo.sombra ? { sol: SOL } : {}),
     alCambiar() { marcarNivel(); sucio = true; },
   });
+  // lo que se eligió en el enlace o en Ajustes; sin esto, quien elegía Deluxe se quedaba en Alta
+  TLA.eleccion = (new URLSearchParams(location.search).get("calidad") || leerAjuste("calidad")) === "deluxe" && manifiesto.niveles.deluxe ? "deluxe" : CAL.forzada ? (CAL.nivel === "ligera" ? "ligera" : "alta") : "auto";
   // el celular le quitó la tarjeta gráfica (al cambiar de app) y se la devolvió: el lienzo regresa vacío y, en reposo, nadie más pediría pintarlo
   renderer.domElement.addEventListener("webglcontextlost", () => TLA.contextoPerdido());
   renderer.domElement.addEventListener("webglcontextrestored", () => { TLA.contextoDevuelto(); sucio = true; });
