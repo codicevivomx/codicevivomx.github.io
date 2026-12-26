@@ -673,7 +673,7 @@
         "ojos": 26
       },
       "sirve": "vaso",
-      "mira": [1.2, 28.6],
+      "mira": [-1.1, 28.6],
       "ojo": "callado",
       "boton": "Ya son 37",
       "boton_2": "De nuevo",
@@ -839,7 +839,7 @@
         "ojos": 26
       },
       "sirve": "vaso",
-      "mira": [1.2, 28.6],
+      "mira": [-1.1, 28.6],
       "ojo": "callado",
       "boton": "Ya son 54",
       "boton_2": "De nuevo",
