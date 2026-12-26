@@ -18,14 +18,20 @@
 - Sin ver: celular real, proyector y Safari.
 - C acerca la cámara en «Brazos» y enciende `reposoNitido`, después de que su balanza pase y D la una.
 - Antes y después del contorno: `amoxtli-reunion/blanco-frio/contorno-antes-despues.png`, enviado a Gato el 25 dic. Falta su respuesta.
-## Sonidos por objeto (`motores/caquiztli-objetos`, `5abd150c`)
-- Encargo: a Gato no le gustan los sonidos de la probeta. Solo ella hasta que apruebe; las demás piezas no cambian.
-- Carpeta `biblioteca-caquiztli` (su `node_modules` también es un enlace: no borrarlo). Qué cambió: `docs/caquiztli-cambios.md` y `docs/sonido.md` §0.1 de esa rama.
-- Página para oírlos: `interactivos/oir-probeta/`; en un solo archivo, `amoxtli-reunion/sonidos-probeta/oir-sonidos-probeta.html`. Enviada a Gato el 25 dic. **Falta que decida.**
-- Pasan `probar-oir` (Chrome), `revisar:objetos` y `revisar:sonido`. Nadie los ha oído. Sin probar: celular real, Safari, bocina de salón.
-- La liga es calculada: no hay una grabada. Freesound, BigSoundBank, Kenney y OpenGameArt no permiten que un programa baje audio; lo nuevo lo graba o lo baja Gato.
-- Los armados de las demás piezas no se rehicieron a propósito: `armar:revisar` sale atrasado ahí y D los rehace al unir.
-- Si aprueba, pedirle a E: pasar `aire` en `vierte.js` y un evento de interfaz para la respuesta equivocada en `practica.js` (hoy usa `vidrio.toca`).
+## Sonidos de la probeta: los seis CALCULADOS (elegidos por Gato con bocina, 26 dic)
+- **No empezar hasta terminar lo que la fábrica espera de A.** Meta: 4 al 10 ene; tope, 17 ene. Parte de `motores/caquiztli-objetos` (`5abd150c`, carpeta `biblioteca-caquiztli`; su `node_modules` es un enlace: no borrarlo).
+- Leer: `amoxtli-reunion/guia-de-sonido.md` y `guia-de-sonido-codigo.md`. Donde digan otra cosa (propuesta sin oír, base con grabaciones), gana este encargo.
+- Un solo motor, Caquiztli, y un solo AudioContext. `S.suena`, `S.mueve` y `S.seguir` no cambian. Solo la probeta: las demás piezas suenan igual que hoy.
+- Piedra al agua, piedra contra vidrio, liga, gota, verter y botón. Que suenen como lo que oyó: su salida (sin el compresor 8:1), la columna de aire que sube al llenarse y el cuarto chico.
+  La liga lleva el roce de cada raya y el «tac» al soltarla; el botón azul, su burbuja.
+- Gota calculada: varias tomas, nunca la misma dos veces seguidas. Respaldo: `sonidos-piezas/gotero.mp3` empezando en su golpe (hoy llega 55 ms tarde); cambiar de una a otra es una sola línea.
+- Medir y decidir: calcular al abrir (unos 25 KB, cerca de 1 s en PC) o guardar archivos. Si en celular traba el dibujo o pasa de 2 s, archivos. Dar tiempos y KB de las dos.
+- Fuerza, de suave a fuerte: 12 a 18 dB en piedra y vidrio; al menos 8 en liga y gota. Hoy da −1.7 en piedra al agua por `repone` y el compresor.
+- «¿Cuál es de oro?»: las dos piezas suenan igual con el mismo golpe. Sin sonido de premio ni de error. Nada suena solo.
+- Agudos: conservar la salida que oyó y dejar una sola variable para bajarlos. Gato lo prueba con audífonos antes de aprobar.
+- Prueba automática sobre la salida completa: retraso (máximo 15 ms), fuerza, oro, sin repetir toma y nada arriba de 0 dB.
+- Al final: tabla de antes y después, KB, tiempo de preparación, lo no comprobado y la página para su celular. Las grabaciones de A se quedan de respaldo.
+- Ojo al empezar: la guía pone 26 dB de rango en piedra contra vidrio y el encargo pide 18 como máximo (medir a la salida). La guía toca `mano.js` y `kit/pieza/caquiztli.js`: acordarlo antes con sus dueños.
 ## Cuadro nítido en reposo (`motores/reposo-nitido`, `0eefc638`)
 - D lo une después de sus piezas. Luego Yollotl lo toma como suyo, sin dejar dos copias.
 - La prueba del termómetro se retiró de la fila el 25 dic para ceder el turno: **sin correr.** Copia lista en `biblioteca-maitl-2/node_modules/.wt-ter`.
