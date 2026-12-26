@@ -1,11 +1,11 @@
 {
-  "nota": "Fichas para maestros de los instrumentos listos, para una clase de 25 min (proyector con el maestro y por turnos; en equipos, si hay computadoras o tabletas; el celular personal es opcional y se dice una sola vez, en clase.html) antes de la práctica real. Los minutos por alumno son propuesta, sin medir en clase. Mismo formato que borradores.json (fichas por id de catalogo.json con duracion, usos, actividad y logros) y además: laboratorio (qué hacer después en el laboratorio real), preguntas (para el grupo), evidencia (qué entrega el alumno) y revisar (lo que no es seguro). El contenido del programa y el aprendizaje esperado no se escriben aquí: salen de ../curriculo.json (texto oficial). Los textos son del carril B y ningún docente los ha revisado: todo va marcado «borrador, revisar con maestro». Cada dato sale del archivo de datos de su instrumento (plantilla/interactivos/<carpeta>/). Los carga solo maestros/clase.html (lista y ?pieza=<id>). «niveles»: cuántas preguntas trae «Ponte a prueba» en cada nivel; con eso la ficha arma un enlace por nivel (sin parámetro = secundaria, ?nivel=prepa, ?nivel=examen), porque el nivel se elige por enlace y no en la vista (decisión de Gato, anotada por A en docs/carriles/B.md). {} = un solo enlace (el microscopio no lee ?nivel). «alFusionar»: fichas listas de piezas que C todavía no entrega (marca «lista al fusionar»). Mismo formato; salen solas en la lista y con su enlace cuando el catálogo marque la pieza «listo» con su «ruta». Antes se revisan con ?pieza=<id>&previa. Sus «niveles» se cuentan del archivo de datos de C (plantilla/datos-instrumentos/) y se confirman al fusionar.",
+  "nota": "Fichas para maestros de los instrumentos listos, para una clase de 25 min (proyector con el maestro y por turnos; en equipos, si hay computadoras o tabletas; el celular personal es opcional y se dice una sola vez, en clase.html) antes de la práctica real. Los minutos por alumno son tiempo sugerido, por probar en clase; clase.html lo dice una vez. Mismo formato que borradores.json (fichas por id de catalogo.json con duracion, usos, actividad y logros) y además: laboratorio (qué hacer después en el laboratorio real), preguntas (para el grupo), evidencia (qué entrega el alumno) y revisar (lo que no es seguro). El contenido del programa y el aprendizaje esperado no se escriben aquí: salen de ../curriculo.json (texto oficial). Los textos son del carril B y ningún docente los ha revisado: todo va marcado «borrador, revisar con maestro». Cada dato sale del archivo de datos de su instrumento (plantilla/interactivos/<carpeta>/). Los carga solo maestros/clase.html (lista y ?pieza=<id>). «niveles»: cuántas preguntas trae «Ponte a prueba» en cada nivel; con eso la ficha arma un enlace por nivel (sin parámetro = secundaria, ?nivel=prepa, ?nivel=examen), porque el nivel se elige por enlace y no en la vista (decisión de Gato, anotada por A en docs/carriles/B.md). {} = un solo enlace (el microscopio no lee ?nivel). «alFusionar»: fichas listas de piezas que C todavía no entrega (marca «lista al fusionar»). Mismo formato; salen solas en la lista y con su enlace cuando el catálogo marque la pieza «listo» con su «ruta». Antes se revisan con ?pieza=<id>&previa. Sus «niveles» se cuentan del archivo de datos de C (plantilla/datos-instrumentos/) y se confirman al fusionar.",
   "lema": "No sustituye al laboratorio, lo aprovecha mejor.",
   "fichas": {
     "microscopio": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": {},
       "usos": [
-        { "modo": "Proyector, por turnos", "texto": "El maestro abre el microscopio y hace con el grupo los primeros pasos de «Guíame»: prender la luz, poner el 4× y enfocar. Después pasan los alumnos, uno a la vez." },
+        { "modo": "Proyector, por turnos", "texto": "El maestro abre el microscopio y hace con el grupo los primeros pasos de «Guíame»: prender la luz, poner el 4× y enfocar." },
         { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno maneja y otro lee el paso y dibuja; cambian a la mitad." }
       ],
       "actividad": [
@@ -28,14 +28,18 @@
       ],
       "evidencia": [
         "Dibujo de una célula de cebolla y una de mejilla a 40×, con núcleo, citoplasma y membrana señalados.",
-        "El «Resumen de la sesión» (pasos, errores y reto), que el maestro abre en el proyector; no lleva nombre."
+        "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
-      "logros": [
-        "Nombrar las partes del microscopio y para qué sirve cada una.",
-        "Enfocar de 4× a 40× sin que el objetivo toque la laminilla.",
-        "Señalar núcleo, citoplasma y membrana en una célula vegetal y en una animal.",
-        "Explicar por qué el microscopio ayudó a ver que todos los seres vivos están hechos de células."
-      ],
+      "logros": {
+        "todos": [
+          "Nombrar las partes del microscopio y para qué sirve cada una.",
+          "Leer una imagen: señalar el núcleo, el citoplasma y la membrana.",
+          "Explicar por qué el microscopio ayudó a ver que los seres vivos están hechos de células."
+        ],
+        "equipo": [
+          "Enfocar de 4× a 40× sin tocar la laminilla."
+        ]
+      },
       "revisar": [
         "Si 4 min alcanzan para que un alumno lleve una laminilla de 4× a 40×.",
         "En la cebolla, la pared celular tapa la membrana: confirmar qué se pide señalar en cada célula."
@@ -43,7 +47,7 @@
     "microscopio-estereoscopico": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 5, "prepa": 6, "examen": 7 },
       "usos": [
-        { "modo": "Proyector, por turnos", "texto": "El maestro abre el estereoscópico y hace con el grupo los primeros pasos de «Guíame»: la placa, la luz y juntar los tubos hasta ver un solo círculo. Después pasan los alumnos, uno a la vez." },
+        { "modo": "Proyector, por turnos", "texto": "El maestro abre el estereoscópico y hace con el grupo los primeros pasos de «Guíame»: la placa, la luz y juntar los tubos hasta ver un solo círculo." },
         { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno maneja y otro dibuja lo que se ve en relieve; cambian con cada muestra." }
       ],
       "actividad": [
@@ -65,14 +69,18 @@
       ],
       "evidencia": [
         "Dibujo de la hormiga o de la semilla de chía a 40×, con el aumento y la luz que usaron.",
-        "El «Resumen de la sesión» (pasos, errores y reto), que el maestro abre en el proyector; no lleva nombre."
+        "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
-      "logros": [
-        "Nombrar las partes del estereoscópico y para qué sirven sus dos luces.",
-        "Juntar los tubos hasta ver un solo círculo y enfocar a 20× y a 40×.",
-        "Elegir la luz de arriba o la de abajo según la muestra.",
-        "Explicar en qué se diferencia del microscopio óptico."
-      ],
+      "logros": {
+        "todos": [
+          "Nombrar las partes del estereoscópico.",
+          "Predecir qué luz le toca a cada muestra: la de arriba o la de abajo.",
+          "Explicar en qué se diferencia del microscopio óptico."
+        ],
+        "equipo": [
+          "Juntar los tubos hasta ver un solo círculo y enfocar a 20× y a 40×."
+        ]
+      },
       "revisar": [
         "Ningún aprendizaje esperado del programa nombra el estereoscópico: lo ligamos al contenido del microscopio (p. 65). Confirmar que ahí le sirve al maestro.",
         "Si conviene darlo en la misma clase que el microscopio óptico o en otra."
@@ -80,7 +88,7 @@
     "biologia-bio-5": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 10, "prepa": 11, "examen": 11 },
       "usos": [
-        { "modo": "Proyector, por turnos", "texto": "El maestro abre la actividad y, con el grupo, observa la levadura y marca qué usa para nutrirse y reproducirse. Después pasan los alumnos a mover las tarjetas, uno a la vez." },
+        { "modo": "Proyector, por turnos", "texto": "El maestro abre la actividad y, con el grupo, observa la levadura y marca qué usa para nutrirse y reproducirse." },
         { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Cada equipo agrupa con su criterio y arma su árbol; al final lo defiende ante otro equipo." }
       ],
       "actividad": [
@@ -98,19 +106,22 @@
       "preguntas": [
         "¿Con qué estructura se nutre y con cuál se reproduce cada uno?",
         "¿Por qué los hongos quedan más cerca de los animales que de las plantas?",
-        "¿Dónde pondrían a la euglena, que hace su alimento y también come?",
-        "¿Qué alcances y qué límites tiene su clasificación?"
+        "¿Dónde pondrían a la euglena, que hace su alimento y también come?"
       ],
       "evidencia": [
         "El árbol de cada alumno, con el criterio que usó y en qué coincidió con el de consulta.",
-        "El «Resumen de la sesión» (pasos, errores y reto), que el maestro abre en el proyector; no lleva nombre."
+        "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
-      "logros": [
-        "Señalar estructuras de nutrición, relación y reproducción.",
-        "Agrupar con un criterio de nutrición o reproducción.",
-        "Proponer un árbol de parentesco y contrastarlo.",
-        "Explicar que toda clasificación tiene alcances y limitaciones."
-      ],
+      "logros": {
+        "todos": [
+          "Nombrar estructuras de nutrición y de reproducción.",
+          "Predecir un parentesco y contrastarlo con el árbol.",
+          "Explicar que toda clasificación tiene límites."
+        ],
+        "equipo": [
+          "Enfocar levadura o moho en el microscopio."
+        ]
+      },
       "revisar": [
         "El árbol de consulta está simplificado y sus fuentes no se han revisado.",
         "Las fotos son de especies parecidas (Wikimedia): pueden cambiarse por propias.",
@@ -135,21 +146,24 @@
         "Consultar en la Secretaría de Salud qué vacunas tocan a su edad y contra qué protege cada una."
       ],
       "preguntas": [
-        "¿Qué tienen distinto una bacteria y un virus?",
         "¿Por qué el virus no se ve con el microscopio de la escuela?",
         "Si casi todo el grupo está vacunado, ¿qué le pasa a quien no puede vacunarse?",
         "¿Por qué el antibiótico no cambia un brote de gripa?"
       ],
       "evidencia": [
         "La hipótesis escrita y la tabla de corridas: cuántos vacunados y hasta dónde llegó el brote. Nada sobre su salud ni la de su familia.",
-        "El «Resumen de la sesión» (pasos, errores y reto), que el maestro abre en el proyector; no lleva nombre."
+        "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
-      "logros": [
-        "Describir en qué se distinguen una bacteria y un virus.",
-        "Proponer por qué una enfermedad infecciosa se propaga rápido y contrastarlo con lo observado.",
-        "Explicar cómo vacunar a muchos protege también a quien no puede vacunarse.",
-        "Nombrar un riesgo y un beneficio de una vacuna, con su fuente oficial."
-      ],
+      "logros": {
+        "todos": [
+          "Nombrar en qué se distinguen una bacteria y un virus.",
+          "Predecir hasta dónde llega un brote y leer el resultado.",
+          "Explicar cómo vacunar a muchos protege también a quien no puede vacunarse."
+        ],
+        "equipo": [
+          "Enfocar bacterias del yogur en el microscopio."
+        ]
+      },
       "revisar": [
         "El brote es un modelo simplificado, no una predicción real: hay que decirlo en clase.",
         "Tamaños, riesgos y beneficios: solo con fuente de la Secretaría de Salud o de la OMS.",
@@ -159,7 +173,7 @@
     "termometro": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 6, "prepa": 7, "examen": 8 },
       "usos": [
-        { "modo": "Proyector, por turnos", "texto": "El maestro abre el termómetro, lo pone en la pinza con el grupo y lee la escala con los ojos a nivel. Después pasan los alumnos a leer, uno a la vez." },
+        { "modo": "Proyector, por turnos", "texto": "El maestro abre el termómetro, lo pone en la pinza con el grupo y lee la escala con los ojos a nivel." },
         { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno maneja el termómetro y otro anota la temperatura cada minuto; cambian en el reto." }
       ],
       "actividad": [
@@ -175,29 +189,33 @@
         "Comparar a qué temperatura hirvió el agua real con la de la pantalla y con 100 °C: ¿por qué no es 100?"
       ],
       "preguntas": [
-        "Mientras el agua hervía, ¿subía la temperatura? ¿En qué se usaba el calor?",
+        "¿En qué se usaba el calor mientras el agua hervía?",
         "¿Por qué no se saca el termómetro del agua para leerlo?",
         "Si mezclas agua caliente con agua fría, ¿qué temperatura esperas al final?",
         "¿Es lo mismo temperatura que calor?"
       ],
       "evidencia": [
         "Tabla de tiempo (min) y temperatura (°C) hasta que hirvió, y su gráfica en el cuaderno.",
-        "El «Resumen de la sesión» (pasos, errores y reto), que el maestro abre en el proyector; no lleva nombre."
+        "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
-      "logros": [
-        "Colocar el termómetro sin que el bulbo toque el vaso y leerlo con los ojos a nivel.",
-        "Anotar la temperatura cada minuto y reconocer en la tabla cuándo hirvió el agua.",
-        "Explicar con el modelo de partículas por qué la temperatura no sube mientras el agua hierve.",
-        "Distinguir temperatura y calor."
-      ],
+      "logros": {
+        "todos": [
+          "Leer la escala con los ojos a nivel.",
+          "Predecir qué pasa con la temperatura cuando el agua hierve.",
+          "Explicar por qué no sube mientras hierve."
+        ],
+        "equipo": [
+          "Medir la temperatura del agua sin que el bulbo toque el vaso."
+        ]
+      },
       "revisar": [
-        "En la pantalla el agua hierve a unos 93 °C (Ciudad de México) o a lo que toca por la altura del lugar elegido en Ajustes. Es un cálculo: compararlo con el agua de verdad.",
-        "En la pantalla el agua tarda unos 8 min en hervir; con el mechero y el vaso de la escuela puede tardar más."
+        "En la pantalla el agua hierve a unos 93 °C (Ciudad de México) o a lo que toca por la altura elegida en Ajustes. Es un cálculo.",
+        "En la pantalla tarda unos 8 min en hervir; en la escuela puede tardar más."
       ] },
     "dinamometro": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 8, "prepa": 9, "examen": 10 },
       "usos": [
-        { "modo": "Proyector, por turnos", "texto": "El maestro abre el dinamómetro, lo pone en cero con el grupo y lee de cerca el peso del primer cilindro. Después pasan los alumnos, uno a la vez." },
+        { "modo": "Proyector, por turnos", "texto": "El maestro abre el dinamómetro, lo pone en cero con el grupo y lee de cerca el peso del primer cilindro." },
         { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno cuelga y lee el dinamómetro; otro equilibra la balanza y anota. Cambian con el latón." }
       ],
       "actividad": [
@@ -220,23 +238,27 @@
       ],
       "evidencia": [
         "La tabla con el peso (N), la masa (g) y el peso ÷ masa (N/kg) de dos objetos.",
-        "El «Resumen de la sesión» (pasos, errores y reto), que el maestro abre en el proyector; no lleva nombre."
+        "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
-      "logros": [
-        "Poner el dinamómetro en cero antes de medir.",
-        "Leer el peso en newtons con el disco quieto y la masa en la balanza.",
-        "Pasar gramos a kilogramos y calcular el peso ÷ la masa.",
-        "Explicar la diferencia entre masa y peso."
-      ],
+      "logros": {
+        "todos": [
+          "Leer el peso en newtons y la masa en gramos.",
+          "Predecir qué cilindro pesa más.",
+          "Explicar la diferencia entre masa y peso."
+        ],
+        "equipo": [
+          "Poner el dinamómetro en cero y pesar un objeto."
+        ]
+      },
       "revisar": [
-        "Las masas de los cilindros (66.3, 192.9 y 207.1 g) salen de un tamaño estimado: los de la escuela darán otras.",
+        "Las masas de los cilindros (66.3, 192.9 y 207.1 g) salen de un tamaño estimado.",
         "Si el dinamómetro de la escuela es de 5 N y si su raya de 500 g coincide con 5 N o con 4.9 N.",
-        "Que cubra «Unidades y medidas» (newton, kilogramo, conversiones) es propuesta nuestra."
+        "Que cubra «Unidades y medidas» es propuesta nuestra."
       ] },
     "prensa-hidraulica": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 5, "prepa": 6, "examen": 7 },
       "usos": [
-        { "modo": "Proyector, por turnos", "texto": "El maestro llena la jeringa sin aire y el grupo predice cuál émbolo recorre más. Después pasan los alumnos a empujar, uno a la vez." },
+        { "modo": "Proyector, por turnos", "texto": "El maestro llena la jeringa sin aire y el grupo predice cuál émbolo recorre más." },
         { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno empuja y lee los sellos; otro anota los recorridos y vigila los errores. Cambian a la mitad." }
       ],
       "actividad": [
@@ -258,14 +280,18 @@
       ],
       "evidencia": [
         "La tabla: cuánto bajó el chico y cuánto subió el grande, con cada jeringa.",
-        "El «Resumen de la sesión» (pasos, errores y reto), que el maestro abre en el proyector; no lleva nombre."
+        "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
-      "logros": [
-        "Explicar que la presión llega igual a los dos émbolos.",
-        "Relacionar el área del émbolo con la fuerza y el recorrido.",
-        "Medir el empuje como la diferencia entre dos pesos.",
-        "Decir cuándo se usa Pascal y cuándo Arquímedes."
-      ],
+      "logros": {
+        "todos": [
+          "Predecir cuál émbolo recorre más.",
+          "Leer los recorridos y el peso dentro y fuera del agua.",
+          "Explicar cuándo se usa Pascal y cuándo Arquímedes."
+        ],
+        "equipo": [
+          "Armar la prensa sin aire y medir los dos recorridos."
+        ]
+      },
       "revisar": [
         "Jeringas, colorante y tiempos: propuestas nuestras; medirlos.",
         "Guía de 40 pasos: lo que no se termine, lo muestra el maestro.",
@@ -274,7 +300,7 @@
     "balanza": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 9, "prepa": 10, "examen": 12 },
       "usos": [
-        { "modo": "Proyector, por turnos", "texto": "El maestro abre la balanza y el grupo le dice qué pesa mover y cuándo el fiel quedó en cero. Después pasan los alumnos, uno a la vez." },
+        { "modo": "Proyector, por turnos", "texto": "El maestro abre la balanza y el grupo le dice qué pesa mover y cuándo el fiel quedó en cero." },
         { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno pesa y otro anota la masa; cambian y comparan sus lecturas." }
       ],
       "actividad": [
@@ -296,14 +322,18 @@
       ],
       "evidencia": [
         "Tabla con la masa de cada objeto a la décima de gramo y lo que marcaba cada brazo.",
-        "El «Resumen de la sesión» (pasos, errores y reto), que el maestro abre en el proyector; no lleva nombre."
+        "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
-      "logros": [
-        "Nombrar las partes de la balanza granataria y para qué sirve cada una.",
-        "Ajustar el cero antes de pesar.",
-        "Pesar un sólido moviendo las pesas de la mayor a la menor y leer la masa a la décima de gramo.",
-        "Explicar por qué la masa es una propiedad extensiva."
-      ],
+      "logros": {
+        "todos": [
+          "Nombrar las partes de la balanza granataria.",
+          "Leer los tres brazos y dar la masa a la décima de gramo.",
+          "Explicar por qué la masa es una propiedad extensiva."
+        ],
+        "equipo": [
+          "Ajustar el cero y pesar un sólido, de la pesa mayor a la menor."
+        ]
+      },
       "revisar": [
         "Si el maestro prefiere pesar sal en un recipiente en lugar de la segunda moneda.",
         "Si la densidad (balanza y probeta juntas) cabe en este grado o se deja para otra clase."
@@ -311,7 +341,7 @@
     "probeta": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 7, "prepa": 9, "examen": 11 },
       "usos": [
-        { "modo": "Proyector, por turnos", "texto": "El maestro abre la probeta y lee con el grupo el menisco en la vista de cerca, con los ojos a nivel. Después pasan los alumnos, uno a la vez." },
+        { "modo": "Proyector, por turnos", "texto": "El maestro abre la probeta y lee con el grupo el menisco en la vista de cerca, con los ojos a nivel." },
         { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno vierte y lee; otro revisa que los ojos estén a nivel y anota. Cambian en el reto." }
       ],
       "actividad": [
@@ -334,22 +364,26 @@
       ],
       "evidencia": [
         "Las dos lecturas (antes y después de meter la piedra) y el volumen de la piedra, en mL.",
-        "El «Resumen de la sesión» (pasos, errores y reto), que el maestro abre en el proyector; no lleva nombre."
+        "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
-      "logros": [
-        "Leer el volumen en la parte más baja del menisco con los ojos a nivel.",
-        "Llegar a un volumen exacto con el gotero.",
-        "Medir el volumen de un sólido por desplazamiento.",
-        "Explicar por qué el volumen es una propiedad extensiva."
-      ],
+      "logros": {
+        "todos": [
+          "Leer el menisco en su parte más baja.",
+          "Predecir cuánto subirá el agua con la piedra.",
+          "Explicar por qué el volumen es una propiedad extensiva."
+        ],
+        "equipo": [
+          "Medir el volumen de un líquido y de un sólido."
+        ]
+      },
       "revisar": [
-        "La piedra de la pantalla mide 9 mL (valor de ejemplo): la del laboratorio dará otro.",
+        "La piedra de la pantalla mide 9 mL (de ejemplo).",
         "En la pantalla son 20 gotas por mL; el gotero de la escuela puede dar otra cantidad."
       ] },
     "indicador-ph": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 8, "prepa": 10, "examen": 12 },
       "usos": [
-        { "modo": "Proyector, por turnos", "texto": "El maestro abre las tiras de pH y, con el grupo, compara la primera tira con la carta del envase. Después pasan los alumnos, uno a la vez." },
+        { "modo": "Proyector, por turnos", "texto": "El maestro abre las tiras de pH y, con el grupo, compara la primera tira con la carta del envase." },
         { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno pone la gota y compara; otro revisa que la tira sea nueva y anota. Cambian en el reto." }
       ],
       "actividad": [
@@ -357,7 +391,7 @@
         "(7 min) «Guíame» con el maestro hasta anotar el vinagre: tira nueva, una gota con el gotero, regresar el gotero y comparar a tiempo con la carta. El grupo dice qué sigue.",
         "(7 min) Pasan 3, una sustancia y una tira nueva cada uno (2 min). El grupo predice, compara con la carta y ordena las cuatro en su tabla, de la más ácida a la más básica.",
         "(5 min) Neutralizar, pasan 2 (2 min cada uno): bicarbonato gota a gota al vaso con vinagre, con una tira nueva cada vez, hasta que marque 7. El grupo cuenta las gotas.",
-        "(3 min) Cierre: ¿qué le pasó al vinagre al llegar a 7? ¿Por qué nada se prueba?"
+        "(3 min) Cierre: ¿qué le pasó al vinagre al llegar a 7? ¿Por qué nada se prueba ni se huele para saber si es ácido?"
       ],
       "laboratorio": [
         "Medir con tiras reales el pH de las mismas sustancias de casa y compararlo con lo que dio la pantalla.",
@@ -367,34 +401,37 @@
       "preguntas": [
         "¿Qué quiere decir que el limón marque pH 2 y el jabón pH 10?",
         "¿Por qué cada sustancia lleva una tira nueva?",
-        "¿Qué le pasó a la tira de la mezcla al agregar bicarbonato?",
-        "¿Por qué las sustancias no se prueban ni se huelen para saber si son ácidas?"
+        "¿Qué le pasó a la tira de la mezcla al agregar bicarbonato?"
       ],
       "evidencia": [
-        "La tabla con el pH de las cuatro sustancias, de la más ácida a la más básica, y cuántas gotas de bicarbonato neutralizaron el vinagre.",
-        "El «Resumen de la sesión» (pasos, errores y reto), que el maestro abre en el proyector; no lleva nombre."
+        "La tabla con el pH de las cuatro sustancias y cuántas gotas de bicarbonato neutralizaron el vinagre.",
+        "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
-      "logros": [
-        "Medir el pH con una tira nueva y una sola gota, sin contaminar los frascos.",
-        "Leer el pH en la carta y decir si es ácido, neutro o básico.",
-        "Ordenar sustancias de casa en la escala de pH.",
-        "Explicar qué es neutralizar con el vinagre y el bicarbonato."
-      ],
+      "logros": {
+        "todos": [
+          "Predecir si una sustancia es ácida, neutra o básica.",
+          "Leer su pH en la carta.",
+          "Explicar qué es neutralizar."
+        ],
+        "equipo": [
+          "Medir el pH con una tira nueva y una sola gota."
+        ]
+      },
       "revisar": [
-        "Los colores de la carta en la pantalla son aproximados: compararlos con la carta del envase de la escuela.",
-        "El pH del jabón y del bicarbonato es de ejemplo. El 6 de la mezcla es un cálculo de la pieza: cuántas gotas neutralizan el vinagre depende del de la escuela. Medirlos.",
+        "Los colores de la carta en la pantalla son aproximados.",
+        "El pH del jabón y del bicarbonato es de ejemplo; el 6 de la mezcla y las gotas son un cálculo. Medirlos.",
         "Cloro, amoniaco y destapacaños solo los maneja el maestro; esta clase no los usa."
       ] },
     "mechero": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 7, "prepa": 9, "examen": 11 },
       "usos": [
-        { "modo": "Proyector, por turnos", "texto": "El maestro abre el mechero y hace con el grupo los pasos de seguridad: prepararse, revisar la manguera y cerrar el collarín. Después pasan los alumnos, uno a la vez." },
+        { "modo": "Proyector, por turnos", "texto": "El maestro abre el mechero y hace con el grupo los pasos de seguridad: prepararse, revisar la manguera y cerrar el collarín." },
         { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno enciende y regula la flama; otro lee el paso y vigila los errores de seguridad. Cambian para apagar." }
       ],
       "actividad": [
         "(3 min) Pregunta inicial: ¿por qué la flama de la estufa es azul y la de una vela, amarilla?",
         "(7 min) «Guíame» con el maestro hasta encender: prepararse, revisar la manguera, cerrar el collarín, el cerillo primero y luego el gas. El grupo dice qué sigue.",
-        "(9 min) Pasan 3 (2 min cada uno): abrir el collarín hasta la flama azul; buscar el punto más caliente, arriba del cono interno; y apagar cerrando el gas y esperar a que se enfríe. El grupo vigila la seguridad y dibuja las dos flamas.",
+        "(9 min) El maestro abre el collarín hasta la flama azul. Pasan 2 (3 min cada uno): uno busca el punto más caliente, arriba del cono interno; otro apaga cerrando el gas y espera a que se enfríe. El grupo vigila la seguridad y dibuja las dos flamas.",
         "(3 min) «Ponte a prueba»: el grupo decide el orden para encender y cuál flama calienta más.",
         "(3 min) Cierre: la flama es una combustión, una reacción que desprende calor. ¿Qué entra y qué sale?"
       ],
@@ -406,19 +443,22 @@
       "preguntas": [
         "¿Por qué se prende el cerillo antes de abrir el gas?",
         "¿Qué cambia al abrir el collarín y por qué la flama se pone azul?",
-        "¿Dónde está el punto más caliente de la flama?",
-        "¿Qué entra y qué sale en la combustión del gas?"
+        "¿Dónde está el punto más caliente de la flama?"
       ],
       "evidencia": [
         "Dibujo de las dos flamas con sus zonas y el punto más caliente señalado.",
-        "El «Resumen de la sesión» (pasos, errores y respuestas), que el maestro abre en el proyector; no lleva nombre."
+        "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
-      "logros": [
-        "Encender y apagar el mechero en el orden seguro.",
-        "Regular el aire hasta tener una flama azul.",
-        "Señalar el punto más caliente de la flama.",
-        "Explicar que la flama es una combustión, una reacción que desprende calor."
-      ],
+      "logros": {
+        "todos": [
+          "Nombrar los pasos para encender y apagar, en orden.",
+          "Predecir qué flama calienta más.",
+          "Explicar que la flama es una combustión."
+        ],
+        "equipo": [
+          "Regular el aire hasta la flama azul, con el maestro al lado."
+        ]
+      },
       "revisar": [
         "Si la escuela usa gas LP o natural, y cerillo o encendedor.",
         "La temperatura de la flama que marca la pieza está por verificar.",
@@ -428,7 +468,7 @@
     "separacion-de-mezclas": { "duracion": "25 min, antes de la práctica en el laboratorio.",
       "niveles": { "secundaria": 7, "prepa": 9, "examen": 11 },
       "usos": [
-        { "modo": "Proyector, por turnos", "texto": "El maestro arma la mezcla y el grupo decide si es homogénea o heterogénea. Después pasan los alumnos, un paso cada uno." },
+        { "modo": "Proyector, por turnos", "texto": "El maestro arma la mezcla y el grupo decide si es homogénea o heterogénea." },
         { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno filtra y evapora; otro lee el paso y vigila los errores. Cambian a la mitad." }
       ],
       "actividad": [
@@ -444,20 +484,24 @@
         "Pesar la sal recuperada y anotar por qué no salen los 10 g completos."
       ],
       "preguntas": [
-        "¿La mezcla es homogénea o heterogénea? ¿Y lo que pasó por el papel?",
+        "Lo que pasó por el papel, ¿es una mezcla homogénea o heterogénea?",
         "¿Por qué la arena se queda en el papel y la sal pasa?",
         "¿Por qué no se recuperan los 10 g completos de sal?"
       ],
       "evidencia": [
         "La tabla de masas: sal inicial, cápsula vacía y con la sal.",
-        "El «Resumen de la sesión» (pasos, errores y reto), que el maestro abre en el proyector; no lleva nombre."
+        "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
-      "logros": [
-        "Clasificar una mezcla en homogénea o heterogénea.",
-        "Separar la arena por filtración y la sal por evaporación.",
-        "Decir qué propiedad aprovecha cada método.",
-        "Explicar por qué la sal recuperada no es igual a la inicial."
-      ],
+      "logros": {
+        "todos": [
+          "Predecir qué se queda en el papel y qué pasa.",
+          "Nombrar la propiedad que aprovecha cada método.",
+          "Explicar por qué se recupera menos sal."
+        ],
+        "equipo": [
+          "Filtrar, evaporar y pesar la sal recuperada."
+        ]
+      },
       "revisar": [
         "Cantidades y tiempos: propuestas nuestras; medirlos.",
         "Guía de 43 pasos: lo que no se termine, lo muestra el maestro.",

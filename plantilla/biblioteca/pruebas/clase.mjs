@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFile, readFileSync
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { objetivosBien, objetivosTodos, TITULOS } from "./objetivos.mjs";
 import { abrirChrome } from "../../modelos/kit-instrumentos/fuentes/chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), BIBLIO = join(AQUI, ".."), REPO = join(BIBLIO, "..", "..");
@@ -29,13 +30,13 @@ revisa(Object.keys(cla.fichas).join() === listos.map((p) => p.id).join() && list
     && d.actividad?.length === 5 && d.actividad.every((t) => lleno(t) && /^\(\d+ min\) /.test(t)) && d.actividad.reduce((s, t) => s + +t.match(/^\((\d+) min\)/)[1], 0) === 25
     && d.laboratorio?.length === 3 && d.laboratorio.every(lleno) && d.preguntas?.length >= 3 && d.preguntas?.length <= 4 && d.preguntas.every((t) => lleno(t) && t.includes("?"))
     && d.evidencia?.length === 2 && d.evidencia.every(lleno) && d.evidencia.some((t) => t.includes("Resumen de la sesión"))
-    && d.logros?.length === 4 && d.logros.every(lleno) && d.revisar?.length >= 1 && d.revisar.every(lleno);
+    && objetivosBien(d.logros) && d.revisar?.length >= 1 && d.revisar.every(lleno);
   const mal = Object.entries(cla.fichas).filter(([, d]) => !bien(d)).map(([k]) => k);
   // «lista al fusionar»: hoy vacío (vacunas y mechero ya están listos, 11 dic); el mecanismo se conserva para las siguientes
   const fus = Object.entries(cla.alFusionar || {});
   revisa(fus.every(([k, d]) => bien(d) && cat.piezas.some((p) => p.id === k && p.estado !== "listo") && contenidosDe(k).some((c) => c.r.tipo === "principal")),
     `fichas «lista al fusionar» (${fus.length}): mismo formato, piezas que aún no están listas y con contenido principal en el mapa`);
-  revisa(mal.length === 0, "mismo formato que borradores.json (duración, usos, actividad, logros) y además laboratorio, preguntas, evidencia y revisar: 2 usos (proyector por turnos y equipos si los hay), 5 pasos que suman 25 min, 3 cosas para el laboratorio, 3-4 preguntas, 2 evidencias (una, el resumen anónimo del kit), 4 logros y lo que hay que revisar" + (mal.length ? ": " + mal.join(", ") : "")); }
+  revisa(mal.length === 0, "mismo formato que borradores.json (duración, usos, actividad, logros) y además laboratorio, preguntas, evidencia y revisar: 2 usos (proyector por turnos y equipos si los hay), 5 pasos que suman 25 min, 3 cosas para el laboratorio, 3-4 preguntas, 2 evidencias (una, el resumen anónimo del kit), 4 objetivos en dos grupos (todos, desde su lugar · con el equipo real, si la escuela lo tiene) y lo que hay que revisar" + (mal.length ? ": " + mal.join(", ") : "")); }
 // turnos frente al proyector (Gato, 25 dic 2026): cada paso dice cuántos pasan y cuánto tarda cada uno, cabe con 1 min de sobra, y el
 // resto del grupo hace algo; el celular personal nunca es la forma de trabajar
 { const HACE = /[Ee]l grupo|[Cc]ada quien|[Tt]odos |[Ll]os demás/, mal = [];
@@ -46,7 +47,7 @@ revisa(Object.keys(cla.fichas).join() === listos.map((p) => p.id).join() && list
     if (!pasan && k !== "biologia-bio-2") mal.push(k + ": no dice cuántos pasan");
     if (/celular|\bcel\b/i.test(JSON.stringify([d.actividad, d.evidencia, d.logros]))) mal.push(k + ": pide celular"); }
   revisa(mal.length === 0, "clases de 25 min: los turnos caben en su tiempo, dicen cuántos pasan, el grupo siempre hace algo y nadie necesita celular" + (mal.length ? ": " + mal.join(" | ") : "")); }
-revisa(/con internet mientras se usa\. Sin internet, solo el microscopio/.test(readFileSync(join(BIBLIO, "maestros", "clase.html"), "utf8")), "la ficha dice que necesita internet y que solo el microscopio funciona sin él");
+revisa(/un proyector con computadora e internet<span id="f-usb" hidden> \(o su versión en USB[\s\S]*tiempo sugerido, por probar en clase/.test(readFileSync(join(BIBLIO, "maestros", "clase.html"), "utf8")), "la ficha dice que necesita internet, que el microscopio tiene versión en USB y que los minutos por alumno son un tiempo sugerido");
 revisa(cla.lema === "No sustituye al laboratorio, lo aprovecha mejor.", "el lema del laboratorio real");
 // enlaces por nivel (docs/carriles/B.md, anotado por A): «niveles» = preguntas de «Ponte a prueba» por nivel, como en el archivo de datos
 { const datosDe = (p) => { const dir = join(REPO, p.ruta); return readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8"))).find((j) => j.prueba?.preguntas && j.niveles); };
@@ -136,14 +137,14 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
     await abrir(URL_ + "?pieza=" + p.id, ancho, alto, dpr, movil);
     const v = await js(`(() => { const t = (s) => [...document.querySelectorAll(s)].map(e => e.textContent.trim());
       return { titulo: document.querySelector('#f-titulo').textContent, sep: t('#f-sep .borr-contenido'), pda: t('#f-pda li'), usos: t('#f-usos h3'), pasos: t('#f-actividad li'),
-        lab: t('#f-lab li'), lema: document.querySelector('#f-lema').textContent, preg: t('#f-preguntas li'), evid: t('#f-evidencia li'), logros: t('#f-logros li'), rev: t('#f-revisar li'),
+        lab: t('#f-lab li'), lema: document.querySelector('#f-lema').textContent, preg: t('#f-preguntas li'), evid: t('#f-evidencia li'), logros: t('#f-logros li'), grupos: t('#f-logros h3'), usb: document.querySelector('#f-usb').checkVisibility(), rev: t('#f-revisar li'),
         marcas: document.querySelectorAll('.borr-marca').length, niveles: [...document.querySelectorAll('#f-niveles a')].map(a => a.getAttribute('href')), url: document.querySelector('#f-url').textContent, aviso: document.querySelector('#f-aviso').textContent, abrir: document.querySelector('#f-abrir').getAttribute('href'), visible: document.querySelector('#c-ficha').checkVisibility() }; })()`);
     const pdas = prin.flatMap((c) => c.r.procesos.map((n) => `«${c.procesos[n - 1].texto.replace(/\.$/, "")}» (p. ${c.procesos[n - 1].pagina})`));
     revisa(v.visible && v.titulo === p.titulo && JSON.stringify(v.sep) === JSON.stringify(prin.map((c) => `«${c.contenido.replace(/\.$/, "")}» (p. ${c.pagina})`)),
       `${p.id}: contenido del programa, texto oficial con su página (${prin.map((c) => "p. " + c.pagina).join(", ")})`);
     revisa(pdas.length ? JSON.stringify(v.pda) === JSON.stringify(pdas) : v.pda.length === 1 && v.pda[0].includes("revisar con maestro"),
       `${p.id}: aprendizaje esperado = ${pdas.length ? pdas.length + " proceso(s) de desarrollo de aprendizaje del programa, sin cambios" : "ninguno lo nombra: queda marcado «revisar con maestro»"}`);
-    revisa(JSON.stringify([v.usos, v.pasos, v.lab, v.preg, v.evid, v.logros, v.rev]) === JSON.stringify([d.usos.map((u) => u.modo), d.actividad, d.laboratorio, d.preguntas, d.evidencia, d.logros, d.revisar]) && v.lema === cla.lema,
+    revisa(JSON.stringify([v.usos, v.pasos, v.lab, v.preg, v.evid, v.logros, v.rev]) === JSON.stringify([d.usos.map((u) => u.modo), d.actividad, d.laboratorio, d.preguntas, d.evidencia, objetivosTodos(d.logros), d.revisar]) && v.lema === cla.lema && JSON.stringify(v.grupos) === JSON.stringify(TITULOS(d.logros)) && v.usb === (p.id === "microscopio"),
       `${p.id}: usos, actividad, laboratorio, preguntas, evidencia, logros y dudas, de clase.json`);
     { const base = new URL("../../../" + p.ruta, URL_).href, n = Object.keys(d.niveles), esperado = n.length ? n.map((x) => base + (x === "secundaria" ? "" : "?nivel=" + x)) : [base];
       revisa(JSON.stringify(v.niveles) === JSON.stringify(esperado) && esperado.every((u) => v.url.includes(u)), `${p.id}: enlaces por nivel (${n.length ? n.join(", ") : "uno solo"}), también escritos para la hoja impresa`); }

@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFile, readFileSync, writeFileSy
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { objetivosBien, objetivosTodos, TITULOS } from "./objetivos.mjs";
 import { abrirChrome } from "../../modelos/kit-instrumentos/fuentes/chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -33,13 +34,13 @@ const llanoP = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[\
 const pajar = (p) => llanoP([p.titulo, p.materia, p.sep?.contenido, { instrumento: "Instrumento", herramienta: "Herramienta", "lámina": "Lámina", reto: "Reto", actividad: "Actividad" }[p.tipo], p.descripcion, `${p.grado}.° de secundaria`, { "en desarrollo": "En pruebas", "en diseño": "En diseño", planeado: "Planeado" }[p.estado], p.mes].join(" "));
 { // ficha docente: misma estructura en toda pieza que la tenga; cada una con su página en maestros/
   const texto = (v) => typeof v === "string", conFicha = cat.piezas.filter((p) => p.docente);
-  const bien = (d) => texto(d.duracion) && Array.isArray(d.usos) && d.usos.every((u) => texto(u.modo) && texto(u.texto)) && Array.isArray(d.actividad) && d.actividad.every(texto) && Array.isArray(d.logros) && d.logros.every(texto);
+  const bien = (d) => texto(d.duracion) && Array.isArray(d.usos) && d.usos.every((u) => texto(u.modo) && texto(u.texto)) && Array.isArray(d.actividad) && d.actividad.every(texto) && objetivosBien(d.logros);
   revisa(!!micro0.docente && conFicha.every((p) => bien(p.docente)), "ficha docente con la misma estructura (duración, usos, actividad, logros)");
   revisa(conFicha.filter((p) => !p.docente.borrador).every((p) => existsSync(join(AQUI, "..", "maestros", p.id + ".html")) && readFileSync(join(AQUI, "..", "maestros", p.id + ".html"), "utf8").includes(`data-pieza="${p.id}"`)) && conFicha.filter((p) => p.docente.borrador).every((p) => p.estado !== "listo"),
     "cada pieza con ficha revisada tiene su página en maestros/ (las que están en borrador, todas en camino, se ven en maestros/borrador.html)");
   revisa(micro0.docente.usos.map((u) => u.modo).join(" / ") === "Proyector, con el maestro / En equipos, si hay computadoras o tabletas / Celular personal, opcional", "usos en clase: proyector / en equipos / celular opcional");
   { const d = micro0.docente, lleno = (v) => typeof v === "string" && v.trim().length > 0 && !v.includes("por definir");
-    revisa(lleno(d.duracion) && d.duracion.startsWith("50 min") && d.usos.every((u) => lleno(u.texto)) && d.actividad.length === 5 && d.actividad.every(lleno) && d.logros.length === 4 && d.logros.every(lleno), "ficha del microscopio completa: duración, 3 usos, 5 pasos y 4 logros");
+    revisa(lleno(d.duracion) && d.duracion.startsWith("50 min") && d.usos.every((u) => lleno(u.texto)) && d.actividad.length === 5 && d.actividad.every(lleno) && objetivosBien(d.logros), "ficha del microscopio completa: duración, 3 usos, 5 pasos y 4 logros");
     const min = d.actividad.map((a) => +(a.match(/^\((\d+) min\)/) || [0, 0])[1]);
     revisa(min.every((m) => m > 0) && min.reduce((a, b) => a + b, 0) === 50, `los pasos de la actividad suman la sesión (${min.join(" + ")} = ${min.reduce((a, b) => a + b, 0)} min)`); }
 }
@@ -420,7 +421,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(await js(`[...document.querySelectorAll('#f-meta div')].map(d => d.querySelector('dt').textContent + ': ' + d.querySelector('dd').textContent).join(' | ') === 'Materia: Biología | Grado: 1.° de secundaria | Duración sugerida: ' + ${JSON.stringify(micro0.docente.duracion)}`), "materia, grado y duración sugerida");
   revisa(await js(`JSON.stringify([...document.querySelectorAll('.ficha-usos li')].map(l => ({ modo: l.querySelector('h3').textContent, texto: l.querySelector('p').textContent }))) === ${JSON.stringify(JSON.stringify(micro0.docente.usos))}`), "cómo usarlo en clase: proyector / en equipos / celular opcional, con su texto");
   revisa(await js(`document.querySelector('#s-actividad').textContent.startsWith('Actividad sugerida') && JSON.stringify([...document.querySelectorAll('#f-actividad li')].map(l => l.textContent)) === ${JSON.stringify(JSON.stringify(micro0.docente.actividad))} && getComputedStyle(document.querySelector('#f-actividad li'), '::before').content.includes('counter(paso)')`), "actividad sugerida: 5 pasos numerados, tal como están en el catálogo");
-  revisa(await js(`document.querySelector('#s-logros').textContent === 'Qué deben poder hacer al final' && JSON.stringify([...document.querySelectorAll('#f-logros li')].map(l => l.textContent)) === ${JSON.stringify(JSON.stringify(micro0.docente.logros))} && !document.querySelector('.por-definir')`), "qué deben poder hacer al final: 4 puntos; ya nada «[por definir]»");
+  revisa(await js(`document.querySelector('#s-logros').textContent === 'Qué deben poder hacer al final' && JSON.stringify([...document.querySelectorAll('#f-logros li')].map(l => l.textContent)) === ${JSON.stringify(JSON.stringify(objetivosTodos(micro0.docente.logros)))} && JSON.stringify([...document.querySelectorAll('#f-logros h3')].map(h => h.textContent)) === ${JSON.stringify(JSON.stringify(TITULOS(micro0.docente.logros)))} && !document.querySelector('.por-definir')`), "qué deben poder hacer al final: 4 puntos; ya nada «[por definir]»");
   revisa(await js("(() => { const a = document.querySelector('#f-abrir'), v = document.querySelector('.ficha-volver'); return a.textContent === 'Abrir el microscopio' && a.getAttribute('href') === '../../../plantilla/interactivos/microscopio-demo/' && v.textContent === 'Volver a la Biblioteca' && v.getAttribute('href') === '../' && a.getBoundingClientRect().height >= 44 && v.getBoundingClientRect().height >= 44; })()") && (await fetch(await js("document.querySelector('#f-abrir').href"))).ok && (await fetch(await js("document.querySelector('.ficha-volver').href"))).ok,
     "botones «Abrir el microscopio» y «Volver a la Biblioteca» (las dos rutas existen)");
   const usadasF = await js("[...new Set([...document.querySelectorAll('body, body *')].map(e => getComputedStyle(e).fontFamily.split(',')[0].replace(/\"/g, '').trim()))]");

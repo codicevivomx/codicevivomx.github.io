@@ -3,6 +3,7 @@
 // Misma estructura que la ficha definitiva (ficha.js): { duracion, usos, actividad, logros }.
 // Sin ?pieza muestra la lista; con ?pieza=<id>, la ficha de esa. Los contenidos de la SEP salen de ../curriculo.json
 // (texto oficial): los que tienen a la pieza en sus «piezas», primero el principal.
+import { objetivos } from "./objetivos.js";
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const PENDIENTE = '<span class="por-definir">[por definir]</span>';
@@ -45,7 +46,7 @@ try {
     $("#f-fuente").innerHTML = (f.documento ? `Texto oficial, sin cambios: ${esc(f.autor)}, <cite>${esc(f.documento)}</cite>, ${esc(f.edicion.toLowerCase())}. ` : "") + "Qué contenidos y procesos atiende es propuesta nuestra; la SEP no lo dice.";
     $("#f-usos").innerHTML = (d.usos?.length ? d.usos : [{ modo: "", texto: "" }]).map((u) => `<li><h3>${o(u.modo)}</h3><p>${o(u.texto)}</p></li>`).join("");
     $("#f-actividad").innerHTML = lista(d.actividad);
-    $("#f-logros").innerHTML = lista(d.logros);
+    $("#f-logros").innerHTML = objetivos(d.logros);
     $("#b-ficha").hidden = false;
   }
   document.documentElement.dataset.lista = "";   // señal para las pruebas: la página ya está armada

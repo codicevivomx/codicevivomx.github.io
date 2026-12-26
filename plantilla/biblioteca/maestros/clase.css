@@ -38,6 +38,7 @@
   .clase-usos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12pt; margin-bottom: 2pt; }
   .clase .ficha-usos h3 { font-size: 9.5pt; } .clase .ficha-usos p { font-size: 8.5pt; line-height: 1.3; }
   .clase .ficha-pasos, .clase .ficha-logros { font-size: 8.6pt; line-height: 1.26; gap: 1.5pt; }
+  .clase .ficha-objetivos { gap: 1.5pt; } .clase .ficha-objetivos h3 { font-size: 8.8pt; line-height: 1.26; } .clase .ficha-objetivos ul + h3 { margin-top: 1pt; }
   .clase-lema { font-size: 9.5pt; }
   .clase-equipo { max-width: none; font-size: 8.5pt; line-height: 1.3; }
   .clase-revisar { padding: 4pt 6pt 5pt; border-width: .75pt; border-top: .75pt dashed #555; }

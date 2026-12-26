@@ -5,6 +5,7 @@
 //   actividad  [texto, …]          actividad sugerida, paso a paso
 //   logros     [texto, …]          qué deben poder hacer al final
 // Lo que esté vacío se muestra como «[por definir]». Las rutas del catálogo van desde la raíz del repo.
+import { objetivos } from "./objetivos.js";
 const RAIZ = "../../../";
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -35,7 +36,7 @@ try {
 
   $("#f-usos").innerHTML = (d.usos?.length ? d.usos : [{ modo: "", texto: "" }]).map((u) => `<li><h3>${o(u.modo)}</h3><p>${o(u.texto)}</p></li>`).join("");
   $("#f-actividad").innerHTML = lista(d.actividad);
-  $("#f-logros").innerHTML = lista(d.logros);
+  $("#f-logros").innerHTML = objetivos(d.logros);
 
   const abrir = $("#f-abrir");
   if (p.estado === "listo" && p.ruta) {

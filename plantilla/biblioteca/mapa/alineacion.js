@@ -15,11 +15,11 @@ const PALABRAS = 6;   // comienzo del proceso oficial que cabe en la hoja
 const comienzo = (t) => { const p = t.split(/\s+/); return p.length <= PALABRAS ? t : p.slice(0, PALABRAS).join(" ").replace(/[,;:.]$/, "") + "…"; };
 const y = (l) => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " y " + l.at(-1);
 const ESTADO = {
-  listo: { texto: "Listo", varios: "listos", que: "ya se abre en el celular." },
+  listo: { texto: "Se puede probar", varios: "se pueden probar", que: "ya abre en el proyector." },
   "en-camino": { texto: "En camino", varios: "en camino", que: "en pruebas o con mes estimado." },
   falta: { texto: "Falta", varios: "faltan", que: "diseñada o planeada, sin fecha." },
 };
-const PIEZA = { listo: "lista", "en desarrollo": "en pruebas", "en diseño": "en diseño", planeado: "planeada" };
+const PIEZA = { listo: "se puede probar", "en desarrollo": "en pruebas", "en diseño": "en diseño", planeado: "planeada" };
 
 try {
   const [cur, cat] = await Promise.all(["../curriculo.json", "../catalogo.json"].map(async (u) => (await fetch(u)).json()));
@@ -62,7 +62,7 @@ try {
       <header class="alin-hoja-cabeza">
         <p class="alin-linea"><span data-marca>${esc(m)}</span> · ${esc(cur.campo)} · Alineación con el programa de la SEP</p>
         <div class="alin-titulo"><h2 id="t-${x.grado}">${esc(x.nombre)}, ${x.grado}.° de secundaria</h2>
-        <p class="alin-resumen"><b>${n.listo} de ${x.contenidos.length} contenidos listos</b> · ${n["en-camino"]} en camino · ${n.falta} ${n.falta === 1 ? "falta" : ESTADO.falta.varios}</p></div>
+        <p class="alin-resumen"><b>${n.listo} de ${x.contenidos.length} contenidos con pieza que se puede probar</b> · ${n["en-camino"]} en camino · ${n.falta} ${n.falta === 1 ? "falta" : ESTADO.falta.varios}</p></div>
         <ul class="alin-leyenda">${Object.entries(ESTADO).map(([e, d]) => `<li data-estado="${e}"><span class="punto"></span><span><b>${d.texto}:</b> ${d.que}</span></li>`).join("")}</ul>
       </header>
       <div class="alin-caja"><table class="alin-tabla">

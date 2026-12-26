@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { inflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { objetivosBien, objetivosTodos, TITULOS } from "./objetivos.mjs";
 import { abrirChrome } from "../../modelos/kit-instrumentos/fuentes/chrome-temporal.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), BIBLIO = join(AQUI, "..");
@@ -33,7 +34,7 @@ function espera_(c) {
   const estados = Object.keys(NOMBRE), etapas = [["Hoy", hoy.cubierto, hoy["en camino"], hoy["sin pieza"]]];
   const cuenta = estados.map((e) => [enCamino.filter((p) => p.estado === e).length, e]).filter(([n]) => n);
   cuenta.forEach(([n, e], i) => { const hasta = ["listo", ...estados.slice(0, estados.indexOf(e) + 1)], cub = todos.filter((x) => x.piezas.some((r) => r.tipo === "principal" && hasta.includes(pieza(r.id)?.estado))).length;
-    etapas.push([`${i ? "Y con" : "Con"} ${n === 1 ? "la pieza" : `las ${n} piezas`} ${NOMBRE[e][n === 1 ? 0 : 1]} ya ${n === 1 ? "lista" : "listas"}`, cub, conPieza - cub, N - conPieza]); });
+    etapas.push([`${i ? "Y cuando" : "Cuando"} se ${n === 1 ? "pueda" : "puedan"} probar ${n === 1 ? "la pieza" : `las ${n} piezas`} ${NOMBRE[e][n === 1 ? 0 : 1]}`, cub, conPieza - cub, N - conPieza]); });
   return { hoy, conPieza, enCamino, listas, etapas, soloApoyo: todos.filter((x) => x.piezas.length && !x.piezas.some((r) => r.tipo === "principal")).map((x) => x.id), desglose: enLista(cuenta.map(([n, e]) => `${n} ${NOMBRE[e][n === 1 ? 0 : 1]}`)),
     conDiseno: enCamino.filter((p) => p.diseno), sinDiseno: enCamino.filter((p) => !p.diseno),
     pda: todos.reduce((s, x) => s + x.procesos.length, 0), pdaExp: todos.reduce((s, x) => s + x.procesos.filter((p) => /experiment/i.test(p.texto)).length, 0) };
@@ -68,7 +69,7 @@ const BORRADORES = lee("maestros/borradores.json").fichas, BORR = cat.piezas.fil
 { const lleno = (t) => typeof t === "string" && t.trim().length > 8 && /[.?»]$/.test(t.trim());
   const bien = (d) => !!d && lleno(d.duracion) && Array.isArray(d.usos) && d.usos.length === 3 && d.usos.map((u) => u.modo).join() === cat.piezas.find((p) => p.id === "microscopio").docente.usos.map((u) => u.modo).join() && d.usos.every((u) => lleno(u.texto))
     && Array.isArray(d.actividad) && d.actividad.length === 5 && d.actividad.every((t) => lleno(t) && /^\(\d+ min\) /.test(t)) && d.actividad.reduce((s, t) => s + +t.match(/^\((\d+) min\)/)[1], 0) === 50 && d.duracion.startsWith("50 min")
-    && Array.isArray(d.logros) && d.logros.length === 4 && d.logros.every(lleno);
+    && objetivosBien(d.logros);
   const mal = BORR.filter((p) => !bien(p.docente)).map((p) => p.id);
   revisa(mal.length === 0 && CON.every((p) => BORRADORES[p.id]) && !!BORRADORES["microscopio-estereoscopico"] && !!BORRADORES.balanza && !!BORRADORES.termometro && BORR.length === Object.keys(BORRADORES).length && BORR.length === CON.length + 8 && BORR.every((p) => !existsSync(join(BIBLIO, "maestros", p.id + ".html"))) && BORR.every((p) => JSON.stringify(Object.keys(p.docente)) === JSON.stringify(Object.keys(cat.piezas.find((q) => q.id === "microscopio").docente))),
     `ficha docente en borrador para las ${CON.length} piezas con ficha de diseño y las listas sin ficha revisada (estereoscópico, termómetro, balanza, pH, Clasifica y discute, vacunas, separación y prensa), con la estructura de la del microscopio (duración, 3 usos, 5 pasos que suman 50 min, 4 logros)` + (mal.length ? ": " + mal.join(", ") : ""));
@@ -170,14 +171,14 @@ const ENCIMADO = `(() => {
 // los números de la página contra los calculados aquí, para un catálogo dado
 async function numeros(c, e, donde) {
   const N = todos.length, lab = e.conDiseno.filter((p) => p.tipo !== "actividad").length, act = e.conDiseno.length - lab;
-  revisa(await txt("#d-resumen") === `${c.marca} es una biblioteca de instrumentos de laboratorio de secundaria para el proyector, la computadora y la tableta, que se manejan como los reales, sin registro. Hoy tiene ${pl(e.listas.length, "pieza lista", "piezas listas")} y ${e.enCamino.length} en camino (${e.desglose}); juntas atienden ${e.conPieza} de los ${N} contenidos de Biología, Física y Química del programa de la SEP.`,
-    `${donde}resumen de arriba: ${pl(e.listas.length, "pieza lista", "piezas listas")} y ${e.enCamino.length} en camino (${e.desglose}); ${e.conPieza} de ${N} contenidos`);
+  revisa(await txt("#d-resumen") === `${c.marca} es una biblioteca de instrumentos de laboratorio de secundaria para el proyector, la computadora y la tableta, que se manejan como los reales, sin registro. Hoy tiene ${pl(e.listas.length, "pieza que se puede probar", "piezas que se pueden probar")} y ${e.enCamino.length} en camino (${e.desglose}); juntas atienden ${e.conPieza} de los ${N} contenidos de Biología, Física y Química del programa de la SEP.`,
+    `${donde}resumen de arriba: ${pl(e.listas.length, "pieza que se puede probar", "piezas que se pueden probar")} y ${e.enCamino.length} en camino (${e.desglose}); ${e.conPieza} de ${N} contenidos`);
   revisa(await txt("#d-mapa-resumen") === `${e.conPieza} de ${N} contenidos cubiertos o en camino` && await txt("#d-mapa-desglose") === `${pl(e.hoy.cubierto, "cubierto", "cubiertos")}, ${e.hoy["en camino"]} en camino y ${e.hoy["sin pieza"]} sin pieza, de los ${N} contenidos de Saberes y Pensamiento Científico para secundaria (Biología de 1.°, Física de 2.° y Química de 3.°).`,
     `${donde}alineación: «${e.conPieza} de ${N} contenidos cubiertos o en camino» (${e.hoy.cubierto} · ${e.hoy["en camino"]} · ${e.hoy["sin pieza"]})`);
   revisa(await tabla("#d-materias") === JSON.stringify([...cur.materias.map((m) => { const con = m.contenidos.filter((x) => x.piezas.length).length; return [`${m.nombre} · ${m.grado}.°`, String(m.contenidos.length), String(con), String(m.contenidos.length - con)]; }), ["Total", String(N), String(e.conPieza), String(e.hoy["sin pieza"])]]),
     `${donde}tabla por materia, con su total`);
   revisa(await tabla("#d-etapas") === JSON.stringify(e.etapas.map((r) => r.map(String))) && e.etapas.at(-1)[1] === e.conPieza - e.soloApoyo.length && e.etapas.every((r, i) => !i || r[1] >= e.etapas[i - 1][1])
-    && await txt("#d-plan-resumen") === `De ${e.hoy.cubierto} a ${e.conPieza - e.soloApoyo.length} de ${N} contenidos cubiertos, conforme las piezas queden listas.` + (e.soloApoyo.length ? ` ${e.soloApoyo.length === 1 ? "Otro solo tiene piezas de apoyo: le falta" : `Otros ${e.soloApoyo.length} solo tienen piezas de apoyo: les falta`} una pieza principal.` : "") && await js("[...document.querySelectorAll('#d-etapas tbody tr')].every(r => [...r.querySelectorAll('td')].reduce((s, c) => s + +c.textContent, 0) === " + N + ")"),
+    && await txt("#d-plan-resumen") === `De ${e.hoy.cubierto} a ${e.conPieza - e.soloApoyo.length} de ${N} contenidos cubiertos, conforme las piezas se puedan probar.` + (e.soloApoyo.length ? ` ${e.soloApoyo.length === 1 ? "Otro solo tiene piezas de apoyo: le falta" : `Otros ${e.soloApoyo.length} solo tienen piezas de apoyo: les falta`} una pieza principal.` : "") && await js("[...document.querySelectorAll('#d-etapas tbody tr')].every(r => [...r.querySelectorAll('td')].reduce((s, c) => s + +c.textContent, 0) === " + N + ")"),
     `${donde}plan por etapas, según el estado de las piezas: ${e.etapas.map((r) => r[1]).join(" → ")} contenidos cubiertos (cada renglón suma ${N})`);
   revisa(await txt("#d-camino-titulo") === `En camino: ${pl(e.enCamino.length, "pieza", "piezas")} del catálogo. Sin ficha de diseño todavía: ${e.sinDiseno.length}` && await js("JSON.stringify([...document.querySelectorAll('#d-camino li')].map(l => [l.querySelector('.dg-pieza').textContent.trim(), l.querySelector('.dg-menor').textContent.trim()]))")
     === JSON.stringify(e.sinDiseno.map((p) => [p.titulo, `${p.materia} · ${p.grado}.° · ${NOMBRE[p.estado][0]}${p.mes ? " · " + p.mes : ""} · contenido de la p. ${p.sep.pagina}`])),
@@ -207,7 +208,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(await js("(() => { const f = [...document.querySelectorAll('#fuentes li')], t = (i) => f[i].textContent.replace(/\\s+/g, ' '); return f.length === 2 && f[0].id === 'fuente-1' && ['INEE', 'Informe 2018', '2018, tabla 3.1, p. 137', 'Datos de 2013', 'CEMABE', 'Formato 911'].every(x => t(0).includes(x)) && f[0].querySelector('a').href.startsWith('https://web.archive.org/') && f[0].querySelector('a').href.endsWith('inee.edu.mx/wp-content/uploads/2018/12/P1I243.pdf') && f[1].id === 'fuente-2' && ['OCDE', 'PISA 2015', '2016, p. 8', 'Datos de 2015', 'directores'].every(x => t(1).includes(x)) && f[1].querySelector('a').href.startsWith('https://www.oecd.org/') && f[1].querySelector('a').href.endsWith('PISA-2015-Mexico-ESP.pdf') && document.querySelector('#fuentes').getBoundingClientRect().top > document.querySelector('#piloto').getBoundingClientRect().bottom; })()"),
     "nota «Fuentes» al pie: cada cifra con institución, documento, año, página y enlace");
   { const PIL = JSON.parse(readFileSync(join(BIBLIO, "piloto", "piloto.json"), "utf8")), n = PIL.pruebas.map((t) => t.preguntas.length), conP = PIL.pruebas.map((t) => cat.piezas.find((p) => p.id === t.pieza)).filter(Boolean);
-    revisa(await js("JSON.stringify([...document.querySelectorAll('#d-piloto-datos > div')].map(x => [x.querySelector('dt').textContent, x.querySelector('dd').textContent]))") === JSON.stringify([["Escuela y grupos", "[por definir]"], ["Periodo", "[por definir]"], ["Qué se medirá", pl(conP.length, "instrumento listo", "instrumentos listos")], ["Datos de los alumnos", "Ninguno"], ["Resultados", "[por definir]"], ["Contacto", "[por definir]"]])
+    revisa(await js("JSON.stringify([...document.querySelectorAll('#d-piloto-datos > div')].map(x => [x.querySelector('dt').textContent, x.querySelector('dd').textContent]))") === JSON.stringify([["Escuela y grupos", "[por definir]"], ["Periodo", "[por definir]"], ["Qué se medirá", pl(conP.length, "instrumento que se puede probar", "instrumentos que se pueden probar")], ["Datos de los alumnos", "Ninguno"], ["Resultados", "[por definir]"], ["Contacto", "[por definir]"]])
       && await txt("#d-piloto-mide") === `Prueba corta de ${Math.min(...n) === Math.max(...n) ? n[0] : Math.min(...n) + " a " + Math.max(...n)} preguntas sobre su contenido de la SEP, antes y después. En la práctica real: tiempo, errores y equipo dañado. Y la opinión del maestro.`
       && await js("document.querySelector('#d-piloto').getAttribute('href') === '../piloto/' && document.querySelector('#piloto .dg-idea').textContent.includes('antes del laboratorio')") && (await fetch(BIB + "piloto/")).ok,
       "piloto: escuela, grupos, periodo, resultados y contacto «[por definir]»; qué se medirá, de piloto.json; sin datos de los alumnos; enlace al material"); }
@@ -302,7 +303,7 @@ await cdp("Emulation.setEmulatedMedia", { media: "" });
           && document.querySelector('#f-aviso').checkVisibility() && /^Borrador\./.test(document.querySelector('#f-aviso').textContent) && q('.borr-marca').filter((e) => e.checkVisibility()).length === 3
           && q('#f-sep li').length === cs.length && cs.every((c, i) => q('#f-sep li')[i].textContent.includes('«' + c + '»'))
           && JSON.stringify(q('.ficha-usos li').map((l) => ({ modo: l.querySelector('h3').textContent, texto: l.querySelector('p').textContent }))) === JSON.stringify(d.usos)
-          && JSON.stringify(q('#f-actividad li').map((l) => l.textContent)) === JSON.stringify(d.actividad) && JSON.stringify(q('#f-logros li').map((l) => l.textContent)) === JSON.stringify(d.logros)
+          && JSON.stringify(q('#f-actividad li').map((l) => l.textContent)) === JSON.stringify(d.actividad) && JSON.stringify(q('#f-logros li').map((l) => l.textContent)) === JSON.stringify([...d.logros.todos, ...d.logros.equipo]) && q('#f-logros h3').length === (d.logros.equipo.length ? 2 : 1)
           && q('#f-meta dd')[2].textContent === d.duracion && !document.querySelector('.por-definir') && document.querySelector('#b-lista').hidden; })()`);
       const m = await js(SANO);
       if (!ok || m.length) mal.push(p.id + (m.length ? " (" + [...new Set(m)].join(", ") + ")" : ""));

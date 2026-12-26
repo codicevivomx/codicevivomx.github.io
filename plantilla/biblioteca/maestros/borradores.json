@@ -14,12 +14,16 @@
         "(10 min) Pasan 2 a cambiar de luz (3 min cada uno): la hoja con luz de abajo y la espina de nopal con luz de arriba. Antes, cada quien anota qué cree que se verá.",
         "(10 min) Puesta en común: en qué se diferencia del microscopio óptico y para qué sirve cada uno."
       ],
-      "logros": [
-        "Nombrar las partes del estereoscópico y para qué sirve cada una.",
-        "Ajustar los tubos hasta ver un solo círculo y enfocar a 20× y a 40×.",
-        "Elegir la luz de arriba o la de abajo según la muestra.",
-        "Explicar para qué sirve el estereoscópico y en qué se diferencia del microscopio óptico."
-      ] },
+      "logros": {
+        "todos": [
+          "Nombrar las partes del estereoscópico y para qué sirve cada una.",
+          "Predecir qué luz le toca a cada muestra: la de arriba o la de abajo.",
+          "Explicar para qué sirve y en qué se diferencia del microscopio óptico."
+        ],
+        "equipo": [
+          "Ajustar los tubos hasta ver un solo círculo y enfocar a 20× y a 40×."
+        ]
+      } },
     "balanza": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno pasa a mover las pesas y el grupo le dice cuál y cuándo el fiel quedó en cero." },
@@ -33,12 +37,16 @@
         "(10 min) Reto, pasan 2 (4 min cada uno): alguien movió la balanza; uno la deja lista y otro vuelve a pesar la piedra. El grupo dice qué falta antes de pesar.",
         "(10 min) Puesta en común: la masa como propiedad extensiva y qué cambia la lectura (el cero sin ajustar, un objeto caliente, leer con el fiel en movimiento)."
       ],
-      "logros": [
-        "Nombrar las partes de la balanza granataria y para qué sirve cada una.",
-        "Ajustar el cero antes de pesar.",
-        "Pesar un sólido moviendo las pesas de la mayor a la menor y leer la masa a la décima de gramo.",
-        "Explicar por qué la masa es una propiedad extensiva."
-      ] },
+      "logros": {
+        "todos": [
+          "Nombrar las partes de la balanza granataria y para qué sirve cada una.",
+          "Leer los tres brazos y dar la masa a la décima de gramo.",
+          "Explicar por qué la masa es una propiedad extensiva."
+        ],
+        "equipo": [
+          "Ajustar el cero y pesar un sólido, de la pesa mayor a la menor."
+        ]
+      } },
     "biologia-bio-1": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno arma las vías con lo que el grupo le dicta. Se habla de casos, no de personas: nadie cuenta algo suyo ni de su familia." },
@@ -52,12 +60,15 @@
         "(15 min) El maestro muestra qué cambia una sustancia adictiva en el paso de la señal. Pasan 4 a ordenar consecuencias, una columna cada uno (2 min); el grupo decide dónde va cada una.",
         "(10 min) Cada quien escribe su conclusión de dos renglones. La lee en voz alta solo quien quiera."
       ],
-      "logros": [
-        "Explicar cómo participan el sistema nervioso y el endocrino en la coordinación del cuerpo.",
-        "Comparar la rapidez y la duración de las dos señales.",
-        "Reconocer el papel general de las hormonas.",
-        "Argumentar por qué conviene evitar las sustancias adictivas."
-      ] },
+      "logros": {
+        "todos": [
+          "Predecir cuál de las dos señales llega primero, la nerviosa o la hormonal.",
+          "Nombrar qué hacen el sistema nervioso y el endocrino en la coordinación del cuerpo.",
+          "Explicar el papel general de las hormonas.",
+          "Explicar por qué conviene evitar las sustancias adictivas."
+        ],
+        "equipo": []
+      } },
     "biologia-bio-2": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro muestra todo y nadie pasa al frente. Cada quien decide en silencio. Si quiere, lo escribe para sí; no se recoge ni se enseña." },
@@ -71,12 +82,15 @@
         "(10 min) Casos con personajes: el grupo dice qué le toca a cada uno. La línea del tiempo del proyecto de vida es personal; no se recoge ni se enseña.",
         "(10 min) Puesta en común sobre los datos, no sobre las personas, y dónde pedir orientación en privado: los servicios amigables."
       ],
-      "logros": [
-        "Comparar la efectividad de los métodos anticonceptivos con datos oficiales.",
-        "Explicar la doble protección del condón.",
-        "Cuestionar una creencia con evidencia.",
-        "Reconocer que la prevención es responsabilidad compartida."
-      ] },
+      "logros": {
+        "todos": [
+          "Leer la efectividad de los métodos anticonceptivos en datos oficiales.",
+          "Explicar la doble protección del condón.",
+          "Explicar, con una fuente, por qué una creencia es cierta o falsa.",
+          "Explicar por qué la prevención es responsabilidad compartida."
+        ],
+        "equipo": []
+      } },
     "biologia-bio-3": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno agrega un producto y el grupo lee la etiqueta y suma. Es el día de un personaje: nadie dice qué come, cuánto pesa ni qué hay en su casa." },
@@ -90,12 +104,15 @@
         "(10 min) Cada quien anota su hipótesis. El maestro muestra la gráfica y el grupo decide: ¿la gráfica prueba la causa?",
         "(10 min) Puesta en común: acciones para la escuela y la comunidad. El plan para la casa es personal; no se recoge ni se enseña."
       ],
-      "logros": [
-        "Leer una etiqueta y sus sellos de advertencia.",
-        "Identificar causas de obesidad y diabetes relacionadas con la dieta y el sedentarismo.",
-        "Interpretar una gráfica de correlación sin confundirla con una prueba de causa.",
-        "Proponer acciones para reducir factores de riesgo."
-      ] },
+      "logros": {
+        "todos": [
+          "Leer una etiqueta y sus sellos de advertencia.",
+          "Predecir qué cambia en el día del personaje al cambiar un producto.",
+          "Nombrar causas de obesidad y diabetes relacionadas con la dieta y el sedentarismo.",
+          "Explicar por qué una gráfica de correlación no prueba la causa."
+        ],
+        "equipo": []
+      } },
     "biologia-bio-4": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno siembra y avanza los ciclos; el grupo predice cuál parcela tendrá mejor suelo." },
@@ -109,12 +126,15 @@
         "(10 min) Cada quien llena la ficha de un saber de la comunidad o de uno visto en clase. Hablar de la familia es opcional (puede quedar de tarea).",
         "(10 min) Intercambio en el grupo, solo quien quiera: qué se aprovecha y qué se cuida en cada saber."
       ],
-      "logros": [
-        "Explicar qué aporta cada planta de la milpa a las demás.",
-        "Comparar la milpa con el monocultivo a lo largo de varios ciclos.",
-        "Reconocer el valor de los saberes de los pueblos originarios.",
-        "Registrar y comunicar un saber de su comunidad."
-      ] },
+      "logros": {
+        "todos": [
+          "Predecir cómo queda el suelo con la milpa y con el monocultivo después de varios ciclos.",
+          "Nombrar qué aporta cada planta de la milpa a las demás.",
+          "Explicar el valor de los saberes de los pueblos originarios.",
+          "Explicar un saber de la comunidad: qué se aprovecha y qué se cuida."
+        ],
+        "equipo": []
+      } },
     "biologia-bio-5": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno mueve las tarjetas; el grupo propone el criterio y decide dónde va cada organismo." },
@@ -128,12 +148,16 @@
         "(10 min) El maestro muestra el árbol de consulta. Cada quien marca en qué coincide el suyo y el grupo discute los casos difíciles.",
         "(10 min) Discusión: qué alcances y qué límites tiene cualquier clasificación."
       ],
-      "logros": [
-        "Identificar en un organismo las estructuras de nutrición, relación y reproducción.",
-        "Clasificar organismos con un criterio y decir cuál usó.",
-        "Proponer una hipótesis de parentesco y contrastarla con una fuente.",
-        "Explicar que toda clasificación tiene alcances y limitaciones."
-      ] },
+      "logros": {
+        "todos": [
+          "Nombrar en un organismo las estructuras de nutrición, relación y reproducción.",
+          "Predecir un parentesco y contrastarlo con una fuente.",
+          "Explicar con qué criterio se clasificó y qué límites tiene."
+        ],
+        "equipo": [
+          "Enfocar una muestra de levadura o de moho en el microscopio."
+        ]
+      } },
     "biologia-bio-6": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno cambia el ambiente y avanza las generaciones; antes, el grupo predice cómo será el pico." },
@@ -147,12 +171,15 @@
         "(10 min) Cada quien abre en su cuaderno la bitácora de biodiversidad local (se sigue llenando fuera de clase).",
         "(10 min) Puesta en común: razones para cuidar un organismo de la localidad."
       ],
-      "logros": [
-        "Explicar cómo cambia una población cuando cambia su ambiente.",
-        "Nombrar las aportaciones de Darwin y Wallace.",
-        "Decir que el conocimiento científico sigue en construcción.",
-        "Registrar organismos de su localidad y argumentar por qué cuidarlos."
-      ] },
+      "logros": {
+        "todos": [
+          "Predecir cómo cambia una población cuando cambia su ambiente.",
+          "Leer en la gráfica qué pasó en cada generación.",
+          "Nombrar las aportaciones de Darwin y Wallace.",
+          "Explicar por qué conviene cuidar un organismo de la localidad."
+        ],
+        "equipo": []
+      } },
     "biologia-bio-7": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno arma la red con lo que dicta el grupo y quita un eslabón después de la predicción." },
@@ -166,12 +193,15 @@
         "(10 min) Pasan 3 a mover el carbono o cambiar una práctica de consumo (2 min cada uno). Antes, cada quien anota si habrá más o menos carbono en el aire.",
         "(10 min) Puesta en común: qué prácticas alteran los ciclos y cómo se relaciona con el calentamiento global."
       ],
-      "logros": [
-        "Representar la transferencia de materia y energía con una red y una pirámide tróficas.",
-        "Predecir qué pasa al perder o aumentar un eslabón.",
-        "Identificar relaciones de competencia e interdependencia.",
-        "Explicar cómo el consumo altera el ciclo del carbono."
-      ] },
+      "logros": {
+        "todos": [
+          "Leer una red y una pirámide tróficas.",
+          "Predecir qué pasa al perder o aumentar un eslabón.",
+          "Nombrar relaciones de competencia y de interdependencia.",
+          "Explicar cómo el consumo altera el ciclo del carbono."
+        ],
+        "equipo": []
+      } },
     "biologia-bio-9": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno suelta el brote y el grupo predice hasta dónde llegará. Nadie tiene que decir si está vacunado o enfermo, ni qué se piensa en su casa." },
@@ -185,12 +215,16 @@
         "(10 min) Cada quien compara su hipótesis con lo observado y el grupo la contrasta con las fuentes.",
         "(10 min) Pasan 3 a colocar una tarjeta de riesgo o de beneficio cada uno (2 min); el grupo revisa su fuente. Cierre con una conclusión basada en los datos."
       ],
-      "logros": [
-        "Describir las características generales de bacterias y virus.",
-        "Explicar por qué una enfermedad infecciosa se propaga rápido.",
-        "Explicar cómo la vacunación de muchos protege también a quien no está vacunado.",
-        "Valorar riesgos y beneficios de las vacunas con datos oficiales."
-      ] },
+      "logros": {
+        "todos": [
+          "Nombrar las características generales de bacterias y virus.",
+          "Predecir hasta dónde llega un brote y leer el resultado.",
+          "Explicar, con datos oficiales, cómo la vacunación de muchos protege también a quien no está vacunado."
+        ],
+        "equipo": [
+          "Enfocar bacterias del yogur en el microscopio."
+        ]
+      } },
     "termometro": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro coloca el termómetro. Por turnos, un alumno lee la escala en voz alta; el grupo anota y dice si leyó a la altura de los ojos." },
@@ -204,12 +238,16 @@
         "(10 min) Cada quien grafica los datos en su cuaderno y marca el tramo donde la temperatura deja de subir.",
         "(5 min) Puesta en común: qué pasa con la temperatura durante el cambio de estado."
       ],
-      "logros": [
-        "Leer el termómetro con la vista a la altura de la columna.",
-        "Colocar el bulbo dentro del líquido, sin tocar el vaso.",
-        "Registrar y graficar la temperatura contra el tiempo.",
-        "Explicar por qué la temperatura se mantiene mientras el agua hierve."
-      ] },
+      "logros": {
+        "todos": [
+          "Leer el termómetro con la vista a la altura de la columna.",
+          "Predecir qué pasa con la temperatura cuando el agua hierve y verlo en la gráfica.",
+          "Explicar por qué la temperatura se mantiene mientras el agua hierve."
+        ],
+        "equipo": [
+          "Medir la temperatura con el bulbo dentro del líquido, sin tocar el vaso."
+        ]
+      } },
     "prisma-espectroscopio": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "Con el salón a oscuras y la guía del maestro, un alumno a la vez mueve la rendija y el prisma. El grupo predice el orden de los colores y lo dibuja." },
@@ -223,12 +261,16 @@
         "(15 min) Pasan 2 con el espectroscopio, una fuente de luz cada uno (5 min). El grupo dice qué color sigue y cada quien dibuja los dos espectros.",
         "(5 min) Puesta en común: qué dice el espectro sobre la fuente y cómo se usa para estudiar el cielo."
       ],
-      "logros": [
-        "Obtener un espectro nítido ajustando la rendija y el prisma.",
-        "Decir el orden de los colores y cuál se desvía más.",
-        "Distinguir un espectro continuo de uno de líneas.",
-        "Explicar que la luz que llega de un cuerpo celeste da información sobre él."
-      ] },
+      "logros": {
+        "todos": [
+          "Predecir el orden de los colores y cuál se desvía más.",
+          "Leer un espectro y decir si es continuo o de líneas.",
+          "Explicar que la luz que llega de un cuerpo celeste da información sobre él."
+        ],
+        "equipo": [
+          "Ajustar la rendija y el prisma hasta obtener un espectro nítido."
+        ]
+      } },
     "modelo-de-particulas": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno cambia la temperatura o aprieta el émbolo; antes, el grupo predice cómo quedarán las partículas." },
@@ -242,12 +284,15 @@
         "(15 min) Pasan 3 (4 min cada uno) a armar con partículas un elemento, un compuesto y una mezcla. El grupo dice qué falta y cuál es cuál.",
         "(5 min) Puesta en común: qué explica bien el modelo y qué deja fuera."
       ],
-      "logros": [
-        "Representar los tres estados de agregación con partículas.",
-        "Explicar un cambio de estado por el movimiento de las partículas.",
-        "Distinguir elemento, compuesto y mezcla en una representación.",
-        "Decir que es un modelo y nombrar una de sus limitaciones."
-      ] },
+      "logros": {
+        "todos": [
+          "Predecir cómo quedan las partículas al calentar, enfriar o apretar.",
+          "Nombrar en una representación un elemento, un compuesto y una mezcla.",
+          "Explicar un cambio de estado por el movimiento de las partículas.",
+          "Explicar que es un modelo y nombrar una de sus limitaciones."
+        ],
+        "equipo": []
+      } },
     "prensa-hidraulica": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno empuja el émbolo; el grupo predice cuánto subirá la carga y anota la medida." },
@@ -261,12 +306,16 @@
         "(15 min) Pasan 2 (5 min cada uno): uno mide el objeto fuera del agua y otro dentro. El grupo predice si marcará más o menos y calcula la diferencia.",
         "(5 min) Puesta en común: en qué aparatos se usa cada principio."
       ],
-      "logros": [
-        "Armar la prensa sin aire en la manguera.",
-        "Explicar que la presión se transmite igual y la fuerza cambia con el área.",
-        "Decir que lo que se gana en fuerza se pierde en recorrido.",
-        "Dar un ejemplo cotidiano de cada principio."
-      ] },
+      "logros": {
+        "todos": [
+          "Predecir cuánto sube la carga y leer los recorridos.",
+          "Explicar que la presión se transmite igual y que lo que se gana en fuerza se pierde en recorrido.",
+          "Nombrar un ejemplo cotidiano de cada principio."
+        ],
+        "equipo": [
+          "Armar la prensa sin aire en la manguera y medir los dos recorridos."
+        ]
+      } },
     "multimetro": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno arma o mide; el grupo le dice dónde van la perilla y las puntas antes de tocar el circuito." },
@@ -280,12 +329,16 @@
         "(10 min) Pasan 3 a probar una disolución cada uno (2 min). El grupo predice si conduce y anota el resultado.",
         "(5 min) Puesta en común: qué cuidados pide la electricidad y qué dice la conductividad sobre un compuesto."
       ],
-      "logros": [
-        "Elegir la posición de la perilla y los bornes antes de medir.",
-        "Medir voltaje en paralelo y corriente en serie.",
-        "Nombrar los cuidados para trabajar con electricidad.",
-        "Diferenciar un compuesto iónico de uno molecular por si su disolución conduce."
-      ] },
+      "logros": {
+        "todos": [
+          "Nombrar los cuidados para trabajar con electricidad.",
+          "Predecir dónde van la perilla y las puntas antes de cada medición.",
+          "Explicar qué dice la conductividad de una disolución sobre un compuesto."
+        ],
+        "equipo": [
+          "Medir voltaje en paralelo y corriente en serie."
+        ]
+      } },
     "telescopio": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno apunta y enfoca; el grupo le dice qué mover y dibuja lo que se ve." },
@@ -299,12 +352,16 @@
         "(15 min) Pasan 3 a poner una fecha cada uno (4 min). El grupo dibuja la fase y dice dónde están la Tierra, la Luna y el Sol.",
         "(5 min) Puesta en común: cómo se explora el cielo con la luz que llega de él."
       ],
-      "logros": [
-        "Apuntar con el buscador y enfocar, empezando por el menor aumento.",
-        "Explicar por qué el objeto se sale del campo.",
-        "Relacionar las fases de la Luna con su posición respecto de la Tierra y el Sol.",
-        "Decir que el telescopio recoge luz y que hay otros que detectan ondas que no se ven."
-      ] },
+      "logros": {
+        "todos": [
+          "Nombrar las partes del telescopio y por qué nunca se apunta al Sol.",
+          "Predecir la fase de la Luna según su posición respecto de la Tierra y el Sol.",
+          "Explicar que el telescopio recoge luz y que hay otros que detectan ondas que no se ven."
+        ],
+        "equipo": [
+          "Apuntar con el buscador y enfocar la Luna, empezando por el menor aumento."
+        ]
+      } },
     "fisica-fis-1": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro muestra la lámpara. El grupo propone explicaciones y decide qué probar; por turnos, un alumno hace la prueba." },
@@ -318,12 +375,15 @@
         "(10 min) Línea del tiempo con el maestro: el grupo ordena aportaciones de mujeres y hombres a la Física, con su fuente.",
         "(10 min) Puesta en común: cómo se nota hoy una de esas aportaciones."
       ],
-      "logros": [
-        "Describir cómo se busca la solución de un problema cotidiano.",
-        "Probar una explicación cambiando una sola cosa a la vez.",
-        "Nombrar los rasgos del pensamiento científico.",
-        "Dar un ejemplo de una aportación a la Física y cómo influye hoy."
-      ] },
+      "logros": {
+        "todos": [
+          "Predecir qué pasará al cambiar una sola cosa a la vez.",
+          "Nombrar los rasgos del pensamiento científico.",
+          "Explicar cómo se busca la solución de un problema cotidiano.",
+          "Explicar cómo influye hoy una aportación a la Física."
+        ],
+        "equipo": []
+      } },
     "fisica-fis-7": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno cambia una sola cosa y el grupo predice qué lata se calentará más." },
@@ -337,12 +397,16 @@
         "(10 min) El grupo explica la gráfica con la luz (absorber y reflejar) y con la materia (convección); cada quien lo escribe.",
         "(10 min) Puesta en común: el calentador solar de azotea de la comunidad y para qué se usa."
       ],
-      "logros": [
-        "Predecir y comprobar qué lata se calienta más al sol.",
-        "Cambiar una sola cosa a la vez en un experimento.",
-        "Explicar el calentamiento con las propiedades de la luz y con la convección.",
-        "Reconocer un aprovechamiento de la energía solar en su comunidad."
-      ] },
+      "logros": {
+        "todos": [
+          "Predecir qué lata se calienta más al sol.",
+          "Leer la gráfica de temperatura de las dos latas.",
+          "Explicar el calentamiento con las propiedades de la luz y con la convección."
+        ],
+        "equipo": [
+          "Medir con termómetro la temperatura de dos latas al sol, una negra y una blanca."
+        ]
+      } },
     "fisica-fis-10": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno sube o baja los gases; antes, el grupo predice qué pasará con la temperatura del planeta." },
@@ -356,12 +420,15 @@
         "(10 min) Cada quien escribe una hipótesis que relacione la actividad humana con la temperatura. El maestro muestra mediciones reales y el grupo la contrasta.",
         "(10 min) Puesta en común: una medida de mitigación viable para la escuela."
       ],
-      "logros": [
-        "Diferenciar calor, radiación y temperatura con un ejemplo de cada uno.",
-        "Explicar cómo ciertos gases contribuyen al efecto invernadero.",
-        "Formular una hipótesis que relacione la actividad humana con el aumento de temperatura.",
-        "Proponer una medida de mitigación para su escuela."
-      ] },
+      "logros": {
+        "todos": [
+          "Nombrar un ejemplo de calor, uno de radiación y uno de temperatura.",
+          "Predecir qué pasa con la temperatura del planeta al cambiar los gases.",
+          "Explicar cómo ciertos gases contribuyen al efecto invernadero.",
+          "Explicar una medida de mitigación para la escuela."
+        ],
+        "equipo": []
+      } },
     "separacion-de-mezclas": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno maneja el equipo; el grupo decide qué método toca y en qué orden. Ideal antes de la práctica real." },
@@ -375,12 +442,16 @@
         "(10 min) Cada quien calcula cuánta sal falta y el grupo explica dónde se perdió. Si trabajaron en equipos, comparan sus resultados.",
         "(5 min) Puesta en común: mezcla homogénea o heterogénea y qué método sirve para cada una."
       ],
-      "logros": [
-        "Distinguir una mezcla homogénea de una heterogénea.",
-        "Elegir el método de separación según la propiedad que aprovecha.",
-        "Filtrar y evaporar con cuidado, sin romper ni tirar material.",
-        "Explicar dónde se pierde material al separar."
-      ] },
+      "logros": {
+        "todos": [
+          "Nombrar una mezcla homogénea y una heterogénea.",
+          "Predecir qué método sirve, según la propiedad que aprovecha.",
+          "Explicar dónde se pierde material al separar."
+        ],
+        "equipo": [
+          "Filtrar, evaporar y pesar la sal recuperada, sin romper ni tirar material."
+        ]
+      } },
     "indicador-ph": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno prueba una sustancia; antes, el grupo predice de qué lado de la escala caerá." },
@@ -394,12 +465,16 @@
         "(15 min) Pasan 3 (4 min cada uno) a neutralizar un ácido con una base, gota a gota. Antes de cada tira, el grupo predice el pH; al final dice qué se formó.",
         "(5 min) Puesta en común: para qué sirve neutralizar, incluidos los residuos de la práctica."
       ],
-      "logros": [
-        "Distinguir un ácido de una base con un indicador.",
-        "Leer un valor aproximado en la escala con la tira y su carta.",
-        "Neutralizar sin pasarse del punto.",
-        "Decir qué productos da una neutralización sencilla."
-      ] },
+      "logros": {
+        "todos": [
+          "Predecir si una sustancia es ácida o básica.",
+          "Leer un valor aproximado en la escala con la tira y su carta.",
+          "Explicar qué productos da una neutralización sencilla."
+        ],
+        "equipo": [
+          "Medir el pH con tiras y neutralizar sin pasarse del punto."
+        ]
+      } },
     "calorimetro": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno hace la medición y el grupo dicta qué dato falta y lo anota. Útil si no se permite quemar alimentos en clase." },
@@ -413,12 +488,16 @@
         "(10 min) Cada quien calcula la energía. El grupo compara los dos resultados y la etiqueta: ¿por dónde se fue el calor que falta?",
         "(5 min) Puesta en común: qué alimento aporta más energía por gramo y para qué la usa el cuerpo. Sin hablar del peso ni de la dieta de nadie."
       ],
-      "logros": [
-        "Armar el montaje y tomar todos los datos necesarios.",
-        "Calcular la energía que recibió el agua.",
-        "Comparar el aporte energético de dos alimentos.",
-        "Explicar por qué la medición queda por debajo del valor de la etiqueta."
-      ] },
+      "logros": {
+        "todos": [
+          "Nombrar los datos que hacen falta y qué parte del montaje da cada uno.",
+          "Leer las masas y temperaturas y calcular la energía que recibió el agua.",
+          "Explicar por qué la medición queda por debajo del valor de la etiqueta."
+        ],
+        "equipo": [
+          "Pesar el alimento y medir cuánto sube la temperatura del agua."
+        ]
+      } },
     "tabla-periodica": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno arma un átomo o recorre la tabla; antes, el grupo predice hacia dónde aumenta la propiedad." },
@@ -432,12 +511,15 @@
         "(15 min) Con la tabla coloreada por electronegatividad pasan 2 (5 min cada uno): uno recorre un periodo y otro un grupo. Antes, cada quien predice hacia dónde aumenta; después lo anota.",
         "(5 min) Puesta en común: qué tienen en común los elementos de un mismo grupo."
       ],
-      "logros": [
-        "Ubicar un elemento por su grupo y su periodo.",
-        "Decir cuántos electrones de valencia tiene y dibujar sus puntos de Lewis.",
-        "Clasificarlo como metal, no metal o semimetal.",
-        "Describir cómo cambia una propiedad a lo largo de un periodo y de un grupo."
-      ] },
+      "logros": {
+        "todos": [
+          "Leer en la tabla el grupo y el periodo de un elemento.",
+          "Nombrar si es metal, no metal o semimetal y cuántos electrones de valencia tiene.",
+          "Predecir hacia dónde aumenta una propiedad en un periodo y en un grupo.",
+          "Explicar qué tienen en común los elementos de un mismo grupo."
+        ],
+        "equipo": []
+      } },
     "quimica-qui-1": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro elige un ámbito. Por turnos, un alumno une saberes y ordena hitos con lo que dicta el grupo." },
@@ -451,12 +533,15 @@
         "(10 min) Revisar el consumo de un día de un personaje y proponer un cambio personal, uno familiar y uno comunitario. Nadie tiene que decir qué se compra o se usa en su casa.",
         "(10 min) Puesta en común; la ficha de entrevista queda de tarea."
       ],
-      "logros": [
-        "Reconocer aportes de distintos pueblos y culturas a necesidades humanas.",
-        "Ordenar en el tiempo los hitos de un ámbito.",
-        "Explicar qué resolvió un hito y qué implicó para la naturaleza.",
-        "Proponer un cambio de consumo responsable."
-      ] },
+      "logros": {
+        "todos": [
+          "Nombrar aportes de distintos pueblos y culturas a necesidades humanas.",
+          "Predecir el orden de los hitos de un ámbito y leerlo en la línea del tiempo.",
+          "Explicar qué resolvió un hito y qué implicó para la naturaleza.",
+          "Explicar un cambio de consumo responsable."
+        ],
+        "equipo": []
+      } },
     "quimica-qui-4": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno pesa, mide o mezcla; el grupo calcula el porcentaje y revisa cada lectura." },
@@ -470,12 +555,16 @@
         "(10 min) Pasan 2 (3 min cada uno): uno evapora una parte y otro pesa la sal que queda. El grupo predice cuánta saldrá y compara.",
         "(10 min) Puesta en común: qué producto conviene según su etiqueta y por qué."
       ],
-      "logros": [
-        "Explicar qué significa un porcentaje en masa y uno en volumen.",
-        "Calcular la concentración de una mezcla.",
-        "Preparar una disolución a una concentración dada.",
-        "Elegir entre dos productos por la concentración de su etiqueta."
-      ] },
+      "logros": {
+        "todos": [
+          "Leer en una etiqueta si el porcentaje es en masa o en volumen.",
+          "Predecir cuánta sal quedará al evaporar una parte de la disolución.",
+          "Explicar cómo se calcula una concentración y qué producto conviene."
+        ],
+        "equipo": [
+          "Pesar el soluto, medir el agua y preparar la disolución."
+        ]
+      } },
     "quimica-qui-5": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno diluye; antes, el grupo predice si el color todavía se verá." },
@@ -489,12 +578,15 @@
         "(10 min) Entre todos eligen una situación de la comunidad y cada quien llena el esquema de proyecto.",
         "(10 min) Puesta en común: qué medida preventiva es factible."
       ],
-      "logros": [
-        "Explicar qué significa una concentración en partes por millón.",
-        "Decir que un contaminante puede estar aunque no se vea.",
-        "Ordenar datos de contaminantes con su unidad y su fuente.",
-        "Proponer una medida preventiva para un problema de su comunidad."
-      ] },
+      "logros": {
+        "todos": [
+          "Predecir si el color todavía se verá en cada dilución.",
+          "Leer datos de contaminantes con su unidad y su fuente.",
+          "Explicar que un contaminante puede estar aunque no se vea.",
+          "Explicar una medida preventiva para un problema de la comunidad."
+        ],
+        "equipo": []
+      } },
     "quimica-qui-8": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno hace una prueba; antes, el grupo predice qué pasará con la sal y con el azúcar." },
@@ -508,12 +600,16 @@
         "(10 min) Cada quien llena la tabla de evidencias y el grupo clasifica cuál es iónico y cuál molecular.",
         "(10 min) Sólido desconocido: el grupo elige una sola prueba y predice qué es. Pasan 2 (3 min cada uno): uno hace esa prueba y otro la que confirma."
       ],
-      "logros": [
-        "Diferenciar compuestos iónicos y moleculares por sus propiedades.",
-        "Reconocer que una sola prueba no siempre basta para clasificar.",
-        "Hacer una predicción a partir de la evidencia y comprobarla.",
-        "Dar un ejemplo del uso de un compuesto iónico en el cuerpo humano."
-      ] },
+      "logros": {
+        "todos": [
+          "Predecir qué pasará con la sal y con el azúcar en cada prueba.",
+          "Nombrar en qué se distinguen un compuesto iónico y uno molecular.",
+          "Explicar por qué una sola prueba no siempre basta para clasificar."
+        ],
+        "equipo": [
+          "Pesar cada sólido y medir si su disolución conduce."
+        ]
+      } },
     "quimica-qui-12": { "duracion": "50 min (una sesión).",
       "usos": [
         { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno prepara la disolución o sigue los electrones; antes, el grupo predice qué le pasará al clavo y al color." },
@@ -527,11 +623,15 @@
         "(10 min) El maestro muestra los clavos en agua, agua con sal y aceite. Cada quien predice cuál se oxida más y anota dos redox que haya visto.",
         "(10 min) Debate: beneficios y costo ambiental de obtener metales o usar pilas."
       ],
-      "logros": [
-        "Reconocer una reacción redox por lo que se observa.",
-        "Asignar números de oxidación antes y después de la reacción.",
-        "Nombrar al agente oxidante y al reductor.",
-        "Argumentar una postura sobre el costo ambiental de un proceso redox."
-      ] }
+      "logros": {
+        "todos": [
+          "Predecir qué le pasará al clavo y al color de la disolución.",
+          "Nombrar al agente oxidante y al reductor.",
+          "Explicar una reacción redox con los números de oxidación, y su costo ambiental."
+        ],
+        "equipo": [
+          "Pesar el clavo antes y después y medir la disolución con la probeta."
+        ]
+      } }
   }
 }

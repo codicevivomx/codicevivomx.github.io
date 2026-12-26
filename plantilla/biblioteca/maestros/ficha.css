@@ -28,6 +28,10 @@
 .ficha-pasos li { counter-increment: paso; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; }
 .ficha-pasos li::before { content: counter(paso) "."; font-weight: 700; }
 .ficha-logros li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; }
+.ficha-objetivos { display: grid; gap: 8px; }
+.ficha-objetivos h3 { font-size: 16px; line-height: 1.3; font-weight: 700; }
+.ficha-objetivos ul + h3 { margin-top: 8px; }
+.ficha-sin-equipo { color: var(--tinta-2); font-size: 15px; }
 .ficha-logros li::before { content: ""; width: 7px; height: 7px; margin: .5em 0 0 4px; border-radius: 50%; background: var(--tinta); }
 
 .ficha-botones { display: grid; gap: 6px; justify-items: stretch; padding-top: 8px; }
@@ -80,6 +84,7 @@
   .ficha-usos li { gap: 1pt; }
   .ficha-usos h3 { font-size: 10.5pt; } .ficha-usos p { font-size: 9.5pt; line-height: 1.35; }
   .ficha-pasos, .ficha-logros { font-size: 10pt; line-height: 1.35; gap: 2.5pt; max-width: none; }
+  .ficha-objetivos { gap: 2.5pt; } .ficha-objetivos h3 { font-size: 10pt; line-height: 1.3; } .ficha-objetivos ul + h3 { margin-top: 2pt; } .ficha-sin-equipo { font-size: 9.5pt; }
   .ficha-pasos li, .ficha-logros li { grid-template-columns: 16pt minmax(0, 1fr); gap: 4pt; }
   .ficha-url { display: block; font-size: 8.5pt; color: var(--tinta-2); overflow-wrap: anywhere; }
   .ficha + .pie { margin-top: 8pt; padding: 5pt 0 0; font-size: 7.5pt; line-height: 1.35; gap: 1pt; break-inside: avoid; }

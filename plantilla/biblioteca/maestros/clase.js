@@ -6,6 +6,7 @@
 // Sin ?pieza muestra la lista; con ?pieza=<id>, la ficha. Rutas del catálogo: desde la raíz del repo.
 // «alFusionar» (clase.json): fichas de piezas que C aún no entrega; salen solas cuando el catálogo las marca «listo».
 // Antes se revisan con ?pieza=<id>&previa: con la marca «lista al fusionar» y sin enlaces a la pieza.
+import { objetivos } from "./objetivos.js";
 const RAIZ = "../../../";
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -34,7 +35,7 @@ try {
 
   if (!id) {   // índice
     document.title = `Fichas para maestros · clase de 25 min${m ? " · " + m : ""}`;
-    $("#f-titulo").textContent = "Una clase de 25 minutos con cada pieza lista";
+    $("#f-titulo").textContent = "Una clase de 25 minutos con cada pieza";
     $("#f-meta").hidden = true;
     $("#f-lista").innerHTML = listos.map((p) => `<li><a href="clase.html?pieza=${encodeURIComponent(p.id)}">${esc(p.titulo)} <span>${esc(p.materia)} · ${p.grado}.° de secundaria</span></a></li>`).join("");
     $("#c-lista").hidden = false;
@@ -64,7 +65,8 @@ try {
     $("#f-lab").innerHTML = lista(d.laboratorio);
     $("#f-preguntas").innerHTML = lista(d.preguntas);
     $("#f-evidencia").innerHTML = lista(d.evidencia);
-    $("#f-logros").innerHTML = lista(d.logros);
+    $("#f-logros").innerHTML = objetivos(d.logros);
+    $("#f-usb").hidden = p.id !== "microscopio";   // el único que funciona sin internet
     $("#f-revisar").innerHTML = lista(d.revisar);
 
     const abrir = $("#f-abrir"), nombre = p.titulo.replace(/^El /, "el ").replace(/^La /, "la ");

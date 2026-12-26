@@ -121,7 +121,7 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   console.log("piloto · " + nombre);
   await abrir(URL_, ancho, alto, dpr, movil);
   await espera("document.querySelectorAll('.pl-item').length > 0");
-  revisa(await js(`document.title === "Piloto · ${cat.marca}" && document.querySelector('h1').textContent === 'Piloto' && document.querySelector('#p-total').textContent === '${pl.pruebas.length}'`), `índice: ${pl.pruebas.length} instrumentos listos`);
+  revisa(await js(`document.title === "Piloto · ${cat.marca}" && document.querySelector('h1').textContent === 'Piloto' && document.querySelector('#p-total').textContent === '${pl.pruebas.length}'`), `índice: ${pl.pruebas.length} instrumentos que se pueden probar`);
   revisa(await js("JSON.stringify([...document.querySelectorAll('.pl-item')].map(i => [i.querySelector('h3').textContent, i.querySelector('.pl-cuenta').textContent, [...i.querySelectorAll('.pl-enlaces a')].map(a => a.getAttribute('href'))]))")
     === JSON.stringify(pl.pruebas.map((t) => [cat.piezas.find((p) => p.id === t.pieza).titulo, `${t.preguntas.length} preguntas · ${t.minutos} min · ${t.practica.errores.length} errores a observar en la práctica`, [`prueba.html?i=${t.id}`, `registro.html?i=${t.id}`, `../maestros/clase.html?pieza=${t.pieza}`]])),
     "cada instrumento con su título del catálogo, cuántas preguntas y sus tres enlaces (prueba, registro y ficha de clase)");

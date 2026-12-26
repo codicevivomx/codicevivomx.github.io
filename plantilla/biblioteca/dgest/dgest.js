@@ -14,7 +14,7 @@ const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const llano = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const pl = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const lista = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " y " + a.at(-1);
-const PIEZA = { listo: "lista", "en desarrollo": "en desarrollo", "en diseño": "en diseño", planeado: "planeada" };
+const PIEZA = { listo: "se puede probar", "en desarrollo": "en desarrollo", "en diseño": "en diseño", planeado: "planeada" };
 const REAL = { "sí": "Instrumento real de laboratorio escolar", "no": "No es un instrumento", "poco común": "Instrumento real, pero poco común en secundarias" };
 
 try {
@@ -43,13 +43,13 @@ try {
   $(".marca").setAttribute("aria-label", `${m}, Biblioteca`);
   const materias = lista(cur.materias.map((x) => x.nombre));
   $("#d-resumen").textContent = `${m} es una biblioteca de instrumentos de laboratorio de secundaria para el proyector, la computadora y la tableta, que se manejan como los reales, sin registro. ` +
-    `Hoy tiene ${pl(listas.length, "pieza lista", "piezas listas")} y ${enCamino.length} en camino (${lista(ESTADOS.map((e) => [enCamino.filter((p) => p.estado === e).length, e]).filter(([n]) => n).map(([n, e]) => `${n} ${n === 1 ? PIEZA[e] : PIEZA[e].replace(/a$/, "as")}`))}); juntas atienden ${conPieza} de los ${N} contenidos de ${materias} del programa de la SEP.`;
+    `Hoy tiene ${pl(listas.length, "pieza que se puede probar", "piezas que se pueden probar")} y ${enCamino.length} en camino (${lista(ESTADOS.map((e) => [enCamino.filter((p) => p.estado === e).length, e]).filter(([n]) => n).map(([n, e]) => `${n} ${n === 1 ? PIEZA[e] : PIEZA[e].replace(/a$/, "as")}`))}); juntas atienden ${conPieza} de los ${N} contenidos de ${materias} del programa de la SEP.`;
 
   // 1. el problema: lo único con número es lo que pide el programa, contado en el texto oficial
   $("#d-experimentar").textContent = `El programa de la SEP pide trabajo práctico: de los ${pda} procesos de desarrollo de aprendizaje de ${materias} en secundaria, ${pdaExp} piden de forma expresa experimentar o hacer actividades experimentales.`;
 
   // 2. la solución: lo que ya está listo, con sus datos del catálogo
-  $("#d-listos").innerHTML = `<h3>${listas.length === 1 ? "Ya está listo" : "Ya están listos"}</h3><ul class="dg-listos">` + listas.map((p) =>
+  $("#d-listos").innerHTML = `<h3>${listas.length === 1 ? "Se puede probar" : "Se pueden probar"}</h3><ul class="dg-listos">` + listas.map((p) =>
     `<li data-m="${llano(p.materia)}"><p class="dg-pieza"><span class="punto"></span><a href="${esc(RAIZ + p.ruta)}">Abrir ${esc(p.titulo.replace(/^El /, "el ").replace(/^La /, "la "))}</a> <span class="dg-menor">${esc(p.materia)} · ${p.grado}.° de secundaria</span></p>
       <p class="dg-menor dg-datos-pieza">${esc((p.datos || []).map((d) => `${d.valor} ${d.unidad}`).join(" · "))}</p>
       <p class="dg-menor dg-sep">Contenido de la SEP: «${esc(p.sep.contenido.replace(/\.$/, ""))}» <span class="sep-pagina">(p. ${p.sep.pagina})</span></p>
@@ -68,11 +68,11 @@ try {
   // 4. plan: etapas por estado, piezas en camino sin ficha de diseño (en corto) y con ficha (con su detalle)
   // con todo el plan listo solo se cubren los contenidos que tienen pieza principal; los que solo tienen de apoyo se dicen aparte
   const alFinal = cubiertosCon(["listo", ...ESTADOS]), soloApoyo = conPieza - alFinal;
-  $("#d-plan-resumen").textContent = `De ${hoy.cubierto} a ${alFinal} de ${N} contenidos cubiertos, conforme las piezas queden listas.`
+  $("#d-plan-resumen").textContent = `De ${hoy.cubierto} a ${alFinal} de ${N} contenidos cubiertos, conforme las piezas se puedan probar.`
     + (soloApoyo ? ` ${soloApoyo === 1 ? "Otro solo tiene piezas de apoyo: le falta" : `Otros ${soloApoyo} solo tienen piezas de apoyo: les falta`} una pieza principal.` : "");
   $("#d-etapas tbody").innerHTML = [["Hoy", hoy.cubierto, hoy["en camino"], hoy["sin pieza"]],
     ...ESTADOS.map((e, i) => [enCamino.filter((p) => p.estado === e).length, e, cubiertosCon(["listo", ...ESTADOS.slice(0, i + 1)])]).filter(([n]) => n)
-      .map(([n, e, cub], i) => [`${i ? "Y con" : "Con"} ${n === 1 ? "la pieza" : `las ${n} piezas`} ${n === 1 ? PIEZA[e] : PIEZA[e].replace(/a$/, "as")} ya ${n === 1 ? "lista" : "listas"}`, cub, conPieza - cub, N - conPieza]),
+      .map(([n, e, cub], i) => [`${i ? "Y cuando" : "Cuando"} se ${n === 1 ? "pueda" : "puedan"} probar ${n === 1 ? "la pieza" : `las ${n} piezas`} ${n === 1 ? PIEZA[e] : PIEZA[e].replace(/a$/, "as")}`, cub, conPieza - cub, N - conPieza]),
   ].map((r) => `<tr><th scope="row">${esc(r[0])}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
 
   $("#d-camino-titulo").textContent = `En camino: ${pl(enCamino.length, "pieza", "piezas")} del catálogo${sinDiseno.length && conDiseno.length ? `. Sin ficha de diseño todavía: ${sinDiseno.length}` : ""}`;
@@ -101,7 +101,7 @@ try {
 
   // 7. piloto: una prueba por instrumento listo, alineada a su contenido de la SEP (piloto.json)
   const nPreg = pil.pruebas.map((t) => t.preguntas.length), conPrueba = pil.pruebas.map((t) => pieza(t.pieza)).filter(Boolean);
-  $("#d-piloto-cuantos").textContent = pl(conPrueba.length, "instrumento listo", "instrumentos listos");
+  $("#d-piloto-cuantos").textContent = pl(conPrueba.length, "instrumento que se puede probar", "instrumentos que se pueden probar");
   $("#d-piloto-mide").textContent = `Prueba corta de ${Math.min(...nPreg) === Math.max(...nPreg) ? nPreg[0] : Math.min(...nPreg) + " a " + Math.max(...nPreg)} preguntas sobre su contenido de la SEP, antes y después. En la práctica real: tiempo, errores y equipo dañado. Y la opinión del maestro.`;
 
   // en la hoja no se puede tocar un enlace: cada uno lleva su dirección completa

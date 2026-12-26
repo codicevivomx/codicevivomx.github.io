@@ -11,11 +11,11 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const llano = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const ESTADO = {
-  cubierto: { texto: "Cubierto", uno: "cubierto", varios: "cubiertos", que: "ya hay una pieza principal lista que lo trabaja." },
-  "en camino": { texto: "En camino", uno: "en camino", varios: "en camino", que: "tiene piezas, pero ninguna principal lista todavía." },
+  cubierto: { texto: "Cubierto", uno: "cubierto", varios: "cubiertos", que: "ya se puede probar una pieza principal que lo trabaja." },
+  "en camino": { texto: "En camino", uno: "en camino", varios: "en camino", que: "tiene piezas, pero ninguna principal se puede probar todavía." },
   "sin pieza": { texto: "Sin pieza", uno: "sin pieza", varios: "sin pieza", que: "todavía no hay pieza para este contenido." },
 };
-const PIEZA = { listo: "lista", "en desarrollo": "en desarrollo", "en diseño": "en diseño", planeado: "planeada" };
+const PIEZA = { listo: "se puede probar", "en desarrollo": "en desarrollo", "en diseño": "en diseño", planeado: "planeada" };
 const clave = (e) => e.replace(" ", "-");
 
 try {
