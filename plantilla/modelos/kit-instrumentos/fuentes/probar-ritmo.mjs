@@ -54,7 +54,8 @@ if (MODO === "marco") { const A = await abre(0, 8303);
     const lista = await A.evalua(`(async () => { W.eval('document.getElementById("empezar")?.click()'); for (let k = 0; k < 100; k++) { if (W.eval(${JSON.stringify(LISTA)})) return k * 200; await new Promise((r) => setTimeout(r, 200)); } return -1; })()`);
     ok(lista >= 0, `abierta con el marco escondido, carga completa (${lista} ms)`); await A.w(11500);
     let r = await mide(A, 2000, "W"); ok(r.pantalla === 0 && r.d3 === 0 && r.d2 === 0, `escondida desde el principio, ya sin sus primeros cuadros: ${r1(r.pantalla)} cuadros, ${r1(r.d3 + r.d2)} dibujos por segundo`);
-    await A.evalua(`caja.style.visibility = ""; W.eval(${JSON.stringify(ENTRA)})`); await A.w(400); r = await mide(A, 1500, "W"); const viva = r.pantalla; ok(viva > 5, `al verse, sigue: ${r1(r.pantalla)} cuadros por segundo`); await A.foto(`marco-${p}.png`);
+    await A.evalua(`caja.style.visibility = ""; W.eval(${JSON.stringify(ENTRA)})`); const t0 = Date.now(); await A.w(400); do { r = await mide(A, 1500, "W"); } while (r.pantalla <= 5 && Date.now() - t0 < 15000);   // sin tocarla: por software, el primer dibujo puede tardar segundos
+    const viva = r.pantalla; ok(viva > 5, `al verse, sigue sola: ${r1(r.pantalla)} cuadros por segundo, medidos a los ${r1((Date.now() - t0) / 1000)} s`); await A.foto(`marco-${p}.png`);
     await A.toque(216, 450, 300); const suena = await A.evalua(`W.__cuenta.audio.map((a) => a.state).join(",")`);
     for (const [como, pon, quita] of [["transparente", `caja.style.opacity = "0"`, `caja.style.opacity = ""`], ["fuera de la pantalla", `caja.style.transform = "translateX(140%)"`, `caja.style.transform = ""`], ["sin caja (display)", `caja.style.display = "none"`, `caja.style.display = ""`]]) {
       await A.evalua(pon + "; 1"); await A.w(700); r = await mide(A, 1200, "W"); const audio = await A.evalua(`W.__cuenta.audio.map((a) => a.state).join(",")`);
