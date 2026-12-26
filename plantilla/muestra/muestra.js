@@ -132,8 +132,8 @@ async function abre(que) {
      for (const q of ["error", "unhandledrejection"]) w.addEventListener(q, () => { tropiezo = true; }); if (Q.toca) { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); d.querySelector(Q.toca)?.click(); }      // al empezar ocupa la página 2 s: primero que salga dibujado el fundido y el aviso
     while (abierta === yo) { const T = performance.now() - t1; if (d.body && Q.lista(w, d) || (T > 5000 && w.__pieza?.abierta)) break; if (!fallo && ((T > 20000 && fallida(w, tropiezo)) || (T > 4000 && !d.body?.childElementCount))) falla(); await new Promise((r) => setTimeout(r, 80)); }
     // su primer dibujo traba medio segundo y se comía el fundido: se dibuja casi transparente y se funde cuando ya van tres cuadros seguidos sin trabarse
-    P.classList.add("asoma"); for (let bien = 0, a = performance.now(), fin = a + 1500; bien < 3 && a < fin;) { await new Promise(requestAnimationFrame); const b = performance.now(); bien = b - a < 45 ? bien + 1 : 0; a = b; }
-    P.classList.remove("asoma"); if (abierta !== yo) return; clearInterval(yo.avisos); P.classList.replace("abre", "lista"); m.focus(); acompaña(yo, d); setTimeout(() => { if (abierta === yo) { yo.lista = true; mira(); } }, 700);      // ya no se ve lo de atrás: que descanse
+    P.classList.add("previa"); for (let bien = 0, a = performance.now(), fin = a + 1500; bien < 3 && a < fin;) { await new Promise(requestAnimationFrame); const b = performance.now(); bien = b - a < 45 ? bien + 1 : 0; a = b; }
+    P.classList.remove("previa"); if (abierta !== yo) return; clearInterval(yo.avisos); P.classList.replace("abre", "lista"); m.focus(); acompaña(yo, d); setTimeout(() => { if (abierta === yo) { yo.lista = true; mira(); } }, 700);      // ya no se ve lo de atrás: que descanse
   });
 }
 /** Un solo botón de regresar: mientras la práctica enseña el suyo (salir de la célula, salir del agua) o tiene algo abierto encima, el de la página se quita. */

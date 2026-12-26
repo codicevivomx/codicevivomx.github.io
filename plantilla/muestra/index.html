@@ -126,7 +126,7 @@
 
 <div class="ax" data-tema="oscuro"><button type="button" class="boton sobre icono redondo" id="arriba" aria-label="Volver al inicio" hidden></button></div>
 <div id="velo" aria-hidden="true"></div>
-<dialog id="practica" autofocus class="ax" data-tema="oscuro" aria-label="Práctica"><button type="button" class="boton sobre icono redondo" id="regresa" aria-label="Regresar"></button><p id="aviso-p" role="status"></p></dialog>
+<dialog id="practica" tabindex="-1" autofocus class="ax" data-tema="oscuro" aria-label="Práctica"><button type="button" class="boton sobre icono redondo" id="regresa" aria-label="Regresar"></button><p id="aviso-p" role="status"></p></dialog>
 <div class="mundo" id="mundo" aria-hidden="true"></div>
 <div class="ax" data-tema="claro"><dialog class="dialogo superficie" id="espera" aria-labelledby="espera-t"><h2 class="tit" id="espera-t"></h2><p id="espera-p" data-texto="noAbreAyuda"></p><div class="barra-pie"><button type="button" class="boton" id="espera-no" data-texto="volver"></button><button type="button" class="boton principal" id="espera-si" data-texto="intentar"></button></div></dialog></div>
 <script>document.querySelectorAll("[data-texto]").forEach(function (e) { e.textContent = TEXTOS[e.dataset.texto]; });

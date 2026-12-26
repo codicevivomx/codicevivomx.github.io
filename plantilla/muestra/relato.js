@@ -103,10 +103,10 @@ export function crearRelato(f, { quieto, ancha }) {
     if (s.width !== w * M + "px") { s.width = w * M + "px"; s.height = h * M + "px"; } s.transform = `translate(${(A[2] * W - x * w * z).toFixed(2)}px,${(A[3] * H - y * h * z).toFixed(2)}px) scale(${(z / M).toFixed(5)})`;
   }
   /** pasa a la escena que toca: una por una, con su texto, y no antes de que se alcance a leer la de antes */
-  function mira() {
+  function mira() {      // la primera también se funde: abrirla detiene un cuarto de segundo y, sin eso, aparecía de golpe
     clearTimeout(espera); if (!vivo) return; const ahora = performance.now(), j = k < 0 ? meta : k + Math.sign(meta - k); if (j === k) return void abre(k + 1);
     if (!P[j].lista) return void abre(j); const falta = k < 0 ? 0 : LEE - (ahora - desde); if (falta > 0) { espera = setTimeout(mira, falta + 10); return; }
-    const era = k; k = j; T = 0; desde = ahora; prende(quieto && k === 3); funde = era < 0 ? 0 : FUNDE; encuadra(k, quieto ? 1 : 0); P.forEach((p, i) => { p.d.style.zIndex = i === k ? 2 : i === era ? 1 : 0; }); if (era < 0) P[k].d.style.transition = "none"; void P[k].d.offsetWidth; P[k].d.classList.add("puesta"); if (era < 0) requestAnimationFrame(() => { P[k].d.style.transition = ""; }); lis.forEach((l, i) => l.classList.toggle("puesto", i === k)); f.dataset.escena = k + 1;
+    const era = k; k = j; T = 0; desde = ahora; prende(quieto && k === 3); funde = era < 0 ? 0 : FUNDE; encuadra(k, quieto ? 1 : 0); P.forEach((p, i) => { p.d.style.zIndex = i === k ? 2 : i === era ? 1 : 0; }); void P[k].d.offsetWidth; P[k].d.classList.add("puesta"); lis.forEach((l, i) => l.classList.toggle("puesto", i === k)); f.dataset.escena = k + 1;
     clearTimeout(mira.t); mira.t = setTimeout(() => { P.forEach((p, i) => { if (i !== k) p.d.classList.remove("puesta"); if (Math.abs(i - k) > 1) cierra(i); }); abre(k + 1); mira(); }, era < 0 ? 0 : (quieto ? 250 : FUNDE * 1000) + 60); anda();
   }
   function cuadro(ahora) {
