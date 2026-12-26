@@ -31,6 +31,7 @@ body.ax { margin: 0; padding-bottom: 80px; --tira: 60px; background: var(--hoja)
 .velo { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(#0d101500 58%, #0d1015e6 74%, #0d1015); }
 /* igual que plantilla/pagina: tres entradas del mismo nivel y abajo los dos botones de siempre, con sus esquinas y separados de la orilla */
 .portada .boton { white-space: nowrap; } .portada .entradas { display: flex; gap: var(--s2); margin-top: 2px; } .portada .entradas .boton { flex: 1 1 auto; padding-inline: 10px; } .portada .filas { gap: 10px; } .portada .filas .boton { min-height: calc(56px * var(--e)); } .portada .principal { padding-inline: 14px; font-size: calc(19px * var(--e)); }
+@container pantalla (max-width: 380px) { .portada .filas .boton { padding-inline: 12px; } .portada .principal { font-size: 17px; } }      /* a 360 el texto tocaba las dos orillas del botón */
 @container pantalla (min-width: 900px) and (min-aspect-ratio: 1/1) {
   .con-lado .suena { display: inline-flex; } .mandos:not(.ocu) .pestanas { display: flex !important; } .mandos .acerca { display: none; } .medida .lectura b { font-size: var(--t-cifra); } .medida .lectura .uni { font-size: var(--t-grande); }
   .avisos { left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: 60cqw; }
