@@ -102,7 +102,7 @@ export function crearTlahcuilo(op) {
     /** @type {{ t: number, que: string, nivel?: string, razon?: string, ms?: number }[]} */
     historia: [],
     eleccion: "auto",
-    empezar, poner, elegir, cuadro, faltan, techo, soltar, contextoPerdido, contextoDevuelto, dibujar, luz,
+    empezar, poner, elegir, cuadro, faltan, techo, soltar, contextoPerdido, contextoDevuelto, dibujar, pintarZona, luz,
     /** coloca el cono de luz de deluxe según el estado de la luz (lo hace solo T.dibujar; la hoja dibuja con sus cámaras) */
     cono() { if (vestidos.deluxe?.cono) ponerCono(vestidos.deluxe); },
     /** vuelve a dibujar la sombra de la mesa con otro renderer (la hoja comparativa, antes de cada cuadro) */
@@ -317,7 +317,7 @@ export function crearTlahcuilo(op) {
 
   // ------------------------------------------------------------ dibujar (la pieza llama a esto en vez de renderer.render)
   /** @type {any} */
-  let pintor = null;
+  let pintor = null, pintorZona = /** @type {any} */ (null);
   /** @type {Record<string, any>} */
   const ajustesTinta = { ...TINTAS[TINTA_DELUXE] };      // la variante elegida: una letra en kit/tinta.js
   const estadoLuz = { prendida: false, intensidad: 1, abertura: 1 };
@@ -391,6 +391,11 @@ export function crearTlahcuilo(op) {
     if (conTinta) (pintor ||= crearTinta(renderer, { tinta, ...ajustesTinta, pulso: movimientoReducido() ? false : ajustesTinta.pulso ?? true })).dibujar(esc, cam);
     else renderer.render(esc, cam);
     vigilar(ahora());
+  }
+  /** Otra cámara sobre el mismo lienzo, en el cuadro y con el recorte que ya puso quien llama (kit/pieza/detalle.js): ni borra ni vuelve a hacer la sombra. */
+  function pintarZona(/** @type {any} */ cam, /** @type {number} */ lado) {
+    const D = vestidos.deluxe, conTinta = !!D?.perfil.tintaPantalla && (T.nivel === "deluxe" || transicion?.sale === D);
+    if (conTinta) (pintorZona ||= crearTinta(renderer, { tinta, ...ajustesTinta, pulso: false })).dibujar(escena, cam, lado); else renderer.render(escena, cam);
   }
   /** Prepara un nivel sin mostrarlo. deUnJalon: todo en este momento (el arranque); si no, por partes y sin estorbar. */
   function preparar(nivel, deUnJalon = false) {
@@ -535,7 +540,7 @@ export function crearTlahcuilo(op) {
     anota("soltó", { nivel });
     return true;
   }
-  T.terminar = () => { soltado = true; pendiente = null; if (transicion) cerrarTransicion(); sombraMesa?.soltar(); sombraMesa = null; };
+  T.terminar = () => { soltado = true; pendiente = null; if (transicion) cerrarTransicion(); sombraMesa?.soltar(); sombraMesa = null; pintorZona?.soltar(); pintorZona = null; };
   globalThis.__tlahcuilo = T;                    // para las pruebas (probar-tlahcuilo.mjs)
   return T;
 }

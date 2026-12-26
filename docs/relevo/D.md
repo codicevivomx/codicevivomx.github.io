@@ -1,5 +1,121 @@
 # Relevo del chat D (motores e integración) · 24 dic 2026 · ronda 4
 
+## 25 dic, 17:50 · Orden vigente de Gato: la demo y la fábrica
+
+F pasa primero en la fila de Chrome (la demo, 27 o 28 dic). Fábrica: límite 17 ene, meta 10 ene. Nada de piezas ni ideas nuevas. «Listo» = visto en Chrome, sin nada escondido trabajando y jugado por Gato.
+
+1. **Límites de celular en el kit** (Gato, 25 dic): `respaldo/kit-limites`, `ce51f152`. Tope de 60 (adornos 30), lo escondido no dibuja ni suena, baja sola si va a menos de 45 por 2 s (nitidez y luego calidad), recuperar la tarjeta gráfica, `?medir`. **SIN VER EN CHROME, sin números.** Pruebas: `probar-ritmo`, `probar-sesion` (10 min, cuatro prácticas tres veces), `probar-tarjeta`. No se pueden medir aquí: celular real, Safari, calor, batería ni una pantalla de 144.
+   Falta que bajen solas la nitidez, porque la calculan por su cuenta: canal, «Entrar a la célula», célula, paramecio (B), probeta-modelo (E) y flama (C).
+2. **Balanza, dinamómetro (`f368d227`), prensa y probeta-modelo (`ec25bac7`)**: unidas en una copia local junto con pH, termómetro y los límites. Revisiones sin Chrome en verde. **SIN VER ya unidas; no están en ronda 4.** La balanza falló a 390 en el paso «altura» (360, 412 y PC pasan): se repite.
+3. **El molde con lectura:** falta que Gato juegue la copia (abajo).
+4. Esperan: manos de mechero y separación (C, su siguiente commit), punto azul de B (`b24ca909`), microscopio sin agua 3D (A), Yollotl (A, hoja en `motores/yollotl`, sin aprobar).
+
+**Orden de Gato (25 dic, 20:00), manda sobre lo anterior de hoy:** 1) la mesa y las cuatro piezas; 2) el dibujo sin parar del molde en reposo; 3) lo que ya espera para después; 4) la letra de 11 px en los pasos de Guíame. El borrado de 69 ramas está aprobado SOLO con la lista completa que él manda aparte; no ha llegado: no se borra ninguna. En pausa hasta el 26 de febrero: personajes, laboratorios oscuros, idea nueva del mechero y casa. Nadie une nada sin su sí, salvo lo ya aprobado a D.
+
+**Subido (25 dic, noche):** la mesa con el corte suavizado y el punto azul está en `integracion/ronda-4`, commit `6ecb3cc1`, aspecto aprobado por Gato. Siguen dinamómetro, prensa y probeta-modelo; están en la fila de Chrome.
+
+**El molde del dinamómetro quedó APROBADO por Gato** (25 dic, noche; lo jugó en su celular: «me mantuvo muy enganchado, más de lo normal… me encantó todo»). Ya es la base de las demás piezas, una por una y enseñándole cada una. Mejora aprobada: el círculo «La aguja, de cerca» enseña el modelo 3D real. Va después de la mesa y las cuatro piezas, junto con el arreglo de reposo; falta enseñarle antes y después a 433. Escrita (`kit/pieza/detalle.js`, `cuerpo.detalles`) y con prueba (`probar-lupa-aguja.mjs`, con `costo`): SIN VER EN CHROME. No se conecta todavía a la probeta ni al termómetro.
+
+**Lo que G pide al molde para «La sal que ya no se ve»** (su hoja: `docs/propuestas/practica-con-el-molde.md`, 0c7e1529). **Aprobado por Gato el 25 dic, 21:00. Meta: 6 de enero** (G llega al 10; si no alcanza, avisar antes: el 2 de enero digo cómo va). Va después de las cuatro piezas, los límites, el reposo y la aguja de cerca. D sube llevar cosas a su lugar, equilibrar la balanza con masa que cambia poco a poco, y sal + balanza en la misma mesa de Ollin; E hace «escribir con sus palabras» (caja corta, se salta, no se califica, se guarda solo en el aparato, sin nombre; el porqué sale después, junto a lo que escribió), en `kit/escribe.js` con su css (versión final, acordada con E): `abrir({ id, pregunta, porque })` da { texto }, { salto: true } o { cerrado: true }, y `cerrar()` no guarda nada; D hace la llamada en `kit/pieza/practica.js`, la revisión de los datos, `respondio_<id>` (escribió o saltó) y `escrito_<id>` (solo si escribió); G escribe echar y revolver en su `propio.js` y espera mi commit. El fiel llega a su tope con 2 g. En Ollin (`termico.js`, disolver) hacen falta dos velocidades opcionales, quieta y revuelta: hoy revolver solo duplica y la sal se disuelve casi sola en un minuto. Valores de G, como supuesto: 0.0009 y 0.1 por segundo; quien no las pida queda igual, con prueba para Separación, mechero y termómetro. Al unir sal y balanza, la pieza debe seguir pudiendo pasar su propia calibración: G pone `termico.k_e_kg_s_m2_Pa` = 4e-9 (supuesto) para que la evaporación no baje la lectura de 8.0. La balanza debe leer la masa del vaso desde Ollin en cada cuadro (vaso + agua + sal + agitador), no una masa fija por objeto, y la lectura vale solo con el agitador suelto y la aguja quieta. La receta de revolver, acordada con C, está en la hoja de G.
+
+**Sombra del piso (de A, `motores/blanco-frio`, Tlahcuilo 1.8.0). NO conectar hasta que Gato apruebe el blanco frío:** balanza, «sol: SOL» en su crearTlahcuilo; mechero, «sol: SOL, piso: 0». No proyectan sombra la botella y las muestras de la balanza ni el soporte y la espátula del mechero. Al unir, revisar que no choque con `pintarZona` (kit/tlahcuilo.js) y «lado» (kit/tinta.js) de la aguja de cerca.
+
+**No unir juntos todavía** `motores/reposo-nitido` y «La aguja, de cerca» en la misma pieza: el reposo vuelve a dibujar por dentro de Tlahcuilo y borra el círculo. A junta `kit/tinta.js` y agrega una función opcional para repintar la pieza completa; ahí se le pasa `pinta()` del molde.
+
+**Archivos sin uso (lista única; no se borró ninguno, decide Gato).** De F, en `diseno/muestra`:
+- `plantilla/muestra/clips/probeta-cel.mp4`
+- `plantilla/muestra/clips/probeta-cel.webp`
+- `plantilla/muestra/clips/probeta-pc.mp4`
+- `plantilla/muestra/clips/probeta-pc.webp`
+- `plantilla/muestra/clips/tlacuache.mp4`
+- `plantilla/muestra/clips/tlacuache.webp`
+- `plantilla/muestra/fuentes/graba-probeta.mjs`
+- `plantilla/muestra/fuentes/anima-tlacuache.mjs`
+- `plantilla/interactivos/entrar-celula/armado/parte-AAIVBOSP.js`
+
+**Muestra de F entregada para que Gato la juegue** (`diseno/muestra`, 606bace7). Números de F con CPU 6x y un juego abierto en la PC: portada 29 a 36 cuadros por segundo, salón 30 a 35, prácticas 58 a 60. Portada y salón quedan bajo los 45: por repetir con la PC libre. La memoria de 10 minutos la mido yo sobre esa versión. F espera «Volver» de la flama a la izquierda (D y C).
+
+**De B, vistas en Chrome por B y sin aprobar por Gato (no unir sin su sí):** `conectar/celula-sube-ocular` 44c8a539 (ocular y tarjeta completos juntos a 433, normal y letra grande; las capturas dicen «Llena al 100 %» porque la prueba salta la espera de la ósmosis) y `conectar/letra-proyector` cb9b4e48 (1920, letra mínima 23 px). `conectar/estereoscopio-tlahcuilo` fb72d9de: solo aviso, la sombra ya usa SOL.
+
+**Presentación del instrumento (la hace G, `prueba/molde-presentacion`, sale de 52269ce5):** cómo se llama, qué mide y un gesto libre antes de la primera pregunta. Conector nuevo `kit/pieza/presenta.js`. D la une cuando Gato diga que sí. Si D corrige el reposo o la aguja de cerca, le pasa el commit a G.
+
+**Para Blender, cuando se levante la pausa:** los dos topes metálicos junto a la aguja de la balanza se ven toscos de cerca (lo vio Gato).
+
+## Orden vigente (Gato, 25 dic, 22:00): abrir la fábrica
+
+Meta: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. D pasa primero en Chrome; turnos de menos de 10 min y una sola cosa; si algo falla, se corre solo ese paso; nada nuevo en las cinco piezas, solo arreglos; cada pieza se sube en cuanto pase y se avisa el commit.
+
+- a) **Dinamómetro:** 65 de 65 a 360, 433 y PC; G lo ve bien. Falta repetir 360 por el cambio de los nombres. **Prensa:** 118 de 119 (la falla era de la prueba); falta repetir 360 y que G vea las capturas. **Probeta-modelo:** 360, 433, PC y proyector, una falla: a 360 un toque lento cerca de la liga no se toma (queda en 52, no en 56). E la arregla junto con el hilo cortado y los picos de la boca; la uno con ese commit. pH pasó completo en PC (39 de 39); termómetro, a medias por el tope; no detienen nada.
+- **Subido, 22:42:** `integracion/ronda-4` = `a535d573`: dinamómetro y límites de celular del kit. Sin aprobar por Gato. Sin ver: tope de 60 a 144, reposo con guía, CPU ×6, 10 minutos, Safari y celulares. Sigue: probeta, prensa, estereoscopio (copia `est`; `aparta.sh` deja fuera lo que no ha pasado).
+- **Subido, 22:52:** `f6b77770`: probeta-modelo con 8e480071 de E. 360 y 433 vistos; PC y proyector, antes de esos arreglos. **Sigue:** estereoscopio y balanza (f5587317, Gato aprobó unirla) desde la copia `bal`; arreglo del kit 18b83cdb («100 g» bajo el platillo, paso 11 a 360), que G ve en su turno; flecha de G (`arreglo/dinamometro-flecha`).
+- **Subido, 23:00:** `3a587ffc`: prensa y el arreglo del kit 18b83cdb. Falta: a 360 en ligera no se leen los números del dinamómetro (pasos 29 y 32, regla 3); lo hace G acercando la cámara. La sal nueva de C y G irá en `kit/sal.js`, si Gato lo aprueba.
+- **Subido, 23:02:** `6d094abc`: estereoscopio de B (Gato aprobó la pieza y su unión). Van 4 de 5; falta la balanza (f5587317, en `bal`). B sigue con «Luces» en rama nueva.
+- **Subido, 23:06:** `a907eb51`: balanza de C. **Las cinco piezas ya están en ronda 4.** Pendientes de regla 3 a 360: números de la prensa (G) y de «Leer los brazos» en la balanza (C). Por unir con su prueba: flecha de G; «Luces» de B (4ba0b51b, espera el sí de Gato); eb05c36f y brazos de C. pH y termómetro siguen en la copia `bal`. **Sigue:** tope, reposo, medida, molde y aguja de cerca.
+- **En la copia `bal`, sin subir:** reposo nítido de A (`0eefc638`), falta verlo en Chrome ya unido; y adornos a 30 en pantallas de 144 (daban 24). Tope de 60: visto a 60, 120 y 144. Tarjeta gráfica: entrar-celula ya pasa.
+- **Blanco frío (`5da3979a`, de A): espera el sí de Gato.** Al unir: un solo commit; TLAHCUILO = 1.11.0; en docs/tlahcuilo-cambios.md van todas las filas (1.11.0 a 1.6.0); en kit/tlahcuilo.js van los dos import y los dos tipos (`piso` y `reposoNitido`); rehacer armados; conservar la línea «sal» de balanza/muestras.js; sombra: balanza `sol: SOL`, mechero `sol: SOL, piso: 0`; en el estereoscopio se quita el uso de `tono.js` y la línea P.tinta, pero **el archivo se queda**, anotado como sin uso; avisar a B. Luego ver la balanza en ligera a 360, quieta y en movimiento.
+- b) **Balanza:** no unir 99d4b682 ni 37a56340 (la sal regada sale negra); C manda el commit cuando la vea bien. **Estereoscopio** (fb72d9de): Gato lo aprobó el 25 dic, 22:28. Unido en local (a2ab04b6), revisiones bien; faltan Guíame a 433 y PC en Chrome.
+- **Del kit, después de abrir la fábrica (Gato, 25 dic):** «Ver todo» se ve elegida junto con la pestaña tocada (estereoscopio y balanza). aria marca solo la correcta; es el aspecto. Solo una debe verse elegida.
+- c) Límites del kit: sin ver en Chrome. d) Molde en reposo y aguja de cerca: sin ver en Chrome.
+- Probeta-modelo, pendiente conocido: desde arriba la boca sale con picos; E tiene el arreglo de un renglón, sin ver. No detiene la unión.
+- Copia de unión: local, e5f0b5e0 (sin subir); `aparta.sh` prepara la subida de solo las piezas que ya pasaron. Cadena de pruebas: `corto.sh` en la carpeta temporal.
+
+**G vio prensa y dinamómetro unidos: bien, puede subirse cuando pase el Guíame a 360.** Pendientes que no detienen la unión:
+- Regla 3: prensa a 360 en ligera, pasos 29 y 32, los números del dinamómetro no se leen y el paso pide leerlos (a 433 sí). Ver si lo corrige el reposo nítido de A; si no, decide Gato.
+- Prensa, paso 26: el aviso tapa el gancho unos 5 s; en el 36 tapa el vaso. «10 mL» y «20 mL» quedan juntos y lejos de su jeringa (26 y 37).
+- Prensa, pasos 9 y 15: la flecha señala madera, no el sello (lo ve G con las flechas del dinamómetro, pasos 5 y 15).
+
+**Blanco frío (`motores/blanco-frio`):** A dice que Gato lo aprobó; falta que Gato me lo confirme a mí. NO tomarlo todavía: A ajusta el contorno de la balanza y manda el commit final. Va en un solo commit, después de las cinco piezas y antes de las capturas finales. Al unir: conservar la línea «sal» de `balanza/muestras.js` de C y conectar la sombra (balanza «sol: SOL»; mechero «sol: SOL, piso: 0»).
+
+**Nombres sobre un botón (Gato, 25 dic):** primero se mueven a un lugar libre junto a su objeto; se esconden solo si no hay ninguno y salen al tocarlo; el del paso nunca se esconde. En el kit (1deb70fd), sin ver en Chrome; lo revisan `probar-nombres.mjs` (360×640 y 412×915) y el Guíame completo de pH, dinamómetro y prensa. La probeta se une sin «Mide 37 mL» ni «Ponte a prueba»: Gato aprobó que se construyan, no el resultado. Cuando las piezas pasen, se le avisa a Gato el commit exacto para jugarlas en su celular; la balanza no las detiene.
+
+**Avance:** la pila de las piezas ya trae la mesa 397944b5 y el kit de límites, SIN la balanza (se apartó en un commit aparte; al llegar el commit bueno de C se revierte ese y se une). Molde: en reposo ya no redibuja el 3D y las señales se calman a los 8 s, sin ver. Letra de 11 px: en ronda-4 ya no sale de 600 px en adelante; el hueco de 521 a 599 px se cerró en el kit (425255fb), sin ver.
+
+**Para después de la mesa y las cuatro piezas:** `conectar/celula-sube-ocular` (`ed93f41b`, falta 433) y `conectar/letra-proyector` (`62028bc0`, sin ver), de B, no chocan; `conectar/mechero-separacion-manos` (`399e6746`, enseñar a Gato antes y después: la mano pasa a 9.8 cm por delante de la flama); `motores/reposo-nitido` (`0eefc638`, de A, visto en el dinamómetro). No unir: `conectar/estereoscopio-tlahcuilo` y el microscopio a 360×640 sin pestañas (esperan a Gato).
+
+**Interfaz 1.0 (congelada), sin prisa:** en `interfaz/piezas.css`, un botón con `aria-busy` y `disabled` a la vez pierde la ruedita y deja la letra gris sobre azul: que `:disabled` no aplique a `[aria-busy="true"]`. Lo halló B.
+
+## 25 dic · Lo que sigue: el molde con la copia del dinamómetro
+
+Rama `prueba/molde-dinamometro`. **Es una prueba:** el original no se toca y ninguna otra pieza pasa al molde hasta que Gato juegue la copia y la apruebe.
+
+- Gato aprobó la probeta con detalles; de ahí salió el molde: un paso a la vez, predicción sobre la escala, interfaz, sonido y cuaderno. El agua no se copia: pasa a Tlahcuilo.
+- Nuevo por su orden: leer la escala sin teclado, la cámara se acerca sola y con dos dedos, el cero y pasarse de 5 N como cosas que pasan. Cómo se declara: `docs/molde.md`.
+- Supuestos, dichos en `fuentes`: la masa de los cilindros (Ø 25 × 50 mm por su densidad; ningún catálogo vende ese tamaño) y cuánto se estira el resorte al pasarse.
+- Para después, porque Gato así lo pidió: «Conocer», tabla, resumen, «Ponte a prueba» y girar la mesa.
+- Pruebas: `probar-dinamometro-molde.mjs` (360, 433, 1366 y 1920) y `grabar-dinamometro-molde.mjs` (video con sonido).
+- Visto en Chrome (25 dic, 02:31): 360 y PC pasan. A 433 faltaba que se vieran las dos marcas cuando la del alumno queda muy lejos: corregido en `4950739d`.
+- Al tomar una carga colgada, el resorte se encoge en ese momento y no al dejarla en la mesa (`bebc0e3c`). Vistos en Chrome a 433 y 1366 (25 dic, 03:13).
+- Al revisar el video, el latón desaparecía detrás del platillo mientras se llevaba, y la pesa no bajaba con el dedo. Ahora lo que se lleva va bajo el dedo y por delante de todo (`enMano` en `propio.js`; si Gato aprueba la copia, pasa al molde). Visto en Chrome a 360, 433 y 1366 (`6fa0e42e`, 25 dic, 03:51): TODO BIEN; la prueba revisa en todo el camino que nada tape lo que se lleva. A 1920 solo se vio antes de estos últimos arreglos (`a89725c5`).
+- **Siguiente:** Gato juega la copia y decide. Video de principio a fin entregado (4:06; con una persona, sin medir).
+- Un toque rápido después de arrastrar no llegaba al botón: el navegador no manda el clic. `alTocar` en `kit/pieza/marca.js` lo cuenta al levantar el dedo.
+
+**En espera:**
+
+- **Célula vegetal y paramecio: en ronda 4, `592ab1d7`** (`bff3040f` + `4c94bf0a` de B). Acomodo aprobado por Gato; aspecto sin aprobar. Visto ya unido: acomodo en 360, 433, 1366 y 1920 con las dos letras, y las dos prácticas completas a 360 y 433. Pendiente: punto azul sobre «Agua con sal» (360, letra grande; B, `conectar/mesa-letreros`). Lo decide Gato: acostado 740×360 el pie tapa la mesa; a 433 con los botones abiertos la tarjeta sale con medio ocular fuera.
+- Protección del kit de líquidos (`f147ce00`): en ronda 4 desde el 25 dic, `5960fe3b`. Vista en Chrome en la probeta (con y sin ella se ve igual) y el pH; en separación, sin ver.
+- **Probeta anterior, inclinada:** el agua sí está, pero es casi del color del vidrio y no se distingue. Es contraste, no cálculo, y la prueba solo mira el ángulo. La probeta nueva de E no se inclina: si la reemplaza en el menú, esa parte se pierde; lo decide Gato.
+- Separación de ronda 4 se atora a 360 en el paso «sal» (el panel de la balanza tapa el frasco); venía de antes. La rama nueva de C pasa los 47 pasos a 360.
+- **Separación de C (`e32cb355`): mezclada sobre ronda 4 en una carpeta temporal, sin subir.** Guíame a 360 y los trece errores, vistos por C. Falta que C vea el mechero completo a 360 y en PC (cambió `cerillo.js`), Guíame en PC y el paso 40; y que D repita `probar-lectura-kit.mjs` en separación y mechero. Al unirla se arregla el mechero de ronda 4: hoy la mano izquierda entra por el lado equivocado.
+- Maitl 2.2.0 de A (`ec8fd3f2`, `MANO.abrir`) ya está en ronda 4 (25 dic). A lo vio en Chrome; D repitió lo que no usa Chrome.
+- Amatl 1.4.0 de E (`e72cf54a`, recortar la foto en cuadro) también, en `ac4b40d1`. E lo vio en Chrome; la mezcla con Maitl 2.2.0 no se ha abierto en Chrome.
+- Avisos de E (`5ac27297`: el aviso se quita solo de la pieza que señala la flecha), en `5dcbfe3e`. Visto por E en pH, termómetro, balanza y dinamómetro; sin ver en mechero, separación, prensa de jeringas y microscopio.
+- pH y termómetro de E: lo último está en `374cbeda` (la cámara del pH regresa en 2.7 s; letra corregida). Guíame del pH a 360, visto por D ya unido: 31 pasos. Gato no los ha visto ni aprobado. Sin ver: celular real y Safari.
+- **Kit, lectura en todas las piezas: en ronda 4, `9660e26c`.** Título y ayuda con fondo, gris chico más oscuro, solo números en los pasos desde 600 px, el aviso busca hueco también en PC, 14 px en PC, letra grande en proyector, botones de la lectura completos. Visto en diez piezas a 360, 1366 y 1920 con `probar-lectura-kit.mjs`. Sin ver: 433. Queda: mechero a 360 con «Prepárate» abierto, el aviso tapa el letrero de estado; proyector usa de 18 a 22 px y la guía propone 24, sin comprobar en un salón.
+- **Dinamómetro original, en PC y proyector, no muestra los nombres de los cilindros** (`colocarRotulos` toma como tope el botón «Guíame», que en PC está en otra columna). Ya era así; no se toca hasta que llegue su rama.
+- **Kit, vidrio: en ronda 4, `623fec26` (Tlahcuilo 1.2.1).** Tiñe igual sobre la mesa que sobre el fondo vacío (`vidrioSobreVacio`). Con página oscura y en las capturas del fondo queda como antes: lo pidió A, porque su agua lee ahí el alfa. Visto a 433 en termómetro, separación, pH, balanza, microscopio y mechero, en ligera, alta y deluxe; `probar-vidrio-vacio` y `probar-tlahcuilo` TODO BIEN. Sin ver: 360, PC, celular real. Sin aprobar por Gato. En la misma subida, pH `6b773480` y termómetro `a25b62d2` de E (quitan estilos repetidos); de E falta `revisar-lectura` del termómetro en proyector.
+- **Separación y mechero de C (`bcb1e9cf`): en ronda 4, `bfc2ca93`.** Visto ya unido: lectura a 360, 433, 1366 y 1920; inicio en los tres niveles a 433; Guíame de separación a 360, 47 de 47 sin errores. Visto por C antes de unir: separación en PC y mechero completo a 360 y PC. Sin ver: celular real y Guíame en proyector. Sin aprobar por Gato. Falla vista una vez, sin causa conocida: 2 fugas de gas al apagar en «Combustión» a 360 con la PC cargada. Con `FOTOS=1` la prueba contaba un «pesar caliente» falso; C lo corrige en `conectar/mechero-pinzas`.
+- **Kit, cámara: en ronda 4, `0c70bd62`.** Con la tarjeta a la izquierda, la mesa va en el hueco de la derecha; con el dedo sobre una pieza, la vista no se mueve hasta soltar. Eso hacía girar sola la llave del gas (C lo reprodujo: 45, 0, 61 grados; ahora 44 a 45) y es la causa probable de las 2 fugas. Visto: nueve piezas a 1366, 1552, 1920 y 360; Guíame de separación en PC; las tres prácticas del mechero en PC y a 360. Sin ver: celular real, Safari y Guíame completo en proyector. Sin aprobar por Gato. `alLado` y `junto` ya no hacen nada en PC: C los puede quitar.
+- **Pinzas del mechero de C (`30293224`): en el mismo commit.**
+- **Mechero de C (`d2d1bc5b`) y dos arreglos del kit: en ronda 4, `1f995ad9`.** El paso del alambre ya se ve de cerca (360 y PC). Acercar con dos dedos se dibuja al momento (`change` en `kit/camara.js`, `probar-pellizco.mjs`): antes no, en dinamómetro, estereoscopio, mechero y separación. «¿Por qué…?» se esconde mientras se ve «Soltar» (`kit/por-que.css`): sin ver, porque ninguna pieza de ronda 4 tiene los dos; se ve en la balanza de C.
+- **Pendiente de G:** en la prensa de jeringas, si el primer dedo cae en una pieza, dos dedos no acercan.
+- **Motores de A sin el agua 3D (`44a361bd`): en ronda 4, `c5f811b7`.** Maitl 2.3.0 y Tlahcuilo 1.5.5; `rayasFinas` apagada salvo que la pieza la pida. Diez piezas a 433 en los tres niveles, antes y después: 29 de 30 capturas idénticas. Sin ver: 360, PC y celular real. El agua 3D sigue fuera.
+- **«Soltar» y «¿Por qué…?»: en ronda 4, `e7c98015`.** Cerrado se esconde; abierto, «Soltar» sube encima. La pieza dice su altura con `--soltar-abajo`, no con `bottom`. Visto con la balanza de C a 360, 412, 433 y 1366 (`probar-soltar-porque.mjs`).
+- **Siguiente:** ya unidas en local (carpeta temporal `r4`, `39e6e24d`), sin subir: balanza `ae8b7a1a` (C), dinamómetro `e8e76689` y prensa `203d92e2` (G), pH y termómetro `6182563b` (E), y en el kit: regresar de los minijuegos a la izquierda, «Ver todo» sin elegir del color de la fila, ayuda gris escondida de cerca y flecha de Guíame de lado. Su prueba está en la fila. Suben cuando pasen y su dueño vea las capturas, marcadas «sin aprobar por Gato»; al subir, unir antes `592ab1d7`. Microscopio (A): esperar su commit final, en rama sin el agua 3D.
+- **Permiso de Gato (25 dic):** los arreglos de acomodo que haga el dueño, sin cambiar aspecto ni textos y con las pruebas pasadas, entran a ronda 4 sin preguntarle; solo se le avisa. Aspecto, textos y formas nuevas de usar algo se le preguntan.
+- **Al unir:** buscar marcas de git (`<<<<<<<`) en todo; las revisiones no las ven en los CSS (25 dic, casi pasa en `kit/tema.css`).
+- **`motores/microscopio-seis` de A no se une hasta que A lo pida:** falta comparar las dos aguas en la misma vista (433 y PC, con tiempo por cuadro) y ver `rayasFinas` en ligera en termómetro, separación, mechero, pH y microscopio.
+- **Pendiente de A:** en deluxe, con la mesa completa en celular, la tinta sale tan gruesa que casi tapa el termómetro (ya pasaba antes del cambio del vidrio).
+
 ## Encargo vigente: `Documents/amoxtli-reunion/FABRICA.md` (24 dic, tarde), con ENCARGO-TARDE, JUGABILIDAD y PERSONAJES
 
 **Siguiente paso: el primero que no diga «hecho».**
