@@ -24,7 +24,8 @@
 |---|---|---|---|
 | Flecha de lado, dinamómetro | `arreglo/dinamometro-flecha` · `flecha` | `c3457798` | D ya la unió (`469a23fb`). Vista a 360, 390 y 1366, en ligera |
 | Flecha de lado, prensa | `arreglo/prensa-leer-360` · `prensa-360` | `6b7df9b1` | D ya la unió (`c10972d7`). Vista a 360 y 433 en 29 y 32; el 34 lo prueba D |
-| «Controles alternativos» | la misma | sin commit | Escrito; falta verlo en Chrome |
+| «Controles alternativos» | la misma | `986d1f6b` | Subido y avisado a D. Visto a 360 y 433 en 29 y 32, 12 de 12. Sin ver: el 34 y el botón abierto |
+| Números del dinamómetro en celular (lo avisó D) | `arreglo/dinamometro-flecha` · `flecha` | sin commit | Vista más cerca (0.034 a 0.021) y su medida en `SOLO=flecha`. Falta verla en Chrome y el sí de Gato |
 | Presentación | `prueba/molde-presentacion` · `presenta` | `a47a244c`, sin subir | Vista a 433 en alta. Ya lleva `b6c25b66` de D. Falta ver 360 con el nombre en un renglón, 1366 y 1920 |
 
 - **Sin ver en ninguna:** celular real, movimiento y sonido.
