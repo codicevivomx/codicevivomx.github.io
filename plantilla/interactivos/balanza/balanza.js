@@ -170,6 +170,7 @@ function distPara(tam) {
 // el botón «¿Por qué…?» cerrado: a 360 px, en Guíame, queda en la orilla y el marco del kit no lo cuenta; tapaba la piedra (25 dic)
 const PORQUE = ".cv-porque:not(.abierto)";
 let espacioPlatillo = null, reacomodar = false;
+const ESPACIO_BRAZOS = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.03)); ESPACIO_BRAZOS.position.set(0.085, 0.112, 0.012);      // no se dibuja: solo mide de la orilla de las escalas al fiel
 function poseVista(n) {
   // «Ver todo» del kit: la balanza y las muestras de la mesa caben en la franja libre (la portada conserva su toma fija)
   if (n === "completa" && CAM && CAPTURA !== "portada" && tocables.length && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // con la lectura de cerca el lienzo está oculto (mide 0)
@@ -178,6 +179,8 @@ function poseVista(n) {
     const p = CAM.verTodo({ objetos: [...tocables, ...Object.values(objetos), espacioPlatillo], dir: VISTAS.completa.d, evitar: ["#b-laminilla", "#aviso", PORQUE] }); if (p) return p; }
   if (n === "ajuste" && CAM && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // lo más cerca en que caben los dos, en la franja libre
     const p = CAM.verTodo({ objetos: [partes.balanza_tornillo_cero, partes.balanza_fiel], dir: VISTAS.ajuste.d, margen: 0.84, evitar: ["#aviso"] }); if (p) return p; }
+  if (n === "brazos" && camara.aspect < 1 && CAM && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // en el cel, los tres brazos y el fiel de orilla a orilla, también con la tarjeta de Guíame
+    const p = CAM.verTodo({ objetos: [ESPACIO_BRAZOS], dir: VISTAS.brazos.d, margen: 0.94, evitar: ["#aviso"] }); if (p) return p; }
   const v = VISTAS[n], t = new THREE.Vector3(...v.t);
   return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(camara.aspect < 1 && v.cel || v.tam)), t };
 }
@@ -567,67 +570,70 @@ function fiel(ms, t, s) {
 
 // ---------------------------------------------------------------- los tres brazos dibujados (lectura de cerca)
 const CAMPO_EL = $("campo"), cg = CAMPO_EL.getContext("2d");
-const FILAS = [["mover_100", "100 g"], ["mover_500", "500 g"], ["mover_10", "10 g"]];   // de atrás hacia el frente
+const FILAS = ["mover_100", "mover_500", "mover_10"];   // de atrás hacia el frente
 const tinta = "#0d1015", metal = "#dde3ec", metalOsc = "#b3bdca", coral = "#d9694f";   // grises fríos de la interfaz 1.0; el coral es la pesa de 10 g
+// px: px del lienzo por px de CSS; ningún texto baja de 12 px en pantalla (regla 3)
 // g: contexto · W, H en px · v: { jinete_500, jinete_100, jinete_10, ang } · devuelve la geometría (para los toques)
-function dibujarBrazos(g, W, H, v, { suma = false, lupa = true } = {}) {
+function dibujarBrazos(g, W, H, v, { suma = false, lupa = true, px = 1 } = {}) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
   const x0 = W * 0.09, x1 = W * 0.8, alto = H * (lupa ? 0.115 : 0.15), u = W / 640;
+  const letra = (/** @type {number} */ peso, /** @type {number} */ t, min = 12) => { g.font = `${peso} ${Math.round(Math.max(t * u, min * px))}px system-ui, sans-serif`; };
+  const orilla = Math.max(14 * u, 12 * px);      // el brazo sobresale lo que mide media cifra: «100» cabe entero
   const geo = { x0, x1, filas: [] };
   g.textAlign = "center"; g.textBaseline = "middle";
-  FILAS.forEach(([c, nombre], i) => {
+  FILAS.forEach((c, i) => {
     const p = PESAS[c], y = H * (lupa ? 0.12 : 0.16) + i * H * (lupa ? 0.215 : 0.27), val = v[p.v];
     geo.filas.push({ c, y0: y - alto * 0.9, y1: y + alto * 1.1 });
     g.fillStyle = metal; g.strokeStyle = tinta; g.lineWidth = 1.2 * u;
-    g.beginPath(); g.roundRect(x0 - 14 * u, y - alto / 2, x1 - x0 + 28 * u, alto, 5 * u); g.fill(); g.stroke();
+    g.beginPath(); g.roundRect(x0 - orilla, y - alto / 2, x1 - x0 + 2 * orilla, alto, 5 * u); g.fill(); g.stroke();
     const n = p.muesca ? p.max / p.paso : 100;    // divisiones
-    g.strokeStyle = tinta; g.fillStyle = tinta; g.font = `600 ${Math.round(11 * u)}px system-ui, sans-serif`;
+    g.strokeStyle = tinta; g.fillStyle = tinta; letra(600, 11);
     for (let k = 0; k <= n; k++) {
       const x = x0 + (x1 - x0) * k / n, largo = p.muesca ? 0.5 : k % 10 === 0 ? 0.5 : k % 5 === 0 ? 0.36 : 0.22;
       g.lineWidth = (p.muesca || k % 10 === 0 ? 1.4 : 0.8) * u;
       g.beginPath(); g.moveTo(x, y + alto / 2); g.lineTo(x, y + alto / 2 - alto * largo); g.stroke();
-      if (p.muesca || k % 10 === 0) g.fillText(String(p.muesca ? k * p.paso : k / 10), x, y - alto * 0.2);
+      if (p.muesca || k % 10 === 0) g.fillText(String(p.muesca ? k * p.paso : k / 10), x, y - alto * 0.18);
       if (p.muesca) { g.fillStyle = metalOsc; g.beginPath(); g.moveTo(x - 4 * u, y - alto / 2); g.lineTo(x, y - alto / 2 + 5 * u); g.lineTo(x + 4 * u, y - alto / 2); g.fill(); g.fillStyle = tinta; }
     }
-    g.textAlign = "left"; g.fillText(nombre.replace(" g", "") === "10" ? "g" : "g", x1 + 20 * u, y - alto * 0.2); g.textAlign = "center";
+    if (!suma) { g.textAlign = "left"; g.fillText("g", x1 + orilla + 4 * px, y - alto * 0.18); g.textAlign = "center"; }
     // la pesa: abraza el brazo y su flecha señala la escala
     const x = x0 + (x1 - x0) * val / p.max, ancho = 15 * u;
     g.fillStyle = c === "mover_10" ? coral : "#8593a6"; g.strokeStyle = tinta; g.lineWidth = 1.2 * u;
     g.beginPath(); g.roundRect(x - ancho / 2, y - alto * 0.78, ancho, alto * 1.36, 3 * u); g.fill(); g.stroke();
     g.fillStyle = "#fff"; g.beginPath(); g.moveTo(x - 4.5 * u, y + alto * 0.02); g.lineTo(x + 4.5 * u, y + alto * 0.02); g.lineTo(x, y + alto * 0.42); g.closePath(); g.fill(); g.stroke();
-    if (suma) { g.fillStyle = tinta; g.font = `700 ${Math.round(13 * u)}px system-ui, sans-serif`; g.textAlign = "left"; g.fillText(p.muesca ? String(val) : val.toFixed(1), x1 + 34 * u, y + alto * 0.12); g.textAlign = "center"; }
+    if (suma) { g.fillStyle = tinta; letra(700, 13); g.textAlign = "left"; g.fillText(p.muesca ? String(val) : val.toFixed(1), x1 + orilla + 3 * px, y); g.textAlign = "center"; }
   });
   // el fiel y la marca de cero, a la derecha
-  const fx = W * 0.93, fy = H * (lupa ? 0.335 : 0.43), fh = H * 0.2;
+  const fx = W - 28 * u, aguja = Math.min(30 * u, fx - x1 - orilla - 27 * px), fy = H * (lupa ? 0.335 : 0.43), fh = H * 0.2;
   g.fillStyle = "#edf0f5"; g.strokeStyle = tinta; g.lineWidth = 1.2 * u;
   g.beginPath(); g.roundRect(fx - 4 * u, fy - fh, 22 * u, fh * 2, 4 * u); g.fill(); g.stroke();
   for (let k = -2; k <= 2; k++) { g.lineWidth = (k ? 0.8 : 2) * u; g.beginPath(); g.moveTo(fx + 4 * u, fy + k * fh * 0.36); g.lineTo(fx + (k ? 11 : 16) * u, fy + k * fh * 0.36); g.stroke(); }
-  g.font = `700 ${Math.round(11 * u)}px system-ui, sans-serif`; g.fillStyle = tinta; g.fillText("0", fx + 10 * u, fy - fh - 9 * u);
+  letra(700, 11); g.fillStyle = tinta; g.fillText("0", fx + 7 * u, fy - fh - Math.max(9 * u, 8 * px));
   const py = fy - (v.ang / TOPE) * fh * 0.72;
-  g.fillStyle = tinta; g.beginPath(); g.moveTo(fx - 30 * u, py - 5 * u); g.lineTo(fx + 3 * u, py); g.lineTo(fx - 30 * u, py + 5 * u); g.closePath(); g.fill();
+  g.fillStyle = tinta; g.beginPath(); g.moveTo(fx - aguja, py - 5 * u); g.lineTo(fx + 3 * u, py); g.lineTo(fx - aguja, py + 5 * u); g.closePath(); g.fill();
   if (suma) {
-    g.font = `700 ${Math.round(15 * u)}px system-ui, sans-serif`; g.fillStyle = tinta;
+    letra(700, 15, 14); g.fillStyle = tinta;
     const total = v.jinete_500 + v.jinete_100 + v.jinete_10;
-    g.fillText(`${v.jinete_500} + ${v.jinete_100} + ${v.jinete_10.toFixed(1)} = ${total.toFixed(1)} g`, W * 0.45, H * (lupa ? 0.71 : 0.92));
+    g.fillText(`${v.jinete_500} + ${v.jinete_100} + ${v.jinete_10.toFixed(1)} = ${total.toFixed(1)} g`, W * 0.45, H * (lupa ? 0.67 : 0.92));
   }
   if (lupa) {                                     // lupa del brazo de 10 g: ± 0.6 g alrededor de la pesa
     const ly = H * 0.87, lh = H * 0.17, lx0 = W * 0.09, lx1 = W * 0.91, c0 = limitar(v.jinete_10, 0.6, 9.4), ppg = (lx1 - lx0) / 1.2;
     geo.lupa = { y0: ly - lh / 2, y1: ly + lh / 2, ppg };
     g.save();
     g.beginPath(); g.roundRect(lx0, ly - lh / 2, lx1 - lx0, lh, 10 * u); g.fillStyle = metal; g.fill(); g.strokeStyle = tinta; g.lineWidth = 1.6 * u; g.stroke(); g.clip();
-    g.fillStyle = tinta; g.font = `700 ${Math.round(14 * u)}px system-ui, sans-serif`;
+    g.fillStyle = tinta; letra(700, 14, 14);
     for (let k = Math.ceil((c0 - 0.6) * 10); k <= Math.floor((c0 + 0.6) * 10 + 1e-9); k++) {
       const x = lx0 + (k / 10 - (c0 - 0.6)) * ppg, grande = k % 10 === 0, medio = k % 5 === 0;
       g.lineWidth = (grande ? 2.2 : 1.2) * u;
       g.beginPath(); g.moveTo(x, ly + lh / 2); g.lineTo(x, ly + lh / 2 - lh * (grande ? 0.5 : medio ? 0.38 : 0.26)); g.stroke();
-      if (grande || medio) g.fillText(grande ? String(k / 10) : (k / 10).toFixed(1), x, ly - lh * 0.22);
+      if ((grande || medio) && x > lx0 + 14 * px && x < lx1 - 14 * px) g.fillText(grande ? String(k / 10) : (k / 10).toFixed(1), x, ly - lh * 0.22);
     }
     const x = lx0 + (v.jinete_10 - (c0 - 0.6)) * ppg;
     g.fillStyle = coral; g.beginPath(); g.moveTo(x - 7 * u, ly - lh / 2); g.lineTo(x + 7 * u, ly - lh / 2); g.lineTo(x, ly - lh / 2 + 13 * u); g.closePath(); g.fill(); g.stroke();
     g.restore();
-    g.font = `600 ${Math.round(11 * u)}px system-ui, sans-serif`; g.fillStyle = "#465160"; g.textAlign = "left";
-    g.fillText("Brazo de 10 g, de cerca: cada raya es 0.1 g", lx0, ly - lh / 2 - 9 * u); g.textAlign = "center";
+    letra(600, 11); g.fillStyle = "#465160"; g.textAlign = "left";
+    g.fillText("Brazo de 10 g, de cerca: cada raya es 0.1 g", lx0, ly - lh / 2 - Math.max(9 * u, 8 * px)); g.textAlign = "center";
   }
   return geo;
 }
@@ -637,12 +643,14 @@ let geoCampo = null;
 const vigia = vigilarNegro({ nombre: "la lectura de cerca de la balanza", lienzo: () => CAMPO_EL,
   debeVerse: () => E.modo === "ocular" && CAMPO_EL.getBoundingClientRect().width > 0, detalle: () => `lado ${CAMPO_EL.width}×${CAMPO_EL.height}` });
 const vista3d = vigilarVista3d({ nombre: "la vista 3D de la balanza", lienzo: () => renderer.domElement, debeVerse: () => $("cargando").hidden });
+const nitidez = () => Math.min(devicePixelRatio || 1, 3);      // es un dibujo plano y solo se repinta si algo cambia: a la nitidez de la pantalla en los tres niveles
 function pintarCampo() {
-  const r = CAMPO_EL.getBoundingClientRect(), dpr = CAL.dprCampo();
+  const r = CAMPO_EL.getBoundingClientRect(), dpr = nitidez();
   const W = Math.round((r.width || 640) * dpr), H = Math.round((r.height || 440) * dpr);
   if (CAMPO_EL.width !== W || CAMPO_EL.height !== H) { CAMPO_EL.width = W; CAMPO_EL.height = H; }
-  geoCampo = dibujarBrazos(cg, W, H, E, { suma: E.suma });
-  geoCampo.dpr = W / (r.width || 640);
+  const px = W / (r.width || 640);
+  geoCampo = dibujarBrazos(cg, W, H, E, { suma: E.suma, px });
+  geoCampo.dpr = px;
   const s = estado();
   $("ocular-info").textContent = `Pesa de 500 g en ${E.jinete_500}; pesa de 100 g en ${E.jinete_100}; pesa de 10 g en ${E.jinete_10.toFixed(1)}. ${textoFiel(s)}.`;
 }
@@ -728,6 +736,7 @@ const REGLAS_HALLAZGO = {                        // id de la colección (balanza
 function prepararMotores() {
   PQ = crearPorQue({ pieza: "balanza", estado });
   const boton = document.querySelector(PORQUE); if (boton) new ResizeObserver(() => { reacomodar = true; cambio(); }).observe(boton);   // sale, se va o cambia de tamaño después de mover la cámara
+  for (const el of document.querySelectorAll("#pasos, .barra")) new ResizeObserver(() => { if (vistaNormal === "brazos") { reacomodar = true; cambio(); } }).observe(el);   // la tarjeta o el estado cambian de alto: las escalas vuelven a llenar el ancho
   C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden && $("pasos").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica ni el paso del Guíame
   hallar = crearHallazgos({ C, lienzo: renderer.domElement, alt: "La balanza en ese momento", reglas: REGLAS_HALLAZGO });
   T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "balanza", cambio,
@@ -1178,7 +1187,7 @@ function crearConsola() {
   document.querySelectorAll(".b-paso button").forEach((b) => b.addEventListener("click", () => pasoPesa(b.parentElement.dataset.control, +b.dataset.d)));
 }
 function sincronizarPerillas() {
-  girarPerilla(perillas.mover_10, E.jinete_10 * 72, `${E.jinete_10.toFixed(2)} g`, `Pesa de 10 gramos en ${E.jinete_10.toFixed(2)}`);
+  girarPerilla(perillas.mover_10, E.jinete_10 * 72, `${E.jinete_10.toFixed(1)} g`, `Pesa de 10 gramos en ${E.jinete_10.toFixed(1)}`);
   girarPerilla(perillas.girar_cero, E.cero / 1.5 * 135, E.cero === 0 ? "centrada" : `${E.cero > 0 ? "+" : "−"}${(Math.abs(E.cero) / G_POR_VUELTA).toFixed(1)} vueltas`, `Perilla de cero a ${(E.cero / G_POR_VUELTA).toFixed(1)} vueltas del centro`);
   $("v-500").textContent = String(E.jinete_500); $("v-100").textContent = String(E.jinete_100);
 }
@@ -1226,7 +1235,8 @@ function abrirFoto(v = true) {
   $("foto-tarjeta").hidden = !v;
   if (!v) return;
   const ls = L.resultado.lecturas_reales, l = ls[REAL.i % ls.length], c = $("foto-lectura");
-  dibujarBrazos(c.getContext("2d"), c.width, c.height, { jinete_500: l.pesas[0], jinete_100: l.pesas[1], jinete_10: l.pesas[2], ang: 0 }, { suma: true, lupa: false });
+  const px = nitidez(), ancho = c.getBoundingClientRect().width || 640; c.width = Math.round(ancho * px); c.height = Math.round(c.width * 9 / 16);
+  dibujarBrazos(c.getContext("2d"), c.width, c.height, { jinete_500: l.pesas[0], jinete_100: l.pesas[1], jinete_10: l.pesas[2], ang: 0 }, { suma: true, lupa: false, px });
   $("foto-pie").textContent = `${l.pesas[0]} g + ${l.pesas[1]} g + ${l.pesas[2]} g = ${l.lectura_g} g`;
   $("foto-nota").textContent = l.nota ? l.nota.charAt(0).toUpperCase() + l.nota.slice(1) + "." : L.resultado.lectura.como_se_lee;
   $("foto-otra").textContent = `Otra lectura (${(REAL.i % ls.length) + 1}/${ls.length})`;
@@ -1250,7 +1260,7 @@ function cuadro(t) {
     if (vertical !== camara.aspect < 1) { vertical = !vertical; acomodarMuestras(true); }   // al girar el cel cambian las casas
     if (E.modo === "normal" && !orbitado && !viaje) ponerCamara(poseVista(vistaNormal));
   }
-  if (reacomodar && E.modo === "normal" && !viaje && !gesto && !M?.sostiene()) { reacomodar = false; if (!orbitado && vistaNormal === "completa") viajar(poseVista("completa"), 350); }
+  if (reacomodar && E.modo === "normal" && !viaje && !gesto && !M?.sostiene()) { reacomodar = false; if (!orbitado && (vistaNormal === "completa" || vistaNormal === "brazos" && camara.aspect < 1)) viajar(poseVista(vistaNormal), 350); }
   if (CAM && E.modo === "normal") CAM.revisar(t);
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);

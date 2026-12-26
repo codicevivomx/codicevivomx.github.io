@@ -4,7 +4,7 @@
 //     (por defecto %TEMP%\carril-C\balanza-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ y microscopio-demo/ (por defecto plantilla/interactivos/).
 //      La página /balanza/ siempre se sirve desde el repo; lo demás, desde SITIO.
-//      SOLO=grupo[,grupo]: arranque | toques | fisica | errores | guia | lectura | conocer | prueba | visibles | tecnica | niveles | extras
+//      SOLO=grupo[,grupo]: arranque | toques | fisica | errores | guia | lectura | conocer | prueba | visibles | tecnica | niveles | brazos | maestro | extras
 // Revisa: arranque sin errores, toques reales en el 3D (pesas, perilla, muestras, platillo; la cámara no gira con el dedo
 // en un control), el fiel (equilibrio, oscilación, topes), cada error con su consecuencia y su conteo, Guíame completa con
 // el archivo de datos, la lectura de cerca con los controles alternativos del kit, Conocer, Ponte a prueba, retos y evidencia.
@@ -33,7 +33,7 @@ mkdirSync(SALIDA, { recursive: true });
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".glb": "model/gltf-binary", ".webp": "image/webp", ".json": "application/json", ".woff2": "font/woff2" };
 const srv = createServer((q, r) => {
   const u = decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html");
-  const f = u.startsWith("/balanza/") ? join(PAGINA, u.slice(9)) : /^\/(interfaz|pagina)\//.test(u) ? join(SITIO, "..", u) : u.startsWith("/contenido/") ? join(SITIO, "..", "..", u) : join(SITIO, u);   // «¿Por qué?» lee sus textos de contenido/
+  const f = u.startsWith("/balanza/") ? join(PAGINA, u.slice(9)) : /^\/(interfaz|pagina|biblioteca|interactivos)\//.test(u) ? join(SITIO, "..", u) : u.startsWith("/contenido/") ? join(SITIO, "..", "..", u) : join(SITIO, u);   // «¿Por qué?» lee sus textos de contenido/
   readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TIPOS[extname(f)] || "application/octet-stream" }); r.end(d); });
 }).listen(PUERTO);
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 900000);
@@ -472,6 +472,8 @@ if (va("lectura")) {
   anota("la lectura de cerca no tiene botones sueltos: − / +, perillas y «Pesas a cero» en «Controles alternativos»", await evalua("!!document.querySelector('#alternativos .b-pasos') && !!document.querySelector('#alternativos #consola') && !!document.querySelector('#alternativos #o-limpiar') && !document.getElementById('alternativos').open"));
   await evalua("document.getElementById('alternativos').open = true"); await w(300);
   await foto("cel-lectura-alternativos.png");
+  anota("controles alternativos: «Pesas a cero» y «Pasar el paño» caben enteros en el panel", await evalua("(() => { const p = document.querySelector('#alternativos .mandos').getBoundingClientRect(); return ['o-limpiar', 'o-pano'].every((i) => { const b = document.getElementById(i).getBoundingClientRect(); return b.height > 0 && b.top >= p.top && b.bottom <= p.bottom; }); })()"));
+  anota("controles alternativos: la pesa de 10 g se lee en décimas, como la balanza", await evalua("/^\\d+\\.\\d g$/.test(document.querySelector('#consola .perilla-valor').textContent.trim())"));
   async function perilla(c, dy, campo) {
     const q = JSON.parse(await evalua(`JSON.stringify((() => { const r = document.querySelector('#consola [data-control="${c}"] svg').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })())`));
     const antes = await E(campo);
@@ -847,6 +849,41 @@ if (va("niveles")) for (const [AN, AL, CEL] of [[360, 800, true], [433, 872, tru
   const cuadros = await evalua("new Promise((ok) => { const T = __balanza.tla(), d = T.dibujar; let k = 0; T.dibujar = (...a) => { k++; return d(...a); }; setTimeout(() => { T.dibujar = d; ok(k); }, 2000); })");
   anota(`niveles ${AN}: en reposo no se dibuja nada`, cuadros === 0, { cuadros });
   if (AN === 433) { const p = await (async () => { await vista("brazos"); return B('pantallaControl("mover_100")'); })(); await arrastrar(p.x, p.y, 60, 0); anota("niveles 433: en deluxe la pesa de 100 g se arrastra con el dedo", (await E("jinete_100")) > 40, { jinete: await E("jinete_100") }); }
+}
+
+// ---------------------------------------------------------------- 25 dic · los números de los brazos se leen en el cel, en la calidad más baja
+if (va("brazos")) for (const [AN, AL] of [[360, 800], [433, 872]].filter(([a]) => !process.env.ANCHO || process.env.ANCHO.split(",").includes(String(a)))) {
+  await abrir(AN, AL, true, "?captura=1&calidad=ligera", 3);
+  await evalua('__balanza.ponerMuestra("piedra")'); await pesas(0, 80, 3); await evalua("__balanza.abrirGuia(true)"); await w(600); await pon({ cargada: "en_mesa", lugar: 0, cero: 0 }); await evalua('__balanza.ponerMuestra("piedra")'); await w(600);
+  let k = -1; for (let i = 0; i < 20 && k < 0; i++) { await evalua(`__balanza.irPaso(${i})`); if ((await B("guia()")).id === "p10") k = i; }
+  await pesas(0, 80, 3); await quieto(); for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100); await w(600);
+  await foto(`brazos-${AN}-p10.png`);
+  const v = await evalua(`(() => { const el = document.getElementById("lienzo"), r = el.getBoundingClientRect(), ve = (p) => { const q = __balanza.pantallaDe(p); return q.x > r.left && q.x < r.right && !!document.elementFromPoint(q.x, q.y)?.closest("#lienzo"); };
+    return JSON.stringify({ paso: __balanza.guia().id, vista: __balanza.vista(), fiel: ve([0.203, 0.108, 0.02]), ancho: +((__balanza.pantallaDe([0.2065, 0.108, 0.0275]).x - __balanza.pantallaDe([-0.03, 0.1066, 0.0176]).x) / r.width).toFixed(2) }); })()`).then(JSON.parse);
+  const p = await B('pantallaControl("mover_10")');
+  anota(`brazos ${AN}: al mover la pesa de 10 g se ven la pesa y el fiel, y las escalas ocupan casi todo el ancho`, v.paso === "p10" && v.vista === "brazos" && v.fiel && v.ancho > 0.75 &&      // del 0 de las escalas a la punta del fiel (medidas del modelo)
+    (await B(`nodoEn(${p.x}, ${p.y})`)) === "balanza_jinete_10g", v);
+  await w(5000); await foto(`brazos-${AN}-p10-sin-mano.png`);
+  await pesas(0, 80, 6.4); await evalua("__balanza.irPaso(" + (k + 3) + "), __balanza.abrirOcular()"); await quieto(); await w(400);
+  // todo texto del dibujo: 12 px o más en pantalla, a la nitidez de la pantalla y sin encimarse
+  const letras = (id, repinta) => evalua(`(() => { const c = document.getElementById("${id}"), T = [], P = CanvasRenderingContext2D.prototype, f = P.fillText;
+    P.fillText = function (t, x, y) { if (this.canvas === c) { const w = this.measureText(t).width, h = parseFloat(this.font.match(/([\\d.]+)px/)[1]), a = this.textAlign === "left" ? x : x - w / 2; T.push({ t, a, b: a + w, y, h }); } return f.apply(this, arguments); };
+    ${repinta}; return new Promise((ok) => setTimeout(() => { P.fillText = f; const px = c.width / c.getBoundingClientRect().width, U = [...new Map(T.map((q) => [q.t + Math.round(q.a) + "," + Math.round(q.y), q])).values()], choca = [];
+      U.forEach((q, i) => U.slice(i + 1).forEach((r) => { if (q.a < r.b && r.a < q.b && Math.abs(q.y - r.y) < (q.h + r.h) * 0.36) choca.push(q.t + " / " + r.t); }));
+      ok(JSON.stringify({ textos: U.length, menor: +(Math.min(...U.map((q) => q.h)) / px).toFixed(1), px: +px.toFixed(2), fuera: U.filter((q) => q.a < 0 || q.b > c.width || q.y - q.h * 0.4 < 0 || q.y + q.h * 0.4 > c.height).map((q) => q.t), choca })); }, 700)); })()`).then(JSON.parse);
+  const bien = (/** @type {any} */ x) => x.textos > 10 && x.menor >= 11.6 && x.px >= 2.9 && !x.fuera.length && !x.choca.length;
+  let x = await letras("campo", "__balanza.cambio()"); anota(`brazos ${AN}: la lectura de cerca se lee`, bien(x), x); await foto(`brazos-${AN}-lectura.png`);
+  await evalua("document.getElementById('o-suma').click()"); await w(300);
+  await pesas(500, 100, 9.9); x = await letras("campo", "__balanza.cambio()"); anota(`brazos ${AN}: con la suma y las pesas al tope también`, bien(x), x); await foto(`brazos-${AN}-suma-tope.png`);
+  await pesas(0, 80, 6.4); await quieto(); await foto(`brazos-${AN}-suma.png`);
+  x = await letras("foto-lectura", "__balanza.abrirFoto()"); anota(`brazos ${AN}: «Lectura real» se lee`, bien(x), x); await foto(`brazos-${AN}-real.png`);
+}
+if (va("maestro")) for (const [AN, AL, CEL] of [[360, 800, true], [1366, 768, false]]) {
+  await cdp("Emulation.setDeviceMetricsOverride", { width: AN, height: AL, deviceScaleFactor: CEL ? 2 : 1, mobile: CEL });
+  await cdp("Page.navigate", { url: `http://localhost:${PUERTO}/biblioteca/maestros/clase.html?pieza=balanza` }); await w(3500);
+  const m = JSON.parse(await evalua("JSON.stringify({ titulo: document.getElementById('f-titulo').textContent, ancho: document.documentElement.scrollWidth, alto: document.documentElement.scrollHeight })"));
+  anota(`ficha del maestro a ${AN}: abre y no se sale de lado`, /balanza/i.test(m.titulo) && m.ancho <= AN, m);
+  for (let y = 0, n = 1; y < m.alto && n < 9; y += AL - 40, n++) { await evalua(`scrollTo(0, ${y})`); await w(250); await foto(`maestro-${AN}-${n}.png`); }
 }
 
 if (va("extras")) {

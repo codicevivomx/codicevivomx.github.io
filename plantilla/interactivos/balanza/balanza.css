@@ -45,7 +45,7 @@
 @media (max-aspect-ratio: 1/1) { 
   /* ocupa la zona de abajo completa, arriba de su botón y de «Volver»: antes salía por arriba y las pesas de 100 y 500 g no se alcanzaban */
   .b-lectura .alternativos[open] { position: static; }
-  .b-lectura .alternativos[open] .mandos { top: 8px; bottom: 122px; margin: 0; max-height: none; }
+  .b-lectura .alternativos[open] .mandos { top: 8px; bottom: 122px; margin: 0; max-height: none; gap: 6px; padding-top: 10px; }   /* apretado: a 360 px caben enteros «Pesas a cero» y «Pasar el paño» */
   .b-lectura .o-zona-mandos:has(.alternativos[open]) { justify-content: flex-end; }
 }
 .b-lectura .alternativos summary { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-control);
