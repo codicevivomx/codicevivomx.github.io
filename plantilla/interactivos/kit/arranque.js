@@ -35,7 +35,7 @@
       corren = cola; cola = [];
       for (var i = 0; i < corren.length; i++) {
         var c = corren[i]; if (!c.f) continue;
-        if (c.desde && t - c.desde < 2 * CUADRO - 3) { cola.push(c); continue; }          // adorno: uno sí y uno no
+        if (c.desde && t - c.desde < 2 * CUADRO - 6) { cola.push(c); continue; }          // adorno: uno sí y uno no (a 144 dos cuadros pueden sumar 27.8 ms)
         try { c.f.call(window, t); } catch (e) { truena(e); }
       }
       corren = [];
