@@ -14,7 +14,7 @@ const monta = (tema, e, cel) => `(()=>{document.body.className='';document.docum
   <div style="position:absolute;bottom:var(--s3);display:grid;gap:var(--s2);${cel ? "inset-inline:var(--s3)" : "left:var(--s5);width:calc(380px*var(--e))"}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)">\${P.boton("Leer los brazos",{clase:"sobre"})}\${P.boton("Muestra",{clase:"sobre"})}</div>\${P.boton("Pesar",{clase:"principal"})}</div></main>\`})()`;
 const zona = `(()=>{const W=innerWidth,H=innerHeight;return [{left:W*.5,right:W*.62,top:H*.2,bottom:H*.7,que:'la escala'}]})()`;
 for (const [t, ancho, alto, movil, e] of [["360", 360, 740, true, 1], ["433", 433, 872, true, 1], ["pc", 1366, 768, false, 1], ["proyector", 1920, 1080, false, 1.65]]) {
-  await A.abrir("plantilla/interfaz/index.html", { ancho, alto, movil, listo: "!!document.querySelector('.sala .guia')&&typeof ayudante==='function'" }); await A.evalua(lugar + ";0");
+  await A.abrir("plantilla/interfaz/index.html", { ancho, alto, movil, listo: "!!document.querySelector('.sala .guia')&&typeof ayudante==='function'" }); await A.evalua(lugar + ';addEventListener("resize",(e)=>e.stopImmediatePropagation(),true);0');      // el muestrario ya no está: que no reaccione a un cambio de tamaño que llegue tarde
   for (const tema of ["claro", "oscuro"]) {
     await A.evalua(monta(tema, e, movil) + ";0"); await A.w(350);
     const r = await A.evalua(`revisaLugar({protegidas:${zona},e:${e}})`); pide(`${t} ${tema}: bien puesta, pasa`, r.botones === 10 && !r.mal.length, `${r.botones} botones${r.mal.length ? " · " + r.mal.map((m) => m.join(": ")).join(" | ") : ""}`);
