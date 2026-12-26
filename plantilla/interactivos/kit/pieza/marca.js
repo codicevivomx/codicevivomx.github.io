@@ -91,7 +91,7 @@ export const conMarca = () => (/** @type {any} */ P) => {
       h += `<rect class="asa" x="${f1(x)}" y="${f1(y - b / 2)}" width="${f1(a)}" height="${f1(b)}" rx="${f1(b / 2)}"/><text class="cifra" x="${f1(c)}" y="${f1(y + 7.6 * E)}" font-size="${f1(21 * E)}">${letras}</text>`;
       if (act) {
         numero = { x, y: y - b / 2, a, b };
-        if (!toco) for (const n of [-1, 1]) { const z = y + n * (b / 2 + 12 * E + (mueve ? Math.sin(ahora / 260) * 4 : 0)); h += `<path class="flecha" stroke-width="${f1(4 * E)}" d="M${f1(c - 9 * E)} ${f1(z)}l${f1(9 * E)} ${f1(n * 9 * E)}l${f1(9 * E)} ${f1(-n * 9 * E)}"/>`; }
+        if (!toco) for (const n of [-1, 1]) { const z = y + n * (b / 2 + 12 * E + (mueve ? Math.sin(P.pulso / 260) * 4 : 0)); h += `<path class="flecha" stroke-width="${f1(4 * E)}" d="M${f1(c - 9 * E)} ${f1(z)}l${f1(9 * E)} ${f1(n * 9 * E)}l${f1(9 * E)} ${f1(-n * 9 * E)}"/>`; }
       }
     }
     if (h !== escrito) { escrito = h; svg.innerHTML = h; }

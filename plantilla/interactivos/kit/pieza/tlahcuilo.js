@@ -157,7 +157,7 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
   }
 
   return {
-    nombre: "Tlahcuilo", TLA, CAL, escena, camara, vista: { queToca, enPantalla }, evaluar(/** @type {any} */ s) { mover(s); if (VISTAS && (P.motores.Tlamatini?.vista || "") !== nombreVista) mirar(); },
+    nombre: "Tlahcuilo", TLA, CAL, escena, camara, vista: { queToca, enPantalla }, evaluar(/** @type {any} */ s, nuevo = true) { if (nuevo) mover(s); if (VISTAS && (P.motores.Tlamatini?.vista || "") !== nombreVista) mirar(); },
     alPaso() { mirar(); }, alTexto() { if (pose) mirar(); }, pedir() { sucio = true; }, /** va a otra vista: nada que tocar todavía. Si solo se reacomoda, se puede seguir tocando */ get viajando() { return !!viaje?.otra; }, get moviendo() { return !!viaje || !!LUPA?.anima; }, LUPA, get sucio() { return sucio; }, hueco,
     /** un punto del mundo, en px de la ventana */
     px(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) { const r = lienzo.getBoundingClientRect(); punto.set(x, y, z).project(camara); return [r.left + (punto.x + 1) / 2 * r.width, r.top + (1 - punto.y) / 2 * r.height]; },

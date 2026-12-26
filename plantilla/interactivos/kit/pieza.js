@@ -4,7 +4,7 @@
 //   crearPieza({ id: "mi-pieza", datos, motores: [conTlahcuilo(niveles), conMaitl(tacto), conOllin({ modulos, calibracion }), conCaquiztli(), conAmatl(), conTlamatini()] });
 //
 // Cada motor entra por su conector (kit/pieza/<motor>.js) y la pieza importa solo los que usa: una actividad de tarjetas no baja three.
-// Un conector es una función (P) => { nombre, y lo que necesite de: estado(), poner(id, v, motivo), control(c), tope(id), accion(id), evaluar(s),
+// Un conector es una función (P) => { nombre, y lo que necesite de: estado(), poner(id, v, motivo), control(c), tope(id), accion(id), evaluar(s, nuevo),
 // momento(m), pausa(si), reinicio(), abre(), urge(), paso(ms), dibujar(t), listo (promesa), revisar() }. «propio.js» de una pieza es un conector más.
 //
 // Ganchos de la página: [data-accion="<id>"] botones · [data-lectura="<id>"] textos que cambian · input[data-control="<id>"] deslizadores ·
@@ -22,6 +22,7 @@ import { compilar } from "./condicion.js";
 import { llenar } from "./pieza/datos.js";
 
 const ORDEN = ["Tlahcuilo", "Maitl", "Ollin", "Caquiztli", "Amatl", "Tlamatini", "marca", "lectura", "minijuegos", "propio"];
+const LATE_MS = 8000;      // lo que late una señal después del último toque o cambio
 
 /** @param {{ id: string, datos: any, motores?: ((P: any) => any)[] }} o */
 export function crearPieza({ id, datos, motores = [] }) {
@@ -31,7 +32,7 @@ export function crearPieza({ id, datos, motores = [] }) {
   /** @type {any[]} */ let conectores = [];
   const cada = (/** @type {string} */ que, /** @type {any[]} */ ...a) => { for (const c of conectores) c[que]?.(...a); };
   const $ = (/** @type {string} */ x) => /** @type {any} */ (document.getElementById(x));
-  let conCiclo = false, abierta = false, firma = "", pausada = false, vuelta = 0, antes = 0;
+  let conCiclo = false, abierta = false, firma = "", pausada = false, vuelta = 0, antes = 0, pulso = 0, movio = 0;
   const MOMENTOS = datos.momentos || {}, COLA = /** @type {any[]} */ ([]);
 
   const P = {
@@ -65,19 +66,23 @@ export function crearPieza({ id, datos, motores = [] }) {
     pausar() { if (pausada) return; pausada = true; cancelAnimationFrame(vuelta); cada("pausa", true); },
     seguir() { if (!pausada) return; pausada = false; antes = 0; cada("pausa", false); if (conCiclo && abierta) vuelta = requestAnimationFrame(ciclo); },
     get enPausa() { return pausada; },
+    /** el reloj de las señales que laten: 30 cuadros por segundo, y se queda quieto si nadie toca ni cambia nada (docs/estandar-instrumentos.md, «Límites para celular») */
+    get pulso() { return Math.floor(pulso / 33) * 33; },
     decir(/** @type {string} */ t) { const a = $("aviso"); if (a) a.textContent = t; },
     /** algo pudo cambiar: se relee el estado y se avisa a quien lo mira, solo si de verdad cambió o si alguien cuenta el tiempo */
     cambio(forzar = false) {
       if (!abierta || pausada) return;
       const s = P.estado(), f = Object.entries(s).map(([k, v]) => (k === "__t" ? "" : typeof v === "number" ? v.toFixed(4) : String(v))).join("|");
-      if (!forzar && f === firma && !conectores.some((c) => c.urge?.())) return;
+      const nuevo = forzar || f !== firma;
+      if (!nuevo && !conectores.some((c) => c.urge?.())) return;
+      if (nuevo) movio = performance.now();
       firma = f;
       for (const l of LECTURAS) {
         const t = llenar((l.textos.find((/** @type {any} */ x) => x.f?.(s)) || l).texto, s);
         for (const e of document.querySelectorAll(`[data-lectura="${l.id}"]`)) if (e.textContent !== t) e.textContent = t;
       }
       for (const e of /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll("input[data-control]"))) if (document.activeElement !== e) e.value = String(E[e.dataset.control || ""]);
-      cada("evaluar", s);
+      cada("evaluar", s, nuevo);
     },
     reiniciar() {
       for (const v of datos.variables || []) P.poner(v.id, v.inicial, "reinicio");
@@ -114,6 +119,7 @@ export function crearPieza({ id, datos, motores = [] }) {
   for (const c of conectores) c.conectar?.();                          // ya están todos: aquí se buscan entre sí (P.motores)
   conCiclo = conectores.some((c) => c.paso || c.dibujar) || L.guiame.some((/** @type {any} */ p) => p.cadaCuadro);
 
+  document.addEventListener("pointerdown", () => { movio = performance.now(); }, { capture: true, passive: true });
   document.addEventListener("click", proteger((/** @type {any} */ e) => {
     const b = e.target.closest?.("[data-accion]"); if (b && !b.disabled) P.hacer(b.dataset.accion);
   }, "tocar un botón"));
@@ -122,6 +128,7 @@ export function crearPieza({ id, datos, motores = [] }) {
   // el ciclo: el tiempo solo se le pasa a los motores; una actividad sin 3D ni simulación no gasta batería dibujando
   const cuadro = proteger((/** @type {number} */ t) => {
     const ms = antes ? t - antes : 0; antes = t;
+    pulso += ms * Math.min(1, Math.max(0, (LATE_MS - (performance.now() - movio)) / 1000));      // el último segundo va cada vez más lento: no se corta de golpe
     cada("paso", ms); P.cambio(); cada("dibujar", t);
   }, "dibujar");
   const ciclo = (/** @type {number} */ t) => { vuelta = requestAnimationFrame(ciclo); cuadro(t); };

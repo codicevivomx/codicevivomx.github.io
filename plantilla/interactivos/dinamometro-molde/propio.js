@@ -107,8 +107,8 @@ export default (/** @type {any} */ P) => {
   /** un punto del brazo de la pesita fina, a tantos gramos; «alto»: arriba o abajo del centro de la regla */
   const enFina = (/** @type {number} */ g, /** @type {number} */ alto) => { const n = N().balanza_jinete_10g, q = n.parent.localToWorld(new THREE.Vector3(0.035 + 0.018 * g, n.position.y + alto, n.position.z)); return px(q); };
 
-  function dibujar(/** @type {number} */ t) {
-    const v = TM().v, E = e(), late = (/** @type {number} */ a) => (quieto() ? 0 : Math.sin(t / 260) * a), vista = TM().vista, enTubo = ["escala", "colgar", "cerca", "cero"].includes(vista), z0 = TL().hueco(); let h = "";
+  function dibujar() {
+    const v = TM().v, E = e(), late = (/** @type {number} */ a) => (quieto() ? 0 : Math.sin(P.pulso / 260) * a), vista = TM().vista, enTubo = ["escala", "colgar", "cerca", "cero"].includes(vista), z0 = TL().hueco(); let h = "";
     if (enTubo) {                                                        // la escala, en grande: los números del modelo no se alcanzan a leer
       const y = (/** @type {number} */ n) => D.tubo - D.porN * n, uno = TL().px(D.x, y(0), D.radio)[1] - TL().px(D.x, y(1), D.radio)[1], paso = Math.abs(uno), letra = Math.min(22 * E, Math.max(16 * E, paso * 0.5)), de = paso < letra * 1.15 ? 5 : 1; let r = "";
       for (let n = 0; n <= 5; n += de) { const p = TL().px(D.x - D.radio, y(n), 0); if (p[1] < z0.y + 6 * E || p[1] > z0.y + z0.h - 6 * E) continue; if (p[0] < 60 * E) { h += `<rect class="numero" x="${f1(6 * E)}" y="${f1(p[1] - letra * 0.85)}" width="${f1((n ? 34 : 50) * E)}" height="${f1(letra * 1.7)}" rx="${f1(9 * E)}"/><text x="${f1((n ? 23 : 31) * E)}" y="${f1(p[1] + letra * 0.36)}" text-anchor="middle" font-size="${f1(letra)}">${n}${n === 0 ? " N" : ""}</text>`; continue; }      // muy de cerca ya no cabe afuera del tubo: se queda en la orilla
@@ -128,7 +128,7 @@ export default (/** @type {any} */ P) => {
       caja(mano, a[0] - 26 * E, a[1] - alto * 0.7, a[0] + 26 * E, a[1] + alto * 0.6); decir(mano, `${OBJ[q.que].nombre}: Enter para llevarlo ${A[q.a]}`);
       if (!TL().viajando) {
         const cx = Math.max(24 * E, Math.min(a[0], b[0]) - 46 * E), d = `M${f1(a[0])} ${f1(a[1] - alto * 0.62)}Q${f1(q.a === "gancho" ? cx : (a[0] + b[0]) / 2)} ${f1(q.a === "gancho" ? (a[1] + b[1]) / 2 : Math.min(a[1], b[1]) - 60 * E)} ${f1(b[0])} ${f1(b[1])}`;
-        if (!lleva) h += `<path class="meta-sombra" stroke-width="${f1(7 * E)}" stroke-dasharray="0.1 ${f1(13 * E)}" d="${d}"/><path class="camino" stroke-width="${f1(5 * E)}" stroke-dasharray="0.1 ${f1(13 * E)}" stroke-dashoffset="${f1(quieto() ? 0 : -t / 22 % (13 * E))}" d="${d}"/>`;
+        if (!lleva) h += `<path class="meta-sombra" stroke-width="${f1(7 * E)}" stroke-dasharray="0.1 ${f1(13 * E)}" d="${d}"/><path class="camino" stroke-width="${f1(5 * E)}" stroke-dasharray="0.1 ${f1(13 * E)}" stroke-dashoffset="${f1(quieto() ? 0 : -P.pulso / 22 % (13 * E))}" d="${d}"/>`;
         h += `<circle class="meta-sombra" cx="${f1(b[0])}" cy="${f1(b[1])}" r="${f1(r)}" stroke-width="${f1(8 * E)}"/><circle class="meta" cx="${f1(b[0])}" cy="${f1(b[1])}" r="${f1(r)}" stroke-width="${f1(4 * E)}"/>`;
       }
       if (q.a === "gancho" || !lleva) for (const id of Object.keys(OBJ)) if (lugarDe(id) === "mesa" && lleva?.que !== id) { const [cx, , cz] = OBJ[id].casa, p = TL().px(cx, 0, cz + (OBJ[id].radio || 0.0125)); h += `<text x="${f1(p[0])}" y="${f1(p[1] + 20 * E)}" text-anchor="middle" font-size="${f1(16 * E)}" stroke-width="${f1(5 * E)}">${OBJ[id].corto || OBJ[id].nombre}</text>`; }
