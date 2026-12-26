@@ -1,74 +1,75 @@
 # «La sal que ya no se ve» · la práctica que probará el molde
 
-**Elegida por Gato el 25 dic 2026. Sin construir:** espera a que D una el molde con sus dos cambios. Todo lo de aquí sale de leer fuentes y de hacer cuentas en node; nada visto en Chrome.
+**Elegida por Gato el 25 dic 2026; orden y reparto aprobados a las 21:00. Sin construir** hasta que D dé el commit (meta: 6 de enero; la práctica, 10 de enero). Todo sale de leer fuentes y de cuentas en node; nada visto en Chrome.
 
 Química 3.º · nivel impecable · lleva a Separación.
 **Pregunta:** echas sal en agua, revuelves y desaparece. ¿La balanza también deja de notarla?
 
-## El camino
-1. El vaso, el agua y el agitador ya están equilibrados, con la pesita fina en 0. Echa dos cucharaditas de sal, sin llenarlas: 4 g cada una. El brazo sube con la primera.
-2. Pone su marca: cuando ya no se vea la sal, ¿cuánto marcará?
-3. Revuelve hasta que deja de verse, y suelta. La aguja no regresa.
-4. Equilibra con la pesita fina y lee 8.0 g.
-5. **Explica con sus palabras** por qué la aguja no regresó. La pieza no lo califica.
-6. Hasta entonces sale el porqué, junto a lo que escribió: «Al revolver, la sal se separó en partes tan pequeñas que ya no se ven. Todas siguen en el vaso, por eso la balanza marca lo mismo.» Después: ¿cómo la sacas?
+## El camino (orden aprobado)
+1. **Echa la sal.** El vaso, el agua y el agitador ya están equilibrados, con la pesita fina en 0. Dos cucharaditas, sin llenarlas: 4 g cada una. El brazo sube con la primera y la sal se queda en el fondo, a la vista.
+2. **Equilibra y lee 8.0 g** con la pesita fina. La aguja empieza a moverse al pasar de 6.0.
+3. **Pone su marca:** cuando ya no se vea la sal, ¿cuánto marcará?
+4. **Revuelve** hasta que deja de verse. El paso avisa: «Mientras revuelves, el tiempo corre 15 veces más rápido.» El brazo puede temblar, porque la mano empuja.
+5. **Suelta y mira la aguja.** Se queda en el centro. Una sola rayita de diferencia (0.1 g) la movería.
+6. **Explica con sus palabras:** «¿Por qué la aguja no se movió?» Se puede saltar y no se califica.
+7. **El porqué,** junto a lo que escribió: «Al revolver, la sal se separó en partes tan pequeñas que ya no se ven. Todas siguen en el vaso, por eso la balanza marca lo mismo.» Después: ¿cómo la sacas?
 
-**Por decidir (Gato): equilibrar antes de revolver.** El brazo de esta balanza llega a su tope con solo 2 g de diferencia. Con 8 g de sal se queda arriba aunque faltara una parte, así que «no regresó» no prueba que siga toda. Si primero equilibra y lee 8.0, y luego revuelve, la aguja está en el centro y se movería con una sola rayita (0.1 g). Son los mismos pasos en otro orden, y se mide antes y después.
+**No decir la respuesta antes:** hasta el paso 7, nada puede decir que la sal sigue ahí, que pesa igual o que no se pierde: títulos, avisos, menú, cuaderno ni textos para lector de pantalla. La prueba automática lo revisará paso por paso.
 
-## Los datos
-| Dato | Valor | De dónde sale |
+## Datos con fuente
+| Dato | Valor | Fuente |
 |---|---|---|
-| La masa no cambia al disolver | 10 g de sal en 200 g de agua dan 210 g | [Physics-Chemistry-Class](https://physics-chemistry-class.com/chemistry/conservation-of-mass-on-dissolving.html). Con balanza en clase: [TERC, Inquiry Project](https://inquiryproject.terc.edu/curriculum/curriculum5/1_water/inv_05/index.html). La ley: [OpenStax, Chemistry 2e, 1.2](https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter) |
-| ¿Se disuelven 8 g en 50 mL? | Sí. Caben unos 17.9 g a 20 °C; 8 g es el 45 % | 35.89 g por cada 100 g de agua: [Aus-e-Tute](https://ausetute.com.au/solcurve.html) |
-| Cucharadita de 5 mL, rasa | Unos 6 g; una cucharada, 18 g | Datos del USDA en [NutritionValue](https://www.nutritionvalue.org/Salt%2C_table_nutritional_value.html). La [OMS](https://www.who.int/es/news-room/fact-sheets/detail/sodium-reduction) dice que 5 g es poco menos de una cucharadita |
-| `cucharadita_g` | 4 g: dos tercios de una rasa | Es dato de la pieza. Dos rasas serían 12 g |
-| Tiempo en disolverse | Unos 80 s revolviendo; unos 160 s sin revolver | Ollin, con la mesa de Separación. A 15 veces, unos 5 s, y se avisa. Tiempo de modelo: «verificar» |
-| Agua que se evapora | 0.02 g en ese rato: no llega a una rayita | Ollin. El tiempo rápido se apaga al disolverse la sal |
-| Vaso de 250 mL | 97.4 g, para empezar en 160.0 g exactos | Supuesto: «verificar» con uno real |
+| La masa no cambia al disolver | 10 g de sal en 200 g de agua dan 210 g | [Physics-Chemistry-Class](https://physics-chemistry-class.com/chemistry/conservation-of-mass-on-dissolving.html); con balanza en clase, [TERC](https://inquiryproject.terc.edu/curriculum/curriculum5/1_water/inv_05/index.html); la ley, [OpenStax 1.2](https://openstax.org/books/chemistry-2e/pages/1-2-phases-and-classification-of-matter) |
+| ¿Caben 8 g en 50 mL? | Sí: caben unos 17.9 g a 20 °C | 35.89 g por 100 g de agua: [Aus-e-Tute](https://ausetute.com.au/solcurve.html) |
+| Cucharadita de 5 mL, rasa | Unos 6 g; una cucharada, 18 g | USDA en [NutritionValue](https://www.nutritionvalue.org/Salt%2C_table_nutritional_value.html); la [OMS](https://www.who.int/es/news-room/fact-sheets/detail/sodium-reduction) da algo parecido |
+| Cuándo resbala la sal | Al ladearla de 25 a 32° | 32°: [SeaSalt](https://seasalt.com/about-salt); 24.8° en grano cúbico: [patente US 8770500](https://patents.google.com/patent/US8770500B2/en) |
+| Sal en agua quieta | Tarda varias horas en disolverse | 20 g en 900 mL sin agitar: [patente US 12637370](https://patents.google.com/patent/US12637370B2/en) |
 
-La cuchara que dibuja Separación es de 2.8 mL: rasa lleva 3.4 g. Para que sea una cucharadita de 5 mL, su radio pasa de 11 a 13.4 mm.
+## Supuestos (sin fuente; no se le muestran al alumno)
+| Dato | Valor | Por qué ese |
+|---|---|---|
+| Peso del vaso de 250 mL | 97.4 g | Ningún fabricante consultado lo publica. Por sus medidas (68 × 90 mm, pared de 1.5 a 2 mm) saldrían de 83 a 103 g. Con 97.4 todo empieza en 160.0 g |
+| Tiempo en disolverse, revolviendo | Unos 80 s; a 15 veces, unos 5 s | Es lo que da Ollin. No encontré una medición con estas cantidades |
+| Qué tan rápido cae la sal | 4 g en 1.3 s muy ladeada; en 3.3 s a medio ladear | Son los números de Separación. El ángulo sí tiene fuente; el caudal no |
+| Gramos por cucharadita | 4 g, dos tercios de una rasa | Se eligió para llegar a 8 g. Es dato de la pieza (`cucharadita_g`) |
 
-**Sin confirmar, no se le muestra al alumno:** estudios de la RSC y de la UNAM sobre cuántos alumnos creen que la masa baja. Sus páginas no se dejaron leer.
+La cuchara que dibuja Separación es de 2.8 mL. Para que sea una cucharadita de 5 mL, su radio pasa de 11 a 13.4 mm.
+
+**Sin confirmar, no se usa:** estudios de la RSC y de la UNAM sobre cuántos alumnos creen que la masa baja. Sus páginas no se dejaron leer.
+
+## Falla que hay que corregir en Ollin antes de construir
+Con el nuevo orden, la sal espera en el agua mientras el alumno equilibra. En Ollin se disuelve casi sola: de 8 g quedan 2.4 a los 30 s y 0.9 al minuto. **No quedaría nada que revolver, y no es cierto:** en agua quieta tarda horas. Por difusión, en un minuto se irían unos 0.4 g (cuenta propia).
+La causa: revolver solo duplica la velocidad. Hacen falta dos valores, agua quieta y revuelta. Es del motor: se le pasó a D, sin cambiar lo que hoy hace Separación.
 
 ## El agitador: cuenta desde el principio y no sale
-- Es de vidrio, de 6 mm por 20 cm: unos **12.6 g**. Pesa más que la sal.
-- Si se mete solo para revolver, la balanza marca 20.6 g. Si se saca después de equilibrar, baja 12.6 g.
-- Al sacarlo se lleva una película y una gota: hasta 0.1 g, una rayita. Como nunca sale, **no se pierde ninguna gota**.
-- Mientras la mano lo mueve también empuja el vaso. **La lectura vale solo después de soltarlo** y con la aguja quieta. El brazo puede temblar mientras tanto.
+- Es de vidrio, de 6 mm por 20 cm: unos **12.6 g** (por sus medidas). Pesa más que la sal.
+- Si se sacara después de equilibrar, la balanza bajaría 12.6 g y se perdería hasta 0.1 g en gotas. Como nunca sale, **no se pierde ninguna gota**.
+- La lectura vale solo con el agitador suelto y la aguja quieta.
 - Recargado en el vaso, no debe tocar la balanza ni la mesa.
 
-## No decir la respuesta antes
-Hasta que el alumno explique, nada puede decir que la sal sigue ahí, que pesa igual o que no se pierde: títulos, avisos, menú, cuaderno ni textos para lector de pantalla. La prueba automática revisará esas palabras paso por paso.
-Lo que escribe se queda en su cuaderno, en su dispositivo. No se manda a ningún lado ni se le pide su nombre.
-
-## Qué le falta al molde
-1. **Llevar cosas a su lugar.** Hoy: `propio.js` de la copia (lugares, tomar, soltar, regresar, teclado).
-2. **Equilibrar la balanza.** Hoy: `propio.js` (tres pesitas, cuál toca mover, su dibujo).
-3. **Echar.** Una cucharita que carga gramos, cae grano por grano y suma masa a la balanza conforme cae.
-4. **Revolver.** Separación ya lo resolvió.
-5. **Escribir con sus palabras.** El molde solo tiene marca y opciones.
-6. **La sal y la balanza juntas en Ollin.** Separación ya las une en su mesa y las cuentas de arriba salieron de ahí; falta conectarlas en el molde.
-
-**Reparto que propone D (25 dic; falta el sí de Gato):** D sube al molde 1, 2, 5 y 6, porque las usarían varias piezas. G escribe 3 y 4 en `propio.js`, para medir la fábrica; si salen bien, D las pasa al molde. D empieza después de las piezas, los límites y la aguja de cerca.
-
-**La aguja y su tope:** el círculo con la aguja real sirve para el fiel, pero solo distingue dentro de ±2 g. Mientras cae la sal, la aguja estará casi siempre arriba. Con 8 g en el platillo, empieza a moverse cuando la pesita fina pasa de 6.0; de ahí se afina de poco en poco hasta 8.0. Falta verlo en Chrome.
-
-## Receta de echar y revolver (acordada con C el 25 dic)
+## Receta de echar y revolver (la escribe G; acordada con C)
 Sale de Separación (`399e6746`), que se queda como está. C la revisa cuando exista.
 
 **Revolver**
-- El dedo lleva la varilla: avanza lo que avanza el dedo, y Ollin recibe esa misma velocidad, con tope de 12 rad/s. Más rápido disuelve antes: 129 s a media vuelta por segundo, 81 s a dos vueltas (node). Con el botón, 12 rad/s durante 1.6 s.
-- El ángulo se guarda y avanza con el tiempo de cada cuadro. La punta pasa suave de 8 mm (quieta) a 12 mm (girando). **No se copia de Separación:** ahí el dibujo gira a otra velocidad que Ollin y la varilla brinca al empezar y al parar; C lo anotó en su lista.
+- El dedo lleva la varilla de verdad: avanza lo que avanza el dedo, y Ollin recibe esa misma velocidad, con tope de 12 rad/s. Con el botón, 12 rad/s durante 1.6 s.
+- El ángulo se guarda y avanza con el tiempo de cada cuadro. La punta pasa suave de 8 mm (quieta) a 12 mm (girando). **No se copian las dos fallas que halló C:** el dibujo giraba a otra velocidad que Ollin, y la varilla brincaba al empezar y al parar.
 - Si el dedo se detiene 250 ms, deja de revolver.
-- El tiempo va a 15 veces solo mientras revuelve y quede sal; luego regresa a 1. Se dice en el paso.
+- El tiempo va a 15 veces solo mientras revuelve y quede sal; luego regresa a 1. En ese rato se evaporan 0.02 g de agua: no llega a una rayita.
 
 **Echar**
-- Se copia el gesto: llevar la cucharadita, ladearla y que salga según la inclinación.
-- No se copian las cuentas: cada gramo pasa por Ollin.
-- Solo se ladea sobre la boca del vaso, y solo hay dos cucharaditas. Así nada cae fuera y nadie se pasa; la sal disuelta ya no se podría recoger.
-- El caudal no tiene fuente: «verificar».
+- Llevar la cucharadita, ladearla y que salga según la inclinación. Cada gramo pasa por Ollin.
+- Solo se ladea sobre la boca del vaso y solo hay dos. Así nada cae fuera y nadie se pasa.
+
+## Quién hace qué (aprobado por Gato)
+- **D, al molde:** llevar cosas a su lugar, equilibrar la balanza, y la sal con la balanza en Ollin.
+- **E, al molde:** escribir con sus palabras. Se guarda solo en ese aparato, sin nombre, y no se envía.
+- **G, en la pieza:** echar y revolver.
 
 ## Registro de la fábrica
-| Etapa | Tiempo | Líneas propias de la pieza | Subió al kit |
-|---|---|---|---|
-| Fuentes, cuentas y esta hoja | 4 min | 0 | 0 |
+| Etapa | Tiempo | Líneas propias de la pieza |
+|---|---|---|
+| Fuentes, cuentas y primera hoja | 4 min | 0 |
+| Acuerdo con C y D | 2 min | 0 |
+| Datos por verificar y nuevo orden | 3 min | 0 |
+
+**Qué le faltó al molde hasta ahora:** llevar, equilibrar, echar, revolver, escribir con sus palabras, y la sal con la balanza en Ollin. Al motor: disolver distinto en agua quieta y revuelta.

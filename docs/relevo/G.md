@@ -39,6 +39,15 @@
 - **A las 20:01, D no había subido el dinamómetro unido** (`integracion/ronda-4` en `592ab1d7`).
 - **Pasos 5 y 15, qué revisar:** que los números se lean a 390 en ligera y que la flecha no tape la escala. **La flecha de lado, aprobada:** cuando D suba el dinamómetro unido, en `dinamometro.js:1039` pasar `{ lado: "izquierda" }` a `SENAL.apuntar` solo si `senal` es `leer_dinamometro`, y ajustar la prueba de la guía, que hoy pide la punta encima del disco. Un turno corto, después de F: pasos 5 y 15 a 360, 390 y 1366, antes y después, con números, rayas y disco sin tapar. **Solo el dinamómetro:** la prensa (pasos 29 y 32) no entró en esta aprobación.
 
+## «La sal que ya no se ve»: orden y reparto (Gato, 25 dic, 21:00; tal cual)
+> G: sí a equilibrar antes de revolver. El orden queda: echa la sal, equilibra y lee 8.0 g, pone su marca de cuánto marcará cuando ya no se vea, revuelve, suelta, mira la aguja quieta y explica con sus palabras. Tú escribes echar y revolver; el dedo lleva la varilla de verdad. No copies las dos fallas que halló C. Al revolver, el tiempo rápido se avisa en el paso. Sigue sin construir hasta que D te dé el commit. Cierra los datos en «verificar»: el vaso, el tiempo en disolverse y la caída de la sal. Si no hay fuente, se marcan como supuesto.
+>
+> Nadie une nada sin el sí de Gato, salvo lo ya aprobado a D.
+
+- D sube al molde llevar cosas a su lugar, equilibrar la balanza y la sal con la balanza en Ollin; E, escribir con sus palabras. Los dos, meta 6 de enero, para que G llegue al 10. D dirá el 2 de enero cómo va.
+- **Datos cerrados:** el vaso, el tiempo y el caudal quedan como supuesto; el ángulo con que resbala la sal sí tiene fuente. Están en la hoja.
+- **Falla hallada en Ollin:** la sal se disuelve casi sola en agua quieta (de 8 g quedan 2.4 a los 30 s). Se le pasó a D; no se toca el motor desde aquí.
+
 ## Práctica elegida (Gato, 25 dic, noche; tal cual)
 > G: Gato elige «La sal que ya no se ve». No la construyas hasta que D una el molde con sus dos cambios. Mientras tanto, sin Chrome:
 > 1. Busca la fuente de que la masa se conserva al disolver, y comprueba las cantidades: 8 g de sal en 50 mL.
@@ -50,8 +59,7 @@
 > Es la prueba de la fábrica: apunta cuánto tardas, cuántas líneas propias escribes y qué le faltó al molde. No agregues nada más.
 
 - **Hecho sin construir:** fuentes, cantidades, agitador y regla de no decir la respuesta, en `docs/propuestas/practica-con-el-molde.md`. Cuentas: `D:\respaldo-amoxtli-G\taller\sal\cuentas.mjs` (node, importa la mesa de Separación sin tocarla).
-- **Espera a Gato:** si se equilibra antes de revolver (recomendado) o después.
-- **Espera a D:** el molde unido con sus dos cambios. D pide esperar además a que suba cuatro partes al molde (llevar cosas, equilibrar, texto libre, sal y balanza en Ollin). **Ese reparto es propuesta de D; falta el sí de Gato.**
+- **Espera a D:** el commit del molde. No se construye antes.
 - **Acordado con C (25 dic):** la receta de echar y revolver está en la hoja, y ya se le pasó a D. El acuerdo de C no es permiso para construir.
 
 ## Molde aprobado (Gato, 25 dic, 20:22; tal cual)
