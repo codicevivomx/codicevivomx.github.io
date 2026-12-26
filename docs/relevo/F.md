@@ -315,3 +315,15 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Visto, sin tocar:** en la portada 3D el vidrio de la probeta casi no se ve y el aro naranja parece flotar. Ya estaba así en la demo entregada (`606bace7`). Gato aprobó esa portada tal cual, así que él decide.
 - **Detenido:** la orilla de sombra, «el texto manda», cuidado, peligro y error, «Luz del salón prendida» y `revisaLuz`. Llegan con la `luz.css` que rehace el chat de diseño sobre la 1.2.1, cuando Gato elija la orilla.
 - **Siguiente:** 1) con el sí de Gato, el clip de Flama; 2) con la nueva `luz.css`, completar la 1.3.0 y avisar el commit a C y E.
+
+## 26 dic 2026, 02:45: interfaz 1.3.0 completa, con la orilla media
+
+- **Vigente en `diseno/muestra`: `9a8c5a6c`** (incluye el botón a 360, `6ee2d334`). C y E ya tienen el commit. **No se mete en ninguna pieza antes de abrir la fábrica** (orden de Gato).
+- **Qué trae:** `luz.css` (se enlaza aparte, después de `ayudante.css`), `luz.js` y `pruebas/revisar-luz.js`; aro de «logrado» con un filo verde hondo en claro; ícono de error (eslabón roto); «Luz del salón prendida» en Ajustes. Ayudante al 90 % en claro y 78 % en oscuro.
+- **Lo que se cambió sobre la hoja de la guía:** en proyector la orilla pide 1.55 px por la escala y no 1.5, porque con 1.5 el navegador la dejaba en 2 px en una pantalla densa; el aro de «logrado» en claro se resolvió en `ayudante.css` (la hoja nueva ya no lo traía); el botón claro ya no se mancha al pasar el ratón; el girador de carga no se adelgaza.
+- **Medido con densidad real:** orilla de 1.33 px a 360, 1.43 px a 433 y 2.5 px en proyector denso; 2 px en uno de 1920 × 1080. Letra mínima 5.9 a 1; 3.0 con la luz del salón prendida (simulada). `probar-lugar` y `probar-contraste` (118 pares) pasan. Se vieron completas 21 de 25 capturas; las 4 de celular con densidad simulada quedaron sin ver (se vieron las de densidad real). `probar-interfaz` se está repitiendo con el código final.
+- **Ojo, para todos:** el probador compartido solo simula la densidad y Chrome recorta los bordes a puntos enteros: en sus capturas de celular una orilla de 1.5 px sale de 1. En un aparato sale completa.
+- **Capturas:** `Documents/amoxtli-reunion/muestra-video/interfaz-1.3.0/`.
+- **No se cumple todavía:** los clips de probeta, célula y canal siguen estirados 2.26 veces; los botones dentro de hojas no llevan borde de luz; `.desliza.ahora` sigue azul en lo oscuro.
+- **Sin probar:** celular de verdad, Safari, proyector y salón reales.
+- **Siguiente:** nada nuevo. Esperan a Gato: la portada de Flama en su celular y el vidrio de la probeta en la portada 3D.
