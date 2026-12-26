@@ -4,14 +4,17 @@
 1. Demo (F): pasa primero en la fila de Chrome. 2. Fábrica, meta 10 ene, límite 17 ene. **C: conecta Tlahcuilo a la balanza.** 3. Nada de piezas ni ideas nuevas hasta terminar.
 «Listo» es: visto en Chrome, sin nada escondido trabajando y jugado por Gato. Decir siempre qué falta y qué no se probó. Esto reemplaza la espera de Tlahcuilo a la probeta aprobada, solo para la balanza.
 
-| Qué | Rama y carpeta | Estado (17:55) |
+| Qué | Rama y carpeta | Estado (25 dic, 19:40) |
 |---|---|---|
-| Balanza con Tlahcuilo | `conectar/balanza-tlahcuilo` = `712d7600` (sale de `ae8b7a1a`), carpeta `biblioteca-C-bal` | **Escrita y subida, SIN VER en Chrome.** Tres paquetes de 70, 74 y 81 KB (`modelos/balanza/fuentes/armar-paquetes.mjs`). eslint, tipos, manifiesto y motores, en verde. Falta: `SOLO=niveles node plantilla/modelos/balanza/fuentes/captura-balanza.mjs <carpeta>` con turno, ver las capturas a 360, 433, 1366 y 1920, y luego toques, errores y guía |
-| Pinza de madera, paso 5 del mechero | `conectar/mechero-separacion-manos` = `399e6746`, carpeta `biblioteca-C-sep` | En la fila (`captura-mechero-tmp.mjs`): compara cinco lados por donde entra el brazo para que no pase por la flama. Al elegir: quitar `window.__Ql` de `practicas.js`, borrar el guion temporal, repetir `SOLO=posturas,tubo,guia2` y avisar a D |
+| Balanza con Tlahcuilo | `conectar/balanza-tlahcuilo` = `d954d1a6` (sale de `ae8b7a1a`), carpeta `biblioteca-C-bal` | **Vista solo a 433** (`3e314877`, 19:12): los tres niveles entran sin recargar, la pesada no se pierde y en reposo no se dibuja nada. **Corriendo:** `SOLO=niveles,tecnica ANCHO=360,390,1366,1920`. Falta después: toques, errores y guía completa, y avisar a D con el commit bueno |
+| Pinza de madera, paso 5 del mechero | `conectar/mechero-separacion-manos` = `399e6746`, carpeta `biblioteca-C-sep` | **Cerrado, sin cambio.** Comparadas cinco entradas del brazo a 360: la de hoy es la que se ve sostener la pinza; la mano queda a 9.8 cm o más de la flama. D la une después de sus cuatro piezas y se la enseña a Gato |
 | Flama con «Volver» | `prototipos/C-flama` | Espera a que D suba el suyo |
 
 - `interactivos/balanza/balanza.glb` ya no lo usa la página. No se borró: hace falta el permiso de Gato.
 - **Hallazgo:** el Guíame del crisol dice «el aire tiembla… espera a que deje de temblar», y en calidad ligera ese temblor no se dibuja (viene de antes). En deluxe se dejó prendido, sin ver.
+- **Error de la pieza, desde el 16 dic (está en `ae8b7a1a`):** al llegar a la altura del fiel, la cámara se regresaba sola a «Brazos», porque `guiaDelPaso` no pasaba `pide`. Corregido en `fd975452`, **sin ver en Chrome**. La prueba lo escondía con sus reintentos; ahora falla si se regresa.
+- **Números borrosos en ligera:** no hacer un arreglo propio. A ya lo tiene en Tlahcuilo 1.6.0 (`motores/reposo-nitido`, `0eefc638`). Cuando D lo una en ronda-4, agregar `reposoNitido: true` en `crearPintor` (balanza.js), volver a armar y verlo a 360 y 433.
+- **La sal casi no se ve** sobre el fondo blanco en ligera y en alta (viene de antes). Es aspecto: no cambiarla sin permiso de Gato.
 
 ## Encargo anterior: la fábrica lista, de una (24 dic, 12:30)
 Textos: `C:\Users\Gato\Documents\amoxtli-reunion\FABRICA.md` (manda en el orden), `ENCARGO-TARDE.md`, `PERSONAJES.md` y `JUGABILIDAD.md` (sin tareas para C). Reglas: `C:\Users\Gato\Documents\CLAUDE.md` (cambiaron la 7, la 14 y la 15: el tlacuache y la brasa no van en ninguna pieza).
