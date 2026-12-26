@@ -50,7 +50,7 @@ export function crearDetalle({ id, d, renderer, escena, TLA, sol }) {
     pinta() {
       if (!z || falla) return;
       if (renderer.getContext().isContextLost()) { revisado = ""; return; }
-      const H = renderer.domElement.clientHeight, auto = renderer.autoClear, alfa = renderer.getClearAlpha(), habia = renderer.getScissorTest(), lado = 2 * z.r; let regresa = () => {};
+      const H = renderer.domElement.clientHeight, auto = renderer.autoClear, alfa = renderer.getClearAlpha(), habia = renderer.getScissorTest(), destino = renderer.getRenderTarget(), lado = 2 * z.r; let regresa = () => {};
       renderer.getViewport(vista); renderer.getScissor(corte); renderer.getClearColor(color); solAntes.copy(uSolVista.value);
       try {
         renderer.setViewport(z.x - z.r, H - z.y - z.r, lado, lado); renderer.setScissor(z.x - z.r, H - z.y - z.r, lado, lado); renderer.setScissorTest(true);
@@ -59,7 +59,7 @@ export function crearDetalle({ id, d, renderer, escena, TLA, sol }) {
         TLA.pintarZona(cam, Math.max(1, Math.round(lado * renderer.getPixelRatio())));
         if (revisado !== TLA.nivel) { if (hayAlgo()) revisado = TLA.nivel; else throw new Error(`el detalle «${id}» salió vacío`); }
       } catch (err) { falla = true; reportar(err, "dibujar de cerca"); } finally {
-        regresa(); renderer.autoClear = auto; renderer.setClearColor(color, alfa); renderer.setViewport(vista); renderer.setScissor(corte); renderer.setScissorTest(habia); uSolVista.value.copy(solAntes);
+        regresa(); renderer.setRenderTarget(destino); renderer.autoClear = auto; renderer.setClearColor(color, alfa); renderer.setViewport(vista); renderer.setScissor(corte); renderer.setScissorTest(habia); uSolVista.value.copy(solAntes);
       }
     },
   };
