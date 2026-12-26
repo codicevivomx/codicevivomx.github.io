@@ -10,7 +10,7 @@
 
 | Rama | Commit | Carpeta | Estado |
 |---|---|---|---|
-| `piezas/probeta-mide` | `f71ead25` | `node_modules/.wt-mide` | **D la une ahora a ronda-4. No tocarla hasta que avise que terminó** |
+| `piezas/probeta-mide` | `f71ead25` | `node_modules/.wt-mide` | Ya en ronda-4 (`6cddc3f6`). Lo nuevo va en rama desde ronda-4 |
 | `conectar/ph` | este relevo | la principal | El pH ya está en ronda-4 (`75441e86`) |
 | `conectar/termometro` | `c54ae605` | `.wt-termometro` | Ya en ronda-4 (`cffff2b3`) |
 | `motores/escribe` | `eec95bdb` | `.wt-escribe` | Ya en ronda-4 (`b6c25b66`); ninguna pieza la usa |
@@ -21,8 +21,8 @@
 
 ## Terminado y a medias
 
-- **Probeta nueva.** Gato dijo que sí el 26 dic: sustituye a la vieja en el catálogo, y la piedra se queda pegada al dedo. Siguiente paso: cuando D dé su commit, revisar que ronda-4 traiga `f71ead25` y que el catálogo abra la nueva.
-- **Pendiente, sin corregir:** el atajo del maestro a «Pon 37» (`?desde=vierte_37`) deja sin pirita ni oro el último paso: dice 8 y 2 mL y los tubos solo tienen agua. Empezar en `practica.js` y en `al_empezar` de los pasos (`probeta-modelo.json`). Hacerlo sobre ronda-4, después de la unión.
+- **Probeta nueva.** Gato dijo que sí el 26 dic: sustituye a la vieja en el catálogo, y la piedra se queda pegada al dedo. D ya la unió (`6cddc3f6`) y dice que pasa a 360 y 433. Siguiente paso: ninguno; falta verla ya unida en PC, proyector y celular real.
+- **Pendiente, sin corregir:** el atajo del maestro a «Pon 37» (`?desde=vierte_37`) deja sin pirita ni oro el último paso: dice 8 y 2 mL y los tubos solo tienen agua. Empezar en `practica.js` y en `al_empezar` de los pasos (`probeta-modelo.json`). Hacerlo en rama nueva desde ronda-4, cuando Gato lo pida.
 - **pH y termómetro:** el código está unido. Gato no los ha jugado. Siguiente paso, después de abrir la fábrica: `npm run revisar:lectura`; D contó 162 avisos del pH y 85 del termómetro. Corregirlos en rama nueva desde ronda-4.
 - **Del 4 al 10 de enero, sonidos.** A pone los seis calculados en su rama. Yo reviso los diez cambios de la probeta antes de que D los una: `docs/propuestas/sonidos-cambios-por-dueno.md`, en `motores/caquiztli-objetos`.
 - **Después de abrir la fábrica, cuaderno** (`kit/cuaderno.js` y `.css`):
@@ -34,7 +34,7 @@
 
 - Probeta `f71ead25`: `probar-probeta-modelo.mjs` y `probar-mide.mjs` en verde a 360, 433, 1366 y 1920, en Chrome de esta PC. Miré una selección de fotos.
 - pH y termómetro: Guíame completo a 1366 y respuesta al dedo bajo 100 ms (25 dic). D midió 0 dibujos en reposo.
-- **Sin ver:** celular real, Safari, el sonido del agua, la probeta ya unida en ronda-4 y `escribe.js` en Chrome por mí.
+- **Sin ver:** celular real, Safari, el sonido del agua, la probeta ya unida en ronda-4 (la vio D) y `escribe.js` en Chrome por mí.
 
 ## Decisiones vigentes de Gato
 
