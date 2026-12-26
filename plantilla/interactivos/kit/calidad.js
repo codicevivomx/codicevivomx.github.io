@@ -113,9 +113,10 @@ export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location
     return !!Q.antesDeBajar?.(razon) || bajar(razon);
   }
   // Cambiar de nivel cambia el tamaño del lienzo, y eso lo borra. Las piezas llaman cuadro() después de pintar: hecho ahí mismo, ese
-  // cuadro salía vacío (el salto que vio Gato en su celular; lo midió C el 24 dic). Se aplica entre un cuadro y el siguiente, que ya
-  // pinta con el tamaño nuevo. Con requestAnimationFrame no basta: si la pieza pidió antes su cuadro, llegaría otra vez tarde.
-  const entreCuadros = (/** @type {() => void} */ f) => { setTimeout(f, 0); };
+  // cuadro salía vacío (el salto que vio Gato en su celular; lo midió C el 24 dic). Se aplica al empezar el
+  // cuadro siguiente, antes de que la pieza pinte: así se borra y se pinta en el mismo (kit/arranque.js, «antes»). Entre cuadros no
+  // basta: en una pantalla de 144 el siguiente puede ser uno de los que se saltan, y saldría vacío.
+  const entreCuadros = (/** @type {() => void} */ f) => { const R = globalThis.__ritmo; if (R?.antes) R.antes(f); else setTimeout(f, 0); };
   // Un cuadro dibujado de verdad (no los del ciclo en reposo). Lo que cuesta se mide hasta el siguiente cuadro de la página, no hasta el
   // siguiente dibujo: una aguja que cambia 10 veces por segundo no es un equipo lento.
   function cuadro(t = performance.now()) {
