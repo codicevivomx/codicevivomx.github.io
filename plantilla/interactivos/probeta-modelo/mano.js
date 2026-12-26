@@ -46,6 +46,11 @@ export const conMano = () => (/** @type {any} */ P) => {
   liga.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key], m = v().marca; if (s && m) { e.preventDefault(); toco = true; CT().poner(m, Math.round(P.E[m]) + s); } else if (m && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toco = false; P.motores.Tlamatini.marcar(P.E[m]); hilos[V().tubos().length - 1].focus(); } });
   arrastra(ojo, { toma() { enOjo = true; CT().tomar("ojos"); }, mueve(_x, dy) { CT().empujar("ojos", -dy / V().pxOjo()); }, suelta() { enOjo = false; CT().soltar("ojos"); if (Math.abs(P.E.ojos) < 3) P.poner("ojos", 0); } });      // cerca basta: encaja
   ojo.addEventListener("keydown", (e) => { const s = { ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (s) { e.preventDefault(); CT().poner("ojos", Math.abs(P.E.ojos + 2 * s) < 1.5 ? 0 : P.E.ojos + 2 * s); } });
+  // el vaso se inclina jalándolo hacia abajo o hacia la probeta; el gotero suelta gotas con el dedo encima y saca agua si se baja
+  const vaso = P.$("vaso"), gotero = P.$("gotero"), VI = () => P.motores.vierte;
+  arrastra(vaso, { mueve(dx, dy) { VI().inclina(dy - dx); }, suelta() { VI().derecho(); } });
+  arrastra(gotero, { toma() { VI().apreta(); }, mueve(_x, dy) { VI().mueve(dy / V().k); }, suelta() { VI().suelta(); } });
+  for (const el of [vaso, gotero]) el.addEventListener("keydown", (e) => { const s = { ArrowUp: 0.5, ArrowRight: 0.5, PageUp: 5, ArrowDown: -0.5, ArrowLeft: -0.5, PageDown: -5 }[e.key]; if (s) { e.preventDefault(); VI().da(s); } });
   arrastra(P.$("agua"), { toca: tocar });
 
   return {
@@ -56,6 +61,7 @@ export const conMano = () => (/** @type {any} */ P) => {
         const t = T[i], ver = !!t && !!p.jala?.includes(t.id) || !!t && p.marca === "liga_" + t.id; if (el.hidden === ver) el.hidden = !ver; if (!ver) return;
         const [x, y] = D.px(t.x, t.c.y); coloca(el, x, y, Math.max(p.marca ? 90 : 110, Math.min(3.4, T.length > 1 ? 3.7 : 9) * D.k), (t.c.arriba_cm - t.c.abajo_cm) * D.k + 50); el.setAttribute("aria-valuenow", String(Math.round((t.c.y - 6.6) / 18.15 * 100))); const n = `Altura de ${nombre[t.id]}`; if (el.getAttribute("aria-label") !== n) el.setAttribute("aria-label", n);
       });
+      for (const el of [vaso, gotero]) { const ver = p.sirve === el.id; if (el.hidden === ver) el.hidden = !ver; if (ver) { const q = VI().agarre(D.px, D.k); coloca(el, q.x, q.y, q.w, q.h); el.setAttribute("aria-valuenow", String(Math.round(P.E.agua))); } }
       const m = p.marca, tl = T.find((t) => m === "liga_" + t.id); if (liga.hidden === !!tl) liga.hidden = !tl;
       if (tl) { const a = D.px(tl.x, 80 * CM_POR_ML)[1], b = D.px(tl.x, 45 * CM_POR_ML)[1], [x] = D.px(tl.x, 60 * CM_POR_ML); coloca(liga, x + 36 * e, (a + b) / 2, 2 * R_FUERA * D.k + 90 * e, b - a + 58 * e); liga.setAttribute("aria-valuenow", String(Math.round(P.E[m]))); }      // todo el tubo sirve: basta tocar a la altura que se cree
       if (ojo.hidden === !!p.ojo) ojo.hidden = !p.ojo;

@@ -17,7 +17,7 @@ const CRISTALES_GLSL = `const vec4 CP[${n}] = vec4[${n}](${CRISTALES.map((c) => 
 const mat3 CM[${n}] = mat3[${n}](${CRISTALES.map((c) => `mat3(${filas(c).flat().map(f)})`)});`;
 
 /** el número con que cada figura llega al dibujo */
-export const FIGURA = { piedra: 1, tornillo: 2, pirita: 3, oro: 4 };
+export const FIGURA = { nada: 0, piedra: 1, tornillo: 2, pirita: 3, oro: 4 };
 
 const forma = /* glsl */`
 float hilo(vec3 p, float desde) { return max(length(p.xz) - .022, desde - p.y); }

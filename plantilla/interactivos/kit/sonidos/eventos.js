@@ -154,6 +154,7 @@ export const EVENTOS = {
   "probeta-modelo/solido.resbala": "vidrio · golpe suave",
   "probeta-modelo/vidrio.toca": "vidrio · golpe suave",
   "probeta-modelo/gota.cae": "agua · gotear",
+  "probeta-modelo/agua.vierte": "agua · verter",
   // pH (C)
   "ph/gotero.asienta": "vidrio · golpe suave",
   "ph/gota.cae": "agua · gotear",

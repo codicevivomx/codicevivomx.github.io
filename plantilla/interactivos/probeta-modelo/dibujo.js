@@ -7,7 +7,7 @@ import { crearAguaRecipiente, crearOla } from "../kit/agua-recipiente.js";
 import { FIGURA, figuras } from "./figuras.js";
 import NIVELES from "./niveles.json" with { type: "json" };
 
-const RECIPIENTE = { radio_cm: 1.29, pared_cm: 0.17, boca_cm: 22.4, pico_cm: 0.8 };
+const RECIPIENTE = { radio_cm: 1.29, pared_cm: 0.17, boca_cm: 22.4, pico_cm: 0.8, menisco_cm: [0.28, 0.26] };      // el menisco del agua en vidrio limpio: unos 3 mm, y se pierde en 2.7 mm (el largo capilar)
 export const CM_POR_ML = 1 / (Math.PI * RECIPIENTE.radio_cm ** 2), R_FUERA = RECIPIENTE.radio_cm + RECIPIENTE.pared_cm;
 const SEPARA = 3.95, OJO_CM = 70, ALTO0 = 24.75;
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v)), f1 = (/** @type {number} */ v) => v.toFixed(1);
@@ -27,7 +27,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
 
   // ---- dónde queda cada cosa: el hueco libre entre los textos, y de ahí la cámara
   function medir() {
-    W = innerWidth; H = innerHeight; const ancha = W >= 900, d = P.$("dice").getBoundingClientRect(), b = ["sigue", "sigue2"].map(P.$).filter((x) => !x.hidden).map((x) => x.getBoundingClientRect().top), f = P.$("ficha0").hidden ? 0 : P.$("ficha0").offsetHeight + 10;
+    W = innerWidth; H = innerHeight; const ancha = W >= 900, d = P.$("dice").getBoundingClientRect(), b = [...P.$("botones").children].filter((x) => !x.hidden).map((x) => x.getBoundingClientRect().top), f = P.$("ficha0").hidden ? 0 : P.$("ficha0").offsetHeight + 10;
     hueco = ancha ? { ox: W * 0.595, oy: 0, arriba: 12, abajo: H - 12 - f } : { ox: W / 2, oy: 0, arriba: d.bottom - 10, abajo: Math.min(H - 14, ...b.map((x) => x - 10)) - f }; hueco.oy = (hueco.arriba + hueco.abajo) / 2; P.$("espera").style.bottom = H - hueco.abajo + 8 + "px"; despierta();      // «Preparando el agua» va arriba de los botones y las fichas
   }
   function ajustar() {
@@ -37,6 +37,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   }
   function meta(T, v) {
     const al = hueco.abajo - hueco.arriba, ancho = W >= 900 ? W * 0.55 : W, dos = T.length > 1, junto = dos && v.cerca, marca = dos && !junto && ligaDe(T[1].id) !== null, cabe = marca ? (W - hueco.ox - 72 * e()) / 3.45 : 1e3;
+    if (v.mira) { const [a, b] = v.mira; return { x: v.sirve === "vaso" ? 1.7 : 0.3, k: Math.min(al / (b - a), ancho / (v.sirve === "vaso" ? 11.4 : 5.4)), y: (a + b) / 2 }; }      // el paso dice de qué altura a qué altura se ve
     // de lejos cabe todo: desde lo más bajo que ya está metido hasta la punta de lo que cuelga
     const cuelgan = T.filter((t) => !t.c.dentro), techo = dos ? ALTO0 + Math.max(...(cuelgan.length ? cuelgan : T).map((t) => t.c.arriba_cm)) + 0.7 : 27, piso = dos ? Math.min(7.2, Math.min(...T.map((t) => t.c.con.agua_mL)) * CM_POR_ML - 2.2, ...T.filter((t) => t.c.dentro).map((t) => t.c.y + t.c.abajo_cm - 0.5)) : 7.2;
     const lejos = { k: Math.min(al / (techo - piso), ancho / (dos ? 8.4 : 5.4), cabe), y: (techo + piso) / 2 }, cerca = junto ? { k: Math.min(al / 11.6, ancho / 7.9), y: 10.05 } : { k: Math.min(al / 9.4, ancho / (dos ? 7.9 : 6.2), cabe), y: 11.1 };
@@ -66,7 +67,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
     const nivel = (id) => O().COSAS[id].mL * CM_POR_ML;
     for (const b of burbujas) { b.espera -= dt; if (b.espera > 0) { b.y = O().COSAS[b.id].y + b.dy; continue; } b.a += dt * 14; b.y += dt * (9 + 90 * b.r); b.x += Math.cos(b.a) * 0.006; }      // más despacio que en el agua real, para que se alcancen a ver
     burbujas = burbujas.filter((b) => (b.espera > 0 || b.y < nivel(b.id) - b.r) && T.some((t) => t.id === b.id));
-    for (const g of gotas) { g.vy -= 981 * 0.35 * dt; g.x += g.vx * dt; g.y += g.vy * dt; if (Math.abs(g.x) > 1.22) { g.x = Math.sign(g.x) * 1.22; g.vx = 0; g.vy = Math.min(g.vy, 0) * 0.5; } if (g.vy < 0 && g.y < nivel(g.id)) { g.fin = true; if (g.r > 0.07) P.momento({ que: "gota_cae", donde: g.id, fuerza: 0.12 }); } }
+    for (const g of gotas) { g.vy -= 981 * 0.35 * dt; g.x += g.vx * dt; g.y += g.vy * dt; if (Math.abs(g.x) > 1.22) { g.x = Math.sign(g.x) * 1.22; g.vx = 0; g.vy = Math.min(g.vy, 0) * 0.5; } if (g.vy < 0 && g.y < nivel(g.id)) { g.fin = true; if (g.mL) P.poner("agua", P.E.agua + g.mL); if (g.r > 0.07) P.momento({ que: "gota_cae", donde: g.id, fuerza: 0.12 }); } }
     gotas = gotas.filter((g) => !g.fin && T.some((t) => t.id === g.id));
   }
 
@@ -85,7 +86,7 @@ export const conDibujo = () => (/** @type {any} */ P) => {
     for (const t of T) {
       const liga = ligaDe(t.id);
       for (let m = 2; m <= 100; m++) { const y = m * CM_POR_ML; if (!dentro(y) || (m % 10 === 0 && !(dentro(y - 0.3) && dentro(y + 0.3)))) continue; if (m % 10 === 0) d10 += arco(t, y, -1.12, 0.02); else if (m % 5 === 0) d5 += arco(t, y, -1.12, -0.3); else d1 += arco(t, y, -1.12, -0.58); }
-      for (let m = 10; m <= 100; m += 10) { const y = m * CM_POR_ML; if (!dentro(y - 0.3) || !dentro(y + 0.3)) continue; const p = px(t.x + 0.14, y, 1.4); cifras += `<text x="${f1(p[0])}" y="${f1(p[1] + k * 0.23)}" font-size="${f1(k * 0.63)}" stroke-width="${f1(k * (liga !== null && Math.abs(liga - m) < 2 ? 0.15 : 0.07))}"${m === 100 ? ` textLength="${f1(k * 0.98)}" lengthAdjust="spacingAndGlyphs"` : ""}>${m}</text>`; }
+      for (let m = 10; m <= 100; m += 10) { const y = m * CM_POR_ML; if (!dentro(y - 0.3) || !dentro(y + 0.3)) continue; const p = px(t.x + (v.sirve === "gotero" ? 0.4 : 0.14), y, 1.4), alta = Math.max(k * 0.63, 17 * E); cifras += `<text x="${f1(p[0])}" y="${f1(p[1] + alta * 0.365)}" font-size="${f1(alta)}" stroke-width="${f1(k * (liga !== null && Math.abs(liga - m) < 2 ? 0.15 : 0.07))}"${m === 100 ? ` textLength="${f1(alta * 1.555)}" lengthAdjust="spacingAndGlyphs"` : ""}>${m}</text>`; }
     }
     const queda = !agua ? 0 : app.dataset.agua !== "lista" ? 1 : quieto() ? 0 : 1 - (ahora - listoEn) / 600;      // el boceto se va mientras el agua entra
     h = (queda > 0 ? `<g opacity="${queda.toFixed(2)}">${T.map(boceto).join("")}</g>` : "") + `<path class="raya" stroke-width="${f1(k * 0.036)}" d="${d1}"/><path class="raya" stroke-width="${f1(k * 0.044)}" d="${d5}"/><path class="raya" stroke-width="${f1(k * 0.056)}" d="${d10}"/>`;
@@ -111,11 +112,12 @@ export const conDibujo = () => (/** @type {any} */ P) => {
       if (v.flecha && (v.flecha === t.id || (P.E.escena === "oro" && t.id === "t4" && O().COSAS.t3.sumergido > 0.99)) && t.c.sumergido === 0) { const p = px(t.x - R_FUERA, t.c.y + t.c.abajo_cm), x = Math.max(24 * E, p[0] - 26 * E), y = p[1] - 20 * E; h += `<path class="flecha" stroke-width="${f1(5 * E)}" d="M${f1(x)} ${f1(y - 34 * E)}v${f1(34 * E)}m${f1(-11 * E)} ${f1(-11 * E)}l${f1(11 * E)} ${f1(11 * E)}l${f1(11 * E)} ${f1(-11 * E)}"/>`; }
       if (v.elige) { const p = px(t.x, nivel + 0.62), y = p[1] - 26 * E; h += `<path class="flecha" stroke-width="${f1(4.5 * E)}" d="M${f1(p[0] - 10 * E)} ${f1(y)}l${f1(10 * E)} ${f1(10 * E)}l${f1(10 * E)} ${f1(-10 * E)}"/>`; }
     });
+    h += P.motores.vierte?.pinta(px, k) || "";
     h += cifras;                                                          // las cifras van encima de la liga: nunca se borran
     if (v.ojo) {                                                          // el ojo del alumno: baja con el dedo y la línea de su mirada se va poniendo al ras
       const t = T[0], c = px(t.x, t.c.mL * CM_POR_ML), o = ojoEn(t), ras = Math.abs(P.E.ojos) < 0.6, r = 25 * E;
       h += `<path class="mira${ras ? " ras" : ""}" stroke-width="${f1(3 * E)}" ${ras ? "" : `stroke-dasharray="${f1(2)} ${f1(8 * E)}"`} d="M${f1(o.x - r)} ${f1(o.y)}L${f1(c[0])} ${f1(c[1])}"/><circle class="ojo${ras ? " ras" : ""}" cx="${f1(o.x)}" cy="${f1(o.y)}" r="${f1(r)}"/><g transform="translate(${f1(o.x)} ${f1(o.y)}) scale(${f1(1.25 * E)})"><path class="parpado" d="M-11 0C-6-7 6-7 11 0C6 7-6 7-11 0Z"/><circle class="pupila" cx="-3" r="3.6"/></g>`;
-      if (!ras) { const s = Math.sign(P.E.ojos), y = o.y + s * (r + 10 * E); h += `<path class="flecha azul" stroke-width="${f1(4 * E)}" d="M${f1(o.x - 9 * E)} ${f1(y)}l${f1(9 * E)} ${f1(s * 9 * E)}l${f1(9 * E)} ${f1(-s * 9 * E)}"/>`; }
+      if (!ras && v.ojo !== "callado") { const s = Math.sign(P.E.ojos), y = o.y + s * (r + 10 * E); h += `<path class="flecha azul" stroke-width="${f1(4 * E)}" d="M${f1(o.x - 9 * E)} ${f1(y)}l${f1(9 * E)} ${f1(s * 9 * E)}l${f1(9 * E)} ${f1(-s * 9 * E)}"/>`; }
     }
     for (const g of gotas) { const t = T.find((q) => q.id === g.id), p = px(t.x + g.x, g.y, 0.6); h += `<circle class="gota" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(g.r * k)}"/>`; }
     marcas.innerHTML = h;
@@ -129,6 +131,10 @@ export const conDibujo = () => (/** @type {any} */ P) => {
   addEventListener("resize", ajustar); document.fonts?.ready.then(() => medir());
   const yo = {
     nombre: "Tlahcuilo", Q, medir() { fichas(tubos(), paso()); medir(); }, momento, despierta, tubos, px, mLen, ojoEn, pxOjo: () => PX_OJO * e(), get k() { return k; }, get cam() { return cam; }, get hueco() { return hueco; }, get dibujando() { return sucio; }, get aguaLista() { return !!agua?.listo; },
+    /** una gota que cae de verdad: al llegar, el agua sube lo que ella trae */
+    gotea(id, x, y, mL) { gotas.push({ id, x, y, vx: 0, vy: 0, r: 0.13, mL }); despierta(); },
+    /** el agua que está cayendo mece la superficie y mete burbujas. f: qué tan fuerte cae */
+    agita(id, f, dt) { ola(id).golpe((Math.random() - 0.5) * 9 * f * dt * 14, (Math.random() - 0.5) * 6 * f * dt * 14, -2.2 * f * dt * 14); if (Math.random() < f * dt * 26 && burbujas.length < 16) { const n = P.E.agua * CM_POR_ML, a = Math.random() * 6.28, r = 0.75 * Math.random(); burbujas.push({ id, a, x: Math.cos(a) * r, z: Math.sin(a) * r, dy: 0, y: n - Math.min(n * 0.8, 0.5 + 1.9 * f * Math.random()), r: 0.035 + 0.05 * Math.random() ** 2, espera: 0 }); } },
     entra() { desdePaso = performance.now(); despierta(); }, tiembla(id) { tiembla[id] = performance.now(); despierta(); }, reinicio() { burbujas = []; gotas = []; for (const id of Object.keys(olas)) delete olas[id]; cam = null; },
     abre() { ajustar(); abierto = true; },
     dibujar(ahora) {

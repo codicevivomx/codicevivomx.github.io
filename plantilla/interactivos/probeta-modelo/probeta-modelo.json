@@ -75,6 +75,30 @@
       "min": -12,
       "max": 30,
       "inicial": 0
+    },
+    {
+      "id": "hilo_t5",
+      "nombre": "Sin uso: en la probeta donde se vierte no cuelga nada",
+      "unidad": "cm",
+      "min": 6.6,
+      "max": 25.15,
+      "inicial": 24.75
+    },
+    {
+      "id": "agua",
+      "nombre": "Agua que el alumno puso en la probeta",
+      "unidad": "mL",
+      "min": 0,
+      "max": 100,
+      "inicial": 0
+    },
+    {
+      "id": "primera",
+      "nombre": "Cuánta agua había cuando dijo «ya son 37» por primera vez",
+      "unidad": "mL",
+      "min": 0,
+      "max": 100,
+      "inicial": 0
     }
   ],
   "derivadas": [
@@ -90,6 +114,11 @@
       "id": "parece",
       "formula": "nivel_t1 + ojos * 0.10904",
       "nota": "paralaje: la escala está 1.46 cm más cerca que el centro del agua y los ojos, a 70 cm; 1 mL son 0.1913 cm de altura"
+    },
+    {
+      "id": "ve",
+      "formula": "agua + ojos * 0.10904",
+      "nota": "lo que el alumno ve desde donde está su ojo; la misma paralaje de «parece»"
     }
   ],
   "escenas": {
@@ -103,6 +132,9 @@
     "oro": [
       "t3",
       "t4"
+    ],
+    "vierte": [
+      "t5"
     ]
   },
   "mesa": {
@@ -231,19 +263,40 @@
         },
         "abajo_cm": -1.16,
         "arriba_cm": 1.04
+      },
+      {
+        "id": "t5",
+        "tipo": "sumergible",
+        "figura": "nada",
+        "nombre": "el agua",
+        "volumen_mL": 0.1,
+        "con": {
+          "radio_cm": 1.29,
+          "agua_mL": 0,
+          "base_cm": 60,
+          "masa_g": 1,
+          "perfil": [
+            [0, 0],
+            [1, 0.1]
+          ]
+        },
+        "abajo_cm": -1,
+        "arriba_cm": 1
       }
     ],
     "mano": [
       { "cosa": "t1", "pon": { "base_cm": "hilo_t1 - 2" } },
       { "cosa": "t2", "pon": { "base_cm": "hilo_t2 - 2.56" } },
       { "cosa": "t3", "pon": { "base_cm": "hilo_t3 - 2" } },
-      { "cosa": "t4", "pon": { "base_cm": "hilo_t4 - 1.16" } }
+      { "cosa": "t4", "pon": { "base_cm": "hilo_t4 - 1.16" } },
+      { "cosa": "t5", "pon": { "agua_mL": "agua" } }
     ],
     "lee": {
       "nivel_t1": "t1.nivel_mL", "cubierto_t1": "t1.cubierto",
       "nivel_t2": "t2.nivel_mL", "cubierto_t2": "t2.cubierto",
       "nivel_t3": "t3.nivel_mL", "cubierto_t3": "t3.cubierto",
-      "nivel_t4": "t4.nivel_mL", "cubierto_t4": "t4.cubierto"
+      "nivel_t4": "t4.nivel_mL", "cubierto_t4": "t4.cubierto",
+      "nivel_t5": "t5.nivel_mL", "cubierto_t5": "t5.cubierto"
     }
   },
   "momentos": {
@@ -421,6 +474,196 @@
           "Oro, 40 g"
         ]
       },
+      "boton": "Ahora, mide tú",
+      "boton_2": "Terminar",
+      "boton_2_hace": "fin"
+    },
+    {
+      "id": "vierte_37",
+      "titulo": "Pon 37 mililitros de agua",
+      "texto": "Jala el vaso hacia abajo para verter. Suéltalo para parar.",
+      "al_empezar": {
+        "escena": "vierte",
+        "agua": 0,
+        "primera": 0,
+        "ojos": 26
+      },
+      "sirve": "vaso",
+      "mira": [1.2, 28.6],
+      "ojo": "callado",
+      "boton": "Ya son 37",
+      "boton_2": "De nuevo",
+      "boton_2_hace": "repite",
+      "no": [
+        {
+          "si": "agua < 0.5",
+          "texto": "La probeta está vacía. Jala el vaso hacia abajo para verter."
+        },
+        {
+          "si": "ve < 34",
+          "texto": "Todavía falta. Busca la raya del 37 entre el 30 y el 40."
+        },
+        {
+          "si": "ve > 40",
+          "texto": "Te pasaste por mucho. Toca «De nuevo» y vierte más despacio al final."
+        }
+      ]
+    },
+    {
+      "id": "mira_37",
+      "titulo": "¿Seguro? Míralo a la altura del agua",
+      "texto": "Lo estabas viendo desde arriba. Baja el ojo hasta la altura del agua.",
+      "al_empezar": {
+        "primera": "=agua"
+      },
+      "mira": [4.2, 10.2],
+      "ojo": true,
+      "se_cumple": "abs(ojos) < 0.6",
+      "reposo_ms": 1100,
+      "textos": [
+        {
+          "si": "abs(ojos) < 0.6 y abs(agua - 37) <= 0.4",
+          "titulo": "Sí: desde aquí también son 37",
+          "texto": "Mediste con los ojos a la altura del agua."
+        },
+        {
+          "si": "abs(ojos) < 0.6",
+          "titulo": "Desde aquí se ve otra cosa",
+          "texto": "El agua no cambió. Cambió desde dónde la miras."
+        }
+      ]
+    },
+    {
+      "id": "ajusta_37",
+      "titulo": "Déjala justo en 37",
+      "texto": "Lee lo más bajo de la curva. Toca el gotero para soltar gotas, o bájalo al agua para sacar.",
+      "mira": [4.2, 10.2],
+      "sirve": "gotero",
+      "boton": "Ya son 37",
+      "al_empezar": {
+        "ojos": 0
+      },
+      "no": [
+        {
+          "si": "agua > 37.4",
+          "texto": "Se pasó un poco. Baja el gotero hasta el agua para sacar."
+        },
+        {
+          "si": "agua < 35.2",
+          "texto": "Le falta agua. Deja el dedo en el gotero para soltar gotas."
+        },
+        {
+          "si": "agua < 36.6",
+          "texto": "Casi. En la orilla el agua se trepa por el vidrio: mira el centro de la curva."
+        }
+      ]
+    },
+    {
+      "id": "son_37",
+      "titulo": "Ahora sí hay 37 mililitros",
+      "texto": "La primera vez habías puesto {primera:0}. Vista desde arriba, el agua parece más alta de lo que está.",
+      "textos": [
+        {
+          "si": "abs(primera - 37) <= 0.5",
+          "titulo": "Son 37, y le atinaste a la primera",
+          "texto": "Bajaste los ojos antes de decidir. Desde arriba, el agua parece más alta de lo que está."
+        }
+      ],
+      "mira": [4.2, 10.2],
+      "boton": "Ponme a prueba",
+      "boton_2": "Terminar",
+      "boton_2_hace": "fin"
+    },
+    {
+      "id": "prueba_llave",
+      "titulo": "¿Cuánto ocupa la llave?",
+      "texto": "El agua estaba en 50. Metiste una llave y llegó a 63.",
+      "al_empezar": {
+        "escena": "vierte",
+        "agua": 63,
+        "ojos": 0
+      },
+      "mira": [8, 14.4],
+      "opciones": [
+        "63 mililitros",
+        "13 mililitros",
+        "113 mililitros"
+      ],
+      "correcta": 1,
+      "pistas": [
+        "63 es toda el agua con la llave adentro. ¿Cuánto había antes?",
+        "",
+        "La llave no se suma dos veces. ¿Cuánto subió el agua?"
+      ],
+      "bien": {
+        "titulo": "Sí: 13 mililitros",
+        "texto": "Lo que subió el agua es lo que ocupa la llave: de 50 a 63 hay 13."
+      },
+      "boton": "Siguiente"
+    },
+    {
+      "id": "prueba_monedas",
+      "titulo": "Dos monedas pesan igual. Una es de oro",
+      "texto": "Con la primera, el agua subió 1 mililitro. Con la segunda, 2. ¿Cuál puede ser la de oro?",
+      "al_empezar": {
+        "ojos": 0
+      },
+      "mira": [8, 14.4],
+      "opciones": [
+        "La que la subió 1",
+        "La que la subió 2",
+        "No se puede saber: pesan igual"
+      ],
+      "correcta": 0,
+      "pistas": [
+        "",
+        "Esa ocupa más lugar. ¿Cómo era el oro junto a la pirita?",
+        "Pesan igual, pero no ocupan lo mismo. Fíjate en el agua."
+      ],
+      "bien": {
+        "titulo": "Sí: la que ocupa menos",
+        "texto": "El oro junta más masa en menos espacio. Si pesan igual, la de oro sube menos el agua."
+      },
+      "boton": "Una más, con la mano"
+    },
+    {
+      "id": "prueba_54",
+      "titulo": "Pon 54 mililitros, ya sin ayuda",
+      "texto": "Mide como aprendiste y di cuándo ya son.",
+      "al_empezar": {
+        "escena": "vierte",
+        "agua": 0,
+        "ojos": 26
+      },
+      "sirve": "vaso",
+      "mira": [1.2, 28.6],
+      "ojo": "callado",
+      "boton": "Ya son 54",
+      "boton_2": "De nuevo",
+      "boton_2_hace": "repite",
+      "no": [
+        {
+          "si": "abs(ojos) >= 0.6",
+          "texto": "Antes de decidir: ¿desde dónde la estás viendo?"
+        },
+        {
+          "si": "agua < 53",
+          "texto": "Todavía le falta."
+        },
+        {
+          "si": "agua > 55",
+          "texto": "Te pasaste. Toca «De nuevo» y vierte más despacio al final."
+        }
+      ]
+    },
+    {
+      "id": "prueba_fin",
+      "titulo": "Ya sabes medir agua",
+      "texto": "Pusiste 54 mililitros y los leíste a la altura del agua. Así se lee cualquier probeta.",
+      "mira": [7.4, 13.4],
+      "al_empezar": {
+        "ojos": 0
+      },
       "boton": "Terminar"
     },
     {
@@ -445,7 +688,11 @@
       },
       "boton": "Guardar en mi cuaderno",
       "boton_hace": "guardar",
-      "boton_2": "Otra vez"
+      "boton_2": "Otra vez",
+      "al_empezar": {
+        "escena": "oro",
+        "ojos": 0
+      }
     }
   ],
   "tlamatini": {
@@ -592,6 +839,22 @@
         [
           "Pirita, 40 g",
           "8 mL"
+        ]
+      ]
+    },
+    {
+      "id": "mide_37",
+      "nombre": "37 mililitros justos",
+      "pista": "Mide agua con el vaso y el gotero",
+      "cuando": "primera > 0 y abs(agua - 37) <= 0.4 y abs(ojos) < 0.6",
+      "datos": [
+        [
+          "Se lee",
+          "En lo más bajo de la curva"
+        ],
+        [
+          "Los ojos",
+          "A la altura del agua"
         ]
       ]
     }
