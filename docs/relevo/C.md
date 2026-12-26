@@ -22,8 +22,8 @@ Soy el chat C de Amoxtli: balanza, sal, mechero y separación. Responder en espa
 
 ## A medias y siguiente paso
 
-1. **Sal:** Gato la ve en pantalla. Con su sí, avisar a D para unirla. Meta: 3 ene.
-2. **Mesa de la balanza** (Gato: SÍ; sin empezar). Cuando entre la balanza, en rama aparte, según `docs/propuestas/balanza-mesa/`: más grande en celular, menos pared arriba, el fondo no compite con las escalas y los pasos conservan su acercamiento. Mandar 360, 433 y PC, KB y cuadros por segundo.
+1. **Balanza y sal: ya unidas** en `integracion/ronda-4` (`6cddc3f6`). D avisó el 26 dic que fue con el sí de Gato y que sus pruebas en la PC salieron sin fallas. No hay nada que hacer ahí.
+2. **Mesa de la balanza** (Gato: SÍ; sin empezar, esperar el encargo). En rama aparte, desde ronda-4, según `docs/propuestas/balanza-mesa/`: más grande en celular, menos pared arriba, el fondo no compite con las escalas y los pasos conservan su acercamiento. Mandar 360, 433 y PC, KB y cuadros por segundo.
 3. **Números del 3D** que chocan con la línea del brazo de abajo (60, 80, 200): separarlos. Si pide Blender, solo decir qué se cambiaría y esperar.
 4. **Interfaz 1.3.0 de F** (`diseno/muestra` `9a8c5a6c`): F dice que Gato no la quiere en ninguna pieza antes de abrir la fábrica. Con ella van los botones claros y los avisos A7.
 5. **Lente en lugar de la página negra:** idea aprobada; NO empezarla antes de abrir la fábrica.
