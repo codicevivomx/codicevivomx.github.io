@@ -23,7 +23,10 @@ reflejarEnPagina();
 import { cargarDatos, leerDatos } from "../kit/datos.js";
 import { compilar } from "../kit/condicion.js";
 import { crearResaltado, llenarFicha } from "../kit/resaltado.js";
-import { crearGuiame } from "../kit/guiame.js";
+import { crearGuiame, crearTlamatini } from "../kit/guiame.js";
+import { crearCuaderno } from "../kit/cuaderno.js";
+import { crearPorQue } from "../kit/por-que.js";
+import { crearHallazgos } from "../mechero/hallazgos.js";
 import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
@@ -33,10 +36,17 @@ import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
 import { crearGiro, crearFino, crearFrotar } from "../kit/gestos.js";   // el gesto copia el movimiento real de la mano (13 dic)
 import { elegirToque } from "../kit/toques.js";
+// 24 dic: llevar las muestras, y los topes y muescas de pesas y perilla, son de Maitl; lo declarado está en tacto.json
+import { crearMano } from "../kit/maitl.js";
+import { leerTacto } from "../kit/tacto.js";
+import { crearControles, limitarVibracion, VIBRA } from "../kit/maitl-controles.js";
+import tacto from "./tacto.json" with { type: "json" };
 // al nivel del mechero (16 dic): manos holograma, el mismo límite de calor y el aire que tiembla sobre lo caliente
 import { crearManos } from "../manos/manos.js";
 import { CALOR, TIBIO } from "../mechero/quemador.js";
 import { crearTemblor } from "../mechero/fisica.js";
+// 24 dic: el fiel y el crisol que se enfría son de Ollin (mesa.js); aquí solo se dice qué hay en el platillo y dónde están las pesas
+import { crearMesa } from "./mesa.js";
 // estándar §14: contorno por pieza (cuerpo 1.1 mm, piezas 0.8 mm, las de menos de 2 cm 0.6 mm)
 const _caja = new THREE.Box3(), _tam = new THREE.Vector3();
 function grosorDe(o, propios) {
@@ -56,9 +66,11 @@ const datosPrevios = cargarDatos("balanza.json");
 
 // ---------------------------------------------------------------- medidas del modelo (balanza.json → movimientos)
 const X0 = 0.035, LARGO = 0.18;          // m: donde empieza cada escala (local del brazo) y cuánto mide
-const GRADOS_POR_G = 0.65, TOPE = 1.3;   // el fiel: grados por gramo de desequilibrio y tope (± 1.3°)
+const TOPE = 1.3;                        // el fiel llega hasta ± 1.3°, igual que en Ollin (calibracion-mecanica.json): para dibujarlo
+const CERCA_G = 0.05;                    // las pesas ya están donde van, aunque el fiel siga llegando a la raya
 const BRAZO_PLATILLO = 0.075;            // m: del filo central al soporte del platillo
 const G_POR_VUELTA = 0.3;                // la perilla de cero: 1 vuelta = 1 mm = 0.3 g
+const CEDE = 2 * Math.PI / 180;          // lo que se dobla la perilla contra su tope, como en el mechero
 const LUGAR = -0.36;                     // m: su lugar de guardado, al fondo de la mesa
 const PESAS = {
   mover_500: { nodo: "balanza_jinete_500g", v: "jinete_500", max: 500, paso: 100, muesca: true },
@@ -69,7 +81,7 @@ const PESAS = {
 const E = {
   jinete_500: 0, jinete_100: 0, jinete_10: 0, cero: 0, cargada: "en_mesa", muestra: "ninguna", recipiente: false,
   platillo_limpio: true, cero_al_cargar: 0, respondio: false, respuesta: 0, errores_de_cuidado: 0, agarrado: "nada",
-  fiel_quieto: true, ang: 0, vel: 0, encaje: true, lugar: 0, mancha_fuerte: false,
+  fiel_quieto: true, raya: true, ang: 0, golpe: 0, encaje: true, lugar: 0, mancha_fuerte: false,
   modo: "normal", conocer: false, suma: false,
   // técnica real (16 dic): el crisol se enfría solo (°C; 600 de ejemplo, verificar) desde que alguien lo toca, lo pone o empieza
   // su práctica; pulsos y banderas de los errores nuevos (los evalúa el kit con balanza.json)
@@ -87,7 +99,7 @@ function estado() {
     carga: masa_muestra + (E.recipiente ? RECIPIENTE.masa_g : 0), cargada: E.cargada, muestra: E.muestra, masa_muestra,
     recipiente: E.recipiente, requiere_recipiente: !!m?.requiere_recipiente, caliente: !!m?.caliente && E.crisol_c >= CALOR.aviso,
     crisol_c: E.crisol_c, crisol_frio: E.crisol_c < CALOR.aviso, toco_caliente: E.toco_caliente, a_la_altura: aLaAltura(), orden_mal: E.orden_mal, recargado: E.recargado,
-    platillo_limpio: E.platillo_limpio, cero_al_cargar: E.cero_al_cargar, fiel_quieto: E.fiel_quieto, agarrado: E.agarrado,
+    platillo_limpio: E.platillo_limpio, cero_al_cargar: E.cero_al_cargar, fiel_quieto: E.fiel_quieto, en_cero: E.raya && E.fiel_quieto, agarrado: E.agarrado,
     respondio: E.respondio, respuesta: E.respuesta, errores_de_cuidado: E.errores_de_cuidado, de_cerca: E.modo === "ocular",
   };
   return L ? L.derivar(s) : s;
@@ -148,13 +160,15 @@ function distPara(tam) {
   const vfov = THREE.MathUtils.degToRad(camara.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * camara.aspect);
   return tam / Math.sin(Math.min(vfov, hfov) / 2) * (camara.aspect < 1 ? 0.72 : 1.04);
 }
-let espacioPlatillo = null;
+// el botón «¿Por qué…?» cerrado: a 360 px, en Guíame, queda en la orilla y el marco del kit no lo cuenta; tapaba la piedra (25 dic)
+const PORQUE = ".cv-porque:not(.abierto)";
+let espacioPlatillo = null, reacomodar = false;
 function poseVista(n) {
   // «Ver todo» del kit: la balanza y las muestras de la mesa caben en la franja libre (la portada conserva su toma fija)
   if (n === "completa" && CAM && CAPTURA !== "portada" && tocables.length && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // con la lectura de cerca el lienzo está oculto (mide 0)
     // también cabe lo que se pone en el platillo: el espacio de la muestra más alta (la botella de 1 L, 254 mm)
     if (!espacioPlatillo) { espacioPlatillo = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.26, 0.17), new THREE.MeshBasicMaterial({ visible: false })); espacioPlatillo.position.y = 0.13; espacioPlatillo.raycast = () => {}; partes.balanza_platillo.add(espacioPlatillo); }
-    const p = CAM.verTodo({ objetos: [...tocables, ...Object.values(objetos), espacioPlatillo], dir: VISTAS.completa.d, evitar: ["#b-laminilla", "#aviso"] }); if (p) return p; }
+    const p = CAM.verTodo({ objetos: [...tocables, ...Object.values(objetos), espacioPlatillo], dir: VISTAS.completa.d, evitar: ["#b-laminilla", "#aviso", PORQUE] }); if (p) return p; }
   if (n === "ajuste" && CAM && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // lo más cerca en que caben los dos, en la franja libre
     const p = CAM.verTodo({ objetos: [partes.balanza_tornillo_cero, partes.balanza_fiel], dir: VISTAS.ajuste.d, margen: 0.84, evitar: ["#aviso"] }); if (p) return p; }
   const v = VISTAS[n], t = new THREE.Vector3(...v.t);
@@ -225,9 +239,10 @@ function prepararModelo(escenaGltf) {
   // las muestras sobre la mesa, al frente
   for (const [id, f] of Object.entries(FORMAS)) {
     if (id !== "vidrio_reloj" && !MUESTRAS[id]) continue;
-    const g = f.hacer();
-    g.userData.muestra = id;
+    const g = new THREE.Group(), base = f.hacer();
+    g.add(base); Object.assign(g.userData, base.userData, { muestra: id, base });
     g.userData.bajo = new THREE.Box3().setFromObject(g).min.y;   // se apoya por su punto más bajo (la piedra es irregular)
+    g.position.set(casaDe(id).x, -g.userData.bajo, casaDe(id).z);
     const z = new THREE.Mesh(new THREE.SphereGeometry(id === "botella_1l" ? 0.05 : 0.02, 10, 8), invisible);
     z.position.y = id === "botella_1l" ? 0.12 : 0.008;
     g.add(z);
@@ -255,7 +270,7 @@ function actualizarModelo(t) {
     n.rotation.z = fuera && E.agarrado === "nada" ? 0.1 : 0;         // suelta entre dos muescas: queda chueca
   }
   partes.balanza_tornillo_cero.position.x = BASE.balanza_tornillo_cero.p.x - (E.cero / G_POR_VUELTA) * 0.001;
-  partes.balanza_tornillo_cero.rotation.x = (E.cero / G_POR_VUELTA) * Math.PI * 2;
+  partes.balanza_tornillo_cero.rotation.x = (E.cero / G_POR_VUELTA) * Math.PI * 2 + controlesDe().estado("girar_cero").cede * CEDE;
   // lo que hay en el platillo
   raiz.updateMatrixWorld(true);
   const c = centroPlatillo(), piso = c.y;          // (tapa a piso() solo aquí) el pivote del platillo es el centro de su cara de arriba
@@ -266,13 +281,12 @@ function actualizarModelo(t) {
     mancha.position.set(c.x, piso + 0.0002, c.z);
   }
   for (const [id, g] of Object.entries(objetos)) {
-    if (arrastre?.id === id) continue;
+    const n = M?.nucleo.objeto(id); if (!n || n.estado !== "quieto") continue;   // en la mano o cayendo: la mueve Maitl
     const enPlatillo = id === "vidrio_reloj" ? E.recipiente : E.muestra === id;
     const regada = id === "sal" && enPlatillo && !E.recipiente;
     const enVidrio = enPlatillo && id !== "vidrio_reloj" && E.recipiente;
     if (g.userData.formas) { g.userData.formas.enVidrio.visible = enVidrio; g.userData.formas.plano.visible = !enVidrio; }
-    if (enPlatillo) g.position.set(c.x, piso - g.userData.bajo + (enVidrio ? objetos.vidrio_reloj.userData.fondo : 0), c.z);
-    else { const casa = camara.aspect < 1 && FORMAS[id].casaCel || FORMAS[id].casa; g.position.set(casa[0], -g.userData.bajo, casa[1]); }
+    if (enPlatillo) g.position.set(n.x, piso - g.userData.bajo + (enVidrio ? objetos.vidrio_reloj.userData.fondo : 0), n.z);   // el platillo sube y baja con el brazo (≤ 1.7 mm): lo que tiene encima, con él
     g.scale.set(regada ? 1.9 : 1, regada ? 0.35 : 1, regada ? 1.9 : 1);
   }
   if (panoAnim) {
@@ -288,7 +302,7 @@ function actualizarModelo(t) {
   // el crisol: el fondo deja de verse rojo abajo de 525 °C (punto de Draper) y el aire tiembla encima hasta que se enfría
   const cr = objetos.crisol_caliente;
   if (cr) {
-    cr.children[1].visible = E.crisol_c > 525;
+    cr.userData.base.children[1].visible = E.crisol_c > 525;
     TEMBLOR.fuente("crisol").poner({ base: cr.position.clone().setY(cr.position.y + 0.025), alto: 0.09, ancho: 0.06, fuerza: limitar((E.crisol_c - CALOR.aviso) / 300, 0, 1) * 0.8 });
   }
 }
@@ -324,6 +338,7 @@ function revisarErrores(s) {
     const pasa = !!e.f(s);
     if (pasa && !e.activo) {
       if (e.cuenta) { sesion.error(e.id); E.errores_de_cuidado++; }
+      PQ.ocurrio("error", e.id);
       if (e.id === "se_paso") { if (E.agarrado !== "nada") S.suena("fiel.tope"); }
       else { aviso(TEXTO_ERROR[e.id]?.(s) || e.consecuencia); vibrar(30); }
       if (e.id === "directo_al_platillo") { E.platillo_limpio = false; E.mancha_fuerte = true; }
@@ -336,7 +351,7 @@ function revisarErrores(s) {
 
 // ---------------------------------------------------------------- reglas (lo que la mano cambia)
 const enMesa = () => E.cargada === "en_mesa";
-function tocoAlgo() { E.respondio = false; E.fiel_quieto = false; tQuieto = performance.now(); cambio(); }   // lo que se mueve en la balanza saca al fiel de su reposo
+function tocoAlgo() { E.respondio = false; E.fiel_quieto = false; cambio(); }   // lo que se mueve en la balanza saca al fiel de su reposo
 function moverPesa(c, g, soltar = false) {
   const p = PESAS[c];
   if (!enMesa()) return;
@@ -373,21 +388,21 @@ function ponerMuestra(id) {
   if (!MUESTRAS[id]) return;
   if (!enMesa()) { aviso("Primero lleva la balanza a la mesa, tomada de la base."); return; }
   if (E.muestra === id) return;
-  E.muestra = id; E.cero_al_cargar = E.cero; E.vel += 2.5; E.orden_mal = false;
+  E.muestra = id; E.cero_al_cargar = E.cero; E.golpe += 2.5; E.orden_mal = false;
   if (id === "crisol_caliente") E.crisol_enfria = true;
   if (!E.recipiente && !MUESTRAS[id].requiere_recipiente) { /* un sólido limpio no ensucia al ponerlo */ }
-  S.suena("muestra.pone"); vibrar(12); tocoAlgo();
+  S.suena("muestra.pone"); vibrar(12); tocoAlgo(); acomodarMuestras();
 }
 function quitarMuestra() {
   if (E.muestra === "ninguna") return;
   E.muestra = "ninguna"; E.cero_al_cargar = 0; E.orden_mal = false;
   if (!E.recipiente) E.platillo_limpio = false;   // lo que estuvo en el platillo deja polvo: se limpia al terminar
-  S.suena("muestra.quita", { fuerza: 0.6 }); tocoAlgo();
+  S.suena("muestra.quita", { fuerza: 0.6 }); tocoAlgo(); acomodarMuestras();
 }
 function ponerRecipiente(v = !E.recipiente) {
   if (v === E.recipiente) return;
   if (!enMesa()) { aviso("Primero lleva la balanza a la mesa, tomada de la base."); return; }
-  E.recipiente = v; S.suena("recipiente.pone"); tocoAlgo();
+  E.recipiente = v; S.suena("recipiente.pone"); tocoAlgo(); acomodarMuestras();
 }
 // el crisol recién calentado: desde CALOR.quema no se toma con la mano (mano roja, se cuenta); desde CALOR.aviso solo avisa
 let tQuema = 0;
@@ -425,7 +440,9 @@ function empezarLlevarBase(g) {
   llevaBase = { de: en(desde), a: en(1 - desde), desde, muestras: [] }; g.base = true;
 }
 function moverLlevarBase(ev) {
-  const { de, a, muestras } = llevaBase, dx = a.x - de.x, dy = a.y - de.y, l = Math.hypot(dx, dy) || 1, l2 = l * Math.max(l, 60);
+  const { de, a, muestras } = llevaBase, dx = a.x - de.x, dy = a.y - de.y, l = Math.hypot(dx, dy) || 1;
+  // se toma de cualquier parte de la base: con el dedo ya sobre el lugar, llegó (tomada de arriba, faltaba recorrido y se regresaba)
+  const l2 = l * Math.max(60, Math.min(l, ((a.x - gesto.x0) * dx + (a.y - gesto.y0) * dy) / l));
   const k = limitar(((ev.clientX - gesto.x0) * dx + (ev.clientY - gesto.y0) * dy) / l2, 0, 1);
   E.lugar = llevaBase.desde ? 1 - k : k; E.cargada = "bien"; muestras.push([ev.timeStamp || performance.now(), ev.clientX, ev.clientY]);
   while (muestras.length > 2 && muestras.at(-1)[0] - muestras[0][0] > 90) muestras.shift();
@@ -436,13 +453,13 @@ function soltarLlevarBase(g) {
   if (!desde) {                                    // guardarla: hasta su lugar, al fondo; a medio camino regresa a la mesa
     if (!g.movio) { aviso("Para guardarla, arrástrala tomada de la base hasta su lugar, al fondo de la mesa.", 3000); return; }
     if (E.lugar < 0.88) { carga3d = { t0: performance.now(), dur: 500, de: E.lugar, a: 0 }; aviso("Llévala hasta su lugar, al fondo de la mesa, y déjala ahí.", 2600); return; }
-    E.lugar = 1; E.cargada = "guardada"; irA("guardada"); S.suena("base.asienta", { fuerza: 0.4 }); vibrar(12); cambio(); return;
+    E.lugar = 1; E.cargada = "guardada"; despejar(); irA("guardada"); S.suena("base.asienta", { fuerza: 0.4 }); vibrar(12); cambio(); return;
   }
   if (!g.movio) { aviso("Llévala tomada de la base: arrástrala hasta la mesa.", 3000); return; }
   if (E.lugar > 0.12) { carga3d = { t0: performance.now(), dur: 500, de: E.lugar, a: 1 }; E.cargada = "bien"; aviso("Llévala hasta la mesa, al frente, y bájala ahí.", 2600); return; }
   const [t0, x0, y0] = muestras[0], [t1, x1, y1] = muestras.at(-1), v = Math.hypot(x1 - x0, y1 - y0) / Math.max(16, t1 - t0);
-  E.lugar = 0; E.cargada = "en_mesa"; irA("completa"); bajada = +v.toFixed(2);
-  if (v > 0.8) { E.vel += 6; S.suena("base.golpe"); vibrar(30); aviso("Bájala despacio: el golpe hace brincar el fiel y puede desajustarla.", 3200); }
+  E.lugar = 0; E.cargada = "en_mesa"; despejar(); irA("completa"); bajada = +v.toFixed(2);
+  if (v > 0.8) { E.golpe += 6; S.suena("base.golpe"); vibrar(30); aviso("Bájala despacio: el golpe hace brincar el fiel y puede desajustarla.", 3200); }
   else { S.suena("base.asienta", { fuerza: 0.4 }); vibrar(12); }
   cambio();
 }
@@ -467,7 +484,7 @@ function cargar(bien = true) {
 function terminarCarga() {
   const c = carga3d; carga3d = null;
   E.lugar = c.a; E.cargada = c.a === 0 ? "en_mesa" : "guardada";
-  S.suena("base.asienta");
+  S.suena("base.asienta"); despejar();
   if (c.a === 0) irA("completa");
   cambio();
 }
@@ -503,28 +520,19 @@ function responder(texto) {
   return true;
 }
 
-// ---------------------------------------------------------------- el fiel: oscila y se frena (amortiguador magnético)
-let tQuieto = 0;
-function fisica(dt, t, s) {
-  if (!enMesa()) { E.ang = 0; E.vel = 0; E.fiel_quieto = false; tQuieto = t; return true; }
-  let meta = limitar(s.desequilibrio * GRADOS_POR_G, -TOPE, TOPE);
-  if (s.carga > 0 && s.caliente) meta = limitar(meta + 0.22 * Math.sin(t / 90) + 0.14 * Math.sin(t / 37), -TOPE, TOPE);   // aire caliente: tiembla
-  if (E.recargado) meta = limitar(meta + 0.5 * Math.sin(t / 70) + 0.3 * Math.sin(t / 31), -TOPE, TOPE);   // una mano recargada en la mesa: no se detiene
-  const h = Math.min(dt, 120) / 1000, n = Math.max(2, Math.ceil(h / 0.008));   // en pasos cortos: dura lo mismo en un celular lento
-  for (let i = 0; i < n; i++) {                   // resorte amortiguado: 2 o 3 oscilaciones cortas, ≈ 2 s
-    E.vel += (-70 * (E.ang - meta) - 6 * E.vel) * (h / n);
-    E.ang += E.vel * (h / n);
-  }
-  if (Math.abs(E.ang) >= TOPE) {
-    if (Math.abs(E.vel) > 1.2) { S.suena("fiel.tope", { fuerza: Math.min(1, Math.abs(E.vel) / 4) }); vibrar(8); }
-    E.ang = Math.sign(E.ang) * TOPE; E.vel = 0;
-  }
-  const quieto = Math.abs(E.vel) < 0.06 && Math.abs(E.ang - meta) < 0.012 && !(s.carga > 0 && s.caliente) && !E.recargado;
-  if (!quieto) tQuieto = t;
-  else if (Math.abs(E.vel) < 0.01) { E.ang = meta; E.vel = 0; }
-  const antes = E.fiel_quieto;
-  E.fiel_quieto = quieto && t - tQuieto >= 1000;
-  return !E.fiel_quieto || antes !== E.fiel_quieto;
+// ---------------------------------------------------------------- el fiel: lo mueve Ollin (mesa.js); aquí se dice qué lo empuja
+let BRAZO = null;
+function fiel(ms, t, s) {
+  if (!enMesa()) { E.ang = E.golpe = 0; E.fiel_quieto = false; return true; }
+  const aire = s.carga > 0 && s.caliente;
+  let temblor = 0;                                 // g: lo que empujan el aire que sube de lo caliente y una mano recargada en la mesa
+  if (aire) temblor += 0.34 * Math.sin(t / 90) + 0.21 * Math.sin(t / 37);
+  if (E.recargado) temblor += 0.77 * Math.sin(t / 70) + 0.46 * Math.sin(t / 31);
+  const b = BRAZO.fiel(ms, { carga: s.carga, pesas: s.lectura, cero: E.cero, temblor, golpe: E.golpe }), antes = E.fiel_quieto;
+  if (b.choque > 1.2) { S.suena("fiel.tope", { fuerza: Math.min(1, b.choque / 4) }); vibrar(8); }
+  E.golpe = 0; E.ang = b.ang; E.raya = b.en_cero;
+  E.fiel_quieto = b.quieto && !aire && !E.recargado;
+  return !E.fiel_quieto || !antes;
 }
 
 // ---------------------------------------------------------------- los tres brazos dibujados (lectura de cerca)
@@ -608,9 +616,10 @@ function pintarCampo() {
   const s = estado();
   $("ocular-info").textContent = `Pesa de 500 g en ${E.jinete_500}; pesa de 100 g en ${E.jinete_100}; pesa de 10 g en ${E.jinete_10.toFixed(1)}. ${textoFiel(s)}.`;
 }
+const cerca = (s) => Math.abs(s.desequilibrio) <= CERCA_G;
 function textoFiel(s) {
   if (!enMesa()) return "balanza guardada";
-  if (s.en_cero) return E.fiel_quieto ? "fiel en cero" : "fiel llegando al cero";
+  if (cerca(s)) return s.en_cero ? "fiel en cero" : "fiel llegando al cero";
   return s.desequilibrio > 0 ? "fiel arriba: falta masa en las pesas" : "fiel abajo: te pasaste";
 }
 function conectarCampo() {                      // arrastrar una pesa en el dibujo (o en la lupa, más fino)
@@ -622,16 +631,16 @@ function conectarCampo() {                      // arrastrar una pesa en el dibu
     const f = enLupa ? { c: "mover_10" } : geoCampo.filas.find((q) => y >= q.y0 && y <= q.y1);
     if (!f) return;
     const p = PESAS[f.c];
-    g = { id: ev.pointerId, c: f.c, x: ev.clientX, val: E[p.v], gpp: enLupa ? geoCampo.dpr / geoCampo.lupa.ppg : p.max * geoCampo.dpr / (geoCampo.x1 - geoCampo.x0) };
+    tomarControl(f.c);
+    g = { id: ev.pointerId, c: f.c, x: ev.clientX, gpp: enLupa ? geoCampo.dpr / geoCampo.lupa.ppg : p.max * geoCampo.dpr / (geoCampo.x1 - geoCampo.x0) };
     E.agarrado = f.c; E.orden_mal = false; cambio();
     try { CAMPO_EL.setPointerCapture(ev.pointerId); } catch { /* prueba */ }
   });
   CAMPO_EL.addEventListener("pointermove", (ev) => {
     if (!g || ev.pointerId !== g.id) return;
-    g.val = limitar(g.val + (ev.clientX - g.x) * g.gpp, 0, PESAS[g.c].max); g.x = ev.clientX;
-    moverPesa(g.c, g.val);
+    controlesDe().empujar(g.c, (ev.clientX - g.x) * g.gpp); g.x = ev.clientX;
   });
-  const fin = (ev) => { if (!g || ev.pointerId !== g.id) return; moverPesa(g.c, g.val, true); revisarOrden(g.c); g = null; E.agarrado = "nada"; cambio(); };
+  const fin = (ev) => { if (!g || ev.pointerId !== g.id) return; soltarPesa(g.c); revisarOrden(g.c); g = null; E.agarrado = "nada"; cambio(); };
   CAMPO_EL.addEventListener("pointerup", fin); CAMPO_EL.addEventListener("pointercancel", fin);
 }
 
@@ -649,12 +658,14 @@ function armarGuia() {
   const crudos = p ? p.guia : [...L.datos.guia, ...L.datos.cuidado.antes, ...L.datos.cuidado.despues];
   arranqueGuia = D.arranqueGuia || {};
   pasosGuia = D.guiame.map((x) => ({
-    ...x,
+    ...x, hecho: (s) => x.hecho(s) && !(x.id === "quitar" && M?.sostiene()),
     // un paso, una acción (estándar §3): la flecha va a la pesa que falta (a cero) o a la que sigue (de la grande a la chica)
-    control: x.id === "ceros" || x.id === "guardar" ? () => pesaQueFalta() : ["pv", "ps", "pc"].includes(x.id) ? (s) => pesaQueSigue(s) : x.control,
+    control: x.id === "ceros" || x.id === "guardar" ? () => pesaQueFalta() : ["pv", "ps", "pc"].includes(x.id) ? (s) => pesaQueSigue(s)
+      : MUESTRAS[x.id] ? (s) => (s.muestra === x.id ? pesaQueSigue(s) : x.control) : x.control,
     acciones: x.pide ? [["Escribir la masa", () => abrirRespuesta()]] : null,
     cadaCuadro: /durante/.test(crudos.find((q) => q.id === x.id).se_cumple),
   }));
+  if (practica === "monedas") pasosGuia = T.conPasos(pasosGuia);      // la predicción es sobre las dos monedas
   GUIAME = crearGuiame({
     pasos: pasosGuia, sesion, listo: p?.listo || LISTO0,
     alListo: () => { if (!tListo) tListo = setTimeout(() => { tListo = 0; if (GUIAME.G.paso >= pasosGuia.length) abrirGuia(false); }, AVISO_MS); },
@@ -662,10 +673,11 @@ function armarGuia() {
   GUIAME.llenarLista(); encuadreDe = ""; demoVisto = "";
 }
 function empezarDe(arr) {
-  carga3d = null;
+  carga3d = null; BRAZO?.vaciar();
   Object.assign(E, { ...INICIAL, ...arr, modo: E.modo, lugar: arr.cargada === "guardada" ? 1 : 0, suma: false, crisol_enfria: practica === "caliente" });
   casiDicho = false;                               // el «ya casi» se vuelve a decir en cada práctica
   for (const e of ERRORES) e.activo = false;
+  acomodarMuestras(true);
 }
 function elegirPractica(id) {
   if (!GUIAME || !(id === "solido" || L.datos.practicas?.[id])) return;
@@ -676,13 +688,28 @@ function elegirPractica(id) {
   if (abierta) abrirGuia(true); else { GUIAME.reiniciar(false); limpiarAvisos(); empezarDe(id === "solido" ? {} : arranqueGuia); if (E.modo === "normal") irA("completa"); }
   cambio();
 }
+// ---------------------------------------------------------------- Tlamatini (misterio, predicción y «¿Por qué?») y Amatl (cuaderno)
+let PQ = null, C = null, T = null, hallar = null;
+const bienLeida = (s, resta = 0) => s.respondio && s.en_cero && s.carga > 0 && !PRUEBA?.reto.activo && Math.abs(s.respuesta - (s.lectura - resta)) <= 0.1 + 1e-9;
+const REGLAS_HALLAZGO = {                        // id de la colección (balanza.json) → cuándo se encontró y qué se anota
+  primera_masa: [(s) => bienLeida(s) && !s.recipiente, (s) => [["Qué pesé", MUESTRAS[s.muestra].nombre], ["Masa", `${s.lectura.toFixed(1)} g`]]],
+  por_diferencia: [(s) => s.recipiente && s.muestra === "sal" && bienLeida(s, RECIPIENTE.masa_g), (s) => [["Vidrio con sal", `${s.lectura.toFixed(1)} g`], ["Vidrio vacío", `${RECIPIENTE.masa_g.toFixed(1)} g`], ["Sal", `${s.respuesta.toFixed(1)} g`]]],
+  crisol_frio: [(s) => s.muestra === "crisol_caliente" && s.crisol_frio && s.en_cero, (s) => [["Masa", `${s.lectura.toFixed(1)} g`]]] };
+function prepararMotores() {
+  PQ = crearPorQue({ pieza: "balanza", estado });
+  const boton = document.querySelector(PORQUE); if (boton) new ResizeObserver(() => { reacomodar = true; cambio(); }).observe(boton);   // sale, se va o cambia de tamaño después de mover la cámara
+  C = crearCuaderno({ datos: L.datos, boton: $("resumen-cuaderno"), aviso: (t) => { if ($("aviso").hidden && $("pasos").hidden) aviso(t, 3000); } });   // no tapa un aviso de la práctica ni el paso del Guíame
+  hallar = crearHallazgos({ C, lienzo: renderer.domElement, alt: "La balanza en ese momento", reglas: REGLAS_HALLAZGO });
+  T = crearTlamatini(L.datos.tlamatini, { derivar: L.derivar, recordar: "balanza", cambio,
+    alGuardar: (r) => C.guardar({ tipo: "medicion", titulo: r.pregunta, datos: [["Predijiste", r.predijiste], ["Pasó", r.paso ?? "no se alcanzó a ver"]] }) });
+}
 let PISTA0 = "";
 function prepararKit() {
   sesion = crearSesion("balanza-sesion-v2", L.resumenErrores.map(([id]) => id));   // v2: cuatro errores nuevos (16 dic)
   window.__sesion = sesion;
   ERRORES = L.errores.map((e) => ({ ...e, f: compilar(e.cuando) || (() => false), activo: false }));
   PISTA0 = $("pista").textContent;
-  armarGuia();
+  prepararMotores(); armarGuia();
   RES = crearResaltado({ partes, parteDe, parteEn, camara, lienzo: renderer.domElement, escena: $("escena"), zonaLibre,
     titulo: (n) => L.fichas[n][0], activo: () => E.modo === "normal", cambio, grosor: 0.0011 });
   // retos del nivel: el kit lleva uno a la vez; al lograrlo se pasa al siguiente
@@ -690,9 +717,10 @@ function prepararKit() {
   retoObj = {
     empezar() {
       if (GUIAME.G.activa) abrirGuia(false);
-      carga3d = null;
+      carga3d = null; BRAZO?.vaciar();
       Object.assign(E, { ...INICIAL, ...RETO.arranque, modo: E.modo, conocer: false, encaje: false, suma: false, crisol_enfria: RETO.id === "crisol" });
       for (const e of ERRORES) e.activo = false;
+      acomodarMuestras(true);
       if (E.modo === "normal") irA("completa");
     },
     alEmpezar() { aviso(`¡Reto! ${RETO.texto} Aquí las pesas no caen solas a la muesca: asiéntalas.`); cambio(); },
@@ -748,7 +776,7 @@ function abrirGuia(v = true) {
 function guiaDelPaso(s) {
   const a = GUIAME.actual(s);
   if (!a) return null;
-  return { id: a.paso.id, control: a.control, texto: `Paso ${a.n} de ${a.de} · ${a.texto}`, cadaCuadro: a.paso.cadaCuadro };
+  return { id: a.paso.id, control: a.control, texto: `Paso ${a.n} de ${a.de} · ${a.texto}`, cadaCuadro: a.paso.cadaCuadro, pide: a.paso.pide };
 }
 function pesaQueFalta() { return ["mover_500", "mover_100", "mover_10"].find((c) => E[PESAS[c].v] > 0) || "mover_10"; }
 // Guíame (estándar §3, 10 dic): al cambiar de paso la cámara va a la vista de la pieza que hay que tocar (solo al cambiar:
@@ -756,18 +784,20 @@ function pesaQueFalta() { return ["mover_500", "mover_100", "mover_10"].find((c)
 const VISTA_PASO = { mesa: "completa", limpio: "platillo", ceros: "brazos", ajustar: "ajuste", poner: "completa", p500: "brazos",
   p100: "brazos", p10: "brazos", cerca: "brazos", leer: "brazos", quitar: "completa", guardar: "brazos", pesas: "brazos", limpiar: "platillo", guardarla: "completa",
   // «altura» se queda en «completa»: agacharse lo hace el alumno (revisar es buscar), la cámara no lo hace por él
-  altura: "completa", vidrio: "completa", pv: "brazos", leer_v: "brazos", sal: "completa", ps: "brazos", restar: "brazos", esperar: "completa", crisol: "completa", pc: "brazos" };
+  altura: "completa", vidrio: "completa", pv: "brazos", leer_v: "brazos", sal: "completa", ps: "brazos", restar: "brazos", esperar: "completa", crisol: "completa", pc: "brazos", moneda_10: "completa", moneda_1: "completa" };
 const MUESTRA_PASO = { poner: "piedra", vidrio: "vidrio_reloj", sal: "sal", crisol: "crisol_caliente", esperar: "crisol_caliente" };   // el paso se hace con esta muestra
 let encuadreDe = "";
 function encuadrarPaso() {
-  const clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}` : "";
-  if (clave === encuadreDe) return;
+  const puesta = !!guiaActual && !!MUESTRAS[guiaActual.id] && E.muestra === guiaActual.id;      // la moneda ya está en el platillo: siguen las pesas
+  const clave = guiaActual ? `${E.modo}:${GUIAME.G.paso}:${puesta}` : "";
+  if (clave === encuadreDe || M?.ocupada()) return;     // con algo en la mano la cámara solo la mueve el alumno
   encuadreDe = clave;
   if (guiaActual?.pide && aLaAltura()) return;     // ya está a la altura del fiel para leer: la cámara no lo saca de ahí
-  const v = guiaActual && VISTA_PASO[guiaActual.id];
+  const v = puesta ? "brazos" : guiaActual && VISTA_PASO[guiaActual.id];
   if (v && E.modo === "normal" && enMesa() && !REC.activo && !carga3d && (v !== vistaNormal || orbitado)) irA(v);
 }
 function mallasFlecha(g) {
+  if (MUESTRAS[g.id] && E.muestra !== g.id) return [objetos[E.muestra] || objetos[g.id]];      // la moneda que se quita o la que se pone
   if (MUESTRA_PASO[g.id]) return objetos[MUESTRA_PASO[g.id]] ? [objetos[MUESTRA_PASO[g.id]]] : null;   // la muestra que se toca
   if (g.id === "quitar") { const o = objetos[E.muestra] || (E.recipiente && objetos.vidrio_reloj); return o ? [o] : null; }
   if (g.id === "altura") return [partes.balanza_fiel];
@@ -780,6 +810,7 @@ function ficha(n) {
   RES.seleccionar(n);
 }
 function modoConocer(v = !E.conocer) {
+  if (v) M?.soltar();
   E.conocer = v;
   $("b-conocer").setAttribute("aria-pressed", String(v));
   $("conocer-banda").hidden = !v;
@@ -850,6 +881,11 @@ function bajoElDedo(ev) {
   const hb = rc.intersectObjects(tapan, false)[0];
   return hb ? { nodo: nodoDe(hb.object) } : null;
 }
+// lo que toma la mano: lo mismo que elige bajoElDedo; el vidrio con algo encima no se saca de abajo, primero sale lo de arriba
+function queToca(ev) {
+  const id = bajoElDedo(ev)?.muestra ?? null;
+  return id === "vidrio_reloj" && E.recipiente && E.muestra !== "ninguna" ? E.muestra : id;
+}
 function aPantalla(v) {
   const r = renderer.domElement.getBoundingClientRect(), q = v.clone().project(camara);
   return { x: r.left + (q.x + 1) / 2 * r.width, y: r.top + (1 - q.y) / 2 * r.height };
@@ -863,31 +899,125 @@ function ejeDePesa(c) {
   const dx = z.x - a.x, dy = z.y - a.y, l2 = dx * dx + dy * dy || 1;
   return { ux: dx / l2, uy: dy / l2 };
 }
-let gesto = null, arrastre = null;
-const planoArrastre = new THREE.Plane(), pArr = new THREE.Vector3();
+let gesto = null;
+const planoPano = new THREE.Plane();
+// ---------------------------------------------------------------- pesas y perilla de cero (Maitl, controles): topes, muescas y fricción de tacto.json
+// Reglas de siempre en moverPesa() y moverCero(); aquí solo cuánto avanza el control con el dedo. `sueltos` son las mismas
+// pesas sin muesca que las jale: en los retos hay que asentarlas a mano (E.encaje)
+const TACTO = leerTacto(tacto), avisosMaitl = [], vibraTope = limitarVibracion(vibrar);
+const anotar = (que, id, dato) => { avisosMaitl.push([que, id, dato]); if (avisosMaitl.length > 200) avisosMaitl.shift(); };
+let alDia = false;
+const juego = (sinMuescas) => crearControles(Object.values(TACTO.controles).map((c) => (sinMuescas ? { ...c, muescas: null } : c)), {
+  alCambiar(id, v) { if (alDia) return; if (id === "girar_cero") moverCero(v - E.cero); else moverPesa(id, v); },
+  alMuesca(id, p) { anotar("muesca", id, p); },
+  alTope(id, lado) { anotar("tope", id, lado); vibraTope(VIBRA.tope); if (id === "girar_cero") S.suena("perilla.tope", { fuerza: 0.4 }); },
+  alDejarTope(id, lado) { anotar("dejar", id, lado); },
+});
+const conMuescas = juego(false), sueltos = juego(true), controlesDe = () => (E.encaje ? conMuescas : sueltos);
+const valorDe = (c) => (c === "girar_cero" ? E.cero : E[PESAS[c].v]);
+const ponerAlDia = (c) => { alDia = true; for (const C of [conMuescas, sueltos]) C.poner(c, valorDe(c), { motivo: "reinicio" }); alDia = false; };
+function tomarControl(c) { ponerAlDia(c); controlesDe().tomar(c); }
+function soltarPesa(c) { controlesDe().soltar(c); moverPesa(c, E[PESAS[c].v], true); ponerAlDia(c); }
+
+// ---------------------------------------------------------------- llevar las muestras (Maitl)
+// Lo que se suelta se queda donde cae. Regresa a su casa lo que se sale de la mesa y lo que no se puede pesar así: encima
+// del brazo o de la base, o en un platillo ya ocupado (24 dic, decisión de Gato)
+let M = null, dedoEv = null;
+const MESA = { x: [-0.42, 0.42], z: [-0.46, 0.32] }, ORILLA = 0.06, RADIO_PLATILLO = 0.07, Y_PLATILLO = 0.1578;   // Y_PLATILLO: su cara con el fiel en cero (balanza.glb)
+const casaDe = (id) => { const c = camara.aspect < 1 && FORMAS[id].casaCel || FORMAS[id].casa; return new THREE.Vector3(c[0], 0, c[1]); };
+const enPlatillo = (o) => enMesa() && o.y > Y_PLATILLO - 0.01 && Math.hypot(o.x - partes.balanza_soporte_platillo.position.x, o.z) <= RADIO_PLATILLO;
+let cajaBase = null;                                // la base, de pie en su lugar: estorba y no se atraviesa
+function crearMuestras() {
+  const b = new THREE.Box3().setFromObject(partes.balanza_base), z0 = raiz.position.z;
+  cajaBase = { x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2 - z0, forma: { tipo: "caja", ancho: b.max.x - b.min.x, alto: b.max.y, fondo: b.max.z - b.min.z } };
+  // antes que los de Maitl: qué hay bajo el dedo lo dice bajoElDedo(), igual que para lo demás de la balanza
+  for (const t of ["pointerdown", "pointermove"]) addEventListener(t, (ev) => { if (t === "pointerdown") dedoEv = ev; if (M?.sostiene() && ev.target === renderer.domElement) MANO.dedo(ev.clientX, ev.clientY); }, true);
+  M = crearMano({ camara, lienzo: renderer.domElement, controles, escena, contenedor: $("escena"), camaraKit: CAM, cambio, tacto: TACTO,
+    masa: (id) => (id === "vidrio_reloj" ? RECIPIENTE : MUESTRAS[id]).masa_g,
+    objetos: Object.entries(objetos).map(([id, nodo]) => ({ id, nodo, base: nodo.userData.base })),
+    limites: { x: [MESA.x[0] - ORILLA, MESA.x[1] + ORILLA], z: [MESA.z[0] - ORILLA, MESA.z[1] + ORILLA], yMax: 0.3 }, margenPx: 22, queToca,
+    plano: () => Y_PLATILLO + 0.02,
+    superficies: () => {
+      if (E.lugar !== 0) return [];
+      const p = { id: "platillo", x: partes.balanza_soporte_platillo.position.x, y: Y_PLATILLO, z: 0, radio: RADIO_PLATILLO };
+      return E.recipiente ? [p, { ...p, id: "vidrio_reloj", y: Y_PLATILLO + objetos.vidrio_reloj.userData.fondo, radio: 0.0375, acepta: (o) => o.id !== "vidrio_reloj" }] : [p];
+    },
+    zonas: () => (E.lugar === 0 ? [{ id: "platillo", x: partes.balanza_soporte_platillo.position.x, y: Y_PLATILLO, z: 0, radio: RADIO_PLATILLO }] : []),
+    obstaculos: () => (E.lugar === 0 || E.lugar === 1 ? [{ id: "balanza", x: cajaBase.x, y: 0, z: cajaBase.z + LUGAR * E.lugar, forma: cajaBase.forma }] : []),
+    activo: () => E.modo === "normal" && !E.conocer && !viaje && !carga3d && !gesto && (!!M?.sostiene() || (!!dedoEv && !!bajoElDedo(dedoEv)?.muestra)),
+    puede: (o) => (!enMesa() ? "guardada" : tomarConLaMano(o.id) || "caliente"),
+    alTomar(o) {
+      const estaba = o.id === "vidrio_reloj" ? E.recipiente : E.muestra === o.id;
+      MANO.cortarDemo(); MANO_IZQ.cortarDemo(); E.agarrado = "poner_muestra";
+      if (estaba) { if (o.id === "vidrio_reloj") ponerRecipiente(false); else quitarMuestra(); }
+      if ($("aviso").hidden) aviso(estaba ? "Arrástrala del platillo de regreso a la mesa." : "Llévala con el dedo hasta el centro del platillo y suéltala.", 3000);
+      cambio();
+    },
+    alPoner: (o) => quedo(o), alCaer: (o) => quedo(o),
+    alSoltar() { E.agarrado = "nada"; MANO.dedo(null); },
+    alNegar(o, motivo) {
+      if (motivo === "guardada") aviso("Primero lleva la balanza a la mesa, tomada de la base.");
+      else if (motivo === "ocupado") aviso("Arrastra lo que está en el platillo de regreso a la mesa.", 3000);
+    } });
+}
+// dónde quedó lo que se soltó
+function quedo(o) {
+  E.agarrado = "nada"; MANO.dedo(null); cambio();
+  if (enPlatillo(o)) {
+    const otra = o.id === "vidrio_reloj" ? E.muestra !== "ninguna" && !E.recipiente : E.muestra !== "ninguna" && E.muestra !== o.id;
+    if (otra) { aviso("Arrastra lo que está en el platillo de regreso a la mesa.", 3000); regresar(o.id, "rescate"); return; }
+    if (o.id === "vidrio_reloj") ponerRecipiente(true); else ponerMuestra(o.id);
+  } else if (o.sobre === "balanza" || o.x < MESA.x[0] || o.x > MESA.x[1] || o.z < MESA.z[0] || o.z > MESA.z[1]) regresar(o.id, "rescate");
+}
+function ponerEn(id, x, y, z, motivo) {
+  const g = objetos[id]; g.scale.set(1, 1, 1); g.position.set(x, y - g.userData.bajo, z);
+  M.sincronizar(id, { motivo });
+}
+function regresar(id, motivo) {
+  const c = casaDe(id); ponerEn(id, c.x, 0, c.z, motivo);
+  // su casa puede estar ocupada por otra muestra que el alumno dejó ahí: baja desde arriba y queda encima, no metida en ella
+  if (M.nucleo.revisar().some((q) => q.startsWith(`${id}: encimado`))) M.nucleo.colocar(id, { y: 0.05, sobre: "mesa" }, { motivo });
+}
+// la lista de muestras, un reinicio o un reto cambian qué hay en el platillo sin la mano: aquí se acomodan. todas: también lo que
+// el alumno dejó en la mesa regresa a su casa
+function acomodarMuestras(todas = false) {
+  if (!M) return;
+  const enMano = M.sostiene(); if (todas && enMano) { const c = casaDe(enMano); M.cancelar({ x: c.x, y: 0, z: c.z, sobre: "mesa" }, { motivo: "reinicio" }); E.agarrado = "nada"; }
+  const p = partes.balanza_soporte_platillo.position.x;
+  for (const id of ["vidrio_reloj", ...Object.keys(objetos).filter((k) => k !== "vidrio_reloj")]) {   // el vidrio primero: lo demás se apoya en él
+    const n = M.nucleo.objeto(id); if (!n || (n.estado !== "quieto" && !todas)) continue;
+    const va = id === "vidrio_reloj" ? E.recipiente : E.muestra === id, sobre = va ? (E.recipiente && id !== "vidrio_reloj" ? "vidrio_reloj" : "platillo") : null;
+    if (va ? n.sobre !== sobre : todas || enPlatillo(n)) { if (va) ponerEn(id, p, Y_PLATILLO + (sobre === "platillo" ? 0 : objetos.vidrio_reloj.userData.fondo), 0, "reinicio"); else regresar(id, "reinicio"); }
+  }
+}
+// la balanza llegó a su lugar: lo que estaba ahí se hace a un lado (a su casa)
+function despejar() {
+  const { ancho, fondo } = cajaBase.forma, z = cajaBase.z + LUGAR * E.lugar;
+  for (const o of M?.nucleo.objetos() || []) if (Math.abs(o.x - cajaBase.x) < ancho / 2 + o.radio && Math.abs(o.z - z) < fondo / 2 + o.radio && !enPlatillo(o)) regresar(o.id, "rescate");
+}
 // la perilla de cero se gira (kit/gestos.js): el dedo da vuelta alrededor de ella; una vuelta del dedo es una vuelta de la perilla
-const GIRO_CERO = crearGiro({ centro: () => aPantalla(partes.balanza_tornillo_cero.getWorldPosition(new THREE.Vector3())), min: -1.5, max: 1.5,
-  ganancia: G_POR_VUELTA / 360, valor: () => ceroGiro, poner: (v) => { ceroGiro = v; moverCero(v - E.cero); }, muesca: 0 });
-let ceroGiro = 0;                                   // sin redondear: E.cero va a 0.01 g y redondear cada paso del dedo se acumularía
+const GIRO_CERO = crearGiro({ centro: () => aPantalla(partes.balanza_tornillo_cero.getWorldPosition(new THREE.Vector3())), min: -Infinity, max: Infinity,
+  ganancia: G_POR_VUELTA / 360, valor: () => 0, poner: (d) => controlesDe().empujar("girar_cero", d), muesca: 0 });   // solo mide cuánto giró el dedo; los topes son de Maitl
 // las pesas se deslizan; cerca de cada marca (muesca o raya de 1 g) el dedo avanza lento y sale una lupa sobre la escala
 const FINOS = {};
 for (const [c, marca, menor] of [["mover_500", 100, 100], ["mover_100", 10, 10], ["mover_10", 1, 0.1]]) {
   const p = PESAS[c];
   FINOS[c] = crearFino({ contenedor: $("escena"), marcas: Array.from({ length: p.max / marca + 1 }, (_, k) => k * marca), radio: marca * 0.15, factor: 0.35,
-    menor, mayor: marca, unidad: "g", vertical: false, ventana: marca * 1.2, valor: () => (gesto?.control === c ? gesto.val : E[p.v]), etiqueta: `Lupa del brazo de ${p.max} g` });
+    menor, mayor: marca, unidad: "g", vertical: false, ventana: marca * 1.2, valor: () => E[p.v], etiqueta: `Lupa del brazo de ${p.max} g` });
 }
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
+    if (CAM?.pasando()) return;                           // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara
     if (gesto?.tRec && ev.pointerId !== gesto.id) { clearTimeout(gesto.tRec); gesto.tRec = 0; }   // un segundo dedo (pellizco, giro): el primero no se está recargando
     if (E.modo !== "normal" || gesto) return;
     MANO.cortarDemo(); MANO_IZQ.cortarDemo(); MANO.dedo(ev.clientX, ev.clientY);
     const h = E.conocer ? null : bajoElDedo(ev);
     if (!h) { gesto = { conocer: true, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, id: ev.pointerId }; if (!E.conocer && enMesa()) vigilarRecargarse(ev); return; }
     gesto = { ...h, control: h.nodo ? CONTROL_DE_NODO[h.nodo] : "muestra", x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, id: ev.pointerId, movio: false };
-    if (PESAS[gesto.control] && enMesa()) { gesto.eje = ejeDePesa(gesto.control); gesto.val = E[PESAS[gesto.control].v]; E.agarrado = gesto.control; E.orden_mal = false; }
+    if (PESAS[gesto.control] && enMesa()) { gesto.eje = ejeDePesa(gesto.control); tomarControl(gesto.control); E.agarrado = gesto.control; E.orden_mal = false; }
     else if (gesto.control === "poner_muestra" && enMesa() && E.muestra === "ninguna" && !E.recipiente) { gesto.frota = true; FROTA.tomar(ev); }   // el platillo vacío se frota con el paño
-    else if (gesto.control === "girar_cero" && enMesa()) { E.agarrado = "girar_cero"; ceroGiro = E.cero; GIRO_CERO.tomar(ev); }
+    else if (gesto.control === "girar_cero" && enMesa()) { E.agarrado = "girar_cero"; tomarControl("girar_cero"); GIRO_CERO.tomar(ev); }
     else if (gesto.control === "cargar" && (E.cargada === "guardada" || enMesa()) && !carga3d) empezarLlevarBase(gesto);
     controles.enabled = false;
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
@@ -901,52 +1031,43 @@ function conectarToques() {
     gesto.x = ev.clientX; gesto.y = ev.clientY;
     if (!gesto.movio && Math.hypot(ev.clientX - gesto.x0, ev.clientY - gesto.y0) > 6) {
       gesto.movio = true;
-      if (gesto.muestra && enMesa() && tomarConLaMano(gesto.muestra)) {             // la muestra sigue al dedo, en un plano de frente a la cámara
-        const g = objetos[gesto.muestra];
-        planoArrastre.setFromNormalAndCoplanarPoint(camara.getWorldDirection(new THREE.Vector3()).negate(), g.position.clone().setY(g.position.y + 0.02));
-        arrastre = { id: gesto.muestra }; E.agarrado = "poner_muestra";
-      }
     }
     if (!gesto.movio) return;
-    if (gesto.eje) { gesto.val = limitar(gesto.val + FINOS[gesto.control].arrastre((dx * gesto.eje.ux + dy * gesto.eje.uy) * PESAS[gesto.control].max), 0, PESAS[gesto.control].max); moverPesa(gesto.control, gesto.val); }
+    if (gesto.eje) { const p = PESAS[gesto.control], d = (dx * gesto.eje.ux + dy * gesto.eje.uy) * p.max; controlesDe().empujar(gesto.control, p.muesca && E.encaje ? d : FINOS[gesto.control].arrastre(d)); }   // en las de muesca, la muesca de Maitl ya la detiene
     else if (gesto.control === "girar_cero") { GIRO_CERO.mover(ev);
-      if (GIRO_CERO.tope && !gesto.topeSono) { gesto.topeSono = true; S.suena("perilla.tope", { fuerza: 0.4 }); }
-      if (GIRO_CERO.tope && GIRO_CERO.girado > 45 && !gesto.topeDicho) { gesto.topeDicho = true; aviso("La perilla llegó a su tope: hacia ese lado ya no da más. Gírala hacia el otro lado."); } }
+      if (controlesDe().estado("girar_cero").tope && GIRO_CERO.girado > 45 && !gesto.topeDicho) { gesto.topeDicho = true; aviso("La perilla llegó a su tope: hacia ese lado ya no da más. Gírala hacia el otro lado."); } }
     else if (gesto.base) moverLlevarBase(ev);
-    else if (gesto.frota) { FROTA.mover(ev); S.mueve("pano.frota", Math.hypot(ev.clientX - (gesto.fx ?? ev.clientX), ev.clientY - (gesto.fy ?? ev.clientY)), 600); gesto.fx = ev.clientX; gesto.fy = ev.clientY; rayo(ev); planoArrastre.setFromNormalAndCoplanarPoint(ARRIBA, centroPlatillo()); gesto.pf = rc.ray.intersectPlane(planoArrastre, new THREE.Vector3()); cambio(); }
-    else if (arrastre) { rayo(ev); if (rc.ray.intersectPlane(planoArrastre, pArr)) { objetos[arrastre.id].position.copy(pArr).setY(Math.max(0.004, pArr.y)); cambio(); } }
+    else if (gesto.frota) { FROTA.mover(ev); S.mueve("pano.frota", Math.hypot(ev.clientX - (gesto.fx ?? ev.clientX), ev.clientY - (gesto.fy ?? ev.clientY)), 600); gesto.fx = ev.clientX; gesto.fy = ev.clientY; rayo(ev); planoPano.setFromNormalAndCoplanarPoint(ARRIBA, centroPlatillo()); gesto.pf = rc.ray.intersectPlane(planoPano, new THREE.Vector3()); cambio(); }
   });
   const soltar = (ev) => {
     if (!gesto || ev.pointerId !== gesto.id) return;
     const g = gesto; gesto = null; controles.enabled = true; E.agarrado = "nada"; cambio(); MANO.dedo(null);
     clearTimeout(g.tRec); if (E.recargado) { E.recargado = false; tocoAlgo(); }
-    GIRO_CERO.soltar();
+    GIRO_CERO.soltar(); if (g.control === "girar_cero") controlesDe().soltar("girar_cero");
     if (g.frota) { FROTA.soltar(); if (g.movio) { if (!E.platillo_limpio) aviso("Sigue frotando de ida y vuelta hasta que no quede polvo.", 2600); return; } }
-    if (g.eje) { moverPesa(g.control, g.val, true); if (g.movio) { revisarOrden(g.control); return; } }
+    if (g.eje) { soltarPesa(g.control); if (g.movio) { revisarOrden(g.control); return; } }
     if (g.base) { soltarLlevarBase(g); return; }
-    if (arrastre) {                                // se suelta sobre el platillo (o fuera)
-      const id = arrastre.id; arrastre = null;
-      const c = aPantalla(centroPlatillo()), o = aPantalla(centroPlatillo().clone().add(new THREE.Vector3(0.085, 0, 0)));
-      const dentro = Math.hypot(ev.clientX - c.x, (ev.clientY - c.y) * 1.6) < Math.hypot(o.x - c.x, o.y - c.y) * 1.25;
-      if (id === "vidrio_reloj") ponerRecipiente(dentro); else if (dentro) ponerMuestra(id); else if (E.muestra === id) quitarMuestra();
-      return;
-    }
     if (Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) > 6) return;
     if (g.conocer) { const p = parteEn(ev); if (p && E.conocer) ficha(p); return; }
     tocarControl(g);
   };
   el.addEventListener("pointerup", soltar);
-  el.addEventListener("pointercancel", (ev) => { MANO.dedo(null); if (gesto && ev.pointerId === gesto.id) { clearTimeout(gesto.tRec); E.recargado = false; FROTA.soltar(); GIRO_CERO.soltar(); if (gesto.base) { llevaBase = null; E.lugar = 1; E.cargada = "guardada"; } gesto = null; arrastre = null; controles.enabled = true; E.agarrado = "nada"; cambio(); } });
+  el.addEventListener("pointercancel", (ev) => { MANO.dedo(null); if (gesto && ev.pointerId === gesto.id) { clearTimeout(gesto.tRec); E.recargado = false; FROTA.soltar(); GIRO_CERO.soltar(); if (gesto.eje) soltarPesa(gesto.control); else if (gesto.control === "girar_cero") controlesDe().soltar("girar_cero"); if (gesto.base) { E.lugar = llevaBase.desde; E.cargada = E.lugar ? "guardada" : "en_mesa"; llevaBase = null; } gesto = null; controles.enabled = true; E.agarrado = "nada"; cambio(); } });
 }
 // recargarse en la mesa: un dedo quieto sobre ella más de 0.7 s (cerca de la balanza) hace brincar el fiel y no lo deja parar
-const ARRIBA = new THREE.Vector3(0, 1, 0), PLANO_MESA = new THREE.Plane(ARRIBA, 0), DE_ARRIBA = new THREE.Vector3(0.15, 0.8, 0.6);
+const ARRIBA = new THREE.Vector3(0, 1, 0), PLANO_MESA = new THREE.Plane(ARRIBA, 0), DE_ARRIBA = new THREE.Vector3(0.5, 0.8, 0.1), DE_LADO = new THREE.Vector3(0.9, 0.35, 0.2);
+// de dónde llega la muñeca (25 dic, elegido entre seis ángulos vistos): hacia la cámara, la mano se veía como un muñón. La base: la derecha
+// desde arriba, sin cruzar la botella; la izquierda y la perilla, por la izquierda. En la perilla la muñeca va y viene: no da vueltas completas
+const BASE_DER = new THREE.Vector3(0.3, 0.9, 0.1), BASE_IZQ = new THREE.Vector3(-0.9, 0.2, 0.3), A_LA_PERILLA = new THREE.Vector3(-0.9, 0.3, 0.2);
+const paraTomar = (id) => MANO.orientarDesde(camara, id === "botella_1l" ? DE_LADO : DE_ARRIBA);
+const manoPerilla = (vueltas) => MANO.orientarDesde(camara, A_LA_PERILLA, 0.5 * Math.sin(vueltas * Math.PI * 2));
 function vigilarRecargarse(ev) {
   rayo(ev);
   const p = rc.ray.intersectPlane(PLANO_MESA, new THREE.Vector3()), g = gesto;
   if (!p || Math.abs(p.x) > 0.42 || p.z < -0.1 || p.z > 0.32) return;
   g.tRec = setTimeout(() => {
     if (gesto !== g || Math.hypot(g.x - g.x0, g.y - g.y0) > 6) return;
-    g.mesa = p; E.recargado = true; E.vel += 4; S.suena("base.recarga", { fuerza: 0.5 }); vibrar(25); tocoAlgo();
+    g.mesa = p; E.recargado = true; E.golpe += 4; S.suena("base.recarga", { fuerza: 0.5 }); vibrar(25); tocoAlgo();
   }, 700);
 }
 // ---------------------------------------------------------------- manos holograma (16 dic): acompañan el gesto y lo enseñan en el Guíame
@@ -961,23 +1082,22 @@ function seguirMano() {
   const g = gesto;
   let pose = null, punto = null, q = null, int = 0.7;
   if (E.modo !== "normal") { /* en la lectura de cerca no hay mano */ }
-  else if (g?.eje && g.movio) { pose = "pellizcar"; punto = mundo(PESAS[g.control].nodo).add(new THREE.Vector3(0, 0.012, 0)); q = MANO.orientarDesde(camara, DE_ARRIBA); int = estado().en_cero ? 1 : 0.6; }
-  else if (g?.control === "girar_cero" && E.agarrado === "girar_cero") { pose = "girar"; punto = mundo("balanza_tornillo_cero"); q = MANO.orientar(camara, (E.cero / G_POR_VUELTA) * Math.PI * 2); int = estado().en_cero ? 1 : 0.6; }
-  else if (arrastre) { const o = objetos[arrastre.id]; pose = POSE_MUESTRA[arrastre.id] || "pellizcar"; punto = o.position.clone().add(new THREE.Vector3(arrastre.id === "vidrio_reloj" ? 0.03 : 0, altoDe(arrastre.id), 0)); q = MANO.orientarDesde(camara, DE_ARRIBA); }
+  else if (g?.eje && g.movio) { pose = "pellizcar"; punto = mundo(PESAS[g.control].nodo).add(new THREE.Vector3(0, 0.012, 0)); q = MANO.orientarDesde(camara, DE_ARRIBA); int = cerca(estado()) ? 1 : 0.6; }
+  else if (g?.control === "girar_cero" && E.agarrado === "girar_cero") { pose = "girar"; punto = mundo("balanza_tornillo_cero"); q = manoPerilla(E.cero / G_POR_VUELTA); int = cerca(estado()) ? 1 : 0.6; }
+  else if (M?.sostiene()) { const id = M.sostiene(); pose = POSE_MUESTRA[id] || "pellizcar"; punto = objetos[id].position.clone().add(new THREE.Vector3(id === "vidrio_reloj" ? 0.03 : 0, altoDe(id), 0)); q = paraTomar(id); }
   else if (g?.frota && g.pf) { pose = "recorrer"; punto = pano.position.clone().setY(pano.position.y + 0.004); q = MANO.orientar(camara); int = 0.5 + 0.5 * Math.min(1, FROTA.pasadas / PASADAS); }
-  else if (g?.base && g.movio) { pose = "apretar"; punto = ladoBase(1); q = MANO.orientar(camara); }
+  else if (g?.base && g.movio) { pose = "apretar"; punto = ladoBase(1); q = MANO.orientarDesde(camara, BASE_DER); }
   else if (E.recargado && g?.mesa) { pose = "recorrer"; punto = g.mesa; q = MANO.orientar(camara); }
   const dos = pose === "apretar" && g?.base;
-  if (dos) { MANO_IZQ.mostrar("apretar"); MANO_IZQ.colocar(ladoBase(-1), MANO_IZQ.orientar(camara)); } else if (MANO_IZQ.visible) MANO_IZQ.soltar();
+  if (dos) { MANO_IZQ.mostrar("apretar"); MANO_IZQ.colocar(ladoBase(-1), MANO_IZQ.orientarDesde(camara, BASE_IZQ)); } else if (MANO_IZQ.visible) MANO_IZQ.soltar();
   if (!pose) { if (MANO.visible && !MANO.estado().peligro) MANO.soltar(); return; }
   MANO.mostrar(pose); MANO.intensidad(int); MANO.colocar(punto, q);
 }
 // la mano hace sola el gesto del paso, una vez (no cambia el estado de la balanza)
-const casaDe = (id) => { const c = camara.aspect < 1 && FORMAS[id].casaCel || FORMAS[id].casa; return new THREE.Vector3(c[0], altoDe(id), c[1]); };
 function demoLlevar(id, regreso = false) {
   if (!objetos[id]) return null;
-  const casa = casaDe(id), plato = centroPlatillo().clone().add(new THREE.Vector3(0, altoDe(id) + 0.01, 0)), de = regreso ? plato : casa, a = regreso ? casa : plato;
-  return { pose: POSE_MUESTRA[id] || "pellizcar", ms: 1800, cuadro: (k) => MANO.colocar(de.clone().lerp(a, suave(k)).add(new THREE.Vector3(0, 0.05 * Math.sin(k * Math.PI), 0)), MANO.orientarDesde(camara, DE_ARRIBA)) };
+  const casa = (regreso ? casaDe(id) : objetos[id].position.clone()).setY(altoDe(id)), plato = centroPlatillo().clone().add(new THREE.Vector3(0, altoDe(id) + 0.01, 0)), de = regreso ? plato : casa, a = regreso ? casa : plato;
+  return { pose: POSE_MUESTRA[id] || "pellizcar", ms: 1800, cuadro: (k) => MANO.colocar(de.clone().lerp(a, suave(k)).add(new THREE.Vector3(0, 0.05 * Math.sin(k * Math.PI), 0)), paraTomar(id)) };
 }
 function demoPesa(c, aCero = false) {
   const p = PESAS[c], de = mundo(p.nodo).add(new THREE.Vector3(0, 0.012, 0)), eje = new THREE.Vector3(1, 0, 0).transformDirection(partes.balanza_brazo.matrixWorld);
@@ -985,9 +1105,9 @@ function demoPesa(c, aCero = false) {
   return { pose: "pellizcar", ms: 1600, cuadro: (k) => MANO.colocar(de.clone().addScaledVector(eje, d * suave(k)), MANO.orientarDesde(camara, DE_ARRIBA)) };
 }
 const demoPano = () => { const c = centroPlatillo().clone(); return { pose: "recorrer", ms: 1900, cuadro: (k) => MANO.colocar(new THREE.Vector3(c.x + 0.04 * Math.sin(k * Math.PI * PASADAS), c.y + 0.008, c.z), MANO.orientar(camara)) }; };
-const demoCero = () => ({ pose: "girar", ms: 1600, cuadro: (k) => MANO.colocar(mundo("balanza_tornillo_cero"), MANO.orientar(camara, suave(k) * Math.PI)) });
-const demoBase = () => ({ pose: "apretar", ms: 1900, cuadro: (k) => MANO.colocar(ladoBase(1).add(new THREE.Vector3(0, 0, -LUGAR * E.lugar * suave(k))), MANO.orientar(camara)) });
-const demoGuardar = () => ({ pose: "apretar", ms: 1900, cuadro: (k) => MANO.colocar(ladoBase(1).add(new THREE.Vector3(0, 0, LUGAR * (1 - E.lugar) * suave(k))), MANO.orientar(camara)) });
+const demoCero = () => ({ pose: "girar", ms: 1600, cuadro: (k) => MANO.colocar(mundo("balanza_tornillo_cero"), manoPerilla(suave(k))) });
+const demoBase = () => ({ pose: "apretar", ms: 1900, cuadro: (k) => MANO.colocar(ladoBase(1).add(new THREE.Vector3(0, 0, -LUGAR * E.lugar * suave(k))), MANO.orientarDesde(camara, BASE_DER)) });
+const demoGuardar = () => ({ pose: "apretar", ms: 1900, cuadro: (k) => MANO.colocar(ladoBase(1).add(new THREE.Vector3(0, 0, LUGAR * (1 - E.lugar) * suave(k))), MANO.orientarDesde(camara, BASE_DER)) });
 const DEMOS_PASO = {
   guardarla: demoGuardar, cargar: demoBase, mesa: demoBase, limpio: demoPano, limpiar: demoPano, ajustar: demoCero, cero: demoCero,
   ceros: () => demoPesa(pesaQueFalta(), true), guardar: () => demoPesa(pesaQueFalta(), true), pesas: () => demoPesa(pesaQueFalta(), true),
@@ -999,19 +1119,13 @@ const DEMOS_PASO = {
 const DEMOS_HECHOS = [];
 function demoDelPaso() {
   const clave = guiaActual && E.modo === "normal" ? guiaActual.id : "";
-  if (clave === demoVisto || gesto || REC.activo || carga3d) return;   // si el paso cambió con el dedo puesto, la mano lo enseña al soltar
+  if (clave === demoVisto || gesto || M?.ocupada() || REC.activo || carga3d) return;   // si el paso cambió con el dedo puesto, la mano lo enseña al soltar
   demoVisto = clave;
   const x = MANO.encendida && enMesa() !== (clave === "cargar" || clave === "mesa") && DEMOS_PASO[clave]?.();
   if (x) { MANO.demo(x); DEMOS_HECHOS.push(clave); }
 }
 function tocarControl(g) {
-  if (g.muestra) {                                 // un toque no la mueve (14 dic): se lleva con el dedo
-    if (!tomarConLaMano(g.muestra)) return;
-    if (g.muestra === "crisol_caliente" && E.crisol_c >= CALOR.aviso) return;   // el aviso de «todavía caliente» se queda
-    const en = g.muestra === "vidrio_reloj" ? E.recipiente : E.muestra === g.muestra;
-    aviso(en ? "Arrástrala del platillo de regreso a la mesa." : "Llévala con el dedo hasta el centro del platillo y suéltala.", 3000);
-    return;
-  }
+  if (g.muestra) { M.tomar(g.muestra); return; }   // el dedo cayó junto a una muestra chica, fuera de lo que Maitl cuenta como suyo
   if (!enMesa()) { if (!carga3d) cargar(g.control === "cargar"); return; }
   if (g.control === "cargar") aviso("Para guardarla, arrástrala tomada de la base hasta su lugar, al fondo de la mesa.", 3000);   // M10: un toque ya no la guarda
   else if (g.control === "poner_muestra") { if (E.muestra !== "ninguna" || E.recipiente) aviso("Arrastra lo que está en el platillo de regreso a la mesa.", 3000); else aviso("Frota el platillo con el paño: desliza el dedo de ida y vuelta sobre él.", 3200); }
@@ -1041,7 +1155,7 @@ function sincronizarPerillas() {
 // ---------------------------------------------------------------- vistas: normal ↔ lectura de cerca
 function abrirOcular() {
   if (E.modo === "ocular") return;
-  E.modo = "ocular"; limpiarAvisos();
+  M?.soltar(); E.modo = "ocular"; limpiarAvisos();
   if (E.conocer) modoConocer(false);
   RES?.quitar();
   $("escena").hidden = true; $("ocular").hidden = false;
@@ -1058,6 +1172,7 @@ function cerrarOcular() {
 function abrirCajon(v = true) {
   $("cajon").hidden = !v;
   if (!v) return;
+  M?.soltar();
   const boton = (id, nombre, nota, activa, f) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "laminilla"; b.dataset.muestra = id; b.setAttribute("aria-pressed", String(activa));
@@ -1091,14 +1206,20 @@ function sincronizarUI(s) {
   const m = MUESTRAS[E.muestra];
   const que = m ? FORMAS[m.id].corto + (E.recipiente ? " en vidrio de reloj" : "") : E.recipiente ? "Vidrio de reloj" : "Platillo vacío";
   $("estado").textContent = `${que} · ${textoFiel(s)}`;
-  $("b-laminilla").textContent = `Muestra: ${m ? FORMAS[m.id].corto : "ninguna"}`;
+  $("b-laminilla").textContent = m ? FORMAS[m.id].corto : "Muestra"; $("b-laminilla").setAttribute("aria-label", `Muestra: ${m ? FORMAS[m.id].corto : "ninguna"}`);      // con «Muestra: Pi…» no se leía
   $("o-laminilla-txt").textContent = m ? FORMAS[m.id].corto : "Muestra";
   $("o-suma").setAttribute("aria-pressed", String(E.suma));
   if (perillas.mover_10) sincronizarPerillas();
 }
-let tAnt = 0;
+let tAnt = 0, remedir = false, vertical = false;
 function cuadro(t) {
-  const dt = Math.min(50, t - (tAnt || t)); tAnt = t;
+  const ms = t - (tAnt || t), dt = Math.min(50, ms); tAnt = t;
+  if (remedir) {                                  // medir borra el lienzo: se hace aquí, justo antes de pintar
+    remedir = false; sucio = true; ajustar(); CAM?.limites();
+    if (vertical !== camara.aspect < 1) { vertical = !vertical; acomodarMuestras(true); }   // al girar el cel cambian las casas
+    if (E.modo === "normal" && !orbitado && !viaje) ponerCamara(poseVista(vistaNormal));
+  }
+  if (reacomodar && E.modo === "normal" && !viaje && !gesto && !M?.sostiene()) { reacomodar = false; if (!orbitado && vistaNormal === "completa") viajar(poseVista("completa"), 350); }
   if (CAM && E.modo === "normal") CAM.revisar(t);
   if (viaje) {
     const k = Math.min(1, (t - viaje.t0) / viaje.dur), e = suave(k);
@@ -1117,8 +1238,13 @@ function cuadro(t) {
     sucio = true;
   }
   if (panoAnim) sucio = true;
-  if (E.crisol_enfria && E.crisol_c > 20.5) { E.crisol_c += (20 - E.crisol_c) * (1 - Math.exp(-dt / 8000)); sucio = true; }   // se enfría solo (≈ 25 s hasta poder tocarlo)
-  if (L && fisica(dt, t, estado())) sucio = true;
+  if (L) {
+    BRAZO ||= crearMesa(MUESTRAS.crisol_caliente.masa_g);
+    if (E.crisol_enfria && E.crisol_c > 23) { E.crisol_c = BRAZO.enfriar(ms, E.crisol_c); sucio = true; }   // se enfría solo (≈ 29 s hasta poder tocarlo)
+    if (fiel(ms, t, estado())) sucio = true;
+  }
+  if (M?.cuadro(dt / 1000)) sucio = true;
+  for (const C of [conMuescas, sueltos]) { C.paso(dt / 1000); if (C.ids.some((id) => C.estado(id).cede !== 0)) sucio = true; }
   if (GUIAME) { seguirMano(); demoDelPaso(); }
   if (MANO.paso(dt / 1000)) sucio = true;
   if (MANO_IZQ.paso(dt / 1000)) sucio = true;
@@ -1130,6 +1256,7 @@ function cuadro(t) {
     revisarErrores(s);
     GUIAME.evaluar(s);
     guiaActual = GUIAME.G.activa ? guiaDelPaso(s) : null;
+    if (guiaActual) PQ.guia(pasosGuia, GUIAME.G.paso);
     encuadrarPaso();
   }
   sincronizarUI(s);
@@ -1147,6 +1274,7 @@ function cuadro(t) {
     camara.updateMatrixWorld();
     uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
     if (TEMBLOR.pintar(escena, camara)) sucio = true;   // el aire sobre el crisol se sigue moviendo
+    hallar?.(s);
     CAL.cuadro(t);
     vista3d(t);
     SENAL?.colocar();
@@ -1161,8 +1289,8 @@ function cuadro(t) {
 }
 function pistaLectura(s) {
   if (!enMesa()) return "La balanza está guardada: vuelve y tócala de la base para ponerla en la mesa.";
-  if (s.carga === 0) return s.lectura === 0 && s.en_cero ? "Lista: platillo vacío, pesas en cero y fiel en la raya. Pon una muestra." : s.lectura > 0 ? "Sin nada en el platillo, regresa las pesas a cero." : "El fiel no marca cero: gira la perilla del cero hasta dejarlo en la raya.";
-  if (s.en_cero) return "Equilibrio: suma los tres brazos y escribe la masa.";
+  if (s.carga === 0) return s.lectura === 0 && cerca(s) ? "Lista: platillo vacío, pesas en cero y fiel en la raya. Pon una muestra." : s.lectura > 0 ? "Sin nada en el platillo, regresa las pesas a cero." : "El fiel no marca cero: gira la perilla del cero hasta dejarlo en la raya.";
+  if (cerca(s)) return s.en_cero ? "Equilibrio: suma los tres brazos y escribe la masa." : "Ya casi: espera a que el fiel se detenga en la raya.";
   return s.desequilibrio > 0 ? "El fiel está arriba: falta masa. Empieza por la pesa de 500 g." : "El fiel cayó: te pasaste. Regresa la última pesa que moviste.";
 }
 
@@ -1174,7 +1302,8 @@ function iniciar() {
   $("b-sonido").hidden = false; $("portada").hidden = true; $("escena").hidden = false;
   $("lienzo").appendChild(renderer.domElement);
   ajustar();
-  new ResizeObserver(() => { ajustar(); CAM?.limites(); if (E.modo === "normal" && !orbitado && !viaje) ponerCamara(poseVista(vistaNormal)); }).observe($("lienzo"));
+  vertical = innerWidth < innerHeight;
+  new ResizeObserver(() => { remedir = true; }).observe($("lienzo"));
   new ResizeObserver(cambio).observe(CAMPO_EL);
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.12, maxDistance: 2.2, maxPolarAngle: 1.5, rotateSpeed: 0.8 });
@@ -1182,7 +1311,7 @@ function iniciar() {
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA(E.lugar ? "guardada" : "completa"),
     lejos: () => { const p = poseVista(E.lugar || vistaNormal === "guardada" ? "guardada" : "completa"); return p.p.distanceTo(p.t); },   // el tope: la vista a la que regresa «Ver todo» (no la más lejana de todas)
-    marco: true, cambio, activo: () => E.modo === "normal" && !viaje && !gesto, libre: (ev) => !bajoElDedo(ev) && !(E.conocer && parteEn(ev)) });
+    marco: true, cambio, activo: () => E.modo === "normal" && !viaje && !gesto && !M?.ocupada(), libre: (ev) => !bajoElDedo(ev) && !(E.conocer && parteEn(ev)) });
   irA("completa", true);
   conectarToques(); conectarCampo(); crearConsola();
   const sinModelo = (e) => { $("cargando").textContent = "No se pudo cargar la balanza."; registrarError(e); };
@@ -1194,6 +1323,7 @@ function iniciar() {
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(buf, "", (g) => {
       escena.add(g.scene);
       prepararModelo(g.scene);
+      crearMuestras();
       prepararKit();
       $("cargando").hidden = true;
       cambio();
@@ -1201,7 +1331,8 @@ function iniciar() {
       if (CAL.p.contornoMin > 0) contornosChicos(escena, CAL.p.contornoMin);   // calidad ligera: piezas chicas sin contorno
       if (MANO.encendida) setTimeout(() => { MANO.cargar(); MANO_IZQ.cargar(); }, 800);   // después del arranque: no pesa en él
       document.dispatchEvent(new Event("balanza-listo"));
-      bienvenida({ clave: "balanza-bienvenida-v1", pieza: "una pesa, la perilla del cero o una muestra" });
+      bienvenida({ clave: "balanza-bienvenida-v1", pieza: "una pesa, la perilla del cero o una muestra",
+        alCerrar: () => T.misterio({ alInvestigar: () => { elegirPractica("monedas"); abrirGuia(true); } }) });
     }, sinModelo);
   }).catch(sinModelo);
   renderer.setAnimationLoop((t) => { try { cuadro(t); } catch (err) { registrarError(err); sucio = true; } });
@@ -1246,7 +1377,7 @@ $("b-prueba").addEventListener("click", () => PRUEBA?.abrir(true));
 $("prueba-cerrar").addEventListener("click", () => PRUEBA?.abrir(false));
 $("resumen-ok").addEventListener("click", () => abrirResumen(false));
 $("resumen-cerrar").addEventListener("click", () => abrirResumen(false));
-$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); abrirResumen(true); });
+$("resumen-nueva").addEventListener("click", () => { sesion.reiniciar(); T.olvidar(); abrirResumen(true); });
 $("aviso-cerrar").addEventListener("click", limpiarAvisos);
 $("b-sonido").addEventListener("click", () => { const on = alternarSonido(); $("b-sonido").dataset.activo = String(on); $("b-sonido").setAttribute("aria-label", on ? "Silenciar" : "Activar sonido"); });
 addEventListener("keydown", (e) => {
@@ -1361,7 +1492,12 @@ window.__balanza = {
     };
   },
   bajo: (x, y) => bajoElDedo({ clientX: x, clientY: y }),
-  listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
+  // Maitl: los controles como los pide probar-maitl-intencion.mjs, y lo que lleva la mano
+  maitl: () => ({ estados: Object.fromEntries(conMuescas.ids.map((id) => [id, controlesDe().estado(id)])), avisos: avisosMaitl.slice(), declarados: TACTO.controles, revisar: [...conMuescas.revisar(), ...sueltos.revisar(), ...M.nucleo.revisar()] }),
+  borrarAvisosMaitl: () => { avisosMaitl.length = 0; }, controlEn: (x, y) => CONTROL_DE_NODO[bajoElDedo({ clientX: x, clientY: y })?.nodo] ?? null,
+  ejeControl: () => aPantalla(partes.balanza_tornillo_cero.getWorldPosition(new THREE.Vector3())),
+  agarre: () => ({ ...M.estado(), en: M.sostiene() && M.pantalla(M.sostiene()) }), soltar: () => M.soltar(),
+  listo: () => !!GUIAME, cambio, sonido: sonidoActivo, tlamatini: () => T, cuaderno: () => C,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   finos: () => Object.fromEntries(Object.entries(FINOS).map(([c, F]) => [c, { visible: F.visible(), cerca: F.cerca }])),
   cortadas: () => CAM.cortadas({ objetos: [...tocables, ...Object.values(objetos)] }),
@@ -1371,7 +1507,7 @@ window.__balanza = {
   pintarCampo, quieto: () => E.fiel_quieto && !carga3d && !viaje,
   // técnica real (16 dic)
   elegirPractica, practica: () => practica, mano: () => MANO.estado(), manoIzq: () => MANO_IZQ.estado(), demos: () => [...DEMOS_HECHOS], pasadas: () => FROTA.pasadas,
-  pantallaFiel() { camara.updateMatrixWorld(); return aPantalla(P_FIEL); }, temblor: () => TEMBLOR.hay(), pano: () => pano.visible, brasa: () => !!objetos.crisol_caliente?.children[1].visible,
+  pantallaFiel() { camara.updateMatrixWorld(); return aPantalla(P_FIEL); }, temblor: () => TEMBLOR.hay(), pano: () => pano.visible, brasa: () => !!objetos.crisol_caliente?.userData.base.children[1].visible,
   manoA: (p) => { const q = new THREE.Vector3(...p); const ps = MANO.puntos(2); return ps.length ? +Math.min(...ps.map((v) => v.distanceTo(q))).toFixed(4) : null; },
   pantallaDe: (p) => { camara.updateMatrixWorld(); return aPantalla(new THREE.Vector3(...p)); },
   mundoDe: (n) => (objetos[n] ? objetos[n].position : partes[n].getWorldPosition(new THREE.Vector3())).toArray(),
