@@ -30,9 +30,14 @@
 >
 > TODOS: en pausa hasta el 26 de febrero los personajes, los laboratorios oscuros, la idea nueva del mechero y la casa. Las ideas nuevas se anotan, no se construyen. Nadie borra archivos. Nadie une nada sin mi sí, salvo lo que ya le aprobé a D.
 
-- **Sin excepción para ideas nuevas:** tampoco se construyen mejoras del Templo Mayor.
+
+**Aprobación y corrección de Gato (25 dic, ~20:10; tal cual):**
+> G: sí, aprobado por Gato. Cuando D una el dinamómetro, pide la flecha de lado en los pasos 5 y 15 y ajusta su prueba. Que no tape números, rayas ni el disco a 360, 390 y 1366. Enseña antes y después.
+>
+> Corrección: en el mensaje para todos faltó decir que sí se permite mejorar célula, probeta, separación, Templo Mayor y cuaderno. En Templo Mayor puedes arreglar o mejorar lo que ya existe, sin agregar partes nuevas. Blender sigue en pausa y la demo y la fábrica van primero.
+
 - **A las 20:01, D no había subido el dinamómetro unido** (`integracion/ronda-4` en `592ab1d7`).
-- **Pasos 5 y 15, qué revisar:** que los números se lean a 390 en ligera y que la flecha no tape la escala. La flecha de lado pide un cambio chico en la pieza (`lado: "izquierda"`): se le preguntó a Gato y no se hace sin su sí.
+- **Pasos 5 y 15, qué revisar:** que los números se lean a 390 en ligera y que la flecha no tape la escala. **La flecha de lado, aprobada:** cuando D suba el dinamómetro unido, en `dinamometro.js:1039` pasar `{ lado: "izquierda" }` a `SENAL.apuntar` solo si `senal` es `leer_dinamometro`, y ajustar la prueba de la guía, que hoy pide la punta encima del disco. Un turno corto, después de F: pasos 5 y 15 a 360, 390 y 1366, antes y después, con números, rayas y disco sin tapar. **Solo el dinamómetro:** la prensa (pasos 29 y 32) no entró en esta aprobación.
 
 ## Decisiones de Gato (25 dic, noche; tal cual lo que toca a G y a todos)
 > C, F y G: quedan en pausa hasta el 26 de febrero los personajes, los laboratorios oscuros, la idea nueva del mechero y el prototipo de la casa. No se borra nada. Las ideas nuevas se anotan y no se construyen, salvo lo que mejore célula, probeta, separación, Templo Mayor o cuaderno.
@@ -42,7 +47,7 @@
 > De ahora en adelante, si necesitas una decisión de Gato, ponla al final de tu mensaje bajo «DECISIÓN PARA GATO», con tu recomendación.
 
 - **La casa queda en pausa hasta el 26 feb 2027,** aunque antes se libere Blender. Se queda como está en `prototipos/G-casa` (`9dacd02d`); al retomarla, seguir en «Orden de lo que falta», paso 1.
-- **Templo Mayor:** en espera; la puesta al día de las 20:00 quitó la excepción. Blender sigue en pausa.
+- **Templo Mayor:** se puede arreglar o mejorar lo que ya existe, sin agregar partes nuevas. No se adelanta a la demo ni a la fábrica, y Blender sigue en pausa.
 
 ### Archivos sin uso de G, para la lista de D (25 dic; no se borró ninguno)
 Ningún archivo de código los carga: se buscó cada nombre y se leyó cómo arma el código los nombres por partes. No se probó en Chrome quitándolos.
