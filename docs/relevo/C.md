@@ -12,7 +12,7 @@
   4. «Una sola sal, compartida con G. Pónganse de acuerdo en el archivo antes de empezar.»
   5. «Tres niveles: en ligera, menos granos, pero la misma forma.»
 - Se le enseña a Gato el antes y después a tamaño real.
-- **Propuesto a G, sin respuesta todavía:** `plantilla/interactivos/balanza/sal.js` (sin tocar `kit/`), con la forma en seco y el dibujo por instancias. Mismo formato que su `granos.js` (`ef6226cb`): x, y, z, lado. Su movimiento al disolverse se queda en su archivo.
+- **Archivo propuesto, sin respuesta de G:** `plantilla/interactivos/kit/sal.js` (lo pide D; falta el sí de Gato para escribir en `kit/`), con la forma en seco y el dibujo por instancias. Mismo formato que su `granos.js` (`ef6226cb`): x, y, z, lado. Su movimiento al disolverse se queda en su archivo.
 
 ## La fábrica antes (Gato, 25 dic, 22:00): sigue valiendo para la fila
 
