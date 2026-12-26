@@ -12,7 +12,11 @@ Gato dijo SÍ a la mesa, SÍ a la sal y aprobó la guía de claro y oscuro (A7, 
    - F: la interfaz 1.3.0 está en `diseno/muestra` `9a8c5a6c`; dice que Gato no la quiere en ninguna pieza antes de abrir la fábrica. Pasos en su `docs/adoptar-interfaz.md`.
    - «textos: 0»: la prueba saltaba al paso 10 creyendo que era «leer». Además, al alumno se le cerraba la lectura a los 2.2 s del equilibrio aunque ya moviera otra vez la pesa: corregido.
    - «libre: false»: con la tarjeta de Guíame alta queda menos del 30 % del alto y `kit/camara.js` encuadra sin contarla; la pesa quedaba detrás. Se corrige en la balanza (`libreDeLaTarjeta`). A otras piezas les puede pasar: es del kit.
-2. Sal: **`conectar/sal` = `62d04056`** (ya trae `859315c6`), SIN VER EN CHROME. Los datos dicen 10 g, valor de ejemplo, igual que el dibujo. Prueba nueva `SOLO=sal`: 360, 433, deluxe y PC, quieta y cuadro por cuadro (`sal-*-mov-NN.jpg`). También `SOLO=errores`, `SOLO=visibles` y `SOLO=prueba`. Gato la ve en pantalla antes de unirla. Meta: 3 ene.
+2. **Sal: `conectar/sal` = `db95a41f`** (trae la balanza `ef3398b8`). NO se une hasta que Gato la vea en pantalla. Meta: 3 ene. En Chrome de la PC: `SOLO=sal` 19 de 19, `SOLO=visibles` 36 de 36, `SOLO=tecnica,errores ANCHO=360` 53 de 53. Vista cuadro por cuadro a 433: regarse (ligera, deluxe) y limpiar (ligera).
+   - 1366-alta al limpiar no era falla: bajan 60 de 420 granos por cuadro como tope; con 7 cuadros en la nube no alcanzaba a terminar en los 3 s de la prueba.
+   - «Vidrio visto al 33 %»: la medida contaba la sal como algo que lo tapa. Corregido en `revisarMuestra`.
+   - Sin ver: soltarla con la mano (las pruebas la ponen directo) y limpiar en deluxe y en PC. Al limpiar, algunos granos se van aunque el paño no pase justo encima.
+   - Para verla: `npx serve -l 8105` en la carpeta de la rama y abrir `/plantilla/interactivos/balanza/`.
 
 **Después de que entre la balanza**
 3. Su mesa, en rama aparte. En cel la balanza más grande y con menos pared vacía arriba; al leer, el fondo no compite con las escalas; los pasos conservan su acercamiento. Con ella, los botones claros de las orillas y los avisos de A7, cuando F entregue la interfaz 1.3.0. Mandar 360, 433 y PC, KB y cuadros por segundo.
