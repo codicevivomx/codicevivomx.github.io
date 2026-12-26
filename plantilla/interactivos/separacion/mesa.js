@@ -21,7 +21,7 @@ const COSAS = {
   capsula: { material: "porcelana", masa_g: CAPSULA_G, area_aire_cm2: 90, capacidad_mL: 80, area_superficie_cm2: 45, area_mojada_cm2: 55 },
 };
 const RECIPIENTES = { A: "vasoA", P: "papel", B: "vasoB", C: "capsula", F: "fuera" };
-const GIRO = 12;                               // rad/s del agitador: unas dos vueltas por segundo, la agitación completa de Ollin
+export const GIRO = 12;                               // rad/s del agitador: unas dos vueltas por segundo, la agitación completa de Ollin
 const SOBRE_LA_BOCA = 0.062, LEJOS = [-0.4, 0, 0.2];      // m: el fondo de la cápsula sobre la tela · el azulejo
 const RESBALA_ML = 10;                          // con esto o menos en el vaso, la arena del fondo se va con el agua (verificar)
 // lo que la tela de alambre guarda y le sigue dando a la cápsula al apagar: 35 g de hierro (0.45 J/g·K) unos 300 °C arriba del agua que hierve (verificar)

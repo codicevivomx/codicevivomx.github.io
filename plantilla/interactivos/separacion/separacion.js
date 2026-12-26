@@ -34,7 +34,7 @@ import { crearLiquido, crearChorro, crearGota, solidoVisible, sedimentoAlFrente 
 import { conOrilla, orillaDe } from "./orilla.js";
 import { conTintaLimpia } from "./tinta-deluxe.js";
 import { indiceSustancias } from "../kit/mezcla.js";
-import { crearMesa, CAPSULA_G } from "./mesa.js";   // Ollin: una sola cuenta del agua, la sal, la arena y el calor (24 dic)
+import { crearMesa, CAPSULA_G, GIRO } from "./mesa.js";   // Ollin: una sola cuenta del agua, la sal, la arena y el calor (24 dic)
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
@@ -753,8 +753,8 @@ function colocarTodo(dt = 0) {
     const p = puntaGuia(); ag.position.copy(p); ag.quaternion.setFromUnitVectors(V3(0, 1, 0), DIR_GUIA);
   } else {
     raices.vasoA.updateMatrixWorld(true);
-    const giroA = performance.now() / 160, r = E.revolviendo ? 0.012 : 0.008;
-    const base = V3(Math.cos(E.revolviendo ? giroA : 0.6) * r - 0.004, 0.004, Math.sin(E.revolviendo ? giroA : 0.6) * r).applyMatrix4(raices.vasoA.matrixWorld);
+    const r = 0.008 + 0.004 * giroAg.v / GIRO;
+    const base = V3(Math.cos(giroAg.a) * r - 0.004, 0.004, Math.sin(giroAg.a) * r).applyMatrix4(raices.vasoA.matrixWorld);
     ag.position.copy(base); ag.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(0.3, 1, -0.12).normalize()).premultiply(raices.vasoA.quaternion);
   }
   // cápsula: azulejo, platillo, tripié, en las pinzas o rota (llegan en la segunda etapa: prepararFuego)
@@ -1603,6 +1603,7 @@ function conectarToques() {
   });
 }
 let tAgita = 0;                      // hasta cuándo da vueltas el agitador (ms): si la mano se detiene, deja de revolver
+const giroAg = { a: 0.6, v: 0 };      // ángulo (rad) y velocidad (rad/s) del agitador: la misma vuelta que mueve el agua en Ollin; arranca y para suave, sin brincar de lugar
 function agitar(px, ms = 250) {
   if (cA.volumen < 1) { if (!E.agitoSeco) { E.agitoSeco = true; aviso("Primero el agua: sin agua la sal no se disuelve.", 2600); } return; }
   E.revolviendo = true;
@@ -1656,6 +1657,10 @@ function fisica(dt, t) {
   const enTripie = E.capsula === "tripie" && E.tela === "tripie", encendido = !!MQ?.Q.encendido, arde = enTripie && encendido, revuelve = E.revolviendo && performance.now() < tAgita;
   const normal = gesto || E.cerillo !== "guardado" || (gasF() > 0 && !encendido);
   MESA.revolver(revuelve);
+  if (revuelve || giroAg.v) {
+    giroAg.v += ((revuelve ? GIRO : 0) - giroAg.v) * (1 - Math.exp(-dt / 0.18)); if (!revuelve && giroAg.v < 0.1) giroAg.v = 0;
+    giroAg.a = (giroAg.a + giroAg.v * dt) % (2 * Math.PI); mueve = true;
+  }
   MESA.paso(dt, { tripie: enTripie, flama: arde, veces: revuelve ? RAPIDO_AGITA : normal ? 1 : arde && cC.volumen < CASI_SECA ? RAPIDO_FINAL : arde || cC.temperatura > AMBIENTE ? RAPIDO : cA.suspendido > 0.02 ? RAPIDO_ASIENTA : 1 });
   if (!MQ) MESA.OL.cuadro(dt * 1000);                  // mientras no llega el mechero, que es quien lo mueve
   E.sal_suelta_g = cA.cristales.sal || 0; E.sal_perdida_g = MESA.perdida();
