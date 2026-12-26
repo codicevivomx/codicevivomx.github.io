@@ -39,6 +39,11 @@
 - **A las 20:01, D no había subido el dinamómetro unido** (`integracion/ronda-4` en `592ab1d7`).
 - **Pasos 5 y 15, qué revisar:** que los números se lean a 390 en ligera y que la flecha no tape la escala. **La flecha de lado, aprobada:** cuando D suba el dinamómetro unido, en `dinamometro.js:1039` pasar `{ lado: "izquierda" }` a `SENAL.apuntar` solo si `senal` es `leer_dinamometro`, y ajustar la prueba de la guía, que hoy pide la punta encima del disco. Un turno corto, después de F: pasos 5 y 15 a 360, 390 y 1366, antes y después, con números, rayas y disco sin tapar. **Solo el dinamómetro:** la prensa (pasos 29 y 32) no entró en esta aprobación.
 
+## Molde aprobado (Gato, 25 dic, 20:22; tal cual)
+> G: Gato aprobó el molde del dinamómetro (25 dic, 20:22). Todavía no empieces la práctica nueva. Espera a que D lo una con dos cambios: que no dibuje en reposo y el círculo con la aguja real. Mientras tanto, sin construir, propón en media hoja qué práctica harías para probar el molde. Tiene que servir a lo de febrero: célula, probeta, separación, Templo Mayor o cuaderno. Di qué usarías tal cual y qué crees que le falta al molde. Gato elige.
+
+- **Propuesta entregada:** `docs/propuestas/practica-con-el-molde.md`. Recomendada: «La sal que ya no se ve». **No se construye** hasta que Gato elija y D una el molde con sus dos cambios.
+
 ## Decisiones de Gato (25 dic, noche; tal cual lo que toca a G y a todos)
 > C, F y G: quedan en pausa hasta el 26 de febrero los personajes, los laboratorios oscuros, la idea nueva del mechero y el prototipo de la casa. No se borra nada. Las ideas nuevas se anotan y no se construyen, salvo lo que mejore célula, probeta, separación, Templo Mayor o cuaderno.
 >
