@@ -193,7 +193,7 @@ const VISTAS = {
   repuestos: [[0.11, 0.06, 0.06], [0.08, 0.7, 1], 0.15, 0.18],
   vaso_salida: [[-0.115, 0.15, 0.118], [0.1, 0.3, 1], 0.13, 0.16],   // el vaso con agua azul (VASO) y la jeringa encima
   arquimedes: [[0.22, 0.17, -0.08], [-0.15, 0.3, 1], 0.17, 0.22],
-  dinamometro: [[0.205, 0.3, -0.125], [0, 0.05, 1], 0.05, 0.055],
+  dinamometro: [[0.205, 0.3, -0.125], [0, 0.05, 1], 0.05, 0.02],      // en celular, tres veces más cerca: a 360 los números eran puntitos y el paso pide leerlos (25 dic)
   pinza: [[0.2, 0.25, -0.13], [0.05, 0.25, 1], 0.16, 0.2],
   vaso_arq: [[0.205, 0.08, -0.125], [0, 0.25, 1], 0.07, 0.08],
 };
@@ -1812,6 +1812,7 @@ const GANCHO = window.__prensa = {
   },
   donde(n) { const o = escena.getObjectByName(n); if (!o) return null; const b = new THREE.Box3().setFromObject(o); return { visible: visibleDe(o), min: b.min.toArray().map((v) => +v.toFixed(4)), max: b.max.toArray().map((v) => +v.toFixed(4)) }; },
   irPaso(k) { GUIAME.G.paso = k; GUIAME.G.marcados = k; cambio(); },
+  pxPorN: () => { const p = DIN.tubo.getWorldPosition(V3()), y = yDisco(); return aPantalla(V3(p.x, y - M_POR_N, p.z)).y - aPantalla(V3(p.x, y, p.z)).y; },      // cuántos pixeles de la página mide 1 N de la escala
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),
   camaraKit: () => CAM, ponerCam(p, t) { camara.position.set(...p); if (t) controles.target.set(...t); controles.update(); orbitado = true; cambio(); },
