@@ -30,7 +30,7 @@ import { crearHallazgos } from "../mechero/hallazgos.js";
 import { crearPrueba } from "../kit/prueba.js";
 import { crearSesion, filasResumen, llenarResumen } from "../kit/evidencia.js";
 import { crearPerilla, girarPerilla } from "../kit/perillas.js";
-import { FORMAS, texturaMancha } from "./muestras.js";
+import { FORMAS, texturaMancha, salQueQueda } from "./muestras.js";
 import { instalarAvisos, reportar } from "../kit/aviso-error.js";
 import { vigilarNegro, vigilarVista3d } from "../kit/lienzo-seguro.js";
 import { crearCalidad, limitarTexturas, contornosChicos } from "../kit/calidad.js";
@@ -151,7 +151,7 @@ const manoDe = (lado) => crearManos({ escena, renderer, cargador: new GLTFLoader
 const MANO = manoDe("der"), MANO_IZQ = manoDe("izq");
 const camara = new THREE.PerspectiveCamera(30, 1, 0.005, 10);
 const SOL = new THREE.Vector3(-0.5, 0.78, 0.55).normalize();
-let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa", orbitado = false, sucio = true;
+let controles, CAM = null, SENAL = null, viaje = null, vistaNormal = "completa", orbitado = false, orbitadoAntes = false, sucio = true;
 const cambio = () => { sucio = true; };
 
 const VISTAS = {
@@ -218,7 +218,8 @@ const CONTROL_DE_NODO = {
 };
 // zonas de toque invisibles (más grandes que la pieza) para lo chico: [nodo, radio (m)]
 const ZONAS = [["balanza_jinete_500g", 0.011], ["balanza_jinete_100g", 0.011], ["balanza_jinete_10g", 0.011], ["balanza_tornillo_cero", 0.017]];
-let raiz = null, mancha = null, pano = null;
+let raiz = null, mancha = null, resto = null, salT = 0,      // resto: la sal que se queda en el platillo
+  pano = null;
 const objetos = {};                  // muestras y vidrio de reloj: id → Group
 
 function parteDe(o) {
@@ -261,6 +262,7 @@ function rearmar() {
   // en deluxe la tinta se dibuja en pantalla para toda la escena: lo que hace la página guarda su contorno
   escena.traverse((o) => { if (o.userData.cvContorno && !delNivel(o) && !deRealce.has(o.material)) o.visible = conCasco; });
   if (conCasco) contornosChicos(escena, CAL.p.contornoMin);
+  if (resto && resto.userData.de !== TLA.nivel) { resto.userData.de = TLA.nivel; resto.userData.nivel(TLA.nivel); objetos.sal.userData.sal.nivel(TLA.nivel); }
   cambio();
 }
 
@@ -274,16 +276,17 @@ function prepararModelo() {
   tapete.position.set(0.01, -0.0011, LUGAR);
   escena.add(tapete);
   // el polvo del platillo y el paño
-  mancha = new THREE.Mesh(new THREE.CircleGeometry(0.07, 40), new THREE.MeshBasicMaterial({ map: texturaMancha(false), transparent: true, depthWrite: false }));
-  mancha.rotation.x = -Math.PI / 2; mancha.renderOrder = 1; mancha.visible = false; mancha.userData.fuerte = false;
+  mancha = new THREE.Mesh(new THREE.CircleGeometry(0.07, 40), new THREE.MeshBasicMaterial({ map: texturaMancha(), transparent: true, depthWrite: false }));
+  mancha.rotation.x = -Math.PI / 2; mancha.renderOrder = 1; mancha.visible = false;
   escena.add(mancha);
+  if (MUESTRAS.sal) escena.add(resto = salQueQueda(CAL.nivel, MUESTRAS.sal.masa_g));
   pano = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.004, 0.05), materialNPR({ name: "pano", userData: { cv_tipo: "toon", cv_hex: "E8C9A0" } }));
   contorno(pano, 0.0006); pano.visible = false;
   escena.add(pano);
   // las muestras sobre la mesa, al frente
   for (const [id, f] of Object.entries(FORMAS)) {
     if (id !== "vidrio_reloj" && !MUESTRAS[id]) continue;
-    const g = new THREE.Group(), base = f.hacer();
+    const g = new THREE.Group(), base = f.hacer(CAL.nivel, MUESTRAS[id]?.masa_g);
     g.add(base); Object.assign(g.userData, base.userData, { muestra: id, base });
     g.userData.bajo = new THREE.Box3().setFromObject(g).min.y;   // se apoya por su punto más bajo (la piedra es irregular)
     g.position.set(casaDe(id).x, -g.userData.bajo, casaDe(id).z);
@@ -318,21 +321,20 @@ function actualizarModelo(t) {
   // lo que hay en el platillo
   raiz.updateMatrixWorld(true);
   const c = centroPlatillo(), piso = c.y;          // (tapa a piso() solo aquí) el pivote del platillo es el centro de su cara de arriba
-  mancha.visible = !E.platillo_limpio;
+  mancha.visible = !E.platillo_limpio && !E.mancha_fuerte;
   mancha.material.opacity = gesto?.frota ? Math.max(0.2, 1 - FROTA.pasadas / PASADAS) : 1;   // se va con cada pasada del paño
-  if (mancha.visible) {
-    if (mancha.userData.fuerte !== E.mancha_fuerte) { mancha.material.map.dispose(); mancha.material.map = texturaMancha(E.mancha_fuerte); mancha.userData.fuerte = E.mancha_fuerte; }
-    mancha.position.set(c.x, piso + 0.0002, c.z);
+  if (mancha.visible) mancha.position.set(c.x, piso + 0.0002, c.z);
+  if (resto) {                                     // la sal: montón, dentro del vidrio o regada; lo que deja se va con el paño
+    const ms = Math.min(50, t - salT), g = objetos.sal, sola = E.muestra === "sal" && !E.recipiente; salT = t;
+    const mueve = g.userData.sal.paso(ms, sola, E.muestra === "sal" && E.recipiente), va = resto.userData.paso(ms, E.mancha_fuerte ? (gesto?.frota ? 1 - FROTA.pasadas / PASADAS : 1) : 0);
+    resto.visible = !sola; if (sola) resto.position.set(g.position.x, 0, g.position.z); resto.position.y = piso;
+    if (mueve || va) cambio();
   }
   for (const [id, g] of Object.entries(objetos)) {
     const n = M?.nucleo.objeto(id); if (!n || n.estado !== "quieto") continue;   // en la mano o cayendo: la mueve Maitl
     const enPlatillo = id === "vidrio_reloj" ? E.recipiente : E.muestra === id;
-    const regada = id === "sal" && enPlatillo && !E.recipiente;
     const enVidrio = enPlatillo && id !== "vidrio_reloj" && E.recipiente;
-    if (g.userData.formas) { g.userData.formas.enVidrio.visible = enVidrio; g.userData.formas.plano.visible = !enVidrio; }
-    if (id === "sal") g.userData.formas.plano.children[0].material.visible = !regada;   // regada no lleva contorno: con aro parecía un hoyo
     if (enPlatillo) g.position.set(n.x, piso - g.userData.bajo + (enVidrio ? objetos.vidrio_reloj.userData.fondo : 0), n.z);   // el platillo sube y baja con el brazo (≤ 1.7 mm): lo que tiene encima, con él
-    g.scale.set(regada ? 1.9 : 1, regada ? 0.35 : 1, regada ? 1.9 : 1);
   }
   if (panoAnim) {
     const q = Math.min(1, (t - panoAnim) / 650);
@@ -1118,7 +1120,7 @@ for (const [c, marca, menor] of [["mover_500", 100, 100], ["mover_100", 10, 10],
 function conectarToques() {
   const el = renderer.domElement;
   el.addEventListener("pointerdown", (ev) => {
-    if (CAM?.pasando()) return;                           // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara
+    if (CAM?.pasando()) { orbitado = true; return; }      // kit/camara.js: dos dedos sobre una pieza son un pellizco de la cámara
     if (gesto?.tRec && ev.pointerId !== gesto.id) { clearTimeout(gesto.tRec); gesto.tRec = 0; }   // un segundo dedo (pellizco, giro): el primero no se está recargando
     if (E.modo !== "normal" || gesto) return;
     MANO.cortarDemo(); MANO_IZQ.cortarDemo(); MANO.dedo(ev.clientX, ev.clientY);
@@ -1129,7 +1131,7 @@ function conectarToques() {
     else if (gesto.control === "poner_muestra" && enMesa() && E.muestra === "ninguna" && !E.recipiente) { gesto.frota = true; FROTA.tomar(ev); }   // el platillo vacío se frota con el paño
     else if (gesto.control === "girar_cero" && enMesa()) { E.agarrado = "girar_cero"; tomarControl("girar_cero"); GIRO_CERO.tomar(ev); }
     else if (gesto.control === "cargar" && (E.cargada === "guardada" || enMesa()) && !carga3d) empezarLlevarBase(gesto);
-    controles.enabled = false;
+    controles.enabled = false; orbitado = orbitadoAntes;      // el dedo cayó en una pieza: no giró la cámara, y el encuadre se sigue acomodando
     try { el.setPointerCapture(ev.pointerId); } catch { /* eventos sintéticos */ }
     cambio();
   });
@@ -1424,7 +1426,7 @@ function iniciar() {
   new ResizeObserver(cambio).observe(CAMPO_EL);
   controles = new OrbitControls(camara, renderer.domElement);
   Object.assign(controles, { enableDamping: true, enablePan: false, minDistance: 0.12, maxDistance: 2.2, maxPolarAngle: 1.5, rotateSpeed: 0.8 });
-  controles.addEventListener("start", () => { orbitado = true; });
+  controles.addEventListener("start", () => { orbitadoAntes = orbitado; orbitado = true; });      // avisa antes de saber si el dedo cayó en una pieza
   SENAL = crearSenal({ contenedor: $("escena"), camara, lienzo: renderer.domElement });
   CAM = crearCamara({ camara, controles, lienzo: renderer.domElement, mallas: () => tocables, volver: () => irA(E.lugar ? "guardada" : "completa"),
     lejos: () => { const p = poseVista(E.lugar || vistaNormal === "guardada" ? "guardada" : "completa"); return p.p.distanceTo(p.t); },   // el tope: la vista a la que regresa «Ver todo» (no la más lejana de todas)
@@ -1578,6 +1580,11 @@ window.__balanza = {
   // pantalla, con rayos por una rejilla de 2 px sobre su caja: `silueta` (px² que ocuparía sola) y `vista` (px² donde
   // es lo primero que encuentra el rayo y no hay botones encima). El vidrio de otro objeto no tapa.
   muestras: () => Object.keys(objetos),
+  sal() {                                         // cómo va la sal: hasta dónde llega el grano más lejano (mm), cuántos hay y cuántos quedaron en el platillo
+    const de = (g) => g.children.at(-1).children[0], q = de(objetos.sal.userData.base).geometry, d = q.attributes.grano.array; let r = 0;
+    for (let i = 0; i < q.instanceCount * 4; i += 4) r = Math.max(r, Math.hypot(d[i], d[i + 2]));
+    return { radio: +(r * 1000).toFixed(1), granos: q.instanceCount, resto: resto.visible ? de(resto).geometry.instanceCount : 0 };
+  },
   revisarMuestra(id) {
     const g = objetos[id]; if (!g) return null;
     camara.updateMatrixWorld(); escena.updateMatrixWorld(true);
@@ -1592,6 +1599,7 @@ window.__balanza = {
       const p = aPantalla(new THREE.Vector3(k & 1 ? caja.max.x : caja.min.x, k & 2 ? caja.max.y : caja.min.y, k & 4 ? caja.max.z : caja.min.z));
       x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
     }
+    const suya = (o) => { const m = muestraDe(o); return m === id || id === "vidrio_reloj" && E.recipiente && m === E.muestra; };      // lo que se pesa dentro del vidrio no lo «tapa»: para eso es
     const lienzo = renderer.domElement.getBoundingClientRect(), P = 2;
     let silueta = 0, vista = 0, botones = 0, tapa = "";
     for (let y = Math.max(lienzo.top, y0); y <= Math.min(lienzo.bottom - 1, y1); y += P) for (let x = Math.max(lienzo.left, x0); x <= Math.min(lienzo.right - 1, x1); x += P) {
@@ -1600,8 +1608,8 @@ window.__balanza = {
       silueta++;
       const encima = document.elementFromPoint(x, y);
       if (encima !== renderer.domElement) { botones++; tapa ||= encima?.id || String(encima?.className || encima?.tagName); continue; }
-      const h = rc.intersectObject(escena, true).find((h) => solida(h.object) && (muestraDe(h.object) === id || h.object.material.userData.tipo !== "vidrio"));
-      if (h && muestraDe(h.object) === id) vista++;
+      const h = rc.intersectObject(escena, true).find((h) => solida(h.object) && (suya(h.object) || h.object.material.userData.tipo !== "vidrio"));
+      if (h && suya(h.object)) vista++;
     }
     const s = g.getWorldScale(new THREE.Vector3());
     return {
