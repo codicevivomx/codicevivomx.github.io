@@ -282,3 +282,11 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Siguiente:** 1) grabar; 2) codificar cuidando el peso y comparar con los de antes; 3) dedo a 433 y 360; 4) fotos a 360, 433, 1366 y 1920; 5) recorrido y medida con el procesador frenado; 6) video. Cada uno en su turno corto.
 - **Reglas propuestas en `docs/interfaz.md`** (rama `diseno/muestra`), por aprobar: si parece que se toca, se toca; la predicción va con la pregunta; nada se estira más de 1.3 veces.
 - **En pausa:** los bordes de `laboratorio/orillas.js`. No se empezó.
+
+## 25 dic 2026, 23:25: la piedra espera a la predicción; la guía de diseño, pendiente de recibir
+
+- **Vigente en `diseno/muestra`: `0d108a7c`, sin ver en Chrome** (las pruebas las corre el coordinador en la nube: `probar-dedo.mjs`, y `probar-escondidos.mjs` porque también baja la piedra).
+- **Hecho:** la piedra no baja hasta que el alumno mueva la liga. Si la toca antes, dice «Primero pon la liga donde crees que llegará el agua.» y la flecha vuelve a señalar la liga. Un toque sin moverla no cuenta. Quien no juega la sigue viendo bajar sola en «Descubre por qué»; si ahí mueve la liga, la piedra sube para predecir sin ver la respuesta. Comprobado sin Chrome, con una página de mentiras: 10 casos.
+- **Detenido:** `docs/interfaz.md`, `plantilla/interfaz` 1.2.0 y la portada de Flama. Gato aprobó la guía (25 dic, 23:09), pero `guia-direccion-de-arte.md` y `guia-diseno-codigo.md` viven en el proyecto de claude.ai y este chat no puede leerlo. Se los pedí.
+- **Cambia lo de los clips:** solo se graba el de Flama. Los demás esperan a que Gato la vea en su celular. Turnos de menos de 4 minutos, al final de la fila, D primero. El vigilante quedó apagado; no se grabó ningún clip.
+- **E espera la 1.2.0** para la probeta: ojo de dos estados con su línea, asa de la liga con número (activa o no), cuatro flechas que se detienen a los 10 segundos y tres respuestas apiladas en celular.
