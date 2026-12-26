@@ -20,6 +20,8 @@ F pasa primero en la fila de Chrome (la demo, 27 o 28 dic). Fábrica: límite 17
 
 **Sombra del piso (de A, `motores/blanco-frio`, Tlahcuilo 1.8.0). NO conectar hasta que Gato apruebe el blanco frío:** balanza, «sol: SOL» en su crearTlahcuilo; mechero, «sol: SOL, piso: 0». No proyectan sombra la botella y las muestras de la balanza ni el soporte y la espátula del mechero. Al unir, revisar que no choque con `pintarZona` (kit/tlahcuilo.js) y «lado» (kit/tinta.js) de la aguja de cerca.
 
+**No unir juntos todavía** `motores/reposo-nitido` y «La aguja, de cerca» en la misma pieza: el reposo vuelve a dibujar por dentro de Tlahcuilo y borra el círculo. A junta `kit/tinta.js` y agrega una función opcional para repintar la pieza completa; ahí se le pasa `pinta()` del molde.
+
 **Para Blender, cuando se levante la pausa:** los dos topes metálicos junto a la aguja de la balanza se ven toscos de cerca (lo vio Gato).
 
 **Nombres sobre un botón (Gato, 25 dic):** primero se mueven a un lugar libre junto a su objeto; se esconden solo si no hay ninguno y salen al tocarlo; el del paso nunca se esconde. En el kit (1deb70fd), sin ver en Chrome; lo revisan `probar-nombres.mjs` (360×640 y 412×915) y el Guíame completo de pH, dinamómetro y prensa. La probeta se une sin «Mide 37 mL» ni «Ponte a prueba»: Gato aprobó que se construyan, no el resultado. Cuando las piezas pasen, se le avisa a Gato el commit exacto para jugarlas en su celular; la balanza no las detiene.
