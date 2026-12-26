@@ -1,5 +1,5 @@
 {
-  "nota": "Material del piloto (docs/piloto.md): una prueba corta por instrumento listo, la misma antes y después de la práctica real, y lo que el maestro observa en esa práctica. Lo arman prueba.html y registro.html (piloto.js). «sep» es el id del Contenido en ../curriculo.json (de ahí salen el texto y la página) y «proceso», el número de su proceso de desarrollo de aprendizaje (null = el Contenido en general). «origen» dice de dónde sale el dato de cada pregunta: el archivo de datos o la página del instrumento (carriles A y C, con sus fuentes) o el texto del programa. Ninguna pregunta es copia de «Ponte a prueba», pero varias tratan el mismo tema con otras palabras o números: el grupo que usa Amoxtli ya lo practicó. Por eso el piloto no se queda con la prueba: también mide la práctica real. «correcta» cuenta desde 0. Nada de esto pide datos personales.",
+  "nota": "Material del piloto (docs/piloto.md): una prueba corta por instrumento listo, la misma antes y después de la práctica real, y lo que el maestro observa en esa práctica. Lo arman prueba.html y registro.html (piloto.js). «sep» es el id del Contenido en ../curriculo.json (de ahí salen el texto y la página) y «proceso», el número de su proceso de desarrollo de aprendizaje (null = el Contenido en general). «origen» dice de dónde sale el dato de cada pregunta: el archivo de datos o la página del instrumento (carriles A y C, con sus fuentes) o el texto del programa. Ninguna pregunta es copia de «Ponte a prueba», pero varias tratan el mismo tema con otras palabras o números: el grupo que usa Amoxtli ya lo vio en clase, y algunos alumnos lo manejaron. Por eso el piloto no se queda con la prueba: también mide la práctica real. «correcta» cuenta desde 0. Nada de esto pide datos personales.",
   "pruebas": [
     {
       "id": "microscopio", "pieza": "microscopio", "minutos": 15,
@@ -144,7 +144,7 @@
     }
   ],
   "opinion": [
-    "Los alumnos que usaron Amoxtli llegaron a la práctica sabiendo usar el instrumento.",
+    "El grupo que trabajó con Amoxtli llegó a la práctica conociendo el instrumento.",
     "La práctica fue más ordenada que con otros grupos.",
     "Usaría Amoxtli antes de otras prácticas.",
     "Las preguntas de la prueba corresponden a lo que enseño de este contenido."

@@ -25,7 +25,7 @@ revisa(Object.keys(cla.fichas).join() === listos.map((p) => p.id).join() && list
 { const lleno = (t) => typeof t === "string" && t.trim().length > 8 && /[.?»]$/.test(t.trim());
   const base = Object.keys(Object.values(borr.fichas)[0]);
   const bien = (d) => base.every((k) => k in d) && lleno(d.duracion) && d.duracion.startsWith("25 min")
-    && d.usos?.length === 2 && d.usos.map((u) => u.modo).join() === "Proyector,Celular en parejas" && d.usos.every((u) => lleno(u.texto))
+    && d.usos?.length === 2 && d.usos.map((u) => u.modo).join("|") === "Proyector, por turnos|En equipos, si hay computadoras o tabletas" && d.usos.every((u) => lleno(u.texto))
     && d.actividad?.length === 5 && d.actividad.every((t) => lleno(t) && /^\(\d+ min\) /.test(t)) && d.actividad.reduce((s, t) => s + +t.match(/^\((\d+) min\)/)[1], 0) === 25
     && d.laboratorio?.length === 3 && d.laboratorio.every(lleno) && d.preguntas?.length >= 3 && d.preguntas?.length <= 4 && d.preguntas.every((t) => lleno(t) && t.includes("?"))
     && d.evidencia?.length === 2 && d.evidencia.every(lleno) && d.evidencia.some((t) => t.includes("Resumen de la sesión"))
@@ -35,7 +35,18 @@ revisa(Object.keys(cla.fichas).join() === listos.map((p) => p.id).join() && list
   const fus = Object.entries(cla.alFusionar || {});
   revisa(fus.every(([k, d]) => bien(d) && cat.piezas.some((p) => p.id === k && p.estado !== "listo") && contenidosDe(k).some((c) => c.r.tipo === "principal")),
     `fichas «lista al fusionar» (${fus.length}): mismo formato, piezas que aún no están listas y con contenido principal en el mapa`);
-  revisa(mal.length === 0, "mismo formato que borradores.json (duración, usos, actividad, logros) y además laboratorio, preguntas, evidencia y revisar: 2 usos (proyector y celular en parejas), 5 pasos que suman 25 min, 3 cosas para el laboratorio, 3-4 preguntas, 2 evidencias (una, el resumen anónimo del kit), 4 logros y lo que hay que revisar" + (mal.length ? ": " + mal.join(", ") : "")); }
+  revisa(mal.length === 0, "mismo formato que borradores.json (duración, usos, actividad, logros) y además laboratorio, preguntas, evidencia y revisar: 2 usos (proyector por turnos y equipos si los hay), 5 pasos que suman 25 min, 3 cosas para el laboratorio, 3-4 preguntas, 2 evidencias (una, el resumen anónimo del kit), 4 logros y lo que hay que revisar" + (mal.length ? ": " + mal.join(", ") : "")); }
+// turnos frente al proyector (Gato, 25 dic 2026): cada paso dice cuántos pasan y cuánto tarda cada uno, cabe con 1 min de sobra, y el
+// resto del grupo hace algo; el celular personal nunca es la forma de trabajar
+{ const HACE = /[Ee]l grupo|[Cc]ada quien|[Tt]odos |[Ll]os demás/, mal = [];
+  for (const [k, d] of Object.entries(cla.fichas)) { let pasan = 0;
+    for (const t of d.actividad) { let uso = 0, n = 0; const min = +t.match(/^\((\d+) min\)/)[1];
+      for (const x of t.slice(8).matchAll(/pasan? (\d+)|\((\d+) min(?: cada un[oa])?\)/gi)) { if (x[1]) { n = +x[1]; pasan += n; if (!HACE.test(t)) mal.push(k + ": el grupo solo mira"); } else if (n) { uso += n * +x[2]; n = 0; } }
+      if (uso > min - 1) mal.push(`${k}: ${uso} min de turnos en ${min}`); }
+    if (!pasan && k !== "biologia-bio-2") mal.push(k + ": no dice cuántos pasan");
+    if (/celular|\bcel\b/i.test(JSON.stringify([d.actividad, d.evidencia, d.logros]))) mal.push(k + ": pide celular"); }
+  revisa(mal.length === 0, "clases de 25 min: los turnos caben en su tiempo, dicen cuántos pasan, el grupo siempre hace algo y nadie necesita celular" + (mal.length ? ": " + mal.join(" | ") : "")); }
+revisa(/con internet mientras se usa\. Sin internet, solo el microscopio/.test(readFileSync(join(BIBLIO, "maestros", "clase.html"), "utf8")), "la ficha dice que necesita internet y que solo el microscopio funciona sin él");
 revisa(cla.lema === "No sustituye al laboratorio, lo aprovecha mejor.", "el lema del laboratorio real");
 // enlaces por nivel (docs/carriles/B.md, anotado por A): «niveles» = preguntas de «Ponte a prueba» por nivel, como en el archivo de datos
 { const datosDe = (p) => { const dir = join(REPO, p.ruta); return readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8"))).find((j) => j.prueba?.preguntas && j.niveles); };

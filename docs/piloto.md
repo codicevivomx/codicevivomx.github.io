@@ -6,7 +6,7 @@ para la DGEST está en la sección «Piloto» de `plantilla/biblioteca/dgest/`.
 
 ## Qué se quiere saber
 
-Si practicar con Amoxtli **antes** de la práctica real de laboratorio hace que los alumnos:
+Si trabajar con Amoxtli **antes** de la práctica real de laboratorio hace que los alumnos:
 
 1. aprendan más del contenido de la SEP de ese instrumento (prueba corta antes y después);
 2. trabajen mejor en el laboratorio: menos tiempo para lograr la tarea, menos errores y menos equipo roto.
@@ -35,11 +35,21 @@ Los instrumentos son de dos grados distintos (1.° y 3.°), así que el piloto p
 En cada grado del piloto, dos grupos del mismo grado y, de preferencia, con el mismo maestro:
 
 - **Grupo A (con Amoxtli):** una sesión con el instrumento en Amoxtli antes de la práctica real (la actividad de la
-  ficha para maestros, 50 min; en celular, en computadora o proyectado).
+  ficha para maestros, 50 min; o dos de 25). En el proyector del salón, con el maestro y por turnos; si la escuela
+  tiene computadoras o tabletas, también en equipos. El celular personal es opcional: solo si el maestro lo programa y
+  lo guía. Las piezas necesitan internet mientras se usan; sin internet, solo el microscopio, con su versión en USB.
 - **Grupo B (sin Amoxtli):** su clase de siempre antes de la práctica real.
 
 Qué grupo es A y cuál es B se decide antes de la prueba «antes», sin ver resultados (por ejemplo, con un volado).
 Al terminar el piloto, el grupo B también usa Amoxtli.
+
+**Con turnos, no todos manejan el instrumento.** En la semana del microscopio pasan 7 alumnos en dos sesiones de 25 min
+(3 + 3 y 1 en el reto); los demás predicen, leen, anotan o deciden el siguiente paso desde su lugar. Por eso:
+
+- en la hoja de registro se anota **cuántos alumnos manejaron el instrumento** y **cuántos participaron desde su lugar**
+  (solo cantidades, sin nombres);
+- al dar resultados se dicen esas dos cantidades. No se dice «el grupo practicó» si solo pasaron algunos;
+- si un grupo trabajó en equipos con computadoras o tabletas y otro solo con el proyector, se reportan por separado.
 
 Escuela, grados, grupos y maestros: **[por definir]**.
 
@@ -69,7 +79,8 @@ semanas** si los grados avanzan en paralelo. Fechas: **[por definir]**.
    - **errores**: de 6 a 7 errores por instrumento, tomados de los que el propio instrumento cuenta (por ejemplo,
      mechero: abrir el gas antes del cerillo, calentar con la flama amarilla, tocar el tubo caliente); una raya cada vez que pasa;
    - **equipo dañado**: qué se rompió o quedó mal, por equipo y en total.
-3. **Lo que registra Amoxtli** (solo grupo A, sección 3): el resumen del instrumento (pasos de Guíame, errores,
+3. **Lo que registra Amoxtli** (solo grupo A, sección 3): cuántos alumnos lo manejaron y cuántos participaron desde su
+   lugar, y el resumen del instrumento (pasos de Guíame, errores,
    preguntas bien, reto logrado y su tiempo), copiado a mano por el maestro.
 4. **Opinión del maestro** (sección 4): cuatro afirmaciones de 1 a 5 y dos preguntas abiertas.
 
@@ -77,7 +88,7 @@ Cómo se compara: el promedio de aciertos de cada grupo antes y después, y cuá
 equipo dañado por equipo, en cada grupo. Con dos grupos los resultados son **descriptivos**: muestran una
 tendencia, no prueban un efecto. Para afirmarlo harían falta más grupos o más escuelas.
 
-**Límite que conviene decir a la DGEST:** varias preguntas tratan temas que el grupo A practica en Amoxtli (con otras
+**Límite que conviene decir a la DGEST:** varias preguntas tratan temas que el grupo A ve en Amoxtli (con otras
 palabras; ninguna es copia, lo revisa la prueba automática). Por eso la prueba no basta: la práctica real y el equipo
 dañado son la medida principal.
 
@@ -98,8 +109,8 @@ dañado son la medida principal.
 - Escuela, grados y grupos; qué grupo es A.
 - Fechas y quién aplica (el maestro de la materia u otra persona).
 - Si se hace con los 5 instrumentos o solo con el microscopio.
-- Cómo usan Amoxtli en la sesión: celular de cada alumno, computadoras de la escuela o proyector (y si hay
-  internet o se lleva la versión USB).
+- Si hay proyector con computadora e internet en el salón, o se lleva la versión USB del microscopio; y si además hay
+  computadoras o tabletas para trabajar en equipos. (Decidido el 25 dic: la forma principal es el proyector.)
 - Contacto para la DGEST y a quién se entregan los resultados.
 
 ## Material

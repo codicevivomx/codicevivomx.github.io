@@ -48,6 +48,10 @@ revisa(pl.pruebas.every((t) => t.practica.tarea.endsWith(".") && t.practica.term
   for (const t of pl.pruebas) for (const e of t.practica.errores) { const m = e.origen.match(/^(\w+)\.json · error «(\w+)»/); if (!m) continue;
     const d = JSON.parse(readFileSync(join(REPO, "plantilla/interactivos", m[1], m[1] + ".json"), "utf8")); if (!d.errores.some((x) => x.id === m[2])) malos.push(e.origen); }
   revisa(malos.length === 0, "los errores citados existen en el archivo de datos del instrumento" + (malos.length ? ": " + malos.join(" | ") : "")); }
+{ const t = (f) => readFileSync(join(BIBLIO, "piloto", f), "utf8");
+  revisa(/Alumnos que manejaron el instrumento:/.test(t("registro.html")) && /Participaron desde su lugar:/.test(t("registro.html")) && /cuántos participaron desde su lugar/.test(t("semana.html")) && /no «el grupo practicó»/.test(t("semana.html")),
+    "se anota cuántos manejaron el instrumento y cuántos participaron desde su lugar, y así se dan los resultados");
+  revisa(!/pareja|traigan un celular|celular en clase/i.test(t("semana.html") + t("director.html") + t("escuela.html")) && /no necesitan traer celular/.test(t("semana.html")) && /no necesitan traer celular/.test(t("director.html")), "el piloto se hace en el proyector: nadie necesita traer celular"); }
 revisa(!/nombre|correo|curp|matr[ií]cula|tel[eé]fono/i.test(JSON.stringify([pl.opinion, pl.abiertas, pl.pruebas.map((t) => t.practica)])), "nada pide datos personales");
 
 // ---------- 2. Las páginas ----------

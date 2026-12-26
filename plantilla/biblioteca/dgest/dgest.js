@@ -42,7 +42,7 @@ try {
   document.querySelectorAll("[data-marca]").forEach((e) => { e.textContent = m; });
   $(".marca").setAttribute("aria-label", `${m}, Biblioteca`);
   const materias = lista(cur.materias.map((x) => x.nombre));
-  $("#d-resumen").textContent = `${m} es una biblioteca de instrumentos de laboratorio de secundaria que se manejan en el celular como los reales, sin registro. ` +
+  $("#d-resumen").textContent = `${m} es una biblioteca de instrumentos de laboratorio de secundaria para el proyector, la computadora y la tableta, que se manejan como los reales, sin registro. ` +
     `Hoy tiene ${pl(listas.length, "pieza lista", "piezas listas")} y ${enCamino.length} en camino (${lista(ESTADOS.map((e) => [enCamino.filter((p) => p.estado === e).length, e]).filter(([n]) => n).map(([n, e]) => `${n} ${n === 1 ? PIEZA[e] : PIEZA[e].replace(/a$/, "as")}`))}); juntas atienden ${conPieza} de los ${N} contenidos de ${materias} del programa de la SEP.`;
 
   // 1. el problema: lo único con número es lo que pide el programa, contado en el texto oficial

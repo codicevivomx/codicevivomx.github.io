@@ -1,7 +1,7 @@
 // Ficha para maestros: arma la página de una pieza desde ../catalogo.json (única fuente).
 // La pieza se elige con data-pieza en <html>. Sus datos docentes viven en el campo «docente» de la pieza:
 //   duracion   texto ("" = por definir)
-//   usos       [{ modo, texto }]   cómo usarlo en clase: proyectado, cada alumno en su cel, en parejas…
+//   usos       [{ modo, texto }]   cómo usarlo en clase: proyector con el maestro; en equipos, si hay computadoras o tabletas; celular personal, opcional
 //   actividad  [texto, …]          actividad sugerida, paso a paso
 //   logros     [texto, …]          qué deben poder hacer al final
 // Lo que esté vacío se muestra como «[por definir]». Las rutas del catálogo van desde la raíz del repo.
