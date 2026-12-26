@@ -172,6 +172,16 @@ const PORQUE = ".cv-porque:not(.abierto)";
 let espacioPlatillo = null, reacomodar = false;
 const ESPACIO_BRAZOS = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.03)); ESPACIO_BRAZOS.position.set(0.085, 0.112, 0.012);      // no se dibuja: solo mide de la orilla de las escalas al fiel
 const enVertical = () => innerWidth < innerHeight;      // la pantalla, no camara.aspect: con la tarjeta de Guíame la franja libre queda más ancha que alta y el cel se tomaba por PC (26 dic: escalas a 0.73 del ancho)
+// con una tarjeta de Guíame alta (360 px, o cuando sale la pista) al kit le queda menos del 30 % del alto y encuadra sin contarla: la pesa quedaba
+// detrás (26 dic). Los brazos son bajitos y sí caben en lo que queda: la mira se corre para que caigan al centro de ese hueco
+function libreDeLaTarjeta(p) {
+  const r = renderer.domElement.getBoundingClientRect(), m = CAM.medirMarco(), q = $("pasos").getBoundingClientRect(); if (!m || !q.height) return p;
+  const arriba = (q.top + q.bottom) / 2 < r.top + r.height / 2, abajo = document.querySelector(".acciones").getBoundingClientRect().top - r.top - 6;
+  const a = arriba ? Math.max(m.a, q.bottom - r.top + 6) : m.a, b = Math.min(m.b, arriba ? abajo : q.top - r.top - 6), corre = (a + b - m.a - m.b) / 2;
+  if (b - a < 100 || Math.abs(corre) < 1) return p;
+  const u = p.p.clone().sub(p.t), d = u.length(), der = new THREE.Vector3(0, 1, 0).cross(u).normalize(), sube = u.clone().cross(der).normalize().multiplyScalar(corre / (m.b - m.a) * 2 * Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2) * d);
+  return { ...p, p: p.p.clone().add(sube), t: p.t.clone().add(sube) };
+}
 function poseVista(n) {
   // «Ver todo» del kit: la balanza y las muestras de la mesa caben en la franja libre (la portada conserva su toma fija)
   if (n === "completa" && CAM && CAPTURA !== "portada" && tocables.length && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // con la lectura de cerca el lienzo está oculto (mide 0)
@@ -181,7 +191,7 @@ function poseVista(n) {
   if (n === "ajuste" && CAM && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // lo más cerca en que caben los dos, en la franja libre
     const p = CAM.verTodo({ objetos: [partes.balanza_tornillo_cero, partes.balanza_fiel], dir: VISTAS.ajuste.d, margen: 0.84, evitar: ["#aviso"] }); if (p) return p; }
   if (n === "brazos" && enVertical() && CAM && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // en el cel, los tres brazos y el fiel de orilla a orilla, también con la tarjeta de Guíame
-    const p = CAM.verTodo({ objetos: [ESPACIO_BRAZOS], dir: VISTAS.brazos.d, margen: 0.94, evitar: ["#aviso"] }); if (p) return p; }
+    const p = CAM.verTodo({ objetos: [ESPACIO_BRAZOS], dir: VISTAS.brazos.d, margen: 0.94, evitar: $("pasos").hidden ? ["#aviso"] : [] }); if (p) return libreDeLaTarjeta(p); }
   const v = VISTAS[n], t = new THREE.Vector3(...v.t);
   return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(camara.aspect < 1 && v.cel || v.tam)), t };
 }
@@ -871,7 +881,8 @@ function acercarPesa(s) {
   const p = GUIAME.G.paso, pesar = !!guiaActual && PASO_PESAR.test(guiaActual.id) && !!PESAS[guiaActual.control];
   if (E.modo === "normal") {
     if (pesar && guiaActual.control === "mover_10" && cercaPaso !== p && enMesa() && !gesto && !M?.ocupada() && !REC.activo && !carga3d) { cercaPaso = p; abrirOcular(); cercaSola = true; }
-  } else if (cercaSola && !pesar && !guiaActual?.pide && E.agarrado === "nada" && !tVolver) {
+  } else if (!cercaSola || pesar || guiaActual?.pide || E.agarrado !== "nada" || !cerca(s)) { clearTimeout(tVolver); tVolver = 0;      // volvió a mover una pesa o ahora toca leer: no se le cierra
+  } else if (!tVolver) {
     aviso(practica === "monedas" && s.carga > 0 ? `¡Equilibrio! La moneda tiene ${s.lectura.toFixed(1)} g de masa.` : "¡Equilibrio! El fiel quedó en la raya.", 2400);
     tVolver = setTimeout(cerrarOcular, 2200);
   }
