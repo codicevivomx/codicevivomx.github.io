@@ -327,3 +327,15 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **No se cumple todavía:** los clips de probeta, célula y canal siguen estirados 2.26 veces; los botones dentro de hojas no llevan borde de luz; `.desliza.ahora` sigue azul en lo oscuro.
 - **Sin probar:** celular de verdad, Safari, proyector y salón reales.
 - **Siguiente:** nada nuevo. Esperan a Gato: la portada de Flama en su celular y el vidrio de la probeta en la portada 3D.
+
+## 26 dic 2026, 03:15: vidrio de la probeta y adiós a «En camino» (orden 50)
+
+- **Aprobado por Gato:** interfaz 1.3.0 (congelada: no entra en ninguna pieza antes de abrir la fábrica), portada de Flama vista en su celular, y las tres reglas de `docs/interfaz.md`, que ya pasaron de «Propuestas» a la guía.
+- **Vidrio de la probeta en la portada 3D:** faltaba dibujar la mitad del vidrio. El del kit va en dos pasadas (una tiñe, otra pone los brillos) y la portada solo pintaba la primera: sobre lo oscuro no se notaba. Ahora van juntas en una sola (`VIDRIO`, en `plantilla/pagina/graduacion.js`), sin más triángulos ni llamadas. Se tiñe con la lámpara del estante, para que se lea también contra la pared clara del salón y no brinque.
+- **«En camino» ya no está en la muestra** (Ciudad, Personajes y Más temas): del Laboratorio se pasa a «Para maestros». Tampoco el botón de Tenochtitlan; la maqueta, en la portada y en el salón, solo dice «Muy pronto».
+- **Probador:** D ya tiene el hallazgo de los bordes delgados. Lo hará como opción de `arrancar()`, después de unir blanco frío, y avisa con el commit.
+- **Archivos que la muestra ya no usa, para la lista de D (no se borró nada):** se suman `muestra/clips/personajes-{v,h}.{mp4,webp}` (nadie más los usa), `laboratorio/clips/flama-{v,h}.mp4`, `laboratorio/clips/vacunas-{v,h}.{mp4,webp}` y `laboratorio/cuatro/clips/tenochtitlan-{v,h}.{mp4,webp}`. **Estos tres de `laboratorio/` los usa todavía la página del laboratorio** (`laboratorio.js`): no se borran mientras ella viva.
+- **Subido:** `diseno/muestra`, `0c32a20d`. **Visto en Chrome** a 360, 433, PC y proyector: vidrio, paso del Laboratorio a «Para maestros» y «Muy pronto». Toques: todo bien. Dibujar cuesta lo mismo (86 llamadas; 97,018 triángulos en celular y 107,770 en PC, antes y después).
+- **Falta:** el recorrido completo de `probar-escondidos.mjs`, formado en la fila detrás de D.
+- **Sin probar:** celular real, Safari, proyector y salón reales, sonido, 10 minutos de memoria y 144 Hz.
+- **Para después de abrir la fábrica:** (3) Probeta, Célula y Canal con el estilo de Flama: primero una sola, en imagen, y esperar el sí de Gato, sin regrabar sus clips de 540 × 1080; (4) Flama: el cerillo borroso un instante al entrar, y «Volver» a la izquierda (avisar a C o a D si les toca); (5) borde de luz de los botones dentro de las hojas, en la siguiente versión de la interfaz.
