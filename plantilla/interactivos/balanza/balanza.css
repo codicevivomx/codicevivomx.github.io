@@ -3,6 +3,9 @@
 
 /* lectura de cerca: los tres brazos dibujados de frente (no es un campo redondo) */
 .b-campo { width: min(94vw, calc((58vh - 120px) * 1.45)); aspect-ratio: 16 / 11; border-radius: var(--r-tarjeta); background: var(--hoja); }
+/* en el cel crece a lo alto (nunca menos que 16:11): la pesa roja y su flecha caben sin tapar la escala */
+@media (max-aspect-ratio: 1/1) { .b-campo { aspect-ratio: auto; height: min(94vw, max(calc(min(94vw, calc((58vh - 120px) * 1.45)) * .6875), calc(58vh - 176px))); } }
+@media (prefers-reduced-motion: no-preference) { .b-lectura { animation: b-entra .28s ease-out; } @keyframes b-entra { from { opacity: 0; } } }
 .b-campo canvas { touch-action: none; cursor: ew-resize; }
 .b-lectura .o-zona-mandos { justify-content: center; gap: 8px; }
 .b-consola { justify-content: center; gap: 22px; }
@@ -26,7 +29,7 @@
   color: var(--tinta); font: 700 26px var(--ui); font-variant-numeric: tabular-nums; }
 .b-campo-num input:focus-visible { outline: 3px solid var(--foco); outline-offset: 1px; }
 
-/* «lectura real»: por ahora el dibujo con una lectura real (falta la foto de la escuela) */
+/* «lectura real»: el dibujo con una lectura real */
 .b-real canvas { display: block; width: 100%; height: auto; border-radius: var(--r-chico); }
 
 @media (orientation: landscape) and (min-width: 820px) {

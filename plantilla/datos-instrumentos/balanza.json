@@ -560,7 +560,7 @@
     {
       "id": "ajustar",
       "titulo": "Ajustar el cero",
-      "texto": "Gira con el dedo la perilla redonda que señala la flecha, hasta que el fiel (la aguja de la punta del brazo) quede en la raya del cero.",
+      "texto": "Gira con el dedo la perilla redonda que señala la flecha, hasta que el fiel (la aguja que marca el equilibrio, en la punta del brazo) quede en la raya del cero.",
       "apunta": "balanza_tornillo_cero",
       "se_cumple": "lectura == 0 y carga == 0 y en_cero"
     },
@@ -581,16 +581,22 @@
     {
       "id": "p100",
       "titulo": "Pesa de 100 g",
-      "texto": "Haz lo mismo con la pesa mediana (la del brazo que llega a 100 g).",
+      "texto": "Desliza la pesa mediana (la del brazo que llega a 100 g) muesca por muesca. Cuando el fiel caiga, regrésala una.",
       "apunta": "balanza_jinete_100g",
       "se_cumple": "jinete_100 == piso(carga − jinete_500, 10)"
     },
     {
       "id": "p10",
       "titulo": "Pesa de 10 g",
-      "texto": "Desliza despacio la pesa más chica (la del brazo que llega a 10 g) hasta que el fiel quede en la raya del cero.",
+      "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero.",
       "apunta": "balanza_jinete_10g",
-      "se_cumple": "en_cero"
+      "se_cumple": "en_cero",
+      "textos": [
+        {
+          "si": "jinete_500 != piso(carga, 100) o jinete_100 != piso(carga − jinete_500, 10)",
+          "texto": "Antes, acomoda la pesa que señala la flecha: una de las grandes quedó en otra muesca."
+        }
+      ]
     },
     {
       "id": "altura",
@@ -1281,30 +1287,94 @@
           "id": "moneda_10",
           "titulo": "Moneda de $10",
           "texto": "Lleva la moneda de diez pesos con el dedo hasta el centro del platillo.",
+          "apunta": "balanza_platillo",
+          "se_cumple": "muestra == moneda_10"
+        },
+        {
+          "id": "grande_10",
+          "titulo": "Primero la pesa grande",
+          "texto": "El fiel (la aguja que marca el equilibrio) subió. Mueve la pesa que señala la flecha hacia la derecha, hasta el 10.",
           "textos": [
             {
-              "si": "muestra == moneda_10",
-              "texto": "Desliza las pesas, de la grande a la chica, hasta que el fiel quede en la raya del cero. Lo que suman es la masa de la moneda."
+              "si": "muestra != moneda_10",
+              "texto": "Lleva la moneda de diez pesos de regreso al centro del platillo."
+            },
+            {
+              "si": "jinete_500 > 0",
+              "texto": "Con la pesa de 500 g te pasas: regrésala a su cero."
+            },
+            {
+              "si": "jinete_100 > 10",
+              "texto": "Te pasaste: regresa esa pesa hacia la izquierda, hasta el 10."
             }
           ],
-          "apunta": "balanza_platillo",
+          "apunta": "balanza_jinete_100g",
+          "se_cumple": "muestra == moneda_10 y jinete_100 == piso(carga − jinete_500, 10)"
+        },
+        {
+          "id": "chica_10",
+          "titulo": "Luego la pesa roja",
+          "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero.",
+          "textos": [
+            {
+              "si": "muestra != moneda_10",
+              "texto": "Lleva la moneda de diez pesos de regreso al centro del platillo."
+            },
+            {
+              "si": "jinete_500 > 0",
+              "texto": "Con la pesa de 500 g te pasas: regrésala a su cero."
+            },
+            {
+              "si": "jinete_100 != 10",
+              "texto": "Antes, regresa la pesa de 100 g al 10: la señala la flecha."
+            }
+          ],
+          "apunta": "balanza_jinete_10g",
           "se_cumple": "muestra == moneda_10 y en_cero"
         },
         {
           "id": "moneda_1",
           "titulo": "Moneda de $1",
           "texto": "Regresa la moneda de diez a la mesa y lleva una de un peso al platillo.",
+          "apunta": "balanza_platillo",
+          "se_cumple": "muestra == moneda_1"
+        },
+        {
+          "id": "grande_1",
+          "titulo": "Primero la pesa grande",
+          "texto": "Esta moneda tiene menos masa: el fiel cayó. Regresa la pesa que señala la flecha hacia la izquierda, hasta su cero.",
           "textos": [
             {
-              "si": "muestra == moneda_1 y jinete_100 > 0",
-              "texto": "Esta moneda tiene menos masa: regresa la pesa mediana a su cero."
+              "si": "muestra != moneda_1",
+              "texto": "Lleva la moneda de un peso de regreso al centro del platillo."
             },
             {
-              "si": "muestra == moneda_1",
-              "texto": "Desliza la pesa más chica hasta que el fiel quede en la raya del cero. Lee la masa de esta moneda."
+              "si": "jinete_500 > 0",
+              "texto": "Con la pesa de 500 g te pasas: regrésala a su cero."
             }
           ],
-          "apunta": "balanza_platillo",
+          "apunta": "balanza_jinete_100g",
+          "se_cumple": "muestra == moneda_1 y jinete_100 == piso(carga − jinete_500, 10)"
+        },
+        {
+          "id": "chica_1",
+          "titulo": "Luego la pesa roja",
+          "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero.",
+          "textos": [
+            {
+              "si": "muestra != moneda_1",
+              "texto": "Lleva la moneda de un peso de regreso al centro del platillo."
+            },
+            {
+              "si": "jinete_500 > 0",
+              "texto": "Con la pesa de 500 g te pasas: regrésala a su cero."
+            },
+            {
+              "si": "jinete_100 > 0",
+              "texto": "Antes, regresa la pesa de 100 g a su cero: la señala la flecha."
+            }
+          ],
+          "apunta": "balanza_jinete_10g",
           "se_cumple": "muestra == moneda_1 y en_cero"
         },
         {
@@ -1343,9 +1413,15 @@
         {
           "id": "pv",
           "titulo": "Pesar el vidrio vacío",
-          "texto": "Equilibra de la pesa grande a la chica: la de 500 g, la de 100 g y al final la de 10 g, hasta que el fiel quede en la raya.",
+          "texto": "Mueve la pesa que señala la flecha, muesca por muesca, hasta que el fiel (la aguja que marca el equilibrio) caiga. Entonces regrésala una.",
           "apunta": "balanza_jinete_10g",
-          "se_cumple": "recipiente y en_cero"
+          "se_cumple": "recipiente y en_cero",
+          "textos": [
+            {
+              "si": "jinete_500 == piso(carga, 100) y jinete_100 == piso(carga − jinete_500, 10)",
+              "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero."
+            }
+          ]
         },
         {
           "id": "altura",
@@ -1372,9 +1448,15 @@
         {
           "id": "ps",
           "titulo": "Pesar vidrio y sal",
-          "texto": "Equilibra otra vez, de la pesa grande a la chica, hasta que el fiel quede en la raya.",
+          "texto": "Equilibra otra vez: mueve la pesa que señala la flecha, muesca por muesca. Cuando el fiel caiga, regrésala una.",
           "apunta": "balanza_jinete_10g",
-          "se_cumple": "muestra == sal y en_cero"
+          "se_cumple": "muestra == sal y en_cero",
+          "textos": [
+            {
+              "si": "jinete_500 == piso(carga, 100) y jinete_100 == piso(carga − jinete_500, 10)",
+              "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero."
+            }
+          ]
         },
         {
           "id": "restar",
@@ -1434,9 +1516,15 @@
         {
           "id": "pc",
           "titulo": "Equilibrar",
-          "texto": "De la pesa grande a la chica: la de 500 g, la de 100 g y al final la de 10 g, hasta que el fiel quede en la raya.",
+          "texto": "Mueve la pesa que señala la flecha, muesca por muesca, hasta que el fiel (la aguja que marca el equilibrio) caiga. Entonces regrésala una.",
           "apunta": "balanza_jinete_10g",
-          "se_cumple": "muestra == crisol_caliente y en_cero"
+          "se_cumple": "muestra == crisol_caliente y en_cero",
+          "textos": [
+            {
+              "si": "jinete_500 == piso(carga, 100) y jinete_100 == piso(carga − jinete_500, 10)",
+              "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero."
+            }
+          ]
         },
         {
           "id": "altura",
@@ -1503,7 +1591,7 @@
       {
         "id": "diez_pesos",
         "antes_de": "moneda_10",
-        "compara_tras": "moneda_1",
+        "compara_tras": "chica_1",
         "pregunta": "Vas a pesar una moneda de diez pesos y luego una de un peso. ¿Qué crees que pese más?",
         "opciones": [
           {
