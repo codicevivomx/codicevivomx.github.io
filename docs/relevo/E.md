@@ -13,7 +13,7 @@ Carpeta `biblioteca-e`, puerto 8005. Al día: 25 dic 2026, 21:30.
    - `probeta.glb` de la carpeta vieja lo usan `plantilla/pagina/elenco.js` y `modelos/separacion/fuentes/armar-paquetes.mjs`: la carpeta se queda.
    - Mientras tanto la vieja no sale en la muestra ni en capturas. Si el 17 de enero no la ha sustituido la nueva, se oscurecen las rayas y los números de la vieja.
 3. Las decisiones para Gato van al final del mensaje, bajo «DECISIÓN PARA GATO», con recomendación.
-4. **«Escribir con sus palabras» en el molde** (Gato, 25 dic, 21:00). Meta: 6 de enero. Va después del pH, el termómetro y lo nuevo de la probeta. **Sin empezar.**
+4. **«Escribir con sus palabras» en el molde** (Gato, 25 dic, 21:00). Meta: 6 de enero. Va después del pH, el termómetro y lo nuevo de la probeta. **Escrito, SIN VER EN CHROME:** `motores/escribe` (copia en `node_modules/.wt-escribe`, sobre ronda-4). Prueba: `kit-instrumentos/fuentes/probar-escribe.mjs`, en la nube. Falta que D lo conecte.
    Caja corta; a 360 el teclado no tapa la pregunta; se puede saltar; no se califica; se guarda solo en ese aparato, sin nombre, y no se envía. El porqué sale después, junto a lo que escribió.
    Hasta que escriba o la salte, nada dice la respuesta: ni títulos, ni avisos, ni cuaderno, ni textos para lector de pantalla (`docs/propuestas/practica-con-el-molde.md`, ca470a3a).
    Acordado con D (última palabra, gana sobre cualquier mensaje cruzado): archivo mío `kit/escribe.js` con su css. `abrir({ id, pregunta, porque })` da `{ texto }`, `{ salto: true }` o `{ cerrado: true }`; `cerrar()` no guarda nada. Guarda Amatl.
