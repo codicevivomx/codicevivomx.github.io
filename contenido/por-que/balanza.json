@@ -1,7 +1,7 @@
 {
   "pieza": "balanza",
   "nombre": "Balanza granataria",
-  "conectado": false,
+  "conectado": true,
   "momentos": [
     {
       "id": "poner_en_cero",

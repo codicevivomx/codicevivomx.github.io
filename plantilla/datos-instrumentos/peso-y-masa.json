@@ -50,11 +50,15 @@
     { "id": "masa_platillo_g", "nombre": "Masa de lo que hay en el platillo", "unidad": "g", "inicial": 0, "lo_cambia": "la página, de constantes.objetos" },
     { "id": "cero_mm", "nombre": "Desajuste del cero del dinamómetro", "unidad": "mm", "min": -4, "max": 4, "paso": 0.1, "inicial": 0, "lo_cambia": "arrastrar de lado la tuerca negra de arriba (la gira); una sobrecarga lo corre 1 mm hacia abajo" },
     { "id": "jalon_N", "nombre": "Fuerza con que el dedo jala el gancho", "unidad": "N", "min": 0, "max": 6, "inicial": 0, "lo_cambia": "arrastrar hacia abajo el gancho (o lo que cuelga) y soltar" },
-    { "id": "indicador_quieto", "nombre": "El disco del dinamómetro ya no se mueve", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "la página: colgar, descolgar o jalar lo pone a oscilar (≈ 1.5 s)" },
+    { "id": "indicador_quieto", "nombre": "El disco del dinamómetro ya no se mueve", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "Ollin: colgar, descolgar o jalar lo pone a oscilar; quieto es 1 s seguido sin moverse" },
+    { "id": "marca_N", "nombre": "Lo que marca el disco en la escala de newtons", "unidad": "N", "inicial": 0, "lo_cambia": "Ollin (kit/ollin/mecanica.js): el resorte con lo que cuelga, el jalón y el cero corrido" },
+    { "id": "marca_g", "nombre": "Lo que marca el disco en la escala de gramos", "unidad": "g", "inicial": 0, "lo_cambia": "Ollin" },
+    { "id": "resorte_tope", "nombre": "El disco pegó en un tope del tubo (1: el de abajo, −1: el de arriba)", "inicial": 0, "lo_cambia": "Ollin" },
     { "id": "jinete_500", "nombre": "Pesa corrediza de 500 g", "unidad": "g", "min": 0, "max": 500, "paso": 100, "inicial": 0, "lo_cambia": "arrastrarla a lo largo de su brazo (encaja en muescas)" },
     { "id": "jinete_100", "nombre": "Pesa corrediza de 100 g", "unidad": "g", "min": 0, "max": 100, "paso": 10, "inicial": 0, "lo_cambia": "arrastrarla a lo largo de su brazo (encaja en muescas)" },
     { "id": "jinete_10", "nombre": "Pesa corrediza de 10 g", "unidad": "g", "min": 0, "max": 10, "paso": 0.1, "inicial": 0, "lo_cambia": "arrastrarla a lo largo del brazo de adelante (se desliza libre; la página la deja en décimas)" },
-    { "id": "fiel_quieto", "nombre": "La aguja de la balanza ya no se mueve", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "la página: cambiar la carga o mover una pesa la pone a oscilar (≈ 2 s)" },
+    { "id": "fiel_quieto", "nombre": "La aguja de la balanza ya no se mueve", "tipo": "estado", "valores": [false, true], "inicial": true, "lo_cambia": "Ollin: cambiar la carga o mover una pesa la pone a oscilar; con más carga tarda más en detenerse" },
+    { "id": "desequilibrio_g", "nombre": "Cuánto le falta (o le sobra) a las pesitas", "unidad": "g", "inicial": 0, "lo_cambia": "Ollin: lo que hay en el platillo menos lo que marcan las pesitas" },
     { "id": "vista", "nombre": "Qué se ve de cerca", "tipo": "estado", "valores": ["completa", "dinamometro", "balanza"], "inicial": "completa", "lo_cambia": "tocar el tubo del dinamómetro o los brazos de la balanza acerca la cámara; «Ver todo» la aleja" },
     { "id": "respuesta_peso", "nombre": "Peso que escribió el alumno", "unidad": "N", "inicial": null, "lo_cambia": "escribirlo en Guíame o en un reto; se borra al colgar otra cosa" },
     { "id": "respuesta_masa", "nombre": "Masa que escribió el alumno", "unidad": "g", "inicial": null, "lo_cambia": "escribirla en Guíame o en un reto; se borra al cambiar lo del platillo" },
@@ -66,12 +70,12 @@
   ],
   "derivadas": [
     { "id": "peso_N", "unidad": "N", "formula": "masa_colgado_g / 1000 × 9.8", "nota": "peso real de lo que cuelga" },
-    { "id": "lectura_N", "unidad": "N", "formula": "limitar(peso_N + jalon_N, 0, 5.3) + cero_mm / 20", "nota": "lo que señala el disco: 1 mm de desajuste son 0.05 N (media rayita)" },
-    { "id": "lectura_g", "unidad": "g", "formula": "lectura_N / 9.8 × 1000", "nota": "la escala de la derecha del tubo" },
-    { "id": "sobrecarga", "formula": "peso_N + jalon_N > 5" },
+    { "id": "lectura_N", "unidad": "N", "formula": "marca_N", "nota": "lo que señala el disco en ese instante, calculado por Ollin: 1 mm de desajuste son 0.05 N (media rayita)" },
+    { "id": "lectura_g", "unidad": "g", "formula": "marca_g", "nota": "la escala de la derecha del tubo, calculada por Ollin" },
+    { "id": "sobrecarga", "formula": "resorte_tope == 1", "nota": "el disco pegó en el tope de abajo del tubo: pasó de los 5 N de la escala" },
     { "id": "cero_ok", "formula": "abs(cero_mm) < 0.25", "nota": "menos de un cuarto de rayita (0.0125 N)" },
     { "id": "lectura_balanza", "unidad": "g", "formula": "jinete_500 + jinete_100 + jinete_10" },
-    { "id": "desequilibrio", "unidad": "g", "formula": "masa_platillo_g - lectura_balanza", "nota": "> 0: la aguja sube; < 0: baja" },
+    { "id": "desequilibrio", "unidad": "g", "formula": "desequilibrio_g", "nota": "> 0: la aguja sube; < 0: baja" },
     { "id": "en_equilibrio", "formula": "abs(desequilibrio) < 0.06" },
     { "id": "en_muesca", "formula": "jinete_500 == piso(jinete_500, 100) y jinete_100 == piso(jinete_100, 10)" },
     { "id": "todo_guardado", "formula": "colgado == nada y en_platillo == nada y lectura_balanza == 0" }
@@ -191,13 +195,13 @@
         "condiciones": [
           { "texto": "Poner el cero antes de medir", "se_cumple": "cero_ok" },
           { "texto": "El hierro colgado del gancho", "se_cumple": "colgado == hierro" },
-          { "texto": "Escribir su peso (± 0.05 N)", "se_cumple": "respuesta_peso == peso_N (± 0.05 N)" }
+          { "texto": "Escribir su peso (± 0.05 N)", "se_cumple": "respuesta_peso == peso_N (± 0.05 N)" }
         ], "tiempo_s": 120, "pide": { "variable": "respuesta_peso", "etiqueta": "Peso del hierro", "unidad": "N" } },
       { "id": "masa_sin_balanza", "nivel": "secundaria", "titulo": "Reto: la masa sin balanza", "texto": "Sin usar la balanza: cuelga la pesa dorada con argolla, lee su peso y calcula su masa en gramos (peso ÷ 9.8 × 1000).", "arranque": { "colgado": "nada", "en_platillo": "nada", "cero_mm": 0, "jinete_500": 0, "jinete_100": 0, "jinete_10": 0 },
         "condiciones": [
           { "texto": "La pesa colgada del dinamómetro", "se_cumple": "colgado == pesa_100" },
           { "texto": "Sin poner nada en la balanza", "se_cumple": "en_platillo == nada" },
-          { "texto": "Escribir su masa (± 10 g)", "se_cumple": "respuesta_masa == masa_colgado_g (± 10 g)" }
+          { "texto": "Escribir su masa (± 10 g)", "se_cumple": "respuesta_masa == masa_colgado_g (± 10 g)" }
         ], "tiempo_s": 150, "pide": { "variable": "respuesta_masa", "etiqueta": "Masa de la pesa", "unidad": "g" } }
     ]
   },
@@ -227,6 +231,11 @@
     ]
   },
 
+  "coleccion": [
+    { "id": "mismo_tamano", "nombre": "Mismo tamaño, distinto peso", "pista": "Pesa el cilindro de aluminio y el de latón" },
+    { "id": "casi_diez", "nombre": "Cada kilogramo pesa casi 10 newtons", "pista": "Divide el peso entre la masa en kilogramos" },
+    { "id": "limite", "nombre": "El resorte tiene un límite", "pista": "Jala el gancho hacia abajo, con fuerza" }
+  ],
   "tlamatini": {
     "misterio": {
       "titulo": "Mismo tamaño, ¿mismo peso?",

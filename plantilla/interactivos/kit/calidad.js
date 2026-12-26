@@ -1,6 +1,8 @@
 // Calidad automática (estándar §16, regla de Gato del 9 dic): en un cel débil se baja lo que se VE, nunca lo que se HACE.
 // Detecta el equipo (tarjeta de video, memoria, núcleos, ahorro de datos) y luego mira los primeros cuadros reales; si a
-// media sesión caen los cuadros, baja un nivel sin recargar. El alumno no ve ningún selector: se fuerza solo por enlace,
+// media sesión caen los cuadros, baja sin recargar. Límites de Gato (25 dic): menos de 45 cuadros por segundo durante 2 s de
+// dibujo → primero la nitidez (de a poco y nunca abajo de 1 px por px, para que todo se lea) y luego el nivel; sin avisos y sin
+// volver a subir sola. Vale aunque el nivel se haya elegido a mano (lo elegido no se borra, solo esta sesión). El alumno no ve ningún selector: se fuerza solo por enlace,
 // con ?calidad=ligera | media | alta (pruebas y soporte); forzada, ya no se mueve.
 //
 //   import { crearCalidad } from "../kit/calidad.js";
@@ -26,8 +28,10 @@ export const PARAMETROS = {
   media: { dpr: 1.5, antialias: true, contornoMin: 0, dprCampo: 1.5, grano: true, sombras: false, lejos: 1.5, texturas: 1024, holgura: 1.5, cuadros: 80 },
   alta: { dpr: 2, antialias: true, contornoMin: 0, dprCampo: 2, grano: true, sombras: true, lejos: Infinity, texturas: 2048, holgura: 1.25, cuadros: 160 },
 };
-// cuadros reales: si la mediana de los últimos cuadros pasa de esto, se baja un nivel
-const LENTO_MS = 1000 / 24, MUY_LENTO_MS = 1000 / 12, VENTANA = 45, PAUSA_MS = 250, ESPERA_TRAS_BAJAR = 3000;
+// cuadros reales. ESCALAS: por cuánto se multiplica la nitidez antes de tocar el nivel. ACOMODO_MS: lo que no cuenta al abrir y
+// tras bajar (se están armando sombreadores y lienzos)
+export const MINIMO_CPS = 45, ESCALAS = [0.85, 0.7];
+const MUY_LENTO_CPS = 12, VENTANA_MS = 2000, PAUSA_MS = 250, ACOMODO_MS = 1000;
 
 // la tarjeta de video, como la reporta el navegador (vacío si no la dice)
 export function tarjeta(gl) {
@@ -71,13 +75,15 @@ export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location
   const det = detectar({ gl: renderer?.getContext?.() || contextoDePrueba() });
   const Q = {
     nivel: forzada || det.nivel, forzada: !!forzada, deteccion: det,
+    fija: !!delEnlace, escala: 1, bajo: false,      // fija: la pidió el enlace (pruebas y soporte) y no se mueve · bajo: ya aflojó una vez, no vuelve a subir sola
+    /** @type {null | ((razon: string) => boolean)} */ antesDeBajar: null,      // Tlahcuilo: de deluxe a alta es un paso aparte
     historia: [{ nivel: forzada || det.nivel, razon: forzada ? (new URLSearchParams(buscar).get("calidad") ? "?calidad= en el enlace" : "ajustes del aparato") : det.razon, t: 0 }],
     get p() { return PARAMETROS[Q.nivel]; },
-    dpr(base = globalThis.devicePixelRatio || 1) { return Math.min(base, PARAMETROS[Q.nivel].dpr); },
+    dpr(base = globalThis.devicePixelRatio || 1) { const d = Math.min(base, PARAMETROS[Q.nivel].dpr); return Math.max(Math.min(d, 1), d * Q.escala); },
     dprCampo(base = globalThis.devicePixelRatio || 1) { return Math.min(base, PARAMETROS[Q.nivel].dprCampo); },
-    poner, bajar, cuadro, cps: 0,
+    poner, bajar, cuadro, aflojar, muestra, cps: 0, dibujados: 0,
   };
-  let ultimo = 0, intervalos = [], tBajo = 0;
+  let espera = false, ultimo = 0, suma = 0, cuantos = 0, largos = 0, acomodo = ACOMODO_MS;
   // al crearse solo ajusta el kit (la pieza lee Q.dpr() y Q.p al armarse); alCambiar llega solo cuando el nivel cambia
   function aplicar(inicial = false) {
     const p = PARAMETROS[Q.nivel];
@@ -93,22 +99,46 @@ export function crearCalidad({ renderer, alCambiar, buscar = globalThis.location
     const i = NIVELES.indexOf(Q.nivel);
     return i > 0 ? poner(NIVELES[i - 1], razon) : false;
   }
+  /** un paso menos: nitidez, luego deluxe, luego el nivel. false: ya no hay qué bajar */
+  function aflojar(razon = "cuadros lentos") {
+    Q.bajo = true;
+    const antes = Q.dpr();
+    for (const e of ESCALAS) {
+      if (e >= Q.escala) continue;
+      const era = Q.escala; Q.escala = e;
+      if (Q.dpr() > antes - 0.05) { Q.escala = era; break; }             // ya está en 1 px por px: por aquí no se gana nada
+      Q.historia.push({ nivel: Q.nivel, razon: `nitidez ${Q.dpr().toFixed(2)}: ${razon}`, t: Math.round(performance.now()) });
+      aplicar(); return true;
+    }
+    return !!Q.antesDeBajar?.(razon) || bajar(razon);
+  }
   // Cambiar de nivel cambia el tamaño del lienzo, y eso lo borra. Las piezas llaman cuadro() después de pintar: hecho ahí mismo, ese
-  // cuadro salía vacío (el salto que vio Gato en su celular; lo midió C el 24 dic). Se aplica entre un cuadro y el siguiente, que ya
-  // pinta con el tamaño nuevo. Con requestAnimationFrame no basta: si la pieza pidió antes su cuadro, llegaría otra vez tarde.
-  const entreCuadros = (/** @type {() => void} */ f) => { setTimeout(f, 0); };
-  // un cuadro dibujado de verdad (no los del ciclo en reposo). Solo cuenta cuadros seguidos: una pausa no es lentitud.
+  // cuadro salía vacío (el salto que vio Gato en su celular; lo midió C el 24 dic). Se aplica al empezar el
+  // cuadro siguiente, antes de que la pieza pinte: así se borra y se pinta en el mismo (kit/arranque.js, «antes»). Entre cuadros no
+  // basta: en una pantalla de 144 el siguiente puede ser uno de los que se saltan, y saldría vacío.
+  const entreCuadros = (/** @type {() => void} */ f) => { const R = globalThis.__ritmo; if (R?.antes) R.antes(f); else setTimeout(f, 0); };
+  // Un cuadro dibujado de verdad (no los del ciclo en reposo). Lo que cuesta se mide hasta el siguiente cuadro de la página, no hasta el
+  // siguiente dibujo: una aguja que cambia 10 veces por segundo no es un equipo lento.
   function cuadro(t = performance.now()) {
-    const dt = t - ultimo; ultimo = t;
-    if (!(dt > 0) || dt > PAUSA_MS) return;
-    intervalos.push(dt);
-    if (intervalos.length < VENTANA) return;
-    const orden = [...intervalos].sort((a, b) => a - b), mediana = orden[orden.length >> 1];
-    Q.cps = Math.round(1000 / mediana);
-    intervalos = [];
-    if (Q.forzada || t - tBajo < ESPERA_TRAS_BAJAR) return;
-    if (mediana > MUY_LENTO_MS && Q.nivel !== "ligera") { tBajo = t; const cps = Q.cps; entreCuadros(() => poner("ligera", `${cps} cuadros por segundo`)); }
-    else if (mediana > LENTO_MS) { tBajo = t; const cps = Q.cps; entreCuadros(() => bajar(`${cps} cuadros por segundo`)); }
+    Q.dibujados++;
+    if (typeof requestAnimationFrame !== "function") { muestra(t - ultimo); ultimo = t; return; }
+    if (espera) return;
+    espera = true; const t0 = globalThis.__ritmo?.t || t;
+    requestAnimationFrame((t1) => { espera = false; muestra(t1 - t0); });
+  }
+  /** ms que tardó un cuadro con dibujo. Se juntan 2 s de dibujo, seguidos o no: un gesto de medio segundo también cuenta */
+  function muestra(/** @type {number} */ dt) {
+    if (!(dt > 0)) return;
+    if (dt > PAUSA_MS) { if (++largos < 3) return; } else largos = 0;      // uno larguísimo es una pausa; tres seguidos, un equipo que no puede
+    dt = Math.min(dt, PAUSA_MS);
+    if (acomodo > 0) { acomodo -= dt; return; }
+    suma += dt; cuantos++;
+    if (suma < VENTANA_MS) return;
+    const cps = Q.cps = Math.round(1000 * cuantos / suma); suma = cuantos = 0;
+    if (Q.fija || cps >= MINIMO_CPS) return;
+    acomodo = ACOMODO_MS;
+    const razon = `${cps} cuadros por segundo`;
+    entreCuadros(() => { if (cps < MUY_LENTO_CPS && Q.nivel !== "ligera") { Q.bajo = true; poner("ligera", razon); } else aflojar(razon); });
   }
   aplicar(true);
   globalThis.__calidad = Q;                      // para las pruebas (medir-arranque.mjs)

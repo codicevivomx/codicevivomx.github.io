@@ -14,6 +14,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { crearCamara } from "../kit/camara.js";
+import { llevarRotulo } from "../kit/rotulos-auto.js";
 import { crearSenal } from "../kit/senal.js";
 import { bienvenida } from "../kit/bienvenida.js";
 import { materialNPR, contorno, materialRealce, uSolVista, uAtenuar } from "../kit/npr.js";
@@ -1377,7 +1378,7 @@ function colocarRotulos() {
     let cx = Math.min(Math.max(x.x, w / 2 + 4), b.width - w / 2 - 4), y = x.y;
     for (let k = 0; k < 8; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = choca.y + choca.h + 3; }
     puestos.push({ cx, y, w, h });
-    x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
+    llevarRotulo(x.el, cx, y);
   }
 }
 

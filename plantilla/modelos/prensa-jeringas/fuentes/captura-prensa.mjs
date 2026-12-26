@@ -4,7 +4,7 @@
 //     node plantilla/modelos/prensa-jeringas/fuentes/captura-prensa.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\prensa-capturas)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ (por defecto plantilla/interactivos/) · CALIDAD=ligera|media|alta
-//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras
+//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras | niveles | tlamatini | leer (corta: solo los dos pasos donde se lee el dinamómetro)
 // Imprime una línea por prueba («ok …» o «FALLA …») y al final «N de M pruebas bien». Tope: 25 min.
 // Revisa: copias idénticas, arranque sin errores, toques reales en el 3D (la punta al vaso, llenar, sacar el aire, conectar,
 // al tope, la pesa al platillo, empujar), cada error con su consecuencia y su conteo, Guíame completa (40 pasos) con toques y
@@ -17,6 +17,9 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COPIAS } from "./copiar-a-la-pagina.mjs";
+import { PIEZAS } from "./armar-paquetes.mjs";
+import { huellaDe, NIVELES } from "../../kit-instrumentos/fuentes/juntar-paquetes.mjs";
+import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 import { rutaServida } from "../../kit-instrumentos/fuentes/ruta-servida.mjs";
@@ -66,7 +69,7 @@ await cdp("Page.addScriptToEvaluateOnNewDocument", { source: "try { localStorage
 
 let MOVIL = true, VP = { w: 390, h: 844 };
 async function foto(archivo) {
-  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: 0.5 } });
+  const r = await cdp("Page.captureScreenshot", { format: "webp", quality: 82, clip: { x: 0, y: 0, width: VP.w, height: VP.h, scale: VP.w >= 1024 ? 1 : 0.5 } });
   writeFileSync(join(SALIDA, archivo.replace(/\.png$/, ".webp")), Buffer.from(r.result.data, "base64"));
 }
 async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = 3) {
@@ -148,10 +151,14 @@ async function leerN() { await hastaQue(() => T("discoQuieto()"), 10000); return
   const igual = (a, b) => { try { return readFileSync(a).equals(readFileSync(b)); } catch { return false; } };
   const malas = COPIAS.filter(([de, a]) => !igual(de, join(PAGINA, a))).map(([, a]) => a);
   anota("la página trae copias idénticas de los datos, la portada y los 4 .glb", malas.length === 0, { malas });
+  const H = JSON.parse(readFileSync(join(PAGINA, "niveles.json"), "utf8")).huellas, viejos = NIVELES.filter((n) => H[n] !== huellaDe(PIEZAS, n));
+  anota("los paquetes de los tres niveles salen de los modelos de hoy (si no: node armar-paquetes.mjs)", !viejos.length, { viejos });
 }
 
 // SONDA="expresión": abre el cel, evalúa y sale (para depurar)
 if (process.env.SONDA) { await cel(); if (process.env.VISTA) await vista(process.env.VISTA); console.log(JSON.stringify(await evalua(process.env.SONDA), null, 0)); await foto("sonda.png"); ws.close(); ch.kill(); srv.close(); process.exit(0); }
+// qué realces (borde rojo) se están dibujando: three.js solo esconde lo que vale exactamente false
+const realces = () => evalua("(() => { const X = __prensa.tla(); return Object.entries(X.vestidos[X.nivel].datos.realces).filter(([, ms]) => ms.some((m) => m.visible !== false)).map(([c]) => c); })()");
 if (va("arranque")) {
   await abrir(390, 844, true, "");
   await foto("cel-portada.png");
@@ -163,9 +170,11 @@ if (va("arranque")) {
   await foto("cel-bienvenida.png");
   await cel();
   await foto("cel-inicio.png");
+  { const r = await realces(); anota("sin guía no hay bordes rojos en la mesa", r.length === 0, r); }
   const info = await T("info()");
   anota("presupuesto (§16): ≤ 120 mil triángulos y ≤ 200 llamadas en la vista completa", info.tri <= 120000 && info.llamadas <= 200, info);
-  for (const v of ["chico", "regla_grande", "arquimedes", "repuestos"]) { await vista(v); await foto(`cel-vista-${v}.png`); }
+  for (const v of ["chico", "regla_grande", "arquimedes", "repuestos"]) { await vista(v); await foto(`cel-vista-${v}.png`);
+    if (v === "regla_grande") { const p = await P("regla"); anota("la pestaña «Regla» enseña la regla, también antes de moverla", !!p && p.x > 0 && p.x < 390 && p.y > 0 && p.y < 844, { p }); } }
   await abrir(1280, 720, false);
   await foto("pc-inicio.png");
 }
@@ -225,6 +234,7 @@ if (va("errores")) {
   // doblada
   await limpio(LISTO); await vista("completa");
   let pm = null, bm = null;
+  await hastaQue(async () => !(await T("viajando()")), 4000);      // como en los demás casos: primero termina de acomodarse la cámara
   { const p = pm = await P("manguera"); if (p) { bm = await evalua(`__prensa.bajo(${p.x}, ${p.y})?.control ?? null`); await arrastrar(p.x, p.y, 40, 0, 8); } await quieto(); }
   anota("arrastrar la manguera de lado la dobla: el agua no pasa; se cuenta", (await E("manguera")) === "doblada" && (await errores("manguera_doblada")) === 1, { pm, bm, manguera: await E("manguera") });
   await foto("cel-error-doblada.png");
@@ -279,17 +289,22 @@ async function revisarPaso(n, ancho, idp) {
   for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100);
   const vis = conFlecha ? await T("aLaVista()") : null;
   const aLaVista = !vis || (vis.dentro && vis.tocable && vis.libre && vis.flecha === true);
-  const ok = ok0 && g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false && aLaVista;
-  anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis });
+  const pide = { trapo: "Trapo", pesa: "Pesa 100 g", pesa2: "Pesa 100 g", cambiar: "50 mL", colgar: "Aluminio" }[idp];   // el nombre de lo que el paso pide usar siempre se ve
+  if (pide) { const n = await evalua(`[...document.querySelectorAll('#rotulos .rotulo')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.textContent)`); anota(`${ancho}: «${idp}» — se ve el nombre «${pide}»`, n.includes(pide), { n }); }
+  const mal = await encimados();
+  const ok = mal.length === 0 && ok0 && g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false && aLaVista;
+  anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis, mal });
   await foto(`cel${ancho}-guia-${String(n).padStart(2, "0")}-${idp}.png`);
   if (REV) await REV.revisar(`paso ${n}`);
 }
 async function guiaCompleta(ancho, alto) {
   REV = crearRevisor({ cdp, evalua, gancho: "__prensa", campos: [] });
   await guiaCompleta0(ancho, alto);
+  { const f = await evalua("window.__rotulos?.fallas || []"); anota(`nombres ${ancho} × ${alto}: en todo el Guíame ninguno se queda encima de un botón, la ayuda o la flecha, y el del paso siempre se ve`, !f.length, { f }); }
   const r = REV.resumen(); REV = null;
   anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 20, r);
 }
+const TLA = pruebaTlamatini({ evalua, gancho: "__prensa", anota, foto: (n) => foto(`${n}.png`) });
 async function guiaCompleta0(ancho, alto) {
   await abrir(ancho, alto, true, undefined, 3);
   const listas0 = await T("guiasListas()");
@@ -308,12 +323,14 @@ async function guiaCompleta0(ancho, alto) {
   await paso("tope"); { const p = await P("punta"); if (p) await arrastrar(p.x, p.y, 0, -24, 8); await quieto(); }
   await paso("pesa"); await pesaAlPlatillo();
   await paso("leer_chica"); await escribir(await regla(5));
-  await paso("regla"); await arrastrarDe("regla", "entre");
+  await paso("regla"); { const r = await realces(); anota(`${ancho}: el borde rojo sale solo en lo que pide la guía (la regla)`, r.join() === "regla", r); } await arrastrarDe("regla", "entre");
   await paso("leer_grande"); await escribir(await regla(20));
+  await TLA.predice("recorrido", 1, `${ancho}: `);
   await paso("empujar"); await deslizar("embolo_chico", 0, 44, 45);
   await paso("leer_grande2"); await escribir(await regla(20));
   await paso("leer_chica2"); await escribir(await regla(5));
   await paso("comparar"); await elegir("Chico: recorre");
+  await TLA.compara("recorrido", 2, { nombre: `${ancho}: `, guardar: ancho === 390 });
   await paso("regresar"); await deslizar("embolo_chico", 5, 40, 40);
   await paso("quitar"); await arrastrarDe("carga", "mesa_carga");
   await paso("desconectar"); await arrastrarDe("punta", "mesa_punta");
@@ -326,8 +343,10 @@ async function guiaCompleta0(ancho, alto) {
   await paso("cuanto"); await elegir("Menos");
   await paso("colgar"); await arrastrarDe("cilindro", "gancho", 20);
   await paso("peso_aire"); await escribir(await leerN());
+  await TLA.predice("en_el_agua", 1, `${ancho}: `);
   await paso("sumergir"); await deslizar("pinza", await T("pinzaSumergida()"), 30, 40);
   await paso("peso_agua"); await escribir(await leerN());
+  await TLA.compara("en_el_agua", 2, { nombre: `${ancho}: ` });
   await paso("empuje"); await escribir(+((await E("lect_aire_N")) - (await E("lect_agua_N"))).toFixed(2));
   await paso("aparatos");
   for (const a of await T("L.datos.resultado.aparatos")) for (let k = 0; k < (a.principio === "Pascal" ? 1 : 2); k++) {
@@ -368,15 +387,44 @@ if (va("guia")) {
   anota("la tabla anota las cuatro lecturas y los dos recorridos", /bajó \d+/.test(filas) && /subió \d+/.test(filas), { filas });
   await foto("cel390-tabla.png");
 }
-if (va("anchos")) for (const [a, h] of [[360, 800], [412, 915]]) await guiaCompleta(a, h);
+// los dos pasos donde se lee el dinamómetro, sin recorrer toda la guía: a 9 px por rayita de 0.1 N ya se distinguen
+if (va("leer")) for (const [a, h] of JSON.parse(process.env.ANCHOS || "[[360,800]]")) {
+  const al = async (id) => { await evalua(`__prensa.irPaso(${await evalua(`__prensa.L.guiame.findIndex((p) => p.id === "${id}")`)})`); await w(1800); for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100); await quieto(); };
+  await abrir(a, h, true, undefined, 3); await evalua("document.getElementById('b-guia').click()"); await w(1400);
+  await al("colgar"); await arrastrarDe("cilindro", "gancho", 20); anota(`${a}: el cilindro queda colgado`, await E("colgado"));
+  for (const idp of ["peso_aire", "peso_agua"]) {
+    if (idp === "peso_agua") { await al("sumergir"); await deslizar("pinza", await T("pinzaSumergida()"), 30, 40); await quieto(); }
+    await al(idp); const marca = await leerN();
+    const g = await T("guia()"), px = await T("pxPorN()"), vis = await T("aLaVista()");
+    anota(`${a}: «${idp}»: las rayitas del dinamómetro se distinguen, y el disco y la flecha están a la vista`, g.id === idp && px / 10 >= 9 && vis.dentro && vis.libre && vis.flecha === true && marca > 0.2, { g: g.id, px_por_rayita: +(px / 10).toFixed(1), marca, vis });
+    const r = await cdp("Page.captureScreenshot", { format: "png" }); writeFileSync(join(SALIDA, `leer-${a}-${idp}.png`), Buffer.from(r.result.data, "base64"));
+  }
+}
+if (va("anchos")) for (const [a, h] of JSON.parse(process.env.ANCHOS || "[[360,800],[412,915]]")) await guiaCompleta(a, h);
 
 // ---------------------------------------------------------------- Conocer
 if (va("conocer")) {
-  await cel();
-  await evalua("__prensa.modoConocer(true)"); await vista("completa");
-  const p = await P("carga"); await toque(p.x, p.y); await w(900);
-  anota("Conocer: tocar la pesa abre su ficha (no la mueve)", (await T("seleccion()")) && (await E("carga_en")) === "mesa", { sel: await T("seleccion()") });
-  await foto("cel-ficha.png");
+  // cada pieza abre SU ficha, también si el dedo cae a 3 px de la pesa o a 5 de la regla (25 dic: la pesa abría la de la base y la prueba lo daba por bueno)
+  const J = "prensa_jeringas_", camaraQuieta = async () => { let a = "", n = 0; await hastaQue(async () => { const b = JSON.stringify((await T("encuadre()")).cam); n = b === a ? n + 1 : 0; a = b; return n >= 4; }, 6000); };
+  for (const [a, h] of [[390, 844], [1366, 768]]) {
+    await abrir(a, h, a < 600);
+    const mal = [], abre = [];
+    for (const [que, nodo, dx] of [["carga", J + "carga", 0], ["carga", J + "carga", a < 600 ? 8 : 14], ["embolo_chico", J + "embolo_chico", 0], ["plato", J + "plato", 0], ["punta", J + "manguera", 0], ["regla", J + "regla", 0], ["orilla de la regla", J + "regla", -5], ["trapo", J + "trapo", 0],
+      ["cilindro", "dinamometro_cilindro", 0], ["jeringa_10", J + "barril_diez", 0], ["jeringa_50", J + "barril_cincuenta", 0], ["base", J + "base", 0]]) {
+      await evalua("__prensa.modoConocer(false)"); await evalua("__prensa.modoConocer(true)"); await vista("completa"); await camaraQuieta();
+      // la base: un punto suyo que no quede junto a nada chico
+      const p = que === "base" ? await evalua(`(() => { const c = __prensa.pantalla("carga"); for (let y = c.y - 160; y < c.y; y += 4) for (let x = c.x - 160; x < c.x + 40; x += 4) if (document.elementFromPoint(x, y)?.tagName === "CANVAS" && __prensa.parteBajo(x, y) === "prensa_jeringas_base") return { x, y }; return null; })()`)
+        : /regla/.test(que) ? await evalua(`(() => { const c = __prensa.pantalla("regla"), xs = []; for (let k = -40; k <= 40; k++) if (__prensa.parteBajo(c.x + k, c.y, true) === "prensa_jeringas_regla") xs.push(c.x + k); return xs.length ? { x: ${que === "regla"} ? xs[xs.length >> 1] : xs[0], y: c.y, ancho: xs.length } : null; })()`) : await P(que);   // la regla que se ve: su centro y su orilla izquierda
+      if (!p) { mal.push(que + ": no se encuentra"); continue; }
+      await toque(p.x + dx, p.y); await w(500);
+      const sel = await T("seleccion()"); abre.push(que + (dx ? "+" + dx : "")); if (sel !== nodo) mal.push(`${que}${dx ? "+" + dx : ""} → ${sel}`);
+      if (que === "carga" && !dx) await foto(`${a < 600 ? "cel" : "pc"}-ficha.png`);
+    }
+    anota(`Conocer a ${a} × ${h}: cada pieza abre su propia ficha y nada se mueve`, !mal.length && abre.length === 12 && (await E("carga_en")) === "mesa" && (await E("punta")) === "mesa", { mal, abre: abre.length, punta: await E("punta") });
+    const ms = await evalua(`(() => { const p = __prensa.pantalla("carga"), t = performance.now(); for (let k = 0; k < 20; k++) __prensa.parteBajo(p.x + 14, p.y); return +((performance.now() - t) / 20).toFixed(1); })()`);
+    anota(`${a} × ${h}: buscar la ficha tarda menos de 60 ms`, ms < 60, { ms });
+  }
+  await cel(); await evalua("__prensa.modoConocer(true)"); await w(400);
   await evalua("__prensa.abrirRecorrido()"); await w(1300);
   const n = await T("fichas()");
   for (let k = 1; k < n; k++) { await evalua(`__prensa.irParte(${k})`); await w(1100); if (k % 4 === 0 || k === n - 1) await foto(`cel-recorrido-${k + 1}.png`); }
@@ -384,6 +432,14 @@ if (va("conocer")) {
 }
 
 // ---------------------------------------------------------------- Ponte a prueba y retos
+// nada tapa nada: el aviso, el reloj del reto, los nombres, la lupa y las tarjetas
+function encimados() { return evalua(`(() => { const r = (e) => e && !e.closest("[hidden]") && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" ? e.getBoundingClientRect() : null;
+  const c = [["aviso", "#aviso"], ["reloj", "#reto-reloj"], ["campo", "#reto-campo"], ["paso", "#pasos"], ["lupa", "#lupa"], ["alternativos", "#alternativos"]].flatMap(([n, s]) => { const q = r(document.querySelector(s)); return q && q.width ? [[n, q]] : []; });
+  document.querySelectorAll(".rotulo").forEach((e) => { const q = r(e); if (q && q.width) c.push(["«" + e.textContent + "»", q]); });
+  const mal = [];
+  for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) { const [a, p] = c[i], [b, q] = c[j]; 
+    if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1) mal.push(a + " y " + b); }
+  return mal; })()`); }
 if (va("prueba")) {
   await abrir(390, 844, true, "?captura=1&nivel=prepa");   // con prepa: los tres retos
   await evalua("__prensa.prueba().abrir(true)"); await w(400);
@@ -402,6 +458,8 @@ if (va("prueba")) {
   for (let i = 0; i < 3; i++) {
     const id = await T("reto()");
     await empezar();
+    { const mal = await encimados(); anota(`reto «${id}»: al empezar nada se encima (reloj, campo, nombres, aviso)`, mal.length === 0, { mal }); }
+    await foto(`cel-reto-${id}-inicio.png`);
     if (id === "menor_fuerza") {
       await vista("platillo"); await arrastrarDe("carga", "mesa_carga");
       await vista("punta"); await arrastrarDe("punta", "vaso");
@@ -431,7 +489,45 @@ if (va("prueba")) {
 }
 
 // ---------------------------------------------------------------- compu, controles alternativos y sonido
+// ---------------------------------------------------------------- dos dedos, uno sobre una pieza: acerca la cámara; ni toca, ni descuelga, ni cambia de vista
+if (va("pellizco")) {
+  await cel();
+  for (const que of ["regla","embolo_chico","cilindro"]) {
+    await limpio(LISTO); await evalua("(__prensa.colgar(true), true)"); await quieto();
+    await vista("completa"); await evalua("document.querySelector('#aviso button')?.click()"); await hastaQue(async () => !(await T("viajando()")), 3000);
+    const lee = async () => JSON.stringify({ vista: await T("vista()"), colgado: await E("colgado"), chico: +(await E("embolo_chico_mL")).toFixed(2), aviso: await evalua("document.getElementById('aviso').hidden ? '' : document.getElementById('aviso').textContent.trim()") }), antes = await lee(), d0 = await T("camaraKit().distancia()"), p = await P(que);
+    if (!p) { anota(`pellizco sobre ${que}: se encontró dónde poner el dedo`, false); continue; }
+    const s = p.x > VP.w / 2 ? -1 : 1, pts = (d) => [{ x: p.x, y: p.y, id: 0 }, { x: p.x + s * d, y: p.y + 24, id: 1 }];
+    await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(0).slice(0, 1) }); await w(70);      // un dedo cae primero, como en la mano
+    await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: pts(60) });
+    for (let k = 1; k <= 8; k++) { await cdp("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: pts(60 + 10 * k) }); await w(30); }
+    await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await w(900);
+    const luego = await lee(), d1 = await T("camaraKit().distancia()");
+    anota(`pellizco sobre ${que}: acerca y no mueve nada más`, luego === antes && d1 < d0 * 0.9, { antes, luego, acerca: +(d1 / d0).toFixed(2) });
+    await foto(`cel-pellizco-${que.replace(/\W/g, "-")}.png`);
+  }
+}
+
 if (va("extras")) {
+  // «Conocer» en cel, PC y proyector: nada tapa su banda ni sus botones (25 dic: la tapaba «Controles alternativos»)
+  for (const [a, h] of [[433, 960], [1366, 768], [1920, 1080]]) {
+    await abrir(a, h, a < 600); await evalua("__prensa.modoConocer(true)"); await vista("completa"); await w(700);
+    const tapa = await evalua(`(() => { const b = document.getElementById("conocer-banda"), mal = new Set(); let n = 0;
+      for (const e of [b.querySelector("span"), ...b.querySelectorAll("button")]) { const r = e.getBoundingClientRect(); if (!r.width) { mal.add("no se ve: " + e.textContent); continue; }
+        for (let i = 0; i <= 8; i++) for (const y of [0.25, 0.5, 0.75]) { const q = document.elementFromPoint(r.left + 2 + (r.width - 4) * i / 8, r.top + r.height * y); n++; if (!q || !b.contains(q)) mal.add(e.textContent.slice(0, 24) + " ← " + (q?.id || q?.textContent?.slice(0, 24) || "nada")); } }
+      return { n, mal: [...mal] }; })()`);
+    anota(`Conocer a ${a} × ${h}: nada tapa la banda`, tapa.n > 50 && !tapa.mal.length, tapa);
+    await foto(`conocer-${a}.png`);
+    await evalua("__prensa.modoConocer(false)"); await w(300);
+    anota(`${a} × ${h}: al volver a Usar regresa «Controles alternativos»`, await evalua("document.getElementById('alternativos').checkVisibility()"));
+  }
+  // en PC y proyector están los seis nombres de la mesa (la jeringa de 20 mL está montada y no lleva)
+  for (const [a, h] of [[1366, 768], [1920, 1080]]) {
+    await abrir(a, h, false); await vista("completa"); await w(700);
+    const n = await evalua(`[...document.querySelectorAll("#rotulos .rotulo")].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => e.textContent)`), mal = await encimados();
+    anota(`${a} × ${h}: los seis nombres de la mesa se ven y nada se encima`, n.join() === "Agua azul,Trapo,Pesa 100 g,10 mL,50 mL,Aluminio" && !mal.length, { n, mal });
+    await foto(`pc-nombres-${a}.png`);
+  }
   await abrir(1280, 720, false);
   await vista("punta"); await arrastrarDe("punta", "vaso");
   anota("compu: con el mouse la punta va al vaso", (await E("punta")) === "vaso");
@@ -446,6 +542,35 @@ if (va("extras")) {
   await foto("cel-alternativos.png");
   await evalua("document.getElementById('b-sonido').click()"); await w(300);
   anota("el botón de sonido lo prende", await evalua("__prensa.sonido()"));
+}
+
+// ---------------------------------------------------------------- Tlamatini y Amatl: el misterio al abrir y el cuaderno
+if (va("tlamatini")) { await abrir(433, 960, true, "?bienvenida=0"); await evalua("document.getElementById('empezar').click()"); await TLA.misterio("cel-misterio"); }
+
+// ---------------------------------------------------------------- Tlahcuilo: la misma práctica en los tres niveles (cel de 433 px)
+if (va("niveles")) {
+  for (const n of NIVELES) {
+    await abrir(433, 960, true, `?captura=1&calidad=${n}`);
+    await hastaQue(async () => (await T("tla().nivel")) === n && !(await T("tla().cambiando")), 12000); await w(400);
+    anota(`${n}: la mesa se dibuja en su nivel`, (await T("tla().nivel")) === n, { nivel: await T("tla().nivel"), historia: (await T("tla().historia")).map((h) => `${h.que} ${h.nivel || ""}`) });
+    await foto(`nivel-${n}-mesa.png`);
+    await limpio(LISTO); await vista("chico"); await foto(`nivel-${n}-jeringas.png`);
+    const h0 = await T("estado().h_salida_mm"); await deslizar("embolo_chico", 0, 44, 45);
+    const sube = (await T("estado().h_salida_mm")) - h0;
+    anota(`${n}: con el dedo se empuja y la pesa sube 15.8 mm`, Math.abs(sube - 15.8) < 1.2 && (await E("carga_en")) === "platillo", { sube: +sube.toFixed(1) });
+    await foto(`nivel-${n}-empujado.png`);
+    await limpio({ colgado: true }); await vista("pinza"); await deslizar("pinza", await T("pinzaSumergida()"), 30, 40);
+    const N = await leerN();
+    anota(`${n}: el cilindro dentro del agua marca 0.41 N`, Math.abs(N - 0.41) < 0.015, { N });
+    await vista("vaso_arq"); await foto(`nivel-${n}-agua.png`);
+  }
+  await abrir(433, 960, true, "?captura=1"); await limpio({ ...LISTO, embolo_chico_mL: 3, agua_chica_mL: 3, agua_salida_mL: 7 });
+  const antes = await T("estado()");
+  for (const n of ["ligera", "deluxe", "alta"]) {
+    await evalua(`(__prensa.tla().elegir("${n}"), true)`); await hastaQue(async () => (await T("tla().nivel")) === n && !(await T("tla().cambiando")), 12000);
+    const s = await T("estado()");
+    anota(`cambiar a ${n} a media práctica no mueve nada`, (await T("tla().nivel")) === n && s.carga_en === "platillo" && Math.abs(s.h_salida_mm - antes.h_salida_mm) < 0.01 && Math.abs(s.h_chico_mm - antes.h_chico_mm) < 0.01, { nivel: await T("tla().nivel"), h: s.h_salida_mm });
+  }
 }
 
 console.log("\n" + res.filter((r) => r.ok).length + " de " + res.length + " pruebas bien");

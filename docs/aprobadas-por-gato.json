@@ -1,4 +1,6 @@
 {
   "nota": "Solo se anota lo que Gato aprobó después de usar la pieza (regla 6 de CLAUDE.md). Pruebas en verde o lo que diga otro chat no cuentan. Forma: \"mechero\": { \"fecha\": \"2027-01-05\", \"dijo\": \"sus palabras\" }",
-  "piezas": {}
+  "piezas": {
+    "probeta-modelo": { "fecha": "2026-12-24", "dijo": "Jugué la probeta y me agradó bastante. Queda aprobada con detalles: ya es la base del molde. (Detalles: el pico, la pirita y el vaso borroso del fondo; falta que vea cómo quedaron.)" }
+  }
 }
