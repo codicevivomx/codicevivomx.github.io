@@ -530,7 +530,12 @@
       "flecha": "t1",
       "al_entra_al_agua": {
         "ojos": 26
-      }
+      },
+      "mira_bien": [
+        "escala",
+        "nivel",
+        "liga"
+      ]
     },
     {
       "id": "lee_t1",
@@ -552,7 +557,11 @@
         "t1"
       ],
       "ojo": true,
-      "cerca": true
+      "cerca": true,
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
     },
     {
       "id": "son_t1",
@@ -562,7 +571,11 @@
         "t1"
       ],
       "cerca": true,
-      "boton": "¿Y cuánto ocupa la piedra?"
+      "boton": "¿Y cuánto ocupa la piedra?",
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
     },
     {
       "id": "baja_t2",
@@ -575,7 +588,12 @@
         "t2"
       ],
       "flecha": "t2",
-      "calma": true
+      "calma": true,
+      "mira_bien": [
+        "escala",
+        "nivel",
+        "liga"
+      ]
     },
     {
       "id": "oro_mete",
@@ -602,7 +620,11 @@
           "40 g",
           "Agua en 56"
         ]
-      }
+      },
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
     },
     {
       "id": "oro_elige",
@@ -625,7 +647,11 @@
           "40 g",
           "Estaba en 56"
         ]
-      }
+      },
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
     },
     {
       "id": "oro_fin",
@@ -660,7 +686,11 @@
       },
       "boton": "Ahora, mide tú",
       "boton_2": "Terminar",
-      "boton_2_hace": "fin"
+      "boton_2_hace": "fin",
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
     },
     {
       "id": "vierte_37",
@@ -691,6 +721,10 @@
           "si": "ve > 40",
           "texto": "Te pasaste por mucho. Toca «De nuevo» y vierte más despacio al final."
         }
+      ],
+      "mira_bien": [
+        "escala",
+        "nivel"
       ]
     },
     {
@@ -715,6 +749,10 @@
           "titulo": "Desde aquí se ve otra cosa",
           "texto": "El agua no cambió. Cambió desde dónde la miras."
         }
+      ],
+      "mira_bien": [
+        "escala",
+        "nivel"
       ]
     },
     {
@@ -740,6 +778,10 @@
           "si": "agua < 36.6",
           "texto": "Casi. En la orilla el agua se trepa por el vidrio: mira el centro de la curva."
         }
+      ],
+      "mira_bien": [
+        "escala",
+        "nivel"
       ]
     },
     {
@@ -756,7 +798,11 @@
       "mira": [4.2, 10.2],
       "boton": "Ponme a prueba",
       "boton_2": "Terminar",
-      "boton_2_hace": "fin"
+      "boton_2_hace": "fin",
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
     },
     {
       "id": "prueba_llave",
@@ -786,7 +832,11 @@
         "titulo": "Sí: 3 mililitros",
         "texto": "Lo que subió el agua es lo que ocupa la llave: de 50 a 53 hay 3."
       },
-      "boton": "Siguiente"
+      "boton": "Siguiente",
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
     },
     {
       "id": "prueba_monedas",
@@ -827,7 +877,11 @@
         "titulo": "Sí: la que ocupa menos",
         "texto": "La de oro ocupa 1 mililitro y la de cobre, 2. El oro junta más masa en menos lugar."
       },
-      "boton": "Una más, con la mano"
+      "boton": "Una más, con la mano",
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
     },
     {
       "id": "prueba_54",
@@ -857,6 +911,10 @@
           "si": "agua > 55",
           "texto": "Te pasaste. Toca «De nuevo» y vierte más despacio al final."
         }
+      ],
+      "mira_bien": [
+        "escala",
+        "nivel"
       ]
     },
     {
@@ -867,7 +925,11 @@
       "al_empezar": {
         "ojos": 0
       },
-      "boton": "Terminar"
+      "boton": "Terminar",
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
     },
     {
       "id": "fin",
@@ -895,7 +957,11 @@
       "al_empezar": {
         "escena": "oro",
         "ojos": 0
-      }
+      },
+      "mira_bien": [
+        "escala",
+        "nivel"
+      ]
     }
   ],
   "tlamatini": {
@@ -916,7 +982,12 @@
         "marca": "liga_t1",
         "predice": {
           "titulo": "¿Hasta dónde subirá el agua?",
-          "texto": "Vas a meter esta piedra. Arrastra la liga hasta donde creas que llegará."
+          "texto": "Vas a meter esta piedra. Arrastra la liga hasta donde creas que llegará.",
+          "mira_bien": [
+            "escala",
+            "nivel",
+            "liga"
+          ]
         },
         "compara": {
           "titulo": "Subió 9: la piedra ocupa 9 mililitros",
@@ -939,7 +1010,12 @@
             "t1"
           ],
           "distancia": "t1",
-          "boton": "Ahora, un tornillo"
+          "boton": "Ahora, un tornillo",
+          "mira_bien": [
+            "escala",
+            "nivel",
+            "liga"
+          ]
         }
       },
       {
@@ -961,6 +1037,11 @@
           },
           "jala": [
             "t1"
+          ],
+          "mira_bien": [
+            "escala",
+            "nivel",
+            "liga"
           ]
         },
         "compara": {
@@ -991,7 +1072,12 @@
               "Tornillo, 31 g"
             ]
           },
-          "boton": "¿Y eso para qué sirve?"
+          "boton": "¿Y eso para qué sirve?",
+          "mira_bien": [
+            "escala",
+            "nivel",
+            "liga"
+          ]
         }
       }
     ]

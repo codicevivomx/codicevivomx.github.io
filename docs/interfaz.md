@@ -1,54 +1,140 @@
 # La interfaz de Amoxtli
 
-Base para todo: instrumentos, unidades, cuaderno, vista del maestro y Tenochtitlan. **Versión 1.0.0, «Tinta y vidrio», elegida por Gato el 23 dic 2026.**
-El muestrario se toca en `plantilla/interfaz/index.html` (abre con doble clic). Para pasar una pieza a esta interfaz: [adoptar-interfaz.md](adoptar-interfaz.md). Qué puede cambiar y qué no: `plantilla/interfaz/CAMBIOS.md`. `kit/tema.css` y los instrumentos no se han cambiado: B la usa primero y A, después.
+Base para todo: instrumentos, unidades, cuaderno, vista del maestro y Tenochtitlan. **Versión 1.2.0.** Gato eligió «Tinta y vidrio» el 23 dic 2026, aprobó la guía de diseño el 25 (umbral, ayudantes y lugares) y esa misma noche, el vidrio de las escenas claras.
+El muestrario se toca en `plantilla/interfaz/index.html` (abre con doble clic). Para pasar una pieza a esta interfaz: [adoptar-interfaz.md](adoptar-interfaz.md). Qué puede cambiar y qué no: `plantilla/interfaz/CAMBIOS.md`.
 
 | Archivo | Qué tiene |
 |---|---|
 | `fundamentos.css` | todas las variables: color, letra, espacios, radios, vidrio, movimiento |
 | `piezas.css` · `piezas.js` | las piezas: su HTML, cómo se ven y cómo responden |
+| `ayudante.css` · `ayudantes.js` | ojo, asa de la liga, mano, lupa y flecha |
 | `iconos.js` | la familia de íconos |
 | `puente.css` | los nombres viejos de `kit/tema.css` con los colores nuevos, mientras se cambia una pieza |
 | `CAMBIOS.md` | versión y registro de cambios |
 | `muestrario.*` | solo la vitrina. No se copia |
-| `pruebas/` | contraste (sin Chrome) y tamaños, encimes, acento y teclado (con Chrome) |
+| `pruebas/` | contraste (sin Chrome), lugar de los botones, tamaños, encimes y teclado (con Chrome) |
 
 ## Las seis reglas
 
 1. **El instrumento es el protagonista.** La interfaz va en las orillas y se aparta mientras el dedo mueve la escena. En celular y en proyector tapa menos de la mitad: si hay un aviso, Guíame se guarda en su renglón.
-2. **Un acento, una vez por pantalla, y marca lo que toca hacer ahora.** En la portada es «Entrar al laboratorio». Con Guíame es la señal sobre el instrumento, así que ningún botón lo lleva.
-3. **Lo elegido va en tinta**, no en el acento: pestaña, interruptor y opción.
-4. **Vidrio solo en lo que se toca sobre la escena.** Dentro de una tarjeta los controles son huecos, no vidrio. Nunca vidrio sobre vidrio.
-5. **Misma pieza, mismo lugar.** Regresar y nombre, arriba a la izquierda. Sonido y Ajustes, arriba a la derecha. Lo que toca hacer, abajo.
-6. **Nada depende solo del color.** Cada estado lleva figura y palabra.
+2. **Un solo azul por pantalla: el botón que dice qué toca hacer o a dónde entras.** Nada más lo usa. Lo que se toca sobre el instrumento lo señala un ayudante, que es de vidrio oscuro.
+3. **Lo elegido va en tinta**, no en azul: pestaña, interruptor y opción.
+4. **Todo botón lleva el mismo borde de luz y el mismo resorte.** Es translúcido solo sobre la escena; dentro de una hoja lleva el cuerpo lleno. Nunca vidrio sobre vidrio.
+5. **Misma pieza, mismo lugar.** Los lugares están en «Dónde van».
+6. **Nada depende solo del color.** Cada estado lleva además figura, palabra o trazo.
 
-## Tinta y vidrio
+## El umbral: cómo se inventa cada tema
+
+**Cada cosa que se estudia ya tiene una frontera real. Esa frontera es el diseño.** De un lado está la pregunta; del otro, la práctica. El alumno la cruza. No se dibuja un borde: se encuentra el que existe. Si un tema no tiene frontera clara, no se inventa.
+
+| Igual siempre | Lo decide el tema |
+|---|---|
+| Inter y sus tamaños | Luz y sombra: dos colores sacados de la escena |
+| El vidrio, sin teñir | Lugar del **texto**, donde la escena deja calma |
+| Lugar de los **botones** | Respuesta al dedo, **solo en la portada** |
+| Un botón azul, que dice a dónde entras | Entrada: cruzar esa frontera |
+| Pregunta, escena real y umbral | Sonido y ritmo del fenómeno |
+
+Cada tema difiere del anterior en al menos tres de los cinco, y cada diferencia se explica con su ciencia. Todo brillo tiene una fuente de luz dentro de la escena.
+
+**Ficha antes de programar, seis renglones:** pregunta · protagonista (uno) · umbral, con fuente · dónde vive el texto y por qué · cómo responde al dedo · qué se recuerda tras un segundo. Luego, tres bocetos con otro encuadre u otro lugar del texto, no con otro color. Gato elige.
+
+| Tema | Umbral | Texto | Dedo (portada) | Botón | Sombra / luz |
+|---|---|---|---|---|---|
+| Flama | Pared azul del cono | Centrado, sobre el tubo | La flama se ladea | Entrar a la flama | `#050a1c` / `#a5e6ff` |
+| Probeta | Superficie del agua | A un lado, junto a la escala | La piedra se mece | Meter la piedra | `#0f1c26` / `#a9e3f5` |
+| Célula | Pared de la célula | Arriba; el núcleo manda abajo | Lento, como en un líquido | Entrar a la célula | `#22092f` / `#ffc9f8` |
+| Canal | Superficie del agua | Bajo el agua | Ondas | Meterse al agua | `#06202a` / `#ffe08a` |
+| Separación | El papel filtro | Del lado del agua filtrada | La gota cae | Por definir | De su escena |
+| Templo Mayor | El pie de la escalinata | Sobre la plaza | Mirar alrededor | Por definir | De su luz de las 14:30 |
+| Cuaderno | No lleva | Hoja blanca lisa | Escribir | Guardar | Blanco frío y tinta |
+
+La célula va sin membrana dibujada: a esa escala engañaría sobre su tamaño. Las llamas tampoco van como borde.
+
+## El vidrio
 
 Lo que se lee va en una hoja lisa; lo que se toca sobre la escena es vidrio. Así el texto no depende de lo que pase atrás y casi no se usa desenfoque.
 
-- **Guíame** es una hoja apoyada en la orilla de abajo, con el número del paso grande para que se vea desde el fondo del salón. En PC es una franja al pie, como el subtítulo de una película, y la escena se acomoda arriba.
-- **Esquinas.** Todo botón lleva las cuatro redondas (`--r-control`, 15 px) y queda separado de la orilla. **Ningún botón va a ras.** Una hoja sí se apoya en la orilla y redondea las esquinas que quedan libres (`--r-tarjeta`, 20 px).
-- **Portada.** Directo sobre el fondo, sin recuadro: título, frase, tres entradas del mismo nivel en vidrio y, abajo, el botón con acento y «El salón». El muestrario y `plantilla/pagina` usan las mismas piezas.
+1. **Los botones de las orillas toman el vidrio de su escena.** Escena clara, `data-tema="claro"`; escena oscura, `"oscuro"`. Lo decide la escena de atrás, no la hora ni el aparato.
+2. **Los ayudantes son siempre oscuros**, también en escena clara. Llevan su propio `data-tema="oscuro"`.
+3. **El botón azul es igual en todas:** color lleno y borde de luz. Blanco sobre azul da 5.9 a 1.
+4. **Dentro de una hoja,** el mismo borde con el cuerpo lleno: `data-nitido` en la hoja y `.sobre` en el botón. No es vidrio sobre vidrio porque no deja ver lo de atrás.
+5. **El vidrio no se tiñe por tema.** Ya deja pasar 22 % de la escena. El color del tema va en las **sombras**: arriba, abajo, miniaturas y detrás del texto.
 
-Con Guíame abierto en la pantalla del microscopio, la interfaz ocupa 43 % del área en el celular (20 % en PC), y solo 6 % lleva desenfoque (3 % en PC). Es área, no velocidad: **rendimiento sin medir**.
+**La receta** (`.sobre`): cuerpo translúcido (`--v-cuerpo`), desenfoque de 7 px, borde de 1.4 px que atrapa la luz arriba a la izquierda y abajo a la derecha (`--v-luz`), brillo suave arriba (`--v-brillo`) y sombra corta. En claro la sombra es azulada y un poco más firme, porque es lo único que separa un botón blanco de una pared blanca. Al tocarlo se comprime (`scale: .95 .91`) y regresa con el resorte.
 
-## La receta
+El cuerpo no es a gusto: con 64 % en claro y 78 % en oscuro, el texto llega a 4.5 a 1 aunque atrás haya negro o blanco puros. Lo cuenta `pruebas/probar-contraste.mjs`. **Sin desenfoque:** `data-nitido`, o solo si el aparato pide menos transparencia.
 
-**Vidrio** (`.sobre`): cuerpo translúcido (`--v-cuerpo`), desenfoque de 7 px, borde de 1.4 px que atrapa la luz arriba a la izquierda y abajo a la derecha (`--v-luz`), brillo suave arriba (`--v-brillo`) y sombra corta. Al tocarlo se comprime (`scale: .95 .91`) y regresa con el resorte.
+## Los tres botones
 
-- El cuerpo no es a gusto: con 64 % en claro y 78 % en oscuro, el texto llega a 4.5:1 aunque atrás haya negro o blanco puros. Lo cuenta `pruebas/probar-contraste.mjs`. Si se baja, la prueba falla.
-- **Claro u oscuro lo decide la escena de atrás**, no la hora ni el aparato: pared clara, `data-tema="claro"`; portada y ocular, `"oscuro"`.
-- **Sin desenfoque:** `data-nitido`, o solo si el aparato pide menos transparencia. Mismo borde y mismo lugar, con el cuerpo lleno.
+| Formato | Para qué | Cuántos | Pieza |
+|---|---|---|---|
+| **Principal**, azul | lo que toca hacer ahora | uno por pantalla | `.boton.principal` |
+| **Secundario**, vidrio de su escena | lo demás que se puede hacer | los que hagan falta | `.boton.sobre` |
+| **Redondo**, con ícono | regresar, cuaderno, ajustes, sonido, cerrar | en las esquinas | `.boton.sobre.icono.redondo`, 48 px, con `aria-label` |
 
-**Color.** Acento añil vivo `#2f4bff`. No es rojo porque el rojo ya significa peligro, y porque el azul se distingue del verde y del rojo con los daltonismos comunes. Es distinto del rojo que hoy usa la página; se cambia en una variable. Cuidado es naranja vivo `#ff9f1c` con tinta, nunca café. Todo lo demás es casi negro, blanco y grises fríos.
+No hay otro formato de botón. Todos llevan las cuatro esquinas redondas (`--r-control`, 15 px) y quedan separados de la orilla: **ninguno va a ras**.
 
-**Letra.** Inter en cinco tamaños: 15 rótulo, 18 texto, 23 título, 36 encabezado, 64 cifra. Los números no bailan (`tabular-nums`).
+## Los ayudantes
+
+Una señal de vidrio sobre la escena: botón redondo de 56 px, ícono de 32, trazo redondo y un punto lleno.
+
+| Ayudante | Para qué | Logrado: además del color |
+|---|---|---|
+| **Ojo** | Ponerse a la altura de lo que se lee | La línea punteada se vuelve continua |
+| **Asa de la liga** | Mover una predicción. Lleva su número | Aro **blanco**, nunca verde, y se va la flecha |
+| **Mano** | Llevar, jalar o tocar un objeto | El camino se vuelve continuo |
+| **Lupa** | Ver de cerca: aguja, ocular | Se abre el detalle |
+| **Flecha**, recta o que gira | Hacia dónde, cuando eso importa | Cambia por una palomita |
+
+- **Todo ayudante se toca de verdad.** Arrastrarlo es arrastrar su objeto. Si parece botón y no responde, engaña. Al revés también: un video no enseña manijas, flechas ni frases que pidan usar el dedo.
+- **Una predicción no es buena ni mala.** Por eso el asa no se pone verde.
+- **La línea se detiene en la orilla del instrumento.** Nunca cruza la escala.
+- Se esconde al tomar el objeto, salvo el ojo y el asa, que son lo que se arrastra.
+- Uno activo a la vez.
+- Los objetos reales (vaso, gotero, piedra) no son ayudantes.
+- La flecha que dice hacia dónde es blanca con halo oscuro; en escena clara, `#12161d` con halo blanco. Se mece cinco veces y se queda quieta.
+
+**La línea del ojo** va del borde del botón a la **orilla** del instrumento, no a su centro. Punteada: `stroke-dasharray="0.1 9"`, blanca, 3.4 px. Al llegar, sin guiones y `#5fe3ab`. Debajo lleva otra igual, `#0a1220` a 55 %, de 7 px, para que se vea sobre cualquier fondo.
+
+## Dónde van
+
+1. **Primero, lo que hay que mirar.** Cada paso lo declara: escala, nivel, aguja. Nada lo tapa: ni botón, ni texto, ni línea, ni ayudante. Si no cabe, se mueve la cámara.
+2. **Celular, abajo:** lo que toca hacer ahora. Un botón azul a todo lo ancho y, si hace falta, uno de vidrio. Sirve a zurdos y diestros.
+3. **PC y proyector, a la izquierda:** texto y, debajo, botones o respuestas, en una sola columna. La escena queda del otro lado. El maestro se para junto al texto.
+4. **Arriba:** regresar y nombre a la izquierda; cuaderno y ajustes a la derecha, uno bajo el otro y solo con ícono. Si hay botón de sonido, va en esa misma columna.
+5. **Ayudante:** junto a su objeto, del lado con espacio. Cerca de la orilla cambia de lado.
+6. **Mientras se arrastra,** lo que no se usa se apaga y regresa al mismo lugar. Ningún botón cambia de sitio.
+7. **Respuestas cortas** (hasta 14 letras): en una fila. Largas: apiladas, y la cámara sube.
+8. **Medidas:** 48 px de toque; 8 entre botones; 8 a los lados; 12 abajo más la zona segura del celular. En proyector todo crece 1.65, también las separaciones.
+9. **Texto del paso:** título de dos renglones y dos de explicación. A 360 px, más que eso tapa la escena.
+10. **En pantalla solo está lo que sirve en ese paso.** Lo demás va en Ajustes o en la propia pieza.
+
+**Guíame** es una hoja con el número del paso grande, para que se vea desde el fondo del salón. En celular se apoya en la orilla de abajo; en PC y proyector va en la columna de la izquierda, como en la probeta, porque los instrumentos son altos y una franja al pie les quitaría altura. Una hoja redondea solo las esquinas que quedan libres (`--r-tarjeta`, 20 px).
+
+**La portada de Amoxtli** va directo sobre el fondo, sin recuadro: título, frase, tres entradas del mismo nivel en vidrio y, abajo, el botón azul y «El salón».
+
+## Nada de cortes duros (Gato, 24 dic 2026, para todo Amoxtli)
+
+- **Todo cambio lleva difuminado:** de color, de sección, de imagen y de página. Nunca una raya recta entre dos fondos ni una imagen cortada contra el fondo.
+- **De una sección a otra la luz cambia poco a poco al bajar.** El fondo es uno solo y se va tiñendo; las secciones no traen cada una su caja de color.
+- **Una imagen se funde en sus cuatro orillas** (`mask-image` con degradado) o llega hasta la orilla de la pantalla. Un video o un dibujo encimado también: sin recortes cuadrados alrededor de una flama, un humo o un brillo.
+- **Al abrir una práctica se entra en ella:** crece desde donde se tocó y lo de atrás se queda hasta que la práctica ya se ve. Sin pantalla negra ni brinco. Al salir se regresa al mismo lugar.
+- **Con «menos movimiento»** se conserva el fundido (0.2 s) y se quita el viaje.
+
+## Color, letra y movimiento
+
+**Color.** El azul es añil vivo `#2f4bff`. No es rojo porque el rojo ya significa peligro, y porque el azul se distingue del verde y del rojo con los daltonismos comunes. Se cambia en una variable. Cuidado es naranja vivo `#ff9f1c` con tinta, nunca café. Todo lo demás es casi negro, blanco y grises fríos.
+
+**Letra.** Inter en cinco tamaños: 15 rótulo, 18 texto, 23 título, 36 encabezado, 64 cifra. Los números no bailan (`tabular-nums`). Contraste de 4.5 a 1; sobre una escena se logra oscureciendo con la sombra del tema, sin recuadro.
 
 **Espacios** 4, 8, 12, 18, 28 y 44. **Botones** de 48 px; el principal, 56.
 
-**Movimiento.** Un resorte para lo que se toca (0.6 s) y 0.32 s para lo que entra. Con «menos movimiento», todo cambia sin animarse.
+**Movimiento.** Un resorte para lo que se toca (0.6 s) y 0.32 s para lo que entra. Cada movimiento tiene su causa. Con «menos movimiento», todo cambia sin animarse.
 
 **Íconos.** Cuadro de 24, trazo redondo de 1.8 y un punto lleno. El punto es lo que se toca o a donde se llega. Un ícono solo siempre lleva su nombre en `aria-label`.
+
+**Imágenes** al tamaño real de la pantalla, contada en puntos y no en píxeles de CSS.
 
 **Proyector.** `data-tamano="proyector"` cambia una variable (`--e: 1.65`) y crecen juntos letra, botones y trazos. Las flechas de Guíame se guardan: el paso se cambia con Re Pág y Av Pág, que es lo que manda un control de presentaciones.
 
@@ -56,8 +142,8 @@ Con Guíame abierto en la pantalla del microscopio, la interfaz ocupa 43 % del �
 
 | Pieza | Sí | No |
 |---|---|---|
-| Botón principal | «Entrar al laboratorio», uno por pantalla | dos botones con acento |
-| Señal | «Gira aquí», sobre el revólver | una flecha dentro de la tarjeta |
+| Botón principal | «Entrar al laboratorio», uno por pantalla | dos botones azules |
+| Ayudante | la mano junto al vaso, y con ella se lleva el vaso | una flecha azul o naranja, o una que no responde |
 | Guíame | un título y una o dos frases | explicar el porqué ahí: para eso está «¿Por qué?» |
 | Logro | «Paso 24 completo» | confeti, puntos o rachas |
 | Peligro | franja rayada, «Peligro: cierra el gas» y el botón que lo resuelve | solo pintar de rojo |
@@ -69,12 +155,45 @@ Con Guíame abierto en la pantalla del microscopio, la interfaz ocupa 43 % del �
 | Fondo | casi negro, blanco, gris frío | crema, beige, papel, café, tornillos, placas |
 | Reporte | blanco, tinta y renglones para escribir | fondos o color que gasten tinta |
 
+## Nueve pruebas, en orden
+
+Si una falla, la pieza no avanza, pero la revisión recorre las nueve y dice todo de una vez. Las revisa un chat que no hizo la pieza, a tamaño completo, en 360, 433, PC y proyector. «Terminado» lo dice Gato.
+
+1. **Cambio:** pon el elemento en otro tema. Si también queda bien, es adorno: se quita.
+2. **Dedo:** tápalo. Si nada se pierde, se quita.
+3. **Regla:** si se puede trazar con regla dónde acaba un fondo, está mal. Se mira también a la mitad de cada cambio.
+4. **Tamaño:** la misma cosa no sale en dos tamaños, salvo que compararlos sea la lección.
+5. **Un trazo:** una sola manera de dibujar por pantalla.
+6. **Un segundo:** se mira y se quita. Se recuerda una sola cosa.
+7. **Zona protegida:** libre. La cuida la prueba automática, `pruebas/revisar-lugar.js`.
+8. **Pulgar:** se alcanza con una mano, cualquiera de las dos.
+9. **Hermanos:** se nota que son familia y no se confunden.
+
+**Qué trae cada entrega para revisarse:**
+
+- Rama y commit, para abrir la pieza y no juzgar solo por fotos.
+- Capturas completas, una por archivo, sin recortar ni juntar: 360 × 740, 433 × 872, 1366 × 768 y 1920 × 1080 en modo proyector.
+- **Portada:** quieta, con el dedo encima y a la mitad de la entrada. Para «Hermanos», otra portada al lado.
+- **Práctica:** cada paso al empezar, mientras se arrastra y logrado. En la probeta, además, verter con 0, 3 y 37 mL.
+- El resultado de `revisaLugar` por paso y tamaño, y lo que no se pudo probar.
+
+## Falta por diseñar
+
+Lo hace el chat de diseño. Mientras, no se inventa: mesa clara, lectura de cerca, ocular, portadas en escena clara, Guíame, preguntas, Cuaderno, Ajustes, avisos y errores, minijuegos, Tenochtitlan, página pública, ficha del maestro, reporte impreso y proyector con luz prendida. Por eso el muestrario todavía enseña Guíame en PC como franja al pie, y los botones dentro de las hojas, sin borde de luz.
+
+## Propuestas, por aprobar
+
+**No son regla hasta que Gato las apruebe** (F, 25 dic 2026).
+
+- **La predicción va con la pregunta.** En la misma pantalla donde se pregunta «¿qué crees que pase?» ya se puede contestar moviendo algo. Lo que el alumno puso se conserva al avanzar.
+- **Una imagen o un clip no se estira más de 1.3 veces.** A pantalla completa, los clips se graban en 960 × 1920 (vertical) y 1920 × 1080 (horizontal), y su imagen fija mide lo mismo.
+
 ## Para usarla
 
 ```html
 <body class="ax" data-tema="claro">
-  <button type="button" class="boton sobre icono" aria-label="Ajustes">…</button>
+  <button type="button" class="boton sobre icono redondo" aria-label="Ajustes">…</button>
 </body>
 ```
 
-`piezas.js` devuelve el HTML de cada pieza: `P.guia({ n: 24, de: 45, titulo, texto })`.
+`piezas.js` devuelve el HTML de cada pieza: `P.guia({ n: 24, de: 45, titulo, texto })`. Los ayudantes, igual: `ayudante("ojo", { estado: "mueve", hacia: "arriba", nombre: "Baja los ojos al nivel del agua" })`. Cómo se enlazan: [adoptar-interfaz.md](adoptar-interfaz.md).

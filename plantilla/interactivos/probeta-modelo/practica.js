@@ -4,7 +4,8 @@
 // Un paso: titulo, texto y «textos» según lo que pasa · se_cumple + reposo_ms, o boton · al_empezar {variable: valor} · al_<momento> {…} ·
 //   "no": [{ si, texto }] al tocar el botón, lo que todavía falta: se dice y no se avanza · opciones + correcta + pista: una pregunta corta ·
 //   al_empezar { x: "=y" } copia lo que vale y en ese momento · sirve "vaso" o "gotero" · mira [de, a] en cm · baja [tubos] lo que se mete solo, despacio ·
-//   jala [tubos] lo que se puede mover · flecha tubo · ojo · cerca · medida [tubos] · distancia tubo · antes · fichas · elige · calma
+//   jala [tubos] lo que se puede mover · flecha tubo · ojo · cerca · medida [tubos] · distancia tubo · antes · fichas · elige · calma ·
+//   mira_bien ["escala", "nivel", "liga"] lo que nada puede tapar en ese paso: ni botón, ni texto, ni línea (dónde queda: protegidas(), en dibujo.js)
 import { compilar } from "../kit/condicion.js";
 import { crearTlamatini } from "../kit/guiame.js";
 import { hojaDelCuaderno, distancia } from "./hoja.js";
@@ -39,8 +40,8 @@ export const conPractica = () => (/** @type {any} */ P) => {
   }
   /** una pregunta corta: la que no es se apaga y se dice por dónde pensar; sin puntos ni intentos */
   function opciones(v, bien) {
-    const caja = P.$("botones"); for (const b of caja.querySelectorAll(".opcion")) b.remove(); if (!v.opciones || bien) return;
-    v.opciones.forEach((t, k) => { const b = document.createElement("button"); b.type = "button"; b.className = "opcion"; b.textContent = t; b.disabled = !!falta?.no?.includes(k); b.addEventListener("click", () => { if (k === v.correcta) { dijo = k; falta = null; } else falta = { titulo: v.titulo, texto: v.pistas[k], no: [...(falta?.no || []), k] }; P.motores.Caquiztli.S.suena(k === v.correcta ? "ojos.encajan" : "vidrio.toca", { fuerza: 0.5 }); escribir(P.estado()); (caja.querySelector("button:not([hidden]):not(:disabled)"))?.focus({ preventScroll: true }); }); caja.append(b); });
+    const caja = P.$("botones"); for (const b of caja.querySelectorAll(".resp")) b.remove(); caja.toggleAttribute("data-fila", !!v.opciones?.every((t) => t.length <= 14)); if (!v.opciones || bien) return;      // cortas, en una fila; largas, apiladas
+    v.opciones.forEach((t, k) => { const b = document.createElement("button"); b.type = "button"; b.className = "boton sobre resp"; b.textContent = t; b.disabled = !!falta?.no?.includes(k); b.addEventListener("click", () => { if (k === v.correcta) { dijo = k; falta = null; } else falta = { titulo: v.titulo, texto: v.pistas[k], no: [...(falta?.no || []), k] }; P.motores.Caquiztli.S.suena(k === v.correcta ? "ojos.encajan" : "vidrio.toca", { fuerza: 0.5 }); escribir(P.estado()); (caja.querySelector("button:not([hidden]):not(:disabled)"))?.focus({ preventScroll: true }); }); caja.append(b); });
   }
   function entra(n) {
     i = n; desde = 0; falta = null; dijo = -1; const { v, motor } = actual(); if (v.al_empezar?.agua !== undefined) P.motores.vierte.lleno(); pon(v.al_empezar); for (const id of v.baja || []) { P.motores.hilos.limites("hilo_" + id, ...LIBRE); P.poner("hilo_" + id, 17.5, "reinicio"); } const s = P.estado();
