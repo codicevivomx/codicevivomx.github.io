@@ -41,6 +41,24 @@ F pasa primero en la fila de Chrome (la demo, 27 o 28 dic). Fábrica: límite 17
 
 **Para Blender, cuando se levante la pausa:** los dos topes metálicos junto a la aguja de la balanza se ven toscos de cerca (lo vio Gato).
 
+## LO VIGENTE (Gato, 26 dic): orden para abrir la fábrica el 31 dic, margen al 3 ene
+
+Lo de abajo, del 25 dic, queda como historia: si se contradicen, gana esto.
+
+1. **Unir una pieza a la vez. HECHO.** Prensa, flecha de lado `c10972d7`; pH `75441e86` y termómetro `cffff2b3` (archivos copiados de c54ae605); estereoscopio, «Luces» y «Oculares» `cf169d90`; caja para escribir `b6c25b66` (ninguna pieza la usa todavía); prensa, «Controles alternativos» fuera de la escala (986d1f6b de G, en `9dbf83ca`). Antes: velocidad del kit y flecha del dinamómetro `469a23fb`.
+2. **Sesión de 10 minutos en la muestra con el kit nuevo: EN CURSO.** Luego, dinamómetro a 360 con c3457798 ya unido: lo puede correr el coordinador, `SOLO=anchos ANCHOS=[[360,800]] node plantilla/modelos/dinamometro/fuentes/captura-dinamometro.mjs <carpeta>` (28 de 28 antes de unir la flecha). G tiene otro acercamiento para 390 en `arreglo/dinamometro-flecha`: no unir hasta que Gato lo vea.
+3. **«La aguja, de cerca»:** antes y después a 433 ya enviados. Decide Gato en su celular.
+4. **Balanza de C:** `conectar/balanza-numeros` `cc9034e3`, sin choques. No unir hasta que pasen en la nube SOLO=brazos, SOLO=monedas, SOLO=guia ANCHO=360, SOLO=lectura y SOLO=tecnica ANCHO=360.
+5. **Blanco frío, al final:** `37b9bd88` de A (no 5da3979a). Gato aprobó el contorno. Al entrar la balanza se le avisa a A para que lo ponga al día una sola vez. Un solo commit; sombra en balanza (`sol: SOL`) y mechero (`sol: SOL, piso: 0`); quitar el uso de tono.js y P.tinta en el estereoscopio sin borrar el archivo.
+
+**Aparte:** la probeta con «Mide 37 mL» se une una sola vez, con el commit de E que trae los ayudantes y `kit-instrumentos/fuentes/revisar-lugar.js`. `diseno/muestra` no va en la fábrica. `kit/sal.js`: lo escribe C en otra rama. Cambios chicos del molde para los sonidos (4 al 10 ene): se acuerdan con A.
+
+**Visto en la PC, 26 dic:**
+- Reposo sin tocar, 10 s: pH y termómetro, 0 dibujos.
+- Prensa, pasos 29, 32 y 34: a 360 y 433, flecha y escala bien; el botón nuevo, visto a 360.
+- Procesador frenado 6 veces, mínimo 45 cuadros: molde, prensa, balanza y probeta-modelo 60; dinamómetro 58 a 60; termómetro 50 a 62; pH 45 a 50 (justo); estereoscopio 45 a 47 (justo, baja nitidez solo); mechero 49 a 53 y separación 47 a 52, después de bajar solas; antes de eso caen a 23 y 36.
+- **Sin explicar:** en la sesión larga anterior la célula no abrió en la tercera vuelta. No se repitió en 9 aperturas. El kit ya da más tiempo a lo que sigue cargando, pero no está probado que esa fuera la causa.
+
 ## Orden vigente (Gato, 25 dic, 22:00): abrir la fábrica
 
 Meta: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. D pasa primero en Chrome; turnos de menos de 10 min y una sola cosa; si algo falla, se corre solo ese paso; nada nuevo en las cinco piezas, solo arreglos; cada pieza se sube en cuanto pase y se avisa el commit.
