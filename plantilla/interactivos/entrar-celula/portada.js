@@ -1,7 +1,10 @@
 /* global ic */
 import { instalarAvisos } from "../kit/aviso-error.js";
+import { leer } from "../kit/ajustes.js";
 import { SALIDA } from "./salida.js";
 instalarAvisos("entrar-celula");
+// «Preparar para proyector»: la portada ya abre con la letra grande (--e: 1.65). En celular no cambia; al tocar «Empezar», los ajustes siguen a cargo.
+if (leer("modoClase") && matchMedia("(min-width: 900px)").matches) document.documentElement.dataset.modoClase = "si";
 // Lo único que carga al abrir: la imagen fija y un botón. El 3D (three, el microscopio y la foto) se pide al tocar «Empezar».
 for (const e of document.querySelectorAll("[data-ic]")) e.outerHTML = ic(/** @type {HTMLElement} */ (e).dataset.ic);
 const b = /** @type {HTMLButtonElement} */ (document.getElementById("b-haz")), haz = /** @type {HTMLElement} */ (document.getElementById("haz"));
