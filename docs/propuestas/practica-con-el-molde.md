@@ -2,8 +2,21 @@
 
 **Elegida por Gato el 25 dic 2026; orden y reparto aprobados a las 21:00. Sin construir** hasta que D dé el commit (meta: 6 de enero; la práctica, 10 de enero). Todo sale de leer fuentes y de cuentas en node; nada visto en Chrome.
 
+**Adelantado el 25 dic, sin depender de D** (Gato: «avanza con todo lo que no dependa de D»): echar, revolver, los textos y la prueba de no decir la respuesta. Está en `la-sal/`, junto a esta hoja. No es la pieza: no dibuja nada.
+
 Química 3.º · nivel impecable · lleva a Separación.
 **Pregunta:** echas sal en agua, revuelves y desaparece. ¿La balanza también deja de notarla?
+
+## Antes de empezar: conoce la balanza
+Regla del molde desde el 25 dic: ninguna práctica pide usar un instrumento sin haberlo presentado (`docs/molde.md`, en `prueba/molde-presentacion`). El orden aprobado no cambia; esto va antes.
+
+- **Una frase:** «Esta es una balanza. Mide la masa, en gramos.»
+- **Un gesto libre:** desliza una pesita y la aguja se mueve. No hay respuesta correcta.
+- **Los nombres,** uno a la vez, al moverlos o tocarlos: pesitas y platillo. La aguja se ve de cerca, en su círculo.
+- Al seguir, las pesitas regresan solas y la balanza queda en 160.0 g, equilibrada.
+- Unos 10 segundos, se puede saltar. Quien ya la conoció en «Peso y masa» no la vuelve a ver en ese aparato. El botón «Conocer» la enseña otra vez.
+- **No dice nada de la sal,** ni antes ni al volver a verla.
+- La cucharadita y el agitador no miden: solo se dice su nombre en el paso donde se toman. El agitador, además, cómo se mueve: «Llévalo en círculos».
 
 ## El camino (orden aprobado)
 1. **Echa la sal.** El vaso, el agua y el agitador ya están equilibrados, con la pesita fina en 0. Dos cucharaditas, sin llenarlas: 4 g cada una. El brazo sube con la primera y la sal se queda en el fondo, a la vista.
@@ -14,7 +27,24 @@ Química 3.º · nivel impecable · lleva a Separación.
 6. **Explica con sus palabras:** «¿Por qué la aguja no se movió?» Se puede saltar y no se califica.
 7. **El porqué,** junto a lo que escribió: «Al revolver, la sal se separó en partes tan pequeñas que ya no se ven. Todas siguen en el vaso, por eso la balanza marca lo mismo.» Después: ¿cómo la sacas?
 
-**No decir la respuesta antes:** hasta el paso 7, nada puede decir que la sal sigue ahí, que pesa igual o que no se pierde: títulos, avisos, menú, cuaderno ni textos para lector de pantalla. La prueba automática lo revisará paso por paso.
+**No decir la respuesta antes:** hasta el paso 7, nada puede decir que la sal sigue ahí, que pesa igual o que no se pierde: títulos, avisos, menú, cuaderno ni textos para lector de pantalla. La prueba automática ya existe (`la-sal/probar-textos.mjs`): revisa pasos, avisos, menú, presentación y lo que se colecciona, y atrapa 9 formas de adelantarse. Falta repetirla en Chrome con lo que lee un lector de pantalla.
+
+## Los textos (a revisión de Gato)
+| Pantalla | Título | Texto | Botón |
+|---|---|---|---|
+| La pregunta | Echas sal en agua, revuelves y ya no la ves | ¿La balanza también deja de notarla? | Averiguarlo |
+| Echa | Echa una cucharadita de sal | Llévala sobre el vaso y ladéala. | — |
+| Equilibra | Equilibra la balanza | Desliza la pesita fina hasta que la aguja quede en el centro. | — |
+| Lee | ¿Cuánta sal echaste? | La flecha de la pesita señala los gramos. Cada rayita vale 0.1 g. | Eso marca |
+| Predice | Cuando no la veas, ¿cuánto marcará? | Ahora marcó {sal_leida:1} g. Deja aquí tu marca. | Aquí |
+| Revuelve | Revuelve hasta que no la veas | Lleva el agitador en círculos. Mientras revuelves, el tiempo corre 15 veces más rápido. | — |
+| Mira | Mira la aguja | Espera a que pare. | Ya la vi |
+| Compara | Marca {salio_masa:1} g | Creíste {lejos_masa:1} g de menos. | ¿Por qué? |
+| Explica | ¿Por qué la aguja no se movió? | Escríbelo con tus palabras. No se califica. | Listo |
+| El porqué | Toda la sal sigue en el vaso | Al revolver, la sal se separó en partes tan pequeñas que ya no se ven. Todas siguen en el vaso, por eso la balanza marca lo mismo. | ¿Y cómo la saco? |
+| Y ahora | ¿Cómo la sacas del agua? | Descúbrelo en Separación. | Guardar en mi cuaderno |
+
+Compara y Predice los pone el molde: al quedar quieta la aguja, enseña su marca junto a lo que marcó, sin explicar. La explicación llega después de la del alumno.
 
 ## Datos con fuente
 | Dato | Valor | Fuente |
@@ -32,7 +62,8 @@ Química 3.º · nivel impecable · lleva a Separación.
 | Total al empezar | 160.0 g: vaso 97.4, agua 50.0, agitador 12.6 | Comprobado en Ollin: 160.000, y 168.000 con la sal |
 | Agua que se evapora | Unos 0.06 g por hora | Con el valor general de Ollin, la lectura bajaba a 7.9 a los 3.7 min. En un vaso hondo el aire quieto frena el vapor (cuenta propia por difusión). La pieza pone su dato, `k_e_kg_s_m2_Pa` = 4e-9, y a los 30 min sigue en 8.0 |
 | Sal en agua quieta y revuelta, en Ollin | 0.0009 y 0.1 por segundo | La patente apoya que quieta tarda horas, pero no da ese número |
-| Tiempo en disolverse, revolviendo | Unos 80 s; a 15 veces, unos 5 s | Es lo que da Ollin. No encontré una medición con estas cantidades |
+| Tiempo en disolverse, revolviendo | A 15 veces: a los 6 s de dedo quedan 0.06 g; a los 12 s, 1 mg | Es lo que da Ollin. No encontré una medición con estas cantidades |
+| Cuándo «ya no se ve» | Con 1 mg: unos 17 granos de 0.3 mm | Cuenta propia. Con 50 mg todavía se verían cientos de granos |
 | Qué tan rápido cae la sal | 4 g en 1.3 s muy ladeada; en 3.3 s a medio ladear | Son los números de Separación. El ángulo sí tiene fuente; el caudal no |
 | Gramos por cucharadita | 4 g, dos tercios de una rasa | Se eligió para llegar a 8 g. Es dato de la pieza (`cucharadita_g`) |
 
@@ -75,5 +106,8 @@ Sale de Separación (`399e6746`), que se queda como está. C la revisa cuando ex
 | Acuerdo con C y D | 2 min | 0 |
 | Datos por verificar y nuevo orden | 3 min | 0 |
 | Masas y evaporación en Ollin | 1 min | 0 |
+| Presentación del instrumento, al molde | unos 40 min, sin contar la prueba en Chrome | 0 |
+| Echar y revolver, con su prueba | unos 8 min | 59 (`manos.js`) |
+| Textos y prueba de no adelantarse | unos 3 min | 0; la prueba (`secreto.js`, 20) sirve a cualquier práctica |
 
-**Qué le faltó al molde hasta ahora:** llevar, equilibrar, echar, revolver, escribir con sus palabras, y la sal con la balanza en Ollin. Al motor: disolver distinto en agua quieta y revuelta.
+**Qué le faltó al molde hasta ahora:** presentar el instrumento (lo hizo G el 25 dic, a prueba), llevar, equilibrar, echar, revolver, escribir con sus palabras, y la sal con la balanza en Ollin. También: mover solo la pesita fina, un botón que espera a la aguja, y revisar que ningún texto diga la respuesta antes. Al motor: disolver distinto en agua quieta y revuelta.

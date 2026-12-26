@@ -11,6 +11,33 @@
 - **Pesado aquí** es todo lo que usa la tarjeta de video, abre Chrome o Blender, o arma geometría: `ciudad.py`, `vuelo.py`, `choques.py`, `visto.py`, `volar.py`, `arcilla.py`, `empaca_vuelo.py`, `captura.mjs` y los videos. Uno tras otro, nunca en paralelo. Medidas como ligeras (menos de 10 s y 0.3 GB), pero en la vuelta van igual dentro del turno: `prueba-dibujo.mjs` y `prueba-sombras.mjs`. Ligero: editar, `node --check`, `ruta.py`, `prueba-abre.mjs` y `agua/prueba.mjs`.
 - **Por qué:** el 24 dic, de 00:18 a 00:26, un video con `volar.py` guardó en memoria lo de cada cuadro. Dos copias llegaron a 22 GB cada una, llenaron memoria y disco y afectaron a D y a la fila de todos.
 
+## La fábrica, mucho antes (Gato, 25 dic, ~22:00; tal cual). Manda sobre las fechas de abajo
+> Para todos. Gato quiere la fábrica mucho antes. Metas: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. Esto cambia el orden de la fila de Chrome, no la calidad.
+> 1. Hasta que abra la fábrica, D pasa primero: si D está en la cola, los demás le ceden el siguiente turno. Quien ya está corriendo termina.
+> 2. Después de D: lo que D necesite para unir (C balanza, E probeta, B estereoscopio). Luego G con «La sal». Al final, lo demás.
+> 3. Los turnos son cortos: menos de 10 minutos y una sola cosa. Lo que se pueda revisar sin Chrome se revisa antes de formarse.
+> 4. Si algo falla, no repitas toda la prueba: corre solo el paso que falló.
+> 5. Nadie agrega nada nuevo a esas cinco piezas. Solo arreglos.
+>
+> G: avanza con todo lo que no dependa de D.
+
+## Presentar el instrumento (Gato, 25 dic, ~21:20; tal cual). En curso
+> G: primera prueba con una persona de fuera (25 dic). Jugó la copia del dinamómetro hecha con el molde y dijo que los gráficos son buenos y que está bueno, pero que falta saber cómo se llama el instrumento y cómo se usa, porque empieza dando instrucciones. Gato quiere corregirlo.
+> Diseña la presentación del instrumento para el molde, con el dinamómetro como ejemplo:
+> 1. Una frase: cómo se llama y qué mide.
+> 2. Un gesto libre: el alumno jala el gancho, el resorte se estira y el disco baja en la escala. Sin respuesta correcta. Si jala de más, topa, pero no se daña.
+> 3. Los nombres de gancho, resorte, disco y escala salen al tocarlos o moverlos, no todos juntos.
+> 4. Después viene la pregunta de los cilindros, como hoy.
+> 5. Lo mismo, más corto, antes de usar la balanza.
+> Límites: máximo 2 renglones por pantalla, unos 15 segundos, se puede saltar y no se repite a quien ya lo hizo. El nombre y el uso se pueden volver a ver con un botón. No reveles la respuesta de la práctica. Que el resto quede igual: a Gato le encantó.
+> Escríbelo como regla general del molde: ninguna práctica pide usar un instrumento sin haberlo presentado. Aplícala también en «La sal que ya no se ve».
+> Puedes construirlo en una rama tuya que salga de prueba/molde-dinamometro; D lo une después. Avísale para no tocar los mismos archivos. Enséñale a Gato antes y después a 433.
+
+- **Rama:** `prueba/molde-presentacion`, en `D:\respaldo-amoxtli-G\presenta`. Escrita y en verde sin Chrome; **falta verla en Chrome** y no está subida todavía. En la fila, cediendo a D, C, E y B.
+- **Revisión para D:** vistas a tamaño completo la prensa y el dinamómetro unidos (guía entera a 433 y 360). Bien para subir. Pendiente de la regla 3: en la prensa a 360, pasos 29 y 32, no se leen los números del dinamómetro y no hay «Leer de cerca».
+- **«La sal»:** echar, revolver, textos y su prueba, en `docs/propuestas/la-sal/`. Corren en node; el kit debe ser el de `prueba/molde-presentacion`:
+  `node docs/propuestas/la-sal/probar-manos.mjs file:///…/plantilla/interactivos/kit/`
+
 ## Prioridades vigentes (Gato, 25 dic, ~17:45; tal cual). Mandan sobre todo lo de abajo
 > Prioridades, en este orden. Lo demás espera, salvo lo que ya estén terminando.
 > 1. DEMO (F): rendimiento, piedra jugable y tlacuache en cuatro escenas. Meta: 27 o 28 dic. F pasa primero en la fila de Chrome.
