@@ -588,13 +588,17 @@
     {
       "id": "p10",
       "titulo": "Pesa de 10 g",
-      "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero.",
+      "texto": "Ya casi: ahora mueve la pesa más chica, la que señala la flecha, poquito a poco, hasta que el fiel quede en la raya del cero.",
       "apunta": "balanza_jinete_10g",
       "se_cumple": "en_cero",
       "textos": [
         {
           "si": "jinete_500 != piso(carga, 100) o jinete_100 != piso(carga − jinete_500, 10)",
           "texto": "Antes, acomoda la pesa que señala la flecha: una de las grandes quedó en otra muesca."
+        },
+        {
+          "si": "de_cerca",
+          "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero."
         }
       ]
     },
@@ -1314,7 +1318,7 @@
         {
           "id": "chica_10",
           "titulo": "Luego la pesa roja",
-          "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero.",
+          "texto": "Ya casi: ahora mueve la pesa más chica, la que señala la flecha, poquito a poco, hasta que el fiel quede en la raya del cero.",
           "textos": [
             {
               "si": "muestra != moneda_10",
@@ -1327,6 +1331,10 @@
             {
               "si": "jinete_100 != 10",
               "texto": "Antes, regresa la pesa de 100 g al 10: la señala la flecha."
+            },
+            {
+              "si": "de_cerca",
+              "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero."
             }
           ],
           "apunta": "balanza_jinete_10g",
@@ -1359,7 +1367,7 @@
         {
           "id": "chica_1",
           "titulo": "Luego la pesa roja",
-          "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero.",
+          "texto": "Ya casi: ahora mueve la pesa más chica, la que señala la flecha, poquito a poco, hasta que el fiel quede en la raya del cero.",
           "textos": [
             {
               "si": "muestra != moneda_1",
@@ -1372,6 +1380,10 @@
             {
               "si": "jinete_100 > 0",
               "texto": "Antes, regresa la pesa de 100 g a su cero: la señala la flecha."
+            },
+            {
+              "si": "de_cerca",
+              "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero."
             }
           ],
           "apunta": "balanza_jinete_10g",
@@ -1418,8 +1430,12 @@
           "se_cumple": "recipiente y en_cero",
           "textos": [
             {
-              "si": "jinete_500 == piso(carga, 100) y jinete_100 == piso(carga − jinete_500, 10)",
+              "si": "jinete_500 == piso(carga, 100) y jinete_100 == piso(carga − jinete_500, 10) y de_cerca",
               "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero."
+            },
+            {
+              "si": "jinete_500 == piso(carga, 100) y jinete_100 == piso(carga − jinete_500, 10)",
+              "texto": "Ya casi: ahora mueve la pesa más chica, la que señala la flecha, poquito a poco, hasta que el fiel quede en la raya del cero."
             }
           ]
         },
@@ -1453,8 +1469,12 @@
           "se_cumple": "muestra == sal y en_cero",
           "textos": [
             {
-              "si": "jinete_500 == piso(carga, 100) y jinete_100 == piso(carga − jinete_500, 10)",
+              "si": "jinete_500 == piso(carga, 100) y jinete_100 == piso(carga − jinete_500, 10) y de_cerca",
               "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero."
+            },
+            {
+              "si": "jinete_500 == piso(carga, 100) y jinete_100 == piso(carga − jinete_500, 10)",
+              "texto": "Ya casi: ahora mueve la pesa más chica, la que señala la flecha, poquito a poco, hasta que el fiel quede en la raya del cero."
             }
           ]
         },
@@ -1521,8 +1541,12 @@
           "se_cumple": "muestra == crisol_caliente y en_cero",
           "textos": [
             {
-              "si": "jinete_500 == piso(carga, 100) y jinete_100 == piso(carga − jinete_500, 10)",
+              "si": "jinete_500 == piso(carga, 100) y jinete_100 == piso(carga − jinete_500, 10) y de_cerca",
               "texto": "Ya casi: ahora mueve la pesa roja, poquito a poco, hasta que el fiel quede en la raya del cero."
+            },
+            {
+              "si": "jinete_500 == piso(carga, 100) y jinete_100 == piso(carga − jinete_500, 10)",
+              "texto": "Ya casi: ahora mueve la pesa más chica, la que señala la flecha, poquito a poco, hasta que el fiel quede en la raya del cero."
             }
           ]
         },

@@ -891,7 +891,7 @@ function textoAtoro(s) {
   if (!ATORO.toca || !guiaActual || !PESAS[guiaActual.control]) return "";
   const c = guiaActual.control, falta = metaDe(c, s) - E[PESAS[c].v];
   if (Math.abs(falta) <= CERCA_G) return E.agarrado === "nada" ? "Pista: ya no la muevas; espera a que el fiel se detenga." : "Pista: ahí es. Suéltala.";
-  return `Pista: mueve ${NOMBRE_PESA[c]} ${c === "mover_10" && Math.abs(falta) < 0.7 ? "un poquito " : ""}hacia la ${falta > 0 ? "derecha →" : "izquierda ←"}`;
+  return `Pista: mueve ${c === "mover_10" && E.modo === "normal" ? "la pesa más chica" : NOMBRE_PESA[c]} ${c === "mover_10" && Math.abs(falta) < 0.7 ? "un poquito " : ""}hacia la ${falta > 0 ? "derecha →" : "izquierda ←"}`;
 }
 function mallasFlecha(g) {
   const moneda = MONEDA_PASO[g.id]; if (moneda && E.muestra !== moneda) return [objetos[E.muestra] || objetos[moneda]];      // la moneda que se quita o la que se pone
