@@ -25,7 +25,7 @@
   --v-cuerpo: rgb(250 252 255 / .64); --v-denso: rgb(250 252 255 / .9); --v-lleno: #f6f8fb; --v-tinta: #0d1015; --v-tinta-2: #1e2632; --v-hueco: rgb(13 16 21 / .09); --v-hueco-2: rgb(13 16 21 / .17);
   --v-luz: linear-gradient(155deg, #fff, #ffffff8c 28%, #ffffff33 55%, #ffffff80 82%, #fff); --v-brillo: linear-gradient(#ffffff8c, #fff0 46%);
   --v-sombra: inset 0 0 0 .5px #1d2f5033, inset 0 -10px 16px -14px #1d2f5059, 0 1px 3px #1d2f5040, 0 12px 26px -10px #1d2f5080; --v-desenfoque: 7px;
-  --v-flecha: #12161d; --v-halo: #fff;      /* la flecha de un ayudante, dibujada directo sobre la escena */
+  --v-flecha: #12161d; --v-halo: #fff; --v-ayudante: rgb(15 19 27 / .9);      /* la flecha de un ayudante, dibujada directo sobre la escena */
 
   /* movimiento: un resorte que se pasa un poco y se asienta, y una salida corta */
   --resorte: linear(0, .11 4%, .42 11%, .82 19%, 1.09 27%, 1.17 33%, 1.14 40%, 1.03 51%, .97 60%, .96 66%, .99 78%, 1.01 88%, 1);
@@ -42,8 +42,10 @@
   --foco: #fff; --foco-aro: #1d33d1;
   --v-cuerpo: rgb(15 19 27 / .78); --v-denso: rgb(15 19 27 / .9); --v-lleno: #1c222c; --v-tinta: #fff; --v-tinta-2: #e3e9f2; --v-hueco: rgb(255 255 255 / .1); --v-hueco-2: rgb(255 255 255 / .17);
   --v-luz: linear-gradient(155deg, #ffffffd9, #ffffff40 26%, #ffffff14 54%, #ffffff4d 82%, #ffffff9e); --v-brillo: linear-gradient(#ffffff24, #fff0 46%);
-  --v-sombra: 0 1px 2px #0005, 0 14px 34px -14px #000c; --v-flecha: #fff; --v-halo: #000c;
+  --v-sombra: 0 1px 2px #0005, 0 14px 34px -14px #000c; --v-flecha: #fff; --v-halo: #000c; --v-ayudante: rgb(15 19 27 / .78);
 }
+/* el ayudante siempre es oscuro, pero su cuerpo lo dice la escena de afuera: sobre lo claro va más lleno, porque al 78 % lo blanco lo volvía gris */
+.ax .ayudante { --v-ayudante: inherit; --v-cuerpo: var(--v-ayudante); }
 .ax[data-tamano="proyector"] { --e: 1.65; --trazo: 2; }
 
 /* sin desenfoque: mismo borde, mismo brillo y mismo lugar sobre un cuerpo lleno */

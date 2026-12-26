@@ -25,5 +25,6 @@ for (const [tema, V] of [["claro", claro], ["oscuro", oscuro]]) {
 // los ayudantes son oscuros en las dos escenas: su verde de «logrado» sobre lo peor atrás, su flecha contra su halo, y el azul con su letra
 const ay = readFileSync(new URL("../ayudante.css", import.meta.url), "utf8"), verde = rgba(ay.match(/\.ayudante\[data-estado="logrado"\] \{ color: (#\w+)/)[1]), luzO = rgba(oscuro["--v-brillo"].match(/#\w+/)[0]); luzO[3] *= 0.66;
 for (const cuerpo of ["--v-cuerpo", "--v-denso", "--v-lleno"]) for (const [nf, f] of [["negro", [0, 0, 0]], ["blanco", [255, 255, 255]]]) pide(`ayudante logrado en ${cuerpo} sobre ${nf}`, razon(verde, sobre(luzO, sobre(rgba(oscuro[cuerpo]), f))), 4.5);
+for (const [tema, V] of [["claro", claro], ["oscuro", oscuro]]) for (const t of ["--v-tinta", "--v-tinta-2"]) for (const [nf, f] of [["negro", [0, 0, 0]], ["blanco", [255, 255, 255]]]) pide(`ayudante en escena ${tema}, ${t} sobre ${nf}`, razon(rgba(oscuro[t]), sobre(luzO, sobre(rgba(V["--v-ayudante"]), f))), 4.5);
 for (const [tema, V] of [["claro", claro], ["oscuro", oscuro]]) pide(`flecha del ayudante en escena ${tema}, contra su halo`, razon(rgba(V["--v-flecha"]), rgba(V["--v-halo"])), 4.5);
 console.log(mal ? `${mal} de ${n} pares no llegan` : `bien: ${n} pares de texto y fondo llegan a su mínimo`); process.exit(mal ? 1 : 0);

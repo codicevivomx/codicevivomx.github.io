@@ -10,6 +10,12 @@ Está congelada: un nombre de variable, de clase o de pieza no cambia ni desapar
 
 Solo F edita esta carpeta. Si falta algo o algo no te sirve, escríbelo en `docs/carriles/` de tu carril y F lo agrega aquí.
 
+## 1.3.0 · en preparación: todavía no la tomes
+
+Es la sección A7 de la guía, que Gato aprobó el 26 dic. Nada se renombra. Falta la hoja de luz que está rehaciendo el chat de diseño.
+
+- El ayudante sigue siendo oscuro en todas partes, y sobre una escena clara su cuerpo sube de 78 a 90 % (`--v-ayudante`). No hay que tocar nada en las piezas.
+
 ## 1.2.1 · 26 dic 2026
 
 - El borde de luz sale parejo en cualquier lugar de la pantalla. En los ayudantes se veían tramos el doble de gruesos, porque 1.4 px no cae en píxeles enteros. No hay que tocar nada en las piezas.
