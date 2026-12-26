@@ -45,8 +45,9 @@ export function buscarLugar(c, { estorbos = [], ocupadas = [], otras = [], barre
     if (b.x0 < zona.x0 || b.x1 > zona.x1 || b.y0 < zona.y0 || b.y1 > zona.y1 || toca(b, estorbos, 2) || toca(b, ocupadas, 2) || trasBarrera(c, b, barreras)) return false;
     return !conDueno || otras.every((o) => Math.hypot(c.x + dx - o.x, cy + dy - o.y) > Math.hypot(dx, dy));
   };
-  const r = c.h + 3, lado = c.w / 2 + 14, junto = [[0, 0], [0, 1], [0, 2], [1, 0], [-1, 0], [1, -1], [-1, -1], [0, -1], [1, 1], [-1, 1], [1, -2], [-1, -2], [0, -2]].map(([n, m]) => ({ dx: n * lado, dy: m * r }));
-  const cerca = [junto[0], ...(antes ? [antes] : []), ...junto.slice(1)].find((o) => sirve(o)); if (cerca || !fuerza) return cerca || null;
+  const r = c.h + 3, lado = c.w / 2 + 14, junto = [[0, 0], [0, 1], [0, 2], [1, 0], [-1, 0], [1, -1], [-1, -1], [0, -1], [1, 1], [-1, 1]].map(([n, m]) => ({ dx: n * lado, dy: m * r }));
+  // no más de un renglón arriba: a dos, «100 g» quedaba al pie de la balanza y parecía lo que marcaba («Peso y masa», paso 11 a 360; lo vio G)
+  const cerca = [junto[0], ...(antes && (fuerza || (Math.abs(antes.dx) <= lado + 1 && antes.dy >= -r - 1)) ? [antes] : []), ...junto.slice(1)].find((o) => sirve(o)); if (cerca || !fuerza) return cerca || null;
   // el que no se puede esconder: en vueltas cada vez más grandes; primero sin acercarse a otro objeto y, si ni así, donde quepa
   for (const conDueno of [true, false]) for (let d = r; d < 420; d += 12) for (let k = 0; k < 16; k++) { const g = Math.PI / 2 - k * Math.PI / 8, o = { dx: Math.cos(g) * d, dy: Math.sin(g) * d }; if (sirve(o, conDueno)) return o; }
   return { dx: 0, dy: 0 };
