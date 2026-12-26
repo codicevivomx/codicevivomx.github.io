@@ -17,6 +17,8 @@
 
 - **25 dic, noche (la vigente):** el orden es 1) la demo: arranque de la célula y título; 2) Tlahcuilo en el estereoscopio, con antes y después; 3) los motores de la célula. La maqueta, después. Tlahcuilo «cerca» y «mundo» solo por escrito, hasta que Gato vea el diseño de Yollotl.
 
+- **25 dic, última (Gato):** 0) ver el cruce del agua del canal; 1) el arranque de la célula SÍ va en la muestra si pasa a 360 y 1366 (viaje completo, ruedita y doble toque): entonces dar a F el commit final; 2) aprobada la **dirección** del estereoscopio: falta limpiar el contorno de deluxe en PC (pedido a A), la sombra en el piso (la misma de la balanza y el mechero, de A y D) y quitar `tono.js` cuando entre `motores/blanco-frio`; 3) «Ver todo» completo a 360, 433 y 1366 en los tres niveles, sin cambiar las otras vistas; 4) logotipo «Amoxtli» legible, sin Blender. Orden: 0 y 1, luego 3 y 4, al final 2. Antes y después a 433 y 1366 en `amoxtli-reunion\estereoscopio`. No unir nada.
+
 ## Estado por rama
 Aprobado por Gato: solo el estilo «vivo» y la luz del canal. Lo demás está sin aprobar.
 
