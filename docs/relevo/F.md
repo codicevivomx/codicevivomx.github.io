@@ -260,3 +260,15 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **Sin probar:** celular real, Safari, sonido oído, memoria de 10 minutos (la mide D), el cruce del agua en el canal.
 - **Siguiente:** resultados del turno de Chrome, video en cel, subir y reporte. Después de la demo, el pedestal con el dibujo definitivo.
 - Las decisiones se piden al final del mensaje, bajo «DECISIÓN PARA GATO», con recomendación.
+
+## 25 dic 2026, 21:10: la demo, entregada para que Gato la juegue
+
+- **Vigente en `diseno/muestra`: `606bace7`.** Lleva la célula corregida de B (`db220d68`, autorizada por Gato). Falta para «listo»: que Gato la juegue. No agregar nada más.
+- **Arreglado desde la sección anterior:** abrir y salir de una práctica se funde; salir a media carga ya no congela (la probeta se detenía hasta 4.1 s; ahora 0.02 a 0.3 s); la escena anterior ya no se asoma al bajar rápido; sin destello ni aro azul; la capa «Abriendo…» ya no se aplasta (chocaba con la animación `.asoma` de la portada, ahora se llama `previa`); la primera pintura del tlacuache se funde.
+- **Pasan en Chrome** (`muestra/pruebas/`): recorrido completo, `salidas` (modo nuevo; también vigila el aro), `temprano`, `lento` y `probar-dedo` a 360. En versiones anteriores de hoy: `toques`, `tarjeta`, dedo a 433 y mantas.
+- **Con el procesador frenado 6 veces y un juego abierto en la PC:** portada 29 a 36 cuadros por segundo, salón 30 a 35, lo demás de 51 a 62 (el tlacuache baja a 26 al entrar). La versión `28ff2a34` da lo mismo en el mismo turno (portada 24 a 33, salón 33 a 37): no es un retroceso. Con el juego cerrado, la portada dio 40 a 52 y el salón 58. Falta repetir `mide` con la PC libre.
+- **El cruce del agua del canal** lo vio B cuadro por cuadro a 433: parejo.
+- **Se suma a los archivos sin uso, para la lista de D:** `plantilla/interactivos/entrar-celula/armado/parte-AAIVBOSP.js`.
+- **No se cumple todavía:** «Volver» de la flama a la izquierda (espera a D y C).
+- **Sin probar:** celular real, Safari, sonido oído, 10 minutos de memoria (los mide D), `HZ=144` completo (4 medidas no llegaron a 144).
+- **Siguiente:** lo que Gato encuentre al jugarla. Después, «Volver» de la flama y el pedestal con el dibujo definitivo.
