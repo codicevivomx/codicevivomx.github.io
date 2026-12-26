@@ -45,7 +45,9 @@ export function instalarRotulos({ cada = 120 } = {}) {
     const s = document.querySelector(".kit-senal:not([hidden]):not([data-viaja])"), rs = s?.getBoundingClientRect();
     // y los botones de abajo («Bote» quedaba encima de «Ver la carta» en el pH, a 412; lo vio E): cuenta cada botón, no toda la franja
     const bs = [...document.querySelectorAll(".acciones > *")].filter((b) => b.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((b) => b.getBoundingClientRect());
-    const tapan = [rp, rs, ...bs].filter((q) => q?.width);
+    // y lo que sale por un rato: el aviso, la tarjeta del reto y los controles alternativos (antes cada pieza escondía sus nombres por su cuenta)
+    const ratos = ["aviso", "reto-campo", "alternativos"].map((i) => document.getElementById(i)).filter((b) => b?.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((b) => b?.getBoundingClientRect());
+    const tapan = [rp, rs, ...bs, ...ratos].filter((q) => q?.width && q.height);
     const caja = /** @type {any} */ (s)?.__caja, estorbos = tapan.map((q) => ({ x0: q.left, y0: q.top, x1: q.right, y1: q.bottom })), primero = [], paso = [];
     if (caja) {                                            // el del objeto del paso: el que está pegado a lo que señala la flecha
       let mejor = null, d0 = 40;
