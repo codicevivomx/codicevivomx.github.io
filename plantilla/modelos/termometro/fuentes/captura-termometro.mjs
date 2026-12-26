@@ -4,7 +4,7 @@
 //     (por defecto %TEMP%\carril-C\termometro-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ y microscopio-demo/ (por defecto plantilla/interactivos/).
 //      La página /termometro/ siempre se sirve desde el repo; lo demás, desde SITIO.
-//      SOLO=grupo[,grupo]: arranque | niveles (Tlahcuilo) | toques | motores (Maitl, Amatl y el letrero en dos renglones) | fisica | errores | guia | lectura | conocer | prueba | extras · guia-pc (Guíame completo con ratón a 1366 × 768; solo si se pide)
+//      SOLO=grupo[,grupo]: arranque | niveles (Tlahcuilo) | toques | motores (Maitl, Amatl y el letrero en dos renglones) | fisica | errores | guia | lectura | conocer | prueba | extras
 // Revisa: arranque sin errores, toques reales en el 3D (bajar, sacar, servir, encender, dedo en el bulbo; la cámara no gira
 // con el dedo en un control), la física (la columna tarda, el agua hierve y se queda quieta, el hielo), cada error con su
 // consecuencia y su conteo, Guíame completa con el archivo de datos, la lectura de cerca con sus controles alternativos,
@@ -411,10 +411,10 @@ if (va("tlamatini")) {
   }
 }
 // 9 dic: los tres anchos (360, 390 y 412) con DPR 3 y el revisor en los tres; las fotos sin prefijo son las de 412.
-for (const [AN, AL] of [...(va("guia") ? [[360, 800], [390, 844], [412, 915]] : []), ...(SOLO.includes("guia-pc") ? [[1366, 768]] : [])]) {
+if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]]) {
   const R = crearRevisor({ cdp, evalua, gancho: "__termometro" });
   const anota = (t, ok, x) => anotaG(`${t} [${AN} × ${AL} @3]`, ok, x), foto = AN === 412 ? fotoG : (a) => fotoG(a.replace(/^cel-/, `cel${AN}-`));
-  await abrir(AN, AL, AN < 600, undefined, AN < 600 ? 3 : 1);
+  await abrir(AN, AL, true, undefined, 3);
   await evalua("__termometro.abrirGuia(true)"); await w(1200);
   const paso = () => T("guia()"), TLA = pruebaTlamatini({ evalua, gancho: "__termometro", anota, foto: (n) => foto(`cel-${n}.png`) });
   anota("Guíame arranca con el termómetro en su estuche y el vaso vacío", (await E("sujeto")) === "mesa" && (await E("volumen_del_vaso")) === 0 && (await paso()).id === "revisar", await paso());
@@ -469,7 +469,7 @@ for (const [AN, AL] of [...(va("guia") ? [[360, 800], [390, 844], [412, 915]] : 
     if (antes.id !== de) { todo = false; anota(`Guíame: debía estar en «${de}»`, false, antes); break; }
     if (de === "gas") anota("Guíame resalta el control del paso (la llave del gas)", antes.control === "gas", antes);
     await w(700);                                  // el encuadre se acomoda cuando cambia el alto de la tarjeta del paso
-    await revisarVista(de); if (AN > 600) await foto(`cel-paso-${String(antes.paso).padStart(2, "0")}-${de}.png`);
+    await revisarVista(de);
     await f();
     const ok = a ? await esperar(a, 8000) : (await paso()).paso === (await paso()).de;
     if (R) await R.revisar(`paso «${de}»`);

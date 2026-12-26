@@ -45,8 +45,6 @@ body:has(#etiqueta:not([hidden])) .rotulos { visibility: hidden; }
 
 @media (orientation: landscape) and (min-width: 820px) {
   .t-campo { width: min(calc(100vh - 150px), 54vw, 600px); }
-  .t-carta .o-zona-campo { flex: 0 0 56%; }
-  .t-carta .o-zona-mandos { flex: 1 1 0; min-width: 0; justify-content: center; }   /* ancho fijo: con el del texto, el paso 7 se salía de la pantalla y la carta brincaba */
 }
 /* los botones de la lectura medían 9.5 px (contenido/lectura los revisa) */
 .o-fila .o-btn span { font-size: 12.5px; letter-spacing: 0; }

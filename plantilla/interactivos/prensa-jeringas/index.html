@@ -4,29 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preload" as="image" href="portada.webp" fetchpriority="high">
-<link rel="preload" as="fetch" href="mesa-ligera.glb" crossorigin>
+<link rel="preload" as="fetch" href="prensa-jeringas.glb" crossorigin>
 <link rel="preload" as="fetch" href="prensa-jeringas.json" crossorigin>
-<title>Prensa hidráulica · demo · Amoxtli</title>
+<title>Prensa hidráulica · demo · Códice Vivo</title>
 <meta name="description" content="Arma una prensa hidráulica con dos jeringas y una manguera: llénala sin aire, empuja la chica y mide cuánto sube la grande. Luego mide el empuje del agua con el dinamómetro.">
 <!-- carcasa común de los instrumentos (kit): estilos y tema; luego lo propio de la prensa -->
 <link rel="stylesheet" href="../kit/demo.css">
 <link rel="stylesheet" href="../kit/tema.css">
-<link rel="stylesheet" href="../../interfaz/fundamentos.css">
-<link rel="stylesheet" href="../kit/cuaderno.css">
-<link rel="stylesheet" href="../kit/tlamatini.css">
 <link rel="stylesheet" href="prensa-jeringas.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
 <script type="importmap">
 { "imports": { "three": "../microscopio-demo/vendor/three.module.min.js", "three/addons/": "../microscopio-demo/vendor/addons/" } }
 </script>
-<!-- armado:inicio entrada="prensa-jeringas.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
-<link rel="modulepreload" href="armado/prensa-jeringas.js">
-<link rel="modulepreload" href="armado/parte-5MLTWOY7.js">
-<link rel="modulepreload" href="armado/parte-IUMBPBR6.js">
-<link rel="modulepreload" href="armado/parte-H6F3M3MF.js">
-<script type="module">import(/[?&]fuente\b/.test(location.search) ? "./prensa-jeringas.js" : "./armado/prensa-jeringas.js");</script>
-<!-- armado:fin -->
+<link rel="modulepreload" href="prensa-jeringas.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/three.module.min.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/three.core.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/controls/OrbitControls.js">
+<link rel="modulepreload" href="../microscopio-demo/vendor/addons/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="../kit/npr.js">
+<link rel="modulepreload" href="../kit/sonido.js">
+<link rel="modulepreload" href="../kit/camara.js">
+<link rel="modulepreload" href="../kit/senal.js">
+<link rel="modulepreload" href="../kit/datos.js">
+<link rel="modulepreload" href="../kit/condicion.js">
+<link rel="modulepreload" href="../kit/resaltado.js">
+<link rel="modulepreload" href="../kit/guiame.js">
+<link rel="modulepreload" href="../kit/prueba.js">
+<link rel="modulepreload" href="../kit/evidencia.js">
+<link rel="modulepreload" href="../kit/respuesta.js">
+<link rel="modulepreload" href="../kit/movimiento.js">
+<link rel="modulepreload" href="../kit/calidad.js">
+<link rel="modulepreload" href="../kit/aviso-error.js">
+<link rel="modulepreload" href="../kit/lienzo-seguro.js">
 </head>
 <body class="prensa">
 <main id="app">
@@ -35,7 +47,7 @@
   <section id="portada" class="portada">
     <img src="portada.webp" alt="Prensa de jeringas: una jeringa chica y una grande, de pie en una base de madera y unidas por una manguera con agua azul; la grande carga un platillo con una pesa; al frente, otras dos jeringas acostadas y un trapo amarillo" width="720" height="900">
     <div class="portada-texto">
-      <p class="sobre">Amoxtli · demo · Física 2.° · fis-6</p>
+      <p class="sobre">Códice Vivo · demo · Física 2.° · fis-6</p>
       <h1>Prensa hidráulica</h1>
       <p class="pregunta">Con un dedo empujas poquito una jeringa chica y la grande levanta una pesa. ¿De dónde sale esa fuerza, y qué se pierde a cambio?</p>
       <p>Llena la prensa sin aire, empuja y mide con la regla cuánto baja una jeringa y cuánto sube la otra. Al final, mide con el dinamómetro cuánto empuja el agua.</p>
@@ -151,7 +163,6 @@
         <button id="resumen-nueva" class="boton" type="button">Nueva sesión (borrar)</button>
         <button id="resumen-ok" class="boton principal" type="button">Cerrar</button>
       </div>
-      <div id="resumen-cuaderno" class="prueba-botones"></div>
       <button id="resumen-cerrar" class="cerrar" type="button" aria-label="Cerrar el resumen">×</button>
     </div>
   </section>
@@ -172,5 +183,6 @@
     document.getElementById("empezar").hidden = true;
   }
 </script>
+<script type="module" src="prensa-jeringas.js"></script>
 </body>
 </html>

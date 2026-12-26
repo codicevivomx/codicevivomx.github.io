@@ -1,8 +1,0 @@
-{
-  "version": 1,
-  "controles": [
-    { "id": "liga_t1", "tipo": "desliza", "min": 45, "max": 80, "topes": "blandos", "muescas": { "cada": 1 }, "friccion": 1 },
-    { "id": "liga_t2", "tipo": "desliza", "min": 45, "max": 80, "topes": "blandos", "muescas": { "cada": 1 }, "friccion": 1 },
-    { "id": "ojos", "tipo": "desliza", "min": -12, "max": 30, "topes": "blandos", "friccion": 1 }
-  ]
-}
