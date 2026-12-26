@@ -47,6 +47,7 @@ export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica =
   if (controles.length) { nombres.add("en_tope"); for (const c of controles) nombres.add(`${c.id}_tope`); }
   // un paso a la vez (kit/pieza/practica.js): lo que ese conector agrega al estado
   const UN_PASO = d.practica === "un_paso", PR = lista(d.tlamatini?.predicciones);
+  const INSTRUMENTOS = UN_PASO ? lista(d.instrumentos) : []; for (const x of INSTRUMENTOS) nombres.add(`hecho_conoce_${x.id}`);
   if (UN_PASO) { for (const g of lista(d.guia)) nombres.add(`hecho_${g.id}`); for (const p of PR) for (const k of ["hecho_predice", "hecho_compara", ...(p.marca ? ["salio", "lejos", "arriba"] : ["acerto"])]) nombres.add(`${k}_${p.id}`); }
   const DESVIOS = UN_PASO ? lista(d.desvios) : []; for (const g of DESVIOS) nombres.add(`hecho_${g.id}`);
   for (const g of [...lista(d.guia), ...DESVIOS]) if (g.lee?.guarda) { nombres.add(g.lee.guarda); nombres.add(`fallas_${g.lee.guarda}`); }
@@ -133,6 +134,7 @@ export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica =
       for (const t of [g.titulo, g.texto]) if (String(t).includes(`{${l.guarda}`) || String(t).includes(`{${l.valor}`)) mal(`${donde}: el texto ya dice el número que hay que leer`);
     }
     for (const g of lista(d.guia)) paso(g, `paso ${g.id}`);
+    revisarInstrumentos();
     const deLaGuia = [...lista(d.guia).map((g) => g.id), ...PR.flatMap((p) => [`predice_${p.id}`, `compara_${p.id}`])], llegan = new Set([...lista(d.guia), ...DESVIOS].flatMap((g) => [...lista(g.desvia), ...lista(g.al_salir), g]).map((x) => x.ve_a));
     for (const g of DESVIOS) {
       paso(g, `desvío ${g.id}`); if (deLaGuia.includes(g.id)) mal(`desvío ${g.id}: hay un paso con ese nombre`); if (!llegan.has(g.id)) mal(`desvío ${g.id}: ningún paso lleva aquí`);
@@ -152,6 +154,28 @@ export function revisarDatos({ id, datos: d, tacto, niveles, eventos, noAplica =
     if (h.columnas && !(h.escala?.max > h.escala?.min && h.escala.cada > 0 && h.escala.numeros > 0)) mal("hoja: la escala necesita min, max, cada y numeros");
     if (h.columnas && !hayTexto(h.alt)) mal("hoja: falta \"alt\", lo que dice el dibujo a quien no lo ve");
     for (const c of lista(h.columnas)) { if (!PR.some((p) => p.id === c.prediccion && p.marca)) mal(`hoja: «${c.prediccion}» no es una predicción con marca`); if (c.cuenta) texto(c.cuenta, "hoja"); }
+  }
+
+  /** ninguna práctica pide usar un instrumento sin haberlo presentado (kit/pieza/presenta.js) */
+  function revisarInstrumentos() {
+    const cortos = (/** @type {any} */ t, /** @type {number} */ n, /** @type {string} */ donde) => { texto(t, donde); if (String(t || "").length > n) mal(`${donde}: «${t}» es largo; caben ${n} letras (dos renglones por pantalla)`); };
+    const sigue = (/** @type {any} */ x, /** @type {string} */ donde) => { if (x.sigue && !nombres.has(x.sigue.con)) mal(`${donde}: «${x.sigue.con}» no existe`); if (x.nodo) nodo(x.nodo, donde); else if (![3, 6].includes(lista(x.en).flat().filter(Number.isFinite).length)) mal(`${donde}: falta "en" (dónde está) o "nodo"`); };
+    if (d.tipo === "instrumento" && !INSTRUMENTOS.length) mal("instrumentos: falta presentar con qué se mide: cómo se llama, qué mide y un gesto libre");
+    for (const g of [...lista(d.guia), ...DESVIOS, ...PR.map((p) => ({ ...p.predice, id: `predice_${p.id}` }))]) {
+      if (g.usa && !INSTRUMENTOS.some((x) => x.id === g.usa)) mal(`paso ${g.id}: usa «${g.usa}», que no está en "instrumentos"`);
+      if (!g.usa && (g.se_cumple || g.lee) && INSTRUMENTOS.length) mal(`paso ${g.id}: pide hacer algo y no dice con qué instrumento ("usa")`);
+    }
+    for (const x of INSTRUMENTOS) {
+      const donde = `instrumento ${x.id}`, G = x.gesto || {}; cortos(x.titulo, 26, `${donde}, cómo se llama`); cortos(x.texto, 34, `${donde}, qué mide`);
+      if (VISTAS && !VISTAS[x.vista]) mal(`${donde}: la vista «${x.vista || ""}» no está en cuerpo.vistas`);
+      if (![...lista(d.guia), ...PR.map((p) => p.predice || {})].some((g) => g.usa === x.id)) mal(`${donde}: ningún paso lo usa; nunca saldría`);
+      if (!x.gesto) mal(`${donde}: falta "gesto", algo que mover sin respuesta correcta`); else { cortos(G.palabra, 12, `${donde}, gesto`); conoce(G.hecho, `${donde}, gesto`); sigue(G, `${donde}, gesto`); if (lista(G.hacia).length !== 3) mal(`${donde}, gesto: falta "hacia", para dónde va la flecha`); }
+      if (G.mueve && (!variables.some((v) => v.id === G.mueve) || !(G.max > 0) || !G.sigue)) mal(`${donde}, gesto: «${G.mueve}» debe estar en "variables" y llevar "max" y "sigue"`);
+      if (G.topa) { conoce(G.topa.si, `${donde}, tope`); cortos(G.topa.dice, 34, `${donde}, tope`); }
+      for (const k of [G.toma, G.suelta, G.topa?.momento]) if (k && !d.momentos?.[k]) mal(`${donde}: el momento «${k}» no existe`);
+      if (lista(x.partes).length < 2) mal(`${donde}: di cómo se llaman sus partes`);
+      for (const p of lista(x.partes)) { cortos(p.nombre, 16, `${donde}, parte`); cortos(p.hace, 34, `${donde}, ${p.nombre}`); conoce(p.sale, `${donde}, ${p.nombre}`); sigue(p, `${donde}, ${p.nombre}`); }
+    }
   }
 
   // la receta: pregunta, predicción, qué se hace, por qué, vida real y cuaderno

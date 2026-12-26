@@ -28,6 +28,7 @@ Para quitar otro motor: `--sin ollin:"por qué no aplica"`. Sin razón, el coman
 | `mesa` | qué hay, qué le hace la mano y qué se lee | Ollin |
 | `sonidos` | qué suena al mover, al llegar al tope, al tocar un botón o al pasar algo | Caquiztli |
 | `guia`, `tlamatini` | pasos, misterio, predicción y su porqué | Tlamatini |
+| `instrumentos` | con `un_paso`: cómo se llama, qué mide y cómo se usa lo que el paso pide (abajo) | Tlamatini, Maitl |
 | `coleccion` | qué se descubre y cuándo | Amatl |
 | `momentos` | lo que pasa y con qué fuerza: cómo suena y cómo vibra (abajo) | Ollin, Maitl, Caquiztli |
 | `minijuegos` | juegos de una sola idea que se abren desde un paso (abajo) | Tlamatini |
@@ -121,7 +122,7 @@ En el `.js`: `conMinijuegos({ "mi-juego": () => import("./mini/mi-juego.js") })`
 ## Lo que todavía no hace
 
 - Girar la mesa. Acercarse sí se puede, con `un_paso`.
-- Con `un_paso`, los extras opcionales: «Conocer», tabla, resumen y «Ponte a prueba».
+- Con `un_paso`, los extras opcionales: tabla, resumen y «Ponte a prueba».
 - El comando solo conecta el módulo de fuerzas de Ollin. Para otro, cambia en el `.js` de la pieza lo que va en `conOllin`:
 
 | Tema | `modulos` | `calibracion` |
@@ -136,3 +137,37 @@ En el `.js`: `conMinijuegos({ "mi-juego": () => import("./mini/mi-juego.js") })`
 
 - La evidencia de errores y «Ponte a prueba» no están conectados.
 - La predicción que se queda en la escala y su distancia al resultado: sale de la probeta cuando Gato la apruebe.
+
+## Presentar el instrumento
+
+**La regla: ninguna práctica pide usar un instrumento sin haberlo presentado.** Salió de la primera prueba con una persona de fuera (25 dic): los gráficos le
+gustaron, pero no supo cómo se llamaba el instrumento ni cómo se usaba, porque la pieza empezaba dando instrucciones.
+
+Instrumento es con lo que se mide, se mira o se prueba. Un vaso o una cucharadita no se presentan: basta decir su nombre en el paso.
+
+1. **Una frase:** cómo se llama y qué mide.
+2. **Un gesto libre,** sin respuesta correcta. Si se pasa, topa; nada se daña.
+3. **El nombre de cada parte** sale al moverla o tocarla, uno a la vez y junto a ella. Nunca todos juntos.
+4. **Después, la pregunta.** El segundo instrumento se presenta igual, más corto, justo antes de usarlo.
+
+Límites: dos renglones por pantalla, unos 15 segundos, se puede saltar y no se repite a quien ya lo hizo. No adelanta la respuesta de la práctica.
+
+Se escribe en los datos y va con `conPresenta()` junto a `conPractica()`:
+
+```json
+"guia": [{ "id": "pregunta", "usa": "dinamometro" }],
+"instrumentos": [{ "id": "dinamometro", "titulo": "Este es un dinamómetro", "texto": "Mide con qué fuerza lo jalas.", "vista": "conoce_dinamometro",
+  "gesto": { "palabra": "Jala", "en": [-0.1, 0.2, 0], "sigue": { "con": "disco_N", "metros": [0, -0.02, 0] }, "hacia": [0, -1, 0],
+             "mueve": "jalon_N", "max": 6, "hecho": "jalon_N > 1.2", "topa": { "si": "disco_topa > 0.5", "momento": "topa", "dice": "¡Topó! Hasta aquí mide." } },
+  "partes": [{ "nombre": "Gancho", "hace": "De aquí se jala o se cuelga.", "sale": "jalon_N > 0.05", "en": [-0.092, 0.203, 0], "sigue": { "con": "disco_N", "metros": [0, -0.02, 0] } }] }]
+```
+
+- **`usa`** va en cada paso que pide hacer algo. La presentación entra sola antes del primero que lo usa; no se pone en la guía.
+- **`mueve`** es el número que cambia el dedo. Al soltar regresa a su lugar. Si la pieza ya sabe mover esa parte (las pesitas), se deja sin `mueve` y solo se señala.
+- **Las partes:** `en` es un punto del modelo, dos si es algo largo, o `nodo` con su nombre en el modelo.
+- Al salir, todo regresa a como estaba. La práctica empieza igual, con o sin presentación.
+- Quien la hizo no la vuelve a ver en ese aparato, ni en otra pieza que use el mismo `id`. Quien la saltó la verá en su siguiente visita. «Terminar clase» lo borra.
+- El botón **«Conocer»** la enseña otra vez y regresa al mismo paso, sin mover nada. Se esconde mientras se lee la escala.
+- Para pruebas: `?conoce=0` no la enseña y `?conoce=1` la enseña siempre.
+
+`npm run revisar:piezas` falla si una pieza `instrumento` no presenta con qué se mide, si un paso pide hacer algo y no dice con qué, o si un texto no cabe.
