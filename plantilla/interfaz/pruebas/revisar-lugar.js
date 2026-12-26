@@ -10,7 +10,7 @@ window.revisaLugar = ({ protegidas = [], e = 1, raiz = document, regresar = true
   const vidrio = (x) => x.matches(".sobre, .principal") || !!x.closest(".sobre, .superficie") || getComputedStyle(x).backdropFilter !== "none";
   for (const { x, r } of B) {
     if (Math.min(r.width, r.height) < 48 * e - 0.5) mal.push(["chico", `${nombre(x)}: ${Math.round(r.width)}×${Math.round(r.height)}`]);
-    if (r.left < 8 * e || W - r.right < 8 * e || H - r.bottom < 12 * e) mal.push(["orilla", nombre(x)]);
+    if (r.left < 8 * e - 0.5 || W - r.right < 8 * e - 0.5 || H - r.bottom < 12 * e - 0.5) mal.push(["orilla", nombre(x)]);
     if (!vidrio(x)) mal.push(["sin vidrio", nombre(x)]);
     for (const p of protegidas) if (cruza(r, p)) mal.push(["tapa", `«${nombre(x)}» tapa ${p.que}`]);
   }

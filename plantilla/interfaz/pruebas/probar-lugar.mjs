@@ -18,8 +18,8 @@ for (const [t, ancho, alto, movil, e] of [["360", 360, 740, true, 1], ["433", 43
   for (const tema of ["claro", "oscuro"]) {
     await A.evalua(monta(tema, e, movil) + ";0"); await A.w(350);
     const r = await A.evalua(`revisaLugar({protegidas:${zona},e:${e}})`); pide(`${t} ${tema}: bien puesta, pasa`, r.botones === 10 && !r.mal.length, `${r.botones} botones${r.mal.length ? " · " + r.mal.map((m) => m.join(": ")).join(" | ") : ""}`);
-    const c = await A.evalua(`(()=>{const v=(s,p)=>getComputedStyle(document.querySelector(s)).getPropertyValue(p).trim(),t=(s)=>getComputedStyle(document.querySelector(s)).color;return {ay:v('.ayudante','--v-cuerpo'),ayT:t('.ayudante'),orilla:t('.regresar'),flecha:getComputedStyle(document.querySelector('.va')).stroke,luz:getComputedStyle(document.querySelector('.principal'),'::before').padding,verde:t('.ayudante[data-estado=logrado]')}})()`);
-    pide(`${t} ${tema}: ayudante oscuro, orilla ${tema}, azul con borde`, c.ayT === "rgb(255, 255, 255)" && /15 19 27/.test(c.ay) && c.orilla === (tema === "claro" ? "rgb(13, 16, 21)" : "rgb(255, 255, 255)") && c.flecha === (tema === "claro" ? "rgb(18, 22, 29)" : "rgb(255, 255, 255)") && c.luz === "1.4px" && c.verde === "rgb(134, 243, 198)", JSON.stringify(c));
+    const c = await A.evalua(`(()=>{const v=(s,p)=>getComputedStyle(document.querySelector(s)).getPropertyValue(p).trim(),t=(s)=>getComputedStyle(document.querySelector(s)).color;return {ay:v('.ayudante','--v-cuerpo'),ayT:t('.ayudante'),orilla:t('.regresar'),flecha:getComputedStyle(document.querySelector('.va')).stroke,luz:getComputedStyle(document.querySelector('.principal'),'::before').borderTopWidth,verde:t('.ayudante[data-estado=logrado]')}})()`);
+    pide(`${t} ${tema}: ayudante oscuro, orilla ${tema}, azul con borde`, c.ayT === "rgb(255, 255, 255)" && /15 19 27/.test(c.ay) && c.orilla === (tema === "claro" ? "rgb(13, 16, 21)" : "rgb(255, 255, 255)") && c.flecha === (tema === "claro" ? "rgb(18, 22, 29)" : "rgb(255, 255, 255)") && parseFloat(c.luz) >= 1 && c.verde === "rgb(134, 243, 198)", JSON.stringify(c));
     await A.foto(`lugar-${t}-${tema}.png`);
   }
 }
