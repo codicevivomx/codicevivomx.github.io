@@ -79,7 +79,7 @@ if (modo === "toques") {
 }
 if (modo === "salidas") {
   for (const [n, k] of [["probeta", 0], ["celula", 1], ["canal", 2], ["flama", 3]]) for (const [q, espera] of [["a media carga", 0], ["recién abierta", 1]]) {
-    await js(`(scrollTo({top:__muestra.lugar("laboratorio",${k}),behavior:"instant"}),1)`); await A.w(900); await js(`(__muestra.abre("${n}"),1)`); if (espera) await lista(40); await A.w(espera ? 800 : 2200);
+    await js(`(scrollTo({top:__muestra.lugar("laboratorio",${k}),behavior:"instant"}),1)`); await A.w(900); await js(`(__muestra.abre("${n}"),1)`); if (!espera) ver(await js('document.activeElement.id==="practica"'), `${n}: abre sin aro en el botón de regresar`); else await lista(40); await A.w(espera ? 800 : 2200);
     const [sale, traba] = await js('new Promise((ok)=>{const P=document.getElementById("practica"),t0=performance.now();let a=t0,peor=0,sale=0;const f=()=>{const b=performance.now();peor=Math.max(peor,b-a);a=b;if(!sale&&!P.open)sale=b-t0;b-t0<3500?requestAnimationFrame(f):ok([Math.round(sale),Math.round(peor)])};requestAnimationFrame(f);history.back()})');
     const c = await cerrado(); ver(sale > 0 && sale < 1500 && traba < 500 && c >= 0, `${n}, ${q}: regresa en ${sale} ms, lo más que se detuvo la página fue ${traba} ms${c > 200 ? ` y su marco se quitó ${((c + 3500) / 1000).toFixed(1)} s después` : ""}`);
   }

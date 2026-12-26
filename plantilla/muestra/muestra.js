@@ -119,7 +119,7 @@ const fallida = (w, tropiezo) => { const R = w.performance.getEntriesByType("res
 /** Una práctica solo existe mientras está abierta, y nunca hay dos: si la anterior todavía se está yendo, se espera. Dos dibujos en 3D no caben en un celular. */
 async function abre(que) {
   if (abierta) return; clearTimeout(alista.t); const Q = PRACTICAS[que], m = document.createElement("iframe"), yo = abierta = { m, Q, foco: document.activeElement }, t0 = performance.now(); let fallo = false; m.title = "Práctica"; m.allow = "autoplay; fullscreen"; m.className = "va";
-  document.documentElement.classList.add("abierta"); P.classList.remove("lista"); P.classList.toggle("llena", !Q.barra); if (!P.open) P.showModal(); P.classList.add("abre"); history.pushState({ practica: que }, ""); mira();      // lo de atrás se detiene desde ahora
+  document.documentElement.classList.add("abierta"); P.classList.remove("lista"); P.classList.toggle("llena", !Q.barra); if (!P.open) { P.showModal(); P.focus(); } P.classList.add("abre"); history.pushState({ practica: que }, ""); mira();      // lo de atrás se detiene desde ahora
   // con internet lento se dice que sigue cargando; «no se pudo», solo si de verdad falló. Aun así se queda pendiente: si al fin llega, se abre
   const avisa = () => { if (m.isConnected && !m.contentDocument) fallo = true; const f = !navigator.onLine ? "No hay internet. Regresa e intenta otra vez." : fallo ? "No se pudo abrir. Regresa e intenta otra vez." : ""; dice(f || (performance.now() - t0 > 8000 ? `Sigue cargando ${Q.nombre}…\nPuedes esperar o regresar.` : `Abriendo ${Q.nombre}…`), f); }; avisa(); yo.avisos = setInterval(avisa, 1000);
   await yendose; if (abierta !== yo) return;
