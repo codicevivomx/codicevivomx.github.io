@@ -905,10 +905,17 @@ if (va("brazos")) for (const [AN, AL] of [[360, 800], [433, 872]].filter(([a]) =
   const p = await B('pantallaControl("mover_100")');
   anota(`brazos ${AN}: al mover la pesa de 100 g se ven la pesa y el fiel, y las escalas ocupan casi todo el ancho`, v.paso === "p100" && v.vista === "brazos" && v.fiel && v.ancho > 0.75 &&      // del 0 de las escalas a la punta del fiel (medidas del modelo)
     (await B(`nodoEn(${p.x}, ${p.y})`)) === "balanza_jinete_100g", v);
+  const libreP = async () => { for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100); await w(500); const v = await B("aLaVista()"), q = await evalua("(() => { const r = document.getElementById('pasos').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; })()"); return { ok: !!v?.dentro && v.tocable && v.libre && v.flecha === true, v, tarjeta: q }; };
+  { const l = await libreP(); anota(`brazos ${AN}: la tarjeta no tapa la pesa de 100 g`, l.ok, l); }
   await w(5000); await foto(`brazos-${AN}-p100-sin-mano.png`);
+  await w(6000); { const l = await libreP(), nota = await evalua("document.getElementById('paso-nota').textContent"); anota(`brazos ${AN}: con la pista de los 10 s tampoco la tapa`, l.ok && /Pista/.test(nota), { ...l, nota }); } await foto(`brazos-${AN}-p100-pista.png`);
   await pesas(0, 80, 3); await w(600); { const c = await deCerca("mover_10"); anota(`brazos ${AN}: la pesa roja se abre sola de cerca, con su flecha y sin mano`, c.ok, c); } await foto(`brazos-${AN}-p10.png`);
   await pesas(0, 80, 6.1); await quieto(); await foto(`brazos-${AN}-p10-cerca.png`);
-  await pesas(0, 80, 6.4); await evalua("__balanza.irPaso(" + (k + 4) + "), __balanza.abrirOcular()"); await quieto(); await w(400);      // k: p100; k + 4: leer
+  // con el equilibrio la lectura se cierra sola; si en esos 2 s se vuelve a mover la pesa, no (26 dic)
+  await pesas(0, 80, 6.4); await quieto(); await pesas(0, 80, 5); await w(3000); anota(`brazos ${AN}: si se vuelve a mover la pesa roja, la lectura de cerca no se cierra`, (await E("modo")) === "ocular", { modo: await E("modo") });
+  await pesas(0, 80, 6.4); await enBalanza(); anota(`brazos ${AN}: con el equilibrio regresa sola a la balanza`, (await E("modo")) === "normal", { modo: await E("modo") });
+  k = -1; for (let i = 0; i < 20 && k < 0; i++) { await evalua(`__balanza.irPaso(${i})`); if ((await B("guia()"))?.id === "leer") k = i; }      // por su nombre: los pasos que ya se cumplen se saltan
+  await evalua("__balanza.abrirOcular()"); await w(3000); anota(`brazos ${AN}: en el paso «leer» la lectura de cerca se queda abierta`, k >= 0 && (await E("modo")) === "ocular", { k, modo: await E("modo") });
   // todo texto del dibujo: 12 px o más en pantalla, a la nitidez de la pantalla y sin encimarse
   const letras = (id, repinta) => evalua(`(() => { const c = document.getElementById("${id}"), T = [], P = CanvasRenderingContext2D.prototype, f = P.fillText;
     P.fillText = function (t, x, y) { if (this.canvas === c) { const w = this.measureText(t).width, h = parseFloat(this.font.match(/([\\d.]+)px/)[1]), a = this.textAlign === "left" ? x : x - w / 2; T.push({ t, a, b: a + w, y, h }); } return f.apply(this, arguments); };
