@@ -970,7 +970,7 @@ function aLaVista(t) {
   A_LA_VISTA.clave = clave; A_LA_VISTA.t = t;
   for (const id of OBJ) {
     OB[id].g.getWorldPosition(alCentro).y += OB[id].alto * 0.45; const q = alCentro.project(camara);
-    A_LA_VISTA.si[id] = false; if (q.z >= 1 || Math.abs(q.x) > 0.97 || Math.abs(q.y) > 0.97) continue;
+    A_LA_VISTA.si[id] = false; if (q.z >= 1 || Math.abs(q.x) > 0.8 || Math.abs(q.y) > 0.97) continue;      // pegado a la orilla casi no se ve, y su nombre caía sobre la balanza
     pt.set(q.x, q.y); rc.setFromCamera(pt, camara); const h = rc.intersectObjects(tocables, false).find((x) => visibleDe(x.object));
     A_LA_VISTA.si[id] = !!h && toqueDe(h.object) === `obj_${id}`;
   }
