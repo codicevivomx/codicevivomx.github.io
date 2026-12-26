@@ -24,7 +24,7 @@ try {
     await A.puntero("arriba", 216, 380); a = await lee(); if (v !== 2) await A.foto(`sesion-${v}-${p}.png`);
     await A.evalua("(history.back(), 1)"); k = 0; while ((await A.evalua(`document.querySelectorAll("#practica iframe").length`)) && k++ < 40) await A.w(250); await A.w(1200);
     const q = JSON.parse(await A.evalua(`JSON.stringify({ m: document.querySelectorAll("iframe").length, g: __tarjetas.filter((x) => x.marco && !x.c.isContextLost()).length })`)); await A.evalua("(__tarjetas.splice(0, 1e9, ...__tarjetas.filter((x) => !x.c.isContextLost())), 1)");
-    ok(!q.m && !q.g, `vuelta ${v}, ${p}: cuadros por segundo cada 5 s ${r.join(" ")}${a.h.length ? ` · bajó: ${a.h.join(" → ")}` : ""} · al cerrar ${q.m} marcos y ${q.g} tarjetas vivas`); }
+    ok(!q.m && !q.g && r.some((/** @type {any} */ x) => +x > 0), `vuelta ${v}, ${p}: cuadros por segundo cada 5 s ${r.join(" ")}${r.some((/** @type {any} */ x) => +x > 0) ? "" : " · NO ABRIÓ"}${a.h.length ? ` · bajó: ${a.h.join(" → ")}` : ""} · al cerrar ${q.m} marcos y ${q.g} tarjetas vivas`); }
     M.push(await memoria()); console.log(`vuelta ${v} (${((Date.now() - t0) / 6e4).toFixed(1)} min)`, JSON.stringify(M.at(-1))); }
   const [, a, , c] = M; ok(c.js <= a.js * 1.1 + 2 && c.docs <= a.docs + 1, `memoria del código, de la primera a la tercera vuelta: ${a.js} → ${c.js} MB; documentos ${a.docs} → ${c.docs}`); ok(c.pagina <= a.pagina * 1.12 + 10, `memoria de la página: ${a.pagina} → ${c.pagina} MB`); ok(c.grafica <= a.grafica * 1.12 + 10, `memoria de la tarjeta gráfica: ${a.grafica} → ${c.grafica} MB`);
   if (A.consola.length) console.log("consola:", [...new Set(A.consola)].slice(0, 6).join(" | ").slice(0, 700));
