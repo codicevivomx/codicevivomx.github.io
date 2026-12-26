@@ -272,7 +272,7 @@
         "Que atienda los procesos 1 y 2 es propuesta nuestra."
       ] },
     "balanza": { "duracion": "25 min, antes de la práctica en el laboratorio.",
-      "niveles": { "secundaria": 9, "prepa": 10, "examen": 12 },
+      "niveles": { "secundaria": 6, "prepa": 7, "examen": 9 },
       "usos": [
         { "modo": "Proyector", "texto": "El maestro abre la balanza en el proyector y el grupo le dice qué pesa mover y cuándo el fiel quedó en cero." },
         { "modo": "Celular en parejas", "texto": "Uno pesa y el otro anota la masa; cambian y comparan sus lecturas." }
