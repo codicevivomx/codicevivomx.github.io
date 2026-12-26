@@ -1,6 +1,6 @@
 # La interfaz de Amoxtli
 
-Base para todo: instrumentos, unidades, cuaderno, vista del maestro y Tenochtitlan. **Versión 1.3.0.** Gato eligió «Tinta y vidrio» el 23 dic 2026, aprobó la guía de diseño el 25 (umbral, ayudantes y lugares) y el 26, claro y oscuro en todo el proyecto, con la orilla media.
+Base para todo: instrumentos, unidades, cuaderno, vista del maestro y Tenochtitlan. **Versión 1.3.0.** Gato eligió «Tinta y vidrio» el 23 dic 2026, aprobó la guía de diseño el 25 (umbral, ayudantes y lugares) y el 26, claro y oscuro en todo el proyecto, con la orilla media. **La 1.3.0 está congelada:** no entra en ninguna pieza antes de abrir la fábrica.
 El muestrario se toca en `plantilla/interfaz/index.html` (abre con doble clic). Para pasar una pieza a esta interfaz: [adoptar-interfaz.md](adoptar-interfaz.md). Qué puede cambiar y qué no: `plantilla/interfaz/CAMBIOS.md`.
 
 | Archivo | Qué tiene |
@@ -129,6 +129,7 @@ Una señal de vidrio sobre la escena: botón redondo de 56 px, ícono de 32, tra
 | **Flecha**, recta o que gira | Hacia dónde, cuando eso importa | Cambia por una palomita |
 
 - **Todo ayudante se toca de verdad.** Arrastrarlo es arrastrar su objeto. Si parece botón y no responde, engaña. Al revés también: un video no enseña manijas, flechas ni frases que pidan usar el dedo.
+- **La predicción va con la pregunta.** En la misma pantalla donde se pregunta «¿qué crees que pase?» ya se puede contestar moviendo algo. Lo que el alumno puso se conserva al avanzar.
 - **Una predicción no es buena ni mala.** Por eso el asa no se pone verde.
 - **La línea se detiene en la orilla del instrumento.** Nunca cruza la escala.
 - Se esconde al tomar el objeto, salvo el ojo y el asa, que son lo que se arrastra.
@@ -136,7 +137,7 @@ Una señal de vidrio sobre la escena: botón redondo de 56 px, ícono de 32, tra
 - Los objetos reales (vaso, gotero, piedra) no son ayudantes.
 - La flecha que dice hacia dónde es blanca con halo oscuro; en escena clara, `#12161d` con halo blanco. Se mece cinco veces y se queda quieta.
 
-**La línea del ojo** va del borde del botón a la **orilla** del instrumento, no a su centro. Punteada: `stroke-dasharray="0.1 9"`, blanca, 3.4 px. Al llegar, sin guiones y `#5fe3ab`. Debajo lleva otra igual, `#0a1220` a 55 %, de 7 px, para que se vea sobre cualquier fondo. En escena clara, punteada con `var(--v-flecha)` y debajo `var(--v-halo)`.
+**La línea del ojo** va del borde del botón a la **orilla** del instrumento, no a su centro. Punteada: `stroke-dasharray="0.1 9"`, blanca, 3.4 px. Al llegar, sin guiones y `#5fe3ab`. Debajo lleva otra igual, `#0a1220` a 55 %, de 7 px, para que se vea sobre cualquier fondo. En escena clara, punteada con `var(--v-flecha)` y debajo `var(--v-halo)`; ya lograda, la verde lleva debajo la oscura, igual que en lo oscuro: verde sobre blanco se pierde.
 
 ## Dónde van
 
@@ -175,7 +176,7 @@ Una señal de vidrio sobre la escena: botón redondo de 56 px, ícono de 32, tra
 
 **Íconos.** Cuadro de 24, trazo redondo de 1.8 y un punto lleno. El punto es lo que se toca o a donde se llega. Un ícono solo siempre lleva su nombre en `aria-label`.
 
-**Imágenes** al tamaño real de la pantalla, contada en puntos y no en píxeles de CSS.
+**Imágenes** al tamaño real de la pantalla, contada en puntos y no en píxeles de CSS. **Ninguna imagen ni clip se estira más de 1.3 veces.** A pantalla completa, los clips se graban en 960 × 1920 (vertical) y 1920 × 1080 (horizontal), y su imagen fija mide lo mismo.
 
 **Proyector.** `data-tamano="proyector"` cambia una variable (`--e: 1.65`) y crecen juntos letra, botones y trazos. Las flechas de Guíame se guardan: el paso se cambia con Re Pág y Av Pág, que es lo que manda un control de presentaciones.
 
@@ -248,15 +249,7 @@ La columna dice lo particular; los lugares de siempre están en «Dónde van».
 | Ficha del maestro y reporte | ninguno al imprimir | Inter y tinta; que el menú del navegador también imprima sin botones; renglón a mano para nombre y grupo |
 | Proyector con luz | lleno | Probarlo en un salón de verdad |
 
-El muestrario todavía enseña Guíame en PC como franja al pie, y los botones dentro de las hojas, sin borde de luz.
-
-## Propuestas, por aprobar
-
-**No son regla hasta que Gato las apruebe** (F, 25 y 26 dic 2026).
-
-- **La predicción va con la pregunta.** En la misma pantalla donde se pregunta «¿qué crees que pase?» ya se puede contestar moviendo algo. Lo que el alumno puso se conserva al avanzar.
-- **La línea del ojo, ya lograda, lleva la oscura debajo también en escena clara.** Verde sobre blanco se pierde; es lo mismo que el filo del aro.
-- **Una imagen o un clip no se estira más de 1.3 veces.** A pantalla completa, los clips se graban en 960 × 1920 (vertical) y 1920 × 1080 (horizontal), y su imagen fija mide lo mismo.
+El muestrario todavía enseña Guíame en PC como franja al pie, y los botones dentro de las hojas, sin borde de luz: va en la siguiente versión, después de abrir la fábrica (Gato, 26 dic 2026).
 
 ## Para usarla
 

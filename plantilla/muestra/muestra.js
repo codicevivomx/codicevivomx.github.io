@@ -54,9 +54,7 @@ const como = { vivo: false, alista: () => juego.baja(), acerca: () => juego.prep
 function cartelera({ a, f }) {
   const caja = f.querySelector(".escenas"), lis = [...f.querySelectorAll("ol > li")], tira = f.querySelector(".tira"), abajo = f.querySelector(".abajo"), orilla = crearOrilla(f.querySelector(".orilla"), { quieto });
   const ruta = (li) => new URL(`../laboratorio/${li.dataset.clip}-${ancha.matches ? "h" : "v"}`, document.baseURI).href; let i = -1, toma = null, vivo = false, x0 = null;
-  const mide = () => { const e = parseFloat(getComputedStyle(a).getPropertyValue("--e")) || 1; orilla.medir({ arriba: abajo.getBoundingClientRect().top - f.getBoundingClientRect().top - 29 * e, alto: f.offsetHeight, e });
-    // «data-baja»: hasta dónde llega lo que importa de la escena, en vertical y en horizontal. Si la orilla lo taparía, la escena sube
-    const b = lis[i].dataset.baja?.split(" ")[+ancha.matches], W = f.offsetWidth, H = f.offsetHeight, R = Math.max(H, W / (ancha.matches ? 16 / 9 : 0.5)); toma.style.top = b ? Math.min(0, abajo.offsetTop - 90 * e - (H - R) / 2 - b * R) + "px" : ""; toma.mide?.(); };
+  const mide = () => { const e = parseFloat(getComputedStyle(a).getPropertyValue("--e")) || 1; orilla.medir({ arriba: abajo.getBoundingClientRect().top - f.getBoundingClientRect().top - 29 * e, alto: f.offsetHeight, e }); toma.mide?.(); };
   const quita = (t) => { t.para(); t.suelta?.(); t.querySelectorAll("video").forEach((v) => { v.removeAttribute("src"); v.load(); }); t.remove(); };
   function pon(k) {
     const li = lis[i = k], antes = toma, u = li.dataset.umbral; toma = u ? crearUmbral(new URL("../laboratorio/" + u, document.baseURI).href, { quieto, clase: "toma umbral", ancha }) : crearToma(ruta(li), { quieto, clase: "toma" }); caja.append(toma); if (!antes) toma.style.transition = "none"; void toma.offsetWidth; toma.classList.add("puesta");
@@ -102,8 +100,8 @@ async function viaja(id, k) {
   requestAnimationFrame(() => requestAnimationFrame(() => v.classList.remove("puesto")));
 }
 $("arriba").onclick = () => viaja(""); $("otra").onclick = () => viaja("laboratorio");
-// en la muestra nada de la portada saca a otra página: «Célula» y «Flama» abren su práctica, «Tenochtitlan» baja a «En camino» y «Entrar al laboratorio», al laboratorio. El toque lo atrapa index.html (arma.mjs), aunque esto todavía no baje
-const VA = { microscopio: () => abre("celula"), mechero: () => abre("flama"), templo: () => viaja("camino", 0), laboratorio: () => viaja("laboratorio") };
+// en la muestra nada de la portada saca a otra página: «Célula» y «Flama» abren su práctica y «Entrar al laboratorio» baja al laboratorio. El toque lo atrapa index.html (arma.mjs), aunque esto todavía no baje
+const VA = { microscopio: () => abre("celula"), mechero: () => abre("flama"), laboratorio: () => viaja("laboratorio") };
 
 // ---- entrar a una práctica y regresar al mismo lugar. El botón «atrás» del celular también cierra
 // toca: su propio «Empezar», para no pedir dos toques · pronta: ese botón ya hace caso (la célula lo conecta después de su «load») · lista: ya se puede ver · avisa: sabe callarse y guardar antes de que se quite (kit/cierre.js) · barra: en celular va debajo del botón de regresar; las demás llenan la pantalla
@@ -176,6 +174,9 @@ function suelta(m) {
 }
 addEventListener("popstate", cierra); $("regresa").onclick = () => history.back(); P.addEventListener("cancel", (e) => { e.preventDefault(); history.back(); }); document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-practica]"); if (b) abre(b.dataset.practica); });
 if (history.state?.practica) history.replaceState(null, "");      // si se recargó con la práctica abierta, se empieza en la página
-mira(); window.__va = (q) => (VA[q] || VA.laboratorio)(); window.__toca = (id) => { if (id === "microscopio" || id === "mechero") __va(id); }; const pide1 = window.__pide || location.hash.slice(1); if (VA[pide1]) __va(pide1);
+mira(); window.__va = (q) => (VA[q] || VA.laboratorio)();
+// la maqueta del Templo Mayor no lleva a ningún lado: solo dice «Muy pronto» (después de que la portada ponga su nombre)
+window.__toca = (id) => { if (id === "microscopio" || id === "mechero") __va(id); else if (id === "templo") queueMicrotask(() => { $("nombre").textContent = TEXTOS.historia; document.querySelector(".toque[data-id=templo]").setAttribute("aria-label", TEXTOS.templo + ". " + TEXTOS.historia); }); };
+const pide1 = window.__pide || location.hash.slice(1); if (VA[pide1]) __va(pide1);
 window.__parte = () => { const i = actos.findLastIndex(({ f }) => +f.style.getPropertyValue("--v") > 0), x = actos[i]; if (!x) return "Portada"; const k = Math.floor((-x.a.getBoundingClientRect().top / (x.f.offsetHeight / 100) - FUNDE) / PASO); return x.a.querySelector("h2").textContent.trim() + (x.n > 1 ? ` · ${Math.min(x.n, Math.max(1, k + 1))} de ${x.n}` : ""); };      // para ?medir (kit/medir.js)
 window.__muestra = { mira, viaja, abre, baja: (id, k) => baja($(id), k), lugar: (id, k) => lugar($(id), k), ver: () => ({ paso, juego: juego.ver(), relato: actos[0].guion.ver(), actos: actos.map(({ f }) => f.style.getPropertyValue("--v")), abierta: !!abierta }) };

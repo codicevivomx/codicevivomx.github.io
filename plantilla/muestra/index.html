@@ -19,14 +19,14 @@
 <link rel="stylesheet" href="../interfaz/ayudante.css">
 <link rel="stylesheet" href="../muestra/muestra.css">
 <script src="textos.js"></script>
-<script>TEXTOS.tenochtitlan = TEXTOS.historia = "Tenochtitlan, muy pronto";</script>
+<script>TEXTOS.historia = "Muy pronto";</script>
 <script type="importmap">
 { "imports": { "three": "../interactivos/microscopio-demo/vendor/three.module.min.js", "three/addons/": "../interactivos/microscopio-demo/vendor/addons/" } }
 </script>
 <!-- armado:inicio entrada="pagina.js" · lo escribe «npm run armar»: no lo edites a mano. Con «?fuente» en la dirección carga el código fuente -->
 <link rel="modulepreload" href="armado/pagina.js">
 <link rel="modulepreload" href="../muestra/muestra.js">
-<link rel="modulepreload" href="armado/parte-CERHXPS7.js">
+<link rel="modulepreload" href="armado/parte-L4F6IIR3.js">
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./pagina.js" : "./armado/pagina.js");</script>
 <!-- armado:fin -->
 </head>
@@ -45,10 +45,10 @@
       <button type="button" id="sonido" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10v4h3l4.5 3.6V6.4L7.5 10z"/><g class="i-ondas"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><circle class="pt" cx="19.5" cy="12" r="1.55"/></g><path class="i-mudo" d="M16 9.8l4.4 4.4M20.4 9.8 16 14.2"/></svg></button>
     </div>
     <button type="button" class="boton sobre" id="completa" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 8.6A7.6 7.6 0 1 0 19.6 12M19.4 4.4v4.4H15"/><circle class="pt" cx="12" cy="12" r="1.55"/></svg><span data-texto="completa"></span></button>
-    <div class="escenario" id="escenario"><p class="nombre sobre" id="nombre" aria-hidden="true"></p><a class="nombre sobre historia" id="historia" href="../muestra/#templo" data-mundo="templo" data-texto="historia"></a></div>
+    <div class="escenario" id="escenario"><p class="nombre sobre" id="nombre" aria-hidden="true"></p><p class="nombre sobre historia" id="historia" tabindex="-1" data-texto="historia"></p></div>
     <div class="hojas">
       <section class="hoja" id="hoja-inicio"><h2 data-texto="frase"></h2><p data-texto="informacion"></p>
-        <nav class="entradas" id="entradas"><a class="boton sobre" href="../muestra/#microscopio" data-mundo="microscopio" data-texto="celula"></a><a class="boton sobre" href="../muestra/#mechero" data-mundo="mechero" data-texto="flama"></a><a class="boton sobre" href="../muestra/#templo" data-mundo="templo" data-texto="tenochtitlan"></a></nav></section>
+        <nav class="entradas" id="entradas"><a class="boton sobre" href="../muestra/#microscopio" data-mundo="microscopio" data-texto="celula"></a><a class="boton sobre" href="../muestra/#mechero" data-mundo="mechero" data-texto="flama"></a></nav></section>
       <section class="hoja ax" id="hoja-salon" data-tema="claro" inert><div class="superficie"><div><h2 data-texto="salonFrase"></h2><p data-texto="salonInformacion"></p></div><ol id="indicaciones"></ol></div></section>
     </div>
     <div class="acciones">
@@ -100,18 +100,6 @@
       <li data-clip="clips/flama" data-piel="flama" data-umbral="clips/flama-umbral.webp"><p class="de">Química 3.º</p><h3>¿Por qué no se prende este cerillo?</h3><div class="fila"><button type="button" class="boton principal" data-practica="flama">Entrar a la flama</button></div></li>
     </ol>
     <nav class="tira" aria-label="Prácticas"><button type="button">Probeta</button><button type="button">Célula</button><button type="button">Canal</button><button type="button" style="--centro: 50% 66%; --s: #050a1c">Flama</button></nav></div>
-</div></section>
-
-<!-- EN CAMINO. Lo que todavía no se abre: cada una lleva «En construcción» y ningún botón -->
-<section class="acto pasos carteles ax" id="camino" style="--pasos: 3" data-tema="oscuro" aria-labelledby="t-camino"><div class="fija">
-  <div class="escenas" aria-hidden="true"></div><canvas class="orilla" aria-hidden="true"></canvas>
-  <h2 id="t-camino">En camino</h2>
-  <div class="abajo"><ol>
-      <li data-clip="cuatro/clips/tenochtitlan" data-piel="greca" data-baja=".59 .59"><p class="falta">En construcción</p><h3>Tenochtitlan en 3D</h3><p>Volarás sobre la ciudad y bajarás hasta el Templo Mayor.</p></li>
-      <li data-clip="../muestra/clips/personajes" data-piel="agua" data-baja=".72 .78"><p class="falta">En construcción</p><h3>Así serán los personajes</h3><p>Todavía no se pueden elegir. Harás la práctica con sus manos.</p></li>
-      <li data-clip="clips/vacunas" data-piel="vacunas"><p class="falta">En construcción</p><h3>Más temas</h3><p>Vacunas, mezclas, fuerza, temperatura y otros.</p></li>
-    </ol>
-    <nav class="tira" aria-label="Lo que viene"><button type="button" style="--centro: 50% 57%">Ciudad</button><button type="button" style="--centro: 50% 62%">Personajes</button><button type="button">Más temas</button></nav></div>
 </div></section>
 
 <section class="acto ultimo ax" id="maestros" data-tema="oscuro" aria-labelledby="t-maestros"><div class="fija">

@@ -7,10 +7,12 @@ pon('<meta charset="utf-8">', '<meta charset="utf-8">\n<!-- Escrito por muestra/
 pon("<title>Amoxtli · Laboratorio de ciencias</title>", "<title>Amoxtli · Muestra</title>");
 pon('<link rel="stylesheet" href="pagina.css">', '<link rel="stylesheet" href="pagina.css">\n<link rel="stylesheet" href="../interfaz/ayudante.css">\n<link rel="stylesheet" href="../muestra/muestra.css">');
 pon('<link rel="modulepreload" href="armado/pagina.js">', '<link rel="modulepreload" href="armado/pagina.js">\n<link rel="modulepreload" href="../muestra/muestra.js">'); pon("</main>\n", "</main>\n" + readFileSync(aqui("partes.html"), "utf8").replace(/\r\n/g, "\n"));
-// en la muestra todavía no se entra a Tenochtitlan: que no lo prometa
-pon('<script src="textos.js"></script>', '<script src="textos.js"></script>\n<script>TEXTOS.tenochtitlan = TEXTOS.historia = "Tenochtitlan, muy\u00a0pronto";</script>');
+// en la muestra todavía no se entra a Tenochtitlan: sin botón, y al tocar la maqueta (en la portada, muestra.js; en el salón, aquí) solo dice «Muy pronto»
+pon('<script src="textos.js"></script>', '<script src="textos.js"></script>\n<script>TEXTOS.historia = "Muy pronto";</script>');
+pon('<a class="boton sobre" href="../../historia/tenochtitlan/pagina/" data-mundo="templo" data-texto="tenochtitlan"></a>', "");
+pon('<a class="nombre sobre historia" id="historia" href="../../historia/tenochtitlan/pagina/" data-mundo="templo" data-texto="historia"></a>', '<p class="nombre sobre historia" id="historia" tabindex="-1" data-texto="historia"></p>');
 // los botones de la portada no salen de la muestra, ni aunque se toquen antes de que baje muestra.js, ni en otra pestaña
-for (const [de, a, veces] of [["../interactivos/microscopio-demo/", "microscopio", 1], ["../interactivos/mechero/", "mechero", 1], ["../../historia/tenochtitlan/pagina/", "templo", 2], ["../biblioteca/", "laboratorio", 1]]) { const q = `href="${de}"`, n = t.split(q).length - 1; if (n !== veces) throw new Error(`La portada cambió: «${de}» sale ${n} veces`); t = t.replaceAll(q, () => `href="../muestra/#${a}"`); }
+for (const [de, a, veces] of [["../interactivos/microscopio-demo/", "microscopio", 1], ["../interactivos/mechero/", "mechero", 1], ["../biblioteca/", "laboratorio", 1]]) { const q = `href="${de}"`, n = t.split(q).length - 1; if (n !== veces) throw new Error(`La portada cambió: «${de}» sale ${n} veces`); t = t.replaceAll(q, () => `href="../muestra/#${a}"`); }
 pon("<body>", `<body>
 <script>addEventListener("click", (e) => { const x = e.target.closest?.(".entrar, [data-mundo]"); if (!x || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); const q = x.dataset.mundo || "laboratorio"; if (window.__va) __va(q); else window.__pide = q; }, true);</script>`);
 pon("</body>", '<script src="../interfaz/iconos.js"></script>\n<script type="module" src="../muestra/muestra.js"></script>\n</body>');

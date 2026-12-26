@@ -5,7 +5,7 @@ import { uSolVista, materialNPR, contornoTinta, juntar } from "../interactivos/k
 import { crearAlumno } from "./alumno.js";
 import { crearActor, actoMicroscopio, actoMatraz, actoBalanza, actoCuaderno } from "./actuacion.js";
 import { PERSONAS } from "./personas.js";
-import { graduar } from "./graduacion.js";
+import { claro, graduar } from "./graduacion.js";
 import { caja, palo, torno, pinta, V, NACE } from "./formas.js";
 import { crearCuarto, S, PISO, MESA, REPISA } from "./cuarto.js";
 import { crearSecretos } from "./secretos.js";
@@ -132,7 +132,7 @@ export async function crearSalon({ E, perfil, cargador, R, C, actores: estante =
   /** Por dónde va el viaje, de 0 a 1. Cada lámpara tarda 0.9 s en prender o apagar aunque se baje de golpe, parejo para el ojo y sin adelantar en un trabón; «ya»: sin animar. */
   function prender(p, ya) { meta = LAMPARAS.map(([a, l]) => suave((p - a) / l)); if (ya) pon(meta); }
   function pon(n) {
-    const antesZ = z; z = n; grupo.visible = z[0] > 0; cuarto.prender(z, suave(tarde));
+    const antesZ = z; z = n; grupo.visible = z[0] > 0; claro.value = z[0]; cuarto.prender(z, suave(tarde));
     if (z[1] > 0.4 && antesZ[1] <= 0.4 && C) saluda("trenza", C.position, 0.25);                                       // recibe a la cámara con una mirada breve
     if (z[2] > 0.4 && antesZ[2] <= 0.4) saluda("rizos", V(0.9, 0.9, 1.6), 0.2);                                         // voltea a la lámpara que se acaba de prender
   }

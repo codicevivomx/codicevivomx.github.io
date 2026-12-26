@@ -4,10 +4,11 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 
 | Parte | Estado |
 |---|---|
-| Portada aprobada | **visto bueno de Gato** (25 dic). Después: ninguna pieza atraviesa su manta y se detiene cuando no se ve; por ver en movimiento |
+| Portada aprobada | **visto bueno de Gato** (25 dic). Después: ninguna pieza atraviesa su manta y se detiene cuando no se ve. El 26 dic, vidrio de la probeta y sin botón de Tenochtitlan; **por aprobar** |
 | Tlacuache, cuatro escenas | pedido el 25 dic; **por aprobar**. Sigue siendo boceto |
 | «Cómo funciona», se juega ahí mismo | pedido el 25 dic; **por aprobar** |
-| Laboratorio, En camino, Para maestros | vistas en Chrome a 360, 433, PC y proyector (25 dic); **por aprobar**. Sin probar en celular real; sonido sin oír |
+| Laboratorio, Para maestros | vistas en Chrome a 360, 433, PC y proyector (25 dic); **por aprobar**. La portada de Flama ya la **aprobó Gato** en su celular (26 dic). Sonido sin oír |
+| «En camino» | Gato la **quitó** el 26 dic (Ciudad, Personajes y Más temas). Del Laboratorio se pasa a «Para maestros» |
 
 ## Cómo está hecha
 
@@ -17,11 +18,11 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 - Regla de Gato: si algo se ve como que se toca, se toca; si es video, no pide usar el dedo.
 - El salón de la portada se prende poco a poco al bajar (`aLaLuz`, en `../pagina/salon.js`): muebles, alumnos, vidrio y grabados nacen con la misma luz. Otros cambios a la portada: la hoja del salón sube entera; la balanza no se dibuja debajo de su manta mientras se arma (`corte`, en `globo.js`); y baja sola de nitidez y luego de calidad con menos de 45 cuadros por 2 s (`../interactivos/kit/calidad.js`, de D). La tela se calcula igual pero más rápido, no se calcula antes de salir, y en pantallas de menos de 640 lleva 18 nudos por lado en vez de 26 (`manta.js`).
 - Los fundidos tardan al menos 0.2 s: si un cuadro se traba, la luz no brinca.
-- **Flama ya no lleva orilla dibujada:** su portada es el umbral (`../laboratorio/umbral.js`, `data-umbral` en su `<li>`). Parte de una sola imagen de la escena, la mueve en vivo a 30 cuadros y se ladea con el dedo. «Entrar a la flama» cruza la pared del cono y la práctica abre ya por dentro (`cruza` en `PRACTICAS`), para no pedir dos veces el mismo botón. Las demás portadas esperan a que Gato la vea en su celular.
+- **Flama ya no lleva orilla dibujada:** su portada es el umbral (`../laboratorio/umbral.js`, `data-umbral` en su `<li>`). Parte de una sola imagen de la escena, la mueve en vivo a 30 cuadros y se ladea con el dedo. «Entrar a la flama» cruza la pared del cono y la práctica abre ya por dentro (`cruza` en `PRACTICAS`), para no pedir dos veces el mismo botón. Probeta, Célula y Canal irán en ese estilo después de abrir la fábrica: primero una sola, en imagen.
 - Las carteleras (`.carteles`) usan lo mismo que `../laboratorio/`: sus clips, su orilla viva (`orillas.js`) y su toma sin brinco (`toma.js`). Una cartelera nueva es un `<li>` en `partes.html`; si se abre, un renglón en `PRACTICAS` (`muestra.js`).
 - De dónde viene cada práctica: probeta `40658164` (E), célula `a257a190` y canal `99ceeeaf` (B), flama `e46ea1d7` (C). Son copias tal cual: si algo falla, se avisa a su chat y se vuelve a traer.
 - Un solo toque para entrar: la página toca por el alumno el «Empezar» de la célula y del canal, y abre directo el minijuego de la flama. Al cerrarlo se regresa a la cartelera.
-- También se abre tocando su escena grande y, en la portada, tocando el microscopio (célula) o el mechero (flama). Deslizar encima no abre nada.
+- También se abre tocando su escena grande y, en la portada, tocando el microscopio (célula) o el mechero (flama). Deslizar encima no abre nada. La maqueta del Templo Mayor solo dice «Muy pronto», en la portada y en el salón.
 - Con internet lento dice «Sigue cargando» y deja regresar. «No se pudo abrir» sale solo si la página no existe, o si algo falló y llevan 10 s sin llegar archivos.
 - Un solo botón de regresar: mientras la práctica enseña el suyo (salir de la célula, salir del agua), el de la página se quita (`acompaña`).
 - El botón abre la práctica completa en un marco: lo de atrás se queda hasta que la práctica ya se ve, y al regresar se vuelve al mismo lugar y el clip sigue donde iba.
@@ -29,7 +30,7 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 - Para medir en un celular: abre la muestra con `?medir`; `?medir=0` lo apaga.
 
 - La liga se mueve desde «Una pregunta»: se predice en la misma pantalla de la pregunta, y al bajar se conserva lo que el alumno puso. La piedra no baja hasta que la mueva: si la toca antes, lo dice y vuelve a señalar la liga. Señalan los ayudantes de `interfaz/`: el asa con su número y la mano junto a la piedra. Quien no juega la ve bajar sola en «Descubre por qué».
-- Los clips se graban en 960×1920 (celular) y 1920×1080 (PC), igual que su imagen fija (los que están hoy son de 540×1080 y 1280×720; falta regrabarlos). Con qué se graba cada uno: `../laboratorio/tomas/recetas.json`.
+- Los clips se graban en 960×1920 (celular) y 1920×1080 (PC), igual que su imagen fija. Los de Probeta, Célula y Canal son de 540×1080 y 1280×720 y no se regraban: el estilo de Flama los va a sustituir. Con qué se graba cada uno: `../laboratorio/tomas/recetas.json`.
 - Los clips van en rango normal de video (`tv`, `bt709`). En rango completo Chrome aplasta los negros y el clip no se parece a la práctica.
 - Las imágenes de «Cómo funciona» llevan a propósito el tono más oscuro que Gato aprobó: con el tono de la práctica se nota el recuadro contra el fondo.
 
@@ -43,13 +44,13 @@ Reemplaza `relato/C1`–`C4` (celular, 9:16) y `P1`–`P4` (PC, 16:9) con el mis
 
 ## Atajos conocidos
 
-- Los tres letreros de «Para maestros» y los de «En camino» son texto en `partes.html`: si cambia el catálogo, se cambian a mano.
+- Los tres letreros de «Para maestros» son texto en `partes.html`: si cambia el catálogo, se cambian a mano.
 - «Volver» de la flama queda arriba a la derecha (así viene en `kit/minijuego.css`, de D). Ya se les pidió a D y a C pasarlo a la izquierda.
 
 ## Pruebas (abren Chrome: con turno)
 
-- `pruebas/probar-escondidos.mjs`: nada escondido dibuja, un solo marco, ninguna tarjeta viva al salir. Con `mide`, cuadros por segundo de cada parte con el procesador frenado 6 veces. `temprano`: bajar a los 1, 3 y 6 s, y de golpe hasta el final. `lento`: red frenada, sin internet y archivos que no llegan. `toques`: tocar abre, deslizar no.
+- `pruebas/probar-escondidos.mjs`: nada escondido dibuja, un solo marco, ninguna tarjeta viva al salir. Con `mide`, cuadros por segundo de cada parte con el procesador frenado 6 veces. `temprano`: bajar a los 1, 3 y 6 s, y de golpe hasta el final. `lento`: red frenada, sin internet y archivos que no llegan. `toques`: tocar abre, deslizar no, y la maqueta no lleva a ningún lado.
 - `pruebas/probar-dedo.mjs`: jala la liga y la piedra 10 veces en 433 y 360; la página no se mueve. También ve las cuatro escenas y que su texto no quede tapado.
 - `pruebas/probar-umbral.mjs`: la portada de Flama en 360, 433, PC y proyector; quieta, con el dedo y a la mitad de la entrada. Mide que el texto se lea y que nada tape el cono.
 - `../pagina/pruebas/probar-mantas.mjs` (sin Chrome): ninguna pieza atraviesa su manta, cuadro por cuadro.
-- Ya no se usan y siguen aquí: `clips/probeta-*`, `clips/tlacuache.*`, `fuentes/graba-probeta.mjs`, `fuentes/anima-tlacuache.mjs`.
+- La muestra ya no los usa y siguen aquí: `clips/probeta-*`, `clips/tlacuache.*`, `clips/personajes-*`, `fuentes/graba-probeta.mjs`, `fuentes/anima-tlacuache.mjs`; y de `../laboratorio/`, `clips/flama-{v,h}.mp4`, `clips/vacunas-*` y `cuatro/clips/tenochtitlan-*`, que la página del laboratorio sí nombra.

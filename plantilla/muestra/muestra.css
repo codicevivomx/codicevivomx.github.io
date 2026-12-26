@@ -45,7 +45,7 @@
 #arriba { position: fixed; z-index: 5; left: 12px; top: calc(8px + env(safe-area-inset-top)); animation: aparece .4s; } @keyframes aparece { from { opacity: 0; } }
 
 /* ---------------------------------------------------------------- las carteleras (como en ../laboratorio/): la escena llena la pantalla y su orilla viva la funde con el letrero */
-.carteles { --luz: #b4ecff; } .carteles[data-piel="celula"] { --luz: #ffc2f6; } .carteles[data-piel="flama"] { --luz: #a5e6ff; } .carteles[data-piel="greca"] { --luz: #ffd98a; } .carteles[data-piel="canal"] { --luz: #c6f79a; } .carteles[data-piel="vacunas"] { --luz: #9ff5ea; }
+.carteles { --luz: #b4ecff; } .carteles[data-piel="celula"] { --luz: #ffc2f6; } .carteles[data-piel="flama"] { --luz: #a5e6ff; } .carteles[data-piel="canal"] { --luz: #c6f79a; }
 .escenas, .toma, .toma > * { position: absolute; inset: 0; width: 100%; height: 100%; } .escenas { pointer-events: auto; touch-action: pan-y; } #laboratorio .escenas { cursor: pointer; -webkit-tap-highlight-color: transparent; } .toma { opacity: 0; transition: opacity .6s; } .toma.puesta { opacity: 1; } .toma > * { object-fit: cover; }
 .toma::after { content: ""; position: absolute; inset: calc(100% - 80px) 0 -60%; background: linear-gradient(#0a122000, #0a1220 80px); }      /* si la escena sube, abajo termina en azul y no en raya */
 .toma video { opacity: 0; transition: opacity .55s; } .toma video.va { opacity: 1; }
@@ -60,7 +60,6 @@
 .abajo { position: absolute; inset: auto 0 calc(100lvh - 100svh); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding-bottom: max(16px, env(safe-area-inset-bottom)); color: #fff; transition: opacity .4s; } .abierta :is(.abajo, .carteles h2) { opacity: 0; } .carteles h2 { transition: opacity .4s; }
 .abajo ol { padding: 0 var(--aire); } .abajo li { display: grid; justify-items: start; align-content: start; gap: var(--s1); } .abajo .de { font-size: var(--t-chica); font-weight: 650; color: var(--luz); text-shadow: 0 0 4px #0a1220b8, 0 0 12px #0a1220b8; } .abajo li > p:last-child, .abajo .fila p { color: #e3eaf4; font-size: 18px; line-height: 1.35; }
 .abajo h3 { font-size: clamp(33px, 4.4vw, 78px); font-weight: 780; letter-spacing: -.035em; line-height: 1.05; text-wrap: balance; } .abajo .fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s2); } .abajo li.puesto button { pointer-events: auto; }
-.falta { padding: 6px 14px; margin-bottom: 4px; border-radius: 99px; background: var(--ojo); color: #0d1015; font-weight: 700; font-size: var(--t-chica); }
 .tira { display: flex; gap: var(--s2); padding: 6px var(--aire); overflow-x: auto; scrollbar-width: none; pointer-events: auto; } .tira::-webkit-scrollbar { display: none; }
 .tira button { position: relative; flex: 1 0 calc(76px * var(--e)); max-width: calc(130px * var(--e)); height: calc(68px * var(--e)); padding: 0 8px 6px; border: 0; border-radius: var(--r-chico); display: flex; align-items: end; color: #fff; font-family: inherit; font-weight: 700; font-size: var(--t-chica); line-height: 1.1; text-align: left; cursor: pointer; background: linear-gradient(#0000 30%, color-mix(in srgb, var(--s, #0d1015) 88%, #0000) 78%), var(--foto) var(--centro, 50% 34%) / cover #1e2530; transition: box-shadow .3s; } .tira button[aria-current="true"] { box-shadow: 0 0 0 3px var(--luz); }
 
@@ -99,8 +98,8 @@
 /* cel: el nombre va junto al botón de regresar, para que la piedra quepa entera abajo del texto */
 @media not all and (min-width: 640px) and (min-aspect-ratio: 1/1) { #curiosidad .capa2 { padding-top: calc(66px + env(safe-area-inset-top)); } #como .capa2 { padding-top: calc(20px + env(safe-area-inset-top)); } #como h2 { line-height: 24px; padding-left: 50px; } #como .tramos { margin-top: 22px; } }
 @media (max-width: 400px) and (max-height: 700px) { #hoja-inicio p { margin-top: 5px; font-size: 15px; line-height: 1.35; text-wrap: wrap; } .entradas { margin-top: 10px; } }      /* celular bajito: el texto no sube a la pirámide */
-/* «Tenochtitlan, muy pronto» no cabe en un renglón junto a los otros dos: en celular va en dos */
-@media not all and (min-width: 900px) and (min-aspect-ratio: 1/1) { .ax .entradas [data-mundo="templo"] { width: min-content; white-space: normal; font-size: 15px; line-height: 1.12; padding-block: 4px; } }
+/* la maqueta del salón solo dice «Muy pronto»: es una etiqueta como las demás, no un botón */
+.ax .historia { min-height: 0; padding: 6px 17px 7px; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { #aviso-p::before { animation: none; } #aviso-p::after { display: none; } .acto ol > li, .acto ol > li.puesto { translate: 0 0; transition: opacity .2s; } }
 
 /* la hoja del salón sube entera, con sus esquinas redondas: nada corta el texto a la mitad */
