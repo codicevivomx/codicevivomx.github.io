@@ -310,6 +310,8 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 
 - **Portada de Flama:** las 12 imágenes (quieta, con el dedo y a la mitad de la entrada, a 360, 433, PC y proyector) se vieron completas y ya las tiene Gato. `probar-umbral.mjs` pasa en los cuatro tamaños. Falta que la apruebe en su celular. **El clip se graba solo después de ese sí.**
 - **Verla en la nube:** desde la raíz del repositorio, `git checkout ed27fe57`, `python3 -m http.server 8080` y abrir `/plantilla/muestra/index.html#laboratorio`, miniatura «Flama». Comando sin probar: esta PC no tiene Python.
-- **Interfaz 1.3.0, en preparación:** el ayudante sube su cuerpo a 90 % en escena clara (`--v-ayudante`), sin renombrar nada ni pegar el bloque 3. Contraste en verde, 114 pares.
+- **Interfaz 1.3.0, en preparación:** el ayudante sube su cuerpo a 90 % en escena clara (`--v-ayudante`), sin renombrar nada ni pegar el bloque 3. Contraste en verde, 114 pares, y visto en Chrome en los cuatro tamaños (`b3ac44be`). C y E todavía no la toman.
+- **Muestrario de la interfaz:** a 360, «Entrar al laboratorio» tocaba las dos orillas de su botón; ya tiene 16.6 px de aire (`6ee2d334`, **lo último subido en `diseno/muestra`**). `probar-interfaz.mjs` pasa completa y ahora también pide ese aire. La portada real ya lo tenía (13.6 px).
+- **Visto, sin tocar:** en la portada 3D el vidrio de la probeta casi no se ve y el aro naranja parece flotar. Ya estaba así en la demo entregada (`606bace7`). Gato aprobó esa portada tal cual, así que él decide.
 - **Detenido:** la orilla de sombra, «el texto manda», cuidado, peligro y error, «Luz del salón prendida» y `revisaLuz`. Llegan con la `luz.css` que rehace el chat de diseño sobre la 1.2.1, cuando Gato elija la orilla.
 - **Siguiente:** 1) con el sí de Gato, el clip de Flama; 2) con la nueva `luz.css`, completar la 1.3.0 y avisar el commit a C y E.
