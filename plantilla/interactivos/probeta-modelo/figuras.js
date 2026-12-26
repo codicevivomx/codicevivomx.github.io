@@ -20,7 +20,8 @@ const mat3 CM[${n}] = mat3[${n}](${CRISTALES.map((c) => `mat3(${filas(c).flat().
 export const FIGURA = { piedra: 1, tornillo: 2, pirita: 3, oro: 4 };
 
 const forma = /* glsl */`
-float hilo(vec3 p, float desde) { return max(length(p.xz) - .022, desde - p.y); }
+float grueso() { return max(.022, uEsc * .65); }      // con pocos puntos el hilo quedaba más delgado que uno y se cortaba
+float hilo(vec3 p, float desde) { return max(length(p.xz) - grueso(), desde - p.y); }
 #if DORADAS == 0
 float piedra(vec3 p) { vec3 r = vec3(1.11, 2.02, 1.0); float k0 = length(p / r), k1 = length(p / (r * r)); float d = k0 * (k0 - 1.) / k1; d -= .34 * (fbm(p * .85 + 4.) - .47) + .05 * (fbm(p * 3.1 + 2.) - .47) + .012 * (ruido(p * 17.) - .5); float cara = dot(p, normalize(vec3(.62, .30, .72))) - .955; float h = clamp(.5 + .5 * (d - cara) / .45, 0., 1.); return (mix(cara, d, h) + .45 * h * (1. - h)) * .72; }
 float hexagono(vec3 p, float r, float h) { vec2 q = abs(p.xz); float d = max(q.x * .866025 + q.y * .5, q.y) - r; return max(d, abs(p.y) - h); }
@@ -46,7 +47,7 @@ float solido(vec3 p, int tipo) { return min(tipo == 3 ? pirita(p) : oro(p), hilo
 const color = /* glsl */`
 vec3 pinta(vec3 pm, vec3 d, int k, int tipo) {
   vec3 p = aSolido(pm, k), n = vec3(0., 1., 0.), c; float hundido = smoothstep(.02, -.05, pm.y - alto(pm.xz, k)), mojado = max(hundido, smoothstep(-.1, .5, uTubo[k].y - pm.y + .9) * step(uTubo[k].w, uTubo[k].y));
-  bool cuerda = p.y > soga(tipo) && length(p.xz) < .05; if (tipo != 3 || cuerda) n = normalS(p, tipo);      // la pirita saca la suya de la cara del cristal
+  bool cuerda = p.y > soga(tipo) && length(p.xz) < grueso() + .028; if (tipo != 3 || cuerda) n = normalS(p, tipo);      // la pirita saca la suya de la cara del cristal
   vec3 L1 = normalize(vec3(-.75, .45, .55)), L2 = normalize(vec3(.9, .15, .25)); float d1 = max(0., dot(n, L1)), d2 = max(0., dot(n, L2)), arriba = .5 + .5 * n.y, red = causticas(pm) * hundido;
   vec3 luz = vec3(.72, .92, 1.05) * d1 * 1.25 + vec3(1., .62, .34) * d2 * .55 + vec3(.10, .15, .22) * arriba + vec3(.035) + vec3(.55, .85, 1.) * red * (.25 + .75 * arriba) * .9;
   if (cuerda) c = vec3(.62, .55, .42) * luz * (.7 + .3 * sin((p.y * 40.) + atan(p.z, p.x) * 2.));

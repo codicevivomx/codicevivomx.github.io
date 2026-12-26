@@ -33,7 +33,7 @@ for (const t of CUALES) {
   /** la predicción: tocar el tubo a esa altura, o mover la liga con las flechas y Enter */
   const pon = async (/** @type {string} */ id, /** @type {number} */ mL) => {
     if (TECLADO) { await evalua("document.getElementById('liga').focus()"); for (let n = 0; n < 40 && Math.round(await js("__pieza.E." + id)) !== mL; n++) await tecla("ArrowUp"); await foto("03-" + id); await tecla("Enter"); return; }
-    const q = await js(`__pieza.motores.Tlahcuilo.px(__pieza.motores.Tlahcuilo.tubos().at(-1).x, ${mL} * 0.19128)`); await A.puntero("abajo", q[0], q[1]); await w(120); await foto("03-" + id); await A.puntero("arriba", q[0], q[1]);
+    const q = await js(`__pieza.motores.Tlahcuilo.px(__pieza.motores.Tlahcuilo.tubos().at(-1).x, ${mL} * 0.19128)`); await A.puntero("abajo", q[0], q[1]); await w(t === "360" ? 1200 : 120); await foto("03-" + id); await A.puntero("arriba", q[0], q[1]);
   };
   const rafaga = async (/** @type {string} */ n, cuantas = 8) => { for (let k = 0; k < (t === "433" ? cuantas : 1); k++) await foto(`${n}-r${k}`); };      // cuadro por cuadro, en movimiento
   try {
