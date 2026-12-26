@@ -4,7 +4,7 @@
 //     (por defecto %TEMP%\carril-C\balanza-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ y microscopio-demo/ (por defecto plantilla/interactivos/).
 //      La página /balanza/ siempre se sirve desde el repo; lo demás, desde SITIO.
-//      SOLO=grupo[,grupo]: arranque | toques | fisica | errores | guia | lectura | conocer | prueba | visibles | tecnica | extras
+//      SOLO=grupo[,grupo]: arranque | toques | fisica | errores | guia | lectura | conocer | prueba | visibles | tecnica | niveles | extras
 // Revisa: arranque sin errores, toques reales en el 3D (pesas, perilla, muestras, platillo; la cámara no gira con el dedo
 // en un control), el fiel (equilibrio, oscilación, topes), cada error con su consecuencia y su conteo, Guíame completa con
 // el archivo de datos, la lectura de cerca con los controles alternativos del kit, Conocer, Ponte a prueba, retos y evidencia.
@@ -18,6 +18,8 @@ import { fileURLToPath } from "node:url";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
 import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
+import { huella } from "../../kit-instrumentos/fuentes/juntar-modelos.mjs";
+import { PAQUETES } from "./armar-paquetes.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const PAGINA = join(AQUI, "..", "..", "..", "interactivos", "balanza");
@@ -95,11 +97,13 @@ async function arrastrar(x, y, dx, dy, pasos = 12) {
 async function llevarA(id, destino = [-0.14, 0], { soltar = true } = {}) {
   for (let t = 0; t < 40 && (await B("viajando()")); t++) await w(100);
   await w(300);
+  // la tarjeta del Guíame cambia de alto y la mesa se recorre suave, sin contar como viaje: se espera a que se asiente (25 dic, la sal a 360 px)
+  for (let t = 0, f = await franja(); t < 40 && f.debe && ["a", "b", "i"].some((k) => Math.abs(f.es[k] - f.debe[k]) > 1); t++) { await w(100); f = await franja(); }
   const p = await B(`pantallaMuestra("${id}")`), r = JSON.parse(await evalua("JSON.stringify(document.getElementById('lienzo').getBoundingClientRect())"));
   let x = p.x, y = p.y; const mete = (v, a, b) => Math.min(b, Math.max(a, v));
   await puntero("abajo", x, y); await w(40);
   for (let k = 1; k <= 4; k++) { await puntero("mover", x += 3, y); await w(30); }
-  if (!(await B("agarre()")).mano) { console.log("   no se dejó tomar:", id, JSON.stringify(p), await evalua(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return JSON.stringify([e?.tagName, e?.id, String(e?.className), __balanza.nodoEn(${p.x}, ${p.y}), __balanza.E.modo, document.getElementById("aviso").hidden]); })()`)); await puntero("arriba", x, y); await w(400); return false; }
+  if (!(await B("agarre()")).mano) { console.log("   no se dejó tomar:", id, JSON.stringify(p), "ahora está en", JSON.stringify(await B(`pantallaMuestra("${id}")`)), JSON.stringify(await franja()), await evalua(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return JSON.stringify([e?.tagName, e?.id, String(e?.className), __balanza.nodoEn(${p.x}, ${p.y}), __balanza.E.modo, document.getElementById("aviso").hidden]); })()`)); await puntero("arriba", x, y); await w(400); return false; }
   await w(500);
   let d = 99;
   for (let k = 0; k < 40 && d > 3; k++) {
@@ -154,7 +158,8 @@ const aviso = () => evalua("document.getElementById('aviso').hidden ? '' : docum
 {
   const igual = (a, b) => { try { return readFileSync(a).equals(readFileSync(b)); } catch { return false; } };
   anota("balanza.json de la página = datos-instrumentos/balanza.json", igual(join(PAGINA, "balanza.json"), DATOS));
-  anota("balanza.glb de la página = modelos/balanza/balanza.glb", igual(join(PAGINA, "balanza.glb"), join(AQUI, "..", "balanza.glb")));
+  const N = JSON.parse(readFileSync(join(PAGINA, "niveles.json"), "utf8")), viejas = Object.keys(N.niveles).filter((n) => N.huellas[n] !== huella(PAQUETES.balanza, n));
+  anota("los paquetes de los tres niveles son de los modelos de hoy (si no: armar-paquetes.mjs)", viejas.length === 0, { viejas });
 }
 
 // ---------------------------------------------------------------- portada y vista normal
@@ -205,7 +210,7 @@ if (va("toques")) {
   { const p = await enPantalla("mover_100"), ex = await B('pantallaControl("mover_100")');
     await puntero("abajo", p.x, p.y); await w(50);
     for (let k = 1; k <= 3; k++) { await puntero("mover", p.x + 3 * k, p.y); await w(40); }
-    const f = await B("finos()");
+    let f = await B("finos()"); for (let t = 0; t < 10 && !f.mover_100.visible; t++) { await w(100); f = await B("finos()"); }   // sale en el siguiente cuadro
     anota("modo fino: al arrastrar una pesa cerca de su muesca sale la lupa", f.mover_100.visible && f.mover_100.cerca, { f, ex });
     await puntero("arriba", p.x + 9, p.y); await w(400);
     anota("modo fino: al soltar, la lupa se va", !(await B("finos()")).mover_100.visible); }
@@ -238,7 +243,7 @@ if (va("toques")) {
     }
     await B("soltar()"); await w(700); await vista("completa");
     { const o = (await B("agarre()")).objetos.find((q) => q.id === "piedra"); anota("decisión 1: lo que se suelta en la mesa se queda donde cae", Math.hypot(o.x - EN_MESA[0], o.z - EN_MESA[1]) < 0.02 && o.sobre === "mesa", o);
-      const c0 = await cam(); await llevarA("piedra", [0.45, 0.2]); const q = (await B("agarre()")).objetos.find((x) => x.id === "piedra"); anota("decisión 1: si se sale de la mesa, regresa a su lugar", Math.hypot(q.x, q.z - 0.2) < 0.13 && q.sobre === "mesa", { q, cam: c0 === (await cam()) }); }
+      const c0 = await cam(); await llevarA("piedra", [0.1, 0.37]); const q = (await B("agarre()")).objetos.find((x) => x.id === "piedra"); anota("decisión 1: si se sale de la mesa, regresa a su lugar", Math.hypot(q.x, q.z - 0.2) < 0.13 && q.sobre === "mesa", { q, cam: c0 === (await cam()) }); }
     anota("realismo «quitar»: arrastrar la piedra fuera del platillo la deja en la mesa (y el platillo queda con polvo)", (await E("muestra")) === "ninguna" && (await E("platillo_limpio")) === false);
     await vista("platillo");
     const pp = await enPantalla("poner_muestra");
@@ -820,6 +825,30 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
 }
 
 // ---------------------------------------------------------------- compu: mouse y rueda
+// ---------------------------------------------------------------- 25 dic · Tlahcuilo: los tres niveles, sin recargar y sin perder lo que se pesa
+if (va("niveles")) for (const [AN, AL, CEL] of [[360, 800, true], [433, 872, true], [1366, 768, false], [1920, 1080, false]].filter(([a]) => !process.env.ANCHO || process.env.ANCHO.split(",").includes(String(a)))) {
+  await abrir(AN, AL, CEL, "?captura=1&calidad=media", CEL ? 2 : 1);
+  await evalua('__balanza.ponerMuestra("piedra")'); await pesas(0, 40, 2.5); await quieto();
+  await pon({ crisol_c: 600, crisol_enfria: false });
+  const como = async () => JSON.stringify([await E("muestra"), await E("jinete_100"), await E("jinete_10"), await E("cero"), +(await E("ang")).toFixed(3), await S("lectura"), await E("lugar")]), antes = await como(), se = /** @type {Record<string, any>} */ ({});
+  for (const n of ["ligera", "alta", "deluxe"]) {
+    await evalua(`(__balanza.tla().elegir("${n}"), true)`); let llego = false; for (let k = 0; k < 300 && !llego; k++) { llego = await evalua(`__balanza.tla().nivel === "${n}" && !__balanza.tla().cambiando`); await w(200); }
+    const v0 = consola.length;
+    for (const v of ["completa", "brazos", "fiel"]) { await vista(v); await foto(`nivel-${AN}-${n}-${v}.png`); }
+    await vista("brazos"); const p = await B('pantallaControl("mover_100")');
+    // lo que no se ve no se dibuja: solo las mallas del nivel de ahora
+    const otras = await evalua("(() => { let k = 0; const T = __balanza.tla(); for (const [n, V] of Object.entries(T.vestidos)) if (n !== T.nivel) for (const p of V.perchas.values()) if (p.visible) k++; return k; })()");
+    se[n] = { llego, tocable: (await B(`nodoEn(${p.x}, ${p.y})`)) === "balanza_jinete_100g", tiembla: await B("temblor()"), otras, avisos: consola.length - v0 };
+  }
+  anota(`niveles ${AN}: ligera, alta y deluxe entran sin recargar, se toca igual y solo uno está a la vista`, Object.values(se).every((x) => x.llego && x.tocable && !x.otras && !x.avisos), se);
+  anota(`niveles ${AN}: en deluxe el aire sigue temblando sobre el crisol caliente (el Guíame pide mirarlo)`, se.deluxe.tiembla === true);
+  anota(`niveles ${AN}: al cambiar no se pierde la pesada`, (await como()) === antes, { antes, luego: await como() });
+  await pon({ crisol_c: 23 }); await vista("completa"); await quieto(); await w(1500);
+  const cuadros = await evalua("new Promise((ok) => { const T = __balanza.tla(), d = T.dibujar; let k = 0; T.dibujar = (...a) => { k++; return d(...a); }; setTimeout(() => { T.dibujar = d; ok(k); }, 2000); })");
+  anota(`niveles ${AN}: en reposo no se dibuja nada`, cuadros === 0, { cuadros });
+  if (AN === 433) { const p = await (async () => { await vista("brazos"); return B('pantallaControl("mover_100")'); })(); await arrastrar(p.x, p.y, 60, 0); anota("niveles 433: en deluxe la pesa de 100 g se arrastra con el dedo", (await E("jinete_100")) > 40, { jinete: await E("jinete_100") }); }
+}
+
 if (va("extras")) {
   await abrir(1280, 720, false);
   await vista("brazos");
