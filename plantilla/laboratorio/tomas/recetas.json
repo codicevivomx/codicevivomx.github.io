@@ -1,8 +1,9 @@
 {
  "para": "Con qué se grabaron los clips del laboratorio. Copia aquí «raiz» (la carpeta plantilla de una copia de la rama que tiene la escena) y «salida», deja solo las tomas de esa rama y corre, con turno: node plantilla/laboratorio/graba.mjs <este archivo>",
  "despues": {
-  "canal": "recortar 8 px de orilla oscura; más saturación",
-  "probeta": "quedarse con los primeros 2.65 s, ida y vuelta; eq=saturation=1.35:contrast=1.08:brightness=.03"
+  "canal": "nada: se graba tal cual",
+  "flama": "solo en h, para que el fondo no haga manchas: format=gbrp,lutrgb=r='max(val,6)':g='max(val,15)':b='max(val,32)'",
+  "probeta": "quedarse con los primeros 64 cuadros, ida y vuelta (128); eq=saturation=1.35:contrast=1.08:brightness=.03"
  },
  "raiz": "",
  "salida": "",
@@ -43,7 +44,7 @@
    "listo": "!!window.__proto && __proto.listo()",
    "tapa": "#dice,#sigue,#sonido,#fichas,.agarre,.flecha,.banda,.asa,.cifra,.sombra,.medida,.cuanto",
    "previo": 30,
-   "dura": 7.5,
+   "dura": 2.7,
    "portada": 2.6,
    "crf": 26,
    "antes": "__proto.liga(58)",
@@ -61,5 +62,10 @@
    "antes": "await __canal.empezar(); __canal.poner({etapa:'orilla',p:.02}); for(let i=0;i<40;i++)__canal.paso(.04)",
    "cuadro": "const a=.5-.5*Math.cos(t/9*Math.PI*2);__canal.poner({p:.02+.2*a});__canal.paso(1/24)"
   }
- ]
+ ],
+ "tamano": "graba.mjs saca 960×1920 (v) y 1920×1080 (h). Se graba con crf 13 y se codifica aparte, con -preset slower y aq-mode=3",
+ "otras": {
+  "tenochtitlan": "cuatro/plato/captura-cuatro.mjs con DIA_CLARO=<copia de la página del día claro> y CRF=13: dia:v:17:22 y dia:h:17:22. Sale en rango completo: pasar a tv/bt709",
+  "personajes": "interactivos/prototipo-personajes/pruebas/captura-personajes.mjs (rama prototipos/f-personajes): la pantalla de elegir, 1.5 s de espera y 8 s a 1/24, sin letreros. Se quitan los primeros 4 cuadros"
+ }
 }

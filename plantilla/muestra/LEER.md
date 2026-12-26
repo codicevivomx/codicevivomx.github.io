@@ -27,6 +27,8 @@ Rama `diseno/muestra`. No se publica: es para que Gato la vea. Orden de Gato del
 - **Lo que no se ve no trabaja.** Antes de abrir una práctica solo se bajan sus archivos; hay a lo más un marco, y al salir se suelta su tarjeta gráfica. La portada se detiene cuando ya es de noche. El tope de 60, los 30 de los adornos y `?medir` son de `../interactivos/kit/arranque.js` y `medir.js` (de D; `arranque.js` y `calidad.js` van juntos, `6ec217d2`).
 - Para medir en un celular: abre la muestra con `?medir`; `?medir=0` lo apaga.
 
+- La liga se mueve desde «Una pregunta»: se predice en la misma pantalla de la pregunta, y al bajar se conserva lo que el alumno puso.
+- Los clips se graban en 960×1920 (celular) y 1920×1080 (PC), igual que su imagen fija (los que están hoy son de 540×1080 y 1280×720; falta regrabarlos). Con qué se graba cada uno: `../laboratorio/tomas/recetas.json`.
 - Los clips van en rango normal de video (`tv`, `bt709`). En rango completo Chrome aplasta los negros y el clip no se parece a la práctica.
 - Las imágenes de «Cómo funciona» llevan a propósito el tono más oscuro que Gato aprobó: con el tono de la práctica se nota el recuadro contra el fondo.
 

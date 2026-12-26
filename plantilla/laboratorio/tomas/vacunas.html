@@ -26,7 +26,7 @@ const vertical = innerHeight > innerWidth, centro = vertical ? V(0, 0.95, 0) : V
 const sueltos = Array.from({ length: 26 }, (_, i) => { const l = i % 3 ? 2 : 1, o = cosa(anti, l); o.userData = { p: V((azar(i) - 0.5) * (vertical ? 6 : 15), (azar(i + 30) - 0.35) * 7, -3 - azar(i + 60) * 8), i }; return o; });
 const llegan = PUNTAS.map((p, i) => ({ p, i })).filter(({ p, i }) => i % 2 && p.z * 0.76 - p.x * 0.64 > -0.4).sort((a, b) => azar(a.i) - azar(b.i)).map(({ p, i }, n) => ({ o: cosa(anti), p, de: V((azar(i + 5) - 0.5) * 9, (azar(i + 9) - 0.5) * 8, 0.4 + 1.4 * azar(i + 2)).add(p.clone().multiplyScalar(3.4)), t: 0.4 + n * 0.3, giro: azar(i + 77) * 6, i }));
 E.background = (() => { const c = document.createElement("canvas"); c.width = 8; c.height = 256; const x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, "#0b7f82"); g.addColorStop(0.55, "#075a62"); g.addColorStop(1, "#04262b"); x.fillStyle = g; x.fillRect(0, 0, 8, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-R.setSize(innerWidth, innerHeight, false); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); C.position.set(0, 0.2, vertical ? 9.4 : 7.4); C.lookAt(0, 0.2, 0);
+R.setPixelRatio(devicePixelRatio); R.setSize(innerWidth, innerHeight, false); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); C.position.set(0, 0.2, vertical ? 9.4 : 7.4); C.lookAt(0, 0.2, 0);
 
 const q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), base = V(), eje = V(); let t0 = null;
 function cuadro(ms) {
