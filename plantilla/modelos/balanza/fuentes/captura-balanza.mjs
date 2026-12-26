@@ -793,8 +793,8 @@ if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, tru
   anota("práctica «Pesar un polvo» completa con Guíame (10 de 10), sin regar la sal", bien && (await errores("directo_al_platillo")) === 0, await paso());
   await foto("polvo-listo.png");
   // ---- práctica «Pesar algo que estuvo al fuego»
-  await evalua("__balanza.abrirGuia(false)"); await evalua("__balanza.elegirPractica('caliente')"); await evalua("__balanza.abrirGuia(true)"); await w(1500);
-  anota("práctica «caliente»: empieza con el crisol al rojo en el paso de esperar", (await paso()).id === "esperar" && (await E("crisol_c")) > 400 && (await paso()).de === 8, { p: await paso(), c: await E("crisol_c") });
+  await evalua("__balanza.abrirGuia(false)"); await evalua("__balanza.elegirPractica('caliente')"); const c0 = await evalua("(__balanza.abrirGuia(true), __balanza.E.crisol_c)"); await w(1500);      // al empezar: se enfría mientras la prueba espera
+  anota("práctica «caliente»: empieza con el crisol al rojo en el paso de esperar", (await paso()).id === "esperar" && c0 > 400 && (await paso()).de === 8, { p: await paso(), c0, c: await E("crisol_c") });
   await foto("caliente-1.png");
   bien = true; orden = (await B("L.datos.practicas.caliente.guia")).map((x) => x.id);
   { const e0 = await errores("tocar_caliente");
