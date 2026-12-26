@@ -26,13 +26,13 @@
       } },
     "balanza": { "duracion": "50 min (una sesión).",
       "usos": [
-        { "modo": "Proyector, con el maestro", "texto": "El maestro guía. Por turnos, un alumno pasa a mover las pesas y el grupo le dice cuál y cuándo el fiel quedó en cero." },
-        { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno pesa y otro anota la masa; cambian con cada objeto y comparan sus lecturas." },
+        { "modo": "Proyector, con el maestro", "texto": "Por turnos, un alumno mueve las pesas; el grupo le dice cuál y cuándo el fiel quedó en cero." },
+        { "modo": "En equipos, si hay computadoras o tabletas", "texto": "Uno pesa y otro anota; cambian y comparan sus lecturas." },
         { "modo": "Celular personal, opcional", "texto": "Solo si el maestro lo programa y lo guía." }
       ],
       "actividad": [
         "(5 min) Pregunta inicial: ¿pesan lo mismo una moneda de $10 y una de $5? ¿Cómo lo sabrías a la décima de gramo?",
-        "(10 min) «Guíame» con el maestro: cargarla de la base y ajustar el cero con la perilla. El grupo dice qué sigue.",
+        "(10 min) «Guíame» con el maestro: partes de la balanza, cómo se carga de la base, las tres pesas en cero y el cero ajustado con la perilla. El grupo dice qué sigue.",
         "(15 min) Pasan 3, un objeto cada uno (4 min): dos monedas y la piedra, moviendo las pesas de la más grande a la más fina. Los demás leen los tres brazos y anotan la suma en su cuaderno.",
         "(10 min) Reto, pasan 2 (4 min cada uno): alguien movió la balanza; uno la deja lista y otro vuelve a pesar la piedra. El grupo dice qué falta antes de pesar.",
         "(10 min) Puesta en común: la masa como propiedad extensiva y qué cambia la lectura (el cero sin ajustar, un objeto caliente, leer con el fiel en movimiento)."
@@ -508,7 +508,7 @@
         "(5 min) Pregunta inicial: ¿por qué la tabla tiene esa forma y no es una lista?",
         "(10 min) «Guíame» con el maestro: número atómico, grupo y periodo de un elemento. El grupo dice qué sigue.",
         "(15 min) Pasan 4, un elemento cada uno (3 min), a armar el átomo y poner sus puntos de Lewis. El grupo dice su grupo, su periodo y sus electrones de valencia.",
-        "(15 min) Electronegatividad: todos predicen y pasan 2 (5 min cada uno), por un periodo y por un grupo.",
+        "(15 min) Tabla por electronegatividad: todos predicen y anotan. Pasan 2 (5 min cada uno): un periodo y un grupo.",
         "(5 min) Puesta en común: qué tienen en común los elementos de un mismo grupo."
       ],
       "logros": {

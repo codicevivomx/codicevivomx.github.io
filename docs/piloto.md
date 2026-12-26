@@ -99,7 +99,7 @@ dañado son la medida principal.
   los alumnos.
 - **Amoxtli no pide ni manda nada.** Su evidencia (kit, `plantilla/interactivos/kit/evidencia.js`) es un contador de
   pasos, errores, preguntas y retos guardado solo en el aparato, sin nombre; el maestro copia el resumen a la hoja.
-- **Las hojas de los alumnos se quedan en la escuela.** A Códice Vivo solo llegan los conteos por grupo (hoja de
+- **Las hojas de los alumnos se quedan en la escuela.** La página no envía nada: la escuela solo entrega al equipo de Amoxtli los conteos por grupo (hoja de
   registro), y así se reportan a la DGEST.
 - No se comparan alumnos ni se califica con la prueba: solo cuenta el total de aciertos por pregunta y por grupo.
 - Aviso a las familias y permiso de la escuela según lo pida la DGEST: **[por definir]**.
