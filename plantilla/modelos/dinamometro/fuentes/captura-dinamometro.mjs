@@ -4,7 +4,7 @@
 //     node plantilla/modelos/dinamometro/fuentes/captura-dinamometro.mjs [carpeta de salida]
 //     (por defecto %TEMP%\carril-C\dinamometro-capturas; al repo van en webp a la mitad: fuentes/capturas-pagina/)
 // env: PUERTO (8003, carril C) · SITIO: carpeta que tiene kit/ (por defecto plantilla/interactivos/).
-//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras | niveles
+//      SOLO=grupo[,grupo]: arranque | toques | errores | tarjetas | guia | anchos | conocer | prueba | extras | niveles | flecha (corta: solo los dos pasos donde se lee el dinamómetro)
 // Revisa: arranque sin errores, toques reales en el 3D (colgar, leer de cerca, la tuerca, jalar, al platillo, las pesitas
 // y la lupa), cada error con su consecuencia y su conteo, Guíame completa con toques y respuestas escritas (prueba del
 // alumno nuevo: flecha y contorno visibles, nada cortado), Conocer, Ponte a prueba, los dos retos y la evidencia.
@@ -297,7 +297,13 @@ async function revisarPaso0(n, ancho, idp) {
   const mal = await encimados();
   const ok = mal.length === 0 && g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false && aLaVista;
   anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis, mal });
+  if (idp === "leer_peso" || idp === "peso_laton") await flechaDeLado(ancho, idp);
   await foto(`cel${ancho}-guia-${String(n).padStart(2, "0")}-${idp}.png`);
+}
+// 25 dic (aprobado por Gato): al leer, la flecha entra de lado y no toca el tubo, donde están el disco, los números y las rayas. Se mide durante todo su brinco
+async function flechaDeLado(ancho, idp) {
+  const borde = await T("bordeTubo()"), m = JSON.parse(await evalua(`(async () => { let der = -1e9, izq = 1e9, arr = 1e9, aba = -1e9; const g = document.querySelector(".kit-senal"); for (let k = 0; k < 24; k++) { const r = g.querySelector("path").getBoundingClientRect(); der = Math.max(der, r.right); izq = Math.min(izq, r.left); arr = Math.min(arr, r.top); aba = Math.max(aba, r.bottom); await new Promise((s) => setTimeout(s, 50)); } return JSON.stringify({ izq: Math.round(izq), der: Math.round(der), arr: Math.round(arr), aba: Math.round(aba), giro: g.style.getPropertyValue("--giro") }); })()`));
+  anota(`${ancho}: «${idp}»: la flecha entra de lado y no tapa el disco, los números ni las rayas`, m.giro === "-90deg" && m.der <= borde && m.izq >= 0, { ...m, tubo: borde });
 }
 const TLA = pruebaTlamatini({ evalua, gancho: "__dinamometro", anota, foto: (n) => foto(`${n}.png`) });
 async function guiaCompleta(ancho, alto) {
@@ -383,6 +389,20 @@ if (va("guia")) {
   await foto("cel390-tabla.png");
 }
 if (va("anchos")) for (const [a, h] of (process.env.ANCHOS ? JSON.parse(process.env.ANCHOS) : [[360, 800], [412, 915]])) await guiaCompleta(a, h);   // y 390 en «guia»
+// los dos pasos donde se lee, sin recorrer toda la guía: celular y PC
+if (va("flecha")) for (const [a, h, movil] of JSON.parse(process.env.ANCHOS || "[[360,800,true],[390,844,true],[1366,768,false]]")) {
+  for (const [idp, obj] of [["leer_peso", "aluminio"], ["peso_laton", "laton"]]) {
+    const al = async (id) => { await evalua(`__dinamometro.irPaso(${await evalua(`__dinamometro.L.guiame.findIndex((p) => p.id === "${id}")`)})`); await w(900); };
+    await abrir(a, h, movil, undefined, 3); await evalua("__dinamometro.abrirGuia(true)"); await w(1200);      // abrir la guía empieza de cero: se cuelga después
+    await al(obj === "laton" ? "colgar_laton" : "colgar"); await vista("completa"); await arrastrarDe(`obj:${obj}`, "punto_gancho"); await quieto();
+    anota(`${a}: el cilindro queda colgado (${obj})`, (await E("colgado")) === obj);
+    await al(idp); await vista("dinamometro"); await w(700);
+    for (let j = 0; j < 40 && (await T("viajando()")); j++) await w(100);
+    const g = await T("guia()"); anota(`${a}: el paso es «${idp}»`, g.id === idp, { g });
+    await flechaDeLado(a, idp);
+    const r = await cdp("Page.captureScreenshot", { format: "png" }); writeFileSync(join(SALIDA, `flecha-${a}-${idp}.png`), Buffer.from(r.result.data, "base64"));
+  }
+}
 // ---------------------------------------------------------------- el misterio (Tlamatini) y el cuaderno (Amatl)
 if (va("tlamatini")) {
   await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio
