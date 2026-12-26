@@ -25,10 +25,34 @@
 >
 > «Listo» significa: visto en Chrome, sin nada escondido trabajando, y jugado por mí. Digan siempre qué falta y qué no probaron.
 
+## Decisiones de Gato (25 dic, noche; tal cual lo que toca a G y a todos)
+> C, F y G: quedan en pausa hasta el 26 de febrero los personajes, los laboratorios oscuros, la idea nueva del mechero y el prototipo de la casa. No se borra nada. Las ideas nuevas se anotan y no se construyen, salvo lo que mejore célula, probeta, separación, Templo Mayor o cuaderno.
+>
+> Todos: nadie borra archivos sin uso todavía. Anótalos en tu relevo; al terminar la unión, D junta una sola lista para que Gato la apruebe.
+>
+> De ahora en adelante, si necesitas una decisión de Gato, ponla al final de tu mensaje bajo «DECISIÓN PARA GATO», con tu recomendación.
+
+- **La casa queda en pausa hasta el 26 feb 2027,** aunque antes se libere Blender. Se queda como está en `prototipos/G-casa` (`9dacd02d`); al retomarla, seguir en «Orden de lo que falta», paso 1.
+- **Templo Mayor:** se pueden construir mejoras, pero no se adelanta a la demo ni a la fábrica, y Blender sigue en pausa.
+
+### Archivos sin uso de G, para la lista de D (25 dic; no se borró ninguno)
+Ningún archivo de código los carga: se buscó cada nombre y se leyó cómo arma el código los nombres por partes. No se probó en Chrome quitándolos.
+
+| Dónde | Qué | Tamaño | Nota |
+|---|---|---|---|
+| `historia/tenochtitlan/dia-claro/datos/` | `lago.bin`, `lago.json`, `pie.bin`, `pie.json`, `nubes-lago*.webp`, `nubes-pie*.webp` (8) | 1.6 MB | Son de los dos cuadros de antes del vuelo; la página abre `vuelo-N.bin`. Los vuelve a hacer `empaca.py` |
+| `historia/tenochtitlan/dia-claro/cuadros/` y `vueltas/` | 16 y 2 fotos | 3.2 MB | Solo son registro de cómo se veía |
+| `historia/tenochtitlan/estilos-3d/vueltas/` | 169 fotos de las rondas a, b, c y arcilla | 4 MB | Registro. `notas.md` se queda: guarda la crítica |
+| `historia/tenochtitlan/pagina/img/` | 24 imágenes sin pintar de 12 vistas que ya tienen su versión pintada | 0.9 MB | La página usa la pintada si está. Comprobar antes `construir.mjs` y las etapas |
+| `plantilla/interactivos/proto-casa/img/patio.webp` (rama de la casa) | 1 | 0.3 MB | No decidir hasta retomar la casa |
+| `plantilla/modelos/dinamometro/fuentes/capturas-pagina/` | 75 capturas | 2.3 MB | Es el registro de la suite de C; otras piezas tienen una carpeta igual. Lo decide la lista de D |
+
+**Fuera del repositorio, en `D:/respaldo-amoxtli-G/taller/`:** fotos de rondas ya revisadas (`b8` a `b16`, `ver*`, `rayas-*`, `dina-*`, `prensa-*`, `pel-*`: unos 178 MB) y mis copias de la muestra de F (`muestra-f`, `f2`, `f3`, `muestra-ver`: 15 MB). También `D:/respaldo-amoxtli-G/prueba-rayas`, copia sin rama. **No sobran:** `taller/lugar` (guiones), `taller/vuelo` y `temporal-24dic` (única copia de los cálculos del vuelo). Las licencias `OFL-inter.txt` tampoco: van con la letra.
+
 **Qué me toca a mí con eso:**
 - **La práctica nueva con el molde: no se empieza** hasta que Gato apruebe el molde. Al hacerla: medir cuánto tardo y qué tuve que programar aparte.
 - **Lo que ya estaba terminando:** apoyar a D con el dinamómetro y la prensa. Revisar a tamaño completo sus capturas ya unidas; cuando pase su commit, pedir la flecha de lado (dinamómetro, pasos 5 y 15; prensa, 29 y 32), ajustar las dos pruebas de guía y un solo turno corto, **después de F**.
-- **En espera:** la casa (también espera Blender), el vuelo, Tenochtitlan y pulir el modelado. No formar turnos para eso.
+- **En espera:** la casa (en pausa hasta el 26 feb 2027), el vuelo, Tenochtitlan y pulir el modelado. No formar turnos para eso.
 - **«Nada escondido trabajando» en mis dos piezas:** quietas no dibujan (0 en 3 s; medido el 25 dic). Leído en el código, sin medir su gasto: en cada cuadro siguen revisando la cámara y si algo se mueve, y el kit tiene relojes propios (paneles, sonido). «Conocer» con una ficha abierta dibuja siempre, porque el contorno late. Sin medir: con el sonido prendido, con la pestaña en segundo plano y en un celular.
 - **Para Yollotl, no se arregla aquí (Gato, 25 dic, ~17:48):** revisar la cámara en cada cuadro. Con la pieza quieta, `cuadro` sigue corriendo `CAM.revisar(t)`, `controles.update()`, `TLA.cuadro(t)` y `moviendose()` antes de salir por `if (!sucio) return`; la prensa además rehace `poseCompleta()` cada 600 ms en «Ver todo». Relojes del kit: `paneles.js:62`, `sonido.js:227` (50 ms), `caquiztli.js:92` (100 ms) y `prueba.js:124`. Se le pasó la nota a A.
 - **Revisión de la muestra de F (`8a47e50d`), hecha y mandada a F el 25 dic, ~18:00.** Por lectura del código, 14 videos por cuadros y 8 pinturas; nada en Chrome y sin tocar sus archivos. Lo más grave: quien baja antes de 10.4 s deja un reloj prendido toda la visita y la tira se queda sin fotos; las ondas de «Abriendo…» no se detienen; con internet lento puede decir «No se pudo abrir» recién cargada.
@@ -48,7 +72,7 @@ Se lee en `Documents/amoxtli-reunion/`: `FABRICA.md` (el orden), `ENCARGO-TARDE.
 | 4 · Práctica chica con el molde | — | — | Espera a que Gato apruebe la probeta y D cierre el molde |
 
 **Orden de lo que falta (el paso 1 espera a que Gato libere Blender)** (guiones en `D:/respaldo-amoxtli-G/`; lo que usan y lo que dejan está en su carpeta `taller/`, así que un reinicio no los afecta; formar Blender con `--exclusivo` y todo con `timeout 7200`):
-1. Casa: `soles2.sh` (tres alturas del sol, 3 min). Elegir y renderizar `aire:1600 bajada:1080:0:143 capas:1600`, luego `empaca.py` y `mira.mjs`.
+1. (En pausa hasta el 26 feb 2027.) Casa: `soles2.sh` (tres alturas del sol, 3 min). Elegir y renderizar `aire:1600 bajada:1080:0:143 capas:1600`, luego `empaca.py` y `mira.mjs`.
 2. Dinamómetro y prensa: vistas con la base `e7c98015` (`chrome-14.sh`). Falta que D las una; al unir debe correr `npm run armar`, porque mis eventos de `kit/sonidos/eventos.js` dejan viejos los paquetes de otras 11 piezas.
 3. Base de D: `e7c98015`, unida el 25 dic con `taller/lugar/unir-base-3.sh <carpeta> <pieza>`. Para la siguiente, cambiar `BASE`, armar con `armar-y-probar.sh` y un turno corto.
 4. Vuelo: medida repetida a solas (24 dic, 21:04, 2.7 min, sin errores de la tarjeta) e igual a la de la mañana. Saltos: 8 de 9 pasan; en ligera, volteando, queda el cuadro del s 19.0 en 0.37 % (tope 0.3): cambian la sombra de un árbol, orillas de sombra y unos árboles lejanos. Autopsia en la PC a 434 × 870: alta 1.9 a 2.8 ms por cuadro y deluxe 2.2 a 3.5. Eso es la PC, no el celular: las metas solo las decide la medida de Gato. Fotos y tabla en `taller/vuelo/`; vistas a tamaño completo la autopsia y el cuadro que falla.
