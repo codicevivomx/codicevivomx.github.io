@@ -41,6 +41,27 @@ F pasa primero en la fila de Chrome (la demo, 27 o 28 dic). Fábrica: límite 17
 
 **Para Blender, cuando se levante la pausa:** los dos topes metálicos junto a la aguja de la balanza se ven toscos de cerca (lo vio Gato).
 
+## LO VIGENTE (Gato, 26 dic): orden para abrir la fábrica el 31 dic, margen al 3 ene
+
+Lo de abajo, del 25 dic, queda como historia: si se contradicen, gana esto.
+
+1. **Unir una pieza a la vez. HECHO.** Prensa, flecha de lado `c10972d7`; pH `75441e86` y termómetro `cffff2b3` (archivos copiados de c54ae605); estereoscopio, «Luces» y «Oculares» `cf169d90`; caja para escribir `b6c25b66` (ninguna pieza la usa todavía); prensa, «Controles alternativos» fuera de la escala (986d1f6b de G, en `9dbf83ca`). Antes: velocidad del kit y flecha del dinamómetro `469a23fb`.
+2. **Sesión de 10 minutos en la muestra con el kit nuevo: HECHA**, con un pendiente de memoria (abajo). **Sigue:** dinamómetro a 360 con c3457798 ya unido: lo puede correr el coordinador, `SOLO=anchos ANCHOS=[[360,800]] node plantilla/modelos/dinamometro/fuentes/captura-dinamometro.mjs <carpeta>` (28 de 28 antes de unir la flecha). G tiene otro acercamiento para 390 en `arreglo/dinamometro-flecha`: no unir hasta que Gato lo vea.
+3. **«La aguja, de cerca»:** antes y después a 433 ya enviados. Decide Gato en su celular.
+4. **Balanza de C:** `conectar/balanza-numeros` `859315c6`, sin choques (sustituye a cc9034e3; C ya no la mueve). No unir hasta que pasen en la nube SOLO=brazos, SOLO=monedas, SOLO=guia ANCHO=360, SOLO=lectura y SOLO=tecnica ANCHO=360.
+5. **Blanco frío, al final:** `37b9bd88` de A (no 5da3979a). Gato aprobó el contorno. Al entrar la balanza se le avisa a A para que lo ponga al día una sola vez. Un solo commit; sombra en balanza (`sol: SOL`) y mechero (`sol: SOL, piso: 0`); quitar el uso de tono.js y P.tinta en el estereoscopio sin borrar el archivo.
+
+**Aparte:** la probeta con «Mide 37 mL» se une una sola vez, con el commit de E que trae los ayudantes y `kit-instrumentos/fuentes/revisar-lugar.js`. `diseno/muestra` no va en la fábrica. `kit/sal.js`: lo escribe C en otra rama. Cambios chicos del molde para los sonidos (4 al 10 ene): se acuerdan con A.
+
+**Visto en la PC, 26 dic:**
+- Reposo sin tocar, 10 s: pH y termómetro, 0 dibujos.
+- Prensa, pasos 29, 32 y 34: a 360 y 433, flecha y escala bien; el botón nuevo, visto a 360.
+- Procesador frenado 6 veces, mínimo 45 cuadros: molde, prensa, balanza y probeta-modelo 60; dinamómetro 58 a 60; termómetro 50 a 62; pH 45 a 50 (justo); estereoscopio 45 a 47 (justo, baja nitidez solo); mechero 49 a 53 y separación 47 a 52, después de bajar solas; antes de eso caen a 23 y 36.
+- **La célula que no abría en la muestra: RESUELTO.** No era el kit. La muestra tocaba «Empezar» una sola vez, dos cuadros después del «load», y entrar-celula carga su portada con un import() suelto que no lo retrasa: si llegaba tarde, el toque se perdía. F lo arregló en `diseno/muestra` `ed27fe57`. Quien meta una práctica en un marco debe esperar su señal, no el «load».
+- **Sesión de 10 minutos** (procesador frenado 6, pantalla de 144, cuatro prácticas tres veces, con el arreglo de la célula hecho en la copia de D, no con ed27fe57): las 12 abren, de 51 a 62 cuadros; al cerrar, 0 marcos y 0 tarjetas vivas; código 15 → 14 MB; tarjeta gráfica 268 → 279 MB. **No pasa:** memoria de la página, 204 → 238 → 256 MB.
+- **Memoria de la página, práctica por práctica** (5 aperturas cortas de cada una, sin frenar): abre en 207 MB, baja a 121 y acaba en 155 después de 20 aperturas; unos 2 MB por apertura. El código no crece y no quedan marcos ni tarjetas. No se sabe qué los guarda, y avisarle al navegador que falta memoria no los suelta. Falta verlo en un celular.
+- **Para después de la fábrica:** kit/camara.js encuadra sin contar la tarjeta de Guíame cuando deja menos del 30 % del alto libre, y el objeto puede quedar tapado. C lo resolvió dentro de la balanza.
+
 ## Orden vigente (Gato, 25 dic, 22:00): abrir la fábrica
 
 Meta: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. D pasa primero en Chrome; turnos de menos de 10 min y una sola cosa; si algo falla, se corre solo ese paso; nada nuevo en las cinco piezas, solo arreglos; cada pieza se sube en cuanto pase y se avisa el commit.

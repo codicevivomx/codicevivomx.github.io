@@ -392,11 +392,13 @@ if (va("leer")) for (const [a, h] of JSON.parse(process.env.ANCHOS || "[[360,800
   const al = async (id) => { await evalua(`__prensa.irPaso(${await evalua(`__prensa.L.guiame.findIndex((p) => p.id === "${id}")`)})`); await w(1800); for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100); await quieto(); };
   await abrir(a, h, true, undefined, 3); await evalua("document.getElementById('b-guia').click()"); await w(1400);
   await al("colgar"); await arrastrarDe("cilindro", "gancho", 20); anota(`${a}: el cilindro queda colgado`, await E("colgado"));
-  for (const idp of ["peso_aire", "peso_agua"]) {
+  for (const idp of ["peso_aire", "peso_agua", "empuje"]) {
     if (idp === "peso_agua") { await al("sumergir"); await deslizar("pinza", await T("pinzaSumergida()"), 30, 40); await quieto(); }
     await al(idp); const marca = await leerN();
     const g = await T("guia()"), px = await T("pxPorN()"), vis = await T("aLaVista()"), giro = await evalua("document.querySelector('.kit-senal').style.getPropertyValue('--giro')");
     anota(`${a}: «${idp}»: las rayitas del dinamómetro se distinguen, el disco está a la vista y la flecha entra de lado`, g.id === idp && px / 10 >= 9 && vis.dentro && vis.libre && vis.flecha === true && marca > 0.2 && giro === "-90deg", { giro, g: g.id, px_por_rayita: +(px / 10).toFixed(1), marca, vis });
+    const borde = await T("bordeTubo()"), alt = await evalua("(() => { const q = document.querySelector('#alternativos summary').getBoundingClientRect(); return [Math.round(q.left), Math.round(q.right), Math.round(q.width), Math.round(q.height)]; })()");
+    anota(`${a}: «${idp}»: «Controles alternativos» queda fuera del tubo y no tapa la escala`, alt[2] > 0 && alt[3] >= 44 && alt[0] >= borde && alt[1] <= a, { boton: alt, tubo: borde });
     const r = await cdp("Page.captureScreenshot", { format: "png" }); writeFileSync(join(SALIDA, `leer-${a}-${idp}.png`), Buffer.from(r.result.data, "base64"));
   }
 }
