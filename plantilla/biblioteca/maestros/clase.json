@@ -135,9 +135,9 @@
       ],
       "actividad": [
         "(3 min) Pregunta inicial: ¿por qué una gripa puede llegar a todo el salón en pocos días?",
-        "(6 min) «Guíame» con el maestro: comparar una bacteria y un virus (tamaño, estructura, cómo se reproducen) e intentar verlos con el microscopio. El grupo dice en qué se distinguen.",
+        "(6 min) «Guíame» con el maestro: comparar una bacteria y un virus e intentar verlos con el microscopio. El grupo dice en qué se distinguen.",
         "(10 min) Cada quien escribe su hipótesis. Pasan 3 a soltar el brote, cada uno con otra cantidad de vacunados (2 min). Antes de cada corrida, todos anotan su predicción.",
-        "(3 min) Reto «el menor número de corridas», pasa 1: encontrar, en 4 corridas o menos, cuánta vacunación detiene el brote. El grupo decide qué cantidad probar.",
+        "(3 min) Reto «el menor número de corridas», pasa 1: hallar cuánta vacunación detiene el brote. El grupo decide qué cantidad probar.",
         "(3 min) Cierre: el grupo dice dónde va cada tarjeta de riesgos y beneficios, y una conclusión con su fuente."
       ],
       "laboratorio": [
@@ -151,7 +151,7 @@
         "¿Por qué el antibiótico no cambia un brote de gripa?"
       ],
       "evidencia": [
-        "La hipótesis escrita y la tabla de corridas: cuántos vacunados y hasta dónde llegó el brote. Nada sobre su salud ni la de su familia.",
+        "La hipótesis y la tabla de corridas (vacunados y contagios). Nada sobre su salud ni la de su familia.",
         "El «Resumen de la sesión», en el proyector y sin nombres."
       ],
       "logros": {
@@ -474,7 +474,7 @@
       "actividad": [
         "(3 min) Pregunta inicial: revolviste arena y sal en agua; ¿cómo recuperas cada una?",
         "(6 min) «Guíame» con el maestro hasta clasificar: pesar la sal y la arena, medir el agua y disolver. El grupo dice qué sigue.",
-        "(9 min) Pasan 3, un paso cada uno (2 min): doblar y mojar el papel; filtrar; y evaporar el filtrado, con la flama baja al final. El grupo decide el paso que sigue y vigila los errores.",
+        "(9 min) Pasan 3 (2 min cada uno): doblar y mojar el papel; filtrar; y evaporar, con la flama baja al final. El grupo decide y vigila.",
         "(4 min) El maestro pesa la sal recuperada. El grupo anota la masa y calcula cuánta falta de la del principio.",
         "(3 min) Cierre: ¿qué propiedad aprovecha la filtración y cuál la evaporación?"
       ],

@@ -75,7 +75,7 @@ revisa(JSON.stringify(cat.filtrosVisibles) === '["materia"]', "filtros visibles:
 }
 { // los tres datos de «Lo que verás» son los de la demo (se cuentan en su código)
   const DEMO = join(REPO, "plantilla", "interactivos", "microscopio-demo");
-  const demo = readFileSync(join(DEMO, "demo.js"), "utf8"), celulas = readFileSync(join(DEMO, "celulas.js"), "utf8");
+  const texto = (f) => readFileSync(join(DEMO, f), "utf8").replace(/\r\n/g, "\n"), demo = texto("demo.js"), celulas = texto("celulas.js");
   const tramo = (t, ini, fin) => { const a = t.indexOf(ini); return t.slice(a, t.indexOf(fin, a)); };
   const pasos = [...tramo(demo, "const PASOS = [", "\n];").matchAll(/titulo: "/g)].length;
   const objetivos = [...tramo(demo, "const OBJ = [", "\n];").matchAll(/aum: (\d+)/g)].map((m) => m[1]);

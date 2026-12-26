@@ -15,7 +15,7 @@ const PALABRAS = 6;   // comienzo del proceso oficial que cabe en la hoja
 const comienzo = (t) => { const p = t.split(/\s+/); return p.length <= PALABRAS ? t : p.slice(0, PALABRAS).join(" ").replace(/[,;:.]$/, "") + "…"; };
 const y = (l) => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " y " + l.at(-1);
 const ESTADO = {
-  listo: { texto: "Se puede probar", varios: "se pueden probar", que: "ya abre en el proyector." },
+  listo: { texto: "Se puede probar", varios: "se pueden probar", que: "ya abre." },
   "en-camino": { texto: "En camino", varios: "en camino", que: "en pruebas o con mes estimado." },
   falta: { texto: "Falta", varios: "faltan", que: "diseñada o planeada, sin fecha." },
 };
@@ -43,7 +43,7 @@ try {
 
   const piezaHTML = (r) => {
     const p = pieza(r.id), abre = p.estado === "listo" && p.ruta;
-    return `<li data-tipo="${r.tipo}">${abre ? `<a href="${esc(RAIZ + p.ruta)}">${esc(p.titulo)}</a>` : esc(p.titulo)}<span class="alin-pieza-dato">${r.tipo === "apoyo" ? "apoyo, " + PIEZA[p.estado] : p.estado !== "listo" && p.mes ? esc(p.mes) : PIEZA[p.estado]}</span></li>`;
+    return `<li data-tipo="${r.tipo}">${abre ? `<a href="${esc(RAIZ + p.ruta)}">${esc(p.titulo)}</a>` : esc(p.titulo)}<span class="alin-pieza-dato">${r.tipo === "apoyo" ? "apoyo" + (p.estado === "listo" ? "" : ", " + PIEZA[p.estado]) : p.estado !== "listo" && p.mes ? esc(p.mes) : PIEZA[p.estado]}</span></li>`;
   };
   const filaHTML = (c, i) => {
     const e = estadoDe(c), rs = muestra(c), N = c.procesos.length, orden = (l) => [...new Set(l)].sort((a, b) => a - b);
@@ -62,7 +62,7 @@ try {
       <header class="alin-hoja-cabeza">
         <p class="alin-linea"><span data-marca>${esc(m)}</span> · ${esc(cur.campo)} · Alineación con el programa de la SEP</p>
         <div class="alin-titulo"><h2 id="t-${x.grado}">${esc(x.nombre)}, ${x.grado}.° de secundaria</h2>
-        <p class="alin-resumen"><b>${n.listo} de ${x.contenidos.length} contenidos con pieza que se puede probar</b> · ${n["en-camino"]} en camino · ${n.falta} ${n.falta === 1 ? "falta" : ESTADO.falta.varios}</p></div>
+        <p class="alin-resumen"><b>${n.listo} de ${x.contenidos.length} con pieza para probar</b> · ${n["en-camino"]} en camino · ${n.falta} ${n.falta === 1 ? "falta" : ESTADO.falta.varios}</p></div>
         <ul class="alin-leyenda">${Object.entries(ESTADO).map(([e, d]) => `<li data-estado="${e}"><span class="punto"></span><span><b>${d.texto}:</b> ${d.que}</span></li>`).join("")}</ul>
       </header>
       <div class="alin-caja"><table class="alin-tabla">

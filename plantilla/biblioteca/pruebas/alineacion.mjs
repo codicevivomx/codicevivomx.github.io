@@ -86,13 +86,13 @@ for (const [nombre, ancho, alto, dpr, movil] of [["pc", 1280, 800, 1, false], ["
   revisa(await js(filas) === esperadas(0), "los 31 contenidos, cada uno con su estado calculado");
   revisa(await js("document.querySelectorAll('.alin-hoja').length === 3 && document.documentElement.scrollWidth <= innerWidth"), "tres hojas (una por grado) y la página no se desborda de lado");
   { const r = await js(`[...document.querySelectorAll('.alin-hoja')].map(h => h.querySelector('.alin-resumen').textContent)`);
-    const e = cur.materias.map((m) => { const n = (s) => m.contenidos.filter((c) => estadoDe(c) === s).length; return `${n("listo")} de ${m.contenidos.length} contenidos con pieza que se puede probar · ${n("en-camino")} en camino · ${n("falta")} ${n("falta") === 1 ? "falta" : "faltan"}`; });
+    const e = cur.materias.map((m) => { const n = (s) => m.contenidos.filter((c) => estadoDe(c) === s).length; return `${n("listo")} de ${m.contenidos.length} con pieza para probar · ${n("en-camino")} en camino · ${n("falta")} ${n("falta") === 1 ? "falta" : "faltan"}`; });
     revisa(JSON.stringify(r) === JSON.stringify(e), "resumen de cada hoja: " + r.join(" | ")); }
   // el texto oficial va sin cambios; de cada proceso, su comienzo
   revisa(await js(`(() => { const c = ${JSON.stringify(Object.fromEntries(todos.map((c) => [c.id, c.contenido])))}; return [...document.querySelectorAll('.alin-tabla tbody tr')].every(r => r.querySelector('.alin-contenido').textContent.startsWith(c[r.dataset.id])); })()`), "cada contenido, con su texto oficial completo y su página");
   { const P = Object.fromEntries(todos.map((c) => [c.id, c.procesos.map((p) => p.texto)]));
     revisa(await js(`(() => { const P = ${JSON.stringify(P)}; return [...document.querySelectorAll('.alin-tabla tbody tr')].every(r => [...r.querySelectorAll('.alin-p')].every(li => { const t = P[r.dataset.id][+li.dataset.n - 1], q = li.querySelector('q').textContent; return q.endsWith('…') ? t.startsWith(q.slice(0, -1)) : q === t; })); })()`), "cada proceso que hoy atiende una pieza lista: su número y el comienzo exacto del texto oficial"); }
-  revisa(await js(`[...document.querySelectorAll('.alin-piezas a')].every(a => a.closest('li').querySelector('.alin-pieza-dato').textContent.includes('se puede probar'))`), "solo lo listo lleva enlace");
+  revisa(await js(`[...document.querySelectorAll('.alin-piezas a')].every(a => a.closest('li').querySelector('.alin-pieza-dato').textContent.match(/^(se puede probar|apoyo)$/))`), "solo lo listo lleva enlace");
   revisa(await js(`[...document.querySelectorAll('.alin-caja')].every(c => c.getBoundingClientRect().right <= innerWidth + .5)`), "la tabla queda dentro de la pantalla (en cel se desliza dentro de su caja)");
   await foto("alineacion-" + nombre);
   await abrir(URL_ + "?grado=3", ancho, alto, dpr, movil);
