@@ -304,6 +304,7 @@ async function revisarPaso0(n, ancho, idp) {
 async function flechaDeLado(ancho, idp) {
   const borde = await T("bordeTubo()"), m = JSON.parse(await evalua(`(async () => { let der = -1e9, izq = 1e9, arr = 1e9, aba = -1e9; const g = document.querySelector(".kit-senal"); for (let k = 0; k < 24; k++) { const r = g.querySelector("path").getBoundingClientRect(); der = Math.max(der, r.right); izq = Math.min(izq, r.left); arr = Math.min(arr, r.top); aba = Math.max(aba, r.bottom); await new Promise((s) => setTimeout(s, 50)); } return JSON.stringify({ izq: Math.round(izq), der: Math.round(der), arr: Math.round(arr), aba: Math.round(aba), giro: g.style.getPropertyValue("--giro") }); })()`));
   anota(`${ancho}: «${idp}»: la flecha entra de lado y no tapa el disco, los números ni las rayas`, m.giro === "-90deg" && m.der <= borde && m.izq >= 0, { ...m, tubo: borde });
+  if (ancho < 500) { const px = await T("pxPorN()"); anota(`${ancho}: «${idp}»: las rayitas de la escala se distinguen (9 px o más cada una, como en la prensa)`, px / 10 >= 9, { px_por_rayita: +(px / 10).toFixed(1) }); }      // con 6.5 no se distinguían el 3 y el 4 (26 dic)
 }
 const TLA = pruebaTlamatini({ evalua, gancho: "__dinamometro", anota, foto: (n) => foto(`${n}.png`) });
 async function guiaCompleta(ancho, alto) {

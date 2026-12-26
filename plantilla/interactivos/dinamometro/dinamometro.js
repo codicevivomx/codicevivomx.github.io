@@ -149,7 +149,7 @@ function poseVista(n) {
   const fija = (t, d, tam, cel) => { const tt = new THREE.Vector3(...t); return { p: tt.clone().addScaledVector(new THREE.Vector3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt }; };
   if (n === "dinamometro") {                         // sin carga: de la tuerca al 0; con carga: el disco de cerca
     if (E.colgado === "nada" && E.jalon_N === 0) return fija([D.x, TUBO_Y + 0.028, D.z], [0, 0.06, 1], 0.06, 0.058);
-    return fija([D.x, limitar(TUBO_Y + IND0 - M_POR_N * (estado().peso_N + E.cero_mm / 20) + 0.004, TUBO_Y - 0.1, TUBO_Y), D.z], [0, 0.04, 1], 0.036, 0.034);   // donde se va a detener
+    return fija([D.x, limitar(TUBO_Y + IND0 - M_POR_N * (estado().peso_N + E.cero_mm / 20) + 0.004, TUBO_Y - 0.1, TUBO_Y), D.z], [0, 0.04, 1], 0.036, 0.018);   // donde se va a detener. En celular, más cerca (era 0.034): a 390 no se distinguían el 3 y el 4, y el paso pide leerlos (26 dic)
   }
   if (n === "balanza") { const c = brazo ? brazo.localToWorld(new THREE.Vector3(0.15, 0.012, 0)) : new THREE.Vector3(B.x, 0.11, B.z); return fija(c.toArray(), [1, 0.42, 0.1], 0.12, 0.112); }   // de lado: las escalas miran a la derecha
   return fija([0, camara.aspect < 1 ? 0.25 : 0.17, 0.02], [0.18, 0.5, 1], 0.24, 0.225);
@@ -1227,6 +1227,7 @@ window.__dinamometro = {
     return { id: guiaActual.id, c, dentro, tocable, libre, flecha, punta: punta && [Math.round(punta.x), Math.round(punta.y)], pieza: [x0, y0, x1, y1].map(Math.round), x: Math.round(p.x), y: Math.round(p.y) };
   },
   // la orilla izquierda del tubo a la altura del disco, en pixeles de la página (0.0133 m: el radio de sus tapas en el modelo; la caja del grupo cuenta también lo que cuelga del gancho)
+  pxPorN() { const c = new THREE.Vector3(), en = (/** @type {number} */ N) => { tubo.localToWorld(c.set(0, IND0 - M_POR_N * N, 0)).project(camara); return -c.y / 2 * renderer.domElement.getBoundingClientRect().height; }; return en(1) - en(0); },      // cuántos pixeles de la página mide 1 N de la escala
   bordeTubo() { const c = indicador.getWorldPosition(new THREE.Vector3()), r = renderer.domElement.getBoundingClientRect(); c.addScaledVector(new THREE.Vector3().setFromMatrixColumn(camara.matrixWorld, 0), -0.0133 * tubo.getWorldScale(new THREE.Vector3()).x).project(camara); return Math.round(r.left + (c.x + 1) / 2 * r.width); },
   listo: () => !!GUIAME, cambio, sonido: sonidoActivo,
   cam: () => camara.position.toArray().map((v) => +v.toFixed(5)),

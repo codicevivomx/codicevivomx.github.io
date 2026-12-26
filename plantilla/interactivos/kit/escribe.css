@@ -1,0 +1,20 @@
+/* Kit · «con mis palabras» (kit/escribe.js). Colores, letra y medidas salen de plantilla/interfaz/. Va arriba, como el texto de los pasos: abajo se
+   sigue viendo el instrumento, y el teclado nunca tapa la pregunta (--arriba y --alto son lo que queda visible, los pone escribe.js). */
+@import url("interfaz.css");
+.cv-escribe{ box-sizing:border-box; position:fixed; inset:auto; top:calc(var(--arriba,0px) + 8px); left:8px; right:8px; width:auto; max-width:calc(520px*var(--e)); max-height:calc(var(--alto,100dvh) - 16px); margin:0 auto; padding:var(--s4); overflow:auto; overscroll-behavior:contain;
+  border:0; border-radius:var(--r-tarjeta); background:var(--hoja); color:var(--tinta); box-shadow:var(--v-sombra); font:450 var(--t-texto)/1.4 Inter,system-ui,sans-serif; }
+.cv-escribe::backdrop{ background:rgb(5 9 16 / .38); }
+.cv-escribe h2{ margin:0 0 var(--s3); font:750 var(--t-titulo)/1.18 Inter,system-ui,sans-serif; letter-spacing:-.018em; text-wrap:balance; outline:0; }
+.cv-escribe h3{ margin:var(--s4) 0 var(--s1); font:700 var(--t-chica)/1.3 Inter,system-ui,sans-serif; color:var(--tinta-2); }
+.cv-escribe p{ margin:0; text-wrap:pretty; }
+.cv-escribe textarea{ box-sizing:border-box; display:block; width:100%; min-height:calc(4.2em + 2*var(--s3)); padding:var(--s3); resize:none; border:1.5px solid var(--borde); border-radius:var(--r-chico); background:var(--hoja); color:var(--tinta); font:inherit; user-select:text; -webkit-user-select:text; }
+.cv-escribe textarea::placeholder{ color:var(--tinta-2); opacity:1; }
+.cv-escribe .cv-escribe-nota{ margin-top:var(--s2); font-size:var(--t-chica); line-height:1.35; color:var(--tinta-2); }
+.cv-escribe .cv-escribe-tuyo{ padding:var(--s3); border-radius:var(--r-chico); background:var(--hoja-2); overflow-wrap:anywhere; }
+.cv-escribe-pie{ display:flex; gap:var(--s2); margin-top:var(--s4); }
+.cv-escribe button{ flex:1; min-height:var(--toque); padding:var(--s2) var(--s4); border:0; border-radius:var(--r-control); background:var(--hoja-2); color:var(--tinta); font:var(--peso) var(--t-texto)/1.2 Inter,system-ui,sans-serif; cursor:pointer; }
+.cv-escribe button.principal{ flex:2; background:var(--acento); color:var(--acento-tinta); }
+.cv-escribe button:disabled{ background:var(--hoja-3); color:var(--tinta-2); cursor:default; }
+.cv-escribe :is(button,textarea):focus-visible{ outline:3px solid var(--foco); outline-offset:2px; }
+/* pantalla ancha: del lado del texto de los pasos, y el instrumento queda libre */
+@media (min-width:900px){ .cv-escribe{ top:50%; left:5vw; right:auto; width:min(38vw,calc(520px*var(--e))); margin:0; padding:var(--s5); transform:translateY(-50%); } }
