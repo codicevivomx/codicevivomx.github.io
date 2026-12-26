@@ -61,6 +61,7 @@ if (modo === "temprano") {
   }
   await acaba();
 }
+await abrir();
 if (modo === "toques") {
   while (!(await js("window.__pagina?.completa&&__pagina.T>10.6"))) await A.w(300);
   const centro = (q) => js(`(()=>{const r=document.querySelector(${JSON.stringify(q)}).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`), Y = () => js("Math.round(scrollY)"), va = async (y) => { await js(`(scrollTo({top:${y},behavior:"instant"}),1)`); await A.w(900); };
