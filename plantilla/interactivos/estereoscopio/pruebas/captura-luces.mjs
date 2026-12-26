@@ -22,8 +22,11 @@ try {
     ok(m.base[3] <= m.pista && m.base[0] >= m.izq && m.base[2] <= m.der, `${n} ${ancho} · la base entera, sin tocar el letrero de abajo (${Math.round(m.pista - m.base[3])} px)`);
     ok(m.pestana <= m.fila, `${n} ${ancho} · la pestaña «Luces» entera (${Math.round(m.fila - m.pestana)} px)`);
     }
-    if (ancho !== 433) continue;
     await A.evalua(`__estereo.irA("oculares")`); await A.w(1500); await A.foto(`oculares-${n}-${ancho}.png`);
+    const o = JSON.parse(await A.evalua("JSON.stringify(__estereo.tubosEnPantalla())"));
+    ok(o.x[0] >= o.orilla[0] && o.x[1] <= o.orilla[1], `${n} ${ancho} · los dos tubos enteros en «Oculares» (${Math.round(o.x[0] - o.orilla[0])} y ${Math.round(o.orilla[1] - o.x[1])} px)`);
+    if (ancho === 360) ok(Math.abs(o.distancia - 0.3215) < 0.002, `${n} 360 · la cámara de «Oculares» no cambió (${o.distancia.toFixed(4)} m)`);
+    if (ancho !== 433) continue;
     await A.evalua(`(() => { const E = __estereo.E; E.ipd = E.ojo_alumno; E.dioptria = 0; for (E.altura = 40; E.altura < 110 && !__estereo.estado().enfocado; E.altura += 0.05); __estereo.abrirOcular(); __estereo.sincronizarControles(); })()`);
     ok(await A.evalua("__estereo.estado().enfocado"), `${n} · por los oculares, enfocado`);
     await A.w(2000); await A.foto(`mirar-${n}-${ancho}.png`);
