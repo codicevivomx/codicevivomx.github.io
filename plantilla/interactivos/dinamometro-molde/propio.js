@@ -107,6 +107,14 @@ export default (/** @type {any} */ P) => {
   /** un punto del brazo de la pesita fina, a tantos gramos; «alto»: arriba o abajo del centro de la regla */
   const enFina = (/** @type {number} */ g, /** @type {number} */ alto) => { const n = N().balanza_jinete_10g, q = n.parent.localToWorld(new THREE.Vector3(0.035 + 0.018 * g, n.position.y + alto, n.position.z)); return px(q); };
 
+  /** @type {any} */ let CERCA = null;
+  /** dónde va el círculo de la aguja, o null si no toca verlo */
+  function lente() {
+    if (TM().vista !== "balanza" || !TM().v.pesitas || TL().viajando) return null;
+    const E = e(), z = TL().hueco(), r = 54 * E, alto = Math.min(...Object.keys(BRAZOS).map((id) => enPesita(id)[1]));
+    return { x: z.x + z.w - r - 6 * E, y: Math.max(z.y + r + 8 * E, alto - 96 * E), r };
+  }
+
   function dibujar() {
     const v = TM().v, E = e(), late = (/** @type {number} */ a) => (quieto() ? 0 : Math.sin(P.pulso / 260) * a), vista = TM().vista, enTubo = ["escala", "colgar", "cerca", "cero"].includes(vista), z0 = TL().hueco(); let h = "";
     if (enTubo) {                                                        // la escala, en grande: los números del modelo no se alcanzan a leer
@@ -144,9 +152,11 @@ export default (/** @type {any} */ P) => {
         for (let g = 0; g <= max; g += de) { const q = en(g); h += `<text x="${f1(q[0])}" y="${f1(q[1] + 50 * E)}" text-anchor="middle" font-size="${f1(16 * E)}" stroke-width="${f1(5 * E)}">${g}</text>`; }
         const a = en(P.E[id]); h += `<path class="meta-sombra" stroke-width="${f1(8 * E)}" d="M${f1(a[0])} ${f1(a[1] + 25 * E)}v${f1(8 * E)}"/><path class="aqui" stroke-width="${f1(4 * E)}" d="M${f1(a[0])} ${f1(a[1] + 25 * E)}v${f1(8 * E)}"/>`;
       }
-      // la aguja, de cerca: en el modelo se mueve menos de un centímetro
-      const R = 46 * E, x = z.x + z.w - R - 6 * E, y = Math.max(z.y + R + 10 * E, Math.min(...ys) - 92 * E), dy = -limita(S.aguja_grados / 1.3, -1, 1) * R * 0.62, bien = Math.abs(S.desequilibrio_g) < 0.25;
-      h += `<circle class="lente${bien ? " bien" : ""}" cx="${f1(x)}" cy="${f1(y)}" r="${f1(R)}" stroke-width="${f1(5 * E)}"/><path class="lente-centro" stroke-width="${f1(3 * E)}" d="M${f1(x + R * 0.2)} ${f1(y)}h${f1(R * 0.55)}M${f1(x + R * 0.42)} ${f1(y - R * 0.55)}h${f1(R * 0.24)}M${f1(x + R * 0.42)} ${f1(y + R * 0.55)}h${f1(R * 0.24)}"/><path class="lente-aguja" stroke-width="${f1(5 * E)}" d="M${f1(x - R * 0.78)} ${f1(y)}L${f1(x + R * 0.12)} ${f1(y + dy)}"/><text x="${f1(x - R - 10 * E)}" y="${f1(y + 6 * E)}" text-anchor="end" font-size="${f1(16 * E)}" stroke-width="${f1(5 * E)}">La aguja, de cerca</text>`;
+      // la aguja, de cerca: en el modelo se mueve menos de un centímetro. Se ve el modelo de verdad (kit/pieza/detalle.js); si no se puede, esta la dibuja
+      const { x, y, r: R } = lente() || { x: 0, y: 0, r: 0 }, real = !!CERCA?.real, dy = -limita(S.aguja_grados / 1.3, -1, 1) * R * 0.62, bien = Math.abs(S.desequilibrio_g) < 0.25;
+      if (R && real) h += `<circle class="lente real" cx="${f1(x)}" cy="${f1(y)}" r="${f1(R)}" stroke-width="${f1(8 * E)}"/><circle class="lente real aro${bien ? " bien" : ""}" cx="${f1(x)}" cy="${f1(y)}" r="${f1(R)}" stroke-width="${f1(4.5 * E)}"/>`;
+      else if (R) h += `<circle class="lente${bien ? " bien" : ""}" cx="${f1(x)}" cy="${f1(y)}" r="${f1(R)}" stroke-width="${f1(5 * E)}"/><path class="lente-centro" stroke-width="${f1(3 * E)}" d="M${f1(x + R * 0.2)} ${f1(y)}h${f1(R * 0.55)}M${f1(x + R * 0.42)} ${f1(y - R * 0.55)}h${f1(R * 0.24)}M${f1(x + R * 0.42)} ${f1(y + R * 0.55)}h${f1(R * 0.24)}"/><path class="lente-aguja" stroke-width="${f1(5 * E)}" d="M${f1(x - R * 0.78)} ${f1(y)}L${f1(x + R * 0.12)} ${f1(y + dy)}"/>`;
+      if (R) h += `<text x="${f1(x - R - 10 * E)}" y="${f1(y + 6 * E)}" text-anchor="end" font-size="${f1(16 * E)}" stroke-width="${f1(5 * E)}">La aguja, de cerca</text>`;
     }
     if (h !== escrito) { escrito = h; svg.innerHTML = h; }
     // la lectura: aparece cuando ya se puede leer, junto al disco; o la suma de las tres pesitas
@@ -165,7 +175,9 @@ export default (/** @type {any} */ P) => {
       const q = px(n.position); return { tapan: [...S], lejos: Math.hypot(q[0] - lleva.f[0], q[1] - lleva.f[1]) }; },
     /** dónde está la escala, para la marca (kit/pieza/marca.js) @param {string} _que @param {number} valor */
     enEscala(que, valor) { const vista = TM().vista; if (que === "leo_g") return vista === "fina" ? { izq: enFina(valor, -0.009), der: enFina(valor, 0.007) } : null; if (!["escala", "colgar", "cerca"].includes(vista)) return null; const y = D.tubo - D.porN * valor; return { izq: TL().px(D.x - D.radio, y, 0), der: TL().px(D.x + D.radio, y, 0) }; },
-    conectar() {                                                         // el gancho de alambre, de la pinza a la argolla: el modelo no lo trae
+    conectar() {
+      CERCA = TL().detalle("aguja", lente);
+      // el gancho de alambre, de la pinza a la argolla: el modelo no lo trae
       const g = new THREE.Group(), m = materialNPR({ name: "gancho_alambre", userData: { cv_tipo: "metal", cv_hex: "C3C4C8", cv_gris: 0.55 } });
       const varilla = new THREE.Mesh(new THREE.CylinderGeometry(0.0011, 0.0011, 0.0112, 10), m), curva = new THREE.Mesh(new THREE.TorusGeometry(0.0035, 0.0011, 8, 20, Math.PI * 1.3), m);
       varilla.position.y = -0.0056; curva.position.y = -0.014; curva.rotation.set(0, Math.PI / 2, Math.PI * 0.85); g.add(varilla, curva); g.position.set(D.x, D.pinza, 0); TL().escena.add(g); for (const o of [varilla, curva]) contorno(o, 0.0006);

@@ -135,6 +135,23 @@
       }
     },
     "sombra": true,
+    "detalles": {
+      "aguja": {
+        "mira": [
+          0.1255,
+          0.108,
+          -0.2422
+        ],
+        "desde": [
+          0.205,
+          0.108,
+          -0.2247
+        ],
+        "radio": 0.0104,
+        "solo": "balanza",
+        "fondo": "#9db6d4"
+      }
+    },
     "oculta": [
       "cilindro_hierro"
     ],

@@ -13,6 +13,7 @@
 //   ve de frente y de lejos, para leer una escala sin paralaje; "pc": { "caja", "hacia" } cambia lo que se ve en pantallas anchas
 // La cámara viaja sola y lo encuadra en el hueco que dejan los textos y los botones: nada tapa nada, en ningún tamaño de pantalla.
 //   "sigue": { "con": "marca_N", "metros": [0, -0.02, 0] }: la caja se corre con ese número (por unidad), para ver de cerca donde quedó la aguja
+//   "detalles": una parte del modelo, de cerca y en un círculo, con el modelo de verdad (kit/pieza/detalle.js)
 // El alumno se acerca más con dos dedos (kit/pieza/lupa.js), en todas las vistas.
 // shortcut: sin girar la mesa; cuando Gato lo pida, crearCamara de kit/camara.js entra aquí y sirve a todas
 import * as THREE from "three";
@@ -22,6 +23,7 @@ import { proteger } from "../aviso-error.js";
 import { crearCalidad } from "../calidad.js";
 import { uSolVista } from "../npr.js";
 import { crearTlahcuilo } from "../tlahcuilo.js";
+import { crearDetalle } from "./detalle.js";
 import { crearLupa } from "./lupa.js";
 
 const NOMBRES = /** @type {Record<string, string>} */ ({ ligera: "Ligera", alta: "Alta", deluxe: "Deluxe" });
@@ -33,7 +35,7 @@ const VIAJE_MS = 750, VIAJE_LARGO_MS = 1150, suave = (/** @type {number} */ k) =
 export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} */ P) => {
   const lienzo = P.$("lienzo"), { camara: CAM = {}, vistas: VISTAS = null, mueve = [], coloca = [], oculta = [], fondo = null } = P.datos.cuerpo;
   let sucio = true, pintado = false, ancho = 0, alto = 0;
-  /** @type {any} */ let TLA = null;
+  /** @type {any} */ let TLA = null; const DETALLES = /** @type {any[]} */ ([]);
   const CAL = crearCalidad({ alCambiar: (/** @type {any} */ _p, /** @type {any} */ Q) => { renderer.setPixelRatio(Q.dpr()); medir(); TLA?.alCambiarCalidad(Q.nivel, Q.historia.at(-1)?.razon || "calidad"); repintar(); } });
   const renderer = new THREE.WebGLRenderer({ antialias: CAL.p.antialias, alpha: true });
   renderer.setPixelRatio(CAL.dpr()); renderer.setClearColor(0x000000, 0);
@@ -102,7 +104,8 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
     camara.aspect = w / h; camara.updateProjectionMatrix(); ponerCamara(); sucio = true;
   }
   // cambiar el tamaño borra el lienzo: se vuelve a pintar ahí mismo, aunque la pieza esté en pausa, para que ningún cuadro salga vacío
-  function repintar() { if (pintado) TLA.dibujar(); }
+  function repintar() { if (pintado) pinta(); }
+  function pinta() { uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse); TLA.dibujar(); for (const x of DETALLES) x.pinta(); }
   function alMedir() { if (lienzo.clientWidth === ancho && lienzo.clientHeight === alto) return; ancho = lienzo.clientWidth; alto = lienzo.clientHeight; medir(); repintar(); }
   lienzo.appendChild(renderer.domElement);
   const deQueNodo = (/** @type {any} */ o) => { for (; o; o = o.parent) if (TLA.nodos[o.name] === o) return o; return null; };      // cada nodo del esqueleto se mueve aparte
@@ -113,6 +116,8 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
     cuerpoDe: deQueNodo, ...(alArmar ? { alArmar } : {}), ...(P.datos.cuerpo.sombra ? { sol: SOL } : {}),
     alCambiar() { marcarNivel(); sucio = true; },
   });
+
+  for (const [id, d] of Object.entries(/** @type {Record<string, any>} */ (P.datos.cuerpo.detalles || {}))) { if (!TLA.nodos[d.solo]) P.problemas.push(`cuerpo.detalles.${id}: el modelo no tiene «${d.solo}»`); DETALLES.push(crearDetalle({ id, d, renderer, escena, TLA, sol: SOL })); }
 
   // lo que se mueve: por nombre del esqueleto, nunca por índice
   for (const c of coloca) { const n = TLA.nodos[c.nodo]; if (!n) { P.problemas.push(`cuerpo.coloca: el modelo no tiene «${c.nodo}»`); continue; } if (c.en) n.position.fromArray(c.en); if (c.gira_y) n.rotation.y = c.gira_y * Math.PI / 180; }
@@ -159,6 +164,8 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
   return {
     nombre: "Tlahcuilo", TLA, CAL, escena, camara, vista: { queToca, enPantalla }, evaluar(/** @type {any} */ s, nuevo = true) { if (nuevo) mover(s); if (VISTAS && (P.motores.Tlamatini?.vista || "") !== nombreVista) mirar(); },
     alPaso() { mirar(); }, alTexto() { if (pose) mirar(); }, pedir() { sucio = true; }, /** va a otra vista: nada que tocar todavía. Si solo se reacomoda, se puede seguir tocando */ get viajando() { return !!viaje?.otra; }, get moviendo() { return !!viaje || !!LUPA?.anima; }, LUPA, get sucio() { return sucio; }, hueco,
+    DETALLES, /** el círculo de cerca de los datos ("detalles"); «donde» dice en qué lugar va @param {string} id @param {() => any} donde */
+    detalle(id, donde) { const x = DETALLES.find((y) => y.id === id) || null; x?.en(donde); return x; },
     /** un punto del mundo, en px de la ventana */
     px(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) { const r = lienzo.getBoundingClientRect(); punto.set(x, y, z).project(camara); return [r.left + (punto.x + 1) / 2 * r.width, r.top + (1 - punto.y) / 2 * r.height]; },
     momento() { sucio = true; },                                       // lo que se ve de un momento (olas, salpicadura) lo dibuja la pieza; aquí solo se pide el cuadro
@@ -167,9 +174,9 @@ export const conTlahcuilo = (manifiesto, { alArmar } = {}) => (/** @type {any} *
       if (TLA.cuadro(t)) { sucio = true; if (!TLA.cambiando) marcarNivel(); }
       if (viaje) { const k = Math.min(1, (performance.now() - viaje.t0) / viaje.ms); pose = k < 1 ? entre(viaje.de, meta, suave(k)) : meta; if (k >= 1) viaje = null; ponerCamara(); sucio = true; }
       LUPA?.cuadro();
+      for (const x of DETALLES) if (x.cambio()) sucio = true;
       if (!sucio) return;
-      sucio = false; uSolVista.value.copy(SOL).transformDirection(camara.matrixWorldInverse);
-      TLA.dibujar(); pintado = true; CAL.cuadro(t);
+      sucio = false; pinta(); pintado = true; CAL.cuadro(t);
     },
   };
 };

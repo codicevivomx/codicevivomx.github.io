@@ -99,9 +99,10 @@ export function crearTinta(renderer, op) {
   }
   return {
     material,
-    /** Dibuja la escena con su tinta en el lienzo del renderer. */
-    dibujar(escena, camara) {
-      renderer.getDrawingBufferSize(tam);
+    /** Dibuja la escena con su tinta en el lienzo del renderer. Con «lado» (px): solo en el cuadro que ya puso quien llama, respetando su recorte. */
+    dibujar(escena, camara, lado = 0) {
+      renderer.getDrawingBufferSize(tam); if (lado) tam.set(lado, lado);
+      material.depthTest = !!lado;
       const t = textura(Math.max(1, tam.x), Math.max(1, tam.y)), u = material.uniforms, antes = renderer.getRenderTarget();
       renderer.setRenderTarget(t); renderer.clear(); renderer.render(escena, camara);
       u.tColor.value = t.texture; u.tProf.value = t.depthTexture; u.uPx.value.set(1 / t.width, 1 / t.height);

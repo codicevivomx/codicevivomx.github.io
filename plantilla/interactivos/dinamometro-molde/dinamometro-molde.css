@@ -12,6 +12,9 @@
 #dibujo .lente-centro { stroke: #0d1015; }
 #dibujo .lente-aguja { stroke: #e2382f; }
 #dibujo .lente.bien { fill: #c9f7e2; }
+#dibujo .lente.real { fill: none; stroke: #0a1220; }
+#dibujo .lente.aro { stroke: #f4f8ff; }
+#dibujo .lente.aro.bien { stroke: #2fd08a; }
 .agarre { position: absolute; left: 0; top: 0; touch-action: none; cursor: grab; border-radius: 24px; }
 .agarre:active { cursor: grabbing; }
 .agarre:focus { outline: none; }

@@ -14,6 +14,10 @@ F pasa primero en la fila de Chrome (la demo, 27 o 28 dic). Fábrica: límite 17
 
 **Subido (25 dic, noche):** la mesa con el corte suavizado y el punto azul está en `integracion/ronda-4`, commit `6ecb3cc1`, aspecto aprobado por Gato. Siguen dinamómetro, prensa y probeta-modelo; están en la fila de Chrome.
 
+**El molde del dinamómetro quedó APROBADO por Gato** (25 dic, noche; lo jugó en su celular: «me mantuvo muy enganchado, más de lo normal… me encantó todo»). Ya es la base de las demás piezas, una por una y enseñándole cada una. Mejora aprobada: el círculo «La aguja, de cerca» enseña el modelo 3D real. Va después de la mesa y las cuatro piezas, junto con el arreglo de reposo; falta enseñarle antes y después a 433. Escrita (`kit/pieza/detalle.js`, `cuerpo.detalles`) y con prueba (`probar-lupa-aguja.mjs`, con `costo`): SIN VER EN CHROME. No se conecta todavía a la probeta ni al termómetro.
+
+**Para Blender, cuando se levante la pausa:** los dos topes metálicos junto a la aguja de la balanza se ven toscos de cerca (lo vio Gato).
+
 **Avance:** la pila de las piezas ya trae la mesa 397944b5 y el kit de límites, SIN la balanza (se apartó en un commit aparte; al llegar el commit bueno de C se revierte ese y se une). Molde: en reposo ya no redibuja el 3D y las señales se calman a los 8 s, sin ver. Letra de 11 px: en ronda-4 ya no sale de 600 px en adelante; el hueco de 521 a 599 px se cerró en el kit (425255fb), sin ver.
 
 **Para después de la mesa y las cuatro piezas:** `conectar/celula-sube-ocular` (`ed93f41b`, falta 433) y `conectar/letra-proyector` (`62028bc0`, sin ver), de B, no chocan; `conectar/mechero-separacion-manos` (`399e6746`, enseñar a Gato antes y después: la mano pasa a 9.8 cm por delante de la flama); `motores/reposo-nitido` (`0eefc638`, de A, visto en el dinamómetro). No unir: `conectar/estereoscopio-tlahcuilo` y el microscopio a 360×640 sin pestañas (esperan a Gato).

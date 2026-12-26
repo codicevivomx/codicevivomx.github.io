@@ -61,6 +61,16 @@ En el `.js`: `conPractica()`, `conMarca()` si hay predicción sobre la escala y 
 **La cámara se acerca a leer.** Una vista puede seguir a un número: `"sigue": { "con": "marca_N", "metros": [0, -0.02, 0] }`. Además, en todas las
 vistas el alumno se acerca con dos dedos, con la rueda o con dos toques.
 
+**Una parte, de cerca.** Para lo que se mueve tan poco que de lejos no se ve (una aguja, la curva del agua, un hilo de termómetro), `cuerpo.detalles` enseña
+en un círculo el modelo de verdad, con una segunda cámara y el mismo lienzo (`kit/pieza/detalle.js`):
+
+```json
+"detalles": { "aguja": { "mira": [0.1255, 0.108, -0.2422], "desde": [0.205, 0.108, -0.2247], "radio": 0.0104, "solo": "balanza" } }
+```
+
+`radio` es cuánto se ve alrededor de ese punto, en metros. La cámara va a la altura de lo que se lee: así no engaña la perspectiva. `propio.js` dice en qué lugar de la
+pantalla va (`TL().detalle("aguja", () => ({ x, y, r }))`) y dibuja el borde y los textos. Si `real` es falso, la pieza pone su dibujo: nunca queda un círculo vacío.
+
 **Lo que puede pasar.** `desvios` son pasos que solo salen si algo pasó; no alargan el camino de los demás. Un paso manda a uno con `"desvia"`
 (mientras se hace) o `"al_salir"`: `[{ "si": "abs(cero_mm) > 1", "ve_a": "quita_aluminio" }]`. El desvío termina con `"ve_a"`: otro desvío, un paso que se
 repite, o `"regresa"`.
