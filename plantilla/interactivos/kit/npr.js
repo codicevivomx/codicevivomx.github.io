@@ -2,6 +2,7 @@
 // bandas con brillo dibujado, luz de borde, contorno de color (casco invertido) y grabados planos. Los materiales del
 // .glb traen extras {cv_tipo, cv_hex, cv_gris} (exportar-microscopio.py).
 import * as THREE from "three";
+import { TINTA_FRIA, pintura } from "./pintura.js";
 
 // Grano pintado (prueba, 9 dic): con usarGrano() los materiales se compilan con GRANO y pintan, como las portadas de
 // Blender (kit/npr.py, rampa_pintada): orilla de pincel en los cambios de tono, manchas suaves y grano de papel en lo
@@ -126,6 +127,7 @@ void main() {
   }
   #endif
   vec3 c;
+  float neutra = step(1.7, uLuz);           // uLuz 1.9: el cuerpo blanco frío (kit/pintura.js) recibe la luz sin amarillo
   #ifdef BANDAS
   int juego = int(MAS.x * 8.0 + 0.5) - 1;
   #else
@@ -161,7 +163,7 @@ void main() {
     #endif
   } else {                          // toon: sombra de color (más azul), luz cálida
     vec3 s = uColor * uSombra;
-    vec3 h = min(uColor * uLuz * vec3(1.03, 1.0, 0.93), vec3(1.0));
+    vec3 h = min(uColor * (uLuz - 0.9 * neutra) * mix(vec3(1.03, 1.0, 0.93), vec3(1.0), neutra), vec3(1.0));
     #ifdef TLA
     if (MAS.z > 0.5) { s = uColor * 0.62; h = min(uColor * 1.05, vec3(1.0)); }   // cv_parejo: el mismo tono en luz y sombra
     #endif
@@ -189,9 +191,9 @@ void main() {
   #endif
   #ifdef TLA
   // sobre lo oscuro la luz de borde cálida es casi toda la luz que hay: el negro de la platina salía café verdoso
-  c = mix(c, min(c * 1.25 + vec3(0.08, 0.05, 0.0) * clamp(dot(uColor, vec3(0.299, 0.587, 0.114)) * 5.0, 0.0, 1.0), vec3(1.0)), borde);
+  c = mix(c, min(c * 1.25 + mix(vec3(0.08, 0.05, 0.0), vec3(0.05, 0.055, 0.07), neutra) * clamp(dot(uColor, vec3(0.299, 0.587, 0.114)) * 5.0, 0.0, 1.0), vec3(1.0)), borde);
   #else
-  c = mix(c, min(c * 1.25 + vec3(0.08, 0.05, 0.0), vec3(1.0)), borde);
+  c = mix(c, min(c * 1.25 + mix(vec3(0.08, 0.05, 0.0), vec3(0.05, 0.055, 0.07), neutra), vec3(1.0)), borde);
   #endif
   // atenuado (modo «Conocer»: todo menos la parte elegida): menos saturación y contraste, sin transparencia
   float gris = dot(c, vec3(0.299, 0.587, 0.114));
@@ -320,11 +322,7 @@ const cache = new Map();
 export const LED_ON = new THREE.Color("#fff3c4"), LED_OFF = new THREE.Color("#c9c2ae");
 export const materiales = { led: null };
 
-function oscuro(hex) {
-  const c = new THREE.Color("#" + hex), h = {};
-  c.getHSL(h, THREE.SRGBColorSpace);
-  return new THREE.Color().setHSL(h.h, Math.min(1, h.s * 0.9 + 0.08), h.l * 0.24, THREE.SRGBColorSpace);
-}
+const oscuro = () => new THREE.Color(TINTA_FRIA);      // un solo contorno para todos los instrumentos (antes, el color de cada pieza oscurecido)
 
 let GRANO = false;
 export function usarGrano(si = true) { GRANO = !!si; }       // antes de crear los materiales (hoy solo el estereoscópico, con ?grano=1)
@@ -353,7 +351,7 @@ const PAPEL = { FFF4D6: 0.35, FFFAEE: 0.25, "2B2D33": 0.6, "4A4D55": 0.5, "1F202
 /** @param {any} m el material del .glb (con sus extras cv_*) · @param {Perfil | null} [perfil] de Tlahcuilo; sin él, como siempre */
 export function materialNPR(m, perfil = null) {
   const x = m.userData || {};
-  const tipo = x.cv_tipo || "toon", hex = x.cv_hex || "888888";
+  const tipo = x.cv_tipo || "toon", P = pintura(m.name, perfil), hex = P?.hex || x.cv_hex || "888888";
   const clave = perfil ? perfil.id + "|" + m.name : m.name;
   if (cache.has(clave)) return cache.get(clave);
   let nuevo;
@@ -384,11 +382,11 @@ export function materialNPR(m, perfil = null) {
       vertexShader: VS, fragmentShader: FS,
       uniforms: {
         uColor: { value: new THREE.Color("#" + hex) }, uSol: uSolVista,
-        uSombra: { value: new THREE.Vector3(...(tipo === "coral" ? [0.78, 0.78, 0.78] : crema ? [0.7, 0.66, 0.74] : negro ? [0.62, 0.64, 0.82] : [0.5, 0.53, 0.72])) },
-        uLuz: { value: negro ? 1.45 : crema ? 1.0 : 1.12 }, uMetal: { value: tipo === "metal" ? 1 : 0 }, uGris: { value: x.cv_gris || 0 },
+        uSombra: { value: new THREE.Vector3(...(P?.sombra ? P.sombra : tipo === "coral" ? [0.78, 0.78, 0.78] : crema ? [0.7, 0.66, 0.74] : negro ? [0.62, 0.64, 0.82] : [0.5, 0.53, 0.72])) },
+        uLuz: { value: P ? 1.9 : negro ? 1.45 : crema ? 1.0 : 1.12 }, uMetal: { value: tipo === "metal" ? 1 : 0 }, uGris: { value: x.cv_gris || 0 },
         // liquido: translúcido mientras la página no lo pase a crearLiquido (liquido.js, que lo recorta al nivel)
         uOpacidad: { value: opacidad }, uAtenuar,
-        ...(grano ? { uPapel: { value: perfil ? (tipo === "toon" || tipo === "coral" ? x.cv_grano ?? 0 : 0) : tipo === "toon" ? PAPEL[hex] ?? 0.2 : 0 } } : {}),
+        ...(grano ? { uPapel: { value: perfil ? (tipo === "toon" || tipo === "coral" ? x.cv_grano ?? 0 : 0) : tipo === "toon" && !P ? PAPEL[hex] ?? 0.2 : 0 } } : {}),
         ...(perfil ? { ...BANDAS, uVela: perfil.vela, uMas: { value: new THREE.Vector4(
           (perfil.bandas && tipo === "metal" ? juegoDeBandas(x.cv_bandas_pos, x.cv_bandas_gris) + 1 : 0) / 8, x.cv_moleteado ? 1 : 0, x.cv_parejo ? 1 : 0, Math.min(1, (x.cv_temblor ?? 0.09) / 0.25)) } } : {}),
       },
@@ -430,7 +428,7 @@ export function soltarPerfil(id) {
 export function contorno(malla, grosor, material = null) {
   const hull = new THREE.Mesh(malla.geometry, material || new THREE.ShaderMaterial({
     vertexShader: VS_CONTORNO, fragmentShader: FS_CONTORNO, side: THREE.BackSide,
-    uniforms: { uGrosor: { value: grosor }, uColor: { value: oscuro(malla.material.userData.hex) } },
+    uniforms: { uGrosor: { value: grosor }, uColor: { value: oscuro() } },
   }));
   hull.raycast = () => {};
   if (!material) hull.userData.cvContorno = true;      // kit/calidad.js: en calidad ligera las piezas chicas van sin contorno (los realces no)

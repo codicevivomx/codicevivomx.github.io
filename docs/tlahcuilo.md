@@ -166,7 +166,7 @@ Arranca la semana del 4 de enero (decisión de Gato): la semana 4 cierra el 29 d
 
 ## 10. Decisiones de Gato (20 dic)
 
-1. **Tinta del contorno**: el sepia del códice, `--tinta` #3A2716. No negra.
+1. **Tinta del contorno** (Gato, 25 dic; reemplaza al sepia #3A2716 del 20 dic): gris azulado muy oscuro, #1B2433. No negra. Se cambia en `kit/pintura.js`.
 2. **Tope de deluxe**: 250 000 triángulos (dos pasadas, solo en los aparatos que lo aguantan). Se confirma midiendo en
    el cel de Gato.
 3. **Alcance del piloto**: 2 unidades por tema, las tres piezas en deluxe:
