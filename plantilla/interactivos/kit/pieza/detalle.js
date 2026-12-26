@@ -50,13 +50,15 @@ export function crearDetalle({ id, d, renderer, escena, TLA, sol }) {
     pinta() {
       if (!z || falla) return;
       if (renderer.getContext().isContextLost()) { revisado = ""; return; }
-      const H = renderer.domElement.clientHeight, auto = renderer.autoClear, alfa = renderer.getClearAlpha(), habia = renderer.getScissorTest(), destino = renderer.getRenderTarget(), lado = 2 * z.r; let regresa = () => {};
+      const H = renderer.domElement.clientHeight, auto = renderer.autoClear, alfa = renderer.getClearAlpha(), habia = renderer.getScissorTest(), destino = renderer.getRenderTarget(), k = renderer.getPixelRatio(); let regresa = () => {};
+      // el recorte, en puntos enteros de la pantalla: three redondea al ponerlo y corta hacia abajo al regresar de la tinta de deluxe; con fracciones quedaba una raya clara debajo del círculo
+      const entero = (/** @type {number} */ v) => (Math.round(v * k) + 0.01) / k, x0 = entero(z.x - z.r), y0 = entero(H - z.y - z.r), lado = entero(2 * z.r);
       renderer.getViewport(vista); renderer.getScissor(corte); renderer.getClearColor(color); solAntes.copy(uSolVista.value);
       try {
-        renderer.setViewport(z.x - z.r, H - z.y - z.r, lado, lado); renderer.setScissor(z.x - z.r, H - z.y - z.r, lado, lado); renderer.setScissorTest(true);
+        renderer.setViewport(x0, y0, lado, lado); renderer.setScissor(x0, y0, lado, lado); renderer.setScissorTest(true);
         renderer.autoClear = false; renderer.setClearColor(fondo, 1); renderer.render(mascara, plana);
         regresa = aisla(); uSolVista.value.copy(sol).transformDirection(cam.matrixWorldInverse);
-        TLA.pintarZona(cam, Math.max(1, Math.round(lado * renderer.getPixelRatio())));
+        TLA.pintarZona(cam, Math.max(1, Math.round(lado * k)));
         if (revisado !== TLA.nivel) { if (hayAlgo()) revisado = TLA.nivel; else throw new Error(`el detalle «${id}» salió vacío`); }
       } catch (err) { falla = true; reportar(err, "dibujar de cerca"); } finally {
         regresa(); renderer.setRenderTarget(destino); renderer.autoClear = auto; renderer.setClearColor(color, alfa); renderer.setViewport(vista); renderer.setScissor(corte); renderer.setScissorTest(habia); uSolVista.value.copy(solAntes);
