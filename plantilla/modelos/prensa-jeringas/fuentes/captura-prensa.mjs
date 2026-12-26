@@ -289,6 +289,8 @@ async function revisarPaso(n, ancho, idp) {
   for (let k = 0; k < 40 && (await T("viajando()")); k++) await w(100);
   const vis = conFlecha ? await T("aLaVista()") : null;
   const aLaVista = !vis || (vis.dentro && vis.tocable && vis.libre && vis.flecha === true);
+  const pide = { trapo: "Trapo", pesa: "Pesa 100 g", pesa2: "Pesa 100 g", cambiar: "50 mL", colgar: "Aluminio" }[idp];   // el nombre de lo que el paso pide usar siempre se ve
+  if (pide) { const n = await evalua(`[...document.querySelectorAll('#rotulos .rotulo')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.textContent)`); anota(`${ancho}: «${idp}» — se ve el nombre «${pide}»`, n.includes(pide), { n }); }
   const mal = await encimados();
   const ok = mal.length === 0 && ok0 && g.id === idp && !v.cortado && (!conFlecha || (v.flecha && !v.tapa && v.dentro)) && v.campo !== false && aLaVista;
   anota(`${ancho}: paso ${n} «${idp}» — ${conFlecha ? "la pieza a la vista y la flecha sobre ella" : "sin pieza que señalar"}, texto completo${v.campo != null ? ", campo a la vista" : ""}`, ok, ok ? {} : { ...v, g, vis, mal });
@@ -418,7 +420,7 @@ if (va("conocer")) {
 
 // ---------------------------------------------------------------- Ponte a prueba y retos
 // nada tapa nada: el aviso, el reloj del reto, los nombres, la lupa y las tarjetas
-function encimados() { return evalua(`(() => { const r = (e) => e && !e.closest("[hidden]") && getComputedStyle(e).display !== "none" ? e.getBoundingClientRect() : null;
+function encimados() { return evalua(`(() => { const r = (e) => e && !e.closest("[hidden]") && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" ? e.getBoundingClientRect() : null;
   const c = [["aviso", "#aviso"], ["reloj", "#reto-reloj"], ["campo", "#reto-campo"], ["paso", "#pasos"], ["lupa", "#lupa"], ["alternativos", "#alternativos"]].flatMap(([n, s]) => { const q = r(document.querySelector(s)); return q && q.width ? [[n, q]] : []; });
   document.querySelectorAll(".rotulo").forEach((e) => { const q = r(e); if (q && q.width) c.push(["«" + e.textContent + "»", q]); });
   const mal = [];

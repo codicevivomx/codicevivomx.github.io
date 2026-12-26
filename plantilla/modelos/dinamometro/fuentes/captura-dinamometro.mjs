@@ -409,7 +409,7 @@ if (va("conocer")) {
 
 // ---------------------------------------------------------------- Ponte a prueba, los dos retos y la evidencia
 // nada tapa nada: el aviso, el reloj del reto, los nombres, la lupa y las tarjetas
-function encimados() { return evalua(`(() => { const r = (e) => e && !e.closest("[hidden]") && getComputedStyle(e).display !== "none" ? e.getBoundingClientRect() : null;
+function encimados() { return evalua(`(() => { const r = (e) => e && !e.closest("[hidden]") && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" ? e.getBoundingClientRect() : null;
   const c = [["aviso", "#aviso"], ["reloj", "#reto-reloj"], ["campo", "#reto-campo"], ["paso", "#pasos"], ["lupa", "#lupa"]].flatMap(([n, s]) => { const q = r(document.querySelector(s)); return q && q.width ? [[n, q]] : []; });
   document.querySelectorAll(".rotulo").forEach((e) => { const q = r(e); if (q && q.width) c.push(["«" + e.textContent + "»", q]); });
   const mal = [];

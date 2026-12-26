@@ -1515,10 +1515,13 @@ function prepararRotulos() {
 function colocarRotulos() {
   const r = renderer.domElement.getBoundingClientRect(), b = $("escena").getBoundingClientRect();
   const ver = !REC.activo && (vistaNormal === "completa" || vistaNormal === "repuestos" || vistaNormal === "trapo" || vistaNormal === "arquimedes") && !orbitado;
+  // de cerca los nombres no salen, menos el de lo que el paso pide usar: el que está en lo que señala la flecha (Gato, 25 dic; «Pesa 100 g» faltaba)
+  const paso = !ver && !REC.activo && SENAL && !SENAL.el.hidden && !SENAL.en2D() ? SENAL.el.__caja : null;
   for (const x of ROTULOS) {
-    const p = ver ? x.f() : null, q = p?.project(camara);
+    const p = ver || paso ? x.f() : null, q = p?.project(camara);
     let dentro = q && q.z < 1 && Math.abs(q.x) < 1.02 && Math.abs(q.y) < 1.02;
     if (dentro) { x.x = r.left - b.left + (q.x + 1) / 2 * r.width; x.y = r.top - b.top + (1 - q.y) / 2 * r.height; if (innerWidth < innerHeight && x.y > b.height - 92) dentro = false; }   // no sobre los botones de abajo; en PC van a un lado y con esto faltaban cuatro nombres (25 dic)
+    if (dentro && paso) { const X = x.x + b.left, Y = x.y + b.top; dentro = X > paso.left - 16 && X < paso.right + 16 && Y > paso.top - 16 && Y < paso.bottom + 16; }
     x.el.hidden = !dentro;
   }
   // 11 dic (Gato): los rótulos se encimaban («Pesa 100 g» bajo «10 mL») y se cortaban en la orilla. Se acomodan de arriba
