@@ -472,6 +472,8 @@ if (va("lectura")) {
   anota("la lectura de cerca no tiene botones sueltos: − / +, perillas y «Pesas a cero» en «Controles alternativos»", await evalua("!!document.querySelector('#alternativos .b-pasos') && !!document.querySelector('#alternativos #consola') && !!document.querySelector('#alternativos #o-limpiar') && !document.getElementById('alternativos').open"));
   await evalua("document.getElementById('alternativos').open = true"); await w(300);
   await foto("cel-lectura-alternativos.png");
+  anota("controles alternativos: «Pesas a cero» y «Pasar el paño» caben enteros en el panel", await evalua("(() => { const p = document.querySelector('#alternativos .mandos').getBoundingClientRect(); return ['o-limpiar', 'o-pano'].every((i) => { const b = document.getElementById(i).getBoundingClientRect(); return b.height > 0 && b.top >= p.top && b.bottom <= p.bottom; }); })()"));
+  anota("controles alternativos: la pesa de 10 g se lee en décimas, como la balanza", await evalua("/^\\d+\\.\\d g$/.test(document.querySelector('#consola .perilla-valor').textContent.trim())"));
   async function perilla(c, dy, campo) {
     const q = JSON.parse(await evalua(`JSON.stringify((() => { const r = document.querySelector('#consola [data-control="${c}"] svg').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })())`));
     const antes = await E(campo);

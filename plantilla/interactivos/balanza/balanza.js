@@ -1178,7 +1178,7 @@ function crearConsola() {
   document.querySelectorAll(".b-paso button").forEach((b) => b.addEventListener("click", () => pasoPesa(b.parentElement.dataset.control, +b.dataset.d)));
 }
 function sincronizarPerillas() {
-  girarPerilla(perillas.mover_10, E.jinete_10 * 72, `${E.jinete_10.toFixed(2)} g`, `Pesa de 10 gramos en ${E.jinete_10.toFixed(2)}`);
+  girarPerilla(perillas.mover_10, E.jinete_10 * 72, `${E.jinete_10.toFixed(1)} g`, `Pesa de 10 gramos en ${E.jinete_10.toFixed(1)}`);
   girarPerilla(perillas.girar_cero, E.cero / 1.5 * 135, E.cero === 0 ? "centrada" : `${E.cero > 0 ? "+" : "−"}${(Math.abs(E.cero) / G_POR_VUELTA).toFixed(1)} vueltas`, `Perilla de cero a ${(E.cero / G_POR_VUELTA).toFixed(1)} vueltas del centro`);
   $("v-500").textContent = String(E.jinete_500); $("v-100").textContent = String(E.jinete_100);
 }
