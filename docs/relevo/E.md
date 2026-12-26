@@ -8,7 +8,7 @@ Lista, de arriba abajo, sin esperar permiso entre pasos. Detalle en `amoxtli-reu
 
 | Paso | Rama | Estado |
 |---|---|---|
-| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **Lista para que Gato la pruebe** (24 dic, 18:05). No aprobada |
+| 1. Probeta modelo, completa y con los seis motores | `piezas/probeta-modelo` | **Aprobada con detalles por Gato** (24 dic; docs/aprobadas-por-gato.json). El pico, la pirita y el fondo ya se corrigieron (840b218d, 084491cf, 6b5e1a76); falta que él vea cómo quedaron. Sustituye a la vieja en el catálogo (Gato, 25 dic); la vieja no se borra |
 | 2. Conectar termómetro | `conectar/termometro`, desde la «base lista» de D (`dc9964d8`) | Sin empezar. No se cambia su aspecto |
 | 3. Conectar pH | `conectar/ph`, igual | Sin empezar |
 
