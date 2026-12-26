@@ -22,13 +22,17 @@
   var aqui = /** @type {HTMLScriptElement} */ (document.currentScript);
   function ritmo() {
     var real = window.requestAnimationFrame, cancela = window.cancelAnimationFrame; if (!real) return;
-    var CUADRO = 1000 / 60, ENSAYO = 40, cola = /** @type {any[]} */ ([]), corren = /** @type {any[]} */ ([]), n = 0, vuelta = 0, turno = 0, antes = 0, toca = 0, corto = 0, ve = true, avisado = true, soltada = false;
+    var CUADRO = 1000 / 60, ENSAYO = 40, cola = /** @type {any[]} */ ([]), primero = /** @type {any[]} */ ([]), corren = /** @type {any[]} */ ([]), n = 0, vuelta = 0, turno = 0, antes = 0, toca = 0, corto = 0, ve = true, avisado = true, soltada = false;
     var ventanas = /** @type {any[]} */ ([]), miras = /** @type {any[]} */ ([]), tarjetas = /** @type {any[]} */ ([]), w = /** @type {Window} */ (window);
     /** t: la hora de este cuadro · pantalla: ms entre cuadros que da la pantalla · tope: se está saltando cuadros · cuenta: cuadros entregados */
-    var R = window.__ritmo = { t: 0, pantalla: 0, tope: false, cuenta: 0, get seVe() { return ve; }, adorno: function (/** @type {any} */ f) { return pide(f, R.t || performance.now()); } };
+    var R = window.__ritmo = { t: 0, pantalla: 0, tope: false, cuenta: 0, get seVe() { return ve; }, adorno: function (/** @type {any} */ f) { return pide(f, R.t || performance.now()); },
+      // «antes(f)»: al empezar el próximo cuadro, antes que todos. Lo que borra un lienzo (cambiarle el tamaño) va aquí: quien dibuja lo pinta en ese mismo cuadro
+      antes: function (/** @type {any} */ f) { primero.push(f); sigue(); } };
 
     function entrega(/** @type {number} */ t) {
-      R.t = t; R.cuenta++; corren = cola; cola = [];
+      R.t = t; R.cuenta++;
+      var p = primero; primero = []; for (var k = 0; k < p.length; k++) try { p[k](t); } catch (e) { truena(e); }
+      corren = cola; cola = [];
       for (var i = 0; i < corren.length; i++) {
         var c = corren[i]; if (!c.f) continue;
         if (c.desde && t - c.desde < 2 * CUADRO - 3) { cola.push(c); continue; }          // adorno: uno sí y uno no
@@ -47,7 +51,7 @@
       entrega(t); sigue();
     }
     function sigue() {
-      if (!cola.length) return;
+      if (!cola.length && !primero.length) return;
       if (ve) { if (!vuelta) vuelta = real.call(window, late); }
       else if (!turno) { if (ENSAYO > 0) { ENSAYO--; turno = setTimeout(ensaya, 250); } else avisa(false); }
     }
