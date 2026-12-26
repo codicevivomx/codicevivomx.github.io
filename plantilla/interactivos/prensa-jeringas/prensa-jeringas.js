@@ -1523,16 +1523,14 @@ function colocarRotulos() {
   }
   // 11 dic (Gato): los rótulos se encimaban («Pesa 100 g» bajo «10 mL») y se cortaban en la orilla. Se acomodan de arriba
   // abajo: cada uno se queda dentro del lienzo y baja lo necesario para no tapar a los ya puestos
-  const puestos = [], bajo = ($("reto-campo").hidden || innerWidth >= 600 ? $("b-guia") : $("reto-campo")).getBoundingClientRect(), tope = innerWidth < 600 && bajo.height ? bajo.top - b.top - 4 : b.height, alt = $("alternativos").getBoundingClientRect();
-  const av = $("aviso").hidden ? null : $("aviso").getBoundingClientRect(), cubre = (cx, y, w, h) => !!av && cx + w / 2 > av.left - b.left && cx - w / 2 < av.right - b.left && y + h > av.top - b.top && y < av.bottom - b.top;   // un nombre cortado por el aviso se lee mal: mejor escondido mientras dura
+  const puestos = [];
   for (const x of ROTULOS.filter((k) => !k.el.hidden).sort((p, q) => p.y - q.y)) {
     const w = x.el.offsetWidth || 60, h = x.el.offsetHeight || 18;
     let cx = limitar(x.der ? x.x + w / 2 + 6 : x.x, w / 2 + 4, b.width - w / 2 - 4), y = x.der ? x.y - h / 2 - 2 : x.y;
     for (let k = 0; k < 6; k++) { const choca = puestos.find((p) => Math.abs(p.cx - cx) < (p.w + w) / 2 + 3 && y < p.y + p.h + 2 && y + h > p.y - 2); if (!choca) break; y = choca.y + choca.h + 3; }
     puestos.push({ cx, y, w, h });
     x.el.style.left = `${cx}px`; x.el.style.top = `${y}px`;
-    // nunca sobre los botones, la tarjeta del reto ni «Controles alternativos»
-    if (y + h > tope || cubre(cx, y, w, h) || (alt.height && cx + w / 2 > alt.left - b.left - 2 && cx - w / 2 < alt.right - b.left + 2 && y + h > alt.top - b.top - 2 && y < alt.bottom - b.top + 2)) x.el.hidden = true;
+    // si cae sobre un botón, la tarjeta del reto, el aviso o «Controles alternativos», kit/rotulos-auto.js lo mueve; se esconde solo si no hay lugar (Gato, 25 dic)
   }
 }
 
