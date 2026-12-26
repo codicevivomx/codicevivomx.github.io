@@ -39,6 +39,20 @@
 - **A las 20:01, D no había subido el dinamómetro unido** (`integracion/ronda-4` en `592ab1d7`).
 - **Pasos 5 y 15, qué revisar:** que los números se lean a 390 en ligera y que la flecha no tape la escala. **La flecha de lado, aprobada:** cuando D suba el dinamómetro unido, en `dinamometro.js:1039` pasar `{ lado: "izquierda" }` a `SENAL.apuntar` solo si `senal` es `leer_dinamometro`, y ajustar la prueba de la guía, que hoy pide la punta encima del disco. Un turno corto, después de F: pasos 5 y 15 a 360, 390 y 1366, antes y después, con números, rayas y disco sin tapar. **Solo el dinamómetro:** la prensa (pasos 29 y 32) no entró en esta aprobación.
 
+## Práctica elegida (Gato, 25 dic, noche; tal cual)
+> G: Gato elige «La sal que ya no se ve». No la construyas hasta que D una el molde con sus dos cambios. Mientras tanto, sin Chrome:
+> 1. Busca la fuente de que la masa se conserva al disolver, y comprueba las cantidades: 8 g de sal en 50 mL.
+> 2. Di «cucharadita», no «cucharada»: una cucharada lleva mucha más sal. Pon los gramos como dato y verifica cuánto cabe.
+> 3. El agitador: si se queda en el vaso, la balanza también lo pesa. Decide si cuenta desde el principio o si se saca, y qué pasa con las gotas que se lleva. Que sea físicamente cierto.
+> 4. No digas la respuesta antes. Al terminar, el alumno explica con sus palabras por qué la aguja no regresó.
+> 5. Pásale a D la lista de lo que debe subir al kit: llevar cosas a su lugar, equilibrar la balanza, echar y revolver. Acuerda con C lo de revolver, porque Separación ya lo resolvió.
+>
+> Es la prueba de la fábrica: apunta cuánto tardas, cuántas líneas propias escribes y qué le faltó al molde. No agregues nada más.
+
+- **Hecho sin construir:** fuentes, cantidades, agitador y regla de no decir la respuesta, en `docs/propuestas/practica-con-el-molde.md`. Cuentas: `D:\respaldo-amoxtli-G\taller\sal\cuentas.mjs` (node, importa la mesa de Separación sin tocarla).
+- **Espera a Gato:** si se equilibra antes de revolver (recomendado) o después.
+- **Espera a D:** el molde unido con sus dos cambios.
+
 ## Molde aprobado (Gato, 25 dic, 20:22; tal cual)
 > G: Gato aprobó el molde del dinamómetro (25 dic, 20:22). Todavía no empieces la práctica nueva. Espera a que D lo una con dos cambios: que no dibuje en reposo y el círculo con la aguja real. Mientras tanto, sin construir, propón en media hoja qué práctica harías para probar el molde. Tiene que servir a lo de febrero: célula, probeta, separación, Templo Mayor o cuaderno. Di qué usarías tal cual y qué crees que le falta al molde. Gato elige.
 
