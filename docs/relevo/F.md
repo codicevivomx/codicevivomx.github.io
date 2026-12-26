@@ -272,3 +272,13 @@ Orden: B (a pincel) una sola vuelta más; mandar las tres texturas lado a lado y
 - **No se cumple todavía:** «Volver» de la flama a la izquierda (espera a D y C).
 - **Sin probar:** celular real, Safari, sonido oído, 10 minutos de memoria (los mide D), `HZ=144` completo (4 medidas no llegaron a 144).
 - **Siguiente:** lo que Gato encuentre al jugarla. Después, «Volver» de la flama y el pedestal con el dibujo definitivo.
+
+## 25 dic 2026, 22:05: predecir desde la primera pantalla y clips nítidos
+
+- **Vigente en `diseno/muestra`: `66e8f625`.** Punto 1 escrito y **sin ver en Chrome** (`c17cdb3b`). Punto 2 preparado: el grabador ya saca el tamaño nítido, pero **los 14 clips de la página siguen siendo los de antes**.
+- **Punto 1:** la liga y su flecha aparecen en «Una pregunta»; al bajar se conserva lo que el alumno puso. La comprobación nueva está en `muestra/pruebas/probar-dedo.mjs`, sin correr.
+- **Punto 2, lo medido:** los clips son de 540×1080 y 1280×720. En un celular de 1220 puntos de ancho se estiran 2.26 veces; por eso se ven borrosos. Se regraban en 960×1920 y 1920×1080 (1.27 veces). Misma toma, mismo encuadre: `laboratorio/tomas/recetas.json`.
+- **Fila de Chrome (orden de Gato, 25 dic 22:00):** D primero, luego lo que D necesite, luego G; F graba cuando la fila esté libre, en turnos de menos de 7 minutos. Un vigilante espera a que nadie corra ni espere.
+- **Siguiente:** 1) grabar; 2) codificar cuidando el peso y comparar con los de antes; 3) dedo a 433 y 360; 4) fotos a 360, 433, 1366 y 1920; 5) recorrido y medida con el procesador frenado; 6) video. Cada uno en su turno corto.
+- **Reglas propuestas en `docs/interfaz.md`** (rama `diseno/muestra`), por aprobar: si parece que se toca, se toca; la predicción va con la pregunta; nada se estira más de 1.3 veces.
+- **En pausa:** los bordes de `laboratorio/orillas.js`. No se empezó.
