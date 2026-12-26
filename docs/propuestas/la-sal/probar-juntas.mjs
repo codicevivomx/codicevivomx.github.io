@@ -1,0 +1,31 @@
+// probar-juntas.mjs — mis manos, Ollin de verdad y la sal de C (kit/sal.js), de la cucharadita a que ya no se ve. Sin Chrome:
+// node probar-juntas.mjs <carpeta del kit con sal.js>. Lo que se dibuja no brinca, no aparece solo y termina en cero.
+import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
+import { crearRevolver, crearEchar } from "./manos.js";
+const K = process.argv[2]; registerHooks({ resolve: (s, c, sigue) => sigue(s === "three" ? new URL("../microscopio-demo/vendor/three.module.min.js", K).href : s, c) }); const lee = (/** @type {string} */ f) => JSON.parse(readFileSync(new URL(K + "ollin/datos/" + f), "utf8"));
+const [{ crearMundo }, { termico }, { materia }, { mecanica }, { crearGranosEnAgua, granosQueCaen, SAL }] = await Promise.all(["ollin/nucleo.js", "ollin/termico.js", "ollin/materia.js", "ollin/mecanica.js", "sal.js"].map((f) => import(K + f)));
+let mal = 0; const ok = (/** @type {any} */ c, /** @type {string} */ q) => { console.log(c ? "  ok " : "  MAL", q); if (!c) mal++; }, MS = 1000 / 60, mm = (/** @type {number} */ x) => (x * 1000).toFixed(1) + " mm";
+const D = { material: "madera", masa_g: 5000, area_aire_cm2: 2000, capacidad_mL: 5000, area_superficie_cm2: 1, area_mojada_cm2: 100 };
+for (const nivel of ["ligera", "alta", "deluxe"]) {
+  const M = crearMundo({ modulos: [termico, materia, mecanica], calibracion: { ...lee("calibracion.json"), ...lee("calibracion-materia.json"), ...lee("calibracion-mecanica.json"), "termico.k_e_kg_s_m2_Pa": 4e-9 }, semilla: 1 });
+  for (const id of ["mesa", "frasco", "cuchara", "aire"]) M.objeto(id, D);
+  M.objeto("vaso", { material: "borosilicato", masa_g: 97.4, area_aire_cm2: 200, capacidad_mL: 250, area_superficie_cm2: 34, area_mojada_cm2: 80, radio_interior_mm: 33, alto_mm: 90, derrama_en: "mesa" });
+  M.poner("vaso", { agua_g: 50 }); M.poner("frasco", { solido_g: { sal: 50 } }); M.darPasos(4);
+  const quedan = () => M.ver("vaso").solido_g?.sal || 0, agua = 50e-6 / (Math.PI * 0.033 ** 2), S = crearGranosEnAgua({ nivel, radio: 0.033, agua, gramos: 8 }), H = crearEchar({ mundo: M, vaso: "vaso" }), R = crearRevolver({ mundo: M, vaso: "vaso", queda: quedan });
+  const caen = new Float32Array(400 * 4), vale = 1 / SAL.por_gramo[nivel]; let antes = S.datos.slice(), brinco = 0, sacudio = 0, r0 = 0, fuera = 0, maxCaen = 0, costo = 0, cuadros = 0;
+  const cuadro = () => {
+    M.cuadro(MS); const t = performance.now(); S.paso(MS, { echados: H.cayeron, quedan: Math.min(quedan(), H.cayeron), giro: R.giro }); costo += performance.now() - t; cuadros++;
+    for (let i = 0; i < S.cuantos * 4; i += 4) { const d = S.datos; if (antes[i + 3] > 0 && d[i + 3] > 0) brinco = Math.max(brinco, Math.hypot(d[i] - antes[i], d[i + 1] - antes[i + 1], d[i + 2] - antes[i + 2])); if (Math.hypot(d[i], d[i + 2]) > 0.033 || d[i + 1] > agua || d[i + 1] < 0 || !Number.isFinite(d[i])) fuera++; }
+    sacudio = Math.max(sacudio, Math.abs(S.monton.radio - r0)); r0 = S.monton.radio; antes = S.datos.slice();
+  };
+  for (let c = 0; c < 2; c++) { H.llena("frasco"); while (H.trae > 0 || H.enElAire > 0) { H.paso(MS, { grados: 60, sobre: true }); maxCaen = Math.max(maxCaen, granosQueCaen(H.vuelo, { x: 0, y: 0.1, z: 0 }, S.monton.cima || 0, caen, { vale })); cuadro(); } }
+  const lleno = S.cuantos, alto = S.monton.cima, rad = S.monton.radio, bE = brinco, sE = sacudio; brinco = sacudio = 0;
+  let a = 0, ms = 0; R.toma(0.6, 0); while (quedan() > 0.001 && ms < 90000) { a += 9 * MS / 1000; R.mueve(Math.cos(a) * 0.6, Math.sin(a) * 0.6); R.paso(MS); cuadro(); ms += MS; } const seg = ms / 1000; R.suelta(); for (let i = 0; i < 240; i++) { R.paso(MS); cuadro(); }
+  let quedaDibujado = 0; for (let i = 3; i < S.datos.length; i += 4) if (S.datos[i] > 0) quedaDibujado = Math.max(quedaDibujado, S.datos[i]);
+  console.log(nivel); ok(lleno === Math.min(SAL.tope[nivel], Math.round(8 * SAL.por_gramo[nivel])), `8 g son ${lleno} granos; caen a la vez hasta ${maxCaen}`); ok(maxCaen > 3 && maxCaen < 400, "los que caen caben en su lista");
+  ok(alto < agua, `el montón de 8 g queda bajo el agua: mide ${mm(alto)} y el agua ${mm(agua)}; llega a ${mm(rad)} del centro`); ok(!fuera, "ningún grano sale del agua ni del vaso");
+  ok(bE < 0.003, "al echar, ningún grano brinca: a lo más " + mm(bE) + " por cuadro"); ok(brinco < 0.008, "al revolver tampoco: " + mm(brinco)); ok(sE < 0.004 && sacudio < 0.004, `el bulto crece y se vacía parejo: ${mm(sE)} y ${mm(sacudio)} por cuadro`);
+  ok(quedan() <= 0.001 && quedaDibujado < 0.00012, `a los ${seg.toFixed(1)} s de revolver ya no se ve: el grano más grande mide ${(quedaDibujado * 1000).toFixed(3)} mm`); ok(costo / cuadros < 2, `${(costo / cuadros).toFixed(2)} ms de cálculo por cuadro en esta PC`);
+}
+console.log(mal ? `${mal} MAL` : "TODO BIEN"); process.exit(mal ? 1 : 0);

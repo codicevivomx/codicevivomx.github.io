@@ -24,12 +24,12 @@
 |---|---|---|---|
 | Flecha de lado, dinamómetro | `arreglo/dinamometro-flecha` · `flecha` | `c3457798` | D ya la unió (`469a23fb`). Vista a 360, 390 y 1366, en ligera |
 | Flecha de lado, prensa | `arreglo/prensa-leer-360` · `prensa-360` | `6b7df9b1` | D ya la unió (`c10972d7`). Vista a 360 y 433 en 29 y 32; el 34 lo prueba D |
-| «Controles alternativos» | la misma | `986d1f6b` | Subido y avisado a D. Visto a 360 y 433 en 29 y 32, 12 de 12. Sin ver: el 34 y el botón abierto |
+| «Controles alternativos» | la misma | `986d1f6b` | D ya lo unió (`9dbf83ca`) y vio también el 34 a 360. Visto a 360 y 433 en 29 y 32, 12 de 12. Sin ver: el botón abierto |
 | Números del dinamómetro en celular (lo avisó D) | `arreglo/dinamometro-flecha` · `flecha` | sin commit | Vista más cerca (0.034 a 0.021) y su medida en `SOLO=flecha`. Falta verla en Chrome y el sí de Gato |
 | Presentación | `prueba/molde-presentacion` · `presenta` | `a47a244c`, sin subir | Vista a 433 en alta. Ya lleva `b6c25b66` de D. Falta ver 360 con el nombre en un renglón, 1366 y 1920 |
 
 - **Sin ver en ninguna:** celular real, movimiento y sonido.
-- **Con C, acordado:** una sola sal, la de su `kit/sal.js`, que se lleva mi `granos.js`. Los nombres de sus funciones están en `docs/propuestas/practica-con-el-molde.md`. Me pasa rama y commit cuando la forma funcione.
+- **Con C, acordado:** una sola sal, la de su `kit/sal.js`, que se lleva mi `granos.js`. Los nombres de sus funciones están en `docs/propuestas/practica-con-el-molde.md`. Ya funciona en node: rama `conectar/sal`, `fc5b7af7`. Con mis manos y Ollin da todo bien (`probar-juntas.mjs`). Le pedí la forma de la sal dentro de la cucharadita. Sin ver en Chrome.
 
 ## La fábrica, mucho antes (Gato, 25 dic, ~22:00; tal cual). Manda sobre las fechas de abajo
 > Para todos. Gato quiere la fábrica mucho antes. Metas: abierta el 31 dic (margen al 3 ene) y probada el 6 ene. Esto cambia el orden de la fila de Chrome, no la calidad.

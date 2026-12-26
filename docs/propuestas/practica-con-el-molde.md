@@ -119,11 +119,11 @@ Todo sale de `kit/sal.js`, que hace C para el 3 de enero. Esta práctica no llev
 
 | Dónde | Qué se llama |
 |---|---|
-| Cucharadita | `granosDeMonton({ gramos, nivel, semilla, ladera, radio_max })` cada vez que cambian los gramos que lleva; se dibuja con `crearSal` y `mojada(0)` |
+| Cucharadita | Pedido a C: `granosEnHueco({ gramos, hueco, nivel, semilla })`. Con 4 g la sal llega a 10.3 mm de los 13.4 de fondo y toca la pared; un montón suelto dejaría hueco alrededor. Se dibuja con `crearSal` y `mojada(0)` |
 | La sal que cae | `granosQueCaen(vuelo, boca, piso, datos, { vale })`, con `vuelo` de `crearEchar()` |
 | Vaso | `crearGranosEnAgua({ nivel, radio, agua, gramos, semilla })` y su `paso(ms, { echados, quedan, giro })`; se dibuja con `crearSal` y `mojada(1)` |
 
-`crearSal({ nivel, gramos, renderer? })` da `{ grupo, pinta(datos, cuantos), mojada(k), soltar() }`. `datos` es x, y, z y lado por grano, en metros, con el piso en y = 0 y el centro en x = z = 0. Los gramos los manda siempre Ollin.
+`crearSal({ nivel, gramos })` da `{ grupo, pinta(datos, cuantos, monton?, piso?), mojada(k), soltar() }`; con `monton` dibuja el bulto debajo de los granos (2 llamadas de dibujo). Probado junto con mis manos y Ollin: `la-sal/probar-juntas.mjs <kit con sal.js>`. `datos` es x, y, z y lado por grano, en metros, con el piso en y = 0 y el centro en x = z = 0. Los gramos los manda siempre Ollin.
 
 ## Quién hace qué (aprobado por Gato)
 - **D, al molde:** llevar cosas a su lugar, equilibrar la balanza, y la sal con la balanza en Ollin.
