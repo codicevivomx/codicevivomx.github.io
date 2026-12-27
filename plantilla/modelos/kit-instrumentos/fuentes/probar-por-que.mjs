@@ -174,7 +174,11 @@ async function reales(W, H, movil = true) {
       ok(await js(`!document.querySelector(".porque-boton").getClientRects().length`), `${p}: con «Prepárate» desplegado el botón espera`);
       await js(`document.querySelectorAll("#preparar [data-listo]").forEach((b) => b.click())`); await hasta(`!document.getElementById("preparar").open && !!document.querySelector(".porque-boton").getClientRects().length`, "se pliega y sale el botón"); await w(1500); const m = await encima(); ok(!m.length, `${p}: al plegarlo sale y no se encima`, m.join()); await foto(`real-${p}-${W}-1`);
       await js(`document.getElementById("preparar").open = true`); await js(`__porque.PQ.ocurrio("${campo}", "${valor}")`); }
-    if (!(await estado()).abierto) { await w(1500); const m = await encima(); if (W === 360 && await js(`document.querySelector(".zona-conocer").getBoundingClientRect().right > innerWidth * 0.3`)) m.push("estorba al encuadre"); ok(!m.length, `${p}: el botón no se encima`, m.join()); await foto(`real-${p}-${W}-1`); await toque(BOTON); }
+    if (!(await estado()).abierto) { await w(1500); const m = await encima();
+      // en la orilla, izquierda o derecha, la cámara no lo cuenta (kit/camara.js: solo estorba lo que cruza el 40 % del centro); y no puede quedar sobre la pieza del paso
+      if (W === 360 && await js(`(() => { const q = document.querySelector(".zona-conocer").getBoundingClientRect(); return q.right > innerWidth * 0.3 && q.left < innerWidth * 0.7; })()`)) m.push("estorba al encuadre");
+      if (await js(`!!window.__${ruta.replace("-demo", "")}?.aLaVista?.()?.tapada`)) m.push("tapa la pieza del paso");
+      ok(!m.length, `${p}: el botón no se encima`, m.join()); await foto(`real-${p}-${W}-1`); await toque(BOTON); }
     await w(1500); const m = await encima(), alto = await js(`Math.round(document.querySelector(".cv-porque").getBoundingClientRect().height)`);
     ok(!m.length, `${p}: abierto no se encima`, `${m.join()} ${alto} px de ${H}`); await foto(`real-${p}-${W}-2`);
     // sin Guíame y cerrado: lo que se quitó regresa, y el botón no cae sobre el renglón de ayuda
