@@ -767,11 +767,28 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
   #rotulos .rotulo.bajo { margin-top: 37px; }
   .escena .alternativos > summary { font-size: 24px; }
   .escena > .alternativos { right: 20px; }      /* en la misma orilla que las vistas y los botones del panel */
+  #app:has(.conocer-banda:not([hidden])) .escena > .alternativos { display: none; }      /* tapaba «Toca una parte para conocerla» en mechero y separación; la prensa y el termómetro ya lo hacían */
   .o-fila { width: min(100%, 760px); gap: 8px; }
   .o-fila:has(> :nth-child(6 of :not([hidden]))) { width: min(100%, 1040px); }      /* con seis o siete, a 760 «cuaderno» no cabía en su botón */
   .o-btn { min-height: 72px; }
   .o-btn svg { width: 28px; height: 28px; }
   .o-fila .o-btn span, .alternativos summary.o-btn { font-size: 24px; letter-spacing: 0; }
+  .pista-nota { font-size: 24px; }
+  /* portada */
+  .portada-texto { max-width: 640px; gap: 18px; }
+  .portada p, .portada .boton { font-size: 24px; }
+  .sobre { font-size: 24px !important; }
+  /* las tarjetas que se abren encima: Material, «Ponte a prueba», Resumen y la foto real */
+  .cajon-panel { width: min(100%, 720px); }
+  .cajon-panel h2 { font-size: 30px; }
+  .cajon-nota, .laminilla, .laminilla-tincion, .laminilla-credito, .laminilla-ve, .laminilla-ve div, .laminilla-tejidos, .laminilla-guia summary, .guia-tarjeta h3, .guia-tarjeta p, .reto-op, .prueba-num, .prueba-op, .prueba-explica, .resumen-lista dt, .resumen-lista dd, .foto-nota, .foto-otra, .foto-credito, .foto-texturas, .foto-zoom span { font-size: 24px; }
+  .laminilla-nombre, .prueba-pregunta { font-size: 26px; }
+  .laminilla-ve div { grid-template-columns: 64px 1fr; }
+  .prueba-op, .prueba-botones .boton, .reto-op { min-height: 60px; }
+  .prueba-resultado { font-size: 30px; }
+  /* el reto: su reloj y su pregunta */
+  #reto-reloj { bottom: 64px; left: calc(50% - 230px); font-size: 24px; }      /* al centro de la escena, arriba del renglón de ayuda */
+  .kit-reto-campo .paso-texto { font-size: 24px; }
 }
 
 /* 11 dic (cel de Gato): «Ver todo» del 3D chico bajo el ocular (la cámara vuelve a todos los controles), como en el estereoscópico */
