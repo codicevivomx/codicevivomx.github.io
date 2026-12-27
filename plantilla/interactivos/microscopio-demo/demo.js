@@ -2017,7 +2017,7 @@ function ajustar() {
 }
 // §12: la pieza se encuadra en la franja libre del lienzo (sin barras, guía, ficha ni botones encima). La cámara mira
 // como si el lienzo midiera solo esa franja (setViewOffset): lo que queda fuera es fondo, nunca el microscopio.
-const MARCO = { a: 0, b: 0, ta: 0, tb: 0, t: 0 };
+const MARCO = { a: 0, b: 0, ta: 0, tb: 0, t: 0 }, FRANJA_PX = 180;
 function marcoMeta() {
   const r = renderer.domElement.getBoundingClientRect();
   if (!r.height || !r.width || E.ojo) return null;
@@ -2027,13 +2027,23 @@ function marcoMeta() {
     const x0 = r.left + r.width * 0.3, x1 = r.right - r.width * 0.3;           // solo estorba lo que cae sobre la franja central (la pieza)
     return q.width && q.height && q.right > x0 && q.left < x1 && q.bottom > r.top && q.top < r.bottom ? q : null;
   };
-  let a = 0, b = r.height;
   const arriba = E.modo === "ocular" ? [] : [$("vistas"), document.querySelector(".barra"), $("mini"), $("b-ajustes"), $("pasos")];
   const abajo = E.modo === "ocular" ? [document.querySelector(".o-barra")]
     : [document.querySelector(".acciones"), $("pista"), document.querySelector(".zona-conocer"), $("reto-reloj"), $("pasos")];   // la guía, arriba o abajo
-  for (const el of arriba) { const q = sobre(el); if (q && q.top - r.top < r.height * 0.5) a = Math.max(a, q.bottom - r.top + 6); }
-  for (const el of abajo) { const q = sobre(el); if (q && q.bottom - r.top > r.height * 0.5) b = Math.min(b, q.top - r.top - 6); }
-  return b - a < r.height * 0.3 ? { a: 0, b: r.height } : { a, b };
+  /** la franja libre sin contar esos letreros @param {any[]} fuera */
+  const franja = (fuera) => {
+    let a = 0, b = r.height;
+    for (const el of arriba) { const q = fuera.includes(el) ? null : sobre(el); if (q && q.top - r.top < r.height * 0.5) a = Math.max(a, q.bottom - r.top + 6); }
+    for (const el of abajo) { const q = fuera.includes(el) ? null : sobre(el); if (q && q.bottom - r.top > r.height * 0.5) b = Math.min(b, q.top - r.top - 6); }
+    return { a, b, alto: b - a };
+  };
+  // 27 dic: a 360 px, con la guía abierta quedaban 202 px libres y hacían falta 222: se apagaba el encuadre y el microscopio salía enorme, cortado y
+  // detrás de la tarjeta. Ahora, si hay lugar para verlo entero (FRANJA_PX), va ahí; si no, se encuadra sin contar la tarjeta y luego sin la pista,
+  // como en kit/camara.js: las barras y los botones cuentan siempre.
+  const cabe = Math.min(FRANJA_PX, r.height * 0.3); let f = franja([]);
+  if (f.alto < cabe) f = franja([$("pasos")]);
+  if (f.alto < cabe) f = franja([$("pasos"), $("pista")]);
+  return f.alto < cabe ? { a: 0, b: r.height } : { a: f.a, b: f.b };
 }
 function proyectar() {
   const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight;
