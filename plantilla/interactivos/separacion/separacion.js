@@ -221,6 +221,7 @@ function poseVista(n) {
   if (n === "completa") { const p = verTodo(); if (p) return p; }
   const [t, d, tam, cel] = VISTAS[n] || VISTAS.completa, tt = V3(...t);
   if (n === "embudo" || n === "verter") tt.y = E.altura_anillo - 0.09 + (n === "verter" ? 0.02 : 0);
+  if (n === "brazos" && camara.aspect >= 1) { tt.add(V3(-0.068, 0.02, -0.03)); return { p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(0.14)), t: tt }; }      // en PC y proyector la tarjeta de Guíame tapaba el platillo (27 dic)
   return { p: tt.clone().addScaledVector(V3(...d).normalize(), distPara(camara.aspect < 1 && cel || tam)), t: tt };
 }
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); camara.updateMatrixWorld(); }   // al día antes del siguiente dibujo: aPantalla() y el dedo la leen
@@ -1887,7 +1888,8 @@ function cuadro(t) {
   if (MQ) { if (MQ.paso(dt)) sucio = true; if (GIROS.paso(dt)) sucio = true; sincronizarMechero(); }
   if (L && fisica(dt, t)) sucio = true;      // la balanza, la piseta y el filtro no esperan a que cargue el mechero (antes iba dentro de «if (MQ)»)
   if (MQ) {
-    if (E.encendido) { tQuieto += dt; if (tQuieto > SOLO_S) { tQuieto = 0; pulso("e_solo"); } } else tQuieto = 0;
+    // esperar mirando cómo se evapora no es dejarlo solo: Guíame lo pide («Espera sin irte») y antes el aviso regañaba (27 dic); salir de la página sí cuenta
+    if (E.encendido && !(E.capsula === "tripie" && (cC?.volumen || 0) > 0.05)) { tQuieto += dt; if (tQuieto > SOLO_S) { tQuieto = 0; pulso("e_solo"); } } else tQuieto = 0;
   }
   if (MQ && CERILLO.paso(dt)) sucio = true;
   if (CERILLO.pasoChispa(dt)) sucio = true;

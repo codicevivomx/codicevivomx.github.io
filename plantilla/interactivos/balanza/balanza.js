@@ -194,6 +194,7 @@ function poseVista(n) {
   if (n === "brazos" && enVertical() && CAM && renderer.domElement.clientWidth && renderer.domElement.clientHeight) {   // en el cel, los tres brazos y el fiel de orilla a orilla, también con la tarjeta de Guíame
     const p = CAM.verTodo({ objetos: [ESPACIO_BRAZOS], dir: VISTAS.brazos.d, margen: 0.94, evitar: $("pasos").hidden ? ["#aviso"] : [] }); if (p) return libreDeLaTarjeta(p); }
   const v = VISTAS[n], t = new THREE.Vector3(...v.t);
+  if (n === "brazos" && !enVertical()) t.y += 0.025;      // en PC y proyector la tarjeta de Guíame tapaba la piedra del platillo (27 dic)
   return { p: t.clone().addScaledVector(new THREE.Vector3(...v.d).normalize(), distPara(camara.aspect < 1 && v.cel || v.tam)), t };
 }
 function ponerCamara(pose) { camara.position.copy(pose.p); if (controles) { controles.target.copy(pose.t); controles.update(); } camara.lookAt(pose.t); }
