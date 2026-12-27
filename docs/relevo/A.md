@@ -43,6 +43,14 @@
 - Pendiente: repintar la pieza completa (`pinta()` de D). Hasta entonces no se combina con «La aguja, de cerca».
 ## Yollotl (`motores/yollotl`, `docs/yollotl.md`)
 - **Hoja aprobada por Gato el 26 dic. Solo la etapa 1, en esa rama y sin conectar.** Incluye los límites que D ya escribió; no se hacen otra vez.
+## Noche del 27 dic (tres ramas, ninguna aprobada por Gato)
+- `motores/mano-personaje`: la mano azul, solo en el molde (`docs/manos.md`). Zonas claras, brazo desde abajo, renglón «Mano» en Ajustes. La postura «cilindro» está medida solo para 25 mm de diámetro: otra pieza necesita la suya.
+- `motores/yollotl-molde`: solo con `?yollotl` (`docs/yollotl.md`). Tocó dos líneas de `kit/arranque.js`, que es de D.
+- `arreglo/microscopio-360`: el microscopio cabe con la guía abierta. A 360 × 740 la tarjeta todavía tapa la cabeza.
+- Falta verlas en un celular real.
+- La flecha de subir y bajar tapa parte de la escala o del platillo a 360 px. Es de Maitl y ya estaba; no se tocó.
+- El prototipo de F tiene el antebrazo sin reflejar en la mano derecha; aquí se corrigió con `worldToLocal`.
+- Copias: `biblioteca-a-yollotl` y `biblioteca-a-micro`. Su `node_modules` es un enlace al de `biblioteca-infografias`: quitar el enlace, nunca su contenido.
 ## Pendientes
 1. Cuando D dé el commit de `pintarZona(cam, lado)` y `dibujar(escena, camara, lado)`, unirlo a `tinta.js` y `tlahcuilo.js`; `lado` entra en la cuenta del doble.
 2. Microscopio: que no dibuje quieto (`demo.js`, `cuadro`). Después de la muestra.
