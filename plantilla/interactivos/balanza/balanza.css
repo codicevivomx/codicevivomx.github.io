@@ -84,3 +84,6 @@
 @media (max-width: 599px) { .balanza .escena:has(#pasos[hidden]) .aviso { top: max(calc(var(--arriba) + 178px), calc(var(--barra-abajo, 0px) + 60px)); } }      /* con el estado en dos renglones tapaba las vistas */
 .balanza .pista { width: fit-content; max-width: calc(100% - 24px); box-sizing: border-box; margin-inline: auto; padding: 6px 10px; border-radius: var(--r-chico); color: var(--tinta-2); background: var(--v-denso); }      /* se encimaba en la balanza y no se leía */
 #resumen-cuaderno { margin-bottom: 8px; }
+/* lectura de cerca: el aviso va arriba del panel, no encima de la instrucción (a 360 la tapaba); en el proyector, con la letra de los demás */
+.balanza .o-aviso { left: 12px; right: 12px; top: 12px; }
+@media (min-width: 1600px) { .balanza .o-aviso { font-size: 24px; } }

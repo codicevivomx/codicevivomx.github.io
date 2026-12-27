@@ -10,27 +10,18 @@ import MATERIA from "../kit/ollin/datos/calibracion-materia.json" with { type: "
 import MECANICA from "../kit/ollin/datos/calibracion-mecanica.json" with { type: "json" };
 import { crearContenido } from "../kit/mezcla.js";
 
-// masas y áreas de la geometría de los modelos del kit (verificar con los de la escuela); la cápsula, 51 g: ficha Eisco CH0071C
-const VASO = { material: "borosilicato", masa_g: 100, area_aire_cm2: 200, capacidad_mL: 250, area_superficie_cm2: 34, area_mojada_cm2: 80, radio_interior_mm: 33, alto_mm: 90, derrama_en: "mesa" };
-const DEPOSITO = { material: "madera", masa_g: 5000, area_aire_cm2: 2000, capacidad_mL: 5000, area_superficie_cm2: 1, area_mojada_cm2: 100 };
-export const CAPSULA_G = 51;
-const COSAS = {
-  mesa: DEPOSITO, fuera: DEPOSITO, transito: DEPOSITO,
-  vasoA: VASO, vasoB: VASO,
-  papel: { material: "madera", masa_g: 1, area_aire_cm2: 100, capacidad_mL: 60, area_superficie_cm2: 30, area_mojada_cm2: 60 },
-  capsula: { material: "porcelana", masa_g: CAPSULA_G, area_aire_cm2: 90, capacidad_mL: 80, area_superficie_cm2: 45, area_mojada_cm2: 55 },
-};
+// qué recipiente de separacion.json → ollin.recipientes es cada cosa de la mesa; sus masas y áreas, con su fuente o su «supuesto», viven allá
+const COSAS = { mesa: "deposito", fuera: "deposito", transito: "deposito", vasoA: "vaso", vasoB: "vaso", papel: "papel", capsula: "capsula" };
 const RECIPIENTES = { A: "vasoA", P: "papel", B: "vasoB", C: "capsula", F: "fuera" };
-const GIRO = 12;                               // rad/s del agitador: unas dos vueltas por segundo, la agitación completa de Ollin
+const GIRO = MATERIA.materia.remolino.giro_pleno_rad_s;      // el agitador a su máxima agitación: el tope de Ollin materia
 const SOBRE_LA_BOCA = 0.062, LEJOS = [-0.4, 0, 0.2];      // m: el fondo de la cápsula sobre la tela · el azulejo
-const RESBALA_ML = 10;                          // con esto o menos en el vaso, la arena del fondo se va con el agua (verificar)
-// lo que la tela de alambre guarda y le sigue dando a la cápsula al apagar: 35 g de hierro (0.45 J/g·K) unos 300 °C arriba del agua que hierve (verificar)
-const TELA_W = 80, TELA_S = 60;
+const RESBALA_ML = 10;                          // con esto o menos en el vaso, la arena del fondo se va con el agua (supuesto, sin fuente; le toca a D pasarlo a la calibración de materia)
 
-/** @param {Record<string, any>} S sustancias (kit/mezcla.js) */
-export function crearMesa(S) {
+/** @param {Record<string, any>} S sustancias (kit/mezcla.js) @param {{ recipientes: Record<string, { datos: any }>, tela: { potencia_W: number, baja_en_s: number } }} D separacion.json → ollin */
+export function crearMesa(S, D) {
+  const CAPSULA_G = D.recipientes.capsula.datos.masa_g, { potencia_W: TELA_W, baja_en_s: TELA_S } = D.tela;      // la tela de alambre le sigue dando calor a la cápsula al apagar
   const OL = crearMundo({ modulos: [termico, materia, mecanica], calibracion: { ...CALOR, ...MATERIA, ...MECANICA }, semilla: 1 });
-  for (const [id, p] of Object.entries(COSAS)) OL.objeto(id, p);
+  for (const [id, r] of Object.entries(COSAS)) OL.objeto(id, D.recipientes[r].datos);
   OL.flama("mechero", { gas: "lp", llave_grados: 0, collarin_grados: 0, encendida: false });
   OL.balanza("balanza", {});
   OL.mover("capsula", LEJOS);

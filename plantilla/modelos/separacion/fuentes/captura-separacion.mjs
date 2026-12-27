@@ -21,6 +21,7 @@ import { revisar } from "../../kit-instrumentos/fuentes/revisar-manifiesto.mjs";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { crearDedos } from "./dedos-separacion.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
+import { medirMotores } from "../../balanza/fuentes/medir-motores.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const SITIO = join(AQUI, "..", "..", "..", "interactivos");
@@ -43,7 +44,10 @@ const srv = createServer((q, r) => {
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 3600000);   // tres Guíame completos de 44 pasos
 
 const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
-  "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
+  "--hide-scrollbars", ...(process.env.GPU ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "about:blank"]);
+// 27 dic: medidas que solo corren si se piden. ANCHO=433|1366|1920 en Guíame; TAM=360|433|1366|1920 cambia la pantalla de los demás grupos (412 si no); GPU=1 usa la tarjeta de video de la PC
+const MAS = /** @type {[number, number, boolean][]} */ (process.env.ANCHO ? [[433, 872, true], [1366, 768, false], [1920, 1080, false]] : []);
+const TAM = /** @type {Record<string, [number, number, boolean]>} */ ({ 360: [360, 800, true], 433: [433, 872, true], 1366: [1366, 768, false], 1920: [1920, 1080, false], "1920t": [1920, 1080, true] })[process.env.TAM || ""] || [412, 915, true];
 // CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
 const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -92,6 +96,7 @@ async function foto(archivo) {
   console.log("captura", archivo.replace(/\.png$/, ".webp"));
 }
 async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1) {
+  await medirMotores(evalua, "separacion");
   MOVIL = movil; VP = { w: ancho, h: alto };
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
@@ -100,7 +105,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 
   await w(1500);
   await pulso();
 }
-const cel = () => abrir(412, 915, true);
+const cel = () => abrir(...TAM);
 async function puntero(tipo, x, y) {
   if (MOVIL) await cdp("Input.dispatchTouchEvent", { type: { abajo: "touchStart", mover: "touchMove", arriba: "touchEnd" }[tipo], touchPoints: tipo === "arriba" ? [] : [{ x, y }] });
   else await cdp("Input.dispatchMouseEvent", { type: { abajo: "mousePressed", mover: "mouseMoved", arriba: "mouseReleased" }[tipo], x, y, button: "left", buttons: tipo === "arriba" ? 0 : 1, clickCount: 1 });
@@ -393,7 +398,7 @@ let AG = null;                 // el pellizco en curso (pasos «apretar» y «az
 const SIN_FLECHA = new Set(["esperar", "hervir", "secar", "enfriar", "calcular", "explicar", "predice_capsula", "compara_capsula"]);   // pasos de esperar, de escribir o de leer
 
 // ---------------------------------------------------------------- Guíame a 360/390/412 con DPR 3, aLaVista en cada paso y el revisor
-if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915], [1552, 762]].filter(([a]) => (process.env.ANCHO ? +process.env.ANCHO === a : a < 1000))) {   // 1552: PC con ratón, solo si se pide
+if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915], [1552, 762], ...MAS].filter(([a]) => (process.env.ANCHO ? +process.env.ANCHO === a : a < 1000))) {   // 1552: PC con ratón, solo si se pide
   const R = crearRevisor({ cdp, evalua, gancho: "__separacion", campos: [] });
   const anotaG = (t, ok, x) => anota(`${t} [${AN} × ${AL} @3]`, ok, x), fotoG = AN === 412 ? foto : (a) => foto(a.replace(/^cel-/, `cel${AN}-`));
   await abrir(AN, AL, AN < 1000, undefined, AN < 1000 ? 3 : 1);
@@ -575,8 +580,9 @@ if (va("errores")) {
   anota("2 · dejar el vaso inclinado hasta rebasar el papel: pasa por fuera, el filtrado sale turbio y se cuenta", (await errores("rebasar_el_papel")) === 1 && await hastaQue(() => E("filtrado_turbio"), 4000) && /encima del papel/.test(dijo), { aviso: dijo });
   // 3 · romper el papel con el agitador
   await reinicia(FILTRO); await vista("verter");
-  { const a = await PC("agitador"); await arrastrar(a.x, a.y, 0, 60, 10); }
-  anota("3 · empujar el agitador contra el papel lo rompe y se cuenta; al filtrar sale turbio", (await errores("papel_roto")) === 1 && (await E("papel_roto")) && await avisa(/rompió el papel/), { aviso: await aviso() });
+  const agi = await PC("agitador"); agi.x -= 10; agi.y += 25;      // más abajo: a 433 la punta queda detrás de «Controles alternativos» (27 dic)
+  const bajoAg = await evalua(`(() => { const e = document.elementFromPoint(${agi.x}, ${agi.y}); return (e?.id || e?.className || e?.tagName) + " · " + JSON.stringify(__separacion.bajo?.(${agi.x}, ${agi.y})); })()`); await foto("cel-agitador.png"); await arrastrar(agi.x, agi.y, 0, 60, 10);
+  anota("3 · empujar el agitador contra el papel lo rompe y se cuenta; al filtrar sale turbio", (await errores("papel_roto")) === 1 && (await E("papel_roto")) && await avisa(/rompió el papel/), { aviso: await aviso(), agi, bajoAg });
   await inclinarHasta("A", "vaso_mezcla", async () => (await ST()).mezcla_mL < 1, { u: 1, ms: 20000 });
   anota("3 · … y el filtrado sale turbio (arena en el vaso de abajo)", await hastaQue(() => E("filtrado_turbio"), 6000));
   await foto("cel-error-papel-roto.png");
@@ -934,6 +940,7 @@ if (va("extras")) {
 
 // kit/ajustes.js todavía no acepta «deluxe» (pedido a A en docs/carriles/C.md): el selector funciona, solo no se recuerda
 for (let i; (i = consola.findIndex((c) => /«calidad» no acepta "deluxe"/.test(c))) >= 0;) consola.splice(i, 1);
+await medirMotores(evalua, "separacion");
 anota("sin errores en la consola", !consola.length && !(await evalua("(window.__errores || []).length")), { consola: consola.slice(0, 8), pagina: await evalua("JSON.stringify(window.__errores || [])") });
 const malos = res.filter((r) => !r.ok);
 writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify({ fecha: new Date().toISOString(), calidad: process.env.CALIDAD || "auto", ok: res.length - malos.length, fallas: malos.length, res }, null, 2));

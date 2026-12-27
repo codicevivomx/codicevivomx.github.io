@@ -7,10 +7,9 @@ import MECANICA from "../kit/ollin/datos/calibracion-mecanica.json" with { type:
 import CALOR from "../kit/ollin/datos/calibracion.json" with { type: "json" };
 
 export const VECES = 30;          // lo que en el laboratorio tarda un cuarto de hora, aquí medio minuto: el paso «esperar» lo dice
-const AREA_CM2 = 55;              // la superficie del crisol del modelo, por dentro y por fuera (verificar)
 
-/** @param {number} crisol_g masa del crisol */
-export function crearMesa(crisol_g) {
+/** @param {{ masa_g: number, area_aire_cm2: number }} crisol su renglón en balanza.json → resultado.muestras */
+export function crearMesa(crisol) {
   const F = crearMundo({ modulos: [mecanica], calibracion: MECANICA, semilla: 1 });
   F.balanza("balanza", {});
   const F0 = F.guardar();
@@ -35,7 +34,7 @@ export function crearMesa(crisol_g) {
     enfriar(/** @type {number} */ ms, /** @type {number} */ C) {
       if (C !== ultima) {                                // empieza, o alguien le puso otra temperatura
         K = crearMundo({ modulos: [termico], calibracion: CALOR, semilla: 1 });
-        K.objeto("crisol", { material: "porcelana", masa_g: crisol_g, area_aire_cm2: AREA_CM2, temperatura_C: C });
+        K.objeto("crisol", { material: "porcelana", masa_g: crisol.masa_g, area_aire_cm2: crisol.area_aire_cm2, temperatura_C: C });
       }
       if (K.factor !== VECES) K.adelantar(3600, VECES);
       K.cuadro(ms);

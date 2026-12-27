@@ -2,9 +2,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { indiceSustancias } from "../kit/mezcla.js";
-import { crearMesa, CAPSULA_G } from "./mesa.js";
+import { crearMesa } from "./mesa.js";
+const DATOS = JSON.parse(readFileSync(new URL("separacion.json", import.meta.url), "utf8")).ollin, CAPSULA_G = DATOS.recipientes.capsula.datos.masa_g;
 const S = indiceSustancias(JSON.parse(readFileSync(new URL("sustancias.json", import.meta.url), "utf8")));
-const m = crearMesa(S), { OL, c } = m, DT = 1 / 30, QUIETA = { tripie: false, flama: false, veces: 1 };
+const m = crearMesa(S, DATOS), { OL, c } = m, DT = 1 / 30, QUIETA = { tripie: false, flama: false, veces: 1 };
 const cuadros = (hasta, q = QUIETA, tope = 200) => { let t = 0; while (!hasta() && t < tope) { m.paso(DT, q); OL.cuadro(DT * 1000); t += DT; } return t; };
 const total = (que) => ["A", "P", "B", "C", "F"].reduce((s, k) => s + (que === "sal" ? m.sal(k) : c[k].solidos[que] || 0), 0);
 const casi = (a, b, tol, que) => assert.ok(Math.abs(a - b) <= tol, `${que}: ${a} (se esperaba ${b} ± ${tol})`);

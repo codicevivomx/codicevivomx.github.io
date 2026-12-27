@@ -17,6 +17,7 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crearRevisor } from "../../kit-instrumentos/fuentes/blindaje.mjs";
 import { abrirChrome } from "../../kit-instrumentos/fuentes/chrome-temporal.mjs";
+import { medirMotores } from "./medir-motores.mjs";
 import { pruebaTlamatini } from "../../kit-instrumentos/fuentes/tlamatini-pieza.mjs";
 import { huella } from "../../kit-instrumentos/fuentes/juntar-modelos.mjs";
 import { PAQUETES } from "./armar-paquetes.mjs";
@@ -39,7 +40,10 @@ const srv = createServer((q, r) => {
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 900000);
 
 const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
-  "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
+  "--hide-scrollbars", ...(process.env.GPU ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "about:blank"]);
+// 27 dic: medidas que solo corren si se piden. ANCHO=433|1366|1920 en Guíame; TAM=360|433|1366|1920 cambia la pantalla de los demás grupos (412 si no); GPU=1 usa la tarjeta de video de la PC
+const MAS = /** @type {[number, number, boolean][]} */ (process.env.ANCHO ? [[433, 872, true], [1366, 768, false], [1920, 1080, false]] : []);
+const TAM = /** @type {Record<string, [number, number, boolean]>} */ ({ 360: [360, 800, true], 433: [433, 872, true], 1366: [1366, 768, false], 1920: [1920, 1080, false] })[process.env.TAM || ""] || [412, 915, true];
 // CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
 const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -73,6 +77,7 @@ async function foto(archivo) {
 }
 let MOVIL = true;
 async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 2.625 : 1) {
+  await medirMotores(evalua, "balanza");
   MOVIL = movil;
   await cdp("Emulation.setDeviceMetricsOverride", { width: ancho, height: alto, deviceScaleFactor: dpr, mobile: movil });
   await cdp("Emulation.setTouchEmulationEnabled", { enabled: movil, maxTouchPoints: movil ? 5 : 1 });
@@ -81,7 +86,7 @@ async function abrir(ancho, alto, movil, consulta = "?captura=1", dpr = movil ? 
   await evalua("localStorage.clear()");
   await w(1500);
 }
-const cel = () => abrir(412, 915, true);
+const cel = () => abrir(...TAM);
 async function puntero(tipo, x, y) {
   if (MOVIL) await cdp("Input.dispatchTouchEvent", { type: { abajo: "touchStart", mover: "touchMove", arriba: "touchEnd" }[tipo], touchPoints: tipo === "arriba" ? [] : [{ x, y }] });
   else await cdp("Input.dispatchMouseEvent", { type: { abajo: "mousePressed", mover: "mouseMoved", arriba: "mouseReleased" }[tipo], x, y, button: "left", buttons: tipo === "arriba" ? 0 : 1, clickCount: 1 });
@@ -375,10 +380,10 @@ if (va("errores")) {
 // negro (captura de pantalla) y que no salió ningún aviso de error; luego, como siempre, en 412 × 915.
 const anotaG = anota, fotoG = foto;
 // 10 dic: los tres anchos (360, 390 y 412) con DPR 3 y el revisor en los tres; las fotos sin prefijo son las de 412.
-if (va("guia")) for (const [AN, AL] of [[360, 800], [390, 844], [412, 915]].filter(([a]) => !process.env.ANCHO || process.env.ANCHO.split(",").includes(String(a)))) {
+if (va("guia")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, true], [412, 915, true], ...MAS].filter(([a]) => !process.env.ANCHO || process.env.ANCHO.split(",").includes(String(a)))) {
   const R = crearRevisor({ cdp, evalua, gancho: "__balanza" });
   const anota = (t, ok, x) => anotaG(`${t} [${AN} × ${AL} @3]`, ok, x), foto = AN === 412 ? fotoG : (a) => fotoG(a.replace(/^cel-/, `cel${AN}-`));
-  await abrir(AN, AL, true, undefined, 3);
+  await abrir(AN, AL, CEL, undefined, CEL ? 3 : 1);
   await evalua("__balanza.abrirGuia(true)"); await w(1200);
   const paso = () => B("guia()");
   anota("Guíame arranca con la balanza guardada y desajustada", (await E("cargada")) === "guardada" && (await E("cero")) === 0.4 && (await S("lectura")) === 23.5 && (await paso()).id === "cargar", await paso());
@@ -693,7 +698,7 @@ if (va("visibles")) {
 }
 
 // ---------------------------------------------------------------- técnica real de la triple brazo (16 dic), en 360/390/412 y PC
-if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, true], [412, 915, true], [1280, 720, false]].filter(([a]) => !process.env.ANCHO || process.env.ANCHO.split(",").includes(String(a)))) {   // ANCHO=412,1280: solo esos (la suite tiene tope de 15 min)
+if (va("tecnica")) for (const [AN, AL, CEL] of [[360, 800, true], [390, 844, true], [412, 915, true], [1280, 720, false], ...MAS].filter(([a]) => !process.env.ANCHO || process.env.ANCHO.split(",").includes(String(a)))) {   // ANCHO=412,1280: solo esos (la suite tiene tope de 15 min)
   const anota = (t, ok, x) => anotaG(`${t} [${AN} × ${AL}]`, ok, x), foto = (a) => fotoG(`tec${AN}-${a}`);
   const hastaQue = async (f, ms = 5000) => { for (let t = 0; t < ms; t += 150) { if (await f()) return true; await w(150); } return false; };
   const H = () => B("mano()");
@@ -1013,6 +1018,7 @@ if (va("pellizco")) {
   anota("después de pellizcar, la pesa se sigue moviendo con un dedo", (await E("jinete_100")) > 0, { jinete: await E("jinete_100") });
 }
 
+await medirMotores(evalua, "balanza");
 anota("sin errores en la consola", !consola.length && !(await evalua("(window.__errores || []).length")), { consola: consola.slice(0, 8), pagina: await evalua("JSON.stringify(window.__errores || [])") });
 const malos = res.filter((r) => !r.ok);
 writeFileSync(join(SALIDA, "resultado.json"), JSON.stringify({ fecha: new Date().toISOString(), ok: res.length - malos.length, fallas: malos.length, res }, null, 2));
