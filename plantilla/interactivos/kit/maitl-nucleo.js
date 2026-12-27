@@ -40,7 +40,7 @@
 //     condicion: (obj, { zona, alineada, altura }) => null | "motivo",
 //     alTomar, alPoner(obj, sup), alSoltar(obj, { altura }), alCaer(obj, { altura, sup, valida }),
 //     alAvisar(obj, motivo), alCorregir(obj, motivo), alNegar(obj, motivo), alEntrar(obj, zona), alSalir(obj, idZona) });
-//   N.tomar(id) · N.apuntar(rayo) · N.mover(rayo) · N.desapuntar() · N.llevar(x, z) · N.altura(h) · N.soltar() · N.paso(dt)
+//   N.tomar(id) · N.apuntar(rayo) · N.mover(rayo) · N.desapuntar() · N.llevar(x, z) · N.altura(h) · N.soltar() · N.paso(dt) · N.acompanar() (la página acaba de mover una superficie: lo que tiene encima va con ella)
 //   N.cancelar(donde?) · N.colocar(id, donde) · N.soporte(id) · N.solidos(sinEste?)
 //
 // Choques (idea de Gato, 16 dic) · cada cosa declara su forma como dato (kit/formas.js: caja, cilindro o cápsula):
@@ -150,7 +150,7 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
   const INV = Array.isArray(inventario) ? new Set(inventario) : null;
   if (INV) for (const id of INV) if (!O.has(id)) throw new Error(`Maitl: «${id}» está en el inventario y no en los objetos`);
   const NADA = /** @type {any[]} */ ([]);
-  const N = { mano: null, control: null, alejados: 0, teletransportes: /** @type {any[]} */ ([]), reinicios: 0, rescates: 0, masaDe, tomarControl, dedoEnControl, soltarControl, distanciaAlRayo, t: 0, sueltas: 0, puestas: 0, encajados: 0, fuera: 0, encajar, enroscar, libres: (id) => ENC.filter((e) => e.recibe.includes(id) && !ocupadoE(e, O.get(id))), enEncaje: (id) => { for (const o of O.values()) if (o.encaje?.id === id) return o.id; return null; }, tomar, apretar, abrir, puntoMano: () => (N.mano ? puntoMano(N.mano) : null), apuntar, mover, desapuntar, llevar, altura, soltar, cancelar, paso, apoyo, colocar, estado, revisar,
+  const N = { mano: null, control: null, alejados: 0, teletransportes: /** @type {any[]} */ ([]), reinicios: 0, rescates: 0, masaDe, tomarControl, dedoEnControl, soltarControl, distanciaAlRayo, t: 0, sueltas: 0, puestas: 0, encajados: 0, fuera: 0, acompanar: () => acompanar(), encajar, enroscar, libres: (id) => ENC.filter((e) => e.recibe.includes(id) && !ocupadoE(e, O.get(id))), enEncaje: (id) => { for (const o of O.values()) if (o.encaje?.id === id) return o.id; return null; }, tomar, apretar, abrir, puntoMano: () => (N.mano ? puntoMano(N.mano) : null), apuntar, mover, desapuntar, llevar, altura, soltar, cancelar, paso, apoyo, colocar, estado, revisar,
     soporte: (id) => { const o = O.get(id); if (!o) return null; const a = soporte(o, o.x, o.z, o.y, lista(superficies), solidos(o)); return { y: a.y, sup: a.sup }; }, solidos: (sin) => solidos(sin ? O.get(sin) : null).slice(),
     objeto: (id) => O.get(id) || null, objetos: () => [...O.values()], zonaDe, valida };
   // lo que da la página puede fallar: nunca debe tumbar a la mano
@@ -363,6 +363,27 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
         const b = O.get(q.sobre); if (b && b.estado !== "quieto") { q.estado = "cae"; q.vy = 0; q.desde = 0; q.sobre = null; hubo = true; }
       }
     }
+  }
+  // lo que está puesto en una superficie que la página mueve (el platillo de una balanza) va con ella, y lo que tiene encima
+  // también (27 dic). Sin esto, si bajaba más de 0.1 mm entre dos cuadros parecía quedarse sin apoyo: caía, dejaba de pesar, el
+  // platillo subía y volvía a empezar; con cuadros lentos no terminaba nunca. Regresa true si algo se movió
+  function acompanar(sups = lista(superficies)) {
+    const va = new Map(); let movio = false;
+    const lleva = (o, dx, dy, dz) => {
+      va.set(o.id, [dx, dy, dz]); if (!dx && !dy && !dz) return;
+      for (const [e, p, d] of [["x", "px", dx], ["y", "py", dy], ["z", "pz", dz]]) { o[e] += d; o[p] += d; }
+      if (o.asienta) { o.asienta.x += dx; o.asienta.z += dz; }
+      o.llevado = true; if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 1e-6) movio = true;
+    };
+    for (const o of O.values()) {
+      const s = o.estado === "quieto" && o.f && !o.encaje && !o.dentro && O.get(o.sobre) === undefined ? sups.find((q) => q.id === o.sobre && fin(q.x) && fin(q.y) && fin(q.z)) : null, m = o.monta;
+      if (!s) { o.monta = null; continue; }
+      // solo si nadie más lo movió: lo que la página acomoda es suyo
+      if (m && m.id === s.id && !o.acomoda && m.ox === o.x && m.oy === o.y && m.oz === o.z) lleva(o, s.x - m.x, s.y - m.y, s.z - m.z);
+      o.monta = { id: s.id, x: s.x, y: s.y, z: s.z, ox: o.x, oy: o.y, oz: o.z };
+    }
+    if (va.size) for (let hubo = true; hubo;) { hubo = false; for (const o of O.values()) if (o.estado === "quieto" && o.f && !va.has(o.id) && va.has(o.sobre)) { lleva(o, ...va.get(o.sobre)); hubo = true; } }
+    return movio;
   }
   // lo que está dentro de un recipiente que ya no está quieto se va con él; lo que solo tenía encima, no
   function contener() {
@@ -782,7 +803,8 @@ export function crearAgarre({ objetos = [], mesa = { y: 0, valida: true }, limit
     if (!fin(dt) || dt <= 0) return false;
     dt = Math.min(dt, 0.1);
     let r; SOLS.length = 0; leerFijos(); FIJAS.length = 0; for (const s of SOLS) FIJAS.push(s); leerEncajes();
-    OBS = FIJAS; try { r = avanzar(dt); seguir(); } finally { OBS = null; }
+    const sups = lista(superficies), llevo = acompanar(sups);
+    OBS = FIJAS; try { r = avanzar(dt) || llevo; seguir(); acompanar(sups); } finally { OBS = null; }
     // cero teletransportes: nada del inventario avanza en un paso más de lo que la mano o la caída permiten
     for (const o of O.values()) {
       if (INV && INV.has(o.id)) {

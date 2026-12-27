@@ -192,7 +192,7 @@ for (const [ancho, alto, muestra] of ANCHOS) {
   await tocar("#seguir");
   if (aparte) {
     ok(await hasta(`/sub-celula-vegetal/.test(location.pathname) && !!window.__sub && __sub.listo()`, 60000, "célula lista en su página"), "«Abrir la célula» lleva a la página de la célula y carga");
-    ok(await A.evalua(`!!document.getElementById("volver-unidad")?.getClientRects().length && document.getElementById("b-cuaderno").hidden`), "ahí hay «Volver a la unidad» en lugar del cuaderno");
+    ok(await A.evalua(`!!document.getElementById("volver-unidad")?.getClientRects().length && !document.getElementById("b-cuaderno")?.getClientRects().length`), "ahí hay «Regresar a la unidad» en lugar del cuaderno");
   } else {
     ok(await hasta(`!document.getElementById("marco").hidden && !!${W}.__sub && ${W}.__sub.listo()`, 60000, "célula lista"), "«Abrir la célula» la abre dentro de la unidad y carga");
     ok(await hasta(`/Falta/.test(document.getElementById("marco-estado").textContent)`, 4000, "estado del marco"), "la barra dice qué falta");

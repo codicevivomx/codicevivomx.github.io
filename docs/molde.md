@@ -89,6 +89,8 @@ Ejemplo que abre: `kit/ejemplos/balanza-molde.html`. El dinamómetro aprobado no
 ```
 
 - Un aro señala qué se toma; un camino, a dónde va. Ya en la mano, el aro de su lugar se pone verde cuando se puede soltar ahí.
+- «Soltar» va abajo: de vidrio mientras se lleva algo y azul cuando está sobre un lugar donde se puede dejar. Mientras tanto los demás botones van oscuros: es el único azul.
+- Lo que queda en el platillo se mueve con él, también con cuadros lentos (Maitl 2.4.0). La página no hace nada.
 - Estado nuevo: `mano_lleva` (el objeto o `nada`) y `<objeto>_en` (`mano`, `aire`, `mesa` o la superficie).
 - `"toma": ["aluminio"]`: qué se puede tomar en ese paso. Un paso con `lee` u `opciones` lleva `"toma": []`; si no, «Soltar» ocuparía su lugar. El revisor lo dice.
 

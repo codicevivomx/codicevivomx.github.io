@@ -416,8 +416,16 @@ console.log("Peligro: la temperatura cerca de la mano (interfaz para Tlamatini)"
   // 23 dic: el microscopio (A): su mesa es datos-instrumentos/microscopio.json y la óptica sale de ese archivo, sin números propios.
   // 24 dic: el panel de motores (modo técnico) envuelve crearMundo para medirlo y oír sus eventos; no simula nada.
   // 24 dic: el conector del molde (kit/pieza/ollin.js, D) arma la mesa con los datos y la calibración que le da cada pieza; sin números propios.
-  const CONECTADAS = ["kit/pieza/ollin.js", "kit/panel/panel.js", "mechero/quemador.js", "mechero/tubo.js", "microscopio-demo/demo.js", "termometro/termometro.js", "kit/ajustes-pantalla.js", "ajustes/pruebas/probar-ajustes-pantalla.mjs"], norm = (p) => p.replace(/\\/g, "/");
-  const nuevas = usan.map(norm).filter((p) => !CONECTADAS.includes(p));
+  // 26 dic, revisión de A: estos 12, y el ejemplo de la mano, pasan sus datos por la calibración o por las tablas de Ollin (con «calibracion: {}», el módulo trae la suya).
+  // Los 7 que traen números propios o son copias viejas están en NUMEROS_PROPIOS y en docs/propuestas/ollin-numeros-propios.md: al corregir uno, se pasa a CONECTADAS.
+  const REVISADAS = [
+    // 27 dic, D: el agua de la célula usa los módulos laminilla y ósmosis con sus datos, sin cuentas propias; el ejemplo de la balanza, la calibración de mecánica
+    "entrar-celula/agua-ollin.js", "kit/ejemplos/balanza-molde.html", "dinamometro/fuerzas.js", "dinamometro-molde/dinamometro-molde.js", "maitl/ejemplos/mano-molde.html", "estereoscopio/estereo.js", "ph/mezclas.js", "probeta-modelo/probeta-modelo.js", "sub-celula-vegetal/c/index.html", "sub-celula-vegetal/comun/porta-ollin.js",
+    "sub-celula-vegetal/pruebas/probar-ollin-laminilla.mjs", "sub-celula-vegetal/pruebas/probar-ollin-osmosis.mjs", "sub-celula-vegetal/pruebas/probar-porta-ollin.mjs", "sub-paramecio/index.html", "sub-paramecio/pruebas/probar-agua-ollin.mjs"];
+  const NUMEROS_PROPIOS = ["balanza/mesa.js", "separacion/mesa.js", "prensa-jeringas/fuerzas.js", "sub-celula-vegetal/comun/practica.js", "sub-paramecio/practica.js", "sub-celula-vegetal/comun/ollin-laminilla.js", "sub-celula-vegetal/comun/ollin-osmosis.js"];
+  const CONECTADAS = [...REVISADAS, "kit/pieza/ollin.js", "kit/panel/panel.js", "mechero/quemador.js", "mechero/tubo.js", "microscopio-demo/demo.js", "termometro/termometro.js", "kit/ajustes-pantalla.js", "ajustes/pruebas/probar-ajustes-pantalla.mjs"], norm = (p) => p.replace(/\\/g, "/");
+  const pendientes = usan.map(norm).filter((p) => NUMEROS_PROPIOS.includes(p)), nuevas = usan.map(norm).filter((p) => !CONECTADAS.includes(p) && !NUMEROS_PROPIOS.includes(p));
+  if (pendientes.length) console.log(`  OJO ${pendientes.length} con números propios, sin corregir (docs/propuestas/ollin-numeros-propios.md): ${pendientes.join(", ")}`);
   ok(nuevas.length === 0, `piezas conectadas a Ollin: ${usan.map(norm).join(", ") || "ninguna"}; sin anotar aquí: ${nuevas.join(", ") || "ninguna"}`);
 }
 
