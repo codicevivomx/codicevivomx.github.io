@@ -2,8 +2,10 @@
 
 Soy el chat C de Amoxtli: balanza, sal, mechero y separación. Responder en español de México, corto. El siguiente encargo llega del coordinador nuevo: **no empezar nada hasta recibirlo.** Lo viejo está en `archivo/C.md` (no leer al empezar).
 
-## Al día (26 dic, noche)
+## Al día (27 dic)
 
+- **Noche del 27 dic, LISTA:** `arreglo/quimica-noche` = `627c404a`, subida; carpeta `biblioteca-C-bal`. Números propios en los json y las tres piezas jugadas en 360, 433, 1366 y 1920. Tabla por pieza, correcciones y pendientes en `docs/carriles/C-noche-27dic.md` de esa rama. Falta: que D la una y que Gato la juegue. A D: `RESBALA_ML`, tela por Ollin térmico y prensa. A E: avisos y tarjetas que tapan.
+- **Decisión de Gato pendiente:** separación, paso 41, llama «fría» a la cápsula desde que baja de 40 °C.
 - **Botella de 1 L:** aprobada por Gato y unida a ronda-4 (`8c9bb6a3`, aviso de D). El coordinador repitió 76 de 76. No subir más a `piezas/botella`.
 - **Estimados de la botella, sin fuente:** estrías de la tapa, rosca (no se dibuja) y grosor de pared. Masa 1030 g, «verificar». La ficha de la tapa solo se leyó en el buscador.
 - **Anotado, sin tocar:** a 360, el aviso negro «Pesa más de 610 g…» tapa la tapa y el cuello de la botella en el platillo. Ya pasaba antes. Gato: se resuelve con la interfaz nueva de la balanza.
