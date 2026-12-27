@@ -420,6 +420,9 @@ html.entrando .escena { pointer-events: none; }
 @media (min-aspect-ratio: 1/1) {
   .zona-conocer, .zona-conocer:has(.ficha:not([hidden])) { left: auto; right: 20px; width: 300px; top: 168px; bottom: auto; }
   .escena .ficha { top: auto; width: auto; max-height: calc(100vh - 380px); box-shadow: none; }
+  /* con 6 pestañas (el microscopio) son cuatro renglones: la ficha y «¿Por qué?» bajan, para no tapar «Ver todo» */
+  .escena:has(#vistas > button:nth-child(6)) .zona-conocer { top: 220px; }
+  .escena:has(#vistas > button:nth-child(6)) .ficha { max-height: calc(100vh - 432px); }
   .acciones { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 52px 52px; }   /* 4 botones en el panel de 340 px */
   .acciones > .boton { padding-left: 8px; padding-right: 8px; }
 }
@@ -708,6 +711,14 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
 @media (max-width: 479px) { .sonido-btn { padding: 0; width: 44px; justify-content: center; gap: 0; } .sonido-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* microscopio (con el mini ocular a la derecha): una fila más abajo, junto a «Laminilla», para no tocar el título */
   #app:has(.mini):not(:has(#ocular:not([hidden]))) .sonido-btn { top: calc(var(--arriba) + 80px); } }
+/* microscopio en cel angosto: con el mini ocular y la guía plegada no cabe la pregunta entera. Tapaba lo que la guía pide tocar y la cámara perdía
+   su encuadre. Dice solo «¿Por qué?» en la orilla, como kit/por-que.css con la guía abierta; la pregunta se lee al abrir */
+@media (max-width: 380px) and (max-aspect-ratio: 1/1) {
+  .escena:has(.mini) .zona-conocer:has(> .cv-porque:not(.abierto, .urge)):not(:has(> .conocer-banda:not([hidden]), > .ficha:not([hidden]))) { right: auto; }
+  .escena:has(.mini) .cv-porque:not(.abierto, .urge) .porque-boton { padding: 6px 9px; }
+  .escena:has(.mini) .cv-porque:not(.abierto, .urge) .porque-corto { display: inline; }
+  .escena:has(.mini) .cv-porque:not(.abierto, .urge) .porque-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 /* aulas (11 dic): tableta (768 × 1024 y 1024 × 768) y pizarra digital (1920 × 1080).
    - el botón de la laminilla o la muestra se toca con el dedo: 40 px de alto, como los demás controles;
    - en horizontal, la tarjeta de Guíame va debajo de ese botón (antes lo tapaba). */
@@ -730,6 +741,8 @@ html:not([data-selector-tema]) .tema-sel { display: none !important; }
   .acciones > .boton:not(.principal), .acciones .boton.conocer, .acciones .alternativos summary { font-size: 20px; padding: 6px 10px; }
   .escena .ficha, .zona-conocer, .zona-conocer:has(.ficha:not([hidden])) { width: 420px; }
   .zona-conocer, .zona-conocer:has(.ficha:not([hidden])) { top: 216px; }
+  .escena:has(#vistas > button:nth-child(6)) .zona-conocer { top: 276px; }
+  .escena:has(#vistas > button:nth-child(6)) .ficha { max-height: calc(100vh - 440px); }
   .laminilla-btn { min-height: 52px; padding: 8px 18px; font-size: 20px; }
   .estado { font-size: 18px; }
   /* tarjeta de Guíame */
