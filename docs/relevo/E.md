@@ -13,7 +13,7 @@ Desde el 4 de enero la probeta la trabaja A. El cuaderno, todavía no.
 | `arreglo/probeta-atajo` | `f1c20b9a` | `.wt-atajo` | `node plantilla/modelos/probeta-modelo/fuentes/probar-mide.mjs 360,740,1,calidad=ligera` (y `433,872,1,`). Sin Chrome: `probar-numeros.mjs`, en verde |
 | `arreglo/prueba-por-que` | `a3255cbf` | `.wt-porque` | `SOLO=balanza node plantilla/modelos/kit-instrumentos/fuentes/probar-por-que.mjs <carpeta>`; luego sin `SOLO` |
 
-**Avisos de lectura.** Eran 162 (pH) y 85 (termómetro). 246 de los 247 son del proyector, y 245 son una sola cosa: letra de 16 a 23 px donde se piden 24.
+**Avisos de lectura.** Eran 162 (pH) y 85 (termómetro). 246 de los 247 son del proyector y son una sola cosa: letra de 16 a 23.9 px donde se piden 24. El otro es de PC: «Ajustes» detrás de la tabla.
 - De las piezas, ya corregidos: 74 del pH y 25 del termómetro. Dos de esos 74 eran «Ajustes» detrás de la tabla abierta: ahora la revisión lo esconde, como a los demás botones de atrás.
 - Quedan 148 (88 y 60, contados sobre la medida del 25 dic). **Son del kit y no los toqué:** `kit/demo.css`, el bloque `@media (min-width: 1600px)` que empieza en la línea 719. Ahí van de 16 a 24 px: `.vistas button`, `.acciones`, `.boton`, `.sonido-btn`, `.estado`, `.laminilla-btn`, `.pista`, `#rotulos .rotulo`, `.guia-texto`, `.o-barra .boton`, `.paso-num`, `.paso-texto`, `.etiqueta`, `.conocer-banda`, la ficha y `.aviso`.
 - Para D: poner **25 px, no 24** (con 24 la medida da 23.9). Por cuentas, los botones caben sin ensanchar el panel. Cuidado con `#rotulos .rotulo`: en el Guíame del pH, «Limón» y «Agua con jabón» se encimarían unos 10 px.
