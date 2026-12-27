@@ -39,7 +39,7 @@ const P = {
     return `<figure class="grafica" tabindex="0" role="group" aria-label="${titulo}. Con las flechas se leen los puntos." data-puntos='${JSON.stringify(puntos.map(([a, b]) => [a, b, X(a), Y(b)]))}' data-x="${x}" data-y="${y}"><figcaption>${titulo}</figcaption><svg viewBox="0 0 340 212" aria-hidden="true">
       ${marcasY.map((m) => `<path class="g" d="M40 ${Y(m)}H324"/><text x="33" y="${Y(m) + 4.5}" text-anchor="end">${m}</text>`).join("")}<text x="0" y="8">${nomY}</text>${puntos.map(([a]) => `<text x="${X(a)}" y="197" text-anchor="middle">${a}</text>`).join("")}<text x="182" y="212" text-anchor="middle">Tiempo (${x})</text>
       <path class="cruz" d="M0 12V178"/><path class="l" d="${d}"/>${puntos.map(([a, b]) => `<circle class="m" cx="${X(a)}" cy="${Y(b)}" r="4.5"/>`).join("")}<text class="fin" x="${X(f[0]) - 9}" y="${Y(f[1]) - 9}" text-anchor="end">${f[1]} ${y}</text></svg><span class="globo" role="status" hidden></span></figure>`; },
-  estado: (tipo, titulo, texto, extra = "") => `<div class="estado superficie densa" role="${tipo === "carga" ? "status" : "alert"}">${tipo === "carga" ? "" : ic("otra")}<h2 class="tit">${titulo}</h2><p>${texto}</p>${extra}</div>`,
+  estado: (tipo, titulo, texto, extra = "") => `<div class="estado superficie densa" role="${tipo === "carga" ? "status" : "alert"}">${tipo === "carga" ? "" : ic("error")}<h2 class="tit">${titulo}</h2><p>${texto}</p>${extra}</div>`,
 };
 
 // ---------------------------------------------------------------- cómo responden (una vez para todas)
