@@ -39,7 +39,7 @@ const srv = createServer((q, r) => {
 setTimeout(() => { console.log("tiempo agotado"); process.exit(1); }, 1500000);
 
 const ch = abrirChrome(["--headless=new", `--remote-debugging-port=${PUERTO + 1336}`,
-  "--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "about:blank"]);
+  "--hide-scrollbars", ...(process.env.GPU === "si" ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]), "about:blank"]);      // GPU=si: con la tarjeta gráfica, para jugarla aprisa en la PC
 // CALIDAD=ligera|media|alta agrega ?calidad= a cada página (kit/calidad.js): el Guíame y los controles deben pasar igual en las tres
 const conCalidad = (c = "") => (process.env.CALIDAD ? `${c}${c.includes("?") ? "&" : "?"}calidad=${process.env.CALIDAD}` : c);
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -382,7 +382,7 @@ async function guiaCompleta(ancho, alto) {
   if (REV) { const r = REV.resumen(); anota(`blindaje ${ancho} × ${alto} @3: en todo el Guíame nada queda en negro ni vacío y no sale ningún aviso de error`, r.fallas.length === 0 && r.vistas >= 10 && r.campos >= 1, r); REV = null; }
 }
 async function guiaCompleta0(ancho, alto) {
-  await abrir(ancho, alto, true, undefined, 3);
+  await abrir(ancho, alto, ancho < 600, undefined, ancho < 600 ? 3 : 1);
   await evalua("document.getElementById('b-guia').click()"); await w(1400);
   await revisarPaso(1, ancho, "tira_nueva"); await tocarEn("envase");
   await revisarPaso(2, ancho, "sacar_gotero"); await tocarEn("frasco:vinagre");
@@ -462,7 +462,7 @@ if (va("guia")) {
   await guiaCompleta(412, 915);
   anota("Guíame cuenta los 31 pasos en la evidencia", (await T("sesion()")).pasos >= 30, { pasos: (await T("sesion()")).pasos });
 }
-if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844]]) if (!process.env.ANCHO || +process.env.ANCHO === a) await guiaCompleta(a, h);
+if (va("anchos")) for (const [a, h] of [[360, 800], [390, 844], ...(/^(1366|1920)$/.test(process.env.ANCHO || "") ? [[1366, 768], [1920, 1080]] : [])]) if (!process.env.ANCHO || +process.env.ANCHO === a) await guiaCompleta(a, h);
 // ---------------------------------------------------------------- el misterio (Tlamatini) y el cuaderno (Amatl)
 if (va("tlamatini")) {
   await abrir(360, 800, true, "?bienvenida=0", 3);      // sin «captura»: después de «Empezar» sale el misterio

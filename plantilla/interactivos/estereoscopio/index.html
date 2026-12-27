@@ -12,8 +12,12 @@
 <!-- carcasa común de los instrumentos (kit): estilos del microscopio y tema; luego lo propio del estereoscópico -->
 <link rel="stylesheet" href="../kit/demo.css">
 <link rel="stylesheet" href="../kit/tema.css">
+<link rel="stylesheet" href="../../interfaz/fundamentos.css">
 <link rel="stylesheet" href="../kit/cuaderno.css">
 <link rel="stylesheet" href="../kit/tlamatini.css">
+<!-- la caja común con la interfaz 1.3.1 (kit/caja.css): para volver a la de antes se quitan estos dos renglones y el «ax» del cuerpo de la página -->
+<link rel="stylesheet" href="../../interfaz/luz.css">
+<link rel="stylesheet" href="../kit/caja.css">
 <link rel="stylesheet" href="estereo.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -28,7 +32,7 @@
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./estereo.js" : "./armado/estereo.js");</script>
 <!-- armado:fin -->
 </head>
-<body class="estereo">
+<body class="estereo ax" data-tema="claro" style="--tema-sombra:#1f4f4a;--tema-velo:#eaf5f3">
 <main id="app">
 
   <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
@@ -114,7 +118,7 @@
 
   <!-- vista por los oculares: la imagen arriba; abajo el estereoscópico de cerca, con sus perillas, tubos y anillo en 3D (se giran con el dedo). Las perillas dibujadas van en «Controles alternativos» -->
   <section id="ocular" class="ocular e-ocular" hidden aria-label="Vista por los oculares">
-    <div class="o-zona-campo">
+    <div class="o-zona-campo" data-tema="oscuro">
       <div class="campo e-campo">
         <canvas id="campo" width="640" height="440" aria-label="Lo que se ve por los oculares; arrástralo para mover la muestra"></canvas>
         <div id="o-lupa" class="e-lupa" role="group" aria-label="Acercar la foto real" hidden>

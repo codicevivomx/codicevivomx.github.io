@@ -15,6 +15,9 @@
 <link rel="stylesheet" href="../../interfaz/fundamentos.css">
 <link rel="stylesheet" href="../kit/cuaderno.css">
 <link rel="stylesheet" href="../kit/tlamatini.css">
+<!-- la caja común con la interfaz 1.3.1 (kit/caja.css): para volver a la de antes se quitan estos dos renglones y el «ax» del cuerpo de la página -->
+<link rel="stylesheet" href="../../interfaz/luz.css">
+<link rel="stylesheet" href="../kit/caja.css">
 <link rel="stylesheet" href="termometro.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -29,7 +32,7 @@
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./termometro.js" : "./armado/termometro.js");</script>
 <!-- armado:fin -->
 </head>
-<body class="termometro">
+<body class="termometro ax" data-tema="claro" style="--tema-sombra:#234a86;--tema-velo:#edf3fc">
 <main id="app">
 
   <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
@@ -123,7 +126,7 @@
 
   <!-- lectura de cerca: la escala junto a la punta de la columna, tus ojos y tu tabla; abajo los controles alternativos -->
   <section id="ocular" class="ocular t-lectura" hidden aria-label="Lectura de cerca de la columna">
-    <div class="o-zona-campo">
+    <div class="o-zona-campo" data-tema="oscuro">
       <div class="campo t-campo">
         <canvas id="campo" width="640" height="440" aria-label="La escala de cerca con la punta de la columna, la línea de tus ojos y tu tabla de lecturas; arrastra arriba o abajo para mover los ojos"></canvas>
       </div>

@@ -18,6 +18,9 @@
 <link rel="stylesheet" href="../kit/por-que.css">
 <link rel="stylesheet" href="../kit/cuaderno.css">
 <link rel="stylesheet" href="../kit/tlamatini.css">
+<!-- la caja común con la interfaz 1.3.1 (kit/caja.css): para volver a la de antes se quitan estos dos renglones -->
+<link rel="stylesheet" href="../../interfaz/luz.css">
+<link rel="stylesheet" href="../kit/caja.css">
 <link rel="stylesheet" href="balanza.css">
 <script src="../kit/arranque.js"></script>
 <script src="../kit/tema.js"></script>
@@ -32,7 +35,7 @@
 <script type="module">import(/[?&]fuente\b/.test(location.search) ? "./balanza.js" : "./armado/balanza.js");</script>
 <!-- armado:fin -->
 </head>
-<body class="balanza ax" data-tema="claro">
+<body class="balanza ax" data-tema="claro" style="--tema-sombra:#24405f;--tema-velo:#eef3f9">
 <main id="app">
 
   <!-- Portada fija: el 3D carga solo al tocar «Empezar» -->
@@ -120,7 +123,7 @@
 
   <!-- lectura de cerca: los tres brazos dibujados con sus pesas y el fiel; abajo los controles alternativos -->
   <section id="ocular" class="ocular b-lectura" hidden aria-label="Lectura de cerca de los tres brazos">
-    <div class="o-zona-campo">
+    <div class="o-zona-campo" data-tema="oscuro">
       <div class="campo b-campo">
         <canvas id="campo" width="640" height="440" aria-label="Los tres brazos de frente, con sus pesas y el fiel; arrastra una pesa para moverla"></canvas>
       </div>
